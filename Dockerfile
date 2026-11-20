@@ -60,7 +60,10 @@ LABEL org.opencontainers.image.title="bombvault" \
 LABEL homepage.group="Backup" \
       homepage.name="BombVault" \
       homepage.icon="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/icon.png?v=6" \
-      homepage.description="Backup and disaster recovery for containers and VMs"
+      homepage.description="Backup and disaster recovery for containers and VMs" \
+      glance.name="BombVault" \
+      glance.icon="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/icon.png?v=6" \
+      glance.description="Backup and disaster recovery for containers and VMs"
 
 # curl is for the Backup Everything hooks, which run in this container and use
 # it for health pings.
