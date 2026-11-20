@@ -90,3 +90,8 @@ services:
       # WebUI over HTTP, only with HTTP_ONLY=true behind a TLS-terminating
       # reverse proxy.
       # - "3000:3000"
+
+    # Dashboards that read container labels list BombVault with its name, logo
+    # and description from the image. This is the address they open.
+    # labels:
+    #   homepage.href: https://192.168.1.10:3443/

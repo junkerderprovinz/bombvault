@@ -136,6 +136,16 @@ Full documentation: https://junkerderprovinz.github.io/bombvault/</Overview>
     Required="false"
     Mask="false"></Config>
   <Config
+    Name="Dashboard Link"
+    Target="homepage.href"
+    Default=""
+    Mode=""
+    Description="The address a dashboard that reads container labels opens for BombVault, for example https://192.168.1.10:3443/. Name, logo and description come with the image, so this is the only part to fill in."
+    Type="Label"
+    Display="always"
+    Required="false"
+    Mask="false"></Config>
+  <Config
     Name="Host SSH: Address"
     Target="LIBVIRT_HOST"
     Default="192.168.x.x"
