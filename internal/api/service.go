@@ -300,6 +300,8 @@ type Service struct {
 	rcloneOnce   sync.Once
 	rclone       *remotes.Rclone
 	rcloneConfMu sync.Mutex
+	// restingSignIns holds the rclone remotes whose sign-in was refused.
+	restingSignIns restingRemotes
 	// drafts holds what rclone learned about a destination being set up.
 	drafts draftMemory
 	// receiverMu keeps two partners asking for a login at once from
@@ -6155,6 +6157,10 @@ func (s *Service) ensureRepo(ctx context.Context, repo string, mode restic.Mode)
 	if s.inHostMemory(repo) {
 		return false, errRepoInHostMemory{}
 	}
+	remote := remoteOfRcloneRepo(repo)
+	if remote != "" && s.restingSignIns.resting(remote, time.Now()) {
+		return false, errSignInResting{remote: remote}
+	}
 	if s.engine.RepoOpens(ctx, repo, mode) {
 		s.markRepoEstablished(repo) // remember it for the not-mounted guard (#55)
 		return true, nil
@@ -6174,6 +6180,10 @@ func (s *Service) ensureRepo(ctx context.Context, repo string, mode restic.Mode)
 	// message that reads as if the location were empty.
 	if isUnreachable(openErr) {
 		return false, fmt.Errorf("could not reach the repository, so nothing was created there: %w", openErr)
+	}
+	if remote != "" && isSignInRefused(openErr) {
+		s.restingSignIns.rest(remote, time.Now())
+		return false, errSignInResting{remote: remote, cause: openErr}
 	}
 	if errors.Is(openErr, restic.ErrBucketMissing) {
 		return false, errBucketMissing
@@ -20047,6 +20057,7 @@ func (s *Service) storeRcloneConf(conf string) error {
 	}); err != nil {
 		return err
 	}
+	s.restingSignIns.wake()
 	return s.writeRcloneFile(stored)
 }
 
