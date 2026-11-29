@@ -57,6 +57,16 @@ LABEL org.opencontainers.image.title="bombvault" \
       org.opencontainers.image.source="https://github.com/junkerderprovinz/bombvault" \
       org.opencontainers.image.licenses="AGPL-3.0-only"
 
+# Dashboards that read container labels list BombVault with these. The address
+# depends on the host, so the template sets homepage.href.
+LABEL homepage.group="Backup" \
+      homepage.name="BombVault" \
+      homepage.icon="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/icon.png?v=6" \
+      homepage.description="Backup and disaster recovery for containers and VMs" \
+      glance.name="BombVault" \
+      glance.icon="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/icon.png?v=6" \
+      glance.description="Backup and disaster recovery for containers and VMs"
+
 # curl is for the Backup Everything hooks, which run in this container and use
 # it for health pings. The upgrade picks up security fixes that reach Debian's
 # archive before they reach the pinned base image.
