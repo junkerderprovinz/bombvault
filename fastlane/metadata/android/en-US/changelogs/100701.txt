@@ -1,0 +1,1 @@
+BombVault 10.7.1 asks a cloud service only once when it refuses the sign-in, instead of again for every item, and shows up in Homepage and Glance by its labels.

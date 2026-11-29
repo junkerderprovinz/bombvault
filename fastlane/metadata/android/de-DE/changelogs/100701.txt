@@ -1,0 +1,1 @@
+BombVault 10.7.1 fragt einen Cloud-Dienst nur einmal, wenn er die Anmeldung ablehnt, statt für jeden Eintrag neu, und erscheint in Homepage und Glance über seine Labels.
