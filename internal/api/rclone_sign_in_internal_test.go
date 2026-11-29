@@ -3,15 +3,17 @@ package api
 import (
 	"context"
 	"errors"
+	"fmt"
 	"testing"
 	"time"
 
 	"github.com/junkerderprovinz/bombvault/internal/restic"
 )
 
-// errExpiredSignIn is what restic passes on from rclone when the provider
-// refuses the remote's refresh token.
-var errExpiredSignIn = errors.New(`restic cat failed: Failed to create file system for "jottacloud:bv/containers": couldn't get customer info: couldn't fetch token: invalid_grant: maybe token is expired? - try refreshing with "rclone config reconnect jottacloud:"`)
+// errExpiredSignIn is what the restic layer returns when the provider refuses
+// the remote's refresh token. The text is restic's last line, which names only
+// rclone's exit, so the mark is what carries the refusal.
+var errExpiredSignIn = fmt.Errorf("%w: restic cat failed: error talking HTTP to rclone: exit status 1", restic.ErrSignInRefused)
 
 // refusedEngine fails every call with err and counts the restic runs it was
 // asked for.

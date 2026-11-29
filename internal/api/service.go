@@ -6181,7 +6181,7 @@ func (s *Service) ensureRepo(ctx context.Context, repo string, mode restic.Mode)
 	if isUnreachable(openErr) {
 		return false, fmt.Errorf("could not reach the repository, so nothing was created there: %w", openErr)
 	}
-	if remote != "" && isSignInRefused(openErr) {
+	if remote != "" && errors.Is(openErr, restic.ErrSignInRefused) {
 		s.restingSignIns.rest(remote, time.Now())
 		return false, errSignInResting{remote: remote, cause: openErr}
 	}

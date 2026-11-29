@@ -2208,7 +2208,33 @@ func stderrError(args []string, stderr string) error {
 	if sub == "restore" && isMetadataOnlyRestoreFailure(stderr) {
 		return &metadataOnlyRestoreErr{msg: msg}
 	}
+	if signInRefused(stderr) {
+		return &signInRefusedErr{msg: msg}
+	}
 	return errors.New(msg)
+}
+
+// signInRefusedErr keeps restic's own reason as the message, since rclone's
+// line about the token sits earlier in stderr than the reason restic gives.
+type signInRefusedErr struct{ msg string }
+
+func (e *signInRefusedErr) Error() string        { return e.msg }
+func (e *signInRefusedErr) Is(target error) bool { return target == ErrSignInRefused }
+
+// signInRefusedMarkers are rclone's words for an OAuth token the provider
+// refuses.
+var signInRefusedMarkers = []string{"invalid_grant", "couldn't fetch token"}
+
+// signInRefused reports whether rclone's output says the provider refused the
+// remote's token.
+func signInRefused(output string) bool {
+	lower := strings.ToLower(output)
+	for _, m := range signInRefusedMarkers {
+		if strings.Contains(lower, m) {
+			return true
+		}
+	}
+	return false
 }
 
 // isMetadataOnlyRestoreFailure reports whether a failed restore's stderr shows
@@ -3394,3 +3420,7 @@ func ParseBackupSummary(data []byte) (Summary, error) {
 	}
 	return Summary{}, fmt.Errorf("restic backup: no summary line in output")
 }
+
+// ErrSignInRefused marks a run whose rclone remote the provider refused to
+// sign in, which every retry only repeats.
+var ErrSignInRefused = errors.New("the provider refused the sign-in")

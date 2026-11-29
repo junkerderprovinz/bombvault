@@ -11,14 +11,6 @@ import (
 // alone. Jottacloud blocks an address that keeps sending it a dead token.
 const signInRest = time.Hour
 
-// signInRefusedMarkers are rclone's words for an OAuth token the provider
-// refuses.
-var signInRefusedMarkers = []string{"invalid_grant", "couldn't fetch token"}
-
-func isSignInRefused(err error) bool {
-	return err != nil && containsAny(strings.ToLower(err.Error()), signInRefusedMarkers)
-}
-
 // restingRemotes holds the rclone remotes whose sign-in was refused, so a
 // round over many items asks the provider once instead of once per item.
 type restingRemotes struct {

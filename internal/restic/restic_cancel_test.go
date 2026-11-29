@@ -111,6 +111,30 @@ func TestResticTalker(t *testing.T) {
 		fmt.Fprintln(os.Stderr, serverDownLine)
 		time.Sleep(3 * time.Second)
 		os.Exit(1)
+	case "signinrefused":
+		fmt.Fprintln(os.Stderr, signInRefusedLine)
+		fmt.Fprintln(os.Stderr, "Fatal: create repository at rclone:jottacloud:bv/container failed: error talking HTTP to rclone: exit status 1")
+		os.Exit(1)
+	}
+}
+
+// signInRefusedLine is what rclone prints through restic when the provider
+// refuses the remote's refresh token.
+const signInRefusedLine = `rclone: 2026/11/29 03:15:55 CRITICAL: Failed to create file system for "jottacloud:bv/container": couldn't get customer info: Get "https://api.jottacloud.com/account/v1/customer": couldn't fetch token: invalid_grant: maybe token expired? - try refreshing with "rclone config reconnect jottacloud:"`
+
+func TestARefusedCloudSignInIsToldApartFromOtherFailures(t *testing.T) {
+	r := Restic{Bin: os.Args[0]}
+	for talker, refused := range map[string]bool{"signinrefused": true, "fail": false, "serverdown": false} {
+		t.Run(talker, func(t *testing.T) {
+			t.Setenv(resticTalkerEnv, talker)
+			_, err := r.run(context.Background(), []string{"-test.run=^TestResticTalker$", "--", "init"}, Mode{})
+			if err == nil {
+				t.Fatal("a failing run must return an error")
+			}
+			if got := errors.Is(err, ErrSignInRefused); got != refused {
+				t.Fatalf("errors.Is(%v, ErrSignInRefused) = %v, want %v", err, got, refused)
+			}
+		})
 	}
 }
 
