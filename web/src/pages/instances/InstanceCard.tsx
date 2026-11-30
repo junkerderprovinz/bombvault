@@ -104,7 +104,7 @@ export function InstanceCard({
       data-instance={cardKey}
       data-net={cardKey}
       style={{ ...hueVars(index), "--row-i": String(index) } as CSSProperties}
-      className={`relative flex h-full flex-col overflow-hidden rounded-card bg-stone-surface glim-hue glim-stagger-row glim-net-entry${
+      className={`relative flex h-full flex-col overflow-hidden glim-card glim-hue glim-stagger-row glim-net-entry${
         hot ? " glim-net-entry-hot" : ""
       }`}
     >

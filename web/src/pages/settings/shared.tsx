@@ -76,7 +76,7 @@ export function Card({
       data-search-card={title}
       data-new={newId}
       className={`relative glim-notch-card flex flex-col gap-4 ${ROW_RULES} ${
-        nested ? "pt-5" : "bg-stone-surface rounded-card p-5"
+        nested ? "pt-5" : "glim-card p-5"
       }${hueIndex !== undefined ? " glim-hue" : ""}`}
       style={hueIndex !== undefined ? (hueVars(hueIndex) as CSSProperties) : undefined}
     >

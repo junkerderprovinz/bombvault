@@ -422,7 +422,7 @@ export function Instances() {
       {modules && !state.loading && (
         <div className="@container flex flex-col gap-4 glim-content-fade" {...handlers}>
           {grouped && state.self && nodes.length > 0 && (
-            <div className="rounded-card bg-stone-surface px-3 py-3 md:px-5 md:py-4 [--net-ground:var(--stone-surface)]">
+            <div className="glim-card px-3 py-3 md:px-5 md:py-4 [--net-ground:var(--stone-surface)]">
               <NetPicture selfName={state.self.name} nodes={nodes} hot={hot} />
             </div>
           )}

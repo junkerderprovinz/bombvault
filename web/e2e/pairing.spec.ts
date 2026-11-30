@@ -220,7 +220,7 @@ async function expectFits(page: Page): Promise<void> {
         .map(name),
       pastCard: controls
         .filter((el) => {
-          const card = el.closest(".rounded-card")?.getBoundingClientRect();
+          const card = el.closest(".glim-card, .rounded-card")?.getBoundingClientRect();
           const r = el.getBoundingClientRect();
           return card && r.width > 0 && (r.right > card.right + 1 || r.left < card.left - 1);
         })

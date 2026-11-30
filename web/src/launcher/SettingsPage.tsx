@@ -66,7 +66,7 @@ function open(url: string) {
 function Section({ title, hue, info, children }: { title: string; hue: number; info?: string; children: ReactNode }) {
   return (
     <section
-      className="relative glim-notch-card glim-hue flex flex-col gap-1 rounded-card bg-stone-surface px-4 pb-3.5 pt-6"
+      className="relative glim-notch-card glim-hue flex flex-col gap-1 glim-card px-4 pb-3.5 pt-6"
       style={hueVars(hue) as CSSProperties}
     >
       <h2 className="flex items-center">

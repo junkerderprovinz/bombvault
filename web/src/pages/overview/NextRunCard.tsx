@@ -100,7 +100,7 @@ export function NextRunCard({
     return (
       <section className="relative glim-notch-card glim-hue" style={hueVars(hueIndex ?? 0) as CSSProperties}>
         <MobileSectionLabel t={t} labelKey="dashboard.summaryNextBackup" />
-        <div className="flex items-center gap-2 rounded-card bg-stone-surface p-4 pt-5">
+        <div className="flex items-center gap-2 glim-card p-4 pt-5">
           {loading ? (
             <p className="text-sm text-stone-textMuted">{t("dashboard.checking")}</p>
           ) : at ? (

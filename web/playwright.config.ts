@@ -96,6 +96,7 @@ const testMatch = [
   "schedules.spec.ts",
   "docs-pictures.spec.ts",
   "nodes.spec.ts",
+  "card-light.spec.ts",
 ];
 
 for (const spec of testMatch) {

@@ -113,7 +113,7 @@ export function WaitingCard({
 
 function WaitRow({ text, seconds }: { text: string; seconds?: number }) {
   return (
-    <div data-testid="wait-row" className="flex items-center gap-3 rounded-card bg-stone-surface px-5 py-4 text-stone-textSub">
+    <div data-testid="wait-row" className="flex items-center gap-3 glim-card px-5 py-4 text-stone-textSub">
       <span className="flex shrink-0 gap-1" aria-hidden="true">
         {[0, 1, 2].map((i) => (
           <span key={i} className="glim-wait-dot h-1.5 w-1.5 rounded-full bg-accentText" style={{ animationDelay: `${i * 200}ms` }} />

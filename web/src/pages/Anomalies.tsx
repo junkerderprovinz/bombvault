@@ -430,7 +430,7 @@ function SeverityTiles({
     <div
       role="group"
       aria-label={t("anomaly.filter.severity")}
-      className="grid grid-cols-2 gap-2 rounded-card bg-stone-surface p-3 md:grid-cols-4"
+      className="grid grid-cols-2 gap-2 glim-card p-3 md:grid-cols-4"
     >
       {TILES.map(({ severity, label, glyph }, i) => {
         const on = severity ? !!chosen?.includes(severity) : !chosen;

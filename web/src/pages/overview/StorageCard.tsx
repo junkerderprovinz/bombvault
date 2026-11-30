@@ -200,7 +200,7 @@ export function StorageCard({
     return (
       <section className="relative glim-notch-card glim-hue" style={hueVars(hueIndex ?? 0) as CSSProperties}>
         <MobileSectionLabel t={t} labelKey="dashboard.storageTitle" />
-        <div className="flex flex-col gap-2 rounded-card bg-stone-surface p-4 pt-5">
+        <div className="flex flex-col gap-2 glim-card p-4 pt-5">
           <div className="flex flex-wrap items-center gap-2">
             <WorstRpoHealthLine t={t} domains={domains} loading={statusLoading} />
           </div>

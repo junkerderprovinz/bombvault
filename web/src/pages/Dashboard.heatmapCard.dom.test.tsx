@@ -37,6 +37,6 @@ describe("HealthHeatmapCard domain strip", () => {
   it("sits in the card's body rather than in a corner row of its own", () => {
     render(<HealthHeatmapCard t={t} selectedDay={null} onSelectDay={() => {}} />);
     const strip = screen.getByRole("tablist", { name: en["overview.calendar.title"] });
-    expect(strip.parentElement!.className).toContain("rounded-card");
+    expect(strip.parentElement!.className).toContain("glim-card");
   });
 });

@@ -338,10 +338,10 @@ describe("the instances grid", () => {
     await renderPage();
     const grid = card("self").parentElement as HTMLElement;
     const page = grid.parentElement as HTMLElement;
-    expect(grid.closest(".rounded-card")).toBeNull();
+    expect(grid.closest(".glim-card")).toBeNull();
     expect(page.parentElement).toBe(screen.getByRole("heading", { level: 1 }).parentElement);
-    expect(screen.getByTestId("net-picture").closest(".rounded-card")?.parentElement).toBe(page);
-    for (const key of ["self", "m1"]) expect(card(key).classList.contains("bg-stone-surface")).toBe(true);
+    expect(screen.getByTestId("net-picture").closest(".glim-card")?.parentElement).toBe(page);
+    for (const key of ["self", "m1"]) expect(card(key).classList.contains("glim-card")).toBe(true);
   });
 
   it("gives cards side by side the height of the tallest, the picture standing apart", async () => {
