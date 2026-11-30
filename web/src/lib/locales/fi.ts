@@ -2487,6 +2487,7 @@ const fi: Partial<Translations> = {
   "activityLog.lineVerifyRunning": "Tarkistetaan: {domain} …",
   "activityLog.lineDrillRunning": "Palautustarkistus käynnissä: {domain} …",
   "activityLog.lineDRDrillRunning": "Etäkohteen DR-tarkistus käynnissä: {domain} …",
+  "activityLog.lineDRDrillRunningPercent": "Etäkohteen DR-tarkistus käynnissä: {domain} … {percent}%",
   "activityLog.lineTamperRunning": "Peukalointitesti käynnissä: {domain} …",
   "activityLog.lineExportRunning": "Viedään flash-ZIP …",
   "activityLog.lineBackupSuccess": "{name} varmuuskopioitu: {bytes}, kesto {duration}",

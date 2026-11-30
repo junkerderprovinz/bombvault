@@ -2487,6 +2487,7 @@ const pt: Partial<Translations> = {
   "activityLog.lineVerifyRunning": "A verificar: {domain} …",
   "activityLog.lineDrillRunning": "Verificação de restauro em curso: {domain} …",
   "activityLog.lineDRDrillRunning": "Verificação DR externa em curso: {domain} …",
+  "activityLog.lineDRDrillRunningPercent": "Verificação DR externa em curso: {domain} … {percent}%",
   "activityLog.lineTamperRunning": "Teste de adulteração em curso: {domain} …",
   "activityLog.lineExportRunning": "A exportar ZIP do flash …",
   "activityLog.lineBackupSuccess": "{name} com backup feito, {bytes} em {duration}",

@@ -62,6 +62,16 @@ it("shows how far a restore check started elsewhere has got", async () => {
   expect(screen.getByText(/40 of 100 packs/)).toBeTruthy();
 });
 
+it("fills the bar of an off-site DR check as far as its restore has got", async () => {
+  progressMap = {
+    "drdrill:files": { phase: "maintenance", percent: 40, active: true, lastSeen: Date.now() },
+  };
+  await act(async () => {
+    render(card());
+  });
+  expect(screen.getByRole("progressbar").getAttribute("aria-valuenow")).toBe("40");
+});
+
 it("drops a bar whose run stopped reporting, as when BombVault restarted under it", async () => {
   vi.useFakeTimers({ shouldAdvanceTime: true });
   progressMap = running(Date.now());

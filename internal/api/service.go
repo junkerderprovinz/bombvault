@@ -18690,7 +18690,7 @@ func (s *Service) runDRDrill(ctx context.Context, domain, source string, wait bo
 	// the local read-back check. The terminal event is deferred so an error/panic
 	// can never leave a stuck live line.
 	dkey := "drdrill:" + domain
-	_, startedAt := s.progBegin(ctx, dkey, "maintenance")
+	progCtx, startedAt := s.progBegin(ctx, dkey, "maintenance")
 	defer func() { s.progEnd(dkey, "maintenance", err == nil, startedAt) }()
 
 	// Detach from the request/scheduler ctx for the whole drill: a real DR restore
@@ -18739,10 +18739,13 @@ func (s *Service) runDRDrill(ctx context.Context, domain, source string, wait bo
 	// (mirrors CheckDomain; #29). drillCtx (detached) matches the restore below.
 	s.unlockStale(drillCtx, repo, mode)
 	// Restore into the sandbox, verify, and clean up (marker-guarded). The outcome
-	// is recorded either way; a failure also notifies. An empty (0-file/0-byte)
-	// snapshot records NOTHING — neither a false green nor a false red.
-	drillErr := s.sandboxRestoreVerify(drillCtx, domain, settings, repo, snapID, mode)
+	// is recorded either way; a failure also notifies. An empty snapshot records
+	// nothing, neither a false green nor a false red. The run row opens here so
+	// that its duration is the restore's.
+	runID := s.startDomainRun(domain, "drdrill", item)
+	restored, drillErr := s.sandboxRestoreVerify(drillCtx, domain, settings, repo, snapID, mode, progress.SinkFrom(progCtx))
 	if errors.Is(drillErr, errNothingToDrill) {
+		s.dropDomainRun(runID)
 		return store.RestoreDrill{}, drillErr
 	}
 	drill = store.RestoreDrill{
@@ -18760,14 +18763,14 @@ func (s *Service) runDRDrill(ctx context.Context, domain, source string, wait bo
 			drill.Detail = drill.Detail[:200]
 		}
 	}
+	// Mirror the drill outcome into the shared runs table so it shows in the
+	// dashboard Activity Log/Run History (the restore_drills row below stays the
+	// badge and scorecard source). Its kind "drdrill" differs from the local
+	// subset drill's "drill", so the log names the off-site DR restore check.
+	s.finishDomainRun(runID, domain, "drdrill", drill.OK, drill.Detail, drill.SnapshotID, restored)
 	if recErr := s.store.AddRestoreDrill(drill); recErr != nil {
 		return store.RestoreDrill{}, fmt.Errorf("record drill: %w", recErr)
 	}
-	// Mirror the drill outcome into the shared runs table so it shows in the
-	// dashboard Activity Log/Run History (the restore_drills row above stays the
-	// badge/scorecard source of truth). Kind "drdrill" — distinct from the local
-	// subset drill's "drill" — so the log names the off-site DR restore check.
-	s.recordDomainRunOf(domain, "drdrill", drill.OK, drill.Detail, drill.Item, drill.SnapshotID)
 	if drillErr != nil {
 		s.notifyDrillFailure(ctx, domain, source, drill.Detail)
 	}
@@ -18964,11 +18967,12 @@ func (s *Service) byNewestBackup(items []drillCandidate) ([]string, error) {
 // bytes against the snapshot's listing, and (always) attempts marker-guarded
 // cleanup. A mismatch or restore/verify error is returned; the sandbox is still
 // removed. Reuses the SAME RestoreInclude machinery + paths.Resolve containment as
-// a real restore-to-folder.
-func (s *Service) sandboxRestoreVerify(ctx context.Context, domain string, settings store.Settings, repo, snapID string, mode restic.Mode) error {
+// a real restore-to-folder. It returns the bytes found in the sandbox, and
+// report gets the restore's percentage as restic prints it.
+func (s *Service) sandboxRestoreVerify(ctx context.Context, domain string, settings store.Settings, repo, snapID string, mode restic.Mode, report progress.Sink) (int64, error) {
 	sandbox, cleanup, err := s.newDrillSandbox(settings, "bombvault-drill-"+domain)
 	if err != nil {
-		return err
+		return 0, err
 	}
 	defer cleanup()
 
@@ -18987,21 +18991,23 @@ func (s *Service) sandboxRestoreVerify(ctx context.Context, domain string, setti
 	// insufficient" and never blocks the drill — only a PROVEN shortfall aborts.
 	if _, wantBytes, statErr := s.engine.StatsRestoreSize(dctx, repo, snapID, mode); statErr == nil && wantBytes > 0 {
 		if free, fErr := s.diskFreeFn()(sandbox); fErr == nil && free < uint64(wantBytes) {
-			return fmt.Errorf("not enough free space to sandbox-restore: it needs %d bytes but %q has only %d free. Free up space and retry", wantBytes, settings.RestoreFolder, free)
+			return 0, fmt.Errorf("not enough free space to sandbox-restore: it needs %d bytes but %q has only %d free. Free up space and retry", wantBytes, settings.RestoreFolder, free)
 		}
 	}
 
 	// A /mnt/user restore folder refuses ownership and trusted.* xattrs, yet every
 	// file's data is there, so the count and byte check below decides (#379).
-	if err := s.engine.RestoreInclude(dctx, repo, snapID, "/", sandbox, mode); err != nil && !errors.Is(err, restic.ErrRestoreMetadataOnly) {
-		return fmt.Errorf("restore into sandbox: %w", err)
+	// The sink goes on the restore alone: restic streams the output of any
+	// command that runs with one, and the listings around it are read whole.
+	if err := s.engine.RestoreInclude(progress.WithSink(dctx, report), repo, snapID, "/", sandbox, mode); err != nil && !errors.Is(err, restic.ErrRestoreMetadataOnly) {
+		return 0, fmt.Errorf("restore into sandbox: %w", err)
 	}
 
 	// Compare restic ls with a walk of the sandbox; both count a hardlinked file
 	// once per name.
 	lsEntries, err := s.engine.Ls(dctx, repo, snapID, mode)
 	if err != nil {
-		return fmt.Errorf("list snapshot: %w", err)
+		return 0, fmt.Errorf("list snapshot: %w", err)
 	}
 	lsFiles, lsBytes := 0, int64(0)
 	for _, e := range lsEntries {
@@ -19013,16 +19019,16 @@ func (s *Service) sandboxRestoreVerify(ctx context.Context, domain string, setti
 	// A snapshot without files proves nothing about restoring, so the caller
 	// records neither green nor red.
 	if lsFiles == 0 {
-		return errNothingToDrill
+		return 0, errNothingToDrill
 	}
 	gotFiles, gotBytes, err := walkDrillSandbox(sandbox)
 	if err != nil {
-		return fmt.Errorf("walk sandbox: %w", err)
+		return 0, fmt.Errorf("walk sandbox: %w", err)
 	}
 	if !drillVerifyOK(lsFiles, gotFiles, lsBytes, gotBytes) {
-		return fmt.Errorf("verification mismatch: snapshot %d files / %d bytes; restored sandbox %d files / %d bytes", lsFiles, lsBytes, gotFiles, gotBytes)
+		return gotBytes, fmt.Errorf("verification mismatch: snapshot %d files / %d bytes; restored sandbox %d files / %d bytes", lsFiles, lsBytes, gotFiles, gotBytes)
 	}
-	return nil
+	return gotBytes, nil
 }
 
 // walkDrillSandbox counts the regular files and their total bytes under a drill
@@ -19193,11 +19199,26 @@ func (s *Service) recordDomainRun(domain, kind string, ok bool, detail string) {
 // recordDomainRunOf is recordDomainRun for a check that worked on one item of
 // the domain and one snapshot of it, which the run row names.
 func (s *Service) recordDomainRunOf(domain, kind string, ok bool, detail, subject, snapshotID string) {
+	s.finishDomainRun(s.startDomainRun(domain, kind, subject), domain, kind, ok, detail, snapshotID, 0)
+}
+
+// startDomainRun opens a running row for a domain-scoped check of subject and
+// returns its id, or "" when the store refused it.
+func (s *Service) startDomainRun(domain, kind, subject string) string {
 	// A drill or tamper row is never started through a tool, so the origin a
 	// caller's context carries would put the wrong name in the audit trail.
 	runID, err := s.startRun(withRunSubject(context.Background(), subject), domainRunTargetID(domain), kind)
 	if err != nil {
 		log.Printf("api: %s %s: could not start run record (continuing): %v", kind, domain, err) //nolint:gosec // G706: kind and domain are fixed literals
+		return ""
+	}
+	return runID
+}
+
+// finishDomainRun closes a row startDomainRun opened with the check's outcome
+// and the bytes it handled.
+func (s *Service) finishDomainRun(runID, domain, kind string, ok bool, detail, snapshotID string, bytes int64) {
+	if runID == "" {
 		return
 	}
 	status := "success"
@@ -19208,8 +19229,19 @@ func (s *Service) recordDomainRunOf(domain, kind string, ok bool, detail, subjec
 	if len(detail) > maxDetail {
 		detail = detail[:maxDetail]
 	}
-	if err := s.store.FinishRun(runID, status, snapshotID, 0, detail); err != nil {
+	if err := s.store.FinishRun(runID, status, snapshotID, bytes, detail); err != nil {
 		log.Printf("api: %s %s: could not finish run record: %v", kind, domain, err) //nolint:gosec // G706: kind and domain are fixed literals
+	}
+}
+
+// dropDomainRun removes a row startDomainRun opened for a check that found
+// nothing to check.
+func (s *Service) dropDomainRun(runID string) {
+	if runID == "" {
+		return
+	}
+	if err := s.store.DeleteRun(runID); err != nil {
+		log.Printf("api: could not remove run record %s: %v", runID, err) //nolint:gosec // G706: runID is a generated id
 	}
 }
 

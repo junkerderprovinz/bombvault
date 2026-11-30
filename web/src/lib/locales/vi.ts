@@ -2478,6 +2478,7 @@ const vi: Partial<Translations> = {
   "activityLog.lineVerifyRunning": "Đang xác minh: {domain} …",
   "activityLog.lineDrillRunning": "Đang kiểm tra khôi phục: {domain} …",
   "activityLog.lineDRDrillRunning": "Đang kiểm tra DR ngoài site: {domain} …",
+  "activityLog.lineDRDrillRunningPercent": "Đang kiểm tra DR ngoài site: {domain} … {percent}%",
   "activityLog.lineTamperRunning": "Đang kiểm tra chống can thiệp: {domain} …",
   "activityLog.lineExportRunning": "Đang xuất ZIP flash …",
   "activityLog.lineBackupSuccess": "Đã sao lưu {name}: {bytes} trong {duration}",

@@ -2485,6 +2485,7 @@ const ru: Partial<Translations> = {
   "activityLog.lineVerifyRunning": "Проверка — {domain} …",
   "activityLog.lineDrillRunning": "Идёт проверка восстановления — {domain} …",
   "activityLog.lineDRDrillRunning": "Идёт DR-проверка внешнего места назначения — {domain} …",
+  "activityLog.lineDRDrillRunningPercent": "Идёт DR-проверка внешнего места назначения — {domain} … {percent}%",
   "activityLog.lineTamperRunning": "Идёт тест защиты от изменений — {domain} …",
   "activityLog.lineExportRunning": "Идёт экспорт ZIP флеш-накопителя …",
   "activityLog.lineBackupSuccess": "Резервное копирование {name} завершено — {bytes} за {duration}",

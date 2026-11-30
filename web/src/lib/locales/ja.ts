@@ -2478,6 +2478,7 @@ const ja: Partial<Translations> = {
   "activityLog.lineVerifyRunning": "検証中：{domain} …",
   "activityLog.lineDrillRunning": "復元チェック実行中：{domain} …",
   "activityLog.lineDRDrillRunning": "オフサイトDRチェック実行中：{domain} …",
+  "activityLog.lineDRDrillRunningPercent": "オフサイトDRチェック実行中：{domain} … {percent}%",
   "activityLog.lineTamperRunning": "改ざんテスト実行中：{domain} …",
   "activityLog.lineExportRunning": "フラッシュZIPをエクスポート中 …",
   "activityLog.lineBackupSuccess": "{name} をバックアップしました：{bytes}、{duration}",

@@ -2488,6 +2488,7 @@ const hu: Partial<Translations> = {
   "activityLog.lineVerifyRunning": "Ellenőrzés: {domain} …",
   "activityLog.lineDrillRunning": "Visszaállítási ellenőrzés fut: {domain} …",
   "activityLog.lineDRDrillRunning": "Telephelyen kívüli DR-ellenőrzés fut: {domain} …",
+  "activityLog.lineDRDrillRunningPercent": "Telephelyen kívüli DR-ellenőrzés fut: {domain} … {percent}%",
   "activityLog.lineTamperRunning": "Manipulációs teszt fut: {domain} …",
   "activityLog.lineExportRunning": "Flash-ZIP exportálása folyamatban …",
   "activityLog.lineBackupSuccess": "{name} mentve: {bytes}, {duration} alatt",

@@ -3057,6 +3057,7 @@ const et: Partial<Translations> = {
   "activityLog.lineVerifyRunning": "Kontrollimine: {domain} …",
   "activityLog.lineDrillRunning": "Taastekontroll töötab: {domain} …",
   "activityLog.lineDRDrillRunning": "Väline DR-kontroll töötab: {domain} …",
+  "activityLog.lineDRDrillRunningPercent": "Väline DR-kontroll töötab: {domain} … {percent}%",
   "activityLog.lineTamperRunning": "Manipuleerimistest töötab: {domain} …",
   "activityLog.lineExportRunning": "Flashi ZIP-i eksportimine …",
   "activityLog.lineBackupSuccess": "{name} varundatud: {bytes} ajaga {duration}",

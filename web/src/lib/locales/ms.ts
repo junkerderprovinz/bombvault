@@ -3057,6 +3057,7 @@ const ms: Partial<Translations> = {
   "activityLog.lineVerifyRunning": "Mengesahkan: {domain} …",
   "activityLog.lineDrillRunning": "Semakan pemulihan sedang berjalan: {domain} …",
   "activityLog.lineDRDrillRunning": "Semakan DR luar tapak sedang berjalan: {domain} …",
+  "activityLog.lineDRDrillRunningPercent": "Semakan DR luar tapak sedang berjalan: {domain} … {percent}%",
   "activityLog.lineTamperRunning": "Ujian gangguan sedang berjalan: {domain} …",
   "activityLog.lineExportRunning": "Mengeksport ZIP Flash …",
   "activityLog.lineBackupSuccess": "{name} disandarkan: {bytes} dalam {duration}",

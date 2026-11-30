@@ -3057,6 +3057,7 @@ const lv: Partial<Translations> = {
   "activityLog.lineVerifyRunning": "Pārbauda: {domain} …",
   "activityLog.lineDrillRunning": "Atjaunošanas pārbaude notiek: {domain} …",
   "activityLog.lineDRDrillRunning": "Attālinātā DR pārbaude notiek: {domain} …",
+  "activityLog.lineDRDrillRunningPercent": "Attālinātā DR pārbaude notiek: {domain} … {percent}%",
   "activityLog.lineTamperRunning": "Manipulācijas tests notiek: {domain} …",
   "activityLog.lineExportRunning": "Eksportē Flash ZIP …",
   "activityLog.lineBackupSuccess": "{name} dublēts: {bytes} laikā {duration}",

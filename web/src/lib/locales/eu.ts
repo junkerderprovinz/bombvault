@@ -3057,6 +3057,7 @@ const eu: Partial<Translations> = {
   "activityLog.lineVerifyRunning": "Egiaztatzen: {domain} …",
   "activityLog.lineDrillRunning": "Berrezarpen-egiaztapena exekutatzen: {domain} …",
   "activityLog.lineDRDrillRunning": "Kanpoko DR egiaztapena exekutatzen: {domain} …",
+  "activityLog.lineDRDrillRunningPercent": "Kanpoko DR egiaztapena exekutatzen: {domain} … %{percent}",
   "activityLog.lineTamperRunning": "Manipulazio-proba exekutatzen: {domain} …",
   "activityLog.lineExportRunning": "Flash ZIP esportatzen …",
   "activityLog.lineBackupSuccess": "{name} babestuta: {bytes}, {duration}",

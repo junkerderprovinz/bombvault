@@ -2487,6 +2487,7 @@ const da: Partial<Translations> = {
   "activityLog.lineVerifyRunning": "Verificerer: {domain} …",
   "activityLog.lineDrillRunning": "Gendannelsestjek kører: {domain} …",
   "activityLog.lineDRDrillRunning": "Off-site DR-tjek kører: {domain} …",
+  "activityLog.lineDRDrillRunningPercent": "Off-site DR-tjek kører: {domain} … {percent}%",
   "activityLog.lineTamperRunning": "Manipulationstest kører: {domain} …",
   "activityLog.lineExportRunning": "Eksporterer flash-ZIP …",
   "activityLog.lineBackupSuccess": "{name} sikkerhedskopieret: {bytes} på {duration}",

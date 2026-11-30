@@ -3041,6 +3041,7 @@ const sl: Partial<Translations> = {
   "activityLog.lineVerifyRunning": "Preverjanje: {domain} …",
   "activityLog.lineDrillRunning": "Preverjanje obnovitve teče: {domain} …",
   "activityLog.lineDRDrillRunning": "Zunanje DR preverjanje teče: {domain} …",
+  "activityLog.lineDRDrillRunningPercent": "Zunanje DR preverjanje teče: {domain} … {percent} %",
   "activityLog.lineTamperRunning": "Preizkus nespremenljivosti teče: {domain} …",
   "activityLog.lineExportRunning": "Izvažanje ZIP-a Flasha …",
   "activityLog.lineBackupSuccess": "{name} varnostno kopiran: {bytes} v {duration}",

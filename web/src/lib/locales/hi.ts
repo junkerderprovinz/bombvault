@@ -3057,6 +3057,7 @@ const hi: Partial<Translations> = {
   "activityLog.lineVerifyRunning": "जाँच हो रही है: {domain} …",
   "activityLog.lineDrillRunning": "रीस्टोर जाँच चल रही है: {domain} …",
   "activityLog.lineDRDrillRunning": "ऑफ़-साइट DR जाँच चल रही है: {domain} …",
+  "activityLog.lineDRDrillRunningPercent": "ऑफ़-साइट DR जाँच चल रही है: {domain} … {percent}%",
   "activityLog.lineTamperRunning": "छेड़छाड़ टेस्ट चल रहा है: {domain} …",
   "activityLog.lineExportRunning": "फ़्लैश ZIP एक्सपोर्ट हो रहा है …",
   "activityLog.lineBackupSuccess": "{name} का बैकअप हुआ: {bytes}, {duration} में",

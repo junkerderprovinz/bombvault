@@ -3057,6 +3057,7 @@ const ca: Partial<Translations> = {
   "activityLog.lineVerifyRunning": "Verificant: {domain} …",
   "activityLog.lineDrillRunning": "S'està executant la prova de restauració: {domain} …",
   "activityLog.lineDRDrillRunning": "S'està executant la comprovació DR externa: {domain} …",
+  "activityLog.lineDRDrillRunningPercent": "S'està executant la comprovació DR externa: {domain} … {percent}%",
   "activityLog.lineTamperRunning": "S'està executant la prova de manipulació: {domain} …",
   "activityLog.lineExportRunning": "Exportant el ZIP de Flash …",
   "activityLog.lineBackupSuccess": "{name} copiat: {bytes} en {duration}",

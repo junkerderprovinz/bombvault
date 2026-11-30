@@ -3057,6 +3057,7 @@ const is: Partial<Translations> = {
   "activityLog.lineVerifyRunning": "Staðfesti: {domain} …",
   "activityLog.lineDrillRunning": "Endurheimtarprófun í gangi: {domain} …",
   "activityLog.lineDRDrillRunning": "Fjarlæg DR-athugun í gangi: {domain} …",
+  "activityLog.lineDRDrillRunningPercent": "Fjarlæg DR-athugun í gangi: {domain} … {percent}%",
   "activityLog.lineTamperRunning": "Átroðsluprófun í gangi: {domain} …",
   "activityLog.lineExportRunning": "Flyt út Flash ZIP …",
   "activityLog.lineBackupSuccess": "{name} afritað, {bytes} á {duration}",

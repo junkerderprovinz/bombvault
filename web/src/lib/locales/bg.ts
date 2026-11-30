@@ -3057,6 +3057,7 @@ const bg: Partial<Translations> = {
   "activityLog.lineVerifyRunning": "Проверка — {domain} …",
   "activityLog.lineDrillRunning": "Проверката за възстановяване се изпълнява — {domain} …",
   "activityLog.lineDRDrillRunning": "DR проверката извън обекта се изпълнява — {domain} …",
+  "activityLog.lineDRDrillRunningPercent": "DR проверката извън обекта се изпълнява — {domain} … {percent}%",
   "activityLog.lineTamperRunning": "Тестът за манипулация се изпълнява — {domain} …",
   "activityLog.lineExportRunning": "Експортиране на Flash ZIP …",
   "activityLog.lineBackupSuccess": "{name} архивиран — {bytes} за {duration}",

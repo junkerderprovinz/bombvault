@@ -2487,6 +2487,7 @@ const nl: Partial<Translations> = {
   "activityLog.lineVerifyRunning": "Verifiëren: {domain} …",
   "activityLog.lineDrillRunning": "Herstelcontrole loopt: {domain} …",
   "activityLog.lineDRDrillRunning": "Off-site DR-controle loopt: {domain} …",
+  "activityLog.lineDRDrillRunningPercent": "Off-site DR-controle loopt: {domain} … {percent}%",
   "activityLog.lineTamperRunning": "Manipulatietest loopt: {domain} …",
   "activityLog.lineExportRunning": "Flash-ZIP wordt geëxporteerd …",
   "activityLog.lineBackupSuccess": "{name} back-up gemaakt: {bytes} in {duration}",

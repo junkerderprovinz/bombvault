@@ -2485,6 +2485,7 @@ const cs: Partial<Translations> = {
   "activityLog.lineVerifyRunning": "Ověřuji: {domain} …",
   "activityLog.lineDrillRunning": "Probíhá kontrola obnovy: {domain} …",
   "activityLog.lineDRDrillRunning": "Probíhá kontrola DR mimo lokalitu: {domain} …",
+  "activityLog.lineDRDrillRunningPercent": "Probíhá kontrola DR mimo lokalitu: {domain} … {percent}%",
   "activityLog.lineTamperRunning": "Probíhá test neměnnosti: {domain} …",
   "activityLog.lineExportRunning": "Probíhá export ZIP flash disku …",
   "activityLog.lineBackupSuccess": "{name} zálohováno: {bytes} za {duration}",

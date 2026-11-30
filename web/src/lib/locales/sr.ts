@@ -3041,6 +3041,7 @@ const sr: Partial<Translations> = {
   "activityLog.lineVerifyRunning": "Провера — {domain} …",
   "activityLog.lineDrillRunning": "Провера враћања у току — {domain} …",
   "activityLog.lineDRDrillRunning": "Спољна DR провера у току — {domain} …",
+  "activityLog.lineDRDrillRunningPercent": "Спољна DR провера у току — {domain} … {percent}%",
   "activityLog.lineTamperRunning": "Тест непроменљивости у току — {domain} …",
   "activityLog.lineExportRunning": "Извожење ZIP-а Flash-а …",
   "activityLog.lineBackupSuccess": "{name} резервно копиран — {bytes} за {duration}",

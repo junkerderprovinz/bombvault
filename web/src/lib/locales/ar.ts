@@ -2488,6 +2488,7 @@ const ar: Partial<Translations> = {
   "activityLog.lineVerifyRunning": "تحقق: {domain} …",
   "activityLog.lineDrillRunning": "فحص الاستعادة قيد التنفيذ: {domain} …",
   "activityLog.lineDRDrillRunning": "فحص التعافي من الكوارث خارج الموقع قيد التنفيذ: {domain} …",
+  "activityLog.lineDRDrillRunningPercent": "فحص التعافي من الكوارث خارج الموقع قيد التنفيذ: {domain} … {percent}%",
   "activityLog.lineTamperRunning": "اختبار العبث قيد التنفيذ: {domain} …",
   "activityLog.lineExportRunning": "جارٍ تصدير ZIP للفلاش …",
   "activityLog.lineBackupSuccess": "تم نسخ {name} احتياطيًا: {bytes} خلال {duration}",

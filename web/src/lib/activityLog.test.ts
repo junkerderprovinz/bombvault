@@ -457,6 +457,14 @@ describe("buildLogLines DR drill and skipped tamper", () => {
     expect(live.text).toContain("domain=activityLog.domainContainers");
   });
 
+  it("says how far a live DR check has restored", () => {
+    const progress: ProgressMap = {
+      "drdrill:containers": { phase: "maintenance", percent: 42.4, active: true, lastSeen: 5_000_000 },
+    };
+    const lines = buildLogLines([], progress, [], resolveName, 5_000_000);
+    expect(lines[0].text).toBe("activityLog.lineDRDrillRunningPercent domain=activityLog.domainContainers percent=42");
+  });
+
   it("renders a finished drdrill run with its own success line and kind", () => {
     const run = makeRun({ id: "r-drdrill", kind: "drdrill", targetId: "containers", target: "containers" });
     const lines = buildLogLines([run], {}, [], resolveName, 5_000_000);

@@ -3057,6 +3057,7 @@ const sk: Partial<Translations> = {
   "activityLog.lineVerifyRunning": "Overuje sa: {domain} …",
   "activityLog.lineDrillRunning": "Kontrola obnovenia prebieha: {domain} …",
   "activityLog.lineDRDrillRunning": "Externá DR kontrola prebieha: {domain} …",
+  "activityLog.lineDRDrillRunningPercent": "Externá DR kontrola prebieha: {domain} … {percent} %",
   "activityLog.lineTamperRunning": "Test neoprávnenej manipulácie prebieha: {domain} …",
   "activityLog.lineExportRunning": "Exportuje sa ZIP Flash …",
   "activityLog.lineBackupSuccess": "{name} zálohovaný: {bytes} za {duration}",

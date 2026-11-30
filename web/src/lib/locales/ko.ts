@@ -2478,6 +2478,7 @@ const ko: Partial<Translations> = {
   "activityLog.lineVerifyRunning": "검증 중: {domain} …",
   "activityLog.lineDrillRunning": "복원 검사 실행 중: {domain} …",
   "activityLog.lineDRDrillRunning": "오프사이트 DR 점검 실행 중: {domain} …",
+  "activityLog.lineDRDrillRunningPercent": "오프사이트 DR 점검 실행 중: {domain} … {percent}%",
   "activityLog.lineTamperRunning": "변조 테스트 실행 중: {domain} …",
   "activityLog.lineExportRunning": "플래시 ZIP 내보내는 중 …",
   "activityLog.lineBackupSuccess": "{name} 백업 완료: {bytes}, {duration}",

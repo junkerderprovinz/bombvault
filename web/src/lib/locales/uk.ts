@@ -2485,6 +2485,7 @@ const uk: Partial<Translations> = {
   "activityLog.lineVerifyRunning": "Перевірка — {domain} …",
   "activityLog.lineDrillRunning": "Триває перевірка відновлення — {domain} …",
   "activityLog.lineDRDrillRunning": "Триває DR-перевірка зовнішнього місця призначення — {domain} …",
+  "activityLog.lineDRDrillRunningPercent": "Триває DR-перевірка зовнішнього місця призначення — {domain} … {percent}%",
   "activityLog.lineTamperRunning": "Триває тест захисту від змін — {domain} …",
   "activityLog.lineExportRunning": "Триває експорт ZIP флеш-накопичувача …",
   "activityLog.lineBackupSuccess": "Резервне копіювання {name} завершено — {bytes} за {duration}",
