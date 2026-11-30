@@ -130,7 +130,7 @@ Yedekler sayfasında ZFS kutucuğu seçiliyken yedekleme eylemlerinin yanındaki
 
 ZFS ve SSH olan her makine alabilir, örneğin ikinci bir Unraid ya da bir TrueNAS. BombVault'un orada çalışması gerekmez.
 
-1. **Ayarlar, Eşleştirme** altında **BombVault olmayan ZFS sunucusu** içinde **SSH ile bağlan**'ı ya da ögenin **Replika** kartında **ZFS sunucusu ekle**'yi seç.
+1. **Örnekler** sayfasında ya da ögenin **Replika** kartında **ZFS sunucusu ekle**'yi seç.
 2. Adresi, kullanıcıyı ve portu gir. Pencere BombVault'un açık anahtarını gösterir. Onu sunucudaki kullanıcının `~/.ssh/authorized_keys` dosyasına ekle. Unraid'de bu **Users, root, SSH keys** altındadır. **Display Settings** ayarına bağlı olarak Users başlık menüsünde ya da Settings altında bulunur. TrueNAS'ta kullanıcıyı **Credentials, Users** altında düzenle. Bu replika anahtarıdır. VM ve ana makine SSH bağlantısının anahtarından farklıdır, bu yüzden o zaten yetkilendirilmiş olsa bile bunu ekle.
 3. Bağlantıyı test et. Pencere sonra sunucunun havuzlarını listeler. Birini seç ve varsayılanı `<pool>/bombvault-replica` olan kökü ayarla.
 4. Yeni sunucuyu ögenin **Replika** kartında seç. Sunucunun o zaman Örnekler sayfasında kendi kartı olur ve **Aç** sayfasına götürür.

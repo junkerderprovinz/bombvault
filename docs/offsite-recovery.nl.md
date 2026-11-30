@@ -391,7 +391,7 @@ Een vesting brengt BombVault samen met de andere apps van de familie, zoals Ship
 
 ## Instanties en rollen {#roles}
 
-De pagina **Instanties** (een instellingentegel die aan de zijbalk kan worden vastgezet) toont de groep als een net van wie wat voor wie doet, een kaart voor deze instantie en een kaart voor elk ander lid, de Android-telefoons, de ZFS-servers en de nodes van deze instantie. **Koppeling** rechtsonder leidt naar de koppelpagina, en **Node toevoegen** ernaast voegt een node toe. Welke delen aanstaan, stel je in onder **Instellingen, Instanties, Meerdere servers**: **Instanties**, **Ontvanger** en **Ophalen**.
+De pagina **Instanties** (een instellingentegel die aan de zijbalk kan worden vastgezet) toont de groep als een net van wie wat voor wie doet, een kaart voor deze instantie en een kaart voor elk ander lid, de Android-telefoons, de ZFS-servers en de nodes van deze instantie. **Koppeling** rechtsonder leidt naar de koppelpagina, **Node toevoegen** ernaast voegt een node toe, en **ZFS-server toevoegen**, zichtbaar zolang het onderdeel **ZFS-datasets** aanstaat, koppelt een server voor ZFS-replica's. Welke delen aanstaan, stel je in onder **Instellingen, Instanties, Meerdere servers**: **Instanties**, **Ontvanger** en **Ophalen**.
 
 ![De pagina Instanties: de groep als net, en een kaart per instantie met zijn roltegels, waarvan één Inactief.](assets/screenshots/offsite/instances-dark.png#only-dark)
 ![De pagina Instanties: de groep als net, en een kaart per instantie met zijn roltegels, waarvan één Inactief.](assets/screenshots/offsite/instances-light.png#only-light)

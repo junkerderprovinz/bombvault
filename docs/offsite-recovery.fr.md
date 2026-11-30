@@ -391,7 +391,7 @@ Une forteresse réunit BombVault et les autres applications de la famille, comme
 
 ## Instances et rôles {#roles}
 
-La page **Instances** (une tuile de paramètres qui peut être épinglée à la barre latérale) montre le groupe comme un réseau de qui fait quoi pour qui, une carte pour cette instance et une carte pour chaque autre membre, les téléphones Android, les serveurs ZFS et les nœuds de cette instance. **Appairage**, en bas à droite, mène à la page d'appairage, et **Ajouter un nœud**, juste à côté, ajoute un nœud. Les éléments activés se règlent sous **Paramètres, Instances, Plusieurs serveurs** : **Instances**, **Récepteur** et **Rapatriement**.
+La page **Instances** (une tuile de paramètres qui peut être épinglée à la barre latérale) montre le groupe comme un réseau de qui fait quoi pour qui, une carte pour cette instance et une carte pour chaque autre membre, les téléphones Android, les serveurs ZFS et les nœuds de cette instance. **Appairage**, en bas à droite, mène à la page d'appairage, **Ajouter un nœud**, juste à côté, ajoute un nœud, et **Ajouter un serveur ZFS**, présent tant que la section **Jeux de données ZFS** est activée, connecte un serveur pour les répliques ZFS. Les éléments activés se règlent sous **Paramètres, Instances, Plusieurs serveurs** : **Instances**, **Récepteur** et **Rapatriement**.
 
 ![La page Instances : le groupe comme un réseau, et une carte par instance avec ses tuiles de rôles, l'une d'elles Inactive.](assets/screenshots/offsite/instances-dark.png#only-dark)
 ![La page Instances : le groupe comme un réseau, et une carte par instance avec ses tuiles de rôles, l'une d'elles Inactive.](assets/screenshots/offsite/instances-light.png#only-light)

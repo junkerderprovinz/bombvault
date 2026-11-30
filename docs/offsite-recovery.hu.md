@@ -391,7 +391,7 @@ Az erőd egyetlen tizenkét szavas jelmondat alatt hozza össze a BombVaultot é
 
 ## Példányok és szerepek {#roles}
 
-A **Példányok** oldal (egy beállítási csempe, amelyet kitűzhetsz az oldalsávra) a csoportot hálóként mutatja, hogy ki mit csinál kinek, egy kártyával ehhez a példányhoz, és egyel minden más taghoz, az Android-telefonokhoz, a ZFS-kiszolgálókhoz és ennek a példánynak a csomópontjaihoz. A jobb alul lévő **Párosítás** a párosítási oldalra vezet, a mellette lévő **Csomópont hozzáadása** pedig csomópontot ad hozzá. Hogy mely részek vannak bekapcsolva, azt a **Beállítások, Példányok, Több szerver** alatt állítod: **Példányok**, **Fogadó** és **Lehívás**.
+A **Példányok** oldal (egy beállítási csempe, amelyet kitűzhetsz az oldalsávra) a csoportot hálóként mutatja, hogy ki mit csinál kinek, egy kártyával ehhez a példányhoz, és egyel minden más taghoz, az Android-telefonokhoz, a ZFS-kiszolgálókhoz és ennek a példánynak a csomópontjaihoz. A jobb alul lévő **Párosítás** a párosítási oldalra vezet, a mellette lévő **Csomópont hozzáadása** csomópontot ad hozzá, a **ZFS-kiszolgáló hozzáadása** pedig, amely a **ZFS-adatkészletek** szakasz bekapcsolt állapotában látszik, kiszolgálót csatlakoztat a ZFS-replikákhoz. Hogy mely részek vannak bekapcsolva, azt a **Beállítások, Példányok, Több szerver** alatt állítod: **Példányok**, **Fogadó** és **Lehívás**.
 
 ![A Példányok oldal: a csoport hálóként, és példányonként egy kártya a szerepcsempéivel, egyikük Inaktív.](assets/screenshots/offsite/instances-dark.png#only-dark)
 ![A Példányok oldal: a csoport hálóként, és példányonként egy kártya a szerepcsempéivel, egyikük Inaktív.](assets/screenshots/offsite/instances-light.png#only-light)

@@ -391,7 +391,7 @@ En fästning samlar BombVault och familjens andra appar, som ShipLog, TowerTorch
 
 ## Instanser och roller {#roles}
 
-Sidan **Instanser** (en inställningsbricka som kan fästas i sidofältet) visar gruppen som ett nät över vem som gör vad åt vem, ett kort för den här instansen och ett kort för varje annan medlem, Android-telefonerna, ZFS-servrarna och den här instansens noder. **Parkoppling** nere till höger leder till parkopplingssidan, och **Lägg till nod** bredvid lägger till en nod. Vilka delar som är på ställs in under **Inställningar, Instanser, Flera servrar**: **Instanser**, **Mottagare** och **Hämtning**.
+Sidan **Instanser** (en inställningsbricka som kan fästas i sidofältet) visar gruppen som ett nät över vem som gör vad åt vem, ett kort för den här instansen och ett kort för varje annan medlem, Android-telefonerna, ZFS-servrarna och den här instansens noder. **Parkoppling** nere till höger leder till parkopplingssidan, **Lägg till nod** bredvid lägger till en nod, och **Lägg till ZFS-server**, som visas medan avsnittet **ZFS-datauppsättningar** är på, ansluter en server för ZFS-repliker. Vilka delar som är på ställs in under **Inställningar, Instanser, Flera servrar**: **Instanser**, **Mottagare** och **Hämtning**.
 
 ![Sidan Instanser: gruppen som ett nät, och ett kort per instans med sina rollbrickor, en av dem Inaktiv.](assets/screenshots/offsite/instances-dark.png#only-dark)
 ![Sidan Instanser: gruppen som ett nät, och ett kort per instans med sina rollbrickor, en av dem Inaktiv.](assets/screenshots/offsite/instances-light.png#only-light)

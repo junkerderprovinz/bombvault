@@ -391,7 +391,7 @@ Linnoitus kokoaa BombVaultin ja perheen muut sovellukset, kuten ShipLogin, Tower
 
 ## Ilmentymät ja roolit {#roles}
 
-**Ilmentymät**-sivu (asetusruutu, jonka voi kiinnittää sivupalkkiin) näyttää ryhmän verkkona siitä, kuka tekee mitä kenelle, kortti tälle instanssille ja kortti jokaiselle muulle jäsenelle, Android-puhelimille, ZFS-palvelimille ja tämän instanssin solmuille. **Pariliitos** oikeassa alakulmassa vie pariliitossivulle, ja sen vieressä oleva **Lisää solmu** lisää solmun. Mitkä osat ovat päällä, asetetaan kohdassa **Asetukset, Ilmentymät, Useita palvelimia**: **Ilmentymät**, **Vastaanotin** ja **Nouto**.
+**Ilmentymät**-sivu (asetusruutu, jonka voi kiinnittää sivupalkkiin) näyttää ryhmän verkkona siitä, kuka tekee mitä kenelle, kortti tälle instanssille ja kortti jokaiselle muulle jäsenelle, Android-puhelimille, ZFS-palvelimille ja tämän instanssin solmuille. **Pariliitos** oikeassa alakulmassa vie pariliitossivulle, sen vieressä oleva **Lisää solmu** lisää solmun, ja **Lisää ZFS-palvelin**, joka näkyy, kun **ZFS-tietojoukot**-osio on päällä, yhdistää palvelimen ZFS-replikoille. Mitkä osat ovat päällä, asetetaan kohdassa **Asetukset, Ilmentymät, Useita palvelimia**: **Ilmentymät**, **Vastaanotin** ja **Nouto**.
 
 ![Ilmentymät-sivu: ryhmä verkkona ja kortti kutakin instanssia kohti rooliruutuineen, yksi niistä Ei aktiivinen.](assets/screenshots/offsite/instances-dark.png#only-dark)
 ![Ilmentymät-sivu: ryhmä verkkona ja kortti kutakin instanssia kohti rooliruutuineen, yksi niistä Ei aktiivinen.](assets/screenshots/offsite/instances-light.png#only-light)

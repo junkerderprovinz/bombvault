@@ -391,7 +391,7 @@ O fortăreață aduce BombVault laolaltă cu celelalte aplicații ale familiei, 
 
 ## Instanțe și roluri {#roles}
 
-Pagina **Instanțe** (o placă de setări care poate fi fixată în bara laterală) arată grupul ca o rețea cu cine ce face pentru cine, un card pentru această instanță și un card pentru fiecare alt membru, telefoanele Android, serverele ZFS și nodurile acestei instanțe. **Împerechere**, jos în dreapta, duce la pagina de împerechere, iar **Adaugă nod**, alături, adaugă un nod. Ce părți sunt pornite se stabilește la **Setări, Instanțe, Mai multe servere**: **Instanțe**, **Receptor** și **Preluare**.
+Pagina **Instanțe** (o placă de setări care poate fi fixată în bara laterală) arată grupul ca o rețea cu cine ce face pentru cine, un card pentru această instanță și un card pentru fiecare alt membru, telefoanele Android, serverele ZFS și nodurile acestei instanțe. **Împerechere**, jos în dreapta, duce la pagina de împerechere, **Adaugă nod**, alături, adaugă un nod, iar **Adaugă server ZFS**, vizibil cât timp secțiunea **Seturi de date ZFS** e pornită, conectează un server pentru replicile ZFS. Ce părți sunt pornite se stabilește la **Setări, Instanțe, Mai multe servere**: **Instanțe**, **Receptor** și **Preluare**.
 
 ![Pagina Instanțe: grupul ca o rețea și câte un card pentru fiecare instanță, cu plăcile de roluri, una dintre ele Inactivă.](assets/screenshots/offsite/instances-dark.png#only-dark)
 ![Pagina Instanțe: grupul ca o rețea și câte un card pentru fiecare instanță, cu plăcile de roluri, una dintre ele Inactivă.](assets/screenshots/offsite/instances-light.png#only-light)

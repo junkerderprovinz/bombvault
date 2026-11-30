@@ -391,7 +391,7 @@ Bir kale, BombVault'u ShipLog, TowerTorch, FireSquire ve TollRoll gibi ailenin d
 
 ## Örnekler ve roller {#roles}
 
-**Örnekler** sayfası (kenar çubuğuna sabitlenebilen bir ayar kutucuğu) grubu kimin kimin için ne yaptığının bir ağı olarak, bu örnek için bir kart ve her diğer üye, Android telefonları, ZFS sunucuları ve bu örneğin düğümleri için bir kartla gösterir. Sağ alttaki **Eşleştirme** eşleştirme sayfasına götürür, yanındaki **Düğüm ekle** de bir düğüm ekler. Hangi parçaların açık olduğu **Ayarlar, Örnekler, Birden çok sunucu** altında ayarlanır: **Örnekler**, **Alıcı** ve **Çekme**.
+**Örnekler** sayfası (kenar çubuğuna sabitlenebilen bir ayar kutucuğu) grubu kimin kimin için ne yaptığının bir ağı olarak, bu örnek için bir kart ve her diğer üye, Android telefonları, ZFS sunucuları ve bu örneğin düğümleri için bir kartla gösterir. Sağ alttaki **Eşleştirme** eşleştirme sayfasına götürür, yanındaki **Düğüm ekle** bir düğüm ekler, **ZFS veri kümeleri** bölümü açıkken görünen **ZFS sunucusu ekle** de ZFS replikaları için bir sunucu bağlar. Hangi parçaların açık olduğu **Ayarlar, Örnekler, Birden çok sunucu** altında ayarlanır: **Örnekler**, **Alıcı** ve **Çekme**.
 
 ![Örnekler sayfası: ağ olarak grup ve rol kutucuklarıyla örnek başına bir kart, biri Etkin değil.](assets/screenshots/offsite/instances-dark.png#only-dark)
 ![Örnekler sayfası: ağ olarak grup ve rol kutucuklarıyla örnek başına bir kart, biri Etkin değil.](assets/screenshots/offsite/instances-light.png#only-light)

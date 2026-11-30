@@ -391,7 +391,7 @@ Una fortezza riunisce BombVault e le altre app della famiglia, come ShipLog, Tow
 
 ## Istanze e ruoli {#roles}
 
-La pagina **Istanze** (un riquadro delle impostazioni che si può fissare alla barra laterale) mostra il gruppo come una rete di chi fa cosa per chi, una scheda per questa istanza e una scheda per ogni altro membro, i telefoni Android, i server ZFS e i nodi di questa istanza. **Associazione** in basso a destra porta alla pagina di associazione, e **Aggiungi nodo** lì accanto aggiunge un nodo. Quali parti sono attive si imposta in **Impostazioni, Istanze, Più server**: **Istanze**, **Ricevitore** e **Prelievo**.
+La pagina **Istanze** (un riquadro delle impostazioni che si può fissare alla barra laterale) mostra il gruppo come una rete di chi fa cosa per chi, una scheda per questa istanza e una scheda per ogni altro membro, i telefoni Android, i server ZFS e i nodi di questa istanza. **Associazione** in basso a destra porta alla pagina di associazione, **Aggiungi nodo** lì accanto aggiunge un nodo, e **Aggiungi server ZFS**, presente finché la sezione **Dataset ZFS** è attiva, collega un server per le repliche ZFS. Quali parti sono attive si imposta in **Impostazioni, Istanze, Più server**: **Istanze**, **Ricevitore** e **Prelievo**.
 
 ![La pagina Istanze: il gruppo come una rete e una scheda per istanza con i suoi riquadri dei ruoli, uno di essi Inattiva.](assets/screenshots/offsite/instances-dark.png#only-dark)
 ![La pagina Istanze: il gruppo come una rete e una scheda per istanza con i suoi riquadri dei ruoli, uno di essi Inattiva.](assets/screenshots/offsite/instances-light.png#only-light)

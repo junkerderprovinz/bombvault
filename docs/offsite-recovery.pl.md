@@ -391,7 +391,7 @@ Twierdza łączy BombVault z pozostałymi aplikacjami z rodziny, takimi jak Ship
 
 ## Instancje i role {#roles}
 
-Strona **Instancje** (kafelek ustawień, który można przypiąć do paska bocznego) pokazuje grupę jako sieć tego, kto co robi dla kogo, kartę dla tej instancji i kartę dla każdego innego członka, telefonów z Androidem, serwerów ZFS i węzłów tej instancji. **Parowanie** w prawym dolnym rogu prowadzi do strony parowania, a **Dodaj węzeł** obok dodaje węzeł. To, które części są włączone, ustawia się w **Ustawienia, Instancje, Wiele serwerów**: **Instancje**, **Odbiornik** i **Pobieranie**.
+Strona **Instancje** (kafelek ustawień, który można przypiąć do paska bocznego) pokazuje grupę jako sieć tego, kto co robi dla kogo, kartę dla tej instancji i kartę dla każdego innego członka, telefonów z Androidem, serwerów ZFS i węzłów tej instancji. **Parowanie** w prawym dolnym rogu prowadzi do strony parowania, **Dodaj węzeł** obok dodaje węzeł, a **Dodaj serwer ZFS**, widoczny, gdy sekcja **Zbiory danych ZFS** jest włączona, podłącza serwer na repliki ZFS. To, które części są włączone, ustawia się w **Ustawienia, Instancje, Wiele serwerów**: **Instancje**, **Odbiornik** i **Pobieranie**.
 
 ![Strona Instancje: grupa jako sieć i karta dla każdej instancji z kafelkami ról, jeden z nich Nieaktywne.](assets/screenshots/offsite/instances-dark.png#only-dark)
 ![Strona Instancje: grupa jako sieć i karta dla każdej instancji z kafelkami ról, jeden z nich Nieaktywne.](assets/screenshots/offsite/instances-light.png#only-light)

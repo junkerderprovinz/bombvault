@@ -391,7 +391,7 @@ Uma fortaleza junta o BombVault às outras apps da família, como o ShipLog, o T
 
 ## Instâncias e funções {#roles}
 
-A página **Instâncias** (um mosaico de definições que pode ser fixado na barra lateral) mostra o grupo como uma rede de quem faz o quê por quem, um cartão para esta instância e um cartão para cada outro membro, os telemóveis Android, os servidores ZFS e os nós desta instância. **Emparelhamento**, em baixo à direita, leva à página de emparelhamento, e **Adicionar nó**, ao lado, adiciona um nó. Que partes estão ligadas define-se em **Definições, Instâncias, Vários servidores**: **Instâncias**, **Recetor** e **Recolha**.
+A página **Instâncias** (um mosaico de definições que pode ser fixado na barra lateral) mostra o grupo como uma rede de quem faz o quê por quem, um cartão para esta instância e um cartão para cada outro membro, os telemóveis Android, os servidores ZFS e os nós desta instância. **Emparelhamento**, em baixo à direita, leva à página de emparelhamento, **Adicionar nó**, ao lado, adiciona um nó, e **Adicionar servidor ZFS**, visível enquanto a secção **Conjuntos de dados ZFS** está ligada, associa um servidor para as réplicas ZFS. Que partes estão ligadas define-se em **Definições, Instâncias, Vários servidores**: **Instâncias**, **Recetor** e **Recolha**.
 
 ![A página Instâncias: o grupo como uma rede, e um cartão por instância com os seus mosaicos de função, um deles Inativa.](assets/screenshots/offsite/instances-dark.png#only-dark)
 ![A página Instâncias: o grupo como uma rede, e um cartão por instância com os seus mosaicos de função, um deles Inativa.](assets/screenshots/offsite/instances-light.png#only-light)

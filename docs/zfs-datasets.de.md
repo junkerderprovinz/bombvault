@@ -130,7 +130,7 @@ Schalte sie in der Karte **Replik** auf dem Tab Einstellungen des Eintrags ein. 
 
 Jede Maschine mit ZFS und SSH kann empfangen, zum Beispiel ein zweites Unraid oder ein TrueNAS. BombVault muss dort nicht laufen.
 
-1. Wähle unter **Einstellungen, Kopplung** **Per SSH verbinden** in **ZFS-Server ohne BombVault**, oder **ZFS-Server hinzufügen** in der Karte **Replik** des Eintrags.
+1. Wähle **ZFS-Server hinzufügen** auf der Seite **Instanzen** oder in der Karte **Replik** des Eintrags.
 2. Gib Adresse, Benutzer und Port ein. Der Dialog zeigt den öffentlichen Schlüssel von BombVault. Füge ihn der `~/.ssh/authorized_keys` des Benutzers auf dem Server hinzu. Auf Unraid ist das unter **Users, root, SSH keys**. Je nach **Display Settings** sitzt Users im Kopfmenü oder unter Settings. Bearbeite auf TrueNAS den Benutzer unter **Credentials, Users**. Das ist der Replik-Schlüssel. Er unterscheidet sich vom Schlüssel der VM- und Host-SSH-Verbindung, füge ihn also auch dann hinzu, wenn jener schon freigegeben ist.
 3. Teste die Verbindung. Der Dialog listet dann die Pools des Servers auf. Wähle einen und setze die Wurzel, die standardmäßig `<pool>/bombvault-replica` ist.
 4. Wähle den neuen Server in der Karte **Replik** des Eintrags. Der Server hat dann auf der Seite Instanzen eine eigene Karte, und **Öffnen** führt zu seiner Seite.

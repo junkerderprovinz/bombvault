@@ -391,7 +391,7 @@ Eine Festung bringt BombVault mit den anderen Apps der Familie zusammen, etwa Sh
 
 ## Instanzen und Rollen {#roles}
 
-Die Seite **Instanzen** (eine Einstellungskachel, die an die Seitenleiste geheftet werden kann) zeigt die Gruppe als Netz, wer für wen was tut, eine Karte für diese Instanz und eine Karte für jedes andere Mitglied, die Android-Handys, die ZFS-Server und die Knoten dieser Instanz. **Kopplung** unten rechts führt zur Kopplungsseite, und **Knoten hinzufügen** daneben fügt einen Knoten hinzu. Welche Teile an sind, wird unter **Einstellungen, Instanzen, Mehrere Server** festgelegt: **Instanzen**, **Empfänger** und **Holen**.
+Die Seite **Instanzen** (eine Einstellungskachel, die an die Seitenleiste geheftet werden kann) zeigt die Gruppe als Netz, wer für wen was tut, eine Karte für diese Instanz und eine Karte für jedes andere Mitglied, die Android-Handys, die ZFS-Server und die Knoten dieser Instanz. **Kopplung** unten rechts führt zur Kopplungsseite, **Knoten hinzufügen** daneben fügt einen Knoten hinzu, und **ZFS-Server hinzufügen**, das erscheint, solange der Bereich **ZFS-Datasets** an ist, verbindet einen Server für ZFS-Repliken. Welche Teile an sind, wird unter **Einstellungen, Instanzen, Mehrere Server** festgelegt: **Instanzen**, **Empfänger** und **Holen**.
 
 ![Die Seite Instanzen: die Gruppe als Netz und eine Karte pro Instanz mit ihren Rollenkacheln, eine davon Inaktiv.](assets/screenshots/offsite/instances-dark.png#only-dark)
 ![Die Seite Instanzen: die Gruppe als Netz und eine Karte pro Instanz mit ihren Rollenkacheln, eine davon Inaktiv.](assets/screenshots/offsite/instances-light.png#only-light)

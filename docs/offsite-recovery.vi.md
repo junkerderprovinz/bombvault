@@ -391,7 +391,7 @@ Một pháo đài gom BombVault cùng các ứng dụng khác trong gia đình, 
 
 ## Phiên bản và vai trò {#roles}
 
-Trang **Phiên bản** (một ô cài đặt có thể ghim vào thanh bên) hiển thị nhóm như một mạng lưới ai làm gì cho ai, một thẻ cho phiên bản này và một thẻ cho mọi thành viên khác, điện thoại Android, máy chủ ZFS và các node của phiên bản này. **Ghép nối** ở dưới cùng bên phải dẫn tới trang ghép nối, và **Thêm node** bên cạnh dùng để thêm node. Phần nào bật được đặt dưới **Cài đặt, Phiên bản, Nhiều máy chủ**: **Phiên bản**, **Bộ nhận** và **Kéo về**.
+Trang **Phiên bản** (một ô cài đặt có thể ghim vào thanh bên) hiển thị nhóm như một mạng lưới ai làm gì cho ai, một thẻ cho phiên bản này và một thẻ cho mọi thành viên khác, điện thoại Android, máy chủ ZFS và các node của phiên bản này. **Ghép nối** ở dưới cùng bên phải dẫn tới trang ghép nối, **Thêm node** bên cạnh dùng để thêm node, và **Thêm máy chủ ZFS**, hiện ra khi phần **Tập dữ liệu ZFS** đang bật, dùng để kết nối máy chủ nhận bản nhân bản ZFS. Phần nào bật được đặt dưới **Cài đặt, Phiên bản, Nhiều máy chủ**: **Phiên bản**, **Bộ nhận** và **Kéo về**.
 
 ![Trang Phiên bản: nhóm dưới dạng một mạng, và một thẻ cho mỗi phiên bản với các ô vai trò của nó, một ô đang Không hoạt động.](assets/screenshots/offsite/instances-dark.png#only-dark)
 ![Trang Phiên bản: nhóm dưới dạng một mạng, và một thẻ cho mỗi phiên bản với các ô vai trò của nó, một ô đang Không hoạt động.](assets/screenshots/offsite/instances-light.png#only-light)

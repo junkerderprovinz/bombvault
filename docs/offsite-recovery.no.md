@@ -391,7 +391,7 @@ En festning samler BombVault og de andre appene i familien, som ShipLog, TowerTo
 
 ## Instanser og roller {#roles}
 
-Siden **Instanser** (en innstillingsflis som kan festes i sidefeltet) viser gruppen som et nett over hvem som gjør hva for hvem, et kort for denne instansen og et kort for hvert annet medlem, Android-telefonene, ZFS-serverne og nodene til denne instansen. **Paring** nede til høyre leder til parings-siden, og **Legg til node** ved siden av legger til en node. Hvilke deler som er på, settes under **Innstillinger, Instanser, Flere servere**: **Instanser**, **Mottaker** og **Henting**.
+Siden **Instanser** (en innstillingsflis som kan festes i sidefeltet) viser gruppen som et nett over hvem som gjør hva for hvem, et kort for denne instansen og et kort for hvert annet medlem, Android-telefonene, ZFS-serverne og nodene til denne instansen. **Paring** nede til høyre leder til parings-siden, **Legg til node** ved siden av legger til en node, og **Legg til ZFS-server**, som vises mens området **ZFS-datasett** er på, kobler til en server for ZFS-replikaer. Hvilke deler som er på, settes under **Innstillinger, Instanser, Flere servere**: **Instanser**, **Mottaker** og **Henting**.
 
 ![Siden Instanser: gruppen som et nett, og et kort per instans med rollefliser, en av dem Inaktiv.](assets/screenshots/offsite/instances-dark.png#only-dark)
 ![Siden Instanser: gruppen som et nett, og et kort per instans med rollefliser, en av dem Inaktiv.](assets/screenshots/offsite/instances-light.png#only-light)

@@ -75,7 +75,7 @@ Kurtarma kiti ve anahtar emanetleri gibi bazı şeyler bir giriş parolası gere
 
 ## Eşleştirme {#pairing}
 
-Adım kartları ve **İfade oluştur** ya da **İfade gir** içeren **Eşleştirme**. BombVault bir ifadeye sahip olduğunda **Kale** kartı bu örneğin adını, **İfadeyi göster**, **Değiştir** ve **Ayrıl** düğmelerini barındırır, aynı kelimeler de örneklerini, telefonlarını ve ailenin diğer uygulamalarını içeri alır. Altında **Onayla** bekleyen cihazlar, Örnekler sayfasının kartları olarak üyeler, uygulamalar arasındaki her izin için bir anahtar ve **Yedekleri uygulamalara geri ver** anahtarıyla kalenin diğer uygulamaları, dört biçimi ve **Rölenin gördüğü** olan **Röle** kartı ve SSH üzerinden bir replika hedefi için **BombVault olmayan ZFS sunucusu** gelir. Bkz. [Örnekleri eşleştirme](offsite-recovery.md#pairing), [Kale](offsite-recovery.md#fortress) ve [ZFS sunucusuna gönderme](zfs-datasets.md#replica-push).
+Adım kartları ve **İfade oluştur** ya da **İfade gir** içeren **Eşleştirme**. BombVault bir ifadeye sahip olduğunda **Kale** kartı bu örneğin adını, **İfadeyi göster**, **Değiştir** ve **Ayrıl** düğmelerini barındırır, aynı kelimeler de örneklerini, telefonlarını ve ailenin diğer uygulamalarını içeri alır. Altında **Onayla** bekleyen cihazlar, Örnekler sayfasının kartları olarak üyeler, uygulamalar arasındaki her izin için bir anahtar ve **Yedekleri uygulamalara geri ver** anahtarıyla kalenin diğer uygulamaları, son olarak da dört biçimi ve **Rölenin gördüğü** olan **Röle** kartı gelir. Bkz. [Örnekleri eşleştirme](offsite-recovery.md#pairing) ve [Kale](offsite-recovery.md#fortress).
 
 ## Entegrasyonlar {#integrations}
 

@@ -391,7 +391,7 @@ Pevnost spojuje BombVault s ostatními aplikacemi z rodiny, třeba ShipLog, Towe
 
 ## Instance a role {#roles}
 
-Stránka **Instance** (dlaždice nastavení, kterou lze připnout do postranního panelu) ukazuje skupinu jako síť, kdo co pro koho dělá, kartu této instance a kartu každého dalšího člena, telefony s Androidem, servery ZFS a uzly této instance. **Párování** vpravo dole vede na stránku párování a **Přidat uzel** vedle něj přidá uzel. Které části jsou zapnuté, se nastavuje v **Nastavení, Instance, Více serverů**: **Instance**, **Přijímač** a **Stažení**.
+Stránka **Instance** (dlaždice nastavení, kterou lze připnout do postranního panelu) ukazuje skupinu jako síť, kdo co pro koho dělá, kartu této instance a kartu každého dalšího člena, telefony s Androidem, servery ZFS a uzly této instance. **Párování** vpravo dole vede na stránku párování, **Přidat uzel** vedle něj přidá uzel a **Přidat server ZFS**, viditelné při zapnuté sekci **Datové sady ZFS**, připojí server pro repliky ZFS. Které části jsou zapnuté, se nastavuje v **Nastavení, Instance, Více serverů**: **Instance**, **Přijímač** a **Stažení**.
 
 ![Stránka Instance: skupina jako síť a karta pro každou instanci s dlaždicemi rolí, jedna z nich Neaktivní.](assets/screenshots/offsite/instances-dark.png#only-dark)
 ![Stránka Instance: skupina jako síť a karta pro každou instanci s dlaždicemi rolí, jedna z nich Neaktivní.](assets/screenshots/offsite/instances-light.png#only-light)

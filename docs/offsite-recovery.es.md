@@ -391,7 +391,7 @@ Una fortaleza reúne a BombVault con las demás apps de la familia, como ShipLog
 
 ## Instancias y roles {#roles}
 
-La página **Instancias** (un mosaico de ajustes que se puede anclar a la barra lateral) muestra el grupo como una red de quién hace qué por quién, una tarjeta para esta instancia y una tarjeta para cada otro miembro, los teléfonos Android, los servidores ZFS y los nodos de esta instancia. **Emparejamiento**, abajo a la derecha, lleva a la página de emparejamiento, y **Añadir nodo**, a su lado, añade un nodo. Qué partes están activadas se fija en **Ajustes, Instancias, Varios servidores**: **Instancias**, **Receptor** y **Recogida**.
+La página **Instancias** (un mosaico de ajustes que se puede anclar a la barra lateral) muestra el grupo como una red de quién hace qué por quién, una tarjeta para esta instancia y una tarjeta para cada otro miembro, los teléfonos Android, los servidores ZFS y los nodos de esta instancia. **Emparejamiento**, abajo a la derecha, lleva a la página de emparejamiento, **Añadir nodo**, a su lado, añade un nodo, y **Añadir servidor ZFS**, visible mientras la sección **Conjuntos de datos ZFS** está activada, conecta un servidor para las réplicas ZFS. Qué partes están activadas se fija en **Ajustes, Instancias, Varios servidores**: **Instancias**, **Receptor** y **Recogida**.
 
 ![La página Instancias: el grupo como una red, y una tarjeta por instancia con sus mosaicos de roles, uno de ellos Inactiva.](assets/screenshots/offsite/instances-dark.png#only-dark)
 ![La página Instancias: el grupo como una red, y una tarjeta por instancia con sus mosaicos de roles, uno de ellos Inactiva.](assets/screenshots/offsite/instances-light.png#only-light)

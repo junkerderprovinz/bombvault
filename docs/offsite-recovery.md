@@ -392,7 +392,7 @@ A fortress brings BombVault together with the other apps of the family, such as 
 
 ## Instances and roles {#roles}
 
-The **Instances** page (a settings tile that can be pinned to the sidebar) shows the group as a net of who does what for whom, a card for this instance and a card for every other member, the Android phones, the ZFS servers and this instance's nodes. **Pairing** at the bottom right leads to the pairing page, and **Add node** beside it adds a node. Which parts are on is set under **Settings, Instances, Multiple servers**: **Instances**, **Receiver** and **Pull**.
+The **Instances** page (a settings tile that can be pinned to the sidebar) shows the group as a net of who does what for whom, a card for this instance and a card for every other member, the Android phones, the ZFS servers and this instance's nodes. **Pairing** at the bottom right leads to the pairing page, **Add node** beside it adds a node, and **Add ZFS server**, shown while the **ZFS datasets** section is on, connects a server for ZFS replicas. Which parts are on is set under **Settings, Instances, Multiple servers**: **Instances**, **Receiver** and **Pull**.
 
 ![The Instances page: the group as a net, and a card per instance with its role tiles, one of them Inactive.](assets/screenshots/offsite/instances-dark.png#only-dark)
 ![The Instances page: the group as a net, and a card per instance with its role tiles, one of them Inactive.](assets/screenshots/offsite/instances-light.png#only-light)
