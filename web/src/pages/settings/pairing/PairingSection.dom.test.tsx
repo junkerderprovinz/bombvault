@@ -20,7 +20,6 @@ import { fortressText, storeShowOthers } from "@glimstone/core";
 
 let group: GroupState;
 let fortress: FortressState;
-let zfs: boolean;
 let roles: MemberRoles[];
 let servers: ZFSReplicaServer[];
 const relayCalls: Array<Record<string, unknown>> = [];
@@ -142,7 +141,6 @@ function Tab() {
     <PairingSection
       t={t}
       nextHue={() => hue++}
-      zfs={zfs}
       nameRow={(name) => <div data-testid="name-row">{name}</div>}
       giveBack={{ on: false, onChange: () => {} }}
     />
@@ -197,7 +195,6 @@ function pairButton(): HTMLButtonElement {
 beforeEach(() => {
   group = makeGroup();
   fortress = fortressOf();
-  zfs = false;
   roles = [];
   servers = [];
   relayCalls.length = 0;
@@ -683,36 +680,14 @@ describe("the word list", () => {
 });
 
 describe("the instances card", () => {
-  it("offers a ZFS server without BombVault after the members and connects one over SSH", async () => {
-    zfs = true;
-    await renderTab();
-    const row = screen.getByTestId("zfs-row");
-    const card = row.closest(".glim-notch-card") as HTMLElement;
-    expect(card.textContent).toContain(en["pairing.group.zfsTitle"]);
-    expect(row.textContent).toContain(en["pairing.group.zfsNone"]);
-    expect(within(card).getByLabelText(en["pairing.group.zfsTip"])).not.toBeNull();
-    expect(screen.getByTestId("members").compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    await act(async () => {
-      fireEvent.click(within(row).getByRole("button", { name: en["pairing.group.zfsConnect"] }));
-    });
-    expect(screen.getByRole("dialog", { name: en["zfs.replica.addServer"] })).not.toBeNull();
-  });
-
-  it("names the ZFS servers that are connected already", async () => {
-    zfs = true;
-    servers = [server(), server({ id: "old", name: "Old box" })];
-    await renderTab();
-    expect(screen.getByTestId("zfs-row").textContent).toContain("Backup-NAS, Old box");
-  });
-
-  it("has no ZFS row while the ZFS section is off", async () => {
+  it("leaves ZFS servers to the Instances page, as it does nodes", async () => {
     servers = [server()];
     await renderTab();
     expect(screen.queryByTestId("zfs-row")).toBeNull();
+    expect(document.body.textContent).not.toContain("Backup-NAS");
   });
 
   it("draws the members without the network picture, which the Instances page shows", async () => {
-    zfs = true;
     servers = [server()];
     roles = [memberRoles({ byMember: roleSide({ receiver: roleRequest({ state: "allowed" }) }) })];
     await renderTab();

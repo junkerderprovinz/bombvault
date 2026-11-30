@@ -36,7 +36,6 @@ export function PairingPage() {
       <PairingSection
         t={t}
         nextHue={nextHue}
-        zfs={settings.zfsEnabled}
         nameRow={(defaultName) => <NameRow t={t} settings={settings} setSettings={setSettings} save={save} defaultName={defaultName} />}
         giveBack={{
           on: settings.appImportEnabled,

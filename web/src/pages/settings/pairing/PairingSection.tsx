@@ -2,8 +2,8 @@
 // the other apps of the family come together under twelve words. Three cards
 // explain it, the card of the phrase follows with this instance's name, then
 // whoever waits to be let in, the members as the Instances tab draws them,
-// the other apps of the fortress, and last the relay and the ZFS servers,
-// which are set up once.
+// the other apps of the fortress, and last the relay, which is set up once.
+// ZFS servers and nodes join no group, so they are added on the Instances page.
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { storedShowOthers, storeShowOthers } from "@glimstone/core";
 import { Button } from "../../../components/Button";
@@ -14,7 +14,7 @@ import { relativeTime } from "../../../lib/reltime";
 import { useOpenPasswordField } from "../shared";
 import { fortressApps } from "./fortressModel";
 import { OtherApps, type GiveBack } from "./FortressSection";
-import { MemberCards, WaitingCard, ZfsCard } from "./Members";
+import { MemberCards, WaitingCard } from "./Members";
 import { PairingSteps } from "./PairingSteps";
 import { PhraseCard, useJoinedAgo } from "./PhraseCard";
 import { RelayCard } from "./RelayCard";
@@ -83,7 +83,6 @@ function Cards({
   view,
   onGroup,
   onRefresh,
-  zfs,
   nameRow,
   giveBack,
   t,
@@ -93,7 +92,6 @@ function Cards({
   view: FortressState;
   onGroup: (g: GroupState) => void;
   onRefresh: () => void;
-  zfs: boolean;
   nameRow: (defaultName: string) => ReactNode;
   giveBack?: GiveBack;
   t: T;
@@ -141,7 +139,6 @@ function Cards({
         )}
       </div>
       <RelayCard group={group} stage={stage} onGroup={onGroup} onRefresh={onRefresh} t={t} hueIndex={nextHue()} />
-      {zfs && <ZfsCard t={t} hueIndex={nextHue()} />}
     </>
   );
 }
@@ -149,14 +146,11 @@ function Cards({
 export function PairingSection({
   t,
   nextHue,
-  zfs,
   nameRow,
   giveBack,
 }: {
   t: T;
   nextHue: () => number;
-  /** The ZFS section is on, so a ZFS server can be connected over SSH. */
-  zfs: boolean;
   /** Draws the row that names this instance, with the name it goes by without one. */
   nameRow: (defaultName: string) => ReactNode;
   giveBack?: GiveBack;
@@ -198,7 +192,6 @@ export function PairingSection({
           view={view}
           onGroup={setGroup}
           onRefresh={load}
-          zfs={zfs}
           nameRow={nameRow}
           giveBack={giveBack}
           t={t}

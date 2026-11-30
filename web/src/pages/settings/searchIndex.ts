@@ -421,7 +421,6 @@ export const SETTINGS_INDEX: Record<SettingsPageId, SearchCard[]> = {
       rows: [{ key: "settings.instanceName", hint: "pairing.nameHint" }],
     },
     { title: "pairing.pendingTitle", hint: "pairing.pendingTip", rows: [] },
-    { title: "pairing.group.zfsTitle", hint: "pairing.group.zfsTip", rows: [] },
     {
       title: "relay.title",
       hint: "relay.hint",

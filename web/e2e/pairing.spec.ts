@@ -275,20 +275,13 @@ for (const width of [1280, 390]) {
     await expect(fortress.locator('[data-fortress="open-change"]')).toBeVisible();
     await expect(fortress.locator('[data-fortress="open-leave"]')).toBeVisible();
     await expect(enter(page)).toHaveCount(0);
-    // The ZFS servers that run no BombVault come after the members.
-    const zfsRow = page.getByTestId("zfs-row");
-    await expect(page.locator(".glim-notch-card").filter({ has: zfsRow })).toContainText("ZFS-Server ohne BombVault");
-    await expect(zfsRow).toContainText("Backup-NAS im Keller");
+    // ZFS servers and nodes join no group, so the Instances page adds them.
+    await expect(page.getByTestId("zfs-row")).toHaveCount(0);
     // Pairing goes by the phrase alone, so nothing here takes an address.
     await expect(page.locator('input[type="url"]:not(#relay-address)')).toHaveCount(0);
     // The group as a network stands on the Instances page and not here.
     await expect(page.getByTestId("net-picture")).toHaveCount(0);
     await expectFits(page);
-    await zfsRow.getByRole("button", { name: "Per SSH verbinden" }).click();
-    const connect = page.getByRole("dialog", { name: "ZFS-Server hinzufügen" });
-    await expect(connect).toBeVisible();
-    await connect.getByRole("button", { name: "Abbrechen" }).click();
-    await expect(connect).toHaveCount(0);
 
     // One pointer plays the scene over the three cards, and stands still
     // where motion is reduced.

@@ -9,10 +9,8 @@ import { Badge } from "../../../components/Badge";
 import { Button } from "../../../components/Button";
 import { InfoBubble } from "../../../components/InfoBubble";
 import { Rows, SettingRow } from "../../../components/storage/rows";
-import { IconConfirm, IconLink, IconReject } from "../../../components/glyphs";
-import { IconFleet, IconZFS } from "../../../components/navGlyphs";
-import { AddReplicaServerDialog } from "../../../components/zfs/replica/AddReplicaServerDialog";
-import { useReplicaServers } from "../../../components/zfs/replica/replicaStore";
+import { IconConfirm, IconReject } from "../../../components/glyphs";
+import { IconFleet } from "../../../components/navGlyphs";
 import { approveMember, refuseMember, type GroupState, type WaitingMember } from "../../../lib/api";
 import { useT } from "../../../lib/i18n";
 import { relativeTime } from "../../../lib/reltime";
@@ -243,42 +241,5 @@ export function MemberCards({
         <WaitRow text={t("pairing.waitPhrase")} seconds={stage === "searching" ? joinedAgo : undefined} />
       )}
     </section>
-  );
-}
-
-/** ZfsCard connects a ZFS server that runs no BombVault, over SSH. */
-export function ZfsCard({ t, hueIndex }: { t: T; hueIndex: number }) {
-  const { servers, reload } = useReplicaServers();
-  const [adding, setAdding] = useState(false);
-  return (
-    <Card title={t("pairing.group.zfsTitle")} hint={t("pairing.group.zfsTip")} hueIndex={hueIndex}>
-      <div data-testid="zfs-row">
-        <SettingRow
-          label={servers.length > 0 ? servers.map((s) => s.name).join(", ") : t("pairing.group.zfsNone")}
-          glyph={
-            <span className="text-accentText [&>svg]:h-4.5 [&>svg]:w-4.5">
-              <IconZFS />
-            </span>
-          }
-        >
-          <Button
-            label={t("pairing.group.zfsConnect")}
-            labelKey="pairing.group.zfsConnect"
-            glyph={<IconLink />}
-            tone="neutral"
-            onClick={() => setAdding(true)}
-          />
-        </SettingRow>
-      </div>
-      {adding && (
-        <AddReplicaServerDialog
-          onClose={() => setAdding(false)}
-          onSaved={() => {
-            setAdding(false);
-            reload();
-          }}
-        />
-      )}
-    </Card>
   );
 }
