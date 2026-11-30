@@ -3904,6 +3904,7 @@ const id: Partial<Translations> = {
   "anomaly.tile.warning": "Peringatan",
   "anomaly.tile.info": "Catatan",
   "anomaly.card.volume": "Disk berisi {domains}",
+  "anomaly.domainsUnnamed": "cadangan Anda",
   "anomaly.card.monitoring": "Pemantauan",
   "anomaly.action.acknowledgeAll": "Konfirmasi semua {n}",
   "anomaly.retentionKept": "Cadangan lama disimpan",

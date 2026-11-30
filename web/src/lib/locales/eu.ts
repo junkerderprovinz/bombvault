@@ -3904,6 +3904,7 @@ const eu: Partial<Translations> = {
   "anomaly.tile.warning": "Abisuak",
   "anomaly.tile.info": "Oharrak",
   "anomaly.card.volume": "{domains} dituen diskoa",
+  "anomaly.domainsUnnamed": "zure babeskopiak",
   "anomaly.card.monitoring": "Jarraipena",
   "anomaly.action.acknowledgeAll": "Berretsi guztiak ({n})",
   "anomaly.retentionKept": "Babeskopia zaharrak gordetzen dira",

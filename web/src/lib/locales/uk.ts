@@ -3891,6 +3891,7 @@ const uk: Partial<Translations> = {
   "anomaly.tile.warning": "Попередження",
   "anomaly.tile.info": "Нотатки",
   "anomaly.card.volume": "Диск із {domains}",
+  "anomaly.domainsUnnamed": "вашими резервними копіями",
   "anomaly.card.monitoring": "Спостереження",
   "anomaly.action.acknowledgeAll": "Підтвердити всі ({n})",
   "anomaly.retentionKept": "Старі копії зберігаються",

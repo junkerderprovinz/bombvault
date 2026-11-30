@@ -3891,6 +3891,7 @@ const cs: Partial<Translations> = {
   "anomaly.tile.warning": "Varování",
   "anomaly.tile.info": "Poznámky",
   "anomaly.card.volume": "Disk s {domains}",
+  "anomaly.domainsUnnamed": "tvými zálohami",
   "anomaly.card.monitoring": "Sledování",
   "anomaly.action.acknowledgeAll": "Potvrdit všechny ({n})",
   "anomaly.retentionKept": "Staré zálohy se uchovávají",

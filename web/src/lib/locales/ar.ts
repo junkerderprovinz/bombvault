@@ -3894,6 +3894,7 @@ const ar: Partial<Translations> = {
   "anomaly.tile.warning": "تحذيرات",
   "anomaly.tile.info": "ملاحظات",
   "anomaly.card.volume": "القرص الذي يحمل {domains}",
+  "anomaly.domainsUnnamed": "النسخ الاحتياطية",
   "anomaly.card.monitoring": "المراقبة",
   "anomaly.action.acknowledgeAll": "تأكيد الكل ({n})",
   "anomaly.retentionKept": "تُحفظ النسخ القديمة",

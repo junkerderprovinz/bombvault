@@ -3893,6 +3893,7 @@ const fi: Partial<Translations> = {
   "anomaly.tile.warning": "Varoitukset",
   "anomaly.tile.info": "Huomiot",
   "anomaly.card.volume": "Levy, jolla on {domains}",
+  "anomaly.domainsUnnamed": "varmuuskopiosi",
   "anomaly.card.monitoring": "Valvonta",
   "anomaly.action.acknowledgeAll": "Kuittaa kaikki {n}",
   "anomaly.retentionKept": "Vanhat varmuuskopiot säilytetään",

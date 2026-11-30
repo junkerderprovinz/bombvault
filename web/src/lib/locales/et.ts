@@ -3904,6 +3904,7 @@ const et: Partial<Translations> = {
   "anomaly.tile.warning": "Hoiatused",
   "anomaly.tile.info": "Märkused",
   "anomaly.card.volume": "Ketas, kus on {domains}",
+  "anomaly.domainsUnnamed": "sinu varundused",
   "anomaly.card.monitoring": "Jälgimine",
   "anomaly.action.acknowledgeAll": "Kinnita kõik {n}",
   "anomaly.retentionKept": "Vanad varundused jäävad alles",

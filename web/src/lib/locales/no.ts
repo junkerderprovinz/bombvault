@@ -3893,6 +3893,7 @@ const no: Partial<Translations> = {
   "anomaly.tile.warning": "Advarsler",
   "anomaly.tile.info": "Merknader",
   "anomaly.card.volume": "Disk med {domains}",
+  "anomaly.domainsUnnamed": "sikkerhetskopiene dine",
   "anomaly.card.monitoring": "Overvåking",
   "anomaly.action.acknowledgeAll": "Kvitter alle {n}",
   "anomaly.retentionKept": "Gamle sikkerhetskopier beholdes",

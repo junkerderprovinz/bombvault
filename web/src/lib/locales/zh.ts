@@ -3884,6 +3884,7 @@ const zh: Partial<Translations> = {
   "anomaly.tile.warning": "警告",
   "anomaly.tile.info": "提示",
   "anomaly.card.volume": "存放 {domains} 的磁盘",
+  "anomaly.domainsUnnamed": "你的备份",
   "anomaly.card.monitoring": "监控",
   "anomaly.action.acknowledgeAll": "全部确认（{n}）",
   "anomaly.retentionKept": "旧备份会保留",

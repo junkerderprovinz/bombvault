@@ -3884,6 +3884,7 @@ const ko: Partial<Translations> = {
   "anomaly.tile.warning": "경고",
   "anomaly.tile.info": "참고",
   "anomaly.card.volume": "{domains}이(가) 있는 디스크",
+  "anomaly.domainsUnnamed": "백업",
   "anomaly.card.monitoring": "모니터링",
   "anomaly.action.acknowledgeAll": "{n}개 모두 확인",
   "anomaly.retentionKept": "이전 백업이 보존됩니다",

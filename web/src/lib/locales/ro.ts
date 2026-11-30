@@ -3894,6 +3894,7 @@ const ro: Partial<Translations> = {
   "anomaly.tile.warning": "Avertismente",
   "anomaly.tile.info": "Observații",
   "anomaly.card.volume": "Disc cu {domains}",
+  "anomaly.domainsUnnamed": "copiile tale de rezervă",
   "anomaly.card.monitoring": "Monitorizare",
   "anomaly.action.acknowledgeAll": "Confirmă toate cele {n}",
   "anomaly.retentionKept": "Copiile vechi sunt păstrate",

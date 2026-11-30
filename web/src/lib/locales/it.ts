@@ -3893,6 +3893,7 @@ const it: Partial<Translations> = {
   "anomaly.tile.warning": "Avvisi",
   "anomaly.tile.info": "Note",
   "anomaly.card.volume": "Disco con {domains}",
+  "anomaly.domainsUnnamed": "i tuoi backup",
   "anomaly.card.monitoring": "Monitoraggio",
   "anomaly.action.acknowledgeAll": "Conferma presa visione di tutte ({n})",
   "anomaly.retentionKept": "I backup vecchi vengono conservati",

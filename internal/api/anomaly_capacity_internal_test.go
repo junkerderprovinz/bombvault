@@ -161,6 +161,40 @@ func TestCapacityFindingsComeFromTheSamples(t *testing.T) {
 	}
 }
 
+// The finding names the sections whose backups sit on the disk, so the page can
+// say which disk it means and lead to its storage location.
+func TestCapacityFindingCarriesTheDomainsOnTheVolume(t *testing.T) {
+	f := newCapacityFixture(t)
+	total := int64(1) << 40
+	for i := range 20 {
+		domains := []string{"containers"}
+		if i%2 == 1 {
+			domains = []string{"files", "containers"}
+		}
+		if err := f.st.AddVolumeSample(store.VolumeSample{
+			Volume: "dev:801", At: f.now - int64(20-i)*86400,
+			FreeBytes: 200<<30 - int64(i)*10<<30, TotalBytes: &total,
+			Domains: domains, Source: "statfs",
+		}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	f.e.MarkVolumeDirty()
+	if err := f.e.passOnce(context.Background()); err != nil {
+		t.Fatalf("pass: %v", err)
+	}
+
+	rows := f.volumeRows(t)
+	if len(rows) == 0 {
+		t.Fatal("a volume losing ten gibibytes a day raised nothing")
+	}
+	for _, row := range rows {
+		if row.Domain != "containers,files" {
+			t.Fatalf("%s finding has domain %q, want the sections on the disk", row.Metric, row.Domain)
+		}
+	}
+}
+
 // A repository that moved to another disk leaves its old volume without
 // readings. The findings about it are about hardware nobody can look at any
 // more, so the next pass ends them instead of leaving them standing.

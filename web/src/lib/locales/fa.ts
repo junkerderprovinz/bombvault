@@ -3904,6 +3904,7 @@ const fa: Partial<Translations> = {
   "anomaly.tile.warning": "هشدارها",
   "anomaly.tile.info": "یادداشت‌ها",
   "anomaly.card.volume": "دیسک دارای {domains}",
+  "anomaly.domainsUnnamed": "پشتیبان‌هایت",
   "anomaly.card.monitoring": "پایش",
   "anomaly.action.acknowledgeAll": "تأیید همه ({n})",
   "anomaly.retentionKept": "پشتیبان‌های قدیمی نگه داشته می‌شوند",

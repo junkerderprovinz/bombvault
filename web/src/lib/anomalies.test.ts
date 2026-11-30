@@ -280,7 +280,7 @@ const CASES: [string, AnomalyView, TranslationKey, string[]][] = [
     view({
       metric: "capacity_eta",
       scopeKind: "volume",
-      domain: "container,files",
+      domain: "containers,files",
       name: "",
       observed: 21,
     }),
@@ -288,11 +288,23 @@ const CASES: [string, AnomalyView, TranslationKey, string[]][] = [
     ["Containers, Folders", "3 weeks"],
   ],
   [
+    "a disk whose sections are not known",
+    view({
+      metric: "capacity_eta",
+      scopeKind: "volume",
+      domain: "",
+      name: "",
+      observed: 21,
+    }),
+    "anomaly.sentence.capacityEta",
+    ["your backups", "3 weeks"],
+  ],
+  [
     "a disk with little left",
     view({
       metric: "capacity_low",
       scopeKind: "volume",
-      domain: "container",
+      domain: "containers",
       name: "",
       observed: 0.04,
       details: { freeBytes: 30 * 1024 ** 3 },
@@ -419,10 +431,9 @@ describe("anomalyDomainsLabel", () => {
     expect(anomalyDomainsLabel("zfs,files", t)).toBe(`${en["dashboard.domainZFS"]}, Folders`);
   });
 
-  // A capacity finding belongs to a volume, which no backup type may own; the
-  // sentence still has to name what the disk holds.
-  it("falls back to the repositories where no backup type is named", () => {
-    expect(anomalyDomainsLabel("", t)).toBe(en["repos.title"]);
+  // "Repositories" would read as the settings card of that name.
+  it("speaks of the backups in general where no backup type is named", () => {
+    expect(anomalyDomainsLabel("", t)).toBe("your backups");
   });
 });
 
@@ -503,7 +514,7 @@ describe("sortOpenAnomalies", () => {
 describe("anomalyShortLine", () => {
   // The card's heading and caption name the item, the backup type and the
   // target, so the line keeps only the figures.
-  const NAMED_BY_THE_CARD = new Set(["plex", "wasabi", "Containers", "Folders", "Containers, Folders", en["source.local"]]);
+  const NAMED_BY_THE_CARD = new Set(["plex", "wasabi", "Containers", "Folders", "Containers, Folders", "your backups", en["source.local"]]);
 
   it.each(CASES)("says %s without the item's name", (_what, a, _key, parts) => {
     const { text } = anomalyShortLine(a, t, "en");

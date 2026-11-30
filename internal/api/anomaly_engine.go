@@ -776,8 +776,9 @@ func (e *anomalyEngine) evaluateVolume(ctx context.Context, sc anomalyScope, p *
 		Volume: sc.ID, Domains: history.domains, Samples: history.samples,
 		Growth: growth, Open: openByMetric(state.Open), Sens: sens, Now: p.now,
 	})
-	changes := applyFindings(scopeRef{Kind: sc.Kind, ID: sc.ID, Sensitivity: string(sens)},
-		found, absent, state, p.now)
+	changes := applyFindings(scopeRef{
+		Kind: sc.Kind, ID: sc.ID, Domain: strings.Join(history.domains, ","), Sensitivity: string(sens),
+	}, found, absent, state, p.now)
 	if err := e.apply(sc, changes); err != nil {
 		return err
 	}

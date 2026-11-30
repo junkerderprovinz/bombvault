@@ -3904,6 +3904,7 @@ const is: Partial<Translations> = {
   "anomaly.tile.warning": "Viðvaranir",
   "anomaly.tile.info": "Ábendingar",
   "anomaly.card.volume": "Diskur með {domains}",
+  "anomaly.domainsUnnamed": "afritunum þínum",
   "anomaly.card.monitoring": "Vöktun",
   "anomaly.action.acknowledgeAll": "Kvitta öll {n}",
   "anomaly.retentionKept": "Gömul afrit eru geymd",

@@ -3904,6 +3904,7 @@ const ms: Partial<Translations> = {
   "anomaly.tile.warning": "Amaran",
   "anomaly.tile.info": "Nota",
   "anomaly.card.volume": "Cakera yang memuatkan {domains}",
+  "anomaly.domainsUnnamed": "sandaran anda",
   "anomaly.card.monitoring": "Pemantauan",
   "anomaly.action.acknowledgeAll": "Sahkan kesemua {n}",
   "anomaly.retentionKept": "Sandaran lama disimpan",

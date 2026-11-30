@@ -3884,6 +3884,7 @@ const vi: Partial<Translations> = {
   "anomaly.tile.warning": "Cảnh báo",
   "anomaly.tile.info": "Ghi chú",
   "anomaly.card.volume": "Ổ đĩa chứa {domains}",
+  "anomaly.domainsUnnamed": "các bản sao lưu của bạn",
   "anomaly.card.monitoring": "Giám sát",
   "anomaly.action.acknowledgeAll": "Xác nhận cả {n}",
   "anomaly.retentionKept": "Các bản sao lưu cũ được giữ lại",

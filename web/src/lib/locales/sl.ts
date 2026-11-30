@@ -3888,6 +3888,7 @@ const sl: Partial<Translations> = {
   "anomaly.tile.warning": "Opozorila",
   "anomaly.tile.info": "Opombe",
   "anomaly.card.volume": "Disk z {domains}",
+  "anomaly.domainsUnnamed": "tvojimi varnostnimi kopijami",
   "anomaly.card.monitoring": "Nadzor",
   "anomaly.action.acknowledgeAll": "Potrdi vse ({n})",
   "anomaly.retentionKept": "Stare kopije se ohranijo",

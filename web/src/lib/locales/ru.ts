@@ -3891,6 +3891,7 @@ const ru: Partial<Translations> = {
   "anomaly.tile.warning": "Предупреждения",
   "anomaly.tile.info": "Заметки",
   "anomaly.card.volume": "Диск с {domains}",
+  "anomaly.domainsUnnamed": "вашими резервными копиями",
   "anomaly.card.monitoring": "Наблюдение",
   "anomaly.action.acknowledgeAll": "Подтвердить все ({n})",
   "anomaly.retentionKept": "Старые копии сохраняются",

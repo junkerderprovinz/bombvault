@@ -3884,6 +3884,7 @@ const ja: Partial<Translations> = {
   "anomaly.tile.warning": "警告",
   "anomaly.tile.info": "参考情報",
   "anomaly.card.volume": "{domains} があるディスク",
+  "anomaly.domainsUnnamed": "バックアップ",
   "anomaly.card.monitoring": "監視",
   "anomaly.action.acknowledgeAll": "{n} 件すべて確認済みにする",
   "anomaly.retentionKept": "古いバックアップは保持されます",

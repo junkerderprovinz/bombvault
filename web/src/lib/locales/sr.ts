@@ -3888,6 +3888,7 @@ const sr: Partial<Translations> = {
   "anomaly.tile.warning": "Упозорења",
   "anomaly.tile.info": "Напомене",
   "anomaly.card.volume": "Диск са {domains}",
+  "anomaly.domainsUnnamed": "твојим резервним копијама",
   "anomaly.card.monitoring": "Надзор",
   "anomaly.action.acknowledgeAll": "Потврди све ({n})",
   "anomaly.retentionKept": "Старе копије се чувају",

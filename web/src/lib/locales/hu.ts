@@ -3894,6 +3894,7 @@ const hu: Partial<Translations> = {
   "anomaly.tile.warning": "Figyelmeztetések",
   "anomaly.tile.info": "Megjegyzések",
   "anomaly.card.volume": "Lemez ezekkel: {domains}",
+  "anomaly.domainsUnnamed": "biztonsági mentéseid",
   "anomaly.card.monitoring": "Figyelés",
   "anomaly.action.acknowledgeAll": "Mind a(z) {n} nyugtázása",
   "anomaly.retentionKept": "A régi biztonsági mentések megmaradnak",

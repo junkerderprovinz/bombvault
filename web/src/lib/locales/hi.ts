@@ -3904,6 +3904,7 @@ const hi: Partial<Translations> = {
   "anomaly.tile.warning": "चेतावनियाँ",
   "anomaly.tile.info": "टिप्पणियाँ",
   "anomaly.card.volume": "{domains} वाली डिस्क",
+  "anomaly.domainsUnnamed": "आपके बैकअप",
   "anomaly.card.monitoring": "निगरानी",
   "anomaly.action.acknowledgeAll": "सभी {n} की पुष्टि करें",
   "anomaly.retentionKept": "पुराने बैकअप रखे जाते हैं",

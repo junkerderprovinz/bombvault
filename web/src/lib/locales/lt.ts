@@ -3904,6 +3904,7 @@ const lt: Partial<Translations> = {
   "anomaly.tile.warning": "Įspėjimai",
   "anomaly.tile.info": "Pastabos",
   "anomaly.card.volume": "Diskas su {domains}",
+  "anomaly.domainsUnnamed": "tavo atsarginėmis kopijomis",
   "anomaly.card.monitoring": "Stebėjimas",
   "anomaly.action.acknowledgeAll": "Patvirtinti visas ({n})",
   "anomaly.retentionKept": "Senos kopijos išsaugomos",

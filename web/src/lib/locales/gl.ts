@@ -3904,6 +3904,7 @@ const gl: Partial<Translations> = {
   "anomaly.tile.warning": "Avisos",
   "anomaly.tile.info": "Notas",
   "anomaly.card.volume": "Disco con {domains}",
+  "anomaly.domainsUnnamed": "as túas copias de seguridade",
   "anomaly.card.monitoring": "Supervisión",
   "anomaly.action.acknowledgeAll": "Confirmar as {n}",
   "anomaly.retentionKept": "Consérvanse as copias antigas",

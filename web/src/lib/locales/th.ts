@@ -3894,6 +3894,7 @@ const th: Partial<Translations> = {
   "anomaly.tile.warning": "คำเตือน",
   "anomaly.tile.info": "หมายเหตุ",
   "anomaly.card.volume": "ดิสก์ที่เก็บ {domains}",
+  "anomaly.domainsUnnamed": "ข้อมูลสำรองของคุณ",
   "anomaly.card.monitoring": "การเฝ้าติดตาม",
   "anomaly.action.acknowledgeAll": "ยืนยันทั้ง {n} รายการ",
   "anomaly.retentionKept": "เก็บการสำรองเก่าไว้",

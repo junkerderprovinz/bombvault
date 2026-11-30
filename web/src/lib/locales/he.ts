@@ -3893,6 +3893,7 @@ const he: Partial<Translations> = {
   "anomaly.tile.warning": "אזהרות",
   "anomaly.tile.info": "הערות",
   "anomaly.card.volume": "דיסק שמחזיק את {domains}",
+  "anomaly.domainsUnnamed": "הגיבויים שלך",
   "anomaly.card.monitoring": "ניטור",
   "anomaly.action.acknowledgeAll": "אישור כל ה-{n}",
   "anomaly.retentionKept": "גיבויים ישנים נשמרים",

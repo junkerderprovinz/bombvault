@@ -3893,6 +3893,7 @@ const nl: Partial<Translations> = {
   "anomaly.tile.warning": "Waarschuwingen",
   "anomaly.tile.info": "Opmerkingen",
   "anomaly.card.volume": "Schijf met {domains}",
+  "anomaly.domainsUnnamed": "je back-ups",
   "anomaly.card.monitoring": "Bewaking",
   "anomaly.action.acknowledgeAll": "Alle {n} bevestigen",
   "anomaly.retentionKept": "Oude back-ups blijven bewaard",

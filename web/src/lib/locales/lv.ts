@@ -3904,6 +3904,7 @@ const lv: Partial<Translations> = {
   "anomaly.tile.warning": "Brīdinājumi",
   "anomaly.tile.info": "Piezīmes",
   "anomaly.card.volume": "Disks ar {domains}",
+  "anomaly.domainsUnnamed": "jūsu dublējumiem",
   "anomaly.card.monitoring": "Uzraudzība",
   "anomaly.action.acknowledgeAll": "Apstiprināt visas ({n})",
   "anomaly.retentionKept": "Vecie dublējumi tiek saglabāti",

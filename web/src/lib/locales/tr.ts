@@ -3893,6 +3893,7 @@ const tr: Partial<Translations> = {
   "anomaly.tile.warning": "Uyarılar",
   "anomaly.tile.info": "Notlar",
   "anomaly.card.volume": "{domains} içeren disk",
+  "anomaly.domainsUnnamed": "yedeklerini",
   "anomaly.card.monitoring": "İzleme",
   "anomaly.action.acknowledgeAll": "{n} tanesinin tümünü onayla",
   "anomaly.retentionKept": "Eski yedekler saklanıyor",

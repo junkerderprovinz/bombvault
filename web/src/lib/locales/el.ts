@@ -3893,6 +3893,7 @@ const el: Partial<Translations> = {
   "anomaly.tile.warning": "Προειδοποιήσεις",
   "anomaly.tile.info": "Σημειώσεις",
   "anomaly.card.volume": "Δίσκος με {domains}",
+  "anomaly.domainsUnnamed": "τα αντίγραφα ασφαλείας σας",
   "anomaly.card.monitoring": "Παρακολούθηση",
   "anomaly.action.acknowledgeAll": "Επιβεβαίωση όλων ({n})",
   "anomaly.retentionKept": "Τα παλιά αντίγραφα διατηρούνται",

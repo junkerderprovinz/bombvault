@@ -95,8 +95,8 @@ export function anomalySeverityTone(severity: AnomalySeverity): BadgeTone {
 
 /**
  * anomalyDomainsLabel translates the backup types a finding covers. A capacity
- * finding belongs to a volume rather than to one type, and where none is named
- * the disk is described by what sits on it.
+ * finding belongs to a volume rather than to one type, and one that names none
+ * speaks of the backups in general.
  */
 export function anomalyDomainsLabel(domains: string, t: TranslateAnomaly): string {
   const labels = domains
@@ -104,7 +104,7 @@ export function anomalyDomainsLabel(domains: string, t: TranslateAnomaly): strin
     .map((d) => ANOMALY_DOMAIN_LABEL[d.trim()])
     .filter((key): key is TranslationKey => !!key)
     .map((key) => t(key));
-  return labels.length > 0 ? [...new Set(labels)].join(", ") : t("repos.title");
+  return labels.length > 0 ? [...new Set(labels)].join(", ") : t("anomaly.domainsUnnamed");
 }
 
 /** What a finding is about, for a list, a chip or a row heading. */
