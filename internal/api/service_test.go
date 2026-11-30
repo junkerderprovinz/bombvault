@@ -5780,6 +5780,8 @@ type fakeResticEngine struct {
 	// that, while the restore is still under way.
 	restorePercents []float64
 	duringRestore   func()
+	// duringCheckData runs inside every CheckData call.
+	duringCheckData func()
 	// rawSizeBytes, when non-zero, overrides the raw-data TotalSize that Stats
 	// reports, so a test can drive the off-site growth budget over its limit.
 	rawSizeBytes int64
@@ -6296,6 +6298,9 @@ func (f *fakeResticEngine) CheckData(ctx context.Context, repo string, subsetPer
 	f.checkDataModes = append(f.checkDataModes, m)
 	f.checkDataPct = append(f.checkDataPct, subsetPercent)
 	f.callLog = append(f.callLog, "CheckData")
+	if f.duringCheckData != nil {
+		f.duringCheckData()
+	}
 	return f.checkDataErr
 }
 

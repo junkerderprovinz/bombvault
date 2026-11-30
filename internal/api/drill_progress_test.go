@@ -2,6 +2,7 @@ package api_test
 
 import (
 	"context"
+	"errors"
 	"testing"
 	"time"
 
@@ -33,7 +34,7 @@ func drillRig(t *testing.T) (*fakeResticEngine, *store.Repo, *api.Service) {
 	return eng, st, svc
 }
 
-func drDrillRuns(t *testing.T, st *store.Repo) []store.Run {
+func runsOfKind(t *testing.T, st *store.Repo, kind string) []store.Run {
 	t.Helper()
 	runs, err := st.ListRuns(50)
 	if err != nil {
@@ -41,11 +42,51 @@ func drDrillRuns(t *testing.T, st *store.Repo) []store.Run {
 	}
 	var out []store.Run
 	for _, r := range runs {
-		if r.Kind == "drdrill" {
+		if r.Kind == kind {
 			out = append(out, r)
 		}
 	}
 	return out
+}
+
+func TestARestoreCheckRunCoversTheReadBack(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		err    error
+		status string
+	}{
+		{"passing", nil, "success"},
+		{"failing", errors.New("pack is damaged"), "failed"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			eng := &fakeResticEngine{snaps: []restic.Snapshot{{ID: "aaaa1111bbbb2222"}}, checkDataErr: tc.err}
+			svc, st := initRepoSvcWithStore(t, eng)
+			var during []store.Run
+			eng.duringCheckData = func() { during = runsOfKind(t, st, "drill") }
+
+			_, _ = svc.RunRestoreDrill(context.Background(), "containers", "local", "subset", false)
+
+			if len(during) != 1 || during[0].Status != "running" {
+				t.Fatalf("runs during the read-back = %+v, want one running drill run", during)
+			}
+			runs := runsOfKind(t, st, "drill")
+			if len(runs) != 1 || runs[0].ID != during[0].ID || runs[0].Status != tc.status {
+				t.Fatalf("drill runs = %+v, want the same row finished as %s", runs, tc.status)
+			}
+		})
+	}
+}
+
+func TestARestoreCheckWithNothingToReadLeavesNoRun(t *testing.T) {
+	eng := &fakeResticEngine{}
+	svc, st := initRepoSvcWithStore(t, eng)
+
+	if _, err := svc.RunRestoreDrill(context.Background(), "containers", "local", "subset", false); err == nil {
+		t.Fatal("RunRestoreDrill on an empty repository succeeded, want it refused")
+	}
+	if runs := runsOfKind(t, st, "drill"); len(runs) != 0 {
+		t.Fatalf("drill runs = %+v, want none when there was nothing to read", runs)
+	}
 }
 
 func TestADRDrillPublishesTheRestorePercentageWhileItRestores(t *testing.T) {
@@ -83,7 +124,7 @@ func TestADRDrillPublishesTheRestorePercentageWhileItRestores(t *testing.T) {
 func TestADRDrillRunRecordsTheRestoredSizeAndCoversTheRestore(t *testing.T) {
 	eng, st, svc := drillRig(t)
 	var during []store.Run
-	eng.duringRestore = func() { during = drDrillRuns(t, st) }
+	eng.duringRestore = func() { during = runsOfKind(t, st, "drdrill") }
 
 	if _, err := svc.RunRestoreDrill(context.Background(), "containers", "offsite", "dr", false); err != nil {
 		t.Fatalf("RunRestoreDrill: %v", err)
@@ -92,7 +133,7 @@ func TestADRDrillRunRecordsTheRestoredSizeAndCoversTheRestore(t *testing.T) {
 	if len(during) != 1 || during[0].Status != "running" {
 		t.Fatalf("runs during the restore = %+v, want one running drdrill run, so its start is the drill's", during)
 	}
-	runs := drDrillRuns(t, st)
+	runs := runsOfKind(t, st, "drdrill")
 	if len(runs) != 1 {
 		t.Fatalf("drdrill runs = %+v, want one", runs)
 	}
@@ -112,7 +153,7 @@ func TestADRDrillOfAnEmptySnapshotLeavesNoRun(t *testing.T) {
 	if _, err := svc.RunRestoreDrill(context.Background(), "containers", "offsite", "dr", false); err == nil {
 		t.Fatal("RunRestoreDrill on an empty snapshot succeeded, want it refused")
 	}
-	if runs := drDrillRuns(t, st); len(runs) != 0 {
+	if runs := runsOfKind(t, st, "drdrill"); len(runs) != 0 {
 		t.Fatalf("drdrill runs = %+v, want none for a snapshot without files", runs)
 	}
 }
