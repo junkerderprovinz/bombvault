@@ -12,11 +12,14 @@ import (
 	"log"
 	"net"
 	"net/http"
+	"net/http/httptest"
+	"net/url"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -345,6 +348,25 @@ func TestHomeGivesUpOnANodeRestServerThatTakesTheConnectionButNeverAnswers(t *te
 	}
 	if n, _ := home.st.GetNode(id); n.Placement != "" {
 		t.Errorf("the node is placed %q after a failed placement", n.Placement)
+	}
+}
+
+func TestHomeReachesANodeRestServerWithoutFollowingItsRedirect(t *testing.T) {
+	var followed atomic.Bool
+	elsewhere := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) { followed.Store(true) }))
+	t.Cleanup(elsewhere.Close)
+	node := httptest.NewServer(http.RedirectHandler(elsewhere.URL, http.StatusFound))
+	t.Cleanup(node.Close)
+	u, err := url.Parse(node.URL)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if err := (&Service{}).reachNodeRest(context.Background(), u, ""); err != nil {
+		t.Fatalf("a rest-server that answers with a redirect = %v", err)
+	}
+	if followed.Load() {
+		t.Error("home followed the redirect away from the address it was given")
 	}
 }
 
