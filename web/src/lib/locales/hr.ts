@@ -3057,6 +3057,7 @@ const hr: Partial<Translations> = {
   "activityLog.lineVerifyRunning": "Provjera: {domain} …",
   "activityLog.lineDrillRunning": "Provjera vraćanja u tijeku: {domain} …",
   "activityLog.lineDRDrillRunning": "DR provjera izvan lokacije u tijeku: {domain} …",
+  "activityLog.lineDRDrillRunningPercent": "DR provjera izvan lokacije u tijeku: {domain} … {percent}%",
   "activityLog.lineTamperRunning": "Test neovlaštene izmjene u tijeku: {domain} …",
   "activityLog.lineExportRunning": "Izvoz Flash ZIP-a …",
   "activityLog.lineBackupSuccess": "{name} sigurnosno kopiran: {bytes} za {duration}",

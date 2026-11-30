@@ -2488,6 +2488,7 @@ const th: Partial<Translations> = {
   "activityLog.lineVerifyRunning": "กำลังยืนยัน {domain} …",
   "activityLog.lineDrillRunning": "กำลังตรวจสอบการกู้คืน {domain} …",
   "activityLog.lineDRDrillRunning": "กำลังตรวจสอบ DR นอกสถานที่ {domain} …",
+  "activityLog.lineDRDrillRunningPercent": "กำลังตรวจสอบ DR นอกสถานที่ {domain} … {percent}%",
   "activityLog.lineTamperRunning": "กำลังทดสอบการปลอมแปลง {domain} …",
   "activityLog.lineExportRunning": "กำลังส่งออก ZIP ของแฟลช …",
   "activityLog.lineBackupSuccess": "สำรองข้อมูล {name} แล้ว {bytes} ใน {duration}",

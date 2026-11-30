@@ -5775,6 +5775,11 @@ type fakeResticEngine struct {
 	statsRestoreSizeErr error
 	statsRestoreBytes   int64
 	restoreShortBy      int64
+	// restorePercents is what a whole-tree RestoreInclude reports to the
+	// progress sink on its context, in order, and duringRestore runs after
+	// that, while the restore is still under way.
+	restorePercents []float64
+	duringRestore   func()
 	// rawSizeBytes, when non-zero, overrides the raw-data TotalSize that Stats
 	// reports, so a test can drive the off-site growth budget over its limit.
 	rawSizeBytes int64
@@ -6223,6 +6228,14 @@ func (f *fakeResticEngine) RestoreInclude(ctx context.Context, repo, snapshotID,
 	// materialise the snapshot's file entries so the drill's on-disk walk has
 	// something to verify. Non-drill callers pass no lsEntries, so this is inert.
 	if includePath == "/" && target != "" && target != "/" {
+		if sink := progress.SinkFrom(ctx); sink != nil {
+			for _, pct := range f.restorePercents {
+				sink(pct)
+			}
+		}
+		if f.duringRestore != nil {
+			f.duringRestore()
+		}
 		for _, e := range f.lsEntries {
 			if e.Type != "file" {
 				continue

@@ -2488,6 +2488,7 @@ const ro: Partial<Translations> = {
   "activityLog.lineVerifyRunning": "Verificare: {domain} …",
   "activityLog.lineDrillRunning": "Verificarea restaurării în curs: {domain} …",
   "activityLog.lineDRDrillRunning": "Verificarea DR externă în curs: {domain} …",
+  "activityLog.lineDRDrillRunningPercent": "Verificarea DR externă în curs: {domain} … {percent}%",
   "activityLog.lineTamperRunning": "Testul de manipulare în curs: {domain} …",
   "activityLog.lineExportRunning": "Se exportă ZIP-ul flash-ului …",
   "activityLog.lineBackupSuccess": "{name} a fost salvat, {bytes} în {duration}",

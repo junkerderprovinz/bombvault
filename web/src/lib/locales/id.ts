@@ -3057,6 +3057,7 @@ const id: Partial<Translations> = {
   "activityLog.lineVerifyRunning": "Memverifikasi: {domain} …",
   "activityLog.lineDrillRunning": "Uji pemulihan sedang berjalan: {domain} …",
   "activityLog.lineDRDrillRunning": "Pemeriksaan DR off-site sedang berjalan: {domain} …",
+  "activityLog.lineDRDrillRunningPercent": "Pemeriksaan DR off-site sedang berjalan: {domain} … {percent}%",
   "activityLog.lineTamperRunning": "Uji sabotase sedang berjalan: {domain} …",
   "activityLog.lineExportRunning": "Mengekspor ZIP flash …",
   "activityLog.lineBackupSuccess": "{name} dicadangkan: {bytes} dalam {duration}",

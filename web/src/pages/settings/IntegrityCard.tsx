@@ -250,7 +250,7 @@ export function IntegrityCard({ t, hueIndex }: { t: T; hueIndex?: number }) {
                 <ProgressBar
                   inline
                   active
-                  percent={live.state.total ? live.state.percent : 0}
+                  percent={live.state.percent}
                   label={[live.label, countProgressText(resolveName, live.state)].filter(Boolean).join(" ")}
                 />
               )}

@@ -3057,6 +3057,7 @@ const fa: Partial<Translations> = {
   "activityLog.lineVerifyRunning": "در حال تأیید: {domain} …",
   "activityLog.lineDrillRunning": "بررسی بازیابی در حال اجراست: {domain} …",
   "activityLog.lineDRDrillRunning": "بررسی DR خارج از محل در حال اجراست: {domain} …",
+  "activityLog.lineDRDrillRunningPercent": "بررسی DR خارج از محل در حال اجراست: {domain} … {percent}٪",
   "activityLog.lineTamperRunning": "آزمایش دستکاری در حال اجراست: {domain} …",
   "activityLog.lineExportRunning": "در حال خروجی‌گیری ZIP فلش …",
   "activityLog.lineBackupSuccess": "{name} پشتیبان‌گیری شد: {bytes} در {duration}",

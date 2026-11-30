@@ -2487,6 +2487,7 @@ const tr: Partial<Translations> = {
   "activityLog.lineVerifyRunning": "Doğrulanıyor: {domain} …",
   "activityLog.lineDrillRunning": "Geri yükleme denetimi çalışıyor: {domain} …",
   "activityLog.lineDRDrillRunning": "Site dışı DR denetimi çalışıyor: {domain} …",
+  "activityLog.lineDRDrillRunningPercent": "Site dışı DR denetimi çalışıyor: {domain} … %{percent}",
   "activityLog.lineTamperRunning": "Kurcalama testi çalışıyor: {domain} …",
   "activityLog.lineExportRunning": "Flash ZIP dışa aktarılıyor …",
   "activityLog.lineBackupSuccess": "{name} yedeklendi: {bytes}, {duration}",

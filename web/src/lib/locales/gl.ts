@@ -3057,6 +3057,7 @@ const gl: Partial<Translations> = {
   "activityLog.lineVerifyRunning": "Verificando: {domain} …",
   "activityLog.lineDrillRunning": "A comprobación de restauración está en execución: {domain} …",
   "activityLog.lineDRDrillRunning": "A comprobación DR externa está en execución: {domain} …",
+  "activityLog.lineDRDrillRunningPercent": "A comprobación DR externa está en execución: {domain} … {percent}%",
   "activityLog.lineTamperRunning": "A proba de manipulación está en execución: {domain} …",
   "activityLog.lineExportRunning": "Exportando ZIP de Flash …",
   "activityLog.lineBackupSuccess": "{name} copiado: {bytes} en {duration}",

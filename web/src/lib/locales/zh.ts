@@ -2478,6 +2478,7 @@ const zh: Partial<Translations> = {
   "activityLog.lineVerifyRunning": "验证中：{domain} …",
   "activityLog.lineDrillRunning": "恢复检查进行中：{domain} …",
   "activityLog.lineDRDrillRunning": "异地灾备检查进行中：{domain} …",
+  "activityLog.lineDRDrillRunningPercent": "异地灾备检查进行中：{domain} … {percent}%",
   "activityLog.lineTamperRunning": "防篡改测试进行中：{domain} …",
   "activityLog.lineExportRunning": "正在导出闪存 ZIP …",
   "activityLog.lineBackupSuccess": "{name} 已备份：{bytes}，耗时 {duration}",

@@ -2487,6 +2487,7 @@ const el: Partial<Translations> = {
   "activityLog.lineVerifyRunning": "Επαλήθευση: {domain} …",
   "activityLog.lineDrillRunning": "Έλεγχος επαναφοράς σε εξέλιξη: {domain} …",
   "activityLog.lineDRDrillRunning": "Έλεγχος DR εκτός τόπου σε εξέλιξη: {domain} …",
+  "activityLog.lineDRDrillRunningPercent": "Έλεγχος DR εκτός τόπου σε εξέλιξη: {domain} … {percent}%",
   "activityLog.lineTamperRunning": "Έλεγχος παραποίησης σε εξέλιξη: {domain} …",
   "activityLog.lineExportRunning": "Εξαγωγή ZIP του flash σε εξέλιξη …",
   "activityLog.lineBackupSuccess": "Το αντίγραφο ασφαλείας του {name} ολοκληρώθηκε: {bytes} σε {duration}",

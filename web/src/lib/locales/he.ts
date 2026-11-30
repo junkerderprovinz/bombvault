@@ -2487,6 +2487,7 @@ const he: Partial<Translations> = {
   "activityLog.lineVerifyRunning": "מאמת: {domain} …",
   "activityLog.lineDrillRunning": "בדיקת שחזור פועלת: {domain} …",
   "activityLog.lineDRDrillRunning": "בדיקת DR מחוץ לאתר פועלת: {domain} …",
+  "activityLog.lineDRDrillRunningPercent": "בדיקת DR מחוץ לאתר פועלת: {domain} … {percent}%",
   "activityLog.lineTamperRunning": "בדיקת חסינות פועלת: {domain} …",
   "activityLog.lineExportRunning": "מייצא ZIP של הפלאש …",
   "activityLog.lineBackupSuccess": "{name} גובה: {bytes} תוך {duration}",

@@ -3057,6 +3057,7 @@ const lt: Partial<Translations> = {
   "activityLog.lineVerifyRunning": "Tikrinama: {domain} …",
   "activityLog.lineDrillRunning": "Vykdoma atkūrimo patikra: {domain} …",
   "activityLog.lineDRDrillRunning": "Vykdoma nuotolinė DR patikra: {domain} …",
+  "activityLog.lineDRDrillRunningPercent": "Vykdoma nuotolinė DR patikra: {domain} … {percent}%",
   "activityLog.lineTamperRunning": "Vykdomas klastojimo testas: {domain} …",
   "activityLog.lineExportRunning": "Eksportuojamas Flash ZIP …",
   "activityLog.lineBackupSuccess": "{name} nukopijuota: {bytes} per {duration}",

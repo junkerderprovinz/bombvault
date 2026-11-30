@@ -421,9 +421,15 @@ function buildLiveLines(
     // prune, verify, drill, drdrill, tamper and export: domain-wide
     // operations that record a Run row on the domain target the same way.
     const domain = normalizeDomain(parsed.domain);
-    const base = resolveName(DOMAIN_OP_RUNNING_KEYS[parsed.scope], { domain: domainLabel(resolveName, domain) });
+    const domainText = domainLabel(resolveName, domain);
+    const base = resolveName(DOMAIN_OP_RUNNING_KEYS[parsed.scope], { domain: domainText });
     const counted = countProgressText(resolveName, state);
-    const text = counted ? `${base} ${counted}` : base;
+    // A DR check restores, and a restore reports a percentage rather than counts.
+    const text = counted
+      ? `${base} ${counted}`
+      : parsed.scope === "drdrill" && state.percent > 0
+        ? resolveName("activityLog.lineDRDrillRunningPercent", { domain: domainText, percent: String(displayPercent(state.percent)) })
+        : base;
     const opSig = domainOpSignature(parsed.scope, domain);
     if (!keep(opSig)) continue;
     signatures.set(opSig, state.startedAt);
