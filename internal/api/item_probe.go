@@ -498,10 +498,12 @@ func (w *headWriter) Write(p []byte) (int, error) {
 
 // dumpHead streams the first probeDumpBytes of one file out of the snapshot.
 // Every block restic hands over has passed its hash check, so reading it is
-// the proof; the rest of the file is left alone.
+// the proof; the rest of the file is left alone. restic dies on the closed
+// pipe before it can remove a lock, so the read takes none.
 func (s *Service) dumpHead(ctx context.Context, repo, snapshotID, file string, mode restic.Mode) (int64, error) {
 	dctx, cancel := context.WithCancel(ctx)
 	defer cancel()
+	mode.NoLock = true
 	w := &headWriter{limit: probeDumpBytes}
 	err := s.engine.DumpRaw(dctx, repo, snapshotID, file, w, mode)
 	if w.n >= w.limit {

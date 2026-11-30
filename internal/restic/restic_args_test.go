@@ -768,6 +768,14 @@ func TestDumpRawArgsUnencrypted(t *testing.T) {
 	}
 }
 
+func TestDumpRawArgsWithoutALock(t *testing.T) {
+	got := DumpRawArgs("/repo", "abc123", "/data/big.img", Mode{Encrypted: true, NoLock: true})
+	want := []string{"-r", "/repo", "dump", "--no-lock", "--", "abc123", "/data/big.img"}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("got %v want %v", got, want)
+	}
+}
+
 func TestCopyArgsEncrypted(t *testing.T) {
 	got := CopyArgs("/dest", "/src", nil, Limits{}, Mode{Encrypted: true})
 	want := []string{"-r", "/dest", "--retry-lock", "5m", "copy", "--from-repo", "/src"}
