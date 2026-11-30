@@ -18457,6 +18457,7 @@ func (s *Service) runSubsetDrill(ctx context.Context, domain, source string, wai
 	defer func() { s.progEnd(dkey, "maintenance", err == nil, startedAt) }()
 	ctx, stopCounting := s.progCounted(ctx, dkey, startedAt)
 	defer stopCounting()
+	runID := s.startDomainRun(domain, "drill", "")
 
 	// Reading back a subset of real pack data can be slow on a large repo; bound
 	// the whole pass over the domain's repositories.
@@ -18524,7 +18525,7 @@ func (s *Service) runSubsetDrill(ctx context.Context, domain, source string, wai
 			if aErr := s.store.AddRestoreDrill(rec); aErr != nil {
 				log.Printf("api: drill: record unreadable-domain result for %q: %v", domain, aErr) //nolint:gosec // G706: domain is %q-quoted
 			}
-			s.recordDomainRun(domain, "drill", false, rec.Detail)
+			s.finishDomainRun(runID, domain, "drill", false, rec.Detail, "", 0)
 			// Scheduled pass only, like the other three in this function - the
 			// rationale is the same one, and it applies here most of all: this is
 			// the unreadable-share branch, which is exactly the state somebody
@@ -18534,6 +18535,7 @@ func (s *Service) runSubsetDrill(ctx context.Context, domain, source string, wai
 			}
 			return rec, sErr
 		}
+		s.dropDomainRun(runID)
 		return store.RestoreDrill{}, errors.New("no backups to verify yet")
 	}
 	// A pass that read back everything it could reach, but could not reach all of
@@ -18556,14 +18558,15 @@ func (s *Service) runSubsetDrill(ctx context.Context, domain, source string, wai
 			drill.Detail = drill.Detail[:200]
 		}
 	}
+	// Mirror the drill outcome into the shared runs table so it shows in the
+	// dashboard Activity Log/Run History (the restore_drills row below stays the
+	// badge and scorecard source). restic check reports no byte count, so the
+	// row carries none.
+	s.finishDomainRun(runID, domain, "drill", drill.OK, drill.Detail, "", 0)
 	if recErr := s.store.AddRestoreDrill(drill); recErr != nil {
 		// Recording is the whole point of a drill; surface a record failure.
 		return store.RestoreDrill{}, fmt.Errorf("record drill: %w", recErr)
 	}
-	// Mirror the drill outcome into the shared runs table so it shows in the
-	// dashboard Activity Log/Run History (the restore_drills row above stays the
-	// badge/scorecard source of truth).
-	s.recordDomainRun(domain, "drill", drill.OK, drill.Detail)
 	// A failed restorability check is important — notify on failure (best-effort),
 	// and on the scheduled pass only, like the other three in this function. A
 	// manual press puts the same answer on the screen of whoever pressed it.
