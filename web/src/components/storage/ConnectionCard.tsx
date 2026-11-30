@@ -75,7 +75,7 @@ export function ConnectionCard({ edit, onChange, hueIndex }: { edit: LocationEdi
               <TextSetting label={t("dest.name")} value={location.name} disabled={busy} onCommit={(name) => void save({ name })} />
             </span>
           ) : (
-            <span className="text-sm text-carbon-textSub wrap-anywhere">{location.name}</span>
+            <span className="text-sm text-stone-textSub wrap-anywhere">{location.name}</span>
           )}
         </SettingRow>
 
@@ -99,7 +99,7 @@ export function ConnectionCard({ edit, onChange, hueIndex }: { edit: LocationEdi
         />
 
         <SettingRow label={t(local ? "storage.folder" : "dest.location")} hint={whereHint}>
-          <code dir="ltr" className="min-w-0 break-all text-start font-mono text-xs text-carbon-textSub">
+          <code dir="ltr" className="min-w-0 break-all text-start font-mono text-xs text-stone-textSub">
             {location.where}
           </code>
           {onChange && (
@@ -162,7 +162,7 @@ export function ConnectionCard({ edit, onChange, hueIndex }: { edit: LocationEdi
                 disabled={busy}
               />
             ) : (
-              <span className="text-sm text-carbon-textSub">{t(compressionLabel(location.compression))}</span>
+              <span className="text-sm text-stone-textSub">{t(compressionLabel(location.compression))}</span>
             )}
           </SettingRow>
         )}
@@ -185,7 +185,7 @@ export function ConnectionCard({ edit, onChange, hueIndex }: { edit: LocationEdi
                 { value: "", label: t("cloud.storageClass.default") },
                 ...classes.map((name) => ({ value: name, label: name })),
               ]}
-              className="rounded-control bg-carbon-surface2 text-carbon-text text-sm px-3 py-1.5 glim-field-focus"
+              className="rounded-control bg-stone-surface2 text-stone-text text-sm px-3 py-1.5 glim-field-focus"
             />
           </SettingRow>
         )}

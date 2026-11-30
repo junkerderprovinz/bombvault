@@ -244,7 +244,7 @@ export function TapPopover({
             role="dialog"
             aria-label={label}
             tabIndex={-1}
-            className={`glim-fade fixed z-50 w-max max-h-[calc(100dvh-1rem)] -translate-x-1/2 overflow-y-auto rounded-card bg-carbon-surface shadow-xl ${panelClassName}`}
+            className={`glim-fade fixed z-50 w-max max-h-[calc(100dvh-1rem)] -translate-x-1/2 overflow-y-auto rounded-card bg-overlay shadow-(--elevation-float) ${panelClassName}`}
           >
             {children}
           </div>

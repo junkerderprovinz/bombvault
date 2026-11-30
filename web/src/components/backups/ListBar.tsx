@@ -1,4 +1,3 @@
-import { useRef, useState } from "react";
 import {
   BACKUP_FILTERS,
   INSTALLED_FILTERS,
@@ -8,12 +7,11 @@ import {
   type ListView,
 } from "../../lib/backupList";
 import type { TranslationKey } from "../../lib/i18n";
-import { Button } from "../Button";
 import { ChipFilter } from "../ChipFilter";
-import { DropdownListbox } from "../DropdownListbox";
 import { FilterPopover } from "../FilterPopover";
 import { IconSort } from "../glyphs";
 import { SearchFold } from "../SearchFold";
+import { SelectField } from "../SelectField";
 
 type T = (key: TranslationKey, n?: number) => string;
 
@@ -49,46 +47,19 @@ const SORTS: (ListSort & { label: TranslationKey })[] = [
   { field: "schedule", reversed: true, label: "backups.sort.pausedFirst" },
 ];
 
-function SortButton({ sort, onChange, t }: { sort: ListSort; onChange: (next: ListSort) => void; t: T }) {
-  const [open, setOpen] = useState(false);
-  const trigger = useRef<HTMLButtonElement>(null);
+function SortField({ sort, onChange, t }: { sort: ListSort; onChange: (next: ListSort) => void; t: T }) {
   const current = SORTS.find((s) => s.field === sort.field && s.reversed === sort.reversed) ?? SORTS[0];
-
   return (
-    <>
-      <Button
-        ref={trigger}
-        label={t(current.label)}
-        labelKey={null}
-        glyph={<IconSort />}
-        tone="subtle"
-        ariaExpanded={open}
-        onClick={() => setOpen((was) => !was)}
-        className="max-md:min-h-11"
-      />
-      <DropdownListbox open={open} onClose={() => setOpen(false)} triggerRef={trigger} label={t("backups.sort.label")}>
-        {SORTS.map((s) => {
-          const on = s === current;
-          return (
-            <button
-              key={s.label}
-              type="button"
-              role="option"
-              aria-selected={on}
-              onClick={() => {
-                onChange({ field: s.field, reversed: s.reversed });
-                setOpen(false);
-              }}
-              className={`flex w-full items-center px-3 py-2 text-start text-sm transition-colors ${
-                on ? "bg-carbon-surface3 text-carbon-text" : "text-carbon-textSub hover:bg-hover hover:text-carbon-text"
-              }`}
-            >
-              {t(s.label)}
-            </button>
-          );
-        })}
-      </DropdownListbox>
-    </>
+    <SelectField
+      value={current.label}
+      onChange={(label) => {
+        const picked = SORTS.find((s) => s.label === label) ?? SORTS[0];
+        onChange({ field: picked.field, reversed: picked.reversed });
+      }}
+      options={SORTS.map((s) => ({ value: s.label, label: t(s.label), glyph: s === current ? <IconSort /> : undefined }))}
+      label={t("backups.sort.label")}
+      className="rounded-control bg-stone-surface2 px-3 py-1.5 text-sm text-stone-text glim-field-focus max-md:min-h-11"
+    />
   );
 }
 
@@ -131,7 +102,7 @@ export function ListBar({
           onChange={(installed) => onView({ ...view, installed })}
         />
       </FilterPopover>
-      <SortButton sort={view.sort} onChange={(sort) => onView({ ...view, sort })} t={t} />
+      <SortField sort={view.sort} onChange={(sort) => onView({ ...view, sort })} t={t} />
       <SearchFold
         value={query}
         onChange={onQuery}

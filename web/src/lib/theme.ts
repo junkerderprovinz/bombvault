@@ -42,7 +42,7 @@ export function getResolvedTheme(): ResolvedTheme {
 }
 
 // The browser-chrome color (mobile address bar, task switcher, the app's
-// system bars) per resolved theme; mirrors --carbon-bg. index.html's static
+// system bars) per resolved theme; mirrors --stone-ground. index.html's static
 // <meta name="theme-color"> and its inline script carry the same values, and
 // the three change together.
 const THEME_COLOR: Record<ResolvedTheme, string> = {

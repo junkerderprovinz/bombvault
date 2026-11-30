@@ -91,8 +91,8 @@ export function RestoreProgress({
         <div className="flex flex-col gap-1">
           {showStartedHint && (
             <>
-              <p className="text-xs text-carbon-textSub">{t("restore.started")}</p>
-              <p className="text-caption text-carbon-textMuted">{t("restore.bgHint")}</p>
+              <p className="text-xs text-stone-textSub">{t("restore.started")}</p>
+              <p className="text-caption text-stone-textMuted">{t("restore.bgHint")}</p>
             </>
           )}
           {prog?.phase === "restore" && prog.active && (
@@ -132,7 +132,7 @@ export function RestoreProgress({
         </p>
       )}
       {state.phase === "cancelled" && (
-        <p className="text-xs text-carbon-textSub wrap-break-word">{t("restore.cancelled")}</p>
+        <p className="text-xs text-stone-textSub wrap-break-word">{t("restore.cancelled")}</p>
       )}
       {refusal !== undefined && (
         <div className="flex flex-col items-start gap-2">

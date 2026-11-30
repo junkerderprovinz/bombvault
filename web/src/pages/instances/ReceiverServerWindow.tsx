@@ -37,7 +37,7 @@ import { nodeAddressProblem } from "../../lib/nodeAddress";
 
 type T = ReturnType<typeof useT>["t"];
 
-const INPUT = "rounded-control bg-carbon-surface2 text-carbon-text text-sm px-3 py-1.5 glim-field-focus";
+const INPUT = "rounded-control bg-stone-surface2 text-stone-text text-sm px-3 py-1.5 glim-field-focus";
 
 /** What setting up answered, kept only until the window is closed: the
  *  password is not shown again. */
@@ -200,7 +200,7 @@ export function ReceiverServerWindow({
         <>
           {server && (
             <>
-              <a href={RECEIVER_TEMPLATE_URL} download className="me-auto text-xs text-carbon-textSub underline">
+              <a href={RECEIVER_TEMPLATE_URL} download className="me-auto text-xs text-stone-textSub underline">
                 {t("receiver.server.downloadTemplate")}
               </a>
               <Button
@@ -226,7 +226,7 @@ export function ReceiverServerWindow({
     >
       {error && <p className="text-sm text-statusFail wrap-break-word">{error}</p>}
 
-      {offerSetUp && <p className="text-sm text-carbon-textSub">{t(alone ? "receiver.server.introNodes" : "receiver.server.intro")}</p>}
+      {offerSetUp && <p className="text-sm text-stone-textSub">{t(alone ? "receiver.server.introNodes" : "receiver.server.intro")}</p>}
 
       {server && (
         <div className="flex flex-col gap-3">
@@ -239,7 +239,7 @@ export function ReceiverServerWindow({
               </Badge>
             )}
             {server.checkedAt > 0 && (
-              <span className="text-xs text-carbon-textMuted">
+              <span className="text-xs text-stone-textMuted">
                 {t("receiver.lastChecked").replace("{time}", () => relativeTime(t, server.checkedAt))}
               </span>
             )}
@@ -254,13 +254,13 @@ export function ReceiverServerWindow({
             />
           </div>
           {server.check !== "protected" && server.checkDetail && (
-            <p className="text-xs text-carbon-textSub wrap-break-word">{server.checkDetail}</p>
+            <p className="text-xs text-stone-textSub wrap-break-word">{server.checkDetail}</p>
           )}
           <Rows>
             {!alone && (
               <>
                 <SettingRow label={t("receiver.server.address")}>
-                  <bdi dir="ltr" className="font-mono text-xs text-carbon-text break-all text-start">
+                  <bdi dir="ltr" className="font-mono text-xs text-stone-text break-all text-start">
                     {server.url || t(server.needsHost ? "receiver.server.needsHost" : "receiver.server.noAddress")}
                   </bdi>
                 </SettingRow>
@@ -324,21 +324,21 @@ export function ReceiverServerWindow({
               </p>
             )}
             <SettingRow label={t(alone ? "receiver.server.outsideUserNodes" : "receiver.server.outsideUser")}>
-              <bdi dir="ltr" className="font-mono text-xs text-carbon-text text-start">{server.user}</bdi>
+              <bdi dir="ltr" className="font-mono text-xs text-stone-text text-start">{server.user}</bdi>
             </SettingRow>
             <SettingRow label={t("receiver.server.folder")}>
-              <bdi dir="ltr" className="font-mono text-xs text-carbon-text break-all text-start">{server.hostPath}</bdi>
+              <bdi dir="ltr" className="font-mono text-xs text-stone-text break-all text-start">{server.hostPath}</bdi>
             </SettingRow>
           </Rows>
-          <p className="text-xs text-carbon-textMuted">{t(alone ? "receiver.server.offeredNodes" : "receiver.server.offered")}</p>
+          <p className="text-xs text-stone-textMuted">{t(alone ? "receiver.server.offeredNodes" : "receiver.server.offered")}</p>
 
           <div className="flex flex-col gap-1.5">
-            <span className="flex items-center gap-1.5 text-xs text-carbon-textSub">
+            <span className="flex items-center gap-1.5 text-xs text-stone-textSub">
               {t(alone ? "receiver.server.loginsNodes" : "receiver.server.logins")}
               <InfoBubble tip={t(alone ? "receiver.server.loginsTipNodes" : "receiver.server.loginsTip")} />
             </span>
             {server.logins.length === 0 && (
-              <p className="text-xs text-carbon-textMuted">{t(alone ? "receiver.server.noLoginsNodes" : "receiver.server.noLogins")}</p>
+              <p className="text-xs text-stone-textMuted">{t(alone ? "receiver.server.noLoginsNodes" : "receiver.server.noLogins")}</p>
             )}
             {server.logins.length > 0 && (
               <Rows as="ul">
@@ -368,8 +368,8 @@ export function ReceiverServerWindow({
           <SharedUpkeepSection t={t} />
 
           {fresh && (
-            <div className="flex flex-col gap-2 rounded-card bg-carbon-surface2 p-3">
-              <span className="flex items-center gap-1.5 text-xs text-carbon-textSub">
+            <div className="flex flex-col gap-2 rounded-card bg-stone-surface2 p-3">
+              <span className="flex items-center gap-1.5 text-xs text-stone-textSub">
                 {t("receiver.server.password")}
                 <InfoBubble tip={t(alone ? "receiver.server.passwordTipNodes" : "receiver.server.passwordTip")} />
               </span>
@@ -462,8 +462,8 @@ function ReceiverServerDialog({
         </>
       }
     >
-      {lead && <p className="text-sm text-carbon-text">{lead}</p>}
-      <p className="text-xs text-carbon-textSub">{t(alone ? "receiver.server.formIntroNodes" : "receiver.server.formIntro")}</p>
+      {lead && <p className="text-sm text-stone-text">{lead}</p>}
+      <p className="text-xs text-stone-textSub">{t(alone ? "receiver.server.formIntroNodes" : "receiver.server.formIntro")}</p>
       <FolderBrowser
         label={t("receiver.server.folder")}
         hint={t(alone ? "receiver.server.folderTipNodes" : "receiver.server.folderTip")}

@@ -21,7 +21,7 @@ export function SelectDot({
       : "bg-black/20 text-transparent"
     : on
       ? "bg-accent text-accentContrast"
-      : "bg-carbon-surface3 text-transparent";
+      : "bg-stone-surface3 text-transparent";
   return (
     <span
       aria-hidden="true"

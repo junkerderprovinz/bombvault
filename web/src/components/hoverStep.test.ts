@@ -1,5 +1,5 @@
 // A filled control answers the pointer by a colour step (rule 21): the accent
-// and status fills read --accent-hover and --status-*-hover, a surface takes
+// reads --accent-hover, a state button's wash deepens, a surface takes
 // --hover (hoverTint.test.ts). Opacity would let the card show through and
 // brightness() moves light and dark themes the same way, so neither may come
 // back as a hover.
@@ -28,9 +28,11 @@ function sources(dir: string): string[] {
 }
 
 describe("hover by a colour step", () => {
-  it("declares the steps for every filled tone", () => {
-    for (const token of ["--accent-hover", "--status-ok-hover", "--status-fail-hover", "--status-warn-hover"]) {
-      expect(CSS).toMatch(new RegExp(`${token}:\\s*color-mix\\(in srgb, var\\([^)]+\\) 85%, var\\(--carbon-text\\)\\)`));
+  it("steps the accent toward the text and deepens a state button's wash", () => {
+    expect(CSS).toMatch(/--accent-hover:\s*var\(--accent-hover-picked, color-mix\(in srgb, var\(--accent\) 85%, var\(--stone-text\)\)\)/);
+    for (const tone of ["ok", "fail", "warn"]) {
+      expect(CSS).toMatch(new RegExp(`--status-${tone}-wash:\\s*color-mix\\(in srgb, var\\(--status-${tone}-solid\\) 17%, transparent\\)`));
+      expect(CSS).toMatch(new RegExp(`--status-${tone}-wash-hover:\\s*color-mix\\(in srgb, var\\(--status-${tone}-solid\\) 26%, transparent\\)`));
     }
   });
 

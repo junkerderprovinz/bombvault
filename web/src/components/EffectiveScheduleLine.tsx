@@ -46,22 +46,22 @@ export function useScheduleSentence(): (
           text: chosen
             ? t(chosen).replace("{domain}", t(domainLabelKey)).replace("{everything}", t("settings.everythingName"))
             : t("files.effectiveNone"),
-          tone: chosen ? "text-carbon-textMuted" : "text-statusFail",
+          tone: chosen ? "text-stone-textMuted" : "text-statusFail",
         };
       }
       case "own":
-        return { text: t("files.effectiveOwn").replace("{when}", when), tone: "text-carbon-textSub" };
+        return { text: t("files.effectiveOwn").replace("{when}", when), tone: "text-stone-textSub" };
       // The names come from translation keys, so the sentence matches the
       // cards in every language.
       case "everything":
         return {
           text: t("files.effectiveEverything").replace("{when}", when).replace("{domain}", t("settings.everythingName")),
-          tone: "text-carbon-textSub",
+          tone: "text-stone-textSub",
         };
       case "domain":
         return {
           text: t("files.effectiveDomain").replace("{when}", when).replace("{domain}", t(domainLabelKey)),
-          tone: "text-carbon-textSub",
+          tone: "text-stone-textSub",
         };
       default:
         // An unknown kind from a newer backend: say nothing rather than guess.
@@ -85,7 +85,7 @@ export function EffectiveScheduleLine({
 
   return (
     <p className={`text-xs ${said.tone}`}>
-      <span className="text-carbon-textMuted">{t("files.effectiveLabel")}: </span>
+      <span className="text-stone-textMuted">{t("files.effectiveLabel")}: </span>
       {said.text}
     </p>
   );

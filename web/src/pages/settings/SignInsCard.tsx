@@ -101,18 +101,18 @@ export function SignInsCard({ hueIndex }: { hueIndex?: number }) {
           <span className="inline-flex text-statusOk">
             <IconCheck />
           </span>
-          <span className="flex min-w-0 flex-1 flex-col gap-0.5 text-sm text-carbon-text">
+          <span className="flex min-w-0 flex-1 flex-col gap-0.5 text-sm text-stone-text">
             <span className="flex items-center gap-1.5 font-semibold">
               {t("signIns.note.title")}
               {noteText(t, lang, note) && <InfoBubble tip={noteText(t, lang, note)} />}
             </span>
-            <span className="text-xs text-carbon-textSub">{t("signIns.note.text")}</span>
+            <span className="text-xs text-stone-textSub">{t("signIns.note.text")}</span>
           </span>
           <Button label={t("common.gotIt")} labelKey="common.gotIt" tone="neutral" onClick={dismiss} />
         </div>
       )}
 
-      {sets.length === 0 && <span className="text-xs text-carbon-textMuted">{t("signIns.none")}</span>}
+      {sets.length === 0 && <span className="text-xs text-stone-textMuted">{t("signIns.none")}</span>}
 
       {sets.length > 0 && (
         <ul className="flex flex-col gap-2">

@@ -274,7 +274,7 @@ describe("RunDetailSheet", () => {
     const { container } = renderSheet(DONE_RUN);
     const restore = screen.getByRole("button", { name: en["snapshots.restore"] });
     // Secondary/tonal: the neutral surface token, and no accent anywhere.
-    expect(restore.className).toContain("bg-carbon-surface3");
+    expect(restore.className).toContain("bg-stone-surface3");
     expect(/accent/.test(restore.className)).toBe(false);
     // DOM order: the restore entry precedes both footer rows (it is the last
     // element of the scroll body, above the chrome footer).
@@ -359,7 +359,7 @@ describe("RunDetailSheet", () => {
     const placeholders = screen.getAllByText(NO_VALUE);
     expect(placeholders.length).toBe(2);
     for (const p of placeholders) {
-      expect(p.className).toContain("text-carbon-textMuted");
+      expect(p.className).toContain("text-stone-textMuted");
     }
     // humanBytes(0) would have claimed a measured "0 B"; the mono slice
     // would have rendered a blank tile.
@@ -414,7 +414,7 @@ describe("RunDetailSheet", () => {
     // what matters here is that the duration tile's mark is the muted one.)
     const marks = screen.getAllByText(NO_VALUE);
     expect(marks.length).toBeGreaterThanOrEqual(2);
-    expect(marks.every((m) => m.className.includes("text-carbon-textMuted"))).toBe(true);
+    expect(marks.every((m) => m.className.includes("text-stone-textMuted"))).toBe(true);
   });
 
   it("live frame percent drives the bar's aria-valuenow", () => {
@@ -754,7 +754,7 @@ describe("RunDetailSheet", () => {
     // sheet cannot back. It renders muted, not in the success colour.
     const started = screen.getByText(en["restore.started"]);
     expect(started).toBeTruthy();
-    expect(started.className).toContain("text-carbon-textSub");
+    expect(started.className).toContain("text-stone-textSub");
     expect(started.className).not.toContain("text-statusOk");
     expect(screen.getByRole("checkbox", { name: "/config/plex.ini" })).toBeTruthy();
   });

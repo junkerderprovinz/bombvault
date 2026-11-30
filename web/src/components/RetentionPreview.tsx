@@ -126,7 +126,7 @@ export function RetentionPreview({ t }: { t: ReturnType<typeof useT>["t"] }) {
             // answer: it would read as that domain's verdict.
             setParts(null);
           }}
-          className="rounded-control bg-carbon-surface2 text-carbon-text text-sm px-3 py-1.5 glim-field-focus"
+          className="rounded-control bg-stone-surface2 text-stone-text text-sm px-3 py-1.5 glim-field-focus"
         />
         <Button
           label={t("retentionPreview.show")}
@@ -141,7 +141,7 @@ export function RetentionPreview({ t }: { t: ReturnType<typeof useT>["t"] }) {
       {parts &&
         SOURCES.map(([source, titleKey]) => (
           <section key={source} aria-label={t(titleKey)} className="flex flex-col gap-2">
-            <h4 className="text-xs font-semibold text-carbon-textSub uppercase tracking-widest">{t(titleKey)}</h4>
+            <h4 className="text-xs font-semibold text-stone-textSub uppercase tracking-widest">{t(titleKey)}</h4>
             {parts[source].map((part, i) => (
               <PartView key={part.name ?? i} part={part} t={t} />
             ))}
@@ -152,7 +152,7 @@ export function RetentionPreview({ t }: { t: ReturnType<typeof useT>["t"] }) {
 }
 
 function PartView({ part, t }: { part: Part; t: ReturnType<typeof useT>["t"] }) {
-  if (part.none) return <p className="text-sm text-carbon-textSub">{t("dashboard.noOffsite")}</p>;
+  if (part.none) return <p className="text-sm text-stone-textSub">{t("dashboard.noOffsite")}</p>;
   if (part.error) return <p className="text-sm text-statusFail">✗ {part.error}</p>;
   const preview = part.preview;
   if (!preview) return null;
@@ -164,13 +164,13 @@ function PartView({ part, t }: { part: Part; t: ReturnType<typeof useT>["t"] }) 
 
   return (
     <>
-      {part.name && <p className="text-sm font-medium text-carbon-text">{part.name}</p>}
-      {preview.policy.on && <p className="text-xs text-carbon-textSub">{policyLine(preview.policy, t)}</p>}
+      {part.name && <p className="text-sm font-medium text-stone-text">{part.name}</p>}
+      {preview.policy.on && <p className="text-xs text-stone-textSub">{policyLine(preview.policy, t)}</p>}
 
-      {!preview.policy.on && <p className="text-sm text-carbon-textSub">{t(preview.policy.own ? "retentionPreview.offOwn" : "retentionPreview.off")}</p>}
+      {!preview.policy.on && <p className="text-sm text-stone-textSub">{t(preview.policy.own ? "retentionPreview.offOwn" : "retentionPreview.off")}</p>}
 
       {preview.policy.on && removalCount === 0 && (
-        <p className="text-sm text-carbon-textSub">{t("retentionPreview.nothing")}</p>
+        <p className="text-sm text-stone-textSub">{t("retentionPreview.nothing")}</p>
       )}
 
       <Rows>
@@ -184,14 +184,14 @@ function PartView({ part, t }: { part: Part; t: ReturnType<typeof useT>["t"] }) 
                   {repo.error && <span className="text-sm text-statusFail">✗ {repo.error}</span>}
                   {repo.items.map((item) => (
                     <span key={item.tag || "__repo"} className="mt-1 flex flex-col gap-0.5">
-                      <span className="text-carbon-textSub">
+                      <span className="text-stone-textSub">
                         {itemLabel(item.tag, t)} · {t("retentionPreview.keeps")}: {item.keep?.length ?? 0}
                       </span>
                       {item.paused && <span className="text-statusWarn">{t("retentionPreview.paused")}</span>}
                       {(item.remove?.length ?? 0) > 0 && (
                         <ul className="flex flex-col gap-0.5">
                           {item.remove?.map((snap) => (
-                            <li key={snap.id} className="text-sm text-carbon-text">
+                            <li key={snap.id} className="text-sm text-stone-text">
                               {snap.id.slice(0, 8)} · {stamp(snap.time)}
                             </li>
                           ))}
@@ -203,7 +203,7 @@ function PartView({ part, t }: { part: Part; t: ReturnType<typeof useT>["t"] }) 
               )
             }
           >
-            {repo.appendOnly && <span className="text-xs text-carbon-textSub">{t("retentionPreview.appendOnly")}</span>}
+            {repo.appendOnly && <span className="text-xs text-stone-textSub">{t("retentionPreview.appendOnly")}</span>}
           </SettingRow>
         ))}
 
@@ -214,7 +214,7 @@ function PartView({ part, t }: { part: Part; t: ReturnType<typeof useT>["t"] }) 
             note={
               <ul className="flex flex-col gap-0.5">
                 {preview.skipped.map((s) => (
-                  <li key={s} className="text-sm text-carbon-textSub">
+                  <li key={s} className="text-sm text-stone-textSub">
                     {s}
                   </li>
                 ))}

@@ -60,8 +60,8 @@ const GROUP_LABEL: Record<ForeignDomain, TranslationKey> = {
   zfs: "nav.zfs",
 };
 
-const FIELD = "rounded-control bg-carbon-surface2 px-3 py-2 font-mono text-sm text-carbon-text glim-field-focus";
-const SELECT = "rounded-control bg-carbon-surface2 px-2 py-1.5 text-xs text-carbon-text glim-field-focus";
+const FIELD = "rounded-control bg-stone-surface2 px-3 py-2 font-mono text-sm text-stone-text glim-field-focus";
+const SELECT = "rounded-control bg-stone-surface2 px-2 py-1.5 text-xs text-stone-text glim-field-focus";
 
 /** Whether a restore failed because the session lapsed, which a reconnect fixes. */
 function isSessionGone(err: string | undefined): boolean {
@@ -314,7 +314,7 @@ function ForeignItemRow({
   }
 
   const phoneTarget = phoneFolder !== undefined && (
-    <p className="text-xs text-carbon-textSub wrap-anywhere">
+    <p className="text-xs text-stone-textSub wrap-anywhere">
       {t("restore.phoneNewFolder").split("{path}")[0]}
       <bdi dir="ltr" className="font-mono">
         {phoneFolder}
@@ -353,10 +353,10 @@ function ForeignItemRow({
   return (
     <div data-testid="foreign-item" hidden={hidden} className="flex flex-col gap-3 py-3 first:pt-0 last:pb-0">
       <div className="flex flex-wrap items-center gap-3">
-        <span className="flex h-9 w-9 flex-none items-center justify-center rounded-control bg-carbon-surface2 text-accentText [&_svg]:h-[18px] [&_svg]:w-[18px]">
+        <span className="flex h-9 w-9 flex-none items-center justify-center rounded-control bg-stone-surface2 text-accentText [&_svg]:h-[18px] [&_svg]:w-[18px]">
           <KindGlyph kind={KIND[domain]} />
         </span>
-        <span className="min-w-0 flex-1 truncate text-sm font-semibold text-carbon-text">{item.name}</span>
+        <span className="min-w-0 flex-1 truncate text-sm font-semibold text-stone-text">{item.name}</span>
         <SelectField
           value={snapshot}
           onChange={setSnapshot}
@@ -384,7 +384,7 @@ function ForeignItemRow({
         )}
       </div>
       {extract && item.noDefinition && (
-        <p className="text-xs text-carbon-textMuted">
+        <p className="text-xs text-stone-textMuted">
           {withLtrFragments(t("recovery.foreignNoDefinition").replaceAll("{name}", item.name), [item.name])}
         </p>
       )}
@@ -426,7 +426,7 @@ function ForeignItemRow({
           {domain === "zfs" && (
             <>
               <div className="flex flex-wrap items-center gap-3 text-xs">
-                <span className="text-carbon-textSub">{t("zfs.restore.dataset")}</span>
+                <span className="text-stone-textSub">{t("zfs.restore.dataset")}</span>
                 <SelectField
                   value={zfsDataset}
                   onChange={chooseZFSDataset}
@@ -458,7 +458,7 @@ function ForeignItemRow({
               <Toggle checked={overwrite} onChange={setOverwrite} disabled={busy} label={t("recovery.foreignOverwrite")} />
               {missingNetwork !== "" && (
                 <div className="flex flex-wrap items-center gap-3 text-xs">
-                  <span className="text-carbon-textSub">
+                  <span className="text-stone-textSub">
                     {withLtrFragments(t("recovery.foreignNetworkMissing").replace("{name}", missingNetwork), [missingNetwork])}
                   </span>
                   <SelectField
@@ -475,7 +475,7 @@ function ForeignItemRow({
               {warnings.length > 0 && (
                 <div className="rounded-card bg-statusWarnBg px-3 py-2 text-xs">
                   <p className="text-statusWarn">{t("recovery.foreignBindWarning")}</p>
-                  <ul className="mt-1 flex flex-col gap-0.5 text-carbon-text">
+                  <ul className="mt-1 flex flex-col gap-0.5 text-stone-text">
                     {/* The separator is one neither path can hold. Written as
                         an escape, because a literal NUL byte makes git treat
                         the file as binary. */}
@@ -721,7 +721,7 @@ export function OldFolderWindow({
   return (
     <InstanceWindow title={opened?.title ?? t("restorePage.oldFolder")} hint={opened ? undefined : t("oldFolder.intro")} onClose={onClose} footer={foot}>
       {opened ? (
-        <p className="text-sm leading-relaxed text-carbon-text">{opened.intro}</p>
+        <p className="text-sm leading-relaxed text-stone-text">{opened.intro}</p>
       ) : (
         <StepBar
           steps={[t("recovery.foreignConnect"), t("oldFolder.browse")]}
@@ -761,7 +761,7 @@ export function OldFolderWindow({
                 dir="ltr"
                 className={`${FIELD} text-start`}
               />
-              <p className="rounded-card bg-carbon-surface2 px-3 py-2.5 text-xs leading-relaxed text-carbon-textSub">
+              <p className="rounded-card bg-stone-surface2 px-3 py-2.5 text-xs leading-relaxed text-stone-textSub">
                 {t("recovery.foreignCredsIntro")}
               </p>
               <Rows>
@@ -781,7 +781,7 @@ export function OldFolderWindow({
                 onChange={setFolder}
                 hint={t("oldFolder.folderHint")}
               />
-              {onPhone && <p className="text-xs leading-relaxed text-carbon-textSub">{t("oldFolder.phoneFolderHint")}</p>}
+              {onPhone && <p className="text-xs leading-relaxed text-stone-textSub">{t("oldFolder.phoneFolderHint")}</p>}
             </>
           )}
           <SettingRow label={t("oldFolder.keyVia")} hint={t("recovery.foreignKeyHint")}>
@@ -810,7 +810,7 @@ export function OldFolderWindow({
               />
               {sealed && (
                 <>
-                  <p className="text-xs leading-relaxed text-carbon-textSub">{t("emergency.code.kit-sealed")}</p>
+                  <p className="text-xs leading-relaxed text-stone-textSub">{t("emergency.code.kit-sealed")}</p>
                   <KitIdentityField inputRef={identity} onEnter={() => void connect()} />
                 </>
               )}
@@ -863,7 +863,7 @@ export function OldFolderWindow({
             const shown = openItem === null || g.items.some((item) => openItem === `${g.domain}:${item.name}`);
             return (
               <section key={g.domain} hidden={!shown} className="flex flex-col gap-3">
-                <h3 className="text-xs font-semibold uppercase tracking-widest text-carbon-textSub">{t(GROUP_LABEL[g.domain])}</h3>
+                <h3 className="text-xs font-semibold uppercase tracking-widest text-stone-textSub">{t(GROUP_LABEL[g.domain])}</h3>
                 <Rows>
                   {g.items.map((item) => {
                     const id = `${g.domain}:${item.name}`;
@@ -898,7 +898,7 @@ export function OldFolderWindow({
           {/* A dump is named and not offered: it comes back with the restic
               commands the recovery kit carries. */}
           {dumps > 0 && openItem === null && (
-            <p className="text-xs leading-relaxed text-carbon-textMuted">{t("recovery.foreignDbDumps", dumps)}</p>
+            <p className="text-xs leading-relaxed text-stone-textMuted">{t("recovery.foreignDbDumps", dumps)}</p>
           )}
         </>
       )}

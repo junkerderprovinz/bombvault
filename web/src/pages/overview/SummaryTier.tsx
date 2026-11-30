@@ -42,13 +42,13 @@ export function SummaryTier({
             {newestRun ? (
               <>
                 <Badge tone={statusTone(newestRun.status)}>{statusLabel(newestRun.status, t)}</Badge>
-                <span className="min-w-0 flex-1 truncate text-sm text-carbon-text">{runTargetText(t, newestRun)}</span>
-                <span className="shrink-0 whitespace-nowrap text-xs text-carbon-textMuted" title={formatTs(newestRun.startedAt)}>
+                <span className="min-w-0 flex-1 truncate text-sm text-stone-text">{runTargetText(t, newestRun)}</span>
+                <span className="shrink-0 whitespace-nowrap text-xs text-stone-textMuted" title={formatTs(newestRun.startedAt)}>
                   {relativeTime(t, newestRun.startedAt)}
                 </span>
               </>
             ) : (
-              <span className="text-sm text-carbon-textMuted">{t("dashboard.noRuns")}</span>
+              <span className="text-sm text-stone-textMuted">{t("dashboard.noRuns")}</span>
             )}
           </SummaryCell>
         </div>

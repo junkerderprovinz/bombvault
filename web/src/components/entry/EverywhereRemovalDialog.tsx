@@ -24,7 +24,7 @@ function Places({ places, domain }: { places: PlaceOfItem[]; domain: string }) {
   const { t } = useT();
   const nameOf = usePlaceName(domain);
   return (
-    <ul className="flex list-disc flex-col gap-1 ps-5 text-sm text-carbon-textSub">
+    <ul className="flex list-disc flex-col gap-1 ps-5 text-sm text-stone-textSub">
       {places.map((p) => {
         const place = nameOf(p);
         const n = String(p.count ?? 0);

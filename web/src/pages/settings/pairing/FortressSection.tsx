@@ -164,7 +164,7 @@ export function FortressBlock({
         }
       >
         {children}
-        {view.joined && !view.phrase && <p className="text-sm text-carbon-textSub">{t("fortress.noPhraseKept")}</p>}
+        {view.joined && !view.phrase && <p className="text-sm text-stone-textSub">{t("fortress.noPhraseKept")}</p>}
       </FortressPairing>
     </div>
   );
@@ -177,8 +177,8 @@ export function RemovedHere({ view }: { view: FortressState }) {
   if (!view.removedHere || view.joined) return null;
   const text = fortressText(lang);
   return (
-    <p data-fortress="removed-here" className="text-sm text-carbon-textSub">
-      <strong className="font-semibold text-carbon-text">{text.removedHereTitle}.</strong> {fill(text.removedHereHint, { app: APP.name })}
+    <p data-fortress="removed-here" className="text-sm text-stone-textSub">
+      <strong className="font-semibold text-stone-text">{text.removedHereTitle}.</strong> {fill(text.removedHereHint, { app: APP.name })}
     </p>
   );
 }
@@ -276,10 +276,10 @@ function AppCard({
         {view.rows.length > 0 && (
           <ul className="flex flex-col gap-2" data-app-rows>
             {view.rows.map(({ instance, sub, open: opens }) => (
-              <li key={instance.id} className="flex items-center gap-3 rounded-control bg-carbon-surface2 px-3 py-2">
+              <li key={instance.id} className="flex items-center gap-3 rounded-control bg-stone-surface2 px-3 py-2">
                 <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="text-sm font-medium text-carbon-text wrap-anywhere">{instance.device}</span>
-                  <span className="glim-num text-xs text-carbon-textMuted">{sub}</span>
+                  <span className="text-sm font-medium text-stone-text wrap-anywhere">{instance.device}</span>
+                  <span className="glim-num text-xs text-stone-textMuted">{sub}</span>
                 </span>
                 <Badge tone={instance.presence === "connected" ? "ok" : "neutral"}>{presence(instance.presence)}</Badge>
                 {opens && (
@@ -396,7 +396,7 @@ function FortressApps({ view, hueStart }: { view: FortressState; hueStart: numbe
   if (apps.length === 0) return null;
   return (
     <section aria-label={t("instances.fortressApps")} className="flex flex-col gap-3">
-      <h2 className="text-sm font-semibold text-carbon-textSub">{t("instances.fortressApps")}</h2>
+      <h2 className="text-sm font-semibold text-stone-textSub">{t("instances.fortressApps")}</h2>
       <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,36rem),1fr))] gap-4">
         {apps.map((app, i) => (
           <AppCard key={app.id} app={app} text={text} hueIndex={hueStart + i} onOpen={onOpen} />
@@ -485,13 +485,13 @@ export function OtherApps({
         removed={view.removed.map((r) => fill(text.memberOn, { app: r.name, device: r.device }))}
         renderApp={(app, hueIndex, remove) => <AppCard app={app} text={text} hueIndex={hueIndex} remove={remove} onOpen={onOpen} />}
         permissionExtra={(p: FortressPermission) =>
-          p.id === giveBackAt && <p className="text-xs text-carbon-textMuted">{t("appImport.toggleHint")}</p>
+          p.id === giveBackAt && <p className="text-xs text-stone-textMuted">{t("appImport.toggleHint")}</p>
         }
         labelKeys={LABEL_KEYS}
         hueStart={hueStart}
       />
       {showOthers && left.length > 0 && (
-        <p data-fortress="old-phrase" className="col-span-full text-sm text-carbon-textSub">
+        <p data-fortress="old-phrase" className="col-span-full text-sm text-stone-textSub">
           {t("pairing.oldPhrase").replace("{names}", () => listOf(lang, left))}
         </p>
       )}

@@ -69,10 +69,10 @@ const PRIORITIES = Array.from({ length: 11 }, (_, i) => ({ value: String(i), lab
 
 const EMPTY: NotifyConfig = { channels: [], scheduledSummary: false, notifyOnUpdate: false };
 
-const inputCls = "rounded-control bg-carbon-surface3 text-carbon-text text-sm font-mono px-3 py-1.5 glim-field-focus-well";
-const selectCls = "rounded-control bg-carbon-surface3 text-carbon-text text-sm px-2.5 py-1.5 glim-field-focus-well";
+const inputCls = "rounded-control bg-stone-surface3 text-stone-text text-sm font-mono px-3 py-1.5 glim-field-focus-well";
+const selectCls = "rounded-control bg-stone-surface3 text-stone-text text-sm px-2.5 py-1.5 glim-field-focus-well";
 // A channel's own fields stand under its switch, set in by a step.
-const fieldCls = "glim-form-row flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm text-carbon-text";
+const fieldCls = "glim-form-row flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm text-stone-text";
 const fieldInputCls = "w-full sm:w-md";
 
 /** How a channel edit saves: after a pause for typing, at once for a choice. */
@@ -289,7 +289,7 @@ export function NotifyCard({
         }
       >
         {cfg.channels.length === 0 ? (
-          <p className="text-sm text-carbon-textMuted">{t("notify.empty")}</p>
+          <p className="text-sm text-stone-textMuted">{t("notify.empty")}</p>
         ) : (
           <ul className="flex flex-col gap-2">
             {cfg.channels.map((c) => (
@@ -611,7 +611,7 @@ function ChannelForm({
     const waiting = waitsForSecret(c, good);
     const note =
       value === REDACTED ? (
-        <p className={`text-xs ${waiting ? "text-statusWarn" : "text-carbon-textMuted"}`}>
+        <p className={`text-xs ${waiting ? "text-statusWarn" : "text-stone-textMuted"}`}>
           {t(waiting ? "notify.secretAgain" : "notify.secretKept")}
         </p>
       ) : null;
@@ -784,7 +784,7 @@ function ChannelForm({
             className={shook("webhook.headers")}
           />
           {Object.values(c.webhook?.headers ?? {}).includes(REDACTED) && (
-            <p className={`text-xs ${waitsForSecret(c, good) ? "text-statusWarn" : "text-carbon-textMuted"}`}>
+            <p className={`text-xs ${waitsForSecret(c, good) ? "text-statusWarn" : "text-stone-textMuted"}`}>
               {t(waitsForSecret(c, good) ? "notify.secretAgain" : "notify.secretKept")}
             </p>
           )}
@@ -896,7 +896,7 @@ function ChannelForm({
 
   return (
     <div data-channel-form={c.id} className="glim-form-rows flex flex-col gap-2">
-      {hint && <p className="text-xs text-carbon-textSub">{tLtr(t, hint)}</p>}
+      {hint && <p className="text-xs text-stone-textSub">{tLtr(t, hint)}</p>}
       {loose.map((p) => (
         <p key={`${p.field}:${p.code}`} className="text-xs text-statusFail">
           {t(problemKey(p.code))}
@@ -995,7 +995,7 @@ function HeadersEditor({
 
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-sm text-carbon-text">{t("notify.webhookHeaders")}</span>
+      <span className="text-sm text-stone-text">{t("notify.webhookHeaders")}</span>
       {rows.map((row, i) => (
         <div key={i} className={`flex flex-wrap items-center gap-2 ${className}`}>
           <input

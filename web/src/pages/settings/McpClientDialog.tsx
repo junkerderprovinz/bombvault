@@ -141,7 +141,7 @@ export function McpClientDialog({
   const shownSnippet =
     created && !keyVisible ? snippetFor(client, { ...snippetBase, key: "•".repeat(created.key.length) }) : snippet;
   const warning = client.group === "cloud" && (
-    <div className="flex flex-col gap-1 rounded-card bg-statusWarnBgSoft px-3 py-2.5 text-sm leading-relaxed text-carbon-text">
+    <div className="flex flex-col gap-1 rounded-card bg-statusWarnBgSoft px-3 py-2.5 text-sm leading-relaxed text-stone-text">
       <strong className="font-semibold text-statusWarn">{t("mcp.cloudWarningTitle")}</strong>
       <span>{t("mcp.cloudWarning")}</span>
     </div>
@@ -154,8 +154,8 @@ export function McpClientDialog({
         <ClientMark client={client} />
       </span>
       <span className="flex flex-col">
-        <span className="text-sm font-semibold leading-snug text-carbon-text">{name}</span>
-        {kind && <span className="text-xs text-carbon-textSub">{t(GROUP_LABEL[kind])}</span>}
+        <span className="text-sm font-semibold leading-snug text-stone-text">{name}</span>
+        {kind && <span className="text-xs text-stone-textSub">{t(GROUP_LABEL[kind])}</span>}
       </span>
     </div>
   );
@@ -173,7 +173,7 @@ export function McpClientDialog({
         if (name === undefined || !(name in values)) return part;
         if (name !== "var" && name !== "file") return values[name];
         return (
-          <code key={i} dir="ltr" className="rounded-control bg-carbon-surface2 px-1 font-mono text-meta">
+          <code key={i} dir="ltr" className="rounded-control bg-stone-surface2 px-1 font-mono text-meta">
             {values[name]}
           </code>
         );
@@ -207,7 +207,7 @@ export function McpClientDialog({
       <>
         {warning}
         {who}
-        {client.note && <p className="text-sm text-carbon-textSub">{t(client.note)}</p>}
+        {client.note && <p className="text-sm text-stone-textSub">{t(client.note)}</p>}
         {keyStep()}
         {configStep()}
         {waitStep()}
@@ -227,7 +227,7 @@ export function McpClientDialog({
           t={t}
         />
         {oauth.active && grants >= oauth.grantLimit && (
-          <p className="rounded-card bg-statusWarnBgSoft px-3 py-2.5 text-sm leading-relaxed text-carbon-text">
+          <p className="rounded-card bg-statusWarnBgSoft px-3 py-2.5 text-sm leading-relaxed text-stone-text">
             {t("oauth.limitReached")}
           </p>
         )}
@@ -239,12 +239,12 @@ export function McpClientDialog({
     const connector = connectorUrl(oauth);
     return (
       <Step n={2} title={fill("mcp.stepConfig", { name })}>
-        <p className="text-sm text-carbon-textSub">{t(setup)}</p>
+        <p className="text-sm text-stone-textSub">{t(setup)}</p>
         {connector !== "" && (
           <>
             <pre
               dir="ltr"
-              className="overflow-x-auto whitespace-pre-wrap rounded-control bg-carbon-surface2 px-3 py-2 text-start font-mono text-xs leading-relaxed text-carbon-text [overflow-wrap:anywhere]"
+              className="overflow-x-auto whitespace-pre-wrap rounded-control bg-stone-surface2 px-3 py-2 text-start font-mono text-xs leading-relaxed text-stone-text [overflow-wrap:anywhere]"
             >
               <code>{connector}</code>
             </pre>
@@ -258,7 +258,7 @@ export function McpClientDialog({
             />
           </>
         )}
-        <p className="text-sm text-carbon-textSub">{tLtr(t, "mcp.oauthProxyNote")}</p>
+        <p className="text-sm text-stone-textSub">{tLtr(t, "mcp.oauthProxyNote")}</p>
       </Step>
     );
   }
@@ -278,11 +278,11 @@ export function McpClientDialog({
     } else {
       content = (
         <>
-          <p role="status" className="flex items-start gap-2 text-sm text-carbon-text">
+          <p role="status" className="flex items-start gap-2 text-sm text-stone-text">
             <span className="glim-wait-dot mt-1.5 inline-block h-2 w-2 shrink-0 rounded-full bg-accent" />
             {fill("mcp.oauthWaitLine", { app: name })}
           </p>
-          <p className="text-xs text-carbon-textMuted">{fill("mcp.oauthWaitHint", { app: name })}</p>
+          <p className="text-xs text-stone-textMuted">{fill("mcp.oauthWaitHint", { app: name })}</p>
         </>
       );
     }
@@ -309,7 +309,7 @@ export function McpClientDialog({
             readOnly
             aria-label={t("mcp.newKeyTitle")}
             wrapperClassName="w-80 max-w-full"
-            className="rounded-control bg-carbon-surface2 px-3 py-1.5 font-mono text-sm text-carbon-text glim-field-focus"
+            className="rounded-control bg-stone-surface2 px-3 py-1.5 font-mono text-sm text-stone-text glim-field-focus"
           />
           <Button label={t("mcp.copyKey")} labelKey="mcp.copyKey" glyph={<IconCopy />} tone="subtle" onClick={() => onCopy(created.key)} />
         </SettingRow>
@@ -341,7 +341,7 @@ export function McpClientDialog({
                     onKeyDown={(e) => {
                       if (e.key === "Enter") void create();
                     }}
-                    className={`w-64 max-w-full rounded-control bg-carbon-surface2 px-3 py-1.5 text-sm text-carbon-text glim-field-focus${
+                    className={`w-64 max-w-full rounded-control bg-stone-surface2 px-3 py-1.5 text-sm text-stone-text glim-field-focus${
                       shake ? " glim-shake" : ""
                     }`}
                   />
@@ -376,7 +376,7 @@ export function McpClientDialog({
                         className={`flex w-full items-center gap-2.5 rounded-control px-3 py-2 text-start focus-visible:outline-2 focus-visible:outline-(--focus-ring) ${pickSurface(on)} ${
                           on
                             ? "[--mark-ground:var(--accent)] hover:[--mark-ground:var(--accent-hover)]"
-                            : "[--mark-ground:var(--carbon-surface2)] hover:[--mark-ground:var(--hover)]"
+                            : "[--mark-ground:var(--stone-surface2)] hover:[--mark-ground:var(--hover)]"
                         }`}
                       >
                         <span className="glim-client-mark" aria-hidden="true">
@@ -393,8 +393,8 @@ export function McpClientDialog({
                   );
                 })}
               </ul>
-              <p className="text-xs text-carbon-textSub">{t("mcp.pickHint")}</p>
-              {picked && <p className="text-xs text-carbon-textSub">{t("mcp.pickShared")}</p>}
+              <p className="text-xs text-stone-textSub">{t("mcp.pickHint")}</p>
+              {picked && <p className="text-xs text-stone-textSub">{t("mcp.pickShared")}</p>}
             </>
           )}
         </>
@@ -421,14 +421,14 @@ export function McpClientDialog({
             : t("mcp.setupOther");
     return (
       <Step n={2} title={other ? t("mcp.stepConfigOther") : fill("mcp.stepConfig", { name })}>
-        <p className="text-sm text-carbon-textSub">
+        <p className="text-sm text-stone-textSub">
           {intro}
           {client.node && ` ${fill("mcp.setupNeedsNode", { app: name })}`}
         </p>
         {snippet !== undefined && (
           <pre
             dir="ltr"
-            className="overflow-x-auto whitespace-pre-wrap rounded-control bg-carbon-surface2 px-3 py-2 text-start font-mono text-xs leading-relaxed text-carbon-text [overflow-wrap:anywhere]"
+            className="overflow-x-auto whitespace-pre-wrap rounded-control bg-stone-surface2 px-3 py-2 text-start font-mono text-xs leading-relaxed text-stone-text [overflow-wrap:anywhere]"
           >
             <code>{shownSnippet}</code>
           </pre>
@@ -453,19 +453,19 @@ export function McpClientDialog({
   function where(paths: ConfigPaths, ui?: string, paste?: string) {
     return (
       <div className="flex flex-col gap-1 pt-1">
-        <span className="text-xs text-carbon-textSub">{t("mcp.setupWhere")}</span>
+        <span className="text-xs text-stone-textSub">{t("mcp.setupWhere")}</span>
         <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-xs">
           {OS_PATHS.filter(([os]) => paths[os]).map(([os, label]) => (
             <div key={os} className="contents">
-              <dt className="text-carbon-textMuted">{label}</dt>
-              <dd dir="ltr" className="min-w-0 break-all text-start font-mono text-carbon-text">
+              <dt className="text-stone-textMuted">{label}</dt>
+              <dd dir="ltr" className="min-w-0 break-all text-start font-mono text-stone-text">
                 {paths[os]}
               </dd>
             </div>
           ))}
         </dl>
-        {ui && <p className="text-sm text-carbon-textSub">{fill("mcp.setupFileUi", { app: name, ui })}</p>}
-        {paste && <p className="text-sm text-carbon-textSub">{fill("mcp.setupPaste", { app: name, ui: paste })}</p>}
+        {ui && <p className="text-sm text-stone-textSub">{fill("mcp.setupFileUi", { app: name, ui })}</p>}
+        {paste && <p className="text-sm text-stone-textSub">{fill("mcp.setupPaste", { app: name, ui: paste })}</p>}
       </div>
     );
   }
@@ -506,7 +506,7 @@ export function McpClientDialog({
         line = t("mcp.keyOther");
     }
     return (
-      <p className="pt-1 text-sm text-carbon-textSub">{withTip(line, tip)}</p>
+      <p className="pt-1 text-sm text-stone-textSub">{withTip(line, tip)}</p>
     );
   }
 
@@ -536,7 +536,7 @@ export function McpClientDialog({
     }
     return (
       <div className="flex flex-col gap-2 pt-1">
-        <p className="text-sm text-carbon-textSub">{withTip(line, tip)}</p>
+        <p className="text-sm text-stone-textSub">{withTip(line, tip)}</p>
         <Button
           label={t("mcp.certDownload")}
           labelKey="mcp.certDownload"
@@ -567,11 +567,11 @@ export function McpClientDialog({
     } else {
       content = (
         <>
-          <p role="status" className="flex items-start gap-2 text-sm text-carbon-text">
+          <p role="status" className="flex items-start gap-2 text-sm text-stone-text">
             <span className="glim-wait-dot mt-1.5 inline-block h-2 w-2 shrink-0 rounded-full bg-accent" />
             {other ? t("mcp.waitLineOther") : fill("mcp.waitLine", app)}
           </p>
-          <p className="text-xs text-carbon-textMuted">
+          <p className="text-xs text-stone-textMuted">
             {other ? t("mcp.waitHintOther") : fill("mcp.waitHint", app)}
           </p>
         </>
@@ -599,7 +599,7 @@ export function McpClientDialog({
         />
       }
     >
-      <div className="flex flex-col gap-5 [--mark-ground:var(--carbon-surface)]">{body}</div>
+      <div className="flex flex-col gap-5 [--mark-ground:var(--stone-surface)]">{body}</div>
     </InstanceWindow>
   );
 }
@@ -610,12 +610,12 @@ function Step({ n, title, done = false, children }: { n: number; title: string; 
     <section className="grid grid-cols-[1.5rem_1fr] gap-x-3 gap-y-2.5">
       <span
         className={`inline-flex h-6 w-6 items-center justify-center rounded-full text-xs font-semibold ${
-          done ? "bg-statusOkBg text-statusOk" : "bg-carbon-surface2 text-carbon-textSub"
+          done ? "bg-statusOkBg text-statusOk" : "bg-stone-surface2 text-stone-textSub"
         }`}
       >
         {done ? <IconCheck /> : n}
       </span>
-      <h3 className="self-center text-sm font-semibold text-carbon-text">{title}</h3>
+      <h3 className="self-center text-sm font-semibold text-stone-text">{title}</h3>
       <div className="col-start-2 flex min-w-0 flex-col gap-2.5">{children}</div>
     </section>
   );

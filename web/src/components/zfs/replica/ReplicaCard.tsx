@@ -37,7 +37,7 @@ type T = ReturnType<typeof useT>["t"];
 
 const NONE = "none";
 
-const FIELD = "rounded-control bg-carbon-surface2 text-carbon-text text-sm px-3 py-1.5 glim-field-focus";
+const FIELD = "rounded-control bg-stone-surface2 text-stone-text text-sm px-3 py-1.5 glim-field-focus";
 
 const PEER_SENTENCE = {
   asked: "zfs.replica.peer.askedText",
@@ -206,7 +206,7 @@ export function ReplicaCard({ itemId, name }: { itemId: string; name: string }) 
   const peer = view.target.kind === "peer";
 
   return (
-    <div className="relative glim-notch-card flex flex-col gap-4 rounded-card bg-carbon-surface p-4">
+    <div className="relative glim-notch-card flex flex-col gap-4 rounded-card bg-stone-surface p-4">
       {confirmDialog}
       <h3 className="flex items-center">
         <Badge tone="heading" size="heading" wrap>
@@ -241,7 +241,7 @@ export function ReplicaCard({ itemId, name }: { itemId: string; name: string }) 
 
       {peer && view.peerState !== "" && (
         <div className="flex items-center gap-3 flex-wrap">
-          <p className="flex-1 min-w-0 text-xs text-carbon-textSub">
+          <p className="flex-1 min-w-0 text-xs text-stone-textSub">
             {t(PEER_SENTENCE[view.peerState]).replaceAll("{peer}", () => shownName)}
           </p>
           {view.peerState === "revoked" && (
@@ -257,7 +257,7 @@ export function ReplicaCard({ itemId, name }: { itemId: string; name: string }) 
 
       {view.target.kind === "server" && view.state === "failed" && view.code === "target-owned" && (
         <div className="flex items-center gap-3 flex-wrap">
-          <p className="flex-1 min-w-0 text-xs text-carbon-textSub">
+          <p className="flex-1 min-w-0 text-xs text-stone-textSub">
             {`${t("zfs.code.target-owned")} ${t("zfs.replica.takeOverText")}`}
           </p>
           <Button label={t("zfs.replica.takeOver")} labelKey="zfs.replica.takeOver" tone="neutral" onClick={() => void takeOver()} />
@@ -296,7 +296,7 @@ export function ReplicaCard({ itemId, name }: { itemId: string; name: string }) 
           </SettingRow>
           {!view.afterBackup && (
             <div className="flex flex-col gap-1.5 py-3 first:pt-0 last:pb-0">
-              <span className="text-sm text-carbon-text">{t("zfs.replica.plan")}</span>
+              <span className="text-sm text-stone-text">{t("zfs.replica.plan")}</span>
               <CadenceBuilder
                 label={t("zfs.replica.plan")}
                 value={view.cadence}
@@ -336,7 +336,7 @@ export function ReplicaCard({ itemId, name }: { itemId: string; name: string }) 
 
       {hasTarget && (
         <div className="flex flex-col gap-1.5">
-          <span className="flex items-center gap-1.5 text-sm text-carbon-text">
+          <span className="flex items-center gap-1.5 text-sm text-stone-text">
             {t("zfs.replica.members")}
             <InfoBubble
               tip={t(
@@ -351,7 +351,7 @@ export function ReplicaCard({ itemId, name }: { itemId: string; name: string }) 
               <li key={m.dataset} className="flex items-start gap-2 flex-wrap">
                 <div className="flex-1 min-w-0 flex flex-col gap-0.5">
                   <span className="flex items-center gap-1.5">
-                    <span dir="ltr" className="font-mono text-xs text-carbon-text text-start wrap-anywhere">
+                    <span dir="ltr" className="font-mono text-xs text-stone-text text-start wrap-anywhere">
                       {m.dataset}
                     </span>
                     {m.volume && (
@@ -360,7 +360,7 @@ export function ReplicaCard({ itemId, name }: { itemId: string; name: string }) 
                       </Badge>
                     )}
                   </span>
-                  <span className="text-caption text-carbon-textMuted">
+                  <span className="text-caption text-stone-textMuted">
                     {/* A paired instance picks its own pool and root, so
                         the path this side knows is not where the copy is. */}
                     {!peer && <bdi dir="ltr">{t("zfs.replica.memberPath").replace("{path}", () => m.targetPath)}</bdi>}
@@ -382,7 +382,7 @@ export function ReplicaCard({ itemId, name }: { itemId: string; name: string }) 
                 </div>
                 <MemberState member={m} replica={view} running={running} t={t} />
                 {!running && m.state === "failed" && m.rollbackTo && (
-                  <RollbackLine snapshot={m.rollbackTo} className="w-full text-caption text-carbon-textMuted" />
+                  <RollbackLine snapshot={m.rollbackTo} className="w-full text-caption text-stone-textMuted" />
                 )}
               </li>
             ))}
@@ -391,7 +391,7 @@ export function ReplicaCard({ itemId, name }: { itemId: string; name: string }) 
       )}
 
       {hasTarget && view.state === "ok" && (
-        <p className="text-xs text-carbon-textMuted">
+        <p className="text-xs text-stone-textMuted">
           {t("zfs.replica.lastRun")
             .replace("{when}", () => relativeTime(t, unixOf(view.lastRun)))
             .replace("{sent}", () => humanBytes(view.lastBytes))

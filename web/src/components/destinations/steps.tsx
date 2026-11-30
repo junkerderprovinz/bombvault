@@ -19,7 +19,7 @@ import { Toggle } from "../Toggle";
 import { defaultSignIn, signInOption, signInsFor, useCloudCredSets } from "../../lib/useCloudCredSets";
 import { endpointBucket, type DestinationDraftState } from "./useDestinationDraft";
 
-export const FIELD = "rounded-control bg-carbon-surface3 text-carbon-text text-sm px-3 py-1.5 glim-field-focus-well";
+export const FIELD = "rounded-control bg-stone-surface3 text-stone-text text-sm px-3 py-1.5 glim-field-focus-well";
 
 // The fields a saved sign-in fills in on the server.
 const SAVED_FIELDS = ["access_key_id", "secret_access_key", "user", "pass"];
@@ -266,16 +266,16 @@ export function SignInBody({ draft, providerLabel }: { draft: DestinationDraftSt
       </div>
       {picked.auth === "token" && (
         <div className="flex flex-col gap-1">
-          <span className="flex items-center gap-1.5 text-xs text-carbon-textSub">
+          <span className="flex items-center gap-1.5 text-xs text-stone-textSub">
             {t("dest.token.run")}
             <InfoBubble tip={t("dest.token.tip")} />
           </span>
-          {command ? <CopyBlock text={command} /> : <p className="text-xs text-carbon-textMuted">{t("dest.token.regionFirst")}</p>}
+          {command ? <CopyBlock text={command} /> : <p className="text-xs text-stone-textMuted">{t("dest.token.regionFirst")}</p>}
         </div>
       )}
       {picked.auth === "logintoken" && LOGIN_TOKEN_PAGES[picked.id] && (
         <div className="flex flex-col gap-1">
-          <span className="flex items-center gap-1.5 text-xs text-carbon-textSub">
+          <span className="flex items-center gap-1.5 text-xs text-stone-textSub">
             {t("dest.loginToken.run")}
             <InfoBubble tip={t("dest.loginToken.tip")} />
           </span>
@@ -295,14 +295,14 @@ export function SignInBody({ draft, providerLabel }: { draft: DestinationDraftSt
       )}
       {picked.auth === "sshkey" && draft.publicKey && (
         <div className="flex flex-col gap-1">
-          <span className="flex items-center gap-1.5 text-xs text-carbon-textSub">
+          <span className="flex items-center gap-1.5 text-xs text-stone-textSub">
             {t("dest.sshKey")}
             <InfoBubble tip={t("dest.sshKey.tip")} />
           </span>
           <CopyBlock text={draft.publicKey} />
         </div>
       )}
-      {picked.route === "s3" && !usingSaved && <p className="text-xs text-carbon-textMuted">{t("dest.key.note")}</p>}
+      {picked.route === "s3" && !usingSaved && <p className="text-xs text-stone-textMuted">{t("dest.key.note")}</p>}
       <Rows>
         <SettingRow label={t("dest.name")} hint={t("dest.nameHint")} htmlFor={nameId}>
           <input
@@ -398,7 +398,7 @@ export function SignInBody({ draft, providerLabel }: { draft: DestinationDraftSt
       <VerdictLine verdict={draft.test.verdict} />
       {draft.reached && draft.hostKey && (
         <div data-new="dest-host-key" className="flex flex-col gap-1">
-          <span className="flex items-center gap-1.5 text-xs text-carbon-textSub">
+          <span className="flex items-center gap-1.5 text-xs text-stone-textSub">
             {t("dest.hostKey")}
             <InfoBubble tip={t("dest.hostKey.tip")} />
           </span>
@@ -467,7 +467,7 @@ export function KeyInstall({ draft }: { draft: DestinationDraftState }) {
   }
 
   return (
-    <div data-new="storagebox-key-install" className="glim-form-box flex flex-col gap-3 rounded-card bg-carbon-surface2 p-3">
+    <div data-new="storagebox-key-install" className="glim-form-box flex flex-col gap-3 rounded-card bg-stone-surface2 p-3">
       <Rows>
         <SettingRow
           label={t("dest.keyInstall.password")}
@@ -504,7 +504,7 @@ export function KeyInstall({ draft }: { draft: DestinationDraftState }) {
         </p>
       )}
       <div className="flex flex-col gap-1">
-        <span className="text-xs text-carbon-textSub">{t("dest.keyInstall.manual")}</span>
+        <span className="text-xs text-stone-textSub">{t("dest.keyInstall.manual")}</span>
         <CopyBlock text={manualKeyCommand(storageBox, publicKey, settings, port)} />
       </div>
     </div>
@@ -529,13 +529,13 @@ export function MoreSettings({ own, children }: { own: boolean; children: ReactN
   const [choice, setChoice] = useState<boolean | null>(null);
   const open = choice ?? own;
   return (
-    <section aria-label={t("dest.more")} className="glim-form-box flex flex-col gap-3 rounded-card bg-carbon-surface2 p-3">
+    <section aria-label={t("dest.more")} className="glim-form-box flex flex-col gap-3 rounded-card bg-stone-surface2 p-3">
       <button
         type="button"
         aria-expanded={open}
         aria-controls={id}
         onClick={() => setChoice(!open)}
-        className="flex items-center gap-1.5 self-start rounded-control text-[length:var(--text-caption)] font-medium uppercase tracking-[0.06em] text-carbon-textMuted hover:text-carbon-text"
+        className="flex items-center gap-1.5 self-start rounded-control text-[length:var(--text-caption)] font-medium uppercase tracking-[0.06em] text-stone-textMuted hover:text-stone-text"
       >
         <svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true" className={`shrink-0 ${open ? "rotate-90" : "rtl:rotate-180"}`}>
           <path fill="currentColor" d="M4 1.3 8.5 6 4 10.7Z" />
@@ -563,34 +563,34 @@ export function FolderBody({ draft }: { draft: DestinationDraftState }) {
     <>
       {draft.browsable && (
         // bv-convention-exception: setting-row-beside-label: this is a folder browser, its new-folder input belongs to the list it extends.
-        <div className="flex flex-col gap-1 rounded-card bg-carbon-surface p-2">
-          <div className="flex flex-wrap items-center gap-1 px-2 py-1 text-xs text-carbon-textMuted" dir="ltr">
-            <button type="button" className="text-carbon-textSub hover:text-carbon-text" onClick={() => void draft.loadFolders([])}>
+        <div className="flex flex-col gap-1 rounded-card bg-stone-surface p-2">
+          <div className="flex flex-wrap items-center gap-1 px-2 py-1 text-xs text-stone-textMuted" dir="ltr">
+            <button type="button" className="text-stone-textSub hover:text-stone-text" onClick={() => void draft.loadFolders([])}>
               {picked.id}:
             </button>
             {dir.map((d, i) => (
               <span key={i} className="flex items-center gap-1">
                 <span>/</span>
-                <button type="button" className="text-carbon-textSub hover:text-carbon-text" onClick={() => void draft.loadFolders(dir.slice(0, i + 1))}>
+                <button type="button" className="text-stone-textSub hover:text-stone-text" onClick={() => void draft.loadFolders(dir.slice(0, i + 1))}>
                   {d}
                 </button>
               </span>
             ))}
           </div>
           {free !== null && (
-            <p className="px-2 text-xs text-carbon-textMuted">{t("dest.free").replace("{size}", () => humanBytes(free))}</p>
+            <p className="px-2 text-xs text-stone-textMuted">{t("dest.free").replace("{size}", () => humanBytes(free))}</p>
           )}
-          {picked.route === "s3" && dir.length === 0 && <p className="px-2 text-xs text-carbon-textMuted">{t("dest.folder.buckets")}</p>}
-          {atShares && <p className="px-2 text-xs text-carbon-textMuted">{t("dest.folder.shares")}</p>}
-          {folders && folders.length === 0 && <p className="px-2 py-1 text-xs text-carbon-textMuted">{t("dest.folder.empty")}</p>}
+          {picked.route === "s3" && dir.length === 0 && <p className="px-2 text-xs text-stone-textMuted">{t("dest.folder.buckets")}</p>}
+          {atShares && <p className="px-2 text-xs text-stone-textMuted">{t("dest.folder.shares")}</p>}
+          {folders && folders.length === 0 && <p className="px-2 py-1 text-xs text-stone-textMuted">{t("dest.folder.empty")}</p>}
           {folders?.map((f) => (
             <button
               key={f}
               type="button"
               onClick={() => void draft.loadFolders([...dir, f])}
-              className="flex items-center gap-2 rounded-control px-2 py-1.5 text-start text-sm text-carbon-text hover:bg-hover"
+              className="flex items-center gap-2 rounded-control px-2 py-1.5 text-start text-sm text-stone-text hover:bg-hover"
             >
-              <span className="text-carbon-textMuted"><IconFolder /></span>
+              <span className="text-stone-textMuted"><IconFolder /></span>
               {f}
             </button>
           ))}
@@ -614,11 +614,11 @@ export function FolderBody({ draft }: { draft: DestinationDraftState }) {
       )}
       {draft.needsBucket && <p className="text-xs text-statusWarn">{t(atShares ? "dest.folder.pickShare" : "dest.folder.pickBucket")}</p>}
       <div className="flex flex-col gap-1">
-        <span className="flex items-center gap-1.5 text-xs text-carbon-textSub">
+        <span className="flex items-center gap-1.5 text-xs text-stone-textSub">
           {t("dest.location")}
           <InfoBubble tip={t(`dest.route.${picked.route}` as TranslationKey)} />
         </span>
-        <p dir="ltr" className="rounded-control bg-carbon-surface3 px-3 py-1.5 text-start font-mono text-sm text-carbon-text break-all">
+        <p dir="ltr" className="rounded-control bg-stone-surface3 px-3 py-1.5 text-start font-mono text-sm text-stone-text break-all">
           {draft.location}
         </p>
       </div>
@@ -656,12 +656,12 @@ export function ProtectBody({
     <>
       <div className="flex items-start justify-between gap-4">
         <div className="flex flex-col gap-0.5">
-          <span className="text-sm text-carbon-text">{t("offsite.immutable")}</span>
-          <span className="text-xs text-carbon-textMuted">{t("dest.immutableHint")}</span>
+          <span className="text-sm text-stone-text">{t("offsite.immutable")}</span>
+          <span className="text-xs text-stone-textMuted">{t("dest.immutableHint")}</span>
         </div>
         <Toggle hideLabel label={t("offsite.immutable")} checked={draft.immutable} onChange={draft.setImmutable} disabled={!picked.lock} className="mt-0.5" />
       </div>
-      <div className={`rounded-card px-3 py-2 text-xs leading-relaxed ${picked.lock ? "bg-carbon-surface text-carbon-textSub" : "bg-statusWarnBg text-statusWarn"}`}>
+      <div className={`rounded-card px-3 py-2 text-xs leading-relaxed ${picked.lock ? "bg-stone-surface text-stone-textSub" : "bg-statusWarnBg text-statusWarn"}`}>
         {picked.route === "rest" ? t("dest.lock.rest") : picked.lock ? named("dest.lock.s3") : named(words.lockNone)}
       </div>
     </>
@@ -682,7 +682,7 @@ export function RecoveryBody({
   const { picked } = draft;
   if (!picked) return null;
   return (
-    <p className="rounded-card bg-carbon-surface px-3 py-2 text-xs leading-relaxed text-carbon-textSub">
+    <p className="rounded-card bg-stone-surface px-3 py-2 text-xs leading-relaxed text-stone-textSub">
       {t(words.recovery)}
       {(picked.auth === "token" || picked.auth === "logintoken") && ` ${t("dest.recovery.token").replace("{name}", () => providerLabel)}`}
       {picked.auth === "sshkey" && ` ${t("dest.recovery.ssh")}`}{" "}

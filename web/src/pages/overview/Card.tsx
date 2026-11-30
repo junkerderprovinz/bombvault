@@ -43,7 +43,7 @@ export function Card({
       {/* In a grid cell with a height of its own the box scrolls. The badge
           sits above the box's edge and would be cut off if the card scrolled
           as a whole. */}
-      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-hidden rounded-card bg-carbon-surface p-5 [[data-sized]_&]:overflow-y-auto">
+      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-hidden rounded-card bg-stone-surface p-5 [[data-sized]_&]:overflow-y-auto">
         {children}
         {foot && <CardFoot>{foot}</CardFoot>}
       </div>

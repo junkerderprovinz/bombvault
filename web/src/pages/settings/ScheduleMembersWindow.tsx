@@ -63,7 +63,7 @@ export function ScheduleMembersWindow({
           return (
             <li key={item.key} className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0">
               <span className="flex min-w-0 flex-col gap-0.5">
-                <span className="text-sm font-medium text-carbon-text wrap-anywhere">{name}</span>
+                <span className="text-sm font-medium text-stone-text wrap-anywhere">{name}</span>
                 {said && <span className={`text-xs ${said.tone}`}>{said.text}</span>}
               </span>
               <Toggle

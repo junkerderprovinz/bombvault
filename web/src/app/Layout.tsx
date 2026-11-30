@@ -352,7 +352,7 @@ export function Layout() {
       <AttentionProvider settings={settings}>
         <div
           ref={shellRef}
-          className={`flex h-dvh overflow-hidden bg-carbon-background ${
+          className={`flex h-dvh overflow-hidden bg-stone-ground ${
             isDesktop
               ? "gap-4 p-4 pl-[max(1rem,var(--safe-area-left))] pr-[max(1rem,var(--safe-area-right))]"
               : "flex-col"

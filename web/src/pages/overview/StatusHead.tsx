@@ -23,7 +23,7 @@ const SEGMENT: Record<CheckTone, string> = {
   warn: "stroke-statusWarnSolid",
   fail: "stroke-statusFailSolid",
   run: "stroke-accent",
-  neutral: "stroke-carbon-surface3",
+  neutral: "stroke-stone-surface3",
 };
 
 const HEADLINE: Record<Exclude<Headline, "needs">, TranslationKey> = {
@@ -69,7 +69,7 @@ function ProtectionRing({ sections, needs, anyBackup, t }: { sections: Section[]
       <IconSchedules />
     );
   return (
-    <RingFrame centre={centre} tone={needs > 0 ? "text-statusWarn" : anyBackup ? "text-statusOk" : "text-carbon-textMuted"}>
+    <RingFrame centre={centre} tone={needs > 0 ? "text-statusWarn" : anyBackup ? "text-statusOk" : "text-stone-textMuted"}>
       {sections.map((section, i) => (
         <circle
           key={section.kind}
@@ -98,8 +98,8 @@ function ProgressRing({ percent, onOpen, t }: { percent: number; onOpen: () => v
       aria-label={t("overview.head.viewRun")}
       className="flex-none rounded-pill focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-(--focus-ring)"
     >
-      <RingFrame centre={<b className="text-sm font-semibold tabular-nums">{shown} %</b>} tone="text-carbon-text">
-        <circle cx="32" cy="32" r={RADIUS} className="stroke-carbon-surface2" />
+      <RingFrame centre={<b className="text-sm font-semibold tabular-nums">{shown} %</b>} tone="text-stone-text">
+        <circle cx="32" cy="32" r={RADIUS} className="stroke-stone-surface2" />
         <circle
           cx="32"
           cy="32"
@@ -127,7 +127,7 @@ function StationStrip({ run, t }: { run: LiveRun | null; t: T }) {
       aria-label={t(run ? STATION_LABEL[run.station] : "overview.head.preparing")}
       className="relative grid max-w-[26rem] min-w-0 flex-1 grid-cols-4 pt-[30px]"
     >
-      <span className="absolute inset-x-[12.5%] top-[33px] h-0.5 rounded-full bg-carbon-surface3" />
+      <span className="absolute inset-x-[12.5%] top-[33px] h-0.5 rounded-full bg-stone-surface3" />
       {STATIONS.map((station, i) => {
         const skipped = run !== null && !run.stops && (station === "stop" || station === "start");
         return (
@@ -136,10 +136,10 @@ function StationStrip({ run, t }: { run: LiveRun | null; t: T }) {
             data-station={station}
             data-here={i === at}
             className={`relative flex min-w-0 flex-col items-center gap-1.5 text-meta ${
-              i === at ? "text-carbon-text" : "text-carbon-textSub"
+              i === at ? "text-stone-text" : "text-stone-textSub"
             }${skipped ? " opacity-45" : ""}`}
           >
-            <i className={`h-2 w-2 rounded-full ${i === at ? "bg-accent" : "bg-carbon-surface3"}`} />
+            <i className={`h-2 w-2 rounded-full ${i === at ? "bg-accent" : "bg-stone-surface3"}`} />
             <span className="max-w-full truncate">{t(STATION_LABEL[station])}</span>
           </span>
         );
@@ -162,7 +162,7 @@ function StationStrip({ run, t }: { run: LiveRun | null; t: T }) {
  */
 function DoneStack({ runs, t }: { runs: Run[]; t: T }) {
   return (
-    <div aria-hidden="true" className="flex flex-none flex-col items-center gap-1.5 text-meta text-carbon-textMuted">
+    <div aria-hidden="true" className="flex flex-none flex-col items-center gap-1.5 text-meta text-stone-textMuted">
       <span data-testid="pass-marks" className="flex min-h-[22px] w-[50px] flex-wrap-reverse content-start gap-0.5">
         {runs.map((run, i) => (
           <i
@@ -240,7 +240,7 @@ export function StatusHead({
       ? t("overview.head.pass").replace("{done}", String(pass.done)).replace("{total}", String(pass.total))
       : t(copying ? "overview.head.copying" : "overview.head.backingUp");
     const named = run ? liveRunName(run, t) : "";
-    const name = named && <b className="font-semibold text-carbon-text">{named}</b>;
+    const name = named && <b className="font-semibold text-stone-text">{named}</b>;
     const [before, after] = t("overview.head.passItem").split("{name}");
     line = !run ? (
       t("overview.head.preparing")
@@ -289,8 +289,8 @@ export function StatusHead({
         <ProtectionRing sections={ready ? sections : []} needs={ready ? needs : 0} anyBackup={tally.ok > 0} t={t} />
       )}
       <div className="min-w-0 flex-1">
-        <p className="text-status font-semibold leading-tight text-carbon-text">{title}</p>
-        {line && <p className="mt-1 text-sm text-carbon-textSub">{line}</p>}
+        <p className="text-status font-semibold leading-tight text-stone-text">{title}</p>
+        {line && <p className="mt-1 text-sm text-stone-textSub">{line}</p>}
         {busy && (
           <div className="mt-3 flex items-end gap-4 max-md:gap-2.5">
             <StationStrip run={run} t={t} />

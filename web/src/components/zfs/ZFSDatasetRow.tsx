@@ -73,12 +73,12 @@ export function ZFSRunDetailView({ run, item, t }: { run: Run; item: ZFSDatasetV
   return (
     <div className="ps-4 flex flex-col gap-1">
       {reason && (
-        <p className={`text-caption ${run.status === "failed" ? "text-statusFail" : "text-carbon-textMuted"}`}>
+        <p className={`text-caption ${run.status === "failed" ? "text-statusFail" : "text-stone-textMuted"}`}>
           {zfsRunReason(t, reason, detail.hookDetail ?? "")}
         </p>
       )}
       {window >= 0 && (
-        <p className="text-caption text-carbon-textMuted">
+        <p className="text-caption text-stone-textMuted">
           {t("zfs.window").replace("{seconds}", String(window))}
         </p>
       )}
@@ -86,14 +86,14 @@ export function ZFSRunDetailView({ run, item, t }: { run: Run; item: ZFSDatasetV
         const memberKey = zfsMemberKey(m.outcome);
         const fixKey = memberKey ? null : zfsFixKey(m.outcome);
         return (
-          <p key={m.dataset} className="flex items-center gap-2 text-caption text-carbon-textSub max-md:flex-wrap">
+          <p key={m.dataset} className="flex items-center gap-2 text-caption text-stone-textSub max-md:flex-wrap">
             <span dir="ltr" className="font-mono text-start max-md:wrap-anywhere">{m.dataset}</span>
             {m.isNew && (
               <Badge tone="active" size="small">
                 {t("zfs.member.new")}
               </Badge>
             )}
-            <span className="text-carbon-textMuted">
+            <span className="text-stone-textMuted">
               {memberKey
                 ? t(memberKey)
                 : zfsCodeSentence(t, m.outcome, {
@@ -101,14 +101,14 @@ export function ZFSRunDetailView({ run, item, t }: { run: Run; item: ZFSDatasetV
                   })}
             </span>
             {fixKey && <InfoBubble tip={tLtr(t, fixKey)} />}
-            {m.bytesAdded > 0 && <span className="text-carbon-textMuted">{humanBytes(m.bytesAdded)}</span>}
+            {m.bytesAdded > 0 && <span className="text-stone-textMuted">{humanBytes(m.bytesAdded)}</span>}
           </p>
         );
       })}
       {detail.hookDetail && (
         <pre
           dir="ltr"
-          className="overflow-x-auto rounded-control bg-carbon-surface2 p-2 text-caption text-carbon-textSub whitespace-pre-wrap text-start"
+          className="overflow-x-auto rounded-control bg-stone-surface2 p-2 text-caption text-stone-textSub whitespace-pre-wrap text-start"
         >
           {detail.hookDetail}
         </pre>

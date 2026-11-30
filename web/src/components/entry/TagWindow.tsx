@@ -105,7 +105,7 @@ export function TagWindow({
         onKeyDown={(e) => {
           if (e.key === "Enter" && !busy) void save();
         }}
-        className="w-full rounded-control bg-carbon-surface2 px-3 py-1.5 text-sm text-carbon-text glim-field-focus"
+        className="w-full rounded-control bg-stone-surface2 px-3 py-1.5 text-sm text-stone-text glim-field-focus"
       />
       {refusal !== null && (
         <div role="alert">

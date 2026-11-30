@@ -51,7 +51,7 @@ export function PageActions({ children }: { children: ReactNode }) {
     <div
       ref={bar}
       data-testid="page-actions"
-      className="glim-page-actions pointer-events-none sticky bottom-0 z-10 mt-auto flex justify-end pb-4 max-md:pointer-events-auto max-md:bg-carbon-background max-md:py-3"
+      className="glim-page-actions pointer-events-none sticky bottom-0 z-10 mt-auto flex justify-end pb-4 max-md:pointer-events-auto max-md:bg-stone-ground max-md:py-3"
     >
       <div className="pointer-events-auto flex flex-wrap items-center justify-end gap-2.5">{children}</div>
     </div>

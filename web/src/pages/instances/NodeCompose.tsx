@@ -13,7 +13,7 @@ export function ComposeView({ values, lead }: { values: NodeCompose; lead?: stri
   const { t } = useT();
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-sm text-carbon-textSub">{lead ?? t("nodes.composeIntro")}</p>
+      <p className="text-sm text-stone-textSub">{lead ?? t("nodes.composeIntro")}</p>
       <div data-testid="node-compose">
         <CopyBlock text={composeFile(values)} />
       </div>
@@ -58,7 +58,7 @@ export function ReplaceWindow({ node, onClose }: { node: NodeView; onClose: () =
       footer={<Button label={t("common.done")} labelKey="common.done" tone="accent" onClick={onClose} />}
     >
       {values && <ComposeView values={values} lead={t("nodes.replaceIntro").replace("{name}", () => node.name)} />}
-      {!values && !error && <p className="text-sm text-carbon-textMuted">{t("dashboard.checking")}</p>}
+      {!values && !error && <p className="text-sm text-stone-textMuted">{t("dashboard.checking")}</p>}
       {error && (
         <p role="alert" className="text-sm text-statusFail wrap-break-word">
           {error}

@@ -36,7 +36,7 @@ function Figures({ rows }: { rows: AnomalyFigure[] }) {
     <Rows>
       {rows.map(([term, value]) => (
         <SettingRow key={term} label={term}>
-          <span className="text-end text-sm font-semibold tabular-nums text-carbon-text wrap-anywhere">{value}</span>
+          <span className="text-end text-sm font-semibold tabular-nums text-stone-text wrap-anywhere">{value}</span>
         </SettingRow>
       ))}
     </Rows>
@@ -156,7 +156,7 @@ export function FindingWindow({
       }
       onClose={onClose}
     >
-      <div className="flex flex-wrap items-center gap-2 text-sm text-carbon-textMuted">
+      <div className="flex flex-wrap items-center gap-2 text-sm text-stone-textMuted">
         <span>{findingWhen(a.lastSeenAt)}</span>
         <SeriesTag a={a} t={t} />
         <span className="ms-auto flex items-center gap-2">
@@ -171,7 +171,7 @@ export function FindingWindow({
         </span>
       </div>
 
-      <p className="text-sm text-carbon-text wrap-anywhere">{anomalySentence(a, t, lang)}</p>
+      <p className="text-sm text-stone-text wrap-anywhere">{anomalySentence(a, t, lang)}</p>
 
       {findingHasCurve(a) && <SeriesCurve targetId={a.targetId} finding={a} t={t} />}
 
@@ -181,12 +181,12 @@ export function FindingWindow({
       </SubCard>
 
       {recovered && open && (
-        <p className="text-xs text-carbon-textSub">
+        <p className="text-xs text-stone-textSub">
           {t("anomaly.recoveredHint").replace("{date}", findingWhen(a.recoveredAt))}
         </p>
       )}
       {open && a.retentionHeld && (
-        <p className="flex items-start gap-1.5 text-xs text-carbon-textSub">
+        <p className="flex items-start gap-1.5 text-xs text-stone-textSub">
           <HeldMark tip={t("anomaly.retentionKept")} />
           {t("anomaly.retentionPaused")}
         </p>
@@ -194,7 +194,7 @@ export function FindingWindow({
 
       {open && comparing && <FindingChanges a={a} t={t} />}
       {!open && (
-        <p className="flex flex-wrap items-baseline gap-x-3 text-xs text-carbon-textSub">
+        <p className="flex flex-wrap items-baseline gap-x-3 text-xs text-stone-textSub">
           {closedAt > 0 && <span>{t("anomaly.closedAt").replace("{date}", findingWhen(closedAt))}</span>}
           {a.ackNote && (
             <span className="min-w-0 wrap-anywhere">

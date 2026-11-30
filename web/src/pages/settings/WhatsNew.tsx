@@ -73,18 +73,18 @@ function ChangeRow({ change, seen, absent, describedBy, onGo }: { change: Change
       data-change={change.id}
       data-seen={seen || undefined}
       data-absent={absent || undefined}
-      className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-control bg-carbon-surface px-3 py-2.5"
+      className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-control bg-stone-surface px-3 py-2.5"
     >
       <i aria-hidden="true" className={`glim-new-dot glim-new-dot-still${seen ? " glim-new-dot-seen" : ""}`} />
       {/* A seen change is greyed in its words, which keep their contrast, and
           an unseen one says so to a screen reader. */}
       <span
         id={describedBy}
-        className={`flex min-w-0 flex-[1_1_9rem] flex-col gap-0.5 text-sm wrap-break-word ${seen ? "text-carbon-textSub" : "text-carbon-text"}`}
+        className={`flex min-w-0 flex-[1_1_9rem] flex-col gap-0.5 text-sm wrap-break-word ${seen ? "text-stone-textSub" : "text-stone-text"}`}
       >
         {!seen && <span className="sr-only">{t("whatsNew.title")}: </span>}
         {t(change.text)}
-        {absent && <span className="text-xs text-carbon-textSub">{t("whatsNew.absent")}</span>}
+        {absent && <span className="text-xs text-stone-textSub">{t("whatsNew.absent")}</span>}
       </span>
       {placed(change) && (
         <Button
@@ -112,7 +112,7 @@ function ReleaseCard({ version, hueIndex, onGo }: { version: string; hueIndex: n
     <section
       data-release={version}
       aria-labelledby={`${id}-v`}
-      className="relative glim-notch-card glim-hue flex flex-col gap-4 rounded-card bg-carbon-surface2 p-4 sm:p-5"
+      className="relative glim-notch-card glim-hue flex flex-col gap-4 rounded-card bg-stone-surface2 p-4 sm:p-5"
       style={hueVars(hueIndex) as CSSProperties}
     >
       <h3 id={`${id}-v`} className="flex items-center">

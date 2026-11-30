@@ -93,7 +93,7 @@ export function InstanceWindow({
         footer={<SheetFoot>{footer}</SheetFoot>}
       >
         <div className="flex flex-col gap-6 pb-4 pt-1">
-          {facts && <p className="text-xs text-carbon-textMuted wrap-anywhere">{facts}</p>}
+          {facts && <p className="text-xs text-stone-textMuted wrap-anywhere">{facts}</p>}
           {children}
         </div>
       </BottomSheet>
@@ -113,15 +113,15 @@ export function InstanceWindow({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={`glim-modal-card relative flex ${picker ? "max-h-[85vh]" : "max-h-[90vh]"} w-full max-w-3xl flex-col rounded-card bg-carbon-surface shadow-2xl outline-none`}
+        className={`glim-modal-card relative flex ${picker ? "max-h-[85vh]" : "max-h-[90vh]"} w-full max-w-3xl flex-col rounded-card bg-overlay shadow-(--elevation-modal) outline-none`}
       >
         {facts ? (
           <div className="flex flex-col gap-1 px-6 pt-6">
-            <h2 className="flex items-center gap-1.5 text-title font-semibold text-carbon-text wrap-anywhere">
+            <h2 className="flex items-center gap-1.5 text-title font-semibold text-stone-text wrap-anywhere">
               {title}
               {hint && <InfoBubble tip={hint} />}
             </h2>
-            <p className="text-sm text-carbon-textSub wrap-anywhere">{facts}</p>
+            <p className="text-sm text-stone-textSub wrap-anywhere">{facts}</p>
           </div>
         ) : (
           <h2 className="flex items-center px-6">
@@ -155,7 +155,7 @@ export function WindowCard({
   return (
     <section
       aria-label={title}
-      className="relative glim-notch-card glim-hue flex flex-col gap-3 rounded-card bg-carbon-surface2 p-3 pt-6 md:p-5 md:pt-7"
+      className="relative glim-notch-card glim-hue flex flex-col gap-3 rounded-card bg-stone-surface2 p-3 pt-6 md:p-5 md:pt-7"
       style={hueVars(hueIndex) as CSSProperties}
     >
       <h3 className="flex items-center">

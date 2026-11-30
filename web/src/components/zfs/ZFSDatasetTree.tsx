@@ -240,23 +240,23 @@ export function ZFSDatasetTree({
     if (entry.type === "volume") {
       return (
         <>
-          <span className="text-caption text-carbon-textMuted">{zfsCodeSentence(t, "zvol")}</span>
-          <span className="text-caption text-carbon-textMuted">
+          <span className="text-caption text-stone-textMuted">{zfsCodeSentence(t, "zvol")}</span>
+          <span className="text-caption text-stone-textMuted">
             {entry.vmVolume ? t("zfs.add.vmVolume") : t("zfs.add.unusedZvol")}
           </span>
         </>
       );
     }
     if (entry.managedId !== "") {
-      return <span className="text-caption text-carbon-textMuted">{t("zfs.add.isItem")}</span>;
+      return <span className="text-caption text-stone-textMuted">{t("zfs.add.isItem")}</span>;
     }
     const root = rootFor(dataset);
     if (root !== null && root !== dataset) {
       const off = excluded.has(dataset) || [...excluded].some((x) => isBelow(dataset, x));
       return (
         <>
-          {entry.vmDisk && <span className="text-caption text-carbon-textMuted">{t("zfs.add.vmDisk")}</span>}
-          {entry.system && <span className="text-caption text-carbon-textMuted">{t("zfs.add.system")}</span>}
+          {entry.vmDisk && <span className="text-caption text-stone-textMuted">{t("zfs.add.vmDisk")}</span>}
+          {entry.system && <span className="text-caption text-stone-textMuted">{t("zfs.add.system")}</span>}
           {entry.memberCode !== "" && (
             <span className="text-caption text-statusWarn">
               {skipText(t, entry.memberCode, entry.hostMountpoint)}
@@ -273,7 +273,7 @@ export function ZFSDatasetTree({
     }
     if (entry.coveredBy !== "") {
       return (
-        <span className="text-caption text-carbon-textMuted">
+        <span className="text-caption text-stone-textMuted">
           {t("zfs.add.inItem").replace("{dataset}", itemNames.get(entry.coveredBy) ?? entry.coveredBy)}
         </span>
       );
@@ -285,7 +285,7 @@ export function ZFSDatasetTree({
           ? entries.filter((o) => o.managedId !== "" && isBelow(o.dataset, dataset)).map((o) => o.dataset)
           : [dataset];
       return (
-        <span className="text-caption text-carbon-textMuted">
+        <span className="text-caption text-stone-textMuted">
           {zfsCodeSentence(t, blocker, { names, max: maxNameLength })}
         </span>
       );
@@ -322,7 +322,7 @@ export function ZFSDatasetTree({
             if (el) rowRefs.current.set(entry.dataset, el);
             else rowRefs.current.delete(entry.dataset);
           }}
-          className="flex min-h-8 items-center gap-2 text-xs text-carbon-textSub max-md:flex-wrap max-md:py-1.5"
+          className="flex min-h-8 items-center gap-2 text-xs text-stone-textSub max-md:flex-wrap max-md:py-1.5"
           style={indent}
           onFocus={() => setFocusName(entry.dataset)}
           onClick={expandable ? () => toggleOpen(node) : undefined}
@@ -341,14 +341,14 @@ export function ZFSDatasetTree({
             )}
           </span>
           <span className="flex min-w-0 flex-col max-md:basis-[calc(100%-1.5rem)]">
-            <span dir="ltr" className="font-mono truncate text-start text-carbon-text" title={entry.dataset}>
+            <span dir="ltr" className="font-mono truncate text-start text-stone-text" title={entry.dataset}>
               {node.depth === 0 ? entry.dataset : baseOf(entry.dataset)}
             </span>
-            <span dir="ltr" className="text-caption text-carbon-textMuted truncate text-start">
+            <span dir="ltr" className="text-caption text-stone-textMuted truncate text-start">
               {entry.hostMountpoint}
             </span>
           </span>
-          <span className="text-caption text-carbon-textMuted shrink-0 max-md:ms-6" title={humanBytes(entry.used)}>
+          <span className="text-caption text-stone-textMuted shrink-0 max-md:ms-6" title={humanBytes(entry.used)}>
             {t("zfs.add.size").replace("{size}", humanBytes(entry.referenced))}
           </span>
           {entry.encrypted && (
@@ -362,7 +362,7 @@ export function ZFSDatasetTree({
         </div>
         {others && (
           <div role="presentation" style={indent}>
-            <p className="text-caption text-carbon-textMuted">
+            <p className="text-caption text-stone-textMuted">
               {t("zfs.add.shareSplit")
                 .replace("{dataset}", shareOf(entry.dataset))
                 .replace("{names}", others.join(", "))}
@@ -371,7 +371,7 @@ export function ZFSDatasetTree({
         )}
         {node.legacy > 0 && (
           <div role="presentation" style={{ paddingInlineStart: (node.depth + 1) * 16 }}>
-            <p className="text-caption text-carbon-textMuted">
+            <p className="text-caption text-stone-textMuted">
               {t("zfs.add.hiddenLegacy", node.legacy)}
             </p>
           </div>
@@ -397,7 +397,7 @@ export function ZFSDatasetTree({
     >
       {roots.length === 0 && (
         <div role="presentation">
-          <p className="text-xs text-carbon-textMuted">{t("zfs.add.none")}</p>
+          <p className="text-xs text-stone-textMuted">{t("zfs.add.none")}</p>
         </div>
       )}
       {roots.map((node, i) => renderNode(node, roots.length, i + 1))}

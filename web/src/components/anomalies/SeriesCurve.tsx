@@ -29,19 +29,19 @@ const STROKE: Record<Tone, string> = {
   fail: "stroke-statusFailSolid",
   warn: "stroke-statusWarnSolid",
   accent: "stroke-accent",
-  quiet: "stroke-carbon-textMuted",
+  quiet: "stroke-stone-textMuted",
 };
 const FILL: Record<Tone, string> = {
   fail: "fill-statusFailSolid",
   warn: "fill-statusWarnSolid",
   accent: "fill-accent",
-  quiet: "fill-carbon-surface2",
+  quiet: "fill-stone-surface2",
 };
 const INK: Record<Tone, string> = {
   fail: "fill-statusFail",
   warn: "fill-statusWarn",
   accent: "fill-accentText",
-  quiet: "fill-carbon-textSub",
+  quiet: "fill-stone-textSub",
 };
 
 function titleKey({ series, quantity }: CurveSource): TranslationKey {
@@ -111,7 +111,7 @@ export function SeriesCurve({
 
   if (load.state === "loading") {
     return (
-      <p role="status" className="text-xs text-carbon-textMuted">
+      <p role="status" className="text-xs text-stone-textMuted">
         {t("dashboard.checking")}
       </p>
     );
@@ -167,7 +167,7 @@ function Curve({ source, finding, t }: { source: CurveSource; finding?: AnomalyV
         <text {...at} y={baseline} className={`text-[15px] font-bold tabular-nums ${INK[loud ? tone : "quiet"]}`}>
           {deviation.figure}
         </text>
-        <text {...at} y={baseline + 14} className="fill-carbon-textSub text-[11.5px]">
+        <text {...at} y={baseline + 14} className="fill-stone-textSub text-[11.5px]">
           {deviation.versus}
         </text>
       </g>
@@ -175,8 +175,8 @@ function Curve({ source, finding, t }: { source: CurveSource; finding?: AnomalyV
   }
 
   return (
-    <div className="flex min-w-0 flex-col gap-2 rounded-card bg-carbon-surface2 px-2 py-3 sm:px-4">
-      <div className="flex flex-wrap items-center gap-1.5 px-1.5 text-subline font-semibold text-carbon-textSub sm:px-0">
+    <div className="flex min-w-0 flex-col gap-2 rounded-card bg-stone-surface2 px-2 py-3 sm:px-4">
+      <div className="flex flex-wrap items-center gap-1.5 px-1.5 text-subline font-semibold text-stone-textSub sm:px-0">
         <span>{title}</span>
         {series.scopeKind === "zfsds" && (
           <span dir="ltr" className="min-w-0 font-mono font-normal text-start wrap-anywhere">
@@ -202,17 +202,17 @@ function Curve({ source, finding, t }: { source: CurveSource; finding?: AnomalyV
             width={right - left + 12}
             height={layout.band.height}
             rx="5"
-            className="fill-carbon-surface3"
+            className="fill-stone-surface3"
           />
         )}
-        <path d={`M${left - 6} ${axis}H${right + 6}`} className="stroke-carbon-surface3" />
+        <path d={`M${left - 6} ${axis}H${right + 6}`} className="stroke-stone-surface3" />
         {layout.ticks.map((tick) => (
           <text
             key={tick.x}
             x={tick.x}
             y={axis + 16}
             textAnchor={tick.anchor}
-            className="fill-carbon-textMuted text-[10.5px] tabular-nums"
+            className="fill-stone-textMuted text-[10.5px] tabular-nums"
           >
             {shortDate(tick.at)}
           </text>
@@ -225,7 +225,7 @@ function Curve({ source, finding, t }: { source: CurveSource; finding?: AnomalyV
             cy={y}
             r="3.5"
             strokeDasharray="2 3"
-            className="fill-none stroke-carbon-textMuted"
+            className="fill-none stroke-stone-textMuted"
           />
         ))}
 
@@ -251,7 +251,7 @@ function Curve({ source, finding, t }: { source: CurveSource; finding?: AnomalyV
               data-part="failed"
               d="M-4 -4l8 8m0 -8l-8 8"
               transform={`translate(${x} ${y})`}
-              className="fill-none stroke-carbon-text stroke-[2.2] [stroke-linecap:round]"
+              className="fill-none stroke-stone-text stroke-[2.2] [stroke-linecap:round]"
             />
           ))}
           {marked !== last && (
@@ -259,7 +259,7 @@ function Curve({ source, finding, t }: { source: CurveSource; finding?: AnomalyV
               cx={line[last][0]}
               cy={line[last][1]}
               r="3.5"
-              className={`stroke-carbon-surface2 stroke-2 ${settled ? "fill-statusOkSolid" : "fill-accent"}`}
+              className={`stroke-stone-surface2 stroke-2 ${settled ? "fill-statusOkSolid" : "fill-accent"}`}
             />
           )}
           {marked >= 0 && (
@@ -268,20 +268,20 @@ function Curve({ source, finding, t }: { source: CurveSource; finding?: AnomalyV
               cx={line[marked][0]}
               cy={line[marked][1]}
               r={loud ? 5 : 4.5}
-              className={`stroke-2 ${FILL[loud ? tone : "quiet"]} ${loud ? "stroke-carbon-surface2" : STROKE.quiet}`}
+              className={`stroke-2 ${FILL[loud ? tone : "quiet"]} ${loud ? "stroke-stone-surface2" : STROKE.quiet}`}
             />
           )}
         </g>
         {label}
       </svg>
 
-      <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-carbon-textMuted">
+      <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-stone-textMuted">
         {range && (
           <span className="inline-flex items-center gap-1.5">
             <i
               aria-hidden="true"
               className={`h-2.5 w-3.5 flex-none rounded-[3px] ${
-                layout.band ? "bg-carbon-surface3" : "shadow-[inset_0_0_0_1px_var(--carbon-text-muted)]"
+                layout.band ? "bg-stone-surface3" : "shadow-[inset_0_0_0_1px_var(--stone-text-muted)]"
               }`}
             />
             {t("anomaly.figure").replace("{label}", t("anomaly.curve.range")).replace("{value}", range)}

@@ -96,6 +96,6 @@ export function VerdictLine({ verdict, className = "" }: { verdict: Verdict | nu
   if (!verdict) return null;
   const text = verdict.ok ? verdict.note : verdict.reason;
   if (!text) return null;
-  const tone = !verdict.ok ? "text-statusFail" : verdict.caveat ? "text-statusWarn" : "text-carbon-textSub";
+  const tone = !verdict.ok ? "text-statusFail" : verdict.caveat ? "text-statusWarn" : "text-stone-textSub";
   return <p className={`text-xs wrap-break-word ${tone} ${className}`.trim()}>{text}</p>;
 }

@@ -34,7 +34,7 @@ export function hueCounter(): () => number {
 // Rows that follow each other in a card are parted by a hairline, 12px above
 // and below it, the rhythm of the storage cards' Rows.
 const ROW_RULES =
-  "[&>[data-search-row]+[data-search-row]]:-mt-1 [&>[data-search-row]+[data-search-row]]:border-t [&>[data-search-row]+[data-search-row]]:border-carbon-border/60 [&>[data-search-row]+[data-search-row]]:pt-3";
+  "[&>[data-search-row]+[data-search-row]]:-mt-1 [&>[data-search-row]+[data-search-row]]:border-t [&>[data-search-row]+[data-search-row]]:border-stone-border/60 [&>[data-search-row]+[data-search-row]]:pt-3";
 
 export function Card({
   title,
@@ -76,7 +76,7 @@ export function Card({
       data-search-card={title}
       data-new={newId}
       className={`relative glim-notch-card flex flex-col gap-4 ${ROW_RULES} ${
-        nested ? "pt-5" : "bg-carbon-surface rounded-card p-5"
+        nested ? "pt-5" : "bg-stone-surface rounded-card p-5"
       }${hueIndex !== undefined ? " glim-hue" : ""}`}
       style={hueIndex !== undefined ? (hueVars(hueIndex) as CSSProperties) : undefined}
     >
@@ -111,7 +111,7 @@ export function CardFoot({ children, newId }: { children: React.ReactNode; newId
 export function SubCard({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
   return (
     <section className="flex flex-col">
-      <h3 className="flex items-center gap-1.5 pb-3 text-xs font-semibold uppercase tracking-[.14em] text-carbon-textSub">
+      <h3 className="flex items-center gap-1.5 pb-3 text-xs font-semibold uppercase tracking-[.14em] text-stone-textSub">
         {title}
         {hint && <InfoBubble tip={hint} />}
       </h3>
@@ -162,7 +162,7 @@ export function AccentPresetSwatch({
       className={`inline-flex rounded-pill border-2 transition-transform ${
         disabled ? "pointer-events-none" : "hover:scale-110"
       }`}
-      style={{ borderColor: active ? "var(--carbon-text)" : "var(--carbon-border)" }}
+      style={{ borderColor: active ? "var(--stone-text)" : "var(--stone-border)" }}
     >
       <ColorPickerSwatch
         value={hex}
@@ -198,7 +198,7 @@ export function SystemAccentSwatch({
       className={`inline-flex rounded-pill border-2 transition-transform ${
         disabled ? "pointer-events-none" : "hover:scale-110"
       }`}
-      style={{ borderColor: active ? "var(--carbon-text)" : "var(--carbon-border)" }}
+      style={{ borderColor: active ? "var(--stone-text)" : "var(--stone-border)" }}
     >
       {/* bv-convention-exception: one-icon-badge-size: a colour disc in the
           same 2px ring as the presets beside it, 32px in all, not a badge. */}
@@ -280,7 +280,7 @@ export function ToggleRow({
             bubble: a child cannot be less transparent than its parent, and
             on a disabled row the bubble is what explains why. */}
         <span className="flex items-center gap-1.5 text-sm">
-          <span className={`min-w-0 wrap-break-word text-carbon-text ${dim}`}>{label}</span>
+          <span className={`min-w-0 wrap-break-word text-stone-text ${dim}`}>{label}</span>
           {hint && <InfoBubble tip={hint} />}
         </span>
       </div>

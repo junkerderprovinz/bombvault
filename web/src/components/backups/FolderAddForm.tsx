@@ -46,7 +46,7 @@ export function withJunk(typed: string, junk: string[]): string[] {
   return [...lines, ...junk.filter((line) => !lines.includes(line))];
 }
 
-const FIELD = "rounded-control bg-carbon-surface2 px-3 py-1.5 text-sm text-carbon-text glim-field-focus";
+const FIELD = "rounded-control bg-stone-surface2 px-3 py-1.5 text-sm text-stone-text glim-field-focus";
 
 /**
  * FolderAddForm creates a folder set: what the server found to choose from,
@@ -140,7 +140,7 @@ export function FolderAddForm({
     <>
       {offered.length > 0 && (
         <section className="flex flex-col gap-2">
-          <h3 className="flex items-center gap-1.5 text-sm font-semibold text-carbon-text">
+          <h3 className="flex items-center gap-1.5 text-sm font-semibold text-stone-text">
             {t("backups.add.found")}
             {found.length > 0 && <InfoBubble tip={t("backups.add.foundHint").replace("{path}", `${hostRoot}/${foundUnder}`)} />}
           </h3>
@@ -149,13 +149,13 @@ export function FolderAddForm({
               const has = taken.has(folder.path);
               const on = path === folder.path;
               return (
-                <li key={folder.path} className="flex items-center gap-2 border-t border-carbon-border first:border-t-0">
+                <li key={folder.path} className="flex items-center gap-2 border-t border-stone-border first:border-t-0">
                   <button
                     type="button"
                     disabled={has}
                     aria-pressed={on}
                     onClick={() => choose(folder)}
-                    className={`flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-control px-1.5 py-1.5 text-start hover:bg-hover disabled:opacity-55 disabled:hover:bg-transparent ${
+                    className={`flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-control px-1.5 py-1.5 text-start hover:bg-hover disabled:text-off disabled:hover:bg-transparent ${
                       on ? "bg-accentSoft" : ""
                     }`}
                   >
@@ -163,8 +163,8 @@ export function FolderAddForm({
                       <IconFolder />
                     </span>
                     <span className="flex min-w-0 flex-1 flex-col">
-                      <span className="text-sm font-semibold text-carbon-text wrap-anywhere">{folder.name}</span>
-                      <span dir="ltr" className="text-start text-xs text-carbon-textMuted wrap-anywhere">
+                      <span className="text-sm font-semibold text-stone-text wrap-anywhere">{folder.name}</span>
+                      <span dir="ltr" className="text-start text-xs text-stone-textMuted wrap-anywhere">
                         {`${hostRoot}/${folder.path}`}
                       </span>
                     </span>
@@ -186,9 +186,9 @@ export function FolderAddForm({
         </section>
       )}
 
-      <div className="flex flex-col divide-y divide-carbon-border/60 [&>*]:py-3 [&>*:first-child]:pt-0 [&>*:last-child]:pb-0">
+      <div className="flex flex-col divide-y divide-stone-border/60 [&>*]:py-3 [&>*:first-child]:pt-0 [&>*:last-child]:pb-0">
         <label className="flex flex-wrap items-center justify-between gap-3">
-          <span className="flex items-center gap-1.5 text-sm text-carbon-text">
+          <span className="flex items-center gap-1.5 text-sm text-stone-text">
             {t("files.name")}
             <InfoBubble tip={t("backups.add.nameHint")} />
           </span>
@@ -217,7 +217,7 @@ export function FolderAddForm({
         <PlacementDraft value={placement} onChange={setPlacement} />
 
         <label className="flex flex-col gap-1.5">
-          <span className="flex items-center gap-1.5 text-sm text-carbon-text">
+          <span className="flex items-center gap-1.5 text-sm text-stone-text">
             {t("files.excludes")}
             <InfoBubble tip={t("files.excludesHint")} />
           </span>
@@ -235,7 +235,7 @@ export function FolderAddForm({
 
         {junkEntries.length > 0 && (
           <section data-new="files-junk" className="flex flex-col gap-2">
-            <h3 className="flex items-center gap-1.5 text-sm text-carbon-text">
+            <h3 className="flex items-center gap-1.5 text-sm text-stone-text">
               {t("excludes.junk.title")}
               <InfoBubble tip={t("excludes.junk.hint")} />
             </h3>

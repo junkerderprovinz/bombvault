@@ -20,6 +20,7 @@ import {
   classTokens,
   escapeHatch,
   getAttr,
+  hasAttr,
   hasException,
   isIconOnly,
   isInteractive,
@@ -59,13 +60,15 @@ export default {
       classNameOverride:
         'This square icon-only Badge re-sizes itself from the call site with `{{token}}`. Badge sets height, width, padding and font size together in SIZE_TOKENS so they cannot drift apart; take `{{token}}` out and let size="icon" decide.{{hatch}}',
       handRolled:
-        'This is a hand-rolled {{step}}px square icon control (`{{token}}`). Every square icon badge in the app is a `<Badge shape="square" size="icon">` at 32px; use that instead of a bespoke tile, and it picks up the colour and shape engines as well.{{hatch}}',
+        'This is a hand-rolled {{step}}px square icon control (`{{token}}`). Every square icon badge in the app is a `<Badge size="icon" tip={…}>` at 32px; use that instead of a bespoke tile, and it picks up the colour and shape engines as well.{{hatch}}',
     },
   },
 
   create(context) {
+    // A Badge with a tip is icon-only (Badge.tsx), and so is one in the square form.
     function isSquareIconBadge(node) {
-      return jsxName(node) === "Badge" && attrStringValue(node, "shape") === "square" && isIconOnly(node);
+      if (jsxName(node) !== "Badge" || !isIconOnly(node)) return false;
+      return hasAttr(node, "tip") || attrStringValue(node, "form") === "square";
     }
 
     return {

@@ -75,7 +75,7 @@ export function PeerScorecard({
   const { t } = useT();
   const shown = domains.filter((d) => d.enabled && d.protection !== "");
   if (shown.length === 0) {
-    return <p className="text-xs text-carbon-textMuted">{t("fleet.noScorecard")}</p>;
+    return <p className="text-xs text-stone-textMuted">{t("fleet.noScorecard")}</p>;
   }
   return (
     <ul className="flex flex-col gap-3">
@@ -83,13 +83,13 @@ export function PeerScorecard({
         const [, lock] = lockCheck(d);
         return (
           <li key={d.domain} data-domain={d.domain} className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-control bg-carbon-surface3 text-accentText">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-control bg-stone-surface3 text-accentText">
               {DOMAIN_GLYPH[d.domain]}
             </span>
             <span className="flex min-w-0 flex-1 flex-col">
-              <span className="text-sm font-semibold text-carbon-text">{t(domainLabelKey(d.domain))}</span>
+              <span className="text-sm font-semibold text-stone-text">{t(domainLabelKey(d.domain))}</span>
               {d.lastSuccess > 0 && (
-                <span className="text-xs text-carbon-textMuted">
+                <span className="text-xs text-stone-textMuted">
                   {t("fleet.lastBackup").replace("{time}", relativeTime(t, d.lastSuccess))}
                 </span>
               )}

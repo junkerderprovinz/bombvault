@@ -116,7 +116,7 @@ export function DatabaseDumpRow({
       return {
         node: (
           <>
-            <span className="text-carbon-textMuted">{t("dbdump.resultCancelled")}</span>
+            <span className="text-stone-textMuted">{t("dbdump.resultCancelled")}</span>
             {dumpLeftRunning(last.error) && (
               <>
                 {" · "}
@@ -187,7 +187,7 @@ export function DatabaseDumpRow({
       )}
       {coverageLine && (
         <p className="flex items-center gap-1.5 text-xs text-end">
-          <span className={needsTheDump ? "text-statusWarn" : "text-carbon-textMuted"}>{t(coverageLine)}</span>
+          <span className={needsTheDump ? "text-statusWarn" : "text-stone-textMuted"}>{t(coverageLine)}</span>
           <InfoBubble tip={t("dbdump.coverageHint")} />
         </p>
       )}
@@ -195,7 +195,7 @@ export function DatabaseDumpRow({
         <p className="text-xs text-statusWarn text-end">{t("dbdump.hookOverlap")}</p>
       )}
       {last && (
-        <p className="flex min-w-0 items-center gap-1.5 text-xs text-carbon-textMuted text-end wrap-anywhere">
+        <p className="flex min-w-0 items-center gap-1.5 text-xs text-stone-textMuted text-end wrap-anywhere">
           <span className="min-w-0">
             {beforeResult}
             {result.node}
@@ -205,7 +205,7 @@ export function DatabaseDumpRow({
         </p>
       )}
       {!last && shownOn && (
-        <p className="text-xs text-carbon-textMuted text-end">{t("dbdump.noDumpYet")}</p>
+        <p className="text-xs text-stone-textMuted text-end">{t("dbdump.noDumpYet")}</p>
       )}
     </div>
   );

@@ -89,7 +89,7 @@ function FormatPicker({
         { value: "sql", label: t("dbdump.formatSql") },
         { value: "gz", label: t("dbdump.formatGz") },
       ]}
-      className="rounded-control bg-carbon-surface3 text-carbon-text text-xs px-2 py-1 glim-field-focus-well"
+      className="rounded-control bg-stone-surface3 text-stone-text text-xs px-2 py-1 glim-field-focus-well"
     />
   );
 }
@@ -255,20 +255,20 @@ function DumpRow({
 
   return (
     <div
-      className={`flex flex-col gap-1 py-1.5 border-b border-carbon-border last:border-0 ${
-        preselected ? "bg-carbon-surface2 px-2 rounded-control" : ""
+      className={`flex flex-col gap-1 py-1.5 border-b border-stone-border last:border-0 ${
+        preselected ? "bg-stone-surface2 px-2 rounded-control" : ""
       }`}
     >
       <div className="flex items-center gap-3 text-sm flex-wrap">
-        <span dir="ltr" className="font-mono text-start text-carbon-text text-xs w-20 shrink-0">
+        <span dir="ltr" className="font-mono text-start text-stone-text text-xs w-20 shrink-0">
           {dump.id.slice(0, 8)}
         </span>
-        <span className="text-carbon-textMuted text-xs">{new Date(dump.time).toLocaleString(dateLocale())}</span>
+        <span className="text-stone-textMuted text-xs">{new Date(dump.time).toLocaleString(dateLocale())}</span>
         <Badge tone={dump.engine ? "neutral" : "muted"} size="small">
           {engineName || t("dbdump.engineUnknown")}
         </Badge>
         {engineName && dump.version && (
-          <span className="text-xs text-carbon-textSub">
+          <span className="text-xs text-stone-textSub">
             {t("dbdump.versionLabel").replace("{engine}", engineName).replace("{version}", dump.version)}
           </span>
         )}
@@ -277,7 +277,7 @@ function DumpRow({
             {t("anomaly.snapshotFlagged")}
           </Badge>
         )}
-        <span className="text-xs text-carbon-textMuted flex-1">{humanBytes(dump.bytes)}</span>
+        <span className="text-xs text-stone-textMuted flex-1">{humanBytes(dump.bytes)}</span>
 
         {dump.damaged ? (
           <span className="flex items-center gap-1.5">
@@ -341,23 +341,23 @@ function DumpRow({
       </div>
 
       {dump.databases.length > 0 && (
-        <p className="text-caption text-carbon-textMuted">
+        <p className="text-caption text-stone-textMuted">
           {t("dbdump.databasesLine").split("{names}")[0]}
           <DatabaseNames names={dump.databases} lang={lang} />
           {t("dbdump.databasesLine").split("{names}")[1]}
         </p>
       )}
       {dump.image && (
-        <p dir="ltr" className="hidden sm:block text-caption text-carbon-textMuted text-start font-mono">
+        <p dir="ltr" className="hidden sm:block text-caption text-stone-textMuted text-start font-mono">
           {dump.image}
         </p>
       )}
 
       {saveOpen && !dump.damaged && (
-        <div className="mt-1 rounded-card bg-carbon-background p-2 flex flex-col gap-1.5">
+        <div className="mt-1 rounded-card bg-stone-ground p-2 flex flex-col gap-1.5">
           <FormatPicker format={format} onChange={onFormat} t={t} />
           {onPhone ? (
-            <p className="text-xs text-carbon-textSub wrap-anywhere">
+            <p className="text-xs text-stone-textSub wrap-anywhere">
               {t("restore.phoneNewFolder").split("{path}")[0]}
               <bdi dir="ltr" className="font-mono">
                 {folder}
@@ -443,9 +443,9 @@ function KeptCopy({ containerName, stamp, t }: { containerName: string; stamp: s
     setState("kept");
   }
 
-  if (state === "removed") return <p className="text-xs text-carbon-textMuted">{t("dbdump.keptRemoved")}</p>;
+  if (state === "removed") return <p className="text-xs text-stone-textMuted">{t("dbdump.keptRemoved")}</p>;
   return (
-    <div className="flex flex-wrap items-center gap-2 text-xs text-carbon-textSub">
+    <div className="flex flex-wrap items-center gap-2 text-xs text-stone-textSub">
       <span className="min-w-0 flex-1">{t("dbdump.keptIncluded")}</span>
       <Button
         label={t("dbdump.removeKept")}
@@ -547,9 +547,9 @@ export function DatabaseDumpList({
   if (loading) return null;
 
   return (
-    <div className="py-2 border-t border-carbon-border">
+    <div className="py-2 border-t border-stone-border">
       <div className="flex items-center gap-1.5 pb-1">
-        <span className="text-xs font-medium text-carbon-textSub">{t("dbdump.listTitle")}</span>
+        <span className="text-xs font-medium text-stone-textSub">{t("dbdump.listTitle")}</span>
         <InfoBubble tip={t("dbdump.listHint")} />
       </div>
       {failed && <p className="text-xs text-statusFail">{t("dbdump.loadFailed")}</p>}
@@ -562,7 +562,7 @@ export function DatabaseDumpList({
         />
       )}
       {!failed && dumps.length === 0 && (
-        <p className="text-xs text-carbon-textMuted">{t("dbdump.none")}</p>
+        <p className="text-xs text-stone-textMuted">{t("dbdump.none")}</p>
       )}
       {dumps.map((dump) => (
         <DumpRow

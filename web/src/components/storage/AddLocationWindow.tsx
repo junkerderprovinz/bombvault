@@ -350,11 +350,11 @@ export function AddLocationWindow({
             onChange={(id) => setStep(Number(id))}
           />
           {shown > 2 && (
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-card bg-carbon-surface2 px-4 py-3">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-card bg-stone-surface2 px-4 py-3">
               <span className="inline-flex text-statusOk">
                 <IconCheck />
               </span>
-              <span className="min-w-0 flex-1 text-sm text-carbon-text wrap-break-word">
+              <span className="min-w-0 flex-1 text-sm text-stone-text wrap-break-word">
                 <b className="font-semibold">{draft.name.trim() || label}</b>
                 {" · "}
                 {t(picked?.route === "path" ? "storage.localFolder" : "storage.add.connected")}
@@ -390,18 +390,18 @@ export function AddLocationWindow({
                 return (
                   <div key={domain} className="glim-hue flex items-center justify-between gap-4" style={hueVars(i) as CSSProperties}>
                     <div className="flex min-w-0 flex-col gap-0.5">
-                      <span className="flex items-center gap-2 text-sm text-carbon-text">
+                      <span className="flex items-center gap-2 text-sm text-stone-text">
                         <DomainGlyph domain={domain} />
                         {t(DOMAIN_LABEL[domain])}
                         {locked && <InfoBubble tip={locked} />}
                       </span>
                       {preview && on && (
-                        <span className="text-xs text-carbon-textMuted">
+                        <span className="text-xs text-stone-textMuted">
                           {t("backups.tile.count", preview.items)} · {t("storage.add.snapshots", preview.snapshots)}
                         </span>
                       )}
                       {left.length > 0 && on && (
-                        <span className="flex items-center gap-1.5 text-xs text-carbon-textMuted">
+                        <span className="flex items-center gap-1.5 text-xs text-stone-textMuted">
                           <span className="min-w-0 wrap-break-word">{t("storage.add.leftOut").replace("{list}", () => formatList(lang, left))}</span>
                           <InfoBubble tip={t("storage.add.leftOutHint")} />
                         </span>

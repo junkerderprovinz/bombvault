@@ -38,7 +38,7 @@ export function KeepCountFields({
           </SettingRow>
         ))}
       </Rows>
-      <p className="text-xs text-carbon-textMuted">{t("storage.keep.zero")}</p>
+      <p className="text-xs text-stone-textMuted">{t("storage.keep.zero")}</p>
     </div>
   );
 }

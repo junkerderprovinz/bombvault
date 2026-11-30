@@ -19,7 +19,7 @@ const NOTE = "rounded-control px-3 py-2 text-xs leading-relaxed";
 const NOTE_TONE = {
   ok: "bg-statusOkBg text-statusOk",
   warn: "bg-statusWarnBg text-statusWarn",
-  neutral: "bg-carbon-surface2 text-carbon-textSub",
+  neutral: "bg-stone-surface2 text-stone-textSub",
 } as const;
 
 type Pruner = "far" | "none" | "here";
@@ -126,7 +126,7 @@ export function ProtectionCard({ edit, provider, hueIndex }: { edit: LocationEdi
             {can("immutable") ? (
               <Toggle hideLabel label={t("storage.lock.toggle")} checked={immutable} disabled={busy} onChange={toggle} />
             ) : (
-              <span className="text-sm text-carbon-textSub">{t(immutable ? "storage.on" : "storage.off")}</span>
+              <span className="text-sm text-stone-textSub">{t(immutable ? "storage.on" : "storage.off")}</span>
             )}
           </SettingRow>
         )}
@@ -183,7 +183,7 @@ export function ProtectionCard({ edit, provider, hueIndex }: { edit: LocationEdi
 
       {takesCopies && (
         <div className="flex flex-col gap-2">
-          <span className="text-xs font-semibold uppercase tracking-widest text-carbon-textSub">{t("storage.lock.whoPrunes")}</span>
+          <span className="text-xs font-semibold uppercase tracking-widest text-stone-textSub">{t("storage.lock.whoPrunes")}</span>
           {(copies.length > 0 || own.size === 0) &&
             [...copyPruners].map(([by, domains]) => (
               <p key={by} className={`${NOTE} ${NOTE_TONE[PRUNER_TONE[by]]}`}>

@@ -266,17 +266,17 @@ export function CadenceBuilder({
   );
 
   const inputCls =
-    "rounded-control bg-carbon-surface3 text-carbon-text text-sm px-2.5 py-1.5 glim-field-focus-well disabled:opacity-50";
+    "rounded-control bg-stone-surface3 text-stone-text text-sm px-2.5 py-1.5 glim-field-focus-well disabled:bg-off disabled:text-off";
   // In a row the controls of every mode stand at the row's end, with the time
   // and the strip above them.
   const end = row ? "justify-end" : "";
-  const subLabel = `text-xs text-carbon-textMuted group-disabled:opacity-50 ${row ? "" : "w-16"}`;
+  const subLabel = `text-xs text-stone-textMuted group-disabled:text-off ${row ? "" : "w-16"}`;
 
   return (
-    // The fieldset disables every nested control natively. Opacity on the
-    // container would composite the whole subtree, so each control dims itself
-    // with `disabled:opacity-50`, and plain text, which fieldset[disabled] does
-    // not reach, uses `group-disabled:opacity-50`.
+    // The fieldset disables every nested control natively, and each control
+    // takes the off wash itself with `disabled:bg-off disabled:text-off`.
+    // Plain text, which fieldset[disabled] does not reach, uses
+    // `group-disabled:text-off`.
     <fieldset disabled={disabled} className="group flex min-w-0 flex-col gap-3 border-0 m-0 p-0">
       {/* The legend is the fieldset's accessible name. It is visually hidden
           because every caller's Card title already shows the same word. */}
@@ -286,7 +286,7 @@ export function CadenceBuilder({
 
       {row ? (
         <div className="flex flex-wrap items-center gap-3">
-          <span className="min-w-0 flex-1 text-sm text-carbon-text group-disabled:opacity-50">{label}</span>
+          <span className="min-w-0 flex-1 text-sm text-stone-text group-disabled:text-off">{label}</span>
           {state.mode !== "off" && state.mode !== "cron" && (
             <TimePicker value={state.time} onChange={(time) => update({ time })} label={t("cadence.time")} hueIndex={hueIndex} />
           )}
@@ -300,13 +300,13 @@ export function CadenceBuilder({
           card. Keyed off `allowed` rather than `offered`, so it also shows
           while a stored everyN value is displayed. */}
       {!allowed.includes("everyN") && (
-        <p className="text-xs text-carbon-textMuted group-disabled:opacity-50">{t("cadence.everyNUnavailable")}</p>
+        <p className="text-xs text-stone-textMuted group-disabled:text-off">{t("cadence.everyNUnavailable")}</p>
       )}
 
       {/* A cron expression carries its own times. */}
       {!row && state.mode !== "off" && state.mode !== "cron" && (
         <div className="flex items-center gap-3">
-          <label className="text-xs text-carbon-textMuted w-16 group-disabled:opacity-50">{t("cadence.time")}</label>
+          <label className="text-xs text-stone-textMuted w-16 group-disabled:text-off">{t("cadence.time")}</label>
           <TimePicker
             value={state.time}
             onChange={(time) => update({ time })}
@@ -350,7 +350,7 @@ export function CadenceBuilder({
               // field, so it widens to keep three digits in view.
               className={`${inputCls} w-20 pointer-coarse:w-28`}
             />
-            <span className="text-xs text-carbon-textMuted group-disabled:opacity-50">{t("cadence.daysUnit")}</span>
+            <span className="text-xs text-stone-textMuted group-disabled:text-off">{t("cadence.daysUnit")}</span>
           </span>
         </div>
       )}
@@ -414,7 +414,7 @@ function CronEditor({
     // bv-convention-exception: setting-row-beside-label: the cron label already stands beside its input in the row below, this box stacks that row with its notes.
     <div className={`flex flex-col gap-2 ${end ? "items-end text-end" : ""}`}>
       <div className="flex items-center gap-3">
-        <label className={`text-xs text-carbon-textMuted group-disabled:opacity-50 ${end ? "" : "w-16"}`}>{t("cadence.cronExpr")}</label>
+        <label className={`text-xs text-stone-textMuted group-disabled:text-off ${end ? "" : "w-16"}`}>{t("cadence.cronExpr")}</label>
         <input
           type="text"
           value={value}
@@ -429,26 +429,26 @@ function CronEditor({
       </div>
 
       {!valid ? (
-        <p className="text-xs text-statusFail group-disabled:opacity-50">{tLtr(t, "cadence.cronInvalid")}</p>
+        <p className="text-xs text-statusFail group-disabled:text-off">{tLtr(t, "cadence.cronInvalid")}</p>
       ) : fires && fires.length >= 2 ? (
-        <p className="text-xs text-carbon-textSub group-disabled:opacity-50">
+        <p className="text-xs text-stone-textSub group-disabled:text-off">
           {t("cadence.cronNext")
             .replace("{first}", formatFireTime(fires[0], lang))
             .replace("{rest}", fires.slice(1).map((d) => formatFireTime(d, lang)).join(", "))}
         </p>
       ) : (
-        <p className="text-xs text-carbon-textSub group-disabled:opacity-50">{t("cadence.cronValid")}</p>
+        <p className="text-xs text-stone-textSub group-disabled:text-off">{t("cadence.cronValid")}</p>
       )}
 
       <div className={`flex flex-col gap-1 ${end ? "items-end" : ""}`}>
-        <span className="text-xs text-carbon-textMuted group-disabled:opacity-50">{t("cadence.cronExamples")}</span>
+        <span className="text-xs text-stone-textMuted group-disabled:text-off">{t("cadence.cronExamples")}</span>
         {CRON_EXAMPLES.map((ex) => (
           <button
             key={ex.expr}
             onClick={() => onChange(ex.expr)}
-            className="glim-btn-neutral rounded-pill bg-carbon-surface3 px-2 py-0.5 pointer-coarse:min-h-(--btn-h) text-xs text-carbon-textSub hover:bg-hover hover:text-carbon-text transition-colors disabled:opacity-50"
+            className="glim-btn-neutral rounded-pill bg-stone-surface3 px-2 py-0.5 pointer-coarse:min-h-(--btn-h) text-xs text-stone-textSub hover:bg-hover hover:text-stone-text transition-colors disabled:bg-off disabled:text-off"
           >
-            <code dir="ltr" className="font-mono text-carbon-text text-start">{ex.expr}</code>
+            <code dir="ltr" className="font-mono text-stone-text text-start">{ex.expr}</code>
             <span className="ms-2">{t(ex.key)}</span>
           </button>
         ))}

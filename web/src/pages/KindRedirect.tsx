@@ -41,7 +41,7 @@ export function KindRedirect({ kind }: { kind: EntryKind }) {
   return (
     <div className={PAGE_SHELL}>
       <PageTitle>{t("backups.title")}</PageTitle>
-      <p className="text-sm text-carbon-textSub">{t("dashboard.checking")}</p>
+      <p className="text-sm text-stone-textSub">{t("dashboard.checking")}</p>
     </div>
   );
 }

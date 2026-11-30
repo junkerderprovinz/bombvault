@@ -39,7 +39,7 @@ export function StickyActionBar({ children, className = "" }: { children: ReactN
   return (
     <div
       data-testid="sticky-action-bar"
-      className={`sticky bottom-0 z-10 bg-carbon-background pt-3 pb-3 ${className}`}
+      className={`sticky bottom-0 z-10 bg-stone-ground pt-3 pb-3 ${className}`}
     >
       {/* Rows stack: count/busy row, then the primary action, then the
           plain-language second row (the save-bar anatomy). */}

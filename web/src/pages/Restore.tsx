@@ -129,18 +129,18 @@ function EntryPick({
           if (e.shiftKey) e.preventDefault();
         }}
         {...(joins ? press.handlers : {})}
-        className={`flex w-full items-center gap-3 rounded-control p-2 text-start transition-colors disabled:opacity-55 ${
+        className={`flex w-full items-center gap-3 rounded-control p-2 text-start transition-colors disabled:text-off ${
           lit ? "bg-accentSoft" : "enabled:hover:bg-hover"
         }${selecting && out ? " pe-9" : ""}`}
       >
         <span
-          className="glim-row-glyph flex h-9 w-9 flex-none items-center justify-center rounded-control bg-carbon-surface2 [&_svg]:h-[18px] [&_svg]:w-[18px]"
+          className="glim-row-glyph flex h-9 w-9 flex-none items-center justify-center rounded-control bg-stone-surface2 [&_svg]:h-[18px] [&_svg]:w-[18px]"
         >
           {chosen ? <IconCheck /> : <KindGlyph kind={item.kind} />}
         </span>
         <span className="flex min-w-0 flex-col">
-          <span className="truncate text-sm font-semibold text-carbon-text">{name}</span>
-          <span className={`truncate text-xs ${lit ? "text-carbon-textSub" : "text-carbon-textMuted"}`}>
+          <span className="truncate text-sm font-semibold text-stone-text">{name}</span>
+          <span className={`truncate text-xs ${lit ? "text-stone-textSub" : "text-stone-textMuted"}`}>
             {hasBackups(item)
               ? t("restorePage.newest").replace("{when}", () => formatRecent(item.lastBackup, lang))
               : t("restorePage.none")}
@@ -235,10 +235,10 @@ function PickedEntry({
           />
         }
       >
-        {loading && <p className="text-sm text-carbon-textMuted">{t("common.loadingBackups")}</p>}
+        {loading && <p className="text-sm text-stone-textMuted">{t("common.loadingBackups")}</p>}
         {error !== null && <p className="text-sm text-statusFail">{error || t("common.loadBackupsFailed")}</p>}
         {!loading && error === null && rows.length === 0 && (
-          <p className="text-sm text-carbon-textMuted">{t("restoreWindow.noBackup")}</p>
+          <p className="text-sm text-stone-textMuted">{t("restoreWindow.noBackup")}</p>
         )}
         {rows.length > 0 && (
           <BackupRail
@@ -297,16 +297,16 @@ function RunningCard({
       <Rows>
         {running.map(([key, state]) => (
           <div key={key} data-testid="running-restore" className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3 first:pt-0 last:pb-0">
-            <span className="flex h-9 w-9 flex-none items-center justify-center rounded-control bg-carbon-surface2 text-accentText [&_svg]:h-[18px] [&_svg]:w-[18px]">
+            <span className="flex h-9 w-9 flex-none items-center justify-center rounded-control bg-stone-surface2 text-accentText [&_svg]:h-[18px] [&_svg]:w-[18px]">
               <IconRestore />
             </span>
             <span className="flex min-w-40 flex-1 flex-col gap-1.5">
-              <span className="text-sm font-semibold text-carbon-text wrap-anywhere">
+              <span className="text-sm font-semibold text-stone-text wrap-anywhere">
                 {t("restorePage.restoring").replace("{name}", () => nameOf(key))}
               </span>
               <ProgressBar percent={state.percent} active inline />
             </span>
-            <span className="text-sm tabular-nums text-carbon-textSub">{Math.round(state.percent)} %</span>
+            <span className="text-sm tabular-nums text-stone-textSub">{Math.round(state.percent)} %</span>
             <RestoreCancelButton cancelKey={key} inPlace name={nameOf(key)} t={t} />
           </div>
         ))}
@@ -342,16 +342,16 @@ function Way({
     >
       <span
         className={`flex h-9 w-9 flex-none items-center justify-center rounded-control [&_svg]:h-[18px] [&_svg]:w-[18px] ${
-          warn ? "bg-statusWarnBg text-statusWarn" : "bg-carbon-surface2 text-accentText group-hover:bg-accent group-hover:text-accentContrast"
+          warn ? "bg-statusWarnBg text-statusWarn" : "bg-stone-surface2 text-accentText group-hover:bg-accent group-hover:text-accentContrast"
         }`}
       >
         {glyph}
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="text-sm font-semibold text-carbon-text wrap-anywhere">{name}</span>
-        <span className="text-xs text-carbon-textMuted wrap-anywhere">{sub}</span>
+        <span className="text-sm font-semibold text-stone-text wrap-anywhere">{name}</span>
+        <span className="text-xs text-stone-textMuted wrap-anywhere">{sub}</span>
       </span>
-      <span className="flex-none text-carbon-textMuted rtl:-scale-x-100 [&_svg]:h-3.5 [&_svg]:w-3.5">
+      <span className="flex-none text-stone-textMuted rtl:-scale-x-100 [&_svg]:h-3.5 [&_svg]:w-3.5">
         <IconForward />
       </span>
     </button>
@@ -613,15 +613,15 @@ export function Restore() {
           <Button label={t("anomaly.retry")} labelKey="anomaly.retry" onClick={load} />
         </div>
       ) : !items ? (
-        <p className="text-sm text-carbon-textSub">{t("dashboard.checking")}</p>
+        <p className="text-sm text-stone-textSub">{t("dashboard.checking")}</p>
       ) : (
         <>
           {running.length > 0 && <RunningCard running={running} nameOf={runningName} hueIndex={nextHue()} />}
 
           {entries.length === 0 ? (
-            <div className="flex flex-col items-center gap-3 rounded-card bg-carbon-surface p-6 text-center">
+            <div className="flex flex-col items-center gap-3 rounded-card bg-stone-surface p-6 text-center">
               <EmptyStateIcon icon={IconArchive} />
-              <p className="text-sm text-carbon-text">{t("backups.empty")}</p>
+              <p className="text-sm text-stone-text">{t("backups.empty")}</p>
             </div>
           ) : (
             <>
@@ -659,10 +659,10 @@ export function Restore() {
                 </BulkBar>
               )}
 
-              <div className="flex flex-col gap-3 rounded-card bg-carbon-surface p-4">
+              <div className="flex flex-col gap-3 rounded-card bg-stone-surface p-4">
                 <div className="flex items-center gap-2">
-                  <label className="flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-control bg-carbon-surface2 px-3.5 glim-field-focus-within">
-                    <span className="shrink-0 text-carbon-textMuted [&_svg]:h-[18px] [&_svg]:w-[18px]">
+                  <label className="flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-control bg-stone-surface2 px-3.5 glim-field-focus-within">
+                    <span className="shrink-0 text-stone-textMuted [&_svg]:h-[18px] [&_svg]:w-[18px]">
                       <IconSearch />
                     </span>
                     <input
@@ -679,7 +679,7 @@ export function Restore() {
                           setQuery("");
                         }
                       }}
-                      className="min-w-0 flex-1 bg-transparent text-base text-carbon-text outline-none placeholder:text-fieldPlaceholder"
+                      className="min-w-0 flex-1 bg-transparent text-base text-stone-text outline-none placeholder:text-fieldPlaceholder"
                     />
                   </label>
                   {!selection.selecting && joinable.length > 1 && (
@@ -717,7 +717,7 @@ export function Restore() {
                     );
                   })}
                 </ul>
-                {shown.length === 0 && <p className="text-sm text-carbon-textMuted">{t("restorePage.noMatch")}</p>}
+                {shown.length === 0 && <p className="text-sm text-stone-textMuted">{t("restorePage.noMatch")}</p>}
               </div>
 
               {picked && !selection.selecting && (

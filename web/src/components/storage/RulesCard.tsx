@@ -103,7 +103,7 @@ function RulesWindow({ edit, section, onClose }: { edit: LocationEdit; section: 
       {typing && <SectionPathWindow domain={section.domain} onClose={() => setTyping(false)} />}
       <Rows>
         <SettingRow label={t("storage.rules.repository")} note={t("storage.rules.follows")}>
-          <code dir="ltr" className="min-w-0 break-all text-start font-mono text-xs text-carbon-textSub">
+          <code dir="ltr" className="min-w-0 break-all text-start font-mono text-xs text-stone-textSub">
             {section.where}
           </code>
           {location.object === "path" && (
@@ -193,11 +193,11 @@ export function RulesCard({ edit, hueIndex }: { edit: LocationEdit; hueIndex: nu
               <div key={section.domain} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3 first:pt-0 last:pb-0">
                 <DomainGlyph domain={section.domain} />
                 <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <span className="flex items-center gap-1.5 text-sm text-carbon-text">
+                  <span className="flex items-center gap-1.5 text-sm text-stone-text">
                     {t(DOMAIN_LABEL[section.domain])}
                     {section.primary && <InfoBubble tip={t("storage.own.primary")} />}
                   </span>
-                  <span className="text-xs text-carbon-textMuted wrap-break-word">
+                  <span className="text-xs text-stone-textMuted wrap-break-word">
                     {own.length > 0 ? t("storage.rules.own").replace("{list}", () => formatList(lang, own)) : t("storage.rules.follows")}
                   </span>
                   {run && (
@@ -231,9 +231,9 @@ export function RulesCard({ edit, hueIndex }: { edit: LocationEdit; hueIndex: nu
           })}
         </Rows>
       )}
-      <p className="flex flex-wrap gap-x-1.5 text-xs text-carbon-textMuted">
+      <p className="flex flex-wrap gap-x-1.5 text-xs text-stone-textMuted">
         {t(sections.length > 0 ? "storage.rules.where" : "storage.rules.none")}
-        <Link to="/storage" className="underline decoration-carbon-border underline-offset-[3px] hover:text-accentText">
+        <Link to="/storage" className="underline decoration-stone-border underline-offset-[3px] hover:text-accentText">
           {t("storage.rules.open")}
         </Link>
       </p>
@@ -285,8 +285,8 @@ export function AdoptCard({ edit, hueIndex }: { edit: LocationEdit; hueIndex: nu
             <div key={target.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3 first:pt-0 last:pb-0">
               {target.domain in DOMAIN_LABEL && <DomainGlyph domain={target.domain as OffsiteDomain} />}
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span className="text-sm text-carbon-text">{domain}</span>
-                <span dir="ltr" className="break-all text-start font-mono text-xs text-carbon-textMuted">
+                <span className="text-sm text-stone-text">{domain}</span>
+                <span dir="ltr" className="break-all text-start font-mono text-xs text-stone-textMuted">
                   {target.repo}
                 </span>
               </div>

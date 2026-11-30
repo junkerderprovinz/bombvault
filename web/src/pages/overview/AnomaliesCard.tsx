@@ -46,13 +46,13 @@ export function AnomaliesCard({
   return (
     <Card title={t("anomaly.title")} hint={t("anomaly.cardHint")} hueIndex={hueIndex}>
       {loading && !summary ? (
-        <p className="text-sm text-carbon-textSub">{t("dashboard.checking")}</p>
+        <p className="text-sm text-stone-textSub">{t("dashboard.checking")}</p>
       ) : error || !summary ? (
         // A request that did not arrive says nothing about the backups, so it
         // must not borrow the all-clear's wording.
         <p className="text-sm text-statusWarn">{t("anomaly.loadFailed")}</p>
       ) : !summary.enabled ? (
-        <div className="flex flex-col gap-1 text-sm text-carbon-textSub">
+        <div className="flex flex-col gap-1 text-sm text-stone-textSub">
           <p>{t("anomaly.off")}</p>
           <Link to="/settings/integrity#anomalies" className="text-accentText hover:underline">
             {t("anomaly.openSettings")}
@@ -65,14 +65,14 @@ export function AnomaliesCard({
         </div>
       ) : criticals.length === 0 && warnings.length === 0 ? (
         <div className="flex flex-col gap-1">
-          <p className="text-sm text-carbon-textSub">{t("anomaly.allClear")}</p>
+          <p className="text-sm text-stone-textSub">{t("anomaly.allClear")}</p>
           {summary.learningItems > 0 && (
-            <p className="text-xs text-carbon-textSub">
+            <p className="text-xs text-stone-textSub">
               {t("anomaly.learningCount", summary.learningItems)}
             </p>
           )}
           {summary.open.info > 0 && (
-            <Link to="/anomalies" className="text-xs text-carbon-textMuted hover:underline">
+            <Link to="/anomalies" className="text-xs text-stone-textMuted hover:underline">
               {t("anomaly.notesCount", summary.open.info)}
             </Link>
           )}
@@ -82,7 +82,7 @@ export function AnomaliesCard({
         </div>
       ) : (
         <div className="flex flex-col gap-2">
-          <p className="flex flex-wrap gap-x-3 text-xs text-carbon-textSub">
+          <p className="flex flex-wrap gap-x-3 text-xs text-stone-textSub">
             {summary.open.critical > 0 && <span>{t("anomaly.countCritical", summary.open.critical)}</span>}
             {summary.open.warning > 0 && <span>{t("anomaly.countWarning", summary.open.warning)}</span>}
             {summary.retentionHeld > 0 && <span>{t("anomaly.countHeld", summary.retentionHeld)}</span>}
@@ -98,7 +98,7 @@ export function AnomaliesCard({
           ))}
           <div className="flex flex-wrap items-baseline gap-x-3">
             {notShown > 0 && (
-              <span className="text-xs text-carbon-textSub">{t("anomaly.moreCount", notShown)}</span>
+              <span className="text-xs text-stone-textSub">{t("anomaly.moreCount", notShown)}</span>
             )}
             <Link to="/anomalies" className="text-xs text-accentText hover:underline">
               {t("anomaly.showAll")}
@@ -107,7 +107,7 @@ export function AnomaliesCard({
         </div>
       )}
       {summary?.enabled && !summary.ready && (
-        <p className="text-xs text-carbon-textMuted">{t("anomaly.checking")}</p>
+        <p className="text-xs text-stone-textMuted">{t("anomaly.checking")}</p>
       )}
     </Card>
   );

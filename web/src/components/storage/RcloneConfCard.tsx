@@ -35,7 +35,7 @@ export function RcloneConfCard({ remote, hueIndex }: { remote: string; hueIndex:
     <Card title="rclone.conf" hueIndex={hueIndex}>
       <Rows>
         <SettingRow label={t("storage.rclone.section")}>
-          <code dir="ltr" className="break-all text-start font-mono text-xs text-carbon-textSub">
+          <code dir="ltr" className="break-all text-start font-mono text-xs text-stone-textSub">
             [{remote}]
           </code>
         </SettingRow>
@@ -43,14 +43,14 @@ export function RcloneConfCard({ remote, hueIndex }: { remote: string; hueIndex:
           <pre
             dir="ltr"
             aria-label={`[${remote}]`}
-            className="my-3 overflow-x-auto rounded-control bg-carbon-surface2 p-3 text-start font-mono text-xs leading-relaxed text-carbon-textSub whitespace-pre"
+            className="my-3 overflow-x-auto rounded-control bg-stone-surface2 p-3 text-start font-mono text-xs leading-relaxed text-stone-textSub whitespace-pre"
           >
             {lines.join("\n")}
           </pre>
         )}
         {sections.length > 0 && (
           <SettingRow label={t("storage.rclone.all")}>
-            <code dir="ltr" className="break-all text-start font-mono text-xs text-carbon-textSub">
+            <code dir="ltr" className="break-all text-start font-mono text-xs text-stone-textSub">
               {sections.map((s) => s.name).join(" · ")}
             </code>
           </SettingRow>

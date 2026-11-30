@@ -99,11 +99,11 @@ export function UpdateAfterBackupRow({
         shakeNonce={shake}
       />
       {byShipLog && (
-        <p data-testid="updates-by-shiplog" className="text-sm text-carbon-textSub text-end">
+        <p data-testid="updates-by-shiplog" className="text-sm text-stone-textSub text-end">
           {t("update.byShipLog")}
         </p>
       )}
-      <p className="flex flex-wrap items-center justify-end gap-x-2 gap-y-1 text-xs text-carbon-textMuted">
+      <p className="flex flex-wrap items-center justify-end gap-x-2 gap-y-1 text-xs text-stone-textMuted">
         {own ? t("update.ownChoice") : t("update.followsSchedule")}
         {own && (
           <Button
@@ -119,7 +119,7 @@ export function UpdateAfterBackupRow({
       {/* An up-to-date check records no run, so this line is the only place
           its result shows. */}
       {enabled && lastUpdateCheck > 0 && (
-        <p className="text-xs text-carbon-textMuted text-end">
+        <p className="text-xs text-stone-textMuted text-end">
           {t("containers.updateCheckLabel")}: {relativeTime(t, lastUpdateCheck)}, {updateCheckResultText(t, lastUpdateResult)}
         </p>
       )}

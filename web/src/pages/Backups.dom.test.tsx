@@ -569,16 +569,18 @@ describe("filter, sort and search", () => {
     ]);
     await renderPage();
     expect(rowNames()).toEqual(["large", "medium", "small"]);
-    await press(screen.getByRole("button", { name: "Name A to Z" }));
-    await press(screen.getByRole("option", { name: "Size, smallest first" }));
+    const sort = screen.getByRole("combobox", { name: "Sort" });
+    expect(sort.textContent).toContain("Name A to Z");
+    await press(sort);
+    await press(await screen.findByRole("option", { name: "Size, smallest first" }));
     expect(rowNames()).toEqual(["small", "medium", "large"]);
-    expect(screen.getByRole("button", { name: "Size, smallest first" })).toBeTruthy();
+    expect(sort.textContent).toContain("Size, smallest first");
   });
 
   it("offer every order, in both directions where it has two", async () => {
     await renderPage();
-    await press(screen.getByRole("button", { name: "Name A to Z" }));
-    expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual([
+    await press(screen.getByRole("combobox", { name: "Sort" }));
+    expect((await screen.findAllByRole("option")).map((o) => o.textContent)).toEqual([
       "Name A to Z",
       "Name Z to A",
       "Status, problems first",
@@ -1610,8 +1612,8 @@ describe("what a row knows about a container or VM", () => {
     ]);
     await renderPage();
     expect(row("a").textContent).not.toContain("192.168.20.9");
-    await press(screen.getByRole("button", { name: "Name A to Z" }));
-    await press(screen.getByRole("option", { name: "IP" }));
+    await press(screen.getByRole("combobox", { name: "Sort" }));
+    await press(await screen.findByRole("option", { name: "IP" }));
     expect(rowNames()).toEqual(["a", "b", "Documents"]);
     expect(row("a").textContent).toContain("192.168.20.9");
   });

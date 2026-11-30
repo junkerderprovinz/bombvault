@@ -50,9 +50,9 @@ export function VerifyTab({
     <>
       <Card title={t("entry.verify.checks")} hueIndex={nextHue()}>
         {!hasBackup ? (
-          <p className="text-sm text-carbon-textMuted">{t("breakdown.none")}</p>
+          <p className="text-sm text-stone-textMuted">{t("breakdown.none")}</p>
         ) : !checks ? (
-          <p className="text-sm text-carbon-textMuted">{t("checks.restoreNever")}</p>
+          <p className="text-sm text-stone-textMuted">{t("checks.restoreNever")}</p>
         ) : (
           <ItemChecksLine
             checks={checks}
@@ -76,7 +76,7 @@ export function VerifyTab({
             {anomaly.retentionHeld && <Note>{t("anomaly.retentionPaused")}</Note>}
           </>
         ) : (
-          <p className="text-sm text-carbon-textMuted">{t(anomalyEnabled ? "entry.verify.notWatched" : "anomaly.off")}</p>
+          <p className="text-sm text-stone-textMuted">{t(anomalyEnabled ? "entry.verify.notWatched" : "anomaly.off")}</p>
         )}
       </Card>
 
@@ -89,7 +89,7 @@ export function VerifyTab({
         hint={newest ? `${t("entry.dedup.hint")}${breakdownDomain ? ` ${t("breakdown.hint")}` : ""}` : undefined}
         hueIndex={nextHue()}
       >
-        {!newest && <p className="text-sm text-carbon-textMuted">{t("breakdown.none")}</p>}
+        {!newest && <p className="text-sm text-stone-textMuted">{t("breakdown.none")}</p>}
         {newest?.sourceBytes != null && (
           <DedupScene id={`${item.kind}:${item.key}`} read={newest.sourceBytes} added={newest.bytes} />
         )}

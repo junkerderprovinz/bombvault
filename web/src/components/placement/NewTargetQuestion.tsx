@@ -56,7 +56,7 @@ export function NewTargetPreviewLines({
   const held = preview.held ?? 0;
   const sends = preview.snapshots - held;
   return (
-    <div className="flex flex-col gap-1 text-sm text-carbon-textSub">
+    <div className="flex flex-col gap-1 text-sm text-stone-textSub">
       <p>{t(domain === "containers" ? "newTarget.itemsContainers" : "newTarget.items").replace("{n}", String(preview.items))}</p>
       {(sends > 0 || held === 0) && <p>{t("newTarget.snapshots").replace("{n}", String(sends))}</p>}
       {held > 0 && <p>{t("newTarget.held").replace("{n}", String(held))}</p>}
@@ -149,7 +149,7 @@ export function useNewTargetQuestion(): {
       const preview = res.preview;
       const intro = t(introKey(q.moved, preview)).replace("{target}", () => q.name);
       if (!res.ok || !preview) {
-        const reason = <p className="text-sm text-carbon-textSub">{placementErrorText(t, lang, res, "settings.error")}</p>;
+        const reason = <p className="text-sm text-stone-textSub">{placementErrorText(t, lang, res, "settings.error")}</p>;
         return (await confirm(intro, { extra: reason, cancelTone: "neutral" })) ? { go: true, alsoExclude: null } : { go: false };
       }
       let chosen = NOTHING;

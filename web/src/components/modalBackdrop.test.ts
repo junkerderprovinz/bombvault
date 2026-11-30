@@ -122,13 +122,13 @@ it("blurs the page behind the window outside any motion query", () => {
   expect(painting).toMatch(/-webkit-backdrop-filter:\s*blur\(var\(--glim-scrim-blur\)\)/);
 });
 
-it("darkens by .72 on the dark theme and .62 on the light one, blurring 6px", () => {
+it("darkens by .5 on the dark theme and .42 on the light one, blurring 8px", () => {
   const css = readFileSync(join(src, "index.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
   const scrims = Array.from(css.matchAll(/--glim-scrim:\s*([^;]+);/g)).map((m) => m[1].trim());
   // The dark default, the explicit light theme, and the light theme without
   // JavaScript.
-  expect(scrims).toEqual(["rgba(0, 0, 0, .72)", "rgba(0, 0, 0, .62)", "rgba(0, 0, 0, .62)"]);
-  expect(css).toMatch(/--glim-scrim-blur:\s*6px;/);
+  expect(scrims).toEqual(["rgba(0, 0, 0, .5)", "rgba(0, 0, 0, .42)", "rgba(0, 0, 0, .42)"]);
+  expect(css).toMatch(/--glim-scrim-blur:\s*8px;/);
 });
 
 it("keeps the darkening without the blur for reduced transparency", () => {

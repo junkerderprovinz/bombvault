@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_ACCENT_PRESETS } from "./accent";
-import { MIN_TEXT_CONTRAST, accentHovers, accentInks, contrastOn, contrastRatio } from "./contrast";
-import { darkenTo, INK_LIGHTNESS, lightenTo, srgbOf } from "./oklab";
+import { MIN_HOVER_STEP, MIN_TEXT_CONTRAST, STONE, accentHovers, accentInks, contrastOn, contrastRatio } from "./contrast";
+import { darkenTo, INK_LIGHTNESS, lightenTo, srgbOf, stoneOf } from "./oklab";
 
 // The colours a picker or a device can hand the engine that the presets never
 // come near: the two ends, the grey in the middle, and two saturated hues.
@@ -46,17 +46,19 @@ describe("accent text", () => {
     const inks = accentInks(hex);
     const light = inks.light ?? darkenTo(hex, INK_LIGHTNESS.light);
     const dark = inks.dark ?? lightenTo(hex, INK_LIGHTNESS.dark);
-    expect(contrastRatio(light, "#e8e8e8")).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
-    expect(contrastRatio(light, "#ffffff")).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
-    expect(contrastRatio(dark, "#262626")).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
+    expect(contrastRatio(light, stoneOf(hex, 0.955, 0.03, 0.005))).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
+    expect(contrastRatio(light, stoneOf(hex, ...STONE.lightCard))).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
+    expect(contrastRatio(dark, stoneOf(hex, ...STONE.darkCard))).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
     // OLED's card.
-    expect(contrastRatio(dark, "#161616")).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
+    expect(contrastRatio(dark, stoneOf(hex, 0.22, 0.07, 0.011))).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
   });
 
   it.each(Object.entries(HARD))("reads at 4.5:1 on its own wash on both themes for %s", (_name, hex) => {
     const inks = accentInks(hex);
-    expect(contrastRatio(inks.light ?? darkenTo(hex, INK_LIGHTNESS.light), wash("#ffffff", hex))).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
-    expect(contrastRatio(inks.dark ?? lightenTo(hex, INK_LIGHTNESS.dark), wash("#262626", hex))).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
+    const lightCard = stoneOf(hex, ...STONE.lightCard);
+    const darkCard = stoneOf(hex, ...STONE.darkCard);
+    expect(contrastRatio(inks.light ?? darkenTo(hex, INK_LIGHTNESS.light), wash(lightCard, hex))).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
+    expect(contrastRatio(inks.dark ?? lightenTo(hex, INK_LIGHTNESS.dark), wash(darkCard, hex))).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
   });
 
   it("needs nothing set for any colour across the picker", () => {
@@ -86,15 +88,30 @@ function hoverMix(hex: string, text: string): string {
 }
 
 describe("the hover of an accent fill", () => {
-  it("needs nothing set for any preset", () => {
-    for (const hex of DEFAULT_ACCENT_PRESETS) expect(accentHovers(hex)).toEqual({ light: undefined, dark: undefined });
+  it("steps a light accent toward its ink on the dark theme, where the step toward the text would barely move it", () => {
+    const { light, dark } = accentHovers("#FCC419");
+    expect(light).toBeUndefined();
+    expect(contrastRatio("#FCC419", dark!)).toBeGreaterThanOrEqual(MIN_HOVER_STEP);
+    expect(contrastRatio(contrastOn("#FCC419"), dark!)).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
+  });
+
+  it("hovers every preset a visible step on both themes and keeps its ink", () => {
+    for (const hex of DEFAULT_ACCENT_PRESETS) {
+      const hovers = accentHovers(hex);
+      const light = hovers.light ?? hoverMix(hex, stoneOf(hex, ...STONE.lightText));
+      const dark = hovers.dark ?? hoverMix(hex, stoneOf(hex, ...STONE.darkText));
+      for (const hover of [light, dark]) {
+        expect(contrastRatio(hex, hover), hex).toBeGreaterThanOrEqual(MIN_HOVER_STEP);
+        expect(contrastRatio(contrastOn(hex), hover), hex).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
+      }
+    }
   });
 
   it.each(Object.entries(HARD))("keeps the fill's ink at 4.5:1 under the pointer on both themes for %s", (_name, hex) => {
     const ink = contrastOn(hex);
     const hovers = accentHovers(hex);
-    expect(contrastRatio(ink, hovers.light ?? hoverMix(hex, "#161616"))).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
-    expect(contrastRatio(ink, hovers.dark ?? hoverMix(hex, "#f4f4f4"))).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
+    expect(contrastRatio(ink, hovers.light ?? hoverMix(hex, stoneOf(hex, ...STONE.lightText)))).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
+    expect(contrastRatio(ink, hovers.dark ?? hoverMix(hex, stoneOf(hex, ...STONE.darkText)))).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
   });
 
   it("steps a mid-grey away from its dark ink on the light theme instead of toward it", () => {

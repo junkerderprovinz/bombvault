@@ -64,7 +64,7 @@ describe("the wand swatch", () => {
     act(() => setSystemAccent(TONES));
     fireEvent.click(wand()!);
     expect(wand()!.getAttribute("aria-pressed")).toBe("true");
-    expect(ring(screen.getByRole("button", { name: "Preset 2" }))).toBe("var(--carbon-border)");
+    expect(ring(screen.getByRole("button", { name: "Preset 2" }))).toBe("var(--stone-border)");
     expect(localStorage.getItem("bv-accent")).toBe("#1D99F3");
     expect(localStorage.getItem("bv-accent-device")).toBe("system");
     expect(save).not.toHaveBeenCalled();

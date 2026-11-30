@@ -15,7 +15,7 @@ export function ReplicaPlanLine({ itemId }: { itemId: string }) {
   if (!replica || replica.target.kind === "none") return null;
   const target = targetName(replica, servers, group?.members ?? []);
   return (
-    <p className="text-xs text-carbon-textMuted">
+    <p className="text-xs text-stone-textMuted">
       {t("zfs.replica.planOn").replace("{target}", () => target)}
       {replica.state === "ok" && (
         <>

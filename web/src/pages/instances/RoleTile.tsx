@@ -41,7 +41,7 @@ const FILL: Record<RoleState, string> = {
   // A request that still waits is filled like an active role and wears a
   // dashed inner line until the other side allows it.
   waiting: "bg-accent text-accentContrast outline-dashed outline-[1.5px] -outline-offset-[5px] outline-accentContrast",
-  off: "bg-carbon-surface2 text-carbon-textMuted",
+  off: "bg-stone-surface2 text-stone-textMuted",
 };
 
 /** RoleTile is one role on an instance's card: filled while it is on or
@@ -74,7 +74,7 @@ export function RoleTile({
           // A name wider than its tile is hyphenated in the page's language,
           // and split without a hyphen only where no dictionary exists.
           className={`text-dense font-semibold wrap-anywhere hyphens-auto md:truncate md:text-subline ${
-            state === "off" ? "text-carbon-text" : ""
+            state === "off" ? "text-stone-text" : ""
           }`}
         >
           {t(label)}
@@ -133,7 +133,7 @@ export function RoleTiles({
   if (shown.length === 0) return null;
   return (
     <div className="flex flex-col gap-2">
-      <span className="flex items-center gap-1.5 text-subline font-semibold text-carbon-textSub">
+      <span className="flex items-center gap-1.5 text-subline font-semibold text-stone-textSub">
         {heading}
         <InfoBubble tip={t("instances.role.diff")} />
       </span>

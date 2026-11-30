@@ -26,8 +26,8 @@ function failed(e: unknown): Answer {
   return { ok: false, error: e instanceof Error ? e.message : undefined };
 }
 
-const CODE = "break-all text-start font-mono text-xs text-carbon-textSub";
-const NOTE = "rounded-control bg-carbon-surface2 px-3 py-2 text-xs leading-relaxed text-carbon-textSub";
+const CODE = "break-all text-start font-mono text-xs text-stone-textSub";
+const NOTE = "rounded-control bg-stone-surface2 px-3 py-2 text-xs leading-relaxed text-stone-textSub";
 
 /** The destinations a section's copy can move to: every other one that has no
  *  copy of the section yet. */
@@ -123,12 +123,12 @@ export function MoveWindow({
       }
     >
       {!loaded ? (
-        <p className="text-sm text-carbon-textSub">{t("dashboard.checking")}</p>
+        <p className="text-sm text-stone-textSub">{t("dashboard.checking")}</p>
       ) : candidates.length === 0 ? (
-        <p className="text-sm text-carbon-textSub">{t("storage.move.none").replace("{domain}", () => section)}</p>
+        <p className="text-sm text-stone-textSub">{t("storage.move.none").replace("{domain}", () => section)}</p>
       ) : (
         <div className="flex flex-col gap-2">
-          <span className="text-xs font-semibold uppercase tracking-widest text-carbon-textSub">{t("storage.move.to")}</span>
+          <span className="text-xs font-semibold uppercase tracking-widest text-stone-textSub">{t("storage.move.to")}</span>
           <div role="radiogroup" aria-label={t("storage.move.to")} className="flex flex-col gap-1.5">
             {candidates.map((candidate) => {
               const picked = candidate.id === to?.id;
@@ -157,18 +157,18 @@ export function MoveWindow({
           </div>
         </div>
       )}
-      {to && !plan && !problem && <p className="text-sm text-carbon-textSub">{t("dashboard.checking")}</p>}
+      {to && !plan && !problem && <p className="text-sm text-stone-textSub">{t("dashboard.checking")}</p>}
       {plan && (
         <div className="flex flex-col gap-3">
-          <div className="flex flex-col gap-1 rounded-control bg-carbon-background px-3 py-2">
+          <div className="flex flex-col gap-1 rounded-control bg-stone-ground px-3 py-2">
             <code dir="ltr" className={CODE}>
               {plan.from}
             </code>
-            <code dir="ltr" className={`${CODE} text-carbon-text`}>
+            <code dir="ltr" className={`${CODE} text-stone-text`}>
               {plan.to}
             </code>
           </div>
-          <p className="text-sm text-carbon-text">
+          <p className="text-sm text-stone-text">
             {t("entry.places.count", plan.backups)}
             {" · "}
             {plan.pending > 0 ? t("storage.move.pending", plan.pending) : t("storage.move.allThere")}

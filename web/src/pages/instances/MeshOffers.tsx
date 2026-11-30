@@ -117,24 +117,24 @@ function MeshOfferRow({ offer, t, onChanged }: { offer: MeshOffer; t: T; onChang
   const pending = offer.status === "pending";
 
   return (
-    <div className="rounded-card bg-carbon-background p-3 flex flex-col gap-2">
+    <div className="rounded-card bg-stone-ground p-3 flex flex-col gap-2">
       {dialog}
       <div className="flex items-center gap-2 flex-wrap">
-        <span className="font-semibold text-carbon-text text-sm truncate max-md:whitespace-normal max-md:wrap-break-word">{offer.from || t("fleet.mesh.unknownPeer")}</span>
+        <span className="font-semibold text-stone-text text-sm truncate max-md:whitespace-normal max-md:wrap-break-word">{offer.from || t("fleet.mesh.unknownPeer")}</span>
         <Badge tone={meshStatusTone(offer.status)}>{t(meshStatusLabelKey(offer.status))}</Badge>
-        <span className="text-xs text-carbon-textMuted ms-auto">{relativeTime(t, offer.receivedAt)}</span>
+        <span className="text-xs text-stone-textMuted ms-auto">{relativeTime(t, offer.receivedAt)}</span>
       </div>
-      <p dir="ltr" className="text-xs font-mono text-carbon-textMuted truncate text-start max-md:whitespace-normal max-md:break-all">{offer.repo}</p>
+      <p dir="ltr" className="text-xs font-mono text-stone-textMuted truncate text-start max-md:whitespace-normal max-md:break-all">{offer.repo}</p>
       {pending && (
         <div className="flex flex-wrap items-center justify-end gap-2">
-          <label className="flex items-center gap-1.5 text-xs text-carbon-textSub">
+          <label className="flex items-center gap-1.5 text-xs text-stone-textSub">
             {t("fleet.mesh.applyTo")}
             <SelectField
               value={domain}
               onChange={setDomain}
               label={t("fleet.mesh.applyTo")}
               options={MESH_DOMAINS.map((d) => ({ value: d, label: t(domainLabelKey(d)) }))}
-              className="rounded-control bg-carbon-surface3 text-carbon-text text-xs px-2 py-1 glim-field-focus-well"
+              className="rounded-control bg-stone-surface3 text-stone-text text-xs px-2 py-1 glim-field-focus-well"
             />
           </label>
           <Button
@@ -144,7 +144,7 @@ function MeshOfferRow({ offer, t, onChanged }: { offer: MeshOffer; t: T; onChang
             tone="neutral"
             onClick={() => void handleDecline()}
             disabled={busy}
-            className={`inline-flex items-center rounded-pill px-3 py-1.5 text-xs text-carbon-text disabled:opacity-50 ${
+            className={`inline-flex items-center rounded-pill px-3 py-1.5 text-xs text-stone-text disabled:text-off ${
               shakeDecline ? "glim-shake" : ""
             }`}
           />
@@ -155,7 +155,7 @@ function MeshOfferRow({ offer, t, onChanged }: { offer: MeshOffer; t: T; onChang
             tone="accent"
             onClick={() => void handleAccept()}
             disabled={busy}
-            className={`inline-flex items-center rounded-pill px-3 py-1.5 text-xs font-medium disabled:opacity-50 ${
+            className={`inline-flex items-center rounded-pill px-3 py-1.5 text-xs font-medium disabled:text-off ${
               shakeAccept ? "glim-shake" : ""
             }`}
           />
@@ -198,7 +198,7 @@ export function ProposeMeshDialog({ peer, t, onClose }: { peer: FleetPeer; t: T;
   }
 
   const inputCls =
-    "rounded-control bg-carbon-surface2 text-carbon-text text-sm px-3 py-1.5 glim-field-focus";
+    "rounded-control bg-stone-surface2 text-stone-text text-sm px-3 py-1.5 glim-field-focus";
 
   return (
     <InstanceWindow
@@ -225,7 +225,7 @@ export function ProposeMeshDialog({ peer, t, onClose }: { peer: FleetPeer; t: T;
         )
       }
     >
-      <p className="text-xs text-carbon-textMuted">{t("fleet.mesh.proposeHint").replace("{peer}", peer.name)}</p>
+      <p className="text-xs text-stone-textMuted">{t("fleet.mesh.proposeHint").replace("{peer}", peer.name)}</p>
 
       {!snippet ? (
         <>
@@ -258,13 +258,13 @@ export function ProposeMeshDialog({ peer, t, onClose }: { peer: FleetPeer; t: T;
       ) : (
         <>
           <p className="text-xs text-statusOk">{t("fleet.mesh.sent").replace("{peer}", peer.name)}</p>
-          <p className="text-xs text-carbon-textMuted">{t("fleet.mesh.deployNow")}</p>
+          <p className="text-xs text-stone-textMuted">{t("fleet.mesh.deployNow")}</p>
           <div className="flex flex-col gap-1">
-            <span className="text-xs text-carbon-textSub">{t("fleet.mesh.dockerRun")}</span>
+            <span className="text-xs text-stone-textSub">{t("fleet.mesh.dockerRun")}</span>
             <CopyBlock text={snippet.dockerRun} />
           </div>
           <div className="flex flex-col gap-1">
-            <span className="text-xs text-carbon-textSub">{t("fleet.mesh.compose")}</span>
+            <span className="text-xs text-stone-textSub">{t("fleet.mesh.compose")}</span>
             <CopyBlock text={snippet.compose} />
           </div>
         </>
@@ -280,7 +280,7 @@ export function MeshOffers({ offers, onChanged }: { offers: MeshOffer[]; onChang
   if (offers.length === 0) return null;
   return (
     <div className="flex flex-col gap-2">
-      <span className="flex items-center gap-1.5 text-xs font-semibold text-carbon-textSub">
+      <span className="flex items-center gap-1.5 text-xs font-semibold text-stone-textSub">
         {t("fleet.mesh.offersTitle")}
         <InfoBubble tip={t("fleet.mesh.offersHint")} />
       </span>

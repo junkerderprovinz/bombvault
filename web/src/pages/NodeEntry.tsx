@@ -144,13 +144,13 @@ export function NodeEntryPage() {
       <div style={hueVars(kindHue(kind)) as CSSProperties} className="glim-hue flex flex-wrap items-center gap-x-4 gap-y-3">
         <span className="flex flex-none items-center gap-2">
           <BackButton to={entryListPath(kind)} label={t("backups.title")} />
-          <span className="glim-row-glyph flex h-10 w-10 flex-none items-center justify-center rounded-control bg-carbon-surface2 [&_svg]:h-5 [&_svg]:w-5">
+          <span className="glim-row-glyph flex h-10 w-10 flex-none items-center justify-center rounded-control bg-stone-surface2 [&_svg]:h-5 [&_svg]:w-5">
             <KindGlyph kind={kind} />
           </span>
         </span>
         <div className="flex min-w-0 flex-1 basis-64 flex-col gap-0.5">
-          <span className="min-w-0 text-status font-semibold text-carbon-text wrap-anywhere">{name}</span>
-          <span className="text-sm text-carbon-textMuted wrap-anywhere">{facts.join(" · ")}</span>
+          <span className="min-w-0 text-status font-semibold text-stone-text wrap-anywhere">{name}</span>
+          <span className="text-sm text-stone-textMuted wrap-anywhere">{facts.join(" · ")}</span>
         </div>
         <div className="flex flex-wrap items-center justify-end gap-2 max-md:justify-start">
           {item && !item.included && <Badge tone="neutral">{t("schedule.paused")}</Badge>}
@@ -170,8 +170,8 @@ export function NodeEntryPage() {
       {missing && <p className="text-sm text-statusWarn">{t("nodes.entryMissing")}</p>}
 
       <Card title={t("backups.title")} hueIndex={0}>
-        {!snapshots && !error && <p className="text-sm text-carbon-textMuted">{t("dashboard.checking")}</p>}
-        {snapshots && snapshots.length === 0 && <p className="text-sm text-carbon-textMuted">{t("nodes.noSnapshots")}</p>}
+        {!snapshots && !error && <p className="text-sm text-stone-textMuted">{t("dashboard.checking")}</p>}
+        {snapshots && snapshots.length === 0 && <p className="text-sm text-stone-textMuted">{t("nodes.noSnapshots")}</p>}
         {snapshots && snapshots.length > 0 && (
           <Rows as="ul" label={t("backups.title")}>
             {snapshots.map((s) => (

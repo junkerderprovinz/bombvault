@@ -105,7 +105,7 @@ export function ConfirmSheet({
           primitive's body is already inset-clamped, so a px here would double
           it; the block owns only its vertical breathing room. */}
       <div className="py-4">
-        <p id={messageId} className="text-sm leading-relaxed text-carbon-textSub wrap-break-word">{message}</p>
+        <p id={messageId} className="text-sm leading-relaxed text-stone-textSub wrap-break-word">{message}</p>
         {extra !== undefined && <div className="mt-4">{extra}</div>}
       </div>
     </BottomSheet>

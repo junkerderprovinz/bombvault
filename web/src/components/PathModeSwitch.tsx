@@ -111,7 +111,7 @@ export function PathModeSwitch({
             onChange={(e) => onChange(e.target.value)}
             placeholder="s3:bucket/path or rest:http://host:8000/repo"
             dir="ltr"
-            className="rounded-control bg-carbon-surface2 text-carbon-text text-sm font-mono px-3 py-1.5 glim-field-focus text-start"
+            className="rounded-control bg-stone-surface2 text-stone-text text-sm font-mono px-3 py-1.5 glim-field-focus text-start"
           />
           {/* tone="active" lets hueIndex paint. While the value is not a
               remote URL there is no button, only a sentence saying why. */}
@@ -127,7 +127,7 @@ export function PathModeSwitch({
               {dialogOpen ? t("offsite.wizard.close") : t("settings.primaryRemote.title")}
             </Badge>
           ) : (
-            <p className="text-xs text-carbon-textMuted">{t("settings.primaryRemote.hint")}</p>
+            <p className="text-xs text-stone-textMuted">{t("settings.primaryRemote.hint")}</p>
           )}
           {dialogOpen && isRemotePath(value) && (
             <OffsiteWizard domain={domain} settings={settings} setSettings={setSettings} save={save} t={t} primary hueIndex={hueIndex} />

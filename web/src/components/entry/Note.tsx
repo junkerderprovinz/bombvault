@@ -4,7 +4,7 @@ import { InfoBubble } from "../InfoBubble";
 export type NoteTone = "neutral" | "warn" | "fail";
 
 const TONE: Record<NoteTone, string> = {
-  neutral: "bg-carbon-surface2 text-carbon-textSub",
+  neutral: "bg-stone-surface2 text-stone-textSub",
   warn: "bg-statusWarnBgSoft text-statusWarn",
   fail: "bg-statusFailBgSoft text-statusFail",
 };

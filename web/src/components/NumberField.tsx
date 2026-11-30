@@ -147,7 +147,7 @@ export function NumberField({ className = "", wrapperClassName = "", ...rest }: 
               // No title: nobody reaches these by keyboard or screen reader, so
               // it would only paint the OS tooltip the icon-badge rule forbids.
               // No background, so the arrows stay part of the field.
-              className="pointer-events-auto flex h-[11px] w-[14px] pointer-coarse:h-full pointer-coarse:w-8 items-center justify-center border-0 bg-transparent p-0 text-carbon-textMuted transition-colors hover:text-carbon-text disabled:opacity-35 disabled:hover:text-carbon-textMuted focus:outline-none"
+              className="pointer-events-auto flex h-[11px] w-[14px] pointer-coarse:h-full pointer-coarse:w-8 items-center justify-center border-0 bg-transparent p-0 text-stone-textMuted transition-colors hover:text-stone-text disabled:text-off disabled:hover:text-stone-textMuted focus:outline-none"
               // Keep the caret in the field: a mousedown here would move focus
               // and a field that saves on blur would fire on every click.
               onMouseDown={(e) => e.preventDefault()}

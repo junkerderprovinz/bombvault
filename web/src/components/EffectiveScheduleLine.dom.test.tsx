@@ -45,7 +45,7 @@ describe("EffectiveScheduleLine", () => {
     for (const [reason, text] of cases) {
       draw({ kind: "none", spec: "", reason });
       const line = screen.getByText(text);
-      expect(line.closest("p")?.className, reason).toContain("text-carbon-textMuted");
+      expect(line.closest("p")?.className, reason).toContain("text-stone-textMuted");
       expect(line.closest("p")?.className, reason).not.toContain("text-statusFail");
       cleanup();
     }

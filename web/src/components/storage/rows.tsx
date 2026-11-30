@@ -28,7 +28,7 @@ export function Rows({
   plain?: boolean;
 }) {
   return (
-    <Tag aria-label={label} className={plain ? "flex flex-col" : "flex flex-col divide-y divide-carbon-border/60"}>
+    <Tag aria-label={label} className={plain ? "flex flex-col" : "flex flex-col divide-y divide-stone-border/60"}>
       {children}
     </Tag>
   );
@@ -37,7 +37,7 @@ export function Rows({
 /** RowGlyph is the tile an entry's icon sits on at the start of its row. */
 export function RowGlyph({ children }: { children: ReactNode }) {
   return (
-    <span className="flex h-9 w-9 flex-none items-center justify-center rounded-control bg-carbon-surface2 text-accentText [&_svg]:h-[18px] [&_svg]:w-[18px]">
+    <span className="flex h-9 w-9 flex-none items-center justify-center rounded-control bg-stone-surface2 text-accentText [&_svg]:h-[18px] [&_svg]:w-[18px]">
       {children}
     </span>
   );
@@ -78,7 +78,7 @@ export function SettingRow({
     <Tag data-search-row={label} data-new={newId} className="glim-form-row flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3 first:pt-0 last:pb-0">
       {/* A long note wraps beside the control instead of pushing it onto a line of its own. */}
       <div className={`flex min-w-0 flex-col gap-0.5 ${note ? "flex-1 basis-56" : narrow ? "flex-1 basis-0" : ""}`}>
-        <span className="flex items-center gap-1.5 text-sm text-carbon-text">
+        <span className="flex items-center gap-1.5 text-sm text-stone-text">
           {glyph && <span className="inline-flex flex-none">{glyph}</span>}
           {name ??
             (htmlFor ? (
@@ -90,7 +90,7 @@ export function SettingRow({
             ))}
           {hint && <InfoBubble tip={hint} />}
         </span>
-        {note && <div className="flex flex-col gap-1 text-xs text-carbon-textMuted wrap-break-word">{note}</div>}
+        {note && <div className="flex flex-col gap-1 text-xs text-stone-textMuted wrap-break-word">{note}</div>}
       </div>
       {/* A selector wraps by the room this box has, so on a phone the box takes
           all the row leaves it, beside the label or under it. */}

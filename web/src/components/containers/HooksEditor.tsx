@@ -42,15 +42,15 @@ export function HooksEditor({
   }
 
   const inputCls =
-    "rounded-control bg-carbon-surface2 text-carbon-text text-xs font-mono px-2 py-1 glim-field-focus";
+    "rounded-control bg-stone-surface2 text-stone-text text-xs font-mono px-2 py-1 glim-field-focus";
 
   if (!open) return null;
 
   return (
-    <div className="rounded-card bg-carbon-background p-3 flex flex-col gap-2">
+    <div className="rounded-card bg-stone-ground p-3 flex flex-col gap-2">
       {/* bv-convention-exception: setting-row-beside-label: a shell command is long text that needs the panel width under its name. */}
       <label className="flex flex-col gap-1">
-        <span className="text-xs text-carbon-textSub">{t("hooks.pre")}</span>
+        <span className="text-xs text-stone-textSub">{t("hooks.pre")}</span>
         <input value={pre} onChange={(e) => {
           const nextPre = e.target.value;
           setPre(nextPre);
@@ -60,7 +60,7 @@ export function HooksEditor({
       </label>
       {/* bv-convention-exception: setting-row-beside-label: a shell command is long text that needs the panel width under its name. */}
       <label className="flex flex-col gap-1">
-        <span className="text-xs text-carbon-textSub">{t("hooks.post")}</span>
+        <span className="text-xs text-stone-textSub">{t("hooks.post")}</span>
         <input value={post} onChange={(e) => {
           const nextPost = e.target.value;
           setPost(nextPost);

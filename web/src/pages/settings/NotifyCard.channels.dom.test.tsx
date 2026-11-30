@@ -277,7 +277,7 @@ describe("a Healthchecks channel", () => {
     const checks = await waitChannel("checks");
     expect(within(checks).getByText(en["notify.hcRuleOthers"])).toBeTruthy();
     fireEvent.click(within(checks).getByRole("button", { name: en["exceptions.add"] }));
-    fireEvent.click(await screen.findByRole("option", { name: en["nav.containers"] }));
+    fireEvent.click(await screen.findByRole("menuitem", { name: en["nav.containers"] }));
     fireEvent.change(within(checks).getByRole("textbox", { name: `${en["notify.healthchecks"]}: ${en["nav.containers"]}` }), {
       target: { value: "https://hc.example/ct" },
     });

@@ -64,14 +64,14 @@ export function WhatsNewWindow({ version: running, onClose }: { version: string;
       }
     >
       {notes === undefined ? null : notes === null ? (
-        <p className="text-sm text-carbon-textSub">{t("whatsnew.loadFailed")}</p>
+        <p className="text-sm text-stone-textSub">{t("whatsnew.loadFailed")}</p>
       ) : (
         <ReleaseNotesText body={notes} />
       )}
       {changes.length > 0 && (
         <ul className="flex flex-col gap-1.5">
           {changes.map((change) => (
-            <li key={change.id} className="rounded-control bg-carbon-surface2 px-3 py-2.5 text-sm text-carbon-text wrap-break-word">
+            <li key={change.id} className="rounded-control bg-stone-surface2 px-3 py-2.5 text-sm text-stone-text wrap-break-word">
               {t(change.text)}
             </li>
           ))}

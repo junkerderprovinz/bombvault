@@ -187,7 +187,7 @@ export function AppdataWindow({ hostMountRoot, onClose }: { hostMountRoot: strin
 
       {listed && (
         <>
-          <p className="text-sm text-carbon-text">
+          <p className="text-sm text-stone-text">
             {archives.length === 0
               ? t("recovery.abNothing")
               : t("appdata.found", archives.length).replace("{fresh}", String(fresh))}

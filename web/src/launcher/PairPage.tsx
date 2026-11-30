@@ -7,7 +7,7 @@ import { IconAdd, IconClose, IconCopy } from "../components/navGlyphs";
 import type { useT } from "../lib/i18n";
 import { PHRASE_WORDS, checkPhrase } from "../lib/phraseWords";
 import { useConfirm } from "../lib/useConfirm";
-import { shownVersion } from "../pages/settings/AboutCard";
+import { shownVersion } from "../pages/settings/InfoAbout";
 import { WordSlots } from "../pages/settings/pairing/WordSlots";
 import type { LauncherState, PairError } from "./bridge";
 import { PageTop } from "./PageTop";
@@ -156,12 +156,12 @@ export function PairPage({
           one step that takes it over; the words are one Cancel away. */}
       {group.paired && !joining ? (
         <div className="flex flex-col gap-2">
-          <div className="flex items-center gap-2 rounded-card bg-carbon-surface p-4">
-            <span className="min-w-0 flex-1 truncate text-sm font-semibold text-carbon-text">{t("launcher.paired")}</span>
+          <div className="flex items-center gap-2 rounded-card bg-stone-surface p-4">
+            <span className="min-w-0 flex-1 truncate text-sm font-semibold text-stone-text">{t("launcher.paired")}</span>
             <Badge tone={group.connected ? "ok" : "warn"}>{group.connected ? t("launcher.relayConnected") : t("launcher.relayOffline")}</Badge>
           </div>
           {group.waiting && (
-            <p data-testid="awaiting-approval" className="px-1 text-sm text-carbon-textSub">
+            <p data-testid="awaiting-approval" className="px-1 text-sm text-stone-textSub">
               {t("launcher.awaitingApproval")}
             </p>
           )}
@@ -180,22 +180,22 @@ export function PairPage({
       ) : joining ? (
         <>
           <section className="mt-2 flex flex-col gap-1.5">
-            <h2 className="flex items-center justify-between gap-2 text-xs font-semibold uppercase tracking-wide text-carbon-textMuted">
+            <h2 className="flex items-center justify-between gap-2 text-xs font-semibold uppercase tracking-wide text-stone-textMuted">
               {t("launcher.groupFound")}
               {!looking && !joining.connected && <Badge tone="warn">{t("launcher.relayOffline")}</Badge>}
             </h2>
             {joining.members.map((m) => (
-              <div key={m.id} className="rounded-card bg-carbon-surface p-3.5">
-                <p className="truncate text-sm font-semibold text-carbon-text">{m.name || m.id}</p>
-                <p className="truncate text-xs text-carbon-textMuted">{shownVersion(m.version)}</p>
+              <div key={m.id} className="rounded-card bg-stone-surface p-3.5">
+                <p className="truncate text-sm font-semibold text-stone-text">{m.name || m.id}</p>
+                <p className="truncate text-xs text-stone-textMuted">{shownVersion(m.version)}</p>
               </div>
             ))}
             {joining.members.length === 0 && (
-              <div className="flex flex-col items-center gap-2.5 rounded-card bg-carbon-surface p-6 text-center">
-                <span className="text-carbon-textMuted opacity-50 [&_svg]:h-7 [&_svg]:w-7">
+              <div className="flex flex-col items-center gap-2.5 rounded-card bg-stone-surface p-6 text-center">
+                <span className="text-stone-textMuted opacity-50 [&_svg]:h-7 [&_svg]:w-7">
                   {looking ? <IconSearch /> : <IconLink />}
                 </span>
-                <p role="status" className="text-sm text-carbon-textMuted">
+                <p role="status" className="text-sm text-stone-textMuted">
                   {looking ? t("pairing.searching") : t("launcher.noInstances")}
                 </p>
               </div>
@@ -229,10 +229,10 @@ export function PairPage({
       ) : (
         <>
           <div className="mt-2 flex items-baseline justify-between gap-3">
-            <label htmlFor={fieldId} className="text-xs text-carbon-textMuted">
+            <label htmlFor={fieldId} className="text-xs text-stone-textMuted">
               {t("pairing.wordsLabel")}
             </label>
-            <span className={`text-xs tabular-nums ${complete ? "text-statusOk" : "text-carbon-textMuted"}`} aria-live="polite">
+            <span className={`text-xs tabular-nums ${complete ? "text-statusOk" : "text-stone-textMuted"}`} aria-live="polite">
               {t("pairing.wordCount").replace("{n}", String(words.length))}
             </span>
           </div>
@@ -248,7 +248,7 @@ export function PairPage({
             autoCorrect="off"
             dir="ltr"
             placeholder={t("pairing.enterPlaceholder")}
-            className="min-h-36 resize-none rounded-control bg-carbon-surface px-3.5 py-3 text-status leading-7 text-carbon-text placeholder:text-base placeholder:text-fieldPlaceholder glim-field-focus"
+            className="min-h-36 resize-none rounded-control bg-stone-surface px-3.5 py-3 text-status leading-7 text-stone-text placeholder:text-base placeholder:text-fieldPlaceholder glim-field-focus"
           />
           <WordSlots words={words} unknown={unknown} filled />
           {problem && (

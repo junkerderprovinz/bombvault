@@ -27,7 +27,7 @@ export function EncryptionCard({ hueIndex }: { hueIndex: number }) {
       />
       <div data-new="crypt-picture" className="flex flex-col gap-4">
         <CryptScene sealed={settings.encryptionEnabled} />
-        <p className="text-center text-sm text-carbon-textSub">{t(settings.encryptionEnabled ? "tile.crypt.line" : "tile.crypt.lineOpen")}</p>
+        <p className="text-center text-sm text-stone-textSub">{t(settings.encryptionEnabled ? "tile.crypt.line" : "tile.crypt.lineOpen")}</p>
       </div>
       <PageSentence text="tile.crypt.kitLine" page="activityLog.typeRestore" to="/settings/restore" />
     </Card>

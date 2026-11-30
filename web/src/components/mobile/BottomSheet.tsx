@@ -246,7 +246,7 @@ export function BottomSheet({ open, onClose, headerClose = true, title, hint, ch
           fullHeight
             ? "inset-x-0 bottom-0 h-dvh rounded-t-card"
             : "bottom-[calc(var(--safe-area-bottom)+0.5rem)] left-[max(1rem,var(--safe-area-left))] right-[max(1rem,var(--safe-area-right))] max-h-[85dvh] overflow-hidden rounded-card"
-        } flex-col bg-carbon-surface shadow-2xl motion-safe:transition-transform motion-safe:duration-[var(--motion-page-dur)] ${
+        } flex-col bg-overlay shadow-(--elevation-modal) motion-safe:transition-transform motion-safe:duration-[var(--motion-page-dur)] ${
           entered ? "translate-y-0" : fullHeight ? "translate-y-full" : "translate-y-[calc(100%+var(--safe-area-bottom)+0.5rem)]"
         } ${resting ? "" : "pointer-events-none"}`}
       >
@@ -317,7 +317,7 @@ export function BottomSheet({ open, onClose, headerClose = true, title, hint, ch
         {footer !== undefined && (
           <div
             data-dialog-actions
-            className={`flex-none bg-carbon-sidebar pl-[max(1rem,var(--safe-area-left))] pr-[max(1rem,var(--safe-area-right))] ${
+            className={`flex-none bg-stone-sidebar pl-[max(1rem,var(--safe-area-left))] pr-[max(1rem,var(--safe-area-right))] ${
               fullHeight ? "pb-[var(--safe-area-bottom)]" : ""
             }`}
           >

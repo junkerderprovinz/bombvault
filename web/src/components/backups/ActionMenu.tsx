@@ -131,10 +131,10 @@ export function ActionMenu({
       onKeyDown={onKeyDown}
       onContextMenu={(e) => e.preventDefault()}
       style={{ left: pos?.left ?? 0, top: pos?.top ?? 0, visibility: pos ? "visible" : "hidden" }}
-      className="fixed z-50 flex w-max min-w-[13rem] max-w-[calc(100vw-1rem)] flex-col rounded-control bg-carbon-surface p-1.5 shadow-2xl ring-1 ring-carbon-border"
+      className="fixed z-50 flex w-max min-w-[13rem] max-w-[calc(100vw-1rem)] flex-col rounded-control bg-overlay p-1.5 shadow-(--elevation-float)"
     >
       {heading && (
-        <p className="px-3 pb-1 pt-2 text-xs font-medium uppercase tracking-wider text-carbon-textMuted">{heading}</p>
+        <p className="px-3 pb-1 pt-2 text-xs font-medium uppercase tracking-wider text-stone-textMuted">{heading}</p>
       )}
       {actions.map((action) => (
         <button
@@ -145,7 +145,7 @@ export function ActionMenu({
             onClose();
             action.onSelect();
           }}
-          className={`flex items-center gap-2.5 rounded-control px-3 py-2 text-start text-sm text-carbon-text hover:bg-hover ${byPointer ? "" : "focus-visible:bg-hover"} pointer-coarse:min-h-11`}
+          className={`flex items-center gap-2.5 rounded-control px-3 py-2 text-start text-sm text-stone-text hover:bg-hover ${byPointer ? "" : "focus-visible:bg-hover"} pointer-coarse:min-h-11`}
         >
           <span className="flex flex-none text-accentText">{action.glyph}</span>
           {action.label}

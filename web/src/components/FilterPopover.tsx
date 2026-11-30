@@ -69,7 +69,7 @@ export function FilterPopover({
         trigger={trigger}
         /* Same trigger recipe as the desktop branch below; the 44px touch
            floor is TapPopover's. */
-        triggerClassName="glim-btn bg-carbon-surface2 font-medium text-carbon-text hover:bg-hover transition-colors"
+        triggerClassName="glim-btn bg-stone-surface2 font-medium text-stone-text hover:bg-hover transition-colors"
         panelClassName="flex flex-col gap-4 p-4 min-w-[16rem] max-w-[min(90vw,26rem)]"
       >
         {children}
@@ -86,7 +86,7 @@ export function FilterPopover({
         aria-haspopup="dialog"
         /* Only the surface and its hover are local, so a popover trigger does
            not read as one of the page's actions. */
-        className="glim-btn bg-carbon-surface2 font-medium text-carbon-text hover:bg-hover transition-colors"
+        className="glim-btn bg-stone-surface2 font-medium text-stone-text hover:bg-hover transition-colors"
       >
         {trigger}
       </button>
@@ -94,7 +94,7 @@ export function FilterPopover({
         <div
           role="dialog"
           aria-label={label}
-          className={`absolute ${align === "start" ? "start-0" : "end-0"} top-full z-20 mt-2 w-max min-w-[16rem] max-w-[min(90vw,26rem)] rounded-card bg-carbon-surface p-4 shadow-xl flex flex-col gap-4`}
+          className={`absolute ${align === "start" ? "start-0" : "end-0"} top-full z-20 mt-2 w-max min-w-[16rem] max-w-[min(90vw,26rem)] rounded-card bg-overlay p-4 shadow-(--elevation-float) flex flex-col gap-4`}
         >
           {children}
         </div>

@@ -82,8 +82,8 @@ function ResetDone({ note, onDone }: { note: string; onDone: () => void }) {
   const { t } = useT();
   return (
     <div className="glim-signin-form" role="status">
-      <h2 className="text-sm font-semibold text-carbon-text">{t("auth.resetDoneTitle")}</h2>
-      <p className="text-xs text-carbon-textSub font-medium">{note}</p>
+      <h2 className="text-sm font-semibold text-stone-text">{t("auth.resetDoneTitle")}</h2>
+      <p className="text-xs text-stone-textSub font-medium">{note}</p>
       <Button label={t("common.done")} labelKey="common.done" tone="accent" onClick={onDone} />
     </div>
   );

@@ -78,7 +78,7 @@ export function VMBlockToggle({ vm }: { vm: VM }) {
         disabled={busy}
         shakeNonce={shake}
       />
-      {line && <span className="text-xs text-carbon-textMuted text-end">{line}</span>}
+      {line && <span className="text-xs text-stone-textMuted text-end">{line}</span>}
     </div>
   );
 }

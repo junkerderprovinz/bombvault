@@ -15,7 +15,7 @@ export function ChipFilter<K extends string>({
 }) {
   return (
     <div className="flex items-center gap-2 flex-wrap">
-      <span className="text-xs text-carbon-textMuted">{label}</span>
+      <span className="text-xs text-stone-textMuted">{label}</span>
       <Selector
         items={options.map((o) => ({ id: o.key, label: o.label }))}
         label={label}

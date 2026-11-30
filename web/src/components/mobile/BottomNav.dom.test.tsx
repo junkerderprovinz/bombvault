@@ -79,7 +79,7 @@ describe("BottomNav bar-card", () => {
     draw("/dashboard");
     const card = bar().querySelector("div.rounded-card");
     expect(card).not.toBeNull();
-    expect(card!.className).toContain("bg-carbon-sidebar");
+    expect(card!.className).toContain("bg-stone-sidebar");
     expect(card!.className).not.toMatch(/border-\S+/);
   });
 

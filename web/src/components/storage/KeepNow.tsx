@@ -52,7 +52,7 @@ export function KeepNow({ location }: { location: StorageLocation }) {
     }
     const held = heldTagLabels(parts.flatMap((part) => part.held), t);
     const extra = (
-      <ul className="flex flex-col gap-0.5 text-sm text-carbon-textSub">
+      <ul className="flex flex-col gap-0.5 text-sm text-stone-textSub">
         {parts.map((part) => (
           <li key={part.domain}>
             {t("storage.keep.pruneNowSection")

@@ -54,7 +54,7 @@ export function UploadLines({ added }: { added: UploadEstimate[] }) {
   const { t, lang } = useT();
   const uncheckable = [...new Set(added.flatMap((a) => a.uncheckable))];
   return (
-    <div className="flex flex-col gap-1 text-sm text-carbon-textSub">
+    <div className="flex flex-col gap-1 text-sm text-stone-textSub">
       {added.map((a) => (
         <p key={a.targetId}>
           {t("placement.uploadLine").replace("{target}", () => a.name).replace("{n}", String(a.snapshots))}
@@ -100,7 +100,7 @@ export function PlacementRow({
     // a whole history going up, so it is asked with the reason instead.
     if (!res.ok) {
       const extra = (
-        <div className="flex flex-col gap-1 text-sm text-carbon-textSub">
+        <div className="flex flex-col gap-1 text-sm text-stone-textSub">
           <p>{placementErrorText(t, lang, res, "settings.error")}</p>
           <p>{t("placement.uploadCost")}</p>
         </div>
@@ -129,7 +129,7 @@ export function PlacementRow({
       const goes = names.length > 0 ? formatList(lang, names) : local;
       const added = (preview.added ?? []).filter((a) => a.snapshots > 0);
       const extra = (
-        <div className="flex flex-col gap-1 text-sm text-carbon-textSub">
+        <div className="flex flex-col gap-1 text-sm text-stone-textSub">
           {!preview.ok && <p>{placementErrorText(t, lang, preview, "settings.error")}</p>}
           {(preview.dropped ?? []).map((d) => (
             <p key={d.targetId}>{droppedText(t, d)}</p>
@@ -206,7 +206,7 @@ export function PlacementRow({
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-start gap-2 flex-wrap">
-        <span className="flex items-center gap-1 pt-1.5 text-xs text-carbon-textSub shrink-0">
+        <span className="flex items-center gap-1 pt-1.5 text-xs text-stone-textSub shrink-0">
           {t("placement.title")}
           <InfoBubble tip={t("placement.titleHint")} />
         </span>
@@ -237,7 +237,7 @@ export function PlacementRow({
       {!unreadable && options && (
         <div className="flex flex-col gap-1">
           {copiesLine && (
-            <p className="flex items-center gap-2 flex-wrap text-xs text-carbon-textMuted">
+            <p className="flex items-center gap-2 flex-wrap text-xs text-stone-textMuted">
               {line === "home-set" ? (
                 <span>{t("placement.homeSet").replace("{home}", () => viewHomeLabel(t, local, shown, options))}</span>
               ) : line === "own-copies" ? (

@@ -42,8 +42,8 @@ export function SearchFold({
   }
 
   return (
-    <label className="flex h-(--btn-h) w-64 max-md:h-11 items-center gap-2 rounded-control bg-carbon-surface2 px-3 glim-field-focus-within max-md:w-auto max-md:flex-1">
-      <span className="shrink-0 text-carbon-textMuted [&_svg]:h-4 [&_svg]:w-4">
+    <label className="flex h-(--btn-h) w-64 max-md:h-11 items-center gap-2 rounded-control bg-stone-surface2 px-3 glim-field-focus-within max-md:w-auto max-md:flex-1">
+      <span className="shrink-0 text-stone-textMuted [&_svg]:h-4 [&_svg]:w-4">
         <IconSearch />
       </span>
       <input
@@ -67,7 +67,7 @@ export function SearchFold({
           e.stopPropagation();
           onChange("");
         }}
-        className="min-w-0 flex-1 bg-transparent text-sm text-carbon-text outline-none [&::-webkit-search-cancel-button]:hidden"
+        className="min-w-0 flex-1 bg-transparent text-sm text-stone-text outline-none [&::-webkit-search-cancel-button]:hidden"
       />
     </label>
   );

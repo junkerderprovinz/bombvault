@@ -68,14 +68,14 @@ export function VMSSHCard({ t, hueIndex }: { t: ReturnType<typeof useT>["t"]; hu
     >
       <Rows>
         <SettingRow label={t("vm.ssh.host")} hint={t("vm.ssh.hostHint")}>
-          <code dir="ltr" className="font-mono text-sm font-semibold text-carbon-text">
+          <code dir="ltr" className="font-mono text-sm font-semibold text-stone-text">
             {host || "-"}
           </code>
         </SettingRow>
         <SettingRow label={t("vm.ssh.keyLabel")} hint={t("vm.ssh.keyHint")}>
           <code
             dir="ltr"
-            className="w-80 max-w-full truncate rounded-control bg-carbon-surface2 px-3 py-1.5 text-start font-mono text-xs text-carbon-text"
+            className="w-80 max-w-full truncate rounded-control bg-stone-surface2 px-3 py-1.5 text-start font-mono text-xs text-stone-text"
           >
             {pub || "-"}
           </code>
@@ -84,7 +84,7 @@ export function VMSSHCard({ t, hueIndex }: { t: ReturnType<typeof useT>["t"]; hu
       </Rows>
 
       <SubCard title={t("settings.widgetSetup")}>
-        <ol className="flex list-decimal flex-col gap-2 ps-5 text-sm text-carbon-text">
+        <ol className="flex list-decimal flex-col gap-2 ps-5 text-sm text-stone-text">
           <li>
             <span className="flex flex-wrap items-center gap-2">
               {t("vm.ssh.stepCopy")}

@@ -156,8 +156,8 @@ function Location({ location, records }: { location: StorageLocation; records: L
           {/* On a phone the name takes a line of its own, so the actions under
               it start where it starts. */}
           <div className="flex min-w-0 flex-1 basis-64 flex-col gap-0.5 max-md:basis-full">
-            <span className="min-w-0 text-status font-semibold text-carbon-text text-start wrap-anywhere">{location.name}</span>
-            <span className="flex flex-wrap items-center gap-x-1.5 text-sm text-carbon-textMuted">
+            <span className="min-w-0 text-status font-semibold text-stone-text text-start wrap-anywhere">{location.name}</span>
+            <span className="flex flex-wrap items-center gap-x-1.5 text-sm text-stone-textMuted">
               <span>
                 {what} · {usedByText(t, lang, location)}
               </span>
@@ -171,7 +171,7 @@ function Location({ location, records }: { location: StorageLocation; records: L
             {!location.enabled ? (
               <Badge tone="neutral">{t("storage.off")}</Badge>
             ) : (
-              amount && <span className="text-sm tabular-nums text-carbon-textSub">{amount}</span>
+              amount && <span className="text-sm tabular-nums text-stone-textSub">{amount}</span>
             )}
             {probe && (
               <TestButton
@@ -237,7 +237,7 @@ function LocationView({ id }: { id: string }) {
       <PageTitle>{t("storage.title")}</PageTitle>
       <Back />
       {status === "missing" ? (
-        <p className="text-sm text-carbon-textSub">{t("storage.gone")}</p>
+        <p className="text-sm text-stone-textSub">{t("storage.gone")}</p>
       ) : status === "failed" ? (
         <div className="flex flex-col gap-2">
           <p className="text-sm text-statusWarn">{t("storage.loadFailed")}</p>
@@ -246,7 +246,7 @@ function LocationView({ id }: { id: string }) {
           </CardFoot>
         </div>
       ) : (
-        <p className="text-sm text-carbon-textSub">{t("dashboard.checking")}</p>
+        <p className="text-sm text-stone-textSub">{t("dashboard.checking")}</p>
       )}
     </>
   );

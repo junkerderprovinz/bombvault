@@ -197,7 +197,7 @@ export function BottomNav({ settings, authEnabled, relayed = false, scrollMainTo
       aria-label={t("nav.mobileNavigation")}
       // Normal flow (see header): shrink-0 keeps the bar at its own height
       // while `main` flexes. The host paints nothing; the app's ground token
-      // (the shell root's bg-carbon-background) is what shows around the
+      // (the shell root's bg-stone-ground) is what shows around the
       // card; and the bottom safe-area padding sits below the card so the
       // card itself lifts off the screen edge on notched devices while the
       // slots stay a full h-14.
@@ -213,7 +213,7 @@ export function BottomNav({ settings, authEnabled, relayed = false, scrollMainTo
           not a line: no border or ring on the card. Below 400px the card
           keeps half the gutter to leave the slots more room. */}
       <div
-        className={`mt-2 ml-[max(1rem,var(--safe-area-left))] mr-[max(1rem,var(--safe-area-right))] max-[399px]:ml-[max(0.5rem,var(--safe-area-left))] max-[399px]:mr-[max(0.5rem,var(--safe-area-right))] mb-2 rounded-card bg-carbon-sidebar ${quaking ? "glim-rail-quake" : ""}`}
+        className={`mt-2 ml-[max(1rem,var(--safe-area-left))] mr-[max(1rem,var(--safe-area-right))] max-[399px]:ml-[max(0.5rem,var(--safe-area-left))] max-[399px]:mr-[max(0.5rem,var(--safe-area-right))] mb-2 rounded-card bg-stone-sidebar ${quaking ? "glim-rail-quake" : ""}`}
       >
         {/* h-14 static height: svh semantics by construction; a fixed-height
             row never resizes when the dynamic viewport does (browser chrome,
@@ -255,7 +255,7 @@ export function BottomNav({ settings, authEnabled, relayed = false, scrollMainTo
             // is the only signal, and a screen reader or forced-colors user
             // has none.
             aria-current={moreActive ? "true" : undefined}
-            className={`${slotBase} rounded-control ${reactive && !showLabel ? "glim-reactive" : ""} glim-hue glim-hue-icon ${moreActive ? "bg-accent text-accentContrast glim-active" : "text-carbon-textMuted"}`}
+            className={`${slotBase} rounded-control ${reactive && !showLabel ? "glim-reactive" : ""} glim-hue glim-hue-icon ${moreActive ? "bg-accent text-accentContrast glim-active" : "text-stone-textMuted"}`}
             style={
               {
                 ...barVars(slots.length),
@@ -346,7 +346,7 @@ function BarSlot({
         aria-describedby={tooltip.describedBy}
         {...tooltip.handlers}
         className={({ isActive }) =>
-          `${slotBase} rounded-control ${reactive && !showLabel ? "glim-reactive" : ""} glim-hue glim-hue-icon ${isActive || here ? "bg-accent text-accentContrast glim-active" : "text-carbon-textMuted"}`
+          `${slotBase} rounded-control ${reactive && !showLabel ? "glim-reactive" : ""} glim-hue glim-hue-icon ${isActive || here ? "bg-accent text-accentContrast glim-active" : "text-stone-textMuted"}`
         }
         style={
           {

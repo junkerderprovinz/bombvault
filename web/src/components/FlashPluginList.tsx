@@ -54,8 +54,8 @@ function PluginRow({ plugin, snapshotId, source, t }: { plugin: FlashPlugin; sna
         </bdi>
       }
     >
-      <span dir="ltr" className="text-xs text-carbon-textSub">{plugin.version}</span>
-      <span className="w-16 text-end text-xs text-carbon-textSub">{humanBytes(plugin.size)}</span>
+      <span dir="ltr" className="text-xs text-stone-textSub">{plugin.version}</span>
+      <span className="w-16 text-end text-xs text-stone-textSub">{humanBytes(plugin.size)}</span>
       <Button
         key={shake}
         label={t("flash.pluginRestore")}
@@ -96,13 +96,13 @@ export function FlashPluginList({ snapshotId, source, t }: { snapshotId: string;
 
   return (
     <div className="ms-4 flex flex-col gap-2">
-      <p className="flex items-center gap-1 text-xs text-carbon-textSub">
+      <p className="flex items-center gap-1 text-xs text-stone-textSub">
         {t("flash.pluginsTitle")}
         <InfoBubble tip={t("flash.pluginsHint")} />
       </p>
       {error && <p className="text-xs text-statusFail">{error}</p>}
-      {!error && plugins === null && <p className="text-xs text-carbon-textMuted">{t("dashboard.checking")}</p>}
-      {!error && plugins?.length === 0 && <p className="text-xs text-carbon-textMuted">{t("flash.pluginsNone")}</p>}
+      {!error && plugins === null && <p className="text-xs text-stone-textMuted">{t("dashboard.checking")}</p>}
+      {!error && plugins?.length === 0 && <p className="text-xs text-stone-textMuted">{t("flash.pluginsNone")}</p>}
       {plugins && plugins.length > 0 && (
         <Rows>
           {plugins.map((p) => (

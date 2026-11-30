@@ -57,7 +57,7 @@ function CheckDot({ check, t }: { check: Check; t: T }) {
         data-check={check.key}
         data-tone={check.tone}
         {...tip.handlers}
-        className="inline-flex items-center gap-1.5 rounded-control text-xs text-carbon-textSub focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-(--focus-ring)"
+        className="inline-flex items-center gap-1.5 rounded-control text-xs text-stone-textSub focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-(--focus-ring)"
       >
         <i aria-hidden="true" className={`block h-2 w-2 rounded-full ${TONE_DOT[check.tone]}`} />
         {label}
@@ -233,7 +233,7 @@ export function IntegrityCard({ t, hueIndex }: { t: T; hueIndex?: number }) {
           return (
             <li key={section.kind} data-domain={section.status.domain} className="flex flex-col gap-2 py-2.5 first:pt-0 last:pb-0">
               <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                <span className="flex min-w-0 flex-1 items-center gap-2.5 text-sm font-semibold text-carbon-text">
+                <span className="flex min-w-0 flex-1 items-center gap-2.5 text-sm font-semibold text-stone-text">
                   <span aria-hidden="true" className="inline-flex text-accentText [&_svg]:h-4 [&_svg]:w-4">
                     <KindGlyph kind={section.kind} />
                   </span>

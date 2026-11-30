@@ -85,12 +85,12 @@ function FirstStart({ items }: { items: BackupItem[] }) {
     <div className="mx-auto mt-[6vh] flex w-full max-w-[64rem] flex-col items-center gap-[22px] pb-6 text-center">
       <img src={withinBase("/logo.svg")} alt="" draggable={false} className="glim-welcome-logo block w-[120px]" />
       {/* The page title says the same to a screen reader. */}
-      <p aria-hidden="true" className="text-status font-semibold leading-tight text-carbon-text">
+      <p aria-hidden="true" className="text-status font-semibold leading-tight text-stone-text">
         {t("welcome.title")}
       </p>
-      <p className="text-base text-carbon-textSub">{t(platform === "unraid" ? "welcome.leadUnraid" : "welcome.lead")}</p>
+      <p className="text-base text-stone-textSub">{t(platform === "unraid" ? "welcome.leadUnraid" : "welcome.lead")}</p>
       {sentence && (
-        <p data-testid="welcome-found" className="flex items-center gap-2 text-sm text-carbon-textSub">
+        <p data-testid="welcome-found" className="flex items-center gap-2 text-sm text-stone-textSub">
           <span className="flex flex-none text-accentText [&_svg]:h-4 [&_svg]:w-4">
             <IconSearch />
           </span>
@@ -111,7 +111,7 @@ function FirstStart({ items }: { items: BackupItem[] }) {
                   <div data-step-frame className="glim-pic mx-auto w-full max-w-[280px]">
                     {picture[step]}
                   </div>
-                  {sub[step] && <p className="text-carbon-textMuted wrap-break-word hyphens-auto">{sub[step]}</p>}
+                  {sub[step] && <p className="text-stone-textMuted wrap-break-word hyphens-auto">{sub[step]}</p>}
                 </div>
               </StepCard>
             </li>
@@ -138,7 +138,7 @@ function FirstStart({ items }: { items: BackupItem[] }) {
           onClick={() => navigate("/dashboard")}
         />
       </div>
-      <p className="text-base text-carbon-textSub">{t("welcome.restoreHint")}</p>
+      <p className="text-base text-stone-textSub">{t("welcome.restoreHint")}</p>
     </div>
   );
 }

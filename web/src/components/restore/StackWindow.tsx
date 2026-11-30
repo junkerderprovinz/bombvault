@@ -199,7 +199,7 @@ export function StackWindow({
             })}
           </div>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <span className="text-sm text-carbon-text">{t("retentionPreview.sourceLabel")}</span>
+            <span className="text-sm text-stone-text">{t("retentionPreview.sourceLabel")}</span>
             <SourceToggle source={source} onChange={(next) => choose({ source: next })} disabled={busy} domain="containers" />
           </div>
           {folder === "missing" && (
@@ -223,9 +223,9 @@ export function StackWindow({
 
       {step === "check" && (
         <>
-          <p className="text-sm text-carbon-text">{stackRestoreQuestion(stack.members, t, lang)}</p>
+          <p className="text-sm text-stone-text">{stackRestoreQuestion(stack.members, t, lang)}</p>
           {/* The server backs the stack up first for a paired phone. */}
-          {openedAsPairedPhone() && <p className="text-sm text-carbon-textSub">{t("stack.backupFirst")}</p>}
+          {openedAsPairedPhone() && <p className="text-sm text-stone-textSub">{t("stack.backupFirst")}</p>}
           <RestoreCheckPanel check={check} t={t} />
         </>
       )}
@@ -240,15 +240,15 @@ export function StackWindow({
               const ok = outcome?.status === "success";
               const left = ok ? restoreNotes(outcome.error) : undefined;
               return (
-                <li key={name} className="flex min-h-11 items-center gap-3 border-t border-carbon-border py-2 first:border-t-0">
-                  <span className={`h-2 w-2 flex-none rounded-pill ${ok ? "bg-statusOkSolid" : "bg-carbon-surface3"}`} />
-                  <span className="min-w-0 flex-1 text-sm text-carbon-text wrap-anywhere">{name}</span>
+                <li key={name} className="flex min-h-11 items-center gap-3 border-t border-stone-border py-2 first:border-t-0">
+                  <span className={`h-2 w-2 flex-none rounded-pill ${ok ? "bg-statusOkSolid" : "bg-stone-surface3"}`} />
+                  <span className="min-w-0 flex-1 text-sm text-stone-text wrap-anywhere">{name}</span>
                   {restoring ? (
                     <span className="w-24 flex-none">
                       <ProgressBar percent={live.percent} active inline />
                     </span>
                   ) : ok ? (
-                    <span className="text-sm text-carbon-textSub">
+                    <span className="text-sm text-stone-textSub">
                       {t(left?.stayedStopped ? "stack.memberStopped" : startInOrder ? "stack.memberStarted" : "stack.memberRestored")}
                     </span>
                   ) : (
@@ -266,7 +266,7 @@ export function StackWindow({
           {restore.finished ? (
             <ListNote tone="ok">{t("stack.restoreFinished")}</ListNote>
           ) : (
-            <p className="text-sm text-carbon-textMuted">{t("restore.bgHint")}</p>
+            <p className="text-sm text-stone-textMuted">{t("restore.bgHint")}</p>
           )}
           {restore.runtimeRefused.length > 0 && (
             <RuntimeRetry

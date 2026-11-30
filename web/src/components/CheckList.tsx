@@ -13,18 +13,19 @@ import { focusByLetter, isTypeahead } from "@glimstone/core";
 import { computeBubblePosition, triggerMoved } from "../lib/bubblePosition";
 import { usePortalHue } from "../lib/portalHue";
 
-// DropdownListbox is the shared role="listbox" panel for the lists that are
-// not one pick from a field: the add menus, the sort button and a
-// multi-select. A field that picks one value is a SelectField. The panel is
-// portalled to document.body because a card with overflow: hidden would cut
-// it off whatever its z-index. computeBubblePosition returns the panel's
-// centre, so translateX(-50%) centres it on the trigger with no RTL branch.
+// CheckList is the role="listbox" panel of a list that takes several picks,
+// each saved as it is ticked, such as the containers a backup stops. A field
+// that picks one value is a SelectField, a list of actions an ActionMenu. The
+// panel is portalled to document.body because a card with overflow: hidden
+// would cut it off whatever its z-index. computeBubblePosition returns the
+// panel's centre, so translateX(-50%) centres it on the trigger with no RTL
+// branch.
 
 /** Gap between trigger and panel, and the panel's minimum distance from the
  *  viewport edge. */
 const DROPDOWN_GAP = 4;
 
-export interface DropdownListboxProps {
+export interface CheckListProps {
   /** Whether the panel is shown. Each picker renders its own trigger. */
   open: boolean;
   /** Called when the panel dismisses itself (outside click, Escape, scroll,
@@ -43,14 +44,14 @@ export interface DropdownListboxProps {
   children: ReactNode;
 }
 
-export function DropdownListbox({
+export function CheckList({
   open,
   onClose,
   triggerRef,
   label,
   multiselectable,
   children,
-}: DropdownListboxProps) {
+}: CheckListProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<{ left: number; top: number; width: number } | null>(null);
   const focusedOnOpen = useRef(false);
@@ -221,7 +222,7 @@ export function DropdownListbox({
       }}
       aria-multiselectable={multiselectable ? "true" : undefined}
       aria-label={label}
-      className={`fixed z-50 max-h-60 overflow-y-auto rounded-card bg-carbon-surface shadow-xl glim-fade${
+      className={`fixed z-50 max-h-60 overflow-y-auto rounded-card bg-overlay shadow-(--elevation-float) glim-fade${
         hue.className ? ` ${hue.className}` : ""
       }`}
       style={{
@@ -232,7 +233,7 @@ export function DropdownListbox({
         width: "max-content",
         maxWidth: "min(92vw, 28rem)",
         transform: "translateX(-50%)",
-        scrollbarColor: "var(--carbon-border) transparent",
+        scrollbarColor: "var(--stone-border) transparent",
         // Last, so the trigger's hue reaches the options.
         ...(hue.style ?? {}),
       } as CSSProperties}

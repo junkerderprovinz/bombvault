@@ -33,9 +33,9 @@ function Counts({ counts }: { counts: FlowCounts }) {
     <span className="inline-flex flex-wrap items-baseline gap-x-2">
       {COUNTS.map(([field, key], i) => (
         <span key={field} className="inline-flex items-baseline gap-x-2">
-          {i > 0 && <span className="text-carbon-textMuted">·</span>}
+          {i > 0 && <span className="text-stone-textMuted">·</span>}
           <span>
-            <b className="font-semibold tabular-nums text-carbon-text">{counts[field]}</b> {t(key, counts[field])}
+            <b className="font-semibold tabular-nums text-stone-text">{counts[field]}</b> {t(key, counts[field])}
           </span>
         </span>
       ))}
@@ -54,7 +54,7 @@ function OwnRules({ row, own }: { row: FlowRow; own: PlacedEntry[] }) {
         <Link
           key={location.id}
           to={locationRoute(location.id)}
-          className="underline decoration-carbon-border underline-offset-[3px] hover:text-accentText"
+          className="underline decoration-stone-border underline-offset-[3px] hover:text-accentText"
         >
           {t("storage.flow.ownRules").replace("{name}", () => location.name)}
         </Link>
@@ -84,17 +84,17 @@ function FlowSwitches({
 }) {
   const { t } = useT();
   return (
-    <div className="flex flex-col divide-y divide-carbon-border/60">
+    <div className="flex flex-col divide-y divide-stone-border/60">
       {rows.map((row, i) => {
         const label = t(DOMAIN_LABEL[row.domain]);
         return (
           <div key={row.domain} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3 first:pt-0 last:pb-0">
             <div className="flex min-w-0 flex-col gap-0.5">
-              <span className="glim-hue flex items-center gap-2 text-sm text-carbon-text" style={hueVars(i) as CSSProperties}>
+              <span className="glim-hue flex items-center gap-2 text-sm text-stone-text" style={hueVars(i) as CSSProperties}>
                 <DomainGlyph domain={row.domain} />
                 {label}
               </span>
-              <span className="flex flex-wrap items-baseline gap-x-2 text-xs text-carbon-textMuted">
+              <span className="flex flex-wrap items-baseline gap-x-2 text-xs text-stone-textMuted">
                 <Counts counts={row.counts} />
                 <OwnRules row={row} own={own} />
               </span>
@@ -189,7 +189,7 @@ export function FlowCard({
         />
       </div>
       {!flow.ready ? (
-        <p className="text-sm text-carbon-textSub">{t("dashboard.checking")}</p>
+        <p className="text-sm text-stone-textSub">{t("dashboard.checking")}</p>
       ) : (
         <div key={flow.shake} className={`flex flex-col gap-3 ${flow.shake ? "glim-shake" : ""}`}>
           {graph ? (
@@ -203,13 +203,13 @@ export function FlowCard({
                 onPoint={setPointed}
               />
               {counted && (
-                <p className="flex flex-wrap items-baseline justify-center gap-x-2 gap-y-1 text-sm text-carbon-textSub" aria-live="polite">
-                  <span className="font-semibold text-carbon-text max-sm:basis-full max-sm:text-center">{t(DOMAIN_LABEL[counted.domain])}</span>
+                <p className="flex flex-wrap items-baseline justify-center gap-x-2 gap-y-1 text-sm text-stone-textSub" aria-live="polite">
+                  <span className="font-semibold text-stone-text max-sm:basis-full max-sm:text-center">{t(DOMAIN_LABEL[counted.domain])}</span>
                   <Counts counts={counted.counts} />
                 </p>
               )}
               {withRules.length > 0 && (
-                <p className="flex flex-wrap justify-center gap-x-2 gap-y-1 text-xs text-carbon-textMuted">
+                <p className="flex flex-wrap justify-center gap-x-2 gap-y-1 text-xs text-stone-textMuted">
                   {withRules.map((row) => (
                     <span key={row.domain} className="inline-flex flex-wrap gap-x-1.5">
                       {t(DOMAIN_LABEL[row.domain])}:

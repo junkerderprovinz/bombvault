@@ -64,7 +64,7 @@ export function ZFSExcludesEditor({ item, t, onSaved }: { item: ZFSDatasetView; 
         value={text}
         onChange={(e) => handleChange(e.target.value)}
         aria-label={t("zfs.excludes")}
-        className="rounded-control bg-carbon-surface2 p-2 font-mono text-xs text-carbon-text text-start glim-field-focus"
+        className="rounded-control bg-stone-surface2 p-2 font-mono text-xs text-stone-text text-start glim-field-focus"
       />
       {refusal && <p className="text-xs text-statusFail">{refusal}</p>}
       {rows.map((row) =>
@@ -75,7 +75,7 @@ export function ZFSExcludesEditor({ item, t, onSaved }: { item: ZFSDatasetView; 
             {t(row.everything ? "excludes.excludesEverything" : "excludes.excludesDataset")}
           </p>
         ) : (
-          <p key={row.pattern} className="text-caption text-carbon-textMuted">
+          <p key={row.pattern} className="text-caption text-stone-textMuted">
             <span dir="ltr" className="font-mono text-start">{row.pattern}</span>
             {": "}
             {t("zfs.excludeMatches", row.matches)}

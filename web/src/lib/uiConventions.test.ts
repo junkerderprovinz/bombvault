@@ -37,11 +37,11 @@ const COMPONENT = "/repo/web/src/components/Widget.tsx";
 ruleTester.run("icon-badge-needs-tooltip", rules["icon-badge-needs-tooltip"], {
   valid: [
     // The shape every square icon badge in the app uses.
-    `<Badge as="button" shape="square" size="icon" tone="active" tip={t("snapshots.delete")}><IconTrash /></Badge>`,
+    `<Badge as="button" size="icon" tone="active" tip={t("snapshots.delete")}><IconTrash /></Badge>`,
     // A text chip that happens to contain a glyph is not an icon badge.
-    `<Badge tone="ok" shape="pill">{"\\u2713 "}{t("drill.proven")}</Badge>`,
+    `<Badge tone="ok">{"\\u2713 "}{t("drill.proven")}</Badge>`,
     // Text through an expression is still text.
-    `<Badge as="button" shape="square">{t("offsite.targets.edit")}</Badge>`,
+    `<Badge as="button">{t("offsite.targets.edit")}</Badge>`,
     // components/Toggle.tsx: an icon-only switch with an aria-label and no
     // tooltip, because its visible label sits beside it.
     `<button type="button" role="switch" aria-checked={checked} aria-label={label} onClick={f}><span className="knob" /></button>`,
@@ -50,27 +50,27 @@ ruleTester.run("icon-badge-needs-tooltip", rules["icon-badge-needs-tooltip"], {
     // The disclosure chevron in components/SnapshotFileTree.tsx.
     `<button onClick={toggle} aria-label={expanded ? "collapse" : "expand"}><svg /></button>`,
     // A Badge whose explanation is nested rather than passed as a prop.
-    `<Badge shape="square"><InfoBubble tip={t("x")} /><IconKey /></Badge>`,
+    `<Badge><InfoBubble tip={t("x")} /><IconKey /></Badge>`,
     // The escape hatch, with a reason.
     `
       {/* bv-convention-exception: icon-badge-needs-tooltip -- purely
           decorative rank medal, it is not a control and has no action. */}
-      <Badge shape="circle"><IconMedal /></Badge>
+      <Badge form="circle"><IconMedal /></Badge>
     `,
   ],
   invalid: [
     {
       // A text button turned into a glyph badge with no words left.
-      code: `<Badge as="button" shape="square" size="icon" onClick={f}><IconTrash /></Badge>`,
+      code: `<Badge as="button" size="icon" onClick={f}><IconTrash /></Badge>`,
       errors: [{ messageId: "missing" }],
     },
     {
-      code: `<Badge shape="circle" as="button" onClick={f}><IconGear /></Badge>`,
+      code: `<Badge form="circle" as="button" onClick={f}><IconGear /></Badge>`,
       errors: [{ messageId: "missing" }],
     },
     {
       // A native title on a Badge.
-      code: `<Badge as="button" shape="square" size="icon" title={t("x")} onClick={f}><IconPencil /></Badge>`,
+      code: `<Badge as="button" size="icon" title={t("x")} onClick={f}><IconPencil /></Badge>`,
       errors: [{ messageId: "nativeTitle" }],
     },
     {
@@ -82,7 +82,7 @@ ruleTester.run("icon-badge-needs-tooltip", rules["icon-badge-needs-tooltip"], {
       // A marker with no real reason is not an escape hatch.
       code: `
         {/* bv-convention-exception: icon-badge-needs-tooltip -- no */}
-        <Badge as="button" shape="square" onClick={f}><IconTrash /></Badge>
+        <Badge as="button" onClick={f}><IconTrash /></Badge>
       `,
       errors: [{ messageId: "missing" }],
     },
@@ -91,7 +91,7 @@ ruleTester.run("icon-badge-needs-tooltip", rules["icon-badge-needs-tooltip"], {
       code: `
         {/* bv-convention-exception: one-icon-badge-size -- the wrong rule
             name, so this exception does not apply here at all. */}
-        <Badge as="button" shape="square" onClick={f}><IconTrash /></Badge>
+        <Badge as="button" onClick={f}><IconTrash /></Badge>
       `,
       errors: [{ messageId: "missing" }],
     },
@@ -101,13 +101,13 @@ ruleTester.run("icon-badge-needs-tooltip", rules["icon-badge-needs-tooltip"], {
 // A square icon badge at any size other than the one canonical size.
 ruleTester.run("one-icon-badge-size", rules["one-icon-badge-size"], {
   valid: [
-    `<Badge as="button" shape="square" size="icon" tip={t("x")}><IconTrash /></Badge>`,
+    `<Badge as="button" size="icon" tip={t("x")}><IconTrash /></Badge>`,
     // Non-square badges size themselves to their text.
-    `<Badge tone="neutral" shape="pill" size="small">{t("x")}</Badge>`,
+    `<Badge tone="neutral" size="small">{t("x")}</Badge>`,
     // A className that is not a sizing utility is fine on an icon badge.
-    `<Badge shape="square" size="icon" tip={t("x")} className="glim-shake ms-auto"><IconTrash /></Badge>`,
+    `<Badge size="icon" tip={t("x")} className="glim-shake ms-auto"><IconTrash /></Badge>`,
     // `max-w-full` must not be mistaken for a `w-` utility.
-    `<Badge shape="square" size="icon" tip={t("x")} className="max-w-full"><IconTrash /></Badge>`,
+    `<Badge size="icon" tip={t("x")} className="max-w-full"><IconTrash /></Badge>`,
     // The canonical hand-rolled size is 32px, so h-8/w-8 passes.
     `<IconTipButton tip={t("x")} className="h-8 w-8 rounded-control"><svg /></IconTipButton>`,
     // An arbitrary-value box such as h-[15px] w-[15px] is not an h-N/w-N
@@ -115,31 +115,31 @@ ruleTester.run("one-icon-badge-size", rules["one-icon-badge-size"], {
     `<button type="button" aria-label={l} onClick={f} className="h-[15px] w-[15px] rounded-pill"><svg /></button>`,
     // A bare "x" remove glyph has no h-/w- pair, so
     // there is no size to be wrong.
-    `<button onClick={f} aria-label={t("offsite.targets.remove")} className="text-carbon-textMuted px-1"><span /></button>`,
+    `<button onClick={f} aria-label={t("offsite.targets.remove")} className="text-stone-textMuted px-1"><span /></button>`,
     // A labelled control with a size is not an icon badge.
     `<button className="h-9 w-9" onClick={f}>{t("x")}</button>`,
   ],
   invalid: [
     {
-      code: `<Badge as="button" shape="square" size="large" tip={t("x")}><IconTrash /></Badge>`,
+      code: `<Badge as="button" size="large" tip={t("x")}><IconTrash /></Badge>`,
       errors: [{ messageId: "wrongSize" }],
     },
     {
-      code: `<Badge as="button" shape="square" size="field" tip={t("x")}><IconTrash /></Badge>`,
+      code: `<Badge as="button" size="field" tip={t("x")}><IconTrash /></Badge>`,
       errors: [{ messageId: "wrongSize" }],
     },
     {
       // No size at all silently falls back to the "medium" text stage.
-      code: `<Badge as="button" shape="square" tip={t("x")}><IconTrash /></Badge>`,
+      code: `<Badge as="button" tip={t("x")}><IconTrash /></Badge>`,
       errors: [{ messageId: "missingSize" }],
     },
     {
       // Right stage, then overridden from the call site anyway.
-      code: `<Badge shape="square" size="icon" tip={t("x")} className="h-9 w-9"><IconTrash /></Badge>`,
+      code: `<Badge size="icon" tip={t("x")} className="h-9 w-9"><IconTrash /></Badge>`,
       errors: [{ messageId: "classNameOverride" }],
     },
     {
-      code: `<Badge shape="square" size="icon" tip={t("x")} className={"p-2 " + extra}><IconTrash /></Badge>`,
+      code: `<Badge size="icon" tip={t("x")} className={"p-2 " + extra}><IconTrash /></Badge>`,
       errors: [{ messageId: "classNameOverride" }],
     },
     {
@@ -154,7 +154,7 @@ ruleTester.run("one-icon-badge-size", rules["one-icon-badge-size"], {
     {
       // A valid marker below the badge does not count; the rule looks above.
       code: `
-        <Badge shape="square" size="large" tip={t("x")}><IconTrash /></Badge>
+        <Badge size="large" tip={t("x")}><IconTrash /></Badge>
         {/* bv-convention-exception: one-icon-badge-size -- a marker BELOW the
             call site is not a marker above it. */}
       `,
@@ -318,9 +318,9 @@ ruleTester.run("no-status-color-on-control", rules["no-status-color-on-control"]
     `<span className="mt-1 h-2 w-2 rounded-full bg-statusFailSolid" />`,
     // A destructive control on the same chip as its siblings.
     `<Badge as="button" tone="neutral" onClick={remove}>{t("offsite.targets.remove")}</Badge>`,
-    `<button onClick={del} className="rounded-control bg-carbon-surface2 text-carbon-text hover:bg-carbon-surface3">{t("x")}</button>`,
+    `<button onClick={del} className="rounded-control bg-stone-surface2 text-stone-text hover:bg-stone-surface3">{t("x")}</button>`,
     // tone="active" is the accent, not a status colour.
-    `<Badge as="button" shape="square" size="icon" tone="active" tip={t("snapshots.delete")}><IconTrash /></Badge>`,
+    `<Badge as="button" size="icon" tone="active" tip={t("snapshots.delete")}><IconTrash /></Badge>`,
     // The escape hatch, on a made-up control.
     `
       {/* bv-convention-exception: no-status-color-on-control -- a made-up
@@ -367,10 +367,10 @@ ruleTester.run("no-status-color-on-control", rules["no-status-color-on-control"]
 // A control that hardcodes a radius or an accent colour.
 ruleTester.run("control-reads-engine-tokens", rules["control-reads-engine-tokens"], {
   valid: [
-    `<button onClick={f} className="rounded-control bg-carbon-surface2">{t("x")}</button>`,
+    `<button onClick={f} className="rounded-control bg-stone-surface2">{t("x")}</button>`,
     // A compliant local the rule can resolve.
     `
-      const inputCls = "rounded-control bg-carbon-surface2 px-3";
+      const inputCls = "rounded-control bg-stone-surface2 px-3";
       export function F() {
         return <input className={inputCls} />;
       }
@@ -399,7 +399,7 @@ ruleTester.run("control-reads-engine-tokens", rules["control-reads-engine-tokens
     // A hex inside var() is that token's own fallback, not a second source.
     `<button onClick={f} style={{ backgroundColor: "var(--heat-ok-1, #a7f0ba)" }}>{t("x")}</button>`,
     // Badge and IconTipButton take their chrome from the engines.
-    `<Badge as="button" shape="pill" onClick={f}>{t("x")}</Badge>`,
+    `<Badge as="button" onClick={f}>{t("x")}</Badge>`,
     // The escape hatch, with a reason.
     `
       {/* bv-convention-exception: control-reads-engine-tokens -- an 11px
@@ -415,7 +415,7 @@ ruleTester.run("control-reads-engine-tokens", rules["control-reads-engine-tokens
     {
       // A class list moved into a local is still checked.
       code: `
-        const inputCls = "rounded-lg bg-carbon-surface2 px-3";
+        const inputCls = "rounded-lg bg-stone-surface2 px-3";
         export function F() {
           return <input className={inputCls} />;
         }
@@ -451,7 +451,7 @@ ruleTester.run("control-reads-engine-tokens", rules["control-reads-engine-tokens
     },
     {
       // A fixed colour that ignores the user's accent.
-      code: `<button onClick={f} className="bg-[#FCC419] text-carbon-text">{t("x")}</button>`,
+      code: `<button onClick={f} className="bg-[#FCC419] text-stone-text">{t("x")}</button>`,
       errors: [{ messageId: "colourClass" }],
     },
     {

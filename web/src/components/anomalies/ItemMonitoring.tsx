@@ -49,10 +49,10 @@ export function learningProgressText(t: TranslateAnomaly, learning: AnomalyItem[
 /** The figures of a series that has one rule set rather than all of them. */
 function SeriesLine({ t, label, series, ltr }: { t: TranslateAnomaly; label: string; series: AnomalySeriesInfo; ltr?: boolean }) {
   return (
-    <div className="flex flex-wrap items-baseline gap-x-3 text-xs text-carbon-textSub">
+    <div className="flex flex-wrap items-baseline gap-x-3 text-xs text-stone-textSub">
       <span
         dir={ltr ? "ltr" : undefined}
-        className={`min-w-0 text-carbon-text text-start wrap-anywhere ${ltr ? "font-mono" : ""}`}
+        className={`min-w-0 text-stone-text text-start wrap-anywhere ${ltr ? "font-mono" : ""}`}
       >
         {label}
       </span>
@@ -67,11 +67,11 @@ function SeriesLine({ t, label, series, ltr }: { t: TranslateAnomaly; label: str
 
 function LearningState({ t, item }: { t: TranslateAnomaly; item: AnomalyItem }) {
   const { learning } = item;
-  if (!item.scheduled) return <span className="text-xs text-carbon-textSub">{t("anomaly.items.notScheduled")}</span>;
-  if (learning.noData) return <span className="text-xs text-carbon-textSub">{t("anomaly.noData")}</span>;
+  if (!item.scheduled) return <span className="text-xs text-stone-textSub">{t("anomaly.items.notScheduled")}</span>;
+  if (learning.noData) return <span className="text-xs text-stone-textSub">{t("anomaly.noData")}</span>;
   if (learning.samples >= learning.needed) {
     return (
-      <span className="inline-flex items-center gap-2 text-subline text-carbon-textSub">
+      <span className="inline-flex items-center gap-2 text-subline text-stone-textSub">
         <i aria-hidden="true" className="h-[7px] w-[7px] rounded-full bg-statusOkSolid" />
         {t("anomaly.learningDone")}
       </span>
@@ -148,7 +148,7 @@ export function ItemMonitoring({
 
       <div className="flex flex-col gap-2">
         {typical.sourceBytes !== null && typical.resticMs !== null && (
-          <p className="text-xs text-carbon-textSub">
+          <p className="text-xs text-stone-textSub">
             {typical.newDataBytes !== null
               ? t("anomaly.items.typical")
                   .replace("{size}", isolateLtr(humanBytes(typical.sourceBytes)))
@@ -162,7 +162,7 @@ export function ItemMonitoring({
           <SeriesLine key={series.part} t={t} label={series.part} series={series} ltr />
         ))}
         {item.selectionSince > 0 && (
-          <p className="text-xs text-carbon-textSub">
+          <p className="text-xs text-stone-textSub">
             {t("anomaly.expectation.selectionSince").replace("{date}", formatTs(item.selectionSince))}
           </p>
         )}
@@ -170,20 +170,20 @@ export function ItemMonitoring({
 
       {expectations.length > 0 && (
         <div className="flex flex-col gap-2">
-          <h3 className="text-subline font-semibold text-carbon-textSub">{t("anomaly.markedExpected")}</h3>
+          <h3 className="text-subline font-semibold text-stone-textSub">{t("anomaly.markedExpected")}</h3>
           {expectations.map((e) => (
             <div
               key={`${e.scopeKind}:${e.part}:${e.family}`}
-              className="flex flex-wrap items-center gap-2 text-xs text-carbon-textSub"
+              className="flex flex-wrap items-center gap-2 text-xs text-stone-textSub"
             >
               {/* An expectation of a dump or a dataset says which series it
                   belongs to, or it would read as the item's own. */}
               {e.scopeKind === "zfsds" && (
-                <span dir="ltr" className="min-w-0 font-mono text-carbon-text text-start wrap-anywhere">
+                <span dir="ltr" className="min-w-0 font-mono text-stone-text text-start wrap-anywhere">
                   {e.part}
                 </span>
               )}
-              {e.scopeKind === "dump" && <span className="text-carbon-text">{t("anomaly.items.dumpSeries")}</span>}
+              {e.scopeKind === "dump" && <span className="text-stone-text">{t("anomaly.items.dumpSeries")}</span>}
               <span>
                 {e.ceiling > 0
                   ? t("anomaly.expectation.ceiling")

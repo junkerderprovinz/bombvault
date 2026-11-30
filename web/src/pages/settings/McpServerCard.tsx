@@ -406,9 +406,9 @@ export function McpServerCard({ hueIndex, passwordSet }: { hueIndex?: number; pa
       {!failed && (
         <Rows>
           <SettingRow label={t("mcp.statusLabel")}>
-            <span className="flex items-center gap-2 text-sm text-carbon-text">
+            <span className="flex items-center gap-2 text-sm text-stone-text">
               <span
-                className={`inline-block h-2 w-2 rounded-full ${working > 0 ? "bg-statusOkSolid" : "bg-carbon-textMuted"}`}
+                className={`inline-block h-2 w-2 rounded-full ${working > 0 ? "bg-statusOkSolid" : "bg-stone-textMuted"}`}
               />
               {data === null
                 ? t("folder.loading")
@@ -427,7 +427,7 @@ export function McpServerCard({ hueIndex, passwordSet }: { hueIndex?: number; pa
       {data !== null && !failed && (
         <>
           {data.authEnabled === false && (
-            <div className="flex flex-col items-start gap-2 rounded-card bg-statusWarnBgSoft px-3 py-2.5 text-sm leading-relaxed text-carbon-text">
+            <div className="flex flex-col items-start gap-2 rounded-card bg-statusWarnBgSoft px-3 py-2.5 text-sm leading-relaxed text-stone-text">
               <p>{t("mcp.noPasswordWarning")}</p>
               <Button
                 label={t("mcp.setPassword")}
@@ -483,7 +483,7 @@ export function McpServerCard({ hueIndex, passwordSet }: { hueIndex?: number; pa
             readOnly
             aria-label={t("mcp.newKeyTitle")}
             wrapperClassName="w-80 max-w-full"
-            className="rounded-control bg-carbon-surface2 px-3 py-1.5 font-mono text-sm text-carbon-text glim-field-focus"
+            className="rounded-control bg-stone-surface2 px-3 py-1.5 font-mono text-sm text-stone-text glim-field-focus"
           />
           <Button label={t("mcp.copyKey")} labelKey="common.copy" tone="subtle" onClick={() => void copy(fresh.key)} hueIndex={hueIndex} />
           <Button label={t("mcp.dismissKey")} labelKey="mcp.dismissKey" tone="accent" onClick={() => setFresh(null)} hueIndex={hueIndex} />
@@ -493,9 +493,9 @@ export function McpServerCard({ hueIndex, passwordSet }: { hueIndex?: number; pa
       {data !== null && !failed && (
         <>
           <div className="flex flex-col gap-1">
-            <h3 className="text-xs font-semibold text-carbon-textSub">{t("mcp.keysTitle")}</h3>
+            <h3 className="text-xs font-semibold text-stone-textSub">{t("mcp.keysTitle")}</h3>
             {keys.length === 0 ? (
-              <p className="text-xs text-carbon-textMuted">{t("mcp.keysEmpty")}</p>
+              <p className="text-xs text-stone-textMuted">{t("mcp.keysEmpty")}</p>
             ) : (
               <Rows as="ul">
                 {keys.map((k) => (
@@ -539,7 +539,7 @@ export function McpServerCard({ hueIndex, passwordSet }: { hueIndex?: number; pa
                 </SettingRow>
               )}
               {!certCovers && (
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-card bg-statusWarnBgSoft px-3 py-2.5 text-sm leading-relaxed text-carbon-text">
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-card bg-statusWarnBgSoft px-3 py-2.5 text-sm leading-relaxed text-stone-text">
                   <p className="min-w-0 flex-1 basis-60">
                     {(certificate.selfIssued
                       ? t("mcp.certNotForThisAddress")
@@ -570,7 +570,7 @@ export function McpServerCard({ hueIndex, passwordSet }: { hueIndex?: number; pa
                     as="li"
                     label={k.label}
                     glyph={
-                      <span aria-hidden="true" className="inline-flex text-carbon-textMuted">
+                      <span aria-hidden="true" className="inline-flex text-stone-textMuted">
                         <IconKeyRevoke />
                       </span>
                     }
@@ -641,7 +641,7 @@ export function McpServerCard({ hueIndex, passwordSet }: { hueIndex?: number; pa
                   onKeyDown={(e) => {
                     if (e.key === "Enter") void rename(open);
                   }}
-                  className={`w-56 max-w-full rounded-control bg-carbon-surface2 px-3 py-1.5 text-sm text-carbon-text glim-field-focus${
+                  className={`w-56 max-w-full rounded-control bg-stone-surface2 px-3 py-1.5 text-sm text-stone-text glim-field-focus${
                     shake[`rename:${open.id}`] ? " glim-shake" : ""
                   }`}
                 />
@@ -670,13 +670,13 @@ export function McpServerCard({ hueIndex, passwordSet }: { hueIndex?: number; pa
                 label={t("mcp.lastUsedLabel")}
                 note={open.lastUsedFrom ? t("mcp.lastUsedFrom").replace("{addr}", open.lastUsedFrom) : undefined}
               >
-                <span className="glim-num text-sm text-carbon-text">{formatTs(open.lastUsedAt)}</span>
+                <span className="glim-num text-sm text-stone-text">{formatTs(open.lastUsedAt)}</span>
               </SettingRow>
             )}
             <div className="flex flex-col gap-2 pt-3">
-              <span className="flex items-center gap-2 text-xs font-semibold text-carbon-textSub">
+              <span className="flex items-center gap-2 text-xs font-semibold text-stone-textSub">
                 {t("mcp.log")}
-                <span className="glim-num font-normal text-carbon-textMuted">{t("mcp.callsToday", open.callsToday)}</span>
+                <span className="glim-num font-normal text-stone-textMuted">{t("mcp.callsToday", open.callsToday)}</span>
               </span>
               <McpKeyLog keyId={open.id} used={open.lastUsedAt > 0} t={t} />
             </div>

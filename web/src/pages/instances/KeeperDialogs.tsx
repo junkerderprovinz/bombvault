@@ -42,7 +42,7 @@ export function RecoveryCodeDialog({ code, onDone }: { code: string; onDone: () 
         {code.split("-").map((group, i) => (
           <li
             key={i}
-            className="rounded-control bg-carbon-surface2 px-2 py-2.5 text-center font-mono text-status font-semibold tracking-[.18em] text-carbon-text"
+            className="rounded-control bg-stone-surface2 px-2 py-2.5 text-center font-mono text-status font-semibold tracking-[.18em] text-stone-text"
           >
             {group}
           </li>
@@ -57,7 +57,7 @@ export function RecoveryCodeDialog({ code, onDone }: { code: string; onDone: () 
           onClick={() => void copy()}
         />
       </div>
-      <p className="text-sm text-carbon-textSub">{t("keeper.code.lost")}</p>
+      <p className="text-sm text-stone-textSub">{t("keeper.code.lost")}</p>
       <ToggleRow label={t("keeper.code.written")} checked={written} onChange={setWritten} />
     </RoleDialog>
   );
@@ -134,14 +134,14 @@ export function KeeperDialog({
       }
     >
       <div className="flex flex-col gap-2">
-        <span className="text-subline font-semibold text-carbon-textSub">{t("keeper.need.title")}</span>
-        <ol data-testid="keeper-needs" className="flex list-decimal flex-col gap-1 ps-5 text-sm text-carbon-text">
+        <span className="text-subline font-semibold text-stone-textSub">{t("keeper.need.title")}</span>
+        <ol data-testid="keeper-needs" className="flex list-decimal flex-col gap-1 ps-5 text-sm text-stone-text">
           <li>{t("keeper.need.words")}</li>
           <li>{t(hasCode ? "keeper.need.codeHave" : "keeper.need.code")}</li>
           <li>{named("keeper.need.access")}</li>
         </ol>
       </div>
-      <p className="text-sm text-carbon-textSub">{named("keeper.without")}</p>
+      <p className="text-sm text-stone-textSub">{named("keeper.without")}</p>
       {error && <p className="text-xs text-statusFail wrap-break-word">{error}</p>}
       {ownLogin.dialog}
     </RoleDialog>

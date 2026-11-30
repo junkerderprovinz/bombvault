@@ -8,7 +8,7 @@ import { Rows, SettingRow } from "../../components/storage/rows";
 import { useT } from "../../lib/i18n";
 import { PackGrid, SandboxPicture } from "./pictures";
 
-const TARGET_FIELD = "rounded-control bg-carbon-surface2 px-3 py-1.5 text-sm text-carbon-text glim-field-focus";
+const TARGET_FIELD = "rounded-control bg-stone-surface2 px-3 py-1.5 text-sm text-stone-text glim-field-focus";
 
 type DrillKey = "drillsEnabled" | "offsiteDrillsEnabled" | "startTestEnabled";
 
@@ -94,7 +94,7 @@ export function RestoreChecksSection({
                   const clamped = isNaN(n) ? 1 : Math.min(100, Math.max(1, n));
                   update({ drillsSubsetPct: clamped });
                 }}
-                className="w-28 rounded-control bg-carbon-surface2 px-3 py-1.5 text-sm text-carbon-text glim-field-focus"
+                className="w-28 rounded-control bg-stone-surface2 px-3 py-1.5 text-sm text-stone-text glim-field-focus"
               />
             </SettingRow>
             <div className="flex flex-wrap gap-x-6 gap-y-4">

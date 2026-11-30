@@ -40,7 +40,7 @@ export function ItemAnomalyBadge({
           .replace("{name}", item.name || anomalyDomainsLabel(item.domain, t))
           .replace("{n}", formatNumber(open))}
       >
-        <Badge tone={anomalySeverityTone(worst)} size="small" shape="pill">
+        <Badge tone={anomalySeverityTone(worst)} size="small">
           {open}
         </Badge>
       </Link>
@@ -50,7 +50,7 @@ export function ItemAnomalyBadge({
   const { samples, needed, noData } = item.learning;
   if (!enabled || !item.scheduled || (samples >= needed && !noData)) return null;
   return (
-    <span className="text-xs text-carbon-textSub">
+    <span className="text-xs text-stone-textSub">
       {anomalyLearningText(t, samples, needed, noData)}
     </span>
   );

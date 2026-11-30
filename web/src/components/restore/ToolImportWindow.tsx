@@ -22,7 +22,7 @@ import { pickSub, pickSurface, pickWithArrows } from "../entry/Choice";
 import { Rows, SettingRow } from "../storage/rows";
 import { StepBar } from "./StepBar";
 
-const FIELD = "rounded-control bg-carbon-surface2 px-3 py-1.5 text-sm text-carbon-text glim-field-focus w-72 max-w-full";
+const FIELD = "rounded-control bg-stone-surface2 px-3 py-1.5 text-sm text-stone-text glim-field-focus w-72 max-w-full";
 
 const NOTE: Record<string, TranslationKey> = {
   "encryption-key": "toolImport.note.encryptionKey",
@@ -264,7 +264,7 @@ export function ToolImportWindow({ hostMountRoot, onClose }: { hostMountRoot: st
                 tone="neutral"
                 onClick={() => fileRef.current?.click()}
               />
-              <span className="min-w-0 text-sm text-carbon-textMuted wrap-anywhere">
+              <span className="min-w-0 text-sm text-stone-textMuted wrap-anywhere">
                 {files.length === 0 ? t("toolImport.noFiles") : <bdi dir="ltr">{files.map((f) => f.name).join(", ")}</bdi>}
               </span>
             </div>
@@ -280,7 +280,7 @@ export function ToolImportWindow({ hostMountRoot, onClose }: { hostMountRoot: st
         </>
       )}
 
-      {listed && jobs.length === 0 && <p className="text-sm text-carbon-text">{t("toolImport.nothing")}</p>}
+      {listed && jobs.length === 0 && <p className="text-sm text-stone-text">{t("toolImport.nothing")}</p>}
 
       {listed &&
         jobs.map((job) => {
@@ -329,14 +329,14 @@ export function ToolImportWindow({ hostMountRoot, onClose }: { hostMountRoot: st
                   </SettingRow>
                 ))}
                 <SettingRow label={t("toolImport.scheduleLabel")}>
-                  <span className="text-end text-sm text-carbon-text">
+                  <span className="text-end text-sm text-stone-text">
                     {formatCadence(job.schedule, t, lang) || t("toolImport.followsFolders")}
                   </span>
                 </SettingRow>
                 <DestinationRows job={job} draft={d} locked={results !== null} hostMountRoot={hostMountRoot} onEdit={(c) => edit(job.key, c)} />
               </Rows>
               {job.notes.length > 0 && (
-                <ul className="mt-3 flex list-disc flex-col gap-1 ps-5 text-xs text-carbon-textMuted">
+                <ul className="mt-3 flex list-disc flex-col gap-1 ps-5 text-xs text-stone-textMuted">
                   {job.notes.map((n, i) => (
                     <li key={i} className="wrap-anywhere">
                       {noteText(n)}

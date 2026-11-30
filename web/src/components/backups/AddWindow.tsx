@@ -40,14 +40,14 @@ function Choice({
       type="button"
       disabled={disabled}
       onClick={onChoose}
-      className="flex items-start gap-3 rounded-control bg-carbon-surface2 p-4 text-start transition-colors hover:bg-hover disabled:opacity-55 disabled:hover:bg-carbon-surface2"
+      className="flex items-start gap-3 rounded-control bg-stone-surface2 p-4 text-start transition-colors hover:bg-hover disabled:bg-off disabled:text-off disabled:hover:bg-stone-surface2"
     >
       <span className="flex h-11 w-11 flex-none items-center justify-center rounded-control bg-accent text-accentContrast [&_svg]:h-[22px] [&_svg]:w-[22px]">
         <KindGlyph kind={kind} />
       </span>
       <span className="flex min-w-0 flex-col gap-0.5">
-        <span className="text-sm font-semibold text-carbon-text">{title}</span>
-        <span className="text-xs text-carbon-textSub wrap-anywhere">{line}</span>
+        <span className="text-sm font-semibold text-stone-text">{title}</span>
+        <span className="text-xs text-stone-textSub wrap-anywhere">{line}</span>
       </span>
     </button>
   );

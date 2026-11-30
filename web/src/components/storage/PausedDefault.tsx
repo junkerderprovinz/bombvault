@@ -47,13 +47,13 @@ function ConfirmLines({
     <div className="flex flex-col gap-3">
       {targets.map((row) => (
         <div key={row.targetId} className="flex flex-col gap-1">
-          <p className="text-sm text-carbon-text">{row.name}</p>
+          <p className="text-sm text-stone-text">{row.name}</p>
           <NewTargetPreviewLines domain={domain} target={row.name} preview={row.preview} />
         </div>
       ))}
       {unmatched.length > 0 && (
         <div className="flex flex-col gap-1">
-          <p className="text-sm text-carbon-textSub">{t("placementDefaults.unmatched")}</p>
+          <p className="text-sm text-stone-textSub">{t("placementDefaults.unmatched")}</p>
           {unmatched.map((u) => (
             <ToggleRow
               key={u.identity}

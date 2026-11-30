@@ -133,10 +133,10 @@ function PickRow({
   return (
     <div data-testid="emergency-pick" className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0">
       <div className="flex items-center gap-3">
-        <span className="flex h-9 w-9 flex-none items-center justify-center rounded-control bg-carbon-surface2 text-accentText [&_svg]:h-[18px] [&_svg]:w-[18px]">
+        <span className="flex h-9 w-9 flex-none items-center justify-center rounded-control bg-stone-surface2 text-accentText [&_svg]:h-[18px] [&_svg]:w-[18px]">
           <KindGlyph kind={kind} />
         </span>
-        <span className="min-w-0 flex-1 truncate text-sm font-semibold text-carbon-text">{name}</span>
+        <span className="min-w-0 flex-1 truncate text-sm font-semibold text-stone-text">{name}</span>
         <Toggle checked={on} onChange={onToggle} label={name} hideLabel />
       </div>
       {children}
@@ -766,7 +766,7 @@ export function EmergencyWindow({
 
       {step === "settings" && !leaving && (
         <>
-          <p className="text-sm text-carbon-text">{t("emergency.settingsIntro")}</p>
+          <p className="text-sm text-stone-text">{t("emergency.settingsIntro")}</p>
           {configPhase === "restarting" ? (
             <Note tone="neutral">{t("emergency.restarting")}</Note>
           ) : (
@@ -812,7 +812,7 @@ export function EmergencyWindow({
                   />
                 </SettingRow>
               )}
-              <p className="text-xs text-carbon-textMuted">
+              <p className="text-xs text-stone-textMuted">
                 {taken && <>{t("emergency.loginStays")} </>}
                 {t("emergency.settingsRestartHint")}
               </p>
@@ -827,7 +827,7 @@ export function EmergencyWindow({
       {step === "selection" && !leaving && (
         <>
           {lost && <Note tone="warn">{lost}</Note>}
-          {searching && <p className="text-sm text-carbon-textMuted">{t("emergency.searching")}</p>}
+          {searching && <p className="text-sm text-stone-textMuted">{t("emergency.searching")}</p>}
           {found && total > 0 && (
             <Note tone="ok">
               {t("recovery.foundCounts").replace("{c}", String(found.containers)).replace("{v}", String(found.vms))}
@@ -854,7 +854,7 @@ export function EmergencyWindow({
           )}
 
           {!searching && restorable.length + backedUpVMs.length + shownSets.length + filesOnly.length > 0 && (
-            <p className="text-xs text-carbon-textMuted">
+            <p className="text-xs text-stone-textMuted">
               {t("emergency.selectionHint")} {t("emergency.selectionKept")}
             </p>
           )}
@@ -955,9 +955,9 @@ export function EmergencyWindow({
             />
           )}
           {!searching && found && (
-            <section className="flex flex-col gap-2 rounded-card bg-carbon-surface2 p-3 text-sm text-carbon-text">
+            <section className="flex flex-col gap-2 rounded-card bg-stone-surface2 p-3 text-sm text-stone-text">
               <h4 className="font-semibold">{t("restoreWindow.happens")}</h4>
-              <p className="text-carbon-textSub">
+              <p className="text-stone-textSub">
                 {words.length === 0
                   ? t("emergency.nothing")
                   : `${t("emergency.brings").replace("{list}", () => new Intl.ListFormat(lang, { type: "conjunction" }).format(words))} ${t(
@@ -984,14 +984,14 @@ export function EmergencyWindow({
                 <li
                   key={keyOf(p)}
                   data-testid="emergency-run"
-                  className="flex min-h-11 items-center gap-3 border-t border-carbon-border py-2 first:border-t-0"
+                  className="flex min-h-11 items-center gap-3 border-t border-stone-border py-2 first:border-t-0"
                 >
-                  <span className="flex h-9 w-9 flex-none items-center justify-center rounded-control bg-carbon-surface2 text-accentText [&_svg]:h-[18px] [&_svg]:w-[18px]">
+                  <span className="flex h-9 w-9 flex-none items-center justify-center rounded-control bg-stone-surface2 text-accentText [&_svg]:h-[18px] [&_svg]:w-[18px]">
                     <KindGlyph kind={p.kind} />
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <span className="text-sm text-carbon-text wrap-anywhere">{p.name}</span>
-                    {reasons[keyOf(p)] && <span className="text-xs leading-relaxed text-carbon-textMuted wrap-break-word">{reasons[keyOf(p)]}</span>}
+                    <span className="text-sm text-stone-text wrap-anywhere">{p.name}</span>
+                    {reasons[keyOf(p)] && <span className="text-xs leading-relaxed text-stone-textMuted wrap-break-word">{reasons[keyOf(p)]}</span>}
                   </span>
                   {outcome === "done" ? (
                     <span className="text-sm text-statusOk">{t("common.done")}</span>
@@ -1000,7 +1000,7 @@ export function EmergencyWindow({
                   ) : outcome === "running" ? (
                     <Badge tone="active">{t("run.statusRunning")}</Badge>
                   ) : (
-                    <span className="text-sm text-carbon-textMuted">{t("zfs.replica.state.waiting")}</span>
+                    <span className="text-sm text-stone-textMuted">{t("zfs.replica.state.waiting")}</span>
                   )}
                 </li>
               );

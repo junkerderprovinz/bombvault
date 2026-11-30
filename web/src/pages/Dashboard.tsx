@@ -493,7 +493,7 @@ export function Dashboard() {
         ) : (
           <div {...logoHold.handlers} className={`flex w-fit items-center gap-2 md:hidden ${HOLDABLE}`}>
             {logoMark}
-            <span className="text-lg font-semibold tracking-tight text-carbon-text">BombVault</span>
+            <span className="text-lg font-semibold tracking-tight text-stone-text">BombVault</span>
           </div>
         )}
         <PageTitle>{t("nav.overview")}</PageTitle>

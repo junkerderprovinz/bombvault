@@ -136,10 +136,10 @@ describe("exclusion assistant size presentation", () => {
     expect(exact.getAttribute("title")).toBeNull();
 
     // The caveat may not be the least legible text in its own row: both figures
-    // carry the same tone (the hedge used to be text-carbon-textMuted while the
-    // exact one was text-carbon-textSub).
-    expect(atLeast.className).toContain("text-carbon-textSub");
-    expect(exact.className).toContain("text-carbon-textSub");
+    // carry the same tone (the hedge used to be text-stone-textMuted while the
+    // exact one was text-stone-textSub).
+    expect(atLeast.className).toContain("text-stone-textSub");
+    expect(exact.className).toContain("text-stone-textSub");
 
     // The list-level banner names where the scan ran out, which no per-row flag
     // can express: a folder never visited has no row at all. (The folder itself

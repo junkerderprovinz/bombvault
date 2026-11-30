@@ -573,7 +573,7 @@ describe("FileSetFoldersEditor exclusions list", () => {
     for (const row of rows) {
       expect(row.className).toContain("font-mono");
       expect(row.className).toContain("break-all");
-      expect(row.className).toContain("text-carbon-textMuted");
+      expect(row.className).toContain("text-stone-textMuted");
       expect(row.getAttribute("dir")).toBe("ltr");
       expect(row.getAttribute("title")).toBe(row.textContent);
     }
@@ -631,7 +631,7 @@ describe("FileSetFoldersEditor exclusions list", () => {
       fireEvent.click(dormantDisc);
     });
     expect(screen.getByTitle("sub").className).toBe(activeRowClass);
-    expect(screen.getByTitle("sub").className).toContain("text-carbon-textMuted");
+    expect(screen.getByTitle("sub").className).toContain("text-stone-textMuted");
     expect(screen.getByTitle("sub").className).toContain("font-mono");
     dormant.unmount();
   });

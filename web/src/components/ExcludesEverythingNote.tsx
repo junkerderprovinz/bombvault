@@ -11,7 +11,7 @@ export function ExcludesEverythingNote({ text }: { text: string }) {
     <div className="flex flex-col gap-1">
       {lines.map((line, i) => (
         <p key={i} className="text-xs wrap-break-word leading-snug flex items-baseline gap-1.5">
-          <span dir="ltr" className="font-mono text-carbon-textSub text-start">{line.trim()}</span>
+          <span dir="ltr" className="font-mono text-stone-textSub text-start">{line.trim()}</span>
           <span className="text-statusFail">⚠ {t("excludes.excludesEverything")}</span>
         </p>
       ))}

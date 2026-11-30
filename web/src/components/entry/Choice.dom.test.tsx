@@ -45,7 +45,7 @@ describe("Choice", () => {
     render(<Ways />);
     const drop = radio("Drop");
     expect(drop.getAttribute("aria-checked")).toBe("false");
-    expect(classes(drop)).toContain("bg-carbon-surface2");
+    expect(classes(drop)).toContain("bg-stone-surface2");
     expect(classes(drop)).not.toContain("bg-accent");
     expect(drop.className).not.toMatch(/\b(ring|outline|border)-/);
   });

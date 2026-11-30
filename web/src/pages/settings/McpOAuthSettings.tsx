@@ -122,7 +122,7 @@ export function McpOAuthSettings({
             onKeyDown={(e) => {
               if (e.key === "Enter") void save(true, draft);
             }}
-            className="w-72 max-w-full rounded-control bg-carbon-surface2 px-3 py-1.5 text-start font-mono text-xs text-carbon-text glim-field-focus"
+            className="w-72 max-w-full rounded-control bg-stone-surface2 px-3 py-1.5 text-start font-mono text-xs text-stone-text glim-field-focus"
           />
           <Button
             label={t("mcp.oauthSave")}

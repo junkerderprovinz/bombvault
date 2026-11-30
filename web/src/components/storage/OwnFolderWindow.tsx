@@ -37,7 +37,7 @@ import { SectionPathWindow } from "./SectionPathWindow";
 const OTHER = "other";
 /** The refusals that only copying the backups already made runs into. */
 const COPY_REFUSALS = new Set(["own-folder-unreadable"]);
-const FIELD = "rounded-control bg-carbon-surface2 text-carbon-text text-sm px-3 py-1.5 glim-field-focus";
+const FIELD = "rounded-control bg-stone-surface2 text-stone-text text-sm px-3 py-1.5 glim-field-focus";
 
 type T = ReturnType<typeof useT>["t"];
 
@@ -286,11 +286,11 @@ export function OwnFolderWindow({
     >
       {less.dialog}
       {!loaded ? (
-        <p className="text-sm text-carbon-textSub">{t("dashboard.checking")}</p>
+        <p className="text-sm text-stone-textSub">{t("dashboard.checking")}</p>
       ) : (
         <div className="flex flex-col gap-4">
           <section className="flex flex-col gap-2">
-            <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-carbon-textSub">
+            <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-stone-textSub">
               {t("own.sections")}
               <InfoBubble tip={t("own.sectionsHint")} />
             </h3>
@@ -304,7 +304,7 @@ export function OwnFolderWindow({
           </section>
 
           <section className="flex flex-col gap-2">
-            <h3 className="text-xs font-semibold uppercase tracking-widest text-carbon-textSub">{t("own.moveTo")}</h3>
+            <h3 className="text-xs font-semibold uppercase tracking-widest text-stone-textSub">{t("own.moveTo")}</h3>
             <div role="radiogroup" aria-label={t("own.moveTo")} className="flex flex-col gap-1.5">
               {choices.map((choice) => {
                 const on = choice.id === to;
@@ -343,7 +343,7 @@ export function OwnFolderWindow({
                       <span dir="ltr" className={`truncate text-start font-mono text-xs ${pickSub(on)}`}>
                         {where}
                       </span>
-                      {line && <span className={`text-xs ${pickSub(on, "text-carbon-textSub")}`}>{line}</span>}
+                      {line && <span className={`text-xs ${pickSub(on, "text-stone-textSub")}`}>{line}</span>}
                     </span>
                   </button>
                 );
@@ -360,7 +360,7 @@ export function OwnFolderWindow({
               >
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                   <span className="text-sm font-semibold">{t("own.other")}</span>
-                  <span className={`text-xs ${pickSub(to === OTHER, "text-carbon-textSub")}`}>{t("own.otherSub")}</span>
+                  <span className={`text-xs ${pickSub(to === OTHER, "text-stone-textSub")}`}>{t("own.otherSub")}</span>
                 </span>
               </button>
             </div>
@@ -388,7 +388,7 @@ export function OwnFolderWindow({
                         className={FIELD}
                       />
                     ) : (
-                      <span className="text-sm text-carbon-textSub">{t("signIns.none")}</span>
+                      <span className="text-sm text-stone-textSub">{t("signIns.none")}</span>
                     )}
                   </SettingRow>
                 )}
@@ -397,7 +397,7 @@ export function OwnFolderWindow({
           </section>
 
           <section className="flex flex-col gap-2">
-            <h3 className="text-xs font-semibold uppercase tracking-widest text-carbon-textSub">{t("own.what")}</h3>
+            <h3 className="text-xs font-semibold uppercase tracking-widest text-stone-textSub">{t("own.what")}</h3>
             {problem ? (
               <div role="alert" className="flex flex-col gap-1 rounded-card bg-statusWarnBg px-3 py-2 text-sm leading-relaxed text-statusWarn wrap-break-word">
                 <p className="font-semibold">{t("own.blocked")}</p>
@@ -405,9 +405,9 @@ export function OwnFolderWindow({
                 {COPY_REFUSALS.has(problem.code ?? "") && copyOver && <p>{t("own.blockedByCopy").replace("{toggle}", () => t("own.copyOver"))}</p>}
               </div>
             ) : !request ? (
-              <p className="text-sm text-carbon-textSub">{t("own.pick")}</p>
+              <p className="text-sm text-stone-textSub">{t("own.pick")}</p>
             ) : steps ? (
-              <ul className="flex list-disc flex-col gap-1.5 ps-5 text-sm text-carbon-text">
+              <ul className="flex list-disc flex-col gap-1.5 ps-5 text-sm text-stone-text">
                 {lines.map((line) => (
                   <li key={line} className="wrap-break-word">
                     {line}
@@ -415,7 +415,7 @@ export function OwnFolderWindow({
                 ))}
               </ul>
             ) : (
-              <p className="text-sm text-carbon-textSub">{t("dashboard.checking")}</p>
+              <p className="text-sm text-stone-textSub">{t("dashboard.checking")}</p>
             )}
             <SettingRow label={t("own.copyOver")} hint={t("own.copyOverHint")}>
               <Toggle hideLabel label={t("own.copyOver")} checked={copyOver} disabled={busy} onChange={setCopyOver} />

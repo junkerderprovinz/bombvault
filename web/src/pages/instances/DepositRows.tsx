@@ -22,8 +22,8 @@ import { dateLocale } from "../../lib/dateLocale";
 
 type Kept = Deposits["kept"][number];
 
-const ROW = "flex flex-wrap items-center gap-x-3 gap-y-2 rounded-card bg-carbon-background p-3";
-const MARK = "grid h-9 w-9 shrink-0 place-items-center rounded-control bg-carbon-surface3 text-accentText";
+const ROW = "flex flex-wrap items-center gap-x-3 gap-y-2 rounded-card bg-stone-ground p-3";
+const MARK = "grid h-9 w-9 shrink-0 place-items-center rounded-control bg-stone-surface3 text-accentText";
 
 function ago(t: ReturnType<typeof useT>["t"], stamp: string): string {
   return relativeTime(t, unixOf(stamp));
@@ -66,16 +66,16 @@ export function ReleaseRequests({ releases, state }: { releases: DepositRelease[
           <div key={r.id} data-release={r.id} className={ROW}>
             <span className={MARK}>{ROLES.keeper.glyph}</span>
             <div className="flex min-w-0 flex-[1_1_14rem] flex-col gap-1">
-              <span className="flex flex-wrap items-center gap-2 text-sm font-semibold text-carbon-text">
+              <span className="flex flex-wrap items-center gap-2 text-sm font-semibold text-stone-text">
                 {t(ROLES.keeper.label)}
                 <Badge tone="warn">{t("instances.request")}</Badge>
               </span>
-              <span className="text-xs text-carbon-text wrap-anywhere">
+              <span className="text-xs text-stone-text wrap-anywhere">
                 {t("keeper.release.asks")
                   .replace("{requester}", () => requester)
                   .replace("{owner}", () => r.ownerName || r.ownerId)}
               </span>
-              <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-carbon-textMuted">
+              <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-stone-textMuted">
                 {r.knownSince ? (
                   <span>{t("keeper.release.known").replace("{date}", () => new Date(unixOf(r.knownSince) * 1000).toLocaleDateString(dateLocale()))}</span>
                 ) : (
@@ -87,7 +87,7 @@ export function ReleaseRequests({ releases, state }: { releases: DepositRelease[
                   {t("keeper.release.lastHour").replace("{n}", String(r.requestsLastHour))}
                 </span>
               </span>
-              <span className="text-xs text-carbon-textMuted">{t("keeper.release.allowHint")}</span>
+              <span className="text-xs text-stone-textMuted">{t("keeper.release.allowHint")}</span>
             </div>
             <div className="ms-auto flex flex-wrap items-center justify-end gap-2">
               <Button
@@ -151,10 +151,10 @@ export function KeptDeposits({ kept, state }: { kept: Kept[]; state: InstancesSt
           <div key={d.ownerId} data-kept={d.ownerId} className={ROW}>
             <span className={MARK}>{ROLES.keeper.glyph}</span>
             <div className="flex min-w-0 flex-[1_1_14rem] flex-col gap-0.5">
-              <span className="text-sm font-semibold text-carbon-text wrap-anywhere">
+              <span className="text-sm font-semibold text-stone-text wrap-anywhere">
                 {t("keeper.kept.of").replace("{owner}", () => owner)}
               </span>
-              <span className="text-xs text-carbon-textMuted wrap-anywhere">
+              <span className="text-xs text-stone-textMuted wrap-anywhere">
                 {held
                   ? `${t("keeper.kept.since").replace("{when}", () => ago(t, d.createdAt))} · ${t("keeper.kept.renewed").replace("{when}", () => ago(t, d.updatedAt))}`
                   : t("keeper.kept.deletedHere").replaceAll("{owner}", () => owner)}

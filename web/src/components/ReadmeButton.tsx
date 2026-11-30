@@ -130,7 +130,7 @@ export function ReadmeButton({
       })}
       {!soon && <span className="glim-readme-btn-sheen" aria-hidden />}
       {hint && (
-        <span className="glim-readme-btn-hint text-carbon-textSub">
+        <span className="glim-readme-btn-hint text-stone-textSub">
           <InfoBubble tip={hint} />
         </span>
       )}

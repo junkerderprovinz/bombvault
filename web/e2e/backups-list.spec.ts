@@ -422,10 +422,10 @@ test("filter, sort and search work on the list", async ({ page }, testInfo) => {
   await page.keyboard.press("Escape");
   await expect(rows(page)).toHaveCount(ENTRY_COUNT);
 
-  await page.getByRole("button", { name: "Name A bis Z" }).click();
+  await page.getByRole("combobox", { name: "Sortieren" }).click();
   await page.getByRole("option", { name: "Größe, größte zuerst" }).click();
   await expect(rows(page).first()).toContainText("Fotos");
-  await page.getByRole("button", { name: "Größe, größte zuerst" }).click();
+  await page.getByRole("combobox", { name: "Sortieren" }).click();
   await page.getByRole("option", { name: "Name A bis Z" }).click();
 
   await page.getByRole("button", { name: "Suchen" }).click();
@@ -735,7 +735,7 @@ test("the search finds an image, an address and a former name, and the list sort
   await expect(rows(page)).toHaveText([/uptime-kuma/]);
   await search.press("Escape");
 
-  await page.getByRole("button", { name: "Name A bis Z" }).click();
+  await page.getByRole("combobox", { name: "Sortieren" }).click();
   await page.getByRole("option", { name: "IP" }).click();
   await expect(rows(page).first()).toContainText("192.168.20.35");
   await expect(rows(page).nth(1)).toContainText("192.168.20.40");

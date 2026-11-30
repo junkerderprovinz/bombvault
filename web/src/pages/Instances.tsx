@@ -410,7 +410,7 @@ export function Instances() {
     <div className={PAGE_SHELL_RESPONSIVE}>
       <PageTitle>{t("instances.title")}</PageTitle>
 
-      {state.loading && modules && <p className="text-sm text-carbon-textMuted">{t("dashboard.checking")}</p>}
+      {state.loading && modules && <p className="text-sm text-stone-textMuted">{t("dashboard.checking")}</p>}
       {state.errors.map((error) => (
         <p key={error} className="text-sm text-statusFail wrap-break-word">
           {error}
@@ -420,7 +420,7 @@ export function Instances() {
       {modules && !state.loading && (
         <div className="@container flex flex-col gap-4 glim-content-fade" {...handlers}>
           {grouped && state.self && nodes.length > 0 && (
-            <div className="rounded-card bg-carbon-surface px-3 py-3 md:px-5 md:py-4 [--net-ground:var(--carbon-surface)]">
+            <div className="rounded-card bg-stone-surface px-3 py-3 md:px-5 md:py-4 [--net-ground:var(--stone-surface)]">
               <NetPicture selfName={state.self.name} nodes={nodes} hot={hot} />
             </div>
           )}
@@ -446,10 +446,10 @@ export function Instances() {
             {shown.length === 0 && ownNodes.length === 0 && (
               <div
                 data-instance="none"
-                className="flex flex-col items-center justify-center gap-3 rounded-card border-[1.5px] border-dashed border-carbon-border px-5 py-7 text-center"
+                className="flex flex-col items-center justify-center gap-3 rounded-card border-[1.5px] border-dashed border-stone-border px-5 py-7 text-center"
               >
-                <b className="font-semibold text-carbon-text">{t("instances.emptyTitle")}</b>
-                <p className="text-sm text-carbon-textSub">{t("instances.emptyLead")}</p>
+                <b className="font-semibold text-stone-text">{t("instances.emptyTitle")}</b>
+                <p className="text-sm text-stone-textSub">{t("instances.emptyLead")}</p>
               </div>
             )}
             {modules.zfs && <ZFSServerCards replicas={state.data.replicas} firstIndex={servers.length + 1} hot={hot} />}

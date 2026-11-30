@@ -99,7 +99,7 @@ export function IdleWaitRow({ name, initial, onSaved }: { name: string; initial:
         shakeNonce={shake}
       />
       {hours > 0 && (
-        <label className="flex items-center gap-2 text-xs text-carbon-textSub">
+        <label className="flex items-center gap-2 text-xs text-stone-textSub">
           {t("idle.maxHours")}
           <NumberField
             min={1}
@@ -107,7 +107,7 @@ export function IdleWaitRow({ name, initial, onSaved }: { name: string; initial:
             value={hours}
             onChange={(e) => changeHours(parseInt(e.target.value, 10) || 1)}
             wrapperClassName="w-20"
-            className="rounded-control bg-carbon-surface2 text-carbon-text text-sm px-3 py-1 w-full glim-field-focus"
+            className="rounded-control bg-stone-surface2 text-stone-text text-sm px-3 py-1 w-full glim-field-focus"
           />
         </label>
       )}

@@ -1,6 +1,6 @@
-// GlimStone's Version and Components cards (reference/react/AboutCard.tsx,
-// InfoVersionCard and InfoComponentsCard) on this app's Card and Button. What
-// they say and decide comes from @glimstone/core.
+// GlimStone's Version and Components cards (InfoTile's InfoVersionCard and
+// InfoComponentsCard) on this app's Card and Button. What they say and decide
+// comes from @glimstone/core.
 import {
   checkButton,
   componentRows,

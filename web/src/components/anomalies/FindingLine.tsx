@@ -48,7 +48,7 @@ export function SeriesTag({ a, t }: { a: AnomalyView; t: TranslateAnomaly }) {
   }
   if (a.scopeKind !== "zfsds" || !a.part) return null;
   return (
-    <span dir="ltr" className="min-w-0 font-mono text-xs text-carbon-textSub text-start wrap-anywhere">
+    <span dir="ltr" className="min-w-0 font-mono text-xs text-stone-textSub text-start wrap-anywhere">
       {a.part}
     </span>
   );
@@ -131,12 +131,12 @@ export function FindingLine({
         {namePath ? (
           <Link
             to={namePath}
-            className="min-w-0 text-title font-semibold text-carbon-text hover:text-accentText hover:underline wrap-anywhere"
+            className="min-w-0 text-title font-semibold text-stone-text hover:text-accentText hover:underline wrap-anywhere"
           >
             {name}
           </Link>
         ) : (
-          <span className="min-w-0 text-title font-semibold text-carbon-text wrap-anywhere">{name}</span>
+          <span className="min-w-0 text-title font-semibold text-stone-text wrap-anywhere">{name}</span>
         )}
         <SeriesTag a={a} t={t} />
         {recovered && !closed && (
@@ -148,12 +148,12 @@ export function FindingLine({
           </span>
         )}
         {a.retentionHeld && <HeldMark tip={t(closed ? "anomaly.holdKept" : "anomaly.retentionPaused")} />}
-        <span className="ms-auto shrink-0 text-subline text-carbon-textMuted">{findingWhen(a.lastSeenAt)}</span>
+        <span className="ms-auto shrink-0 text-subline text-stone-textMuted">{findingWhen(a.lastSeenAt)}</span>
       </div>
 
-      <p className="text-sm text-carbon-text wrap-anywhere">{anomalyShortLine(a, t, lang).text}</p>
-      <p className="text-subline text-carbon-textMuted wrap-anywhere">{facts.filter(Boolean).join(" · ")}</p>
-      {closed && a.stillPresent && <p className="text-subline text-carbon-textMuted">{t("anomaly.stillPresent")}</p>}
+      <p className="text-sm text-stone-text wrap-anywhere">{anomalyShortLine(a, t, lang).text}</p>
+      <p className="text-subline text-stone-textMuted wrap-anywhere">{facts.filter(Boolean).join(" · ")}</p>
+      {closed && a.stillPresent && <p className="text-subline text-stone-textMuted">{t("anomaly.stillPresent")}</p>}
 
       <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2">
         <span className="flex flex-wrap items-center gap-2 max-sm:w-full">
@@ -254,7 +254,7 @@ export function HeldMark({ tip }: { tip: string }) {
         aria-label={tip}
         aria-describedby={bubble.describedBy}
         {...bubble.handlers}
-        className="inline-flex flex-none cursor-help rounded-pill text-carbon-textMuted focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring) [&>svg]:mt-0"
+        className="inline-flex flex-none cursor-help rounded-pill text-stone-textMuted focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring) [&>svg]:mt-0"
       >
         <FactGlyph kind="lock" />
       </span>

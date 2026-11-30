@@ -99,10 +99,10 @@ function Cell({ row }: { row: Row }) {
       <span ref={box} className="flex h-10 w-10 items-center justify-center [&>svg]:h-5 [&>svg]:w-5">
         {row.node}
       </span>
-      <span className="text-xs text-carbon-text break-all text-center">{row.name}</span>
-      <span className={`text-xs tabular-nums ${low ? "text-statusWarn" : "text-carbon-textMuted"}`}>
+      <span className="text-xs text-stone-text break-all text-center">{row.name}</span>
+      <span className={`text-xs tabular-nums ${low ? "text-statusWarn" : "text-stone-textMuted"}`}>
         {fill === null ? "—" : `${Math.round(fill * 100)}%`}
-        {ratio !== null && <span className="text-carbon-textMuted"> · {ratio.toFixed(2)}</span>}
+        {ratio !== null && <span className="text-stone-textMuted"> · {ratio.toFixed(2)}</span>}
       </span>
     </div>
   );
@@ -115,8 +115,8 @@ export function GlyphSheet() {
   return (
     <div className={PAGE_SHELL}>
       <div>
-        <h1 className="text-title font-semibold text-carbon-text">Glyph sheet</h1>
-        <p className="mt-1 max-w-3xl text-sm text-carbon-textMuted">
+        <h1 className="text-title font-semibold text-stone-text">Glyph sheet</h1>
+        <p className="mt-1 max-w-3xl text-sm text-stone-textMuted">
           {rows.length} glyphs at their real 20px size. The percentage is how much of its own
           viewBox each drawing fills, measured here rather than taken from the generator. An
           outlier is a glyph that will look the wrong size beside its neighbours, and the
@@ -131,7 +131,7 @@ export function GlyphSheet() {
 
       <div
         className={`grid gap-3 rounded-card p-3 ${
-          dark ? "bg-carbon-background text-carbon-text" : "bg-white text-black"
+          dark ? "bg-stone-ground text-stone-text" : "bg-white text-black"
         }`}
         style={{ gridTemplateColumns: "repeat(auto-fill, minmax(7rem, 1fr))" }}
       >

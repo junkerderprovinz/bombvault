@@ -70,7 +70,7 @@ export function ZFSSnapshotRow({
         disabled={busy}
         shakeNonce={shake}
       />
-      <p className="flex flex-wrap items-center justify-end gap-x-2 gap-y-1 text-xs text-carbon-textMuted">
+      <p className="flex flex-wrap items-center justify-end gap-x-2 gap-y-1 text-xs text-stone-textMuted">
         {own ? t("update.ownChoice") : t("update.followsSchedule")}
         {own && (
           <Button

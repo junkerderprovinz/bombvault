@@ -81,12 +81,12 @@ export function usePhraseEntry({ id, label, tip, bare = false, busy, onPair, t }
     <div className="flex flex-col gap-2" data-testid={id}>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         {!bare && (
-          <label htmlFor={id} className="inline-flex items-center gap-1.5 text-subline font-medium text-carbon-text">
+          <label htmlFor={id} className="inline-flex items-center gap-1.5 text-subline font-medium text-stone-text">
             {label}
             <InfoBubble tip={tip} />
           </label>
         )}
-        <span className={`ms-auto text-xs tabular-nums ${complete ? "text-statusOk" : "text-carbon-textMuted"}`} aria-live="polite">
+        <span className={`ms-auto text-xs tabular-nums ${complete ? "text-statusOk" : "text-stone-textMuted"}`} aria-live="polite">
           {t("pairing.wordCount").replace("{n}", String(words.length))}
         </span>
       </div>
@@ -105,7 +105,7 @@ export function usePhraseEntry({ id, label, tip, bare = false, busy, onPair, t }
         aria-label={bare ? label : undefined}
         aria-invalid={problem ? true : undefined}
         placeholder={t("pairing.enterPlaceholder")}
-        className="min-h-16 resize-y rounded-control bg-carbon-surface2 px-3 py-2.5 font-mono text-subline leading-normal text-carbon-text placeholder:font-sans placeholder:text-fieldPlaceholder glim-field-focus"
+        className="min-h-16 resize-y rounded-control bg-stone-surface2 px-3 py-2.5 font-mono text-subline leading-normal text-stone-text placeholder:font-sans placeholder:text-fieldPlaceholder glim-field-focus"
       />
       <WordSlots words={words} unknown={unknown} />
       <p role="alert" className="text-subline text-statusFail empty:hidden">

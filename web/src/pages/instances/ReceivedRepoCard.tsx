@@ -81,13 +81,13 @@ function InventoryPanel({ repo, t }: { repo: ReceivedRepoStatus; t: T }) {
   }, [repo.id, t]);
 
   if (loading) {
-    return <p className="py-3 text-xs text-carbon-textMuted">{t("receiver.inventoryLoading")}</p>;
+    return <p className="py-3 text-xs text-stone-textMuted">{t("receiver.inventoryLoading")}</p>;
   }
   if (error) {
     return <p className="py-3 text-xs text-statusFail wrap-break-word">{error}</p>;
   }
   if (!inv || inv.sources.length === 0) {
-    return <p className="py-3 text-xs text-carbon-textMuted">{t("receiver.inventoryEmpty")}</p>;
+    return <p className="py-3 text-xs text-stone-textMuted">{t("receiver.inventoryEmpty")}</p>;
   }
 
   // Four columns do not fit a phone's card, and a table that scrolls sideways
@@ -108,7 +108,7 @@ function InventoryPanel({ repo, t }: { repo: ReceivedRepoStatus; t: T }) {
               label={r.host ? `${r.name} · ${r.host}` : r.name}
               note={
                 <>
-                  <span className="text-carbon-textSub">
+                  <span className="text-stone-textSub">
                     {t("receiver.snapshotsCount", r.snapshotCount)} · <span className="font-mono">{humanBytes(r.totalSize)}</span>
                   </span>
                   <span>
@@ -127,7 +127,7 @@ function InventoryPanel({ repo, t }: { repo: ReceivedRepoStatus; t: T }) {
     <div className="mt-2 overflow-x-auto">
       <table className="w-full text-xs">
         <thead>
-          <tr className="text-carbon-textMuted text-start">
+          <tr className="text-stone-textMuted text-start">
             <th className="font-medium py-1.5 pe-3">{t("receiver.colSource")}</th>
             <th className="font-medium py-1.5 pe-3 text-end">{t("receiver.colSnapshots")}</th>
             <th className="font-medium py-1.5 pe-3">{t("receiver.colLastReceived")}</th>
@@ -136,22 +136,22 @@ function InventoryPanel({ repo, t }: { repo: ReceivedRepoStatus; t: T }) {
         </thead>
         <tbody>
           {inv.sources.map((s, i) => (
-            <tr key={`${s.host}/${s.item}/${i}`} className="border-t border-carbon-border">
-              <td className="py-1.5 pe-3 text-carbon-text">
+            <tr key={`${s.host}/${s.item}/${i}`} className="border-t border-stone-border">
+              <td className="py-1.5 pe-3 text-stone-text">
                 <span className="font-medium">{itemLabel(s.item, t)}</span>
-                {s.host && <span className="text-carbon-textMuted"> · {s.host}</span>}
+                {s.host && <span className="text-stone-textMuted"> · {s.host}</span>}
               </td>
-              <td className="py-1.5 pe-3 text-end text-carbon-textSub font-mono">{s.snapshotCount}</td>
-              <td className="py-1.5 pe-3 text-carbon-textSub">{fmtReceived(s.lastReceived, t)}</td>
-              <td className="py-1.5 text-end text-carbon-textSub font-mono">{humanBytes(s.totalSize)}</td>
+              <td className="py-1.5 pe-3 text-end text-stone-textSub font-mono">{s.snapshotCount}</td>
+              <td className="py-1.5 pe-3 text-stone-textSub">{fmtReceived(s.lastReceived, t)}</td>
+              <td className="py-1.5 text-end text-stone-textSub font-mono">{humanBytes(s.totalSize)}</td>
             </tr>
           ))}
         </tbody>
         <tfoot>
-          <tr className="border-t border-carbon-border text-carbon-text">
+          <tr className="border-t border-stone-border text-stone-text">
             <td className="py-1.5 pe-3 font-medium">{t("receiver.total")}</td>
             <td className="py-1.5 pe-3 text-end font-mono">{inv.snapshotCount}</td>
-            <td className="py-1.5 pe-3 text-carbon-textSub">{fmtReceived(inv.lastReceived, t)}</td>
+            <td className="py-1.5 pe-3 text-stone-textSub">{fmtReceived(inv.lastReceived, t)}</td>
             <td className="py-1.5 text-end font-mono">{humanBytes(inv.totalSize)}</td>
           </tr>
         </tfoot>
@@ -245,12 +245,12 @@ export function ReceivedRepoCard({
       style={{ ...hueVars(index), "--row-i": String(index) } as CSSProperties}
       // No glim-active: a check is a quick request, not a
       // tracked backup or restore job.
-      className="relative overflow-hidden bg-carbon-background rounded-card p-4 flex flex-col gap-3 glim-hue glim-stagger-row"
+      className="relative overflow-hidden bg-stone-ground rounded-card p-4 flex flex-col gap-3 glim-hue glim-stagger-row"
     >
       <div className="flex items-start gap-3 flex-wrap">
         <div className="flex-1 min-w-0 max-md:basis-full">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="font-semibold text-carbon-text text-sm truncate max-md:whitespace-normal max-md:wrap-break-word">{repo.name}</span>
+            <span className="font-semibold text-stone-text text-sm truncate max-md:whitespace-normal max-md:wrap-break-word">{repo.name}</span>
             {!repo.enabled && <Badge tone="neutral">{t("receiver.monitoringOff")}</Badge>}
             {repo.enabled &&
               (repo.reachable ? (
@@ -266,20 +266,20 @@ export function ReceivedRepoCard({
               </Badge>
             )}
           </div>
-          <p dir="ltr" className="mt-1 text-xs font-mono text-carbon-textMuted truncate text-start max-md:whitespace-normal max-md:break-all">{repo.repo}</p>
+          <p dir="ltr" className="mt-1 text-xs font-mono text-stone-textMuted truncate text-start max-md:whitespace-normal max-md:break-all">{repo.repo}</p>
         </div>
 
         <div className="text-end shrink-0 max-md:text-start">
-          <p className="text-xs text-carbon-textMuted">{t("receiver.lastReceived")}</p>
-          <p className="text-xs text-carbon-textSub">{fmtReceived(repo.lastReceived, t)}</p>
-          <p className="text-xs text-carbon-textMuted mt-0.5">
+          <p className="text-xs text-stone-textMuted">{t("receiver.lastReceived")}</p>
+          <p className="text-xs text-stone-textSub">{fmtReceived(repo.lastReceived, t)}</p>
+          <p className="text-xs text-stone-textMuted mt-0.5">
             {t("receiver.snapshotsCount", repo.snapshotCount)}
           </p>
         </div>
       </div>
 
       {repo.lastCheckAt > 0 && (
-        <p className="text-xs text-carbon-textMuted">
+        <p className="text-xs text-stone-textMuted">
           {t("receiver.lastChecked").replace("{time}", relativeTime(t, repo.lastCheckAt))}
           {repo.lastCheckOk === false && repo.lastCheckError && (
             <span className="text-statusFail"> · {repo.lastCheckError}</span>
@@ -291,7 +291,7 @@ export function ReceivedRepoCard({
           APP_KEY, which is the first wall anyone debugging a failed check from
           a shell on this box runs into. */}
       {repo.lastCheckOk === false && (
-        <p className="text-xs text-carbon-textSub wrap-break-word">{t("receiver.checkFailedHelp")}</p>
+        <p className="text-xs text-stone-textSub wrap-break-word">{t("receiver.checkFailedHelp")}</p>
       )}
 
       <div className="flex flex-wrap items-center justify-end gap-2">
@@ -450,7 +450,7 @@ export function ReceiverDialog({
   }
 
   const inputCls =
-    "rounded-control bg-carbon-surface2 text-carbon-text text-sm px-3 py-1.5 glim-field-focus";
+    "rounded-control bg-stone-surface2 text-stone-text text-sm px-3 py-1.5 glim-field-focus";
 
   return (
     <InstanceWindow
@@ -554,7 +554,7 @@ export function ReceiverDialog({
         </SettingRow>
 
         <div className="flex flex-col items-start gap-1.5 py-3 last:pb-0">
-          <span className="flex items-center gap-1.5 text-sm text-carbon-text">
+          <span className="flex items-center gap-1.5 text-sm text-stone-text">
             {t("receiver.checkCadence")}
             <InfoBubble tip={t("receiver.checkCadenceTip")} />
           </span>

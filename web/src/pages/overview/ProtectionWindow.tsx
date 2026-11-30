@@ -42,21 +42,21 @@ function CheckLine({ line, t }: { line: Line; t: T }) {
   const body = (
     <>
       <span aria-hidden="true" className={`h-2 w-2 flex-none rounded-full ${TONE_DOT[line.tone]}`} />
-      <span className="min-w-0 flex-1 text-sm text-carbon-text">{line.say}</span>
+      <span className="min-w-0 flex-1 text-sm text-stone-text">{line.say}</span>
       {line.at > 0 && (
-        <span className="flex-none text-xs tabular-nums text-carbon-textMuted" title={formatTs(line.at)}>
+        <span className="flex-none text-xs tabular-nums text-stone-textMuted" title={formatTs(line.at)}>
           {relativeTime(t, line.at)}
         </span>
       )}
     </>
   );
-  const row = "flex items-center gap-3 border-t border-carbon-border px-1.5 py-2.5 first:border-t-0";
+  const row = "flex items-center gap-3 border-t border-stone-border px-1.5 py-2.5 first:border-t-0";
   if (!line.fix) return <li className={row}>{body}</li>;
   return (
-    <li className="border-t border-carbon-border first:border-t-0">
+    <li className="border-t border-stone-border first:border-t-0">
       <Link to={line.fix} replace className="flex items-center gap-3 rounded-control px-1.5 py-2.5 hover:bg-hover">
         {body}
-        <span className="inline-flex flex-none text-carbon-textMuted">
+        <span className="inline-flex flex-none text-stone-textMuted">
           <IconForward />
         </span>
       </Link>
@@ -70,11 +70,11 @@ function EntryRow({ item, t }: { item: BackupItem; t: T }) {
   const [tone, label] = state === "pending" ? (["neutral", waitingLabel(item)] as const) : ENTRY_STATE[state];
   const why = sentence(item.effectiveSchedule, KIND_SCHEDULE_LABEL[item.kind]);
   return (
-    <li className="border-t border-carbon-border first:border-t-0">
+    <li className="border-t border-stone-border first:border-t-0">
       <Link to={entryTarget(item)} replace className="flex items-center gap-3 rounded-control px-1.5 py-2.5 hover:bg-hover">
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="truncate text-sm font-semibold text-carbon-text">{entryName(item, t)}</span>
-          {why && <span className="text-xs text-carbon-textMuted">{why.text}</span>}
+          <span className="truncate text-sm font-semibold text-stone-text">{entryName(item, t)}</span>
+          {why && <span className="text-xs text-stone-textMuted">{why.text}</span>}
         </span>
         <Badge tone={tone}>{t(label)}</Badge>
       </Link>
@@ -147,7 +147,7 @@ export function ProtectionWindow({
       }
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-sm text-carbon-textSub">{t("dashboard.protectionTitle")}</span>
+        <span className="text-sm text-stone-textSub">{t("dashboard.protectionTitle")}</span>
         <Badge tone={VERDICT_BADGE[section.tone]}>{t(verdictOf(section))}</Badge>
       </div>
 
@@ -199,7 +199,7 @@ export function ProtectionWindow({
 
       {tally.entries.length > 0 && (
         <div className="flex flex-col gap-1">
-          <h3 className="text-xs font-medium uppercase tracking-wider text-carbon-textMuted">{t("overview.protection.entries")}</h3>
+          <h3 className="text-xs font-medium uppercase tracking-wider text-stone-textMuted">{t("overview.protection.entries")}</h3>
           <ul className="flex flex-col">
             {tally.entries.map((item) => (
               <EntryRow key={`${item.kind}:${item.key}`} item={item} t={t} />

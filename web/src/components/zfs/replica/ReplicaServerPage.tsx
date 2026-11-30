@@ -42,7 +42,7 @@ function EntryRow({ itemId, dataset }: { itemId: string; dataset: string }) {
         </bdi>
       }
       glyph={
-        <span className="text-carbon-textSub" aria-hidden="true">
+        <span className="text-stone-textSub" aria-hidden="true">
           <IconZFS />
         </span>
       }
@@ -164,12 +164,12 @@ export function ReplicaServerPage({ serverId, onBack }: { serverId: string; onBa
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-start gap-3 flex-wrap">
-        <span className="mt-0.5 text-carbon-textSub" aria-hidden="true">
+        <span className="mt-0.5 text-stone-textSub" aria-hidden="true">
           <IconZFS />
         </span>
         <div className="flex-1 min-w-0 flex flex-col">
-          <span className="font-semibold text-carbon-text">{server.name}</span>
-          <span className="text-xs text-carbon-textMuted">
+          <span className="font-semibold text-stone-text">{server.name}</span>
+          <span className="text-xs text-stone-textMuted">
             {t("zfs.replica.servers.title")}
             {" · "}
             {users.length > 0
@@ -178,7 +178,7 @@ export function ReplicaServerPage({ serverId, onBack }: { serverId: string; onBa
           </span>
         </div>
         {server.enabled ? (
-          <span className="glim-num text-xs text-carbon-textSub">{serverFree(t, server)}</span>
+          <span className="glim-num text-xs text-stone-textSub">{serverFree(t, server)}</span>
         ) : (
           <Badge tone="neutral">{t("zfs.replica.servers.off")}</Badge>
         )}
@@ -187,7 +187,7 @@ export function ReplicaServerPage({ serverId, onBack }: { serverId: string; onBa
       <SubCard title={t("zfs.replica.server.connection")}>
         <Rows>
           <SettingRow label={t("zfs.replica.server.address")}>
-            <span dir="ltr" className="font-mono text-xs text-carbon-text">{`${server.user}@${server.host}:${server.port}`}</span>
+            <span dir="ltr" className="font-mono text-xs text-stone-text">{`${server.user}@${server.host}:${server.port}`}</span>
           </SettingRow>
           <SettingRow
             label={t("zfs.replica.server.root")}
@@ -198,7 +198,7 @@ export function ReplicaServerPage({ serverId, onBack }: { serverId: string; onBa
               </bdi>
             }
           >
-            <span dir="ltr" className="font-mono text-xs text-carbon-text">{server.root}</span>
+            <span dir="ltr" className="font-mono text-xs text-stone-text">{server.root}</span>
           </SettingRow>
           <SettingRow label={t("zfs.replica.server.enabled")} hint={t("zfs.replica.server.enabledHint")}>
             <Toggle
@@ -244,7 +244,7 @@ export function ReplicaServerPage({ serverId, onBack }: { serverId: string; onBa
 
       <SubCard title={t("zfs.replica.server.entries")}>
         {users.length === 0 ? (
-          <p className="text-xs text-carbon-textMuted">{t("zfs.replica.server.entriesEmpty")}</p>
+          <p className="text-xs text-stone-textMuted">{t("zfs.replica.server.entriesEmpty")}</p>
         ) : (
           <Rows as="ul" label={t("zfs.replica.server.entries")}>
             {users.map((u) => (

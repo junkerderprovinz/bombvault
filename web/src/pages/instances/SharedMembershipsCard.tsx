@@ -63,24 +63,24 @@ export function SharedMembershipsCard({ shared, hueIndex }: { shared: SharedRepo
             key={m.ownerId}
             data-membership={m.ownerId}
             aria-label={m.ownerName}
-            className="flex flex-col gap-3 rounded-card bg-carbon-background p-3 md:p-4"
+            className="flex flex-col gap-3 rounded-card bg-stone-ground p-3 md:p-4"
           >
             <div className="flex flex-wrap items-center gap-2">
-              <span className="min-w-0 text-sm font-semibold text-carbon-text wrap-anywhere">
+              <span className="min-w-0 text-sm font-semibold text-stone-text wrap-anywhere">
                 {named("shared.offer.tile", m.ownerName)}
               </span>
               <Badge tone={state.tone}>{t(state.label)}</Badge>
             </div>
-            {state.note && <p className="text-xs text-carbon-textSub">{named(state.note, m.ownerName)}</p>}
+            {state.note && <p className="text-xs text-stone-textSub">{named(state.note, m.ownerName)}</p>}
             {m.move && (
               <div className="flex flex-col gap-1">
                 <p className="text-sm text-statusWarn">{named("shared.member.moveHeld", m.move.holder)}</p>
-                <p className="text-xs text-carbon-textSub wrap-break-word">{m.move.reason}</p>
+                <p className="text-xs text-stone-textSub wrap-break-word">{m.move.reason}</p>
               </div>
             )}
             {m.state === "joined" && (
               <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                <p className="min-w-0 flex-[1_1_16rem] text-sm text-carbon-text">{t("shared.member.switchOn")}</p>
+                <p className="min-w-0 flex-[1_1_16rem] text-sm text-stone-text">{t("shared.member.switchOn")}</p>
                 <Button
                   label={t("shared.member.openStorage")}
                   labelKey="shared.member.openStorage"
@@ -98,24 +98,24 @@ export function SharedMembershipsCard({ shared, hueIndex }: { shared: SharedRepo
             <Rows>
               {m.repo && (
                 <SettingRow label={t("receiver.server.address")}>
-                  <bdi dir="ltr" className="font-mono text-xs text-carbon-text break-all text-start">
+                  <bdi dir="ltr" className="font-mono text-xs text-stone-text break-all text-start">
                     {m.repo}
                   </bdi>
                 </SettingRow>
               )}
               {m.move?.repo && (
                 <SettingRow label={t("shared.member.moveAddress")}>
-                  <bdi dir="ltr" className="font-mono text-xs text-carbon-text break-all text-start">
+                  <bdi dir="ltr" className="font-mono text-xs text-stone-text break-all text-start">
                     {m.move.repo}
                   </bdi>
                 </SettingRow>
               )}
               <SettingRow label={t("shared.member.prunes")}>
-                <span className="text-sm text-carbon-text text-end">{named("shared.member.prunesValue", m.ownerName)}</span>
+                <span className="text-sm text-stone-text text-end">{named("shared.member.prunesValue", m.ownerName)}</span>
               </SettingRow>
               {m.state === "joined" && (
                 <SettingRow label={t("shared.member.window")} hint={named("shared.member.windowTip", m.ownerName)}>
-                  <span className="text-sm text-carbon-text text-end">
+                  <span className="text-sm text-stone-text text-end">
                     {m.nextWindow ? formatTs(m.nextWindow) : t("shared.member.windowUnknown")}
                   </span>
                 </SettingRow>
@@ -125,20 +125,20 @@ export function SharedMembershipsCard({ shared, hueIndex }: { shared: SharedRepo
                   label={t("shared.member.lastCopy")}
                   note={m.deferredAt ? <span className="text-statusWarn">{named("shared.member.copyWaited", m.ownerName)}</span> : undefined}
                 >
-                  <span className="text-sm text-carbon-text text-end">
+                  <span className="text-sm text-stone-text text-end">
                     {m.lastCopyAt ? relativeTime(t, m.lastCopyAt) : t("shared.member.noCopy")}
                   </span>
                 </SettingRow>
               )}
               <SettingRow label={t("shared.member.together")}>
-                <span className="text-sm text-carbon-text text-end wrap-anywhere">
+                <span className="text-sm text-stone-text text-end wrap-anywhere">
                   {m.together.length > 0 ? m.together.map((o) => o.name).join(", ") : t("shared.member.alone")}
                 </span>
               </SettingRow>
             </Rows>
             {inside && (
               <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-2">
-                <p className="me-auto min-w-0 flex-[1_1_16rem] text-xs text-carbon-textMuted">{t("shared.member.readable")}</p>
+                <p className="me-auto min-w-0 flex-[1_1_16rem] text-xs text-stone-textMuted">{t("shared.member.readable")}</p>
                 <Button
                   label={t("shared.member.leave")}
                   labelKey="shared.member.leave"

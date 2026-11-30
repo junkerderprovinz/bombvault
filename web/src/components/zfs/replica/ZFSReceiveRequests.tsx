@@ -19,7 +19,7 @@ import { ReplicaKeepField } from "./ReplicaKeepField";
 import { defaultRoot, examplePath, poolLabel, unixOf } from "./replicaModel";
 import { useReceiveRequests } from "./replicaStore";
 
-const FIELD = "rounded-control bg-carbon-surface2 text-carbon-text text-sm px-3 py-1.5 glim-field-focus";
+const FIELD = "rounded-control bg-stone-surface2 text-stone-text text-sm px-3 py-1.5 glim-field-focus";
 const inputCls = `${FIELD} w-72 max-w-full`;
 
 function senderOf(request: ZFSReceiveRequest): string {
@@ -61,10 +61,10 @@ function Members({ members }: { members: string[] }) {
   const { t } = useT();
   return (
     <div className="flex flex-col gap-1">
-      <span className="text-xs text-carbon-textSub">{t("zfs.replica.members")}</span>
+      <span className="text-xs text-stone-textSub">{t("zfs.replica.members")}</span>
       <ul aria-label={t("zfs.replica.members")} className="flex flex-col gap-0.5">
         {members.map((m) => (
-          <li key={m} dir="ltr" className="font-mono text-xs text-carbon-text text-start wrap-anywhere">
+          <li key={m} dir="ltr" className="font-mono text-xs text-stone-text text-start wrap-anywhere">
             {m}
           </li>
         ))}
@@ -125,13 +125,13 @@ function AskedRequest({
   }
 
   return (
-    <div className="flex flex-col gap-3 rounded-card bg-carbon-background p-3">
+    <div className="flex flex-col gap-3 rounded-card bg-stone-ground p-3">
       <div className="flex flex-col gap-0.5">
-        <span className="flex items-center gap-1.5 text-sm font-semibold text-carbon-text">
+        <span className="flex items-center gap-1.5 text-sm font-semibold text-stone-text">
           {t("zfs.receive.asked").replaceAll("{peer}", () => sender).replaceAll("{name}", () => request.item)}
           <InfoBubble tip={t("zfs.receive.askedHint").replaceAll("{peer}", () => sender)} />
         </span>
-        <span className="text-xs text-carbon-textMuted">
+        <span className="text-xs text-stone-textMuted">
           {t("zfs.receive.askedAt").replace("{when}", () => relativeTime(t, unixOf(request.askedAt)))}
         </span>
       </div>
@@ -167,7 +167,7 @@ function AskedRequest({
         </SettingRow>
       </Rows>
       {shownRoot.trim() && (
-        <span className="text-caption text-carbon-textMuted">
+        <span className="text-caption text-stone-textMuted">
           <bdi dir="ltr">
             {t("zfs.replica.server.example").replace("{path}", () =>
               examplePath(shownRoot.trim(), request.sourceServer, request.members[0] ?? request.item),
@@ -249,17 +249,17 @@ function ReceiveSlot({ request, onChanged }: { request: ZFSReceiveRequest; onCha
     : t("zfs.receive.nothingYet");
 
   return (
-    <li className="flex flex-col gap-3 rounded-card bg-carbon-background p-3">
+    <li className="flex flex-col gap-3 rounded-card bg-stone-ground p-3">
       <div className="flex items-start gap-3 flex-wrap">
         <div className="flex-1 min-w-0 flex flex-col gap-0.5">
-          <span className="flex items-center gap-1.5 text-sm text-carbon-text">
+          <span className="flex items-center gap-1.5 text-sm text-stone-text">
             {t("zfs.receive.allowed").replaceAll("{peer}", () => sender).replaceAll("{name}", () => request.item)}
             <InfoBubble tip={t("zfs.receive.allowedHint").replaceAll("{peer}", () => sender)} />
           </span>
-          <bdi dir="ltr" className="font-mono text-caption text-carbon-textMuted text-start wrap-anywhere">
+          <bdi dir="ltr" className="font-mono text-caption text-stone-textMuted text-start wrap-anywhere">
             {`${request.root}/${request.sourceServer}`}
           </bdi>
-          <span className="text-xs text-carbon-textMuted">
+          <span className="text-xs text-stone-textMuted">
             <span className="glim-num">{received}</span>
             {" · "}
             {t("zfs.receive.allowedAt").replace("{when}", () => relativeTime(t, unixOf(request.decidedAt)))}

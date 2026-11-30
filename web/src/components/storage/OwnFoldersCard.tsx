@@ -93,7 +93,7 @@ export function OwnFoldersCard({ location, hueIndex }: { location: StorageLocati
           })}
         </Rows>
       ) : (
-        <p className="text-sm text-carbon-textSub">{t("own.cardNone")}</p>
+        <p className="text-sm text-stone-textSub">{t("own.cardNone")}</p>
       )}
       {moving && <OwnFolderWindow domains={moving.domains} target={moving.target} onClose={() => setMoving(null)} />}
     </Card>

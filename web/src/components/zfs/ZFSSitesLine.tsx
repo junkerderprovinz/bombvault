@@ -12,7 +12,7 @@ export function ZFSSitesLine({ item }: { item: Pick<ZFSDatasetView, "sites" | "r
     <p className="text-xs">
       {zfsObservedLine(t, item).map((line, i) => (
         <Fragment key={i}>
-          {i > 0 && <span className="text-carbon-textMuted"> · </span>}
+          {i > 0 && <span className="text-stone-textMuted"> · </span>}
           <span className={STATUS_TONE_CLASS[line.tone]}>{line.text}</span>
         </Fragment>
       ))}

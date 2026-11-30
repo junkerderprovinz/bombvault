@@ -63,9 +63,9 @@ export function DedupScene({ id, read, added }: { id: string; read: number; adde
           height="76"
           rx="12"
           strokeDasharray="3 5"
-          className="fill-carbon-surface2 stroke-carbon-textMuted/40"
+          className="fill-stone-surface2 stroke-stone-textMuted/40"
         />
-        <text x="256" y="56" textAnchor="end" fontSize="9" className="fill-carbon-textSub">
+        <text x="256" y="56" textAnchor="end" fontSize="9" className="fill-stone-textSub">
           {t("entry.settings.repository")}
         </text>
         {Array.from({ length: SLOTS }, (_, k) => {
@@ -82,7 +82,7 @@ export function DedupScene({ id, read, added }: { id: string; read: number; adde
                     height={SIZE - 2}
                     rx="4"
                     strokeDasharray="3 3"
-                    className="fill-none stroke-carbon-textMuted/60"
+                    className="fill-none stroke-stone-textMuted/60"
                   />
                   <rect x={x} y={y} width={SIZE} height={SIZE} rx="5" style={turn} className="glim-block-land fill-accent" />
                 </>
@@ -94,7 +94,7 @@ export function DedupScene({ id, read, added }: { id: string; read: number; adde
                   height={SIZE}
                   rx="5"
                   style={turn}
-                  className={`glim-block-swell fill-carbon-textMuted ${LINKED[k % LINKED.length]}`}
+                  className={`glim-block-swell fill-stone-textMuted ${LINKED[k % LINKED.length]}`}
                 />
               )}
               <rect
@@ -105,19 +105,19 @@ export function DedupScene({ id, read, added }: { id: string; read: number; adde
                 rx="5"
                 opacity="0"
                 style={turn}
-                className={`glim-block-fall ${NEW.has(k) ? "fill-accent" : "fill-carbon-textMuted"}`}
+                className={`glim-block-fall ${NEW.has(k) ? "fill-accent" : "fill-stone-textMuted"}`}
               />
             </g>
           );
         })}
       </svg>
       <div className="flex flex-col items-center gap-1 text-center">
-        <b className="text-sm font-semibold tabular-nums text-carbon-text">
+        <b className="text-sm font-semibold tabular-nums text-stone-text">
           {t("entry.dedup.figures").replace("{read}", humanBytes(read)).replace("{added}", humanBytes(added))}
         </b>
-        <span className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-carbon-textMuted">
+        <span className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-stone-textMuted">
           <span className="inline-flex items-center gap-1.5">
-            <i aria-hidden="true" className="inline-block h-2 w-2 rounded-xs bg-carbon-textMuted opacity-70" />
+            <i aria-hidden="true" className="inline-block h-2 w-2 rounded-xs bg-stone-textMuted opacity-70" />
             {t("entry.dedup.linked")}
           </span>
           <span className="inline-flex items-center gap-1.5">

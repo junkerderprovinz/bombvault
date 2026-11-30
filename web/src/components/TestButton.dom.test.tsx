@@ -49,7 +49,7 @@ it("drops a pass when an input it tested changes", async () => {
   expect(screen.getByRole("button", { name: en["verdict.connected"] })).toBeTruthy();
   fireEvent.change(screen.getByLabelText("host"), { target: { value: "tower2" } });
   const button = screen.getByRole("button", { name: "Test connection" });
-  expect(button.className).not.toContain("bg-statusOkSolid");
+  expect(button.className).not.toContain("bg-statusOkWash");
 });
 
 it("drops a failure and its reason when an input changes", async () => {

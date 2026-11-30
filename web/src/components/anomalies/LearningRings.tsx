@@ -50,12 +50,12 @@ function Ring({ item, t, onOpen }: { item: AnomalyItem; t: TranslateAnomaly; onO
         {...tooltip.handlers}
         onClick={onOpen}
         className={`flex min-h-11 min-w-0 flex-1 flex-col items-center gap-1.5 rounded-control px-1 pb-2 pt-2.5 hover:bg-hover ${
-          item.scheduled ? "text-carbon-text" : "text-carbon-textMuted"
+          item.scheduled ? "text-stone-text" : "text-stone-textMuted"
         }`}
       >
         <span
           className={`relative flex h-[54px] w-[54px] items-center justify-center [&>svg:last-child]:h-5 [&>svg:last-child]:w-5 ${
-            item.scheduled ? "text-carbon-textSub" : "text-carbon-textMuted"
+            item.scheduled ? "text-stone-textSub" : "text-stone-textMuted"
           }`}
         >
           {/* A circle's stroke starts at three o'clock; the turn puts the first
@@ -77,7 +77,7 @@ function Ring({ item, t, onOpen }: { item: AnomalyItem; t: TranslateAnomaly; onO
                   strokeDasharray={`${(PART - GAP).toFixed(2)} ${ROUND.toFixed(2)}`}
                   strokeDashoffset={(-(i * PART + GAP / 2)).toFixed(2)}
                   style={grows ? ({ "--ring-i": i - grown.from } as CSSProperties) : undefined}
-                  className={`${i < lit ? (done ? "stroke-statusOkSolid" : "stroke-accent") : "stroke-carbon-surface3"}${
+                  className={`${i < lit ? (done ? "stroke-statusOkSolid" : "stroke-accent") : "stroke-stone-surface3"}${
                     grows ? " glim-ring-grow" : ""
                   }`}
                 />
@@ -109,7 +109,7 @@ export function LearningRings({
           <Ring key={item.targetId} item={item} t={t} onOpen={() => onOpen(item)} />
         ))}
       </ul>
-      <p className="flex flex-wrap justify-end gap-x-4 gap-y-1 text-xs text-carbon-textMuted">
+      <p className="flex flex-wrap justify-end gap-x-4 gap-y-1 text-xs text-stone-textMuted">
         <span className="inline-flex items-center gap-1.5">
           <i aria-hidden="true" className="h-2.5 w-2.5 rounded-full shadow-[inset_0_0_0_2.5px_var(--accent)]" />
           {t("anomaly.learn.learning")}

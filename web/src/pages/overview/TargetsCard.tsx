@@ -39,7 +39,7 @@ function Forecast({ location, t }: { location: StorageLocation; t: T }) {
   ].filter(Boolean);
   if (parts.length === 0) return null;
   return (
-    <span className="text-xs text-carbon-textMuted">
+    <span className="text-xs text-stone-textMuted">
       {parts.map((part, i) => (
         <Fragment key={i}>
           {i > 0 && " · "}
@@ -56,7 +56,7 @@ function LocationRow({ location, t }: { location: StorageLocation; t: T }) {
   return (
     <li
       data-testid="target-row"
-      className="relative -mx-2 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-control border-t border-carbon-border px-2 py-3 first:border-t-0 hover:bg-hover"
+      className="relative -mx-2 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-control border-t border-stone-border px-2 py-3 first:border-t-0 hover:bg-hover"
     >
       <LocationMark location={location} />
       <div className="flex min-w-0 flex-1 basis-40 flex-col gap-0.5">
@@ -64,7 +64,7 @@ function LocationRow({ location, t }: { location: StorageLocation; t: T }) {
             the location while a screen reader still hears one named link. */}
         <Link
           to={route}
-          className="truncate text-sm font-semibold text-carbon-text after:absolute after:inset-0 after:rounded-control focus-visible:outline-none focus-visible:after:outline-solid focus-visible:after:outline-2 focus-visible:after:outline-(--focus-ring)"
+          className="truncate text-sm font-semibold text-stone-text after:absolute after:inset-0 after:rounded-control focus-visible:outline-none focus-visible:after:outline-solid focus-visible:after:outline-2 focus-visible:after:outline-(--focus-ring)"
         >
           {location.name}
         </Link>
@@ -101,9 +101,9 @@ export function TargetsCard({ t, list, hueIndex }: { t: T; list: StorageLocation
         // so it must not look like an empty one.
         <p className="text-sm text-statusWarn">{t("storage.loadFailed")}</p>
       ) : !loaded ? (
-        <p className="text-sm text-carbon-textSub">{t("dashboard.checking")}</p>
+        <p className="text-sm text-stone-textSub">{t("dashboard.checking")}</p>
       ) : locations.length === 0 ? (
-        <p className="text-sm text-carbon-textMuted">{t("storage.empty")}</p>
+        <p className="text-sm text-stone-textMuted">{t("storage.empty")}</p>
       ) : (
         <ul className="flex flex-col glim-content-fade">
           {locations.map((location) => (

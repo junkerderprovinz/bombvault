@@ -15,7 +15,7 @@ export function PlaceChecks({ timeline }: { timeline: TimelineState }) {
   return (
     <ul className="flex flex-col gap-1.5">
       {open.map((p) => (
-        <li key={p.place} className="flex flex-wrap items-center gap-2 text-xs text-carbon-textMuted">
+        <li key={p.place} className="flex flex-wrap items-center gap-2 text-xs text-stone-textMuted">
           <span className="min-w-0 wrap-anywhere">
             {t(p.state === "unreadable" ? "timeline.unreadable" : "timeline.unchecked").replace("{place}", () => labelOf(p.place))}
           </span>

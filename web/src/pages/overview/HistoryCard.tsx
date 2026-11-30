@@ -42,9 +42,9 @@ function RunReasonLine({ t, run }: { t: T; run: Run }) {
   if (!run.error) return null;
   let tone: string;
   if (run.status === "failed") tone = "text-statusFail";
-  else if (run.status === "skipped") tone = "text-carbon-textMuted";
+  else if (run.status === "skipped") tone = "text-stone-textMuted";
   else if (run.status === "deferred") tone = "text-statusWarn";
-  else if (run.status === "success") tone = isWarningNote(run.error) ? "text-statusWarn" : "text-carbon-textMuted";
+  else if (run.status === "success") tone = isWarningNote(run.error) ? "text-statusWarn" : "text-stone-textMuted";
   else return null;
   const replicaSentence = run.status === "failed" ? replicaRunSentence(t, run) : null;
   if (replicaSentence) {
@@ -88,8 +88,8 @@ function RunRow({
           .replace("{end}", formatClockTime(run.finishedAt, false))} · ${formatDuration(run.finishedAt - run.startedAt)}`;
   const result = RESULT[run.status];
   return (
-    <li className="relative flex items-center gap-3 rounded-control border-t border-carbon-border px-1.5 py-2.5 first:border-t-0 hover:bg-hover">
-      <span aria-hidden="true" className={`h-2 w-2 flex-none rounded-full ${DOT[run.status] ?? "bg-carbon-surface3"}`} />
+    <li className="relative flex items-center gap-3 rounded-control border-t border-stone-border px-1.5 py-2.5 first:border-t-0 hover:bg-hover">
+      <span aria-hidden="true" className={`h-2 w-2 flex-none rounded-full ${DOT[run.status] ?? "bg-stone-surface3"}`} />
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-sm">
           {/* The button's box is stretched over the row, so the whole row
@@ -97,16 +97,16 @@ function RunRow({
           <button
             type="button"
             onClick={onOpen}
-            className="min-w-0 truncate text-start font-semibold text-carbon-text after:absolute after:inset-0 after:rounded-control focus-visible:outline-none focus-visible:after:outline-solid focus-visible:after:outline-2 focus-visible:after:outline-(--focus-ring)"
+            className="min-w-0 truncate text-start font-semibold text-stone-text after:absolute after:inset-0 after:rounded-control focus-visible:outline-none focus-visible:after:outline-solid focus-visible:after:outline-2 focus-visible:after:outline-(--focus-ring)"
           >
             {target}
           </button>
-          <span className="text-carbon-textMuted">{kind}</span>
+          <span className="text-stone-textMuted">{kind}</span>
           <span className="relative z-10">
             <RunAnomalyBadge findings={anomalies} t={t} />
           </span>
         </div>
-        <span dir="ltr" className="text-xs tabular-nums text-carbon-textMuted text-start">
+        <span dir="ltr" className="text-xs tabular-nums text-stone-textMuted text-start">
           {span}
         </span>
         <RunReasonLine t={t} run={run} />
@@ -119,7 +119,7 @@ function RunRow({
       </div>
       <div className="flex flex-none items-center gap-3 max-md:flex-col max-md:items-end max-md:gap-1">
         <Badge tone={statusTone(run.status)}>{result ? t(result) : statusLabel(run.status, t)}</Badge>
-        <span className="text-xs tabular-nums text-carbon-textMuted">{formatRecent(run.finishedAt ?? run.startedAt, lang)}</span>
+        <span className="text-xs tabular-nums text-stone-textMuted">{formatRecent(run.finishedAt ?? run.startedAt, lang)}</span>
       </div>
     </li>
   );
@@ -148,10 +148,10 @@ function RunList({
   const { byRunId } = useOpenAnomalies();
   const shown = day === "all" ? runs : runs.filter((run) => dayOf(run, lang) === day);
 
-  if (loading) return <p className="text-sm text-carbon-textMuted">{t("dashboard.checking")}</p>;
+  if (loading) return <p className="text-sm text-stone-textMuted">{t("dashboard.checking")}</p>;
   // A list that never arrived must not read as an empty history.
   if (failed && runs.length === 0) return <p className="text-sm text-statusFail">{t("dashboard.loadRunsFailed")}</p>;
-  if (runs.length === 0) return <p className="text-sm text-carbon-textMuted">{t("dashboard.noRuns")}</p>;
+  if (runs.length === 0) return <p className="text-sm text-stone-textMuted">{t("dashboard.noRuns")}</p>;
   return (
     <div className="flex flex-col gap-2 glim-content-fade">
       <ul className="flex max-h-[26rem] flex-col overflow-y-auto pe-1 [[data-sized]_&]:max-h-none">
@@ -220,13 +220,13 @@ export function HistoryCard({
       />
       {view === "runs" && runs.length > 0 && (
         <>
-          <span className="text-xs text-carbon-textMuted">{t("run.filterDay")}</span>
+          <span className="text-xs text-stone-textMuted">{t("run.filterDay")}</span>
           <SelectField
             value={day}
             onChange={setDay}
             label={t("run.filterDay")}
             options={[{ value: "all", label: t("run.allDays") }, ...days.map((d) => ({ value: d, label: d }))]}
-            className="rounded-control bg-carbon-surface2 px-2 py-1 text-xs text-carbon-text glim-field-focus"
+            className="rounded-control bg-stone-surface2 px-2 py-1 text-xs text-stone-text glim-field-focus"
           />
         </>
       )}

@@ -549,7 +549,7 @@ describe("Filled tab; the active bottom-bar slot is a filled accent surface, not
 
   it("fills the whole active slot with the accent and pairs every mark on it with the contrast ink", () => {
     expect(
-      bottomNav.includes('isActive || here ? "bg-accent text-accentContrast glim-active" : "text-carbon-textMuted"'),
+      bottomNav.includes('isActive || here ? "bg-accent text-accentContrast glim-active" : "text-stone-textMuted"'),
       "BottomNav.tsx's active branch no longer fills the slot. The active tab " +
         "must read as filled: bg-accent over the entire NavLink; glyph and " +
         "caption sit on the fill together; with the ink paired to that fill " +
@@ -560,7 +560,7 @@ describe("Filled tab; the active bottom-bar slot is a filled accent surface, not
     // The More trigger fills by the same idiom while a More-side route is
     // current; its own active branch must not drift back to coloured text.
     expect(
-      bottomNav.includes('moreActive ? "bg-accent text-accentContrast glim-active" : "text-carbon-textMuted"'),
+      bottomNav.includes('moreActive ? "bg-accent text-accentContrast glim-active" : "text-stone-textMuted"'),
       "BottomNav.tsx's More trigger no longer fills while its side of the " +
         "registry is current. The same filled contract applies: a filled " +
         "trigger is how this language says \"you are on one of the More " +

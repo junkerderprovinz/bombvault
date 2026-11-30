@@ -4,12 +4,12 @@ import type { KeyboardEvent, ReactNode } from "react";
  *  the accent, the way every selection in the app is marked, so it needs no
  *  dot or ring beside it. */
 export function pickSurface(on: boolean): string {
-  return on ? "glim-active bg-accent text-accentContrast hover:bg-accentHover" : "bg-carbon-surface2 text-carbon-text hover:bg-hover";
+  return on ? "glim-active bg-accent text-accentContrast hover:bg-accentHover" : "bg-stone-surface2 text-stone-text hover:bg-hover";
 }
 
 /** pickSub is the colour of the line under a tile's title, which on the accent
  *  is the accent's own ink, a little fainter. */
-export function pickSub(on: boolean, off = "text-carbon-textMuted"): string {
+export function pickSub(on: boolean, off = "text-stone-textMuted"): string {
   return on ? "opacity-80" : off;
 }
 

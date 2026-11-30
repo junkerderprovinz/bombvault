@@ -572,7 +572,7 @@ describe("per-root path count", () => {
     // The line sits inside the root treeitem's label column, so it is part of
     // the row's accessible name.
     const plex = within(screen.getByRole("treeitem", { name: /user\/appdata\/plex/ })).getByText("1 path");
-    expect(plex.className).toContain("text-carbon-textMuted");
+    expect(plex.className).toContain("text-stone-textMuted");
 
     // A fully deselected mount shows its 0.
     within(screen.getByRole("treeitem", { name: /\/media ← \/mnt\/user\/media/ })).getByText("0 paths");
@@ -783,7 +783,7 @@ describe("Reset selection, narrowing note and hint copy", () => {
     // The confirm button carries no status colour; the sentence above names
     // the consequences.
     const confirmBtn = within(dialog).getByRole("button", { name: "Confirm" });
-    expect(confirmBtn.className).not.toContain("bg-statusFailSolid");
+    expect(confirmBtn.className).not.toContain("bg-statusFailWash");
 
     // The server's state after the reset: auto-detected default, no
     // exclusions, no custom row, empty caches map.
@@ -1146,7 +1146,7 @@ describe("per-root CACHEDIR.TAG toggle", () => {
     for (const sub of [plex, gone, custom]) {
       const sw = within(sub).getByRole("switch", { name: CACHEDIR_TOGGLE_EN });
       const label = within(sub).getByText(CACHEDIR_TOGGLE_EN);
-      expect(label.className).toContain("text-carbon-textSub");
+      expect(label.className).toContain("text-stone-textSub");
       expect(label.className).toContain("text-xs");
       // The scope is explained in an InfoBubble beside the label.
       expect(within(sub).getByLabelText(CACHEDIR_SCOPE_EN)).toBeTruthy();

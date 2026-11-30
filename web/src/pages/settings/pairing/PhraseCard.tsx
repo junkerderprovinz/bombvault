@@ -78,12 +78,12 @@ function RelayDownLine({ group, onRefresh, t }: { group: GroupState; onRefresh: 
   const own = group.relay.mode === "own";
   const [before, after] = t("pairing.relayCheckProject").split("{host}");
   return (
-    <section className="flex flex-col gap-2 rounded-control bg-statusWarnBgSoft px-3 py-2.5 text-sm text-carbon-textSub">
+    <section className="flex flex-col gap-2 rounded-control bg-statusWarnBgSoft px-3 py-2.5 text-sm text-stone-textSub">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-2">
         <span className="text-statusWarn">
           <PhraseGlyph kind="warn" size={18} />
         </span>
-        <span className="font-semibold text-carbon-text">{t("relay.notConnected")}</span>
+        <span className="font-semibold text-stone-text">{t("relay.notConnected")}</span>
         <InfoBubble tip={t("pairing.relayCheckTip")} />
         <span className="ms-auto flex flex-wrap gap-2">
           <Button
@@ -102,15 +102,15 @@ function RelayDownLine({ group, onRefresh, t }: { group: GroupState; onRefresh: 
           onClose={() => setOpen(false)}
           footer={<Button label={t("common.done")} labelKey="common.done" tone="accent" onClick={() => setOpen(false)} />}
         >
-          <p className="text-sm text-carbon-textSub">{t("pairing.relayCheckLead")}</p>
-          <ul className="flex list-disc flex-col gap-1 ps-5 text-sm text-carbon-textSub">
+          <p className="text-sm text-stone-textSub">{t("pairing.relayCheckLead")}</p>
+          <ul className="flex list-disc flex-col gap-1 ps-5 text-sm text-stone-textSub">
             <li>
               {own ? (
                 t("pairing.relayCheckOwn")
               ) : (
                 <>
                   {before}
-                  <span dir="ltr" className="font-mono text-subline text-carbon-text">
+                  <span dir="ltr" className="font-mono text-subline text-stone-text">
                     {hostOf(group.relay.projectUrl)}
                   </span>
                   {after}
@@ -327,9 +327,9 @@ export function PhraseCard({
               qr={group.relay.mode === "own" ? `${phrase}\n${group.relay.url}` : phrase}
             />
             {noRelay ? (
-              <p className="rounded-card bg-statusWarnBgSoft px-3 py-2.5 text-sm leading-relaxed text-carbon-text">{t("pairing.phoneNeedsRelay")}</p>
+              <p className="rounded-card bg-statusWarnBgSoft px-3 py-2.5 text-sm leading-relaxed text-stone-text">{t("pairing.phoneNeedsRelay")}</p>
             ) : (
-              <p className="text-center text-xs text-carbon-textMuted sm:text-end">{t("pairing.qrCaption")}</p>
+              <p className="text-center text-xs text-stone-textMuted sm:text-end">{t("pairing.qrCaption")}</p>
             )}
           </div>
         )}
@@ -409,7 +409,7 @@ export function PhraseCard({
               <span className="text-statusWarn">
                 <PhraseGlyph kind="warn" size={18} />
               </span>
-              <p className="min-w-0 flex-[1_1_16rem] text-carbon-text">
+              <p className="min-w-0 flex-[1_1_16rem] text-stone-text">
                 <strong className="font-semibold">{ftext.changedTitle}.</strong> {fill(ftext.phraseMoved, { app: "BombVault" })}
               </p>
               <Button
@@ -424,7 +424,7 @@ export function PhraseCard({
           )}
           {stage === "alone" && (
             <>
-              <p className="text-sm text-carbon-textSub">
+              <p className="text-sm text-stone-textSub">
                 {t("pairing.aloneLead")} {t("pairing.notYetBody")}
               </p>
               <Choice
@@ -434,8 +434,8 @@ export function PhraseCard({
                 onClick={() => setShown("join")}
               />
               {noRelay && (
-                <p className="text-sm text-carbon-textSub">
-                  <strong className="font-semibold text-carbon-text">{t("pairing.otherNetTitle")}</strong> {t("pairing.otherNetBody")}
+                <p className="text-sm text-stone-textSub">
+                  <strong className="font-semibold text-stone-text">{t("pairing.otherNetTitle")}</strong> {t("pairing.otherNetBody")}
                 </p>
               )}
             </>
@@ -443,7 +443,7 @@ export function PhraseCard({
           {relayHint}
           {stage === "new" && (
             <>
-              <div className="flex flex-wrap items-center justify-end gap-2 text-subline text-carbon-textMuted">
+              <div className="flex flex-wrap items-center justify-end gap-2 text-subline text-stone-textMuted">
                 {t("pairing.notFirst")}
                 <Button
                   label={t("pairing.notFirstButton")}
@@ -457,7 +457,7 @@ export function PhraseCard({
               <NextStep t={t} />
             </>
           )}
-          {stage === "searching" && <p className="text-sm text-carbon-textSub">{t("pairing.searchingHint")}</p>}
+          {stage === "searching" && <p className="text-sm text-stone-textSub">{t("pairing.searchingHint")}</p>}
         </div>
       </FortressBlock>
       {windows}
@@ -488,7 +488,7 @@ function Choice({
       data-choice
       disabled={disabled}
       onClick={onClick}
-      className={`group grid grid-cols-[44px_minmax(0,1fr)] items-center gap-3.5 rounded-control bg-carbon-surface2 p-4 text-start transition-colors enabled:hover:bg-hover disabled:cursor-not-allowed disabled:opacity-45 glim-field-focus ${
+      className={`group grid grid-cols-[44px_minmax(0,1fr)] items-center gap-3.5 rounded-control bg-stone-surface2 p-4 text-start transition-colors enabled:hover:bg-hover disabled:cursor-not-allowed disabled:bg-off disabled:text-off glim-field-focus ${
         shaking ? "glim-shake" : ""
       }`}
     >
@@ -496,8 +496,8 @@ function Choice({
         {glyph}
       </span>
       <span>
-        <span className="block text-title font-semibold leading-snug text-carbon-text">{title}</span>
-        <span className="mt-0.5 block text-subline leading-snug text-carbon-textSub">{sub}</span>
+        <span className="block text-title font-semibold leading-snug text-stone-text">{title}</span>
+        <span className="mt-0.5 block text-subline leading-snug text-stone-textSub">{sub}</span>
       </span>
     </button>
   );
@@ -512,13 +512,13 @@ function NextStep({ t }: { t: T }) {
       <span className="row-span-2 grid h-7 w-7 place-items-center rounded-full bg-accent text-accentContrast">
         <PhraseGlyph kind="arrow" />
       </span>
-      <strong className="text-sm font-semibold text-carbon-text">{t("pairing.nextTitle")}</strong>
-      <p className="text-sm text-carbon-textSub">
-        <span className="font-semibold text-carbon-text">
+      <strong className="text-sm font-semibold text-stone-text">{t("pairing.nextTitle")}</strong>
+      <p className="text-sm text-stone-textSub">
+        <span className="font-semibold text-stone-text">
           {path.map((step, i) => (
             <span key={i}>
               {i > 0 && (
-                <span className="mx-1 inline-block align-[-1px] text-carbon-textMuted">
+                <span className="mx-1 inline-block align-[-1px] text-stone-textMuted">
                   <PhraseGlyph kind="chevron" size={12} />
                 </span>
               )}

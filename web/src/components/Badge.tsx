@@ -30,15 +30,12 @@ import { IconTipButton } from "./IconTipButton";
 
 export type BadgeTone = "ok" | "fail" | "warn" | "active" | "neutral" | "heading" | "muted";
 export type BadgeSize = "small" | "medium" | "large" | "heading" | "icon";
-// All four read --radius-pill, since a badge is pressed or read at a glance and
-// in round that makes it a true pill or circle. The names say what the caller
-// means and set the aspect: `square` is an icon tile, `circle` a pill locked
-// to 1:1. The pill radius is a length, not `50%`, because a percentage radius
-// resolves per axis into an ellipse.
-export type BadgeShape = "pill" | "rounded" | "square" | "circle";
-// A form keeps its corners under every shape setting, where a shape follows
-// it: rounded a small radius, square none, pill and circle fully round, and
-// circle also icon-only around one glyph.
+// Without a form a badge reads --radius-pill, since it is pressed or read at a
+// glance and in round that makes it a true pill. The pill radius is a length,
+// not `50%`, because a percentage radius resolves per axis into an ellipse. A
+// form keeps its corners under every shape setting: rounded a small radius,
+// square none, pill and circle fully round, and circle also icon-only around
+// one glyph.
 export type BadgeForm = "rounded" | "square" | "pill" | "circle";
 
 // Horizontal offset for a heading notch whose static position is wrong (see
@@ -64,13 +61,13 @@ const TONE_CLASSES: Record<BadgeTone, string> = {
   fail: "bg-statusFailBg text-statusFail",
   warn: "bg-statusWarnBgStrong text-statusWarn",
   active: "bg-accentSoft text-accentText",
-  neutral: "bg-carbon-surface2 text-carbon-textSub",
+  neutral: "bg-stone-surface2 text-stone-textSub",
   // Solid accent with computed ink, the same pair as the primary button. A
   // translucent wash reads as dimmed at the card edge.
   heading: "bg-accent text-accentContrast",
   // No background at all: a quiet caption, such as the version link in the
   // Settings footer, that keeps the badge's box and hover.
-  muted: "text-carbon-textMuted",
+  muted: "text-stone-textMuted",
 };
 
 // A badge that is a button or a link hovers by a colour step, like Button
@@ -84,14 +81,7 @@ const HOVER_CLASSES: Record<BadgeTone, string> = {
   active: "hover:bg-[color-mix(in_srgb,var(--accent-soft),var(--accent)_12%)]",
   neutral: "glim-btn-subtle hover:bg-hover",
   heading: "hover:bg-accentHover",
-  muted: "glim-btn-bare hover:text-carbon-text",
-};
-
-const RADIUS_CLASSES: Record<BadgeShape, string> = {
-  pill: "rounded-pill",
-  square: "rounded-pill",
-  rounded: "rounded-pill",
-  circle: "rounded-pill",
+  muted: "glim-btn-bare hover:text-stone-text",
 };
 
 const FORM_CLASSES: Record<BadgeForm, string> = {
@@ -117,7 +107,6 @@ const SIZE_TOKENS: Record<BadgeSize, { height: string; minHeight: string; text: 
 interface BadgeStyleOptions {
   tone?: BadgeTone;
   size?: BadgeSize;
-  shape?: BadgeShape;
   form?: BadgeForm;
   wrap?: boolean;
   className?: string;
@@ -131,7 +120,6 @@ interface BadgeStyleOptions {
 function badgeClassName({
   tone = "neutral",
   size = "medium",
-  shape = "rounded",
   form,
   wrap,
   className,
@@ -140,7 +128,7 @@ function badgeClassName({
   insetStart,
 }: BadgeStyleOptions = {}): string {
   const { height, minHeight, text, padding } = SIZE_TOKENS[size];
-  const isIconOnly = shape === "circle" || form === "circle" || iconOnly === true;
+  const isIconOnly = form === "circle" || iconOnly === true;
   const isHeadingNotch = tone === "heading" && size === "heading";
   // A notch shrinks to fit its card, which `break-word` stops at the longest
   // word, so a long one-word title would run past a narrow card.
@@ -164,8 +152,10 @@ function badgeClassName({
   //      absolute, collapses to zero width in the middle of the card.
   //
   // z-10 only has to clear the card's own content. The radius is a fixed pill
-  // whatever the shape engine says: a notch is card chrome, not a control.
-  const notchChrome = isHeadingNotch ? "shadow-[var(--elevation)]" : "";
+  // whatever the shape engine says: a notch is card chrome, not a control. It
+  // lies flat on the card that carries it, so it takes the notch's short
+  // contact shadow rather than a card's lift.
+  const notchChrome = isHeadingNotch ? "shadow-(--elevation-notch)" : "";
   // An in-flow notch is positioned by its caller, so insetStart is ignored.
   const notchPositioning =
     isHeadingNotch && !inFlow
@@ -188,7 +178,7 @@ function badgeClassName({
     sizing,
     text,
     isIconOnly ? "px-0 aspect-square" : padding,
-    isHeadingNotch ? "rounded-pill" : form ? FORM_CLASSES[form] : RADIUS_CLASSES[shape],
+    isHeadingNotch || !form ? "rounded-pill" : FORM_CLASSES[form],
     toneClasses,
     notchChrome,
     notchPositioning,
@@ -203,8 +193,7 @@ export interface BadgeProps {
   tone?: BadgeTone;
   /** Square icon-only badges always use `"icon"`. */
   size?: BadgeSize;
-  shape?: BadgeShape;
-  /** Fixed corners under every shape setting, where `shape` follows it. */
+  /** Fixed corners under every shape setting. Without one the badge follows the setting. */
   form?: BadgeForm;
   as?: "span" | "button" | "a";
   onClick?: () => void;
@@ -240,7 +229,6 @@ export function Badge({
   children,
   tone = "neutral",
   size = "medium",
-  shape = "rounded",
   form,
   as = "span",
   onClick,
@@ -263,14 +251,14 @@ export function Badge({
   // index.css's card-wide reactive hover keys off `.glim-notch-hue`, so only
   // a notch may carry it.
   const isNotchHue = hueOn && size === "heading";
-  const shared = badgeClassName({ tone, size, shape, form, wrap, className, iconOnly: tip !== undefined, inFlow, insetStart });
+  const shared = badgeClassName({ tone, size, form, wrap, className, iconOnly: tip !== undefined, inFlow, insetStart });
   const merged = hueOn ? `glim-hue ${isNotchHue ? "glim-notch-hue " : ""}${shared}` : shared;
   const hueStyle = hueOn ? (hueVars(hueIndex) as CSSProperties) : undefined;
   // The icon-only active badge is the solid accent, so it steps like a heading.
   const hover = tip !== undefined && tone === "active" ? HOVER_CLASSES.heading : HOVER_CLASSES[tone];
 
   if (as === "button") {
-    const buttonClassName = `appearance-none transition-colors ${hover} disabled:pointer-events-none disabled:opacity-50 ${merged}`;
+    const buttonClassName = `appearance-none transition-colors ${hover} disabled:pointer-events-none disabled:text-off ${merged}`;
     if (tip !== undefined) {
       return (
         <IconTipButton tip={tip} onClick={onClick} disabled={disabled} style={hueStyle} className={buttonClassName}>

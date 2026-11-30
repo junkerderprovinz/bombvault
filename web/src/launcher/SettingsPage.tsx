@@ -10,7 +10,7 @@ import { IconCheck, IconCopy, IconTrash } from "../components/navGlyphs";
 import { BrandMark, ReadmeButton } from "../components/ReadmeButton";
 import { Selector } from "../components/Selector";
 import { Toggle } from "../components/Toggle";
-import { AboutContent } from "../pages/settings/AboutCard";
+import { AboutContent } from "../pages/settings/InfoAbout";
 import { IconAccentSystem, IconWhatsNew } from "../components/glyphs";
 import { IconResetArrow, useSystemAccent } from "../pages/settings/AccentCard";
 import { VersionNumber } from "../pages/settings/InfoCards";
@@ -66,7 +66,7 @@ function open(url: string) {
 function Section({ title, hue, info, children }: { title: string; hue: number; info?: string; children: ReactNode }) {
   return (
     <section
-      className="relative glim-notch-card glim-hue flex flex-col gap-1 rounded-card bg-carbon-surface px-4 pb-3.5 pt-6"
+      className="relative glim-notch-card glim-hue flex flex-col gap-1 rounded-card bg-stone-surface px-4 pb-3.5 pt-6"
       style={hueVars(hue) as CSSProperties}
     >
       <h2 className="flex items-center">
@@ -87,10 +87,10 @@ function Row({ label, sub, info, dim, children }: { label: string; sub?: string;
     <div className="flex flex-wrap items-center gap-3 py-2">
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="flex items-center gap-1.5">
-          <span className={`text-sm ${dim ? "text-carbon-textMuted" : "text-carbon-text"}`}>{label}</span>
+          <span className={`text-sm ${dim ? "text-stone-textMuted" : "text-stone-text"}`}>{label}</span>
           {info && <InfoBubble tip={info} />}
         </span>
-        {sub && <span className="text-meta leading-4 text-carbon-textMuted">{sub}</span>}
+        {sub && <span className="text-meta leading-4 text-stone-textMuted">{sub}</span>}
       </div>
       {children}
     </div>
@@ -121,13 +121,13 @@ function Switch({
 
 /** The small caption over a picker. */
 function Axis({ children }: { children: ReactNode }) {
-  return <span className="mb-1.5 mt-3 text-meta tracking-[0.6px] text-carbon-textSub">{children}</span>;
+  return <span className="mb-1.5 mt-3 text-meta tracking-[0.6px] text-stone-textSub">{children}</span>;
 }
 
 /** Flush segments in a shared groove, the chosen one filled in its position's colour. */
 function Well<V extends string>({ label, options, value, onPick }: { label: string; options: { value: V; label: string }[]; value: V; onPick: (v: V) => void }) {
   return (
-    <div role="radiogroup" aria-label={label} className="flex gap-0.5 rounded-pill bg-carbon-surface2 p-[3px]">
+    <div role="radiogroup" aria-label={label} className="flex gap-0.5 rounded-pill bg-stone-surface2 p-[3px]">
       {options.map((o, i) => {
         const on = o.value === value;
         return (
@@ -139,7 +139,7 @@ function Well<V extends string>({ label, options, value, onPick }: { label: stri
             onClick={() => onPick(o.value)}
             style={hueVars(i) as CSSProperties}
             className={`glim-hue min-w-0 flex-1 truncate rounded-pill px-1.5 py-[7px] text-xs font-medium ${
-              on ? "bg-accent text-accentContrast" : "text-carbon-textSub"
+              on ? "bg-accent text-accentContrast" : "text-stone-textSub"
             }`}
           >
             {o.label}
@@ -173,8 +173,8 @@ function Swatch({
   return (
     // A ring in the ink, a gap in the card's colour, then the colour: the
     // layers are inset by percentages so the ring keeps its share at any size.
-    <span className={`relative aspect-square max-w-8 flex-1 rounded-pill ${selected ? "bg-carbon-text" : ""}`}>
-      <span className={`absolute inset-[6%] flex rounded-pill p-[7%] ${selected ? "bg-carbon-surface" : ""}`}>
+    <span className={`relative aspect-square max-w-8 flex-1 rounded-pill ${selected ? "bg-stone-text" : ""}`}>
+      <span className={`absolute inset-[6%] flex rounded-pill p-[7%] ${selected ? "bg-stone-surface" : ""}`}>
         {onEdit ? (
           <ColorPickerSwatch value={hex} onChange={onEdit} label={label} className="h-full w-full rounded-pill" />
         ) : (
@@ -200,7 +200,7 @@ function SwatchReset({ label, onClick }: { label: string; onClick: () => void })
       <IconTipButton
         tip={label}
         onClick={onClick}
-        className="absolute inset-[6%] flex items-center justify-center rounded-pill bg-carbon-surface2 text-carbon-textSub glim-field-focus"
+        className="absolute inset-[6%] flex items-center justify-center rounded-pill bg-stone-surface2 text-stone-textSub glim-field-focus"
       >
         <IconResetArrow />
       </IconTipButton>
@@ -323,9 +323,9 @@ export function SettingsPage({
 
       <Section title={t("settings.language")} hue={0}>
         <button type="button" onClick={onLanguage} className="flex items-center gap-3 py-2 text-start glim-field-focus">
-          <span className="min-w-0 flex-1 text-sm text-carbon-text">{t("settings.language")}</span>
+          <span className="min-w-0 flex-1 text-sm text-stone-text">{t("settings.language")}</span>
           <Flag code={current.flag} />
-          <span className="truncate text-sm text-carbon-textMuted">{current.label}</span>
+          <span className="truncate text-sm text-stone-textMuted">{current.label}</span>
         </button>
       </Section>
 
@@ -341,7 +341,7 @@ export function SettingsPage({
           placeholder={app.model}
           autoCorrect="off"
           enterKeyHint="done"
-          className="my-1 w-full rounded-control bg-carbon-surface2 px-3.5 py-3 text-sm text-carbon-text placeholder:text-fieldPlaceholder glim-field-focus"
+          className="my-1 w-full rounded-control bg-stone-surface2 px-3.5 py-3 text-sm text-stone-text placeholder:text-fieldPlaceholder glim-field-focus"
         />
       </Section>
 
@@ -423,7 +423,7 @@ export function SettingsPage({
               still paints everything without a position. */}
           <div className="mb-0.5 mt-3 flex items-center gap-3">
             <span className="flex shrink-0 items-center gap-1.5">
-              <span className={`text-sm ${rainbow.on ? "text-carbon-textMuted" : "text-carbon-text"}`}>{t("settings.accentColor")}</span>
+              <span className={`text-sm ${rainbow.on ? "text-stone-textMuted" : "text-stone-text"}`}>{t("settings.accentColor")}</span>
               {rainbow.on && <InfoBubble tip={t("settings.accentRainbowHint")} />}
             </span>
             <span className={`flex flex-1 items-center justify-end gap-0.5 ${rainbow.on ? "opacity-40" : ""}`}>
@@ -518,7 +518,7 @@ export function SettingsPage({
           )}
           {rainbow.on && (
             <div className="mb-0.5 mt-3 flex items-center gap-3">
-              <span className="shrink-0 text-sm text-carbon-text">{t("settings.rainbowPaletteLabel")}</span>
+              <span className="shrink-0 text-sm text-stone-text">{t("settings.rainbowPaletteLabel")}</span>
               <span className="flex flex-1 items-center justify-end gap-0.5">
                 {rainbow.palette.map((hex, i) => (
                   <Swatch
@@ -672,7 +672,7 @@ export function SettingsPage({
       <Section title={t("launcher.problems")} hue={2} info={t("launcher.problemsHint")}>
         <pre
           dir="ltr"
-          className="my-1 whitespace-pre-wrap break-words rounded-control bg-carbon-surface2 p-3 font-mono text-meta leading-[17px] text-carbon-textSub select-text"
+          className="my-1 whitespace-pre-wrap break-words rounded-control bg-stone-surface2 p-3 font-mono text-meta leading-[17px] text-stone-textSub select-text"
         >
           {report}
         </pre>
@@ -756,12 +756,12 @@ export function LanguagePage({ t, onBack }: { t: T; onBack: () => void }) {
                 setLanguage(l.code);
                 onBack();
               }}
-              className={`flex items-center gap-2 rounded-card px-4 py-3.5 text-start ${chosen ? "bg-carbon-surface2" : "bg-carbon-surface"}`}
+              className={`flex items-center gap-2 rounded-card px-4 py-3.5 text-start ${chosen ? "bg-stone-surface2" : "bg-stone-surface"}`}
             >
               <span className="w-[30px] shrink-0">
                 <Flag code={l.flag} />
               </span>
-              <span className="min-w-0 flex-1 truncate text-sm text-carbon-text">{l.label}</span>
+              <span className="min-w-0 flex-1 truncate text-sm text-stone-text">{l.label}</span>
               {chosen && (
                 <span aria-hidden className="flex text-accentText">
                   <IconCheck />

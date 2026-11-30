@@ -12,7 +12,7 @@ import { Button } from "../Button";
 import { IconForward } from "../glyphs";
 import { IconClose } from "../navGlyphs";
 
-const LINK = "underline decoration-carbon-border underline-offset-[3px] hover:text-accentText";
+const LINK = "underline decoration-stone-border underline-offset-[3px] hover:text-accentText";
 
 /** Where an entry's storage locations are chosen. */
 function settingsPath(entry: PlacedEntry): string {
@@ -34,7 +34,7 @@ function DiffersWindow({ domain, entries, onClose }: { domain: PlacementDomain; 
       onClose={onClose}
       footer={<Button label={t("common.close")} labelKey="common.close" glyph={<IconClose />} tone="accent" onClick={onClose} />}
     >
-      <ul className="flex flex-col divide-y divide-carbon-border/60">
+      <ul className="flex flex-col divide-y divide-stone-border/60">
         {entries.map((entry) => {
           const uses = options && places(placeNames(t, entry.view, options));
           return (
@@ -45,18 +45,18 @@ function DiffersWindow({ domain, entries, onClose }: { domain: PlacementDomain; 
                 <Link
                   to={settingsPath(entry)}
                   replace
-                  className="truncate text-sm font-semibold text-carbon-text after:absolute after:inset-0 after:rounded-control focus-visible:outline-none focus-visible:after:outline-solid focus-visible:after:outline-2 focus-visible:after:outline-(--focus-ring)"
+                  className="truncate text-sm font-semibold text-stone-text after:absolute after:inset-0 after:rounded-control focus-visible:outline-none focus-visible:after:outline-solid focus-visible:after:outline-2 focus-visible:after:outline-(--focus-ring)"
                 >
                   {entry.name}
                 </Link>
                 {options && (
-                  <span className="text-xs text-carbon-textMuted wrap-break-word">
+                  <span className="text-xs text-stone-textMuted wrap-break-word">
                     {uses ? t("storage.differ.backsUpTo").replace("{places}", () => uses) : t("storage.differ.none")}
                     {usual && ` · ${t("storage.differ.default").replace("{places}", () => usual)}`}
                   </span>
                 )}
               </div>
-              <span className="inline-flex text-carbon-textMuted">
+              <span className="inline-flex text-stone-textMuted">
                 <IconForward />
               </span>
             </li>

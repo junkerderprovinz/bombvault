@@ -47,12 +47,12 @@ describe("StickyActionBar", () => {
     const bar = container.firstElementChild as HTMLElement;
     // The band has the page colour, so the action stands on its own above
     // the BottomNav card rather than reading as the edge of a card.
-    expect(bar.className).toContain("bg-carbon-background");
-    expect(bar.className).not.toContain("bg-carbon-sidebar");
+    expect(bar.className).toContain("bg-stone-ground");
+    expect(bar.className).not.toContain("bg-stone-sidebar");
     // No top hairline: surfaces in this app are told apart by shade, and the
     // bar sits on the page it overlays.
     expect(bar.className).not.toContain("border-t");
-    expect(bar.className).not.toContain("border-carbon-border");
+    expect(bar.className).not.toContain("border-stone-border");
     // Plain pb-3, with no safe-area inset: the bar is sticky
     // inside main#bv-main, and BottomNav, main's flex sibling below it,
     // owns the home-indicator inset on its own host, so the bar never

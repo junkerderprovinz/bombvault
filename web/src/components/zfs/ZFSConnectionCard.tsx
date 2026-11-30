@@ -37,7 +37,7 @@ export function zfsReaches(result: ZFSConnectionResult): boolean {
 export function ZFSConnectionCard() {
   const { t } = useT();
   return (
-    <div className="relative glim-notch-card flex flex-col gap-3 bg-carbon-surface rounded-card p-5">
+    <div className="relative glim-notch-card flex flex-col gap-3 bg-stone-surface rounded-card p-5">
       <h2 className="flex items-center">
         <Badge tone="heading" size="heading" wrap>
           {t("zfs.connection.title")}
@@ -120,20 +120,20 @@ export function ZFSConnectionStatus({ foot }: { foot?: HTMLElement | null } = {}
 
   return (
     <>
-      {testing && <p className="text-sm text-carbon-textMuted">{t("zfs.connection.testing")}</p>}
+      {testing && <p className="text-sm text-stone-textMuted">{t("zfs.connection.testing")}</p>}
 
       {!testing && !result && <p className="text-sm text-statusFail">{t("common.networkError")}</p>}
 
       {!testing && result && (
         <div className="flex flex-col gap-2">
           {connected && (
-            <p className="flex items-center gap-2 flex-wrap text-sm text-carbon-text">
+            <p className="flex items-center gap-2 flex-wrap text-sm text-stone-text">
               <span className="flex items-center gap-1.5">
                 {t("zfs.connection.target").replace("{target}", result.target)}
                 {code === "host-fallback" && <InfoBubble tip={zfsCodeSentence(t, code)} />}
               </span>
               {result.version && (
-                <span className="text-carbon-textMuted">
+                <span className="text-stone-textMuted">
                   {t("zfs.connection.version").replace("{version}", result.version)}
                 </span>
               )}
@@ -156,15 +156,15 @@ export function ZFSConnectionStatus({ foot }: { foot?: HTMLElement | null } = {}
 
           {/* bv-convention-exception: setting-row-beside-label: the public key is a long read-only string with its copy button, it needs the card width. */}
           {needsKey && publicKey && (
-            <div className="flex flex-col gap-2 rounded-card bg-carbon-surface2 p-3">
-              <span className="text-xs text-carbon-textMuted">{tLtr(t, "vm.ssh.publicKey")}</span>
+            <div className="flex flex-col gap-2 rounded-card bg-stone-surface2 p-3">
+              <span className="text-xs text-stone-textMuted">{tLtr(t, "vm.ssh.publicKey")}</span>
               <div className="flex items-center gap-2">
                 <input
                   readOnly
                   value={publicKey}
                   aria-label={tLtr(t, "vm.ssh.publicKey")}
                   dir="ltr"
-                  className="min-w-0 flex-1 rounded-control bg-carbon-surface px-3 py-1.5 font-mono text-sm text-carbon-text glim-field-focus"
+                  className="min-w-0 flex-1 rounded-control bg-stone-surface px-3 py-1.5 font-mono text-sm text-stone-text glim-field-focus"
                 />
                 <Button
                   label={t("common.copy")}
@@ -175,9 +175,9 @@ export function ZFSConnectionStatus({ foot }: { foot?: HTMLElement | null } = {}
                   className="shrink-0"
                 />
               </div>
-              <span className="text-xs text-carbon-textSub">{t("zfs.connection.authorize")}</span>
+              <span className="text-xs text-stone-textSub">{t("zfs.connection.authorize")}</span>
               <div className="flex items-start gap-2">
-                <pre className="flex-1 overflow-x-auto rounded-control bg-carbon-background p-2 text-caption leading-snug text-carbon-text whitespace-pre">
+                <pre className="flex-1 overflow-x-auto rounded-control bg-stone-ground p-2 text-caption leading-snug text-stone-text whitespace-pre">
                   {authorizeCmd}
                 </pre>
                 <Button
@@ -198,7 +198,7 @@ export function ZFSConnectionStatus({ foot }: { foot?: HTMLElement | null } = {}
               onClose={() => setDetailsOpen(false)}
               footer={<Button label={t("common.done")} labelKey="common.done" tone="accent" onClick={() => setDetailsOpen(false)} />}
             >
-              <pre dir="ltr" className="overflow-x-auto rounded-control bg-carbon-surface2 p-2 text-caption text-carbon-textSub whitespace-pre-wrap text-start">
+              <pre dir="ltr" className="overflow-x-auto rounded-control bg-stone-surface2 p-2 text-caption text-stone-textSub whitespace-pre-wrap text-start">
                 {result.detail}
               </pre>
             </InstanceWindow>

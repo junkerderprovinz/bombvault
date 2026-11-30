@@ -52,15 +52,15 @@ export function FormerNames({
   return (
     <>
       {conflicts.map((old) => (
-        <div key={old} className="flex items-center gap-2 flex-wrap rounded-card bg-carbon-background px-3 py-2">
-          <span className="flex min-w-0 items-center gap-1 text-xs text-carbon-textSub">
+        <div key={old} className="flex items-center gap-2 flex-wrap rounded-card bg-stone-ground px-3 py-2">
+          <span className="flex min-w-0 items-center gap-1 text-xs text-stone-textSub">
             {t("takeover.conflict").replace("{old}", old)}
             <InfoBubble tip={t("takeover.conflictHint")} />
           </span>
         </div>
       ))}
       <div className="flex items-center gap-2 flex-wrap">
-        <span className="flex items-center gap-1 text-xs text-carbon-textSub">
+        <span className="flex items-center gap-1 text-xs text-stone-textSub">
           {t("takeover.renamed")}
           <InfoBubble
             tip={`${t("takeover.formerly").replace("{names}", aliases.join(", "))} ${t("takeover.formerlyHint")}`}

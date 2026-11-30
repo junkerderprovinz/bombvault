@@ -45,7 +45,7 @@ const FORM_HINT: Record<Form, TranslationKey> = {
 type Phase = "choose" | "starting" | "running" | "done" | "failed" | "cancelled";
 
 function SubHead({ children }: { children: ReactNode }) {
-  return <h3 className="text-sm font-semibold text-carbon-text">{children}</h3>;
+  return <h3 className="text-sm font-semibold text-stone-text">{children}</h3>;
 }
 
 /** Where an export ended, as the path to copy. A single file is named, and
@@ -267,20 +267,20 @@ export function ExportWindow({
         <div data-testid="export-preview" className="flex flex-col gap-2">
           <SubHead>{t("entry.export.folder")}</SubHead>
           <CopyBlock text={preview.folder} />
-          <p className="text-xs text-carbon-textMuted wrap-anywhere">
+          <p className="text-xs text-stone-textMuted wrap-anywhere">
             {t("entry.export.files").replace("{files}", () => preview.files.join(", "))}
             {preview.backups !== undefined && ` ${t("entry.places.count", preview.backups)}.`}
             {preview.bytes !== undefined && ` ${t("entry.export.size").replace("{size}", humanBytes(preview.bytes))}`}{" "}
             {t(wholeEntry ? "entry.export.resticEveryHint" : FORM_HINT[form])} {t("entry.export.where")}
           </p>
-          {preview.segments && <p className="text-xs text-carbon-textMuted">{t("entry.export.segments")}</p>}
-          {preview.encryption === "age" && <p className="text-xs text-carbon-textMuted">{t("entry.export.keyAge")}</p>}
+          {preview.segments && <p className="text-xs text-stone-textMuted">{t("entry.export.segments")}</p>}
+          {preview.encryption === "age" && <p className="text-xs text-stone-textMuted">{t("entry.export.keyAge")}</p>}
           {form === "repository" && preview.encryption === "none" && (
-            <p className="text-xs text-carbon-textMuted">{t("entry.export.keyNone")}</p>
+            <p className="text-xs text-stone-textMuted">{t("entry.export.keyNone")}</p>
           )}
           {preview.encryption === "password" && (
             <>
-              <p className="text-xs text-carbon-textMuted">{t("entry.export.keyPassword")}</p>
+              <p className="text-xs text-stone-textMuted">{t("entry.export.keyPassword")}</p>
               <PageSentence text="tile.crypt.kitLine" page="activityLog.typeRestore" to="/settings/restore" />
             </>
           )}
@@ -293,7 +293,7 @@ export function ExportWindow({
       {phase === "running" && (
         <div className="flex flex-col gap-1.5">
           <ProgressBar percent={progress?.percent ?? 0} active inline label={running || undefined} />
-          <p className="text-xs text-carbon-textMuted">{t("entry.export.background")}</p>
+          <p className="text-xs text-stone-textMuted">{t("entry.export.background")}</p>
         </div>
       )}
       {phase === "done" && preview && (
@@ -364,11 +364,11 @@ export function LiveExportWindow({ entry, name, onClose }: { entry: Entry; name:
         )
       }
     >
-      <p className="text-xs text-carbon-textMuted wrap-anywhere">
+      <p className="text-xs text-stone-textMuted wrap-anywhere">
         {t("entry.export.files").replace("{files}", () => files.join(", "))} {t("entry.export.tarHint")}{" "}
         {t("entry.export.where")}
       </p>
-      {sealed !== "" && <p className="text-xs text-carbon-textMuted">{t("entry.export.keyAge")}</p>}
+      {sealed !== "" && <p className="text-xs text-stone-textMuted">{t("entry.export.keyAge")}</p>}
       {folder !== null && (
         <div data-testid="export-result" className="flex flex-col gap-2">
           <SubHead>{t("export.exportedTo")}</SubHead>

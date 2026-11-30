@@ -37,7 +37,7 @@ const DEFAULT_PULL_CADENCE = "daily 04:00";
 type T = ReturnType<typeof useT>["t"];
 
 const inputCls =
-  "rounded-control bg-carbon-surface2 text-carbon-text text-sm px-3 py-1.5 glim-field-focus";
+  "rounded-control bg-stone-surface2 text-stone-text text-sm px-3 py-1.5 glim-field-focus";
 
 /** Which local repository a source's snapshots land in. The same ones the
  *  backup side knows; the server rejects anything else. */
@@ -109,13 +109,13 @@ export function PullSourceCard({
 
   return (
     <div
-      className="relative glim-notch-card glim-hue bg-carbon-background rounded-card p-4 flex flex-col gap-3"
+      className="relative glim-notch-card glim-hue bg-stone-ground rounded-card p-4 flex flex-col gap-3"
       style={hueVars(index) as CSSProperties}
     >
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div className="min-w-0 max-md:basis-full">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="font-medium text-carbon-text">{source.name}</span>
+            <span className="font-medium text-stone-text">{source.name}</span>
             <Badge tone={verdict.tone}>{verdict.label}</Badge>
             <Badge tone="neutral">{t(`nav.${source.domain}` as never)}</Badge>
             {source.needsPairing && (
@@ -127,11 +127,11 @@ export function PullSourceCard({
           </div>
           {/* A repository address is not prose; an RTL interface must not
               reorder it. */}
-          <p className="mt-1 text-xs text-carbon-textMuted break-all" dir="ltr">
+          <p className="mt-1 text-xs text-stone-textMuted break-all" dir="ltr">
             {source.repo}
           </p>
         </div>
-        <div className="text-end text-xs text-carbon-textMuted shrink-0 max-md:text-start">
+        <div className="text-end text-xs text-stone-textMuted shrink-0 max-md:text-start">
           <div>
             {t("pull.lastPull")}:{" "}
             {source.lastPullAt === 0 ? "-" : relativeTime(t, source.lastPullAt)}
@@ -358,7 +358,7 @@ export function PullDialog({
         </SettingRow>
 
         <div className="flex flex-col items-start gap-1.5 py-3">
-          <span className="flex items-center gap-1.5 text-sm text-carbon-text">
+          <span className="flex items-center gap-1.5 text-sm text-stone-text">
             {t("pull.cadence")}
             <InfoBubble tip={t("pull.cadenceTip")} />
           </span>

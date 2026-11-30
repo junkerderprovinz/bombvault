@@ -107,10 +107,10 @@ function TargetRow({
   return (
     <div className="flex items-start justify-between gap-3 py-3 first:pt-0 last:pb-0 max-md:flex-col">
       <div className="flex min-w-0 flex-col gap-1">
-        <span className="text-sm text-carbon-text truncate max-md:whitespace-normal max-md:wrap-anywhere">{tgt.name || tgt.repo}</span>
-        <span dir="ltr" className="text-xs text-carbon-textMuted font-mono break-all text-start">{tgt.repo}</span>
+        <span className="text-sm text-stone-text truncate max-md:whitespace-normal max-md:wrap-anywhere">{tgt.name || tgt.repo}</span>
+        <span dir="ltr" className="text-xs text-stone-textMuted font-mono break-all text-start">{tgt.repo}</span>
         {from !== null && (
-          <span className="text-xs text-carbon-textMuted">{t("offsite.targets.fromDestination").replace("{name}", () => from)}</span>
+          <span className="text-xs text-stone-textMuted">{t("offsite.targets.fromDestination").replace("{name}", () => from)}</span>
         )}
         {/* A long repo can squeeze this column until the chip labels wrap
             to several lines; without `wrap` the tinted background would
@@ -383,17 +383,17 @@ export function OffsiteTargetsSection({
   }
 
   const inputCls =
-    "rounded-control bg-carbon-surface3 text-carbon-text text-sm font-mono px-3 py-1.5 glim-field-focus-well";
+    "rounded-control bg-stone-surface3 text-stone-text text-sm font-mono px-3 py-1.5 glim-field-focus-well";
   const draftFrom = draft ? destinationOf(draft) : null;
   const numCls =
-    "rounded-control bg-carbon-surface3 text-carbon-text text-sm px-3 py-1.5 w-full glim-field-focus-well";
+    "rounded-control bg-stone-surface3 text-stone-text text-sm px-3 py-1.5 w-full glim-field-focus-well";
 
   return (
     <div className="flex flex-col gap-3">
       {confirmDialog}
       {newTargetDialog}
       <div className="flex flex-col gap-0.5">
-        <span className="flex items-center gap-1.5 text-xs font-semibold text-carbon-textSub uppercase tracking-widest">
+        <span className="flex items-center gap-1.5 text-xs font-semibold text-stone-textSub uppercase tracking-widest">
           {t("offsite.targets.title")}
           <InfoBubble tip={`${t("offsite.targets.hint")} ${t("offsite.targets.scheduleNote")}`} />
         </span>
@@ -402,7 +402,7 @@ export function OffsiteTargetsSection({
       {loadErr && <span className="text-xs text-statusFail wrap-break-word">{loadErr}</span>}
 
       {loaded && targets.length === 0 && !draft && (
-        <span className="text-xs text-carbon-textMuted">{t("offsite.targets.none")}</span>
+        <span className="text-xs text-stone-textMuted">{t("offsite.targets.none")}</span>
       )}
 
       {targets.length > 0 && (
@@ -448,9 +448,9 @@ export function OffsiteTargetsSection({
       {/* Editor form (new or edit) */}
       {draft && (
         <div className="glim-tile flex flex-col gap-3 rounded-card p-3">
-          {savedUse && <p className="text-xs text-carbon-textMuted">{alsoDirectText(t, savedUse)}</p>}
+          {savedUse && <p className="text-xs text-stone-textMuted">{alsoDirectText(t, savedUse)}</p>}
           {draftFrom !== null && (
-            <p className="text-xs text-carbon-textMuted">{t("offsite.targets.fromDestinationEdit").replace("{name}", () => draftFrom)}</p>
+            <p className="text-xs text-stone-textMuted">{t("offsite.targets.fromDestinationEdit").replace("{name}", () => draftFrom)}</p>
           )}
           <Rows>
             <SettingRow label={t("offsite.targets.name")} htmlFor="offsite-target-name">
@@ -477,7 +477,7 @@ export function OffsiteTargetsSection({
               />
             </SettingRow>
           </Rows>
-          <span className="-mt-1 text-xs text-carbon-textMuted">
+          <span className="-mt-1 text-xs text-stone-textMuted">
             {withLtrFragments(t("offsite.repoLocalHint"), REPO_LOCAL_HINT_LTR_FRAGMENTS)}
           </span>
           <Rows>
@@ -519,8 +519,8 @@ export function OffsiteTargetsSection({
           {/* Append-only (immutable) toggle */}
           <div className="flex items-start justify-between gap-4">
             <div className="flex flex-col gap-0.5">
-              <span className="text-sm text-carbon-text">{t("offsite.immutable")}</span>
-              <span className="text-xs text-carbon-textMuted">{t("offsite.immutableHint")}</span>
+              <span className="text-sm text-stone-text">{t("offsite.immutable")}</span>
+              <span className="text-xs text-stone-textMuted">{t("offsite.immutableHint")}</span>
             </div>
             <Toggle
               hideLabel
@@ -534,7 +534,7 @@ export function OffsiteTargetsSection({
 
           {/* Retention */}
           <div className="flex flex-col gap-2">
-            <span className="text-xs text-carbon-textSub">{t("offsite.targets.retentionTitle")}</span>
+            <span className="text-xs text-stone-textSub">{t("offsite.targets.retentionTitle")}</span>
             <Rows>
               {([
                 ["retentionKeepLast", "settings.retentionLast", "settings.retentionLastInfo"],

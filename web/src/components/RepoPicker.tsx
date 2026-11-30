@@ -78,7 +78,7 @@ export function RepoPicker({
         options={options}
         label={t("zfs.repo")}
         disabled={disabled || locked || !loaded}
-        className="w-80 max-w-full rounded-control bg-carbon-surface2 text-carbon-text text-sm px-3 py-1.5 glim-field-focus text-start"
+        className="w-80 max-w-full rounded-control bg-stone-surface2 text-stone-text text-sm px-3 py-1.5 glim-field-focus text-start"
       />
     </SettingRow>
   );

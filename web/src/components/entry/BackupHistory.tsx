@@ -34,7 +34,7 @@ function Day({
 
   const tone = day.flagged ? "bg-statusWarnSolid" : day.recommended ? "bg-accent" : "bg-accent opacity-50";
   const bar = empty ? (
-    <i className="h-0.5 w-full rounded-pill bg-carbon-surface3" />
+    <i className="h-0.5 w-full rounded-pill bg-stone-surface3" />
   ) : (
     <i data-testid="history-bar" className={`${BAR} ${tone}`} style={{ height: `${barHeight(day.bytes, largest)}%` }} />
   );
@@ -101,20 +101,20 @@ export function BackupHistory({
 
   return (
     <Card title={t("entry.history.title")} hint={t("entry.history.hint")} hueIndex={hueIndex}>
-      <div className="flex flex-col gap-2 rounded-control bg-carbon-surface2 px-3 pb-2 pt-3">
+      <div className="flex flex-col gap-2 rounded-control bg-stone-surface2 px-3 pb-2 pt-3">
         <div role="group" aria-label={t("entry.history.label")} className={`${COLUMNS} h-24 items-end`}>
           {days.map((day) => (
             <Day key={day.start} day={day} largest={largest} lang={lang} onLocate={onLocate} />
           ))}
         </div>
-        <div aria-hidden="true" className={`${COLUMNS} text-center text-caption text-carbon-textSub`}>
+        <div aria-hidden="true" className={`${COLUMNS} text-center text-caption text-stone-textSub`}>
           {days.map((day, i) => {
             const last = i === HISTORY_DAYS - 1;
             // A phone has room for every fourth date and no weekdays.
             const onPhone = (HISTORY_DAYS - 1 - i) % 4 === 0;
             return (
               <span key={day.start} className={`flex flex-col leading-tight ${onPhone ? "" : "max-md:invisible"}`}>
-                <b className="font-semibold text-carbon-textSub capitalize max-md:hidden">
+                <b className="font-semibold text-stone-textSub capitalize max-md:hidden">
                   {last ? today : new Date(day.start).toLocaleDateString(dateLocale(lang), { weekday: "short" })}
                 </b>
                 <span className="tabular-nums max-md:whitespace-nowrap">{dayLabel(day, lang)}</span>
@@ -123,7 +123,7 @@ export function BackupHistory({
           })}
         </div>
       </div>
-      <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-carbon-textMuted">
+      <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-stone-textMuted">
         <span className="inline-flex items-center gap-1.5">
           <Swatch className="bg-accent opacity-50" />
           {t("entry.history.new")}
@@ -139,7 +139,7 @@ export function BackupHistory({
           </span>
         )}
         <span className="inline-flex items-center gap-1.5">
-          <i aria-hidden="true" className="inline-block h-0.5 w-2 rounded-pill bg-carbon-surface3" />
+          <i aria-hidden="true" className="inline-block h-0.5 w-2 rounded-pill bg-stone-surface3" />
           {t("entry.history.none")}
         </span>
       </div>

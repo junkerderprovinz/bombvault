@@ -155,7 +155,7 @@ export function ZFSAddForm({
     body = (
       <div className="flex flex-col gap-2">
         {results.map((res) => (
-          <p key={res.dataset} className={`text-sm ${res.id ? "text-carbon-text" : "text-statusFail"}`}>
+          <p key={res.dataset} className={`text-sm ${res.id ? "text-stone-text" : "text-statusFail"}`}>
             {res.id
               ? t("zfs.add.result.ok").replace("{dataset}", res.dataset)
               : t("zfs.add.result.failed")
@@ -170,7 +170,7 @@ export function ZFSAddForm({
           </p>
         ))}
         {probing !== "" && (
-          <p className="text-sm text-carbon-textMuted">{t("zfs.add.testing").replace("{dataset}", probing)}</p>
+          <p className="text-sm text-stone-textMuted">{t("zfs.add.testing").replace("{dataset}", probing)}</p>
         )}
         {probed.map((item) =>
           item.failed ? (
@@ -180,7 +180,7 @@ export function ZFSAddForm({
           ) : (
             item.check && (
               <div key={item.dataset} className="flex flex-col gap-1">
-                <p className="text-sm text-carbon-textSub">
+                <p className="text-sm text-stone-textSub">
                   {zfsCodeSentence(t, item.check.code, {
                     hostMountpoint: item.check.hostMountpoint,
                     max: item.check.max,
@@ -204,12 +204,12 @@ export function ZFSAddForm({
       />
     );
   } else if (loading) {
-    body = <p className="text-sm text-carbon-textMuted">{t("zfs.add.loading")}</p>;
+    body = <p className="text-sm text-stone-textMuted">{t("zfs.add.loading")}</p>;
   } else if (host === null || !host.available) {
     body = (
       <div className="flex flex-col items-start gap-2">
         <p className="text-sm text-statusFail">{t("zfs.add.unavailable")}</p>
-        {host && <p className="text-sm text-carbon-textSub">{zfsCodeSentence(t, host.code, { target: host.target })}</p>}
+        {host && <p className="text-sm text-stone-textSub">{zfsCodeSentence(t, host.code, { target: host.target })}</p>}
       </div>
     );
     forward = <Button label={t("zfs.add.retry")} labelKey="zfs.add.retry" tone="accent" onClick={load} />;
@@ -225,9 +225,9 @@ export function ZFSAddForm({
             placeholder={t("zfs.add.filter")}
             spellCheck={false}
             autoComplete="off"
-            className="w-64 max-w-full rounded-control bg-carbon-surface2 px-3 py-1.5 text-sm text-carbon-text glim-field-focus"
+            className="w-64 max-w-full rounded-control bg-stone-surface2 px-3 py-1.5 text-sm text-stone-text glim-field-focus"
           />
-          <span className="text-xs text-carbon-textMuted">{t("zfs.add.selected", selected.size)}</span>
+          <span className="text-xs text-stone-textMuted">{t("zfs.add.selected", selected.size)}</span>
         </div>
 
         <ZFSDatasetTree
@@ -242,12 +242,12 @@ export function ZFSAddForm({
         />
 
         {host.unusedZvols > 0 && (
-          <p className="flex items-center gap-1.5 text-xs text-carbon-textMuted">
+          <p className="flex items-center gap-1.5 text-xs text-stone-textMuted">
             {t("zfs.add.unusedZvols", host.unusedZvols)}
             <InfoBubble tip={t("zfs.unusedZvolsHint")} />
           </p>
         )}
-        {host.truncated && <p className="text-xs text-carbon-textMuted">{t("zfs.add.truncated", entries.length)}</p>}
+        {host.truncated && <p className="text-xs text-stone-textMuted">{t("zfs.add.truncated", entries.length)}</p>}
 
         <RepoPicker value={repo} onChange={setRepo} />
       </>

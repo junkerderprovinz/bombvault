@@ -12,7 +12,7 @@ export function RateField(props: NumberFieldProps) {
   return (
     <>
       {hint && (
-        <span id={hintId} className="whitespace-nowrap text-xs tabular-nums text-carbon-textMuted">
+        <span id={hintId} className="whitespace-nowrap text-xs tabular-nums text-stone-textMuted">
           {hint}
         </span>
       )}

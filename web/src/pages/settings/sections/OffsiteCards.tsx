@@ -106,11 +106,11 @@ function CopyRow({
             <button
               type="button"
               onClick={onOpen}
-              className="text-start text-sm font-semibold text-carbon-text after:absolute after:inset-0 after:rounded-control focus-visible:outline-none focus-visible:after:outline-solid focus-visible:after:outline-2 focus-visible:after:outline-(--focus-ring)"
+              className="text-start text-sm font-semibold text-stone-text after:absolute after:inset-0 after:rounded-control focus-visible:outline-none focus-visible:after:outline-solid focus-visible:after:outline-2 focus-visible:after:outline-(--focus-ring)"
             >
               {t(DOMAIN_LABEL[domain])}
             </button>
-            <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs text-carbon-textMuted">
+            <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs text-stone-textMuted">
               {repo ? (
                 <span dir="ltr" className="min-w-0 truncate text-start font-mono">
                   {where}
@@ -204,7 +204,7 @@ export function OffsiteCards({ nextHue }: { nextHue: () => number }) {
       >
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-2">
-            <span className="flex items-center gap-1.5 text-sm text-carbon-text">
+            <span className="flex items-center gap-1.5 text-sm text-stone-text">
               {t("dest.location")}
               <InfoBubble tip={withLtrIsolates(t("offsite.repoLocalHint"), REPO_LOCAL_HINT_LTR_FRAGMENTS)} />
             </span>
@@ -216,7 +216,7 @@ export function OffsiteCards({ nextHue }: { nextHue: () => number }) {
               targetName={fieldTarget?.name}
               following={fieldTarget?.destinationId && fieldTarget.enabled ? fieldTarget.name : undefined}
               placeholder="rest:http://host:8000/repo"
-              className="rounded-control bg-carbon-surface2 px-3 py-2 text-sm text-carbon-text font-mono glim-field-focus text-start"
+              className="rounded-control bg-stone-surface2 px-3 py-2 text-sm text-stone-text font-mono glim-field-focus text-start"
               onSave={(v) => save({ [repoKey]: v } as Partial<Settings>, setOffsiteSaveState, setOffsiteSaveError)}
               onFromDestination={(location, immutable) => {
                 // The server already holds both, so the next save of another
@@ -313,7 +313,7 @@ export function OffsiteCards({ nextHue }: { nextHue: () => number }) {
                     setSettings((prev) => (prev ? { ...prev, [key]: n } : prev));
                     debouncedSave(key, () => void save({ [key]: n } as Partial<Settings>, setLimSaveState, setLimSaveError));
                   }}
-                  className="rounded-control bg-carbon-surface2 text-carbon-text text-sm px-3 py-1.5 w-full glim-field-focus"
+                  className="rounded-control bg-stone-surface2 text-stone-text text-sm px-3 py-1.5 w-full glim-field-focus"
                 />
               </SettingRow>
             ))}

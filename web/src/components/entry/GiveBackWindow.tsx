@@ -93,7 +93,7 @@ export function GiveBackWindow({
         </>
       }
     >
-      <p className="text-sm text-carbon-text">
+      <p className="text-sm text-stone-text">
         {fill(t("appImport.body")).replace("{when}", () => formatRecent(rowTime(row), lang))}
       </p>
       {refusal && (

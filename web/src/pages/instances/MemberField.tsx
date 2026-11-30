@@ -11,7 +11,7 @@ import type { useT } from "../../lib/i18n";
 
 type T = ReturnType<typeof useT>["t"];
 
-const inputCls = "rounded-control bg-carbon-surface2 text-carbon-text text-sm px-3 py-1.5 glim-field-focus";
+const inputCls = "rounded-control bg-stone-surface2 text-stone-text text-sm px-3 py-1.5 glim-field-focus";
 
 export function MemberField({
   t,
@@ -80,17 +80,17 @@ export function MemberField({
       )}
       {repos.length > 0 && (
         <div className="flex flex-col gap-1 py-3">
-          <span className="text-caption text-carbon-textSub">{t("pairing.memberRepos")}</span>
+          <span className="text-caption text-stone-textSub">{t("pairing.memberRepos")}</span>
           <ul className="flex flex-col gap-1">
             {repos.map((r, i) => (
               <li key={i}>
                 <button
                   type="button"
                   onClick={() => onPickLocation(r.location)}
-                  className="w-full rounded-control bg-carbon-surface2 px-3 py-1.5 text-start hover:bg-hover glim-field-focus"
+                  className="w-full rounded-control bg-stone-surface2 px-3 py-1.5 text-start hover:bg-hover glim-field-focus"
                 >
-                  <span className="block text-caption text-carbon-textSub">{r.name || r.domain}</span>
-                  <span dir="ltr" className="block font-mono text-xs text-carbon-text break-all">
+                  <span className="block text-caption text-stone-textSub">{r.name || r.domain}</span>
+                  <span dir="ltr" className="block font-mono text-xs text-stone-text break-all">
                     {r.location}
                   </span>
                 </button>

@@ -85,7 +85,7 @@ export function OwnRcloneWindow({
             aria-label={t("rclone.paste")}
             placeholder={"[b2]\ntype = b2\naccount = ...\nkey = ..."}
             dir="ltr"
-            className="rounded-control bg-carbon-surface text-carbon-text text-xs font-mono px-3 py-2 glim-field-focus text-start"
+            className="rounded-control bg-stone-surface text-stone-text text-xs font-mono px-3 py-2 glim-field-focus text-start"
           />
         </StepCard>
         {remotes.length > 0 && (

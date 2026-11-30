@@ -80,7 +80,7 @@ export function Vessel({
         aria-label={tip}
         aria-describedby={bubble.describedBy}
         {...bubble.handlers}
-        className={`glim-pic glim-vessel inline-flex min-w-0 max-w-full items-stretch gap-2 rounded-control text-carbon-textSub ${warn ? "glim-vessel-warn" : ""}`}
+        className={`glim-pic glim-vessel inline-flex min-w-0 max-w-full items-stretch gap-2 rounded-control text-stone-textSub ${warn ? "glim-vessel-warn" : ""}`}
       >
         <svg
           viewBox="0 0 34 40"
@@ -157,8 +157,8 @@ export function Vessel({
           )}
         </svg>
         <span className="flex min-w-0 flex-col justify-between text-start text-xs leading-4 md:min-w-[10.5rem]">
-          <span className={warn && forecast ? "text-statusWarn" : "text-carbon-textMuted"}>{top}</span>
-          <span className="text-sm tabular-nums text-carbon-textSub">{amount}</span>
+          <span className={warn && forecast ? "text-statusWarn" : "text-stone-textMuted"}>{top}</span>
+          <span className="text-sm tabular-nums text-stone-textSub">{amount}</span>
         </span>
       </span>
       {bubble.bubble}

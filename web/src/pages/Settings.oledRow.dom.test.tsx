@@ -59,7 +59,7 @@ describe("the OLED switch", () => {
         <Harness />
       </I18nProvider>,
     );
-    const label = () => container.querySelector("span.text-carbon-text")!;
+    const label = () => container.querySelector("span.text-stone-text")!;
     expect(label().className).toContain("opacity-50");
     expect(oledSwitch().hasAttribute("disabled")).toBe(false);
 

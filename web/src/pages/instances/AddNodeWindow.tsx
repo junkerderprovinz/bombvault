@@ -32,7 +32,7 @@ import {
   type PlacementChoice,
 } from "./NodePlacement";
 
-const INPUT = "rounded-control bg-carbon-surface2 text-carbon-text text-sm px-3 py-1.5 glim-field-focus";
+const INPUT = "rounded-control bg-stone-surface2 text-stone-text text-sm px-3 py-1.5 glim-field-focus";
 
 /** How often the window asks whether the node has come online. */
 export const ADOPT_POLL_MS = 3000;
@@ -179,7 +179,7 @@ export function AddNodeWindow({ onClose, onChanged }: { onClose: () => void; onC
 
       {step === 1 && (
         <>
-          <p className="text-sm text-carbon-textSub">{t("nodes.nameIntro")}</p>
+          <p className="text-sm text-stone-textSub">{t("nodes.nameIntro")}</p>
           <Rows>
             <SettingRow label={t("nodes.step.name")} hint={t("nodes.nameTip")} htmlFor="bv-node-name">
               <input
@@ -211,29 +211,29 @@ export function AddNodeWindow({ onClose, onChanged }: { onClose: () => void; onC
           </SettingRow>
         </Rows>
       )}
-      {step === 2 && !sources && <p className="text-sm text-carbon-textMuted">{t("dashboard.checking")}</p>}
+      {step === 2 && !sources && <p className="text-sm text-stone-textMuted">{t("dashboard.checking")}</p>}
 
       {step === 3 && created && (
         <>
           <ComposeView values={created.compose} />
-          <div role="status" data-testid="node-adoption" className="flex flex-col gap-1.5 rounded-card bg-carbon-surface2 p-3">
+          <div role="status" data-testid="node-adoption" className="flex flex-col gap-1.5 rounded-card bg-stone-surface2 p-3">
             {adopted ? (
               <span className="inline-flex items-center gap-1.5 text-sm text-statusOk">
                 <CheckDraw />
                 {t("nodes.online").replace("{name}", () => nodeName)}
               </span>
             ) : (
-              <span className="inline-flex items-center gap-2 text-sm text-carbon-textSub">
+              <span className="inline-flex items-center gap-2 text-sm text-stone-textSub">
                 <BusyRing />
                 {t("nodes.waitingFor").replace("{name}", () => nodeName)}
               </span>
             )}
             {target && placed.state === "waiting" && (
-              <span className="text-xs text-carbon-textMuted">{choice && placedSentence(t, choice, target, true)}</span>
+              <span className="text-xs text-stone-textMuted">{choice && placedSentence(t, choice, target, true)}</span>
             )}
-            {!target && <span className="text-xs text-carbon-textMuted">{t("nodes.placementWaits")}</span>}
+            {!target && <span className="text-xs text-stone-textMuted">{t("nodes.placementWaits")}</span>}
             {placed.state === "sending" && (
-              <span className="inline-flex items-center gap-2 text-xs text-carbon-textSub">
+              <span className="inline-flex items-center gap-2 text-xs text-stone-textSub">
                 <BusyRing />
                 {t("nodes.placing")}
               </span>

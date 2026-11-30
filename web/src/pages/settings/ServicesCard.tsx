@@ -59,7 +59,7 @@ export function ServicesCard({ hueIndex }: { hueIndex?: number }) {
                 }}
                 placeholder={settings.metricsTokenSet && settings.metricsToken === "" ? t("cloud.secretSet") : ""}
                 wrapperClassName="w-80 max-w-full"
-                className="w-full rounded-control bg-carbon-surface2 px-3 py-1.5 font-mono text-sm text-carbon-text glim-field-focus"
+                className="w-full rounded-control bg-stone-surface2 px-3 py-1.5 font-mono text-sm text-stone-text glim-field-focus"
               />
             </SettingRow>
           </div>

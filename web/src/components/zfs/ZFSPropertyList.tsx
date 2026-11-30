@@ -35,21 +35,21 @@ export function ZFSPropertyList({
   if (names.length === 0 && !reading) return null;
   return (
     <div className="flex flex-col gap-1" aria-busy={reading}>
-      <span className="flex items-center gap-1 text-xs text-carbon-textSub">
+      <span className="flex items-center gap-1 text-xs text-stone-textSub">
         {t("zfs.restore.propertiesTitle")}
         <InfoBubble tip={t(into === "new" ? "zfs.restore.propertiesNewHint" : "zfs.restore.propertiesExistingHint")} />
       </span>
       <Rows as="ul">
-        {reading && <li className="py-1.5 text-xs text-carbon-textMuted first:pt-0 last:pb-0">{t("folder.loading")}</li>}
+        {reading && <li className="py-1.5 text-xs text-stone-textMuted first:pt-0 last:pb-0">{t("folder.loading")}</li>}
         {names.map((name) => {
           const fate = zfsPropertyFate(name, into);
           return (
             <li key={name} className="flex flex-wrap items-center gap-x-2 py-1.5 text-xs first:pt-0 last:pb-0">
-              <span dir="ltr" className={`min-w-0 break-all font-mono text-start ${fate === "applied" ? "text-carbon-text" : "text-carbon-textMuted"}`}>
+              <span dir="ltr" className={`min-w-0 break-all font-mono text-start ${fate === "applied" ? "text-stone-text" : "text-stone-textMuted"}`}>
                 {name}={properties[name]}
               </span>
               {fate !== "applied" && (
-                <span className="text-carbon-textMuted">
+                <span className="text-stone-textMuted">
                   {t(fate === "createOnly" ? "zfs.restore.propertyCreateOnly" : "zfs.restore.propertyNotApplied")}
                 </span>
               )}

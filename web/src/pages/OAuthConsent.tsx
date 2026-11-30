@@ -133,8 +133,8 @@ export function OAuthConsent() {
   const name = known?.name ?? (client?.name || t("oauth.unnamedClient"));
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-carbon-background p-4">
-      <main className="flex w-full max-w-md flex-col gap-6 rounded-card bg-carbon-surface p-8 shadow-lg [--mark-ground:var(--carbon-surface)]">
+    <div className="flex min-h-screen items-center justify-center bg-stone-ground p-4">
+      <main className="flex w-full max-w-md flex-col gap-6 rounded-card bg-stone-surface p-8 shadow-(--elevation) [--mark-ground:var(--stone-surface)]">
         <div className="flex flex-col items-center gap-3 text-center">
           <span className="flex h-16 w-16 items-center justify-center">
             <img
@@ -145,17 +145,17 @@ export function OAuthConsent() {
               className="block h-16 w-16 object-contain"
             />
           </span>
-          <h1 className="text-status font-semibold text-carbon-text">{t("oauth.heading")}</h1>
+          <h1 className="text-status font-semibold text-stone-text">{t("oauth.heading")}</h1>
         </div>
 
         {leaving !== null && (
-          <p role="status" className="text-center text-sm text-carbon-textSub">
+          <p role="status" className="text-center text-sm text-stone-textSub">
             {t("oauth.returning").replace("{host}", leaving)}
           </p>
         )}
 
         {problem !== null && (
-          <p role="alert" className="rounded-card bg-statusWarnBgSoft px-3 py-2.5 text-sm leading-relaxed text-carbon-text">
+          <p role="alert" className="rounded-card bg-statusWarnBgSoft px-3 py-2.5 text-sm leading-relaxed text-stone-text">
             {t(problem)}
           </p>
         )}
@@ -168,24 +168,24 @@ export function OAuthConsent() {
               </span>
               {/* Nothing here is cut short: a lookalike host differs in the part an ellipsis would hide. */}
               <span className="flex min-w-0 flex-col">
-                <span className="break-words text-sm font-semibold text-carbon-text">{name}</span>
-                <span dir="ltr" className="break-all text-start text-xs text-carbon-textSub">
+                <span className="break-words text-sm font-semibold text-stone-text">{name}</span>
+                <span dir="ltr" className="break-all text-start text-xs text-stone-textSub">
                   {client.redirectHost}
                 </span>
               </span>
             </div>
 
-            <div className="flex flex-col gap-3 text-sm leading-relaxed text-carbon-text">
+            <div className="flex flex-col gap-3 text-sm leading-relaxed text-stone-text">
               <p>{t("oauth.asks").replace("{name}", name)}</p>
-              <p className="text-carbon-textSub">{t("oauth.reads")}</p>
-              <p className="text-carbon-textSub">
+              <p className="text-stone-textSub">{t("oauth.reads")}</p>
+              <p className="text-stone-textSub">
                 {known ? t("oauth.startedHere").replace("{name}", known.name) : t("oauth.unverified")}
               </p>
               {client.loopback && (
-                <p className="rounded-card bg-statusWarnBgSoft px-3 py-2.5 text-carbon-text">{t("oauth.loopback")}</p>
+                <p className="rounded-card bg-statusWarnBgSoft px-3 py-2.5 text-stone-text">{t("oauth.loopback")}</p>
               )}
               {info.limitReached && (
-                <p className="rounded-card bg-statusWarnBgSoft px-3 py-2.5 text-carbon-text">{t("oauth.limitReached")}</p>
+                <p className="rounded-card bg-statusWarnBgSoft px-3 py-2.5 text-stone-text">{t("oauth.limitReached")}</p>
               )}
             </div>
 
@@ -195,7 +195,7 @@ export function OAuthConsent() {
             </span>
 
             <div className="flex flex-col gap-3">
-              <p className="text-xs text-carbon-textMuted">
+              <p className="text-xs text-stone-textMuted">
                 {t("oauth.returnsTo").replace("{host}", client.redirectHost)}
               </p>
               {/* The page is often opened on a phone, straight from the

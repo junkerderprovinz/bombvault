@@ -54,7 +54,7 @@ export function EntryRuns({
   const listed = runs.filter((run) => LISTED.has(run.kind)).slice(0, SHOWN);
   const open = listed.find((run) => run.id === openId);
 
-  if (listed.length === 0) return <p className="text-sm text-carbon-textMuted">{t("dashboard.noRuns")}</p>;
+  if (listed.length === 0) return <p className="text-sm text-stone-textMuted">{t("dashboard.noRuns")}</p>;
 
   return (
     <>
@@ -70,7 +70,7 @@ export function EntryRuns({
               <span className={`h-2 w-2 flex-none rounded-full ${statusDotClass(run.status)}`} />
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <span className="tabular-nums text-carbon-text first-letter:uppercase">{span(run)}</span>
+                  <span className="tabular-nums text-stone-text first-letter:uppercase">{span(run)}</span>
                   {run.kind === "import" && (
                     <Badge tone="neutral" size="small">
                       {runKindLabel(t, run.kind)}
@@ -93,10 +93,10 @@ export function EntryRuns({
                   )}
                 </span>
                 {run.snapshotWindowMs != null && (
-                  <span className="text-xs text-carbon-textMuted">{snapshotWindowText(t, run.snapshotWindowMs)}</span>
+                  <span className="text-xs text-stone-textMuted">{snapshotWindowText(t, run.snapshotWindowMs)}</span>
                 )}
                 {run.snapshotFallback && (
-                  <span className="text-xs text-carbon-textMuted">{snapshotFallbackText(t, run.snapshotFallback)}</span>
+                  <span className="text-xs text-stone-textMuted">{snapshotFallbackText(t, run.snapshotFallback)}</span>
                 )}
                 {run.status === "success" && (dataOutsideHost(run.error) || dataMissing(run.error)) && (
                   <span className="text-xs text-statusWarn"><RunReasonText reason={run.error} t={t} /></span>
@@ -107,11 +107,11 @@ export function EntryRuns({
                 {run.copyWaits && <span className="text-xs text-statusWarn">{t("copyDecision.runNote")}</span>}
               </span>
               {run.finishedAt != null && (
-                <span className="flex-none text-xs tabular-nums text-carbon-textMuted">
+                <span className="flex-none text-xs tabular-nums text-stone-textMuted">
                   {formatDuration(run.finishedAt - run.startedAt)}
                 </span>
               )}
-              <span className="w-20 flex-none text-end text-xs tabular-nums text-carbon-textMuted max-md:w-16">
+              <span className="w-20 flex-none text-end text-xs tabular-nums text-stone-textMuted max-md:w-16">
                 {run.snapshotId !== "" && humanBytes(run.bytes)}
               </span>
             </button>

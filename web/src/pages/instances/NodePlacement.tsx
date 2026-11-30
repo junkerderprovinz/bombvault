@@ -43,7 +43,7 @@ const PLACE_KINDS = [
   { kind: "node", title: "nodes.toNode", text: "nodes.toNodeText" },
 ] as const;
 
-const INPUT = "rounded-control bg-carbon-surface2 text-carbon-text text-sm px-3 py-1.5 glim-field-focus";
+const INPUT = "rounded-control bg-stone-surface2 text-stone-text text-sm px-3 py-1.5 glim-field-focus";
 
 /** What a person picked for a node's backups, before it is sent. */
 export interface PlacementChoice {
@@ -228,7 +228,7 @@ export function PlacementFields({
 
   return (
     <>
-      <p className="text-sm text-carbon-textSub">{t("nodes.placementIntro")}</p>
+      <p className="text-sm text-stone-textSub">{t("nodes.placementIntro")}</p>
       <div data-new="node-placement">
         <Choices label={t("nodes.step.placement")}>
           {PLACE_KINDS.map(({ kind, title, text }) => (
@@ -317,7 +317,7 @@ export function PlacementFields({
               />
             </SettingRow>
           </Rows>
-          <p className="text-xs text-carbon-textSub">{t("nodes.portNote")}</p>
+          <p className="text-xs text-stone-textSub">{t("nodes.portNote")}</p>
           {nodeProblem && (
             <p role="alert" className="text-xs text-statusWarn">
               {t(nodeProblem === "plain" ? "nodes.fetchPlain" : "nodes.addressForm")}
@@ -492,7 +492,7 @@ export function PlacementWindow({ node, onClose, onSaved }: { node: NodeView; on
       }
     >
       {sources && choice && !done && <PlacementFields choice={choice} sources={sources} onChange={setChoice} onReload={reload} />}
-      {!sources && <p className="text-sm text-carbon-textMuted">{t("dashboard.checking")}</p>}
+      {!sources && <p className="text-sm text-stone-textMuted">{t("dashboard.checking")}</p>}
       {error && (
         <p role="alert" className="text-sm text-statusFail wrap-break-word">
           {error}

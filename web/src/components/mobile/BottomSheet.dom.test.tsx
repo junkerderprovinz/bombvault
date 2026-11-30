@@ -396,10 +396,10 @@ describe("BottomSheet extensions", () => {
     expect(close.className).toContain("glim-btn");
   });
 
-  it("keeps the one carbon-surface panel, never a status tint or a hairline", () => {
+  it("keeps the one overlay panel, never a status tint or a hairline", () => {
     render(<PropsHarness sheetProps={{}} />);
     const panel = screen.getByRole("dialog");
-    expect(panel.className).toContain("bg-carbon-surface");
+    expect(panel.className).toContain("bg-overlay");
     expect(panel.className).not.toContain("statusFail");
     expect(panel.className).not.toContain("statusWarn");
     expect(panel.className).not.toMatch(/\bborder\b/);
@@ -419,7 +419,7 @@ describe("BottomSheet extensions", () => {
     // by tint alone (the sheets carry no lines anywhere), inset-clamped
     // sides like the rest of the panel. On a floating sheet the footer is
     // above the safe area and needs no bottom inset.
-    expect(footer.className).toContain("bg-carbon-sidebar");
+    expect(footer.className).toContain("bg-stone-sidebar");
     expect(footer.className).not.toMatch(/border-\S+/);
     expect(footer.className).not.toContain("pb-[var(--safe-area-bottom)]");
     expect(footer.className).toContain("pl-[max(1rem,var(--safe-area-left))]");

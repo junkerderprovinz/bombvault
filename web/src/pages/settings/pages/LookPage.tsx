@@ -83,7 +83,7 @@ function PaletteSwatch({
       onChange={onChange}
       label={label}
       disabled={disabled}
-      className="h-8 w-8 shrink-0 rounded-pill border-2 border-carbon-border transition-transform hover:scale-110 disabled:cursor-not-allowed disabled:opacity-50"
+      className="h-8 w-8 shrink-0 rounded-pill border-2 border-stone-border transition-transform hover:scale-110 disabled:cursor-not-allowed disabled:opacity-50"
     />
   );
 }
@@ -357,7 +357,7 @@ export function LookPage() {
               same job. setRainbow() and isValidPalette() validate the whole
               palette before it reaches the document (lib/appearance.ts). */}
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-sm text-carbon-text">{t("settings.rainbowPaletteLabel")}</span>
+            <span className="text-sm text-stone-text">{t("settings.rainbowPaletteLabel")}</span>
             <div className="flex items-center gap-2 flex-wrap ms-auto">
             {rainbow.palette.map((hex, i) => (
               <PaletteSwatch
@@ -380,13 +380,12 @@ export function LookPage() {
                 holds two reset badges. */}
             <Badge
               as="button"
-              shape="square"
               size="icon"
               tone="neutral"
               tip={t("settings.rainbowPaletteReset")}
               onClick={() => updateRainbow({ palette: RAINBOW })}
               disabled={paletteIsDefault}
-              className="border-2 border-carbon-border"
+              className="border-2 border-stone-border"
             >
               <IconResetArrow />
             </Badge>

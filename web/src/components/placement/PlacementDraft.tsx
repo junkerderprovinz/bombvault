@@ -107,7 +107,7 @@ export function PlacementDraft({
 
   return (
     <div className="flex flex-col gap-1.5">
-      <span className="flex items-center gap-1 text-xs text-carbon-textSub">
+      <span className="flex items-center gap-1 text-xs text-stone-textSub">
         {t("storage.title")}
         <InfoBubble tip={t("placement.titleHint")} />
       </span>

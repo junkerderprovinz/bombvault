@@ -3,7 +3,7 @@ import { useDebouncedSave } from "../../lib/useDebouncedSave";
 import { NumberField } from "../NumberField";
 import { RateField } from "../RateField";
 
-const FIELD = "rounded-control bg-carbon-surface2 text-carbon-text text-sm px-3 py-1.5 glim-field-focus";
+const FIELD = "rounded-control bg-stone-surface2 text-stone-text text-sm px-3 py-1.5 glim-field-focus";
 
 /**
  * NumberSetting is a count that saves itself after a pause in typing. It shows

@@ -33,9 +33,9 @@ import { Card } from "./shared";
 
 const KEEP_SAVE_MS = 600;
 
-const FIELD = "rounded-control bg-carbon-surface2 text-carbon-text text-sm px-3 py-1.5 glim-field-focus";
+const FIELD = "rounded-control bg-stone-surface2 text-stone-text text-sm px-3 py-1.5 glim-field-focus";
 // A plan sits on its own sub-card, so its field and buttons take the next surface up.
-const PLAN_FIELD = "rounded-control bg-carbon-surface3 text-carbon-text text-sm px-3 py-1.5 glim-field-focus-well";
+const PLAN_FIELD = "rounded-control bg-stone-surface3 text-stone-text text-sm px-3 py-1.5 glim-field-focus-well";
 
 function input(p: HostSnapPlan): HostSnapPlanInput {
   return {
@@ -154,13 +154,13 @@ function PlanRow({
   );
 
   return (
-    <li className="flex flex-col gap-3 rounded-card bg-carbon-surface2 p-4">
+    <li className="flex flex-col gap-3 rounded-card bg-stone-surface2 p-4">
       <div className="flex items-start justify-between gap-4">
         <div data-plan-head className="flex min-w-0 flex-col gap-0.5">
-          <span dir="ltr" className="text-start text-sm font-semibold text-carbon-text wrap-anywhere">
+          <span dir="ltr" className="text-start text-sm font-semibold text-stone-text wrap-anywhere">
             {label}
           </span>
-          <span className="text-xs text-carbon-textMuted">{summary}</span>
+          <span className="text-xs text-stone-textMuted">{summary}</span>
         </div>
         <Toggle
           hideLabel
@@ -201,7 +201,7 @@ function PlanRow({
         </Rows>
       )}
       <div className="flex flex-wrap items-center justify-end gap-2">
-        <span className="min-w-0 flex-1 basis-48 text-xs text-carbon-textMuted">{lastRunLine(plan, t)}</span>
+        <span className="min-w-0 flex-1 basis-48 text-xs text-stone-textMuted">{lastRunLine(plan, t)}</span>
         <div className="flex min-w-0 flex-wrap justify-end gap-2">
           <Button
             label={t(open ? "common.done" : "common.edit")}
@@ -350,7 +350,7 @@ export function SnapshotPlansCard({ hueIndex }: { hueIndex: number }) {
 
   return (
     <Card title={t("hostSnap.plans.title")} hint={t("hostSnap.plans.hint")} hueIndex={hueIndex} newId="settings-snapshots">
-      {plans !== null && plans.length === 0 && <p className="text-xs text-carbon-textMuted">{t("hostSnap.plans.none")}</p>}
+      {plans !== null && plans.length === 0 && <p className="text-xs text-stone-textMuted">{t("hostSnap.plans.none")}</p>}
       {plans !== null && plans.length > 0 && (
         <ul aria-label={t("hostSnap.plans.title")} className="m-0 flex list-none flex-col gap-4 p-0">
           {plans.map((p) => (

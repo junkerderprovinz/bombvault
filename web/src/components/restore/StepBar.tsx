@@ -33,7 +33,7 @@ export function StepBar({
                 ? "bg-statusOkBg text-statusOk"
                 : i + 1 === current
                   ? "bg-black/15"
-                  : "bg-carbon-surface3 text-carbon-textSub"
+                  : "bg-stone-surface3 text-stone-textSub"
             }`}
           >
             {i + 1 < current ? <IconCheck /> : i + 1}

@@ -24,7 +24,7 @@ export function CopyBlock({ text }: { text: string }) {
     <div className="flex items-start gap-2">
       <pre
         dir="ltr"
-        className="flex-1 overflow-x-auto rounded-control bg-carbon-background p-2 text-caption leading-snug text-carbon-text whitespace-pre text-start"
+        className="flex-1 overflow-x-auto rounded-control bg-stone-ground p-2 text-caption leading-snug text-stone-text whitespace-pre text-start"
       >
         {text}
       </pre>

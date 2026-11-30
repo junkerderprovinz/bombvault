@@ -34,15 +34,15 @@ export function HomeSelect({
   if (locked || options.length < 2) {
     return (
       <div className="flex items-center gap-2 flex-wrap text-xs">
-        <span className="text-carbon-textSub">{label}</span>
-        <span className="text-carbon-text">{options.find((o) => o.value === value)?.label ?? value}</span>
-        {locked && <span className="text-carbon-textMuted">{t("placement.fixedSinceFirst")}</span>}
+        <span className="text-stone-textSub">{label}</span>
+        <span className="text-stone-text">{options.find((o) => o.value === value)?.label ?? value}</span>
+        {locked && <span className="text-stone-textMuted">{t("placement.fixedSinceFirst")}</span>}
       </div>
     );
   }
   return (
     <div className="flex items-center gap-2 flex-wrap text-xs">
-      <span className="text-carbon-textSub">{label}</span>
+      <span className="text-stone-textSub">{label}</span>
       <SelectField
         value={draft}
         onChange={setDraft}
@@ -50,7 +50,7 @@ export function HomeSelect({
         label={label}
         disabled={disabled}
         wrap
-        className="max-w-full rounded-control bg-carbon-surface2 text-carbon-text text-sm px-3 py-1.5 glim-field-focus text-start"
+        className="max-w-full rounded-control bg-stone-surface2 text-stone-text text-sm px-3 py-1.5 glim-field-focus text-start"
       />
       {draft !== value && (
         <Button

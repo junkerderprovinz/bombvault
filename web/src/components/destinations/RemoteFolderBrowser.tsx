@@ -93,7 +93,7 @@ export function RemoteFolderBrowser({
     // bv-convention-exception: setting-row-beside-label: a folder browser keeps its name above it, like FolderBrowser.
     <div className="flex items-end gap-2 max-md:flex-wrap">
       <label className="flex min-w-0 flex-1 flex-col gap-1 max-md:basis-full">
-        <span className="flex items-center gap-1.5 text-xs text-carbon-textSub">
+        <span className="flex items-center gap-1.5 text-xs text-stone-textSub">
           {label}
           <InfoBubble tip={hint} />
         </span>
@@ -135,12 +135,12 @@ export function RemoteFolderBrowser({
             </>
           }
         >
-          <p dir="ltr" className="break-all text-start font-mono text-xs text-carbon-textSub">
+          <p dir="ltr" className="break-all text-start font-mono text-xs text-stone-textSub">
             {provider}:/{dir.join("/")}
           </p>
           {problem && <p className="text-xs text-statusFail wrap-break-word">{problem}</p>}
           {folders === null ? (
-            <p className="text-xs text-carbon-textMuted">{t("folder.loading")}</p>
+            <p className="text-xs text-stone-textMuted">{t("folder.loading")}</p>
           ) : (
             <div className="flex flex-col gap-0.5">
               {dir.length > 0 && (
@@ -155,7 +155,7 @@ export function RemoteFolderBrowser({
                   className="w-full !justify-start min-h-8"
                 />
               )}
-              {folders.length === 0 && !problem && <p className="px-2 text-xs text-carbon-textMuted">{t("folder.none")}</p>}
+              {folders.length === 0 && !problem && <p className="px-2 text-xs text-stone-textMuted">{t("folder.none")}</p>}
               {folders.map((f) => (
                 <Button
                   key={f}

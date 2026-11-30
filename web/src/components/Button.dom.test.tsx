@@ -195,16 +195,15 @@ it("gives a longer label a wider stage", () => {
   expect(stageClass()).toBe("glim-btn-md");
 });
 
-// `danger` and `warn` use the solid status tokens: in both themes they sit at
-// the opposite lightness to the background, so one ink reads on either.
+// `ok`, `danger` and `warn` are a wash of their hue under the hue's own text.
 it("resolves each tone to its own fill", () => {
   setLabelMode("buttons", "text");
   for (const [tone, expected] of [
     ["accent", "bg-accent"],
-    ["neutral", "bg-carbon-surface3"],
-    ["ok", "bg-statusOkSolid"],
-    ["danger", "bg-statusFailSolid"],
-    ["warn", "bg-statusWarnSolid"],
+    ["neutral", "bg-stone-surface3"],
+    ["ok", "bg-statusOkWash"],
+    ["danger", "bg-statusFailWash"],
+    ["warn", "bg-statusWarnWash"],
   ] as const) {
     cleanup();
     render(<Button label="Delete" tone={tone} onClick={() => {}} />);
@@ -217,7 +216,7 @@ it("keeps the destructive and the warning fills distinct", () => {
   // bv-convention-exception: no-status-color-on-control -- a test of the tone
   // table, which has to name `warn` to pin it apart from `danger`.
   render(<Button label="Delete" tone="warn" onClick={() => {}} />);
-  expect(screen.getByRole("button").className).not.toContain("bg-statusFailSolid");
+  expect(screen.getByRole("button").className).not.toContain("bg-statusFailWash");
 });
 
 // The chip variant is the remove control inside a 0.75rem pill. A width stage
@@ -245,7 +244,7 @@ it("a chip carries the pill's own ink rather than painting a surface", () => {
   setLabelMode("buttons", "textGlyph");
   render(<Button label="Remove plex" variant="chip" onClick={() => {}} />);
   const cls = screen.getByRole("button").className;
-  for (const fill of ["bg-carbon-surface3", "bg-accent", "bg-statusFailSolid"]) {
+  for (const fill of ["bg-stone-surface3", "bg-accent", "bg-statusFailWash"]) {
     expect(cls).not.toContain(fill);
   }
 });

@@ -40,12 +40,12 @@ type T = (key: TranslationKey, n?: number) => string;
 // list each row is a line of its own and a long status wraps. LIST_SPAN is
 // what a sub-list, a row or a line across the list takes the columns with.
 export const LIST_SPAN = "@min-[36rem]:col-span-full @min-[36rem]:grid @min-[36rem]:grid-cols-subgrid";
-const ROW = `flex min-h-[50px] items-center gap-3 border-t border-carbon-border px-1.5 py-2 first:border-t-0 ${LIST_SPAN}`;
+const ROW = `flex min-h-[50px] items-center gap-3 border-t border-stone-border px-1.5 py-2 first:border-t-0 ${LIST_SPAN}`;
 const GLYPH_TILE =
-  "flex h-[34px] w-[34px] flex-none items-center justify-center rounded-control bg-carbon-surface2 [&>svg]:h-[18px] [&>svg]:w-[18px]";
+  "flex h-[34px] w-[34px] flex-none items-center justify-center rounded-control bg-stone-surface2 [&>svg]:h-[18px] [&>svg]:w-[18px]";
 const STATUS = "@min-[36rem]:w-full @min-[36rem]:whitespace-nowrap @max-[36rem]:max-w-[9.5rem]";
 const NAME =
-  "min-w-0 truncate text-sm font-semibold text-carbon-text @max-[36rem]:whitespace-normal @max-[36rem]:wrap-break-word";
+  "min-w-0 truncate text-sm font-semibold text-stone-text @max-[36rem]:whitespace-normal @max-[36rem]:wrap-break-word";
 // In a narrow list the name and the status share a line that wraps. The name
 // asks for the room of all its words, so the status moves under it before the
 // name has to break; a name wider than the row then breaks between words, and
@@ -54,7 +54,7 @@ const NAME =
 const TEXT = "flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1.5 @min-[36rem]:contents";
 const NAME_ROOM = "@max-[36rem]:basis-auto @max-[36rem]:w-max @max-[36rem]:max-w-full";
 const BEFORE_STATUS = "flex flex-none items-center gap-2 @max-[36rem]:hidden";
-const IP_COLUMN = "min-w-[7.5rem] flex-none text-end text-xs tabular-nums text-carbon-textMuted";
+const IP_COLUMN = "min-w-[7.5rem] flex-none text-end text-xs tabular-nums text-stone-textMuted";
 
 /** The columns of the list, which its sub-lists and their rows pass on. */
 export const LIST_COLUMNS = "@min-[36rem]:grid @min-[36rem]:grid-cols-[auto_minmax(0,1fr)_auto_minmax(9.5rem,max-content)]";
@@ -63,7 +63,7 @@ const STRIP_TONE: Record<RunTone, string> = {
   ok: "bg-statusOkSolid",
   warn: "bg-statusWarnSolid",
   fail: "bg-statusFailSolid",
-  none: "bg-carbon-surface3",
+  none: "bg-stone-surface3",
 };
 
 const STRIP_COUNT: [RunTone, TranslationKey][] = [
@@ -269,7 +269,7 @@ export function BackupRow({
         onClick={keepInRow}
       >
         <span className="flex min-w-0 flex-1 flex-col gap-1">
-          <span className="flex items-center gap-2 text-dense tabular-nums text-carbon-textSub">
+          <span className="flex items-center gap-2 text-dense tabular-nums text-stone-textSub">
             <span
               className="inline-block h-2.5 w-2.5 shrink-0 animate-spin rounded-full border-2"
               style={{ borderColor: "var(--accent)", borderTopColor: "transparent" }}
@@ -286,7 +286,7 @@ export function BackupRow({
   } else if (replicating) {
     cell = (
       <span className="flex min-w-0 flex-col gap-1 @min-[36rem]:w-0 @min-[36rem]:min-w-full @max-[36rem]:max-w-[9.5rem]">
-        <span className="flex items-center gap-2 text-dense tabular-nums text-carbon-textSub">
+        <span className="flex items-center gap-2 text-dense tabular-nums text-stone-textSub">
           <span
             className="inline-block h-2.5 w-2.5 shrink-0 animate-spin rounded-full border-2"
             style={{ borderColor: "var(--accent)", borderTopColor: "transparent" }}
@@ -414,7 +414,7 @@ export function BackupRow({
                 aria-hidden="true"
                 data-testid="backup-row-facts"
                 className={`hidden min-w-0 flex-1 truncate text-xs pointer-fine:group-hover:block @max-[36rem]:w-0 ${
-                  facts.tone === "plain" ? "text-carbon-textMuted" : BUBBLE_TONE[facts.tone]
+                  facts.tone === "plain" ? "text-stone-textMuted" : BUBBLE_TONE[facts.tone]
                 }`}
               >
                 {facts.sentences.join(" ")}
@@ -447,7 +447,7 @@ export function SelfRow({
 }) {
   return (
     <li data-testid="backup-self-row" className={`${ROW} opacity-70`}>
-      <span className={`${GLYPH_TILE} text-carbon-textSub`}>
+      <span className={`${GLYPH_TILE} text-stone-textSub`}>
         <KindGlyph kind={item.kind} />
       </span>
       <span className={TEXT}>

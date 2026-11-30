@@ -40,11 +40,11 @@ function CheckRow({
   return (
     <div data-search-row={label} className="flex flex-wrap items-center gap-x-4 gap-y-2">
       <div className="flex min-w-0 flex-1 basis-56 flex-col gap-0.5">
-        <span className="flex items-center gap-1.5 text-sm text-carbon-text">
+        <span className="flex items-center gap-1.5 text-sm text-stone-text">
           {label}
           <InfoBubble tip={tip} />
         </span>
-        <span className={`flex items-center gap-1.5 text-xs ${failed ? "text-statusFail" : "text-carbon-textMuted"}`}>
+        <span className={`flex items-center gap-1.5 text-xs ${failed ? "text-statusFail" : "text-stone-textMuted"}`}>
           {state}
           {detail && <InfoBubble tip={detail} />}
         </span>
@@ -106,7 +106,7 @@ export function ItemChecksLine({
         : t("checks.restoreFailed");
 
   return (
-    <div className="flex flex-col divide-y divide-carbon-border/60 [&>*]:py-3 [&>*:first-child]:pt-0 [&>*:last-child]:pb-0">
+    <div className="flex flex-col divide-y divide-stone-border/60 [&>*]:py-3 [&>*:first-child]:pt-0 [&>*:last-child]:pb-0">
       <CheckRow
         label={t("overview.check.drill")}
         tip={t("checks.probeHint")}

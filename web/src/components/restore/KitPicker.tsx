@@ -54,7 +54,7 @@ export function KitPicker({
       onDragLeave={() => setOver(false)}
       onDrop={drop}
       className={`flex flex-wrap items-center gap-3 rounded-card border-2 border-dashed p-4 transition-colors ${
-        over ? "border-accent bg-accentSoft" : "border-carbon-border"
+        over ? "border-accent bg-accentSoft" : "border-stone-border"
       }`}
     >
       <input
@@ -77,9 +77,9 @@ export function KitPicker({
         disabled={busy}
         busy={busy}
       />
-      <span className="min-w-0 flex-1 text-xs text-carbon-textMuted wrap-anywhere">
+      <span className="min-w-0 flex-1 text-xs text-stone-textMuted wrap-anywhere">
         {name ? (
-          <span dir="ltr" className="font-mono text-carbon-text">
+          <span dir="ltr" className="font-mono text-stone-text">
             {name}
           </span>
         ) : (
@@ -112,7 +112,7 @@ export function KitIdentityField({ inputRef, onEnter }: { inputRef: RefObject<HT
         onKeyDown={(e) => {
           if (e.key === "Enter") onEnter?.();
         }}
-        className="w-72 max-w-full rounded-control bg-carbon-surface2 px-3 py-1.5 text-start font-mono text-sm text-carbon-text glim-field-focus"
+        className="w-72 max-w-full rounded-control bg-stone-surface2 px-3 py-1.5 text-start font-mono text-sm text-stone-text glim-field-focus"
       />
     </SettingRow>
   );

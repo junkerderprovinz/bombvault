@@ -124,7 +124,7 @@ export function RoleAskDialog({
       }
     >
       <div className="flex flex-col gap-3">
-        <span className="text-subline font-semibold text-carbon-textSub">
+        <span className="text-subline font-semibold text-stone-textSub">
           {t(role === "receiver" ? "instances.role.sections" : "instances.role.sectionsFetch")}
         </span>
         {sections.map((s, i) => (
@@ -253,7 +253,7 @@ export function ZFSRoleDialog({
     >
       {usable && (
         <div className="flex flex-col gap-3">
-          <span className="text-subline font-semibold text-carbon-textSub">{t("instances.role.zfsEntries")}</span>
+          <span className="text-subline font-semibold text-stone-textSub">{t("instances.role.zfsEntries")}</span>
           {replicas.map((r, i) => (
             <div key={r.itemId} className="flex flex-col gap-0.5">
               <ToggleRow
@@ -262,7 +262,7 @@ export function ZFSRoleDialog({
                 onChange={(on) => setPicked((prev) => (on ? [...prev, r.itemId] : prev.filter((x) => x !== r.itemId)))}
                 hueIndex={i}
               />
-              {elsewhere(r.replica.target) && <span className="text-xs text-carbon-textMuted">{elsewhere(r.replica.target)}</span>}
+              {elsewhere(r.replica.target) && <span className="text-xs text-stone-textMuted">{elsewhere(r.replica.target)}</span>}
             </div>
           ))}
         </div>

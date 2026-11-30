@@ -242,21 +242,21 @@ export function ActivityLog({
           onChange={(e) => setFilterText(e.target.value)}
           placeholder={t("activityLog.filterPlaceholder")}
           aria-label={t("activityLog.filterPlaceholder")}
-          className="flex-1 min-w-[10rem] rounded-control bg-carbon-surface2 px-2 py-1 text-xs text-carbon-text placeholder:text-fieldPlaceholder glim-field-focus"
+          className="flex-1 min-w-[10rem] rounded-control bg-stone-surface2 px-2 py-1 text-xs text-stone-text placeholder:text-fieldPlaceholder glim-field-focus"
         />
         <SelectField
           value={filterDomain}
           onChange={(v) => setFilterDomain(v as LogFilterDomain)}
           label={t("activityLog.filterAllDomains")}
           options={LOG_FILTER_DOMAINS.map((o) => ({ value: o.value, label: t(o.key as TranslationKey) }))}
-          className="rounded-control bg-carbon-surface2 px-2 py-1 text-xs text-carbon-text glim-field-focus"
+          className="rounded-control bg-stone-surface2 px-2 py-1 text-xs text-stone-text glim-field-focus"
         />
         <SelectField
           value={filterType}
           onChange={(v) => setFilterType(v as LogFilterKind)}
           label={t("activityLog.filterAllTypes")}
           options={LOG_FILTER_KINDS.map((o) => ({ value: o.value, label: t(o.key as TranslationKey) }))}
-          className="rounded-control bg-carbon-surface2 px-2 py-1 text-xs text-carbon-text glim-field-focus"
+          className="rounded-control bg-stone-surface2 px-2 py-1 text-xs text-stone-text glim-field-focus"
         />
         {/* Parsed as local midnight, so the label names the same calendar day
             as the heatmap cell. */}
@@ -292,8 +292,8 @@ export function ActivityLog({
           onScroll={handleScroll}
           className="max-h-96 overflow-y-auto rounded-card bg-black/20 [[data-sized]_&]:max-h-none font-mono text-xs leading-relaxed px-3 py-2 flex flex-col gap-0.5"
         >
-          {runGone && <p className="text-carbon-textMuted">{t("activityLog.runGone")}</p>}
-          {runPending && <p className="text-carbon-textMuted">{t("activityLog.runStillGoing")}</p>}
+          {runGone && <p className="text-stone-textMuted">{t("activityLog.runGone")}</p>}
+          {runPending && <p className="text-stone-textMuted">{t("activityLog.runStillGoing")}</p>}
           {filteredLines.map((l) => {
             // One line, two arrangements. The desktop face keeps everything
             // on one row. At phone width the message moves to its own
@@ -305,7 +305,7 @@ export function ActivityLog({
             // minute precision.
             const prefix = (
               <>
-                <span className="text-carbon-textMuted shrink-0 tabular-nums">
+                <span className="text-stone-textMuted shrink-0 tabular-nums">
                   {formatLogDate(l.atMs)} {formatClockTime(l.atMs / 1000, isDesktop)}
                 </span>
                 <span className={`shrink-0 w-4 text-center ${colorFor(l.status)}`} aria-label={t(glyphLabelKey(l.status))}>
@@ -314,7 +314,7 @@ export function ActivityLog({
                 {/* A container and a folder set can share a name, so every line
                     but the idle one names its domain. */}
                 {!l.idle && (
-                  <span className="shrink-0 text-carbon-textMuted">{domainLabel(resolveName, l.domain)}</span>
+                  <span className="shrink-0 text-stone-textMuted">{domainLabel(resolveName, l.domain)}</span>
                 )}
               </>
             );

@@ -24,12 +24,12 @@ describe("HealthHeatmapCard domain strip", () => {
     const strip = screen.getByRole("tablist", { name: en["overview.calendar.title"] });
     const classes = strip.className.split(/\s+/);
 
-    expect(classes).toContain("bg-carbon-surface3");
+    expect(classes).toContain("bg-stone-surface3");
     expect(classes).toContain("w-full");
     expect(classes).not.toContain("w-fit");
     for (const tab of screen.getAllByRole("tab")) {
       expect(tab.className).toContain("h-[var(--badge-md)]");
-      expect(tab.className).not.toContain("bg-carbon-surface2");
+      expect(tab.className).not.toContain("bg-stone-surface2");
     }
     expect(screen.getAllByRole("tab")).toHaveLength(6);
   });

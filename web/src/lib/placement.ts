@@ -347,10 +347,10 @@ export interface StatusLine {
 }
 
 export const STATUS_TONE_CLASS: Record<StatusLine["tone"], string> = {
-  normal: "text-carbon-textSub",
+  normal: "text-stone-textSub",
   warn: "text-statusFail",
   unconfirmed: "text-statusWarn",
-  muted: "text-carbon-textMuted",
+  muted: "text-stone-textMuted",
 };
 
 const WHERE: Record<Exclude<PlanKind, "paused" | "not-backed-up">, TranslationKey> = {

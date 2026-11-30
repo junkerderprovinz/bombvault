@@ -637,7 +637,7 @@ export function Selector(props: SelectorProps) {
         "data-listed:[&>:not([data-sel-list])]:hidden",
         hugs ? "max-w-full" : "",
         well
-          ? "gap-[0.2rem] rounded-pill bg-carbon-surface3 p-[0.2rem] data-listed:bg-transparent data-listed:p-0"
+          ? "gap-[0.2rem] rounded-pill bg-stone-surface3 p-[0.2rem] data-listed:bg-transparent data-listed:p-0"
           : "gap-1",
         className,
       ]
@@ -655,7 +655,7 @@ export function Selector(props: SelectorProps) {
           well
             ? "rounded-pill [transition:background-color_120ms_ease]"
             : "rounded-pill transition-colors",
-          "disabled:opacity-50 disabled:cursor-not-allowed",
+          "disabled:text-off disabled:cursor-not-allowed",
           // A tab tints its glyph with its hue at rest. An iconOnly segment is
           // all glyph, and on an icon-only badge only the fill takes the colour
           // (design-language.md), so it skips the tint, as does every segment
@@ -664,11 +664,11 @@ export function Selector(props: SelectorProps) {
           on
             ? "glim-active bg-accent text-accentContrast"
             : // Idle well segments are transparent, which puts
-              // text-carbon-textSub on surface3 at 4.57:1 in dark mode, just
+              // text-stone-textSub on surface3 at 4.57:1 in dark mode, just
               // above WCAG AA. A deeper groove needs a lighter text token.
               well
-              ? "bg-transparent text-carbon-textSub hover:bg-hover hover:text-carbon-text"
-              : "bg-carbon-surface2 text-carbon-textSub hover:bg-hover hover:text-carbon-text",
+              ? "bg-transparent text-stone-textSub hover:bg-hover hover:text-stone-text"
+              : "bg-stone-surface2 text-stone-textSub hover:bg-hover hover:text-stone-text",
           // No gap while a reactive segment is closed: the collapsed label is
           // still a flex item, so the gap would push the glyph off centre. The
           // label brings its own margin when it opens.
@@ -721,7 +721,7 @@ export function Selector(props: SelectorProps) {
             label={label}
             disabled={disabledFlags.every(Boolean)}
             wrap
-            className="w-full rounded-control bg-carbon-surface2 px-3 py-1.5 text-sm text-carbon-text glim-field-focus"
+            className="w-full rounded-control bg-stone-surface2 px-3 py-1.5 text-sm text-stone-text glim-field-focus"
           />
         </div>
       )}

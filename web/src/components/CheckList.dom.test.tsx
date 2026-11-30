@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
-// DropdownListbox portals its panel into document.body, because a card with
+// CheckList portals its panel into document.body, because a card with
 // `overflow-hidden` clips an absolutely positioned child whatever its z-index.
 // The second half checks the interactions the portal puts at risk, above all
 // that pressing an option does not count as an outside click.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { useRef, useState } from "react";
-import { DropdownListbox } from "./DropdownListbox";
+import { CheckList } from "./CheckList";
 
 /** A trigger inside a `relative overflow-hidden` card, so the clipping
  *  ancestor is present. */
@@ -24,12 +24,12 @@ function Harness({
   // On the button, as the real call sites attach it; see the width test.
   const ref = useRef<HTMLButtonElement>(null);
   return (
-    <div data-testid="card" className="relative overflow-hidden bg-carbon-surface rounded-card p-4">
+    <div data-testid="card" className="relative overflow-hidden bg-stone-surface rounded-card p-4">
       <div className="inline-block">
         <button ref={ref} type="button" aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
           Trigger
         </button>
-        <DropdownListbox
+        <CheckList
           open={open}
           onClose={() => setOpen(false)}
           triggerRef={ref}
@@ -50,7 +50,7 @@ function Harness({
               {v}
             </button>
           ))}
-        </DropdownListbox>
+        </CheckList>
       </div>
       <div data-testid="outside">outside</div>
     </div>
@@ -67,7 +67,7 @@ function movedTo(el: Element, top: number) {
   vi.spyOn(el, "getBoundingClientRect").mockReturnValue(new DOMRect(0, top, 80, 24));
 }
 
-describe("DropdownListbox escaping the clipping ancestor", () => {
+describe("CheckList escaping the clipping ancestor", () => {
   it("renders the panel outside the overflow-hidden card, as a direct child of document.body", () => {
     render(<Harness />);
     fireEvent.click(screen.getByRole("button", { name: "Trigger" }));
@@ -108,7 +108,7 @@ describe("DropdownListbox escaping the clipping ancestor", () => {
   });
 });
 
-describe("DropdownListbox interaction across the portal", () => {
+describe("CheckList interaction across the portal", () => {
   it("pressing an option fires its onClick without dismissing the panel first", () => {
     const onPick = vi.fn();
     render(<Harness onPick={onPick} multiselectable />);

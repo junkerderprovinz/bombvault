@@ -69,12 +69,12 @@ describe("ZFS connection card", () => {
     // The test on opening the card was nobody's click, so its failure does
     // not shake the button.
     const failed = screen.getByRole("button", { name: en["verdict.notConnected"] });
-    expect(failed.className).toContain("bg-statusFailSolid");
+    expect(failed.className).toContain("bg-statusFailWash");
     expect(failed.className).not.toContain("glim-shake");
     connectionFails = false;
     fireEvent.click(failed);
     expect(await screen.findByText("Connected as root@192.168.1.10")).toBeTruthy();
-    expect(screen.getByRole("button", { name: en["verdict.connected"] }).className).toContain("bg-statusOkSolid");
+    expect(screen.getByRole("button", { name: en["verdict.connected"] }).className).toContain("bg-statusOkWash");
     expect(connectionCalls).toBe(2);
   });
 

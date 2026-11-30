@@ -86,7 +86,7 @@ export function ZFSMemberList({
             style={{ paddingInlineStart: `${depthOf(m.relPath) * 14}px` }}
           >
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <span dir="ltr" className="font-mono text-carbon-text text-start wrap-anywhere">
+              <span dir="ltr" className="font-mono text-stone-text text-start wrap-anywhere">
                 {m.relPath === "" ? root : m.dataset}
               </span>
               {!pill && (
@@ -141,7 +141,7 @@ function DatasetAnomalies({
           to={`/anomalies?scope=item:${encodeURIComponent(targetId)}`}
           aria-label={t("anomaly.itemBadgeAria").replace("{name}", dataset).replace("{n}", formatNumber(open))}
         >
-          <Badge tone={anomalySeverityTone(worst)} size="small" shape="pill">
+          <Badge tone={anomalySeverityTone(worst)} size="small">
             {open}
           </Badge>
         </Link>

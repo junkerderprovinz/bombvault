@@ -59,8 +59,8 @@ function NoPasswordNote({ group, t }: { group: GroupState; t: T }) {
         <PhraseGlyph kind="warn" size={22} />
       </span>
       <div className="min-w-0 flex-[1_1_18rem]">
-        <p className="text-title font-semibold text-carbon-text">{t("pairing.noPasswordTitle")}</p>
-        <p className="mt-0.5 text-sm leading-relaxed text-carbon-text">{t("pairing.noPasswordHint")}</p>
+        <p className="text-title font-semibold text-stone-text">{t("pairing.noPasswordTitle")}</p>
+        <p className="mt-0.5 text-sm leading-relaxed text-stone-text">{t("pairing.noPasswordHint")}</p>
       </div>
       <span className="flex items-center gap-2">
         <Button label={t("auth.setPassword")} labelKey="auth.setPassword" tone="accent" onClick={openPasswordField} />

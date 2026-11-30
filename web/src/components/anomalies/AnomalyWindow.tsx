@@ -137,7 +137,7 @@ function DesktopWindow({
           role="dialog"
           aria-modal="true"
           aria-labelledby={titleId}
-          className="flex max-h-[90vh] w-full flex-col gap-4 overflow-y-auto rounded-card bg-carbon-surface p-6 pt-7 shadow-2xl outline-none"
+          className="flex max-h-[90vh] w-full flex-col gap-4 overflow-y-auto rounded-card bg-overlay p-6 pt-7 shadow-(--elevation-modal) outline-none"
         >
           {children}
           <div data-dialog-actions className="flex flex-wrap items-center justify-end gap-2.5">

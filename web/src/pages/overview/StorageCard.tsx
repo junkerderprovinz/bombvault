@@ -200,11 +200,11 @@ export function StorageCard({
     return (
       <section className="relative glim-notch-card glim-hue" style={hueVars(hueIndex ?? 0) as CSSProperties}>
         <MobileSectionLabel t={t} labelKey="dashboard.storageTitle" />
-        <div className="flex flex-col gap-2 rounded-card bg-carbon-surface p-4 pt-5">
+        <div className="flex flex-col gap-2 rounded-card bg-stone-surface p-4 pt-5">
           <div className="flex flex-wrap items-center gap-2">
             <WorstRpoHealthLine t={t} domains={domains} loading={statusLoading} />
           </div>
-          <p className="text-xs text-carbon-textMuted">
+          <p className="text-xs text-stone-textMuted">
             {loading
               ? t("dashboard.checking")
               : totals
@@ -218,17 +218,17 @@ export function StorageCard({
                 copy", which is a claim about the user's setup, not about the
                 request. */}
             {statusLoading ? (
-              <span className="text-carbon-textMuted">{t("dashboard.checking")}</span>
+              <span className="text-stone-textMuted">{t("dashboard.checking")}</span>
             ) : statusFailed ? (
-              <span className="text-carbon-textMuted">{t("dashboard.statusLoadFailed")}</span>
+              <span className="text-stone-textMuted">{t("dashboard.statusLoadFailed")}</span>
             ) : newestReplication ? (
               <span className="font-semibold text-statusOffsite">
                 ↗ {relativeTime(t, newestReplication.lastReplicationAt)}
               </span>
             ) : configured.length > 0 ? (
-              <span className="text-carbon-textMuted">{t("ransomware.replicationNever")}</span>
+              <span className="text-stone-textMuted">{t("ransomware.replicationNever")}</span>
             ) : (
-              <span className="text-carbon-textMuted">{t("dashboard.noOffsite")}</span>
+              <span className="text-stone-textMuted">{t("dashboard.noOffsite")}</span>
             )}
           </p>
         </div>
@@ -239,10 +239,10 @@ export function StorageCard({
   return (
     <Card title={t("dashboard.storageTitle")} hint={t("overview.storage.hint")} hueIndex={hueIndex}>
       {loading && (
-        <p className="text-sm text-carbon-textMuted">{t("dashboard.checking")}</p>
+        <p className="text-sm text-stone-textMuted">{t("dashboard.checking")}</p>
       )}
       {!loading && !anyData && (
-        <p className="text-sm text-carbon-textMuted">{t("dashboard.noStats")}</p>
+        <p className="text-sm text-stone-textMuted">{t("dashboard.noStats")}</p>
       )}
       {!loading && anyData && data && (
         // Rows separated by shade (soft tiles), never divider lines.
@@ -258,24 +258,24 @@ export function StorageCard({
             // the backend could determine nothing, and then no line renders.
             const forecastLine = buildForecastLine(d.forecast, resolveForecast);
             return (
-              <div key={d.domain} className="flex flex-col gap-0.5 rounded-control bg-carbon-surface2 px-2 py-2.5 min-w-0">
+              <div key={d.domain} className="flex flex-col gap-0.5 rounded-control bg-stone-surface2 px-2 py-2.5 min-w-0">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm min-w-0">
                   <span
                     className={`font-medium w-28 shrink-0 truncate ${
-                      has ? "text-carbon-text" : "text-carbon-textMuted"
+                      has ? "text-stone-text" : "text-stone-textMuted"
                     }`}
                   >
                     {domainLabel(d.domain)}
                   </span>
                   {has && d.latest ? (
                     <>
-                      <span className="text-carbon-text tabular-nums w-20 shrink-0 text-end">
+                      <span className="text-stone-text tabular-nums w-20 shrink-0 text-end">
                         {humanBytes(d.latest.rawSize)}
                       </span>
-                      <span className="text-carbon-textMuted text-xs shrink-0 w-24 truncate">
+                      <span className="text-stone-textMuted text-xs shrink-0 w-24 truncate">
                         {t("dashboard.dedup")} {dedup}
                       </span>
-                      <span className="text-carbon-textMuted text-xs shrink-0 w-24 truncate">
+                      <span className="text-stone-textMuted text-xs shrink-0 w-24 truncate">
                         {d.latest.snapshots} {t("dashboard.snapshotsLabel")}
                       </span>
                       <span className="ms-auto shrink-0">
@@ -283,13 +283,13 @@ export function StorageCard({
                       </span>
                     </>
                   ) : (
-                    <span className="text-xs text-carbon-textMuted flex-1">
+                    <span className="text-xs text-stone-textMuted flex-1">
                       {t("dashboard.noStats")}
                     </span>
                   )}
                 </div>
                 {forecastLine && (
-                  <p className="ps-1 text-xs text-carbon-textSub wrap-break-word">
+                  <p className="ps-1 text-xs text-stone-textSub wrap-break-word">
                     {forecastLine.growth}
                     {forecastLine.growth && (forecastLine.projection || forecastLine.free) ? " · " : ""}
                     {forecastLine.projection && (

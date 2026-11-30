@@ -290,7 +290,7 @@ export function OffsiteWizard({
   // ordinary keep policy, and a warning when nothing prunes, since the
   // repository then grows without limit and nothing else says so.
   const pruneColor =
-    pruneMode === "farside" ? "text-statusOk" : pruneMode === "none" ? "text-statusWarn" : "text-carbon-text";
+    pruneMode === "farside" ? "text-statusOk" : pruneMode === "none" ? "text-statusWarn" : "text-stone-text";
   const pruneText =
     pruneMode === "farside"
       ? t("offsite.prune.stateFarSide")
@@ -488,8 +488,8 @@ export function OffsiteWizard({
   }
 
   const inputCls =
-    "rounded-control bg-carbon-surface3 text-carbon-text text-sm font-mono px-3 py-1.5 glim-field-focus-well";
-  const stepTitle = "text-xs font-semibold text-carbon-textSub uppercase tracking-widest";
+    "rounded-control bg-stone-surface3 text-stone-text text-sm font-mono px-3 py-1.5 glim-field-focus-well";
+  const stepTitle = "text-xs font-semibold text-stone-textSub uppercase tracking-widest";
 
   // Caveats follow the repo URL, not the Step 1 radio, so a saved rclone: or s3:
   // URL always shows its warning.
@@ -555,14 +555,14 @@ export function OffsiteWizard({
           label={t("offsite.wizard.step1")}
           value={backend}
           onChange={(value) => setBackend(value as Backend)}
-          className="rounded-control bg-carbon-surface2 text-carbon-text text-sm px-3 py-1.5 glim-field-focus"
+          className="rounded-control bg-stone-surface2 text-stone-text text-sm px-3 py-1.5 glim-field-focus"
         />
       </SettingRow>
 
       {/* Step 2: rest-server deploy snippet. The deploy-snippet route does not
           cover "config". */}
       {backend === "rest" && domain !== "config" && (
-        <div className="flex flex-col gap-2 border-t border-carbon-border pt-3">
+        <div className="flex flex-col gap-2 border-t border-stone-border pt-3">
           <span className="flex items-center gap-1.5">
             <span className={stepTitle}>{t("offsite.wizard.step2")}</span>
             <InfoBubble tip={t("offsite.wizard.step2Hint")} />
@@ -588,28 +588,28 @@ export function OffsiteWizard({
                   .htpasswd` line whose hash is this password. The bubble says
                   it is one secret in two forms, not two secrets. */}
               <div className="flex flex-col gap-1">
-                <span className="flex items-center gap-1.5 text-xs text-carbon-textMuted">
+                <span className="flex items-center gap-1.5 text-xs text-stone-textMuted">
                   {t("offsite.wizard.password")}
                   <InfoBubble tip={t("offsite.wizard.passwordInfo")} />
                 </span>
                 <CopyBlock text={snippet.password} />
               </div>
               <div className="flex flex-col gap-1">
-                <span className="text-xs text-carbon-textMuted">docker run</span>
+                <span className="text-xs text-stone-textMuted">docker run</span>
                 <CopyBlock text={snippet.dockerRun} />
               </div>
               <div className="flex flex-col gap-1">
-                <span className="text-xs text-carbon-textMuted">docker-compose</span>
+                <span className="text-xs text-stone-textMuted">docker-compose</span>
                 <CopyBlock text={snippet.compose} />
               </div>
               {/* A container started with docker run has no Unraid template
                   behind it, so it cannot be edited in Unraid's Docker UI. The
                   template can. */}
               <div className="flex flex-col gap-1">
-                <span className="text-xs text-carbon-textMuted">{t("offsite.wizard.unraidTemplate")}</span>
+                <span className="text-xs text-stone-textMuted">{t("offsite.wizard.unraidTemplate")}</span>
                 <CopyBlock text={snippet.unraid} />
               </div>
-              <div className="rounded-card bg-carbon-surface px-3 py-2 text-xs text-carbon-textSub leading-relaxed">
+              <div className="rounded-card bg-stone-surface px-3 py-2 text-xs text-stone-textSub leading-relaxed">
                 {t("offsite.wizard.tlsNote")}
               </div>
               <Badge
@@ -627,14 +627,14 @@ export function OffsiteWizard({
       )}
 
       {/* Step 3: repo URL, credentials and connection test */}
-      <div className="flex flex-col gap-2 border-t border-carbon-border pt-3">
+      <div className="flex flex-col gap-2 border-t border-stone-border pt-3">
         <span className={stepTitle}>{t("offsite.wizard.step3")}</span>
         {primary ? (
           // Remote-primary mode: the path is edited on the Storage tab, where
           // switching it back to local also leaves this mode. Shown read-only
           // so the other steps work from the right URL.
           <div className="flex flex-col gap-1">
-            <span className="flex items-center gap-1.5 text-xs text-carbon-textSub">
+            <span className="flex items-center gap-1.5 text-xs text-stone-textSub">
               {t("offsite.wizard.repoUrl")}
               <InfoBubble tip={t("settings.primaryRemote.hint")} />
             </span>
@@ -642,7 +642,7 @@ export function OffsiteWizard({
                 and he. */}
             <p
               dir="ltr"
-              className="rounded-control bg-carbon-surface3 text-carbon-text text-sm font-mono px-3 py-1.5 break-all text-start"
+              className="rounded-control bg-stone-surface3 text-stone-text text-sm font-mono px-3 py-1.5 break-all text-start"
             >
               {repoURL || "—"}
             </p>
@@ -654,7 +654,7 @@ export function OffsiteWizard({
                 first path segment has to be the htpasswd user; otherwise the
                 server answers a bare 401. The bubble states the rule. */}
             <label className="flex flex-col gap-1">
-              <span className="flex items-center gap-1.5 text-xs text-carbon-textSub">
+              <span className="flex items-center gap-1.5 text-xs text-stone-textSub">
                 {t("offsite.wizard.repoUrl")}
                 <InfoBubble tip={t("offsite.wizard.repoUrlInfo")} />
               </span>
@@ -668,7 +668,7 @@ export function OffsiteWizard({
                 className={`${inputCls} text-start`}
                 onSave={saveRepo}
               />
-              <span className="text-xs text-carbon-textMuted">
+              <span className="text-xs text-stone-textMuted">
                 {withLtrFragments(t("offsite.repoLocalHint"), REPO_LOCAL_HINT_LTR_FRAGMENTS)}
               </span>
               {/* A user of "bombvault_containers" against a URL starting
@@ -693,8 +693,8 @@ export function OffsiteWizard({
             well as REST ones, and offsiteModeForTarget resolves whichever set a
             destination names. A local path needs none. */}
         {urlBackend !== "none" && urlBackend !== "path" && (
-          <div className="flex flex-col gap-2 rounded-card bg-carbon-surface p-3 mt-1">
-            <span className="text-xs font-medium text-carbon-textSub">{t("offsite.wizard.credentials")}</span>
+          <div className="flex flex-col gap-2 rounded-card bg-stone-surface p-3 mt-1">
+            <span className="text-xs font-medium text-stone-textSub">{t("offsite.wizard.credentials")}</span>
             {/* Shown once the destination row exists, that is once a repo was
                 saved. The heading above already says Credentials, so the
                 select's name is only its accessible label. */}
@@ -715,11 +715,11 @@ export function OffsiteWizard({
             {/* The dropdown chooses credentials; Settings › Shared cloud
                 credentials and each set's own row edit them. */}
             {selectedCredSet ? (
-              <span className="text-xs text-carbon-textMuted">
+              <span className="text-xs text-stone-textMuted">
                 {t("offsite.wizard.credsInSet").replace("{name}", selectedCredSet.name)}
               </span>
             ) : (
-              <span className="text-xs text-carbon-textMuted">{t("offsite.wizard.credsSharedElsewhere")}</span>
+              <span className="text-xs text-stone-textMuted">{t("offsite.wizard.credsSharedElsewhere")}</span>
             )}
           </div>
         )}
@@ -740,10 +740,10 @@ export function OffsiteWizard({
       </div>
 
       {/* Step 4: append-only toggle and tamper verdict */}
-      <div className="flex flex-col gap-2 border-t border-carbon-border pt-3">
+      <div className="flex flex-col gap-2 border-t border-stone-border pt-3">
         <span className={stepTitle}>{t("offsite.wizard.step4")}</span>
         <div className="flex items-start justify-between gap-4">
-          <span className="flex items-center gap-1.5 text-sm text-carbon-text">
+          <span className="flex items-center gap-1.5 text-sm text-stone-text">
             {t("offsite.immutable")}
             <InfoBubble tip={t("offsite.immutableHint")} />
           </span>
@@ -765,7 +765,7 @@ export function OffsiteWizard({
           </div>
         )}
         {urlBackend === "s3" && (
-          <div className="rounded-card bg-carbon-surface px-3 py-2 text-xs text-carbon-textSub leading-relaxed">
+          <div className="rounded-card bg-stone-surface px-3 py-2 text-xs text-stone-textSub leading-relaxed">
             {t("offsite.s3Unverified")}
           </div>
         )}
@@ -799,7 +799,7 @@ export function OffsiteWizard({
             </div>
           ) : null
         ) : (
-          <span className="text-xs text-carbon-textMuted">{t("offsite.tamperUnverifiable")}</span>
+          <span className="text-xs text-stone-textMuted">{t("offsite.tamperUnverifiable")}</span>
         )}
       </div>
 
@@ -807,7 +807,7 @@ export function OffsiteWizard({
           alarm, since there is no separate off-site copy to prune. Off-site
           mode: the prune state. */}
       {primary ? (
-        <div className="flex flex-col gap-3 border-t border-carbon-border pt-3">
+        <div className="flex flex-col gap-3 border-t border-stone-border pt-3">
           <span className="flex items-center gap-1.5">
             <span className={stepTitle}>{t("settings.offsiteLimits")}</span>
             <InfoBubble tip={t("settings.limitHint")} />
@@ -824,7 +824,7 @@ export function OffsiteWizard({
                   setPLimitUpload(n);
                   debounced("pLimitUpload", () => void persistPrimarySafety({ limitUpload: n }));
                 }}
-                className="rounded-control bg-carbon-surface3 text-carbon-text text-sm px-3 py-1.5 w-full glim-field-focus-well"
+                className="rounded-control bg-stone-surface3 text-stone-text text-sm px-3 py-1.5 w-full glim-field-focus-well"
               />
             </SettingRow>
             <SettingRow label={t("settings.limitDownload")} htmlFor="offsite-wizard-limit-down">
@@ -838,7 +838,7 @@ export function OffsiteWizard({
                   setPLimitDownload(n);
                   debounced("pLimitDownload", () => void persistPrimarySafety({ limitDownload: n }));
                 }}
-                className="rounded-control bg-carbon-surface3 text-carbon-text text-sm px-3 py-1.5 w-full glim-field-focus-well"
+                className="rounded-control bg-stone-surface3 text-stone-text text-sm px-3 py-1.5 w-full glim-field-focus-well"
               />
             </SettingRow>
             <SettingRow label={t("offsite.retention.budget")} hint={t("settings.primaryRemote.budgetHint")} htmlFor="offsite-wizard-budget-primary">
@@ -852,13 +852,13 @@ export function OffsiteWizard({
                   setPBudget(n);
                   debounced("pBudget", () => void persistPrimarySafety({ growthBudgetGb: n }));
                 }}
-                className="rounded-control bg-carbon-surface3 text-carbon-text text-sm px-3 py-1.5 w-full glim-field-focus-well"
+                className="rounded-control bg-stone-surface3 text-stone-text text-sm px-3 py-1.5 w-full glim-field-focus-well"
               />
             </SettingRow>
           </Rows>
         </div>
       ) : (
-        <div className="flex flex-col gap-2 border-t border-carbon-border pt-3">
+        <div className="flex flex-col gap-2 border-t border-stone-border pt-3">
           <span className="flex items-center gap-1">
             <span className={stepTitle}>{t("offsite.prune.title")}</span>
             <InfoBubble tip={t("offsite.prune.info")} />
@@ -866,11 +866,11 @@ export function OffsiteWizard({
 
           {/* Shade, not a border, per the house rule: the state sits on a
               lighter surface inside the step rather than inside a box. */}
-          <div className="flex flex-col gap-1 rounded-card bg-carbon-surface p-3">
+          <div className="flex flex-col gap-1 rounded-card bg-stone-surface p-3">
             <span className={`text-sm wrap-break-word ${pruneColor}`}>{pruneText}</span>
             {pruneMode === "policy" && (
               <>
-                <span className="text-xs text-carbon-textSub">
+                <span className="text-xs text-stone-textSub">
                   {t("offsite.prune.effective")
                     .replace("{last}", String(keep.keepLast))
                     .replace("{daily}", String(keep.keepDaily))
@@ -878,7 +878,7 @@ export function OffsiteWizard({
                     .replace("{monthly}", String(keep.keepMonthly))
                     .replace("{yearly}", String(keep.keepYearly))}
                 </span>
-                <span className="text-xs text-carbon-textMuted">{t("offsite.prune.editedElsewhere")}</span>
+                <span className="text-xs text-stone-textMuted">{t("offsite.prune.editedElsewhere")}</span>
               </>
             )}
           </div>
@@ -902,7 +902,7 @@ export function OffsiteWizard({
                   void save({ offsiteGrowthBudgetGB: n }, setBudgetState, () => undefined)
                 );
               }}
-              className="rounded-control bg-carbon-surface3 text-carbon-text text-sm px-3 py-1.5 w-full glim-field-focus-well"
+              className="rounded-control bg-stone-surface3 text-stone-text text-sm px-3 py-1.5 w-full glim-field-focus-well"
             />
           </SettingRow>
         </div>

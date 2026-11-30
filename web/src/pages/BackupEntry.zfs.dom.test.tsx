@@ -615,7 +615,7 @@ describe("the settings of a ZFS entry", () => {
   it("add a container to stop for the snapshot from the list of containers", async () => {
     const settings = await renderSettings();
     await press(settings.getByRole("button", { name: en["zfs.stopContainersPlaceholder"] }));
-    const option = (await screen.findAllByRole("option"))[0];
+    const option = (await screen.findAllByRole("menuitem"))[0];
     const name = option.textContent ?? "";
     await press(option);
     expect(patchZFSDataset).toHaveBeenCalledWith(ZFS_ID, { stopContainers: [name] });

@@ -83,7 +83,7 @@ export function TimelineDeleteDialog({
         confirmLabelKey: everywhere ? "timeline.deleteRow" : "common.delete",
         confirmTone: "neutral",
         extra: (
-          <div className="flex flex-col gap-1 text-sm text-carbon-textSub">
+          <div className="flex flex-col gap-1 text-sm text-stone-textSub">
             {lines.map((line) => (
               <p key={line}>{line}</p>
             ))}

@@ -10,10 +10,10 @@ import { InfoBubble } from "../InfoBubble";
 import { itemName } from "../placement/NewTargetQuestion";
 import { DomainGlyph, SettingRow } from "./rows";
 
-const HEADING = "text-xs font-semibold uppercase tracking-widest text-carbon-textSub";
-const ROWS = "flex flex-col divide-y divide-carbon-border/60";
+const HEADING = "text-xs font-semibold uppercase tracking-widest text-stone-textSub";
+const ROWS = "flex flex-col divide-y divide-stone-border/60";
 const ROW = "flex items-start gap-3 py-2.5 first:pt-0 last:pb-0";
-const REPO = "break-all text-start font-mono text-xs text-carbon-textMuted";
+const REPO = "break-all text-start font-mono text-xs text-stone-textMuted";
 
 const KEPT: Record<NonNullable<ErasureSection["kept"]>, TranslationKey> = {
   "append-only": "storage.remove.keptAppendOnly",
@@ -31,7 +31,7 @@ const USES: { use: RemovalSection["use"]; title: TranslationKey; tip?: Translati
 function Place({ label, path }: { label: string; path: string }) {
   return (
     <span className="flex flex-wrap items-baseline gap-x-1.5">
-      <span className="text-xs text-carbon-textSub">{label}</span>
+      <span className="text-xs text-stone-textSub">{label}</span>
       <span dir="ltr" className={REPO}>
         {path}
       </span>
@@ -47,7 +47,7 @@ function DetachedRow({ section, home }: { section: RemovalSection; home: string 
         <DomainGlyph domain={section.domain} />
       </span>
       <div className="flex min-w-0 flex-col gap-0.5">
-        <span className="flex items-center gap-1.5 text-sm text-carbon-text">
+        <span className="flex items-center gap-1.5 text-sm text-stone-text">
           {t(DOMAIN_LABEL[section.domain])}
           {section.primary && <InfoBubble tip={t("storage.remove.primary")} />}
         </span>
@@ -62,13 +62,13 @@ function DetachedRow({ section, home }: { section: RemovalSection; home: string 
           </span>
         )}
         {section.listedAt > 0 && (
-          <span className="text-xs text-carbon-textMuted">
+          <span className="text-xs text-stone-textMuted">
             {t("backups.tile.count", section.entries)} · {t("entry.places.count", section.backups)}
           </span>
         )}
-        {(section.items ?? 0) > 0 && <span className="text-xs text-carbon-textSub">{t("storage.remove.items", section.items)}</span>}
-        {section.default && <span className="text-xs text-carbon-textSub">{t("storage.remove.defaultHere")}</span>}
-        {section.direct?.kept && <span className="text-xs text-carbon-textSub">{t("storage.remove.directKept")}</span>}
+        {(section.items ?? 0) > 0 && <span className="text-xs text-stone-textSub">{t("storage.remove.items", section.items)}</span>}
+        {section.default && <span className="text-xs text-stone-textSub">{t("storage.remove.defaultHere")}</span>}
+        {section.direct?.kept && <span className="text-xs text-stone-textSub">{t("storage.remove.directKept")}</span>}
       </div>
     </li>
   );
@@ -82,7 +82,7 @@ function DetachedRow({ section, home }: { section: RemovalSection; home: string 
  */
 export function DetachedList({ removal, home }: { removal: LocationRemoval; home: string }) {
   const { t } = useT();
-  if (removal.sections.length === 0) return <p className="text-xs text-carbon-textMuted">{t("storage.rules.none")}</p>;
+  if (removal.sections.length === 0) return <p className="text-xs text-stone-textMuted">{t("storage.rules.none")}</p>;
   return USES.map(({ use, title, tip }) => {
     const sections = removal.sections.filter((section) => section.use === use);
     if (sections.length === 0) return null;
@@ -144,7 +144,7 @@ export function ErasureDetails({
                   <DomainGlyph domain={section.domain} />
                 </span>
                 <div className="flex min-w-0 flex-col gap-0.5">
-                  <span className="flex items-center gap-1.5 text-sm text-carbon-text">
+                  <span className="flex items-center gap-1.5 text-sm text-stone-text">
                     {section.repoId && !section.use ? t("storage.remove.directRepo").replace("{domain}", () => domain) : domain}
                     {!section.targetId && !section.use && <InfoBubble tip={t("storage.remove.leftBehind")} />}
                   </span>
@@ -154,7 +154,7 @@ export function ErasureDetails({
                   {section.kept ? (
                     <span className="text-xs text-statusWarn">{t(KEPT[section.kept])}</span>
                   ) : (
-                    <span className="text-xs text-carbon-textMuted">
+                    <span className="text-xs text-stone-textMuted">
                       {t("backups.tile.count", section.entries)} · {t("entry.places.count", section.backups)}
                     </span>
                   )}
@@ -165,7 +165,7 @@ export function ErasureDetails({
         </ul>
       </div>
       {erasable(erasure) && (
-        <p className="text-sm text-carbon-text">
+        <p className="text-sm text-stone-text">
           {t("entry.places.count", erasure.backups)} · {t("backups.tile.count", erasure.entries)}
           {erasure.backupsOnlyThere > 0 && ` · ${t("storage.remove.onlyThere", erasure.backupsOnlyThere)}`}
         </p>
@@ -175,9 +175,9 @@ export function ErasureDetails({
           <span className="text-xs font-semibold text-statusWarn">{t("storage.remove.lastCopies")}</span>
           <ul className="flex flex-col gap-1">
             {erasure.lastCopies.map((entry) => (
-              <li key={entry.identity} className="flex flex-wrap items-baseline gap-x-2 text-sm text-carbon-text">
+              <li key={entry.identity} className="flex flex-wrap items-baseline gap-x-2 text-sm text-stone-text">
                 <span className="min-w-0 wrap-anywhere">{itemName(entry.identity)}</span>
-                <span className="text-xs text-carbon-textSub">
+                <span className="text-xs text-stone-textSub">
                   {t(DOMAIN_LABEL[entry.domain])} · {t("entry.places.count", entry.backups)}
                 </span>
               </li>

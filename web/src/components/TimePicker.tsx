@@ -49,8 +49,8 @@ function ClockGlyph() {
   return (
     <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true" className="flex-none">
       <circle cx="8" cy="8" r="6.5" />
-      <rect x="7.4" y="4.6" width="1.2" height="3.4" rx="0.6" fill="var(--carbon-surface2, transparent)" />
-      <rect x="7.325" y="8.2" width="3.95" height="1.2" rx="0.6" fill="var(--carbon-surface2, transparent)" transform="rotate(31.6 9.3 8.8)" />
+      <rect x="7.4" y="4.6" width="1.2" height="3.4" rx="0.6" fill="var(--stone-surface2, transparent)" />
+      <rect x="7.325" y="8.2" width="3.95" height="1.2" rx="0.6" fill="var(--stone-surface2, transparent)" transform="rotate(31.6 9.3 8.8)" />
     </svg>
   );
 }
@@ -254,7 +254,7 @@ export function TimePicker({
 
   const triggerCls =
     className ??
-    "inline-flex items-center gap-1.5 rounded-control bg-carbon-surface3 text-carbon-text text-sm px-2.5 py-1.5 glim-field-focus-well disabled:opacity-50 disabled:cursor-not-allowed";
+    "inline-flex items-center gap-1.5 rounded-control bg-stone-surface3 text-stone-text text-sm px-2.5 py-1.5 glim-field-focus-well disabled:bg-off disabled:text-off disabled:cursor-not-allowed";
 
   const display = formatTime(hour, minute);
 
@@ -293,7 +293,7 @@ export function TimePicker({
               role="listbox"
               aria-label={t("timePicker.hour")}
               className="glim-time-col"
-              style={{ scrollbarWidth: "thin", scrollbarColor: "var(--carbon-border) transparent" }}
+              style={{ scrollbarWidth: "thin", scrollbarColor: "var(--stone-border) transparent" }}
               onKeyDown={onHourKeyDown}
             >
               {HOURS.map((h) => (
@@ -313,14 +313,14 @@ export function TimePicker({
                 </button>
               ))}
             </div>
-            <div className="flex items-center px-0.5 text-sm font-medium text-carbon-textMuted" aria-hidden="true">
+            <div className="flex items-center px-0.5 text-sm font-medium text-stone-textMuted" aria-hidden="true">
               :
             </div>
             <div
               role="listbox"
               aria-label={t("timePicker.minute")}
               className="glim-time-col"
-              style={{ scrollbarWidth: "thin", scrollbarColor: "var(--carbon-border) transparent" }}
+              style={{ scrollbarWidth: "thin", scrollbarColor: "var(--stone-border) transparent" }}
               onKeyDown={onMinuteKeyDown}
             >
               {minutes.map((m) => (

@@ -20,7 +20,7 @@ type T = ReturnType<typeof useT>["t"];
 const STATUS_INK: Record<CheckLine["status"], string> = {
   ok: "text-statusOk",
   fail: "text-statusFail",
-  skip: "text-carbon-textMuted",
+  skip: "text-stone-textMuted",
 };
 const STATUS_LABEL: Record<CheckLine["status"], TranslationKey> = {
   ok: "restoreCheck.status.ok",
@@ -99,10 +99,10 @@ export function RestoreCheckPanel({
   return (
     <section className="flex flex-col gap-2" aria-live="polite" aria-busy={state.phase === "running"}>
       <div className="flex flex-wrap items-center gap-2">
-        <h4 className="text-sm font-semibold text-carbon-textSub">{t("restoreCheck.title")}</h4>
+        <h4 className="text-sm font-semibold text-stone-textSub">{t("restoreCheck.title")}</h4>
         <InfoBubble tip={t("restoreCheck.titleHint")} />
         {state.phase === "running" && (
-          <span className="text-caption text-carbon-textMuted">{t("restoreCheck.running")}</span>
+          <span className="text-caption text-stone-textMuted">{t("restoreCheck.running")}</span>
         )}
         {check.recheck && (
           <Button
@@ -125,7 +125,7 @@ export function RestoreCheckPanel({
       {plan && <PlanView plan={plan} t={t} />}
       {members.map((m) => (
         <div key={m.name} className="flex flex-col gap-2 pt-2">
-          <h5 className="font-mono text-sm font-semibold text-carbon-text" dir="ltr">
+          <h5 className="font-mono text-sm font-semibold text-stone-text" dir="ltr">
             {m.name}
           </h5>
           <CheckLines lines={m.checks} t={t} />
@@ -151,7 +151,7 @@ function PendingLines({ t }: { t: T }) {
             label={t(CHECK_LINE_LABEL[id])}
             glyph={
               <span className="flex h-5 w-4 items-center justify-center">
-                <span className="h-3 w-3 animate-spin rounded-full border-2 border-carbon-textMuted border-t-transparent" />
+                <span className="h-3 w-3 animate-spin rounded-full border-2 border-stone-textMuted border-t-transparent" />
               </span>
             }
           />
@@ -194,13 +194,13 @@ function PlanView({ plan, t }: { plan: RestorePlan; t: T }) {
   // the zvol list would only look like a plan that found nothing.
   const zvolsOnly = (plan.zvols?.length ?? 0) > 0 && plan.added + plan.changed + plan.unchanged + plan.extra === 0;
   return (
-    <div className="flex flex-col gap-2 border-t border-carbon-border/60 pt-3">
+    <div className="flex flex-col gap-2 border-t border-stone-border/60 pt-3">
       <div className="flex flex-wrap items-center gap-2">
-        <h5 className="text-sm font-semibold text-carbon-text">{t("restoreCheck.plan.title")}</h5>
+        <h5 className="text-sm font-semibold text-stone-text">{t("restoreCheck.plan.title")}</h5>
         <InfoBubble tip={t("restoreCheck.plan.titleHint")} />
       </div>
       {!zvolsOnly && (
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-carbon-text">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-stone-text">
           {counts.map(([n, key]) => (
             <span key={key}>{t(key, n)}</span>
           ))}
@@ -231,11 +231,11 @@ function PlanView({ plan, t }: { plan: RestorePlan; t: T }) {
               onClose={() => setOpen(false)}
               footer={<Button label={t("common.done")} labelKey="common.done" tone="accent" onClick={() => setOpen(false)} />}
             >
-              <ul className="rounded-card bg-carbon-background p-2 text-caption">
+              <ul className="rounded-card bg-stone-ground p-2 text-caption">
                 {plan.files.map((f) => (
                   <li key={f.change + f.path} className="flex items-baseline gap-2">
-                    <span className="min-w-20 shrink-0 text-carbon-textMuted">{t(CHANGE_LABEL[f.change])}</span>
-                    <span className="min-w-0 break-all font-mono text-carbon-text" dir="ltr">
+                    <span className="min-w-20 shrink-0 text-stone-textMuted">{t(CHANGE_LABEL[f.change])}</span>
+                    <span className="min-w-0 break-all font-mono text-stone-text" dir="ltr">
                       {f.path}
                     </span>
                   </li>
@@ -247,10 +247,10 @@ function PlanView({ plan, t }: { plan: RestorePlan; t: T }) {
       )}
       {plan.zvols && plan.zvols.length > 0 && <ZvolList zvols={plan.zvols} t={t} />}
       {plan.dumpOnly && (
-        <p className="rounded-card bg-statusWarnBg p-2 text-sm text-carbon-text wrap-break-word">{t("restoreCheck.plan.dumpOnly")}</p>
+        <p className="rounded-card bg-statusWarnBg p-2 text-sm text-stone-text wrap-break-word">{t("restoreCheck.plan.dumpOnly")}</p>
       )}
       {plan.leftOut && plan.leftOut.length > 0 && (
-        <div className="flex flex-col gap-1 rounded-card bg-statusWarnBg p-2 text-sm text-carbon-text">
+        <div className="flex flex-col gap-1 rounded-card bg-statusWarnBg p-2 text-sm text-stone-text">
           <p className="wrap-break-word">{t("restoreCheck.plan.leftOut")}</p>
           {plan.leftOut.map((folder) => (
             <p key={folder} className="break-all font-mono" dir="ltr">
@@ -259,25 +259,25 @@ function PlanView({ plan, t }: { plan: RestorePlan; t: T }) {
           ))}
         </div>
       )}
-      {plan.missing && <p className="text-sm text-carbon-text">{t("restoreCheck.def.missing")}</p>}
+      {plan.missing && <p className="text-sm text-stone-text">{t("restoreCheck.def.missing")}</p>}
       {plan.definition.length > 0 && (
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-2">
-            <h5 className="text-sm font-semibold text-carbon-text">{t("restoreCheck.def.title")}</h5>
+            <h5 className="text-sm font-semibold text-stone-text">{t("restoreCheck.def.title")}</h5>
             <InfoBubble tip={t("restoreCheck.def.titleHint")} />
           </div>
           <ul className="flex flex-col gap-1 text-caption">
             {plan.definition.map((d, i) => (
               <li key={i} className="flex flex-wrap items-baseline gap-x-2">
-                <span className="font-semibold text-carbon-text">{t(FIELD_LABEL[d.field])}</span>
+                <span className="font-semibold text-stone-text">{t(FIELD_LABEL[d.field])}</span>
                 {d.name && (
-                  <span className="font-mono text-carbon-text" dir="ltr">
+                  <span className="font-mono text-stone-text" dir="ltr">
                     {d.name}
                   </span>
                 )}
-                <span className="text-carbon-textMuted">{t(DEF_CHANGE_LABEL[d.change])}</span>
+                <span className="text-stone-textMuted">{t(DEF_CHANGE_LABEL[d.change])}</span>
                 {(d.backup || d.now) && (
-                  <span className="min-w-0 break-all font-mono text-carbon-text" dir="ltr">
+                  <span className="min-w-0 break-all font-mono text-stone-text" dir="ltr">
                     {d.backup && d.now
                       ? t("restoreCheck.def.values").replace("{backup}", d.backup).replace("{now}", d.now)
                       : d.backup || d.now}
@@ -289,7 +289,7 @@ function PlanView({ plan, t }: { plan: RestorePlan; t: T }) {
         </div>
       )}
       {plan.shared.length > 0 && (
-        <div className="flex flex-col gap-1 rounded-card bg-statusWarnBg p-2 text-sm text-carbon-text">
+        <div className="flex flex-col gap-1 rounded-card bg-statusWarnBg p-2 text-sm text-stone-text">
           <div className="flex items-center gap-2">
             <span className="font-semibold text-statusWarn">{t("restoreCheck.shared.title")}</span>
             <InfoBubble tip={t("restoreCheck.shared.hint")} />
@@ -310,21 +310,21 @@ function ZvolList({ zvols, t }: { zvols: PlanZvol[]; t: T }) {
   return (
     <div className="flex flex-col gap-1">
       <div className="flex items-center gap-2">
-        <h5 className="text-sm font-semibold text-carbon-text">{t("restoreCheck.zvol.title")}</h5>
+        <h5 className="text-sm font-semibold text-stone-text">{t("restoreCheck.zvol.title")}</h5>
         <InfoBubble tip={t("restoreCheck.zvol.titleHint")} />
       </div>
       <ul className="flex flex-col gap-1.5 text-caption">
         {zvols.map((z) => (
           <li key={z.dataset} className="flex flex-col gap-0.5">
             <span className="flex flex-wrap items-baseline gap-x-2">
-              <span className="min-w-0 break-all font-mono text-carbon-text" dir="ltr">
+              <span className="min-w-0 break-all font-mono text-stone-text" dir="ltr">
                 {z.dataset}
               </span>
-              <span className="text-carbon-textMuted">{humanBytes(z.size)}</span>
-              {z.change && <span className="text-carbon-textMuted">{t(CHANGE_LABEL[z.change])}</span>}
+              <span className="text-stone-textMuted">{humanBytes(z.size)}</span>
+              {z.change && <span className="text-stone-textMuted">{t(CHANGE_LABEL[z.change])}</span>}
             </span>
             {z.safety && (
-              <span className="wrap-break-word text-carbon-textMuted">
+              <span className="wrap-break-word text-stone-textMuted">
                 {t("restoreCheck.zvol.safety").replace("{name}", `${z.safety}…`)} {t("restoreCheck.zvol.safetyStamp")}
               </span>
             )}

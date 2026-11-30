@@ -262,11 +262,11 @@ export function Launcher({ bridge }: { bridge: Bridge }) {
     <main className="mx-auto flex min-h-dvh w-full max-w-xl flex-col gap-6 px-4 py-5">
       <header className="flex items-center gap-3">
         <img src="/logo.svg" alt="" aria-hidden="true" draggable={false} className="block h-10 w-10" />
-        <h1 className="min-w-0 flex-1 truncate text-xl font-bold text-carbon-text">BombVault</h1>
-        <Badge as="button" shape="square" size="icon" tone="active" tip={t("launcher.add")} onClick={() => openPairing()}>
+        <h1 className="min-w-0 flex-1 truncate text-xl font-bold text-stone-text">BombVault</h1>
+        <Badge as="button" size="icon" tone="active" tip={t("launcher.add")} onClick={() => openPairing()}>
           <IconAdd />
         </Badge>
-        <Badge as="button" shape="square" size="icon" tone="neutral" tip={t("settings.title")} onClick={() => show("settings")}>
+        <Badge as="button" size="icon" tone="neutral" tip={t("settings.title")} onClick={() => show("settings")}>
           <IconGear />
         </Badge>
       </header>
@@ -284,9 +284,9 @@ export function Launcher({ bridge }: { bridge: Bridge }) {
       )}
 
       {state.servers.length === 0 ? (
-        <div className="mt-6 flex flex-col items-center gap-4 rounded-card bg-carbon-surface px-6 py-8 text-center">
+        <div className="mt-6 flex flex-col items-center gap-4 rounded-card bg-stone-surface px-6 py-8 text-center">
           <img src="/logo.svg" alt="" aria-hidden="true" draggable={false} className="block h-12 w-12 opacity-50" />
-          <p className="text-sm text-carbon-textMuted">{t("launcher.empty")}</p>
+          <p className="text-sm text-stone-textMuted">{t("launcher.empty")}</p>
           <Button label={t("launcher.add")} labelKey="launcher.add" tone="accent" onClick={() => openPairing()} />
         </div>
       ) : (
@@ -378,7 +378,7 @@ function ActivityCard({ t, lines, onOpen }: { t: T; lines: ServerLine[]; onOpen:
         onKeyDown={(e) => {
           if (e.key === "Enter" || e.key === " ") onOpen();
         }}
-        className="rounded-card bg-carbon-surface p-2 pt-5"
+        className="rounded-card bg-stone-surface p-2 pt-5"
       >
         {/* A fixed height, so the servers below stay where a finger aims
             while the log fills in. */}
@@ -386,7 +386,7 @@ function ActivityCard({ t, lines, onOpen }: { t: T; lines: ServerLine[]; onOpen:
           ref={box}
           className="flex h-48 flex-col gap-1.5 overflow-y-auto rounded-card bg-black/20 px-3 py-2 font-mono text-xs leading-relaxed"
         >
-          {lines.length === 0 && <p className="text-carbon-textMuted">{t("launcher.activityEmpty")}</p>}
+          {lines.length === 0 && <p className="text-stone-textMuted">{t("launcher.activityEmpty")}</p>}
           {lines.map((l) => (
             <LogRow key={l.id} t={t} line={l} named />
           ))}
@@ -402,12 +402,12 @@ function LogRow({ t, line, named }: { t: T; line: ServerLine; named: boolean }) 
   return (
     <div className="flex flex-col gap-0.5">
       <div className="flex min-w-0 items-start gap-2">
-        <span className="shrink-0 tabular-nums text-carbon-textMuted">{formatClockTime(line.atMs / 1000, false)}</span>
+        <span className="shrink-0 tabular-nums text-stone-textMuted">{formatClockTime(line.atMs / 1000, false)}</span>
         <span className={`w-4 shrink-0 text-center ${colorFor(line.status)}`} aria-label={t(glyphLabelKey(line.status))}>
           {glyphFor(line.status)}
         </span>
-        {named && <span className="min-w-0 truncate font-semibold text-carbon-textSub">{line.server}</span>}
-        {!line.idle && <span className="shrink-0 text-carbon-textMuted">{domainLabel(resolveName, line.domain)}</span>}
+        {named && <span className="min-w-0 truncate font-semibold text-stone-textSub">{line.server}</span>}
+        {!line.idle && <span className="shrink-0 text-stone-textMuted">{domainLabel(resolveName, line.domain)}</span>}
       </div>
       <span className={`w-full min-w-0 wrap-break-word ${line.warn ? "text-statusWarn" : colorFor(line.status)}`}>{line.text}</span>
     </div>
@@ -440,9 +440,9 @@ function ActivityPage({ t, servers, lines, onBack }: { t: T; servers: Server[]; 
       )}
       <div
         ref={box}
-        className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto rounded-card bg-carbon-surface px-3 py-3 font-mono text-xs leading-relaxed"
+        className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto rounded-card bg-stone-surface px-3 py-3 font-mono text-xs leading-relaxed"
       >
-        {picked.length === 0 && <p className="text-carbon-textMuted">{t("launcher.activityEmpty")}</p>}
+        {picked.length === 0 && <p className="text-stone-textMuted">{t("launcher.activityEmpty")}</p>}
         {picked.map((l) => (
           <LogRow key={l.id} t={t} line={l} named={shown === "all"} />
         ))}
@@ -495,16 +495,16 @@ function ServerCard({
   const behind = server.member && server.behind;
   const away = !behind && reach === "offline" && server.member && (server.seen ?? 0) > 0;
   return (
-    <div style={hueVars(index) as CSSProperties} className="rounded-card bg-carbon-surface glim-hue glim-content-fade">
+    <div style={hueVars(index) as CSSProperties} className="rounded-card bg-stone-surface glim-hue glim-content-fade">
       <button type="button" onClick={onOpen} className="flex min-h-[3.75rem] w-full min-w-0 items-center gap-3 rounded-card p-4 text-start">
         <span className="flex min-w-0 flex-1 flex-col gap-1">
-          <span className="truncate text-sm font-semibold text-carbon-text">{server.name}</span>
+          <span className="truncate text-sm font-semibold text-stone-text">{server.name}</span>
           {away && (
-            <span className="text-xs text-carbon-textMuted">
+            <span className="text-xs text-stone-textMuted">
               {t("instances.lastSeen").replace("{time}", () => relativeTime(t, server.seen ?? 0))}
             </span>
           )}
-          {behind && <span className="text-xs text-carbon-textMuted">{t("pairing.behindTitle")}</span>}
+          {behind && <span className="text-xs text-stone-textMuted">{t("pairing.behindTitle")}</span>}
         </span>
         <Badge tone={badge.tone}>{t(badge.key)}</Badge>
       </button>
@@ -524,9 +524,9 @@ function ServerCard({
  *  offers the scanner that brings the group back. */
 function AddressGone({ t, names, onScan, onLater }: { t: T; names: string[]; onScan: () => void; onLater: () => void }) {
   return (
-    <section className="flex flex-col gap-3 rounded-card bg-carbon-surface p-4">
-      <h2 className="text-sm font-semibold text-carbon-text">{t("launcher.addressGoneTitle")}</h2>
-      <p className="text-sm leading-relaxed text-carbon-textSub">{t("launcher.addressGoneBody").replace("{names}", () => names.join(", "))}</p>
+    <section className="flex flex-col gap-3 rounded-card bg-stone-surface p-4">
+      <h2 className="text-sm font-semibold text-stone-text">{t("launcher.addressGoneTitle")}</h2>
+      <p className="text-sm leading-relaxed text-stone-textSub">{t("launcher.addressGoneBody").replace("{names}", () => names.join(", "))}</p>
       <div className="flex flex-col gap-3">
         <Button label={t("launcher.addressGoneScan")} labelKey="launcher.addressGoneScan" tone="accent" onClick={onScan} className="glim-btn-key w-full" />
         <Button label={t("launcher.addressGoneLater")} labelKey="launcher.addressGoneLater" tone="neutral" onClick={onLater} className="glim-btn-key w-full" />
@@ -583,12 +583,12 @@ function TrustSheet({
       }
     >
       <div className="flex flex-col gap-4 px-4 py-3">
-        <p id={bodyId} className="text-sm leading-relaxed text-carbon-textSub wrap-break-word">
+        <p id={bodyId} className="text-sm leading-relaxed text-stone-textSub wrap-break-word">
           {t(body).replace("{host}", host).replace("{name}", server?.name ?? "")}
         </p>
         <div className="flex flex-col gap-1.5">
-          <span className="text-xs font-medium text-carbon-textSub">{t("launcher.fingerprint")}</span>
-          <code dir="ltr" className="rounded-control bg-carbon-surface2 px-3 py-2 font-mono text-xs leading-relaxed text-carbon-text break-all">
+          <span className="text-xs font-medium text-stone-textSub">{t("launcher.fingerprint")}</span>
+          <code dir="ltr" className="rounded-control bg-stone-surface2 px-3 py-2 font-mono text-xs leading-relaxed text-stone-text break-all">
             {problem?.fingerprint}
           </code>
         </div>

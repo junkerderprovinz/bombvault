@@ -76,8 +76,8 @@ export function RcloneRemoteForm({
     }
   }
 
-  const text = "w-72 max-w-full rounded-control bg-carbon-surface2 text-carbon-text text-sm px-3 py-1.5 glim-field-focus";
-  const select = "rounded-control bg-carbon-surface2 text-carbon-text text-sm px-3 py-1.5 glim-field-focus";
+  const text = "w-72 max-w-full rounded-control bg-stone-surface2 text-stone-text text-sm px-3 py-1.5 glim-field-focus";
+  const select = "rounded-control bg-stone-surface2 text-stone-text text-sm px-3 py-1.5 glim-field-focus";
 
   return (
     <div className="flex flex-col gap-3">
@@ -155,9 +155,9 @@ export function RcloneRemoteForm({
       />
 
       {location && (
-        <div className="rounded-control bg-carbon-surface2 px-3 py-2">
-          <p className="text-xs text-carbon-textSub">{t("rcloneRemote.useThisPath")}</p>
-          <code className="text-sm text-carbon-text break-all">{location}</code>
+        <div className="rounded-control bg-stone-surface2 px-3 py-2">
+          <p className="text-xs text-stone-textSub">{t("rcloneRemote.useThisPath")}</p>
+          <code className="text-sm text-stone-text break-all">{location}</code>
         </div>
       )}
     </div>

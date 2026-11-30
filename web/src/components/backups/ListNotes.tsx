@@ -15,7 +15,7 @@ import { InfoBubble } from "../InfoBubble";
 type T = (key: TranslationKey, n?: number) => string;
 
 const TONE = {
-  neutral: "bg-carbon-surface3 text-carbon-text",
+  neutral: "bg-stone-surface3 text-stone-text",
   ok: "bg-statusOkBg text-statusOk",
   warn: "bg-statusWarnBg text-statusWarn",
   fail: "bg-statusFailBg text-statusFail",
@@ -64,7 +64,7 @@ export function BatchNote({
       <span className="min-w-0 flex-1">{label}</span>
       {percent !== undefined && <b className="tabular-nums">{Math.round(percent)} %</b>}
       {done !== undefined && of !== undefined && (
-        <span className="tabular-nums text-carbon-textMuted">
+        <span className="tabular-nums text-stone-textMuted">
           {t("progress.count.items", of).replace("{done}", String(done))}
         </span>
       )}

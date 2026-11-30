@@ -8,7 +8,7 @@
 import { afterEach, expect, it } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { I18nProvider, en } from "../../lib/i18n";
-import { AboutContent } from "./AboutCard";
+import { AboutContent } from "./InfoAbout";
 
 afterEach(cleanup);
 

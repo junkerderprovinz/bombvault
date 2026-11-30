@@ -88,7 +88,7 @@ export function CopyDecision({ domain }: { domain: PlacementDomain }) {
     <section
       data-testid="copy-decision"
       aria-label={title}
-      className="flex flex-col gap-3 rounded-card bg-statusWarnBgSoft px-4 py-3 text-sm leading-relaxed text-carbon-text"
+      className="flex flex-col gap-3 rounded-card bg-statusWarnBgSoft px-4 py-3 text-sm leading-relaxed text-stone-text"
     >
       <div className="flex flex-col gap-1">
         <h2 className="font-semibold text-statusWarn">{title}</h2>
@@ -111,7 +111,7 @@ export function CopyWaitsLink({ run }: { run: Run }) {
   return (
     <Link
       to={decisionRoute(locations, domain)}
-      className="flex-none text-xs text-accentText underline decoration-carbon-border underline-offset-[3px] hover:decoration-current"
+      className="flex-none text-xs text-accentText underline decoration-stone-border underline-offset-[3px] hover:decoration-current"
     >
       {t("copyDecision.decide")}
     </Link>

@@ -2,7 +2,7 @@
 // the element tree it returns, without a DOM.
 import { describe, expect, it } from "vitest";
 import { Badge } from "./Badge";
-import type { BadgeForm, BadgeShape, BadgeSize, BadgeTone } from "./Badge";
+import type { BadgeForm, BadgeSize, BadgeTone } from "./Badge";
 
 interface ElementNode {
   type?: unknown;
@@ -85,10 +85,10 @@ describe("Badge size stages", () => {
     expect(heights.filter(([, h]) => h === "h-8").map(([s]) => s)).toEqual(["icon"]);
   });
 
-  it.each<BadgeShape>(["pill", "rounded", "square", "circle"])(
-    "an icon-only badge at shape=%s is 32px square",
-    (shape) => {
-      const cls = root(Badge({ children: "x", shape, size: "icon", tip: "t" })).props!
+  it.each<BadgeForm>(["pill", "rounded", "square", "circle"])(
+    "an icon-only badge in form=%s is 32px square",
+    (form) => {
+      const cls = root(Badge({ children: "x", form, size: "icon", tip: "t" })).props!
         .className as string;
       expect(cls).toContain("h-8");
       expect(cls).toContain("aspect-square");
@@ -99,7 +99,7 @@ describe("Badge size stages", () => {
   it.each<BadgeTone>(["ok", "fail", "warn", "active", "neutral"])(
     "an icon-only badge at tone=%s is 32px square",
     (tone) => {
-      const cls = root(Badge({ children: "x", shape: "square", size: "icon", tone, tip: "t" }))
+      const cls = root(Badge({ children: "x", size: "icon", tone, tip: "t" }))
         .props!.className as string;
       expect(cls).toContain("h-8");
       expect(cls).toContain("aspect-square");
@@ -189,48 +189,35 @@ describe("Badge span, button and a variants", () => {
   });
 });
 
-describe("Badge shape", () => {
-  it("pill shape uses the plain rounded-pill utility, not a percentage-capped radius", () => {
-    const el = root(Badge({ children: "3", shape: "pill" }));
+describe("Badge radius", () => {
+  it("follows the shape setting through the plain rounded-pill utility without a form", () => {
+    const el = root(Badge({ children: "3" }));
     const cls = el.props!.className as string;
     expect(cls).toContain("rounded-pill");
+    expect(cls).not.toContain("rounded-control");
     expect(cls).not.toContain("50%");
     expect(cls).not.toContain("min(");
   });
 
-  it("rounded (default) shape uses rounded-pill, so round draws a true pill", () => {
-    const el = root(Badge({ children: "x" }));
+  it("circle form is fully round, locks aspect-square, and zeroes horizontal padding", () => {
+    const el = root(Badge({ children: "!", form: "circle", size: "medium" }));
     const cls = el.props!.className as string;
-    expect(cls).toContain("rounded-pill");
-    expect(cls).not.toContain("rounded-control");
-  });
-
-  it("square shape follows the shape engine's rounded-pill radius, not a hard-coded 0", () => {
-    const el = root(Badge({ children: "x", shape: "square" }));
-    const cls = el.props!.className as string;
-    expect(cls).toContain("rounded-pill");
-    expect(cls).not.toContain("rounded-none");
-  });
-
-  it("circle shape uses rounded-pill, locks aspect-square, and zeroes horizontal padding", () => {
-    const el = root(Badge({ children: "!", shape: "circle", size: "medium" }));
-    const cls = el.props!.className as string;
-    expect(cls).toContain("rounded-pill");
+    expect(cls).toContain("rounded-full");
     expect(cls).toContain("aspect-square");
     expect(cls).toContain("px-0");
     expect(cls).not.toContain("px-2 ");
   });
 
-  it.each<BadgeShape>(["pill", "rounded", "square", "circle"])(
-    "shape=%s still claims the size stage's own height",
-    (shape) => {
-      const el = root(Badge({ children: "x", shape, size: "large" }));
+  it.each<BadgeForm>(["pill", "rounded", "square", "circle"])(
+    "form=%s still claims the size stage's own height",
+    (form) => {
+      const el = root(Badge({ children: "x", form, size: "large" }));
       expect(el.props!.className as string).toContain("h-6");
     }
   );
 
   it("circle at the icon stage is a 32px square footprint with no padding", () => {
-    const el = root(Badge({ children: "!", shape: "circle", size: "icon" }));
+    const el = root(Badge({ children: "!", form: "circle", size: "icon" }));
     const cls = el.props!.className as string;
     expect(cls).toContain("h-8");
     expect(cls).toContain("aspect-square");
@@ -250,7 +237,7 @@ describe("Badge form", () => {
     expect(cls).not.toContain("rounded-pill");
   });
 
-  it("circle form is icon-only, as the circle shape is", () => {
+  it("circle form is icon-only", () => {
     const cls = root(Badge({ children: "x", form: "circle" })).props!.className as string;
     expect(cls).toContain("aspect-square");
     expect(cls).toContain("px-0");
@@ -267,7 +254,7 @@ describe("Badge tones", () => {
     // The flat accent is too faint on accentSoft in the light theme, so the
     // text uses accentText.
     ["active", "bg-accentSoft", "text-accentText"],
-    ["neutral", "bg-carbon-surface2", "text-carbon-textSub"],
+    ["neutral", "bg-stone-surface2", "text-stone-textSub"],
     ["heading", "bg-accent", "text-accentContrast"],
   ];
 
@@ -289,8 +276,8 @@ describe("Badge tones", () => {
   it("defaults to the neutral tone when omitted", () => {
     const el = root(Badge({ children: "x" }));
     const cls = el.props!.className as string;
-    expect(cls).toContain("bg-carbon-surface2");
-    expect(cls).toContain("text-carbon-textSub");
+    expect(cls).toContain("bg-stone-surface2");
+    expect(cls).toContain("text-stone-textSub");
   });
 
   // Not in the table above: muted has no background class at all, and an
@@ -298,7 +285,7 @@ describe("Badge tones", () => {
   it("muted renders plain caption text with no background utility at all", () => {
     const el = root(Badge({ children: "x", tone: "muted" }));
     const cls = (el.props!.className as string).split(/\s+/);
-    expect(cls).toContain("text-carbon-textMuted");
+    expect(cls).toContain("text-stone-textMuted");
     expect(cls.some((c) => c.startsWith("bg-"))).toBe(false);
   });
 });
@@ -321,17 +308,17 @@ describe("Badge heading notch on the card's top edge", () => {
     expect(cls).not.toContain("rounded-control");
   });
 
-  it("forces rounded-pill even when a shape is passed", () => {
-    const el = root(Badge({ children: "x", tone: "heading", size: "heading", shape: "square" }));
+  it("forces rounded-pill even when a form is passed", () => {
+    const el = root(Badge({ children: "x", tone: "heading", size: "heading", form: "square" }));
     const cls = el.props!.className as string;
     expect(cls).toContain("rounded-pill");
     expect(cls).not.toContain("rounded-none");
   });
 
-  it("carries the elevation shadow token, and only elevation (no --hairline)", () => {
+  it("carries the notch's own shadow and no hairline", () => {
     const el = root(Badge({ children: "x", tone: "heading", size: "heading" }));
     const cls = el.props!.className as string;
-    expect(cls).toContain("shadow-[var(--elevation)]");
+    expect(cls).toContain("shadow-(--elevation-notch)");
     expect(cls).not.toContain("hairline");
   });
 
@@ -478,18 +465,18 @@ describe("Badge hueIndex and the notch hover marker", () => {
 // get the solid fill the heading notch uses.
 describe("Badge icon-only tone=\"active\" (tip set)", () => {
   it("renders bg-accent and text-accentContrast, not the accent-soft wash or neutral ink", () => {
-    const el = root(Badge({ children: "!", as: "button", tone: "active", shape: "square", tip: "Test" }));
+    const el = root(Badge({ children: "!", as: "button", tone: "active", tip: "Test" }));
     const cls = el.props!.className as string;
     const tokens = cls.split(/\s+/);
     expect(tokens).toContain("bg-accent");
     expect(tokens).toContain("text-accentContrast");
     expect(tokens).not.toContain("bg-accentSoft");
-    expect(tokens).not.toContain("text-carbon-textSub");
+    expect(tokens).not.toContain("text-stone-textSub");
   });
 
   it("stays a solid fill with hueIndex", () => {
     const el = root(
-      Badge({ children: "!", as: "button", tone: "active", shape: "square", tip: "Test", hueIndex: 1 })
+      Badge({ children: "!", as: "button", tone: "active", tip: "Test", hueIndex: 1 })
     );
     const cls = el.props!.className as string;
     const tokens = cls.split(/\s+/);
@@ -608,7 +595,7 @@ describe("Badge inFlow", () => {
     expect(cls).toContain("bg-accent");
     expect(cls).toContain("text-accentContrast");
     expect(cls).toContain("rounded-pill");
-    expect(cls).toContain("shadow-[var(--elevation)]");
+    expect(cls).toContain("shadow-(--elevation-notch)");
   });
 
   it("keeps the colour engine wired, including the card-wide reactive hover hook", () => {
@@ -629,7 +616,7 @@ describe("Badge inFlow", () => {
     expect(cls).toContain("-translate-y-1/2");
     expect(cls).toContain("z-10");
     expect(cls).toContain("start-5");
-    expect(cls).toContain("shadow-[var(--elevation)]");
+    expect(cls).toContain("shadow-(--elevation-notch)");
   });
 
   it("still wraps and still keeps the stage's own padding, like any heading badge", () => {

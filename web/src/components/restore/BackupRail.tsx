@@ -117,8 +117,8 @@ export function BackupRail({
           const marks = [...row.places].sort(
             (a, b) => places.findIndex((p) => p.place === a.place) - places.findIndex((p) => p.place === b.place)
           );
-          const line = late ? "before:bg-statusWarnSolid/45" : "before:bg-carbon-surface3";
-          const ring = recommended ? "var(--status-ok-solid)" : late ? "var(--status-warn-solid)" : "var(--carbon-text-muted)";
+          const line = late ? "before:bg-statusWarnSolid/45" : "before:bg-stone-surface3";
+          const ring = recommended ? "var(--status-ok-solid)" : late ? "var(--status-warn-solid)" : "var(--stone-text-muted)";
           return (
             <div
               key={row.key}
@@ -132,14 +132,14 @@ export function BackupRail({
               }`}
             >
               <span
-                className={`absolute start-3 top-1/2 -mt-1.5 h-3 w-3 rounded-full bg-carbon-surface ${
+                className={`absolute start-3 top-1/2 -mt-1.5 h-3 w-3 rounded-full bg-stone-surface ${
                   recommended ? "glim-rail-pulse" : ""
                 }`}
                 style={{ boxShadow: `inset 0 0 0 3px ${ring}` }}
               />
               <div className="flex min-w-0 flex-1 basis-56 flex-col gap-1.5">
                 <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
-                  <b className="text-title font-semibold tabular-nums text-carbon-text first-letter:uppercase">
+                  <b className="text-title font-semibold tabular-nums text-stone-text first-letter:uppercase">
                     {formatRecent(Math.floor(Date.parse(row.time) / 1000), lang)}
                   </b>
                   {recommended && (
@@ -159,13 +159,13 @@ export function BackupRail({
                     </Badge>
                   ))}
                 </div>
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-subline text-carbon-textSub">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-subline text-stone-textSub">
                   {row.size !== undefined && <span className="tabular-nums">{humanBytes(row.size)}</span>}
                   <span className="flex flex-wrap gap-1.5">
                     {marks.map((mark) => (
                       <span
                         key={mark.place}
-                        className="inline-flex h-6 items-center gap-1.5 rounded-[calc(var(--radius-control)/1.5)] bg-carbon-surface2 px-2 group-aria-selected:bg-carbon-surface [&_svg]:h-3.5 [&_svg]:w-3.5 [&_svg]:text-accentText"
+                        className="inline-flex h-6 items-center gap-1.5 rounded-[calc(var(--radius-control)/1.5)] bg-stone-surface2 px-2 group-aria-selected:bg-stone-surface [&_svg]:h-3.5 [&_svg]:w-3.5 [&_svg]:text-accentText"
                       >
                         {places.find((p) => p.place === mark.place)?.remote ? <IconCloud /> : <IconLocal />}
                         {labelOf(mark.place)}
@@ -174,7 +174,7 @@ export function BackupRail({
                     ))}
                   </span>
                 </div>
-                {on && recommended && <p className="text-xs text-carbon-textMuted">{why}</p>}
+                {on && recommended && <p className="text-xs text-stone-textMuted">{why}</p>}
               </div>
               <div
                 data-new-way={on ? "restore-window" : undefined}

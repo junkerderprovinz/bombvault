@@ -71,13 +71,13 @@ export function DiscoverFindings({
         </p>
       )}
       {leftOpen.length > 0 && (
-        <p className="text-sm text-carbon-textSub">{t("discover.leftOpen").replace("{list}", () => formatList(lang, leftOpen))}</p>
+        <p className="text-sm text-stone-textSub">{t("discover.leftOpen").replace("{list}", () => formatList(lang, leftOpen))}</p>
       )}
       {directRepos
         .filter((f) => !connected.includes(f.repoId))
         .map((f) => (
           <div key={f.repoId} className="flex flex-col gap-1">
-            <p className="text-sm text-carbon-textSub">{t("discover.directFound").replace("{name}", () => f.name)}</p>
+            <p className="text-sm text-stone-textSub">{t("discover.directFound").replace("{name}", () => f.name)}</p>
             <div className="flex items-center gap-2 flex-wrap">
               {f.targets
                 .filter((target) => !enabledTargets || enabledTargets.has(target.id))

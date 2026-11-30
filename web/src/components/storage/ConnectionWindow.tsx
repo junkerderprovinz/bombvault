@@ -112,7 +112,7 @@ export function ConnectionWindow({ edit, form, onClose }: { edit: LocationEdit; 
     >
       <div className="glim-form-rows flex flex-col gap-6">
         {shares && (
-          <p className="text-xs text-carbon-textMuted">
+          <p className="text-xs text-stone-textMuted">
             {t("storage.conn.sharedSignIn")
               .replaceAll("{name}", () => credSetLabel(t, shares))
               .replace("{signIns}", () => t("signIns.title"))}

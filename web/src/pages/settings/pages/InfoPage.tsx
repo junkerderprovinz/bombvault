@@ -11,7 +11,7 @@ import { MANUAL_SVG } from "../../../lib/appMarks";
 import { useT, type TranslationKey } from "../../../lib/i18n";
 import { useToast } from "../../../lib/toast";
 import { openWhatsNew, useWhatsNew } from "../../../lib/whatsNewStore";
-import { AboutGive, REPO, ReportButtons, shownVersion } from "../AboutCard";
+import { AboutGive, REPO, ReportButtons, shownVersion } from "../InfoAbout";
 import { InfoComponentsCard, InfoVersionCard } from "../InfoCards";
 import { Card, hueCounter } from "../shared";
 import { NewReleaseWindow } from "../WhatsNew";
@@ -150,7 +150,7 @@ export function InfoPage() {
       />
 
       <Card title={t("tile.info.help")} hint={t("tile.info.helpHint")} hueIndex={nextHue()}>
-        <p className="text-sm text-carbon-textSub">{t("about.report")}</p>
+        <p className="text-sm text-stone-textSub">{t("about.report")}</p>
         <div className="glim-readme-btn-rows">
           <ReportButtons />
           {/* The README's docs button, so whoever opened the manual there knows it. */}

@@ -55,11 +55,11 @@ function RoleRow({
   const { label, tip, glyph } = ROLES[role];
   return (
     <li data-role={role} data-state={state} className="flex flex-wrap items-center gap-x-3 gap-y-2">
-      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-control bg-carbon-surface3 text-accentText">
+      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-control bg-stone-surface3 text-accentText">
         {glyph}
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="flex items-center gap-1.5 text-sm font-semibold text-carbon-text">
+        <span className="flex items-center gap-1.5 text-sm font-semibold text-stone-text">
           {t(label)}
           <InfoBubble tip={t(tip)} />
         </span>
@@ -289,19 +289,19 @@ export function PeerDetails({
                 }
               >
                 {(k === "receiver" || k === "fetcher") && (
-                  <span className="text-xs text-carbon-textMuted wrap-anywhere">{requestLine(instance.roles?.byMember[k], k)}</span>
+                  <span className="text-xs text-stone-textMuted wrap-anywhere">{requestLine(instance.roles?.byMember[k], k)}</span>
                 )}
                 {k === "keeper" && (
-                  <span className="text-xs text-carbon-textMuted wrap-anywhere">{keeperLine(instance.roles?.byMember.keeper)}</span>
+                  <span className="text-xs text-stone-textMuted wrap-anywhere">{keeperLine(instance.roles?.byMember.keeper)}</span>
                 )}
                 {k === "zfs" && instance.replicas.length === 0 && (
-                  <span className="text-xs text-carbon-textMuted">
+                  <span className="text-xs text-stone-textMuted">
                     {t(roles.states.zfs === "off" ? ROLE_STATE_KEY.off : "instances.role.noReplica")}
                   </span>
                 )}
                 {k === "zfs" &&
                   instance.replicas.map((r) => (
-                    <span key={r.itemId} className="flex flex-wrap items-center gap-2 text-xs text-carbon-textMuted">
+                    <span key={r.itemId} className="flex flex-wrap items-center gap-2 text-xs text-stone-textMuted">
                       <bdi dir="ltr" className="font-mono">
                         {r.dataset}
                       </bdi>

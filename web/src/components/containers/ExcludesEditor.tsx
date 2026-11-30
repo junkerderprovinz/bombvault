@@ -271,12 +271,12 @@ export function ExcludesEditor({
   const openSuggestions = (suggestions ?? []).filter((sg) => !currentLines.includes(sg.line));
 
   const inputCls =
-    "rounded-control bg-carbon-surface2 text-carbon-text text-xs font-mono px-2 py-1 glim-field-focus";
+    "rounded-control bg-stone-surface2 text-stone-text text-xs font-mono px-2 py-1 glim-field-focus";
 
   if (!open) return null;
 
   return (
-    <div className="rounded-card bg-carbon-background p-3 flex flex-col gap-2">
+    <div className="rounded-card bg-stone-ground p-3 flex flex-col gap-2">
       <textarea
         value={text}
         onChange={(e) => {
@@ -310,7 +310,7 @@ export function ExcludesEditor({
                 className="text-xs wrap-break-word leading-snug flex flex-col gap-0.5 md:flex-row md:items-baseline md:gap-1.5"
                 title={row.status === "translated" ? row.resolved : undefined}
               >
-                <span dir="ltr" className="min-w-0 font-mono text-carbon-textSub text-start wrap-anywhere">{row.raw}</span>
+                <span dir="ltr" className="min-w-0 font-mono text-stone-textSub text-start wrap-anywhere">{row.raw}</span>
                 <span className={good ? "text-statusOk" : "text-statusFail"}>
                   {good ? "✓" : "⚠"} {msg}
                 </span>
@@ -334,7 +334,7 @@ export function ExcludesEditor({
         />
         {assistOpen && (
           <div className="flex flex-col gap-2">
-            <p className="text-xs text-carbon-textMuted">{t("excludes.assistHint")}</p>
+            <p className="text-xs text-stone-textMuted">{t("excludes.assistHint")}</p>
             <div className="flex flex-wrap items-center gap-3">
               <Button
                 key={shakeScan}
@@ -419,7 +419,7 @@ export function ExcludesEditor({
             {/* "Nothing left to exclude" is a finding, so it is said only
                 when the scan could look. With pathsUnavailable it could not. */}
             {!scanning && suggestions !== null && !scanFailed && !indexFailed && !pathsUnavailable && openSuggestions.length === 0 && (
-              <p className="text-xs text-carbon-textMuted">{t("excludes.assistNothingFound")}</p>
+              <p className="text-xs text-stone-textMuted">{t("excludes.assistNothingFound")}</p>
             )}
             {!scanning && openSuggestions.length > 0 && (
               <Rows>
@@ -446,13 +446,13 @@ export function ExcludesEditor({
                         and says so (#175). As a plain number a 55 GB folder
                         would read as 5.7 GB. */}
                     {sg.complete ? (
-                      <span className="text-xs text-carbon-textSub whitespace-nowrap">{humanBytes(sg.sizeBytes)}</span>
+                      <span className="text-xs text-stone-textSub whitespace-nowrap">{humanBytes(sg.sizeBytes)}</span>
                     ) : (
                       // Same tone as the exact figure, so the caveat is not
                       // the least legible text in the row. The explanation is
                       // an InfoBubble because a title is invisible on touch.
                       <span className="inline-flex items-center gap-1 whitespace-nowrap">
-                        <span className="text-xs text-carbon-textSub">
+                        <span className="text-xs text-stone-textSub">
                           {t("excludes.assistSizeAtLeast").replace("{size}", humanBytes(sg.sizeBytes))}
                         </span>
                         <InfoBubble tip={t("excludes.assistSizeMinimumTip")} />
@@ -472,7 +472,7 @@ export function ExcludesEditor({
             {/* A snapshot size is exact but as of that backup, and a cache may
                 have grown since, so the line states the date. */}
             {!scanning && suggestions !== null && !scanFailed && !indexFailed && (
-              <p className="text-xs text-carbon-textMuted">
+              <p className="text-xs text-stone-textMuted">
                 {source === "snapshot"
                   ? t("excludes.assistSourceSnapshot").replace("{when}", formatSnapshotWhen(snapshotTime))
                   : t(liveSourceKey(liveReason))}
@@ -484,15 +484,15 @@ export function ExcludesEditor({
             {!scanning && suggestions !== null && !scanFailed && !indexFailed && source === "snapshot" && snapshotIsStale(snapshotTime) && (
               <p className="text-xs text-statusWarn">{t("excludes.assistSnapshotStale")}</p>
             )}
-            <p className="text-xs text-carbon-textSub">{t("excludes.assistCurrent")}</p>
+            <p className="text-xs text-stone-textSub">{t("excludes.assistCurrent")}</p>
             {currentLines.length === 0 ? (
-              <p className="text-xs text-carbon-textMuted">{t("excludes.assistNoneYet")}</p>
+              <p className="text-xs text-stone-textMuted">{t("excludes.assistNoneYet")}</p>
             ) : (
               <div className="flex flex-wrap gap-1.5">
                 {currentLines.map((line) => (
                   <span
                     key={line}
-                    className="inline-flex items-center gap-1.5 rounded-pill bg-carbon-surface2 px-2 py-0.5 text-xs font-mono text-carbon-textSub"
+                    className="inline-flex items-center gap-1.5 rounded-pill bg-stone-surface2 px-2 py-0.5 text-xs font-mono text-stone-textSub"
                   >
                     {line}
                     <Button

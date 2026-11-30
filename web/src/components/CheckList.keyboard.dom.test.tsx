@@ -4,7 +4,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { useRef, useState } from "react";
-import { DropdownListbox } from "./DropdownListbox";
+import { CheckList } from "./CheckList";
 
 function Harness({ selected = "b" }: { selected?: string }) {
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -15,13 +15,13 @@ function Harness({ selected = "b" }: { selected?: string }) {
         open
       </button>
       <button>elsewhere</button>
-      <DropdownListbox open={open} triggerRef={triggerRef} onClose={() => setOpen(false)} label="letters">
+      <CheckList open={open} triggerRef={triggerRef} onClose={() => setOpen(false)} label="letters">
         {["a", "b", "c"].map((v) => (
           <button key={v} role="option" aria-selected={v === selected} onClick={() => setOpen(false)}>
             {v}
           </button>
         ))}
-      </DropdownListbox>
+      </CheckList>
     </div>
   );
 }
@@ -45,7 +45,7 @@ beforeEach(() => {
 
 afterEach(cleanup);
 
-describe("DropdownListbox keyboard access", () => {
+describe("CheckList keyboard access", () => {
   it("moves focus onto the selected option when it opens", async () => {
     await open("b");
     expect(document.activeElement).toBe(option("b"));

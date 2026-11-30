@@ -15,7 +15,7 @@ import { usePaypalButtons } from "../lib/usePaypalButtons";
 // account. PayPal draws its buttons itself and allows no more than a colour, a
 // radius and a height, so they stand apart from the house controls above.
 //
-// AboutCard mounts it only while it is open, so the SDK is not fetched before
+// The About card mounts it only while it is open, so the SDK is not fetched before
 // somebody asks for it.
 
 const FREQUENCIES: GiveFrequency[] = ["once", "month", "year"];
@@ -70,7 +70,7 @@ export function PaypalDialog({ onClose }: { onClose: () => void }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="paypal-window-title"
-        className="glim-modal-card relative flex max-h-[85vh] w-full max-w-lg flex-col rounded-card bg-carbon-surface shadow-2xl"
+        className="glim-modal-card relative flex max-h-[85vh] w-full max-w-lg flex-col rounded-card bg-overlay shadow-(--elevation-modal)"
       >
         <div className="flex items-start justify-between gap-4 px-5 py-4">
           <h2 id="paypal-window-title" className="flex items-center">
@@ -79,8 +79,8 @@ export function PaypalDialog({ onClose }: { onClose: () => void }) {
         </div>
 
         <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 pb-5">
-          <p className="text-sm text-carbon-text">{t("about.donateAppeal")}</p>
-          <p className="text-sm text-carbon-textSub">{t("about.paypalIntro")}</p>
+          <p className="text-sm text-stone-text">{t("about.donateAppeal")}</p>
+          <p className="text-sm text-stone-textSub">{t("about.paypalIntro")}</p>
 
           <SettingRow label={t("about.paypalFrequency")}>
             <Selector
@@ -98,7 +98,7 @@ export function PaypalDialog({ onClose }: { onClose: () => void }) {
           </SettingRow>
 
           <div className="flex flex-col gap-1.5">
-            <span className="text-xs font-semibold uppercase tracking-widest text-carbon-textSub">
+            <span className="text-xs font-semibold uppercase tracking-widest text-stone-textSub">
               {t("about.paypalAmount")}
             </span>
             {/* The presets keep the window's width, and the free amount stands
@@ -127,7 +127,7 @@ export function PaypalDialog({ onClose }: { onClose: () => void }) {
                 aria-invalid={typed !== "" && !typedAmount}
                 onChange={(e) => setTyped(e.target.value)}
                 className={`h-9 w-36 rounded-control px-3 text-sm glim-field-focus ${
-                  typedAmount ? "bg-accent text-accentContrast" : "bg-carbon-surface2 text-carbon-text"
+                  typedAmount ? "bg-accent text-accentContrast" : "bg-stone-surface2 text-stone-text"
                 }`}
               />
             </div>
@@ -137,7 +137,7 @@ export function PaypalDialog({ onClose }: { onClose: () => void }) {
               theme the browser would paint them an opaque white strip, so
               their box declares the light scheme. */}
           <div ref={buttonsRef} className="mt-3 min-h-28 [color-scheme:light]">
-            <p className="py-2 text-center text-xs text-carbon-textMuted">{t("about.paypalLoading")}</p>
+            <p className="py-2 text-center text-xs text-stone-textMuted">{t("about.paypalLoading")}</p>
           </div>
 
           {status === "done" && <p className="text-sm text-statusOk">{t("about.paypalThanks")}</p>}

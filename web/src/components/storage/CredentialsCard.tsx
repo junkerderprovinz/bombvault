@@ -42,15 +42,15 @@ export function CredentialsCard({ edit, kind, hueIndex }: { edit: LocationEdit; 
               label={t("storage.creds.used")}
               disabled={busy}
               options={offered.map((s) => ({ value: s.id, label: signInOption(t, s) }))}
-              className="rounded-control bg-carbon-surface2 text-carbon-text text-sm px-3 py-1.5 glim-field-focus"
+              className="rounded-control bg-stone-surface2 text-stone-text text-sm px-3 py-1.5 glim-field-focus"
             />
           ) : (
-            <span className="text-sm text-carbon-textSub wrap-anywhere">{current ? signInOption(t, current) : t("signIns.none")}</span>
+            <span className="text-sm text-stone-textSub wrap-anywhere">{current ? signInOption(t, current) : t("signIns.none")}</span>
           )}
         </SettingRow>
         {others.length > 0 && (
           <SettingRow label={t("storage.creds.alsoUsedBy")}>
-            <span className="text-sm text-carbon-textSub wrap-anywhere">{formatList(lang, others.map((user) => user.name))}</span>
+            <span className="text-sm text-stone-textSub wrap-anywhere">{formatList(lang, others.map((user) => user.name))}</span>
           </SettingRow>
         )}
       </Rows>

@@ -26,7 +26,7 @@ export function RoleDialog({
 }) {
   return (
     <InstanceWindow title={title} hint={hint} onClose={locked ? stay : onClose} footer={footer}>
-      <p className="text-sm text-carbon-textSub">{lead}</p>
+      <p className="text-sm text-stone-textSub">{lead}</p>
       {children}
     </InstanceWindow>
   );

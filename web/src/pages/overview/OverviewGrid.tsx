@@ -174,7 +174,7 @@ export function OverviewGrid({
             data-sized={sized ? "" : undefined}
             style={isDesktop ? { gridColumn: `span ${spans[i]}`, height: sized ? height : undefined } : undefined}
             className={`relative flex min-w-0 flex-col ${drag.look(card.id)}${
-              editing ? " rounded-card outline-1 outline-offset-8 outline-dashed outline-carbon-border" : ""
+              editing ? " rounded-card outline-1 outline-offset-8 outline-dashed outline-stone-border" : ""
             }`}
           >
             <CustomizableBlock
@@ -209,7 +209,7 @@ export function OverviewGrid({
 export function HiddenTray({ cards, t, onShow }: { cards: { id: string; label: string }[]; t: T; onShow: (id: string) => void }) {
   if (cards.length === 0) return null;
   return (
-    <div data-testid="hidden-cards" className="relative flex flex-col gap-3 rounded-card border border-dashed border-carbon-border p-4">
+    <div data-testid="hidden-cards" className="relative flex flex-col gap-3 rounded-card border border-dashed border-stone-border p-4">
       <h2 className="flex items-center">
         <Badge tone="heading" size="heading" wrap>
           {t("dashboard.hiddenCards")}
@@ -217,8 +217,8 @@ export function HiddenTray({ cards, t, onShow }: { cards: { id: string; label: s
       </h2>
       <div className="flex flex-wrap gap-2">
         {cards.map((card) => (
-          <div key={card.id} data-hidden-card={card.id} className="flex items-center gap-2 rounded-pill bg-carbon-surface2 px-2.5 py-1.5">
-            <span className="max-w-48 truncate text-xs text-carbon-textSub">{card.label}</span>
+          <div key={card.id} data-hidden-card={card.id} className="flex items-center gap-2 rounded-pill bg-stone-surface2 px-2.5 py-1.5">
+            <span className="max-w-48 truncate text-xs text-stone-textSub">{card.label}</span>
             <Button
               label={`${t("dashboard.showCard")} ${card.label}`}
               labelKey="dashboard.showCard"

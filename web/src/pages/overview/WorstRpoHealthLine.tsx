@@ -21,7 +21,7 @@ export function WorstRpoHealthLine({
   loading: boolean;
 }) {
   if (loading) {
-    return <span className="text-sm text-carbon-textMuted">{t("dashboard.checking")}</span>;
+    return <span className="text-sm text-stone-textMuted">{t("dashboard.checking")}</span>;
   }
   const health = worstRpoStatus(domains);
   return (
@@ -29,7 +29,7 @@ export function WorstRpoHealthLine({
       {health !== "off" && health !== "never" && (
         <Badge tone={statusTone(chipForRpo(health))}>{statusLabel(chipForRpo(health), t)}</Badge>
       )}
-      <span className="text-sm text-carbon-text truncate min-w-0">{worstRpoLabel(t, health)}</span>
+      <span className="text-sm text-stone-text truncate min-w-0">{worstRpoLabel(t, health)}</span>
     </>
   );
 }

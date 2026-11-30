@@ -33,7 +33,7 @@ export function ProgressBar({ percent, active, indeterminate, label, inline, acc
           ? "glim-meter relative h-1 w-full overflow-hidden rounded-pill"
           : "glim-meter absolute bottom-0 start-0 end-0 h-1 overflow-hidden"
       }
-      style={{ background: "var(--carbon-border)" }}
+      style={{ background: "var(--stone-border)" }}
       role="progressbar"
       aria-label={accessibleName ?? label}
       aria-valuemin={0}
@@ -63,7 +63,7 @@ export function ProgressBar({ percent, active, indeterminate, label, inline, acc
   if (inline) {
     return (
       <div className="flex flex-col gap-0.5">
-        {label && <span className="text-caption text-carbon-textMuted">{label}</span>}
+        {label && <span className="text-caption text-stone-textMuted">{label}</span>}
         {track}
       </div>
     );

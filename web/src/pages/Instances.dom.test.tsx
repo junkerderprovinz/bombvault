@@ -341,7 +341,7 @@ describe("the instances grid", () => {
     expect(grid.closest(".rounded-card")).toBeNull();
     expect(page.parentElement).toBe(screen.getByRole("heading", { level: 1 }).parentElement);
     expect(screen.getByTestId("net-picture").closest(".rounded-card")?.parentElement).toBe(page);
-    for (const key of ["self", "m1"]) expect(card(key).classList.contains("bg-carbon-surface")).toBe(true);
+    for (const key of ["self", "m1"]) expect(card(key).classList.contains("bg-stone-surface")).toBe(true);
   });
 
   it("gives cards side by side the height of the tallest, the picture standing apart", async () => {

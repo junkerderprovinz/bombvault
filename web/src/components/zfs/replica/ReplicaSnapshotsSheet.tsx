@@ -101,10 +101,10 @@ export function ReplicaSnapshotsSheet({
             aria-modal="true"
             aria-label={heading}
             onClick={(e) => e.stopPropagation()}
-            className="flex max-h-[90vh] w-full flex-col gap-4 overflow-y-auto rounded-card bg-carbon-surface p-5 shadow-2xl"
+            className="flex max-h-[90vh] w-full flex-col gap-4 overflow-y-auto rounded-card bg-overlay p-5 shadow-(--elevation-modal)"
           >
             {!onPeer && (
-              <p dir="ltr" className="font-mono text-xs text-carbon-textMuted text-start wrap-anywhere">
+              <p dir="ltr" className="font-mono text-xs text-stone-textMuted text-start wrap-anywhere">
                 {member.targetPath}
               </p>
             )}
@@ -124,23 +124,23 @@ export function ReplicaSnapshotsSheet({
                 onChange={setPicked}
                 label={t("zfs.replica.sheet.snapshot")}
                 options={replica.snapshots.map((s) => ({ value: s.name, label: formatTs(unixOf(s.created)) }))}
-                className="rounded-control bg-carbon-surface2 text-carbon-text text-sm px-3 py-1.5 glim-field-focus"
+                className="rounded-control bg-stone-surface2 text-stone-text text-sm px-3 py-1.5 glim-field-focus"
               />
             </SettingRow>
 
             {onPeer ? (
-              <p className="text-xs text-carbon-textSub">{forPeer("zfs.replica.sheet.peerCommands")}</p>
+              <p className="text-xs text-stone-textSub">{forPeer("zfs.replica.sheet.peerCommands")}</p>
             ) : (
               <>
                 <div className="flex flex-col gap-1.5">
-                  <span className="text-xs font-semibold text-carbon-textSub">{t("zfs.replica.sheet.clone")}</span>
-                  <p className="text-xs text-carbon-textSub">{t("zfs.replica.sheet.cloneHint")}</p>
+                  <span className="text-xs font-semibold text-stone-textSub">{t("zfs.replica.sheet.clone")}</span>
+                  <p className="text-xs text-stone-textSub">{t("zfs.replica.sheet.cloneHint")}</p>
                   <CopyBlock text={cloneCommand(member.targetPath, name, snapshot.name)} />
                 </div>
 
                 <div className="flex flex-col gap-1.5">
-                  <span className="text-xs font-semibold text-carbon-textSub">{t("zfs.replica.sheet.takeover")}</span>
-                  <p className="text-xs text-carbon-textSub">{t("zfs.replica.sheet.takeoverHint")}</p>
+                  <span className="text-xs font-semibold text-stone-textSub">{t("zfs.replica.sheet.takeover")}</span>
+                  <p className="text-xs text-stone-textSub">{t("zfs.replica.sheet.takeoverHint")}</p>
                   <CopyBlock text={takeoverCommand(member.targetPath)} />
                 </div>
               </>

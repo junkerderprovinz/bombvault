@@ -412,13 +412,13 @@ export function Backups() {
           <Button label={t("anomaly.retry")} labelKey="anomaly.retry" onClick={() => void load()} />
         </div>
       ) : !list ? (
-        <p className="text-sm text-carbon-textSub">{t("dashboard.checking")}</p>
+        <p className="text-sm text-stone-textSub">{t("dashboard.checking")}</p>
       ) : (
         <>
           <KindTiles tiles={tiles} chosen={tile} onChoose={(next) => navigate(tilePath(next), { replace: true })} t={t} />
 
           {list.unlisted.length > 0 && (
-            <p className="rounded-card bg-carbon-surface p-4 text-sm text-statusWarn">
+            <p className="rounded-card bg-stone-surface p-4 text-sm text-statusWarn">
               {t("backups.unlisted").replace(
                 "{kinds}",
                 new Intl.ListFormat(lang, { type: "conjunction" }).format(list.unlisted.map((kind) => t(KIND_LABEL[kind])))
@@ -455,10 +455,10 @@ export function Backups() {
           {onZFS && zfsDown && <ZFSDownNote result={zfsDown} onView={() => setZfsOpen(true)} t={t} />}
 
           {entries.length === 0 && !self ? (
-            <div className="flex flex-col items-center gap-3 rounded-card bg-carbon-surface p-6 text-center">
+            <div className="flex flex-col items-center gap-3 rounded-card bg-stone-surface p-6 text-center">
               <EmptyStateIcon icon={IconArchive} />
-              <p className="text-sm text-carbon-text">{t("backups.empty")}</p>
-              <p className="max-w-prose text-sm text-carbon-textMuted">{t("backups.emptyHow")}</p>
+              <p className="text-sm text-stone-text">{t("backups.empty")}</p>
+              <p className="max-w-prose text-sm text-stone-textMuted">{t("backups.emptyHow")}</p>
             </div>
           ) : (
             <div className="flex flex-col gap-4 md:gap-6">
@@ -471,7 +471,7 @@ export function Backups() {
                       {selfShown && <SelfRow item={self} showIp={showIp} t={t} />}
                     </ul>
                     {notInstalled.length > 0 && (installed.length > 0 || selfShown) && (
-                      <h3 className="col-span-full flex items-center gap-1.5 border-t border-carbon-border px-1.5 pb-1.5 pt-4 text-xs font-medium uppercase tracking-wider text-carbon-textMuted">
+                      <h3 className="col-span-full flex items-center gap-1.5 border-t border-stone-border px-1.5 pb-1.5 pt-4 text-xs font-medium uppercase tracking-wider text-stone-textMuted">
                         {t("containers.notInstalledTitle")}
                         <InfoBubble tip={t("backups.notInstalledHint")} />
                       </h3>
@@ -479,7 +479,7 @@ export function Backups() {
                     <ul className={LIST_SPAN}>{notInstalled.map(row)}</ul>
                   </div>
                   {shown.length === 0 && !selfShown && (
-                    <p className="px-1.5 py-3 text-sm text-carbon-textMuted">{t("filter.noMatch")}</p>
+                    <p className="px-1.5 py-3 text-sm text-stone-textMuted">{t("filter.noMatch")}</p>
                   )}
                   {hasMore && (
                     <div className="pt-2">

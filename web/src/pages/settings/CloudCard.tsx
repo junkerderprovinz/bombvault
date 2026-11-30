@@ -109,7 +109,7 @@ export function CloudCard({
   }
 
   const inputCls =
-    "rounded-control bg-carbon-surface2 text-carbon-text text-sm font-mono px-3 py-1.5 glim-field-focus";
+    "rounded-control bg-stone-surface2 text-stone-text text-sm font-mono px-3 py-1.5 glim-field-focus";
   const textCls = `${inputCls} w-72 max-w-full`;
 
   return (

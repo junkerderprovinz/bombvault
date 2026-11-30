@@ -57,7 +57,7 @@ export function RecreateButton({ name, source, t }: { name: string; source: stri
         className="self-start"
       />
       {blockedByOther && (
-        <span className="text-caption text-carbon-textMuted">{t(busyPhraseKey(running.phase))}</span>
+        <span className="text-caption text-stone-textMuted">{t(busyPhraseKey(running.phase))}</span>
       )}
       <RestoreProgress
         state={state}

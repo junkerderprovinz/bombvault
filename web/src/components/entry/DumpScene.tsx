@@ -20,7 +20,7 @@ function Sheet() {
   return (
     <>
       <path d={SHEET} className="fill-(--pic)" />
-      <path d={SHEET_FOLD} className="fill-none stroke-carbon-surface2/50" />
+      <path d={SHEET_FOLD} className="fill-none stroke-stone-surface2/50" />
     </>
   );
 }
@@ -29,7 +29,7 @@ function Chip({ className = "", children }: { className?: string; children: Reac
   return (
     <foreignObject x="0" y="14" width="100" height="24" className={className}>
       <div className="flex h-full items-center justify-center">
-        <span className="inline-flex items-center gap-1.5 rounded-pill bg-carbon-surface3 px-2 py-0.5 text-[10px] leading-tight text-carbon-text">
+        <span className="inline-flex items-center gap-1.5 rounded-pill bg-stone-surface3 px-2 py-0.5 text-[10px] leading-tight text-stone-text">
           {children}
         </span>
       </div>
@@ -40,7 +40,7 @@ function Chip({ className = "", children }: { className?: string; children: Reac
 function Caption({ className = "", children }: { className?: string; children: ReactNode }) {
   return (
     <foreignObject x="0" y="148" width="304" height="24" className={className}>
-      <p className="flex h-full items-center justify-center text-center text-[11px] leading-tight text-carbon-textSub">
+      <p className="flex h-full items-center justify-center text-center text-[11px] leading-tight text-stone-textSub">
         {children}
       </p>
     </foreignObject>
@@ -59,11 +59,11 @@ function Slot({ y, lit, className = "", children }: { y: number; lit: boolean; c
         height="28"
         rx="8"
         strokeDasharray="3 4"
-        className="fill-none stroke-carbon-textMuted/50"
+        className="fill-none stroke-stone-textMuted/50"
       />
       {lit && (
         <g className={className}>
-          <rect x="192" y={y - 14} width="100" height="28" rx="8" className="fill-carbon-surface3" />
+          <rect x="192" y={y - 14} width="100" height="28" rx="8" className="fill-stone-surface3" />
           {children}
         </g>
       )}
@@ -74,7 +74,7 @@ function Slot({ y, lit, className = "", children }: { y: number; lit: boolean; c
 function SlotLabel({ y, mono = false, children }: { y: number; mono?: boolean; children: ReactNode }) {
   return (
     <foreignObject x="216" y={y - 9} width="74" height="18">
-      <div className={`flex h-full items-center truncate text-[10px] leading-none text-carbon-text ${mono ? "font-mono" : ""}`}>
+      <div className={`flex h-full items-center truncate text-[10px] leading-none text-stone-text ${mono ? "font-mono" : ""}`}>
         {children}
       </div>
     </foreignObject>
@@ -93,8 +93,8 @@ export function DumpScene({ on, stops }: { on: boolean; /** The container is sto
   const play = (name: string) => (on ? name : "");
 
   return (
-    <figure className="glim-pic glim-dump m-0 flex min-w-0 flex-col gap-1 rounded-card bg-carbon-surface2 px-3.5 pb-3 pt-2.5">
-      <figcaption className="flex items-center gap-1.5 text-sm font-semibold text-carbon-text">
+    <figure className="glim-pic glim-dump m-0 flex min-w-0 flex-col gap-1 rounded-card bg-stone-surface2 px-3.5 pb-3 pt-2.5">
+      <figcaption className="flex items-center gap-1.5 text-sm font-semibold text-stone-text">
         {t("entry.dump.title")}
         <InfoBubble tip={t("entry.dump.hint")} />
       </figcaption>
@@ -111,10 +111,10 @@ export function DumpScene({ on, stops }: { on: boolean; /** The container is sto
           height="106"
           rx="12"
           strokeDasharray="3 5"
-          className="fill-carbon-surface stroke-carbon-textMuted/40"
+          className="fill-stone-surface stroke-stone-textMuted/40"
         />
         <foreignObject x="184" y="14" width="116" height="16">
-          <div className="flex h-full items-center justify-end text-[9px] leading-none text-carbon-textSub">
+          <div className="flex h-full items-center justify-end text-[9px] leading-none text-stone-textSub">
             {t("entry.settings.repository")}
           </div>
         </foreignObject>
@@ -123,17 +123,17 @@ export function DumpScene({ on, stops }: { on: boolean; /** The container is sto
           strokeWidth="2"
           strokeLinecap="round"
           strokeDasharray="2 7"
-          className={`fill-none ${on ? "stroke-carbon-textMuted/60" : "stroke-carbon-textMuted/25"}`}
+          className={`fill-none ${on ? "stroke-stone-textMuted/60" : "stroke-stone-textMuted/25"}`}
         />
         <path
           d="M88 110H182"
           strokeWidth="2"
           strokeLinecap="round"
           strokeDasharray="2 7"
-          className="fill-none stroke-carbon-textMuted/60"
+          className="fill-none stroke-stone-textMuted/60"
         />
-        <rect x="16" y="52" width="68" height="68" rx="14" className="fill-carbon-surface3" />
-        <Glyph x={31} y={69} size={38} className="text-carbon-textSub">
+        <rect x="16" y="52" width="68" height="68" rx="14" className="fill-stone-surface3" />
+        <Glyph x={31} y={69} size={38} className="text-stone-textSub">
           <IconContainers />
         </Glyph>
 
@@ -143,7 +143,7 @@ export function DumpScene({ on, stops }: { on: boolean; /** The container is sto
         </Chip>
         {on && stops && (
           <Chip className="glim-dump-paused opacity-0">
-            <span aria-hidden="true" className="flex text-carbon-textSub [&_svg]:h-2 [&_svg]:w-2">
+            <span aria-hidden="true" className="flex text-stone-textSub [&_svg]:h-2 [&_svg]:w-2">
               <IconPause />
             </span>
             {t("entry.dump.paused")}
@@ -160,13 +160,13 @@ export function DumpScene({ on, stops }: { on: boolean; /** The container is sto
         </Slot>
         {!on && (
           <foreignObject x="192" y="49" width="100" height="18">
-            <div className="flex h-full items-center justify-center text-[10px] leading-none text-carbon-textMuted">
+            <div className="flex h-full items-center justify-center text-[10px] leading-none text-stone-textMuted">
               {t("entry.dump.none")}
             </div>
           </foreignObject>
         )}
         <Slot y={110} lit className={play("glim-dump-settle")}>
-          <Glyph x={200} y={104} size={12} className="text-carbon-textSub">
+          <Glyph x={200} y={104} size={12} className="text-stone-textSub">
             <IconFiles />
           </Glyph>
           <SlotLabel y={110}>{t("entry.dump.backup")}</SlotLabel>
@@ -175,8 +175,8 @@ export function DumpScene({ on, stops }: { on: boolean; /** The container is sto
         <g transform="translate(84 58)">
           {on && <circle r="13" strokeWidth="2" className="glim-dump-ring fill-none stroke-(--pic) opacity-0" />}
           <g className={play("glim-dump-badge")}>
-            <circle r="13" strokeWidth="3" className={`stroke-carbon-surface2 ${on ? "fill-(--pic)" : "fill-carbon-surface3"}`} />
-            <Glyph x={-7} y={-7} size={14} className={on ? "text-carbon-surface2" : "text-carbon-textMuted"}>
+            <circle r="13" strokeWidth="3" className={`stroke-stone-surface2 ${on ? "fill-(--pic)" : "fill-stone-surface3"}`} />
+            <Glyph x={-7} y={-7} size={14} className={on ? "text-stone-surface2" : "text-stone-textMuted"}>
               <IconDatabase />
             </Glyph>
           </g>
@@ -186,8 +186,8 @@ export function DumpScene({ on, stops }: { on: boolean; /** The container is sto
           <>
             <g transform="translate(202 110)">
               <g className="glim-dump-pack opacity-0">
-                <circle r="11" className="fill-carbon-surface3" />
-                <Glyph x={-6} y={-6} size={12} className="text-carbon-textSub">
+                <circle r="11" className="fill-stone-surface3" />
+                <Glyph x={-6} y={-6} size={12} className="text-stone-textSub">
                   <IconFiles />
                 </Glyph>
               </g>
@@ -197,7 +197,7 @@ export function DumpScene({ on, stops }: { on: boolean; /** The container is sto
                 <g className="glim-dump-sheet-grow">
                   <g transform="scale(.62)">
                     <Sheet />
-                    <text y="7" textAnchor="middle" fontSize="6.5" fontWeight="700" className="fill-carbon-surface2">
+                    <text y="7" textAnchor="middle" fontSize="6.5" fontWeight="700" className="fill-stone-surface2">
                       SQL
                     </text>
                   </g>
@@ -209,7 +209,7 @@ export function DumpScene({ on, stops }: { on: boolean; /** The container is sto
               y="88"
               textAnchor="middle"
               fontSize="9.5"
-              className="glim-dump-name fill-carbon-text font-mono opacity-0"
+              className="glim-dump-name fill-stone-text font-mono opacity-0"
             >
               database.sql
             </text>

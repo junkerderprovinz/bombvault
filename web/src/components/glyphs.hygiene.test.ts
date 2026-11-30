@@ -179,7 +179,7 @@ describe("buttons", () => {
         // otherwise be taken for the heading's box.
         if (/\bpx-\d/.test(joined.slice(shell.index + shell[0].length))) continue;
         const box = /\bp-(\d+)\b/.exec(
-          lines.slice(i, i + 16).filter((l) => /rounded-card|bg-carbon-surface/.test(l)).join("\n")
+          lines.slice(i, i + 16).filter((l) => /rounded-card|bg-stone-surface/.test(l)).join("\n")
         );
         if (!box) continue;
         const inset = new RegExp(`\\bpx-${box[1]}\\b`).test(lines[i]);

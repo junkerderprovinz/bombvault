@@ -219,8 +219,8 @@ export function SettingsSearch({ pages }: { pages: SettingsPageDef[] }) {
 
   return (
     <div ref={barRef} data-settings-search className="relative">
-      <div className="flex h-(--btn-h) items-center gap-2 rounded-control bg-carbon-surface2 ps-3 pe-1 glim-field-focus-within">
-        <span className="shrink-0 text-carbon-textMuted [&_svg]:h-4 [&_svg]:w-4">
+      <div className="flex h-(--btn-h) items-center gap-2 rounded-control bg-stone-surface2 ps-3 pe-1 glim-field-focus-within">
+        <span className="shrink-0 text-stone-textMuted [&_svg]:h-4 [&_svg]:w-4">
           <IconSearch />
         </span>
         <input
@@ -243,12 +243,11 @@ export function SettingsSearch({ pages }: { pages: SettingsPageDef[] }) {
           onFocus={() => setOpen(true)}
           onBlur={() => setOpen(false)}
           onKeyDown={onKeyDown}
-          className="h-full min-w-0 flex-1 bg-transparent text-sm text-carbon-text outline-none placeholder:text-fieldPlaceholder [&::-webkit-search-cancel-button]:hidden"
+          className="h-full min-w-0 flex-1 bg-transparent text-sm text-stone-text outline-none placeholder:text-fieldPlaceholder [&::-webkit-search-cancel-button]:hidden"
         />
         {query && (
           <Badge
             as="button"
-            shape="square"
             size="icon"
             tone="neutral"
             tip={t("settings.search.clear")}
@@ -269,14 +268,14 @@ export function SettingsSearch({ pages }: { pages: SettingsPageDef[] }) {
           aria-label={t("settings.search.results")}
           // A press on a result would blur the field and close the list first.
           onMouseDown={(e) => e.preventDefault()}
-          className="absolute inset-x-0 top-full z-30 mt-2 max-h-[60vh] overflow-y-auto rounded-card bg-carbon-surface py-1.5 shadow-xl glim-fade"
+          className="absolute inset-x-0 top-full z-30 mt-2 max-h-[60vh] overflow-y-auto rounded-card bg-overlay py-1.5 shadow-(--elevation-float) glim-fade"
         >
           {shown.length === 0 && (
-            <p className="px-4 py-6 text-center text-xs text-carbon-textMuted">{t("settings.search.noMatch")}</p>
+            <p className="px-4 py-6 text-center text-xs text-stone-textMuted">{t("settings.search.noMatch")}</p>
           )}
           {groups.map((g) => (
             <div key={g.page} role="group" aria-label={g.name} className="py-1">
-              <div className="px-4 pb-1 text-meta font-semibold uppercase tracking-wide text-carbon-textMuted">
+              <div className="px-4 pb-1 text-meta font-semibold uppercase tracking-wide text-stone-textMuted">
                 {g.name}
               </div>
               {g.hits.map(({ hit, index }) => (
@@ -288,12 +287,12 @@ export function SettingsSearch({ pages }: { pages: SettingsPageDef[] }) {
                   onMouseEnter={() => setActive(index)}
                   onClick={() => pick(hit)}
                   className={`flex cursor-pointer flex-col gap-0.5 px-4 py-2 text-sm ${
-                    index === active ? "bg-carbon-hover text-carbon-text" : "text-carbon-textSub"
+                    index === active ? "bg-hover text-stone-text" : "text-stone-textSub"
                   }`}
                 >
                   <span className="truncate">{hit.item.name}</span>
                   {(hit.item.cardName || hit.inHint || hit.item.tier === 0) && (
-                    <span className="flex min-w-0 gap-2 text-meta text-carbon-textMuted">
+                    <span className="flex min-w-0 gap-2 text-meta text-stone-textMuted">
                       <span className="truncate">
                         {hit.item.former
                           ? t("tile.search.former").replace("{tab}", () => hit.item.pageName)

@@ -88,7 +88,7 @@ export function IdleCard({ t, hueIndex }: { t: ReturnType<typeof useT>["t"]; hue
               max={max}
               value={cfg[key]}
               onChange={(e) => change(key, Math.min(max, Math.max(1, parseInt(e.target.value, 10) || 1)))}
-              className="rounded-control bg-carbon-surface2 text-carbon-text text-sm px-3 py-1.5 w-full glim-field-focus"
+              className="rounded-control bg-stone-surface2 text-stone-text text-sm px-3 py-1.5 w-full glim-field-focus"
             />
           </SettingRow>
         ))}

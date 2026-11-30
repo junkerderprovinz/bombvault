@@ -99,7 +99,7 @@ function HookRow({
         aria-label={label}
         dir="ltr"
         placeholder={isSet ? t("cloud.secretSet") : placeholder}
-        className="w-80 max-w-full rounded-control bg-carbon-surface3 px-3 py-1.5 text-start font-mono text-xs text-carbon-text glim-field-focus"
+        className="w-80 max-w-full rounded-control bg-stone-surface3 px-3 py-1.5 text-start font-mono text-xs text-stone-text glim-field-focus"
       />
       {isSet && (
         <Button label={t("offsite.targets.remove")} labelKey="offsite.targets.remove" glyph={<IconTrash />} variant="icon" glyphOnly onClick={onClear} />
@@ -175,7 +175,7 @@ export function SchedulesPage() {
               hueIndex={fullHue}
             />
           </SettingRow>
-          <div className="border-t border-carbon-border/60 pt-3">
+          <div className="border-t border-stone-border/60 pt-3">
             <ToggleRow
               label={t("settings.catchUpMissed")}
               hint={t("settings.catchUpMissedHint")}
@@ -272,13 +272,13 @@ export function SchedulesPage() {
               return (
                 <div key={s.kind} data-kind={s.kind} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3 last:pb-0">
                   <span className="flex min-w-0 flex-col gap-0.5">
-                    <span className="flex items-center gap-2 text-sm text-carbon-text">
+                    <span className="flex items-center gap-2 text-sm text-stone-text">
                       <span className="glim-hue inline-flex text-accentText" style={hueVars(i) as CSSProperties}>
                         <KindGlyph kind={s.kind} />
                       </span>
                       {label(s.kind)}
                     </span>
-                    <span className="text-xs text-carbon-textMuted">
+                    <span className="text-xs text-stone-textMuted">
                       {t("schedules.scheduledCount")
                         .replace("{n}", String(list.filter((item) => item.included).length))
                         .replace("{m}", String(list.length))}
@@ -303,7 +303,7 @@ export function SchedulesPage() {
             {settings.vmsEnabled && <VMBackupOrderPanel vms={vms} t={t} heading={t("nav.vms")} />}
             {settings.containersEnabled && (
               <section className="flex flex-col gap-3">
-                <h3 className="text-sm font-medium text-carbon-text">{t("settings.restartHealthTitle")}</h3>
+                <h3 className="text-sm font-medium text-stone-text">{t("settings.restartHealthTitle")}</h3>
                 <ToggleRow
                   label={t("settings.restartHealthWait")}
                   hint={t("settings.restartHealthWaitHint")}
@@ -325,7 +325,7 @@ export function SchedulesPage() {
                         onChange={(e) =>
                           scheduleField("restartHealthTimeoutSec", Math.max(5, parseInt(e.target.value, 10) || 0))
                         }
-                        className="w-28 pointer-coarse:w-36 rounded-control bg-carbon-surface2 px-3 py-1.5 text-sm text-carbon-text glim-field-focus"
+                        className="w-28 pointer-coarse:w-36 rounded-control bg-stone-surface2 px-3 py-1.5 text-sm text-stone-text glim-field-focus"
                       />
                     </SettingRow>
                   </div>

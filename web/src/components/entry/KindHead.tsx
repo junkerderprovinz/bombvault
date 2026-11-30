@@ -30,7 +30,7 @@ function Fact({ glyph, children }: { glyph: ReactNode; children: ReactNode }) {
 }
 
 function Facts({ children }: { children: ReactNode }) {
-  return <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-carbon-textSub">{children}</div>;
+  return <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-stone-textSub">{children}</div>;
 }
 
 function ZFSHead({ dataset, onChanged }: { dataset: ZFSDatasetView; onChanged: () => void }) {

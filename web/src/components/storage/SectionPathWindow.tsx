@@ -111,7 +111,7 @@ export function SectionPathWindow({ domain, onClose }: { domain: OffsiteDomain; 
           save={save}
         />
       ) : (
-        <p className="text-sm text-carbon-textSub">{t("dashboard.checking")}</p>
+        <p className="text-sm text-stone-textSub">{t("dashboard.checking")}</p>
       )}
     </InstanceWindow>
   );

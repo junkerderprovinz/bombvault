@@ -12,7 +12,7 @@ type HeatDomain = "containers" | "vms" | "flash" | "config" | "files" | "zfs";
 // runs; no runs → neutral carbon surface. Colors come from the theme vars in
 // index.css (#105) so the scale stays legible in light mode too.
 function cellColor(stat: DayStat | undefined): string {
-  if (!stat || (stat.ok === 0 && stat.failed === 0)) return "var(--carbon-surface2, #262626)";
+  if (!stat || (stat.ok === 0 && stat.failed === 0)) return "var(--stone-surface2, #262626)";
   if (stat.failed > 0) return "var(--status-fail-solid, #ff8389)";
   // All ok: a deeper green for more runs that day.
   if (stat.ok >= 3) return "var(--heat-ok-3, #42be65)";
@@ -128,7 +128,7 @@ export function HealthHeatmapCard({
         equalWidth
       />
       {loading && (
-        <p className="text-sm text-carbon-textMuted">{t("dashboard.checking")}</p>
+        <p className="text-sm text-stone-textMuted">{t("dashboard.checking")}</p>
       )}
       {!loading && days.length > 0 && (
         <div className="flex flex-col gap-2 glim-content-fade">
@@ -173,9 +173,9 @@ export function HealthHeatmapCard({
             ))}
           </div>
           {/* Legend */}
-          <div className="flex items-center gap-1.5 text-xs text-carbon-textMuted">
+          <div className="flex items-center gap-1.5 text-xs text-stone-textMuted">
             <span>{t("dashboard.heatLess")}</span>
-            <span className="w-[11px] h-[11px] rounded-xs" style={{ backgroundColor: "var(--carbon-surface2, #262626)" }} />
+            <span className="w-[11px] h-[11px] rounded-xs" style={{ backgroundColor: "var(--stone-surface2, #262626)" }} />
             <span className="w-[11px] h-[11px] rounded-xs" style={{ backgroundColor: "var(--heat-ok-1, #a7f0ba)" }} />
             <span className="w-[11px] h-[11px] rounded-xs" style={{ backgroundColor: "var(--heat-ok-2, #6fdc8c)" }} />
             <span className="w-[11px] h-[11px] rounded-xs" style={{ backgroundColor: "var(--heat-ok-3, #42be65)" }} />

@@ -18,7 +18,7 @@ import { usePlaceLabel, type TimelineState } from "./BackupPlaces";
 const WEEK_MS = 7 * 86_400_000;
 
 const MARK_CLASSES =
-  "inline-flex items-center gap-1.5 rounded-control bg-carbon-surface2 px-2 py-1 text-xs text-carbon-textSub [&_svg]:h-3 [&_svg]:w-3";
+  "inline-flex items-center gap-1.5 rounded-control bg-stone-surface2 px-2 py-1 text-xs text-stone-textSub [&_svg]:h-3 [&_svg]:w-3";
 
 /** Which backup a click asks for, and from which place when it was a click
  *  on that place's mark. */
@@ -126,7 +126,7 @@ function Row({
       } ${marked ? "bg-accentSoft" : "hover:bg-hover"}`}
     >
       <span className="flex min-w-0 flex-1 basis-56 flex-wrap items-center gap-2">
-        <span className="text-sm font-semibold tabular-nums text-carbon-text first-letter:uppercase">
+        <span className="text-sm font-semibold tabular-nums text-stone-text first-letter:uppercase">
           {formatRecent(rowTime(row), lang)}
         </span>
         {app && (
@@ -166,7 +166,7 @@ function Row({
                 type="button"
                 aria-label={t("entry.list.restoreFrom").replace("{place}", () => labelOf(mark.place))}
                 onClick={(e) => openAt(e, mark.place)}
-                className={`${MARK_CLASSES} hover:bg-hover hover:text-carbon-text`}
+                className={`${MARK_CLASSES} hover:bg-hover hover:text-stone-text`}
               >
                 {places.find((p) => p.place === mark.place)?.remote ? <IconCloud /> : <IconLocal />}
                 {labelOf(mark.place)}
@@ -181,7 +181,7 @@ function Row({
           </span>
         ))}
       </span>
-      <span data-testid="entry-backup-size" className="w-24 text-end text-xs tabular-nums text-carbon-textMuted max-md:w-auto">
+      <span data-testid="entry-backup-size" className="w-24 text-end text-xs tabular-nums text-stone-textMuted max-md:w-auto">
         {size != null && humanBytes(size)}
       </span>
       {/* The menu is drawn outside the row, and a press in it would otherwise
@@ -214,7 +214,7 @@ function Row({
 function Group({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <h3 className="px-1 text-xs font-medium uppercase tracking-wider text-carbon-textMuted">{label}</h3>
+      <h3 className="px-1 text-xs font-medium uppercase tracking-wider text-stone-textMuted">{label}</h3>
       <Rows as="ul">{children}</Rows>
     </div>
   );

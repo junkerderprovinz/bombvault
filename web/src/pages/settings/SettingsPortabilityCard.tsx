@@ -40,7 +40,7 @@ const IMPORT_GROUP_KEYS: Record<string, TranslationKey> = {
   network: "mdns.title",
 };
 
-const VALUE = "text-end text-sm text-carbon-text wrap-break-word";
+const VALUE = "text-end text-sm text-stone-text wrap-break-word";
 const VALUE_MONO = `${VALUE} font-mono`;
 // SettingsPortabilityCard, lifted out of Settings.tsx ([337]).
 //
@@ -180,8 +180,8 @@ export function SettingsPortabilityCard({
 
   return (
     <Card title={t("settingsIO.title")} hint={t("settingsIO.desc")} hueIndex={hueIndex}>
-      <div className="flex flex-col gap-3 border-t border-carbon-border pt-4">
-        <h3 className="text-xs font-semibold text-carbon-textSub uppercase tracking-widest">
+      <div className="flex flex-col gap-3 border-t border-stone-border pt-4">
+        <h3 className="text-xs font-semibold text-stone-textSub uppercase tracking-widest">
           {t("settingsIO.exportHeading")}
         </h3>
         <ToggleRow
@@ -213,8 +213,8 @@ export function SettingsPortabilityCard({
 
       {children}
 
-      <div className="flex flex-col gap-3 border-t border-carbon-border pt-4">
-        <h3 className="flex items-center gap-1.5 text-xs font-semibold text-carbon-textSub uppercase tracking-widest">
+      <div className="flex flex-col gap-3 border-t border-stone-border pt-4">
+        <h3 className="flex items-center gap-1.5 text-xs font-semibold text-stone-textSub uppercase tracking-widest">
           {t("settingsIO.importHeading")}
           <InfoBubble tip={t("settingsIO.importHint")} />
         </h3>
@@ -285,7 +285,7 @@ export function SettingsPortabilityCard({
               </Rows>
             </SubCard>
             {preview.leftOut && preview.leftOut.length > 0 && (
-              <p className="text-sm text-carbon-textMuted">
+              <p className="text-sm text-stone-textMuted">
                 {t("settingsIO.previewLeftOut").replace("{sections}", () =>
                   formatList(lang, [...new Set(preview.leftOut!.map((l) => l.domain))].map((d) => domainLabel(t, d)))
                 )}
@@ -293,7 +293,7 @@ export function SettingsPortabilityCard({
             )}
             {preview.newTargets.map((target) => (
               <div key={target.id} className="flex flex-col gap-1">
-                <span className="text-xs font-semibold text-carbon-textSub">
+                <span className="text-xs font-semibold text-stone-textSub">
                   {t("newTarget.importHeading")
                     .replace("{target}", () => target.name)
                     .replace("{domain}", () => domainLabel(t, target.domain))}
@@ -317,7 +317,7 @@ export function SettingsPortabilityCard({
                 tone="neutral"
                 onClick={resetImport}
                 disabled={busy}
-                className={`rounded-pill px-4 py-1.5 text-sm text-carbon-text transition-colors disabled:opacity-50 ${hueOn ? "glim-hue" : ""}`}
+                className={`rounded-pill px-4 py-1.5 text-sm text-stone-text transition-colors disabled:text-off ${hueOn ? "glim-hue" : ""}`}
                 hueIndex={hueIndex}
               />
               <Button

@@ -218,7 +218,7 @@ describe("MoreSheet sign-out (the desktop mechanism, muted, last)", () => {
     // Separation by spacing and the muted text token, never a line: the
     // sheets carry no borders anywhere (the no-lines rule).
     expect(group.className).not.toMatch(/border-\S+/);
-    expect(out.className).toContain("text-carbon-textMuted");
+    expect(out.className).toContain("text-stone-textMuted");
     // The power glyph is present (muted styling is the classes above; the
     // glyph itself is what makes the row scannable as an action, not a link).
     expect(out.querySelector("svg")).not.toBeNull();

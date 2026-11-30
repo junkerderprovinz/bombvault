@@ -185,45 +185,45 @@ export function ErrorDetailPanel({ onClose }: { onClose: () => void }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="errorpanel-title"
-        className="glim-modal-card relative flex max-h-[85vh] w-full max-w-3xl flex-col rounded-card bg-carbon-surface shadow-2xl"
+        className="glim-modal-card relative flex max-h-[85vh] w-full max-w-3xl flex-col rounded-card bg-overlay shadow-(--elevation-modal)"
       >
-        <div className="flex items-start border-b border-carbon-border px-5 py-4">
+        <div className="flex items-start border-b border-stone-border px-5 py-4">
           <h2 id="errorpanel-title" className="flex items-center">
             <Badge tone="heading" size="heading" wrap>{t("errorPanel.title")}</Badge>
           </h2>
         </div>
 
         {/* The same text, domain and type filters as the Activity Log. */}
-        <div className="flex flex-wrap items-center gap-2 border-b border-carbon-border px-5 py-3">
+        <div className="flex flex-wrap items-center gap-2 border-b border-stone-border px-5 py-3">
           <input
             type="text"
             value={filterText}
             onChange={(e) => setFilterText(e.target.value)}
             placeholder={t("errorPanel.filterPlaceholder")}
             aria-label={t("errorPanel.filterPlaceholder")}
-            className="flex-1 min-w-[10rem] rounded-control bg-carbon-surface2 px-2 py-1 text-xs text-carbon-text placeholder:text-fieldPlaceholder glim-field-focus"
+            className="flex-1 min-w-[10rem] rounded-control bg-stone-surface2 px-2 py-1 text-xs text-stone-text placeholder:text-fieldPlaceholder glim-field-focus"
           />
           <SelectField
             value={filterDomain}
             onChange={(v) => setFilterDomain(v)}
             label={t("activityLog.filterAllDomains")}
             options={LOG_FILTER_DOMAINS.map((o) => ({ value: o.value, label: t(o.key as TranslationKey) }))}
-            className="rounded-control bg-carbon-surface2 px-2 py-1 text-xs text-carbon-text glim-field-focus"
+            className="rounded-control bg-stone-surface2 px-2 py-1 text-xs text-stone-text glim-field-focus"
           />
           <SelectField
             value={filterType}
             onChange={(v) => setFilterType(v)}
             label={t("activityLog.filterAllTypes")}
             options={LOG_FILTER_KINDS.map((o) => ({ value: o.value, label: t(o.key as TranslationKey) }))}
-            className="rounded-control bg-carbon-surface2 px-2 py-1 text-xs text-carbon-text glim-field-focus"
+            className="rounded-control bg-stone-surface2 px-2 py-1 text-xs text-stone-text glim-field-focus"
           />
         </div>
 
         {/* One row per distinct error message. */}
         <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
-          {loading && <p className="text-sm text-carbon-textMuted">{t("dashboard.checking")}</p>}
+          {loading && <p className="text-sm text-stone-textMuted">{t("dashboard.checking")}</p>}
           {!loading && groups.length === 0 && (
-            <p className="text-sm text-carbon-textMuted">{t("errorPanel.empty")}</p>
+            <p className="text-sm text-stone-textMuted">{t("errorPanel.empty")}</p>
           )}
           {!loading && groups.length > 0 && (
             <Rows>
@@ -250,7 +250,7 @@ export function ErrorDetailPanel({ onClose }: { onClose: () => void }) {
                     {/* Both badges take size="large" so they are the same height,
                         although one renders a span and the other a button. */}
                     <div className="flex shrink-0 items-center gap-2">
-                      <Badge tone="fail" shape="pill" size="large" className="tabular-nums">
+                      <Badge tone="fail" size="large" className="tabular-nums">
                         {countLabel(g.count)}
                       </Badge>
                       {/* A phone resolves one failure at a time, so it cannot
@@ -268,9 +268,9 @@ export function ErrorDetailPanel({ onClose }: { onClose: () => void }) {
                       )}
                     </div>
                   </div>
-                  <div className="flex flex-col gap-0.5 ps-4 text-xs text-carbon-textMuted">
+                  <div className="flex flex-col gap-0.5 ps-4 text-xs text-stone-textMuted">
                     <span className="wrap-break-word">
-                      <span className="text-carbon-textSub">{t("errorPanel.affected")}: </span>
+                      <span className="text-stone-textSub">{t("errorPanel.affected")}: </span>
                       {g.targets.join(", ")}
                       {g.domains.length > 0 ? ` · ${g.domains.map((d) => domainLabel(d)).join(", ")}` : ""}
                     </span>

@@ -348,7 +348,7 @@ export function ColorPickerSwatch({
         style={{ backgroundColor: value }}
         className={
           className ??
-          "w-6 h-6 rounded-pill border-2 border-carbon-border transition-transform hover:scale-110 disabled:cursor-not-allowed disabled:opacity-50"
+          "w-6 h-6 rounded-pill border-2 border-stone-border transition-transform hover:scale-110 disabled:cursor-not-allowed disabled:opacity-50"
         }
       />
       {open &&

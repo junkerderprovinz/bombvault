@@ -158,7 +158,7 @@ export function useDefaultWrites(): DefaultWrites {
     if (lead === undefined) return null;
     const extra =
       lines.length > 0 ? (
-        <div className="flex flex-col gap-1 text-sm text-carbon-textSub">
+        <div className="flex flex-col gap-1 text-sm text-stone-textSub">
           {lines.map((line, i) => (
             <p key={i}>{line}</p>
           ))}
@@ -185,7 +185,7 @@ export function useDefaultWrites(): DefaultWrites {
       homeLead(ctx, home),
       asking(
         home,
-        <p className="flex items-start gap-1 text-sm text-carbon-textSub">
+        <p className="flex items-start gap-1 text-sm text-stone-textSub">
           <span>{note}</span>
           {said}
         </p>

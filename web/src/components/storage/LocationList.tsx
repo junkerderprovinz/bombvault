@@ -109,8 +109,8 @@ export function LocationList({ list }: { list: StorageLocationList }) {
       </div>
     );
   }
-  if (!loaded) return <p className="text-sm text-carbon-textSub">{t("dashboard.checking")}</p>;
-  if (locations.length === 0) return <p className="text-sm text-carbon-textMuted">{t("storage.empty")}</p>;
+  if (!loaded) return <p className="text-sm text-stone-textSub">{t("dashboard.checking")}</p>;
+  if (locations.length === 0) return <p className="text-sm text-stone-textMuted">{t("storage.empty")}</p>;
   return (
     <ul className="flex flex-col gap-2">
       {locations.map((location) => (

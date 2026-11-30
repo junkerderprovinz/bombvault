@@ -118,12 +118,12 @@ export function QRScanner({
           <video ref={video} muted playsInline poster={NO_POSTER} className="absolute inset-0 h-full w-full object-cover" />
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-6">
             <div className="h-60 w-60 rounded-card border-2 border-accent" />
-            <p className="px-8 text-center text-sm text-carbon-text">{hint}</p>
+            <p className="px-8 text-center text-sm text-stone-text">{hint}</p>
           </div>
         </>
       ) : (
         <div className="flex h-full flex-col items-center justify-center gap-4 p-6">
-          <p className="text-center text-sm text-carbon-text">{t("launcher.cameraHint")}</p>
+          <p className="text-center text-sm text-stone-text">{t("launcher.cameraHint")}</p>
           <Button label={t("launcher.cameraAllow")} labelKey="launcher.cameraAllow" glyph={<IconConfirm />} tone="accent" onClick={onAskCamera} />
         </div>
       )}

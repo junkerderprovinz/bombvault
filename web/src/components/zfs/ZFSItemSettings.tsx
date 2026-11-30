@@ -11,8 +11,8 @@ import { zfsCodeSentence } from "../../lib/zfsCodes";
 import { SubCard } from "../../pages/settings/shared";
 import { Badge } from "../Badge";
 import { Button } from "../Button";
+import { ActionMenu } from "../backups/ActionMenu";
 import { ZFSConnectionWindow } from "../backups/ZFSConnectionWindow";
-import { DropdownListbox } from "../DropdownListbox";
 import { Note } from "../entry/Note";
 import { InfoBubble } from "../InfoBubble";
 import { IconEye } from "../glyphs";
@@ -25,7 +25,7 @@ import { ZFSExcludesEditor } from "./ZFSExcludesEditor";
 
 type T = ReturnType<typeof useT>["t"];
 
-const FIELD = "w-80 max-w-full rounded-control bg-carbon-surface2 px-3 py-1.5 font-mono text-xs text-carbon-text text-start glim-field-focus";
+const FIELD = "w-80 max-w-full rounded-control bg-stone-surface2 px-3 py-1.5 font-mono text-xs text-stone-text text-start glim-field-focus";
 
 /** ZFSItemSettings is what can be set about one ZFS entry on its Settings tab. */
 export function ZFSItemSettings({
@@ -49,7 +49,8 @@ export function ZFSItemSettings({
   const [probing, setProbing] = useState(false);
   const [pre, setPre] = useState(item.preSnapshot);
   const [post, setPost] = useState(item.postSnapshot);
-  const [picking, setPicking] = useState(false);
+  // The button the menu opened from, while it is open.
+  const [menuAt, setMenuAt] = useState<HTMLElement | null>(null);
   const [connection, setConnection] = useState(false);
   const addRef = useRef<HTMLButtonElement>(null);
   const { debouncedSave } = useDebouncedSave();
@@ -137,10 +138,10 @@ export function ZFSItemSettings({
   return (
     <div className="flex flex-col gap-4">
       <section className="flex flex-col gap-2">
-        <h3 className="flex flex-wrap items-center gap-x-1.5 text-sm text-carbon-text">
+        <h3 className="flex flex-wrap items-center gap-x-1.5 text-sm text-stone-text">
           {t("zfs.children")}
           <InfoBubble tip={t("zfs.childrenHint")} />
-          <span className="text-xs text-carbon-textMuted">{t("zfs.membersSummary", included)}</span>
+          <span className="text-xs text-stone-textMuted">{t("zfs.membersSummary", included)}</span>
         </h3>
         <div role="group" aria-label={t("zfs.children")}>
           <ZFSMemberList
@@ -155,17 +156,17 @@ export function ZFSItemSettings({
           />
         </div>
         {gone.map((dataset) => (
-          <div key={dataset} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-carbon-border/60 pt-2 ps-3.5">
+          <div key={dataset} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-stone-border/60 pt-2 ps-3.5">
             <span className="flex min-w-0 flex-col">
-              <span dir="ltr" className="font-mono text-xs text-carbon-text text-start wrap-anywhere">{dataset}</span>
-              <span className="text-xs text-carbon-textMuted">{t("zfs.excludedGone")}</span>
+              <span dir="ltr" className="font-mono text-xs text-stone-text text-start wrap-anywhere">{dataset}</span>
+              <span className="text-xs text-stone-textMuted">{t("zfs.excludedGone")}</span>
             </span>
             <Button label={t("zfs.removeMissing")} labelKey="zfs.removeMissing" onClick={() => void dropStoredExclusion(dataset)} />
           </div>
         ))}
       </section>
 
-      <div className="flex flex-col divide-y divide-carbon-border/60 border-t border-carbon-border/60 pt-3">
+      <div className="flex flex-col divide-y divide-stone-border/60 border-t border-stone-border/60 pt-3">
         <SettingRow
           label={t("zfs.stopContainers")}
           hint={t("zfs.stopContainersHint")}
@@ -189,29 +190,22 @@ export function ZFSItemSettings({
             labelKey="zfs.stopContainersPlaceholder"
             glyph={<IconAdd />}
             disabled={busy || candidates.length === 0}
-            ariaExpanded={picking}
-            onClick={() => setPicking((v) => !v)}
+            ariaExpanded={menuAt !== null}
+            onClick={() => setMenuAt((at) => (at ? null : addRef.current))}
           />
-          <DropdownListbox open={picking} onClose={() => setPicking(false)} triggerRef={addRef} label={t("zfs.stopContainersPlaceholder")}>
-            {candidates.map((c) => (
-              <button
-                key={c.name}
-                type="button"
-                role="option"
-                aria-selected={false}
-                onClick={() => {
-                  setPicking(false);
-                  void setStopList([...stopped, c.name]);
-                }}
-                className="flex w-full items-center gap-2.5 px-3 py-2 text-start text-sm text-carbon-textSub transition-colors hover:bg-hover hover:text-carbon-text"
-              >
-                <span className="inline-flex shrink-0 text-accentText">
-                  <IconContainers />
-                </span>
-                <span className="truncate">{c.name}</span>
-              </button>
-            ))}
-          </DropdownListbox>
+          {menuAt && (
+            <ActionMenu
+              label={t("zfs.stopContainersPlaceholder")}
+              place={{ anchor: menuAt }}
+              onClose={() => setMenuAt(null)}
+              actions={candidates.map((c) => ({
+                id: c.name,
+                label: c.name,
+                glyph: <IconContainers />,
+                onSelect: () => void setStopList([...stopped, c.name]),
+              }))}
+            />
+          )}
         </SettingRow>
       </div>
       {overlap.length > 0 && <Note tone="warn">{t("zfs.overlapContainers").replace("{names}", overlap.join(", "))}</Note>}
@@ -224,7 +218,7 @@ export function ZFSItemSettings({
               label={t("zfs.hookContainer")}
               onChange={(name) => void save({ hookContainer: name, preSnapshot: pre, postSnapshot: post })}
               disabled={busy}
-              className="w-80 max-w-full rounded-control bg-carbon-surface2 px-3 py-1.5 text-sm text-carbon-text glim-field-focus"
+              className="w-80 max-w-full rounded-control bg-stone-surface2 px-3 py-1.5 text-sm text-stone-text glim-field-focus"
               options={[
                 { value: "", label: t("zfs.hookContainerNone") },
                 ...containers.filter((c) => !c.self).map((c) => ({ value: c.name, label: c.name })),
@@ -241,7 +235,7 @@ export function ZFSItemSettings({
                 saveHooks(e.target.value, post);
               }}
               disabled={item.hookContainer === ""}
-              className={`${FIELD} disabled:opacity-50`}
+              className={`${FIELD} disabled:text-off`}
             />
           </SettingRow>
           <SettingRow label={t("zfs.postSnapshot")}>
@@ -254,7 +248,7 @@ export function ZFSItemSettings({
                 saveHooks(pre, e.target.value);
               }}
               disabled={item.hookContainer === ""}
-              className={`${FIELD} disabled:opacity-50`}
+              className={`${FIELD} disabled:text-off`}
             />
           </SettingRow>
         </Rows>

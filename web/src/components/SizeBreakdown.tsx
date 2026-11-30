@@ -67,7 +67,7 @@ export function SizeBreakdown({ domain, item, t }: { domain: BreakdownDomain; it
         </div>
       )}
       {failed === null && (!data || data.state === "running") && (
-        <p role="status" className="text-caption text-carbon-textMuted">
+        <p role="status" className="text-caption text-stone-textMuted">
           {t("breakdown.running")}
         </p>
       )}
@@ -96,14 +96,14 @@ export function SizeBreakdown({ domain, item, t }: { domain: BreakdownDomain; it
               />
             ))}
           </nav>
-          <p className="text-caption text-carbon-textSub">
+          <p className="text-caption text-stone-textSub">
             {t("breakdown.total")
               .replace("{size}", humanBytes(data.size))
               .replace("{files}", t("breakdown.files", data.files))
               .replace("{added}", humanBytes(data.added))}
             {data.time && <> {t("breakdown.from").replace("{time}", new Date(data.time).toLocaleString(dateLocale()))}</>}
           </p>
-          {data.first && <p className="text-caption text-carbon-textMuted">{t("breakdown.first")}</p>}
+          {data.first && <p className="text-caption text-stone-textMuted">{t("breakdown.first")}</p>}
           {data.partial && <p className="text-caption text-statusWarn">{t("breakdown.partial")}</p>}
           <BreakdownRows data={data} onOpen={(name) => setPath(path === "" ? name : `${path}/${name}`)} t={t} />
         </>
@@ -130,11 +130,11 @@ function BreakdownRows({ data, onOpen, t }: { data: Breakdown; onOpen: (name: st
                 className="min-w-[8rem] !justify-start"
               />
             ) : (
-              <span dir="ltr" className="min-w-[8rem] flex-1 truncate font-mono text-caption text-carbon-text text-start">
+              <span dir="ltr" className="min-w-[8rem] flex-1 truncate font-mono text-caption text-stone-text text-start">
                 {c.name}
               </span>
             )}
-            <span className="ms-auto shrink-0 tabular-nums text-caption text-carbon-text">{humanBytes(c.size)}</span>
+            <span className="ms-auto shrink-0 tabular-nums text-caption text-stone-text">{humanBytes(c.size)}</span>
             {c.added > 0 && (
               <span className="shrink-0 tabular-nums text-caption text-accentText">
                 {t("breakdown.new").replace("{size}", humanBytes(c.added))}
@@ -146,7 +146,7 @@ function BreakdownRows({ data, onOpen, t }: { data: Breakdown; onOpen: (name: st
       ))}
       {data.other && (
         <li className="flex flex-col gap-0.5">
-          <div className="flex items-center gap-2 text-caption text-carbon-textMuted">
+          <div className="flex items-center gap-2 text-caption text-stone-textMuted">
             <span>{t("breakdown.more", data.other.count)}</span>
             <span className="ms-auto tabular-nums">{humanBytes(data.other.size)}</span>
             {data.other.added > 0 && (
@@ -169,8 +169,8 @@ function SizeBar({ size, added, largest }: { size: number; added: number; larges
   const width = (100 * size) / largest;
   const addedWidth = size > 0 ? (100 * Math.min(added, size)) / size : 0;
   return (
-    <div aria-hidden className="h-1.5 rounded-pill bg-carbon-surface2 overflow-hidden">
-      <div className="h-full rounded-pill bg-carbon-textMuted flex overflow-hidden" style={{ width: `${width}%` }}>
+    <div aria-hidden className="h-1.5 rounded-pill bg-stone-surface2 overflow-hidden">
+      <div className="h-full rounded-pill bg-stone-textMuted flex overflow-hidden" style={{ width: `${width}%` }}>
         <div className="h-full bg-accent" style={{ width: `${addedWidth}%` }} />
       </div>
     </div>

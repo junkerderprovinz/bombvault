@@ -900,10 +900,10 @@ describe("Selector fit", () => {
 describe("Selector well at both scales", () => {
   it("the chip styling renders none of the groove's classes", () => {
     render(<Selector items={ITEMS} label="Test strip" active="a" onChange={() => {}} variant="chip" />);
-    expect(screen.getByRole("tablist").className).not.toContain("bg-carbon-surface3");
+    expect(screen.getByRole("tablist").className).not.toContain("bg-stone-surface3");
     const tab = screen.getByRole("tab", { name: "Alpha" });
     expect(tab.className).not.toContain("--badge-md");
-    expect(screen.getByRole("tab", { name: "Beta" }).className).toContain("bg-carbon-surface2");
+    expect(screen.getByRole("tab", { name: "Beta" }).className).toContain("bg-stone-surface2");
   });
 
   // The groove sits on a Card (surface) or a CadenceBuilder well (surface2),
@@ -913,8 +913,8 @@ describe("Selector well at both scales", () => {
       cleanup();
       render(<Selector items={ITEMS} label="Test strip" active="a" onChange={() => {}} {...props} />);
       const list = screen.getByRole("tablist");
-      expect(list.className).toContain("bg-carbon-surface3");
-      expect(list.className).not.toContain("bg-carbon-surface2");
+      expect(list.className).toContain("bg-stone-surface3");
+      expect(list.className).not.toContain("bg-stone-surface2");
       expect(list.className).toContain("rounded-pill");
       // The standard groove ring; a thinner one does not read as an enclosure.
       expect(list.className).toContain("gap-[0.2rem]");
@@ -932,9 +932,9 @@ describe("Selector well at both scales", () => {
       expect(active.className).toContain("bg-accent");
       expect(active.className).toContain("text-accentContrast");
       expect(idle.className).toContain("bg-transparent");
-      expect(idle.className).not.toContain("bg-carbon-surface ");
-      expect(idle.className).not.toContain("bg-carbon-surface2");
-      expect(idle.className).not.toContain("bg-carbon-surface3");
+      expect(idle.className).not.toContain("bg-stone-surface ");
+      expect(idle.className).not.toContain("bg-stone-surface2");
+      expect(idle.className).not.toContain("bg-stone-surface3");
       // In round the groove is a pill with a pill inside it.
       expect(active.className).toContain("rounded-pill");
       expect(idle.className).toContain("rounded-pill");

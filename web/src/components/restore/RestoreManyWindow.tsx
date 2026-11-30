@@ -84,7 +84,7 @@ function refusedRuntime(outcome: Outcome | undefined): boolean {
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section aria-label={title} className="flex flex-col gap-2">
-      <h3 className="text-sm font-semibold text-carbon-textSub">{title}</h3>
+      <h3 className="text-sm font-semibold text-stone-textSub">{title}</h3>
       {children}
     </section>
   );
@@ -218,11 +218,11 @@ function EntryLine({
       style={hueVars(kindHue(item.kind)) as CSSProperties}
       className="glim-hue flex flex-wrap items-center gap-x-3 gap-y-2 py-2.5 first:pt-0 last:pb-0"
     >
-      <span className="flex h-9 w-9 flex-none items-center justify-center rounded-control bg-carbon-surface2 text-accentText [&_svg]:h-[18px] [&_svg]:w-[18px]">
+      <span className="flex h-9 w-9 flex-none items-center justify-center rounded-control bg-stone-surface2 text-accentText [&_svg]:h-[18px] [&_svg]:w-[18px]">
         <KindGlyph kind={item.kind} />
       </span>
       <span className="flex min-w-40 flex-1 flex-col gap-1">
-        <span className="flex flex-wrap items-center gap-1.5 text-sm font-semibold text-carbon-text">
+        <span className="flex flex-wrap items-center gap-1.5 text-sm font-semibold text-stone-text">
           <span className="min-w-0 wrap-anywhere">{name}</span>
           {flash && <InfoBubble tip={t("restoreMany.flashTip")} />}
           {flagged && (
@@ -231,11 +231,11 @@ function EntryLine({
             </Badge>
           )}
         </span>
-        <span className={`text-xs ${plan === null ? "text-statusWarn" : "text-carbon-textMuted"}`}>
+        <span className={`text-xs ${plan === null ? "text-statusWarn" : "text-stone-textMuted"}`}>
           {gone ? `${line} · ${t("restoreMany.recreated")}` : line}
         </span>
         {notes.map((note) => (
-          <span key={note.text} className={`text-xs wrap-break-word ${note.warn ? "text-statusWarn" : "text-carbon-textMuted"}`}>
+          <span key={note.text} className={`text-xs wrap-break-word ${note.warn ? "text-statusWarn" : "text-stone-textMuted"}`}>
             {note.text}
           </span>
         ))}
@@ -253,7 +253,7 @@ function EntryLine({
             <RunReasonText reason={outcome.error} t={t} />
           </span>
         )}
-        {flash && plan && zipRefused && <span className="text-xs text-carbon-textMuted">{zipRefused}</span>}
+        {flash && plan && zipRefused && <span className="text-xs text-stone-textMuted">{zipRefused}</span>}
       </span>
       {flash && plan && !zipRefused ? (
         <Button
@@ -317,7 +317,7 @@ function OutcomeMark({ outcome }: { outcome: Outcome }) {
     case "running":
       return <span className="text-xs text-accentText">{word}</span>;
     default:
-      return <span className="text-xs text-carbon-textMuted">{word}</span>;
+      return <span className="text-xs text-stone-textMuted">{word}</span>;
   }
 }
 
@@ -581,7 +581,7 @@ export function RestoreManyWindow({ items, onClose }: { items: BackupItem[]; onC
                     value: String(time),
                     label: new Date(time * 1000).toLocaleString(dateLocale(lang), { dateStyle: "medium", timeStyle: "short" }),
                   }))}
-                  className="rounded-control bg-carbon-surface2 text-carbon-text text-sm px-3 py-1.5 glim-field-focus"
+                  className="rounded-control bg-stone-surface2 text-stone-text text-sm px-3 py-1.5 glim-field-focus"
                 />
               </SettingRow>
             )}

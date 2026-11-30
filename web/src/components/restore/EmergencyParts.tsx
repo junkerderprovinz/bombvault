@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { InfoBubble } from "../InfoBubble";
 
 export const EMERGENCY_FIELD =
-  "rounded-control bg-carbon-surface2 px-3 py-2 text-start font-mono text-sm text-carbon-text glim-field-focus";
+  "rounded-control bg-stone-surface2 px-3 py-2 text-start font-mono text-sm text-stone-text glim-field-focus";
 
 /** The folder each section keeps its backups in, by the setting that holds it. */
 export const SECTION_PATHS = [
@@ -26,7 +26,7 @@ export const SECTION_OFFSITE = [
 export function Section({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-3">
-      <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-carbon-textSub">
+      <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-stone-textSub">
         {title}
         {hint && <InfoBubble tip={hint} />}
       </h3>
@@ -40,7 +40,7 @@ export function Note({ tone, children }: { tone: "ok" | "warn" | "fail" | "neutr
     ok: "bg-statusOkBg text-statusOk",
     warn: "bg-statusWarnBg text-statusWarn",
     fail: "bg-statusFailBgSoft text-statusFail",
-    neutral: "bg-carbon-surface2 text-carbon-text",
+    neutral: "bg-stone-surface2 text-stone-text",
   }[tone];
   return <div className={`rounded-card px-3 py-2.5 text-sm leading-relaxed wrap-break-word ${look}`}>{children}</div>;
 }

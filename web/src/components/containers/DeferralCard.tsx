@@ -41,7 +41,7 @@ const PRESETS: { value: ActivityPreset; name?: string }[] = [
 const NEW_WINDOW = { windowFrom: "00:00", windowTo: "08:00" };
 const NEW_NET_KIB = 100;
 
-const FIELD = "rounded-control bg-carbon-surface2 text-carbon-text text-sm px-3 py-1.5 w-full glim-field-focus";
+const FIELD = "rounded-control bg-stone-surface2 text-stone-text text-sm px-3 py-1.5 w-full glim-field-focus";
 
 function clamp(n: number, lo: number, hi: number): number {
   return Math.min(hi, Math.max(lo, Number.isFinite(n) ? Math.round(n) : lo));
@@ -253,7 +253,7 @@ export function DeferralCard({
               onChange={(windowFrom) => change({ windowFrom })}
               hueIndex={hueIndex}
             />
-            <span className="text-sm text-carbon-textSub">{t("deferral.windowAnd")}</span>
+            <span className="text-sm text-stone-textSub">{t("deferral.windowAnd")}</span>
             <TimePicker
               label={t("deferral.windowEnd")}
               value={policy.windowTo}

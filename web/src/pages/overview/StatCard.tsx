@@ -10,13 +10,13 @@ export function StatCard({
   /** When set, the tile is a real button. */
   onClick?: () => void;
 }) {
-  const base = "flex min-w-0 flex-col gap-1 overflow-hidden rounded-control bg-carbon-surface2 px-4 py-3";
+  const base = "flex min-w-0 flex-col gap-1 overflow-hidden rounded-control bg-stone-surface2 px-4 py-3";
   const inner = (
     <>
-      <span className={`text-status font-bold tabular-nums ${danger && value > 0 ? "text-statusFail" : "text-carbon-text"}`}>
+      <span className={`text-status font-bold tabular-nums ${danger && value > 0 ? "text-statusFail" : "text-stone-text"}`}>
         {value}
       </span>
-      <span className="text-xs leading-tight text-carbon-textMuted wrap-break-word">{label}</span>
+      <span className="text-xs leading-tight text-stone-textMuted wrap-break-word">{label}</span>
     </>
   );
   if (onClick) {

@@ -74,7 +74,7 @@ export function StepCard({
    *  card. Without it the card keeps the theme accent. */
   hueIndex?: number;
 }) {
-  const dot = state === "ok" ? "bg-statusOkSolid" : state === "bad" ? "bg-statusFailSolid" : state === "warn" ? "bg-statusWarnSolid" : "bg-carbon-surface3";
+  const dot = state === "ok" ? "bg-statusOkSolid" : state === "bad" ? "bg-statusFailSolid" : state === "warn" ? "bg-statusWarnSolid" : "bg-stone-surface3";
   // .glim-hue redefines the accent and focus-ring properties, and custom
   // properties inherit, so tagging the card recolours every accent control in
   // it. Status colours read --status-* tokens and keep their meaning.
@@ -84,7 +84,7 @@ export function StepCard({
   const hueStyle = hueOn ? (hueVars(hueIndex) as CSSProperties) : undefined;
   return (
     <div
-      className={`relative glim-notch-card rounded-card bg-carbon-surface p-4 ${state ? "" : "pt-7"}${hueOn ? " glim-hue" : ""}`}
+      className={`relative glim-notch-card rounded-card bg-stone-surface p-4 ${state ? "" : "pt-7"}${hueOn ? " glim-hue" : ""}`}
       style={hueStyle}
     >
       {/* The number and the title are two heading badges in the flow of one
@@ -113,7 +113,7 @@ export function StepCard({
           <span className={`ms-auto h-2.5 w-2.5 rounded-full ${dot}`} />
         </div>
       )}
-      <div className="text-sm text-carbon-textMuted flex flex-col gap-2">{children}</div>
+      <div className="text-sm text-stone-textMuted flex flex-col gap-2">{children}</div>
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import { useRef, useState, type ReactNode } from "react";
 import { useT } from "../lib/i18n";
+import { ActionMenu } from "./backups/ActionMenu";
 import { Button } from "./Button";
-import { DropdownListbox } from "./DropdownListbox";
 import { IconAdd, IconTrash } from "./navGlyphs";
 
 export interface ExceptionSection {
@@ -40,7 +40,8 @@ export function Exceptions({
   disabled?: boolean;
 }) {
   const { t } = useT();
-  const [open, setOpen] = useState(false);
+  // The button the menu opened from, while it is open.
+  const [menuAt, setMenuAt] = useState<HTMLElement | null>(null);
   const addRef = useRef<HTMLButtonElement>(null);
 
   return (
@@ -49,9 +50,9 @@ export function Exceptions({
         <div
           key={section.id}
           data-exception={section.id}
-          className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-carbon-border/60 py-3 first:pt-0"
+          className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-stone-border/60 py-3 first:pt-0"
         >
-          <span className="min-w-0 text-sm text-carbon-text wrap-break-word">{section.label}</span>
+          <span className="min-w-0 text-sm text-stone-text wrap-break-word">{section.label}</span>
           <div className="flex min-w-0 max-w-full flex-wrap items-center justify-end gap-2">
             {control(section.id)}
             <Button
@@ -67,7 +68,7 @@ export function Exceptions({
         </div>
       ))}
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pt-3 first:pt-0">
-        <span className="min-w-0 text-xs text-carbon-textMuted wrap-break-word">{rule}</span>
+        <span className="min-w-0 text-xs text-stone-textMuted wrap-break-word">{rule}</span>
         {free.length > 0 && (
           <Button
             ref={addRef}
@@ -75,29 +76,24 @@ export function Exceptions({
             labelKey="exceptions.add"
             glyph={<IconAdd />}
             disabled={disabled}
-            ariaExpanded={open}
-            onClick={() => setOpen((v) => !v)}
+            ariaExpanded={menuAt !== null}
+            onClick={() => setMenuAt((at) => (at ? null : addRef.current))}
           />
         )}
       </div>
-      <DropdownListbox open={open} onClose={() => setOpen(false)} triggerRef={addRef} label={label}>
-        {free.map((section) => (
-          <button
-            key={section.id}
-            type="button"
-            role="option"
-            aria-selected={false}
-            onClick={() => {
-              setOpen(false);
-              onAdd(section.id);
-            }}
-            className="flex w-full items-center gap-2.5 px-3 py-2 text-start text-sm text-carbon-textSub transition-colors hover:bg-hover hover:text-carbon-text"
-          >
-            <span className="inline-flex shrink-0 text-accentText">{section.glyph}</span>
-            <span className="truncate">{section.label}</span>
-          </button>
-        ))}
-      </DropdownListbox>
+      {menuAt && (
+        <ActionMenu
+          label={label}
+          place={{ anchor: menuAt }}
+          onClose={() => setMenuAt(null)}
+          actions={free.map((section) => ({
+            id: section.id,
+            label: section.label,
+            glyph: section.glyph,
+            onSelect: () => onAdd(section.id),
+          }))}
+        />
+      )}
     </div>
   );
 }

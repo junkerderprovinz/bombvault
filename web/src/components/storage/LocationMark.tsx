@@ -27,8 +27,8 @@ export function LocationMark({
 }) {
   const brand = storageEntry(location.provider)?.mark;
   const local = !location.provider && location.kind === "local";
-  const tile = brand?.tile ?? (local ? "var(--accent)" : "var(--carbon-surface3)");
-  const ink = brand?.ink ?? (local ? "var(--accent-contrast)" : "var(--carbon-text)");
+  const tile = brand?.tile ?? (local ? "var(--accent)" : "var(--stone-surface3)");
+  const ink = brand?.ink ?? (local ? "var(--accent-contrast)" : "var(--stone-text)");
   return (
     <span
       aria-hidden="true"

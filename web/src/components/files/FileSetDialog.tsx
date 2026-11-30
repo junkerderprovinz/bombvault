@@ -159,7 +159,7 @@ export function FileSetDialog({
           spellCheck={false}
           autoComplete="off"
           placeholder="documents"
-          className="w-72 max-w-full rounded-control bg-carbon-surface2 text-carbon-text text-sm px-3 py-1.5 glim-field-focus disabled:opacity-50"
+          className="w-72 max-w-full rounded-control bg-stone-surface2 text-stone-text text-sm px-3 py-1.5 glim-field-focus disabled:bg-off disabled:text-off"
         />
       </SettingRow>
 
@@ -178,7 +178,7 @@ export function FileSetDialog({
 
       {/* Exclude patterns, one per line */}
       <div className="flex flex-col gap-1.5">
-        <label className="flex items-center gap-1.5 text-xs text-carbon-textSub">
+        <label className="flex items-center gap-1.5 text-xs text-stone-textSub">
           {t("files.excludes")}
           <InfoBubble tip={t("files.excludesHint")} />
         </label>
@@ -189,7 +189,7 @@ export function FileSetDialog({
           rows={4}
           placeholder={"*.tmp\ncache/"}
           dir="ltr"
-          className="rounded-control bg-carbon-surface2 text-carbon-text text-sm font-mono px-3 py-1.5 glim-field-focus text-start"
+          className="rounded-control bg-stone-surface2 text-stone-text text-sm font-mono px-3 py-1.5 glim-field-focus text-start"
         />
         <ExcludesEverythingNote text={excludesText} />
         {junk && (

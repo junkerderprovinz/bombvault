@@ -14,7 +14,7 @@ type Marked = Pick<StorageLocation, "provider" | "kind" | "name">;
 function Head({ x, width, place }: { x: number; width: number; place: Marked }) {
   return (
     <foreignObject x={x} y="0" width={width} height="26">
-      <div className="flex h-full min-w-0 items-center justify-center gap-2 text-dense font-semibold text-carbon-text">
+      <div className="flex h-full min-w-0 items-center justify-center gap-2 text-dense font-semibold text-stone-text">
         <LocationMark location={place} size="scene" />
         <span className="truncate">{place.name}</span>
       </div>
@@ -104,10 +104,10 @@ export function CopyScene({ target }: { target: Marked }) {
         })}
       </svg>
       <div className="flex flex-col items-center gap-1.5 text-center">
-        <b className="text-sm font-semibold text-carbon-text">{t("storage.copy.sceneLine")}</b>
-        <span className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-carbon-textMuted">
+        <b className="text-sm font-semibold text-stone-text">{t("storage.copy.sceneLine")}</b>
+        <span className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-stone-textMuted">
           <span className="inline-flex items-center gap-1.5">
-            <i className="h-2.5 w-2.5 rounded-[calc(var(--radius-control)/4)] bg-carbon-textMuted opacity-50" />
+            <i className="h-2.5 w-2.5 rounded-[calc(var(--radius-control)/4)] bg-stone-textMuted opacity-50" />
             {t("storage.copy.keyThere")}
           </span>
           <span className="inline-flex items-center gap-1.5">
@@ -198,7 +198,7 @@ export function LockScene({ place, locked }: { place: Marked; locked: boolean })
               <path className="glim-scene-pointer" d="M0 0v16l4.2-4 3 7 2.8-1.2-3-6.8H13z" />
               <g transform="translate(15 19)">
                 <circle className="glim-scene-bin" r="8.5" />
-                <g transform="translate(-5 -5) scale(.625)" className="text-carbon-text">
+                <g transform="translate(-5 -5) scale(.625)" className="text-stone-text">
                   <IconTrash />
                 </g>
               </g>
@@ -206,7 +206,7 @@ export function LockScene({ place, locked }: { place: Marked; locked: boolean })
           </g>
         </At>
       </svg>
-      <div className="flex flex-wrap items-center justify-center gap-2 text-center text-sm text-carbon-textSub">
+      <div className="flex flex-wrap items-center justify-center gap-2 text-center text-sm text-stone-textSub">
         <Badge tone={locked ? "ok" : "warn"}>{t(locked ? "storage.lock.refused" : "storage.lock.deleted")}</Badge>
         <span>{t(locked ? "storage.lock.stays" : "storage.lock.gone")}</span>
       </div>

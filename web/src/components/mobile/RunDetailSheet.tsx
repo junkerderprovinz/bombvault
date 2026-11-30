@@ -256,7 +256,7 @@ function LogList({ lines }: { lines: LogLine[] }) {
               span under one-word width and break words mid-word. The
               dashboard card keeps its seconds on the desktop face; same
               call, split by the face that can afford them. */}
-          <span className="text-carbon-textMuted shrink-0 tabular-nums">
+          <span className="text-stone-textMuted shrink-0 tabular-nums">
             {formatLogDate(l.atMs)} {formatClockTime(l.atMs / 1000, false)}
           </span>
           <span className={`shrink-0 w-4 text-center ${colorFor(l.status)}`} aria-label={t(glyphLabelKey(l.status))}>
@@ -665,7 +665,7 @@ export function RunDetailSheet({ run, open, onClose, windowed = false, onRestore
             observed while open (see the gate above). */}
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <Badge tone={statusTone(run.status)}>{statusLabel(run.status, t)}</Badge>
-          <span className="flex items-center gap-2 text-xs text-carbon-textMuted tabular-nums">
+          <span className="flex items-center gap-2 text-xs text-stone-textMuted tabular-nums">
             {run.status === "success" && freshOk && <CheckDraw />}
             {formatTs(run.finishedAt)}
           </span>
@@ -681,7 +681,7 @@ export function RunDetailSheet({ run, open, onClose, windowed = false, onRestore
                 ? "bg-statusFailBgSoft text-statusFail"
                 : run.status === "success" && isWarningNote(run.error)
                   ? "bg-statusWarnBgSoft text-statusWarn"
-                  : "bg-carbon-surface2 text-carbon-textMuted"
+                  : "bg-stone-surface2 text-stone-textMuted"
             }`}
             dir={isOwnReason(run.error) ? undefined : "ltr"}
           >
@@ -702,26 +702,26 @@ export function RunDetailSheet({ run, open, onClose, windowed = false, onRestore
             (BackupButton toast precedent). Weight law: 400/600 only; the
             house weight discipline. */}
         <div className="grid grid-cols-3 gap-2">
-          <div className="flex min-w-0 flex-col gap-1 rounded-card bg-carbon-background px-2 py-2">
-            <span className="text-xs text-carbon-textMuted">{t("run.statVolume")}</span>
+          <div className="flex min-w-0 flex-col gap-1 rounded-card bg-stone-ground px-2 py-2">
+            <span className="text-xs text-stone-textMuted">{t("run.statVolume")}</span>
             <span
-              className={`truncate text-heading font-semibold tabular-nums ${volumeMissing ? "text-carbon-textMuted" : ""}`}
+              className={`truncate text-heading font-semibold tabular-nums ${volumeMissing ? "text-stone-textMuted" : ""}`}
             >
               {volumeText}
             </span>
           </div>
-          <div className="flex min-w-0 flex-col gap-1 rounded-card bg-carbon-background px-2 py-2">
-            <span className="text-xs text-carbon-textMuted">{t("dashboard.duration")}</span>
+          <div className="flex min-w-0 flex-col gap-1 rounded-card bg-stone-ground px-2 py-2">
+            <span className="text-xs text-stone-textMuted">{t("dashboard.duration")}</span>
             <span
-              className={`truncate text-heading font-semibold tabular-nums ${durationMissing ? "text-carbon-textMuted" : ""}`}
+              className={`truncate text-heading font-semibold tabular-nums ${durationMissing ? "text-stone-textMuted" : ""}`}
             >
               {durationText}
             </span>
           </div>
-          <div className="flex min-w-0 flex-col gap-1 rounded-card bg-carbon-background px-2 py-2">
-            <span className="text-xs text-carbon-textMuted">{t("run.statSnapshot")}</span>
+          <div className="flex min-w-0 flex-col gap-1 rounded-card bg-stone-ground px-2 py-2">
+            <span className="text-xs text-stone-textMuted">{t("run.statSnapshot")}</span>
             <span
-              className={`truncate font-mono text-heading font-semibold tabular-nums ${hasSnapshot ? "" : "text-carbon-textMuted"}`}
+              className={`truncate font-mono text-heading font-semibold tabular-nums ${hasSnapshot ? "" : "text-stone-textMuted"}`}
               title={hasSnapshot ? run.snapshotId : undefined}
             >
               {hasSnapshot ? run.snapshotId.slice(0, 8) : NO_VALUE}
@@ -758,7 +758,7 @@ export function RunDetailSheet({ run, open, onClose, windowed = false, onRestore
             {t("integrity.ok")}
           </p>
         )}
-        {verifyState === "away" && <p className="text-xs text-carbon-textSub leading-relaxed">{t("integrity.answerLost")}</p>}
+        {verifyState === "away" && <p className="text-xs text-stone-textSub leading-relaxed">{t("integrity.answerLost")}</p>}
         {verifyState === "fail" && verifyError != null && (
           <p className="rounded-card bg-statusFailBgSoft px-4 py-2 text-xs text-statusFail leading-relaxed wrap-break-word">
             {verifyError}
@@ -811,7 +811,7 @@ export function RunDetailSheet({ run, open, onClose, windowed = false, onRestore
         {restoreResult != null && (
           <p
             className={`text-xs leading-relaxed wrap-break-word ${
-              restoreResult.started ? "text-carbon-textSub" : "text-statusFail"
+              restoreResult.started ? "text-stone-textSub" : "text-statusFail"
             }`}
           >
             {restoreResult.text}

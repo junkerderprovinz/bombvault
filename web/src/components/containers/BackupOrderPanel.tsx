@@ -123,9 +123,9 @@ export function BackupOrderPanel({
 
   return (
     <section className="flex flex-col gap-3">
-      <h3 className="text-sm font-medium text-carbon-text">{heading}</h3>
+      <h3 className="text-sm font-medium text-stone-text">{heading}</h3>
       {names.length === 0 ? (
-          <p className="text-xs text-carbon-textMuted">{t("backupOrder.empty")}</p>
+          <p className="text-xs text-stone-textMuted">{t("backupOrder.empty")}</p>
         ) : (
           <>
             {/* The list is the rows' offsetParent, the layout a drag measures
@@ -135,27 +135,27 @@ export function BackupOrderPanel({
                 <li
                   key={name}
                   data-order-name={name}
-                  className={`flex select-none items-center gap-2 rounded-control bg-carbon-surface2 px-3 py-1.5 ${drag.look(name)}`}
+                  className={`flex select-none items-center gap-2 rounded-control bg-stone-surface2 px-3 py-1.5 ${drag.look(name)}`}
                 >
                   {/* The grip is for a pointer; the keyboard uses the arrows. */}
                   <span
-                    className="shrink-0 cursor-grab touch-none text-carbon-textSub active:cursor-grabbing"
+                    className="shrink-0 cursor-grab touch-none text-stone-textSub active:cursor-grabbing"
                     aria-hidden="true"
                     onPointerDown={(e) => drag.press(e, name)}
                   >
                     <IconGrip />
                   </span>
-                  <span className="w-6 text-xs text-carbon-textMuted tabular-nums">
+                  <span className="w-6 text-xs text-stone-textMuted tabular-nums">
                     {i + 1}.
                   </span>
-                  <span className="flex-1 min-w-0 truncate text-sm text-carbon-text">
+                  <span className="flex-1 min-w-0 truncate text-sm text-stone-text">
                     {name}
                   </span>
                   <IconTipButton
                     tip={t("backupOrder.moveUp")}
                     onClick={() => move(i, -1)}
                     disabled={i === 0 || saveState === "saving"}
-                    className="glim-btn-bare shrink-0 inline-flex items-center rounded-pill p-1 pointer-coarse:p-2 text-carbon-textSub transition-colors disabled:opacity-30"
+                    className="glim-btn-bare shrink-0 inline-flex items-center rounded-pill p-1 pointer-coarse:p-2 text-stone-textSub transition-colors disabled:text-off"
                   >
                     <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
                       <path fill="currentColor" d="M1.3 8.7 6 3.3 10.7 8.7Z" />
@@ -165,7 +165,7 @@ export function BackupOrderPanel({
                     tip={t("backupOrder.moveDown")}
                     onClick={() => move(i, 1)}
                     disabled={i === names.length - 1 || saveState === "saving"}
-                    className="glim-btn-bare shrink-0 inline-flex items-center rounded-pill p-1 pointer-coarse:p-2 text-carbon-textSub transition-colors disabled:opacity-30"
+                    className="glim-btn-bare shrink-0 inline-flex items-center rounded-pill p-1 pointer-coarse:p-2 text-stone-textSub transition-colors disabled:text-off"
                   >
                     <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
                       <path fill="currentColor" d="M1.3 3.3 6 8.7 10.7 3.3Z" />
@@ -182,7 +182,7 @@ export function BackupOrderPanel({
                 tone="subtle"
                 onClick={clearOrder}
                 disabled={saveState === "saving"}
-                className={`inline-flex items-center rounded-pill px-3 py-1.5 text-xs font-medium text-carbon-textSub hover:text-carbon-text transition-colors disabled:opacity-50 ${
+                className={`inline-flex items-center rounded-pill px-3 py-1.5 text-xs font-medium text-stone-textSub hover:text-stone-text transition-colors disabled:text-off ${
                   shakeReset ? "glim-shake" : ""
                 }`}
               />

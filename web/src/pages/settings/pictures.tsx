@@ -63,7 +63,7 @@ export function PackGrid({ percent }: { percent: number }) {
         })}
         <rect className="glim-pack-scan" x="200" y="-3" width="3" height="56" rx="1.5" />
       </svg>
-      <figcaption className="flex items-center justify-center gap-1.5 text-xs text-carbon-textSub">
+      <figcaption className="flex items-center justify-center gap-1.5 text-xs text-stone-textSub">
         <span className="tabular-nums">{t("tile.verify.packs").replace("{n}", String(sample))}</span>
         <InfoBubble tip={t("tile.verify.packsHint")} />
       </figcaption>
@@ -118,7 +118,7 @@ export function SandboxPicture({ startTest }: { startTest: boolean }) {
           {startTest ? t("settings.startTest") : t("tile.verify.startTestOff")}
         </text>
       </svg>
-      <figcaption className="flex items-center justify-center gap-1.5 text-xs text-carbon-textSub">
+      <figcaption className="flex items-center justify-center gap-1.5 text-xs text-stone-textSub">
         <span>{t("tile.verify.sandbox")}</span>
         <InfoBubble tip={t("tile.verify.sandboxHint")} />
       </figcaption>

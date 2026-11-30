@@ -123,7 +123,7 @@ export function HomeAssistantRows() {
   }
 
   const fieldCls =
-    "w-80 max-w-full rounded-control bg-carbon-surface2 px-3 py-1.5 text-start font-mono text-sm text-carbon-text glim-field-focus";
+    "w-80 max-w-full rounded-control bg-stone-surface2 px-3 py-1.5 text-start font-mono text-sm text-stone-text glim-field-focus";
 
   let statusText = t("ha.statusOff");
   if (saved?.enabled && saved.status.connected) {
@@ -154,7 +154,7 @@ export function HomeAssistantRows() {
         )}
       </SettingRow>
       {form?.enabled && (
-        <div key={shake} className={`flex flex-col divide-y divide-carbon-border/60 py-3 ps-4 ${shake ? "glim-shake" : ""}`}>
+        <div key={shake} className={`flex flex-col divide-y divide-stone-border/60 py-3 ps-4 ${shake ? "glim-shake" : ""}`}>
           <SettingRow label={t("ha.host")}>
             <input
               value={form.host}
@@ -174,7 +174,7 @@ export function HomeAssistantRows() {
               aria-label={t("notify.smtpPort")}
               min={1}
               max={65535}
-              className="w-28 rounded-control bg-carbon-surface2 px-3 py-1.5 text-sm text-carbon-text glim-field-focus"
+              className="w-28 rounded-control bg-stone-surface2 px-3 py-1.5 text-sm text-stone-text glim-field-focus"
             />
           </SettingRow>
           <SettingRow label={t("notify.smtpUser")}>
@@ -198,7 +198,7 @@ export function HomeAssistantRows() {
               autoComplete="new-password"
               placeholder={passwordKept ? t("cloud.secretSet") : ""}
               wrapperClassName="w-80 max-w-full"
-              className="w-full rounded-control bg-carbon-surface2 px-3 py-1.5 text-start font-mono text-sm text-carbon-text glim-field-focus"
+              className="w-full rounded-control bg-stone-surface2 px-3 py-1.5 text-start font-mono text-sm text-stone-text glim-field-focus"
             />
           </SettingRow>
           <SettingRow label={t("ha.prefix")} hint={t("ha.prefixHint")}>

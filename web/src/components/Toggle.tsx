@@ -69,7 +69,7 @@ function RefusedToggle(props: ToggleProps & { refused: string }) {
 function frame({ checked, onChange, label, hideLabel = false, disabled, className }: ToggleProps, refusal?: Refusal) {
   return (
     <span ref={refusal?.frame} className={`inline-flex items-center gap-2 ${className ?? ""}`}>
-      {!hideLabel && <span className="text-sm text-carbon-text">{label}</span>}
+      {!hideLabel && <span className="text-sm text-stone-text">{label}</span>}
       <button
         {...refusal?.handlers}
         ref={refusal?.button}
@@ -87,7 +87,7 @@ function frame({ checked, onChange, label, hideLabel = false, disabled, classNam
       >
         <span
           className={`inline-flex h-5 w-9 items-center rounded-pill transition-colors group-focus-visible:outline-solid group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-(--focus-ring) ${
-            checked ? "bg-accent" : "bg-(--toggle-off)"
+            checked ? "bg-accent shadow-(--light-halo)" : "bg-(--toggle-off)"
           }`}
         >
           <span
@@ -100,9 +100,13 @@ function frame({ checked, onChange, label, hideLabel = false, disabled, classNam
             // its own dir. Wrap only the text that needs dir="ltr".
             //
             // rounded-pill shares the track's token, so the knob is a circle in
-            // the round shape and follows the track in the others.
-            className={`inline-block h-3.5 w-3.5 rounded-pill bg-carbon-background transition-transform ${
-              checked ? "translate-x-[18px] rtl:-translate-x-[18px]!" : "translate-x-[3px] rtl:-translate-x-[3px]!"
+            // the round shape and follows the track in the others. It keeps 3px
+            // of track on every side, and on the accent it takes the accent's
+            // ink, where a white or stone knob would drop under 3:1.
+            className={`inline-block h-3.5 w-3.5 rounded-pill transition-transform ${
+              checked
+                ? "bg-accentContrast translate-x-[19px] rtl:-translate-x-[19px]!"
+                : "bg-(--toggle-knob) shadow-(--toggle-knob-shadow) translate-x-[3px] rtl:-translate-x-[3px]!"
             }`}
           />
         </span>

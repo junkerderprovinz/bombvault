@@ -173,11 +173,11 @@ export function FlashZipExportCard({ t, hueIndex }: { t: ReturnType<typeof useT>
                   setKeep(n);
                   debounced("flashZipExportKeep", () => void persist({ flashZipExportKeep: n }));
                 }}
-                className="rounded-control bg-carbon-surface2 text-carbon-text text-sm px-3 py-1.5 w-full glim-field-focus"
+                className="rounded-control bg-stone-surface2 text-stone-text text-sm px-3 py-1.5 w-full glim-field-focus"
               />
             </SettingRow>
           ) : (
-            <p className="text-xs text-carbon-textMuted">{t("flash.zipExport.latestNote")}</p>
+            <p className="text-xs text-stone-textMuted">{t("flash.zipExport.latestNote")}</p>
           )}
         </>
       )}

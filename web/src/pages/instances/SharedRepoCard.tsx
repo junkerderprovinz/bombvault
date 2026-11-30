@@ -44,7 +44,7 @@ type T = ReturnType<typeof useT>["t"];
 /** While a server's backups are being forgotten, the card asks again this often. */
 const FORGETTING_POLL_MS = 5000;
 
-const INPUT = "rounded-control bg-carbon-surface2 text-carbon-text text-sm px-3 py-1.5 glim-field-focus";
+const INPUT = "rounded-control bg-stone-surface2 text-stone-text text-sm px-3 py-1.5 glim-field-focus";
 
 function memberNote(m: SharedMember, t: T): string {
   const keys = m.keys?.length ?? 0;
@@ -200,7 +200,7 @@ export function SharedRepoCard({ shared, hueIndex }: { shared: SharedRepoState; 
 
       {shared.loaded && !server && (
         <>
-          <p className="text-sm text-carbon-textSub">{t("shared.intro")}</p>
+          <p className="text-sm text-stone-textSub">{t("shared.intro")}</p>
           <CardFoot>
             <Button label={t("shared.setUp")} labelKey="shared.setUp" tone="accent" onClick={() => setFormOpen(true)} className="glim-btn-wrap" />
           </CardFoot>
@@ -218,7 +218,7 @@ export function SharedRepoCard({ shared, hueIndex }: { shared: SharedRepoState; 
               </Badge>
             )}
             {server.checkedAt > 0 && (
-              <span className="text-xs text-carbon-textMuted">
+              <span className="text-xs text-stone-textMuted">
                 {t("receiver.lastChecked").replace("{time}", () => relativeTime(t, server.checkedAt))}
               </span>
             )}
@@ -249,29 +249,29 @@ export function SharedRepoCard({ shared, hueIndex }: { shared: SharedRepoState; 
                 </div>
               )}
               {(h.proofKeys ?? 0) > 0 && (
-                <p className="text-xs text-carbon-textSub wrap-anywhere">{t("shared.proofKeys", h.proofKeys ?? 0)}</p>
+                <p className="text-xs text-stone-textSub wrap-anywhere">{t("shared.proofKeys", h.proofKeys ?? 0)}</p>
               )}
               {h.stillToTell && h.stillToTell.length > 0 && (
-                <p className="text-xs text-carbon-textSub wrap-anywhere">
+                <p className="text-xs text-stone-textSub wrap-anywhere">
                   {t("shared.stillToTell").replace("{names}", () => (h.stillToTell ?? []).join(", "))}
                 </p>
               )}
             </div>
           ))}
           {server.check !== "protected" && server.checkDetail && (
-            <p className="text-xs text-carbon-textSub wrap-break-word">{server.checkDetail}</p>
+            <p className="text-xs text-stone-textSub wrap-break-word">{server.checkDetail}</p>
           )}
           <Rows>
             <SettingRow label={t("receiver.server.address")}>
-              <bdi dir="ltr" className="font-mono text-xs text-carbon-text break-all text-start">
+              <bdi dir="ltr" className="font-mono text-xs text-stone-text break-all text-start">
                 {server.url || t(server.needsHost ? "shared.needsHost" : "receiver.server.noAddress")}
               </bdi>
             </SettingRow>
             <SettingRow label={t("shared.folder")}>
-              <bdi dir="ltr" className="font-mono text-xs text-carbon-text break-all text-start">{server.hostPath}</bdi>
+              <bdi dir="ltr" className="font-mono text-xs text-stone-text break-all text-start">{server.hostPath}</bdi>
             </SettingRow>
           </Rows>
-          <p className="text-xs text-carbon-textMuted">
+          <p className="text-xs text-stone-textMuted">
             {t("shared.prunes")} {t("shared.readable")}
           </p>
 
@@ -279,23 +279,23 @@ export function SharedRepoCard({ shared, hueIndex }: { shared: SharedRepoState; 
             <div
               key={ask.memberId}
               data-join={ask.memberId}
-              className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-card bg-carbon-background p-3"
+              className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-card bg-stone-ground p-3"
             >
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-control bg-carbon-surface3 text-accentText">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-control bg-stone-surface3 text-accentText">
                 <IconLink />
               </span>
               <div className="flex min-w-0 flex-[1_1_14rem] flex-col gap-0.5">
-                <span className="flex flex-wrap items-center gap-2 text-sm font-semibold text-carbon-text">
+                <span className="flex flex-wrap items-center gap-2 text-sm font-semibold text-stone-text">
                   {ask.name}
                   {ask.state === "asked" && <Badge tone="warn">{t("instances.request")}</Badge>}
                 </span>
-                <span className="text-xs text-carbon-textMuted wrap-anywhere">
+                <span className="text-xs text-stone-textMuted wrap-anywhere">
                   {named(ask.state === "asked" ? "shared.joinAsk" : "shared.joinAllowed", ask.name)}
                   {" · "}
                   {relativeTime(t, ask.askedAt)}
                 </span>
                 {ask.expiresAt ? (
-                  <span className="text-xs text-carbon-textMuted wrap-anywhere">
+                  <span className="text-xs text-stone-textMuted wrap-anywhere">
                     {named("shared.joinExpires", ask.name).replace("{time}", () => formatTs(ask.expiresAt!))}
                   </span>
                 ) : null}
@@ -336,11 +336,11 @@ export function SharedRepoCard({ shared, hueIndex }: { shared: SharedRepoState; 
           ))}
 
           <div className="flex flex-col gap-1.5">
-            <span className="flex items-center gap-1.5 text-xs text-carbon-textSub">
+            <span className="flex items-center gap-1.5 text-xs text-stone-textSub">
               {t("shared.members")}
               <InfoBubble tip={t("shared.membersTip")} />
             </span>
-            {server.members.length === 0 && <p className="text-xs text-carbon-textMuted">{t("shared.noMembers")}</p>}
+            {server.members.length === 0 && <p className="text-xs text-stone-textMuted">{t("shared.noMembers")}</p>}
             {server.members.length > 0 && (
               <Rows as="ul">
                 {server.members.map((m) => (
@@ -351,7 +351,7 @@ export function SharedRepoCard({ shared, hueIndex }: { shared: SharedRepoState; 
                     note={<bdi dir="ltr">{memberNote(m, t)}</bdi>}
                   >
                     {m.self ? (
-                      <span className="text-xs text-carbon-textMuted">{t("shared.own.self")}</span>
+                      <span className="text-xs text-stone-textMuted">{t("shared.own.self")}</span>
                     ) : (
                       <Button
                         label={t("shared.remove")}
@@ -370,7 +370,7 @@ export function SharedRepoCard({ shared, hueIndex }: { shared: SharedRepoState; 
 
           {server.former.length > 0 && (
             <div className="flex flex-col gap-1.5">
-              <span className="flex items-center gap-1.5 text-xs text-carbon-textSub">
+              <span className="flex items-center gap-1.5 text-xs text-stone-textSub">
                 {t("shared.former")}
                 <InfoBubble tip={t("shared.formerTip")} />
               </span>
@@ -403,8 +403,8 @@ export function SharedRepoCard({ shared, hueIndex }: { shared: SharedRepoState; 
             </div>
           )}
 
-          <div data-new="shared-repo-own" className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-card bg-carbon-background p-3">
-            <p className="min-w-0 flex-[1_1_16rem] text-sm text-carbon-text">
+          <div data-new="shared-repo-own" className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-card bg-stone-ground p-3">
+            <p className="min-w-0 flex-[1_1_16rem] text-sm text-stone-text">
               {t(server.copiesIn ? "shared.own.on" : "shared.own.offer")}
             </p>
             {server.copiesIn ? (
@@ -511,7 +511,7 @@ function SharedRepoDialog({
         </>
       }
     >
-      <p className="text-xs text-carbon-textSub">{t("shared.formIntro")}</p>
+      <p className="text-xs text-stone-textSub">{t("shared.formIntro")}</p>
       <FolderBrowser
         label={t("shared.folder")}
         hint={t("shared.folderTip")}

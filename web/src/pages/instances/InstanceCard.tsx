@@ -41,8 +41,8 @@ export function GlyphMark({ children }: { children: ReactNode }) {
 export function Figure({ value, label }: { value: ReactNode; label: string }) {
   return (
     <div className="flex flex-col">
-      <b className="glim-num text-sm font-semibold text-carbon-text">{value}</b>
-      <span className="text-dense uppercase tracking-[.14em] text-carbon-textMuted">{label}</span>
+      <b className="glim-num text-sm font-semibold text-stone-text">{value}</b>
+      <span className="text-dense uppercase tracking-[.14em] text-stone-textMuted">{label}</span>
     </div>
   );
 }
@@ -104,7 +104,7 @@ export function InstanceCard({
       data-instance={cardKey}
       data-net={cardKey}
       style={{ ...hueVars(index), "--row-i": String(index) } as CSSProperties}
-      className={`relative flex h-full flex-col overflow-hidden rounded-card bg-carbon-surface glim-hue glim-stagger-row glim-net-entry${
+      className={`relative flex h-full flex-col overflow-hidden rounded-card bg-stone-surface glim-hue glim-stagger-row glim-net-entry${
         hot ? " glim-net-entry-hot" : ""
       }`}
     >
@@ -121,13 +121,13 @@ export function InstanceCard({
             {/* The name is never cut short: the badges move under it when the
                 two do not fit one line. */}
             <div data-new="instances-full-names" className="flex flex-wrap items-start gap-x-2.5 gap-y-1.5">
-              <span className="min-w-0 max-w-full font-semibold text-carbon-text wrap-anywhere">{name}</span>
+              <span className="min-w-0 max-w-full font-semibold text-stone-text wrap-anywhere">{name}</span>
               {badges && <span className="ms-auto flex flex-wrap items-center gap-2">{badges}</span>}
             </div>
-            <span data-card-kind={kind} className="text-dense uppercase tracking-[.14em] text-carbon-textMuted">
+            <span data-card-kind={kind} className="text-dense uppercase tracking-[.14em] text-stone-textMuted">
               {caption || t(CARD_KIND[kind])}
             </span>
-            {facts && <p className="text-xs text-carbon-textMuted wrap-anywhere">{facts}</p>}
+            {facts && <p className="text-xs text-stone-textMuted wrap-anywhere">{facts}</p>}
           </div>
           {figures && <div className="flex flex-wrap items-baseline gap-x-7 gap-y-3 empty:hidden">{figures}</div>}
           {footBeside && foot("")}

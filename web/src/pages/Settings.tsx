@@ -127,7 +127,7 @@ export function SettingsPage() {
   if (!settings) {
     return (
       <div className="max-w-3xl">
-        <p className="text-sm text-carbon-textMuted">{t("dashboard.checking")}</p>
+        <p className="text-sm text-stone-textMuted">{t("dashboard.checking")}</p>
       </div>
     );
   }

@@ -22,7 +22,7 @@ export type DirectRepoResult =
   | { kind: "remembered"; name: string; location: string };
 
 // Wide enough for a full S3 address such as s3:https://host:9000/bucket/path.
-const FIELD = "w-2xl max-w-full rounded-control bg-carbon-surface2 text-carbon-text text-sm px-3 py-1.5 glim-field-focus";
+const FIELD = "w-2xl max-w-full rounded-control bg-stone-surface2 text-stone-text text-sm px-3 py-1.5 glim-field-focus";
 
 /** DirectRepoDialog sets up a target's direct repository. Nothing is created
  *  before "Create and use"; in "remember" mode nothing is created at all, the
@@ -159,7 +159,7 @@ export function DirectRepoDialog({
           />
         </SettingRow>
       </Rows>
-      {mode === "remember" && <p className="text-xs text-carbon-textMuted">{t("directRepo.draftNote")}</p>}
+      {mode === "remember" && <p className="text-xs text-stone-textMuted">{t("directRepo.draftNote")}</p>}
       <VerdictLine verdict={verdict.verdict} />
     </InstanceWindow>
   );

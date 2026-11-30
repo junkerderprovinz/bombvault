@@ -138,7 +138,7 @@ export function MoreSheet({ open, onClose, settings, authEnabled, relayed = fals
                 onClose();
               }}
               className={({ isActive }) =>
-                `${rowBase} glim-hue glim-hue-icon ${isActive ? "bg-accent text-accentContrast glim-active" : "text-carbon-text"}`
+                `${rowBase} glim-hue glim-hue-icon ${isActive ? "bg-accent text-accentContrast glim-active" : "text-stone-text"}`
               }
               style={hueVars(hueOffset + i) as CSSProperties}
             >
@@ -150,7 +150,7 @@ export function MoreSheet({ open, onClose, settings, authEnabled, relayed = fals
               </span>
               <span className="min-w-0 truncate">{t(d.labelKey)}</span>
               {count && count.value > 0 && (
-                <Badge tone={count.tone} size="small" shape="pill" ariaLabel={count.label} className="ms-auto shrink-0">
+                <Badge tone={count.tone} size="small" ariaLabel={count.label} className="ms-auto shrink-0">
                   {count.value}
                 </Badge>
               )}
@@ -165,7 +165,7 @@ export function MoreSheet({ open, onClose, settings, authEnabled, relayed = fals
         {relayed ? (
           <div
             data-testid="more-relayed"
-            className="mt-2 flex min-h-[3.25rem] items-center gap-3 px-3 pt-2 text-body text-carbon-textMuted glim-hue glim-hue-icon"
+            className="mt-2 flex min-h-[3.25rem] items-center gap-3 px-3 pt-2 text-body text-stone-textMuted glim-hue glim-hue-icon"
             style={hueVars(signOutHue) as CSSProperties}
           >
             <span className="flex h-5 w-5 items-center justify-center [&_svg]:h-5 [&_svg]:w-5">
@@ -179,7 +179,7 @@ export function MoreSheet({ open, onClose, settings, authEnabled, relayed = fals
             <button
               type="button"
               onClick={() => void signOut()}
-              className={`${rowBase} w-full glim-hue glim-hue-icon text-carbon-textMuted`}
+              className={`${rowBase} w-full glim-hue glim-hue-icon text-stone-textMuted`}
               style={hueVars(signOutHue) as CSSProperties}
             >
               <span className="flex h-5 w-5 items-center justify-center [&_svg]:h-5 [&_svg]:w-5">

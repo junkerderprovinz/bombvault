@@ -122,23 +122,23 @@ export function McpKeyLog({
   }, [keyId, load]);
 
   return (
-    <div className="glim-tile-well flex flex-col gap-3 rounded-card bg-carbon-background px-3 py-2">
+    <div className="glim-tile-well flex flex-col gap-3 rounded-card bg-stone-ground px-3 py-2">
       {failed && <p className="text-xs text-statusWarn">{t(wording.failed)}</p>}
-      {!failed && data === null && <p className="text-xs text-carbon-textMuted">{t("folder.loading")}</p>}
+      {!failed && data === null && <p className="text-xs text-stone-textMuted">{t("folder.loading")}</p>}
 
       {data !== null && data.runs.length > 0 && (
         <div className="flex flex-col gap-1.5">
-          <p className="text-xs font-medium text-carbon-textSub">{t("mcp.logRuns")}</p>
+          <p className="text-xs font-medium text-stone-textSub">{t("mcp.logRuns")}</p>
           <ul className="flex flex-col gap-1.5">
             {data.runs.map((run) => {
               const status = RUN_STATUS[run.status];
               return (
-                <li key={run.id} className="flex flex-wrap items-center gap-2 text-xs text-carbon-text">
+                <li key={run.id} className="flex flex-wrap items-center gap-2 text-xs text-stone-text">
                   <Badge tone={status?.tone ?? "neutral"} size="small">
                     {status ? t(status.key) : run.status}
                   </Badge>
                   <span className="min-w-0 truncate">{runName(t, run)}</span>
-                  <span className="text-carbon-textMuted tabular-nums">{formatTs(run.startedAt)}</span>
+                  <span className="text-stone-textMuted tabular-nums">{formatTs(run.startedAt)}</span>
                   <RunLink id={run.id} t={t} />
                 </li>
               );
@@ -149,25 +149,25 @@ export function McpKeyLog({
 
       {data !== null && (
         <div className="flex flex-col gap-1.5">
-          <p className="flex items-center gap-1.5 text-xs font-medium text-carbon-textSub">
+          <p className="flex items-center gap-1.5 text-xs font-medium text-stone-textSub">
             {t("mcp.logCalls")}
             <InfoBubble tip={t(wording.keptHint)} />
           </p>
           {data.events.length === 0 ? (
-            <p className="text-xs text-carbon-textMuted">{t(used ? "mcp.logEmptyUsed" : wording.empty)}</p>
+            <p className="text-xs text-stone-textMuted">{t(used ? "mcp.logEmptyUsed" : wording.empty)}</p>
           ) : (
             <ul className="flex flex-col gap-1">
               {data.events.map((e, i) => (
                 <li key={`${e.at}:${i}`} className="flex flex-wrap items-center gap-x-2 text-xs">
-                  <span className="text-carbon-textMuted tabular-nums">{formatTs(e.at)}</span>
+                  <span className="text-stone-textMuted tabular-nums">{formatTs(e.at)}</span>
                   {e.tool ? (
-                    <span dir="ltr" className="min-w-0 font-mono text-carbon-text wrap-anywhere">
+                    <span dir="ltr" className="min-w-0 font-mono text-stone-text wrap-anywhere">
                       {wording.callName(e.tool)}
                     </span>
                   ) : (
-                    <span className="text-carbon-text">{t("mcp.logRequest")}</span>
+                    <span className="text-stone-text">{t("mcp.logRequest")}</span>
                   )}
-                  <span className={e.outcome === "ok" ? "text-carbon-textSub" : "text-statusWarn"}>
+                  <span className={e.outcome === "ok" ? "text-stone-textSub" : "text-statusWarn"}>
                     {outcomeText(t, e, wording)}
                   </span>
                   {e.runId !== "" && <RunLink id={e.runId} t={t} />}

@@ -8,7 +8,7 @@ import { KEEP_FIELD_KEYS, KEEP_PRESET_KEY, keepSummary, withOwnCount } from "./r
 
 const PRESETS: ZFSReplicaKeepPreset[] = ["short", "balanced", "long", "own"];
 
-const COUNT = "w-full rounded-control bg-carbon-surface2 px-3 py-1.5 text-sm text-carbon-text glim-field-focus";
+const COUNT = "w-full rounded-control bg-stone-surface2 px-3 py-1.5 text-sm text-stone-text glim-field-focus";
 
 /** ReplicaKeepField picks how many snapshots a replica keeps: a preset, or
  *  five numbers of its own. It renders rows for a Rows list. */

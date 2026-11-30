@@ -63,11 +63,11 @@ export function CopyCard({ edit, hueIndex }: { edit: LocationEdit; hueIndex: num
       <Rows>
         {settings && copies.length > 0 && (
           <SettingRow label={t("storage.copy.when")} hint={t("storage.copy.whenHint")}>
-            <ul className="flex flex-col items-end gap-1 text-sm text-carbon-textSub">
+            <ul className="flex flex-col items-end gap-1 text-sm text-stone-textSub">
               {copies.map((section) => (
                 <li key={section.domain} className="flex items-center gap-2">
                   <DomainGlyph domain={section.domain} />
-                  <span className="text-carbon-text">{t(DOMAIN_LABEL[section.domain])}</span>
+                  <span className="text-stone-text">{t(DOMAIN_LABEL[section.domain])}</span>
                   <span>{when(section.domain)}</span>
                 </li>
               ))}
@@ -82,7 +82,7 @@ export function CopyCard({ edit, hueIndex }: { edit: LocationEdit; hueIndex: num
               {can(key) ? (
                 <NumberSetting label={t(label)} value={value} disabled={busy} rate onCommit={(n) => void save(key === "limitUpload" ? { limitUpload: n } : { limitDownload: n })} />
               ) : (
-                <span className="text-sm tabular-nums text-carbon-textSub">{value}</span>
+                <span className="text-sm tabular-nums text-stone-textSub">{value}</span>
               )}
             </SettingRow>
           );

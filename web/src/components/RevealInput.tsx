@@ -60,7 +60,7 @@ export function RevealInput({
         onClick={onToggleVisible}
         aria-label={visible ? hideLabel : showLabel}
         aria-pressed={visible}
-        className="absolute right-2 rtl:right-auto! rtl:left-2 top-1/2 -translate-y-1/2 inline-flex h-4 w-4 pointer-coarse:h-full pointer-coarse:w-11 pointer-coarse:right-0 rtl:pointer-coarse:left-0! items-center justify-center rounded-pill text-carbon-textMuted opacity-80 hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
+        className="absolute right-2 rtl:right-auto! rtl:left-2 top-1/2 -translate-y-1/2 inline-flex h-4 w-4 pointer-coarse:h-full pointer-coarse:w-11 pointer-coarse:right-0 rtl:pointer-coarse:left-0! items-center justify-center rounded-pill text-stone-textMuted opacity-80 hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
       >
         {/* The eye is symmetric, so it is not mirrored under RTL. */}
         {visible ? <IconEyeOff /> : <IconEye />}

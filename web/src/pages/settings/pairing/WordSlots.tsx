@@ -32,13 +32,13 @@ export function WordSlots({
     const tone =
       w === undefined
         ? filled
-          ? "bg-carbon-surface text-carbon-textMuted opacity-50"
-          : "ring-1 ring-inset ring-carbon-border text-carbon-textMuted"
+          ? "bg-stone-surface text-stone-textMuted opacity-50"
+          : "ring-1 ring-inset ring-stone-border text-stone-textMuted"
         : bad.has(i)
           ? "bg-statusFailBg text-statusFail"
           : filled
-            ? "bg-carbon-surface text-carbon-text"
-            : "bg-carbon-surface2 text-carbon-text";
+            ? "bg-stone-surface text-stone-text"
+            : "bg-stone-surface2 text-stone-text";
     slots.push(
       <li
         key={i}
@@ -46,7 +46,7 @@ export function WordSlots({
         data-unknown={bad.has(i) ? "" : undefined}
         className={`flex min-w-0 items-center gap-2 rounded-control px-3 py-1.5 text-sm ${tone}`}
       >
-        <span className={`w-4.5 shrink-0 text-end text-xs tabular-nums ${bad.has(i) ? "" : "text-carbon-textMuted"}`}>{i + 1}</span>
+        <span className={`w-4.5 shrink-0 text-end text-xs tabular-nums ${bad.has(i) ? "" : "text-stone-textMuted"}`}>{i + 1}</span>
         <span dir="ltr" className="truncate font-mono">
           {w ?? "·"}
         </span>

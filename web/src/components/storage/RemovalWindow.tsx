@@ -67,7 +67,7 @@ function Way({
   children: ReactNode;
 }) {
   return (
-    <section className="flex flex-col rounded-card bg-carbon-surface2">
+    <section className="flex flex-col rounded-card bg-stone-surface2">
       <button
         type="button"
         role="radio"
@@ -78,7 +78,7 @@ function Way({
       >
         <span className="flex min-w-0 flex-col gap-1">
           <span className="text-sm font-semibold">{title}</span>
-          <span className={`text-xs leading-relaxed ${pickSub(picked, "text-carbon-textSub")}`}>{text}</span>
+          <span className={`text-xs leading-relaxed ${pickSub(picked, "text-stone-textSub")}`}>{text}</span>
         </span>
       </button>
       {picked && <div className="flex flex-col gap-3 p-4">{children}</div>}
@@ -289,13 +289,13 @@ export function RemovalWindow({
             picked={!deleting}
             onPick={() => pick("keep")}
           >
-            {removal ? <DetachedList removal={removal} home={newHome} /> : !problem && <p className="text-sm text-carbon-textSub">{t("dashboard.checking")}</p>}
+            {removal ? <DetachedList removal={removal} home={newHome} /> : !problem && <p className="text-sm text-stone-textSub">{t("dashboard.checking")}</p>}
           </Way>
           <Way title={t("storage.remove.delete")} text={t("storage.remove.deleteText")} picked={deleting} onPick={() => pick("delete")}>
             {erasure ? (
               <ErasureDetails erasure={erasure} name={location.name} typed={typed} onType={setTyped} lastToo={lastToo} onLastToo={setLastToo} />
             ) : (
-              !problem && <p className="text-sm text-carbon-textSub">{t("storage.remove.reading")}</p>
+              !problem && <p className="text-sm text-stone-textSub">{t("storage.remove.reading")}</p>
             )}
             {erasure && !erasable(erasure) && <p className="text-xs text-statusWarn">{t("placementCode.nothingToErase")}</p>}
           </Way>

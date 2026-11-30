@@ -26,9 +26,9 @@ import { allowLine, defaultRoot, examplePath, poolLabel, testFailure } from "./r
 import { useGroup } from "./replicaStore";
 import { InstanceWindow } from "../../../pages/instances/InstanceWindow";
 
-const inputCls = "w-full rounded-control bg-carbon-surface2 px-3 py-1.5 text-sm text-carbon-text glim-field-focus";
-const textCls = "w-72 max-w-full rounded-control bg-carbon-surface2 px-3 py-1.5 text-sm text-carbon-text glim-field-focus";
-const selectCls = "rounded-control bg-carbon-surface2 text-carbon-text text-sm px-3 py-1.5 glim-field-focus";
+const inputCls = "w-full rounded-control bg-stone-surface2 px-3 py-1.5 text-sm text-stone-text glim-field-focus";
+const textCls = "w-72 max-w-full rounded-control bg-stone-surface2 px-3 py-1.5 text-sm text-stone-text glim-field-focus";
+const selectCls = "rounded-control bg-stone-surface2 text-stone-text text-sm px-3 py-1.5 glim-field-focus";
 
 /** AddReplicaServerDialog connects BombVault to a ZFS server in two steps:
  *  first the address with the key to put there and a test, then the pool and
@@ -243,13 +243,13 @@ export function AddReplicaServerDialog({
               />
             </SettingRow>
           </Rows>
-          <div className="flex flex-col gap-2 rounded-card bg-carbon-surface2 p-3">
-            <span className="text-xs font-semibold text-carbon-textSub">{t("zfs.replica.add.authorize")}</span>
-            <p className="text-xs text-carbon-textSub">{tLtr(t, "zfs.replica.add.authorizeHint")}</p>
+          <div className="flex flex-col gap-2 rounded-card bg-stone-surface2 p-3">
+            <span className="text-xs font-semibold text-stone-textSub">{t("zfs.replica.add.authorize")}</span>
+            <p className="text-xs text-stone-textSub">{tLtr(t, "zfs.replica.add.authorizeHint")}</p>
             {publicKey && <CopyBlock text={publicKey} />}
             {login !== "root" && (
               <>
-                <p className="text-xs text-carbon-textSub">
+                <p className="text-xs text-stone-textSub">
                   {t("zfs.replica.add.allowHint").replace("{user}", () => login)}
                 </p>
                 <CopyBlock text={allowLine(login)} />
@@ -286,7 +286,7 @@ export function AddReplicaServerDialog({
             </SettingRow>
           </Rows>
           {root.trim() && (
-            <span className="text-caption text-carbon-textMuted">
+            <span className="text-caption text-stone-textMuted">
               <bdi dir="ltr">
                 {t("zfs.replica.server.example").replace("{path}", () => examplePath(root.trim(), ownName))}
               </bdi>

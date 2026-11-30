@@ -71,7 +71,7 @@ export function ConfirmDialog({
         aria-modal="true"
         aria-labelledby="confirmdialog-title"
         aria-describedby="confirmdialog-message"
-        className="glim-modal-card relative flex max-h-[85vh] w-full max-w-md flex-col rounded-card bg-carbon-surface shadow-2xl"
+        className="glim-modal-card relative flex max-h-[85vh] w-full max-w-md flex-col rounded-card bg-overlay shadow-(--elevation-modal)"
       >
         <div className="flex items-start px-5 py-4">
           {/* The heading Badge overlaps the card's top edge. It is positioned
@@ -85,7 +85,7 @@ export function ConfirmDialog({
         {/* The message is also the dialog's accessible description, so the
             stakes are announced, not just shown. */}
         <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
-          <p id="confirmdialog-message" className="text-sm leading-relaxed text-carbon-textSub wrap-break-word">
+          <p id="confirmdialog-message" className="text-sm leading-relaxed text-stone-textSub wrap-break-word">
             {message}
           </p>
           {/* Outside the described paragraph, so a switch is reached as a

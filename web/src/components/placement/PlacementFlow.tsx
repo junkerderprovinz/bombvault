@@ -12,7 +12,7 @@ export function PlacementFlow({ domain }: { domain: "flash" | "config" }) {
   const targets = useOffsiteTargets(domain);
   if (targets.length === 0) return null;
   return (
-    <p className="text-xs text-carbon-textSub">
+    <p className="text-xs text-stone-textSub">
       {t("placement.flow")
         .replace("{from}", () => local)
         .replace("{to}", () => formatList(lang, targets.map(offsiteTargetLabel)))}

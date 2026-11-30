@@ -93,10 +93,10 @@ export function ReposCard({ hueIndex }: { hueIndex?: number }) {
       }
     >
       <div className="flex flex-col gap-3">
-        {loaded && rows.length === 0 && <p className="text-xs text-carbon-textMuted">{t("repos.empty")}</p>}
+        {loaded && rows.length === 0 && <p className="text-xs text-stone-textMuted">{t("repos.empty")}</p>}
 
         {rows.length > 0 && (
-          <ul className="flex flex-col divide-y divide-carbon-border/60">
+          <ul className="flex flex-col divide-y divide-stone-border/60">
             {rows.map(({ repo: r, location }) => (
               <LocationRow key={r.id} location={location} note={r.companionLost ? `${keptText(t, lang, r)} · ${t("repos.companionLost")}` : keptText(t, lang, r)} />
             ))}
@@ -113,7 +113,7 @@ export function ReposCard({ hueIndex }: { hueIndex?: number }) {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder={t("repos.namePlaceholder")}
-                className="w-72 max-w-full rounded-control bg-carbon-surface2 text-carbon-text text-sm px-3 py-1.5 glim-field-focus"
+                className="w-72 max-w-full rounded-control bg-stone-surface2 text-stone-text text-sm px-3 py-1.5 glim-field-focus"
               />
             </SettingRow>
             <SettingRow label={t("repos.location")} hint={t("repos.locationHint")} htmlFor="repo-location">
@@ -125,7 +125,7 @@ export function ReposCard({ hueIndex }: { hueIndex?: number }) {
                 placeholder={t("repos.locationPlaceholder")}
                 dir="ltr"
                 spellCheck={false}
-                className="w-72 max-w-full rounded-control bg-carbon-surface2 text-carbon-text text-sm font-mono px-3 py-1.5 glim-field-focus text-start"
+                className="w-72 max-w-full rounded-control bg-stone-surface2 text-stone-text text-sm font-mono px-3 py-1.5 glim-field-focus text-start"
               />
             </SettingRow>
           </Rows>

@@ -49,14 +49,14 @@ export function SpikeCard({ t, hueIndex }: { t: ReturnType<typeof useT>["t"]; hu
   return (
     <Card title={t("spike.title")} hint={t("overview.spike.hint")} hueIndex={hueIndex}>
       {loading && (
-        <p className="text-xs text-carbon-textMuted">{t("dashboard.checking")}</p>
+        <p className="text-xs text-stone-textMuted">{t("dashboard.checking")}</p>
       )}
 
       {hasRun && (
         <div className="flex items-center gap-2">
-          <span className="text-xs text-carbon-textMuted">{t("spike.overall")}</span>
+          <span className="text-xs text-stone-textMuted">{t("spike.overall")}</span>
           <Badge tone={statusTone(overallStatus)}>{statusLabel(overallStatus, t)}</Badge>
-          <span className="text-sm text-carbon-text">{overallLabel}</span>
+          <span className="text-sm text-stone-text">{overallLabel}</span>
         </div>
       )}
 
@@ -73,7 +73,7 @@ export function SpikeCard({ t, hueIndex }: { t: ReturnType<typeof useT>["t"]; hu
               name={<span className="min-w-0 font-mono wrap-anywhere">{c.Name}</span>}
               note={c.Detail || undefined}
             >
-              {c.BestEffort && <span className="text-xs text-carbon-textMuted">{t("spike.bestEffort")}</span>}
+              {c.BestEffort && <span className="text-xs text-stone-textMuted">{t("spike.bestEffort")}</span>}
               <Badge tone={statusTone(chipFor(c))}>{statusLabel(chipFor(c), t)}</Badge>
             </SettingRow>
           ))}

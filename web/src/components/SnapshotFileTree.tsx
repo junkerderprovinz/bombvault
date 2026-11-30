@@ -68,11 +68,11 @@ function FileRow({
       aria-checked={selected}
       aria-label={file.path}
       onClick={onToggle}
-      className="flex w-full items-center gap-2 py-1 text-xs border-b border-carbon-border last:border-0 cursor-pointer glim-field-focus"
+      className="flex w-full items-center gap-2 py-1 text-xs border-b border-stone-border last:border-0 cursor-pointer glim-field-focus"
     >
       <SelectDot checked={selected} />
-      <span className="flex shrink-0 text-carbon-textMuted [&>svg]:size-3.5" aria-hidden="true">{fileKindGlyph(file.path, file.type === "dir")}</span>
-      <span dir="ltr" className="font-mono text-carbon-textSub flex-1 min-w-0 truncate text-start" title={file.path}>
+      <span className="flex shrink-0 text-stone-textMuted [&>svg]:size-3.5" aria-hidden="true">{fileKindGlyph(file.path, file.type === "dir")}</span>
+      <span dir="ltr" className="font-mono text-stone-textSub flex-1 min-w-0 truncate text-start" title={file.path}>
         {file.path}
       </span>
     </button>
@@ -111,7 +111,7 @@ function TreeRow({
         {isDir ? (
           <button
             onClick={() => setExpanded((e) => !e)}
-            className="w-4 shrink-0 text-carbon-textMuted hover:text-carbon-text"
+            className="w-4 shrink-0 text-stone-textMuted hover:text-stone-text"
             aria-label={expanded ? "collapse" : "expand"}
           >
             <svg width="10" height="10" viewBox="0 0 12 12" fill="none" className={`transition-transform ${expanded ? "rotate-90" : "rtl:rotate-180"}`}>
@@ -126,8 +126,8 @@ function TreeRow({
         ) : (
           <SelectMark checked={selected.has(node.path)} label={node.path} onChange={() => onToggle(node.path)} bare />
         )}
-        <span className="flex shrink-0 text-carbon-textMuted [&>svg]:size-3.5" aria-hidden="true">{fileKindGlyph(node.name, isDir)}</span>
-        <span dir="ltr" className="font-mono text-carbon-textSub flex-1 truncate text-start" title={node.path}>
+        <span className="flex shrink-0 text-stone-textMuted [&>svg]:size-3.5" aria-hidden="true">{fileKindGlyph(node.name, isDir)}</span>
+        <span dir="ltr" className="font-mono text-stone-textSub flex-1 truncate text-start" title={node.path}>
           {node.name}
         </span>
       </div>
@@ -177,12 +177,12 @@ export function SnapshotFileTree({
         onChange={(e) => onFilterChange(e.target.value)}
         placeholder={t("files.filterPlaceholder")}
         spellCheck={false}
-        className="rounded-control bg-carbon-surface2 text-carbon-text text-xs px-2 py-1 glim-field-focus"
+        className="rounded-control bg-stone-surface2 text-stone-text text-xs px-2 py-1 glim-field-focus"
       />
-      {loading && <p className="text-xs text-carbon-textMuted">…</p>}
+      {loading && <p className="text-xs text-stone-textMuted">…</p>}
       {error && <p className="text-xs text-statusFail">{error}</p>}
       {!loading && !error && (q ? matched.length === 0 : topLevel.length === 0) && (
-        <p className="text-xs text-carbon-textMuted">{t("files.none")}</p>
+        <p className="text-xs text-stone-textMuted">{t("files.none")}</p>
       )}
       {!loading && q && shown.length > 0 && (
         <div className="max-h-64 overflow-y-auto">
@@ -192,7 +192,7 @@ export function SnapshotFileTree({
         </div>
       )}
       {!loading && q && matched.length > shown.length && (
-        <p className="text-xs text-carbon-textMuted">{t("files.more")}</p>
+        <p className="text-xs text-stone-textMuted">{t("files.more")}</p>
       )}
       {!loading && !q && topLevel.length > 0 && (
         <div className="max-h-64 overflow-y-auto">

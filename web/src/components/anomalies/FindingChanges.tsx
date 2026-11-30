@@ -67,7 +67,7 @@ export function FindingChanges({ a, t }: { a: AnomalyView; t: TranslateAnomaly }
   const summary = data?.state === "ready" ? data.summary : undefined;
   return (
     <div className="flex flex-col gap-2 text-sm">
-      <p className="text-caption text-carbon-textSub">
+      <p className="text-caption text-stone-textSub">
         {data?.fromAt && data.toAt
           ? t("anomaly.changes.span")
               .replace("{from}", isolateLtr(formatTs(data.fromAt)))
@@ -83,9 +83,9 @@ export function FindingChanges({ a, t }: { a: AnomalyView; t: TranslateAnomaly }
           <Button label={t("breakdown.retry")} labelKey="breakdown.retry" onClick={() => setRetry((n) => n + 1)} />
         </div>
       )}
-      {apart && <p className="text-caption text-carbon-textSub">{t("anomaly.changes.apart")}</p>}
+      {apart && <p className="text-caption text-stone-textSub">{t("anomaly.changes.apart")}</p>}
       {failed === null && !apart && !summary && (
-        <p role="status" className="text-caption text-carbon-textMuted">
+        <p role="status" className="text-caption text-stone-textMuted">
           {t("breakdown.running")}
         </p>
       )}
@@ -93,12 +93,12 @@ export function FindingChanges({ a, t }: { a: AnomalyView; t: TranslateAnomaly }
         <>
           <ChangeTable summary={summary} t={t} />
           {summary.focus && (
-            <p className="text-caption text-carbon-textSub wrap-anywhere">
+            <p className="text-caption text-stone-textSub wrap-anywhere">
               {t("anomaly.changes.focus").replace("{path}", isolateLtr(`${summary.focus}/`))}
             </p>
           )}
           {summary.regenerable && (
-            <p className="rounded-control bg-carbon-surface2 px-3 py-2 text-caption text-carbon-textSub">
+            <p className="rounded-control bg-stone-surface2 px-3 py-2 text-caption text-stone-textSub">
               {t("anomaly.changes.regenerable")}
             </p>
           )}
@@ -111,7 +111,7 @@ export function FindingChanges({ a, t }: { a: AnomalyView; t: TranslateAnomaly }
   );
 }
 
-const CELL = "border-t border-carbon-border/60 py-1.5 pe-2 align-top";
+const CELL = "border-t border-stone-border/60 py-1.5 pe-2 align-top";
 const FIGURE = `${CELL} whitespace-nowrap tabular-nums`;
 
 /** Each folder with what went away, came in and changed. A cell stays empty
@@ -119,7 +119,7 @@ const FIGURE = `${CELL} whitespace-nowrap tabular-nums`;
 function ChangeTable({ summary, t }: { summary: NonNullable<AnomalyChanges["summary"]>; t: TranslateAnomaly }) {
   const { total, folders, other } = summary;
   if (total.removedFiles + total.addedFiles + total.changedFiles === 0) {
-    return <p className="text-caption text-carbon-textSub">{t("anomaly.changes.none")}</p>;
+    return <p className="text-caption text-stone-textSub">{t("anomaly.changes.none")}</p>;
   }
   const rows = other ? [...folders, other] : folders;
   if (rows.length === 0) return null;
@@ -130,7 +130,7 @@ function ChangeTable({ summary, t }: { summary: NonNullable<AnomalyChanges["summ
         <thead>
           <tr>
             {heads.map((key) => (
-              <th key={key} scope="col" className="pb-1.5 pe-2 pt-1 text-start font-medium text-carbon-textMuted">
+              <th key={key} scope="col" className="pb-1.5 pe-2 pt-1 text-start font-medium text-stone-textMuted">
                 {t(key)}
               </th>
             ))}
@@ -141,11 +141,11 @@ function ChangeTable({ summary, t }: { summary: NonNullable<AnomalyChanges["summ
             <tr key={f.path ? `dir:${f.path}` : "rest"}>
               <th scope="row" className={`${CELL} text-start font-normal`}>
                 {f.path ? (
-                  <bdi dir="ltr" className="font-mono text-xs text-carbon-text wrap-anywhere">
+                  <bdi dir="ltr" className="font-mono text-xs text-stone-text wrap-anywhere">
                     {f.path}/
                   </bdi>
                 ) : (
-                  <span className="text-carbon-textSub">{t("anomaly.changes.rest")}</span>
+                  <span className="text-stone-textSub">{t("anomaly.changes.rest")}</span>
                 )}
               </th>
               <td className={FIGURE}>{f.removedFiles > 0 && humanBytes(f.removedBytes)}</td>

@@ -17,9 +17,9 @@ import { SelectField } from "../SelectField";
 import { TestButton, VerdictLine, verdictGlyph, verdictKey } from "../TestButton";
 import { Rows, SettingRow } from "./rows";
 
-const INPUT = "rounded-control bg-carbon-surface2 text-carbon-text text-sm px-3 py-1.5 glim-field-focus";
+const INPUT = "rounded-control bg-stone-surface2 text-stone-text text-sm px-3 py-1.5 glim-field-focus";
 const FIELD = `${INPUT} w-72 max-w-full`;
-const HEAD = "text-xs font-semibold uppercase tracking-widest text-carbon-textSub";
+const HEAD = "text-xs font-semibold uppercase tracking-widest text-stone-textSub";
 
 /** One location's line of a test's answer. */
 function CheckRow({ check }: { check: SignInCheck }) {

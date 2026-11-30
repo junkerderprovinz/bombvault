@@ -51,25 +51,25 @@ export function PassWindow({
     >
       <div className="flex flex-col gap-4">
         <ProgressBar percent={passShare(pass, run)} active inline />
-        <ul data-testid="pass-entries" className="flex flex-col rounded-card bg-carbon-background px-3 py-2 font-mono">
+        <ul data-testid="pass-entries" className="flex flex-col rounded-card bg-stone-ground px-3 py-2 font-mono">
           {done.map((entry) => (
             <Line
               key={entry.id}
               mark={entry.status === "failed" ? <IconClose /> : <IconCheck />}
               tone={entry.status === "failed" ? "text-statusFail" : "text-statusOk"}
             >
-              <span className="truncate font-semibold text-carbon-text">{runTargetText(t, entry)}</span>
+              <span className="truncate font-semibold text-stone-text">{runTargetText(t, entry)}</span>
             </Line>
           ))}
           {run?.kind && (
             <Line mark={<IconRefresh />} tone="text-accentText">
-              <span className="truncate font-semibold text-carbon-text">{liveRunName(run, t)}</span>
-              <span className="tabular-nums text-carbon-textMuted">{Math.round(run.percent)} %</span>
+              <span className="truncate font-semibold text-stone-text">{liveRunName(run, t)}</span>
+              <span className="tabular-nums text-stone-textMuted">{Math.round(run.percent)} %</span>
             </Line>
           )}
           {waiting > 0 && (
-            <Line mark="·" tone="text-carbon-textMuted">
-              <span className="text-carbon-textMuted">{t("overview.pass.waiting").replace("{n}", String(waiting))}</span>
+            <Line mark="·" tone="text-stone-textMuted">
+              <span className="text-stone-textMuted">{t("overview.pass.waiting").replace("{n}", String(waiting))}</span>
             </Line>
           )}
         </ul>

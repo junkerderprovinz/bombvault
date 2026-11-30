@@ -74,9 +74,9 @@ export function WhatHappens({
   const refused = backupFirst && plan?.backupFirst?.status === "fail" ? plan.backupFirst : undefined;
 
   return (
-    <section className="flex flex-col gap-2 rounded-card bg-carbon-surface2 p-3 text-sm text-carbon-text">
+    <section className="flex flex-col gap-2 rounded-card bg-stone-surface2 p-3 text-sm text-stone-text">
       <h4 className="font-semibold">{t("restoreWindow.happens")}</h4>
-      <p className="text-carbon-textSub">
+      <p className="text-stone-textSub">
         {sentences(kind, what, where, { stopped, backupFirst, exists })
           .map((key) => t(key))
           .join(" ")}
@@ -89,17 +89,17 @@ export function WhatHappens({
       {beside && beside.folders.length > 0 && (
         <ul className="flex flex-col gap-0.5 text-caption">
           {beside.folders.map((f) => (
-            <li key={f.copy} dir="ltr" className="break-all font-mono text-start text-carbon-textSub">
+            <li key={f.copy} dir="ltr" className="break-all font-mono text-start text-stone-textSub">
               {f.original} → {f.copy}
             </li>
           ))}
         </ul>
       )}
       {copy && (
-        <ul className="flex flex-col gap-1 text-caption text-carbon-textSub">
+        <ul className="flex flex-col gap-1 text-caption text-stone-textSub">
           {copy.ports.map((p) => (
             <li key={p.container}>
-              <span className="font-semibold text-carbon-text">{t("restoreCheck.field.port")}</span>{" "}
+              <span className="font-semibold text-stone-text">{t("restoreCheck.field.port")}</span>{" "}
               {p.copy
                 ? t("restoreWindow.copyPort").replace("{copy}", p.copy).replace("{original}", p.original)
                 : t("restoreWindow.copyPortOpen").replace("{original}", p.original)}

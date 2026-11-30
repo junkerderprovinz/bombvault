@@ -22,7 +22,7 @@ import { useSettings } from "./settingsStore";
 // The tile that takes any address. Its entries are stored without a kind.
 const OTHER = "other";
 
-const FIELD = "rounded-control bg-carbon-surface2 px-3 py-1.5 text-sm text-carbon-text glim-field-focus w-64 max-w-full";
+const FIELD = "rounded-control bg-stone-surface2 px-3 py-1.5 text-sm text-stone-text glim-field-focus w-64 max-w-full";
 
 /** RegistryMark is a registry's logo on a tile of its colour, as the picker
  *  lights it, and a plain glyph for a registry of no known kind. */
@@ -30,7 +30,7 @@ function RegistryMark({ kind, large = false }: { kind?: RegistryKind; large?: bo
   const box = large ? "h-12 w-12 [&_svg]:h-7 [&_svg]:w-7" : "h-(--btn-h) w-(--btn-h) [&_svg]:h-5 [&_svg]:w-5";
   if (!kind) {
     return (
-      <span className={`flex ${box} shrink-0 items-center justify-center rounded-control bg-carbon-surface2 text-carbon-textSub`}>
+      <span className={`flex ${box} shrink-0 items-center justify-center rounded-control bg-stone-surface2 text-stone-textSub`}>
         <IconDatabase />
       </span>
     );
@@ -112,8 +112,8 @@ function useRegistryForm(onSave: SaveEntry, onClose: () => void, initial: Draft)
         <div className="flex items-center gap-3">
           <RegistryMark kind={kind} large />
           <div className="flex min-w-0 flex-col gap-0.5">
-            <span className="text-sm font-semibold text-carbon-text wrap-anywhere">{name}</span>
-            <span className="text-xs text-carbon-textMuted wrap-anywhere">{kind?.host ?? t("tile.registry.withOwnAddress")}</span>
+            <span className="text-sm font-semibold text-stone-text wrap-anywhere">{name}</span>
+            <span className="text-xs text-stone-textMuted wrap-anywhere">{kind?.host ?? t("tile.registry.withOwnAddress")}</span>
           </div>
         </div>
         <div className="glim-form-rows">
@@ -151,7 +151,7 @@ function useRegistryForm(onSave: SaveEntry, onClose: () => void, initial: Draft)
                 autoComplete="new-password"
                 placeholder={entry?.tokenSet ? t("cloud.secretSet") : ""}
                 wrapperClassName="w-64 max-w-full"
-                className="rounded-control bg-carbon-surface2 px-3 py-1.5 text-sm text-carbon-text glim-field-focus"
+                className="rounded-control bg-stone-surface2 px-3 py-1.5 text-sm text-stone-text glim-field-focus"
               />
             </SettingRow>
           </Rows>
@@ -258,7 +258,7 @@ export function RegistriesCard({ hueIndex }: { hueIndex: number }) {
       }
     >
       {entries.length === 0 ? (
-        <p className="text-sm text-carbon-textMuted">{t("settings.registriesEmpty")}</p>
+        <p className="text-sm text-stone-textMuted">{t("settings.registriesEmpty")}</p>
       ) : (
         <ul className="flex flex-col gap-2">
           {entries.map((entry, i) => {

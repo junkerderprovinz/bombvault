@@ -27,7 +27,7 @@ export const TONE_DOT: Record<CheckTone, string> = {
   fail: "bg-statusFailSolid",
   run: "bg-accent",
   // A check that does not apply is a ring, so it does not read as passed.
-  neutral: "shadow-[inset_0_0_0_2px_var(--carbon-surface3)]",
+  neutral: "shadow-[inset_0_0_0_2px_var(--stone-surface3)]",
 };
 
 // One row and the head above it share these columns: the section's dot, its
@@ -71,10 +71,10 @@ function SectionRow({ section, t, lang, onOpen }: { section: Section; t: T; lang
     <li
       data-testid="protection-row"
       data-domain={status.domain}
-      className={`relative rounded-control border-t border-carbon-border px-1.5 py-3 first:border-t-0 hover:bg-hover ${COLUMNS}`}
+      className={`relative rounded-control border-t border-stone-border px-1.5 py-3 first:border-t-0 hover:bg-hover ${COLUMNS}`}
     >
       <span aria-hidden="true" data-tone={section.tone} className={`h-2 w-2 rounded-full ${TONE_DOT[section.tone]}`} />
-      <span className="flex min-w-0 items-center gap-1 text-sm font-semibold text-carbon-text">
+      <span className="flex min-w-0 items-center gap-1 text-sm font-semibold text-stone-text">
         {/* The button's box is stretched over the row, so the whole row opens
             the section while the dots keep their own bubbles above it. */}
         <button
@@ -93,10 +93,10 @@ function SectionRow({ section, t, lang, onOpen }: { section: Section; t: T; lang
       {checks.map((check) => (
         <CheckDot key={check.key} check={check} t={t} />
       ))}
-      <span className="inline-flex text-carbon-textMuted">
+      <span className="inline-flex text-stone-textMuted">
         <IconForward />
       </span>
-      <span className="col-[2/-1] mt-0.5 flex flex-wrap gap-x-1.5 text-xs text-carbon-textMuted [&>*+*]:before:me-1.5 [&>*+*]:before:content-['·']">
+      <span className="col-[2/-1] mt-0.5 flex flex-wrap gap-x-1.5 text-xs text-stone-textMuted [&>*+*]:before:me-1.5 [&>*+*]:before:content-['·']">
         <span>{schedule}</span>
         {status.lastSuccess > 0 && (
           <span title={formatTs(status.lastSuccess)}>
@@ -139,14 +139,14 @@ export function ProtectionCard({
   return (
     <Card title={t("dashboard.protectionTitle")} hint={t("overview.protection.hint")} hueIndex={hueIndex}>
       {loading ? (
-        <p className="text-sm text-carbon-textMuted">{t("dashboard.checking")}</p>
+        <p className="text-sm text-stone-textMuted">{t("dashboard.checking")}</p>
       ) : failed ? (
         <p className="text-sm text-statusWarn">{t("dashboard.statusLoadFailed")}</p>
       ) : sections.length === 0 ? (
-        <p className="text-sm text-carbon-textMuted">{t("overview.protection.none")}</p>
+        <p className="text-sm text-stone-textMuted">{t("overview.protection.none")}</p>
       ) : (
         <div className="@container glim-content-fade">
-          <div aria-hidden="true" className={`px-1.5 pb-2 text-meta font-medium text-carbon-textMuted ${COLUMNS}`}>
+          <div aria-hidden="true" className={`px-1.5 pb-2 text-meta font-medium text-stone-textMuted ${COLUMNS}`}>
             <span />
             <span />
             {CHECK_KEYS.map((key) => {
@@ -166,7 +166,7 @@ export function ProtectionCard({
             ))}
           </ul>
           {found && (
-            <p data-testid="protection-found" className="flex items-center gap-2 px-1.5 pt-4 text-xs text-carbon-textMuted">
+            <p data-testid="protection-found" className="flex items-center gap-2 px-1.5 pt-4 text-xs text-stone-textMuted">
               <span className="flex flex-none [&_svg]:h-3.5 [&_svg]:w-3.5">
                 <IconSearch />
               </span>

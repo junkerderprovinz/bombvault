@@ -74,7 +74,7 @@ export function ConfigSettingsCard({
     // focus is anywhere in the card; glim-hue sets the rainbow accent for
     // everything inside it.
     <div
-      className={`relative glim-notch-card bg-carbon-surface rounded-card p-5 flex flex-col gap-4 ${
+      className={`relative glim-notch-card bg-stone-surface rounded-card p-5 flex flex-col gap-4 ${
         hueIndex !== undefined ? "glim-hue" : ""
       }`}
       style={hueIndex !== undefined ? (hueVars(hueIndex) as CSSProperties) : undefined}
@@ -98,9 +98,9 @@ export function ConfigSettingsCard({
         }}
       />
 
-      <p className="text-xs text-carbon-textMuted">{t("config.pathMoved")}</p>
+      <p className="text-xs text-stone-textMuted">{t("config.pathMoved")}</p>
 
-      <p className="text-xs text-carbon-textMuted">{t("config.offsiteMoved")}</p>
+      <p className="text-xs text-stone-textMuted">{t("config.offsiteMoved")}</p>
       <PlacementFlow domain="config" />
 
     </div>

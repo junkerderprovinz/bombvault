@@ -44,7 +44,7 @@ export function SpikePanel({ t, hueIndex }: SpikePanelProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-sm text-carbon-textSub leading-relaxed">
+      <p className="text-sm text-stone-textSub leading-relaxed">
         The host-integration spike verifies that BombVault can reach the tools
         and paths it needs to perform backups and restores: Docker socket access,
         restic binary presence, path writability under the mount root, and
@@ -68,7 +68,7 @@ export function SpikePanel({ t, hueIndex }: SpikePanelProps) {
 
       {checks && checks.length > 0 && (
         <div className="rounded-card overflow-hidden">
-          <div className="grid grid-cols-[8rem_5rem_1fr_5rem] gap-x-3 bg-carbon-surface2 px-3 py-2 text-xs font-semibold text-carbon-textMuted uppercase tracking-wider">
+          <div className="grid grid-cols-[8rem_5rem_1fr_5rem] gap-x-3 bg-stone-surface2 px-3 py-2 text-xs font-semibold text-stone-textMuted uppercase tracking-wider">
             <span>{t("spike.colCheck")}</span>
             <span>{t("spike.colStatus")}</span>
             <span>{t("spike.colDetail")}</span>
@@ -77,14 +77,14 @@ export function SpikePanel({ t, hueIndex }: SpikePanelProps) {
           {checks.map((c) => (
             <div
               key={c.Name}
-              className="grid grid-cols-[8rem_5rem_1fr_5rem] gap-x-3 items-center px-3 py-2.5 border-t border-carbon-border text-sm"
+              className="grid grid-cols-[8rem_5rem_1fr_5rem] gap-x-3 items-center px-3 py-2.5 border-t border-stone-border text-sm"
             >
-              <span className="font-mono text-carbon-text text-xs">{c.Name}</span>
+              <span className="font-mono text-stone-text text-xs">{c.Name}</span>
               <StatusChip ok={c.OK} bestEffort={c.BestEffort} t={t} />
-              <span className="text-carbon-textMuted text-xs wrap-break-word">
+              <span className="text-stone-textMuted text-xs wrap-break-word">
                 {c.Detail || "—"}
               </span>
-              <span className="text-end text-xs text-carbon-textMuted">
+              <span className="text-end text-xs text-stone-textMuted">
                 {c.BestEffort ? "optional" : "required"}
               </span>
             </div>

@@ -43,7 +43,7 @@ type T = ReturnType<typeof useT>["t"];
 
 const SHOWN_WAITING = 4;
 
-const HINT = "text-sm text-carbon-textSub";
+const HINT = "text-sm text-stone-textSub";
 
 /**
  * useSections reads which sections are switched on and saves what the first
@@ -141,11 +141,11 @@ function Step({
     <li
       data-state={state}
       aria-current={state === "next" ? "step" : undefined}
-      className="flex gap-3.5 border-t border-carbon-border py-3.5 first:border-t-0 first:pt-0 last:pb-0"
+      className="flex gap-3.5 border-t border-stone-border py-3.5 first:border-t-0 first:pt-0 last:pb-0"
     >
       <StepMark n={n} state={state} />
       <div className="flex min-w-0 flex-1 flex-col gap-2">
-        <span className={`text-base font-semibold leading-7 ${state === "open" ? "text-carbon-textMuted" : "text-carbon-text"}`}>
+        <span className={`text-base font-semibold leading-7 ${state === "open" ? "text-stone-textMuted" : "text-stone-text"}`}>
           {title}
           {state === "done" && <span className="sr-only">{` (${t("common.done")})`}</span>}
         </span>
@@ -194,12 +194,12 @@ function SectionSwitches({
             style={hueVars(i) as CSSProperties}
             className="glim-hue flex items-center gap-3 py-2.5 first:pt-0 last:pb-0"
           >
-            <span className="glim-row-glyph flex h-[34px] w-[34px] flex-none items-center justify-center rounded-control bg-carbon-surface2 [&_svg]:h-[18px] [&_svg]:w-[18px]">
+            <span className="glim-row-glyph flex h-[34px] w-[34px] flex-none items-center justify-center rounded-control bg-stone-surface2 [&_svg]:h-[18px] [&_svg]:w-[18px]">
               <KindGlyph kind={section.kind} />
             </span>
             <div className="flex min-w-0 flex-1 flex-col">
-              <span className="text-sm font-semibold text-carbon-text">{t(KIND_LABEL[section.kind])}</span>
-              {line[section.kind] && <span className="text-subline text-carbon-textMuted">{line[section.kind]}</span>}
+              <span className="text-sm font-semibold text-stone-text">{t(KIND_LABEL[section.kind])}</span>
+              {line[section.kind] && <span className="text-subline text-stone-textMuted">{line[section.kind]}</span>}
             </div>
             {choosable && (
               <Button
@@ -251,12 +251,12 @@ function Waiting({ tally, t }: { tally: Tally; t: T }) {
             style={hueVars(i) as CSSProperties}
             className="glim-hue flex flex-wrap items-center gap-x-3 gap-y-1.5 py-2"
           >
-            <span className="glim-row-glyph flex h-[34px] w-[34px] flex-none items-center justify-center rounded-control bg-carbon-surface2 [&_svg]:h-[18px] [&_svg]:w-[18px]">
+            <span className="glim-row-glyph flex h-[34px] w-[34px] flex-none items-center justify-center rounded-control bg-stone-surface2 [&_svg]:h-[18px] [&_svg]:w-[18px]">
               <KindGlyph kind={item.kind} />
             </span>
             <Link
               to={entryTarget(item)}
-              className="min-w-0 flex-1 basis-24 truncate rounded-sm text-sm font-semibold text-carbon-text hover:underline focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-(--focus-ring)"
+              className="min-w-0 flex-1 basis-24 truncate rounded-sm text-sm font-semibold text-stone-text hover:underline focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-(--focus-ring)"
             >
               {entryName(item, t)}
             </Link>

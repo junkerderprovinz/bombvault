@@ -15,14 +15,14 @@ import { Rows, SettingRow } from "../storage/rows";
 import type { TimelineState } from "./BackupPlaces";
 import { Note } from "./Note";
 
-const SELECT = "rounded-control bg-carbon-surface2 px-3 py-1.5 text-sm text-carbon-text glim-field-focus text-start";
+const SELECT = "rounded-control bg-stone-surface2 px-3 py-1.5 text-sm text-stone-text glim-field-focus text-start";
 
 function Paths({ title, changes }: { title: TranslationKey; changes: BackupChange[] }) {
   const { t } = useT();
   if (changes.length === 0) return null;
   return (
     <div className="flex flex-col gap-1.5">
-      <h3 className="px-1 text-xs font-medium uppercase tracking-wider text-carbon-textMuted">
+      <h3 className="px-1 text-xs font-medium uppercase tracking-wider text-stone-textMuted">
         {t(title)} · {changes.length}
       </h3>
       <Rows as="ul">
@@ -30,9 +30,9 @@ function Paths({ title, changes }: { title: TranslationKey; changes: BackupChang
           <li
             key={`${change.part ?? ""}:${change.path}`}
             dir="ltr"
-            className="py-1.5 font-mono text-xs text-carbon-text text-start wrap-anywhere first:pt-0 last:pb-0"
+            className="py-1.5 font-mono text-xs text-stone-text text-start wrap-anywhere first:pt-0 last:pb-0"
           >
-            {change.part && <span className="text-carbon-textMuted">{change.part} · </span>}
+            {change.part && <span className="text-stone-textMuted">{change.part} · </span>}
             {change.path}
           </li>
         ))}
@@ -75,7 +75,7 @@ function Result({ diff }: { diff: BackupDiff }) {
       <Paths title="snapshot.added" changes={groups.added} />
       <Paths title="snapshot.removed" changes={groups.removed} />
       <Paths title="snapshot.changed" changes={groups.changed} />
-      {diff.truncated && <p className="text-xs text-carbon-textMuted">{t("entry.compare.truncated")}</p>}
+      {diff.truncated && <p className="text-xs text-stone-textMuted">{t("entry.compare.truncated")}</p>}
     </div>
   );
 }

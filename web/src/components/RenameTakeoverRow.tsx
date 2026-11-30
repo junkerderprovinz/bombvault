@@ -87,12 +87,12 @@ export function RenameTakeoverRow({
     .join(", ");
 
   return (
-    <div ref={rowRef} className="flex items-center gap-2 flex-wrap rounded-card bg-carbon-background px-3 py-2">
-      <span className="flex min-w-0 items-center gap-1 text-xs text-carbon-textSub">
+    <div ref={rowRef} className="flex items-center gap-2 flex-wrap rounded-card bg-stone-ground px-3 py-2">
+      <span className="flex min-w-0 items-center gap-1 text-xs text-stone-textSub">
         {t("takeover.looksLike").replace("{old}", from)}
         <InfoBubble tip={t("takeover.suggestHint")} />
       </span>
-      {facts && <span className="text-xs text-carbon-textMuted">{facts}</span>}
+      {facts && <span className="text-xs text-stone-textMuted">{facts}</span>}
       <div className="ms-auto flex items-center gap-1.5">
         <Button
           label={t("takeover.decline")}

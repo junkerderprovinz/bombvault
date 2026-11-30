@@ -123,7 +123,7 @@ export function DashboardWidgetCard({
         {widgetUrl && (
           <div className="flex flex-col gap-3 py-3">
             <div className="flex items-start gap-2">
-              <code dir="ltr" aria-label={t("settings.widgetUrl")} className="flex-1 break-all rounded-control bg-carbon-surface2 p-2 text-start text-xs text-carbon-text">
+              <code dir="ltr" aria-label={t("settings.widgetUrl")} className="flex-1 break-all rounded-control bg-stone-surface2 p-2 text-start text-xs text-stone-text">
                 {widgetUrl}
               </code>
               <IconTipButton
@@ -138,14 +138,14 @@ export function DashboardWidgetCard({
             <iframe
               src={widgetUrl}
               title={t("settings.widgetPreview")}
-              className="h-[300px] w-full max-w-[560px] rounded-card bg-carbon-surface2"
+              className="h-[300px] w-full max-w-[560px] rounded-card bg-stone-surface2"
             />
           </div>
         )}
         <SettingRow label={t("settings.dashTile")} note={t("settings.dashTileHint")} />
       </Rows>
       <SubCard title={t("settings.widgetSetup")}>
-        <ol className="flex list-decimal flex-col gap-1.5 ps-5 text-sm text-carbon-text">
+        <ol className="flex list-decimal flex-col gap-1.5 ps-5 text-sm text-stone-text">
           <li>{t("settings.widgetStep1")}</li>
           <li>{t("settings.widgetStep2")}</li>
           <li>{t("settings.widgetStep3")}</li>

@@ -107,13 +107,13 @@ function OwnedRepo({
   };
 
   return (
-    <section className="flex flex-col gap-3 rounded-card bg-carbon-surface2 p-3">
+    <section className="flex flex-col gap-3 rounded-card bg-stone-surface2 p-3">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="flex items-center gap-1.5 text-sm text-carbon-text">
+        <span className="flex items-center gap-1.5 text-sm text-stone-text">
           {t("sharedUpkeep.title")}
           <InfoBubble tip={t("sharedUpkeep.tip")} />
         </span>
-        <bdi dir="ltr" className="font-mono text-xs text-carbon-textSub break-all text-start">
+        <bdi dir="ltr" className="font-mono text-xs text-stone-textSub break-all text-start">
           {repo.location}
         </bdi>
         <Button
@@ -152,7 +152,7 @@ function OwnedRepo({
       </Rows>
 
       <div className="flex flex-col gap-1.5">
-        <span className="flex items-center gap-1.5 text-xs text-carbon-textSub">
+        <span className="flex items-center gap-1.5 text-xs text-stone-textSub">
           {t("sharedUpkeep.keep")}
           <InfoBubble tip={t("sharedUpkeep.keepTip")} />
         </span>
@@ -170,7 +170,7 @@ function OwnedRepo({
           </>
         ) : (
           <div className="flex flex-wrap items-center gap-2">
-            <p className="text-xs text-carbon-textMuted">{t("sharedUpkeep.keepOwn")}</p>
+            <p className="text-xs text-stone-textMuted">{t("sharedUpkeep.keepOwn")}</p>
             <Button
               label={t("sharedUpkeep.keepSet")}
               labelKey="sharedUpkeep.keepSet"
@@ -190,18 +190,18 @@ function OwnedRepo({
 /** The space line: what the repository holds, what the servers apart would
  *  need, and what each server's backups use. */
 export function SpaceLine({ t, space }: { t: T; space?: SharedSpace }) {
-  if (!space) return <p className="text-xs text-carbon-textMuted">{t("sharedUpkeep.notMeasured")}</p>;
+  if (!space) return <p className="text-xs text-stone-textMuted">{t("sharedUpkeep.notMeasured")}</p>;
   const apart = space.hosts.reduce((sum, h) => sum + h.bytes, 0);
   return (
     <div className="flex flex-col gap-1">
-      <p className="text-sm text-carbon-text">
+      <p className="text-sm text-stone-text">
         {t("sharedUpkeep.space")
           .replace("{used}", () => humanBytes(space.total))
           .replace("{servers}", () => t("sharedUpkeep.servers", space.hosts.length))
           .replace("{apart}", () => humanBytes(apart))
           .replace("{saved}", () => humanBytes(Math.max(apart - space.total, 0)))}
       </p>
-      <ul className="flex flex-col gap-0.5 text-xs text-carbon-textSub">
+      <ul className="flex flex-col gap-0.5 text-xs text-stone-textSub">
         {space.hosts.map((h) => (
           <li key={h.host}>
             {t("sharedUpkeep.usedBy")
@@ -218,12 +218,12 @@ function LastPasses({ t, repo }: { t: T; repo: SharedUpkeep }) {
   const { forget, prune, nextWindow } = repo;
   const lines: { text: string; tone: string }[] = [];
   if (forget) {
-    lines.push({ text: t("sharedUpkeep.forgot", forget.forgotten).replace("{when}", () => relativeTime(t, forget.at)), tone: "text-carbon-textSub" });
+    lines.push({ text: t("sharedUpkeep.forgot", forget.forgotten).replace("{when}", () => relativeTime(t, forget.at)), tone: "text-stone-textSub" });
     if (forget.skipped?.length) lines.push({ text: t("sharedUpkeep.skipped").replace("{names}", () => forget.skipped!.join(", ")), tone: "text-statusWarn" });
-    if (forget.unknown?.length) lines.push({ text: t("sharedUpkeep.unknown").replace("{hosts}", () => forget.unknown!.join(", ")), tone: "text-carbon-textMuted" });
+    if (forget.unknown?.length) lines.push({ text: t("sharedUpkeep.unknown").replace("{hosts}", () => forget.unknown!.join(", ")), tone: "text-stone-textMuted" });
     if (forget.error) lines.push({ text: forget.error, tone: "text-statusFail" });
   }
-  if (!prune) lines.push({ text: t("sharedUpkeep.never"), tone: "text-carbon-textMuted" });
+  if (!prune) lines.push({ text: t("sharedUpkeep.never"), tone: "text-stone-textMuted" });
   else if (prune.postponed?.length) {
     lines.push({
       text: t("sharedUpkeep.postponed").replace("{when}", () => relativeTime(t, prune.at)).replace("{names}", () => prune.postponed!.join(", ")),
@@ -234,12 +234,12 @@ function LastPasses({ t, repo }: { t: T; repo: SharedUpkeep }) {
   } else {
     lines.push({
       text: t("sharedUpkeep.pruned").replace("{when}", () => relativeTime(t, prune.at)).replace("{duration}", () => formatDuration(prune.seconds)),
-      tone: "text-carbon-textSub",
+      tone: "text-stone-textSub",
     });
     if (prune.checkError) lines.push({ text: t("sharedUpkeep.checkFailed").replace("{error}", () => prune.checkError!), tone: "text-statusFail" });
     else if (prune.checked) lines.push({ text: t("sharedUpkeep.checked"), tone: "text-statusOk" });
   }
-  if (nextWindow) lines.push({ text: t("sharedUpkeep.next").replace("{when}", () => formatTs(nextWindow)), tone: "text-carbon-textMuted" });
+  if (nextWindow) lines.push({ text: t("sharedUpkeep.next").replace("{when}", () => formatTs(nextWindow)), tone: "text-stone-textMuted" });
   return (
     <ul className="flex flex-col gap-0.5 text-xs">
       {lines.map((l) => (

@@ -1,4 +1,4 @@
-// What GlimStone's About card says: what this is, the ways to give and where
+// What GlimStone's InfoAboutCard says: what this is, the ways to give and where
 // to report. The Info page spreads the parts over its Help and About cards;
 // the Android app shows them in one.
 import { useState } from "react";
@@ -34,8 +34,8 @@ export function AboutGive({ paypal }: { paypal?: () => void }) {
 
   return (
     <>
-      <p className="text-sm text-carbon-textSub">{t("about.body")}</p>
-      <p className="text-sm text-carbon-textSub">{t("about.coffee")}</p>
+      <p className="text-sm text-stone-textSub">{t("about.body")}</p>
+      <p className="text-sm text-stone-textSub">{t("about.coffee")}</p>
       {/* The hosted routes most people have an account for come first, the
           wallet, which needs none, last. Brand marks are passed here and not
           resolved from the label, or a rule on "coffee" would put a vendor's
@@ -99,7 +99,7 @@ export function AboutContent({ app }: { app?: { paypal: () => void; privacy: { l
   return (
     <>
       <AboutGive paypal={app?.paypal} />
-      <p className="text-sm text-carbon-textSub">{t("about.report")}</p>
+      <p className="text-sm text-stone-textSub">{t("about.report")}</p>
       <div className="glim-readme-btn-rows">
         <ReportButtons />
       </div>

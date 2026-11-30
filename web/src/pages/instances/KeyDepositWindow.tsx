@@ -110,10 +110,10 @@ export function KeyDepositWindow({ state, onClose }: { state: InstancesState; on
     >
       <WindowCard title={t("keeper.own.title")} hueIndex={nextHue()}>
         {codeSince === "" ? (
-          <p className="text-sm text-carbon-textSub">{t("keeper.own.none")}</p>
+          <p className="text-sm text-stone-textSub">{t("keeper.own.none")}</p>
         ) : (
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-            <span data-testid="code-since" className="text-sm text-carbon-text">
+            <span data-testid="code-since" className="text-sm text-stone-text">
               {t("keeper.own.codeSince").replace("{date}", () => new Date(unixOf(codeSince) * 1000).toLocaleDateString(dateLocale()))}
             </span>
             <Button
@@ -136,14 +136,14 @@ export function KeyDepositWindow({ state, onClose }: { state: InstancesState; on
                 <li
                   key={d.memberId}
                   data-keeper={d.memberId}
-                  className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-card bg-carbon-background p-3"
+                  className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-card bg-stone-ground p-3"
                 >
                   <div className="flex min-w-0 flex-[1_1_14rem] flex-col gap-0.5">
-                    <span className="flex flex-wrap items-center gap-2 text-sm font-semibold text-carbon-text">
+                    <span className="flex flex-wrap items-center gap-2 text-sm font-semibold text-stone-text">
                       <span className="min-w-0 wrap-anywhere">{name}</span>
                       <Badge tone={STATE_TONE[d.state] ?? "warn"}>{depositStateLabel(t, d.state)}</Badge>
                     </span>
-                    <span className="text-xs text-carbon-textMuted wrap-anywhere">
+                    <span className="text-xs text-stone-textMuted wrap-anywhere">
                       {t("keeper.sent").replace("{when}", () => relativeTime(t, unixOf(d.sentAt)))}
                       {help && ` · ${t(help).replaceAll("{peer}", () => name)}`}
                     </span>
@@ -157,7 +157,7 @@ export function KeyDepositWindow({ state, onClose }: { state: InstancesState; on
       </WindowCard>
 
       <WindowCard title={t("keeper.kept.title")} hueIndex={nextHue()}>
-        {kept.length === 0 && !waiting && <p className="text-sm text-carbon-textSub">{t("keeper.kept.none")}</p>}
+        {kept.length === 0 && !waiting && <p className="text-sm text-stone-textSub">{t("keeper.kept.none")}</p>}
         <ReleaseRequests releases={releases} state={state} />
         <KeptDeposits kept={kept} state={state} />
       </WindowCard>

@@ -47,17 +47,17 @@ export function KeyState({ state, onChanged }: { state: EmergencyState | null; o
 
   const on = state.adoptedAt ? new Date(state.adoptedAt * 1000).toLocaleDateString(dateLocale(lang), { dateStyle: "medium" }) : "";
   return (
-    <div data-testid="key-adopted" className="flex flex-col gap-2 rounded-card bg-carbon-surface2 px-3 py-2.5 text-sm text-carbon-text">
+    <div data-testid="key-adopted" className="flex flex-col gap-2 rounded-card bg-stone-surface2 px-3 py-2.5 text-sm text-stone-text">
       <p className="leading-relaxed">
         {t(ADOPTED_FROM[state.source ?? "kit"]).replace("{date}", () => on)} {t("restorePage.keyAdoptedKit")}
       </p>
       {state.undoable ? (
         <div className="flex flex-wrap items-center gap-3">
-          <span className="min-w-0 flex-1 basis-48 text-xs text-carbon-textMuted">{t("emergency.undoable")}</span>
+          <span className="min-w-0 flex-1 basis-48 text-xs text-stone-textMuted">{t("emergency.undoable")}</span>
           <Button label={t("emergency.undo")} labelKey="emergency.undo" onClick={() => void undo()} disabled={undoing} busy={undoing} />
         </div>
       ) : (
-        <p className="text-xs text-carbon-textMuted">{t("emergency.code.adopt-in-use")}</p>
+        <p className="text-xs text-stone-textMuted">{t("emergency.code.adopt-in-use")}</p>
       )}
       {confirmDialog}
       {ownLogin.dialog}

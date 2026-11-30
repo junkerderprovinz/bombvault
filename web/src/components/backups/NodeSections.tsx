@@ -143,7 +143,7 @@ function NodeSection({ node, kinds, hueIndex }: { node: NodeView; kinds: NodeEnt
       <Card title={node.name} hint={t("nodes.tip")} hueIndex={hueIndex}>
         <div className="flex flex-wrap items-center gap-2">
           <Badge tone={node.online ? "ok" : "neutral"}>{t(node.online ? "instances.connected" : "instances.inactive")}</Badge>
-          {items && <span className="text-xs text-carbon-textMuted tabular-nums">{shown.length}</span>}
+          {items && <span className="text-xs text-stone-textMuted tabular-nums">{shown.length}</span>}
           <div className="ms-auto flex min-w-0 flex-wrap items-center gap-2">
             {kinds.includes("files") && (
               <Button label={t("files.addSet")} labelKey="files.addSet" glyph={<IconAdd />} tone="subtle" onClick={() => void openSet(null)} />
@@ -162,8 +162,8 @@ function NodeSection({ node, kinds, hueIndex }: { node: NodeView; kinds: NodeEnt
         {open && (
           <div id={`bv-node-entries-${node.id}`} className="@container glim-content-fade">
             {error && <p className="px-1.5 py-2 text-sm text-statusWarn wrap-break-word">{error}</p>}
-            {!error && !items && <p className="px-1.5 py-2 text-sm text-carbon-textMuted">{t("dashboard.checking")}</p>}
-            {!error && items && shown.length === 0 && <p className="px-1.5 py-2 text-sm text-carbon-textMuted">{t("nodes.sectionEmpty")}</p>}
+            {!error && !items && <p className="px-1.5 py-2 text-sm text-stone-textMuted">{t("dashboard.checking")}</p>}
+            {!error && items && shown.length === 0 && <p className="px-1.5 py-2 text-sm text-stone-textMuted">{t("nodes.sectionEmpty")}</p>}
             {!error && shown.length > 0 && (
               <div className={LIST_COLUMNS}>
                 <ul className={LIST_SPAN}>

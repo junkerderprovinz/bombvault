@@ -77,7 +77,7 @@ export function AccentCard({
     // row: opacity applies to a whole subtree, and the info bubble in the row
     // has to stay readable.
     <div className="flex items-center gap-3 flex-wrap">
-      <span className={`text-sm text-carbon-text ${rainbowOn ? "opacity-45" : ""}`}>
+      <span className={`text-sm text-stone-text ${rainbowOn ? "opacity-45" : ""}`}>
         {t("settings.accentColor")}
       </span>
       {/* Only while the rainbow owns the colours: an (i) that is always there
@@ -117,7 +117,6 @@ export function AccentCard({
             a swatch's disc. The rainbow-palette reset mirrors it. */}
         <Badge
           as="button"
-          shape="square"
           size="icon"
           tone="neutral"
           tip={t("settings.accentReset")}
@@ -126,7 +125,7 @@ export function AccentCard({
             setPresets(setAccentPresets(DEFAULT_ACCENT_PRESETS));
           }}
           disabled={nothingToReset || rainbowOn}
-          className="border-2 border-carbon-border"
+          className="border-2 border-stone-border"
         >
           <IconResetArrow />
         </Badge>

@@ -48,7 +48,7 @@ export function KeepTimeline({ counts, backups }: { counts: KeepCounts; backups:
   );
 
   return (
-    <div className="glim-pic glim-keep text-sm text-carbon-text" style={{ "--keep-n": n } as CSSProperties}>
+    <div className="glim-pic glim-keep text-sm text-stone-text" style={{ "--keep-n": n } as CSSProperties}>
       <span className="glim-keep-gap" />
       <span className="glim-keep-dots" aria-hidden="true">
         {[...plan.marks].reverse().map((mark, k) => {
@@ -79,21 +79,21 @@ export function KeepTimeline({ counts, backups }: { counts: KeepCounts; backups:
       )}
 
       <span className="glim-keep-gap" />
-      <span className="flex justify-between text-xs text-carbon-textMuted">
+      <span className="flex justify-between text-xs text-stone-textMuted">
         <span>{n > 0 ? ago(lang, plan.marks[n - 1].backup.time, Date.now()) : ""}</span>
         <span>{new Intl.RelativeTimeFormat(lang, { numeric: "auto" }).format(0, "day")}</span>
       </span>
 
-      <p className="col-span-full mt-1.5 flex items-baseline gap-1.5 text-sm text-carbon-textSub">
+      <p className="col-span-full mt-1.5 flex items-baseline gap-1.5 text-sm text-stone-textSub">
         <span>{t("storage.keep.keeps")}</span>
-        <b className="min-w-[2ch] text-base font-semibold tabular-nums text-carbon-text">
+        <b className="min-w-[2ch] text-base font-semibold tabular-nums text-stone-text">
           {kept}
         </b>
-        <span className="mx-1 text-carbon-textMuted" aria-hidden="true">
+        <span className="mx-1 text-stone-textMuted" aria-hidden="true">
           ·
         </span>
         <span>{t("storage.keep.removed")}</span>
-        <b className="min-w-[2ch] text-base font-semibold tabular-nums text-carbon-text">
+        <b className="min-w-[2ch] text-base font-semibold tabular-nums text-stone-text">
           {n - kept}
         </b>
       </p>

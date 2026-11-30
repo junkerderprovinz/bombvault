@@ -55,7 +55,7 @@ export function MonitoringWindow({
         </>
       }
     >
-      <p className="text-sm text-carbon-textMuted wrap-anywhere">{item.name || anomalyDomainsLabel(item.domain, t)}</p>
+      <p className="text-sm text-stone-textMuted wrap-anywhere">{item.name || anomalyDomainsLabel(item.domain, t)}</p>
       <ItemMonitoring t={t} item={item} globals={globals} enabled={enabled} finding={finding} />
     </AnomalyWindow>
   );

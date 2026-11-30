@@ -154,7 +154,7 @@ export function FolderBrowser({ label, value, hostMountRoot, onChange, placehold
   // Rendered by both branches below, as a dialog or in place.
   const panel = (
     <>
-      <span dir="ltr" className="text-xs font-mono text-carbon-textSub min-w-0 truncate text-start">
+      <span dir="ltr" className="text-xs font-mono text-stone-textSub min-w-0 truncate text-start">
         {hostMountRoot}/{browsePath || ""}
       </span>
 
@@ -173,7 +173,7 @@ export function FolderBrowser({ label, value, hostMountRoot, onChange, placehold
               under the 3:1 contrast a non-text indicator needs in the light
               theme. */}
           {loading ? (
-            <div className="flex items-center gap-2 px-2 text-xs text-carbon-textMuted">
+            <div className="flex items-center gap-2 px-2 text-xs text-stone-textMuted">
               <span className="h-3 w-3 rounded-full border-2 border-accentText border-t-transparent animate-spin" />
               {t("folder.loading")}
             </div>
@@ -192,7 +192,7 @@ export function FolderBrowser({ label, value, hostMountRoot, onChange, placehold
                 />
               )}
               {dirs.length === 0 && !browseError && (
-                <p className="text-xs text-carbon-textMuted px-2">{t("folder.none")}</p>
+                <p className="text-xs text-stone-textMuted px-2">{t("folder.none")}</p>
               )}
               {dirs.map((d) => (
                 <Button
@@ -232,7 +232,7 @@ export function FolderBrowser({ label, value, hostMountRoot, onChange, placehold
             placeholder={t("folder.newFolderPlaceholder")}
             dir="ltr"
             // The house field size, which matches the 32px button beside it.
-            className="flex-1 min-w-0 rounded-control bg-carbon-surface2 text-carbon-text text-sm font-mono px-3 py-1.5 glim-field-focus text-start"
+            className="flex-1 min-w-0 rounded-control bg-stone-surface2 text-stone-text text-sm font-mono px-3 py-1.5 glim-field-focus text-start"
           />
           <Button
             label={t("folder.newFolder")}
@@ -281,7 +281,7 @@ export function FolderBrowser({ label, value, hostMountRoot, onChange, placehold
     // bv-convention-exception: setting-row-beside-label: a folder browser keeps its name above it, its panel opens inline under the path.
     <div className="flex flex-col gap-1.5" ref={triggerRef}>
       {renderLabel && (
-        <label className="flex items-center gap-1 text-xs text-carbon-textSub">
+        <label className="flex items-center gap-1 text-xs text-stone-textSub">
           {label}
           {hint && <InfoBubble tip={hint} />}
         </label>
@@ -301,7 +301,7 @@ export function FolderBrowser({ label, value, hostMountRoot, onChange, placehold
           spellCheck={false}
           placeholder={placeholder ?? "user/appdata"}
           dir="ltr"
-          className="flex-1 rounded-control bg-carbon-surface2 text-carbon-text text-sm font-mono px-3 py-1.5 glim-field-focus text-start max-md:min-w-full"
+          className="flex-1 rounded-control bg-stone-surface2 text-stone-text text-sm font-mono px-3 py-1.5 glim-field-focus text-start max-md:min-w-full"
         />
         <Button
           label={t("folder.browseTitle")}
@@ -315,7 +315,7 @@ export function FolderBrowser({ label, value, hostMountRoot, onChange, placehold
       </div>
 
       {resolved && (
-        <p dir="ltr" className="text-xs text-carbon-textMuted font-mono break-all text-start">→ {resolved}</p>
+        <p dir="ltr" className="text-xs text-stone-textMuted font-mono break-all text-start">→ {resolved}</p>
       )}
       {!resolved && trimmed && (
         <p className="text-xs text-statusFail">
@@ -326,7 +326,7 @@ export function FolderBrowser({ label, value, hostMountRoot, onChange, placehold
       {/* A dialog, except when this is already inside one: a second window on
           top of the one being filled in gets in the way. */}
       {open && (inDialog ? (
-        <div ref={inPlaceRef} className="mt-1 rounded-card bg-carbon-background p-3 flex flex-col gap-2 scroll-mb-4">
+        <div ref={inPlaceRef} className="mt-1 rounded-card bg-stone-ground p-3 flex flex-col gap-2 scroll-mb-4">
           {panel}
         </div>
       ) : createPortal(
@@ -348,7 +348,7 @@ export function FolderBrowser({ label, value, hostMountRoot, onChange, placehold
               role="dialog"
               aria-modal="true"
               aria-label={label}
-              className="w-full max-h-[calc(100dvh-4rem)] overflow-y-auto rounded-card bg-carbon-surface p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl flex flex-col gap-2"
+              className="w-full max-h-[calc(100dvh-4rem)] overflow-y-auto rounded-card bg-overlay p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-(--elevation-modal) flex flex-col gap-2"
             >
               {panel}
             </div>

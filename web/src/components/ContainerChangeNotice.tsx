@@ -44,7 +44,7 @@ export function ContainerChangeNotice({ changes, t }: { changes?: ContainerChang
   if (listed.length === 0) return null;
   return (
     <span className="inline-flex items-center gap-1">
-      <Badge tone="warn" size="small" shape="pill" className="whitespace-nowrap">
+      <Badge tone="warn" size="small" className="whitespace-nowrap">
         {t("changeNotice.badge")}
       </Badge>
       <InfoBubble tip={t("changeNotice.hint").replace("{changes}", listed.join("; "))} />

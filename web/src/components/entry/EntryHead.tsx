@@ -177,7 +177,7 @@ export function EntryHead({
     >
       <span className="flex flex-none items-center gap-2">
         {back}
-        <span data-new="entry-page" className="glim-row-glyph flex h-10 w-10 flex-none items-center justify-center rounded-control bg-carbon-surface2 [&_svg]:h-5 [&_svg]:w-5">
+        <span data-new="entry-page" className="glim-row-glyph flex h-10 w-10 flex-none items-center justify-center rounded-control bg-stone-surface2 [&_svg]:h-5 [&_svg]:w-5">
           <KindGlyph kind={item.kind} />
         </span>
       </span>
@@ -185,13 +185,13 @@ export function EntryHead({
         <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <span
             dir={item.kind === "zfs" ? "ltr" : undefined}
-            className="min-w-0 text-status font-semibold text-carbon-text text-start wrap-anywhere"
+            className="min-w-0 text-status font-semibold text-stone-text text-start wrap-anywhere"
           >
             {name}
           </span>
           {aliases.length > 0 && (
             <span className="inline-flex items-center gap-1">
-              <Badge tone="neutral" size="small" shape="pill">
+              <Badge tone="neutral" size="small">
                 {t("takeover.renamed")}
               </Badge>
               <InfoBubble
@@ -203,7 +203,7 @@ export function EntryHead({
             <ContainerChangeNotice changes={detail.container.changedSinceBackup} t={t} />
           )}
         </span>
-        <span className="text-sm text-carbon-textMuted">
+        <span className="text-sm text-stone-textMuted">
           {line.map((part, i) => (
             <Fragment key={i}>
               {i > 0 && " · "}
@@ -216,7 +216,7 @@ export function EntryHead({
         {running ? (
           <span className="flex items-center gap-2">
             <span className="flex w-44 min-w-0 flex-col gap-1">
-              <span className="flex items-center gap-2 text-dense tabular-nums text-carbon-textSub">
+              <span className="flex items-center gap-2 text-dense tabular-nums text-stone-textSub">
                 <span
                   className="inline-block h-2.5 w-2.5 shrink-0 animate-spin rounded-full border-2"
                   style={{ borderColor: "var(--accent)", borderTopColor: "transparent" }}

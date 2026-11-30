@@ -282,10 +282,10 @@ export function SelectionTree({
           </span>
           {m.isAppdata && <span className="text-statusOk">{t("folders.appdataDefault")}</span>}
           {!m.reachable && <span className="text-statusFail">{t("folders.notReachable")}</span>}
-          {m.anonymous && <span className="text-xs text-carbon-textMuted">{t("folders.anonymousVolume")}</span>}
+          {m.anonymous && <span className="text-xs text-stone-textMuted">{t("folders.anonymousVolume")}</span>}
           {/* Counted from the includes alone, so it matches what the next
               save sends. Shown on every root, zero included. */}
-          <span className="text-xs text-carbon-textMuted">
+          <span className="text-xs text-stone-textMuted">
             {t("folders.previewPaths", rootIncludeCount(m.source, includes))}
           </span>
         </span>
@@ -306,7 +306,7 @@ export function SelectionTree({
             {cp.path}
           </span>
           {!cp.exists && <span className="text-statusFail">{t("folders.customMissing")}</span>}
-          <span className="text-xs text-carbon-textMuted">
+          <span className="text-xs text-stone-textMuted">
             {t("folders.previewPaths", rootIncludeCount(cp.path, includes))}
           </span>
         </span>
@@ -419,10 +419,10 @@ export function SelectionTree({
     const exclListId = `${exclIdPrefix}excl-${encodeURIComponent(spec.path)}`;
     const tone =
       spec.unreachable || state === "excluded"
-        ? "text-carbon-textMuted"
+        ? "text-stone-textMuted"
         : state === "unchecked"
-          ? "text-carbon-textSub"
-          : "text-carbon-text";
+          ? "text-stone-textSub"
+          : "text-stone-text";
     const ariaChecked = state === "checked" ? "true" : state === "mixed" ? "mixed" : "false";
     const boxDisabled = spec.unreachable || !!busyPaths?.has(spec.path);
     const indent = spec.depth > 0 ? { paddingInlineStart: spec.depth * 16 } : undefined;
@@ -584,7 +584,7 @@ export function SelectionTree({
               aria-controls={exclListId}
               onClick={() => toggleExclusions(spec.path)}
               // Tabbable on its own, outside the roving tabindex.
-              className="flex w-full items-center gap-2 py-1 text-start text-xs text-carbon-textMuted"
+              className="flex w-full items-center gap-2 py-1 text-start text-xs text-stone-textMuted"
               style={{ paddingInlineStart: 16 }}
             >
               <span className="w-4 shrink-0 flex items-center justify-center" aria-hidden="true">
@@ -607,7 +607,7 @@ export function SelectionTree({
                     key={rel}
                     dir="ltr"
                     title={rel}
-                    className="py-1 font-mono break-all text-start text-carbon-textMuted"
+                    className="py-1 font-mono break-all text-start text-stone-textMuted"
                     style={{ paddingInlineStart: 16 }}
                   >
                     {rel}
@@ -623,7 +623,7 @@ export function SelectionTree({
             {listing && listing.status === "loading" && (
               <div role="presentation">
                 <div
-                  className="flex items-center gap-2 text-xs text-carbon-textMuted py-1"
+                  className="flex items-center gap-2 text-xs text-stone-textMuted py-1"
                   style={{ paddingInlineStart: (spec.depth + 1) * 16 }}
                 >
                   <span className="h-3 w-3 rounded-full border-2 border-accentText border-t-transparent animate-spin" />
@@ -634,7 +634,7 @@ export function SelectionTree({
             {listing && listing.status === "ok" && listing.dirs.length === 0 && (
               <div role="presentation">
                 <p
-                  className="text-xs text-carbon-textMuted"
+                  className="text-xs text-stone-textMuted"
                   style={{ paddingInlineStart: (spec.depth + 1) * 16 }}
                 >
                   {t("folder.none")}
@@ -644,7 +644,7 @@ export function SelectionTree({
             {listing && listing.status === "error" && (
               <div role="presentation">
                 <div
-                  className="flex items-center gap-2 text-xs text-carbon-textMuted py-1"
+                  className="flex items-center gap-2 text-xs text-stone-textMuted py-1"
                   style={{ paddingInlineStart: (spec.depth + 1) * 16 }}
                 >
                   <span className="min-w-0 break-all">{listing.message}</span>
@@ -666,7 +666,7 @@ export function SelectionTree({
             {listing && listing.status === "ok" && listing.truncated && (
               <div role="presentation">
                 <p
-                  className="text-xs text-carbon-textMuted"
+                  className="text-xs text-stone-textMuted"
                   style={{ paddingInlineStart: (spec.depth + 1) * 16 }}
                 >
                   {t("folders.truncatedList")}
@@ -693,7 +693,7 @@ export function SelectionTree({
                 hideLabel
                 disabled={spec.unreachable || !!busyPaths?.has(spec.path)}
               />
-              <span className="text-xs text-carbon-textSub">{t("folders.cachedirToggle")}</span>
+              <span className="text-xs text-stone-textSub">{t("folders.cachedirToggle")}</span>
               <InfoBubble tip={t("folders.cachedirScope")} />
             </div>
           </div>

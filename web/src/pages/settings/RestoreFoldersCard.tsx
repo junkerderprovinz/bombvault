@@ -111,7 +111,7 @@ export function RestoreFoldersCard({ hueIndex }: { hueIndex: number }) {
       {own.map((domain, i) => (
         <div key={domain} className="flex flex-col gap-1.5">
           <div className="flex items-center justify-between gap-2">
-            <span className="flex items-center gap-2 text-sm text-carbon-text">
+            <span className="flex items-center gap-2 text-sm text-stone-text">
               <DomainGlyph domain={domain} />
               {t(DOMAIN_LABEL[domain])}
             </span>
@@ -135,7 +135,7 @@ export function RestoreFoldersCard({ hueIndex }: { hueIndex: number }) {
         </div>
       ))}
       {base !== "" && (
-        <p className="min-w-0 text-xs text-carbon-textMuted">
+        <p className="min-w-0 text-xs text-stone-textMuted">
           {before}
           <code dir="ltr" className="break-all font-mono">
             {where}

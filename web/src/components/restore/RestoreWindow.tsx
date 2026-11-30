@@ -717,7 +717,7 @@ function RestoreForm({
       >
         <div className="flex flex-col gap-2">
           {ack && kind === "zfs" && (
-            <div className="flex flex-col gap-1 text-xs text-carbon-textSub">
+            <div className="flex flex-col gap-1 text-xs text-stone-textSub">
               {ack.created && <p>{t("zfs.restore.created").replace("{name}", ack.created)}</p>}
               <p>{t("zfs.restore.started").replace("{target}", ran?.where === "replace" ? mountpoint : ack.target)}</p>
               {ack.safetySnapshot && (
@@ -754,11 +754,11 @@ function RestoreForm({
             onRestoreWithoutRuntime={kind === "container" && ran?.where !== "folder" ? again : undefined}
             t={t}
           />
-          {own && <p className="text-xs text-carbon-textMuted">{t("restoreWindow.background")}</p>}
+          {own && <p className="text-xs text-stone-textMuted">{t("restoreWindow.background")}</p>}
           {state.phase === "success" && kind === "container" && ran?.where === "beside" && (
-            <p className="text-xs text-carbon-textMuted">{t("restoreWindow.copyListed")}</p>
+            <p className="text-xs text-stone-textMuted">{t("restoreWindow.copyListed")}</p>
           )}
-          {state.phase === "error" && refusalFix && <p className="text-xs text-carbon-textSub">{t(refusalFix)}</p>}
+          {state.phase === "error" && refusalFix && <p className="text-xs text-stone-textSub">{t(refusalFix)}</p>}
         </div>
         {confirmDialog}
       </InstanceWindow>
@@ -848,11 +848,11 @@ function RestoreForm({
         </>
       }
     >
-      {timeline.loading && <p className="text-sm text-carbon-textMuted">{t("common.loadingBackups")}</p>}
+      {timeline.loading && <p className="text-sm text-stone-textMuted">{t("common.loadingBackups")}</p>}
       {timeline.error !== null && <p className="text-sm text-statusFail">{timeline.error || t("common.loadBackupsFailed")}</p>}
       {!timeline.loading && timeline.error === null && !row && (
         <>
-          <p className="text-sm text-carbon-textMuted">{t("restoreWindow.noBackup")}</p>
+          <p className="text-sm text-stone-textMuted">{t("restoreWindow.noBackup")}</p>
           <PlaceChecks timeline={timeline} />
         </>
       )}
@@ -882,7 +882,7 @@ function RestoreForm({
                   label:
                     r === recommended ? t("restoreWindow.recommendedOption").replace("{when}", () => optionWhen(r)) : optionWhen(r),
                 }))}
-                className="max-w-full rounded-control bg-carbon-surface2 px-3 py-1.5 text-sm text-carbon-text glim-field-focus"
+                className="max-w-full rounded-control bg-stone-surface2 px-3 py-1.5 text-sm text-stone-text glim-field-focus"
               />
               {comparable(rows, actionMark(row, places).place).length > 1 && (
                 <Button
@@ -918,7 +918,7 @@ function RestoreForm({
                   label={t("zfs.restore.dataset")}
                   options={zfsReading ? [{ value: dataset, label: t("folder.loading") }] : datasetOptions}
                   disabled={zfsReading}
-                  className="max-w-full rounded-control bg-carbon-surface2 px-3 py-1.5 text-sm text-carbon-text glim-field-focus"
+                  className="max-w-full rounded-control bg-stone-surface2 px-3 py-1.5 text-sm text-stone-text glim-field-focus"
                 />
               </SettingRow>
             )}
@@ -937,7 +937,7 @@ function RestoreForm({
           </Rows>
 
           {row !== recommended && recommended && (
-            <div className="flex flex-wrap items-center gap-3 rounded-card bg-carbon-surface2 px-4 py-3 text-sm text-carbon-text">
+            <div className="flex flex-wrap items-center gap-3 rounded-card bg-stone-surface2 px-4 py-3 text-sm text-stone-text">
               <span className="min-w-0 flex-1">
                 {t("restoreWindow.recommendedIs").replace("{when}", () => when(recommended))} {why}
               </span>
@@ -1008,7 +1008,7 @@ function RestoreForm({
           {!listed && (where || targetsReading) && (
             <>
               <div data-new="restore-where" className="flex flex-col gap-2">
-                <h3 className="text-sm font-semibold text-carbon-textSub">{t("restoreWindow.where")}</h3>
+                <h3 className="text-sm font-semibold text-stone-textSub">{t("restoreWindow.where")}</h3>
                 <div role="radiogroup" aria-label={t("restoreWindow.where")} className="flex flex-col gap-2">
                   {wheres.map((w) => {
                     const [optionTitle, sub] = optionText(w);
@@ -1037,7 +1037,7 @@ function RestoreForm({
               )}
               {where === "folder" && entry && onPhone && (
                 <SettingRow label={t("restore.targetPath")} hint={t("restore.phoneFolderHint")}>
-                  <span className="min-w-0 break-all font-mono text-xs text-carbon-text" dir="ltr">
+                  <span className="min-w-0 break-all font-mono text-xs text-stone-text" dir="ltr">
                     {folder}
                   </span>
                 </SettingRow>
@@ -1052,7 +1052,7 @@ function RestoreForm({
                     value={newDataset}
                     onChange={(e) => setNewDataset(e.target.value)}
                     spellCheck={false}
-                    className="w-72 max-w-full rounded-control bg-carbon-surface2 px-3 py-1.5 text-start font-mono text-xs text-carbon-text glim-field-focus"
+                    className="w-72 max-w-full rounded-control bg-stone-surface2 px-3 py-1.5 text-start font-mono text-xs text-stone-text glim-field-focus"
                   />
                 </SettingRow>
               )}
@@ -1063,7 +1063,7 @@ function RestoreForm({
                 <ZFSPropertyList properties={storedProps} into="existing" reading={zfsReading} t={t} />
               )}
 
-              <div className="-my-3 flex flex-col [&>*]:border-t [&>*]:border-carbon-border/60 [&>*]:py-3">
+              <div className="-my-3 flex flex-col [&>*]:border-t [&>*]:border-stone-border/60 [&>*]:py-3">
                 {/* The server backs up first for a phone, and keeps a ZFS
                     safety snapshot, whatever the switches say. */}
                 {canBackUpFirst && !onPhone && (

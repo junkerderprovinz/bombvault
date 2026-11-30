@@ -41,10 +41,10 @@ function PlaceList({ places }: { places: SearchedPlace[] }) {
     <ul aria-label={t("fileSearch.places")} className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
       {places.map((p, i) => (
         <li key={i} className="flex min-w-0 items-center gap-1.5">
-          <span className="font-semibold text-carbon-text wrap-anywhere">
+          <span className="font-semibold text-stone-text wrap-anywhere">
             {repoDisplayName(t, p.label, p.directOf) || localName(p.domain)}
           </span>
-          <span className={p.state === "failed" ? "text-statusWarn" : "text-carbon-textMuted"}>
+          <span className={p.state === "failed" ? "text-statusWarn" : "text-stone-textMuted"}>
             {p.state === "searched" ? t("fileSearch.place.searched", p.backups) : t(PLACE_STATE[p.state])}
           </span>
           {p.error && <InfoBubble tip={p.error} />}
@@ -80,22 +80,22 @@ function FoundRow({
       <div className="flex min-w-0 items-start gap-3">
         <span
           style={hueVars(kindHue(item.kind)) as CSSProperties}
-          className="glim-hue flex h-9 w-9 flex-none items-center justify-center rounded-control bg-carbon-surface2 text-accentText [&_svg]:h-[18px] [&_svg]:w-[18px]"
+          className="glim-hue flex h-9 w-9 flex-none items-center justify-center rounded-control bg-stone-surface2 text-accentText [&_svg]:h-[18px] [&_svg]:w-[18px]"
         >
           <KindGlyph kind={item.kind} />
         </span>
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="flex flex-wrap items-baseline gap-x-2">
-            <span className="text-sm font-semibold text-carbon-text wrap-anywhere">{entryName(item, t)}</span>
-            <span className="text-xs text-carbon-textMuted">{t(KIND_LABEL[item.kind])}</span>
+            <span className="text-sm font-semibold text-stone-text wrap-anywhere">{entryName(item, t)}</span>
+            <span className="text-xs text-stone-textMuted">{t(KIND_LABEL[item.kind])}</span>
           </span>
-          <span dir="ltr" className="flex min-w-0 items-start gap-1.5 text-start text-xs text-carbon-textSub">
-            <span className="mt-px flex flex-none text-carbon-textMuted [&>svg]:size-3.5" aria-hidden="true">
+          <span dir="ltr" className="flex min-w-0 items-start gap-1.5 text-start text-xs text-stone-textSub">
+            <span className="mt-px flex flex-none text-stone-textMuted [&>svg]:size-3.5" aria-hidden="true">
               {fileKindGlyph(file.path, file.type === "dir")}
             </span>
             <span className="font-mono wrap-anywhere">{file.dataset ? `${file.dataset}${file.path}` : file.path}</span>
           </span>
-          {item.kind === "flash" && <span className="text-xs text-carbon-textMuted">{t("fileSearch.flash")}</span>}
+          {item.kind === "flash" && <span className="text-xs text-stone-textMuted">{t("fileSearch.flash")}</span>}
         </span>
       </div>
       <ul className="flex flex-col ps-10 max-sm:ps-0">
@@ -117,10 +117,10 @@ function FoundRow({
                 }
                 className="flex w-full flex-wrap items-baseline gap-x-3 gap-y-0.5 rounded-control px-2 py-1.5 text-start transition-colors hover:bg-hover glim-field-focus"
               >
-                <span className="text-sm text-carbon-text">{formatRecent(unix(v.time), lang)}</span>
-                <span className="text-sm tabular-nums text-carbon-textSub">{file.type === "dir" ? "" : humanBytes(v.size)}</span>
-                <span className="text-xs text-carbon-textMuted wrap-anywhere">{placeName(v.at)}</span>
-                {unchanged && <span className="text-xs text-carbon-textMuted">{t("fileSearch.unchanged")}</span>}
+                <span className="text-sm text-stone-text">{formatRecent(unix(v.time), lang)}</span>
+                <span className="text-sm tabular-nums text-stone-textSub">{file.type === "dir" ? "" : humanBytes(v.size)}</span>
+                <span className="text-xs text-stone-textMuted wrap-anywhere">{placeName(v.at)}</span>
+                {unchanged && <span className="text-xs text-stone-textMuted">{t("fileSearch.unchanged")}</span>}
               </button>
             </li>
           );
@@ -211,8 +211,8 @@ export function FileSearch({
   return (
     <Card title={t("fileSearch.title")} hint={t("fileSearch.hint")} hueIndex={hueIndex} newId="restore-file-search">
       <form className="flex items-center gap-2" onSubmit={(e) => void start(e)}>
-        <label className="flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-control bg-carbon-surface2 px-3.5 glim-field-focus-within">
-          <span className="shrink-0 text-carbon-textMuted [&_svg]:h-[18px] [&_svg]:w-[18px]">
+        <label className="flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-control bg-stone-surface2 px-3.5 glim-field-focus-within">
+          <span className="shrink-0 text-stone-textMuted [&_svg]:h-[18px] [&_svg]:w-[18px]">
             <IconSearch />
           </span>
           <input
@@ -231,7 +231,7 @@ export function FileSearch({
                 stop();
               }
             }}
-            className="min-w-0 flex-1 bg-transparent text-base text-carbon-text outline-none placeholder:text-fieldPlaceholder"
+            className="min-w-0 flex-1 bg-transparent text-base text-stone-text outline-none placeholder:text-fieldPlaceholder"
           />
         </label>
         {busy ? (
@@ -250,7 +250,7 @@ export function FileSearch({
       <ToggleRow label={t("fileSearch.offsite")} hint={t("fileSearch.offsiteHint")} checked={offsite} onChange={setOffsite} />
       {slash && <p className="text-sm text-statusWarn">{t("fileSearch.noSlash")}</p>}
       {busy && (
-        <p role="status" className="text-sm text-carbon-textMuted">
+        <p role="status" className="text-sm text-stone-textMuted">
           {t("fileSearch.running")}
         </p>
       )}
@@ -259,7 +259,7 @@ export function FileSearch({
         <>
           <PlaceList places={places} />
           {files.length === 0 ? (
-            <p className="text-sm text-carbon-textMuted">{t("fileSearch.none")}</p>
+            <p className="text-sm text-stone-textMuted">{t("fileSearch.none")}</p>
           ) : (
             <Rows as="ul">
               {files.map((file) => {
@@ -276,10 +276,10 @@ export function FileSearch({
               })}
             </Rows>
           )}
-          {result.more && <p className="text-sm text-carbon-textMuted">{t("fileSearch.more").replace("{n}", String(files.length))}</p>}
+          {result.more && <p className="text-sm text-stone-textMuted">{t("fileSearch.more").replace("{n}", String(files.length))}</p>}
         </>
       )}
-      {vmsSaved && <p className="text-xs text-carbon-textMuted">{t("fileSearch.vms")}</p>}
+      {vmsSaved && <p className="text-xs text-stone-textMuted">{t("fileSearch.vms")}</p>}
     </Card>
   );
 }

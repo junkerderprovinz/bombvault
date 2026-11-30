@@ -244,12 +244,12 @@ export function ApiTokensCard({ hueIndex, passwordSet }: { hueIndex?: number; pa
       }
     >
       {failed && <p className="text-sm text-statusWarn">{t("api.loadFailed")}</p>}
-      {!failed && data === null && <p className="text-sm text-carbon-textMuted">{t("folder.loading")}</p>}
+      {!failed && data === null && <p className="text-sm text-stone-textMuted">{t("folder.loading")}</p>}
 
       {data !== null && !failed && (
         <>
           {data.authEnabled === false && (
-            <div className="flex flex-col items-start gap-2 rounded-card bg-statusWarnBgSoft px-3 py-2.5 text-sm leading-relaxed text-carbon-text">
+            <div className="flex flex-col items-start gap-2 rounded-card bg-statusWarnBgSoft px-3 py-2.5 text-sm leading-relaxed text-stone-text">
               <p>{t("api.noPasswordWarning")}</p>
               <Button
                 label={t("mcp.setPassword")}
@@ -268,7 +268,7 @@ export function ApiTokensCard({ hueIndex, passwordSet }: { hueIndex?: number; pa
               value={address}
               aria-label={t("api.addressLabel")}
               dir="ltr"
-              className="w-80 max-w-full rounded-control bg-carbon-surface2 px-3 py-1.5 text-start font-mono text-xs text-carbon-text glim-field-focus"
+              className="w-80 max-w-full rounded-control bg-stone-surface2 px-3 py-1.5 text-start font-mono text-xs text-stone-text glim-field-focus"
             />
             <Button label={t("common.copy")} labelKey="common.copy" glyph={<IconCopy />} onClick={() => void copy(address)} />
           </SettingRow>
@@ -288,7 +288,7 @@ export function ApiTokensCard({ hueIndex, passwordSet }: { hueIndex?: number; pa
             readOnly
             aria-label={t("api.newTokenTitle")}
             wrapperClassName="w-80 max-w-full"
-            className="rounded-control bg-carbon-surface2 px-3 py-1.5 font-mono text-sm text-carbon-text glim-field-focus"
+            className="rounded-control bg-stone-surface2 px-3 py-1.5 font-mono text-sm text-stone-text glim-field-focus"
           />
           <Button label={t("api.copyToken")} labelKey="common.copy" tone="subtle" onClick={() => void copy(fresh.key)} hueIndex={hueIndex} />
           <Button label={t("mcp.dismissKey")} labelKey="mcp.dismissKey" tone="accent" onClick={() => setFresh(null)} hueIndex={hueIndex} />
@@ -317,7 +317,7 @@ export function ApiTokensCard({ hueIndex, passwordSet }: { hueIndex?: number; pa
                       if (e.key === "Enter") void rename(k);
                       if (e.key === "Escape") setRenaming("");
                     }}
-                    className={`w-64 max-w-full rounded-control bg-carbon-surface2 px-3 py-1 text-sm text-carbon-text glim-field-focus${
+                    className={`w-64 max-w-full rounded-control bg-stone-surface2 px-3 py-1 text-sm text-stone-text glim-field-focus${
                       shake[`rename:${k.id}`] ? " glim-shake" : ""
                     }`}
                   />
@@ -449,7 +449,7 @@ export function ApiTokensCard({ hueIndex, passwordSet }: { hueIndex?: number; pa
                 onKeyDown={(e) => {
                   if (e.key === "Enter") void create();
                 }}
-                className="w-64 max-w-full rounded-control bg-carbon-surface2 px-3 py-1.5 text-sm text-carbon-text glim-field-focus"
+                className="w-64 max-w-full rounded-control bg-stone-surface2 px-3 py-1.5 text-sm text-stone-text glim-field-focus"
               />
             </SettingRow>
             <SettingRow label={t("mcp.allowStart")} hint={allowStartHint}>

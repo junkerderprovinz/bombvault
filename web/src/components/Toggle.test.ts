@@ -84,11 +84,11 @@ describe("Toggle", () => {
     expect(track(tree).props?.className).not.toContain("pointer-coarse:");
   });
 
-  it("slides the thumb between the off and on x-offsets", () => {
+  it("slides the thumb between the off and on x-offsets, 3px from either end", () => {
     const offThumb = track(Toggle({ checked: false, onChange: () => {}, label: "X" })).props?.children as ElementNode;
     const onThumb = track(Toggle({ checked: true, onChange: () => {}, label: "X" })).props?.children as ElementNode;
     expect(offThumb.props?.className).toContain("translate-x-[3px]");
-    expect(onThumb.props?.className).toContain("translate-x-[18px]");
+    expect(onThumb.props?.className).toContain("translate-x-[19px]");
   });
 
   it("propagates disabled to the underlying control", () => {

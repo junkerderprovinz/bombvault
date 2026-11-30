@@ -39,9 +39,9 @@ function KeepLine() {
   const { t } = useT();
   const [before, after] = t("entry.list.keep").split("{location}");
   return (
-    <p className="text-xs text-carbon-textMuted">
+    <p className="text-xs text-stone-textMuted">
       {before}
-      <Link to="/storage" className="underline hover:text-carbon-text">
+      <Link to="/storage" className="underline hover:text-stone-text">
         {t("entry.list.keepLink")}
       </Link>
       {after}
@@ -151,7 +151,7 @@ export function BackupsTab({
               onChange={(id) => setView(id as View)}
             />
             {view === "dumps" && (
-              <span className="flex min-w-0 max-w-full flex-wrap items-center gap-2 text-xs text-carbon-textMuted">
+              <span className="flex min-w-0 max-w-full flex-wrap items-center gap-2 text-xs text-stone-textMuted">
                 {t("source.label")}
                 <SourceToggle source={dumpSource} onChange={setDumpSource} domain="containers" inline />
               </span>
@@ -160,7 +160,7 @@ export function BackupsTab({
         )}
 
         <div hidden={view !== "backups"} className="flex flex-col gap-4">
-          {loading && <p className="text-sm text-carbon-textMuted">{t("common.loadingBackups")}</p>}
+          {loading && <p className="text-sm text-stone-textMuted">{t("common.loadingBackups")}</p>}
           {error !== null && <p className="text-sm text-statusFail">{error || t("common.loadBackupsFailed")}</p>}
           {/* A ZFS entry says this in its window, which opens on the nearest backup. */}
           {wanted && detail.kind !== "zfs" && places.length > 0 && pending.length === 0 && (
@@ -175,7 +175,7 @@ export function BackupsTab({
             (container && isGone(item) ? (
               <RecreateButton name={container.name} source="local" t={t} />
             ) : (
-              <p className="text-sm text-carbon-textMuted">
+              <p className="text-sm text-stone-textMuted">
                 {container && item.lastBackup > 0
                   ? dataOutsideHost(newestBackup?.error)
                     ? tLtr(t, "snapshots.outsideHostHint")

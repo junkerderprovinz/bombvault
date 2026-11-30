@@ -80,7 +80,7 @@ function WayCard({
     >
       <span
         className={`flex h-11 w-11 flex-none items-center justify-center rounded-control [&_svg]:h-5 [&_svg]:w-5 ${
-          on ? "bg-carbon-surface text-accentText" : "bg-accent text-accentContrast"
+          on ? "bg-stone-surface text-accentText" : "bg-accent text-accentContrast"
         }`}
       >
         {glyph}
@@ -102,15 +102,15 @@ function PlaceRow({ place }: { place: EmergencyPlace }) {
     <div data-testid="emergency-place" className="flex flex-col gap-1 py-3 first:pt-0 last:pb-0">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <div className="flex min-w-0 flex-1 basis-48 flex-col">
-          <span className="text-sm font-semibold text-carbon-text wrap-anywhere">{name}</span>
+          <span className="text-sm font-semibold text-stone-text wrap-anywhere">{name}</span>
           {name !== place.location && (
-            <span dir="ltr" className="font-mono text-start text-xs text-carbon-textMuted wrap-anywhere">
+            <span dir="ltr" className="font-mono text-start text-xs text-stone-textMuted wrap-anywhere">
               {place.location}
             </span>
           )}
         </div>
         {place.state === "readable" ? (
-          <span className="flex items-center gap-1.5 text-sm text-carbon-text">
+          <span className="flex items-center gap-1.5 text-sm text-stone-text">
             <span aria-hidden="true" className="h-2 w-2 rounded-full bg-statusOkSolid" />
             {t(PLACE_LABEL.readable)}
           </span>
@@ -118,7 +118,7 @@ function PlaceRow({ place }: { place: EmergencyPlace }) {
           <Badge tone={place.state === "wrong-key" ? "fail" : "warn"}>{t(PLACE_LABEL[place.state])}</Badge>
         )}
       </div>
-      {advice && <p className="text-xs leading-relaxed text-carbon-textMuted wrap-break-word">{advice}</p>}
+      {advice && <p className="text-xs leading-relaxed text-stone-textMuted wrap-break-word">{advice}</p>}
     </div>
   );
 }
@@ -309,13 +309,13 @@ export function EmergencyAccess({
         ) : (
           <Note tone={readable > 0 ? "ok" : "warn"}>{count}</Note>
         )}
-        <p className="text-xs leading-relaxed text-carbon-textMuted">
+        <p className="text-xs leading-relaxed text-stone-textMuted">
           {!inUse && <>{t("emergency.notSaved")} </>}
           <TimeLeft expiresAt={session.expiresAt} onEnd={() => void ended()} />
         </p>
         {inUse && !taken && <Note tone="neutral">{t("emergency.code.adopt-same-key")}</Note>}
         {session.kit.server && (
-          <p data-testid="emergency-kit" className="text-sm text-carbon-text">
+          <p data-testid="emergency-kit" className="text-sm text-stone-text">
             {(session.kit.writtenAt ? t("emergency.kitOf") : t("emergency.kitOfUndated"))
               .replace("{server}", () => session.kit.server ?? "")
               .replace("{when}", () => formatRecent(session.kit.writtenAt ?? 0, lang))}
@@ -342,7 +342,7 @@ export function EmergencyAccess({
 
         <Section title={t("storage.title")}>
           {session.places.length === 0 ? (
-            <p className="text-sm text-carbon-textMuted">{t("emergency.noPlaces")}</p>
+            <p className="text-sm text-stone-textMuted">{t("emergency.noPlaces")}</p>
           ) : (
             <Rows>
               {session.places.map((place) => (
@@ -351,7 +351,7 @@ export function EmergencyAccess({
             </Rows>
           )}
           {readable > 0 && (
-            <p className="text-xs text-carbon-textMuted">{t(session.encrypted ? "recovery.encEncrypted" : "recovery.encPlain")}</p>
+            <p className="text-xs text-stone-textMuted">{t(session.encrypted ? "recovery.encEncrypted" : "recovery.encPlain")}</p>
           )}
         </Section>
 
@@ -380,7 +380,7 @@ export function EmergencyAccess({
 
         {kitCarries && (taken || needsSignIn || signInsSaved) && (
           <Section title={t("emergency.signIns")}>
-            <p className="text-sm text-carbon-text">{t("emergency.signInsText")}</p>
+            <p className="text-sm text-stone-text">{t("emergency.signInsText")}</p>
             <div className="flex flex-wrap items-center gap-3">
               <Button
                 label={t("emergency.signInsSave")}
@@ -393,7 +393,7 @@ export function EmergencyAccess({
               {signInsSaved && <span className="text-sm text-statusOk">{t("emergency.signInsSaved")}</span>}
             </div>
             {!signInsSaved && (session.replaces.cloudSignIn || session.replaces.rcloneConfig) && (
-              <p className="text-xs text-carbon-textMuted">
+              <p className="text-xs text-stone-textMuted">
                 {t("emergency.signInsReplaces").replace("{list}", () => replacedText(t, lang, session.replaces))}
               </p>
             )}
@@ -480,7 +480,7 @@ export function EmergencyAccess({
     <>
       <EmergencyScene />
       {emergency?.backupKey === "locked" && <Note tone="fail">{t("emergency.code.backup-key-locked")}</Note>}
-      <p className="text-sm text-carbon-text">{t("emergency.waysIntro")}</p>
+      <p className="text-sm text-stone-text">{t("emergency.waysIntro")}</p>
       <div role="radiogroup" aria-label={t("emergency.access")} className="grid gap-3 sm:grid-cols-2">
         <WayCard
           on={way === "kit"}
@@ -513,7 +513,7 @@ export function EmergencyAccess({
           <KitPicker name={kitName} busy={busy && sealed === null} onPick={(text, name) => void readKit(text, name)} />
           {sealed !== null && (
             <Section title={t("emergency.way.kit")}>
-              <p className="text-sm text-carbon-text">{t("emergency.code.kit-sealed")}</p>
+              <p className="text-sm text-stone-text">{t("emergency.code.kit-sealed")}</p>
               <KitIdentityField inputRef={identity} onEnter={() => void openSealed()} />
             </Section>
           )}
@@ -557,7 +557,7 @@ export function EmergencyAccess({
                 onChange={(v) => setSettings((prev) => (prev ? { ...prev, [name]: v } : prev))}
               />
             ))}
-            <h4 className="pt-1 text-xs font-semibold text-carbon-textSub">{t("emergency.offsite")}</h4>
+            <h4 className="pt-1 text-xs font-semibold text-stone-textSub">{t("emergency.offsite")}</h4>
             <Rows>
               {SECTION_OFFSITE.map(([name, label]) => (
                 <SettingRow key={name} label={t(label)} htmlFor={`emergency-offsite-${name}`}>
@@ -573,7 +573,7 @@ export function EmergencyAccess({
                 </SettingRow>
               ))}
             </Rows>
-            <h4 className="flex items-center gap-1.5 pt-1 text-xs font-semibold text-carbon-textSub">
+            <h4 className="flex items-center gap-1.5 pt-1 text-xs font-semibold text-stone-textSub">
               {t("recovery.cloudCreds")}
               <InfoBubble tip={t("recovery.cloudCredsHint")} />
             </h4>
@@ -586,7 +586,7 @@ export function EmergencyAccess({
             </Rows>
           </Section>
         ) : (
-          <p className="text-sm text-carbon-textMuted">{t("dashboard.checking")}</p>
+          <p className="text-sm text-stone-textMuted">{t("dashboard.checking")}</p>
         ))}
 
       {footer &&

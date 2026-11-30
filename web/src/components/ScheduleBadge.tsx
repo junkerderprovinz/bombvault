@@ -72,7 +72,7 @@ export function ScheduleRow({
   const status = enabled === false ? "off" : scheduleStatus(schedule);
   return (
     <div className="flex items-center gap-3 flex-wrap">
-      <span className="text-xs text-carbon-textMuted">{t("settings.schedule")}:</span>
+      <span className="text-xs text-stone-textMuted">{t("settings.schedule")}:</span>
       <ScheduleBadge
         status={status}
         label={status === "off" ? t("jobs.notScheduled") : cadenceLabel(schedule, t)}

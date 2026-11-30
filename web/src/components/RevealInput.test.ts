@@ -113,7 +113,7 @@ describe("RevealInput", () => {
     });
     const btn = findOne(tree, "button");
     const cls = btn.props.className as string;
-    expect(cls).toContain("text-carbon-textMuted");
+    expect(cls).toContain("text-stone-textMuted");
     expect(cls).not.toContain("accent");
   });
 
@@ -125,7 +125,7 @@ describe("RevealInput", () => {
       hideLabel: "Hide value",
       value: "",
       onChange: noop,
-      className: "px-3 py-1.5 bg-carbon-surface2",
+      className: "px-3 py-1.5 bg-stone-surface2",
     });
     const input = findOne(tree, "input");
     const cls = input.props.className as string;
@@ -137,7 +137,7 @@ describe("RevealInput", () => {
     expect(cls).not.toMatch(/(?:^|\s)pe-8!/);
     expect(cls).toContain("w-full");
     // The caller's own classes pass through.
-    expect(cls).toContain("bg-carbon-surface2");
+    expect(cls).toContain("bg-stone-surface2");
   });
 
   it("positions the eye with rtl-gated physical offsets, not end-2", () => {

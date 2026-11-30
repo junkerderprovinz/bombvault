@@ -46,7 +46,7 @@ export function NameRow({
         spellCheck={false}
         autoComplete="off"
         placeholder={defaultName}
-        className="w-[18rem] max-w-full rounded-control bg-carbon-surface2 text-carbon-text text-sm px-3 py-1.5 glim-field-focus"
+        className="w-[18rem] max-w-full rounded-control bg-stone-surface2 text-stone-text text-sm px-3 py-1.5 glim-field-focus"
       />
     </FieldRow>
   );

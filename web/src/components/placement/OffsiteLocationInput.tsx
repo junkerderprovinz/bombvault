@@ -146,7 +146,7 @@ export function OffsiteLocationInput({
               className="glim-tile-raise"
             />
           </div>
-          <span className="text-xs text-carbon-textMuted">{t("offsite.primary.follows").replace("{name}", () => following)}</span>
+          <span className="text-xs text-stone-textMuted">{t("offsite.primary.follows").replace("{name}", () => following)}</span>
         </>
       ) : (
         <div className="flex items-center gap-2">

@@ -219,7 +219,7 @@ describe("plans per section", () => {
     const plans = card("schedules.plans");
     expect(within(plans).getByText(en["schedules.plansRuleAll"])).toBeTruthy();
     fireEvent.click(within(plans).getAllByRole("button", { name: en["exceptions.add"] })[0]);
-    fireEvent.click(await screen.findByRole("option", { name: en["nav.zfs"] }));
+    fireEvent.click(await screen.findByRole("menuitem", { name: en["nav.zfs"] }));
     await waitFor(() => expect(putBodies.at(-1)?.zfsSchedule).toBe("weekly Sun 04:00"), SAVED);
   });
 

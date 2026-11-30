@@ -15,7 +15,7 @@ export function emphasize(text: string, token: string, what: string): ReactNode 
   return parts.map((part, i) => (
     <Fragment key={i}>
       {part}
-      {i < parts.length - 1 && <strong className="font-medium text-carbon-text">{what}</strong>}
+      {i < parts.length - 1 && <strong className="font-medium text-stone-text">{what}</strong>}
     </Fragment>
   ));
 }
@@ -90,7 +90,7 @@ export function PairingSteps({ t, hues }: { t: T; hues: [number, number, number]
               <div data-step-frame className="glim-pic mx-auto w-full max-w-[280px]">
                 <StepPicture step={(i + 1) as 1 | 2 | 3} t={t} />
               </div>
-              <p className="text-carbon-textMuted wrap-break-word hyphens-auto">{s.body}</p>
+              <p className="text-stone-textMuted wrap-break-word hyphens-auto">{s.body}</p>
             </div>
           </StepCard>
         ))}

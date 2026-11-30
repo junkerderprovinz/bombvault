@@ -3,7 +3,7 @@
 //
 // Icon-only is derived from what the element renders (at least one child
 // element and no text in its subtree), not from a prop, so
-// `<Badge shape="square"><IconTrash /></Badge>` counts whether or not anyone
+// `<Badge size="icon"><IconTrash /></Badge>` counts whether or not anyone
 // said so.
 //
 // The tooltip is `tip`, which routes a Badge through IconTipButton and a
@@ -39,8 +39,8 @@ import {
 
 const RULE_ID = "icon-badge-needs-tooltip";
 
-/** The two Badge shapes that are an icon silhouette rather than a text chip. */
-const ICON_SHAPES = new Set(["square", "circle"]);
+/** The two Badge forms that are an icon silhouette rather than a text chip. */
+const ICON_FORMS = new Set(["square", "circle"]);
 
 /** Components that carry their own tooltip and satisfy the convention. */
 const SELF_EXPLAINING = new Set(["InfoBubble", "IconTipButton", "Tooltip"]);
@@ -102,10 +102,10 @@ export default {
           if (!isBadge) return;
           // A Badge in a text-chip silhouette that happens to hold a glyph (a
           // "✓ Proven" pill whose tick is an element) is not an icon badge.
-          const shape = attrStringValue(node, "shape");
-          if (shape !== undefined && !ICON_SHAPES.has(shape)) return;
-          // A non-interactive glyph chip with no shape stated is a decoration.
-          if (shape === undefined && !isInteractive(node)) return;
+          const form = attrStringValue(node, "form");
+          if (form !== undefined && !ICON_FORMS.has(form)) return;
+          // A non-interactive glyph chip with no form stated is a decoration.
+          if (form === undefined && !isInteractive(node)) return;
         }
 
         if (hasException(context, opening, RULE_ID)) return;

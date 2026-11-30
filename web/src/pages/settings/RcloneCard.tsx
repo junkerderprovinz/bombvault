@@ -58,7 +58,7 @@ export function RcloneCard({
           a paste box on top taught every new user that a config file is the
           normal way in. */}
       <div className="flex flex-col gap-2">
-        <div className="flex items-center gap-1.5 text-xs font-semibold text-carbon-textSub uppercase tracking-widest">
+        <div className="flex items-center gap-1.5 text-xs font-semibold text-stone-textSub uppercase tracking-widest">
           {t("rcloneRemote.heading")}
           <InfoBubble tip={t("rcloneRemote.hint")} />
         </div>
@@ -68,7 +68,7 @@ export function RcloneCard({
       <Rows>
         {remotes.length > 0 && (
           <SettingRow label={t("rclone.configured")}>
-            <span dir="ltr" className="font-mono text-sm text-carbon-text text-start">
+            <span dir="ltr" className="font-mono text-sm text-stone-text text-start">
               {remotes.join(", ")}
             </span>
           </SettingRow>
@@ -94,7 +94,7 @@ export function RcloneCard({
             aria-label={t("rclone.paste")}
             placeholder={"[b2]\ntype = b2\naccount = ...\nkey = ..."}
             dir="ltr"
-            className="rounded-control bg-carbon-surface2 text-carbon-text text-xs font-mono px-3 py-2 glim-field-focus text-start"
+            className="rounded-control bg-stone-surface2 text-stone-text text-xs font-mono px-3 py-2 glim-field-focus text-start"
           />
           <Button
             key={shake || 0}

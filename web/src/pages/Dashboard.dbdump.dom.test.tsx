@@ -104,7 +104,7 @@ describe("the run history", () => {
     // The folder path sits in its own isolate, so the sentence is the parent.
     const kept = screen.getByText(/pg\.old/).closest("span[class]");
     expect(kept?.textContent).toContain(en["runReason.dbimportKeptOld"]);
-    expect(kept?.className).toContain("text-carbon-textMuted");
+    expect(kept?.className).toContain("text-stone-textMuted");
   });
 
   it("gives the kind room for the longest label instead of cutting it short", async () => {

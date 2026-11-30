@@ -21,14 +21,14 @@ import { IconAdd, IconCheck, IconPencil, IconTrash } from "../Sidebar";
 import { SelectField } from "../SelectField";
 import { Rows, SettingRow } from "../storage/rows";
 
-const FIELD = "w-full rounded-control bg-carbon-surface2 px-3 py-1.5 text-sm text-carbon-text glim-field-focus";
+const FIELD = "w-full rounded-control bg-stone-surface2 px-3 py-1.5 text-sm text-stone-text glim-field-focus";
 
 /** HostSnapDetail is what the server said, folded away under the sentence. */
 export function HostSnapDetail({ detail }: { detail?: string }) {
   const { t } = useT();
   if (!detail) return null;
   return (
-    <details className="text-xs text-carbon-textMuted">
+    <details className="text-xs text-stone-textMuted">
       <summary className="cursor-pointer">{t("hostSnap.detail")}</summary>
       <pre dir="ltr" className="mt-1 whitespace-pre-wrap wrap-anywhere font-mono">{detail}</pre>
     </details>
@@ -314,13 +314,13 @@ export function BusyWindow({
         </>
       }
     >
-      <p className="text-sm text-carbon-textSub">{t("hostSnap.busy.text").replace("{name}", () => full)}</p>
+      <p className="text-sm text-stone-textSub">{t("hostSnap.busy.text").replace("{name}", () => full)}</p>
       {mounts !== null && mounts.length === 0 && <Note>{t("hostSnap.busy.none")}</Note>}
       {mounts !== null && mounts.length > 0 && (
         <ul className="flex flex-col gap-1.5 text-xs">
           {mounts.map((m) => (
             <li key={`${m.pid}:${m.path}`} className="flex flex-col gap-0.5">
-              <span className="flex items-center gap-1.5 text-carbon-text">
+              <span className="flex items-center gap-1.5 text-stone-text">
                 {m.code === "ok" && <IconCheck />}
                 <span className="wrap-anywhere">{mountLine(m, t)}</span>
               </span>

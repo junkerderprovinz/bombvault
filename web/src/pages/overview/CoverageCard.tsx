@@ -62,21 +62,21 @@ export function CoverageCard({
   return (
     <Card title={t("coverage.title")} hint={t("overview.coverage.hint")} hueIndex={hueIndex}>
       {loading ? (
-        <p className="text-sm text-carbon-textSub">{t("folder.loading")}</p>
+        <p className="text-sm text-stone-textSub">{t("folder.loading")}</p>
       ) : failed ? (
         <p className="text-sm text-statusFail">{t("coverage.loadFailed")}</p>
       ) : (
         <div className="flex flex-col gap-2">
-          <p className="flex items-center gap-1.5 text-base font-semibold tabular-nums text-carbon-text">
+          <p className="flex items-center gap-1.5 text-base font-semibold tabular-nums text-stone-text">
             {t("coverage.ratio").replace("{protected}", String(tally.ok)).replace("{total}", String(tally.total))}
             <InfoBubble tip={t("overview.coverage.counted")} />
           </p>
-          {nothingLeftOut && <p className="text-sm text-carbon-textSub">{t("coverage.allProtected")}</p>}
+          {nothingLeftOut && <p className="text-sm text-stone-textSub">{t("coverage.allProtected")}</p>}
           <ul className="flex flex-col gap-1">
             {rows.map((r) => (
               <li key={r.domain + ":" + r.name} className="flex flex-wrap items-baseline gap-x-2">
-                <span className="min-w-0 text-sm text-carbon-text wrap-anywhere">{r.name}</span>
-                <span className="inline-flex items-center gap-1 text-xs text-carbon-textSub">
+                <span className="min-w-0 text-sm text-stone-text wrap-anywhere">{r.name}</span>
+                <span className="inline-flex items-center gap-1 text-xs text-stone-textSub">
                   {t(reasonKey[r.reason] ?? "coverage.reason.noSchedule")}
                   {r.code && <InfoBubble tip={skippedTip(r.code)} />}
                 </span>
@@ -87,8 +87,8 @@ export function CoverageCard({
             ))}
             {tally.declined.map((item) => (
               <li key={`${item.kind}:${item.key}`} data-testid="coverage-declined" className="flex flex-wrap items-baseline gap-x-2">
-                <span className="min-w-0 text-sm text-carbon-text wrap-anywhere">{entryName(item, t)}</span>
-                <span className="text-xs text-carbon-textSub">{t("coverage.reason.declined")}</span>
+                <span className="min-w-0 text-sm text-stone-text wrap-anywhere">{entryName(item, t)}</span>
+                <span className="text-xs text-stone-textSub">{t("coverage.reason.declined")}</span>
               </li>
             ))}
           </ul>

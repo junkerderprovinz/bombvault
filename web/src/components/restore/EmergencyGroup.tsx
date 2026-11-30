@@ -176,11 +176,11 @@ export function EmergencyGroup({
     setNotice(null);
   }
 
-  if (active === null) return <p className="text-sm text-carbon-textMuted">{t("dashboard.checking")}</p>;
+  if (active === null) return <p className="text-sm text-stone-textMuted">{t("dashboard.checking")}</p>;
   if (!active) {
     return (
       <Section title={t("emergency.way.group")}>
-        <p className="text-sm text-carbon-text">{t("emergency.group.noGroup")}</p>
+        <p className="text-sm text-stone-text">{t("emergency.group.noGroup")}</p>
         {onPairing && (
           <div>
             <Button label={t("emergency.group.toPairing")} labelKey={null} glyph={<IconLink />} tone="accent" onClick={onPairing} />
@@ -193,16 +193,16 @@ export function EmergencyGroup({
   if (!chosen) {
     return (
       <Section title={t("emergency.group.deposits")}>
-        {loading && <p className="text-sm text-carbon-textMuted">{t("emergency.group.asking")}</p>}
+        {loading && <p className="text-sm text-stone-textMuted">{t("emergency.group.asking")}</p>}
         {loadError && <Note tone="fail">{loadError}</Note>}
-        {deposits !== null && !loading && deposits.length === 0 && <p className="text-sm text-carbon-text">{t("emergency.group.none")}</p>}
+        {deposits !== null && !loading && deposits.length === 0 && <p className="text-sm text-stone-text">{t("emergency.group.none")}</p>}
         {deposits !== null && deposits.length > 0 && (
           <Rows>
             {deposits.map((d) => (
               <div key={`${d.memberId}:${d.ownerId}`} data-testid="emergency-deposit" className="flex flex-wrap items-center gap-3 py-3 first:pt-0 last:pb-0">
                 <div className="flex min-w-0 flex-1 basis-48 flex-col">
-                  <span className="text-sm font-semibold text-carbon-text wrap-anywhere">{d.ownerName}</span>
-                  <span className="text-xs text-carbon-textMuted wrap-anywhere">
+                  <span className="text-sm font-semibold text-stone-text wrap-anywhere">{d.ownerName}</span>
+                  <span className="text-xs text-stone-textMuted wrap-anywhere">
                     {t("emergency.group.deposit")
                       .replace("{keeper}", () => d.memberName)
                       .replace("{when}", () => formatRecent(Math.floor(Date.parse(d.updatedAt) / 1000), lang))}
@@ -223,7 +223,7 @@ export function EmergencyGroup({
           </Rows>
         )}
         {silent.length > 0 && (
-          <p className="text-xs leading-relaxed text-carbon-textMuted">
+          <p className="text-xs leading-relaxed text-stone-textMuted">
             {t("emergency.group.silent").replace("{list}", () => new Intl.ListFormat(lang, { type: "conjunction" }).format(silent))}
           </p>
         )}
@@ -244,7 +244,7 @@ export function EmergencyGroup({
 
   return (
     <Section title={t("emergency.way.group")}>
-      <p className="text-sm text-carbon-text">{named("emergency.group.chosen")}</p>
+      <p className="text-sm text-stone-text">{named("emergency.group.chosen")}</p>
       {waiting && (
         <Note tone="neutral">
           <span role="status">{named("emergency.group.waiting")}</span>
@@ -276,7 +276,7 @@ export function EmergencyGroup({
           onKeyDown={(e) => {
             if (e.key === "Enter" && complete && !busy) void send(asked === null);
           }}
-          className={`w-72 max-w-full ${EMERGENCY_FIELD} tracking-widest disabled:opacity-60`}
+          className={`w-72 max-w-full ${EMERGENCY_FIELD} tracking-widest disabled:text-off`}
         />
       </SettingRow>
 

@@ -51,14 +51,14 @@ function hostOf(url: string): string {
 
 function Fact({ glyph, text }: { glyph: ReactNode; text: ReactNode }) {
   return (
-    <p className="flex items-start gap-2 text-sm text-carbon-textSub">
-      <span className="text-carbon-textMuted">{glyph}</span>
+    <p className="flex items-start gap-2 text-sm text-stone-textSub">
+      <span className="text-stone-textMuted">{glyph}</span>
       <span className="min-w-0">{text}</span>
     </p>
   );
 }
 
-const strong = (text: string) => <strong className="font-semibold text-carbon-text">{text} </strong>;
+const strong = (text: string) => <strong className="font-semibold text-stone-text">{text} </strong>;
 
 export function RelayCard({
   group,
@@ -186,12 +186,12 @@ export function RelayCard({
         autoComplete="off"
         placeholder={placeholder}
         dir="ltr"
-        className="w-72 max-w-full rounded-control bg-carbon-surface2 text-carbon-text text-sm font-mono px-3 py-1.5 text-start glim-field-focus"
+        className="w-72 max-w-full rounded-control bg-stone-surface2 text-stone-text text-sm font-mono px-3 py-1.5 text-start glim-field-focus"
       />
       </SettingRow>
       {urlError && <p className="text-caption text-statusFail">{urlError}</p>}
       {!urlError && PLAINTEXT_RELAY.test(url.trim()) && (
-        <p className="rounded-card bg-statusWarnBgSoft px-3 py-2.5 text-sm leading-relaxed text-carbon-text">
+        <p className="rounded-card bg-statusWarnBgSoft px-3 py-2.5 text-sm leading-relaxed text-stone-text">
           {t("relay.plaintextWarning")}
         </p>
       )}
@@ -206,7 +206,7 @@ export function RelayCard({
       hint={t("relay.hint")}
       hueIndex={hueIndex}
     >
-      <p data-testid="relay-steps" className="text-sm text-carbon-text">
+      <p data-testid="relay-steps" className="text-sm text-stone-text">
         {t("relay.lead")}
       </p>
 
@@ -247,13 +247,13 @@ export function RelayCard({
             }
           />
           {form === "off" && (
-            <p data-testid="no-relay-phone" className="rounded-card bg-statusWarnBgSoft px-3 py-2.5 text-sm leading-relaxed text-carbon-text">
+            <p data-testid="no-relay-phone" className="rounded-card bg-statusWarnBgSoft px-3 py-2.5 text-sm leading-relaxed text-stone-text">
               {t("relay.offNote")}
             </p>
           )}
           {form === "own" && (
             <div className="flex flex-col gap-3.5" data-testid="own-relay">
-              <ol className="flex flex-col gap-2.5 text-sm text-carbon-textSub">
+              <ol className="flex flex-col gap-2.5 text-sm text-stone-textSub">
                 {OWN_STEPS.map((key, i) => (
                   <li key={key} className="flex items-start gap-2.5">
                     <span className="glim-num mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-pill bg-accent text-dense font-semibold text-accentContrast">
@@ -274,7 +274,7 @@ export function RelayCard({
                   checked={relay.serve}
                   onChange={(v) => void save({ serve: v })}
                 />
-                {relay.serve && <p className="mt-1 text-xs text-carbon-textMuted">{t("relay.serveClients", relay.serveClients)}</p>}
+                {relay.serve && <p className="mt-1 text-xs text-stone-textMuted">{t("relay.serveClients", relay.serveClients)}</p>}
               </div>
               <Fact
                 glyph={<FactGlyph kind="shield" />}

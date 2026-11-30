@@ -36,7 +36,7 @@ export function statusDotClass(status: string): string {
     case "deferred":
       return "bg-statusWarnSolid";
     default:
-      return "bg-carbon-surface3";
+      return "bg-stone-surface3";
   }
 }
 
@@ -82,13 +82,13 @@ export function RecentRunsList({
   }, [name, domain, refreshKey]);
 
   if (loading) {
-    return <p className="py-2 text-caption text-carbon-textMuted">{t("common.loadingBackups")}</p>;
+    return <p className="py-2 text-caption text-stone-textMuted">{t("common.loadingBackups")}</p>;
   }
   if (runs.length === 0) return null;
 
   return (
-    <div className="py-2 border-b border-carbon-border flex flex-col gap-1">
-      <p className="text-caption uppercase tracking-wide text-carbon-textMuted">
+    <div className="py-2 border-b border-stone-border flex flex-col gap-1">
+      <p className="text-caption uppercase tracking-wide text-stone-textMuted">
         {t("run.recentTitle")}
       </p>
       {runs.map((run) => {
@@ -97,7 +97,7 @@ export function RecentRunsList({
           <>
             <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${statusDotClass(run.status)}`} />
             {/* On a phone the range breaks at the arrow, never inside a time. */}
-            <span className="text-carbon-textSub whitespace-nowrap max-md:whitespace-normal">
+            <span className="text-stone-textSub whitespace-nowrap max-md:whitespace-normal">
               <span className="whitespace-nowrap">{formatTs(run.startedAt)}</span>
               {run.finishedAt != null && (
                 <>
@@ -107,16 +107,16 @@ export function RecentRunsList({
                 </>
               )}
             </span>
-            {dur && <span className="text-carbon-textMuted whitespace-nowrap">({dur})</span>}
-            {run.kind === "import" && <span className="text-carbon-textMuted">{runKindLabel(t, run.kind)}</span>}
+            {dur && <span className="text-stone-textMuted whitespace-nowrap">({dur})</span>}
+            {run.kind === "import" && <span className="text-stone-textMuted">{runKindLabel(t, run.kind)}</span>}
             {/* The grey dot alone reads as a failure. */}
-            {run.status === "cancelled" && <span className="text-carbon-textMuted">{t("run.statusCancelled")}</span>}
+            {run.status === "cancelled" && <span className="text-stone-textMuted">{t("run.statusCancelled")}</span>}
             {run.status === "deferred" && <span className="text-statusWarn">{t("run.statusDeferred")}</span>}
           </>
         );
         const badge = <RunAnomalyBadge findings={byRunId.get(run.id)} t={t} />;
         const slow = run.bottleneck && (
-          <p className="ps-3.5 text-caption text-carbon-textSub">{bottleneckText(run.bottleneck, t)}</p>
+          <p className="ps-3.5 text-caption text-stone-textSub">{bottleneckText(run.bottleneck, t)}</p>
         );
         return (
           <div key={run.id} className="flex flex-col gap-0.5">

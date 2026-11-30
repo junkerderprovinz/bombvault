@@ -70,7 +70,7 @@ const navActive =
 // once the rail sits on the right; `rtl:` negates it. The `!` wins over the base
 // rule whatever order Tailwind emits them in.
 const navInactive =
-  "text-(--sidebar-text) hover:bg-hover hover:text-carbon-text motion-safe:hover:translate-x-0.5 motion-safe:hover:rtl:-translate-x-0.5!";
+  "text-(--sidebar-text) hover:bg-hover hover:text-stone-text motion-safe:hover:translate-x-0.5 motion-safe:hover:rtl:-translate-x-0.5!";
 
 // railVars places a row in the rail: its rainbow hue, and its turn and first
 // direction in the shock that runs down the rail when the logo goes off.
@@ -221,8 +221,8 @@ export function Sidebar({ settings, authEnabled }: SidebarProps) {
     // cutting off the bottom group with Settings.
     <aside
       data-testid="desktop-sidebar"
-      className={`flex flex-col ${railNarrow ? "w-(--rail-narrow)" : "w-56"} shrink-0 h-full overflow-x-hidden overflow-y-auto rounded-card bg-carbon-sidebar ${hold.phase === "gone" ? "glim-rail-quake" : ""}`}
-      style={{ scrollbarWidth: "thin", scrollbarColor: "var(--carbon-border) transparent" }}
+      className={`flex flex-col ${railNarrow ? "w-(--rail-narrow)" : "w-56"} shrink-0 h-full overflow-x-hidden overflow-y-auto rounded-card bg-stone-sidebar ${hold.phase === "gone" ? "glim-rail-quake" : ""}`}
+      style={{ scrollbarWidth: "thin", scrollbarColor: "var(--stone-border) transparent" }}
     >
       {/* A button rather than a link, so a click and a long press can be told
           apart. */}
@@ -249,7 +249,7 @@ export function Sidebar({ settings, authEnabled }: SidebarProps) {
         {(railLabels || railReactive) && (
           <span
             aria-hidden={railReactive || undefined}
-            className={`text-carbon-text font-bold text-xl tracking-tight leading-none whitespace-nowrap ${
+            className={`text-stone-text font-bold text-xl tracking-tight leading-none whitespace-nowrap ${
               railReactive ? "glim-label-reactive" : ""
             }`}
           >

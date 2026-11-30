@@ -73,9 +73,9 @@ export function AnomalyRow({
         <Badge tone={anomalySeverityTone(a.severity)} size="small">
           {t(ANOMALY_SEVERITY_LABEL[a.severity])}
         </Badge>
-        <span className="min-w-0 text-sm text-carbon-text wrap-anywhere">{anomalySentence(a, t, lang)}</span>
-        <span className="text-xs text-carbon-textSub">{relativeTime(t, a.lastSeenAt)}</span>
-        {a.occurrences > 1 && <span className="text-xs text-carbon-textSub">{t("anomaly.occurrences", a.occurrences)}</span>}
+        <span className="min-w-0 text-sm text-stone-text wrap-anywhere">{anomalySentence(a, t, lang)}</span>
+        <span className="text-xs text-stone-textSub">{relativeTime(t, a.lastSeenAt)}</span>
+        {a.occurrences > 1 && <span className="text-xs text-stone-textSub">{t("anomaly.occurrences", a.occurrences)}</span>}
         {a.severity === "critical" && a.recoveredAt > 0 && (
           <span className="inline-flex items-center gap-1">
             <Badge tone="muted" size="small">{t("anomaly.recovered")}</Badge>
@@ -87,7 +87,7 @@ export function AnomalyRow({
       {a.retentionHeld && <p className="text-xs text-statusWarn">{t("anomaly.retentionPaused")}</p>}
 
       {a.lastGood && (
-        <p className="flex flex-wrap items-baseline gap-x-2 text-xs text-carbon-textSub">
+        <p className="flex flex-wrap items-baseline gap-x-2 text-xs text-stone-textSub">
           <span>{t("anomaly.lastGood").replace("{date}", when(a.lastGood.at))}</span>
           {restorePath && (
             <Link to={restorePath} className="text-accentText hover:underline">

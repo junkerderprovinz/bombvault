@@ -103,7 +103,7 @@ function AddressCard({ hueIndex }: { hueIndex: number }) {
             onKeyDown={(e) => {
               if (e.key === "Enter") void save();
             }}
-            className="w-80 max-w-full rounded-control bg-carbon-surface2 px-3 py-1.5 text-start text-sm text-carbon-text glim-field-focus"
+            className="w-80 max-w-full rounded-control bg-stone-surface2 px-3 py-1.5 text-start text-sm text-stone-text glim-field-focus"
           />
         </SettingRow>
       </Rows>

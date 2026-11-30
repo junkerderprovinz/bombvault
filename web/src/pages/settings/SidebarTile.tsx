@@ -45,12 +45,12 @@ export function PageLinkCard({
   return (
     <Card hueIndex={hueIndex}>
       <div data-search-card={label} className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <span className="flex h-(--btn-h) w-(--btn-h) shrink-0 items-center justify-center rounded-control bg-carbon-surface2 text-accentText">
+        <span className="flex h-(--btn-h) w-(--btn-h) shrink-0 items-center justify-center rounded-control bg-stone-surface2 text-accentText">
           {glyph}
         </span>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="text-sm font-semibold text-carbon-text">{label}</span>
-          <span className="text-xs text-carbon-textMuted wrap-break-word">{sub}</span>
+          <span className="text-sm font-semibold text-stone-text">{label}</span>
+          <span className="text-xs text-stone-textMuted wrap-break-word">{sub}</span>
         </div>
         {/* The page may be out of the sidebar, and then this is the way to it
             that What's new marks. */}
@@ -71,9 +71,9 @@ export function PageSentence({ text, page, to }: { text: TranslationKey; page: T
   const { t } = useT();
   const [before, after = ""] = t(text).split("{page}");
   return (
-    <p className="text-xs text-carbon-textMuted">
+    <p className="text-xs text-stone-textMuted">
       {before}
-      <Link to={to} className="underline decoration-carbon-border underline-offset-[3px] hover:text-carbon-text">
+      <Link to={to} className="underline decoration-stone-border underline-offset-[3px] hover:text-stone-text">
         {t(page)}
       </Link>
       {after}

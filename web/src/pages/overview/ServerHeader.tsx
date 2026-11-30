@@ -28,7 +28,7 @@ export function ServerHeader({ t, name, logo }: { t: T; name: string; logo: Reac
         />
       </span>
       {logo}
-      <span className="min-w-0 truncate text-lg font-semibold tracking-tight text-carbon-text">{name}</span>
+      <span className="min-w-0 truncate text-lg font-semibold tracking-tight text-stone-text">{name}</span>
     </div>
   );
 }

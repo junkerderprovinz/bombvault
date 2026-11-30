@@ -9,7 +9,7 @@ import { COFFEE_WIDGET } from "../lib/donate";
 // donor pays without leaving the app. The widget keeps BMAC's look and every
 // payment BMAC offers there, card and wallet included.
 //
-// AboutCard mounts it only while it is open, so nothing from BMAC loads before
+// The About card mounts it only while it is open, so nothing from BMAC loads before
 // somebody asks for it.
 
 export function CoffeeDialog({ onClose }: { onClose: () => void }) {
@@ -41,7 +41,7 @@ export function CoffeeDialog({ onClose }: { onClose: () => void }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="coffee-title"
-        className="glim-modal-card relative flex h-[calc(100vh-7rem)] w-full max-w-lg flex-col rounded-card bg-carbon-surface shadow-2xl"
+        className="glim-modal-card relative flex h-[calc(100vh-7rem)] w-full max-w-lg flex-col rounded-card bg-overlay shadow-(--elevation-modal)"
       >
         <div className="flex items-start justify-between gap-4 px-5 py-4">
           <h2 id="coffee-title" className="flex items-center">
@@ -50,9 +50,9 @@ export function CoffeeDialog({ onClose }: { onClose: () => void }) {
         </div>
 
         <div className="flex min-h-0 flex-1 flex-col gap-4 px-5 pb-5">
-          <p className="text-sm text-carbon-text">{t("about.donateAppeal")}</p>
-          <p className="text-sm text-carbon-textSub">{t("about.coffeeIntro")}</p>
-          <div className="flex min-h-0 flex-1 rounded-card bg-carbon-surface2 p-2">
+          <p className="text-sm text-stone-text">{t("about.donateAppeal")}</p>
+          <p className="text-sm text-stone-textSub">{t("about.coffeeIntro")}</p>
+          <div className="flex min-h-0 flex-1 rounded-card bg-stone-surface2 p-2">
             {/* White behind the frame so the first paint is not a dark hole on
                 the dark theme; BMAC's page is light either way. */}
             <iframe

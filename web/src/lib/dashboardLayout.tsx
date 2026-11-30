@@ -335,7 +335,7 @@ function EyeOffIcon() {
   return (
     <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" className="block">
       <path d="M2 8s2.4-4 6-4 6 4 6 4-2.4 4-6 4-6-4-6-4Z" />
-      <circle cx="8" cy="8" r="1.6" fill="var(--carbon-surface2, transparent)" />
+      <circle cx="8" cy="8" r="1.6" fill="var(--stone-surface2, transparent)" />
       <rect x="0.5" y="7.2" width="15" height="1.6" rx="0.8" transform="rotate(45 8 8)" />
     </svg>
   );
@@ -345,14 +345,14 @@ function ColumnsIcon() {
   return (
     <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" className="block">
       <rect x="2" y="2.5" width="12" height="11" rx="1.5" />
-      <rect x="7.35" y="3.3" width="1.3" height="9.4" rx="0.65" fill="var(--carbon-surface2, transparent)" />
+      <rect x="7.35" y="3.3" width="1.3" height="9.4" rx="0.65" fill="var(--stone-surface2, transparent)" />
     </svg>
   );
 }
 
 const iconBtn =
-  "glim-btn-bare rounded-pill p-1 text-carbon-textSub " +
-  "disabled:opacity-40 disabled:pointer-events-none motion-safe:transition-colors";
+  "glim-btn-bare rounded-pill p-1 text-stone-textSub " +
+  "disabled:text-off disabled:pointer-events-none motion-safe:transition-colors";
 
 // The share of the row a card takes, as its width button names it.
 const SPAN_FRACTION: Record<Exclude<CardSpan, 6>, string> = { 2: "⅓", 3: "½", 4: "⅔" };
@@ -407,16 +407,16 @@ export function CustomizableBlock({
       data-block-id={id}
       className="flex min-h-0 flex-1 flex-col rounded-card"
     >
-      <div className="mb-4 flex flex-none items-center gap-2 rounded-card bg-carbon-surface2 px-2 py-1.5">
+      <div className="mb-4 flex flex-none items-center gap-2 rounded-card bg-stone-surface2 px-2 py-1.5">
         {/* The grip is for a pointer; the keyboard uses the arrows. */}
         <span
-          className="flex shrink-0 cursor-grab touch-none select-none text-carbon-textMuted active:cursor-grabbing"
+          className="flex shrink-0 cursor-grab touch-none select-none text-stone-textMuted active:cursor-grabbing"
           aria-hidden="true"
           onPointerDown={onGripPointerDown}
         >
           <IconGrip />
         </span>
-        <span className="min-w-0 flex-1 truncate text-xs font-semibold uppercase tracking-wider text-carbon-textSub">
+        <span className="min-w-0 flex-1 truncate text-xs font-semibold uppercase tracking-wider text-stone-textSub">
           {label}
         </span>
         <div className="flex shrink-0 items-center gap-1">

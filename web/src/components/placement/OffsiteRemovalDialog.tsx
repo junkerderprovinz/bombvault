@@ -13,7 +13,7 @@ function OnlyThere({ preview, domain }: { preview: RemovalPreview; domain: strin
   const { t } = useT();
   const local = useLocalName(domain);
   return (
-    <div className="flex flex-col gap-2 text-sm text-carbon-textSub">
+    <div className="flex flex-col gap-2 text-sm text-stone-textSub">
       <p>{t("offsiteRemoval.onlyThere")}</p>
       <ul className="list-disc ps-5">
         {preview.onlyThere.map((s) => (

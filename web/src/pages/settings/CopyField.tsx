@@ -15,13 +15,13 @@ export function CopyField({
   t: (key: TranslationKey) => string;
 }) {
   return (
-    <span className="flex max-w-full items-center gap-1.5 rounded-control bg-carbon-surface2 py-0.5 ps-3 pe-0.5">
+    <span className="flex max-w-full items-center gap-1.5 rounded-control bg-stone-surface2 py-0.5 ps-3 pe-0.5">
       <input
         readOnly
         value={value}
         aria-label={label}
         dir="ltr"
-        className="h-8 w-64 min-w-0 max-w-full truncate bg-transparent text-start font-mono text-xs text-carbon-text outline-none"
+        className="h-8 w-64 min-w-0 max-w-full truncate bg-transparent text-start font-mono text-xs text-stone-text outline-none"
       />
       <Button label={t("common.copy")} labelKey="common.copy" glyph={<IconCopy />} onClick={onCopy} />
     </span>

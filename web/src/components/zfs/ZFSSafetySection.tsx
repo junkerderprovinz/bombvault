@@ -72,7 +72,7 @@ export function ZFSSafetySection({
       <Rows as="ul" label={title}>
           {snapshots.map((snap) => (
             <li key={`${snap.dataset}@${snap.name}`} className="flex items-center gap-2 py-2 text-xs first:pt-0 last:pb-0">
-              <span dir="ltr" className="font-mono text-carbon-textSub text-start truncate max-md:whitespace-normal max-md:wrap-anywhere">
+              <span dir="ltr" className="font-mono text-stone-textSub text-start truncate max-md:whitespace-normal max-md:wrap-anywhere">
                 {t("zfs.safety.row")
                   .replace("{dataset}", `${snap.dataset}@${snap.name}`)
                   .replace("{age}", relativeTime(t, snap.createdAt))

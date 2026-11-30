@@ -235,7 +235,7 @@ describe("SelectionTree toggle save", () => {
     expect(screen.getByRole("treeitem", { name: /user\/appdata\/plex/ }).getAttribute("aria-checked")).toBe("mixed");
     const excludedChild = screen.getByRole("treeitem", { name: /transcoding/ });
     expect(excludedChild.getAttribute("aria-checked")).toBe("false");
-    expect(excludedChild.className).toContain("text-carbon-textMuted");
+    expect(excludedChild.className).toContain("text-stone-textMuted");
     expect(screen.getByRole("treeitem", { name: /library/ }).getAttribute("aria-checked")).toBe("true");
   });
 });
@@ -272,7 +272,7 @@ describe("SelectionTree remount", () => {
     expect(root.getAttribute("aria-checked")).toBe("mixed");
     const excludedChild = screen.getByRole("treeitem", { name: /transcoding/ });
     expect(excludedChild.getAttribute("aria-checked")).toBe("false");
-    expect(excludedChild.className).toContain("text-carbon-textMuted");
+    expect(excludedChild.className).toContain("text-stone-textMuted");
     expect(screen.getByRole("treeitem", { name: /library/ }).getAttribute("aria-checked")).toBe("true");
   });
 

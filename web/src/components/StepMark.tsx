@@ -4,7 +4,7 @@ import { IconCheck } from "./navGlyphs";
 const TONE: Record<StepState, string> = {
   done: "bg-statusOkBg text-statusOk",
   next: "bg-accent text-accentContrast",
-  open: "bg-carbon-surface2 text-carbon-textSub",
+  open: "bg-stone-surface2 text-stone-textSub",
 };
 
 /** StepMark is the number in front of a step. A finished step shows a tick,

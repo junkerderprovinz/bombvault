@@ -49,7 +49,7 @@ function renderInline(text: string, keyBase: string): ReactNode[] {
       }
     } else {
       nodes.push(
-        <strong key={`${keyBase}-b${i}`} className="font-semibold text-carbon-text">
+        <strong key={`${keyBase}-b${i}`} className="font-semibold text-stone-text">
           {m[3]}
         </strong>
       );
@@ -74,7 +74,7 @@ function renderMarkdown(md: string): ReactNode[] {
     const items = list;
     const k = key++;
     blocks.push(
-      <ul key={`ul${k}`} className="my-2 ms-5 list-disc space-y-1 text-sm leading-relaxed text-carbon-textSub">
+      <ul key={`ul${k}`} className="my-2 ms-5 list-disc space-y-1 text-sm leading-relaxed text-stone-textSub">
         {items.map((it, idx) => (
           <li key={idx}>{renderInline(it, `ul${k}-${idx}`)}</li>
         ))}
@@ -92,7 +92,7 @@ function renderMarkdown(md: string): ReactNode[] {
     // Horizontal rule: --- *** ___
     if (/^([-*_])\1{2,}$/.test(line)) {
       flushList();
-      blocks.push(<hr key={`hr${key++}`} className="my-4 border-carbon-border" />);
+      blocks.push(<hr key={`hr${key++}`} className="my-4 border-stone-border" />);
       continue;
     }
     // # and ## render large, deeper headings small.
@@ -102,13 +102,13 @@ function renderMarkdown(md: string): ReactNode[] {
       const k = key++;
       if (h[1].length <= 2) {
         blocks.push(
-          <h3 key={`h${k}`} className="mb-2 mt-4 text-base font-semibold text-carbon-text first:mt-0">
+          <h3 key={`h${k}`} className="mb-2 mt-4 text-base font-semibold text-stone-text first:mt-0">
             {renderInline(h[2], `h${k}`)}
           </h3>
         );
       } else {
         blocks.push(
-          <h4 key={`h${k}`} className="mb-1 mt-3 text-sm font-semibold text-carbon-textSub">
+          <h4 key={`h${k}`} className="mb-1 mt-3 text-sm font-semibold text-stone-textSub">
             {renderInline(h[2], `h${k}`)}
           </h4>
         );
@@ -123,7 +123,7 @@ function renderMarkdown(md: string): ReactNode[] {
     flushList();
     const k = key++;
     blocks.push(
-      <p key={`p${k}`} className="my-2 text-sm leading-relaxed text-carbon-textSub">
+      <p key={`p${k}`} className="my-2 text-sm leading-relaxed text-stone-textSub">
         {renderInline(line, `p${k}`)}
       </p>
     );
@@ -195,8 +195,8 @@ export function ReleaseNotes({ version }: { version: string | null }) {
 
   if (state === "loading") {
     return (
-      <div className="flex items-center gap-3 py-2 text-sm text-carbon-textSub">
-        <span className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-carbon-surface3 border-t-transparent" />
+      <div className="flex items-center gap-3 py-2 text-sm text-stone-textSub">
+        <span className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-stone-surface3 border-t-transparent" />
         {t("whatsnew.loading")}
       </div>
     );
@@ -204,7 +204,7 @@ export function ReleaseNotes({ version }: { version: string | null }) {
   if (state === "error") {
     return (
       <div className="flex flex-col items-start gap-3">
-        <p className="text-sm text-carbon-textSub">{t("whatsnew.loadFailed")}</p>
+        <p className="text-sm text-stone-textSub">{t("whatsnew.loadFailed")}</p>
         {version && (
           <Button
             label={t("whatsnew.retry")}

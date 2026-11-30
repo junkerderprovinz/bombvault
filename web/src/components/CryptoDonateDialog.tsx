@@ -73,7 +73,7 @@ export function CryptoDonateDialog({ onClose }: { onClose: () => void }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="cryptodonate-title"
-        className="glim-modal-card relative flex max-h-[85vh] w-full max-w-lg flex-col rounded-card bg-carbon-surface shadow-2xl"
+        className="glim-modal-card relative flex max-h-[85vh] w-full max-w-lg flex-col rounded-card bg-overlay shadow-(--elevation-modal)"
       >
         <div className="flex items-start justify-between gap-4 px-5 py-4">
           <h2 id="cryptodonate-title" className="flex items-center">
@@ -82,17 +82,17 @@ export function CryptoDonateDialog({ onClose }: { onClose: () => void }) {
         </div>
 
         <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 pb-5">
-          <p className="text-sm text-carbon-text">{t("about.donateAppeal")}</p>
-          <p className="text-sm text-carbon-textSub">{t("about.cryptoIntro")}</p>
+          <p className="text-sm text-stone-text">{t("about.donateAppeal")}</p>
+          <p className="text-sm text-stone-textSub">{t("about.cryptoIntro")}</p>
 
-          <div className="flex flex-col items-center gap-3 rounded-card bg-carbon-surface2 p-4">
+          <div className="flex flex-col items-center gap-3 rounded-card bg-stone-surface2 p-4">
             {/* Black on white in both themes, because wallet scanners refuse an
                 inverted code (see QRCode.tsx). The rounded corners only clip
                 the quiet zone, which is white. */}
             <QRCode value={network.address} size={224} className="rounded-card" />
             {/* Never shortened: a donor checks the address by eye before
                 sending to it. */}
-            <p dir="ltr" className="w-full break-all text-center font-mono text-xs text-carbon-text">
+            <p dir="ltr" className="w-full break-all text-center font-mono text-xs text-stone-text">
               {network.address}
             </p>
             {/* The chain switches right under the address it changes. The row
@@ -116,7 +116,7 @@ export function CryptoDonateDialog({ onClose }: { onClose: () => void }) {
                   className={`glim-hue rounded-pill px-3 py-1 text-xs font-medium transition-colors ${
                     n.id === network.id
                       ? "glim-active bg-accent text-accentContrast"
-                      : "bg-carbon-surface3 text-carbon-textSub hover:bg-hover hover:text-carbon-text"
+                      : "bg-stone-surface3 text-stone-textSub hover:bg-hover hover:text-stone-text"
                   }`}
                 >
                   {n.name}
@@ -162,7 +162,7 @@ export function CryptoDonateDialog({ onClose }: { onClose: () => void }) {
                 }${
                   c.id === coin.id
                     ? "glim-active bg-accent text-accentContrast transition-colors"
-                    : "glim-brand-tile bg-carbon-surface2 text-carbon-textSub"
+                    : "glim-brand-tile bg-stone-surface2 text-stone-textSub"
                 }`}
               >
                 {/* About half the tile. */}

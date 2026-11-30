@@ -97,16 +97,16 @@ export function RoleRequests({
   return (
     <>
       {shown.map(({ role, request }) => (
-        <div key={role} data-request={role} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-card bg-carbon-background p-3">
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-control bg-carbon-surface3 text-accentText">
+        <div key={role} data-request={role} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-card bg-stone-ground p-3">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-control bg-stone-surface3 text-accentText">
             {ROLES[role].glyph}
           </span>
           <div className="flex min-w-0 flex-[1_1_14rem] flex-col gap-0.5">
-            <span className="flex flex-wrap items-center gap-2 text-sm font-semibold text-carbon-text">
+            <span className="flex flex-wrap items-center gap-2 text-sm font-semibold text-stone-text">
               {t(ROLES[role].label)}
               {part === "asked" && <Badge tone="warn">{t("instances.request")}</Badge>}
             </span>
-            <span className="text-xs text-carbon-textMuted wrap-anywhere">
+            <span className="text-xs text-stone-textMuted wrap-anywhere">
               {part === "asked"
                 ? named(ASK_TEXT[role]).replace("{types}", () => sections(request))
                 : `${t("instances.grant.allowed").replace("{when}", () => relativeTime(t, unixOf(request.decidedAt)))} · ${sections(request)}`}

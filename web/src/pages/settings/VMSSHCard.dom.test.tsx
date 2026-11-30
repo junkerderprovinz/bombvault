@@ -64,7 +64,7 @@ it("reads as connected when SSH works and only libvirt is missing", async () => 
 it("turns the button green with Connected and a check when the link works", async () => {
   await runTest();
   const button = await screen.findByRole("button", { name: en["verdict.connected"] });
-  expect(button.className).toContain("bg-statusOkSolid");
+  expect(button.className).toContain("bg-statusOkWash");
   expect(button.querySelector(".glim-check-draw")).not.toBeNull();
   expect(button.className).not.toContain("glim-shake");
   expect(screen.queryByText(en["vm.ssh.testNoLibvirt"])).toBeNull();
@@ -74,7 +74,7 @@ it("turns the button red with Not connected and a cross, shakes it and gives the
   testAnswer = { ok: false, error: "Permission denied (publickey)" };
   await runTest();
   const button = await screen.findByRole("button", { name: en["verdict.notConnected"] });
-  expect(button.className).toContain("bg-statusFailSolid");
+  expect(button.className).toContain("bg-statusFailWash");
   expect(button.className).toContain("glim-shake");
   expect(button.querySelector(".glim-check-draw")).toBeNull();
   const { container, unmount } = render(<IconClose />);

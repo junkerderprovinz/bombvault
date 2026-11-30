@@ -59,7 +59,7 @@ const TILES: { severity: AnomalySeverity | null; label: TranslationKey; glyph: s
   { severity: null, label: "filter.all", glyph: "" },
   { severity: "critical", label: "anomaly.severity.critical", glyph: "text-statusFail" },
   { severity: "warning", label: "anomaly.tile.warning", glyph: "text-statusWarn" },
-  { severity: "info", label: "anomaly.tile.info", glyph: "text-carbon-textMuted" },
+  { severity: "info", label: "anomaly.tile.info", glyph: "text-stone-textMuted" },
 ];
 
 interface FindingList {
@@ -262,7 +262,7 @@ export function Anomalies() {
     <div className={PAGE_SHELL_RESPONSIVE}>
       <PageTitle>{t("anomaly.title")}</PageTitle>
       {settings && !settings.anomalyEnabled && (
-        <div className="flex flex-wrap items-center gap-3 rounded-card bg-accentSoft py-3 pe-3 ps-4 text-sm text-carbon-text">
+        <div className="flex flex-wrap items-center gap-3 rounded-card bg-accentSoft py-3 pe-3 ps-4 text-sm text-stone-text">
           <span className="flex-none text-accentText">
             <IconAnomalies />
           </span>
@@ -308,9 +308,9 @@ export function Anomalies() {
           {current.failed ? (
             <p className="text-sm text-statusWarn">{t("anomaly.loadFailed")}</p>
           ) : !current.loaded ? (
-            <p className="text-sm text-carbon-textSub">{t("dashboard.checking")}</p>
+            <p className="text-sm text-stone-textSub">{t("dashboard.checking")}</p>
           ) : shown.length === 0 ? (
-            <p className="px-2 py-9 text-center text-sm text-carbon-textMuted">{t(empty)}</p>
+            <p className="px-2 py-9 text-center text-sm text-stone-textMuted">{t(empty)}</p>
           ) : (
             <Rows as="ul">
               {shown.map((a, i) => {
@@ -430,7 +430,7 @@ function SeverityTiles({
     <div
       role="group"
       aria-label={t("anomaly.filter.severity")}
-      className="grid grid-cols-2 gap-2 rounded-card bg-carbon-surface p-3 md:grid-cols-4"
+      className="grid grid-cols-2 gap-2 rounded-card bg-stone-surface p-3 md:grid-cols-4"
     >
       {TILES.map(({ severity, label, glyph }, i) => {
         const on = severity ? !!chosen?.includes(severity) : !chosen;
@@ -443,7 +443,7 @@ function SeverityTiles({
             onClick={() => onChoose(severity)}
             style={hueVars(i) as CSSProperties}
             className={`glim-hue${severity ? "" : " glim-hue-icon"}${
-              on ? " glim-active bg-accent text-accentContrast" : " bg-carbon-surface2 text-carbon-text hover:bg-hover"
+              on ? " glim-active bg-accent text-accentContrast" : " bg-stone-surface2 text-stone-text hover:bg-hover"
             } grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2.5 rounded-card px-3 py-2 text-start`}
           >
             <span className={`row-span-2 [&>svg]:h-[22px] [&>svg]:w-[22px] ${on ? "" : glyph}`}>
@@ -463,9 +463,9 @@ function SeverityTiles({
 function SensitivityHint({ t }: { t: T }) {
   const [before, after] = t("anomaly.sensitivityWhere").split("{link}");
   return (
-    <p className="text-xs text-carbon-textMuted">
+    <p className="text-xs text-stone-textMuted">
       {before}
-      <Link to={SETTINGS_PATH} className="underline hover:text-carbon-text">
+      <Link to={SETTINGS_PATH} className="underline hover:text-stone-text">
         {t("nav.settings")} › {t("activityLog.typeVerify")}
       </Link>
       {after}

@@ -273,14 +273,14 @@ function EntryView({ kind, entryKey }: { kind: EntryKind; entryKey: string }) {
       <PageTitle>{t("backups.title")}</PageTitle>
       <Back />
       {status === "missing" ? (
-        <p className="text-sm text-carbon-textSub">{t("entry.missing")}</p>
+        <p className="text-sm text-stone-textSub">{t("entry.missing")}</p>
       ) : status === "failed" ? (
         <div className="flex flex-col items-start gap-2">
           <p className="text-sm text-statusWarn">{t("backups.loadFailed")}</p>
           <Button label={t("anomaly.retry")} labelKey="anomaly.retry" onClick={() => void reload()} />
         </div>
       ) : (
-        <p className="text-sm text-carbon-textSub">{t("dashboard.checking")}</p>
+        <p className="text-sm text-stone-textSub">{t("dashboard.checking")}</p>
       )}
     </>
   );
@@ -299,7 +299,7 @@ export function BackupEntryPage() {
         <>
           <PageTitle>{t("backups.title")}</PageTitle>
           <Back />
-          <p className="text-sm text-carbon-textSub">{t("entry.missing")}</p>
+          <p className="text-sm text-stone-textSub">{t("entry.missing")}</p>
         </>
       )}
     </div>

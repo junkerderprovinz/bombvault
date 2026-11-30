@@ -22,7 +22,7 @@ export function PairingPage() {
   return (
     <div id="pairing" className="flex scroll-mt-6 flex-col gap-10">
       {forEmergency && (
-        <div className="flex flex-wrap items-center gap-3 rounded-card bg-carbon-surface p-5 text-sm text-carbon-text">
+        <div className="flex flex-wrap items-center gap-3 rounded-card bg-stone-surface p-5 text-sm text-stone-text">
           <span className="min-w-0 flex-1 basis-56">{t("pairing.forEmergency")}</span>
           <Button
             label={t("pairing.backToEmergency")}

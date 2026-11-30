@@ -576,19 +576,19 @@ export function FoldersEditor({
   if (!open) return null;
 
   return (
-    <div className="rounded-card bg-carbon-background p-3 flex flex-col gap-2">
+    <div className="rounded-card bg-stone-ground p-3 flex flex-col gap-2">
       {/* A compose member's project folder is missing from this list, which
           would read as "nothing to back up". It is backed up once for the
           whole stack (issue #189), and this says so where someone would look
           for it. */}
       {stack !== "" && (
-        <p className="text-xs text-carbon-textSub">
+        <p className="text-xs text-stone-textSub">
           {t("folders.stackNote").replace("{stack}", stack)}
         </p>
       )}
-      {loading && <p className="text-xs text-carbon-textMuted">{t("common.loadingBackups")}</p>}
+      {loading && <p className="text-xs text-stone-textMuted">{t("common.loadingBackups")}</p>}
       {!loading && mounts.length === 0 && custom.length === 0 && (
-        <p className="text-xs text-carbon-textMuted">{t("folders.empty")}</p>
+        <p className="text-xs text-stone-textMuted">{t("folders.empty")}</p>
       )}
       {!loading && <ItemAnomalySettings item={anomaly} enabled={anomalyEnabled} t={t} />}
 

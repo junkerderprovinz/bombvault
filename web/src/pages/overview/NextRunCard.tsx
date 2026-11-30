@@ -100,16 +100,16 @@ export function NextRunCard({
     return (
       <section className="relative glim-notch-card glim-hue" style={hueVars(hueIndex ?? 0) as CSSProperties}>
         <MobileSectionLabel t={t} labelKey="dashboard.summaryNextBackup" />
-        <div className="flex items-center gap-2 rounded-card bg-carbon-surface p-4 pt-5">
+        <div className="flex items-center gap-2 rounded-card bg-stone-surface p-4 pt-5">
           {loading ? (
-            <p className="text-sm text-carbon-textMuted">{t("dashboard.checking")}</p>
+            <p className="text-sm text-stone-textMuted">{t("dashboard.checking")}</p>
           ) : at ? (
             <>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-base font-semibold tabular-nums text-carbon-text first-letter:uppercase">
+                <span className="block truncate text-base font-semibold tabular-nums text-stone-text first-letter:uppercase">
                   {formatRecent(Math.round(ms / 1000), lang)}
                 </span>
-                <span className="mt-0.5 block truncate text-xs text-carbon-textMuted">{scheduleDomainLabel(t, at.domain)}</span>
+                <span className="mt-0.5 block truncate text-xs text-stone-textMuted">{scheduleDomainLabel(t, at.domain)}</span>
               </span>
               {countdown && (
                 <span className="shrink-0 rounded-pill bg-accentSoft px-2 py-1 text-xs font-semibold text-accentText">
@@ -118,7 +118,7 @@ export function NextRunCard({
               )}
             </>
           ) : (
-            <p className="text-sm text-carbon-textMuted">{t("dashboard.rpoOff")}</p>
+            <p className="text-sm text-stone-textMuted">{t("dashboard.rpoOff")}</p>
           )}
         </div>
       </section>
@@ -128,9 +128,9 @@ export function NextRunCard({
   return (
     <SummaryCell label={t("dashboard.summaryNextBackup")}>
       {loading ? (
-        <span className="text-sm text-carbon-textMuted">{t("dashboard.checking")}</span>
+        <span className="text-sm text-stone-textMuted">{t("dashboard.checking")}</span>
       ) : (
-        <span className="text-sm text-carbon-text truncate min-w-0">
+        <span className="text-sm text-stone-text truncate min-w-0">
           {countdown || t("dashboard.rpoOff")}
         </span>
       )}

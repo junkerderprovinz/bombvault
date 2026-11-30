@@ -32,7 +32,7 @@ export function InfoBubble({ tip, onAccent = false }: { tip: string; onAccent?: 
         // mousedown.
         onClick={(e) => e.preventDefault()}
         className={`inline-flex h-[27px] w-[27px] flex-none cursor-help items-center justify-center rounded-pill p-1.5 -m-1.5 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring) ${
-          onAccent ? "text-current" : "text-carbon-textMuted opacity-80 hover:opacity-100 focus:opacity-100"
+          onAccent ? "text-current" : "text-stone-textMuted opacity-80 hover:opacity-100 focus:opacity-100"
         }`}
       >
         <svg viewBox="0 0 16 16" width="15" height="15" fill="none" aria-hidden="true">

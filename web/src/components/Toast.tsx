@@ -42,7 +42,7 @@ function roleFor(severity: ToastSeverity): "alert" | "status" {
 // a cutout.
 function ToastGlyph({ severity }: { severity: ToastSeverity }) {
   const className = `mt-0.5 shrink-0 ${SEVERITY_ICON_CLASS[severity]}`;
-  const cutout = "var(--carbon-surface, transparent)";
+  const cutout = "var(--stone-surface, transparent)";
   if (severity === "fail") {
     return (
       <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" className={className}>
@@ -97,7 +97,7 @@ export function ToastCard({
           onDismiss(id);
         }
       }}
-      className="glim-toast pointer-events-auto flex w-96 max-w-[calc(100vw-2rem)] items-start gap-2.5 rounded-card bg-carbon-surface px-3.5 py-3 text-carbon-text max-[600px]:w-full max-[600px]:max-w-none"
+      className="glim-toast pointer-events-auto flex w-96 max-w-[calc(100vw-2rem)] items-start gap-2.5 rounded-card bg-overlay px-3.5 py-3 text-stone-text max-[600px]:w-full max-[600px]:max-w-none"
     >
       <ToastGlyph severity={severity} />
       {/* The action stands under the message, so the message keeps the card's
@@ -129,7 +129,7 @@ export function ToastCard({
         type="button"
         onClick={() => onDismiss(id)}
         aria-label={dismissLabel}
-        className="glim-btn-bare -m-1 shrink-0 rounded-pill p-1 text-carbon-textMuted opacity-80 hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
+        className="glim-btn-bare -m-1 shrink-0 rounded-pill p-1 text-stone-textMuted opacity-80 hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
       >
         <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
           <rect x="6.8" y="2.5" width="2.4" height="11" rx="0.6" transform="rotate(45 8 8)" />

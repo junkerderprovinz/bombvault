@@ -33,7 +33,7 @@ router actually routes to.
   invisible to the tool. `no-status-color-on-control` found all four on its
   first run.
 * A grep also cannot tell a call site from a paragraph about a call site, and
-  the comment blocks in this codebase are longer than its code. `shape="square"`,
+  the comment blocks in this codebase are longer than its code. `form="square"`,
   `tone="fail"`, `size="icon"` and `rounded-full` each appear dozens of times
   inside prose explaining why some past round did or did not use them.
 * A violation arrives as a squiggle on the line being typed, which is the only
@@ -172,7 +172,7 @@ These are the shapes that made a first draft noisy, and are now pinned as
 
 Every rule reads only values it can *see* in the AST, and treats "cannot read
 it" as "not a violation". A prop written as a variable is therefore not
-checked: `<Badge shape="square" size={SOME_CONST}>` is skipped rather than
+checked: `<Badge size={SOME_CONST} tip={…}>` is skipped rather than
 guessed at. This costs nothing today — the only such constant,
 `OffsiteTargetsSection`'s `ROW_BADGE_SIZE`, is `"medium"` and is used solely on
 text badges — and the alternative (following identifiers across modules) would

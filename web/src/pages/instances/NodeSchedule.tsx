@@ -24,14 +24,14 @@ function NodeSchedule({
   const { t } = useT();
   return (
     <div data-testid="node-schedule" className="flex flex-col gap-2">
-      <span className="flex items-center gap-1.5 text-sm text-carbon-text">
+      <span className="flex items-center gap-1.5 text-sm text-stone-text">
         {t("nodes.when")}
         <InfoBubble tip={t("nodes.whenTip")} />
       </span>
       <div className="flex flex-wrap gap-x-5 gap-y-2">
         {NODE_SECTIONS.map((section) => (
           <div key={section} className="flex min-w-0 max-w-full flex-col items-start gap-1">
-            <span className="text-dense uppercase tracking-[.14em] text-carbon-textMuted">{t(`nav.${section}`)}</span>
+            <span className="text-dense uppercase tracking-[.14em] text-stone-textMuted">{t(`nav.${section}`)}</span>
             <PlanButton label={t(`nav.${section}`)} value={value[section]} onChange={(next) => onChange(section, next)} />
           </div>
         ))}

@@ -106,7 +106,7 @@ function SnapshotRow({
       )}
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="flex flex-wrap items-center gap-1.5">
-          <span dir="ltr" className="font-mono text-carbon-text wrap-anywhere">
+          <span dir="ltr" className="font-mono text-stone-text wrap-anywhere">
             {s.label}
           </span>
           {owner && (
@@ -125,9 +125,9 @@ function SnapshotRow({
             </Badge>
           )}
         </span>
-        <span className="text-carbon-textMuted">{facts(s, t)}</span>
+        <span className="text-stone-textMuted">{facts(s, t)}</span>
         {s.clones.length > 0 && (
-          <span className="text-carbon-textMuted wrap-anywhere">{t("hostSnap.clones").replace("{names}", () => s.clones.join(", "))}</span>
+          <span className="text-stone-textMuted wrap-anywhere">{t("hostSnap.clones").replace("{names}", () => s.clones.join(", "))}</span>
         )}
       </div>
       <span className="ms-auto flex shrink-0 items-center gap-1">
@@ -318,7 +318,7 @@ export function Snapshots() {
         <Card title={t("hostSnap.asleep.title")} hueIndex={nextHue()}>
           {asleep.length > 0 && (
             <div className="flex flex-wrap items-center gap-2">
-              <p className="min-w-0 flex-1 text-sm text-carbon-textSub">{t("hostSnap.asleep.text").replace("{pools}", () => names(asleep))}</p>
+              <p className="min-w-0 flex-1 text-sm text-stone-textSub">{t("hostSnap.asleep.text").replace("{pools}", () => names(asleep))}</p>
               <Button
                 label={t("hostSnap.asleep.read")}
                 labelKey="hostSnap.asleep.read"
@@ -387,7 +387,7 @@ export function Snapshots() {
                 const key = sourceKey(src.kind, src.fs, src.source);
                 return (
                   <li key={key} className="flex flex-wrap items-center gap-x-2 gap-y-1 py-2 text-xs first:pt-0 last:pb-0">
-                    <span dir="ltr" className="min-w-0 flex-1 font-mono text-carbon-text wrap-anywhere">
+                    <span dir="ltr" className="min-w-0 flex-1 font-mono text-stone-text wrap-anywhere">
                       {sourceLabel(src.kind, src.fs, src.source, t)}
                     </span>
                     {src.canCreate ? (
@@ -399,7 +399,7 @@ export function Snapshots() {
                         onClick={() => setOpen({ kind: "create", preset: key })}
                       />
                     ) : (
-                      <span className="text-carbon-textMuted">{t(codeKey(src.reason))}</span>
+                      <span className="text-stone-textMuted">{t(codeKey(src.reason))}</span>
                     )}
                   </li>
                 );
@@ -409,7 +409,7 @@ export function Snapshots() {
         );
       })}
       {(list?.hiddenSystem ?? 0) > 0 && (
-        <p className="text-xs text-carbon-textMuted">{t("hostSnap.hiddenSystem", list?.hiddenSystem ?? 0)}</p>
+        <p className="text-xs text-stone-textMuted">{t("hostSnap.hiddenSystem", list?.hiddenSystem ?? 0)}</p>
       )}
       {!explained && (
         <Note action={<Button label={t("common.gotIt")} labelKey="common.gotIt" tone="neutral" onClick={understood} />}>

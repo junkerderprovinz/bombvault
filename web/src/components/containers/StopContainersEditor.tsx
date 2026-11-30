@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { setStopContainers } from "../../lib/api";
 import type { Container } from "../../lib/api";
-import { DropdownListbox } from "../DropdownListbox";
+import { CheckList } from "../CheckList";
 import { useT } from "../../lib/i18n";
 import { Button } from "../Button";
 import { SelectDot } from "../backups/SelectMark";
@@ -29,7 +29,7 @@ export function StopContainersEditor({
 }) {
   const [selected, setSelected] = useState<Set<string>>(() => new Set(initial));
   const [pickerOpen, setPickerOpen] = useState(false);
-  // On the button, not its wrapper: DropdownListbox sizes the portalled panel
+  // On the button, not its wrapper: CheckList sizes the portalled panel
   // to what this ref measures, and the wrapper is a flex item that stretches
   // to the card's full width.
   const pickerRef = useRef<HTMLButtonElement>(null);
@@ -102,7 +102,7 @@ export function StopContainersEditor({
   const sortedSelected = [...selected].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
 
   return (
-    <div className="rounded-card bg-carbon-background p-3 flex flex-col gap-2">
+    <div className="rounded-card bg-stone-ground p-3 flex flex-col gap-2">
       {/* Neutral chrome: the hue marks controls that act, and this one holds
           a value. */}
       <div className="inline-block">
@@ -112,7 +112,7 @@ export function StopContainersEditor({
           aria-haspopup="listbox"
           aria-expanded={pickerOpen}
           onClick={() => setPickerOpen((v) => !v)}
-          className="flex items-center gap-2 w-64 max-w-full rounded-control bg-carbon-surface2 px-3 py-1.5 text-xs text-carbon-text hover:bg-hover transition-colors text-start"
+          className="flex items-center gap-2 w-64 max-w-full rounded-control bg-stone-surface2 px-3 py-1.5 text-xs text-stone-text hover:bg-hover transition-colors text-start"
         >
           <span className="min-w-0 flex-1 truncate">{t("stophook.title")}</span>
           <svg width="10" height="10" viewBox="0 0 12 12" fill="none" className={`shrink-0 transition-transform ${pickerOpen ? "rotate-90" : "rtl:rotate-180"}`}>
@@ -122,7 +122,7 @@ export function StopContainersEditor({
         {/* Portalled: the container card clips its overflow for the progress
             bar, which would cut a panel positioned inside it off at the
             card's bottom edge. */}
-        <DropdownListbox
+        <CheckList
           open={pickerOpen}
           onClose={() => setPickerOpen(false)}
           triggerRef={pickerRef}
@@ -131,7 +131,7 @@ export function StopContainersEditor({
         >
           <>
             {candidates.length === 0 && sortedSelected.length === 0 && (
-              <p className="px-3 py-2 text-xs text-carbon-textMuted">{t("stophook.noCandidates")}</p>
+              <p className="px-3 py-2 text-xs text-stone-textMuted">{t("stophook.noCandidates")}</p>
             )}
             {candidates.map((c) => {
               const checked = selected.has(c.name);
@@ -145,8 +145,8 @@ export function StopContainersEditor({
                   aria-selected={checked}
                   onClick={() => void toggle(c.name)}
                   disabled={!!rowBusy[c.name]}
-                  className={`flex items-center gap-2.5 w-full px-3 py-2 text-xs text-start transition-colors disabled:opacity-60 ${
-                    checked ? "bg-carbon-surface3 text-carbon-text" : "text-carbon-textSub hover:bg-hover hover:text-carbon-text"
+                  className={`flex items-center gap-2.5 w-full px-3 py-2 text-xs text-start transition-colors disabled:text-off ${
+                    checked ? "bg-stone-surface3 text-stone-text" : "text-stone-textSub hover:bg-hover hover:text-stone-text"
                   }${rowShake[c.name] ? " glim-shake" : ""}`}
                 >
                   <SelectDot checked={checked} />
@@ -164,7 +164,7 @@ export function StopContainersEditor({
                 aria-selected
                 onClick={() => void toggle(n)}
                 disabled={!!rowBusy[n]}
-                className={`flex items-center gap-2.5 w-full px-3 py-2 text-xs text-start text-carbon-textSub hover:bg-hover hover:text-carbon-text transition-colors disabled:opacity-60 ${rowShake[n] ? "glim-shake" : ""}`}
+                className={`flex items-center gap-2.5 w-full px-3 py-2 text-xs text-start text-stone-textSub hover:bg-hover hover:text-stone-text transition-colors disabled:text-off ${rowShake[n] ? "glim-shake" : ""}`}
               >
                 <SelectDot checked />
                 <span dir="ltr" className="min-w-0 flex-1 truncate font-mono text-start">{n}</span>
@@ -172,14 +172,14 @@ export function StopContainersEditor({
               </button>
             ))}
           </>
-        </DropdownListbox>
+        </CheckList>
       </div>
       {sortedSelected.length > 0 && (
         <div className="flex flex-wrap gap-1.5">
           {sortedSelected.map((n) => (
             <span
               key={`${n}-${rowShake[n] ?? 0}`}
-              className={`inline-flex items-center gap-1.5 rounded-pill bg-carbon-surface2 px-2 py-0.5 text-xs text-carbon-textSub ${rowShake[n] ? "glim-shake" : ""}`}
+              className={`inline-flex items-center gap-1.5 rounded-pill bg-stone-surface2 px-2 py-0.5 text-xs text-stone-textSub ${rowShake[n] ? "glim-shake" : ""}`}
             >
               {n}
               {/* A backup or an import passes over a name no container has, so

@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_ACCENT_PRESETS } from "../lib/accent";
 import { MIN_TEXT_CONTRAST, contrastRatio } from "../lib/contrast";
-import { oklabOf, srgbOf } from "../lib/oklab";
+import { oklabOf, srgbOf, stoneOf } from "../lib/oklab";
 
 const SRC = join(dirname(fileURLToPath(import.meta.url)), "..");
 const stylesheet = (path: string) => readFileSync(path, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
@@ -28,7 +28,8 @@ function block(selector: string, from = rules): Record<string, string> {
 }
 
 const GS_HOVER = block(":root,\n[data-theme],\n[data-rainbow] .glim-hue", gsRules);
-const GS_OLED_HOVER = block("[data-oled],\n[data-oled][data-rainbow] .glim-hue", gsRules)["--hover"];
+const GS_OLED = block("[data-oled],\n[data-oled][data-rainbow] .glim-hue", gsRules);
+const GS_OLED_HOVER = GS_OLED["--hover"];
 const lightness = (hover: string) => [...hover.matchAll(/oklab\(from var\(--accent\) ([\d.]+) /g)].map((m) => Number(m[1]));
 
 // GlimStone's lightness for the hover: light, dark and OLED.
@@ -51,7 +52,8 @@ describe("the hover", () => {
     expect(own["--hover"]).toBe(GS_HOVER["--hover"]);
     expect(STEP).toHaveLength(3);
     expect(STEP.every((l) => l > 0 && l < 1) && CHROMA > 0).toBe(true);
-    expect(Object.keys(own).filter((k) => k.startsWith("--hover"))).toEqual(["--hover-chroma", "--hover"]);
+    expect(own["--hover-raised"]).toBe(GS_HOVER["--hover-raised"]);
+    expect(Object.keys(own).filter((k) => k.startsWith("--hover"))).toEqual(["--hover-chroma", "--hover", "--hover-raised"]);
   });
 
   it("moves down with OLED, with or without data-theme", () => {
@@ -59,7 +61,7 @@ describe("the hover", () => {
       '[data-theme="dark"][data-oled],\n[data-theme="dark"][data-oled][data-rainbow] .glim-hue',
       ':root[data-oled]:not([data-theme]),\n  :root[data-oled]:not([data-theme])[data-rainbow] .glim-hue',
     ]) {
-      expect(block(selector)).toEqual({ "--hover": GS_OLED_HOVER });
+      expect(block(selector)).toEqual({ "--hover": GS_OLED_HOVER, "--hover-raised": GS_OLED["--hover-raised"] });
     }
   });
 
@@ -67,22 +69,23 @@ describe("the hover", () => {
     for (const selector of ["@theme", "[data-rainbow] .glim-hue"]) {
       const own = block(selector);
       expect(own["--color-hover"]).toBe("var(--hover)");
-      expect(Object.keys(own).filter((k) => k.startsWith("--color-hover"))).toEqual(["--color-hover"]);
     }
+    expect(block("@theme")["--color-hoverRaised"]).toBe("var(--hover-raised)");
   });
 
   it("keeps the text and the secondary text at 4.5:1 for every picked accent in every theme", () => {
+    // The text and the secondary text on the stone of each theme.
     const themes = [
-      { name: "light", side: 0, text: "#161616", sub: "#525252" },
-      { name: "dark", side: 1, text: "#f4f4f4", sub: "#c6c6c6" },
-      { name: "OLED", side: 2, text: "#f4f4f4", sub: "#c6c6c6" },
-    ];
+      { name: "light", side: 0, text: [0.2, 0.05, 0.009], sub: [0.43, 0.07, 0.011] },
+      { name: "dark", side: 1, text: [0.95, 0.03, 0.005], sub: [0.8, 0.05, 0.009] },
+      { name: "OLED", side: 2, text: [0.95, 0.03, 0.005], sub: [0.8, 0.05, 0.009] },
+    ] as const;
     const misses: string[] = [];
     for (const accent of [...DEFAULT_ACCENT_PRESETS, ...SWEEP]) {
       const [, a, b] = oklabOf(accent);
       for (const { name, side, text, sub } of themes) {
         const ground = srgbOf([STEP[side], a * CHROMA, b * CHROMA]);
-        for (const ink of [text, sub]) {
+        for (const ink of [stoneOf(accent, ...text), stoneOf(accent, ...sub)]) {
           const r = contrastRatio(ink, ground);
           if (r < MIN_TEXT_CONTRAST) misses.push(`${accent} ${ink} on ${name}: ${r.toFixed(2)}`);
         }
@@ -92,9 +95,10 @@ describe("the hover", () => {
   });
 });
 
-// The one hover ground, and the grounds that come from the accent, a rainbow
-// position, a brand tile or a state hue.
-const LIT = /var\(--(hover|accent[\w-]*|item-hue[\w-]*|tile|status-[\w-]+)\)/;
+// The one hover ground, its raised step for a control that rests on surface3,
+// a field's own hover step (rule 14), and the grounds that come from the
+// accent, a rainbow position, a brand tile or a state hue.
+const LIT = /var\(--(hover|hover-raised|field-hover|accent[\w-]*|item-hue[\w-]*|tile|status-[\w-]+)\)/;
 const SYSTEM = /^(Highlight|HighlightText|ButtonFace|ButtonText|Canvas|CanvasText|LinkText|GrayText|SelectedItem)$/;
 // A chip's dismiss control takes the pill's own ink, accent or neutral.
 const OWN_INK = new Set([".glim-btn-chip:hover:not(:disabled)"]);
@@ -149,7 +153,7 @@ describe("every hover", () => {
     const other = found.filter(
       ({ at, cls }) =>
         !/(^|:)disabled:/.test(cls) &&
-        !/hover:bg-(hover|accent[\w-]*|status\w*Hover|\[color-mix\(in_srgb,var\(--(status|accent)-[^\]]+\])$/.test(cls) &&
+        !/hover:bg-(hover|hoverRaised|accent[\w-]*|status\w*Hover|\[color-mix\(in_srgb,var\(--(status|accent)-[^\]]+\])$/.test(cls) &&
         !at.startsWith("components/backups/BulkBar.tsx:"),
     );
     expect(other.map(({ at, cls }) => `${at} ${cls}`)).toEqual([]);
@@ -164,13 +168,17 @@ describe("every hover", () => {
 describe("a button and a row under the pointer", () => {
   const source = (file: string) => readFileSync(join(SRC, file), "utf8");
 
-  it("take the same colour", () => {
+  it("take the same colour, and a neutral button on surface3 the raised step of it", () => {
     const grounds = rules
       .filter((r) => /^:is\(\.glim-btn-neutral, \.glim-btn-subtle\):not\(:disabled\):(hover|focus-visible)$/.test(r.selector))
       .map((r) => r.body.match(/background-color:\s*([^;]+);/)?.[1].trim());
     expect(grounds).toEqual(["var(--hover)", "var(--hover)"]);
+    const raised = rules
+      .filter((r) => /^\.glim-btn-neutral:not\(:disabled\):(hover|focus-visible)$/.test(r.selector))
+      .map((r) => r.body.match(/background-color:\s*([^;]+);/)?.[1].trim());
+    expect(raised).toEqual(["var(--hover-raised)", "var(--hover-raised)"]);
     const tones = source("components/Button.tsx").match(/neutral: "([^"]+)",\n\s*subtle: "([^"]+)"/);
-    expect(tones?.slice(1).map((c) => c.match(/hover:bg-[\w-]+/)?.[0])).toEqual(["hover:bg-hover", "hover:bg-hover"]);
+    expect(tones?.slice(1).map((c) => c.match(/hover:bg-[\w-]+/)?.[0])).toEqual(["hover:bg-hoverRaised", "hover:bg-hover"]);
     const row = source("pages/Restore.tsx").match(/data-new=\{newId\}\s*className="([^"]+)"/)?.[1];
     expect(row?.match(/hover:bg-[\w-]+/)?.[0]).toBe("hover:bg-hover");
   });

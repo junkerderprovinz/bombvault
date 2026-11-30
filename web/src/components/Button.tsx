@@ -43,29 +43,30 @@ export type ButtonTone = "accent" | "neutral" | "subtle" | "ok" | "danger" | "wa
  */
 export type ButtonVariant = "default" | "chip" | "icon";
 
-// ok, danger and warn put carbon-background ink on the solid status tokens: in
-// both themes the solid status values sit at the opposite lightness to the
-// background, so one ink reads on both. The filled tones hover by a colour
-// step toward the theme's text, and the surface tones take the hover a row
-// takes, with the glyph in the accent's tint (rules 21 and 40,
-// `.glim-btn-neutral` in index.css).
+// ok, danger and warn are a soft wash of their hue under the hue's own text,
+// a little deeper under the pointer, so a state button stays quieter than the
+// one accent fill. The accent hovers by a colour step toward the theme's text,
+// and the surface tones take the hover a row takes, with the glyph in the
+// accent's tint (rules 21 and 40, `.glim-btn-neutral` in index.css). The
+// neutral button rests on surface3, where the row's hover would sit within a
+// hair of the fill, so it hovers a step further.
 const TONE_CLASS: Record<ButtonTone, string> = {
   accent: "bg-accent text-accentContrast hover:bg-accentHover",
-  neutral: "glim-btn-neutral bg-carbon-surface3 text-carbon-text hover:bg-hover",
-  subtle: "glim-btn-subtle bg-carbon-surface2 text-carbon-text hover:bg-hover",
-  ok: "bg-statusOkSolid text-carbon-background hover:bg-statusOkHover",
-  danger: "bg-statusFailSolid text-carbon-background hover:bg-statusFailHover",
-  warn: "bg-statusWarnSolid text-carbon-background hover:bg-statusWarnHover",
+  neutral: "glim-btn-neutral bg-stone-surface3 text-stone-text hover:bg-hoverRaised",
+  subtle: "glim-btn-subtle bg-stone-surface2 text-stone-text hover:bg-hover",
+  ok: "bg-statusOkWash text-statusOk hover:bg-statusOkWashHover",
+  danger: "bg-statusFailWash text-statusFail hover:bg-statusFailWashHover",
+  warn: "bg-statusWarnWash text-statusWarn hover:bg-statusWarnWashHover",
 };
 
 // The text colour of each tone alone, for the (i) HintSlot lays over a button.
 const TONE_INK: Record<ButtonTone, string> = {
   accent: "text-accentContrast",
-  neutral: "text-carbon-text",
-  subtle: "text-carbon-text",
-  ok: "text-carbon-background",
-  danger: "text-carbon-background",
-  warn: "text-carbon-background",
+  neutral: "text-stone-text",
+  subtle: "text-stone-text",
+  ok: "text-statusOk",
+  danger: "text-statusFail",
+  warn: "text-statusWarn",
 };
 
 export function Button({

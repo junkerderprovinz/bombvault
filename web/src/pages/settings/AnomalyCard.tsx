@@ -8,7 +8,7 @@ import type { useT } from "../../lib/i18n";
 import { Card, ToggleRow } from "./shared";
 import { formatNumber } from "../../lib/numberFormat";
 
-const SELECT = "rounded-control bg-carbon-surface2 text-carbon-text text-sm px-3 py-1.5 glim-field-focus";
+const SELECT = "rounded-control bg-stone-surface2 text-stone-text text-sm px-3 py-1.5 glim-field-focus";
 
 type AnomalyFieldKey = "anomalyEnabled" | "anomalyRetentionHold" | "anomalySensitivity" | "anomalyNotifyMin";
 
@@ -98,7 +98,7 @@ export function AnomalyCard({
             pulseNonce={pulse?.anomalyRetentionHold}
           />
 
-          <div className="flex flex-col gap-1 text-xs text-carbon-textSub">
+          <div className="flex flex-col gap-1 text-xs text-stone-textSub">
             {backfill && backfill.slots > 0 && (
               <p>
                 {t("anomaly.settings.backfill")

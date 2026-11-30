@@ -70,14 +70,14 @@ function Row({
     <li
       data-testid={testid}
       data-new={newId}
-      className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-carbon-border py-3 first:border-t-0"
+      className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-stone-border py-3 first:border-t-0"
     >
       <span
         aria-hidden="true"
         className={`mt-1.5 h-2 w-2 flex-none self-start rounded-full ${tone === "fail" ? "bg-statusFailSolid" : "bg-statusWarnSolid"}`}
       />
       <div className="flex min-w-0 flex-1 basis-56 flex-col gap-0.5">
-        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-sm font-semibold text-carbon-text">{title}</div>
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-sm font-semibold text-stone-text">{title}</div>
         {children}
       </div>
       <div className="flex flex-wrap items-center gap-2 max-md:w-full max-md:ps-5 max-md:[&>*]:flex-1">{actions}</div>
@@ -86,7 +86,7 @@ function Row({
 }
 
 // On a phone a row keeps to one line of detail; the rest is a tap away on its page.
-const SUB = "text-sm text-carbon-textSub wrap-break-word max-md:truncate";
+const SUB = "text-sm text-stone-textSub wrap-break-word max-md:truncate";
 // The height a finger needs, for the actions of a row on a touch screen.
 const TOUCH = "pointer-coarse:[--btn-h:2.75rem]";
 // Two long labels or three actions share a phone's row only cut short, so
@@ -152,7 +152,7 @@ function FailedRunRow({
           ) : (
             <span className="min-w-0 wrap-anywhere">{name}</span>
           )}
-          {run.kind !== "backup" && <span className="font-normal text-carbon-textMuted">{runKindLabel(t, run.kind)}</span>}
+          {run.kind !== "backup" && <span className="font-normal text-stone-textMuted">{runKindLabel(t, run.kind)}</span>}
         </>
       }
       actions={
@@ -397,7 +397,7 @@ function CopyDecisionRow({ need }: { need: Need & { is: "copyDecision" } }) {
   return (
     <Row testid="need-copy-decision" tone="warn" title={title} actions={<CopyDecisionActions domain={need.domain} className={WRAPPING} />}>
       {/* Whole on a phone too: the row is where the decision is made. */}
-      <p className="text-sm text-carbon-textSub wrap-break-word">{body}</p>
+      <p className="text-sm text-stone-textSub wrap-break-word">{body}</p>
     </Row>
   );
 }
@@ -541,7 +541,7 @@ export function NeedsCard({
   return (
     <Card title={t("overview.needs.title")} hueIndex={hueIndex}>
       {needs.length === 0 ? (
-        <p className="text-sm text-carbon-textMuted">{t("overview.needs.none")}</p>
+        <p className="text-sm text-stone-textMuted">{t("overview.needs.none")}</p>
       ) : (
         <ul className="flex flex-col">
           {needs.map((need) => {

@@ -241,7 +241,7 @@ function RepositoryCard({
   return (
     <Card title={t("entry.settings.repository")} hueIndex={hueIndex}>
       <SettingRow label={t("placement.storedOn")} hint={t("entry.settings.storedOnHint")}>
-        <span className="text-sm text-carbon-textSub wrap-anywhere">{home}</span>
+        <span className="text-sm text-stone-textSub wrap-anywhere">{home}</span>
         <InfoBubble tip={view.locked ? lockHint(t, "home-fixed", home) : t("entry.settings.fromFirstBackup")} />
       </SettingRow>
     </Card>
@@ -250,7 +250,7 @@ function RepositoryCard({
 
 function NeedsDocker() {
   const { t } = useT();
-  return <p className="text-sm text-carbon-textSub">{t("entry.hostSilent.needsDocker")}</p>;
+  return <p className="text-sm text-stone-textSub">{t("entry.hostSilent.needsDocker")}</p>;
 }
 
 function ContainerCards({
@@ -396,7 +396,7 @@ function FilesCard({
     <Card title={t("files.path")} hueIndex={hueIndex}>
       <SettingRow label={set.name} note={set.path === "" ? t("files.noPath") : undefined}>
         {set.path !== "" && (
-          <span dir="ltr" className="font-mono text-xs text-carbon-textSub text-start wrap-anywhere">
+          <span dir="ltr" className="font-mono text-xs text-stone-textSub text-start wrap-anywhere">
             {hostMountRoot}/{set.path}
           </span>
         )}

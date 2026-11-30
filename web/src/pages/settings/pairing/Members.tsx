@@ -105,7 +105,7 @@ export function WaitingCard({
             ))}
           </Rows>
         )}
-        {there.length > 0 && <p className="text-sm text-carbon-textSub">{t("pairing.awaiting")}</p>}
+        {there.length > 0 && <p className="text-sm text-stone-textSub">{t("pairing.awaiting")}</p>}
         {ownKey && <SettingRow label={ownKey} hint={t("pairing.ownKeyTip")} />}
         {error && <p className="text-caption text-statusFail">{error}</p>}
       </div>
@@ -115,14 +115,14 @@ export function WaitingCard({
 
 function WaitRow({ text, seconds }: { text: string; seconds?: number }) {
   return (
-    <div data-testid="wait-row" className="flex items-center gap-3 rounded-card bg-carbon-surface px-5 py-4 text-carbon-textSub">
+    <div data-testid="wait-row" className="flex items-center gap-3 rounded-card bg-stone-surface px-5 py-4 text-stone-textSub">
       <span className="flex shrink-0 gap-1" aria-hidden="true">
         {[0, 1, 2].map((i) => (
           <span key={i} className="glim-wait-dot h-1.5 w-1.5 rounded-full bg-accentText" style={{ animationDelay: `${i * 200}ms` }} />
         ))}
       </span>
       <span className="text-sm">{text}</span>
-      {seconds !== undefined && <span className="ms-auto text-xs tabular-nums text-carbon-textMuted">{clock(seconds)}</span>}
+      {seconds !== undefined && <span className="ms-auto text-xs tabular-nums text-stone-textMuted">{clock(seconds)}</span>}
     </div>
   );
 }
@@ -231,7 +231,7 @@ export function MemberCards({
         )}
       </div>
       {moving.length > 0 && (
-        <p className="text-sm text-carbon-textSub">{t("pairing.oldPhrase").replace("{names}", () => listOf(lang, moving))}</p>
+        <p className="text-sm text-stone-textSub">{t("pairing.oldPhrase").replace("{names}", () => listOf(lang, moving))}</p>
       )}
       {older.length > 0 && (
         <p data-testid="older" className="text-sm text-statusWarn">
