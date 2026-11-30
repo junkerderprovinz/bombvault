@@ -1194,6 +1194,18 @@ describe("an empty group", () => {
     await click(within(screen.getByTestId("page-actions")).getByRole("button", { name: en["pairing.title"] }));
     expect(screen.getByTestId("where").textContent).toBe("/settings/pairing");
   });
+
+  it("adds a ZFS server beside the nodes while the ZFS section is on", async () => {
+    flags.zfsEnabled = true;
+    await renderPage();
+    await click(within(screen.getByTestId("page-actions")).getByRole("button", { name: en["zfs.replica.addServer"] }));
+    expect(screen.getByRole("dialog", { name: en["zfs.replica.addServer"] })).not.toBeNull();
+  });
+
+  it("offers no ZFS server while the ZFS section is off", async () => {
+    await renderPage();
+    expect(within(screen.getByTestId("page-actions")).queryByRole("button", { name: en["zfs.replica.addServer"] })).toBeNull();
+  });
 });
 
 describe("rows that belong to no instance", () => {

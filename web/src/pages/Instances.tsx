@@ -13,7 +13,8 @@ import { InfoBubble } from "../components/InfoBubble";
 import { PageAction, PageActions } from "../components/PageActions";
 import { PageTitle } from "../components/PageTitle";
 import { IconEye, IconInfo, IconKey, IconLink } from "../components/glyphs";
-import { IconAdd, IconReceiver } from "../components/navGlyphs";
+import { IconAdd, IconReceiver, IconZFS } from "../components/navGlyphs";
+import { AddReplicaServerDialog } from "../components/zfs/replica/AddReplicaServerDialog";
 import { useReplicaServers } from "../components/zfs/replica/replicaStore";
 import { getSettings } from "../lib/api";
 import type { DomainStatus, RoleSection, SelfRoles, Settings } from "../lib/api";
@@ -324,6 +325,7 @@ export function Instances() {
   const [serverOpen, setServerOpen] = useState(false);
   const [depositsOpen, setDepositsOpen] = useState(false);
   const [addingNode, setAddingNode] = useState(false);
+  const [addingZfs, setAddingZfs] = useState(false);
   const { hot, handlers } = useNetHover();
   const { nodes: ownNodes, reload: reloadNodes } = useNodes();
 
@@ -347,7 +349,7 @@ export function Instances() {
   );
   const sections = useMemo(() => (settings ? backedUpSections(settings) : []), [settings]);
   const state = useInstances(modules);
-  const { servers: zfsServers } = useReplicaServers();
+  const { servers: zfsServers, reload: reloadZfsServers } = useReplicaServers();
   const { instances, unplaced } = useMemo(() => buildInstances(state.data), [state.data]);
   // With all three modules off the page is the way into pairing and the home
   // of the nodes and ZFS servers. This instance's card stays while it has
@@ -485,11 +487,21 @@ export function Instances() {
       )}
       {depositsOpen && <KeyDepositWindow state={state} onClose={() => setDepositsOpen(false)} />}
       {addingNode && <AddNodeWindow onClose={() => setAddingNode(false)} onChanged={() => void reloadNodes()} />}
+      {addingZfs && (
+        <AddReplicaServerDialog
+          onClose={() => setAddingZfs(false)}
+          onSaved={() => {
+            setAddingZfs(false);
+            reloadZfsServers();
+          }}
+        />
+      )}
       {modules && !state.loading && (
         <PageActions>
           <span data-new="instances-add-node" data-new-way="add-node" className="flex">
             <PageAction label={t("nodes.add")} glyph={<IconAdd />} onClick={() => setAddingNode(true)} />
           </span>
+          {modules.zfs && <PageAction label={t("zfs.replica.addServer")} glyph={<IconZFS />} onClick={() => setAddingZfs(true)} />}
           <span data-new="instances-pair" className="flex">
             <PageAction primary label={t("pairing.title")} glyph={<IconLink />} onClick={() => navigate("/settings/pairing")} />
           </span>
