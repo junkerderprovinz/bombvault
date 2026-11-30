@@ -1216,7 +1216,7 @@
 
   /* Off-site replication's identity colour, Carbon blue-40, identical to
      internal/api/widget.html's `.offsite` rule (see --color-statusOffsite).
-     6.4:1 on the stone card and 7.6:1 on the ground. */
+     7.1:1 on the stone card and 8.1:1 on the ground. */
   --status-offsite-text:      #78a9ff;  /* blue-40 */
 
   --status-neutral-text:      #a8a8a8;
@@ -1322,7 +1322,7 @@
   --status-warn-bg-soft:      color-mix(in srgb, var(--status-warn-solid) 5%, transparent);
   --status-warn-solid:        oklch(0.56 0.14 52);
 
-  /* The off-site colour on light: 7.8:1 on the card and 7.1:1 on the
+  /* The off-site colour on light: 7.7:1 on the card and 7.3:1 on the
      ground, where the dark #78a9ff would be 2.4:1. */
   --status-offsite-text:      #0043ce;  /* blue-70 */
 

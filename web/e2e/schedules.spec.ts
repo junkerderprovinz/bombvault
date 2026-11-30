@@ -101,9 +101,9 @@ test("a section joins the exceptions from the Exception list", async ({ page }) 
   await add.scrollIntoViewIfNeeded();
   await scrollRest(page);
   await add.click();
-  const list = page.getByRole("listbox", { name: "Plans per section" });
-  await expect(list.getByRole("option")).toHaveText(["Containers", "Flash", "Folders", "ZFS", "Self-backup"]);
-  await list.getByRole("option", { name: "Flash" }).click();
+  const menu = page.getByRole("menu", { name: "Plans per section" });
+  await expect(menu.getByRole("menuitem")).toHaveText(["Containers", "Flash", "Folders", "ZFS", "Self-backup"]);
+  await menu.getByRole("menuitem", { name: "Flash" }).click();
   await expect(plans.getByRole("button", { name: /^Flash: weekly/i })).toBeVisible();
 });
 

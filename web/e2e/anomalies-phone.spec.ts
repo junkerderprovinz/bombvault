@@ -686,7 +686,7 @@ for (const theme of ["dark", "light"] as const) {
     await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
 
     const want = await resolved(page, {
-      surface: "var(--carbon-surface)",
+      surface: "var(--stone-surface)",
       failBg: "var(--status-fail-bg)",
       failInk: "var(--status-fail-text)",
       warnBg: "var(--status-warn-bg-strong)",

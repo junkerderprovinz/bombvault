@@ -511,7 +511,7 @@ for (const width of [390, 360, 320]) {
     test.skip(!MOBILE_PROJECTS.has(testInfo.project.name), "mobile-only: the wells run out of room below 48rem");
     await bootSeededPage(page, "de", width, "/settings/look");
 
-    const wells = page.locator('[role="tablist"].bg-carbon-surface3, [role="group"].bg-carbon-surface3');
+    const wells = page.locator('[role="tablist"].bg-stone-surface3, [role="group"].bg-stone-surface3');
     await expect(wells.first()).toBeVisible();
     await settle(page);
 

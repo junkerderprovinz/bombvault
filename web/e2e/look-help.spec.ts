@@ -119,7 +119,12 @@ function placed(card: Locator): Promise<Placed[]> {
       const mark = unit.querySelector(".glim-readme-btn-mark")!;
       const m = mark.getBoundingClientRect();
       const svg = [...mark.querySelectorAll("svg")].find((s) => getComputedStyle(s).display !== "none")!;
-      const shapes = [...svg.querySelectorAll("path, rect, circle")].map((s) => s.getBoundingClientRect());
+      // A glyph with a line drawing carries both drawings and hides one.
+      const shown = (s: Element) => {
+        const drawing = s.closest(".glim-glyph-filled, .glim-glyph-line");
+        return !drawing || getComputedStyle(drawing).display !== "none";
+      };
+      const shapes = [...svg.querySelectorAll("path, rect, circle")].filter(shown).map((s) => s.getBoundingClientRect());
       const left = Math.min(...shapes.map((r) => r.left));
       const right = Math.max(...shapes.map((r) => r.right));
       const top = Math.min(...shapes.map((r) => r.top));
