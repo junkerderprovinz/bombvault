@@ -2,7 +2,7 @@
 // The app's appearance card: OLED and the phone's own colour are the phone's,
 // so neither takes the look over from the server it follows. The Version card
 // names the store the app came from, or the release page.
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { componentText } from "@glimstone/core";
 import { GLIMSTONE_VERSION } from "../lib/glimstoneVersion";
@@ -11,6 +11,7 @@ import { setSystemAccent } from "../lib/accent";
 import { SettingsPage } from "./SettingsPage";
 import { following } from "./look";
 import { RELEASES } from "../lib/whatsNew";
+import { notesOf } from "./WhatsNewWindow";
 
 const APP = { version: "10.6.0", versionCode: 100600, android: "36", model: "Pixel 8", deviceName: "" };
 
@@ -53,6 +54,12 @@ const words = componentText("en");
 const card = (title: string) => within(screen.getByRole("heading", { name: new RegExp(`^${title}`) }).closest("section")!);
 
 describe("the Version and Components cards", () => {
+  // A full parallel run can take longer than a findBy waits to transform a
+  // notes chunk on its first import, so the tests pay for it here once.
+  beforeAll(async () => {
+    await Promise.all(["10.6.0", "10.7.0", RELEASES[0].version].map(notesOf));
+  }, 30_000);
+
   it.each([
     ["com.android.vending", "Google Play"],
     ["org.fdroid.fdroid", "F-Droid"],
