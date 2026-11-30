@@ -53,7 +53,7 @@ ZFS 数据集备份同样需要这种方式：主机只会在容器启动之后�
 对每个容器，BombVault 会自动选出要备份的绑定挂载和命名卷。符合下列任一条件的路径都会被选中（你随时可以在容器设置标签页的**备份文件夹**卡片里覆盖结果）：
 
 - **数据根片段匹配：** 绑定挂载的主机源包含某个 `DATA_ROOT_SEGMENTS` 片段，作为完整的路径组成部分（默认只有 `appdata`）。
-- **Docker 命名卷**始终会被包含，因为它们没有可以丢弃的对应物，也没有什么需要过滤，**但前提是卷的真实主机存储路径本身可以通过 Host Data 挂载访问到**，和 BombVault 备份的任何其他主机路径一样。Docker 默认的 local 卷驱动把卷存放在守护进程自己的数据根目录下（`/var/lib/docker/volumes/<name>/_data`，除非你自定义过。可用 `docker info -f '{{.DockerRootDir}}'` 检查），而通用的 `docker-compose.yml` 默认使用的、只覆盖单个目录的狭窄 Host Data 挂载并不涵盖它。无法访问的卷会被默默跳过，不是错误。要在通用主机上真正备份命名卷，请把 Host Data（和 `HOST_SOURCE_ROOT`）指向一个同时涵盖 Docker 数据根目录的共同上级目录。compose 文件里的 Host Data 注释解释了其中的取舍（Unraid 出于同样的原因，通过挂载整个 `/mnt` 绕开了这个问题，那是它自己通用的顶层约定）。
+- **Docker 命名卷**始终会被包含，因为它们没有可以丢弃的对应物，也没有什么需要过滤，**但前提是卷的真实主机存储路径本身可以通过 Host Data 挂载访问到**，和 BombVault 备份的任何其他主机路径一样。Docker 默认的 local 卷驱动把卷存放在守护进程自己的数据根目录下（`/var/lib/docker/volumes/<name>/_data`，除非你自定义过。可用 `docker info -f '{{.DockerRootDir}}'` 检查），而通用的 `docker-compose.yml` 默认使用的、只覆盖单个目录的狭窄 Host Data 挂载并不涵盖它。无法访问的卷会被默默跳过，不是错误。要在通用主机上真正备份命名卷，请把 Host Data（和 `HOST_SOURCE_ROOT`）指向一个同时涵盖 Docker 数据根目录的共同上级目录。compose 文件里的 Host Data 注释解释了其中的取舍。在大多数主机上（包括 Unraid），这个共同上级目录就是 `/`，因为 Unraid 的 `/mnt` 并不包含 `/var/lib/docker`。
 - **Docker Compose 项目目录：** 如果容器带有标准的 `com.docker.compose.project.working_dir` 标签（`docker compose up` 会自动设置），那个目录也会被加入，不论是否有绑定挂载匹配了数据根片段。
 - **`bombvault.data` 标签覆盖：** 在容器上设置标签 `bombvault.data=true`，会包含它所有的绑定挂载，适用于上面两种约定都没有涵盖的布局（例如单个 `/srv/plex/config` 绑定，且没有 Compose 项目）。除 `false` 之外的任何非空值都算作真。没有标签或 `bombvault.data=false` 不会改变任何东西。
 - **`bombvault.dbdump` 标签：** 在容器上设置 `bombvault.dbdump=false` 会关闭它的自动数据库转储（`0`、`no` 和 `off` 效果相同），也可以写出引擎名称（`postgres`、`mysql`、`mariadb`），来转储 BombVault 自己认不出的容器。这个标签优先于容器设置标签页上**数据库**卡片里的开关，在 Unraid 上应该用那张卡片来做。

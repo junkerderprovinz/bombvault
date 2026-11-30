@@ -119,7 +119,7 @@ services:
       - "3443:3443"
 ```
 
-Per salvare anche i volumi Docker con nome, monta una cartella che contenga sia i tuoi dati sia la radice dati di Docker (`docker info -f '{{.DockerRootDir}}'`, di solito `/var/lib/docker`), come il template Unraid monta tutto `/mnt`.
+Per salvare anche i volumi Docker con nome, monta una cartella che contenga sia i tuoi dati sia la radice dati di Docker (`docker info -f '{{.DockerRootDir}}'`, di solito `/var/lib/docker`) e imposta `HOST_SOURCE_ROOT` su di essa. Sulla maggior parte degli host, Unraid compreso, quella cartella è `/`.
 
 ## Aggiornare {#update}
 

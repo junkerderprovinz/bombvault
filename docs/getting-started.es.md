@@ -119,7 +119,7 @@ services:
       - "3443:3443"
 ```
 
-Para copiar también los volúmenes con nombre de Docker, monta una carpeta que contenga tanto tus datos como la raíz de datos de Docker (`docker info -f '{{.DockerRootDir}}'`, normalmente `/var/lib/docker`), como hace la plantilla de Unraid al montar todo `/mnt`.
+Para copiar también los volúmenes con nombre de Docker, monta una carpeta que contenga tanto tus datos como la raíz de datos de Docker (`docker info -f '{{.DockerRootDir}}'`, normalmente `/var/lib/docker`) y apunta `HOST_SOURCE_ROOT` a ella. En la mayoría de los hosts, Unraid incluido, esa carpeta es `/`.
 
 ## Actualizar {#update}
 

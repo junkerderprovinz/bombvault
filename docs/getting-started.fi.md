@@ -119,7 +119,7 @@ services:
       - "3443:3443"
 ```
 
-Varmuuskopioidaksesi myös Dockerin nimetyt taltiot liitä kansio, joka sisältää sekä datasi että Dockerin datajuuren (`docker info -f '{{.DockerRootDir}}'`, yleensä `/var/lib/docker`), samaan tapaan kuin Unraid-malli liittää koko `/mnt`:n.
+Varmuuskopioidaksesi myös Dockerin nimetyt taltiot liitä kansio, joka sisältää sekä datasi että Dockerin datajuuren (`docker info -f '{{.DockerRootDir}}'`, yleensä `/var/lib/docker`), ja aseta `HOST_SOURCE_ROOT` osoittamaan siihen. Useimmilla isännillä, myös Unraidissa, se kansio on `/`.
 
 ## Päivitys {#update}
 

@@ -119,7 +119,7 @@ services:
       - "3443:3443"
 ```
 
-Docker adlandırılmış birimlerini de yedeklemek için, Unraid şablonunun `/mnt`'nin tamamını bağlaması gibi, hem verini hem de Docker'ın veri kökünü (`docker info -f '{{.DockerRootDir}}'`, genellikle `/var/lib/docker`) tutan bir klasörü bağla.
+Docker adlandırılmış birimlerini de yedeklemek için hem verini hem de Docker'ın veri kökünü (`docker info -f '{{.DockerRootDir}}'`, genellikle `/var/lib/docker`) tutan bir klasörü bağla ve `HOST_SOURCE_ROOT`'u bu klasöre ayarla. Unraid dahil çoğu ana makinede bu klasör `/` olur.
 
 ## Güncelleme {#update}
 

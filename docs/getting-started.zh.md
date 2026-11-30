@@ -119,7 +119,7 @@ services:
       - "3443:3443"
 ```
 
-如果还想备份 Docker 命名卷，请挂载一个同时包含你的数据和 Docker 数据根目录（`docker info -f '{{.DockerRootDir}}'`，通常是 `/var/lib/docker`）的文件夹，就像 Unraid 模板挂载整个 `/mnt` 那样。
+如果还想备份 Docker 命名卷，请挂载一个同时包含你的数据和 Docker 数据根目录（`docker info -f '{{.DockerRootDir}}'`，通常是 `/var/lib/docker`）的文件夹，并把 `HOST_SOURCE_ROOT` 设为该文件夹。在大多数主机上（包括 Unraid），这个文件夹就是 `/`。
 
 ## 更新 {#update}
 

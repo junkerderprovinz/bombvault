@@ -119,7 +119,7 @@ services:
       - "3443:3443"
 ```
 
-Pour sauvegarder aussi les volumes nommés Docker, montez un dossier qui contient à la fois vos données et la racine de données de Docker (`docker info -f '{{.DockerRootDir}}'`, en général `/var/lib/docker`), comme le modèle Unraid monte tout `/mnt`.
+Pour sauvegarder aussi les volumes nommés Docker, montez un dossier qui contient à la fois vos données et la racine de données de Docker (`docker info -f '{{.DockerRootDir}}'`, en général `/var/lib/docker`) et réglez `HOST_SOURCE_ROOT` sur ce dossier. Sur la plupart des hôtes, Unraid compris, ce dossier est `/`.
 
 ## Mettre à jour {#update}
 

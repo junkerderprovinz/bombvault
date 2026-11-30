@@ -119,7 +119,7 @@ services:
       - "3443:3443"
 ```
 
-Để sao lưu cả các volume có tên của Docker, hãy gắn một thư mục chứa cả dữ liệu của bạn lẫn gốc dữ liệu của Docker (`docker info -f '{{.DockerRootDir}}'`, thường là `/var/lib/docker`), giống cách mẫu Unraid gắn cả `/mnt`.
+Để sao lưu cả các volume có tên của Docker, hãy gắn một thư mục chứa cả dữ liệu của bạn lẫn gốc dữ liệu của Docker (`docker info -f '{{.DockerRootDir}}'`, thường là `/var/lib/docker`) và đặt `HOST_SOURCE_ROOT` trỏ tới thư mục đó. Trên hầu hết máy chủ, kể cả Unraid, thư mục đó là `/`.
 
 ## Cập nhật {#update}
 

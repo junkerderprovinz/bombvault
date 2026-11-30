@@ -119,7 +119,7 @@ services:
       - "3443:3443"
 ```
 
-Ca să salvezi și volumele Docker cu nume, montează un folder care conține atât datele tale, cât și rădăcina de date a Docker (`docker info -f '{{.DockerRootDir}}'`, de obicei `/var/lib/docker`), așa cum șablonul Unraid montează tot `/mnt`.
+Ca să salvezi și volumele Docker cu nume, montează un folder care conține atât datele tale, cât și rădăcina de date a Docker (`docker info -f '{{.DockerRootDir}}'`, de obicei `/var/lib/docker`), și setează `HOST_SOURCE_ROOT` la el. Pe majoritatea gazdelor, inclusiv pe Unraid, acest folder este `/`.
 
 ## Actualizare {#update}
 
