@@ -13,7 +13,7 @@ jobs:
     permissions:
       contents: read
       packages: write
-    uses: junkerderprovinz/junkerderprovinz/.github/workflows/os-updates.yml@f5937a675c3b6a983563f2c59ae05493a2efb8d5 # main
+    uses: junkerderprovinz/junkerderprovinz/.github/workflows/os-updates.yml@ad11e2fc32886da768705c42376ce4aedc466c34 # main
     with:
       dockerhub-user: ${{ vars.DOCKERHUB_USERNAME }}
     secrets:
