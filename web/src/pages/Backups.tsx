@@ -418,7 +418,7 @@ export function Backups() {
           <KindTiles tiles={tiles} chosen={tile} onChoose={(next) => navigate(tilePath(next), { replace: true })} t={t} />
 
           {list.unlisted.length > 0 && (
-            <p className="rounded-card bg-stone-surface p-4 text-sm text-statusWarn">
+            <p className="glim-card p-4 text-sm text-statusWarn">
               {t("backups.unlisted").replace(
                 "{kinds}",
                 new Intl.ListFormat(lang, { type: "conjunction" }).format(list.unlisted.map((kind) => t(KIND_LABEL[kind])))
@@ -455,7 +455,7 @@ export function Backups() {
           {onZFS && zfsDown && <ZFSDownNote result={zfsDown} onView={() => setZfsOpen(true)} t={t} />}
 
           {entries.length === 0 && !self ? (
-            <div className="flex flex-col items-center gap-3 rounded-card bg-stone-surface p-6 text-center">
+            <div className="flex flex-col items-center gap-3 glim-card p-6 text-center">
               <EmptyStateIcon icon={IconArchive} />
               <p className="text-sm text-stone-text">{t("backups.empty")}</p>
               <p className="max-w-prose text-sm text-stone-textMuted">{t("backups.emptyHow")}</p>

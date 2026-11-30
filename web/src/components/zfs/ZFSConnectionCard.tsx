@@ -37,7 +37,7 @@ export function zfsReaches(result: ZFSConnectionResult): boolean {
 export function ZFSConnectionCard() {
   const { t } = useT();
   return (
-    <div className="relative glim-notch-card flex flex-col gap-3 bg-stone-surface rounded-card p-5">
+    <div className="relative glim-notch-card flex flex-col gap-3 glim-card p-5">
       <h2 className="flex items-center">
         <Badge tone="heading" size="heading" wrap>
           {t("zfs.connection.title")}

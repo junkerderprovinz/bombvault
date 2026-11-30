@@ -62,7 +62,7 @@ test("a card's selector spans the card's content box", async ({ page }, testInfo
     .getByRole("tablist", { name: "Calendar" })
     .or(page.locator("[data-listed]").filter({ has: page.getByRole("combobox", { name: /Calendar/ }) }));
   await expect(history).toBeVisible();
-  expect(await history.evaluate((el) => el.parentElement!.classList.contains("rounded-card"))).toBe(true);
+  expect(await history.evaluate((el) => el.parentElement!.classList.contains("glim-card"))).toBe(true);
   const historyWidths = await widths(history);
   expect(Math.abs(historyWidths.track - historyWidths.box), JSON.stringify(historyWidths)).toBeLessThanOrEqual(1);
 });

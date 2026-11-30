@@ -206,7 +206,7 @@ export function ReplicaCard({ itemId, name }: { itemId: string; name: string }) 
   const peer = view.target.kind === "peer";
 
   return (
-    <div className="relative glim-notch-card flex flex-col gap-4 rounded-card bg-stone-surface p-4">
+    <div className="relative glim-notch-card flex flex-col gap-4 glim-card p-4">
       {confirmDialog}
       <h3 className="flex items-center">
         <Badge tone="heading" size="heading" wrap>

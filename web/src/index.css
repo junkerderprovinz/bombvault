@@ -859,7 +859,7 @@
    padding above its first row, so while the search bar is hidden the first
    card moves down by that half, or the scroller's edge would cut the badge. */
 [data-settings-content]:not(:has(> [data-settings-search])) > [data-settings-page] > :first-child {
-  margin-top: 0.75rem;
+  margin-top: 11px;
 }
 
 /* A strip that scrolls sideways fades out on a side with tiles scrolled past

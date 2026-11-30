@@ -23,7 +23,7 @@ export function TileRow({
   children: ReactNode;
 }) {
   return (
-    <div role="group" aria-label={label} data-new={newId} className="rounded-card bg-stone-surface p-3 max-[600px]:p-2">
+    <div role="group" aria-label={label} data-new={newId} className="glim-card p-3 max-[600px]:p-2">
       <div
         className={`flex flex-wrap gap-2 max-[860px]:grid max-[860px]:grid-cols-2 ${
           chips ? "max-[600px]:flex max-[600px]:flex-nowrap max-[600px]:gap-1.5 max-[600px]:overflow-x-auto max-[600px]:[scrollbar-width:none]" : ""

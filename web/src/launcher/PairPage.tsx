@@ -156,7 +156,7 @@ export function PairPage({
           one step that takes it over; the words are one Cancel away. */}
       {group.paired && !joining ? (
         <div className="flex flex-col gap-2">
-          <div className="flex items-center gap-2 rounded-card bg-stone-surface p-4">
+          <div className="flex items-center gap-2 glim-card p-4">
             <span className="min-w-0 flex-1 truncate text-sm font-semibold text-stone-text">{t("launcher.paired")}</span>
             <Badge tone={group.connected ? "ok" : "warn"}>{group.connected ? t("launcher.relayConnected") : t("launcher.relayOffline")}</Badge>
           </div>
@@ -185,13 +185,13 @@ export function PairPage({
               {!looking && !joining.connected && <Badge tone="warn">{t("launcher.relayOffline")}</Badge>}
             </h2>
             {joining.members.map((m) => (
-              <div key={m.id} className="rounded-card bg-stone-surface p-3.5">
+              <div key={m.id} className="glim-card p-3.5">
                 <p className="truncate text-sm font-semibold text-stone-text">{m.name || m.id}</p>
                 <p className="truncate text-xs text-stone-textMuted">{shownVersion(m.version)}</p>
               </div>
             ))}
             {joining.members.length === 0 && (
-              <div className="flex flex-col items-center gap-2.5 rounded-card bg-stone-surface p-6 text-center">
+              <div className="flex flex-col items-center gap-2.5 glim-card p-6 text-center">
                 <span className="text-stone-textMuted opacity-50 [&_svg]:h-7 [&_svg]:w-7">
                   {looking ? <IconSearch /> : <IconLink />}
                 </span>

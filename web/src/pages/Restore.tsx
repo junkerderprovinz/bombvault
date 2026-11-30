@@ -619,7 +619,7 @@ export function Restore() {
           {running.length > 0 && <RunningCard running={running} nameOf={runningName} hueIndex={nextHue()} />}
 
           {entries.length === 0 ? (
-            <div className="flex flex-col items-center gap-3 rounded-card bg-stone-surface p-6 text-center">
+            <div className="flex flex-col items-center gap-3 glim-card p-6 text-center">
               <EmptyStateIcon icon={IconArchive} />
               <p className="text-sm text-stone-text">{t("backups.empty")}</p>
             </div>
@@ -659,7 +659,7 @@ export function Restore() {
                 </BulkBar>
               )}
 
-              <div className="flex flex-col gap-3 rounded-card bg-stone-surface p-4">
+              <div className="flex flex-col gap-3 glim-card p-4">
                 <div className="flex items-center gap-2">
                   <label className="flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-control bg-stone-surface2 px-3.5 glim-field-focus-within">
                     <span className="shrink-0 text-stone-textMuted [&_svg]:h-[18px] [&_svg]:w-[18px]">

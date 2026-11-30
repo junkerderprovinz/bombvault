@@ -284,7 +284,7 @@ export function Launcher({ bridge }: { bridge: Bridge }) {
       )}
 
       {state.servers.length === 0 ? (
-        <div className="mt-6 flex flex-col items-center gap-4 rounded-card bg-stone-surface px-6 py-8 text-center">
+        <div className="mt-6 flex flex-col items-center gap-4 glim-card px-6 py-8 text-center">
           <img src="/logo.svg" alt="" aria-hidden="true" draggable={false} className="block h-12 w-12 opacity-50" />
           <p className="text-sm text-stone-textMuted">{t("launcher.empty")}</p>
           <Button label={t("launcher.add")} labelKey="launcher.add" tone="accent" onClick={() => openPairing()} />
@@ -378,7 +378,7 @@ function ActivityCard({ t, lines, onOpen }: { t: T; lines: ServerLine[]; onOpen:
         onKeyDown={(e) => {
           if (e.key === "Enter" || e.key === " ") onOpen();
         }}
-        className="rounded-card bg-stone-surface p-2 pt-5"
+        className="glim-card p-2 pt-5"
       >
         {/* A fixed height, so the servers below stay where a finger aims
             while the log fills in. */}
@@ -440,7 +440,7 @@ function ActivityPage({ t, servers, lines, onBack }: { t: T; servers: Server[]; 
       )}
       <div
         ref={box}
-        className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto rounded-card bg-stone-surface px-3 py-3 font-mono text-xs leading-relaxed"
+        className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto glim-card px-3 py-3 font-mono text-xs leading-relaxed"
       >
         {picked.length === 0 && <p className="text-stone-textMuted">{t("launcher.activityEmpty")}</p>}
         {picked.map((l) => (
@@ -495,7 +495,7 @@ function ServerCard({
   const behind = server.member && server.behind;
   const away = !behind && reach === "offline" && server.member && (server.seen ?? 0) > 0;
   return (
-    <div style={hueVars(index) as CSSProperties} className="rounded-card bg-stone-surface glim-hue glim-content-fade">
+    <div style={hueVars(index) as CSSProperties} className="glim-card glim-hue glim-content-fade">
       <button type="button" onClick={onOpen} className="flex min-h-[3.75rem] w-full min-w-0 items-center gap-3 rounded-card p-4 text-start">
         <span className="flex min-w-0 flex-1 flex-col gap-1">
           <span className="truncate text-sm font-semibold text-stone-text">{server.name}</span>
@@ -524,7 +524,7 @@ function ServerCard({
  *  offers the scanner that brings the group back. */
 function AddressGone({ t, names, onScan, onLater }: { t: T; names: string[]; onScan: () => void; onLater: () => void }) {
   return (
-    <section className="flex flex-col gap-3 rounded-card bg-stone-surface p-4">
+    <section className="flex flex-col gap-3 glim-card p-4">
       <h2 className="text-sm font-semibold text-stone-text">{t("launcher.addressGoneTitle")}</h2>
       <p className="text-sm leading-relaxed text-stone-textSub">{t("launcher.addressGoneBody").replace("{names}", () => names.join(", "))}</p>
       <div className="flex flex-col gap-3">

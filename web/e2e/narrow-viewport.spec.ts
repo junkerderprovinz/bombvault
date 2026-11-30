@@ -560,7 +560,7 @@ for (const width of [390, 320]) {
           const box = badge.getBoundingClientRect();
           if (box.width === 0) return null;
           let card: Element | null = h.nextElementSibling;
-          if (!card || !String(card.className).includes("rounded-card")) card = h.closest(".rounded-card");
+          if (!card?.matches(".glim-card, .rounded-card")) card = h.closest(".glim-card, .rounded-card");
           if (!card) return { label: badge.textContent?.trim(), problem: "no card" };
           const cardBox = card.getBoundingClientRect();
           const first = card.firstElementChild?.getBoundingClientRect();

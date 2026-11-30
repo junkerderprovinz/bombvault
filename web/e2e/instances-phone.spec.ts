@@ -535,7 +535,7 @@ async function expectFits(page: Page, scope: string, { desktop = false } = {}): 
         .map(name),
       pastCard: controls
         .filter((el) => {
-          const box = el.closest(".rounded-card")?.getBoundingClientRect();
+          const box = el.closest(".glim-card, .rounded-card")?.getBoundingClientRect();
           const r = el.getBoundingClientRect();
           return box && r.width > 0 && (r.right > box.right + 1 || r.left < box.left - 1);
         })
@@ -575,11 +575,11 @@ async function expectOnPage(page: Page): Promise<void> {
   const found = await page.evaluate(() => {
     const title = document.querySelector("#bv-main h1")!.getBoundingClientRect();
     const cards = [...document.querySelectorAll<HTMLElement>("#bv-main [data-instance]")];
-    const picture = document.querySelector<HTMLElement>('#bv-main [data-testid="net-picture"]')?.closest<HTMLElement>(".rounded-card");
+    const picture = document.querySelector<HTMLElement>('#bv-main [data-testid="net-picture"]')?.closest<HTMLElement>(".glim-card, .rounded-card");
     const lefts = cards.map((el) => Math.round(el.getBoundingClientRect().left));
     return {
-      framed: cards.filter((el) => el.parentElement?.closest(".rounded-card")).length,
-      pictureFramed: Boolean(picture?.parentElement?.closest(".rounded-card")),
+      framed: cards.filter((el) => el.parentElement?.closest(".glim-card, .rounded-card")).length,
+      pictureFramed: Boolean(picture?.parentElement?.closest(".glim-card, .rounded-card")),
       inset: Math.round(Math.min(...lefts) - title.left),
       pictureInset: picture ? Math.round(picture.getBoundingClientRect().left - title.left) : 0,
     };
