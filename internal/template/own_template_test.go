@@ -21,11 +21,27 @@ type templatePath struct {
 	Mode string `xml:"Mode,attr"`
 }
 
+// The template lives in junkerderprovinz/unraid-apps. CI checks it out into
+// .unraid-apps, and locally it is the clone next to this one.
+var catalogTemplates = []string{
+	filepath.Join("..", "..", ".unraid-apps", "bombvault", "my-BombVault.xml"),
+	filepath.Join("..", "..", "..", "unraid-apps", "bombvault", "my-BombVault.xml"),
+}
+
 func ownTemplatePaths(t *testing.T) []templatePath {
 	t.Helper()
-	data, err := os.ReadFile(filepath.Join("..", "..", "templates", "my-BombVault.xml"))
-	if err != nil {
-		t.Fatal(err)
+	var data []byte
+	for _, path := range catalogTemplates {
+		if b, err := os.ReadFile(path); err == nil { //nolint:gosec // G304: fixed test paths
+			data = b
+			break
+		}
+	}
+	if data == nil {
+		if os.Getenv("CI") != "" {
+			t.Fatal("my-BombVault.xml from unraid-apps not found")
+		}
+		t.Skip("no unraid-apps checkout next to this repo")
 	}
 	var tmpl struct {
 		Configs []templatePath `xml:"Config"`
