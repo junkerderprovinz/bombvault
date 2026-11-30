@@ -40,7 +40,7 @@ export type RailForm = "column" | "strip";
 // w-13 with glyphs alone) and the gap after it, less the md:-ms-5 that pulls it
 // towards the sidebar. Below 40rem the cards of the page start to wrap their
 // rows, so a column only stands where the page keeps that much.
-const COLUMN_REM = { names: 12.75 + 2.5 - 1.25, glyphs: 3.25 + 2.5 - 1.25 };
+const COLUMN_REM = { names: 12.75 + 1.25 - 1.25, glyphs: 3.25 + 1.25 - 1.25 };
 const PAGE_REM = 40;
 
 /**

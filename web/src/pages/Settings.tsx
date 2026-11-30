@@ -134,10 +134,11 @@ export function SettingsPage() {
 
   const Page = PAGE_COMPONENTS[page];
 
+  // The column stands as far from the page as the sidebar stands from it.
   return (
     <div
       ref={setFrame}
-      className={`flex min-w-0 flex-1 ${railForm === "strip" ? "flex-col gap-4" : "gap-3 md:gap-10"}`}
+      className={`flex min-w-0 flex-1 ${railForm === "strip" ? "flex-col gap-4" : "gap-3 md:gap-5"}`}
     >
       <SettingsRail
         items={pages.map((p) => ({ id: p.id, label: t(p.label), icon: p.icon, to: `/settings/${p.id}` }))}

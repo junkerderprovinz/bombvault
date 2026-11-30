@@ -48,6 +48,41 @@ test("settings @ 1280px: the rail is a column beside the page", async ({ page },
   expect(at.mainPan).toBeLessThanOrEqual(1);
 });
 
+for (const width of [1280, 1440]) {
+  test(`settings @ ${width}px: sidebar, rail and first card share a top line and one gap`, async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "desktop-1280", "the widths are set per test; one desktop project runs them");
+    await openSettings(page, width, "look");
+    // The page slides in, so its card is measured once it has landed.
+    await page.evaluate(() =>
+      Promise.all(
+        document
+          .getAnimations()
+          .filter((a) => a.effect?.getTiming().iterations !== Infinity)
+          .map((a) => a.finished.catch(() => {}))
+      )
+    );
+    const at = await page.evaluate(() => {
+      const box = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
+      const sidebar = box('[data-testid="desktop-sidebar"]');
+      const rail = box('nav[aria-label="Settings pages"]');
+      const tile = box('nav[aria-label="Settings pages"] a');
+      const card = box("[data-settings-page] > :first-child");
+      // A card's visible top is its badge, which stands half above the card.
+      const badge = box("[data-settings-page] > :first-child > h2 > :first-child");
+      return {
+        sidebarTop: sidebar.top,
+        tileTop: tile.top,
+        cardTop: badge.top,
+        toRail: rail.left - sidebar.right,
+        toCard: card.left - rail.right,
+      };
+    });
+    expect(Math.abs(at.tileTop - at.sidebarTop), "rail top against sidebar top").toBeLessThanOrEqual(0.5);
+    expect(Math.abs(at.cardTop - at.sidebarTop), "card top against sidebar top").toBeLessThanOrEqual(0.5);
+    expect(Math.abs(at.toCard - at.toRail), "rail to card against sidebar to rail").toBeLessThanOrEqual(0.5);
+  });
+}
+
 for (const width of [1024, 768]) {
   test(`settings @ ${width}px: the rail is one scrolling row above a full-width page`, async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== "desktop-1280", "the widths are set per test; one desktop project runs them");
