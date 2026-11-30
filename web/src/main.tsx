@@ -16,6 +16,7 @@ import { applyStoredAccent } from "./lib/accent";
 import { applyStoredRainbow, watchPageHue } from "./lib/appearance";
 import { applyStoredShape, armShapeTransitions } from "./lib/shape";
 import { applyStoredMotionIntensity } from "./lib/motion";
+import { applyStoredLook } from "./lib/look";
 import { applyStoredDisco } from "./lib/disco";
 import { applyStoredLabelModes } from "./lib/controls";
 import { ADOPTED_EVENT, sync as syncDisplayPrefs } from "./lib/displayPrefs";
@@ -36,6 +37,7 @@ applyStoredAccent();
 applyStoredRainbow();
 applyStoredShape();
 applyStoredMotionIntensity();
+applyStoredLook();
 applyStoredLabelModes();
 // Disco only walks hued elements, so it needs the rainbow state applied first.
 applyStoredDisco();
@@ -53,6 +55,7 @@ window.addEventListener(ADOPTED_EVENT, () => {
   applyStoredRainbow({ animate: false });
   applyStoredShape();
   applyStoredMotionIntensity();
+  applyStoredLook();
   applyStoredLabelModes();
   applyStoredDisco();
 });

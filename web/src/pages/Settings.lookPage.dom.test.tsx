@@ -184,3 +184,35 @@ it.each(LABEL_MODES)("gives each corner and motion choice its glyph and keeps it
     localStorage.removeItem("bv-labels-buttons");
   }
 });
+
+it("sets the light, the icons and the layout at the root and keeps each choice", async () => {
+  try {
+    await renderAt("/settings/look");
+    const pick = async (axis: "settings.light" | "settings.glyphs" | "settings.layout", choice: string) => {
+      const strip = await screen.findByRole("tablist", { name: en[axis] });
+      await act(async () => within(strip).getByRole("tab", { name: choice }).click());
+    };
+    await pick("settings.light", en["settings.light.glow"]);
+    await pick("settings.glyphs", en["settings.glyphs.line"]);
+    await pick("settings.layout", en["settings.layout.flat"]);
+    const root = document.documentElement;
+    expect([root.dataset.light, root.dataset.glyphs, root.dataset.layout]).toEqual(["glow", "line", "flat"]);
+    expect(["bv-light", "bv-glyphs", "bv-layout"].map((k) => localStorage.getItem(k))).toEqual(["glow", "line", "flat"]);
+  } finally {
+    for (const k of ["bv-light", "bv-glyphs", "bv-layout"]) localStorage.removeItem(k);
+  }
+});
+
+it("offers the stone only after five more clicks on a chosen glow", async () => {
+  localStorage.setItem("bv-light", "glow");
+  try {
+    await renderAt("/settings/look");
+    const strip = await screen.findByRole("tablist", { name: en["settings.light"] });
+    expect(within(strip).queryByRole("tab", { name: en["settings.light.stone"] })).toBeNull();
+    for (let i = 0; i < 5; i++) await act(async () => within(strip).getByRole("tab", { name: en["settings.light.glow"] }).click());
+    expect(document.documentElement.dataset.light).toBe("stone");
+    expect(within(strip).getByRole("tab", { name: en["settings.light.stone"] })).toBeTruthy();
+  } finally {
+    localStorage.removeItem("bv-light");
+  }
+});

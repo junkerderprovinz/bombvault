@@ -8,6 +8,14 @@ import {
   IconCornerRound,
   IconCornerSoft,
   IconCornerSquare,
+  IconGlyphsFilled,
+  IconGlyphsLine,
+  IconLayoutCards,
+  IconLayoutFlat,
+  IconLightEdge,
+  IconLightGlow,
+  IconLightOff,
+  IconLightStone,
   IconMotionOff,
   IconMotionStorm,
   IconMotionSubtle,
@@ -39,6 +47,21 @@ import {
   type MotionIntensity,
 } from "../../../lib/motion";
 import { applyStoredDisco, discoTap, getDisco, setDisco } from "../../../lib/disco";
+import {
+  GLYPH_STYLES,
+  LAYOUTS,
+  LIGHT_LEVELS,
+  getGlyphs,
+  getLayout,
+  getLight,
+  setGlyphs,
+  setLayout,
+  setLight,
+  stoneTap,
+  type GlyphStyle,
+  type Layout,
+  type Light,
+} from "../../../lib/look";
 import { LABEL_GLYPHS } from "../../../components/labelGlyphs";
 import { Selector } from "../../../components/Selector";
 import { Card, ToggleRow, hueCounter } from "../shared";
@@ -48,6 +71,23 @@ const SHAPE_GLYPHS: Record<Shape, ReactNode> = {
   soft: <IconCornerSoft />,
   square: <IconCornerSquare />,
   leaf: <IconCornerLeaf />,
+};
+
+const LIGHT_GLYPHS: Record<Light, ReactNode> = {
+  off: <IconLightOff />,
+  edge: <IconLightEdge />,
+  glow: <IconLightGlow />,
+  stone: <IconLightStone />,
+};
+
+const GLYPH_STYLE_GLYPHS: Record<GlyphStyle, ReactNode> = {
+  filled: <IconGlyphsFilled />,
+  line: <IconGlyphsLine />,
+};
+
+const LAYOUT_GLYPHS: Record<Layout, ReactNode> = {
+  cards: <IconLayoutCards />,
+  flat: <IconLayoutFlat />,
 };
 
 const MOTION_GLYPHS: Record<MotionIntensity, ReactNode> = {
@@ -108,6 +148,13 @@ export function LookPage() {
   // entry), and the click counter has nothing to remember past the gesture.
   const [stormFound, setStormFound] = useState(false);
   const stormClicks = useRef({ taps: 0 });
+  // The stone is the light's hidden level, found like the storm: five more
+  // clicks on a chosen glow, and offered only while chosen or found here.
+  const [light, setLightLocal] = useState<Light>(() => getLight());
+  const [stoneFound, setStoneFound] = useState(false);
+  const stoneClicks = useRef({ taps: 0 });
+  const [glyphs, setGlyphsLocal] = useState<GlyphStyle>(() => getGlyphs());
+  const [layout, setLayoutLocal] = useState<Layout>(() => getLayout());
   // Disco, the colour engine's own hidden mode, with the same two-part shape
   // the storm above uses: `discoFound` is component state so a found egg is
   // not a permanent row, and the counter has nothing to remember once the
@@ -204,6 +251,60 @@ export function LookPage() {
                 const next = (storm ?? id) as MotionIntensity;
                 setMotionLocal(next);
                 setMotionIntensity(next);
+              }}
+              inline
+            />
+          </SettingRow>
+          <SettingRow label={t("settings.light")} hint={t("settings.lightHint")}>
+            <Selector
+              items={[...LIGHT_LEVELS, ...(stoneFound || light === "stone" ? (["stone"] as const) : [])].map((l) => ({
+                id: l,
+                label: t(`settings.light.${l}` as TranslationKey),
+                icon: LIGHT_GLYPHS[l],
+              }))}
+              label={t("settings.light")}
+              select="one"
+              active={light}
+              onChange={(id) => {
+                const stone = stoneTap(stoneClicks.current, id, light);
+                if (stone) setStoneFound(true);
+                const next = (stone ?? id) as Light;
+                setLightLocal(next);
+                setLight(next);
+              }}
+              inline
+            />
+          </SettingRow>
+          <SettingRow label={t("settings.glyphs")} hint={t("settings.glyphsHint")}>
+            <Selector
+              items={GLYPH_STYLES.map((g) => ({
+                id: g,
+                label: t(`settings.glyphs.${g}` as TranslationKey),
+                icon: GLYPH_STYLE_GLYPHS[g],
+              }))}
+              label={t("settings.glyphs")}
+              select="one"
+              active={glyphs}
+              onChange={(id) => {
+                setGlyphsLocal(id as GlyphStyle);
+                setGlyphs(id as GlyphStyle);
+              }}
+              inline
+            />
+          </SettingRow>
+          <SettingRow label={t("settings.layout")} hint={t("settings.layoutHint")}>
+            <Selector
+              items={LAYOUTS.map((l) => ({
+                id: l,
+                label: t(`settings.layout.${l}` as TranslationKey),
+                icon: LAYOUT_GLYPHS[l],
+              }))}
+              label={t("settings.layout")}
+              select="one"
+              active={layout}
+              onChange={(id) => {
+                setLayoutLocal(id as Layout);
+                setLayout(id as Layout);
               }}
               inline
             />
