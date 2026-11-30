@@ -21,11 +21,11 @@ type Key struct {
 }
 
 // KeyAddArgs returns the argv slice for `restic key add`, which reads the new
-// password from newPasswordFile so it never shows in the process list.
-func KeyAddArgs(repo string, m Mode, newPasswordFile, host, user string) []string {
+// password from file so it never shows in the process list.
+func KeyAddArgs(repo string, m Mode, file, host, user string) []string {
 	args := repoFlag(repo, m)
 	args = append(args, retryLockFlags()...)
-	return append(args, "key", "add", "--new-password-file", newPasswordFile, "--host", host, "--user", user)
+	return append(args, "key", "add", "--new-password-file", file, "--host", host, "--user", user)
 }
 
 // KeyListArgs returns the argv slice for `restic key list --json`.
