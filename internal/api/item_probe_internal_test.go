@@ -41,6 +41,9 @@ type probeEngine struct {
 	// listed counts the snapshot listings, and read holds the snapshots ls ran on.
 	listed int
 	read   []string
+	// locksLeft counts the dumps cut short while they held a lock. restic
+	// dies on the closed pipe without removing its lock.
+	locksLeft int
 }
 
 func (e *probeEngine) Snapshots(context.Context, string, restic.Mode) ([]restic.Snapshot, error) {
@@ -84,7 +87,7 @@ func (e *probeEngine) RestoreVerify(_ context.Context, _, _ string, files []stri
 	return nil
 }
 
-func (e *probeEngine) DumpRaw(_ context.Context, _, _, path string, w io.Writer, _ restic.Mode) error {
+func (e *probeEngine) DumpRaw(_ context.Context, _, _, path string, w io.Writer, m restic.Mode) error {
 	e.dumped = append(e.dumped, path)
 	if e.dumpErr != nil {
 		return e.dumpErr
@@ -96,6 +99,9 @@ func (e *probeEngine) DumpRaw(_ context.Context, _, _, path string, w io.Writer,
 	buf := make([]byte, 1<<20)
 	for {
 		if _, err := w.Write(buf); err != nil {
+			if !m.NoLock {
+				e.locksLeft++
+			}
 			return fmt.Errorf("restic dump: %w", err)
 		}
 	}
@@ -240,6 +246,23 @@ func TestItemProbeReadsTheHeadOfAFileTooBigToRestore(t *testing.T) {
 	}
 	if rec.OK {
 		t.Fatal("a head read restic refused must fail the probe")
+	}
+}
+
+func TestItemProbeLeavesNoLockAfterReadingTheHeadOfABigFile(t *testing.T) {
+	eng := &probeEngine{entries: []restic.FileEntry{fileEntry("/data/big.img", 512<<20)}}
+	s, tg := newProbeService(t, eng)
+	recordBackup(t, s.store, tg.ID, "abcd1234")
+
+	rec, err := s.ProbeItem(context.Background(), tg.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !rec.OK || rec.Bytes != probeDumpBytes {
+		t.Fatalf("probe = %+v, want a passed head read", rec)
+	}
+	if eng.locksLeft != 0 {
+		t.Fatalf("the head read left %d lock(s) in the repository", eng.locksLeft)
 	}
 }
 
