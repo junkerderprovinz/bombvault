@@ -44,6 +44,43 @@ func TestToContainerPath(t *testing.T) {
 	}
 }
 
+// Host Data mounted from the host's / is the only mount that also covers
+// Docker's data root on most hosts.
+func TestAHostRootOfSlashMapsEveryPath(t *testing.T) {
+	s := &Service{cfg: config.Config{HostSourceRoot: "/", HostMountRoot: "/host/root"}}
+	cases := []struct{ host, container string }{
+		{"/var/lib/docker/volumes/x/_data", "/host/root/var/lib/docker/volumes/x/_data"},
+		{"/mnt/user/appdata/plex", "/host/root/mnt/user/appdata/plex"},
+		{"/", "/host/root"},
+	}
+	for _, tc := range cases {
+		if got, ok := s.toContainerPath(tc.host); !ok || got != tc.container {
+			t.Errorf("toContainerPath(%q) = (%q,%v), want (%q,true)", tc.host, got, ok, tc.container)
+		}
+		if got := s.toHostPath(tc.container); got != tc.host {
+			t.Errorf("toHostPath(%q) = %q, want %q", tc.container, got, tc.host)
+		}
+	}
+}
+
+func TestAHostRootOfSlashNamesHostPathsInMessages(t *testing.T) {
+	s := &Service{cfg: config.Config{HostSourceRoot: "/", HostMountRoot: "/host/root"}}
+	msg := "cannot read /host/root/var/lib/docker/volumes/x/_data/db"
+	want := "cannot read /var/lib/docker/volumes/x/_data/db"
+	if got := s.hostPathsIn(msg); got != want {
+		t.Fatalf("hostPathsIn = %q, want %q", got, want)
+	}
+}
+
+func TestEveryPathIsUnderTheRootFolder(t *testing.T) {
+	if !isUnderAny("/var/lib/docker", []string{"/"}) {
+		t.Fatal(`isUnderAny("/var/lib/docker", ["/"]) = false, want true`)
+	}
+	if isUnderAny("/mnt/userdata", []string{"/mnt/user"}) {
+		t.Fatal(`isUnderAny("/mnt/userdata", ["/mnt/user"]) = true, want false`)
+	}
+}
+
 // The router decodes "%2f" and "%2e%2e", so an unchecked container or VM name
 // could carry "../" into the template and XML files.
 func TestValidResourceName(t *testing.T) {

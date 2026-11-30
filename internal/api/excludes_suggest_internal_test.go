@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/junkerderprovinz/bombvault/internal/config"
 	"github.com/junkerderprovinz/bombvault/internal/model"
 )
 
@@ -157,5 +158,15 @@ func TestExcludeLineFor(t *testing.T) {
 	}
 	if pattern, status := s.resolveExcludeLine(orphan, in); pattern != orphan || status != "passthrough" {
 		t.Fatalf("orphan round-trip: got (%q,%q), want (%q,passthrough)", pattern, status, orphan)
+	}
+}
+
+func TestExcludeLineForAHostRootOfSlash(t *testing.T) {
+	s := &Service{cfg: config.Config{HostSourceRoot: "/", HostMountRoot: "/host/root"}}
+	in := model.Inspect{Mounts: []model.Mount{
+		{Type: "volume", Source: "/var/lib/docker/volumes/nc/_data", Destination: "/var/www/html"},
+	}}
+	if line := s.excludeLineFor("/host/root/var/lib/docker/volumes/nc/_data/cache", in); line != "/var/www/html/cache" {
+		t.Fatalf("line = %q, want /var/www/html/cache", line)
 	}
 }

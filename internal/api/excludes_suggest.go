@@ -702,14 +702,9 @@ func aggregateSnapshotCandidates(entries func(func(restic.FileEntry)) error, roo
 // resolveExcludeLine's translation), else the scanned path verbatim (a
 // passthrough line resolves to itself, so it still excludes correctly).
 func (s *Service) excludeLineFor(full string, in model.Inspect) string {
-	mountRoot := path.Clean(s.cfg.HostMountRoot)
-	srcRoot := path.Clean(s.cfg.HostSourceRoot)
 	host := ""
-	switch {
-	case full == mountRoot:
-		host = srcRoot
-	case strings.HasPrefix(full, mountRoot+"/"):
-		host = srcRoot + "/" + strings.TrimPrefix(full, mountRoot+"/")
+	if rest, ok := below(full, path.Clean(s.cfg.HostMountRoot)); ok {
+		host = path.Join(s.cfg.HostSourceRoot, rest)
 	}
 	if host != "" {
 		var bestSrc, bestDest string
