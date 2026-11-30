@@ -3,7 +3,7 @@
     {
       "name": "web",
       "mode": "port",
-      "version": "4.9.2",
+      "version": "5.0.0",
       "versionFile": "web/src/lib/glimstoneVersion.ts"
     },
     {
