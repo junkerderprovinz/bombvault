@@ -432,7 +432,9 @@ func (s *Service) reachNodeRest(ctx context.Context, u *url.URL, caPEM string) e
 		pool.AppendCertsFromPEM([]byte(caPEM))
 		tr.TLSClientConfig = &tls.Config{RootCAs: pool, MinVersion: tls.VersionTLS12}
 	}
-	client := http.Client{Transport: tr}
+	// Any answer shows the server is there. Following a redirect would send
+	// the request past the address the owner gave.
+	client := http.Client{Transport: tr, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 	for {
 		req, err := http.NewRequestWithContext(ctx, http.MethodHead, u.String()+"/", nil)
 		if err != nil {

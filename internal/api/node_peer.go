@@ -364,6 +364,13 @@ func certificatesIn(pemText string) bool {
 // keepPlacement stores p with its sign-in sealed, puts its certificate where
 // restic trusts it and returns it as stored.
 func (s *Service) keepPlacement(p nodePlacement) (store.NodePlacement, error) {
+	i := slices.Index(nodeDomains, p.Domain)
+	if i < 0 {
+		return store.NodePlacement{}, errNodePlacement
+	}
+	// The certificate's file is named from nodeDomains rather than the request,
+	// so it stays in the certs folder.
+	domain := nodeDomains[i]
 	creds, err := json.Marshal(p.Creds)
 	if err != nil {
 		return store.NodePlacement{}, err
@@ -372,10 +379,10 @@ func (s *Service) keepPlacement(p nodePlacement) (store.NodePlacement, error) {
 	if err != nil {
 		return store.NodePlacement{}, err
 	}
-	if err := writeTrusted(filepath.Join(trust.Dir(s.cfg.DataDir), "node-"+p.Domain+".pem"), p.CAPEM); err != nil {
+	if err := writeTrusted(filepath.Join(trust.Dir(s.cfg.DataDir), "node-"+domain+".pem"), p.CAPEM); err != nil {
 		return store.NodePlacement{}, err
 	}
-	kept := store.NodePlacement{Domain: p.Domain, Repo: p.Repo, CredsEnc: enc, CAPEM: p.CAPEM, Kept: p.Kept, SetAt: time.Now().Unix()}
+	kept := store.NodePlacement{Domain: domain, Repo: p.Repo, CredsEnc: enc, CAPEM: p.CAPEM, Kept: p.Kept, SetAt: time.Now().Unix()}
 	return kept, s.store.SetNodePlacement(kept)
 }
 

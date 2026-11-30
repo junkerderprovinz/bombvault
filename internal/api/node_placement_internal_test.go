@@ -134,6 +134,19 @@ func TestANodeKeepsItsPlacementSealedAndSaysWhetherItGetsThere(t *testing.T) {
 	}
 }
 
+func TestANodeKeepsAPlacementCertificateOnlyInsideItsCertsFolder(t *testing.T) {
+	node := newInstance(t, "node", strings.Repeat("b2", 32))
+	escaped := filepath.Join(node.svc.cfg.DataDir, "escaped.pem")
+
+	_, err := node.svc.keepPlacement(nodePlacement{Domain: "/../../escaped", Repo: "rest:https://backup.example.org/vps/files", CAPEM: selfSignedPEM(t)})
+	if err == nil {
+		t.Error("a placement for a section a node does not back up was kept")
+	}
+	if _, err := os.Stat(escaped); err == nil {
+		t.Errorf("the certificate landed outside the certs folder at %s", escaped)
+	}
+}
+
 func TestANodeBacksUpAPlacedSectionWithTheSignInHomeSentAlone(t *testing.T) {
 	n := newNodeUnderTest(t)
 	n.adopt(t)
