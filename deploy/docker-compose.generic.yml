@@ -50,9 +50,9 @@ services:
       # error. Named volumes live under Docker's data root
       # (docker info -f '{{.DockerRootDir}}', usually /var/lib/docker), and the
       # "Host system config" preset on the Files page reads /etc. To back those
-      # up, mount a common parent of them and your data instead, the way the
-      # Unraid template mounts all of /mnt. See "Backup source detection" in
-      # docs/configuration.md.
+      # up, mount a common parent of them and your data instead, usually /,
+      # with HOST_SOURCE_ROOT set to the same path. See "Backup source
+      # detection" in docs/configuration.md.
       - ./data:/host/user
 
     environment:
