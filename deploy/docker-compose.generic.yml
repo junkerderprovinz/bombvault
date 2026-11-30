@@ -1,7 +1,7 @@
 # BombVault on a plain Docker host (not Unraid, and not TrueNAS's own app
 # system).
 #
-# Same image and mounts as the Unraid template (templates/my-BombVault.xml),
+# Same image and mounts as the Unraid template (unraid-apps/bombvault/my-BombVault.xml),
 # except that Host Data needs no path translation the way Unraid's
 # /mnt -> /host/user split does (see below).
 #

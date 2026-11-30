@@ -5,7 +5,6 @@
 **/node_modules
 web/dist
 docs
-templates
 *.md
 LICENSE
 .golangci.yml
