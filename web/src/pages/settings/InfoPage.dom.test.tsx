@@ -281,7 +281,11 @@ describe("the Help card", () => {
   it("puts the bug of the glyph set on the bug report", async () => {
     await renderPage();
     const report = help().getByRole("button", { name: new RegExp(en["tile.info.bugReport"]) });
-    expect(report.querySelector(".glim-github-mark svg")?.getAttribute("viewBox")).toBe("0.05 0.05 13.9 13.9");
+    // The bug has a line drawing, so it stands on the line set's grid and moves
+    // its filled drawing, cropped to its ink, onto it.
+    const svg = report.querySelector(".glim-github-mark svg");
+    expect(svg?.getAttribute("viewBox")).toBe("0 0 24 24");
+    expect(svg?.querySelector(".glim-glyph-filled")?.getAttribute("transform")).toBe("matrix(1.72662 0 0 1.72662 -0.0863309 -0.0863309)");
   });
 
   it("downloads the bug report when its button is pressed", async () => {

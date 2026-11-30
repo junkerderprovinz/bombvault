@@ -19,6 +19,11 @@ const ASSORTMENT: { name: string; ink: Box }[] = JSON.parse(
   readFileSync(join(__dirname, "..", "..", "..", "scripts", "glyphs.json"), "utf8"),
 );
 const INK = new Map(ASSORTMENT.map((e) => [e.name, e.ink]));
+const LINES = new Map(
+  (JSON.parse(readFileSync(join(__dirname, "..", "..", "..", "scripts", "glyphs-line.json"), "utf8")) as { name: string; svg: string }[]).map(
+    (e) => [e.name, e.svg],
+  ),
+);
 
 const GLYPHS = Object.entries({ ...action, ...nav })
   .filter(([name]) => name.startsWith("Icon"))
@@ -36,8 +41,19 @@ function svgOf(Glyph: ComponentType): SVGSVGElement {
   return svg;
 }
 
+/**
+ * The box a glyph frames its filled drawing in. One with a line drawing sits on
+ * the line set's grid of 24 and moves the filled one onto it, so its box is what
+ * the grid shows of the filled drawing's own coordinates.
+ */
 function viewBoxOf(Glyph: ComponentType): number[] {
-  return (svgOf(Glyph).getAttribute("viewBox") ?? "").trim().split(/\s+/).map(Number);
+  const svg = svgOf(Glyph);
+  const moved = svg.querySelector(".glim-glyph-filled")?.getAttribute("transform");
+  if (moved) {
+    const [s, , , , tx, ty] = /matrix\(([^)]+)\)/.exec(moved)![1].split(" ").map(Number);
+    return [-tx / s, -ty / s, 24 / s, 24 / s];
+  }
+  return (svg.getAttribute("viewBox") ?? "").trim().split(/\s+/).map(Number);
 }
 
 describe("generated glyphs", () => {
@@ -72,6 +88,19 @@ describe("generated glyphs", () => {
     expect(svg.querySelector("desc, title")).toBeNull();
   });
 
+  it.each(GLYPHS.filter(([name]) => LINES.has(name)))("%s carries its line drawing beside the filled one on the grid of 24", (name, Glyph) => {
+    const svg = svgOf(Glyph);
+    expect(svg.getAttribute("viewBox")).toBe("0 0 24 24");
+    const paths = (markup: string) => [...markup.matchAll(/ d="([^"]+)"/g)].map((m) => m[1]);
+    expect(paths(svg.querySelector(".glim-glyph-line")!.innerHTML)).toEqual(paths(LINES.get(name)!));
+  });
+
+  it("draws a line for every glyph the line set has and leaves the brand marks filled", () => {
+    const lined = GLYPHS.filter(([name]) => LINES.has(name)).map(([name]) => name);
+    expect(lined.length).toBeGreaterThan(100);
+    for (const brand of ["IconGithub", "IconDiscord"]) expect(lined).not.toContain(brand);
+  });
+
   it("mirrors exactly the glyphs that point along the reading direction", () => {
     const mirrored = GLYPHS.filter(([, Glyph]) => svgOf(Glyph).classList.contains("rtl:-scale-x-100"))
       .map(([name]) => name)
@@ -90,7 +119,8 @@ describe("generated glyphs", () => {
     }
   });
 
-  it("emits the same cloud for the off-site tab and the off-site control", () => {
-    expect(svgOf(nav.IconTabOffsite).outerHTML).toEqual(svgOf(nav.IconCloud).outerHTML);
+  it("fills the off-site tab and the off-site control with the same cloud", () => {
+    const filled = (Glyph: ComponentType) => svgOf(Glyph).querySelector(".glim-glyph-filled")?.outerHTML;
+    expect(filled(nav.IconTabOffsite)).toEqual(filled(nav.IconCloud));
   });
 });

@@ -2,11 +2,12 @@
 
 Run from anywhere:  python scripts/gen_glyphs.py
 
-scripts/glyphs.json is GlimStone's reference/glyphs.json, copied unchanged.
-Each entry is one meaning: its drawing, where the drawing comes from, the
-measured ink box and a square viewBox cropped to that ink, so glyphs from
-different sets and grids fill their box alike. Refresh the copy from GlimStone
-instead of editing it here, or the two apps that share the set drift apart.
+scripts/glyphs.json is GlimStone's glyphs.json, copied unchanged. Each entry
+is one meaning: its drawing, where the drawing comes from, the measured ink box
+and a square viewBox cropped to that ink, so glyphs from different sets and
+grids fill their box alike. scripts/glyphs-line.json is its line set, keyed by
+the same names. Refresh both copies from GlimStone instead of editing them
+here, or the apps that share the set drift apart.
 
 Writes two files:
   web/src/components/glyphs.tsx      the action verbs buttons wear
@@ -20,6 +21,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSORTMENT = {e["name"]: e for e in json.loads((ROOT / "scripts" / "glyphs.json").read_text(encoding="utf-8"))}
+LINES = {e["name"]: e for e in json.loads((ROOT / "scripts" / "glyphs-line.json").read_text(encoding="utf-8"))}
 
 # The assortment covers every app that speaks GlimStone. A name in neither list
 # is not generated: BombVault has no captcha.
@@ -86,6 +88,15 @@ ACTION = [
     "IconLabelTextGlyph",
     "IconLabelGlyph",
     "IconLabelReactive",
+    # The light, glyph and layout choices. The stone is the light's hidden level.
+    "IconLightOff",
+    "IconLightEdge",
+    "IconLightGlow",
+    "IconLightStone",
+    "IconGlyphsFilled",
+    "IconGlyphsLine",
+    "IconLayoutCards",
+    "IconLayoutFlat",
     "IconSave",
     "IconEye",
     "IconEyeOff",
@@ -186,6 +197,7 @@ LICENCES = [
     ("Tabler Icons", "Tabler Icons - https://tabler.io/icons (MIT)"),
     ("Material Design Icons", "Material Design Icons - https://pictogrammers.com/library/mdi/ (Apache 2.0)"),
     ("Simple Icons", "Simple Icons - https://simpleicons.org (CC0)"),
+    ("Lucide", "Lucide - https://lucide.dev (ISC, scripts/LICENSE-lucide.txt)"),
 ]
 # Drawings made for GlimStone or KnightLoader, and the reCAPTCHA mark, which is
 # a trademark rather than licensed artwork.
@@ -217,7 +229,9 @@ HEADER = """// %(headline)s
 // right in every theme, and is `aria-hidden`, because the control's label is
 // its accessible name. Each viewBox is a square cropped to the drawing's
 // measured ink, which makes glyphs from different sets the same size in the
-// same 16px box.
+// same 16px box. A glyph with a line drawing carries both on the line set's
+// 24-unit grid, the filled one moved onto it from its crop, and the stylesheet
+// shows the one the root's data-glyphs asks for, so a switch needs no render.
 
 import type { ReactNode } from "react";
 
@@ -247,32 +261,56 @@ def licence(name, source):
     raise SystemExit("%s comes from %r, which has no licence line in LICENCES" % (name, source))
 
 
-def jsx(svg):
+def jsx(svg, keep_fill=False):
     """An entry's markup as JSX, without what the wrapper already sets.
 
     Streamline exports wrap their paths in a bare <g> and repeat the fill and a
     stroke width on every path; the wrapper's fill reaches them anyway, and a
     path left without a fill of its own also takes one a stylesheet sets on the
-    <svg>.
+    <svg>. A line drawing's group paints nothing, so a dot in it keeps its own
+    fill.
     """
     s = svg.strip().replace("\r\n", "\n")
     bare = re.fullmatch(r"<g>\s*(.*?)\s*</g>", s, re.S)
     if bare:
         s = bare.group(1)
-    s = re.sub(r'\s(?:fill="currentColor"|stroke-width="1")', "", s)
+    s = re.sub(r'\s(?:stroke-width="1")' if keep_fill else r'\s(?:fill="currentColor"|stroke-width="1")', "", s)
     s = re.sub(r"<(\w+)([^<>]*?)\s*>\s*</\1>", r"<\1\2 />", s)
     s = re.sub(r"\b([a-z]+)-([a-z]+)=", lambda m: m.group(1) + m.group(2).capitalize() + "=", s)
     return re.sub(r"/>\s*<", "/>\n<", s).split("\n")
 
 
+def fit(n):
+    """A number in six figures, which a factor of a large grid needs where a viewBox keeps three decimals."""
+    return format(float("%.6g" % n), "g")
+
+
+def on_grid(view_box):
+    """The transform that puts a drawing cropped to `view_box` on the line set's 24-unit grid."""
+    x, y, side, _ = (float(v) for v in view_box.split())
+    s = 24 / side
+    return "matrix(%s 0 0 %s %s %s)" % (fit(s), fit(s), fit(-x * s), fit(-y * s))
+
+
 def component(name):
     e = ASSORTMENT[name]
     mirror = " mirror" if name in MIRRORED else ""
-    body = "\n".join("      " + line for line in jsx(e["svg"]))
+    line = LINES.get(name)
+    if line is None:
+        body = "\n".join("      " + l for l in jsx(e["svg"]))
+        means, box = e["means"], e["viewBox"]
+    else:
+        filled = "\n".join("        " + l for l in jsx(e["svg"]))
+        drawn = "\n".join("        " + l for l in jsx(line["svg"], keep_fill=True))
+        body = (
+            '      <g className="glim-glyph-filled" transform="%s">\n%s\n      </g>\n'
+            '      <g className="glim-glyph-line" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">\n%s\n      </g>'
+        ) % (on_grid(e["viewBox"]), filled, drawn)
+        means, box = e["means"], "0 0 24 24"
     return '\n/** %s. */\nexport function %s() {\n  return (\n    <G box="%s"%s>\n%s\n    </G>\n  );\n}\n' % (
-        e["means"],
+        means,
         name,
-        e["viewBox"],
+        box,
         mirror,
         body,
     )
@@ -281,9 +319,11 @@ def component(name):
 def write(path, headline, names):
     used = []
     for name in names:
-        line = licence(name, ASSORTMENT[name]["source"])
-        if line and line not in used:
-            used.append(line)
+        sources = [ASSORTMENT[name]["source"]] + ([LINES[name]["source"]] if name in LINES else [])
+        for source in sources:
+            line = licence(name, source)
+            if line and line not in used:
+                used.append(line)
     licences = "\n".join("//   " + line for line in sorted(used, key=[l for _, l in LICENCES].index))
     marks = [(n, TRADEMARKS[n]) for n in names if n in TRADEMARKS]
     trademarks = ""
