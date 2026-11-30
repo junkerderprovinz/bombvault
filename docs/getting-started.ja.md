@@ -119,7 +119,7 @@ services:
       - "3443:3443"
 ```
 
-Docker の名前付きボリュームもバックアップしたい場合は、Unraid のテンプレートが `/mnt` 全体をマウントするように、データと Docker のデータルート（`docker info -f '{{.DockerRootDir}}'`、通常は `/var/lib/docker`）の両方を含むフォルダーをマウントしてください。
+Docker の名前付きボリュームもバックアップしたい場合は、データと Docker のデータルート（`docker info -f '{{.DockerRootDir}}'`、通常は `/var/lib/docker`）の両方を含むフォルダーをマウントし、`HOST_SOURCE_ROOT` をそのフォルダーに設定してください。Unraid を含むほとんどのホストでは、そのフォルダーは `/` です。
 
 ## アップデート {#update}
 

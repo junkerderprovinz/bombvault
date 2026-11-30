@@ -119,7 +119,7 @@ services:
       - "3443:3443"
 ```
 
-Om ook Docker-benoemde volumes te back-uppen, mount je een map die zowel je data als de dataroot van Docker bevat (`docker info -f '{{.DockerRootDir}}'`, meestal `/var/lib/docker`), zoals de Unraid-template heel `/mnt` mount.
+Om ook Docker-benoemde volumes te back-uppen, mount je een map die zowel je data als de dataroot van Docker bevat (`docker info -f '{{.DockerRootDir}}'`, meestal `/var/lib/docker`) en zet je `HOST_SOURCE_ROOT` op die map. Op de meeste hosts, Unraid inbegrepen, is dat `/`.
 
 ## Bijwerken {#update}
 

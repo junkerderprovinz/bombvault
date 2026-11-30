@@ -119,7 +119,7 @@ services:
       - "3443:3443"
 ```
 
-כדי לגבות גם volumes בעלי שם של Docker, מעגנים תיקייה שמחזיקה גם את הנתונים שלך וגם את שורש הנתונים של Docker (`docker info -f '{{.DockerRootDir}}'`, בדרך כלל `/var/lib/docker`), כמו שהתבנית של Unraid מעגנת את כל `/mnt`.
+כדי לגבות גם volumes בעלי שם של Docker, מעגנים תיקייה שמחזיקה גם את הנתונים שלך וגם את שורש הנתונים של Docker (`docker info -f '{{.DockerRootDir}}'`, בדרך כלל `/var/lib/docker`) ומגדירים את `HOST_SOURCE_ROOT` אליה. ברוב המארחים, כולל Unraid, התיקייה הזו היא `/`.
 
 ## עדכון {#update}
 

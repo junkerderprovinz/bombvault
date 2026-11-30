@@ -119,7 +119,7 @@ services:
       - "3443:3443"
 ```
 
-Um auch benannte Docker-Volumes zu sichern, mounte einen Ordner, der sowohl deine Daten als auch die Datenwurzel von Docker enthält (`docker info -f '{{.DockerRootDir}}'`, meist `/var/lib/docker`), so wie das Unraid-Template ganz `/mnt` mountet.
+Um auch benannte Docker-Volumes zu sichern, mounte einen Ordner, der sowohl deine Daten als auch die Datenwurzel von Docker enthält (`docker info -f '{{.DockerRootDir}}'`, meist `/var/lib/docker`), und setze `HOST_SOURCE_ROOT` auf ihn. Auf den meisten Hosts, Unraid eingeschlossen, ist dieser Ordner `/`.
 
 ## Update {#update}
 

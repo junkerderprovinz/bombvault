@@ -119,7 +119,7 @@ services:
       - "3443:3443"
 ```
 
-A Docker elnevezett köteteinek mentéséhez is csatolj egy olyan mappát, amely az adataidat és a Docker adatgyökerét is tartalmazza (`docker info -f '{{.DockerRootDir}}'`, általában `/var/lib/docker`), ahogy az Unraid-sablon a teljes `/mnt` mappát csatolja.
+A Docker elnevezett köteteinek mentéséhez is csatolj egy olyan mappát, amely az adataidat és a Docker adatgyökerét is tartalmazza (`docker info -f '{{.DockerRootDir}}'`, általában `/var/lib/docker`), és állítsd rá a `HOST_SOURCE_ROOT` értékét. A legtöbb hoszton, az Unraidet is beleértve, ez a mappa a `/`.
 
 ## Frissítés {#update}
 

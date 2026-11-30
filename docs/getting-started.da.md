@@ -119,7 +119,7 @@ services:
       - "3443:3443"
 ```
 
-For også at sikkerhedskopiere navngivne Docker-volumener skal du montere en mappe, der rummer både dine data og Dockers datarod (`docker info -f '{{.DockerRootDir}}'`, som regel `/var/lib/docker`), på samme måde som Unraid-skabelonen monterer hele `/mnt`.
+For også at sikkerhedskopiere navngivne Docker-volumener skal du montere en mappe, der rummer både dine data og Dockers datarod (`docker info -f '{{.DockerRootDir}}'`, som regel `/var/lib/docker`), og sætte `HOST_SOURCE_ROOT` til den. På de fleste værter, også Unraid, er den mappe `/`.
 
 ## Opdatering {#update}
 

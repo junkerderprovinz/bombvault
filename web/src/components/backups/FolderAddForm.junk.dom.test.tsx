@@ -25,7 +25,7 @@ const junk: ExcludePreset = {
 };
 const preset: FileSetPresetResponse = { ok: true, offered: false, name: "", path: "", excludes: [], junk };
 
-function renderForm() {
+function renderForm(hostRoot = "/mnt") {
   render(
     <FolderAddForm
       found={[{ name: "photos", path: "user/photos" }]}
@@ -33,7 +33,7 @@ function renderForm() {
       taken={new Set()}
       preset={preset}
       hostMountRoot="/host"
-      hostRoot="/mnt"
+      hostRoot={hostRoot}
       onClose={() => undefined}
       onAdded={() => undefined}
     >
@@ -72,6 +72,20 @@ describe("system junk on a new folder set", () => {
     fireEvent.click(screen.getByRole("switch", { name: en["excludes.presetKind.windowsThumbnails"] }));
     await create();
     expect(created.mock.calls[0][0]).toMatchObject({ excludes: [".DS_Store", "*.tmp"] });
+  });
+});
+
+describe("found folders", () => {
+  it("are named by their host path under a Host Data root of /", () => {
+    renderForm("/");
+    expect(screen.getByText("/user/photos")).toBeTruthy();
+    expect(screen.getByRole("img", { name: en["backups.add.foundHint"].replace("{path}", "/user") })).toBeTruthy();
+  });
+
+  it("are named by their host path under a Host Data folder", () => {
+    renderForm();
+    expect(screen.getByText("/mnt/user/photos")).toBeTruthy();
+    expect(screen.getByRole("img", { name: en["backups.add.foundHint"].replace("{path}", "/mnt/user") })).toBeTruthy();
   });
 });
 

@@ -119,7 +119,7 @@ services:
       - "3443:3443"
 ```
 
-Chceš-li zálohovat i pojmenované svazky Dockeru, připoj složku, která drží jak tvá data, tak datový kořen Dockeru (`docker info -f '{{.DockerRootDir}}'`, obvykle `/var/lib/docker`), tak jako šablona Unraidu připojuje celé `/mnt`.
+Chceš-li zálohovat i pojmenované svazky Dockeru, připoj složku, která drží jak tvá data, tak datový kořen Dockeru (`docker info -f '{{.DockerRootDir}}'`, obvykle `/var/lib/docker`), a nastav na ni `HOST_SOURCE_ROOT`. Na většině hostitelů, včetně Unraidu, je touto složkou `/`.
 
 ## Aktualizace {#update}
 

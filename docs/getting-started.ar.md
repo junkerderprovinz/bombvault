@@ -119,7 +119,7 @@ services:
       - "3443:3443"
 ```
 
-لنسخ أحجام Docker المسماة أيضًا، ركّب مجلدًا يحمل بياناتك وجذر بيانات Docker معًا (`docker info -f '{{.DockerRootDir}}'`، وهو عادةً `/var/lib/docker`)، كما يركّب قالب Unraid كل `/mnt`.
+لنسخ أحجام Docker المسماة أيضًا، ركّب مجلدًا يحمل بياناتك وجذر بيانات Docker معًا (`docker info -f '{{.DockerRootDir}}'`، وهو عادةً `/var/lib/docker`) واضبط `HOST_SOURCE_ROOT` عليه. على معظم المضيفات، ومنها Unraid، هذا المجلد هو `/`.
 
 ## التحديث {#update}
 

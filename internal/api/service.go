@@ -2001,22 +2001,15 @@ func copyTree(src, dst string) error {
 	return nil
 }
 
-// toContainerPath translates a HOST path under HostSourceRoot to its
-// container-visible equivalent under HostMountRoot (the broad Host Data mount,
-// e.g. /mnt → /host/user). Returns ("", false) when the host path is not
-// reachable through the mount. Used for appdata (containers) and VM disk paths;
-// NVRAM is NOT translated here — it travels over SSH (see BackupVM/RestoreVM).
+// toContainerPath maps a host path below HostSourceRoot to where the Host Data
+// mount shows it below HostMountRoot, such as /mnt/appdata/x to
+// /host/user/appdata/x. It reports false for a path the mount does not reach,
+// such as VM NVRAM, which travels over SSH instead (see BackupVM and RestoreVM).
 func (s *Service) toContainerPath(host string) (string, bool) {
-	srcRoot := path.Clean(s.cfg.HostSourceRoot)
-	mountRoot := path.Clean(s.cfg.HostMountRoot)
-	p := path.Clean(host)
-	if p == srcRoot {
-		return mountRoot, true
+	if rest, ok := below(path.Clean(host), path.Clean(s.cfg.HostSourceRoot)); ok {
+		return path.Join(s.cfg.HostMountRoot, rest), true
 	}
-	if rest := strings.TrimPrefix(p, srcRoot+"/"); rest != p {
-		return mountRoot + "/" + rest, true
-	}
-	return "", false // not reachable through the mount
+	return "", false
 }
 
 // ExcludePreview is one exclude line resolved against a container's live mounts:
@@ -2111,7 +2104,7 @@ func (s *Service) resolveExcludePatterns(raw []string, in model.Inspect, roots [
 // isUnderAny reports whether path p equals, or lives under, one of roots.
 func isUnderAny(p string, roots []string) bool {
 	for _, root := range roots {
-		if p == root || strings.HasPrefix(p, root+"/") {
+		if _, ok := below(p, root); ok {
 			return true
 		}
 	}
@@ -6671,10 +6664,6 @@ func composeProjectDataDir(labels map[string]string) (string, bool) {
 	return dir, true
 }
 
-// toHostPath is the inverse of toContainerPath: it maps a container-visible path
-// under HostMountRoot back to its HOST path under HostSourceRoot (e.g.
-// /host/user/appdata/x → /mnt/appdata/x). Returns the input unchanged when it is
-// not under the mount root.
 // hostPathsIn writes the paths a message names below HostMountRoot as the
 // host knows them.
 func (s *Service) hostPathsIn(msg string) string {
@@ -6685,18 +6674,14 @@ func (s *Service) hostPathsIn(msg string) string {
 	if mountRoot == "." || mountRoot == "/" || mountRoot == srcRoot {
 		return msg
 	}
-	return strings.ReplaceAll(msg, mountRoot+"/", srcRoot+"/")
+	return strings.ReplaceAll(msg, mountRoot+"/", strings.TrimSuffix(srcRoot, "/")+"/")
 }
 
+// toHostPath is the inverse of toContainerPath, so /host/user/appdata/x maps
+// back to /mnt/appdata/x. A path outside HostMountRoot comes back unchanged.
 func (s *Service) toHostPath(cp string) string {
-	mountRoot := path.Clean(s.cfg.HostMountRoot)
-	srcRoot := path.Clean(s.cfg.HostSourceRoot)
-	p := path.Clean(cp)
-	if p == mountRoot {
-		return srcRoot
-	}
-	if rest := strings.TrimPrefix(p, mountRoot+"/"); rest != p {
-		return srcRoot + "/" + rest
+	if rest, ok := below(path.Clean(cp), path.Clean(s.cfg.HostMountRoot)); ok {
+		return path.Join(s.cfg.HostSourceRoot, rest)
 	}
 	return cp
 }

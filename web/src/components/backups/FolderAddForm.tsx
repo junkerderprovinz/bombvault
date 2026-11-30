@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react";
 import type { FileSetPresetResponse } from "../../lib/api";
 import { useT } from "../../lib/i18n";
 import { placementErrorText } from "../../lib/placementCodes";
+import { browseRelToHost } from "../../lib/selectionTree";
 import { useToast } from "../../lib/toast";
 import { ToggleRow } from "../../pages/settings/shared";
 import { Badge } from "../Badge";
@@ -142,7 +143,7 @@ export function FolderAddForm({
         <section className="flex flex-col gap-2">
           <h3 className="flex items-center gap-1.5 text-sm font-semibold text-stone-text">
             {t("backups.add.found")}
-            {found.length > 0 && <InfoBubble tip={t("backups.add.foundHint").replace("{path}", `${hostRoot}/${foundUnder}`)} />}
+            {found.length > 0 && <InfoBubble tip={t("backups.add.foundHint").replace("{path}", browseRelToHost(foundUnder, hostRoot))} />}
           </h3>
           <ul data-testid="found-folders" className="max-h-44 overflow-y-auto">
             {offered.map((folder) => {
@@ -165,7 +166,7 @@ export function FolderAddForm({
                     <span className="flex min-w-0 flex-1 flex-col">
                       <span className="text-sm font-semibold text-stone-text wrap-anywhere">{folder.name}</span>
                       <span dir="ltr" className="text-start text-xs text-stone-textMuted wrap-anywhere">
-                        {`${hostRoot}/${folder.path}`}
+                        {browseRelToHost(folder.path, hostRoot)}
                       </span>
                     </span>
                     {has ? (

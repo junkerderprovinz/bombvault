@@ -119,7 +119,7 @@ services:
       - "3443:3443"
 ```
 
-To back up Docker named volumes as well, mount a folder that holds both your data and Docker's data root (`docker info -f '{{.DockerRootDir}}'`, usually `/var/lib/docker`), the way the Unraid template mounts all of `/mnt`.
+To back up Docker named volumes as well, mount a folder that holds both your data and Docker's data root (`docker info -f '{{.DockerRootDir}}'`, usually `/var/lib/docker`) and set `HOST_SOURCE_ROOT` to it. On most hosts, Unraid included, that folder is `/`.
 
 ## Update {#update}
 

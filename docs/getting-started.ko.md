@@ -119,7 +119,7 @@ services:
       - "3443:3443"
 ```
 
-Docker 이름 있는 볼륨도 백업하려면, Unraid 템플릿이 `/mnt` 전체를 마운트하는 것처럼, 데이터와 Docker의 데이터 루트(`docker info -f '{{.DockerRootDir}}'`, 보통 `/var/lib/docker`)를 모두 포함하는 폴더를 마운트하세요.
+Docker 이름 있는 볼륨도 백업하려면, 데이터와 Docker의 데이터 루트(`docker info -f '{{.DockerRootDir}}'`, 보통 `/var/lib/docker`)를 모두 포함하는 폴더를 마운트하고 `HOST_SOURCE_ROOT`를 그 폴더로 설정하세요. Unraid를 포함한 대부분의 호스트에서 그 폴더는 `/`입니다.
 
 ## 업데이트 {#update}
 

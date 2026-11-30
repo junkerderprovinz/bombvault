@@ -119,7 +119,7 @@ services:
       - "3443:3443"
 ```
 
-Aby kopiować także nazwane woluminy Dockera, zamontuj folder, który zawiera zarówno Twoje dane, jak i katalog główny danych Dockera (`docker info -f '{{.DockerRootDir}}'`, zwykle `/var/lib/docker`), tak jak szablon Unraid montuje całe `/mnt`.
+Aby kopiować także nazwane woluminy Dockera, zamontuj folder, który zawiera zarówno Twoje dane, jak i katalog główny danych Dockera (`docker info -f '{{.DockerRootDir}}'`, zwykle `/var/lib/docker`), i ustaw na niego `HOST_SOURCE_ROOT`. Na większości hostów, także na Unraidzie, tym folderem jest `/`.
 
 ## Aktualizacja {#update}
 

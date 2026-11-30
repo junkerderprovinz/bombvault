@@ -75,6 +75,26 @@ func TestDataOutsideHostMountNamesAVolumeItCannotReach(t *testing.T) {
 	}
 }
 
+// Host Data mounted from the host's / reaches Docker's data root, so a named
+// volume there is backed up like any other folder.
+func TestDataOutsideHostMountReachesAVolumeThroughAHostRootOfSlash(t *testing.T) {
+	root := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(root, "var", "lib", "docker", "volumes", "nc", "_data"), 0o750); err != nil {
+		t.Fatal(err)
+	}
+	s := &Service{cfg: config.Config{
+		HostSourceRoot:   "/",
+		HostMountRoot:    filepath.ToSlash(root),
+		DataRootSegments: []string{"appdata"},
+	}}
+	in := model.Inspect{Mounts: []model.Mount{
+		{Type: "volume", Name: "nc", Source: "/var/lib/docker/volumes/nc/_data", Destination: "/var/www/html"},
+	}}
+	if got := s.dataOutsideHostMount(context.Background(), in, nil); len(got) != 0 {
+		t.Fatalf("dataOutsideHostMount = %v, want nothing", got)
+	}
+}
+
 const (
 	anonName    = "3f9c2a7e1b4d6058a9e7c3b1f2d4e6a8b0c2d4e6f8a0b2c4d6e8f0a2b4c6d8e0"
 	anonVolume  = "/var/lib/docker/volumes/" + anonName + "/_data"
