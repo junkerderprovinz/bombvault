@@ -17,6 +17,7 @@ import (
 	"github.com/junkerderprovinz/bombvault/internal/dockercli"
 	"github.com/junkerderprovinz/bombvault/internal/model"
 	"github.com/junkerderprovinz/bombvault/internal/restic"
+	"github.com/junkerderprovinz/bombvault/internal/store"
 )
 
 // volumeViewDocker starts volume views the way snapViewDocker starts snapshot
@@ -432,5 +433,33 @@ func TestThePreviewCountsALineInsideAVolumeAViewReadsAsExcluding(t *testing.T) {
 
 	if len(got) != 1 || got[0].Status != "translated" || !got[0].Matches || got[0].Missing {
 		t.Fatalf("preview = %+v; the editor cannot look into the volume, so it must not call the line useless", got)
+	}
+}
+
+// liveVolumeDocker is volumeViewDocker with one live container on it.
+type liveVolumeDocker struct {
+	*volumeViewDocker
+	in model.Inspect
+}
+
+func (d *liveVolumeDocker) List(context.Context) ([]dockercli.ContainerInfo, error) {
+	return []dockercli.ContainerInfo{{Name: strings.TrimPrefix(d.in.Name, "/")}}, nil
+}
+
+func (d *liveVolumeDocker) Inspect(context.Context, string) (model.Inspect, error) { return d.in, nil }
+
+func TestARestoreSavesTheStateFirstWhenTheDataMovedIntoAView(t *testing.T) {
+	s, docker := newVolumeViewService(t)
+	s.docker = &liveVolumeDocker{volumeViewDocker: docker, in: model.Inspect{Name: "/immich", Mounts: []model.Mount{volumeMount("pgdata", "/data")}}}
+	// Stored while Host Data was /, so the path lies below the mount and is
+	// gone now that Host Data is /mnt.
+	if _, err := s.store.UpsertTarget(store.Target{ContainerName: "immich", AppdataPaths: []string{"/host/user/var/lib/docker/volumes/pgdata/_data"}}); err != nil {
+		t.Fatal(err)
+	}
+
+	why, err := s.containerNothingToSave(t.Context(), "immich")
+
+	if err != nil || why != "" {
+		t.Fatalf("why %q, err %v; the volume's state is there to be backed up through a view", why, err)
 	}
 }
