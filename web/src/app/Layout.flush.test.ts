@@ -39,7 +39,7 @@ describe("the scrolling page column", () => {
     const cls = pageWrapper![1];
     expect(cls).toContain("pt-0");
     expect(/\b(p|pt)-(?!0\b)\d/.test(cls)).toBe(false);
-    expect(cls).toContain("px-6");
+    expect(cls).toContain("px-8");
   });
 
   it("has a phone scroller", () => {

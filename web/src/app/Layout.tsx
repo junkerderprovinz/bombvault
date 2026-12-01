@@ -290,7 +290,7 @@ export function Layout() {
       {/* The page padding lives inside the scroll container, at the sides
           only: the first row starts on the rail's top line, and the last card
           ends level with the rail instead of 24px above it. */}
-      <div key={section} className="glim-page-enter flex-1 flex flex-col px-6 pt-0 pb-0">
+      <div key={section} className="glim-page-enter flex-1 flex flex-col px-8 pt-0 pb-0">
         {page}
       </div>
     </main>
@@ -326,7 +326,8 @@ export function Layout() {
   // The gutter sits on the frame around the rail and the content, so one value
   // spaces both from the window edge and from each other. It is GlimStone's
   // --page-gutter (1rem, `p-4`), the same in every app that uses the design
-  // language. The content's 1.5rem side padding is a separate distance.
+  // language. The content's 2rem side padding is a separate distance, the
+  // one ArrowLoop and KnightLoader keep beside their pages too.
   //
   // The shell root uses `h-dvh` so it tracks the visual viewport as mobile
   // browser chrome collapses and expands; on desktop dvh equals the viewport
