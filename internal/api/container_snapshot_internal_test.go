@@ -518,6 +518,9 @@ func restartFixture(t *testing.T, dock *zfsFakeDocker) (*Service, *store.Repo) {
 	t.Helper()
 	st := newTestStore(t)
 	s := &Service{store: st, docker: dock, repoMu: map[string]*sync.Mutex{"containers": {}}}
+	wait, poll := stopFinishWait, stopFinishPoll
+	stopFinishWait, stopFinishPoll = 100*time.Millisecond, time.Millisecond
+	t.Cleanup(func() { stopFinishWait, stopFinishPoll = wait, poll })
 	return s, st
 }
 
@@ -564,6 +567,30 @@ func TestRecoverContainerRestartsTriesOnceAndSaysWhatStayedDown(t *testing.T) {
 	}
 	if !zfsAnyMessageContains(messages(), "did not start again: web") {
 		t.Fatalf("notifications = %v, want web named as still down", messages())
+	}
+}
+
+// Docker finishes a stop after the process that asked for it is gone, so a
+// container BombVault was stopping when it went down still runs at boot.
+func TestRecoverContainerRestartsStartsAContainerThatFinishesStoppingAfterBoot(t *testing.T) {
+	dock := newZFSFakeDocker("web")
+	dock.containers["web"].exitsAfterInspects = 2
+	s, st := restartFixture(t, dock)
+	messages := zfsCaptureNotifications(t, s)
+	if err := st.MarkContainersStopped([]string{"web"}, 1); err != nil {
+		t.Fatal(err)
+	}
+
+	s.RecoverContainerRestarts(context.Background())
+
+	if !slices.Contains(dock.recorded(), "start:web") || !dock.containers["web"].running {
+		t.Fatalf("calls = %v, want web started once its stop finished", dock.recorded())
+	}
+	if left, _ := st.ListContainersStopped(); len(left) != 0 {
+		t.Fatalf("still recorded: %v", left)
+	}
+	if !zfsAnyMessageContains(messages(), "1 containers") {
+		t.Fatalf("notifications = %v, want one saying web came back", messages())
 	}
 }
 

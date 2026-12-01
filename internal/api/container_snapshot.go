@@ -497,11 +497,25 @@ func (r containerRestarts) Mark(names []string) error {
 
 func (r containerRestarts) Clear(names []string) error { return r.st.ClearContainersStopped(names) }
 
+// backupStopTimeout is how long a container backup gives a container to stop
+// before Docker kills it.
+const backupStopTimeout = 30 * time.Second
+
+// stopFinishWait bounds the boot's wait for a recorded container that still
+// runs, and stopFinishPoll is how often it looks. Docker finishes a stop after
+// the process that asked for it is gone, so a container BombVault was stopping
+// when it went down exits within the stop timeout and the kill after it. Vars
+// so a test need not wait that long.
+var (
+	stopFinishWait = backupStopTimeout + 5*time.Second
+	stopFinishPoll = time.Second
+)
+
 // RecoverContainerRestarts starts the containers a backup left stopped when
 // BombVault stopped in the middle of it. It runs at boot before the HTTP
 // server and the scheduler, like RecoverZFSRestarts. A container that is gone
-// is forgotten, and so is one that runs already; one that does not start stays
-// recorded for the next boot.
+// is forgotten, and so is one that still runs once a stop under way would have
+// ended; one that does not start stays recorded for the next boot.
 func (s *Service) RecoverContainerRestarts(ctx context.Context) {
 	names, err := s.store.ListContainersStopped()
 	if err != nil {
@@ -513,20 +527,33 @@ func (s *Service) RecoverContainerRestarts(ctx context.Context) {
 	}
 	var deps []backup.StopContainer
 	var forget []string
-	for _, name := range names {
-		in, err := s.inspectNamed(ctx, name)
-		if err != nil {
-			log.Printf("api: %q was left stopped by a backup and cannot be inspected, forgetting it: %v", name, err) //nolint:gosec // G706: %q-quoted
-			forget = append(forget, name)
-			continue
+	deadline := time.Now().Add(stopFinishWait)
+	for {
+		var running []string
+		for _, name := range names {
+			in, err := s.inspectNamed(ctx, name)
+			if err != nil {
+				log.Printf("api: %q was left stopped by a backup and cannot be inspected, forgetting it: %v", name, err) //nolint:gosec // G706: %q-quoted
+				forget = append(forget, name)
+				continue
+			}
+			if in.Running {
+				running = append(running, name)
+				continue
+			}
+			log.Printf("api: starting %q again, an interrupted backup left it stopped", name) //nolint:gosec // G706: %q-quoted
+			deps = append(deps, stopContainerOf(name, in))
 		}
-		if in.Running {
-			forget = append(forget, name)
-			continue
+		names = running
+		if len(names) == 0 || !time.Now().Before(deadline) {
+			break
 		}
-		log.Printf("api: starting %q again, an interrupted backup left it stopped", name) //nolint:gosec // G706: %q-quoted
-		deps = append(deps, stopContainerOf(name, in))
+		sleepFor(ctx, stopFinishPoll)
 	}
+	if len(names) > 0 {
+		log.Printf("api: recorded as stopped by a backup but still running after %s, left as they are: %s", stopFinishWait, strings.Join(names, ", ")) //nolint:gosec // G706: container names from the database
+	}
+	forget = append(forget, names...)
 	backup.RestartInOrder(ctx, s.docker, deps, false, 0)
 
 	// One attempt, as a backup's own restart makes. A container that does not
