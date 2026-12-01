@@ -5,6 +5,7 @@ import {
   FORMER_PAGES,
   LEGACY_HASH,
   SETTINGS_PAGES,
+  groupTiles,
   isSettingsPage,
   orderPages,
   readLastPage,
@@ -15,23 +16,22 @@ import { PAGE_COMPONENTS } from "./pages";
 afterEach(() => localStorage.clear());
 
 describe("the settings tiles", () => {
-  it("stand in the order of the fifteen tiles", () => {
-    expect(SETTINGS_PAGES.map((p) => p.id)).toEqual([
-      "general",
-      "look",
-      "schedules",
-      "storage",
-      "restore",
-      "notifications",
-      "integrity",
-      "security",
-      "instances",
-      "snapshots",
-      "pairing",
-      "integrations",
-      "apps",
-      "system",
-      "info",
+  it("stand in the order of the fifteen tiles, group by group", () => {
+    expect(groupTiles(SETTINGS_PAGES).map(({ group, pages }) => [group, pages.map((p) => p.id)])).toEqual([
+      ["app", ["general", "look", "notifications"]],
+      ["backup", ["schedules", "storage", "restore", "integrity", "snapshots", "instances"]],
+      ["access", ["security", "pairing", "integrations", "apps"]],
+      ["about", ["system", "info"]],
+    ]);
+    expect(groupTiles(SETTINGS_PAGES).flatMap(({ pages }) => pages)).toEqual(SETTINGS_PAGES);
+  });
+
+  it("keep a group together where its pages are apart, in the order they come", () => {
+    const page = (id: string) => SETTINGS_PAGES.find((p) => p.id === id)!;
+    const grouped = groupTiles([page("general"), page("schedules"), page("look")]);
+    expect(grouped.map(({ group, pages }) => [group, pages.map((p) => p.id)])).toEqual([
+      ["app", ["general", "look"]],
+      ["backup", ["schedules"]],
     ]);
   });
 

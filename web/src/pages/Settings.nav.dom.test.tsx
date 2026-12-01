@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // The Settings pages as GlimStone's settings navigation: tiles in the order the
-// person dragged them into, a list in the app's own order without cards, and
-// the router behind every tile.
+// person dragged them into, a list in titled groups and the app's own order
+// without cards, and the router behind every tile.
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
@@ -76,12 +76,14 @@ afterEach(() => {
   delete document.documentElement.dataset.layout;
 });
 
-it("stands the tiles in the saved order, a page it does not know after them and Info last", async () => {
+it("stands the tiles in the saved order with cards, a page it does not know after them and Info last", async () => {
   localStorage.setItem(ORDER, JSON.stringify(["info", "system", "general"]));
   await renderAt("/settings/look");
   expect(names().slice(0, 3)).toEqual([en["settings.tab.system"], en["settings.tab.general"], en["settings.tab.look"]]);
   expect(names().at(-1)).toBe(en["activityLog.glyphInfo"]);
   expect(tiles()).toHaveLength(15);
+  // The group titles belong to the list without cards, not to the tiles.
+  expect(within(screen.getByRole("navigation", { name: en["settings.title"] })).queryAllByRole("group")).toHaveLength(0);
 });
 
 it("marks the open page's tile and links every tile to its page", async () => {
@@ -107,17 +109,25 @@ it("moves a tile with Alt and an arrow and keeps the new order", async () => {
     fireEvent.keyDown(look, { key: "ArrowDown", altKey: true });
   });
   const saved = JSON.parse(localStorage.getItem(ORDER) ?? "[]") as string[];
-  expect(saved.slice(0, 3)).toEqual(["general", "schedules", "look"]);
-  expect(names().slice(0, 3)).toEqual([en["settings.tab.general"], en["settings.schedule"], en["settings.tab.look"]]);
+  expect(saved.slice(0, 3)).toEqual(["general", "notifications", "look"]);
+  expect(names().slice(0, 3)).toEqual([en["settings.tab.general"], en["settings.tab.notifications"], en["settings.tab.look"]]);
 });
 
-it("lists the pages under one title in the app's own order without cards, where nothing moves", async () => {
+it("lists the pages in four titled groups in the app's own order without cards, where nothing moves", async () => {
   document.documentElement.dataset.layout = "flat";
   localStorage.setItem(ORDER, JSON.stringify(["system", "general"]));
   await renderAt("/settings/look");
   const nav = screen.getByRole("navigation", { name: en["settings.title"] });
-  expect(within(nav).getByRole("group", { name: en["settings.pages"] })).toBeTruthy();
-  expect(names().slice(0, 2)).toEqual([en["settings.tab.general"], en["settings.tab.look"]]);
+  const groups = within(nav).getAllByRole("group");
+  expect(groups.map((g) => document.getElementById(g.getAttribute("aria-labelledby")!)?.textContent)).toEqual([
+    en["settings.group.app"],
+    en["settings.group.backup"],
+    en["settings.group.access"],
+    en["settings.group.about"],
+  ]);
+  const rows = (name: string) => within(within(nav).getByRole("group", { name })).getAllByRole("link").map((link) => link.textContent?.trim());
+  expect(rows(en["settings.group.app"])).toEqual([en["settings.tab.general"], en["settings.tab.look"], en["settings.tab.notifications"]]);
+  expect(rows(en["settings.group.about"])).toEqual([en["settings.tab.system"], en["activityLog.glyphInfo"]]);
 
   await act(async () => {
     fireEvent.keyDown(tiles()[1], { key: "ArrowDown", altKey: true });

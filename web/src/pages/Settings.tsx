@@ -1,5 +1,6 @@
 import { useEffect, useRef, type CSSProperties } from "react";
 import { componentText } from "@glimstone/core";
+import { useLayout } from "@glimstone/react/engines";
 import { SettingsNav } from "@glimstone/react/SettingsNav";
 import { Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
 import { Button } from "../components/Button";
@@ -10,7 +11,9 @@ import { useT } from "../lib/i18n";
 import { useToast } from "../lib/toast";
 import { SettingsSearch, awaitJumpTarget, jumpTarget, markHit, type SearchJump } from "./settings/SettingsSearch";
 import {
+  GROUP_TITLE,
   SETTINGS_PAGES,
+  groupTiles,
   isSettingsPage,
   orderPages,
   readLastPage,
@@ -43,7 +46,10 @@ export function SettingsPage() {
   const location = useLocation();
   const { hash } = location;
   const redirect = redirectFor(param, hash);
-  const pages = orderPages(useSettingsOrder());
+  const [layout] = useLayout();
+  const order = orderPages(useSettingsOrder());
+  // With cards the tiles stand in the person's order, without them the list keeps the app's.
+  const pages = layout === "flat" ? SETTINGS_PAGES : order;
   const column = useRef<HTMLDivElement>(null);
   // A page slides in from the side its tile sits on.
   const shownPage = useRef(page);
@@ -135,16 +141,14 @@ export function SettingsPage() {
       <PageTitle>{t("settings.title")}</PageTitle>
       <SettingsNav
         data-new="settings-tiles"
-        groups={[
-          {
-            title: t("settings.pages"),
-            items: SETTINGS_PAGES.map((p) => ({ id: p.id, label: t(p.label), glyph: p.icon, href: withinBase(`/settings/${p.id}`) })),
-          },
-        ]}
+        groups={groupTiles(SETTINGS_PAGES).map(({ group, pages: rows }) => ({
+          title: t(GROUP_TITLE[group]),
+          items: rows.map((p) => ({ id: p.id, label: t(p.label), glyph: p.icon, href: withinBase(`/settings/${p.id}`) })),
+        }))}
         value={page}
         label={t("settings.title")}
         backHref={withinBase("/settings")}
-        order={pages.map((p) => p.id)}
+        order={order.map((p) => p.id)}
         onReorder={writeOrder}
         text={componentText(lang).settingsNav}
         onChange={(next) => navigate(next ? `/settings/${next}` : "/settings")}

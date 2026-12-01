@@ -37,30 +37,50 @@ export type SettingsPageId =
   | "system"
   | "info";
 
+/** The group a page stands in, under its title in the list without cards. */
+export type TileGroup = "app" | "backup" | "access" | "about";
+
 export interface SettingsPageDef {
   id: SettingsPageId;
   label: TranslationKey;
   icon: ReactNode;
+  group: TileGroup;
 }
 
-/** The default order of the tiles. A reader can drag them into their own. */
+/** The default order of the tiles, group by group. A reader can drag them
+ *  into their own. */
 export const SETTINGS_PAGES: SettingsPageDef[] = [
-  { id: "general", label: "settings.tab.general", icon: <IconTabGeneral /> },
-  { id: "look", label: "settings.tab.look", icon: <IconTabLook /> },
-  { id: "schedules", label: "settings.schedule", icon: <IconSchedules /> },
-  { id: "storage", label: "storage.title", icon: <IconTabStorage /> },
-  { id: "restore", label: "activityLog.typeRestore", icon: <IconTabRecovery /> },
-  { id: "notifications", label: "settings.tab.notifications", icon: <IconNotifications /> },
-  { id: "integrity", label: "activityLog.typeVerify", icon: <IconTabIntegrity /> },
-  { id: "security", label: "settings.tab.security", icon: <IconTabSecurity /> },
-  { id: "instances", label: "instances.title", icon: <IconFleet /> },
-  { id: "snapshots", label: "hostSnap.title", icon: <IconFileImage /> },
-  { id: "pairing", label: "pairing.title", icon: <IconLink /> },
-  { id: "integrations", label: "settings.tab.integrations", icon: <IconLive /> },
-  { id: "apps", label: "settings.tab.apps", icon: <IconTabApps /> },
-  { id: "system", label: "settings.tab.system", icon: <IconTabSystem /> },
-  { id: "info", label: "activityLog.glyphInfo", icon: <IconInfo /> },
+  { id: "general", label: "settings.tab.general", icon: <IconTabGeneral />, group: "app" },
+  { id: "look", label: "settings.tab.look", icon: <IconTabLook />, group: "app" },
+  { id: "notifications", label: "settings.tab.notifications", icon: <IconNotifications />, group: "app" },
+  { id: "schedules", label: "settings.schedule", icon: <IconSchedules />, group: "backup" },
+  { id: "storage", label: "storage.title", icon: <IconTabStorage />, group: "backup" },
+  { id: "restore", label: "activityLog.typeRestore", icon: <IconTabRecovery />, group: "backup" },
+  { id: "integrity", label: "activityLog.typeVerify", icon: <IconTabIntegrity />, group: "backup" },
+  { id: "snapshots", label: "hostSnap.title", icon: <IconFileImage />, group: "backup" },
+  { id: "instances", label: "instances.title", icon: <IconFleet />, group: "backup" },
+  { id: "security", label: "settings.tab.security", icon: <IconTabSecurity />, group: "access" },
+  { id: "pairing", label: "pairing.title", icon: <IconLink />, group: "access" },
+  { id: "integrations", label: "settings.tab.integrations", icon: <IconLive />, group: "access" },
+  { id: "apps", label: "settings.tab.apps", icon: <IconTabApps />, group: "access" },
+  { id: "system", label: "settings.tab.system", icon: <IconTabSystem />, group: "about" },
+  { id: "info", label: "activityLog.glyphInfo", icon: <IconInfo />, group: "about" },
 ];
+
+export const GROUP_TITLE: Record<TileGroup, TranslationKey> = {
+  app: "settings.group.app",
+  backup: "settings.group.backup",
+  access: "settings.group.access",
+  about: "settings.group.about",
+};
+
+/** groupTiles puts the pages in their groups, each group once where its first
+ *  page comes and its pages in their order. */
+export function groupTiles(pages: readonly SettingsPageDef[]): { group: TileGroup; pages: SettingsPageDef[] }[] {
+  const groups = new Map<TileGroup, SettingsPageDef[]>();
+  for (const page of pages) groups.set(page.group, [...(groups.get(page.group) ?? []), page]);
+  return [...groups].map(([group, pages]) => ({ group, pages }));
+}
 
 const FALLBACK_PAGE: SettingsPageId = "general";
 
