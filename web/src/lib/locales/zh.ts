@@ -503,6 +503,7 @@ const zh: Partial<Translations> = {
   "snapshots.delete": "删除",
   "snapshots.recreate": "从已保存的配置重新创建",
   "snapshots.recreateConfirm": "从已保存的配置重新创建此容器？将根据存储的定义创建并启动。",
+  "snapshots.recreateWithoutData": "从已保存的配置恢复该容器，不含其数据。",
   "snapshots.configOnlyHint": "仅配置备份：容器的定义已保存，但没有可备份的数据文件夹。如果删除该容器，它会出现在“未安装”中，你可以从此配置重新创建它。",
   "snapshots.outsideHostHint": "只保存了此容器的定义。它的数据位于 BombVault 无法读取的 Host Data 之外。在 TrueNAS 上，ixVolume 存储中的数据位于 /mnt/.ix-apps 下，无法访问；请改为给应用的数据指定主机路径。",
 

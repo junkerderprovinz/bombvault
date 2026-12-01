@@ -156,6 +156,7 @@ const ca: Partial<Translations> = {
   "snapshots.deleteAllConfirm": "Vols eliminar totes les còpies locals d'aquesta MV? Les còpies s'eliminen permanentment i el repositori local es neteja. Les còpies a les destinacions externes es conserven. Això no es pot desfer.",
   "snapshots.recreate": "Recrea des de la configuració desada",
   "snapshots.recreateConfirm": "Vols recrear aquest contenidor a partir de la seva configuració desada? Es crea i s'inicia a partir de la definició desada (imatge, entorn, ports, volums).",
+  "snapshots.recreateWithoutData": "Torna el contenidor des de la seva configuració desada, sense les seves dades.",
   "snapshots.configOnlyHint": "Còpia només de configuració: la definició del contenidor està desada, però no té carpetes de dades per fer còpia. Si elimines el contenidor, apareix a «No instal·lat», des d'on el pots recrear amb aquesta configuració.",
   "snapshots.outsideHostHint": "Només es desa la definició d'aquest contenidor. Les seves dades són fora de Host Data, que BombVault no pot llegir. A TrueNAS, les dades de l'emmagatzematge ixVolume són a /mnt/.ix-apps i no s'hi pot accedir; dona a l'aplicació una ruta del host per a les seves dades.",
 

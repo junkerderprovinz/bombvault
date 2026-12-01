@@ -156,6 +156,7 @@ const lv: Partial<Translations> = {
   "snapshots.deleteAllConfirm": "Dzēst visas šīs VM vietējās rezerves kopijas? Tās tiek neatgriezeniski noņemtas, un vietējais repozitorijs tiek iztīrīts. Kopijas attālinātajos mērķos paliek. To nevar atsaukt.",
   "snapshots.recreate": "Izveidot no jauna no saglabātās konfigurācijas",
   "snapshots.recreateConfirm": "Izveidot šo konteineru no jauna, izmantojot tā saglabāto konfigurāciju? Tas tiek izveidots un palaists atbilstoši saglabātajai definīcijai (attēls, vide, porti, sējumi).",
+  "snapshots.recreateWithoutData": "Atgriež konteineru no tā saglabātās konfigurācijas, bez tā datiem.",
   "snapshots.configOnlyHint": "Rezerves kopija tikai ar konfigurāciju: konteinera definīcija ir saglabāta, taču tai nav datu mapju, ko kopēt. Ja izdzēsīsiet konteineru, tas parādīsies sadaļā „Nav instalēts”, no kurienes to varēsiet izveidot no jauna, izmantojot šo konfigurāciju.",
   "snapshots.outsideHostHint": "Tiek saglabāta tikai šī konteinera definīcija. Tā dati atrodas ārpus Host Data, ko BombVault nevar nolasīt. Sistēmā TrueNAS ixVolume krātuves dati atrodas mapē /mnt/.ix-apps un nav pieejami; tā vietā norādi lietotnei resursdatora ceļu tās datiem.",
 

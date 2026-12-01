@@ -504,6 +504,7 @@ const tr: Partial<Translations> = {
   "snapshots.delete": "Sil",
   "snapshots.recreate": "Kayıtlı yapılandırmadan yeniden oluştur",
   "snapshots.recreateConfirm": "Bu konteyner kayıtlı yapılandırmasından yeniden oluşturulsun mu? Saklanan tanımdan oluşturulup başlatılır.",
+  "snapshots.recreateWithoutData": "Konteyneri kayıtlı yapılandırmasından verileri olmadan geri getirir.",
   "snapshots.configOnlyHint": "Yalnızca yapılandırma yedeği: konteynerin tanımı kaydedilir, ancak yedeklenecek veri klasörü yoktur. Silersen \"Yüklü değil\" altında görünür ve bu yapılandırmadan yeniden oluşturabilirsin.",
   "snapshots.outsideHostHint": "Yalnızca bu kapsayıcının tanımı kaydedilir. Verileri, BombVault'un okuyamadığı Host Data dışındadır. TrueNAS'ta ixVolume depolamasındaki veriler /mnt/.ix-apps altındadır ve erişilemez; bunun yerine uygulamaya verileri için bir ana makine yolu ver.",
 

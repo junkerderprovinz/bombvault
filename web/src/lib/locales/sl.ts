@@ -156,6 +156,7 @@ const sl: Partial<Translations> = {
   "snapshots.deleteAllConfirm": "Izbrišem vse lokalne varnostne kopije tega VM-ja? Varnostne kopije se trajno odstranijo, lokalni repozitorij pa se počisti. Kopije na zunanjih ciljih ostanejo. Tega ni mogoče razveljaviti.",
   "snapshots.recreate": "Ponovno ustvari iz shranjene konfiguracije",
   "snapshots.recreateConfirm": "Ponovno ustvarim ta vsebnik iz njegove shranjene konfiguracije? Ustvari in zažene se iz shranjene definicije (slika, okolje, vrata, nosilci).",
+  "snapshots.recreateWithoutData": "Vrne vsebnik iz njegove shranjene konfiguracije, brez njegovih podatkov.",
   "snapshots.configOnlyHint": "Varnostna kopija samo konfiguracije: definicija vsebnika je shranjena, vendar nima podatkovnih map za varnostno kopijo. Če vsebnik izbrišeš, se prikaže pod \"Ni nameščeno\", kjer ga lahko ponovno ustvariš iz te konfiguracije.",
   "snapshots.outsideHostHint": "Shrani se samo definicija tega vsebnika. Njegovi podatki so zunaj Host Data, ki ga BombVault ne more brati. V TrueNAS so podatki v shrambi ixVolume v /mnt/.ix-apps in niso dosegljivi; aplikaciji raje določi pot gostitelja za njene podatke.",
 

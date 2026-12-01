@@ -501,6 +501,7 @@ const pl: Partial<Translations> = {
   "snapshots.delete": "Usuń",
   "snapshots.recreate": "Odtwórz z zapisanej konfiguracji",
   "snapshots.recreateConfirm": "Odtworzyć ten kontener z zapisanej konfiguracji? Zostanie utworzony i uruchomiony z zapisanej definicji.",
+  "snapshots.recreateWithoutData": "Przywraca kontener z jego zapisanej konfiguracji, bez jego danych.",
   "snapshots.configOnlyHint": "Kopia tylko konfiguracji: definicja kontenera jest zapisana, ale nie ma folderów danych do kopii zapasowej. Po usunięciu pojawi się w sekcji „Niezainstalowane“, gdzie można go odtworzyć z tej konfiguracji.",
   "snapshots.outsideHostHint": "Zapisywana jest tylko definicja tego kontenera. Jego dane są poza Host Data, którego BombVault nie może odczytać. W TrueNAS dane w magazynie ixVolume są w /mnt/.ix-apps i są niedostępne; zamiast tego podaj aplikacji ścieżkę hosta na jej dane.",
   "files.restored": "Przywrócono",

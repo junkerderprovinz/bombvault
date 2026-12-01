@@ -156,6 +156,7 @@ const eu: Partial<Translations> = {
   "snapshots.deleteAllConfirm": "MB honen babeskopia lokal guztiak ezabatu nahi dituzu? Babeskopiak betiko ezabatzen dira eta biltegi lokala garbitzen da. Kanpoko helmugetako kopiak mantendu egiten dira. Hau ezin da desegin.",
   "snapshots.recreate": "Berriz sortu gordetako konfiguraziotik",
   "snapshots.recreateConfirm": "Edukiontzi hau bere gordetako konfiguraziotik berriz sortu nahi duzu? Gordetako definiziotik (irudia, ingurunea, ataka, bolumenak) sortu eta abiarazten da.",
+  "snapshots.recreateWithoutData": "Edukiontzia gordetako konfiguraziotik itzultzen du, bere daturik gabe.",
   "snapshots.configOnlyHint": "Konfigurazio soileko babeskopia: edukiontziaren definizioa gordeta dago, baina ez du daturik argazkiak ateratzeko. Edukiontzia ezabatzen baduzu, «Instalatu gabe» atalean agertuko da, eta hortik konfigurazio horrekin berriz sor dezakezu.",
   "snapshots.outsideHostHint": "Edukiontzi honen definizioa soilik gordetzen da. Bere datuak Host Data-tik kanpo daude, eta BombVault-ek ezin du hura irakurri. TrueNAS-en, ixVolume biltegiratzeko datuak /mnt/.ix-apps azpian daude eta ez dira eskuragarri; eman aplikazioari bere datuetarako ostalariaren bide bat.",
 

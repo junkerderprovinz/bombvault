@@ -156,6 +156,7 @@ const gl: Partial<Translations> = {
   "snapshots.deleteAllConfirm": "Eliminar todas as copias locais desta MV? As copias elimínanse para sempre e o repositorio local límpase. As copias nos destinos externos consérvanse. Isto non se pode desfacer.",
   "snapshots.recreate": "Recrear desde a configuración gardada",
   "snapshots.recreateConfirm": "Recrear este contedor a partir da súa configuración gardada? Créase e inícianse a partir da definición gardada (imaxe, contorno, portos, volumes).",
+  "snapshots.recreateWithoutData": "Recupera o contedor desde a súa configuración gardada, sen os seus datos.",
   "snapshots.configOnlyHint": "Copia só de configuración: a definición do contedor está gardada, pero non ten cartafoles de datos para a copia. Se eliminas o contedor, aparece en «Non instalado», desde onde o podes recrear con esta configuración.",
   "snapshots.outsideHostHint": "Só se garda a definición deste contedor. Os seus datos están fóra de Host Data, que BombVault non pode ler. En TrueNAS, os datos do almacenamento ixVolume están en /mnt/.ix-apps e non son accesibles; dálle á aplicación unha ruta do host para os seus datos.",
 

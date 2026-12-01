@@ -156,6 +156,7 @@ const is: Partial<Translations> = {
   "snapshots.deleteAllConfirm": "Eyða öllum staðbundnum afritum þessarar sýndarvélar? Afritunum er eytt varanlega og staðbundna geymslusafnið er hreinsað. Afrit á fjarlægum áfangastöðum haldast. Þetta verður ekki afturkallað.",
   "snapshots.recreate": "Endurgera úr vistaðri stillingu",
   "snapshots.recreateConfirm": "Endurgera þennan gám úr vistaðri stillingu hans? Hann er búinn til og ræstur samkvæmt vistuðu skilgreiningunni (ímynd, umhverfi, gáttir, gagnahirslur).",
+  "snapshots.recreateWithoutData": "Færir gáminn aftur úr vistuðu stillingunni sinni, án gagnanna sinna.",
   "snapshots.configOnlyHint": "Afrit sem er aðeins stilling: skilgreining gámsins er vistuð, en hann hefur enga gagnamöppu til að afrita. Ef þú eyðir gáminum birtist hann undir „Ekki uppsettur“, þaðan sem þú getur endurgert hann úr þessari stillingu.",
   "snapshots.outsideHostHint": "Aðeins skilgreining þessa íláts er vistuð. Gögn þess eru utan Host Data, sem BombVault getur ekki lesið. Á TrueNAS eru gögn á ixVolume-geymslu undir /mnt/.ix-apps og eru utan seilingar; gefðu forritinu frekar vélarslóð fyrir gögnin sín.",
 

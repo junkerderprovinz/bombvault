@@ -156,6 +156,7 @@ const lt: Partial<Translations> = {
   "snapshots.deleteAllConfirm": "Ištrinti visas vietines šios VM atsargines kopijas? Atsarginės kopijos negrįžtamai pašalinamos, o vietinė saugykla išvaloma. Kopijos nuotolinėse paskirties vietose lieka. To atšaukti nebus galima.",
   "snapshots.recreate": "Atkurti iš išsaugotos konfigūracijos",
   "snapshots.recreateConfirm": "Sukurti šį konteinerį iš naujo pagal jo išsaugotą konfigūraciją? Jis sukuriamas ir paleidžiamas pagal išsaugotą apibrėžimą (atvaizdas, aplinka, prievadai, tomai).",
+  "snapshots.recreateWithoutData": "Grąžina konteinerį iš jo išsaugotos konfigūracijos, be jo duomenų.",
   "snapshots.configOnlyHint": "Tik konfigūracijos atsarginė kopija: konteinerio apibrėžimas išsaugotas, tačiau jis neturi duomenų aplankų, kuriuos būtų galima kopijuoti. Ištrynus konteinerį, jis atsiranda skiltyje „Neįdiegtas“, iš kur gali jį atkurti pagal šią konfigūraciją.",
   "snapshots.outsideHostHint": "Išsaugoma tik šio konteinerio apibrėžtis. Jo duomenys yra už Host Data ribų, kurių BombVault negali skaityti. TrueNAS sistemoje ixVolume saugyklos duomenys yra aplanke /mnt/.ix-apps ir nepasiekiami; vietoj to nurodyk programai pagrindinio kompiuterio kelią jos duomenims.",
 

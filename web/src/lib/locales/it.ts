@@ -504,6 +504,7 @@ const it: Partial<Translations> = {
   "snapshots.delete": "Elimina",
   "snapshots.recreate": "Ricrea dalla config salvata",
   "snapshots.recreateConfirm": "Ricreare questo container dalla sua configurazione salvata? Viene creato e avviato dalla definizione memorizzata.",
+  "snapshots.recreateWithoutData": "Riporta il container dalla sua config salvata, senza i suoi dati.",
   "snapshots.configOnlyHint": "Backup solo configurazione: la definizione del container è salvata, ma non ha cartelle dati di cui fare snapshot. Se lo elimini compare in \"Non installato\", dove puoi ricrearlo da questa configurazione.",
   "snapshots.outsideHostHint": "Viene salvata solo la definizione di questo container. I suoi dati sono fuori da Host Data, che BombVault non può leggere. Su TrueNAS i dati dell'archiviazione ixVolume si trovano in /mnt/.ix-apps e non sono raggiungibili; dai invece all'app un percorso dell'host per i suoi dati.",
 

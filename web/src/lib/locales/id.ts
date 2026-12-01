@@ -156,6 +156,7 @@ const id: Partial<Translations> = {
   "snapshots.deleteAllConfirm": "Hapus semua cadangan lokal VM ini? Cadangan dihapus secara permanen dan repositori lokal dibersihkan. Salinan di tujuan off-site tetap ada. Ini tidak dapat dibatalkan.",
   "snapshots.recreate": "Buat ulang dari konfigurasi tersimpan",
   "snapshots.recreateConfirm": "Buat ulang container ini dari konfigurasi tersimpannya? Container dibuat dan dijalankan dari definisi yang tersimpan (image, environment, port, volume).",
+  "snapshots.recreateWithoutData": "Mengembalikan container dari konfigurasi tersimpannya, tanpa datanya.",
   "snapshots.configOnlyHint": "Cadangan hanya konfigurasi: definisi container tersimpan, tetapi tidak ada folder data untuk dicadangkan. Jika Anda menghapus container, ia muncul di bawah \"Tidak terpasang\", tempat Anda dapat membuatnya ulang dari konfigurasi ini.",
   "snapshots.outsideHostHint": "Hanya definisi kontainer ini yang disimpan. Datanya berada di luar Host Data, yang tidak dapat dibaca BombVault. Di TrueNAS, data pada penyimpanan ixVolume berada di /mnt/.ix-apps dan tidak dapat dijangkau; berikan aplikasi path host untuk datanya.",
 

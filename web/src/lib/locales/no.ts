@@ -501,6 +501,7 @@ const no: Partial<Translations> = {
   "snapshots.delete": "Slett",
   "snapshots.recreate": "Gjenopprett fra lagret konfig",
   "snapshots.recreateConfirm": "Gjenopprette denne containeren fra dens lagrede konfigurasjon? Den opprettes og startes fra den lagrede definisjonen.",
+  "snapshots.recreateWithoutData": "Henter kontaineren tilbake fra den lagrede konfigen sin, uten dataene sine.",
   "snapshots.configOnlyHint": "Kun-konfig-sikkerhetskopi: containerens definisjon er lagret, men den har ingen datamapper å ta øyeblikksbilde av. Sletter du den, vises den under \"Ikke installert\", der du kan gjenopprette den fra denne konfigurasjonen.",
   "snapshots.outsideHostHint": "Bare definisjonen til denne containeren lagres. Dataene ligger utenfor Host Data, som BombVault ikke kan lese. På TrueNAS ligger data på ixVolume-lagring under /mnt/.ix-apps og er utilgjengelige; gi heller appen en vertssti til dataene sine.",
 

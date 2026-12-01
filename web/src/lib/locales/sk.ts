@@ -156,6 +156,7 @@ const sk: Partial<Translations> = {
   "snapshots.deleteAllConfirm": "Odstrániť všetky lokálne zálohy tohto VM? Zálohy sa natrvalo odstránia a lokálny repozitár sa prečistí. Kópie v externých cieľoch zostanú. Túto akciu nie je možné vrátiť späť.",
   "snapshots.recreate": "Znova vytvoriť z uloženej konfigurácie",
   "snapshots.recreateConfirm": "Znova vytvoriť tento kontajner z jeho uloženej konfigurácie? Vytvorí sa a spustí podľa uloženej definície (obraz, prostredie, porty, zväzky).",
+  "snapshots.recreateWithoutData": "Vráti kontajner z jeho uloženej konfigurácie, bez jeho dát.",
   "snapshots.configOnlyHint": "Záloha iba konfigurácie: definícia kontajnera je uložená, ale nemá dátové priečinky na zálohovanie. Ak kontajner odstrániš, objaví sa v časti „Nenainštalovaný“, odkiaľ ho môžeš znova vytvoriť z tejto konfigurácie.",
   "snapshots.outsideHostHint": "Ukladá sa iba definícia tohto kontajnera. Jeho dáta sú mimo Host Data, ktoré BombVault nemôže čítať. V TrueNAS sú dáta na úložisku ixVolume v /mnt/.ix-apps a sú nedostupné; daj aplikácii radšej cestu na hostiteľovi pre jej dáta.",
 

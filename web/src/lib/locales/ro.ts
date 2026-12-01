@@ -501,6 +501,7 @@ const ro: Partial<Translations> = {
   "snapshots.delete": "Șterge",
   "snapshots.recreate": "Recreează din configurația salvată",
   "snapshots.recreateConfirm": "Recreezi acest container din configurația salvată? Este creat și pornit din definiția stocată.",
+  "snapshots.recreateWithoutData": "Aduce containerul înapoi din configurația lui salvată, fără datele lui.",
   "snapshots.configOnlyHint": "Copie de rezervă doar cu configurația: definiția containerului este salvată, dar nu are foldere de date pentru snapshot. Dacă îl ștergi, apare la „Neinstalat“, de unde îl poți recrea din această configurație.",
   "snapshots.outsideHostHint": "Se salvează doar definiția acestui container. Datele lui sunt în afara Host Data, pe care BombVault nu o poate citi. Pe TrueNAS, datele din stocarea ixVolume se află în /mnt/.ix-apps și nu pot fi accesate; dă în schimb aplicației o cale a gazdei pentru datele ei.",
 

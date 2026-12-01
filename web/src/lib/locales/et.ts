@@ -156,6 +156,7 @@ const et: Partial<Translations> = {
   "snapshots.deleteAllConfirm": "Kas kustutada selle VM-i kõik kohalikud varundused? Varundused eemaldatakse jäädavalt ja kohalik hoidla puhastatakse. Koopiad välistes sihtkohtades jäävad alles. Seda ei saa tagasi võtta.",
   "snapshots.recreate": "Loo uuesti salvestatud seadistusest",
   "snapshots.recreateConfirm": "Kas luua see konteiner uuesti tema salvestatud seadistusest? See luuakse ja käivitatakse salvestatud definitsiooni järgi (tõmmis, keskkond, pordid, kettad).",
+  "snapshots.recreateWithoutData": "Toob konteineri tagasi selle salvestatud seadistusest, ilma andmeteta.",
   "snapshots.configOnlyHint": "Ainult seadistuse varundus: konteineri definitsioon on salvestatud, kuid tal pole andmekaustu varundamiseks. Kui kustutad konteineri, ilmub see jaotisesse „Pole paigaldatud”, kust saad selle sellest seadistusest uuesti luua.",
   "snapshots.outsideHostHint": "Salvestatud on ainult selle konteineri definitsioon. Selle andmed asuvad väljaspool Host Datat, mida BombVault ei saa lugeda. TrueNAS-is asuvad ixVolume'i salvestusruumi andmed asukohas /mnt/.ix-apps ja need pole kättesaadavad; anna rakendusele selle andmete jaoks hosti tee.",
 

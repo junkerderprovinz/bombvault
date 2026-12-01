@@ -501,6 +501,7 @@ const nl: Partial<Translations> = {
   "snapshots.delete": "Verwijderen",
   "snapshots.recreate": "Opnieuw maken uit opgeslagen config",
   "snapshots.recreateConfirm": "Deze container opnieuw maken vanuit de opgeslagen configuratie? Hij wordt aangemaakt en gestart vanuit de opgeslagen definitie.",
+  "snapshots.recreateWithoutData": "Brengt de container terug uit zijn opgeslagen config, zonder zijn gegevens.",
   "snapshots.configOnlyHint": "Alleen-config back-up: de definitie van de container is opgeslagen, maar hij heeft geen datamappen om te snapshotten. Als je hem verwijdert verschijnt hij onder \"Niet geïnstalleerd\", waar je hem opnieuw kunt maken vanuit deze config.",
   "snapshots.outsideHostHint": "Alleen de definitie van deze container wordt opgeslagen. De gegevens staan buiten Host Data, dat BombVault niet kan lezen. Op TrueNAS staan gegevens op ixVolume-opslag onder /mnt/.ix-apps en zijn die onbereikbaar; geef de app in plaats daarvan een hostpad voor haar gegevens.",
 

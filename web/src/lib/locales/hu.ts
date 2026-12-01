@@ -504,6 +504,7 @@ const hu: Partial<Translations> = {
   "snapshots.delete": "Törlés",
   "snapshots.recreate": "Újralétrehozás mentett konfigból",
   "snapshots.recreateConfirm": "Újralétrehozza ezt a konténert a mentett konfigurációjából? A tárolt definícióból jön létre és indul el.",
+  "snapshots.recreateWithoutData": "Visszahozza a konténert a mentett konfigjából, az adatai nélkül.",
   "snapshots.configOnlyHint": "Csak-konfiguráció biztonsági mentés: a konténer definíciója mentve van, de nincsenek adatmappái mentéshez. Ha törlöd, a „Nincs telepítve“ alatt jelenik meg, ahonnan újralétrehozhatod ebből a konfigból.",
   "snapshots.outsideHostHint": "Csak ennek a konténernek a definíciója kerül mentésre. Az adatai a Host Data területén kívül vannak, amelyet a BombVault nem tud olvasni. TrueNAS-on az ixVolume-tárhely adatai a /mnt/.ix-apps alatt találhatók, és nem érhetők el; adj inkább az alkalmazásnak gazdagép-útvonalat az adataihoz.",
 

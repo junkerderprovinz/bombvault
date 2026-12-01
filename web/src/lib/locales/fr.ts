@@ -504,6 +504,7 @@ const fr: Partial<Translations> = {
   "snapshots.delete": "Supprimer",
   "snapshots.recreate": "Recréer depuis la config enregistrée",
   "snapshots.recreateConfirm": "Recréer ce conteneur à partir de sa configuration enregistrée ? Il est créé et démarré depuis la définition stockée.",
+  "snapshots.recreateWithoutData": "Rétablit le conteneur depuis sa config enregistrée, sans ses données.",
   "snapshots.configOnlyHint": "Sauvegarde config seule : la définition du conteneur est enregistrée, mais il n'a pas de dossiers de données à sauvegarder. Si vous le supprimez, il apparaît dans « Non installé », où vous pouvez le recréer depuis cette config.",
   "snapshots.outsideHostHint": "Seule la définition de ce conteneur est enregistrée. Ses données sont hors de Host Data, que BombVault ne peut pas lire. Sous TrueNAS, les données du stockage ixVolume se trouvent dans /mnt/.ix-apps et sont inaccessibles ; donne plutôt à l'application un chemin de l'hôte pour ses données.",
 

@@ -503,6 +503,7 @@ const ja: Partial<Translations> = {
   "snapshots.delete": "削除",
   "snapshots.recreate": "保存した設定から再作成",
   "snapshots.recreateConfirm": "このコンテナを保存した設定から再作成しますか？保存された定義から作成して起動します。",
+  "snapshots.recreateWithoutData": "保存した設定からコンテナをデータなしで戻します。",
   "snapshots.configOnlyHint": "設定のみのバックアップ: コンテナの定義は保存されていますが、バックアップするデータフォルダはありません。削除すると「未インストール」に表示され、この設定から再作成できます。",
   "snapshots.outsideHostHint": "保存されるのはこのコンテナーの定義だけです。データは Host Data の外にあり、BombVault は読み取れません。TrueNAS では ixVolume ストレージのデータが /mnt/.ix-apps 以下にあり、アクセスできません。代わりに、アプリのデータにホストのパスを指定してください。",
 

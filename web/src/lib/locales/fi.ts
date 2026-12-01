@@ -504,6 +504,7 @@ const fi: Partial<Translations> = {
   "snapshots.delete": "Poista",
   "snapshots.recreate": "Luo uudelleen tallennetusta asetuksesta",
   "snapshots.recreateConfirm": "Luodaanko tämä säiliö uudelleen tallennetusta asetuksesta? Se luodaan ja käynnistetään tallennetusta määrityksestä.",
+  "snapshots.recreateWithoutData": "Tuo kontin takaisin tallennetusta asetuksestaan ilman sen tietoja.",
   "snapshots.configOnlyHint": "Vain-asetukset-varmuuskopio: säiliön määritys on tallennettu, mutta sillä ei ole datakansioita kuvattavaksi. Jos poistat säiliön, se näkyy kohdassa \"Ei asennettu\", jossa voit luoda sen uudelleen tästä asetuksesta.",
   "snapshots.outsideHostHint": "Vain tämän kontin määritys tallennetaan. Sen tiedot ovat Host Datan ulkopuolella, jota BombVault ei voi lukea. TrueNASissa ixVolume-tallennustilan tiedot ovat polussa /mnt/.ix-apps eivätkä ole tavoitettavissa; anna sovellukselle sen sijaan isännän polku tiedoilleen.",
 

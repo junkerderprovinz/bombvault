@@ -156,6 +156,7 @@ const hr: Partial<Translations> = {
   "snapshots.deleteAllConfirm": "Izbrisati sve lokalne sigurnosne kopije ovog VM-a? Trajno se uklanjaju, a lokalni repozitorij se pročišćava. Kopije na odredištima izvan lokacije ostaju. To se ne može poništiti.",
   "snapshots.recreate": "Ponovno stvori iz spremljene konfiguracije",
   "snapshots.recreateConfirm": "Ponovno stvoriti ovaj kontejner iz njegove spremljene konfiguracije? Stvara se i pokreće prema spremljenoj definiciji (slika, okruženje, ulazi, volumeni).",
+  "snapshots.recreateWithoutData": "Vraća kontejner iz njegove spremljene konfiguracije, bez njegovih podataka.",
   "snapshots.configOnlyHint": "Sigurnosna kopija samo konfiguracije: definicija kontejnera je spremljena, ali nema mape podataka za snimku. Ako izbrišete kontejner, pojavljuje se pod „Nije instaliran”, odakle ga možete ponovno stvoriti iz ove konfiguracije.",
   "snapshots.outsideHostHint": "Sprema se samo definicija ovog spremnika. Njegovi su podaci izvan Host Data, koji BombVault ne može čitati. Na TrueNAS-u se podaci na ixVolume pohrani nalaze u /mnt/.ix-apps i nedostupni su; umjesto toga aplikaciji daj putanju na hostu za njezine podatke.",
 

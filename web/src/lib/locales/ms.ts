@@ -156,6 +156,7 @@ const ms: Partial<Translations> = {
   "snapshots.deleteAllConfirm": "Padam semua sandaran setempat VM ini? Sandaran dipadamkan secara kekal dan repositori setempat dibersihkan. Salinan di destinasi luar tapak tidak terjejas. Ini tidak boleh dibatalkan.",
   "snapshots.recreate": "Cipta semula daripada konfigurasi tersimpan",
   "snapshots.recreateConfirm": "Cipta semula bekas ini daripada konfigurasi tersimpannya? Ia dicipta dan dimulakan mengikut takrifan tersimpan (imej, persekitaran, port, volum).",
+  "snapshots.recreateWithoutData": "Membawa bekas kembali daripada konfigurasi tersimpannya, tanpa datanya.",
   "snapshots.configOnlyHint": "Sandaran konfigurasi sahaja: takrifan bekas telah disimpan, tetapi ia tiada folder data untuk disandarkan. Jika anda padam bekas, ia akan muncul di bawah \"Tidak dipasang\", dari mana anda boleh cipta semula daripada konfigurasi ini.",
   "snapshots.outsideHostHint": "Hanya definisi kontena ini disimpan. Datanya berada di luar Host Data, yang tidak boleh dibaca BombVault. Di TrueNAS, data pada storan ixVolume berada di /mnt/.ix-apps dan tidak dapat dicapai; berikan aplikasi laluan hos untuk datanya sebagai ganti.",
 

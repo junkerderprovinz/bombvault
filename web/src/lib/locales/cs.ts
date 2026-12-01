@@ -504,6 +504,7 @@ const cs: Partial<Translations> = {
   "snapshots.delete": "Smazat",
   "snapshots.recreate": "Znovu vytvořit z uložené konfigurace",
   "snapshots.recreateConfirm": "Znovu vytvořit tento kontejner z uložené konfigurace? Bude vytvořen a spuštěn z uložené definice.",
+  "snapshots.recreateWithoutData": "Vrátí kontejner z jeho uložené konfigurace, bez jeho dat.",
   "snapshots.configOnlyHint": "Záloha jen konfigurace: definice kontejneru je uložena, ale nemá žádné datové složky k zálohování. Když kontejner smažeš, objeví se v sekci „Nenainstalováno“, kde ho z této konfigurace znovu vytvoříš.",
   "snapshots.outsideHostHint": "Uložena je jen definice tohoto kontejneru. Jeho data jsou mimo Host Data, které BombVault nemůže číst. V TrueNAS jsou data na úložišti ixVolume pod /mnt/.ix-apps a jsou nedostupná; dej aplikaci místo toho cestu na hostiteli pro její data.",
   "files.restored": "Obnoveno",

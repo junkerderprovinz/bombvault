@@ -504,6 +504,7 @@ const da: Partial<Translations> = {
   "snapshots.delete": "Slet",
   "snapshots.recreate": "Genskab fra gemt konfiguration",
   "snapshots.recreateConfirm": "Genskab denne container fra dens gemte konfiguration? Den oprettes og startes ud fra den gemte definition.",
+  "snapshots.recreateWithoutData": "Henter containeren tilbage fra dens gemte konfiguration, uden dens data.",
   "snapshots.configOnlyHint": "Kun-konfiguration-sikkerhedskopi: containerens definition er gemt, men den har ingen datamapper at tage snapshot af. Sletter du containeren, vises den under \"Ikke installeret\", hvor du kan genskabe den fra denne konfiguration.",
   "snapshots.outsideHostHint": "Kun denne containers definition er gemt. Dens data ligger uden for Host Data, som BombVault ikke kan læse. På TrueNAS ligger data på ixVolume-lager under /mnt/.ix-apps og kan ikke nås; giv appen en værtssti til dens data i stedet.",
 

@@ -503,6 +503,7 @@ const ko: Partial<Translations> = {
   "snapshots.delete": "삭제",
   "snapshots.recreate": "저장된 설정에서 재생성",
   "snapshots.recreateConfirm": "이 컨테이너를 저장된 설정에서 재생성할까요? 저장된 정의에서 생성되어 시작됩니다.",
+  "snapshots.recreateWithoutData": "저장된 설정에서 컨테이너를 데이터 없이 되돌립니다.",
   "snapshots.configOnlyHint": "구성 전용 백업: 컨테이너 정의는 저장되어 있지만 백업할 데이터 폴더가 없습니다. 컨테이너를 삭제하면 \"설치되지 않음\"에 표시되며 이 구성에서 재생성할 수 있습니다.",
   "snapshots.outsideHostHint": "이 컨테이너의 정의만 저장됩니다. 데이터는 BombVault가 읽을 수 없는 Host Data 밖에 있습니다. TrueNAS에서 ixVolume 스토리지의 데이터는 /mnt/.ix-apps 아래에 있어 접근할 수 없으니, 대신 앱의 데이터에 호스트 경로를 지정하세요.",
 

@@ -212,6 +212,7 @@ export const en = {
   "snapshots.deleteAllConfirm": "Delete all local backups of this VM? The snapshots are permanently removed and the local repository is pruned. Copies at off-site storage locations stay. This cannot be undone.",
   "snapshots.recreate": "Recreate from saved config",
   "snapshots.recreateConfirm": "Recreate this container from its saved configuration? It is created and started from the stored definition (image, env, ports, volumes).",
+  "snapshots.recreateWithoutData": "Brings the container back from its saved config, without its data.",
   "snapshots.configOnlyHint": "Config-only backup: the container's definition is saved, but it has no data folders to snapshot. If you delete the container it appears under \"Not installed\", where you can recreate it from this config.",
   "snapshots.outsideHostHint": "Only this container's definition is saved. Its data sits outside Host Data, which BombVault cannot read. On TrueNAS, data on ixVolume storage lives under /mnt/.ix-apps and is out of reach; give the app a host path for its data instead.",
 
@@ -6313,6 +6314,7 @@ export const de: Translations = {
   "snapshots.deleteAllConfirm": "Alle lokalen Sicherungen dieser VM löschen? Die Snapshots werden dauerhaft entfernt und das lokale Repository wird aufgeräumt. Kopien an Off-site-Speicherorten bleiben erhalten. Das lässt sich nicht rückgängig machen.",
   "snapshots.recreate": "Aus gespeicherter Konfig neu erstellen",
   "snapshots.recreateConfirm": "Diesen Container aus seiner gespeicherten Konfiguration neu erstellen? Er wird aus der gespeicherten Definition (Image, Env, Ports, Volumes) angelegt und gestartet.",
+  "snapshots.recreateWithoutData": "Holt den Container aus seiner gespeicherten Konfig zurück, ohne seine Daten.",
   "snapshots.configOnlyHint": "Nur-Konfig-Sicherung: die Definition des Containers ist gesichert, es gibt aber keine Datenordner zum Snapshotten. Wird der Container gelöscht, erscheint er unter „Nicht installiert“ und kann von dort aus dieser Konfig neu erstellt werden.",
   "snapshots.outsideHostHint": "Nur die Definition dieses Containers ist gesichert. Seine Daten liegen außerhalb von Host Data, das BombVault nicht lesen kann. Unter TrueNAS liegen Daten auf ixVolume-Speicher unter /mnt/.ix-apps und sind nicht erreichbar; gib der App stattdessen einen Host-Pfad für ihre Daten.",
 
