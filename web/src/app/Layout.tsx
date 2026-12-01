@@ -282,15 +282,19 @@ export function Layout() {
   // addresses (tap-on-active). A page cannot tell, and a resize across the
   // breakpoint re-attaches to the same id either way.
   const scroller = isDesktop ? (
-    <main id="bv-main" className="flex-1 flex flex-col overflow-y-auto min-w-0">
+    <main id="bv-main" className="-mt-4 flex-1 flex flex-col overflow-y-auto min-w-0">
       {/* `main` is the scroll container. It and the route wrapper are flex
           columns so a short page can fill the height and push a footer to the
           bottom (Settings does this with AboutFooter); other pages render at
           their natural height. */}
-      {/* The page padding lives inside the scroll container, at the sides
-          only: the first row starts on the rail's top line, and the last card
-          ends level with the rail instead of 24px above it. */}
-      <div key={section} className="glim-page-enter flex-1 flex flex-col px-8 pt-0 pb-0">
+      {/* The scroll container reaches up through the gutter and the page
+          pads its top by the same 1rem, so the first card's edge meets the
+          rail's top line and the badge on that edge is not cut off. The last
+          card ends level with the rail, so there is no bottom padding. The
+          start padding tops the gutter up to 2rem, GlimStone's --space-12
+          between the settings list and its page, so the rail, the list and
+          the page stand evenly apart. */}
+      <div key={section} className="glim-page-enter flex-1 flex flex-col ps-4 pe-8 pt-4 pb-0">
         {page}
       </div>
     </main>
@@ -326,8 +330,7 @@ export function Layout() {
   // The gutter sits on the frame around the rail and the content, so one value
   // spaces both from the window edge and from each other. It is GlimStone's
   // --page-gutter (1rem, `p-4`), the same in every app that uses the design
-  // language. The content's 2rem side padding is a separate distance, the
-  // one ArrowLoop and KnightLoader keep beside their pages too.
+  // language. The content's own padding is a separate distance.
   //
   // The shell root uses `h-dvh` so it tracks the visual viewport as mobile
   // browser chrome collapses and expands; on desktop dvh equals the viewport

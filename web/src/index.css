@@ -196,17 +196,6 @@
   --sticky-action-h: calc(4.5rem + var(--safe-area-bottom));
 }
 
-/* A page starts on the rail's top line. One that opens with a card starts at
-   the card's badge, which stands half its 22px above the card, or the badge
-   would be cut off at the top of the column. glim-page-title is the sr-only
-   page heading: it takes no space of its own, so a card right after it is
-   still the first thing anyone sees. */
-.glim-page-enter > .glim-notch-card:first-child,
-.glim-page-enter > :first-child > .glim-notch-card:first-child,
-.glim-page-enter > :first-child > .glim-page-title:first-child + .glim-notch-card {
-  margin-top: 11px;
-}
-
 /* Page actions (components/PageActions.tsx) stick to the bottom of the
    scroller. A page that has them fills the scroller's height, so they rest at
    its bottom edge on a page shorter than the window too. Their buttons float
@@ -863,13 +852,6 @@
   }
 }
 
-/* A card's title badge stands half its height above the card. Settings has no
-   padding above its first row, so while the search bar is hidden the first
-   card moves down by that half, or the scroller's edge would cut the badge. */
-[data-settings-content]:not(:has(> [data-settings-search])) > [data-settings-page] > :first-child {
-  margin-top: 11px;
-}
-
 /* GlimStone's settings navigation (@glimstone/react's SettingsNav) with the
    rail row and the tile it is drawn with, from its tokens.css. They stay in
    the components layer as they do there: the sidebar's rows are rail rows too
@@ -1132,6 +1114,24 @@
     }
     .glim-settings-back { display: inline-flex; }
   }
+}
+
+/* GlimStone sticks the settings list at top: 0, and a sticky box never rises
+   above that line, so the negative margin that gives the list room for its
+   focus ring and the tiles' shadow would leave the first tile that inset below
+   the page's top line. The line stands the page's 1rem of top padding below
+   the scroller's edge, so the list sticks that far down less its inset, which
+   keeps the tile on the line at rest and while the page scrolls. */
+.glim-settings-nav {
+  top: calc(var(--space-8) - var(--space-2));
+}
+.glim-settings-tiles {
+  top: calc(var(--space-8) - var(--space-6));
+}
+/* Where the list and the page take turns, the back link stands over the first
+   card, whose badge rises half its height above the card's edge. */
+.glim-settings-back {
+  margin-bottom: var(--space-8);
 }
 
 /* The sidebar's brand name sits under the mark, not beside a glyph, so it

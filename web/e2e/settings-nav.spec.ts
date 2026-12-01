@@ -1,8 +1,8 @@
 // The Settings pages as GlimStone's settings navigation, laid out the way
-// ArrowLoop lays it out: the tiles stand 48px from the sidebar, the shell's
-// 16px gap and the page's 32px padding, and 32px from the page, and the first
-// card's badge stands on the sidebar's top line. Where the settings area is
-// narrower than 36rem the list and the page take turns. The tiles keep the
+// ArrowLoop lays it out: the sidebar, the tiles and the page stand 32px apart,
+// as every other page stands 32px from the sidebar, and the sidebar, the first
+// tile and the first card's edge share one top line. Where the settings area
+// is narrower than 36rem the list and the page take turns. The tiles keep the
 // order the person dragged them into.
 import { expect, test, type Page } from "@playwright/test";
 
@@ -15,8 +15,12 @@ async function openSettings(page: Page, width: number, path: string, init?: () =
   await page.setViewportSize({ width, height: 1000 });
   await page.goto(path);
   await expect(page.locator(`${NAV} a`)).toHaveCount(15);
+  await landed(page);
+}
+
+// A page slides in, so it is measured once it has landed.
+async function landed(page: Page): Promise<void> {
   await page.waitForLoadState("networkidle");
-  // The page slides in, so it is measured once it has landed.
   await page.evaluate(() =>
     Promise.all(
       document
@@ -40,25 +44,55 @@ for (const width of [1914, 1280]) {
       const sidebar = box('[data-testid="desktop-sidebar"]');
       const tile = box(`${nav} a`);
       const card = box("[data-settings-page] > :first-child");
-      // A card's visible top is its badge, which stands half above the card.
+      // The badge stands half above the card, in the gutter over the page.
       const badge = box("[data-settings-page] > :first-child > h2 > :first-child");
       return {
         toTiles: tile.left - sidebar.right,
         toCard: card.left - tile.right,
-        badgeTop: badge.top - sidebar.top,
         tileTop: tile.top - sidebar.top,
+        cardTop: card.top - sidebar.top,
+        badgeShown: badge.top >= 0,
         tile: [tile.width, tile.height],
       };
     }, NAV);
-    expect(at.toTiles, "sidebar to tiles").toBe(48);
+    expect(at.toTiles, "sidebar to tiles").toBe(32);
     expect(at.toCard, "tiles to the first card").toBe(32);
-    expect(at.badgeTop, "the first card's badge against the sidebar's top").toBe(0);
-    // GlimStone's column sticks to the scroller's top and so gives up the 12px
-    // it keeps for the tiles' lift, in ArrowLoop as here.
-    expect(at.tileTop, "the first tile against the sidebar's top").toBe(12);
+    expect(at.tileTop, "the first tile against the sidebar's top").toBe(0);
+    expect(at.cardTop, "the first card's edge against the sidebar's top").toBe(0);
+    expect(at.badgeShown, "the first card's badge inside the window").toBe(true);
     expect(at.tile, "a tile's size").toEqual([208, 48]);
+
+    await page.locator("#bv-main").evaluate((main) => main.scrollTo({ top: 400 }));
+    const scrolled = await page.evaluate(
+      (nav) => document.querySelector(`${nav} a`)!.getBoundingClientRect().top - document.querySelector('[data-testid="desktop-sidebar"]')!.getBoundingClientRect().top,
+      NAV
+    );
+    expect(scrolled, "the first tile against the sidebar's top while the page scrolls").toBe(0);
   });
 }
+
+test("every page stands 32px from the sidebar and starts on its top line, as Settings' tiles do", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop-1280", "the widths are set per test; one desktop project runs them");
+  await page.route("**/api/display-prefs*", (route) => route.abort());
+  await page.setViewportSize({ width: 1914, height: 1000 });
+  for (const path of ["/dashboard", "/backups", "/restore", "/storage", "/anomalies"]) {
+    await page.goto(path);
+    await expect(page.getByTestId("desktop-sidebar")).toBeVisible();
+    await landed(page);
+    const at = await page.evaluate(() => {
+      const sidebar = document.querySelector('[data-testid="desktop-sidebar"]')!.getBoundingClientRect();
+      const column = document.querySelector("#bv-main > .glim-page-enter")!;
+      const box = column.getBoundingClientRect();
+      const style = getComputedStyle(column);
+      return {
+        toContent: box.left + parseFloat(style.paddingInlineStart) - sidebar.right,
+        contentTop: box.top + parseFloat(style.paddingTop) - sidebar.top,
+      };
+    });
+    expect(at.toContent, `${path}: sidebar to the page`).toBe(32);
+    expect(at.contentTop, `${path}: the page against the sidebar's top`).toBe(0);
+  }
+});
 
 test("settings @ 1280px: a tile per page in one column beside the page, nothing pans", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop-1280", "the widths are set per test; one desktop project runs them");
@@ -97,6 +131,19 @@ test("settings @ 800px in a desktop window: the list and the page take turns", a
   await expect(page).toHaveURL(/\/settings\/look$/);
   await expect(page.locator(".glim-settings-back")).toBeVisible();
   await expect(page.locator(NAV), "the tiles beside an open page").toBeHidden();
+
+  // The back link starts on the sidebar's top line and stands 16px over the
+  // first card's edge, room for the badge that rises above it.
+  await landed(page);
+  const at = await page.evaluate(() => {
+    const box = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
+    const sidebar = box('[data-testid="desktop-sidebar"]');
+    const back = box(".glim-settings-back");
+    const card = box("[data-settings-page] > :first-child");
+    return { backTop: back.top - sidebar.top, toCard: card.top - back.bottom };
+  });
+  expect(at.backTop, "the back link against the sidebar's top").toBe(0);
+  expect(at.toCard, "the back link to the first card's edge").toBe(16);
 });
 
 test("settings: the tiles keep the order they were dragged into, and the drag opens no page", async ({ page }, testInfo) => {
