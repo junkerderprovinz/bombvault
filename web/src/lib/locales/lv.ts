@@ -2331,7 +2331,7 @@ const lv: Partial<Translations> = {
   "settings.tab.security": "Drošība",
   "settings.tab.integrations": "Integrācijas",
   "settings.tab.apps": "Lietotnes",
-  "settings.railLabel": "Iestatījumu lapas",
+  "settings.pages": "Iestatījumu lapas",
   "settings.search.placeholder": "Meklēt visos iestatījumos",
   "settings.search.hint": "Meklē katrā iestatījumu lapā: lapu nosaukumos, karšu virsrakstos, uzrakstā līdzās katrai vadīklai un skaidrojumos aiz (i). Izvēloties rezultātu, atveras tā lapa un tiek izcelta karte vai rinda. Tas nemeklē jūsu iestatītajās vērtībās.",
   "settings.search.clear": "Notīrīt meklēšanu",

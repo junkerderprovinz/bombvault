@@ -1776,7 +1776,7 @@ const ro: Partial<Translations> = {
   "settings.tab.security": "Securitate",
   "settings.tab.integrations": "Integrări",
   "settings.tab.apps": "Aplicații",
-  "settings.railLabel": "Pagini de setări",
+  "settings.pages": "Pagini de setări",
   "settings.search.placeholder": "Caută în toate setările",
   "settings.search.hint": "Caută în fiecare pagină de setări: numele paginilor, titlurile cardurilor, textul de lângă fiecare control și explicațiile din spatele (i). Alegerea unui rezultat îi deschide pagina și marchează cardul sau rândul. Nu caută în valorile pe care le-ai setat.",
   "settings.search.clear": "Șterge căutarea",

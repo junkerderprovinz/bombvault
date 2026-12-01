@@ -2331,7 +2331,7 @@ const fa: Partial<Translations> = {
   "settings.tab.security": "امنیت",
   "settings.tab.integrations": "یکپارچه‌سازی‌ها",
   "settings.tab.apps": "برنامه‌ها",
-  "settings.railLabel": "صفحات تنظیمات",
+  "settings.pages": "صفحات تنظیمات",
   "settings.search.placeholder": "جست‌وجوی همهٔ تنظیمات",
   "settings.search.hint": "هر صفحهٔ تنظیمات را جست‌وجو می‌کند: نام صفحه‌ها، عنوان کارت‌ها، برچسب کنار هر عنصر کنترلی و توضیحات پشت (i). انتخاب یک نتیجه صفحه‌اش را باز می‌کند و کارت یا ردیف را مشخص می‌کند. مقادیری را که تنظیم کرده‌ای جست‌وجو نمی‌کند.",
   "settings.search.clear": "پاک کردن جست‌وجو",

@@ -1775,7 +1775,7 @@ const fr: Partial<Translations> = {
   "settings.tab.security": "Sécurité",
   "settings.tab.integrations": "Intégrations",
   "settings.tab.apps": "Applications",
-  "settings.railLabel": "Pages de paramètres",
+  "settings.pages": "Pages de paramètres",
   "settings.search.placeholder": "Rechercher dans tous les paramètres",
   "settings.search.hint": "Recherche dans chaque page de paramètres : les noms des pages, les titres des cartes, la légende à côté de chaque contrôle et les explications derrière le (i). Choisir un résultat ouvre sa page et signale la carte ou la ligne. Elle ne recherche pas dans les valeurs que vous avez définies.",
   "settings.search.clear": "Effacer la recherche",

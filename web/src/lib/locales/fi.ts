@@ -1775,7 +1775,7 @@ const fi: Partial<Translations> = {
   "settings.tab.security": "Turvallisuus",
   "settings.tab.integrations": "Integraatiot",
   "settings.tab.apps": "Sovellukset",
-  "settings.railLabel": "Asetussivut",
+  "settings.pages": "Asetussivut",
   "settings.search.placeholder": "Hae kaikista asetuksista",
   "settings.search.hint": "Hakee jokaiselta asetussivulta: sivujen nimet, korttien otsikot, kunkin säätimen vieressä olevan selitteen ja (i):n takana olevat selitykset. Tuloksen valitseminen avaa sen sivun ja merkitsee kortin tai rivin. Se ei hae asettamiasi arvoja.",
   "settings.search.clear": "Tyhjennä haku",

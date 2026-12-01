@@ -481,24 +481,30 @@ test("landscape 844x390: at >=48rem the desktop chrome owns the shell", async ({
   await expect(page.getByRole("heading", { level: 1, name: "Overview" })).toBeVisible();
 });
 
-// The Settings rail in a desktop browser narrowed to a phone width. The shell
+// The Settings pages in a desktop browser narrowed to a phone width. The shell
 // switches on width alone, so anyone reaches this by dragging a window edge,
 // and it is where a real scrollbar shows up. The phone projects cover the same
 // widths in settings-phone.spec.ts.
-test("settings rail @ 390px in a desktop window: a strip above the content, nothing pans", async ({ page }, testInfo) => {
+test("settings @ 390px in a desktop window: the page stands alone and leads back to the list, nothing pans", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop-768", "one desktop project carries this; the pair would run it twice");
   await bootSeededPage(page, "en", 390, "/settings/general");
-  const rail = page.getByRole("navigation", { name: "Settings pages" });
-  await expect(rail.getByRole("link", { name: "General", exact: true })).toHaveAttribute("aria-current", "page");
-  const railBox = (await rail.boundingBox())!;
-  const contentBox = (await page.locator("[data-settings-content]").boundingBox())!;
-  expect(railBox.y + railBox.height, "the strip stands above the content").toBeLessThanOrEqual(contentBox.y + 1);
-  expect(Math.abs(railBox.width - contentBox.width), "the strip spans the content's width").toBeLessThanOrEqual(1);
-  const pan = await page.evaluate(() => {
-    const main = document.querySelector("#bv-main")!;
-    return main.scrollWidth - main.clientWidth;
-  });
-  expect(pan, "#bv-main scrolls horizontally").toBeLessThanOrEqual(1);
+  const tiles = page.locator('[data-glim="SettingsNav"] > nav');
+  await expect(tiles.locator('a[aria-current="page"]')).toHaveAttribute("href", "/settings/general");
+  await expect(tiles).toBeHidden();
+  const pan = () =>
+    page.evaluate(() => {
+      const main = document.querySelector("#bv-main")!;
+      return main.scrollWidth - main.clientWidth;
+    });
+  expect(await pan(), "#bv-main scrolls horizontally").toBeLessThanOrEqual(1);
+
+  await page.locator(".glim-settings-back").click();
+  await expect(page).toHaveURL(/\/settings$/);
+  await expect(tiles).toBeVisible();
+  const tilesBox = (await tiles.boundingBox())!;
+  const mainBox = (await page.locator("#bv-main").boundingBox())!;
+  expect(tilesBox.x + tilesBox.width, "the list inside the scroller").toBeLessThanOrEqual(mainBox.x + mainBox.width + 1);
+  expect(await pan(), "#bv-main scrolls horizontally").toBeLessThanOrEqual(1);
 });
 
 // The appearance card's wells keep to one row at every width, giving up their

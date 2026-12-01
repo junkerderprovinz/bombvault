@@ -18,7 +18,6 @@ function List({ onReorder }: { onReorder: (ids: string[]) => void }) {
     container: list,
     attr: "data-id",
     axis: "y",
-    arm: "move",
     enabled: true,
     onReorder: (next) => {
       setIds(next);

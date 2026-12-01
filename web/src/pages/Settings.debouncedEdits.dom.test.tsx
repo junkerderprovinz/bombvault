@@ -146,7 +146,7 @@ async function renderPage() {
   });
 }
 
-/** Navigates to another settings page in place, the way the rail's own links
+/** Navigates to another settings page in place, the way the tiles' own links
  *  do, without remounting the page underneath. */
 async function gotoPage(page: string) {
   await act(async () => {

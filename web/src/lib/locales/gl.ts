@@ -2331,7 +2331,7 @@ const gl: Partial<Translations> = {
   "settings.tab.security": "Seguridade",
   "settings.tab.integrations": "Integracións",
   "settings.tab.apps": "Aplicacións",
-  "settings.railLabel": "Páxinas de configuración",
+  "settings.pages": "Páxinas de configuración",
   "settings.search.placeholder": "Buscar en toda a configuración",
   "settings.search.hint": "Busca en cada páxina de configuración: os nomes das páxinas, os títulos das tarxetas, o texto xunto a cada control e as explicacións detrás do (i). Escoller un resultado abre a súa páxina e marca a tarxeta ou a fila. Non busca nos valores que configuraches.",
   "settings.search.clear": "Limpar a busca",

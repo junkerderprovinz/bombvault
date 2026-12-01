@@ -2331,7 +2331,7 @@ const hi: Partial<Translations> = {
   "settings.tab.security": "सुरक्षा",
   "settings.tab.integrations": "इंटीग्रेशन",
   "settings.tab.apps": "ऐप्स",
-  "settings.railLabel": "सेटिंग्स पेज",
+  "settings.pages": "सेटिंग्स पेज",
   "settings.search.placeholder": "सभी सेटिंग्स खोजें",
   "settings.search.hint": "हर सेटिंग्स पेज में खोजता है: पेज के नाम, कार्ड के शीर्षक, हर नियंत्रण के बगल का कैप्शन और (i) के पीछे की व्याख्याएँ। कोई नतीजा चुनने पर उसका पेज खुलता है और कार्ड या पंक्ति हाइलाइट होती है। आपने जो मान सेट किए हैं, उनमें यह खोज नहीं करता।",
   "settings.search.clear": "खोज साफ़ करें",

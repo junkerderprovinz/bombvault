@@ -2331,7 +2331,7 @@ const lt: Partial<Translations> = {
   "settings.tab.security": "Saugumas",
   "settings.tab.integrations": "Integracijos",
   "settings.tab.apps": "Programos",
-  "settings.railLabel": "Nustatymų puslapiai",
+  "settings.pages": "Nustatymų puslapiai",
   "settings.search.placeholder": "Ieškoti visuose nustatymuose",
   "settings.search.hint": "Ieško kiekviename nustatymų puslapyje: puslapių pavadinimų, kortelių antraščių, užrašo šalia kiekvieno valdiklio ir paaiškinimų už (i). Pasirinkus rezultatą atsidaro jo puslapis ir pažymima kortelė arba eilutė. Jis neieško tavo nustatytų reikšmių.",
   "settings.search.clear": "Išvalyti paiešką",

@@ -1766,7 +1766,7 @@ const ko: Partial<Translations> = {
   "settings.tab.security": "보안",
   "settings.tab.integrations": "연동",
   "settings.tab.apps": "앱",
-  "settings.railLabel": "설정 페이지",
+  "settings.pages": "설정 페이지",
   "settings.search.placeholder": "모든 설정 검색",
   "settings.search.hint": "모든 설정 페이지를 검색합니다. 페이지 이름, 카드 제목, 각 컨트롤 옆의 설명, (i) 뒤의 설명이 대상입니다. 결과를 선택하면 해당 페이지가 열리고 카드나 행이 표시됩니다. 설정한 값 자체는 검색하지 않습니다.",
   "settings.search.clear": "검색 지우기",

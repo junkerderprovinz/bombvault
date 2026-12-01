@@ -2331,7 +2331,7 @@ const sk: Partial<Translations> = {
   "settings.tab.security": "Zabezpečenie",
   "settings.tab.integrations": "Integrácie",
   "settings.tab.apps": "Aplikácie",
-  "settings.railLabel": "Stránky nastavení",
+  "settings.pages": "Stránky nastavení",
   "settings.search.placeholder": "Hľadať vo všetkých nastaveniach",
   "settings.search.hint": "Hľadá na každej stránke nastavení: názvy stránok, nadpisy kariet, popis vedľa každého ovládacieho prvku a vysvetlenia za (i). Výber výsledku otvorí jeho stránku a označí kartu alebo riadok. Nehľadá v hodnotách, ktoré si nastavil.",
   "settings.search.clear": "Vymazať hľadanie",

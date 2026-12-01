@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
-// /settings alone reopens the page seen last, so a sidebar link or a bookmark
-// to Settings lands where the person left off.
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+// /settings alone reopens the page seen last where the page column stands
+// beside the tiles, so a sidebar link or a bookmark to Settings lands where the
+// person left off. Where it has no room, as on a phone, it is the list of pages.
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { I18nProvider } from "../lib/i18n";
@@ -121,21 +122,39 @@ afterEach(() => {
   localStorage.removeItem("bombvault.settingsPage");
 });
 
-it("reopens the page seen last when Settings is opened without a page", async () => {
-  localStorage.setItem("bombvault.settingsPage", "notifications");
-  await renderAt("/settings");
-  expect(screen.getByTestId("where").textContent).toBe("/settings/notifications");
-  expect(localStorage.getItem("bombvault.settingsPage")).toBe("notifications");
+describe("beside room for a page", () => {
+  // jsdom lays nothing out, so the page column is said to be drawn.
+  beforeEach(() => {
+    vi.spyOn(Element.prototype, "getClientRects").mockReturnValue([new DOMRect(0, 0, 640, 480)] as unknown as DOMRectList);
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  it("reopens the page seen last when Settings is opened without a page", async () => {
+    localStorage.setItem("bombvault.settingsPage", "notifications");
+    await renderAt("/settings");
+    expect(screen.getByTestId("where").textContent).toBe("/settings/notifications");
+    expect(localStorage.getItem("bombvault.settingsPage")).toBe("notifications");
+  });
+
+  it("opens General when no page was seen yet", async () => {
+    await renderAt("/settings");
+    expect(screen.getByTestId("where").textContent).toBe("/settings/general");
+  });
+
+  it("names the page in the address before the settings have loaded", async () => {
+    reply.pending = true;
+    localStorage.setItem("bombvault.settingsPage", "notifications");
+    await renderAt("/settings");
+    expect(screen.getByTestId("where").textContent).toBe("/settings/notifications");
+  });
 });
 
-it("opens General when no page was seen yet", async () => {
-  await renderAt("/settings");
-  expect(screen.getByTestId("where").textContent).toBe("/settings/general");
-});
-
-it("names the page in the address before the settings have loaded", async () => {
-  reply.pending = true;
+it("stays on the list of pages where the page column has no room beside it", async () => {
   localStorage.setItem("bombvault.settingsPage", "notifications");
   await renderAt("/settings");
-  expect(screen.getByTestId("where").textContent).toBe("/settings/notifications");
+  expect(screen.getByTestId("where").textContent).toBe("/settings");
+  const tiles = screen.getByRole("navigation", { name: "Settings" });
+  expect(tiles.querySelector('[aria-current="page"]')).toBeNull();
+  expect(tiles.closest("[data-root]")).not.toBeNull();
+  expect(document.querySelector("[data-settings-page]")).toBeNull();
 });

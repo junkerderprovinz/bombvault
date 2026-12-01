@@ -1775,7 +1775,7 @@ const tr: Partial<Translations> = {
   "settings.tab.security": "Güvenlik",
   "settings.tab.integrations": "Entegrasyonlar",
   "settings.tab.apps": "Uygulamalar",
-  "settings.railLabel": "Ayarlar sayfaları",
+  "settings.pages": "Ayarlar sayfaları",
   "settings.search.placeholder": "Tüm ayarlarda ara",
   "settings.search.hint": "Her ayarlar sayfasında arama yapar: sayfa adları, kart başlıkları, her kontrolün yanındaki açıklama ve (i) işaretinin arkasındaki açıklamalar. Bir sonuç seçmek onun sayfasını açar ve kartı veya satırı işaretler. Senin ayarladığın değerleri aramaz.",
   "settings.search.clear": "Aramayı temizle",

@@ -2331,7 +2331,7 @@ const hr: Partial<Translations> = {
   "settings.tab.security": "Sigurnost",
   "settings.tab.integrations": "Integracije",
   "settings.tab.apps": "Aplikacije",
-  "settings.railLabel": "Stranice postavki",
+  "settings.pages": "Stranice postavki",
   "settings.search.placeholder": "Pretražite sve postavke",
   "settings.search.hint": "Pretražuje svaku stranicu postavki: nazive stranica, naslove kartica, natpis pored svake kontrole i objašnjenja iza (i). Odabir rezultata otvara njegovu stranicu i označava karticu ili redak. Ne pretražuje vrijednosti koje ste postavili.",
   "settings.search.clear": "Očistite pretragu",

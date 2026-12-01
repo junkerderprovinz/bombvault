@@ -1773,7 +1773,7 @@ const ru: Partial<Translations> = {
   "settings.tab.security": "Безопасность",
   "settings.tab.integrations": "Интеграции",
   "settings.tab.apps": "Приложения",
-  "settings.railLabel": "Страницы настроек",
+  "settings.pages": "Страницы настроек",
   "settings.search.placeholder": "Поиск по всем настройкам",
   "settings.search.hint": "Ищет по каждой странице настроек: названия страниц, заголовки карточек, подпись рядом с каждым элементом управления и пояснения за (i). Выбор результата открывает его страницу и выделяет карточку или строку. Он не ищет по значениям, которые вы задали.",
   "settings.search.clear": "Очистить поиск",

@@ -150,7 +150,7 @@ function toggle(name: string) {
   return screen.getByRole("switch", { name });
 }
 
-/** Navigates to another settings page in place. The rail's own links do the
+/** Navigates to another settings page in place. The tiles' own links do the
  * same thing, and the page must not remount when they do: a stale baseline
  * would otherwise survive the switch. */
 async function gotoPage(page: string) {

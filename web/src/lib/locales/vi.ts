@@ -1766,7 +1766,7 @@ const vi: Partial<Translations> = {
   "settings.tab.security": "Bảo mật",
   "settings.tab.integrations": "Tích hợp",
   "settings.tab.apps": "Ứng dụng",
-  "settings.railLabel": "Trang cài đặt",
+  "settings.pages": "Trang cài đặt",
   "settings.search.placeholder": "Tìm kiếm trong tất cả cài đặt",
   "settings.search.hint": "Tìm kiếm trên mọi trang cài đặt: tên trang, tiêu đề thẻ, chú thích bên cạnh mỗi điều khiển và phần giải thích phía sau (i). Chọn một kết quả sẽ mở trang của nó và đánh dấu thẻ hoặc hàng đó. Nó không tìm trong các giá trị mà bạn đã đặt.",
   "settings.search.clear": "Xóa tìm kiếm",

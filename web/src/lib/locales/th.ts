@@ -1776,7 +1776,7 @@ const th: Partial<Translations> = {
   "settings.tab.security": "ความปลอดภัย",
   "settings.tab.integrations": "การเชื่อมต่อ",
   "settings.tab.apps": "แอป",
-  "settings.railLabel": "หน้าการตั้งค่า",
+  "settings.pages": "หน้าการตั้งค่า",
   "settings.search.placeholder": "ค้นหาการตั้งค่าทั้งหมด",
   "settings.search.hint": "ค้นหาในทุกหน้าการตั้งค่า ได้แก่ ชื่อหน้า ชื่อการ์ด คำอธิบายข้างตัวควบคุมแต่ละตัว และคำอธิบายหลังไอคอน (i) การเลือกผลลัพธ์จะเปิดหน้านั้นและทำเครื่องหมายที่การ์ดหรือแถว โดยจะไม่ค้นหาในค่าที่คุณตั้งไว้",
   "settings.search.clear": "ล้างการค้นหา",

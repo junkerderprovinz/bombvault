@@ -1766,7 +1766,7 @@ const ja: Partial<Translations> = {
   "settings.tab.security": "セキュリティ",
   "settings.tab.integrations": "連携",
   "settings.tab.apps": "アプリ",
-  "settings.railLabel": "設定ページ",
+  "settings.pages": "設定ページ",
   "settings.search.placeholder": "すべての設定を検索",
   "settings.search.hint": "すべての設定ページを検索します。ページ名、カードのタイトル、各コントロールの横のキャプション、(i) の裏にある説明が対象です。結果を選ぶとそのページが開き、カードや行がハイライトされます。設定した値そのものは検索しません。",
   "settings.search.clear": "検索をクリア",

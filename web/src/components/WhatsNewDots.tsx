@@ -61,7 +61,7 @@ function stepElement(step: WayStep): HTMLElement | undefined {
 /**
  * inView is where the dot for a point stands, or null where a box that scrolls
  * or cuts its content keeps the point out of view. A strip that scrolls only
- * sideways, such as the Settings rail above a narrow page, keeps the dot at
+ * sideways, such as a row of chips too wide for a phone, keeps the dot at
  * its edge on the side the point lies past, where a swipe brings it in.
  */
 // Half the dot and its ring, so a dot held at a strip's edge stays whole where

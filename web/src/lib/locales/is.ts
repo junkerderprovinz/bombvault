@@ -2331,7 +2331,7 @@ const is: Partial<Translations> = {
   "settings.tab.security": "Öryggi",
   "settings.tab.integrations": "Tengingar",
   "settings.tab.apps": "Forrit",
-  "settings.railLabel": "Stillingasíður",
+  "settings.pages": "Stillingasíður",
   "settings.search.placeholder": "Leita í öllum stillingum",
   "settings.search.hint": "Leitar á hverri stillingasíðu: síðuheitum, spjaldheitum, skýringartextanum við hlið hvers stýringar og skýringunum á bak við (i). Að velja niðurstöðu opnar síðuna hennar og merkir spjaldið eða röðina. Hún leitar ekki í þeim gildum sem þú hefur stillt.",
   "settings.search.clear": "Hreinsa leit",

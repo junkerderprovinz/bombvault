@@ -1773,7 +1773,7 @@ const cs: Partial<Translations> = {
   "settings.tab.security": "Zabezpečení",
   "settings.tab.integrations": "Integrace",
   "settings.tab.apps": "Aplikace",
-  "settings.railLabel": "Stránky nastavení",
+  "settings.pages": "Stránky nastavení",
   "settings.search.placeholder": "Hledat ve všech nastaveních",
   "settings.search.hint": "Prohledá každou stránku nastavení: názvy stránek, nadpisy karet, popisek vedle každého ovládacího prvku a vysvětlivky za (i). Výběr výsledku otevře jeho stránku a označí kartu nebo řádek. Nehledá v hodnotách, které jsi nastavil.",
   "settings.search.clear": "Vymazat hledání",

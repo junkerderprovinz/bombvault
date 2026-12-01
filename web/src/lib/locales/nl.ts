@@ -1775,7 +1775,7 @@ const nl: Partial<Translations> = {
   "settings.tab.security": "Beveiliging",
   "settings.tab.integrations": "Integraties",
   "settings.tab.apps": "Apps",
-  "settings.railLabel": "Instellingenpagina's",
+  "settings.pages": "Instellingenpagina's",
   "settings.search.placeholder": "Alle instellingen doorzoeken",
   "settings.search.hint": "Doorzoekt elke instellingenpagina: de paginanamen, de kaarttitels, het onderschrift naast elke instelling en de uitleg achter de (i). Een resultaat kiezen opent de bijbehorende pagina en markeert de kaart of rij. Het doorzoekt niet de waarden die je hebt ingesteld.",
   "settings.search.clear": "Zoekopdracht wissen",

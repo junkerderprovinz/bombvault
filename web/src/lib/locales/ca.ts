@@ -2331,7 +2331,7 @@ const ca: Partial<Translations> = {
   "settings.tab.security": "Seguretat",
   "settings.tab.integrations": "Integracions",
   "settings.tab.apps": "Aplicacions",
-  "settings.railLabel": "Pàgines de configuració",
+  "settings.pages": "Pàgines de configuració",
   "settings.search.placeholder": "Cerca a tota la configuració",
   "settings.search.hint": "Cerca a totes les pàgines de configuració: els noms de les pàgines, els títols de les targetes, el text al costat de cada control i les explicacions darrere la (i). Triar un resultat obre la seva pàgina i marca la targeta o la fila. No cerca els valors que has definit.",
   "settings.search.clear": "Neteja la cerca",

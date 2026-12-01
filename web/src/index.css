@@ -629,26 +629,10 @@
   box-sizing: border-box;
 }
 
-/* The rail row's box, stated as a token so a tab strip can use the same one. */
-.glim-nav-row {
-  height: var(--nav-row-h);
-  box-sizing: border-box;
-}
-
 /* As with `.glim-btn.glim-reactive` below, a closed reactive row must not
    reserve a gap beside its zero-width label. */
 .glim-nav-row.glim-reactive {
   gap: 0;
-}
-
-/* Rail glyphs come from the generator as 16px boxes, sized for buttons, and
-   are scaled to 20px here next to the rail's 15px type. Both dimensions are
-   set: an SVG with one side set takes the other from its viewBox, and wide
-   glyphs would then sit off the shared centre line. */
-.glim-nav-row > svg {
-  width: 1.25rem;
-  height: 1.25rem;
-  flex: none;
 }
 
 /* Selector segments carry the same 20px glyph as the rail, so a Settings tab
@@ -886,61 +870,267 @@
   margin-top: 11px;
 }
 
-/* A strip that scrolls sideways fades out on a side with tiles scrolled past
-   it, which is all that says there is more where the scrollbar is hidden. The
-   2rem match STRIP_FADE_PX in SettingsRail.tsx, which keeps a tile it brings
-   into view clear of them. */
-.glim-strip {
-  --strip-fade-left: 0rem;
-  --strip-fade-right: 0rem;
-  mask-image: linear-gradient(
-    to right,
-    transparent,
-    #000 var(--strip-fade-left),
-    #000 calc(100% - var(--strip-fade-right)),
-    transparent
-  );
-}
-.glim-strip[data-more-left] {
-  --strip-fade-left: 2rem;
-}
-.glim-strip[data-more-right] {
-  --strip-fade-right: 2rem;
-}
-.glim-strip::-webkit-scrollbar {
-  display: none;
-}
-
-/* A settings rail tile with names on hover keeps its glyph centred and opens
-   the name as a caption under it, so the tile never changes size. The current
-   page keeps its name, as every reactive strip does, and a coarse pointer
-   shows it at rest. */
-.glim-rail-caption {
-  max-height: 0;
-  opacity: 0;
-  overflow: hidden;
-  max-width: 100%;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  line-height: 1.4;
-}
-.glim-active .glim-rail-caption,
-.group:hover .glim-rail-caption,
-.group:focus-visible .glim-rail-caption {
-  max-height: 1.4em;
-  opacity: 1;
-}
-@media (pointer: coarse) {
-  .glim-rail-caption {
-    max-height: 1.4em;
-    opacity: 1;
+/* GlimStone's settings navigation (@glimstone/react's SettingsNav) with the
+   rail row and the tile it is drawn with, from its tokens.css. They stay in
+   the components layer as they do there: the sidebar's rows are rail rows too
+   and draw themselves with utilities, which outrank everything here. */
+@layer components {
+  /* The tab-strip colour rule: an idle tab's glyph rests grey and takes its
+     colour when it is reached, the accent or its rainbow hue through
+     --accent-glyph, which `.glim-hue` redefines. A grey glyph at rest leaves
+     the colour to the one tab that is chosen, which is filled with it and
+     reads the fill's ink. */
+  .glim-sel-tile:not(.glim-active) > svg,
+  .glim-nav-row:not(.glim-active) > svg {
+    color: var(--stone-text-muted);
   }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .glim-rail-caption {
-    transition:
-      max-height var(--motion-label-dur) var(--motion-label-ease),
-      opacity calc(var(--motion-label-dur) * 0.6) ease-out;
+  .glim-sel-tile:not(.glim-active):is(:hover, :focus-visible) > svg,
+  .glim-nav-row:not(.glim-active):is(:hover, :focus-within) > svg {
+    color: var(--accent-glyph);
+  }
+
+  .glim-sel-tile {
+    display: flex;
+    align-items: center;
+    flex: 1 0 0;
+    gap: var(--space-6);
+    min-height: 2.5rem;
+    padding: var(--space-2) var(--space-6);
+    border-radius: var(--radius-pill);
+    background-color: var(--tile-rest);
+    box-shadow: var(--elevation-tile);
+    color: var(--stone-text-sub);
+    font-size: var(--text-body);
+    font-weight: 500;
+    line-height: 1.25rem;
+    text-decoration: none;
+    transition: background-color var(--motion-control-dur) var(--motion-ease), color var(--motion-control-dur) var(--motion-ease);
+  }
+  .glim-sel-tile:not(.glim-active):hover {
+    background-color: var(--hover);
+    color: var(--stone-text);
+  }
+  .glim-sel-tile.glim-active {
+    background-color: var(--accent);
+    background-image: var(--light-sheen);
+    color: var(--accent-contrast);
+    font-weight: 600;
+    box-shadow: var(--elevation-accent), var(--light-halo);
+  }
+  .glim-sel-tile.glim-active:hover { background-color: var(--accent-hover); }
+  .glim-sel-tile > svg {
+    width: 1.25rem;
+    height: 1.25rem;
+    flex: none;
+  }
+  /* A long name breaks onto a balanced second line and is clamped there. The
+     clip reaches 3px past the box for the marks Arabic and Devanagari set
+     outside the line. */
+  .glim-sel-tile-label {
+    display: -webkit-box;
+    min-width: 0;
+    overflow: clip;
+    overflow-clip-margin: 3px;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    text-wrap: balance;
+  }
+
+  /* A row of the navigation rail. Filled when active and nothing else marks
+     it. A quiet hover moves as well as recolours, except under reduced
+     motion. */
+  .glim-nav-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+    height: var(--nav-row-h);
+    padding-inline: var(--space-6);
+    border-radius: var(--radius-pill);
+    color: var(--sidebar-text);
+    font-size: var(--text-body);
+    font-weight: 500;
+    line-height: 1.25rem;
+    text-decoration: none;
+    user-select: none;
+    transition: background-color var(--motion-control-dur) var(--motion-ease), color var(--motion-control-dur) var(--motion-ease), translate var(--motion-shape-dur) var(--motion-spring);
+  }
+  .glim-nav-row:not(.glim-active):hover {
+    background-color: var(--hover);
+    color: var(--stone-text);
+  }
+  .glim-nav-row.glim-active {
+    background-color: var(--accent);
+    background-image: var(--light-sheen);
+    color: var(--accent-contrast);
+    font-weight: 600;
+    box-shadow: var(--elevation-accent), var(--light-halo);
+  }
+  .glim-nav-row.glim-active:hover { background-color: var(--accent-hover); }
+  @media (prefers-reduced-motion: no-preference) {
+    .glim-nav-row:not(.glim-active):hover { translate: 2px 0; }
+    .glim-nav-row:not(.glim-active):hover:dir(rtl) { translate: -2px 0; }
+  }
+  /* The rail's glyph size, 20px rather than the 16px beside body text: a rail
+     row is a bigger target, and in glyph mode the symbol is the whole row.
+     `flex: none` because a flex line squeezes the glyph beside a long label
+     first. */
+  .glim-nav-row > svg {
+    width: var(--glyph-l);
+    height: var(--glyph-l);
+    flex: none;
+  }
+  .glim-nav-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* The navigation of a settings area: a light list in a column of its own
+     that stays at the top while the page beside it scrolls. Its rows are rail
+     rows, smaller, so a chosen page wears the rail's chosen look without a
+     rule of its own. Below 36rem of its own width the list and the page take
+     turns, as on a phone. */
+  .glim-settings {
+    container: glim-settings / inline-size;
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-12);
+  }
+  /* The 4px all round are what the focus ring and the hover's nudge reach
+     into inside the scroll edge. The margin gives them back, so the first
+     title starts on the column's top line. */
+  .glim-settings-nav {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    width: 13.5rem;
+    max-height: 100dvh;
+    margin: calc(-1 * var(--space-2));
+    padding: var(--space-2);
+    overflow-y: auto;
+  }
+  .glim-settings-group {
+    display: flex;
+    flex-direction: column;
+  }
+  .glim-settings-group-title {
+    padding: var(--space-7) var(--space-5) var(--space-2);
+    color: var(--stone-text-muted);
+    font-size: var(--text-meta);
+    font-weight: var(--font-weight-strong);
+    line-height: 1rem;
+  }
+  .glim-settings-group:first-child > .glim-settings-group-title { padding-block-start: 0; }
+  .glim-settings-row {
+    height: 2.25rem;
+    gap: var(--space-5);
+    padding-inline: var(--space-5);
+    border-radius: var(--radius-control);
+    color: var(--stone-text-sub);
+  }
+  .glim-settings-row > svg {
+    width: var(--glyph-m);
+    height: var(--glyph-m);
+  }
+  /* A resting glyph steps back, so the words carry the list. */
+  .glim-settings-row:not(.glim-active) > svg { color: var(--stone-text-muted); }
+  .glim-settings-row:not(.glim-active):hover > svg { color: var(--accent-glyph); }
+  .glim-settings-chevron { display: none; }
+  .glim-settings-page {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .glim-settings-back {
+    display: none;
+    align-items: center;
+    gap: var(--space-2);
+    height: 2rem;
+    margin: 0 0 var(--space-2);
+    margin-inline-start: calc(-1 * var(--space-3));
+    padding-inline: var(--space-3) var(--space-5);
+    border: 0;
+    border-radius: var(--radius-control);
+    background-color: transparent;
+    color: var(--stone-text-sub);
+    font: inherit;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .glim-settings-back:hover {
+    background-color: var(--hover);
+    color: var(--stone-text);
+  }
+  .glim-settings-back > svg {
+    width: var(--glyph-s);
+    height: var(--glyph-s);
+  }
+  :is(.glim-settings-back, .glim-settings-chevron):dir(rtl) > svg { scale: -1 1; }
+  /* With cards the pages are a column of row tiles with no group titles, in
+     the person's order. Each tile is a card, the card's surface with its lift
+     and light edge, 48px high, and keeps the tile's hover and its filled
+     choice, which keeps the lift. The column keeps 12px inside its scroll
+     edge for the lift's shadow and gives it back in its margin, so the tiles
+     stay where the list's rows stand. While it can be reordered a press holds
+     the tile rather than its words, and a long press on a link opens no
+     menu. */
+  .glim-settings-tiles {
+    gap: var(--space-4);
+    width: calc(13.5rem + 2 * (var(--space-6) - var(--space-2)));
+    margin: calc(-1 * var(--space-6));
+    padding: var(--space-6);
+  }
+  .glim-settings-tile {
+    flex: none;
+    min-height: 3rem;
+    padding-inline: var(--space-8);
+    background-color: var(--stone-surface);
+    box-shadow: var(--elevation-raised), var(--hairline);
+  }
+  .glim-settings-tile.glim-active { box-shadow: var(--elevation-raised), var(--elevation-accent), var(--light-halo); }
+  .glim-settings-tile > .glim-sel-tile-label { flex: 1 1 auto; }
+  .glim-settings-tiles--reorder > .glim-settings-tile {
+    -webkit-touch-callout: none;
+    user-select: none;
+  }
+  /* The phone's two steps: without a chosen page the pages stand alone, each
+     leading on, and a page brings a back link to them. Without cards the
+     groups keep their titles and draw no card, with cards the tiles stand
+     across the width. */
+  @container glim-settings (width < 36rem) {
+    .glim-settings[data-root] > .glim-settings-page,
+    .glim-settings:not([data-root]) > .glim-settings-nav { display: none; }
+    .glim-settings-nav {
+      position: static;
+      flex: 1 1 auto;
+      gap: var(--space-4);
+      width: auto;
+      max-height: none;
+      margin: 0;
+      padding: 0;
+      overflow: visible;
+    }
+    .glim-settings-group > .glim-settings-group-title,
+    .glim-settings-group:first-child > .glim-settings-group-title { padding: var(--space-4) var(--space-6) var(--space-1); }
+    .glim-settings-row {
+      height: 3rem;
+      padding-inline: var(--space-6);
+      color: var(--stone-text);
+    }
+    .glim-settings-chevron {
+      display: inline-flex;
+      margin-inline-start: auto;
+      color: var(--stone-text-muted);
+    }
+    .glim-settings-chevron > svg {
+      width: 0.75rem;
+      height: 0.75rem;
+    }
+    .glim-settings-back { display: inline-flex; }
   }
 }
 
@@ -2159,18 +2349,19 @@ body {
    unconditional rule covers both, and the reactive pair restores the
    rest/hover swap. The active item is left out: it is already filled with the
    hue, so its glyph takes `text-accentContrast` from the button through
-   currentColor. */
+   currentColor. The tiles and rows of the settings navigation are left out
+   too, since they follow GlimStone's tab-strip colour rule. */
 .glim-hue-icon svg {
   transition: color var(--motion-control-dur) var(--motion-ease);
 }
-.glim-hue-icon:not(.glim-active) svg {
+.glim-hue-icon:not(.glim-active, .glim-sel-tile, .glim-settings-row) svg {
   color: var(--accent);
 }
-[data-rainbow="reactive"] .glim-hue-icon:not(.glim-active) svg {
+[data-rainbow="reactive"] .glim-hue-icon:not(.glim-active, .glim-sel-tile, .glim-settings-row) svg {
   color: var(--stone-text-muted);
 }
-[data-rainbow="reactive"] .glim-hue-icon:not(.glim-active):hover svg,
-[data-rainbow="reactive"] .glim-hue-icon:not(.glim-active):focus-within svg {
+[data-rainbow="reactive"] .glim-hue-icon:not(.glim-active, .glim-sel-tile, .glim-settings-row):hover svg,
+[data-rainbow="reactive"] .glim-hue-icon:not(.glim-active, .glim-sel-tile, .glim-settings-row):focus-within svg {
   color: var(--accent);
 }
 
@@ -6237,6 +6428,7 @@ a.glim-version-number {
     --space-4: 0.5rem;
     --space-5: 0.625rem;
     --space-6: 0.75rem;
+    --space-7: 0.875rem;
     --space-8: 1rem;
     --space-9: 1.25rem;
     --space-10: 1.5rem;

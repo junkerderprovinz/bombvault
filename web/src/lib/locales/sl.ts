@@ -2318,7 +2318,7 @@ const sl: Partial<Translations> = {
   "settings.tab.security": "Varnost",
   "settings.tab.integrations": "Integracije",
   "settings.tab.apps": "Aplikacije",
-  "settings.railLabel": "Strani nastavitev",
+  "settings.pages": "Strani nastavitev",
   "settings.search.placeholder": "Išči po vseh nastavitvah",
   "settings.search.hint": "Išče po vsaki strani nastavitev: imenih strani, naslovih kartic, napisu ob vsakem kontrolniku in razlagah za (i). Izbira rezultata odpre njegovo stran in označi kartico ali vrstico. Ne išče po vrednostih, ki so nastavljene.",
   "settings.search.clear": "Počisti iskanje",

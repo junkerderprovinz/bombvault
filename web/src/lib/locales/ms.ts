@@ -2331,7 +2331,7 @@ const ms: Partial<Translations> = {
   "settings.tab.security": "Keselamatan",
   "settings.tab.integrations": "Integrasi",
   "settings.tab.apps": "Aplikasi",
-  "settings.railLabel": "Halaman tetapan",
+  "settings.pages": "Halaman tetapan",
   "settings.search.placeholder": "Cari semua tetapan",
   "settings.search.hint": "Mencari dalam setiap halaman tetapan: nama halaman, tajuk kad, kapsyen di sebelah setiap kawalan dan penerangan di sebalik (i). Memilih hasil membuka halamannya dan menandakan kad atau baris. Ia tidak mencari nilai yang telah anda tetapkan.",
   "settings.search.clear": "Kosongkan carian",

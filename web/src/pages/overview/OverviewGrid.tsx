@@ -147,7 +147,6 @@ export function OverviewGrid({
     container: grid,
     attr: "data-grid-block",
     axis: "x",
-    arm: "move",
     enabled: editing,
     onReorder,
   });

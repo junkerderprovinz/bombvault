@@ -1775,7 +1775,7 @@ const pt: Partial<Translations> = {
   "settings.tab.security": "Segurança",
   "settings.tab.integrations": "Integrações",
   "settings.tab.apps": "Aplicações",
-  "settings.railLabel": "Páginas de definições",
+  "settings.pages": "Páginas de definições",
   "settings.search.placeholder": "Procurar em todas as definições",
   "settings.search.hint": "Procura em cada página de definições: os nomes das páginas, os títulos dos cartões, a legenda junto a cada controlo e as explicações atrás do (i). Escolher um resultado abre a sua página e assinala o cartão ou a linha. Não procura nos valores que definiste.",
   "settings.search.clear": "Limpar a pesquisa",

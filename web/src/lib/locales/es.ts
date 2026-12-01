@@ -1773,7 +1773,7 @@ const es: Partial<Translations> = {
   "settings.tab.security": "Seguridad",
   "settings.tab.integrations": "Integraciones",
   "settings.tab.apps": "Apps",
-  "settings.railLabel": "Páginas de ajustes",
+  "settings.pages": "Páginas de ajustes",
   "settings.search.placeholder": "Buscar en todos los ajustes",
   "settings.search.hint": "Busca en cada página de ajustes: los nombres de las páginas, los títulos de las tarjetas, el texto junto a cada control y las explicaciones detrás del (i). Elegir un resultado abre su página y marca la tarjeta o la fila. No busca en los valores que has configurado.",
   "settings.search.clear": "Borrar la búsqueda",

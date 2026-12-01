@@ -102,7 +102,8 @@ interface Press {
   id: string;
   down: Point;
   pointerId: number;
-  /** Whether it arms by holding still; otherwise by moving past the threshold. */
+  /** Whether it arms by holding still, as a finger does; a mouse or a pen
+   *  arms by moving past the threshold. */
   hold: boolean;
 }
 
@@ -115,11 +116,6 @@ export interface ReorderOptions {
   attr: string;
   /** `y` for a column; `x` for a row, which follows on both axes once it wraps. */
   axis: "x" | "y";
-  /**
-   * How a mouse or pen arms the drag: `hold` where the item is also a click
-   * target, `move` on a grip that does nothing else. A finger always holds.
-   */
-  arm: "hold" | "move";
   enabled: boolean;
   /** Called with the full new order after a drop that changed it. */
   onReorder?: (ids: string[]) => void;
@@ -134,17 +130,10 @@ export interface Reorder {
   press: (e: ReactPointerEvent<HTMLElement>, id: string) => void;
   /** The drag class for an item: LIFT, SETTLE, SHIFT or none. */
   look: (id: string) => string;
-  /**
-   * For the item's click handler: whether this click is the release of a
-   * drag and has to be swallowed. Only a pointer's click counts (a key or a
-   * screen reader activates with a detail of 0), and no timer clears the
-   * flag, since one would race a touch tap's later click.
-   */
-  endsDrag: (e: { detail: number }) => boolean;
 }
 
 /** useReorder is the drag gesture for a list of ids; see the file comment. */
-export function useReorder({ ids, container, attr, axis, arm, enabled, onReorder }: ReorderOptions): Reorder {
+export function useReorder({ ids, container, attr, axis, enabled, onReorder }: ReorderOptions): Reorder {
   // liveOrder is the order laid out while an item is held or landing, and null
   // otherwise. Positions go straight to each item's `translate` rather than
   // through state, so the held item keeps up with the pointer.
@@ -157,7 +146,6 @@ export function useReorder({ ids, container, attr, axis, arm, enabled, onReorder
   const lifted = useRef<Lifted | null>(null);
   // Where each item was painted before liveOrder moved it, for the slide.
   const slideFrom = useRef<Map<string, Point> | null>(null);
-  const swallow = useRef(false);
 
   // While an item is in the hand the others wiggle, in every list, so the
   // class comes from here rather than from each list. It runs after every
@@ -196,10 +184,9 @@ export function useReorder({ ids, container, attr, axis, arm, enabled, onReorder
     if (!enabled || e.button !== 0 || lifted.current) return;
     cancelPress();
     const down = { x: e.clientX, y: e.clientY };
-    const hold = arm === "hold" || e.pointerType === "touch";
+    const hold = e.pointerType === "touch";
     pressed.current = { id, down, pointerId: e.pointerId, hold };
     pointer.current = down;
-    swallow.current = false;
     // No setPointerCapture: in Chromium, moving past a captured button's bounds
     // fired a spurious pointercancel, and the document listeners track the
     // gesture anyway.
@@ -300,8 +287,6 @@ export function useReorder({ ids, container, attr, axis, arm, enabled, onReorder
 
   function release(h: Lifted) {
     lifted.current = null;
-    // A click that follows the release would activate the held item.
-    swallow.current = true;
     const node = nodeOf(h.id);
     if (node) node.style.scale = "";
     setHeld(null);
@@ -453,7 +438,7 @@ export function useReorder({ ids, container, attr, axis, arm, enabled, onReorder
     };
     // The listeners read refs, so only these values need a re-bind.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [enabled, axis, attr, arm]);
+  }, [enabled, axis, attr]);
 
   // Items that arrive mid-drag are drawn after the live order rather than
   // left out until it ends.
@@ -467,11 +452,5 @@ export function useReorder({ ids, container, attr, axis, arm, enabled, onReorder
     return held !== null || settling !== null ? SHIFT : "";
   }
 
-  function endsDrag(e: { detail: number }): boolean {
-    const ends = swallow.current && e.detail > 0;
-    swallow.current = false;
-    return ends;
-  }
-
-  return { order, held, press, look, endsDrag };
+  return { order, held, press, look };
 }

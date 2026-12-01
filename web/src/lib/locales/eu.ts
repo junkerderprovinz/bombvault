@@ -2331,7 +2331,7 @@ const eu: Partial<Translations> = {
   "settings.tab.security": "Segurtasuna",
   "settings.tab.integrations": "Integrazioak",
   "settings.tab.apps": "Aplikazioak",
-  "settings.railLabel": "Ezarpen-orriak",
+  "settings.pages": "Ezarpen-orriak",
   "settings.search.placeholder": "Bilatu ezarpen guztietan",
   "settings.search.hint": "Ezarpenen orri guztietan bilatzen du: orrien izenak, txartelen izenburuak, kontrol bakoitzaren ondoko azalpena eta (i) atzean dauden azalpenak. Emaitza bat hautatzeak bere orria irekitzen du eta txartela edo errenkada markatzen du. Ez ditu ezarritako balioak bilatzen.",
   "settings.search.clear": "Garbitu bilaketa",

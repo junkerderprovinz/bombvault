@@ -1775,7 +1775,7 @@ const it: Partial<Translations> = {
   "settings.tab.security": "Sicurezza",
   "settings.tab.integrations": "Integrazioni",
   "settings.tab.apps": "App",
-  "settings.railLabel": "Pagine delle impostazioni",
+  "settings.pages": "Pagine delle impostazioni",
   "settings.search.placeholder": "Cerca in tutte le impostazioni",
   "settings.search.hint": "Cerca in ogni pagina delle impostazioni: i nomi delle pagine, i titoli delle schede, la didascalia accanto a ogni controllo e le spiegazioni dietro la (i). Scegliere un risultato apre la sua pagina e segna la scheda o la riga. Non cerca nei valori che hai impostato.",
   "settings.search.clear": "Cancella la ricerca",

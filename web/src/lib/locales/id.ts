@@ -2331,7 +2331,7 @@ const id: Partial<Translations> = {
   "settings.tab.security": "Keamanan",
   "settings.tab.integrations": "Integrasi",
   "settings.tab.apps": "Aplikasi",
-  "settings.railLabel": "Halaman pengaturan",
+  "settings.pages": "Halaman pengaturan",
   "settings.search.placeholder": "Cari semua pengaturan",
   "settings.search.hint": "Mencari di setiap halaman pengaturan: nama halaman, judul kartu, keterangan di samping setiap kontrol, dan penjelasan di balik (i). Memilih hasil akan membuka halamannya dan menandai kartu atau barisnya. Ini tidak mencari nilai yang telah Anda atur.",
   "settings.search.clear": "Hapus pencarian",

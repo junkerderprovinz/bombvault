@@ -1776,7 +1776,7 @@ const hu: Partial<Translations> = {
   "settings.tab.security": "Biztonság",
   "settings.tab.integrations": "Integrációk",
   "settings.tab.apps": "Alkalmazások",
-  "settings.railLabel": "Beállítási oldalak",
+  "settings.pages": "Beállítási oldalak",
   "settings.search.placeholder": "Összes beállítás keresése",
   "settings.search.hint": "Az összes beállítási oldalon keres: az oldalak nevei, a kártyák címei, az egyes vezérlők melletti felirat és az (i) mögötti magyarázatok. Egy találat kiválasztása megnyitja az oldalát, és megjelöli a kártyát vagy a sort. A beállított értékeid között nem keres.",
   "settings.search.clear": "Keresés törlése",

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // What the person owns (language, theme, shape, motion, labels, colours)
-// stands on a Look page of its own, second in the rail after General.
+// stands on a Look page of its own, second among the tiles after General.
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { act, cleanup, render, screen, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
@@ -115,10 +115,10 @@ afterEach(() => {
   localStorage.removeItem("bv-lang");
 });
 
-it("puts Look second in the settings rail, after General", async () => {
+it("puts Look second among the settings tiles, after General", async () => {
   await renderAt("/settings/general");
-  const rail = screen.getByRole("navigation", { name: en["settings.railLabel"] });
-  const links = within(rail).getAllByRole("link");
+  const tiles = screen.getByRole("navigation", { name: en["settings.title"] });
+  const links = within(tiles).getAllByRole("link");
   expect(links.slice(0, 2).map((link) => link.textContent?.trim())).toEqual([
     en["settings.tab.general"],
     en["settings.tab.look"],

@@ -1773,7 +1773,7 @@ const pl: Partial<Translations> = {
   "settings.tab.security": "Bezpieczeństwo",
   "settings.tab.integrations": "Integracje",
   "settings.tab.apps": "Aplikacje",
-  "settings.railLabel": "Strony ustawień",
+  "settings.pages": "Strony ustawień",
   "settings.search.placeholder": "Szukaj we wszystkich ustawieniach",
   "settings.search.hint": "Przeszukuje każdą stronę ustawień: nazwy stron, tytuły kart, podpis obok każdego elementu sterującego i wyjaśnienia za (i). Wybranie wyniku otwiera jego stronę i zaznacza kartę lub wiersz. Nie przeszukuje ustawionych przez ciebie wartości.",
   "settings.search.clear": "Wyczyść wyszukiwanie",

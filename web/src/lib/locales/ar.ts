@@ -1776,7 +1776,7 @@ const ar: Partial<Translations> = {
   "settings.tab.security": "الأمان",
   "settings.tab.integrations": "التكاملات",
   "settings.tab.apps": "التطبيقات",
-  "settings.railLabel": "صفحات الإعدادات",
+  "settings.pages": "صفحات الإعدادات",
   "settings.search.placeholder": "بحث في كل الإعدادات",
   "settings.search.hint": "يبحث في كل صفحات الإعدادات: أسماء الصفحات، عناوين البطاقات، التسمية بجانب كل عنصر تحكم، والشروحات خلف (i). اختيار نتيجة يفتح صفحتها ويحدد البطاقة أو الصف. لا يبحث في القيم المضبوطة.",
   "settings.search.clear": "مسح البحث",

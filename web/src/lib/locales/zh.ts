@@ -1766,7 +1766,7 @@ const zh: Partial<Translations> = {
   "settings.tab.security": "安全",
   "settings.tab.integrations": "集成",
   "settings.tab.apps": "应用",
-  "settings.railLabel": "设置页面",
+  "settings.pages": "设置页面",
   "settings.search.placeholder": "搜索所有设置",
   "settings.search.hint": "在每个设置页面中搜索：页面名称、卡片标题、每个控件旁边的说明文字，以及 (i) 背后的解释。选择一个结果会打开对应页面，并标出该卡片或行。它不会搜索你设置的值。",
   "settings.search.clear": "清除搜索",

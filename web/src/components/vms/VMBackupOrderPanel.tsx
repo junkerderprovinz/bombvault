@@ -91,7 +91,6 @@ export function VMBackupOrderPanel({
     container: list,
     attr: "data-order-name",
     axis: "y",
-    arm: "move",
     enabled: saveState !== "saving",
     onReorder: (next) => {
       setNames(next);

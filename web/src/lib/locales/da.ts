@@ -1775,7 +1775,7 @@ const da: Partial<Translations> = {
   "settings.tab.security": "Sikkerhed",
   "settings.tab.integrations": "Integrationer",
   "settings.tab.apps": "Apps",
-  "settings.railLabel": "Indstillingssider",
+  "settings.pages": "Indstillingssider",
   "settings.search.placeholder": "Søg i alle indstillinger",
   "settings.search.hint": "Gennemsøger hver indstillingsside: sidenavnene, kortenes titler, teksten ved siden af hver kontrol og forklaringerne bag (i). Vælger du et resultat, åbnes dets side, og kortet eller rækken markeres. Det søger ikke i de værdier, du har indstillet.",
   "settings.search.clear": "Ryd søgningen",

@@ -2331,7 +2331,7 @@ const et: Partial<Translations> = {
   "settings.tab.security": "Turvalisus",
   "settings.tab.integrations": "Integratsioonid",
   "settings.tab.apps": "Rakendused",
-  "settings.railLabel": "Seadete lehed",
+  "settings.pages": "Seadete lehed",
   "settings.search.placeholder": "Otsi kõigist seadetest",
   "settings.search.hint": "Otsib igalt seadete lehelt: lehtede nimed, kaartide pealkirjad, iga juhtelemendi kõrval olev selgitus ja (i) taga olevad seletused. Tulemuse valimine avab selle lehe ja märgib kaardi või rea. See ei otsi sinu määratud väärtuste hulgast.",
   "settings.search.clear": "Tühjenda otsing",

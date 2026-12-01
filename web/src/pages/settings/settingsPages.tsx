@@ -43,7 +43,7 @@ export interface SettingsPageDef {
   icon: ReactNode;
 }
 
-/** The default order of the rail. A reader can drag the tiles into their own. */
+/** The default order of the tiles. A reader can drag them into their own. */
 export const SETTINGS_PAGES: SettingsPageDef[] = [
   { id: "general", label: "settings.tab.general", icon: <IconTabGeneral /> },
   { id: "look", label: "settings.tab.look", icon: <IconTabLook /> },
@@ -62,7 +62,7 @@ export const SETTINGS_PAGES: SettingsPageDef[] = [
   { id: "info", label: "activityLog.glyphInfo", icon: <IconInfo /> },
 ];
 
-export const FALLBACK_PAGE: SettingsPageId = "general";
+const FALLBACK_PAGE: SettingsPageId = "general";
 
 export function isSettingsPage(id: string | undefined): id is SettingsPageId {
   return SETTINGS_PAGES.some((p) => p.id === id);
@@ -113,19 +113,20 @@ export const LEGACY_HASH: Record<string, string> = {
 
 /**
  * redirectFor says where an address that names no page of its own leads, as a
- * page id with an optional #anchor, and null for one that names a page.
- * /settings alone opens the card an old hash names, otherwise the page opened
- * last. A dissolved page leads to where its cards went.
+ * page id with an optional #anchor, and null for one that stays: a page, or
+ * /settings alone, which is the list of pages. /settings with an old hash
+ * opens the card the hash names. A dissolved page leads to where its cards
+ * went.
  */
 export function redirectFor(param: string | undefined, hash: string): string | null {
   if (isSettingsPage(param)) return null;
-  if (param === undefined) return LEGACY_HASH[hash.replace(/^#/, "")] ?? readLastPage();
+  if (param === undefined) return LEGACY_HASH[hash.replace(/^#/, "")] ?? null;
   return FORMER_PAGES[param]?.to ?? FALLBACK_PAGE;
 }
 
 /** orderPages lays the pages out in the reader's saved order. A page the saved
  *  order does not know yet goes after the ones it does, in its default place.
- *  Info closes the rail wherever the saved order put it. */
+ *  Info stays the last tile wherever the saved order put it. */
 export function orderPages(saved: readonly string[]): SettingsPageDef[] {
   const known = saved.filter(isSettingsPage);
   const rank = (id: SettingsPageId) => {
@@ -161,8 +162,8 @@ export function writeOrder(ids: string[]): void {
   saveDisplayPrefs();
 }
 
-/** useSettingsOrder is the saved order of the tiles, kept in step with the
- *  rail and with the row that resets it. */
+/** useSettingsOrder is the saved order of the tiles, kept in step with a
+ *  tile moved by hand and with the row that resets it. */
 export function useSettingsOrder(): string[] {
   const [order, setOrder] = useState(readOrder);
   useEffect(() => {

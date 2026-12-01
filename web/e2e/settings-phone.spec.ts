@@ -1,14 +1,16 @@
 // Settings at phone width, with a filled instance staged at the route layer: a
 // fresh harness database has every domain off and nothing configured, which
 // hides most of the page. On the phones, per page: the 24px card rhythm, the
-// rail of pages as glyphs beside the content, nothing panning or reaching past
-// the viewport or its card, no stray backtick, and every control big enough to
-// hit. Then the arrangements that change on a phone: off-site copy, target and
-// sign-in rows put their actions under the name, repository and passkey rows wrap
-// instead of cutting, the every-N-days field keeps three digits clear of its
-// steppers, and the MCP card's confirmations come up as a sheet. On the
-// desktop: the 40px rhythm and the rail with its names once there is room.
-// German, because its labels run longest.
+// page on its own with a link back to the list of pages, nothing panning or
+// reaching past the viewport or its card, no stray backtick, and every control
+// big enough to hit. The list itself: a tile per page across the width, each
+// leading to its page, and the last one clear of the bottom bar. Then the
+// arrangements that change on a phone: off-site copy, target and sign-in rows
+// put their actions under the name, repository and passkey rows wrap instead
+// of cutting, the every-N-days field keeps three digits clear of its steppers,
+// and the MCP card's confirmations come up as a sheet. On the desktop: the
+// 40px rhythm and the tiles with their names. German, because its labels run
+// longest.
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { PLACEMENT } from "./placement";
 import { blockServerLook } from "./serverLook";
@@ -464,49 +466,49 @@ async function standStill(sheet: Locator): Promise<void> {
   );
 }
 
-function rail(page: Page) {
-  return page.getByRole("navigation", { name: "Einstellungsseiten" });
+// The tiles stay in the page while a phone shows a page alone, so this finds
+// them hidden too.
+function tiles(page: Page) {
+  return page.locator('[data-glim="SettingsNav"] > nav');
 }
 
 async function openPage(page: Page, width: number, id: string, name: string): Promise<void> {
   await stage(page);
   await page.setViewportSize({ width, height: 800 });
   await page.goto(`/settings/${id}`);
-  await expect(rail(page).getByRole("link", { name, exact: true })).toHaveAttribute("aria-current", "page");
+  const current = tiles(page).locator('a[aria-current="page"]');
+  await expect(current).toHaveAttribute("href", `/settings/${id}`);
+  await expect(current).toContainText(name);
   // Each page loads its cards' data on mount; the last staged answer to land
   // differs per page, so the page is given its requests and its animations.
   await page.waitForLoadState("networkidle");
   await settle(page);
 }
 
-// The content column holds the sr-only heading, the search and the page
-// panel, which holds the cards. Column and panel both carry the rhythm.
+// The content column holds the search and the page panel, which holds the
+// cards. Column and panel both carry the rhythm.
 async function gaps(page: Page): Promise<string[]> {
-  return page
-    .getByRole("heading", { level: 1 })
-    .locator("xpath=..")
-    .evaluate((root) => [
-      getComputedStyle(root).rowGap,
-      getComputedStyle(root.querySelector(":scope > [data-settings-page]")!).rowGap,
-    ]);
+  return page.locator("[data-settings-content]").evaluate((root) => [
+    getComputedStyle(root).rowGap,
+    getComputedStyle(root.querySelector(":scope > [data-settings-page]")!).rowGap,
+  ]);
 }
 
-/** The rail's tiles: how many, how many end below the window, the smallest side. */
-async function railTiles(page: Page): Promise<{ tiles: number; belowWindow: number; smallest: number }> {
-  return rail(page).evaluate((nav) => {
+/** The tiles: how many, and how many end below the window. */
+async function tileBoxes(page: Page): Promise<{ tiles: number; belowWindow: number }> {
+  return tiles(page).evaluate((nav) => {
     const boxes = [...nav.querySelectorAll("a")].map((a) => a.getBoundingClientRect());
     return {
       tiles: boxes.length,
       belowWindow: boxes.filter((b) => b.bottom > window.innerHeight + 1).length,
-      smallest: Math.round(Math.min(...boxes.flatMap((b) => [b.width, b.height]))),
     };
   });
 }
 
 /** How many tiles show their name, and which shown names do not fit. */
-async function railNames(page: Page): Promise<{ shown: number; cut: string[] }> {
-  return rail(page).evaluate((nav) => {
-    const labels = [...nav.querySelectorAll("a > span")] as HTMLElement[];
+async function tileNames(page: Page): Promise<{ shown: number; cut: string[] }> {
+  return tiles(page).evaluate((nav) => {
+    const labels = [...nav.querySelectorAll("a > span:not([aria-hidden])")] as HTMLElement[];
     const shown = labels.filter((l) => l.getBoundingClientRect().width > 1);
     return {
       shown: shown.length,
@@ -524,10 +526,9 @@ for (const width of [320, 360]) {
       await openPage(page, width, id, name);
 
       // Soft, so one run reports every check a page fails rather than the first.
-      expect.soft(await gaps(page), "the heading and card gaps").toEqual(["24px", "24px"]);
-      const tiles = await railTiles(page);
-      expect.soft(tiles.tiles, "a tile for every page").toBe(PAGES.length);
-      expect.soft(tiles.smallest, "the smallest side of a tile").toBeGreaterThanOrEqual(24);
+      expect.soft(await gaps(page), "the search and card gaps").toEqual(["24px", "24px"]);
+      await expect.soft(tiles(page), "the tiles beside an open page").toBeHidden();
+      await expect.soft(page.locator(".glim-settings-back"), "the way back to the list").toBeVisible();
 
       const layout = await page.evaluate(() => {
         const main = document.querySelector("#bv-main");
@@ -541,14 +542,11 @@ for (const width of [320, 360]) {
             return box.width > 1 && box.height > 1;
           },
         );
-        // The rail's strip scrolls sideways, so its tiles stand past the
-        // window by design; the strip itself is held to the content's width.
-        const onPage = controls.filter((el) => !el.closest('nav[data-rail-form="strip"]'));
         const card = (el: Element) => el.parentElement?.closest(".rounded-card, .glim-card, .glim-tile") ?? null;
         return {
           docPan: document.documentElement.scrollWidth - vw,
           mainPan: main.scrollWidth - main.clientWidth,
-          pastViewport: onPage
+          pastViewport: controls
             .filter((el) => {
               const box = el.getBoundingClientRect();
               return box.right > vw + 1 || box.left < -1;
@@ -598,17 +596,41 @@ for (const width of [320, 360]) {
   }
 }
 
-test("settings on a phone: the rail is one row of named tiles above the page", async ({ page }, testInfo) => {
+test("settings on a phone: the pages are a list of named tiles, each leading to its page and back", async ({ page }, testInfo) => {
   test.skip(!MOBILE_PROJECTS.has(testInfo.project.name), "mobile-only");
-  await openPage(page, 360, "general", "Allgemein");
-  // The strip scrolls sideways, so the names take no room from the page.
-  const names = await railNames(page);
+  await stage(page);
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/settings");
+  await expect(tiles(page)).toBeVisible();
+  await expect(page.locator("[data-settings-content]"), "a page beside the list").toBeHidden();
+  const bar = page.getByTestId("bottom-nav");
+  await expect(bar.getByRole("link", { name: "Einstellungen" })).toHaveAttribute("aria-current", "page");
+
+  const names = await tileNames(page);
   expect(names.shown).toBe(PAGES.length);
   expect(names.cut, "names cut off").toEqual([]);
-  for (const [, name] of PAGES) await expect(rail(page).getByRole("link", { name, exact: true })).toBeVisible();
-  const rows = await rail(page).evaluate((nav) => new Set([...nav.querySelectorAll("a")].map((a) => Math.round(a.getBoundingClientRect().top))).size);
-  expect(rows, "rows of tiles").toBe(1);
-  expect((await railTiles(page)).belowWindow, "tiles below the window").toBe(0);
+  const across = await tiles(page).evaluate((nav) => {
+    const boxes = [...nav.querySelectorAll("a")].map((a) => a.getBoundingClientRect());
+    const width = nav.getBoundingClientRect().width;
+    return { columns: new Set(boxes.map((b) => Math.round(b.left))).size, narrowest: Math.min(...boxes.map((b) => b.width)) / width };
+  });
+  expect(across.columns, "columns of tiles").toBe(1);
+  expect(across.narrowest, "the narrowest tile against the list").toBeGreaterThan(0.99);
+
+  // Scrolled to its end, the last tile stands clear of the bottom bar.
+  await page.locator("#bv-main").evaluate((main) => main.scrollTo({ top: main.scrollHeight }));
+  await scrollRest(page);
+  const last = (await tiles(page).locator("a").last().boundingBox())!;
+  const barTop = (await bar.boundingBox())!.y;
+  expect(last.y + last.height, "the last tile against the bottom bar").toBeLessThanOrEqual(barTop + 1);
+
+  await tiles(page).getByRole("link", { name: "Speicherorte", exact: true }).click();
+  await expect(page).toHaveURL(/\/settings\/storage$/);
+  await expect(tiles(page)).toBeHidden();
+  await expect(bar.getByRole("link", { name: "Einstellungen" })).toHaveAttribute("aria-current", "page");
+  await page.locator(".glim-settings-back").click();
+  await expect(page).toHaveURL(/\/settings$/);
+  await expect(tiles(page)).toBeVisible();
 });
 
 /** The innermost element inside `scope` that holds both the name and an Edit button. */
@@ -775,27 +797,23 @@ test("settings integrations on a phone: the MCP confirmations come up as a sheet
   await expect(page.getByRole("dialog")).toBeInViewport({ ratio: 1 });
 });
 
-test("settings on the desktop keeps the 40px rhythm, with the rail's names", async ({ page }, testInfo) => {
+test("settings on the desktop keeps the 40px rhythm", async ({ page }, testInfo) => {
   test.skip(MOBILE_PROJECTS.has(testInfo.project.name), "desktop-only");
   const width = testInfo.project.use.viewport!.width;
   await openPage(page, width, "general", "Allgemein");
 
   expect(await gaps(page)).toEqual(["40px", "40px"]);
-  const tiles = await railTiles(page);
-  expect(tiles.tiles).toBe(PAGES.length);
-  expect(tiles.belowWindow, "tiles below the window").toBe(0);
-  // A column where the page keeps its room beside it, a strip above it where
-  // it would not; both show the names.
-  const names = await railNames(page);
-  expect(names.shown).toBe(PAGES.length);
-  expect(names.cut, "names cut off").toEqual([]);
 });
 
-test("settings on a wide screen shows every page's name whole", async ({ page }, testInfo) => {
+test("settings on a wide screen shows every page's tile whole, with its name", async ({ page }, testInfo) => {
   test.skip(MOBILE_PROJECTS.has(testInfo.project.name), "desktop-only");
   await openPage(page, 1920, "general", "Allgemein");
+  await page.setViewportSize({ width: 1920, height: 1080 });
 
-  const names = await railNames(page);
+  const boxes = await tileBoxes(page);
+  expect(boxes.tiles).toBe(PAGES.length);
+  expect(boxes.belowWindow, "tiles below the window").toBe(0);
+  const names = await tileNames(page);
   expect(names.shown).toBe(PAGES.length);
   expect(names.cut, "names cut off").toEqual([]);
 });

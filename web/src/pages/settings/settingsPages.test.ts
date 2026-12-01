@@ -7,6 +7,7 @@ import {
   SETTINGS_PAGES,
   isSettingsPage,
   orderPages,
+  readLastPage,
   redirectFor,
 } from "./settingsPages";
 import { PAGE_COMPONENTS } from "./pages";
@@ -79,11 +80,17 @@ describe("an address from an earlier version", () => {
     expect(redirectFor(undefined, "#schedules")).toBe("schedules");
   });
 
-  it("opens the page seen last, and General when that page is gone", () => {
+  it("leaves /settings alone, the list of pages", () => {
     localStorage.setItem("bombvault.settingsPage", "notifications");
-    expect(redirectFor(undefined, "")).toBe("notifications");
+    expect(redirectFor(undefined, "")).toBeNull();
+  });
+
+  it("remembers the page seen last, and General when that page is gone", () => {
+    expect(readLastPage()).toBe("general");
+    localStorage.setItem("bombvault.settingsPage", "notifications");
+    expect(readLastPage()).toBe("notifications");
     localStorage.setItem("bombvault.settingsPage", "retention");
-    expect(redirectFor(undefined, "")).toBe("general");
+    expect(readLastPage()).toBe("general");
   });
 
   it("only ever leads to a page that exists", () => {

@@ -1775,7 +1775,7 @@ const he: Partial<Translations> = {
   "settings.tab.security": "אבטחה",
   "settings.tab.integrations": "אינטגרציות",
   "settings.tab.apps": "אפליקציות",
-  "settings.railLabel": "דפי ההגדרות",
+  "settings.pages": "דפי ההגדרות",
   "settings.search.placeholder": "חיפוש בכל ההגדרות",
   "settings.search.hint": "מחפש בכל דף הגדרות: שמות הדפים, כותרות הכרטיסים, התווית שליד כל פקד וההסברים מאחורי ה-(i). בחירת תוצאה פותחת את הדף שלה ומסמנת את הכרטיס או השורה. הוא לא מחפש בערכים שהוגדרו.",
   "settings.search.clear": "ניקוי החיפוש",

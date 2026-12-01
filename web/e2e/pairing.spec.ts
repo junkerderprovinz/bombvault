@@ -204,12 +204,7 @@ async function expectFits(page: Page): Promise<void> {
     const root = document.querySelector("#bv-main")!;
     const vw = window.innerWidth;
     const name = (el: Element) => (el.getAttribute("aria-label") ?? el.textContent ?? "").trim().slice(0, 40);
-    // The Settings rail's strip scrolls sideways, so its tiles stand past the
-    // window by design; the strip itself has to stay inside.
-    const strip = "nav[data-rail-form='strip']";
-    const controls = [...root.querySelectorAll(`button, a, input, textarea, [role='switch'], [role='tab'], ${strip}`)].filter(
-      (el) => !el.parentElement?.closest(strip),
-    );
+    const controls = [...root.querySelectorAll("button, a, input, textarea, [role='switch'], [role='tab']")];
     return {
       docPan: document.documentElement.scrollWidth - vw,
       pastViewport: controls
@@ -236,7 +231,7 @@ async function open(page: Page, f: Instance, width = 1280): Promise<void> {
   await stage(page, f);
   await page.setViewportSize({ width, height: 900 });
   await page.goto("/settings/pairing");
-  await expect(page.getByRole("navigation", { name: "Einstellungsseiten" }).getByRole("link", { name: "Kopplung", exact: true })).toHaveAttribute("aria-current", "page");
+  await expect(page.locator('[data-glim="SettingsNav"] > nav a[aria-current="page"]')).toHaveAttribute("href", "/settings/pairing");
   await expect(page.getByText("Erste Instanz", { exact: true })).toBeVisible();
   await settle(page);
 }

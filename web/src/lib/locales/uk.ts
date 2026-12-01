@@ -1773,7 +1773,7 @@ const uk: Partial<Translations> = {
   "settings.tab.security": "Безпека",
   "settings.tab.integrations": "Інтеграції",
   "settings.tab.apps": "Застосунки",
-  "settings.railLabel": "Сторінки налаштувань",
+  "settings.pages": "Сторінки налаштувань",
   "settings.search.placeholder": "Пошук по всіх налаштуваннях",
   "settings.search.hint": "Шукає на кожній сторінці налаштувань: назви сторінок, заголовки карток, підпис біля кожного елемента керування та пояснення за (i). Вибір результату відкриває його сторінку і позначає картку або рядок. Він не шукає серед значень, які ви встановили.",
   "settings.search.clear": "Очистити пошук",
