@@ -54,11 +54,13 @@ restic weigert een certificaat dat het niet kent, en de fout zegt waar je het mo
 
 ## Een back-up zegt dat data buiten Host Data niet is geback-upt {#data-outside-host-data}
 
-De container bewaart data in een map die BombVault niet via Host Data kan lezen. De back-up slaat de definitie en elke map die hij kan bereiken op, kleurt zijn regel in het activiteitenlogboek oranje en noemt de mappen die hij wegliet. Twee gevallen komen vaak voor: een ixVolume op TrueNAS onder `/mnt/.ix-apps`, en een benoemd Docker-volume onder `/var/lib/docker/volumes`, zoals het databasevolume van een compose-stack. De kaart **Back-upmappen** op het tabblad **Instellingen** van de container toont elke zo'n map met zijn pad in de container en zijn hostpad, rood gemarkeerd.
+De container bewaart data in een map die BombVault niet via Host Data kan lezen. De back-up slaat de definitie en elke map die hij kan bereiken op, kleurt zijn regel in het activiteitenlogboek oranje en noemt de mappen die hij wegliet. Het gebruikelijke geval is een ixVolume op TrueNAS onder `/mnt/.ix-apps`. De kaart **Back-upmappen** op het tabblad **Instellingen** van de container toont elke zo'n map met zijn pad in de container en zijn hostpad, rood gemarkeerd.
+
+Een benoemd Docker-volume onder `/var/lib/docker/volumes`, zoals het databasevolume van een compose-stack, wordt via een tijdelijke hulpcontainer geback-upt, en de kaart toont het met een grijze opmerking. Het wordt alleen gemeld waar de container van BombVault de capability `SYS_CHROOT` mist die de hulpcontainer nodig heeft, zoals op TrueNAS, dat ze bij zijn apps weghaalt. Zie [Detectie van back-upbronnen](configuration.md#backup-source-detection).
 
 Een anoniem Docker-volume wordt niet gemeld. Docker maakt er zelf een voor een map die de image declareert en niemand koppelde, geeft het een naam van 64 hex-cijfers en bewaart het onder `/var/lib/docker/volumes`. Het bevat meestal een cache, dus de back-up blijft groen en de kaart toont het alleen, met een opmerking dat het anoniem is.
 
-- **Je wilt die data back-uppen.** Koppel de map aan een hostpad onder Host Data, bijvoorbeeld een map in je appdata-share, en de volgende back-up neemt haar mee.
+- **Je wilt die data back-uppen.** Koppel de map aan een hostpad onder Host Data, bijvoorbeeld een map in je appdata-share, en de volgende back-up neemt haar mee. Voor een benoemd volume werkt het ook om de container van BombVault `SYS_CHROOT` terug te geven (`cap_add` in een compose-bestand).
 - **Je hebt het niet nodig.** Voeg een van de twee paden toe als regel in de kaart **Uitsluitpatronen** op hetzelfde tabblad: het pad in de container, zoals `/cache`, of het hostpad dat de waarschuwing noemt, zoals `/var/lib/docker/volumes/jellyfin_cache/_data`. Vanaf de volgende back-up laat de waarschuwing die map weg, en het voorbeeld onder het veld zegt waarom. Een regel voor een map erboven werkt ook, een kale naam of `/` niet.
 
 ## Een back-up zegt Uitgesteld {#deferred-backups}

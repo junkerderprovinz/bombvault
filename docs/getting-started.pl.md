@@ -46,7 +46,7 @@ Czym różni się to od Unraida:
 - **Brak natywnych powiadomień Unraida.** Własne kanały powiadomień BombVaulta (webhook, alerty o nieudanej replikacji poza siedzibę i tak dalej) działają normalnie. Pomijane jest tylko wysłanie do systemu powiadomień Unraida, bo takiego systemu tutaj nie ma.
 - **Kopia maszyn wirtualnych jest opcjonalna i wymaga osobnego hosta libvirtd dostępnego przez SSH.** Zobacz zakomentowany blok w pliku compose. Zwykły host Dockera sam w sobie nie ma menedżera maszyn wirtualnych.
 - **Brak kafelka na pulpicie.** TollRoll to wtyczka Unraida, więc ten krok również jest pomijany.
-- **Odnajdywanie danych kontenera.** Bez konwencji `appdata` z Unraida folder danych kontenera jest odnajdywany na podstawie segmentów w `DATA_ROOT_SEGMENTS`, nazwanych woluminów Dockera, katalogu roboczego projektu Compose i etykiety `bombvault.data` (zobacz [Wykrywanie źródeł kopii zapasowej](configuration.md#backup-source-detection)). Nazwane woluminy i zestaw predefiniowany `/etc` sięgają tylko do ścieżek wewnątrz montowania Host Data, więc skieruj Host Data na wspólny katalog nadrzędny, który obejmuje też katalog danych Dockera.
+- **Odnajdywanie danych kontenera.** Bez konwencji `appdata` z Unraida folder danych kontenera jest odnajdywany na podstawie segmentów w `DATA_ROOT_SEGMENTS`, nazwanych woluminów Dockera, katalogu roboczego projektu Compose i etykiety `bombvault.data` (zobacz [Wykrywanie źródeł kopii zapasowej](configuration.md#backup-source-detection)). Nazwany wolumin spoza montowania Host Data jest odczytywany przez krótkotrwały kontener pomocniczy. Zestaw predefiniowany `/etc` sięga tylko do ścieżek wewnątrz montowania, więc potrzebuje Host Data obejmującego `/etc`.
 - **`PLATFORM`.** Ustaw ją na `generic` albo `truenas`. Gdy nie jest ustawiona, BombVault rozpoznaje Unraid po jego własnym znaczniku na montowaniu flash, a wszystko inne traktuje jako zwykły host, i kroki tylko dla Unraida są pomijane, zamiast być próbowane i kończyć się błędem.
 
 ### TrueNAS SCALE {#truenas}
@@ -119,7 +119,7 @@ services:
       - "3443:3443"
 ```
 
-Aby kopiować także nazwane woluminy Dockera, zamontuj folder, który zawiera zarówno Twoje dane, jak i katalog główny danych Dockera (`docker info -f '{{.DockerRootDir}}'`, zwykle `/var/lib/docker`), i ustaw na niego `HOST_SOURCE_ROOT`. Na większości hostów, także na Unraidzie, tym folderem jest `/`.
+Nazwane woluminy Dockera spoza tego montowania są kopiowane przez krótkotrwały kontener pomocniczy, więc tutaj niczego nie potrzebują. Kontener pomocniczy potrzebuje uprawnienia `SYS_CHROOT`, które Docker przyznaje, chyba że host je odbiera. Na takim hoście zamontuj folder, który zawiera zarówno Twoje dane, jak i katalog główny danych Dockera (`docker info -f '{{.DockerRootDir}}'`, zwykle `/var/lib/docker`), i ustaw na niego `HOST_SOURCE_ROOT`. Na większości hostów tym folderem jest `/`.
 
 ## Aktualizacja {#update}
 

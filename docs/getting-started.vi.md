@@ -46,7 +46,7 @@ Khác gì so với Unraid:
 - **Không có thông báo gốc của Unraid.** Các kênh thông báo riêng của BombVault (webhook, cảnh báo hỏng bản sao ngoại vi và những thứ tương tự) vẫn chạy bình thường. Chỉ việc đẩy sang hệ thống thông báo riêng của Unraid là được bỏ qua, vì ở đây không có hệ thống đó.
 - **Sao lưu VM là tùy chọn và cần một máy chủ libvirtd riêng, tới được qua SSH.** Xem khối bị chú thích trong tệp compose. Bản thân một máy chủ Docker thông thường không có sẵn trình quản lý VM.
 - **Không có ô trên bảng điều khiển.** TollRoll là một plugin Unraid, nên bước đó cũng được bỏ qua.
-- **Tìm dữ liệu của một container.** Không có quy ước `appdata` của Unraid, thư mục dữ liệu của một container được tìm từ các đoạn trong `DATA_ROOT_SEGMENTS`, volume có tên của Docker, thư mục làm việc của một dự án Compose và nhãn `bombvault.data` (xem [Nhận diện nguồn sao lưu](configuration.md#backup-source-detection)). Volume có tên và bộ định sẵn `/etc` chỉ tới được các đường dẫn bên trong điểm gắn Host Data, nên hãy trỏ Host Data tới một thư mục cha chung bao gồm cả thư mục gốc dữ liệu của Docker.
+- **Tìm dữ liệu của một container.** Không có quy ước `appdata` của Unraid, thư mục dữ liệu của một container được tìm từ các đoạn trong `DATA_ROOT_SEGMENTS`, volume có tên của Docker, thư mục làm việc của một dự án Compose và nhãn `bombvault.data` (xem [Nhận diện nguồn sao lưu](configuration.md#backup-source-detection)). Volume có tên nằm ngoài điểm gắn Host Data được đọc qua một container phụ trợ tạm thời. Bộ định sẵn `/etc` chỉ tới được các đường dẫn bên trong điểm gắn, nên nó cần một Host Data bao gồm `/etc`.
 - **`PLATFORM`.** Đặt thành `generic` hoặc `truenas`. Nếu để trống, BombVault nhận ra Unraid nhờ dấu hiệu riêng của Unraid trên điểm gắn flash và coi mọi trường hợp khác là máy chủ thông thường, và các bước chỉ dành cho Unraid được bỏ qua thay vì thử rồi thất bại.
 
 ### TrueNAS SCALE {#truenas}
@@ -119,7 +119,7 @@ services:
       - "3443:3443"
 ```
 
-Để sao lưu cả các volume có tên của Docker, hãy gắn một thư mục chứa cả dữ liệu của bạn lẫn gốc dữ liệu của Docker (`docker info -f '{{.DockerRootDir}}'`, thường là `/var/lib/docker`) và đặt `HOST_SOURCE_ROOT` trỏ tới thư mục đó. Trên hầu hết máy chủ, kể cả Unraid, thư mục đó là `/`.
+Các volume có tên của Docker nằm ngoài điểm gắn này được sao lưu qua một container phụ trợ tạm thời, nên không cần làm gì ở đây. Container phụ trợ cần capability `SYS_CHROOT`, mà Docker cấp trừ khi máy chủ bỏ nó đi. Trên máy chủ như vậy, hãy gắn một thư mục chứa cả dữ liệu của bạn lẫn gốc dữ liệu của Docker (`docker info -f '{{.DockerRootDir}}'`, thường là `/var/lib/docker`) và đặt `HOST_SOURCE_ROOT` trỏ tới thư mục đó. Trên hầu hết máy chủ, thư mục đó là `/`.
 
 ## Cập nhật {#update}
 

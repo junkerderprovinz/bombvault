@@ -54,11 +54,13 @@ restic 会拒绝它不认识的证书，错误信息会说明该放在哪里。�
 
 ## 备份提示 Host Data 之外的数据没有备份 {#data-outside-host-data}
 
-容器把数据放在 BombVault 无法通过 Host Data 读取的文件夹里。备份会保存定义和它能到达的每个文件夹，把活动日志中它那一行变成橙色，并点名漏掉的文件夹。有两种常见情况：TrueNAS 上 `/mnt/.ix-apps` 下的 ixVolume，以及 `/var/lib/docker/volumes` 下的 Docker 命名卷，例如 compose 堆栈的数据库卷。容器**设置**标签页上的**备份文件夹**卡片会列出每个这样的文件夹，带它在容器内的路径和主机路径，并标成红色。
+容器把数据放在 BombVault 无法通过 Host Data 读取的文件夹里。备份会保存定义和它能到达的每个文件夹，把活动日志中它那一行变成橙色，并点名漏掉的文件夹。常见的情况是 TrueNAS 上 `/mnt/.ix-apps` 下的 ixVolume。容器**设置**标签页上的**备份文件夹**卡片会列出每个这样的文件夹，带它在容器内的路径和主机路径，并标成红色。
+
+`/var/lib/docker/volumes` 下的 Docker 命名卷，例如 compose 堆栈的数据库卷，会通过一个短暂运行的辅助容器备份，卡片会用一条灰色注释显示它。只有当 BombVault 的容器缺少辅助容器需要的 `SYS_CHROOT` 权限时才会报告它，例如在 TrueNAS 上，它会为自己的应用去掉这个权限。参见[备份源检测](configuration.md#backup-source-detection)。
 
 匿名 Docker 卷不会被报告。Docker 会为镜像声明了但没有人映射的文件夹自己创建一个，用 64 个十六进制数字命名，放在 `/var/lib/docker/volumes` 下。它通常存放的是缓存，所以备份保持绿色，卡片只是列出它，并注明它是匿名的。
 
-- **你想备份那份数据。** 把文件夹映射到 Host Data 之下的主机路径，例如你的 appdata 共享里的一个文件夹，下一次备份就会包含它。
+- **你想备份那份数据。** 把文件夹映射到 Host Data 之下的主机路径，例如你的 appdata 共享里的一个文件夹，下一次备份就会包含它。对于命名卷，把 `SYS_CHROOT` 权限还给 BombVault 的容器（在 compose 文件中用 `cap_add`）也可以。
 - **你不需要它。** 在同一标签页的**排除模式**卡片里，把它的两个路径之一添加为一行：容器内的路径，例如 `/cache`，或警告里点名的主机路径，例如 `/var/lib/docker/volumes/jellyfin_cache/_data`。从下一次备份起，警告会把那个文件夹略去，字段下方的预览会说明原因。写上它上一级文件夹的一行也可以，单独的名称或 `/` 则不行。
 
 ## 备份显示已推迟 {#deferred-backups}

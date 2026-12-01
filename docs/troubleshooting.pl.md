@@ -54,11 +54,13 @@ restic odrzuca certyfikat, którego nie zna, a komunikat błędu mówi, gdzie go
 
 ## Kopia zapasowa zgłasza, że dane poza Host Data nie zostały zarchiwizowane {#data-outside-host-data}
 
-Kontener trzyma dane w folderze, którego BombVault nie może odczytać przez Host Data. Kopia zapisuje definicję i każdy folder, do którego sięga, barwi swój wiersz w dzienniku aktywności na pomarańczowo i wymienia foldery, które pominęła. Dwa przypadki są częste: ixVolume na TrueNAS pod `/mnt/.ix-apps` oraz nazwany wolumen Dockera pod `/var/lib/docker/volumes`, na przykład wolumen bazy danych stosu compose. Karta **Foldery do kopii** na karcie **Ustawienia** kontenera pokazuje każdy taki folder z jego ścieżką wewnątrz kontenera i ścieżką na hoście, oznaczony na czerwono.
+Kontener trzyma dane w folderze, którego BombVault nie może odczytać przez Host Data. Kopia zapisuje definicję i każdy folder, do którego sięga, barwi swój wiersz w dzienniku aktywności na pomarańczowo i wymienia foldery, które pominęła. Typowy przypadek to ixVolume na TrueNAS pod `/mnt/.ix-apps`. Karta **Foldery do kopii** na karcie **Ustawienia** kontenera pokazuje każdy taki folder z jego ścieżką wewnątrz kontenera i ścieżką na hoście, oznaczony na czerwono.
+
+Nazwany wolumen Dockera pod `/var/lib/docker/volumes`, na przykład wolumen bazy danych stosu compose, jest kopiowany przez krótkotrwały kontener pomocniczy, a karta pokazuje go z szarą uwagą. Jest zgłaszany tylko tam, gdzie kontenerowi BombVault brakuje uprawnienia `SYS_CHROOT`, którego potrzebuje kontener pomocniczy, na przykład na TrueNAS, który odbiera je swoim aplikacjom. Zobacz [Wykrywanie źródeł kopii zapasowej](configuration.md#backup-source-detection).
 
 Anonimowy wolumen Dockera nie jest zgłaszany. Docker sam go tworzy dla folderu zadeklarowanego przez obraz, którego nikt nie zmapował, nadaje mu nazwę z 64 cyfr szesnastkowych i trzyma go pod `/var/lib/docker/volumes`. Zwykle jest w nim pamięć podręczna, więc kopia pozostaje zielona, a karta tylko go pokazuje z uwagą, że jest anonimowy.
 
-- **Chcesz archiwizować te dane.** Zmapuj folder na ścieżkę hosta pod Host Data, na przykład na folder w udziale appdata, a następna kopia go obejmie.
+- **Chcesz archiwizować te dane.** Zmapuj folder na ścieżkę hosta pod Host Data, na przykład na folder w udziale appdata, a następna kopia go obejmie. W przypadku nazwanego wolumenu działa też przywrócenie kontenerowi BombVault uprawnienia `SYS_CHROOT` (`cap_add` w pliku compose).
 - **Nie potrzebujesz ich.** Dodaj jedną z jego dwóch ścieżek jako wiersz w karcie **Wzorce wykluczeń** na tej samej karcie: ścieżkę wewnątrz kontenera, na przykład `/cache`, albo ścieżkę na hoście, którą podaje ostrzeżenie, na przykład `/var/lib/docker/volumes/jellyfin_cache/_data`. Od następnej kopii ostrzeżenie pomija ten folder, a podgląd pod polem mówi dlaczego. Wiersz dla folderu nadrzędnego też działa, sama nazwa ani `/` nie.
 
 ## Kopia zapasowa ma stan Odroczono {#deferred-backups}

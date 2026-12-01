@@ -54,11 +54,13 @@ restic tanımadığı bir sertifikayı reddeder ve hata onu nereye koyacağını
 
 ## Bir yedek, Host Data dışındaki verinin yedeklenmediğini söylüyor {#data-outside-host-data}
 
-Konteyner, BombVault'un Host Data üzerinden okuyamadığı bir klasörde veri tutuyor. Yedek tanımı ve ulaşabildiği her klasörü kaydeder, etkinlik günlüğündeki satırını turuncuya çevirir ve dışarıda bıraktığı klasörleri adlandırır. İki durum yaygındır: TrueNAS'ta `/mnt/.ix-apps` altında bir ixVolume ve bir compose stack'inin veritabanı birimi gibi `/var/lib/docker/volumes` altında adlandırılmış bir Docker birimi. Konteynerin **Ayarlar** sekmesindeki **Yedeklenecek klasörler** kartı, böyle her klasörü konteyner içindeki yolu ve ana makine yoluyla, kırmızıyla işaretli olarak listeler.
+Konteyner, BombVault'un Host Data üzerinden okuyamadığı bir klasörde veri tutuyor. Yedek tanımı ve ulaşabildiği her klasörü kaydeder, etkinlik günlüğündeki satırını turuncuya çevirir ve dışarıda bıraktığı klasörleri adlandırır. Bu genellikle TrueNAS'ta `/mnt/.ix-apps` altındaki bir ixVolume olur. Konteynerin **Ayarlar** sekmesindeki **Yedeklenecek klasörler** kartı, böyle her klasörü konteyner içindeki yolu ve ana makine yoluyla, kırmızıyla işaretli olarak listeler.
+
+Bir compose stack'inin veritabanı birimi gibi `/var/lib/docker/volumes` altındaki adlandırılmış bir Docker birimi kısa ömürlü bir yardımcı konteyner üzerinden yedeklenir ve kart onu gri bir notla gösterir. Yalnızca BombVault'un konteynerinde yardımcı konteynerin ihtiyaç duyduğu `SYS_CHROOT` yeteneği eksikse bildirilir, örneğin bu yeteneği uygulamalarından kaldıran TrueNAS'ta. Ayrıntılar için [Yedek kaynağı algılama](configuration.md#backup-source-detection) bölümüne bak.
 
 Anonim bir Docker birimi bildirilmez. Docker, image'in bildirdiği ve kimsenin eşlemediği bir klasör için onu kendisi oluşturur, 64 onaltılık basamakla adlandırır ve `/var/lib/docker/volumes` altında tutar. Genellikle bir önbellek tutar, bu yüzden yedek yeşil kalır ve kart onu yalnızca anonim olduğuna dair bir notla listeler.
 
-- **O verinin yedeklenmesini istiyorsun.** Klasörü Host Data altındaki bir ana makine yoluna eşle, örneğin appdata paylaşımındaki bir klasöre, sonraki yedek onu içerir.
+- **O verinin yedeklenmesini istiyorsun.** Klasörü Host Data altındaki bir ana makine yoluna eşle, örneğin appdata paylaşımındaki bir klasöre, sonraki yedek onu içerir. Adlandırılmış bir birim için BombVault'un konteynerine `SYS_CHROOT` yeteneğini geri vermek de işe yarar (compose dosyasında `cap_add`).
 - **Ona ihtiyacın yok.** İki yolundan birini aynı sekmedeki **Hariç tutma desenleri** kartına bir satır olarak ekle: konteyner içindeki yol, örneğin `/cache`, ya da uyarının adlandırdığı ana makine yolu, örneğin `/var/lib/docker/volumes/jellyfin_cache/_data`. Sonraki yedekten itibaren uyarı o klasörü dışarıda bırakır ve alanın altındaki önizleme nedenini söyler. Üstündeki bir klasör için bir satır da çalışır, çıplak bir ad ya da `/` çalışmaz.
 
 ## Bir yedek Ertelendi diyor {#deferred-backups}

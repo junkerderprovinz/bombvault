@@ -46,7 +46,7 @@ Mikä on erilaista kuin Unraidissa:
 - **Ei Unraidin omia ilmoituksia.** BombVaultin omat sovelluksen sisäiset ilmoituskanavat (webhook, etäkopion epäonnistumishälytykset jne.) toimivat tavalliseen tapaan. Vain Unraid-kohtainen työntö sen omaan ilmoitusjärjestelmään ohitetaan, koska sellaista järjestelmää ei ole, johon työntää.
 - **VM-varmuuskopiointi on valinnainen ja tarvitsee erillisen libvirtd-isännän, joka tavoitetaan SSH:n yli.** Katso compose-tiedoston kommentoitu lohko. Tavallisessa Docker-isännässä ei ole sisäänrakennettua VM-hallintaa.
 - **Ei kojelaudan ruutua.** TollRoll on Unraid-liitännäinen, joten sekin vaihe ohitetaan.
-- **Kontin datan löytäminen.** Ilman Unraidin `appdata`-käytäntöä kontin datakansio löytyy `DATA_ROOT_SEGMENTS`-osista, Dockerin nimetyistä taltioista, Compose-projektin työhakemistosta ja `bombvault.data`-tunnisteesta (katso [Varmuuskopiolähteen tunnistus](configuration.md#backup-source-detection)). Nimetyt taltiot ja `/etc`-esiasetus yltävät vain polkuihin Host Data -liitoksen sisällä, joten osoita Host Data yhteiseen kantahakemistoon, joka kattaa myös Dockerin datajuuren.
+- **Kontin datan löytäminen.** Ilman Unraidin `appdata`-käytäntöä kontin datakansio löytyy `DATA_ROOT_SEGMENTS`-osista, Dockerin nimetyistä taltioista, Compose-projektin työhakemistosta ja `bombvault.data`-tunnisteesta (katso [Varmuuskopiolähteen tunnistus](configuration.md#backup-source-detection)). Host Data -liitoksen ulkopuolella oleva nimetty taltio luetaan lyhytikäisen apukontin kautta. `/etc`-esiasetus yltää vain polkuihin liitoksen sisällä, joten se tarvitsee Host Datan, joka kattaa hakemiston `/etc`.
 - **`PLATFORM`.** Aseta se arvoon `generic` tai `truenas`. Asettamatta BombVault tunnistaa Unraidin sen oman merkin perusteella flash-liitoksesta ja käsittelee kaiken muun yleisenä, ja vain Unraidille tarkoitetut vaiheet ohitetaan sen sijaan, että niitä yritettäisiin ja ne epäonnistuisivat.
 
 ### TrueNAS SCALE {#truenas}
@@ -119,7 +119,7 @@ services:
       - "3443:3443"
 ```
 
-Varmuuskopioidaksesi myös Dockerin nimetyt taltiot liitä kansio, joka sisältää sekä datasi että Dockerin datajuuren (`docker info -f '{{.DockerRootDir}}'`, yleensä `/var/lib/docker`), ja aseta `HOST_SOURCE_ROOT` osoittamaan siihen. Useimmilla isännillä, myös Unraidissa, se kansio on `/`.
+Tämän liitoksen ulkopuolella olevat Dockerin nimetyt taltiot varmuuskopioidaan lyhytikäisen apukontin kautta, joten ne eivät tarvitse tässä mitään. Apukontti tarvitsee `SYS_CHROOT`-oikeuden, jonka Docker antaa, ellei isäntä poista sitä. Sellaisella isännällä liitä kansio, joka sisältää sekä datasi että Dockerin datajuuren (`docker info -f '{{.DockerRootDir}}'`, yleensä `/var/lib/docker`), ja aseta `HOST_SOURCE_ROOT` osoittamaan siihen. Useimmilla isännillä se kansio on `/`.
 
 ## Päivitys {#update}
 

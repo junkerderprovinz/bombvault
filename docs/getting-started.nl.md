@@ -46,7 +46,7 @@ Wat anders is dan op Unraid:
 - **Geen eigen meldingen van Unraid.** De meldingskanalen in de app van BombVault zelf (webhook, waarschuwingen bij mislukte off-site-kopieën enzovoort) werken gewoon. Alleen de Unraid-specifieke push naar het eigen meldingssysteem wordt overgeslagen, omdat er zo'n systeem niet is.
 - **VM-back-up is optioneel en heeft een aparte libvirtd-host nodig die via SSH bereikbaar is.** Zie het uitgecommentarieerde blok in het compose-bestand. Een gewone Docker-host heeft zelf geen VM-beheer.
 - **Geen dashboardtegel.** TollRoll is een Unraid-plug-in, dus ook die stap wordt overgeslagen.
-- **De data van een container vinden.** Zonder de `appdata`-conventie van Unraid wordt de datamap van een container gevonden via de segmenten in `DATA_ROOT_SEGMENTS`, Docker-benoemde volumes, de werkmap van een Compose-project en het label `bombvault.data` (zie [Detectie van back-upbronnen](configuration.md#backup-source-detection)). Benoemde volumes en de preset voor `/etc` bereiken alleen paden binnen de Host Data-mount, dus wijs Host Data naar een gemeenschappelijke voorouder die ook de dataroot van Docker omvat.
+- **De data van een container vinden.** Zonder de `appdata`-conventie van Unraid wordt de datamap van een container gevonden via de segmenten in `DATA_ROOT_SEGMENTS`, Docker-benoemde volumes, de werkmap van een Compose-project en het label `bombvault.data` (zie [Detectie van back-upbronnen](configuration.md#backup-source-detection)). Een benoemd volume buiten de Host Data-mount wordt via een tijdelijke hulpcontainer gelezen. De preset voor `/etc` bereikt alleen paden binnen de mount, dus die heeft een Host Data nodig dat `/etc` omvat.
 - **`PLATFORM`.** Zet het op `generic` of `truenas`. Laat je het leeg, dan detecteert BombVault Unraid aan zijn eigen markering op de flash-mount en behandelt alles anders als generiek, en worden de stappen die alleen voor Unraid zijn overgeslagen in plaats van geprobeerd en mislukt.
 
 ### TrueNAS SCALE {#truenas}
@@ -119,7 +119,7 @@ services:
       - "3443:3443"
 ```
 
-Om ook Docker-benoemde volumes te back-uppen, mount je een map die zowel je data als de dataroot van Docker bevat (`docker info -f '{{.DockerRootDir}}'`, meestal `/var/lib/docker`) en zet je `HOST_SOURCE_ROOT` op die map. Op de meeste hosts, Unraid inbegrepen, is dat `/`.
+Docker-benoemde volumes buiten deze mount worden via een tijdelijke hulpcontainer geback-upt, dus hier hebben ze niets nodig. De hulpcontainer heeft de capability `SYS_CHROOT` nodig, die Docker toekent tenzij de host ze weghaalt. Op zo'n host mount je een map die zowel je data als de dataroot van Docker bevat (`docker info -f '{{.DockerRootDir}}'`, meestal `/var/lib/docker`) en zet je `HOST_SOURCE_ROOT` op die map. Op de meeste hosts is dat `/`.
 
 ## Bijwerken {#update}
 

@@ -46,7 +46,7 @@ Cosa cambia rispetto a Unraid:
 - **Nessuna notifica nativa di Unraid.** I canali di notifica propri di BombVault nell'app (webhook, avvisi di errore off-site e così via) funzionano come al solito. Viene saltato solo l'invio specifico di Unraid al suo sistema di notifiche nativo, dato che non esiste un sistema simile a cui inviare.
 - **Il backup delle VM è opzionale e richiede un host libvirtd separato raggiungibile via SSH.** Vedi il blocco commentato nel file compose. Un host Docker generico non ha di suo alcun gestore di VM.
 - **Nessun riquadro per la dashboard.** TollRoll è un plugin di Unraid, quindi anche quel passaggio viene saltato.
-- **Trovare i dati di un container.** Senza la convenzione `appdata` di Unraid, la cartella dei dati di un container si trova dai segmenti in `DATA_ROOT_SEGMENTS`, dai volumi Docker con nome, dalla directory di lavoro di un progetto Compose e dalla label `bombvault.data` (vedi [Rilevamento delle sorgenti di backup](configuration.md#backup-source-detection)). I volumi con nome e il preset `/etc` raggiungono solo percorsi dentro il mount Host Data, quindi punta Host Data a un antenato comune che copra anche la radice dati di Docker.
+- **Trovare i dati di un container.** Senza la convenzione `appdata` di Unraid, la cartella dei dati di un container si trova dai segmenti in `DATA_ROOT_SEGMENTS`, dai volumi Docker con nome, dalla directory di lavoro di un progetto Compose e dalla label `bombvault.data` (vedi [Rilevamento delle sorgenti di backup](configuration.md#backup-source-detection)). Un volume con nome fuori dal mount Host Data viene letto attraverso un container ausiliario temporaneo. Il preset `/etc` raggiunge solo percorsi dentro il mount, quindi gli serve un Host Data che copra `/etc`.
 - **`PLATFORM`.** Impostala su `generic` o `truenas`. Se la lasci non impostata, BombVault riconosce Unraid dal suo marcatore sul mount della flash e tratta tutto il resto come generico, e i passaggi solo Unraid vengono saltati invece di essere tentati e fallire.
 
 ### TrueNAS SCALE {#truenas}
@@ -119,7 +119,7 @@ services:
       - "3443:3443"
 ```
 
-Per salvare anche i volumi Docker con nome, monta una cartella che contenga sia i tuoi dati sia la radice dati di Docker (`docker info -f '{{.DockerRootDir}}'`, di solito `/var/lib/docker`) e imposta `HOST_SOURCE_ROOT` su di essa. Sulla maggior parte degli host, Unraid compreso, quella cartella è `/`.
+I volumi Docker con nome fuori da questo mount vengono salvati attraverso un container ausiliario temporaneo, quindi qui non serve nulla. Il container ausiliario ha bisogno della capability `SYS_CHROOT`, che Docker concede a meno che l'host non la tolga. Su un host del genere, monta una cartella che contenga sia i tuoi dati sia la radice dati di Docker (`docker info -f '{{.DockerRootDir}}'`, di solito `/var/lib/docker`) e imposta `HOST_SOURCE_ROOT` su di essa. Sulla maggior parte degli host quella cartella è `/`.
 
 ## Aggiornare {#update}
 

@@ -46,7 +46,7 @@ Unraid'den farkı:
 - **Unraid'e özgü bildirimler yok.** BombVault'un kendi uygulama içi bildirim kanalları (webhook, site dışı hata uyarıları vb.) normal çalışır. Yalnızca Unraid'in yerel bildirim sistemine gönderme atlanır, çünkü gönderilecek böyle bir sistem yoktur.
 - **VM yedekleme isteğe bağlıdır ve SSH ile ulaşılabilen ayrı bir libvirtd ana makinesi gerektirir.** Compose dosyasındaki yorum satırı yapılmış bloğa bak. Genel bir Docker ana makinesinde yerleşik bir VM yöneticisi yoktur.
 - **Panoda kutucuk yok.** TollRoll bir Unraid eklentisidir, bu yüzden o adım da atlanır.
-- **Bir konteynerin verisini bulmak.** Unraid'in `appdata` geleneği olmadan, konteynerin veri klasörü `DATA_ROOT_SEGMENTS` içindeki parçalardan, Docker adlandırılmış birimlerinden, bir Compose projesinin çalışma dizininden ve `bombvault.data` etiketinden bulunur (bkz. [Yedek kaynağı algılama](configuration.md#backup-source-detection)). Adlandırılmış birimler ve `/etc` ön ayarı yalnızca Host Data bağlamasının içindeki yollara ulaşır, bu yüzden Host Data'yı Docker'ın veri kökünü de kapsayan ortak bir üst klasöre yönlendir.
+- **Bir konteynerin verisini bulmak.** Unraid'in `appdata` geleneği olmadan, konteynerin veri klasörü `DATA_ROOT_SEGMENTS` içindeki parçalardan, Docker adlandırılmış birimlerinden, bir Compose projesinin çalışma dizininden ve `bombvault.data` etiketinden bulunur (bkz. [Yedek kaynağı algılama](configuration.md#backup-source-detection)). Host Data bağlamasının dışındaki adlandırılmış bir birim kısa ömürlü bir yardımcı konteyner üzerinden okunur. `/etc` ön ayarı yalnızca bağlamanın içindeki yollara ulaşır, bu yüzden `/etc` klasörünü kapsayan bir Host Data gerektirir.
 - **`PLATFORM`.** `generic` ya da `truenas` olarak ayarla. Ayarlanmazsa BombVault Unraid'i flash bağlamasındaki kendi işaretinden algılar ve geri kalan her şeyi genel sayar, yalnızca Unraid'e özgü adımlar denenip başarısız olmak yerine atlanır.
 
 ### TrueNAS SCALE {#truenas}
@@ -119,7 +119,7 @@ services:
       - "3443:3443"
 ```
 
-Docker adlandırılmış birimlerini de yedeklemek için hem verini hem de Docker'ın veri kökünü (`docker info -f '{{.DockerRootDir}}'`, genellikle `/var/lib/docker`) tutan bir klasörü bağla ve `HOST_SOURCE_ROOT`'u bu klasöre ayarla. Unraid dahil çoğu ana makinede bu klasör `/` olur.
+Bu bağlamanın dışındaki Docker adlandırılmış birimleri kısa ömürlü bir yardımcı konteyner üzerinden yedeklenir, bu yüzden burada bir şeye ihtiyaç duymazlar. Yardımcı konteyner, ana makine kaldırmadığı sürece Docker'ın verdiği `SYS_CHROOT` yeteneğine ihtiyaç duyar. Böyle bir ana makinede hem verini hem de Docker'ın veri kökünü (`docker info -f '{{.DockerRootDir}}'`, genellikle `/var/lib/docker`) tutan bir klasörü bağla ve `HOST_SOURCE_ROOT`'u bu klasöre ayarla. Çoğu ana makinede bu klasör `/` olur.
 
 ## Güncelleme {#update}
 

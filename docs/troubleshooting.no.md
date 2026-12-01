@@ -54,11 +54,13 @@ restic avviser et sertifikat det ikke kjenner, og feilmeldingen sier hvor det sk
 
 ## En sikkerhetskopi sier at data utenfor Host Data ikke ble sikkerhetskopiert {#data-outside-host-data}
 
-Containeren har data i en mappe BombVault ikke kan lese gjennom Host Data. Sikkerhetskopien lagrer definisjonen og hver mappe den når, farger linjen sin i aktivitetsloggen oransje og navngir mappene den utelot. To tilfeller er vanlige: et ixVolume på TrueNAS under `/mnt/.ix-apps` og et navngitt Docker-volum under `/var/lib/docker/volumes`, for eksempel databasevolumet i en compose-stack. Kortet **Sikkerhetskopierte mapper** på fanen **Innstillinger** for containeren viser hver slik mappe med stien inne i containeren og vertsstien, merket med rødt.
+Containeren har data i en mappe BombVault ikke kan lese gjennom Host Data. Sikkerhetskopien lagrer definisjonen og hver mappe den når, farger linjen sin i aktivitetsloggen oransje og navngir mappene den utelot. Det vanlige tilfellet er et ixVolume på TrueNAS under `/mnt/.ix-apps`. Kortet **Sikkerhetskopierte mapper** på fanen **Innstillinger** for containeren viser hver slik mappe med stien inne i containeren og vertsstien, merket med rødt.
+
+Et navngitt Docker-volum under `/var/lib/docker/volumes`, for eksempel databasevolumet i en compose-stack, sikkerhetskopieres gjennom en kortlivet hjelpecontainer, og kortet viser det med en grå merknad. Det meldes bare der BombVaults container mangler capabilityen `SYS_CHROOT` som hjelpecontaineren trenger, for eksempel på TrueNAS, som fjerner den for appene sine. Se [Gjenkjenning av sikkerhetskopiens kilder](configuration.md#backup-source-detection).
 
 Et anonymt Docker-volum blir ikke meldt. Docker lager det selv for en mappe imaget oppgir og ingen har koblet til, gir det et navn på 64 heksadesimale sifre og legger det under `/var/lib/docker/volumes`. Som regel inneholder det en hurtigbuffer, så sikkerhetskopien forblir grønn, og kortet viser det bare med en merknad om at det er anonymt.
 
-- **Du vil ha de dataene sikkerhetskopiert.** Koble mappen til en vertssti under Host Data, for eksempel en mappe i appdata-delingen din, så tar neste sikkerhetskopi den med.
+- **Du vil ha de dataene sikkerhetskopiert.** Koble mappen til en vertssti under Host Data, for eksempel en mappe i appdata-delingen din, så tar neste sikkerhetskopi den med. For et navngitt volum fungerer det også å gi BombVaults container `SYS_CHROOT` tilbake (`cap_add` i en compose-fil).
 - **Du trenger dem ikke.** Legg til en av de to stiene som en linje i kortet **Ekskluderingsmønstre** på samme fane: stien inne i containeren, for eksempel `/cache`, eller vertsstien varselet nevner, for eksempel `/var/lib/docker/volumes/jellyfin_cache/_data`. Fra neste sikkerhetskopi utelater varselet den mappen, og forhåndsvisningen under feltet sier hvorfor. En linje for en mappe over den virker også, et rent navn eller `/` gjør det ikke.
 
 ## En sikkerhetskopi står som Utsatt {#deferred-backups}
