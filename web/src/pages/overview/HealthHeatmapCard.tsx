@@ -7,10 +7,10 @@ import { Card } from "./Card";
 
 type HeatDomain = "containers" | "vms" | "flash" | "config" | "files" | "zfs";
 
-// cellColor maps a day's outcome (for the selected domain) to a fill color:
-// any failure → red; all-ok → green shades that deepen with more successful
-// runs; no runs → neutral carbon surface. Colors come from the theme vars in
-// index.css (#105) so the scale stays legible in light mode too.
+// cellColor maps a day's outcome for the selected domain to a fill: red for
+// any failure, green shades that deepen with more successful runs, and the
+// neutral stone surface for a day without runs. The colours come from the
+// theme variables in index.css, so the scale stays legible in light mode too.
 function cellColor(stat: DayStat | undefined): string {
   if (!stat || (stat.ok === 0 && stat.failed === 0)) return "var(--stone-surface2, #262626)";
   if (stat.failed > 0) return "var(--status-fail-solid, #ff8389)";
