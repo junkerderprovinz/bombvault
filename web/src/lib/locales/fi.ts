@@ -745,8 +745,8 @@ const fi: Partial<Translations> = {
   "export.encrypt.enableHint": "Kun päällä, kontin, virtuaalikoneen ja flashin viennit sinetöidään age:lla ennen levylle kirjoittamista, ja ne saavat .age-päätteen.",
   "export.encrypt.kitSealed": "Myös palautuspaketti sinetöidään, ja se saapuu nimellä bombvault-recovery-kit.md.age. Se pysyy luettavana tekstinä (ASCII armor), joten sen voi edelleen liittää salasanojen hallintaan tai tulostaa, mutta avaamiseen tarvitset yksityisen age-avaimesi: säilytä avain paikassa, joka ei riipu itse paketista.",
   "export.encrypt.recipients": "age-vastaanottajat",
-  "export.encrypt.recipientsHint": "Yksi vastaanottaja riviä kohti. Käytä age-julkista avainta (age1...) tai SSH-julkista avainta. Vastaava yksityinen avain tarvitaan salauksen purkuun palvelimen ulkopuolella. Jos salaus on päällä eikä kelvollista vastaanottajaa ole, vienti epäonnistuu selkokielisen tekstin kirjoittamisen sijaan.",
-  "export.encrypt.recipientsPlaceholder": "age1qz...\nssh-ed25519 AAAA...",
+  "export.encrypt.recipientsHint": "Yksi vastaanottaja riviä kohti. Käytä age-julkista avainta (age1... tai age1pq1...). Vastaava yksityinen avain tarvitaan salauksen purkuun palvelimen ulkopuolella. Jos salaus on päällä eikä kelvollista vastaanottajaa ole, vienti epäonnistuu selkokielisen tekstin kirjoittamisen sijaan.",
+  "export.encrypt.recipientsPlaceholder": "age1qz...",
   "export.encrypt.recipientsRequired": "Lisää vähintään yksi age-vastaanottaja, muuten salattu vienti epäonnistuu.",
   "rclone.save": "Tallenna määritys",
 

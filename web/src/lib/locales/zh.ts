@@ -740,8 +740,8 @@ const zh: Partial<Translations> = {
   "export.encrypt.enableHint": "开启后，容器、虚拟机和闪存导出在写入磁盘前会用 age 封装，并带上 .age 后缀。",
   "export.encrypt.kitSealed": "恢复工具包同样会被封装，输出为 bombvault-recovery-kit.md.age。它仍然是可读文本 (ASCII armor)，因此依旧可以粘贴进密码管理器或打印出来，但打开它需要你的 age 私钥：请把该私钥保存在不依赖工具包本身的地方。",
   "export.encrypt.recipients": "age 收件人",
-  "export.encrypt.recipientsHint": "每行一个收件人。使用 age 公钥 (age1...) 或 SSH 公钥。在服务器外解密需要对应的私钥。启用加密但没有有效收件人时，导出会失败而不是写入明文。",
-  "export.encrypt.recipientsPlaceholder": "age1qz...\nssh-ed25519 AAAA...",
+  "export.encrypt.recipientsHint": "每行一个收件人。使用 age 公钥 (age1... 或 age1pq1...)。在服务器外解密需要对应的私钥。启用加密但没有有效收件人时，导出会失败而不是写入明文。",
+  "export.encrypt.recipientsPlaceholder": "age1qz...",
   "export.encrypt.recipientsRequired": "请至少添加一个 age 收件人，否则加密导出将失败。",
   "rclone.save": "保存配置",
 

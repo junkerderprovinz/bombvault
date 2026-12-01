@@ -745,8 +745,8 @@ const ar: Partial<Translations> = {
   "export.encrypt.enableHint": "عند التفعيل، تُختم عمليات تصدير الحاوية والجهاز الافتراضي وflash باستخدام age قبل كتابتها على القرص، وتحصل على اللاحقة .age.",
   "export.encrypt.kitSealed": "حقيبة الاستعادة تُختم هي الأخرى، وتصل باسم bombvault-recovery-kit.md.age. تبقى نصًا مقروءًا (ASCII armor)، فيمكن لصقها في مدير كلمات المرور أو طباعتها، لكن فتحها يتطلب المفتاح الخاص لـ age: يجب حفظ ذلك المفتاح في مكان لا يعتمد على الحقيبة نفسها.",
   "export.encrypt.recipients": "مستلمو age",
-  "export.encrypt.recipientsHint": "مستلم واحد لكل سطر: مفتاح age العام (age1...) أو مفتاح SSH العام. المفتاح الخاص المطابق مطلوب لفك التشفير خارج الخادم. مع تفعيل التشفير وعدم وجود مستلم صالح، يفشل التصدير بدلًا من كتابة نص عادي.",
-  "export.encrypt.recipientsPlaceholder": "age1qz...\nssh-ed25519 AAAA...",
+  "export.encrypt.recipientsHint": "مستلم واحد لكل سطر: مفتاح age العام (age1... أو age1pq1...). المفتاح الخاص المطابق مطلوب لفك التشفير خارج الخادم. مع تفعيل التشفير وعدم وجود مستلم صالح، يفشل التصدير بدلًا من كتابة نص عادي.",
+  "export.encrypt.recipientsPlaceholder": "age1qz...",
   "export.encrypt.recipientsRequired": "يلزم مستلم age واحد على الأقل، وإلا سيفشل التصدير المشفّر.",
   "rclone.save": "حفظ الإعداد",
 

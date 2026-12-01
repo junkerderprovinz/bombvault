@@ -1720,8 +1720,8 @@ const lt: Partial<Translations> = {
   "export.encrypt.enableHint": "Kai įjungta, konteinerio, VM ir Flash eksportai užsandarinami su age prieš įrašant į diską, ir gauna .age galūnę.",
   "export.encrypt.kitSealed": "Atkūrimo rinkinys taip pat užsandarinamas ir pateikiamas kaip bombvault-recovery-kit.md.age. Jis lieka skaitomas tekstas (ASCII šarvas), todėl jį vis tiek galima įklijuoti į slaptažodžių tvarkyklę arba atspausdinti, bet jam atidaryti reikės tavo privataus age rakto: laikyk tą raktą ten, kur nereikia paties rinkinio.",
   "export.encrypt.recipients": "age gavėjai",
-  "export.encrypt.recipientsHint": "Vienas gavėjas eilutėje. Naudok viešą age raktą (age1...) arba viešą SSH raktą. Norint iššifruoti už dėžės ribų, reikalingas atitinkamas privatus raktas. Jei šifravimas įjungtas ir nėra tinkamo gavėjo, eksportas nepavyksta vietoj to, kad būtų įrašytas paprastas tekstas.",
-  "export.encrypt.recipientsPlaceholder": "age1qz...\nssh-ed25519 AAAA...",
+  "export.encrypt.recipientsHint": "Vienas gavėjas eilutėje. Naudok viešą age raktą (age1... arba age1pq1...). Norint iššifruoti už dėžės ribų, reikalingas atitinkamas privatus raktas. Jei šifravimas įjungtas ir nėra tinkamo gavėjo, eksportas nepavyksta vietoj to, kad būtų įrašytas paprastas tekstas.",
+  "export.encrypt.recipientsPlaceholder": "age1qz...",
   "export.encrypt.recipientsRequired": "Pridėk bent vieną age gavėją, kitaip užšifruotas eksportas nepavyks.",
 
   // Config self-backup

@@ -1,9 +1,7 @@
-// Package ageseal wraps filippo.io/age to optionally encrypt BombVault's PLAIN
-// export artifacts (the tool-free tar.gz / xml / zip exports) to one or more age
-// public-key recipients. The restic repository is already encrypted; this covers
-// only the deliberately-unencrypted export paths so they are safe to store or move
-// off the box. Encryption is asymmetric: the server holds only recipient PUBLIC
-// keys, and decryption happens off-box with the user's private key (age or SSH).
+// Package ageseal seals BombVault's plain exports (the tar.gz, xml and zip files
+// written outside restic) with age, so they can be stored or moved off the box.
+// The server holds only the recipients' public keys, and the exports are opened
+// off the box with the matching private key.
 package ageseal
 
 import (

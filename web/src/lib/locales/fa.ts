@@ -1720,8 +1720,8 @@ const fa: Partial<Translations> = {
   "export.encrypt.enableHint": "وقتی روشن است، خروجی‌های کانتینر، ماشین مجازی و فلش پیش از نوشته شدن روی دیسک با age بسته می‌شوند و پسوند .age می‌گیرند.",
   "export.encrypt.kitSealed": "کیت بازیابی هم بسته می‌شود و با نام bombvault-recovery-kit.md.age می‌رسد. متن آن خوانا می‌ماند (ASCII armor)، پس همچنان می‌توان آن را در مدیر رمز عبور چسباند یا چاپ کرد، اما برای باز کردنش به کلید خصوصی age خودت نیاز داری: آن کلید را جایی نگه دار که به خود کیت وابسته نباشد.",
   "export.encrypt.recipients": "گیرندگان age",
-  "export.encrypt.recipientsHint": "یک گیرنده در هر خط. از یک کلید عمومی age (age1...) یا یک کلید عمومی SSH استفاده کن. برای رمزگشایی خارج از دستگاه، کلید خصوصی متناظر لازم است. با روشن بودن رمزنگاری و بدون گیرنده معتبر، خروجی‌گیری به‌جای نوشتن متن ساده، شکست می‌خورد.",
-  "export.encrypt.recipientsPlaceholder": "age1qz...\nssh-ed25519 AAAA...",
+  "export.encrypt.recipientsHint": "یک گیرنده در هر خط. از یک کلید عمومی age (age1... یا age1pq1...) استفاده کن. برای رمزگشایی خارج از دستگاه، کلید خصوصی متناظر لازم است. با روشن بودن رمزنگاری و بدون گیرنده معتبر، خروجی‌گیری به‌جای نوشتن متن ساده، شکست می‌خورد.",
+  "export.encrypt.recipientsPlaceholder": "age1qz...",
   "export.encrypt.recipientsRequired": "دست‌کم یک گیرنده age اضافه کن، وگرنه خروجی‌گیری رمزنگاری‌شده شکست می‌خورد.",
 
   // Config self-backup

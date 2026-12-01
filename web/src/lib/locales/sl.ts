@@ -1714,8 +1714,8 @@ const sl: Partial<Translations> = {
   "export.encrypt.enableHint": "Ko je vklopljeno, so izvozi vsebnikov, VM-jev in Flasha pred zapisom na disk zapečateni z age in dobijo pripono .age.",
   "export.encrypt.kitSealed": "Tudi obnovitveni komplet je zapečaten in pride kot bombvault-recovery-kit.md.age. Ostane berljivo besedilo (ASCII armor), zato ga je še vedno mogoče prilepiti v upravitelja gesel ali natisniti, za odpiranje pa boš potreboval svoj zasebni ključ age: shrani ta ključ nekam, kjer ni odvisen od samega kompleta.",
   "export.encrypt.recipients": "Prejemniki age",
-  "export.encrypt.recipientsHint": "En prejemnik na vrstico. Uporabi javni ključ age (age1...) ali javni ključ SSH. Za dešifriranje izven naprave je potreben ujemajoč zasebni ključ. S šifriranjem vklopljenim in brez veljavnega prejemnika izvoz spodleti, namesto da bi zapisal navadno besedilo.",
-  "export.encrypt.recipientsPlaceholder": "age1qz...\nssh-ed25519 AAAA...",
+  "export.encrypt.recipientsHint": "En prejemnik na vrstico. Uporabi javni ključ age (age1... ali age1pq1...). Za dešifriranje izven naprave je potreben ujemajoč zasebni ključ. S šifriranjem vklopljenim in brez veljavnega prejemnika izvoz spodleti, namesto da bi zapisal navadno besedilo.",
+  "export.encrypt.recipientsPlaceholder": "age1qz...",
   "export.encrypt.recipientsRequired": "Dodaj vsaj enega prejemnika age, sicer bo šifriran izvoz spodletel.",
 
   // Config self-backup

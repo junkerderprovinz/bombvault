@@ -745,8 +745,8 @@ const tr: Partial<Translations> = {
   "export.encrypt.enableHint": "Açıkken konteyner, VM ve flash dışa aktarmaları diske yazılmadan önce age ile mühürlenir ve .age uzantısı alır.",
   "export.encrypt.kitSealed": "Kurtarma kiti de mühürlenir ve bombvault-recovery-kit.md.age olarak gelir. Okunabilir metin olarak kalır (ASCII armor), yani hâlâ bir parola yöneticisine yapıştırılabilir veya yazdırılabilir, ancak açmak için age özel anahtarın gerekir: o anahtarı kitin kendisine bağlı olmayan bir yerde sakla.",
   "export.encrypt.recipients": "age alıcıları",
-  "export.encrypt.recipientsHint": "Her satıra bir alıcı. Bir age genel anahtarı (age1...) veya bir SSH genel anahtarı kullan. Sunucu dışında şifre çözmek için eşleşen özel anahtar gerekir. Şifreleme açıkken ve geçerli alıcı yoksa, dışa aktarma düz metin yazmak yerine başarısız olur.",
-  "export.encrypt.recipientsPlaceholder": "age1qz...\nssh-ed25519 AAAA...",
+  "export.encrypt.recipientsHint": "Her satıra bir alıcı. Bir age genel anahtarı (age1... veya age1pq1...) kullan. Sunucu dışında şifre çözmek için eşleşen özel anahtar gerekir. Şifreleme açıkken ve geçerli alıcı yoksa, dışa aktarma düz metin yazmak yerine başarısız olur.",
+  "export.encrypt.recipientsPlaceholder": "age1qz...",
   "export.encrypt.recipientsRequired": "En az bir age alıcısı ekle, aksi halde şifreli dışa aktarma başarısız olur.",
   "rclone.save": "Yapılandırmayı kaydet",
 

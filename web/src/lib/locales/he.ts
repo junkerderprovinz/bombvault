@@ -745,8 +745,8 @@ const he: Partial<Translations> = {
   "export.encrypt.enableHint": "כשמופעל, ייצוא של קונטיינר, VM ו-flash נאטם באמצעות age לפני הכתיבה לדיסק ומקבל סיומת .age.",
   "export.encrypt.kitSealed": "גם ערכת השחזור נאטמת, והיא מגיעה בשם bombvault-recovery-kit.md.age. היא נשארת טקסט קריא (ASCII armor), כך שעדיין אפשר להדביק אותה במנהל סיסמאות או להדפיס אותה, אבל כדי לפתוח אותה נדרש מפתח age הפרטי: יש לשמור את המפתח במקום שאינו תלוי בערכה עצמה.",
   "export.encrypt.recipients": "נמעני age",
-  "export.encrypt.recipientsHint": "נמען אחד בכל שורה: מפתח ציבורי age (age1...) או מפתח ציבורי SSH. כדי לפענח מחוץ לשרת נדרש המפתח הפרטי התואם. כשההצפנה מופעלת ואין נמען תקף, הייצוא נכשל במקום לכתוב טקסט גלוי.",
-  "export.encrypt.recipientsPlaceholder": "age1qz...\nssh-ed25519 AAAA...",
+  "export.encrypt.recipientsHint": "נמען אחד בכל שורה: מפתח ציבורי age (age1... או age1pq1...). כדי לפענח מחוץ לשרת נדרש המפתח הפרטי התואם. כשההצפנה מופעלת ואין נמען תקף, הייצוא נכשל במקום לכתוב טקסט גלוי.",
+  "export.encrypt.recipientsPlaceholder": "age1qz...",
   "export.encrypt.recipientsRequired": "נדרש לפחות נמען age אחד, אחרת הייצוא המוצפן ייכשל.",
   "rclone.save": "שמירת תצורה",
 

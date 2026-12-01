@@ -1720,8 +1720,8 @@ const eu: Partial<Translations> = {
   "export.encrypt.enableHint": "Piztuta dagoenean, edukiontziaren, MBren eta Flash-en esportazioak diskoan idatzi aurretik age-rekin ixten dira eta .age atzizkia hartzen dute.",
   "export.encrypt.kitSealed": "Berreskuratze-kita ere ixten da, eta bombvault-recovery-kit.md.age gisa iristen da. Testu irakurgarria izaten jarraitzen du (ASCII armor), beraz oraindik pasahitz-kudeatzaile batean itsatsi edo inprimatu daiteke, baina zure age gako pribatua beharko duzu irekitzeko: gorde gako hori kitaren beraren mende ez dagoen leku batean.",
   "export.encrypt.recipients": "age hartzaileak",
-  "export.encrypt.recipientsHint": "Hartzaile bat lerroko. Erabili age gako publiko bat (age1...) edo SSH gako publiko bat. Kutxatik kanpo deszifratzeko dagokion gako pribatua behar da. Zifratzea piztuta eta hartzaile baliozkorik gabe, esportazioak huts egingo du testu argia idatzi ordez.",
-  "export.encrypt.recipientsPlaceholder": "age1qz...\nssh-ed25519 AAAA...",
+  "export.encrypt.recipientsHint": "Hartzaile bat lerroko. Erabili age gako publiko bat (age1... edo age1pq1...). Kutxatik kanpo deszifratzeko dagokion gako pribatua behar da. Zifratzea piztuta eta hartzaile baliozkorik gabe, esportazioak huts egingo du testu argia idatzi ordez.",
+  "export.encrypt.recipientsPlaceholder": "age1qz...",
   "export.encrypt.recipientsRequired": "Gehitu gutxienez age hartzaile bat, bestela esportazio zifratuak huts egingo du.",
 
   // Config self-backup

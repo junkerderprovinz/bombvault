@@ -1720,8 +1720,8 @@ const sk: Partial<Translations> = {
   "export.encrypt.enableHint": "Keď je zapnuté, exporty kontajnera, VM a Flash sú pred zapísaním na disk zapečatené pomocou age a získajú príponu .age.",
   "export.encrypt.kitSealed": "Súprava na obnovenie sa zapečatí tiež a príde ako bombvault-recovery-kit.md.age. Zostáva čitateľným textom (ASCII armor), takže sa dá stále vložiť do správcu hesiel alebo vytlačiť, no na jej otvorenie budeš potrebovať svoj súkromný kľúč age: uchovávaj ten kľúč niekde, kde nezávisí od samotnej súpravy.",
   "export.encrypt.recipients": "Príjemcovia age",
-  "export.encrypt.recipientsHint": "Jeden príjemca na riadok. Použi verejný kľúč age (age1...) alebo verejný kľúč SSH. Na dešifrovanie mimo boxu je potrebný zodpovedajúci súkromný kľúč. Pri zapnutom šifrovaní a bez platného príjemcu export zlyhá namiesto zápisu obyčajného textu.",
-  "export.encrypt.recipientsPlaceholder": "age1qz...\nssh-ed25519 AAAA...",
+  "export.encrypt.recipientsHint": "Jeden príjemca na riadok. Použi verejný kľúč age (age1... alebo age1pq1...). Na dešifrovanie mimo boxu je potrebný zodpovedajúci súkromný kľúč. Pri zapnutom šifrovaní a bez platného príjemcu export zlyhá namiesto zápisu obyčajného textu.",
+  "export.encrypt.recipientsPlaceholder": "age1qz...",
   "export.encrypt.recipientsRequired": "Pridaj aspoň jedného príjemcu age, inak šifrovaný export zlyhá.",
 
   // Config self-backup

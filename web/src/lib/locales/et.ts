@@ -1720,8 +1720,8 @@ const et: Partial<Translations> = {
   "export.encrypt.enableHint": "Kui see on sees, sulgetakse konteineri, VM-i ja flashi eksport age-abil enne kettale kirjutamist ning saab .age lõpu.",
   "export.encrypt.kitSealed": "Ka taastekomplekt suletakse ja saabub failina bombvault-recovery-kit.md.age. See jääb loetavaks tekstiks (ASCII armor), nii et selle saab ikka paroolihaldurisse kleepida või välja printida, aga avamiseks on vaja sinu age privaatvõtit: hoia seda võtit kohas, mis ei sõltu komplektist endast.",
   "export.encrypt.recipients": "age saajad",
-  "export.encrypt.recipientsHint": "Üks saaja rea kohta. Kasuta age avalikku võtit (age1...) või SSH avalikku võtit. Väljaspool kasti dekrüpteerimiseks on vaja vastavat privaatvõtit. Kui krüpteering on sees ja kehtivat saajat pole, ekspordi asemel avatekstiga see ebaõnnestub.",
-  "export.encrypt.recipientsPlaceholder": "age1qz...\nssh-ed25519 AAAA...",
+  "export.encrypt.recipientsHint": "Üks saaja rea kohta. Kasuta age avalikku võtit (age1... või age1pq1...). Väljaspool kasti dekrüpteerimiseks on vaja vastavat privaatvõtit. Kui krüpteering on sees ja kehtivat saajat pole, ekspordi asemel avatekstiga see ebaõnnestub.",
+  "export.encrypt.recipientsPlaceholder": "age1qz...",
   "export.encrypt.recipientsRequired": "Lisa vähemalt üks age saaja, muidu krüpteeritud eksport ebaõnnestub.",
 
   // Config self-backup

@@ -745,8 +745,8 @@ const hu: Partial<Translations> = {
   "export.encrypt.enableHint": "Ha be van kapcsolva, a konténer-, VM- és flash-exportok age-dzsel lezárásra kerülnek, mielőtt lemezre írnák őket, és .age kiterjesztést kapnak.",
   "export.encrypt.kitSealed": "A helyreállítási csomag is lezárásra kerül, és bombvault-recovery-kit.md.age néven érkezik. Olvasható szöveg marad (ASCII armor), így továbbra is beilleszthető egy jelszókezelőbe vagy kinyomtatható, de a megnyitásához szükséged lesz a privát age kulcsodra: tartsd ezt a kulcsot olyan helyen, ami nem függ magától a csomagtól.",
   "export.encrypt.recipients": "age címzettek",
-  "export.encrypt.recipientsHint": "Soronként egy címzett. Használj age nyilvános kulcsot (age1...) vagy SSH nyilvános kulcsot. A szerveren kívüli visszafejtéshez a hozzá tartozó privát kulcs szükséges. Ha a titkosítás be van kapcsolva és nincs érvényes címzett, az export hibával leáll ahelyett, hogy sima szöveget írna.",
-  "export.encrypt.recipientsPlaceholder": "age1qz...\nssh-ed25519 AAAA...",
+  "export.encrypt.recipientsHint": "Soronként egy címzett. Használj age nyilvános kulcsot (age1... vagy age1pq1...). A szerveren kívüli visszafejtéshez a hozzá tartozó privát kulcs szükséges. Ha a titkosítás be van kapcsolva és nincs érvényes címzett, az export hibával leáll ahelyett, hogy sima szöveget írna.",
+  "export.encrypt.recipientsPlaceholder": "age1qz...",
   "export.encrypt.recipientsRequired": "Adj hozzá legalább egy age címzettet, különben a titkosított export meghiúsul.",
   "rclone.save": "Konfiguráció mentése",
 

@@ -1983,8 +1983,8 @@ export const en = {
   "export.encrypt.enableHint": "When on, container, VM, and flash exports are sealed with age before they are written to disk, and gain a .age suffix.",
   "export.encrypt.kitSealed": "The recovery kit is sealed too, and arrives as bombvault-recovery-kit.md.age. It stays readable text (ASCII armor) so it can still be pasted into a password manager or printed, but you will need your age private key to open it: keep that key somewhere that does not depend on the kit itself.",
   "export.encrypt.recipients": "age recipients",
-  "export.encrypt.recipientsHint": "One recipient per line. Use an age public key (age1...) or an SSH public key. The matching private key is needed to decrypt off-box. With encryption on and no valid recipient, the export fails rather than writing plaintext.",
-  "export.encrypt.recipientsPlaceholder": "age1qz...\nssh-ed25519 AAAA...",
+  "export.encrypt.recipientsHint": "One recipient per line. Use an age public key (age1... or age1pq1...). The matching private key is needed to decrypt off-box. With encryption on and no valid recipient, the export fails rather than writing plaintext.",
+  "export.encrypt.recipientsPlaceholder": "age1qz...",
   "export.encrypt.recipientsRequired": "Add at least one age recipient, otherwise the encrypted export will fail.",
 
   // Config self-backup (BombVault's own settings). Minimal en/de set for Task 12;
@@ -7886,8 +7886,8 @@ export const de: Translations = {
   "export.encrypt.enableHint": "Wenn aktiv, werden Container-, VM- und Flash-Exporte vor dem Schreiben mit age versiegelt und erhalten die Endung .age.",
   "export.encrypt.kitSealed": "Das Recovery-Kit wird ebenfalls versiegelt und kommt als bombvault-recovery-kit.md.age. Es bleibt lesbarer Text (ASCII-Armor), lässt sich also weiterhin in einen Passwortmanager einfügen oder ausdrucken. Zum Öffnen brauchst du deinen privaten age-Schlüssel: Bewahr ihn dort auf, wo er nicht vom Recovery-Kit selbst abhängt.",
   "export.encrypt.recipients": "age-Empfänger",
-  "export.encrypt.recipientsHint": "Ein Empfänger pro Zeile. Nutze einen age-Public-Key (age1...) oder einen SSH-Public-Key. Zum Entschlüsseln außerhalb des Servers wird der passende private Schlüssel benötigt. Ist die Verschlüsselung aktiv und kein gültiger Empfänger vorhanden, schlägt der Export fehl, statt Klartext zu schreiben.",
-  "export.encrypt.recipientsPlaceholder": "age1qz...\nssh-ed25519 AAAA...",
+  "export.encrypt.recipientsHint": "Ein Empfänger pro Zeile. Nutze einen age-Public-Key (age1... oder age1pq1...). Zum Entschlüsseln außerhalb des Servers wird der passende private Schlüssel benötigt. Ist die Verschlüsselung aktiv und kein gültiger Empfänger vorhanden, schlägt der Export fehl, statt Klartext zu schreiben.",
+  "export.encrypt.recipientsPlaceholder": "age1qz...",
   "export.encrypt.recipientsRequired": "Füge mindestens einen age-Empfänger hinzu, sonst schlägt der verschlüsselte Export fehl.",
 
   // Config-Selbstbackup (BombVaults eigene Einstellungen). Minimaler en/de-Satz

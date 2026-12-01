@@ -1720,8 +1720,8 @@ const id: Partial<Translations> = {
   "export.encrypt.enableHint": "Saat diaktifkan, ekspor container, VM, dan flash ditutup dengan age sebelum ditulis ke disk, dan mendapatkan akhiran .age.",
   "export.encrypt.kitSealed": "Kit pemulihan juga ditutup dengan age dan hadir sebagai bombvault-recovery-kit.md.age. Isinya tetap teks yang bisa dibaca (ASCII armor), jadi masih bisa ditempel ke pengelola kata sandi atau dicetak, tetapi Anda memerlukan kunci privat age Anda untuk membukanya: simpan kunci itu di tempat yang tidak bergantung pada kit itu sendiri.",
   "export.encrypt.recipients": "Penerima age",
-  "export.encrypt.recipientsHint": "Satu penerima per baris. Gunakan kunci publik age (age1...) atau kunci publik SSH. Kunci privat yang cocok diperlukan untuk mendekripsi di luar box. Dengan enkripsi menyala dan tanpa penerima yang valid, ekspor gagal alih-alih menulis teks biasa.",
-  "export.encrypt.recipientsPlaceholder": "age1qz...\nssh-ed25519 AAAA...",
+  "export.encrypt.recipientsHint": "Satu penerima per baris. Gunakan kunci publik age (age1... atau age1pq1...). Kunci privat yang cocok diperlukan untuk mendekripsi di luar box. Dengan enkripsi menyala dan tanpa penerima yang valid, ekspor gagal alih-alih menulis teks biasa.",
+  "export.encrypt.recipientsPlaceholder": "age1qz...",
   "export.encrypt.recipientsRequired": "Tambahkan setidaknya satu penerima age, jika tidak ekspor terenkripsi akan gagal.",
 
   // Config self-backup
