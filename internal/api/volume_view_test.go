@@ -343,3 +343,79 @@ func TestARestoreFillsTheContainersOwnVolumeAndLeavesAnyOtherOut(t *testing.T) {
 		t.Errorf("note = %q, want the volume it left out named", note)
 	}
 }
+
+func emptyFolders(t *testing.T, root string, vanish bool) {
+	t.Helper()
+	for _, folder := range []string{root + "/appdata/immich", root + "/system/docker/volumes/model-cache/_data"} {
+		var err error
+		if vanish {
+			err = os.RemoveAll(folder)
+		} else {
+			err = os.Remove(filepath.Join(folder, "data"))
+		}
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+func TestAVolumeOutsideHostDataDoesNotHideThatTheAppdataVanished(t *testing.T) {
+	svc, _, _, eng, root := immichOnAView(t, nil)
+	if _, err := svc.Backup(context.Background(), "immich"); err != nil {
+		t.Fatal(err)
+	}
+	emptyFolders(t, root, true)
+	runs := len(eng.backedUp)
+
+	if _, err := svc.Backup(context.Background(), "immich"); err == nil || !strings.Contains(err.Error(), "not reachable right now") {
+		t.Fatalf("err = %v, want the refusal for folders that went away", err)
+	}
+	if len(eng.backedUp) != runs {
+		t.Fatal("restic ran although the appdata is gone")
+	}
+}
+
+func TestAVolumeOutsideHostDataDoesNotHideThatTheAppdataEmptied(t *testing.T) {
+	svc, _, _, eng, root := immichOnAView(t, nil)
+	emptyFolders(t, root, false)
+	eng.snaps = []restic.Snapshot{{
+		ID: "aaaa1111", Tags: []string{"container:immich"}, Paths: []string{root + "/appdata/immich"},
+		Summary: &restic.SnapshotSummary{TotalBytesProcessed: 4096},
+	}}
+
+	if _, err := svc.Backup(context.Background(), "immich"); err == nil || !strings.Contains(err.Error(), "hold no files") {
+		t.Fatalf("err = %v, want the refusal for folders that emptied", err)
+	}
+}
+
+func TestAnEmptyFolderBesideAVolumeOutsideHostDataStillBacksUp(t *testing.T) {
+	svc, _, _, eng, root := immichOnAView(t, nil)
+	emptyFolders(t, root, false)
+	eng.snaps = []restic.Snapshot{{
+		ID: "aaaa1111", Tags: []string{"container:immich"},
+		Paths:   []string{root + "/appdata/immich", root + "/system/docker/volumes/model-cache/_data", "/volumes/pgdata"},
+		Summary: &restic.SnapshotSummary{TotalBytesProcessed: 4096},
+	}}
+
+	if _, err := svc.Backup(context.Background(), "immich"); err != nil {
+		t.Fatalf("err = %v; the bytes of a backup with a volume say nothing about the folders beside it", err)
+	}
+}
+
+func TestAContainerWhoseDataMovedIntoAViewKeepsBackingUp(t *testing.T) {
+	svc, st, d, eng, root := immichOnAView(t, nil)
+	d.inspect.Mounts = []model.Mount{{Type: "volume", Name: "pgdata", Source: pgdataSource, Destination: "/var/lib/postgresql/data"}}
+	emptyFolders(t, root, true)
+	// Host Data was / when the volume was last backed up, so the stored path
+	// lies below the mount and is gone now that Host Data is narrower.
+	if _, err := st.UpsertTarget(store.Target{ContainerName: "immich", AppdataPaths: []string{root + pgdataSource}}); err != nil {
+		t.Fatal(err)
+	}
+
+	if _, err := svc.Backup(context.Background(), "immich"); err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Equal(eng.lastPaths, []string{"/volumes/pgdata"}) {
+		t.Fatalf("paths = %v", eng.lastPaths)
+	}
+}

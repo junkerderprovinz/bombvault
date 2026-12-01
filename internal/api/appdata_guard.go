@@ -90,9 +90,11 @@ func (s *Service) refuseEmptiedAppdata(ctx context.Context, repo string, mode re
 			"Refusing an empty backup that retention would count as a real one", name)
 	}
 	// Only a snapshot with a recorded size counts, so an app whose folder was
-	// always empty keeps backing up. Restic before 0.17 recorded none.
+	// always empty keeps backing up. Restic before 0.17 recorded none. One that
+	// holds a volume read through a view does not count either, since its size
+	// says nothing about the folders here.
 	if !slices.ContainsFunc(snaps, func(sn restic.Snapshot) bool {
-		return sn.Summary != nil && sn.Summary.TotalBytesProcessed > 0
+		return sn.Summary != nil && sn.Summary.TotalBytesProcessed > 0 && !holdsViewedVolume(sn)
 	}) {
 		return nil
 	}

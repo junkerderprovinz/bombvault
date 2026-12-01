@@ -130,6 +130,32 @@ func (s *Service) restoreVolumes(ctx context.Context, repo string, tg store.Targ
 	return vols, rest
 }
 
+// storedInViews reports whether every path stored for the container name is
+// where Host Data once showed one of vols, which a view reads now.
+func (s *Service) storedInViews(name string, vols []model.Mount) bool {
+	tg, err := s.store.GetTargetByContainer(name)
+	if err != nil || len(vols) == 0 {
+		return false
+	}
+	stored := includesOnly(tg.SelectedPaths)
+	if len(tg.SelectedPaths) == 0 {
+		stored = tg.AppdataPaths
+	}
+	own := make(map[string]model.Mount, len(vols))
+	for _, m := range vols {
+		own[m.Name] = m
+	}
+	return len(stored) > 0 && !slices.ContainsFunc(stored, func(p string) bool {
+		_, held := s.volumeAt(p, own)
+		return !held
+	})
+}
+
+// holdsViewedVolume reports whether sn recorded a volume read through a view.
+func holdsViewedVolume(sn restic.Snapshot) bool {
+	return slices.ContainsFunc(sn.Paths, func(p string) bool { return strings.HasPrefix(p, dockercli.VolumeViewRoot+"/") })
+}
+
 // withoutSubtrees drops from stored the paths vols restore through a view.
 func withoutSubtrees(stored []string, vols []backup.VolumeRestore) []string {
 	return slices.DeleteFunc(slices.Clone(stored), func(p string) bool {

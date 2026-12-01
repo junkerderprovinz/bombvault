@@ -7305,8 +7305,7 @@ func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, 
 		return backup.Summary{}, err
 	}
 	// The volumes Host Data does not reach are read through a view into the
-	// same snapshot. The two guards that weigh an empty backup look at the
-	// folders under Host Data alone, so they stand down when there are any.
+	// same snapshot.
 	volumes := s.backupVolumes(ctx, name, in, step.repo)
 
 	// Guard against a SILENT no-op: if a PREVIOUS backup captured data (or the user
@@ -7322,11 +7321,11 @@ func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, 
 	// no way forward except re-selecting the folder the user had just deliberately
 	// removed. The guard therefore measures what its own message claims: whether
 	// the data a previous backup captured has disappeared from disk.
-	if len(volumes) == 0 {
-		if err := s.emptyBackupRefusal(name, in, effective); err != nil {
-			s.notifyBackup(ctx, "container", name, "", false, backup.Summary{}, err)
-			return backup.Summary{}, err
-		}
+	//
+	// A stored path that a view now reads in its place has not gone anywhere.
+	if err := s.emptyBackupRefusal(name, in, effective); err != nil && !s.storedInViews(name, volumes) {
+		s.notifyBackup(ctx, "container", name, "", false, backup.Summary{}, err)
+		return backup.Summary{}, err
 	}
 	mounted, mountsKnown := s.pathMounts(effective)
 	if left := s.offTheirMount(name, effective, mounted, mountsKnown); len(left) > 0 {
@@ -7345,11 +7344,9 @@ func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, 
 	}
 	repo, mode := step.repo, step.mode
 
-	if len(volumes) == 0 {
-		if err := s.refuseEmptiedAppdata(ctx, repo, mode, name, effective); err != nil {
-			s.notifyBackup(ctx, "container", name, "", false, backup.Summary{}, err)
-			return backup.Summary{}, err
-		}
+	if err := s.refuseEmptiedAppdata(ctx, repo, mode, name, effective); err != nil {
+		s.notifyBackup(ctx, "container", name, "", false, backup.Summary{}, err)
+		return backup.Summary{}, err
 	}
 	appExported := in.Running && s.storeAppExport(ctx, name, in.ID, repo, mode)
 
