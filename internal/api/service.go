@@ -18457,10 +18457,9 @@ func (s *Service) runSubsetDrill(ctx context.Context, domain, source string, wai
 	}
 	defer unlock()
 
-	// Publish a live "maintenance" progress pair keyed "drill:<domain>" (mirroring
-	// prune:/verify:) so a running restore-verification drill shows on the
-	// dashboard activity log WHILE it reads back pack data, not only after it
-	// finished (#109). The terminal event is deferred so an error/panic can never
+	// A live "maintenance" progress pair keyed "drill:<domain>", like prune: and
+	// verify:, shows a running drill in the activity log while it reads back
+	// pack data. The terminal event is deferred so an error or panic cannot
 	// leave a stuck live line.
 	dkey := "drill:" + domain
 	_, startedAt := s.progBegin(ctx, dkey, "maintenance")
@@ -18469,21 +18468,17 @@ func (s *Service) runSubsetDrill(ctx context.Context, domain, source string, wai
 	defer stopCounting()
 	runID := s.startDomainRun(domain, "drill", "")
 
-	// Reading back a subset of real pack data can be slow on a large repo; bound
-	// the whole pass over the domain's repositories.
+	// Reading back a subset of real pack data can be slow on a large repo, so
+	// the whole pass over the domain's repositories is bounded. ctx is rebound
+	// rather than given a second name, as in CheckDomain, UnlockDomain and
+	// pruneDomain, so the snapshot listing and the stale-lock clear inside the
+	// loop are under the ceiling too: a scheduled drill holds the domain lock on
+	// context.Background(), and one unreachable remote would otherwise keep
+	// every other job of the domain busy.
 	//
-	// ctx is REBOUND rather than a second name, the way CheckDomain, UnlockDomain
-	// and pruneDomain all do it, so the snapshot listing and the stale-lock clear
-	// inside the loop are under the ceiling too. They were not: a scheduled drill
-	// enters on context.Background() holding the domain lock, so one unreachable
-	// remote repository parked the listing forever and every backup, prune,
-	// verify and replication for that domain answered "busy" from then on, with
-	// the next night's drill naming a lock-holder nobody could see.
-	//
-	// outer is kept because the FAILURE NOTIFICATION must not travel on the
-	// drill's own deadline. The one failure a drill most needs to announce is the
-	// one where it ran out of time, and notifying on the expired context means
-	// exactly that alert is the one that never goes out.
+	// outer carries the failure notification, which must not travel on the
+	// drill's own deadline: the failure a drill most needs to announce is the
+	// one where it ran out of time.
 	outer := ctx
 	ctx, cancel := context.WithTimeout(ctx, time.Duration(len(repos))*2*time.Hour)
 	defer cancel()
@@ -18536,10 +18531,9 @@ func (s *Service) runSubsetDrill(ctx context.Context, domain, source string, wai
 				log.Printf("api: drill: record unreadable-domain result for %q: %v", domain, aErr) //nolint:gosec // G706: domain is %q-quoted
 			}
 			s.finishDomainRun(runID, domain, "drill", false, rec.Detail, "", 0)
-			// Scheduled pass only, like the other three in this function - the
-			// rationale is the same one, and it applies here most of all: this is
-			// the unreadable-share branch, which is exactly the state somebody
-			// presses the button at repeatedly while diagnosing it.
+			// Scheduled pass only, like the other three in this function. It
+			// matters most here: an unreadable share is the state somebody presses
+			// the button at again and again while diagnosing it.
 			if wait {
 				s.notifyDrillFailure(outer, domain, source, rec.Detail)
 			}
@@ -18574,12 +18568,12 @@ func (s *Service) runSubsetDrill(ctx context.Context, domain, source string, wai
 	// row carries none.
 	s.finishDomainRun(runID, domain, "drill", drill.OK, drill.Detail, "", 0)
 	if recErr := s.store.AddRestoreDrill(drill); recErr != nil {
-		// Recording is the whole point of a drill; surface a record failure.
+		// A drill that cannot be recorded told nobody anything.
 		return store.RestoreDrill{}, fmt.Errorf("record drill: %w", recErr)
 	}
-	// A failed restorability check is important — notify on failure (best-effort),
-	// and on the scheduled pass only, like the other three in this function. A
-	// manual press puts the same answer on the screen of whoever pressed it.
+	// A failed check notifies, best effort, and on the scheduled pass only, like
+	// the other three in this function. A manual press puts the same answer on
+	// the screen of whoever pressed it.
 	if checkErr != nil && wait {
 		s.notifyDrillFailure(outer, domain, source, drill.Detail)
 	}
@@ -18695,13 +18689,12 @@ func (s *Service) runDRDrill(ctx context.Context, domain, source string, wait bo
 	}
 	defer unlock()
 
-	// Publish a live "maintenance" progress pair keyed "drdrill:<domain>"
-	// (mirroring prune:/verify:) so a running DR drill shows on the dashboard
-	// activity log WHILE it sandbox-restores, not only after it finished (#109).
-	// The "drdrill" key/kind is deliberately distinct from the local subset
-	// drill's "drill", so the log tells the off-site DR restore check apart from
-	// the local read-back check. The terminal event is deferred so an error/panic
-	// can never leave a stuck live line.
+	// A live "maintenance" progress pair keyed "drdrill:<domain>", like prune:
+	// and verify:, shows a running DR drill in the activity log while it
+	// restores into the sandbox. Its key and kind differ from the local subset
+	// drill's "drill", so the log tells the off-site restore check apart from
+	// the local read-back. The terminal event is deferred so an error or panic
+	// cannot leave a stuck live line.
 	dkey := "drdrill:" + domain
 	progCtx, startedAt := s.progBegin(ctx, dkey, "maintenance")
 	defer func() { s.progEnd(dkey, "maintenance", err == nil, startedAt) }()
@@ -18746,10 +18739,10 @@ func (s *Service) runDRDrill(ctx context.Context, domain, source string, wait bo
 		return store.RestoreDrill{}, err
 	}
 
-	// Clear any stale lock a previously interrupted off-site op left behind before the
-	// sandbox restore takes its lock, so a drill can't fail "repository is already
-	// locked" — BombVault is the sole writer, so an existing lock is always stale
-	// (mirrors CheckDomain; #29). drillCtx (detached) matches the restore below.
+	// Clear any stale lock an interrupted off-site job left behind before the
+	// sandbox restore takes its lock, so a drill cannot fail with "repository is
+	// already locked". BombVault is the only writer, so an existing lock is
+	// always stale (as in CheckDomain, #29). drillCtx matches the restore below.
 	s.unlockStale(drillCtx, repo, mode)
 	// Restore into the sandbox, verify, and clean up (marker-guarded). The outcome
 	// is recorded either way; a failure also notifies. An empty snapshot records
@@ -18976,11 +18969,10 @@ func (s *Service) byNewestBackup(items []drillCandidate) ([]string, error) {
 }
 
 // sandboxRestoreVerify restores the whole snapshot tree into a fresh
-// marker-guarded sandbox under the restore folder, verifies the restored files +
-// bytes against the snapshot's listing, and (always) attempts marker-guarded
-// cleanup. A mismatch or restore/verify error is returned; the sandbox is still
-// removed. Reuses the SAME RestoreInclude machinery + paths.Resolve containment as
-// a real restore-to-folder. It returns the bytes found in the sandbox, and
+// marker-guarded sandbox under the restore folder and checks the restored files
+// and bytes against the snapshot's listing, with the same RestoreInclude and
+// paths.Resolve containment a real restore to a folder uses. The sandbox is
+// removed whatever the outcome. It returns the bytes found in the sandbox, and
 // report gets the restore's percentage as restic prints it.
 func (s *Service) sandboxRestoreVerify(ctx context.Context, domain string, settings store.Settings, repo, snapID string, mode restic.Mode, report progress.Sink) (int64, error) {
 	sandbox, cleanup, err := s.newDrillSandbox(settings, "bombvault-drill-"+domain)
@@ -18989,19 +18981,17 @@ func (s *Service) sandboxRestoreVerify(ctx context.Context, domain string, setti
 	}
 	defer cleanup()
 
-	// Bound the restore at restoreTimeout, matching a real restore — reading a whole
-	// snapshot back over a slow off-site link can take many hours, far more than a
-	// short drill-only deadline. ctx is already detached from the request by the
-	// caller (runDRDrill), so a browser tab close can't abort a legitimate drill.
+	// The restore gets restoreTimeout, as a real restore does: reading a whole
+	// snapshot back over a slow off-site link can take many hours. runDRDrill
+	// detached ctx from the request, so closing a browser tab cannot abort it.
 	dctx, cancel := context.WithTimeout(ctx, restoreTimeout)
 	defer cancel()
 
-	// A VM disk image (or any large snapshot) can be hundreds of GB; fail fast with a
-	// clear error if the sandbox filesystem doesn't have room, rather than letting the
-	// restore run the host out of disk mid-way. Same preflight idiom as
-	// guardVMRestoreDestination/guardContainerRestoreDestination: a stats/probe error
-	// (e.g. the unsupported-platform stub in diskfree_other.go) is "cannot prove
-	// insufficient" and never blocks the drill — only a PROVEN shortfall aborts.
+	// A VM disk image can be hundreds of GB, so a sandbox without room fails at
+	// once instead of running the host out of disk halfway. As in
+	// guardVMRestoreDestination, a stats or probe error (such as the stub in
+	// diskfree_other.go) proves nothing and never blocks the drill. Only a
+	// proven shortfall aborts.
 	if _, wantBytes, statErr := s.engine.StatsRestoreSize(dctx, repo, snapID, mode); statErr == nil && wantBytes > 0 {
 		if free, fErr := s.diskFreeFn()(sandbox); fErr == nil && free < uint64(wantBytes) {
 			return 0, fmt.Errorf("not enough free space to sandbox-restore: it needs %d bytes but %q has only %d free. Free up space and retry", wantBytes, settings.RestoreFolder, free)
@@ -19258,11 +19248,11 @@ func (s *Service) dropDomainRun(runID string) {
 	}
 }
 
-// localRepoMissing reports whether a LOCAL repo has not been initialised yet (no
-// `config` marker). It is ALWAYS false for a remote repo (rest:/s3:/b2:/…),
-// which has no local marker to stat — its emptiness is decided by actually
-// listing it. This is why the off-site view (often a remote repo) must not use a
-// local config check, or it would always look empty even when snapshots exist.
+// localRepoMissing reports whether a local repo has not been initialised yet
+// (no `config` marker). A remote repo (rest:, s3:, b2: and the like) has no
+// marker to stat and is judged by listing it, so it never counts as missing
+// here. A local config check would make the off-site view look empty with
+// snapshots in it.
 func localRepoMissing(repo string) bool {
 	if restic.IsRemoteRepo(repo) {
 		return false

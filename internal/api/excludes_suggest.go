@@ -695,12 +695,11 @@ func aggregateSnapshotCandidates(entries func(func(restic.FileEntry)) error, roo
 	return cands, nil
 }
 
-// excludeLineFor maps a scanned directory (container-visible under the host
-// mount, e.g. /host/user/user/appdata/plex/Cache) back to the raw exclude line
-// the editor vocabulary uses: the path as seen INSIDE the target container when
-// one of its mounts covers it (e.g. /config/Cache — the exact inverse of
-// resolveExcludeLine's translation), else the scanned path verbatim (a
-// passthrough line resolves to itself, so it still excludes correctly).
+// excludeLineFor maps a scanned directory below the host mount, such as
+// /host/user/user/appdata/plex/Cache, back to the raw exclude line the editor
+// uses: the path the target container sees when one of its mounts covers it
+// (/config/Cache, the inverse of resolveExcludeLine), else the scanned path,
+// which resolves to itself and so still excludes.
 func (s *Service) excludeLineFor(full string, in model.Inspect) string {
 	host := ""
 	if rest, ok := below(full, path.Clean(s.cfg.HostMountRoot)); ok {
