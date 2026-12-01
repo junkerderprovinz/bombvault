@@ -18,13 +18,10 @@ import (
 	"filippo.io/age/armor"
 )
 
-// ParseRecipients parses a whitespace/newline-separated list of age recipients.
-// Each non-blank, non-comment (#) token is parsed with age.ParseRecipients, which
-// accepts native age recipients (age1...) AND SSH public keys (ssh-ed25519 ...,
-// ssh-rsa ...). Multiple recipients are supported (the export is encrypted to all
-// of them, so any one private key can decrypt it). An empty/blank string yields no
-// recipients and no error; a NON-empty string that yields zero valid recipients is
-// an error, so a caller that requires encryption never silently proceeds with none.
+// ParseRecipients parses age public keys (age1... or age1pq1...) separated by
+// whitespace. A blank string yields no recipients, while a non-blank one without
+// a valid recipient is an error, so a caller that requires encryption never goes
+// on with none.
 func ParseRecipients(s string) ([]age.Recipient, error) {
 	var recipients []age.Recipient
 	for _, line := range strings.Split(s, "\n") {
@@ -34,7 +31,7 @@ func ParseRecipients(s string) ([]age.Recipient, error) {
 			continue
 		}
 		for _, tok := range strings.Fields(line) {
-			rs, err := age.ParseRecipients(strings.NewReader(tok))
+			rs, err := age.ParseRecipients(strings.NewReader(tok)) //nolint:staticcheck // SA1019: installs have age1 X25519 recipients configured
 			if err != nil {
 				return nil, fmt.Errorf("parse age recipient %q: %w", tok, err)
 			}
