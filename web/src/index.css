@@ -314,6 +314,15 @@
   box-shadow: var(--elevation), var(--hairline);
 }
 
+/* GlimStone's rail: a card's shape on a stone of its own. It takes the light
+   engine's edge but none of the raised step's shadow, since a lift would rank
+   it among the content it navigates. */
+.glim-sidebar {
+  background-color: var(--stone-sidebar);
+  border-radius: var(--radius-card);
+  box-shadow: var(--light-edge), var(--hairline);
+}
+
 /* Without cards (data-layout="flat", lib/layout.ts) no card draws a surface:
    it lies on the ground with no fill, no lift and no light edge, and its notch
    and its room mark the section. A window, a menu, a bubble and a toast keep
@@ -6623,7 +6632,7 @@ a.glim-version-number {
     }
   }
   @media (forced-colors: active) {
-    :is(.glim-card, .glim-well, .glim-subcard, .glim-panel, .glim-bubble, .glim-menu, .glim-listbox,
+    :is(.glim-card, .glim-sidebar, .glim-well, .glim-subcard, .glim-panel, .glim-bubble, .glim-menu, .glim-listbox,
         .glim-select-content, .glim-popover, .glim-sheet-panel, .glim-modal-card, .glim-window,
         .glim-toast-card, .glim-notice, .glim-tile, .glim-sel--well, .glim-list) {
       border: 1px solid CanvasText;

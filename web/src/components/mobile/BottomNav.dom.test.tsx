@@ -4,7 +4,7 @@
 // The geometry half of the bar-card (insets, radius, safe areas) is CSS and
 // jsdom computes no layout, so the observable form here is the class token:
 // the host paints nothing (transparent, no border anywhere on the bar) and
-// the card carries the sidebar surface token and the card radius; the same
+// the card wears the rail's glim-sidebar class; the same
 // targeted-token discipline BottomSheet.dom.test.tsx states for its own
 // styling contracts. What is behavioural here:
 //   - the More trigger is a disclosure: aria-haspopup="dialog" and
@@ -75,11 +75,10 @@ describe("BottomNav bar-card", () => {
     expect(host.className).toContain("pb-[var(--safe-area-bottom)]");
   });
 
-  it("the card carries the sidebar surface token and the card radius, still with no line", () => {
+  it("the card wears the rail's class, still with no line", () => {
     draw("/dashboard");
-    const card = bar().querySelector("div.rounded-card");
+    const card = bar().querySelector("div.glim-sidebar");
     expect(card).not.toBeNull();
-    expect(card!.className).toContain("bg-stone-sidebar");
     expect(card!.className).not.toMatch(/border-\S+/);
   });
 

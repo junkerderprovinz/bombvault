@@ -38,7 +38,7 @@ function draw() {
   );
 }
 
-const card = () => screen.getByTestId("bottom-nav").querySelector<HTMLElement>("div.rounded-card")!;
+const card = () => screen.getByTestId("bottom-nav").querySelector<HTMLElement>("div.glim-sidebar")!;
 const slots = () => [...document.querySelectorAll<HTMLElement>("[data-testid=bottom-nav] .glim-bar-slot")];
 const advance = (ms: number) => act(() => vi.advanceTimersByTime(ms));
 
