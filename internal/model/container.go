@@ -49,6 +49,16 @@ type Mount struct {
 	Name string `json:",omitempty"`
 }
 
+// Volume is a named Docker volume as a restore creates it again when it is
+// gone: the driver and its options say where the data lives, and the labels
+// keep a Compose project's volume its own.
+type Volume struct {
+	Name       string
+	Driver     string            `json:",omitempty"`
+	DriverOpts map[string]string `json:",omitempty"`
+	Labels     map[string]string `json:",omitempty"`
+}
+
 // Config holds the portable container configuration we preserve.
 type Config struct {
 	Image string

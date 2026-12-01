@@ -49,6 +49,15 @@ var errNotSnapView = errors.New("not a snapshot view")
 // carries name, which is how that pid is found. A view whose start fails is
 // removed again.
 func (c *Client) StartSnapView(ctx context.Context, name, instance string, binds []SnapViewBind) error {
+	return c.startView(ctx, name, func(self container.InspectResponse) (*container.Config, *container.HostConfig, error) {
+		cfg, hostCfg := snapViewConfig(self, name, instance, binds)
+		return cfg, hostCfg, nil
+	})
+}
+
+// startView creates and starts the view that build makes from the inspect of
+// this container.
+func (c *Client) startView(ctx context.Context, name string, build func(container.InspectResponse) (*container.Config, *container.HostConfig, error)) error {
 	if !strings.HasPrefix(name, SnapViewPrefix) {
 		return fmt.Errorf("dockercli: snapshot view %q: %w", name, errNotSnapView)
 	}
@@ -60,7 +69,10 @@ func (c *Client) StartSnapView(ctx context.Context, name, instance string, binds
 	if err != nil {
 		return fmt.Errorf("dockercli: snapshot view: inspect this container: %w", err)
 	}
-	cfg, hostCfg := snapViewConfig(self, name, instance, binds)
+	cfg, hostCfg, err := build(self)
+	if err != nil {
+		return err
+	}
 	if _, err := c.createContainer(ctx, client.ContainerCreateOptions{Config: cfg, HostConfig: hostCfg, Name: name}); err != nil {
 		return fmt.Errorf("dockercli: create snapshot view: %w", err)
 	}
