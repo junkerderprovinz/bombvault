@@ -7,6 +7,7 @@ import { Badge } from "../../components/Badge";
 import { Button } from "../../components/Button";
 import { ConfirmPrompt } from "../../components/ConfirmPrompt";
 import { Note } from "../../components/entry/Note";
+import { Notice } from "../../components/Notice";
 import { IconInfo, IconKeyRevoke, IconLink, IconLog, IconRetry } from "../../components/glyphs";
 import { InfoBubble } from "../../components/InfoBubble";
 import { RevealInput } from "../../components/RevealInput";
@@ -428,19 +429,26 @@ export function McpServerCard({ hueIndex, passwordSet }: { hueIndex?: number; pa
       {data !== null && !failed && (
         <>
           {data.authEnabled === false && (
-            <div className="flex flex-col items-start gap-2 rounded-card bg-statusWarnBgSoft px-3 py-2.5 text-sm leading-relaxed text-stone-text">
-              <p>{t("mcp.noPasswordWarning")}</p>
-              <Button
-                label={t("mcp.setPassword")}
-                labelKey="mcp.setPassword"
-                tone="subtle"
-                onClick={openPasswordField}
-                hueIndex={hueIndex}
-              />
-            </div>
+            <Notice
+              dismissKey="mcp-no-password"
+              action={
+                <Button
+                  label={t("mcp.setPassword")}
+                  labelKey="mcp.setPassword"
+                  tone="subtle"
+                  onClick={openPasswordField}
+                  hueIndex={hueIndex}
+                />
+              }
+            >
+              {t("mcp.noPasswordWarning")}
+            </Notice>
           )}
 
-          {showRestoreNotice && <Note tone="warn">{t("mcp.restoreRevokedNotice")}</Note>}
+          {/* Keyed by the restore, so the next one that revokes keys says so again. */}
+          {showRestoreNotice && (
+            <Notice dismissKey={`mcp-restore-revoked-${restoreRevoked}`}>{t("mcp.restoreRevokedNotice")}</Notice>
+          )}
 
           {keys.some((k) => k.unusable === "app-key-changed") && <Note tone="warn">{t("mcp.appKeyChanged")}</Note>}
 

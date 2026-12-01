@@ -1,6 +1,7 @@
 import type { Settings } from "../../lib/api";
 import { Card, ToggleRow } from "../settings/shared";
 import { FolderBrowser } from "../../components/FolderBrowser";
+import { Notice } from "../../components/Notice";
 import { NumberField } from "../../components/NumberField";
 import { SettingRow } from "../../components/storage/rows";
 import { getSettings, putSettings } from "../../lib/api";
@@ -132,11 +133,7 @@ export function FlashZipExportCard({ t, hueIndex }: { t: ReturnType<typeof useT>
       />
       {enabled && (
         <>
-          {!sealed && (
-            <div className="rounded-card bg-statusWarnBg px-3 py-2.5 text-xs text-statusWarn leading-relaxed">
-              {t("flash.zipExport.plaintextWarn")}
-            </div>
-          )}
+          {!sealed && <Notice dismissKey="flash-zip-plaintext">{t("flash.zipExport.plaintextWarn")}</Notice>}
           <FolderBrowser
             label={t("flash.zipExport.path")}
             value={path}

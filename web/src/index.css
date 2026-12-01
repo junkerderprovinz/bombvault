@@ -2068,6 +2068,34 @@ body {
   box-shadow: var(--elevation-float), var(--hairline);
 }
 
+/* The cross that closes a Notice, drawn like GlimStone's .glim-toast-dismiss.
+   Its box is 26px, past the 24px a finger needs, and the negative margins give
+   back all of it but the glyph across and one line down, so the cross keeps to
+   the notice's padding and sits on the first line of the text. */
+.glim-notice-dismiss {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin: calc(-1 * var(--space-1)) calc(-1 * var(--space-3));
+  padding: var(--space-3);
+  border-radius: var(--radius-pill);
+  color: var(--stone-text-muted);
+  opacity: 0.8;
+}
+.glim-notice-dismiss > svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+.glim-notice-dismiss:focus-visible {
+  opacity: 1;
+}
+@media (hover: hover) {
+  .glim-notice-dismiss:hover {
+    opacity: 1;
+  }
+}
+
 /* A window floats over the scrim on the overlay surface and lifts higher than
    a card does, whatever surface its own classes name. */
 .glim-modal-card {

@@ -9,7 +9,7 @@ import { useToast } from "../../lib/toast";
 import { useOwnLogin } from "../../lib/useOwnLogin";
 import { Button } from "../Button";
 import { Card } from "../../pages/settings/shared";
-import { Note } from "../entry/Note";
+import { Notice } from "../Notice";
 import { IconTrash } from "../Sidebar";
 import { Rows } from "../storage/rows";
 import { failText } from "./failText";
@@ -68,7 +68,8 @@ export function ZFSSafetySection({
 
   return (
     <Card title={title} hint={t("zfs.safety.hint")} hueIndex={hueIndex}>
-      {old && <Note tone="warn">{t("zfs.safety.old")}</Note>}
+      {/* Keyed by the oldest snapshot, so the next one to grow old says so again. */}
+      {old && <Notice dismissKey={`zfs-safety-old-${item.id}-${item.safetyOldestAt}`}>{t("zfs.safety.old")}</Notice>}
       <Rows as="ul" label={title}>
           {snapshots.map((snap) => (
             <li key={`${snap.dataset}@${snap.name}`} className="flex items-center gap-2 py-2 text-xs first:pt-0 last:pb-0">

@@ -97,6 +97,7 @@ const testMatch = [
   "docs-pictures.spec.ts",
   "nodes.spec.ts",
   "card-light.spec.ts",
+  "notices.spec.ts",
 ];
 
 for (const spec of testMatch) {

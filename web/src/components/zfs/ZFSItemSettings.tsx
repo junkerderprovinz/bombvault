@@ -13,10 +13,10 @@ import { Badge } from "../Badge";
 import { Button } from "../Button";
 import { ActionMenu } from "../backups/ActionMenu";
 import { ZFSConnectionWindow } from "../backups/ZFSConnectionWindow";
-import { Note } from "../entry/Note";
 import { InfoBubble } from "../InfoBubble";
 import { IconEye } from "../glyphs";
 import { IconAdd, IconContainers } from "../navGlyphs";
+import { Notice } from "../Notice";
 import { SelectField } from "../SelectField";
 import { Rows, SettingRow } from "../storage/rows";
 import { ZFSMemberList } from "./ZFSMemberList";
@@ -208,7 +208,12 @@ export function ZFSItemSettings({
           )}
         </SettingRow>
       </div>
-      {overlap.length > 0 && <Note tone="warn">{t("zfs.overlapContainers").replace("{names}", overlap.join(", "))}</Note>}
+      {/* Keyed by the names, so a container that joins the overlap says so again. */}
+      {overlap.length > 0 && (
+        <Notice dismissKey={`zfs-overlap-${item.id}-${overlap.join(",")}`}>
+          {t("zfs.overlapContainers").replace("{names}", overlap.join(", "))}
+        </Notice>
+      )}
 
       <SubCard title={t("zfs.commands")}>
         <Rows>

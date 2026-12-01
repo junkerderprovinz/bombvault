@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Badge } from "../../components/Badge";
 import { Button } from "../../components/Button";
 import { ConfirmPrompt } from "../../components/ConfirmPrompt";
+import { Notice } from "../../components/Notice";
 import { RevealInput } from "../../components/RevealInput";
 import { Toggle } from "../../components/Toggle";
 import { IconLog } from "../../components/glyphs";
@@ -249,17 +250,21 @@ export function ApiTokensCard({ hueIndex, passwordSet }: { hueIndex?: number; pa
       {data !== null && !failed && (
         <>
           {data.authEnabled === false && (
-            <div className="flex flex-col items-start gap-2 rounded-card bg-statusWarnBgSoft px-3 py-2.5 text-sm leading-relaxed text-stone-text">
-              <p>{t("api.noPasswordWarning")}</p>
-              <Button
-                label={t("mcp.setPassword")}
-                labelKey="mcp.setPassword"
-                tone="subtle"
-                onClick={openPasswordField}
-                className="glim-btn-wrap"
-                hueIndex={hueIndex}
-              />
-            </div>
+            <Notice
+              dismissKey="api-no-password"
+              action={
+                <Button
+                  label={t("mcp.setPassword")}
+                  labelKey="mcp.setPassword"
+                  tone="subtle"
+                  onClick={openPasswordField}
+                  className="glim-btn-wrap"
+                  hueIndex={hueIndex}
+                />
+              }
+            >
+              {t("api.noPasswordWarning")}
+            </Notice>
           )}
 
           <SettingRow label={t("api.addressLabel")} hint={tLtr(t, "api.addressHint")}>

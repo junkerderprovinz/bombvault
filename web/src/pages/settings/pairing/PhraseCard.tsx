@@ -9,6 +9,7 @@ import { fill, fortressText } from "@glimstone/core";
 import { Card } from "../shared";
 import { Button } from "../../../components/Button";
 import { InfoBubble } from "../../../components/InfoBubble";
+import { Notice } from "../../../components/Notice";
 import { IconInfo, IconRetry } from "../../../components/glyphs";
 import { IconCheck, IconClose, IconCopy } from "../../../components/navGlyphs";
 import { createPhrase, joinGroup, leaveGroup, type FortressState, type GroupState, type PhraseRefusal } from "../../../lib/api";
@@ -327,7 +328,7 @@ export function PhraseCard({
               qr={group.relay.mode === "own" ? `${phrase}\n${group.relay.url}` : phrase}
             />
             {noRelay ? (
-              <p className="rounded-card bg-statusWarnBgSoft px-3 py-2.5 text-sm leading-relaxed text-stone-text">{t("pairing.phoneNeedsRelay")}</p>
+              <Notice dismissKey="phone-needs-relay">{t("pairing.phoneNeedsRelay")}</Notice>
             ) : (
               <p className="text-center text-xs text-stone-textMuted sm:text-end">{t("pairing.qrCaption")}</p>
             )}
