@@ -6051,8 +6051,8 @@ type RecoveryKitAnswer<T> = Omit<OkEnvelope, "code"> & { code?: RecoveryKitRefus
 
 /** POST /api/recovery-kit/read: reads the text of a recovery kit and names
  *  the repositories in it. Nothing is stored. A kit sealed with age needs
- *  `identity`, the pasted line that starts with AGE-SECRET-KEY-1; the server
- *  uses it for this one request. */
+ *  `identity`, the pasted line that starts with AGE-SECRET-KEY-1 or
+ *  AGE-SECRET-KEY-PQ-1; the server uses it for this one request. */
 export function readRecoveryKit(
   kit: string,
   identity?: string,

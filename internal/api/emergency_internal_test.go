@@ -373,6 +373,35 @@ func TestASealedKitOpensWithItsIdentityWhichReachesNoLog(t *testing.T) {
 	f.keyRuns(identity.String(), stranger.String(), broken, oldKey)
 }
 
+func TestAKitSealedToAPostQuantumKeyOpensWithItsIdentity(t *testing.T) {
+	kit := kitOfTheOldInstall(t)
+	identity, err := age.GenerateHybridIdentity()
+	if err != nil {
+		t.Fatal(err)
+	}
+	stranger, err := age.GenerateHybridIdentity()
+	if err != nil {
+		t.Fatal(err)
+	}
+	sealed, err := ageseal.SealArmored([]byte(kit), []age.Recipient{identity.Recipient()})
+	if err != nil {
+		t.Fatal(err)
+	}
+	f := newPlacementFixture(t)
+
+	read := func(identity string) map[string]any {
+		t.Helper()
+		res, _ := f.emergency("POST", "/api/emergency/read", map[string]any{"kit": string(sealed), "identity": identity})
+		return res
+	}
+	if res := read(stranger.String()); res["code"] != "kit-not-for-identity" {
+		t.Fatalf("a kit sealed to a post-quantum key, read with another one: %v", res)
+	}
+	if res := read(identity.String()); res["ok"] != true {
+		t.Fatalf("a kit sealed to a post-quantum key, read with its identity: %v", res)
+	}
+}
+
 func TestUndoingAnAdoptionPutsTheEncryptionSettingBack(t *testing.T) {
 	kit := kitOfTheOldInstall(t)
 	f := newPlacementFixture(t)

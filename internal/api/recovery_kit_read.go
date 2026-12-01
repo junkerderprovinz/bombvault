@@ -304,19 +304,19 @@ func (c *CloudCreds) set(name, value string) {
 }
 
 var (
-	errKitIdentity       = errors.New("that is not an age identity. Paste the line that starts with AGE-SECRET-KEY-1, or decrypt the kit yourself and upload the result")
+	errKitIdentity       = errors.New("that is not an age identity. Paste the line that starts with AGE-SECRET-KEY-1 or AGE-SECRET-KEY-PQ-1, or decrypt the kit yourself and upload the result")
 	errKitNotForIdentity = errors.New("this age identity does not open the kit")
 )
 
-// openSealedKit decrypts a kit sealed with age using the X25519 identity the
-// person pasted. The identity is used for this call and kept nowhere, and no
-// error carries anything age said about it.
+// openSealedKit decrypts a kit sealed with age using the identity the person
+// pasted, classic or post-quantum. The identity is used for this call and kept
+// nowhere, and no error carries anything age said about it.
 func openSealedKit(sealed, identity string) (string, error) {
-	id, err := age.ParseX25519Identity(strings.TrimSpace(identity))
+	ids, err := age.ParseIdentities(strings.NewReader(strings.TrimSpace(identity)))
 	if err != nil {
 		return "", errKitIdentity
 	}
-	r, err := age.Decrypt(armor.NewReader(strings.NewReader(strings.TrimSpace(sealed))), id)
+	r, err := age.Decrypt(armor.NewReader(strings.NewReader(strings.TrimSpace(sealed))), ids...)
 	if err != nil {
 		return "", errKitNotForIdentity
 	}
