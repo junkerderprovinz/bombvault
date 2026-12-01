@@ -40,6 +40,23 @@ func (r *Repo) AddVolumeSample(v VolumeSample) error {
 	return nil
 }
 
+// NoteVolumeDomain adds a domain to the newest reading of a volume and reports
+// whether that reading lacked it.
+func (r *Repo) NoteVolumeDomain(volume, domain string) (bool, error) {
+	res, err := r.db.Exec(`
+		UPDATE volume_samples
+		SET domains = CASE domains WHEN '' THEN ?1 ELSE domains || ',' || ?1 END
+		WHERE volume = ?2
+			AND at = (SELECT MAX(at) FROM volume_samples WHERE volume = ?2)
+			AND instr(',' || domains || ',', ',' || ?1 || ',') = 0`,
+		domain, volume)
+	if err != nil {
+		return false, fmt.Errorf("NoteVolumeDomain: %w", err)
+	}
+	n, _ := res.RowsAffected()
+	return n > 0, nil
+}
+
 // ListVolumeSamples returns the samples taken at or after since, oldest first,
 // which is the order the capacity rule fits its slope over.
 func (r *Repo) ListVolumeSamples(since int64) ([]VolumeSample, error) {

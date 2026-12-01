@@ -417,7 +417,7 @@ func (s *Service) RefreshLocationCapacity(ctx context.Context, id string) error 
 	if now-s.anomalies.lastVolumeProbes()[key] < capacityRefreshEvery {
 		return nil
 	}
-	sample, err := s.probeVolume(ctx, domainRepoRef{Loc: repo}, map[string]int64{}, now)
+	_, sample, err := s.probeVolume(ctx, domainRepoRef{Loc: repo}, map[string]int64{}, now)
 	if errors.Is(err, errAboutUnsupported) {
 		s.keepProbedVolume(key, probedVolume{sample: store.VolumeSample{At: now}, unsupported: true})
 		return nil

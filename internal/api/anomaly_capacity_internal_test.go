@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -191,6 +192,55 @@ func TestCapacityFindingCarriesTheDomainsOnTheVolume(t *testing.T) {
 	for _, row := range rows {
 		if row.Domain != "containers,files" {
 			t.Fatalf("%s finding has domain %q, want the sections on the disk", row.Metric, row.Domain)
+		}
+	}
+}
+
+// A disk is read once an hour, by whichever section backs up first. The others
+// on it still belong to the finding, or Backup Everything would name only the
+// containers for a disk that also holds the files.
+func TestCapacityFindingNamesSectionsThatFoundTheDiskReadAlready(t *testing.T) {
+	f := newCapacityFixture(t)
+	settings, err := f.st.GetSettings()
+	if err != nil {
+		t.Fatal(err)
+	}
+	settings.FilesEnabled, settings.FilesPath = true, "backups/files"
+	if err := f.st.UpdateSettings(settings); err != nil {
+		t.Fatal(err)
+	}
+	files := filepath.Join(f.dir, "backups", "files")
+	if err := os.MkdirAll(files, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(files, "config"), []byte("x"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	total := int64(1) << 40
+	for i := range 20 {
+		if err := f.st.AddVolumeSample(store.VolumeSample{
+			Volume: "dev:801", At: f.now - int64(20-i)*86400,
+			FreeBytes: 200<<30 - int64(i)*10<<30, TotalBytes: &total,
+			Domains: []string{"containers"}, Source: "statfs",
+		}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	f.probe.free = 5 << 30
+
+	f.svc.sampleVolumesFor(context.Background(), "containers")
+	f.svc.sampleVolumesFor(context.Background(), "files")
+	if err := f.e.passOnce(context.Background()); err != nil {
+		t.Fatalf("pass: %v", err)
+	}
+
+	rows := f.volumeRows(t)
+	if len(rows) == 0 {
+		t.Fatal("a volume losing ten gibibytes a day raised nothing")
+	}
+	for _, row := range rows {
+		if row.Domain != "containers,files" {
+			t.Fatalf("%s finding has domain %q, want both sections on the disk", row.Metric, row.Domain)
 		}
 	}
 }

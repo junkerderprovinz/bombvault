@@ -4814,14 +4814,23 @@ func (s *Service) sampleVolumesFor(ctx context.Context, domain string) {
 	var unmeasured []string
 	wrote := false
 	for _, ref := range repos {
-		sample, err := s.probeVolume(ctx, ref, seen, now)
+		volume, sample, err := s.probeVolume(ctx, ref, seen, now)
 		switch {
 		case errors.Is(err, errAboutUnsupported) || errors.Is(err, errVolumeUnmeasurable):
 			unmeasured = append(unmeasured, s.refName(ref))
 		case err != nil:
 			log.Printf("api: capacity: %s: %s could not be measured: %v", domain, s.refName(ref), scrubError(err)) //nolint:gosec // G706: domain is a literal, the name is scrubbed
+		case sample == nil && volume == "":
+			continue
 		case sample == nil:
-			continue // read recently enough
+			// Another section may have taken this hour's reading, and the disk
+			// holds this one's backups all the same.
+			noted, noteErr := s.store.NoteVolumeDomain(volume, domain)
+			if noteErr != nil {
+				log.Printf("api: capacity: %s: the reading could not be updated: %v", domain, noteErr) //nolint:gosec // G706: domain is a fixed literal
+				continue
+			}
+			wrote = wrote || noted
 		default:
 			sample.Domains = []string{domain}
 			if addErr := s.store.AddVolumeSample(*sample); addErr != nil {
@@ -4842,35 +4851,36 @@ func (s *Service) sampleVolumesFor(ctx context.Context, domain string) {
 // B2 and a REST server answer no capacity question.
 var errVolumeUnmeasurable = errors.New("this backend reports no capacity")
 
-// probeVolume measures one repository, or returns nil when the volume it sits
-// on was read recently enough.
+// probeVolume measures one repository and names the volume it sits on. The
+// sample is nil when that volume was read recently enough, and the volume is
+// empty as well when a local repository is not there yet.
 func (s *Service) probeVolume(ctx context.Context, ref domainRepoRef,
-	seen map[string]int64, now int64) (*store.VolumeSample, error) {
+	seen map[string]int64, now int64) (string, *store.VolumeSample, error) {
 
 	if !restic.IsRemoteRepo(ref.Loc) {
 		if localRepoMissing(ref.Loc) {
-			return nil, nil
+			return "", nil, nil
 		}
 		res, err := s.diskStatFn()(ref.Loc)
 		if err != nil {
-			return nil, err
+			return "", nil, err
 		}
 		if now-seen[res.Volume] < volumeSampleEvery {
-			return nil, nil
+			return res.Volume, nil, nil
 		}
 		total := clampToInt64(res.Total)
-		return &store.VolumeSample{
+		return res.Volume, &store.VolumeSample{
 			Volume: res.Volume, At: now, Source: volumeSource(res.FSType),
 			FreeBytes: clampToInt64(res.Free), TotalBytes: &total,
 		}, nil
 	}
 	source := remoteVolumeSource(ref.Loc)
 	if source == "" {
-		return nil, errVolumeUnmeasurable
+		return "", nil, errVolumeUnmeasurable
 	}
 	volume := remoteVolumeKey(ref.Loc)
 	if now-seen[volume] < volumeSampleRemoteEvery {
-		return nil, nil
+		return volume, nil, nil
 	}
 	var probe func() (aboutResult, error)
 	if source == "sftp" {
@@ -4878,16 +4888,16 @@ func (s *Service) probeVolume(ctx context.Context, ref domainRepoRef,
 	} else {
 		remote, err := rcloneRemoteOf(ref.Loc)
 		if err != nil {
-			return nil, err
+			return volume, nil, err
 		}
 		probe = func() (aboutResult, error) { return s.rcloneAboutFn()(ctx, remote) }
 	}
 	s.anomalies.noteVolumeProbe(volume, now)
 	about, err := probe()
 	if err != nil {
-		return nil, err
+		return volume, nil, err
 	}
-	return &store.VolumeSample{
+	return volume, &store.VolumeSample{
 		Volume: volume, At: now, Source: source,
 		FreeBytes: about.Free, TotalBytes: about.Total,
 	}, nil

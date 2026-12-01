@@ -76,3 +76,40 @@ func TestVolumeSamplesRoundTrip(t *testing.T) {
 		t.Fatalf("what is left is %+v", left)
 	}
 }
+
+func TestNoteVolumeDomainExtendsTheNewestReading(t *testing.T) {
+	db := store.OpenMem(t)
+	if err := store.Migrate(db); err != nil {
+		t.Fatal(err)
+	}
+	r := store.New(db)
+	for _, s := range []store.VolumeSample{
+		{Volume: "dev:801", At: 100, FreeBytes: 900, Domains: []string{"containers"}, Source: "statfs"},
+		{Volume: "dev:801", At: 200, FreeBytes: 800, Domains: []string{"containers"}, Source: "statfs"},
+		{Volume: "dev:802", At: 300, FreeBytes: 700, Domains: []string{"vms"}, Source: "statfs"},
+	} {
+		if err := r.AddVolumeSample(s); err != nil {
+			t.Fatalf("AddVolumeSample: %v", err)
+		}
+	}
+
+	for i, want := range []bool{true, false} {
+		noted, err := r.NoteVolumeDomain("dev:801", "files")
+		if err != nil || noted != want {
+			t.Fatalf("note %d = %v, %v, want %v", i+1, noted, err, want)
+		}
+	}
+	if noted, err := r.NoteVolumeDomain("dev:999", "files"); err != nil || noted {
+		t.Fatalf("a volume without readings was noted: %v, %v", noted, err)
+	}
+
+	got, err := r.ListVolumeSamples(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	domains := [][]string{got[0].Domains, got[1].Domains, got[2].Domains}
+	if len(domains[0]) != 1 || len(domains[2]) != 1 ||
+		len(domains[1]) != 2 || domains[1][0] != "containers" || domains[1][1] != "files" {
+		t.Fatalf("domains after the note are %v", domains)
+	}
+}
