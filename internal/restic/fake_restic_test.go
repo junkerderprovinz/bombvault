@@ -5,6 +5,8 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"os/exec"
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
@@ -90,6 +92,36 @@ func TestARestoreWhereOnlyOwnershipIsRefusedStaysAWarning(t *testing.T) {
 
 	if !errors.Is(err, ErrRestoreMetadataOnly) {
 		t.Fatalf("err = %v, want the metadata-only warning", err)
+	}
+}
+
+func TestTheCheckOfARestoreIntoAViewRunsInsideTheView(t *testing.T) {
+	root := t.TempDir()
+	written := filepath.Join(root, "volumes", "pgdata")
+	if err := os.MkdirAll(written, 0o750); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(written, "a.txt"), []byte("data"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	var inView [][]string
+	previous := chrootInto
+	chrootInto = func(cmd *exec.Cmd, dir string) {
+		if dir == root {
+			inView = append(inView, cmd.Args)
+		}
+	}
+	t.Cleanup(func() { chrootInto = previous })
+	r := Restic{Bin: os.Args[0]}
+	t.Setenv(fakeResticEnv, "restore-owner-only")
+
+	err := r.RestoreInclude(context.Background(), "/repo", "aa11", "/a.txt", "/volumes/pgdata", Mode{Root: root})
+
+	if !errors.Is(err, ErrRestoreMetadataOnly) {
+		t.Fatalf("err = %v, want the metadata-only warning for a file that arrived in the view", err)
+	}
+	if !slices.ContainsFunc(inView, func(args []string) bool { return slices.Contains(args, "--dry-run") }) {
+		t.Fatalf("commands run in the view: %q; the check has to see the target the restore wrote", inView)
 	}
 }
 
