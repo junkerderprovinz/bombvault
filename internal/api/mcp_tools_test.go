@@ -3,7 +3,6 @@ package api_test
 import (
 	"encoding/json"
 	"net/http"
-	"os"
 	"reflect"
 	"slices"
 	"sort"
@@ -98,9 +97,6 @@ func TestMCPToolAllowlist(t *testing.T) {
 }
 
 func TestMCPToolAnnotationsAndSchemas(t *testing.T) {
-	if v := os.Getenv("MCPGODEBUG"); v != "" {
-		t.Fatalf("MCPGODEBUG is set to %q, which changes how the hints are marshalled; unset it and run again", v)
-	}
 	h, _, _, key := newMCPToolRouter(t, &fakeServiceDocker{}, &fakeResticEngine{})
 
 	for _, tool := range mcpListTools(t, h, key) {

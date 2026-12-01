@@ -32,7 +32,7 @@ const (
 // mcpSDKVersion is the protocol library the interop checks ran against. A bump
 // moves the protocol surface and the SDK's own security defaults, so it goes in
 // on its own and with the interop checks re-run.
-const mcpSDKVersion = "v1.8.0"
+const mcpSDKVersion = "v1.9.0"
 
 const (
 	mcpMaxBody        = 1 << 20
