@@ -62,3 +62,19 @@ func TestRestoreOfTheDefinitionNeedsOne(t *testing.T) {
 		t.Fatal("a recreate without a stored definition went through")
 	}
 }
+
+func TestCheckOfARecreateWithoutAStoredDefinitionSaysSo(t *testing.T) {
+	st := newAliasLinkStore(t)
+	if _, err := st.UpsertTarget(store.Target{ContainerName: "sonarr", AppdataPaths: []string{"/host/user/appdata/sonarr"}}); err != nil {
+		t.Fatal(err)
+	}
+	s := &Service{store: st, cfg: config.Config{HostMountRoot: "/host/user"}, engine: &checkEngine{}}
+	res, err := s.CheckRestore(context.Background(), RestoreCheckRequest{Kind: checkContainer, Name: "sonarr", SnapshotID: definitionOnly, Source: "local"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	c := lineOf(t, res, lineSnapshot)
+	if res.Ready || c.Status != lineFail || c.Reason != reasonNoDefinition {
+		t.Fatalf("ready = %v, snapshot line = %+v", res.Ready, c)
+	}
+}

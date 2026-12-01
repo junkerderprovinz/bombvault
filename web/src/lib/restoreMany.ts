@@ -33,6 +33,16 @@ export function runTarget(item: BackupItem): string {
   return ENTRY_KIND[item.kind].keyedBy === "name" ? item.key : item.name;
 }
 
+/** What comes back of a container: what its backup holds, or the container
+ *  alone, recreated from the definition its backups saved. */
+export type ManyContent = "data" | "definition";
+
+/** fromDefinition is true for an entry that comes back from its saved
+ *  definition alone. Only a container has one. */
+export function fromDefinition(item: BackupItem, content: ManyContent): boolean {
+  return content === "definition" && item.kind === "container";
+}
+
 export type ManyWhere = "beside" | "replace";
 
 /** Where one entry goes. Without the container or VM on the host there is

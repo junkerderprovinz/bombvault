@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
 import {
+  DEFINITION_ONLY,
   flashDownloadURL,
   getTimeline,
   getTimelinePlace,
@@ -22,12 +23,14 @@ import {
   commonTimes,
   DOUBLE_CLICK_MS,
   downloadsOnly,
+  fromDefinition,
   holdRunLock,
   noteNotStarted,
   pickRow,
   runTarget,
   snapshotOf,
   whereFor,
+  type ManyContent,
   type ManyWhere,
 } from "../../lib/restoreMany";
 import { findingsOf, recommendationWhy, snapshotIds } from "../../lib/restorePlan";
@@ -54,6 +57,7 @@ import { Selector } from "../Selector";
 import { SelectField } from "../SelectField";
 import { Toggle } from "../Toggle";
 import { checkRequest, startRestore, type RestoreChoice } from "./restoreJob";
+import { checkLineText } from "./RestoreCheckPanel";
 import { WhereOption } from "./RestoreWindow";
 import { dateLocale } from "../../lib/dateLocale";
 
@@ -125,13 +129,41 @@ function planOf(timeline: Timeline | undefined, at: number | null, findings: Ano
   return row && from ? { row, ...from, finding, passedOver } : null;
 }
 
+/** The restore an entry starts, or null for one that has none: a flash
+ *  backup downloads, and a container still installed has nothing to recreate. */
+function choiceOf(
+  item: BackupItem,
+  plan: Plan | null | undefined,
+  definition: boolean,
+  where: ManyWhere,
+  backupFirst: boolean,
+  withoutRuntime: boolean
+): RestoreChoice | null {
+  if (downloadsOnly(item)) return null;
+  const whole = { kind: item.kind, id: item.key, what: "all" as const, paths: [], folder: "", leaveStopped: false, withoutRuntime };
+  if (definition) {
+    return isGone(item) ? { ...whole, snapshotId: DEFINITION_ONLY, source: "local", where: "replace", backupFirst: false } : null;
+  }
+  if (!plan) return null;
+  const target = whereFor(item, where);
+  return {
+    ...whole,
+    snapshotId: plan.snapshotId,
+    source: plan.source,
+    where: target,
+    // The first attempt already kept today's state.
+    backupFirst: !withoutRuntime && target === "replace" && !isGone(item) && backupFirst,
+  };
+}
+
 function EntryLine({
   item,
   timeline,
   plan,
   flagged,
   where,
-  backupFirst,
+  choice,
+  definition,
   outcome,
   recreate,
   onRecreate,
@@ -144,7 +176,9 @@ function EntryLine({
   plan: Plan | null | undefined;
   flagged: boolean;
   where: ManyWhere;
-  backupFirst: boolean;
+  choice: RestoreChoice | null;
+  /** The entry comes back from its saved definition, without its data. */
+  definition: boolean;
   outcome: Outcome | undefined;
   recreate: boolean;
   onRecreate: (yes: boolean) => void;
@@ -161,43 +195,31 @@ function EntryLine({
   const name = entryName(item, t);
   const target = whereFor(item, where);
   const gone = !flash && isGone(item);
+  const backup = definition ? undefined : plan;
 
-  const choice: RestoreChoice | null =
-    plan && !flash && outcome === undefined
-      ? {
-          kind: item.kind,
-          id: item.key,
-          snapshotId: plan.snapshotId,
-          source: plan.source,
-          what: "all",
-          where: target,
-          paths: [],
-          folder: "",
-          leaveStopped: false,
-          withoutRuntime: false,
-          backupFirst: target === "replace" && !isGone(item) && backupFirst,
-        }
-      : null;
-  const check = useRestoreCheck(choice ? checkRequest(choice) : null);
+  const checked = outcome === undefined ? choice : null;
+  const check = useRestoreCheck(checked ? checkRequest(checked) : null);
   const verdict: Verdict | null =
-    choice === null ? null : check.state.phase === "done" ? (check.ready ? "ready" : "blocked") : check.state.phase === "error" ? "blocked" : "running";
+    checked === null ? null : check.state.phase === "done" ? (check.ready ? "ready" : "blocked") : check.state.phase === "error" ? "blocked" : "running";
   useEffect(() => onVerdict(key, verdict), [key, verdict, onVerdict]);
 
   let line: string;
-  if (timeline === undefined) line = t("common.loadingBackups");
+  if (definition) line = t(gone ? "restoreMany.fromConfig" : "restoreMany.stillInstalled");
+  else if (timeline === undefined) line = t("common.loadingBackups");
   else if (timeline.error !== undefined) line = timeline.error || t("common.loadBackupsFailed");
   else if (!plan) line = t("restoreMany.noneBefore");
   else line = formatRecent(rowTime(plan.row), lang);
+  const missing = definition ? !gone : plan === null;
 
   const notes: { text: string; warn: boolean }[] = [];
-  if (plan?.finding) notes.push({ text: recommendationWhy({ index: 0, finding: plan.finding }, t, lang), warn: true });
-  if (plan?.passedOver) notes.push({ text: t("restoreMany.passedOver"), warn: false });
+  if (backup?.finding) notes.push({ text: recommendationWhy({ index: 0, finding: backup.finding }, t, lang), warn: true });
+  if (backup?.passedOver) notes.push({ text: t("restoreMany.passedOver"), warn: false });
   if (outcome === undefined && verdict === "running") notes.push({ text: t("restoreCheck.waiting"), warn: false });
   const done = check.state.phase === "done" ? check.state.result : null;
   if (outcome === undefined && verdict === "blocked") {
     const failed = done?.checks?.find((c) => c.status === "fail");
     const why = check.state.phase === "error" ? t("restoreCheck.failed").replace("{error}", check.state.error) : restoreBlockReason(check, t);
-    notes.push({ text: [why, failed?.detail].filter(Boolean).join(" "), warn: true });
+    notes.push({ text: [why, failed && checkLineText(failed, t)].filter(Boolean).join(" "), warn: true });
   }
   if (outcome === undefined && done?.plan) {
     for (const shared of done.plan.shared ?? []) {
@@ -205,7 +227,7 @@ function EntryLine({
     }
   }
   const coverage = item.kind === "container" ? item.dbDataCoverage : undefined;
-  if (outcome === undefined && plan && (coverage === "none" || coverage === "live")) {
+  if (outcome === undefined && backup && (coverage === "none" || coverage === "live")) {
     notes.push({ text: t(coverage === "none" ? "restoreWindow.dbNone" : "restoreWindow.dbLive"), warn: true });
   }
   const zipRefused = flashZipRefusal(t);
@@ -231,15 +253,15 @@ function EntryLine({
             </Badge>
           )}
         </span>
-        <span className={`text-xs ${plan === null ? "text-statusWarn" : "text-stone-textMuted"}`}>
-          {gone ? `${line} · ${t("restoreMany.recreated")}` : line}
+        <span className={`text-xs ${missing ? "text-statusWarn" : "text-stone-textMuted"}`}>
+          {gone && !definition ? `${line} · ${t("restoreMany.recreated")}` : line}
         </span>
         {notes.map((note) => (
           <span key={note.text} className={`text-xs wrap-break-word ${note.warn ? "text-statusWarn" : "text-stone-textMuted"}`}>
             {note.text}
           </span>
         ))}
-        {gone && plan && outcome === undefined && (
+        {gone && backup && outcome === undefined && (
           <Toggle label={t("restoreMany.recreateYes")} checked={recreate} onChange={onRecreate} className="mt-1" />
         )}
         {outcome?.is === "running" && (
@@ -327,8 +349,12 @@ function OutcomeMark({ outcome }: { outcome: Outcome }) {
  * for one entry recommends, or its newest from one moment, and is checked the
  * way that window checks it before anything starts. Next to the original is
  * the default, and an entry gone from the server is created again in its old
- * place only once its row says so. A paired phone reaches the same routes as
- * the window for one entry, so the server holds it to the same rules.
+ * place only once its row says so. Containers can instead come back from their
+ * saved definitions without their data, the recreate the page of a gone
+ * container offers. That leaves out a container still installed, which a
+ * recreate would stop and swap for its saved settings. A paired phone reaches
+ * the same routes as the window for one entry, so the server holds it to the
+ * same rules.
  */
 export function RestoreManyWindow({ items, onClose }: { items: BackupItem[]; onClose: () => void }) {
   const { t, lang } = useT();
@@ -336,6 +362,7 @@ export function RestoreManyWindow({ items, onClose }: { items: BackupItem[]; onC
   const { confirm, confirmDialog } = useConfirm();
   const { list: openFindings, flagged: flaggedIds } = useOpenAnomalies();
   const [timelines, setTimelines] = useState<Record<string, Timeline>>({});
+  const [content, setContent] = useState<ManyContent>("data");
   const [mode, setMode] = useState<typeof RECOMMENDED | typeof AT>(RECOMMENDED);
   const [momentPick, setMomentPick] = useState<number | null>(null);
   const [where, setWhere] = useState<ManyWhere>("beside");
@@ -393,16 +420,25 @@ export function RestoreManyWindow({ items, onClose }: { items: BackupItem[]; onC
   const findingsFor = (item: BackupItem) => findingsOf(openFindings, item.kind, item.key);
   const plans: Record<string, Plan | null | undefined> = {};
   for (const item of items) plans[itemProgressKey(item)] = planOf(timelines[itemProgressKey(item)], at, findingsFor(item));
+  const definitionFor = (item: BackupItem) => fromDefinition(item, content);
+  const choiceFor = (item: BackupItem, withoutRuntime: boolean) =>
+    choiceOf(item, plans[itemProgressKey(item)], definitionFor(item), where, backupFirst, withoutRuntime);
 
   const queue = items.filter((item) => !downloadsOnly(item));
+  // Choosing to recreate the containers without their data is the yes for
+  // each one that is gone, since that is all such a restore does.
   const startable = (item: BackupItem) => {
     const key = itemProgressKey(item);
-    if (!plans[key] || verdicts[key] !== "ready") return false;
-    return !isGone(item) || recreate[key] === true;
+    if (!choiceFor(item, false) || verdicts[key] !== "ready") return false;
+    return definitionFor(item) || !isGone(item) || recreate[key] === true;
   };
   const ready = queue.filter(startable);
-  const reading = items.some((item) => timelines[itemProgressKey(item)] === undefined);
-  const checking = queue.some((item) => plans[itemProgressKey(item)] && verdicts[itemProgressKey(item)] !== "ready" && verdicts[itemProgressKey(item)] !== "blocked");
+  const reading = items.some((item) => !definitionFor(item) && timelines[itemProgressKey(item)] === undefined);
+  const checking = queue.some(
+    (item) => choiceFor(item, false) && verdicts[itemProgressKey(item)] !== "ready" && verdicts[itemProgressKey(item)] !== "blocked"
+  );
+  const hasContainers = items.some((item) => item.kind === "container");
+  const takesBackups = items.some((item) => !definitionFor(item));
 
   function mark(item: BackupItem, outcome: Outcome) {
     setOutcomes((was) => ({ ...was, [itemProgressKey(item)]: outcome }));
@@ -420,9 +456,8 @@ export function RestoreManyWindow({ items, onClose }: { items: BackupItem[]; onC
   // One entry from its backup and to the place the window was set to. Returns
   // false once the window is gone.
   async function restoreOne(item: BackupItem, withoutRuntime: boolean): Promise<boolean> {
-    const plan = plans[itemProgressKey(item)];
-    if (!plan) return true;
-    const target = whereFor(item, where);
+    const choice = choiceFor(item, withoutRuntime);
+    if (!choice) return true;
     cancelAsked.current = false;
     mark(item, { is: "running" });
     const res = await fireAndWaitRun({
@@ -430,20 +465,7 @@ export function RestoreManyWindow({ items, onClose }: { items: BackupItem[]; onC
       matchRun: (r) => r.domain === item.kind && r.target === runTarget(item),
       progressKey: itemProgressKey(item),
       start: async () => {
-        const answer = await startRestore({
-          kind: item.kind,
-          id: item.key,
-          snapshotId: plan.snapshotId,
-          source: plan.source,
-          what: "all",
-          where: target,
-          paths: [],
-          folder: "",
-          leaveStopped: false,
-          withoutRuntime,
-          // The first attempt already kept today's state.
-          backupFirst: !withoutRuntime && target === "replace" && !isGone(item) && backupFirst,
-        });
+        const answer = await startRestore(choice);
         const refusal = secretsSentence(t, answer.code);
         return refusal && !answer.ok ? { ...answer, error: refusal } : answer;
       },
@@ -557,66 +579,87 @@ export function RestoreManyWindow({ items, onClose }: { items: BackupItem[]; onC
     >
       {outcomes === null && (
         <>
-          <Section title={t("restoreMany.which")}>
-            <Selector
-              items={[
-                { id: RECOMMENDED, label: t("restoreMany.recommended"), tip: t("restoreMany.recommendedHint") },
-                { id: AT, label: t("restoreMany.at") },
-              ]}
-              label={t("restoreMany.which")}
-              select="one"
-              activation="manual"
-              fit
-              active={mode}
-              onChange={(id) => setMode(id === AT ? AT : RECOMMENDED)}
-            />
-            {mode === AT && times.length > 0 && (
-              <SettingRow label={t("restoreMany.atLabel")} hint={t("restoreMany.atHint")} htmlFor="restore-many-at">
-                <SelectField
-                  id="restore-many-at"
-                  value={String(at)}
-                  onChange={(value) => setMomentPick(Number(value))}
-                  label={t("restoreMany.atLabel")}
-                  options={times.map((time) => ({
-                    value: String(time),
-                    label: new Date(time * 1000).toLocaleString(dateLocale(lang), { dateStyle: "medium", timeStyle: "short" }),
-                  }))}
-                  className="rounded-control bg-stone-surface2 text-stone-text text-sm px-3 py-1.5 glim-field-focus"
-                />
-              </SettingRow>
-            )}
-          </Section>
+          {hasContainers && (
+            <Section title={t("restoreMany.containers")}>
+              <Selector
+                items={[
+                  { id: "data", label: t("restoreMany.withData") },
+                  { id: "definition", label: t("restoreMany.withoutData"), tip: t("restoreMany.withoutDataHint") },
+                ]}
+                label={t("restoreMany.containers")}
+                select="one"
+                activation="manual"
+                fit
+                active={content}
+                onChange={(id) => setContent(id === "definition" ? "definition" : "data")}
+              />
+            </Section>
+          )}
 
-          <Section title={t("restoreWindow.where")}>
-            <div role="radiogroup" aria-label={t("restoreWindow.where")} className="flex flex-col gap-2">
-              <WhereOption
-                where="beside"
-                on={where === "beside"}
-                title={t("restoreWindow.beside")}
-                sub={t("restoreWindow.untouched")}
-                kept={false}
-                disabled={false}
-                onPick={() => setWhere("beside")}
+          {takesBackups && (
+            <Section title={t("restoreMany.which")}>
+              <Selector
+                items={[
+                  { id: RECOMMENDED, label: t("restoreMany.recommended"), tip: t("restoreMany.recommendedHint") },
+                  { id: AT, label: t("restoreMany.at") },
+                ]}
+                label={t("restoreMany.which")}
+                select="one"
+                activation="manual"
+                fit
+                active={mode}
+                onChange={(id) => setMode(id === AT ? AT : RECOMMENDED)}
               />
-              <WhereOption
-                where="replace"
-                on={where === "replace"}
-                title={t("restoreWindow.replace")}
-                sub={t(backupFirst ? "restoreWindow.replaceSubBackup" : "restoreWindow.replaceSub")}
-                kept={backupFirst}
-                disabled={false}
-                onPick={() => setWhere("replace")}
-              />
-            </div>
-            {where === "replace" && (
-              <ToggleRow
-                label={t("restoreWindow.backupFirst")}
-                hint={t("restoreWindow.backupFirstHint")}
-                checked={backupFirst}
-                onChange={setBackupFirst}
-              />
-            )}
-          </Section>
+              {mode === AT && times.length > 0 && (
+                <SettingRow label={t("restoreMany.atLabel")} hint={t("restoreMany.atHint")} htmlFor="restore-many-at">
+                  <SelectField
+                    id="restore-many-at"
+                    value={String(at)}
+                    onChange={(value) => setMomentPick(Number(value))}
+                    label={t("restoreMany.atLabel")}
+                    options={times.map((time) => ({
+                      value: String(time),
+                      label: new Date(time * 1000).toLocaleString(dateLocale(lang), { dateStyle: "medium", timeStyle: "short" }),
+                    }))}
+                    className="rounded-control bg-stone-surface2 text-stone-text text-sm px-3 py-1.5 glim-field-focus"
+                  />
+                </SettingRow>
+              )}
+            </Section>
+          )}
+
+          {takesBackups && (
+            <Section title={t("restoreWindow.where")}>
+              <div role="radiogroup" aria-label={t("restoreWindow.where")} className="flex flex-col gap-2">
+                <WhereOption
+                  where="beside"
+                  on={where === "beside"}
+                  title={t("restoreWindow.beside")}
+                  sub={t("restoreWindow.untouched")}
+                  kept={false}
+                  disabled={false}
+                  onPick={() => setWhere("beside")}
+                />
+                <WhereOption
+                  where="replace"
+                  on={where === "replace"}
+                  title={t("restoreWindow.replace")}
+                  sub={t(backupFirst ? "restoreWindow.replaceSubBackup" : "restoreWindow.replaceSub")}
+                  kept={backupFirst}
+                  disabled={false}
+                  onPick={() => setWhere("replace")}
+                />
+              </div>
+              {where === "replace" && (
+                <ToggleRow
+                  label={t("restoreWindow.backupFirst")}
+                  hint={t("restoreWindow.backupFirstHint")}
+                  checked={backupFirst}
+                  onChange={setBackupFirst}
+                />
+              )}
+            </Section>
+          )}
         </>
       )}
 
@@ -633,15 +676,17 @@ export function RestoreManyWindow({ items, onClose }: { items: BackupItem[]; onC
           {items.map((item) => {
             const key = itemProgressKey(item);
             const plan = plans[key];
+            const definition = definitionFor(item);
             return (
               <EntryLine
                 key={key}
                 item={item}
                 timeline={timelines[key]}
                 plan={plan}
-                flagged={plan ? snapshotIds(plan.row).some((id) => flaggedIds.has(id)) : false}
+                flagged={plan && !definition ? snapshotIds(plan.row).some((id) => flaggedIds.has(id)) : false}
                 where={where}
-                backupFirst={backupFirst}
+                choice={choiceFor(item, false)}
+                definition={definition}
                 outcome={outcomes?.[key]}
                 recreate={recreate[key] === true}
                 onRecreate={(yes) => setRecreate((was) => ({ ...was, [key]: yes }))}

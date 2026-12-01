@@ -94,6 +94,7 @@ const (
 	reasonUnencrypted   = "unencrypted"
 	reasonNoRepo        = "no-repository"
 	reasonNoSnapshot    = "no-snapshot"
+	reasonNoDefinition  = "no-definition"
 	reasonDownload      = "download"
 	reasonNothing       = "nothing-written"
 	reasonUnmeasured    = "unmeasured"
@@ -253,6 +254,11 @@ func (s *Service) CheckRestore(ctx context.Context, req RestoreCheckRequest) (Re
 		out.Checks = append(out.Checks,
 			CheckLine{ID: lineSnapshot, Status: lineOK},
 			CheckLine{ID: lineSpace, Status: lineFail, Reason: reasonRefused, Detail: scrubError(err)})
+		return out, nil
+	case errors.Is(err, errNoDefinition):
+		out.Checks = append(out.Checks,
+			CheckLine{ID: lineSnapshot, Status: lineFail, Reason: reasonNoDefinition},
+			CheckLine{ID: lineSpace, Status: lineSkip, Reason: reasonNoSnapshot})
 		return out, nil
 	case err != nil:
 		out.Checks = append(out.Checks,

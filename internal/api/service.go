@@ -9373,6 +9373,10 @@ func (s *Service) DiscoverVMs(ctx context.Context, dryRun bool) (DiscoverResult,
 // container from its stored definition and restores no data.
 const definitionOnly = "definition"
 
+// errNoDefinition is matched by the restore check, which names it as a reason
+// the page can translate.
+var errNoDefinition = errors.New("no stored definition to recreate this container from: run a backup once, then recreate it")
+
 // containerRestorePlan carries everything prepareRestore validated and resolved
 // so the long-running execution can run detached from the request that asked
 // for it (StartRestore) while the sync Restore path keeps identical behaviour.
@@ -9521,7 +9525,7 @@ func (s *Service) prepareRestoreForTarget(ctx context.Context, ref repoRef, name
 	switch {
 	case recreateOnly:
 		if tg.Definition == "" {
-			return containerRestorePlan{}, errors.New("no stored definition to recreate this container from: run a backup once, then recreate it")
+			return containerRestorePlan{}, errNoDefinition
 		}
 		snapshotID = ""
 	default:
