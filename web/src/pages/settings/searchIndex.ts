@@ -87,6 +87,7 @@ export const SETTINGS_INDEX: Record<SettingsPageId, SearchCard[]> = {
         { key: "settings.glyphs", hint: "settings.glyphsHint" },
         { key: "settings.layout", hint: "settings.layoutHint" },
         { key: "settings.quietToasts", hint: "settings.quietToastsHint" },
+        { key: "settings.hiddenNotices", hint: "settings.hiddenNoticesHint" },
         { key: "tile.look.order", hint: "tile.look.orderHint" },
       ],
     },

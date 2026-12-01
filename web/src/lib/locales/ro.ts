@@ -386,6 +386,9 @@ const ro: Partial<Translations> = {
   "settings.rainbowPaletteReset": "Resetează paleta de culori",
   "settings.quietToasts": "Notificări discrete",
   "settings.quietToastsHint": "Ascunde mesajele pop-up de succes, cum ar fi confirmările de salvare și copiere. Erorile și orice altceva care necesită atenția ta sunt afișate în continuare.",
+  "settings.hiddenNotices": "Avertismente ascunse",
+  "settings.hiddenNoticesHint": "Avertismentele pe care le închizi cu X rămân ascunse în acest browser până când le afișezi din nou de aici.",
+  "settings.hiddenNoticesShow": "Afișează din nou",
 
   // Dashboard stat cards
   "dashboard.statContainers": "Containere",

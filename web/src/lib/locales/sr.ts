@@ -1335,6 +1335,9 @@ const sr: Partial<Translations> = {
   "settings.rainbowPaletteReset": "Ресетуј палету боја",
   "settings.quietToasts": "Тиха обавештења",
   "settings.quietToastsHint": "Сакрива искачуће поруке о успеху, попут потврда чувања и копирања. Грешке, и све друго што захтева пажњу, и даље се приказују.",
+  "settings.hiddenNotices": "Скривене напомене",
+  "settings.hiddenNoticesHint": "Напомене затворене крстићем остају скривене у овом прегледачу док их овде поново не прикажете.",
+  "settings.hiddenNoticesShow": "Прикажи поново",
 
   // Dashboard stat cards
   "dashboard.statContainers": "Контејнери",

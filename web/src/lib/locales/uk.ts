@@ -389,6 +389,9 @@ const uk: Partial<Translations> = {
   "settings.rainbowPaletteReset": "Скинути кольорову палітру",
   "settings.quietToasts": "Тихі сповіщення",
   "settings.quietToastsHint": "Приховує спливні повідомлення про успіх, як-от підтвердження збереження й копіювання. Помилки та все інше, що потребує вашої уваги, як і раніше показуються.",
+  "settings.hiddenNotices": "Приховані підказки",
+  "settings.hiddenNoticesHint": "Підказки, закриті хрестиком, залишаються прихованими в цьому браузері, доки ви знову не покажете їх тут.",
+  "settings.hiddenNoticesShow": "Показати знову",
 
   // Dashboard stat cards
   "dashboard.statContainers": "Контейнери",

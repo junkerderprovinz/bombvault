@@ -1337,6 +1337,9 @@ const ca: Partial<Translations> = {
   "settings.rainbowPaletteReset": "Restableix la paleta de colors",
   "settings.quietToasts": "Notificacions discretes",
   "settings.quietToastsHint": "Amaga els avisos emergents d'èxit, com les confirmacions de desat i còpia. Els errors, i qualsevol altra cosa que necessiti la teva atenció, es continuen mostrant.",
+  "settings.hiddenNotices": "Avisos amagats",
+  "settings.hiddenNoticesHint": "Els avisos que tanques amb la creu queden amagats en aquest navegador fins que els tornis a mostrar aquí.",
+  "settings.hiddenNoticesShow": "Torna a mostrar",
 
   // Dashboard stat cards
   "dashboard.statContainers": "Contenidors",

@@ -93,3 +93,42 @@ it("shows where the browser refuses storage, goes away for now and comes back af
   show((Notice) => <Notice dismissKey="test">Open to everyone</Notice>);
   expect(screen.getByText("Open to everyone")).toBeTruthy();
 });
+
+it("comes back on screen with every other dismissed notice when they are restored", async () => {
+  const show = await load();
+  const { dismissedNoticeCount, restoreNotices } = await import("../lib/notice");
+  localStorage.setItem("bv-theme", "dark");
+  show((Notice) => (
+    <>
+      <Notice dismissKey="api">Tokens are open</Notice>
+      <Notice dismissKey="mcp">Keys are open</Notice>
+    </>
+  ));
+  dismiss("Tokens are open");
+  dismiss("Keys are open");
+  expect(screen.queryAllByRole("note")).toHaveLength(0);
+  expect(dismissedNoticeCount()).toBe(2);
+
+  act(() => restoreNotices());
+  expect(screen.getByText("Tokens are open")).toBeTruthy();
+  expect(screen.getByText("Keys are open")).toBeTruthy();
+  expect(dismissedNoticeCount()).toBe(0);
+  expect(Object.keys(localStorage)).toEqual(["bv-theme"]);
+});
+
+it("restores a notice the browser refused to store", async () => {
+  const write = Storage.prototype.setItem;
+  vi.spyOn(Storage.prototype, "setItem").mockImplementation(function (this: Storage, key: string, value: string) {
+    if (key.startsWith("bv-notice-")) throw new DOMException("refused", "SecurityError");
+    write.call(this, key, value);
+  });
+  const show = await load();
+  const { dismissedNoticeCount, restoreNotices } = await import("../lib/notice");
+  show((Notice) => <Notice dismissKey="test">Open to everyone</Notice>);
+  dismiss("Open to everyone");
+  expect(dismissedNoticeCount()).toBe(1);
+
+  act(() => restoreNotices());
+  expect(screen.getByText("Open to everyone")).toBeTruthy();
+  expect(dismissedNoticeCount()).toBe(0);
+});

@@ -1335,6 +1335,9 @@ const sl: Partial<Translations> = {
   "settings.rainbowPaletteReset": "Ponastavi barvno paleto",
   "settings.quietToasts": "Tiha obvestila",
   "settings.quietToastsHint": "Skrije pojavna sporočila o uspehu, kot so potrditve shranjevanja in kopiranja. Napake in vse drugo, kar zahteva pozornost, se še vedno prikažejo.",
+  "settings.hiddenNotices": "Skrita opozorila",
+  "settings.hiddenNoticesHint": "Opozorila, zaprta s križcem, ostanejo v tem brskalniku skrita, dokler jih tukaj znova ne prikažete.",
+  "settings.hiddenNoticesShow": "Prikaži znova",
 
   // Dashboard stat cards
   "dashboard.statContainers": "Vsebniki",

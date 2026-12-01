@@ -389,6 +389,9 @@ const ar: Partial<Translations> = {
   "settings.rainbowPaletteReset": "إعادة تعيين لوحة الألوان",
   "settings.quietToasts": "إشعارات هادئة",
   "settings.quietToastsHint": "يُخفي الرسائل المنبثقة عند النجاح، مثل تأكيدات الحفظ والنسخ. الأخطاء وأي شيء آخر يحتاج إلى انتباه سيظل يظهر.",
+  "settings.hiddenNotices": "التنبيهات المخفية",
+  "settings.hiddenNoticesHint": "التنبيهات التي أُغلقت بزر الإغلاق تبقى مخفية في هذا المتصفح حتى تُعرض هنا من جديد.",
+  "settings.hiddenNoticesShow": "إظهارها من جديد",
 
   // Dashboard stat cards
   "dashboard.statContainers": "Containers",

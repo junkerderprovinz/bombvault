@@ -1337,6 +1337,9 @@ const is: Partial<Translations> = {
   "settings.rainbowPaletteReset": "Endurstilla litaspjald",
   "settings.quietToasts": "Hljóðlátar tilkynningar",
   "settings.quietToastsHint": "Felur sprettiglugga um árangur, eins og staðfestingar á vistun og afritun. Villur, og allt annað sem þarfnast athygli þinnar, eru áfram sýnd.",
+  "settings.hiddenNotices": "Faldar ábendingar",
+  "settings.hiddenNoticesHint": "Ábendingar sem þú lokar með krossinum haldast faldar í þessum vafra þar til þú sýnir þær aftur hér.",
+  "settings.hiddenNoticesShow": "Sýna aftur",
 
   // Dashboard stat cards
   "dashboard.statContainers": "Gámar",

@@ -389,6 +389,9 @@ const hu: Partial<Translations> = {
   "settings.rainbowPaletteReset": "Színpaletta visszaállítása",
   "settings.quietToasts": "Csendes értesítések",
   "settings.quietToastsHint": "Elrejti a sikeres műveletekről szóló felugró üzeneteket, például a mentési és másolási visszaigazolásokat. A hibák és minden más, ami figyelmet igényel, továbbra is megjelenik.",
+  "settings.hiddenNotices": "Elrejtett figyelmeztetések",
+  "settings.hiddenNoticesHint": "Az X-szel bezárt figyelmeztetések ebben a böngészőben rejtve maradnak. Itt újra megjeleníthetők.",
+  "settings.hiddenNoticesShow": "Újbóli megjelenítés",
 
   // Dashboard stat cards
   "dashboard.statContainers": "Konténerek",

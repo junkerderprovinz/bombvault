@@ -389,6 +389,9 @@ const zh: Partial<Translations> = {
   "settings.rainbowPaletteReset": "重置调色板",
   "settings.quietToasts": "安静的通知",
   "settings.quietToastsHint": "隐藏保存和复制确认等成功弹出提示。错误以及其他需要你注意的内容仍会显示。",
+  "settings.hiddenNotices": "已隐藏的提示",
+  "settings.hiddenNoticesHint": "用叉号关闭的提示会在此浏览器中保持隐藏，直到你在这里重新显示它们。",
+  "settings.hiddenNoticesShow": "重新显示",
 
   // Dashboard stat cards
   "dashboard.statContainers": "容器",

@@ -1337,6 +1337,9 @@ const hr: Partial<Translations> = {
   "settings.rainbowPaletteReset": "Vrati paletu boja na zadano",
   "settings.quietToasts": "Tihe obavijesti",
   "settings.quietToastsHint": "Skriva skočne poruke o uspjehu, poput potvrda spremanja i kopiranja. Greške, i sve ostalo što zahtijeva vašu pozornost, i dalje se prikazuju.",
+  "settings.hiddenNotices": "Skrivene napomene",
+  "settings.hiddenNoticesHint": "Napomene zatvorene križićem ostaju skrivene u ovom pregledniku dok ih ovdje ponovno ne prikažete.",
+  "settings.hiddenNoticesShow": "Prikaži ponovno",
 
   // Dashboard stat cards
   "dashboard.statContainers": "Kontejneri",

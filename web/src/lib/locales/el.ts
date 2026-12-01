@@ -389,6 +389,9 @@ const el: Partial<Translations> = {
   "settings.rainbowPaletteReset": "Επαναφορά χρωματικής παλέτας",
   "settings.quietToasts": "Σιωπηλές ειδοποιήσεις",
   "settings.quietToastsHint": "Αποκρύπτει τα αναδυόμενα μηνύματα επιτυχίας, όπως επιβεβαιώσεις αποθήκευσης και αντιγραφής. Σφάλματα και οτιδήποτε άλλο χρειάζεται την προσοχή σας εξακολουθούν να εμφανίζονται.",
+  "settings.hiddenNotices": "Κρυμμένες υποδείξεις",
+  "settings.hiddenNoticesHint": "Οι υποδείξεις που κλείνετε με το Χ μένουν κρυμμένες σε αυτό το πρόγραμμα περιήγησης μέχρι να τις εμφανίσετε ξανά εδώ.",
+  "settings.hiddenNoticesShow": "Εμφάνιση ξανά",
 
   // Dashboard stat cards
   "dashboard.statContainers": "Containers",

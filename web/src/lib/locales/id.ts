@@ -1337,6 +1337,9 @@ const id: Partial<Translations> = {
   "settings.rainbowPaletteReset": "Reset palet warna",
   "settings.quietToasts": "Notifikasi senyap",
   "settings.quietToastsHint": "Menyembunyikan pesan pop-up keberhasilan seperti konfirmasi simpan dan salin. Kesalahan, dan hal lain yang membutuhkan perhatian Anda, tetap ditampilkan.",
+  "settings.hiddenNotices": "Pemberitahuan tersembunyi",
+  "settings.hiddenNoticesHint": "Pemberitahuan yang Anda tutup dengan tanda silang tetap tersembunyi di browser ini sampai Anda menampilkannya lagi di sini.",
+  "settings.hiddenNoticesShow": "Tampilkan lagi",
 
   // Dashboard stat cards
   "dashboard.statContainers": "Container",

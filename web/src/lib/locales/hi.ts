@@ -1337,6 +1337,9 @@ const hi: Partial<Translations> = {
   "settings.rainbowPaletteReset": "कलर पैलेट रीसेट करें",
   "settings.quietToasts": "शांत सूचनाएँ",
   "settings.quietToastsHint": "सहेजने और कॉपी करने की पुष्टि जैसे सफलता वाले पॉप-अप संदेश छिपाता है। त्रुटियाँ, और आपका ध्यान चाहने वाली हर चीज़, फिर भी दिखती रहती हैं।",
+  "settings.hiddenNotices": "छिपे हुए नोटिस",
+  "settings.hiddenNoticesHint": "क्रॉस से बंद किए गए नोटिस इस ब्राउज़र में तब तक छिपे रहते हैं, जब तक आप उन्हें यहाँ से फिर से नहीं दिखाते।",
+  "settings.hiddenNoticesShow": "फिर से दिखाएँ",
 
   // Dashboard stat cards
   "dashboard.statContainers": "कंटेनर",

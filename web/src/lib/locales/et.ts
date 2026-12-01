@@ -1337,6 +1337,9 @@ const et: Partial<Translations> = {
   "settings.rainbowPaletteReset": "Lähtesta värvipalett",
   "settings.quietToasts": "Vaiksed teavitused",
   "settings.quietToastsHint": "Peidab õnnestumise hüpikteated, nagu salvestamise ja kopeerimise kinnitused. Vead ja kõik muu, mis vajab sinu tähelepanu, kuvatakse jätkuvalt.",
+  "settings.hiddenNotices": "Peidetud märkused",
+  "settings.hiddenNoticesHint": "Ristiga suletud märkused jäävad selles brauseris peidetuks, kuni need siin uuesti nähtavale tood.",
+  "settings.hiddenNoticesShow": "Näita uuesti",
 
   // Dashboard stat cards
   "dashboard.statContainers": "Konteinerid",

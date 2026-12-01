@@ -389,6 +389,9 @@ const sv: Partial<Translations> = {
   "settings.rainbowPaletteReset": "Återställ färgpalett",
   "settings.quietToasts": "Tysta aviseringar",
   "settings.quietToastsHint": "Döljer popup-meddelanden om att något lyckades, som bekräftelser för sparande och kopiering. Fel och allt annat som kräver din uppmärksamhet visas fortfarande.",
+  "settings.hiddenNotices": "Dolda meddelanden",
+  "settings.hiddenNoticesHint": "Meddelanden som du stänger med krysset förblir dolda i den här webbläsaren tills du visar dem igen här.",
+  "settings.hiddenNoticesShow": "Visa igen",
 
   // Dashboard stat cards
   "dashboard.statContainers": "Containers",

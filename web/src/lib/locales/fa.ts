@@ -1337,6 +1337,9 @@ const fa: Partial<Translations> = {
   "settings.rainbowPaletteReset": "بازنشانی پالت رنگ",
   "settings.quietToasts": "اعلان‌های بی‌صدا",
   "settings.quietToastsHint": "پیام‌های بازشوی موفقیت، مانند تأیید ذخیره و کپی، را پنهان می‌کند. خطاها و هر چیز دیگری که نیاز به توجهت دارد، همچنان نمایش داده می‌شوند.",
+  "settings.hiddenNotices": "هشدارهای پنهان",
+  "settings.hiddenNoticesHint": "هشدارهایی که با ضربدر می‌بندی، در این مرورگر پنهان می‌مانند تا وقتی که اینجا دوباره نمایششان بدهی.",
+  "settings.hiddenNoticesShow": "نمایش دوباره",
 
   // Dashboard stat cards
   "dashboard.statContainers": "کانتینرها",

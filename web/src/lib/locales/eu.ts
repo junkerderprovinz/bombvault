@@ -1337,6 +1337,9 @@ const eu: Partial<Translations> = {
   "settings.rainbowPaletteReset": "Berrezarri kolore-paleta",
   "settings.quietToasts": "Jakinarazpen isilak",
   "settings.quietToastsHint": "Arrakasta-mezu gainerakorrak ezkutatzen ditu, gorde eta kopiatze-baieztapenak bezala. Erroreak, eta zure arreta behar duen beste edozer, erakusten jarraitzen dute.",
+  "settings.hiddenNotices": "Ezkutatutako oharrak",
+  "settings.hiddenNoticesHint": "Gurutzearekin ixten dituzun oharrak ezkutuan geratzen dira nabigatzaile honetan, hemen berriro erakutsi arte.",
+  "settings.hiddenNoticesShow": "Erakutsi berriro",
 
   // Dashboard stat cards
   "dashboard.statContainers": "Edukiontziak",

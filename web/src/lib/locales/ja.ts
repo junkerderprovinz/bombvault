@@ -389,6 +389,9 @@ const ja: Partial<Translations> = {
   "settings.rainbowPaletteReset": "カラーパレットをリセット",
   "settings.quietToasts": "控えめな通知",
   "settings.quietToastsHint": "保存やコピーの完了など、成功を知らせるポップアップを表示しません。エラーや注意が必要な内容は引き続き表示されます。",
+  "settings.hiddenNotices": "非表示にしたお知らせ",
+  "settings.hiddenNoticesHint": "×で閉じたお知らせは、ここで再表示するまでこのブラウザーでは表示されません。",
+  "settings.hiddenNoticesShow": "再表示",
 
   // Dashboard stat cards
   "dashboard.statContainers": "コンテナ",

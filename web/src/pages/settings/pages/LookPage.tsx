@@ -23,6 +23,7 @@ import {
   IconRefresh,
 } from "../../../components/glyphs";
 import { Rows, SettingRow } from "../../../components/storage/rows";
+import { restoreNotices, useDismissedNoticeCount } from "../../../lib/notice";
 import { useToast } from "../../../lib/toast";
 import { SETTINGS_PAGES, orderPages, useSettingsOrder, writeOrder } from "../settingsPages";
 import {
@@ -133,6 +134,7 @@ export function LookPage() {
   const { quiet, setQuiet } = useToast();
   const order = useSettingsOrder();
   const orderIsDefault = orderPages(order).every((p, i) => p.id === SETTINGS_PAGES[i].id);
+  const hiddenNotices = useDismissedNoticeCount();
 
   const [shape, setShapeLocal] = useState<Shape>(() => getShape());
   // The hidden leaf follows the storm below: found and counted in this
@@ -317,6 +319,14 @@ export function LookPage() {
               onChange={setQuiet}
             />
           </div>
+          <SettingRow label={t("settings.hiddenNotices")} hint={t("settings.hiddenNoticesHint")}>
+            <Button
+              label={t("settings.hiddenNoticesShow")}
+              labelKey="settings.hiddenNoticesShow"
+              disabled={hiddenNotices === 0}
+              onClick={restoreNotices}
+            />
+          </SettingRow>
           <SettingRow
             label={t("tile.look.order")}
             hint={t("tile.look.orderHint")}

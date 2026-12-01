@@ -389,6 +389,9 @@ const fi: Partial<Translations> = {
   "settings.rainbowPaletteReset": "Palauta väripaletti",
   "settings.quietToasts": "Hiljaiset ilmoitukset",
   "settings.quietToastsHint": "Piilottaa onnistumisesta kertovat ponnahdusviestit, kuten tallennus- ja kopiointivahvistukset. Virheet ja kaikki muu huomiotasi vaativa näytetään edelleen.",
+  "settings.hiddenNotices": "Piilotetut huomautukset",
+  "settings.hiddenNoticesHint": "Ristillä suljetut huomautukset pysyvät piilossa tässä selaimessa, kunnes näytät ne täältä uudelleen.",
+  "settings.hiddenNoticesShow": "Näytä uudelleen",
 
   // Dashboard stat cards
   "dashboard.statContainers": "Kontit",

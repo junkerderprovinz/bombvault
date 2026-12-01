@@ -386,6 +386,9 @@ const pt: Partial<Translations> = {
   "settings.rainbowPaletteReset": "Redefinir a paleta de cores",
   "settings.quietToasts": "Notificações discretas",
   "settings.quietToastsHint": "Oculta as mensagens pop-up de sucesso, como as confirmações de guardar e copiar. Erros e qualquer outra coisa que precise da tua atenção continuam a aparecer.",
+  "settings.hiddenNotices": "Avisos ocultos",
+  "settings.hiddenNoticesHint": "Os avisos que fechas com a cruz ficam ocultos neste navegador até os voltares a mostrar aqui.",
+  "settings.hiddenNoticesShow": "Mostrar de novo",
 
   // Dashboard stat cards
   "dashboard.statContainers": "Containers",

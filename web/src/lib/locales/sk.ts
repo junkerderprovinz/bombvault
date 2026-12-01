@@ -1337,6 +1337,9 @@ const sk: Partial<Translations> = {
   "settings.rainbowPaletteReset": "Obnoviť farebnú paletu",
   "settings.quietToasts": "Tiché oznámenia",
   "settings.quietToastsHint": "Skryje vyskakovacie hlásenia o úspechu, ako sú potvrdenia uloženia a kopírovania. Chyby a všetko ostatné, čo vyžaduje tvoju pozornosť, sa naďalej zobrazujú.",
+  "settings.hiddenNotices": "Skryté upozornenia",
+  "settings.hiddenNoticesHint": "Upozornenia, ktoré zavrieš krížikom, zostanú v tomto prehliadači skryté, kým ich tu znova nezobrazíš.",
+  "settings.hiddenNoticesShow": "Znova zobraziť",
 
   // Dashboard stat cards
   "dashboard.statContainers": "Kontajnery",

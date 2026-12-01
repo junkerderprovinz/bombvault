@@ -1337,6 +1337,9 @@ const lt: Partial<Translations> = {
   "settings.rainbowPaletteReset": "Atkurti spalvų paletę",
   "settings.quietToasts": "Tylūs pranešimai",
   "settings.quietToastsHint": "Slepia iškylančias žinutes apie sėkmę, tokias kaip išsaugojimo ir kopijavimo patvirtinimai. Klaidos ir viskas kita, kam reikia tavo dėmesio, ir toliau rodomi.",
+  "settings.hiddenNotices": "Paslėptos pastabos",
+  "settings.hiddenNoticesHint": "Pastabos, kurias uždarai kryželiu, šioje naršyklėje lieka paslėptos, kol jų čia vėl neparodai.",
+  "settings.hiddenNoticesShow": "Rodyti vėl",
 
   // Dashboard stat cards
   "dashboard.statContainers": "Konteineriai",

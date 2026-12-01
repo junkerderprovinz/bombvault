@@ -386,6 +386,9 @@ const nl: Partial<Translations> = {
   "settings.rainbowPaletteReset": "Kleurenpalet herstellen",
   "settings.quietToasts": "Stille meldingen",
   "settings.quietToastsHint": "Verbergt pop-ups bij succes, zoals bevestigingen van opslaan en kopiëren. Fouten en al het andere dat je aandacht nodig heeft, blijven zichtbaar.",
+  "settings.hiddenNotices": "Verborgen mededelingen",
+  "settings.hiddenNoticesHint": "Mededelingen die je met het kruisje sluit, blijven in deze browser verborgen tot je ze hier weer toont.",
+  "settings.hiddenNoticesShow": "Weer tonen",
 
   // Dashboard stat cards
   "dashboard.statContainers": "Containers",

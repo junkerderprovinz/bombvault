@@ -1547,6 +1547,9 @@ export const en = {
   // failures" undersold that.
   "settings.quietToasts": "Quiet notifications",
   "settings.quietToastsHint": "Hides success notices like save and copy confirmations. Errors, and anything else that needs your attention, still show.",
+  "settings.hiddenNotices": "Hidden notices",
+  "settings.hiddenNoticesHint": "Notices you close with their cross stay hidden in this browser until you show them again here.",
+  "settings.hiddenNoticesShow": "Show again",
 
   // Dashboard stat cards
   "dashboard.statContainers": "Containers",
@@ -7489,6 +7492,9 @@ export const de: Translations = {
   "settings.rainbowPaletteReset": "Farbpalette zurücksetzen",
   "settings.quietToasts": "Leise Benachrichtigungen",
   "settings.quietToastsHint": "Blendet Pop-up-Meldungen bei Erfolg aus, etwa Speicher- und Kopierbestätigungen. Fehler und alles andere, das deine Aufmerksamkeit braucht, werden weiterhin angezeigt.",
+  "settings.hiddenNotices": "Ausgeblendete Hinweise",
+  "settings.hiddenNoticesHint": "Hinweise, die du mit dem Kreuz schließt, bleiben in diesem Browser ausgeblendet, bis du sie hier wieder anzeigst.",
+  "settings.hiddenNoticesShow": "Wieder anzeigen",
 
   // Dashboard stat cards
   "dashboard.statContainers": "Container",

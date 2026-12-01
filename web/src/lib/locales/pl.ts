@@ -386,6 +386,9 @@ const pl: Partial<Translations> = {
   "settings.rainbowPaletteReset": "Resetuj paletę kolorów",
   "settings.quietToasts": "Ciche powiadomienia",
   "settings.quietToastsHint": "Ukrywa wyskakujące komunikaty o powodzeniu, takie jak potwierdzenia zapisu i kopiowania. Błędy i wszystko inne wymagające uwagi nadal się wyświetlają.",
+  "settings.hiddenNotices": "Ukryte komunikaty",
+  "settings.hiddenNoticesHint": "Komunikaty zamknięte krzyżykiem pozostają ukryte w tej przeglądarce, dopóki nie zostaną tu ponownie pokazane.",
+  "settings.hiddenNoticesShow": "Pokaż ponownie",
 
   // Dashboard stat cards
   "dashboard.statContainers": "Containers",

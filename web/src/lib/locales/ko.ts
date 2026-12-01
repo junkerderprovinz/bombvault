@@ -389,6 +389,9 @@ const ko: Partial<Translations> = {
   "settings.rainbowPaletteReset": "색상 팔레트 재설정",
   "settings.quietToasts": "조용한 알림",
   "settings.quietToastsHint": "저장 및 복사 확인 같은 성공 팝업 메시지를 숨깁니다. 오류와 주의가 필요한 항목은 계속 표시됩니다.",
+  "settings.hiddenNotices": "숨긴 안내",
+  "settings.hiddenNoticesHint": "X로 닫은 안내는 여기서 다시 표시할 때까지 이 브라우저에서 숨겨진 상태로 유지됩니다.",
+  "settings.hiddenNoticesShow": "다시 표시",
 
   // Dashboard stat cards
   "dashboard.statContainers": "컨테이너",

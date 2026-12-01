@@ -386,6 +386,9 @@ const no: Partial<Translations> = {
   "settings.rainbowPaletteReset": "Tilbakestill fargepalett",
   "settings.quietToasts": "Stille varsler",
   "settings.quietToastsHint": "Skjuler popup-meldinger om at noe lyktes, som bekreftelser på lagring og kopiering. Feil og alt annet som krever oppmerksomheten din, vises fortsatt.",
+  "settings.hiddenNotices": "Skjulte merknader",
+  "settings.hiddenNoticesHint": "Merknader du lukker med krysset, forblir skjult i denne nettleseren til du viser dem igjen her.",
+  "settings.hiddenNoticesShow": "Vis igjen",
 
   // Dashboard stat cards
   "dashboard.statContainers": "Kontainere",

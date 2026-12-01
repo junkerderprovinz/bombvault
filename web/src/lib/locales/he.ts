@@ -389,6 +389,9 @@ const he: Partial<Translations> = {
   "settings.rainbowPaletteReset": "איפוס לוח הצבעים",
   "settings.quietToasts": "התראות שקטות",
   "settings.quietToastsHint": "מסתיר הודעות קופצות על הצלחה, כמו אישורי שמירה והעתקה. שגיאות וכל דבר אחר שדורש תשומת לב ימשיכו להיות מוצגים.",
+  "settings.hiddenNotices": "הודעות מוסתרות",
+  "settings.hiddenNoticesHint": "הודעות שנסגרו בלחצן הסגירה נשארות מוסתרות בדפדפן הזה עד שמציגים אותן כאן שוב.",
+  "settings.hiddenNoticesShow": "הצגה מחדש",
 
   // Dashboard stat cards
   "dashboard.statContainers": "Containers",

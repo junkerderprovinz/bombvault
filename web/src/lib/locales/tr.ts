@@ -389,6 +389,9 @@ const tr: Partial<Translations> = {
   "settings.rainbowPaletteReset": "Renk paletini sıfırla",
   "settings.quietToasts": "Sessiz bildirimler",
   "settings.quietToastsHint": "Kaydetme ve kopyalama onayları gibi başarılı işlemlerin açılır mesajlarını gizler. Hatalar ve dikkatini gerektiren her şey gösterilmeye devam eder.",
+  "settings.hiddenNotices": "Gizlenen uyarılar",
+  "settings.hiddenNoticesHint": "Çarpıyla kapattığın uyarılar, burada yeniden gösterene kadar bu tarayıcıda gizli kalır.",
+  "settings.hiddenNoticesShow": "Yeniden göster",
 
   // Dashboard stat cards
   "dashboard.statContainers": "Konteynerler",

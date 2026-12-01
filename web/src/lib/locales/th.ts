@@ -389,6 +389,9 @@ const th: Partial<Translations> = {
   "settings.rainbowPaletteReset": "รีเซ็ตจานสี",
   "settings.quietToasts": "การแจ้งเตือนแบบเงียบ",
   "settings.quietToastsHint": "ซ่อนข้อความป๊อปอัปเมื่อทำสำเร็จ เช่น การยืนยันการบันทึกและคัดลอก ข้อผิดพลาดและสิ่งอื่นที่ต้องการความสนใจของคุณจะยังคงแสดงอยู่",
+  "settings.hiddenNotices": "ประกาศที่ซ่อนไว้",
+  "settings.hiddenNoticesHint": "ประกาศที่ปิดด้วยปุ่มกากบาทจะถูกซ่อนไว้ในเบราว์เซอร์นี้ จนกว่าคุณจะแสดงอีกครั้งจากที่นี่",
+  "settings.hiddenNoticesShow": "แสดงอีกครั้ง",
 
   // Dashboard stat cards
   "dashboard.statContainers": "Containers",

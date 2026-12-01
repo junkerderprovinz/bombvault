@@ -1337,6 +1337,9 @@ const bg: Partial<Translations> = {
   "settings.rainbowPaletteReset": "Възстанови цветовата палитра",
   "settings.quietToasts": "Тихи известия",
   "settings.quietToastsHint": "Скрива изскачащите съобщения за успех, като потвърждения за запазване и копиране. Грешките и всичко останало, което изисква внимание, продължават да се показват.",
+  "settings.hiddenNotices": "Скрити бележки",
+  "settings.hiddenNoticesHint": "Бележките, затворени с кръстчето, остават скрити в този браузър, докато не бъдат показани отново оттук.",
+  "settings.hiddenNoticesShow": "Покажи отново",
 
   // Dashboard stat cards
   "dashboard.statContainers": "Контейнери",

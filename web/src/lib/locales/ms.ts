@@ -1337,6 +1337,9 @@ const ms: Partial<Translations> = {
   "settings.rainbowPaletteReset": "Set semula palet warna",
   "settings.quietToasts": "Pemberitahuan senyap",
   "settings.quietToastsHint": "Menyembunyikan mesej timbul kejayaan seperti pengesahan simpan dan salin. Ralat, dan segala yang memerlukan perhatian anda, terus dipaparkan.",
+  "settings.hiddenNotices": "Notis tersembunyi",
+  "settings.hiddenNoticesHint": "Notis yang anda tutup dengan tanda pangkah kekal tersembunyi dalam pelayar ini sehingga anda memaparkannya semula di sini.",
+  "settings.hiddenNoticesShow": "Papar semula",
 
   // Dashboard stat cards
   "dashboard.statContainers": "Bekas",

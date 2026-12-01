@@ -389,6 +389,9 @@ const cs: Partial<Translations> = {
   "settings.rainbowPaletteReset": "Obnovit barevnou paletu",
   "settings.quietToasts": "Tichá oznámení",
   "settings.quietToastsHint": "Skrývá vyskakovací hlášení o úspěchu, jako potvrzení uložení a kopírování. Chyby a vše ostatní, co vyžaduje pozornost, se stále zobrazí.",
+  "settings.hiddenNotices": "Skrytá upozornění",
+  "settings.hiddenNoticesHint": "Upozornění zavřená křížkem zůstanou v tomto prohlížeči skrytá, dokud se tady znovu nezobrazí.",
+  "settings.hiddenNoticesShow": "Znovu zobrazit",
 
   // Dashboard stat cards
   "dashboard.statContainers": "Kontejnery",

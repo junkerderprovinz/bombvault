@@ -1337,6 +1337,9 @@ const lv: Partial<Translations> = {
   "settings.rainbowPaletteReset": "Atiestatīt krāsu paleti",
   "settings.quietToasts": "Klusi paziņojumi",
   "settings.quietToastsHint": "Slēpj uznirstošos veiksmes ziņojumus, piemēram, saglabāšanas un kopēšanas apstiprinājumus. Kļūdas un viss cits, kam nepieciešama jūsu uzmanība, joprojām tiek rādīts.",
+  "settings.hiddenNotices": "Paslēptās piezīmes",
+  "settings.hiddenNoticesHint": "Ar krustiņu aizvērtās piezīmes šajā pārlūkā paliek paslēptas, līdz tās šeit atkal parādāt.",
+  "settings.hiddenNoticesShow": "Rādīt atkal",
 
   // Dashboard stat cards
   "dashboard.statContainers": "Konteineri",

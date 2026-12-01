@@ -389,6 +389,9 @@ const vi: Partial<Translations> = {
   "settings.rainbowPaletteReset": "Đặt lại bảng màu",
   "settings.quietToasts": "Thông báo im lặng",
   "settings.quietToastsHint": "Ẩn các thông điệp bật lên khi thành công, như xác nhận lưu và sao chép. Lỗi và mọi thứ khác cần sự chú ý của bạn vẫn sẽ hiển thị.",
+  "settings.hiddenNotices": "Lưu ý đã ẩn",
+  "settings.hiddenNoticesHint": "Các lưu ý bạn đóng bằng dấu X sẽ được ẩn trong trình duyệt này cho đến khi bạn hiển thị lại tại đây.",
+  "settings.hiddenNoticesShow": "Hiển thị lại",
 
   // Dashboard stat cards
   "dashboard.statContainers": "Containers",

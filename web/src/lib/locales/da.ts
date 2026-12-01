@@ -389,6 +389,9 @@ const da: Partial<Translations> = {
   "settings.rainbowPaletteReset": "Nulstil farvepalet",
   "settings.quietToasts": "Stille notifikationer",
   "settings.quietToastsHint": "Skjuler pop op-beskeder om succes, som gem- og kopibekræftelser. Fejl og alt andet, der kræver din opmærksomhed, vises stadig.",
+  "settings.hiddenNotices": "Skjulte meddelelser",
+  "settings.hiddenNoticesHint": "Meddelelser, du lukker med krydset, forbliver skjult i denne browser, indtil du viser dem igen her.",
+  "settings.hiddenNoticesShow": "Vis igen",
 
   // Dashboard stat cards
   "dashboard.statContainers": "Containers",
