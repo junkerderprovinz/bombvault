@@ -748,6 +748,9 @@ const he: Partial<Translations> = {
   "export.encrypt.recipientsHint": "נמען אחד בכל שורה: מפתח ציבורי age (age1... או age1pq1...). כדי לפענח מחוץ לשרת נדרש המפתח הפרטי התואם. כשההצפנה מופעלת ואין נמען תקף, הייצוא נכשל במקום לכתוב טקסט גלוי.",
   "export.encrypt.recipientsPlaceholder": "age1qz...",
   "export.encrypt.recipientsRequired": "נדרש לפחות נמען age אחד, אחרת הייצוא המוצפן ייכשל.",
+  "export.encrypt.recipientsInvalid": "כל שורה צריכה מפתח ציבורי age שמתחיל ב-age1 או ב-age1pq1.",
+  "export.encrypt.recipientsMixed": "age לא יכול להצפין בבת אחת למפתחות פוסט-קוונטיים (age1pq1...) ולמפתחות קלאסיים (age1...). יש להשתמש בסוג אחד לכל הנמענים.",
+  "export.encrypt.recipientsTooMany": "age מצפין ל-1024 נמענים לכל היותר.",
   "rclone.save": "שמירת תצורה",
 
   // Integrity (restic check)

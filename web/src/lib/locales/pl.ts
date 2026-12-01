@@ -743,6 +743,9 @@ const pl: Partial<Translations> = {
   "export.encrypt.recipientsHint": "Jeden odbiorca na wiersz. Użyj klucza publicznego age (age1... lub age1pq1...). Do odszyfrowania poza serwerem potrzebny jest pasujący klucz prywatny. Przy włączonym szyfrowaniu i braku prawidłowego odbiorcy eksport kończy się błędem zamiast zapisać tekst jawny.",
   "export.encrypt.recipientsPlaceholder": "age1qz...",
   "export.encrypt.recipientsRequired": "Dodaj co najmniej jednego odbiorcę age, w przeciwnym razie zaszyfrowany eksport się nie powiedzie.",
+  "export.encrypt.recipientsInvalid": "Każdy wiersz musi zawierać klucz publiczny age zaczynający się od age1 lub age1pq1.",
+  "export.encrypt.recipientsMixed": "age nie może szyfrować jednocześnie dla kluczy postkwantowych (age1pq1...) i klasycznych (age1...). Użyj jednego rodzaju dla wszystkich odbiorców.",
+  "export.encrypt.recipientsTooMany": "age szyfruje dla co najwyżej 1024 odbiorców.",
   "rclone.save": "Zapisz konfigurację",
 
   // Integrity (restic check)

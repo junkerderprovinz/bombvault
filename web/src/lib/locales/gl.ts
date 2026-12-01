@@ -1723,6 +1723,9 @@ const gl: Partial<Translations> = {
   "export.encrypt.recipientsHint": "Un destinatario por liña. Usa unha clave pública age (age1... ou age1pq1...). Para descifrar fóra da caixa faise falta a clave privada correspondente. Co cifrado activo e sen destinatario válido, a exportación falla en vez de escribir texto plano.",
   "export.encrypt.recipientsPlaceholder": "age1qz...",
   "export.encrypt.recipientsRequired": "Engade polo menos un destinatario de age, se non a exportación cifrada fallará.",
+  "export.encrypt.recipientsInvalid": "Cada liña precisa unha clave pública age que comece por age1 ou age1pq1.",
+  "export.encrypt.recipientsMixed": "age non pode cifrar á vez para claves poscuánticas (age1pq1...) e claves clásicas (age1...). Usa un só tipo para todos os destinatarios.",
+  "export.encrypt.recipientsTooMany": "age cifra como máximo para 1024 destinatarios.",
 
   // Config self-backup
   "config.settingsTitle": "Configuración da Copia propia",

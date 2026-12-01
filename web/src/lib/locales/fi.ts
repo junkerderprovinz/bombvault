@@ -748,6 +748,9 @@ const fi: Partial<Translations> = {
   "export.encrypt.recipientsHint": "Yksi vastaanottaja riviä kohti. Käytä age-julkista avainta (age1... tai age1pq1...). Vastaava yksityinen avain tarvitaan salauksen purkuun palvelimen ulkopuolella. Jos salaus on päällä eikä kelvollista vastaanottajaa ole, vienti epäonnistuu selkokielisen tekstin kirjoittamisen sijaan.",
   "export.encrypt.recipientsPlaceholder": "age1qz...",
   "export.encrypt.recipientsRequired": "Lisää vähintään yksi age-vastaanottaja, muuten salattu vienti epäonnistuu.",
+  "export.encrypt.recipientsInvalid": "Jokaisella rivillä on oltava age-julkinen avain, joka alkaa merkinnällä age1 tai age1pq1.",
+  "export.encrypt.recipientsMixed": "age ei voi salata samaan aikaan kvanttiturvallisille avaimille (age1pq1...) ja perinteisille avaimille (age1...). Käytä kaikille vastaanottajille samaa tyyppiä.",
+  "export.encrypt.recipientsTooMany": "age salaa enintään 1024 vastaanottajalle.",
   "rclone.save": "Tallenna määritys",
 
   // Integrity (restic check)

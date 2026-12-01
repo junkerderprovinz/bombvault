@@ -1723,6 +1723,9 @@ const eu: Partial<Translations> = {
   "export.encrypt.recipientsHint": "Hartzaile bat lerroko. Erabili age gako publiko bat (age1... edo age1pq1...). Kutxatik kanpo deszifratzeko dagokion gako pribatua behar da. Zifratzea piztuta eta hartzaile baliozkorik gabe, esportazioak huts egingo du testu argia idatzi ordez.",
   "export.encrypt.recipientsPlaceholder": "age1qz...",
   "export.encrypt.recipientsRequired": "Gehitu gutxienez age hartzaile bat, bestela esportazio zifratuak huts egingo du.",
+  "export.encrypt.recipientsInvalid": "Lerro bakoitzak age1 edo age1pq1 testuarekin hasten den age gako publiko bat behar du.",
+  "export.encrypt.recipientsMixed": "age-k ezin du aldi berean zifratu gako postkuantikoentzat (age1pq1...) eta gako klasikoentzat (age1...). Erabili mota bakarra hartzaile guztientzat.",
+  "export.encrypt.recipientsTooMany": "age-k gehienez 1024 hartzailerentzat zifratzen du.",
 
   // Config self-backup
   "config.settingsTitle": "Ezarpenen babeskopiaren ezarpenak",

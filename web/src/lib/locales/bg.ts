@@ -1723,6 +1723,9 @@ const bg: Partial<Translations> = {
   "export.encrypt.recipientsHint": "По един получател на ред. Използвай публичен ключ age (age1... или age1pq1...). За декриптиране извън кутията е нужен съответният частен ключ. При включено криптиране и без валиден получател, експортът се проваля вместо да записва чист текст.",
   "export.encrypt.recipientsPlaceholder": "age1qz...",
   "export.encrypt.recipientsRequired": "Добави поне един age получател, иначе криптираният експорт ще се провали.",
+  "export.encrypt.recipientsInvalid": "Всеки ред трябва да съдържа публичен ключ age, който започва с age1 или age1pq1.",
+  "export.encrypt.recipientsMixed": "age не може да криптира едновременно за постквантови ключове (age1pq1...) и класически ключове (age1...). Използвай един вид за всички получатели.",
+  "export.encrypt.recipientsTooMany": "age криптира за най-много 1024 получатели.",
 
   // Config self-backup
   "config.settingsTitle": "Опции за архива на настройките",

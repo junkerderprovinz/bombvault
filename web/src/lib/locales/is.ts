@@ -1723,6 +1723,9 @@ const is: Partial<Translations> = {
   "export.encrypt.recipientsHint": "Einn viðtakandi á línu. Notaðu opinberan age-lykil (age1... eða age1pq1...). Til að afkóða utan vélarinnar þarf samsvarandi einkalykil. Ef dulkóðun er virk og enginn gildur viðtakandi til staðar, mistekst útflutningurinn frekar en að skrifa ódulkóðaðan texta.",
   "export.encrypt.recipientsPlaceholder": "age1qz...",
   "export.encrypt.recipientsRequired": "Bættu við að minnsta kosti einum age-viðtakanda, annars mun dulkóðaði útflutningurinn mistakast.",
+  "export.encrypt.recipientsInvalid": "Hver lína þarf opinberan age-lykil sem byrjar á age1 eða age1pq1.",
+  "export.encrypt.recipientsMixed": "age getur ekki dulkóðað samtímis fyrir eftirskammtalykla (age1pq1...) og hefðbundna lykla (age1...). Notaðu eina tegund fyrir alla viðtakendur.",
+  "export.encrypt.recipientsTooMany": "age dulkóðar fyrir í mesta lagi 1024 viðtakendur.",
 
   // Config self-backup
   "config.settingsTitle": "Stillingar Sjálfvirkrar afritunar",

@@ -1723,6 +1723,9 @@ const ca: Partial<Translations> = {
   "export.encrypt.recipientsHint": "Un destinatari per línia. Fes servir una clau pública age (age1... o age1pq1...). Per desxifrar fora de la caixa cal la clau privada corresponent. Amb el xifratge actiu i sense destinatari vàlid, l'exportació falla en comptes d'escriure text pla.",
   "export.encrypt.recipientsPlaceholder": "age1qz...",
   "export.encrypt.recipientsRequired": "Afegeix almenys un destinatari d'age, altrament l'exportació xifrada fallarà.",
+  "export.encrypt.recipientsInvalid": "Cada línia necessita una clau pública age que comenci per age1 o age1pq1.",
+  "export.encrypt.recipientsMixed": "age no pot xifrar alhora per a claus postquàntiques (age1pq1...) i claus clàssiques (age1...). Fes servir un sol tipus per a tots els destinataris.",
+  "export.encrypt.recipientsTooMany": "age xifra com a màxim per a 1024 destinataris.",
 
   // Config self-backup
   "config.settingsTitle": "Configuració de la Còpia pròpia",

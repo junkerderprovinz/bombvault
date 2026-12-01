@@ -1723,6 +1723,9 @@ const hi: Partial<Translations> = {
   "export.encrypt.recipientsHint": "प्रति पंक्ति एक प्राप्तकर्ता। कोई age पब्लिक की (age1... या age1pq1...) उपयोग करें। बॉक्स के बाहर डिक्रिप्ट करने के लिए मिलती-जुलती प्राइवेट की चाहिए। एन्क्रिप्शन चालू होने और कोई मान्य प्राप्तकर्ता न होने पर, एक्सपोर्ट प्लेनटेक्स्ट लिखने के बजाय विफल हो जाता है।",
   "export.encrypt.recipientsPlaceholder": "age1qz...",
   "export.encrypt.recipientsRequired": "कम से कम एक age प्राप्तकर्ता जोड़ें, नहीं तो एन्क्रिप्टेड एक्सपोर्ट विफल हो जाएगा।",
+  "export.encrypt.recipientsInvalid": "हर पंक्ति में age1 या age1pq1 से शुरू होने वाली age पब्लिक की चाहिए।",
+  "export.encrypt.recipientsMixed": "age पोस्ट-क्वांटम की (age1pq1...) और क्लासिक की (age1...) के लिए एक साथ एन्क्रिप्ट नहीं कर सकता। सभी प्राप्तकर्ताओं के लिए एक ही प्रकार उपयोग करें।",
+  "export.encrypt.recipientsTooMany": "age अधिकतम 1024 प्राप्तकर्ताओं के लिए एन्क्रिप्ट करता है।",
 
   // Config self-backup
   "config.settingsTitle": "सेल्फ़-बैकअप सेटिंग्स",

@@ -1723,6 +1723,9 @@ const lv: Partial<Translations> = {
   "export.encrypt.recipientsHint": "Viens saņēmējs vienā rindā. Izmantojiet publisku age atslēgu (age1... vai age1pq1...). Lai atšifrētu ārpus ierīces, nepieciešama atbilstoša privātā atslēga. Ja šifrēšana ir ieslēgta un nav derīga saņēmēja, eksports neizdodas, nevis raksta vienkāršu tekstu.",
   "export.encrypt.recipientsPlaceholder": "age1qz...",
   "export.encrypt.recipientsRequired": "Pievienojiet vismaz vienu age saņēmēju, citādi šifrētais eksports neizdosies.",
+  "export.encrypt.recipientsInvalid": "Katrā rindā jābūt publiskai age atslēgai, kas sākas ar age1 vai age1pq1.",
+  "export.encrypt.recipientsMixed": "age nevar vienlaikus šifrēt pēckvantu atslēgām (age1pq1...) un klasiskām atslēgām (age1...). Izmantojiet vienu veidu visiem saņēmējiem.",
+  "export.encrypt.recipientsTooMany": "age šifrē ne vairāk kā 1024 saņēmējiem.",
 
   // Config self-backup
   "config.settingsTitle": "Pašrezerves iestatījumi",

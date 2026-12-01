@@ -89,6 +89,14 @@ describe("placementErrorText", () => {
     expect(placementErrorText(t, "en", { ok: false, code: "path-absolute" }, "settings.error")).toBe(en["placementCode.pathAbsolute"]);
   });
 
+  it.each([
+    ["age-recipient-invalid", "export.encrypt.recipientsInvalid"],
+    ["age-recipients-mixed", "export.encrypt.recipientsMixed"],
+    ["age-recipients-too-many", "export.encrypt.recipientsTooMany"],
+  ] as const)("words a recipient list refused as %s", (code, key) => {
+    expect(placementErrorText(t, "en", { ok: false, error: "server text", code }, "settings.error")).toBe(en[key]);
+  });
+
   it("falls back to the server's text, then to the given key", () => {
     expect(placementErrorText(t, "en", { ok: false, error: "server text", code: "no-such-code" }, "settings.error")).toBe("server text");
     expect(placementErrorText(t, "en", { ok: false }, "settings.error")).toBe(en["settings.error"]);

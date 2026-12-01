@@ -3,6 +3,8 @@ package api
 import (
 	"encoding/json"
 	"testing"
+
+	"filippo.io/age"
 )
 
 // fileWith returns a valid settings file with mutate applied to it.
@@ -24,6 +26,11 @@ func fileWith(t *testing.T, mutate func(exp *settingsExport)) []byte {
 
 func TestEveryImportProblemCarriesTheCodeThePageWords(t *testing.T) {
 	dst, _ := newPortableHandler(t, appKeyB)
+	classic, _ := age.GenerateX25519Identity()
+	pq, err := age.GenerateHybridIdentity()
+	if err != nil {
+		t.Fatal(err)
+	}
 	for name, c := range map[string]struct {
 		mutate func(exp *settingsExport)
 		want   map[string]any
@@ -55,6 +62,12 @@ func TestEveryImportProblemCarriesTheCodeThePageWords(t *testing.T) {
 		"unknown compression": {
 			func(exp *settingsExport) { exp.Settings.Compression = map[string]string{"containers": "huge"} },
 			map[string]any{"code": "import-setting", "name": "compression"},
+		},
+		"export recipients age cannot seal to": {
+			func(exp *settingsExport) {
+				exp.Settings.ExportAgeRecipients = classic.Recipient().String() + "\n" + pq.Recipient().String()
+			},
+			map[string]any{"code": "import-setting", "name": "exportAgeRecipients"},
 		},
 		"repository on a section's folder": {
 			func(exp *settingsExport) {

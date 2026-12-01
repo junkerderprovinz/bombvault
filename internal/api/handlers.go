@@ -89,6 +89,9 @@ func failEnvelope(err error) map[string]any {
 	if errors.Is(err, errPhonePlainDump) {
 		return codedFailEnvelope(err, codePhonePlainDump)
 	}
+	if code := recipientsCode(err); code != "" {
+		return codedFailEnvelope(err, code)
+	}
 	return map[string]any{"ok": false, "error": scrubError(err)}
 }
 
@@ -3413,7 +3416,14 @@ func (h *Handler) handlePutSettings(w http.ResponseWriter, r *http.Request) {
 			cur.ContainerSnapshots = *v.ContainerSnapshots
 		}
 		cur.ExportEncryptEnabled = v.ExportEncryptEnabled
-		cur.ExportAgeRecipients = strings.TrimSpace(v.ExportAgeRecipients)
+		// Only a changed list is checked: every save sends the whole form, and a
+		// stored list age would refuse must not block the other settings.
+		if recipients := strings.TrimSpace(v.ExportAgeRecipients); recipients != cur.ExportAgeRecipients {
+			if _, err := ageseal.ParseRecipients(recipients); err != nil {
+				return err
+			}
+			cur.ExportAgeRecipients = recipients
+		}
 		cur.ReceiverEnabled = v.ReceiverEnabled
 		cur.RestartHealthWait = v.RestartHealthWait
 		cur.RestartHealthTimeoutSec = clampHealthTimeoutSec(v.RestartHealthTimeoutSec)

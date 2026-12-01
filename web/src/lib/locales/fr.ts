@@ -748,6 +748,9 @@ const fr: Partial<Translations> = {
   "export.encrypt.recipientsHint": "Un destinataire par ligne. Utilisez une clé publique age (age1... ou age1pq1...). La clé privée correspondante est nécessaire pour déchiffrer hors du serveur. Avec le chiffrement activé et aucun destinataire valide, l'export échoue au lieu d'écrire du texte en clair.",
   "export.encrypt.recipientsPlaceholder": "age1qz...",
   "export.encrypt.recipientsRequired": "Ajoutez au moins un destinataire age, sinon l'export chiffré échouera.",
+  "export.encrypt.recipientsInvalid": "Chaque ligne doit contenir une clé publique age commençant par age1 ou age1pq1.",
+  "export.encrypt.recipientsMixed": "age ne peut pas chiffrer à la fois pour des clés post-quantiques (age1pq1...) et des clés classiques (age1...). Utilisez un seul type pour tous les destinataires.",
+  "export.encrypt.recipientsTooMany": "age chiffre pour 1024 destinataires au maximum.",
   "rclone.save": "Enregistrer la config",
 
   // Integrity (restic check)

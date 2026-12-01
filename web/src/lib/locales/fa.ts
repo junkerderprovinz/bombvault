@@ -1723,6 +1723,9 @@ const fa: Partial<Translations> = {
   "export.encrypt.recipientsHint": "یک گیرنده در هر خط. از یک کلید عمومی age (age1... یا age1pq1...) استفاده کن. برای رمزگشایی خارج از دستگاه، کلید خصوصی متناظر لازم است. با روشن بودن رمزنگاری و بدون گیرنده معتبر، خروجی‌گیری به‌جای نوشتن متن ساده، شکست می‌خورد.",
   "export.encrypt.recipientsPlaceholder": "age1qz...",
   "export.encrypt.recipientsRequired": "دست‌کم یک گیرنده age اضافه کن، وگرنه خروجی‌گیری رمزنگاری‌شده شکست می‌خورد.",
+  "export.encrypt.recipientsInvalid": "هر خط به یک کلید عمومی age نیاز دارد که با age1 یا age1pq1 شروع شود.",
+  "export.encrypt.recipientsMixed": "age نمی‌تواند هم‌زمان برای کلیدهای پساکوانتومی (age1pq1...) و کلیدهای کلاسیک (age1...) رمزنگاری کند. برای همه گیرنده‌ها از یک نوع استفاده کن.",
+  "export.encrypt.recipientsTooMany": "age حداکثر برای 1024 گیرنده رمزنگاری می‌کند.",
 
   // Config self-backup
   "config.settingsTitle": "تنظیمات پشتیبان‌گیری خودکار",

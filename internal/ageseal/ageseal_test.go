@@ -2,9 +2,12 @@ package ageseal
 
 import (
 	"bytes"
+	"errors"
+	"fmt"
 	"io"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"filippo.io/age"
@@ -113,6 +116,55 @@ func TestParseRecipients(t *testing.T) {
 			t.Fatalf("expected 2 recipients, got %d", len(rs))
 		}
 	})
+}
+
+func TestParseRecipientsRefusesWhatAgeCannotSealTo(t *testing.T) {
+	classic, err := age.GenerateX25519Identity()
+	if err != nil {
+		t.Fatal(err)
+	}
+	pq1, err := age.GenerateHybridIdentity()
+	if err != nil {
+		t.Fatal(err)
+	}
+	pq2, err := age.GenerateHybridIdentity()
+	if err != nil {
+		t.Fatal(err)
+	}
+	line := func(n int, r fmt.Stringer) string { return strings.Repeat(r.String()+"\n", n) }
+
+	if rs, err := ParseRecipients(pq1.Recipient().String() + "\n" + pq2.Recipient().String()); err != nil || len(rs) != 2 {
+		t.Fatalf("two post-quantum keys: %d recipients, %v", len(rs), err)
+	}
+	if rs, err := ParseRecipients(line(1024, classic.Recipient())); err != nil || len(rs) != 1024 {
+		t.Fatalf("1024 keys: %d recipients, %v", len(rs), err)
+	}
+	for _, c := range []struct {
+		name, list string
+		want       error
+	}{
+		{"a classic and a post-quantum key", classic.Recipient().String() + "\n" + pq1.Recipient().String(), ErrMixedRecipients},
+		{"1025 keys", line(1025, classic.Recipient()), ErrTooManyRecipients},
+		{"something else", "garbage", ErrInvalidRecipient},
+	} {
+		if _, err := ParseRecipients(c.list); !errors.Is(err, c.want) {
+			t.Errorf("%s: %v, want %v", c.name, err, c.want)
+		}
+	}
+}
+
+func TestParseRecipientsKeepsAPastedSecretKeyOutOfItsError(t *testing.T) {
+	id, err := age.GenerateHybridIdentity()
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = ParseRecipients(id.Recipient().String() + "\n" + id.String())
+	if !errors.Is(err, ErrInvalidRecipient) {
+		t.Fatalf("a secret key among the recipients: %v, want %v", err, ErrInvalidRecipient)
+	}
+	if strings.Contains(err.Error(), id.String()) {
+		t.Fatal("the error carries the secret key")
+	}
 }
 
 // TestWrapWriterNoRecipients checks that no recipients is an error rather than

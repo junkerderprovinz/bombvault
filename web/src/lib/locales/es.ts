@@ -748,6 +748,9 @@ const es: Partial<Translations> = {
   "export.encrypt.recipientsHint": "Un destinatario por línea. Usa una clave pública age (age1... o age1pq1...). La clave privada correspondiente es necesaria para descifrar fuera del servidor. Con el cifrado activado y sin un destinatario válido, la exportación falla en lugar de escribir texto plano.",
   "export.encrypt.recipientsPlaceholder": "age1qz...",
   "export.encrypt.recipientsRequired": "Añade al menos un destinatario age, de lo contrario la exportación cifrada fallará.",
+  "export.encrypt.recipientsInvalid": "Cada línea necesita una clave pública age que empiece por age1 o age1pq1.",
+  "export.encrypt.recipientsMixed": "age no puede cifrar a la vez para claves poscuánticas (age1pq1...) y claves clásicas (age1...). Usa un solo tipo para todos los destinatarios.",
+  "export.encrypt.recipientsTooMany": "age cifra como máximo para 1024 destinatarios.",
   "rclone.save": "Guardar configuración",
 
   // Integrity (restic check)

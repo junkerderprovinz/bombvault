@@ -1723,6 +1723,9 @@ const id: Partial<Translations> = {
   "export.encrypt.recipientsHint": "Satu penerima per baris. Gunakan kunci publik age (age1... atau age1pq1...). Kunci privat yang cocok diperlukan untuk mendekripsi di luar box. Dengan enkripsi menyala dan tanpa penerima yang valid, ekspor gagal alih-alih menulis teks biasa.",
   "export.encrypt.recipientsPlaceholder": "age1qz...",
   "export.encrypt.recipientsRequired": "Tambahkan setidaknya satu penerima age, jika tidak ekspor terenkripsi akan gagal.",
+  "export.encrypt.recipientsInvalid": "Setiap baris perlu kunci publik age yang diawali age1 atau age1pq1.",
+  "export.encrypt.recipientsMixed": "age tidak bisa mengenkripsi sekaligus untuk kunci pasca-kuantum (age1pq1...) dan kunci klasik (age1...). Gunakan satu jenis untuk semua penerima.",
+  "export.encrypt.recipientsTooMany": "age mengenkripsi untuk paling banyak 1024 penerima.",
 
   // Config self-backup
   "config.settingsTitle": "Pengaturan Cadangan mandiri",

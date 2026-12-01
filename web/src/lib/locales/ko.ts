@@ -743,6 +743,9 @@ const ko: Partial<Translations> = {
   "export.encrypt.recipientsHint": "한 줄에 수신자 하나. age 공개 키 (age1... 또는 age1pq1...)를 사용하세요. 서버 밖에서 복호화하려면 해당 개인 키가 필요합니다. 암호화가 켜져 있고 유효한 수신자가 없으면 내보내기는 평문을 쓰는 대신 실패합니다.",
   "export.encrypt.recipientsPlaceholder": "age1qz...",
   "export.encrypt.recipientsRequired": "age 수신자를 최소한 하나 추가하세요. 그렇지 않으면 암호화된 내보내기가 실패합니다.",
+  "export.encrypt.recipientsInvalid": "각 줄에는 age1 또는 age1pq1로 시작하는 age 공개 키가 있어야 합니다.",
+  "export.encrypt.recipientsMixed": "age는 양자 내성 키(age1pq1...)와 기존 키(age1...)를 동시에 대상으로 암호화할 수 없습니다. 모든 수신자에 한 종류의 키를 사용하세요.",
+  "export.encrypt.recipientsTooMany": "age는 최대 1024명의 수신자에게만 암호화합니다.",
   "rclone.save": "설정 저장",
 
   "integrity.title": "무결성 및 유지 관리",

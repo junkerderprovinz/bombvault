@@ -746,6 +746,9 @@ const uk: Partial<Translations> = {
   "export.encrypt.recipientsHint": "По одному отримувачу в рядку. Використовуйте публічний ключ age (age1... або age1pq1...). Для розшифрування поза сервером потрібен відповідний приватний ключ. Якщо шифрування увімкнено, але немає дійсного отримувача, експорт завершується помилкою замість запису відкритого тексту.",
   "export.encrypt.recipientsPlaceholder": "age1qz...",
   "export.encrypt.recipientsRequired": "Додайте принаймні одного отримувача age, інакше зашифрований експорт не вдасться.",
+  "export.encrypt.recipientsInvalid": "У кожному рядку потрібен публічний ключ age, що починається з age1 або age1pq1.",
+  "export.encrypt.recipientsMixed": "age не може шифрувати одночасно для постквантових ключів (age1pq1...) і класичних ключів (age1...). Використовуйте один вид ключів для всіх отримувачів.",
+  "export.encrypt.recipientsTooMany": "age шифрує щонайбільше для 1024 отримувачів.",
   "rclone.save": "Зберегти конфігурацію",
 
   // Integrity (restic check)

@@ -1723,6 +1723,9 @@ const sk: Partial<Translations> = {
   "export.encrypt.recipientsHint": "Jeden príjemca na riadok. Použi verejný kľúč age (age1... alebo age1pq1...). Na dešifrovanie mimo boxu je potrebný zodpovedajúci súkromný kľúč. Pri zapnutom šifrovaní a bez platného príjemcu export zlyhá namiesto zápisu obyčajného textu.",
   "export.encrypt.recipientsPlaceholder": "age1qz...",
   "export.encrypt.recipientsRequired": "Pridaj aspoň jedného príjemcu age, inak šifrovaný export zlyhá.",
+  "export.encrypt.recipientsInvalid": "Každý riadok potrebuje verejný kľúč age, ktorý začína age1 alebo age1pq1.",
+  "export.encrypt.recipientsMixed": "age nevie šifrovať naraz pre postkvantové kľúče (age1pq1...) a klasické kľúče (age1...). Použi pre všetkých príjemcov jeden druh.",
+  "export.encrypt.recipientsTooMany": "age šifruje najviac pre 1024 príjemcov.",
 
   // Config self-backup
   "config.settingsTitle": "Nastavenia vlastnej zálohy",

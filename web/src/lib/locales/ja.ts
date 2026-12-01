@@ -743,6 +743,9 @@ const ja: Partial<Translations> = {
   "export.encrypt.recipientsHint": "1 行に 1 つの受信者。age 公開鍵 (age1... または age1pq1...)を使用します。サーバー外で復号するには対応する秘密鍵が必要です。暗号化がオンで有効な受信者がない場合、エクスポートは平文を書き込まずに失敗します。",
   "export.encrypt.recipientsPlaceholder": "age1qz...",
   "export.encrypt.recipientsRequired": "age の受信者を少なくとも 1 つ追加してください。そうしないと暗号化エクスポートは失敗します。",
+  "export.encrypt.recipientsInvalid": "各行には age1 または age1pq1 で始まる age 公開鍵が必要です。",
+  "export.encrypt.recipientsMixed": "age はポスト量子鍵 (age1pq1...) と従来の鍵 (age1...) に同時に暗号化できません。すべての受信者に同じ種類の鍵を使ってください。",
+  "export.encrypt.recipientsTooMany": "age が暗号化できる受信者は最大 1024 件です。",
   "rclone.save": "設定を保存",
 
   "integrity.title": "整合性とメンテナンス",

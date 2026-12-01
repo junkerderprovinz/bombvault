@@ -748,6 +748,9 @@ const da: Partial<Translations> = {
   "export.encrypt.recipientsHint": "Én modtager pr. linje. Brug en age-offentlig nøgle (age1... eller age1pq1...). Den tilhørende private nøgle er nødvendig for at dekryptere væk fra serveren. Med kryptering slået til og ingen gyldig modtager fejler eksporten i stedet for at skrive klartekst.",
   "export.encrypt.recipientsPlaceholder": "age1qz...",
   "export.encrypt.recipientsRequired": "Tilføj mindst én age-modtager, ellers fejler den krypterede eksport.",
+  "export.encrypt.recipientsInvalid": "Hver linje skal have en age-offentlig nøgle, der begynder med age1 eller age1pq1.",
+  "export.encrypt.recipientsMixed": "age kan ikke kryptere til post-kvante-nøgler (age1pq1...) og klassiske nøgler (age1...) på én gang. Brug én slags til alle modtagere.",
+  "export.encrypt.recipientsTooMany": "age krypterer til højst 1024 modtagere.",
   "rclone.save": "Gem konfiguration",
 
   // Integrity (restic check)

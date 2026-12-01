@@ -16,12 +16,26 @@ import (
 	"filippo.io/age/armor"
 )
 
+// maxRecipients is the most recipients age writes into the header of a file.
+const maxRecipients = 1024
+
+var (
+	// ErrInvalidRecipient is returned for an entry that is not an age public key.
+	ErrInvalidRecipient = errors.New("not an age public key")
+	// ErrMixedRecipients is returned for post-quantum and classic keys in one
+	// list, which age refuses to seal to together.
+	ErrMixedRecipients = errors.New("post-quantum (age1pq1...) and classic (age1...) recipients cannot be mixed")
+	// ErrTooManyRecipients is returned for a list longer than age seals to.
+	ErrTooManyRecipients = fmt.Errorf("more than %d recipients", maxRecipients)
+)
+
 // ParseRecipients parses age public keys (age1... or age1pq1...) separated by
-// whitespace. A blank string yields no recipients, while a non-blank one without
-// a valid recipient is an error, so a caller that requires encryption never goes
-// on with none.
+// whitespace and refuses a list age would not seal to. A blank string yields no
+// recipients, while a non-blank one without a valid recipient is an error, so a
+// caller that requires encryption never goes on with none.
 func ParseRecipients(s string) ([]age.Recipient, error) {
 	var recipients []age.Recipient
+	postQuantum := 0
 	for _, line := range strings.Split(s, "\n") {
 		// A '#' comment is line-level (matching age's own recipients-file format),
 		// so a whole line beginning with '#' is skipped before tokenizing.
@@ -31,13 +45,25 @@ func ParseRecipients(s string) ([]age.Recipient, error) {
 		for _, tok := range strings.Fields(line) {
 			rs, err := age.ParseRecipients(strings.NewReader(tok)) //nolint:staticcheck // SA1019: installs have age1 X25519 recipients configured
 			if err != nil {
-				return nil, fmt.Errorf("parse age recipient %q: %w", tok, err)
+				// The entry stays out of the error: a secret key pasted here by
+				// mistake would otherwise reach logs and run history.
+				return nil, fmt.Errorf("recipient %d: %w", len(recipients)+1, ErrInvalidRecipient)
+			}
+			for _, r := range rs {
+				if _, ok := r.(*age.HybridRecipient); ok {
+					postQuantum++
+				}
 			}
 			recipients = append(recipients, rs...)
 		}
 	}
-	if strings.TrimSpace(s) != "" && len(recipients) == 0 {
+	switch {
+	case strings.TrimSpace(s) != "" && len(recipients) == 0:
 		return nil, errors.New("no valid age recipients found")
+	case len(recipients) > maxRecipients:
+		return nil, ErrTooManyRecipients
+	case postQuantum > 0 && postQuantum < len(recipients):
+		return nil, ErrMixedRecipients
 	}
 	return recipients, nil
 }

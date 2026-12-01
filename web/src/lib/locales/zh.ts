@@ -743,6 +743,9 @@ const zh: Partial<Translations> = {
   "export.encrypt.recipientsHint": "每行一个收件人。使用 age 公钥 (age1... 或 age1pq1...)。在服务器外解密需要对应的私钥。启用加密但没有有效收件人时，导出会失败而不是写入明文。",
   "export.encrypt.recipientsPlaceholder": "age1qz...",
   "export.encrypt.recipientsRequired": "请至少添加一个 age 收件人，否则加密导出将失败。",
+  "export.encrypt.recipientsInvalid": "每行需要一个以 age1 或 age1pq1 开头的 age 公钥。",
+  "export.encrypt.recipientsMixed": "age 无法同时为后量子密钥 (age1pq1...) 和传统密钥 (age1...) 加密。请对所有收件人使用同一种密钥。",
+  "export.encrypt.recipientsTooMany": "age 最多为 1024 个收件人加密。",
   "rclone.save": "保存配置",
 
   "integrity.title": "完整性与维护",

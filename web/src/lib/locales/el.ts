@@ -748,6 +748,9 @@ const el: Partial<Translations> = {
   "export.encrypt.recipientsHint": "Ένας παραλήπτης ανά γραμμή. Χρησιμοποιήστε ένα δημόσιο κλειδί age (age1... ή age1pq1...). Το αντίστοιχο ιδιωτικό κλειδί χρειάζεται για αποκρυπτογράφηση εκτός διακομιστή. Με την κρυπτογράφηση ενεργή και χωρίς έγκυρο παραλήπτη, η εξαγωγή αποτυγχάνει αντί να γράψει απλό κείμενο.",
   "export.encrypt.recipientsPlaceholder": "age1qz...",
   "export.encrypt.recipientsRequired": "Προσθέστε τουλάχιστον έναν παραλήπτη age, αλλιώς η κρυπτογραφημένη εξαγωγή θα αποτύχει.",
+  "export.encrypt.recipientsInvalid": "Κάθε γραμμή χρειάζεται ένα δημόσιο κλειδί age που αρχίζει με age1 ή age1pq1.",
+  "export.encrypt.recipientsMixed": "Το age δεν μπορεί να κρυπτογραφήσει ταυτόχρονα για μετακβαντικά κλειδιά (age1pq1...) και κλασικά κλειδιά (age1...). Χρησιμοποιήστε ένα είδος για όλους τους παραλήπτες.",
+  "export.encrypt.recipientsTooMany": "Το age κρυπτογραφεί για 1024 παραλήπτες το πολύ.",
   "rclone.save": "Αποθήκευση διαμόρφωσης",
 
   // Integrity (restic check)

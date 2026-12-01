@@ -748,6 +748,9 @@ const sv: Partial<Translations> = {
   "export.encrypt.recipientsHint": "En mottagare per rad. Använd en age-publik nyckel (age1... eller age1pq1...). Motsvarande privat nyckel behövs för att dekryptera utanför servern. Med kryptering på och ingen giltig mottagare misslyckas exporten istället för att skriva klartext.",
   "export.encrypt.recipientsPlaceholder": "age1qz...",
   "export.encrypt.recipientsRequired": "Lägg till minst en age-mottagare, annars misslyckas den krypterade exporten.",
+  "export.encrypt.recipientsInvalid": "Varje rad behöver en age-publik nyckel som börjar med age1 eller age1pq1.",
+  "export.encrypt.recipientsMixed": "age kan inte kryptera till postkvantnycklar (age1pq1...) och klassiska nycklar (age1...) samtidigt. Använd en sort för alla mottagare.",
+  "export.encrypt.recipientsTooMany": "age krypterar till högst 1024 mottagare.",
   "rclone.save": "Spara konfiguration",
 
   // Integrity (restic check)

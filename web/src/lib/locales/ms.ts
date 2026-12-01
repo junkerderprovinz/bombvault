@@ -1723,6 +1723,9 @@ const ms: Partial<Translations> = {
   "export.encrypt.recipientsHint": "Satu penerima setiap baris. Gunakan kunci awam age (age1... atau age1pq1...). Kunci peribadi yang sepadan diperlukan untuk menyahsulit di luar kotak. Dengan penyulitan dihidupkan dan tiada penerima yang sah, eksport gagal dan bukannya menulis teks biasa.",
   "export.encrypt.recipientsPlaceholder": "age1qz...",
   "export.encrypt.recipientsRequired": "Tambah sekurang-kurangnya seorang penerima age, jika tidak eksport tersulit akan gagal.",
+  "export.encrypt.recipientsInvalid": "Setiap baris memerlukan kunci awam age yang bermula dengan age1 atau age1pq1.",
+  "export.encrypt.recipientsMixed": "age tidak boleh menyulitkan serentak untuk kunci pasca-kuantum (age1pq1...) dan kunci klasik (age1...). Gunakan satu jenis untuk semua penerima.",
+  "export.encrypt.recipientsTooMany": "age menyulitkan untuk paling banyak 1024 penerima.",
 
   // Config self-backup
   "config.settingsTitle": "Tetapan Sandaran sendiri",

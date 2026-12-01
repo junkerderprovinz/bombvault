@@ -1986,6 +1986,9 @@ export const en = {
   "export.encrypt.recipientsHint": "One recipient per line. Use an age public key (age1... or age1pq1...). The matching private key is needed to decrypt off-box. With encryption on and no valid recipient, the export fails rather than writing plaintext.",
   "export.encrypt.recipientsPlaceholder": "age1qz...",
   "export.encrypt.recipientsRequired": "Add at least one age recipient, otherwise the encrypted export will fail.",
+  "export.encrypt.recipientsInvalid": "Each line needs an age public key that starts with age1 or age1pq1.",
+  "export.encrypt.recipientsMixed": "age can't seal to post-quantum keys (age1pq1...) and classic keys (age1...) at once. Use one kind for every recipient.",
+  "export.encrypt.recipientsTooMany": "age seals to at most 1024 recipients.",
 
   // Config self-backup (BombVault's own settings). Minimal en/de set for Task 12;
   // the full 24-locale translation lands in Task 14.
@@ -7889,6 +7892,9 @@ export const de: Translations = {
   "export.encrypt.recipientsHint": "Ein Empfänger pro Zeile. Nutze einen age-Public-Key (age1... oder age1pq1...). Zum Entschlüsseln außerhalb des Servers wird der passende private Schlüssel benötigt. Ist die Verschlüsselung aktiv und kein gültiger Empfänger vorhanden, schlägt der Export fehl, statt Klartext zu schreiben.",
   "export.encrypt.recipientsPlaceholder": "age1qz...",
   "export.encrypt.recipientsRequired": "Füge mindestens einen age-Empfänger hinzu, sonst schlägt der verschlüsselte Export fehl.",
+  "export.encrypt.recipientsInvalid": "Jede Zeile braucht einen age-Public-Key, der mit age1 oder age1pq1 beginnt.",
+  "export.encrypt.recipientsMixed": "age versiegelt nicht zugleich für Post-Quanten-Schlüssel (age1pq1...) und klassische Schlüssel (age1...). Nimm für alle Empfänger dieselbe Sorte.",
+  "export.encrypt.recipientsTooMany": "age versiegelt für höchstens 1024 Empfänger.",
 
   // Config-Selbstbackup (BombVaults eigene Einstellungen). Minimaler en/de-Satz
   // für Task 12; die vollständige 24-Sprachen-Übersetzung folgt in Task 14.

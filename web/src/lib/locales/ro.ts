@@ -745,6 +745,9 @@ const ro: Partial<Translations> = {
   "export.encrypt.recipientsHint": "Un destinatar pe linie. Folosește o cheie publică age (age1... sau age1pq1...). Cheia privată corespunzătoare este necesară pentru decriptare în afara serverului. Cu criptarea activată și fără un destinatar valid, exportul eșuează în loc să scrie text în clar.",
   "export.encrypt.recipientsPlaceholder": "age1qz...",
   "export.encrypt.recipientsRequired": "Adaugă cel puțin un destinatar age, altfel exportul criptat va eșua.",
+  "export.encrypt.recipientsInvalid": "Fiecare linie are nevoie de o cheie publică age care începe cu age1 sau age1pq1.",
+  "export.encrypt.recipientsMixed": "age nu poate cripta simultan pentru chei post-cuantice (age1pq1...) și chei clasice (age1...). Folosește un singur tip pentru toți destinatarii.",
+  "export.encrypt.recipientsTooMany": "age criptează pentru cel mult 1024 de destinatari.",
   "rclone.save": "Salvează configurația",
 
   // Integrity (restic check)

@@ -748,6 +748,9 @@ const tr: Partial<Translations> = {
   "export.encrypt.recipientsHint": "Her satıra bir alıcı. Bir age genel anahtarı (age1... veya age1pq1...) kullan. Sunucu dışında şifre çözmek için eşleşen özel anahtar gerekir. Şifreleme açıkken ve geçerli alıcı yoksa, dışa aktarma düz metin yazmak yerine başarısız olur.",
   "export.encrypt.recipientsPlaceholder": "age1qz...",
   "export.encrypt.recipientsRequired": "En az bir age alıcısı ekle, aksi halde şifreli dışa aktarma başarısız olur.",
+  "export.encrypt.recipientsInvalid": "Her satırda age1 veya age1pq1 ile başlayan bir age genel anahtarı olmalı.",
+  "export.encrypt.recipientsMixed": "age, kuantum sonrası anahtarlar (age1pq1...) ve klasik anahtarlar (age1...) için aynı anda şifreleyemez. Tüm alıcılar için tek bir tür kullan.",
+  "export.encrypt.recipientsTooMany": "age en fazla 1024 alıcı için şifreler.",
   "rclone.save": "Yapılandırmayı kaydet",
 
   // Integrity (restic check)

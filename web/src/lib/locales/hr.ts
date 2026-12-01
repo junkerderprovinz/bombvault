@@ -1723,6 +1723,9 @@ const hr: Partial<Translations> = {
   "export.encrypt.recipientsHint": "Jedan primatelj po retku. Koristite javni age ključ (age1... ili age1pq1...). Za dešifriranje izvan uređaja potreban je odgovarajući privatni ključ. Uz uključenu enkripciju i bez valjanog primatelja, izvoz ne uspijeva umjesto da zapiše čisti tekst.",
   "export.encrypt.recipientsPlaceholder": "age1qz...",
   "export.encrypt.recipientsRequired": "Dodajte barem jednog age primatelja, inače će šifrirani izvoz ne uspjeti.",
+  "export.encrypt.recipientsInvalid": "Svaki redak treba javni age ključ koji počinje s age1 ili age1pq1.",
+  "export.encrypt.recipientsMixed": "age ne može istodobno šifrirati za postkvantne ključeve (age1pq1...) i klasične ključeve (age1...). Koristite jednu vrstu za sve primatelje.",
+  "export.encrypt.recipientsTooMany": "age šifrira za najviše 1024 primatelja.",
 
   // Config self-backup
   "config.settingsTitle": "Postavke samostalne sigurnosne kopije",

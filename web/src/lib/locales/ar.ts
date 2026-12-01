@@ -748,6 +748,9 @@ const ar: Partial<Translations> = {
   "export.encrypt.recipientsHint": "مستلم واحد لكل سطر: مفتاح age العام (age1... أو age1pq1...). المفتاح الخاص المطابق مطلوب لفك التشفير خارج الخادم. مع تفعيل التشفير وعدم وجود مستلم صالح، يفشل التصدير بدلًا من كتابة نص عادي.",
   "export.encrypt.recipientsPlaceholder": "age1qz...",
   "export.encrypt.recipientsRequired": "يلزم مستلم age واحد على الأقل، وإلا سيفشل التصدير المشفّر.",
+  "export.encrypt.recipientsInvalid": "يحتاج كل سطر إلى مفتاح age عام يبدأ بـ age1 أو age1pq1.",
+  "export.encrypt.recipientsMixed": "لا يستطيع age التشفير لمفاتيح ما بعد الكم (age1pq1...) والمفاتيح التقليدية (age1...) معًا. يجب استخدام نوع واحد لكل المستلمين.",
+  "export.encrypt.recipientsTooMany": "يشفّر age لـ 1024 مستلمًا على الأكثر.",
   "rclone.save": "حفظ الإعداد",
 
   // Integrity (restic check)

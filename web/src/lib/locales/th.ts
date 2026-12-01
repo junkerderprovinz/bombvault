@@ -748,6 +748,9 @@ const th: Partial<Translations> = {
   "export.encrypt.recipientsHint": "หนึ่งผู้รับต่อบรรทัด ใช้คีย์สาธารณะ age (age1... หรือ age1pq1...) ต้องใช้คีย์ส่วนตัวที่ตรงกันเพื่อถอดรหัสนอกเซิร์ฟเวอร์ เมื่อเปิดการเข้ารหัสและไม่มีผู้รับที่ถูกต้อง การส่งออกจะล้มเหลวแทนที่จะเขียนข้อความธรรมดา",
   "export.encrypt.recipientsPlaceholder": "age1qz...",
   "export.encrypt.recipientsRequired": "เพิ่มผู้รับ age อย่างน้อยหนึ่งราย มิฉะนั้นการส่งออกที่เข้ารหัสจะล้มเหลว",
+  "export.encrypt.recipientsInvalid": "แต่ละบรรทัดต้องมีคีย์สาธารณะ age ที่ขึ้นต้นด้วย age1 หรือ age1pq1",
+  "export.encrypt.recipientsMixed": "age เข้ารหัสให้คีย์หลังควอนตัม (age1pq1...) และคีย์แบบเดิม (age1...) พร้อมกันไม่ได้ ใช้คีย์ชนิดเดียวกันสำหรับผู้รับทั้งหมด",
+  "export.encrypt.recipientsTooMany": "age เข้ารหัสให้ผู้รับได้สูงสุด 1024 ราย",
   "rclone.save": "บันทึกการตั้งค่า",
 
   // Integrity (restic check)

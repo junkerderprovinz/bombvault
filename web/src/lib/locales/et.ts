@@ -1723,6 +1723,9 @@ const et: Partial<Translations> = {
   "export.encrypt.recipientsHint": "Üks saaja rea kohta. Kasuta age avalikku võtit (age1... või age1pq1...). Väljaspool kasti dekrüpteerimiseks on vaja vastavat privaatvõtit. Kui krüpteering on sees ja kehtivat saajat pole, ekspordi asemel avatekstiga see ebaõnnestub.",
   "export.encrypt.recipientsPlaceholder": "age1qz...",
   "export.encrypt.recipientsRequired": "Lisa vähemalt üks age saaja, muidu krüpteeritud eksport ebaõnnestub.",
+  "export.encrypt.recipientsInvalid": "Igal real peab olema age avalik võti, mis algab age1 või age1pq1.",
+  "export.encrypt.recipientsMixed": "age ei saa krüpteerida korraga postkvantvõtmetele (age1pq1...) ja klassikalistele võtmetele (age1...). Kasuta kõigi saajate jaoks ühte tüüpi.",
+  "export.encrypt.recipientsTooMany": "age krüpteerib kõige rohkem 1024 saajale.",
 
   // Config self-backup
   "config.settingsTitle": "Iseenda varunduse seaded",

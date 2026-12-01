@@ -1717,6 +1717,9 @@ const sl: Partial<Translations> = {
   "export.encrypt.recipientsHint": "En prejemnik na vrstico. Uporabi javni ključ age (age1... ali age1pq1...). Za dešifriranje izven naprave je potreben ujemajoč zasebni ključ. S šifriranjem vklopljenim in brez veljavnega prejemnika izvoz spodleti, namesto da bi zapisal navadno besedilo.",
   "export.encrypt.recipientsPlaceholder": "age1qz...",
   "export.encrypt.recipientsRequired": "Dodaj vsaj enega prejemnika age, sicer bo šifriran izvoz spodletel.",
+  "export.encrypt.recipientsInvalid": "Vsaka vrstica potrebuje javni ključ age, ki se začne z age1 ali age1pq1.",
+  "export.encrypt.recipientsMixed": "age ne more hkrati šifrirati za postkvantne ključe (age1pq1...) in klasične ključe (age1...). Za vse prejemnike uporabi eno vrsto.",
+  "export.encrypt.recipientsTooMany": "age šifrira za največ 1024 prejemnikov.",
 
   // Config self-backup
   "config.settingsTitle": "Nastavitve lastne varnostne kopije",

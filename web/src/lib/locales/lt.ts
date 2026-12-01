@@ -1723,6 +1723,9 @@ const lt: Partial<Translations> = {
   "export.encrypt.recipientsHint": "Vienas gavėjas eilutėje. Naudok viešą age raktą (age1... arba age1pq1...). Norint iššifruoti už dėžės ribų, reikalingas atitinkamas privatus raktas. Jei šifravimas įjungtas ir nėra tinkamo gavėjo, eksportas nepavyksta vietoj to, kad būtų įrašytas paprastas tekstas.",
   "export.encrypt.recipientsPlaceholder": "age1qz...",
   "export.encrypt.recipientsRequired": "Pridėk bent vieną age gavėją, kitaip užšifruotas eksportas nepavyks.",
+  "export.encrypt.recipientsInvalid": "Kiekvienoje eilutėje turi būti viešas age raktas, prasidedantis age1 arba age1pq1.",
+  "export.encrypt.recipientsMixed": "age negali vienu metu šifruoti postkvantiniams raktams (age1pq1...) ir klasikiniams raktams (age1...). Naudok vieną rūšį visiems gavėjams.",
+  "export.encrypt.recipientsTooMany": "age šifruoja ne daugiau kaip 1024 gavėjams.",
 
   // Config self-backup
   "config.settingsTitle": "Savarankiškos atsarginės kopijos nustatymai",

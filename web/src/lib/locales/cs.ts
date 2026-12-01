@@ -746,6 +746,9 @@ const cs: Partial<Translations> = {
   "export.encrypt.recipientsHint": "Jeden příjemce na řádek. Použij veřejný klíč age (age1... nebo age1pq1...). K dešifrování mimo server je potřeba odpovídající soukromý klíč. Pokud je šifrování zapnuté a není platný příjemce, export selže místo zápisu prostého textu.",
   "export.encrypt.recipientsPlaceholder": "age1qz...",
   "export.encrypt.recipientsRequired": "Přidej alespoň jednoho příjemce age, jinak šifrovaný export selže.",
+  "export.encrypt.recipientsInvalid": "Každý řádek potřebuje veřejný klíč age, který začíná na age1 nebo age1pq1.",
+  "export.encrypt.recipientsMixed": "age neumí šifrovat zároveň pro postkvantové klíče (age1pq1...) a klasické klíče (age1...). Použij pro všechny příjemce jeden druh.",
+  "export.encrypt.recipientsTooMany": "age šifruje nejvýše pro 1024 příjemců.",
   "rclone.save": "Uložit konfiguraci",
 
   // Integrity (restic check)
