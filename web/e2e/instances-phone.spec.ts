@@ -678,6 +678,8 @@ for (const width of [320, 360]) {
 
   test(`the dialogs of an instance's window @ ${width}px fit the screen`, async ({ page }, testInfo) => {
     test.skip(!MOBILE_PROJECTS.has(testInfo.project.name), "mobile-only: the phone rhythm lives below 48rem");
+    // Five windows, each opened, measured and closed.
+    test.setTimeout(90_000);
     await openPage(page, width);
     const win = await openDetails(page);
 
