@@ -1500,15 +1500,9 @@ export const en = {
   "settings.layoutHint": "Cards give every group of settings a surface of its own. Without them the groups lie flat on the page.",
   "settings.layout.cards": "With cards",
   "settings.layout.flat": "Without cards",
-  // Rainbow (GlimStone form-engine Phase 2, Task 1) — the accent, plural:
-  // an eight-colour palette handed out by list position instead of one
-  // accent everywhere. Originally matched the same keys in KnightLoader (the
-  // other shipped app using this exact mechanism) verbatim; the GlimStone
-  // follow-up pass renamed "settings.rainbow"/"settings.rainbowReactive"/
-  // "settings.rainbowRotate" per live-review feedback (short verb-phrase
-  // labels, their old descriptive sentences moved into InfoBubbles instead —
-  // see Settings.tsx's Rainbow Card comment) — a deliberate, accepted
-  // divergence from KnightLoader's wording, not an oversight.
+  // Rainbow: an eight-colour palette handed out by list position instead of
+  // one accent everywhere. The labels are short and their sentences sit in the
+  // hints, so they differ from KnightLoader's keys of the same name.
   "settings.rainbow": "Rainbow Mode",
   "settings.rainbowHint": "Each row in a list gets its own colour from a set of eight, instead of everything sharing one accent colour, which makes long lists easier to tell apart at a glance.",
   "settings.disco": "Disco Mode",
@@ -1535,16 +1529,9 @@ export const en = {
   // accent keys use — the en table's existing, deliberate split, untouched
   // here rather than half-normalised in passing.)
   "settings.rainbowPaletteReset": "Reset colour palette",
-  // Quiet toasts (form-engine Task 9) — severity-based quiet mode for the
-  // toast system; "success" toasts are suppressed, "warn"/"fail" never are
-  // (lib/toastEngine.ts's shouldShowToast). Copy reworded (jdp, live review —
-  // "same as KnightLoader's quiet-notifications toggle, adapted to
-  // BombVault's own always-shown category") to name BOTH always-shown
-  // severities instead of only "failures": an offsite-target test that
-  // hasn't run yet, or a batch action that partly failed, push a "warn"
-  // toast (see toastEngine.ts's ToastSeverity) and must stay visible in
-  // quiet mode exactly like a save error does — the old copy's "only for
-  // failures" undersold that.
+  // Quiet toasts hide success toasts and never a warning or a failure
+  // (shouldShowToast in lib/toastEngine.ts), which is why the hint names both:
+  // an off-site test that has not run yet or a partly failed batch action warns.
   "settings.quietToasts": "Quiet notifications",
   "settings.quietToastsHint": "Hides success notices like save and copy confirmations. Errors, and anything else that needs your attention, still show.",
   "settings.hiddenNotices": "Hidden notices",
@@ -4166,7 +4153,7 @@ export const en = {
   "vmBackupOrder.empty": "No scheduled VMs to order yet",
   "backupOrder.reset": "Clear order",
 
-  // Health-gated restart (#119) — Settings, Schedules tab.
+  // Health-gated restart, on the Schedules page of Settings.
   "settings.restartHealthTitle": "Restart after backup",
   "settings.restartHealthWait": "Wait for dependencies to be healthy before starting the next",
   "settings.restartHealthWaitHint": "When 'Stop other containers during backup' stops containers, they restart in dependency order after the backup (and after any post-backup update). With this on, each container must report healthy or running before the ones that depend on it start.",
