@@ -4,10 +4,12 @@
 // sending instance's restic password, which the server fetches over the
 // pairing group and never shows.
 import { useEffect, useState, type CSSProperties } from "react";
+import { EmptyState } from "@glimstone/react/EmptyState";
 
 import { Badge } from "../../components/Badge";
 import { Button } from "../../components/Button";
 import { IconInfo } from "../../components/glyphs";
+import { IconFleet } from "../../components/navGlyphs";
 import { InfoBubble } from "../../components/InfoBubble";
 import { EXACT_CADENCE_MODES } from "../../components/CadenceBuilder";
 import { NumberField } from "../../components/NumberField";
@@ -87,7 +89,7 @@ function InventoryPanel({ repo, t }: { repo: ReceivedRepoStatus; t: T }) {
     return <p className="py-3 text-xs text-statusFail wrap-break-word">{error}</p>;
   }
   if (!inv || inv.sources.length === 0) {
-    return <p className="py-3 text-xs text-stone-textMuted">{t("receiver.inventoryEmpty")}</p>;
+    return <EmptyState nested glyph={<IconFleet />} title={t("receiver.inventoryEmpty")} />;
   }
 
   // Four columns do not fit a phone's card, and a table that scrolls sideways

@@ -5,6 +5,7 @@
 // Docker tab.
 
 import { useEffect, useState } from "react";
+import { EmptyState } from "@glimstone/react/EmptyState";
 import {
   ApiError,
   RECEIVER_TEMPLATE_URL,
@@ -28,6 +29,7 @@ import { Button } from "../../components/Button";
 import { CopyBlock } from "../../components/CopyBlock";
 import { FolderBrowser } from "../../components/FolderBrowser";
 import { InfoBubble } from "../../components/InfoBubble";
+import { IconFleet } from "../../components/navGlyphs";
 import { NumberField } from "../../components/NumberField";
 import { Rows, SettingRow } from "../../components/storage/rows";
 import { InstanceWindow } from "./InstanceWindow";
@@ -338,7 +340,7 @@ export function ReceiverServerWindow({
               <InfoBubble tip={t(alone ? "receiver.server.loginsTipNodes" : "receiver.server.loginsTip")} />
             </span>
             {server.logins.length === 0 && (
-              <p className="text-xs text-stone-textMuted">{t(alone ? "receiver.server.noLoginsNodes" : "receiver.server.noLogins")}</p>
+              <EmptyState nested glyph={<IconFleet />} title={t(alone ? "receiver.server.noLoginsNodes" : "receiver.server.noLogins")} />
             )}
             {server.logins.length > 0 && (
               <Rows as="ul">

@@ -35,10 +35,12 @@ function fakeBridge(state: LauncherState, answers: Record<string, Fetched> = {},
 const server = { id: "s1", name: "Tower", url: "https://192.168.1.10:3443/" };
 
 describe("Launcher", () => {
-  it("offers to add a server when there is none", async () => {
+  it("says there is no server yet and leaves adding one to the head", async () => {
     const { bridge } = fakeBridge({ servers: [], group: alone, camera: false, app });
     render(<Launcher bridge={bridge} />);
-    expect(await screen.findByText("No servers yet. Pair the app with your group, and its servers show up here.")).toBeTruthy();
+    const empty = (await screen.findByText("No servers yet")).closest('[data-glim="EmptyState"]') as HTMLElement;
+    expect(empty.querySelector("button")).toBeNull();
+    expect(screen.getByRole("button", { name: /Add server/ })).toBeTruthy();
   });
 
   it("has no way to add or change a server by its address", async () => {

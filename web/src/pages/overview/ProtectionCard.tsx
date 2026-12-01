@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
+import { EmptyState } from "@glimstone/react/EmptyState";
 
 import { KIND_LABEL } from "../../components/backups/kinds";
 import { formatCadence } from "../../components/CadenceBuilder";
 import { IconForward, IconSearch } from "../../components/glyphs";
 import { InfoBubble } from "../../components/InfoBubble";
-import { IconCloud, IconLocal, IconRestore } from "../../components/navGlyphs";
+import { IconCloud, IconDashboard, IconLocal, IconRestore } from "../../components/navGlyphs";
 import type { useT } from "../../lib/i18n";
 import { formatRecent, formatTs } from "../../lib/reltime";
 import { useTipBubble } from "../../lib/useTipBubble";
@@ -143,7 +144,7 @@ export function ProtectionCard({
       ) : failed ? (
         <p className="text-sm text-statusWarn">{t("dashboard.statusLoadFailed")}</p>
       ) : sections.length === 0 ? (
-        <p className="text-sm text-stone-textMuted">{t("overview.protection.none")}</p>
+        <EmptyState nested glyph={<IconDashboard />} title={t("overview.protection.none")} />
       ) : (
         <div className="@container glim-content-fade">
           <div aria-hidden="true" className={`px-1.5 pb-2 text-meta font-medium text-stone-textMuted ${COLUMNS}`}>

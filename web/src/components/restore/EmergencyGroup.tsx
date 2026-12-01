@@ -3,12 +3,14 @@
 // person at that instance allows it, and the recovery code opens it here.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { EmptyState } from "@glimstone/react/EmptyState";
 import { emergencyFromGroup, listOfferedDeposits, type EmergencyState, type OfferedDeposit } from "../../lib/api";
 import { RELEASE_OVER, recoveryCodeComplete, recoveryCodeShown, refusalText } from "../../lib/emergency";
 import { useT } from "../../lib/i18n";
 import { formatRecent } from "../../lib/reltime";
 import { Button } from "../Button";
 import { IconBack, IconKey, IconLink, IconRetry } from "../glyphs";
+import { IconTabRecovery } from "../navGlyphs";
 import { Rows, SettingRow } from "../storage/rows";
 import { EMERGENCY_FIELD, Note, Section } from "./EmergencyParts";
 
@@ -195,7 +197,7 @@ export function EmergencyGroup({
       <Section title={t("emergency.group.deposits")}>
         {loading && <p className="text-sm text-stone-textMuted">{t("emergency.group.asking")}</p>}
         {loadError && <Note tone="fail">{loadError}</Note>}
-        {deposits !== null && !loading && deposits.length === 0 && <p className="text-sm text-stone-text">{t("emergency.group.none")}</p>}
+        {deposits !== null && !loading && deposits.length === 0 && <EmptyState nested glyph={<IconTabRecovery />} title={t("emergency.group.none")} />}
         {deposits !== null && deposits.length > 0 && (
           <Rows>
             {deposits.map((d) => (

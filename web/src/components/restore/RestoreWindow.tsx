@@ -4,6 +4,7 @@
 // and a target that replaces the original asks for its name first.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { EmptyState } from "@glimstone/react/EmptyState";
 import {
   flashDownloadURL,
   listDbDumps,
@@ -68,7 +69,7 @@ import { FlashPluginList } from "../FlashPluginList";
 import { FolderBrowser } from "../FolderBrowser";
 import { IconApply, IconCompare, IconConfirm } from "../glyphs";
 import { InfoBubble } from "../InfoBubble";
-import { IconCopy, IconDownload, IconRecovery, IconRestore, IconTrash } from "../navGlyphs";
+import { IconCopy, IconDownload, IconRecovery, IconRestore, IconTabRecovery, IconTrash } from "../navGlyphs";
 import { pickSub, pickSurface, pickWithArrows } from "../entry/Choice";
 import { Selector } from "../Selector";
 import { SelectField } from "../SelectField";
@@ -852,7 +853,7 @@ function RestoreForm({
       {timeline.error !== null && <p className="text-sm text-statusFail">{timeline.error || t("common.loadBackupsFailed")}</p>}
       {!timeline.loading && timeline.error === null && !row && (
         <>
-          <p className="text-sm text-stone-textMuted">{t("restoreWindow.noBackup")}</p>
+          <EmptyState nested glyph={<IconTabRecovery />} title={t("restoreWindow.noBackup")} />
           <PlaceChecks timeline={timeline} />
         </>
       )}

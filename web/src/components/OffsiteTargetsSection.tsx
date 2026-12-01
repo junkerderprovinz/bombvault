@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
+import { EmptyState } from "@glimstone/react/EmptyState";
 import type { OffsiteTarget } from "../lib/api";
 import {
   listOffsiteTargets,
@@ -25,6 +26,7 @@ import { Badge, type BadgeSize } from "./Badge";
 import { CardFoot } from "../pages/settings/shared";
 import { Button } from "./Button";
 import { IconAdd } from "./Sidebar";
+import { IconTabOffsite } from "./navGlyphs";
 import { withLtrFragments, REPO_LOCAL_HINT_LTR_FRAGMENTS } from "../lib/ltrFragments";
 import { useToast } from "../lib/toast";
 import { useConfirm } from "../lib/useConfirm";
@@ -402,7 +404,7 @@ export function OffsiteTargetsSection({
       {loadErr && <span className="text-xs text-statusFail wrap-break-word">{loadErr}</span>}
 
       {loaded && targets.length === 0 && !draft && (
-        <span className="text-xs text-stone-textMuted">{t("offsite.targets.none")}</span>
+        <EmptyState nested glyph={<IconTabOffsite />} title={t("offsite.targets.none")} />
       )}
 
       {targets.length > 0 && (

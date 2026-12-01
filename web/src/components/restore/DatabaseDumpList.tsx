@@ -5,6 +5,7 @@
 // it.
 
 import { useEffect, useRef, useState } from "react";
+import { EmptyState } from "@glimstone/react/EmptyState";
 import {
   checkDbDumpDownload,
   dbDumpDownloadURL,
@@ -562,7 +563,7 @@ export function DatabaseDumpList({
         />
       )}
       {!failed && dumps.length === 0 && (
-        <p className="text-xs text-stone-textMuted">{t("dbdump.none")}</p>
+        <EmptyState nested glyph={<IconDatabase />} title={t("dbdump.none")} />
       )}
       {dumps.map((dump) => (
         <DumpRow

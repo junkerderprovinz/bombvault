@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { EmptyState } from "@glimstone/react/EmptyState";
 import type { Run } from "../../lib/api";
 import { isGone } from "../../lib/backupList";
 import { definitionOnly, historyDays, rowHolds, rowOfRun, rowTime, type Entry } from "../../lib/entry";
@@ -10,6 +11,7 @@ import type { RestoreRequest } from "../../lib/restoreRequest";
 import { restoreFolderFor, snapshotIds } from "../../lib/restorePlan";
 import { useOpenAnomalies } from "../../lib/useAnomalies";
 import { Card } from "../../pages/settings/shared";
+import { IconArchive } from "../glyphs";
 import { DatabaseDumpList } from "../restore/DatabaseDumpList";
 import { MissingRestorePoint } from "../restore/MissingRestorePoint";
 import { RecreateButton } from "../restore/RecreateButton";
@@ -174,14 +176,12 @@ export function BackupsTab({
           {empty &&
             (container && isGone(item) ? (
               <RecreateButton name={container.name} source="local" t={t} />
-            ) : (
+            ) : container && item.lastBackup > 0 ? (
               <p className="text-sm text-stone-textMuted">
-                {container && item.lastBackup > 0
-                  ? dataOutsideHost(newestBackup?.error)
-                    ? tLtr(t, "snapshots.outsideHostHint")
-                    : t("snapshots.configOnlyHint")
-                  : t("entry.list.empty").replace("{name}", () => name)}
+                {dataOutsideHost(newestBackup?.error) ? tLtr(t, "snapshots.outsideHostHint") : t("snapshots.configOnlyHint")}
               </p>
+            ) : (
+              <EmptyState nested glyph={<IconArchive />} title={t("entry.list.empty")} />
             ))}
           <BackupList
             name={container?.name ?? name}

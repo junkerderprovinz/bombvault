@@ -7,9 +7,10 @@ import { PickerWindow } from "@glimstone/react/PickerWindow";
 import { ConnectionRow } from "@glimstone/react/ConnectionRow";
 import { BrandMark } from "@glimstone/react/ReadmeButton";
 import { Window, type WindowAction } from "@glimstone/react/Window";
+import { EmptyState } from "@glimstone/react/EmptyState";
 import { Button } from "../../components/Button";
 import { IconSave } from "../../components/glyphs";
-import { IconAdd, IconDatabase } from "../../components/navGlyphs";
+import { IconAdd, IconDatabase, IconTabRecovery } from "../../components/navGlyphs";
 import { RevealInput } from "../../components/RevealInput";
 import { Rows, SettingRow } from "../../components/storage/rows";
 import type { RegistryAuthEntry } from "../../lib/api";
@@ -258,7 +259,7 @@ export function RegistriesCard({ hueIndex }: { hueIndex: number }) {
       }
     >
       {entries.length === 0 ? (
-        <p className="text-sm text-stone-textMuted">{t("settings.registriesEmpty")}</p>
+        <EmptyState nested glyph={<IconTabRecovery />} title={t("settings.registriesEmpty")} />
       ) : (
         <ul className="flex flex-col gap-2">
           {entries.map((entry, i) => {

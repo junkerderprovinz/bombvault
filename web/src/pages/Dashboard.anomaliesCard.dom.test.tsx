@@ -153,19 +153,14 @@ describe("AnomaliesCard", () => {
     expect(screen.getByText(en["anomaly.severity.critical"])).toBeTruthy();
   });
 
-  it("counts the items that have not learned enough yet", () => {
-    renderCard({ summary: summary({ learningItems: 3 }) });
-    expect(screen.getByText(en["anomaly.allClear"])).toBeTruthy();
-    expect(screen.getByText(en["anomaly.learningCount"].replace("{n}", "3"))).toBeTruthy();
-  });
-
-  it("keeps notes off the card and links to them instead", () => {
+  it("shows only GlimStone's empty state when nothing loud is open", () => {
     renderCard({
-      summary: summary({ open: { critical: 0, warning: 0, info: 2 } }),
+      summary: summary({ learningItems: 3, open: { critical: 0, warning: 0, info: 2 } }),
       open: [finding({ severity: "info" })],
     });
-    expect(screen.getByText(en["anomaly.allClear"])).toBeTruthy();
-    expect(screen.getByRole("link", { name: en["anomaly.notesCount"].replace("{n}", "2") })).toBeTruthy();
+    const empty = screen.getByText(en["anomaly.allClear"]).closest('[data-glim="EmptyState"]') as HTMLElement;
+    expect(empty.textContent).toBe(en["anomaly.allClear"]);
+    expect(screen.queryByRole("link")).toBeNull();
     expect(screen.queryByText(en["anomaly.severity.info"])).toBeNull();
   });
 

@@ -389,3 +389,42 @@ test("at the end of the page a phone's floating action leaves the last row uncov
     expect(overlaps, "a protection row lies under the floating action").toBe(false);
   }
 });
+
+test("an empty overview card and an empty settings list show the same GlimStone empty state", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop-1280" && testInfo.project.name !== "mobile-android", "the widest and the narrowest page");
+  await stageOverview(page, undefined, { lang: "en", runs: [] });
+  await page.route(
+    (url) => url.pathname === "/api/repos",
+    (route) => (route.request().method() === "GET" ? route.fulfill({ json: { ok: true, repos: [] } }) : route.continue()),
+  );
+  const shape = (empty: Locator) =>
+    empty.evaluate((el) => ({
+      kind: el.className,
+      parts: [...el.children].map((c) => `${c.tagName.toLowerCase()}.${c.className}`),
+      glyph: el.querySelector(".glim-empty-glyph svg") !== null,
+      controls: el.querySelectorAll("button, a, input").length,
+      height: Math.round(el.getBoundingClientRect().height),
+      fits: el.scrollWidth <= el.clientWidth,
+    }));
+
+  await page.goto("/dashboard");
+  const runs = page.locator('[data-glim="EmptyState"]', { hasText: "No runs yet" });
+  await expect(runs).toBeVisible();
+  const overview = await shape(runs);
+
+  await page.goto("/settings/storage");
+  const repos = page.locator('[data-glim="EmptyState"]', { hasText: "No repositories yet" });
+  await expect(repos).toBeVisible();
+  const settings = await shape(repos);
+
+  expect(overview).toEqual({
+    kind: "glim-empty",
+    parts: ["span.glim-empty-glyph", "p.glim-empty-title"],
+    glyph: true,
+    controls: 0,
+    height: overview.height,
+    fits: true,
+  });
+  expect(settings).toEqual(overview);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});

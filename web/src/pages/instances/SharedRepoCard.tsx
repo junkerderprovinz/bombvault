@@ -5,6 +5,7 @@
 
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { EmptyState } from "@glimstone/react/EmptyState";
 
 import {
   checkSharedRepo,
@@ -30,7 +31,7 @@ import { Badge } from "../../components/Badge";
 import { Button } from "../../components/Button";
 import { FolderBrowser } from "../../components/FolderBrowser";
 import { IconConfirm, IconLink } from "../../components/glyphs";
-import { IconTabStorage } from "../../components/navGlyphs";
+import { IconFleet, IconTabStorage } from "../../components/navGlyphs";
 import { InfoBubble } from "../../components/InfoBubble";
 import { NumberField } from "../../components/NumberField";
 import { Rows, SettingRow } from "../../components/storage/rows";
@@ -340,7 +341,7 @@ export function SharedRepoCard({ shared, hueIndex }: { shared: SharedRepoState; 
               {t("shared.members")}
               <InfoBubble tip={t("shared.membersTip")} />
             </span>
-            {server.members.length === 0 && <p className="text-xs text-stone-textMuted">{t("shared.noMembers")}</p>}
+            {server.members.length === 0 && <EmptyState nested glyph={<IconFleet />} title={t("shared.noMembers")} />}
             {server.members.length > 0 && (
               <Rows as="ul">
                 {server.members.map((m) => (

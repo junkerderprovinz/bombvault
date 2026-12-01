@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
+import { EmptyState } from "@glimstone/react/EmptyState";
 import { Card } from "./shared";
 import { Button } from "../../components/Button";
+import { IconTabStorage } from "../../components/navGlyphs";
 import { LocationRow } from "../../components/storage/LocationList";
 import { Rows, SettingRow } from "../../components/storage/rows";
 import { useToast } from "../../lib/toast";
@@ -93,7 +95,7 @@ export function ReposCard({ hueIndex }: { hueIndex?: number }) {
       }
     >
       <div className="flex flex-col gap-3">
-        {loaded && rows.length === 0 && <p className="text-xs text-stone-textMuted">{t("repos.empty")}</p>}
+        {loaded && rows.length === 0 && <EmptyState nested glyph={<IconTabStorage />} title={t("repos.empty")} />}
 
         {rows.length > 0 && (
           <ul className="flex flex-col divide-y divide-stone-border/60">

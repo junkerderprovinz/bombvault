@@ -8,6 +8,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { EmptyState } from "@glimstone/react/EmptyState";
 import { listRuns, ackRuns, openedAsPairedPhone } from "../lib/api";
 import { ATTENTION_CHANGED_EVENT } from "../lib/attention";
 import { useBackCloses } from "../lib/useBackCloses";
@@ -26,6 +27,7 @@ import { InfoBubble } from "./InfoBubble";
 import { Badge } from "./Badge";
 import { Button } from "./Button";
 import { IconClose } from "./Sidebar";
+import { IconDashboard } from "./navGlyphs";
 import { Rows } from "./storage/rows";
 
 // The domain filter uses the Activity Log's plural values (containers, vms),
@@ -223,7 +225,7 @@ export function ErrorDetailPanel({ onClose }: { onClose: () => void }) {
         <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
           {loading && <p className="text-sm text-stone-textMuted">{t("dashboard.checking")}</p>}
           {!loading && groups.length === 0 && (
-            <p className="text-sm text-stone-textMuted">{t("errorPanel.empty")}</p>
+            <EmptyState nested glyph={<IconDashboard />} title={t("errorPanel.empty")} />
           )}
           {!loading && groups.length > 0 && (
             <Rows>

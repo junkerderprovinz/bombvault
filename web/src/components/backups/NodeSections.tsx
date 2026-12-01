@@ -5,6 +5,7 @@
 
 import { useCallback, useEffect, useState, type MouseEvent } from "react";
 import { useNavigate } from "react-router-dom";
+import { EmptyState } from "@glimstone/react/EmptyState";
 
 import {
   backupFileSet,
@@ -25,7 +26,7 @@ import { useConfirm } from "../../lib/useConfirm";
 import { Badge } from "../Badge";
 import { stopAcknowledged } from "../BackupButton";
 import { Button } from "../Button";
-import { IconEye, IconEyeOff } from "../glyphs";
+import { IconArchive, IconEye, IconEyeOff } from "../glyphs";
 import { IconAdd, IconBackupNow, IconPencil } from "../navGlyphs";
 import { FileSetDialog } from "../files/FileSetDialog";
 import { Card } from "../../pages/settings/shared";
@@ -163,7 +164,7 @@ function NodeSection({ node, kinds, hueIndex }: { node: NodeView; kinds: NodeEnt
           <div id={`bv-node-entries-${node.id}`} className="@container glim-content-fade">
             {error && <p className="px-1.5 py-2 text-sm text-statusWarn wrap-break-word">{error}</p>}
             {!error && !items && <p className="px-1.5 py-2 text-sm text-stone-textMuted">{t("dashboard.checking")}</p>}
-            {!error && items && shown.length === 0 && <p className="px-1.5 py-2 text-sm text-stone-textMuted">{t("nodes.sectionEmpty")}</p>}
+            {!error && items && shown.length === 0 && <EmptyState nested glyph={<IconArchive />} title={t("nodes.sectionEmpty")} />}
             {!error && shown.length > 0 && (
               <div className={LIST_COLUMNS}>
                 <ul className={LIST_SPAN}>

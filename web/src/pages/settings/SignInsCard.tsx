@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { Badge } from "@glimstone/react/Badge";
 import { ConnectionRow } from "@glimstone/react/ConnectionRow";
+import { EmptyState } from "@glimstone/react/EmptyState";
 import { Button } from "../../components/Button";
 import { IconKey, IconStar } from "../../components/glyphs";
 import { InfoBubble } from "../../components/InfoBubble";
-import { IconCheck } from "../../components/navGlyphs";
+import { IconCheck, IconTabStorage } from "../../components/navGlyphs";
 import { SignInWindow } from "../../components/storage/SignInWindow";
 import {
   dismissSignInsNote,
@@ -112,7 +113,7 @@ export function SignInsCard({ hueIndex }: { hueIndex?: number }) {
         </div>
       )}
 
-      {sets.length === 0 && <span className="text-xs text-stone-textMuted">{t("signIns.none")}</span>}
+      {sets.length === 0 && <EmptyState nested glyph={<IconTabStorage />} title={t("signIns.none")} />}
 
       {sets.length > 0 && (
         <ul className="flex flex-col gap-2">

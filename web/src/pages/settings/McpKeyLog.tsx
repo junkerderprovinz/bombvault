@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { EmptyState } from "@glimstone/react/EmptyState";
 import { Badge, type BadgeTone } from "../../components/Badge";
 import { InfoBubble } from "../../components/InfoBubble";
+import { IconLive } from "../../components/navGlyphs";
 import { getMcpKeyActivity, type McpKeyActivity, type McpKeyEvent, type Run } from "../../lib/api";
 import type { TranslationKey, useT } from "../../lib/i18n";
 import { formatTs } from "../../lib/reltime";
@@ -154,7 +156,7 @@ export function McpKeyLog({
             <InfoBubble tip={t(wording.keptHint)} />
           </p>
           {data.events.length === 0 ? (
-            <p className="text-xs text-stone-textMuted">{t(used ? "mcp.logEmptyUsed" : wording.empty)}</p>
+            <EmptyState nested glyph={<IconLive />} title={t(used ? "mcp.logEmptyUsed" : wording.empty)} />
           ) : (
             <ul className="flex flex-col gap-1">
               {data.events.map((e, i) => (

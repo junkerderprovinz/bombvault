@@ -260,7 +260,7 @@ describe("the list", () => {
     listStorageLocations.mockResolvedValue({ ok: true, locations: [] });
     await renderPage();
 
-    expect(screen.getByText("No storage location yet.")).toBeTruthy();
+    expect(screen.getByText("No storage location yet")).toBeTruthy();
   });
 
   it("offers to try again when the list did not load, and loads it then", async () => {

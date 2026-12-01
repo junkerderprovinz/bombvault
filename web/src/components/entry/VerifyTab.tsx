@@ -1,3 +1,4 @@
+import { EmptyState } from "@glimstone/react/EmptyState";
 import type { AnomalyItem, Run } from "../../lib/api";
 import { sortOpenAnomalies } from "../../lib/anomalies";
 import { ENTRY_KIND } from "../../lib/backupEntry";
@@ -8,6 +9,7 @@ import { useOpenAnomalies } from "../../lib/useAnomalies";
 import { useItemChecks } from "../../lib/useItemChecks";
 import { Card } from "../../pages/settings/shared";
 import { ItemMonitoring } from "../anomalies/ItemMonitoring";
+import { IconArchive } from "../glyphs";
 import { ItemChecksLine } from "../ItemChecksLine";
 import { SizeBreakdown } from "../SizeBreakdown";
 import { DedupScene } from "./DedupScene";
@@ -50,7 +52,7 @@ export function VerifyTab({
     <>
       <Card title={t("entry.verify.checks")} hueIndex={nextHue()}>
         {!hasBackup ? (
-          <p className="text-sm text-stone-textMuted">{t("breakdown.none")}</p>
+          <EmptyState nested glyph={<IconArchive />} title={t("breakdown.none")} />
         ) : !checks ? (
           <p className="text-sm text-stone-textMuted">{t("checks.restoreNever")}</p>
         ) : (
@@ -89,7 +91,7 @@ export function VerifyTab({
         hint={newest ? `${t("entry.dedup.hint")}${breakdownDomain ? ` ${t("breakdown.hint")}` : ""}` : undefined}
         hueIndex={nextHue()}
       >
-        {!newest && <p className="text-sm text-stone-textMuted">{t("breakdown.none")}</p>}
+        {!newest && <EmptyState nested glyph={<IconArchive />} title={t("breakdown.none")} />}
         {newest?.sourceBytes != null && (
           <DedupScene id={`${item.kind}:${item.key}`} read={newest.sourceBytes} added={newest.bytes} />
         )}

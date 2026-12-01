@@ -434,7 +434,7 @@ test("filter, sort and search work on the list", async ({ page }, testInfo) => {
   await search.fill("win");
   await expect(rows(page)).toHaveCount(2);
   await search.fill("zzz");
-  await expect(page.getByText("Keine Einträge entsprechen den aktuellen Filtern.")).toBeVisible();
+  await expect(page.getByText("Keine Einträge entsprechen den aktuellen Filtern")).toBeVisible();
   await search.press("Escape");
   await expect(rows(page)).toHaveCount(ENTRY_COUNT);
 });

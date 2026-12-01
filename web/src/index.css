@@ -6352,6 +6352,13 @@ a.glim-version-number {
     line-height: 1.25rem;
     color: var(--stone-text-muted);
   }
+  /* Inside a card every empty state stands as tall as the next. */
+  .glim-empty:not(.glim-card) {
+    justify-content: center;
+    gap: var(--space-3);
+    min-height: 5rem;
+    padding-block: var(--space-3);
+  }
   /* A small holder for a glyph (GlyphTile). It fills with the accent while the
      row, button or link around it is reached. */
   .glim-tile:where([data-glim="GlyphTile"]) {

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { EmptyState } from "@glimstone/react/EmptyState";
 import type { OffsiteDomain, StorageLocation } from "../../lib/api";
 import { useT } from "../../lib/i18n";
 import { useProgress } from "../../lib/progress";
@@ -8,7 +9,7 @@ import { useStorageLocations } from "../../lib/useStorageLocations";
 import { Card } from "../../pages/settings/shared";
 import { Button } from "../Button";
 import { IconMove } from "../glyphs";
-import { IconPencil } from "../navGlyphs";
+import { IconPencil, IconTabStorage } from "../navGlyphs";
 import { OwnFolderWindow } from "./OwnFolderWindow";
 import { DomainGlyph, Rows, SettingRow } from "./rows";
 
@@ -93,7 +94,7 @@ export function OwnFoldersCard({ location, hueIndex }: { location: StorageLocati
           })}
         </Rows>
       ) : (
-        <p className="text-sm text-stone-textSub">{t("own.cardNone")}</p>
+        <EmptyState nested glyph={<IconTabStorage />} title={t("own.cardNone")} />
       )}
       {moving && <OwnFolderWindow domains={moving.domains} target={moving.target} onClose={() => setMoving(null)} />}
     </Card>

@@ -1179,13 +1179,13 @@ describe("an empty group", () => {
     roles = [];
   });
 
-  it("keeps this server's card and names the way to pair", async () => {
+  it("keeps this server's card beside GlimStone's empty state", async () => {
     await renderPage();
-    expect(cards().map((c) => c.getAttribute("data-instance"))).toEqual(["self", "none"]);
-    expect(card("none").textContent).toContain(en["instances.emptyTitle"]);
-    expect(card("none").textContent).toContain(en["instances.emptyLead"]);
+    expect(cards().map((c) => c.getAttribute("data-instance"))).toEqual(["self"]);
+    const empty = screen.getByText(en["instances.emptyTitle"]).closest('[data-glim="EmptyState"]') as HTMLElement;
+    expect(empty.textContent).toBe(en["instances.emptyTitle"]);
     expect(screen.queryByTestId("net-picture")).toBeNull();
-    expect(within(card("none")).queryByRole("button")).toBeNull();
+    expect(within(empty).queryByRole("button")).toBeNull();
   });
 
   it("offers pairing once, as the page's action and not on the card", async () => {
@@ -1324,7 +1324,8 @@ describe("the modules behind the page", () => {
   it("is only the way into pairing while all three are off", async () => {
     flags = { receiverEnabled: false, fleetEnabled: false, pullEnabled: false, zfsEnabled: false };
     await renderPage();
-    expect(cards().map((c) => c.getAttribute("data-instance"))).toEqual(["none"]);
+    expect(cards()).toEqual([]);
+    expect(screen.getByText(en["instances.emptyTitle"]).closest('[data-glim="EmptyState"]')).toBeTruthy();
     expect(screen.getByText(en["instances.title"])).toBeTruthy();
     expect(screen.queryByTestId("net-picture")).toBeNull();
   });

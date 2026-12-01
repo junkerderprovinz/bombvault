@@ -603,7 +603,7 @@ describe("filter, sort and search", () => {
     expect(rowNames()).toEqual(["Windows 11"]);
     fireEvent.change(field, { target: { value: "nothing like this" } });
     expect(rows()).toHaveLength(0);
-    expect(screen.getByText("No items match the current filters.")).toBeTruthy();
+    expect(screen.getByText("No items match the current filters")).toBeTruthy();
     fireEvent.keyDown(field, { key: "Escape" });
     expect(rows()).toHaveLength(7);
   });
@@ -730,11 +730,11 @@ describe("loading, nothing and failure", () => {
     expect(screen.queryByTestId("page-actions")).toBeNull();
   });
 
-  it("says nothing is backed up yet and how something gets here", async () => {
+  it("says nothing is backed up yet and leaves Add to the page actions", async () => {
     serve([]);
     await renderPage();
-    expect(screen.getByText(en["backups.empty"])).toBeTruthy();
-    expect(screen.getByText(en["backups.emptyHow"])).toBeTruthy();
+    const empty = screen.getByText(en["backups.empty"]).closest('[data-glim="EmptyState"]') as HTMLElement;
+    expect(within(empty).queryByRole("button")).toBeNull();
     expect(action("Add")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Filters" })).toBeNull();
   });

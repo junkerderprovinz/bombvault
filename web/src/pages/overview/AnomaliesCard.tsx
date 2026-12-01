@@ -1,11 +1,13 @@
 import { useCallback } from "react";
 import { Link } from "react-router-dom";
+import { EmptyState } from "@glimstone/react/EmptyState";
 import { acknowledgeAnomalies, markAnomaliesExpected } from "../../lib/api";
 import type { AnomalyActionResult, AnomalySummary, AnomalyView } from "../../lib/api";
 import { ANOMALY_CHANGED_EVENT, sortOpenAnomalies } from "../../lib/anomalies";
 import type { useT } from "../../lib/i18n";
 import { useAnomalySummary, useOpenAnomalies } from "../../lib/useAnomalies";
 import { AnomalyRow, type AnomalyAction } from "../../components/AnomalyRow";
+import { IconDashboard } from "../../components/navGlyphs";
 import { Card } from "./Card";
 
 /**
@@ -14,8 +16,7 @@ import { Card } from "./Card";
  * It sits next to the coverage card because the two answer the same question
  * from opposite ends: that one names what nothing backs up, this one names the
  * backup that ran and came out wrong. Only critical and warning findings reach
- * the card; notes are counted and linked, so a card people read stays a card
- * about things that matter.
+ * the card, so a card people read stays a card about things that matter.
  */
 export function AnomaliesCard({
   t,
@@ -64,22 +65,12 @@ export function AnomaliesCard({
           )}
         </div>
       ) : criticals.length === 0 && warnings.length === 0 ? (
-        <div className="flex flex-col gap-1">
-          <p className="text-sm text-stone-textSub">{t("anomaly.allClear")}</p>
-          {summary.learningItems > 0 && (
-            <p className="text-xs text-stone-textSub">
-              {t("anomaly.learningCount", summary.learningItems)}
-            </p>
-          )}
-          {summary.open.info > 0 && (
-            <Link to="/anomalies" className="text-xs text-stone-textMuted hover:underline">
-              {t("anomaly.notesCount", summary.open.info)}
-            </Link>
-          )}
+        <>
+          <EmptyState nested glyph={<IconDashboard />} title={t("anomaly.allClear")} />
           {summary.evalErrors > 0 && (
             <p className="text-xs text-statusWarn">{t("anomaly.evalErrors", summary.evalErrors)}</p>
           )}
-        </div>
+        </>
       ) : (
         <div className="flex flex-col gap-2">
           <p className="flex flex-wrap gap-x-3 text-xs text-stone-textSub">

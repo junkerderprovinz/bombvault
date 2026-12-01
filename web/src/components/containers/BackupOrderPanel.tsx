@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
+import { EmptyState } from "@glimstone/react/EmptyState";
 import { getBackupOrder, setBackupOrder } from "../../lib/api";
 import type { Container, ContainerOrder } from "../../lib/api";
 import { IconTipButton } from "../IconTipButton";
 import { IconGrip } from "../glyphs";
+import { IconSchedules } from "../navGlyphs";
 import { useT } from "../../lib/i18n";
 import { Button } from "../Button";
 import { useReorder } from "../../lib/dragLift";
@@ -125,7 +127,7 @@ export function BackupOrderPanel({
     <section className="flex flex-col gap-3">
       <h3 className="text-sm font-medium text-stone-text">{heading}</h3>
       {names.length === 0 ? (
-          <p className="text-xs text-stone-textMuted">{t("backupOrder.empty")}</p>
+          <EmptyState nested glyph={<IconSchedules />} title={t("backupOrder.empty")} />
         ) : (
           <>
             {/* The list is the rows' offsetParent, the layout a drag measures

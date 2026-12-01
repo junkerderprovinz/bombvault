@@ -6,6 +6,7 @@
 // window holds everything else.
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { EmptyState } from "@glimstone/react/EmptyState";
 
 import { Badge } from "../components/Badge";
 import { Button } from "../components/Button";
@@ -13,7 +14,7 @@ import { InfoBubble } from "../components/InfoBubble";
 import { PageAction, PageActions } from "../components/PageActions";
 import { PageTitle } from "../components/PageTitle";
 import { IconEye, IconInfo, IconKey, IconLink } from "../components/glyphs";
-import { IconAdd, IconReceiver, IconZFS } from "../components/navGlyphs";
+import { IconAdd, IconFleet, IconReceiver, IconZFS } from "../components/navGlyphs";
 import { AddReplicaServerDialog } from "../components/zfs/replica/AddReplicaServerDialog";
 import { useReplicaServers } from "../components/zfs/replica/replicaStore";
 import { getSettings } from "../lib/api";
@@ -445,15 +446,7 @@ export function Instances() {
               />
             )}
             {servers.map((inst, i) => peerCard(inst, i + 1))}
-            {shown.length === 0 && ownNodes.length === 0 && (
-              <div
-                data-instance="none"
-                className="flex flex-col items-center justify-center gap-3 rounded-card border-[1.5px] border-dashed border-stone-border px-5 py-7 text-center"
-              >
-                <b className="font-semibold text-stone-text">{t("instances.emptyTitle")}</b>
-                <p className="text-sm text-stone-textSub">{t("instances.emptyLead")}</p>
-              </div>
-            )}
+            {shown.length === 0 && ownNodes.length === 0 && <EmptyState glyph={<IconFleet />} title={t("instances.emptyTitle")} />}
             {modules.zfs && <ZFSServerCards replicas={state.data.replicas} firstIndex={servers.length + 1} hot={hot} />}
             <NodeCards nodes={ownNodes} firstIndex={nodeIndex} onChanged={() => void reloadNodes()} />
             {phones.map((inst, i) => peerCard(inst, nodeIndex + ownNodes.length + i))}

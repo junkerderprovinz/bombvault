@@ -4,6 +4,7 @@
 // items stand below as rings of how far detection has learned them.
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { EmptyState } from "@glimstone/react/EmptyState";
 
 import { Button } from "../components/Button";
 import { FindingLine, type SettleFindings } from "../components/anomalies/FindingLine";
@@ -310,7 +311,7 @@ export function Anomalies() {
           ) : !current.loaded ? (
             <p className="text-sm text-stone-textSub">{t("dashboard.checking")}</p>
           ) : shown.length === 0 ? (
-            <p className="px-2 py-9 text-center text-sm text-stone-textMuted">{t(empty)}</p>
+            <EmptyState nested glyph={<IconAnomalies />} title={t(empty)} />
           ) : (
             <Rows as="ul">
               {shown.map((a, i) => {

@@ -4,6 +4,7 @@
 // be picked like files, and what is picked is acted on together.
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import { EmptyState } from "@glimstone/react/EmptyState";
 
 import { ActionMenu, type MenuAction, type MenuPlace } from "../components/backups/ActionMenu";
 import { MoreMenu } from "../components/backups/MoreMenu";
@@ -22,7 +23,6 @@ import { ZFSConnectionWindow } from "../components/backups/ZFSConnectionWindow";
 import { stopAcknowledged } from "../components/BackupButton";
 import { Button } from "../components/Button";
 import { useScheduleSentence } from "../components/EffectiveScheduleLine";
-import { EmptyStateIcon } from "../components/EmptyStateIcon";
 import { IconArchive, IconClearSelection, IconEye, IconPause, IconSearch, IconSelectAll } from "../components/glyphs";
 import { InfoBubble } from "../components/InfoBubble";
 import { IconAdd, IconBackupNow, IconClose, IconSchedules, IconSync, IconZFS } from "../components/navGlyphs";
@@ -455,11 +455,7 @@ export function Backups() {
           {onZFS && zfsDown && <ZFSDownNote result={zfsDown} onView={() => setZfsOpen(true)} t={t} />}
 
           {entries.length === 0 && !self ? (
-            <div className="flex flex-col items-center gap-3 glim-card p-6 text-center">
-              <EmptyStateIcon icon={IconArchive} />
-              <p className="text-sm text-stone-text">{t("backups.empty")}</p>
-              <p className="max-w-prose text-sm text-stone-textMuted">{t("backups.emptyHow")}</p>
-            </div>
+            <EmptyState glyph={<IconArchive />} title={t("backups.empty")} />
           ) : (
             <div className="flex flex-col gap-4 md:gap-6">
               <ListBar view={view} onView={changeView} query={query} onQuery={setQuery} t={t} />
@@ -479,7 +475,7 @@ export function Backups() {
                     <ul className={LIST_SPAN}>{notInstalled.map(row)}</ul>
                   </div>
                   {shown.length === 0 && !selfShown && (
-                    <p className="px-1.5 py-3 text-sm text-stone-textMuted">{t("filter.noMatch")}</p>
+                    <EmptyState nested glyph={<IconArchive />} title={t("filter.noMatch")} />
                   )}
                   {hasMore && (
                     <div className="pt-2">

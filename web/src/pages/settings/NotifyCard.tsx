@@ -6,6 +6,7 @@ import { Badge as GlimBadge } from "@glimstone/react/Badge";
 import { ConnectionRow, type ConnectionTest } from "@glimstone/react/ConnectionRow";
 import { PickerWindow } from "@glimstone/react/PickerWindow";
 import { Window, type WindowAction } from "@glimstone/react/Window";
+import { EmptyState } from "@glimstone/react/EmptyState";
 import { Button } from "../../components/Button";
 import { Exceptions } from "../../components/Exceptions";
 import { InfoBubble } from "../../components/InfoBubble";
@@ -18,7 +19,7 @@ import { Toggle } from "../../components/Toggle";
 import { SettingRow } from "../../components/storage/rows";
 import { KIND_LABEL as SECTION_LABEL, KindGlyph } from "../../components/backups/kinds";
 import { IconLink, IconMail } from "../../components/glyphs";
-import { IconAdd, IconTrash } from "../../components/navGlyphs";
+import { IconAdd, IconNotifications, IconTrash } from "../../components/navGlyphs";
 import {
   REDACTED,
   getNotify,
@@ -289,7 +290,7 @@ export function NotifyCard({
         }
       >
         {cfg.channels.length === 0 ? (
-          <p className="text-sm text-stone-textMuted">{t("notify.empty")}</p>
+          <EmptyState nested glyph={<IconNotifications />} title={t("notify.empty")} />
         ) : (
           <ul className="flex flex-col gap-2">
             {cfg.channels.map((c) => (

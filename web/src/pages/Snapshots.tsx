@@ -3,6 +3,7 @@
 // backups; the page says so, and every action on it changes the server.
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { EmptyState } from "@glimstone/react/EmptyState";
 import { Badge } from "../components/Badge";
 import { Button } from "../components/Button";
 import { Checkbox } from "../components/Checkbox";
@@ -10,7 +11,7 @@ import { Note } from "../components/entry/Note";
 import { BusyWindow, CreateWindow, HostSnapDetail, RenameWindow } from "../components/hostsnap/HostSnapWindows";
 import { PageAction, PageActions } from "../components/PageActions";
 import { PageTitle } from "../components/PageTitle";
-import { IconAdd, IconPencil, IconTrash } from "../components/Sidebar";
+import { IconAdd, IconFileImage, IconPencil, IconTrash } from "../components/navGlyphs";
 import { IconForward, IconRefresh, IconShieldOff, IconShieldOn } from "../components/glyphs";
 import { Rows } from "../components/storage/rows";
 import {
@@ -334,7 +335,7 @@ export function Snapshots() {
         </Card>
       )}
 
-      {list && groups.length === 0 && !states.noHost && <Note hint={intro}>{t("hostSnap.empty")}</Note>}
+      {list && groups.length === 0 && !states.noHost && <EmptyState glyph={<IconFileImage />} title={t("hostSnap.empty")} />}
 
       {groups.map((g) => {
         const title = `${t(KIND_LABEL[g.kind])}: ${sourceLabel(g.kind, g.fs, g.source, t)}`;

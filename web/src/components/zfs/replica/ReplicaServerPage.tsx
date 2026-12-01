@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { EmptyState } from "@glimstone/react/EmptyState";
 
 import {
   deleteZFSReplicaServer,
@@ -244,7 +245,7 @@ export function ReplicaServerPage({ serverId, onBack }: { serverId: string; onBa
 
       <SubCard title={t("zfs.replica.server.entries")}>
         {users.length === 0 ? (
-          <p className="text-xs text-stone-textMuted">{t("zfs.replica.server.entriesEmpty")}</p>
+          <EmptyState nested glyph={<IconZFS />} title={t("zfs.replica.server.entriesEmpty")} />
         ) : (
           <Rows as="ul" label={t("zfs.replica.server.entries")}>
             {users.map((u) => (

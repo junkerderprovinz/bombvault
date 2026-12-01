@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { EmptyState } from "@glimstone/react/EmptyState";
 import type { Run, ZFSDatasetView } from "../../lib/api";
 import { bottleneckText } from "../../lib/bottleneck";
 import { humanBytes } from "../../lib/forecast";
@@ -10,6 +11,7 @@ import { snapshotFallbackText, snapshotWindowText } from "../../lib/snapshotRead
 import { useOpenAnomalies } from "../../lib/useAnomalies";
 import { AnomalyWindow } from "../anomalies/AnomalyWindow";
 import { Badge } from "../Badge";
+import { IconArchive } from "../glyphs";
 import { RunDetailSheet } from "../mobile/RunDetailSheet";
 import { statusDotClass } from "../RecentRunsList";
 import { RunAnomalyBadge } from "../RunAnomalyBadge";
@@ -54,7 +56,7 @@ export function EntryRuns({
   const listed = runs.filter((run) => LISTED.has(run.kind)).slice(0, SHOWN);
   const open = listed.find((run) => run.id === openId);
 
-  if (listed.length === 0) return <p className="text-sm text-stone-textMuted">{t("dashboard.noRuns")}</p>;
+  if (listed.length === 0) return <EmptyState nested glyph={<IconArchive />} title={t("dashboard.noRuns")} />;
 
   return (
     <>

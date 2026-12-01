@@ -4,17 +4,17 @@
 // ways, the emergency and the other sources, wait at the bottom.
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import { EmptyState } from "@glimstone/react/EmptyState";
 
 import { BarButton, BulkBar } from "../components/backups/BulkBar";
 import { KIND_LABEL, KindGlyph, entryName, kindHue } from "../components/backups/kinds";
 import { KindTile, TileRow } from "../components/backups/KindTiles";
 import { useRowSelection } from "../components/backups/useRowSelection";
 import { Button } from "../components/Button";
-import { EmptyStateIcon } from "../components/EmptyStateIcon";
 import { IconArchive, IconForward, IconSearch, IconSelectAll } from "../components/glyphs";
 import { InfoBubble } from "../components/InfoBubble";
 import { InstanceWindow } from "./instances/InstanceWindow";
-import { IconCheck, IconContainers, IconDownload, IconFleet, IconFolder, IconRecovery, IconRestore } from "../components/navGlyphs";
+import { IconCheck, IconContainers, IconDownload, IconFleet, IconFolder, IconRecovery, IconRestore, IconTabRecovery } from "../components/navGlyphs";
 import { PageAction, PageActions } from "../components/PageActions";
 import { PageTitle } from "../components/PageTitle";
 import { ProgressBar } from "../components/ProgressBar";
@@ -238,7 +238,7 @@ function PickedEntry({
         {loading && <p className="text-sm text-stone-textMuted">{t("common.loadingBackups")}</p>}
         {error !== null && <p className="text-sm text-statusFail">{error || t("common.loadBackupsFailed")}</p>}
         {!loading && error === null && rows.length === 0 && (
-          <p className="text-sm text-stone-textMuted">{t("restoreWindow.noBackup")}</p>
+          <EmptyState nested glyph={<IconTabRecovery />} title={t("restoreWindow.noBackup")} />
         )}
         {rows.length > 0 && (
           <BackupRail
@@ -619,10 +619,7 @@ export function Restore() {
           {running.length > 0 && <RunningCard running={running} nameOf={runningName} hueIndex={nextHue()} />}
 
           {entries.length === 0 ? (
-            <div className="flex flex-col items-center gap-3 glim-card p-6 text-center">
-              <EmptyStateIcon icon={IconArchive} />
-              <p className="text-sm text-stone-text">{t("backups.empty")}</p>
-            </div>
+            <EmptyState glyph={<IconTabRecovery />} title={t("backups.empty")} />
           ) : (
             <>
               <TileRow label={t("restorePage.tiles")} newId="restore-tiles" chips={false}>
@@ -717,7 +714,7 @@ export function Restore() {
                     );
                   })}
                 </ul>
-                {shown.length === 0 && <p className="text-sm text-stone-textMuted">{t("restorePage.noMatch")}</p>}
+                {shown.length === 0 && <EmptyState nested glyph={<IconTabRecovery />} title={t("restorePage.noMatch")} />}
               </div>
 
               {picked && !selection.selecting && (

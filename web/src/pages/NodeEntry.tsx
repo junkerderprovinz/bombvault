@@ -3,12 +3,14 @@
 // answers only for the routes it lets home reach.
 import { useCallback, useEffect, useState, type CSSProperties } from "react";
 import { useParams } from "react-router-dom";
+import { EmptyState } from "@glimstone/react/EmptyState";
 
 import { BackButton } from "../components/BackButton";
 import { Badge } from "../components/Badge";
 import { stopAcknowledged } from "../components/BackupButton";
 import { KindGlyph, kindHue } from "../components/backups/kinds";
 import { Button } from "../components/Button";
+import { IconArchive } from "../components/glyphs";
 import { IconBackupNow, IconRestore } from "../components/navGlyphs";
 import { PageTitle } from "../components/PageTitle";
 import { Rows, SettingRow } from "../components/storage/rows";
@@ -171,7 +173,7 @@ export function NodeEntryPage() {
 
       <Card title={t("backups.title")} hueIndex={0}>
         {!snapshots && !error && <p className="text-sm text-stone-textMuted">{t("dashboard.checking")}</p>}
-        {snapshots && snapshots.length === 0 && <p className="text-sm text-stone-textMuted">{t("nodes.noSnapshots")}</p>}
+        {snapshots && snapshots.length === 0 && <EmptyState nested glyph={<IconArchive />} title={t("nodes.noSnapshots")} />}
         {snapshots && snapshots.length > 0 && (
           <Rows as="ul" label={t("backups.title")}>
             {snapshots.map((s) => (

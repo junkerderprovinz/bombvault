@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { EmptyState } from "@glimstone/react/EmptyState";
 import { colorFor, glyphFor, glyphLabelKey } from "../components/ActivityLog";
 import { Badge } from "../components/Badge";
 import { Button } from "../components/Button";
@@ -6,7 +7,7 @@ import { InfoBubble } from "../components/InfoBubble";
 import { BottomSheet } from "../components/mobile/BottomSheet";
 import { MobileSectionLabel } from "../components/mobile/MobileSectionLabel";
 import { Selector } from "../components/Selector";
-import { IconAdd, IconClose, IconGear } from "../components/navGlyphs";
+import { IconAdd, IconClose, IconFleet, IconGear } from "../components/navGlyphs";
 import { buildLogLines, domainLabel, type LogLine, type ResolveName } from "../lib/activityLog";
 import type { Run, ScheduleNext } from "../lib/api";
 import { reachOf, serverBadge, type Reach } from "../lib/appServers";
@@ -284,11 +285,7 @@ export function Launcher({ bridge }: { bridge: Bridge }) {
       )}
 
       {state.servers.length === 0 ? (
-        <div className="mt-6 flex flex-col items-center gap-4 glim-card px-6 py-8 text-center">
-          <img src="/logo.svg" alt="" aria-hidden="true" draggable={false} className="block h-12 w-12 opacity-50" />
-          <p className="text-sm text-stone-textMuted">{t("launcher.empty")}</p>
-          <Button label={t("launcher.add")} labelKey="launcher.add" tone="accent" onClick={() => openPairing()} />
-        </div>
+        <EmptyState glyph={<IconFleet />} title={t("launcher.empty")} />
       ) : (
         <>
           <ActivityCard t={t} lines={logged.slice(-LOG_LINES)} onOpen={() => show("activity")} />

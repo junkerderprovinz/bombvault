@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { catalogPicker } from "@glimstone/core";
 import { MCP_PROVIDERS } from "@glimstone/core/mcpProviders";
 import { PickerWindow } from "@glimstone/react/PickerWindow";
+import { EmptyState } from "@glimstone/react/EmptyState";
 import { Badge } from "../../components/Badge";
 import { Button } from "../../components/Button";
 import { ConfirmPrompt } from "../../components/ConfirmPrompt";
@@ -9,7 +10,7 @@ import { Note } from "../../components/entry/Note";
 import { IconInfo, IconKeyRevoke, IconLink, IconLog, IconRetry } from "../../components/glyphs";
 import { InfoBubble } from "../../components/InfoBubble";
 import { RevealInput } from "../../components/RevealInput";
-import { IconAdd, IconDownload, IconPencil, IconTrash } from "../../components/navGlyphs";
+import { IconAdd, IconDownload, IconLive, IconPencil, IconTrash } from "../../components/navGlyphs";
 import { Rows, SettingRow } from "../../components/storage/rows";
 import { Toggle } from "../../components/Toggle";
 import {
@@ -495,7 +496,7 @@ export function McpServerCard({ hueIndex, passwordSet }: { hueIndex?: number; pa
           <div className="flex flex-col gap-1">
             <h3 className="text-xs font-semibold text-stone-textSub">{t("mcp.keysTitle")}</h3>
             {keys.length === 0 ? (
-              <p className="text-xs text-stone-textMuted">{t("mcp.keysEmpty")}</p>
+              <EmptyState nested glyph={<IconLive />} title={t("mcp.keysEmpty")} />
             ) : (
               <Rows as="ul">
                 {keys.map((k) => (

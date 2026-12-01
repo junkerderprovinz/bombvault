@@ -759,7 +759,7 @@ for (const width of [320, 360]) {
   test(`an empty group @ ${width}px: nothing pans or clips`, async ({ page }, testInfo) => {
     test.skip(!MOBILE_PROJECTS.has(testInfo.project.name), "mobile-only: the phone rhythm lives below 48rem");
     await openPage(page, width, { empty: true });
-    await expect(card(page, "none").getByText("Noch keine Instanz verbunden")).toBeVisible();
+    await expect(page.locator('#bv-main [data-glim="EmptyState"]').getByText("Noch keine Instanz verbunden")).toBeVisible();
     await expect(page.getByRole("button", { name: "Kopplung", exact: true })).toHaveCount(1);
     expect(await pageGap(page)).toBe("24px");
     await expectFits(page, "#bv-main");

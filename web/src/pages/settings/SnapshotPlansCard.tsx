@@ -1,6 +1,7 @@
 // The schedules of the server's own snapshots. Every change is saved as it is
 // made; a plan keeps what it takes snapshots of, so changing that is a new plan.
 import { useEffect, useMemo, useRef, useState } from "react";
+import { EmptyState } from "@glimstone/react/EmptyState";
 import { Button } from "../../components/Button";
 import { CadenceBuilder, ALL_CADENCE_MODES } from "../../components/CadenceBuilder";
 import { Note } from "../../components/entry/Note";
@@ -8,6 +9,7 @@ import { NumberField } from "../../components/NumberField";
 import { cadenceLabel } from "../../components/ScheduleBadge";
 import { SelectField } from "../../components/SelectField";
 import { IconAdd, IconBackupNow, IconTrash } from "../../components/Sidebar";
+import { IconFileImage } from "../../components/navGlyphs";
 import { Rows, SettingRow } from "../../components/storage/rows";
 import { Toggle } from "../../components/Toggle";
 import {
@@ -350,7 +352,7 @@ export function SnapshotPlansCard({ hueIndex }: { hueIndex: number }) {
 
   return (
     <Card title={t("hostSnap.plans.title")} hint={t("hostSnap.plans.hint")} hueIndex={hueIndex} newId="settings-snapshots">
-      {plans !== null && plans.length === 0 && <p className="text-xs text-stone-textMuted">{t("hostSnap.plans.none")}</p>}
+      {plans !== null && plans.length === 0 && <EmptyState nested glyph={<IconFileImage />} title={t("hostSnap.plans.none")} />}
       {plans !== null && plans.length > 0 && (
         <ul aria-label={t("hostSnap.plans.title")} className="m-0 flex list-none flex-col gap-4 p-0">
           {plans.map((p) => (

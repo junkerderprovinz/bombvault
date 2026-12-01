@@ -585,7 +585,7 @@ for (const width of [320, 390]) {
     await page.goto("/anomalies");
     await expect(page.getByText("Die Anomalie-Erkennung ist ausgeschaltet.", { exact: false })).toBeVisible();
     await expect(page.getByRole("button", { name: "Einstellungen öffnen" })).toBeVisible();
-    await expect(page.getByText("Keine offenen Anomalien.")).toBeVisible();
+    await expect(page.getByText("Keine offenen Anomalien")).toBeVisible();
     await settle(page);
 
     expect.soft(await cardGap(page)).toBe("24px");
@@ -943,7 +943,7 @@ test("the overview on a phone keeps notes out of what needs the person", async (
   await stage(page, 360, { findings: [], open: { critical: 0, warning: 0, info: 2 } });
   await showAnomaliesCard(page);
   await page.goto("/dashboard");
-  await expect(page.getByText("Keine Anomalien in deinen Sicherungen.")).toBeVisible();
+  await expect(page.getByText("Keine Anomalien in deinen Sicherungen")).toBeVisible();
 
   await expect(page.getByTestId("need-anomaly")).toHaveCount(0);
 });

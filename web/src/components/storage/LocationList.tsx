@@ -3,6 +3,7 @@ import type { TileMark } from "@glimstone/core";
 import { Badge as GlimBadge } from "@glimstone/react/Badge";
 import { ConnectionRow } from "@glimstone/react/ConnectionRow";
 import { Link, useNavigate } from "react-router-dom";
+import { EmptyState } from "@glimstone/react/EmptyState";
 
 import type { StorageLocation } from "../../lib/api";
 import { useT } from "../../lib/i18n";
@@ -13,7 +14,7 @@ import { Button } from "../Button";
 import { ProviderMark, storageEntry } from "../destinations/providers";
 import { IconForward } from "../glyphs";
 import { InfoBubble } from "../InfoBubble";
-import { IconCloud, IconLocal } from "../navGlyphs";
+import { IconCloud, IconLocal, IconTabStorage } from "../navGlyphs";
 import { fillTip, forecastText } from "./Vessel";
 
 /** The tile a location wears: its provider's mark on the brand's colour, or
@@ -110,7 +111,7 @@ export function LocationList({ list }: { list: StorageLocationList }) {
     );
   }
   if (!loaded) return <p className="text-sm text-stone-textSub">{t("dashboard.checking")}</p>;
-  if (locations.length === 0) return <p className="text-sm text-stone-textMuted">{t("storage.empty")}</p>;
+  if (locations.length === 0) return <EmptyState nested glyph={<IconTabStorage />} title={t("storage.empty")} />;
   return (
     <ul className="flex flex-col gap-2">
       {locations.map((location) => (

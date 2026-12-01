@@ -44,7 +44,7 @@ test("the search narrows the list, says when nothing matches and starts the wind
 
   await search.fill("zzz-nothing");
   await expect(rows(page)).toHaveCount(0);
-  await expect(page.getByText("No items match the current filters.")).toBeVisible();
+  await expect(page.getByText("No items match the current filters")).toBeVisible();
   await expect(search).toBeVisible();
 
   await search.fill("");

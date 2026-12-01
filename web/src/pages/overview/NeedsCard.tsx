@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { EmptyState } from "@glimstone/react/EmptyState";
 
 import { HeldMark } from "../../components/anomalies/FindingLine";
 import type { MenuAction } from "../../components/backups/ActionMenu";
@@ -10,7 +11,7 @@ import { Badge } from "../../components/Badge";
 import { Button } from "../../components/Button";
 import { useScheduleSentence } from "../../components/EffectiveScheduleLine";
 import { IconClearSelection, IconConfirm, IconEye, IconRetry } from "../../components/glyphs";
-import { IconBackupNow, IconDownload, IconRecovery } from "../../components/navGlyphs";
+import { IconBackupNow, IconDashboard, IconDownload, IconRecovery } from "../../components/navGlyphs";
 import { anomalyEntryName, anomalySentence } from "../../lib/anomalies";
 import {
   ApiError,
@@ -541,7 +542,7 @@ export function NeedsCard({
   return (
     <Card title={t("overview.needs.title")} hueIndex={hueIndex}>
       {needs.length === 0 ? (
-        <p className="text-sm text-stone-textMuted">{t("overview.needs.none")}</p>
+        <EmptyState nested glyph={<IconDashboard />} title={t("overview.needs.none")} />
       ) : (
         <ul className="flex flex-col">
           {needs.map((need) => {
