@@ -409,6 +409,21 @@
     background-color: transparent;
   }
 }
+/* On the dark ramps a window, a toast or a popover stands within a hair of
+   surface2, so a quiet button there steps up one surface and hovers one step
+   further. On the light ramp the overlay is as white as a card and the button
+   keeps surface2. */
+.bg-overlay .glim-btn-subtle {
+  background-color: light-dark(var(--stone-surface2), var(--stone-surface3));
+}
+.bg-overlay .glim-btn-subtle:not(:disabled):focus-visible {
+  background-color: light-dark(var(--hover), var(--hover-raised));
+}
+@media (hover: hover) {
+  .bg-overlay .glim-btn-subtle:not(:disabled):hover {
+    background-color: light-dark(var(--hover), var(--hover-raised));
+  }
+}
 /* A lit list row already wears --hover, which a quiet button in it would hover
    to and vanish into, so there it fills with the accent, as the row's tile
    does. */
@@ -6335,14 +6350,11 @@ a.glim-version-number {
     padding: var(--space-10);
     text-align: center;
   }
+  /* The glyph stands bare in the grey every resting glyph takes: a tile
+     behind it would make the card look as if it held something. */
   .glim-empty-glyph {
-    display: inline-grid;
-    place-items: center;
-    width: var(--space-13);
-    height: var(--space-13);
-    border-radius: var(--radius-control);
-    background-color: var(--stone-surface2);
-    color: var(--stone-text-sub);
+    display: inline-flex;
+    color: var(--stone-text-muted);
   }
   .glim-empty-glyph svg {
     width: var(--glyph-l);
@@ -6352,7 +6364,7 @@ a.glim-version-number {
     margin: 0;
     font-size: var(--text-body);
     line-height: 1.25rem;
-    color: var(--stone-text-sub);
+    color: var(--stone-text-muted);
   }
   .glim-empty-hint {
     max-width: 65ch;
@@ -6614,8 +6626,10 @@ a.glim-version-number {
   .glim-disclosure-content {
     overflow: hidden;
   }
+  /* The text starts where the label does, so a group inside the fold lines
+     up with the groups outside it. */
   .glim-disclosure-body {
-    padding: var(--space-2) var(--row-pad) var(--space-6);
+    padding: var(--space-2) 0 var(--space-6);
     color: var(--stone-text-sub);
     font-size: var(--text-body);
     line-height: 1.5;
