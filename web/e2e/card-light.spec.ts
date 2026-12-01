@@ -1,5 +1,5 @@
-// Cards take the Look > Lighting setting: Edge and Glow give them a light top
-// edge, Off keeps their lift without it.
+// Cards and the rail take the Look > Lighting setting: Edge and Glow give them
+// a light top edge, Off keeps a card's lift without it.
 import { expect, test, type Page } from "@playwright/test";
 
 // The light edge is a white inset shadow. The hairline beside it is an inset too.
@@ -36,6 +36,32 @@ for (const [name, path] of [
     expect(shadows.glow, "glow").toMatch(LIGHT_EDGE);
     expect(shadows.glow, "glow is brighter than edge").not.toBe(shadows.edge);
     expect(shadows.off, "off keeps the lift").not.toBe("none");
+    expect(shadows.off, "off has no light edge").not.toMatch(LIGHT_EDGE);
+  });
+}
+
+for (const theme of ["dark", "light"] as const) {
+  test(`${theme}: the rail catches the light the cards do`, async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "desktop-1280", "the phone shell has no rail");
+    await page.route("**/api/display-prefs*", (route) => route.abort());
+    await page.addInitScript((theme) => {
+      window.localStorage.setItem("bv-lang", "en");
+      window.localStorage.setItem("bv-theme", theme);
+    }, theme);
+    await page.goto("/settings/look");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+    const lighting = page.getByRole("tablist", { name: "Lighting" });
+    const rail = page.getByTestId("desktop-sidebar");
+    const shadows: Record<string, string> = {};
+    for (const [light, label] of [["off", "Off"], ["edge", "Edge"], ["glow", "Glow"]]) {
+      await lighting.getByRole("tab", { name: label, exact: true }).click();
+      await expect(page.locator("html")).toHaveAttribute("data-light", light);
+      shadows[light] = await rail.evaluate((el) => getComputedStyle(el).boxShadow);
+    }
+    expect(shadows.edge, "edge").not.toBe("none");
+    expect(shadows.edge, "edge").toMatch(LIGHT_EDGE);
+    expect(shadows.glow, "glow").toMatch(LIGHT_EDGE);
+    expect(shadows.glow, "glow is brighter than edge").not.toBe(shadows.edge);
     expect(shadows.off, "off has no light edge").not.toMatch(LIGHT_EDGE);
   });
 }
