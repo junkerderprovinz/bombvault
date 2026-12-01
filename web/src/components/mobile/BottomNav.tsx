@@ -203,9 +203,10 @@ export function BottomNav({ settings, authEnabled, relayed = false, scrollMainTo
       // slots stay a full h-14.
       className="shrink-0 bg-transparent pb-[var(--safe-area-bottom)]"
     >
-      {/* The bar-card (see the header): the same surface token and radius the
-          desktop rail reads, inset from all four edges; each side takes the
-          page gutter (1rem, the same floor the scroller's side paddings use)
+      {/* The bar-card (see the header): the desktop rail's class, with its
+          surface token, radius and light edge, inset from all four edges; each
+          side takes the page gutter (1rem, the same floor the scroller's side
+          paddings use)
           widened by its own safe area, so an edge never slides under a notch
           in landscape. The top margin is the card's own ground: the scroller
           above ends flush (its pb-0 contract), so without it the last card of
@@ -213,7 +214,7 @@ export function BottomNav({ settings, authEnabled, relayed = false, scrollMainTo
           not a line: no border or ring on the card. Below 400px the card
           keeps half the gutter to leave the slots more room. */}
       <div
-        className={`mt-2 ml-[max(1rem,var(--safe-area-left))] mr-[max(1rem,var(--safe-area-right))] max-[399px]:ml-[max(0.5rem,var(--safe-area-left))] max-[399px]:mr-[max(0.5rem,var(--safe-area-right))] mb-2 rounded-card bg-stone-sidebar ${quaking ? "glim-rail-quake" : ""}`}
+        className={`mt-2 ml-[max(1rem,var(--safe-area-left))] mr-[max(1rem,var(--safe-area-right))] max-[399px]:ml-[max(0.5rem,var(--safe-area-left))] max-[399px]:mr-[max(0.5rem,var(--safe-area-right))] mb-2 glim-sidebar ${quaking ? "glim-rail-quake" : ""}`}
       >
         {/* h-14 static height: svh semantics by construction; a fixed-height
             row never resizes when the dynamic viewport does (browser chrome,
