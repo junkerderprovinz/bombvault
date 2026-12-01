@@ -282,6 +282,9 @@ func (s *Service) prepareRestoreBeside(ctx context.Context, name, snapshotID, so
 	if err != nil {
 		return containerRestorePlan{}, err
 	}
+	if len(plan.volumes) > 0 {
+		return containerRestorePlan{}, destinationRefusal("%s keeps data in the Docker volume %s, which a copy next to it would share with the original. Replace the original instead", name, plan.volumes[0].Volume.Name)
+	}
 	copyName := name + besideSuffix
 	if !validResourceName(copyName) {
 		return containerRestorePlan{}, destinationRefusal("%s is too long a name for a container. Restore into a folder instead", copyName)

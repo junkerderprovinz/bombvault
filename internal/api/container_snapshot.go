@@ -13,6 +13,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"syscall"
 	"time"
 
@@ -73,6 +74,7 @@ const (
 	snapFallbackChroot      = "chroot-refused"
 	snapFallbackNotInListed = "dataset-unknown"
 	snapFallbackRepo        = "repo-in-container"
+	snapFallbackVolume      = "volume-outside"
 )
 
 // containerSnapPlan is where a container's data lies on ZFS: what the backup
@@ -182,15 +184,23 @@ var errChrootRefused = errors.New("chroot into the snapshot view is not permitte
 // container create a view but not enter it, through its security profile or
 // missing capabilities, is found out here, before any container goes down.
 func (s *Service) probeSnapView(ctx context.Context) error {
-	if s.snapViewOK.Load() {
-		return nil
-	}
 	host := s.snapViewHost()
 	if host == nil {
 		return errors.New("the Docker adapter cannot start one")
 	}
+	return s.probeView(ctx, &s.snapViewOK, func(name string) error {
+		return host.StartSnapView(ctx, name, s.instanceID(), nil)
+	})
+}
+
+// probeView enters the empty view start starts, unless ok says one has been
+// entered before, and sets ok once that works.
+func (s *Service) probeView(ctx context.Context, ok *atomic.Bool, start func(name string) error) error {
+	if ok.Load() {
+		return nil
+	}
 	name := snapViewName(s.instanceID(), "probe-"+strconv.FormatInt(time.Now().UnixNano(), 36))
-	if err := host.StartSnapView(ctx, name, s.instanceID(), nil); err != nil {
+	if err := start(name); err != nil {
 		return err
 	}
 	defer s.removeSnapView(ctx, name)
@@ -204,7 +214,7 @@ func (s *Service) probeSnapView(ctx context.Context) error {
 		}
 		return err
 	}
-	s.snapViewOK.Store(true)
+	ok.Store(true)
 	return nil
 }
 

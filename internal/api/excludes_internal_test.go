@@ -117,7 +117,7 @@ func TestPreviewExcludesMarksALineThatSilencesDataOutsideHostData(t *testing.T) 
 		{"/mnt/user", "passthrough"},
 		{"/mnt", "passthrough"},
 		{"/other/anything", "translated"},
-		{"/cache/transcodes", "passthrough"},
+		{"/cache/transcodes", "translated"},
 		{"/", "everything"},
 		{"Cache", "basename"},
 		{"/config/Transcode", "translated"},
