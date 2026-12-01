@@ -205,6 +205,39 @@ describe("SelectionTree unreachable mounts", () => {
     expect(within(named).getByText("not under the host mount, can't be backed up")).toBeTruthy();
     expect(within(named).queryByText(/anonymous Docker volume/)).toBeNull();
   });
+
+  const VIA_VIEW = "outside Host Data, backed up through a short-lived helper container unless an exclude line leaves it out";
+
+  it("shows a volume a helper container backs up as included, without the red note", async () => {
+    mountsReply = mountsResponse({
+      mounts: [
+        { source: MOUNT, dest: "/config", selected: true, isAppdata: true, reachable: true },
+        { source: NAMED, dest: "/metadata", selected: true, isAppdata: false, reachable: false, viaView: true },
+      ],
+    });
+    await renderEditor();
+
+    const named = screen.getByRole("treeitem", { name: /\/metadata ← \/var\/lib\/docker\/volumes\/jellyfin_cache/ });
+    expect(within(named).getByText(VIA_VIEW)).toBeTruthy();
+    expect(within(named).queryByText("not under the host mount, can't be backed up")).toBeNull();
+    expect(named.getAttribute("aria-checked")).toBe("true");
+    expect(named.getAttribute("aria-expanded")).toBeNull();
+    expect(within(named).getByRole("checkbox", { hidden: true }).getAttribute("aria-disabled")).toBe("true");
+  });
+
+  it("shows a volume an exclude line keeps out of the helper container unticked", async () => {
+    mountsReply = mountsResponse({
+      mounts: [
+        { source: MOUNT, dest: "/config", selected: true, isAppdata: true, reachable: true },
+        { source: NAMED, dest: "/metadata", selected: false, isAppdata: false, reachable: false, viaView: true },
+      ],
+    });
+    await renderEditor();
+
+    const named = screen.getByRole("treeitem", { name: /\/metadata ← \/var\/lib\/docker\/volumes\/jellyfin_cache/ });
+    expect(within(named).getByText(VIA_VIEW)).toBeTruthy();
+    expect(named.getAttribute("aria-checked")).toBe("false");
+  });
 });
 
 describe("SelectionTree toggle save", () => {

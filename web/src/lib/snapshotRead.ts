@@ -18,6 +18,7 @@ const REASON_KEY: Record<string, TranslationKey> = {
   "snapdir-disabled": "snapshot.reason.snapdirDisabled",
   "key-not-loaded": "snapshot.reason.keyNotLoaded",
   "repo-in-container": "snapshot.reason.repoInContainer",
+  "volume-outside": "snapshot.reason.volumeOutside",
 };
 
 // A host that refused the key did answer, so it gets a sentence of its own.

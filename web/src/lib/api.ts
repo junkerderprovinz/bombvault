@@ -1550,6 +1550,7 @@ export interface MountInfo {
   isAppdata: boolean; // auto-detected appdata default
   reachable: boolean; // reachable under the host mount (backable)
   anonymous?: boolean; // an anonymous Docker volume, which the backup does not warn about
+  viaView?: boolean; // a volume outside the host mount that the backup reads through a helper container
 }
 
 /** A selected backup folder with no matching current mount (manual/phantom path). */
