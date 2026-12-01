@@ -12,10 +12,9 @@ export default defineConfig({
     include: ["src/**/*.test.ts", "src/**/*.test.tsx"],
     // Guarded stubs for what jsdom does not implement, each explained in its
     // own header: matchMedia, which lib/useMediaQuery.ts subscribes to during
-    // the Layout render and which had to land with useMediaQuery,
-    // ResizeObserver, which Selector uses to measure the row it sits in, and
-    // an element's scrollTo, which SelectField's list calls as it closes,
-    // and getAnimations, which GlimStone's windows ask as they close.
+    // the Layout render, ResizeObserver, which Selector uses to measure the row
+    // it sits in, an element's scrollTo, which SelectField's list calls as it
+    // closes, and getAnimations, which GlimStone's windows ask as they close.
     setupFiles: [
       "src/lib/testSetup/matchMedia.ts",
       "src/lib/testSetup/resizeObserver.ts",
