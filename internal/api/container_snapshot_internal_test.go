@@ -518,10 +518,17 @@ func restartFixture(t *testing.T, dock *zfsFakeDocker) (*Service, *store.Repo) {
 	t.Helper()
 	st := newTestStore(t)
 	s := &Service{store: st, docker: dock, repoMu: map[string]*sync.Mutex{"containers": {}}}
+	quickStopWaits(t)
+	return s, st
+}
+
+// quickStopWaits lets a boot give up on a container that still runs after
+// 100ms instead of a stop timeout.
+func quickStopWaits(t *testing.T) {
+	t.Helper()
 	wait, poll := stopFinishWait, stopFinishPoll
 	stopFinishWait, stopFinishPoll = 100*time.Millisecond, time.Millisecond
 	t.Cleanup(func() { stopFinishWait, stopFinishPoll = wait, poll })
-	return s, st
 }
 
 func TestRecoverContainerRestartsStartsWhatABackupLeftStopped(t *testing.T) {
@@ -591,6 +598,25 @@ func TestRecoverContainerRestartsStartsAContainerThatFinishesStoppingAfterBoot(t
 	}
 	if !zfsAnyMessageContains(messages(), "1 containers") {
 		t.Fatalf("notifications = %v, want one saying web came back", messages())
+	}
+}
+
+// The stop gave the container its own longer timeout, so the boot waits that
+// long too. 300 polls of 1ms outlast the 100ms a container without one gets.
+func TestRecoverContainerRestartsWaitsOutAContainersOwnLongerStopTimeout(t *testing.T) {
+	dock := newZFSFakeDocker("db")
+	own := 1
+	dock.containers["db"].stopTimeout = &own
+	dock.containers["db"].exitsAfterInspects = 300
+	s, st := restartFixture(t, dock)
+	if err := st.MarkContainersStopped([]string{"db"}, 1); err != nil {
+		t.Fatal(err)
+	}
+
+	s.RecoverContainerRestarts(context.Background())
+
+	if !slices.Contains(dock.recorded(), "start:db") || !dock.containers["db"].running {
+		t.Fatal("db was not started once its stop finished")
 	}
 }
 

@@ -453,6 +453,7 @@ type zfsFakeContainer struct {
 	// exitsAfterInspects makes a running container go down at that inspection,
 	// the way a stop the daemon finishes after its client is gone does.
 	exitsAfterInspects int
+	stopTimeout        *int
 }
 
 // zfsFakeDocker answers the container calls a consistency window makes and
@@ -536,7 +537,7 @@ func (d *zfsFakeDocker) Inspect(_ context.Context, ref string) (model.Inspect, e
 	}
 	in := model.Inspect{
 		ID: c.id, Name: "/" + name, Running: c.running,
-		Config: model.Config{Labels: labels},
+		Config: model.Config{Labels: labels, StopTimeout: c.stopTimeout},
 	}
 	if c.joins != "" {
 		in.HostConfig.NetworkMode = "container:" + c.joins

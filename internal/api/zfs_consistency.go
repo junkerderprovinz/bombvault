@@ -17,7 +17,7 @@ import (
 
 // zfsStopTimeout is what one container gets to shut down gracefully, the same
 // grace a container backup gives.
-const zfsStopTimeout = 30 * time.Second
+const zfsStopTimeout = backupStopTimeout
 
 // zfsStopKillMargin is what the stop call gets beyond the grace. The daemon
 // answers only once the container has exited, which for an app that ignores
@@ -370,17 +370,17 @@ func (s *Service) RecoverZFSRestarts(ctx context.Context) {
 // are running again. A name that does not come up stays on the marker, so the
 // page keeps showing it and the next boot tries again.
 func (s *Service) recoverItemRestarts(ctx context.Context, d store.ZFSDataset) int {
+	ins, errs := s.awaitStopsUnderWay(ctx, d.RestartPending)
 	var deps []backup.StopContainer
 	var down []string
 	for _, name := range d.RestartPending {
-		in, err := s.inspectNamed(ctx, name)
-		if err != nil {
+		if err := errs[name]; err != nil {
 			log.Printf("api: zfs: %q was left stopped by a snapshot of %s and cannot be inspected: %v", name, d.Dataset, err) //nolint:gosec // G706: %q-quoted
 			down = append(down, name)
 			continue
 		}
 		log.Printf("api: zfs: starting %q again, an interrupted snapshot of %s left it stopped", name, d.Dataset) //nolint:gosec // G706: %q-quoted
-		deps = append(deps, stopContainerOf(name, in))
+		deps = append(deps, stopContainerOf(name, ins[name]))
 	}
 	backup.RestartInOrder(ctx, s.docker, deps, false, 0)
 

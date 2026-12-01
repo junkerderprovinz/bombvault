@@ -39,6 +39,31 @@ func TestRecoverZFSRestartsStartsPendingAndClears(t *testing.T) {
 	}
 }
 
+// Docker finishes a stop after the process that asked for it is gone, so a
+// container the window was stopping when BombVault went down still runs at boot.
+func TestRecoverZFSRestartsStartsAContainerThatFinishesStoppingAfterBoot(t *testing.T) {
+	dock := newZFSFakeDocker("web")
+	dock.containers["web"].exitsAfterInspects = 2
+	s, st, _, d := zfsStopFixture(t, dock, "web")
+	quickStopWaits(t)
+	if err := st.SetZFSRestartPending(d.ID, []string{"web"}); err != nil {
+		t.Fatal(err)
+	}
+
+	s.RecoverZFSRestarts(context.Background())
+
+	if !dock.containers["web"].running {
+		t.Fatalf("calls = %v, want web started once its stop finished", dock.recorded())
+	}
+	row, err := st.GetZFSDataset(d.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(row.RestartPending) != 0 {
+		t.Fatalf("restart marker = %v, want it cleared", row.RestartPending)
+	}
+}
+
 func TestRecoverZFSRestartsKeepsNamesThatFailToStart(t *testing.T) {
 	dock := newZFSFakeDocker("db", "web")
 	dock.containers["db"].running = false

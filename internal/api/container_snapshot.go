@@ -501,15 +501,53 @@ func (r containerRestarts) Clear(names []string) error { return r.st.ClearContai
 // before Docker kills it.
 const backupStopTimeout = 30 * time.Second
 
-// stopFinishWait bounds the boot's wait for a recorded container that still
-// runs, and stopFinishPoll is how often it looks. Docker finishes a stop after
-// the process that asked for it is gone, so a container BombVault was stopping
-// when it went down exits within the stop timeout and the kill after it. Vars
-// so a test need not wait that long.
+// stopKillMargin is how long a container takes to exit once Docker kills it
+// at the end of its stop timeout.
+const stopKillMargin = 5 * time.Second
+
+// stopFinishWait is how long the boot waits for a recorded container that
+// still runs, unless the container has a longer stop timeout of its own, and
+// stopFinishPoll is how often it looks. Vars so a test need not wait that long.
 var (
-	stopFinishWait = backupStopTimeout + 5*time.Second
+	stopFinishWait = backupStopTimeout + stopKillMargin
 	stopFinishPoll = time.Second
 )
+
+// awaitStopsUnderWay inspects the named containers and waits for those that
+// still run to exit. Docker finishes a stop after the process that asked for
+// it is gone, so a container BombVault was stopping when it went down still
+// runs at boot, until its stop timeout ends. Each name comes back either with
+// its last inspection or with the error that kept it from being inspected.
+func (s *Service) awaitStopsUnderWay(ctx context.Context, names []string) (map[string]model.Inspect, map[string]error) {
+	ins := make(map[string]model.Inspect, len(names))
+	errs := map[string]error{}
+	start := time.Now()
+	var wait time.Duration
+	for {
+		var running []string
+		for _, name := range names {
+			in, err := s.inspectNamed(ctx, name)
+			if err != nil {
+				delete(ins, name)
+				errs[name] = err
+				continue
+			}
+			ins[name] = in
+			if in.Running {
+				running = append(running, name)
+				wait = max(wait, stopFinishWait)
+				if own := in.Config.StopTimeout; own != nil {
+					wait = max(wait, time.Duration(*own)*time.Second+stopKillMargin)
+				}
+			}
+		}
+		names = running
+		if len(names) == 0 || time.Since(start) >= wait {
+			return ins, errs
+		}
+		sleepFor(ctx, stopFinishPoll)
+	}
+}
 
 // RecoverContainerRestarts starts the containers a backup left stopped when
 // BombVault stopped in the middle of it. It runs at boot before the HTTP
@@ -525,35 +563,26 @@ func (s *Service) RecoverContainerRestarts(ctx context.Context) {
 	if len(names) == 0 {
 		return
 	}
+	ins, errs := s.awaitStopsUnderWay(ctx, names)
 	var deps []backup.StopContainer
-	var forget []string
-	deadline := time.Now().Add(stopFinishWait)
-	for {
-		var running []string
-		for _, name := range names {
-			in, err := s.inspectNamed(ctx, name)
-			if err != nil {
-				log.Printf("api: %q was left stopped by a backup and cannot be inspected, forgetting it: %v", name, err) //nolint:gosec // G706: %q-quoted
-				forget = append(forget, name)
-				continue
-			}
-			if in.Running {
-				running = append(running, name)
-				continue
-			}
-			log.Printf("api: starting %q again, an interrupted backup left it stopped", name) //nolint:gosec // G706: %q-quoted
-			deps = append(deps, stopContainerOf(name, in))
+	var forget, running []string
+	for _, name := range names {
+		if err := errs[name]; err != nil {
+			log.Printf("api: %q was left stopped by a backup and cannot be inspected, forgetting it: %v", name, err) //nolint:gosec // G706: %q-quoted
+			forget = append(forget, name)
+			continue
 		}
-		names = running
-		if len(names) == 0 || !time.Now().Before(deadline) {
-			break
+		if ins[name].Running {
+			running = append(running, name)
+			continue
 		}
-		sleepFor(ctx, stopFinishPoll)
+		log.Printf("api: starting %q again, an interrupted backup left it stopped", name) //nolint:gosec // G706: %q-quoted
+		deps = append(deps, stopContainerOf(name, ins[name]))
 	}
-	if len(names) > 0 {
-		log.Printf("api: recorded as stopped by a backup but still running after %s, left as they are: %s", stopFinishWait, strings.Join(names, ", ")) //nolint:gosec // G706: container names from the database
+	if len(running) > 0 {
+		log.Printf("api: recorded as stopped by a backup but still running, left as they are: %s", strings.Join(running, ", ")) //nolint:gosec // G706: container names from the database
 	}
-	forget = append(forget, names...)
+	forget = append(forget, running...)
 	backup.RestartInOrder(ctx, s.docker, deps, false, 0)
 
 	// One attempt, as a backup's own restart makes. A container that does not

@@ -156,7 +156,9 @@ func TestCancelledZFSRunMarksNoDatasetAsFailed(t *testing.T) {
 
 func TestZFSRestartRecoveryNotificationSurvivesScheduledSummary(t *testing.T) {
 	s, st, _, _ := zfsRunFixture(t, zfsTwoDatasetTree())
-	s.docker = newZFSFakeDocker("plex")
+	dock := newZFSFakeDocker("plex")
+	dock.containers["plex"].running = false
+	s.docker = dock
 	bodies := zfsSummaryNotifications(t, s)
 
 	d := zfsSeedItem(t, st, zfsRoot)
@@ -225,7 +227,9 @@ func TestZFSSideNotificationsLeaveHealthchecksAlone(t *testing.T) {
 // not the result of a backup, and must not turn a red check green.
 func TestZFSRestartRecoveryLeavesHealthchecksAlone(t *testing.T) {
 	s, st, _, _ := zfsRunFixture(t, zfsTwoDatasetTree())
-	s.docker = newZFSFakeDocker("plex")
+	dock := newZFSFakeDocker("plex")
+	dock.containers["plex"].running = false
+	s.docker = dock
 	bodies := zfsCaptureNotifications(t, s)
 	var hits int
 	var mu sync.Mutex
