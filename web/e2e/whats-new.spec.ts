@@ -544,7 +544,8 @@ test("notes of a waiting release that cannot be fetched say so and leave the way
   test.skip(testInfo.project.name === "desktop-768", "once at desktop width and on both phones");
   await stageWaiting(page, { ok: false, body: "" });
   const notes = page.getByRole("dialog", { name: "New in 10.1.0" });
-  await expect(notes.getByText("Couldn't load the release notes here. Open them on GitHub.")).toBeVisible();
+  // The window tries three more times, 0.6, 1.2 and 2.4 s apart, before it gives up.
+  await expect(notes.getByText("Couldn't load the release notes here. Open them on GitHub.")).toBeVisible({ timeout: 15_000 });
   await expect(notes.getByRole("button", { name: "Try again" })).toBeVisible();
   await expect(notes.getByRole("link", { name: "View full release on GitHub" })).toBeVisible();
 });
