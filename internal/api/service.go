@@ -62,11 +62,11 @@ import (
 	"github.com/junkerderprovinz/parleyport/kit/relay"
 )
 
-// containerDefinition is the recreate recipe persisted at backup time so that
-// restore works even after the container has been deleted from the host — and,
-// when written (encrypted) to the backup storage, after BombVault's own /config
-// is lost (full disaster recovery via Discover). It is self-contained: Inspect +
-// the Unraid template + the appdata paths that were backed up.
+// containerDefinition is the recreate recipe persisted at backup time, so a
+// restore works even after the container has been deleted from the host, and,
+// written encrypted to the backup storage, after BombVault's own /config is
+// lost (full disaster recovery through Discover). It is self-contained: the
+// Inspect, the Unraid template and the appdata paths that were backed up.
 type containerDefinition struct {
 	Inspect      model.Inspect `json:"inspect"`
 	TemplateXML  string        `json:"template_xml"`
@@ -103,9 +103,10 @@ func rewriteTemplateXMLName(xml, newName string) string {
 // satisfies it directly in production.
 type ResticEngine interface {
 	Init(ctx context.Context, repo string, mode restic.Mode) error
-	// RepoOpens reports whether the repo can be opened (and decrypted) with mode —
-	// a cheap existence + encryption-mode probe (`restic cat config`). Used by
-	// EnsureRepo to reconcile the configured mode against the repo's actual mode.
+	// RepoOpens reports whether the repo can be opened (and decrypted) with
+	// mode, a cheap probe of existence and encryption mode (`restic cat
+	// config`). EnsureRepo uses it to reconcile the configured mode against the
+	// repo's actual one.
 	RepoOpens(ctx context.Context, repo string, mode restic.Mode) bool
 	// RepoOpensErr is RepoOpens but returns the probe's actual failure instead of
 	// discarding it, for TestOffsite, which needs to explain why a repo didn't open.
@@ -136,9 +137,9 @@ type ResticEngine interface {
 	// DumpRaw writes the file at path in snapshotID to w, the counterpart of
 	// BackupStdin.
 	DumpRaw(ctx context.Context, repo, snapshotID, path string, w io.Writer, mode restic.Mode) error
-	// DumpZip streams a snapshot subtree (rooted at subfolder) as a zip into w
-	// (flash restore — a non-destructive zip download; the live /boot is never
-	// touched and no filesystem metadata is restored).
+	// DumpZip streams a snapshot subtree (rooted at subfolder) as a zip into w.
+	// The flash restore uses it as a non-destructive download: the live /boot
+	// is never touched and no filesystem metadata is restored.
 	DumpZip(ctx context.Context, repo, snapshotID, subfolder string, w io.Writer, mode restic.Mode) error
 	// DumpTar streams the same subtree as a tar, which keeps owners, modes and
 	// links. The export of a stored backup writes it into an archive file.
@@ -162,7 +163,7 @@ type ResticEngine interface {
 	// to the repo-wide paths-grouped pass. prune reclaims freed space in the
 	// same run; batch callers pass false and Prune once at the end.
 	ForgetPolicy(ctx context.Context, repo string, p restic.RetentionPolicy, mode restic.Mode, tags []string, prune bool) error
-	// ForgetPreview reports what ForgetPolicy WOULD remove for the same policy
+	// ForgetPreview reports what ForgetPolicy would remove for the same policy
 	// and tag, without changing the repository and without taking a lock, so it
 	// can answer while a backup is running. Inert when the policy has no
 	// dimension set, for the same reason ForgetPolicy is.
@@ -171,9 +172,9 @@ type ResticEngine interface {
 	Ls(ctx context.Context, repo, snapshotID string, mode restic.Mode) ([]restic.FileEntry, error)
 	// LsStream lists a snapshot's nodes like Ls but hands each entry to onEntry
 	// as it is read, retaining none of them. The exclusion assistant's
-	// snapshot-sized scan aggregates a whole appdata tree this way; Ls would
-	// buffer the entire listing (measured 1.36 GiB on a 672k-node snapshot) —
-	// see restic.LsStream's own doc comment.
+	// snapshot-sized scan aggregates a whole appdata tree this way, where Ls
+	// would buffer the entire listing (1.36 GiB measured on a 672k-node
+	// snapshot, see restic.LsStream).
 	LsStream(ctx context.Context, repo, snapshotID string, mode restic.Mode, onEntry func(restic.FileEntry)) error
 	// LsStreamNoLock is LsStream without a repository lock, and DiffStream
 	// hands over the paths two snapshots differ in and returns the totals.
@@ -183,10 +184,10 @@ type ResticEngine interface {
 	// Find searches the given snapshots for names matching a
 	// restic.FileNamePattern and hands over each snapshot's matches.
 	Find(ctx context.Context, repo string, snapshotIDs []string, pattern string, mode restic.Mode, onSnapshot func(snapshotID string, files []restic.FoundFile)) error
-	// LsPath lists one directory's own node plus its direct children, scoped to
-	// dirPath (a subtree root) — used to read back a restored directory's
-	// original owner/mode after a remapped restore, since restic's restorer
-	// never re-applies that metadata to the subtree root it creates.
+	// LsPath lists one directory's own node and its direct children, scoped to
+	// dirPath (a subtree root). A remapped restore reads a restored directory's
+	// original owner and mode back with it, since restic's restorer never
+	// re-applies that metadata to the subtree root it creates.
 	LsPath(ctx context.Context, repo, snapshotID, dirPath string, mode restic.Mode) ([]restic.FileEntry, error)
 	// HoldsFile reports whether a snapshot holds p as a file rather than a
 	// folder, which RestoreSubtreeTo makes target itself.
@@ -194,16 +195,16 @@ type ResticEngine interface {
 	// RestoreInclude restores a single path from a snapshot to target (file-level
 	// restore; target "/" = in-place to its original location).
 	RestoreInclude(ctx context.Context, repo, snapshotID, includePath, target string, mode restic.Mode) error
-	// RestoreSubtreeTo restores the subtree at subtreePath from a snapshot INTO
-	// target — target receives that subtree's contents directly, with NO
-	// absolute-path nesting (issue #62). Used by the files to-folder restore;
+	// RestoreSubtreeTo restores the subtree at subtreePath from a snapshot into
+	// target, which receives that subtree's contents directly, without the
+	// absolute-path nesting. The files to-folder restore uses it, and
 	// subtreePath is the snapshot's own backed-up path.
 	RestoreSubtreeTo(ctx context.Context, repo, snapshotID, subtreePath, target string, mode restic.Mode) error
-	// RestoreSubtreeInclude restores ONLY includePath (relative to subtreePath)
-	// from a snapshot's subtree INTO target — same subtree-rooting as
-	// RestoreSubtreeTo (no /host/user/… nesting, issue #62) but with an --include
-	// filter, so only the selected path is written under target. Powers the
-	// files-domain selective ("restore these files into a folder") restore.
+	// RestoreSubtreeInclude restores only includePath (relative to subtreePath)
+	// from a snapshot's subtree into target. It roots the subtree like
+	// RestoreSubtreeTo (no /host/user/… nesting) but adds an --include filter,
+	// so only the selected path is written under target. The files domain's
+	// selective "restore these files into a folder" uses it.
 	RestoreSubtreeInclude(ctx context.Context, repo, snapshotID, subtreePath, includePath, target string, mode restic.Mode) error
 	// Check verifies repository structure + metadata integrity (restic check).
 	Check(ctx context.Context, repo string, mode restic.Mode) error
@@ -211,22 +212,22 @@ type ResticEngine interface {
 	// --read-data-subset=<pct>%`, which reads back and re-verifies a random subset
 	// of the real pack data (not just metadata), proving the backup is restorable.
 	CheckData(ctx context.Context, repo string, subsetPercent int, mode restic.Mode) error
-	// Unlock removes locks from the repo (restic unlock). removeAll clears ALL
+	// Unlock removes locks from the repo (restic unlock). removeAll clears all
 	// locks, not just stale ones.
 	Unlock(ctx context.Context, repo string, removeAll bool, mode restic.Mode) error
 	// Prune reclaims space freed by forgotten snapshots (restic prune).
 	Prune(ctx context.Context, repo string, mode restic.Mode) error
 	// CacheCleanup removes old per-repo cache directories (`restic cache
-	// --cleanup`). Opens no repository — it operates on the local cache base dir
-	// (RESTIC_CACHE_DIR). Part of the persistent-cache size trim.
+	// --cleanup`) as part of the persistent-cache size trim. It opens no
+	// repository and works on the local cache base dir (RESTIC_CACHE_DIR).
 	CacheCleanup(ctx context.Context) error
 	// Copy replicates snapshots from srcRepo into destRepo (restic copy) for
 	// off-site backup. Empty ids copy everything not already in dest. lim caps the
 	// transfer bandwidth (zero = unlimited) so replication doesn't saturate the WAN.
 	Copy(ctx context.Context, destRepo, srcRepo string, snapshotIDs []string, lim restic.Limits, mode restic.Mode) error
-	// Stats returns repository statistics for the chosen --mode ("raw-data" for
-	// the physical/deduplicated size + blob count; "restore-size" for the logical
-	// size + file count). Used to sample the repo-size trend.
+	// Stats returns repository statistics for the chosen --mode: "raw-data" for
+	// the physical, deduplicated size and blob count, "restore-size" for the
+	// logical size and file count. The repo-size trend samples it.
 	Stats(ctx context.Context, repo, mode string, m restic.Mode) (restic.StatsResult, error)
 	// StatsOfEveryHost measures a shared repository as a whole, where Stats
 	// counts the snapshots of the mode's host alone.
@@ -255,8 +256,7 @@ type HostSSH interface {
 	WriteFile(ctx context.Context, path string, data []byte) error
 	PublicKey() (string, error)
 	Test(ctx context.Context) error
-	// Run executes a command on the host over SSH (args are shell-quoted). Used to
-	// trigger Unraid's native notification script.
+	// Run executes a command on the host over SSH, with args shell-quoted.
 	Run(ctx context.Context, args ...string) (string, error)
 	// EnsureKnownHost pins the host key (raw ssh accept-new) before libvirt's
 	// qemu+ssh transport verifies it, so virsh doesn't fail on an empty
@@ -326,11 +326,11 @@ type Service struct {
 	// sharedRefreshedAt is when this instance last asked the owners about its
 	// unfinished joins, in Unix nanoseconds.
 	sharedRefreshedAt atomic.Int64
-	// sharedHolderToldAt is when this instance last told the others of a
-	// shared repository it holds now.
+	// sharedHolderToldAt is when this instance last told the others that it
+	// holds a shared repository, in Unix nanoseconds.
 	sharedHolderToldAt atomic.Int64
-	// holderChecks holds, per shared repository and server that said it holds
-	// the repository now, the key that server has to remove first.
+	// holderChecks holds, per shared repository and server that says it holds
+	// the repository, the key that server has to remove first.
 	holderChecks sync.Map
 	// sharedMoves holds, per shared repository, the new address a holder
 	// named that this server did not follow, as a sharedMoveView.
@@ -344,9 +344,9 @@ type Service struct {
 	// zfsReceiveBusy holds the ids of the receive slots a stream is landing
 	// through, so a second stream into the same slot waits its turn.
 	zfsReceiveBusy sync.Map
-	// hostShell runs the "Backup Everything" global pre/post hook commands in
-	// BombVault's OWN container (see hostshell.go). Defaulted to the real
-	// execHostShell adapter in NewService, so it is never nil in production;
+	// hostShell runs the "Backup Everything" global pre- and post-hook commands
+	// in BombVault's own container (see hostshell.go). NewService defaults it to
+	// the real execHostShell adapter, so it is never nil in production.
 	// SetHostShell overrides it for tests.
 	hostShell HostShell
 	// dbDumpHelper is the path of this binary, which restic runs as the
@@ -358,21 +358,20 @@ type Service struct {
 	// because a developer machine refuses to hand a file to another user.
 	// Accessed via dbDumpChownFn.
 	dbDumpChown func(f *os.File, uid, gid int) error
-	// platform is the detected/injected Platform adapter (Unraid/generic/…)
+	// platform is the detected or injected Platform adapter (Unraid, generic, …)
 	// for the appdata-fallback convention, cross-instance restore-destination
-	// defaults, and the Unraid update-status reconcile step. Optional; nil
-	// defaults to platform.Unraid{} via platformFn() — this is what every
-	// Service built as a bare &Service{...} literal (the vast majority of
-	// this package's existing tests) gets, reproducing bombvault's original
-	// Unraid-only behavior exactly rather than panicking on a nil interface.
+	// defaults, and the Unraid update-status reconcile step. Optional: nil means
+	// platform.Unraid{} through platformFn, so a Service built as a bare
+	// &Service{...} literal, as most tests in this package are, behaves as on
+	// Unraid rather than panicking on a nil interface.
 	platform platform.Platform
 	// platformMismatchOnce keeps the platform mismatch to one log line per
 	// process, so a day of failed backups does not repeat it per message.
 	platformMismatchOnce sync.Once
-	// resticCacheDir is the on-disk location of restic's persistent cache — the
-	// same path main.go exports to the engine as RESTIC_CACHE_DIR (set via
-	// SetResticCacheDir). Empty means the cache lives at restic's default
-	// (unmanaged) location, so the size-based trim is skipped. See TrimResticCache.
+	// resticCacheDir is the on-disk location of restic's persistent cache, the
+	// same path main.go exports to the engine as RESTIC_CACHE_DIR (set through
+	// SetResticCacheDir). Empty means the cache lives at restic's default,
+	// unmanaged location, so the size-based trim is skipped. See TrimResticCache.
 	resticCacheDir string
 	// diskFree is the storage forecast's free-space probe seam: nil (the normal
 	// case) uses the platform statfs implementation (diskFreeBytes); tests
@@ -433,32 +432,31 @@ type Service struct {
 	// of the backups at either of its places never start together.
 	moving map[string][2]string
 
-	// backupCancels is the SAME idea for backups, deliberately kept as a second
-	// map rather than folded into runCancels ([375]). Shutdown must be able to
-	// stop one kind and never the other, and that distinction is not cosmetic:
+	// backupCancels does the same for backups. It is a map of its own, apart
+	// from runCancels, because shutdown must stop one kind and never the other:
 	//
-	//   - Interrupting a BACKUP is safe. restic writes a snapshot as its last
-	//     act, so an aborted run leaves unreferenced data and no snapshot; the
-	//     next prune collects it. Nothing on the host was touched.
-	//   - Interrupting a RESTORE is destructive. By then the container is gone
-	//     and its appdata is half-written (see restoreTimeout's comment, which
-	//     is generous for exactly this reason).
+	//   - Interrupting a backup is safe. restic writes a snapshot as its last
+	//     act, so an aborted run leaves unreferenced data and no snapshot, and
+	//     the next prune collects it. Nothing on the host was touched.
+	//   - Interrupting a restore is destructive. By then the container is gone
+	//     and its appdata is half-written (see restoreTimeout, which is generous
+	//     for this reason).
 	//
-	// So on SIGTERM we cancel backups and leave restores alone. One map with a
-	// key prefix would work too, right up to the first caller that forgets the
-	// prefix and quietly cancels a restore.
+	// So on SIGTERM backups are cancelled and restores left alone. One map with
+	// a key prefix would work too, until the first caller forgets the prefix and
+	// quietly cancels a restore.
 	backupCancels map[string]context.CancelFunc
 
 	// backupCtxs is the context each cancel in backupCancels ends. Same guard,
 	// same lifetime.
 	backupCtxs map[string]context.Context
 
-	// cancelledBackups marks the keys a USER cancelled (#200), so the run that
-	// is about to fail with a context error can be recorded as "cancelled"
-	// instead. Same guard, same lifetime as backupCancels: set by
-	// CancelBackupRun, cleared by unregisterBackupCancel. It is a separate map
-	// rather than a sentinel inside backupCancels because the cancel func must
-	// stay callable by shutdown even after a user cancellation raced ahead of it.
+	// cancelledBackups marks the keys a user cancelled, so the run that is about
+	// to fail with a context error can be recorded as "cancelled" instead. Same
+	// guard, same lifetime as backupCancels: set by CancelBackupRun, cleared by
+	// unregisterBackupCancel. It is a separate map rather than a sentinel inside
+	// backupCancels because the cancel func must stay callable by shutdown even
+	// after a user cancellation raced ahead of it.
 	cancelledBackups map[string]bool
 
 	// backupRuns is the run id each key in backupCancels writes, as far as it
@@ -471,9 +469,9 @@ type Service struct {
 	committedBackups map[string]bool
 
 	// shuttingDown is set once, by BeginShutdown, and never cleared: the process
-	// is on its way out. runsAdapter.Finish reads it to tell a run we ABORTED
-	// from a run that FAILED, which is the difference between a red row nobody
-	// can explain and an honest "the server went down".
+	// is on its way out. runsAdapter.Finish reads it to tell a run that was
+	// aborted from one that failed, so the row says the server went down instead
+	// of showing a red failure nobody can explain.
 	shuttingDown atomic.Bool
 
 	// stopCtx is cancelled by BeginShutdown. Work that outlives the request
@@ -490,8 +488,9 @@ type Service struct {
 	// running in the background, which write to the store when they end.
 	samples sync.WaitGroup
 
-	// self-container detection (resolved once, cached): the name of BombVault's
-	// OWN container, so a backup never stops the process doing the backing up.
+	// selfMu guards the self-container detection, resolved once and cached: the
+	// name of BombVault's own container, so a backup never stops the process
+	// doing the backing up.
 	selfMu       sync.Mutex
 	selfName     string
 	selfResolved bool
@@ -501,23 +500,20 @@ type Service struct {
 	ownAddrKnown bool
 
 	// batchActive is the shared single-flight guard for every server-side
-	// backup AND restore starter (single, batch, VM, flash, restore-in-place,
-	// restore-files, restore-to-folder): only one can be in flight at a time (a
-	// second request is answered "already running" instead of overlapping —
-	// they contend on repo locks and container stop/start).
+	// backup and restore starter (single, batch, VM, flash, restore-in-place,
+	// restore-files, restore-to-folder). Only one runs at a time, and a second
+	// request is answered "already running" instead of overlapping, since they
+	// contend on repo locks and container stop and start.
 	batchActive atomic.Bool
 
 	// everythingActive is the single-flight guard for a "Backup Everything" pass
-	// (internal/api/everything.go): only one pass — scheduled or manually
-	// triggered via StartBackupEverything — can be in flight at a time. Separate
-	// from batchActive on purpose: a pass drives the very same per-domain
-	// starters batchActive already guards (s.Backup/s.BackupVM/…), so reusing
-	// batchActive here would make a routine single-container backup refuse to
-	// start merely because an unrelated "Backup Everything" pass is mid-flight,
-	// and vice versa. Each domain step's own existing lock (s.lockDomain) still
-	// governs contention between the two at the repo level — this guard only
-	// stops a SECOND "Backup Everything" pass from overlapping the first
-	// (design spec, decision 7).
+	// (internal/api/everything.go): only one pass, scheduled or started through
+	// StartBackupEverything, runs at a time. It is separate from batchActive
+	// because a pass drives the same per-domain starters batchActive guards
+	// (s.Backup, s.BackupVM, …), so sharing it would make a routine
+	// single-container backup refuse to start while an unrelated pass runs, and
+	// the other way round. Each domain step's lock (s.lockDomain) still governs
+	// contention between the two at the repo level.
 	everythingActive atomic.Bool
 
 	// selectionActive is the single-flight guard for a backup of a selection
@@ -526,10 +522,10 @@ type Service struct {
 	selectionActive atomic.Bool
 
 	// suggestMu guards suggestCache, the exclusion assistant's snapshot-aggregate
-	// cache: ONE entry per container, keyed inside on (repo, snapshot id, resolved
+	// cache: one entry per container, keyed inside on (repo, snapshot id, resolved
 	// excludes), so a rescan is instant until the next backup writes a newer
-	// snapshot. One entry per container means the map is bounded by the container
-	// count — no eviction policy, no unbounded growth.
+	// snapshot. One entry per container bounds the map by the container count
+	// without an eviction policy.
 	// suggestFlights is the singleflight for that cache: one in-flight snapshot
 	// aggregate per key, so a refresh, a second browser tab or two viewers do not
 	// each spawn their own `restic ls` against the same repo inside a
@@ -562,46 +558,44 @@ type Service struct {
 	deferralSt   *deferrals
 
 	// budgetMu guards offsiteOverBudget, the per-domain "off-site repo is over its
-	// growth budget" latch. The alarm fires ONCE per false→true crossing (not on
-	// every replication while over budget); the latch clears when growth drops
-	// back under budget so a later breach re-alarms.
+	// growth budget" latch. The alarm fires once per false→true crossing, not on
+	// every replication while over budget, and the latch clears when growth drops
+	// back under budget so a later breach alarms again.
 	budgetMu          sync.Mutex
 	offsiteOverBudget map[string]bool
 
 	// statsMu guards statsRunning, the in-flight set for repo-size sampling, keyed
-	// "<domain>/<source>". The 20-hour throttle above every sampling path reads the
-	// newest repo_stats row, and that row is only written when a sample FINISHES
-	// (CollectStats' AddRepoStat, after `snapshots` + two `stats` runs). So while
-	// one sample is walking a repo, the throttle still sees the old timestamp and
-	// waves every other caller through. On a container round that is one detached
-	// three-command probe per container, all against the repo the round is writing
-	// to, all with --no-lock so nothing ever blocks and nothing appears in the log:
-	// reported as a box pinned at 90-100% CPU for the whole round, with `ps` showing
-	// nine concurrent restic processes (issue #189).
+	// "<domain>/<source>". The 20-hour throttle in front of every sampling path
+	// reads the newest repo_stats row, and that row is written only when a sample
+	// finishes (CollectStats' AddRepoStat, after `snapshots` and two `stats`
+	// runs). While one sample walks a repo, the throttle still sees the old
+	// timestamp and waves every other caller through. Without the set, a
+	// container round starts one detached three-command probe per container, all
+	// against the repo the round writes to and all with --no-lock, which pins the
+	// CPU at 90-100% for the whole round with nothing in the log.
 	//
-	// Deliberately an in-flight SET and not a singleflight: no caller anywhere reads
-	// a sample's return value (they read the row later), so there are no followers
-	// to hand a result to, and therefore none of the shared-context trap that
-	// excludes_suggest.go and encryption_detect.go each carry a paragraph about. A
-	// loser simply skips. A finished sample writes its row and the ordinary throttle
-	// takes over; a FAILED one writes nothing and releases, so the next backup
-	// retries immediately, exactly as it does today.
+	// It is an in-flight set rather than a singleflight because no caller reads a
+	// sample's return value (they read the row later), so there are no followers
+	// to hand a result to, and none of the shared-context trap that
+	// excludes_suggest.go and encryption_detect.go each describe. A loser skips.
+	// A finished sample writes its row and the ordinary throttle takes over, and
+	// a failed one writes nothing and releases, so the next backup retries at
+	// once.
 	statsMu      sync.Mutex
 	statsRunning map[string]bool
 
-	// receiverCheckMu guards receiverChecking, the in-flight set of received-repo
-	// integrity checks keyed by repo id. Same shape as statsRunning and the same
-	// reason, one layer more dangerous: the work behind this gate is
-	// `restic check`, optionally with --read-data-subset, which re-reads pack data.
+	// receiverCheckMu guards receiverChecking, the in-flight set of
+	// received-repo integrity checks keyed by repo id. It has the same shape and
+	// reason as statsRunning, with more at stake: the work behind it is `restic
+	// check`, optionally with --read-data-subset, which re-reads pack data.
 	//
-	// The scheduled sweep gates on ReceivedRepo.LastCheckAt, and that field is
-	// stamped when the previous check FINISHED. Received repos are also outside
-	// repoMu entirely (their location is none of the five domains), so nothing
-	// else serialises them. The sweep does not race itself — it is sequential and
-	// its `now` is fixed — but the manual POST /api/receiver/repos/{id}/check had
-	// no gate at all, so a second click, a second tab, or a manual check landing
-	// on the nightly sweep gave two full pack-data reads of the same repository at
-	// once. Found while auditing for siblings of the repo-size fan-out (#189).
+	// The scheduled sweep gates on ReceivedRepo.LastCheckAt, which is stamped
+	// when the previous check finished, and received repos sit outside repoMu
+	// (their location is none of the domains), so nothing else serialises them.
+	// The sweep checks one repo after another and cannot race itself, but a
+	// manual POST /api/receiver/repos/{id}/check from a second click, a second
+	// tab or during the nightly sweep would otherwise start a second full
+	// pack-data read of the same repository.
 	receiverCheckMu  sync.Mutex
 	receiverChecking map[string]bool
 	receiverUnread   map[string]time.Time
@@ -617,27 +611,28 @@ type Service struct {
 	// per night.
 	cacheTrimming atomic.Bool
 
-	// tamperMu serialises RunTamperTest per domain so the read-prev → record →
-	// notify sequence is atomic: two concurrent tamper tests can't both observe the
-	// old verdict and double-fire (or interleave and drop) the protection-loss
-	// alert. It is distinct from repoMu — a tamper test touches no repo state, only
-	// the tamper history — and is created lazily (tamperMuGuard) so it works
-	// regardless of how the Service was constructed.
+	// tamperMu serialises RunTamperTest per domain so the read-prev, record,
+	// notify sequence is atomic: two concurrent tamper tests cannot both observe
+	// the old verdict and double-fire (or interleave and drop) the
+	// protection-loss alert. It is distinct from repoMu, since a tamper test
+	// touches no repo state, only the tamper history, and is created lazily
+	// (tamperMuGuard) so it works however the Service was constructed.
 	tamperMuGuard sync.Mutex
 	tamperMu      map[string]*sync.Mutex
 
-	// foreignMu guards foreignSessions: short-lived, in-memory READ-ONLY
-	// sessions onto ANOTHER BombVault instance's repository (Recovery →
-	// "restore from another repo", #61). Deliberately NEVER persisted — closing
-	// or expiring a session forgets the foreign location and key entirely, and
-	// Settings stays untouched (see foreign.go). Created lazily so it works
-	// regardless of how the Service was constructed.
+	// foreignMu guards foreignSessions: short-lived, in-memory, read-only
+	// sessions onto another BombVault instance's repository (Recovery, "restore
+	// from another repo"). They are never persisted: closing or expiring a
+	// session forgets the foreign location and key entirely, and Settings stays
+	// untouched (see foreign.go). Created lazily so it works however the Service
+	// was constructed.
 	//
 	// foreignJanitor is the stop channel of the background sweeper started on the
-	// first OpenForeign (nil = not running). Closing it stops the goroutine; it is
-	// re-created on the next open. The sweeper drops expired sessions — and their
-	// foreign APP_KEY — WITHOUT waiting for another API call (#61). foreignSweepEvery
-	// overrides the sweep interval in tests (0 = the production default).
+	// first OpenForeign (nil when not running). Closing it stops the goroutine,
+	// and the next open creates it again. The sweeper drops expired sessions and
+	// their foreign APP_KEY without waiting for another API call.
+	// foreignSweepEvery overrides the sweep interval in tests (0 is the
+	// production default).
 	foreignMu         sync.Mutex
 	foreignSessions   map[string]foreignSession
 	foreignJanitor    chan struct{}
@@ -666,11 +661,11 @@ type Service struct {
 	// detectMu guards detectFlight, the single in-flight encryption-detection
 	// pass (internal/api/encryption_detect.go). The Recovery page fires
 	// POST /api/encryption/detect on mount, and one pass can take minutes when a
-	// configured off-site host is dead — so a second tab, or a reload, joins the
-	// pass already running and gets its answer instead of forking a second set of
-	// restic probes against the same repositories. nil = no pass running. Zero
-	// value is ready to use, so it works regardless of how the Service was
-	// constructed.
+	// configured off-site host is dead, so a second tab or a reload joins the
+	// pass already running and gets its answer instead of forking a second set
+	// of restic probes against the same repositories. nil means no pass is
+	// running. The zero value is ready to use, so it works however the Service
+	// was constructed.
 	detectMu     sync.Mutex
 	detectFlight *encryptionDetectFlight
 
@@ -845,7 +840,7 @@ func (e *sectionBusyErr) Error() string {
 
 func (e *sectionBusyErr) Unwrap() error { return e.err }
 
-// busyErr is err naming domain and the operation that holds it now.
+// busyErr is err naming domain and the operation currently holding it.
 func (s *Service) busyErr(domain string, err error) error {
 	op, _ := s.domainBusy(domain)
 	return &sectionBusyErr{domain: domain, op: op, err: err}
@@ -875,12 +870,12 @@ type domainBusyError struct{ op, domain string }
 
 func (e domainBusyError) Error() string { return e.op + " is running on " + e.domain }
 
-// domainBusy reports the activity label of a domain whose repo lock is currently
-// held, and whether it is held at all. It lets a backup starter refuse a busy
-// domain up front instead of launching a goroutine that then blocks silently on
-// the mutex (there is an inherent tiny race — a scheduler can grab the lock right
-// after this check — that is acceptable UX; it shrinks the silent stall to a rare
-// window).
+// domainBusy reports the activity label of a domain whose repo lock is held,
+// and whether it is held at all. A backup starter uses it to refuse a busy
+// domain up front rather than start a goroutine that blocks silently on the
+// mutex. A scheduler can still take the lock right after the check, a small
+// race that is acceptable UX, since it shrinks the silent stall to a rare
+// window.
 func (s *Service) domainBusy(domain string) (string, bool) {
 	s.activityMu.Lock()
 	defer s.activityMu.Unlock()
@@ -1081,16 +1076,15 @@ func (s *Service) batchRefusal() error {
 }
 
 // backupHardCap returns the maximum wall-clock time a single backup run may hold
-// its domain lock before being force-cancelled — a guard so a wedged run cannot
-// hold the lock forever. It is configurable via the BACKUP_MAX_HOURS env var:
+// its domain lock before it is cancelled, so a wedged run cannot hold the lock
+// forever. The BACKUP_MAX_HOURS env var sets it:
 //
-//	unset/empty          -> 48h (generous default; very large or slow cloud
-//	                        backups routinely need more than the original 12h,
-//	                        which killed >1 TB runs at ~11h59m).
+//	unset or empty       -> 48h, since a very large or slow cloud backup can
+//	                        take well over 12 hours.
 //	N (positive integer) -> N hours.
-//	0                    -> no hard cap (returns 0; callers keep
-//	                        context.WithoutCancel with no deadline — a wedged run
-//	                        is still bounded by the scheduler overlap guard).
+//	0                    -> no hard cap (returns 0). Callers keep
+//	                        context.WithoutCancel with no deadline, and the
+//	                        scheduler overlap guard still bounds a wedged run.
 //	invalid              -> a warning is logged and the 48h default is used.
 func backupHardCap() time.Duration {
 	const def = 48 * time.Hour
@@ -1138,10 +1132,10 @@ func backupHoldCtx(ctx context.Context) (context.Context, context.CancelFunc) {
 	return armStallGuard(held, stop, "backup"), cancel
 }
 
-// drillLockWait is the most a SCHEDULED drill waits for the per-domain lock to
-// free (matches the backup cap); drillLockPoll is how often it re-tries the lock
-// while waiting. They are package-level vars (not consts) purely so tests can
-// shrink them to sub-second values via a hook — production behaviour is fixed.
+// drillLockWait is the most a scheduled drill waits for the per-domain lock to
+// free, matching the backup cap, and drillLockPoll is how often it retries the
+// lock meanwhile. They are vars rather than consts so tests can shrink them to
+// sub-second values.
 var (
 	drillLockWait = drillWaitCap()   // max a scheduled drill waits for the domain to free (matches the backup cap)
 	drillLockPoll = 15 * time.Second // how often it re-tries the domain lock while waiting
@@ -1189,18 +1183,16 @@ func (s *Service) SetProgress(p *progress.Store) { s.progress = p }
 // test injection of a fake HostShell.
 func (s *Service) SetHostShell(h HostShell) { s.hostShell = h }
 
-// SetPlatform wires the detected Platform adapter (platform.Detect + main's
-// Kind->Platform mapping): the appdata-fallback convention, cross-instance
-// restore-destination defaults, and the Unraid update-status reconcile step.
-// Called from main after detection. Unset (nil) defaults to platform.Unraid{}
-// via platformFn — bombvault's original, pre-Platform-seam behavior.
+// SetPlatform sets the detected Platform adapter (platform.Detect and main's
+// Kind-to-Platform mapping), which decides the appdata-fallback convention,
+// cross-instance restore-destination defaults and the Unraid update-status
+// reconcile step. main calls it after detection. Left unset, platformFn
+// falls back to platform.Unraid{}.
 func (s *Service) SetPlatform(p platform.Platform) { s.platform = p }
 
-// platformFn returns the configured Platform adapter, defaulting to
-// platform.Unraid{} when unset (nil) — matching bombvault's historical
-// Unraid-only behavior so every Service built without an explicit
-// SetPlatform (including the many existing tests that construct a bare
-// &Service{...}) keeps exercising exactly the literals it always has.
+// platformFn returns the configured Platform adapter, or platform.Unraid{}
+// when none is set, so a Service built without SetPlatform, such as a bare
+// &Service{...} in a test, behaves as on Unraid.
 func (s *Service) platformFn() platform.Platform {
 	if s.platform != nil {
 		return s.platform
@@ -1285,11 +1277,11 @@ func (e *platformMismatchErr) Error() string { return e.msg }
 
 func (e *platformMismatchErr) Is(target error) bool { return target == errUnraidPlatformMismatch }
 
-// errZvolRebaseFailed is the scrubber-bypass sentinel a rebase-failure error
+// errZvolRebaseFailed is the scrubber-bypass sentinel that a rebase failure
 // from prepareRestoreVMForTarget's cross-instance zvol rebase loop satisfies
-// via Is, matched by handlers.go's scrubError. The dataset/pool names ARE
-// the message, so it reaches the operator verbatim. Same bypass pattern as
-// errRestoreDestination/errUnraidPlatformMismatch, for the identical reason.
+// via Is, matched by handlers.go's scrubError. The dataset and pool names are
+// the message, so it reaches the operator verbatim, the same bypass that
+// errRestoreDestination and errUnraidPlatformMismatch use.
 var errZvolRebaseFailed = errors.New("zvol dataset rebase failed")
 
 // zvolRebaseErr carries a zvol-rebase failure's ready-to-show message (see
@@ -1301,23 +1293,18 @@ func (e *zvolRebaseErr) Error() string { return e.msg }
 
 func (e *zvolRebaseErr) Is(target error) bool { return target == errZvolRebaseFailed }
 
-// progBegin marks a backup/restore/replicate as started for key/phase and
-// returns a context carrying a restic sink that republishes each percentage,
-// plus the StartedAt (Unix seconds) it stamped on every event it publishes.
-// Percent updates are throttled to whole-percent steps to avoid flooding
-// subscribers. When no progress store is wired it is still a real timestamp
-// (just unpublished) — the returned ctx is unchanged, but the second return
-// value is always valid so a caller (e.g. copyToOffsite) can rely on it
-// without a nil-store special case.
+// progBegin marks a backup, restore or replication as started for key and
+// phase, and returns a context carrying a restic sink that republishes each
+// percentage, plus the StartedAt (Unix seconds) it stamps on every event it
+// publishes. Percent updates are throttled to whole-percent steps to avoid
+// flooding subscribers. Without a progress store the ctx comes back
+// unchanged, but the timestamp is still real, so a caller such as
+// copyToOffsite needs no nil-store special case.
 //
-// Every published event — including the eventual progEnd terminal one, which
-// the caller must pass this SAME startedAt to — is stamped with it, so a
-// client can render a live elapsed duration for the whole run (issue #159).
-// Returning it (rather than each caller capturing its own time.Now().Unix())
-// is deliberate: two independent captures of "now" for what is meant to be
-// ONE instant can straddle a second boundary, which is exactly what made
-// copyToOffsite's heartbeat briefly disagree with progBegin's own timestamp
-// before this fix.
+// The caller passes the same startedAt to progEnd, so every event of the run,
+// the terminal one included, carries it and a client can render a live
+// elapsed duration. A caller that took its own time.Now().Unix() could land
+// on the other side of a second boundary and disagree with progBegin's events.
 func (s *Service) progBegin(ctx context.Context, key, phase string) (context.Context, int64) {
 	return s.progBeginStage(ctx, key, phase, "")
 }
@@ -1332,9 +1319,9 @@ func (s *Service) progBeginStage(ctx context.Context, key, phase, stage string) 
 	s.progress.Publish(progress.Event{Key: key, Phase: phase, Stage: stage, Percent: 0, Active: true, StartedAt: startedAt})
 	last := -1.0
 	return progress.WithSink(ctx, func(pct float64) {
-		// A multi-path restore runs one restic process per path; each restarts at
-		// ~0. A drop below the last value means a new process began — reset the
-		// throttle so paths 2..N also report live progress.
+		// A multi-path restore runs one restic process per path, and each starts
+		// again near 0. A drop below the last value means a new process began, so
+		// the throttle resets and paths 2..N report live progress too.
 		if pct < last {
 			last = -1
 		}
@@ -1452,19 +1439,17 @@ func remainingSeconds(elapsed time.Duration, done, total int64) int64 {
 	return int64(left + 0.5)
 }
 
-// offsiteLastCopy holds the most recently PUBLISHED live restic-copy
-// percentage for one "offsite:<domain>" replication (across however many
-// sequential targets a multiTarget loop runs) — the one real signal
-// copyToOffsite's heartbeat goroutine needs so its periodic "still alive"
-// republish reflects the CURRENT state instead of a blank placeholder that
-// stomps whatever progBeginCopySink's sink most recently reported.
+// offsiteLastCopy holds the last published live restic-copy percentage for
+// one "offsite:<domain>" replication, across however many targets a
+// multiTarget loop runs in turn. copyToOffsite's heartbeat republishes it, so
+// a "still alive" tick shows the current state rather than a blank
+// placeholder that stomps what progBeginCopySink's sink last reported.
 //
-// Two independent goroutines touch this: progBeginCopySink's sink callback
-// runs synchronously on copyToOffsiteTarget's own goroutine (restic.Copy
-// calls it inline as it scans stdout), while the heartbeat reads it from its
-// own ticker goroutine — hence the mutex. A zero value is "no real update
-// yet" (valid=false), which the heartbeat must tell apart from an actual
-// Percent:0 update.
+// progBeginCopySink's sink writes it on copyToOffsiteTarget's goroutine
+// (restic.Copy calls the sink inline as it scans stdout) while the heartbeat
+// reads it from its own ticker goroutine, hence the mutex. The zero value
+// means no update yet (valid is false), which the heartbeat tells apart from
+// a real Percent:0 update.
 type offsiteLastCopy struct {
 	mu    sync.Mutex
 	valid bool
@@ -1496,35 +1481,31 @@ func (l *offsiteLastCopy) get() (cp progress.CopyProgress, total int, ok bool) {
 }
 
 // progBeginCopySink installs a progress.CopySink on ctx for a `restic copy`
-// call, so its live per-snapshot pack-copy progress (see restic.Copy — issue
-// #159's real percentage, not the fabrication the first cut of this feature
-// assumed was unavoidable) reaches the SAME "offsite:<domain>" key and
-// StartedAt every other event for this replication uses. estimatedTotal is
-// the caller's best-effort "N" for a "snapshot k of N" display (see
-// restic.PendingCopyIDs's doc comment for why it is only ever a display
-// estimate); if the live SnapshotIndex ever exceeds a REAL estimate — the
-// estimate undercounted — the published total is widened to match rather than
-// claiming fewer snapshots than are visibly running.
+// call, so its live per-snapshot pack-copy progress (see restic.Copy) reaches
+// the same "offsite:<domain>" key and StartedAt as every other event of this
+// replication. estimatedTotal is the caller's best-effort N for a "snapshot k
+// of N" display (restic.PendingCopyIDs says why it is only an estimate).
+// When the live SnapshotIndex exceeds a nonzero estimate, the published total
+// is widened to match rather than claim fewer snapshots than are visibly
+// running.
 //
-// estimatedTotal 0 means "the caller could not estimate at all" (both snapshot
-// listings failed, or restic's own stricter dedup found work PendingCopyIDs
-// did not) and is published UNCHANGED as SnapshotTotal 0 — the documented
-// "unknown" on the wire (see progress.Event). It is deliberately NOT widened
-// to SnapshotIndex: that produced a fabricated "snapshot 7 of 7" that a
-// consumer cannot tell apart from a genuine final snapshot, and the run-level
-// percentage the frontend now derives from k/N (issue #159's follow-up — see
-// web/src/lib/progress.ts's offsiteRunProgress) would have read a confident
-// ~99% for the whole run on nothing but that fabrication. An honest 0 makes
-// the frontend fall back to its duration-only text instead. Percent updates are
-// throttled like progBegin's plain Sink (whole-percent steps), but a
-// SnapshotIndex change always forwards immediately so "k of N" advances
-// without waiting on the new snapshot's first live percentage. No-op
-// returning ctx unchanged when no progress store is wired.
+// estimatedTotal 0 means the caller could not estimate at all (both snapshot
+// listings failed, or restic's stricter dedup found work PendingCopyIDs did
+// not). It is published as SnapshotTotal 0, the documented "unknown" on the
+// wire (see progress.Event), and never widened to SnapshotIndex: that would
+// publish a "snapshot 7 of 7" a consumer cannot tell from a real final
+// snapshot, and the run-level percentage the frontend derives from k/N
+// (offsiteRunProgress in web/src/lib/progress.ts) would read ~99% for the
+// whole run. With 0 the frontend shows its duration-only text instead.
 //
-// last, when non-nil, is updated with every value actually published here —
-// copyToOffsite's heartbeat goroutine reads it back so a heartbeat tick
-// republishes the real, current percentage instead of overwriting it with a
-// blank one (see offsiteLastCopy's doc comment).
+// Percent updates are throttled to whole-percent steps like progBegin's Sink,
+// but a SnapshotIndex change forwards at once, so "k of N" advances without
+// waiting for the new snapshot's first percentage. Without a progress store
+// ctx comes back unchanged.
+//
+// last, when non-nil, receives every value published here, so copyToOffsite's
+// heartbeat republishes the current percentage instead of a blank one (see
+// offsiteLastCopy).
 func (s *Service) progBeginCopySink(ctx context.Context, domain string, startedAt int64, estimatedTotal int, last *offsiteLastCopy) context.Context {
 	if s.progress == nil {
 		return ctx
@@ -1534,11 +1515,11 @@ func (s *Service) progBeginCopySink(ctx context.Context, domain string, startedA
 	lastPct := -1.0
 	return progress.WithCopySink(ctx, func(cp progress.CopyProgress) {
 		if cp.SnapshotIndex == lastIndex && cp.Percent < 100 && cp.Percent-lastPct < 1 {
-			return // throttle: only forward ≥1% steps within the SAME snapshot
+			return // throttle: only forward ≥1% steps within the same snapshot
 		}
 		lastIndex, lastPct = cp.SnapshotIndex, cp.Percent
-		// Widen an UNDERCOUNTING estimate, never invent one from nothing:
-		// estimatedTotal 0 stays 0 ("unknown") — see the doc comment above.
+		// Widen an estimate that undercounts, but never invent one: an
+		// estimatedTotal of 0 stays 0, which means unknown.
 		total := estimatedTotal
 		if total > 0 && cp.SnapshotIndex > total {
 			total = cp.SnapshotIndex
@@ -1552,14 +1533,13 @@ func (s *Service) progBeginCopySink(ctx context.Context, domain string, startedA
 	})
 }
 
-// progEnd emits the terminal event for key/phase: 100% on success, 0% on
-// failure (the UI hides the bar either way). startedAt must be the SAME value
-// the matching progBegin returned, so the terminal event carries it too —
-// before this fix it was omitted (zero), which made a client-rendered live
-// elapsed duration visibly vanish during the ~0.8-2.5s the terminal event
-// lingers in the frontend's progress map before the entry is dropped (see
-// web/src/lib/progress.ts's COMPLETE_LINGER_MS / OffsiteIndicator's
-// MIN_VISIBLE_MS). No-op without a progress store.
+// progEnd emits the terminal event for key and phase: 100% on success, 0% on
+// failure (the UI hides the bar either way). startedAt must be the value the
+// matching progBegin returned. Without it the live elapsed duration a client
+// renders would vanish for the 0.8 to 2.5 seconds the terminal event lingers
+// in the frontend's progress map (see COMPLETE_LINGER_MS in
+// web/src/lib/progress.ts and OffsiteIndicator's MIN_VISIBLE_MS). No-op
+// without a progress store.
 func (s *Service) progEnd(key, phase string, ok bool, startedAt int64) {
 	s.progEndStage(key, phase, "", ok, startedAt)
 }
@@ -1586,12 +1566,13 @@ func (s *Service) backupStep(key string) func(string) {
 	}
 }
 
-// ModeFor builds the restic Mode from the encryption setting. Encryption ON
-// derives the password from APP_KEY; OFF uses a password-less repo.
+// ModeFor builds the restic Mode from the encryption setting. With encryption
+// on, the password derives from APP_KEY, and with it off the repo has no
+// password.
 func (s *Service) ModeFor(settings store.Settings) restic.Mode {
-	// Decode the cloud creds once for BOTH the backend-credential env vars and the
-	// off-site S3 storage class (they ride the same encrypted blob). Best-effort: a
-	// decode failure logs and yields a zero CloudCreds, so the restic op fails
+	// The cloud creds are decoded once for both the backend-credential env vars
+	// and the off-site S3 storage class, which share one encrypted blob. A decode
+	// failure is logged and yields a zero CloudCreds, so the restic op fails
 	// clearly on auth rather than panicking.
 	c, err := s.decodeCloud(settings)
 	if err != nil {
@@ -1606,11 +1587,12 @@ func (s *Service) ModeFor(settings store.Settings) restic.Mode {
 }
 
 // resolveRepo turns a configured repo location into the value passed to restic
-// -r. A restic remote backend (rclone:…, s3:…, sftp:…, off-site) is used verbatim
-// once restic.CheckLocation passes it; a local location is resolved as a relative
-// subpath under the host mount root, rejecting traversal. A rejection comes back as operator-facing
-// guidance naming the relative-path convention and the value to enter instead
-// (see repoPathError) rather than the raw paths sentinel (issue #138).
+// -r. A restic remote backend (rclone:…, s3:…, sftp:…, off-site) is used
+// verbatim once restic.CheckLocation passes it. A local location resolves as a
+// relative subpath under the host mount root, and a rejected one comes back
+// as operator-facing guidance that names the relative-path convention and the
+// value to enter instead (see repoPathError) rather than the raw paths
+// sentinel.
 func (s *Service) resolveRepo(loc string) (string, error) {
 	if restic.IsRemoteRepo(loc) {
 		if err := restic.CheckLocation(loc); err != nil {
@@ -1625,19 +1607,16 @@ func (s *Service) resolveRepo(loc string) (string, error) {
 	return repo, nil
 }
 
-// containersRepoPath resolves the restic repo for the containers domain.
-// DiscoverSource reports which repository the discovery pass for a domain will
-// actually read, so the Recovery wizard can say so instead of leaving the user
-// to guess (#196).
+// DiscoverSource reports which repository the discovery pass for a domain
+// reads, so the Recovery wizard can name it instead of leaving the user to
+// guess.
 //
-// It exists because the wizard asks for an off-site repository in one step and
-// then reads the domain's PRIMARY path in the next, and those are usually not
-// the same place. In the situation the wizard is for — a fresh install with
-// nothing local left — the answer it gives ("cannot read", or an empty result)
-// is about a folder that was never going to hold anything, and nothing on
-// screen said which folder it was. Naming it does not make the wizard read the
-// off-site copy; it makes the answer interpretable, which is the difference
-// between "my backups are gone" and "it looked in the wrong place".
+// The wizard asks for an off-site repository in one step and then reads the
+// domain's primary path in the next, and those are usually not the same
+// place. On a fresh install with nothing local left, the wizard's answer
+// ("cannot read", or an empty result) is about a folder that was never going
+// to hold anything. Naming the folder makes that answer readable: the user can
+// tell "it looked in the wrong place" from "my backups are gone".
 func (s *Service) DiscoverSource(domain string) string {
 	settings, err := s.store.GetSettings()
 	if err != nil {
@@ -1660,6 +1639,7 @@ func (s *Service) DiscoverSource(domain string) string {
 	return repo
 }
 
+// containersRepoPath resolves the restic repo for the containers domain.
 func (s *Service) containersRepoPath(settings store.Settings) (string, error) {
 	return s.sectionRepo("containers", settings.ContainersPath)
 }
@@ -1685,26 +1665,25 @@ func (s *Service) filesRepoPath(settings store.Settings) (string, error) {
 }
 
 // fileSetRepoPath resolves the repository of one file set: its own named
-// repository if it has one (#204), otherwise the Folders domain repository.
+// repository if it has one, otherwise the Folders domain repository.
 // Whole-domain prune and check reach the named one through domainReposForOp.
 func (s *Service) fileSetRepoPath(settings store.Settings, set store.FileSet) (string, error) {
 	return s.itemRepoPath(set.Repo, func() (string, error) { return s.filesRepoPath(settings) })
 }
 
-// itemRepoPath is the one place a per-item repository override (#204) turns into
-// a location, shared by containers, VMs and folder sets.
+// itemRepoPath is the one place a per-item repository override turns into a
+// location, shared by containers, VMs and folder sets.
 //
-// The stored value is a NAMED REPOSITORY'S ID, not a location. Locations are
-// written down once in Settings and picked per item, which is the difference
-// between configuring ten containers and typing the same bucket path ten times,
-// and it also means a location can be corrected in ONE place afterwards instead
-// of in every item that copied it.
+// The stored value is the id of a named repository, not a location. Locations
+// are written down once in Settings and picked per item, so ten containers do
+// not mean typing the same bucket path ten times, and a location can be
+// corrected in one place instead of in every item that copied it.
 //
-// An id that no longer resolves is an ERROR, never a quiet fall back to the
-// domain repository. Falling back would send the next backup somewhere else and
-// look exactly like a working backup until somebody went looking for a snapshot
-// that is in the other repo - the same reasoning that keeps the setters separate
-// from the ordinary edit forms.
+// An id that does not resolve is an error, never a quiet fallback to the
+// domain repository. A fallback would send the next backup somewhere else and
+// look exactly like a working backup until somebody went looking for a
+// snapshot that sits in the other repo. The same reasoning keeps the setters
+// separate from the ordinary edit forms.
 func (s *Service) itemRepoPath(repoID string, domainFallback func() (string, error)) (string, error) {
 	id := strings.TrimSpace(repoID)
 	if id == "" {
@@ -1720,22 +1699,22 @@ func (s *Service) itemRepoPath(repoID string, domainFallback func() (string, err
 	return s.resolveRepo(named.Repo)
 }
 
-// containerRepoPath resolves a container's per-item repository override (#204),
+// containerRepoPath resolves a container's per-item repository override,
 // falling back to the Containers domain repository.
 func (s *Service) containerRepoPath(settings store.Settings, tg store.Target) (string, error) {
 	return s.itemRepoPath(tg.Repo, func() (string, error) { return s.containersRepoPath(settings) })
 }
 
-// validateItemRepoID refuses a per-item repository choice (#204) at the HTTP
-// boundary instead of at the next backup, where it would surface as a restic
-// error inside a run record nobody is watching. Empty is always valid: it means
+// validateItemRepoID refuses a per-item repository choice at the HTTP boundary
+// instead of at the next backup, where it would surface as a restic error
+// inside a run record nobody is watching. Empty is always valid and means
 // "use the domain repository".
 //
-// It checks the same two things itemRepoPath checks at use time - the repository
-// exists and is switched on - so a choice that passes here is a choice that will
-// still work when the backup runs, unless somebody deletes the repository in
-// between, which is what DeleteNamedRepoIfUnused prevents - counting and
-// deleting in one transaction, so there is no window between the two.
+// It checks what itemRepoPath checks at use time, that the repository exists
+// and is switched on, so a choice that passes here still works when the
+// backup runs. Deleting the repository in between is what
+// DeleteNamedRepoIfUnused prevents: it counts and deletes in one transaction,
+// with no window between the two.
 //
 // A direct repository serves only the domain of its target.
 func (s *Service) validateItemRepoID(domain, id string) error {
@@ -1765,25 +1744,21 @@ func (s *Service) validateItemRepoID(domain, id string) error {
 	return nil
 }
 
-// containerRepoForName is repoFor for one container: the same signature the call
-// sites already have (a name and a source), so a per-item repository reaches them
-// without each one growing a store read of its own.
+// containerRepoForName is repoFor for one container: it keeps the signature
+// the call sites already have (a name and a source), so a per-item repository
+// reaches them without each one adding a store read of its own.
 //
-// An off-site source still resolves to the DOMAIN's off-site target, mirroring
+// An off-site source still resolves to the domain's off-site target, as in
 // fileSetRepoFor: an off-site copy is configured per domain, and where an item
-// keeps its PRIMARY says nothing about where its replica should live.
+// keeps its primary says nothing about where its replica should live.
 //
-// A container with NO STORED ROW yet has no override either, so it takes the
-// domain repository - that is the first-backup case, not an error. Only that
-// case: every other store error is returned.
-//
-// The difference is the whole point, and it was wrong here first. Treating any
-// error as "no row" meant a locked database or a read that failed for any other
-// reason quietly sent the backup to the DOMAIN repository while the item's real
-// snapshots sat in its own - a green run, a success record, and a history split
-// across two places with nothing on screen to say so. itemRepoPath's own doc
-// calls that the one thing that must never happen, and this function sits in
-// front of it, so the rule has to hold here too.
+// A container with no stored row yet has no override either, so it takes the
+// domain repository. That is the first backup, not an error. Every other store
+// error is returned: if a locked database or any other failed read counted as
+// "no row", the backup would go to the domain repository while the item's
+// snapshots sit in its own, a green run with a history split across two
+// places and nothing on screen to say so. itemRepoPath refuses exactly that,
+// and this function sits in front of it, so the rule holds here too.
 func (s *Service) containerRepoForName(settings store.Settings, name, source string) (string, error) {
 	if isOffsiteSource(source) {
 		return s.repoFor(settings, "containers", source)
@@ -1818,14 +1793,14 @@ func (s *Service) vmRepoForName(settings store.Settings, name, source string) (s
 	return s.vmRepoPath(settings, vm)
 }
 
-// vmRepoPath resolves a VM's per-item repository override (#204), falling back
-// to the VMs domain repository.
+// vmRepoPath resolves a VM's per-item repository override, falling back to
+// the VMs domain repository.
 func (s *Service) vmRepoPath(settings store.Settings, vm store.VMTarget) (string, error) {
 	return s.itemRepoPath(vm.Repo, func() (string, error) { return s.vmsRepoPath(settings) })
 }
 
 // fileSetRepoFor is fileSetRepoPath with a source, mirroring repoFor: an
-// off-site source still resolves to the DOMAIN's off-site target, because an
+// off-site source still resolves to the domain's off-site target, because an
 // off-site copy is configured per domain and a per-set override says nothing
 // about where its replica lives. Only the primary is per set.
 func (s *Service) fileSetRepoFor(settings store.Settings, set store.FileSet, source string) (string, error) {
@@ -1873,10 +1848,11 @@ func (s *Service) primaryRepo(settings store.Settings, domain, item string) (rep
 }
 
 // flashZipExportDir resolves the operator-configured output folder for the
-// scheduled flash zip export. Unlike flashRepoPath (which, via resolveRepo, may
-// hand a remote-backend string like "s3:…" straight to restic), this is always a
-// plain LOCAL folder, so it applies only the containment half of resolveRepo:
-// paths.Resolve(HostMountRoot, …), which rejects absolute paths and traversal.
+// scheduled flash zip export. Unlike flashRepoPath, which through resolveRepo
+// may hand a remote-backend string like "s3:…" straight to restic, this is
+// always a plain local folder, so it applies only the containment half of
+// resolveRepo: paths.ResolveForWrite under HostMountRoot, which rejects
+// absolute paths and traversal.
 func (s *Service) flashZipExportDir(settings store.Settings) (string, error) {
 	dir, err := paths.ResolveForWrite(s.cfg.HostMountRoot, settings.FlashZipExportPath)
 	if err != nil {
@@ -1885,10 +1861,11 @@ func (s *Service) flashZipExportDir(settings store.Settings) (string, error) {
 	return dir, nil
 }
 
-// configSnapshotDir is the staging directory for the config self-backup — a
-// consistent, restic-ready copy of BombVault's own /config state, rebuilt fresh
-// before each config backup and removed afterwards. It lives under DataDir so it
-// travels with the /config mount but is excluded from being its own live state.
+// configSnapshotDir is the staging directory for the config self-backup, a
+// consistent, restic-ready copy of BombVault's own /config state, rebuilt
+// before each config backup and removed afterwards. It lives under DataDir so
+// it travels with the /config mount but is excluded from being its own live
+// state.
 func (s *Service) configSnapshotDir() string { return filepath.Join(s.cfg.DataDir, ".snapshot") }
 
 // stageConfigSnapshot builds a consistent, restic-ready copy of BombVault's own
@@ -1905,9 +1882,9 @@ func (s *Service) stageConfigSnapshot() (string, error) {
 		return "", fmt.Errorf("config snapshot: mkdir staging: %w", err)
 	}
 	// A partial staging holds sensitive plaintext (the settings DB, rclone.conf
-	// creds, the ssh private key). On ANY error path below we return before the
-	// caller (BackupConfig) has registered its `defer os.RemoveAll(stagingDir)`, so
-	// clean up ourselves unless we reach the end with ok=true.
+	// creds, the ssh private key). Every error path below returns before the
+	// caller (BackupConfig) has deferred os.RemoveAll(stagingDir), so this
+	// function cleans up itself unless it reaches the end with ok set.
 	ok := false
 	defer func() {
 		if !ok {
@@ -2061,18 +2038,15 @@ func (s *Service) resolveExcludeLine(line string, in model.Inspect) (pattern, st
 	if bestDest != "" {
 		host := path.Clean(bestSrc + strings.TrimPrefix(clean, bestDest))
 		if cp, ok := s.toContainerPath(host); ok {
-			// Escape the MOUNT-DERIVED head, leave the user's tail as the glob
-			// they meant it to be. This line is half typed and half machine: the
-			// user wrote "/config/Cache", and everything in front of it comes
-			// from the container's bind source, a folder name nobody wrote as a
-			// pattern. A mount at ".../Plex [Media]" therefore produced an
-			// --exclude that could not match its own folder, so the branch the
-			// editor previews as excluded was backed up on every run - and an
-			// unmatched bracket in a mount name failed the whole backup.
-			//
-			// Escaping the WHOLE resolved line would be wrong: it would take the
-			// glob away from the half the user owns, where "*" and "?" are the
-			// point.
+			// Escape the mount-derived head and leave the user's tail as the glob
+			// they meant. The user wrote "/config/Cache", and everything in front
+			// of it comes from the container's bind source, a folder name nobody
+			// wrote as a pattern. Unescaped, a mount at ".../Plex [Media]" gives an
+			// --exclude that cannot match its own folder, so the branch the editor
+			// previews as excluded is backed up on every run, and an unmatched
+			// bracket in a mount name fails the whole backup. Escaping the whole
+			// line would take the glob away from the user's half, where "*" and "?"
+			// matter.
 			if cpHead, headOK := s.toContainerPath(path.Clean(bestSrc)); headOK {
 				return restic.EscapeGlob(cpHead) + strings.TrimPrefix(clean, bestDest), "translated"
 			}
@@ -2444,8 +2418,9 @@ func targetAgingPolicy(t store.OffsiteTarget) restic.RetentionPolicy {
 	return p
 }
 
-// targetOffsiteLimits is the per-DESTINATION bandwidth cap (KiB/s). All-zero means
-// unlimited. For a backfilled N=1 target these equal the global caps.
+// targetOffsiteLimits is the bandwidth cap of one destination, in KiB/s.
+// All-zero means unlimited. For a backfilled N=1 target these equal the
+// global caps.
 func targetOffsiteLimits(t store.OffsiteTarget) restic.Limits {
 	return restic.Limits{
 		UploadKBps:   t.LimitUpload,
@@ -2499,13 +2474,13 @@ func (s *Service) targetFollowsLocation(id string) bool {
 }
 
 // applyTargetCreds overrides mode's Env (and storage class) with the credential
-// set a target NAMES, if it names one; a target with an empty CredsRef is
-// returned untouched, which is every install that never picked a set.
+// set a target names, if it names one. A target with an empty CredsRef, as on
+// every install that never picked a set, comes back untouched.
 //
-// Deliberately shared between the off-site path (offsiteModeForTarget) and the
-// primary path (primaryModeFor): both ask the same row type the same question,
-// and a second copy of this resolution is exactly how the two would drift into
-// answering it differently.
+// The off-site path (offsiteModeForTarget) and the primary path
+// (primaryModeFor) share it because both ask the same row type the same
+// question, and a second copy of this resolution would let the two drift
+// into different answers.
 func (s *Service) applyTargetCreds(mode restic.Mode, settings store.Settings, target store.OffsiteTarget) restic.Mode {
 	if strings.TrimSpace(target.CredsRef) == "" {
 		return mode
@@ -2545,33 +2520,28 @@ func isBuiltInOffsiteTarget(settings store.Settings, domain string, t store.Offs
 
 // applyRetention prunes the just-backed-up item to the configured keep-policy.
 // id is the item's identity: container:<name>, vm:<name>, fileset:<name> or
-// the fixed flash/config tag, plus a renamed container's or VM's aliases. The
-// tags retentionTagsFor allows are forgotten as one group, so neither a path
-// change nor a rename leaves older snapshots in a group that never ages out.
-// Best-effort: a failure never fails the backup that just succeeded, but it is
-// notified rather than only logged, because silently skipped retention lets
-// the repo grow unseen for weeks.
+// the fixed flash or config tag, plus a renamed container's or VM's aliases.
+// The tags retentionTagsFor allows are forgotten as one group, so neither a
+// path change nor a rename leaves older snapshots in a group that never ages
+// out. Best-effort: a failure never fails the backup that just succeeded, but
+// it is notified rather than only logged, because silently skipped retention
+// lets the repo grow unseen for weeks.
 //
-// During a bulk run (the #95 bulk-suppress flag on ctx: scheduled multi-item
-// loops and the manual "back up all" batches) the expensive --prune is
-// deferred: each item's forget runs without prune, and PruneAfterBulk reclaims
-// the space once after the whole loop instead of once per item, since the
-// prune pass is the costly part and a 44-container night would otherwise pay
-// for it 44 times over. Single and manual backups (and flash/config, which
-// never set the flag) keep the immediate inline prune.
+// During a bulk run (the bulk-suppress flag on ctx, set by scheduled
+// multi-item loops and the manual "back up all" batches) each item's forget
+// runs without --prune, and PruneAfterBulk reclaims the space once after the
+// loop. The prune is the costly part, and a 44-container night would
+// otherwise pay for it 44 times. Single and manual backups, and flash and
+// config, which never set the flag, keep the inline prune.
 //
-// domain identifies which domain repo belongs to, so this can check whether
-// repo is a remote PRIMARY flagged append-only in its saved safety settings
-// (issue #152, primaryIsImmutable) — when it is, retention is skipped
-// entirely, exactly like copyToOffsiteTarget skips its off-site retention pass
-// for an immutable off-site destination: an immutable repository has no separate
-// off-site copy standing behind it, so this box's own credentials must not be
-// able to prune its sole backup.
-//
-// "Immutable" is asked of the REPOSITORY, not of the domain. A named repository
-// (#204) carries its own flag and may be a plain folder on a share, so this
-// applies to a local path as readily as to a cloud bucket. Anything with no
-// append-only flag anywhere is unaffected.
+// domain names the domain repo belongs to, so primaryIsImmutable can tell
+// whether repo is flagged append-only in its saved safety settings. Retention
+// then skips entirely, as copyToOffsiteTarget skips its off-site retention
+// for an immutable destination: no separate off-site copy stands behind such
+// a repository, so this box's own credentials must not be able to prune its
+// only backup. The flag belongs to the repository, not the domain. A named
+// repository carries its own and may be a plain folder on a share, so this
+// applies to a local path as readily as to a cloud bucket.
 //
 // hold names the series whose findings can pause this pass: an open critical
 // finding that says the source lost its data keeps its own item's snapshots
@@ -2602,11 +2572,9 @@ func (s *Service) forgetAt(ctx context.Context, repo string, p restic.RetentionP
 		return
 	}
 	if appendOnly {
-		// NAMED, so the operator can tell which repository was spared while the
-		// rest of the domain pruned normally. It used to say "primary repo is
-		// remote", which is two words wrong for a named repository on a local
-		// share - the shape the toggle's own hint advertises - and named nothing.
-		log.Printf("api: %s: retention skipped — %s is flagged append-only", domain, shortRepoName(repo)) //nolint:gosec // G706: domain is a fixed literal and the name is shortened
+		// Name the repository, so the operator can tell which one was spared
+		// while the rest of the domain pruned normally.
+		log.Printf("api: %s: retention skipped, %s is flagged append-only", domain, shortRepoName(repo)) //nolint:gosec // G706: domain is a fixed literal and the name is shortened
 		return
 	}
 	// restic forget without a tag would select the whole repository.
@@ -2790,10 +2758,10 @@ func domainIdentityTags(tags []string, domain string) []string {
 // a repository with no identity tag at all, one written before identity tags
 // existed, so its retention does not silently stop.
 //
-// A named repository can hold several domains (#204), so it asks for the
-// holds of the whole installation and returns every tag it left alone. The
-// repo-wide pass cannot spare a held item, so it refuses while anything is
-// held. The identities in spared are left as they are.
+// A named repository can hold several domains, so it asks for the holds of
+// the whole installation and returns every tag it left alone. The repo-wide
+// pass cannot spare a held item, so it refuses while anything is held. The
+// identities in spared are left as they are.
 func (s *Service) applyRetentionPerIdentity(ctx context.Context, repo, domain string, p restic.RetentionPolicy, mode restic.Mode, spared ...string) ([]string, error) {
 	if !p.Any() {
 		return nil, nil
@@ -2964,23 +2932,22 @@ func (s *Service) foldTag(tag string, snaps []restic.Snapshot, domains []aliasFo
 }
 
 // previewRetentionPerIdentity is the read-only twin of
-// applyRetentionPerIdentity: it reports what that pass WOULD remove, asking the
-// same question in the same shape: one tag-scoped preview per identity, a renamed
-// entry's names as one, with the same repo-wide fallback when the listing fails or
-// carries no identity tags, and what that pass leaves alone listed as kept. The
-// mirroring is what makes it right. A single repo-wide dry run is
-// cheaper and answers a DIFFERENT question: it would show removals that never
-// happen and hide ones that do, because the per-identity pass is what actually
-// runs.
+// applyRetentionPerIdentity: it reports what that pass would remove and asks
+// the same question in the same shape. That means one tag-scoped preview per
+// identity, a renamed entry's names as one, the same repo-wide fallback for a
+// repository without identity tags, and what that pass leaves alone listed as
+// kept. A single repo-wide dry run would be cheaper, but the per-identity pass
+// is what runs, so the dry run would show removals that never happen and hide
+// ones that do.
 //
-// It stays away from forgetWithLockHeal. That helper's first act is
-// unlockStale, which DELETES lock files, and a preview must never write to
-// a repository, least of all one another process is holding.
+// It stays away from forgetWithLockHeal. That helper starts with unlockStale,
+// which deletes lock files, and a preview must never write to a repository,
+// least of all one another process is holding.
 //
 // One failing identity does not blank the answer: the remaining tags are still
 // previewed and the failures come back alongside the groups that succeeded, so
-// an operator learns about the repositories that answered instead of seeing a
-// bare error for all of them.
+// an operator learns about the items that answered instead of seeing a bare
+// error for all of them.
 func (s *Service) previewRetentionPerIdentity(ctx context.Context, repo, domain string, p restic.RetentionPolicy, mode restic.Mode, spared ...string) ([]restic.ForgetGroup, []string, error) {
 	if !p.Any() {
 		return nil, nil, nil
@@ -3163,12 +3130,12 @@ func (s *Service) hasOffsiteTargetRows(domain string) bool {
 	return err == nil && len(rows) > 0
 }
 
-// settingsOffsiteTarget synthesizes the one off-site target the stage-1 backfill
-// would have produced from the legacy Settings.*Offsite* columns, so the target
-// loop reproduces today's single-destination behavior for an un-backfilled
-// install. StorageClass stays "" on purpose: the global S3 class lives in
-// CloudCreds and is supplied by ModeFor, and the "" here preserves it (see the
-// per-target mode in copyToOffsiteTarget).
+// settingsOffsiteTarget builds the one off-site target the backfill would
+// produce from the legacy Settings.*Offsite* columns, so the target loop keeps
+// the single-destination behaviour for an install that was never backfilled.
+// StorageClass stays "": the global S3 class lives in CloudCreds and ModeFor
+// supplies it, and an empty class here keeps it (see the per-target mode in
+// copyToOffsiteTarget).
 func settingsOffsiteTarget(domain string, settings store.Settings, loc string) store.OffsiteTarget {
 	keep := offsiteKeep(settings, domain)
 	return store.OffsiteTarget{
@@ -3219,11 +3186,10 @@ func (s *Service) aggregateTamper(domain string, claims []store.OffsiteTarget) (
 }
 
 // aggregateReplicationCurrency folds a domain's last-successful-replication
-// currency worst-of across its off-site destinations: ok only when EVERY
-// destination has landed a successful copy, and at is the OLDEST of those (the
-// least-recently-replicated destination sets the domain's freshness). For a
-// single-destination (N=1) domain it is EXACTLY LatestSuccessfulOffsiteRun(domain),
-// byte-identical to the pre-aggregation read.
+// currency worst-of across its off-site destinations: ok only when every
+// destination has landed a successful copy, and at is the oldest of those, so
+// the least recently replicated destination sets the domain's freshness. For
+// a domain with one destination it is LatestSuccessfulOffsiteRun(domain).
 func (s *Service) aggregateReplicationCurrency(domain string) (at int64, ok bool) {
 	targets := s.offsiteTargetsFor(domain)
 	if len(targets) <= 1 {
@@ -3323,26 +3289,24 @@ func setOffsiteRepoInSettings(settings *store.Settings, domain, repo string) {
 	}
 }
 
-// offsiteScheduleFor returns the per-domain off-site replication schedule. Empty
-// means "replicate after every local backup"; a non-empty cadence means
-// replication is driven by the scheduler instead (decoupled from backups).
+// offsiteScheduleFor returns the per-domain off-site replication schedule.
+// Empty means "replicate after every local backup", and a non-empty cadence
+// hands replication to the scheduler, decoupled from backups.
 //
-// The cadence is read from the per-domain Settings column and NOTHING else. That
-// column is the single source of truth: Settings › Schedules edits it, and the
-// scheduler registers each "<domain>-offsite" cron entry from it (see the offsite()
-// block in internal/schedule/schedule.go). Reading the cadence from anywhere else
-// lets the two disagree, and one direction of that disagreement loses the off-site
-// copy outright (issue #150): when some other source says "decoupled" while the Settings
-// column is blank, the coupled after-backup copy stands down AND no cron entry was
-// ever registered to replace it, so the domain silently stops replicating — no
-// error, no log line, no run row, for as long as it takes someone to notice.
+// The cadence comes from the per-domain Settings column alone. Settings ›
+// Schedules edits that column, and the scheduler registers each
+// "<domain>-offsite" cron entry from it (see the offsite() block in
+// internal/schedule/schedule.go). Reading the cadence from anywhere else lets
+// the two disagree, and one direction of that loses the off-site copy
+// outright: if another source says "decoupled" while the column is blank, the
+// coupled after-backup copy stands down and no cron entry replaces it, so the
+// domain stops replicating without an error, a log line or a run row.
 //
-// Concretely: an off-site TARGET ROW can carry a schedule value (the CRUD API
-// accepts the field, and a settings import restores whatever was exported), and
-// this used to be preferred over the Settings column. Per-target schedules are
-// deliberately not a feature — every target of a domain replicates on that domain's
-// off-site schedule (see OffsiteTargetsSection, which exposes no such control) — so
-// a stray row value is ignored here rather than allowed to silence a domain.
+// An off-site target row can carry a schedule value, since the CRUD API
+// accepts the field and a settings import restores whatever was exported.
+// Every target of a domain replicates on the domain's off-site schedule
+// (OffsiteTargetsSection offers no per-target control), so a stray row value
+// is ignored here rather than allowed to silence a domain.
 func (s *Service) offsiteScheduleFor(domain string, settings store.Settings) string {
 	return offsiteScheduleFromSettings(domain, settings)
 }
@@ -3368,11 +3332,11 @@ func offsiteScheduleFromSettings(domain string, settings store.Settings) string 
 }
 
 // offsiteImmutableFor reports whether a domain's off-site repo is flagged
-// append-only (immutable). The far side (e.g. rest-server --append-only)
-// enforces it; the flag changes BombVault's OWN behaviour: replication skips
-// the off-site retention prune, and off-site delete/prune are refused. Unlock
-// stays allowed — rest-server permits lock removal in append-only mode, and
-// clearing a stale lock is operationally required.
+// append-only (immutable). The far side (rest-server --append-only, say)
+// enforces it, and the flag changes BombVault's own behaviour: replication
+// skips the off-site retention prune, and off-site delete and prune are
+// refused. Unlock stays allowed, because rest-server permits lock removal in
+// append-only mode and a stale lock has to be cleared.
 func offsiteImmutableFor(domain string, s store.Settings) bool {
 	switch domain {
 	case "containers":
@@ -3409,22 +3373,20 @@ func setOffsiteImmutableInSettings(s *store.Settings, domain string, immutable b
 }
 
 // The refusals for a destructive operation against a repository flagged
-// append-only: the whole point of the flag is that credentials on this box
-// cannot delete history, so BombVault does not even try.
+// append-only. The flag means credentials on this box cannot delete history,
+// so BombVault does not even try.
 //
-// FOUR sentences, because there are three different toggles and one way of not
-// knowing, and each toggle lives on a different card. One sentence named the
-// Repositories card for all of them, so an operator refused over an off-site
-// destination or a remote primary went to a card whose list did not contain
-// their repository at all. The wording names the way OUT, and deliberately does
-// not say "far side": since a named repository (#204) answers for itself the
-// flag now reaches a plain folder on a share, where there is no far side and no
-// maintenance window to wait for.
+// There are four, one for each of the three toggles and one for not knowing,
+// because each toggle lives on a different card and a refusal has to send the
+// operator to the card that lists their repository. The wording names the way
+// out and avoids "far side": a named repository carries its own flag, so it
+// can be a plain folder on a share with no far side and no maintenance window
+// to wait for.
 //
-// NO SLASH in any of them: every error leaving the API goes through scrubError,
-// whose absolute-path regex redacts any slash-led token.
+// None of them contains a slash: every error leaving the API goes through
+// scrubError, whose absolute-path regex redacts any slash-led token.
 var (
-	// A named repository (#204). Its toggle is on the Repositories card.
+	// A named repository. Its toggle is on the Repositories card.
 	errOffsiteAppendOnly = errors.New("this repository is append-only, so nothing here may delete from it. Turn Append-only off for it under Settings, Storage locations, Repositories, delete what you meant to delete, and switch it back on")
 	// An off-site destination. Its toggle is on the off-site destinations card.
 	errAppendOnlyOffsiteTarget = errors.New("this off-site destination is append-only, so nothing here may delete from it. Turn Append-only off for it under Settings, Storage locations, delete what you meant to delete, and switch it back on")
@@ -3432,8 +3394,9 @@ var (
 	// beside that domain's backup path.
 	errAppendOnlyPrimaryRemote = errors.New("this repository is append-only, so nothing here may delete from it. Turn Append-only off in the Remote safety settings beside this domain's backup path, delete what you meant to delete, and switch it back on")
 	// Nobody's toggle: the store could not be read. primaryIsImmutable answers
-	// YES on that, on purpose, and sending the operator to a card to switch off a
-	// flag that may not exist anywhere wastes a diagnosis on a transient failure.
+	// yes in that case to stay safe, and sending the operator to a card to
+	// switch off a flag that may not exist would waste a diagnosis on a
+	// transient failure.
 	errAppendOnlyUnknown = errors.New("whether this repository is append-only could not be read, so nothing here may delete from it. That is the safe answer rather than a flag anybody set. Try again in a moment, and check the BombVault log if it keeps happening")
 )
 
@@ -3443,13 +3406,13 @@ var (
 type DomainStatusEntry struct {
 	Domain   string `json:"domain"`   // "containers" | "vms" | "flash" | "config" | "files"
 	Enabled  bool   `json:"enabled"`  // domain switched on in Settings
-	Schedule string `json:"schedule"` // the domain's OWN cadence string (e.g. "daily 02:30")
+	Schedule string `json:"schedule"` // the domain's own cadence string (e.g. "daily 02:30")
 	// CoveredBy carries the "Backup Everything" cadence when that pass is the
-	// ONLY thing backing this domain up — its own schedule is off, but the pass
+	// only thing backing this domain up: its own schedule is off, but the pass
 	// includes it. Empty whenever the domain has a schedule of its own, so a
 	// client can render "the domain's cadence" and "covered by the whole-server
-	// pass" as the different statements they are. Without it the status read
-	// "Not scheduled" for a domain backed up nightly (#177).
+	// pass" as the different statements they are, and a domain backed up
+	// nightly does not read "Not scheduled".
 	CoveredBy   string `json:"coveredBy"`
 	LastSuccess int64  `json:"lastSuccess"` // unix time of the last successful backup, 0 = none
 	// StaleEntry names the entry that decides an overdue status, when that is not
@@ -3457,28 +3420,28 @@ type DomainStatusEntry struct {
 	StaleEntry    string `json:"staleEntry,omitempty"`
 	PeriodSeconds int64  `json:"periodSeconds"` // expected RPO window in seconds, 0 = no expectation
 	Status        string `json:"status"`        // "off" | "never" | "overdue" | "warn" | "ok"
-	// LastVerified is the unix time of the last LOCAL restore-verification drill
+	// LastVerified is the unix time of the last local restore-verification drill
 	// (`restic check --read-data-subset`), 0 = never verified. LastVerifiedOK is
 	// its outcome. These drive the dashboard's "last verified restorable" badge
 	// without an extra round-trip.
 	LastVerified   int64 `json:"lastVerified"`
 	LastVerifiedOK bool  `json:"lastVerifiedOK"`
-	// VerifiedDetail / DrillDetail carry the scrubbed failure reason of the last
-	// LOCAL subset drill and the last OFF-SITE DR drill so the dashboard can show
-	// WHY + WHICH check failed (#30). Both are "" on success (Detail is empty then),
-	// so carrying them unconditionally is safe.
+	// VerifiedDetail and DrillDetail carry the scrubbed failure reason of the
+	// last local subset drill and the last off-site DR drill, so the dashboard
+	// can show why and which check failed. Both are "" on success, so carrying
+	// them unconditionally is safe.
 	VerifiedDetail string `json:"verifiedDetail"`
 	DrillDetail    string `json:"drillDetail"`
 	// LastStartTest is the newest start test of any container, only on the
 	// containers row.
 	LastStartTest *store.StartTest `json:"lastStartTest,omitempty"`
 
-	// Ransomware-protection scorecard facts (Task 8): whether the domain has an
-	// off-site copy, whether it is flagged append-only (immutable), and the
-	// age-stamped outcomes of the three protection checks — the active tamper
-	// test, the off-site replication, and the off-site DR drill. Protection is the
-	// red/amber/green aggregate (see protectionLevel); it is "" for a disabled
-	// domain (the dashboard then shows nothing for it). These extend /api/status so
+	// Ransomware-protection scorecard facts: whether the domain has an off-site
+	// copy, whether it is flagged append-only (immutable), and the age-stamped
+	// outcomes of the three protection checks (the active tamper test, the
+	// off-site replication and the off-site DR drill). Protection is the red,
+	// amber or green aggregate (see protectionLevel), and "" for a disabled
+	// domain, which the dashboard then leaves out. These extend /api/status so
 	// the dashboard card needs no second round-trip.
 	OffsiteConfigured bool `json:"offsiteConfigured"`
 	// OffPremisesCovered: every item of the domain lives or is copied somewhere
@@ -3495,26 +3458,26 @@ type DomainStatusEntry struct {
 	// LastDRDrillItem and LastDRDrillSnapshot name what that drill restored.
 	LastDRDrillItem     string `json:"lastDrDrillItem"`
 	LastDRDrillSnapshot string `json:"lastDrDrillSnapshot"`
-	// LastOffsiteSubsetAt / LastOffsiteSubsetOK stamp the latest OFF-SITE SUBSET
-	// drill (`restic check --read-data-subset` against the off-site repo) — the
-	// cheaper integrity check every domain (including VMs, since v8.0.0) can run
-	// alongside the real DR sandbox-restore drill. They drive the dashboard's
-	// "off-site verified" badge (#63), independent of the DR fields above.
+	// LastOffsiteSubsetAt and LastOffsiteSubsetOK stamp the latest off-site
+	// subset drill (`restic check --read-data-subset` against the off-site
+	// repo), the cheaper integrity check every domain, VMs included, can run
+	// beside the real DR sandbox-restore drill. They drive the dashboard's
+	// "off-site verified" badge, independent of the DR fields above.
 	LastOffsiteSubsetAt int64 `json:"lastOffsiteSubsetAt"`
 	LastOffsiteSubsetOK bool  `json:"lastOffsiteSubsetOK"`
 	// OffsiteDrillScheduled is true only when the scheduler actually runs an
 	// off-site DR drill for this domain: drills and off-site drills on, a domain
 	// the DR drill covers, and an off-site target in use. When false but the
 	// domain has an off-site repo, the dashboard shows a muted "manual only" pill
-	// instead of a red drFailed (#37).
+	// instead of a red drFailed.
 	OffsiteDrillScheduled bool   `json:"offsiteDrillScheduled"`
 	Protection            string `json:"protection"` // "" (disabled) | "red" | "amber" | "green"
 
-	// Per-check states derived from the SAME inputs Protection aggregates (see
+	// Per-check states derived from the same inputs Protection aggregates (see
 	// protectionChecks), so the dashboard card can render each checklist row as a
 	// pure function of the backend and never contradict the chip. EncryptionOn and
-	// PruneStrategySet are the two config-level facts the card also renders, moved
-	// server-side so the card needs no separate /api/settings round-trip.
+	// PruneStrategySet are the two config-level facts the card also renders,
+	// served here so the card needs no separate /api/settings round-trip.
 	TamperState      string `json:"tamperState"`      // "" | "never" | "failed" | "stale" | "ok"
 	ReplicationState string `json:"replicationState"` // "" | "never" | "overdue" | "ok" | "paused"
 	DrillState       string `json:"drillState"`       // "" | "never" | "failed" | "overdue" | "ok"
@@ -3542,10 +3505,10 @@ type DomainStatusEntry struct {
 }
 
 // rpoStatus is the pure status decision from the inputs, so it can be unit-tested
-// exhaustively without a store. scheduled is true when the domain is enabled AND
+// exhaustively without a store. scheduled is true when the domain is enabled and
 // has an RPO expectation (periodSeconds > 0):
 //
-//   - "off"     scheduled is false (disabled / no schedule / unparseable period)
+//   - "off"     scheduled is false (disabled, no schedule or unparseable period)
 //   - "never"   scheduled but no successful backup yet (lastSuccess == 0)
 //   - "overdue" age > period*2
 //   - "warn"    age > period   (and <= period*2)
@@ -3831,11 +3794,11 @@ type protInputs struct {
 	lastTamperOK      bool
 	lastTamperAt      int64
 	tamperPeriod      int64 // seconds; 0 = no/invalid tamper schedule
-	lastReplicationAt int64 // last SUCCESSFUL replication (currency source)
+	lastReplicationAt int64 // last successful replication (currency source)
 	copySince         int64 // when the oldest target with no successful copy was set up; 0 = unknown
 	copyFailed        bool  // the newest replication attempt failed
 	offsitePeriod     int64 // seconds; 0 = replication coupled to each backup (no own schedule)
-	lastBackupAt      int64 // last SUCCESSFUL backup (coupled-replication currency basis)
+	lastBackupAt      int64 // last successful backup (coupled-replication currency basis)
 	backupPeriod      int64 // seconds; the domain's backup RPO period (coupled-grace basis)
 	lastDRDrillAt     int64
 	lastDRDrillOK     bool             // outcome of the latest DR drill (only meaningful when lastDRDrillAt != 0)
@@ -3847,27 +3810,29 @@ type protInputs struct {
 	noOffsiteByChoice bool             // there is no off-site copy, and the user chose that
 }
 
-// replicationState decides the off-site replication currency (""/never/overdue/ok)
-// from the SAME inputs protectionLevel and protectionChecks share, so the chip and
-// the checklist row can never disagree.
+// replicationState decides the off-site replication currency ("", never,
+// overdue or ok) from the same inputs protectionLevel and protectionChecks
+// share, so the chip and the checklist row never disagree.
 //
-//   - No off-site configured → "" (there is no replication to be current; the
-//     missing-off-site case is handled as red by protectionLevel).
-//   - Decoupled (offsitePeriod>0): the standard rpoStatus against the off-site's
-//     own schedule, using the last SUCCESSFUL replication.
-//   - Coupled (offsitePeriod==0, the default): replication rides each backup, so
-//     the claim is "the last successful backup has a corresponding successful
-//     off-site copy". It goes overdue only once the gap between the last backup and
-//     the last successful replication exceeds a grace of 2× the backup period
-//     (conservative: a backup replicating shortly after is fine). Amber, never red.
-//   - A copy that never succeeded reads "never" while it has its first chance. It
-//     reads "overdue" once its attempt failed, or the last backup or the target has
-//     waited beyond the grace. The target counts because daily backups renew the
-//     last backup's stamp and would keep the copy from ever falling behind.
+//   - No off-site configured: "". There is no replication to be current, and
+//     protectionLevel handles the missing off-site copy as red.
+//   - Decoupled (offsitePeriod>0): the standard rpoStatus against the
+//     off-site's own schedule, using the last successful replication.
+//   - Coupled (offsitePeriod==0, the default): replication rides each backup,
+//     so the claim is "the last successful backup has a corresponding
+//     successful off-site copy". It goes overdue only once the gap between the
+//     last backup and the last successful replication exceeds a grace of 2× the
+//     backup period, since a copy that lands shortly after its backup is fine.
+//     Amber, never red.
+//   - A copy that never succeeded reads "never" while it has its first chance.
+//     It reads "overdue" once its attempt failed, or the last backup or the
+//     target has waited beyond the grace. The target counts because daily
+//     backups renew the last backup's stamp and would keep the copy from ever
+//     falling behind.
 //
-// A paused domain reports "paused". With copy rules each enabled target is judged
-// by the items copied there, and the worst of them counts; a target no item is
-// copied to has no claim to make.
+// A paused domain reports "paused". With copy rules each enabled target is
+// judged by the items copied there, and the worst of them counts. A target no
+// item is copied to has no claim to make.
 func replicationState(now int64, in protInputs) string {
 	if !in.offsiteConfigured {
 		return ""
@@ -3935,24 +3900,23 @@ func replicationRank(state string) int {
 }
 
 // protectionLevel aggregates a domain's ransomware-protection posture into a
-// red/amber/green chip. The far side enforces immutability, so this NEVER goes
-// green on configuration claims alone:
+// red, amber or green chip. The far side enforces immutability, so this never
+// goes green on configuration claims alone:
 //
-//   - ""    the domain is disabled — the dashboard shows nothing for it.
-//   - red   the domain is enabled but has no off-site copy at all; OR the off-site
-//     is flagged immutable yet the append-only guarantee is disproven or
-//     unproven by a check that runs: the last tamper test failed, is stale
-//     (older than 2× its schedule period), or never ran although it is
-//     scheduled.
-//   - amber protection exists but a scheduled time-check is overdue by the SAME
-//     period-doubling rule backups use (rpoStatus "overdue"): the off-site
-//     replication (only when a decoupled off-site schedule is set) or the
-//     off-site DR drill (only when a drill schedule is set); OR the latest
-//     scheduled DR drill FAILED — a failed restorability proof is a real posture
-//     concern, so the chip can't read green over the red "failed" drill row, but
-//     it stays amber (not full red) because other protections may still be fine.
-//     Amber as well: the append-only claim was never tested while its check is
-//     switched off, or the copy has no delete protection and nobody accepted it.
+//   - ""    the domain is disabled, and the dashboard shows nothing for it.
+//   - red   the domain is enabled but has no off-site copy at all, or the
+//     off-site is flagged immutable and a check that runs has disproved the
+//     append-only guarantee or not yet proven it: the last tamper test failed,
+//     is stale (older than 2× its schedule period), or never ran although it
+//     is scheduled.
+//   - amber protection exists but a check is behind: the off-site replication
+//     is overdue or paused (see replicationState), the scheduled off-site DR
+//     drill is overdue by the period-doubling rule backups use, or the latest
+//     scheduled DR drill failed. A failed restorability proof is a real
+//     concern, so the chip cannot read green over the red "failed" drill row,
+//     but other protections may still hold, so it stays short of red. Amber as
+//     well: the append-only claim was never tested while its check is switched
+//     off, or the copy has no delete protection and nobody accepted that.
 //   - green otherwise.
 //
 // The chip follows the dashboard's delete protection row: a copy the user
@@ -3969,7 +3933,7 @@ func protectionLevel(now int64, in protInputs) string {
 	if in.offsiteImmutable {
 		tamperStale := in.tamperPeriod > 0 && now-in.lastTamperAt > in.tamperPeriod*2
 		if (in.hadTamper && !in.lastTamperOK) || tamperStale || (!in.hadTamper && in.tamperPeriod > 0) {
-			return "red" // an append-only claim we cannot currently PROVE
+			return "red" // an append-only claim we cannot currently prove
 		}
 	}
 	// An append-only claim no check looks at, and a copy anyone can delete that
@@ -3978,17 +3942,17 @@ func protectionLevel(now int64, in protInputs) string {
 		return "amber"
 	}
 	// Replication currency: overdue is amber. Decoupled off-sites use their own
-	// schedule; coupled (default) off-sites are checked against the last backup with
-	// a conservative grace (see replicationState) so off-site health is no longer
-	// invisible in the config most users run.
-	// A paused replication copies nothing at all, which is amber as well.
+	// schedule, and coupled (default) off-sites are checked against the last
+	// backup with a conservative grace (see replicationState), so off-site
+	// health shows in the config most users run. A paused replication copies
+	// nothing at all, which is amber as well.
 	if st := replicationState(now, in); st == "overdue" || st == "paused" || (st == "never" && in.lastBackupAt > 0) {
 		return "amber"
 	}
-	// A recorded DR drill that FAILED downgrades the chip to amber (never green over
-	// a red row). This mirrors protectionChecks' "failed" branch EXACTLY (same guard:
-	// a drill schedule is set AND the latest recorded drill failed), so the chip and
-	// the scorecard row can never disagree on a failed drill.
+	// A recorded DR drill that failed turns the chip amber, never green over a
+	// red row. The guard matches protectionChecks' "failed" branch (a drill
+	// schedule is set and the latest recorded drill failed), so the chip and the
+	// scorecard row agree on a failed drill.
 	if in.drillPeriod > 0 && in.lastDRDrillAt != 0 && !in.lastDRDrillOK {
 		return "amber"
 	}
@@ -3998,41 +3962,40 @@ func protectionLevel(now int64, in protInputs) string {
 	return "green"
 }
 
-// protChecks is the per-check state the ransomware scorecard renders. Tamper and
-// Replication are derived from the SAME protInputs protectionLevel aggregates, so
-// those rows can never contradict the chip. Drill additionally honors the latest
-// DR drill's OUTCOME (a failed drill reads "failed"/red) to agree with the
-// dedicated off-site "proven restorable" pill; protectionLevel downgrades that
-// same failed-drill case to amber, so a red "failed" Drill row coincides with an
-// (at least) amber chip — never a green one. An empty state ("") means the check
-// makes no claim (and so is rendered muted, not as a failure).
+// protChecks is the per-check state the ransomware scorecard renders. Tamper
+// and Replication are derived from the same protInputs protectionLevel
+// aggregates, so those rows never contradict the chip. Drill also honours the
+// latest DR drill's outcome (a failed drill reads "failed", red) to agree
+// with the off-site "proven restorable" pill. protectionLevel turns that case
+// amber, so a red "failed" Drill row comes with an amber chip at least, never
+// a green one. An empty state ("") means the check makes no claim and renders
+// muted, not as a failure.
 type protChecks struct {
 	Tamper      string // "" | "never" | "failed" | "stale" | "ok"
 	Replication string // "" | "never" | "overdue" | "ok" | "paused"
 	Drill       string // "" | "never" | "failed" | "overdue" | "ok"
 }
 
-// protectionChecks mirrors protectionLevel for Tamper and Replication, and layers
-// the DR-drill OUTCOME on top of currency for Drill:
+// protectionChecks mirrors protectionLevel for Tamper and Replication, and
+// layers the DR-drill outcome on top of currency for Drill:
 //
-//   - Tamper ∈ {never,failed,stale} is precisely the immutable branch that turns
-//     the chip red, except "never" while the check is off, which is amber; a
-//     non-immutable off-site makes no append-only claim → "".
-//   - Replication "overdue" is precisely the amber branch (rpoStatus "overdue",
-//     the same period-doubling rule). "never"/"ok" stay non-amber so they match a
-//     green chip.
-//   - Drill mirrors that currency (never/overdue/ok) for a PASSED drill, but a
-//     recorded DR drill that FAILED reads "failed" (red) regardless of recency, so
-//     the row agrees with the off-site "proven restorable" pill (lastDRDrillOK).
-//     protectionLevel downgrades this same failed-drill case to amber, so the red
-//     row coincides with an (at least) amber chip — never a green one.
+//   - Tamper ∈ {never,failed,stale} is precisely the immutable branch that
+//     turns the chip red, except "never" while the check is off, which is
+//     amber. A non-immutable off-site makes no append-only claim and reads "".
+//   - Replication is replicationState, the same value protectionLevel's amber
+//     branch reads.
+//   - Drill mirrors that currency (never, overdue, ok) for a drill that passed,
+//     but a recorded DR drill that failed reads "failed" (red) regardless of
+//     recency, so the row agrees with the off-site "proven restorable" pill
+//     (lastDRDrillOK). protectionLevel turns the same case amber, so the red
+//     row comes with an amber chip at least, never a green one.
 //
-// Replication still does NOT surface a red "replication failed": nothing else
+// Replication does not surface a red "replication failed": nothing else
 // consumes lastReplicationOK, so only its currency is mirrored.
 func protectionChecks(now int64, in protInputs) protChecks {
 	var c protChecks
 
-	// Tamper (append-only) — only an immutable off-site makes an append-only claim.
+	// Tamper: only an immutable off-site makes an append-only claim.
 	switch {
 	case !in.offsiteImmutable:
 		c.Tamper = ""
@@ -4046,16 +4009,15 @@ func protectionChecks(now int64, in protInputs) protChecks {
 		c.Tamper = "ok"
 	}
 
-	// Replication currency — decoupled off-sites use their own schedule; coupled
-	// (default) off-sites are checked against the last backup with a grace (see
-	// replicationState). "" when there is nothing to claim yet.
+	// Replication currency, from replicationState. "" when there is nothing to
+	// claim yet.
 	c.Replication = replicationState(now, in)
 
-	// DR drill outcome + currency — only when a drill schedule is set. A recorded
-	// DR drill that FAILED reads "failed" (a red row) regardless of recency, so the
-	// row can't go green-by-currency while the off-site "proven restorable" pill
-	// (lastDRDrillOK) reads red. "never" stays for no drill yet; a PASSED drill keeps
-	// the overdue/ok currency logic.
+	// DR drill outcome and currency, only when a drill schedule is set. A
+	// recorded drill that failed reads "failed" (a red row) regardless of
+	// recency, so the row cannot go green by currency while the off-site
+	// "proven restorable" pill (lastDRDrillOK) reads red. "never" stays for no
+	// drill yet, and a passed drill keeps the overdue or ok currency.
 	if in.drillPeriod > 0 {
 		switch {
 		case in.lastDRDrillAt != 0 && !in.lastDRDrillOK:
@@ -4160,9 +4122,9 @@ func (s *Service) domainStatusFrom(settings store.Settings) ([]DomainStatusEntry
 		sectionPeriod, _ := domainCoverage(d.schedule, settings.EverythingSchedule)
 		entrySchedules := scheduled && sectionPeriod == 0
 
-		// The latest LOCAL restore-verification drill drives the "last verified
-		// restorable" badge. Best-effort: a read error leaves the badge at "never"
-		// (0 / false) rather than failing the whole status query.
+		// The latest local restore-verification drill drives the "last verified
+		// restorable" badge. A read error leaves the badge at "never" (0, false)
+		// rather than failing the whole status query.
 		var lastVerified int64
 		var lastVerifiedOK bool
 		var verifiedDetail string
@@ -4193,11 +4155,10 @@ func (s *Service) domainStatusFrom(settings store.Settings) ([]DomainStatusEntry
 		claims := s.appendOnlyTargets(d.name, settings)
 		offsiteImmutable := len(claims) > 0
 		hadTamper, lastTamperOK, lastTamperAt := s.aggregateTamper(d.name, claims)
-		// Currency uses the last SUCCESSFUL replication (mirrors backups' last-SUCCESS):
-		// a perpetually-failing replication then reads as stale → overdue → amber,
-		// rather than staying fresh off a failed attempt's timestamp. Aggregated
-		// worst-of (the OLDEST successful copy across destinations); byte-identical to
-		// LatestSuccessfulOffsiteRun(domain) for N=1.
+		// Currency uses the last successful replication, as backups do, so a
+		// replication that keeps failing goes stale, then overdue and amber,
+		// instead of staying fresh off a failed attempt's timestamp. It is
+		// aggregated worst-of, the oldest successful copy across destinations.
 		lastReplicationAt, lastReplicationOK := s.aggregateReplicationCurrency(d.name)
 		var lastDRDrillAt int64
 		var lastDRDrillOK bool
@@ -4207,10 +4168,10 @@ func (s *Service) domainStatusFrom(settings store.Settings) ([]DomainStatusEntry
 			lastDRDrillOK = dr.OK
 			drDetail, drItem, drSnapshot = dr.Detail, dr.Item, dr.SnapshotID
 		}
-		// The latest OFF-SITE SUBSET drill (integrity check against the off-site
-		// repo) drives the dashboard's "off-site verified" badge (#63). It is the
-		// only off-site drill available for VMs (DR restores are refused for them),
-		// so it is read for every domain. Best-effort like the reads above.
+		// The latest off-site subset drill (an integrity check against the off-site
+		// repo) drives the dashboard's "off-site verified" badge. It is the only
+		// off-site drill VMs have, since DR restores are refused for them, so it is
+		// read for every domain. Best-effort like the reads above.
 		var lastOffsiteSubsetAt int64
 		var lastOffsiteSubsetOK bool
 		if sub, found, subErr := s.store.LatestRestoreDrillKind(d.name, "offsite", "subset"); subErr == nil && found {
@@ -4218,15 +4179,13 @@ func (s *Service) domainStatusFrom(settings store.Settings) ([]DomainStatusEntry
 			lastOffsiteSubsetOK = sub.OK
 		}
 
-		// The DR-drill currency only has a claim when the scheduler actually runs
-		// off-site DR drills (DrillsEnabled AND OffsiteDrillsEnabled); otherwise a
-		// stale lastDRDrillAt must not read overdue. Opting out of the scheduled
-		// off-site DR drill (#37) thus reuses the proven global-drills-off neutral
-		// path: drillPeriod stays 0, so DrillState is "" (muted) and protectionLevel
-		// ignores DR (both its DR branches are drillPeriod>0-guarded).
-		// The scheduler drills only a domain it covers that has an off-site
-		// target in use, so config and a ZFS domain copied by replicas alone
-		// keep the neutral path too.
+		// The DR-drill currency only has a claim when the scheduler runs off-site DR
+		// drills (DrillsEnabled and OffsiteDrillsEnabled). Otherwise a stale
+		// lastDRDrillAt must not read overdue, so drillPeriod stays 0, DrillState is
+		// "" (muted) and protectionLevel ignores DR, whose branches both need
+		// drillPeriod > 0. The scheduler drills only a domain it covers that has an
+		// off-site target in use, so config and a ZFS domain copied by replicas alone
+		// keep this neutral path too.
 		drScheduled := settings.DrillsEnabled && settings.OffsiteDrillsEnabled && d.enabled &&
 			slices.Contains(schedule.DRDrillDomains, d.name) && s.offsiteRepoFor(d.name, settings) != ""
 		var drillPeriod int64
@@ -4272,12 +4231,11 @@ func (s *Service) domainStatusFrom(settings store.Settings) ([]DomainStatusEntry
 			}
 		}
 		in.noOffsiteByChoice = byChoice && !in.offsiteConfigured
-		// protection (the chip) and checks (each row) are derived from the SAME
-		// protInputs. Tamper/Replication rows mirror the chip's red/amber branches
-		// exactly. The Drill row additionally honors the latest drill's OUTCOME (a
-		// failed drill reads a red "failed"); to keep the chip from reading green over
-		// that red row, protectionLevel downgrades a failed drill to amber under the
-		// same guard — so no row can contradict the chip.
+		// protection (the chip) and checks (each row) come from the same protInputs.
+		// The Tamper and Replication rows mirror the chip's red and amber branches
+		// exactly. The Drill row also honours the latest drill's outcome (a failed
+		// drill reads a red "failed"), so protectionLevel downgrades a failed drill
+		// to amber under the same guard, and no row can contradict the chip.
 		protection := protectionLevel(now, in)
 		checks := protectionChecks(now, in)
 		// A backup that waits for its app is late by choice until its deadline.
@@ -4368,12 +4326,11 @@ type HistoryDay struct {
 	ZFS        DayStat `json:"zfs"`
 }
 
-// runDomains is the target_id → domain map ("container" | "vm" | "flash" |
-// "config" | "files" | "zfs") used to attribute each run to its domain. It
-// mirrors the same mapping handleRuns uses: container targets, VM targets,
-// file sets, ZFS items and the singleton flash/config ids. Best-effort: an
-// unknown id (for example a deleted target) maps to "" and is ignored by the
-// bucketer.
+// runDomains maps each target_id to its domain ("container", "vm", "flash",
+// "config", "files" or "zfs"), so every run can be attributed to one. It
+// mirrors the mapping handleRuns uses: container targets, VM targets, file
+// sets, ZFS items and the singleton flash and config ids. Best-effort: an
+// unknown id, such as a deleted target, maps to "" and the bucketer ignores it.
 func (s *Service) runDomains() map[string]string {
 	domain := map[string]string{store.FlashTargetID: "flash", store.ConfigTargetID: "config"}
 	if cts, err := s.store.ListTargets(); err == nil {
@@ -4399,13 +4356,13 @@ func (s *Service) runDomains() map[string]string {
 	return domain
 }
 
-// bucketRunsByDay is the pure heatmap-bucketing core: it produces one HistoryDay
-// for EVERY local calendar day in [startUnix, endUnix] (ascending), tallying
-// each backup run's success/failed outcome into its domain via the target_id →
-// domain map. Days with no runs come back with zeros so the frontend gets a
-// contiguous grid. Non-backup kinds and "running" runs are ignored, as are runs
-// whose target maps to no known domain. Kept free of the store/clock so it can
-// be unit-tested directly.
+// bucketRunsByDay is the pure heatmap-bucketing core: it produces one
+// HistoryDay for every local calendar day in [startUnix, endUnix], ascending,
+// and tallies each backup run's success or failure into its domain via the
+// target_id → domain map. Days with no runs come back with zeros, so the
+// frontend gets a contiguous grid. Non-backup kinds, running runs and runs
+// whose target maps to no known domain are ignored. It stays free of the store
+// and the clock so it can be unit-tested directly.
 func bucketRunsByDay(runs []store.Run, domain map[string]string, startUnix, endUnix int64) []HistoryDay {
 	// Map each local day to its index in the output grid. Indices stay valid even
 	// as the slice grows (unlike pointers into a slice that append may reallocate).
@@ -4433,7 +4390,7 @@ func bucketRunsByDay(runs []store.Run, domain map[string]string, startUnix, endU
 		date := time.Unix(run.StartedAt, 0).Local().Format("2006-01-02")
 		i, ok := idx[date]
 		if !ok {
-			continue // outside the window (defensive — query already bounds it)
+			continue // outside the window
 		}
 		var stat *DayStat
 		switch dom {
@@ -4486,15 +4443,15 @@ func (s *Service) BackupHistory(days int) ([]HistoryDay, error) {
 
 // repoStatsMinInterval is the minimum age of the latest sample before a backup
 // re-collects repo stats. Stats (two restic stats passes over the whole repo)
-// are expensive, so once a day is plenty for a size/dedup trend — a domain
-// backed up many times an hour samples only once.
+// are expensive, so about once a day is plenty for a size and dedup trend, and
+// a domain backed up many times an hour samples only once.
 const repoStatsMinInterval = 20 * time.Hour
 
-// CollectStats samples a domain's repository size for source ("local"/"offsite")
-// and records it for the size/dedup trend. It is best-effort and idempotent: a
-// missing or empty (zero-snapshot) repo records nothing and returns nil, so it
-// never turns an otherwise-good backup into a failure. Any restic error IS
-// returned so the (throttled) caller can log it.
+// CollectStats samples a domain's repository size for source ("local" or
+// "offsite") and records it for the size and dedup trend. It is best-effort and
+// idempotent: a missing or empty (zero-snapshot) repo records nothing and
+// returns nil, so it never turns an otherwise good backup into a failure. Any
+// restic error is returned so the throttled caller can log it.
 func (s *Service) CollectStats(ctx context.Context, domain, source string) error {
 	settings, repo, err := s.domainRepoSource(domain, source)
 	if err != nil {
@@ -4510,7 +4467,7 @@ func (s *Service) CollectStats(ctx context.Context, domain, source string) error
 		return err
 	}
 	if len(snaps) == 0 {
-		return nil // empty repo — nothing to measure
+		return nil // empty repo, nothing to measure
 	}
 	raw, err := s.engine.Stats(ctx, repo, "raw-data", mode)
 	if err != nil {
@@ -4555,11 +4512,9 @@ func (s *Service) releaseStatsRun(key string) {
 }
 
 // collectStatsGuarded runs one sample unless one is already running for this
-// domain+source. The throttle is re-read AFTER the slot is taken, which is the
-// half that is easy to leave out: a caller that missed the throttle, then waited
-// on the mutex while the holder finished and wrote its row, would otherwise go on
-// to re-measure a repo that had just been measured. Same lesson the exclusion
-// assistant's singleflight learned the hard way.
+// domain+source. The throttle is read again once the slot is taken: a caller
+// that checked it while another sample was still running, and claims the slot
+// after that sample wrote its row, would otherwise measure the repo again.
 func (s *Service) collectStatsGuarded(ctx context.Context, domain, source string) error {
 	key := domain + "/" + source
 	if !s.claimStatsRun(key) {
@@ -4572,9 +4527,10 @@ func (s *Service) collectStatsGuarded(ctx context.Context, domain, source string
 	return s.CollectStats(ctx, domain, source)
 }
 
-// statsSampledRecently reports whether domain+source already has a sample younger
-// than repoStatsMinInterval. A read error is NOT "recently sampled": sampling is
-// best-effort and a broken read should not silently stop it forever.
+// statsSampledRecently reports whether domain+source already has a sample
+// younger than repoStatsMinInterval. A read error does not count as a recent
+// sample: sampling is best-effort, and a broken read should not stop it for
+// good.
 func (s *Service) statsSampledRecently(domain, source string) bool {
 	latest, found, err := s.store.LatestRepoStat(domain, source)
 	if err != nil || !found {
@@ -4665,11 +4621,11 @@ func (s *Service) sampleInBackground(ctx context.Context, domain, source string)
 // collectStatsAfterItem is the per-item success hook: it samples after a single
 // backup, and does nothing when that backup is one item of a round.
 //
-// A round measures ONCE, at the end, next to the batched prune and the batched
-// off-site copy — the same "part of a round" flag those two already key on, so
-// there is one notion of it rather than a third. Measuring per item was both a
-// pile of concurrent restic processes (see statsMu) and the wrong measurement:
-// the size of a repo halfway through being written to, recorded N times a night
+// A round measures once, at the end, next to the batched prune and the batched
+// off-site copy, keyed on the same "part of a round" flag those two use, so
+// there is one notion of it rather than a third. Measuring per item would pile
+// up concurrent restic processes (see statsMu) and measure the wrong thing: the
+// size of a repo halfway through being written to, recorded N times a night
 // into a series the Storage card plots as one point per day.
 func (s *Service) collectStatsAfterItem(ctx context.Context, domain string) {
 	if bulkReplicateSuppressed(ctx) {
@@ -4688,11 +4644,11 @@ func (s *Service) MaybeCollectStatsAfterBulk(ctx context.Context, domain string)
 	s.maybeCollectStats(ctx, domain)
 }
 
-// CollectStatsAsync samples a domain+source repo size in the background (detached,
-// throttled to repoStatsMinInterval). Used to populate the Storage card for repos
-// that already have backups but no sample yet (e.g. on upgrade, or before the next
-// scheduled backup). Best-effort; errors are only logged. domain/source are always
-// from a fixed whitelist (handler-validated or literal).
+// CollectStatsAsync samples a domain+source repo size in the background,
+// detached and throttled to repoStatsMinInterval. It fills the Storage card for
+// repos that have backups but no sample yet, such as after an upgrade or before
+// the next scheduled backup. Best-effort, so errors are only logged. domain and
+// source always come from a fixed whitelist (handler-validated or literal).
 func (s *Service) CollectStatsAsync(domain, source string) {
 	// A switched-off domain has no repository, and the Storage card asks for
 	// every domain whether it is on or not.
@@ -4731,12 +4687,12 @@ func domainEnabled(s store.Settings, domain string) bool {
 	return false
 }
 
-// collectStatsSource normalises a stats source: any off-site source — bare
-// "offsite" (primary target) OR the per-target "offsite:<id>" form — samples the
-// off-site repo and passes through unchanged; everything else collapses to
-// "local". Using isOffsiteSource (not a literal "offsite" compare) lets a
-// per-target source thread through to repoFor's off-site resolution instead of
-// being clobbered to "local" (stage-3 carry-over).
+// collectStatsSource normalises a stats source. Any off-site source, bare
+// "offsite" (the primary target) or the per-target "offsite:<id>", passes
+// through unchanged and samples the off-site repo. Everything else collapses to
+// "local". isOffsiteSource rather than a literal "offsite" compare lets a
+// per-target source reach repoFor's off-site resolution instead of being
+// clobbered to "local".
 func collectStatsSource(source string) string {
 	if isOffsiteSource(source) {
 		return source
@@ -4744,9 +4700,9 @@ func collectStatsSource(source string) string {
 	return "local"
 }
 
-// CollectStatsOnStartup samples each enabled domain's LOCAL repo shortly after boot
-// so the Storage card shows data for repos that already have backups, instead of
-// "no data" until the next backup runs. Best-effort + throttled.
+// CollectStatsOnStartup samples each enabled domain's local repo shortly after
+// boot, so the Storage card shows data for repos that already have backups
+// instead of "no data" until the next backup runs. Best-effort and throttled.
 func (s *Service) CollectStatsOnStartup() {
 	settings, err := s.store.GetSettings()
 	if err != nil {
@@ -4910,23 +4866,23 @@ func repoLocationKey(loc string) string {
 	return hex.EncodeToString(sum[:])[:16]
 }
 
-// copyToOffsite replicates a domain's local repo to its off-site DESTINATIONS with
-// `restic copy` (the local repo stays primary). It resolves the domain's off-site
-// targets (one per domain for a single-off-site install) and replicates to each in
-// turn. It creates each off-site repo on first use and copies everything not
-// already there (restic skips dupes, so the first run seeds history and later runs
-// ship just the new snapshot). Returns the (scrubbed) error so on-demand/scheduled
-// callers can surface it; it never logs an off-site location, which can embed
-// credentials. Lock-free — the caller holds the domain lock.
-//
-// item is the snapshot name a post-backup hook replicates for; the pass then
-// visits only that item's targets. "" is the whole domain.
-//
-// offsiteProgressHeartbeat is how often copyToOffsite re-publishes the
-// indeterminate "replicating" progress event while a copy is in flight (#134).
-// A package var (not a const) so tests can shrink it.
+// offsiteProgressHeartbeat is how often copyToOffsite republishes the
+// indeterminate "replicating" progress event while a copy is in flight. It is a
+// variable so tests can shrink it.
 var offsiteProgressHeartbeat = 5 * time.Second
 
+// copyToOffsite replicates a domain's local repo to its off-site destinations
+// with `restic copy`, and the local repo stays primary. It resolves the
+// domain's off-site targets (one per domain on a single-off-site install) and
+// replicates to each in turn, creating each off-site repo on first use and
+// copying everything not there yet. restic skips duplicates, so the first run
+// seeds history and later runs ship just the new snapshot. It returns the
+// scrubbed error so on-demand and scheduled callers can surface it, and never
+// logs an off-site location, which can embed credentials. It takes no lock,
+// since the caller holds the domain lock.
+//
+// item is the snapshot name a post-backup hook replicates for. The pass then
+// visits only that item's targets. "" is the whole domain.
 func (s *Service) copyToOffsite(ctx context.Context, domain string, settings store.Settings, item string, localRepos []domainRepoRef, skipped []repoSkip) (err error) {
 	localRepos, nothing := s.skipOwnCopySource(domain, localRepos)
 	if nothing {
@@ -4971,20 +4927,20 @@ func (s *Service) copyToOffsite(ctx context.Context, domain string, settings sto
 		}
 		return errors.New("no repository to replicate")
 	}
-	// Additive kind="offsite" row in the SHARED runs table (StartRun/FinishRun on
-	// the reserved domain target id, like prune/verify) so the replication shows
-	// up in the dashboard Activity Log/Run History as persisted history. This stays
-	// per-DOMAIN (one row per domain per call), and with a single target it is
-	// identical to before. Best-effort. It starts before the first look at a
-	// target, which at a dead address takes as long as restic keeps retrying.
+	// An additive kind="offsite" row in the shared runs table (StartRun and
+	// FinishRun on the reserved domain target id, like prune and verify), so the
+	// replication shows up in the dashboard's Activity Log and Run History. It
+	// stays per domain, one row per domain per call. Best-effort. It starts
+	// before the first look at a target, which at a dead address takes as long
+	// as restic keeps retrying.
 	activityRunID, aErr := s.startRun(ctx, domainRunTargetID(domain), "offsite")
 	if aErr != nil {
 		log.Printf("api: offsite %s: could not start activity run (continuing): %v", domain, aErr) //nolint:gosec // G706: domain is a fixed literal
 		activityRunID = ""
 	}
-	// ok is set true ONLY when every target succeeded, so an unwinding panic
-	// (named-return err still nil) can't stamp a phantom successful run — the
-	// deferred finish then records a failure, not a false success.
+	// ok is set only when every target succeeded, so an unwinding panic (named
+	// return err still nil) cannot stamp a phantom successful run: the deferred
+	// finish records a failure instead.
 	var ok bool
 	// sent counts the snapshots every target took, so a pass that found
 	// nothing new says so. A copy that could not tell leaves it unknown.
@@ -5044,58 +5000,35 @@ func (s *Service) copyToOffsite(ctx context.Context, domain string, settings sto
 		err = s.failPass(domain, targets, perr)
 		return err
 	}
-	// Publish an active "off-site replication running" indicator for this domain so
-	// the UI shows WHICH domain is replicating, alongside a REAL live percentage
-	// once one becomes available (issue #159 — see restic.Copy's and
-	// progBeginCopySink's doc comments for the whole story: restic copy DOES print
-	// genuine, parseable progress once RESTIC_PROGRESS_FPS is wired up the same way
-	// backup/restore already get it; a first cut of this feature concluded
-	// otherwise and shipped a duration-only readout instead, which is corrected
-	// here). Kept per-DOMAIN so the OffsiteIndicator + dashboard stay unchanged for
-	// N=1; a target's own live percentage is threaded in from
-	// copyToOffsiteTarget's progBeginCopySink call, keyed to this SAME
-	// "offsite:"+domain event so multiple sequential targets (multiTarget) don't
-	// need their own indicator.
+	// Publish an active "off-site replication running" indicator for this
+	// domain, so the UI shows which domain is replicating, with restic's live
+	// percentage once it reports one (see restic.Copy and progBeginCopySink). It
+	// stays per domain so the OffsiteIndicator and the dashboard work the same
+	// for one target or several: each target's percentage comes from
+	// copyToOffsiteTarget's progBeginCopySink call under this same
+	// "offsite:"+domain key, so sequential targets share one indicator.
 	//
-	// startedAt is progBegin's own single time.Now().Unix() capture, returned so
-	// this function's heartbeat below publishes the EXACT same instant rather than
-	// a second, independent capture that could straddle a second boundary.
+	// startedAt is progBegin's own time.Now().Unix() capture, returned so the
+	// heartbeat below publishes the exact same instant rather than a second
+	// capture that could straddle a second boundary.
 	_, startedAt := s.progBegin(ctx, "offsite:"+domain, "replicate")
 	defer func() { s.progEnd("offsite:"+domain, "replicate", err == nil, startedAt) }()
-	// #134: between a snapshot's own live percentage updates (and especially
-	// during the tree-walk restic does before it starts copying packs, which
-	// prints no percentage at all), lastSeen would otherwise only ever be touched
-	// at progBegin. The frontend's STALE_MS (15s, web/src/lib/progress.ts) then
-	// hides the "running" dashboard line as soon as a quiet stretch passes that —
-	// which a real off-site copy easily can — making the operation look like it
-	// silently vanished, even though it is still actively running (confirmed by
-	// the line reappearing correctly on a manual refresh, since the backend state
-	// was fine all along). Re-publish an active event periodically so lastSeen
-	// keeps advancing through any such gap.
+	// The heartbeat keeps lastSeen moving between live percentage updates.
+	// restic prints no percentage while it walks the trees before copying packs,
+	// and the frontend's STALE_MS (15s, web/src/lib/progress.ts) hides the
+	// running line after a quiet stretch that long, so a long copy would look as
+	// if it had vanished while it still runs.
 	//
-	// lastCopy carries the most recently PUBLISHED real per-snapshot percentage
-	// (see offsiteLastCopy's doc comment): a heartbeat tick republishes THAT
-	// (percent/snapshotIndex/snapshotTotal all included) rather than a blank
-	// Percent:0 placeholder. Before this, every 5s tick unconditionally
-	// overwrote whatever real percentage progBeginCopySink's sink had just
-	// reported — on a slow transfer (whole-percent steps taking many seconds
-	// each), the heartbeat "won" almost every render, making the new live
-	// percentage feature (issue #159) nearly invisible on exactly the slow
-	// connections it was built for. When no real update has landed yet (before
-	// the first "copy started" line, or a genuinely quiet stretch with no
-	// per-snapshot signal at all) lastCopy stays unset and the heartbeat falls
-	// back to the original bare "still alive" event — the duration-only
-	// keep-alive #134 introduced this heartbeat for is unchanged.
+	// Each tick republishes the last real percentage from lastCopy (see
+	// offsiteLastCopy) rather than a blank Percent:0, which on a slow link would
+	// overwrite nearly every real update. Until the first real update lands, a
+	// tick publishes the bare keep-alive.
 	//
-	// Shutdown is a real done-channel HANDSHAKE, not a bare close: closing hbDone
-	// only asks the goroutine to stop, but a `select` with both hbDone and the
-	// ticker ready at once can still pick the ticker and Publish one more tick —
-	// waiting on hbStopped blocks until that goroutine has actually returned
-	// (any in-flight Publish included), so it can never land AFTER progEnd's
-	// terminal Publish below and resurrect a stale Active:true (pre-existing
-	// since #134's heartbeat was introduced; tightened as part of this review).
-	// Stopped via defer registered AFTER progEnd's (so it unwinds FIRST) so a
-	// heartbeat can never race past the terminal event.
+	// Shutdown waits for hbStopped instead of only closing hbDone: a select with
+	// both hbDone and the ticker ready can still pick the ticker and publish one
+	// more tick, and that tick must not land after progEnd's terminal event and
+	// bring back a stale Active:true. The defer is registered after progEnd's,
+	// so it runs first.
 	lastCopy := &offsiteLastCopy{}
 	if s.progress != nil {
 		hbDone := make(chan struct{})
@@ -5123,18 +5056,19 @@ func (s *Service) copyToOffsite(ctx context.Context, domain string, settings sto
 		}()
 	}
 
-	// Replicate to each destination best-effort: one target's failure is recorded
-	// and logged but must NOT abort the others (moot for N=1). The joined error
-	// surfaces to on-demand/scheduled callers so a failure still reports/notifies.
-	// multiTarget is false for a single-destination (N=1) domain: the budget then
-	// samples under the domain source "offsite" with the latch keyed by domain.
-	// Only with 2+ destinations does each carry its own size sample and latch.
+	// Replicate to each destination best-effort: one target's failure is
+	// recorded and logged but must not abort the others. The joined error
+	// reaches on-demand and scheduled callers, so a failure still reports and
+	// notifies. multiTarget is false for a single-destination domain: the budget
+	// then samples under the domain source "offsite" with the latch keyed by
+	// domain. Only with two or more destinations does each carry its own size
+	// sample and latch.
 	//
-	// Counted over the domain's enabled targets, not the (possibly item-narrowed)
-	// targets this pass visits: a hook pass narrowed to one target of a
-	// multi-destination domain still has to sample and budget-check under that
-	// target's own source, not the domain's bare "offsite" one, which resolves to
-	// the first enabled target regardless of which one this pass reached.
+	// Counted over the domain's enabled targets, not the targets this pass
+	// visits: a hook pass narrowed to one target of a multi-destination domain
+	// still has to sample and budget-check under that target's own source, not
+	// the domain's bare "offsite" one, which resolves to the first enabled
+	// target whichever one this pass reached.
 	multiTarget := len(p.enabledTargets()) > 1
 	var errs []error
 	for _, t := range targets {
@@ -5143,14 +5077,14 @@ func (s *Service) copyToOffsite(ctx context.Context, domain string, settings sto
 			log.Printf("api: offsite %s: %s held nothing of this domain and gets nothing; not opened", domain, placementTargetName(t)) //nolint:gosec // G706: domain is a fixed literal, the name is the row's own
 			continue
 		}
-		// The skip list travels WITH the sources. It names repositories this domain
+		// The skip list travels with the sources. It names repositories this domain
 		// uses that no source in localRepos could speak for this pass, and the
 		// retention decision at the far end needs that as much as the error does:
 		// aging a destination under the off-site keep-policy while one of the
 		// repositories feeding it was never opened prunes the copy of exactly the
-		// items whose other copy is the unreachable one. Reporting it only at the
-		// end (skippedError, below) reaches the run row long after every target's
-		// retention has already run.
+		// items whose other copy is the unreachable one. Reported only at the end
+		// (skippedError, below), it would reach the run row after every target's
+		// retention had already run.
 		n, cerr := s.copyToOffsiteTarget(ctx, domain, settings, t, localRepos, skipped, multiTarget, startedAt, lastCopy, visit)
 		if n < 0 {
 			known = false
@@ -5169,11 +5103,8 @@ func (s *Service) copyToOffsite(ctx context.Context, domain string, settings sto
 		errs = append(errs, sErr)
 	}
 	if len(errs) > 0 {
-		// Joined BEFORE the deferred bookkeeping reads it. The skip list used to be
-		// returned by the caller one level up, after this function had already
-		// stamped its run row "success" - so the activity log said the replication
-		// was fine while the same pass told the operator it had covered only part
-		// of the domain.
+		// Joined before the deferred bookkeeping reads err, so a pass that covered
+		// only part of the domain is not stamped "success" in the activity log.
 		err = errors.Join(errs...)
 		return err
 	}
@@ -5181,41 +5112,37 @@ func (s *Service) copyToOffsite(ctx context.Context, domain string, settings sto
 	return nil
 }
 
-// copyToOffsiteTarget replicates a domain's local repo to a SINGLE off-site
+// copyToOffsiteTarget replicates a domain's local repo to one off-site
 // destination and records that destination's own offsite_runs row (stamped with
-// offsite_target_id). Per-target: destination repo, restic mode (S3 storage
-// class), retention, bandwidth limits and append-only flag. Best-effort
-// bookkeeping like the rest; returns how many snapshots it sent, -1 when a
-// whole copy went ahead without knowing, and the (scrubbed) copy error.
-// startedAt is copyToOffsite's single progBegin capture, threaded through so this
-// target's live copy-progress events (see progBeginCopySink) carry the SAME
-// StartedAt as the domain-level begin/heartbeat/terminal events. lastCopy is
-// copyToOffsite's shared heartbeat state (see offsiteLastCopy) that
-// progBeginCopySink updates with every real percentage this target reports;
-// a nil lastCopy (as a direct unit test of this function may pass) simply
-// means no heartbeat is watching, which offsiteLastCopy's nil-safe methods
-// handle without a special case here.
+// offsite_target_id). The destination repo, the restic mode (S3 storage class),
+// retention, bandwidth limits and the append-only flag are all per target.
+// Bookkeeping is best-effort like the rest. It returns how many snapshots it
+// sent, -1 when a whole copy went ahead without knowing, and the scrubbed copy
+// error.
 //
-// skipped is the caller's list of repositories this domain uses that never made
-// it into localRepos at all. It is not this function's to report - the caller
-// folds it into the returned error once for the whole pass - but the retention
-// decision below has to see it, because a source that was dropped before the
-// loop leaves no copyErr behind and would otherwise be indistinguishable from a
-// destination that is fully in sync.
+// startedAt is copyToOffsite's single progBegin capture, so this target's live
+// progress events carry the same StartedAt as the domain-level ones. lastCopy
+// is copyToOffsite's shared heartbeat state, which progBeginCopySink updates
+// with every real percentage this target reports. A nil lastCopy, as a unit
+// test may pass, means no heartbeat is watching, which offsiteLastCopy's
+// nil-safe methods handle.
+//
+// skipped lists the repositories this domain uses that never made it into
+// localRepos. The caller folds it into the returned error once for the whole
+// pass, but the retention decision below has to see it: a source dropped before
+// the loop leaves no copyErr behind and would otherwise look like a destination
+// that is fully in sync.
 //
 // visit is what the pass decided for this target: whether the rules choose the
 // ids, and whether what the target holds is recorded.
 func (s *Service) copyToOffsiteTarget(ctx context.Context, domain string, settings store.Settings, target store.OffsiteTarget, localRepos []domainRepoRef, skipped []repoSkip, multiTarget bool, startedAt int64, lastCopy *offsiteLastCopy, visit targetVisit) (sent int, err error) {
-	// Persist this destination's replication attempt to the off-site run history
-	// (begin now, close on the way out via defer with outcome + scrubbed error).
-	// The offsite_runs row itself stays duration + outcome only (no percentage
-	// column) — the live per-snapshot percentage this function now also feeds
-	// into progBeginCopySink (issue #159) is a real-time SSE signal, not
-	// persisted history; a completed run's own duration is exactly as
-	// informative after the fact. Bookkeeping is best-effort: a store error is
-	// logged, never fatal. offsite_target_id attributes the run to this
-	// destination (empty for a settings-synthesized N=1 target, exactly as
-	// before the backfill).
+	// Record this destination's attempt in the off-site run history. The defer
+	// closes it with the outcome and the scrubbed error. The row holds duration
+	// and outcome only: the live per-snapshot percentage fed to
+	// progBeginCopySink is an SSE signal, not history, and a finished run's
+	// duration tells as much after the fact. Bookkeeping is best-effort, so a
+	// store error is logged, never fatal. offsite_target_id is empty for a
+	// target synthesised from settings.
 	runStarted := time.Now().Unix()
 	runID, recErr := s.store.RecordOffsiteRunForTarget(domain, target.ID, runStarted)
 	if recErr != nil {
@@ -5248,17 +5175,17 @@ func (s *Service) copyToOffsiteTarget(ctx context.Context, domain string, settin
 	if rerr != nil {
 		return 0, fmt.Errorf("resolve off-site repo: %w", rerr)
 	}
-	// Relax the DESTINATION repo tree the same way every local backup already
-	// relaxes the primary repo (makeRepoReadable). restic, run as root, writes a
-	// local repo 0700/0400, so an off-site copy that lands on a mounted share is
-	// root-only on the FAR side too: the share's other clients see the repo
-	// folders but nothing inside them. That is exactly what an NFS→SMB switch
-	// exposes — an Unassigned-Devices NFS mount reads the share as uid 0 and sails
-	// through the 0700 dirs, while a CIFS mount authenticates as an ordinary SMB
-	// user whose access the far side denies (issue #138 follow-up). Deferred, so a
-	// copy that fails half-way, or a retention prune that writes fresh index/pack
-	// files after it, is covered too; makeLocalRepoReadable skips remote
-	// destinations and a path that is not there yet.
+	// Relax the destination repo tree the way every local backup relaxes the
+	// primary repo (makeRepoReadable). restic, run as root, writes a local repo
+	// 0700/0400, so an off-site copy that lands on a mounted share is root-only
+	// on the far side too: the share's other clients see the repo folders but
+	// nothing inside them. Switching from NFS to SMB shows it: an
+	// Unassigned Devices NFS mount reads the share as uid 0 and gets through the
+	// 0700 folders, while a CIFS mount authenticates as an ordinary SMB user
+	// whom the far side denies. Deferred, so a copy that fails half-way, or a
+	// retention prune that writes fresh index and pack files after it, is
+	// covered too. makeLocalRepoReadable skips remote destinations and a path
+	// that is not there yet.
 	defer makeLocalRepoReadable(dest, s.cfg.DataDir)
 	// Per-target restic mode carrying this destination's S3 storage class (see
 	// offsiteModeForTarget: the global class is preserved for a backfilled N=1
@@ -5294,9 +5221,9 @@ func (s *Service) copyToOffsiteTarget(ctx context.Context, domain string, settin
 	if visit.observe && dstErr == nil && !out.uncertain {
 		s.recordListing(domain, target, visit.owners, dstSnaps, out.landed)
 	}
-	// Nothing arrived at all: the maintenance below is about what DID arrive, so
-	// running a forget and a prune over the destination after a completely failed
-	// pass ages a replica no fresh snapshot reached.
+	// Nothing arrived at all. The maintenance below is about what did arrive, so
+	// a forget and a prune over the destination after a completely failed pass
+	// would age a replica no fresh snapshot reached.
 	if copied == 0 {
 		if copyErr != nil {
 			err = copyErr
@@ -5304,59 +5231,56 @@ func (s *Service) copyToOffsiteTarget(ctx context.Context, domain string, settin
 		}
 		// No error and nothing copied means nothing was pending anywhere. The
 		// destination is still a real replica that has to be sampled, so fall
-		// through - and the retention below decides for itself, on whether the
-		// pass was error-free AND whether any source answered for this domain at
-		// all. Those are not the same question, and `copied` alone cannot tell
-		// them apart.
+		// through. The retention below decides for itself, on whether the pass was
+		// error-free and whether any source answered for this domain at all. Those
+		// are different questions, and `copied` alone cannot tell them apart.
 		log.Printf("api: offsite %s: nothing was pending, nothing copied", domain) //nolint:gosec // G706: domain is a fixed literal
 	}
-	// Apply the off-site retention policy (separate from local) after a successful
-	// copy — only when one is set, so an off-site repo defaults to keep-everything
-	// (archive) and existing setups are unchanged. Best-effort: a prune failure
-	// must not fail the replication that already succeeded. An IMMUTABLE
-	// (append-only) off-site repo is never pruned from here: the far side would
-	// refuse the delete anyway, and retention is enforced far-side by design.
+	// Apply the off-site retention policy, separate from the local one, after a
+	// successful copy. Only a set policy prunes, so an off-site repo keeps
+	// everything as an archive by default. Best-effort: a prune failure must not
+	// fail a replication that already succeeded. An immutable (append-only)
+	// off-site repo is never pruned from here: the far side would refuse the
+	// delete, and it enforces retention itself.
 	settled := false
 	switch {
 	case destIsASource:
-		// The destination holds a repository this domain BACKS UP TO. Whatever the
+		// The destination holds a repository this domain backs up to. Whatever the
 		// other sources managed, a forget plus prune here deletes snapshots whose
 		// only copy is the thing being pruned. Refused, and said out loud, because
 		// the run is otherwise reported as a partial success.
 		log.Printf("api: offsite %s: not applying retention - this destination is itself one of the sources, so its snapshots have no second copy", domain) //nolint:gosec // G706: domain is a fixed literal
 	case copyErr != nil:
-		// ANY source that failed stops the retention, not only a pass where every
-		// source failed. The destination is then missing exactly what the failed
-		// source was carrying, and aging it under the keep-policy deletes history
-		// against a replica nobody refreshed.
+		// Any source that failed stops the retention, not only a pass where every
+		// source failed. The destination then lacks exactly what the failed source
+		// was carrying, and aging it under the keep-policy deletes history against a
+		// replica nobody refreshed.
 		//
 		// The test is "the pass completed without error", not "something moved".
-		// Those are different in both directions, and each direction was wrong
-		// once: gating on movement meant an already-in-sync pass - which is the
-		// STRONGEST evidence the far side is current - never applied the policy at
-		// all on an all-named domain; gating on "every source failed" let one
-		// failure out of two read as a partial success and age the destination.
+		// Gating on movement would never apply the policy on an all-named domain
+		// whose pass found everything in sync, which is the strongest evidence the
+		// far side is current. Gating on "every source failed" would let one failure
+		// out of two pass as a partial success and age the destination.
 		log.Printf("api: offsite %s: not applying retention - a source could not be copied this pass", domain) //nolint:gosec // G706: domain is a fixed literal
 	case len(unreachableSkips(skipped)) > 0:
-		// A source that never reached the loop. offsiteReplicationSources drops a
-		// repository that was established and is now unreachable into the skip list
-		// rather than into localRepos, so it produces no copyErr and the case above
-		// cannot see it - yet the destination is missing exactly what that source
-		// was carrying, which is the same situation the case above refuses on.
+		// A source that never reached the loop. offsiteReplicationSources puts a
+		// repository that was established and cannot be reached into the skip list
+		// rather than into localRepos, so it leaves no copyErr and the case above
+		// cannot see it. The destination still lacks exactly what that source was
+		// carrying, which is what the case above refuses on.
 		//
-		// UNREACHABLE, not "actionable". The question here is whether the
+		// Unreachable, not "actionable". The question here is whether the
 		// destination might be the last copy of something, and only a repository
 		// this box could not open raises it. A repository the operator switched off
-		// is a failure for an operation asked to cover the whole domain and is not
-		// unreachable at all - it sits there with its data - so refusing on it
-		// stopped the off-site retention of that domain for good, on installs
-		// where the post-backup hook is the only replication there is.
+		// still sits there with its data. Refusing on it would stop the off-site
+		// retention of that domain for good on installs where the post-backup hook
+		// is the only replication there is.
 		log.Printf("api: offsite %s: not applying retention - %s could not be reached this pass", domain, strings.Join(skipNames(unreachableSkips(skipped)), ", ")) //nolint:gosec // G706: domain is a fixed literal and the names are the rows' own
 	case accounted == 0:
 		// Nothing answered for this domain. Every source either holds none of it or
-		// was dropped, so there is no evidence at all that what the destination
-		// holds still exists anywhere else - and a tag-scoped forget plus prune
-		// would be run against what may be the last copy.
+		// was dropped, so there is no evidence that what the destination holds still
+		// exists anywhere else, and a tag-scoped forget plus prune would run against
+		// what may be the last copy.
 		log.Printf("api: offsite %s: not applying retention - no source could account for this domain's snapshots this pass", domain) //nolint:gosec // G706: domain is a fixed literal
 	case target.Immutable:
 		log.Printf("api: offsite %s: retention is enforced far-side (append-only)", domain) //nolint:gosec // G706: domain is a fixed literal
@@ -5421,9 +5345,10 @@ func (s *Service) copyToOffsiteTarget(ctx context.Context, domain string, settin
 }
 
 // offsiteStatSource maps an off-site destination id to the repo_stats source
-// string used to sample THAT destination's size: bare "offsite" for a
-// settings-synthesized target (empty id) so an un-backfilled N=1 install keeps
-// sampling under "offsite", or "offsite:<id>" for a real per-target destination.
+// that samples that destination's size: bare "offsite" for a target synthesised
+// from settings (empty id), so a single-target install that was never
+// backfilled keeps sampling under "offsite", or "offsite:<id>" for a real
+// per-target destination.
 func offsiteStatSource(targetID string) string {
 	if targetID == "" {
 		return "offsite"
@@ -5437,49 +5362,48 @@ func offsiteBudgetLatchKey(domain, targetID string) string {
 	return domain + "\x00" + targetID
 }
 
-// checkOffsiteBudgetForTarget is checkOffsiteBudget for ONE off-site destination:
-// it compares that destination's latest sampled size (repo_stats source
-// "offsite:<id>") against the target's OWN GrowthBudgetGB and fires a
-// notification ONCE on each false→true crossing, latched per (domain,targetID).
-// Used only for multi-destination domains; a single-destination domain stays on
-// the byte-identical checkOffsiteBudget path.
+// checkOffsiteBudgetForTarget is checkOffsiteBudget for one off-site
+// destination: it compares that destination's latest sampled size (repo_stats
+// source "offsite:<id>") with the target's own GrowthBudgetGB and fires a
+// notification once on each false→true crossing, latched per
+// (domain, targetID). Only multi-destination domains use it. A
+// single-destination domain stays on checkOffsiteBudget.
 func (s *Service) checkOffsiteBudgetForTarget(ctx context.Context, domain string, target store.OffsiteTarget) {
 	s.checkGrowthBudget(ctx, domain, offsiteStatSource(target.ID), offsiteBudgetLatchKey(domain, target.ID), target.GrowthBudgetGB, "off-site")
 }
 
-// checkOffsiteBudget compares the latest sampled off-site repo size for a domain
-// against the growth budget of its one target (budgetGB, 0 = off) and fires
-// a notification ONCE on each false→true crossing. The latch (offsiteOverBudget)
-// clears when growth drops back under budget so a later breach re-alarms. It reads
-// the newest repo_stats row for domain+source="offsite"; if none exists yet (the
-// async sample hasn't landed on the very first replication) it simply skips.
+// checkOffsiteBudget compares the latest sampled off-site repo size for a
+// domain with the growth budget of its one target (budgetGB, 0 = off) and fires
+// a notification once on each false→true crossing. The latch
+// (offsiteOverBudget) clears when growth drops back under budget, so a later
+// breach alarms again. It reads the newest repo_stats row for
+// domain+source="offsite" and skips when there is none yet, as when the async
+// sample of the very first replication has not landed.
 func (s *Service) checkOffsiteBudget(ctx context.Context, domain string, budgetGB int) {
 	s.checkGrowthBudget(ctx, domain, "offsite", domain, budgetGB, "off-site")
 }
 
 // checkPrimaryRemoteBudget is checkOffsiteBudget's counterpart for a domain's
-// remote PRIMARY (issue #152): when repo is remote and the domain has a saved
-// primary-remote safety config (primaryRemoteTarget) with a growth budget set,
-// it samples the LOCAL repo_stats source fresh (repo IS the local/primary
-// path — there is no separate off-site copy to sample, unlike the off-site
-// budget checks above, so "local" is the only meaningful source) and compares
-// against that config's OWN GrowthBudgetGB, latched independently of the
-// off-site budget (a "primary:"-prefixed key, so a domain that ALSO has an
-// off-site budget alarms for each independently). A local primary, or a remote
-// one with no saved safety config, is a silent no-op — exactly like every
-// other primary-remote safety feature when unconfigured.
+// remote primary. When repo is remote and the domain has a saved primary-remote
+// safety config (primaryRemoteTarget) with a growth budget, it measures the
+// primary repo fresh, since there is no separate off-site copy to sample, and
+// compares the size with that config's own GrowthBudgetGB. Its latch key has a
+// "primary:" prefix, so a domain that also has an off-site budget alarms for
+// each independently. A local primary, or a remote one with no saved safety
+// config, is a no-op, like every other primary-remote safety feature when
+// unconfigured.
 func (s *Service) checkPrimaryRemoteBudget(ctx context.Context, domain, repo string, settings store.Settings) {
 	if !restic.IsRemoteRepo(repo) {
 		return
 	}
-	// …and it has to BE the primary. Every call site passes the repository the
-	// item it just backed up uses, which since #204 can be a named repository -
-	// and everything below is about the domain's own: the budget comes from the
+	// It also has to be the primary. Every call site passes the repository the
+	// item it just backed up uses, which can be a named repository, while
+	// everything below is about the domain's own: the budget comes from the
 	// primary-remote row, the alarm names the primary and the latch is keyed
-	// "primary:"+domain. Measuring a named repository and charging it to that
-	// budget produced an alarm about a repository that is not the primary, and
-	// with several items on different named repositories the latch flapped
-	// between their sizes.
+	// "primary:"+domain. Charging a named repository's size to that budget would
+	// raise an alarm about a repository that is not the primary, and with
+	// several items on different named repositories the latch would flap between
+	// their sizes.
 	own, oErr := s.repoFor(settings, domain, "local")
 	if oErr != nil || !sameRepoLocation(own, repo) {
 		return
@@ -5492,42 +5416,41 @@ func (s *Service) checkPrimaryRemoteBudget(ctx context.Context, domain, repo str
 	// safety settings are saved is judged against a fresh size rather than a
 	// stale or missing sample.
 	//
-	// ONE restic run, not the three a full sample costs. This used to call
-	// CollectStats, which runs `snapshots`, `stats --mode raw-data` AND
-	// `stats --mode restore-size`, then writes a repo_stats row — for a check that
-	// reads exactly one number, RawSize. Two thirds of that was computed and
-	// thrown away on every container of every round, against a REMOTE repo, each
-	// run re-opening it and reloading its index, and `restore-size` (which walks
-	// every snapshot tree) was the expensive one. The discarded row mattered too:
-	// N rows a night landed in the series the Storage card plots as one point per
-	// day, and they closed the 20-hour throttle on the real sample (issue #189).
-	// The PRIMARY repository, so it is described by primaryModeFor: a named row
-	// at that location carries its own credentials, storage class and caps, and
-	// a size probe opened with the shared set answers about the wrong account.
+	// One restic run, not the three a full sample costs. CollectStats runs
+	// `snapshots`, `stats --mode raw-data` and `stats --mode restore-size` and
+	// writes a repo_stats row, for a check that reads one number, RawSize.
+	// Against a remote repo each of those runs reopens it and reloads its index,
+	// on every container of every round, and `restore-size` walks every snapshot
+	// tree. The row would also land N times a night in a series the Storage card
+	// plots as one point per day, and close the 20-hour throttle on the real
+	// sample.
+	//
+	// The primary repository, so primaryModeFor describes it: a named row at
+	// that location carries its own credentials, storage class and caps, and a
+	// size probe opened with the shared set answers about the wrong account.
 	settingsMode := s.primaryModeFor(settings, domain, repo)
 	raw, serr := s.engine.Stats(ctx, repo, "raw-data", settingsMode)
 	if serr != nil {
 		log.Printf("api: primary-remote %s: budget size measurement failed (backup is safe): %v", domain, serr) //nolint:gosec // G706: domain is a fixed literal
 		return
 	}
-	// Compared straight through rather than round-tripped via the store, which is
-	// also what makes the first-backup case work: there is no "no sample yet" to
-	// fall through any more.
+	// Compared straight through rather than round-tripped via the store, which
+	// is also what makes the first-backup case work: there is no "no sample yet"
+	// to fall through.
 	s.applyGrowthBudget(ctx, domain, "primary:"+domain, t.GrowthBudgetGB, "primary", raw.TotalSize)
 }
 
 // checkGrowthBudget is the shared compare-latch-notify core behind
-// checkOffsiteBudget, checkOffsiteBudgetForTarget and checkPrimaryRemoteBudget:
-// it reads the newest repo_stats sample for domain+source, compares it against
-// budgetGB (a <=0 budget is "off", a no-op), and fires notifyOverBudget exactly
-// once per false→true crossing of the per-latchKey latch (offsiteOverBudget;
-// the map is shared across all three callers, so each passes its own
-// collision-free key — offsiteBudgetLatchKey for a multi-target off-site
-// destination, the bare domain for the single-off-site-budget path, and a
-// "primary:"-prefixed key for a remote primary — so a domain's off-site and
-// primary budgets alarm independently). kind ("off-site" | "primary") only
-// selects notifyOverBudget's wording; a missing sample (async collection has
-// not landed yet, or the domain has never been backed up) is silently skipped.
+// checkOffsiteBudget, checkOffsiteBudgetForTarget and checkPrimaryRemoteBudget.
+// It reads the newest repo_stats sample for domain+source, compares it with
+// budgetGB (a budget of 0 or less is off) and fires notifyOverBudget once per
+// false→true crossing of the latch for latchKey. All three callers share the
+// latch map (offsiteOverBudget), so each passes a key of its own:
+// offsiteBudgetLatchKey for one of several off-site destinations, the bare
+// domain for a single off-site budget and a "primary:"-prefixed key for a
+// remote primary. kind ("off-site" or "primary") only picks notifyOverBudget's
+// wording. A missing sample, because the async collection has not landed yet or
+// the domain was never backed up, is skipped.
 func (s *Service) checkGrowthBudget(ctx context.Context, domain, source, latchKey string, budgetGB int, kind string) {
 	if budgetGB <= 0 {
 		return // budget disabled
@@ -5538,16 +5461,16 @@ func (s *Service) checkGrowthBudget(ctx context.Context, domain, source, latchKe
 		return
 	}
 	if !found {
-		return // no sample yet — nothing to compare
+		return // no sample yet, nothing to compare
 	}
 	s.applyGrowthBudget(ctx, domain, latchKey, budgetGB, kind, stat.RawSize)
 }
 
 // applyGrowthBudget is checkGrowthBudget's compare-latch-notify half, split out
-// so a caller that has just MEASURED a size can use it without writing that size
-// to repo_stats and reading it back (checkPrimaryRemoteBudget's path). The split
-// is deliberate: the row is a user-visible series, not a scratch pad, and the
-// budget check is the one caller that needs a number now rather than a sample.
+// so a caller that has just measured a size can use it without writing that
+// size to repo_stats and reading it back (checkPrimaryRemoteBudget's path). The
+// row is a user-visible series, not a scratch pad, and the budget check is the
+// one caller that needs a number at once rather than a sample.
 func (s *Service) applyGrowthBudget(ctx context.Context, domain, latchKey string, budgetGB int, kind string, rawSize int64) {
 	if budgetGB <= 0 {
 		return // budget disabled
@@ -5574,11 +5497,11 @@ func (s *Service) applyGrowthBudget(ctx context.Context, domain, latchKey string
 	}
 }
 
-// notifyOverBudget sends a best-effort alert when a domain's off-site repo OR
-// remote primary (kind: "off-site" | "primary") first crosses its growth
-// budget. It mirrors notifyProtectionLost/notifyDrillFailure's policy gate; a
-// no-op when notifications are off. It reports whether every
-// channel that could carry the alert failed.
+// notifyOverBudget sends a best-effort alert when a domain's off-site repo or
+// remote primary (kind "off-site" or "primary") first crosses its growth
+// budget. It uses the policy gate of notifyProtectionLost and
+// notifyDrillFailure and does nothing when notifications are off. It reports
+// whether every channel that could carry the alert failed.
 func (s *Service) notifyOverBudget(ctx context.Context, domain string, size, budget int64, kind string) (undelivered bool) {
 	c, err := s.NotifyConfig()
 	if err != nil || !c.Active() {
@@ -5593,31 +5516,28 @@ func (s *Service) notifyOverBudget(ctx context.Context, domain string, size, bud
 	return !notify.Send(ctx, c, domain, notify.Event{Title: "BombVault: " + subject, Message: msg}) && c.TakesMessages()
 }
 
-// offsiteReplicatesOnOwnSchedule reports whether a domain's off-site copy is driven
-// by its OWN cron entry (a real, ENABLED cadence) rather than coupled to the backup
-// run. Both a blank schedule and the literal "off" parse to a disabled cadence and
-// therefore mean "coupled" — the backup path owns replication. Using ParseCadence
-// makes this decision IDENTICAL to the scheduler's registration logic (the separate
-// off-site cron entry registers only for an enabled cadence, schedule.go), so a
-// domain can never fall between the two gates and be silently never replicated: a
-// user who sets the off-site schedule to "off" now gets coupled replication instead
-// of a silently rotting off-site copy (#95 review). A cadence that fails to parse
-// defaults to coupled (replicate) — the safe direction.
+// offsiteReplicatesOnOwnSchedule reports whether a domain's off-site copy is
+// driven by its own cron entry (a real, enabled cadence) rather than coupled to
+// the backup run. A blank schedule and the literal "off" both parse to a
+// disabled cadence and mean "coupled": the backup path owns replication.
+// ParseCadence makes this decision match the scheduler's registration
+// (schedule.go registers the off-site cron entry only for an enabled cadence),
+// so a domain never falls between the two gates and goes unreplicated. A
+// cadence that fails to parse counts as coupled, which is the safe direction.
 func (s *Service) offsiteReplicatesOnOwnSchedule(domain string, settings store.Settings) bool {
 	cad, err := schedule.ParseCadence(s.offsiteScheduleFor(domain, settings))
 	return err == nil && cad.Enabled
 }
 
 // bulkReplicateSuppressKey marks a context whose post-backup inline off-site
-// replication is DEFERRED to a single batched pass after the whole scheduled
-// domain loop (issue #95). A blank off-site schedule normally couples replication
-// to each backup; during a scheduled multi-item run that couples a full off-site
-// repo open + index reload to EVERY item (44 containers → 44 high-latency B2
-// round-trips, turning a ~seconds job into ~hours). The scheduled multi-item
-// closures (containers/VMs/files) set this flag so each item's inline replication
-// is skipped and the scheduler runs ONE ReplicateOffsiteAfterBulk per domain
-// instead. Manual "Back up now" does NOT set it, so a single-item backup still
-// replicates immediately.
+// replication waits for a single batched pass after the whole scheduled domain
+// loop. A blank off-site schedule couples replication to each backup, and in a
+// scheduled multi-item run that means a full off-site repo open and index
+// reload for every item: 44 containers make 44 high-latency B2 round-trips and
+// turn seconds into hours. The scheduled multi-item closures (containers, VMs,
+// files) set this flag, each item skips its inline replication, and the
+// scheduler runs one ReplicateOffsiteAfterBulk per domain instead. A manual
+// "Back up now" leaves it unset, so a single-item backup replicates at once.
 type bulkReplicateSuppressKey struct{}
 
 // WithBulkReplicateSuppressed defers a context's inline off-site replication to a
@@ -5634,13 +5554,13 @@ func bulkReplicateSuppressed(ctx context.Context) bool {
 	return v
 }
 
-// runGroupKey marks a context whose backup call is one CHILD step of a
-// "Backup Everything" pass (a sequential run over every domain — containers,
-// vms, flash, files, config — triggered as one unit, e.g. so a dead-man's-
-// switch ping can fire only once everything is done). The value is the
-// PARENT run's id; startRunWith reads it via runGroupFromContext and writes it
-// into the CHILD run's INSERT, so that run is durably traceable back to the
-// pass that produced it. A context without one records no group.
+// runGroupKey marks a context whose backup call is one child step of a
+// "Backup Everything" pass, a sequential run over every domain (containers,
+// vms, flash, files, config) triggered as one unit, for example so a
+// dead-man's-switch ping fires only once everything is done. The value is the
+// parent run's id. startRunWith reads it via runGroupFromContext and writes it
+// into the child run's INSERT, so that run can be traced back to the pass that
+// produced it. A context without one records no group.
 type runGroupKey struct{}
 
 // WithRunGroup marks ctx as belonging to the "Backup Everything" pass whose
@@ -5664,14 +5584,14 @@ func runGroupFromContext(ctx context.Context) string {
 	return v
 }
 
-// ReplicateOffsiteAfterBulk runs ONE off-site replication for a domain after a
-// scheduled multi-item backup loop, replacing the per-item inline replication that
-// the scheduled run suppressed (issue #95). It is a no-op when the domain has no
-// off-site repo, or when the domain replicates on its OWN off-site schedule (that
-// path fires from its own cron entry). Like ScheduledReplicateOffsite it takes the
-// domain lock (so it serialises after the last item's backup releases it) and
-// NOTIFIES on failure — a scheduled replication that silently failed would let the
-// off-site copy rot unseen.
+// ReplicateOffsiteAfterBulk runs one off-site replication for a domain after a
+// scheduled multi-item backup loop, in place of the per-item inline replication
+// the scheduled run suppressed. It does nothing when the domain has no off-site
+// repo or replicates on its own off-site schedule, which fires from its own
+// cron entry. Like ScheduledReplicateOffsite it takes the domain lock, so it
+// runs after the last item's backup releases it, and notifies on failure: a
+// scheduled replication that failed silently would let the off-site copy rot
+// unseen.
 func (s *Service) ReplicateOffsiteAfterBulk(ctx context.Context, domain string) {
 	settings, err := s.store.GetSettings()
 	if err != nil {
@@ -5682,12 +5602,12 @@ func (s *Service) ReplicateOffsiteAfterBulk(ctx context.Context, domain string) 
 		return // no off-site configured for this domain
 	}
 	if cadence := s.offsiteScheduleFor(domain, settings); s.offsiteReplicatesOnOwnSchedule(domain, settings) {
-		// Replicated by the domain's OWN "<domain>-offsite" cron entry instead, which
-		// the scheduler registers from this very cadence. Say so: a scheduled run that
-		// backs up and prunes but never replicates looks identical to a broken one from
-		// the activity log, and the whole point of this skip is that something ELSE is
-		// doing the copy (issue #150).
-		log.Printf("api: offsite %s: batched replicate skipped — this domain replicates on its own off-site schedule (%q)", domain, cadence) //nolint:gosec // G706: domain is a fixed literal, cadence is %q-quoted
+		// Replicated by the domain's own "<domain>-offsite" cron entry instead,
+		// which the scheduler registers from this very cadence. Say so: in the
+		// activity log a scheduled run that backs up and prunes but never replicates
+		// looks the same as a broken one, and this skip exists because something
+		// else does the copy.
+		log.Printf("api: offsite %s: batched replicate skipped, this domain replicates on its own off-site schedule (%q)", domain, cadence) //nolint:gosec // G706: domain is a fixed literal, cadence is %q-quoted
 		return
 	}
 	if err := s.ScheduledReplicateOffsite(ctx, domain); err != nil {
@@ -5695,29 +5615,27 @@ func (s *Service) ReplicateOffsiteAfterBulk(ctx context.Context, domain string) 
 	}
 }
 
-// replicateOffsite runs right after a successful local backup (caller holds the
-// domain lock). It replicates ONLY when the domain has no separate off-site
-// schedule — a blank schedule couples replication to each backup; a set schedule
-// hands it to the scheduler instead. Best-effort: the local backup has already
+// replicateOffsite runs right after a successful local backup (the caller holds
+// the domain lock). It replicates only when the domain has no separate off-site
+// schedule: a blank schedule couples replication to each backup, a set schedule
+// hands it to the scheduler. Best-effort: the local backup has already
 // succeeded, so an off-site failure is logged, never propagated.
 //
-// localRepo is the repository the backup just WROTE, which since named
-// repositories (#204) need not be the domain's own - and copying exactly that
-// one is the point: this hook exists to get the fresh snapshot off the box, and
-// the fresh snapshot is only in there. The manual and scheduled paths cover the
-// whole domain (offsiteReplicationSources); together the two stop contradicting
-// each other, which they did while this hook replicated an item's named
-// repository and the scheduled pass replicated only the domain's.
+// localRepo is the repository the backup just wrote, which with named
+// repositories need not be the domain's own. Copying exactly that one is what
+// this hook is for: it gets the fresh snapshot off the box, and the fresh
+// snapshot is only in there. The manual and scheduled paths cover the whole
+// domain, named repositories included (offsiteReplicationSources).
 //
-// A REMOTE named repository is skipped for the same reason it is skipped there:
+// A remote named repository is skipped for the same reason it is skipped there:
 // it is already off site, and one restic process cannot hold two clouds'
 // credentials at once.
 //
-// item is the snapshot name of what the backup just wrote; the hook copies only
+// item is the snapshot name of what the backup just wrote. The hook copies only
 // to that item's targets. Flash and config pass "".
 func (s *Service) replicateOffsite(ctx context.Context, domain string, settings store.Settings, localRepo, item string) {
 	if bulkReplicateSuppressed(ctx) {
-		return // scheduled multi-item run: replicated once after the whole loop (#95)
+		return // scheduled multi-item run: replicated once after the whole loop
 	}
 	if s.offsiteRepoFor(domain, settings) == "" {
 		return
@@ -5725,19 +5643,19 @@ func (s *Service) replicateOffsite(ctx context.Context, domain string, settings 
 	if s.offsiteReplicatesOnOwnSchedule(domain, settings) {
 		return // replicated on its own schedule, not after every backup
 	}
-	// The reference, not the bare string. This hook is handed whatever repository
-	// the item it just backed up uses, so it is the one caller most likely to be
-	// holding a NAMED repository - and the copy has to know that to narrow it to
-	// this domain's snapshots. Deciding it by position meant this path never
-	// narrowed at all: a one-element slice is always "index 0".
+	// The reference, not the bare string. This hook gets whatever repository the
+	// item it just backed up uses, so it is the caller most likely to hold a
+	// named repository, and the copy has to know that to narrow it to this
+	// domain's snapshots. Deciding it by position would never narrow at all,
+	// since a one-element slice is always "index 0".
 	ref := s.refFor(settings, domain, localRepo)
 	if alreadyOffSite(ref) {
 		log.Printf("api: offsite %s: this item's repository is remote and is already off site; not copied again", domain) //nolint:gosec // G706: domain is a fixed literal
 		return
 	}
-	// The local backup is written by now. A cancel, the stall guard or the hour
-	// cap that ended its context during the retention must not cost the fresh
-	// snapshot its copy, so the copy gets a hold of its own that only the
+	// The local backup is written at this point. A cancel, the stall guard or
+	// the hour cap that ended its context during the retention must not cost the
+	// fresh snapshot its copy, so the copy gets a hold of its own that only the
 	// process stop ends early.
 	if ctx.Err() != nil {
 		if s.IsShuttingDown() {
@@ -5749,30 +5667,25 @@ func (s *Service) replicateOffsite(ctx context.Context, domain string, settings 
 		defer context.AfterFunc(s.StopContext(), cancel)()
 		ctx = held
 	}
-	// The skip list of the WHOLE domain, even though this hook copies exactly one
-	// repository. It is not this hook's report - it never surfaces one, it only
-	// logs - it is what the destination's retention needs.
+	// The skip list of the whole domain, even though this hook copies one
+	// repository. The hook only logs and never reports it. The destination's
+	// retention is what needs it.
 	//
-	// The retention at the far end is tag-scoped PER IDENTITY over whatever the
-	// destination holds, so a pass that opened one source ages the off-site copies
-	// of every item in the domain. That is harmless while the other sources are
-	// merely not-copied-this-pass: they still exist, so the destination is not the
-	// last copy of anything. It is not harmless when one of them is gone - then the
-	// only copies of that item's history are being trimmed under the off-site
-	// keep-policy with nothing left to restore them from. The whole-domain pass was
-	// taught that in the eighth round and this hook, its sibling, was not; on an
-	// install with no separate off-site schedule this hook IS the replication, so
-	// leaving it out left the defect reachable by pressing "Back up now".
+	// The retention at the far end is tag-scoped per identity over whatever the
+	// destination holds, so a pass that opened one source ages the off-site
+	// copies of every item in the domain. That is harmless while the other
+	// sources were merely not copied this pass, since they still exist. It is
+	// not harmless when one of them is gone: the only copies of that item's
+	// history would then be trimmed under the off-site keep-policy with nothing
+	// left to restore them from. On an install with no separate off-site
+	// schedule this hook is the replication, so it needs the list as much as the
+	// whole-domain pass does. Suppressing the retention here outright would mean
+	// those installs never age the destination at all.
 	//
-	// Suppressing the retention here outright would be the other mistake: those
-	// installs would then never age the destination at all.
-	//
-	// Narrowed to the UNREACHABLE ones, and that narrowing is not only about the
-	// retention. This list would otherwise also become the pass's error, and a
-	// pass that deliberately copies one repository has no business reporting that
-	// it did not cover the other ones - it never set out to. Handing over the
-	// whole list stamped the domain's off-site run row red after every single
-	// backup of an install with one switched-off repository.
+	// Narrowed to the unreachable ones, because the list also becomes the pass's
+	// error. A pass that sets out to copy one repository must not report that it
+	// missed the others, or every backup on an install with one switched-off
+	// repository would turn the domain's off-site run row red.
 	_, allSkips := s.offsiteReplicationSources(settings, domain)
 	skipped := unreachableSkips(allSkips)
 	defer s.relabelDomain(domain, offsiteLockReason)()
@@ -5788,15 +5701,15 @@ func (s *Service) replicateOffsite(ctx context.Context, domain string, settings 
 }
 
 // ReplicateOffsite replicates a domain's local repo to its off-site repo on
-// demand — the "Replicate now" button and the scheduled off-site job. Unlike the
-// post-backup hook it surfaces the error (so the UI can report it) and takes the
-// domain lock to serialise with backups.
+// demand, for the "Replicate now" button and the scheduled off-site job. Unlike
+// the post-backup hook it returns the error, so the UI can report it, and takes
+// the domain lock to serialise with backups.
 //
-// It copies EVERY repository the domain's items write to (#204), not just the
-// domain's own: an item pointed at a local named repository is part of this
-// domain, and a "Replicate now" that quietly left it out of the off-site copy
-// would report success over a gap. See offsiteReplicationSources for which
-// repositories qualify and why a remote named one does not.
+// It copies every repository the domain's items write to, not just the domain's
+// own: an item pointed at a local named repository is part of this domain, and
+// a replication that quietly left it out would report success over a gap. See
+// offsiteReplicationSources for which repositories qualify and why a remote
+// named one does not.
 func (s *Service) ReplicateOffsite(ctx context.Context, domain string) error {
 	settings, err := s.store.GetSettings()
 	if err != nil {
@@ -5809,8 +5722,8 @@ func (s *Service) ReplicateOffsite(ctx context.Context, domain string) error {
 		return err
 	}
 	defer s.lockDomainFor(domain, offsiteLockReason)()
-	// The skip list goes IN, so the run row this opens records it too rather than
-	// being stamped a success the caller then contradicts.
+	// The skip list goes in, so the run row this opens records it too rather
+	// than being stamped a success the caller then contradicts.
 	sources, skipped := s.offsiteReplicationSources(settings, domain)
 	err = s.copyToOffsite(ctx, domain, settings, "", sources, skipped)
 	// A node that follows home's copies goes after them, and its failure is
@@ -5819,16 +5732,14 @@ func (s *Service) ReplicateOffsite(ctx context.Context, domain string) error {
 	return err
 }
 
-// StartReplicateOffsite kicks off an on-demand off-site replication in the
-// BACKGROUND and returns immediately (#93 follow-up). The "Replicate now"
-// handler used to run the copy synchronously on the HTTP request context: a
-// first replication of real data easily outlives browser/proxy timeouts, and
-// when the client gave up (504) the request context was cancelled — killing the
-// running restic copy after a gigabyte or two. The copy now runs detached with
-// its own generous ceiling; the existing off-site indicator shows it running,
-// the run is recorded like any other, and a failure notifies exactly like a
-// scheduled replication. Configuration errors and a busy domain still surface
-// synchronously so the UI can show them.
+// StartReplicateOffsite starts an on-demand off-site replication in the
+// background and returns at once. A first replication of real data easily
+// outlives browser and proxy timeouts, and a copy tied to the request context
+// would be cancelled when the client gives up (504), killing restic after a
+// gigabyte or two. The copy runs detached with its own generous ceiling, the
+// off-site indicator shows it running, the run is recorded like any other and a
+// failure notifies like a scheduled replication. Configuration errors and a
+// busy domain still surface synchronously so the UI can show them.
 func (s *Service) StartReplicateOffsite(domain string) error {
 	settings, err := s.store.GetSettings()
 	if err != nil {
@@ -5853,8 +5764,8 @@ func (s *Service) StartReplicateOffsite(domain string) error {
 			s.failStuckRun(domainRunTargetID(domain), msg)
 		})
 		defer unlock()
-		// Detached from the HTTP request on purpose; the ceiling only guards
-		// against a copy that hangs forever on a dead link.
+		// Detached from the HTTP request. The ceiling only guards against a copy
+		// that hangs forever on a dead link.
 		ctx, cancel := context.WithTimeout(context.Background(), 24*time.Hour)
 		defer cancel()
 		settings, err := s.store.GetSettings()
@@ -5893,17 +5804,16 @@ func (s *Service) replicationWouldRun(settings store.Settings, domain string) er
 	return nil
 }
 
-// ScheduledReplicateOffsite runs a scheduled off-site replication and, unlike the
-// interactive ReplicateOffsite (whose error the UI surfaces directly), NOTIFIES on
-// failure. A scheduled replication that silently failed would let the off-site
-// copy rot unseen — the scorecard's currency check would only catch it later — so
-// a scheduled failure alerts immediately. Best-effort notify; the error is still
-// returned for the scheduler log.
+// ScheduledReplicateOffsite runs a scheduled off-site replication and, unlike
+// the interactive ReplicateOffsite whose error the UI shows directly, notifies
+// on failure. A scheduled replication that failed silently would let the
+// off-site copy rot until the scorecard's currency check caught it. The notify
+// is best-effort, and the error is still returned for the scheduler log.
 func (s *Service) ScheduledReplicateOffsite(ctx context.Context, domain string) error {
-	// Detached upper bound so a copy wedged on a dead link can't hold the domain
-	// lock forever and block subsequent backups (mirrors the manual
-	// StartReplicateOffsite ceiling). SkipIfStillRunning stops the NEXT run from
-	// piling on; this stops the current one from hanging indefinitely.
+	// A detached upper bound, so a copy wedged on a dead link cannot hold the
+	// domain lock forever and block later backups (the same ceiling as
+	// StartReplicateOffsite). SkipIfStillRunning stops the next run from piling
+	// on, and this stops the current one from hanging.
 	ctx, cancel := context.WithTimeout(ctx, 24*time.Hour)
 	defer cancel()
 	err := s.ReplicateOffsite(ctx, domain)
@@ -5913,10 +5823,10 @@ func (s *Service) ScheduledReplicateOffsite(ctx context.Context, domain string) 
 	return err
 }
 
-// notifyReplicationFailed sends a best-effort alert when a SCHEDULED off-site
-// replication fails (the off-site copy is not current). Mirrors
-// notifyOverBudget/notifyProtectionLost's policy gate + Unraid fan-out; a no-op
-// when notifications are off.
+// notifyReplicationFailed sends a best-effort alert when an off-site
+// replication fails and leaves the off-site copy out of date. It mirrors the
+// policy gate and Unraid fan-out of notifyOverBudget and notifyProtectionLost,
+// and does nothing when notifications are off.
 func (s *Service) notifyReplicationFailed(ctx context.Context, domain, detail string) {
 	c, err := s.NotifyConfig()
 	if err != nil || !c.Active() {
@@ -5927,27 +5837,25 @@ func (s *Service) notifyReplicationFailed(ctx context.Context, domain, detail st
 	notify.Send(ctx, c, domain, notify.Event{Title: "BombVault: " + subject, Message: msg})
 }
 
-// TestOffsite probes a domain's off-site repo without modifying it, so the UI can
-// tell the user whether the configured location is a reachable, initialised restic
-// repository BEFORE relying on it. It uses the SAME probe EnsureRepo uses to detect
-// an existing repo — `restic cat config` (ResticEngine.RepoOpensErr) — trying both
-// encryption modes, so a repo created under the opposite Encryption setting
-// counts as reachable and initialised and comes with otherEncryptionErr.
+// TestOffsite probes a domain's off-site repo without modifying it, so the UI
+// can tell the user whether the configured location is a reachable, initialised
+// restic repository before relying on it. It uses the probe EnsureRepo uses,
+// `restic cat config` (ResticEngine.RepoOpensErr), in both encryption modes, so
+// a repo created under the opposite Encryption setting counts as reachable and
+// initialised and comes with otherEncryptionErr.
 //
-// reachable reports the repo could be opened at all; initialized that it is a real
-// restic repository. A REMOTE repo that is reachable but has never been replicated
-// to yet fails `cat config` with restic's "repository does not exist" — the SAME
-// signal isRepoUninitialized/listSnapshots already treat as "reachable, just empty"
-// (issue #117) rather than a genuine failure, so TestOffsite applies the same check
-// and reports reachable=true, initialized=false, err=nil for it (the UI's existing
-// "uninitialized" warning state — BombVault creates the repo on the first
-// replication, this is expected, not an error; issue #130). A local folder on
-// mounted storage that holds no repository yet answers the same. Any OTHER probe failure
-// (a bad rclone remote type, wrong credentials, a backend that refuses the
-// connection, ...) is a genuine reachability failure: reported as neither reachable
-// nor initialised, with err carrying the primary mode's probe failure instead of a
-// bare false/false — the handler scrubs it before it reaches the client. An
-// unconfigured off-site repo for the domain is also an error.
+// reachable reports that the repo could be opened at all, initialized that it
+// is a real restic repository. A remote repo that is reachable but has never
+// been replicated to fails `cat config` with restic's "repository does not
+// exist", the signal isRepoUninitialized and listSnapshots treat as "reachable,
+// just empty". TestOffsite reports it as reachable=true, initialized=false,
+// err=nil, the UI's "uninitialized" warning state, since BombVault creates the
+// repo on the first replication. A local folder on mounted storage that holds
+// no repository yet answers the same. Any other probe failure (a bad rclone
+// remote type, wrong credentials, a backend that refuses the connection)
+// reports neither reachable nor initialised, with err carrying the primary
+// mode's probe failure, which the handler scrubs before it reaches the client.
+// An unconfigured off-site repo for the domain is an error too.
 func (s *Service) TestOffsite(ctx context.Context, domain string) (reachable, initialized bool, err error) {
 	settings, err := s.store.GetSettings()
 	if err != nil {
@@ -5972,15 +5880,15 @@ func (s *Service) TestOffsite(ctx context.Context, domain string) (reachable, in
 	return s.probeOffsiteRepo(ctx, repo, mode)
 }
 
-// TestOffsiteTarget runs the SAME probe as TestOffsite against ONE off-site
-// destination addressed by id, so every additional target can be verified on its
-// own. TestOffsite only ever probes a domain's PRIMARY target, which let an
-// extra destination stay silently broken behind a green "Test connection"
-// (issue #138). The target's own S3 storage class is applied
-// (offsiteModeForTarget) exactly as replication does.
+// TestOffsiteTarget runs the same probe as TestOffsite against one off-site
+// destination addressed by id, so every additional target can be verified on
+// its own. TestOffsite probes only a domain's primary target, which would leave
+// an extra destination broken behind a green "Test connection". The target's
+// own S3 storage class is applied (offsiteModeForTarget) exactly as replication
+// does.
 //
 // An unknown id is an error rather than a fallback to the primary: a test that
-// silently probed something ELSE is precisely the failure mode being fixed here.
+// quietly probed something else would give exactly that false green.
 func (s *Service) TestOffsiteTarget(ctx context.Context, id string) (reachable, initialized bool, err error) {
 	settings, err := s.store.GetSettings()
 	if err != nil {
@@ -6003,17 +5911,17 @@ func (s *Service) TestOffsiteTarget(ctx context.Context, id string) (reachable, 
 	return s.probeOffsiteRepo(ctx, repo, s.offsiteModeForTarget(settings, target))
 }
 
-// probeOffsiteRepo is the shared reachable/initialised probe behind TestOffsite
-// and TestOffsiteTarget: it opens an ALREADY-RESOLVED repo read-only in both
-// encryption modes and classifies the outcome. See TestOffsite for the full
-// contract of the three results.
+// probeOffsiteRepo is the shared reachable and initialised probe behind
+// TestOffsite and TestOffsiteTarget: it opens an already resolved repo
+// read-only in both encryption modes and classifies the outcome. See
+// TestOffsite for what the three results mean.
 func (s *Service) probeOffsiteRepo(ctx context.Context, repo string, mode restic.Mode) (reachable, initialized bool, err error) {
 	// Bound each probe so a dead backend fails fast instead of hanging the
-	// request (cat config over an unreachable REST server can otherwise stall).
-	// PER attempt, not shared: a cold sftp connection over a VPN (Tailscale
-	// tunnel + host-key pinning) can eat a shared budget on the first try and
-	// leave the second probe zero time — reporting a reachable repo as
-	// unreachable (#93).
+	// request (cat config over an unreachable REST server can stall). The bound
+	// is per attempt, not shared: a cold sftp connection over a VPN (a Tailscale
+	// tunnel with host-key pinning) can use up a shared budget on the first try
+	// and leave the second probe no time, which reports a reachable repo as
+	// unreachable.
 	probe := func(m restic.Mode) error {
 		pctx, cancel := context.WithTimeout(ctx, 30*time.Second)
 		defer cancel()
@@ -6032,20 +5940,19 @@ func (s *Service) probeOffsiteRepo(ctx context.Context, repo string, mode restic
 	if err := refusalOf(primaryErr); err != nil {
 		return false, false, err
 	}
-	// A reachable REMOTE destination that simply has no repository yet (no
-	// replication has run) is not a failure — same signal listSnapshots already
-	// treats as "empty, not fatal" (#117). Report it as the UI's uninitialized
-	// state instead of a fatal error (#130).
-	// One that held a repository before is the exception, which no copy fills
-	// until the user says so.
+	// A reachable remote destination that has no repository yet (no replication
+	// has run) is not a failure. It is the same signal listSnapshots treats as
+	// "empty, not fatal", and the UI shows it as its uninitialised state. One
+	// that held a repository before is the exception, which no copy fills until
+	// the user says so.
 	if restic.IsRemoteRepo(repo) && isRepoUninitialized(primaryErr) {
 		if s.recordedEstablishment(repo) == repoWasEstablished {
 			return true, false, s.remoteRepoGone(repo)
 		}
 		return true, false, nil
 	}
-	// The same goes for a folder on mounted storage, unless it held a
-	// repository that a share mounting late hides now.
+	// The same goes for a folder on mounted storage, unless it held a repository
+	// that a share mounting late is hiding.
 	if localRepoMissing(repo) {
 		if s.repoEstablished(repo) && !s.destinationMounted(repo) {
 			return false, false, ErrBackupPathNotMounted
@@ -6054,14 +5961,13 @@ func (s *Service) probeOffsiteRepo(ctx context.Context, repo string, mode restic
 			return true, false, nil
 		}
 	}
-	// Neither mode opened and it's not the uninitialized case — surface the primary
-	// mode's failure (the user's actual configured encryption setting) instead of a
-	// silent false/false, so the UI can show the real reason (issue: roachman,
-	// off-site "not reachable" with no detail).
+	// Neither mode opened and this is not the uninitialised case. Surface the
+	// primary mode's failure (the encryption setting the user configured)
+	// instead of a bare false/false, so the UI can show the real reason.
 	//
 	// This is the one place that holds the repository URL and the credentials it
-	// was tried with at the same time, so a 401 whose cause is the two disagreeing
-	// gets named here rather than guessed at downstream (#194).
+	// was tried with at the same time, so a 401 caused by the two disagreeing is
+	// named here rather than guessed at downstream.
 	if named := restPathUserMismatch(primaryErr, repo, mode.Env); named != nil {
 		return false, false, named
 	}
@@ -6087,8 +5993,8 @@ func (e *otherEncryptionErr) Error() string {
 		encryptionWord(e.encrypted), encryptionWord(!e.encrypted), enabledWord(e.encrypted))
 }
 
-// errRemoteRepoGone marks a remote location that held a repository and holds
-// none now, which BombVault does not fill with a new, empty one on its own.
+// errRemoteRepoGone marks a remote location whose repository is gone, which
+// BombVault does not replace with a new, empty one on its own.
 var errRemoteRepoGone = errors.New("the repository that was at this location is gone, or the disk behind it is not mounted on the server, " +
 	"so no new, empty one was created there. Mount it again, or start a new repository there from the storage location's page")
 
@@ -6143,7 +6049,7 @@ func isUnreachable(err error) bool {
 //
 // The probe is `restic cat config` (cheap, needs no lock). Telling a real mode
 // mismatch apart from a not-yet-created repo is what stops a flipped Encryption
-// setting from silently breaking backups (issue #14).
+// setting from silently breaking backups.
 func (s *Service) EnsureRepo(ctx context.Context, repo string, mode restic.Mode) error {
 	_, err := s.ensureRepo(ctx, repo, mode)
 	return err
@@ -6165,7 +6071,7 @@ func (s *Service) ensureRepo(ctx context.Context, repo string, mode restic.Mode)
 		return false, errSignInResting{remote: remote}
 	}
 	if s.engine.RepoOpens(ctx, repo, mode) {
-		s.markRepoEstablished(repo) // remember it for the not-mounted guard (#55)
+		s.markRepoEstablished(repo) // remember it for the not-mounted guard
 		return true, nil
 	}
 	// A repo that opens under the other encryption mode exists. Init would only
@@ -6197,22 +6103,24 @@ func (s *Service) ensureRepo(ctx context.Context, repo string, mode restic.Mode)
 	if restic.IsRemoteRepo(repo) && isRepoUninitialized(openErr) && s.recordedEstablishment(repo) == repoWasEstablished {
 		return false, s.remoteRepoGone(repo)
 	}
-	// Opens with neither mode → not initialised (a brand-new location) OR its
-	// backing store vanished. Local repos need their directory; remote backends do not.
+	// Opens with neither mode: not initialised (a brand-new location), or its
+	// backing store vanished. Local repos need their directory, remote backends
+	// do not.
 	if !restic.IsRemoteRepo(repo) {
-		// #55/#120: a repo was established here before but its `config` is now
-		// missing. Two very different causes:
-		//   - The backing store vanished (typically a remote share that mounts
-		//     after the container started, so it is invisible right now). A
-		//     re-init would write an empty repo that shadows the real backups
-		//     once the share reappears, so it is refused as "not mounted" (#55).
-		//   - The destination is present, writable, and mounted, but this repo is
-		//     legitimately not there yet, e.g. a phantom marker from a pre-mount
-		//     init on a UD disk that mounted over it later (#120). The marker is
-		//     permanent, so the healthy disk has to be recognised and the repo
-		//     established on it again.
-		// destinationMounted (kernel mount table, not a stat/write probe) tells the
-		// two apart: an unmounted mountpoint dir is often still writable.
+		// A repo was established here before but its `config` is missing.
+		// Two very different causes:
+		//   - The backing store vanished, typically a remote share that mounts
+		//     after the container started and cannot be seen yet. A re-init would
+		//     write an empty repo that shadows the real backups once the share is
+		//     back, so it is refused as "not mounted".
+		//   - The destination is present, writable and mounted, and the repo is
+		//     legitimately not there yet, such as a stale marker from an init
+		//     before an Unassigned Devices disk mounted over the folder. The
+		//     marker is permanent, so the healthy disk has to be recognised and
+		//     the repo established on it again.
+		// destinationMounted (the kernel mount table, not a stat or write probe)
+		// tells the two apart: an unmounted mountpoint folder is often still
+		// writable.
 		if localRepoMissing(repo) && s.repoEstablished(repo) {
 			if !s.destinationMounted(repo) {
 				return false, ErrBackupPathNotMounted
@@ -6233,7 +6141,7 @@ func (s *Service) ensureRepo(ctx context.Context, repo string, mode restic.Mode)
 		}
 		return false, fmt.Errorf("init repo: %w", err)
 	}
-	// Mark established only when the repo verifiably opens now, so the
+	// Mark it established only once the repo verifiably opens, so the
 	// not-mounted guard can only trip on a location that held a repo.
 	if !s.engine.RepoOpens(ctx, repo, mode) {
 		return false, nil
@@ -6242,27 +6150,27 @@ func (s *Service) ensureRepo(ctx context.Context, repo string, mode restic.Mode)
 	return true, nil
 }
 
-// ErrBackupPathNotMounted is returned when a LOCAL backup repo BombVault
-// previously established is now unreadable — typically a remote share (e.g. under
-// /mnt/remotes) that mounts AFTER the container started, so it stays invisible to
-// the running container until the mount is restored. BombVault refuses to
-// re-initialise an empty repo over it (which would shadow the real backups) and
-// surfaces this instead of a misleading "no backups" (#55).
+// ErrBackupPathNotMounted is returned when a local repo BombVault established
+// before cannot be read, typically a remote share (such as under /mnt/remotes)
+// that mounts after the container started and stays invisible to it until the
+// mount is restored. BombVault refuses to initialise an empty repo over it,
+// which would shadow the real backups, and reports this instead of a misleading
+// "no backups".
 var ErrBackupPathNotMounted = errors.New("backup path is not mounted yet: a remote backup share may mount late at boot; it recovers once the mount is available (restart BombVault if it persists)")
 
 // markRepoEstablished records a repo that was created or opened. For a local
-// one it tells a later open failure apart from a fresh location (#55); for
-// every one it shows an undo of an adopted key that the key is in use.
+// one it tells a later open failure apart from a fresh location, and for every
+// one it shows an undo of an adopted key that the key is in use.
 func (s *Service) markRepoEstablished(repo string) {
 	if err := s.store.MarkRepoEstablished(repo); err != nil {
 		log.Printf("api: mark repo established: %v", err)
 	}
 }
 
-// clearRepoEstablished removes the established marker for a LOCAL repo, used when
-// the destination is confirmed mounted but the repo legitimately is not there yet
-// (a stale/phantom pre-mount marker, #120). A remote one keeps its marker until
-// the user starts over there (startOverAt). Best-effort.
+// clearRepoEstablished removes the established marker for a local repo, used
+// when the destination is confirmed mounted but the repo is legitimately not
+// there yet (a stale marker from an init before the mount). A remote one keeps
+// its marker until the user starts over there (startOverAt). Best-effort.
 func (s *Service) clearRepoEstablished(repo string) {
 	if restic.IsRemoteRepo(repo) {
 		return
@@ -6272,15 +6180,14 @@ func (s *Service) clearRepoEstablished(repo string) {
 	}
 }
 
-// repoEstablishment is the three-way answer to "was this LOCAL repository ever
-// established?". The third value exists because the THREE callers that decide
-// whether to REPORT a missing repository - reposThatExist,
-// offsiteReplicationSources and discoverNamesAcrossRepos - need to tell "it was
-// never created, so nothing is missing" apart from "the store could not say",
-// and a bool cannot
-// carry that: repoEstablished's false-on-error is the right default for
-// EnsureRepo, where false means "go ahead and init", and the wrong one here,
-// where it means "stay silent about a repository that may hold every backup".
+// repoEstablishment is the three-way answer to "was this local repository ever
+// established?". Callers that decide whether to report a missing repository,
+// such as offsiteReplicationSources and discoverNamesAcrossRepos, have to tell
+// "never created, so nothing is missing" apart from "the store could not say",
+// and a bool cannot carry that. repoEstablished's false-on-error is the right
+// default for EnsureRepo, where false means "go ahead and init", and the wrong
+// one here, where it would mean staying silent about a repository that may hold
+// every backup.
 type repoEstablishment int
 
 const (
@@ -6305,13 +6212,11 @@ func (s *Service) repoEstablishmentOf(repo string) repoEstablishment {
 func (s *Service) recordedEstablishment(repo string) repoEstablishment {
 	ok, err := s.store.IsRepoEstablished(repo)
 	if err != nil {
-		// ONE retry before giving up. The failure this guards against is a local
-		// SQLite read losing a race with a concurrent write, which the next
-		// attempt almost always wins - and the cost of not retrying is a nightly
-		// verify, prune, unlock and drill all reporting failure over a repository
-		// that holds nothing and never did, because "could not tell" is reported
-		// rather than swallowed. Reporting is the right default; making the
-		// operator chase a share that is fine is not.
+		// One retry before giving up. The failure this guards against is a local
+		// SQLite read losing a race with a concurrent write, which the next attempt
+		// almost always wins. Without the retry a nightly verify, prune, unlock and
+		// drill would all report failure over a repository that holds nothing and
+		// never did, because "could not tell" is reported rather than swallowed.
 		if ok, err = s.store.IsRepoEstablished(repo); err != nil {
 			log.Printf("api: is repo established (twice): %v", err)
 			return repoEstablishmentUnknown
@@ -6323,10 +6228,10 @@ func (s *Service) recordedEstablishment(repo string) repoEstablishment {
 	return repoNeverEstablished
 }
 
-// repoEstablished reports whether a LOCAL repo destination was previously
-// established. False for remote repos and on any store error (never blocks) —
-// the permissive default EnsureRepo wants. A caller deciding whether to report
-// a missing repository wants repoEstablishmentOf instead.
+// repoEstablished reports whether a local repo destination has been
+// established. It is false for remote repos and on any store error, the
+// permissive default EnsureRepo wants, so it never blocks. A caller deciding
+// whether to report a missing repository wants repoEstablishmentOf instead.
 func (s *Service) repoEstablished(repo string) bool {
 	return s.repoEstablishmentOf(repo) == repoWasEstablished
 }
@@ -6362,45 +6267,31 @@ func encryptionWord(encrypted bool) string {
 	return "unencrypted"
 }
 
-// resolveAppdataPaths returns the CONTAINER-VISIBLE paths to back up for a
-// container. Docker reports bind-mount sources as HOST paths (e.g.
-// /mnt/user/appdata/<x>/data); BombVault reaches them only through the broad host
-// mount (HostSourceRoot mounted at HostMountRoot — e.g. host /mnt → container
-// /host/user, so host /mnt/user/appdata/x is reachable at /host/user/user/appdata/x).
-// We TRANSLATE every matched bind source from the host root to the container
-// mount root and back up the real, correctly cased path — not a guess. A bind is
-// kept when its host source contains ANY of the configured data-root segments
-// (s.cfg.DataRootSegments, default ["appdata"] — see config.DataRootSegments) as
-// a full path segment, OR the container carries a truthy "bombvault.data" label
-// (see bombvaultDataLabelTruthy), which forces EVERY bind mount in regardless of
-// segment match — the documented escape hatch for a layout neither the segment
-// filter nor the compose convention below catches (e.g. "/srv/plex/config" with
-// no compose project). Media libraries, the flash, /etc/localtime and other
-// non-matching shares are skipped.
+// resolveAppdataPaths returns the container-visible paths to back up for a
+// container. Docker reports bind-mount sources as host paths (such as
+// /mnt/user/appdata/<x>/data), and BombVault reaches them only through the
+// broad host mount (HostSourceRoot mounted at HostMountRoot: with host /mnt at
+// /host/user, host /mnt/user/appdata/x is /host/user/user/appdata/x). Every
+// matched source is translated to that mount, so the real, correctly cased path
+// is backed up rather than a guess.
 //
-// A named-volume mount (Type=="volume") is kept UNCONDITIONALLY, no segment
-// filter — a named volume is persistent-by-construction, with no equivalent of
-// a throwaway bind mount. Its resolved host path (Source, filled in by
-// dockercli's Inspect from the daemon's own report or, failing that, a
-// VolumeInspect fallback) goes through the SAME translate-and-check as a bind
-// source, so an unreachable volume mountpoint is skipped exactly like an
-// unreachable bind, and a volume that resolves to the same container path as an
-// already-recorded bind is deduped. This fixes the majority case on non-Unraid
-// hosts: a container using only Docker Compose named volumes previously
-// produced zero discovered data paths.
+// A bind is kept when its host source contains any configured data-root segment
+// (s.cfg.DataRootSegments, default ["appdata"]) as a full path segment, or when
+// the container carries a truthy "bombvault.data" label, which takes in every
+// bind mount for a layout the segment filter misses (such as
+// "/srv/plex/config"). Media libraries, the flash, /etc/localtime and other
+// shares are skipped.
 //
-// The standard Docker Compose "com.docker.compose.project.working_dir" label
-// (see composeProjectDataDir), present on every container Compose creates, is
-// added as an ADDITIONAL candidate independent of whether any bind matched —
-// always-on, not behind a config flag, since it costs nothing when absent.
+// A named volume (Type=="volume") is kept without the segment filter, since it
+// is persistent by construction and has no throwaway equivalent. Its resolved
+// host path goes through the same translate-and-check as a bind source, so an
+// unreachable mountpoint is skipped, and every candidate is deduplicated by its
+// cleaned container path. This covers non-Unraid hosts where a container uses
+// only Compose named volumes.
 //
-// Every candidate (segment-matched binds, the compose working dir, label-
-// override binds, and volumes) is deduplicated against every other by cleaned
-// absolute container path.
-//
-// Fallback (nothing matched above): the platform's conventional appdata path
-// for <name> (Unraid: /mnt/user/appdata/<name>; generic: none), translated if
-// reachable — see platform.Platform.AppdataFallback.
+// When nothing matched, the platform's conventional appdata path for <name>
+// (Unraid: /mnt/user/appdata/<name>, generic: none) is used if it exists (see
+// platform.Platform.AppdataFallback).
 func (s *Service) resolveAppdataPaths(name string, in model.Inspect) []string {
 	mountRoot := path.Clean(s.cfg.HostMountRoot) // its container path, e.g. /host/user
 
@@ -6432,34 +6323,23 @@ func (s *Service) resolveAppdataPaths(name string, in model.Inspect) []string {
 		}
 	}
 
-	// The Docker Compose project working directory is NOT here any more. It
-	// belongs to the STACK, and is backed up once per project by backupStackDir
-	// rather than once per member.
-	// -------------------------------------------------------------------------
-	// It used to be an always-on candidate on every member, which is correct
-	// about what needs backing up and wrong about how often. restic deduplicates
-	// the stored bytes, so a five-service stack cost one copy on disk and looked
-	// free; what it did not deduplicate is the READING. Every member walked,
-	// chunked and hashed the whole project directory on every run, so the CPU
-	// cost scaled with the number of services while the stored size did not.
-	// Measured on a two-service stack: the project folder appeared in both
-	// members' snapshot paths, and the second member reported 0 new bytes after
-	// spending the same time computing them.
+	// The Compose project folder is not a candidate here. It belongs to the
+	// stack, and backupStackDir backs it up once per project rather than once
+	// per member: restic deduplicates the stored bytes but not the reading, so
+	// every member would walk, chunk and hash the whole project folder on every
+	// run, and the CPU cost would grow with the number of services.
 	//
-	// Reported as container backups getting slower and hotter after v8.0.0
-	// (issue #189), which is exactly when the compose directory was added here.
-	//
-	// A member whose ONLY data was the project directory therefore ends up with
-	// no paths of its own. That is honest rather than broken: the data is in the
-	// stack's snapshot, and stackDirFor lets the UI and the restore path say so.
+	// A member whose only data is the project folder ends up with no paths of
+	// its own. Its data is in the stack's snapshot, and stackDirFor lets the UI
+	// and the restore path say so.
 
 	if len(out) == 0 {
-		// Last resort: the platform's conventional appdata dir for this
-		// container — but ONLY if it actually exists. A container with no
-		// appdata mount, no such folder, and no platform convention (empty
-		// AppdataFallback, e.g. on generic) is stateless: default to an empty
-		// selection (config-only backup) rather than a phantom folder that
-		// shows as selected yet backs up nothing.
+		// Last resort: the platform's conventional appdata folder for this
+		// container, but only if it exists. A container with no appdata mount, no
+		// such folder and no platform convention (an empty AppdataFallback, as on
+		// generic hosts) is stateless: it gets an empty selection, a config-only
+		// backup, rather than a phantom folder that shows as selected and backs up
+		// nothing.
 		if hostCand := s.platformFn().AppdataFallback(mountRoot, name); hostCand != "" {
 			cand, ok := s.toContainerPath(hostCand)
 			if !ok {
@@ -6627,9 +6507,8 @@ func hasSegment(p, seg string) bool {
 	return false
 }
 
-// matchesAnyDataRootSegment reports whether path p contains ANY of the given
-// data-root segments as a full path segment (hasSegment applied once per
-// configured candidate — see config.DataRootSegments).
+// matchesAnyDataRootSegment reports whether path p contains any of the given
+// data-root segments as a full path segment (see config.DataRootSegments).
 func matchesAnyDataRootSegment(p string, segments []string) bool {
 	for _, seg := range segments {
 		if hasSegment(p, seg) {
@@ -6639,16 +6518,14 @@ func matchesAnyDataRootSegment(p string, segments []string) bool {
 	return false
 }
 
-// bombvaultDataLabelTruthy reports whether a container opted ALL of its bind
-// mounts into resolveAppdataPaths via the "bombvault.data" label — the
-// documented per-container escape hatch for a data layout neither the
-// configured segment filter nor composeProjectDataDir catches (e.g.
-// "/srv/plex/config" with no compose project). Truthy means the label is
-// PRESENT and its trimmed value is neither empty nor "false"
-// (case-insensitive) — so "true", "1", "yes", or any other non-empty,
-// non-"false" value all opt in; an absent label, or an explicit "false"/""
-// value, opts out. A container that never sets the label is unaffected either
-// way, which is what keeps the Unraid-default behavior unchanged.
+// bombvaultDataLabelTruthy reports whether a container opted all of its bind
+// mounts into resolveAppdataPaths with the "bombvault.data" label, the
+// documented per-container escape hatch for a data layout the configured
+// segment filter does not catch (such as "/srv/plex/config" with no Compose
+// project). Truthy means the label is present and its trimmed value is neither
+// empty nor "false" (ignoring case), so "true", "1" and "yes" all opt in. A
+// container that never sets the label is unaffected, which keeps the Unraid
+// default unchanged.
 func bombvaultDataLabelTruthy(labels map[string]string) bool {
 	v, ok := labels["bombvault.data"]
 	if !ok {
@@ -6659,13 +6536,10 @@ func bombvaultDataLabelTruthy(labels map[string]string) bool {
 }
 
 // composeProjectDataDir reads the standard Docker Compose
-// "com.docker.compose.project.working_dir" label — present on every container
-// Compose creates — off a container's Config.Labels and returns it as an
-// additional host-path candidate for resolveAppdataPaths (translated and
-// containment-checked the same way as a bind source), independent of whether
-// any bind mount matched the configured segments. Follows the discovery
-// pattern used by Nautical Backup. Returns ("", false) when the label is
-// absent or its value is empty after trimming.
+// "com.docker.compose.project.working_dir" label, which Compose sets on every
+// container it creates, and returns the project folder as a host path. It
+// follows the discovery pattern of Nautical Backup. It returns ("", false) when
+// the label is absent or empty after trimming.
 func composeProjectDataDir(labels map[string]string) (string, bool) {
 	dir := strings.TrimSpace(labels["com.docker.compose.project.working_dir"])
 	if dir == "" {
@@ -6709,9 +6583,9 @@ type MountInfo struct {
 
 // CustomPath is a selected backup folder that does not correspond to a current
 // bind mount (a manually added path, or an appdata folder for a container whose
-// mount is gone). Exists reports whether it is still present under the host mount,
-// so the UI can flag a stored-but-missing path ("no data folder detected")
-// instead of showing it as a selected folder that backs up nothing (issue #115).
+// mount is gone). Exists reports whether it is still present under the host
+// mount, so the UI can flag a stored-but-missing path ("no data folder
+// detected") instead of showing it as a selected folder that backs up nothing.
 type CustomPath struct {
 	Path   string `json:"path"`   // host path (shown to the user)
 	Exists bool   `json:"exists"` // still present under the host mount
@@ -6735,16 +6609,15 @@ func (s *Service) ContainerMounts(ctx context.Context, name string) ([]MountInfo
 	if len(effective) == 0 {
 		effective = auto
 	}
-	// Split the entry classes BEFORE anything consumes the list (01-RESEARCH.md
-	// R4, Pitfall 3): includes drive Selected, the auto fallback above and the
-	// custom loop below; a raw "!-prefixed entry fed to any of them would
-	// render as a phantom custom path with Exists:false — toHostPath passes the
-	// prefixed container path through unchanged, so the UI would show a stale
-	// /host/... entry that backs up nothing. The split decodes via
-	// SplitExclusion so the prefix semantics stay owned by selection.go (D-02).
-	// The auto-detection fallback above deliberately stays keyed on the RAW
-	// list: an exclusions-only selection is the explicit-none state (L4), not
-	// a missing selection, so it must never fall back to auto.
+	// Split the entry classes before anything consumes the list. The includes
+	// drive Selected and the custom loop below. A raw "!"-prefixed entry fed to
+	// either would show up as a phantom custom path with Exists:false, since
+	// toHostPath passes the prefixed container path through unchanged, and the
+	// UI would list a stale /host/... entry that backs up nothing.
+	// SplitExclusion decodes the prefix, so selection.go keeps owning what it
+	// means. The auto fallback above stays keyed on the raw list: an
+	// exclusions-only selection is the explicit-none state, not a missing
+	// selection, and must never fall back to auto.
 	var includes, exclCPs []string
 	for _, e := range effective {
 		if bare, excluded := SplitExclusion(e); excluded {
@@ -6785,11 +6658,11 @@ func (s *Service) ContainerMounts(ctx context.Context, name string) ([]MountInfo
 		mounts = append(mounts, mi)
 	}
 
-	// Custom = selected paths with no matching current mount, shown in host form.
-	// Flag each with whether it still exists under the host mount so the UI can
-	// distinguish a real selected folder from a stale/phantom one (issue #115).
-	// Includes only — exclusions are deliberate state, not stale entries, and
-	// belong in the excluded return below.
+	// Custom paths are the selected includes with no matching current mount, in
+	// host form. Each carries whether it still exists under the host mount, so
+	// the UI can tell a real selected folder from a stale one. Exclusions are
+	// the user's choice rather than stale entries and go into the excluded
+	// return below.
 	var custom []CustomPath
 	for _, cp := range includes {
 		if !matched[cp] {
@@ -6798,9 +6671,8 @@ func (s *Service) ContainerMounts(ctx context.Context, name string) ([]MountInfo
 		}
 	}
 
-	// Exclusions are first-class reviewable state (the read side of INTEG-04):
-	// surface them separately, in host form — the form the caller submitted —
-	// so the UI can show what was deliberately deselected after the fact.
+	// Exclusions come back separately, in host form as the caller submitted
+	// them, so the UI can show what was deselected.
 	excluded := make([]string, 0, len(exclCPs))
 	for _, cp := range exclCPs {
 		excluded = append(excluded, s.toHostPath(cp))
@@ -6808,29 +6680,27 @@ func (s *Service) ContainerMounts(ctx context.Context, name string) ([]MountInfo
 	return mounts, custom, excluded, tg.ExcludeCaches, nil
 }
 
-// errEmptySelection refuses a tree-sourced save that would deselect everything:
-// an explicit empty selection silently re-enables automatic appdata detection,
-// which is exactly the surprise the tree's deselect-all must never produce over
-// a previously non-empty selection (threat T-01-13). Message-carrying and
-// errors.Is-able so the PATCH boundary routes it to the coded
-// {code:"empty-selection"} envelope instead of the plain failure one.
+// errEmptySelection refuses a tree-sourced save that would deselect everything.
+// An explicit empty selection silently turns automatic appdata detection back
+// on, which the tree's deselect-all must never do over a stored selection that
+// is not empty. It carries a message and works with errors.Is, so the PATCH
+// boundary routes it to the coded {code:"empty-selection"} envelope instead of
+// the plain failure one.
 var errEmptySelection = errors.New("an explicit empty selection would re-enable automatic appdata detection")
 
 // SetBackupPaths stores the user's explicit backup-folder selection for a
-// container. The input paths are HOST paths (what the UI shows); each is
+// container. The input paths are host paths, as the UI shows them. Each is
 // translated to its container path and must be reachable under the host mount,
-// otherwise the whole update is rejected. An entry prefixed with "!" (the tree
-// selector's excluded branch — semantics owned by internal/api/selection.go)
-// is translated and contained on its BARE path, then stored prefixed. An empty
-// list clears the selection so backups fall back to automatic appdata
-// detection — except when selectionSource is the literal "tree" and a
-// non-empty selection is stored to protect: that is a deselect-everything, and
-// it is refused with errEmptySelection (the coded envelope is the handler's
-// job). selectionSource is a transient intent signal, never persisted; any
-// value other than "tree" — including "" from legacy clients — is treated
-// exactly as absent, so old clients keep today's clears-to-auto behavior
-// byte-for-byte (CONTEXT INTEG-04 Q1; RESEARCH Open Question 2 — strictly
-// source-gated, no payload sniffing).
+// or the whole update is rejected. An entry prefixed with "!" (an excluded
+// branch, see selection.go) is checked on its bare path and stored prefixed.
+//
+// An empty list clears the selection, so backups fall back to automatic appdata
+// detection. The exception is a save whose selectionSource is the literal
+// "tree" over a stored selection that is not empty: that is a
+// deselect-everything, and it is refused with errEmptySelection, whose coded
+// envelope is the handler's job. selectionSource is never persisted, and any
+// other value, "" from older clients included, is treated as absent, so those
+// clients keep clearing to auto.
 func (s *Service) SetBackupPaths(_ context.Context, name string, hostPaths []string, selectionSource string) error {
 	var cps []string
 	seen := map[string]bool{}
@@ -6839,20 +6709,17 @@ func (s *Service) SetBackupPaths(_ context.Context, name string, hostPaths []str
 		if hp == "" {
 			continue
 		}
-		// The exclusion prefix is parsed BEFORE translation: toContainerPath
-		// does a strict TrimPrefix against the host source root, so a raw
-		// "!/mnt/..." fails it and the WHOLE save would be rejected. Split,
-		// translate the bare path, re-attach (01-RESEARCH.md Pitfall 1;
-		// 01-CONTEXT.md encoding Q1).
+		// The exclusion prefix is split off before translation: toContainerPath does
+		// a strict TrimPrefix against the host source root, so a raw "!/mnt/..."
+		// would fail it and reject the whole save.
 		bare, excluded := SplitExclusion(hp)
 		if bare == "" && excluded {
 			return fmt.Errorf("empty excluded path %q", hp)
 		}
-		// toContainerPath path.Cleans the input first (resolving any ".."), then
-		// requires the host-source-root prefix, so its result is guaranteed to sit
-		// under the mount root — no separate containment check needed. Both
-		// classes get the identical check on their bare path, so no unvalidated
-		// string ever reaches the store (threat T-01-01).
+		// toContainerPath cleans the input first (resolving any ".."), then requires
+		// the host-source-root prefix, so its result always sits under the mount
+		// root and needs no separate containment check. Both classes get the same
+		// check on their bare path, so no unvalidated string reaches the store.
 		cp, ok := s.toContainerPath(bare)
 		if !ok {
 			return fmt.Errorf("path %q is not under the host mount and can't be backed up", hp)
@@ -6865,23 +6732,23 @@ func (s *Service) SetBackupPaths(_ context.Context, name string, hostPaths []str
 			seen[cp] = true
 		}
 	}
-	// Normalize before persisting: per-class maximal-root pruning + canonical
-	// order, so equal selections store byte-identical sets regardless of the
-	// order the client sent (01-CONTEXT.md encoding Q3/Q4). This is NOT stale-path
-	// repair — dropping entries whose folder vanished stays the engine's job at
-	// run time (onlyExistingPaths); normalization only removes REDUNDANT entries
-	// and canonically orders what the user actually chose.
+	// Normalise before persisting: each class is pruned to its maximal roots and
+	// put in canonical order, so equal selections are stored identically
+	// whatever order the client sent. This is not stale-path repair. Dropping
+	// entries whose folder vanished stays the engine's job at run time
+	// (onlyExistingPaths), and normalising only removes redundant entries and
+	// orders what the user chose.
 	normalized := NormalizeSelection(cps)
-	// Empty-selection guard (D-09/D-10), strictly source-gated — no heuristic
-	// sniffing of tree-shaped payloads. All three conditions must hold:
-	//   - the save came from the tree source (only the literal "tree"; legacy
-	//     and unknown sources keep today's clears byte-for-byte),
-	//   - the normalized result is EMPTY (an exclusions-only result is
-	//     non-empty and IS the explicitly-deselected state, D-03 — it passes),
+	// The empty-selection guard looks at the source only, never at the
+	// shape of the payload. All three conditions must hold:
+	//   - the save came from the tree (only the literal "tree", other sources
+	//     keep clearing to auto),
+	//   - the normalised result is empty (an exclusions-only result is not,
+	//     and it is the explicitly deselected state, so it passes),
 	//   - a non-empty selection is stored to protect (a fresh container has
-	//     nothing to lose, so the save is a no-op, not a destructive deselect).
-	// The refusal returns BEFORE any store write, so the prior selection is
-	// preserved untouched.
+	//     nothing to lose).
+	// The refusal returns before any store write, so the prior selection stays
+	// as it was.
 	if selectionSource == "tree" && len(normalized) == 0 {
 		if prior, gErr := s.store.GetTargetByContainer(name); gErr == nil && len(prior.SelectedPaths) > 0 {
 			return errEmptySelection
@@ -6912,24 +6779,22 @@ func onlyExistingPaths(paths []string) []string {
 	return out
 }
 
-// configuredBackupPaths returns the paths a container backup is CONFIGURED to
-// use — the explicit folder selection if set, otherwise the automatic appdata
-// detection — WITHOUT the on-disk filter effectiveBackupPaths applies.
+// configuredBackupPaths returns the paths a container backup is configured to
+// use, the explicit folder selection if set and the automatic appdata detection
+// otherwise, without the on-disk filter effectiveBackupPaths applies.
 //
 // The distinction matters to any reader that can answer from the backup rather
-// than from the filesystem (the exclusion assistant's snapshot feeder): an
-// unmounted array makes every configured path fail its stat, and treating that
-// as "this container has no folders" turns a temporarily unreachable share into
-// a confident empty answer (#175 at root granularity). An empty list here means
-// genuinely nothing is configured, which is the only case that IS "nothing".
+// than from the filesystem, such as the exclusion assistant's snapshot feeder.
+// An unmounted array makes every configured path fail its stat, and reading
+// that as "this container has no folders" turns a share that is unreachable for
+// the moment into a confident empty answer. An empty list here means nothing is
+// configured.
 //
-// The explicit-vs-auto test stays on the RAW stored list, but the RETURN is the
-// includes half only (SplitExclusion, internal/api/selection.go): keeping the
-// test raw is what makes an exclusions-only selection count as explicit rather
-// than auto-detect, while the includes-only return keeps deselected branches
-// out of everything downstream (effectiveBackupPaths' positionals,
-// SuggestExcludes' roots). Exclusions never become positionals and never
-// derive --exclude flags — locked positions L1/L14.
+// The explicit-or-auto test reads the raw stored list, but only the includes
+// are returned (SplitExclusion, selection.go). The raw test makes an
+// exclusions-only selection count as explicit rather than auto-detect, and the
+// includes-only return keeps deselected branches out of everything downstream
+// (effectiveBackupPaths' positionals, SuggestExcludes' roots).
 func (s *Service) configuredBackupPaths(name string, in model.Inspect) []string {
 	chosen := s.resolveAppdataPaths(name, in)
 	if existing, gErr := s.store.GetTargetByContainer(name); gErr == nil && len(existing.SelectedPaths) > 0 {
@@ -6948,23 +6813,22 @@ func (s *Service) effectiveBackupPaths(name string, in model.Inspect) []string {
 }
 
 // effectiveBackupPathsWithSelection returns the same paths, the configured
-// paths they were filtered from AND the stored selection both were derived
-// from, out of ONE read of the target row.
+// paths they were filtered from and the stored selection both came from, all
+// out of one read of the target row.
 //
-// A backup needs both: the includes become the restic positionals, the
-// exclusion branches become the --exclude tail. Reading them separately let a
-// PATCH landing between the two reads pair OLD positionals with NEW exclusions,
-// and that pairing is not merely stale, it is a shape the user never chose - a
-// derived --exclude biting a positional from the previous selection. The
-// snapshot then records a path whose content was filtered out of it, the run is
-// recorded success, retention counts it as a full backup, and a later restore
-// resolves that path to an empty directory and reports success. Nothing
-// serialises the writer: the PATCH route takes no domain lock and is not gated
-// on a running backup.
+// A backup needs both halves: the includes become the restic positionals, the
+// exclusion branches the --exclude tail. Two separate reads would let a PATCH
+// landing between them pair old positionals with new exclusions, a shape the
+// user never chose, where a derived --exclude bites a positional from the
+// previous selection. The snapshot then records a path whose content was
+// filtered out of it, the run is recorded as a success, retention counts it as
+// a full backup, and a later restore resolves that path to an empty folder and
+// reports success. Nothing serialises the writer: the PATCH route takes no
+// domain lock and is not gated on a running backup.
 //
-// One read cannot tear. It can still be overtaken by a save that lands just
-// before it, which is ordinary staleness: the whole selection is then the new
-// one, the next run uses it, and no snapshot is internally inconsistent.
+// One read cannot tear. A save that lands just before it is ordinary staleness:
+// the whole selection is then the new one, the next run uses it, and no
+// snapshot is internally inconsistent.
 func (s *Service) effectiveBackupPathsWithSelection(name string, in model.Inspect) (paths, configured, stored []string) {
 	configured = s.resolveAppdataPaths(name, in)
 	if existing, gErr := s.store.GetTargetByContainer(name); gErr == nil && len(existing.SelectedPaths) > 0 {
@@ -6982,11 +6846,11 @@ func (s *Service) effectiveBackupPathsWithSelection(name string, in model.Inspec
 //   - Nothing configured and nothing ever stored: a stateless container, so
 //     its definition alone is backed up.
 //   - Nothing configured, while a previous backup captured data: the user has
-//     deselected every folder since, and the container is stateless from now on.
+//     since deselected every folder, which makes the container stateless.
 //   - A selection whose every entry is an exclusion: explicit-none, even with
 //     the deselected folder still on disk.
-//   - The captured data is gone and the container no longer mounts the folders
-//     it came from, as when another manager deploys a Compose stack again. The
+//   - The captured data is gone and the container has dropped the mounts it
+//     came from, as when another manager deploys a Compose stack again. The
 //     data moved, and the run's outside-Host-Data warning says where to.
 //   - The captured data is gone while the container still mounts it: the share
 //     is not mounted or HOST_SOURCE_ROOT is wrong. Recording that would look
@@ -7071,35 +6935,32 @@ func (s *Service) noLongerMounted(tg store.Target, in model.Inspect, gone []stri
 	return true
 }
 
-// storedDataIsGone reports whether the paths a previous backup actually captured
-// have all disappeared from disk. That is precisely what the guard's message
-// claims ("not reachable"), so it is what the guard measures.
+// storedDataIsGone reports whether the paths a previous backup captured have
+// all disappeared from disk. That is what the guard's message claims ("not
+// reachable"), so it is what the guard measures.
 //
 // A container with no stored target, or one whose last run captured nothing, is
-// a first or a genuinely stateless backup and is never refused. Neither is an
-// exclusions-only selection: its raw list is non-empty but holds no includes,
-// so measuring it would stat nothing and report the deliberate deselect as a
-// vanished share — "gone" must mean the DATA is gone, not that the user said
-// no (T-01-03).
+// a first or a stateless backup and is never refused. Neither is an
+// exclusions-only selection: its raw list is not empty but holds no includes,
+// so measuring it would stat nothing and report the user's deselect as a
+// vanished share. "Gone" has to mean the data is gone, not that the user
+// said no.
 func (s *Service) storedDataIsGone(name string) bool {
 	existing, err := s.store.GetTargetByContainer(name)
 	if err != nil {
-		return false // no prior target — a first backup of a new/stateless container
+		return false // no prior target, so a first backup of a new or stateless container
 	}
-	// Explicit-none: a non-empty stored list with zero includes is a deselect,
-	// not a disappearance. Checked before any stat, so the classification comes
-	// from the selection's SHAPE (the user said no) rather than from the disk.
+	// A non-empty stored list with no includes is the user saying no, not a
+	// disappearance. It is classified by that shape before anything is statted.
 	if len(existing.SelectedPaths) > 0 && len(includesOnly(existing.SelectedPaths)) == 0 {
 		return false
 	}
-	// SelectedPaths first: while a selection stands it is what a backup uses, so
-	// it is the list whose disappearance means the share went away — stat the
-	// INCLUDES half only, like every other reader of the stored list. The
-	// "!"-prefixed entries are classes, not paths; statting them as literals
-	// would measure nothing (they resolve against cwd and virtually never exist,
-	// so they could only ever vote "gone"). Once the user clears it, what the
-	// last run captured (AppdataPaths) is the only record of where the data was,
-	// and it still tells us whether that data is still there.
+	// While a selection stands it is what a backup uses, so its includes are
+	// the list whose disappearance means the share went away. The "!"-prefixed
+	// entries are classes, not paths: statted as literals they resolve against
+	// the working directory and could only ever vote "gone". Once the user
+	// clears the selection, what the last run captured (AppdataPaths) is the
+	// only record of where the data was.
 	stored := includesOnly(existing.SelectedPaths)
 	if len(existing.SelectedPaths) == 0 {
 		stored = existing.AppdataPaths
@@ -7129,7 +6990,7 @@ func (s *Service) selfContainerName(ctx context.Context) string {
 	}
 	name, err := s.docker.Self(ctx)
 	if err != nil || name == "" {
-		return "" // Docker not reachable / not in a container yet — retry next time
+		return "" // Docker unreachable or not in a container yet, so retry next time
 	}
 	s.selfName, s.selfResolved = name, true
 	return s.selfName
@@ -7189,17 +7050,15 @@ func (s *Service) inspectNamed(ctx context.Context, name string) (model.Inspect,
 // Backup runs a full container backup: resolve repo + mode, ensure the repo,
 // inspect the container, find-or-create its target, and drive the orchestrator.
 func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, retErr error) {
-	// A backup must survive the client that triggered it disconnecting — closing
-	// the browser tab, or stopping the very container the BombVault UI runs in.
-	// Detach from the request's cancellation (keeping its values) with a generous
-	// hard cap so a wedged run can't hold the domain lock forever.
+	// A backup must survive the client that triggered it disconnecting, whether
+	// it closes the browser tab or stops the very container the BombVault UI
+	// runs in. Detach from the request's cancellation (keeping its values) with
+	// a generous hard cap so a wedged run can't hold the domain lock forever.
 	ctx, cancel := backupHoldCtx(ctx)
 	defer cancel()
-	// Detached from the CALLER, reachable by SHUTDOWN ([375]). Those are not the
-	// same thing, and the distinction is the whole point of the line above: a
-	// closing browser tab must not stop a backup, while the process itself
-	// leaving must — otherwise the run is killed anyway, just without anyone
-	// writing down that it happened.
+	// Detached from the caller, but reachable by shutdown: a closing browser tab
+	// must not stop a backup, while the process itself going away must, or the
+	// run is killed anyway without anyone recording that it happened.
 	s.registerBackupCancel(ctx, "container:"+name, cancel)
 	defer s.endBackupCancel("container:"+name, &retErr)
 	// Never back up our own container: stopping it mid-run is suicide.
@@ -7211,17 +7070,13 @@ func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, 
 	// is the reading the capacity rule most needs.
 	defer s.sampleVolumesFor(ctx, "containers")
 
-	// #64: a domain-wide fault (repo mount lost, disk full, restic repo error) that
-	// begins mid-batch trips one of the pre-flight early-returns below — settings,
-	// repo path, EnsureRepo, inspect, empty-paths guard, upsert — for EVERY remaining
-	// container. None of those reach backup.BackupContainer, which is the ONLY place a
-	// failed RUN was recorded, so those failures were INVISIBLE: nothing on the
-	// dashboard heatmap/history and only a bare "N failed" count in the notification
-	// (the exact #64 report — 10 recorded, 35 missing). Resolve the target up front and,
-	// via the named-return finisher below, record a FAILED run carrying the real reason
-	// for any such early-return. Once BackupContainer takes over run bookkeeping we set
-	// orchestrated=true so this never double-records; a NotFound target is likewise
-	// excluded — it records its own "skipped" run (recordAndNotifyContainerSkip).
+	// A domain-wide fault that begins mid-batch (repo mount lost, disk full, a
+	// restic repo error) trips one of the pre-flight returns below for every
+	// remaining container. None of them reach backup.BackupContainer, which
+	// records the run, so the target is resolved up front and the finisher below
+	// records a failed run with the real reason. orchestrated keeps it from
+	// recording twice once BackupContainer takes over, and a container that is
+	// gone records its own "skipped" run (recordAndNotifyContainerSkip).
 	var targetID string
 	if tg, tErr := s.store.GetTargetByContainer(name); tErr == nil {
 		targetID = tg.ID
@@ -7248,47 +7103,40 @@ func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, 
 
 	in, err := s.docker.Inspect(ctx, name)
 	if err != nil {
-		// The container is gone (removed) but is still a scheduled target. A
-		// scheduled target can outlive its container, so skip it with a sentinel
-		// instead of failing — the scheduler treats ErrContainerNotInstalled as a
-		// skip, so the nightly job no longer errors or false-alarms Healthchecks
-		// (#57). Record a "skipped" run (so the dashboard shows it and agrees with
-		// the green aggregate ping) and warn the user once. Mirrors the VM path
-		// (BackupVM → ErrVMNotInstalled). Returns before any real run is recorded.
+		// A scheduled target can outlive its container, so it is skipped with a
+		// sentinel the scheduler counts as a skip, and the nightly job neither
+		// errors nor false-alarms Healthchecks. The "skipped" run keeps the
+		// dashboard in line with the green aggregate ping, and the user is
+		// warned once. BackupVM does the same with ErrVMNotInstalled.
 		if dockercli.IsNotFound(err) {
-			log.Printf("api: Backup: skipping %q — not present on host (not installed; backups only)", name) //nolint:gosec // G706: name is %q-quoted
+			log.Printf("api: Backup: skipping %q, not present on host (not installed, backups only)", name) //nolint:gosec // G706: name is %q-quoted
 			s.recordAndNotifyContainerSkip(ctx, name)
 			return backup.Summary{}, backup.ErrContainerNotInstalled
 		}
 		return backup.Summary{}, fmt.Errorf("inspect container: %w", err)
 	}
-	// The paths actually backed up: the explicit folder selection if set, else the
-	// automatic appdata detection, filtered to those that exist. A stateless
-	// container ends up with an empty list → a definition-only backup (its
-	// template/inspect is still captured so it can be recreated on restore).
-	// Both halves of the selection out of ONE read: the includes below become
-	// the positionals, and selection feeds the --exclude tail further down. Two
-	// reads let a save landing between them pair old positionals with new
-	// exclusions - see effectiveBackupPathsWithSelection.
+	// The paths actually backed up: the explicit folder selection if set, else
+	// the automatic appdata detection, filtered to those that exist. A stateless
+	// container ends up with an empty list and a definition-only backup, which
+	// still lets a restore recreate it. Both halves of the selection come from
+	// one read: the includes become the positionals and selection feeds the
+	// --exclude tail further down. Two reads would let a save landing between
+	// them pair old positionals with new exclusions.
 	effective, configured, selection := s.effectiveBackupPathsWithSelection(name, in)
 	if err := s.refuseLinkOutOfMount(effective); err != nil {
 		s.notifyBackup(ctx, "container", name, "", false, backup.Summary{}, err)
 		return backup.Summary{}, err
 	}
 
-	// Guard against a SILENT no-op: if a PREVIOUS backup captured data (or the user
-	// selected folders) but every path now resolves away — e.g. the appdata share
-	// isn't mounted right now, or HOST_SOURCE_ROOT is misconfigured — refuse instead
-	// of recording an empty backup that looks successful and overwrites the stored
-	// path list. A first backup of a new/stateless container is unaffected.
+	// Refuse a silent no-op: if a previous backup captured data (or the user
+	// selected folders) but every path resolves away (the appdata share isn't
+	// mounted, say, or HOST_SOURCE_ROOT is misconfigured), an empty backup
+	// would look successful and overwrite the stored path list. A first backup
+	// of a new or stateless container is unaffected.
 	//
-	// GONE, not merely absent (#181, manilx): an empty result on its own does not
-	// mean the data is unreachable. It also happens when the user has DESELECTED
-	// every folder on purpose, which leaves the container correctly stateless and
-	// makes a definition-only backup exactly the right outcome. Refusing that left
-	// no way forward except re-selecting the folder the user had just deliberately
-	// removed. The guard therefore measures what its own message claims: whether
-	// the data a previous backup captured has disappeared from disk.
+	// The guard asks whether the captured data is gone, not whether the result
+	// is empty. A user who deselects every folder leaves the container
+	// stateless, and a definition-only backup is the right outcome there.
 	if err := s.emptyBackupRefusal(name, in, effective); err != nil {
 		s.notifyBackup(ctx, "container", name, "", false, backup.Summary{}, err)
 		return backup.Summary{}, err
@@ -7338,14 +7186,12 @@ func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, 
 	}
 
 	// Compile the per-root CACHEDIR.TAG toggles into the item-level union the
-	// argv flag needs (RESTIC-01, D-06). tg comes from UpsertTarget's
-	// authoritative re-read — the ON CONFLICT clause never touches
-	// exclude_caches — so this is a FRESH read of the stored map on every
-	// backup: a toggle saved between two backups affects exactly the later one.
-	// Literal A1 reading (Phase 3 research): the union runs over the STORED map,
-	// independent of whether that root is currently included in the selection —
-	// restic's --exclude-caches is positional-source-wide, so per-root gating on
-	// selection inclusion would be a lie either way.
+	// argv flag needs. tg is UpsertTarget's re-read of the row, and the upsert
+	// leaves exclude_caches alone, so every backup reads the stored map fresh
+	// and a toggle saved between two backups affects exactly the later one. The
+	// union runs over the stored map whether or not a root is in the selection:
+	// restic's --exclude-caches applies to every positional source, so gating
+	// it per root would misstate what restic does.
 	mode.ExcludeCaches = anyRootExcludeCaches(tg.ExcludeCaches)
 
 	// The formerly: tags take the bare former names, and the mirrored definition
@@ -7356,10 +7202,10 @@ func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, 
 		log.Printf("api: backup: aliases of %q: %v", name, aliasErr) //nolint:gosec // G706: %q-quoted
 	}
 
-	// Give each dependency its own run-state so the backup never starts a
-	// container the user had already stopped (#33): inspect each by name and
-	// carry WasRunning (mirroring the target's in.Running). A dependency we
-	// cannot inspect (e.g. removed) is logged and left untouched.
+	// Give each dependency its own run state so the backup never starts a
+	// container the user had already stopped: inspect each by name and carry
+	// WasRunning, as in.Running does for the target. A dependency that cannot be
+	// inspected (removed, say) is logged and left alone.
 	var deps []backup.StopContainer
 	self := s.selfContainerName(ctx)
 	for _, dep := range tg.StopContainers {
@@ -7372,9 +7218,9 @@ func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, 
 			log.Printf("api: backup: inspect dependency %q: %v (leaving as-is)", dep, dErr) //nolint:gosec // G706: dep is %q-quoted
 			continue
 		}
-		// Carry the dependency's compose identity so the restart-after-backup phase
-		// can bring the stopped set back up in depends_on order (dependencies first)
-		// and, when enabled, wait for each to be healthy before its dependents (#119).
+		// The compose identity lets the restart after the backup bring the
+		// stopped set back in depends_on order and, when enabled, wait for each
+		// to be healthy before its dependents start.
 		sc := stopContainerOf(dep, di)
 		sc.WasRunning = di.Running
 		sc.BeforeTarget = startsBefore(in, dep, di)
@@ -7383,14 +7229,12 @@ func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, 
 	deps, cutOff := s.withSharers(ctx, name, in, deps)
 	settleAroundTarget(name, deps)
 
-	// #119 follow-up: "update after successful backup" RECREATES the container
-	// (stop/remove/create) after the backup. If the stopped dependents were already
-	// brought back (Part B) by then, they break against the target while it is torn
-	// down for the recreate (bostafari: a dependent fires against a down target,
-	// connection refused). Hand the update to the orchestrator as its
-	// UpdateAfterBackup step so the recreate happens while the dependents are
-	// down. Only for a running, opted-in container; otherwise nil, so the
-	// dependents restart right after the backup.
+	// "Update after successful backup" recreates the container. Dependents
+	// already restarted by then would break against the target while it is torn
+	// down, so the update goes to the orchestrator as its UpdateAfterBackup
+	// step and runs while they are still down. Only a running, opted-in
+	// container gets one, and nil lets the dependents restart right after the
+	// backup.
 	var updateStep func() func() []string
 	if tg.UpdatesAfterBackup(settings.UpdateContainersAfterBackup) && in.Running && !isBeforeRestore(ctx) {
 		updateStep = func() func() []string {
@@ -7414,8 +7258,8 @@ func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, 
 	// so the paired done/fail notifyBackup below always follows (no dangling /start).
 	s.notifyBackupStart(ctx, "container")
 	bctx, startedAt := s.progBegin(ctx, pkey, "backup")
-	// BackupContainer now owns run bookkeeping (it records its own failed/success run),
-	// so the pre-flight failure finisher above must stand down to avoid a double record.
+	// From here BackupContainer records its own runs, so the pre-flight finisher
+	// above stands down to avoid a double record.
 	orchestrated = true
 	dumpPlan := s.dbDumpPlanFor(settings, tg, name, in)
 	var dumper backup.DBDumper
@@ -7429,7 +7273,7 @@ func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, 
 	}
 	excludes := append(s.resolveExcludePatterns(tg.Excludes, in, effective), excludedBranches(selection)...)
 	// The fingerprint covers the configured folders, not the ones that resolved
-	// on disk just now: an unmounted share must look like the selection it has
+	// on disk this time: an unmounted share must look like the selection it has
 	// always been, so the detectors report the collapse instead of writing it
 	// off as a change the user made.
 	selectionFP := selectionFingerprint(itemSelection{
@@ -7479,16 +7323,14 @@ func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, 
 		Snapshot:          snapshot,
 		OnWindow:          func(w time.Duration) { window = &w },
 		Restarts:          containerRestarts{st: s.store},
-		// User-owned exclude patterns stay first; the selection-derived tail
-		// enforces the stored exclusion branches strictly below an included
-		// root on the argv (review finding WR-01, gap closure per the
-		// 2026-09-09 user decision) — the snapshot content must match what the
-		// stored selection advertises. It comes from the SAME read as the
-		// positionals above, never from UpsertTarget's later re-read: those
-		// two reads could disagree, and a --exclude from one selection biting a
-		// positional from another is a snapshot nobody asked for. Patterns
-		// travel as typed builder arguments into BackupArgs (excludes before
-		// --, positionals after) — never through a shell.
+		// User-owned exclude patterns stay first. The selection-derived tail
+		// enforces the stored exclusion branches below an included root, so the
+		// snapshot holds what the stored selection advertises. It comes from
+		// the same read as the positionals above, not from UpsertTarget's later
+		// re-read: a --exclude from one selection biting a positional from
+		// another is a snapshot nobody asked for. Patterns reach BackupArgs as
+		// typed arguments (excludes before --, positionals after), never
+		// through a shell.
 		Excludes:     excludes,
 		Docker:       s.docker,
 		Restic:       reader(""),
@@ -7530,21 +7372,17 @@ func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, 
 	} else if wErr := s.writeDefToStorage(settings, name, repo, defBytes, aliases); wErr != nil {
 		log.Printf("api: backup: WARN could not persist definition for %q to storage: %v", name, wErr) //nolint:gosec // G706: name is %q-quoted
 	}
-	// #52: the optional post-backup image update already ran, if enabled, as the
-	// orchestrator's UpdateAfterBackup step (above), with the dependents down,
-	// so a recreate of the target completes before they are restarted (#119).
-	// The fresh backup is its safety net; a failure there is logged and
-	// recorded as a failed "update" run, but never fails the backup.
-	// This container's compose stack, if it has one and if this is a SINGLE
-	// backup rather than one item of a round.
-	// -------------------------------------------------------------------------
-	// The project directory no longer travels inside a member's own snapshot
-	// (see resolveAppdataPaths), so backing up one member by hand would
-	// otherwise leave the shared folder unprotected until the next full round.
-	// A round suppresses this and does it once at the end instead, which is the
-	// whole point of the change: the folder is walked once per project, not once
-	// per service. Same flag the batched off-site replication already keys on,
-	// so there is one notion of "part of a round" rather than two.
+	// The optional image update already ran as the orchestrator's
+	// UpdateAfterBackup step, while the dependents were down.
+	//
+	// A single backup, unlike one item of a round, also backs up this
+	// container's compose stack if it has one. The project directory does not
+	// travel inside a member's own snapshot (see resolveAppdataPaths), so
+	// backing up one member by hand would otherwise leave the shared folder
+	// unprotected until the next full round. A round does it once at the end
+	// instead, so the folder is walked once per project rather than once per
+	// service. It keys on the same flag as the batched off-site replication, so
+	// "part of a round" means one thing.
 	if !bulkReplicateSuppressed(ctx) {
 		// The stack's own retention forgets without pruning: the container's
 		// applyRetention right below prunes once for both, the same repo either
@@ -7574,25 +7412,26 @@ func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, 
 }
 
 // checkUpdateAfterBackup is the first half of the per-container "update after
-// backup" opt-in (#52): it pulls the container's image and, only if a newer
-// image actually arrived, returns the step that recreates the container from
-// its live inspect (which then resolves to the new image). The recreate is
-// recorded as its own "update" run so it is visible in Run History.
-// Best-effort: a failure here never fails the backup, and the fresh snapshot
-// lets the user roll back a bad update.
+// backup" opt-in: it pulls the container's image and, only if a newer image
+// arrived, returns the step that recreates the container from its live
+// inspect, which then resolves to the new image. The recreate is recorded as
+// its own "update" run so it shows in Run History. Best-effort: a failure
+// here never fails the backup, and the fresh snapshot lets the user roll back
+// a bad update.
 func (s *Service) checkUpdateAfterBackup(ctx context.Context, name string, in model.Inspect, targetID string) func() []string {
 	ref := in.Config.Image
 	if ref == "" {
 		ref = in.Image
 	}
-	// #106: images in a private/sponsor-gated registry need credentials — resolve
-	// the ref's registry host against the stored registry credentials and pass
-	// the match along ("" = no credential = the previous anonymous behavior).
+	// Images in a private or sponsor-gated registry need credentials, so the
+	// ref's registry host is matched against the stored registry credentials. No
+	// match pulls anonymously.
 	if err := s.docker.PullWithAuth(ctx, ref, s.registryAuthFor(ref)); err != nil {
-		// Reached, but couldn't even CHECK for an update (registry rate-limit, auth,
-		// network). Record a failed "update" run so "why wasn't this updated?" is
-		// answerable from Run History / the Activity Log instead of vanishing into
-		// the server log (#95). The backup itself already succeeded.
+		// The update step ran but couldn't even check for a newer image
+		// (registry rate limit, auth, network). A failed "update" run makes
+		// "why wasn't this updated?" answerable from Run History and the
+		// Activity Log instead of only the server log. The backup itself
+		// already succeeded.
 		log.Printf("api: update-after-backup: pull %q failed (backup is safe): %v", name, err) //nolint:gosec // G706: name is %q-quoted
 		s.recordUpdateFailure(name, targetID, fmt.Errorf("pull image: %w", err))
 		return nil
@@ -7603,10 +7442,10 @@ func (s *Service) checkUpdateAfterBackup(ctx context.Context, name string, in mo
 		s.recordUpdateFailure(name, targetID, fmt.Errorf("resolve image id: %w", err))
 		return nil
 	}
-	// Nothing newer arrived → no recreate, and deliberately still NO run record
-	// (44 "nothing happened" rows a night would drown Run History). The check DID
-	// complete though — stamp it on the target so the UI can show "checked, up to
-	// date" instead of leaving it indistinguishable from "never reached".
+	// Nothing newer arrived, so there is no recreate and no run record: a
+	// "nothing happened" row for every container every night would drown Run
+	// History. The check did complete, so it is stamped on the target and the UI
+	// can tell "checked, up to date" apart from "never reached".
 	if newID == "" || newID == in.Image {
 		s.setUpdateCheck(name, "up-to-date")
 		return nil
@@ -7638,11 +7477,10 @@ func (s *Service) checkUpdateAfterBackup(ctx context.Context, name string, in mo
 func (s *Service) applyUpdateAfterBackup(ctx context.Context, name string, in model.Inspect, targetID, ref string) []string {
 	// context.Background(), not ctx: an "update" run is a side effect of the
 	// container backup, not one of the five domain steps a "Backup Everything"
-	// pass groups (see runGroupKey's doc comment) — deliberately excluded here,
-	// same as recordUpdateFailure's failure path, so whether an "update" run
-	// gets grouped never depends on which of the two paths happens to fire.
-	// Applies to all three runsAdapter sites below; ctx itself is still the live
-	// context and stays in use above for the Docker calls.
+	// pass groups (see runGroupKey's doc comment). recordUpdateFailure does the
+	// same, so whether an "update" run gets grouped never depends on which path
+	// fired. This holds for all three runsAdapter calls here, while ctx stays
+	// the live context for the Docker calls.
 	runID, rErr := runsAdapter{st: s.store, ctx: context.Background()}.Start(targetID, "update")
 	if rErr != nil {
 		log.Printf("api: update-after-backup: start run for %q: %v", name, rErr) //nolint:gosec // G706: name is %q-quoted
@@ -7668,30 +7506,30 @@ func (s *Service) applyUpdateAfterBackup(ctx context.Context, name string, in mo
 	_ = runsAdapter{st: s.store, ctx: context.Background()}.Finish(runID, "success", backup.Summary{}, note)
 	s.setUpdateCheck(name, "updated")
 
-	// #116: BombVault just recreated the container, so its image tag moved to the
-	// new digest — but Unraid did not perform the update and still shows a stale
-	// "update available" banner on the Docker tab, because its cached status file
-	// was never refreshed. Ask Unraid to run its OWN update-status recheck over the
-	// existing host SSH link so it rewrites that file itself. Only fires here (an
-	// update actually happened), opt-out via the toggle, best-effort and non-fatal.
+	// The recreate moved the image tag to the new digest, but Unraid did not
+	// run the update itself, so its cached status file still shows "update
+	// available" on the Docker tab. Ask Unraid to run its own update-status
+	// recheck over the host SSH link so it rewrites that file. Opt-out through
+	// the toggle, best-effort and non-fatal.
 	if st, sErr := s.store.GetSettings(); sErr == nil && st.ReconcileUnraidUpdateStatus {
 		s.reconcileUnraidUpdateStatus(ctx, ref)
 	}
 
-	// #56: optionally remove the now-superseded old image. Opt-in (default off) — the
-	// old image is what makes a fresh-snapshot rollback cheap, so we never prune by
-	// default. Best-effort with force=false, so the daemon refuses if another
-	// container still references the image (a shared base image is never deleted).
+	// Optionally remove the superseded image. Off by default, because the old
+	// image is what makes rolling back with the fresh snapshot cheap.
+	// force=false lets the daemon refuse while another container still
+	// references the image, so a shared base image is never deleted.
 	if st, sErr := s.store.GetSettings(); sErr == nil && st.PruneImageAfterUpdate && in.Image != "" {
 		if rErr := s.docker.ImageRemove(ctx, in.Image); rErr != nil {
 			log.Printf("api: update-after-backup: prune old image %s for %q: %v (kept)", shortID(in.Image), name, rErr) //nolint:gosec // G706: name is %q-quoted
 		}
 	}
 
-	// #56: notify per updated container (opt-in), so the user can verify it still
-	// works. Fires per container (updates are rare), NOT folded into the scheduled
-	// summary. Healthchecks is suppressed so an update can't flip the domain monitor;
-	// the message ctx carries no message-suppress flag, so it delivers in summary mode.
+	// Notify per updated container (opt-in) so the user can check it still
+	// works. Updates are rare, so each gets its own message instead of a line
+	// in the scheduled summary. Healthchecks is suppressed so an update can't
+	// flip the domain monitor, and the context carries no message-suppress
+	// flag, so the message is sent in summary mode too.
 	if c, cErr := s.NotifyConfig(); cErr == nil && c.NotifyOnUpdate {
 		msg := fmt.Sprintf("Updated container %q to a newer image. Please verify it still works.", name)
 		notify.Send(notify.WithHealthchecksSuppressed(context.Background()), c, "containers",
@@ -7779,15 +7617,13 @@ func (s *Service) markUpdateRemoval(name string, in model.Inspect, oldID string)
 	}
 }
 
-// reconcileUnraidUpdateStatus asks the platform to refresh its own cached
-// update status for a container BombVault just recreated (#116), so (on
-// Unraid) the Docker tab's stale "update available" banner clears. The actual
-// host-side step lives behind s.platformFn() (see
-// platform.Platform.ReconcileContainerUpdateStatus — Unraid's PHP-over-SSH
-// recheck; a no-op on any platform without an equivalent). This wrapper is
-// the non-fatal/best-effort boundary, unchanged from before the Platform
-// seam: a nil SSH link, a non-Unraid platform, or a command error is only
-// logged and never affects the backup or update outcome.
+// reconcileUnraidUpdateStatus asks the platform to refresh its cached update
+// status for a container BombVault just recreated, so on Unraid the Docker
+// tab's stale "update available" banner clears. The host-side step is
+// platform.Platform.ReconcileContainerUpdateStatus, Unraid's PHP recheck over
+// SSH and a no-op on platforms without an equivalent. This wrapper is the
+// best-effort boundary: a nil SSH link, another platform or a failed command
+// is only logged and never affects the backup or update outcome.
 func (s *Service) reconcileUnraidUpdateStatus(ctx context.Context, ref string) {
 	if err := s.platformFn().ReconcileContainerUpdateStatus(ctx, s.ssh, ref); err != nil {
 		log.Printf("api: update-after-backup: unraid update-status reconcile for %q failed (harmless): %v", ref, err) //nolint:gosec // G706: ref is %q-quoted
@@ -7804,19 +7640,17 @@ func (s *Service) setUpdateCheck(name, result string) {
 	}
 }
 
-// recordUpdateFailure records a FAILED "update" run so a reached-but-failed
-// post-backup update — a registry check that failed before we could tell whether a
-// newer image exists — is visible in Run History and the Activity Log rather than
-// only the server log (#95). It also stamps the target's update-check outcome as
-// 'failed'. Best-effort: the backup already succeeded, so a bookkeeping error
-// here is only logged. (An update that WAS available but failed to apply is
-// recorded separately by the recreate path.)
+// recordUpdateFailure records a failed "update" run when a post-backup update
+// check failed before it could tell whether a newer image exists, so it shows
+// in Run History and the Activity Log rather than only the server log, and
+// stamps the target's update check as "failed". Best-effort: the backup
+// already succeeded, so a bookkeeping error is only logged. An update that
+// was available but failed to apply is recorded by the recreate path.
 func (s *Service) recordUpdateFailure(name, targetID string, cause error) {
 	s.setUpdateCheck(name, "failed")
-	// No ctx reaches this function (recordUpdateFailure takes none) — this "update"
-	// kind run is never part of a "Backup Everything" pass's group-stamped children
-	// (see runGroupKey's doc comment), so context.Background() is a genuine no-op,
-	// not a stand-in for a real context that was dropped.
+	// No ctx reaches this function, and an "update" run is never one of the
+	// group-stamped children of a "Backup Everything" pass (see runGroupKey's
+	// doc comment), so context.Background() drops nothing.
 	runID, rErr := runsAdapter{st: s.store, ctx: context.Background()}.Start(targetID, "update")
 	if rErr != nil {
 		log.Printf("api: update-after-backup: %q could not record update failure: %v (cause: %v)", name, rErr, cause) //nolint:gosec // G706: name is %q-quoted
@@ -7825,25 +7659,22 @@ func (s *Service) recordUpdateFailure(name, targetID string, cause error) {
 	_ = runsAdapter{st: s.store, ctx: context.Background()}.Finish(runID, "failed", backup.Summary{}, truncateRunErr(cause))
 }
 
-// StartBackupAll launches a server-side batch backup of the named containers,
-// running them sequentially in a background goroutine. This is the robust path
-// for "back up all selected": it runs ON THE SERVER, so it survives the browser
-// that started it going away (closing the tab, or — the case that bit a user —
-// stopping the very container the BombVault UI is open in). Self and blank names
-// are skipped, and a single container failing is logged and the batch continues.
+// StartBackupAll backs up the named containers one after another in a
+// background goroutine. It runs on the server, so the batch survives the
+// browser that started it going away, whether the tab closes or the user stops
+// the very container the BombVault UI is open in. Self and blank names are
+// skipped, and a container that fails is logged while the batch goes on.
 //
-// It returns (false, nil) if a batch is already running (the caller answers 409),
-// or (false, err) if the containers domain is already busy with another op
-// (scheduled backup/restore/prune/…) — a clear busy error the handler maps to a
-// 409, instead of launching a goroutine that then blocks silently on the lock.
-// Progress is published under "batch:containers" for an overall indicator, while
-// each container still publishes its own "container:<name>" bar as it runs.
+// It returns (false, nil) if a batch is already running (the caller answers
+// 409), or (false, err) if the containers domain is busy with another
+// operation, which the handler maps to 409 rather than starting a goroutine
+// that blocks silently on the lock. Progress goes under "batch:containers",
+// while each container still publishes its own "container:<name>" bar.
 //
-// Unlike a SCHEDULED domain run (which aggregates its Healthchecks pings into one
-// per run, #49), this manual multi-select keeps the per-item Healthchecks ping: it
-// backs up an arbitrary user-chosen SUBSET, not the whole domain, so pinging the
-// domain check "success" here would reset the scheduled-cadence monitor and could
-// mask a genuinely overdue scheduled backup. Each item therefore pings as normal.
+// A scheduled domain run sends one Healthchecks ping per run, but this manual
+// multi-select keeps the per-item ping. It backs up a subset the user chose, so
+// a domain "success" here would reset the scheduled-cadence monitor and could
+// hide a scheduled backup that is overdue.
 func (s *Service) StartBackupAll(ctx context.Context, names []string) (bool, error) {
 	if !s.batchActive.CompareAndSwap(false, true) {
 		return false, s.batchRefusal()
@@ -7852,23 +7683,20 @@ func (s *Service) StartBackupAll(ctx context.Context, names []string) (bool, err
 		s.batchActive.Store(false)
 		return false, domainBusyError{op: op, domain: "containers"}
 	}
-	// Detach immediately so the run — and the self-detection it depends on — is
-	// independent of the request that started it (which is canceled the moment the
-	// handler returns). Each per-container Backup applies its own hard timeout, so
-	// the batch needs no deadline of its own; WithoutCancel keeps request values
-	// without a cancel func to leak.
-	// #95: suppress each container's inline off-site replication; the whole batch is
-	// replicated ONCE after the loop (ReplicateOffsiteAfterBulk below), mirroring the
-	// scheduled path instead of re-opening the off-site repo per container.
+	// Detach so the run, and the self-detection it depends on, outlives the
+	// request that started it, which is canceled the moment the handler returns.
+	// Each Backup applies its own hard timeout, so the batch needs no deadline,
+	// and WithoutCancel keeps the request values without a cancel func to leak.
+	// The bulk flag suppresses each container's inline off-site replication: the
+	// whole batch is replicated once after the loop, as on the scheduled path,
+	// instead of opening the off-site repo per container.
 	bctx := WithBulkReplicateSuppressed(context.WithoutCancel(ctx))
 	go func() {
-		// Batch-level safety net: a panic OUTSIDE the per-item loop (ordering,
-		// publishBatch, the post-loop prune/replicate) has no single container to
-		// blame, so there is nothing for onPanic to close out — just contain it.
-		// Each ITEM inside the loop gets its own, more precise recovery below
-		// (backupOneForBatch), so one bad container can't abort the rest of the
-		// batch — matching how a normal per-item error already only counts
-		// against that one item.
+		// This one contains a panic outside the per-item loop (ordering,
+		// publishBatch, the work after the loop), which has no single container
+		// to blame and nothing for onPanic to close out. Each item in the loop
+		// has its own recovery in backupOneForBatch, so one bad container
+		// counts against itself only, like an ordinary error.
 		defer s.recoverOperation("backup-all", nil, nil)
 		defer s.batchActive.Store(false)
 
@@ -7879,10 +7707,9 @@ func (s *Service) StartBackupAll(ctx context.Context, names []string) (bool, err
 				queue = append(queue, n)
 			}
 		}
-		// #119: sequence the batch by the user's explicit manual backup order first,
-		// then most-overdue-first as the tiebreak — the same ordering a scheduled run
-		// uses. A store error here must never abort the batch (do not regress), so the
-		// original selection order is kept as the fallback.
+		// The user's manual backup order first, then most overdue first, the
+		// same order a scheduled run uses. A store error must not abort the
+		// batch, so the selection order stays as the fallback.
 		if ordered, err := s.store.OrderContainerNamesForRun(queue); err != nil {
 			log.Printf("api: backup-all: order containers: %v (using selection order)", err)
 		} else {
@@ -7895,8 +7722,8 @@ func (s *Service) StartBackupAll(ctx context.Context, names []string) (bool, err
 		for i, n := range queue {
 			if err := s.backupOneForBatch(bctx, n); err != nil {
 				if errors.Is(err, backup.ErrContainerNotInstalled) {
-					skipped++                                                                   // removed container: a skip (already recorded), not a batch failure (#57)
-					log.Printf("api: backup-all: %q skipped — not installed (backups only)", n) //nolint:gosec // G706: n is %q-quoted
+					skipped++                                                                  // removed container: a skip (already recorded), not a batch failure
+					log.Printf("api: backup-all: %q skipped, not installed (backups only)", n) //nolint:gosec // G706: n is %q-quoted
 				} else if _, deferred := backup.IsDeferred(err); deferred || errors.Is(err, ErrNoPlace) {
 					skipped++
 					log.Printf("api: backup-all: %q skipped: %v", n, err) //nolint:gosec // G706: n is %q-quoted
@@ -7919,13 +7746,13 @@ func (s *Service) StartBackupAll(ctx context.Context, names []string) (bool, err
 			// report rather than a reason to call the whole round failed.
 			log.Printf("api: backup-all: %v", err)
 		}
-		// Retention first: ONE local prune for the whole batch (each container's
-		// forget ran WITHOUT --prune under the bulk flag), BEFORE the batched
-		// off-site replication — fewer snapshots left to copy.
+		// Each container's forget ran without --prune under the bulk flag, so
+		// one local prune covers the whole batch. It runs before the off-site
+		// replication so fewer snapshots are left to copy.
 		s.PruneAfterBulk(bctx, "containers")
-		// #95: one batched off-site replication after the whole manual batch (no-op
-		// unless containers replicate on a blank/coupled schedule with an off-site
-		// repo). The per-container inline copy was suppressed via the bulk flag on bctx.
+		// One off-site replication for the whole manual batch, a no-op unless
+		// containers replicate on a blank or coupled schedule to an off-site
+		// repo. The bulk flag on bctx suppressed each container's inline copy.
 		s.ReplicateOffsiteAfterBulk(bctx, "containers")
 		// One repo-size sample for the whole round, here rather than after every
 		// container (see collectStatsAfterItem). Last, so it measures the repo the
@@ -7937,20 +7764,16 @@ func (s *Service) StartBackupAll(ctx context.Context, names []string) (bool, err
 	return true, nil
 }
 
-// backupOneForBatch backs up a single queued container on behalf of
-// StartBackupAll, containing any panic to just this item (recoverOperation)
-// so one container's crash counts as that one item failing — exactly like a
-// normal error already does — instead of aborting every container still
-// queued behind it. On a recovered panic it also closes out the run
-// StartRun'd deep inside backup.BackupContainer as failed (failStuckRun):
-// that call is a plain sequential call, not deferred, so it would otherwise
-// never be reached and the run would sit "running" forever.
+// backupOneForBatch backs up one queued container for StartBackupAll and
+// contains a panic to this item, so a crash counts as one failed item, like
+// an ordinary error, instead of aborting every container queued behind it. On
+// a recovered panic it also fails the run backup.BackupContainer started
+// (failStuckRun): that run is finished by a plain call, not a defer, so after
+// a panic it would stay "running" forever.
 func (s *Service) backupOneForBatch(ctx context.Context, name string) (err error) {
-	// recoverOperation must be deferred DIRECTLY (not wrapped in a `defer
-	// func(){...}()` closure) — see its doc comment: recover() only works when
-	// called directly by a deferred function, so &err is how it hands the
-	// panic back to this function's named return instead of a normal return
-	// value.
+	// recover() only works when called directly by a deferred function, so
+	// recoverOperation is deferred as is, not inside a closure, and hands the
+	// panic back through &err into this function's named return.
 	defer s.recoverOperation("backup-all: "+name, &err, func(msg string) {
 		if tg, tErr := s.store.GetTargetByContainer(name); tErr == nil {
 			s.failStuckRun(tg.ID, msg)
@@ -7960,18 +7783,19 @@ func (s *Service) backupOneForBatch(ctx context.Context, name string) (err error
 	return err
 }
 
-// StartBackup launches a single container backup in a background goroutine and
-// returns immediately. Like StartBackupAll, this is the robust path: the work
-// runs ON THE SERVER, so it survives the browser that started it going away —
-// including the case that bit a user, where backing up the reverse-proxy
-// container BombVault's UI runs through severs the request connection while the
-// backup is still in flight. The per-container "container:<name>" progress bar
-// keeps reporting over SSE so the SPA can watch completion.
+// StartBackup runs a single container backup in a background goroutine and
+// returns immediately. Like StartBackupAll it runs on the server, so it
+// survives the browser that started it going away. Backing up the
+// reverse-proxy container BombVault's UI runs through, for one, cuts the
+// request connection while the backup is still running. The
+// "container:<name>" progress bar keeps reporting over SSE so the SPA can
+// watch it finish.
 //
-// It shares batchActive with StartBackupAll so a single backup and a batch can
-// never overlap (the same repo lock would otherwise serialise them anyway).
-// Returns (false, nil) if a backup/batch is already running (the caller answers
-// busy), or (false, err) if the containers domain is already busy with another op.
+// It shares batchActive with StartBackupAll so a single backup and a batch
+// never overlap (the repo lock would serialise them anyway). It returns
+// (false, nil) if a backup or batch is already running (the caller answers
+// busy), or (false, err) if the containers domain is busy with another
+// operation.
 func (s *Service) StartBackup(ctx context.Context, name string) (bool, error) {
 	if err := s.refuseNoPlace("containers", name); err != nil {
 		return false, err
@@ -7995,7 +7819,7 @@ func (s *Service) StartBackup(ctx context.Context, name string) (bool, error) {
 		defer s.batchActive.Store(false)
 		if _, err := s.Backup(bctx, name); err != nil {
 			if errors.Is(err, backup.ErrContainerNotInstalled) {
-				log.Printf("api: backup: %q skipped — not installed (backups only)", name) //nolint:gosec // G706: name is %q-quoted
+				log.Printf("api: backup: %q skipped, not installed (backups only)", name) //nolint:gosec // G706: name is %q-quoted
 			} else {
 				log.Printf("api: backup: %q %s: %v", name, backupEnding(err), err) //nolint:gosec // G706: name is %q-quoted
 			}
@@ -8118,7 +7942,7 @@ func (s *Service) StartBackupFileSet(ctx context.Context, id string) (bool, erro
 	bctx := context.WithoutCancel(ctx)
 	go func() {
 		defer s.recoverOperation("backup file set: "+id, nil, func(msg string) {
-			s.failStuckRun(id, msg) // id IS the runs.target_id for a file set — no lookup needed
+			s.failStuckRun(id, msg) // a file set's id is its runs.target_id, so no lookup is needed
 		})
 		defer s.batchActive.Store(false)
 		if _, err := s.BackupFileSet(bctx, id); err != nil {
@@ -8128,14 +7952,14 @@ func (s *Service) StartBackupFileSet(ctx context.Context, id string) (bool, erro
 	return true, nil
 }
 
-// StartBackupFilesAll launches sequential backups for the given file-set ids in
-// one background batch and returns immediately, mirroring StartBackupAll for
-// the files domain. Unlike the containers batch there is no self-container to
-// skip — every non-empty id is attempted, failures logged and counted without
-// aborting the rest. Overall progress is published under "batch:files" while
-// each set still publishes its own "files:<name>" bar as it runs. Shares
-// batchActive; returns (false, nil) if a backup/batch is already running, or
-// (false, err) if the files domain is already busy with another op.
+// StartBackupFilesAll backs up the given file sets one after another in a
+// background batch and returns immediately, like StartBackupAll for the files
+// domain. There is no self-container to skip: every non-empty id is
+// attempted, and failures are logged and counted without aborting the rest.
+// Progress goes under "batch:files" while each set publishes its own
+// "files:<name>" bar. It shares batchActive and returns (false, nil) if a
+// backup or batch is already running, or (false, err) if the files domain is
+// busy with another operation.
 func (s *Service) StartBackupFilesAll(ctx context.Context, ids []string) (bool, error) {
 	if !s.batchActive.CompareAndSwap(false, true) {
 		return false, s.batchRefusal()
@@ -8144,18 +7968,16 @@ func (s *Service) StartBackupFilesAll(ctx context.Context, ids []string) (bool, 
 		s.batchActive.Store(false)
 		return false, domainBusyError{op: op, domain: "files"}
 	}
-	// Detach immediately so the batch is independent of the request that started
-	// it (canceled the moment the handler returns). Each per-set BackupFileSet
-	// applies its own hard timeout, so the batch needs no deadline of its own.
-	// #95: suppress each set's inline off-site replication; the whole batch is
-	// replicated ONCE after the loop (ReplicateOffsiteAfterBulk below), mirroring
-	// the containers batch instead of re-opening the off-site repo per set.
+	// Detach so the batch outlives the request that started it, which is
+	// canceled the moment the handler returns. Each BackupFileSet applies its
+	// own hard timeout, so the batch needs no deadline. The bulk flag
+	// suppresses each set's inline off-site replication, so the whole batch is
+	// replicated once after the loop instead of once per set.
 	bctx := WithBulkReplicateSuppressed(context.WithoutCancel(ctx))
 	go func() {
-		// See StartBackupAll's identical pair of defers for why: this one contains
-		// a panic OUTSIDE the per-item loop, while each item inside the loop gets
-		// its own more precise recovery (backupFileSetOneForBatch) so one bad set
-		// can't abort the rest of the batch.
+		// As in StartBackupAll, this pair contains a panic outside the per-item
+		// loop, while each set in it has its own recovery in
+		// backupFileSetOneForBatch, so one bad set can't abort the rest.
 		defer s.recoverOperation("backup-files-all", nil, nil)
 		defer s.batchActive.Store(false)
 
@@ -8182,13 +8004,13 @@ func (s *Service) StartBackupFilesAll(ctx context.Context, ids []string) (bool, 
 			s.publishBatch(key, float64(i+1)/float64(total)*100, true)
 		}
 		s.publishBatch(key, 100, false)
-		// Retention first: ONE local prune for the whole batch (each set's forget
-		// ran WITHOUT --prune under the bulk flag), BEFORE the batched off-site
-		// replication — fewer snapshots left to copy.
+		// Each set's forget ran without --prune under the bulk flag, so one
+		// local prune covers the whole batch. It runs before the off-site
+		// replication so fewer snapshots are left to copy.
 		s.PruneAfterBulk(bctx, "files")
-		// #95: one batched off-site replication after the whole manual batch (no-op
-		// unless files replicate on a blank/coupled schedule with an off-site
-		// repo). The per-set inline copy was suppressed via the bulk flag on bctx.
+		// One off-site replication for the whole manual batch, a no-op unless
+		// files replicate on a blank or coupled schedule to an off-site repo.
+		// The bulk flag on bctx suppressed each set's inline copy.
 		s.ReplicateOffsiteAfterBulk(bctx, "files")
 		// One sample for the whole round, exactly as the container batch does.
 		s.maybeCollectStats(bctx, "files")
@@ -8197,10 +8019,9 @@ func (s *Service) StartBackupFilesAll(ctx context.Context, ids []string) (bool, 
 	return true, nil
 }
 
-// backupFileSetOneForBatch backs up a single queued file set on behalf of
-// StartBackupFilesAll — see backupOneForBatch (the containers-batch
-// counterpart) for why each item gets its own recovery instead of one shared
-// at the batch level. id is already the runs.target_id (no lookup needed).
+// backupFileSetOneForBatch backs up one queued file set for
+// StartBackupFilesAll. See backupOneForBatch for why each item gets its own
+// recovery. id is already the runs.target_id, so no lookup is needed.
 func (s *Service) backupFileSetOneForBatch(ctx context.Context, id string) (err error) {
 	// See backupOneForBatch for why this must be a direct defer, not wrapped.
 	defer s.recoverOperation("backup-files-all: "+id, &err, func(msg string) {
@@ -8242,15 +8063,14 @@ func (s *Service) orderVMNamesForRun(names []string) []string {
 	return out
 }
 
-// StartBackupVMsAll launches sequential backups for the named VMs in one
-// background batch and returns immediately, mirroring StartBackupFilesAll for
-// the VM domain. Two rules come from the existing VM paths: the queue runs in
-// the operator's backup order whatever order the caller passed, and a VM the
-// host no longer defines is a skip rather than a batch failure. Overall progress
-// is published under "batch:vms" while each VM still publishes its own
-// "vm:<name>" bar as it runs. Shares batchActive; returns (false, nil) if a
-// backup/batch is already running, or (false, err) if the vms domain is already
-// busy with another op.
+// StartBackupVMsAll backs up the named VMs one after another in a background
+// batch and returns immediately, like StartBackupFilesAll for the VM domain.
+// Two rules come from the existing VM paths: the queue runs in the operator's
+// backup order whatever order the caller passed, and a VM the host does not
+// define is a skip rather than a batch failure. Progress goes under
+// "batch:vms" while each VM publishes its own "vm:<name>" bar. It shares
+// batchActive and returns (false, nil) if a backup or batch is already
+// running, or (false, err) if the vms domain is busy with another operation.
 func (s *Service) StartBackupVMsAll(ctx context.Context, names []string) (bool, error) {
 	if !s.batchActive.CompareAndSwap(false, true) {
 		return false, s.batchRefusal()
@@ -8259,11 +8079,11 @@ func (s *Service) StartBackupVMsAll(ctx context.Context, names []string) (bool, 
 		s.batchActive.Store(false)
 		return false, domainBusyError{op: op, domain: "vms"}
 	}
-	// Detach immediately so the batch is independent of the request that started
-	// it (canceled the moment the handler returns). Each per-VM BackupVM applies
-	// its own hard timeout, so the batch needs no deadline of its own.
-	// #95: the bulk flag suppresses each VM's inline off-site replication so the
-	// whole batch is replicated once after the loop.
+	// Detach so the batch outlives the request that started it, which is
+	// canceled the moment the handler returns. Each BackupVM applies its own
+	// hard timeout, so the batch needs no deadline. The bulk flag suppresses
+	// each VM's inline off-site replication, so the whole batch is replicated
+	// once after the loop.
 	bctx := WithBulkReplicateSuppressed(context.WithoutCancel(ctx))
 	go func() {
 		// See StartBackupAll's identical pair of defers. This one contains a panic
@@ -8328,47 +8148,36 @@ func (s *Service) backupVMOneForBatch(ctx context.Context, name string) (err err
 	return err
 }
 
-// BackupInProgress reports whether a single backup, a batch, or a restore is
-// currently running (they share the same single-flight guard). It lets callers
-// — and tests — observe when the detached goroutine has fully finished.
+// BackupInProgress reports whether a single backup, a batch or a restore is
+// running (they share one single-flight guard), so callers and tests can tell
+// when the detached goroutine has finished.
 func (s *Service) BackupInProgress() bool { return s.batchActive.Load() }
 
-// recoverOperation is deferred FIRST — i.e. before every other defer — in
-// every backup/restore/replication goroutine below (defers run LIFO, so being
-// registered first means it is the LAST one to run: every other cleanup defer
-// in the same goroutine, like releasing batchActive or unregistering a cancel
-// key, already fired normally before this one ever sees the panic). It
-// contains a panic to the ONE operation that raised it — logged here with a
-// stack trace — instead of letting it reach the top of the goroutine
-// unrecovered, which crashes the ENTIRE process: the HTTP server, the SSE
-// progress stream, and every OTHER domain's concurrently in-flight
-// backup/restore/replication along with it. This mirrors
-// internal/schedule.Scheduler's cron.Recover, which already gives the
-// byte-identical CRON-triggered path (the same svc.Backup/BackupVM/etc, wired
-// in cmd/bombvault/main.go) this exact protection — see Scheduler.New's doc
-// comment for why that exists.
+// recoverOperation is the first defer in every backup, restore and
+// replication goroutine, so it runs last, after the other cleanup defers
+// (releasing batchActive, unregistering a cancel key) have fired. It contains
+// a panic to the operation that raised it and logs it with a stack trace.
+// Unrecovered at the top of a goroutine, a panic takes down the whole
+// process: the HTTP server, the SSE progress stream and every other domain's
+// backup, restore or replication in flight. The scheduler's cron.Recover
+// gives the cron-triggered calls into svc.Backup, BackupVM and the rest this
+// protection too (see Scheduler.New).
 //
-// onPanic, when non-nil, is called ONLY on a recovered panic, with a short
-// message describing it. Callers use it to close out whatever run record this
-// operation would otherwise leave stuck "running" forever: unlike a full
-// process crash, there is no restart here to trigger
-// store.Repo.ReapInterruptedRuns, so nothing else will ever do it. It is
-// never called on the overwhelmingly common non-panic path, so it is safe for
-// it to do a store lookup that a happy-path caller wouldn't want to pay for.
+// onPanic, when non-nil, is called only on a recovered panic, with a short
+// message. Callers use it to close out the run record the operation would
+// otherwise leave "running": no restart follows to trigger
+// store.Repo.ReapInterruptedRuns, so nothing else would. It never runs on the
+// normal path, so it can afford a store lookup.
 //
-// errOut, when non-nil, receives the panic converted to an error — for a
-// caller with its own error result (e.g. a per-item batch helper that must
-// keep the surrounding loop's existing "one bad item doesn't abort the rest"
-// behaviour) to propagate like any other failure. This is an OUT PARAMETER,
-// not a return value, and that is deliberate: recover() only has any effect
-// when called directly by a deferred function (a nested call to it from
-// inside a plain function that a defer merely INVOKES does not count, and
-// silently fails to recover anything — a genuine Go gotcha, not a style
-// preference). recoverOperation must therefore always be the direct target of
-// `defer` — `defer s.recoverOperation(...)`, never wrapped in a `defer
-// func(){ ... s.recoverOperation(...) ... }()` closure — and a plain return
-// value would be unreachable from such a call. A caller with nothing to
-// propagate to (every single-target Start* goroutine below) passes nil.
+// errOut, when non-nil, receives the panic as an error, for a caller with its
+// own error result to pass on like any other failure, such as a per-item
+// batch helper whose loop carries on past one bad item. It is an out
+// parameter because recover() only has an effect when called directly by a
+// deferred function: called from a function the deferred one merely invokes,
+// it recovers nothing. So recoverOperation is always the direct target of
+// defer, never wrapped in a closure, and a return value would be unreachable.
+// A caller with nothing to pass the error to, such as every single-target
+// Start* goroutine, passes nil.
 func (s *Service) recoverOperation(op string, errOut *error, onPanic func(msg string)) {
 	r := recover()
 	if r == nil {
@@ -8377,7 +8186,7 @@ func (s *Service) recoverOperation(op string, errOut *error, onPanic func(msg st
 	const stackSize = 64 << 10 // matches robfig/cron's own Recover chain wrapper
 	buf := make([]byte, stackSize)
 	buf = buf[:runtime.Stack(buf, false)]
-	log.Printf("api: %s: panic recovered (operation aborted, process unaffected): %v\n%s", op, r, buf) //nolint:gosec // G706: op is a fixed literal, sometimes suffixed with a target name/id/domain already boundary-validated (validResourceName, validVMName, or a fixed switch of domain literals) before this goroutine ever started — never raw, unvalidated request input
+	log.Printf("api: %s: panic recovered (operation aborted, process unaffected): %v\n%s", op, r, buf) //nolint:gosec // G706: op is a fixed literal, sometimes suffixed with a target name, id or domain validated (validResourceName, validVMName, or a fixed switch of domain literals) before this goroutine started, never raw request input
 	msg := fmt.Sprintf("internal error (recovered panic): %v", r)
 	if onPanic != nil {
 		onPanic(msg)
@@ -8387,18 +8196,14 @@ func (s *Service) recoverOperation(op string, errOut *error, onPanic func(msg st
 	}
 }
 
-// failStuckRun marks targetID's still-"running" run row as failed after a
-// recovered panic (store.Repo.FailRunningRun), for recoverOperation callers
-// that only know the run's TARGET, not its specific run id — the deep
-// orchestrator that called store.StartRun for it panicked before it could
-// reach the matching store.FinishRun. Scoped to targetID so it can never
-// disturb a different target's genuinely in-flight run (see
-// FailRunningRun's own doc comment). msg is bounded through truncateRunErr —
-// the same cap every other run-error path (finishRestoreRun, FinishRun
-// callers) already applies — before being stored. Best-effort: a store error
-// here is logged, never returned — the panic itself is already logged by the
-// caller either way. A blank targetID (nothing resolved, or no target row
-// exists yet) is a silent no-op — nothing was started, so nothing is stuck.
+// failStuckRun marks targetID's run that is still "running" as failed after a
+// recovered panic (store.Repo.FailRunningRun). It serves recoverOperation
+// callers that know only the run's target: the orchestrator that called
+// store.StartRun panicked before it reached store.FinishRun. Scoping it to
+// targetID keeps it away from another target's run in flight (see
+// FailRunningRun). msg goes through truncateRunErr like every other run
+// error. A store error is only logged, since the caller has logged the panic
+// already, and a blank targetID is a no-op because nothing was started.
 func (s *Service) failStuckRun(targetID, msg string) {
 	if targetID == "" {
 		return
@@ -8416,12 +8221,12 @@ func (s *Service) publishBatch(key string, percent float64, active bool) {
 	s.progress.Publish(progress.Event{Key: key, Phase: "backup", Percent: percent, Active: active})
 }
 
-// defsDir returns the directory INSIDE the containers repo (repo/def) where the
-// encrypted container definitions are mirrored for disaster recovery. Keeping them
-// inside the repo makes a copy of the repo folder self-contained — the DR
-// definitions travel with it — and leaves the backup root uncluttered. "def" never
-// collides with restic's own repo entries (config, data, index, keys, locks,
-// snapshots), and restic ignores unknown subdirectories.
+// defsDir returns the directory inside the containers repo (repo/def) where
+// the encrypted container definitions are mirrored for disaster recovery.
+// Inside the repo, a copy of the repo folder is self-contained and the backup
+// root stays uncluttered. "def" never collides with restic's own entries
+// (config, data, index, keys, locks, snapshots), and restic ignores unknown
+// subdirectories.
 func (s *Service) defsDir(settings store.Settings) (string, error) {
 	repo, err := s.containersRepoPath(settings)
 	if err != nil {
@@ -8431,9 +8236,9 @@ func (s *Service) defsDir(settings store.Settings) (string, error) {
 }
 
 // itemDefsDir picks where to look for a rediscovered item's definition mirror:
-// beside its own snapshots when it was found in a named repository (#204), the
-// domain's mirror otherwise. Empty when the named repository is remote or gone,
-// which leaves the caller on the domain's mirror.
+// beside its own snapshots when it was found in a named repository, the
+// domain's mirror otherwise. Empty when the named repository is remote or
+// gone, which leaves the caller on the domain's mirror.
 func (s *Service) itemDefsDir(repoID string, forVM bool) string {
 	if strings.TrimSpace(repoID) == "" {
 		return ""
@@ -8452,16 +8257,11 @@ func (s *Service) itemDefsDir(repoID string, forVM bool) string {
 	return defsDirFor(loc)
 }
 
-// defsDirFor is defsDir for ONE repository, so an item on a named repository
-// (#204) can have its definition mirrored beside its own snapshots.
-//
-// defsDir's whole argument is that a copy of the repository folder is
-// self-contained: the definitions travel with it. That was false for exactly
-// the items this feature created - their snapshots went to a named repository
-// while their definitions stayed in the domain's, so discovery found their
-// names there and had nothing to rebuild them from. A remote repository has no
-// folder to write into and keeps the domain's location, which is the honest
-// answer rather than a silent nothing.
+// defsDirFor is defsDir for one repository, so an item on a named repository
+// has its definition mirrored beside its own snapshots. A copy of that
+// repository folder is then self-contained too, and discovery finds each name
+// together with what it needs to rebuild the item. A remote repository has
+// no folder to write into and keeps the domain's location.
 func defsDirFor(repo string) string { return filepath.Join(repo, "def") }
 
 // vmDefsDirFor is the same for VMs.
@@ -8477,27 +8277,28 @@ func (s *Service) legacyDefsDir(settings store.Settings) (string, error) {
 	return filepath.Join(filepath.Dir(repo), "bombvault-defs"), nil
 }
 
-// ensureDefsDir creates the disaster-recovery defs directory and makes sure it is
-// world-traversable (0755). It lives on the operator's backup storage — typically
-// a network share the operator also copies off-box for a second copy — so a
-// non-root SMB user must be able to read it; the .def files inside are ALWAYS
-// APP_KEY-encrypted, so the looser mode exposes nothing (the restic repo beside it
-// is likewise readable). Chmod (not just MkdirAll) heals a directory an older
-// version created at 0700, which locked SMB users out of the whole backup folder.
+// ensureDefsDir creates the disaster-recovery defs directory and makes it
+// world-traversable (0755). It lives on the operator's backup storage, often
+// a network share copied off-box for a second copy, so a non-root SMB user
+// must be able to read it. The .def files inside are always APP_KEY-encrypted,
+// so the looser mode exposes nothing, and the restic repo beside it is
+// readable too. MkdirAll leaves an existing directory's mode alone, so Chmod
+// heals one created at 0700, which locks SMB users out of the whole backup
+// folder.
 func ensureDefsDir(dir string) error {
 	if err := os.MkdirAll(dir, 0o755); err != nil { //nolint:gosec // G301: backup share must be readable by the off-server sync tool; .def contents are encrypted
 		return err
 	}
-	if err := os.Chmod(dir, 0o755); err != nil { //nolint:gosec // G302: see above — must be sync-readable; contents are encrypted
+	if err := os.Chmod(dir, 0o755); err != nil { //nolint:gosec // G302: see above (sync-readable, encrypted contents)
 		return err
 	}
 	return nil
 }
 
-// writeDef writes an encrypted definition into the defs dir readable (0644) by the
-// off-server sync tool that copies the backup share. os.WriteFile keeps the mode of
-// an EXISTING file, so an explicit Chmod is required to heal a .def an older version
-// wrote at 0600 (and to defeat a strict process umask); the contents are always
+// writeDef writes an encrypted definition into the defs dir, readable (0644)
+// by the off-server sync tool that copies the backup share. os.WriteFile keeps
+// the mode of an existing file, so an explicit Chmod heals a .def left at
+// 0600 and gets past a strict process umask. The contents are always
 // APP_KEY-encrypted, so 0644 exposes nothing.
 func writeDef(dir, fn string, enc []byte) error {
 	final := filepath.Join(dir, fn)
@@ -8505,15 +8306,16 @@ func writeDef(dir, fn string, enc []byte) error {
 	if err := os.WriteFile(tmp, enc, 0o644); err != nil { //nolint:gosec // G306: encrypted contents; backup share must be sync-readable. fn validated by defFileName; dir is operator-configured
 		return err
 	}
-	// os.WriteFile keeps an EXISTING file's mode, so force 0644 (and defeat a strict
-	// umask) to heal a leftover tmp and guarantee the sync tool can read it.
+	// os.WriteFile keeps an existing file's mode and the umask can narrow a new
+	// one, so force 0644 to heal a leftover tmp and let the sync tool read it.
 	if cErr := os.Chmod(tmp, 0o644); cErr != nil { //nolint:gosec // G302: see above
 		_ = os.Remove(tmp) //nolint:gosec // G703: tmp = final+".tmp"; final = Join(dir, fn); fn validated by defFileName, dir operator-configured
 		return cErr
 	}
-	// Atomic swap so a reader — or migrateLegacyDefs, which deletes the legacy source
-	// once the destination exists — can never observe a half-written def as complete
-	// (both paths sit on the same backup storage, so os.Rename is atomic).
+	// Atomic swap, so neither a reader nor migrateLegacyDefs, which deletes the
+	// legacy source once the destination exists, can take a half-written def for
+	// a complete one. Both paths sit on the same backup storage, so os.Rename is
+	// atomic.
 	if rErr := os.Rename(tmp, final); rErr != nil { //nolint:gosec // G703: tmp/final derived from Join(dir, fn); fn validated by defFileName, dir operator-configured
 		_ = os.Remove(tmp) //nolint:gosec // G703: see above
 		return rErr
@@ -8521,53 +8323,29 @@ func writeDef(dir, fn string, enc []byte) error {
 	return nil
 }
 
-// makeRepoReadable relaxes a LOCAL restic repo tree so the operator can copy it
-// off-box (e.g. a second drive over SMB) as a non-root user. restic, run as root,
-// writes the repo 0700/0600, which locks a non-root sync tool out of the whole
-// folder; the repo is encrypted, so adding group/other READ (and dir traverse)
-// exposes nothing. Only entries actually missing the bits are chmod'd, so a repeat
-// walk issues almost no chmod syscalls; the directory walk itself still runs after
-// every backup, but its cost is negligible next to the backup it follows. It runs
-// per-container backup (the single choke point for every code path) rather than
-// once per batch, trading a redundant walk for simplicity and total coverage.
-// Best-effort: a walk/chmod error must never fail a good backup, and a non-local
-// repo path (an off-site rclone remote) simply yields a walk error and is skipped.
+// makeRepoReadable relaxes a local restic repo tree so the operator can copy it
+// off-box (a second drive over SMB, say) as a non-root user. restic runs as
+// root and writes the repo 0700 and 0600, which locks a non-root sync tool out
+// of the whole folder. The repo is encrypted, so adding group and other read
+// (and directory traverse) exposes nothing. It runs after every container
+// backup, the one choke point every code path passes, rather than once per
+// batch. Best-effort: a walk or chmod error never fails a good backup, and a
+// non-local repo path (an off-site rclone remote) yields a walk error and is
+// skipped.
 //
-// MEASURED, and the "negligible" above was wrong ([5437]). Against a real 123 GB
-// repository of 8119 entries spread over four array disks: the bare WalkDir costs
-// 43 ms, the same walk with d.Info() costs 592 ms, and reading the same files
-// directly instead of through /mnt/user costs 16 ms. So 93% of it is one lstat
-// per entry, and shfs multiplies that by about 37. Cold and warm measured the
-// same (94 ms against 74 ms on an untouched repository), so it is the steady
-// state, not a first-run effect. Against that stood a run history of 859 real
-// backups: median 2 s, and 261 of them under one second. This walk runs inside
-// Backup() before it returns, so it was roughly a third of a median run and the
-// larger part of the fastest third. It also grew with the REPOSITORY, which only
-// ever gets bigger, rather than with the run.
+// A full walk costs one lstat per entry, which Unraid's shfs makes slow: about
+// 600 ms on a 123 GB repository of 8119 entries, a third of a median backup,
+// and growing with the repository. Only files restic has just written need a
+// chmod, and adding a file updates its directory's mtime, so after a clean
+// pass the walk skips the file stats in every directory whose mtime is older
+// than the stamp. It still descends into those directories, because mtime
+// does not propagate upwards: writing data/bb/newpack changes bb's mtime and
+// leaves data's alone.
 //
-// What the same measurement pointed at: of those 8119 entries exactly FOUR
-// needed a chmod, and all four were files restic had just written (two packs,
-// two index files). Adding a file always updates its directory's mtime, so a
-// directory untouched since the last clean pass cannot contain an entry that
-// pass did not already relax. Stat the 263 directories, skip the contents of the
-// unchanged ones: same result, about 20 ms.
-//
-// MTIME DOES NOT PROPAGATE UPWARDS, and getting that wrong is the whole
-// difficulty here. Writing data/bb/newpack updates bb's mtime and leaves data's
-// mtime exactly as it was. So a walk that skips a directory wholesale the moment
-// its own mtime looks old skips every subtree under it too, and data/ is old
-// almost always - the first version of this did precisely that and relaxed
-// nothing at all after the first pass. Directories are therefore ALWAYS
-// descended into. What the shortcut saves is the per-FILE lstat inside a
-// directory whose own entries have not changed, which is where the 8119 stats
-// actually were: 263 directory stats instead of 8119 file stats.
-//
-// Two things keep that from becoming a coverage hole. The stamp only advances
-// after a pass that saw NO errors, so a pass that failed halfway repeats in full
-// rather than marking unseen directories as done. And a stamp older than
-// fullSweepAfter is ignored outright, which repairs the one case the mtime
-// shortcut genuinely cannot see: something outside BombVault chmod'ing a file
-// restrictive without touching its directory.
+// The stamp advances only after a pass with no errors, so a pass that failed
+// halfway repeats in full. A stamp older than fullSweepAfter is ignored, which
+// catches the one case mtimes cannot show: something outside BombVault making
+// a file restrictive without touching its directory.
 func makeRepoReadable(repo, stampDir string) {
 	// Without a data directory there is nowhere to keep a stamp, and a relative
 	// one would land in the working directory, so every pass walks everything.
@@ -8582,9 +8360,9 @@ func makeRepoReadable(repo, stampDir string) {
 		cutoff = fi.ModTime()
 	}
 
-	// Stamped with the time the pass STARTED, not the time it finished: a file
+	// Stamped with the time the pass started, not when it finished: a file
 	// written while the pass was already past its directory leaves that
-	// directory's mtime at or after this instant, so the next pass still sees it.
+	// directory's mtime at or after this instant, so the next pass sees it.
 	started := time.Now()
 	clean := true
 	relaxTree(repo, cutoff, &clean)
@@ -8594,16 +8372,15 @@ func makeRepoReadable(repo, stampDir string) {
 	}
 }
 
-// stampBackdate is how far the stamp is set BEHIND the moment the pass began.
+// stampBackdate is how far the stamp is set behind the moment the pass began.
 //
-// A directory's mtime is not as precise as time.Now(). tmpfs and several other
-// filesystems stamp a directory at the timer tick, not at the nanosecond, and
-// measured on the test box two writes 1.5 ms apart left a directory's mtime
-// identical to the nanosecond. Without a margin, a file written a fraction after
-// the pass started could carry a directory mtime on a tick just BEFORE it, and
-// the next pass would read that directory as unchanged and skip the file.
-// Backdating costs a rescan of whatever changed in the last few seconds before a
-// pass, which is nothing, and closes the window.
+// A directory's mtime is less precise than time.Now(). tmpfs and several
+// other filesystems stamp it at the timer tick, and on the test box two writes
+// 1.5 ms apart left the same mtime to the nanosecond. Without a margin, a
+// file written just after the pass started could carry a directory mtime on
+// a tick just before it, and the next pass would skip it as unchanged.
+// Backdating costs a rescan of the last few seconds before a pass, which is
+// nothing.
 const stampBackdate = 5 * time.Second
 
 // relaxTree relaxes one directory and recurses. `cutoff` is the start of the
@@ -8677,7 +8454,7 @@ func permStampPath(stampDir, repo string) string {
 
 // writePermStamp records `at` as the moment of the last clean pass. Best-effort
 // throughout: a stamp that cannot be written costs a full walk next time, which
-// is exactly the old behaviour and never a wrong result.
+// is slower but never a wrong result.
 func writePermStamp(path string, at time.Time) {
 	if err := paths.EnsureDir(filepath.Dir(path)); err != nil {
 		return
@@ -8750,16 +8527,14 @@ func migrateLegacyDefs(newDir, legacyDir string) {
 		}
 		_ = os.Chmod(dst, 0o644) //nolint:gosec // G302: encrypted def; must be sync-readable (rename kept the old 0600)
 	}
-	_ = os.Remove(legacyDir) // succeeds only when the dir is now empty
+	_ = os.Remove(legacyDir) // succeeds only once the dir is empty
 }
 
-// migrateLegacyDefsIfDomain runs the pre-v5.4.1 migration ONLY when the write
-// that triggered it went to the domain's own defs folder.
-//
-// The legacy folder holds the WHOLE domain's definitions. Migrating it into an
-// item's named repository (#204) because that one item happened to back up first
-// moves every other item's definition somewhere Discover does not look, and then
-// deletes the source folder. One backup of one item was enough to do it.
+// migrateLegacyDefsIfDomain runs the pre-v5.4.1 migration only when the write
+// that triggered it went to the domain's own defs folder. The legacy folder
+// holds the whole domain's definitions, and migrating it into the named
+// repository of whichever item backed up first would move every other item's
+// definition somewhere Discover does not look, then delete the source folder.
 //
 // A named function rather than an `if` at each call site, so the rule has one
 // home and a test can reach it.
@@ -8771,11 +8546,10 @@ func migrateLegacyDefsIfDomain(dir, domainDir, legacyDir string) {
 }
 
 // writeDefToStorage encrypts the definition with the APP_KEY-derived key and
-// writes it to <defsDir>/<name>.def (0644 — readable by the off-server sync tool
-// that copies the backup share; the contents are always encrypted). The env vars
-// inside the definition are sensitive, so the file is always encrypted regardless
-// of the restic encryption setting. aliases go in as the definition's link
-// records.
+// writes it to <defsDir>/<name>.def at 0644, so the off-server sync tool that
+// copies the backup share can read it. The env vars inside are sensitive, so
+// the file is always encrypted, whatever the restic encryption setting.
+// aliases go in as the definition's link records.
 func (s *Service) writeDefToStorage(settings store.Settings, name, itemRepo string, defJSON []byte, aliases []store.Alias) error {
 	fn, err := defFileName(name)
 	if err != nil {
@@ -8796,11 +8570,11 @@ func (s *Service) writeDefToStorage(settings store.Settings, name, itemRepo stri
 	case itemRepo != "" && !restic.IsRemoteRepo(itemRepo):
 		dir = defsDirFor(itemRepo)
 	case restic.IsRemoteRepo(itemRepo):
-		// Said out loud, once per backup. A filesystem sidecar has nowhere to live
-		// beside a bucket, so this item's recreate definition exists only on THIS
-		// box. Somebody treating a cloud repository as their whole disaster-recovery
-		// story loses it with the box, and nothing used to mention that. The
-		// /config backup carries every definition and remains the real answer.
+		// Logged once per backup: a filesystem sidecar has nowhere to live
+		// beside a bucket, so this item's recreate definition exists only on
+		// this box. Someone treating a cloud repository as their whole
+		// disaster-recovery plan would lose it with the box. The /config backup
+		// carries every definition.
 		log.Printf("api: %q is on a remote repository, so its recreate definition is mirrored only on this box; the /config backup is what carries it off site", name) //nolint:gosec // G706: name is %q-quoted
 	}
 	// A section whose own folder is remote has no folder to mirror into at all.
@@ -8818,13 +8592,8 @@ func (s *Service) writeDefToStorage(settings store.Settings, name, itemRepo stri
 		return fmt.Errorf("write definition: %w", err)
 	}
 	// Move any pre-v5.4.1 defs from the old sibling dir into the repo and remove
-	// the old dir once empty (best-effort; a good backup never fails over this).
-	//
-	// ONLY when this write went to the domain's own defs dir. The legacy folder
-	// holds the WHOLE domain's definitions, so migrating it into a named
-	// repository because one item happens to live there moves every other item's
-	// definition somewhere Discover does not look, and then deletes the source
-	// folder. One backup of one item was enough to do it.
+	// the old dir once empty, best-effort. Only from the domain's own defs dir,
+	// see migrateLegacyDefsIfDomain.
 	if legacy, lErr := s.legacyDefsDir(settings); lErr == nil {
 		migrateLegacyDefsIfDomain(dir, domainDir, legacy)
 	}
@@ -8841,18 +8610,18 @@ func defFileName(name string) (string, error) {
 	return name + ".def", nil
 }
 
-// Discover rebuilds BombVault's target list from the backup storage — used after
-// a fresh install / loss of /config. It lists the containers repo's snapshots
-// (tagged container:<name>), reads + decrypts each container's mirrored
-// definition, and upserts a target so the container can be restored. The result
-// counts the containers discovered. Containers whose definition is missing or
-// undecryptable are skipped (logged).
+// Discover rebuilds BombVault's target list from the backup storage after a
+// fresh install or the loss of /config. It lists the containers repo's
+// snapshots (tagged container:<name>), reads and decrypts each container's
+// mirrored definition, and upserts a target so the container can be restored.
+// The result counts the containers discovered. Containers whose definition is
+// missing or undecryptable are skipped and logged.
 //
-// dryRun makes it READ-ONLY: it opens the repo and decrypts the definitions
-// (proving the repo is reachable and the APP_KEY is correct) and returns the
-// same count, but writes NO targets. The Recovery tab's readability probe uses
-// this so merely checking "is my backup readable?" never resurrects orphan
-// entries; only the explicit "Discover backups" action rebuilds targets (#44).
+// dryRun makes it read-only: it opens the repo and decrypts the definitions,
+// proving the repo is reachable and the APP_KEY is correct, and returns the
+// same count but writes no targets. The Recovery tab's readability probe uses
+// it, so checking whether a backup is readable never resurrects orphan
+// entries. Only the explicit "Discover backups" action rebuilds targets.
 func (s *Service) Discover(ctx context.Context, dryRun bool) (DiscoverResult, error) {
 	settings, err := s.store.GetSettings()
 	if err != nil {
@@ -8860,13 +8629,13 @@ func (s *Service) Discover(ctx context.Context, dryRun bool) (DiscoverResult, er
 	}
 	// The distinct container names from the container:<name> and dbdump:<name>
 	// tags, across every repository this domain writes to, each with the named
-	// repository (#204) it was found in. A stack member whose data sits under
-	// the compose working directory has no volume backup at all, so its dumps
-	// are the only evidence that it exists. A not-yet-created repo yields
-	// nothing. A read failure comes back as readErr together with whatever the
-	// named repositories yielded, so an install whose domain repository is
-	// unreadable is still rebuilt as far as it can be; the Recovery wizard
-	// classifies on that error.
+	// repository it was found in. A stack member whose data sits under the
+	// compose working directory has no volume backup at all, so its dumps are
+	// the only evidence that it exists. A not-yet-created repo yields nothing. A
+	// read failure comes back as readErr together with whatever the named
+	// repositories yielded, so an install whose domain repository is unreadable
+	// is still rebuilt as far as it can be. The Recovery wizard classifies on
+	// that error.
 	names, formerNames, skipped, directRows, readErr := s.discoverNamesAcrossRepos(ctx, settings, "containers", "container:", dbDumpIdentityPrefix)
 	findings, fErr := s.directFindings("containers", directRows)
 	if fErr != nil {
@@ -9156,12 +8925,11 @@ func validFormerName(domain, name string) bool {
 	return validResourceName(name)
 }
 
-// vmDefsDir returns the directory INSIDE the vms repo (repo/vm-def) where the
-// encrypted VM definitions are mirrored for disaster recovery — a sibling-free
-// layout so the backup root stays clean and a repo-folder copy is self-contained.
-// The dir is "vm-def" (not "def") so that even if the operator points the
-// containers and vms repos at the SAME folder, a same-named container and VM never
-// collide (mirrors the old bombvault-defs / bombvault-vm-defs distinction).
+// vmDefsDir returns the directory inside the vms repo (repo/vm-def) where the
+// encrypted VM definitions are mirrored for disaster recovery, so the backup
+// root stays clean and a copy of the repo folder is self-contained. It is
+// "vm-def", not "def", so a container and a VM of the same name never
+// collide even when the operator points both repos at the same folder.
 func (s *Service) vmDefsDir(settings store.Settings) (string, error) {
 	repo, err := s.vmsRepoPath(settings)
 	if err != nil {
@@ -9193,7 +8961,7 @@ func (s *Service) writeVMDefToStorage(settings store.Settings, name, itemRepo st
 	if err != nil {
 		return err
 	}
-	// Beside the snapshots - see writeDefToStorage.
+	// Beside the snapshots, as in writeDefToStorage.
 	domainDir, err := s.vmDefsDir(settings)
 	if err != nil {
 		return err
@@ -9220,37 +8988,37 @@ func (s *Service) writeVMDefToStorage(settings store.Settings, name, itemRepo st
 	if err := writeDef(dir, fn, enc); err != nil {
 		return fmt.Errorf("write vm definition: %w", err)
 	}
-	// Only from the domain's own dir - see writeDefToStorage for what the
-	// unconditional version did to a whole domain's definitions.
+	// Only from the domain's own dir, see migrateLegacyDefsIfDomain.
 	if legacy, lErr := s.legacyVMDefsDir(settings); lErr == nil {
 		migrateLegacyDefsIfDomain(dir, domainDir, legacy)
 	}
 	return nil
 }
 
-// DiscoverVMs rebuilds the VM target list from backup storage — the VM
-// counterpart of Discover, used after a fresh install / database loss so a VM
-// that was deleted from the host (or whose target is gone) becomes restorable
-// again. It lists the vms repo's snapshots (tagged vm:<name>), reads + decrypts
-// each VM's mirrored definition, and upserts a target. VMs whose definition is
-// missing (backed up before mirroring existed) or undecryptable are skipped.
-// The result counts the VMs discovered. dryRun makes it read-only: it opens the
-// repo and decrypts the definitions to prove readability and the APP_KEY, and
-// returns the same count, but writes no targets. The Recovery readability probe
-// uses this so it never resurrects orphan VM entries (#44).
-// A name that another VM's stored definition records as a former name is
-// linked to that VM, and rebuilt beside the link only when a later VM has been
-// backed up under it; see foldFormerNames.
+// DiscoverVMs rebuilds the VM target list from backup storage, the VM
+// counterpart of Discover. After a fresh install or a lost database it makes
+// a VM restorable again, even one deleted from the host or whose target is
+// gone. It lists the vms repo's snapshots (tagged vm:<name>), reads and
+// decrypts each VM's mirrored definition, and upserts a target. VMs whose
+// definition is missing (backed up before mirroring existed) or undecryptable
+// are skipped. The result counts the VMs discovered.
+//
+// dryRun makes it read-only: it opens the repo and decrypts the definitions
+// to prove readability and the APP_KEY, and returns the same count but
+// writes no targets, so the Recovery readability probe never resurrects
+// orphan VM entries. A name that another VM's stored definition records as a
+// former name is linked to that VM, and rebuilt beside the link only when a
+// later VM has been backed up under it, see foldFormerNames.
 func (s *Service) DiscoverVMs(ctx context.Context, dryRun bool) (DiscoverResult, error) {
 	settings, err := s.store.GetSettings()
 	if err != nil {
 		return DiscoverResult{}, fmt.Errorf("read settings: %w", err)
 	}
-	// Every repository this domain writes to (#204), with the one each name was
-	// found in; a not-yet-created repo yields nothing. A read failure comes back
-	// as readErr together with whatever the named repositories yielded, so an
+	// Every repository this domain writes to, with the one each name was found
+	// in. A not-yet-created repo yields nothing. A read failure comes back as
+	// readErr together with whatever the named repositories yielded, so an
 	// install whose domain repository is unreadable is still rebuilt as far as
-	// it can be; the Recovery wizard classifies on that error.
+	// it can be. The Recovery wizard classifies on that error.
 	names, formerNames, skipped, directRows, readErr := s.discoverNamesAcrossRepos(ctx, settings, "vms", "vm:")
 	findings, fErr := s.directFindings("vms", directRows)
 	if fErr != nil {
@@ -9382,11 +9150,11 @@ type containerRestorePlan struct {
 	targetID     string
 	snapshotID   string
 	recreateOnly bool
-	appdataPaths []string            // restored per-path back to origin, in SNAPSHOT-path form (nil = recreate-only)
+	appdataPaths []string            // restored per path back to origin, in snapshot-path form (nil = recreate-only)
 	restoreDirs  []backup.RestoreDir // cross-pool remap: Subtree->Target; empty = in-place via appdataPaths
-	// skippedPaths carries stored paths that had no mapping in the chosen
-	// snapshot (RESTORE-01): they are skipped individually — scrubbed log +
-	// orchestrator run-record note — never a global abort.
+	// skippedPaths are stored paths with no mapping in the chosen snapshot. Each
+	// is skipped on its own, with a scrubbed log line and a note on the run
+	// record, never a global abort.
 	skippedPaths []string
 	// leftOut are the host paths of folders the snapshot holds that the restore
 	// does not write, see foldersBeyondSelection.
@@ -9415,21 +9183,21 @@ func (s *Service) Restore(ctx context.Context, name, snapshotID string, confirm 
 }
 
 // repoRef identifies an already-resolved restic repository together with the
-// mode (encryption + backend credentials) needed to open it. The
-// settings-driven paths build one via repoFor/ModeFor; a caller restoring from
-// a repo that is NOT in Settings (e.g. another BombVault instance's repo) can
-// build its own ref and reuse the same preparation logic.
+// mode (encryption and backend credentials) needed to open it. The
+// settings-driven paths build one through repoFor and ModeFor, and a caller
+// restoring from a repo that is not in Settings (another BombVault
+// instance's, say) can build its own and reuse the same preparation.
 type repoRef struct {
 	repo string
 	mode restic.Mode
 }
 
 // prepareRestore resolves the settings-configured containers repo (local or
-// off-site) and delegates to prepareRestoreIn. The request guards run here
-// FIRST — before the settings/repo resolution — so an unconfirmed or malformed
-// request keeps failing with its own error (the sentinel, the name error, the
-// snapshot-id error) rather than a resolution error; prepareRestoreIn
-// re-validates them (defense-in-depth for non-settings callers).
+// off-site) and delegates to prepareRestoreIn. The request guards run first,
+// before the settings and repo resolution, so an unconfirmed or malformed
+// request fails with its own error (the sentinel, the name error, the
+// snapshot-id error) rather than a resolution error. prepareRestoreIn checks
+// them again for callers that do not come through Settings.
 func (s *Service) prepareRestore(ctx context.Context, name, snapshotID string, confirm bool, source string) (containerRestorePlan, error) {
 	// Guard confirmation before touching the store/docker so an unconfirmed
 	// restore surfaces the sentinel (and never errors on a missing target first).
@@ -9453,12 +9221,12 @@ func (s *Service) prepareRestore(ctx context.Context, name, snapshotID string, c
 	return s.prepareRestoreIn(ctx, repoRef{repo: repo, mode: s.repoModeFor(settings, "containers", source, repo)}, name, snapshotID, confirm)
 }
 
-// prepareRestoreIn performs ALL of a container restore's validation and
-// resolution synchronously against an explicit repository — confirmation,
-// name/snapshot-id guards, snapshot ownership, path containment and the
-// recreate-recipe lookup — so a bad request fails immediately with a clear
-// error, BEFORE anything long-running (or destructive) starts. The returned
-// plan is everything executeRestore needs.
+// prepareRestoreIn does all of a container restore's validation and
+// resolution synchronously against an explicit repository (confirmation,
+// name and snapshot-id guards, snapshot ownership, path containment and the
+// recreate-recipe lookup), so a bad request fails at once with a clear error,
+// before anything long-running or destructive starts. The returned plan is
+// everything executeRestore needs.
 func (s *Service) prepareRestoreIn(ctx context.Context, ref repoRef, name, snapshotID string, confirm bool) (containerRestorePlan, error) {
 	if !confirm {
 		return containerRestorePlan{}, backup.ErrNotConfirmed
@@ -9570,28 +9338,25 @@ func (s *Service) prepareRestoreForTarget(ctx context.Context, ref repoRef, name
 		if err := s.refuseLinkOutOfMount(tg.AppdataPaths); err != nil {
 			return containerRestorePlan{}, err
 		}
-		// RESTORE-01: map the stored selection onto THIS snapshot's recorded Paths
-		// (longest-prefix) BEFORE anything destructive. The stored list is the
-		// selection as of the LATEST backup; the chosen snapshot may be an older
-		// one whose Paths hold a different shape. Replaying the stored list
-		// verbatim used to fail the restore mid-loop at the adapter — AFTER this
-		// function's caller had already stopped and removed the container. All
-		// failure resolution happens here, in the synchronous prepare phase: the
-		// orchestrator only ever receives a list it has checked.
+		// Map the stored selection onto this snapshot's recorded Paths (longest
+		// prefix) before anything destructive. The stored list is the selection
+		// as of the latest backup, and the chosen snapshot may be an older one
+		// with a different shape. Replayed verbatim, the stored list would fail
+		// the restore at the adapter after the caller had already stopped and
+		// removed the container, so all failure resolution happens here in the
+		// prepare phase and the orchestrator only receives a checked list.
 		chosen := chosenSnapshot(snaps, snapshotID)
 		snapshotImage = taggedImage(chosen.Tags)
 		recorded := s.restoreRootsOf(*chosen)
 		mapped, skipped, narrowed := mapRestorePaths(tg.AppdataPaths, recorded)
-		// A pass-2 result is a stored path that only an ANCESTOR of it was
-		// recorded for. That proves it lies under a backed-up root; it does NOT
-		// prove it is in the snapshot. The branch may have been carved out by a
-		// --exclude when the backup ran, or the folder may not have existed yet.
-		// Either way the selector misses, and the miss would land after the
-		// container was stopped and removed, which is the one thing this whole
-		// mapping exists to prevent. So they are checked against the snapshot's
-		// real tree, here, before anything destructive - and a path that is not
-		// in it becomes an ordinary per-path skip, never a widening back to the
-		// ancestor (that was the data-loss shape).
+		// A pass-2 result is a stored path that only an ancestor of it was
+		// recorded for. That proves it lies under a backed-up root, not that it
+		// is in the snapshot: a --exclude may have carved the branch out, or
+		// the folder may not have existed yet. The miss would then land after
+		// the container was stopped and removed, so these paths are checked
+		// against the snapshot's real tree here, before anything destructive.
+		// One that is missing becomes an ordinary per-path skip, never a
+		// widening back to the ancestor, which can lose data.
 		if len(narrowed) > 0 {
 			present, lsErr := s.pathsPresentInSnapshot(ctx, ref.repo, snapshotID, ref.mode, narrowed)
 			if lsErr != nil {
@@ -9614,26 +9379,19 @@ func (s *Service) prepareRestoreForTarget(ctx context.Context, ref repoRef, name
 		mapped = append(mapped, broughtBack...)
 		leftOut = kept
 		if len(skipped) > 0 {
-			// Per-path skip (D-14): an orphan stored path is never fatal. The
-			// reason is scrubbed (paths → [path] FIRST, house order) and the
-			// skips flow to the run record via RestoreDeps.SkippedPaths below.
+			// An orphan stored path is never fatal. The log line is scrubbed
+			// (paths become [path] first) and the skips reach the run record
+			// through RestoreDeps.SkippedPaths below.
 			log.Printf("api: restore: %d stored path(s) absent from snapshot %s, skipping: %s", len(skipped), snapshotID, scrubSecrets(strings.Join(skipped, ", "))) //nolint:gosec // G706: paths scrubbed to [path] before the formatter sees them
 		}
-		// Same defense-in-depth as the stored list above, now over the mapped
-		// selectors. Pass 1 still takes them from the snapshot's recorded Paths
-		// (repo metadata), a different and lower-trust source than the DB row
-		// the loop above validated (phase 01 code review, WR-01). Within cleans
-		// both sides, so a raw uncleaned metadata string (or a ".."-bearing
-		// crafted one) is judged on its cleaned form.
-		//
-		// It used to be the last line of defence against pass 2 as well, which
-		// mapped a stored path to its recorded ANCESTOR and could therefore hand
-		// back the mount root itself - refused here, fail-closed, so the restore
-		// was refused outright rather than silently widened. Pass 2 now maps a
-		// stored path to ITSELF, so it can no longer produce a selector above the
-		// stored list and this loop never catches anything on that route. It
-		// stays for pass 1 and for the crafted-metadata case, which are what it
-		// was always about.
+		// The same defense-in-depth as for the stored list above, over the
+		// mapped selectors. Pass 1 takes them from the snapshot's recorded
+		// Paths, repo metadata that is a lower-trust source than the DB row the
+		// loop above validated. Within cleans both sides, so a raw metadata
+		// string, or a crafted one carrying "..", is judged on its cleaned
+		// form. Pass 2 maps a stored path to itself and cannot produce a
+		// selector above the stored list, so this loop is there for pass 1 and
+		// crafted metadata.
 		for _, q := range mapped {
 			if !paths.Within(s.cfg.HostMountRoot, q) {
 				log.Printf("api: restore: mapped path %q escapes mount root", q) //nolint:gosec // G706: %q-quoted
@@ -9645,17 +9403,18 @@ func (s *Service) prepareRestoreForTarget(ctx context.Context, ref repoRef, name
 		}
 		appdataForRestore = mapped
 		planSkipped = skipped
-		// Cross-instance / cross-pool remap (destBase set: foreign restore, #123/#125).
-		// A foreign recipe carries the SOURCE host's absolute appdata paths; if this
-		// host lacks that pool the in-place write would land in an unmounted dir under
-		// the host mount (the array/RAM rootfs), silently writing appdata to the wrong
-		// place or bricking the host (#122 class for containers). Instead restore every
-		// appdata path's CONTENTS into its container-relative place under destBase on
-		// THIS host (containerAppdataRemap — a multi-bind container keeps the folder its
-		// binds share), GUARD those destination dirs, and point the recreated binds +
-		// template there. A standard container whose appdata already lives under
-		// destBase remaps to the same path (a no-op). destBase == "" is the
-		// same-instance in-place restore, unchanged.
+		// Cross-instance or cross-pool remap (destBase set by a foreign
+		// restore). A foreign recipe carries the source host's absolute appdata
+		// paths. If this host lacks that pool, an in-place write would land in
+		// an unmounted dir under the host mount (the array or the RAM rootfs),
+		// writing appdata to the wrong place or bricking the host. Instead each
+		// appdata path's contents go to its container-relative place under
+		// destBase on this host (containerAppdataRemap, where a multi-bind
+		// container keeps the folder its binds share), those destination dirs
+		// are guarded, and the recreated binds and template point there. A
+		// standard container whose appdata already lives under destBase remaps
+		// to the same path, and destBase == "" is the same-instance in-place
+		// restore.
 		if destBase != "" {
 			if !paths.Within(s.cfg.HostMountRoot, destBase) {
 				return containerRestorePlan{}, errors.New("restore destination is outside the host mount")
@@ -9668,15 +9427,16 @@ func (s *Service) prepareRestoreForTarget(ctx context.Context, ref repoRef, name
 			if err := s.refuseLinkOutOfMount(destDirs); err != nil {
 				return containerRestorePlan{}, err
 			}
-			// Host-brick guard on the DESTINATION dirs (not the source), BEFORE
-			// executeRestore's destructive Stop/Remove: prove each target is on a real
-			// mounted pool so a cross-pool restore can never fill the RAM rootfs.
+			// Host-brick guard on the destination dirs, not the source, before
+			// executeRestore's destructive Stop and Remove: each target must
+			// sit on a real mounted pool so a cross-pool restore can never fill
+			// the RAM rootfs.
 			if err := s.guardContainerRestoreDestination(ctx, ref, snapshotID, destDirs); err != nil {
 				return containerRestorePlan{}, err
 			}
-			// Overwrite guard: a target that is NOT this container's own source path and
-			// already holds data is likely a DIFFERENT container's appdata — refuse
-			// unless the caller explicitly confirmed the overwrite.
+			// Overwrite guard: a target that is not this container's own source
+			// path and already holds data is likely another container's
+			// appdata, so refuse unless the caller confirmed the overwrite.
 			if !overwrite {
 				for _, d := range restoreDirs {
 					if d.Target != d.Subtree && s.dirNonEmptyFn()(d.Target) {
@@ -9715,10 +9475,10 @@ func (s *Service) prepareRestoreForTarget(ctx context.Context, ref repoRef, name
 	}
 	in.HostConfig = s.namespacesByName(ctx, name, in.HostConfig)
 
-	// Cross-pool remap: point the recreated container's binds + flashed template at
-	// the appdata's new location. ONLY appdata binds are rewritten (exact host-path
-	// match); docker.sock, /etc/localtime, /dev/dri and every non-appdata bind are
-	// left verbatim (they carry no backed-up data). See #125.
+	// Cross-pool remap: point the recreated container's binds and flashed
+	// template at the appdata's new location. Only appdata binds are rewritten
+	// (exact host-path match). docker.sock, /etc/localtime, /dev/dri and every
+	// other bind stay as they are, since they carry no backed-up data.
 	if len(bindRemap) > 0 {
 		volumes := in.HostConfig.VolumeBinds()
 		bindRemap = s.remapSourceBinds(volumes, restoreDirs, bindRemap)
@@ -9751,26 +9511,24 @@ func (s *Service) prepareRestoreForTarget(ctx context.Context, ref repoRef, name
 // restore described by an already-validated plan, publishing "container:<name>"
 // progress. The orchestrator records the run (kindRestore) itself.
 func (s *Service) executeRestore(ctx context.Context, name string, plan containerRestorePlan, leaveStopped bool) error {
-	// Hold the domain repo lock for the whole restic/docker phase, INCLUDING the
-	// destination pre-create below. The scheduler calls Backup/BackupVM directly
-	// and bypasses the batchActive single-flight guard BY DESIGN — the domain
-	// lock is the one layer scheduled jobs do respect — so without it a
-	// detached multi-hour restore could overlap a scheduled backup of the same
-	// domain in both directions.
+	// Hold the domain repo lock for the whole restic and docker phase, including
+	// the destination pre-create below. The scheduler calls Backup and BackupVM
+	// directly and bypasses the batchActive guard by design, and the domain lock
+	// is the one layer scheduled jobs respect. Without it a detached multi-hour
+	// restore could overlap a scheduled backup of the same domain in either
+	// direction.
 	unlock := s.lockDomainFor("containers", "restore")
 	defer unlock()
-	// Pre-create every remapped destination readable (0o755), same convention as
-	// the file-set/to-path restores (see EnsureDirReadable). restic's own
-	// restorer creates a fresh subtree TARGET at 0o700 and never revisits that
-	// root directory's own metadata (only its restored CONTENTS get the
-	// snapshot's ownership/mode) — on the cross-pool remap's brand-new
-	// destination dirs that leaves them root:root/0700, unreadable to whatever
-	// UID the container actually runs as. Pre-creating here means restic's own
-	// MkdirAll finds the dir already present and leaves the mode alone. In-place
-	// restores (empty RestoreDirs, or a Target that already existed before this
-	// restore) are an inexpensive no-op: EnsureDirReadable only heals mode, never
-	// touches ownership; the numeric owner:group is restored separately below,
-	// after a successful restore, by healRestoreDirOwnership (see #125).
+	// Pre-create every remapped destination readable (0o755), as the file-set
+	// and to-path restores do (see EnsureDirReadable). restic's restorer
+	// creates a fresh subtree target at 0o700 and never revisits that root
+	// directory's own metadata. Only its restored contents get the snapshot's
+	// ownership and mode, so a brand-new cross-pool destination would stay
+	// root:root 0700, unreadable to the UID the container runs as. Pre-created,
+	// restic's MkdirAll finds the dir present and leaves the mode alone. For an
+	// in-place restore this is a cheap no-op. EnsureDirReadable heals only the
+	// mode, and healRestoreDirOwnership restores the numeric owner and group
+	// after a successful restore.
 	for _, rd := range plan.restoreDirs {
 		if err := paths.EnsureDirReadable(rd.Target); err != nil {
 			return fmt.Errorf("restore: prepare destination %q: %w", s.toHostPath(rd.Target), err)
@@ -9790,7 +9548,7 @@ func (s *Service) executeRestore(ctx context.Context, name string, plan containe
 		SnapshotID:        plan.snapshotID,
 		AppdataPaths:      plan.appdataPaths, // restored per-path back to origin, snapshot-path form (nil = recreate-only)
 		RestoreDirs:       plan.restoreDirs,  // cross-pool remap (foreign restore); empty = in-place
-		SkippedPaths:      plan.skippedPaths, // RESTORE-01: unmapped stored paths → run-record note, never an abort
+		SkippedPaths:      plan.skippedPaths, // unmapped stored paths become a run-record note, never an abort
 		Notes:             plan.notes,
 		TemplateXML:       plan.templateXML,
 		FlashTemplatesDir: s.cfg.FlashTemplatesDir,
@@ -9825,9 +9583,9 @@ func (s *Service) executeRestore(ctx context.Context, name string, plan containe
 	return rerr
 }
 
-// imageARestoreLeaves is the image the container's tag points at now when the
-// restore is about to take it back to the older one it was backed up with,
-// empty when the restore keeps the image the tag names.
+// imageARestoreLeaves is the image the container's tag currently points at
+// when the restore is about to take it back to the older one it was backed
+// up with, empty when the restore keeps the image the tag names.
 func (s *Service) imageARestoreLeaves(ctx context.Context, in model.Inspect) string {
 	ref, backedUp := cmp.Or(in.Config.Image, in.Image), in.Image
 	if backedUp == "" || backedUp == ref {
@@ -9844,14 +9602,14 @@ func (s *Service) imageARestoreLeaves(ctx context.Context, in model.Inspect) str
 }
 
 // healRestoreDirOwnership best-effort restores each remapped restore
-// directory's own root to the owner and mode it had in the snapshot. restic's
-// restorer creates a fresh subtree TARGET itself but never re-applies that
-// root directory's own metadata (only its restored CONTENTS get the
-// snapshot's ownership/mode — see the EnsureDirReadable call above, which only
-// fixes readability, not ownership). Read-then-heal, never fatal: the restore
-// already succeeded by the time this runs, so a failure here (repo busy, a
-// stale snapshot layout, an unexpected filesystem) must not turn a completed
-// restore into a reported failure — it is logged and the next dir is tried.
+// directory's root to the owner and mode it had in the snapshot. restic's
+// restorer creates a fresh subtree target itself but never re-applies that
+// root directory's metadata. Only its restored contents get the snapshot's
+// ownership and mode, and the EnsureDirReadable call above fixes readability
+// only. The restore has already succeeded when this runs, so a failure here
+// (repo busy, a stale snapshot layout, an unexpected filesystem) is logged
+// and the next dir is tried rather than turning a completed restore into a
+// reported failure.
 func (s *Service) healRestoreDirOwnership(ctx context.Context, repo, snapshotID string, mode restic.Mode, dirs []backup.RestoreDir) {
 	for _, rd := range dirs {
 		entries, err := s.engine.LsPath(ctx, repo, snapshotID, rd.Subtree, mode)
@@ -9884,13 +9642,12 @@ func (s *Service) healRestoreDirOwnership(ctx context.Context, repo, snapshotID 
 }
 
 // restoreTimeout is the hard cap on every detached restore goroutine
-// (StartRestore/StartRestoreVM/StartRestoreFiles/StartRestoreToPath/
-// StartRestoreStack). Aborting a restore mid-flight is DESTRUCTIVE — the
-// container has already been removed and the appdata is partially written — so
-// unlike the configurable backup cap (backupHardCap, default 48h) this one is
-// deliberately generous: it exists only so a truly wedged restic can't hold the
-// single-flight guard (and the domain lock) forever, never to bound a
-// legitimate huge restore.
+// (StartRestore, StartRestoreVM, StartRestoreFiles, StartRestoreToPath,
+// StartRestoreStack). Aborting a restore mid-flight is destructive, since the
+// container is already removed and the appdata partly written, so unlike the
+// configurable backup cap (backupHardCap) it is generous. It only keeps a
+// wedged restic from holding the single-flight guard and the domain lock
+// forever, and never bounds a legitimate huge restore.
 const restoreTimeout = 48 * time.Hour
 
 // registerCancel records the CancelFunc of a running restore under its progress
@@ -9926,17 +9683,17 @@ func (s *Service) CancelRun(key string) bool {
 	return ok
 }
 
-// StartRestore launches an in-place container restore in a background goroutine
-// and returns immediately, mirroring StartBackup. This is the robust path for
-// long restores: the work runs ON THE SERVER, detached from the request, so a
-// multi-hour restore can't be killed by the browser/proxy dropping the idle
-// HTTP connection (which cancels the request context and aborted restic
-// mid-restore). ALL validation runs synchronously first, so a bad request still
-// fails immediately with a clear error and no goroutine is started.
+// StartRestore runs an in-place container restore in a background goroutine
+// and returns immediately, like StartBackup. The work runs on the server,
+// detached from the request, so the browser or a proxy dropping the idle
+// HTTP connection, which cancels the request context, can't kill a
+// multi-hour restore. All validation runs synchronously first, so a bad
+// request still fails at once with a clear error and no goroutine is started.
 //
-// It shares batchActive with the backup starters so a restore can never run
-// concurrently with a backup or another restore (they contend on repo locks and
-// container stop/start). Returns (false, nil) when one is already running.
+// It shares batchActive with the backup starters so a restore never runs
+// alongside a backup or another restore (they contend on repo locks and
+// container stop and start). It returns (false, nil) when one is already
+// running.
 //
 // opts.WithoutRuntime recreates the container without its GPU request and
 // runtime, the retry the restore panel offers when this host lacks them.
@@ -10021,11 +9778,11 @@ func (c ContainerSnapshotTimes) DumpOnly() bool {
 }
 
 // LatestContainerBackupTimes returns, per container name, the unix time of the
-// newest backup that name owns, under each identity a container has: its files
-// snapshots and its database dumps. A card's date is read from here rather
-// than from the run history, so it agrees with the list of backups under it:
-// an entry rebuilt by Discover has no run at all (#44), and a run stays with
-// the entry while a backup stays with the name it was written under.
+// newest backup that name owns, under each identity a container has: its
+// files snapshots and its database dumps. A card's date is read from here
+// rather than from the run history, so it agrees with the list of backups
+// under it: an entry rebuilt by Discover has no run at all, and a run stays
+// with the entry while a backup stays with the name it was written under.
 func (s *Service) LatestContainerBackupTimes(ctx context.Context) (map[string]ContainerSnapshotTimes, backupCounts, error) {
 	// When the targets cannot be read nothing folds, and each old name keeps
 	// its own date.
@@ -10055,9 +9812,9 @@ func (s *Service) LatestContainerBackupTimes(ctx context.Context) (map[string]Co
 }
 
 // LatestFileSetBackupTimes is LatestContainerBackupTimes for the folder sets.
-// A set's name is fixed once it has backups, so no former name folds into it;
-// backups left under a name no set carries any more come back as their own set
-// through Discover.
+// A set's name is fixed once it has backups, so no former name folds into it.
+// Backups under a name no set carries come back as their own set through
+// Discover.
 func (s *Service) LatestFileSetBackupTimes(ctx context.Context) (map[string]int64, backupCounts, error) {
 	return s.latestBackupTimes(ctx, "files", "fileset", "fileset:", nil)
 }
@@ -10112,17 +9869,14 @@ func (s *Service) eachBackupTime(ctx context.Context, domain, aliasDomain string
 	if err != nil {
 		return nil, fmt.Errorf("read settings: %w", err)
 	}
-	// EVERY repository this domain's containers write to, not just the domain's
-	// own (#204). A container pointed at a named repository keeps its snapshots
-	// there, so reading only the domain repo would tell the dashboard it has
-	// never been backed up - the most alarming thing a backup tool can say, and
-	// wrong.
-	// The skip list is deliberately ignored here: this is the read-only overview
-	// the helper was written for, a repository it cannot open simply has no times
-	// to contribute, and the loop below already logs one it cannot read. Every
-	// caller that CHANGES something reports its skips; the two that do not are
-	// this one and repoSharedWithAnotherDomain, which asks a yes/no question and
-	// answers "shared" when it cannot tell.
+	// Every repository this domain's containers write to, not only the domain's
+	// own: a container pointed at a named repository keeps its snapshots there,
+	// and reading the domain repo alone would tell the dashboard it was never
+	// backed up. The skip list is ignored because this is a read-only overview:
+	// a repository it cannot open has no times to contribute, and the loop below
+	// logs one it cannot read. Every caller that changes something reports its
+	// skips. The two that don't are this one and repoSharedWithAnotherDomain,
+	// which answers "shared" when it cannot tell.
 	repos, _, err := s.domainReposInUse(settings, domain)
 	if err != nil {
 		return nil, err
@@ -10178,25 +9932,19 @@ func (s *Service) eachBackupTime(ctx context.Context, domain, aliasDomain string
 	return counts, nil
 }
 
-// domainReposForOp is domainRepoSource for an operation that has to reach ALL of
-// a domain's data rather than one repository: check, unlock, prune, and finding
-// the repository a given snapshot lives in.
+// domainReposForOp is domainRepoSource for an operation that has to reach all
+// of a domain's data rather than one repository: check, unlock, prune, and
+// finding the repository a given snapshot lives in. The domain's own repository
+// alone would verify a repository the item's data is not in, leave a stuck lock
+// where it is, never reclaim the space retention freed, and report "no matching
+// ID" for a snapshot the list beside it shows.
 //
-// Before named repositories (#204) those were the same thing, and every one of
-// these operations still resolved the domain's own repository alone. That turns
-// each of them into its own kind of lie: a green integrity check over a
-// repository the item's data is not in, an unlock that leaves the stuck lock
-// where it is, a prune that never reclaims the space the retention freed, and a
-// delete button that reports "no matching ID" for a snapshot the list beside it
-// is showing.
-//
-// An OFF-SITE source keeps answering with exactly one repository: an off-site
-// copy is configured per domain, and a per-item override says nothing about it.
+// An off-site source answers with exactly one repository: an off-site copy is
+// configured per domain, and a per-item override says nothing about it.
 //
 // The third return value lists the repositories that belong to this domain and
-// could NOT be included. A caller must report them (skippedError); covering
-// three repositories out of four and calling it success is the failure this
-// helper's callers were built to end, not one to reproduce.
+// could not be included. A caller must report them (skippedError), so that
+// covering three repositories out of four never reads as success.
 func (s *Service) domainReposForOp(domain, source string) (store.Settings, []domainRepoRef, []repoSkip, error) {
 	settings, err := s.store.GetSettings()
 	if err != nil {
@@ -10219,24 +9967,18 @@ func (s *Service) domainReposForOp(domain, source string) (store.Settings, []dom
 }
 
 // domainReposInUse returns every repository a domain's items actually write to:
-// the domain's own when it has one, plus each distinct named repository (#204)
-// one of its items points at. Order is deterministic - the domain repo first,
-// then the named ones in the order Settings lists them - so a caller that stops
-// at the first hit prefers the domain repo.
+// the domain's own when it has one, plus each distinct named repository one of
+// its items points at. The domain repository comes first, then the named ones
+// in the order Settings lists them, so a caller that stops at the first hit
+// prefers the domain repository.
 //
-// A named repository that is switched off or no longer resolves is SKIPPED here
-// rather than failing the call, but it is REPORTED: every skip comes back in the
-// second return value, and an operation that covers less of a domain than the
-// domain has must say so rather than report success over the remainder.
-//
-// That reporting is not decoration. This helper began as the backing for a
-// read-only overview, where a quiet skip was harmless and its doc comment said
-// so, pointing at itemRepoPath as the place a broken override gets noticed. Then
-// it acquired callers that never reach itemRepoPath - verify, prune, unlock, the
-// restorability drill, snapshot delete, discovery and off-site replication - and
-// the quiet skip turned into five different ways of printing a green tick about
-// a repository nobody opened. A switched-off repository is the ordinary case
-// here: the interface invites exactly that when a share dies.
+// A named repository that is switched off or does not resolve is skipped rather
+// than failing the call, and every skip comes back in the second return value.
+// Verify, prune, unlock, the restorability drill, snapshot delete and off-site
+// replication never reach itemRepoPath, so this is where they learn that they
+// covered less of the domain than it has. A switched-off repository is the
+// ordinary case here, since that is what the interface offers when a share
+// dies.
 func (s *Service) domainReposInUse(settings store.Settings, domain string) ([]domainRepoRef, []repoSkip, error) {
 	own, err := s.ownRepoFor(settings, domain)
 	if err != nil {
@@ -10248,9 +9990,8 @@ func (s *Service) domainReposInUse(settings store.Settings, domain string) ([]do
 	}
 	var skipped []repoSkip
 	ids := map[string]bool{}
-	// A store read that fails is itself a skip: the answer is no longer "the
-	// domain has one repository", it is "I could not find out", and those two
-	// must not look the same to the caller.
+	// A store read that fails is itself a skip: "I could not find out" must not
+	// look like "the domain has one repository" to the caller.
 	switch domain {
 	case "containers":
 		tgs, tErr := s.store.ListTargets()
@@ -10361,25 +10102,15 @@ func snapshotInDomain(sn restic.Snapshot, prefixes []string) bool {
 	return false
 }
 
-// domainRepoRef is ONE repository of a domain together with WHAT it is.
-//
-// It exists because the code it replaces answered that question by slice
-// POSITION - "index 0 is the domain's own repository" - while callers reshaped
-// the slice. A filter that dropped a never-created repository from the head
-// therefore promoted a NAMED repository into the place that means "the domain's
-// own", and the off-site copy stopped narrowing to this domain's snapshots. One
-// fix broke another fix from the same commit, and neither line was wrong on its
-// own; the coupling was.
-//
-// Carrying the identity removes the possibility. Reshaping a list can no longer
-// change what an element means, so every "is this the domain's own" question is
-// answered by the element itself and not by where it sits.
+// domainRepoRef is one repository of a domain together with what it is. Callers
+// reshape and filter these lists, so whether an element is the domain's own
+// repository is carried by the element and never inferred from its position.
 type domainRepoRef struct {
-	// Loc is the RESOLVED location, the string restic is handed.
+	// Loc is the resolved location, the string restic is handed.
 	Loc string
 	// Own marks the domain's own repository (Settings.<Domain>Path).
 	Own bool
-	// Named is the named repository's row (#204). Zero value when Own.
+	// Named is the named repository's row. Zero value when Own.
 	Named store.OffsiteTarget
 	// CountOnly marks a source no item is copied from. It is listed, so a
 	// target's keep-policy knows its items still exist here, and never copied.
@@ -10394,8 +10125,8 @@ func namedRef(loc string, row store.OffsiteTarget) domainRepoRef {
 }
 
 // refFor builds a reference for a location whose identity the caller does not
-// already know - the post-backup replication hook, which is handed whatever
-// repository the item it just backed up happens to use.
+// already know, such as the post-backup replication hook, which is handed
+// whatever repository the item it just backed up uses.
 func (s *Service) refFor(settings store.Settings, domain, loc string) domainRepoRef {
 	if named, ok := s.namedRepoForLocation(loc); ok {
 		return namedRef(loc, named)
@@ -10409,29 +10140,22 @@ func (s *Service) refFor(settings store.Settings, domain, loc string) domainRepo
 		return ownRef(loc)
 	}
 	// Neither the domain's own nor a known named row: an off-site destination or
-	// a location resolved from a source string. Not Own, and no named row - which
-	// is exactly what the consumers need to know.
+	// a location resolved from a source string.
 	return domainRepoRef{Loc: loc}
 }
 
-// repoModeFor builds the restic mode for ONE repository, choosing the builder by
-// SOURCE. Every operation that has already resolved WHICH repository it is about
-// to open uses it: the maintenance ones (verify, unlock, prune, drill, snapshot
+// repoModeFor builds the restic mode for one repository, choosing the builder
+// by source. Every operation that has already resolved which repository it
+// opens uses it, the maintenance ones (verify, unlock, prune, drill, snapshot
 // delete) and the readers (snapshot lists, file listings, diffs, restore plans)
-// alike.
+// alike, so a named row's credentials, storage class and bandwidth caps apply
+// to reading an archive back as much as to writing it.
 //
-// An OFF-SITE location is described by its own target row - its credential set,
-// its storage class, its caps - and offsiteModeForTarget is the builder that
-// reads it. primaryModeFor describes a domain's PRIMARY repository, so applying
-// it to an off-site copy authenticates somebody else's bucket with the primary's
-// keys and imposes the primary's bandwidth caps on a link they were never set
-// for.
-//
-// The readers were the other half of the same mistake, in the other direction:
-// they built the DOMAIN's mode after resolving an ITEM's named repository, so a
-// named row's credentials, storage class and bandwidth caps were applied by the
-// writer and by nothing that reads back. The archive was written and could not
-// be opened again from the interface.
+// An off-site location is described by its own target row, which
+// offsiteModeForTarget reads. primaryModeFor describes a domain's primary
+// repository, and applied to an off-site copy it would authenticate another
+// bucket with the primary's keys and impose the primary's bandwidth caps on a
+// link they were never set for.
 func (s *Service) repoModeFor(settings store.Settings, domain, source, repo string) restic.Mode {
 	if isOffsiteSource(source) {
 		if t, err := s.offsiteTargetForSource(settings, domain, source); err == nil {
@@ -10442,39 +10166,28 @@ func (s *Service) repoModeFor(settings store.Settings, domain, source, repo stri
 	return s.primaryModeFor(settings, domain, repo)
 }
 
-// repoSkip names one repository an operation could NOT cover, and why, so the
+// repoSkip names one repository an operation could not cover, and why, so the
 // operation can say it covered less than the whole domain instead of reporting
 // success over what was left.
 type repoSkip struct {
 	Name   string
 	Reason string
-	// Note marks a skip the operator cannot act on: a deliberate, permanent
-	// consequence of how the instance is configured rather than something that
-	// went wrong. It is still REPORTED - skipNames carries it into the answer -
-	// but skippedError leaves it out, so it never becomes the operation's error.
-	//
-	// The distinction exists because the error is the failure channel: it stamps
-	// the run row red and fires a "FAILED" notification. A shared named
-	// repository that can only ever get the stale-lock clear is true, worth
-	// saying, and unchangeable, so delivering it that way condemned a supported
-	// configuration to report failure every night and taught the operator to
-	// ignore the one message that would have mattered.
+	// Note marks a skip the operator cannot act on: a permanent consequence of
+	// how the instance is configured rather than something that went wrong.
+	// skipNames still reports it, but skippedError leaves it out, because the
+	// error stamps the run row red and fires a failure notification, and a
+	// supported configuration would otherwise report failure every night.
 	Note bool
-	// Unreachable marks a skip where this box could not OPEN the repository at
+	// Unreachable marks a skip where this box could not open the repository at
 	// all, so nothing here can say whether its contents still exist.
 	//
-	// A third field rather than a second use of Note, because "should this fail
-	// the operation" and "could this repository's data be gone" are different
-	// questions and the answers come apart. A repository the operator switched
-	// off is a failure for an operation that was asked to cover the whole domain
-	// (its items are not being backed up), and it is NOT unreachable: it sits
-	// right there with its data intact.
-	//
-	// Exactly one consumer asks: the off-site retention gate, which must not age
-	// a destination that may be the last copy of something. Keying that gate on
-	// "did anything fail" instead condemned a domain with one switched-off
-	// repository to never have its off-site destination aged again, on an install
-	// where the post-backup hook is the only replication there is.
+	// It is separate from Note because "should this fail the operation" and
+	// "could this data be gone" have different answers. A repository the operator
+	// switched off fails an operation asked to cover the whole domain, since its
+	// items are not being backed up, yet it is not unreachable: its data sits
+	// there intact. The off-site retention gate asks this question, as it must
+	// not age a destination that may hold the last copy of something, and keying
+	// it on any failure would stop it for good over one switched-off repository.
 	Unreachable bool
 	// Ref is the repository the skip is about, when there is one, so a pass that
 	// reads the placement later can tell whether anything is copied from it.
@@ -10482,8 +10195,8 @@ type repoSkip struct {
 }
 
 // skipNames renders a skip list for a JSON response: the repository's own name
-// and why it could not be covered, in one readable line each. Never a location -
-// a path would be redacted on the way out and means nothing to a reader anyway.
+// and why it could not be covered, in one readable line each. Never a location,
+// since a path would be redacted on the way out and means nothing to a reader.
 func skipNames(skipped []repoSkip) []string {
 	if len(skipped) == 0 {
 		return nil
@@ -10496,32 +10209,26 @@ func skipNames(skipped []repoSkip) []string {
 }
 
 // actionableSkips drops the Notes and keeps the skips that say something went
-// wrong - the ones an operator can do something about, and the only ones that
-// may fail an operation, colour a pill or hold back a destructive maintenance
-// step. Every consumer of a skip list that decides rather than displays goes
-// through here, so "deliberate, permanent and correct" means the same thing in
-// all of them.
+// wrong, the only ones that may fail an operation, colour a pill or hold back a
+// destructive maintenance step. Every consumer of a skip list that decides
+// rather than displays goes through here, so they all agree on what counts.
 func actionableSkips(skipped []repoSkip) []repoSkip {
 	out := make([]repoSkip, 0, len(skipped))
 	for _, s := range skipped {
 		if s.Note {
-			continue // reported, but not a failure - see repoSkip.Note
+			continue // reported, but not a failure: see repoSkip.Note
 		}
 		out = append(out, s)
 	}
 	return out
 }
 
-// unreachableSkips keeps the skips where this box could not OPEN the repository,
-// so nothing it saw can say whether that repository's contents still exist.
-//
-// The off-site retention gate is the one consumer, and it needs this question
-// rather than actionableSkips'. The two come apart on exactly the case that
-// matters: a repository the operator switched off IS a failure for an operation
-// asked to cover the whole domain, and is NOT unreachable - it is sitting there
-// with its data, so aging the off-site destination cannot leave its items
-// without a copy. Keying the gate on the wrong one of the two stopped a domain's
-// off-site retention for good over a deliberate, first-class setting.
+// unreachableSkips keeps the skips where this box could not open the
+// repository, so nothing it saw can say whether that repository's contents
+// still exist. The off-site retention gate uses it rather than actionableSkips:
+// a repository the operator switched off fails a whole-domain operation, but
+// its data is still there, so aging the off-site destination cannot leave its
+// items without a copy.
 func unreachableSkips(skipped []repoSkip) []repoSkip {
 	out := make([]repoSkip, 0, len(skipped))
 	for _, s := range skipped {
@@ -10532,13 +10239,11 @@ func unreachableSkips(skipped []repoSkip) []repoSkip {
 	return out
 }
 
-// skippedError turns a skip list into the error an operation returns AFTER doing
-// what it could. The work is not abandoned - checking three repositories out of
-// four is better than checking none - but the outcome is not a success either,
-// and a run record that says "success" about a domain half of whose data was
-// never opened is the exact failure this whole review round was about.
+// skippedError turns a skip list into the error an operation returns after
+// doing what it could. Checking three repositories out of four beats checking
+// none, but a run record must not call that a success.
 //
-// `what` is a NOUN PHRASE naming the operation ("this prune", "this unlock"),
+// `what` is a noun phrase naming the operation ("this prune", "this unlock"),
 // because it is the subject of the sentence below.
 func skippedError(what string, skipped []repoSkip) error {
 	real := actionableSkips(skipped)
@@ -10570,13 +10275,10 @@ func retentionPausedNote(tags []string) string {
 	return "done, except: deleting old backups is paused for " + strings.Join(tags, ", ")
 }
 
-// nothingCoveredError is skippedError's counterpart for the case where the
-// operation covered NOTHING: a separate sentence rather than the same one with a
-// different subject, because "covered only part" is false there and the
-// all-missing branch used to reach it with a whole sentence as its subject
-// ("no backups to verify yet covered only part of this domain: …"). That is the
-// message a single-repository domain whose repository went away is most likely
-// to see, so it is the one worth getting right.
+// nothingCoveredError is skippedError's counterpart for an operation that
+// covered nothing. It says so in a sentence of its own, because "covered only
+// part" would be false there, and a single-repository domain whose repository
+// went away is the most likely one to see it.
 func nothingCoveredError(skipped []repoSkip) error {
 	real := actionableSkips(skipped)
 	if len(real) == 0 {
@@ -10592,53 +10294,32 @@ func nothingCoveredError(skipped []repoSkip) error {
 // discoverNamesAcrossRepos collects the item names a domain's snapshots carry
 // (from any of tagPrefixes, e.g. "container:") across every repository the
 // domain writes to, and remembers which repository each name was found in: the
-// value is the named repository's id (#204), or "" for the domain's own. An
-// item with more than one identity is one name, and the newest snapshot of any
-// of them decides where it belongs.
+// value is the named repository's id, or "" for the domain's own. An item with
+// more than one identity is one name, and the newest snapshot of any of them
+// decides where it belongs.
 //
-// Discover is the path back from a lost /config: it rebuilds items out of the
-// snapshots that still exist. Reading only the domain repository made an item
-// pointed at a named repository unrecoverable - its backups were sitting there
-// intact and nothing would ever look at them again. Carrying the id back is the
-// other half: a rediscovered item put back on the domain repository would write
-// its next backup somewhere else and show an empty history.
-//
-// A NAMED repository that cannot be listed is skipped rather than failing the
-// whole discovery. The domain's OWN listing failure is returned as an error,
-// and that asymmetry is deliberate: a wrong APP_KEY, an unmounted share or a
-// corrupt repository all surface there, and the Recovery wizard classifies on
-// exactly that error to decide between "nothing found" and "this box cannot
-// open its own repository". Folding it into the skip list made the wizard show
-// a yellow "not reachable" pill with no message on the one screen an operator
-// reaches on their worst day.
+// Discover is the path back from a lost /config, and it needs the id: an item
+// put back on the domain repository instead of its named one would write its
+// next backup somewhere else and show an empty history.
 //
 // The repository list is built here rather than taken from domainReposInUse,
-// and that is the whole point. domainReposInUse answers "which repositories do
-// this domain's items point at", derived from the item rows - the very rows
-// discovery exists to REBUILD. After the /config loss this function is for, the
-// item tables are empty, so that answer is "only the domain's own" and every
-// named repository drops out of the one pass that was supposed to find them.
-// The same hole opens without any loss: remove the last item using a repository
-// and it stops being searched, so the item can never be discovered back.
+// which derives it from the item rows that discovery exists to rebuild. After a
+// /config loss those rows are empty, and a repository whose last item was
+// removed would never be searched again, so every enabled named repository is
+// searched, in use or not.
 //
-// So: every ENABLED named repository is searched, in use or not.
+// A named repository that cannot be listed is skipped. The domain's own listing
+// failure is returned as an error, because the Recovery wizard classifies on it
+// to tell "nothing found" from "this box cannot open its own repository": a
+// wrong APP_KEY, an unmounted share or a corrupt repository. The named
+// repositories are searched first, so that error ends the pass only after they
+// have been read.
 //
-// Which repository a name is attributed to is decided by the NEWEST snapshot
-// carrying it, not by "a named repository wins". That rule cost a data-loss
-// finding: register a retired containers folder as a named repository so one
-// item can still read it, and every container whose old snapshots are in there
-// was re-homed onto it - whereupon its next backup's retention forgot and
-// pruned the archive under the domain keep-policy, while its real history in
-// the domain repository was orphaned. The newest snapshot is the only evidence
-// available here about where an item is currently sent, and it is evidence
-// rather than a preference.
-//
-// The named repositories are searched before the domain's own for that reason:
-// if the domain's own repository failed first, the pass would abort before
-// ever reaching the named repositories this function exists to search. Doing
-// them first means an error on the domain's own only ends the pass after
-// everything else has already been searched, and that error still reaches the
-// caller who classifies on it.
+// The newest snapshot carrying a name decides its repository, since it is the
+// only evidence here of where the item is currently sent. If a named repository
+// always won, a retired containers folder registered so one item can still read
+// it would claim every container with old snapshots in it, and their next
+// backups' retention would prune that archive under the domain keep-policy.
 //
 // The second result maps a discovered name to the formerly: names on its own
 // snapshots, so Discover can name each one no stored definition records as a
@@ -10650,9 +10331,10 @@ func (s *Service) discoverNamesAcrossRepos(ctx context.Context, settings store.S
 	if err != nil {
 		return nil, nil, nil, nil, err
 	}
-	// Every enabled named repository that resolves somewhere else FIRST, then the
-	// domain's own last: the domain's listing failure ends the pass, so putting it
-	// last means the named repositories have already been searched when it does.
+	// Every enabled named repository that resolves somewhere else first, then the
+	// domain's own last: the domain's listing failure ends the pass, so putting
+	// it last means the named repositories have already been searched when it
+	// does.
 	var refs []domainRepoRef
 	var skipped []repoSkip
 	var direct []store.OffsiteTarget
@@ -10663,12 +10345,11 @@ func (s *Service) discoverNamesAcrossRepos(ctx context.Context, settings store.S
 	}
 	for _, n := range named {
 		if !n.Enabled {
-			// A Note: switching a repository off is a first-class, deliberate state,
-			// not something that went wrong. It is still SAID - after a /config loss
-			// the operator has every reason to know which repositories were left out
-			// of the search - but it must not colour the readability pill or fail the
-			// pass, or retiring one share leaves Recovery permanently amber and
-			// swallows the confirmation toast behind it.
+			// A Note rather than a failure, as switching a repository off is a normal
+			// state. After a /config loss the operator wants to know which
+			// repositories were left out of the search, but it must not colour the
+			// readability pill or fail the pass, or retiring one share would leave
+			// Recovery amber for good and hide the confirmation toast behind it.
 			skipped = append(skipped, repoSkip{Name: scrubSafeName(n.Name), Reason: "switched off", Note: true})
 			continue
 		}
@@ -10706,20 +10387,18 @@ func (s *Service) discoverNamesAcrossRepos(ctx context.Context, settings store.S
 	}
 	for _, ref := range refs {
 		if localRepoMissing(ref.Loc) {
-			// Same three-way split the other two repository loops make: a location
-			// that was never a repository holds nothing and is dropped silently, one
-			// that WAS a working repository and is now unreachable is the single most
-			// important thing this pass can report, and "could not tell" goes to the
-			// reported side.
+			// The same three-way split the other two repository loops make: a
+			// location that was never a repository holds nothing and is dropped
+			// silently, one that was a working repository and is unreachable is the
+			// most important thing this pass can report, and "could not tell" goes to
+			// the reported side.
 			//
-			// For the domain's OWN repository the first two are not a skip but the END
-			// of the pass, exactly like the listing failure below. This branch fires
-			// BEFORE listSnapshots, so it used to leave the caller with err == nil - and
-			// the whole attribution gate in Discover keys on that error. "The listing
-			// errored" and "the repository was never opened" are two different facts,
-			// and only one of them produced the error; an unmounted share takes this
-			// path, not the one below, so the newest-wins comparison was decided
-			// without the repository most items are in and the result LATCHED.
+			// For the domain's own repository the two reported cases end the pass
+			// with an error, like the listing failure below. An unmounted share takes
+			// this path before listSnapshots is called, and the attribution gate in
+			// Discover keys on that error, so without it the newest-wins comparison
+			// would be decided without the repository most items are in, and the
+			// result would stick.
 			est := s.repoEstablishmentOf(ref.Loc)
 			if ref.Own && (est == repoWasEstablished || est == repoEstablishmentUnknown) {
 				reason := "it was there before and is not reachable now"
@@ -10740,22 +10419,19 @@ func (s *Service) discoverNamesAcrossRepos(ctx context.Context, settings store.S
 			case repoEstablishmentUnknown:
 				skipped = append(skipped, repoSkip{Name: s.refName(ref), Reason: "it is not reachable now, and whether it ever held backups could not be read", Unreachable: true})
 			case repoNeverEstablished:
-				// Never created. For a NAMED repository that is silence, as before.
+				// Never created. For a named repository that is silence.
 				//
-				// For the domain's OWN it is a NOTE, and deliberately not an error. The
-				// install this feature exists for - every item on a named repository -
-				// never creates the domain repository at all, so ending the pass here
-				// would break exactly the configuration issue #204 added, and the sixth
-				// round already paid for that mistake once in offsiteReplicationSources.
+				// For the domain's own it is a Note, not an error. An install with
+				// every item on a named repository never creates the domain repository
+				// at all, so ending the pass here would break exactly that
+				// configuration.
 				//
-				// The honest limit, stated because the next editor will ask: after a
-				// /config loss the established marker is gone with the database, so a
-				// repository that really does exist on an unmounted share answers
-				// "never" here too. That one combination - configuration lost AND share
-				// unmounted AND a named repository holding older snapshots of the same
-				// item - is the residue this branch cannot separate. It is named rather
-				// than silent for that reason, so the wizard shows it before anybody
-				// trusts the result, and it is a Note rather than a skip because an
+				// After a /config loss the established marker is gone with the
+				// database, so a repository on an unmounted share answers "never" here
+				// too. That combination (configuration lost, share unmounted, and a
+				// named repository holding older snapshots of the same item) is what
+				// this branch cannot separate. The Note names it so the wizard shows it
+				// before anybody trusts the result, and it is not a skip because an
 				// all-named install would otherwise report a permanent fault.
 				if ref.Own {
 					skipped = append(skipped, repoSkip{
@@ -10770,18 +10446,15 @@ func (s *Service) discoverNamesAcrossRepos(ctx context.Context, settings store.S
 		mode := s.primaryModeFor(settings, domain, ref.Loc)
 		snaps, sErr := s.listSnapshots(ctx, ref.Loc, mode)
 		if sErr != nil {
-			// The domain's OWN failure ends the pass. This is the error the Recovery
-			// wizard classifies on - a wrong APP_KEY, an unmounted share, a corrupt
-			// repository - and turning it into a skip nobody reads replaced a red
-			// "the APP_KEY differs from when this repo was first created" panel with
-			// a silent "0 found".
+			// The domain's own failure ends the pass. This is the error the Recovery
+			// wizard classifies on (a wrong APP_KEY, an unmounted share, a corrupt
+			// repository), and as a skip it would turn the wizard's red APP_KEY panel
+			// into a silent "0 found".
 			//
-			// It ends the pass WITH what the pass already has. The named
-			// repositories are searched first and are already in `best` when this
-			// fires, and throwing them away turns "rebuilt three of five items, and
-			// here is why the rest are missing" into "rebuilt nothing". A caller
-			// that only wants the error still gets it; a caller that can use a
-			// partial rebuild now has the choice.
+			// It ends the pass with what the pass already has. The named repositories
+			// are searched first and are already in `best`, so the caller gets the
+			// error and can still rebuild three of five items and say why the rest
+			// are missing.
 			if ref.Own {
 				log.Printf("api: discover %s: could not read the domain's own repository: %v", domain, scrubError(sErr)) //nolint:gosec // G706: domain is a fixed literal and the error scrubbed
 				skipped = append(skipped, repoSkip{Name: s.refName(ref), Reason: scrubError(sErr), Unreachable: true})
@@ -10833,24 +10506,19 @@ func (s *Service) discoverNamesAcrossRepos(ctx context.Context, settings store.S
 				}
 				prev, seen := best[rest]
 				if seen && prev.id != id && prev.when != 0 && when != 0 {
-					// Logged at the DECISION, naming both repositories: "it is in two
-					// places" without saying which two is not something anybody can act
-					// on. It still fires once per pair of differing snapshots rather
-					// than once per name, which is the honest bound - the decision is
-					// re-made whenever a newer snapshot turns up in the other place.
+					// Logged at the decision, naming both repositories, since "it is in
+					// two places" without saying which two cannot be acted on. It fires
+					// once per pair of differing snapshots rather than once per name,
+					// because the decision is made again whenever a newer snapshot turns
+					// up in the other place.
 					log.Printf("api: discover %s: %q has backups in both %s and %s; taking the one with the newest snapshot", domain, rest, refNames[prev.id], refNames[id]) //nolint:gosec // G706: domain is a fixed literal, the name is %q-quoted and the repository names are shortened
 				}
-				// Strictly newer WINS, and on a TIE the domain's own repository keeps
+				// Strictly newer wins, and on a tie the domain's own repository keeps
 				// the name. The tie is real: a repository duplicated by `restic copy`
 				// or a plain folder copy carries identical snapshot times, and the
-				// paths differ so sameRepoLocation does not catch it.
-				//
-				// The domain's own is the safe answer there, and it used to be the
-				// answer by accident - refs led with it, and the first ref seen kept
-				// a name on an equal timestamp. Searching the named repositories
-				// first (so the domain's own listing failure can end the pass without
-				// costing their results) silently flipped that default to whichever
-				// named repository happened to be listed first. Now it is stated.
+				// paths differ so sameRepoLocation does not catch it. The named
+				// repositories are searched first, so without this rule the tie would
+				// go to whichever of them was listed first.
 				ownWinsTie := seen && when == prev.when && ref.Own && prev.id != ""
 				if !seen || when > prev.when || ownWinsTie {
 					best[rest] = candidate{id: id, when: when}
@@ -10884,50 +10552,37 @@ func formerlyOut(formerly map[string]map[string]bool) map[string][]string {
 }
 
 // offsiteReplicationSources returns the repositories a domain's off-site
-// replication copies FROM: the domain's own, whether it is local or remote,
-// plus every LOCAL named repository (#204) its items point at.
+// replication copies from: the domain's own, whether it is local or remote,
+// plus every local named repository its items point at.
 //
-// A REMOTE NAMED repository is deliberately left out, for two reasons that
-// happen to agree:
+// A remote named repository is left out, for two reasons:
 //
-//   - It is already off site. Pointing a VM straight at b2:bucket/cold is what
-//     issue #204 asked for; copying that bucket into a second cloud is a
+//   - It is already off site, and copying that bucket into a second cloud is a
 //     transfer bill nobody asked for.
-//   - restic copy often cannot express it. One process carries ONE set of
-//     backend credentials (restic.Mode.Env), used for the destination; only the
-//     repository password has a --from- counterpart. A named repository can
-//     carry its OWN credential set, so it may be a different account or
+//   - restic copy often cannot express it. One process carries one set of
+//     backend credentials (restic.Mode.Env), used for the destination, and only
+//     the repository password has a --from- counterpart. A named repository can
+//     carry its own credential set, so it may be a different account or
 //     provider, and then one of the two would be authenticated wrongly.
 //
-// The domain's OWN remote repository is a different case and stays in. The
-// difference is not that the credentials are guaranteed to match - they are not,
-// and the comment here used to claim they were "by construction", which is
-// false: primaryModeFor applies the primary-remote row's OWN CredsRef (#182) and
-// offsiteModeForTarget the destination row's, and those are independent store
-// fields. The difference is that this is the shape the feature is FOR, described
-// in docs/offsite-recovery.md: an s3 primary replicated into a second bucket of
-// the same account, which is the only way such an install gets a second copy at
-// all. When the two rows do name different credential sets the copy is attempted
-// and fails loudly with an authentication error, night after night, and nothing
-// is written or deleted - a loud failure on a misconfiguration, not a silent
-// exclusion of the only source there is.
+// The domain's own remote repository stays in, although its credentials need
+// not match: primaryModeFor applies the primary-remote row's CredsRef and
+// offsiteModeForTarget the destination row's, and those are independent fields.
+// An s3 primary replicated into a second bucket of the same account is the
+// shape docs/offsite-recovery.md describes and the only way such an install
+// gets a second copy, and leaving it out would give a domain with a remote
+// primary and no local named repository, flash and config among them, nothing
+// to copy. When the credential sets differ, the copy fails with an
+// authentication error every night and nothing is written or deleted.
 //
-// Excluding it emptied the source list for every domain with a remote primary
-// and no local named repository - flash and config by construction, since they
-// have no named repositories - so the nightly pass reported a failure without
-// attempting anything.
+// A local repository is the easy case: a share on the box is as exposed as
+// anything else on it, and reading it needs no credentials.
 //
-// A LOCAL repository is the easy case: a share on the box is exactly as exposed
-// as anything else on it, it needs the off-site copy just as much, and reading
-// it needs no credentials at all.
-//
-// A source that does not EXIST is dropped here rather than attempted. The
-// domain's own repository leads the list and, in the configuration this feature
-// exists for - every item on a named repository - it is never created at all:
-// each backup only ever EnsureRepo's the item's own resolved location. `restic
-// copy` has to open its source to enumerate snapshots, so leading with a
-// repository that is not there failed the whole pass and the named repositories
-// behind it were never attempted.
+// A source that does not exist is dropped rather than attempted. With every
+// item on a named repository the domain's own repository is never created,
+// since each backup only creates the item's own resolved location, and `restic
+// copy` has to open its source, so a missing first source would fail the pass
+// before the named repositories behind it.
 func (s *Service) offsiteReplicationSources(settings store.Settings, domain string) ([]domainRepoRef, []repoSkip) {
 	repos, skipped, err := s.domainReposInUse(settings, domain)
 	if err != nil || len(repos) == 0 {
@@ -10947,54 +10602,29 @@ func (s *Service) offsiteReplicationSources(settings store.Settings, domain stri
 	namedCandidate := slices.ContainsFunc(repos, func(r domainRepoRef) bool { return !r.Own })
 	out := make([]domainRepoRef, 0, len(repos))
 	for _, r := range repos {
-		// A remote NAMED repository is left out. The domain's own is NOT, however
-		// remote it is, and the difference is not editorial.
-		//
-		// One restic process carries ONE set of backend credentials and copy
-		// spends them on the DESTINATION; only the password has a --from-
-		// counterpart. A NAMED repository can carry a credential set of its own
-		// (CredsRef), and it is offered to every domain, so excluding it costs
-		// nothing this domain was ever going to replicate anyway - it is already
-		// off site. A domain's OWN remote primary is the configuration
-		// docs/offsite-recovery.md describes, an s3 primary replicated to a second
-		// bucket of the same account, and it is the only second copy such an
-		// install can get; it can ALSO carry its own CredsRef, in which case the
-		// copy fails to authenticate and says so every night. Attempted and loud
-		// beats excluded and silent, which is what the alternative was.
-		//
-		// This was briefly widened to "any remote source", on the argument that
-		// the reason belongs to the location rather than to whose repository it
-		// is. The argument is wrong: the reason belongs to the CREDENTIALS, and
-		// those follow ownership. The widening left a domain with a remote primary
-		// and no local named repository with no sources at all, so every whole
-		// domain replication returned an error without attempting a copy, nightly,
-		// while the post-backup hook still copied the same repository - the two
-		// halves answering one question differently, which is precisely what they
-		// were made to share a helper to avoid.
+		// A remote named repository is left out and the domain's own is kept,
+		// however remote it is, because the reason is the credentials, and they
+		// follow ownership (see offsiteReplicationSources). alreadyOffSite is
+		// shared with the post-backup hook so the two always agree.
 		if alreadyOffSite(r) {
-			// LOGGED, not skipped. A skip becomes the operation's error, and the
-			// error becomes a red run row and a "replication FAILED" notification.
-			// This exclusion is deliberate, permanent and correct: nothing the
-			// operator can do makes b2: stop being remote, so reporting it as an
-			// incomplete pass condemns a supported configuration to fail forever
-			// over a repository that was never meant to be copied.
+			// Logged, not skipped. A skip becomes the operation's error, a red run
+			// row and a failure notification, and nothing the operator can do makes
+			// b2: stop being remote, so a supported configuration would fail forever
+			// over a repository that is never meant to be copied.
 			log.Printf("api: offsite %s: named repository %s is remote and is already off site; not copied again", domain, scrubRepoLocation(r.Loc)) //nolint:gosec // G706: domain is a fixed literal, the location has any embedded credential redacted
 			continue
 		}
 		out = append(out, r)
 	}
-	// A repository that was NEVER CREATED holds nothing and is dropped silently.
-	// A repository that WAS created and is now gone is reported. Those are
-	// different facts and this used to treat them as one, which produced the
-	// worst kind of pair: in an all-named install the domain's own repository
-	// does not exist at all (each backup only ever creates the item's own
-	// location), so reporting it failed the nightly run forever; and an
-	// unmounted share holding real backups was dropped without a word, so the
-	// run reported success while those items had no off-site copy at all.
+	// A repository that was never created holds nothing and is dropped silently.
+	// One that was created and is gone is reported. In an all-named install the
+	// domain's own repository does not exist at all (each backup only creates the
+	// item's own location), so reporting it would fail the nightly run forever,
+	// while dropping an unmounted share that holds real backups would report
+	// success with no off-site copy made.
 	//
-	// markRepoEstablished/repoEstablished is the existing record of "this
-	// location was a working repository once" - the same distinction issue #55
-	// needed for the not-mounted guard.
+	// markRepoEstablished and repoEstablished record that a location was a
+	// working repository once, the same record the not-mounted guard uses.
 	present := make([]domainRepoRef, 0, len(out))
 	for _, r := range out {
 		if !localRepoMissing(r.Loc) {
@@ -11027,17 +10657,15 @@ func (s *Service) offsiteReplicationSources(settings store.Settings, domain stri
 }
 
 // refAppendOnly reports whether this repository is flagged append-only, and
-// under WHICH toggle, asked of the REFERENCE.
+// under which toggle, asked of the reference.
 //
-// It answers the same question as primaryAppendOnly and must keep answering it
-// the same way: the reference already carries the named row, so this saves the
-// store read, and that is the only difference. When the two drifted apart - the
-// reference consulted the row, primaryIsImmutable short-circuited on any local
-// path - the toggle was honoured by exactly one of the six gates that read it,
-// and the other five repacked a repository the screen promised was protected.
+// It must answer exactly as primaryAppendOnly does. The reference already
+// carries the named row, so this only saves the store read, and if the two
+// disagreed, some of the gates that read the toggle would repack a repository
+// the screen promises is protected.
 //
-// The flag rather than a bool, because the refusal has to name the card the
-// toggle actually lives on, and there are three different cards.
+// It returns the flag rather than a bool because the refusal has to name the
+// card the toggle lives on, and there are three different cards.
 func (s *Service) refAppendOnly(domain string, r domainRepoRef) appendOnlyFlag {
 	if !r.Own && r.Named.ID != "" {
 		if r.Named.Enabled && r.Named.Immutable {
@@ -11048,8 +10676,8 @@ func (s *Service) refAppendOnly(domain string, r domainRepoRef) appendOnlyFlag {
 	return s.primaryAppendOnly(domain, r.Loc)
 }
 
-// repoSharedWithAnotherDomain reports whether this repository is also written to
-// by a domain other than the given one. Only a NAMED repository can be: a
+// repoSharedWithAnotherDomain reports whether this repository is also written
+// to by a domain other than the given one. Only a named repository can be: a
 // domain's own belongs to it alone.
 func (s *Service) repoSharedWithAnotherDomain(settings store.Settings, domain string, r domainRepoRef) bool {
 	if r.Own || r.Named.ID == "" {
@@ -11061,8 +10689,8 @@ func (s *Service) repoSharedWithAnotherDomain(settings store.Settings, domain st
 		}
 		others, _, err := s.domainReposInUse(settings, d)
 		if err != nil {
-			// Unknown counts as shared: the question is whether it is SAFE to force
-			// a live lock away, and "I could not find out" is not a yes.
+			// Unknown counts as shared: the question is whether it is safe to force a
+			// live lock away, and "I could not find out" is not a yes.
 			return true
 		}
 		for _, o := range others {
@@ -11079,24 +10707,19 @@ func (s *Service) repoSharedWithAnotherDomain(settings store.Settings, domain st
 // A direct repository is copied to every target but its own, read with its own
 // credentials (sourceAccess).
 //
-// ONE predicate, shared by the post-backup hook and the whole-domain pass, and
-// it is shared because they drifted. The hook additionally required a non-empty
-// Named.ID, which looks like the same question and is not: refFor's fallback
-// yields Own=false with no named row when namedRepoForLocation's store read
-// fails, so on a store failure the hook attempted a copy the whole-domain pass
-// had excluded. That copy is harmless - it opens the source with the
-// destination's credentials, fails, and reports the failure - but the two halves
-// answering one question differently is the thing they were given a shared
-// helper to prevent.
+// The post-backup hook and the whole-domain pass share this one predicate so
+// they cannot answer differently. Requiring a non-empty Named.ID instead looks
+// equivalent but is not: refFor yields Own=false with no named row when
+// namedRepoForLocation's store read fails.
 //
-// The reason is the CREDENTIALS, not the location, and credentials follow
-// ownership: see offsiteReplicationSources for why a domain's OWN remote primary
-// stays in.
+// The reason is the credentials, not the location, and credentials follow
+// ownership: see offsiteReplicationSources for why a domain's own remote
+// primary stays in.
 func alreadyOffSite(r domainRepoRef) bool {
 	return r.Named.CompanionOf == "" && !r.Own && restic.IsRemoteRepo(r.Loc)
 }
 
-// refName names a repository for a message: a named repository by its NAME, the
+// refName names a repository for a message: a named repository by its name, the
 // domain's own by a shortened location. A name is what the operator recognises,
 // and unlike a path it survives the error scrubber.
 func (s *Service) refName(r domainRepoRef) string {
@@ -11284,18 +10907,19 @@ func (s *Service) snapshotsOwnedBy(ctx context.Context, repo string, mode restic
 }
 
 // snapshotsForTags is snapshotsForTag for several tags: a snapshot is included
-// if it carries any of them. It applies no ownership rule; snapshotsOwnedBy
+// if it carries any of them. It applies no ownership rule. snapshotsOwnedBy
 // narrows it to what an entry may claim, and retention reads it unfiltered. A
 // missing local repo is "no snapshots yet", not an error, unless the repo was
-// established before (share not mounted, #55). Remote repos skip that local
+// established before and its share is not mounted. Remote repos skip that local
 // check (see localRepoMissing).
 func (s *Service) snapshotsForTags(ctx context.Context, repo string, mode restic.Mode, tags []string) ([]restic.Snapshot, error) {
 	if localRepoMissing(repo) {
-		// #55 vs #120: only surface "not mounted" when the backing store is truly
-		// absent. If the destination IS mounted, this is a fresh/phantom repo on a
-		// healthy disk, so report an empty list (EnsureRepo re-establishes on write).
+		// Only report "not mounted" when the backing store is really absent (#55,
+		// #120). If the destination is mounted, this is a fresh or phantom repo on
+		// a healthy disk, so the list is empty and EnsureRepo establishes the repo
+		// again on write.
 		if s.repoEstablished(repo) && !s.destinationMounted(repo) {
-			return nil, ErrBackupPathNotMounted // #55: backing store not mounted
+			return nil, ErrBackupPathNotMounted
 		}
 		return nil, nil
 	}
@@ -11325,7 +10949,7 @@ func (s *Service) ListSnapshotFiles(ctx context.Context, name, snapshotID, sourc
 	if !backup.ValidSnapshotID(snapshotID) {
 		return nil, backup.ErrInvalidSnapshotID
 	}
-	// Scope to the named container: the snapshot must be one of ITS snapshots, so
+	// Scope to the named container: the snapshot must be one of its snapshots, so
 	// one container's file tree can't be listed through another's route.
 	snaps, err := s.Snapshots(ctx, name, source)
 	if err != nil {
@@ -11352,21 +10976,21 @@ func (s *Service) ListSnapshotFiles(ctx context.Context, name, snapshotID, sourc
 	return s.lsSelfHeal(ctx, repo, snapshotID, s.repoModeFor(settings, "containers", source, repo))
 }
 
-// RestoreContainerFiles restores one or more files/dirs from a container
-// snapshot. With targetSubPath empty the selected paths are written back to their
-// ORIGINAL locations (in-place, restic target "/"); with a non-empty
-// targetSubPath the selection is extracted into an ALTERNATE folder under the host
-// mount (non-destructive, same containment as RestoreContainerToPath). It returns
-// the resolved absolute target folder for the alternate-folder case, or "" for an
+// RestoreContainerFiles restores one or more files or directories from a
+// container snapshot. With targetSubPath empty the selected paths are written
+// back to their original locations (in place, restic target "/"). Otherwise the
+// selection is extracted into an alternate folder under the host mount
+// (non-destructive, same containment as RestoreContainerToPath). It returns the
+// resolved absolute target folder for the alternate-folder case, or "" for an
 // in-place restore.
 //
-// SEC: confirm-gated; the snapshot id passes the strict hex guard
-// (backup.ValidSnapshotID) and must belong to the named container (tag-scoped via
-// Snapshots, like RestoreContainerToPath) so one container's data can't be
-// extracted through another's route; every selected path is path.Cleaned and must
-// sit within the host mount (paths.Within) — defense-in-depth so a restore can
-// never read/write outside the backup mount; and the alternate target is resolved
-// with paths.Resolve and created (EnsureDir) only after containment passes.
+// The request is confirm-gated. The snapshot id must pass the strict hex guard
+// (backup.ValidSnapshotID) and belong to the named container (tag-scoped via
+// Snapshots), so one container's data can't be extracted through another's
+// route. In place, every cleaned path must sit within the host mount
+// (paths.Within), so a restore never writes outside it. The alternate target is
+// resolved with paths.ResolveForWrite and created only after containment
+// passes.
 func (s *Service) RestoreContainerFiles(ctx context.Context, name, source, snapshotID string, filePaths []string, targetSubPath string, confirm bool) (string, error) {
 	plan, err := s.prepareRestoreFiles(ctx, name, source, snapshotID, filePaths, targetSubPath, confirm)
 	if err != nil {
@@ -11390,10 +11014,10 @@ type filesRestorePlan struct {
 	resolved   string   // the resolved alternate folder ("" = in-place)
 }
 
-// prepareRestoreFiles performs ALL of a file-level restore's validation and
-// resolution synchronously (see the SEC notes on RestoreContainerFiles) — so a
-// bad request fails immediately with a clear error — and creates the alternate
-// target folder once containment passes.
+// prepareRestoreFiles performs all of a file-level restore's validation and
+// resolution synchronously (see RestoreContainerFiles), so a bad request fails
+// at once with a clear error, and creates the alternate target folder once
+// containment passes.
 func (s *Service) prepareRestoreFiles(ctx context.Context, name, source, snapshotID string, filePaths []string, targetSubPath string, confirm bool) (filesRestorePlan, error) {
 	if !confirm {
 		return filesRestorePlan{}, backup.ErrNotConfirmed
@@ -11417,7 +11041,7 @@ func (s *Service) prepareRestoreFiles(ctx context.Context, name, source, snapsho
 		cleaned = append(cleaned, path.Clean(p))
 	}
 
-	// Scope to the named container: the snapshot must be one of ITS snapshots
+	// Scope to the named container: the snapshot must be one of its snapshots
 	// (same access-control check as RestoreContainerToPath).
 	snaps, err := s.Snapshots(ctx, name, source)
 	if err != nil {
@@ -11489,14 +11113,12 @@ func (s *Service) prepareRestoreFiles(ctx context.Context, name, source, snapsho
 }
 
 // runRestoreFiles restores each selected path of an already-validated plan.
-// This is intentionally not atomic — restic writes per path — so if one fails
-// mid-batch, the error names how many already went through and which path
-// stopped it, instead of a bare failure that hides that earlier paths were
-// already restored.
+// restic writes per path, so the batch is not atomic, and when one path fails
+// the error names how many already went through and which path stopped it.
 func (s *Service) runRestoreFiles(ctx context.Context, plan filesRestorePlan) error {
 	// Hold the domain repo lock for the restic work: scheduled backups bypass
-	// batchActive by design and the domain lock is the layer they DO respect
-	// (see executeRestore).
+	// batchActive by design, and the domain lock is the layer they respect (see
+	// executeRestore).
 	unlock := s.lockDomainFor("containers", "restore")
 	defer unlock()
 	picked := pickedSteps(plan.paths, plan.resolved == "")
@@ -11512,15 +11134,15 @@ func (s *Service) runRestoreFiles(ctx context.Context, plan filesRestorePlan) er
 }
 
 // StartRestoreFiles launches a file-level restore in a background goroutine and
-// returns immediately (see StartRestore for why). ALL validation runs
-// synchronously (a bad request fails right away, no goroutine); the resolved
-// alternate target folder ("" for in-place) is returned in the ack so the UI
-// can show it. The detached run publishes "container:<name>" progress (phase
-// "restore") and records a run (kind "restore") so the outcome — including the
-// real restic error text — lands in the run history.
+// returns immediately (see StartRestore for why). All validation runs
+// synchronously, so a bad request fails right away without a goroutine, and the
+// resolved alternate target folder ("" for in place) is returned in the ack so
+// the UI can show it. The detached run publishes "container:<name>" progress
+// (phase "restore") and records a run (kind "restore"), so the outcome and the
+// real restic error text land in the run history.
 //
-// Shares batchActive with backups and the other restores; returns
-// ("", false, nil) when one is already running.
+// It shares batchActive with backups and the other restores and returns ("",
+// false, nil) when one is already running.
 func (s *Service) StartRestoreFiles(ctx context.Context, name, source, snapshotID string, filePaths []string, targetSubPath string, confirm bool, opts RestoreOptions) (string, bool, error) {
 	if !s.batchActive.CompareAndSwap(false, true) {
 		return "", false, nil
@@ -11533,12 +11155,9 @@ func (s *Service) StartRestoreFiles(ctx context.Context, name, source, snapshotI
 	bctx := context.WithoutCancel(ctx)
 	rkey := "container:" + name // the exact progBegin key this restore publishes under
 	go func() {
-		// runID is declared here (before recoverOperation is deferred) rather than
-		// with := at its assignment below, so the onPanic closure — which can only
-		// run AFTER that assignment, since a panic before it means beginRestoreRun
-		// never got called and no run needs closing — sees whatever value it holds
-		// at panic time instead of failing to compile (runID would otherwise not
-		// exist yet at this point in the function).
+		// runID is declared before recoverOperation is deferred so the onPanic
+		// closure can see it. A panic before beginRestoreRun leaves it "", and
+		// finishRestoreRun ignores an empty id.
 		var runID string
 		defer s.recoverOperation("restore files: "+name, nil, func(msg string) {
 			s.finishRestoreRun(runID, "", errors.New(msg))
@@ -11612,30 +11231,28 @@ func (s *Service) restoreFilesWithContainerDown(ctx context.Context, name string
 	return false, nil
 }
 
-// beginRestoreRun best-effort records the start of a service-layer restore run
-// (kind "restore") against the container's target row, so the outcome shows up
-// in the run history like the orchestrated in-place restore does. Returns ""
-// when recording is impossible (no target row / store error) — the restore
-// itself must never be blocked by bookkeeping.
+// beginRestoreRun records the start of a service-layer restore run (kind
+// "restore") against the container's target row, so the outcome shows up in the
+// run history like the orchestrated in-place restore does. It returns "" when
+// recording is impossible (no target row, or a store error), because
+// bookkeeping must never block the restore itself.
 func (s *Service) beginRestoreRun(name string) string {
 	tg, err := s.store.GetTargetByContainer(name)
 	if err != nil {
-		log.Printf("api: restore: no target row for %q — outcome won't appear in the run history: %v", name, err) //nolint:gosec // G706: name is %q-quoted
+		log.Printf("api: restore: no target row for %q, so the outcome won't appear in the run history: %v", name, err) //nolint:gosec // G706: name is %q-quoted
 		return ""
 	}
 	return s.beginRestoreRunForTarget(tg.ID)
 }
 
 // beginRestoreRunForTarget is beginRestoreRun for an already-resolved
-// runs.target_id (a container target's ID, or a file set's stable id — the
+// runs.target_id (a container target's ID, or a file set's stable id, since the
 // files domain records its restores against file_sets.id directly), so every
-// per-item domain shares one restore-bookkeeping path. Returns "" when
-// recording fails (store error) — the restore itself must never be blocked by
-// bookkeeping.
+// per-item domain shares one restore-bookkeeping path. It returns "" when
+// recording fails, because bookkeeping must never block the restore itself.
 func (s *Service) beginRestoreRunForTarget(targetID string) string {
-	// No ctx reaches this function — a restore run is never part of a
-	// "Backup Everything" pass's group-stamped children (see runGroupKey's
-	// doc comment), so context.Background() is a genuine no-op here.
+	// A restore run is never part of a "Backup Everything" pass's group-stamped
+	// children (see runGroupKey), so context.Background() loses nothing here.
 	runID, err := runsAdapter{st: s.store, ctx: context.Background()}.Start(targetID, "restore")
 	if err != nil {
 		log.Printf("api: restore: record run start for target %q failed: %v", targetID, err) //nolint:gosec // G706: targetID is %q-quoted
@@ -11651,18 +11268,17 @@ func (s *Service) finishRestoreRun(runID, snapshotID string, rerr error) {
 	if runID == "" {
 		return
 	}
-	// No ctx reaches this function — same as beginRestoreRunForTarget above, a
-	// restore run is never part of a "Backup Everything" pass's group-stamped
-	// children (see runGroupKey's doc comment), so context.Background() is a
-	// genuine no-op in every branch below.
+	// As in beginRestoreRunForTarget, a restore run belongs to no "Backup
+	// Everything" pass, so context.Background() loses nothing in any branch
+	// below.
 	var err error
 	switch {
 	case rerr == nil:
 		err = runsAdapter{st: s.store, ctx: context.Background()}.Finish(runID, "success", backup.Summary{SnapshotID: snapshotID}, "")
 	case errors.Is(rerr, context.Canceled):
-		// A user cancel is an intentional, recorded outcome — NOT a failure: record
-		// it as "cancelled" and fire no failure alert (restores have no failure
-		// notifier today; the terminal progEnd already fired to clear the bar).
+		// A user cancel is an outcome, not a failure: it is recorded as "cancelled"
+		// and fires no failure alert. The terminal progEnd has already cleared the
+		// bar.
 		reason := "cancelled by user"
 		if strings.HasPrefix(rerr.Error(), store.ReasonRestoreFilesHalfDone) {
 			reason = truncateRunErr(rerr)
@@ -11676,35 +11292,33 @@ func (s *Service) finishRestoreRun(runID, snapshotID string, rerr error) {
 	}
 }
 
-// finishRestoreRunWarn closes a restore run as SUCCESS but records warn in the
-// run's error column — used when restic extracted all data yet could not set
-// ownership/metadata on the target (see restic.ErrRestoreMetadataOnly). The run
-// counts as a success everywhere (health, retention gates); the message just tells
-// the operator the original ownership could not be reproduced on the share.
+// finishRestoreRunWarn closes a restore run as a success but records warn in
+// the run's error column, for a restore that brought back all the data but has
+// something to report, such as ownership restic could not set on the share (see
+// restic.ErrRestoreMetadataOnly). The run counts as a success everywhere
+// (health, retention gates).
 func (s *Service) finishRestoreRunWarn(runID, snapshotID, warn string) {
 	if runID == "" {
 		return
 	}
-	// No ctx reaches this function — same as beginRestoreRunForTarget above, a
-	// restore run is never part of a "Backup Everything" pass's group-stamped
-	// children (see runGroupKey's doc comment), so context.Background() is a
-	// genuine no-op here.
+	// As in beginRestoreRunForTarget, a restore run belongs to no "Backup
+	// Everything" pass, so context.Background() loses nothing here.
 	err := runsAdapter{st: s.store, ctx: context.Background()}.Finish(runID, "success", backup.Summary{SnapshotID: snapshotID}, warn)
 	if err != nil {
 		log.Printf("api: restore: record run finish (warning) failed: %v", err)
 	}
 }
 
-// concludeFileSetRestore ends a file-set restore (settings-driven or foreign): it
-// drives the terminal progress event AND the run record, DOWNGRADING a
-// metadata-only restic failure (all data present, only ownership/metadata could
-// not be set on a /mnt/user FUSE share — restic.ErrRestoreMetadataOnly) to a
-// success-with-warning instead of a hard failure. Genuine failures (missing
-// snapshot, no space, unreachable repo) and user cancels are recorded as-is. It
-// returns the EFFECTIVE error (nil for the metadata-only case) so the caller can
-// log/propagate only a real failure. startedAt must be the value the matching
-// progBegin returned, so the terminal event it emits carries it too (see
-// progEnd's doc comment).
+// concludeFileSetRestore ends a file-set restore (settings-driven or foreign):
+// it drives the terminal progress event and the run record. A metadata-only
+// restic failure, where all data is present and only ownership or metadata
+// could not be set on a /mnt/user FUSE share (restic.ErrRestoreMetadataOnly),
+// becomes a success with a warning. Genuine failures (missing snapshot, no
+// space, unreachable repo) and user cancels are recorded as they are. It
+// returns the effective error, nil for the metadata-only case, so the caller
+// logs or propagates only a real failure. startedAt must be the value the
+// matching progBegin returned, so the terminal event it emits carries it too
+// (see progEnd).
 func (s *Service) concludeFileSetRestore(runID, rkey, snapshotID string, rerr error, startedAt int64) error {
 	if errors.Is(rerr, restic.ErrRestoreMetadataOnly) {
 		s.progEnd(rkey, "restore", true, startedAt)
@@ -11716,35 +11330,21 @@ func (s *Service) concludeFileSetRestore(runID, rkey, snapshotID string, rerr er
 	return rerr
 }
 
-// truncateRunErr scrubs and bounds an error message so it fits the
-// runs.error column (mirrors the orchestrator's truncateErr).
+// truncateRunErr scrubs and bounds an error message so it fits the runs.error
+// column (mirrors the orchestrator's truncateErr).
 //
-// This applies scrubSecrets to every error EXCEPT the sentinel types
-// scrubBypassMessage (handlers.go) already carves out for scrubError — those
-// pass through completely unscrubbed instead, for the identical reason
-// scrubError itself bypasses them: the path-shaped content in their message
-// (a host:port conflict list, a ZFS dataset name, /boot vs /host/boot, …) IS
-// the actionable content, not a leak. Every other error is scrubbed
-// unconditionally, not just restic-originated ones. The restic adapter's own
-// lastReason already scrubs before this ever sees the message, so for those
-// callers scrubSecrets runs a harmless second time on already-clean text
-// (scrubbing an already-scrubbed string is a no-op). But not every caller of
-// this function goes through restic first: tamper.go's tamperProbe can
-// surface a raw url.Parse error — url.Error's Error() embeds the full,
-// UNPARSED input URL verbatim, credentials and all — when a repo's URL fails
-// to parse into an *http.Request, and primary_remote.go's
-// RunPrimaryTamperTest hits the exact same code path for a domain's remote
-// PRIMARY. Truncating without scrubbing FIRST let that raw URL (with any
-// embedded "user:pass@") reach runs.error verbatim, and from there the UI
-// (handleRuns embeds store.Run directly), the weekly digest (digest.go reads
-// run.Error and forwards it to every notification channel), and the widget
-// feed (widget.go's truncateWidgetError only limits length) all displayed or
-// forwarded it unscrubbed. Scrubbing HERE, at the one function that writes
-// runs.error, protects all three downstream readers at once and doesn't rely
-// on finding every current AND FUTURE non-restic call site individually.
+// Every error is scrubbed except the sentinels scrubBypassMessage (handlers.go)
+// carves out for scrubError, for the same reason: their path-shaped content (a
+// host:port conflict list, a ZFS dataset name, /boot vs /host/boot) is the
+// actionable part, not a leak. Those are checked first, so a message reads the
+// same in the run history as in the response that refused it.
 //
-// The sentinels scrubError lets through are checked first, so a message reads
-// the same in the run history as in the response that refused it.
+// Scrubbing happens here, at the one function that writes runs.error, because
+// not every caller goes through restic's own scrubbing first. tamperProbe
+// (tamper.go) and RunPrimaryTamperTest can surface a raw url.Parse error, and
+// url.Error embeds the full input URL with any "user:pass@" in it. From
+// runs.error it would reach the UI, the weekly digest and the widget feed.
+// Scrubbing text restic already cleaned is a no-op.
 func truncateRunErr(err error) string {
 	if err == nil {
 		return ""
@@ -11770,20 +11370,18 @@ func truncateRunErr(err error) string {
 	return msg
 }
 
-// RestoreContainerToPath extracts a whole container snapshot into an ALTERNATE
-// folder under the host mount (non-destructive — the live container is never
-// touched). Unlike Restore, it stops/removes/recreates nothing: it is for
-// inspecting, cloning or migrating a snapshot's data. It returns the resolved
-// absolute target path (container-visible, under the host mount root); the
-// handler scrubs it for the UI.
+// RestoreContainerToPath extracts a whole container snapshot into an alternate
+// folder under the host mount and never touches the live container. Unlike
+// Restore it stops, removes and recreates nothing: it is for inspecting,
+// cloning or migrating a snapshot's data. It returns the resolved absolute
+// target path (container-visible, under the host mount root), which the handler
+// scrubs for the UI.
 //
-// SEC: the snapshot id is the strict hex guard (backup.ValidSnapshotID, the same
-// guard the file/in-place restores use), the snapshot must belong to the named
-// container (tag-scoped via Snapshots, like ListSnapshotFiles), and the target is
-// resolved with paths.Resolve(HostMountRoot, targetSubPath) — the SAME
-// containment helper SetBackupPaths/handleBrowse use, which path.Cleans and
-// rejects absolute/`..` escapes. The directory is created (MkdirAll) only AFTER
-// containment passes.
+// The snapshot id passes the strict hex guard (backup.ValidSnapshotID) and must
+// belong to the named container (tag-scoped via Snapshots, like
+// ListSnapshotFiles). The target is resolved under HostMountRoot by
+// paths.ResolveForWrite, which cleans the path and rejects absolute or `..`
+// escapes, and the directory is created only after containment passes.
 func (s *Service) RestoreContainerToPath(ctx context.Context, name, source, snapshotID, targetSubPath string) (string, error) {
 	plan, err := s.prepareRestoreToPath(ctx, name, source, snapshotID, targetSubPath)
 	if err != nil {
@@ -11806,10 +11404,10 @@ type toPathRestorePlan struct {
 	target     string // resolved absolute target folder (under the host mount)
 }
 
-// prepareRestoreToPath performs ALL of a to-folder restore's validation and
-// resolution synchronously (see the SEC notes on RestoreContainerToPath) — so a
-// bad request fails immediately with a clear error — and creates the target
-// folder once containment passes.
+// prepareRestoreToPath performs all of a to-folder restore's validation and
+// resolution synchronously (see RestoreContainerToPath), so a bad request fails
+// at once with a clear error, and creates the target folder once containment
+// passes.
 func (s *Service) prepareRestoreToPath(ctx context.Context, name, source, snapshotID, targetSubPath string) (toPathRestorePlan, error) {
 	if !validResourceName(name) {
 		return toPathRestorePlan{}, errors.New("invalid container name")
@@ -11826,15 +11424,15 @@ func (s *Service) prepareRestoreToPath(ctx context.Context, name, source, snapsh
 	// that would escape the mount. The result is guaranteed to sit under the mount.
 	target, err := paths.ResolveForWrite(s.cfg.HostMountRoot, targetSubPath)
 	if err != nil {
-		// paths.Resolve returns ErrTraversal/ErrAbsoluteSub — neither leaks a host
-		// path; keep the message generic (defense-in-depth, mirrors handleBrowse).
+		// ErrTraversal and ErrAbsoluteSub leak no host path, but the message stays
+		// generic anyway, as in handleBrowse.
 		return toPathRestorePlan{}, errors.New("invalid target folder: must be a relative subpath under the host mount")
 	}
 	if err := s.guardRestoreFolder(target); err != nil {
 		return toPathRestorePlan{}, err
 	}
 
-	// Scope to the named container: the snapshot must be one of ITS snapshots, so
+	// Scope to the named container: the snapshot must be one of its snapshots, so
 	// one container's data can't be extracted through another's route (same
 	// access-control check as ListSnapshotFiles).
 	snaps, err := s.Snapshots(ctx, name, source)
@@ -11854,7 +11452,7 @@ func (s *Service) prepareRestoreToPath(ctx context.Context, name, source, snapsh
 		return toPathRestorePlan{}, err
 	}
 
-	// Create the target dir ONLY after containment passed.
+	// Create the target dir only after containment passed.
 	if !isPlanOnly(ctx) {
 		if err := makeRestoreFolder(ctx, target, paths.EnsureDir); err != nil {
 			return toPathRestorePlan{}, fmt.Errorf("create target folder: %w", err)
@@ -11868,14 +11466,12 @@ func (s *Service) prepareRestoreToPath(ctx context.Context, name, source, snapsh
 	}, nil
 }
 
-// runRestoreToPath restores the WHOLE snapshot tree of an already-validated
-// plan into the target dir: restic restore --target <dir> --include /
-// (everything). Reuses the existing restore-to-target engine method; "/"
-// includes all paths in the snapshot.
+// runRestoreToPath restores the whole snapshot tree of an already-validated
+// plan into the target dir: restic restore --target <dir> --include /.
 func (s *Service) runRestoreToPath(ctx context.Context, plan toPathRestorePlan) error {
 	// Hold the domain repo lock for the restic work: scheduled backups bypass
-	// batchActive by design and the domain lock is the layer they DO respect
-	// (see executeRestore).
+	// batchActive by design, and the domain lock is the layer they respect (see
+	// executeRestore).
 	unlock := s.lockDomainFor("containers", "restore")
 	defer unlock()
 	return s.engine.RestoreInclude(ctx, plan.repo, plan.snapshotID, "/", plan.target, plan.mode)
@@ -11883,15 +11479,14 @@ func (s *Service) runRestoreToPath(ctx context.Context, plan toPathRestorePlan) 
 
 // StartRestoreToPath launches a whole-snapshot extraction into an alternate
 // folder in a background goroutine and returns immediately (see StartRestore
-// for why — this is THE flow that died on multi-hour restores, issue #24). ALL
-// validation runs synchronously (a bad request fails right away, no goroutine);
-// the resolved target folder is returned in the ack so the UI can show it. The
-// detached run publishes "container:<name>" progress (phase "restore") and
-// records a run (kind "restore") so the outcome — including the real restic
-// error text — lands in the run history.
+// for why). All validation runs synchronously, so a bad request fails right
+// away without a goroutine, and the resolved target folder is returned in the
+// ack so the UI can show it. The detached run publishes "container:<name>"
+// progress (phase "restore") and records a run (kind "restore"), so the outcome
+// and the real restic error text land in the run history.
 //
-// Shares batchActive with backups and the other restores; returns
-// ("", false, nil) when one is already running.
+// It shares batchActive with backups and the other restores and returns ("",
+// false, nil) when one is already running.
 func (s *Service) StartRestoreToPath(ctx context.Context, name, source, snapshotID, targetSubPath string) (string, bool, error) {
 	if !s.batchActive.CompareAndSwap(false, true) {
 		return "", false, nil
@@ -11928,8 +11523,8 @@ func (s *Service) StartRestoreToPath(ctx context.Context, name, source, snapshot
 }
 
 // snapshotBelongs reports whether id (exact or unique prefix) is present in the
-// already-tag-scoped snapshot list — the access-control check shared by the
-// diff/tag/restore-to-path routes.
+// already-tag-scoped snapshot list: the access-control check shared by the
+// diff, tag and restore-to-path routes.
 func snapshotBelongs(snaps []restic.Snapshot, id string) bool {
 	for _, sn := range snaps {
 		if sn.ID == id || strings.HasPrefix(sn.ID, id) {
@@ -11940,11 +11535,10 @@ func snapshotBelongs(snaps []restic.Snapshot, id string) bool {
 }
 
 // chosenSnapshot returns the snapshot in snaps matching id (exact or
-// unambiguous prefix, like snapshotBelongs/snapshotSubtree), or nil when there
-// is no match. It is how the RESTORE-01 mapping gets at the chosen snapshot's
-// full recorded Paths — the mapping source of truth for which selectors are
-// valid in THIS snapshot (a recompute from the stored list would miss after the
-// selection changed).
+// unambiguous prefix, like snapshotBelongs), or nil when there is no match. The
+// restore mapping reads the chosen snapshot's recorded Paths through it, since
+// they say which selectors are valid in this snapshot, and a recompute from the
+// stored list would miss once the selection changed.
 func chosenSnapshot(snaps []restic.Snapshot, id string) *restic.Snapshot {
 	for i := range snaps {
 		if snaps[i].ID == id || strings.HasPrefix(snaps[i].ID, id) {
@@ -11954,28 +11548,20 @@ func chosenSnapshot(snaps []restic.Snapshot, id string) *restic.Snapshot {
 	return nil
 }
 
-// snapshotRestoreRoot returns the single tree node that covers EVERY path the
+// snapshotRestoreRoot returns the single tree node that covers every path the
 // snapshot in snaps (matched by id, exact or unambiguous prefix, like
 // snapshotBelongs) recorded: their deepest common ancestor. It is the subtree a
-// to-folder restore extracts (<id>:<subtree>) - read from the SNAPSHOT so it
-// stays valid even when HostMountRoot changed since the backup (a recompute
-// from the set's path would then miss). "" means there is no match, the
-// snapshot recorded no path, or the paths share no ancestor below "/" - all
-// three fall back to a whole-tree restore at the call site.
+// to-folder restore extracts (<id>:<subtree>), read from the snapshot so it
+// stays valid even when HostMountRoot changed since the backup. "" means there
+// is no match, the snapshot recorded no path, or the paths share no ancestor
+// below "/", and all three fall back to a whole-tree restore at the call site.
 //
-// This used to return Paths[0] and nothing else, which silently dropped every
-// other recorded root of a multi-root snapshot: the restore reported success
-// with half the data missing. Multi-root snapshots are the normal shape here
-// since the file-set backup started compiling one positional per selected root
-// (fileSetPositionals -> FileSetBackupDeps.SourcePaths).
-//
-// Restoring the common ancestor does NOT widen anything, and that is the whole
-// reason it is safe: a snapshot tree contains only what was backed up, so the
-// ancestor node holds exactly the recorded roots and nothing beside them.
-// Measured against real restic (0.17, in the shipped image): a snapshot
-// recording docs/keep-a and docs/keep-b, restored as <id>:docs, produced
-// keep-a and keep-b and left the never-backed-up sibling docs/nie-gesichert
-// absent. TestRestoreCommonAncestorOfRecordedRoots in internal/restic pins it.
+// A file-set snapshot records one root per selected folder
+// (fileSetPositionals), so restoring only the first path would drop the others
+// and still report success. Restoring the common ancestor widens nothing: a
+// snapshot tree holds only what was backed up, so the ancestor node contains
+// exactly the recorded roots. TestRestoreCommonAncestorOfRecordedRoots in
+// internal/restic pins this against real restic.
 //
 // A ZFS member snapshot is the one shape this does not fit: it was taken inside
 // a snapshot directory on ".", so the path it recorded names that run's
@@ -11993,13 +11579,13 @@ func snapshotRestoreRoot(snaps []restic.Snapshot, id string) string {
 // commonAncestor returns the deepest path that is at or above every one of
 // paths, or "" when there is none below the filesystem root (an empty list, or
 // roots on different top-level branches). Segment-aligned, so /a never counts
-// as an ancestor of /ab - the same rule as isStrictDescendant and
+// as an ancestor of /ab, the same rule as isStrictDescendant and
 // internal/paths.Resolve.
-// It TRIMS the first path down rather than rebuilding one from segments: a
-// recorded path is a selector that has to reach restic unchanged, and a rebuild
-// normalises whatever the original looked like (the dev box's own snapshots
-// carry a drive letter and mixed separators, and a rebuild prefixed them with a
-// "/" that made every containment check miss).
+//
+// It trims the first path down rather than rebuilding one from segments,
+// because a recorded path is a selector that has to reach restic unchanged. A
+// rebuild would normalise it, and a dev box's snapshot with a drive letter and
+// mixed separators would gain a leading "/" that no containment check matches.
 func commonAncestor(paths []string) string {
 	if len(paths) == 0 {
 		return ""
@@ -12033,22 +11619,16 @@ func commonAncestor(paths []string) string {
 	}
 }
 
-// vmRunTag returns the "vmrun:<runID>" correlation tag (v8.0.0 VM
-// service-layer integration, Task 1/2 — internal/backup/vm_orchestrator.go's
-// VMBackupDeps.RunTag) carried by the snapshot in snaps matching id (exact or
-// unambiguous prefix, like snapshotBelongs/snapshotSubtree above), or "" when
-// there is no match, or the matching snapshot carries no such tag.
+// vmRunTag returns the "vmrun:<runID>" correlation tag (see VMBackupDeps.RunTag
+// in internal/backup/vm_orchestrator.go) carried by the snapshot in snaps
+// matching id (exact or unambiguous prefix, like snapshotBelongs), or "" when
+// there is no match or the matching snapshot carries no such tag.
 //
-// A "" result is the PERMANENT restore fallback, not a transitional one:
-// BackupVM only ever sets RunTag when the VM has zvol disks (a file-only VM's
-// single snapshot is already unambiguously identified by its plain
-// "vm:<name>" tag alone, so tagging it would just be permanent, purposeless
-// noise — see BackupVM's own RunTag-setting comment, internal/api/service.go).
-// So "" covers both a Run predating this tag's existence AND, forever
-// afterwards, every file-only VM's backup — which is most VMs in production.
-// Callers treat "" as "resolve via id alone", exactly how VM restore worked
-// before Task 3 (v8.0.0 VM service-layer integration — restore resolution via
-// the "vmrun:" tag group).
+// An empty result is a lasting case, not a transitional one: BackupVM sets
+// RunTag only when the VM has zvol disks, since a file-only VM's single
+// snapshot is already identified by its plain "vm:<name>" tag. It covers every
+// file-only VM's backup, most VMs in practice, as well as runs older than the
+// tag, and callers resolve those by id alone.
 func vmRunTag(snaps []restic.Snapshot, id string) string {
 	for _, sn := range snaps {
 		if sn.ID != id && !strings.HasPrefix(sn.ID, id) {
@@ -12065,9 +11645,9 @@ func vmRunTag(snaps []restic.Snapshot, id string) string {
 }
 
 // vmrunGroupSnapshot returns the snapshot in group (a vmRunTag-keyed
-// snapshotsForTag listing) carrying tag EXACTLY — a zvol disk's own
-// "vm:<name>:zvol:<dev>" identity tag (see VMBlockDisk.Dev's doc comment,
-// internal/backup/vm_orchestrator.go) — or false when no member does.
+// snapshotsForTag listing) carrying exactly tag, a zvol disk's own
+// "vm:<name>:zvol:<dev>" identity tag (see VMBlockDisk.Dev in
+// internal/backup/vm_orchestrator.go), or false when no member does.
 func vmrunGroupSnapshot(group []restic.Snapshot, tag string) (restic.Snapshot, bool) {
 	for _, sn := range group {
 		for _, t := range sn.Tags {
@@ -12166,22 +11746,18 @@ func (s *Service) DeleteBackups(ctx context.Context, name, source string) error 
 	}
 	mode := s.repoModeFor(settings, "containers", "local", repo)
 
-	// Serialize against a live backup on this repo: a container Backup holds the
-	// domain lock for its whole run (potentially hours), so without this an
-	// unlocked bulk delete could race a concurrent `restic forget --prune`
-	// against the same repo files. Same guard DeleteBackupsVM/DeleteBackupsFileSet
-	// already use. (No requireExistingRepo here, unlike those two: this must still
-	// let a never-backed-up container's target row be cleaned up below.)
-	// The append-only question, asked BEFORE the domain lock and before anything
-	// at all is written. It cannot refuse outright - see below: a row with no
-	// backups must stay clearable, which is why the refusal itself sits after the
-	// listing - but everything on the way there used to run against a repository
-	// the interface promises nothing on this box may delete from. The domain lock
-	// (so a scheduled containers backup racing a call that can only be refused
-	// got errDomainBusy), and a stale unlock, which REMOVES lock files and on a
-	// local append-only folder actually succeeds. Lock files are not history, so
-	// nothing was ever destroyed; a protected repository being written to on a
-	// guaranteed-refused path is the defect.
+	// The append-only question is asked before the domain lock and before
+	// anything is written. A call that can only be refused should not hold the
+	// lock and turn a scheduled backup away, and the stale unlock below removes
+	// lock files, so it never runs on a repository the interface promises nothing
+	// on this box may delete from. A row with no backups must stay clearable, so
+	// this refuses only when there is something to protect.
+	//
+	// The domain lock below serialises against a live backup: a container backup
+	// holds it for its whole run, and an unlocked bulk delete could race a
+	// concurrent `restic forget --prune` on the same repo files. Unlike
+	// DeleteBackupsVM and DeleteBackupsFileSet there is no requireExistingRepo
+	// here, so a never-backed-up container's target row can still be cleaned up.
 	protection := s.primaryAppendOnly("containers", repo)
 	if protection != appendOnlyNone {
 		// A read, and it answers the only question left: is there anything in here
@@ -12227,29 +11803,16 @@ func (s *Service) DeleteBackups(ctx context.Context, name, source string) error 
 		ids = append(ids, snap.ID)
 	}
 	if len(ids) > 0 {
-		// The append-only refusal, asked HERE rather than at the top because the
-		// flag protects SNAPSHOTS and this function does two things: it forgets
-		// them, and it removes the target row. With nothing to forget there is
-		// nothing to protect, and refusing anyway left a container with no
-		// backups at all stuck in the "not installed (backups only)" list, with
-		// no way out but switching the whole repository's protection off - which
-		// drops it for every other item sharing that repository.
+		// The append-only refusal sits here because the flag protects snapshots,
+		// and this function also removes the target row. A container with no
+		// backups has nothing to protect and must not stay stuck in the "not
+		// installed (backups only)" list until the protection is switched off for
+		// every item sharing the repository.
 		//
-		// While an entry has backups, this is the only removal the not-installed
-		// card offers (#232 added a row-only route, handleForgetContainer, for an
-		// entry without any), which is what makes this the difference between an
-		// inconvenience and a dead end.
-		//
-		// Asked AGAIN, not replayed. The check above runs outside the domain lock
-		// and answers "is there anything to protect"; this one runs inside it and
-		// answers "may this delete happen", and between the two an operator can
-		// have turned the protection ON - which is exactly the moment they most
-		// mean it. Reusing the earlier answer let that delete through, and a flag
-		// that is honoured only if it was already set when the button was pressed
-		// is not a protection.
-		//
-		// The reverse direction costs nothing: somebody who turns it OFF mid-flight
-		// gets their delete refused once and presses again.
+		// It is asked again inside the domain lock rather than reusing the answer
+		// from above: an operator can switch the protection on between the two,
+		// which is exactly when they most mean it. Someone who switches it off
+		// mid-flight only has the delete refused once.
 		if f := s.primaryAppendOnly("containers", repo); f != appendOnlyNone {
 			return appendOnlyRefusal(f)
 		}
@@ -12288,27 +11851,27 @@ func (s *Service) DeleteBackupsVM(ctx context.Context, name, source string) erro
 	if err != nil {
 		return fmt.Errorf("read settings: %w", err)
 	}
-	// The VM's OWN repository (#204), not the domain's: deleting a VM's backups
-	// has to reach the repository they were actually written to, or the call
-	// succeeds against the domain repo and leaves the real snapshots behind.
+	// The VM's own repository, not the domain's: deleting a VM's backups has to
+	// reach the repository they were written to, or the call succeeds against the
+	// domain repo and leaves the real snapshots behind.
 	repo, err := s.vmRepoForName(settings, name, source)
 	if err != nil {
 		return err
 	}
 	// The same refusal applies when the local source is a remote primary flagged
-	// append-only in its safety settings (#152). There is no separate off-site
-	// copy in that shape, so this is the only thing between an on-box credential
-	// and a Forget with prune against the sole backup.
+	// append-only in its safety settings. There is no separate off-site copy in
+	// that shape, so this is the only thing between an on-box credential and a
+	// Forget with prune against the sole backup.
 	if f := s.primaryAppendOnly("vms", repo); f != appendOnlyNone {
 		return appendOnlyRefusal(f)
 	}
 	if err := s.requireExistingRepo(repo, "no backups to delete yet"); err != nil {
-		// A repository that was never created holds no backups, and nothing is
-		// left to delete but the entry (#232). Refusing here left a not-installed
-		// card whose one removal button could never succeed. snapshotsForTag tells
+		// A repository that was never created holds no backups, and nothing is left
+		// to delete but the entry, so refusing here would leave a not-installed
+		// card whose one removal button can never succeed. snapshotsForTag tells
 		// that case apart from an established repository whose share is not
-		// mounted (#55), where every snapshot still exists and the entry is the
-		// only thing pointing at them: that one is refused, the same answer
+		// mounted, where every snapshot still exists and the entry is the only
+		// thing pointing at them: that one is refused, the same answer
 		// DeleteBackups gives for a container. And as this only removes the entry,
 		// it keeps the entry of a VM still defined, like ForgetVMTarget.
 		//
@@ -12386,17 +11949,17 @@ func (s *Service) DeleteBackupsVM(ctx context.Context, name, source string) erro
 	return nil
 }
 
-// ForgetVMTarget removes a VM's target row + run history WITHOUT touching any
-// repo — for clearing a stale "Not installed" entry that has no backups (which
-// also stops the scheduler from retrying a deleted VM). Deleting actual backups
-// is DeleteBackupsVM; this is just the bookkeeping cleanup.
+// ForgetVMTarget removes a VM's target row and run history without touching any
+// repo. It clears a stale "Not installed" entry that has no backups, which also
+// stops the scheduler from retrying a deleted VM. Deleting the backups
+// themselves is DeleteBackupsVM.
 //
 // Refused for a VM that is defined on the host, asked the way ListVMs asks
 // (libvirt only while VMs are enabled), so a card left open while the VM came
 // back cannot wipe a live VM's settings and history. Serialised against VM
-// backups and restores like DeleteBackupsVM: a restore of this entry writes
-// the run row this would delete. Refused too while the entry owns a backup
-// anywhere it replicates to (refuseRowRemovalWithBackups).
+// backups and restores like DeleteBackupsVM: a restore of this entry writes the
+// run row this would delete. Refused too while the entry owns a backup anywhere
+// it replicates to (refuseRowRemovalWithBackups).
 func (s *Service) ForgetVMTarget(ctx context.Context, name string) error {
 	settings, err := s.store.GetSettings()
 	if err != nil {
@@ -12556,12 +12119,10 @@ func (s *Service) heldVMNames(ctx context.Context) (map[string]bool, error) {
 	return held, nil
 }
 
-// ForgetTarget removes a container's target row + run history WITHOUT touching
-// any repo, the container twin of ForgetVMTarget (#232). It clears a "Not
+// ForgetTarget removes a container's target row and run history without
+// touching any repo, the container twin of ForgetVMTarget. It clears a "Not
 // installed" entry that has no backups, which also takes it off the schedule.
-// Deleting actual backups is DeleteBackups; this is only the bookkeeping. Before
-// it existed, that button was the one way to remove such an entry, and on an
-// entry that still had snapshots it deleted them too. Refused for an installed
+// Deleting the backups themselves is DeleteBackups. Refused for an installed
 // container and serialised like ForgetVMTarget, for the same reasons. Refused
 // too while the entry owns a backup anywhere it replicates to
 // (refuseRowRemovalWithBackups).
@@ -13181,17 +12742,17 @@ func (s *Service) backupPlaces(settings store.Settings, domain string, repos []s
 // conventional appdata path so the toggle is never silently lost.
 func (s *Service) SetInclude(ctx context.Context, name string, include bool) error {
 	if _, err := s.store.GetTargetByContainer(name); err != nil {
-		// Target does not exist yet — find-or-create it before calling SetInclude.
+		// No target row yet, so create one before the flag is set.
 		var appdata []string
 		if in, inspErr := s.docker.Inspect(ctx, name); inspErr == nil {
 			appdata = s.resolveAppdataPaths(name, in)
 		} else {
 			log.Printf("api: SetInclude: inspect %q failed (checking fallback path): %v", name, inspErr) //nolint:gosec // G706: name is %q-quoted; no raw user bytes reach the log formatter
-			// Fall back to the conventional appdata dir, but ONLY if it actually
-			// exists on disk (same os.Stat guard as resolveAppdataPaths). Persisting
-			// a phantom placeholder would show as a selected folder that backs up
-			// nothing (issue #115); leave AppdataPaths empty (definition-only) until
-			// the user points it at a real folder.
+			// Fall back to the conventional appdata dir only if it exists on disk
+			// (the same os.Stat guard as resolveAppdataPaths). A phantom placeholder
+			// would show as a selected folder that backs up nothing, so AppdataPaths
+			// stays empty (definition only) until the user points it at a real
+			// folder.
 			cand := path.Join(s.cfg.HostMountRoot, "appdata", name)
 			if _, statErr := os.Stat(cand); statErr == nil { //nolint:gosec // G703: cand is HostMountRoot + "appdata" + a validated container name, not raw user input
 				appdata = []string{cand}
@@ -13207,13 +12768,12 @@ func (s *Service) SetInclude(ctx context.Context, name string, include bool) err
 	return s.store.SetInclude(name, include)
 }
 
-// SetScheduleCadence sets a container's per-item schedule override (#121). It
-// find-or-creates the target row (exactly like SetInclude) so an override can be
-// set before the first backup. The cadence is validated with the same grammar the
-// domain schedules use; an empty string clears the override (back to the domain
-// default). everyN is rejected here because a per-item entry has no per-item
-// last-run gate to enforce the interval — the same restriction the off-site/drills
-// schedules carry.
+// SetScheduleCadence sets a container's per-item schedule override. It
+// find-or-creates the target row (like SetInclude) so an override can be set
+// before the first backup. The cadence is validated with the same grammar the
+// domain schedules use, and an empty string clears the override. everyN is
+// rejected because a per-item entry has no per-item last-run gate to enforce
+// the interval, the same restriction the off-site and drill schedules carry.
 func (s *Service) SetScheduleCadence(ctx context.Context, name, cadence string) error {
 	cadence = strings.TrimSpace(cadence)
 	if cadence != "" {
@@ -13226,7 +12786,7 @@ func (s *Service) SetScheduleCadence(ctx context.Context, name, cadence string) 
 		}
 	}
 	if _, err := s.store.GetTargetByContainer(name); err != nil {
-		// Target does not exist yet — find-or-create it (same path as SetInclude).
+		// No target row yet: create one the way SetInclude does.
 		var appdata []string
 		if in, inspErr := s.docker.Inspect(ctx, name); inspErr == nil {
 			appdata = s.resolveAppdataPaths(name, in)
@@ -13241,22 +12801,21 @@ func (s *Service) SetScheduleCadence(ctx context.Context, name, cadence string) 
 	return s.store.SetScheduleCadence(name, cadence)
 }
 
-// SetIncludeAll sets the include_in_schedule flag for EVERY installed container
-// in one call — the one-click "include all in schedule" / "exclude all" action.
-// It iterates the same installed-container source the containers list uses
-// (docker.List) and ensures a target row exists for each (exactly as SetInclude
-// does, find-or-create) so the flag is never silently lost on a container that
-// has not been backed up yet. BombVault's own container is skipped — it can
-// never be backed up (ErrSelfBackup), so scheduling it would only add a failing
-// job and make it show up as a schedule member. A single container's
-// inspect/upsert failure aborts the batch with that error rather than leaving a
-// partial, ambiguous result.
+// SetIncludeAll sets the include_in_schedule flag for every installed container
+// in one call, for the one-click "include all" and "exclude all" actions. It
+// iterates the same installed-container source the containers list uses
+// (docker.List) and goes through SetInclude for each, so the flag is never lost
+// on a container that has not been backed up yet. BombVault's own container is
+// skipped: it can never be backed up (ErrSelfBackup), so scheduling it would
+// only add a failing job and list it as a schedule member. A single container's
+// inspect or upsert failure aborts the batch with that error rather than
+// leaving a partial, ambiguous result.
 //
-// Excluding also reaches every target whose container is gone from the host
-// (#232). Such a row stays scheduled until somebody switches it off, and every
-// run records a skip for it; "Exclude all" leaving those behind made it the one
-// switch that could not end that. Including never reaches them: it would put
-// every removed container straight back into the skip loop.
+// Excluding also reaches every target whose container is gone from the host.
+// Such a row stays scheduled until somebody switches it off and every run
+// records a skip for it, so "Exclude all" has to reach it too. Including never
+// reaches such rows: it would put every removed container straight back into
+// the skip loop.
 func (s *Service) SetIncludeAll(ctx context.Context, include bool) error {
 	infos, err := s.docker.List(ctx)
 	if err != nil {
@@ -13305,9 +12864,7 @@ func (s *Service) ContainerPath() string {
 	return repo
 }
 
-// ---------------------------------------------------------------------------
-// adapters across the DI seam
-// ---------------------------------------------------------------------------
+// Adapters across the DI seam.
 
 // resticAdapter wraps a ResticEngine + Mode to satisfy backup.Restic, converting
 // the engine's float64 BytesAdded to the orchestrator's int64 Bytes.
@@ -13531,8 +13088,8 @@ func (a *resticAdapter) VerifySnapshot(ctx context.Context, repo, snapshotID str
 	case 1:
 		return nil
 	default:
-		// An ambiguous short id would fail in restic AFTER the destructive teardown
-		// — reject it now, before anything is stopped/destroyed.
+		// An ambiguous short id would fail in restic after the destructive
+		// teardown, so it is rejected before anything is stopped or destroyed.
 		return fmt.Errorf("snapshot id %s is ambiguous (matches %d snapshots)", snapshotID, prefixMatches)
 	}
 }
@@ -13552,11 +13109,10 @@ func (templatesAdapter) Write(dir, name, xml string) error           { return te
 type runsAdapter struct {
 	st  *store.Repo
 	ctx context.Context
-	// svc is read ONLY to ask whether the process is shutting down ([375]) and,
-	// since #200, whether a user cancelled this particular backup.
-	// Optional on purpose: the bookkeeping-only call sites below pass nil, and a
-	// nil here costs nothing but the shutdown relabel, which those sites do not
-	// need because they are not the run a backup finishes on.
+	// svc is read only to ask whether the process is shutting down and whether a
+	// user cancelled this particular backup. It may be nil: the bookkeeping-only
+	// call sites below pass nil, which costs nothing but the shutdown relabel,
+	// and they are not the run a backup finishes on.
 	svc *Service
 	// cancelKey is this run's progress key ("files:<id>", "container:<name>",
 	// "vm:<name>", "flash"), set only by the call sites that also register a
@@ -13578,26 +13134,20 @@ func (r runsAdapter) Start(targetID, kind string) (string, error) {
 	return runID, err
 }
 
-// shutdownStatus rewrites a failure that is really a shutdown ([375]).
+// shutdownStatus rewrites a failure that is really a shutdown.
 //
-// The orchestrator has no idea why its context died; it sees a cancelled
-// context and reports "failed", which is right for every other cause. On the
-// way out of the process it is wrong in the way that matters most: a red row
-// with a context error is indistinguishable from a backup that genuinely broke,
-// and the dashboard counts it, the notification fires for it, and somebody goes
-// looking for a fault that was a `docker stop`.
+// The orchestrator only sees a cancelled context and reports "failed", which is
+// right for every other cause. On the way out of the process a red row with a
+// context error looks like a backup that broke: the dashboard counts it, the
+// notification fires, and somebody goes looking for a fault that was a `docker
+// stop`. This is the one place that knows both that the run failed and that the
+// process is leaving, and "cancelled" fires no failure alert.
 //
-// This is the one place with both facts in hand — that the run failed, and that
-// we are leaving — so it is the one place that can tell the difference. The
-// "cancelled" status already exists and already fires no failure alert; user
-// cancellation has used it since the restore work.
-//
-// Deliberately narrow. It only ever downgrades a FAILED run, and only while
-// shutting down, so a real failure that happens to land in the same second
-// keeps its status. Errors are not inspected for cancellation: by the time
-// BeginShutdown has cancelled the context, every failure from that run is
-// downstream of it, and matching on error text would just be a second, weaker
-// guess at something the flag already knows.
+// It only ever downgrades a failed run, and only while shutting down, so a real
+// failure outside a shutdown keeps its status. Errors are not inspected for
+// cancellation: once BeginShutdown has cancelled the context, every failure
+// from that run is downstream of it, and matching on error text would only be a
+// weaker guess at what the flag already knows.
 func (s *Service) shutdownStatus(status string) (string, string, bool) {
 	if status != "failed" || !s.shuttingDown.Load() {
 		return status, "", false
@@ -13659,18 +13209,15 @@ func (r runsAdapter) Finish(runID, status string, sum backup.Summary, errMsg str
 			// came too late to be the reason.
 			errMsg = stalled
 		} else if status == "failed" && r.svc.backupWasCancelled(r.cancelKey) {
-			// A user cancelled this backup (#200). The error in hand is the
-			// context cancellation that followed, and recording it as a failure
-			// would put a red row in Run History, count it on the dashboard and
-			// fire an alert for something somebody asked for on purpose.
+			// A user cancelled this backup. The error in hand is the context
+			// cancellation that followed, and recording it as a failure would put a
+			// red row in Run History, count it on the dashboard and fire an alert for
+			// something the user asked for.
 			//
-			// As narrow as the shutdown relabel above, and for the same reason:
-			// it only ever downgrades a FAILED run, and only one whose key was
-			// actually marked. A real failure in a backup nobody cancelled keeps
-			// its status. The error text is not consulted at all - by the time
-			// the mark is set, every failure from that run is downstream of the
-			// cancellation, and matching on text would be a weaker second guess
-			// at something the mark already knows.
+			// Like the shutdown relabel above, it only downgrades a failed run whose
+			// key was actually marked, and the error text is not consulted: once the
+			// mark is set, every failure from that run is downstream of the
+			// cancellation.
 			status, errMsg = "cancelled", store.ReasonCancelled
 		}
 	}
@@ -13678,27 +13225,22 @@ func (r runsAdapter) Finish(runID, status string, sum backup.Summary, errMsg str
 	return r.st.FinishRunMeasured(runID, status, sum.SnapshotID, sum.Bytes, errMsg, metricsOf(sum), sum.SelectionFP)
 }
 
-// startedRunsAdapter satisfies backup.Runs exactly like runsAdapter, except
-// Start returns an ALREADY-obtained run id instead of starting a fresh run.
-// Used by BackupVM (v8.0.0 VM service-layer integration, Task 2): the run id
-// must be known BEFORE VMBackupDeps is built, to set RunTag =
-// "vmrun:<runID>" (RunTag drives every restic tag the orchestrator builds —
-// see VMBackupDeps.RunTag's doc comment — so it cannot be filled in only
-// AFTER the orchestrator's own Runs.Start call, which is where the run id was
-// generated before this adapter existed). BackupVM calls startRun itself up
-// front and wraps the result in this adapter so the orchestrator's
-// internal Start call is a no-op read rather than a second, orphaned run row;
-// Finish still delegates to the real store, exactly like runsAdapter.
+// startedRunsAdapter satisfies backup.Runs like runsAdapter, except that Start
+// returns a run id obtained beforehand. BackupVM needs the run id before
+// VMBackupDeps is built, to set RunTag = "vmrun:<runID>", and RunTag drives
+// every restic tag the orchestrator builds (see VMBackupDeps.RunTag), so it
+// cannot wait for the orchestrator's own Runs.Start call. BackupVM calls
+// startRun itself and wraps the result here, so the orchestrator's Start is a
+// no-op read rather than a second, orphaned run row. Finish still delegates to
+// the real store, like runsAdapter.
 type startedRunsAdapter struct {
 	st    *store.Repo
 	runID string
-	// svc: same role as runsAdapter.svc, and it has to be here too ([375]).
-	// A VM backup is a backup, so a shutdown mid-run must read as an abort on
-	// this path as well; the two adapters differ only in where the run id comes
-	// from, never in what a finished run means.
+	// svc plays the same role as runsAdapter.svc. A VM backup is a backup, so a
+	// shutdown mid-run reads as an abort here too. The two adapters differ only
+	// in where the run id comes from, never in what a finished run means.
 	svc *Service
-	// cancelKey: same role as runsAdapter.cancelKey (#200), and it has to be
-	// here for the same reason the line above gives. A VM backup registers
+	// cancelKey has the same role as runsAdapter.cancelKey. A VM backup registers
 	// "vm:<name>" like every other domain registers its own key, so a user who
 	// cancels one must get the same "cancelled" row a cancelled folder backup
 	// gets, not a red failure.
@@ -13722,10 +13264,10 @@ func (r startedRunsAdapter) Finish(runID, status string, sum backup.Summary, err
 		} else if status == "failed" && isStall {
 			errMsg = stalled
 		} else if status == "failed" && r.svc.backupWasCancelled(r.cancelKey) {
-			// See runsAdapter.Finish for the whole reasoning (#200). Repeated
-			// rather than shared because these two adapters have deliberately
-			// stayed separate types, and a helper taking (svc, status, key)
-			// would read as indirection over three lines of condition.
+			// See runsAdapter.Finish for the reasoning. It is repeated rather than
+			// shared because the two adapters are separate types, and a helper taking
+			// (svc, status, key) would only add indirection over three lines of
+			// condition.
 			status, errMsg = "cancelled", store.ReasonCancelled
 		}
 	}
@@ -13897,12 +13439,11 @@ func (h sshZFSHost) awaitDevice(ctx context.Context, dev string) error {
 	}
 }
 
-// resticZvolAdapter wraps a ResticEngine + Mode to satisfy backup.ZvolRestic
-// for the zvol stdin backup/restore path, mirroring resticAdapter's exact
-// float64-BytesAdded -> int64-Bytes conversion. Kept as its own small type
-// since backup.ZvolRestic is deliberately separate from backup.Restic (see
-// its doc comment: file-backed disk backup/restore never needs stdin
-// streaming) — v8.0.0 VM service-layer integration, Task 2.
+// resticZvolAdapter wraps a ResticEngine and Mode to satisfy backup.ZvolRestic
+// for the zvol stdin backup and restore path, with the same summary conversion
+// as resticAdapter. It is a type of its own because backup.ZvolRestic is
+// separate from backup.Restic: file-backed disk backup and restore never need
+// stdin streaming.
 type resticZvolAdapter struct {
 	engine ResticEngine
 	mode   restic.Mode
@@ -13925,9 +13466,7 @@ func (a *resticZvolAdapter) DumpTo(ctx context.Context, repo, snapshotID, path s
 	return a.engine.DumpRaw(ctx, repo, snapshotID, path, w, a.mode)
 }
 
-// ---------------------------------------------------------------------------
-// VM service methods
-// ---------------------------------------------------------------------------
+// VM service methods.
 
 // vmDefinition is the recreate recipe persisted at VM backup time so restore
 // works even after the VM has been deleted or BombVault's /config is lost
@@ -13943,23 +13482,20 @@ type vmDefinition struct {
 	// SnapshotDB is Unraid's record of the VM's snapshots, read over SSH as
 	// NVRAM is, for a VM whose disks have a backing chain.
 	SnapshotDB []byte `json:"snapshot_db,omitempty"`
-	// NVRAM travels in the definition (read/written over SSH), NOT via a libvirt
-	// mount. NVRAMHostPath is the host path from the domain XML; NVRAMBytes is the
-	// captured var store (base64 in JSON). Empty for BIOS VMs or when SSH capture
-	// failed — EnsureNVRAMTemplate then regenerates on restore.
+	// NVRAM travels in the definition, read and written over SSH rather than
+	// through a libvirt mount. NVRAMHostPath is the host path from the domain
+	// XML, NVRAMBytes the captured var store (base64 in JSON). Empty for BIOS VMs
+	// or when the SSH capture failed, and EnsureNVRAMTemplate then regenerates it
+	// on restore.
 	NVRAMHostPath string `json:"nvram_host_path"`
 	NVRAMBytes    []byte `json:"nvram_bytes,omitempty"`
-	// TPMBytes is the captured vTPM state, read/written over SSH the SAME way
-	// as NVRAMBytes above (v8.0.0 VM service-layer integration, Task 2) — see
-	// BackupVM's inline TPM read and prepareRestoreVMForTarget's PreDefine
-	// write-back. Unlike NVRAM, the TPM's host path is NOT persisted here — it
-	// is re-derived from DomainXML (virshcli.ParseDomain's TPMPath) at both
-	// backup and restore time, since it is a stable property of the domain
-	// definition itself, not something restore ever remaps (destBase's
-	// cross-instance remap only rewrites file-disk sources and NVRAM — see
-	// virshcli.RewriteDiskSources/RewriteNVRAM). Empty for a VM with no vTPM
-	// (DomainInfo.TPMPath == "") or when SSH capture failed — a read failure
-	// is non-fatal, exactly like NVRAM's.
+	// TPMBytes is the captured vTPM state, read and written over SSH like
+	// NVRAMBytes (see BackupVM's TPM read and prepareRestoreVMForTarget's
+	// PreDefine write-back). Unlike NVRAM, the TPM's host path is not stored: it
+	// is derived from DomainXML (virshcli.ParseDomain's TPMPath) at backup and
+	// restore time, since restore never remaps it (destBase's cross-instance
+	// remap rewrites only file-disk sources and NVRAM). Empty for a VM with no
+	// vTPM or when the SSH capture failed, which is not fatal, as with NVRAM.
 	TPMBytes []byte `json:"tpm_bytes,omitempty"`
 	Method   string `json:"method"`
 	// WasAutostart is what versions that do not read Autostart restore. A
@@ -13968,10 +13504,10 @@ type vmDefinition struct {
 	// Autostart is the VM's autostart flag at backup time, nil when it could
 	// not be read or the backup is older.
 	Autostart *bool `json:"autostart,omitempty"`
-	// WasRunning is the VM's run state at backup time. A pointer so an OLD backup
-	// (taken before this field existed) reads as nil = unknown, and restore then
-	// falls back to booting the VM (the historical behaviour). A non-nil value is
-	// honoured so restore mirrors the captured state, like containers do.
+	// WasRunning is the VM's run state at backup time. A pointer, so a backup
+	// without this field reads as nil (unknown) and restore boots the VM. A
+	// non-nil value is honoured so restore mirrors the captured state, like
+	// containers do.
 	WasRunning *bool `json:"was_running,omitempty"`
 	// Aliases are the links the mirror records, as in containerDefinition.
 	Aliases []definitionAlias `json:"aliases,omitempty"`
@@ -13980,25 +13516,21 @@ type vmDefinition struct {
 // VMView is the per-VM row returned by ListVMs.
 type VMView struct {
 	Name string `json:"name"`
-	// LibvirtName is the raw libvirt domain name — vm.Name, NEVER
-	// vm.FriendlyName — on every platform. It equals Name everywhere except
-	// TrueNAS, where Name is instead the presentation-only friendly name (see
-	// the isTrueNAS block in ListVMs). This is the ONLY field the frontend may
-	// send back on a VM action call (backup/restore/snapshots/forget/method/
-	// include/scheduleCadence/backup-order/DR-drill-target) — every such route
-	// (see vmNameParam, internal/api/handlers.go) takes the path segment
-	// literally and hands it straight to virsh, with zero resolution. Name is
-	// display-only; sending it as an identifier is exactly the bug this field
-	// fixes (a TrueNAS user's Backup Now / Restore / Forget / etc. silently
-	// targeting a domain name virsh has never heard of).
+	// LibvirtName is the raw libvirt domain name (vm.Name, never vm.FriendlyName)
+	// on every platform. It equals Name everywhere except TrueNAS, where Name is
+	// the presentation-only friendly name (see the isTrueNAS block in ListVMs).
+	// It is the only field the frontend may send back on a VM action call: every
+	// such route (see vmNameParam in handlers.go) hands the path segment straight
+	// to virsh without any resolution, so sending the display name would target a
+	// domain virsh has never heard of.
 	LibvirtName       string `json:"libvirtName"`
 	State             string `json:"state"`
 	Method            string `json:"method"`
 	IncludeInSchedule bool   `json:"includeInSchedule"`
 	LastBackup        *int64 `json:"lastBackup"`
 	LastBackupStarted *int64 `json:"lastBackupStarted"`
-	// ScheduleCadence is the VM's optional per-item schedule override (#121); ""
-	// means it follows the VMs domain schedule.
+	// ScheduleCadence is the VM's optional per-item schedule override. An empty
+	// value follows the VMs domain schedule.
 	ScheduleCadence string        `json:"scheduleCadence"`
 	Placement       placementView `json:"placement"`
 	// RenameFrom and RenameReason suggest a rename: they are set on a live VM
@@ -14075,11 +13607,10 @@ func (s *Service) ListVMs(ctx context.Context) ([]VMView, error) {
 // false.
 func (s *Service) listVMs(ctx context.Context, needHost bool) (views []VMView, answered bool, err error) {
 	// Only reach libvirt over SSH when the VMs domain is enabled. The dashboard
-	// calls this on every GUI load; for users who don't back up VMs at all, an
-	// unconditional virsh-over-SSH connect spams the container log with
-	// "could not resolve hostname / connection reset" errors (forum: BJZwart).
-	// Stored VM targets are still listed (as orphans) — only the live enumeration
-	// is skipped.
+	// calls this on every GUI load, and for users who don't back up VMs at all an
+	// unconditional virsh-over-SSH connect fills the container log with "could
+	// not resolve hostname" and "connection reset" errors. Stored VM targets are
+	// still listed (as orphans), only the live enumeration is skipped.
 	settings, err := s.store.GetSettings()
 	if err != nil {
 		return nil, false, fmt.Errorf("read settings: %w", err)
@@ -14111,15 +13642,11 @@ func (s *Service) listVMs(ctx context.Context, needHost bool) (views []VMView, a
 		byName[t.Name] = t
 	}
 
-	// displayName is the raw libvirt name for every platform except TrueNAS,
-	// where it is the presentation-only virshcli.VMInfo.FriendlyName
-	// (resolves the bare UUID libvirt uses for domain names on TrueNAS 26 to
-	// something readable). Gated explicitly on Kind() per the gotcha
-	// documented on FriendlyName (internal/virshcli/types.go): the
-	// classifier that populates it is shape-based, not platform-gated, so a
-	// non-TrueNAS host must never trust it even when it happens to differ
-	// from Name. vm.Name — never FriendlyName — is still used below for the
-	// byName lookup and stays the identifier everywhere else in this file.
+	// The display name is FriendlyName only on TrueNAS, where libvirt names
+	// domains by bare UUID. The classifier that fills FriendlyName goes by
+	// shape, not by platform (see internal/virshcli/types.go), so no other host
+	// trusts it, even where it differs from Name. vm.Name stays the identifier
+	// for the byName lookup and everywhere else in this file.
 	isTrueNAS := s.platformFn().Kind() == platform.KindTrueNAS
 
 	live := make(map[string]bool, len(infos))
@@ -14210,18 +13737,16 @@ func (s *Service) listVMs(ctx context.Context, needHost bool) (views []VMView, a
 	return views, answered, nil
 }
 
-// BackupVM orchestrates a full VM backup: resolve repo + mode, ensure repo,
-// dump XML, parse domain, translate paths, upsert VM target, run orchestrator.
-// leftoverOverlayDevices returns the target devices of any writable disk whose
-// source is a leftover BombVault live-snapshot overlay (a "*.bombvault-tmp" file)
-// left by a previously interrupted live backup. Such an overlay blocks the next
-// snapshot ("…already exists…") and, if left in place, would make a backup
-// capture only the overlay and not its base disk. Matching on BombVault's own
-// snapshot name is unambiguous — never a cdrom or a user's manual snapshot.
+// leftoverOverlayDevices returns the target devices of any writable disk
+// whose source is a leftover BombVault live-snapshot overlay (a
+// "*.bombvault-tmp" file) from an interrupted live backup. Such an overlay
+// blocks the next snapshot ("…already exists…") and, left in place, would
+// make a backup capture only the overlay and not its base disk. Matching
+// BombVault's own snapshot name never catches a cdrom or a user's snapshot.
 func leftoverOverlayDevices(d virshcli.DomainInfo) []string {
 	// libvirt names a snapshot-create-as overlay "<base>.<snapname>", so our
-	// leftover is exactly a "*.bombvault-tmp" file. Match the suffix (not a bare
-	// substring) so a legit disk whose PATH merely contains the name is not hit.
+	// leftover is exactly a "*.bombvault-tmp" file. Matching the suffix rather
+	// than a substring spares a disk whose path merely contains the name.
 	suffix := "." + backup.LiveSnapshotName
 	var devs []string
 	for _, disk := range d.Disks {
@@ -14232,21 +13757,22 @@ func leftoverOverlayDevices(d virshcli.DomainInfo) []string {
 	return devs
 }
 
-// recoverLeftoverOverlay commits a leftover BombVault snapshot overlay back into
-// its base BEFORE a backup, so the VM is on a clean disk chain (live snapshots
-// work again and the backup captures the real base, not just the overlay). It is
-// safe: it only ever commits a disk whose source is our own "*.bombvault-tmp".
-// Returns the refreshed domain XML + parsed info. A no-leftover domain is
-// returned unchanged. The VM must be running to active-commit; a shut-off VM
-// with a leftover is an error the user must resolve (we won't silently start it).
+// recoverLeftoverOverlay commits a leftover BombVault snapshot overlay back
+// into its base before a backup, so the VM is on a clean disk chain: live
+// snapshots work again and the backup captures the real base, not just the
+// overlay. It only ever commits a disk whose source is our own
+// "*.bombvault-tmp", and returns the refreshed domain XML and parsed info.
+// A domain without a leftover comes back unchanged. The VM must be running
+// to active-commit, and a shut-off VM with a leftover is an error the user
+// must resolve, since we won't start it silently.
 func (s *Service) recoverLeftoverOverlay(ctx context.Context, name, xmlStr string, domain virshcli.DomainInfo) (string, virshcli.DomainInfo, error) {
 	devs := leftoverOverlayDevices(domain)
 	if len(devs) == 0 {
 		return xmlStr, domain, nil
 	}
-	// Must be running to active-commit. Do NOT swallow the check error: a flaky
-	// host must not be misread as "shut off" (which would send a confusing message
-	// and could otherwise mask a real fault).
+	// Must be running to active-commit. The check error is returned, not
+	// swallowed: a flaky host must not be misread as "shut off", which would
+	// send a confusing message and could mask a real fault.
 	running, aerr := s.virsh.IsActive(ctx, name)
 	if aerr != nil {
 		return xmlStr, domain, fmt.Errorf("backup vm: check running state for overlay recovery: %w", aerr)
@@ -14260,7 +13786,7 @@ func (s *Service) recoverLeftoverOverlay(ctx context.Context, name, xmlStr strin
 			return xmlStr, domain, fmt.Errorf("backup vm: recover leftover snapshot overlay (%s): %w", dev, cErr)
 		}
 	}
-	// Re-read the now-clean domain so we back up the real base disk, not the overlay.
+	// Re-read the domain so we back up the real base disk, not the overlay.
 	fresh, err := s.virsh.DumpXML(ctx, name)
 	if err != nil {
 		return xmlStr, domain, fmt.Errorf("backup vm: re-dumpxml after overlay recovery: %w", err)
@@ -14281,11 +13807,11 @@ func (s *Service) recoverLeftoverOverlay(ctx context.Context, name, xmlStr strin
 // removeStrayOverlays deletes leftover BombVault live-snapshot overlay files
 // ("*.bombvault-tmp") next to the VM's base disks. blockcommit --active --pivot
 // merges an overlay back into its base and switches the VM onto the base, but
-// does NOT delete the now-orphaned overlay file — so without this, EVERY
-// successful live backup leaves one behind and the NEXT snapshot fails with
-// "external snapshot file ... already exists". The caller MUST ensure the VM is
-// on its base disks first (post-recovery / post-commit) so these files are never
-// in use. Best-effort: failures are logged, never fatal.
+// leaves the orphaned overlay file behind. Without this, every successful live
+// backup would leave one, and the next snapshot would fail with "external
+// snapshot file ... already exists". The caller must make sure the VM is on
+// its base disks first, so these files are never in use. Failures are logged,
+// never fatal.
 //
 // Only the overlay libvirt names after one of these disks is a candidate, and
 // one that any VM lists as a disk stays: VMs that keep their disks in one
@@ -14377,12 +13903,15 @@ func (s *Service) vmDiskContainerPaths(name string, domain virshcli.DomainInfo) 
 	return diskPaths, nil
 }
 
+// BackupVM backs up one VM: it resolves the repo and mode, dumps and parses the
+// domain XML, maps the disk paths into the container, records the VM target and
+// runs the orchestrator.
 func (s *Service) BackupVM(ctx context.Context, name string) (_ backup.Summary, retErr error) {
 	// Survive the client that triggered it disconnecting (see Backup): detach from
 	// the request's cancellation with a generous hard cap.
 	ctx, cancel := backupHoldCtx(ctx)
 	defer cancel()
-	s.registerBackupCancel(ctx, "vm:"+name, cancel) // reachable by shutdown ([375])
+	s.registerBackupCancel(ctx, "vm:"+name, cancel)
 	defer s.endBackupCancel("vm:"+name, &retErr)
 	defer s.lockDomain("vms")() // serialise per repo; blocks maintenance ops meanwhile
 	// Whether this attempt succeeds or not: a backup that failed on a full disk
@@ -14433,13 +13962,12 @@ func (s *Service) BackupVM(ctx context.Context, name string) (_ backup.Summary, 
 	// Capture the domain XML and parse disk/NVRAM paths.
 	xmlStr, err := s.virsh.DumpXML(ctx, name)
 	if err != nil {
-		// The host no longer defines this domain (deleted, or an undefined
-		// template). A scheduled target can outlive the VM, so skip it with an
-		// info log and a sentinel instead of failing — the scheduler treats
-		// ErrVMNotInstalled as a skip, so the nightly job no longer errors/spams.
-		// Returns before any run is recorded or failure notification is sent.
+		// The host does not define this domain (deleted, or an undefined
+		// template). A scheduled target can outlive the VM, so it is skipped
+		// with an info log and a sentinel the scheduler treats as a skip,
+		// before any run is recorded or failure notification is sent.
 		if virshcli.IsNotFound(err) {
-			log.Printf("api: BackupVM: skipping %q — not defined on the host (not installed; backups only)", name) //nolint:gosec // G706: name is %q-quoted
+			log.Printf("api: BackupVM: skipping %q, not defined on the host (not installed, backups only)", name) //nolint:gosec // G706: name is %q-quoted
 			return backup.Summary{}, backup.ErrVMNotInstalled
 		}
 		return backup.Summary{}, fmt.Errorf("backup vm: dumpxml: %w", err)
@@ -14449,9 +13977,9 @@ func (s *Service) BackupVM(ctx context.Context, name string) (_ backup.Summary, 
 		return backup.Summary{}, fmt.Errorf("backup vm: parse domain: %w", err)
 	}
 
-	// If the VM is still on a leftover BombVault snapshot overlay from a previously
-	// interrupted live backup, commit it back first so live snapshots work again
-	// and we back up the real base disk (not just the overlay). No-op otherwise.
+	// A VM still on a leftover BombVault snapshot overlay from an interrupted
+	// live backup has it committed back first, so live snapshots work again and
+	// we back up the real base disk, not just the overlay.
 	xmlStr, domain, err = s.recoverLeftoverOverlay(ctx, name, xmlStr, domain)
 	if err != nil {
 		// A VM left on an overlay needs someone to act, so this failure is sent
@@ -14469,16 +13997,17 @@ func (s *Service) BackupVM(ctx context.Context, name string) (_ backup.Summary, 
 		return backup.Summary{}, fmt.Errorf("backup vm: %w", err)
 	}
 
-	// The VM is now guaranteed on its base disks (recoverLeftoverOverlay committed
-	// any overlay). Delete stray "*.bombvault-tmp" overlay files left behind by a
-	// previous live backup, otherwise the next snapshot-create fails "already
-	// exists". This recovers a VM already stuck in that state.
+	// recoverLeftoverOverlay has put the VM on its base disks, so the stray
+	// "*.bombvault-tmp" files an earlier live backup left behind can go.
+	// Otherwise the next snapshot-create fails with "already exists". This also
+	// frees a VM already stuck in that state.
 	s.removeStrayOverlays(ctx, diskPaths)
 
-	// NVRAM (UEFI var store) lives under /etc/libvirt on the host. Read it over
-	// SSH and keep it IN the definition (no mount, no restic staging). On restore
-	// it is written back over SSH; if it is missing, EnsureNVRAMTemplate
-	// regenerates it from the OVMF master. A read failure is non-fatal.
+	// NVRAM (the UEFI var store) lives under /etc/libvirt on the host. It is
+	// read over SSH and kept in the definition, with no mount and no restic
+	// staging. A restore writes it back over SSH, and if it is missing,
+	// EnsureNVRAMTemplate regenerates it from the OVMF master. A read failure
+	// is not fatal.
 	var nvramBytes []byte
 	if domain.NVRAMPath != "" && s.ssh != nil {
 		if b, rerr := s.ssh.ReadFile(ctx, domain.NVRAMPath); rerr == nil {
@@ -14512,14 +14041,12 @@ func (s *Service) BackupVM(ctx context.Context, name string) (_ backup.Summary, 
 		}
 	}
 
-	// Block-device-backed (zvol) disks go through a SEPARATE backup mechanism
-	// (BackupZvolDisk, wired via deps.BlockDisks/ZFSHost/ZvolRestic below)
-	// since restic cannot back up a raw block device by path. Each entry's ZFS
-	// dataset is resolved from its /dev/zvol/<pool>/<dataset> source path —
-	// exactly like the disk-outside-the-host-mount check above, a block
-	// device this mechanism cannot reach fails the whole backup rather than
-	// silently producing an incomplete one (v8.0.0 VM service-layer
-	// integration, Task 2).
+	// Zvol disks go through their own backup path (BackupZvolDisk, wired via
+	// deps.BlockDisks, ZFSHost and ZvolRestic below), since restic cannot back
+	// up a raw block device by path. Each entry's ZFS dataset comes from its
+	// /dev/zvol/<pool>/<dataset> source. As with a disk outside the host mount,
+	// a block device this path cannot reach fails the whole backup rather than
+	// silently producing an incomplete one.
 	var vmBlockDisks []backup.VMBlockDisk
 	for _, bd := range domain.BlockDisks {
 		dataset, ok := virshcli.ZvolDatasetFromDevPath(bd.Source)
@@ -14549,10 +14076,10 @@ func (s *Service) BackupVM(ctx context.Context, name string) (_ backup.Summary, 
 		method = existing.Method
 	}
 
-	// Store the PERSISTENT (inactive) definition for restore so a live-snapshot
-	// restore does not re-pin transient/hot-plugged devices (e.g. a guest USB
-	// manager's serial stick) that the guest re-adds itself on boot. Fall back to
-	// the live XML if --inactive is unavailable.
+	// Store the persistent (inactive) definition for restore, so restoring a
+	// live snapshot does not re-pin transient or hot-plugged devices (such as a
+	// guest USB manager's serial stick) that the guest re-adds itself on boot.
+	// The live XML is the fallback when --inactive is unavailable.
 	defXML := xmlStr
 	if inactive, ierr := s.virsh.DumpXMLInactive(ctx, name); ierr == nil && strings.TrimSpace(inactive) != "" {
 		defXML = inactive
@@ -14649,11 +14176,12 @@ func (s *Service) BackupVM(ctx context.Context, name string) (_ backup.Summary, 
 
 	live := false
 	if method == "live" {
-		// Live snapshot only works on a RUNNING VM (blockcommit --active --pivot
-		// needs an active domain). A shut-off VM is backed up by graceful — which for
-		// an already-off VM just backs up the disks and leaves it off (no shutdown).
-		// Do NOT swallow the check error: a flaky host must never be misread as
-		// "not running" and silently downgrade a live VM to a shutdown backup.
+		// A live snapshot needs a running VM (blockcommit --active --pivot
+		// needs an active domain). A shut-off VM is backed up the graceful
+		// way, which for a VM already off just backs up the disks and leaves
+		// it off. The check error is returned, not swallowed: a flaky host
+		// must never be misread as "not running" and silently downgrade a
+		// live VM to a shutdown backup.
 		running, aerr := s.virsh.IsActive(ctx, name)
 		if aerr != nil {
 			e := fmt.Errorf("backup vm: check running state: %w", aerr)
@@ -14667,12 +14195,10 @@ func (s *Service) BackupVM(ctx context.Context, name string) (_ backup.Summary, 
 		}
 	}
 
-	// Start the run HERE (rather than let the orchestrator's own Runs.Start
-	// call do it, as before) so the run id is known BEFORE the orchestrator
-	// runs — RunTag must be set on deps before it is passed in (v8.0.0 VM
-	// service-layer integration, Task 2; see startedRunsAdapter's doc
-	// comment). Wrapping it in startedRunsAdapter means the orchestrator's own
-	// Runs.Start call is a no-op read of this same id, not a second run row.
+	// The run starts here rather than in the orchestrator's Runs.Start, so its
+	// id is known before the orchestrator runs: RunTag has to be set on deps
+	// before they are passed in. startedRunsAdapter turns the orchestrator's
+	// own Runs.Start into a read of this id, not a second run row.
 	runID, err := s.startRun(ctx, tg.ID, "backup")
 	if err != nil {
 		return backup.Summary{}, fmt.Errorf("backup vm: record run start: %w", err)
@@ -14680,13 +14206,10 @@ func (s *Service) BackupVM(ctx context.Context, name string) (_ backup.Summary, 
 	s.bindBackupRun("vm:"+name, runID)
 	deps.Runs = startedRunsAdapter{st: s.store, runID: runID, svc: s, cancelKey: "vm:" + name, ctx: ctx, note: vmLeftOutNote(domain)}
 	deps.LateShutdown = func() { go s.watchLateShutdown(name, runID) }
-	// RunTag correlates every snapshot ONE backup invocation produces — only
-	// meaningful (and only set) when this backup will actually produce MORE
-	// than one restic snapshot (a file-only VM's single snapshot is already
-	// unambiguously identified by its "vm:<name>" tag; adding a "vmrun:" tag
-	// to it would just be permanent, purposeless noise on every VM snapshot
-	// in the repo). Leaving it empty for a file-only VM also keeps that VM's
-	// restic Backup call BYTE-IDENTICAL to before this task.
+	// RunTag ties together every snapshot one backup produces and is set only
+	// when this backup writes more than one restic snapshot. A file-only VM's
+	// single snapshot is already identified by its "vm:<name>" tag, and a
+	// "vmrun:" tag on it would only add noise to every VM snapshot in the repo.
 	if len(vmBlockDisks) > 0 {
 		deps.RunTag = "vmrun:" + runID
 	}
@@ -14737,16 +14260,16 @@ func (s *Service) BackupVM(ctx context.Context, name string) (_ backup.Summary, 
 		return backup.Summary{}, err
 	}
 	s.queueFirstProbe(tg.ID)
-	// A successful live backup commits its overlay back into the base and pivots
-	// the VM onto it, but leaves the orphaned overlay file behind — delete it so
-	// the next snapshot doesn't fail "already exists". No-op after graceful.
+	// A successful live backup commits its overlay back into the base and
+	// pivots the VM onto it, but leaves the orphaned overlay file behind.
+	// Deleting it keeps the next snapshot from failing with "already exists".
 	if live && classic {
 		s.removeStrayOverlays(ctx, diskPaths)
 	}
-	// Mirror the definition (encrypted) onto the backup storage so a freshly
-	// installed BombVault can rebuild this VM via DiscoverVMs after a database
-	// loss — and so a VM deleted from the host stays restorable. Best-effort.
-	// A failed alias read leaves it as it was, as in Backup.
+	// Mirror the definition (encrypted) onto the backup storage, so a fresh
+	// BombVault can rebuild this VM through DiscoverVMs after a database loss
+	// and a VM deleted from the host stays restorable. Best-effort. A failed
+	// alias read leaves it as it was, as in Backup.
 	if aliasErr != nil {
 		log.Printf("api: backup vm: WARN the stored definition of %q stays as it was, since its aliases could not be read", name) //nolint:gosec // G706: name is %q-quoted
 	} else if wErr := s.writeVMDefToStorage(settings, name, repo, defBytes, aliases); wErr != nil {
@@ -14808,15 +14331,15 @@ type vmRestorePlan struct {
 	beside *vmBeside
 }
 
-// prepareRestoreVM performs ALL of a VM restore's validation and resolution
-// synchronously — confirmation, snapshot-id guard + ownership, definition
-// lookup, disk-path containment and the SSH host-key pin — so a bad request
-// fails immediately with a clear error, BEFORE anything long-running starts.
-// prepareRestoreVM resolves the settings-configured vms repo (local or
-// off-site) and delegates to prepareRestoreVMIn. Request guards run here first
-// so a bad request keeps failing with its own error before any resolution;
-// prepareRestoreVMIn re-validates them (defense-in-depth for non-settings
-// callers such as the foreign-repo session).
+// prepareRestoreVM runs all of a VM restore's validation and resolution
+// synchronously (confirmation, snapshot-id guard and ownership, definition
+// lookup, disk-path containment and the SSH host-key pin), so a bad request
+// fails at once with a clear error, before anything long-running starts. It
+// resolves the vms repo from settings (local or off-site) and hands it to
+// prepareRestoreVMIn. The request guards run here first, so a bad request
+// fails with its own error before any resolution, and prepareRestoreVMIn
+// checks them again for callers that do not go through settings, such as
+// the foreign-repo session.
 func (s *Service) prepareRestoreVM(ctx context.Context, name, snapshotID string, confirm bool, source string) (vmRestorePlan, error) {
 	if !confirm {
 		return vmRestorePlan{}, backup.ErrNotConfirmed
@@ -14835,7 +14358,7 @@ func (s *Service) prepareRestoreVM(ctx context.Context, name, snapshotID string,
 	return s.prepareRestoreVMIn(ctx, repoRef{repo: repo, mode: s.repoModeFor(settings, "vms", source, repo)}, name, snapshotID, confirm)
 }
 
-// prepareRestoreVMIn performs ALL of a VM restore's validation and resolution
+// prepareRestoreVMIn runs all of a VM restore's validation and resolution
 // synchronously against an explicit repository, mirroring prepareRestoreIn.
 func (s *Service) prepareRestoreVMIn(ctx context.Context, ref repoRef, name, snapshotID string, confirm bool) (vmRestorePlan, error) {
 	if !confirm {
@@ -14866,7 +14389,7 @@ func (s *Service) prepareRestoreVMIn(ctx context.Context, ref repoRef, name, sna
 // target built from the decrypted foreign definition so its disk-path
 // containment is validated before that recipe is persisted locally
 // (prepareForeignRestore adopts it only once this returns a plan, never on a
-// validation failure). The caller runs the confirm / explicit-snapshot-id-shape
+// validation failure). The caller runs the confirm and snapshot-id shape
 // guards first.
 //
 // id is the identity the ownership check accepts, decided by the caller as in
@@ -14875,12 +14398,12 @@ func (s *Service) prepareRestoreVMIn(ctx context.Context, ref repoRef, name, sna
 // widen what a foreign restore accepts.
 //
 // destBase, when non-empty, remaps every file-backed disk (and the NVRAM) to
-// <destBase>/<name>/<basename>: the restic restore target, the domain XML
-// <disk><source file> / <nvram> paths, and the SSH NVRAM write all point at the
-// destination folder instead of the source server's paths. A remap also gates
-// the restore behind guardVMRestoreDestination, so it can never write a
-// multi-GB disk onto an unmounted path (the RAM rootfs) and brick the host
-// (#122). An empty destBase restores each disk to the definition's path, from
+// <destBase>/<name>/<basename>: the restic restore target, the domain XML's
+// <disk><source file> and <nvram> paths, and the SSH NVRAM write all point at
+// the destination folder instead of the source server's paths. A remap also
+// gates the restore behind guardVMRestoreDestination, so it can never write a
+// multi-GB disk onto an unmounted path (the RAM rootfs) and brick the host.
+// An empty destBase restores each disk to the definition's path, from
 // wherever the snapshot holds it.
 //
 // destZvolPool is where the zvol disks go on a cross-instance restore, since
@@ -15010,11 +14533,11 @@ func (s *Service) prepareRestoreVMForTarget(ctx context.Context, ref repoRef, na
 		}
 	}
 
-	// REMAP (cross-instance restore): place every disk under <destBase>/<name>/ on
-	// the DESTINATION pool, rewrite the domain XML disk/nvram sources to match, and
-	// GUARD the destination so the restore can never fill an unmounted path (the RAM
-	// rootfs) and brick the host (#122). An empty destBase is the same-instance
-	// restore and skips all of this (disks return to their own paths, XML verbatim).
+	// A cross-instance restore places every disk under <destBase>/<name>/ on
+	// the destination pool, rewrites the domain XML's disk and nvram sources to
+	// match, and guards the destination so the restore can never fill an
+	// unmounted path (the RAM rootfs) and brick the host. An empty destBase is
+	// the same-instance restore and skips all of this.
 	if destBase != "" {
 		destDir := path.Join(path.Clean(destBase), name) // container path
 		destHostDir := s.toHostPath(destDir)             // host path for the domain XML
@@ -15045,8 +14568,8 @@ func (s *Service) prepareRestoreVMForTarget(ctx context.Context, ref repoRef, na
 			domainXML = virshcli.RewriteNVRAM(domainXML, newNVRAM)
 			nvramHostPath = newNVRAM
 		}
-		// HOST-BRICK GUARD: prove the destination is on a real mounted pool with room
-		// BEFORE any restic write. On failure nothing is written.
+		// Prove the destination is on a real mounted pool with room before
+		// any restic write. On failure nothing is written.
 		if err := s.guardVMRestoreDestination(ctx, ref, snapshotID, destDir); err != nil {
 			return vmRestorePlan{}, err
 		}
@@ -15135,12 +14658,12 @@ func (s *Service) prepareRestoreVMForTarget(ctx context.Context, ref repoRef, na
 		domainXML = virshcli.RewriteBlockSources(domainXML, devRemap)
 	}
 
-	// preDefine writes the captured NVRAM/TPM state back to the host over SSH
-	// AFTER the old domain is undefined (which removes its nvram) and BEFORE
-	// `virsh define`, so the restored VM boots with its original UEFI
-	// variables and vTPM state. It writes to the (possibly remapped)
-	// destination nvram path plus the re-derived TPM path. No-op for either
-	// when there is nothing to write or SSH is unavailable.
+	// preDefine writes the captured NVRAM and TPM state back to the host over
+	// SSH after the old domain is undefined (which removes its nvram) and
+	// before `virsh define`, so the restored VM boots with its original UEFI
+	// variables and vTPM state. It writes to the destination nvram path,
+	// remapped or not, and the re-derived TPM path, and skips either when
+	// there is nothing to write or SSH is unavailable.
 	//
 	// Unraid's snapshot list names the files of the chain where they were
 	// backed up, so it only goes back with a chain restored to that place.
@@ -15158,15 +14681,15 @@ func (s *Service) prepareRestoreVMForTarget(ctx context.Context, ref repoRef, na
 			}
 			if len(def.NVRAMBytes) > 0 && writeNVRAMPath != "" {
 				if err := s.ssh.WriteFile(ctx, writeNVRAMPath, def.NVRAMBytes); err != nil {
-					log.Printf("api: RestoreVM: WARN NVRAM write over SSH failed for %q (%v) — the VM is restored and will boot, but libvirt regenerates the UEFI variables from the firmware template, so boot entries may need to be re-added", name, err) //nolint:gosec // G706: name is %q-quoted
+					log.Printf("api: RestoreVM: WARN NVRAM write over SSH failed for %q (%v). The VM is restored and will boot, but libvirt regenerates the UEFI variables from the firmware template, so boot entries may need to be re-added", name, err) //nolint:gosec // G706: name is %q-quoted
 				}
 			}
 			if len(def.TPMBytes) > 0 && writeTPMPath != "" {
 				if err := s.ssh.WriteFile(ctx, writeTPMPath, def.TPMBytes); err != nil {
-					log.Printf("api: RestoreVM: WARN TPM state write over SSH failed for %q (%v) — the VM is restored and will boot, but the vTPM starts fresh/empty instead of restoring its captured state", name, err) //nolint:gosec // G706: name is %q-quoted
+					log.Printf("api: RestoreVM: WARN TPM state write over SSH failed for %q (%v). The VM is restored and will boot, but the vTPM starts fresh/empty instead of restoring its captured state", name, err) //nolint:gosec // G706: name is %q-quoted
 				}
 			}
-			return nil // never block the restore on NVRAM/TPM — the firmware-template fallback keeps the VM bootable
+			return nil // the firmware-template fallback keeps the VM bootable without them
 		}
 	}
 
@@ -15255,20 +14778,20 @@ func snapshotDiskSources(disks, snapshotPaths []string) ([]string, error) {
 	return sources, nil
 }
 
-// guardVMRestoreDestination is the HOST-BRICK GUARD for a remapped (cross-instance)
-// VM restore (#122): it proves the destination directory is safe to write a
-// multi-GB disk image into BEFORE restic writes anything. Two checks:
+// guardVMRestoreDestination proves, for a remapped (cross-instance) VM
+// restore, that the destination directory is safe to write a multi-GB disk
+// image into before restic writes anything. Two checks:
 //
-//  1. destDir must sit on a REAL mounted pool/share — a mount point that is a
-//     proper descendant of HostMountRoot (destinationMounted, shared with #120).
-//     The failure this prevents: a source path like /mnt/zfs/domains maps to an
-//     UNMOUNTED dir on the destination, so /mnt lives on the RAM rootfs and restic
-//     writes the image into tmpfs → OOM kills emhttpd/nginx → the host is bricked.
-//  2. There must be enough free space for the restore. The size comes from the
-//     SOURCE snapshot's restore-size (a read of the source repo); the free-space
-//     probe runs on the nearest existing ancestor of destDir. A probe error is
-//     treated as "cannot prove insufficient" and does not block (the mount check
-//     is the primary defence); only a proven shortfall aborts.
+//  1. destDir must sit on a real mounted pool or share (restoreTargetMounted).
+//     Otherwise a source path like /mnt/zfs/domains maps to an unmounted
+//     folder on the destination, /mnt lives on the RAM rootfs, and restic
+//     writes the image into tmpfs until OOM kills emhttpd and nginx and the
+//     host is bricked.
+//  2. There must be enough free space for the restore. The size is the
+//     source snapshot's restore size, read from the source repo, and the
+//     free-space probe runs on the nearest existing ancestor of destDir. A
+//     probe error cannot prove a shortfall and does not block, since the
+//     mount check is the primary defence. Only a proven shortfall aborts.
 func (s *Service) guardVMRestoreDestination(ctx context.Context, ref repoRef, snapshotID, destDir string) error {
 	if !s.restoreTargetMounted(destDir) {
 		return destinationRefusal("restore destination %q is not on a mounted pool or share; a VM disk restored there would be written into the host's RAM and crash it. Choose a destination folder on real storage and retry", s.toHostPath(destDir))
@@ -15303,29 +14826,28 @@ func (s *Service) guardInPlaceRestore(dirs []string) error {
 }
 
 // guardContainerRestoreDestination is the container counterpart of
-// guardVMRestoreDestination, run ONLY for a cross-instance (foreign) container
-// restore (issue #123 / the #122 class for containers). A foreign recipe carries
-// the SOURCE host's absolute appdata paths; if the destination host lacks that
-// pool (e.g. the source used /mnt/zfs but this box has no zfs share) restic would
-// write appdata into an UNMOUNTED dir under the host mount — the array/RAM rootfs
-// — silently landing the data in the wrong place (or bricking the host on a large
-// restore). This proves every appdata target sits on a genuinely mounted
-// pool/share BEFORE the caller reaches executeRestore's destructive Stop/Remove,
-// turning that silent wrong-write into a clear, actionable refusal. The standard
-// /mnt/user/appdata case always passes (shfs is a live mount below the host bind),
-// so a normal cross-Unraid restore never regresses.
+// guardVMRestoreDestination, run only for a cross-instance (foreign)
+// container restore. A foreign recipe carries the source host's absolute
+// appdata paths. If this host lacks that pool (the source used /mnt/zfs and
+// this box has no zfs share, say), restic would write appdata into an
+// unmounted folder under the host mount, on the array or the RAM rootfs,
+// and land the data in the wrong place or brick the host on a large
+// restore. This proves every appdata target sits on a mounted pool or share
+// before the caller reaches executeRestore's destructive Stop and Remove,
+// and turns that silent wrong write into a clear refusal. The standard
+// /mnt/user/appdata always passes (shfs is a live mount below the host
+// bind), so a normal restore from one Unraid to another is never refused.
 func (s *Service) guardContainerRestoreDestination(ctx context.Context, ref repoRef, snapshotID string, appdataPaths []string) error {
 	for _, p := range appdataPaths {
 		if !s.restoreTargetMounted(p) {
 			return destinationRefusal("appdata destination %q is not on a mounted pool or share on this system. The source backed it up from a pool this host does not have, so restoring would write it to the wrong place. Create or mount that share here, then retry", s.toHostPath(p))
 		}
 	}
-	// Free-space preflight ONLY when the whole restore lands in a SINGLE appdata
-	// path: with several paths they may sit on different pools and the snapshot's
-	// total restore-size can't be attributed per pool, which would falsely refuse a
-	// legitimate split restore. Non-blocking either way — a probe error is "cannot
-	// prove insufficient" and never blocks; only a PROVEN shortfall aborts (exactly
-	// like guardVMRestoreDestination).
+	// Free space is checked only when the whole restore lands in one appdata
+	// path. Several paths may sit on different pools, and the snapshot's total
+	// restore size cannot be split per pool, so a check would wrongly refuse a
+	// legitimate split restore. A probe error never blocks. Only a proven
+	// shortfall aborts, as in guardVMRestoreDestination.
 	if len(appdataPaths) == 1 {
 		if _, wantBytes, err := s.engine.StatsRestoreSize(ctx, ref.repo, snapshotID, ref.mode); err == nil && wantBytes > 0 {
 			if free, ferr := s.diskFreeFn()(nearestExistingDir(appdataPaths[0])); ferr == nil && free < uint64(wantBytes) {
@@ -15355,40 +14877,38 @@ func appdataRelPath(src string, segments []string) (root, rel string) {
 	return "", ""
 }
 
-// containerAppdataRemap builds the per-appdata-path remap for a cross-pool
-// (foreign) container restore: each backed-up appdata path's CONTENTS are
-// restored into <destBase>/<container-relative path> on the DESTINATION pool, and
-// the recreated container's binds + template are pointed there. destBase is a
-// container path under HostMountRoot. It returns (1) the restic restore dirs
-// (Subtree = the source appdata path, i.e. one of the snapshot's own backed-up
-// paths; Target = the dest path), and (2) a bindRemap of HOST source path -> HOST
-// dest path for rewriting HostConfig.Binds + the flashed template.
+// containerAppdataRemap builds the per-path remap for a cross-pool (foreign)
+// container restore. The contents of each backed-up appdata path are
+// restored into <destBase>/<container-relative path> on the destination
+// pool, and the recreated container's binds and template point there.
+// destBase is a container path under HostMountRoot. It returns the restic
+// restore dirs (Subtree is a path the snapshot backed up, Target where it
+// goes) and a remap of host source path to host destination path for
+// rewriting HostConfig.Binds and the flashed template.
 //
-// The destination keeps the path structure BELOW the source's appdata root, not
-// just the final segment. resolveAppdataPaths records every appdata bind as its
-// OWN entry without merging binds that share a folder, so a container with two
-// binds — /mnt/user/appdata/SnapOtter/conf and …/SnapOtter/data — arrives here as
-// two paths sharing the "SnapOtter" ancestor. Mapping each one by its BASENAME
-// alone dropped that ancestor and scattered the container's data as "conf" and
-// "data" directly in the destination appdata root, next to (and able to overwrite)
-// other containers' folders. Keeping the relative path nests them back under
-// <destBase>/SnapOtter/… The single-bind case is unchanged: the relative path of
-// /mnt/user/appdata/nexterm IS "nexterm", so it still lands in <destBase>/nexterm.
+// The destination keeps the structure below the source's appdata root, not
+// just the last segment. resolveAppdataPaths records each appdata bind on
+// its own, so a container with binds on /mnt/user/appdata/SnapOtter/conf
+// and …/SnapOtter/data arrives as two paths under "SnapOtter". By basename
+// alone they would land as "conf" and "data" in the destination appdata
+// root, beside other containers' folders and able to overwrite them. A
+// single bind such as /mnt/user/appdata/nexterm still lands in
+// <destBase>/nexterm.
 //
-// SAFETY: RestoreSubtreeTo dumps the subtree's CONTENTS directly into Target
-// (no path nesting, issue #62), so two source paths mapping to the SAME Target
-// would silently MERGE data. Uniqueness is therefore enforced on the destination
-// ROOT folder: a residual name collision (the same container folder name coming
-// from two different pools) gets a "-2"/"-3" suffix. The suffix is decided ONCE
-// per SOURCE root directory and reused by every path below it, so a multi-bind
-// container is never split across <destBase>/SnapOtter and <destBase>/SnapOtter-2.
-// Distinct source roots always get distinct destination roots, and two paths under
-// the same source root differ in their remainder, so every Target stays unique.
+// RestoreSubtreeTo dumps a subtree's contents straight into Target, so two
+// paths mapped to one Target would merge silently. Destination root folders
+// are therefore unique: a name that collides (the same folder name from two
+// pools) gets a "-2" or "-3" suffix. The suffix is decided once per source
+// root and reused for every path below it, so a container with several
+// binds is never split across <destBase>/SnapOtter and
+// <destBase>/SnapOtter-2. Distinct source roots get distinct destination
+// roots, and two paths under one root differ in their remainder, so every
+// Target stays unique.
 func (s *Service) containerAppdataRemap(destBase string, appdataPaths []string) ([]backup.RestoreDir, map[string]string) {
 	base := path.Clean(destBase)
 	dirs := make([]backup.RestoreDir, 0, len(appdataPaths))
 	remap := make(map[string]string, len(appdataPaths))
-	destRootFor := map[string]string{} // SOURCE root dir -> its assigned dest root name
+	destRootFor := map[string]string{} // source root dir -> its assigned dest root name
 	takenRoot := map[string]bool{}     // dest root names already handed out
 	for _, cp := range appdataPaths {
 		src := path.Clean(cp)
@@ -15413,17 +14933,16 @@ func (s *Service) containerAppdataRemap(destBase string, appdataPaths []string) 
 		}
 		dirs = append(dirs, backup.RestoreDir{Subtree: src, Target: dest})
 		remap[s.toHostPath(src)] = s.toHostPath(dest)
-		// The container's BIND points at the mount, not at the folder inside it
-		// that the selection narrowed to, and rewriteBinds matches exactly. So
-		// map the root level too, or a narrowed selection leaves the bind
-		// pointing at the SOURCE host's path on this host: the restored data
-		// sits under the destination and the recreated container starts against
-		// something else entirely, with no warning (foreignBindWarnings stays
+		// The container's bind points at the mount, not at the folder inside
+		// it that the selection narrowed to, and rewriteBinds matches exactly.
+		// So the root level is mapped too, or a narrowed selection leaves the
+		// bind pointing at the source host's path on this host: the restored
+		// data sits under the destination while the recreated container starts
+		// against something else, with no warning (foreignBindWarnings stays
 		// quiet because /mnt/user/appdata is mounted on every Unraid).
 		//
-		// Never overwrite a more specific entry: a selection that IS the root
-		// already wrote the identical value, and setting it again would be a
-		// no-op anyway.
+		// A more specific entry is never overwritten: a selection that is the
+		// root already wrote the same value.
 		if rootKey := s.toHostPath(srcRoot); remap[rootKey] == "" {
 			remap[rootKey] = s.toHostPath(base + "/" + destRoot)
 		}
@@ -15471,12 +14990,12 @@ func (s *Service) remapSourceBinds(binds []string, dirs []backup.RestoreDir, rem
 	return out
 }
 
-// rewriteBinds points a recreated container's docker binds at the remapped appdata
-// locations. Each bind is "HOSTPATH:CONTAINERPATH[:opts]"; only the HOST part is
-// rewritten and ONLY on an EXACT match against a remap key, so appdata binds move
-// to the destination while docker.sock, /etc/localtime, /dev/dri and every other
-// non-appdata bind (which carry no backed-up data) are left byte-for-byte. The
-// container path and option suffix (:ro,:z,…) are preserved.
+// rewriteBinds points a recreated container's docker binds at the remapped
+// appdata locations. Each bind is "HOSTPATH:CONTAINERPATH[:opts]". Only the
+// host part is rewritten, and only on an exact match with a remap key, so
+// appdata binds move to the destination while docker.sock, /etc/localtime,
+// /dev/dri and every other bind without backed-up data stay byte-for-byte.
+// The container path and option suffix (:ro,:z,…) are kept.
 func rewriteBinds(binds []string, remap map[string]string) []string {
 	if len(binds) == 0 || len(remap) == 0 {
 		return binds
@@ -15517,7 +15036,7 @@ func rewriteMountSources(mounts []model.Mount, remap map[string]string) []model.
 	return out
 }
 
-// dirNonEmpty reports whether p exists and contains at least one entry — the
+// dirNonEmpty reports whether p exists and contains at least one entry, the
 // overwrite guard's "there is already data here" check.
 func dirNonEmpty(p string) bool {
 	entries, err := os.ReadDir(p)
@@ -15551,8 +15070,8 @@ func (s *Service) foreignVMDestBase(target string) (string, error) {
 	return s.platformFn().ForeignVMDestBase(path.Clean(s.cfg.HostMountRoot)), nil
 }
 
-// foreignContainerDestBase is foreignVMDestBase for the appdata of a container
-// from another instance (#125).
+// foreignContainerDestBase is foreignVMDestBase for the appdata of a
+// container from another instance.
 func (s *Service) foreignContainerDestBase(target string) (string, error) {
 	if sub := strings.TrimSpace(target); sub != "" {
 		return paths.Resolve(s.cfg.HostMountRoot, sub)
@@ -15587,16 +15106,17 @@ func nearestExistingDir(p string) string {
 // described by an already-validated plan, publishing "vm:<name>" progress. The
 // orchestrator records the run (kindRestore) itself.
 func (s *Service) executeRestoreVM(ctx context.Context, name string, plan vmRestorePlan, leaveStopped bool) error {
-	// Hold the domain repo lock for the whole restic/libvirt phase, INCLUDING
-	// the destination pre-create below: the scheduler calls BackupVM directly
-	// (bypassing batchActive by design) and the domain lock is the layer
-	// scheduled jobs DO respect (see executeRestore).
+	// Hold the domain repo lock for the whole restic and libvirt phase,
+	// including the destination pre-create below. The scheduler calls BackupVM
+	// directly, bypassing batchActive, so the domain lock is the layer
+	// scheduled jobs respect (see executeRestore).
 	unlock := s.lockDomainFor("vms", "restore")
 	defer unlock()
-	// restic leaves a subtree target it creates root:root/0700, as in a container
-	// restore (#125), whether the target is another pool or the folder a rename
-	// moved the disks to. Pre-create each one readable; healRestoreDirOwnership
-	// restores owner and mode after a successful restore.
+	// restic leaves a subtree target it creates root:root/0700, as in a
+	// container restore, whether the target is another pool or the folder a
+	// rename moved the disks to. Pre-create each one readable.
+	// healRestoreDirOwnership restores owner and mode after a successful
+	// restore.
 	for _, rd := range plan.restoreDirs {
 		if err := paths.EnsureDirReadable(rd.Target); err != nil {
 			return fmt.Errorf("restore: prepare destination %q: %w", s.toHostPath(rd.Target), err)
@@ -15613,9 +15133,9 @@ func (s *Service) executeRestoreVM(ctx context.Context, name string, plan vmRest
 		RestoreDirs:  plan.restoreDirs,
 		DomainXML:    plan.domainXML,
 		WasAutostart: plan.wasAutostart,
-		// Boot after restore iff the VM was running when backed up (nil = old backup
-		// with no recorded state → boot, the historical behaviour) AND the restore
-		// didn't ask to leave it stopped.
+		// Boot after the restore if the VM was running when backed up (nil is
+		// an older backup with no recorded state, which boots) and the restore
+		// did not ask to leave it stopped.
 		StartAfter:  (plan.wasRunning == nil || *plan.wasRunning) && !leaveStopped,
 		PreDefine:   plan.preDefine,
 		RepoPath:    plan.repo,
@@ -15650,11 +15170,11 @@ func (s *Service) executeRestoreVM(ctx context.Context, name string, plan vmRest
 	return rerr
 }
 
-// StartRestoreVM launches a VM restore in a background goroutine and returns
-// immediately, mirroring StartRestore for the VM domain (a VM disk restore can
-// run for hours — far past any browser/proxy idle timeout). ALL validation runs
-// synchronously (a bad request fails right away, no goroutine); progress is
-// published under "vm:<name>" and the orchestrator records the run.
+// StartRestoreVM launches a VM restore in a background goroutine and
+// returns at once, mirroring StartRestore: a VM disk restore can run for
+// hours, far past any browser or proxy idle timeout. All validation runs
+// synchronously, so a bad request fails right away. Progress is published
+// under "vm:<name>" and the orchestrator records the run.
 //
 // Shares batchActive with backups and the other restores; returns (false, nil)
 // when one is already running. opts.Beside restores the disks into new folders
@@ -15724,7 +15244,7 @@ func (s *Service) VMSSHInfo() (host, publicKey string, err error) {
 
 // HostSSHTest checks the SSH link VM backups, ZFS backups and Unraid
 // notifications share. Only VM backups need libvirt, so a missing libvirt
-// comes back as libvirtErr and leaves the link itself passing (#53). The
+// comes back as libvirtErr and leaves the link itself passing. The
 // timeout makes a host with no route fail fast instead of hanging.
 func (s *Service) HostSSHTest(ctx context.Context) (libvirtErr, err error) {
 	if s.ssh == nil {
@@ -15802,8 +15322,8 @@ func (s *Service) BackupFlash(ctx context.Context) (_ backup.Summary, retErr err
 	// the request's cancellation with a generous hard cap.
 	ctx, cancel := backupHoldCtx(ctx)
 	defer cancel()
-	// [375]: this is one of the two runs jdp's 31.08. log shows cut off within
-	// 30 seconds of the 04:00 schedule.
+	// Shutdown reaches the run through this entry, so a run cut off by a
+	// container stop still records how it ended.
 	s.registerBackupCancel(ctx, "flash", cancel)
 	defer s.endBackupCancel("flash", &retErr)
 	defer s.lockDomain("flash")() // serialise per repo; blocks maintenance ops meanwhile
@@ -15827,7 +15347,6 @@ func (s *Service) BackupFlash(ctx context.Context) (_ backup.Summary, retErr err
 	if err != nil {
 		return backup.Summary{}, err
 	}
-	// issue #152 (bandwidth caps) and #182 (this domain's own credential set)
 	places, err := s.sectionPlaces(settings, "flash", repo)
 	if err != nil {
 		return backup.Summary{}, err
@@ -15904,29 +15423,29 @@ func (s *Service) keepLastFlashZip(ctx context.Context, settings store.Settings)
 	}
 }
 
-// flashZipRe matches ONLY the timestamped export filenames pruneFlashZips is
-// allowed to delete (flash-<YYYYMMDD>-<HHMMSS>.zip, or the .age-sealed variant
-// when export encryption is on). flash-latest.zip(.age) and any unrelated file the
-// operator drops in the folder never match, so they survive.
+// flashZipRe matches only the timestamped export names pruneFlashZips may
+// delete (flash-<YYYYMMDD>-<HHMMSS>.zip, or the .age-sealed variant when
+// export encryption is on). flash-latest.zip(.age) and any unrelated file
+// the operator drops in the folder never match, so they survive.
 var flashZipRe = regexp.MustCompile(`^flash-\d{8}-\d{6}\.zip(\.age)?$`)
 
 // exportFlashZip writes the just-backed-up flash snapshot to the configured
-// folder as a plain .zip, for off-server sync (Syncthing etc.). It is non-fatal:
-// any failure is returned to the caller (BackupFlash logs it) and never fails the
-// backup itself. The write is atomic — a temp file is renamed into place — so a
-// sync tool never sees a half-written zip. Each attempt is recorded as a
-// kind="export" run on the flash target (bytes = the written zip size) so it
-// shows in the dashboard Activity Log/Run History; a disabled export records
-// nothing (nothing ran).
+// folder as a .zip, for off-server sync (Syncthing and the like). A failure
+// goes back to the caller (BackupFlash logs it) and never fails the backup
+// itself. The write is atomic, a temp file renamed into place, so a sync
+// tool never sees a half-written zip. Each attempt is recorded as a
+// kind="export" run on the flash target (bytes = the zip's size), so it
+// shows in the Activity Log and Run History. A disabled export records
+// nothing, since nothing ran.
 func (s *Service) exportFlashZip(ctx context.Context, settings store.Settings, snapshotID string, mode restic.Mode, repo string) (err error) {
 	if !settings.FlashZipExportEnabled || settings.FlashZipExportPath == "" {
 		return nil
 	}
-	// Publish a live "maintenance" progress pair keyed "export:flash" (mirroring
-	// prune:/verify:/drill:) so a long zip export of a big flash shows on the
-	// dashboard activity log WHILE it writes, not only after (#109). The terminal
-	// event is deferred so any failure path above clears the live line. A disabled
-	// export publishes nothing (nothing ran) — hence below the guard.
+	// A live "maintenance" progress pair keyed "export:flash", like prune:,
+	// verify: and drill:, shows a long zip export of a big flash in the
+	// activity log while it writes, not only afterwards. The end event is
+	// deferred so every later failure path clears the live line. It sits below
+	// the guard because a disabled export publishes nothing.
 	_, startedAt := s.progBegin(ctx, "export:flash", "maintenance")
 	defer func() { s.progEnd("export:flash", "maintenance", err == nil, startedAt) }()
 	runID, rErr := s.startRun(ctx, store.FlashTargetID, "export")
@@ -15992,22 +15511,23 @@ func (s *Service) exportFlashZip(ctx context.Context, settings store.Settings, s
 		_ = os.Remove(tmp)
 		return fmt.Errorf("flash zip export: finalize: %w", err)
 	}
-	// Cheap size sample for the run record (bytes column) — best-effort only.
+	// Best-effort size for the run record's bytes column.
 	if fi, statErr := os.Stat(final); statErr == nil {
 		zipBytes = fi.Size()
 	}
 	removeOtherLatestZips(dir, final)
-	// Prune in BOTH modes: in latest mode (Keep==0) the user opted out of history,
-	// so this deletes any stale flash-<ts>.zip left over from a previous history
-	// run; in history mode (Keep>0) it trims to the newest N. flash-latest.zip never
-	// matches flashZipRe, so it is never touched.
+	// Prune in both modes. In latest mode (Keep==0) the user opted out of
+	// history, so this deletes any stale flash-<ts>.zip an earlier history run
+	// left. In history mode (Keep>0) it trims to the newest N. flash-latest.zip
+	// never matches flashZipRe, so it is never touched.
 	s.pruneFlashZips(dir, settings.FlashZipExportKeep)
 	return nil
 }
 
 // removeOtherLatestZips takes away the flash-latest file this export did not
 // write. After a switch of encryption or history it would stay beside the new
-// export, never updated, and a plain one holds what the person now wants sealed.
+// export, never updated, and a plain one would hold what the person wants
+// sealed.
 func removeOtherLatestZips(dir, final string) {
 	for _, name := range []string{"flash-latest.zip", "flash-latest.zip.age"} {
 		p := filepath.Join(dir, name)
@@ -16050,12 +15570,12 @@ func (s *Service) pruneFlashZips(dir string, keep int) {
 var _ backup.FilesRestic = (*resticAdapter)(nil)
 
 // BackupFileSet backs up one file set (a named host folder under the /mnt
-// mount, resolved like settings.ContainersPath) to the files repo via restic,
-// tagged fileset:<Name>. It mirrors BackupFlash: no lifecycle, no defs — with
-// retention, off-site replication, and stats identical to the other domains.
-// A source folder that does not exist under the host mount fails with a clear
-// error BEFORE any restic call, recording a failed run against the set's id so
-// a scheduled backup of a vanished folder surfaces in Run History.
+// mount, resolved like settings.ContainersPath) to the files repo via
+// restic, tagged fileset:<Name>. Like BackupFlash it has no lifecycle and
+// no definitions, with retention, off-site replication and stats as in the
+// other domains. A source folder missing under the host mount fails with a
+// clear error before any restic call and records a failed run against the
+// set's id, so a scheduled backup of a vanished folder shows in Run History.
 func (s *Service) BackupFileSet(ctx context.Context, id string) (_ backup.Summary, retErr error) {
 	// Survive the client that triggered it disconnecting (see Backup): detach from
 	// the request's cancellation with a generous hard cap.
@@ -16073,23 +15593,12 @@ func (s *Service) BackupFileSet(ctx context.Context, id string) (_ backup.Summar
 	if err != nil {
 		return backup.Summary{}, fmt.Errorf("files backup: load file set: %w", err)
 	}
-	// Registered under the set's NAME, not its id, and registered here rather
-	// than at the top of the function for that reason (#200).
-	//
-	// This is the key the progress stream already publishes under
-	// ("files:"+set.Name, a few lines below), and the key containers and VMs
-	// have always used for both purposes. Files was the one domain where the
-	// two disagreed: progress said "files:<name>" while the cancel entry said
-	// "files:<id>". Nothing noticed, because the only caller was shutdown and
-	// it walks the whole map without looking at keys. The moment a user can
-	// press Cancel, the interface has exactly one key in hand - the one it got
-	// from the progress stream - and a mismatch here would mean a button that
-	// answers "cancelled: false" and does nothing, forever, with no error
-	// anywhere to explain it.
-	//
-	// Moving the registration down costs nothing: what now runs before it is a
-	// settings read and a row lookup, neither of which can hang, and neither of
-	// which is worth cancelling.
+	// Registered under the set's name, not its id. The progress stream
+	// publishes under "files:"+set.Name, as for containers and VMs, and that is
+	// the one key a Cancel button has, so any other key would leave a button
+	// that answers "cancelled: false" and does nothing. The name needs the
+	// loaded set, hence the place below the lookup: the settings read and row
+	// lookup above cannot hang and are not worth cancelling.
 	s.registerBackupCancel(ctx, "files:"+set.Name, cancel)
 	defer s.endBackupCancel("files:"+set.Name, &retErr)
 	// Everything down to the orchestrator returns before it records a run, so
@@ -16101,9 +15610,9 @@ func (s *Service) BackupFileSet(ctx context.Context, id string) (_ backup.Summar
 			s.notifyBackup(ctx, "files", set.Name, "files:"+set.Name, false, backup.Summary{}, retErr)
 		}
 	}()
-	// A set without a path cannot be backed up (Discover creates path-less,
-	// disabled sets from fileset: tags alone) — say so instead of letting
-	// paths.Resolve report a misleading traversal error for "".
+	// A set without a path cannot be backed up (DiscoverFileSets creates
+	// path-less, disabled sets from fileset: tags alone). Say so instead of
+	// letting paths.Resolve report a misleading traversal error for "".
 	if strings.TrimSpace(set.Path) == "" {
 		return backup.Summary{}, fmt.Errorf("files backup: file set %q has no source path configured. Set a path before backing up", set.Name)
 	}
@@ -16123,12 +15632,10 @@ func (s *Service) BackupFileSet(ctx context.Context, id string) (_ backup.Summar
 			return backup.Summary{}, fmt.Errorf("files backup: resolve the link at the source path of %q: %w", set.Name, err)
 		}
 	}
-	// The set's OWN repository if it has one (#204), otherwise the domain's.
-	// Everything below takes `repo` as a parameter - EnsureRepo, the run record,
-	// applyRetention, makeRepoReadable, checkPrimaryRemoteBudget - so a per-set
-	// repository carries through the whole backup without a second decision
-	// point. replicateOffsite is the deliberate exception and stays per domain:
-	// an off-site copy is configured for the Folders domain, and a set's own
+	// The set's own repository if it has one, otherwise the domain's. Every
+	// step below takes repo from here, so a per-set repository carries through
+	// the whole backup without a second decision point. The off-site copy is
+	// the exception: it is configured for the Folders domain, and a set's own
 	// primary says nothing about where its replica should live.
 	item := store.ItemRef{Domain: "files", Key: set.ID}
 	step, err := s.prepareHome(ctx, settings, item)
@@ -16169,31 +15676,19 @@ func (s *Service) BackupFileSet(ctx context.Context, id string) (_ backup.Summar
 	orchestrated = true
 	key := "files:" + set.Name
 	fctx, startedAt := s.progBegin(ctx, key, "backup")
-	// The single compile site for the files domain (D-05): the set was read
-	// fresh above (a selection saved between two backups affects exactly the
-	// later one, and a concurrent edit can never tear a mid-run argv), and
-	// fileSetPositionals re-anchors the stored entries against THIS run's
-	// resolved root, so a Path edit can never hand restic a positional outside
-	// the set's current scope (T-04-01). set.SelectedPaths == nil (the NULL
-	// column) compiles to []string{src} byte-identically — the legacy argv the
-	// untouched TestBackupFileSet pin holds. User-owned exclude patterns stay
-	// first; the selection-derived tail enforces the stored exclusion branches
-	// on the argv, mirroring the container compile line in the BackupDeps
-	// literal (excludedBranches(nil) is empty, so the unconditional append is
-	// legacy-safe). Patterns travel as typed builder arguments (excludes
-	// before --, positionals after) — never through a shell.
-	// The exclusion tail is derived against the SAME anchored view, never the
-	// raw stored list. The two halves used to be built through different
-	// lenses: positionals re-anchored against this run's resolved root, the
-	// exclusions read straight off storage. After a Path edit that disagreement
-	// bites - the includes fall out of scope, the positional falls back to src,
-	// and an exclusion that sits ABOVE the new root is then emitted as a strict
-	// descendant of the old one, so restic is asked to filter its own source
-	// root. selection.go calls that exact pair a deliberately unemitted shape
-	// and rests its safety on the tree UI being unable to construct it; the
-	// fallback constructs it around the UI. Pairing the positionals with the
-	// stored exclusions closes it: an exclusion equal to a positional is not a
-	// strict descendant, so it is not emitted.
+	// The set was read fresh above, so a selection saved between two backups
+	// affects exactly the later one and an edit cannot change a running argv.
+	// fileSetPositionals re-anchors the stored entries against this run's
+	// resolved root, so a Path edit never hands restic a positional outside the
+	// set's current scope. The user's own exclude patterns come first, and all
+	// patterns travel as typed builder arguments, never through a shell.
+	//
+	// The selection's exclusions are derived from the same anchored view, not
+	// from the raw stored list. After a Path edit the stored includes fall out
+	// of scope and the positional falls back to src, so an exclusion at or above
+	// the new root would still sit below an old include and be emitted, asking
+	// restic to filter its own source root. Paired with the positionals it is
+	// no strict descendant and is left out.
 	var anchored []string
 	anchored = append(anchored, positionals...)
 	for _, e := range set.SelectedPaths {
@@ -16358,21 +15853,19 @@ func (s *Service) fileSetExcludes(own, anchored []string) []string {
 // raw store error would leak SQL wording through the API surface).
 var errFileSetNotFound = errors.New("file set not found")
 
-// errFileSetEmptySelection is D-06's refusal shape for the file-set boundary;
-// the PATCH handler maps it (errors.Is) to the machine-routable
-// "empty-selection" envelope code, exactly as the containers' boundary does
-// for errEmptySelection. A file set cannot mean "back up nothing" — a set with
-// zero included folders is either a mistake or a set the user no longer wants,
-// so the message orients to removing the set rather than "select something".
+// errFileSetEmptySelection refuses a file-set selection without an included
+// folder. The PATCH handler maps it to the "empty-selection" envelope code,
+// as it does errEmptySelection for containers. A set that backs up nothing
+// is either a mistake or a set the user wants gone, so the message points
+// to removing the set rather than to selecting something.
 var errFileSetEmptySelection = errors.New("a file set needs at least one folder selected; use Remove set if you no longer want this set")
 
-// FileSetView is the per-set row returned by ListFileSetViews — the files
+// FileSetView is the per-set row returned by ListFileSetViews, the files
 // domain's counterpart of VMView. LastBackup is the unix time of the last
-// successful backup run (0 = never; runs-based, so listing never spawns a
-// restic process per row). PathExists reports whether the set's resolved
-// source folder currently exists under the host mount — false for a vanished
-// folder AND for the path-less sets DiscoverFileSets creates, so the UI can
-// flag "set path before backup".
+// successful backup (0 = never). PathExists reports whether the set's
+// resolved source folder exists under the host mount. It is false for a
+// vanished folder and for the path-less sets DiscoverFileSets creates, so
+// the UI can flag "set path before backup".
 type FileSetView struct {
 	ID         string   `json:"id"`
 	Name       string   `json:"name"`
@@ -16381,22 +15874,22 @@ type FileSetView struct {
 	Enabled    bool     `json:"enabled"`
 	LastBackup int64    `json:"lastBackup"`
 	PathExists bool     `json:"pathExists"`
-	// SelectedPaths is the set's tree selection (Phase 4, D-03) served back for
-	// the editor: the same flat encoding the containers' backupPaths uses
-	// (bare entries are included roots, "!"-prefixed are deselected branches),
-	// in mount-root absolute space. Omitempty keeps the NULL legacy switch
-	// ("never touched by the tree") distinguishable on the wire from a written
-	// selection — a never-edited set must not render a tree state it never had.
+	// SelectedPaths is the set's tree selection, served back for the editor in
+	// the flat encoding the containers' backupPaths uses: bare entries are
+	// included roots, "!"-prefixed ones deselected branches, all in mount-root
+	// absolute space. Omitempty keeps a set the tree never touched (nil) apart
+	// on the wire from a written selection, so a never-edited set does not
+	// render a tree state it never had.
 	SelectedPaths []string `json:"selectedPaths,omitempty"`
-	// ScheduleCadence is the set's per-item schedule override (#199); empty means
-	// it follows the Folders domain schedule. Always sent, so the interface can
+	// ScheduleCadence is the set's per-item schedule override; empty means it
+	// follows the Folders domain schedule. Always sent, so the interface can
 	// show the cadence without a second request.
 	ScheduleCadence string `json:"scheduleCadence"`
-	// Repo is the set's OWN repository (#204); empty means it follows the
-	// Folders domain repository. Always sent, so the card can show where a set
-	// actually backs up without a second request - and so a set that HAS an
-	// override says so, rather than looking like every other set while its
-	// snapshots live somewhere else entirely.
+	// Repo is the set's own repository; empty means it follows the Folders
+	// domain repository. Always sent, so the card can show where a set backs
+	// up without a second request, and so a set with an override says so
+	// rather than looking like every other set while its snapshots live
+	// somewhere else.
 	Repo string `json:"repo"`
 	// RepoEffective is where this set's backups actually land, already resolved:
 	// the override if there is one, otherwise the domain path. Computed here so
@@ -16404,11 +15897,11 @@ type FileSetView struct {
 	// through, not from a second copy in the interface that can drift.
 	RepoEffective string `json:"repoEffective"`
 	// EffectiveSchedule is what actually happens to this set: which schedule
-	// backs it up, whether two of them do, or whether none does. Computed here
-	// rather than in the interface so the sentence on the Folders card comes from
-	// the same rules the scheduler runs, not from a second copy that can drift
-	// (#199: three controls that all read like scheduling, and the combination
-	// that looks most sensible silently protects nothing).
+	// backs it up, whether two of them do, or whether none does. Three controls
+	// read like scheduling, and the combination that looks most sensible can
+	// protect nothing, so the sentence on the Folders card comes from the rules
+	// the scheduler runs, computed here rather than in a second copy in the
+	// interface that can drift.
 	EffectiveSchedule schedule.EffectiveSchedule `json:"effectiveSchedule"`
 	Placement         placementView              `json:"placement"`
 	// homeBackups is how many backups the listing found at the set's home, nil
@@ -16465,10 +15958,9 @@ func (s *Service) ListFileSetViews(ctx context.Context) ([]FileSetView, error) {
 		if v.Excludes == nil {
 			v.Excludes = []string{}
 		}
-		// The stored form is served back verbatim — never re-normalized here:
-		// the compile (fileSetPositionals) is what re-runs the shared
-		// NormalizeSelection, and the view is a mirror of the column. nil stays
-		// nil so omitempty drops the key (the NULL legacy switch).
+		// Served back as stored, never re-normalized: fileSetPositionals
+		// runs NormalizeSelection at backup time, and the view mirrors the
+		// column. nil stays nil so omitempty drops the key.
 		v.SelectedPaths = set.SelectedPaths
 		run, _ := s.store.LastSuccessfulBackup(set.ID)
 		unlisted := snapTimesFailed || restic.IsRemoteRepo(v.RepoEffective)
@@ -16516,38 +16008,30 @@ func (s *Service) validateFileSet(fs store.FileSet, checkPathExists bool) error 
 	return nil
 }
 
-// maxFileSetSelectedPaths caps one file-set selection: a tree save is a full
-// overwrite of the column, so the cap bounds both the JSON blob and the
-// normalize/compile work per save — the same ceiling SetExcludeCaches puts on
-// the per-root exclusion map, matched so no editor surface can differ.
+// maxFileSetSelectedPaths caps one file-set selection. A tree save overwrites
+// the whole column, so the cap bounds both the JSON blob and the normalize
+// and compile work per save. It matches the ceiling SetExcludeCaches puts on
+// the per-root exclusion map, so no editor surface can differ.
 const maxFileSetSelectedPaths = 64
 
-// SetFileSetSelectedPaths validates and stores a file set's tree selection —
-// the file-set twin of SetBackupPaths (the containers' flat-set setter), and
-// the only writer the tree editor reaches through (the PATCH handler's
-// selectedPaths field lands here). Adapted, not copied, from SetBackupPaths:
-// the anchor is the set's OWN resolved root (its Path under the host mount),
-// not a mount translation, and entries live in mount-root absolute space (A2)
-// — they are never container-translated.
+// SetFileSetSelectedPaths validates and stores a file set's tree selection.
+// It is the only writer the tree editor reaches, through the PATCH handler's
+// selectedPaths field, and the file-set twin of SetBackupPaths, but anchored
+// on the set's own resolved root, with entries in mount-root absolute space
+// that are never container-translated.
 //
-// Per-entry validation runs BEFORE any store write (atomic whole-save
-// rejection): a list whose 40th entry escapes the root must leave the prior
-// selection untouched, not half-apply. Each entry is trimmed, split into its
-// class (SplitExclusion — the "!" prefix is the excluded-branch carrier),
-// cleaned, and must EQUAL the set's resolved root or lie strictly below it
-// (isStrictDescendant — segment-aligned, so /data/doc can never pass for a
-// root /data/docs; the same containment primitive fileSetPositionals
-// re-anchors with at compile time, which stays layer 2 of RESEARCH Pitfall 2).
-// The raw entry text goes back into the error so the log identifies the
-// offender; the envelope scrubs it to [path] on the way out.
+// Every entry is checked before anything is written, so a list whose 40th
+// entry escapes the root leaves the prior selection untouched. An entry is
+// trimmed, split into its class by SplitExclusion, cleaned, and must equal
+// the set's root or lie strictly below it (isStrictDescendant, which is
+// segment-aligned, so /data/doc never passes for a root /data/docs). The raw
+// entry goes into the error so the log names it, and the envelope scrubs it
+// to [path] on the way out.
 //
-// The validated list is then normalized through the shared NormalizeSelection
-// (dedupe, per-class maximal-root prune, canonical order — never a second
-// pruning site), and only a list that still has at least one INCLUDE survives:
-// zero includes is refused with errFileSetEmptySelection (D-06) before any
-// write, so a refused deselect leaves the prior selection structurally
-// untouched — the read-side stale-root re-anchor in fileSetPositionals remains
-// the defense for anything already stored.
+// The list is then normalized through NormalizeSelection, and a list left
+// without an include is refused with errFileSetEmptySelection before any
+// write. fileSetPositionals re-anchors whatever is already stored at backup
+// time.
 func (s *Service) SetFileSetSelectedPaths(_ context.Context, id string, entries []string) error {
 	if len(entries) > maxFileSetSelectedPaths {
 		return fmt.Errorf("too many selected paths (%d, max %d)", len(entries), maxFileSetSelectedPaths)
@@ -16716,7 +16200,7 @@ func (s *Service) containerHasBackups(ctx context.Context, name string) (bool, e
 		// Unreadable is not "empty": refusing conservatively is the safe way
 		// round, because the cost of being wrong the other way is a split
 		// history nobody can see.
-		return true, nil //nolint:nilerr // deliberate: unknown counts as "has backups"
+		return true, nil //nolint:nilerr // unknown counts as "has backups"
 	}
 	return len(snaps) > 0, nil
 }
@@ -16740,7 +16224,7 @@ func (s *Service) vmHasBackups(ctx context.Context, name string) (bool, error) {
 }
 
 // SnapshotsFileSet lists restic snapshots for a single file set, filtered by
-// the "fileset:<Name>" tag its backups write — the files counterpart of
+// the "fileset:<Name>" tag its backups write, the files counterpart of
 // SnapshotsVM. id is the set's stable store id; source selects the local or
 // off-site repo.
 func (s *Service) SnapshotsFileSet(ctx context.Context, id, source string) ([]restic.Snapshot, error) {
@@ -16759,11 +16243,12 @@ func (s *Service) SnapshotsFileSet(ctx context.Context, id, source string) ([]re
 	mode := s.repoModeFor(settings, "files", source, repo)
 	// A listing before any backup has run is "no snapshots yet", not an error.
 	if localRepoMissing(repo) {
-		// #55 vs #120: only surface "not mounted" when the backing store is truly
-		// absent. If the destination IS mounted, this is a fresh/phantom repo on a
-		// healthy disk, so report an empty list (EnsureRepo re-establishes on write).
+		// Report "not mounted" only for a repo that was established and
+		// whose backing store is absent. On a mounted destination a missing
+		// repo is a fresh one on a healthy disk, so the list is empty and
+		// EnsureRepo re-establishes it on write.
 		if s.repoEstablished(repo) && !s.destinationMounted(repo) {
-			return nil, ErrBackupPathNotMounted // #55: backing store not mounted
+			return nil, ErrBackupPathNotMounted
 		}
 		return nil, nil
 	}
@@ -16798,9 +16283,9 @@ func (s *Service) ListSnapshotFilesFileSet(ctx context.Context, id, snapshotID, 
 	if !snapshotBelongs(snaps, snapshotID) {
 		return nil, "", notInListing{snapshotID, "file set"}
 	}
-	// Loaded for its repository override (#204): a set with its own repo is
-	// listed FROM that repo, and reading the domain's would report "snapshot
-	// not found" for a snapshot that exists.
+	// Loaded for its repository override: a set with its own repo is listed
+	// from that repo, and reading the domain's would report "snapshot not
+	// found" for a snapshot that exists.
 	set, err := s.store.GetFileSet(id)
 	if err != nil {
 		return nil, "", errFileSetNotFound
@@ -16839,7 +16324,7 @@ type fileSetRestorePlan struct {
 	setName    string // progress key suffix ("files:<name>")
 	inPlace    string // in-place: the set's resolved source path (engine.RestorePath); "" = to-folder
 	target     string // to-folder: the resolved alternate folder under the host mount ("" = in-place)
-	subtree    string // to-folder: the SNAPSHOT's own tree node covering ALL its recorded paths - the <id>:<subtree> restore root ("" = path-less snapshot or roots with no shared ancestor -> whole-tree fallback)
+	subtree    string // to-folder: the restore root covering every recorded path ("" = whole tree)
 	// file is set when subtree is a single file, which lands inside target
 	// under its own name.
 	file bool
@@ -16848,19 +16333,18 @@ type fileSetRestorePlan struct {
 	beside *besideRoot
 }
 
-// prepareRestoreFileSet performs ALL of a file-set restore's validation and
-// resolution synchronously — so a bad request fails immediately with a clear
-// error — and creates the alternate target folder once containment passes.
+// prepareRestoreFileSet runs all of a file-set restore's validation and
+// resolution synchronously, so a bad request fails at once with a clear
+// error, and creates the alternate target folder once containment passes.
 //
-// SEC: the snapshot id passes the strict hex guard (backup.ValidSnapshotID)
-// and must belong to THIS set (tag-scoped via SnapshotsFileSet +
-// snapshotBelongs, like prepareRestoreToPath), so one set's data can't be
-// extracted through another's route. An empty targetSubPath restores IN PLACE
-// over the set's source folder — destructive, therefore confirm-gated (never
-// silent); a non-empty targetSubPath is resolved with paths.Resolve under the
-// host mount (rejects absolute/`..` escapes) and created only AFTER
-// containment passes — non-destructive, so no confirm needed (same as
-// RestoreContainerToPath).
+// The snapshot id must pass backup.ValidSnapshotID and belong to this set
+// (SnapshotsFileSet and snapshotBelongs, as in prepareRestoreToPath), so one
+// set's data cannot be extracted through another's route. An empty
+// targetSubPath restores in place over the set's source folder, which is
+// destructive and so needs confirm. A non-empty one is resolved with
+// paths.ResolveForWrite under the host mount, which rejects absolute and
+// `..` escapes, and is created only after containment passes. It is not
+// destructive, so it needs no confirm, as in RestoreContainerToPath.
 func (s *Service) prepareRestoreFileSet(ctx context.Context, id, snapshotID, source, targetSubPath string, confirm bool) (fileSetRestorePlan, error) {
 	set, err := s.store.GetFileSet(id)
 	if err != nil {
@@ -16886,13 +16370,13 @@ func (s *Service) prepareRestoreFileSet(ctx context.Context, id, snapshotID, sou
 		}
 		plan.target = t
 	} else {
-		// In-place: writes over the set's source folder — require the explicit
-		// confirmation (same sentinel discipline as prepareRestore).
+		// In place writes over the set's source folder, so it needs the
+		// explicit confirmation (the same sentinel as prepareRestore).
 		if !confirm {
 			return fileSetRestorePlan{}, backup.ErrNotConfirmed
 		}
-		// A discovered, path-less set has no original location to restore to —
-		// say so instead of letting paths.Resolve report a misleading traversal
+		// A discovered, path-less set has no original location to restore to.
+		// Say so instead of letting paths.Resolve report a misleading traversal
 		// error for "" (restore-to-folder works without a path).
 		if strings.TrimSpace(set.Path) == "" {
 			return fileSetRestorePlan{}, fmt.Errorf("file set %q has no source path configured: restore to a folder instead, or set a path first", set.Name)
@@ -16910,7 +16394,7 @@ func (s *Service) prepareRestoreFileSet(ctx context.Context, id, snapshotID, sou
 		plan.inPlace = src
 	}
 
-	// Scope to THIS set: the snapshot must be one of ITS snapshots.
+	// Scope to this set: the snapshot must be one of its own.
 	snaps, err := s.SnapshotsFileSet(ctx, id, source)
 	if err != nil {
 		return fileSetRestorePlan{}, err
@@ -16918,44 +16402,33 @@ func (s *Service) prepareRestoreFileSet(ctx context.Context, id, snapshotID, sou
 	if !snapshotBelongs(snaps, snapshotID) {
 		return fileSetRestorePlan{}, notInListing{snapshotID, "file set"}
 	}
-	// Take the to-folder restore subtree from the SNAPSHOT itself, NOT a
-	// recompute of set.Path: HostMountRoot may have changed since the backup, and
-	// a recomputed <id>:<path> selector would then miss and fail. It is the node
-	// covering EVERY path the snapshot recorded - a set whose selection is two
-	// sub-folders records two roots, and taking only the first restored half the
-	// set while reporting success. Empty (a path-less snapshot) falls back to a
-	// whole-tree restore in runRestoreFileSet; it is unused for an in-place
-	// restore.
+	// The to-folder restore subtree comes from the snapshot itself, not from
+	// set.Path: HostMountRoot may have changed since the backup, and a
+	// recomputed <id>:<path> selector would then miss. It is the node covering
+	// every path the snapshot recorded, since a selection of two sub-folders
+	// records two roots and the first alone would restore half the set. Empty
+	// (a path-less snapshot) falls back to a whole-tree restore in
+	// runRestoreFileSet. An in-place restore does not use it.
 	plan.subtree = snapshotRestoreRoot(snaps, snapshotID)
 
-	// D-08 (Phase 4 file-sets parity): an in-place restore writes back over the
-	// set's source folder, so before anything destructive the set's COMPILED
-	// selection — the same fileSetPositionals the backup ran, so guard and
-	// backup can never disagree about what the set selects — is mapped against
-	// the chosen snapshot's recorded Paths (RESTORE-01: selectors come from the
-	// snapshot, never replayed from storage). An empty intersection is refused
-	// here, synchronously, the exact failure mode the container route's
-	// mapRestorePaths guard prevents: a restore that would miss mid-loop AFTER
-	// the folder was torn down.
+	// An in-place restore writes over the set's source folder, so before
+	// anything destructive the set's compiled selection, the same
+	// fileSetPositionals the backup ran, is mapped against the chosen
+	// snapshot's recorded paths. An empty intersection is refused here, as the
+	// container route's mapRestorePaths guard does, instead of letting the
+	// restore miss after the folder was torn down.
 	//
-	// Scoped to the in-place route on purpose (plan Open Question 1): a
-	// to-folder restore is non-destructive and its subtree comes from the
-	// SNAPSHOT, so a selection that no longer matches it must not abort
-	// (TestRestoreFileSetToFolder's cross-root snapshot keeps restoring).
-	// Snapshots with no recorded Paths (pre-RESTORE-01 shapes) have nothing to
-	// map against and keep restoring whole — the degenerate case the
-	// pre-existing in-place pin covers.
+	// A to-folder restore is not destructive and takes its subtree from the
+	// snapshot, so a selection that does not match it must not abort the
+	// restore. A snapshot without recorded paths has nothing to map against and
+	// restores whole.
 	if plan.inPlace != "" {
 		if chosen := chosenSnapshot(snaps, snapshotID); chosen != nil && len(chosen.Paths) > 0 {
 			compiled := fileSetPositionals(set.SelectedPaths, plan.inPlace)
-			// skipped is deliberately unreported: this guard's only job is the
-			// empty-intersection abort (minimum D-08) — the restore itself
-			// hands restic the whole-snapshot path, so there are no per-path
-			// skips to surface on this route.
-			// The third return is unused here on purpose: this guard only
-			// answers "is the intersection empty", and the restore it guards
-			// hands restic the set's own root (plan.inPlace), never one of these
-			// mapped paths - so no unchecked selector can reach the engine.
+			// Only an empty intersection matters here. The restore hands
+			// restic the set's own root (plan.inPlace), never one of these
+			// mapped paths, so no skip needs reporting and no unchecked
+			// selector reaches the engine.
 			mapped, _, _ := mapRestorePaths(compiled, chosen.Paths)
 			if len(mapped) == 0 {
 				return fileSetRestorePlan{}, errors.New("nothing to restore for this set from this snapshot")
@@ -16974,10 +16447,9 @@ func (s *Service) prepareRestoreFileSet(ctx context.Context, id, snapshotID, sou
 	plan.repo = repo
 	plan.mode = s.repoModeFor(settings, "files", source, repo)
 
-	// Create the alternate target dir ONLY after every validation passed. Use the
-	// readable (0o755) variant: the restore target lives on a user-visible / synced
-	// share, so the operator's non-root SMB user must be able to read what root
-	// restored there (see EnsureDirReadable).
+	// The target folder is created only once every check has passed, and
+	// readable (0o755): it lives on a share people see and sync, where the
+	// operator's non-root SMB user must read what root restored.
 	if plan.target != "" && !isPlanOnly(ctx) {
 		if err := makeRestoreFolder(ctx, plan.target, paths.EnsureDirReadable); err != nil {
 			return fileSetRestorePlan{}, fmt.Errorf("create target folder: %w", err)
@@ -16994,8 +16466,8 @@ func (s *Service) prepareRestoreFileSet(ctx context.Context, id, snapshotID, sou
 // whole snapshot tree into the alternate target folder.
 func (s *Service) runRestoreFileSet(ctx context.Context, plan fileSetRestorePlan) error {
 	// Hold the domain repo lock for the restic work: scheduled backups bypass
-	// batchActive by design and the domain lock is the layer they DO respect
-	// (see executeRestore).
+	// batchActive, and the domain lock is the layer they respect (see
+	// executeRestore).
 	unlock := s.lockDomainFor("files", "restore")
 	defer unlock()
 	if plan.inPlace != "" {
@@ -17005,13 +16477,13 @@ func (s *Service) runRestoreFileSet(ctx context.Context, plan fileSetRestorePlan
 		return s.engine.RestorePath(ctx, plan.repo, plan.snapshotID, plan.inPlace, plan.mode)
 	}
 	if plan.subtree != "" {
-		// Restore the snapshot's OWN subtree directly INTO the chosen folder, so its
-		// contents land at <target>/… — not <target>/host/user/… (issue #62's nested
-		// restore, which a bare RestoreInclude("/") produces).
+		// Restore the snapshot's own subtree straight into the chosen folder,
+		// so its contents land at <target>/… rather than <target>/host/user/…,
+		// where a bare RestoreInclude("/") nests them.
 		return s.engine.RestoreSubtreeTo(ctx, plan.repo, plan.snapshotID, plan.subtree, plan.subtreeTarget(), plan.mode)
 	}
-	// Degenerate fallback: a snapshot with no recorded path — restore the whole tree
-	// rather than emit an invalid "<id>:" selector.
+	// A snapshot with no recorded path restores the whole tree rather than
+	// emit an invalid "<id>:" selector.
 	return s.engine.RestoreInclude(ctx, plan.repo, plan.snapshotID, "/", plan.target, plan.mode)
 }
 
@@ -17039,13 +16511,13 @@ func (p fileSetRestorePlan) subtreeTarget() string {
 }
 
 // StartRestoreFileSet launches a file-set restore in a background goroutine
-// and returns immediately (see StartRestoreToPath for why). ALL validation
-// runs synchronously (a bad request fails right away, no goroutine); the
-// resolved alternate target folder ("" for an in-place restore) is returned in
-// the ack so the UI can show it. The detached run publishes "files:<name>"
-// progress (phase "restore"), registers a cancel key, and records a run (kind
-// "restore") against the set's stable id so the outcome — including the real
-// restic error text — lands in the run history.
+// and returns at once (see StartRestoreToPath for why). All validation runs
+// synchronously, so a bad request fails right away. The resolved alternate
+// target folder ("" for an in-place restore) comes back in the ack so the
+// UI can show it. The detached run publishes "files:<name>" progress (phase
+// "restore"), registers a cancel key and records a "restore" run against
+// the set's stable id, so the outcome, with restic's real error text, lands
+// in the run history.
 //
 // Shares batchActive with backups and the other restores; returns
 // ("", false, nil) when one is already running. opts.Beside restores into a
@@ -17115,10 +16587,10 @@ func (s *Service) StartRestoreFileSet(ctx context.Context, id, snapshotID, sourc
 	return plan.target, true, nil
 }
 
-// fileSetFilesRestorePlan carries everything prepareRestoreFileSetFiles validated
-// and resolved so the restic work can run detached from the request that asked
-// for it (StartRestoreFileSetFiles) — the selective (pick-some-files) counterpart
-// of fileSetRestorePlan.
+// fileSetFilesRestorePlan carries everything prepareRestoreFileSetFiles
+// validated and resolved, so the restic work can run detached from the
+// request that asked for it (StartRestoreFileSetFiles). It is the selective
+// counterpart of fileSetRestorePlan, for restoring picked files.
 type fileSetFilesRestorePlan struct {
 	repo       string
 	mode       restic.Mode
@@ -17126,26 +16598,17 @@ type fileSetFilesRestorePlan struct {
 	setID      string   // runs.target_id the detached run is recorded against
 	setName    string   // progress key suffix ("files:<name>")
 	paths      []string // cleaned selection, containment-validated
-	subtree    string   // the SNAPSHOT's own backed-up root (Paths[0]); "" = path-less snapshot
+	subtree    string   // the snapshot's backed-up root every pick lies in; "" = path-less snapshot
 	target     string   // to-folder: the resolved alternate folder under the host mount ("" = in-place)
 }
 
-// prepareRestoreFileSetFiles performs ALL of a selective file-set restore's
-// validation and resolution synchronously — so a bad request fails immediately
-// with a clear error — and creates the alternate target folder once containment
-// passes. It is the files-domain counterpart of prepareRestoreFiles (containers).
-//
-// SEC: confirm-gated (like the container file-level restore); the snapshot id
-// passes the strict hex guard (backup.ValidSnapshotID) and must belong to THIS
-// set (tag-scoped via SnapshotsFileSet + snapshotBelongs), so one set's data
-// can't be extracted through another's route. Empty targetSubPath restores IN
-// PLACE (each selected path back to its absolute location, restic target "/"),
-// so every path is re-validated inside the host mount (paths.Within,
-// defense-in-depth). A non-empty targetSubPath is resolved with paths.Resolve
-// under the host mount (rejects absolute/`..` escapes) and, when the snapshot has
-// a backed-up root, every selected path must sit within that subtree (a traversal
-// guard: the selection feeds --include patterns). The target dir is created
-// (EnsureDirReadable, 0o755) only AFTER all containment passes.
+// prepareRestoreFileSetFiles runs all of a selective file-set restore's
+// validation and resolution synchronously, so a bad request fails at once
+// with a clear error. It is the files-domain counterpart of
+// prepareRestoreFiles for containers and, like the container file-level
+// restore, needs confirm. It lists only this set's snapshots, so one set's
+// data cannot be extracted through another's route, and leaves the
+// containment checks and the target folder to buildFileSetFilesPlan.
 func (s *Service) prepareRestoreFileSetFiles(ctx context.Context, id, source, snapshotID string, filePaths []string, targetSubPath string, confirm bool) (fileSetFilesRestorePlan, error) {
 	if !confirm {
 		return fileSetFilesRestorePlan{}, backup.ErrNotConfirmed
@@ -17157,17 +16620,17 @@ func (s *Service) prepareRestoreFileSetFiles(ctx context.Context, id, source, sn
 	if !validItemSource(source) {
 		return fileSetFilesRestorePlan{}, errInvalidItemSource
 	}
-	// Cheap guards BEFORE the snapshot listing: a malformed id or an empty
-	// selection must fail fast without a (possibly remote, slow) restic snapshots
-	// call — the pre-refactor order. buildFileSetFilesPlan re-checks both, so the
-	// shared path stays safe on its own.
+	// The cheap guards run before the snapshot listing, so a malformed id or
+	// an empty selection fails without a restic call that may be remote and
+	// slow. buildFileSetFilesPlan checks both again, so the shared path stays
+	// safe on its own.
 	if !backup.ValidSnapshotID(snapshotID) {
 		return fileSetFilesRestorePlan{}, backup.ErrInvalidSnapshotID
 	}
 	if len(filePaths) == 0 {
 		return fileSetFilesRestorePlan{}, errors.New("no files selected")
 	}
-	// Scope to THIS set: the snapshot must be one of ITS snapshots.
+	// Scope to this set: the snapshot must be one of its own.
 	snaps, err := s.SnapshotsFileSet(ctx, id, source)
 	if err != nil {
 		return fileSetFilesRestorePlan{}, err
@@ -17183,22 +16646,22 @@ func (s *Service) prepareRestoreFileSetFiles(ctx context.Context, id, source, sn
 	return s.buildFileSetFilesPlan(ctx, snaps, snapshotID, set.ID, set.Name, repo, s.repoModeFor(settings, "files", source, repo), filePaths, targetSubPath)
 }
 
-// buildFileSetFilesPlan builds a validated selective plan from ALREADY resolved
-// snaps + repo/mode + the set identity. It is the shared core of both the local
-// (settings-driven) prepareRestoreFileSetFiles and the foreign (session-driven)
-// prepareForeignFileSetFilesRestore, so the containment/target guards are written
-// once and both paths inherit them.
+// buildFileSetFilesPlan builds a validated selective plan from the
+// snapshots, repository and mode the caller has already resolved. Both the
+// local prepareRestoreFileSetFiles and the foreign
+// prepareForeignFileSetFilesRestore use it, so the containment and target
+// guards are written once.
 //
-// SEC: the snapshot id passes the strict hex guard (backup.ValidSnapshotID) and
-// must belong to the passed snaps (tag-scoped by the caller via SnapshotsFileSet
-// or snapshotsForTag), so one set's data can't be extracted through another's
-// route. Empty targetSubPath restores IN PLACE (each selected path back to its
-// absolute location, restic target "/"), so every path is re-validated inside the
-// host mount (paths.Within, defense-in-depth). A non-empty targetSubPath is
-// resolved with paths.Resolve under the host mount (rejects absolute/`..` escapes)
-// and, when the snapshot has a backed-up root, every selected path must sit within
-// that subtree (a traversal guard: the selection feeds --include patterns). The
-// target dir is created (EnsureDirReadable, 0o755) only AFTER all containment passes.
+// The snapshot id must pass backup.ValidSnapshotID and belong to snaps,
+// which the caller scoped by tag (SnapshotsFileSet or snapshotsForTag), so
+// one set's data cannot be extracted through another's route. An empty
+// targetSubPath restores in place, each selected path back to its absolute
+// location with restic target "/", so every path is checked again against
+// the host mount. A non-empty one is resolved with paths.ResolveForWrite
+// under the host mount, which rejects absolute and `..` escapes, and when
+// the snapshot has a backed-up root every selected path must lie in it,
+// since the selection feeds --include patterns. The target folder (0o755)
+// is created only after every containment check passes.
 func (s *Service) buildFileSetFilesPlan(ctx context.Context, snaps []restic.Snapshot, snapshotID, setID, setName, repo string, mode restic.Mode, filePaths []string, targetSubPath string) (fileSetFilesRestorePlan, error) {
 	if !backup.ValidSnapshotID(snapshotID) {
 		return fileSetFilesRestorePlan{}, backup.ErrInvalidSnapshotID
@@ -17216,11 +16679,12 @@ func (s *Service) buildFileSetFilesPlan(ctx context.Context, snaps []restic.Snap
 	if !snapshotBelongs(snaps, snapshotID) {
 		return fileSetFilesRestorePlan{}, notInListing{snapshotID, "file set"}
 	}
-	// The subtree comes from the SNAPSHOT itself (the node covering all of its
-	// recorded paths - taking only the first made every file under a second
-	// recorded root fail this guard, with no other non-destructive route to it), NOT a
-	// recompute of set.Path — HostMountRoot may have changed since the backup. A
-	// "." or "/" clean means a path-less snapshot (degenerate discovered set).
+	// The subtree comes from the snapshot itself, not from set.Path, since
+	// HostMountRoot may have changed since the backup. It is the node covering
+	// all of the snapshot's recorded paths. The first alone would make the
+	// guard below refuse every file under a second recorded root, which has no
+	// other non-destructive route. "" means a path-less snapshot (a discovered
+	// set).
 	subtree := fileSetPickRoot(snaps, snapshotID)
 
 	plan := fileSetFilesRestorePlan{
@@ -17241,11 +16705,11 @@ func (s *Service) buildFileSetFilesPlan(ctx context.Context, snaps []restic.Snap
 		if err := s.guardRestoreFolder(t); err != nil {
 			return fileSetFilesRestorePlan{}, err
 		}
-		// When the snapshot has a backed-up root, every selection must sit within it
-		// — the selection becomes an --include relative to that subtree, so a path
-		// outside it would be a client trying to reach beyond the set (traversal
-		// guard). A path-less snapshot has no root to scope against; the whole-path
-		// include fallback in runRestoreFileSetFiles is contained by --target alone.
+		// When the snapshot has a backed-up root, every selection must lie in
+		// it. The selection becomes an --include relative to that subtree, so a
+		// path outside it would reach beyond the set. A path-less snapshot has no
+		// root to scope against, and the whole-path include in
+		// runRestoreFileSetFiles is contained by --target alone.
 		if subtree != "" {
 			for _, c := range cleaned {
 				if c != subtree && !strings.HasPrefix(c, subtree+"/") {
@@ -17271,9 +16735,9 @@ func (s *Service) buildFileSetFilesPlan(ctx context.Context, snaps []restic.Snap
 		}
 	}
 
-	// Create the alternate target dir ONLY after every validation passed — readable
-	// (0o755) variant, so the operator's non-root SMB user can read what root
-	// restored to the synced share (see EnsureDirReadable / the v6.0.0 files fix).
+	// The target folder is created only once every check has passed, and
+	// readable (0o755), so the operator's non-root SMB user can read what
+	// root restored to the synced share.
 	if plan.target != "" && !isPlanOnly(ctx) {
 		if err := makeRestoreFolder(ctx, plan.target, paths.EnsureDirReadable); err != nil {
 			return fileSetFilesRestorePlan{}, fmt.Errorf("create target folder: %w", err)
@@ -17283,9 +16747,9 @@ func (s *Service) buildFileSetFilesPlan(ctx context.Context, snaps []restic.Snap
 }
 
 // runRestoreFileSetFiles restores each selected path of an already-validated
-// selective plan. Like runRestoreFiles (containers) it is intentionally not
-// atomic — restic writes per path — so a mid-batch failure names how many
-// already went through and which path stopped it.
+// selective plan. Like runRestoreFiles for containers it is not atomic, since
+// restic writes per path, so a mid-batch failure names how many already went
+// through and which path stopped it.
 func (s *Service) runRestoreFileSetFiles(ctx context.Context, plan fileSetFilesRestorePlan) error {
 	// Hold the domain repo lock for the restic work (see runRestoreFileSet).
 	unlock := s.lockDomainFor("files", "restore")
@@ -17306,14 +16770,15 @@ func (s *Service) runRestoreFileSetFiles(ctx context.Context, plan fileSetFilesR
 	return nil
 }
 
-// StartRestoreFileSetFiles launches a selective file-set restore in a background
-// goroutine and returns immediately (see StartRestoreFileSet). ALL validation
-// runs synchronously (a bad request fails right away, no goroutine); the resolved
-// alternate target folder ("" for an in-place restore) is returned in the ack so
-// the UI can show it. The detached run publishes "files:<name>" progress (phase
-// "restore"), registers a cancel key, and records a run (kind "restore") against
-// the set's stable id — with the same metadata-error tolerance as the whole-set
-// restore (concludeFileSetRestore).
+// StartRestoreFileSetFiles launches a selective file-set restore in a
+// background goroutine and returns at once (see StartRestoreFileSet). All
+// validation runs synchronously, so a bad request fails right away. The
+// resolved alternate target folder ("" for an in-place restore) comes back
+// in the ack so the UI can show it. The detached run publishes
+// "files:<name>" progress (phase "restore"), registers a cancel key and
+// records a "restore" run against the set's stable id, with the same
+// tolerance for metadata errors as the whole-set restore
+// (concludeFileSetRestore).
 //
 // Shares batchActive with backups and the other restores; returns
 // ("", false, nil) when one is already running.
@@ -17357,10 +16822,10 @@ func (s *Service) DeleteBackupsFileSet(ctx context.Context, id, source string) e
 	if isEarlierSource(source) {
 		return errEarlierDeleteAll
 	}
-	// Loaded first for its repository override (#204): this deletes the
-	// snapshots of ONE set, and they live wherever that set backs up. Reading
-	// the domain repository would report "no backups to delete yet" for a set
-	// whose snapshots sit in its own repo - a refusal that looks like success.
+	// Loaded first for its repository override: the set's snapshots live
+	// wherever it backs up, and reading the domain repository would report
+	// "no backups to delete yet" for a set whose snapshots sit in its own
+	// repo, a refusal that looks like success.
 	set, err := s.store.GetFileSet(id)
 	if err != nil {
 		return errFileSetNotFound
@@ -17378,8 +16843,8 @@ func (s *Service) DeleteBackupsFileSet(ctx context.Context, id, source string) e
 		return err
 	}
 	// Refused when this repo is a remote primary flagged append-only in its
-	// safety settings (#152), the same gate pruneDomain and DeleteSnapshot use:
-	// this path runs Forget with prune, which reclaims space irreversibly.
+	// safety settings, the same gate pruneDomain and DeleteSnapshot use: this
+	// path forgets and prunes, which reclaims space irreversibly.
 	if f := s.primaryAppendOnly("files", repo); f != appendOnlyNone {
 		return appendOnlyRefusal(f)
 	}
@@ -17419,34 +16884,33 @@ func (s *Service) DeleteBackupsFileSet(ctx context.Context, id, source string) e
 	return nil
 }
 
-// DiscoverFileSets rebuilds the file-set list from backup storage — the files
-// counterpart of Discover/DiscoverVMs, used after a fresh install / database
-// loss. Unlike containers/VMs the files domain mirrors NO definitions to the
-// repo (there is nothing to recreate beyond the folder's content), so
-// discovery works from the fileset:<Name> snapshot tags alone: every unknown
-// name is stored as a DISABLED, PATH-LESS set — the original source path is
-// unknowable from tags, so the UI flags "set path before backup" while
+// DiscoverFileSets rebuilds the file-set list from backup storage after a
+// fresh install or a database loss, the files counterpart of Discover and
+// DiscoverVMs. The files domain mirrors no definitions to the repo, since
+// there is nothing to recreate beyond the folder's content, so discovery
+// works from the fileset:<Name> snapshot tags alone. Every unknown name is
+// stored as a disabled set without a path: the source path cannot be read
+// from tags, so the UI flags "set path before backup" while
 // restore-to-folder already works.
 //
-// An existing set keeps its path, excludes and enabled state: those are the
-// operator's own configuration. Its repository is the one exception, and only
-// while it is still open or left unread by an earlier pass. Such a set with
-// no backups where it is pointed now is put back on the repository its
-// snapshots were actually found in, the same repair Discover and
-// DiscoverVMs make and the file sets went without. The result counts the
-// file sets found. dryRun makes it read-only: it lists and counts but writes
-// nothing. The Recovery readability probe uses this so it never resurrects
-// orphan entries (#44).
+// An existing set keeps its path, excludes and enabled state, which are the
+// operator's own configuration. Its repository is the one exception, and
+// only while it is still open or left unread by an earlier pass. Such a set
+// with no backups where it points is put back on the repository its
+// snapshots were found in, the same repair Discover and DiscoverVMs make.
+// The result counts the file sets found. dryRun makes it read-only: it
+// lists and counts but writes nothing, so the Recovery readability probe
+// never resurrects orphan entries.
 func (s *Service) DiscoverFileSets(ctx context.Context, dryRun bool) (DiscoverResult, error) {
 	settings, err := s.store.GetSettings()
 	if err != nil {
 		return DiscoverResult{}, fmt.Errorf("read settings: %w", err)
 	}
-	// Every repository this domain writes to (#204), with the one each name was
-	// found in; a not-yet-created repo yields nothing. A read failure comes back
-	// as readErr together with whatever the named repositories yielded, so an
+	// Every repository this domain writes to, with the one each name was found
+	// in. A not-yet-created repo yields nothing. A read failure comes back as
+	// readErr together with whatever the named repositories yielded, so an
 	// install whose domain repository is unreadable is still rebuilt as far as
-	// it can be; the Recovery wizard classifies on that error.
+	// it can be. The Recovery wizard classifies on that error.
 	names, _, skipped, directRows, readErr := s.discoverNamesAcrossRepos(ctx, settings, "files", "fileset:")
 	findings, fErr := s.directFindings("files", directRows)
 	if fErr != nil {
@@ -17511,18 +16975,18 @@ func (s *Service) DiscoverFileSets(ctx context.Context, dryRun bool) (DiscoverRe
 // resticAdapter also satisfies the config domain's backup surface.
 var _ backup.ConfigRestic = (*resticAdapter)(nil)
 
-// BackupConfig backs up BombVault's own /config folder (the settings DB +
-// rclone.conf + ssh/ keypair) to the config repo via restic. Unlike flash it
-// never hands restic the live folder: it first stages a consistent, restic-ready
-// snapshot (VACUUM-INTO of the WAL-mode DB + verbatim static files) and always
-// removes that snapshot afterwards, so a rebuilt Unraid box can recover BombVault
-// itself with no container stop.
+// BackupConfig backs up BombVault's own /config folder (the settings DB,
+// rclone.conf and the ssh/ keypair) to the config repo via restic. Unlike
+// flash it never hands restic the live folder: it first stages a consistent
+// copy (a `VACUUM INTO` of the WAL-mode DB plus the static files verbatim)
+// and always removes it afterwards, so a rebuilt Unraid box can recover
+// BombVault itself with no container stop.
 func (s *Service) BackupConfig(ctx context.Context) (_ backup.Summary, retErr error) {
 	// Survive the client that triggered it disconnecting (see Backup): detach from
 	// the request's cancellation with a generous hard cap.
 	ctx, cancel := backupHoldCtx(ctx)
 	defer cancel()
-	s.registerBackupCancel(ctx, "config", cancel) // reachable by shutdown ([375])
+	s.registerBackupCancel(ctx, "config", cancel)
 	defer s.endBackupCancel("config", &retErr)
 	defer s.lockDomain("config")() // serialise per repo; blocks maintenance ops meanwhile
 	// Whether this attempt succeeds or not: a backup that failed on a full disk
@@ -17538,8 +17002,8 @@ func (s *Service) BackupConfig(ctx context.Context) (_ backup.Summary, retErr er
 	if err != nil {
 		return backup.Summary{}, fmt.Errorf("read settings: %w", err)
 	}
-	// Build the consistent staging snapshot of /config; restic backs THIS up, never
-	// the live WAL-mode DB. Always removed afterwards so the snapshot never lingers.
+	// restic backs up this consistent staging copy of /config, never the live
+	// WAL-mode DB. It is removed afterwards so it never lingers.
 	stagingDir, err := s.stageConfigSnapshot()
 	if err != nil {
 		return backup.Summary{}, err
@@ -17549,7 +17013,6 @@ func (s *Service) BackupConfig(ctx context.Context) (_ backup.Summary, retErr er
 	if err != nil {
 		return backup.Summary{}, err
 	}
-	// issue #152 (bandwidth caps) and #182 (this domain's own credential set)
 	places, err := s.sectionPlaces(settings, "config", repo)
 	if err != nil {
 		return backup.Summary{}, err
@@ -17592,11 +17055,11 @@ func (s *Service) BackupConfig(ctx context.Context) (_ backup.Summary, retErr er
 // FlashDownloadName is the suggested filename for a flash zip download.
 func FlashDownloadName(id string) string { return "flash-" + id + ".zip" }
 
-// resolveFlashSnapshot maps a user-supplied selector ("" / "latest", a full id,
-// or a short prefix) to the single matching full snapshot id. It errors when the
-// selector matches none OR is an ambiguous prefix of more than one — so the
-// caller rejects it BEFORE any download bytes/headers are committed, and restic
-// always receives an unambiguous full id.
+// resolveFlashSnapshot maps a selector ("" or "latest", a full id, or a short
+// prefix) to the full id of the one snapshot it selects. A selector that
+// matches nothing or is an ambiguous prefix is an error, so the caller rejects
+// it before a download header or byte goes out, and restic only ever gets a
+// full id.
 func resolveFlashSnapshot(snaps []restic.Snapshot, selector string) (string, error) {
 	if len(snaps) == 0 {
 		return "", errors.New("flash has not been backed up yet")
@@ -17622,25 +17085,24 @@ func resolveFlashSnapshot(snaps []restic.Snapshot, selector string) (string, err
 	return match, nil
 }
 
-// DownloadFlashZip streams a flash snapshot to w as a zip (restic dump), the
-// non-destructive replacement for the old extract-to-folder restore: the live
-// /boot is never touched, no filesystem metadata is restored (so it can't hit
-// the per-file permission errors a to-disk restore caused on /mnt/user), and —
-// via dumpFlashZipCompat — the file drops straight into the Unraid USB creator
-// (restic's own zip dump does not: bombvault#136).
+// DownloadFlashZip streams a flash snapshot to w as a zip. The live /boot is
+// never touched and no file metadata is restored, so the per-file permission
+// errors a restore to disk runs into on /mnt/user cannot happen, and
+// dumpFlashZipCompat writes a zip the Unraid USB creator accepts, which
+// restic's own zip dump does not.
 //
-// "latest"/"" resolves to the newest snapshot; an explicit id is validated
-// against the repo. onResolved (optional) is called with the concrete id once it
-// is known-good and BEFORE streaming begins, so the HTTP handler can set the
-// download headers only on the happy path. A restore run is recorded for history.
+// "latest" or "" picks the newest snapshot, and an explicit id is checked
+// against the repo. onResolved, when set, gets the resolved id before streaming
+// begins, so the HTTP handler sets the download headers only once the snapshot
+// is known to be good. The download is recorded as a restore run.
 func (s *Service) DownloadFlashZip(ctx context.Context, snapshotID, source string, onResolved func(id string), w io.Writer) error {
 	settings, err := s.store.GetSettings()
 	if err != nil {
 		return fmt.Errorf("read settings: %w", err)
 	}
-	// Resolve age recipients up front: with export encryption on but no valid
-	// recipient the download fails BEFORE onResolved fires (no headers) and before
-	// any bytes are streamed, so a plaintext zip is never sent.
+	// Recipients are resolved first: with export encryption on and no valid
+	// recipient, the download fails before onResolved sets any header and before
+	// a byte is streamed, so a plaintext zip is never sent.
 	recipients, encOn, err := s.exportRecipients(settings)
 	if err != nil {
 		return err
@@ -17665,8 +17127,8 @@ func (s *Service) DownloadFlashZip(ctx context.Context, snapshotID, source strin
 	if err != nil {
 		return fmt.Errorf("flash download: start run: %w", err)
 	}
-	// When encryption is on, wrap the response writer so the streamed zip is
-	// age-sealed on the fly. The age writer MUST be closed to finalize the stream.
+	// With encryption on, the zip is sealed with age as it streams. The sealed
+	// stream is only complete once the age writer is closed.
 	dst := w
 	var ageW io.WriteCloser
 	if encOn {
@@ -17678,8 +17140,8 @@ func (s *Service) DownloadFlashZip(ctx context.Context, snapshotID, source strin
 		dst = ageW
 	}
 	if derr := s.dumpFlashZipCompat(ctx, repo, id, s.cfg.FlashDir, dst, mode); derr != nil {
-		// A client disconnect / user cancel of the download is context.Canceled —
-		// record it as "cancelled", not a failure.
+		// A client that disconnects or cancels the download ends in
+		// context.Canceled, which is no failure.
 		status, msg := "failed", derr.Error()
 		if errors.Is(derr, context.Canceled) {
 			status, msg = "cancelled", "cancelled by user"
@@ -17722,11 +17184,11 @@ func (s *Service) SnapshotsFlash(ctx context.Context, source string) ([]restic.S
 	}
 	mode := s.repoModeFor(settings, "flash", source, repo)
 	if localRepoMissing(repo) {
-		// #55 vs #120: only surface "not mounted" when the backing store is truly
-		// absent. If the destination IS mounted, this is a fresh/phantom repo on a
-		// healthy disk, so report an empty list (EnsureRepo re-establishes on write).
+		// "Not mounted" is reported only for a repo that existed and whose
+		// destination is gone. On a mounted destination a missing repo just has no
+		// backups yet, and EnsureRepo creates it on the next write.
 		if s.repoEstablished(repo) && !s.destinationMounted(repo) {
-			return nil, ErrBackupPathNotMounted // #55: backing store not mounted
+			return nil, ErrBackupPathNotMounted
 		}
 		return nil, nil // no backups yet
 	}
@@ -17777,23 +17239,22 @@ func (s *Service) SnapshotsConfig(ctx context.Context, source string) ([]restic.
 	}
 	mode := s.repoModeFor(settings, "config", source, repo)
 	if localRepoMissing(repo) {
-		// #55 vs #120: only surface "not mounted" when the backing store is truly
-		// absent. If the destination IS mounted, this is a fresh/phantom repo on a
-		// healthy disk, so report an empty list (EnsureRepo re-establishes on write).
+		// "Not mounted" is reported only for a repo that existed and whose
+		// destination is gone. On a mounted destination a missing repo just has no
+		// backups yet, and EnsureRepo creates it on the next write.
 		if s.repoEstablished(repo) && !s.destinationMounted(repo) {
-			return nil, ErrBackupPathNotMounted // #55: backing store not mounted
+			return nil, ErrBackupPathNotMounted
 		}
 		return nil, nil // no backups yet
 	}
 	return s.listSnapshots(ctx, repo, mode)
 }
 
-// RestoreConfig STAGES a restore of BombVault's own /config: it cannot overwrite
-// the live SQLite settings DB in place while this process holds it open (WAL), so
-// it restic-restores the chosen snapshot into a staging root and writes a marker.
-// The boot-time selfrestore.ApplyPending (called from main BEFORE store.Open on
-// the next restart) performs the file-level staging→live swap. The restart is
-// triggered separately (docker self-restart / manual), so this call only stages.
+// RestoreConfig stages a restore of BombVault's own /config. The live SQLite
+// database cannot be overwritten while this process holds it open in WAL mode,
+// so the snapshot goes into a staging root with a marker, and
+// selfrestore.ApplyPending swaps it in at the next start, before store.Open
+// runs. The restart itself is triggered elsewhere.
 func (s *Service) RestoreConfig(ctx context.Context, snapshotID, source string) error {
 	settings, err := s.store.GetSettings()
 	if err != nil {
@@ -17816,9 +17277,9 @@ func (s *Service) RestoreConfig(ctx context.Context, snapshotID, source string) 
 	if err := os.RemoveAll(root); err != nil {
 		return fmt.Errorf("config restore: clear staging: %w", err)
 	}
-	// Also clear any stale <root>.bad left by a failed restore on a prior boot: it
-	// contains a plaintext rclone.conf + ssh private key, so a fresh attempt should
-	// not let it linger. Best-effort — a leftover .bad must never block a restore.
+	// A <root>.bad left by a failed restore on an earlier boot holds a plaintext
+	// rclone.conf and the SSH private key, so it goes too. That is best effort,
+	// since a leftover .bad must not block a restore.
 	_ = os.RemoveAll(root + ".bad")
 	runID, err := s.startRun(ctx, store.ConfigTargetID, "restore")
 	if err != nil {
@@ -17868,52 +17329,24 @@ func (s *Service) stageConfigRestore(ctx context.Context, repo, id string, snaps
 	return nil
 }
 
-// StartRestoreConfig stages a restore of BombVault's own /config and, on success,
-// triggers the self-restart that applies it on the next boot. It takes the shared
-// single-flight guard (batchActive) so it can never overlap another backup/restore
-// — a config self-restart would otherwise kill the container mid-write of an
-// in-flight data restore. Returns (started, autoRestart, err): started=false with a
-// nil err means another operation is already running; autoRestart=false means the
-// caller must ask the user to restart the container manually. When an auto-restart
-// IS scheduled the guard is held until the container goes down (so nothing new can
-// start in the restart window); if the restart later fails, ScheduleSelfRestart
-// releases the guard so operations can resume.
+// StartRestoreConfig stages a restore of BombVault's own /config and, when that
+// succeeds, schedules the self-restart that applies it. It takes batchActive,
+// so the restart cannot kill the container while another backup or restore is
+// writing. started is false with a nil error when another operation holds the
+// guard, and autoRestart is false when the user has to restart the container by
+// hand. With a restart scheduled the guard stays held until the container goes
+// down, and ScheduleSelfRestart releases it if the restart fails.
 //
-// Unlike the other Start* restores in this file, this one does NOT hand the actual
-// restore off to a detached background goroutine and return immediately: the
-// caller (Recovery.tsx's restore-own-config step) needs the real staged/autoRestart
-// outcome synchronously to decide whether to poll for the self-restart or show the
-// manual-restart instructions, and a fire-and-forget response here would make the
-// SPA wait on a restart that may never come if the (now invisible) background
-// restore fails. Instead it borrows RunRestoreDrill's approach: RestoreConfig still
-// runs on THIS goroutine, but against a context detached from ctx
-// (context.WithoutCancel) and capped by restoreTimeout — so a browser tab close or
-// reverse-proxy idle timeout on the HTTP request can no longer reach into restic
-// and kill a still-in-flight restore mid-write. This does NOT mean a truncated
-// restore corrupts the live config on the next boot's swap: selfrestore.ApplyPending
-// is marker-gated and runs validSQLite (PRAGMA quick_check) on the staged DB BEFORE
-// touching the live one, moving a bad/truncated staged DB to <root>.bad and leaving
-// the live DB untouched — the swap was never blind. The real, narrower residual risk
-// (pre-existing, not introduced by this fix) is that RestoreConfig clears the
-// staging dir on entry but never clears a stale marker: a successful restore #1
-// (autoRestart=false, so the marker sits pending until a manual restart) followed
-// by a FAILED restore #2 can leave that old marker pointing at restore #2's partial
-// staging. validSQLite still catches a truncated bombvault.sqlite, but not a
-// complete DB sitting beside a truncated rclone.conf or a partial ssh/ directory —
-// ApplyPending only checks fileExists/dirExists for those, not their content, so
-// that combination would still get swapped in. This fix reduces how often that
-// window is hit (fewer restores now get killed mid-write) but doesn't close it;
-// closing it fully is out of scope here. Separately: on a client disconnect during
-// a config restore, the restore now runs to completion and self-restarts
-// server-side, but the SPA's fetch rejects into its error branch and reports a
-// failure to the user anyway — a real but minor reporting gap (not a correctness
-// bug), also out of scope: closing it would mean moving outcome reporting off the
-// synchronous HTTP response (e.g. polling or SSE), a bigger refactor than detaching
-// the context. A panic anywhere in this call graph is now recovered like every
-// other manual op on this branch: since RestoreConfig's own run-record id is local
-// to it (never returned here), the fallback is FailRunningRun keyed by
-// store.ConfigTargetID — the same fallback StartBackupConfig's sibling goroutine
-// already uses for this domain.
+// Unlike the other Start* restores, this one runs synchronously, because the
+// web page needs the outcome to choose between waiting for the restart and
+// showing the manual steps. Its context is detached from the request and capped
+// by restoreTimeout, so a closed tab or a proxy timeout cannot stop restic
+// mid-write.
+//
+// A marker from an earlier restore that still waits for a manual restart is not
+// cleared here, so a later restore that fails can leave it pointing at partial
+// staging. ApplyPending's quick_check rejects a truncated database, but not a
+// truncated rclone.conf or ssh directory next to a whole one.
 func (s *Service) StartRestoreConfig(ctx context.Context, snapshotID, source string) (started bool, autoRestart bool, err error) {
 	if !s.batchActive.CompareAndSwap(false, true) {
 		return false, false, nil
@@ -17922,10 +17355,9 @@ func (s *Service) StartRestoreConfig(ctx context.Context, snapshotID, source str
 		s.batchActive.Store(false)
 		return false, false, domainBusyError{op: op, domain: "config"}
 	}
-	// On a recovered panic the guard must ALSO be released here: unlike the
-	// success path below, nothing else is left running that would release it, and
-	// every future backup/restore would otherwise refuse forever with "already
-	// running".
+	// After a panic nothing else is left to release the guard, and every later
+	// backup or restore would refuse with "already running". RestoreConfig keeps
+	// its run id to itself, so the stuck run is found by store.ConfigTargetID.
 	defer s.recoverOperation("restore config: "+store.ConfigTargetID, &err, func(msg string) {
 		s.batchActive.Store(false)
 		s.failStuckRun(store.ConfigTargetID, msg)
@@ -17939,9 +17371,9 @@ func (s *Service) StartRestoreConfig(ctx context.Context, snapshotID, source str
 	}
 	autoRestart = s.ScheduleSelfRestart()
 	if !autoRestart {
-		// No auto-restart scheduled (Docker self unreachable): let normal operations
-		// resume. The staged restore applies on the next manual boot and does not
-		// affect anything running now.
+		// Without a scheduled restart (Docker cannot reach this container), other
+		// operations may go on. The staged restore waits for the next manual
+		// restart and touches nothing before it.
 		s.batchActive.Store(false)
 	}
 	// autoRestart: keep the guard held; ScheduleSelfRestart's goroutine releases it
@@ -17978,18 +17410,13 @@ func (s *Service) SetVMInclude(ctx context.Context, name string, include bool) e
 	return nil
 }
 
-// SetVMScheduleCadence sets a VM's per-item schedule override (#121), creating the
-// target if absent. The cadence is validated with the domain-schedule grammar; an
-// empty string clears the override. everyN is rejected (no per-item last-run gate),
-// exactly like SetScheduleCadence.
-// SetFileSetScheduleCadence writes a folder set's per-item schedule override
-// (#199), validating it the same way the container and VM setters do.
+// SetFileSetScheduleCadence writes a folder set's per-item schedule override,
+// validated the same way as the container and VM setters.
 //
-// "everyN" is refused for the same reason it is refused there: classifyItemOverride
-// maps an interval cadence back to the domain default rather than giving the item
-// its own entry, so accepting one here would store a value that silently does
-// nothing. Better to say so at the point of entry than to have somebody discover
-// it from a backup that never ran.
+// "everyN" is refused because classifyItemOverride maps an interval cadence
+// back to the domain default instead of giving the item its own entry, so the
+// stored value would do nothing. Saying so on save beats somebody finding out
+// from a backup that never ran.
 func (s *Service) SetFileSetScheduleCadence(_ context.Context, id, cadence string) error {
 	cadence = strings.TrimSpace(cadence)
 	if cadence != "" {
@@ -18004,6 +17431,9 @@ func (s *Service) SetFileSetScheduleCadence(_ context.Context, id, cadence strin
 	return s.store.SetFileSetScheduleCadence(id, cadence)
 }
 
+// SetVMScheduleCadence sets a VM's per-item schedule override, creating the
+// target if it is missing. An empty cadence clears the override, and everyN is
+// refused as in SetScheduleCadence, since an item has no last-run gate of its own.
 func (s *Service) SetVMScheduleCadence(_ context.Context, name, cadence string) error {
 	cadence = strings.TrimSpace(cadence)
 	if cadence != "" {
@@ -18023,16 +17453,11 @@ func (s *Service) SetVMScheduleCadence(_ context.Context, name, cadence string) 
 	return s.store.SetVMScheduleCadence(name, cadence)
 }
 
-// SetVMIncludeAll sets the include_in_schedule flag for every VM on the host in
-// one call — the VM counterpart to SetIncludeAll. It iterates the live VMs reported
-// by virsh and ensures a target row exists for each (find-or-create, exactly as
-// SetVMInclude does). Excluding then applies to every already-known VM target
-// too, so an orphan VM that still has backups comes off the schedule.
-// De-duplicated so a VM that is both live and a known target is only set once.
-//
-// Including stops at the live VMs (#232). It used to reach the orphans as well,
-// so "Include all" put every deleted VM back on the schedule, where each run
-// tries it again and logs a skip. Same rule as SetIncludeAll on containers.
+// SetVMIncludeAll is the VM counterpart to SetIncludeAll. It sets the flag on
+// every VM virsh reports, creating target rows as SetVMInclude does. Excluding
+// also reaches known targets whose VM is gone, so an orphan with backups comes
+// off the schedule. Including stops at the live VMs, since a deleted VM put
+// back on the schedule only makes every run log a skip for it.
 func (s *Service) SetVMIncludeAll(ctx context.Context, include bool) error {
 	infos, err := s.virsh.List(ctx)
 	if err != nil {
@@ -18048,9 +17473,8 @@ func (s *Service) SetVMIncludeAll(ctx context.Context, include bool) error {
 	if include {
 		return nil
 	}
-	// Known targets whose VM is no longer defined on the host (orphans with
-	// backups) — the find-or-create in SetVMInclude already handles existing
-	// rows, so a plain store update is enough here.
+	// Known targets whose VM is gone from the host keep their rows, so a plain
+	// store update takes them off the schedule.
 	targets, err := s.store.ListVMTargets()
 	if err != nil {
 		return fmt.Errorf("list vm targets: %w", err)
@@ -18072,7 +17496,7 @@ func (s *Service) SetContainerHooks(_ context.Context, name, preHook, postHook s
 }
 
 // SetUpdateAfterBackup gives a container its own choice about the post-backup
-// image update (#52).
+// image update.
 func (s *Service) SetUpdateAfterBackup(_ context.Context, name string, updateAfterBackup bool) error {
 	return s.store.SetUpdateAfterBackup(name, updateAfterBackup)
 }
@@ -18098,16 +17522,16 @@ func (s *Service) SetStopContainers(ctx context.Context, name string, stop []str
 	return s.store.SetStopContainers(name, clean)
 }
 
-// BackupOrders returns the current explicit manual backup ordering (#119): the
-// containers with a positive order, sorted by order ascending.
+// BackupOrders returns the manual backup order: the containers with a positive
+// order, lowest first.
 func (s *Service) BackupOrders(_ context.Context) ([]store.ContainerOrder, error) {
 	return s.store.BackupOrders()
 }
 
-// SetBackupOrders authoritatively replaces the manual backup ordering (#119) from
-// an ordered list of container names: the first name gets order 1, the next 2, and
-// so on, and every container not in the list is returned to unordered. Blanks and
-// duplicates (first occurrence wins) are dropped so the positions stay dense.
+// SetBackupOrders replaces the manual backup order with the given container
+// names. The first gets order 1, the next 2, and every container not listed
+// goes back to unordered. Blanks and repeats are dropped, the first one
+// winning, so the positions have no gaps.
 func (s *Service) SetBackupOrders(_ context.Context, names []string) error {
 	orders := make([]store.ContainerOrder, 0, len(names))
 	seen := map[string]bool{}
@@ -18122,16 +17546,16 @@ func (s *Service) SetBackupOrders(_ context.Context, names []string) error {
 	return s.store.SetBackupOrders(orders)
 }
 
-// VMBackupOrders returns the current explicit VM backup ordering (#119, VMs): the
-// VMs with a positive order, sorted by order ascending.
+// VMBackupOrders returns the manual VM backup order: the VMs with a positive
+// order, lowest first.
 func (s *Service) VMBackupOrders(_ context.Context) ([]store.VMOrder, error) {
 	return s.store.VMBackupOrders()
 }
 
-// SetVMBackupOrders authoritatively replaces the VM backup ordering (#119, VMs)
-// from an ordered list of VM names: the first name gets order 1, the next 2, and so
-// on, and every VM not in the list is returned to unordered. Blanks and duplicates
-// (first occurrence wins) are dropped so the positions stay dense.
+// SetVMBackupOrders replaces the manual VM backup order with the given VM
+// names. The first gets order 1, the next 2, and every VM not listed goes back
+// to unordered. Blanks and repeats are dropped, the first one winning, so the
+// positions have no gaps.
 func (s *Service) SetVMBackupOrders(_ context.Context, names []string) error {
 	orders := make([]store.VMOrder, 0, len(names))
 	seen := map[string]bool{}
@@ -18162,29 +17586,25 @@ func (s *Service) SetExcludes(_ context.Context, name string, excludes []string)
 	return s.store.SetExcludes(name, clean)
 }
 
-// maxExcludeCachesEntries caps the per-root CACHEDIR.TAG toggle map (RESTIC-01)
-// as defense-in-depth on top of decodeBody's 1 MiB cap and the map[string]bool
-// decode (which already fails non-boolean values): a mount list is bounded by
-// the container's real bind mounts, so anything near this size is abuse, not
-// intent (threat T-03-02).
+// maxExcludeCachesEntries caps the per-root CACHEDIR.TAG toggles on top of
+// decodeBody's 1 MiB limit. The map has one entry per bind mount of the
+// container, so one anywhere near this size is not a real request.
 const maxExcludeCachesEntries = 64
 
-// SetExcludeCaches stores the per-root CACHEDIR.TAG toggles (RESTIC-01, D-07)
-// for a container's backup. The map is a whole-map replace keyed by HOST path
-// (what the UI shows); every key must translate under the host mount exactly
-// like a SetBackupPaths entry, otherwise the WHOLE save is rejected BEFORE any
-// store write (atomic — a bad key can never leave a partially-written map).
-// An empty (or nil) map clears every toggle. The keys are validated UI state
-// only: nothing but the boolean union of the values ever reaches restic.
+// SetExcludeCaches stores the per-root CACHEDIR.TAG toggles of a container's
+// backup, replacing the whole map. Keys are host paths, as the UI shows them,
+// and each must translate under the host mount like a SetBackupPaths entry, or
+// the save is refused before anything is stored. An empty or nil map clears
+// every toggle. The keys are UI state: only the union of the values reaches
+// restic.
 func (s *Service) SetExcludeCaches(_ context.Context, name string, m map[string]bool) error {
 	if len(m) > maxExcludeCachesEntries {
 		return fmt.Errorf("too many exclude-caches entries (%d, max %d)", len(m), maxExcludeCachesEntries)
 	}
 	for hp := range m {
-		// toContainerPath path.Cleans the key first (resolving any "..") and
-		// then requires the host-source-root prefix, so its ok result is
-		// guaranteed containment — the same discipline SetBackupPaths applies
-		// to every user path (threat T-03-01).
+		// toContainerPath cleans the key, resolving any "..", before it checks the
+		// host root prefix, so ok means the path is contained. SetBackupPaths
+		// applies the same check to every user path.
 		if _, ok := s.toContainerPath(hp); !ok {
 			return fmt.Errorf("path %q is not under the host mount and can't be backed up", hp)
 		}
@@ -18192,11 +17612,11 @@ func (s *Service) SetExcludeCaches(_ context.Context, name string, m map[string]
 	return s.store.SetExcludeCaches(name, m)
 }
 
-// anyRootExcludeCaches reports whether any per-root CACHEDIR.TAG toggle is on:
-// the item-level union restic's positional-source-wide --exclude-caches flag
-// expresses (RESTIC-01, D-06). Deliberately independent of selection inclusion
-// (A1 in the Phase 3 research): the stored map is the user's remembered intent
-// per root, and restic cannot scope the flag per positional anyway.
+// anyRootExcludeCaches reports whether any per-root CACHEDIR.TAG toggle is on.
+// restic's --exclude-caches applies to every source of a backup, so the item
+// gets the union. Whether a root is selected does not matter: the map keeps
+// what the user chose per root, and restic could not scope the flag to one
+// source anyway.
 func anyRootExcludeCaches(m map[string]bool) bool {
 	for _, on := range m {
 		if on {
@@ -18224,10 +17644,9 @@ func (s *Service) PreviewExcludes(ctx context.Context, name string, candidate []
 // when the repo has not been created yet. Bounded by a timeout so a huge repo
 // can't hang the request forever.
 func (s *Service) CheckDomain(ctx context.Context, domain, source string) (err error) {
-	// EVERY repository this domain's items write to (#204), not just its own.
-	// Verifying the domain repository while an item's data sits in a named one
-	// produces the worst possible answer: a green tick about a repository the
-	// data is not in.
+	// Every repository the domain's items write to, not only its own. Checking
+	// the domain repository alone while an item's data sits in a named one gives
+	// a green tick for a repository the data is not in.
 	settings, repos, skipped, err := s.domainReposForOp(domain, source)
 	if err != nil {
 		return err
@@ -18281,13 +17700,13 @@ func (s *Service) CheckDomain(ctx context.Context, domain, source string) (err e
 	// unlockStale removes locks restic calls stale and the ones an earlier run of
 	// BombVault on this host left behind, on the assumption that BombVault is
 	// the only writer of a local repository (see unlockStale). A lock under
-	// another hostname waits for restic's 30-minute rule; --retry-lock waits
+	// another hostname waits for restic's 30-minute rule, and --retry-lock waits
 	// out a short one.
 	//
 	// Each repository in turn, under the one domain lock. The first failure is
 	// the answer: a domain whose data is spread over a domain repository and one
 	// or more named ones is only verified when every one of them is. The mode is
-	// built PER REPOSITORY, because a named repository carries its own
+	// built for each repository, because a named repository carries its own
 	// credentials, storage class and bandwidth caps.
 	for _, r := range repos {
 		rMode := s.repoModeFor(settings, domain, source, r.Loc)
@@ -18297,9 +17716,9 @@ func (s *Service) CheckDomain(ctx context.Context, domain, source string) (err e
 			return err
 		}
 	}
-	// Everything that WAS reachable verified clean. That is not a success while
-	// part of the domain was never opened, so the run records what was missed
-	// instead of a green tick over the remainder.
+	// Everything reachable verified clean, but that is no success while part of
+	// the domain was never opened, so the run records what was missed instead of
+	// a green tick over the rest.
 	err = skippedError("this verify", skipped)
 	return err
 }
@@ -18316,17 +17735,14 @@ func drillSubsetPct(pct int) int {
 	return pct
 }
 
-// RunRestoreDrill runs a restore-verification drill of the requested kind and
-// records the result so the UI can show a "last verified restorable" badge.
-// kind "subset" (or "") is the classic in-place integrity check; kind "dr" is a
-// real off-site sandbox restore (see runDRDrill). domain is
-// {containers,vms,flash,config,files}; source is {local,offsite} (ignored for
-// kind "dr", which is always off-site).
-// wait selects the lock discipline for the underlying drill: a SCHEDULED drill
-// passes wait=true so it BLOCKS for the per-domain lock and always records a
-// result (a nightly backup/replication co-fire must not make it silently vanish
-// → dashboard "never"); a MANUAL drill passes wait=false for immediate
-// errDomainBusy feedback, recording nothing (#30).
+// RunRestoreDrill runs a restore drill of the given kind and records the result
+// for the "last verified restorable" badge. Kind "subset" or "" checks a sample
+// of the repository's data in place, and "dr" restores off-site data into a
+// sandbox (see runDRDrill) whatever the source says.
+//
+// A scheduled drill passes wait, so it waits for the domain lock and a nightly
+// backup or off-site copy running at the same time cannot leave the dashboard
+// at "never". A manual drill gets errDomainBusy at once and records nothing.
 func (s *Service) RunRestoreDrill(ctx context.Context, domain, source, kind string, wait bool) (store.RestoreDrill, error) {
 	switch kind {
 	case "", "subset":
@@ -18342,26 +17758,21 @@ func (s *Service) RunRestoreDrill(ctx context.Context, domain, source, kind stri
 	}
 }
 
-// runSubsetDrill proves a domain's backup is actually restorable by running
-// `restic check --read-data-subset` (it reads back + re-verifies a random subset
-// of the real pack data, not just metadata — no scratch disk needed) and records
-// the result. domain is {containers,vms,flash,config,files}; source is
-// {local,offsite}.
+// runSubsetDrill checks that a domain's backup is restorable with
+// `restic check --read-data-subset`, which reads back and verifies a random
+// sample of the pack data itself without needing scratch space, and records the
+// result. Like Prune and Unlock it takes the domain lock, so it never reads a
+// repository a backup is writing.
 //
-// It takes the per-domain busy-guard like Prune/Unlock: if a backup is running it
-// returns errDomainBusy and records nothing.
+// A repository that was never created returns "no backups to verify" and
+// records nothing, since there is nothing to be red about. A repository that
+// was there and is gone records a failed row, or the badge would keep last
+// week's green tick over a share that stopped mounting.
 //
-// A repository that was NEVER CREATED returns a clear "no backups to verify"
-// error and records nothing: there is nothing to be red about. A repository that
-// WAS there and is GONE records a FAILED row, because the alternative is the
-// restorability badge keeping the green tick it earned last week over a share
-// that stopped mounting.
-//
-// Both a passing and a failing drill ARE recorded. The NOTIFICATION is confined
-// to the scheduled pass (wait), at all four sites: a manual press puts the
-// answer on the screen of whoever pressed it, and notifyDrillFailure has no
-// throttle, so four presses while somebody diagnoses an unmounted share sent
-// four mails at the one moment they were already looking straight at it.
+// Passing and failing drills are both recorded, but only the scheduled pass
+// notifies. A manual press shows the answer to whoever pressed it, and
+// notifyDrillFailure has no throttle, so every press while somebody diagnoses
+// an unmounted share would send another mail.
 func (s *Service) runSubsetDrill(ctx context.Context, domain, source string, wait bool) (drill store.RestoreDrill, err error) {
 	switch domain {
 	case "containers", "vms", "flash", "config", "files", zfsDomain:
@@ -18374,10 +17785,9 @@ func (s *Service) runSubsetDrill(ctx context.Context, domain, source string, wai
 		return store.RestoreDrill{}, fmt.Errorf("unknown source %q", source)
 	}
 
-	// EVERY repository this domain's items write to (#204). A drill reads REAL
-	// pack data back, which is the whole point of it; reading it out of the
-	// domain repository while an item's data sits in a named one verifies the
-	// wrong bytes and hands back a green badge for it.
+	// Every repository the domain's items write to. A drill reads real pack data
+	// back, and reading it from the domain repository while an item's data sits
+	// in a named one verifies the wrong bytes and shows a green badge for them.
 	settings, repos, skipped, err := s.domainReposForOp(domain, source)
 	if err != nil {
 		return store.RestoreDrill{}, err
@@ -18403,11 +17813,8 @@ func (s *Service) runSubsetDrill(ctx context.Context, domain, source string, wai
 				log.Printf("api: drill: record unreachable-domain result for %q: %v", domain, aErr) //nolint:gosec // G706: domain is %q-quoted
 			}
 			s.recordDomainRun(domain, "drill", false, rec.Detail)
-			// The NOTIFICATION only on the scheduled pass, like every other one in
-			// this function. A manual press already puts the answer on the screen of
-			// the person who pressed it, and notifyDrillFailure has no throttle: four
-			// presses while somebody diagnoses an unmounted share sent four mails, at
-			// the one moment they are already looking straight at the problem.
+			// Scheduled pass only, like the other three in this function: a manual
+			// press already shows the answer to whoever pressed it.
 			if wait {
 				s.notifyDrillFailure(ctx, domain, source, rec.Detail)
 			}
@@ -18417,21 +17824,20 @@ func (s *Service) runSubsetDrill(ctx context.Context, domain, source string, wai
 	}
 	skipped = append(skipped, missing...)
 
-	// Serialise with backups (and other maintenance) so a drill never reads a repo a
-	// backup is actively writing. A SCHEDULED drill (wait) BLOCKS for the domain so it
-	// always records a result even when a nightly backup/replication co-fires; a
-	// MANUAL drill fails fast with immediate busy feedback WITHOUT recording (#30).
+	// The domain lock keeps the drill out of a repository a backup or other
+	// maintenance is writing. A scheduled drill (wait) waits for it, so a nightly
+	// backup or off-site copy at the same time cannot cost it its result. A
+	// manual drill reports busy at once and records nothing.
 	var unlock func()
 	if wait {
-		// Bounded wait: poll the lock up to drillLockWait, then LOG + skip (record
-		// nothing, like the manual-busy path) so a wedged lock-holder can't block a
+		// The wait ends after drillLockWait, so a stuck lock holder cannot block a
 		// scheduled drill forever or pile up a goroutine each night.
 		u, ok := s.waitLockDomainFor(domain, "verify")
 		if !ok {
 			log.Printf("api: drill: %q busy longer than %v, skipping this scheduled run", domain, drillLockWait) //nolint:gosec // G706: domain is %q-quoted and validated to a fixed allow-list above
-			// Record the skip as a dated failed row (instead of silently returning) so
-			// the dashboard shows WHY the check did not run rather than freezing the
-			// previous red with no reason (#30).
+			// The skip is recorded as a dated failed row, so the dashboard says why
+			// the check did not run instead of keeping the previous verdict without a
+			// reason.
 			skip := store.RestoreDrill{
 				Domain: domain,
 				Source: source,
@@ -18487,17 +17893,15 @@ func (s *Service) runSubsetDrill(ctx context.Context, domain, source string, wai
 	drilled := 0
 	for _, r := range repos {
 		rMode := s.repoModeFor(settings, domain, source, r.Loc)
-		// An initialised-but-empty repo (no snapshots) has nothing to verify. Treat
-		// it like a missing repo: skipped here, and a clear error below when NONE of
-		// them had anything - no misleading failure recorded either way.
+		// A repository without snapshots has nothing to verify. Like a missing one
+		// it is passed over here, and when none of them had anything the error
+		// below says so without recording a failure.
 		snaps, sErr := s.listSnapshots(ctx, r.Loc, rMode)
 		if sErr != nil {
-			// One unreadable repository is a SKIP, not the end of the pass. It used
-			// to return, which recorded nothing at all and left the badge frozen on
-			// its previous verdict - so a repository that had gone away silenced the
-			// drill for every other repository of the domain as well. restic's own
-			// sentence is carried into the reason: "could not be listed" alone told
-			// nobody whether the share was gone or the password wrong.
+			// One unreadable repository is skipped rather than ending the pass, so it
+			// cannot silence the drill for the domain's other repositories. restic's
+			// own message goes into the reason, since "could not be listed" alone
+			// does not say whether the share is gone or the password wrong.
 			skipped = append(skipped, repoSkip{Name: s.refName(r), Reason: scrubError(sErr), Unreachable: true})
 			continue
 		}
@@ -18505,10 +17909,9 @@ func (s *Service) runSubsetDrill(ctx context.Context, domain, source string, wai
 			continue
 		}
 		drilled++
-		// Clear any stale lock a previously interrupted off-site op (replication copy /
-		// integrity check) left behind before `restic check --read-data-subset` takes its
-		// lock, so a drill can't fail "repository is already locked" — BombVault is the
-		// sole writer, so an existing lock is always stale (mirrors CheckDomain; #29).
+		// Stale locks from an interrupted off-site copy or check go first, so the
+		// drill does not fail with "repository is already locked", as in
+		// CheckDomain.
 		s.unlockStale(ctx, r.Loc, rMode)
 		if checkErr = s.engine.CheckData(ctx, r.Loc, pct, rMode); checkErr != nil {
 			checkErr = fmt.Errorf("reading back %s: %w", s.refName(r), checkErr)
@@ -18516,12 +17919,11 @@ func (s *Service) runSubsetDrill(ctx context.Context, domain, source string, wai
 		}
 	}
 	if drilled == 0 {
-		// Nothing could be read back. If that is because something was UNREACHABLE
-		// rather than empty, it is a failed drill and has to be recorded as one:
-		// returning without a row leaves the restorability badge frozen on its
-		// previous verdict, so a domain nobody can read any more keeps showing the
-		// green tick it earned last week. The busy-skip branch above already
-		// records its reason for exactly this purpose.
+		// Nothing could be read back. When that is because a repository was
+		// unreachable rather than empty, it is a failed drill and is recorded as
+		// one: without a row the badge keeps last week's green tick for a domain
+		// nobody can read. The busy skip above records its reason for the same
+		// purpose.
 		if sErr := skippedError("this restorability check", skipped); sErr != nil {
 			rec := store.RestoreDrill{
 				Domain: domain, Source: source, Kind: "subset",
@@ -18580,10 +17982,9 @@ func (s *Service) runSubsetDrill(ctx context.Context, domain, source string, wai
 	return drill, checkErr
 }
 
-// drillMarkerName is the sentinel file written into a DR-drill sandbox at
-// creation. Cleanup deletes a sandbox ONLY when this marker is present in that
-// exact directory — a safety interlock so a drill can never os.RemoveAll a path
-// that is not a marked drill sandbox we created.
+// drillMarkerName is the file written into a DR drill sandbox when it is
+// created. Cleanup removes a sandbox only when the marker sits in that exact
+// directory, so a drill never runs os.RemoveAll on a path it did not create.
 const drillMarkerName = ".bombvault-drill"
 
 // drillByteToleranceFloor is the slack a DR drill allows between the snapshot's
@@ -18598,10 +17999,9 @@ const drillByteToleranceFloor = 4096
 // restore itself is bounded separately (restoreTimeout), matching a real restore.
 const drillSnapshotTimeout = 15 * time.Minute
 
-// errNothingToDrill signals that the newest off-site snapshot has no restorable
-// file data (0 files / 0 bytes — e.g. a definition-only / stateless container). A
-// DR drill then records NOTHING: a green would be a false "verified restorable"
-// and a red a false failure, so the scorecard must green/red neither.
+// errNothingToDrill is a newest off-site snapshot without files, such as one of
+// a stateless container saved only as its definition. The DR drill then records
+// nothing, since green would claim a verified restore and red a failure.
 var errNothingToDrill = errors.New("no restorable file data in the newest off-site snapshot: nothing to drill")
 
 // errNoDRSnapshots is an off-site that holds nothing yet. The drill records no
@@ -18614,24 +18014,20 @@ var errNoDRSnapshots = errors.New("no off-site backups to drill yet")
 // its snapshots were forgotten.
 var errOffsiteEmptied = errors.New("the off-site copy a drill restored from before holds no backups now: its bucket or repository may be gone")
 
-// runDRDrill performs a real off-site disaster-recovery drill for a domain: it
-// restores the newest off-site snapshot of the drill target into a marker-guarded
-// sandbox under the restore folder, verifies the restored file count + bytes
-// against restic's own accounting, deletes the sandbox (marker-guarded), and
-// records a restore_drills(kind='dr', source='offsite') row. It takes the domain
-// repo lock exactly like a real restore, so a scheduled backup can never fire
-// mid-drill and vice-versa; busy → errDomainBusy, recording nothing. A failure
-// records kind='dr' ok=false AND fires the drill-failure notification.
+// runDRDrill restores the newest off-site snapshot of a domain's drill target
+// into a marked sandbox under the restore folder, checks the restored files and
+// bytes against restic ls, removes the sandbox and records a "dr" drill row. It
+// takes the domain lock like a real restore, so no backup runs in the middle of
+// it. A failed drill is recorded and also notifies.
 func (s *Service) runDRDrill(ctx context.Context, domain, source string, wait bool) (drill store.RestoreDrill, err error) {
 	switch domain {
 	case "containers", "vms", "flash", "files", zfsDomain:
 	default:
 		return store.RestoreDrill{}, fmt.Errorf("unknown domain %q", domain)
 	}
-	// A DR drill only ever restores from an off-site repo. A non-offsite source
-	// (e.g. the scheduler's legacy call, or "local") normalises to the bare
-	// "offsite" PRIMARY so behaviour is byte-identical to before; an "offsite:<id>"
-	// source drills — and records under — that SPECIFIC destination.
+	// A DR drill always restores from off site. Any other source, "local" from a
+	// schedule for example, means the primary "offsite", and an "offsite:<id>"
+	// source drills that destination and records under it.
 	if !isOffsiteSource(source) {
 		source = "offsite"
 	}
@@ -18649,21 +18045,20 @@ func (s *Service) runDRDrill(ctx context.Context, domain, source string, wait bo
 		return s.recordDRUnreachable(ctx, domain, source, wait, err), err
 	}
 
-	// Serialise with backups/restores on the domain repo — a scheduled backup must
-	// never fire mid-drill and vice-versa. A SCHEDULED drill (wait) BLOCKS for the
-	// domain so it always records a result even when a nightly op co-fires; a MANUAL
-	// drill fails fast with immediate busy feedback WITHOUT recording (#30).
+	// The domain lock keeps backups and restores out while the drill runs. A
+	// scheduled drill (wait) waits for it, so a nightly job at the same time
+	// cannot cost it its result. A manual drill reports busy at once and records
+	// nothing.
 	var unlock func()
 	if wait {
-		// Bounded wait: poll the lock up to drillLockWait, then LOG + skip (record
-		// nothing, like the manual-busy path) so a wedged lock-holder can't block a
+		// The wait ends after drillLockWait, so a stuck lock holder cannot block a
 		// scheduled drill forever or pile up a goroutine each night.
 		u, ok := s.waitLockDomainFor(domain, "verify")
 		if !ok {
 			log.Printf("api: drill: %q busy longer than %v, skipping this scheduled run", domain, drillLockWait) //nolint:gosec // G706: domain is %q-quoted and validated to a fixed allow-list above
-			// Record the skip as a dated failed row (instead of silently returning) so
-			// the dashboard shows WHY the off-site DR check did not run rather than
-			// freezing the red with no reason (#30).
+			// The skip is recorded as a dated failed row, so the dashboard says why
+			// the off-site check did not run instead of keeping the previous verdict
+			// without a reason.
 			skip := store.RestoreDrill{
 				Domain: domain,
 				Source: source,
@@ -18706,14 +18101,13 @@ func (s *Service) runDRDrill(ctx context.Context, domain, source string, wait bo
 	// hold the domain lock forever; the restore is bounded by restoreTimeout inside
 	// sandboxRestoreVerify.
 	drillCtx := context.WithoutCancel(ctx)
-	// The destination is described by the target ROW, which is already in hand
-	// two dozen lines up. offsiteModeForTarget is the builder
-	// copyToOffsiteTarget uses to WRITE this same repository; opening it for a
-	// drill with the shared mode means a destination with its own credentials
-	// can be written and never read back, so the drill could not pass.
+	// The mode comes from the target row, through the builder copyToOffsiteTarget
+	// uses to write this repository. With the shared mode a destination that has
+	// its own credentials could be written but never read back, and the drill
+	// could never pass.
 	mode := s.offsiteModeForTarget(settings, target)
-	// A local off-site folder that is missing has never been copied to, unless
-	// it was and its disk is not mounted now.
+	// A missing local off-site folder was never copied to, unless it was and its
+	// disk is not mounted.
 	var snapID, item string
 	if localRepoMissing(repo) {
 		if s.repoEstablished(repo) && !s.destinationMounted(repo) {
@@ -18739,10 +18133,9 @@ func (s *Service) runDRDrill(ctx context.Context, domain, source string, wait bo
 		return store.RestoreDrill{}, err
 	}
 
-	// Clear any stale lock an interrupted off-site job left behind before the
-	// sandbox restore takes its lock, so a drill cannot fail with "repository is
-	// already locked". BombVault is the only writer, so an existing lock is
-	// always stale (as in CheckDomain, #29). drillCtx matches the restore below.
+	// Stale locks from an interrupted off-site job go before the sandbox restore
+	// takes its own lock, so the drill does not fail with "repository is already
+	// locked". drillCtx matches the restore below.
 	s.unlockStale(drillCtx, repo, mode)
 	// Restore into the sandbox, verify, and clean up (marker-guarded). The outcome
 	// is recorded either way; a failure also notifies. An empty snapshot records
@@ -19080,17 +18473,15 @@ func drillVerifyOK(lsFiles, gotFiles int, lsBytes, gotBytes int64) bool {
 	return diff <= drillByteToleranceFloor
 }
 
-// cleanupDrillSandbox removes a DR-drill sandbox, but ONLY after confirming the
-// .bombvault-drill marker written at creation is present in that exact directory.
-// This is a safety-critical interlock: os.RemoveAll is destructive, so a drill
-// must never delete a path that is not a marked sandbox (e.g. a mis-resolved or
-// operator-configured folder). A missing marker removes nothing and returns an
-// error.
+// cleanupDrillSandbox removes a DR drill sandbox once it has found the
+// drillMarkerName file in that exact directory. Without the marker it removes
+// nothing and returns an error, so a misresolved or user-configured folder
+// never reaches os.RemoveAll.
 func cleanupDrillSandbox(sandbox string) error {
 	if _, err := os.Stat(filepath.Join(sandbox, drillMarkerName)); err != nil { //nolint:gosec // G703: sandbox is resolved strictly under the host mount root by paths.Resolve; this stat is the marker interlock itself
 		return fmt.Errorf("drill sandbox %q lacks the %s marker; refusing to delete", filepath.Base(sandbox), drillMarkerName)
 	}
-	return os.RemoveAll(sandbox) //nolint:gosec // G703: sandbox is under the host mount root (paths.Resolve) AND guarded above by the .bombvault-drill marker — never removes a non-drill path
+	return os.RemoveAll(sandbox) //nolint:gosec // G703: sandbox is under the host mount root (paths.Resolve) and carries the .bombvault-drill marker checked above
 }
 
 // LatestDrill returns the most recent restore-verification drill for a domain +
@@ -19105,9 +18496,9 @@ func (s *Service) Drills(domain, source string, limit int) ([]store.RestoreDrill
 	return s.store.ListRestoreDrills(domain, source, limit)
 }
 
-// notifyDrillFailure sends a best-effort notification when a restore-verification
-// drill fails (the backup is NOT provably restorable). Mirrors notifyBackup's
-// policy + Unraid fan-out; a no-op when notifications are off.
+// notifyDrillFailure sends a best-effort notification that a restore drill
+// failed, so the backup is not proven restorable. It follows notifyBackup's
+// policy and Unraid fan-out, and does nothing when notifications are off.
 func (s *Service) notifyDrillFailure(ctx context.Context, domain, source, detail string) {
 	c, err := s.NotifyConfig()
 	if err != nil || !c.Active() {
@@ -19151,13 +18542,9 @@ func (s *Service) repoFor(settings store.Settings, domain, source string) (strin
 	}
 }
 
-// domainRepoSource resolves ONE repository for a domain and source
-// ("local"|"offsite"), returning the settings alongside it so callers don't
-// re-read. Its local-only wrapper domainRepo lost its last caller when the three
-// Discover functions moved to discoverNamesAcrossRepos, and is gone.
-//
-// An operation that has to reach ALL of a domain's data wants domainReposForOp
-// instead; this one is for the paths that genuinely address a single repository.
+// domainRepoSource resolves the one repository for a domain and source, and
+// returns the settings with it so callers do not read them again. An operation
+// that has to reach all of a domain's data wants domainReposForOp instead.
 func (s *Service) domainRepoSource(domain, source string) (store.Settings, string, error) {
 	settings, err := s.store.GetSettings()
 	if err != nil {
@@ -19167,16 +18554,12 @@ func (s *Service) domainRepoSource(domain, source string) (store.Settings, strin
 	return settings, repo, err
 }
 
-// domainRunTargetID maps a domain to the runs.target_id used for PruneDomain
-// and CheckDomain's run records. Flash and config are singleton domains with
-// no per-item table, so their maintenance runs reuse the same reserved ids
-// their backup rows already use (store.FlashTargetID / store.ConfigTargetID).
-// Containers/vms/files have no single target to attribute a whole-repo
-// prune/verify to, so the domain name itself is used as a literal target_id.
-// This is safe even though it is never a real hex/UUID target id: every query
-// that derives a domain FROM target_id (LastSuccessful*, RunCounts, the everyN
-// due-gate) filters `kind = 'backup'` first, so a 'prune'/'verify' row can
-// never be picked up there and pollute another domain's numbers.
+// domainRunTargetID maps a domain to the runs.target_id of its maintenance
+// runs. Flash and config reuse the reserved ids of their backup rows. The other
+// domains have no single target, so the domain name itself is the target_id.
+// That is safe although it is no real target id, because every query that
+// derives a domain from target_id (LastSuccessful*, RunCounts, the everyN gate)
+// filters on kind = 'backup' first.
 func domainRunTargetID(domain string) string {
 	switch domain {
 	case "flash":
@@ -19188,13 +18571,11 @@ func domainRunTargetID(domain string) string {
 	}
 }
 
-// recordDomainRun persists an ALREADY-COMPLETED domain-scoped check (restore
-// drill / tamper test) as a runs row on the reserved domain target id, so it
-// shows up in the dashboard Activity Log/Run History like prune/verify runs do.
-// The operation has finished by the time this is called, so the row is opened
-// and closed back-to-back (its own history table carries the full timing).
-// detail is bounded to the same cap as truncateRunErr. Best-effort: a store
-// error is logged and never fails the check that already ran.
+// recordDomainRun records a finished domain check, such as a drill or a tamper
+// test, as a runs row on the domain's target id, so it shows in the activity
+// log and run history like prune and verify do. The row opens and closes at
+// once, since the check's own table keeps its timing. A store error is only
+// logged and never fails the check that already ran.
 func (s *Service) recordDomainRun(domain, kind string, ok bool, detail string) {
 	s.recordDomainRunOf(domain, kind, ok, detail, "", "")
 }
@@ -19280,20 +18661,15 @@ func (s *Service) remoteRepoAbsent(ctx context.Context, repo string, mode restic
 	return restic.IsRemoteRepo(repo) && isRepoDefinitelyAbsent(s.engine.RepoOpensErr(ctx, repo, mode))
 }
 
-// reposThatExist narrows a domain's repositories (domainReposForOp) to the ones
-// that are actually there, and fails with the caller's "not yet" sentence only
-// when NONE of them is.
+// reposThatExist narrows a domain's repositories to the ones that are there,
+// and fails with the caller's notYet sentence only when none of them is.
 //
-// Before named repositories (#204) a domain had exactly one repository, so "the
-// repository is missing" and "there is nothing to work on" were the same
-// sentence. They are not any more: a domain whose items all sit on named
-// repositories may have no domain repository on disk at all, and refusing the
-// whole operation over that would leave those repositories unverified,
-// unpruned and locked.
-// A repository that is missing while OTHERS are present is reported as a skip,
-// for the same reason a switched-off one is: "the share was not mounted when the
-// nightly verify ran" and "this repository was never created" are different
-// facts, and only the second one is harmless.
+// A missing domain repository does not mean there is nothing to work on: a
+// domain whose items all sit on named repositories may have none on disk, and
+// refusing the whole operation would leave those repositories unverified,
+// unpruned and locked. A missing repository that held backups before is
+// reported as a skip, like a switched-off one, because "the share was not
+// mounted when the nightly verify ran" is a fact somebody needs to hear.
 //
 // A remote repository has no marker to stat, so restic is asked: an own folder
 // moved to a bucket before its section ever wrote there holds nothing yet, and
@@ -19311,21 +18687,19 @@ func (s *Service) reposThatExist(ctx context.Context, settings store.Settings, d
 			if first == nil {
 				first = err
 			}
-			// NEVER CREATED is silent; WAS THERE AND IS GONE is reported, and so is
-			// DON'T KNOW.
+			// A repository that was never created is passed over in silence. One that
+			// was there and is gone is reported, and so is one whose history cannot
+			// be read.
 			//
-			// Treating "never created" as a skip made four nightly operations fail
-			// forever on an ordinary install: point one container at a named
-			// repository before the domain has ever been backed up, and the domain's
-			// own repository is permanently "not present". Verify, prune, unlock and
-			// the drill then reported an incomplete pass every night, over
-			// repositories that were all fine. An empty folder holds no backups, so
-			// nothing is missing and nobody needs telling.
+			// A never-created repository is common: point one container at a named
+			// repository before its domain was ever backed up, and the domain's own
+			// repository stays absent for good. Reporting it would mark verify,
+			// prune, unlock and the drill incomplete every night over repositories
+			// that are all fine.
 			//
-			// An UNKNOWN answer goes to the reported side, matching the other two
-			// unknown rules in this file (an unreadable in-use count counts as in
-			// use; an unreadable domain list counts as shared). Silence is the
-			// answer that loses information, so it is not the one an error gets.
+			// An unknown answer is reported, like the file's other unknown rules (an
+			// unreadable in-use count counts as in use, an unreadable domain list as
+			// shared), because silence is the answer that loses information.
 			switch s.recordedEstablishment(r.Loc) {
 			case repoWasEstablished:
 				skipped = append(skipped, repoSkip{Name: s.refName(r), Reason: "it was there before and is not reachable now", Unreachable: true})
@@ -19343,13 +18717,11 @@ func (s *Service) reposThatExist(ctx context.Context, settings store.Settings, d
 		}
 		// The skip list travels with the error: "nothing to verify yet" and "the
 		// one repository this domain has went away" are different messages, and
-		// only the second one asks somebody to act. Discarding it told an
-		// all-named domain that it had no backups at all.
+		// only the second asks somebody to act.
 		//
-		// nothingCoveredError, not skippedError: nothing was covered here, and
-		// `notYet` is a whole sentence rather than a noun phrase, so the other
-		// template produced "no backups to verify yet covered only part of this
-		// domain: …" - in the case this reporting was built for.
+		// nothingCoveredError rather than skippedError, because nothing was covered
+		// and notYet is a whole sentence, which skippedError's template would turn
+		// into "no backups to verify yet covered only part of this domain".
 		if sErr := nothingCoveredError(skipped); sErr != nil {
 			return nil, skipped, sErr
 		}
@@ -19359,7 +18731,7 @@ func (s *Service) reposThatExist(ctx context.Context, settings store.Settings, d
 }
 
 // shortRepoName names a repository in a message without printing a full host
-// path: the LAST segment, or the remote's scheme, is what a reader recognises,
+// path: the last segment, or the remote's scheme, is what a reader recognises,
 // and the error scrubber would redact the whole path anyway.
 func shortRepoName(repo string) string {
 	if restic.IsRemoteRepo(repo) {
@@ -19415,52 +18787,39 @@ func (s *Service) unlockStale(ctx context.Context, repo string, mode restic.Mode
 	}
 }
 
-// listSnapshots lists snapshots, self-healing a stale-lock conflict: on a lock
-// error it clears stale locks and retries once. This fixes "Failed to load
-// backups" when an interrupted run left a lock behind.
+// listSnapshots lists snapshots and, on a lock error, clears stale locks and
+// tries once more, so a lock left by an interrupted run does not keep the
+// backups list from loading.
 //
-// THE SELF-HEAL IS SKIPPED FOR A READ-ONLY CALLER, and that is not a detail.
-// `restic unlock` WRITES: it deletes lock files in the repository. Mode.NoLock
-// is how a caller declares "I never write to this repository", and the two
-// surfaces that set it mean it about somebody ELSE's repository - the foreign
-// restore session and the receiver dashboard, both of which say so in their own
-// words on screen. Retrying through an unlock would break that promise at the
-// one moment it matters, against a box whose owner never agreed to it, and it
-// would do so only occasionally, which is how it stayed invisible: a lock error
-// is rare, and the repair looks like the read succeeding.
-//
-// A lock error on a foreign repository is also not ours to repair. It usually
-// means the far instance is running a backup right now, and the honest answer
-// is to report that rather than to clear the marker it set.
+// A read-only caller gets no retry, because `restic unlock` writes: it deletes
+// lock files in the repository. Mode.NoLock is how a caller says it never
+// writes to a repository, and the two that set it, the foreign restore session
+// and the receiver dashboard, promise that on screen about somebody else's
+// repository. An unlock there would break that promise against a box whose
+// owner never agreed to it, and lock errors are rare enough that nobody would
+// notice. A lock on a foreign repository usually means the far instance is
+// running a backup, which is better reported than cleared.
 func (s *Service) listSnapshots(ctx context.Context, repo string, mode restic.Mode) ([]restic.Snapshot, error) {
 	snaps, err := s.engine.Snapshots(ctx, repo, mode)
 	if isLockErr(err) && !mode.NoLock {
 		s.unlockStale(ctx, repo, mode)
 		snaps, err = s.engine.Snapshots(ctx, repo, mode)
 	}
-	// A REMOTE off-site repo that has not been replicated/initialised yet has no
-	// snapshots — restic reports "repository does not exist", which must read as
-	// "no backups yet", not a fatal (issue #117). Local repos are already
-	// short-circuited upstream by localRepoMissing, so this only affects remotes;
-	// genuine auth/connectivity errors do NOT match isRepoUninitialized and still
-	// propagate.
+	// A remote off-site repo that was never copied to answers "repository does
+	// not exist", which means no backups yet. Local repos are caught earlier by
+	// localRepoMissing, and auth or connection errors do not match
+	// isRepoUninitialized, so they still come through.
 	if err != nil && restic.IsRemoteRepo(repo) && isRepoUninitialized(err) {
 		return nil, nil
 	}
 	return snaps, err
 }
 
-// lsSelfHeal lists a snapshot's files (restic ls), self-healing a stale-lock
-// conflict exactly like listSnapshots: on a lock error it clears stale locks
-// and retries once. `ls` only takes a SHARED lock, but a stale EXCLUSIVE lock
-// left behind by an interrupted write elsewhere in the repo (an off-site
-// replication or check that didn't finish cleanly, a killed backup, …) blocks
-// it all the same — restic itself never notices staleness on its own, and
-// nothing else touches this repo until the next scheduled backup runs its own
-// unlockStale as a side effect (see #29). Until then, every "Select files"
-// attempt failed with a bare "Failed to load files" (#129) even though the
-// backups list right above it kept working fine, because THAT already had
-// this self-heal and this sibling call never got it.
+// lsSelfHeal lists a snapshot's files with restic ls and, like listSnapshots,
+// clears stale locks and tries once more on a lock error. ls takes only a
+// shared lock, but a stale exclusive one from an interrupted copy, check or
+// backup blocks it all the same, and nothing clears that before the next backup
+// runs unlockStale.
 func (s *Service) lsSelfHeal(ctx context.Context, repo, snapshotID string, mode restic.Mode) ([]restic.FileEntry, error) {
 	entries, err := s.engine.Ls(ctx, repo, snapshotID, mode)
 	if isLockErr(err) {
@@ -19474,16 +18833,16 @@ func (s *Service) lsSelfHeal(ctx context.Context, repo, snapshotID string, mode 
 // a node in the snapshot's tree. One `restic ls` for the whole set.
 //
 // It exists for mapRestorePaths' pass 2, which produces a selector out of a
-// stored path whose ANCESTOR was recorded. An ancestor proves the path lies
+// stored path whose ancestor was recorded. An ancestor proves the path lies
 // under a backed-up root and nothing more: a --exclude at backup time (derived
 // from the selection's own exclusion branches) leaves a hole in that root, and a
 // folder created after the snapshot was taken was never in it at all. Handing
 // restic such a selector fails the restore, and on the container route that
 // failure lands after the container has been stopped and removed.
 //
-// Called ONLY when pass 2 actually narrowed something, which is the uncommon
-// case: a selection that still matches the chosen snapshot resolves entirely in
-// pass 1 and never reaches here. That keeps a full listing off the normal path.
+// Called only when pass 2 narrowed something, which is the uncommon case: a
+// selection that still matches the chosen snapshot resolves entirely in pass 1
+// and never reaches here. That keeps a full listing off the normal path.
 func (s *Service) pathsPresentInSnapshot(ctx context.Context, repo, snapshotID string, mode restic.Mode, candidates []string) (map[string]bool, error) {
 	present := make(map[string]bool, len(candidates))
 	if len(candidates) == 0 {
@@ -19518,24 +18877,17 @@ func (s *Service) pathsPresentInSnapshot(ctx context.Context, repo, snapshotID s
 // domain lock keeps this install's own runs out, but another install may write
 // to the same repository.
 //
-// EVERY repository this domain's items write to (#204). The button exists for
-// the case where something is stuck, and a lock left on an item's named
-// repository is exactly as stuck as one on the domain's own; unlocking only the
-// latter would report success and change nothing. Every repository is attempted
-// even if one fails, so a single unreachable location cannot leave the others
-// locked; the first failure is what the caller hears about.
+// It covers every repository the domain's items write to, since a lock on an
+// item's named repository is as stuck as one on the domain's own. Every
+// repository is tried even when one fails, so one unreachable location cannot
+// leave the others locked, and the first failure is what the caller hears.
 //
-// The skip list is RETURNED, not only folded into the error. A shared repository
-// can only get the stale-lock clear, which is a deliberate, permanent and
-// correct limitation - a Note, in repoSkip's terms, so it must not stamp the run
-// red - but the operator still has to be told, because the one repository they
-// pressed the button for may be exactly the one that kept its lock. Without a
-// return the Note had no channel left at all and the button came back green
-// having changed nothing.
-//
-// Rendered lines rather than the skips themselves: what the caller does with
-// this is show it, the same lines the three discovery endpoints already send,
-// and a repoSkip is this package's own bookkeeping.
+// The skips come back as rendered lines as well as in the error. A shared
+// repository only gets the stale-lock clear, which in repoSkip's terms is a
+// Note, so it must not turn the run red, but the operator still has to hear
+// about it: the repository they pressed the button for may be the one that kept
+// its lock. The lines match what the discovery endpoints send, since a repoSkip
+// is this package's own bookkeeping.
 func (s *Service) UnlockDomain(ctx context.Context, domain, source string) ([]string, error) {
 	settings, repos, skipped, err := s.domainReposForOp(domain, source)
 	if err != nil {
@@ -19564,12 +18916,11 @@ func (s *Service) UnlockDomain(ctx context.Context, domain, source string) ([]st
 		rMode := s.repoModeFor(settings, domain, source, r.Loc)
 		if s.repoSharedWithAnotherDomain(settings, domain, r) {
 			log.Printf("api: unlock %s: %s is shared with another domain; clearing only stale locks there", domain, s.refName(r)) //nolint:gosec // G706: domain is a fixed literal, the name is the row's own
-			// Reported, not silently downgraded. A stale clear keeps a lock that
-			// still looks refreshed, and a lock left by a previous container
-			// incarnation looks that way until it is old enough - so the button that
-			// exists for exactly that case can come back green having changed
-			// nothing. So the answer names the repository that got the weaker
-			// treatment, and why.
+			// Reported rather than quietly downgraded. A stale clear keeps a lock
+			// that still looks refreshed, and one left by an earlier container looks
+			// that way until it is old enough, so the button could come back green
+			// having changed nothing. The answer names the repository that got the
+			// weaker treatment, and why.
 			if uErr := s.engine.Unlock(ctx, r.Loc, false, rMode); uErr != nil && firstErr == nil {
 				firstErr = fmt.Errorf("clearing stale locks on %s: %w", s.refName(r), uErr)
 			}
@@ -19603,15 +18954,15 @@ func (s *Service) PruneDomain(ctx context.Context, domain, source string) ([]str
 const noBackupsToPrune = "no backups to prune yet"
 
 // PruneAfterBulk runs one local prune for a domain after a scheduled multi-item
-// run, whose items forgot their old snapshots without --prune (#95), so space
-// is reclaimed once per run. It records a prune run like a manual prune does,
-// and waits for the domain like the off-site copy after it: whatever took the
+// run, whose items forgot their old snapshots without --prune, so space is
+// reclaimed once per run. It records a prune run like a manual prune does, and
+// waits for the domain like the off-site copy after it: whatever took the
 // domain in the gap after the last item, the space still has to come back.
 // Off-site retention stays in copyToOffsite. It does nothing when no repository
 // of the domain ages by a keep-policy (its own, a named one, or a direct
 // repository under its target's rules), and failures are logged only. While the
-// section's own folder is off its items write straight to its targets, so those
-// are what the round forgot at and what gets pruned.
+// section's own folder is off, its items write straight to its targets, so
+// those are what the round forgot at and what gets pruned.
 func (s *Service) PruneAfterBulk(ctx context.Context, domain string) {
 	settings, err := s.store.GetSettings()
 	if err != nil {
@@ -19656,10 +19007,9 @@ func (s *Service) pruneSectionTargetsAfterBulk(ctx context.Context, settings sto
 // forgets already ran, and waits for the domain. A pick narrows the pass to
 // the repositories it takes, nil takes every one of the source.
 func (s *Service) pruneDomain(ctx context.Context, domain, source string, pick repoPick, afterBulk bool) (paused []string, err error) {
-	// EVERY repository this domain's items write to (#204). Prune is what turns a
-	// forgotten snapshot back into free space, so pruning only the domain
-	// repository means the space retention freed on a named one is never
-	// reclaimed - and nothing says so.
+	// Every repository the domain's items write to. Prune turns forgotten
+	// snapshots into free space, and pruning only the domain repository would
+	// leave the space retention freed on a named one unclaimed, without a word.
 	settings, repos, skipped, err := s.domainReposForOp(domain, source)
 	if err != nil {
 		return nil, err
@@ -19669,20 +19019,18 @@ func (s *Service) pruneDomain(ctx context.Context, domain, source string, pick r
 			return nil, errors.New(noBackupsToPrune)
 		}
 	}
-	// An immutable repo is never pruned from this box (append-only is the point),
-	// and that is now a decision PER repository rather than for the domain:
-	// - off-site: the flag of the target the source names.
-	// - issue #152: the same refusal when the "local" source IS a remote primary
-	//   flagged append-only in its saved safety settings. There is no separate
-	//   off-site copy in that shape, so refusing is the only thing standing
-	//   between an on-box credential and deleting the sole backup. A named
-	//   repository carries its own flag, so one append-only archive among an
-	//   item's repositories is skipped instead of blocking the whole domain.
+	// An append-only repository is never pruned from this box, and that is
+	// decided per repository. Off site it is the flag of the target the source
+	// names. A "local" source that is a remote primary flagged append-only in its
+	// safety settings is refused too: with no separate off-site copy, the refusal
+	// is all that stands between an on-box credential and the only backup. A
+	// named repository carries its own flag, so one append-only archive among an
+	// item's repositories is skipped instead of blocking the whole domain.
 	prunable := make([]domainRepoRef, 0, len(repos))
-	// …and WHY each one was left out, so the refusal below can name the card the
-	// toggle lives on. With a mixed set the first reason is the one reported: a
-	// sentence per repository would be worse than one that names a place to go,
-	// and the operator who clears that one comes straight back here for the next.
+	// refusal keeps why a repository was left out, so the error below can name
+	// the card the toggle lives on. With a mixed set the first reason is
+	// reported: one sentence that names a place to go beats one per repository,
+	// and the operator who clears it comes straight back for the next.
 	refusal := error(nil)
 	for _, r := range repos {
 		if isOffsiteSource(source) {
@@ -19716,7 +19064,7 @@ func (s *Service) pruneDomain(ctx context.Context, domain, source string, pick r
 			refusal = errOffsiteAppendOnly
 		}
 		// The skip list travels with this refusal too. Without it an operator whose
-		// repositories are all append-only AND one of which was switched off or
+		// repositories are all append-only and one of which was switched off or
 		// unresolvable hears only "append-only", and never that a repository was
 		// not considered at all.
 		if sErr := skippedError("this prune", skipped); sErr != nil {
@@ -19778,23 +19126,16 @@ func (s *Service) pruneDomain(ctx context.Context, domain, source string, pick r
 		}
 	}()
 
-	// Clear any stale lock left by a previously interrupted run so it can't block
-	// this prune — a manual prune (and forget --prune) takes restic's exclusive
-	// lock, and an interrupted backup/prune leaves one behind. BombVault is the
-	// sole writer, so an existing lock is always stale. Every other repo-mutating
-	// path (backups, DeleteSnapshot) does this; PruneDomain was missing it, which
-	// made a manual Prune fail with "repository is already locked".
+	// Stale locks go first, because prune and forget --prune take restic's
+	// exclusive lock and an interrupted backup or prune leaves one behind.
 	//
-	// When a retention policy is configured, Prune APPLIES it (forget --keep-*
-	// --prune): it collapses snapshots per the policy AND reclaims space — i.e. an
-	// "apply retention now", which is what users expect from a manual prune.
-	// Without a policy it stays a plain space-reclaim; running forget with no
-	// keep-flags would delete every snapshot, so that path is guarded by p.Any().
-	// The policy is per-source: pruning the off-site repo uses the off-site policy
-	// (not the local one), so an archive off-site isn't trimmed to the local rules.
-	// The batched post-bulk pass skips this: its per-item
-	// forgets already ran inline, so re-running them would only cost 44 more
-	// exclusive-lock round-trips for nothing.
+	// With a retention policy configured a prune applies it (forget --keep-*
+	// --prune), which is what a user expects from a manual prune: snapshots
+	// collapse per the policy and the space comes back. Without a policy it only
+	// reclaims space, because forget with no keep flags would delete every
+	// snapshot. Off site the off-site policy applies, so an archive there is not
+	// trimmed to the local rules. The pass after a bulk run skips the forget,
+	// since the items' own forgets already ran.
 	for _, r := range repos {
 		rMode := s.repoModeFor(settings, domain, source, r.Loc)
 		s.unlockStale(ctx, r.Loc, rMode)
@@ -19811,10 +19152,10 @@ func (s *Service) pruneDomain(ctx context.Context, domain, source string, pick r
 			}
 		}
 		if policy.Any() {
-			// Per-identity: a tag-scoped, ungrouped forget per item of this
-			// domain and one prune, which also drains the frozen path-groups a
-			// grouped forget leaves behind (issue #91). Another domain's items in a shared
-			// repository age by that domain's rules, on its own prune.
+			// One tag-scoped, ungrouped forget per item of this domain and one prune,
+			// which also drains the frozen path groups a grouped forget leaves
+			// behind. Another domain's items in a shared repository age by that
+			// domain's rules, on its own prune.
 			var repoPaused []string
 			repoPaused, err = s.applyRetentionPerIdentity(ctx, r.Loc, domain, policy, rMode, spared...)
 			paused = append(paused, repoPaused...)
@@ -19864,11 +19205,10 @@ func (s *Service) DeleteSnapshot(ctx context.Context, domain, snapshotID, source
 	if !backup.ValidSnapshotID(snapshotID) {
 		return backup.ErrInvalidSnapshotID
 	}
-	// The snapshot is deleted from the repository it is IN, which since named
-	// repositories (#204) need not be the domain's own. The id comes from a list
-	// the interface built out of every one of them, so resolving the domain
-	// repository alone answers "no matching ID" for a snapshot shown right beside
-	// the button - and the snapshot stays.
+	// The snapshot is deleted from the repository it is in, which need not be the
+	// domain's own. The list the id comes from covers every repository, so
+	// resolving the domain repository alone would answer "no matching ID" for a
+	// snapshot shown right beside the button.
 	settings, repos, skipped, err := s.domainReposForOp(domain, source)
 	if err != nil {
 		return err
@@ -19885,8 +19225,8 @@ func (s *Service) DeleteSnapshot(ctx context.Context, domain, snapshotID, source
 	defer unlock()
 	repo, mode, err := s.repoHoldingSnapshot(ctx, settings, domain, source, repos, snapshotID)
 	if err != nil {
-		// A snapshot that was not found while part of the domain was unreachable is
-		// "I could not look everywhere", not "it is not there" - and the difference
+		// Not found while part of the domain was unreachable means "I could not
+		// look everywhere" rather than "it is not there", and the difference
 		// decides whether somebody goes looking for it by hand.
 		if sErr := skippedError("this delete", skipped); sErr != nil {
 			return fmt.Errorf("%w; %w", err, sErr)
@@ -19907,10 +19247,9 @@ func (s *Service) DeleteSnapshot(ctx context.Context, domain, snapshotID, source
 			return errAppendOnlyOffsiteTarget
 		}
 	}
-	// Issue #152: the SAME refusal applies when the "local" source IS actually a
-	// remote primary flagged append-only in its saved safety settings (same gate
-	// as pruneDomain) — there is no separate off-site copy in that shape, so
-	// refusing here is the only thing standing between an on-box credential and
+	// A "local" source that is a remote primary flagged append-only in its safety
+	// settings is refused as well, as in pruneDomain: with no separate off-site
+	// copy, the refusal is all that stands between an on-box credential and
 	// deleting backup history.
 	if f := s.primaryAppendOnly(domain, repo); !isOffsiteSource(source) && f != appendOnlyNone {
 		return appendOnlyRefusal(f)
@@ -19920,25 +19259,24 @@ func (s *Service) DeleteSnapshot(ctx context.Context, domain, snapshotID, source
 	})
 }
 
-// repoHoldingSnapshot finds which of a domain's repositories a snapshot id lives
-// in, and returns it with the mode that repository needs.
+// repoHoldingSnapshot finds which of a domain's repositories a snapshot id
+// lives in, and returns it with the mode that repository needs.
 //
-// A short id is matched by PREFIX, because that is how restic itself prints ids
-// and therefore what the interface passes back. A repository that cannot be
-// listed is skipped rather than failing the search: one unreachable location
-// must not stop a deletion from a reachable one.
+// A short id is matched by prefix, because that is how restic prints ids and so
+// what the interface passes back. A repository that cannot be listed is skipped
+// rather than failing the search, so one unreachable location does not stop a
+// deletion from a reachable one.
 //
-// EVERY repository is searched even after a hit, and an id that matches in TWO
-// of them is REFUSED rather than guessed. A short id is eight hex characters;
-// two repositories of one domain hold snapshots written by the same BombVault,
-// so a collision is likelier here than restic's own within-one-repository odds,
-// and the cost of guessing is deleting the wrong backup.
+// Every repository is searched even after a hit, and an id that matches in two
+// of them is refused rather than guessed. A short id is eight hex characters,
+// and two repositories of one domain hold snapshots from the same BombVault, so
+// a collision is likelier than within one repository, and a wrong guess deletes
+// the wrong backup.
 //
-// ONE repository short-circuits without listing. There is nothing to be
-// ambiguous with, restic's own "no matching ID" is the better message for an id
-// that is not there, and - the reason this matters - the caller's append-only
-// refusal must be reachable without first READING a repository that may be
-// remote, unreachable, or deliberately write-protected.
+// With one repository nothing is listed. There is nothing to be ambiguous with,
+// restic's "no matching ID" is the better message for an id that is not there,
+// and above all the caller's append-only refusal has to be reachable without
+// reading a repository that may be remote, unreachable or write-protected.
 func (s *Service) repoHoldingSnapshot(ctx context.Context, settings store.Settings, domain, source string, repos []domainRepoRef, snapshotID string) (string, restic.Mode, error) {
 	if len(repos) == 1 {
 		return repos[0].Loc, s.repoModeFor(settings, domain, source, repos[0].Loc), nil
@@ -19952,10 +19290,10 @@ func (s *Service) repoHoldingSnapshot(ctx context.Context, settings store.Settin
 		mode := s.repoModeFor(settings, domain, source, r.Loc)
 		snaps, err := s.listSnapshots(ctx, r.Loc, mode)
 		if err != nil {
-			// Remembered, not swallowed. A repository that could not be READ is not
-			// a repository that does not hold the snapshot, and answering "no
-			// repository of this domain holds it" for a share that is merely
-			// unmounted sends somebody looking for a backup that is right there.
+			// A repository that could not be read is not one without the snapshot,
+			// and answering "no repository of this domain holds it" for a share that
+			// is merely unmounted sends somebody looking for a backup that is right
+			// there.
 			unread = append(unread, repoSkip{Name: s.refName(r), Reason: scrubError(err), Unreachable: true})
 			continue
 		}
@@ -19985,9 +19323,7 @@ func (s *Service) repoHoldingSnapshot(ctx context.Context, settings store.Settin
 	}
 }
 
-// ---------------------------------------------------------------------------
-// Off-site (rclone) config
-// ---------------------------------------------------------------------------
+// Off-site rclone config.
 
 // rcloneConfPath is where the decrypted rclone config is written for restic→rclone.
 func (s *Service) rcloneConfPath() string { return filepath.Join(s.cfg.DataDir, "rclone.conf") }
@@ -20040,8 +19376,8 @@ func (s *Service) writeRcloneFile(encB64 string) error {
 	if err := os.WriteFile(p, plain, 0o600); err != nil {
 		return fmt.Errorf("write rclone conf: %w", err)
 	}
-	// Guarantee 0600 even if the file pre-existed with looser perms (WriteFile
-	// only applies the mode on creation) — it holds cleartext cloud credentials.
+	// WriteFile sets the mode only when it creates the file, and an older file
+	// with looser permissions would leave cleartext cloud credentials readable.
 	if err := os.Chmod(p, 0o600); err != nil {
 		return fmt.Errorf("chmod rclone conf: %w", err)
 	}
@@ -20081,8 +19417,8 @@ func (s *Service) storeRcloneConf(conf string) error {
 	return s.writeRcloneFile(stored)
 }
 
-// RcloneRemotes returns the configured rclone remote names (the [name] sections)
-// for display — never the secrets themselves.
+// RcloneRemotes returns the names of the configured rclone remotes (the [name]
+// sections) for display, without any of their secrets.
 func (s *Service) RcloneRemotes() ([]string, error) {
 	settings, err := s.store.GetSettings()
 	if err != nil {
@@ -20154,9 +19490,7 @@ func parseRcloneRemotes(conf string) []string {
 	return out
 }
 
-// ---------------------------------------------------------------------------
-// Notifications
-// ---------------------------------------------------------------------------
+// Notifications.
 
 // NotifyConfig returns the decrypted notification config, empty when none is
 // set. Its Unraid channels reach the host when it is Unraid and has SSH.
@@ -20250,9 +19584,7 @@ func (s *Service) sealNotifyConf(c notify.Config) (string, error) {
 	return base64.StdEncoding.EncodeToString(enc), nil
 }
 
-// ---------------------------------------------------------------------------
-// Cloud-backend credentials (S3 / restic-REST) for off-site repos
-// ---------------------------------------------------------------------------
+// Cloud backend credentials (S3 and the restic REST server) for off-site repos.
 
 // CloudCreds holds the backend credentials restic reads from the environment for
 // remote repositories. A saved sign-in carries them, sealed with the rest of
@@ -20264,11 +19596,11 @@ type CloudCreds struct {
 	S3Region     string `json:"s3Region"`
 	RESTUser     string `json:"restUser"`
 	RESTPassword string `json:"restPassword"`
-	// S3StorageClass is the S3 storage class for restic writes to a native s3:
-	// off-site backend (empty = the provider default). Unlike the credential
-	// fields it is NOT a secret (a class name), so handleGetCloud returns it. It
-	// is validated against restic.AllowedStorageClasses on save, so only a
-	// restore-readable tier is ever stored/emitted.
+	// S3StorageClass is the storage class of restic's writes to a native s3:
+	// off-site backend, empty for the provider's default. It is no secret, so
+	// handleGetCloud returns it, and saving checks it against
+	// restic.AllowedStorageClasses, so only a tier that can be restored from is
+	// ever stored.
 	S3StorageClass string `json:"s3StorageClass"`
 }
 
@@ -20662,10 +19994,9 @@ func (s *Service) editCloudCredSets(edit func([]CloudCredSet) []CloudCredSet) er
 
 // decodeCloudFor resolves the credentials an off-site target should use: the
 // default sign-in when credsRef is empty, or the saved sign-in it names. A
-// credsRef that no longer resolves falls back to the default rather than
-// failing the caller outright; restic then fails loudly on auth if that is
-// wrong for the target's endpoint, which is a clearer signal than an opaque
-// config error.
+// credsRef that does not resolve falls back to the default rather than failing
+// the caller outright. restic then fails loudly on auth if that is wrong for
+// the target's endpoint, a clearer signal than an opaque config error.
 func (s *Service) decodeCloudFor(settings store.Settings, credsRef string) (CloudCreds, error) {
 	if strings.TrimSpace(credsRef) == "" {
 		return s.decodeCloud(settings)
@@ -20693,15 +20024,13 @@ func (s *Service) savedSignIn(settings store.Settings, id string) (CloudCreds, e
 	return CloudCreds{}, errUnknownSignIn
 }
 
-// ---------------------------------------------------------------------------
-// Encryption-key recovery kit (disaster recovery without a running BombVault)
-// ---------------------------------------------------------------------------
+// The encryption-key recovery kit, for disaster recovery without a running
+// BombVault.
 
 // namedRepoItemNames lists the containers, VMs, folder sets and ZFS items
-// pointed at one named repository (#204), as a single comma-separated line for
-// the recovery kit. Built from the item lists rather than a new store query, and
-// tolerant of a read failure: the location is the part that must not be lost,
-// the inventory is the help.
+// pointed at one named repository, as one comma-separated line for the recovery
+// kit. A failed read leaves items out: the location is the part that must not
+// be lost, and the inventory only helps.
 func (s *Service) namedRepoItemNames(id string) string {
 	var out []string
 	if tgs, err := s.store.ListTargets(); err == nil {
@@ -20765,17 +20094,17 @@ func (s *Service) savedSignInsInKit(settings store.Settings) []kitSignIn {
 	return out
 }
 
-// RecoveryKit builds the plain-text/markdown recovery document the authenticated
-// owner downloads to survive a loss of BombVault itself. With encryption ON it
-// contains the master APP_KEY and the SAME APP_KEY-derived restic repository
-// password the engine uses (restickey.Derive), the per-domain repo locations, and
-// step-by-step manual `restic restore` instructions that need no BombVault
-// container. With encryption OFF the repos use `--insecure-no-password`, so the
-// kit's value is mainly the repo locations + the instructions.
+// RecoveryKit builds the Markdown recovery document the owner downloads to
+// survive the loss of BombVault itself. With encryption on it holds the master
+// APP_KEY and the restic password the engine derives from it
+// (restickey.Derive), the repo locations of each domain, and step-by-step
+// `restic restore` instructions that need no BombVault container. With
+// encryption off the repos use --insecure-no-password, so the kit is mainly the
+// locations and the instructions.
 //
-// The document contains the master key, so it must never be logged and must be
-// stored offline by the user (the handler streams it as an attachment only to the
-// session-authenticated owner).
+// The document holds the master key, so it is never logged and the user has to
+// keep it offline. The handler streams it as an attachment to the signed-in
+// owner only.
 func (s *Service) RecoveryKit() (string, error) {
 	settings, err := s.store.GetSettings()
 	if err != nil {
@@ -20893,14 +20222,13 @@ func (s *Service) RecoveryKit() (string, error) {
 	w("NOT itself a repository, and the off-site repo only has snapshots once off-site\n")
 	w("replication has actually run. Add each domain repo on its own.\n\n")
 
-	// Named repositories (#204): the locations individual containers, VMs and
-	// folder sets were pointed at instead of their domain's own. Without this
-	// section they are the one thing in BombVault that a lost /config makes
-	// UNFINDABLE: the data is sitting there intact, and nothing left on the box
-	// says where "there" is. The domain repositories above are in settings the
-	// user configured and can re-derive; a named repository's location existed
-	// only in the database. Each line names the items that were pointed at it, so
-	// the kit answers both "where is it" and "what is in there".
+	// Named repositories: the locations that single containers, VMs and folder
+	// sets were pointed at instead of their domain's own. A lost /config makes
+	// them unfindable: the data sits there intact, and nothing left on the box
+	// says where. The domain repositories above come from settings the user can
+	// set up again, but a named repository's location lives only in the database.
+	// Each line names the items pointed at it, so the kit answers both "where is
+	// it" and "what is in there".
 	if named, nErr := s.store.ListNamedRepos(); nErr == nil && len(named) > 0 {
 		w("## Named repositories (per-item)\n\n")
 		w("These repositories hold the backups of individual containers, VMs, folder\n")
@@ -20943,12 +20271,12 @@ func (s *Service) RecoveryKit() (string, error) {
 	s.sharedKitSection(w, settings, key)
 	s.nodesKitSection(w)
 
-	// BombVault's own settings backup (the "config" self-backup domain). This repo is
-	// the single bootstrap seed a rebuilt box needs: restore it FIRST to bring
-	// BombVault's own configuration back, then the data domains above follow. It uses
-	// the SAME APP_KEY-derived restic password already documented above, so no new
-	// secret appears here. A resolution failure leaves the local line blank rather
-	// than failing the kit; the off-site line prints only when one is configured.
+	// BombVault's own settings backup, the config domain, is the seed a rebuilt
+	// box starts from: restore it first to bring BombVault's configuration back,
+	// then the data domains above. It uses the restic password documented above,
+	// so no new secret appears here. A failed resolve leaves the local line blank
+	// rather than failing the kit, and the off-site line prints only when one is
+	// configured.
 	w("## BombVault settings backup (config domain)\n\n")
 	w("This repository holds BombVault's OWN settings. On a rebuilt box, restore it\n")
 	w("FIRST to bring BombVault's configuration back, then use the data repositories\n")
@@ -20974,12 +20302,12 @@ func (s *Service) RecoveryKit() (string, error) {
 		w("Settings, Integrations, MCP server afterwards.\n\n")
 	}
 
-	// Off-site/cloud credentials — the stored rest-server / S3 keys and rclone
-	// config a user needs to reach a remote repository after losing BombVault.
-	// These are secrets too, covered by the master-secret WARNING above; like the
-	// APP_KEY they go ONLY into this downloaded kit and are never logged. Only the
-	// fields that are actually set are printed (mirrors cloudEnv), so the section
-	// never shows an empty label.
+	// Off-site credentials: the stored REST server and S3 keys and the rclone
+	// config needed to reach a remote repository after BombVault is lost. They
+	// are secrets too, covered by the warning above, and like the APP_KEY they go
+	// into this downloaded kit only and are never logged. Only the fields that
+	// are set are printed, as in cloudEnv, so the section never shows an empty
+	// label.
 	creds, _ := s.decodeCloud(settings)
 	rcloneConf, _ := s.currentRcloneConf()
 	hasREST := creds.RESTUser != "" || creds.RESTPassword != ""
@@ -21287,17 +20615,16 @@ func (s *Service) originSentence(o RunOrigin) string {
 	return fmt.Sprintf("Started through %s with the %s %q.", channel, noun, key.Label)
 }
 
-// statusSkipped marks a run BombVault intentionally did NOT perform because the
-// target's container no longer exists on the host (#57). runs.status is free-text,
-// so this needs no schema migration (cf. the orchestrator's "cancelled" status).
+// statusSkipped marks a run BombVault left out because the target's container
+// is gone from the host. runs.status is free text, so it needs no migration,
+// like the orchestrator's "cancelled".
 const statusSkipped = "skipped"
 
-// recordAndNotifyContainerSkip handles a scheduled target whose container is gone
-// (#57): it records a "skipped" run so the dashboard reflects it — and agrees with
-// the green aggregate Healthchecks ping instead of showing nothing — and warns the
-// user, debounced to the FIRST miss so a permanently-removed container doesn't spam
-// a notification every night. The warning never pings Healthchecks (a skip is not a
-// backup failure), so it can never turn a green monitor red.
+// recordAndNotifyContainerSkip handles a scheduled target whose container is
+// gone. It records a skipped run, so the dashboard shows it and agrees with the
+// green aggregate Healthchecks ping, and warns the user on the first miss only,
+// so a container removed for good does not send a message every night. A skip
+// is no backup failure, so the warning never pings Healthchecks.
 func (s *Service) recordAndNotifyContainerSkip(ctx context.Context, name string) {
 	tg, err := s.store.GetTargetByContainer(name)
 	if err != nil {
@@ -21320,36 +20647,31 @@ func (s *Service) recordAndNotifyContainerSkip(ctx context.Context, name string)
 		return
 	}
 	c, err := s.NotifyConfig()
-	// Honour the notify policy on BOTH channels (message + Unraid): when muted
-	// the skipped run row and the dashboard chip already surface it,
-	// so no push should fire — otherwise a benign skip would be noisier than a real
-	// backup failure (which notifyBackup stays silent about under the same policy).
+	// The notify policy holds for messages and Unraid alike. When muted, the run
+	// row and the dashboard chip show the skip, and a push would make a harmless
+	// skip noisier than a real failure, which notifyBackup keeps quiet about too.
 	if err != nil || !c.Active() {
 		return
 	}
-	// #111: the old wording ("…is still a scheduled backup target. It was skipped…")
-	// read as "BombVault is still trying to back it up". Say the opposite loudly:
-	// nothing is backed up anymore, the existing backups stay restorable, and how
-	// to stop the reminder.
+	// Anything softer than this reads as if BombVault were still trying to back
+	// the container up.
 	msg := fmt.Sprintf("Container %q was removed from this host. BombVault is not backing it up anymore; the scheduled backup now skips it. Its existing backups are kept and remain restorable. To stop this reminder, exclude the container from the backup schedule or delete its backups in BombVault.", name)
-	// Suppress the per-call Healthchecks ping unconditionally: a skip must never flip
-	// the monitor to fail, and the scheduled run's aggregate ping already speaks for
-	// the domain. Base the ctx on Background (not the scheduled ctx) so the message is
-	// NOT swept up by scheduled-summary suppression — a "target no longer exists"
-	// warning must reach the user even in summary mode (like the update notice).
+	// No Healthchecks ping: a skip must not turn the monitor red, and the
+	// scheduled run's aggregate ping speaks for the domain. The context starts
+	// from Background rather than the scheduled one, so summary mode does not
+	// swallow the warning, as with the update notice.
 	notify.Send(notify.WithHealthchecksSuppressed(context.Background()), c, "containers",
 		notify.Event{Title: "BombVault: backup target skipped", Message: msg})
 }
 
 // recordPreflightFailure records a failed backup run for an entry that failed
-// before the orchestrator could take over run bookkeeping, at one of the
-// pre-flight early returns (settings, repo path, EnsureRepo, inspect, upsert).
-// Without it a domain-wide fault that trips those for every entry leaves no red
-// anywhere (#64), and the card that started a single backup waits for a run that
-// never comes (#251). Best-effort: a bookkeeping error is logged, never returned,
-// since the caller is already returning the real one. An entry with no target row
-// yet has nothing to key a run to, so there the reason is only logged, and the
-// scheduled summary still names it from the returned error.
+// at one of the pre-flight returns (settings, repo path, EnsureRepo, inspect,
+// upsert), before the orchestrator keeps the run's books. Without it a fault
+// that trips every entry of a domain leaves no red anywhere, and the card that
+// started a single backup waits for a run that never comes. A bookkeeping error
+// is only logged, since the caller is already returning the real one. An entry
+// with no target row has nothing to key a run to, so its reason is only logged,
+// and the scheduled summary still names it from the returned error.
 func (s *Service) recordPreflightFailure(ctx context.Context, kind, name, targetID string, cause error) {
 	if targetID == "" {
 		log.Printf("api: %s: %q failed before a run could be recorded (no target row yet): %v", kind, name, cause) //nolint:gosec // G706: kind is a fixed literal, name is %q-quoted
@@ -21385,12 +20707,12 @@ func (s *Service) notifyBackupStart(ctx context.Context, domain string) {
 	notify.SendStart(ctx, c, domain)
 }
 
-// ScheduledHealthchecksStart pings the domain's Healthchecks check /start once at the
-// beginning of a SCHEDULED per-domain run (containers/VMs). The scheduler runs each
-// item with its own per-item /start suppressed (see main.go), so this single ping
-// represents the whole domain job instead of one ping per container/VM (#49). It is
-// best-effort and a no-op when the domain has no check configured or notifications are
-// off. domain is the scheduler's spelling ("containers"|"vms"); notify normalises it.
+// ScheduledHealthchecksStart pings the domain's Healthchecks /start once at the
+// beginning of a scheduled run of containers or VMs. The scheduler suppresses
+// each item's own /start (see main.go), so this one ping stands for the whole
+// domain job. It is best effort and does nothing when the domain has no check
+// or notifications are off. domain is the scheduler's spelling, "containers" or
+// "vms", which notify normalises.
 func (s *Service) ScheduledHealthchecksStart(ctx context.Context, domain string) {
 	c, err := s.NotifyConfig()
 	if err != nil {
@@ -21399,12 +20721,11 @@ func (s *Service) ScheduledHealthchecksStart(ctx context.Context, domain string)
 	notify.PingDomainStart(ctx, c, domain)
 }
 
-// ScheduledHealthchecksResult pings the domain's Healthchecks check once at the end of
-// a SCHEDULED per-domain run: success when every item succeeded (failed == 0), else
-// /fail with a short aggregate summary ("N of M items failed"). It is the aggregate
-// counterpart to the per-item success/fail ping, which the run suppresses, so the check
-// reflects the whole domain job (#49). Best-effort; a no-op when the domain has no
-// check configured or notifications are off.
+// ScheduledHealthchecksResult pings the domain's Healthchecks check once at the
+// end of a scheduled run: success when no item failed, else /fail with a short
+// summary ("N of M items failed"). It stands in for the per-item pings the run
+// suppresses, so the check reflects the whole domain job. Best effort, and a
+// no-op when the domain has no check or notifications are off.
 func (s *Service) ScheduledHealthchecksResult(ctx context.Context, domain string, attempted, failed int) {
 	c, err := s.NotifyConfig()
 	if err != nil {
@@ -21435,10 +20756,9 @@ func (s *Service) ScheduledNotifyResult(ctx context.Context, domain string, atte
 		return
 	}
 	ok := failed == 0
-	// "no failures" rather than "all succeeded": attempted counts every scheduled item
-	// including any that were SKIPPED because their container is gone (#57) — a skip is
-	// not a failure, but it isn't a success either, so don't overstate it. The skipped
-	// target still gets its own per-item warning (recordAndNotifyContainerSkip).
+	// "No failures" rather than "all succeeded": attempted also counts items
+	// skipped because their container is gone, and a skip is no success either.
+	// Each skipped target gets its own warning from recordAndNotifyContainerSkip.
 	var summary string
 	if ok {
 		summary = fmt.Sprintf("Scheduled %s backup: %d items, no failures.", domain, attempted)
@@ -21463,16 +20783,15 @@ func (s *Service) ScheduledNotifyResult(ctx context.Context, domain string, atte
 		notify.Event{Title: "BombVault: scheduled " + domain + " backup", Message: summary, OK: ok})
 }
 
-// maxListedFailures caps how many failed items the scheduled summary enumerates
-// individually before collapsing the rest into a "+N more" tail, so a night where
-// 35 of 45 containers failed (the #64 report) stays readable in a chat/email.
+// maxListedFailures caps how many failed items the scheduled summary names
+// before it folds the rest into a "+N more" line, so a night where 35 of 45
+// containers failed stays readable in a chat or mail.
 const maxListedFailures = 10
 
-// formatItemFailures renders a scheduled run's per-item failures as "- name: reason"
-// lines for the summary notification, capping the list at maxListedFailures with a
-// "+N more" tail (#64). Each reason is scrubbed of absolute host paths — the same
-// treatment the per-item notifyBackup gives its error text — so the aggregated
-// summary leaks nothing the suppressed per-item messages would not have.
+// formatItemFailures renders a scheduled run's failures as "- name: reason"
+// lines for the summary, up to maxListedFailures and then a "+N more" line.
+// Each reason is scrubbed of host paths as notifyBackup scrubs its own, so the
+// summary leaks nothing the per-item messages it replaces would not have.
 func formatItemFailures(failures []schedule.ItemFailure) string {
 	lines := make([]string, 0, len(failures))
 	for i, f := range failures {
