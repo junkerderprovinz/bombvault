@@ -1269,6 +1269,9 @@ export interface RestorePlan {
   dumpOnly?: boolean;
   /** Folders the backup holds that the restore does not write. */
   leftOut?: string[];
+  /** Networks the server lacks that the restore creates as the backup
+   *  recorded them. */
+  networks?: string[];
 }
 
 /** A zvol a VM restore writes whole. change is "changed" for one it
