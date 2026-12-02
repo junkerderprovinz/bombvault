@@ -148,6 +148,9 @@ type Docker interface {
 	Allocations(ctx context.Context) ([]model.Allocation, error)
 	// Networks returns the names of the networks on this host.
 	Networks(ctx context.Context) ([]string, error)
+	// CreateNetwork creates a network as a backup recorded it. Docker
+	// answering that it exists counts as made.
+	CreateNetwork(ctx context.Context, spec model.NetworkSpec) error
 	// Exec runs cmd inside the running container (pre/post-backup hooks).
 	Exec(ctx context.Context, name string, cmd []string) error
 }
@@ -1442,6 +1445,9 @@ func runRestore(ctx context.Context, d RestoreDeps) ([]string, error) {
 			return nil, fmt.Errorf("restore: snapshot preflight: %w", err)
 		}
 	}
+	if err := CreateNetworks(ctx, d.Docker, d.Inspect); err != nil {
+		return nil, err
+	}
 
 	// The image is settled before the running container is touched.
 	if err := restoreImage(ctx, d); err != nil {
@@ -1727,16 +1733,17 @@ type NetworkGoneError struct{ Name string }
 
 func (e *NetworkGoneError) Error() string {
 	return fmt.Sprintf("restore: network %q does not exist on this host. "+
-		"If an app or compose project created it, such as a TrueNAS app, reinstall that app first so the network exists, then restore its data", e.Name)
+		"Set it up again first, in the Docker settings on Unraid or the network settings on TrueNAS. "+
+		"If an app created it, such as a TrueNAS app, reinstall that app instead", e.Name)
 }
 
 // CheckRestoreNetwork refuses a restore of in whose primary user-defined
-// network is gone from the host, before anything is stopped or removed.
-// BombVault does not create the network itself: its driver, subnet and the
-// labels the tool that owned it expects are not part of the saved definition,
-// and a network made with guesses would clash with that tool the next time it
-// runs. A TrueNAS app, for one, drops its compose network when the app is
-// deleted and makes it again on reinstall.
+// network is gone from the host, before anything is stopped or removed,
+// unless the backup recorded it as a bridge, which CreateNetworks makes
+// again. Any other network is left to its owner: one made with guesses would
+// clash with the tool that made it, and macvlan, ipvlan and overlay networks
+// hang off the host's interfaces, which Unraid and TrueNAS manage in their
+// own network settings.
 func CheckRestoreNetwork(ctx context.Context, docker Docker, in model.Inspect) error {
 	if err := checkNamespaceOwners(ctx, docker, in.HostConfig); err != nil {
 		return err
@@ -1749,10 +1756,52 @@ func CheckRestoreNetwork(ctx context.Context, docker Docker, in model.Inspect) e
 	if err != nil {
 		return fmt.Errorf("%w: %w", ErrListNetworks, err)
 	}
+	if NetworkGone(in, have, name) {
+		return &NetworkGoneError{Name: name}
+	}
+	return nil
+}
+
+// NetworkGone reports whether a restore of in onto a host whose networks are
+// have finds the network name missing: the host lacks it and the restore
+// does not create it.
+func NetworkGone(in model.Inspect, have []string, name string) bool {
 	if slices.Contains(have, name) {
+		return false
+	}
+	return !slices.ContainsFunc(NetworksToCreate(in, have), func(s model.NetworkSpec) bool { return s.Name == name })
+}
+
+// NetworksToCreate returns the networks of in that a restore creates: those
+// the backup recorded as a bridge that are not among have, the host's
+// networks.
+func NetworksToCreate(in model.Inspect, have []string) []model.NetworkSpec {
+	var out []model.NetworkSpec
+	for _, spec := range in.NetworkSpecs {
+		if spec.Driver == "bridge" && !slices.Contains(have, spec.Name) {
+			out = append(out, spec)
+		}
+	}
+	return out
+}
+
+// CreateNetworks creates the networks NetworksToCreate names for in. One that
+// Docker refuses, over an overlapping subnet for example, stops the restore,
+// since the container would come back without it.
+func CreateNetworks(ctx context.Context, docker Docker, in model.Inspect) error {
+	if len(in.NetworkSpecs) == 0 {
 		return nil
 	}
-	return &NetworkGoneError{Name: name}
+	have, err := docker.Networks(ctx)
+	if err != nil {
+		return fmt.Errorf("%w: %w", ErrListNetworks, err)
+	}
+	for _, spec := range NetworksToCreate(in, have) {
+		if err := docker.CreateNetwork(ctx, spec); err != nil {
+			return fmt.Errorf("restore: the network %q is gone and could not be created again: %w", spec.Name, err)
+		}
+	}
+	return nil
 }
 
 // NamespaceGoneError refuses a restore of a container that shares the network,

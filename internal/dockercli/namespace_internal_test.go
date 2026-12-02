@@ -8,18 +8,33 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/moby/moby/api/types/container"
+	"github.com/moby/moby/api/types/network"
 	"github.com/moby/moby/client"
 )
 
-// engine is a Docker daemon with a few containers in memory, enough for the
-// calls a recreate makes.
+// engine is a Docker daemon with a few containers and networks in memory,
+// enough for the calls a recreate makes.
 type engine struct {
 	mu         sync.Mutex
 	containers map[string]*container.InspectResponse // by ID
+	networks   []*network.Inspect
 	calls      []string
 	refuse     string // the name a create is refused for
+
+	// netRefusal is what a network create is refused with.
+	netRefusal string
+	// duplicates takes a second network by a name it has, as a daemon before
+	// API 1.44 does unless the client asks it to check.
+	duplicates bool
+	// createdElsewhere is a network another tool creates just before a create
+	// of it arrives, after the list that did not show it.
+	createdElsewhere string
+	// createDelay holds every network create before it is handled, the gap
+	// two creates of one network race through.
+	createDelay time.Duration
 }
 
 func newEngine(t *testing.T, cs ...*container.InspectResponse) (*engine, *Client) {
@@ -63,9 +78,12 @@ func (e *engine) find(ref string) *container.InspectResponse {
 }
 
 func (e *engine) serve(w http.ResponseWriter, r *http.Request) {
+	path := strings.TrimPrefix(r.URL.Path, "/v1.47")
+	if r.Method == http.MethodPost && path == "/networks/create" {
+		time.Sleep(e.createDelay)
+	}
 	e.mu.Lock()
 	defer e.mu.Unlock()
-	path := strings.TrimPrefix(r.URL.Path, "/v1.47")
 	e.calls = append(e.calls, r.Method+" "+path+"?"+r.URL.RawQuery)
 	w.Header().Set("Content-Type", "application/json")
 	notFound := func() {
@@ -73,6 +91,8 @@ func (e *engine) serve(w http.ResponseWriter, r *http.Request) {
 		_, _ = w.Write([]byte(`{"message":"No such container"}`))
 	}
 	switch {
+	case strings.HasPrefix(path, "/networks"):
+		e.serveNetwork(w, r, path)
 	case r.Method == http.MethodGet && path == "/containers/json":
 		var list []container.Summary
 		for _, c := range e.containers {

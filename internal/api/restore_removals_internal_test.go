@@ -71,6 +71,49 @@ func TestABootAfterACutOffRestoreCreatesTheRemovedContainerAgain(t *testing.T) {
 	}
 }
 
+// netRemovalDocker is removalDocker on a host that lost networks. Its create
+// fails on a network the host lacks, as Docker's does.
+type netRemovalDocker struct {
+	removalDocker
+	networks        []string
+	createdNetworks []string
+}
+
+func (d *netRemovalDocker) Networks(context.Context) ([]string, error) { return d.networks, nil }
+
+func (d *netRemovalDocker) CreateNetwork(_ context.Context, spec model.NetworkSpec) error {
+	d.createdNetworks = append(d.createdNetworks, spec.Name)
+	d.networks = append(d.networks, spec.Name)
+	return nil
+}
+
+func (d *netRemovalDocker) CreateAndStart(ctx context.Context, in model.Inspect, start bool) error {
+	if !slices.Contains(d.networks, in.HostConfig.NetworkMode) {
+		return errors.New("network " + in.HostConfig.NetworkMode + " not found")
+	}
+	return d.removalDocker.CreateAndStart(ctx, in, start)
+}
+
+func TestABootAfterACutOffRestoreCreatesTheNetworkTheHostLost(t *testing.T) {
+	dock := &netRemovalDocker{networks: []string{"bridge", "host", "none"}}
+	s, st := restartFixture(t, newZFSFakeDocker())
+	s.docker = dock
+	in := model.Inspect{
+		Name: "/web", HostConfig: model.HostConfig{NetworkMode: "proxy"},
+		Network: model.NetworkEndpoint{Name: "proxy"}, Networks: []model.NetworkEndpoint{{Name: "proxy"}},
+		NetworkSpecs: []model.NetworkSpec{{Name: "proxy", Driver: "bridge"}},
+	}
+	if err := (restoreRemovals{st: st}).Mark("web", in, ""); err != nil {
+		t.Fatal(err)
+	}
+
+	s.RecoverInterruptedRestores(context.Background())
+
+	if !slices.Equal(dock.createdNetworks, []string{"proxy"}) || !slices.Equal(dock.created, []string{"/web"}) {
+		t.Fatalf("networks created %v, containers created %v; want proxy, then web on it", dock.createdNetworks, dock.created)
+	}
+}
+
 func TestABootTriesOnceToCreateAContainerACutOffRestoreRemoved(t *testing.T) {
 	dock := &removalDocker{createErr: errors.New("port is already allocated")}
 	s, st := restartFixture(t, newZFSFakeDocker())

@@ -101,6 +101,29 @@ type NetworkEndpoint struct {
 	Aliases    []string
 }
 
+// NetworkSpec is what it takes to create a user-defined network again with
+// the same driver, addresses and labels, so the tool that made it, such as
+// compose, takes it for its own.
+type NetworkSpec struct {
+	Name       string
+	Driver     string
+	Internal   bool              `json:",omitempty"`
+	Attachable bool              `json:",omitempty"`
+	EnableIPv6 bool              `json:",omitempty"`
+	IPAMDriver string            `json:",omitempty"`
+	IPAM       []IPAMPool        `json:",omitempty"`
+	Options    map[string]string `json:",omitempty"`
+	Labels     map[string]string `json:",omitempty"`
+}
+
+// IPAMPool is one address range of a network.
+type IPAMPool struct {
+	Subnet       string            `json:",omitempty"`
+	IPRange      string            `json:",omitempty"`
+	Gateway      string            `json:",omitempty"`
+	AuxAddresses map[string]string `json:",omitempty"`
+}
+
 // HostConfig holds the host-side configuration preserved on recreate. The
 // capability, privilege, namespace and limit fields must round-trip exactly:
 // dropping one could give the restored container more privilege than the
@@ -319,6 +342,10 @@ type Inspect struct {
 	// Networks lists every attached network, Network included. Recreate
 	// creates the container on the primary one and reconnects the rest.
 	Networks []NetworkEndpoint
+	// NetworkSpecs describe the user-defined networks among Networks, so a
+	// restore can create one the host has lost. A definition recorded before
+	// they were kept has none.
+	NetworkSpecs []NetworkSpec `json:",omitempty"`
 }
 
 // Health is a live container's readiness, used when containers are restarted

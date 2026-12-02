@@ -269,6 +269,7 @@ func (s *Service) CheckRestore(ctx context.Context, req RestoreCheckRequest) (Re
 	out.Checks = append(out.Checks, s.spaceLine(scope, measured, plan.Zvols, plan.Partial || plan.Error != ""))
 	if !scope.download {
 		s.definitionChanges(ctx, scope, &plan)
+		plan.Networks = s.networksToCreate(ctx, scope)
 		plan.Shared = s.sharedFolders(ctx, scope)
 		plan.Beside = scope.beside
 		plan.BackupFirst = s.backupFirstPlan(ctx, req, scope)

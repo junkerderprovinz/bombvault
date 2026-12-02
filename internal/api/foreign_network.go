@@ -7,6 +7,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/junkerderprovinz/bombvault/internal/backup"
 	"github.com/junkerderprovinz/bombvault/internal/model"
 )
 
@@ -17,7 +18,8 @@ import (
 type missingNetworkErr struct{ name string }
 
 func (e *missingNetworkErr) Error() string {
-	return fmt.Sprintf("network %q does not exist on this host; choose a network to restore the container onto", e.name)
+	return fmt.Sprintf("network %q does not exist on this host. Choose another network for the container, "+
+		"or set this one up again first, in the Docker settings on Unraid or the network settings on TrueNAS", e.name)
 }
 
 // missingNetworkName returns the network err refuses over, or "".
@@ -49,7 +51,8 @@ func restoreNetworks(have []string) []string {
 }
 
 // missingNetwork returns the custom primary network of in when this host
-// lacks it, and the networks this host has.
+// lacks it and the restore does not create it, and the networks this host
+// has.
 func (s *Service) missingNetwork(ctx context.Context, in model.Inspect) (string, []string, error) {
 	name := customNetwork(in)
 	if name == "" {
@@ -59,7 +62,7 @@ func (s *Service) missingNetwork(ctx context.Context, in model.Inspect) (string,
 	if err != nil {
 		return "", nil, err
 	}
-	if slices.Contains(have, name) {
+	if !backup.NetworkGone(in, have, name) {
 		return "", have, nil
 	}
 	return name, have, nil

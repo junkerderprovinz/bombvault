@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -43,6 +44,10 @@ type fakeDocker struct {
 
 	// networks is what Networks returns.
 	networks []string
+	// createNetworkErr fails CreateNetwork, and createdNetworks records the
+	// networks it made.
+	createNetworkErr error
+	createdNetworks  []model.NetworkSpec
 
 	// allocations is what Allocations returns (restore pre-flight conflict check).
 	allocations []model.Allocation
@@ -178,6 +183,16 @@ func (d *fakeDocker) Allocations(_ context.Context) ([]model.Allocation, error) 
 func (d *fakeDocker) Networks(_ context.Context) ([]string, error) {
 	d.log = append(d.log, "networks")
 	return d.networks, nil
+}
+
+func (d *fakeDocker) CreateNetwork(_ context.Context, spec model.NetworkSpec) error {
+	d.log = append(d.log, "createNetwork:"+spec.Name)
+	if d.createNetworkErr != nil {
+		return d.createNetworkErr
+	}
+	d.createdNetworks = append(d.createdNetworks, spec)
+	d.networks = append(d.networks, spec.Name)
+	return nil
 }
 
 func (d *fakeDocker) Exec(_ context.Context, name string, cmd []string) error {
@@ -1103,6 +1118,98 @@ func TestRestoreOnAnExistingUserNetworkProceeds(t *testing.T) {
 	deps.Inspect.HostConfig.NetworkMode = "ix-nextcloud_default"
 	if err := backup.RestoreContainer(t.Context(), deps); err != nil {
 		t.Fatalf("restore onto an existing network failed: %v", err)
+	}
+}
+
+// proxyBridge is a compose bridge network as a backup recorded it.
+func proxyBridge() model.NetworkSpec {
+	return model.NetworkSpec{
+		Name: "proxy", Driver: "bridge",
+		IPAM:   []model.IPAMPool{{Subnet: "172.30.0.0/16", Gateway: "172.30.0.1"}},
+		Labels: map[string]string{"com.docker.compose.network": "proxy", "com.docker.compose.project": "web"},
+	}
+}
+
+// onRecordedNetwork puts the restored container on the network spec records.
+func onRecordedNetwork(in *model.Inspect, spec model.NetworkSpec) {
+	in.HostConfig.NetworkMode = spec.Name
+	in.Network = model.NetworkEndpoint{Name: spec.Name}
+	in.Networks = []model.NetworkEndpoint{in.Network}
+	in.NetworkSpecs = []model.NetworkSpec{spec}
+}
+
+func TestRestoreCreatesTheBridgeNetworkTheHostLostBeforeTouchingTheContainer(t *testing.T) {
+	d := &fakeDocker{liveName: "/plex", networks: []string{"bridge", "host", "none"}}
+	deps := restoreDeps(d, &fakeRestic{}, &fakeTemplates{}, &fakeRuns{})
+	onRecordedNetwork(&deps.Inspect, proxyBridge())
+
+	if err := backup.RestoreContainer(t.Context(), deps); err != nil {
+		t.Fatalf("restore: %v", err)
+	}
+	if !reflect.DeepEqual(d.createdNetworks, []model.NetworkSpec{proxyBridge()}) {
+		t.Fatalf("created networks = %+v, want proxy as the backup recorded it", d.createdNetworks)
+	}
+	if !before(d.log, "createNetwork:proxy", "stop:plex") || !before(d.log, "createNetwork:proxy", "createAndStart:/plex") {
+		t.Fatalf("the network must exist before the container is stopped and created again: %v", d.log)
+	}
+}
+
+func TestRestoreCreatesAMissingSecondaryBridgeNetwork(t *testing.T) {
+	d := &fakeDocker{networks: []string{"bridge", "host", "none", "br0"}}
+	deps := restoreDeps(d, &fakeRestic{}, &fakeTemplates{}, &fakeRuns{})
+	onRecordedNetwork(&deps.Inspect, model.NetworkSpec{Name: "br0", Driver: "macvlan"})
+	deps.Inspect.Networks = append(deps.Inspect.Networks, model.NetworkEndpoint{Name: "proxy"})
+	deps.Inspect.NetworkSpecs = append(deps.Inspect.NetworkSpecs, proxyBridge())
+
+	if err := backup.RestoreContainer(t.Context(), deps); err != nil {
+		t.Fatalf("restore: %v", err)
+	}
+	if !reflect.DeepEqual(d.createdNetworks, []model.NetworkSpec{proxyBridge()}) {
+		t.Fatalf("created networks = %+v, want proxy alone, since br0 exists", d.createdNetworks)
+	}
+}
+
+func TestRestoreThatCannotCreateItsNetworkStopsBeforeTouchingTheContainer(t *testing.T) {
+	d := &fakeDocker{
+		liveName: "/plex", networks: []string{"bridge", "host", "none"},
+		createNetworkErr: errors.New("Pool overlaps with other one on this address space"),
+	}
+	r := &fakeRestic{}
+	runs := &fakeRuns{}
+	deps := restoreDeps(d, r, &fakeTemplates{}, runs)
+	onRecordedNetwork(&deps.Inspect, proxyBridge())
+
+	err := backup.RestoreContainer(t.Context(), deps)
+	if err == nil || !strings.Contains(err.Error(), `"proxy"`) || !strings.Contains(err.Error(), "Pool overlaps") {
+		t.Fatalf("err = %v, want the network named with Docker's refusal", err)
+	}
+	if contains(d.log, "pull:") || contains(d.log, "stop:") || contains(d.log, "remove:") || contains(d.log, "createAndStart:") || contains(r.log, "restore:") {
+		t.Fatalf("nothing may run once the network cannot be made: docker=%v restic=%v", d.log, r.log)
+	}
+	if len(runs.finishes) != 1 || runs.finishes[0] != "failed" {
+		t.Fatalf("run finishes = %v, want [failed]", runs.finishes)
+	}
+}
+
+// Macvlan, ipvlan and overlay networks hang off the host's interfaces, which
+// Unraid and TrueNAS manage in their own network settings.
+func TestRestoreLeavesANetworkOnTheHostsInterfacesToTheHost(t *testing.T) {
+	for _, driver := range []string{"macvlan", "ipvlan", "overlay"} {
+		t.Run(driver, func(t *testing.T) {
+			d := &fakeDocker{networks: []string{"bridge", "host", "none"}}
+			deps := restoreDeps(d, &fakeRestic{}, &fakeTemplates{}, &fakeRuns{})
+			onRecordedNetwork(&deps.Inspect, model.NetworkSpec{Name: "br0.20", Driver: driver, Options: map[string]string{"parent": "br0.20"}})
+
+			err := backup.RestoreContainer(t.Context(), deps)
+
+			var gone *backup.NetworkGoneError
+			if !errors.As(err, &gone) || gone.Name != "br0.20" || !strings.Contains(err.Error(), "Docker settings on Unraid") {
+				t.Fatalf("err = %v, want the refusal that names br0.20 and where to set it up again", err)
+			}
+			if contains(d.log, "createNetwork:") {
+				t.Fatalf("a %s network was created: %v", driver, d.log)
+			}
+		})
 	}
 }
 

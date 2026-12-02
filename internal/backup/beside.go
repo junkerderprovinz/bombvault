@@ -93,6 +93,9 @@ func runContainerBeside(ctx context.Context, d BesideContainerDeps) error {
 			return fmt.Errorf("restore: snapshot preflight: %w", err)
 		}
 	}
+	if err := CreateNetworks(ctx, d.Docker, d.Copy); err != nil {
+		return err
+	}
 	in := d.Copy
 	ref := pullRef(d.Copy)
 	now := d.ImageID(ctx, ref)

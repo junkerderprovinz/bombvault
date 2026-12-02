@@ -123,6 +123,41 @@ func TestRestoreContainerBesideRefusesACopyWhoseNetworkIsGone(t *testing.T) {
 	}
 }
 
+func TestRestoreContainerBesideCreatesTheBridgeNetworkTheHostLost(t *testing.T) {
+	docker, restic, runs := &fakeDocker{networks: []string{"bridge", "host", "none"}}, &fakeRestic{}, &fakeRuns{}
+	d := besideDeps(docker, restic, runs)
+	onRecordedNetwork(&d.Copy, proxyBridge())
+
+	if err := backup.RestoreContainerBeside(context.Background(), d); err != nil {
+		t.Fatal(err)
+	}
+	if len(docker.createdNetworks) != 1 || docker.createdNetworks[0].Name != "proxy" {
+		t.Fatalf("created networks = %+v, want proxy", docker.createdNetworks)
+	}
+	if !before(docker.log, "createNetwork:proxy", "createAndStart:plex-restored") {
+		t.Fatalf("the network must exist before the copy is created: %v", docker.log)
+	}
+}
+
+func TestRestoreContainerBesideThatCannotCreateItsNetworkMakesNoFolders(t *testing.T) {
+	docker, restic, runs := &fakeDocker{networks: []string{"bridge", "host", "none"}, createNetworkErr: errors.New("Pool overlaps")}, &fakeRestic{}, &fakeRuns{}
+	d := besideDeps(docker, restic, runs)
+	onRecordedNetwork(&d.Copy, proxyBridge())
+	d.MakeDirs = func() error {
+		t.Error("the copy's folders were made although its network could not be")
+		return nil
+	}
+
+	err := backup.RestoreContainerBeside(context.Background(), d)
+
+	if err == nil || !strings.Contains(err.Error(), "Pool overlaps") {
+		t.Fatalf("err = %v, want Docker's refusal", err)
+	}
+	if contains(restic.log, "restoreSubtree:") || docker.createdName != "" {
+		t.Fatalf("a refused restore did something: restic=%v docker=%v", restic.log, docker.log)
+	}
+}
+
 func TestRestoreContainerBesideRefusesTheOriginalsOwnName(t *testing.T) {
 	docker, restic, runs := &fakeDocker{}, &fakeRestic{}, &fakeRuns{}
 	d := besideDeps(docker, restic, runs)

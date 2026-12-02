@@ -73,6 +73,9 @@ type RestorePlan struct {
 	DumpOnly bool `json:"dumpOnly,omitempty"`
 	// LeftOut are folders the backup holds that the restore does not write.
 	LeftOut []string `json:"leftOut,omitempty"`
+	// Networks are the networks the host lacks that the restore creates as
+	// the backup recorded them.
+	Networks []string `json:"networks,omitempty"`
 }
 
 // PlanZvol is a zvol a VM restore writes whole. Change is "changed" for a zvol
@@ -391,6 +394,24 @@ func (s *Service) definitionChanges(ctx context.Context, sc restoreScope, plan *
 		}
 		plan.Definition = vmChanges(sc.vmXML, live)
 	}
+}
+
+// networksToCreate names the networks a container restore creates because the
+// host lacks them. A host whose networks cannot be read gets no names, and
+// its restore says why it cannot start.
+func (s *Service) networksToCreate(ctx context.Context, sc restoreScope) []string {
+	if sc.container == nil || len(sc.container.NetworkSpecs) == 0 {
+		return nil
+	}
+	have, err := s.docker.Networks(ctx)
+	if err != nil {
+		return nil
+	}
+	var names []string
+	for _, spec := range backup.NetworksToCreate(*sc.container, have) {
+		names = append(names, spec.Name)
+	}
+	return names
 }
 
 // liveContainer inspects the container by name, and says whether there is one.

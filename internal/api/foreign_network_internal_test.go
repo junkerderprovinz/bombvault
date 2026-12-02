@@ -27,6 +27,20 @@ func unraidWeb() model.Inspect {
 	}
 }
 
+// composeWeb is a container on the compose network proxy, which the backup
+// recorded with the given driver.
+func composeWeb(driver string) model.Inspect {
+	primary := model.NetworkEndpoint{Name: "proxy", Aliases: []string{"web"}}
+	return model.Inspect{
+		Name:         "web",
+		Config:       model.Config{Image: "nginx:latest"},
+		HostConfig:   model.HostConfig{NetworkMode: "proxy"},
+		Network:      primary,
+		Networks:     []model.NetworkEndpoint{primary},
+		NetworkSpecs: []model.NetworkSpec{{Name: "proxy", Driver: driver, IPAM: []model.IPAMPool{{Subnet: "172.30.0.0/16"}}}},
+	}
+}
+
 // openForeignWithDef opens a foreign session whose repository holds one
 // container definition, and returns the session id.
 func openForeignWithDef(t *testing.T, s *Service, in model.Inspect) string {
@@ -201,5 +215,73 @@ func TestCheckRestoreFlagsAMissingNetwork(t *testing.T) {
 		if c.ID == lineNetwork {
 			t.Fatalf("a chosen network must clear the line, got %+v", res.Checks)
 		}
+	}
+}
+
+func TestForeignContainerNetworkAsksOnlyForANetworkTheRestoreCannotCreate(t *testing.T) {
+	for driver, wantMissing := range map[string]string{"bridge": "", "macvlan": "proxy", "ipvlan": "proxy"} {
+		t.Run(driver, func(t *testing.T) {
+			s := newForeignTestService(t, &foreignRecordingEngine{opens: opensEncrypted})
+			s.docker = &foreignFakeDocker{}
+			id := openForeignWithDef(t, s, composeWeb(driver))
+
+			missing, _, err := s.ForeignContainerNetwork(context.Background(), id, "web")
+			if err != nil || missing != wantMissing {
+				t.Fatalf("missing = %q, err = %v, want %q", missing, err, wantMissing)
+			}
+		})
+	}
+}
+
+func TestForeignRestoreCreatesTheBridgeNetworkTheHostLost(t *testing.T) {
+	s := newForeignTestService(t, &foreignRecordingEngine{opens: opensEncrypted})
+	d := &foreignFakeDocker{}
+	s.docker = d
+	s.cfg.FlashTemplatesDir = t.TempDir()
+	id := openForeignWithDef(t, s, composeWeb("bridge"))
+
+	started, err := s.StartForeignRestore(context.Background(), id, "containers", "web", "latest", true, "", nil, false, "", "")
+	if err != nil || !started {
+		t.Fatalf("StartForeignRestore: started=%v err=%v", started, err)
+	}
+	waitForeignIdle(t, s)
+
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	if len(d.createdNetworks) != 1 || d.createdNetworks[0].Name != "proxy" || d.createdNetworks[0].IPAM[0].Subnet != "172.30.0.0/16" {
+		t.Fatalf("created networks = %+v, want proxy as recorded", d.createdNetworks)
+	}
+	if d.created != 1 || d.createdIn.HostConfig.NetworkMode != "proxy" {
+		t.Fatalf("created %d containers on %q, want web on proxy", d.created, d.createdIn.HostConfig.NetworkMode)
+	}
+}
+
+func TestCheckRestorePlansTheNetworkTheRestoreCreates(t *testing.T) {
+	s := newForeignTestService(t, &foreignRecordingEngine{opens: opensEncrypted})
+	s.docker = &foreignFakeDocker{}
+	id := openForeignWithDef(t, s, composeWeb("bridge"))
+
+	res, err := s.CheckRestore(context.Background(), RestoreCheckRequest{Kind: checkForeign, Session: id, Domain: "containers", Name: "web", SnapshotID: "latest"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range res.Checks {
+		if c.ID == lineNetwork {
+			t.Fatalf("a network the restore creates must not hold it up, got %+v", res.Checks)
+		}
+	}
+	if res.Plan == nil || !reflect.DeepEqual(res.Plan.Networks, []string{"proxy"}) {
+		t.Fatalf("plan = %+v, want it to name proxy as created", res.Plan)
+	}
+}
+
+func TestForeignRestoreRefusalSaysWhereToSetTheNetworkUpAgain(t *testing.T) {
+	s := newForeignTestService(t, &foreignRecordingEngine{opens: opensEncrypted})
+	s.docker = &foreignFakeDocker{}
+	id := openForeignWithDef(t, s, composeWeb("macvlan"))
+
+	_, err := s.StartForeignRestore(context.Background(), id, "containers", "web", "latest", true, "", nil, false, "", "")
+	if missingNetworkName(err) != "proxy" || !strings.Contains(err.Error(), "Docker settings on Unraid") {
+		t.Fatalf("err = %v, want the refusal to name proxy and where to set it up again", err)
 	}
 }

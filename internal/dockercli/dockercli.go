@@ -19,6 +19,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"sync"
 	"time"
 
 	cerrdefs "github.com/containerd/errdefs"
@@ -40,6 +41,8 @@ import (
 // mounted docker.sock.
 type Client struct {
 	api *client.Client
+	// netMu makes network creates take turns, see CreateNetwork.
+	netMu sync.Mutex
 }
 
 // compile-time interface check.
@@ -182,6 +185,7 @@ func (c *Client) Inspect(ctx context.Context, name string) (model.Inspect, error
 	out.HostConfig.NetworkMode = c.namespaceByName(ctx, out.HostConfig.NetworkMode)
 	out.HostConfig.PidMode = c.namespaceByName(ctx, out.HostConfig.PidMode)
 	out.HostConfig.IpcMode = c.namespaceByName(ctx, out.HostConfig.IpcMode)
+	out.NetworkSpecs = c.networkSpecs(ctx, name, out.Networks)
 	return out, nil
 }
 
