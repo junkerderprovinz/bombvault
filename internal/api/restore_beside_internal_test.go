@@ -2,6 +2,8 @@ package api
 
 import (
 	"context"
+	"encoding/json"
+	"errors"
 	"os"
 	"slices"
 	"strings"
@@ -12,6 +14,7 @@ import (
 	"github.com/junkerderprovinz/bombvault/internal/model"
 	"github.com/junkerderprovinz/bombvault/internal/platform"
 	"github.com/junkerderprovinz/bombvault/internal/restic"
+	"github.com/junkerderprovinz/bombvault/internal/store"
 )
 
 func inPlaceDirs(paths ...string) []backup.RestoreDir {
@@ -375,6 +378,137 @@ func TestCheckRestoreBesideRefusesAFolderThatIsAMountOfItsOwn(t *testing.T) {
 	c := lineOf(t, res, lineSpace)
 	if res.Ready || c.Reason != reasonRefused || !strings.Contains(c.Detail, "a mount of its own") {
 		t.Fatalf("ready=%v space=%+v", res.Ready, c)
+	}
+}
+
+// besideVolumeDocker adds the Docker volumes of the host to the fake of a
+// restore next to the original.
+type besideVolumeDocker struct {
+	*besideCheckDocker
+	volumes map[string]string
+}
+
+func (d *besideVolumeDocker) VolumeInspect(_ context.Context, name string) (string, error) {
+	return d.volumes[name], nil
+}
+
+func (d *besideVolumeDocker) CreateVolume(context.Context, model.Volume) error {
+	return errors.New("a check creates no volume")
+}
+
+func (d *besideVolumeDocker) RemoveVolume(context.Context, string) error {
+	return errors.New("a check removes no volume")
+}
+
+const (
+	ncName   = "nextcloud-aio-nextcloud"
+	ncVolume = "nextcloud_aio_nextcloud"
+	ncData   = "/var/lib/docker/volumes/" + ncVolume + "/_data"
+)
+
+// nextcloudOnHostDataRoot is Nextcloud AIO's container with its data in the
+// named volume nextcloud_aio_nextcloud, backed up through a Host Data that
+// maps the host's / and so reaches the folder Docker keeps the volume in.
+func nextcloudOnHostDataRoot(t *testing.T) (*checkFixture, *besideVolumeDocker, string) {
+	t.Helper()
+	f, beside := newBesideCheckFixture(t)
+	f.svc.cfg.HostSourceRoot = "/"
+	data := f.svc.cfg.HostMountRoot + ncData
+	if err := os.MkdirAll(data, 0o750); err != nil {
+		t.Fatal(err)
+	}
+	in := model.Inspect{Name: ncName, Config: model.Config{Image: "nextcloud/aio-nextcloud:latest"}}
+	in.HostConfig.Binds = []string{ncVolume + ":/var/www/html:rw"}
+	in.Mounts = []model.Mount{{Type: "volume", Name: ncVolume, Source: ncData, Destination: "/var/www/html"}}
+	def, err := json.Marshal(containerDefinition{Inspect: in})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := f.svc.store.UpsertTarget(store.Target{ContainerName: ncName, AppdataPaths: []string{data}, Definition: string(def)}); err != nil {
+		t.Fatal(err)
+	}
+	f.eng.snaps = append(f.eng.snaps, restic.Snapshot{ID: "cccc3333", Tags: []string{"container:" + ncName}, Paths: []string{data}})
+	f.docker.live = in
+	f.docker.list = append(f.docker.list, dockercli.ContainerInfo{Name: ncName})
+	docker := &besideVolumeDocker{besideCheckDocker: beside, volumes: map[string]string{ncVolume: ncData}}
+	f.svc.docker = docker
+	return f, docker, data
+}
+
+func TestCheckRestoreBesideGivesTheCopyAVolumeOfItsOwn(t *testing.T) {
+	f, _, data := nextcloudOnHostDataRoot(t)
+
+	res := f.check(t, RestoreCheckRequest{Kind: checkContainer, Name: ncName, SnapshotID: "cccc3333", Target: targetBeside})
+
+	if !res.Ready {
+		t.Fatalf("checks = %+v", res.Checks)
+	}
+	copyData := f.svc.cfg.HostMountRoot + "/var/lib/docker/volumes/" + ncVolume + besideSuffix + "/_data"
+	if len(f.eng.steps) != 1 || f.eng.steps[0].Subtree != data || f.eng.steps[0].Target != copyData {
+		t.Fatalf("steps = %+v, want the volume's folder restored into the new volume's", f.eng.steps)
+	}
+	p := res.Plan
+	want := []BesideFolder{{Original: "/var/lib/docker/volumes/" + ncVolume, Copy: "/var/lib/docker/volumes/" + ncVolume + besideSuffix}}
+	if p.Beside == nil || !slices.Equal(p.Beside.Folders, want) {
+		t.Fatalf("beside = %+v, want the folder of the volume and of its copy", p.Beside)
+	}
+	if shared := p.Beside.Container.Shared; len(shared) != 0 {
+		t.Fatalf("shared = %q; the copy has a volume of its own", shared)
+	}
+	added := DefinitionChange{Field: "volume", Change: changeAdded, Backup: ncVolume + besideSuffix + ":/var/www/html:rw"}
+	if !slices.Contains(p.Definition, added) {
+		t.Fatalf("definition = %+v, want %+v", p.Definition, added)
+	}
+}
+
+func TestCheckRestoreBesideNamesAnAnonymousVolumeItCannotCopy(t *testing.T) {
+	f, _, _ := nextcloudOnHostDataRoot(t)
+	anon := "/var/lib/docker/volumes/" + anonymousVolume + "/_data"
+	if err := os.MkdirAll(f.svc.cfg.HostMountRoot+anon, 0o750); err != nil {
+		t.Fatal(err)
+	}
+	tg, err := f.svc.store.GetTargetByContainer(ncName)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var def containerDefinition
+	if err := json.Unmarshal([]byte(tg.Definition), &def); err != nil {
+		t.Fatal(err)
+	}
+	def.Inspect.Mounts = append(def.Inspect.Mounts, model.Mount{Type: "volume", Name: anonymousVolume, Source: anon, Destination: "/tmp/cache"})
+	raw, err := json.Marshal(def)
+	if err != nil {
+		t.Fatal(err)
+	}
+	tg.Definition = string(raw)
+	tg.AppdataPaths = append(tg.AppdataPaths, f.svc.cfg.HostMountRoot+anon)
+	if _, err := f.svc.store.UpsertTarget(tg); err != nil {
+		t.Fatal(err)
+	}
+	f.eng.snaps[len(f.eng.snaps)-1].Paths = tg.AppdataPaths
+
+	res := f.check(t, RestoreCheckRequest{Kind: checkContainer, Name: ncName, SnapshotID: "cccc3333", Target: targetBeside})
+
+	c := lineOf(t, res, lineSpace)
+	if res.Ready || c.Reason != reasonRefused || !strings.Contains(c.Detail, "the Docker volume "+anonymousVolume) ||
+		!strings.Contains(c.Detail, "Replace the original or restore into a folder instead") {
+		t.Fatalf("ready=%v space=%+v, want a refusal naming the volume", res.Ready, c)
+	}
+}
+
+func TestCheckRestoreToFolderTakesAContainerWhoseDataIsInAVolume(t *testing.T) {
+	f, _, data := nextcloudOnHostDataRoot(t)
+
+	res := f.check(t, RestoreCheckRequest{Kind: checkContainerTo, Name: ncName, SnapshotID: "cccc3333", TargetPath: "restore/nextcloud"})
+
+	if !res.Ready {
+		t.Fatalf("checks = %+v", res.Checks)
+	}
+	if len(f.eng.steps) != 1 || f.eng.steps[0].Target != f.svc.cfg.HostMountRoot+"/restore/nextcloud" {
+		t.Fatalf("steps = %+v, want the snapshot restored into the folder", f.eng.steps)
+	}
+	if _, err := os.Stat(data + "-restored"); !os.IsNotExist(err) {
+		t.Fatalf("a restore into a folder put something next to the volume: %v", err)
 	}
 }
 

@@ -35,7 +35,11 @@ type rigDocker struct {
 	mu         sync.Mutex
 	containers map[string]model.Inspect
 	images     map[string]bool
+	volumes    map[string]model.Volume
 	calls      []string
+	// root is where the host's / lies in this container, which is where the
+	// local driver's folders of the volumes show up.
+	root string
 }
 
 func (d *rigDocker) note(call string) {
@@ -207,6 +211,41 @@ func (d *rigDocker) Exec(_ context.Context, name string, _ []string) error {
 	defer d.mu.Unlock()
 	d.note("exec:" + name)
 	return nil
+}
+
+func rigVolumeData(name string) string { return "/var/lib/docker/volumes/" + name + "/_data" }
+
+func (d *rigDocker) VolumeInspect(_ context.Context, name string) (string, error) {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	if _, ok := d.volumes[name]; !ok {
+		return "", nil
+	}
+	return rigVolumeData(name), nil
+}
+
+// CreateVolume makes the folder the local driver keeps v in. Like Docker, it
+// leaves a volume of that name that is there already as it is.
+func (d *rigDocker) CreateVolume(_ context.Context, v model.Volume) error {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	d.note("volume-create:" + v.Name)
+	if _, ok := d.volumes[v.Name]; ok {
+		return nil
+	}
+	if err := os.MkdirAll(filepath.Join(d.root, rigVolumeData(v.Name)), 0o755); err != nil { //nolint:gosec // G301: as Docker creates it
+		return err
+	}
+	d.volumes[v.Name] = v
+	return nil
+}
+
+func (d *rigDocker) RemoveVolume(_ context.Context, name string) error {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	d.note("volume-remove:" + name)
+	delete(d.volumes, name)
+	return os.RemoveAll(filepath.Join(d.root, filepath.Dir(rigVolumeData(name))))
 }
 
 // rigVirsh is a libvirt host with one domain. It records every call, so a
@@ -390,7 +429,7 @@ func newBackupRig(t *testing.T) *restoreRig {
 	FreshSizeSamples(t, st, "containers", "vms", "files")
 	r := &restoreRig{
 		st:       st,
-		docker:   &rigDocker{containers: map[string]model.Inspect{}, images: map[string]bool{}},
+		docker:   &rigDocker{containers: map[string]model.Inspect{}, images: map[string]bool{}, volumes: map[string]model.Volume{}, root: root},
 		virsh:    &rigVirsh{},
 		progress: progress.NewStore(),
 		root:     root,

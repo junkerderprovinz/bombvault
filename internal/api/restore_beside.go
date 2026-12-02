@@ -16,6 +16,7 @@ import (
 	"sync/atomic"
 
 	"github.com/junkerderprovinz/bombvault/internal/backup"
+	"github.com/junkerderprovinz/bombvault/internal/dockercli"
 	"github.com/junkerderprovinz/bombvault/internal/model"
 	"github.com/junkerderprovinz/bombvault/internal/paths"
 	"github.com/junkerderprovinz/bombvault/internal/restic"
@@ -60,10 +61,12 @@ func restoreTarget(target string) (beside bool, err error) {
 }
 
 // besideRoot is a folder a restore creates next to the one it copies, both as
-// container paths.
+// container paths. For the folder Docker keeps a named volume in, volume names
+// that volume, and the copy is the folder of a new volume Docker creates.
 type besideRoot struct {
 	original string
 	copy     string
+	volume   string
 }
 
 // BesidePlan says where a restore next to the original puts its copy.
@@ -209,7 +212,8 @@ func (s *Service) guardBesideRoom(ctx context.Context, ref repoRef, snapshotID s
 
 // makeBesideFolders creates the folders a copy is restored into. Every root
 // has to be new, which is what keeps a restore next to the original from
-// writing into anything that was there before it. The returned undo removes
+// writing into anything that was there before it. The root of a volume is
+// Docker's to create, so it only has to be there. The returned undo removes
 // the roots again.
 func (s *Service) makeBesideFolders(roots []besideRoot, dirs []backup.RestoreDir) (undo func(), err error) {
 	var made []string
@@ -221,6 +225,13 @@ func (s *Service) makeBesideFolders(roots []besideRoot, dirs []backup.RestoreDir
 		}
 	}
 	for _, r := range roots {
+		if r.volume != "" {
+			if fi, err := os.Stat(r.copy); err != nil || !fi.IsDir() {
+				undo()
+				return nil, fmt.Errorf("the new volume %s%s is not at %s", r.volume, besideSuffix, s.toHostPath(r.copy))
+			}
+			continue
+		}
 		if err := os.Mkdir(r.copy, 0o755); err != nil { //nolint:gosec // G301: a restored folder on a share must stay readable for its user
 			undo()
 			if errors.Is(err, fs.ErrExist) {
@@ -268,10 +279,120 @@ func (s *Service) besideFolders(roots []besideRoot) []BesideFolder {
 }
 
 // containerBeside is what makes a container restore plan one next to the
-// original: the copy's folders and what the check reports about it.
+// original: the copy's folders, the volumes it gets of its own and what the
+// check reports about it.
 type containerBeside struct {
-	roots []besideRoot
-	view  BesidePlan
+	roots   []besideRoot
+	volumes []model.Volume
+	view    BesidePlan
+}
+
+// volumeMaker is what giving a copy volumes of its own needs from Docker.
+type volumeMaker interface {
+	volumeInspector
+	CreateVolume(ctx context.Context, v model.Volume) error
+	RemoveVolume(ctx context.Context, name string) error
+}
+
+var _ volumeMaker = (*dockercli.Client)(nil)
+
+// besideVolumeFolders maps the container path of the folder Docker keeps each
+// named volume of the container in to the volume's name. Only a volume Host
+// Data reaches in the local driver's layout, <root>/volumes/<name>/_data, is
+// in it, since the copy's new volume then lies in the folder next to it.
+func (s *Service) besideVolumeFolders(in model.Inspect) map[string]string {
+	out := map[string]string{}
+	for _, m := range in.Mounts {
+		if m.Type != "volume" || isAnonymousVolume(m) || !dockercli.ValidVolumeName(m.Name) {
+			continue
+		}
+		src := path.Clean(m.Source)
+		if path.Base(src) != "_data" || path.Base(path.Dir(src)) != m.Name {
+			continue
+		}
+		if dir, ok := s.toContainerPath(path.Dir(src)); ok {
+			out[dir] = m.Name
+		}
+	}
+	return out
+}
+
+// volumeAcross names a volume of the container whose folder lies in folder or
+// holds it.
+func (s *Service) volumeAcross(in model.Inspect, folder string) (string, bool) {
+	for _, m := range in.Mounts {
+		if m.Type != "volume" || m.Source == "" {
+			continue
+		}
+		at, ok := s.toContainerPath(m.Source)
+		if ok && (at == folder || isStrictDescendant(at, folder) || isStrictDescendant(folder, at)) {
+			return m.Name, true
+		}
+	}
+	return "", false
+}
+
+// guardBesideVolumes refuses a copy whose new volume Docker has already, as a
+// copy never writes into anything that was there before it.
+func (s *Service) guardBesideVolumes(ctx context.Context, vols []model.Volume) error {
+	if len(vols) == 0 {
+		return nil
+	}
+	maker, ok := s.docker.(volumeMaker)
+	if !ok {
+		return errors.New("this Docker connection cannot create volumes")
+	}
+	for _, v := range vols {
+		at, err := maker.VolumeInspect(ctx, v.Name)
+		if err != nil {
+			return fmt.Errorf("look for the Docker volume %s: %w", v.Name, err)
+		}
+		if at != "" {
+			return destinationRefusal("the Docker volume %s already exists. Remove it, then restore again", v.Name)
+		}
+	}
+	return nil
+}
+
+// makeBesideVolumes creates the copy's volumes, each of which has to be new.
+// The returned undo removes them again, also once ctx is cancelled.
+func (s *Service) makeBesideVolumes(ctx context.Context, vols []model.Volume) (undo func(), err error) {
+	if err := s.guardBesideVolumes(ctx, vols); err != nil {
+		return func() {}, err
+	}
+	maker, _ := s.docker.(volumeMaker)
+	var made []string
+	undo = func() {
+		for _, name := range made {
+			if err := maker.RemoveVolume(context.WithoutCancel(ctx), name); err != nil {
+				log.Printf("api: restore: removing the unfinished copy's volume %s: %v", name, err)
+			}
+		}
+	}
+	for _, v := range vols {
+		if err := maker.CreateVolume(ctx, v); err != nil {
+			undo()
+			return func() {}, fmt.Errorf("create the volume %s: %w", v.Name, err)
+		}
+		made = append(made, v.Name)
+	}
+	return undo, nil
+}
+
+// makeBesideCopy creates what a container's copy is restored into: its
+// volumes first, since Docker creates the folders of those. The returned undo
+// removes all of it.
+func (s *Service) makeBesideCopy(ctx context.Context, b *containerBeside, dirs []backup.RestoreDir) (undo func(), err error) {
+	undoVolumes, err := s.makeBesideVolumes(ctx, b.volumes)
+	if err != nil {
+		return func() {}, err
+	}
+	undoFolders, err := s.makeBesideFolders(b.roots, dirs)
+	if err != nil {
+		undoVolumes()
+		return func() {}, err
+	}
+	return func() { undoFolders(); undoVolumes() }, nil
 }
 
 // prepareRestoreBeside prepares the restore of a container next to the
@@ -301,7 +422,29 @@ func (s *Service) prepareRestoreBeside(ctx context.Context, name, snapshotID, so
 	for i, p := range plan.appdataPaths {
 		inPlace[i] = backup.RestoreDir{Subtree: p, Target: p}
 	}
-	roots, dirs := besideLayout(inPlace, besideRootOf(s.cfg.DataRootSegments))
+	// A volume's folder is copied as a whole, into the folder of a new volume.
+	volumeFolders := s.besideVolumeFolders(plan.inspect)
+	folderOf := besideRootOf(s.cfg.DataRootSegments)
+	roots, dirs := besideLayout(inPlace, func(p string) string {
+		for dir := range volumeFolders {
+			if p == dir || isStrictDescendant(p, dir) {
+				return dir
+			}
+		}
+		return folderOf(p)
+	})
+	var volumes []model.Volume
+	for i, r := range roots {
+		if name, ok := volumeFolders[r.original]; ok {
+			roots[i].volume = name
+			volumes = append(volumes, model.Volume{Name: name + besideSuffix, Labels: besideLabels(nil, name, plan.snapshotID)})
+		} else if vol, ok := s.volumeAcross(plan.inspect, r.original); ok {
+			return containerRestorePlan{}, destinationRefusal("%s keeps data in the Docker volume %s, which cannot be copied into a new volume. Replace the original or restore into a folder instead", name, vol)
+		}
+	}
+	if err := s.guardBesideVolumes(ctx, volumes); err != nil {
+		return containerRestorePlan{}, err
+	}
 	if err := s.guardBesideRoots(roots); err != nil {
 		return containerRestorePlan{}, err
 	}
@@ -314,7 +457,7 @@ func (s *Service) prepareRestoreBeside(ctx context.Context, name, snapshotID, so
 	in := plan.inspect
 	hostRoots := make([]besideRoot, len(roots))
 	for i, r := range roots {
-		hostRoots[i] = besideRoot{original: s.toHostPath(r.original), copy: s.toHostPath(r.copy)}
+		hostRoots[i] = besideRoot{original: s.toHostPath(r.original), copy: s.toHostPath(r.copy), volume: r.volume}
 	}
 	binds, shared, err := besideBinds(in.HostConfig.VolumeBinds(), hostRoots)
 	if err != nil {
@@ -336,6 +479,9 @@ func (s *Service) prepareRestoreBeside(ctx context.Context, name, snapshotID, so
 		if moved, ok := besidePath(hostRoots, path.Clean(m.Source)); ok {
 			in.Mounts[i].Source = moved
 		}
+		if m.Type == "volume" && slices.ContainsFunc(roots, func(r besideRoot) bool { return r.volume == m.Name }) {
+			in.Mounts[i].Name = m.Name + besideSuffix
+		}
 	}
 	in.HostConfig.PortBindings, view.Ports = besidePorts(in.HostConfig.PortBindings, allocs)
 	in.HostConfig.RestartPolicy = model.RestartPolicy{Name: "no"}
@@ -349,17 +495,19 @@ func (s *Service) prepareRestoreBeside(ctx context.Context, name, snapshotID, so
 	plan.inspect = in
 	plan.restoreDirs = dirs
 	plan.beside = &containerBeside{
-		roots: roots,
-		view:  BesidePlan{Name: copyName, Folders: s.besideFolders(roots), Container: &view},
+		roots:   roots,
+		volumes: volumes,
+		view:    BesidePlan{Name: copyName, Folders: s.besideFolders(roots), Container: &view},
 	}
 	return plan, nil
 }
 
-// besideBinds points the copy's volumes at its own folders. A volume above a
-// copied folder, and one the backup holds nothing of, stays where it is; the
-// writable ones of those are returned as shared. It refuses a container that
-// would still reach the original's files: through another path to a copied
-// folder, or because no volume leads into it at all.
+// besideBinds points the copy's volumes at its own folders, and a named volume
+// whose folder is copied at the new volume. A volume above a copied folder,
+// and one the backup holds nothing of, stays where it is; the writable ones of
+// those are returned as shared. It refuses a container that would still reach
+// the original's files: through another path to a copied folder, or because no
+// volume leads into it at all.
 func besideBinds(binds []string, roots []besideRoot) (out, shared []string, err error) {
 	out = make([]string, len(binds))
 	shared = []string{}
@@ -373,7 +521,10 @@ func besideBinds(binds []string, roots []besideRoot) (out, shared []string, err 
 		_, opts, _ := strings.Cut(rest, ":")
 		writable := !slices.Contains(strings.Split(opts, ","), "ro")
 		if !strings.HasPrefix(host, "/") {
-			if writable {
+			if j := slices.IndexFunc(roots, func(r besideRoot) bool { return r.volume == host }); j >= 0 {
+				out[i] = host + besideSuffix + ":" + rest
+				reached[j] = true
+			} else if writable {
 				shared = append(shared, host)
 			}
 			continue
@@ -492,7 +643,7 @@ func (s *Service) executeRestoreBeside(ctx context.Context, name string, plan co
 		SnapshotID:   plan.snapshotID,
 		Dirs:         plan.restoreDirs,
 		MakeDirs: func() (err error) {
-			undo, err = s.makeBesideFolders(plan.beside.roots, plan.restoreDirs)
+			undo, err = s.makeBesideCopy(rctx, plan.beside, plan.restoreDirs)
 			return err
 		},
 		WithoutRuntime: plan.withoutRuntime,

@@ -86,6 +86,16 @@ func daemonAt(t *testing.T, version string) (*Client, *[]string) {
 	return &Client{api: api}, &paths
 }
 
+func TestRemoveVolumeAsksTheDaemonToDeleteThatVolume(t *testing.T) {
+	c, paths := daemonAt(t, "1.41")
+	if err := c.RemoveVolume(t.Context(), "pgdata-restored"); err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Contains(*paths, "/v1.41/volumes/pgdata-restored") {
+		t.Fatalf("requests = %v, want the volume pgdata-restored removed", *paths)
+	}
+}
+
 // An Unraid or TrueNAS host can run a Docker well behind the SDK, and it
 // answers only requests in an API version it speaks.
 func TestTheClientSpeaksTheAPIVersionOfAnOlderDaemon(t *testing.T) {

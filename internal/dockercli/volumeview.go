@@ -105,6 +105,14 @@ func (c *Client) CreateVolume(ctx context.Context, v model.Volume) error {
 	return nil
 }
 
+// RemoveVolume removes the named volume with the data Docker keeps in it.
+func (c *Client) RemoveVolume(ctx context.Context, name string) error {
+	if _, err := c.api.VolumeRemove(ctx, name, client.VolumeRemoveOptions{}); err != nil {
+		return fmt.Errorf("dockercli: remove volume %s: %w", name, err)
+	}
+	return nil
+}
+
 func volumeCreateOptions(v model.Volume) client.VolumeCreateOptions {
 	return client.VolumeCreateOptions{Name: v.Name, Driver: v.Driver, DriverOpts: v.DriverOpts, Labels: v.Labels}
 }

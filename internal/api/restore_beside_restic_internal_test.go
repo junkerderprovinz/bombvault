@@ -309,6 +309,134 @@ func TestRestoreBesideContainerCancelledLeavesNoHalfCopy(t *testing.T) {
 	}
 }
 
+const ncImage = "nextcloud/aio-nextcloud:latest"
+
+// seedNextcloud puts Nextcloud AIO's container on the rig, with its data in a
+// named volume that a Host Data at the host's / reaches, and has the service
+// back it up.
+func (r *restoreRig) seedNextcloud(t *testing.T) (store.Target, string) {
+	t.Helper()
+	r.svc.cfg.HostSourceRoot = "/"
+	r.write(t, map[string]string{
+		ncData + "/config/config.php": "<?php $CONFIG = [];",
+		ncData + "/version.php":       "31.0.0",
+	})
+	r.docker.volumes[ncVolume] = model.Volume{Name: ncVolume, Driver: "local"}
+	in := model.Inspect{ID: "id-nc", Name: "/" + ncName, Running: true, Config: model.Config{Image: ncImage}}
+	in.HostConfig.Binds = []string{ncVolume + ":/var/www/html:rw"}
+	in.Mounts = []model.Mount{{Type: "volume", Name: ncVolume, Source: ncData, Destination: "/var/www/html"}}
+	r.docker.containers[ncName] = in
+	r.docker.images[ncImage] = true
+
+	if _, err := r.svc.Backup(context.Background(), ncName); err != nil {
+		t.Fatalf("seed backup: %v", err)
+	}
+	tg, err := r.st.GetTargetByContainer(ncName)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return tg, r.lastRun(t, tg.ID, "backup").SnapshotID
+}
+
+func TestRestoreBesideContainerGivesTheCopyAVolumeOfItsOwn(t *testing.T) {
+	r := newRestoreRig(t)
+	tg, snap := r.seedNextcloud(t)
+	data := filepath.Join(r.root, ncData)
+	copyName := ncVolume + besideSuffix
+	copyData := filepath.Join(r.root, rigVolumeData(copyName))
+	atBackup := treeSum(t, data, false)
+	r.write(t, map[string]string{ncData + "/version.php": "32.0.0"})
+	before := treeSum(t, data, true)
+	r.docker.forget()
+
+	if res := r.check(t, RestoreCheckRequest{Kind: checkContainer, Name: ncName, SnapshotID: snap, Target: targetBeside}); !res.Ready {
+		t.Fatalf("checks = %+v", res.Checks)
+	}
+	if calls := r.docker.did("volume-create"); len(calls) != 0 {
+		t.Fatalf("a check asked Docker to %v", calls)
+	}
+	started, err := r.svc.StartRestore(context.Background(), ncName, snap, "local", RestoreOptions{Beside: true})
+	if err != nil || !started {
+		t.Fatalf("StartRestore: started=%v err=%v", started, err)
+	}
+	r.wait(t)
+
+	if run := r.lastRun(t, tg.ID, "restore"); run.Status != "success" {
+		t.Fatalf("run = %+v", run)
+	}
+	if got := treeSum(t, data, true); got != before {
+		t.Fatal("the original's volume changed")
+	}
+	if got := treeSum(t, copyData, false); got != atBackup {
+		t.Fatal("the copy's volume is not what the backup held")
+	}
+	if calls := r.docker.did("volume-create", "volume-remove", "stop", "remove", "start"); !slices.Equal(calls, []string{"volume-create:" + copyName}) {
+		t.Fatalf("the restore asked Docker to %v", calls)
+	}
+	if v := r.docker.volumes[copyName]; v.Driver != "" || len(v.DriverOpts) != 0 || v.Labels[restoredFromLabel] != ncVolume {
+		t.Fatalf("the copy's volume = %+v, want one of Docker's defaults that names the original", v)
+	}
+	made, ok := r.docker.container(ncName + besideSuffix)
+	if !ok || made.Running {
+		t.Fatalf("want a stopped copy, got %+v (found=%v)", made, ok)
+	}
+	if want := []string{copyName + ":/var/www/html:rw"}; !slices.Equal(made.HostConfig.Binds, want) {
+		t.Fatalf("binds = %q, want %q", made.HostConfig.Binds, want)
+	}
+	if m := made.Mounts[0]; m.Name != copyName || m.Source != rigVolumeData(copyName) {
+		t.Fatalf("mount = %+v, want the copy's volume", m)
+	}
+	if original, _ := r.docker.container(ncName); original.HostConfig.Binds[0] != ncVolume+":/var/www/html:rw" {
+		t.Fatalf("the original changed: %+v", original)
+	}
+}
+
+func TestRestoreBesideContainerRefusesAVolumeOfTheCopysNameThatIsThere(t *testing.T) {
+	r := newRestoreRig(t)
+	_, snap := r.seedNextcloud(t)
+	copyName := ncVolume + besideSuffix
+	r.docker.volumes[copyName] = model.Volume{Name: copyName}
+	r.docker.forget()
+
+	started, err := r.svc.StartRestore(context.Background(), ncName, snap, "local", RestoreOptions{Beside: true})
+
+	if started || !isDestinationRefusal(err) || !strings.Contains(err.Error(), "the Docker volume "+copyName+" already exists") {
+		t.Fatalf("started=%v err=%v, want a refusal naming the volume", started, err)
+	}
+	if calls := r.docker.did("volume-create", "volume-remove", "create"); len(calls) != 0 {
+		t.Fatalf("a refused restore asked Docker to %v", calls)
+	}
+}
+
+func TestRestoreBesideContainerCancelledRemovesTheCopysVolume(t *testing.T) {
+	r := newRestoreRig(t)
+	tg, snap := r.seedNextcloud(t)
+	copyName := ncVolume + besideSuffix
+	entered := r.stall()
+
+	if started, err := r.svc.StartRestore(context.Background(), ncName, snap, "local", RestoreOptions{Beside: true}); err != nil || !started {
+		t.Fatalf("StartRestore: started=%v err=%v", started, err)
+	}
+	await(t, entered)
+	if _, err := os.Stat(filepath.Join(r.root, rigVolumeData(copyName), "half-restored")); err != nil {
+		t.Fatalf("the restore is not writing into the copy's volume: %v", err)
+	}
+	if !r.svc.CancelRun("container:" + ncName) {
+		t.Fatal("the restore cannot be cancelled under its progress key")
+	}
+	r.wait(t)
+
+	if run := r.lastRun(t, tg.ID, "restore"); run.Status != "cancelled" {
+		t.Fatalf("run = %+v, want cancelled", run)
+	}
+	if _, left := r.docker.volumes[copyName]; left {
+		t.Fatal("a cancelled restore left the copy's volume")
+	}
+	if got := entries(t, filepath.Join(r.root, "var/lib/docker/volumes")); !slices.Equal(got, []string{ncVolume}) {
+		t.Fatalf("a cancelled restore left %v among the volumes", got)
+	}
+}
+
 const winXML = `<domain type='kvm'>
   <name>win</name>
   <uuid>6f1c2f0e-3c57-4d3b-9a43-0c2d3b1f7a10</uuid>
