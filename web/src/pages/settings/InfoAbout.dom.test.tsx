@@ -124,9 +124,14 @@ it("loads nothing from BMAC or PayPal until their windows open", () => {
   renderCard();
   // The app promises no telemetry, so a payment provider is not contacted
   // just because somebody looked at Settings.
+  const fromPaypal = (src: string) => {
+    if (!src) return false;
+    const host = new URL(src).hostname;
+    return host === "paypal.com" || host.endsWith(".paypal.com");
+  };
   const external = () => ({
     frames: document.querySelectorAll("iframe").length,
-    scripts: [...document.querySelectorAll("script")].filter((s) => s.src.includes("paypal.com")).length,
+    scripts: [...document.querySelectorAll("script")].filter((s) => fromPaypal(s.src)).length,
   });
   expect(external()).toEqual({ frames: 0, scripts: 0 });
 
