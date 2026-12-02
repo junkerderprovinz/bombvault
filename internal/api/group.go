@@ -1211,6 +1211,14 @@ func (h *Handler) handleGroupCall(w http.ResponseWriter, r *http.Request) {
 		h.svc.fortressDirect(f).ServeHTTP(w, r)
 		return
 	}
+	// While the fortress closes or opens again, the pairing it is leaving and
+	// the group on the old phrase answer for a moment. They would refuse the
+	// fortress's members as strangers, which they give up on, while a group
+	// that is not open is waited out.
+	if _, member, _ := h.svc.fortressMembership(); member {
+		http.NotFound(w, r)
+		return
+	}
 	h.svc.pairing().ServeDirect(w, r)
 }
 
