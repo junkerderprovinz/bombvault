@@ -652,7 +652,9 @@ export function Restore() {
                   returnFocus={() => selectStart.current?.querySelector("button")?.focus()}
                   t={t}
                 >
-                  <BarButton label={t("snapshots.restore")} glyph={<IconRestore />} onClick={() => setMany(chosenItems)} wide />
+                  <span data-new-way="restore-many" className="flex">
+                    <BarButton label={t("snapshots.restore")} glyph={<IconRestore />} onClick={() => setMany(chosenItems)} wide />
+                  </span>
                 </BulkBar>
               )}
 

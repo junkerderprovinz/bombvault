@@ -64,6 +64,29 @@ const TO_CONTAINER_SETTINGS: WayStep[] = ["/backups", "container", { within: "en
 /** Every release that brought something new, newest first. */
 export const RELEASES: Release[] = [
   {
+    version: "10.7.3",
+    changes: [
+      { id: "host-volumes", text: "whatsNew.hostVolumes" },
+      // The choice stands in the window that Restore in the selection bar opens.
+      {
+        id: "restore-without-data",
+        page: "/restore",
+        where: ["nav.restore"],
+        way: ["/restore", "restore-many"],
+        text: "whatsNew.restoreWithoutData",
+      },
+      { id: "restore-networks", text: "whatsNew.restoreNetworks" },
+      // The edit window carries the same row, and the way leads into the add form.
+      {
+        id: "files-size-limit",
+        page: "/backups",
+        where: ["backups.title"],
+        way: ["/backups", "add-entry", "add-folder"],
+        text: "whatsNew.filesSizeLimit",
+      },
+    ],
+  },
+  {
     version: "10.7.0",
     changes: [
       { id: "phone-zfs-replicas", text: "whatsNew.phoneZfsReplicas" },

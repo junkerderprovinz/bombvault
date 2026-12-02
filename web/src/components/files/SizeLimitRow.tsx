@@ -10,7 +10,7 @@ export function SizeLimitRow({ value, onChange }: { value: SizeLimit; onChange: 
   const { t } = useT();
   const id = useId();
   return (
-    <SettingRow label={t("files.maxFileSize")} hint={t("files.maxFileSizeHint")} htmlFor={id}>
+    <SettingRow label={t("files.maxFileSize")} hint={t("files.maxFileSizeHint")} htmlFor={id} newId="files-size-limit">
       <NumberField
         id={id}
         wrapperClassName="w-28"

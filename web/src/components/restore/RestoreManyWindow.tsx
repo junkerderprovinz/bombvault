@@ -581,18 +581,20 @@ export function RestoreManyWindow({ items, onClose }: { items: BackupItem[]; onC
         <>
           {hasContainers && (
             <Section title={t("restoreMany.containers")}>
-              <Selector
-                items={[
-                  { id: "data", label: t("restoreMany.withData") },
-                  { id: "definition", label: t("restoreMany.withoutData"), tip: t("restoreMany.withoutDataHint") },
-                ]}
-                label={t("restoreMany.containers")}
-                select="one"
-                activation="manual"
-                fit
-                active={content}
-                onChange={(id) => setContent(id === "definition" ? "definition" : "data")}
-              />
+              <span data-new="restore-without-data" className="flex">
+                <Selector
+                  items={[
+                    { id: "data", label: t("restoreMany.withData") },
+                    { id: "definition", label: t("restoreMany.withoutData"), tip: t("restoreMany.withoutDataHint") },
+                  ]}
+                  label={t("restoreMany.containers")}
+                  select="one"
+                  activation="manual"
+                  fit
+                  active={content}
+                  onChange={(id) => setContent(id === "definition" ? "definition" : "data")}
+                />
+              </span>
             </Section>
           )}
 
