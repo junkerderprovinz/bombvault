@@ -93,3 +93,52 @@ func TestFlashAndConfigHaveABreakdown(t *testing.T) {
 		})
 	}
 }
+
+func TestABreakdownAfterABackupComparesWithWhatRetentionKept(t *testing.T) {
+	f := newPlacementFixture(t)
+	repo := f.singletonRepo("flash")
+	older, before, newest := snap("a1a1a1a1", 100), snap("b1b1b1b1", 200), snap("c1c1c1c1", 300)
+	for _, s := range []*restic.Snapshot{&older, &before, &newest} {
+		s.Paths = []string{"/host/boot"}
+	}
+	listing := []restic.FileEntry{{Path: "/host", Type: "dir"}, {Path: "/host/boot", Type: "dir"}, file("/host/boot/bzimage", 500)}
+	f.eng.files = map[string][]restic.FileEntry{"b1b1b1b1": listing, "c1c1c1c1": listing}
+	f.hold(repo, older, before)
+	breakdownWhenDone(f, url.Values{"domain": {"flash"}})
+	var target string
+	if err := f.db.QueryRow(`SELECT target_id FROM size_breakdowns`).Scan(&target); err != nil {
+		t.Fatal(err)
+	}
+
+	// The backup holds its domain until its retention has run.
+	release := f.svc.lockDomain("flash")
+	f.hold(repo, older, before, newest)
+	run, err := f.st.StartRun(target, "backup")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := f.st.FinishRun(run, "success", newest.ID, 0, ""); err != nil {
+		t.Fatal(err)
+	}
+	time.Sleep(200 * time.Millisecond)
+	f.hold(repo, older, newest)
+	release()
+
+	deadline := time.Now().Add(5 * time.Second)
+	for {
+		row, ok, err := f.st.GetSizeBreakdown(target, newest.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if ok {
+			if row.ParentID != older.ID {
+				t.Fatalf("compared with %s, want %s, the backup retention kept", row.ParentID, older.ID)
+			}
+			return
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("the new backup got no breakdown")
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+}

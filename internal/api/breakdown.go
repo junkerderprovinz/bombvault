@@ -358,6 +358,13 @@ func (s *Service) refreshBreakdownAfter(runID string) {
 	if err != nil || !ok {
 		return
 	}
+	// A backup records its run before its retention forgets older snapshots
+	// under the domain's lock, and a breakdown listed in between compares with
+	// a snapshot that is about to go.
+	if mu := s.repoMu[domain]; mu != nil {
+		mu.Lock()
+		defer mu.Unlock()
+	}
 	s.enqueueBreakdown(domain, run.TargetID)
 }
 
