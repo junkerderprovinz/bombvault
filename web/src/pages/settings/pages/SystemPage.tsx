@@ -87,7 +87,7 @@ export function SystemPage() {
               </label>
               {onlyClassicRecipients(settings.exportAgeRecipients) && (
                 <Notice dismissKey="export-classic-age-keys">
-                  {withLtrPlaceholder(t("export.encrypt.recipientsClassic"), "{command}", "age-keygen -pq")}
+                  {withLtrPlaceholder(t("export.encrypt.recipientsClassic"), "{command}", "age-keygen -pq -o key.txt")}
                 </Notice>
               )}
             </>

@@ -462,7 +462,7 @@ describe("the System tile", () => {
 
     it("suggests a post-quantum key while every recipient is a classic one", async () => {
       const data = await renderRecipients(`# laptop\n${classic}\n${classic.replace("ql3", "qx9")}`);
-      expect(data.getByRole("note").textContent).toContain("age-keygen -pq");
+      expect(data.getByRole("note").textContent).toContain("age-keygen -pq -o key.txt");
     });
 
     it("stays away once a post-quantum key is in the list", async () => {
