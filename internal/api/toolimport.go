@@ -69,6 +69,8 @@ type toolSetView struct {
 	// Taken names a folder set that backs the same folder up already.
 	Taken    string   `json:"taken,omitempty"`
 	Excludes []string `json:"excludes"`
+	// MaxFileSize is the job's size limit in bytes, 0 for none.
+	MaxFileSize int64 `json:"maxFileSize"`
 }
 
 type toolDestView struct {
@@ -184,7 +186,7 @@ func (h *Handler) toolImportPlan(in toolImportInput) ([]toolJobView, []jobimport
 			if len(job.Sources) > 1 {
 				name += "-" + cleanSetName(path.Base(source))
 			}
-			set := toolSetView{Key: strconv.Itoa(j), Name: freeName(names, name), Source: finder.shown(source)}
+			set := toolSetView{Key: strconv.Itoa(j), Name: freeName(names, name), Source: finder.shown(source), MaxFileSize: job.MaxFileSize}
 			if rel, ok := finder.find(source); ok {
 				set.Path = rel
 				for _, fs := range sets {
@@ -301,7 +303,7 @@ func (h *Handler) applyToolJob(ctx context.Context, finder *folderFinder, job jo
 			problems = append(problems, fmt.Sprintf("%s: choose the folder that %s is on this server", set.Name, set.Source))
 			continue
 		}
-		fs := store.FileSet{Name: set.Name, Path: rel, Excludes: finder.excludes(job, job.Sources[i], rel), Enabled: job.Enabled}
+		fs := store.FileSet{Name: set.Name, Path: rel, Excludes: finder.excludes(job, job.Sources[i], rel), MaxFileSize: job.MaxFileSize, Enabled: job.Enabled}
 		if loc != "" {
 			fs.Repo, fs.RepoChosen = repoID, store.RepoChosen
 		}

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"math"
 	"net/url"
 	"regexp"
 	"slices"
@@ -94,6 +95,12 @@ func Duplicati(data []byte, loc *time.Location) (Job, error) {
 				retention = true
 				job.note(NoteRetention, "")
 			}
+		case name == "skip-files-larger-than":
+			if size, ok := duplicatiSize(s.Value); ok {
+				job.MaxFileSize = size
+			} else {
+				options = append(options, s.Name)
+			}
 		case !duplicatiQuiet[name]:
 			options = append(options, s.Name)
 		}
@@ -113,6 +120,35 @@ func Duplicati(data []byte, loc *time.Location) (Job, error) {
 	job.Dest, notes = duplicatiDestination(b.TargetURL)
 	job.Notes = append(job.Notes, notes...)
 	return job, nil
+}
+
+// duplicatiSizeUnits are the suffixes Duplicati reads a size with, the
+// longer spellings first so that "mib" is not cut as "b". Its units are
+// binary.
+var duplicatiSizeUnits = []struct {
+	suffix string
+	bytes  int64
+}{
+	{"tib", 1 << 40}, {"gib", 1 << 30}, {"mib", 1 << 20}, {"kib", 1 << 10},
+	{"tb", 1 << 40}, {"gb", 1 << 30}, {"mb", 1 << 20}, {"kb", 1 << 10}, {"b", 1},
+}
+
+// duplicatiSize reads a size the way Duplicati reads --skip-files-larger-than:
+// a whole number and a unit, megabytes when it names none.
+func duplicatiSize(s string) (int64, bool) {
+	s = strings.ToLower(strings.TrimSpace(s))
+	unit := int64(1 << 20)
+	for _, u := range duplicatiSizeUnits {
+		if n, ok := strings.CutSuffix(s, u.suffix); ok {
+			s, unit = strings.TrimSpace(n), u.bytes
+			break
+		}
+	}
+	n, err := strconv.ParseInt(s, 10, 64)
+	if err != nil || n <= 0 || n > math.MaxInt64/unit {
+		return 0, false
+	}
+	return n * unit, true
 }
 
 func (j *Job) duplicatiFilter(f duplicatiFilter) {
