@@ -6946,7 +6946,7 @@ export const de: Translations = {
   "whatsNew.accounts": "Wer über einen Anmeldedienst kommt, bekommt ein Konto. Die Karte „Konten“ ändert seine Rolle, sperrt es oder entfernt es, und Sperren oder Entfernen beendet auch die Schlüssel und Freigaben, die es angelegt hat.",
   "whatsNew.phonesAlwaysPair": "Ein Handy, das die Gruppe hereingelassen hat, meldet sich immer an, ohne dass du erst einen Schalter umlegen musst. Willst du eines draußen halten, entfern es auf der Seite „Instanzen“.",
   "whatsNew.hostVolumes": "Docker-Volumes außerhalb von Host Data werden mitgesichert. BombVault liest sie über einen kurzlebigen Hilfscontainer, und eine Wiederherstellung schreibt sie zurück.",
-  "whatsNew.restoreWithoutData": "Ein Container, den es nicht mehr gibt, kommt auch nur aus seiner gespeicherten Konfig zurück. Stellst du mehrere auf einmal wieder her, wähl „Ohne Daten“.",
+  "whatsNew.restoreWithoutData": "Einen Container, den es nicht mehr gibt, holst du auch ohne seine Daten zurück, nur aus seiner gespeicherten Konfig. Stellst du mehrere auf einmal wieder her, wähl „Ohne Daten“.",
   "whatsNew.restoreNetworks": "Eine Wiederherstellung legt ein fehlendes Bridge-Netzwerk, etwa das eines Compose-Projekts, wieder an, bevor sie den Container zurückholt. Das klappt mit Sicherungen ab 10.7.3.",
   "whatsNew.filesSizeLimit": "Ein Ordner-Set kann Dateien über einer Größe deiner Wahl auslassen, etwa große Videos. Stell das beim Hinzufügen oder Bearbeiten des Sets unter „Dateien überspringen, die größer sind als“ ein.",
   "whatsNew.phoneZfsReplicas": "Die Android-App zeigt deine ZFS-Replikate und ihre Server und startet „Jetzt replizieren“ und „Alle jetzt replizieren“.",
