@@ -98,6 +98,14 @@ describe("accent text on a colour the presets never come near", () => {
     expect(root.getPropertyValue("--accent-hover-light")).toBe("");
   });
 
+  it("gives Sunflower a deeper quiet-button fill on the light theme and drops it for a colour that clears the step", () => {
+    applyAccent(DEFAULT_ACCENT);
+    expect(root.getPropertyValue("--accent-raised-light")).toMatch(/^#[0-9A-F]{6}$/);
+    expect(root.getPropertyValue("--accent-raised-dark")).toBe("");
+    applyAccent("#1D99F3");
+    expect(root.getPropertyValue("--accent-raised-light")).toBe("");
+  });
+
   it("lets the stylesheet's step stand for a preset", () => {
     applyAccent("#0000FF");
     applyAccent(DEFAULT_ACCENT);

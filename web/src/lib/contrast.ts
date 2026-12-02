@@ -5,7 +5,7 @@
 /** The ratio body text needs, and the floor of every ink computed here. */
 export const MIN_TEXT_CONTRAST = 4.5;
 
-import { darkenTo, INK_LIGHTNESS, lightenTo, stoneOf } from "./oklab";
+import { darkenTo, INK_LIGHTNESS, lightenTo, oklabOf, srgbOf, stoneOf } from "./oklab";
 
 // Carbon's own ink: on a yellow accent a brown-tinted black reads as a smudge.
 const DARK_INK = "#161616";
@@ -166,4 +166,50 @@ export function accentHovers(hex: string): { light: string | undefined; dark: st
     return hexOf(steps.find(shows) ?? steps[0] ?? step(away));
   };
   return { light: hover(stoneOf(hex, ...STONE.lightText)), dark: hover(stoneOf(hex, ...STONE.darkText)) };
+}
+
+/**
+ * --hover-raised in index.css: its OKLab lightness on each theme and the share
+ * of the accent's chroma it takes.
+ */
+export const HOVER_RAISED = { light: 0.86, dark: 0.41, oled: 0.405, chroma: 0.22 } as const;
+
+/**
+ * The accent a quiet button fills with under the pointer where it rests on
+ * --hover-raised, as a list row's action does on the lit row. A light accent
+ * can sit within a hair of that step on the light theme, and a deep one on the
+ * dark themes. There the fill moves in OKLab one step further the way the ramp
+ * goes, deeper on light and lighter on dark, just far enough to clear
+ * MIN_HOVER_STEP, and keeps its hue and its ink. Undefined means the accent
+ * itself clears the step.
+ */
+export function accentRaised(hex: string): { light: string | undefined; dark: string | undefined } {
+  if (!validHex(hex)) return { light: undefined, dark: undefined };
+  const [l, a, b] = oklabOf(hex);
+  const raised = (lightness: number) => srgbOf([lightness, a * HOVER_RAISED.chroma, b * HOVER_RAISED.chroma]);
+  const step = (grounds: string[], to: (lightness: number) => string, end: number) => {
+    const clears = (lightness: number) => grounds.every((g) => contrastRatio(to(lightness), g) >= MIN_HOVER_STEP);
+    if (clears(l)) return undefined;
+    let near = l;
+    let far = end;
+    for (let i = 0; i < 16; i++) {
+      const mid = (near + far) / 2;
+      if (clears(mid)) far = mid;
+      else near = mid;
+    }
+    return to(far);
+  };
+  return {
+    light: step([raised(HOVER_RAISED.light)], (lightness) => darkenTo(hex, lightness), 0),
+    dark: step([raised(HOVER_RAISED.dark), raised(HOVER_RAISED.oled)], (lightness) => lightenTo(hex, lightness), 1),
+  };
+}
+
+/**
+ * accentRaised as one value for both themes, for a colour the stylesheet only
+ * meets through a custom property on the root, such as a rainbow position.
+ */
+export function raisedCss(hex: string): string {
+  const { light, dark } = accentRaised(hex);
+  return light || dark ? `light-dark(${light ?? hex}, ${dark ?? hex})` : hex;
 }

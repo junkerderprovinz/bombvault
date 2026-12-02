@@ -36,6 +36,24 @@ describe("hover by a colour step", () => {
     }
   });
 
+  it("fills a quiet action on the lit row a step off --hover-raised, in a rainbow position's hue too", () => {
+    expect(CSS).toMatch(/--accent-raised:\s*var\(--accent-raised-picked, var\(--accent\)\);/);
+    const position = CSS.match(/\[data-rainbow\] \.glim-hue \{([^}]*--accent: var\(--item-hue\);[^}]*)\}/)?.[1] ?? "";
+    for (const line of ["--accent-raised: var(--item-hue-raised);", "--color-accentRaised: var(--accent-raised);", "--color-hoverRaised: var(--hover-raised);"]) {
+      expect(position).toContain(line);
+    }
+    const fills = [...CSS.matchAll(/([^{}]*\.glim-list-row[^{}]*\.glim-btn-subtle[^{}]*)\{([^{}]*background-color:[^{}]*)\}/g)];
+    expect(fills.length).toBeGreaterThan(0);
+    for (const [, selector, body] of fills) expect(body.trim(), selector.trim()).toBe("background-color: var(--accent-raised);");
+  });
+
+  it("leaves a disabled GlimStone button its wash under the pointer", () => {
+    for (const tone of ["accent", "neutral", "subtle", "ok", "danger", "warn"]) {
+      expect(CSS).not.toContain(`.glim-btn--${tone}:hover`);
+      expect(CSS).toContain(`.glim-btn--${tone}:not(:disabled):hover`);
+    }
+  });
+
   it("dims nothing under the pointer in a component", () => {
     const files = sources(SRC);
     expect(files.length).toBeGreaterThan(100);

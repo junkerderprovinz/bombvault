@@ -42,6 +42,9 @@
   --color-accentGlyph: var(--accent-glyph);
   /* The hover step of a filled accent or status control (rule 21). */
   --color-accentHover: var(--accent-hover);
+  /* The accent a quiet button resting on hoverRaised fills with under the
+     pointer: hover:bg-accentRaised. */
+  --color-accentRaised: var(--accent-raised);
   --color-fieldPlaceholder: var(--field-placeholder);
   /* A field's resting, hovered and focused washes (rule 14). */
   --color-fieldRest: var(--field-rest);
@@ -415,13 +418,13 @@
 }
 /* A lit list row already wears --hover, which a quiet button in it would hover
    to and vanish into, so there it fills with the accent, as the row's tile
-   does. */
+   does, in the step that stands off --hover-raised. */
 .glim-list-row:is(:hover, :focus-within) > .glim-list-row-actions .glim-btn-subtle:not(:disabled):focus-visible,
 .glim-list-row:is(:hover, :focus-within) > .glim-list-row-actions .glim-btn-subtle:not(:disabled):focus-visible > .glim-btn-glyph {
   color: var(--accent-contrast);
 }
 .glim-list-row:is(:hover, :focus-within) > .glim-list-row-actions .glim-btn-subtle:not(:disabled):focus-visible {
-  background-color: var(--accent);
+  background-color: var(--accent-raised);
 }
 @media (hover: hover) {
   .glim-list-row:hover > .glim-list-row-actions .glim-btn-subtle:not(:disabled):hover,
@@ -429,7 +432,7 @@
     color: var(--accent-contrast);
   }
   .glim-list-row:hover > .glim-list-row-actions .glim-btn-subtle:not(:disabled):hover {
-    background-color: var(--accent);
+    background-color: var(--accent-raised);
   }
 }
 
@@ -1297,8 +1300,10 @@
   --brand-github:  #ffffff;
   --brand-discord: #949cf7;
 
-  /* Unset, and so falling back to the mix, unless lib/accent.ts wrote one. */
+  /* Unset, and so falling back to the mix and to the accent itself, unless
+     lib/accent.ts wrote them. */
   --accent-hover-picked: var(--accent-hover-dark);
+  --accent-raised-picked: var(--accent-raised-dark);
   /* Docker's blue, Android's green and Unraid's gradient are GlimStone's
      values on both grounds, so the light themes inherit them. */
   --brand-android:     #32de84;
@@ -1465,6 +1470,7 @@
   --brand-github:  #181717;
   --brand-discord: #5865f2;
   --accent-hover-picked: var(--accent-hover-light);
+  --accent-raised-picked: var(--accent-raised-light);
   color-scheme: light;
 
   /* The light ramp, mirroring the dark one step for step. */
@@ -1778,6 +1784,11 @@
 :root,
 [data-theme] {
   --accent-hover:      var(--accent-hover-picked, color-mix(in srgb, var(--accent) 85%, var(--stone-text)));
+  /* The accent a quiet button fills with under the pointer where it rests on
+     --hover-raised, as a list row's action does on the lit row. Where the
+     accent sits within a hair of that step, lib/accent.ts writes one a step
+     further the way the ramp goes. */
+  --accent-raised:     var(--accent-raised-picked, var(--accent));
   /* A state button is a soft wash of its hue under the hue's own text, a
      little deeper under the pointer, so it stays quieter than the one accent
      fill. */
@@ -2325,12 +2336,17 @@ body {
   /* Read against this element's own --accent, so a filled control steps from
      its hue, and in reactive mode from whatever the state rule below sets. */
   --accent-hover: color-mix(in srgb, var(--accent) 85%, var(--stone-text));
+  /* Restated for the same reason as --accent-text, so a quiet button's fill
+     on the lit row steps from the position's hue. */
+  --accent-raised: var(--item-hue-raised);
   --color-accent: var(--item-hue);
   --color-accentContrast: var(--item-hue-ink);
   --color-accentSoft: var(--item-hue-soft);
   --color-accentGlyph: var(--accent-glyph);
   --color-accentHover: var(--accent-hover);
+  --color-accentRaised: var(--accent-raised);
   --color-hover: var(--hover);
+  --color-hoverRaised: var(--hover-raised);
   /* The focus ring belongs to the position and is drawn around the element
      that owns the colour; the base :focus-visible rule reads it. Reactive mode
      does not reset it, because the ring only paints under focus, when the
@@ -5176,12 +5192,12 @@ a.glim-version-number {
   .glim-btn--danger { background-color: var(--status-fail-wash); color: var(--status-fail-text); }
   .glim-btn--warn { background-color: var(--status-warn-wash); color: var(--status-warn-text); }
   @media (hover: hover) {
-    .glim-btn--accent:hover { background-color: var(--accent-hover); }
-    .glim-btn--neutral:hover { background-color: var(--hover-raised); }
-    .glim-btn--subtle:hover { background-color: var(--hover); }
-    .glim-btn--ok:hover { background-color: var(--status-ok-wash-hover); }
-    .glim-btn--danger:hover { background-color: var(--status-fail-wash-hover); }
-    .glim-btn--warn:hover { background-color: var(--status-warn-wash-hover); }
+    .glim-btn--accent:not(:disabled):hover { background-color: var(--accent-hover); }
+    .glim-btn--neutral:not(:disabled):hover { background-color: var(--hover-raised); }
+    .glim-btn--subtle:not(:disabled):hover { background-color: var(--hover); }
+    .glim-btn--ok:not(:disabled):hover { background-color: var(--status-ok-wash-hover); }
+    .glim-btn--danger:not(:disabled):hover { background-color: var(--status-fail-wash-hover); }
+    .glim-btn--warn:not(:disabled):hover { background-color: var(--status-warn-wash-hover); }
   }
 
   /* The switch (Toggle). It is never a checkbox (rule 23). The thumb reads the

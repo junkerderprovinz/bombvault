@@ -16,6 +16,7 @@ import {
 } from "./disco";
 import { RAINBOW, getRainbow, rainbowAt, rainbowState, setRainbow } from "./appearance";
 import { contrastOn } from "./accent";
+import { raisedCss } from "./contrast";
 
 const STORAGE_KEY = "bv-disco";
 
@@ -91,12 +92,13 @@ describe("the walk", () => {
     expect(seen.size).toBe(20);
   });
 
-  it("writes the ink for the colour it paints", () => {
+  it("writes the ink and the quiet-button fill for the colour it paints", () => {
     setRainbow({ on: true, palette: ["#161616", ...RAINBOW.slice(1)] });
     setDisco(true);
     for (let i = 0; i < 8; i++) {
       vi.advanceTimersByTime(DISCO_TICK_MS / 3);
       expect(root.style.getPropertyValue("--rb-ink-7")).toBe(contrastOn(hue(7)));
+      expect(root.style.getPropertyValue("--rb-raised-7")).toBe(raisedCss(hue(7)));
     }
   });
 

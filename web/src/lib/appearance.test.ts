@@ -77,6 +77,7 @@ describe("hueVars", () => {
     expect(vars["--item-hue-wash"]).toBe("color-mix(in srgb, var(--rb-5) 7%, transparent)");
     expect(vars["--item-hue-glyph"]).toBe(inkCss("var(--rb-5)"));
     expect(vars["--item-hue-ring"]).toBe("var(--item-hue-glyph)");
+    expect(vars["--item-hue-raised"]).toBe("var(--rb-raised-5)");
   });
 
   it("wraps a position past either end of the palette, as rainbowColorAt does", () => {
