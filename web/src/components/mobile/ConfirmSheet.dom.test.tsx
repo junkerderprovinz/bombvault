@@ -205,8 +205,8 @@ describe("useConfirm presentation swap", () => {
     render(<ConfirmHarness results={results} />);
     fireEvent.click(screen.getByRole("button", { name: "trigger" })); // opens the confirmation
     const panel = screen.getByRole("dialog");
-    // The desktop discriminators: described message + the overlay surface a
-    // window floats on; never a tinted sheet panel.
+    // The desktop marks: a described message and the overlay surface a
+    // window floats on, never a tinted sheet panel.
     expect(panel.getAttribute("aria-describedby")).toBe("confirmdialog-message");
     expect(panel.className).toContain("bg-overlay");
     expect(panel.className).not.toContain("statusFail");

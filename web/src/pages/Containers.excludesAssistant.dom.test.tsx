@@ -136,8 +136,7 @@ describe("exclusion assistant size presentation", () => {
     expect(exact.getAttribute("title")).toBeNull();
 
     // The caveat may not be the least legible text in its own row: both figures
-    // carry the same tone (the hedge used to be text-stone-textMuted while the
-    // exact one was text-stone-textSub).
+    // carry the same tone.
     expect(atLeast.className).toContain("text-stone-textSub");
     expect(exact.className).toContain("text-stone-textSub");
 

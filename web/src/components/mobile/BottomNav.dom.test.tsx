@@ -18,8 +18,8 @@
 //   - every slot carries the colour engine (glim-hue + its own --item-hue)
 //     with the active/filled slot additionally carrying glim-active;
 //   - in glyph mode the slot's name lives in aria-label and opens the app's
-//     tip bubble (lib/useTipBubble), the sidebar's mechanism; the native
-//     title attribute is retired.
+//     tip bubble (lib/useTipBubble), the sidebar's mechanism, with no native
+//     title attribute.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
@@ -75,7 +75,7 @@ describe("BottomNav bar-card", () => {
     expect(host.className).toContain("pb-[var(--safe-area-bottom)]");
   });
 
-  it("the card wears the rail's class, still with no line", () => {
+  it("the card wears the rail's class and draws no line", () => {
     draw("/dashboard");
     const card = bar().querySelector("div.glim-sidebar");
     expect(card).not.toBeNull();
