@@ -1730,6 +1730,7 @@ const is: Partial<Translations> = {
   "export.encrypt.recipientsInvalid": "Hver lína þarf opinberan age-lykil sem byrjar á age1 eða age1pq1.",
   "export.encrypt.recipientsMixed": "age getur ekki dulkóðað samtímis fyrir eftirskammtalykla (age1pq1...) og hefðbundna lykla (age1...). Notaðu eina tegund fyrir alla viðtakendur.",
   "export.encrypt.recipientsTooMany": "age dulkóðar fyrir í mesta lagi 1024 viðtakendur.",
+  "export.encrypt.recipientsClassic": "Þetta eru allt hefðbundnir age-lyklar. Eftirskammtalykill heldur útflutningnum þínum leyndum lengur. Þú getur búið einn til með {command} og notað hann í stað þessara.",
 
   // Config self-backup
   "config.settingsTitle": "Stillingar Sjálfvirkrar afritunar",

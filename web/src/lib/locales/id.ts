@@ -1730,6 +1730,7 @@ const id: Partial<Translations> = {
   "export.encrypt.recipientsInvalid": "Setiap baris perlu kunci publik age yang diawali age1 atau age1pq1.",
   "export.encrypt.recipientsMixed": "age tidak bisa mengenkripsi sekaligus untuk kunci pasca-kuantum (age1pq1...) dan kunci klasik (age1...). Gunakan satu jenis untuk semua penerima.",
   "export.encrypt.recipientsTooMany": "age mengenkripsi untuk paling banyak 1024 penerima.",
+  "export.encrypt.recipientsClassic": "Semua ini adalah kunci age klasik. Kunci pasca-kuantum menjaga ekspor Anda tetap privat lebih lama. Anda bisa membuatnya dengan {command} dan memakainya sebagai pengganti kunci-kunci ini.",
 
   // Config self-backup
   "config.settingsTitle": "Pengaturan Cadangan mandiri",

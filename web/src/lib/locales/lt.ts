@@ -1730,6 +1730,7 @@ const lt: Partial<Translations> = {
   "export.encrypt.recipientsInvalid": "Kiekvienoje eilutėje turi būti viešas age raktas, prasidedantis age1 arba age1pq1.",
   "export.encrypt.recipientsMixed": "age negali vienu metu šifruoti postkvantiniams raktams (age1pq1...) ir klasikiniams raktams (age1...). Naudok vieną rūšį visiems gavėjams.",
   "export.encrypt.recipientsTooMany": "age šifruoja ne daugiau kaip 1024 gavėjams.",
+  "export.encrypt.recipientsClassic": "Visi šie raktai yra klasikiniai age raktai. Postkvantinis raktas ilgiau išlaiko tavo eksportus privačius. Gali jį sukurti su {command} ir naudoti vietoj šių.",
 
   // Config self-backup
   "config.settingsTitle": "Savarankiškos atsarginės kopijos nustatymai",

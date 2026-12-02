@@ -754,6 +754,7 @@ const he: Partial<Translations> = {
   "export.encrypt.recipientsInvalid": "כל שורה צריכה מפתח ציבורי age שמתחיל ב-age1 או ב-age1pq1.",
   "export.encrypt.recipientsMixed": "age לא יכול להצפין בבת אחת למפתחות פוסט-קוונטיים (age1pq1...) ולמפתחות קלאסיים (age1...). יש להשתמש בסוג אחד לכל הנמענים.",
   "export.encrypt.recipientsTooMany": "age מצפין ל-1024 נמענים לכל היותר.",
+  "export.encrypt.recipientsClassic": "כל אלה מפתחות age קלאסיים. מפתח פוסט-קוונטי שומר על הייצוא פרטי לאורך זמן רב יותר. אפשר ליצור אחד באמצעות {command} ולהשתמש בו במקומם.",
   "rclone.save": "שמירת תצורה",
 
   // Integrity (restic check)

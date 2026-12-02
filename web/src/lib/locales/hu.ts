@@ -754,6 +754,7 @@ const hu: Partial<Translations> = {
   "export.encrypt.recipientsInvalid": "Minden sorba age1 vagy age1pq1 kezdetű age nyilvános kulcs kell.",
   "export.encrypt.recipientsMixed": "Az age nem tud egyszerre titkosítani posztkvantum kulcsokhoz (age1pq1...) és klasszikus kulcsokhoz (age1...). Használj egyféle kulcsot minden címzetthez.",
   "export.encrypt.recipientsTooMany": "Az age legfeljebb 1024 címzetthez titkosít.",
+  "export.encrypt.recipientsClassic": "Ezek mind klasszikus age kulcsok. Egy posztkvantum kulcs tovább tartja titokban az exportjaidat. Készíthetsz egyet így: {command}, majd használd ezek helyett.",
   "rclone.save": "Konfiguráció mentése",
 
   // Integrity (restic check)

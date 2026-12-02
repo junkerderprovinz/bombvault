@@ -754,6 +754,7 @@ const sv: Partial<Translations> = {
   "export.encrypt.recipientsInvalid": "Varje rad behöver en age-publik nyckel som börjar med age1 eller age1pq1.",
   "export.encrypt.recipientsMixed": "age kan inte kryptera till postkvantnycklar (age1pq1...) och klassiska nycklar (age1...) samtidigt. Använd en sort för alla mottagare.",
   "export.encrypt.recipientsTooMany": "age krypterar till högst 1024 mottagare.",
+  "export.encrypt.recipientsClassic": "Det här är bara klassiska age-nycklar. En postkvantnyckel håller dina exporter privata längre. Du kan skapa en med {command} och använda den i stället för dessa.",
   "rclone.save": "Spara konfiguration",
 
   // Integrity (restic check)

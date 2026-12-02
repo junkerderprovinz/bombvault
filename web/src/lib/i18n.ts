@@ -1909,6 +1909,7 @@ export const en = {
   "export.encrypt.recipientsInvalid": "Each line needs an age public key that starts with age1 or age1pq1.",
   "export.encrypt.recipientsMixed": "age can't seal to post-quantum keys (age1pq1...) and classic keys (age1...) at once. Use one kind for every recipient.",
   "export.encrypt.recipientsTooMany": "age seals to at most 1024 recipients.",
+  "export.encrypt.recipientsClassic": "These are all classic age keys. A post-quantum key keeps your exports private for longer. You can make one with {command} and use it in place of these.",
 
   // Config self-backup (BombVault's own settings)
   "config.settingsTitle": "Self-backup settings",
@@ -7814,6 +7815,7 @@ export const de: Translations = {
   "export.encrypt.recipientsInvalid": "Jede Zeile braucht einen age-Public-Key, der mit age1 oder age1pq1 beginnt.",
   "export.encrypt.recipientsMixed": "age versiegelt nicht zugleich für Post-Quanten-Schlüssel (age1pq1...) und klassische Schlüssel (age1...). Nimm für alle Empfänger dieselbe Sorte.",
   "export.encrypt.recipientsTooMany": "age versiegelt für höchstens 1024 Empfänger.",
+  "export.encrypt.recipientsClassic": "Hier stehen nur klassische age-Schlüssel. Ein Post-Quanten-Schlüssel hält deine Exporte länger geheim. Erstell einen mit {command} und trag ihn statt dieser ein.",
 
   // Config-Selbstbackup (BombVaults eigene Einstellungen)
   "config.settingsTitle": "Einstellungen der Selbstsicherung",

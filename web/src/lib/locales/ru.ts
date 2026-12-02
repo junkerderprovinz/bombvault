@@ -749,6 +749,7 @@ const ru: Partial<Translations> = {
   "export.encrypt.recipientsInvalid": "В каждой строке нужен публичный ключ age, начинающийся с age1 или age1pq1.",
   "export.encrypt.recipientsMixed": "age не может шифровать одновременно для постквантовых ключей (age1pq1...) и классических ключей (age1...). Используйте один вид ключей для всех получателей.",
   "export.encrypt.recipientsTooMany": "age шифрует не более чем для 1024 получателей.",
+  "export.encrypt.recipientsClassic": "Все это классические ключи age. Постквантовый ключ дольше сохраняет ваши экспорты в тайне. Вы можете создать его командой {command} и использовать вместо них.",
   "rclone.save": "Сохранить конфигурацию",
 
   // Integrity (restic check)

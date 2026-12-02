@@ -754,6 +754,7 @@ const it: Partial<Translations> = {
   "export.encrypt.recipientsInvalid": "Ogni riga deve contenere una chiave pubblica age che inizia con age1 o age1pq1.",
   "export.encrypt.recipientsMixed": "age non può cifrare contemporaneamente per chiavi post-quantistiche (age1pq1...) e chiavi classiche (age1...). Usa un solo tipo per tutti i destinatari.",
   "export.encrypt.recipientsTooMany": "age cifra al massimo per 1024 destinatari.",
+  "export.encrypt.recipientsClassic": "Sono tutte chiavi age classiche. Una chiave post-quantistica mantiene private le tue esportazioni più a lungo. Puoi crearne una con {command} e usarla al posto di queste.",
   "rclone.save": "Salva config",
 
   // Integrity (restic check)

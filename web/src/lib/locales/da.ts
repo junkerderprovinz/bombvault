@@ -754,6 +754,7 @@ const da: Partial<Translations> = {
   "export.encrypt.recipientsInvalid": "Hver linje skal have en age-offentlig nøgle, der begynder med age1 eller age1pq1.",
   "export.encrypt.recipientsMixed": "age kan ikke kryptere til post-kvante-nøgler (age1pq1...) og klassiske nøgler (age1...) på én gang. Brug én slags til alle modtagere.",
   "export.encrypt.recipientsTooMany": "age krypterer til højst 1024 modtagere.",
+  "export.encrypt.recipientsClassic": "Det er alle sammen klassiske age-nøgler. En post-kvante-nøgle holder dine eksporter private i længere tid. Du kan lave en med {command} og bruge den i stedet for disse.",
   "rclone.save": "Gem konfiguration",
 
   // Integrity (restic check)

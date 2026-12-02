@@ -1730,6 +1730,7 @@ const hi: Partial<Translations> = {
   "export.encrypt.recipientsInvalid": "हर पंक्ति में age1 या age1pq1 से शुरू होने वाली age पब्लिक की चाहिए।",
   "export.encrypt.recipientsMixed": "age पोस्ट-क्वांटम की (age1pq1...) और क्लासिक की (age1...) के लिए एक साथ एन्क्रिप्ट नहीं कर सकता। सभी प्राप्तकर्ताओं के लिए एक ही प्रकार उपयोग करें।",
   "export.encrypt.recipientsTooMany": "age अधिकतम 1024 प्राप्तकर्ताओं के लिए एन्क्रिप्ट करता है।",
+  "export.encrypt.recipientsClassic": "ये सभी क्लासिक age की हैं। पोस्ट-क्वांटम की आपके एक्सपोर्ट को लंबे समय तक निजी रखती है। आप {command} से एक बना सकते हैं और इनकी जगह उसका उपयोग कर सकते हैं।",
 
   // Config self-backup
   "config.settingsTitle": "सेल्फ़-बैकअप सेटिंग्स",

@@ -1730,6 +1730,7 @@ const fa: Partial<Translations> = {
   "export.encrypt.recipientsInvalid": "هر خط به یک کلید عمومی age نیاز دارد که با age1 یا age1pq1 شروع شود.",
   "export.encrypt.recipientsMixed": "age نمی‌تواند هم‌زمان برای کلیدهای پساکوانتومی (age1pq1...) و کلیدهای کلاسیک (age1...) رمزنگاری کند. برای همه گیرنده‌ها از یک نوع استفاده کن.",
   "export.encrypt.recipientsTooMany": "age حداکثر برای 1024 گیرنده رمزنگاری می‌کند.",
+  "export.encrypt.recipientsClassic": "همه این‌ها کلیدهای کلاسیک age هستند. یک کلید پساکوانتومی خروجی‌هایت را مدت بیشتری محرمانه نگه می‌دارد. می‌توانی با {command} یکی بسازی و به جای این‌ها از آن استفاده کنی.",
 
   // Config self-backup
   "config.settingsTitle": "تنظیمات پشتیبان‌گیری خودکار",

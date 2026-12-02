@@ -1724,6 +1724,7 @@ const sl: Partial<Translations> = {
   "export.encrypt.recipientsInvalid": "Vsaka vrstica potrebuje javni ključ age, ki se začne z age1 ali age1pq1.",
   "export.encrypt.recipientsMixed": "age ne more hkrati šifrirati za postkvantne ključe (age1pq1...) in klasične ključe (age1...). Za vse prejemnike uporabi eno vrsto.",
   "export.encrypt.recipientsTooMany": "age šifrira za največ 1024 prejemnikov.",
+  "export.encrypt.recipientsClassic": "Vse to so klasični ključi age. Postkvantni ključ dlje ohrani tvoje izvoze zasebne. Ustvariš ga lahko z {command} in ga uporabiš namesto njih.",
 
   // Config self-backup
   "config.settingsTitle": "Nastavitve lastne varnostne kopije",

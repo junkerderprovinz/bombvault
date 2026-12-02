@@ -752,6 +752,7 @@ const uk: Partial<Translations> = {
   "export.encrypt.recipientsInvalid": "У кожному рядку потрібен публічний ключ age, що починається з age1 або age1pq1.",
   "export.encrypt.recipientsMixed": "age не може шифрувати одночасно для постквантових ключів (age1pq1...) і класичних ключів (age1...). Використовуйте один вид ключів для всіх отримувачів.",
   "export.encrypt.recipientsTooMany": "age шифрує щонайбільше для 1024 отримувачів.",
+  "export.encrypt.recipientsClassic": "Усе це класичні ключі age. Постквантовий ключ довше зберігає ваші експорти в таємниці. Ви можете створити його командою {command} і використовувати замість них.",
   "rclone.save": "Зберегти конфігурацію",
 
   // Integrity (restic check)

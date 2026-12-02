@@ -751,6 +751,7 @@ const ro: Partial<Translations> = {
   "export.encrypt.recipientsInvalid": "Fiecare linie are nevoie de o cheie publică age care începe cu age1 sau age1pq1.",
   "export.encrypt.recipientsMixed": "age nu poate cripta simultan pentru chei post-cuantice (age1pq1...) și chei clasice (age1...). Folosește un singur tip pentru toți destinatarii.",
   "export.encrypt.recipientsTooMany": "age criptează pentru cel mult 1024 de destinatari.",
+  "export.encrypt.recipientsClassic": "Toate acestea sunt chei age clasice. O cheie post-cuantică îți păstrează exporturile private mai mult timp. Poți crea una cu {command} și o poți folosi în locul acestora.",
   "rclone.save": "Salvează configurația",
 
   // Integrity (restic check)

@@ -1730,6 +1730,7 @@ const bg: Partial<Translations> = {
   "export.encrypt.recipientsInvalid": "Всеки ред трябва да съдържа публичен ключ age, който започва с age1 или age1pq1.",
   "export.encrypt.recipientsMixed": "age не може да криптира едновременно за постквантови ключове (age1pq1...) и класически ключове (age1...). Използвай един вид за всички получатели.",
   "export.encrypt.recipientsTooMany": "age криптира за най-много 1024 получатели.",
+  "export.encrypt.recipientsClassic": "Всички тези са класически age ключове. Постквантов ключ пази експортите ти поверителни по-дълго. Можеш да създадеш такъв с {command} и да го използваш вместо тях.",
 
   // Config self-backup
   "config.settingsTitle": "Опции за архива на настройките",

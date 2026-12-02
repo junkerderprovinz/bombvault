@@ -754,6 +754,7 @@ const fi: Partial<Translations> = {
   "export.encrypt.recipientsInvalid": "Jokaisella rivillä on oltava age-julkinen avain, joka alkaa merkinnällä age1 tai age1pq1.",
   "export.encrypt.recipientsMixed": "age ei voi salata samaan aikaan kvanttiturvallisille avaimille (age1pq1...) ja perinteisille avaimille (age1...). Käytä kaikille vastaanottajille samaa tyyppiä.",
   "export.encrypt.recipientsTooMany": "age salaa enintään 1024 vastaanottajalle.",
+  "export.encrypt.recipientsClassic": "Nämä ovat kaikki perinteisiä age-avaimia. Kvanttiturvallinen avain pitää viennit yksityisinä pidempään. Voit luoda sellaisen komennolla {command} ja käyttää sitä näiden sijaan.",
   "rclone.save": "Tallenna määritys",
 
   // Integrity (restic check)

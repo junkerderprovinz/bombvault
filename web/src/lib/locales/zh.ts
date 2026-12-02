@@ -749,6 +749,7 @@ const zh: Partial<Translations> = {
   "export.encrypt.recipientsInvalid": "每行需要一个以 age1 或 age1pq1 开头的 age 公钥。",
   "export.encrypt.recipientsMixed": "age 无法同时为后量子密钥 (age1pq1...) 和传统密钥 (age1...) 加密。请对所有收件人使用同一种密钥。",
   "export.encrypt.recipientsTooMany": "age 最多为 1024 个收件人加密。",
+  "export.encrypt.recipientsClassic": "这些都是传统的 age 密钥。后量子密钥能让导出内容在更长时间内保持私密。可以用 {command} 生成一个，并用它替换这些密钥。",
   "rclone.save": "保存配置",
 
   "integrity.title": "完整性与维护",

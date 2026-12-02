@@ -1730,6 +1730,7 @@ const ca: Partial<Translations> = {
   "export.encrypt.recipientsInvalid": "Cada línia necessita una clau pública age que comenci per age1 o age1pq1.",
   "export.encrypt.recipientsMixed": "age no pot xifrar alhora per a claus postquàntiques (age1pq1...) i claus clàssiques (age1...). Fes servir un sol tipus per a tots els destinataris.",
   "export.encrypt.recipientsTooMany": "age xifra com a màxim per a 1024 destinataris.",
+  "export.encrypt.recipientsClassic": "Totes aquestes són claus clàssiques d'age. Una clau postquàntica manté les teves exportacions privades durant més temps. Pots crear-ne una amb {command} i fer-la servir en lloc d'aquestes.",
 
   // Config self-backup
   "config.settingsTitle": "Configuració de la Còpia pròpia",

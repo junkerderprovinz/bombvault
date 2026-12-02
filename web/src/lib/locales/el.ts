@@ -754,6 +754,7 @@ const el: Partial<Translations> = {
   "export.encrypt.recipientsInvalid": "Κάθε γραμμή χρειάζεται ένα δημόσιο κλειδί age που αρχίζει με age1 ή age1pq1.",
   "export.encrypt.recipientsMixed": "Το age δεν μπορεί να κρυπτογραφήσει ταυτόχρονα για μετακβαντικά κλειδιά (age1pq1...) και κλασικά κλειδιά (age1...). Χρησιμοποιήστε ένα είδος για όλους τους παραλήπτες.",
   "export.encrypt.recipientsTooMany": "Το age κρυπτογραφεί για 1024 παραλήπτες το πολύ.",
+  "export.encrypt.recipientsClassic": "Όλα αυτά είναι κλασικά κλειδιά age. Ένα μετακβαντικό κλειδί κρατά τις εξαγωγές σας ιδιωτικές για περισσότερο καιρό. Μπορείτε να δημιουργήσετε ένα με το {command} και να το χρησιμοποιήσετε στη θέση τους.",
   "rclone.save": "Αποθήκευση διαμόρφωσης",
 
   // Integrity (restic check)

@@ -25,6 +25,7 @@ const { InstancesPage } = await import("./pages/InstancesPage");
 const { RestorePage } = await import("./pages/RestorePage");
 const { SystemPage } = await import("./pages/SystemPage");
 const { SidebarCard, PageLinkCard } = await import("./SidebarTile");
+const { dismissedNoticeCount, restoreNotices } = await import("../../lib/notice");
 
 const PINS = "bombvault.navPins";
 
@@ -126,6 +127,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  restoreNotices();
   localStorage.clear();
   for (const fn of [save, toggleDomainEnabled, autoSaveField, ...Object.values(api)]) fn.mockReset();
 });
@@ -447,6 +449,42 @@ describe("the System tile", () => {
     expect(data.getByText(en["export.encrypt.recipientsRequired"])).toBeTruthy();
     expect(data.queryByText(en["export.encrypt.recipientsHint"])).toBeNull();
     expect(data.getByLabelText(en["export.encrypt.recipientsHint"])).toBeTruthy();
+  });
+
+  describe("the post-quantum hint", () => {
+    const classic = "age1ql3z7hjy54pw3hyww5ayyfg7zqgvc7w3j2elw8zmrj2kg5sfn9aqmcac8p";
+    const postQuantum = "age1pq1cdqmqd7s0wq9jj6h4q4k2xhq8gq2x0f5rkdj4f9sqa3hl8w0syqz5ttp";
+
+    async function renderRecipients(recipients: string) {
+      await renderTile(SystemPage, settings({ exportEncryptEnabled: true, exportAgeRecipients: recipients }));
+      return within(card(en["settingsIO.title"]));
+    }
+
+    it("suggests a post-quantum key while every recipient is a classic one", async () => {
+      const data = await renderRecipients(`# laptop\n${classic}\n${classic.replace("ql3", "qx9")}`);
+      expect(data.getByRole("note").textContent).toContain("age-keygen -pq");
+    });
+
+    it("stays away once a post-quantum key is in the list", async () => {
+      const data = await renderRecipients(`${classic}\n${postQuantum}`);
+      expect(data.queryByRole("note")).toBeNull();
+    });
+
+    it("stays away while the list is empty", async () => {
+      const data = await renderRecipients("  \n# nothing yet\n");
+      expect(data.queryByRole("note")).toBeNull();
+    });
+
+    it("closes with its cross and stays closed in this browser", async () => {
+      let data = await renderRecipients(classic);
+      fireEvent.click(within(data.getByRole("note")).getByRole("button", { name: en["common.close"] }));
+      expect(data.queryByRole("note")).toBeNull();
+
+      cleanup();
+      data = await renderRecipients(classic);
+      expect(data.queryByRole("note")).toBeNull();
+      expect(dismissedNoticeCount()).toBe(1);
+    });
   });
 
   it("leaves the bug report to the Info page", async () => {

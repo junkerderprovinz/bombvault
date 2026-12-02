@@ -754,6 +754,7 @@ const th: Partial<Translations> = {
   "export.encrypt.recipientsInvalid": "แต่ละบรรทัดต้องมีคีย์สาธารณะ age ที่ขึ้นต้นด้วย age1 หรือ age1pq1",
   "export.encrypt.recipientsMixed": "age เข้ารหัสให้คีย์หลังควอนตัม (age1pq1...) และคีย์แบบเดิม (age1...) พร้อมกันไม่ได้ ใช้คีย์ชนิดเดียวกันสำหรับผู้รับทั้งหมด",
   "export.encrypt.recipientsTooMany": "age เข้ารหัสให้ผู้รับได้สูงสุด 1024 ราย",
+  "export.encrypt.recipientsClassic": "ทั้งหมดนี้เป็นคีย์ age แบบเดิม คีย์หลังควอนตัมช่วยให้การส่งออกของคุณเป็นความลับได้นานขึ้น คุณสร้างได้ด้วย {command} แล้วใช้แทนคีย์เหล่านี้",
   "rclone.save": "บันทึกการตั้งค่า",
 
   // Integrity (restic check)

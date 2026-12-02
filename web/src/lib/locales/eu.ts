@@ -1730,6 +1730,7 @@ const eu: Partial<Translations> = {
   "export.encrypt.recipientsInvalid": "Lerro bakoitzak age1 edo age1pq1 testuarekin hasten den age gako publiko bat behar du.",
   "export.encrypt.recipientsMixed": "age-k ezin du aldi berean zifratu gako postkuantikoentzat (age1pq1...) eta gako klasikoentzat (age1...). Erabili mota bakarra hartzaile guztientzat.",
   "export.encrypt.recipientsTooMany": "age-k gehienez 1024 hartzailerentzat zifratzen du.",
+  "export.encrypt.recipientsClassic": "Hauek guztiak age gako klasikoak dira. Gako postkuantiko batek zure esportazioak denbora luzeagoan mantentzen ditu pribatu. {command} komandoarekin sor dezakezu bat eta hauen ordez erabili.",
 
   // Config self-backup
   "config.settingsTitle": "Ezarpenen babeskopiaren ezarpenak",

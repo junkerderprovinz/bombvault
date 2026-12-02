@@ -752,6 +752,7 @@ const cs: Partial<Translations> = {
   "export.encrypt.recipientsInvalid": "Každý řádek potřebuje veřejný klíč age, který začíná na age1 nebo age1pq1.",
   "export.encrypt.recipientsMixed": "age neumí šifrovat zároveň pro postkvantové klíče (age1pq1...) a klasické klíče (age1...). Použij pro všechny příjemce jeden druh.",
   "export.encrypt.recipientsTooMany": "age šifruje nejvýše pro 1024 příjemců.",
+  "export.encrypt.recipientsClassic": "Všechno jsou to klasické klíče age. Postkvantový klíč udrží tvé exporty v bezpečí déle. Můžeš si ho vytvořit pomocí {command} a použít ho místo nich.",
   "rclone.save": "Uložit konfiguraci",
 
   // Integrity (restic check)

@@ -749,6 +749,7 @@ const pl: Partial<Translations> = {
   "export.encrypt.recipientsInvalid": "Każdy wiersz musi zawierać klucz publiczny age zaczynający się od age1 lub age1pq1.",
   "export.encrypt.recipientsMixed": "age nie może szyfrować jednocześnie dla kluczy postkwantowych (age1pq1...) i klasycznych (age1...). Użyj jednego rodzaju dla wszystkich odbiorców.",
   "export.encrypt.recipientsTooMany": "age szyfruje dla co najwyżej 1024 odbiorców.",
+  "export.encrypt.recipientsClassic": "To same klasyczne klucze age. Klucz postkwantowy dłużej chroni prywatność twoich eksportów. Możesz go utworzyć poleceniem {command} i użyć zamiast nich.",
   "rclone.save": "Zapisz konfigurację",
 
   // Integrity (restic check)

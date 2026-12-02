@@ -1730,6 +1730,7 @@ const sk: Partial<Translations> = {
   "export.encrypt.recipientsInvalid": "Každý riadok potrebuje verejný kľúč age, ktorý začína age1 alebo age1pq1.",
   "export.encrypt.recipientsMixed": "age nevie šifrovať naraz pre postkvantové kľúče (age1pq1...) a klasické kľúče (age1...). Použi pre všetkých príjemcov jeden druh.",
   "export.encrypt.recipientsTooMany": "age šifruje najviac pre 1024 príjemcov.",
+  "export.encrypt.recipientsClassic": "Všetko sú to klasické kľúče age. Postkvantový kľúč udrží tvoje exporty v bezpečí dlhšie. Môžeš si ho vytvoriť pomocou {command} a použiť ho namiesto nich.",
 
   // Config self-backup
   "config.settingsTitle": "Nastavenia vlastnej zálohy",

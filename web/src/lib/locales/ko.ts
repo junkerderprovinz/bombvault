@@ -749,6 +749,7 @@ const ko: Partial<Translations> = {
   "export.encrypt.recipientsInvalid": "각 줄에는 age1 또는 age1pq1로 시작하는 age 공개 키가 있어야 합니다.",
   "export.encrypt.recipientsMixed": "age는 양자 내성 키(age1pq1...)와 기존 키(age1...)를 동시에 대상으로 암호화할 수 없습니다. 모든 수신자에 한 종류의 키를 사용하세요.",
   "export.encrypt.recipientsTooMany": "age는 최대 1024명의 수신자에게만 암호화합니다.",
+  "export.encrypt.recipientsClassic": "모두 기존 age 키입니다. 양자 내성 키를 쓰면 내보내기를 더 오래 안전하게 지킬 수 있습니다. {command}로 키를 만들어 이 키들 대신 사용하세요.",
   "rclone.save": "설정 저장",
 
   "integrity.title": "무결성 및 유지 관리",

@@ -754,6 +754,7 @@ const ar: Partial<Translations> = {
   "export.encrypt.recipientsInvalid": "يحتاج كل سطر إلى مفتاح age عام يبدأ بـ age1 أو age1pq1.",
   "export.encrypt.recipientsMixed": "لا يستطيع age التشفير لمفاتيح ما بعد الكم (age1pq1...) والمفاتيح التقليدية (age1...) معًا. يجب استخدام نوع واحد لكل المستلمين.",
   "export.encrypt.recipientsTooMany": "يشفّر age لـ 1024 مستلمًا على الأكثر.",
+  "export.encrypt.recipientsClassic": "كل هذه مفاتيح age تقليدية. يحافظ مفتاح ما بعد الكم على سرية عمليات التصدير لمدة أطول. يمكن إنشاء واحد باستخدام {command} واستخدامه بدلًا منها.",
   "rclone.save": "حفظ الإعداد",
 
   // Integrity (restic check)

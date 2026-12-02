@@ -749,6 +749,7 @@ const ja: Partial<Translations> = {
   "export.encrypt.recipientsInvalid": "各行には age1 または age1pq1 で始まる age 公開鍵が必要です。",
   "export.encrypt.recipientsMixed": "age はポスト量子鍵 (age1pq1...) と従来の鍵 (age1...) に同時に暗号化できません。すべての受信者に同じ種類の鍵を使ってください。",
   "export.encrypt.recipientsTooMany": "age が暗号化できる受信者は最大 1024 件です。",
+  "export.encrypt.recipientsClassic": "すべて従来の age 鍵です。ポスト量子鍵を使うと、エクスポートをより長く安全に保てます。{command} で作成し、これらの代わりに使ってください。",
   "rclone.save": "設定を保存",
 
   "integrity.title": "整合性とメンテナンス",

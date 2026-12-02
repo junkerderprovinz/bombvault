@@ -754,6 +754,7 @@ const tr: Partial<Translations> = {
   "export.encrypt.recipientsInvalid": "Her satırda age1 veya age1pq1 ile başlayan bir age genel anahtarı olmalı.",
   "export.encrypt.recipientsMixed": "age, kuantum sonrası anahtarlar (age1pq1...) ve klasik anahtarlar (age1...) için aynı anda şifreleyemez. Tüm alıcılar için tek bir tür kullan.",
   "export.encrypt.recipientsTooMany": "age en fazla 1024 alıcı için şifreler.",
+  "export.encrypt.recipientsClassic": "Bunların hepsi klasik age anahtarları. Kuantum sonrası bir anahtar, dışa aktarmalarını daha uzun süre gizli tutar. {command} ile bir tane oluşturup bunların yerine kullanabilirsin.",
   "rclone.save": "Yapılandırmayı kaydet",
 
   // Integrity (restic check)

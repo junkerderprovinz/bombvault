@@ -1730,6 +1730,7 @@ const et: Partial<Translations> = {
   "export.encrypt.recipientsInvalid": "Igal real peab olema age avalik võti, mis algab age1 või age1pq1.",
   "export.encrypt.recipientsMixed": "age ei saa krüpteerida korraga postkvantvõtmetele (age1pq1...) ja klassikalistele võtmetele (age1...). Kasuta kõigi saajate jaoks ühte tüüpi.",
   "export.encrypt.recipientsTooMany": "age krüpteerib kõige rohkem 1024 saajale.",
+  "export.encrypt.recipientsClassic": "Need kõik on klassikalised age võtmed. Postkvantvõti hoiab su ekspordid kauem privaatsena. Saad selle luua käsuga {command} ja kasutada seda nende asemel.",
 
   // Config self-backup
   "config.settingsTitle": "Iseenda varunduse seaded",

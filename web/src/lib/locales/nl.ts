@@ -751,6 +751,7 @@ const nl: Partial<Translations> = {
   "export.encrypt.recipientsInvalid": "Elke regel heeft een age-publieke sleutel nodig die met age1 of age1pq1 begint.",
   "export.encrypt.recipientsMixed": "age kan niet tegelijk versleutelen voor post-kwantumsleutels (age1pq1...) en klassieke sleutels (age1...). Gebruik één soort voor alle ontvangers.",
   "export.encrypt.recipientsTooMany": "age versleutelt voor hooguit 1024 ontvangers.",
+  "export.encrypt.recipientsClassic": "Dit zijn allemaal klassieke age-sleutels. Een post-kwantumsleutel houdt je exports langer privé. Je kunt er een maken met {command} en die gebruiken in plaats van deze.",
   "rclone.save": "Configuratie opslaan",
 
   // Integrity (restic check)

@@ -1730,6 +1730,7 @@ const gl: Partial<Translations> = {
   "export.encrypt.recipientsInvalid": "Cada liña precisa unha clave pública age que comece por age1 ou age1pq1.",
   "export.encrypt.recipientsMixed": "age non pode cifrar á vez para claves poscuánticas (age1pq1...) e claves clásicas (age1...). Usa un só tipo para todos os destinatarios.",
   "export.encrypt.recipientsTooMany": "age cifra como máximo para 1024 destinatarios.",
+  "export.encrypt.recipientsClassic": "Todas son claves clásicas de age. Unha clave poscuántica mantén as túas exportacións privadas durante máis tempo. Podes crear unha con {command} e usala no canto destas.",
 
   // Config self-backup
   "config.settingsTitle": "Configuración da Copia propia",

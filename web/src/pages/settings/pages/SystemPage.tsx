@@ -1,14 +1,26 @@
 import { useState } from "react";
 import { InfoBubble } from "../../../components/InfoBubble";
+import { Notice } from "../../../components/Notice";
 import { NumberField } from "../../../components/NumberField";
 import { Rows, SettingRow } from "../../../components/storage/rows";
 import { useT } from "../../../lib/i18n";
-import { tLtr } from "../../../lib/ltrFragments";
+import { tLtr, withLtrPlaceholder } from "../../../lib/ltrFragments";
 import { SettingsPortabilityCard } from "../SettingsPortabilityCard";
 import { Card, ToggleRow, hueCounter, type SaveState } from "../shared";
 import { useSettings } from "../settingsStore";
 
 const NUMBER = "rounded-control bg-stone-surface2 px-3 py-1.5 text-sm text-stone-text glim-field-focus w-28";
+
+// age 1.4 warns about classic X25519 keys and later versions will refuse them.
+function onlyClassicRecipients(list: string): boolean {
+  const keys = list
+    .split("\n")
+    .filter((line) => !line.trim().startsWith("#"))
+    .flatMap((line) => line.split(/\s+/))
+    .filter(Boolean)
+    .map((key) => key.toLowerCase());
+  return keys.length > 0 && keys.every((key) => key.startsWith("age1") && !key.startsWith("age1pq1"));
+}
 
 export function SystemPage() {
   const { t } = useT();
@@ -48,30 +60,37 @@ export function SystemPage() {
             pulseNonce={fieldPulse.exportEncryptEnabled}
           />
           {settings.exportEncryptEnabled && (
-            <label className="flex flex-col gap-1">
-              <span className="flex items-center gap-1.5 text-xs text-stone-textSub">
-                {t("export.encrypt.recipients")}
-                <InfoBubble tip={t("export.encrypt.recipientsHint")} />
-              </span>
-              <textarea
-                value={settings.exportAgeRecipients}
-                spellCheck={false}
-                rows={3}
-                onChange={(e) => {
-                  const v = e.target.value;
-                  setSettings((prev) => (prev ? { ...prev, exportAgeRecipients: v } : prev));
-                  debouncedSave("exportAgeRecipients", () =>
-                    void save({ exportAgeRecipients: v }, setSaveState, setSaveError)
-                  );
-                }}
-                placeholder={t("export.encrypt.recipientsPlaceholder")}
-                dir="ltr"
-                className="rounded-control bg-stone-surface2 px-3 py-2 text-start font-mono text-sm text-stone-text glim-field-focus"
-              />
-              {!settings.exportAgeRecipients.trim() && (
-                <span className="text-xs text-statusFail">{t("export.encrypt.recipientsRequired")}</span>
+            <>
+              <label className="flex flex-col gap-1">
+                <span className="flex items-center gap-1.5 text-xs text-stone-textSub">
+                  {t("export.encrypt.recipients")}
+                  <InfoBubble tip={t("export.encrypt.recipientsHint")} />
+                </span>
+                <textarea
+                  value={settings.exportAgeRecipients}
+                  spellCheck={false}
+                  rows={3}
+                  onChange={(e) => {
+                    const v = e.target.value;
+                    setSettings((prev) => (prev ? { ...prev, exportAgeRecipients: v } : prev));
+                    debouncedSave("exportAgeRecipients", () =>
+                      void save({ exportAgeRecipients: v }, setSaveState, setSaveError)
+                    );
+                  }}
+                  placeholder={t("export.encrypt.recipientsPlaceholder")}
+                  dir="ltr"
+                  className="rounded-control bg-stone-surface2 px-3 py-2 text-start font-mono text-sm text-stone-text glim-field-focus"
+                />
+                {!settings.exportAgeRecipients.trim() && (
+                  <span className="text-xs text-statusFail">{t("export.encrypt.recipientsRequired")}</span>
+                )}
+              </label>
+              {onlyClassicRecipients(settings.exportAgeRecipients) && (
+                <Notice dismissKey="export-classic-age-keys">
+                  {withLtrPlaceholder(t("export.encrypt.recipientsClassic"), "{command}", "age-keygen -pq")}
+                </Notice>
               )}
-            </label>
+            </>
           )}
         </div>
       </SettingsPortabilityCard>

@@ -749,6 +749,7 @@ const vi: Partial<Translations> = {
   "export.encrypt.recipientsInvalid": "Mỗi dòng cần một khóa công khai age bắt đầu bằng age1 hoặc age1pq1.",
   "export.encrypt.recipientsMixed": "age không thể mã hóa cùng lúc cho khóa hậu lượng tử (age1pq1...) và khóa cổ điển (age1...). Hãy dùng một loại cho mọi người nhận.",
   "export.encrypt.recipientsTooMany": "age mã hóa cho tối đa 1024 người nhận.",
+  "export.encrypt.recipientsClassic": "Tất cả đều là khóa age cổ điển. Khóa hậu lượng tử giữ bản xuất của bạn riêng tư lâu hơn. Bạn có thể tạo một khóa bằng {command} và dùng nó thay cho các khóa này.",
   "rclone.save": "Lưu cấu hình",
 
   "integrity.title": "Toàn vẹn và bảo trì",
