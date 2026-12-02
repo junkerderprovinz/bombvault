@@ -101,7 +101,7 @@ Os cartões abaixo dependem do tipo de entrada:
 |---|---|
 | Container | **Pastas a copiar** (que pastas mapeadas são copiadas, com **Ignorar pastas de cache (CACHEDIR.TAG)**), **Padrões de exclusão**, **Parar outros contentores**, **Comandos antes e depois**, **Base de dados**, **Quando a app está ocupada**, **Atualizar após um backup bem-sucedido**, **Instantâneo em vez de parar**, **Nomes anteriores** |
 | VM | **VM** com **Método** (**Ordenado (encerramento)** ou **Instantâneo a quente**) e **Só blocos alterados**, vê o [guia de backup de VMs](vm-backup-ssh-setup.md#per-vm-method) |
-| Conjunto de pastas | **Pasta** e **Padrões de exclusão** |
+| Conjunto de pastas | **Pasta**, **Padrões de exclusão** e **Ignorar ficheiros maiores que** |
 | Unidade flash | **Exportação zip do flash**, que escreve cada backup do flash como um `.zip` simples para uma pasta à tua escolha, num só passo, para que uma ferramenta de sincronização nunca veja meio ficheiro. Um backup do flash com menos do que devia ter mantém o último ZIP no lugar, e a execução da exportação avisa disso. |
 | Conjunto de dados ZFS | os conjuntos de dados filhos, os containers a parar e os comandos à volta do instantâneo, **Réplica** e **Testar o acesso aos instantâneos**, vê [Conjuntos de dados ZFS](zfs-datasets.md) |
 
@@ -128,6 +128,8 @@ O cartão **Padrões de exclusão** aceita um padrão por linha. Escreve os cami
 Para imagens conhecidas como Plex, Jellyfin, Sonarr, Radarr, Immich e Nextcloud, o cartão oferece as pastas que a aplicação volta a encher sozinha, como caches, registos e miniaturas. Nada é excluído até carregares em **Excluir seleção**.
 
 Um novo conjunto de pastas começa com o grupo **Lixo do sistema** ligado: `.DS_Store`, `Thumbs.db`, `desktop.ini`, `@eaDir` (Synology), `.Recycle.Bin` (o Unraid Recycle Bin plugin), `.Trash-*` e `*.tmp`. Cada linha é um nome simples, por isso corresponde a qualquer profundidade dentro da pasta, e podes desligar qualquer uma antes de criar o conjunto. Um conjunto de pastas existente mantém as exclusões que tem. **Excluir lixo do sistema** na sua janela de edição oferece as mesmas linhas, e elas só entram no conjunto quando carregas em **Excluir seleção** e guardas.
+
+**Ignorar ficheiros maiores que** deixa fora dos backups de um conjunto de pastas todos os ficheiros acima do tamanho que definires, por isso os vídeos grandes ficam de fora sem um padrão para cada tipo de ficheiro. Defines o limite em MB ou GB quando adicionas o conjunto ou na sua janela de edição, e com o campo vazio são copiados ficheiros de qualquer tamanho.
 
 O mesmo cartão traz avisos que uma análise de pastas não vê. O Immich, por exemplo, guarda os seus álbuns, rostos e datas numa base de dados PostgreSQL num container à parte, por isso um backup de ficheiros só do container do Immich restaura as fotografias sem nada disso, e o restauro parece ter corrido bem. Faz também backup do container da base de dados.
 

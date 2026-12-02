@@ -101,7 +101,7 @@ Az alatta lévő kártyák az elem fajtájától függnek:
 |---|---|
 | Konténer | **Mentett mappák** (mely leképezett mappák kerülnek mentésre, a **Gyorsítótár-mappák kihagyása (CACHEDIR.TAG)** beállítással), **Kizárási minták**, **Más konténerek leállítása**, **Parancsok előtte és utána**, **Adatbázis**, **Ha az alkalmazás foglalt**, **Frissítés egy sikeres biztonsági mentés után**, **Pillanatkép leállítás helyett**, **Korábbi nevek** |
 | VM | **VM** a **Módszer** beállítással (**Szabályos (leállítás)** vagy **Élő pillanatkép**) és a **Csak a változott blokkok** beállítással, lásd a [VM-mentési útmutatót](vm-backup-ssh-setup.md#per-vm-method) |
-| Mappakészlet | **Mappa** és **Kizárási minták** |
+| Mappakészlet | **Mappa**, **Kizárási minták** és **Ennél nagyobb fájlok kihagyása** |
 | Flash | **Flash ZIP-exportálás**, amely minden flash-mentést sima `.zip` fájlként kiír egy általad választott mappába, egy lépésben, így egy szinkronizáló eszköz soha nem lát félkész fájlt. Ha egy flash-mentés kevesebbet tartalmaz a kelleténél, az utolsó ZIP a helyén marad, és az export futása ezt jelzi. |
 | ZFS-adatkészlet | a gyermek-adatkészletek, a leállítandó konténerek és a pillanatkép körüli parancsok, a **Replika** és a **Próbáld ki a pillanatképek elérését**, lásd: [ZFS-adatkészletek](zfs-datasets.md) |
 
@@ -128,6 +128,8 @@ A **Kizárási minták** kártya soronként egy mintát vár. Az útvonalakat ú
 Jól ismert image-eknél, például Plex, Jellyfin, Sonarr, Radarr, Immich és Nextcloud esetén a kártya felkínálja azokat a mappákat, amelyeket az alkalmazás magától újra feltölt, például gyorsítótárakat, naplókat és bélyegképeket. Semmi nem kerül kizárásra, amíg meg nem nyomod a **Kijelöltek kizárása** gombot.
 
 Egy új mappakészlet a **Rendszerszemét** csoporttal bekapcsolva indul: `.DS_Store`, `Thumbs.db`, `desktop.ini`, `@eaDir` (Synology), `.Recycle.Bin` (az Unraid Recycle Bin bővítménye), `.Trash-*` és `*.tmp`. Mindegyik puszta név, így a mappa alatt tetszőleges mélységben illeszkedik, és bármelyiket kikapcsolhatod, mielőtt létrehozod a készletet. Egy meglévő mappakészlet megtartja a kizárásait. A szerkesztőablakában a **Rendszerszemét kizárása** ugyanezeket a sorokat kínálja fel, és ezek csak akkor kerülnek a készletbe, ha megnyomod a **Kijelöltek kizárása** gombot, és mentesz.
+
+Az **Ennél nagyobb fájlok kihagyása** a megadott méretnél nagyobb fájlokat kihagyja a mappakészlet mentéseiből, így a nagy videók kimaradnak anélkül, hogy minden fájltípushoz mintát kellene írnod. A korlátot MB-ban vagy GB-ban adod meg, amikor hozzáadod a készletet, vagy a szerkesztőablakában, üres mezővel pedig bármekkora fájl bekerül a mentésbe.
 
 Ugyanez a kártya olyan figyelmeztetéseket is hordoz, amelyeket egy mappaellenőrzés nem láthat. Az Immich például az albumait, arcait és dátumait egy külön konténerben lévő PostgreSQL-adatbázisban tartja, így az Immich konténer önmagában vett fájlmentése a képeket úgy állítja vissza, hogy ezek egyike sincs meg, és a visszaállítás úgy néz ki, mintha sikerült volna. Mentsd le az adatbázis-konténert is.
 

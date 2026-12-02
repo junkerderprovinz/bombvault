@@ -101,7 +101,7 @@ Kortene nedenfor afhænger af postens slags:
 |---|---|
 | Container | **Sikkerhedskopierede mapper** (hvilke tilknyttede mapper der sikkerhedskopieres, med **Spring cachemapper over (CACHEDIR.TAG)**), **Udelukkelsesmønstre**, **Stop andre containere**, **Kommandoer før og efter**, **Database**, **Når appen er optaget**, **Opdater efter en vellykket sikkerhedskopiering**, **Snapshot i stedet for stop**, **Tidligere navne** |
 | VM | **VM** med **Metode** (**Pænt (nedlukning)** eller **Live-snapshot**) og **Kun ændrede blokke**, se [VM-guiden](vm-backup-ssh-setup.md#per-vm-method) |
-| Mappesæt | **Mappe** og **Udelukkelsesmønstre** |
+| Mappesæt | **Mappe**, **Udelukkelsesmønstre** og **Udelad filer større end** |
 | Flashdrev | **Flash-zip-eksport**, som skriver hver flash-sikkerhedskopi ud som en almindelig `.zip` til en mappe, du vælger, i ét trin, så et synkroniseringsværktøj aldrig ser en halv fil. En flash-sikkerhedskopi, der rummer mindre, end den burde, lader den sidste ZIP blive liggende, og eksportens kørsel siger det. |
 | ZFS-datasæt | underdatasæt, containere der skal stoppes, og kommandoerne omkring snapshottet, **Replika** og **Test adgangen til snapshots**, se [ZFS-datasæt](zfs-datasets.md) |
 
@@ -128,6 +128,8 @@ Kortet **Udelukkelsesmønstre** tager ét mønster pr. linje. Skriv stier, som d
 For velkendte images som Plex, Jellyfin, Sonarr, Radarr, Immich og Nextcloud tilbyder kortet de mapper, appen selv fylder op igen, for eksempel caches, logs og miniaturebilleder. Intet udelukkes, før du trykker på **Udeluk valgte**.
 
 Et nyt mappesæt starter med gruppen **Systemaffald** slået til: `.DS_Store`, `Thumbs.db`, `desktop.ini`, `@eaDir` (Synology), `.Recycle.Bin` (Recycle Bin-pluginen til Unraid), `.Trash-*` og `*.tmp`. Hver af dem er et blottet navn, så den passer på enhver dybde under mappen, og du kan slå hvilken som helst af dem fra, før du opretter sættet. Et eksisterende mappesæt beholder de udelukkelser, det har. **Udeluk systemaffald** i dets redigeringsvindue tilbyder de samme linjer, og de kommer først med i sættet, når du trykker på **Udeluk valgte** og gemmer.
+
+**Udelad filer større end** holder alle filer over den størrelse, du angiver, ude af et mappesæts sikkerhedskopier, så store videoer bliver ude uden et mønster for hver filtype. Du angiver grænsen i MB eller GB, når du tilføjer sættet, eller i dets redigeringsvindue, og med et tomt felt sikkerhedskopieres filer i alle størrelser.
 
 Det samme kort bærer advarsler, som en mappescanning ikke kan se. Immich gemmer for eksempel sine albummer, ansigter og datoer i en PostgreSQL-database i en separat container, så en filsikkerhedskopi af Immich-containeren alene gendanner billederne uden noget af det, og gendannelsen ser ud til at være lykkedes. Sikkerhedskopiér også databasecontaineren.
 

@@ -101,7 +101,7 @@ Le schede sotto dipendono dal tipo di elemento:
 |---|---|
 | Container | **Cartelle da salvare** (quali cartelle mappate vengono salvate, con **Salta le cartelle di cache (CACHEDIR.TAG)**), **Pattern di esclusione**, **Arresta altri container**, **Comandi prima e dopo**, **Database**, **Quando l'app è occupata**, **Aggiorna dopo un backup riuscito**, **Snapshot invece dello stop**, **Nomi precedenti** |
 | VM | **VM** con **Metodo** (**Ordinato (spegnimento)** o **Snapshot a caldo**) e **Solo blocchi modificati**, vedi la [guida al backup delle VM](vm-backup-ssh-setup.md#per-vm-method) |
-| Set di cartelle | **Cartella** e **Pattern di esclusione** |
+| Set di cartelle | **Cartella**, **Pattern di esclusione** e **Salta i file più grandi di** |
 | Chiavetta flash | **Esportazione zip del flash**, che scrive ogni backup della flash come semplice `.zip` in una cartella a tua scelta, in un solo passaggio così uno strumento di sincronizzazione non vede mai un file a metà. Un backup della flash che contiene meno del dovuto lascia al suo posto l'ultimo ZIP, e l'esecuzione dell'esportazione lo segnala. |
 | Dataset ZFS | i dataset figli, i container da fermare e i comandi attorno allo snapshot, **Replica** e **Prova l'accesso agli snapshot**, vedi [Dataset ZFS](zfs-datasets.md) |
 
@@ -128,6 +128,8 @@ La scheda **Pattern di esclusione** accetta un pattern per riga. Scrivi i percor
 Per le immagini note come Plex, Jellyfin, Sonarr, Radarr, Immich e Nextcloud la scheda propone le cartelle che l'app riempie di nuovo da sola, come cache, log e miniature. Nulla viene escluso finché non premi **Escludi selezionati**.
 
 Un nuovo set di cartelle parte con il gruppo **Residui di sistema** attivo: `.DS_Store`, `Thumbs.db`, `desktop.ini`, `@eaDir` (Synology), `.Recycle.Bin` (il plugin Recycle Bin di Unraid), `.Trash-*` e `*.tmp`. Ognuno è un nome semplice, quindi corrisponde a qualsiasi profondità sotto la cartella, e puoi disattivarne uno qualsiasi prima di creare il set. Un set di cartelle esistente mantiene le esclusioni che ha. **Escludi residui di sistema** nella sua finestra di modifica offre le stesse righe, che entrano nel set solo dopo che premi **Escludi selezionati** e salvi.
+
+**Salta i file più grandi di** tiene fuori dai backup di un set di cartelle ogni file sopra la dimensione che imposti, così i video grandi restano fuori senza un pattern per ogni tipo di file. Il limite lo imposti in MB o GB quando aggiungi il set o nella sua finestra di modifica, e con il campo vuoto vengono salvati file di qualsiasi dimensione.
 
 La stessa scheda porta avvisi che la scansione di una cartella non può vedere. Immich, per esempio, tiene album, volti e date in un database PostgreSQL in un container separato, quindi un backup dei file del solo container Immich ripristina le immagini senza nulla di tutto questo, e il ripristino sembra riuscito. Salva anche il container del database.
 

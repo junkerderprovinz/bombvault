@@ -101,7 +101,7 @@ Aşağıdaki kartlar ögenin türüne bağlıdır:
 |---|---|
 | Konteyner | **Yedeklenecek klasörler** (hangi eşlenmiş klasörlerin yedeklendiği, **Önbellek klasörlerini atla (CACHEDIR.TAG)** ile), **Hariç tutma desenleri**, **Diğer konteynerleri durdur**, **Öncesi ve sonrası komutları**, **Veritabanı**, **Uygulama meşgulken**, **Başarılı bir yedeklemeden sonra güncelle**, **Durdurma yerine anlık görüntü**, **Önceki adlar** |
 | VM | **Yöntem** (**Düzgün (kapatma)** ya da **Canlı anlık görüntü**) ve **Yalnızca değişen bloklar** içeren **VM**, bkz. [VM yedekleme kılavuzu](vm-backup-ssh-setup.md#per-vm-method) |
-| Klasör kümesi | **Klasör** ve **Hariç tutma desenleri** |
+| Klasör kümesi | **Klasör**, **Hariç tutma desenleri** ve **Şundan büyük dosyaları atla** |
 | Flash sürücü | Her flash yedeğini seçtiğin bir klasöre düz bir `.zip` olarak yazan **Flash ZIP dışa aktarma**. Tek adımda yazar, böylece bir eşitleme aracı hiçbir zaman yarım bir dosya görmez. Olması gerekenden az şey tutan bir flash yedeği son ZIP'i yerinde bırakır ve dışa aktarmanın çalıştırması bunu söyler. |
 | ZFS veri kümesi | alt veri kümeleri, durdurulacak konteynerler ve anlık görüntü etrafındaki komutlar, **Replika** ve **Anlık görüntü erişimini dene**, bkz. [ZFS veri kümeleri](zfs-datasets.md) |
 
@@ -128,6 +128,8 @@ Ayarlar sen değiştirdikçe kendiliğinden kaydedilir.
 Plex, Jellyfin, Sonarr, Radarr, Immich ve Nextcloud gibi tanınmış image'ler için kart, uygulamanın kendi kendine yeniden doldurduğu klasörleri, örneğin önbellekleri, günlükleri ve küçük resimleri sunar. **Seçilenleri hariç tut**'a basana kadar hiçbir şey hariç tutulmaz.
 
 Yeni bir klasör kümesi **Sistem çöpü** grubu açık olarak başlar: `.DS_Store`, `Thumbs.db`, `desktop.ini`, `@eaDir` (Synology), `.Recycle.Bin` (Unraid Recycle Bin eklentisi), `.Trash-*` ve `*.tmp`. Her biri çıplak bir ad olduğundan klasörün altında her derinlikte eşleşir ve kümeyi oluşturmadan önce istediğini kapatabilirsin. Mevcut bir klasör kümesi sahip olduğu hariç tutmaları korur. Düzenleme penceresindeki **Sistem çöpünü hariç tut** aynı satırları sunar ve bunlar kümeye ancak **Seçilenleri hariç tut**'a basıp kaydettiğinde girer.
+
+**Şundan büyük dosyaları atla**, belirlediğin boyutun üstündeki her dosyayı klasör kümesinin yedeklerinin dışında tutar. Böylece büyük videolar, her dosya türü için ayrı bir desen yazmadan dışarıda kalır. Sınırı kümeyi eklerken ya da düzenleme penceresinde MB veya GB olarak ayarlarsın, alan boş kalırsa her boyuttaki dosya yedeklenir.
 
 Aynı kart, bir klasör taramasının göremeyeceği uyarıları da taşır. Örneğin Immich albümlerini, yüzleri ve tarihleri ayrı bir konteynerdeki bir PostgreSQL veritabanında tutar, bu yüzden tek başına Immich konteynerinin dosya yedeği, bunların hiçbiri olmadan fotoğrafları geri getirir ve geri yükleme işe yaramış gibi görünür. Veritabanı konteynerini de yedekle.
 

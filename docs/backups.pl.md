@@ -101,7 +101,7 @@ Karty poniżej zależą od rodzaju elementu:
 |---|---|
 | Kontener | **Foldery do kopii** (które zmapowane foldery są kopiowane, z **Pomiń foldery pamięci podręcznej (CACHEDIR.TAG)**), **Wzorce wykluczeń**, **Zatrzymaj inne kontenery**, **Polecenia przed i po**, **Baza danych**, **Gdy aplikacja jest zajęta**, **Aktualizuj po udanej kopii zapasowej**, **Migawka zamiast zatrzymania**, **Dawne nazwy** |
 | Maszyna wirtualna | **VM** z polami **Metoda** (**Graceful (zamknięcie)** albo **Migawka na żywo**) i **Tylko zmienione bloki**, zobacz [przewodnik po kopiach maszyn wirtualnych](vm-backup-ssh-setup.md#per-vm-method) |
-| Zestaw folderów | **Folder** i **Wzorce wykluczeń** |
+| Zestaw folderów | **Folder**, **Wzorce wykluczeń** i **Pomiń pliki większe niż** |
 | Dysk flash | **Eksport zip Flash**, który zapisuje każdą kopię flash jako zwykły `.zip` w wybranym folderze, w jednym kroku, żeby narzędzie do synchronizacji nigdy nie zobaczyło połowy pliku. Kopia flash, która zawiera mniej, niż powinna, zostawia ostatni ZIP na miejscu, a przebieg eksportu o tym mówi. |
 | Zbiór danych ZFS | zbiory podrzędne, kontenery do zatrzymania i polecenia wokół migawki, **Replika** i **Sprawdź dostęp do migawek**, zobacz [Zbiory danych ZFS](zfs-datasets.md) |
 
@@ -128,6 +128,8 @@ Karta **Wzorce wykluczeń** przyjmuje jeden wzorzec na linię. Wpisuj ścieżki 
 Dla znanych obrazów, takich jak Plex, Jellyfin, Sonarr, Radarr, Immich i Nextcloud, karta proponuje foldery, które aplikacja sama wypełnia na nowo, na przykład pamięci podręczne, logi i miniatury. Nic nie jest wykluczone, dopóki nie naciśniesz **Wyklucz zaznaczone**.
 
 Nowy zestaw folderów zaczyna z włączoną grupą **Śmieci systemowe**: `.DS_Store`, `Thumbs.db`, `desktop.ini`, `@eaDir` (Synology), `.Recycle.Bin` (Unraid Recycle Bin plugin), `.Trash-*` i `*.tmp`. Każda linia to sama nazwa, więc pasuje na dowolnej głębokości pod folderem, a przed utworzeniem zestawu możesz wyłączyć dowolną z nich. Istniejący zestaw folderów zachowuje wykluczenia, które ma. **Wyklucz śmieci systemowe** w jego oknie edycji proponuje te same linie, a trafiają one do zestawu dopiero wtedy, gdy naciśniesz **Wyklucz zaznaczone** i zapiszesz.
+
+**Pomiń pliki większe niż** trzyma każdy plik powyżej ustawionego rozmiaru poza kopiami zestawu folderów, więc duże filmy zostają poza nimi bez wzorca dla każdego typu pliku. Limit ustawiasz w MB lub GB przy dodawaniu zestawu albo w jego oknie edycji, a przy pustym polu kopiowane są pliki dowolnego rozmiaru.
 
 Ta sama karta niesie ostrzeżenia, których skan folderów nie widzi. Immich na przykład trzyma albumy, twarze i daty w bazie PostgreSQL w osobnym kontenerze, więc sama kopia plików kontenera Immich przywraca zdjęcia bez tego wszystkiego, a przywrócenie wygląda na udane. Skopiuj też kontener bazy danych.
 

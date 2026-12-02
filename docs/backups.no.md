@@ -101,7 +101,7 @@ Kortene under avhenger av typen element:
 |---|---|
 | Container | **Sikkerhetskopierte mapper** (hvilke tilordnede mapper som sikkerhetskopieres, med **Hopp over cachemapper (CACHEDIR.TAG)**), **Ekskluderingsmønstre**, **Stopp andre containere**, **Kommandoer før og etter**, **Database**, **Når appen er opptatt**, **Oppdater etter en vellykket sikkerhetskopi**, **Øyeblikksbilde i stedet for stopp**, **Tidligere navn** |
 | VM | **VM** med **Metode** (**Pent (nedstenging)** eller **Live-snapshot**) og **Bare endrede blokker**, se [VM-veiledningen](vm-backup-ssh-setup.md#per-vm-method) |
-| Mappesamling | **Mappe** og **Ekskluderingsmønstre** |
+| Mappesamling | **Mappe**, **Ekskluderingsmønstre** og **Hopp over filer større enn** |
 | Flash-disk | **Flash-zip-eksport**, som skriver hver flash-sikkerhetskopi ut som en vanlig `.zip` til en mappe du velger, i ett steg, så et synkroniseringsverktøy aldri ser en halv fil. En flash-sikkerhetskopi som inneholder mindre enn den burde, lar den siste ZIP-filen ligge, og kjøringen til eksporten sier det. |
 | ZFS-datasett | underdatasettene, containerne som skal stoppes og kommandoene rundt øyeblikksbildet, **Replika** og **Test tilgangen til øyeblikksbilder**, se [ZFS-datasett](zfs-datasets.md) |
 
@@ -128,6 +128,8 @@ Kortet **Ekskluderingsmønstre** tar ett mønster per linje. Skriv stiene slik d
 For kjente images som Plex, Jellyfin, Sonarr, Radarr, Immich og Nextcloud tilbyr kortet mappene appen fyller på nytt av seg selv, for eksempel cacher, logger og miniatyrbilder. Ingenting utelates før du trykker på **Unnta valgte**.
 
 Et nytt mappesett starter med gruppen **Systemrask** slått på: `.DS_Store`, `Thumbs.db`, `desktop.ini`, `@eaDir` (Synology), `.Recycle.Bin` (Unraid Recycle Bin plugin), `.Trash-*` og `*.tmp`. Hver linje er et bart navn, så den treffer på hvilken som helst dybde under mappen, og du kan slå av hvilken som helst av dem før du oppretter settet. Et eksisterende mappesett beholder unntakene det har. **Unnta systemrask** i redigeringsvinduet tilbyr de samme linjene, og de kommer først inn i settet når du trykker på **Unnta valgte** og lagrer.
+
+**Hopp over filer større enn** holder alle filer over størrelsen du angir utenfor sikkerhetskopiene til et mappesett, så store videoer holdes ute uten et mønster for hver filtype. Du angir grensen i MB eller GB når du legger til settet eller i redigeringsvinduet, og med et tomt felt sikkerhetskopieres filer i alle størrelser.
 
 Det samme kortet har advarsler en mappeskanning ikke kan se. Immich holder for eksempel albumene, ansiktene og datoene sine i en PostgreSQL-database i en egen container, så en filsikkerhetskopi av Immich-containeren alene gjenoppretter bildene uten noe av det, og gjenopprettingen ser ut til å ha virket. Ta sikkerhetskopi av databasecontaineren også.
 
