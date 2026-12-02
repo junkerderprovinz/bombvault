@@ -81,7 +81,7 @@ Imposta **Limite di memoria per backup (MiB, 0 = nessuno)** nella scheda **Prest
 
 Prima che venga fermato o rimosso qualcosa, il ripristino esegue un controllo preliminare dei conflitti: verifica che l'IP statico del container e le porte pubblicate dell'host siano libere. Se un altro container ne tiene già una, si interrompe con un messaggio chiaro e utilizzabile invece di lasciare un ripristino a metà. Libera la porta o l'IP in conflitto, poi riprova.
 
-Se la rete del container non esiste, per esempio perché la sua app TrueNAS è stata eliminata, la verifica del ripristino nomina la rete e il ripristino rifiuta prima di cambiare qualsiasi cosa. Reinstalla l'app in TrueNAS con lo stesso nome, cosa che ricrea la rete, poi ripristina i suoi dati.
+Se la rete del container non esiste, una rete bridge che il backup ha registrato, come la rete di un progetto Compose o di un'app TrueNAS, torna con il ripristino com'era. Per ogni altra rete mancante la verifica del ripristino nomina la rete e il ripristino rifiuta prima di cambiare qualsiasi cosa. Configura di nuovo una rete macvlan o ipvlan nelle impostazioni Docker di Unraid o nelle impostazioni di rete di TrueNAS, poi ripristina. Un backup fatto con un BombVault più vecchio non ha registrato la rete: per un'app TrueNAS eliminata, reinstalla l'app in TrueNAS con lo stesso nome, cosa che ricrea la rete, poi ripristina i suoi dati.
 
 ## Un'esportazione semplice è fallita invece di scrivere un file {#a-plain-export-failed-instead-of-writing-a-file}
 

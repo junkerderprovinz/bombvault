@@ -81,7 +81,7 @@ Nastav **Limit paměti na zálohu (MiB, 0 = žádný)** v kartě **Výkon** v **
 
 Než se cokoli zastaví nebo odebere, obnova spustí předletovou kontrolu konfliktů: ověří, že statická IP kontejneru a publikované hostitelské porty jsou volné. Pokud je jeden z nich již držen jiným kontejnerem, přeruší se s jasnou, akceschopnou zprávou místo toho, aby zanechala napůl dokončenou obnovu. Uvolni konfliktní port nebo IP, poté opakuj.
 
-Pokud síť kontejneru neexistuje, například protože byla smazána jeho aplikace TrueNAS, kontrola před obnovou tu síť uvede a obnova odmítne dřív, než cokoli změní. Nainstaluj aplikaci v TrueNAS znovu pod stejným názvem, čímž se síť znovu vytvoří, a pak obnov její data.
+Pokud síť kontejneru neexistuje, síť typu bridge, kterou záloha zaznamenala, například síť projektu Compose nebo aplikace TrueNAS, se s obnovou vrátí tak, jak byla. U každé jiné chybějící sítě ji kontrola před obnovou uvede a obnova odmítne dřív, než cokoli změní. Síť macvlan nebo ipvlan znovu nastav v nastavení Dockeru na Unraidu nebo v nastavení sítě na TrueNAS a pak obnov. Záloha pořízená starším BombVaultem síť nezaznamenala: u smazané aplikace TrueNAS nainstaluj aplikaci v TrueNAS znovu pod stejným názvem, čímž se síť znovu vytvoří, a pak obnov její data.
 
 ## Prostý export selhal místo zapsání souboru {#a-plain-export-failed-instead-of-writing-a-file}
 

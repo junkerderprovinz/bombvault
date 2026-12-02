@@ -81,7 +81,7 @@ Sæt **Hukommelsesgrænse pr. sikkerhedskopi (MiB, 0 = ingen)** i kortet **Ydeev
 
 Før noget stoppes eller fjernes, kører gendannelsen et pre-flight-konflikttjek: den verificerer, at containerens statiske IP og publicerede værtsporte er ledige. Hvis en anden container allerede holder en, afbryder den med en klar, handlingsrettet besked i stedet for at efterlade en halvfærdig gendannelse. Frigør den konfliktende port eller IP, og prøv så igen.
 
-Findes containerens netværk ikke, for eksempel fordi dens TrueNAS-app blev slettet, nævner tjekket før gendannelsen netværket, og gendannelsen afviser, før den ændrer noget. Geninstallér appen i TrueNAS under samme navn, hvilket opretter netværket igen, og gendan derefter dens data.
+Findes containerens netværk ikke, kommer et bridge-netværk, som sikkerhedskopien har registreret, for eksempel et Compose-projekts eller en TrueNAS-apps netværk, tilbage med gendannelsen, som det var. For ethvert andet manglende netværk nævner tjekket før gendannelsen netværket, og gendannelsen afviser, før den ændrer noget. Sæt et macvlan- eller ipvlan-netværk op igen i Docker-indstillingerne på Unraid eller netværksindstillingerne på TrueNAS, og gendan derefter. En sikkerhedskopi taget med en ældre BombVault har ikke registreret netværket: for en slettet TrueNAS-app, geninstallér appen i TrueNAS under samme navn, hvilket opretter netværket igen, og gendan derefter dens data.
 
 ## En almindelig eksport fejlede i stedet for at skrive en fil {#a-plain-export-failed-instead-of-writing-a-file}
 

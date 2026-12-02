@@ -81,7 +81,7 @@ A konténer alkalmazása foglalt volt, ezért a mentése vár, és magától új
 
 Mielőtt bármi leállna vagy törlődne, a visszaállítás egy előzetes ütközésellenőrzést futtat: megnézi, hogy a konténer statikus IP-címe és közzétett hoszt-portjai szabadok-e. Ha egy másik konténer már foglalja valamelyiket, érthető, teendőt adó üzenettel megszakad, ahelyett hogy félkész visszaállítást hagyna. Szabadítsd fel az ütköző portot vagy IP-t, majd próbáld újra.
 
-Ha a konténer hálózata nem létezik, például mert a TrueNAS-alkalmazását törölték, a visszaállítás-ellenőrzés megnevezi a hálózatot, és a visszaállítás elutasít, mielőtt bármit megváltoztatna. Telepítsd újra az alkalmazást a TrueNAS-ban ugyanazzal a névvel, ami újra létrehozza a hálózatot, majd állítsd vissza az adatait.
+Ha a konténer hálózata nem létezik, egy bridge hálózat, amelyet a mentés rögzített, például egy Compose-projekt vagy egy TrueNAS-alkalmazás hálózata, a visszaállítással úgy tér vissza, ahogy volt. Bármely más hiányzó hálózatot a visszaállítás-ellenőrzés megnevez, és a visszaállítás elutasít, mielőtt bármit megváltoztatna. Egy macvlan vagy ipvlan hálózatot állíts be újra az Unraid Docker-beállításaiban vagy a TrueNAS hálózati beállításaiban, aztán indítsd a visszaállítást. Egy régebbi BombVaulttal készült mentés nem rögzítette a hálózatot: egy törölt TrueNAS-alkalmazásnál telepítsd újra az alkalmazást a TrueNAS-ban ugyanazzal a névvel, ami újra létrehozza a hálózatot, majd állítsd vissza az adatait.
 
 ## Egy egyszerű export meghiúsult ahelyett, hogy fájlt írt volna {#a-plain-export-failed-instead-of-writing-a-file}
 

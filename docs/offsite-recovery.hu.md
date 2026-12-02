@@ -611,7 +611,7 @@ A Visszaállítás oldalon a **Más források** alatti **Régi mentési mappáb�
 
 Minden forrásnak, amelyből ez a szerver lehívott, saját **Lekérve innen** sora van a Visszaállítás oldalon a **Más források** alatt. A lehívott másolat ennek a szervernek a saját kulcsával van lezárva, nem a forráséval, ezért semmit sem kér: a forrás kulcsa nem nyitja meg. A mappakészletek és a ZFS-adatkészletek egy általad választott mappába kerülnek. A konténerek és a VM-ek sima fájlokként térnek vissza egy mappába, mert a lehívás a pillanatképeket hozza, a definíciókat nem. Az újbóli létrehozásukhoz használd a Vészvarázslóban a forrás helyreállítási csomagját és Önmentését.
 
-Az a konténer, amelynek a hálózata nem létezik ezen a szerveren, például egy Unraid `br0` hálózat egy sima Docker-gazdán, hálózatválasztót mutat a sora alatt. A BombVault a választott hálózaton hozza létre, a többi hálózatával együtt. A rögzített IP és MAC-cím a régi hálózathoz tartozott, ezért elhagyják, és az új hálózat osztja ki őket.
+Az a konténer, amelynek a hálózata nem létezik ezen a szerveren, például egy Unraid `br0` hálózat egy sima Docker-gazdán, hálózatválasztót mutat a sora alatt. A BombVault a választott hálózaton hozza létre, a többi hálózatával együtt. A rögzített IP és MAC-cím a régi hálózathoz tartozott, ezért elhagyják, és az új hálózat osztja ki őket. Egy bridge hálózatnak, amelyet a mentés rögzített, például egy Compose-projekt hálózatának, nem kell választó: a visszaállítás olyannak hozza létre, amilyen volt.
 
 ## Kulcsőrző {#key-keeper}
 

@@ -611,7 +611,7 @@ Dacă lipsește și Auto-backup, pasul se deschide pe **Sari peste, nu am Auto-b
 
 Fiecare sursă de la care a preluat acest server are propriul rând **Preluat de la** la **Alte surse** pe pagina Restaurare. O copie preluată este încuiată cu cheia proprie a acestui server, nu cu a sursei, așa că nu se cere nimic: cheia sursei nu o deschide. Seturile de foldere și seturile de date ZFS ajung într-un folder ales de tine. Containerele și VM-urile revin ca fișiere simple într-un folder, pentru că o preluare aduce instantaneele, nu și definițiile. Ca să le recreezi, folosește kitul de recuperare și Auto-backup-ul sursei în Asistentul de urgență.
 
-Un container a cărui rețea nu există pe acest server, de exemplu o rețea Unraid `br0` pe o gazdă Docker simplă, arată sub rândul lui un selector de rețea. BombVault o creează în rețeaua pe care o alegi, împreună cu celelalte rețele ale lui. IP-ul fix și adresa MAC aparțineau vechii rețele și sunt eliminate, așa că rețeaua nouă le atribuie.
+Un container a cărui rețea nu există pe acest server, de exemplu o rețea Unraid `br0` pe o gazdă Docker simplă, arată sub rândul lui un selector de rețea. BombVault o creează în rețeaua pe care o alegi, împreună cu celelalte rețele ale lui. IP-ul fix și adresa MAC aparțineau vechii rețele și sunt eliminate, așa că rețeaua nouă le atribuie. O rețea bridge pe care backupul a înregistrat-o, de exemplu rețeaua unui proiect Compose, nu are nevoie de selector: restaurarea o creează așa cum era.
 
 ## Păstrător de cheie {#key-keeper}
 

@@ -611,7 +611,7 @@ Se o auto-backup também faltar, o passo abre em **Ignorar, não tenho Auto-back
 
 Cada origem de que este servidor recolheu tem a sua própria linha **Obtido de** em **Outras origens** na página Restauração. Uma cópia recolhida está fechada com a chave do próprio servidor, não com a da origem, por isso não se pede nada: a chave da origem não a abre. Os conjuntos de pastas e os conjuntos de dados ZFS vão para uma pasta que escolhes. Os containers e as VMs voltam como ficheiros simples numa pasta, porque uma recolha traz os instantâneos e não as definições. Para os recriar, usa o kit de recuperação e o auto-backup da origem no assistente de emergência.
 
-Um container cuja rede não existe neste servidor, como uma rede `br0` do Unraid num anfitrião Docker simples, mostra um seletor de rede por baixo da sua linha. O BombVault cria-o na rede que escolheres, juntamente com as suas outras redes. O IP fixo e o endereço MAC pertenciam à rede antiga e são deixados cair, por isso a nova rede atribui-os.
+Um container cuja rede não existe neste servidor, como uma rede `br0` do Unraid num anfitrião Docker simples, mostra um seletor de rede por baixo da sua linha. O BombVault cria-o na rede que escolheres, juntamente com as suas outras redes. O IP fixo e o endereço MAC pertenciam à rede antiga e são deixados cair, por isso a nova rede atribui-os. Uma rede bridge que o backup registou, como a rede de um projeto Compose, não precisa de seletor: a restauração cria-a tal como era.
 
 ## Guardião da chave {#key-keeper}
 

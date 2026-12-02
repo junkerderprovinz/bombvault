@@ -611,7 +611,7 @@ Si l'auto-sauvegarde manque aussi, l'étape s'ouvre sur **Passer : je n'ai pas d
 
 Chaque source depuis laquelle ce serveur a rapatrié a sa propre ligne **Récupéré depuis** sous **Autres sources** sur la page Restauration. Une copie rapatriée est verrouillée avec la propre clé de ce serveur, pas avec celle de la source, donc rien n'est demandé : la clé de la source ne l'ouvre pas. Les ensembles de dossiers et les jeux de données ZFS vont dans un dossier de votre choix. Les conteneurs et les VMs reviennent comme simples fichiers dans un dossier, car un rapatriement transporte les instantanés et pas les définitions. Pour les recréer, utilisez le kit de récupération et l'auto-sauvegarde de la source dans l'assistant d'urgence.
 
-Un conteneur dont le réseau n'existe pas sur ce serveur, comme un réseau `br0` d'Unraid sur un hôte Docker ordinaire, montre un sélecteur de réseau sous sa ligne. BombVault le crée sur le réseau que vous choisissez, avec ses autres réseaux. L'IP fixe et l'adresse MAC appartenaient à l'ancien réseau et sont abandonnées, c'est donc le nouveau réseau qui les attribue.
+Un conteneur dont le réseau n'existe pas sur ce serveur, comme un réseau `br0` d'Unraid sur un hôte Docker ordinaire, montre un sélecteur de réseau sous sa ligne. BombVault le crée sur le réseau que vous choisissez, avec ses autres réseaux. L'IP fixe et l'adresse MAC appartenaient à l'ancien réseau et sont abandonnées, c'est donc le nouveau réseau qui les attribue. Un réseau bridge que la sauvegarde a enregistré, comme le réseau d'un projet Compose, n'a pas besoin de sélecteur. La restauration le crée tel qu'il était.
 
 ## Gardien {#key-keeper}
 

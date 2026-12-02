@@ -81,7 +81,7 @@ Sett **Minnegrense per sikkerhetskopi (MiB, 0 = ingen)** i kortet **Ytelse** und
 
 Før noe stoppes eller fjernes, kjører gjenopprettingen en konfliktsjekk på forhånd: den verifiserer at containerens statiske IP og publiserte vertsporter er ledige. Hvis en annen container allerede holder en, avbryter den med en tydelig melding du kan handle på, i stedet for å etterlate en halvferdig gjenoppretting. Frigjør den motstridende porten eller IP-en, og prøv på nytt.
 
-Finnes ikke containerens nettverk, for eksempel fordi TrueNAS-appen ble slettet, nevner sjekken før gjenopprettingen nettverket, og gjenopprettingen avviser før den endrer noe. Installer appen på nytt i TrueNAS under samme navn, noe som oppretter nettverket igjen, og gjenopprett deretter dataene.
+Finnes ikke containerens nettverk, kommer et bridge-nettverk som sikkerhetskopien har registrert, for eksempel nettverket til et Compose-prosjekt eller en TrueNAS-app, tilbake med gjenopprettingen slik det var. For ethvert annet manglende nettverk nevner sjekken før gjenopprettingen nettverket, og gjenopprettingen avviser før den endrer noe. Sett et macvlan- eller ipvlan-nettverk opp igjen i Docker-innstillingene på Unraid eller nettverksinnstillingene på TrueNAS, og gjenopprett deretter. En sikkerhetskopi tatt med en eldre BombVault har ikke registrert nettverket: for en slettet TrueNAS-app, installer appen på nytt i TrueNAS under samme navn, noe som oppretter nettverket igjen, og gjenopprett deretter dataene.
 
 ## En vanlig eksport feilet i stedet for å skrive en fil {#a-plain-export-failed-instead-of-writing-a-file}
 

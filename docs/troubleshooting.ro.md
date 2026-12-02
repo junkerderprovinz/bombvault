@@ -81,7 +81,7 @@ Setează **Limită de memorie per copie (MiB, 0 = fără)** în cardul **Perform
 
 Înainte ca ceva să fie oprit sau eliminat, restaurarea rulează o verificare de conflicte prealabilă: verifică dacă IP-ul static al containerului și porturile publicate ale gazdei sunt libere. Dacă un alt container deține deja unul, se oprește cu un mesaj clar, acționabil, în loc să lase o restaurare pe jumătate terminată. Eliberează portul sau IP-ul în conflict, apoi reîncearcă.
 
-Dacă rețeaua containerului nu există, de exemplu pentru că aplicația lui TrueNAS a fost ștearsă, verificarea înainte de restaurare numește rețeaua, iar restaurarea se oprește înainte să schimbe ceva. Reinstalează aplicația în TrueNAS cu același nume, ceea ce creează din nou rețeaua, apoi restaurează-i datele.
+Dacă rețeaua containerului nu există, o rețea bridge pe care backupul a înregistrat-o, de exemplu rețeaua unui proiect Compose sau a unei aplicații TrueNAS, revine cu restaurarea așa cum era. Pentru orice altă rețea lipsă, verificarea înainte de restaurare numește rețeaua, iar restaurarea se oprește înainte să schimbe ceva. Configurează din nou o rețea macvlan sau ipvlan în setările Docker din Unraid sau în setările de rețea din TrueNAS, apoi restaurează. Un backup făcut cu un BombVault mai vechi nu a înregistrat rețeaua: pentru o aplicație TrueNAS ștearsă, reinstalează aplicația în TrueNAS cu același nume, ceea ce creează din nou rețeaua, apoi restaurează-i datele.
 
 ## Un export în clar a eșuat în loc să scrie un fișier {#a-plain-export-failed-instead-of-writing-a-file}
 

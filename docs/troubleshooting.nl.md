@@ -81,7 +81,7 @@ Stel **Geheugenlimiet per back-up (MiB, 0 = geen)** in de kaart **Prestaties** o
 
 Voordat iets wordt gestopt of verwijderd, voert een herstel een conflictcontrole vooraf uit: het controleert of het vaste IP en de gepubliceerde hostpoorten van de container vrij zijn. Houdt een andere container er al een vast, dan breekt het af met een duidelijke bruikbare melding in plaats van een half afgemaakt herstel achter te laten. Maak de conflicterende poort of het IP vrij en probeer opnieuw.
 
-Bestaat het netwerk van de container niet, bijvoorbeeld omdat zijn TrueNAS-app is verwijderd, dan noemt de herstelcontrole het netwerk en weigert het herstel voordat het iets verandert. Installeer de app in TrueNAS opnieuw onder dezelfde naam, wat het netwerk opnieuw aanmaakt, en herstel dan zijn data.
+Bestaat het netwerk van de container niet, dan komt een bridge-netwerk dat de back-up heeft vastgelegd, zoals het netwerk van een Compose-project of een TrueNAS-app, met het herstel terug zoals het was. Bij elk ander ontbrekend netwerk noemt de herstelcontrole het netwerk en weigert het herstel voordat het iets verandert. Stel een macvlan- of ipvlan-netwerk opnieuw in in de Docker-instellingen van Unraid of de netwerkinstellingen van TrueNAS en herstel dan. Een back-up die met een oudere BombVault is gemaakt, heeft het netwerk niet vastgelegd: installeer voor een verwijderde TrueNAS-app de app in TrueNAS opnieuw onder dezelfde naam, wat het netwerk opnieuw aanmaakt, en herstel dan zijn data.
 
 ## Een gewone export mislukte in plaats van een bestand te schrijven {#a-plain-export-failed-instead-of-writing-a-file}
 

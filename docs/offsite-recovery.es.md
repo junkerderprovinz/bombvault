@@ -611,7 +611,7 @@ Si también falta la autocopia, el paso se abre en **Omitir: no tengo Autocopia*
 
 Cada origen del que este servidor ha recogido tiene su propia línea **Obtenido de** en **Otras fuentes** en la página Restauración. Una copia recogida está cerrada con la propia clave de este servidor, no con la del origen, así que no se pide nada: la clave del origen no la abre. Los conjuntos de carpetas y los conjuntos de datos ZFS van a una carpeta que elijas. Los contenedores y las VMs vuelven como archivos sueltos en una carpeta, porque una recogida trae las instantáneas y no las definiciones. Para recrearlos, usa el kit de recuperación y la autocopia del origen en el Asistente de emergencia.
 
-Un contenedor cuya red no existe en este servidor, como una red `br0` de Unraid en un host Docker normal, muestra un selector de red bajo su fila. BombVault lo crea en la red que elijas, junto con sus otras redes. La IP fija y la dirección MAC pertenecían a la red antigua y se descartan, de modo que la red nueva las asigna.
+Un contenedor cuya red no existe en este servidor, como una red `br0` de Unraid en un host Docker normal, muestra un selector de red bajo su fila. BombVault lo crea en la red que elijas, junto con sus otras redes. La IP fija y la dirección MAC pertenecían a la red antigua y se descartan, de modo que la red nueva las asigna. Una red bridge que la copia registró, como la red de un proyecto de Compose, no necesita selector: la restauración la crea tal como era.
 
 ## Guardián de claves {#key-keeper}
 

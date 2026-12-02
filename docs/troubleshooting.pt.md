@@ -81,7 +81,7 @@ Define **Limite de memória por backup (MiB, 0 = nenhum)** no cartão **Desempen
 
 Antes de qualquer coisa ser parada ou removida, a restauração corre uma verificação de conflitos pré-voo: verifica que o IP estático do container e as portas do host publicadas estão livres. Se outro container já detém uma, aborta com uma mensagem clara e acionável em vez de deixar uma restauração a meio. Liberta a porta ou o IP em conflito e tenta de novo.
 
-Se a rede do container não existir, por exemplo porque a sua app do TrueNAS foi apagada, a verificação antes da restauração indica a rede e a restauração recusa-se antes de alterar o que quer que seja. Reinstala a app no TrueNAS com o mesmo nome, o que volta a criar a rede, e depois restaura os seus dados.
+Se a rede do container não existir, uma rede bridge que o backup registou, como a rede de um projeto Compose ou de uma app do TrueNAS, volta com a restauração tal como era. Para qualquer outra rede em falta, a verificação antes da restauração indica a rede e a restauração recusa-se antes de alterar o que quer que seja. Volta a configurar uma rede macvlan ou ipvlan nas definições do Docker do Unraid ou nas definições de rede do TrueNAS e depois restaura. Um backup feito com um BombVault mais antigo não registou a rede: para uma app do TrueNAS apagada, reinstala a app no TrueNAS com o mesmo nome, o que volta a criar a rede, e depois restaura os seus dados.
 
 ## Uma exportação simples falhou em vez de escrever um ficheiro {#a-plain-export-failed-instead-of-writing-a-file}
 

@@ -611,7 +611,7 @@ Om auto-säkerhetskopian också saknas öppnas steget på **Hoppa över: jag har
 
 Varje källa som den här servern har hämtat från har en egen rad **Hämtat från** under **Andra källor** på sidan Återställning. En hämtad kopia är låst med den här serverns egen nyckel, inte källans, så ingenting efterfrågas: källans nyckel öppnar den inte. Mappuppsättningar och ZFS-datauppsättningar hamnar i en mapp du väljer. Containrar och VM:ar kommer tillbaka som vanliga filer i en mapp, eftersom en hämtning bär ögonblicksbilderna men inte definitionerna. För att återskapa dem använder du källans återställningskit och auto-säkerhetskopia i Nödguiden.
 
-En container vars nätverk inte finns på den här servern, till exempel ett Unraid-`br0`-nätverk på en vanlig Docker-värd, visar en nätverksväljare under sin rad. BombVault skapar den på nätverket du väljer, tillsammans med dess andra nätverk. Den fasta IP-adressen och MAC-adressen hörde till det gamla nätverket och släpps, så det nya nätverket tilldelar dem.
+En container vars nätverk inte finns på den här servern, till exempel ett Unraid-`br0`-nätverk på en vanlig Docker-värd, visar en nätverksväljare under sin rad. BombVault skapar den på nätverket du väljer, tillsammans med dess andra nätverk. Den fasta IP-adressen och MAC-adressen hörde till det gamla nätverket och släpps, så det nya nätverket tilldelar dem. Ett bridge-nätverk som säkerhetskopian har registrerat, till exempel ett Compose-projekts nätverk, behöver ingen väljare: återställningen skapar det som det var.
 
 ## Nyckelförvarare {#key-keeper}
 

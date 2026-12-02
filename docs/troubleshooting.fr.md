@@ -81,7 +81,7 @@ Réglez **Limite de mémoire par sauvegarde (MiB, 0 = aucune)** dans la carte **
 
 Avant que quoi que ce soit soit arrêté ou supprimé, la restauration lance un contrôle préalable de conflits : elle vérifie que l'IP statique du conteneur et ses ports d'hôte publiés sont libres. Si un autre conteneur en tient déjà un, elle s'interrompt avec un message clair et exploitable au lieu de laisser une restauration à moitié faite. Libérez le port ou l'IP en conflit, puis réessayez.
 
-Si le réseau du conteneur n'existe pas, par exemple parce que son application TrueNAS a été supprimée, le contrôle de restauration nomme le réseau et la restauration refuse avant de rien changer. Réinstallez l'application dans TrueNAS sous le même nom, ce qui recrée le réseau, puis restaurez ses données.
+Si le réseau du conteneur n'existe pas, un réseau bridge que la sauvegarde a enregistré, comme le réseau d'un projet Compose ou d'une application TrueNAS, revient avec la restauration tel qu'il était. Pour tout autre réseau manquant, le contrôle de restauration nomme le réseau et la restauration refuse avant de rien changer. Configurez à nouveau un réseau macvlan ou ipvlan dans les paramètres Docker d'Unraid ou les paramètres réseau de TrueNAS, puis restaurez. Une sauvegarde faite avec un BombVault plus ancien n'a pas enregistré le réseau. Pour une application TrueNAS supprimée, réinstallez l'application dans TrueNAS sous le même nom, ce qui recrée le réseau, puis restaurez ses données.
 
 ## Un export simple a échoué au lieu d'écrire un fichier {#a-plain-export-failed-instead-of-writing-a-file}
 

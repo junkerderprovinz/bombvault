@@ -611,7 +611,7 @@ Mangler auto-sikkerhetskopien også, åpner steget på **Hopp over, jeg har inge
 
 Hver kilde denne serveren har hentet fra, har sin egen linje **Hentet fra** under **Andre kilder** på siden Gjenoppretting. En hentet kopi er låst med denne serverens egen nøkkel, ikke kildens, så du blir ikke spurt om noe: nøkkelen til kilden åpner den ikke. Mappesett og ZFS-datasett havner i en mappe du velger. Containere og VM-er kommer tilbake som vanlige filer i en mappe, fordi en henting har med øyeblikksbildene, men ikke definisjonene. For å gjenskape dem bruker du gjenopprettingssettet og auto-sikkerhetskopien til kilden i Nødveiviser.
 
-En container hvis nettverk ikke finnes på denne serveren, som et Unraid-`br0`-nettverk på en vanlig Docker-vert, viser en nettverksvelger under raden sin. BombVault oppretter den på nettverket du velger, sammen med de andre nettverkene sine. Den faste IP-en og MAC-adressen hørte til det gamle nettverket og fjernes, så det nye nettverket tildeler dem.
+En container hvis nettverk ikke finnes på denne serveren, som et Unraid-`br0`-nettverk på en vanlig Docker-vert, viser en nettverksvelger under raden sin. BombVault oppretter den på nettverket du velger, sammen med de andre nettverkene sine. Den faste IP-en og MAC-adressen hørte til det gamle nettverket og fjernes, så det nye nettverket tildeler dem. Et bridge-nettverk som sikkerhetskopien har registrert, for eksempel nettverket til et Compose-prosjekt, trenger ingen velger: gjenopprettingen oppretter det slik det var.
 
 ## Nøkkelvokter {#key-keeper}
 

@@ -611,7 +611,7 @@ Nếu tự sao lưu cũng bị thiếu, bước này mở ở **Bỏ qua, tôi k
 
 Mỗi nguồn mà máy chủ này đã kéo về có một dòng **Lấy từ** riêng dưới **Nguồn khác** trên trang Khôi phục. Một bản sao đã kéo về được khóa bằng khóa riêng của máy chủ này, không phải của nguồn, nên không có gì phải hỏi: khóa của nguồn không mở được nó. Bộ thư mục và tập dữ liệu ZFS được đưa vào một thư mục bạn chọn. Container và VM trở lại dưới dạng tệp thuần trong một thư mục, vì một lần kéo mang theo các snapshot chứ không mang định nghĩa. Để tạo lại chúng, hãy dùng bộ khôi phục và bản tự sao lưu của nguồn trong Trình hướng dẫn khẩn cấp.
 
-Một container có mạng không tồn tại trên máy chủ này, ví dụ mạng `br0` của Unraid trên một máy chủ Docker thông thường, sẽ hiện phần chọn mạng dưới hàng của nó. BombVault tạo container trên mạng bạn chọn, giữ nguyên các mạng khác. Địa chỉ IP cố định và địa chỉ MAC thuộc về mạng cũ nên bị bỏ, và mạng mới sẽ cấp chúng.
+Một container có mạng không tồn tại trên máy chủ này, ví dụ mạng `br0` của Unraid trên một máy chủ Docker thông thường, sẽ hiện phần chọn mạng dưới hàng của nó. BombVault tạo container trên mạng bạn chọn, giữ nguyên các mạng khác. Địa chỉ IP cố định và địa chỉ MAC thuộc về mạng cũ nên bị bỏ, và mạng mới sẽ cấp chúng. Một mạng bridge mà bản sao lưu đã ghi lại, chẳng hạn mạng của một dự án Compose, không cần phần chọn mạng: việc khôi phục sẽ tạo lại nó như cũ.
 
 ## Bên giữ khóa {#key-keeper}
 

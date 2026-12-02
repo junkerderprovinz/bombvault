@@ -611,7 +611,7 @@ Jos itsevarmuuskopiokin puuttuu, vaihe avautuu kohtaan **Ohita: minulla ei ole I
 
 Jokaisella lähteellä, josta tämä palvelin on noutanut, on oma **Haettu**-rivinsä kohdassa **Muut lähteet** Palautus-sivulla. Noudettu kopio on lukittu tämän palvelimen omalla avaimella eikä lähteen avaimella, joten mitään ei kysytä: lähteen avain ei avaa sitä. Kansiojoukot ja ZFS-tietojoukot menevät valitsemaasi kansioon. Kontit ja VM:t palaavat tavallisina tiedostoina kansioon, koska nouto tuo tilannevedokset mutta ei määrityksiä. Luodaksesi ne uudelleen käytä lähteen palautuspakettia ja itsevarmuuskopiota Hätäohjatussa toiminnossa.
 
-Kontti, jonka verkkoa tällä palvelimella ei ole, esimerkiksi Unraidin `br0`-verkko tavallisella Docker-isännällä, näyttää rivinsä alla verkon valinnan. BombVault luo sen valitsemaasi verkkoon muine verkkoineen. Kiinteä IP-osoite ja MAC-osoite kuuluivat vanhaan verkkoon ja jäävät pois, joten uusi verkko antaa ne.
+Kontti, jonka verkkoa tällä palvelimella ei ole, esimerkiksi Unraidin `br0`-verkko tavallisella Docker-isännällä, näyttää rivinsä alla verkon valinnan. BombVault luo sen valitsemaasi verkkoon muine verkkoineen. Kiinteä IP-osoite ja MAC-osoite kuuluivat vanhaan verkkoon ja jäävät pois, joten uusi verkko antaa ne. Bridge-verkko, jonka varmuuskopio tallensi, esimerkiksi Compose-projektin verkko, ei tarvitse valintaa: palautus luo sen sellaisena kuin se oli.
 
 ## Avaimen säilyttäjä {#key-keeper}
 
