@@ -2,8 +2,9 @@
 /**
  * The window that restores several entries one after the other: it picks and
  * checks every entry the way the window for one entry does, never starts an
- * entry gone from the server without a yes in its row, and ends every entry
- * however its run ends.
+ * entry gone from the server without a yes in its row or the choice to
+ * recreate the containers without their data, and ends every entry however its
+ * run ends.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
@@ -408,6 +409,71 @@ describe("the check before the start", () => {
     fireEvent.click(within(entry("plex")).getByRole("switch", { name: en["restoreMany.recreateYes"] }));
     await readyToStart(1);
     expect(entry("plex").textContent).toContain("plex-new uses /mnt/user/appdata/plex");
+  });
+});
+
+describe("containers without their data", () => {
+  const withoutData = () => screen.getByRole("radio", { name: en["restoreMany.withoutData"] });
+  const asked = (name: string, snapshotId: string) =>
+    checkRestore.mock.calls.some(([req]) => req.name === name && req.snapshotId === snapshotId);
+
+  it("come back with their data unless asked", async () => {
+    open([item("plex")]);
+    await readyToStart(1);
+    expect(screen.getByRole("radio", { name: en["restoreMany.withData"] }).getAttribute("aria-checked")).toBe("true");
+    expect(lastCheckOf("plex")).toMatchObject({ snapshotId: "plex-new" });
+  });
+
+  it("are no choice when no container is picked", async () => {
+    open([item("win11", { kind: "vm" })]);
+    await readyToStart(1);
+    expect(screen.queryByRole("radio", { name: en["restoreMany.withoutData"] })).toBeNull();
+  });
+
+  it("are recreated from their saved definition, checked as that restore and without a yes in each row", async () => {
+    open([item("jellyfin", { installed: false }), item("sonarr", { installed: false })]);
+    fireEvent.click(withoutData());
+    await readyToStart(2);
+    expect(lastCheckOf("jellyfin")).toEqual({ kind: "container", name: "jellyfin", snapshotId: api.DEFINITION_ONLY, source: "local" });
+    expect(within(entry("jellyfin")).queryByRole("switch")).toBeNull();
+    expect(entry("jellyfin").textContent).toContain(en["restoreMany.fromConfig"]);
+    fireEvent.click(startButton());
+    await tick(8000);
+    await waitFor(() => expect(entry("sonarr").dataset.outcome).toBe("done"));
+    expect(restore.mock.calls[0]).toEqual(["jellyfin", api.DEFINITION_ONLY, true, "local", false, false, {}]);
+  });
+
+  it("leave out a container that is still installed and say why", async () => {
+    open([item("plex"), item("jellyfin", { installed: false })]);
+    fireEvent.click(withoutData());
+    await readyToStart(1);
+    expect(entry("plex").textContent).toContain(en["restoreMany.stillInstalled"]);
+    expect(asked("plex", api.DEFINITION_ONLY)).toBe(false);
+    fireEvent.click(startButton());
+    await tick(3000);
+    await waitFor(() => expect(entry("jellyfin").dataset.outcome).toBe("done"));
+    expect(entry("plex").dataset.outcome).toBe("skipped");
+    expect(restore).toHaveBeenCalledTimes(1);
+  });
+
+  it("say why a container without a saved definition cannot join", async () => {
+    checkRestore.mockImplementation(async (req) =>
+      req.name === "jellyfin"
+        ? { ok: true, ready: false, checks: [{ id: "snapshot", status: "fail", reason: "no-definition" }] }
+        : { ok: true, ready: true, checks: [], plan: { shared: [] } as never }
+    );
+    open([item("jellyfin", { installed: false }), item("sonarr", { installed: false })]);
+    fireEvent.click(withoutData());
+    await readyToStart(1);
+    expect(entry("jellyfin").dataset.verdict).toBe("blocked");
+    expect(entry("jellyfin").textContent).toContain(en["restoreCheck.reason.noDefinition"]);
+  });
+
+  it("leave the other kinds to their own restore", async () => {
+    open([item("jellyfin", { installed: false }), item("win11", { kind: "vm" })]);
+    fireEvent.click(withoutData());
+    await readyToStart(2);
+    expect(lastCheckOf("win11")).toEqual({ kind: "vm", name: "win11", snapshotId: "win11-new", source: "local", target: "beside" });
   });
 });
 

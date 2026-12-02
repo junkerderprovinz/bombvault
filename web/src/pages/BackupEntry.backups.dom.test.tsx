@@ -415,6 +415,19 @@ describe("the list of backups", () => {
     expect(screen.getByRole("button", { name: en["snapshots.recreate"] })).toBeTruthy();
   });
 
+  it("offers to recreate a container that is gone without its data beside the restore of its backups", async () => {
+    await renderPage("/backups/container/pihole");
+    expect(rows()).toHaveLength(5);
+    expect(screen.getByText(en["snapshots.recreateWithoutData"])).toBeTruthy();
+    expect(screen.getByRole("button", { name: en["snapshots.recreate"] })).toBeTruthy();
+  });
+
+  it("offers no recreate to a container that is still installed", async () => {
+    await renderPage("/backups/container/immich");
+    expect(rows()).toHaveLength(5);
+    expect(screen.queryByRole("button", { name: en["snapshots.recreate"] })).toBeNull();
+  });
+
   it("says a container keeps its definition only, without a history and before the off-site location is read", async () => {
     const kept = [0, 1, 2].map((daysAgo) => backupRun(`k${daysAgo}`, daysAgo, { snapshotId: "", bytes: 0, sourceBytes: null }));
     serveEntries(mocks, { runs: kept });

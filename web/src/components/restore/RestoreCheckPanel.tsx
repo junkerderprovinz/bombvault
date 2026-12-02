@@ -32,6 +32,7 @@ const REASON: Record<string, TranslationKey> = {
   unencrypted: "restoreCheck.reason.unencrypted",
   "no-repository": "restoreCheck.reason.noRepository",
   "no-snapshot": "restoreCheck.reason.noSnapshot",
+  "no-definition": "restoreCheck.reason.noDefinition",
   download: "restoreCheck.reason.download",
   "nothing-written": "restoreCheck.reason.nothing",
   unmeasured: "restoreCheck.reason.unmeasured",
@@ -62,7 +63,8 @@ const FIELD_LABEL: Record<DefinitionChange["field"], TranslationKey> = {
   network: "restoreCheck.field.network",
 };
 
-function lineText(c: CheckLine, t: T): string {
+/** checkLineText says what a line of the checklist found, or "" when it has nothing to add. */
+export function checkLineText(c: CheckLine, t: T): string {
   if (c.id === "space" && (c.status === "ok" || c.reason === "short") && c.free !== undefined) {
     return t("restoreCheck.space")
       .replace("{need}", humanBytes(c.need ?? 0))
@@ -174,7 +176,7 @@ function CheckLines({ lines, t }: { lines: CheckLine[]; t: T }) {
               {c.status === "ok" ? <IconCheck /> : c.status === "fail" ? <IconClose /> : <span className="h-1.5 w-1.5 rounded-full bg-current" />}
             </span>
           }
-          note={lineText(c, t) || undefined}
+          note={checkLineText(c, t) || undefined}
         >
           <span className={`text-caption font-semibold ${STATUS_INK[c.status]}`}>{t(STATUS_LABEL[c.status])}</span>
         </SettingRow>

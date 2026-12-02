@@ -183,6 +183,12 @@ export function BackupsTab({
             ) : (
               <EmptyState nested glyph={<IconArchive />} title={t("entry.list.empty")} />
             ))}
+          {container && isGone(item) && rows.length > 0 && (
+            <div className="flex flex-col">
+              <p className="text-sm text-stone-textMuted">{t("snapshots.recreateWithoutData")}</p>
+              <RecreateButton name={container.name} source="local" t={t} />
+            </div>
+          )}
           <BackupList
             name={container?.name ?? name}
             giveBack={container !== null && settings.appImportEnabled === true}
