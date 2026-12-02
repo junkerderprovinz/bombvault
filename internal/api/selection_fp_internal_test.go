@@ -52,6 +52,18 @@ func TestSelectionFingerprintFollowsTheConfiguredSelection(t *testing.T) {
 		}
 	})
 
+	t.Run("a size limit is part of a folder set's selection", func(t *testing.T) {
+		set := itemSelection{Kind: "files", Root: "media", Paths: []string{"/host/media"}, Excludes: []string{"*.part"}}
+		if got := selectionFingerprint(set); got != "d84617c83dc5c258" {
+			t.Fatalf("a set without a limit fingerprints %q, want d84617c83dc5c258, the one its runs already recorded", got)
+		}
+		limited := set
+		limited.MaxFileSize = 300 << 20
+		if selectionFingerprint(limited) == selectionFingerprint(set) {
+			t.Fatal("a size limit left the fingerprint unchanged, so the skipped files would read as data that vanished")
+		}
+	})
+
 	t.Run("two kinds with the same lists stay apart", func(t *testing.T) {
 		asSet := base
 		asSet.Kind = "files"

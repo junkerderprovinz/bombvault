@@ -4161,6 +4161,14 @@ CREATE TABLE IF NOT EXISTS phone_accounts (
 		alreadySatisfied: columnPresent("anomalies", "hold_kept"),
 		sql:              `ALTER TABLE anomalies ADD COLUMN hold_kept INTEGER NOT NULL DEFAULT 0;`,
 	},
+	{
+		// A folder set can leave out every file above a size in bytes. Zero,
+		// the default every existing set gets, backs up files of any size.
+		version:          fileSetSizeLimitMigration,
+		name:             "file_sets_max_file_size",
+		alreadySatisfied: columnPresent("file_sets", "max_file_size"),
+		sql:              `ALTER TABLE file_sets ADD COLUMN max_file_size INTEGER NOT NULL DEFAULT 0;`,
+	},
 }
 
 // hiddenZeroRuleRows are the sections with an all-zero own keep rule whose own
@@ -4900,6 +4908,10 @@ const phonePairingGoneMigration = 1000
 // anomalyHoldKeptMigration numbers the holds findings keep after a phone
 // settled them.
 const anomalyHoldKeptMigration = 1001
+
+// fileSetSizeLimitMigration numbers the size above which a folder set leaves
+// files out.
+const fileSetSizeLimitMigration = 1002
 
 // oneLineColumns are the names and locations the recovery kit prints.
 var oneLineColumns = []struct {

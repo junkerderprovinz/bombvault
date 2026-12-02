@@ -18,7 +18,7 @@ func TestANodeSetUpAnewGetsBackWhatItLacksOfItsRecords(t *testing.T) {
 	if err := old.SetStopContainers("plex", []string{"db"}); err != nil {
 		t.Fatal(err)
 	}
-	docs, err := old.CreateFileSet(store.FileSet{Name: "Docs", Path: "docs", Enabled: true})
+	docs, err := old.CreateFileSet(store.FileSet{Name: "Docs", Path: "docs", Enabled: true, MaxFileSize: 300 << 20})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -68,7 +68,7 @@ func TestANodeSetUpAnewGetsBackWhatItLacksOfItsRecords(t *testing.T) {
 	for _, fs := range sets {
 		switch fs.Name {
 		case "Docs":
-			if fs.ID != docs.ID || !fs.Enabled || len(fs.SelectedPaths) != 1 {
+			if fs.ID != docs.ID || !fs.Enabled || len(fs.SelectedPaths) != 1 || fs.MaxFileSize != 300<<20 {
 				t.Errorf("Docs came back as %+v", fs)
 			}
 		case "Photos":

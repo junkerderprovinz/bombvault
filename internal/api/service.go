@@ -16139,6 +16139,7 @@ func (s *Service) BackupFileSet(ctx context.Context, id string) (_ backup.Summar
 		return backup.Summary{}, err
 	}
 	repo, mode := step.repo, step.mode
+	mode.ExcludeLargerThan = set.MaxFileSize
 	// An empty or unreadable source still makes a successful restic snapshot,
 	// and keep-N retention groups by tag alone, so each such snapshot would
 	// age a real one of a set with history out. The walk stops at the first
@@ -16202,10 +16203,11 @@ func (s *Service) BackupFileSet(ctx context.Context, id string) (_ backup.Summar
 		}
 	}
 	selectionFP := selectionFingerprint(itemSelection{
-		Kind:     "files",
-		Root:     set.Path,
-		Paths:    set.SelectedPaths,
-		Excludes: set.Excludes,
+		Kind:        "files",
+		Root:        set.Path,
+		Paths:       set.SelectedPaths,
+		Excludes:    set.Excludes,
+		MaxFileSize: set.MaxFileSize,
 	})
 	sum, err := backup.BackupFileSetDir(fctx, backup.FileSetBackupDeps{
 		SourceDir:   src,
@@ -16374,13 +16376,15 @@ var errFileSetEmptySelection = errors.New("a file set needs at least one folder 
 // folder AND for the path-less sets DiscoverFileSets creates, so the UI can
 // flag "set path before backup".
 type FileSetView struct {
-	ID         string   `json:"id"`
-	Name       string   `json:"name"`
-	Path       string   `json:"path"`
-	Excludes   []string `json:"excludes"`
-	Enabled    bool     `json:"enabled"`
-	LastBackup int64    `json:"lastBackup"`
-	PathExists bool     `json:"pathExists"`
+	ID       string   `json:"id"`
+	Name     string   `json:"name"`
+	Path     string   `json:"path"`
+	Excludes []string `json:"excludes"`
+	// MaxFileSize is the set's size limit in bytes, 0 for none.
+	MaxFileSize int64 `json:"maxFileSize"`
+	Enabled     bool  `json:"enabled"`
+	LastBackup  int64 `json:"lastBackup"`
+	PathExists  bool  `json:"pathExists"`
 	// SelectedPaths is the set's tree selection (Phase 4, D-03) served back for
 	// the editor: the same flat encoding the containers' backupPaths uses
 	// (bare entries are included roots, "!"-prefixed are deselected branches),
@@ -16448,6 +16452,7 @@ func (s *Service) ListFileSetViews(ctx context.Context) ([]FileSetView, error) {
 			Name:              set.Name,
 			Path:              set.Path,
 			Excludes:          set.Excludes,
+			MaxFileSize:       set.MaxFileSize,
 			Enabled:           set.Enabled,
 			ScheduleCadence:   set.ScheduleCadence,
 			Repo:              set.Repo,
@@ -16497,6 +16502,9 @@ func (s *Service) ListFileSetViews(ctx context.Context) ([]FileSetView, error) {
 func (s *Service) validateFileSet(fs store.FileSet, checkPathExists bool) error {
 	if !validResourceName(fs.Name) {
 		return errors.New("invalid file set name (letters, digits, . _ - only; must start with a letter or digit)")
+	}
+	if fs.MaxFileSize < 0 {
+		return errors.New("the size limit cannot be negative")
 	}
 	if strings.TrimSpace(fs.Path) == "" {
 		if fs.Enabled {

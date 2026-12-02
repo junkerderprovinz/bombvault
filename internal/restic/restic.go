@@ -122,6 +122,10 @@ type Mode struct {
 	// this knob — and the zero value is a no-op, so argv stays byte-identical
 	// for every item with no root enabled.
 	ExcludeCaches bool
+	// ExcludeLargerThan, above zero, adds --exclude-larger-than to BackupArgs,
+	// so restic leaves out every file of more than this many bytes. A bare
+	// number is bytes to restic.
+	ExcludeLargerThan int64
 	// From carries the SOURCE repository's own credentials for `restic copy`.
 	//
 	// Nil means what every caller before the pull meant: the source is this
@@ -645,6 +649,9 @@ func backupArgs(repo string, tags []string, m Mode, groupBy string, excludes, po
 	// reaches argv here, and the zero value emits nothing.
 	if m.ExcludeCaches {
 		args = append(args, "--exclude-caches")
+	}
+	if m.ExcludeLargerThan > 0 {
+		args = append(args, "--exclude-larger-than", strconv.FormatInt(m.ExcludeLargerThan, 10))
 	}
 	if m.IgnoreInode {
 		args = append(args, "--ignore-inode")

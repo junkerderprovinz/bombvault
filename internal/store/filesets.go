@@ -19,6 +19,9 @@ type FileSet struct {
 	Path string
 	// Excludes are restic --exclude patterns applied to this set's backup.
 	Excludes []string
+	// MaxFileSize leaves every file of more than this many bytes out of the
+	// set's backups. Zero backs up files of any size.
+	MaxFileSize int64
 	// Enabled gates the set's participation in scheduled and whole-domain runs.
 	Enabled bool
 	// ScheduleCadence is the set's optional per-item schedule. Empty follows the
@@ -74,9 +77,9 @@ func (r *Repo) CreateFileSet(fs FileSet) (FileSet, error) {
 	// set sits on the domain repository while the caller believes it is on the
 	// chosen one.
 	_, err = r.db.Exec(`
-		INSERT INTO file_sets (id, name, path, excludes, enabled, created_at, repo, repo_chosen)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-		fs.ID, fs.Name, fs.Path, string(exJSON), boolInt(fs.Enabled), fs.CreatedAt, fs.Repo, fs.RepoChosen,
+		INSERT INTO file_sets (id, name, path, excludes, max_file_size, enabled, created_at, repo, repo_chosen)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		fs.ID, fs.Name, fs.Path, string(exJSON), fs.MaxFileSize, boolInt(fs.Enabled), fs.CreatedAt, fs.Repo, fs.RepoChosen,
 	)
 	if err != nil {
 		return FileSet{}, fmt.Errorf("CreateFileSet: %w", err)
@@ -84,8 +87,8 @@ func (r *Repo) CreateFileSet(fs FileSet) (FileSet, error) {
 	return fs, nil
 }
 
-// UpdateFileSet updates name, path, excludes, and enabled for the set with
-// fs.ID. ID and created_at are immutable.
+// UpdateFileSet updates name, path, excludes, size limit and enabled for the
+// set with fs.ID. ID and created_at are immutable.
 func (r *Repo) UpdateFileSet(fs FileSet) error {
 	if fs.Excludes == nil {
 		fs.Excludes = []string{}
@@ -95,8 +98,8 @@ func (r *Repo) UpdateFileSet(fs FileSet) error {
 		return fmt.Errorf("UpdateFileSet marshal excludes: %w", err)
 	}
 	res, err := r.db.Exec(`
-		UPDATE file_sets SET name = ?, path = ?, excludes = ?, enabled = ? WHERE id = ?`,
-		fs.Name, fs.Path, string(exJSON), boolInt(fs.Enabled), fs.ID,
+		UPDATE file_sets SET name = ?, path = ?, excludes = ?, max_file_size = ?, enabled = ? WHERE id = ?`,
+		fs.Name, fs.Path, string(exJSON), fs.MaxFileSize, boolInt(fs.Enabled), fs.ID,
 	)
 	if err != nil {
 		return fmt.Errorf("UpdateFileSet: %w", err)
@@ -120,9 +123,9 @@ func (r *Repo) UpdateFileSetClearingSelection(fs FileSet) error {
 		return fmt.Errorf("UpdateFileSetClearingSelection marshal excludes: %w", err)
 	}
 	res, err := r.db.Exec(`
-		UPDATE file_sets SET name = ?, path = ?, excludes = ?, enabled = ?, selected_paths = NULL
+		UPDATE file_sets SET name = ?, path = ?, excludes = ?, max_file_size = ?, enabled = ?, selected_paths = NULL
 		WHERE id = ?`,
-		fs.Name, fs.Path, string(exJSON), boolInt(fs.Enabled), fs.ID,
+		fs.Name, fs.Path, string(exJSON), fs.MaxFileSize, boolInt(fs.Enabled), fs.ID,
 	)
 	if err != nil {
 		return fmt.Errorf("UpdateFileSetClearingSelection: %w", err)
@@ -136,7 +139,7 @@ func (r *Repo) UpdateFileSetClearingSelection(fs FileSet) error {
 // ListFileSets returns all file sets ordered by name.
 func (r *Repo) ListFileSets() ([]FileSet, error) {
 	rows, err := r.db.Query(`
-		SELECT id, name, path, excludes, enabled, schedule_cadence, selected_paths, repo, repo_chosen, created_at
+		SELECT id, name, path, excludes, max_file_size, enabled, schedule_cadence, selected_paths, repo, repo_chosen, created_at
 		FROM file_sets ORDER BY name`)
 	if err != nil {
 		return nil, fmt.Errorf("ListFileSets: %w", err)
@@ -157,7 +160,7 @@ func (r *Repo) ListFileSets() ([]FileSet, error) {
 // GetFileSet returns the file set with the given id.
 func (r *Repo) GetFileSet(id string) (FileSet, error) {
 	row := r.db.QueryRow(`
-		SELECT id, name, path, excludes, enabled, schedule_cadence, selected_paths, repo, repo_chosen, created_at
+		SELECT id, name, path, excludes, max_file_size, enabled, schedule_cadence, selected_paths, repo, repo_chosen, created_at
 		FROM file_sets WHERE id = ?`, id)
 	return scanFileSet(row)
 }
@@ -165,7 +168,7 @@ func (r *Repo) GetFileSet(id string) (FileSet, error) {
 // GetFileSetByName returns the file set with the given (unique) name.
 func (r *Repo) GetFileSetByName(name string) (FileSet, error) {
 	row := r.db.QueryRow(`
-		SELECT id, name, path, excludes, enabled, schedule_cadence, selected_paths, repo, repo_chosen, created_at
+		SELECT id, name, path, excludes, max_file_size, enabled, schedule_cadence, selected_paths, repo, repo_chosen, created_at
 		FROM file_sets WHERE name = ?`, name)
 	return scanFileSet(row)
 }
@@ -271,7 +274,7 @@ func scanFileSet(s scanner) (FileSet, error) {
 	// selected_paths is nullable and NULL for most rows; scanning it into a
 	// plain string would fail on every one of them.
 	var selJSON *string
-	err := s.Scan(&fs.ID, &fs.Name, &fs.Path, &exJSON, &enabled, &fs.ScheduleCadence, &selJSON, &fs.Repo, &fs.RepoChosen, &fs.CreatedAt)
+	err := s.Scan(&fs.ID, &fs.Name, &fs.Path, &exJSON, &fs.MaxFileSize, &enabled, &fs.ScheduleCadence, &selJSON, &fs.Repo, &fs.RepoChosen, &fs.CreatedAt)
 	if err != nil {
 		return FileSet{}, fmt.Errorf("scanFileSet: %w", err)
 	}
