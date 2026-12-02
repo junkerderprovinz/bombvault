@@ -54,11 +54,13 @@ A restic visszautasítja a számára ismeretlen tanúsítványt, és a hiba megm
 
 ## Egy mentés jelzi, hogy a Host Data területén kívüli adatokról nem készült mentés {#data-outside-host-data}
 
-A konténer olyan mappában tart adatot, amelyet a BombVault a Host Data-n keresztül nem tud elolvasni. A mentés elmenti a definíciót és minden mappát, amelyet elér, a sorát narancssárgára színezi a tevékenységnaplóban, és megnevezi a kihagyott mappákat. Két eset gyakori: egy ixVolume TrueNAS-on a `/mnt/.ix-apps` alatt, és egy nevesített Docker-kötet a `/var/lib/docker/volumes` alatt, például egy compose-stack adatbázis-kötete. A konténer **Beállítások** lapján lévő **Mentett mappák** kártya minden ilyen mappát felsorol a konténeren belüli útvonalával és a hoszt-útvonalával, pirossal jelölve.
+A konténer olyan mappában tart adatot, amelyet a BombVault a Host Data-n keresztül nem tud elolvasni. A mentés elmenti a definíciót és minden mappát, amelyet elér, a sorát narancssárgára színezi a tevékenységnaplóban, és megnevezi a kihagyott mappákat. A gyakori eset egy ixVolume TrueNAS-on a `/mnt/.ix-apps` alatt. A konténer **Beállítások** lapján lévő **Mentett mappák** kártya minden ilyen mappát felsorol a konténeren belüli útvonalával és a hoszt-útvonalával, pirossal jelölve.
+
+A `/var/lib/docker/volumes` alatti nevesített Docker-kötetet, például egy compose-stack adatbázis-kötetét, a BombVault egy rövid életű segédkonténeren keresztül menti, és a kártya szürke megjegyzéssel mutatja. Csak ott jelzi, ahol a BombVault konténeréből hiányzik a segédkonténerhez szükséges `SYS_CHROOT` képesség, például TrueNAS-on, amely elveszi az alkalmazásaitól. Lásd: [A mentési források felismerése](configuration.md#backup-source-detection).
 
 Egy névtelen Docker-kötetet nem jelez. A Docker magától hoz létre ilyet egy olyan mappához, amelyet az image deklarál, de senki nem képezett le, 64 hexadecimális számjeggyel nevezi el, és a `/var/lib/docker/volumes` alatt tartja. Általában gyorsítótárat tartalmaz, ezért a mentés zöld marad, és a kártya csak felsorolja, megjegyzéssel, hogy névtelen.
 
-- **Szeretnéd menteni azt az adatot.** Képezd le a mappát egy Host Data alatti hoszt-útvonalra, például egy mappára az appdata megosztásodban, és a következő mentés tartalmazni fogja.
+- **Szeretnéd menteni azt az adatot.** Képezd le a mappát egy Host Data alatti hoszt-útvonalra, például egy mappára az appdata megosztásodban, és a következő mentés tartalmazni fogja. Nevesített kötetnél az is működik, ha a BombVault konténerének visszaadod a `SYS_CHROOT` képességet (`cap_add` egy compose fájlban).
 - **Nincs rá szükséged.** Add hozzá a két útvonalának egyikét sorként a **Kizárási minták** kártyán ugyanazon a lapon: a konténeren belüli útvonalat, például `/cache`, vagy a hoszt-útvonalat, amelyet a figyelmeztetés megnevez, például `/var/lib/docker/volumes/jellyfin_cache/_data`. A következő mentéstől a figyelmeztetés kihagyja azt a mappát, és a mező alatti előnézet megmondja, miért. Egy fölötte lévő mappa sora is működik, egy puszta név vagy a `/` nem.
 
 ## Egy mentés Elhalasztva állapotban áll {#deferred-backups}

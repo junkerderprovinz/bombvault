@@ -54,11 +54,13 @@ restic rifiuta un certificato che non conosce, e l'errore dice dove metterlo. Co
 
 ## Un backup dice che i dati fuori da Host Data non sono stati salvati {#data-outside-host-data}
 
-Il container tiene dati in una cartella che BombVault non può leggere attraverso Host Data. Il backup salva la definizione e ogni cartella che riesce a raggiungere, colora di arancione la sua riga nel registro attività e nomina le cartelle che ha lasciato fuori. Due casi sono comuni: un ixVolume su TrueNAS sotto `/mnt/.ix-apps`, e un volume Docker con nome sotto `/var/lib/docker/volumes`, come il volume del database di uno stack compose. La scheda **Cartelle da salvare** nella scheda **Impostazioni** del container elenca ogni cartella simile con il suo percorso dentro il container e il suo percorso sull'host, segnata in rosso.
+Il container tiene dati in una cartella che BombVault non può leggere attraverso Host Data. Il backup salva la definizione e ogni cartella che riesce a raggiungere, colora di arancione la sua riga nel registro attività e nomina le cartelle che ha lasciato fuori. Il caso comune è un ixVolume su TrueNAS sotto `/mnt/.ix-apps`. La scheda **Cartelle da salvare** nella scheda **Impostazioni** del container elenca ogni cartella simile con il suo percorso dentro il container e il suo percorso sull'host, segnata in rosso.
+
+Un volume Docker con nome sotto `/var/lib/docker/volumes`, come il volume del database di uno stack compose, viene salvato attraverso un container ausiliario temporaneo, e la scheda lo mostra con una nota grigia. Viene segnalato solo dove al container di BombVault manca la capability `SYS_CHROOT` che serve al container ausiliario, come su TrueNAS, che la toglie alle sue app. Vedi [Rilevamento delle sorgenti di backup](configuration.md#backup-source-detection).
 
 Un volume Docker anonimo non viene segnalato. Docker ne crea uno da solo per una cartella che l'immagine dichiara e che nessuno ha mappato, lo chiama con 64 cifre esadecimali e lo tiene sotto `/var/lib/docker/volumes`. Di solito contiene una cache, quindi il backup resta verde e la scheda si limita a elencarlo, con una nota che è anonimo.
 
-- **Vuoi che quei dati siano salvati.** Mappa la cartella su un percorso dell'host sotto Host Data, per esempio una cartella nella tua condivisione appdata, e il prossimo backup la include.
+- **Vuoi che quei dati siano salvati.** Mappa la cartella su un percorso dell'host sotto Host Data, per esempio una cartella nella tua condivisione appdata, e il prossimo backup la include. Per un volume con nome funziona anche ridare `SYS_CHROOT` al container di BombVault (`cap_add` in un file compose).
 - **Non ti servono.** Aggiungi uno dei suoi due percorsi come riga nella scheda **Pattern di esclusione** della stessa scheda: il percorso dentro il container, come `/cache`, oppure il percorso dell'host che l'avviso nomina, come `/var/lib/docker/volumes/jellyfin_cache/_data`. Dal prossimo backup l'avviso lascia fuori quella cartella, e l'anteprima sotto il campo ne spiega il motivo. Funziona anche una riga per una cartella sopra di essa, mentre un nome semplice o `/` no.
 
 ## Un backup dice Rinviato {#deferred-backups}

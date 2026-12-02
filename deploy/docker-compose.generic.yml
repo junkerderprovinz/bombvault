@@ -46,13 +46,13 @@ services:
       # same host path. HOST_MOUNT_ROOT keeps its default of /host/user, the
       # container side of this mount.
       #
-      # BombVault skips what it cannot reach through this mount, without an
-      # error. Named volumes live under Docker's data root
-      # (docker info -f '{{.DockerRootDir}}', usually /var/lib/docker), and the
-      # "Host system config" preset on the Files page reads /etc. To back those
-      # up, mount a common parent of them and your data instead, usually /,
-      # with HOST_SOURCE_ROOT set to the same path. See "Backup source
-      # detection" in docs/configuration.md.
+      # Named volumes outside this mount are read through a short-lived
+      # helper container, which needs the SYS_CHROOT capability Docker grants
+      # by default. Anything else outside it is not backed up, and the run
+      # names it. The "Host system config" preset on the Files page reads
+      # /etc, so it needs a mount that covers /etc, usually /, with
+      # HOST_SOURCE_ROOT set to the same path. See "Backup source detection"
+      # in docs/configuration.md.
       - ./data:/host/user
 
     environment:

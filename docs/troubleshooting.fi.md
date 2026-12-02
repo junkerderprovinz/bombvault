@@ -54,11 +54,13 @@ restic hylkää varmenteen, jota se ei tunne, ja virhe kertoo, minne se pitää 
 
 ## Varmuuskopio kertoo, ettei Host Datan ulkopuolista dataa varmuuskopioitu {#data-outside-host-data}
 
-Kontti pitää dataa kansiossa, jota BombVault ei voi lukea Host Datan kautta. Varmuuskopio tallentaa määrityksen ja jokaisen kansion, johon se yltää, muuttaa rivinsä toimintolokissa oranssiksi ja nimeää kansiot, jotka se jätti pois. Kaksi tapausta on yleistä: ixVolume TrueNASissa polussa `/mnt/.ix-apps` ja nimetty Docker-taltio polussa `/var/lib/docker/volumes`, kuten compose-stackin tietokantataltio. Kontin **Asetukset**-välilehden **Varmuuskopioitavat kansiot** -kortti listaa jokaisen tällaisen kansion polkuineen kontin sisällä ja isännällä, punaisella merkittynä.
+Kontti pitää dataa kansiossa, jota BombVault ei voi lukea Host Datan kautta. Varmuuskopio tallentaa määrityksen ja jokaisen kansion, johon se yltää, muuttaa rivinsä toimintolokissa oranssiksi ja nimeää kansiot, jotka se jätti pois. Tavallinen tapaus on ixVolume TrueNASissa polussa `/mnt/.ix-apps`. Kontin **Asetukset**-välilehden **Varmuuskopioitavat kansiot** -kortti listaa jokaisen tällaisen kansion polkuineen kontin sisällä ja isännällä, punaisella merkittynä.
+
+Nimetty Docker-taltio polussa `/var/lib/docker/volumes`, kuten compose-stackin tietokantataltio, varmuuskopioidaan lyhytikäisen apukontin kautta, ja kortti näyttää sen harmaalla huomautuksella. Se raportoidaan vain, jos BombVaultin kontilta puuttuu apukontin tarvitsema `SYS_CHROOT`-oikeus, kuten TrueNASissa, joka poistaa sen sovelluksiltaan. Katso [Varmuuskopiolähteen tunnistus](configuration.md#backup-source-detection).
 
 Nimetöntä Docker-taltiota ei raportoida. Docker luo sellaisen itse kansiolle, jonka image ilmoittaa ja jota kukaan ei liittänyt, nimeää sen 64 heksadesimaalimerkillä ja pitää sen polussa `/var/lib/docker/volumes`. Se sisältää yleensä välimuistin, joten varmuuskopio pysyy vihreänä ja kortti vain listaa sen huomautuksella, että se on nimetön.
 
-- **Haluat tämän datan varmuuskopioitavan.** Liitä kansio isännän polkuun Host Datan alla, esimerkiksi kansioon appdata-jaossasi, ja seuraava varmuuskopio sisältää sen.
+- **Haluat tämän datan varmuuskopioitavan.** Liitä kansio isännän polkuun Host Datan alla, esimerkiksi kansioon appdata-jaossasi, ja seuraava varmuuskopio sisältää sen. Nimetyn taltion kohdalla toimii myös se, että annat BombVaultin kontille `SYS_CHROOT`-oikeuden takaisin (`cap_add` compose-tiedostossa).
 - **Et tarvitse sitä.** Lisää jompikumpi sen kahdesta polusta riviksi **Poissulkumallit**-korttiin samalla välilehdellä: polku kontin sisällä, kuten `/cache`, tai isännän polku, jonka varoitus nimeää, kuten `/var/lib/docker/volumes/jellyfin_cache/_data`. Seuraavasta varmuuskopiosta alkaen varoitus jättää kyseisen kansion pois, ja kentän alla oleva esikatselu kertoo syyn. Rivi sen yläpuolella olevalle kansiolle toimii myös, pelkkä nimi tai `/` ei.
 
 ## Varmuuskopio sanoo Lykätty {#deferred-backups}

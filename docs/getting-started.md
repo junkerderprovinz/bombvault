@@ -46,7 +46,7 @@ What's different from Unraid:
 - **No Unraid-native notifications.** BombVault's own in-app notification channels (webhook, off-site failure alerts, etc.) work as normal. Only the Unraid-specific push to its native notification system is skipped, since there is no such system to push to.
 - **VM backup is opt-in and needs a separate libvirtd host reachable over SSH.** See the commented-out block in the compose file. There is no VM manager built into a generic Docker host itself.
 - **No dashboard tile.** TollRoll is an Unraid plugin, so that step is skipped as well.
-- **Finding a container's data.** Without Unraid's `appdata` convention, a container's data folder is found from the segments in `DATA_ROOT_SEGMENTS`, Docker named volumes, a Compose project's working directory and the `bombvault.data` label (see [Backup source detection](configuration.md#backup-source-detection)). Named volumes and the `/etc` preset only reach paths inside the Host Data mount, so point Host Data at a common ancestor that also covers Docker's data root.
+- **Finding a container's data.** Without Unraid's `appdata` convention, a container's data folder is found from the segments in `DATA_ROOT_SEGMENTS`, Docker named volumes, a Compose project's working directory and the `bombvault.data` label (see [Backup source detection](configuration.md#backup-source-detection)). A named volume outside the Host Data mount is read through a short-lived helper container. The `/etc` preset only reaches paths inside the mount, so it needs a Host Data that covers `/etc`.
 - **`PLATFORM`.** Set it to `generic` or `truenas`. Left unset, BombVault detects Unraid by its own marker on the flash mount and treats anything else as generic, and the Unraid-only steps are skipped instead of tried and failing.
 
 ### TrueNAS SCALE {#truenas}
@@ -119,7 +119,7 @@ services:
       - "3443:3443"
 ```
 
-To back up Docker named volumes as well, mount a folder that holds both your data and Docker's data root (`docker info -f '{{.DockerRootDir}}'`, usually `/var/lib/docker`) and set `HOST_SOURCE_ROOT` to it. On most hosts, Unraid included, that folder is `/`.
+Docker named volumes outside this mount are backed up through a short-lived helper container, so they need nothing here. The helper needs the `SYS_CHROOT` capability, which Docker grants unless the host drops it. On such a host, mount a folder that holds both your data and Docker's data root (`docker info -f '{{.DockerRootDir}}'`, usually `/var/lib/docker`) and set `HOST_SOURCE_ROOT` to it. On most hosts that folder is `/`.
 
 ## Update {#update}
 

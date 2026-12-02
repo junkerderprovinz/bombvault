@@ -46,7 +46,7 @@ Unraid와 다른 점:
 - **Unraid 자체 알림이 없습니다.** BombVault 자신의 알림 채널(웹훅, 오프사이트 실패 경고 등)은 평소대로 동작합니다. 빠지는 것은 Unraid 고유 알림 시스템으로 보내는 것뿐이며, 여기에는 그런 시스템이 없기 때문입니다.
 - **VM 백업은 선택 사항이며 SSH로 닿는 별도의 libvirtd 호스트가 필요합니다.** compose 파일의 주석 처리된 블록을 보세요. 일반 Docker 호스트 자체에는 VM 관리자가 들어 있지 않습니다.
 - **대시보드 타일이 없습니다.** TollRoll은 Unraid 플러그인이므로 그 단계도 건너뜁니다.
-- **컨테이너 데이터 찾기.** Unraid의 `appdata` 규칙이 없으므로, 컨테이너의 데이터 폴더는 `DATA_ROOT_SEGMENTS`의 구간, Docker 이름 있는 볼륨, Compose 프로젝트의 작업 디렉터리, `bombvault.data` 레이블로 찾습니다([백업 원본 자동 판별](configuration.md#backup-source-detection) 참고). 이름 있는 볼륨과 `/etc` 프리셋은 Host Data 마운트 안의 경로에만 닿으므로, Host Data는 Docker의 데이터 루트까지 포함하는 공통 상위 디렉터리로 지정하세요.
+- **컨테이너 데이터 찾기.** Unraid의 `appdata` 규칙이 없으므로, 컨테이너의 데이터 폴더는 `DATA_ROOT_SEGMENTS`의 구간, Docker 이름 있는 볼륨, Compose 프로젝트의 작업 디렉터리, `bombvault.data` 레이블로 찾습니다([백업 원본 자동 판별](configuration.md#backup-source-detection) 참고). Host Data 마운트 밖의 이름 있는 볼륨은 잠시만 실행되는 도우미 컨테이너를 통해 읽습니다. `/etc` 프리셋은 마운트 안의 경로에만 닿으므로 `/etc`를 포함하는 Host Data가 필요합니다.
 - **`PLATFORM`.** `generic` 또는 `truenas`로 설정합니다. 설정하지 않으면 BombVault는 플래시 마운트에 있는 Unraid 고유 표식으로 Unraid를 알아보고 그 밖의 경우는 모두 일반 호스트로 취급하며, Unraid 전용 단계는 시도했다 실패하는 대신 건너뜁니다.
 
 ### TrueNAS SCALE {#truenas}
@@ -119,7 +119,7 @@ services:
       - "3443:3443"
 ```
 
-Docker 이름 있는 볼륨도 백업하려면, 데이터와 Docker의 데이터 루트(`docker info -f '{{.DockerRootDir}}'`, 보통 `/var/lib/docker`)를 모두 포함하는 폴더를 마운트하고 `HOST_SOURCE_ROOT`를 그 폴더로 설정하세요. Unraid를 포함한 대부분의 호스트에서 그 폴더는 `/`입니다.
+이 마운트 밖의 Docker 이름 있는 볼륨은 잠시만 실행되는 도우미 컨테이너를 통해 백업되므로 여기서는 따로 할 일이 없습니다. 도우미 컨테이너에는 `SYS_CHROOT` 기능이 필요하며, 호스트가 빼지 않는 한 Docker가 이 기능을 줍니다. 이 기능을 빼는 호스트에서는 데이터와 Docker의 데이터 루트(`docker info -f '{{.DockerRootDir}}'`, 보통 `/var/lib/docker`)를 모두 포함하는 폴더를 마운트하고 `HOST_SOURCE_ROOT`를 그 폴더로 설정하세요. 대부분의 호스트에서 그 폴더는 `/`입니다.
 
 ## 업데이트 {#update}
 

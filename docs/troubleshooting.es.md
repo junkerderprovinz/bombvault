@@ -54,11 +54,13 @@ restic rechaza un certificado que no conoce, y el error dice dónde ponerlo. Cop
 
 ## Una copia dice que no se copiaron datos fuera de Host Data {#data-outside-host-data}
 
-El contenedor guarda datos en una carpeta que BombVault no puede leer a través de Host Data. La copia guarda la definición y todas las carpetas a las que llega, pone naranja su línea en el registro de actividad y nombra las carpetas que dejó fuera. Hay dos casos habituales: un ixVolume en TrueNAS bajo `/mnt/.ix-apps`, y un volumen con nombre de Docker bajo `/var/lib/docker/volumes`, como el volumen de la base de datos de un stack compose. La tarjeta **Carpetas a copiar** de la pestaña **Ajustes** del contenedor lista cada una de esas carpetas con su ruta dentro del contenedor y su ruta en el host, marcada en rojo.
+El contenedor guarda datos en una carpeta que BombVault no puede leer a través de Host Data. La copia guarda la definición y todas las carpetas a las que llega, pone naranja su línea en el registro de actividad y nombra las carpetas que dejó fuera. El caso habitual es un ixVolume en TrueNAS bajo `/mnt/.ix-apps`. La tarjeta **Carpetas a copiar** de la pestaña **Ajustes** del contenedor lista cada una de esas carpetas con su ruta dentro del contenedor y su ruta en el host, marcada en rojo.
+
+Un volumen con nombre de Docker bajo `/var/lib/docker/volumes`, como el volumen de la base de datos de un stack compose, se copia a través de un contenedor auxiliar efímero, y la tarjeta lo muestra con una nota gris. Solo se notifica donde al contenedor de BombVault le falta la capacidad `SYS_CHROOT` que necesita el auxiliar, como en TrueNAS, que se la retira a sus apps. Consulta [Detección del origen de la copia](configuration.md#backup-source-detection).
 
 Un volumen anónimo de Docker no se notifica. Docker crea uno por sí mismo para una carpeta que declara la imagen y que nadie asignó, lo nombra con 64 dígitos hexadecimales y lo guarda bajo `/var/lib/docker/volumes`. Suele contener una caché, así que la copia se queda en verde y la tarjeta solo lo lista, con una nota de que es anónimo.
 
-- **Quieres copiar esos datos.** Asigna la carpeta a una ruta del host bajo Host Data, por ejemplo una carpeta de tu recurso compartido appdata, y la siguiente copia la incluye.
+- **Quieres copiar esos datos.** Asigna la carpeta a una ruta del host bajo Host Data, por ejemplo una carpeta de tu recurso compartido appdata, y la siguiente copia la incluye. Para un volumen con nombre, devolver `SYS_CHROOT` al contenedor de BombVault (`cap_add` en un archivo compose) también sirve.
 - **No los necesitas.** Añade una de sus dos rutas como línea en la tarjeta **Patrones de exclusión** de la misma pestaña: la ruta dentro del contenedor, como `/cache`, o la ruta del host que nombra el aviso, como `/var/lib/docker/volumes/jellyfin_cache/_data`. A partir de la siguiente copia, el aviso deja fuera esa carpeta, y la vista previa bajo el campo dice por qué. Una línea para una carpeta superior también sirve, un nombre suelto o `/` no.
 
 ## Una copia dice Aplazado {#deferred-backups}

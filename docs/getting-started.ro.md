@@ -46,7 +46,7 @@ Ce este diferit față de Unraid:
 - **Nu există notificări native Unraid.** Canalele proprii de notificare ale BombVault (webhook, alerte de eșec off-site și așa mai departe) funcționează ca de obicei. Se omite doar trimiterea specifică sistemului de notificări al Unraid, întrucât aici nu există un asemenea sistem.
 - **Backupul VM este opțional și are nevoie de o gazdă libvirtd separată, accesibilă prin SSH.** Vezi blocul comentat din fișierul compose. O gazdă Docker generică nu vine cu niciun administrator de mașini virtuale.
 - **Nu există placă pe panou.** TollRoll este un plugin Unraid, așa că și acest pas este omis.
-- **Găsirea datelor unui container.** Fără convenția `appdata` a Unraid, folderul de date al unui container este găsit pornind de la segmentele din `DATA_ROOT_SEGMENTS`, volumele Docker cu nume, directorul de lucru al unui proiect Compose și eticheta `bombvault.data` (vezi [Detectarea surselor de copie de rezervă](configuration.md#backup-source-detection)). Volumele cu nume și presetarea `/etc` ajung doar la căi din interiorul montării Host Data, așa că îndreaptă Host Data către un director părinte comun care acoperă și rădăcina de date a Docker.
+- **Găsirea datelor unui container.** Fără convenția `appdata` a Unraid, folderul de date al unui container este găsit pornind de la segmentele din `DATA_ROOT_SEGMENTS`, volumele Docker cu nume, directorul de lucru al unui proiect Compose și eticheta `bombvault.data` (vezi [Detectarea surselor de copie de rezervă](configuration.md#backup-source-detection)). Un volum cu nume din afara montării Host Data este citit printr-un container auxiliar temporar. Presetarea `/etc` ajunge doar la căi din interiorul montării, așa că are nevoie de un Host Data care acoperă `/etc`.
 - **`PLATFORM`.** Setează-l la `generic` sau `truenas`. Dacă nu este setat, BombVault recunoaște Unraid după propriul marcaj de pe montarea flash și tratează orice altceva ca generic, iar pașii specifici Unraid sunt omiși în loc să fie încercați și să eșueze.
 
 ### TrueNAS SCALE {#truenas}
@@ -119,7 +119,7 @@ services:
       - "3443:3443"
 ```
 
-Ca să salvezi și volumele Docker cu nume, montează un folder care conține atât datele tale, cât și rădăcina de date a Docker (`docker info -f '{{.DockerRootDir}}'`, de obicei `/var/lib/docker`), și setează `HOST_SOURCE_ROOT` la el. Pe majoritatea gazdelor, inclusiv pe Unraid, acest folder este `/`.
+Volumele Docker cu nume din afara acestei montări sunt salvate printr-un container auxiliar temporar, așa că nu au nevoie de nimic aici. Containerul auxiliar are nevoie de capabilitatea `SYS_CHROOT`, pe care Docker o acordă, dacă gazda nu o elimină. Pe o astfel de gazdă, montează un folder care conține atât datele tale, cât și rădăcina de date a Docker (`docker info -f '{{.DockerRootDir}}'`, de obicei `/var/lib/docker`), și setează `HOST_SOURCE_ROOT` la el. Pe majoritatea gazdelor, acest folder este `/`.
 
 ## Actualizare {#update}
 

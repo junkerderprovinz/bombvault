@@ -46,7 +46,7 @@ Miben más ez, mint az Unraid:
 - **Nincsenek Unraid-natív értesítések.** A BombVault saját értesítési csatornái (webhook, külső telephelyi hiba riasztásai és így tovább) a szokott módon működnek. Csak az Unraid saját értesítési rendszerébe küldés marad el, mert ilyen rendszer itt nincs.
 - **A virtuális gépek mentése választható, és külön, SSH-n elérhető libvirtd gazdagépet igényel.** Lásd a compose fájl kikommentezett blokkját. Egy általános Docker-gazdagépben magában nincs virtuálisgép-kezelő.
 - **Nincs csempe a vezérlőpulton.** A TollRoll egy Unraid-bővítmény, így ez a lépés is kimarad.
-- **Egy konténer adatainak megtalálása.** Az Unraid `appdata` konvenciója nélkül a konténer adatmappáját a `DATA_ROOT_SEGMENTS` szegmensei, a Docker elnevezett kötetei, egy Compose-projekt munkakönyvtára és a `bombvault.data` címke alapján találja meg (lásd: [A mentési források felismerése](configuration.md#backup-source-detection)). Az elnevezett kötetek és az `/etc` előbeállítás csak a Host Data csatoláson belüli útvonalakat érik el, ezért a Host Data egy olyan közös szülőkönyvtárra mutasson, amely a Docker adatgyökerét is lefedi.
+- **Egy konténer adatainak megtalálása.** Az Unraid `appdata` konvenciója nélkül a konténer adatmappáját a `DATA_ROOT_SEGMENTS` szegmensei, a Docker elnevezett kötetei, egy Compose-projekt munkakönyvtára és a `bombvault.data` címke alapján találja meg (lásd: [A mentési források felismerése](configuration.md#backup-source-detection)). A Host Data csatoláson kívüli elnevezett kötetet a BombVault egy rövid életű segédkonténeren keresztül olvassa. Az `/etc` előbeállítás csak a csatoláson belüli útvonalakat éri el, ezért olyan Host Data kell hozzá, amely lefedi az `/etc` könyvtárat.
 - **`PLATFORM`.** Állítsd `generic` vagy `truenas` értékre. Ha nincs beállítva, a BombVault az Unraidet a flash-csatoláson lévő saját jelölője alapján ismeri fel, minden mást általánosként kezel, és a csak Unraidre vonatkozó lépéseket kihagyja, ahelyett hogy megpróbálná és elbukna rajtuk.
 
 ### TrueNAS SCALE {#truenas}
@@ -119,7 +119,7 @@ services:
       - "3443:3443"
 ```
 
-A Docker elnevezett köteteinek mentéséhez is csatolj egy olyan mappát, amely az adataidat és a Docker adatgyökerét is tartalmazza (`docker info -f '{{.DockerRootDir}}'`, általában `/var/lib/docker`), és állítsd rá a `HOST_SOURCE_ROOT` értékét. A legtöbb hoszton, az Unraidet is beleértve, ez a mappa a `/`.
+A Docker ezen a csatoláson kívüli elnevezett köteteit a BombVault egy rövid életű segédkonténeren keresztül menti, így itt nincs velük teendő. A segédkonténernek szüksége van a `SYS_CHROOT` képességre, amelyet a Docker megad, hacsak a hoszt el nem veszi. Ilyen hoszton csatolj egy olyan mappát, amely az adataidat és a Docker adatgyökerét is tartalmazza (`docker info -f '{{.DockerRootDir}}'`, általában `/var/lib/docker`), és állítsd rá a `HOST_SOURCE_ROOT` értékét. A legtöbb hoszton ez a mappa a `/`.
 
 ## Frissítés {#update}
 

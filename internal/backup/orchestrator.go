@@ -602,6 +602,26 @@ type RestoreDeps struct {
 	Removals RemovalMarker
 	// OnNotBack receives the containers that do not run again after the restore.
 	OnNotBack func(names []string)
+	// Volumes are the Docker volumes outside Host Data that the snapshot
+	// holds. VolumeViews creates the missing ones before the container is
+	// touched and fills them after its other data.
+	Volumes     []VolumeRestore
+	VolumeViews VolumeRestorer
+}
+
+// VolumeRestore is a Docker volume a restore fills from the snapshot subtree
+// Subtree. Volume is what it is created from when it is gone.
+type VolumeRestore struct {
+	Volume  model.Volume
+	Subtree string
+}
+
+// VolumeRestorer reaches the Docker volumes Host Data does not.
+type VolumeRestorer interface {
+	// CreateMissing creates each volume that does not exist.
+	CreateMissing(ctx context.Context, vols []VolumeRestore) error
+	// Restore writes each volume's subtree of the snapshot into it.
+	Restore(ctx context.Context, repo, snapshotID string, vols []VolumeRestore) error
 }
 
 // RemovalMarker records a container a restore removed, with the definition
@@ -1396,7 +1416,7 @@ func runRestore(ctx context.Context, d RestoreDeps) ([]string, error) {
 	// directory"). This replaces the old single "--target /" restore (SEC-102).
 	// A recreate-only restore (definition-only backup) has no paths to restore;
 	// otherwise every appdata path must be absolute and traversal-free.
-	if !d.RecreateOnly && len(d.AppdataPaths) == 0 {
+	if !d.RecreateOnly && len(d.AppdataPaths) == 0 && len(d.Volumes) == 0 {
 		return nil, errors.New("restore: no appdata paths to restore")
 	}
 	for _, p := range d.AppdataPaths {
@@ -1437,15 +1457,21 @@ func runRestore(ctx context.Context, d RestoreDeps) ([]string, error) {
 	// destructive stop/remove, so a missing snapshot or an unreadable repo never
 	// leaves the container torn down with nothing restored. Skipped for a
 	// recreate-only restore (no snapshot, just the definition).
-	if len(d.AppdataPaths) > 0 {
+	if len(d.AppdataPaths) > 0 || len(d.Volumes) > 0 {
 		if err := d.Restic.VerifySnapshot(ctx, d.RepoPath, d.SnapshotID); err != nil {
 			return nil, fmt.Errorf("restore: snapshot preflight: %w", err)
 		}
 	}
 
-	// The image is settled before the running container is touched.
+	// The image and the volumes are settled before the running container is
+	// touched, so a host that cannot provide either keeps it as it is.
 	if err := restoreImage(ctx, d); err != nil {
 		return nil, err
+	}
+	if len(d.Volumes) > 0 {
+		if err := d.VolumeViews.CreateMissing(ctx, d.Volumes); err != nil {
+			return nil, fmt.Errorf("restore: create volumes: %w", err)
+		}
 	}
 
 	// The containers sharing this one's namespaces are bound to its ID, so
@@ -1625,8 +1651,8 @@ func tagReference(ref string) bool {
 // restoreData writes the snapshot back and the captured template with it. A
 // remapped restore (RestoreDirs set, from another instance or pool) puts the
 // contents of each source subtree into its destination folder on this host;
-// otherwise each backed-up path goes back to where it came from. A
-// recreate-only restore has neither.
+// otherwise each backed-up path goes back to where it came from. The volumes
+// outside Host Data come after them. A recreate-only restore has none of it.
 func restoreData(ctx context.Context, d RestoreDeps) error {
 	if len(d.RestoreDirs) > 0 {
 		for _, rd := range d.RestoreDirs {
@@ -1637,6 +1663,11 @@ func restoreData(ctx context.Context, d RestoreDeps) error {
 	} else if len(d.AppdataPaths) > 0 {
 		if err := d.Restic.RestorePaths(ctx, d.RepoPath, d.SnapshotID, d.AppdataPaths); err != nil {
 			return fmt.Errorf("restore: restic restore: %w", err)
+		}
+	}
+	if len(d.Volumes) > 0 {
+		if err := d.VolumeViews.Restore(ctx, d.RepoPath, d.SnapshotID, d.Volumes); err != nil {
+			return fmt.Errorf("restore: volumes: %w", err)
 		}
 	}
 	// Only a captured template is written: an empty placeholder would make

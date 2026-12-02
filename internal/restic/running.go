@@ -79,6 +79,10 @@ func (p *Processes) End(grace time.Duration) bool {
 	}
 }
 
+// chrootInto makes a command run inside a view's root. A var so a test can
+// tell which commands do without a kernel that lets it chroot.
+var chrootInto = setRoot
+
 // command prepares one restic run in its own process group. The run counts
 // for End until the returned func is called, which the caller defers.
 func (r Restic) command(ctx context.Context, args ...string) (context.Context, *exec.Cmd, func()) {

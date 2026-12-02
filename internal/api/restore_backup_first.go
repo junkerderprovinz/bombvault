@@ -201,7 +201,11 @@ func (s *Service) containerNothingToSave(ctx context.Context, name string) (stri
 	case !found:
 		return reasonGone, nil
 	case s.emptyBackupRefusal(name, in, s.effectiveBackupPaths(name, in)) != nil:
-		return reasonEmpty, nil
+		// A stored path a view reads in its place still holds data to save.
+		tg, _ := s.store.GetTargetByContainer(name)
+		if !s.storedInViews(name, s.volumesThroughView(ctx, in, tg.Excludes)) {
+			return reasonEmpty, nil
+		}
 	}
 	return "", nil
 }

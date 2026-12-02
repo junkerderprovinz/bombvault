@@ -46,7 +46,7 @@ Hva som er annerledes enn på Unraid:
 - **Ingen Unraid-egne varsler.** BombVaults egne varselkanaler (webhook, varsler om mislykket off-site og lignende) virker som vanlig. Bare den Unraid-spesifikke meldingen til dens eget varselsystem utelates, siden et slikt system ikke finnes her.
 - **Sikkerhetskopiering av virtuelle maskiner er valgfri og trenger en egen libvirtd-vert som er nåbar over SSH.** Se den utkommenterte blokken i compose-filen. En generisk Docker-vert har ingen innebygd VM-håndtering.
 - **Ingen flis på dashbordet.** TollRoll er en Unraid-plugin, så det trinnet hoppes også over.
-- **Finne dataene til en container.** Uten Unraids `appdata`-konvensjon finnes datamappen til en container ut fra segmentene i `DATA_ROOT_SEGMENTS`, navngitte Docker-volumer, arbeidskatalogen til et Compose-prosjekt og etiketten `bombvault.data` (se [Gjenkjenning av sikkerhetskopiens kilder](configuration.md#backup-source-detection)). Navngitte volumer og `/etc`-forhåndsinnstillingen når bare stier innenfor Host Data-monteringen, så pek Host Data mot en felles overordnet mappe som også dekker datarotkatalogen til Docker.
+- **Finne dataene til en container.** Uten Unraids `appdata`-konvensjon finnes datamappen til en container ut fra segmentene i `DATA_ROOT_SEGMENTS`, navngitte Docker-volumer, arbeidskatalogen til et Compose-prosjekt og etiketten `bombvault.data` (se [Gjenkjenning av sikkerhetskopiens kilder](configuration.md#backup-source-detection)). Et navngitt volum utenfor Host Data-monteringen leses gjennom en kortlivet hjelpecontainer. `/etc`-forhåndsinnstillingen når bare stier innenfor monteringen, så den trenger en Host Data som dekker `/etc`.
 - **`PLATFORM`.** Sett den til `generic` eller `truenas`. Uten verdi kjenner BombVault igjen Unraid på dens egen markør på flash-monteringen og behandler alt annet som generisk, og trinnene som bare gjelder Unraid, hoppes over i stedet for å bli forsøkt og feile.
 
 ### TrueNAS SCALE {#truenas}
@@ -119,7 +119,7 @@ services:
       - "3443:3443"
 ```
 
-For å sikkerhetskopiere navngitte Docker-volumer også, monterer du en mappe som har både dataene dine og Dockers datarot (`docker info -f '{{.DockerRootDir}}'`, vanligvis `/var/lib/docker`), og setter `HOST_SOURCE_ROOT` til den. På de fleste verter, også Unraid, er den mappen `/`.
+Navngitte Docker-volumer utenfor denne monteringen sikkerhetskopieres gjennom en kortlivet hjelpecontainer, så de trenger ingenting her. Hjelpecontaineren trenger capabilityen `SYS_CHROOT`, som Docker gir med mindre verten fjerner den. På en slik vert monterer du en mappe som har både dataene dine og Dockers datarot (`docker info -f '{{.DockerRootDir}}'`, vanligvis `/var/lib/docker`), og setter `HOST_SOURCE_ROOT` til den. På de fleste verter er den mappen `/`.
 
 ## Oppdatering {#update}
 

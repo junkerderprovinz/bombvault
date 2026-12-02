@@ -46,7 +46,7 @@
 - **没有 Unraid 原生通知。** BombVault 自己的应用内通知渠道（Webhook、异地失败提醒等）照常工作。只有推送到 Unraid 原生通知系统这一步会跳过，因为这里没有这样的系统可推送。
 - **虚拟机备份是可选的，需要另一台可通过 SSH 访问的 libvirtd 主机。** 参见 compose 文件里被注释掉的那一段。通用 Docker 主机本身没有内置的虚拟机管理器。
 - **没有仪表盘磁贴。** TollRoll 是 Unraid 插件，所以这一步同样跳过。
-- **查找容器的数据。** 没有 Unraid 的 `appdata` 约定时，容器的数据文件夹会根据 `DATA_ROOT_SEGMENTS` 中的片段、Docker 命名卷、Compose 项目的工作目录和 `bombvault.data` 标签来找（参见[备份源检测](configuration.md#backup-source-detection)）。命名卷和 `/etc` 预设只能到达 Host Data 挂载内的路径，所以请让 Host Data 指向一个同时包含 Docker 数据根目录的共同上级目录。
+- **查找容器的数据。** 没有 Unraid 的 `appdata` 约定时，容器的数据文件夹会根据 `DATA_ROOT_SEGMENTS` 中的片段、Docker 命名卷、Compose 项目的工作目录和 `bombvault.data` 标签来找（参见[备份源检测](configuration.md#backup-source-detection)）。Host Data 挂载之外的命名卷会通过一个短暂运行的辅助容器读取。`/etc` 预设只能到达挂载内的路径，所以它需要一个涵盖 `/etc` 的 Host Data。
 - **`PLATFORM`。** 设为 `generic` 或 `truenas`。不设置时，BombVault 通过闪存挂载上自己的标记识别 Unraid，其他情况都按通用主机处理，只属于 Unraid 的步骤会直接跳过，而不是尝试后失败。
 
 ### TrueNAS SCALE {#truenas}
@@ -119,7 +119,7 @@ services:
       - "3443:3443"
 ```
 
-如果还想备份 Docker 命名卷，请挂载一个同时包含你的数据和 Docker 数据根目录（`docker info -f '{{.DockerRootDir}}'`，通常是 `/var/lib/docker`）的文件夹，并把 `HOST_SOURCE_ROOT` 设为该文件夹。在大多数主机上（包括 Unraid），这个文件夹就是 `/`。
+这个挂载之外的 Docker 命名卷会通过一个短暂运行的辅助容器备份，所以这里不需要为它们做任何设置。辅助容器需要 `SYS_CHROOT` 权限，只要主机没有去掉它，Docker 就会授予。在去掉了这个权限的主机上，请挂载一个同时包含你的数据和 Docker 数据根目录（`docker info -f '{{.DockerRootDir}}'`，通常是 `/var/lib/docker`）的文件夹，并把 `HOST_SOURCE_ROOT` 设为该文件夹。在大多数主机上，这个文件夹就是 `/`。
 
 ## 更新 {#update}
 

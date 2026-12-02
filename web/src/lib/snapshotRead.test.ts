@@ -42,6 +42,12 @@ describe("snapshotFallbackText", () => {
     );
   });
 
+  it("names the volumes outside Host Data that a snapshot leaves out", () => {
+    expect(snapshotFallbackText(t, "volume-outside: pgdata, redis")).toBe(
+      "Stopped for the whole backup: a ZFS snapshot does not cover the Docker volumes outside Host Data (pgdata, redis)",
+    );
+  });
+
   it("keeps the code of a reason it has no sentence for", () => {
     expect(snapshotFallbackText(t, "canmount-off: cache/appdata")).toBe(
       "Stopped for the whole backup: cache/appdata cannot be read from a snapshot (canmount-off)",

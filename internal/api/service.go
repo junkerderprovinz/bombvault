@@ -81,6 +81,9 @@ type containerDefinition struct {
 	// only ones Discover rebuilds. The alias rows are what everything else
 	// reads.
 	Aliases []definitionAlias `json:"aliases,omitempty"`
+	// Volumes are the container's named volumes as a restore creates them
+	// again.
+	Volumes []model.Volume `json:"volumes,omitempty"`
 }
 
 // templateNameRe matches the template's <Name> element, the container's
@@ -295,6 +298,10 @@ type Service struct {
 	snapNames snapNames
 	// snapViewOK is set once a snapshot view has been entered on this host.
 	snapViewOK atomic.Bool
+	// volumeViewOK is set once a volume view has been entered on this host,
+	// and volumeViewRefusal holds why none can be, once that is certain.
+	volumeViewOK      atomic.Bool
+	volumeViewRefusal atomic.Pointer[error]
 	// rclone runs against the instance's own config file; rcloneConfMu keeps
 	// two edits of that file from dropping each other's remote.
 	rcloneOnce   sync.Once
@@ -2023,7 +2030,8 @@ func (s *Service) resolveExcludeLine(line string, in model.Inspect) (pattern, st
 		return line, "basename"
 	}
 	clean := path.Clean(line)
-	var bestSrc, bestDest string
+	var best model.Mount
+	var bestDest string
 	for _, m := range in.Mounts {
 		d := path.Clean(m.Destination)
 		if d == "" || d == "/" || m.Source == "" {
@@ -2031,12 +2039,12 @@ func (s *Service) resolveExcludeLine(line string, in model.Inspect) (pattern, st
 		}
 		if clean == d || strings.HasPrefix(clean, d+"/") {
 			if len(d) > len(bestDest) {
-				bestDest, bestSrc = d, m.Source
+				bestDest, best = d, m
 			}
 		}
 	}
 	if bestDest != "" {
-		host := path.Clean(bestSrc + strings.TrimPrefix(clean, bestDest))
+		host := path.Clean(best.Source + strings.TrimPrefix(clean, bestDest))
 		if cp, ok := s.toContainerPath(host); ok {
 			// Escape the mount-derived head and leave the user's tail as the glob
 			// they meant. The user wrote "/config/Cache", and everything in front
@@ -2047,10 +2055,15 @@ func (s *Service) resolveExcludeLine(line string, in model.Inspect) (pattern, st
 			// bracket in a mount name fails the whole backup. Escaping the whole
 			// line would take the glob away from the user's half, where "*" and "?"
 			// matter.
-			if cpHead, headOK := s.toContainerPath(path.Clean(bestSrc)); headOK {
+			if cpHead, headOK := s.toContainerPath(path.Clean(best.Source)); headOK {
 				return restic.EscapeGlob(cpHead) + strings.TrimPrefix(clean, bestDest), "translated"
 			}
 			return cp, "translated"
+		}
+		// A named volume outside Host Data is read through a view, where it
+		// lies below the view root.
+		if best.Type == "volume" && !isAnonymousVolume(best) && dockercli.ValidVolumeName(best.Name) {
+			return dockercli.VolumeViewPath(best.Name) + strings.TrimPrefix(clean, bestDest), "translated"
 		}
 	}
 	if slices.ContainsFunc(s.unreachableDataMounts(in), func(m model.Mount) bool { return s.excludeNamesHostSource(line, m.Source) }) {
@@ -2124,9 +2137,13 @@ func (s *Service) previewExcludes(ctx context.Context, raw []string, in model.In
 			p.Matches = found[l.pattern]
 			p.Missing = !p.Matches
 		case "translated":
-			if isUnderAny(globLiteralRoot(l.pattern), effective) {
+			switch root := globLiteralRoot(l.pattern); {
+			case isUnderAny(root, effective):
 				p.Matches = excludePathFound(ctx, l.pattern)
 				p.Missing = !p.Matches
+			case s.volumeViewOK.Load() && isUnderAny(root, []string{dockercli.VolumeViewRoot}):
+				// A volume read through a view cannot be searched from here.
+				p.Matches = true
 			}
 		}
 		if !p.Matches && p.Status != "root" && slices.ContainsFunc(unreachable, func(m model.Mount) bool { return excludeCoversMount(l.line, m.Destination) }) {
@@ -6369,9 +6386,7 @@ func (s *Service) dataOutsideHostMount(ctx context.Context, in model.Inspect, ex
 	var out []string
 	seen := map[string]bool{}
 	for _, m := range s.unreachableDataMounts(in) {
-		if isAnonymousVolume(m) || slices.ContainsFunc(excludes, func(line string) bool {
-			return excludeCoversMount(line, m.Destination) || s.excludeNamesHostSource(line, m.Source)
-		}) {
+		if isAnonymousVolume(m) || s.excludesMount(excludes, m) {
 			continue
 		}
 		src := path.Clean(m.Source)
@@ -6451,6 +6466,14 @@ func (s *Service) unreachableDataMounts(in model.Inspect) []model.Mount {
 		out = append(out, m)
 	}
 	return out
+}
+
+// excludesMount reports whether one of the exclude lines leaves the mount m
+// out, by its path in the container or by its host path.
+func (s *Service) excludesMount(excludes []string, m model.Mount) bool {
+	return slices.ContainsFunc(excludes, func(line string) bool {
+		return excludeCoversMount(line, m.Destination) || s.excludeNamesHostSource(line, m.Source)
+	})
 }
 
 // excludeCoversMount reports whether an exclude line names the mount at dest,
@@ -6579,6 +6602,7 @@ type MountInfo struct {
 	IsAppdata bool   `json:"isAppdata"`           // auto-detected appdata default
 	Reachable bool   `json:"reachable"`           // reachable under the host mount (backable)
 	Anonymous bool   `json:"anonymous,omitempty"` // an anonymous Docker volume, which the backup does not warn about
+	ViaView   bool   `json:"viaView,omitempty"`   // a volume outside the host mount that the backup reads through a view
 }
 
 // CustomPath is a selected backup folder that does not correspond to a current
@@ -6632,16 +6656,21 @@ func (s *Service) ContainerMounts(ctx context.Context, name string) ([]MountInfo
 	matched := map[string]bool{}
 	var mounts []MountInfo
 	unreachable := s.unreachableDataMounts(in)
+	viewed := volumeNames(s.volumesThroughView(ctx, in, nil))
 	for _, m := range in.Mounts {
 		if m.Source == "" {
 			continue
 		}
 		if m.Type == "volume" {
 			// A volume Host Data cannot reach is listed so the user can see the
-			// folder a warning names. One it reaches is backed up like a custom
-			// path.
+			// folder a warning names, or that a view reads it unless an exclude
+			// line leaves it out. One it reaches is backed up like a custom path.
 			if slices.Contains(unreachable, m) {
-				mounts = append(mounts, MountInfo{Source: m.Source, Dest: m.Destination, Anonymous: isAnonymousVolume(m)})
+				mi := MountInfo{Source: m.Source, Dest: m.Destination, Anonymous: isAnonymousVolume(m)}
+				if slices.Contains(viewed, m.Name) {
+					mi.ViaView, mi.Selected = true, !s.excludesMount(tg.Excludes, m)
+				}
+				mounts = append(mounts, mi)
 			}
 			continue
 		}
@@ -7127,6 +7156,9 @@ func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, 
 		s.notifyBackup(ctx, "container", name, "", false, backup.Summary{}, err)
 		return backup.Summary{}, err
 	}
+	// The volumes Host Data does not reach are read through a view into the
+	// same snapshot.
+	volumes := s.backupVolumes(ctx, name, in, step.repo)
 
 	// Refuse a silent no-op: if a previous backup captured data (or the user
 	// selected folders) but every path resolves away (the appdata share isn't
@@ -7137,7 +7169,9 @@ func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, 
 	// The guard asks whether the captured data is gone, not whether the result
 	// is empty. A user who deselects every folder leaves the container
 	// stateless, and a definition-only backup is the right outcome there.
-	if err := s.emptyBackupRefusal(name, in, effective); err != nil {
+	//
+	// A stored path that a view now reads in its place has not gone anywhere.
+	if err := s.emptyBackupRefusal(name, in, effective); err != nil && !s.storedInViews(name, volumes) {
 		s.notifyBackup(ctx, "container", name, "", false, backup.Summary{}, err)
 		return backup.Summary{}, err
 	}
@@ -7167,7 +7201,7 @@ func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, 
 	// Persist the recreate recipe (self-contained: inspect + template + backup
 	// paths) so restore works even after the container has been deleted.
 	xml, _, _ := template.Read(s.cfg.FlashTemplatesDir, name)
-	defBytes, _ := json.Marshal(containerDefinition{Inspect: in, TemplateXML: xml, AppdataPaths: effective, PathMounts: mounted})
+	defBytes, _ := json.Marshal(containerDefinition{Inspect: in, TemplateXML: xml, AppdataPaths: effective, PathMounts: mounted, Volumes: s.volumeSpecs(ctx, in)})
 	defJSON := string(defBytes)
 
 	tg, err := s.store.UpsertTarget(store.Target{ContainerName: name, AppdataPaths: effective, Definition: defJSON})
@@ -7250,6 +7284,11 @@ func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, 
 	// a plan it is stopped for the whole backup, and fallback says why when its
 	// data would otherwise have allowed the snapshot.
 	plan, fallback := s.planContainerSnapshot(ctx, settings, tg, in, effective, repo)
+	if plan != nil && len(volumes) > 0 {
+		// A snapshot holds what lies under Host Data, and the volumes would be
+		// read while the containers run again.
+		plan, fallback = nil, snapFallbackVolume+": "+strings.Join(volumeNames(volumes), ", ")
+	}
 	readMode := mode
 	readMode.IgnoreInode = s.readViewChanged(tg.ID, plan != nil)
 
@@ -7271,14 +7310,15 @@ func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, 
 			extraTags: withTags(s.directTags(settings, "containers", repo), beforeRestoreTags(ctx)),
 		}
 	}
-	excludes := append(s.resolveExcludePatterns(tg.Excludes, in, effective), excludedBranches(selection)...)
+	sources := slices.Concat(effective, volumePaths(volumes))
+	excludes := append(s.resolveExcludePatterns(tg.Excludes, in, sources), excludedBranches(selection)...)
 	// The fingerprint covers the configured folders, not the ones that resolved
 	// on disk this time: an unmounted share must look like the selection it has
 	// always been, so the detectors report the collapse instead of writing it
 	// off as a change the user made.
 	selectionFP := selectionFingerprint(itemSelection{
 		Kind:     "container",
-		Paths:    configured,
+		Paths:    slices.Concat(configured, volumePaths(volumes)),
 		Excludes: excludes,
 		Caches:   enabledKeys(tg.ExcludeCaches),
 	})
@@ -7292,6 +7332,10 @@ func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, 
 	if plan != nil {
 		snapshot = &containerSnapshot{svc: s, plan: plan, read: reader}
 	}
+	live := reader("")
+	if len(volumes) > 0 {
+		live = &volumeViewRead{Restic: live, svc: s, volumes: volumeNames(volumes), read: reader}
+	}
 	var window *time.Duration
 	runs := &runIDRecorder{Runs: runsAdapter{st: s.store, ctx: ctx, svc: s, cancelKey: "container:" + name}}
 	dataOutside, dataMissing := s.partitionDataOutside(s.dataOutsideHostMount(ctx, in, tg.Excludes))
@@ -7300,8 +7344,8 @@ func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, 
 		FormerNames:          aliasOldNames(aliases),
 		ContainerName:        name,
 		RepoPath:             repo,
-		AppdataPaths:         effective,
-		UnreachableData:      dataOutside,
+		AppdataPaths:         sources,
+		UnreachableData:      withoutVolumeSources(dataOutside, volumes),
 		MissingData:          dataMissing,
 		StopTimeout:          backupStopTimeout,
 		TargetID:             tg.ID,
@@ -7333,7 +7377,7 @@ func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, 
 		// through a shell.
 		Excludes:     excludes,
 		Docker:       s.docker,
-		Restic:       reader(""),
+		Restic:       live,
 		Templates:    templatesAdapter{},
 		Runs:         runs,
 		DBDump:       dumpPlan,
@@ -9167,6 +9211,8 @@ type containerRestorePlan struct {
 	// beside is set for a restore next to the original: restoreDirs then lead
 	// into the copy's folders and inspect is the copy's definition.
 	beside *containerBeside
+	// volumes are the volumes outside Host Data restored through a view.
+	volumes []backup.VolumeRestore
 }
 
 // Restore runs a full container restore. The recreate profile is taken from the
@@ -9323,19 +9369,28 @@ func (s *Service) prepareRestoreForTarget(ctx context.Context, ref repoRef, name
 	var bindRemap map[string]string
 	var planSkipped, leftOut []string
 	var snapshotImage string
+	var volumes []backup.VolumeRestore
 	if recreateOnly {
 		appdataForRestore = nil
 	} else {
-		if len(tg.AppdataPaths) == 0 {
+		// The container's own volumes outside Host Data go back through a view.
+		// They are taken out first, so every check below judges paths under
+		// Host Data alone.
+		chosen := chosenSnapshot(snaps, snapshotID)
+		snapshotImage = taggedImage(chosen.Tags)
+		var recorded []string
+		volumes, recorded = s.restoreVolumes(ctx, ref.repo, tg, s.restoreRootsOf(*chosen))
+		stored := withoutSubtrees(tg.AppdataPaths, volumes)
+		if len(stored) == 0 && len(volumes) == 0 {
 			return containerRestorePlan{}, errors.New("no backup paths recorded for this container: run a backup once, then restore")
 		}
-		for _, p := range tg.AppdataPaths {
+		for _, p := range stored {
 			if !paths.Within(s.cfg.HostMountRoot, p) {
 				log.Printf("api: restore: appdata path %q escapes mount root", p) //nolint:gosec // G706: %q-quoted
 				return containerRestorePlan{}, errors.New("a stored backup path is outside the host mount, so refusing to restore")
 			}
 		}
-		if err := s.refuseLinkOutOfMount(tg.AppdataPaths); err != nil {
+		if err := s.refuseLinkOutOfMount(stored); err != nil {
 			return containerRestorePlan{}, err
 		}
 		// Map the stored selection onto this snapshot's recorded Paths (longest
@@ -9345,10 +9400,7 @@ func (s *Service) prepareRestoreForTarget(ctx context.Context, ref repoRef, name
 		// the restore at the adapter after the caller had already stopped and
 		// removed the container, so all failure resolution happens here in the
 		// prepare phase and the orchestrator only receives a checked list.
-		chosen := chosenSnapshot(snaps, snapshotID)
-		snapshotImage = taggedImage(chosen.Tags)
-		recorded := s.restoreRootsOf(*chosen)
-		mapped, skipped, narrowed := mapRestorePaths(tg.AppdataPaths, recorded)
+		mapped, skipped, narrowed := mapRestorePaths(stored, recorded)
 		// A pass-2 result is a stored path that only an ancestor of it was
 		// recorded for. That proves it lies under a backed-up root, not that it
 		// is in the snapshot: a --exclude may have carved the branch out, or
@@ -9372,10 +9424,10 @@ func (s *Service) prepareRestoreForTarget(ctx context.Context, ref repoRef, name
 			}
 			mapped = kept
 		}
-		if len(tg.AppdataPaths) > 0 && len(mapped) == 0 {
+		if len(stored) > 0 && len(mapped) == 0 && len(volumes) == 0 {
 			return containerRestorePlan{}, errors.New("nothing to restore for this item from this snapshot")
 		}
-		broughtBack, kept := s.foldersBeyondSelection(tg.AppdataPaths, recorded)
+		broughtBack, kept := s.foldersBeyondSelection(stored, recorded)
 		mapped = append(mapped, broughtBack...)
 		leftOut = kept
 		if len(skipped) > 0 {
@@ -9504,6 +9556,7 @@ func (s *Service) prepareRestoreForTarget(ctx context.Context, ref repoRef, name
 		notes:        notes,
 		inspect:      in,
 		templateXML:  xml,
+		volumes:      volumes,
 	}, nil
 }
 
@@ -9565,6 +9618,8 @@ func (s *Service) executeRestore(ctx context.Context, name string, plan containe
 		OnNotBack: func(names []string) {
 			s.notifyContainersNotBack(ctx, fmt.Sprintf("the restore of %q", name), names)
 		},
+		Volumes:     plan.volumes,
+		VolumeViews: volumeRestorer{svc: s, mode: plan.mode, refused: refused},
 	})
 	if rerr == nil {
 		if leftImage != "" {

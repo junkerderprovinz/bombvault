@@ -46,7 +46,7 @@ Was anders ist als auf Unraid:
 - **Keine Unraid-eigenen Benachrichtigungen.** Die eigenen Benachrichtigungskanäle von BombVault in der App (Webhook, Warnungen bei Off-site-Fehlern usw.) funktionieren wie gewohnt. Nur der Unraid-spezifische Push an dessen eigenes Benachrichtigungssystem entfällt, da es kein solches System gibt.
 - **Die VM-Sicherung ist optional und braucht einen separaten libvirtd-Host, der über SSH erreichbar ist.** Siehe den auskommentierten Block in der Compose-Datei. In einen generischen Docker-Host selbst ist kein VM-Manager eingebaut.
 - **Keine Dashboard-Kachel.** TollRoll ist ein Unraid-Plugin, dieser Schritt entfällt also ebenfalls.
-- **Die Daten eines Containers finden.** Ohne die `appdata`-Konvention von Unraid wird der Datenordner eines Containers anhand der Segmente in `DATA_ROOT_SEGMENTS`, benannter Docker-Volumes, des Arbeitsverzeichnisses eines Compose-Projekts und des Labels `bombvault.data` gefunden (siehe [Erkennung der Sicherungsquellen](configuration.md#backup-source-detection)). Benannte Volumes und die `/etc`-Vorlage erreichen nur Pfade innerhalb des Host-Data-Mounts, richte Host Data also auf einen gemeinsamen Vorfahren, der auch die Datenwurzel von Docker abdeckt.
+- **Die Daten eines Containers finden.** Ohne die `appdata`-Konvention von Unraid wird der Datenordner eines Containers anhand der Segmente in `DATA_ROOT_SEGMENTS`, benannter Docker-Volumes, des Arbeitsverzeichnisses eines Compose-Projekts und des Labels `bombvault.data` gefunden (siehe [Erkennung der Sicherungsquellen](configuration.md#backup-source-detection)). Ein benanntes Volume außerhalb des Host-Data-Mounts wird über einen kurzlebigen Hilfscontainer gelesen. Die `/etc`-Vorlage erreicht nur Pfade innerhalb des Mounts und braucht daher ein Host Data, das `/etc` abdeckt.
 - **`PLATFORM`.** Setze es auf `generic` oder `truenas`. Ungesetzt erkennt BombVault Unraid an seiner eigenen Markierung am Flash-Mount und behandelt alles andere als generisch, und die Unraid-only-Schritte werden übersprungen, statt versucht zu werden und zu scheitern.
 
 ### TrueNAS SCALE {#truenas}
@@ -119,7 +119,7 @@ services:
       - "3443:3443"
 ```
 
-Um auch benannte Docker-Volumes zu sichern, mounte einen Ordner, der sowohl deine Daten als auch die Datenwurzel von Docker enthält (`docker info -f '{{.DockerRootDir}}'`, meist `/var/lib/docker`), und setze `HOST_SOURCE_ROOT` auf ihn. Auf den meisten Hosts, Unraid eingeschlossen, ist dieser Ordner `/`.
+Benannte Docker-Volumes außerhalb dieses Mounts werden über einen kurzlebigen Hilfscontainer gesichert und brauchen hier nichts. Der Hilfscontainer braucht die Capability `SYS_CHROOT`, die Docker gewährt, sofern der Host sie nicht entzieht. Auf einem solchen Host mounte einen Ordner, der sowohl deine Daten als auch die Datenwurzel von Docker enthält (`docker info -f '{{.DockerRootDir}}'`, meist `/var/lib/docker`), und setze `HOST_SOURCE_ROOT` auf ihn. Auf den meisten Hosts ist dieser Ordner `/`.
 
 ## Update {#update}
 

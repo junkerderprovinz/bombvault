@@ -110,6 +110,14 @@ func (r Restic) unwrittenFiles(ctx context.Context, args []string, target string
 	ctx, cmd, done := r.command(ctx, dry...)
 	defer done()
 	cmd.Env = r.authEnv(m)
+	// A restore into a view wrote its target there, so the check has to look
+	// there too.
+	if m.Root != "" {
+		chrootInto(cmd, m.Root)
+		cmd.Dir = "/"
+		cmd.Env = append(cmd.Env, "PWD=/")
+		target = filepath.Join(m.Root, filepath.FromSlash(target))
+	}
 	unwritten := 0
 	err := streamLines(cmd, dry, func(line []byte) {
 		var msg struct {

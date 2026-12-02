@@ -127,6 +127,9 @@ interface RowSpec {
   posInSet: number;
   expandable: boolean;
   unreachable: boolean;
+  /** Fixes the box of a row the selection does not decide, such as a volume
+   *  a helper container backs up unless an exclude line leaves it out. */
+  checked?: boolean;
   removable: boolean;
   label: ReactNode;
 }
@@ -273,6 +276,7 @@ export function SelectionTree({
       posInSet: i + 1,
       expandable: m.reachable,
       unreachable: !m.reachable,
+      checked: m.viaView ? m.selected : undefined,
       removable: false,
       label: (
         <span className="flex flex-col min-w-0">
@@ -281,13 +285,20 @@ export function SelectionTree({
             {m.dest === "" ? m.source : `${m.dest} ← ${m.source}`}
           </span>
           {m.isAppdata && <span className="text-statusOk">{t("folders.appdataDefault")}</span>}
-          {!m.reachable && <span className="text-statusFail">{t("folders.notReachable")}</span>}
+          {m.viaView ? (
+            <span className="text-xs text-stone-textMuted">{t("folders.viaView")}</span>
+          ) : (
+            !m.reachable && <span className="text-statusFail">{t("folders.notReachable")}</span>
+          )}
           {m.anonymous && <span className="text-xs text-stone-textMuted">{t("folders.anonymousVolume")}</span>}
           {/* Counted from the includes alone, so it matches what the next
-              save sends. Shown on every root, zero included. */}
-          <span className="text-xs text-stone-textMuted">
-            {t("folders.previewPaths", rootIncludeCount(m.source, includes))}
-          </span>
+              save sends. Shown on every root but a volume the selection
+              does not decide, zero included. */}
+          {!m.viaView && (
+            <span className="text-xs text-stone-textMuted">
+              {t("folders.previewPaths", rootIncludeCount(m.source, includes))}
+            </span>
+          )}
         </span>
       ),
     })),
@@ -407,7 +418,8 @@ export function SelectionTree({
   }
 
   function renderSpec(spec: RowSpec): ReactNode {
-    const state = classifyNode(spec.path, includes, exclusions);
+    const state =
+      spec.checked === undefined ? classifyNode(spec.path, includes, exclusions) : spec.checked ? "checked" : "unchecked";
     const expanded = expandedSet.has(spec.path);
     const listing = listings[spec.path];
     const kids = expanded ? childSpecs(spec.path, spec.depth + 1) : [];

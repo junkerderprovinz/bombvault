@@ -46,7 +46,7 @@ V čem se to liší od Unraidu:
 - **Žádná nativní oznámení Unraidu.** Vlastní oznamovací kanály BombVaultu (webhook, upozornění na selhání mimo lokalitu a podobně) fungují normálně. Vynechává se jen odeslání do oznamovacího systému Unraidu, protože takový systém tu není.
 - **Záloha virtuálních strojů je volitelná a potřebuje samostatného hostitele libvirtd dostupného přes SSH.** Viz zakomentovaný blok v souboru compose. Obecný hostitel Dockeru sám o sobě žádného správce virtuálních strojů nemá.
 - **Žádná dlaždice na dashboardu.** TollRoll je plugin pro Unraid, takže i tento krok odpadá.
-- **Jak se najdou data kontejneru.** Bez konvence `appdata` z Unraidu se datová složka kontejneru najde podle segmentů v `DATA_ROOT_SEGMENTS`, pojmenovaných svazků Dockeru, pracovního adresáře projektu Compose a štítku `bombvault.data` (viz [Rozpoznávání zdrojů zálohy](configuration.md#backup-source-detection)). Pojmenované svazky i přednastavení `/etc` dosáhnou jen na cesty uvnitř připojení Host Data, takže nasměruj Host Data na společného předka, který pokrývá i kořen dat Dockeru.
+- **Jak se najdou data kontejneru.** Bez konvence `appdata` z Unraidu se datová složka kontejneru najde podle segmentů v `DATA_ROOT_SEGMENTS`, pojmenovaných svazků Dockeru, pracovního adresáře projektu Compose a štítku `bombvault.data` (viz [Rozpoznávání zdrojů zálohy](configuration.md#backup-source-detection)). Pojmenovaný svazek mimo připojení Host Data se čte přes krátkodobý pomocný kontejner. Přednastavení `/etc` dosáhne jen na cesty uvnitř připojení, takže potřebuje Host Data, které pokrývá `/etc`.
 - **`PLATFORM`.** Nastav ji na `generic` nebo `truenas`. Když ji nenastavíš, BombVault rozpozná Unraid podle jeho vlastní značky na připojení flash a cokoli jiného bere jako obecného hostitele, a kroky jen pro Unraid se přeskočí, místo aby se zkoušely a selhávaly.
 
 ### TrueNAS SCALE {#truenas}
@@ -119,7 +119,7 @@ services:
       - "3443:3443"
 ```
 
-Chceš-li zálohovat i pojmenované svazky Dockeru, připoj složku, která drží jak tvá data, tak datový kořen Dockeru (`docker info -f '{{.DockerRootDir}}'`, obvykle `/var/lib/docker`), a nastav na ni `HOST_SOURCE_ROOT`. Na většině hostitelů, včetně Unraidu, je touto složkou `/`.
+Pojmenované svazky Dockeru mimo toto připojení se zálohují přes krátkodobý pomocný kontejner, takže tady nic nepotřebují. Pomocný kontejner potřebuje capability `SYS_CHROOT`, kterou Docker přiděluje, pokud ji hostitel neodebere. Na takovém hostiteli připoj složku, která drží jak tvá data, tak datový kořen Dockeru (`docker info -f '{{.DockerRootDir}}'`, obvykle `/var/lib/docker`), a nastav na ni `HOST_SOURCE_ROOT`. Na většině hostitelů je touto složkou `/`.
 
 ## Aktualizace {#update}
 

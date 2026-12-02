@@ -18,5 +18,5 @@ func configureProcGroup(cmd *exec.Cmd) {
 	cmd.WaitDelay = resticWaitDelay
 }
 
-// chrootInto has nothing to do on Windows, where no snapshot view exists.
-func chrootInto(*exec.Cmd, string) {}
+// setRoot has nothing to do on Windows, where no snapshot view exists.
+func setRoot(*exec.Cmd, string) {}
