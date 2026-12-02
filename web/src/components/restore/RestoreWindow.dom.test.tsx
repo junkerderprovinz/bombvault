@@ -309,6 +309,24 @@ describe("a container", () => {
     expect(restoreContainerToPath).toHaveBeenCalledWith("immich", NEWEST, "user/restore/containers", "local");
   });
 
+  it("drops the refused check of the copy once the restore goes into a folder", async () => {
+    const refusal = "the Docker volume immich_data-restored already exists. Remove it, then restore again";
+    checkRestore.mockImplementation(async (req) =>
+      req.target === "beside"
+        ? { ok: true, ready: false, checks: [{ id: "space", status: "fail", reason: "refused", detail: refusal }], plan: null }
+        : { ok: true, ready: true, checks: [{ id: "space", status: "ok" }], plan: null }
+    );
+    await open(entryOf("container", { settings: { ...SETTINGS, restoreFolders: { containers: "user/restore/containers" } } }));
+    expect(await screen.findByText(refusal)).toBeTruthy();
+
+    await press(toFolder()!);
+    expect(screen.queryByText(refusal)).toBeNull();
+    const start = () => within(dialog()).getByRole("button", { name: en["restoreWindow.toFolderNamed"] }) as HTMLButtonElement;
+    await ready(start);
+    expect(lastCheck()).toMatchObject({ kind: "containerTo", targetPath: "user/restore/containers" });
+    expect(screen.queryByText(refusal)).toBeNull();
+  });
+
   it("says a paired phone has to sign in itself to restore into a folder that holds files", async () => {
     restoreContainerToPath.mockResolvedValue({ ok: false, code: "own-login-needed", error: "sign in at this instance's web interface to do this" });
     await open(entryOf("container", { settings: { ...SETTINGS, restoreFolders: { containers: "user/restore/containers" } } }));
