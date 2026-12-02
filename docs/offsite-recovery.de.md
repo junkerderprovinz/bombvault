@@ -611,7 +611,7 @@ Fehlt auch die Selbstsicherung, öffnet sich der Schritt auf **Überspringen: ic
 
 Jede Quelle, von der dieser Server geholt hat, hat unter **Andere Quellen** auf der Seite Wiederherstellung eine eigene Zeile **Geholt von**. Eine geholte Kopie ist mit dem eigenen Schlüssel dieses Servers verschlossen, nicht mit dem der Quelle, darum wird nichts abgefragt: Der Schlüssel der Quelle öffnet sie nicht. Ordner-Sets und ZFS-Datasets gehen in einen Ordner deiner Wahl. Container und VMs kommen als einfache Dateien in einem Ordner zurück, weil eine Abholung die Snapshots mitbringt und nicht die Definitionen. Um sie neu anzulegen, nimm das Recovery-Kit und die Selbstsicherung der Quelle im Notfall-Assistenten.
 
-Ein Container, dessen Netzwerk auf diesem Server nicht existiert, etwa ein Unraid-Netz `br0` auf einem schlichten Docker-Host, zeigt unter seiner Zeile eine Netzwerkauswahl. BombVault legt ihn im gewählten Netzwerk an, zusammen mit seinen anderen Netzwerken. Die feste IP und MAC-Adresse gehörten zum alten Netzwerk und entfallen, das neue Netzwerk vergibt sie also.
+Ein Container, dessen Netzwerk auf diesem Server nicht existiert, etwa ein Unraid-Netz `br0` auf einem schlichten Docker-Host, zeigt unter seiner Zeile eine Netzwerkauswahl. BombVault legt ihn im gewählten Netzwerk an, zusammen mit seinen anderen Netzwerken. Die feste IP und MAC-Adresse gehörten zum alten Netzwerk und entfallen, das neue Netzwerk vergibt sie also. Ein Bridge-Netzwerk, das die Sicherung festgehalten hat, etwa das eines Compose-Projekts, braucht keine Auswahl: Die Wiederherstellung legt es so an, wie es war.
 
 ## Schlüsselhüter {#key-keeper}
 
