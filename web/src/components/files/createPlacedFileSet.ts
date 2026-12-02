@@ -6,6 +6,7 @@ export interface NewFileSet {
   name: string;
   path: string;
   excludes: string[];
+  maxFileSize?: number;
   enabled: boolean;
 }
 

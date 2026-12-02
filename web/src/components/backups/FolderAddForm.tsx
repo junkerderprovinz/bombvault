@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react";
 import type { FileSetPresetResponse } from "../../lib/api";
 import { useT } from "../../lib/i18n";
 import { placementErrorText } from "../../lib/placementCodes";
+import { sizeLimitBytes, sizeLimitParts } from "../../lib/sizeLimit";
 import { browseRelToHost } from "../../lib/selectionTree";
 import { useToast } from "../../lib/toast";
 import { ToggleRow } from "../../pages/settings/shared";
@@ -10,6 +11,7 @@ import { Button } from "../Button";
 import { ExcludesEverythingNote } from "../ExcludesEverythingNote";
 import { knownEntries, PresetRows, presetPicks } from "../ExcludePresetPanel";
 import { createPlacedFileSet } from "../files/createPlacedFileSet";
+import { SizeLimitRow } from "../files/SizeLimitRow";
 import { FolderBrowser } from "../FolderBrowser";
 import { InfoBubble } from "../InfoBubble";
 import { IconCheck, IconFolder, IconFolderAdd } from "../navGlyphs";
@@ -51,8 +53,8 @@ const FIELD = "rounded-control bg-stone-surface2 px-3 py-1.5 text-sm text-stone-
 
 /**
  * FolderAddForm creates a folder set: what the server found to choose from,
- * and the name, folder, schedule, storage location and exclude patterns of
- * the new set. The window around it is the caller's.
+ * and the name, folder, schedule, storage location, exclude patterns and
+ * size limit of the new set. The window around it is the caller's.
  */
 export function FolderAddForm({
   found,
@@ -84,6 +86,7 @@ export function FolderAddForm({
   const [name, setName] = useState("");
   const [path, setPath] = useState("");
   const [excludes, setExcludes] = useState("");
+  const [sizeLimit, setSizeLimit] = useState(() => sizeLimitParts(0));
   const [enabled, setEnabled] = useState(true);
   const [placement, setPlacement] = useState<PlacementDraftValue>({});
   const [saving, setSaving] = useState(false);
@@ -109,12 +112,14 @@ export function FolderAddForm({
 
   async function create() {
     setSaving(true);
+    const maxFileSize = sizeLimitBytes(sizeLimit);
     try {
       const res = await createPlacedFileSet(
         {
           name: name.trim(),
           path: path.trim(),
           excludes: withJunk(excludes, junkEntries.filter((e) => junkPicked[e.line]).map((e) => e.line)),
+          ...(maxFileSize > 0 ? { maxFileSize } : {}),
           enabled,
         },
         placement,
@@ -249,6 +254,8 @@ export function FolderAddForm({
             />
           </section>
         )}
+
+        <SizeLimitRow value={sizeLimit} onChange={setSizeLimit} />
       </div>
     </>
   );

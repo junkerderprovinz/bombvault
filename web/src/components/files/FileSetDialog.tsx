@@ -1,9 +1,11 @@
 import { useEffect, useId, useState } from "react";
 import { getFileSetPreset, patchFileSet } from "../../lib/api";
+import { sizeLimitBytes, sizeLimitParts } from "../../lib/sizeLimit";
 import type { ExcludePreset, FileSetView, OkEnvelope } from "../../lib/api";
 import { PlacementDraft, type PlacementDraftValue } from "../placement/PlacementDraft";
 import { placementErrorText } from "../../lib/placementCodes";
 import { createPlacedFileSet } from "./createPlacedFileSet";
+import { SizeLimitRow } from "./SizeLimitRow";
 import { FolderBrowser } from "../FolderBrowser";
 import { useT } from "../../lib/i18n";
 import { inNode } from "../../lib/nodeScope";
@@ -49,6 +51,7 @@ export function FileSetDialog({
   const [excludesText, setExcludesText] = useState(
     (initial?.excludes ?? presetSeed?.excludes ?? []).join("\n")
   );
+  const [sizeLimit, setSizeLimit] = useState(() => sizeLimitParts(initial?.maxFileSize));
   const [enabled, setEnabled] = useState(initial?.enabled ?? true);
   const [placement, setPlacement] = useState<PlacementDraftValue>({});
   // A set with backups keeps its name, since nothing re-tags its snapshots.
@@ -76,9 +79,9 @@ export function FileSetDialog({
 
   const canSave = name.trim() !== "" && path.trim() !== "" && !saving;
 
-  function createSet(excludes: string[]): Promise<OkEnvelope & { id?: string }> {
+  function createSet(excludes: string[], size: { maxFileSize?: number }): Promise<OkEnvelope & { id?: string }> {
     return createPlacedFileSet(
-      { name: name.trim(), path: path.trim(), excludes, enabled },
+      { name: name.trim(), path: path.trim(), excludes, ...size, enabled },
       placement,
       (repo) => setPlacement((prev) => ({ ...prev, home: { repo } })),
       (refused) => placementErrorText(t, lang, refused, "settings.error")
@@ -93,13 +96,17 @@ export function FileSetDialog({
       .split("\n")
       .map((line) => line.trim())
       .filter((line) => line !== "");
+    const maxFileSize = sizeLimitBytes(sizeLimit);
+    // A node on an older version refuses a field it does not know, so a limit
+    // left as it was, or none on a new set, stays out of the request.
+    const size = maxFileSize !== (initial?.maxFileSize ?? 0) ? { maxFileSize } : {};
     try {
       // A node's sets take the node's placement, so no repository is made
       // first and the create starts inside the node's scope.
       const res = await inNode(node?.id ?? null, () =>
         initial
-          ? patchFileSet(initial.id, { name: name.trim(), path: path.trim(), excludes, enabled })
-          : createSet(excludes)
+          ? patchFileSet(initial.id, { name: name.trim(), path: path.trim(), excludes, ...size, enabled })
+          : createSet(excludes, size)
       );
       if (res.ok) {
         push(t("settings.saved"), "success");
@@ -203,6 +210,8 @@ export function FileSetDialog({
           />
         )}
       </div>
+
+      <SizeLimitRow value={sizeLimit} onChange={setSizeLimit} />
 
       {/* A new set has no card yet, so its placement is chosen here; an
           existing set changes it on its card. A node's sets go where the

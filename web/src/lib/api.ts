@@ -4808,6 +4808,8 @@ export interface ToolImportSet {
   /** A folder set that backs the same folder up already. */
   taken?: string;
   excludes: string[];
+  /** The job's size limit in bytes, 0 for none. */
+  maxFileSize?: number;
 }
 
 export interface ToolImportJob {
@@ -4961,6 +4963,9 @@ export interface FileSetView {
   path: string;
   /** restic --exclude patterns for this set's backup, one per line. */
   excludes: string[];
+  /** Files above this many bytes stay out of the set's backups. 0 is no
+   *  limit, and a node on an older version sends none. */
+  maxFileSize?: number;
   /** Included in scheduled backups + "back up all". */
   enabled: boolean;
   /** Unix seconds of the last successful backup; 0 = never. */
@@ -5048,6 +5053,8 @@ export function createFileSet(set: {
   name: string;
   path: string;
   excludes: string[];
+  /** In bytes. Absent or 0 backs up files of any size. */
+  maxFileSize?: number;
   enabled?: boolean;
   /** Absent leaves the set open, so it takes the default's location at its
    *  first backup; present, "" included, chooses that repository. */
@@ -5068,6 +5075,8 @@ export function patchFileSet(
     name?: string;
     path?: string;
     excludes?: string[];
+    /** In bytes. 0 drops the limit. */
+    maxFileSize?: number;
     enabled?: boolean;
     /** #199. Sent alone by the cadence editor, so an edit there cannot disturb
      *  the rest of the set. An empty string clears the override. */
