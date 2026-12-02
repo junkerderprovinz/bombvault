@@ -1,4 +1,4 @@
-import { accentHovers, accentInks, contrastOn } from "./contrast";
+import { accentHovers, accentInks, accentRaised, contrastOn } from "./contrast";
 import { save as saveDisplayPrefs } from "./displayPrefs";
 
 export { contrastOn };
@@ -7,7 +7,9 @@ export { contrastOn };
 // --accent-contrast (the ink that reads best on the accent) and --accent-soft
 // (a 14% alpha tint). Where index.css's own accent text would fall short of
 // 4.5:1 on a theme, --accent-ink-light or --accent-ink-dark carries the ink,
-// and --accent-hover-light or --accent-hover-dark a hover its ink reads on.
+// --accent-hover-light or --accent-hover-dark a hover its ink reads on, and
+// --accent-raised-light or --accent-raised-dark a quiet button's fill that
+// stands off --hover-raised.
 //
 // The device can lend its own colour instead: Material You in the Android
 // app, AccentColor in Firefox and Safari. Choosing it stores the word system
@@ -92,9 +94,11 @@ export function applyAccent(hex: string): void {
     if (ink) root.setProperty(`--accent-ink-${theme}`, ink);
     else root.removeProperty(`--accent-ink-${theme}`);
   }
-  for (const [theme, hover] of Object.entries(accentHovers(hex))) {
-    if (hover) root.setProperty(`--accent-hover-${theme}`, hover);
-    else root.removeProperty(`--accent-hover-${theme}`);
+  for (const [name, steps] of [["hover", accentHovers(hex)], ["raised", accentRaised(hex)]] as const) {
+    for (const [theme, step] of Object.entries(steps)) {
+      if (step) root.setProperty(`--accent-${name}-${theme}`, step);
+      else root.removeProperty(`--accent-${name}-${theme}`);
+    }
   }
 }
 

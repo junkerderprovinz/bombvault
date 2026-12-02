@@ -42,6 +42,9 @@
   --color-accentGlyph: var(--accent-glyph);
   /* The hover step of a filled accent or status control (rule 21). */
   --color-accentHover: var(--accent-hover);
+  /* The accent a quiet button resting on hoverRaised fills with under the
+     pointer: hover:bg-accentRaised. */
+  --color-accentRaised: var(--accent-raised);
   --color-fieldPlaceholder: var(--field-placeholder);
   /* A field's resting, hovered and focused washes (rule 14). */
   --color-fieldRest: var(--field-rest);
@@ -415,13 +418,13 @@
 }
 /* A lit list row already wears --hover, which a quiet button in it would hover
    to and vanish into, so there it fills with the accent, as the row's tile
-   does. */
+   does, in the step that stands off --hover-raised. */
 .glim-list-row:is(:hover, :focus-within) > .glim-list-row-actions .glim-btn-subtle:not(:disabled):focus-visible,
 .glim-list-row:is(:hover, :focus-within) > .glim-list-row-actions .glim-btn-subtle:not(:disabled):focus-visible > .glim-btn-glyph {
   color: var(--accent-contrast);
 }
 .glim-list-row:is(:hover, :focus-within) > .glim-list-row-actions .glim-btn-subtle:not(:disabled):focus-visible {
-  background-color: var(--accent);
+  background-color: var(--accent-raised);
 }
 @media (hover: hover) {
   .glim-list-row:hover > .glim-list-row-actions .glim-btn-subtle:not(:disabled):hover,
@@ -429,7 +432,7 @@
     color: var(--accent-contrast);
   }
   .glim-list-row:hover > .glim-list-row-actions .glim-btn-subtle:not(:disabled):hover {
-    background-color: var(--accent);
+    background-color: var(--accent-raised);
   }
 }
 
@@ -1297,8 +1300,10 @@
   --brand-github:  #ffffff;
   --brand-discord: #949cf7;
 
-  /* Unset, and so falling back to the mix, unless lib/accent.ts wrote one. */
+  /* Unset, and so falling back to the mix and to the accent itself, unless
+     lib/accent.ts wrote them. */
   --accent-hover-picked: var(--accent-hover-dark);
+  --accent-raised-picked: var(--accent-raised-dark);
   /* Docker's blue, Android's green and Unraid's gradient are GlimStone's
      values on both grounds, so the light themes inherit them. */
   --brand-android:     #32de84;
@@ -1465,6 +1470,7 @@
   --brand-github:  #181717;
   --brand-discord: #5865f2;
   --accent-hover-picked: var(--accent-hover-light);
+  --accent-raised-picked: var(--accent-raised-light);
   color-scheme: light;
 
   /* The light ramp, mirroring the dark one step for step. */
@@ -1778,6 +1784,11 @@
 :root,
 [data-theme] {
   --accent-hover:      var(--accent-hover-picked, color-mix(in srgb, var(--accent) 85%, var(--stone-text)));
+  /* The accent a quiet button fills with under the pointer where it rests on
+     --hover-raised, as a list row's action does on the lit row. Where the
+     accent sits within a hair of that step, lib/accent.ts writes one a step
+     further the way the ramp goes. */
+  --accent-raised:     var(--accent-raised-picked, var(--accent));
   /* A state button is a soft wash of its hue under the hue's own text, a
      little deeper under the pointer, so it stays quieter than the one accent
      fill. */
@@ -2325,12 +2336,17 @@ body {
   /* Read against this element's own --accent, so a filled control steps from
      its hue, and in reactive mode from whatever the state rule below sets. */
   --accent-hover: color-mix(in srgb, var(--accent) 85%, var(--stone-text));
+  /* Restated for the same reason as --accent-text, so a quiet button's fill
+     on the lit row steps from the position's hue. */
+  --accent-raised: var(--item-hue-raised);
   --color-accent: var(--item-hue);
   --color-accentContrast: var(--item-hue-ink);
   --color-accentSoft: var(--item-hue-soft);
   --color-accentGlyph: var(--accent-glyph);
   --color-accentHover: var(--accent-hover);
+  --color-accentRaised: var(--accent-raised);
   --color-hover: var(--hover);
+  --color-hoverRaised: var(--hover-raised);
   /* The focus ring belongs to the position and is drawn around the element
      that owns the colour; the base :focus-visible rule reads it. Reactive mode
      does not reset it, because the ring only paints under focus, when the
@@ -3319,6 +3335,90 @@ a.glim-version-number {
 @media (prefers-reduced-motion: no-preference) {
   :root:not([data-motion="off"]) .glim-wait-dot {
     animation: glim-wait-breathe var(--motion-breathe-dur, 1400ms) ease-in-out infinite;
+  }
+}
+
+/* GlimStone's busy ring (BusyRing), in a window's busy action and in the
+   fortress status window while it loads. Two flat arcs turn against each other
+   in one period, so they meet at the top and the bottom. Each arc is a hard
+   conic stop masked to a ring, with a cap at either end that follows the
+   shape. The ring takes the accent, and a button's ink inside its glyph slot.
+   It stays hidden for --busy-delay, so a quick answer never flashes it, and it
+   turns at the motion engine's spin. Standing still at "off" and under reduced
+   motion, the inner arc stays turned off the outer one, so the two never read
+   as one broken circle. */
+@layer components {
+  @keyframes glim-busy-show {
+    from { visibility: hidden; }
+  }
+  .glim-busy-ring {
+    --ring-size: 1.375rem;
+    --ring-th: calc(var(--ring-size) / 10);
+    --ring-arc: 155deg;
+    position: relative;
+    display: inline-block;
+    flex: none;
+    width: var(--ring-size);
+    height: var(--ring-size);
+    vertical-align: -0.15em;
+    color: var(--accent-glyph);
+    animation: glim-busy-show 0s var(--busy-delay, 400ms) both;
+  }
+  .glim-busy-ring--small { --ring-size: 0.875rem; }
+  .glim-busy-ring--large { --ring-size: 2rem; }
+  .glim-btn-glyph > .glim-busy-ring { color: currentColor; }
+  .glim-busy-ring-arc {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+  }
+  .glim-busy-ring-arc--inner {
+    inset: calc(var(--ring-th) * 2.6);
+    transform: rotate(-0.4turn);
+  }
+  .glim-busy-ring-arc::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(currentColor 0deg var(--ring-arc), transparent var(--ring-arc) 360deg);
+    mask: radial-gradient(farthest-side, #0000 calc(100% - var(--ring-th)), #000 0);
+  }
+  .glim-busy-ring-tail {
+    position: absolute;
+    inset: 0;
+    transform: rotate(var(--ring-arc));
+  }
+  .glim-busy-ring-arc::after,
+  .glim-busy-ring-tail::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: var(--ring-th);
+    height: var(--ring-th);
+    margin-left: calc(var(--ring-th) / -2);
+    border-radius: var(--radius-pill);
+    background: currentColor;
+  }
+  @keyframes glim-busy-cw { to { transform: rotate(1turn); } }
+  @keyframes glim-busy-ccw { to { transform: rotate(-1turn); } }
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion="off"]) .glim-busy-ring-arc { animation: glim-busy-cw var(--motion-spin-dur) linear infinite; }
+    :root:not([data-motion="off"]) .glim-busy-ring-arc--inner { animation-name: glim-busy-ccw; }
+  }
+  /* The storm is chosen rather than inherited, so it turns the ring under
+     reduced motion too. */
+  @media (prefers-reduced-motion: reduce) {
+    :root[data-motion="storm"] .glim-busy-ring-arc { animation: glim-busy-cw var(--motion-spin-dur) linear infinite; }
+    :root[data-motion="storm"] .glim-busy-ring-arc--inner { animation-name: glim-busy-ccw; }
+  }
+  /* The arcs are gradients, which a contrast theme would drop. */
+  @media (forced-colors: active) {
+    .glim-busy-ring {
+      forced-color-adjust: none;
+      color: CanvasText;
+    }
   }
 }
 
@@ -4980,6 +5080,36 @@ a.glim-version-number {
   background-color: var(--field-focus);
 }
 .glim-select-trigger[data-disabled] { opacity: 0.5; cursor: default; }
+/* GlimStone's Select, which a strip of its turns into where its choices do not
+   fit: a grid that takes its line, every label in one cell with only the chosen
+   one visible, and a value that runs onto a second line. */
+.glim-select {
+  display: grid;
+  gap: var(--space-3);
+  width: 100%;
+  min-width: 0;
+}
+.glim-select-value {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.glim-select-value > * {
+  grid-area: 1 / 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.glim-select-ghost { visibility: hidden; }
+.glim-select-trigger--wrap {
+  height: auto;
+  min-height: var(--btn-h);
+  padding-block: var(--space-3);
+}
+.glim-select-trigger--wrap .glim-select-value > * {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 .glim-combobox-input {
   flex: 1;
   min-width: 0;
@@ -5035,6 +5165,17 @@ a.glim-version-number {
 .glim-select-item[data-disabled] { color: var(--stone-text-muted); cursor: default; }
 .glim-select-check { display: inline-flex; color: var(--accent-ink); }
 .glim-select-check:not([data-state="checked"]) { visibility: hidden; }
+.glim-select-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* The box a closed list hangs from stays on the body for the machine, out of
+   the way, and an open one clears the window it opens from. */
+.glim-select-positioner { z-index: 50; }
+.glim-select-positioner:has(> [hidden]) { display: none; }
 .glim-select-empty {
   padding: 0.5rem 0.75rem;
   color: var(--stone-text-muted);
@@ -5050,7 +5191,7 @@ a.glim-version-number {
    field row, password field, selector, status window and progress bar. They
    come from its tokens.css and are scoped to its own class names, so
    BombVault's controls stay as they are. The windows take the scrim layout
-   only around a GlimStone window. */
+   only around a GlimStone window or confirmation. */
 @layer components {
   :root {
     --seg-pinned-h: 2.35rem;
@@ -5062,7 +5203,7 @@ a.glim-version-number {
     /* A well or a sub-card curves alongside the card it sits in. */
     --radius-nested: max(0px, calc(var(--radius-card) - var(--space-3)));
   }
-  .glim-modal-backdrop:has(> .glim-window) {
+  .glim-modal-backdrop:has(> :is(.glim-window, .glim-window--small)) {
     position: fixed;
     inset: 0;
     z-index: 50;
@@ -5071,7 +5212,7 @@ a.glim-version-number {
     justify-content: center;
     padding: 1rem;
   }
-  .glim-modal-card.glim-window {
+  .glim-modal-card:is(.glim-window, .glim-window--small) {
     position: relative;
     display: flex;
     flex-direction: column;
@@ -5139,11 +5280,50 @@ a.glim-version-number {
   .glim-info-icon:focus {
     opacity: 1;
   }
+  /* A confirmation (ConfirmDialog) carries its title notch in a head of its
+     own and leads with its question; what follows from it sits quieter. */
+  .glim-modal-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-8);
+    padding: var(--space-8) var(--space-9);
+  }
+  .glim-modal-title {
+    display: flex;
+    align-items: center;
+    margin: 0;
+    font-size: inherit;
+    font-weight: inherit;
+  }
   .glim-modal-body {
     flex: 1 1 0%;
     min-height: 0;
     overflow-y: auto;
     padding: 1rem 1.5rem;
+  }
+  .glim-modal-text {
+    margin: 0;
+    font-size: var(--text-body);
+    line-height: 1.625;
+    color: var(--stone-text-sub);
+    overflow-wrap: break-word;
+  }
+  .glim-modal-question {
+    margin: 0;
+    color: var(--stone-text);
+    font-size: var(--text-title);
+    font-weight: var(--font-weight-strong);
+    line-height: 1.5rem;
+    letter-spacing: var(--tracking-title);
+    text-wrap: pretty;
+    overflow-wrap: break-word;
+  }
+  .glim-modal-question + .glim-modal-text {
+    margin-top: var(--space-2);
+    color: var(--stone-text-muted);
+    font-size: var(--text-body);
+    line-height: 1.25rem;
   }
   .glim-modal-foot {
     display: flex;
@@ -5176,12 +5356,12 @@ a.glim-version-number {
   .glim-btn--danger { background-color: var(--status-fail-wash); color: var(--status-fail-text); }
   .glim-btn--warn { background-color: var(--status-warn-wash); color: var(--status-warn-text); }
   @media (hover: hover) {
-    .glim-btn--accent:hover { background-color: var(--accent-hover); }
-    .glim-btn--neutral:hover { background-color: var(--hover-raised); }
-    .glim-btn--subtle:hover { background-color: var(--hover); }
-    .glim-btn--ok:hover { background-color: var(--status-ok-wash-hover); }
-    .glim-btn--danger:hover { background-color: var(--status-fail-wash-hover); }
-    .glim-btn--warn:hover { background-color: var(--status-warn-wash-hover); }
+    .glim-btn--accent:not(:disabled):hover { background-color: var(--accent-hover); }
+    .glim-btn--neutral:not(:disabled):hover { background-color: var(--hover-raised); }
+    .glim-btn--subtle:not(:disabled):hover { background-color: var(--hover); }
+    .glim-btn--ok:not(:disabled):hover { background-color: var(--status-ok-wash-hover); }
+    .glim-btn--danger:not(:disabled):hover { background-color: var(--status-fail-wash-hover); }
+    .glim-btn--warn:not(:disabled):hover { background-color: var(--status-warn-wash-hover); }
   }
 
   /* The switch (Toggle). It is never a checkbox (rule 23). The thumb reads the
@@ -5508,6 +5688,50 @@ a.glim-version-number {
     font-weight: 600;
     box-shadow: var(--elevation-accent), var(--light-halo);
   }
+  /* A strip that picks one value is one track, and its fill sits on a thumb
+     under the segments that glides from the old choice to the new one
+     (watchSelectorThumb). Until the thumb is placed the chosen segment keeps
+     its own fill, so nothing flashes empty. */
+  .glim-sel:has(> .glim-sel-thumb) {
+    position: relative;
+    isolation: isolate;
+  }
+  .glim-sel--chip:has(> .glim-sel-thumb) {
+    padding: var(--space-2);
+    border-radius: var(--radius-pill);
+    background-color: var(--stone-surface3);
+  }
+  .glim-sel--chip:has(> .glim-sel-thumb) .glim-sel-seg:not(.glim-active) { background-color: transparent; }
+  .glim-sel--chip:has(> .glim-sel-thumb) .glim-sel-seg:not(.glim-active):not(:disabled):hover { background-color: var(--hover-raised); }
+  .glim-sel:has(> .glim-sel-thumb) > :is(.glim-sel-seg, .glim-tip-wrap) {
+    position: relative;
+    z-index: 2;
+  }
+  .glim-sel-thumb {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    border-radius: var(--radius-pill);
+    background-color: var(--accent);
+    background-image: var(--light-sheen);
+    box-shadow: var(--elevation-accent), var(--light-halo);
+    pointer-events: none;
+  }
+  .glim-sel:has(> .glim-sel-seg.glim-active:not(:disabled):hover) > .glim-sel-thumb { background-color: var(--accent-hover); }
+  .glim-sel-thumb:not([data-placed]),
+  .glim-sel--listed > .glim-sel-thumb { display: none; }
+  .glim-sel:has(> .glim-sel-thumb[data-placed]) .glim-sel-seg.glim-active {
+    background-color: transparent;
+    background-image: none;
+    box-shadow: none;
+  }
+  .glim-sel:has(> .glim-sel-thumb[data-placed]) .glim-sel-seg.glim-active:hover { background-color: transparent; }
+  @media (prefers-reduced-motion: no-preference) {
+    .glim-sel-thumb[data-placed] {
+      transition: translate var(--motion-page-dur) var(--motion-spring), width var(--motion-page-dur) var(--motion-spring), height var(--motion-page-dur) var(--motion-spring), background-color var(--motion-control-dur) var(--motion-ease);
+    }
+  }
   .glim-sel .glim-tip-wrap > .glim-sel-seg {
     flex: 1 1 auto;
   }
@@ -5580,6 +5804,9 @@ a.glim-version-number {
   }
   .glim-window {
     max-width: 35rem;
+  }
+  .glim-modal-card.glim-window--small {
+    max-width: 25rem;
   }
   .glim-window--wide {
     max-width: 60rem;
@@ -5777,6 +6004,15 @@ a.glim-version-number {
     width: 0.95rem;
     height: 0.95rem;
   }
+  /* Once the secret shows, a stroke draws itself through the eye. It is drawn
+     in as an animation as well, since the eye's bubble may draw the button
+     anew, which skips a transition. */
+  @media (prefers-reduced-motion: no-preference) {
+    .glim-secret-slash { transition: stroke-dashoffset var(--motion-shape-dur) var(--motion-ease); }
+    [data-struck] > .glim-secret-slash,
+    [data-struck] > mask > .glim-secret-slash { animation: glim-slash var(--motion-shape-dur) var(--motion-ease) backwards; }
+  }
+  @keyframes glim-slash { from { stroke-dashoffset: 1; } }
   /* The second field of a PasswordField with confirm, drawn as a row of its
      own under the first: its label at the start, the field at the end with
      the first one's width, and the mismatch line under the field. The line's
@@ -5820,6 +6056,15 @@ a.glim-version-number {
     flex: none;
     width: 0.875rem;
     height: 0.875rem;
+  }
+  /* A line that only informs, such as a password still too short, sits where
+     an error would, in the quiet ink. */
+  .glim-field-note {
+    display: block;
+    flex-basis: 100%;
+    margin-top: var(--space-2);
+    color: var(--stone-text-sub);
+    font-size: var(--text-subline);
   }
   /* A field's width (FieldWidth), on the input or on the wrapper that holds it.
      After the wrappers, whose own width it replaces. */
@@ -6411,6 +6656,25 @@ a.glim-version-number {
   }
   .glim-progress--paused .glim-progress-fill { background-color: var(--status-neutral-solid); }
   .glim-progress--failed .glim-progress-fill { background-color: var(--status-fail-solid); }
+  /* Without a value the track shows stripes, which no value could be mistaken
+     for. Where motion is allowed a band crosses the track instead, at the pace
+     of the app's own bar (components/ProgressBar.tsx). */
+  .glim-progress--busy > .glim-progress-fill {
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    width: 100%;
+    background: repeating-linear-gradient(-45deg, var(--accent) 0 4px, transparent 4px 8px);
+    opacity: 0.5;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion="off"]) .glim-progress--busy > .glim-progress-fill {
+      width: 35%;
+      background: var(--accent);
+      opacity: 1;
+      animation: glim-indeterminate 1.2s ease-in-out infinite;
+    }
+  }
 }
 /* Outside the layer, as in GlimStone: a field shows its focus with its fill
    and caret, and the base ring would win otherwise. */

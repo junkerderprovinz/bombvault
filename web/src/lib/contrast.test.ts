@@ -1,7 +1,23 @@
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_ACCENT_PRESETS } from "./accent";
-import { MIN_HOVER_STEP, MIN_TEXT_CONTRAST, STONE, accentHovers, accentInks, contrastOn, contrastRatio } from "./contrast";
-import { darkenTo, INK_LIGHTNESS, lightenTo, srgbOf, stoneOf } from "./oklab";
+import {
+  HOVER_RAISED,
+  MIN_HOVER_STEP,
+  MIN_TEXT_CONTRAST,
+  STONE,
+  accentHovers,
+  accentInks,
+  accentRaised,
+  contrastOn,
+  contrastRatio,
+  raisedCss,
+} from "./contrast";
+import { darkenTo, INK_LIGHTNESS, lightenTo, oklabOf, srgbOf, stoneOf } from "./oklab";
+
+const CSS = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "index.css"), "utf8");
 
 // The colours a picker or a device can hand the engine that the presets never
 // come near: the two ends, the grey in the middle, and two saturated hues.
@@ -122,5 +138,73 @@ describe("the hover of an accent fill", () => {
 
   it("sets nothing for a value that is not a colour", () => {
     expect(accentHovers("system")).toEqual({ light: undefined, dark: undefined });
+  });
+});
+
+// --hover-raised for an accent as index.css paints it, at one theme's lightness.
+function raisedHover(hex: string, lightness: number): string {
+  const [, a, b] = oklabOf(hex);
+  return srgbOf([lightness, a * HOVER_RAISED.chroma, b * HOVER_RAISED.chroma]);
+}
+
+const lighter = (a: string, b: string) => contrastRatio(a, "#000000") > contrastRatio(b, "#000000");
+
+describe("a quiet button's fill on the lit row", () => {
+  it("is measured on the raised hover index.css paints", () => {
+    const step = (l: number) => `oklab(from var(--accent) ${l} calc(a * var(--hover-chroma)) calc(b * var(--hover-chroma)))`;
+    expect(CSS).toContain(`--hover-chroma: ${HOVER_RAISED.chroma};`);
+    expect(CSS).toContain(`--hover-raised: light-dark(${step(HOVER_RAISED.light)}, ${step(HOVER_RAISED.dark)});`);
+    expect(CSS).toContain(`--hover-raised: light-dark(${step(HOVER_RAISED.light)}, ${step(HOVER_RAISED.oled)});`);
+  });
+
+  it("takes Sunflower a deeper step on the light theme and leaves it alone on the dark ones", () => {
+    const { light, dark } = accentRaised("#FCC419");
+    expect(light).toBeDefined();
+    expect(lighter("#FCC419", light!)).toBe(true);
+    expect(contrastRatio(light!, raisedHover("#FCC419", HOVER_RAISED.light))).toBeGreaterThanOrEqual(MIN_HOVER_STEP);
+    expect(contrastRatio(contrastOn("#FCC419"), light!)).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
+    expect(dark).toBeUndefined();
+  });
+
+  it("leaves every other preset its own fill", () => {
+    for (const hex of DEFAULT_ACCENT_PRESETS.filter((hex) => hex !== "#FCC419")) {
+      expect(accentRaised(hex), hex).toEqual({ light: undefined, dark: undefined });
+    }
+  });
+
+  it("stands every colour a visible step off the raised hover, the way the ramp goes, and keeps its ink", () => {
+    const ramps = [
+      ["light", [HOVER_RAISED.light], false],
+      ["dark", [HOVER_RAISED.dark, HOVER_RAISED.oled], true],
+    ] as const;
+    const misses: string[] = [];
+    for (let r = 0; r < 256; r += 15) {
+      for (let g = 0; g < 256; g += 15) {
+        for (let b = 0; b < 256; b += 15) {
+          const hex = "#" + [r, g, b].map((v) => v.toString(16).padStart(2, "0")).join("").toUpperCase();
+          const ink = contrastOn(hex);
+          const raised = accentRaised(hex);
+          for (const [theme, steps, up] of ramps) {
+            const grounds = steps.map((l) => raisedHover(hex, l));
+            const clears = (c: string) => grounds.every((ground) => contrastRatio(c, ground) >= MIN_HOVER_STEP);
+            const fill = raised[theme] ?? hex;
+            if (!clears(fill)) misses.push(`${hex} on ${theme}: ${fill} within a hair of the raised hover`);
+            if (raised[theme] && clears(hex)) misses.push(`${hex} on ${theme}: moved though it stood clear`);
+            if (raised[theme] && lighter(fill, hex) !== up) misses.push(`${hex} on ${theme}: moved against the ramp`);
+            if (contrastRatio(ink, fill) < MIN_TEXT_CONTRAST) misses.push(`${hex} on ${theme}: its ink at ${contrastRatio(ink, fill).toFixed(2)}:1`);
+          }
+        }
+      }
+    }
+    expect(misses).toEqual([]);
+  });
+
+  it("gives a rainbow position one value for both themes", () => {
+    expect(raisedCss("#FCC419")).toBe(`light-dark(${accentRaised("#FCC419").light}, #FCC419)`);
+    expect(raisedCss("#1D99F3")).toBe("#1D99F3");
+  });
+
+  it("sets nothing for a value that is not a colour", () => {
+    expect(accentRaised("system")).toEqual({ light: undefined, dark: undefined });
   });
 });

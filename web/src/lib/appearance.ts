@@ -10,6 +10,7 @@
 // paint, and displayPrefs.ts keeps that in step with the server.
 
 import { contrastOn, parseHex } from "./accent";
+import { raisedCss } from "./contrast";
 import { save as saveDisplayPrefs } from "./displayPrefs";
 import { inkCss } from "./oklab";
 
@@ -117,6 +118,7 @@ export function applyRainbow(next: Partial<RainbowState> | undefined, opts?: App
   for (let i = 0; i < RAINBOW.length; i++) {
     root.style.setProperty(`--rb-${i}`, rainbowAt(i));
     root.style.setProperty(`--rb-ink-${i}`, contrastOn(rainbowAt(i)));
+    root.style.setProperty(`--rb-raised-${i}`, raisedCss(rainbowAt(i)));
   }
   const nextAttr = merged.on ? (merged.reactive ? "reactive" : "on") : null;
 
@@ -191,6 +193,9 @@ export function hueVars(i: number): Record<string, string> {
     // would leak back into the plural mode, and the most visible one.
     "--item-hue-glyph": inkCss(hue),
     "--item-hue-ring": "var(--item-hue-glyph)",
+    // A quiet button's fill under the pointer on a lit row, which a light hue
+    // would leave within a hair of --hover-raised.
+    "--item-hue-raised": `var(--rb-raised-${n})`,
   };
 }
 

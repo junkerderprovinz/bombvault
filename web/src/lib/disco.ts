@@ -13,6 +13,7 @@
 // engine, so with reduced motion, or at the "off" level, disco steps.
 import { RAINBOW, applyRainbow, rainbowState } from "./appearance";
 import { contrastOn } from "./accent";
+import { raisedCss } from "./contrast";
 import { buildLoop, colourAt, type Loop } from "./discoLoop";
 import { save as saveDisplayPrefs } from "./displayPrefs";
 
@@ -64,6 +65,7 @@ function paint(): void {
     painted[i] = colour;
     root.style.setProperty(`--rb-${i}`, colour);
     root.style.setProperty(`--rb-ink-${i}`, contrastOn(colour));
+    root.style.setProperty(`--rb-raised-${i}`, raisedCss(colour));
   }
 }
 
