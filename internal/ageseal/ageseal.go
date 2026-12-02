@@ -1,9 +1,7 @@
-// Package ageseal wraps filippo.io/age to optionally encrypt BombVault's PLAIN
-// export artifacts (the tool-free tar.gz / xml / zip exports) to one or more age
-// public-key recipients. The restic repository is already encrypted; this covers
-// only the deliberately-unencrypted export paths so they are safe to store or move
-// off the box. Encryption is asymmetric: the server holds only recipient PUBLIC
-// keys, and decryption happens off-box with the user's private key (age or SSH).
+// Package ageseal seals BombVault's plain exports (the tar.gz, xml and zip files
+// written outside restic) with age, so they can be stored or moved off the box.
+// The server holds only the recipients' public keys, and the exports are opened
+// off the box with the matching private key.
 package ageseal
 
 import (
@@ -18,15 +16,26 @@ import (
 	"filippo.io/age/armor"
 )
 
-// ParseRecipients parses a whitespace/newline-separated list of age recipients.
-// Each non-blank, non-comment (#) token is parsed with age.ParseRecipients, which
-// accepts native age recipients (age1...) AND SSH public keys (ssh-ed25519 ...,
-// ssh-rsa ...). Multiple recipients are supported (the export is encrypted to all
-// of them, so any one private key can decrypt it). An empty/blank string yields no
-// recipients and no error; a NON-empty string that yields zero valid recipients is
-// an error, so a caller that requires encryption never silently proceeds with none.
+// maxRecipients is the most recipients age writes into the header of a file.
+const maxRecipients = 1024
+
+var (
+	// ErrInvalidRecipient is returned for an entry that is not an age public key.
+	ErrInvalidRecipient = errors.New("not an age public key")
+	// ErrMixedRecipients is returned for post-quantum and classic keys in one
+	// list, which age refuses to seal to together.
+	ErrMixedRecipients = errors.New("post-quantum (age1pq1...) and classic (age1...) recipients cannot be mixed")
+	// ErrTooManyRecipients is returned for a list longer than age seals to.
+	ErrTooManyRecipients = fmt.Errorf("more than %d recipients", maxRecipients)
+)
+
+// ParseRecipients parses age public keys (age1... or age1pq1...) separated by
+// whitespace and refuses a list age would not seal to. A blank string yields no
+// recipients, while a non-blank one without a valid recipient is an error, so a
+// caller that requires encryption never goes on with none.
 func ParseRecipients(s string) ([]age.Recipient, error) {
 	var recipients []age.Recipient
+	postQuantum := 0
 	for _, line := range strings.Split(s, "\n") {
 		// A '#' comment is line-level (matching age's own recipients-file format),
 		// so a whole line beginning with '#' is skipped before tokenizing.
@@ -34,15 +43,27 @@ func ParseRecipients(s string) ([]age.Recipient, error) {
 			continue
 		}
 		for _, tok := range strings.Fields(line) {
-			rs, err := age.ParseRecipients(strings.NewReader(tok))
+			rs, err := age.ParseRecipients(strings.NewReader(tok)) //nolint:staticcheck // SA1019: installs have age1 X25519 recipients configured
 			if err != nil {
-				return nil, fmt.Errorf("parse age recipient %q: %w", tok, err)
+				// The entry stays out of the error: a secret key pasted here by
+				// mistake would otherwise reach logs and run history.
+				return nil, fmt.Errorf("recipient %d: %w", len(recipients)+1, ErrInvalidRecipient)
+			}
+			for _, r := range rs {
+				if _, ok := r.(*age.HybridRecipient); ok {
+					postQuantum++
+				}
 			}
 			recipients = append(recipients, rs...)
 		}
 	}
-	if strings.TrimSpace(s) != "" && len(recipients) == 0 {
+	switch {
+	case strings.TrimSpace(s) != "" && len(recipients) == 0:
 		return nil, errors.New("no valid age recipients found")
+	case len(recipients) > maxRecipients:
+		return nil, ErrTooManyRecipients
+	case postQuantum > 0 && postQuantum < len(recipients):
+		return nil, ErrMixedRecipients
 	}
 	return recipients, nil
 }

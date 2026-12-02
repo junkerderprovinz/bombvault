@@ -85,7 +85,7 @@ If the container's network does not exist, for example because its TrueNAS app w
 
 ## A plain export failed instead of writing a file {#a-plain-export-failed-instead-of-writing-a-file}
 
-If **Encrypt exports with age** is on under **Settings, System** but no valid recipient is set, an export fails with a clear error instead of writing plaintext. Add a valid recipient (an age public key or an SSH public key), or turn encryption off if you intend the export to be plaintext. See [Plain exports](backups.md#exports).
+If **Encrypt exports with age** is on under **Settings, System** but no valid recipient is set, an export fails with a clear error instead of writing plaintext. Add a valid recipient (an age public key, age1... or age1pq1...), or turn encryption off if you intend the export to be plaintext. See [Plain exports](backups.md#exports).
 
 ## A database dump failed {#a-database-dump-failed}
 

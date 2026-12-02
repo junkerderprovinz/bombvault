@@ -52,6 +52,69 @@ func TestExportRecipients(t *testing.T) {
 	}
 }
 
+func TestASettingsSaveRefusesRecipientsAgeCannotSealTo(t *testing.T) {
+	f := newPlacementFixture(t)
+	classic, _ := age.GenerateX25519Identity()
+	pq, err := age.GenerateHybridIdentity()
+	if err != nil {
+		t.Fatal(err)
+	}
+	stored, err := f.st.GetSettings()
+	if err != nil {
+		t.Fatal(err)
+	}
+	v := toView(stored)
+
+	for _, c := range []struct{ name, list, code string }{
+		{"a classic and a post-quantum key", classic.Recipient().String() + "\n" + pq.Recipient().String(), "age-recipients-mixed"},
+		{"1025 keys", strings.Repeat(classic.Recipient().String()+"\n", 1025), "age-recipients-too-many"},
+		{"something else", "garbage", "age-recipient-invalid"},
+	} {
+		v.ExportAgeRecipients = c.list
+		if res := f.do("PUT", "/api/settings", v); res["ok"] != false || res["code"] != c.code {
+			t.Errorf("%s: answer %v, want code %s", c.name, res, c.code)
+		}
+		if now, _ := f.st.GetSettings(); now.ExportAgeRecipients != stored.ExportAgeRecipients {
+			t.Errorf("%s: stored %q", c.name, now.ExportAgeRecipients)
+		}
+	}
+
+	v.ExportAgeRecipients = pq.Recipient().String()
+	if res := f.do("PUT", "/api/settings", v); res["ok"] != true {
+		t.Fatalf("a post-quantum key: %v", res)
+	}
+	if now, _ := f.st.GetSettings(); now.ExportAgeRecipients != pq.Recipient().String() {
+		t.Fatalf("stored %q after saving a post-quantum key", now.ExportAgeRecipients)
+	}
+}
+
+// Every save sends the whole settings form, so a stored list age would refuse
+// must not block the save of an unrelated setting.
+func TestASaveOfAnotherSettingKeepsARecipientListItWouldRefuse(t *testing.T) {
+	f := newPlacementFixture(t)
+	classic, _ := age.GenerateX25519Identity()
+	pq, err := age.GenerateHybridIdentity()
+	if err != nil {
+		t.Fatal(err)
+	}
+	mixed := classic.Recipient().String() + "\n" + pq.Recipient().String()
+	stored, err := f.st.MutateSettings(func(s *store.Settings) error {
+		s.ExportAgeRecipients = mixed
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	v := toView(stored)
+	v.CatchUpMissed = !stored.CatchUpMissed
+	if res := f.do("PUT", "/api/settings", v); res["ok"] != true {
+		t.Fatalf("saving another setting: %v", res)
+	}
+	if now, _ := f.st.GetSettings(); now.CatchUpMissed == stored.CatchUpMissed || now.ExportAgeRecipients != mixed {
+		t.Fatalf("catch-up %v, recipients %q", now.CatchUpMissed, now.ExportAgeRecipients)
+	}
+}
+
 // With recipients writeTarGz writes dest+".age" instead of dest, and it
 // decrypts to a gzip tar.
 func TestWriteTarGzAgeRoundTrip(t *testing.T) {

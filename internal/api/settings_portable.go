@@ -13,6 +13,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/junkerderprovinz/bombvault/internal/ageseal"
 	"github.com/junkerderprovinz/bombvault/internal/notify"
 	"github.com/junkerderprovinz/bombvault/internal/redact"
 	"github.com/junkerderprovinz/bombvault/internal/restic"
@@ -849,6 +850,9 @@ func validateExport(exp settingsExport, mountRoot, sourceRoot string) error {
 	}
 	if msg := rejectInvalidCompression(exp.Settings.Compression); msg != "" {
 		return settingProblem("compression", "invalid settings: "+msg)
+	}
+	if _, err := ageseal.ParseRecipients(exp.Settings.ExportAgeRecipients); err != nil {
+		return settingProblem("exportAgeRecipients", "invalid settings: "+err.Error())
 	}
 	if exp.Streaming != nil {
 		if err := validateStreaming(*exp.Streaming); err != nil {

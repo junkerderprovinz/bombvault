@@ -26,6 +26,11 @@ linters:
       - path: '_test\.go'
         linters: [staticcheck]
         text: "SA5011"
+      # Installs have their exports sealed to X25519 keys, so the tests seal to
+      # them too.
+      - path: '_test\.go'
+        linters: [staticcheck]
+        text: "SA1019: filippo.io/age.GenerateX25519Identity"
       # Redaction tests need credential-shaped fixtures to prove nothing leaks.
       - path: '_test\.go'
         linters: [gosec]

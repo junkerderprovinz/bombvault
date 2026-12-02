@@ -76,6 +76,9 @@ const CODE_KEYS: Record<string, TranslationKey> = {
   "restore-folder-remote": "placementCode.restoreFolderRemote",
   "path-absolute": "placementCode.pathAbsolute",
   "path-outside": "placementCode.pathOutside",
+  "age-recipient-invalid": "export.encrypt.recipientsInvalid",
+  "age-recipients-mixed": "export.encrypt.recipientsMixed",
+  "age-recipients-too-many": "export.encrypt.recipientsTooMany",
 };
 
 const WARNING_KEYS: Record<SaveWarning["code"], TranslationKey> = {

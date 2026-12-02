@@ -108,7 +108,7 @@ export function KitIdentityField({ inputRef, onEnter }: { inputRef: RefObject<HT
         dir="ltr"
         autoComplete="off"
         spellCheck={false}
-        placeholder="AGE-SECRET-KEY-1…"
+        placeholder="AGE-SECRET-KEY-…"
         onKeyDown={(e) => {
           if (e.key === "Enter") onEnter?.();
         }}

@@ -231,7 +231,7 @@ type Settings struct {
 	// encrypted regardless.
 	ExportEncryptEnabled bool
 	// ExportAgeRecipients is the whitespace-separated list of age recipients
-	// (age1... or SSH public keys), stored as is because they are public. With
+	// (age1... or age1pq1...), stored as is because they are public. With
 	// ExportEncryptEnabled on and no valid recipient, every export fails instead
 	// of writing plaintext.
 	ExportAgeRecipients string

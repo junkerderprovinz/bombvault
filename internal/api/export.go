@@ -41,6 +41,20 @@ func (s *Service) exportRecipients(settings store.Settings) ([]age.Recipient, bo
 	return recips, true, nil
 }
 
+// recipientsCode is the code of a recipient list age would not seal to, empty
+// for any other error.
+func recipientsCode(err error) string {
+	switch {
+	case errors.Is(err, ageseal.ErrMixedRecipients):
+		return "age-recipients-mixed"
+	case errors.Is(err, ageseal.ErrTooManyRecipients):
+		return "age-recipients-too-many"
+	case errors.Is(err, ageseal.ErrInvalidRecipient):
+		return "age-recipient-invalid"
+	}
+	return ""
+}
+
 // sealOrRename publishes tmpPath as plainFinal, or as an age-encrypted
 // plainFinal+".age" when recipients is set, and returns the final path. If
 // encryption fails, tmpPath is left for the caller to clean up.

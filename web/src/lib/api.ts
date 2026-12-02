@@ -270,10 +270,10 @@ export interface Settings {
   flashZipExportEnabled: boolean;
   flashZipExportPath: string;
   flashZipExportKeep: number;
-  // Optional age encryption for the PLAIN export artifacts (container/VM tar.gz +
+  // Optional age encryption for the plain export artifacts (container/VM tar.gz +
   // xml sidecars, and the flash zip). The restic repos are already encrypted;
   // this only protects the plain exports so they are safe to store off the box.
-  // Recipients are age public keys (age1...) or SSH public keys, one per line;
+  // Recipients are age public keys (age1... or age1pq1...), one per line;
   // they are non-secret and returned as-is. With encryption on and no valid
   // recipient, every export fails loudly rather than writing plaintext.
   exportEncryptEnabled: boolean;
@@ -6051,8 +6051,8 @@ type RecoveryKitAnswer<T> = Omit<OkEnvelope, "code"> & { code?: RecoveryKitRefus
 
 /** POST /api/recovery-kit/read: reads the text of a recovery kit and names
  *  the repositories in it. Nothing is stored. A kit sealed with age needs
- *  `identity`, the pasted line that starts with AGE-SECRET-KEY-1; the server
- *  uses it for this one request. */
+ *  `identity`, the pasted line that starts with AGE-SECRET-KEY-1 or
+ *  AGE-SECRET-KEY-PQ-1; the server uses it for this one request. */
 export function readRecoveryKit(
   kit: string,
   identity?: string,
