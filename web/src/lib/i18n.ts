@@ -1,28 +1,20 @@
-// ---------------------------------------------------------------------------
-// i18n — React Context-based, 42 locales, flag switcher support
-// ---------------------------------------------------------------------------
+// i18n: React context, 42 locales and the flag switcher.
 
 import { createContext, useContext, useEffect, useState, useCallback } from "react";
 import { ADOPTED_EVENT, save as saveDisplayPrefs } from "./displayPrefs";
 import type { ReactNode } from "react";
 import { createElement } from "react";
 
-// Translated locales (en + de are defined inline below as the source of truth).
-// The 40 translated locales are LOADED ON DEMAND, one chunk each ([344]).
+// en and de are defined inline below as the source of truth. The other 40
+// locales load on demand, one chunk each: bundled statically they would make
+// up about nine tenths of the JavaScript a first visit downloads, nearly all
+// of it in languages that visitor does not read.
 //
-// They used to be forty static imports, which put every one of them in the
-// main bundle: measured, the locale sources are 4,624 kB of a 5,172 kB
-// bundle, so roughly nine tenths of the JavaScript a first visit downloads
-// is translations for languages that visitor is not reading.
+// `en` stays static and out of this map. It is the fallback behind every
+// missing key, so it has to be present before any chunk resolves.
 //
-// `en` stays static on purpose and is not in this map. It is the fallback
-// behind every missing key, so it has to be present before any chunk
-// resolves - a lazily-loaded fallback is not a fallback.
-//
-// import.meta.glob rather than a hand-written map of 40 arrow functions:
-// Vite resolves the pattern at build time, so adding a locale file is the
-// whole of adding a locale, and a map that has to be edited in step is a
-// map that will not be.
+// import.meta.glob rather than a hand-written map: Vite resolves the pattern
+// at build time, so adding a locale file is all it takes to add a locale.
 const localeChunks = import.meta.glob<{ default: Partial<Translations> }>("./locales/*.ts");
 
 // Resolved tables, kept so switching back to a language does not fetch it
@@ -39,18 +31,16 @@ export async function loadLocale(code: string): Promise<Partial<Translations>> {
     loaded[code] = mod.default;
     return mod.default;
   } catch {
-    // A chunk that fails to arrive (offline, a stale index asking for a
-    // hash that no longer exists) must not take the interface down with
-    // it: English is a worse experience than German and a far better one
-    // than a blank page.
+    // A chunk that fails to arrive (offline, or a stale index asking for a
+    // hash the server does not have) must not take the interface down with
+    // it: English is worse than the chosen language and far better than a
+    // blank page.
     return {};
   }
 }
 
-// ---------------------------------------------------------------------------
-// Translation key set — en is the source of truth
-// (exported so the locale-parity test can import the base table)
-// ---------------------------------------------------------------------------
+// Translation key set. en is the source of truth and is exported so the
+// locale-parity test can import the base table.
 
 export const en = {
   // General
@@ -113,7 +103,7 @@ export const en = {
   "dashboard.degraded": "Degraded",
   "dashboard.checking": "Checking…",
 
-  // Dashboard customization (#46) — reorder + hide cards, persisted per-browser
+  // Dashboard customization: reorder and hide cards, saved per browser
   "dashboard.customize": "Customize",
   "dashboard.customizeDone": "Done",
   "dashboard.moveUp": "Move up",
@@ -197,7 +187,7 @@ export const en = {
   "containers.batchStarted": "Backup started. It runs on the server, so you can close this tab.",
   "containers.batchAlreadyRunning": "A batch backup is already running.",
 
-  // Post-backup update-check line (G4)
+  // Post-backup update-check line
   "containers.updateCheckLabel": "Update check",
   "containers.updateCheckUpToDate": "up to date",
   "containers.updateCheckUpdated": "updated",
@@ -406,23 +396,16 @@ export const en = {
   "bottleneck.cpu": "The CPU was {pct}% busy.",
   "bottleneck.cpuLimit": "BombVault used {pct}% of the CPU limit of its container.",
   "bottleneck.upload": "The upload ran at {pct}% of its limit.",
-  // Phone Dashboard additions: home.newBackupConfirm drives the "back up
-  // everything now" confirm (the trigger button itself reads the existing
-  // settings.everythingTitle; one name for the one action); run.statVolume/
-  // run.statSnapshot label the run-detail sheet's stat tiles.
+  // Phone dashboard: home.newBackupConfirm is the confirm for backing up
+  // everything (its trigger reuses settings.everythingTitle, one name for one
+  // action). run.statVolume and run.statSnapshot label the stat tiles of the
+  // run-detail sheet.
   "home.newBackupConfirm": "Start a backup of every enabled domain now? Containers are stopped and restarted one at a time while their backup runs.",
   "run.statVolume": "Data volume",
   "run.statSnapshot": "Snapshot",
 
   // Settings
   "settings.title": "Settings",
-  // `settings.encryption` ("Encryption"), the old standalone <h3> heading
-  // above this sub-section, is RETIRED (jdp, live-review, GlimStone
-  // follow-up round: "Export und Verschlüsselung: Texte normal formatieren,
-  // es sind keine Überschriften mehr") — the ToggleRow below now shows its
-  // own dynamic on/off label directly (settings.encryptionOn/Off), which
-  // already says more than the static generic word this key held, so a
-  // second, now-unused heading string would just be dead weight.
   "settings.encryptionPasswordWhere":
     "You never type that password: BombVault derives it from the APP_KEY on every call. The value itself is in your recovery kit, listed as the derived restic password, which is what you need to run restic against a repository by hand.",
   "settings.encryptionHint":
@@ -444,9 +427,9 @@ export const en = {
   "settings.configPath": "Self-backup path",
   "settings.restoreFolder": "Default restore folder",
   "settings.restoreFolderHint": "Where 'restore to a folder' extracts snapshots by default.",
-  // Inline Local/Remote mode switch on each backup path field (issue #152): a
-  // path already accepts a restic remote URL directly, so switching to Remote
-  // opens the connection-test/safety-settings dialog instead of the folder browser.
+  // Inline Local and Remote switch on each backup path field. A path already
+  // accepts a restic remote URL, so switching to Remote opens the
+  // connection-test and safety-settings dialog instead of the folder browser.
   "settings.pathMode.local": "Local",
   "settings.compression": "Compression",
   "settings.compressionInfo": "How restic packs new data into this repository. Automatic is restic's default and suits most data. Maximum saves more space and costs more CPU time during backups and copies. Off stores data uncompressed, which helps when it is already compressed, such as video or photos. A repository in the old format version 1 cannot compress and ignores this setting.",
@@ -454,9 +437,9 @@ export const en = {
   "settings.compression.auto": "Automatic",
   "settings.compression.max": "Maximum",
   "settings.pathMode.remote": "Remote",
-  // Hover/focus explanation for the icon-only Local/Remote segments above
-  // (GlimStone follow-up round, point 2) — removing the text label loses the
-  // meaning, so each glyph gets a fuller InfoBubble-style tooltip instead.
+  // Hover and focus explanation for the icon-only Local and Remote segments
+  // above. Without a text label each glyph needs a fuller InfoBubble-style
+  // tooltip to carry the meaning.
   "settings.pathMode.localTip": "Local path on this host",
   "settings.pathMode.remoteTip": "Remote restic repository",
   "settings.primaryRemote.title": "Remote primary safety settings",
@@ -466,14 +449,13 @@ export const en = {
   "source.label": "Source:",
   "source.local": "Local",
   "source.offsite": "Off-site",
-  // Hover/focus explanation for SourceToggle's icon-only Local/Off-site
-  // segments (jdp, live-review, icon-badge standing rule) — same reasoning
-  // as settings.pathMode.localTip/remoteTip above: losing the visible text
-  // label needs a fuller tooltip to carry the same meaning.
+  // Hover and focus explanation for SourceToggle's icon-only Local and
+  // Off-site segments, for the same reason as settings.pathMode.localTip and
+  // remoteTip above.
   "source.localTip": "Local repository on this host",
   "source.offsiteTip": "Off-site replica",
-  // Only rendered when a domain has 2+ off-site targets: the picker choosing
-  // WHICH off-site copy to browse/restore from.
+  // Only rendered when a domain has two or more off-site targets: the picker
+  // choosing which off-site copy to browse or restore from.
   "source.offsiteTarget": "Off-site storage location",
   // One title for every per-domain off-site card. {domain} takes the nav label
   // the card's row shows, so the domain names are translated only once.
@@ -486,7 +468,7 @@ export const en = {
   "offsite.replicateFailed": "Replication failed",
   "offsite.test": "Test connection",
   // Shown instead of offsite.test once the domain has additional targets: that
-  // button probes the PRIMARY target ONLY, and saying so is the whole point.
+  // button probes only the primary target, and the label has to say so.
   "offsite.testPrimary": "Test primary",
   "offsite.testFailed": "not reachable",
   "offsite.testNoRepoYet": "The repository does not exist yet. The first replication creates it.",
@@ -660,8 +642,8 @@ export const en = {
   "dest.immutableHint": "BombVault then never prunes or deletes there and leaves retention to the far side, which has to refuse deletion for this to protect anything.",
   "offsite.tamperTestNow": "Test append-only now",
   "offsite.tamperTesting": "Testing…",
-  // Tamper verdicts carry NO ✓/✗ glyph — OffsiteWizard.tsx renders the glyph
-  // as its own JSX node so RTL locales (ar/he) place it correctly.
+  // Tamper verdicts carry no ✓ or ✗ glyph. OffsiteWizard.tsx renders the glyph
+  // as its own node so right-to-left locales (ar, he) place it correctly.
   "offsite.tamperOk": "delete refused, append-only active",
   "offsite.tamperFail": "Not protected",
   "offsite.tamperUnverifiable": "not verifiable for this repo type",
@@ -676,7 +658,7 @@ export const en = {
   "offsite.prune.editedElsewhere": "Set on the storage location's page, under Storage locations.",
   "offsite.prune.budgetInfo": "Raises an alarm once the off-site repository grows past this many gigabytes. It never deletes anything, so it is the safety net for a copy nothing prunes.",
 
-  // Additional off-site targets (multi-off-site) — extra per-domain copies
+  // Additional off-site targets: extra copies per domain
   "offsite.targets.title": "Additional off-site storage locations",
   "offsite.targets.hint": "Replicate this domain to more than one off-site storage location. The primary one above is edited separately; the ones you add here are extra copies.",
   "offsite.targets.scheduleNote": "All storage locations of this domain replicate on this domain's off-site schedule. There is no separate schedule per storage location.",
@@ -693,8 +675,8 @@ export const en = {
   "offsite.primary.retype": "Type a location",
   "offsite.targets.none": "No additional storage locations yet",
   "offsite.targets.edit": "Edit",
-  // Per-target probe (issue #138): the primary editor's Test button never
-  // covered these, so a broken extra copy could hide behind its green verdict.
+  // Per-target probe. The primary editor's Test button does not cover these,
+  // so a broken extra copy could hide behind its green verdict.
   "offsite.targets.test": "Test",
   "offsite.targets.remove": "Remove",
   "offsite.targets.removing": "Removing…",
@@ -1268,17 +1250,14 @@ export const en = {
   "integrity.ok": "Healthy",
   "integrity.failed": "Check failed",
   "integrity.answerLost": "The answer did not come back in time. The run carries on on the server, and its result is saved when it ends.",
-  // Minimal per-button fail glyph (GlimStone standing rule: failures toast,
-  // the button itself only shows a brief fixed indicator matching
-  // integrity.ok's own visual weight — see IntegrityCard's run()).
   "integrity.unlock": "Unlock",
   "integrity.prune": "Prune",
   "integrity.verifyHint": "Run restic check to verify structure and metadata are intact.",
   "integrity.unlockHint": "Clear stale repository locks left by a crashed or interrupted run (fixes 'repository is already locked').",
   "integrity.unlockPartial": "Not every repository was fully unlocked: {list}",
   "integrity.pruneHint": "Apply your retention policy and reclaim space (reclaims space only when no policy is set; can take a while).",
-  // #109: the off-site wizard's tamper test, surfaced in Integrity & maintenance
-  // under its plainer name. The verdict strings are shared (offsite.tamperOk/…).
+  // The off-site wizard's tamper test, shown in Integrity & maintenance under a
+  // plainer name. The verdict strings (offsite.tamperOk and the rest) are shared.
   "integrity.appendOnlyHint": "Prove the off-site repository still refuses deletes (append-only protection), the same check as the off-site wizard's tamper test.",
 
   // Restore-verification drills ("verify restorability")
@@ -1291,10 +1270,10 @@ export const en = {
   "drill.offsiteVerified": "off-site verified",
   "drill.restored": "{name}, snapshot {snapshot}",
 
-  // Drill reason + check labels (#30)
+  // Drill reason and check labels
   "drill.failReasonPrefix": "reason:",
 
-  // Off-site DR opt-out (#37)
+  // Off-site DR opt-out
   "settings.offsiteDrills": "Scheduled off-site DR drill",
   "settings.offsiteDrillsHelp": "Restores the full off-site snapshot on the drill schedule to prove remote recovery. This re-downloads the whole backup each run, which costs egress on metered clouds (for example Backblaze B2). Turn off to keep only the free local integrity check and run the off-site DR check manually.",
 
@@ -1314,47 +1293,42 @@ export const en = {
   "folders.add": "Add",
   "folders.saved": "Saved",
   "folders.empty": "No mapped folders found for this container.",
-  // Selection tree (Phase 2) — aria-label on the role="tree" element.
+  // Selection tree: the aria-label on the role="tree" element.
   "folders.treeLabel": "Backup folder selection",
-  // Truncated listing notice (D-06): the server caps listings at 500 entries.
+  // Truncated listing notice: the server caps listings at 500 entries.
   "folders.truncatedList": "First 500 entries shown",
-  // Retry affordance on a node whose listing could not be read (TREE-06).
+  // Retry button on a node whose listing could not be read.
   "folders.retry": "Try again",
-  // D-04 empty-selection guard: the inline line under a blocked toggle.
-  // Phase 3 plan 03: the reset is now the named exit to auto-detection, so
-  // the line teaches it instead of implying unticking everything reverts.
+  // Empty-selection guard: the inline line under a blocked toggle. Reset
+  // selection is the way back to auto-detection, and the line says so rather
+  // than implying that unticking everything reverts.
   "folders.emptySelectionBlocked":
     "At least one folder must stay selected. To back up none of this container, turn off Include in schedule. To return to automatic detection, use Reset selection.",
-  // Phase 3 (D-01): per-root effective-selection preview; {n} = stored
-  // maximal includes at-or-under the root. Invariant {n} key, no plural
-  // fork (stack.members precedent).
+  // Per-root preview of the effective selection. {n} counts the stored
+  // maximal includes at or under the root.
   "folders.previewPaths": "one={n} path|other={n} paths",
-  // Phase 3 (D-03/D-04): per-root reviewable-exclusions disclosure label;
-  // {n} = stored exclusions strictly under the root (dormant included).
+  // Per-root label of the reviewable exclusions. {n} counts the stored
+  // exclusions strictly under the root, dormant ones included.
   "folders.exclusions": "one={n} exclusion|other={n} exclusions",
-  // Phase 3 plan 03 (D-05, INTEG-04): the reset control and its fail-tone
-  // confirm. The confirm message names every consequence (auto-detection
-  // returns, remembered exclusions are removed, and the per-root cache-folder
-  // settings go with them — review WR-04 made the reset body clear the
-  // CACHEDIR map, so the copy must promise exactly that) — the dialog carries
-  // the destructive weight, the trigger stays neutral.
+  // The reset control and its fail-tone confirm. The confirm names every
+  // consequence: auto-detection returns, remembered exclusions are removed,
+  // and the per-root cache-folder settings go with them, because the reset
+  // also clears the CACHEDIR map. The dialog carries the destructive weight,
+  // so the trigger stays neutral.
   "folders.resetSelection": "Reset selection",
   "folders.resetConfirm":
     "Reset the folder selection? The container returns to automatic detection (appdata default) and all remembered exclusions and cache-folder settings are removed.",
-  // Phase 3 plan 03 (D-02, SELECT-03): the narrowing note — event-driven
-  // (attempted < last-saved includes, gated on a prior backup), transient
-  // for the editor session. The message scopes the change to FUTURE
-  // snapshots explicitly; existing snapshots are named as unchanged.
+  // The narrowing note shows once a save includes fewer folders than the last
+  // saved selection and a backup exists, and lasts for the editor session. It
+  // limits the change to future snapshots and names the existing ones as
+  // unchanged.
   "folders.narrowedNote":
     "The selection now covers fewer folders than before. From the next backup on, snapshots will contain only the selected folders. Existing snapshots are unchanged.",
-  // Phase 3 plan 03 Task 2 (D-06, RESTIC-01): the per-root CACHEDIR.TAG
-  // switch. The scope line is the honest disclosure — the flag compiles into
-  // the backup argv for the WHOLE container, so a per-folder reading would
-  // over-promise what the switch does.
+  // The per-root CACHEDIR.TAG switch. Its scope line says plainly that the flag
+  // goes into the backup arguments for the whole container, so a per-folder
+  // reading would promise more than the switch does.
   "folders.cachedirToggle": "Skip cache folders (CACHEDIR.TAG)",
   "folders.cachedirScope": "Applies to the entire backup of this container, not only this folder.",
-  // Live count for the mobile Save bar: how many folders the next backup
-  // hands restic. Invariant {n}, no plural forms: zero is a real answer.
   "stophook.title": "Stop other containers",
   "stophook.hint": "Stop these other containers while this one is backed up, then start them again. A database, and a container this one depends on in its compose file, start before it. The others start after it.",
   "stophook.noCandidates": "No other installed containers found.",
@@ -1363,7 +1337,7 @@ export const en = {
   "backup.configOnly": "Config only: no data folders (definition saved for recreate)",
   "backup.outsideHost": "Definition saved, but the data sits outside Host Data and was not backed up",
 
-  // Per-container exclude patterns (#36)
+  // Per-container exclude patterns
   "excludes.title": "Exclude patterns",
   "excludes.hint": "One pattern per line. A container path (e.g. /config/Library/.../Cache) is matched against the backed-up volume; a bare name like .git matches at any depth. Brace lists like {a,b} are not supported; use one line each. A line naming a folder outside Host Data turns off the warning that it was not backed up.",
   "excludes.placeholder": "/config/Library/Application Support/Plex Media Server/Cache\n/config/Library/Application Support/Plex Media Server/Metadata\n.git",
@@ -1377,10 +1351,11 @@ export const en = {
   "excludes.excludesEverything": "This line would exclude everything, so BombVault ignores it.",
   "excludes.excludesRoot": "This line would leave out a whole backup folder, so BombVault ignores it. To skip the folder, untick it under Backup folders.",
   "excludes.excludesDataset": "This line would leave out a whole dataset, so BombVault ignores it.",
-  // Exclude preview status (#38)
+  // Exclude preview status
   "excludes.willExclude": "will be excluded from the backup",
   "excludes.matchesAnywhere": "will be excluded wherever it appears",
-  // Exclusion assistant — server-side junk/large-folder scan with one-click exclude
+  // Exclusion assistant: a server-side scan for junk and large folders, with
+  // one-click exclude
   "excludes.assistTitle": "Exclusion assistant",
   "excludes.assistHint": "Scans this container's backup folders for well-known cache/temp/log folders and unusually large directories, so you can exclude them and shrink the backup.",
   "excludes.assistScan": "Scan for junk & large folders",
@@ -1395,13 +1370,13 @@ export const en = {
   "excludes.assistUnreadable": "These backup folders could not be read, so anything inside them is missing from this list: {paths}",
   "excludes.assistPathsUnavailable": "This container's backup folders cannot be reached right now. Check that the array or share holding them is mounted.",
   "excludes.assistNothingFound": "Nothing left to exclude: no junk or oversized folders found in this container's backup.",
-  // Where the sizes come from, and what that promises (#175). The snapshot
-  // date is required, not optional: an as-of-last-backup size shown without it
-  // would just be a different misleading number.
+  // Where the sizes come from, and what that promises. The snapshot date is
+  // required: an as-of-last-backup size shown without it would be one more
+  // misleading number.
   "excludes.assistSourceSnapshot": "Sizes come from the backup of {when}, so they are exact.",
-  // Three reasons for a folder scan, three sentences. One string used to serve
-  // all of them and told a user who had just been shown a failed index read
-  // that the container had never been backed up.
+  // Three reasons for a folder scan, three sentences. A single shared string
+  // would tell a user who has just seen the index read fail that the container
+  // was never backed up.
   "excludes.assistSourceLive": "This container has no backup yet, so the sizes come from a live scan of the folders.",
   "excludes.assistSourceLiveRequested": "The sizes come from a scan of the folders as they are right now.",
   "excludes.assistSourceLiveNotInSnapshot": "The last backup does not cover the folders selected now, so the sizes come from a live scan of the folders.",
@@ -1419,55 +1394,33 @@ export const en = {
   "excludes.assistRemove": "Remove exclusion",
   "excludes.assistRemoveLine": "Remove exclusion {line}",
 
-  // Appearance / Accent
-  // ("settings.appearance", the old umbrella Card title, was removed here and
-  // from every locale in the GlimStone follow-up pass — the shared Appearance
-  // Card it titled was split into one Card per sub-topic (live-review point
-  // 5), and nothing else ever read this key.)
-  //   "settings.colors" is a LATER live-review round's own new key (jdp:
-  // "Die card von Akzentfarbe und Regenbogenmodus in eine mergen. Gehört ja
-  // zusammen") — the merged accent+rainbow Card's own title. Deliberately a
-  // THIRD string, not a repurposed "settings.accentColor"/"settings.rainbow":
-  // those two keep their existing meaning as the merged Card's own two
-  // sub-topic row labels below, so the Card's own heading needed its own
-  // "colour, broadly" word that doesn't collide with either.
+  // Appearance: colours
+  // "settings.colors" titles the card that holds both the accent and the
+  // rainbow. It is a string of its own because "settings.accentColor" and
+  // "settings.rainbow" already label the card's two parts.
   "settings.colors": "Colors",
   "settings.accentColor": "Accent color",
   "settings.accentRainbowHint": "Rainbow mode is on. Turn it off to choose an accent colour again.",
-  // New in the GlimStone follow-up pass, live-review round 6 (presets became
-  // individually editable + resettable, and the count grew from 5 to 8):
-  // "accentPreset" (singular) numbers each swatch's own accessible name
-  // ("Preset 1", "Preset 2", …) the same way "settings.rainbowPalette" does
-  // for the rainbow palette's 8 swatches.
-  //   "settings.accentReset" REPLACES the former "settings.accentPresetsReset"
-  // ("Reset presets") in every locale. That key existed because the accent row
-  // used to carry TWO reset controls — an icon badge for the preset swatches
-  // and a separate "Reset" text button for the active accent — and the two
-  // needed distinguishable labels. The row now has exactly ONE control that
-  // does both jobs (see AccentCard's own header comment in Settings.tsx for
-  // why the split was the defect), so the label has to name both halves;
-  // "Reset presets" on a control that also throws away the user's chosen
-  // accent would be an outright lie. Renamed rather than re-valued so no
-  // reader can keep the old, now-wrong meaning in mind.
+  // "settings.accentPreset" numbers each swatch's accessible name ("Preset 1",
+  // "Preset 2", …), as "settings.rainbowPalette" does for the rainbow palette.
+  // "settings.accentReset" labels the row's single reset, which restores both
+  // the presets and the default accent, so the label names both.
   "settings.accentPreset": "Preset",
   "settings.accentReset": "Reset accent color and presets",
   "settings.systemAccent": "System color",
-  // Shape (GlimStone form-engine — shape engine): round/soft/square corner
-  // radius, applied everywhere via one attribute (index.css's [data-shape]
-  // rules, lib/shape.ts's applyShape()). Wording matches KnightLoader's own
-  // copy of this exact picker, the same "one product, every language" reason
-  // the rainbow keys below give.
+  // Shape: the corner radius, applied everywhere through one attribute (the
+  // [data-shape] rules in index.css, applyShape() in lib/shape.ts). The wording
+  // matches KnightLoader's copy of this picker, so both apps name it the same
+  // in every language.
   "settings.shape": "Corners",
   "settings.shapeHint": "Applies to cards, buttons, tabs, inputs and badges at once.",
   "settings.shape.round": "Round",
   "settings.shape.soft": "Soft",
   "settings.shape.square": "Square",
   "settings.shape.leaf": "Leaf",
-  // Motion intensity (GlimStone motion-engine) — a deliberate reversal of
-  // design-language.md's own prior "OS-controlled only, no fifth user
-  // switch" decision; see that doc's Motion Intensity section and
-  // lib/motion.ts's own header for the full course-correction note. Same
-  // "one product, every language" reasoning as the shape keys right above.
+  // Motion intensity: a dial that sits beside the system's reduced-motion
+  // setting (lib/motion.ts explains how the two combine). The label and levels
+  // match KnightLoader's, like the shape keys above.
   "settings.motion": "Animation",
   "settings.motionHint": "How much every animation in the app moves: a manual dial that sits alongside your system's reduced-motion setting, never overrides it.",
   "settings.labels": "Labels",
@@ -1512,22 +1465,15 @@ export const en = {
   "settings.rainbowRotate": "Colour Rotation",
   "settings.rainbowRotateHint": "Shifts which colour in the palette counts as position 0, so the same list of rows doesn't always start on the exact same colour every time you turn Rainbow Mode on or reload the page.",
   "settings.rainbowPalette": "Palette colour",
-  // Row label in front of the 8 swatches (live-review round 4) — a
-  // DIFFERENT string from settings.rainbowPalette above on purpose: that one
-  // stays a per-swatch aria-label ("Palette colour 1", "...2", …), this one
-  // is the whole row's own opening caption ("Colour palette:"). See the
-  // palette-row JSX's own comment for the "caption removed then reinstated
-  // with a different string" history.
+  // Caption in front of the eight swatches, a string apart from
+  // settings.rainbowPalette: that one is each swatch's aria-label ("Palette
+  // colour 1", …), this one opens the whole row ("Colour palette").
   "settings.rainbowPaletteLabel": "Colour palette",
-  // The palette row's own reset badge, which used to borrow the generic
-  // "common.reset". Given its own string in the same round that unified the
-  // accent row's two resets above: that Card now holds TWO identical-looking
-  // neutral square reset badges a few rows apart, and a bare "Reset" bubble on
-  // both would leave the user guessing which one throws away which work.
-  // Each names its own target instead. ("Colour", matching this row's own
-  // settings.rainbowPaletteLabel right above, not the "color" spelling the
-  // accent keys use — the en table's existing, deliberate split, untouched
-  // here rather than half-normalised in passing.)
+  // The palette row's reset badge has its own string: the card holds two
+  // identical-looking neutral reset badges a few rows apart, and a bare
+  // "Reset" on both would leave the user guessing which one throws away which
+  // work. "Colour" follows settings.rainbowPaletteLabel, not the accent keys'
+  // "color".
   "settings.rainbowPaletteReset": "Reset colour palette",
   // Quiet toasts hide success toasts and never a warning or a failure
   // (shouldShowToast in lib/toastEngine.ts), which is why the hint names both:
@@ -1545,7 +1491,7 @@ export const en = {
   "dashboard.statPausedJobs": "Paused plans",
   "dashboard.statErrors": "Errors",
 
-  // Error detail panel (#126) — the modal opened from the dashboard error count
+  // Error detail panel, the window opened from the dashboard's error count
   "errorPanel.title": "Backup errors",
   "errorPanel.resolve": "Resolve",
   "errorPanel.resolveAll": "Mark all resolved",
@@ -1752,7 +1698,7 @@ export const en = {
   "dashboard.forecastFreeUnknown": "Free space unknown",
   "dashboard.forecastFreeUnknownInfo": "S3, B2 and REST servers do not report how much room is left, so only the growth is shown. Keep an eye on the provider's own quota.",
 
-  // Domain filters + dashboard duration (#39/#40/#41)
+  // Domain filters and dashboard duration
   "dashboard.duration": "Duration",
   "filter.all": "All",
   "filter.scheduled": "Scheduled",
@@ -1785,7 +1731,7 @@ export const en = {
   "cadence.fmtWeekly": "weekly ({days}) at {time}",
   "cadence.fmtEveryN": "one=every day at {time}|other=every {n} days at {time}",
   "cadence.serverClock": "{when} (server time, {zone})",
-  // Cron cadence mode (#107)
+  // Cron cadence mode
   "cadence.cron": "Cron",
   "cadence.cronExpr": "Expression",
   "cadence.cronPlaceholder": "minute hour day month weekday",
@@ -1797,11 +1743,9 @@ export const en = {
   "cadence.cronExWeekdays": "weekdays at 02:30",
   "cadence.cronExMonthly": "on the 1st of each month",
   "cadence.fmtCron": "cron: {expr}",
-  // TimePicker (GlimStone form-engine — new shared component, design-language.md
-  // "The time picker"): aria-labels for the popover's two scrollable listbox
-  // columns. The trigger's own accessible name reuses whatever `label` the
-  // caller already passes (e.g. cadence.time), so no separate key is needed
-  // for that half.
+  // TimePicker: aria-labels for the popover's two scrollable listbox columns.
+  // The trigger's accessible name is the `label` the caller passes (such as
+  // cadence.time), so it needs no key of its own.
   "timePicker.hour": "Hour",
   "timePicker.minute": "Minute",
   "time.justNow": "just now",
@@ -1819,12 +1763,6 @@ export const en = {
   "folder.creating": "Creating…",
   "folder.createFailed": "Could not create folder",
   "folder.browseFailed": "Browse failed",
-  // ("common.reset" lived here until the accent row's leftover "Reset" TEXT
-  // button was deleted and the rainbow palette's badge got its own named
-  // string. Nothing read it afterwards, so it was dropped from all 42 tables
-  // rather than left as a key that looks generic-and-shared but is used
-  // nowhere — the next person to need a reset label would have reached for it
-  // and reintroduced exactly the ambiguity this round removed.)
   "containers.bulkResult": "{ok} ok, {fail} failed",
   "vm.method.saveFailed": "Couldn't change the backup method. It was not switched.",
   "jobs.flashScheduleHint": "Backs up the Unraid USB flash boot drive (/boot) at the scheduled time.",
@@ -1833,13 +1771,12 @@ export const en = {
   "schedule.resume": "Resume schedule",
   "schedule.paused": "Schedule paused",
   "schedule.pausedHint": "Scheduled runs and {everything} skip this item. “{backupNow}” still works.",
-  // Per-item schedule overrides (#121)
 
   // Auth / Login
   "auth.loginTitle": "BombVault",
   "auth.signIn": "Sign in",
 
-  // Settings — Security card
+  // Settings: Security card
   "auth.setPassword": "Set password",
   "auth.loginDisable": "Turn login off",
   "auth.logout": "Sign out",
@@ -1864,12 +1801,10 @@ export const en = {
   "common.done": "Done",
   "common.close": "Close",
   "common.gotIt": "Got it",
-  // SelectionTree's touch chevron: on a touch tree the expand affordance is
-  // a real button (>=44x44, dedicated zone disjoint from the row's
-  // tap-to-toggle), so unlike the desktop glyph it needs a spoken name.
-  // Generic on purpose: the treeitem's own accessible name already carries
-  // the path; announcing "Expand /mnt/user/appdata" a second time over the
-  // button would stutter.
+  // SelectionTree's touch chevron. On a touch tree the expand control is a
+  // real button (at least 44x44, apart from the row's tap-to-toggle), so
+  // unlike the desktop glyph it needs a spoken name. The words stay generic:
+  // SelectionTree puts the row's path in front of them.
   "common.expand": "Expand",
   "common.collapse": "Collapse",
   // Mobile stacked-detail back row: a visible label, never an icon-only
@@ -1882,34 +1817,27 @@ export const en = {
   "common.saving": "Saving…",
   "common.restoreRunning": "A restore is running…",
   "common.backupRunning": "A backup is running…",
-  // Reveal eye (form-engine Task 6): aria-label for the show/hide toggle on
-  // every secret/token field.
+  // Reveal eye: the aria-label of the show and hide toggle on every secret or
+  // token field.
   "common.showValue": "Show value",
   "common.hideValue": "Hide value",
-  // ConfirmDialog (form-engine Task 7): the generic, reusable dialog chrome
-  // labels — NOT per-call-site copy. Every confirm() call site keeps its own
-  // existing message string; only these three boilerplate labels are new.
+  // ConfirmDialog's generic chrome labels. Each confirm() call site keeps its
+  // own message string.
   "confirmDialog.title": "Confirm",
   "common.confirm": "Confirm",
   "common.cancel": "Cancel",
-  // Toast (form-engine Task 9): generic dismiss label for every toast's
-  // close button — not per-message copy.
+  // Toast: the dismiss label on every toast's close button.
   "toast.dismiss": "Dismiss notification",
 
-  // Failure fallbacks. Every one of these replaced a HARDCODED English literal
-  // sitting in a `res.error ?? "…"` or `err instanceof Error ? … : "…"` tail —
-  // 56 of them across seven files, each rendering untranslated English into
-  // whatever language the user had picked, and only ever at the moment
-  // something had already gone wrong.
-  //   They live under `common.` when the same sentence genuinely fits every
-  // caller (a delete that failed is a delete that failed) and under their own
-  // page's namespace when naming the thing that failed is the whole value of
-  // the message — "Failed to load VMs" against "Failed to load containers"
-  // tells the user which half of the app is broken, which a shared
-  // "Failed to load" would throw away.
-  //   The server's own `res.error` still wins wherever it is present; these are
-  // the tails for a transport failure or a response carrying no message, which
-  // is exactly the case a hardcoded string served worst.
+  // Failure fallbacks for a `res.error ?? "…"` or `err instanceof Error ? … :
+  // "…"` tail, so a failure reads in the user's language too.
+  //   They live under `common.` when the same sentence fits every caller (a
+  // delete that failed is a delete that failed) and under their page's
+  // namespace when the message has to name what failed: "Failed to load VMs"
+  // against "Failed to load containers" tells the user which half of the app
+  // is broken, which a shared "Failed to load" would throw away.
+  //   The server's own `res.error` wins wherever it is present. These cover a
+  // transport failure or a response that carries no message.
   "common.actionFailed": "Action failed",
   "common.deleteFailed": "Delete failed",
   "common.edit": "Edit",
@@ -1948,7 +1876,8 @@ export const en = {
   "flash.pluginRestored": "{name} is back on the flash. Unraid installs it on the next boot, or right away under Plugins, Install Plugin with /boot/config/plugins/{name}.plg.",
   // One card for the flash zip export, plain-export encryption and the
   // repositories' own encryption: how exports and repositories are protected.
-  // Scheduled flash zip export (#28): a plain .zip written to a folder after each flash backup.
+  // Scheduled flash zip export: a plain .zip written to a folder after each
+  // flash backup.
   "flash.zipExport.title": "Flash zip export",
   "flash.zipExport.hint": "After each flash backup, also write the snapshot out as a plain .zip to a folder, ready for off-server sync (Syncthing, rclone, a cloud drive).",
   "flash.zipExport.enable": "Export a zip after each flash backup",
@@ -1974,8 +1903,7 @@ export const en = {
   "export.encrypt.recipientsPlaceholder": "age1qz...\nssh-ed25519 AAAA...",
   "export.encrypt.recipientsRequired": "Add at least one age recipient, otherwise the encrypted export will fail.",
 
-  // Config self-backup (BombVault's own settings). Minimal en/de set for Task 12;
-  // the full 24-locale translation lands in Task 14.
+  // Config self-backup (BombVault's own settings)
   "config.settingsTitle": "Self-backup settings",
   "config.settingsHint": "Protect BombVault's own configuration (its settings database, off-site credentials and SSH keys) so a fresh install can restore itself and pick up right where it left off.",
   "config.enabled": "Back up BombVault's settings",
@@ -2288,9 +2216,6 @@ export const en = {
   "fleet.checkStarted": "The check started. Its result shows in the next scorecard.",
   "fleet.pairAgainTip": "This peer was added with a fleet token. Enter the group's phrase on it, and it takes this row over once it shows up under the same name.",
   "receiver.addRepo": "Add received repo",
-  // Card-title Badge headline for the empty-state list card (GlimStone
-  // follow-up pass, "half-overlap card notch") — distinct from receiver.title
-  // (the page's own h1) since the two sit right on top of each other.
   "receiver.loadError": "Could not load received repositories.",
   "receiver.reachable": "Reachable",
   "receiver.unreachable": "Unreachable",
@@ -2484,10 +2409,9 @@ export const en = {
   "receiver.edit": "Edit",
   "receiver.remove": "Remove",
   "receiver.removing": "Removing…",
-  // Downgraded from window.confirm() to the two-click inline-confirm pattern
-  // (form-engine Task 7) — removing a monitoring entry is reversible (the
-  // repo is never touched, only re-added later), so it no longer gets a full
-  // dialog. Matches OffsiteTargetsSection's "offsite.targets.confirmRemove".
+  // Removing a monitoring entry is reversible (the repo is never touched and
+  // can be added again), so it takes the two-click inline confirm instead of
+  // a dialog, like offsite.targets.confirmRemove.
   "receiver.confirmRemove": "Confirm remove",
   "receiver.inventoryTitle": "Inventory by source",
   "receiver.inventoryLoading": "Loading inventory…",
@@ -2514,8 +2438,8 @@ export const en = {
   "receiver.nameRequired": "Enter a name.",
   "receiver.repoRequired": "Enter a repository location.",
   "receiver.saveError": "Could not save the received repo.",
-  // Pull sources (#227): fetching backups OUT of another instance's repository
-  // into this one. The mirror image of off-site replication.
+  // Pull sources fetch backups from another instance's repository into this
+  // one, the mirror image of off-site replication.
   "pull.name": "Name",
   "pull.title": "Pull",
   "pull.addSource": "Add source",
@@ -2546,8 +2470,7 @@ export const en = {
   "fleet.details": "Details",
   "fleet.remove": "Remove",
   "fleet.removing": "Removing…",
-  // Downgraded from window.confirm() to the two-click inline-confirm pattern
-  // (form-engine Task 7) — same rationale as receiver.confirmRemove above.
+  // Two-click inline confirm, for the same reason as receiver.confirmRemove.
   "fleet.confirmRemove": "Confirm remove",
   "instances.forgetKey": "Forget key",
   "instances.forgetKeyConfirm": "Confirm forget",
@@ -2646,8 +2569,7 @@ export const en = {
   "vm.ssh.copyCmd": "Copy command",
 
   // The guided recovery. The `recovery.*` keys above belong to the encryption kit.
-  // Step 1 — connection / APP_KEY readability check
-  // Step 2 — restore BombVault's own settings first (optional, before attach)
+  // Restoring BombVault's own settings comes first and is optional.
   "recovery.stepConfig": "Restore BombVault's own settings",
   "recovery.configSourceLabel": "Where is the settings backup?",
   "recovery.configLocalPath": "Local path",
@@ -2657,28 +2579,27 @@ export const en = {
   "recovery.configReloadWhenBack": "BombVault is taking longer than expected to come back. Reload this page once it's up to load your restored settings.",
   "recovery.configReload": "Reload now",
   "recovery.configSkip": "Skip: I don't have a settings backup",
-  // Step 3 — attach your backups
+  // Attaching the backups
   "recovery.cloudCreds": "Cloud credentials (optional)",
   "recovery.cloudCredsHint": "Only needed when a backup path points at S3, a restic REST server or an rclone remote. A local path or a mounted share needs nothing here.",
   "recovery.credsSaveHint": "Each card saves its off-site credentials with its own Save button.",
-  // Encryption mode — DETECTED, not asserted. The repositories themselves say
+  // Encryption mode is detected, not asserted. The repositories themselves say
   // whether they need the APP_KEY-derived password, so the common path (attach
-  // an existing repo) asks the user nothing; only the genuinely undecidable
-  // cases still offer the switch. These are live status readouts, not
-  // explanations, so they stay visible page text (the mechanism itself is what
-  // lives in the (i) bubble).
+  // an existing repo) asks the user nothing, and only the undecidable cases
+  // offer the switch. These are live status readouts rather than explanations,
+  // so they stay visible page text and the mechanism lives in the (i) bubble.
   "recovery.encEncrypted": "Detected: your backups are encrypted. BombVault will use the password derived from your APP_KEY.",
   "recovery.encPlain": "Detected: your backups have no password.",
-  // Step 3 — discover everything
+  // Discovering everything in the attached backups
   "recovery.foundCounts": "Found {c} containers and {v} VMs.",
   "recovery.foundNone": "Nothing found yet. Check the connection and attachment above. If you expected backups here, make sure your APP_KEY matches these backups.",
-  // Step 4 — review & restore all (left stopped)
+  // Review and restore all, left stopped
   "recovery.vmSshNote": "VM restore needs the libvirt SSH link. Set it up under Settings, Integrations, Host SSH.",
-  // Step 5 — recovery kit (safety net for next time)
+  // Recovery kit, the safety net for next time
   "recovery.step5": "Your recovery kit",
   "recovery.kitDownload": "Download recovery kit",
 
-  // Settings — section tabs + schedule group headings + subtitle (v5 redesign)
+  // Settings: section tabs, schedule group headings and subtitle
   "settings.tab.general": "General",
   "settings.tab.look": "Look",
   "settings.tab.storage": "Storage",
@@ -2716,10 +2637,11 @@ export const en = {
   // Filter drawer trigger (v5 redesign)
   "filter.button": "Filters",
 
-  // Settings — weekly digest card, backup-engine cache card, revoke-all sessions
+  // Settings: weekly digest card, backup-engine cache card, revoke-all sessions
   "settings.digestHint": "One summary message per week: run counts, new backup data, off-site currency and the top failures, sent through the notification channels above.",
   "settings.digestToggle": "Weekly digest",
-  // Settings — missed-schedule catch-up (schedules tab) + overdue-backup watchdog (notifications tab)
+  // Settings: catching up missed schedules (Schedules tab) and the
+  // overdue-backup watchdog (Notifications tab)
   "settings.catchUpMissed": "Catch up missed backups after start",
   "settings.catchUpMissedHint": "If the server was off when a schedule was due, run that backup about two minutes after BombVault starts.",
   "settings.watchdogHint": "Checks once a day whether any enabled backup is overdue (older than twice its schedule) and sends one notification per incident through the channels configured above.",
@@ -2731,15 +2653,15 @@ export const en = {
   "settings.cacheHint": "The backup engine keeps a cache of repository data under /config so incremental and off-site runs stay fast. When it grows past this limit, the least-recently-used per-repository caches are removed after scheduled runs.",
   "settings.cacheLimitLabel": "Cache size limit (MB, 0 = unlimited)",
 
-  // What's new dialog (#48) — shown once when a new version is running
+  // What's new dialog, shown once when a new version is running
   "whatsnew.loading": "Loading release notes…",
   "whatsnew.loadFailed": "Couldn't load the release notes here. Open them on GitHub.",
   "whatsnew.retry": "Try again",
   "whatsnew.viewOnGitHub": "View full release on GitHub",
 
-  // Files domain (folder-set backups, #62) — shown to the user as "Folders".
-  // The files.* KEY names, the "files" domain literal, routes and types are
-  // technical identifiers and deliberately keep the historical name.
+  // Files domain (folder-set backups), shown to the user as "Folders". The
+  // files.* key names, the "files" domain literal, routes and types are
+  // technical identifiers and keep the name "files".
   "nav.files": "Folders",
   "files.addSet": "Add folder set",
   "files.editSet": "Edit folder set",
@@ -3029,8 +2951,8 @@ export const en = {
   "files.noPathHint": "Rebuilt from backups without a folder. Set a folder to back it up again. Restoring to a folder already works.",
   "files.backupAll": "Back up all now",
   "files.cancel": "Cancel",
-  // "Host system config" preset (generic/TrueNAS only — Unraid already has the
-  // flash domain for this). Platform-expansion plan Task 7.
+  // "Host system config" preset, offered on generic hosts and TrueNAS only:
+  // Unraid has the flash domain for this.
   "files.addPresetHint": "A conservative starting point for host-level configuration outside your containers, not a claim of completeness. Review the folder before saving.",
   // The folder tree of a set. folders.emptySelectionBlocked teaches "Reset
   // selection", which a set does not have, so its refusal names the removal.
@@ -3039,12 +2961,11 @@ export const en = {
     "Tick the folders this set covers. Untick a subfolder to leave it out; the count shows how many paths the next backup hands restic.",
   "files.emptySelectionBlocked":
     "A set needs at least one folder, so the last tick cannot be removed. Use Remove from the list if you no longer want this set.",
-  // A3: the dialog disclosure for plan 02's PATCH-time clear rule - changing
-  // the set's folder clears the ticked selection (clear-wins precedence),
-  // so the consequence is named before it happens. Rendered under the
-  // FolderBrowser in FileSetDialog (plan 04-04).
+  // Changing a set's folder clears its ticked selection when the PATCH lands,
+  // so FileSetDialog names the consequence under the FolderBrowser before it
+  // happens.
   "files.pathChangeHint": "Changing the folder clears the ticked sub-folder selection.",
-  // Files domain integration — Settings, Dashboard, Recovery (#62 task 7)
+  // Files domain integration: Settings, Dashboard, Recovery
   "settings.filesEnabled": "Folders",
   "settings.filesEnabledHint": "Back up arbitrary folders under your mounts as file sets, independent of the other domains.",
   "settings.filesPath": "Folders path",
@@ -3589,7 +3510,8 @@ export const en = {
   "zfs.receive.revokeText": "{peer} can then send nothing more here. What it already sent stays on this server.",
   "zfs.receive.revokeConfirm": "Revoke",
   "zfs.receive.revoked": "Access revoked",
-  // Restore from another BombVault repo — Recovery page (#61 task 11)
+  // Recovery page: importing Appdata.Backup archives and restoring from
+  // another BombVault repository
   "recovery.abTitle": "Import from the Appdata.Backup plugin",
   "recovery.abIntro": "Turns the archives the Appdata.Backup plugin wrote into restore points of the matching containers, each dated when the plugin made it. The archives are only read, never changed or deleted. Each one is unpacked next to the repository, backed up, and the unpacked copy is removed again, so that place needs room for the largest archive.",
   "recovery.abFolder": "The plugin's backup folder",
@@ -3653,8 +3575,8 @@ export const en = {
   "recovery.foreignVMDestHint": "Where the VM's disks are written. The disk images go to <destination>/<vm-name>/, so pick a folder on a real mounted pool, not the RAM disk. A foreign VM is restored left stopped, so start it yourself once you have checked it.",
   "recovery.foreignNoDefinition": "This copy has no definition of {name}, so BombVault cannot recreate it from here, but its files can go into a folder. To recreate it, restore the old server's settings backup in the emergency wizard, which holds the definitions, then restore {name} there.",
 
-  // Dashboard activity log (Task 4) — a flat, docker-logs-style merged view of
-  // run history + live SSE progress + the next scheduled run.
+  // Dashboard activity log: one flat, docker-logs-style view that merges run
+  // history, live SSE progress and the next scheduled run.
   "activityLog.title": "Activity Log",
   "activityLog.filterPlaceholder": "Filter… (e.g. plex, failed, off-site)",
   "activityLog.filterAllDomains": "All domains",
@@ -3695,15 +3617,13 @@ export const en = {
   "activityLog.lineOffsiteRunning": "Off-site upload: {domain} …",
   "activityLog.lineWaitingIdle": "Backup of {name} waits for idle: {reason}. Starts by {time} at the latest.",
   "activityLog.lineWaitingIdleStack": "Backup of {name} waits with stack {stack}: {busy}, {reason}. Starts by {time} at the latest.",
-  // Issue #159: the {duration}-carrying sibling of lineOffsiteRunning, used
-  // once the live progress event's startedAt is known (see activityLog.ts's
-  // buildLiveLines) but no live per-snapshot percentage is available yet.
+  // The {duration} sibling of lineOffsiteRunning, used once the live progress
+  // event's startedAt is known (see buildLiveLines in activityLog.ts) but no
+  // per-snapshot percentage is available yet.
   "activityLog.lineOffsiteRunningWithDuration": "Off-site upload: {domain} … ({duration})",
-  // Issue #159: the RUN-LEVEL percentage (lib/progress.ts's offsiteRunProgress),
-  // with the snapshot count as the parenthetical detail behind it — {total} is
-  // a best-effort candidate count, since restic never reports a whole-run total
-  // across snapshots. Same word-order rule as offsite.replicatingSnapshotPercent
-  // above, for the same reason; that key's comment has the full story.
+  // The run-level percentage (offsiteRunProgress in lib/progress.ts) leads, and
+  // the snapshot count follows in parentheses. {total} is an estimate, since
+  // restic never reports a whole-run total across snapshots.
   "activityLog.lineOffsiteRunningSnapshotPercent": "Off-site upload: {domain} … {percent}% overall (snapshot {index} of {total})",
   "activityLog.lineOffsiteRunningSnapshotPercentWithDuration": "Off-site upload: {domain} … {percent}% overall (snapshot {index} of {total}) · {duration}",
   "activityLog.linePruneRunning": "Pruning: {domain} …",
@@ -4069,14 +3989,9 @@ export const en = {
   "settingsIO.credsWarning":
     "With credentials, this file is as sensitive as your recovery kit: it holds your off-site, notification and MQTT broker secrets in readable form. Store it somewhere safe.",
   "settingsIO.exportButton": "Export settings",
-  // The import button's own label ([293]). It used to borrow chooseFile
-  // ("Choose a settings file"), which names the file dialog rather than the
-  // action, so the pair read as two unrelated controls where the ask was for
-  // one mirrored pair. chooseFile is gone from all 42 tables with it: the
-  // assumption that the hidden <input type="file"> would still want it as a
-  // name did not survive i18n.orphans.test.ts. Nothing reaches that input
-  // directly — the button clicks it — so an aria-label there would only have
-  // been a way to keep a dead key alive.
+  // The import button names the action, like the export button beside it, so
+  // the two read as one mirrored pair. The hidden <input type="file"> needs no
+  // label of its own: nothing reaches it except through this button.
   "settingsIO.importButton": "Import settings",
   "settingsIO.exporting": "Exporting…",
   "settingsIO.importHeading": "Import",
@@ -4144,7 +4059,7 @@ export const en = {
   "settingsIO.group.streaming": "Streaming first",
   "settingsIO.group.idle": "Idle before backup",
 
-  // Backup order (#119) — manual per-container backup sequence, Containers page.
+  // Backup order: the manual sequence on the Containers page.
   "backupOrder.moveUp": "Move up",
   "backupOrder.moveDown": "Move down",
   "backupOrder.saved": "Order saved",
@@ -4161,7 +4076,7 @@ export const en = {
   "settings.restartHealthTimeoutHint": "How long to wait for one container to become healthy before its dependents start anyway. Range 5 to 3600.",
 
   // After the post-backup update recreates a container, Unraid still shows its
-  // cached "update available" banner until it is asked to refresh (#116).
+  // cached "update available" banner until it is asked to refresh.
   "settings.reconcileUnraidStatus": "Refresh Unraid's update status after updating a container",
   "settings.reconcileUnraidStatusHint": "Clear Unraid's update banner after BombVault updates a container in the post-backup update step.",
 
@@ -6138,10 +6053,8 @@ export const en = {
 export type TranslationKey = keyof typeof en;
 export type Translations = Record<TranslationKey, string>;
 
-// ---------------------------------------------------------------------------
-// German locale (full)
-// (exported so the locale-parity test can import it alongside `en`)
-// ---------------------------------------------------------------------------
+// The German table, exported so the locale-parity test can import it beside
+// `en`.
 
 export const de: Translations = {
   "language.label": "Sprache",
@@ -6279,7 +6192,7 @@ export const de: Translations = {
   "containers.batchStarted": "Sicherung gestartet. Sie läuft auf dem Server, du kannst diesen Tab schließen.",
   "containers.batchAlreadyRunning": "Es läuft bereits eine Sammelsicherung.",
 
-  // Post-Backup-Update-Prüfzeile (G4)
+  // Post-Backup-Update-Prüfzeile
   "containers.updateCheckLabel": "Update-Prüfung",
   "containers.updateCheckUpToDate": "aktuell",
   "containers.updateCheckUpdated": "aktualisiert",
@@ -6726,7 +6639,7 @@ export const de: Translations = {
   "offsite.prune.editedElsewhere": "Eingestellt auf der Seite des Speicherorts, unter Speicherorte.",
   "offsite.prune.budgetInfo": "Schlägt Alarm, sobald das Off-site-Repository über so viele Gigabyte wächst. Es löscht nie etwas, ist also das Sicherheitsnetz für eine Kopie, die niemand prunt.",
 
-  // Additional off-site targets (multi-off-site) — extra per-domain copies
+  // Additional off-site targets: extra copies per domain
   "offsite.targets.title": "Weitere Off-site-Speicherorte",
   "offsite.targets.hint": "Diesen Bereich an mehr als einen Off-site-Ort replizieren. Der primäre Speicherort oben wird eigens bearbeitet; die hier hinzugefügten sind zusätzliche Kopien.",
   "offsite.targets.scheduleNote": "Alle Speicherorte dieses Bereichs replizieren nach seinem Off-site-Zeitplan. Einen eigenen Zeitplan pro Speicherort gibt es nicht.",
@@ -7332,10 +7245,10 @@ export const de: Translations = {
   "drill.offsiteVerified": "Off-site verifiziert",
   "drill.restored": "{name}, Snapshot {snapshot}",
 
-  // Drill reason + check labels (#30)
+  // Drill reason and check labels
   "drill.failReasonPrefix": "Grund:",
 
-  // Off-site DR opt-out (#37)
+  // Off-site DR opt-out
   "settings.offsiteDrills": "Geplanter Off-site-DR-Test",
   "settings.offsiteDrillsHelp": "Stellt den vollständigen Off-site-Snapshot nach dem Test-Zeitplan wieder her, um die Wiederherstellung aus der Ferne zu beweisen. Dabei wird bei jedem Lauf die gesamte Sicherung erneut heruntergeladen, was bei kostenpflichtigen Clouds (zum Beispiel Backblaze B2) Egress-Kosten verursacht. Schalte ihn aus, um nur die kostenlose lokale Integritätsprüfung zu behalten und die Off-site-DR-Prüfung manuell auszuführen.",
 
@@ -7377,7 +7290,7 @@ export const de: Translations = {
   "backup.configOnly": "Nur Konfiguration: keine Datenordner (Definition für Wiederherstellung gesichert)",
   "backup.outsideHost": "Definition gesichert, aber die Daten liegen außerhalb von Host Data und wurden nicht gesichert",
 
-  // Per-container exclude patterns (#36)
+  // Per-container exclude patterns
   "excludes.title": "Ausschlussmuster",
   "excludes.hint": "Ein Muster pro Zeile. Ein Container-Pfad (z. B. /config/Library/.../Cache) wird gegen das gesicherte Volume abgeglichen; ein reiner Name wie .git passt in jeder Tiefe. Klammerlisten wie {a,b} werden nicht unterstützt; nutze je eine Zeile. Eine Zeile für einen Ordner außerhalb von Host Data schaltet die Warnung ab, dass er nicht gesichert wurde.",
   "excludes.placeholder": "/config/Library/Application Support/Plex Media Server/Cache\n/config/Library/Application Support/Plex Media Server/Metadata\n.git",
@@ -7391,10 +7304,11 @@ export const de: Translations = {
   "excludes.excludesEverything": "Diese Zeile würde alles ausschließen, BombVault ignoriert sie deshalb.",
   "excludes.excludesRoot": "Diese Zeile würde einen ganzen Sicherungsordner auslassen, BombVault ignoriert sie deshalb. Soll der Ordner nicht mitgesichert werden, wähl ihn unter „Sicherungsordner“ ab.",
   "excludes.excludesDataset": "Diese Zeile würde ein ganzes Dataset auslassen, BombVault ignoriert sie deshalb.",
-  // Exclude preview status (#38)
+  // Exclude preview status
   "excludes.willExclude": "wird von der Sicherung ausgeschlossen",
   "excludes.matchesAnywhere": "wird überall ausgeschlossen, wo es vorkommt",
-  // Ausschluss-Assistent — serverseitiger Junk/Groß-Ordner-Scan mit Ein-Klick-Ausschluss
+  // Ausschluss-Assistent: serverseitiger Scan nach Junk- und großen Ordnern,
+  // mit Ein-Klick-Ausschluss
   "excludes.assistTitle": "Ausschluss-Assistent",
   "excludes.assistHint": "Durchsucht die Sicherungsordner dieses Containers nach bekannten Cache-/Temp-/Log-Ordnern und ungewöhnlich großen Verzeichnissen, damit du sie ausschließen und die Sicherung verkleinern kannst.",
   "excludes.assistScan": "Nach Junk- und großen Ordnern suchen",
@@ -7493,7 +7407,7 @@ export const de: Translations = {
   "dashboard.statPausedJobs": "Pausierte Pläne",
   "dashboard.statErrors": "Fehler",
 
-  // Error detail panel (#126) — the modal opened from the dashboard error count
+  // Error detail panel, the window opened from the dashboard's error count
   "errorPanel.title": "Sicherungsfehler",
   "errorPanel.resolve": "Erledigt",
   "errorPanel.resolveAll": "Alle als erledigt markieren",
@@ -7699,7 +7613,7 @@ export const de: Translations = {
   "dashboard.forecastFreeUnknown": "Freier Platz unbekannt",
   "dashboard.forecastFreeUnknownInfo": "S3, B2 und REST-Server melden nicht, wie viel Platz noch frei ist, darum steht hier nur das Wachstum. Behalte das Kontingent beim Anbieter selbst im Blick.",
 
-  // Domain filters + dashboard duration (#39/#40/#41)
+  // Domain filters and dashboard duration
   "dashboard.duration": "Dauer",
   "filter.all": "Alle",
   "filter.scheduled": "Geplant",
@@ -7732,7 +7646,7 @@ export const de: Translations = {
   "cadence.fmtWeekly": "wöchentlich ({days}) um {time} Uhr",
   "cadence.fmtEveryN": "one=jeden Tag um {time} Uhr|other=jeden {n}. Tag um {time} Uhr",
   "cadence.serverClock": "{when} (Serverzeit, {zone})",
-  // Cron cadence mode (#107)
+  // Cron cadence mode
   "cadence.cron": "Cron",
   "cadence.cronExpr": "Ausdruck",
   "cadence.cronPlaceholder": "Minute Stunde Tag Monat Wochentag",
@@ -7769,13 +7683,12 @@ export const de: Translations = {
   "schedule.resume": "Zeitplan fortsetzen",
   "schedule.paused": "Zeitplan pausiert",
   "schedule.pausedHint": "Geplante Läufe und die {everything} lassen diesen Eintrag aus. „{backupNow}“ geht weiterhin.",
-  // Pro-Element-Zeitpläne (#121)
 
   // Auth / Login
   "auth.loginTitle": "BombVault",
   "auth.signIn": "Anmelden",
 
-  // Settings — Security card
+  // Settings: Security card
   "auth.setPassword": "Passwort setzen",
   "auth.loginDisable": "Anmeldung abschalten",
   "auth.logout": "Abmelden",
@@ -7816,7 +7729,7 @@ export const de: Translations = {
   "common.confirm": "Bestätigen",
   "common.cancel": "Abbrechen",
 
-  // Fehler-Rückfalltexte — siehe den englischen Block für die Herkunft.
+  // Fehler-Rückfalltexte, erklärt im englischen Block.
   "common.actionFailed": "Aktion fehlgeschlagen",
   "common.deleteFailed": "Löschen fehlgeschlagen",
   "common.edit": "Bearbeiten",
@@ -7853,7 +7766,8 @@ export const de: Translations = {
   "flash.pluginRestoreConfirm": "{name} aus dieser Sicherung in den Flash schreiben? Dateien gleichen Namens werden ersetzt, alles andere bleibt.",
   "flash.pluginRestoreBackupFirst": "BombVault sichert vorher den Flash. Klappt das nicht, wird nichts geschrieben.",
   "flash.pluginRestored": "{name} liegt wieder auf dem Flash. Unraid installiert es beim nächsten Start oder sofort unter Plugins, Install Plugin mit /boot/config/plugins/{name}.plg.",
-  // Geplanter Flash-ZIP-Export (#28): ein einfaches .zip, das nach jedem Flash-Backup in einen Ordner geschrieben wird.
+  // Geplanter Flash-ZIP-Export: ein einfaches .zip, das nach jedem Flash-Backup
+  // in einen Ordner geschrieben wird.
   "flash.zipExport.title": "Flash-ZIP-Export",
   "flash.zipExport.hint": "Nach jeder Flash-Sicherung den Snapshot zusätzlich als einfaches .zip in einen Ordner schreiben, bereit für Off-Server-Sync (Syncthing, rclone, ein Cloud-Laufwerk).",
   "flash.zipExport.enable": "Nach jeder Flash-Sicherung ein ZIP exportieren",
@@ -7877,8 +7791,7 @@ export const de: Translations = {
   "export.encrypt.recipientsPlaceholder": "age1qz...\nssh-ed25519 AAAA...",
   "export.encrypt.recipientsRequired": "Füge mindestens einen age-Empfänger hinzu, sonst schlägt der verschlüsselte Export fehl.",
 
-  // Config-Selbstbackup (BombVaults eigene Einstellungen). Minimaler en/de-Satz
-  // für Task 12; die vollständige 24-Sprachen-Übersetzung folgt in Task 14.
+  // Config-Selbstbackup (BombVaults eigene Einstellungen)
   "config.settingsTitle": "Einstellungen der Selbstsicherung",
   "config.settingsHint": "Schützt BombVaults eigene Konfiguration (die Einstellungsdatenbank, Off-site-Zugangsdaten und SSH-Schlüssel), damit eine frische Installation sich selbst wiederherstellt und genau dort weitermacht, wo sie aufgehört hat.",
   "config.enabled": "BombVaults Einstellungen sichern",
@@ -8408,7 +8321,7 @@ export const de: Translations = {
   "receiver.nameRequired": "Namen eingeben.",
   "receiver.repoRequired": "Repository-Speicherort eingeben.",
   "receiver.saveError": "Das empfangene Repository konnte nicht gespeichert werden.",
-  // Holen (#227)
+  // Holen
   "pull.name": "Name",
   "pull.title": "Holen",
   "pull.addSource": "Quelle hinzufügen",
@@ -8537,8 +8450,7 @@ export const de: Translations = {
   "vm.ssh.copyCmd": "Befehl kopieren",
 
   // Guided Recovery tab (disaster-recovery walkthrough)
-  // Schritt 1 — Verbindungs-/APP_KEY-Lesbarkeitsprüfung
-  // Schritt 2 — zuerst BombVaults eigene Einstellungen wiederherstellen (optional)
+  // Zuerst BombVaults eigene Einstellungen wiederherstellen (optional)
   "recovery.stepConfig": "BombVaults eigene Einstellungen wiederherstellen",
   "recovery.configSourceLabel": "Wo liegt die Einstellungs-Sicherung?",
   "recovery.configLocalPath": "Lokaler Pfad",
@@ -8548,26 +8460,26 @@ export const de: Translations = {
   "recovery.configReloadWhenBack": "BombVault braucht länger als erwartet, um zurückzukommen. Lade diese Seite neu, sobald es wieder läuft, um deine wiederhergestellten Einstellungen zu laden.",
   "recovery.configReload": "Jetzt neu laden",
   "recovery.configSkip": "Überspringen: ich habe keine Selbstsicherung",
-  // Schritt 3 — Backups anhängen
+  // Backups anhängen
   "recovery.cloudCreds": "Cloud-Zugangsdaten (optional)",
   "recovery.cloudCredsHint": "Nur nötig, wenn ein Speicherort für Sicherungen auf S3, einen restic-REST-Server oder ein rclone-Remote zeigt. Für einen lokalen Pfad oder eine eingebundene Freigabe brauchst du hier nichts.",
   "recovery.credsSaveHint": "Jede Karte speichert ihre Off-site-Zugangsdaten mit ihrem eigenen Speichern-Knopf.",
-  // Verschlüsselungsmodus — ERKANNT, nicht behauptet. Die Repositories sagen
+  // Verschlüsselungsmodus: erkannt, nicht behauptet. Die Repositories sagen
   // selbst, ob sie das aus dem APP_KEY abgeleitete Passwort brauchen. Der
-  // Normalfall (vorhandenes Repo anhängen) fragt dich also nichts mehr; nur die
-  // wirklich unentscheidbaren Fälle zeigen den Schalter noch.
+  // Normalfall (vorhandenes Repo anhängen) fragt also nichts, nur die wirklich
+  // unentscheidbaren Fälle zeigen den Schalter.
   "recovery.encEncrypted": "Erkannt: Deine Sicherungen sind verschlüsselt. BombVault nutzt das aus deinem APP_KEY abgeleitete Passwort.",
   "recovery.encPlain": "Erkannt: Deine Sicherungen haben kein Passwort.",
-  // Schritt 3 — alles entdecken
+  // Alles entdecken
   "recovery.foundCounts": "{c} Container und {v} VMs gefunden.",
   "recovery.foundNone": "Noch nichts gefunden. Prüfe Verbindung und Anhang oben. Falls du hier Sicherungen erwartest, stelle sicher, dass dein APP_KEY zu diesen Sicherungen passt.",
-  // Schritt 4 — prüfen & alle wiederherstellen (gestoppt lassen)
+  // Prüfen und alle wiederherstellen (gestoppt lassen)
   "recovery.vmSshNote": "Für die VM-Wiederherstellung wird die libvirt-SSH-Verbindung benötigt. Richte sie unter Einstellungen, Anbindungen, Host-SSH ein.",
-  // Schritt 5 — Recovery-Kit (Sicherheitsnetz fürs nächste Mal)
+  // Recovery-Kit (Sicherheitsnetz fürs nächste Mal)
   "recovery.step5": "Dein Recovery-Kit",
   "recovery.kitDownload": "Recovery-Kit herunterladen",
 
-  // Einstellungen — Bereichs-Tabs + Zeitplan-Überschriften + Untertitel (v5-Redesign)
+  // Einstellungen: Bereichs-Tabs, Zeitplan-Überschriften und Untertitel
   "settings.tab.general": "Allgemein",
   "settings.tab.look": "Aussehen",
   "settings.tab.storage": "Speicher",
@@ -8605,10 +8517,12 @@ export const de: Translations = {
   // Filter-Auslöser (v5-Redesign)
   "filter.button": "Filter",
 
-  // Einstellungen — Wochenbericht-Karte, Backup-Engine-Cache, Alle-Sitzungen-Abmeldung
+  // Einstellungen: Wochenbericht-Karte, Backup-Engine-Cache,
+  // Alle-Sitzungen-Abmeldung
   "settings.digestHint": "Eine Zusammenfassung pro Woche: Anzahl der Läufe, neue Sicherungsdaten, Off-site-Aktualität und die wichtigsten Fehler, gesendet über die oben eingerichteten Benachrichtigungskanäle.",
   "settings.digestToggle": "Wochenbericht",
-  // Einstellungen — Nachholen verpasster Zeitpläne (Zeitpläne-Tab) + Wächter für überfällige Backups (Benachrichtigungen-Tab)
+  // Einstellungen: Nachholen verpasster Zeitpläne (Zeitpläne-Tab) und Wächter
+  // für überfällige Backups (Benachrichtigungen-Tab)
   "settings.catchUpMissed": "Verpasste Sicherungen nach dem Start nachholen",
   "settings.catchUpMissedHint": "War der Server aus, als ein Zeitplan fällig war, wird diese Sicherung etwa zwei Minuten nach dem Start von BombVault nachgeholt.",
   "settings.watchdogHint": "Prüft einmal täglich, ob eine aktivierte Sicherung überfällig ist (älter als das Doppelte ihres Zeitplans), und sendet pro Vorfall eine Benachrichtigung über die oben eingerichteten Kanäle.",
@@ -8620,14 +8534,14 @@ export const de: Translations = {
   "settings.cacheHint": "Für die Sicherungen hält restic unter /config einen Cache mit Repository-Daten, damit inkrementelle und Off-site-Läufe schnell bleiben. Wächst er über dieses Limit, werden nach geplanten Läufen die am längsten ungenutzten Repository-Caches entfernt.",
   "settings.cacheLimitLabel": "Cache-Größenlimit (MB, 0 = unbegrenzt)",
 
-  // Neu-Dialog (#48) — einmalig bei einer neuen laufenden Version
+  // Neu-Dialog, einmalig bei einer neuen laufenden Version
   "whatsnew.loading": "Lade Release-Notes…",
   "whatsnew.loadFailed": "Release-Notes konnten hier nicht geladen werden. Auf GitHub öffnen.",
   "whatsnew.retry": "Erneut versuchen",
   "whatsnew.viewOnGitHub": "Vollständige Release-Notes auf GitHub",
 
-  // Ordner-Domäne (Ordner-Set-Backups, #62) — der Ordner-Tab (Keys behalten
-  // die historischen files.*-Namen; nur die angezeigten Werte heißen "Ordner")
+  // Ordner-Domäne (Ordner-Set-Backups), der Ordner-Tab. Die Keys heißen
+  // technisch files.*, nur die angezeigten Werte heißen "Ordner".
   "nav.files": "Ordner",
   "files.addSet": "Ordner-Set hinzufügen",
   "files.editSet": "Ordner-Set bearbeiten",
@@ -8918,17 +8832,16 @@ export const de: Translations = {
   "files.backupAll": "Alle jetzt sichern",
   "files.cancel": "Abbrechen",
   "files.addPresetHint": "Ein vorsichtiger Ausgangspunkt für die Konfiguration auf Host-Ebene außerhalb deiner Container, kein Anspruch auf Vollständigkeit. Ordner vor dem Speichern prüfen.",
-  // Phase 4 (INTEG-02): Auswahlbaum der Files-Seite (de-Übersetzungen der
-  // en-Quelle oben). Bewusst NICHT die Container-Wortwahl von folders.*:
-  // Der files-Domain hat keine automatische Erkennung als Rückfallebene,
-  // deshalb orientiert die Ablehnung an „Set entfernen" statt an einem Reset.
+  // Auswahlbaum der Files-Seite. Anders als bei folders.* gibt es hier keine
+  // automatische Erkennung als Rückfallebene, deshalb nennt die Ablehnung das
+  // Entfernen des Sets statt eines Resets.
   "files.foldersToggle": "Ordner auswählen",
   "files.foldersHint":
     "Kreuze die Ordner an, die dieses Set abdecken soll. Wähle ein Unterverzeichnis ab, um es wegzulassen; die Zahl zeigt, wie viele Pfade die nächste Sicherung an restic übergibt.",
   "files.emptySelectionBlocked":
     "Ein Set braucht mindestens einen Ordner, deshalb kann der letzte Haken nicht entfernt werden. Nutze Aus der Liste entfernen, wenn du dieses Set nicht mehr brauchst.",
   "files.pathChangeHint": "Wenn du den Ordner änderst, wird die angekreuzte Unterordner-Auswahl gelöscht.",
-  // Files domain integration — Settings, Dashboard, Recovery (#62 task 7)
+  // Files domain integration: Settings, Dashboard, Recovery
   "settings.filesEnabled": "Ordner",
   "settings.filesEnabledHint": "Beliebige Ordner unter deinen Mounts als Ordner-Sets sichern, unabhängig von den anderen Bereichen.",
   "settings.filesPath": "Ordner-Pfad",
@@ -9473,7 +9386,8 @@ export const de: Translations = {
   "zfs.receive.revokeText": "{peer} kann dann nichts mehr hierher schicken. Was schon angekommen ist, bleibt auf diesem Server.",
   "zfs.receive.revokeConfirm": "Entziehen",
   "zfs.receive.revoked": "Freigabe entzogen",
-  // Restore from another BombVault repo — Recovery page (#61 task 11)
+  // Recovery page: importing Appdata.Backup archives and restoring from
+  // another BombVault repository
   "recovery.abTitle": "Aus dem Appdata.Backup-Plugin übernehmen",
   "recovery.abIntro": "Macht aus den Archiven, die das Appdata.Backup-Plugin geschrieben hat, Wiederherstellungspunkte der passenden Container, jeweils mit dem Datum, an dem das Plugin sie erstellt hat. Die Archive werden nur gelesen, nie geändert oder gelöscht. Jedes wird neben dem Repository entpackt, gesichert und die entpackte Kopie wieder entfernt, dort muss also Platz für das größte Archiv sein.",
   "recovery.abFolder": "Sicherungsordner des Plugins",
@@ -9537,7 +9451,7 @@ export const de: Translations = {
   "recovery.foreignVMDestHint": "Wohin die Datenträger der VM geschrieben werden. Die Abbilder landen in <destination>/<vm-name>/. Wähle daher einen Ordner auf einem echten eingebundenen Pool, nicht auf der RAM-Disk. Eine fremde VM wird gestoppt wiederhergestellt, starte sie also selbst, sobald du sie geprüft hast.",
   "recovery.foreignNoDefinition": "Diese Kopie hat keine Definition von {name}, deshalb kann BombVault es von hier aus nicht neu anlegen, seine Dateien aber in einen Ordner zurückspielen. Zum Neuanlegen spielst du im Notfall-Assistenten die Einstellungs-Sicherung des alten Servers zurück, die die Definitionen enthält, und stellst {name} dann dort wieder her.",
 
-  // Dashboard activity log (Task 4)
+  // Dashboard activity log
   "activityLog.title": "Aktivitätsprotokoll",
   "activityLog.filterPlaceholder": "Filtern… (z. B. plex, fehlgeschlagen, off-site)",
   "activityLog.filterAllDomains": "Alle Bereiche",
@@ -10009,7 +9923,7 @@ export const de: Translations = {
   "settingsIO.group.streaming": "Streaming zuerst",
   "settingsIO.group.idle": "Ruhe vor der Sicherung",
 
-  // Backup order (#119)
+  // Backup order
   "backupOrder.moveUp": "Nach oben",
   "backupOrder.moveDown": "Nach unten",
   "backupOrder.saved": "Reihenfolge gespeichert",
@@ -10018,14 +9932,14 @@ export const de: Translations = {
   "vmBackupOrder.empty": "Noch keine geplanten VMs zum Sortieren",
   "backupOrder.reset": "Reihenfolge löschen",
 
-  // Health-gated restart (#119)
+  // Health-gated restart
   "settings.restartHealthTitle": "Neustart nach der Sicherung",
   "settings.restartHealthWait": "Vor dem Start des nächsten warten, bis Abhängigkeiten gesund sind",
   "settings.restartHealthWaitHint": "Wenn „Andere Container stoppen“ Container anhält, werden sie nach der Sicherung (und nach einem etwaigen Update) in Abhängigkeitsreihenfolge neu gestartet. Ist das an, muss jeder Container als gesund oder laufend melden, bevor die von ihm abhängigen starten.",
   "settings.restartHealthTimeoutLabel": "Gesundheits-Timeout pro Container (Sekunden)",
   "settings.restartHealthTimeoutHint": "Wie lange auf einen Container gewartet wird, bis er gesund ist, bevor seine Abhängigen trotzdem starten. Bereich 5 bis 3600.",
 
-  // Reconcile Unraid update status (#116)
+  // Reconcile Unraid update status
   "settings.reconcileUnraidStatus": "Unraids Update-Status nach dem Aktualisieren eines Containers auffrischen",
   "settings.reconcileUnraidStatusHint": "Unraids Update-Banner zurücksetzen, nachdem BombVault im Update-Schritt nach der Sicherung einen Container aktualisiert hat.",
 
@@ -11999,15 +11913,13 @@ export const de: Translations = {
   "signin.tile.via.token": "API-Token",
 };
 
-// ---------------------------------------------------------------------------
-// Locale registry — 42 languages, all fully translated (en is the source of
-// truth; every other table is checked against it by i18n.parity.test.ts).
-// ---------------------------------------------------------------------------
+// Locale registry: 42 languages. en is the source of truth, and
+// i18n.parity.test.ts checks every other table against it.
 
 export interface Language {
   /** BCP-47 language code used as the locale key. */
   code: string;
-  /** Endonym — the language's own name, shown in the picker. */
+  /** The language's own name for itself, shown in the picker. */
   label: string;
   /** ISO 3166-1 alpha-2 region code used by flag-icons (fi fi-XX). */
   flag: string;
@@ -12075,20 +11987,14 @@ const STORAGE_KEY = "bv-lang";
 export const isRtl = (code: string): boolean =>
   LANGUAGES.find((l) => l.code === code)?.rtl ?? false;
 
-// Translated locales. en + de live inline above; the other 40 are imported from
-// ./locales/<code>.ts (each typed as Translations, so a missing/renamed key
-// fails the build). Any locale still absent from this map falls back to English.
-// en + de are the complete source of truth; the other 40 are Partial and fall
-// back to en at runtime for any missing key (see the t() lookup).
-// (exported so the locale-parity test can iterate the full registry)
-// `locales` used to hold all 42 tables at once. It now holds only the two
-// that are always present ([344]): `en` as the fallback and `de` as the
-// other inline source of truth. Everything else arrives through
-// loadLocale() and lands in `loaded` above.
+// `locales` holds only the two tables that are always resident: `en` as the
+// fallback and `de` as the other inline source of truth. The other 40 are
+// Partial, arrive through loadLocale() and land in `loaded` above, and t()
+// falls back to en for any key they lack.
 //
-// The parity, orphan and quality tests still need every table at once, and
-// they build it themselves with an eager glob in localesForTests.ts - a file
-// no application code imports, so nothing it pulls in reaches the bundle.
+// The parity, orphan and quality tests need every table at once and build it
+// with an eager glob in localesForTests.ts, a file no application code
+// imports, so nothing it pulls in reaches the bundle.
 export const locales: Record<string, Partial<Translations>> = { en, de };
 
 /** Resolve a raw locale code to one offered in the switcher (else the default). */
@@ -12110,10 +12016,6 @@ export function applyStoredLanguage(): void {
   document.documentElement.setAttribute("lang", code);
   if (isRtl(code)) document.documentElement.setAttribute("dir", "rtl");
 }
-
-// ---------------------------------------------------------------------------
-// React Context
-// ---------------------------------------------------------------------------
 
 export interface I18nContextValue {
   lang: string;
@@ -12190,9 +12092,9 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   if (typeof document !== "undefined" && document.documentElement.lang !== lang) {
     document.documentElement.setAttribute("lang", lang);
   }
-  // The table actually in use. It starts at whatever is already resident -
-  // `en` and `de` are inline - so a German or English reader never waits, and
-  // every other language fills in when its chunk lands ([344]).
+  // The table in use. It starts at whatever is already resident (`en` and
+  // `de` are inline), so a German or English reader never waits, and every
+  // other language fills in when its chunk lands.
   const [table, setTable] = useState<Partial<Translations>>(() => locales[storedCode()] ?? en);
 
   useEffect(() => {
@@ -12202,8 +12104,8 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     }
     let current = true;
     // `current` rather than an AbortController: two quick switches would
-    // otherwise race, and the LAST one has to win regardless of which chunk
-    // happens to arrive first.
+    // otherwise race, and the last one has to win whichever chunk arrives
+    // first.
     void loadLocale(lang).then((t) => {
       if (current) setTable(t);
     });
@@ -12212,9 +12114,9 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     };
   }, [lang]);
 
-  // Switch the running tree to a language. Everything setLanguage does EXCEPT
-  // writing it down, because this same path also runs when the language is
-  // adopted FROM the server, where writing it back would echo it straight
+  // Switch the running tree to a language. It does everything setLanguage
+  // does except writing it down, because this path also runs when the language
+  // is adopted from the server, where writing it back would echo it straight
   // home again.
   const adopt = useCallback((code: string) => {
     const offered = OFFERED_LANGUAGES.map((l) => l.code);
@@ -12237,10 +12139,10 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     [adopt]
   );
 
-  // `lang` was read once, at mount. When this browser adopts the server's look
-  // afterwards the stored code changes with nobody watching, and the tree would
-  // stay in the language it booted in — English, on a browser whose data was
-  // just cleared, which is half of what #191 looked like.
+  // `lang` is read once, at mount. When this browser adopts the server's look
+  // afterwards, the stored code changes with nobody watching, and the tree
+  // would stay in the language it booted in: English, on a browser whose data
+  // was just cleared.
   useEffect(() => {
     const onAdopted = () => adopt(storedCode());
     window.addEventListener(ADOPTED_EVENT, onAdopted);
@@ -12264,18 +12166,14 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 }
 
 /**
- * useT() — reads from the shared I18nContext.
- * Must be called inside <I18nProvider>. Any setLanguage call re-renders the whole tree.
+ * useT reads the shared I18nContext, so it is called inside <I18nProvider>.
+ * A setLanguage call re-renders the whole tree.
  */
 export function useT(): I18nContextValue {
   return useContext(I18nContext);
 }
 
-// ---------------------------------------------------------------------------
-// stateLabel — maps a raw Docker / libvirt state string to a translated label.
-// Normalises the raw value (lowercase, spaces→"", dashes→"") then looks up
-// the matching state.* key.  Falls back to the raw string for unknown states.
-// ---------------------------------------------------------------------------
+// stateLabel maps a raw Docker or libvirt state string to a translated label.
 
 const STATE_KEY_MAP: Record<string, TranslationKey> = {
   created:      "state.created",
