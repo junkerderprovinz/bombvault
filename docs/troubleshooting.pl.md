@@ -83,7 +83,7 @@ Ustaw **Limit pamięci na kopię zapasową (MiB, 0 = brak)** w karcie **Wydajno�
 
 Zanim cokolwiek zostanie zatrzymane lub usunięte, przywracanie uruchamia kontrolę konfliktów przed startem: weryfikuje, czy statyczny IP kontenera oraz opublikowane porty hosta są wolne. Jeśli inny kontener już jeden z nich zajmuje, przerywa działanie z czytelnym, praktycznym komunikatem zamiast pozostawiać niedokończone przywracanie. Zwolnij konfliktujący port lub IP, a następnie ponów.
 
-Jeśli sieć kontenera nie istnieje, na przykład dlatego, że usunięto jego aplikację TrueNAS, kontrola przed przywracaniem podaje tę sieć, a przywracanie odmawia, zanim cokolwiek zmieni. Zainstaluj aplikację ponownie w TrueNAS pod tą samą nazwą, co tworzy sieć na nowo, a potem przywróć jej dane.
+Jeśli sieć kontenera nie istnieje, sieć bridge, którą kopia zapisała, na przykład sieć projektu Compose albo aplikacji TrueNAS, wraca z przywracaniem taka, jaka była. Przy każdej innej brakującej sieci kontrola przed przywracaniem podaje tę sieć, a przywracanie odmawia, zanim cokolwiek zmieni. Skonfiguruj ponownie sieć macvlan lub ipvlan w ustawieniach Dockera w Unraid albo w ustawieniach sieci w TrueNAS, a potem przywróć. Kopia zrobiona starszym BombVaultem nie zapisała sieci: przy usuniętej aplikacji TrueNAS zainstaluj aplikację ponownie w TrueNAS pod tą samą nazwą, co tworzy sieć na nowo, a potem przywróć jej dane.
 
 ## Jawny eksport zawiódł zamiast zapisać plik {#a-plain-export-failed-instead-of-writing-a-file}
 

@@ -53,7 +53,11 @@ func (s *Service) RecoverInterruptedRestores(ctx context.Context) {
 			s.forgetRestoreRemoval(m.Name)
 			continue
 		}
-		if err := s.docker.CreateAndStart(ctx, in, m.Update); err != nil {
+		err := backup.CreateNetworks(ctx, s.docker, in)
+		if err == nil {
+			err = s.docker.CreateAndStart(ctx, in, m.Update)
+		}
+		if err != nil {
 			log.Printf("api: %q, removed by an interrupted restore, could not be created again: %v", m.Name, err) //nolint:gosec // G706: %q-quoted
 			failed = append(failed, m.Name)
 			s.forgetRestoreRemoval(m.Name)

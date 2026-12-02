@@ -611,7 +611,7 @@ Mangler auto-sikkerhedskopien også, åbner trinnet på **Spring over: jeg har i
 
 Hver kilde, denne server har hentet fra, har sin egen linje **Hentet fra** under **Andre kilder** på siden Gendannelse. En hentet kopi er låst med denne servers egen nøgle, ikke kildens, så der bliver ikke spurgt om noget: kildens nøgle åbner den ikke. Mappesæt og ZFS-datasæt går til en mappe, du vælger. Containere og VM'er kommer tilbage som almindelige filer i en mappe, fordi en hentning bærer snapshots med og ikke definitionerne. For at genskabe dem bruger du kildens gendannelseskit og auto-sikkerhedskopi i nødguiden.
 
-En container, hvis netværk ikke findes på denne server, for eksempel et Unraid-`br0`-netværk på en almindelig Docker-vært, viser en netværksvælger under sin række. BombVault opretter den på det netværk, du vælger, sammen med dens andre netværk. Den faste IP- og MAC-adresse hørte til det gamle netværk og falder væk, så det nye netværk tildeler dem.
+En container, hvis netværk ikke findes på denne server, for eksempel et Unraid-`br0`-netværk på en almindelig Docker-vært, viser en netværksvælger under sin række. BombVault opretter den på det netværk, du vælger, sammen med dens andre netværk. Den faste IP- og MAC-adresse hørte til det gamle netværk og falder væk, så det nye netværk tildeler dem. Et bridge-netværk, som sikkerhedskopien har registreret, for eksempel et Compose-projekts netværk, behøver ingen vælger: gendannelsen opretter det, som det var.
 
 ## Nøgleholder {#key-keeper}
 

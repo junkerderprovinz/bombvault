@@ -645,8 +645,8 @@ func TestCheckRestoreBringsAGoneContainerBackBesideAStoppedOne(t *testing.T) {
 }
 
 // backedUpOnGoneNetwork puts plex's saved definition on ix-plex_default, a
-// network this host lacks.
-func backedUpOnGoneNetwork(t *testing.T, f *checkFixture) {
+// network this host lacks, which the backup recorded as specs say.
+func backedUpOnGoneNetwork(t *testing.T, f *checkFixture, specs ...model.NetworkSpec) {
 	t.Helper()
 	tg, err := f.svc.store.GetTargetByContainer("plex")
 	if err != nil {
@@ -657,6 +657,7 @@ func backedUpOnGoneNetwork(t *testing.T, f *checkFixture) {
 		t.Fatal(err)
 	}
 	def.Inspect.HostConfig.NetworkMode = "ix-plex_default"
+	def.Inspect.NetworkSpecs = specs
 	raw, err := json.Marshal(def)
 	if err != nil {
 		t.Fatal(err)
@@ -686,6 +687,24 @@ func TestCheckRestoreFlagsANetworkTheRestoreWouldRefuse(t *testing.T) {
 	if res := f.check(t, RestoreCheckRequest{Kind: checkContainer, Name: "plex", SnapshotID: "aaaa1111"}); !res.Ready {
 		t.Fatalf("checks = %+v, want ready once the network exists", res.Checks)
 	}
+}
+
+func TestCheckRestorePlansABridgeNetworkTheRestoreCreates(t *testing.T) {
+	f := newCheckFixture(t)
+	backedUpOnGoneNetwork(t, f, model.NetworkSpec{Name: "ix-plex_default", Driver: "bridge"})
+
+	res := f.check(t, RestoreCheckRequest{Kind: checkContainer, Name: "plex", SnapshotID: "aaaa1111"})
+
+	if !res.Ready || res.Plan == nil || !slices.Equal(res.Plan.Networks, []string{"ix-plex_default"}) {
+		t.Fatalf("ready = %v, checks = %+v, plan = %+v, want ready with ix-plex_default planned", res.Ready, res.Checks, res.Plan)
+	}
+}
+
+func TestCheckRestoreStillFlagsAMacvlanNetworkTheHostLacks(t *testing.T) {
+	f := newCheckFixture(t)
+	backedUpOnGoneNetwork(t, f, model.NetworkSpec{Name: "ix-plex_default", Driver: "macvlan"})
+
+	assertNetworkGone(t, f.check(t, RestoreCheckRequest{Kind: checkContainer, Name: "plex", SnapshotID: "aaaa1111"}))
 }
 
 func TestCheckRestoreReportsUnreadableNetworksOnTheNetworkLine(t *testing.T) {

@@ -611,7 +611,7 @@ Geri yükleme sayfasında **Diğer kaynaklar** altındaki **Eski bir yedek klas�
 
 Bu sunucunun çektiği her kaynağın, Geri yükleme sayfasında **Diğer kaynaklar** altında kendi **… kaynağından alındı** satırı vardır. Çekilen bir kopya kaynağın anahtarıyla değil, bu sunucunun kendi anahtarıyla kilitlidir, bu yüzden hiçbir şey sorulmaz: kaynağın anahtarı onu açmaz. Klasör kümeleri ve ZFS veri kümeleri seçtiğin bir klasöre gider. Konteynerler ve VM'ler bir klasöre düz dosyalar olarak geri gelir, çünkü bir çekme anlık görüntüleri taşır, tanımları değil. Onları yeniden oluşturmak için Acil durum sihirbazında kaynağın kurtarma kitini ve öz yedeğini kullan.
 
-Ağı bu sunucuda olmayan bir konteyner, örneğin düz bir Docker ana makinesinde bir Unraid `br0` ağı, satırının altında bir ağ seçici gösterir. BombVault onu seçtiğin ağda, diğer ağlarıyla birlikte oluşturur. Sabit IP ve MAC adresi eski ağa aitti ve bırakılır, yani yeni ağ onları atar.
+Ağı bu sunucuda olmayan bir konteyner, örneğin düz bir Docker ana makinesinde bir Unraid `br0` ağı, satırının altında bir ağ seçici gösterir. BombVault onu seçtiğin ağda, diğer ağlarıyla birlikte oluşturur. Sabit IP ve MAC adresi eski ağa aitti ve bırakılır, yani yeni ağ onları atar. Yedeğin kaydettiği bir bridge ağı, örneğin bir Compose projesinin ağı, seçici gerektirmez: geri yükleme onu eskisi gibi oluşturur.
 
 ## Anahtar bekçisi {#key-keeper}
 

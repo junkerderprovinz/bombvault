@@ -262,6 +262,11 @@ function PlanView({ plan, t }: { plan: RestorePlan; t: T }) {
         </div>
       )}
       {plan.missing && <p className="text-sm text-stone-text">{t("restoreCheck.def.missing")}</p>}
+      {plan.networks?.map((name) => (
+        <p key={name} className="text-sm text-stone-text wrap-break-word">
+          {t("restoreCheck.plan.network").replace("{name}", name)}
+        </p>
+      ))}
       {plan.definition.length > 0 && (
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-2">

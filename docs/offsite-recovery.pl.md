@@ -611,7 +611,7 @@ Jeśli brakuje też autokopii, krok otwiera się na **Pomiń, nie mam autokopii*
 
 Każde źródło, z którego ten serwer pobierał, ma własny wiersz **Pobrano z** w **Inne źródła** na stronie Przywracanie. Pobrana kopia jest zamknięta własnym kluczem tego serwera, nie kluczem źródła, więc o nic się nie pyta: klucz źródła jej nie otwiera. Zestawy folderów i zbiory danych ZFS trafiają do wybranego folderu. Kontenery i maszyny wirtualne wracają jako zwykłe pliki w folderze, bo pobieranie przenosi migawki, a nie definicje. Aby je odtworzyć, użyj zestawu odzyskiwania i autokopii źródła w Kreatorze awaryjnym.
 
-Kontener, którego sieć nie istnieje na tym serwerze, jak sieć `br0` z Unraid na zwykłym hoście Docker, pokazuje pod swoim wierszem wybór sieci. BombVault tworzy go w wybranej sieci, razem z jego pozostałymi sieciami. Stały IP i adres MAC należały do starej sieci i są odrzucane, więc nowa sieć przydziela je sama.
+Kontener, którego sieć nie istnieje na tym serwerze, jak sieć `br0` z Unraid na zwykłym hoście Docker, pokazuje pod swoim wierszem wybór sieci. BombVault tworzy go w wybranej sieci, razem z jego pozostałymi sieciami. Stały IP i adres MAC należały do starej sieci i są odrzucane, więc nowa sieć przydziela je sama. Sieć bridge, którą kopia zapisała, na przykład sieć projektu Compose, nie potrzebuje wyboru: przywracanie tworzy ją taką, jaka była.
 
 ## Przechowawca klucza {#key-keeper}
 

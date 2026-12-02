@@ -83,7 +83,7 @@ Define **Límite de memoria por copia (MiB, 0 = ninguno)** en la tarjeta **Rendi
 
 Antes de detener o eliminar nada, la restauración ejecuta una comprobación previa de conflictos: verifica que la IP estática del contenedor y los puertos del host publicados estén libres. Si otro contenedor ya tiene alguno, aborta con un mensaje claro y útil en lugar de dejar una restauración a medias. Libera el puerto o la IP en conflicto y vuelve a intentarlo.
 
-Si la red del contenedor no existe, por ejemplo porque se eliminó su app de TrueNAS, la comprobación de la restauración nombra la red y la restauración se niega antes de cambiar nada. Reinstala la app en TrueNAS con el mismo nombre, lo que vuelve a crear la red, y luego restaura sus datos.
+Si la red del contenedor no existe, una red bridge que la copia registró, como la red de un proyecto de Compose o de una app de TrueNAS, vuelve con la restauración tal como era. Con cualquier otra red que falte, la comprobación de la restauración nombra la red y la restauración se niega antes de cambiar nada. Vuelve a configurar una red macvlan o ipvlan en los ajustes de Docker de Unraid o en los ajustes de red de TrueNAS y luego restaura. Una copia hecha con un BombVault más antiguo no registró la red: para una app de TrueNAS eliminada, reinstala la app en TrueNAS con el mismo nombre, lo que vuelve a crear la red, y luego restaura sus datos.
 
 ## Una exportación sin formato falló en lugar de escribir un archivo {#a-plain-export-failed-instead-of-writing-a-file}
 

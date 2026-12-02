@@ -611,7 +611,7 @@ Pokud chybí i autozáloha, krok se otevře na **Přeskočit: nemám autozálohu
 
 Každý zdroj, ze kterého tento server stahoval, má vlastní řádek **Staženo z** pod **Další zdroje** na stránce Obnova. Stažená kopie je zamčená vlastním klíčem tohoto serveru, ne klíčem zdroje, takže se na nic neptá: klíč zdroje ji neotevře. Sady složek a datové sady ZFS jdou do složky, kterou vybereš. Kontejnery a VM se vrátí jako obyčejné soubory ve složce, protože stažení nese snapshoty, a ne definice. Chceš-li je znovu vytvořit, použij v Nouzovém průvodci sadu pro obnovu a autozálohu zdroje.
 
-Kontejner, jehož síť na tomto serveru neexistuje, například síť `br0` z Unraidu na obyčejném hostiteli Dockeru, ukáže pod svým řádkem výběr sítě. BombVault ho vytvoří na síti, kterou vybereš, spolu s jeho ostatními sítěmi. Pevná IP a adresa MAC patřily staré síti a zahodí se, takže je nová síť přidělí sama.
+Kontejner, jehož síť na tomto serveru neexistuje, například síť `br0` z Unraidu na obyčejném hostiteli Dockeru, ukáže pod svým řádkem výběr sítě. BombVault ho vytvoří na síti, kterou vybereš, spolu s jeho ostatními sítěmi. Pevná IP a adresa MAC patřily staré síti a zahodí se, takže je nová síť přidělí sama. Síť typu bridge, kterou záloha zaznamenala, například síť projektu Compose, žádný výběr nepotřebuje: obnova ji vytvoří tak, jak byla.
 
 ## Strážce klíče {#key-keeper}
 

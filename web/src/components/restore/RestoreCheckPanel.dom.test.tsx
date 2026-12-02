@@ -63,6 +63,12 @@ describe("what a restore leaves as it is", () => {
     expect(screen.getByText(en["restoreCheck.plan.dumpOnly"])).toBeTruthy();
   });
 
+  it("names each network the restore creates", () => {
+    show({ ok: true, ready: true, checks, plan: { ...plan, networks: ["proxy", "immich_default"] } });
+    expect(screen.getByText("This server has no network proxy, so the restore creates it as it was.")).toBeTruthy();
+    expect(screen.getByText("This server has no network immich_default, so the restore creates it as it was.")).toBeTruthy();
+  });
+
   it("says neither when there is nothing to say", () => {
     show({ ok: true, ready: true, checks, plan });
     expect(screen.queryByText(en["restoreCheck.plan.leftOut"])).toBeNull();

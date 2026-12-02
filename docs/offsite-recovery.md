@@ -612,7 +612,7 @@ If the self-backup is missing too, the step opens on **Skip: I don't have a sett
 
 Each source this server has fetched from has its own **Fetched from** line under **Other sources** on the Restore page. A fetched copy is locked with this server's own key, not the source's, so nothing is asked for: the key of the source does not open it. Folder sets and ZFS datasets go into a folder you choose. Containers and VMs come back as plain files in a folder, because a fetch carries the snapshots and not the definitions. To recreate them, use the recovery kit and the self-backup of the source in the Emergency wizard.
 
-A container whose network does not exist on this server, such as an Unraid `br0` network on a plain Docker host, shows a network picker under its row. BombVault creates it on the network you pick, together with its other networks. The fixed IP and MAC address belonged to the old network and are dropped, so the new network assigns them.
+A container whose network does not exist on this server, such as an Unraid `br0` network on a plain Docker host, shows a network picker under its row. BombVault creates it on the network you pick, together with its other networks. The fixed IP and MAC address belonged to the old network and are dropped, so the new network assigns them. A bridge network the backup recorded, such as a Compose project's network, needs no picker: the restore creates it as it was.
 
 ## Key keeper {#key-keeper}
 

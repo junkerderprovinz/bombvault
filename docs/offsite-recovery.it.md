@@ -611,7 +611,7 @@ Se manca anche l'auto-backup, il passaggio si apre su **Salta: non ho un auto-ba
 
 Ogni sorgente da cui questo server ha prelevato ha la sua riga **Recuperato da** sotto **Altre sorgenti** nella pagina Ripristino. Una copia prelevata è bloccata con la chiave di questo server, non con quella della sorgente, quindi non viene chiesto nulla: la chiave della sorgente non la apre. I set di cartelle e i dataset ZFS finiscono in una cartella a tua scelta. Container e VM tornano come semplici file in una cartella, perché un prelievo porta gli snapshot e non le definizioni. Per ricrearli, usa il kit di ripristino e l'auto-backup della sorgente nella Procedura guidata di emergenza.
 
-Un container la cui rete non esiste su questo server, come una rete `br0` di Unraid su un normale host Docker, mostra un selettore di rete sotto la sua riga. BombVault lo crea sulla rete che scegli, insieme alle sue altre reti. L'IP fisso e l'indirizzo MAC appartenevano alla vecchia rete e vengono scartati, così la nuova rete li assegna.
+Un container la cui rete non esiste su questo server, come una rete `br0` di Unraid su un normale host Docker, mostra un selettore di rete sotto la sua riga. BombVault lo crea sulla rete che scegli, insieme alle sue altre reti. L'IP fisso e l'indirizzo MAC appartenevano alla vecchia rete e vengono scartati, così la nuova rete li assegna. Una rete bridge che il backup ha registrato, come la rete di un progetto Compose, non ha bisogno del selettore: il ripristino la crea com'era.
 
 ## Custode della chiave {#key-keeper}
 

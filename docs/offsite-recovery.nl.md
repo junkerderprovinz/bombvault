@@ -611,7 +611,7 @@ Ontbreekt ook de zelf-back-up, dan opent de stap op **Overslaan: ik heb geen zel
 
 Elke bron waarvan deze server heeft opgehaald, heeft een eigen regel **Opgehaald van** onder **Andere bronnen** op de pagina Herstel. Een opgehaalde kopie is vergrendeld met de eigen sleutel van deze server, niet met die van de bron, dus er wordt niets gevraagd: de sleutel van de bron opent haar niet. Mappensets en ZFS-datasets gaan naar een map die je kiest. Containers en VM's komen terug als gewone bestanden in een map, omdat een ophaalactie de snapshots meeneemt en niet de definities. Wil je ze opnieuw aanmaken, gebruik dan de herstelkit en de zelf-back-up van de bron in de Noodassistent.
 
-Een container waarvan het netwerk op deze server niet bestaat, zoals een Unraid-netwerk `br0` op een gewone Docker-host, toont onder zijn rij een netwerkkiezer. BombVault maakt hem aan op het netwerk dat je kiest, samen met zijn andere netwerken. Het vaste IP en MAC-adres hoorden bij het oude netwerk en vallen weg, zodat het nieuwe netwerk ze toewijst.
+Een container waarvan het netwerk op deze server niet bestaat, zoals een Unraid-netwerk `br0` op een gewone Docker-host, toont onder zijn rij een netwerkkiezer. BombVault maakt hem aan op het netwerk dat je kiest, samen met zijn andere netwerken. Het vaste IP en MAC-adres hoorden bij het oude netwerk en vallen weg, zodat het nieuwe netwerk ze toewijst. Een bridge-netwerk dat de back-up heeft vastgelegd, zoals het netwerk van een Compose-project, heeft geen kiezer nodig: het herstel maakt het aan zoals het was.
 
 ## Sleutelbewaarder {#key-keeper}
 

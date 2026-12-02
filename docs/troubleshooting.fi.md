@@ -83,7 +83,7 @@ Aseta **Muistiraja varmuuskopiota kohden (MiB, 0 = ei rajaa)** **Suorituskyky**-
 
 Ennen kuin mitään pysäytetään tai poistetaan, palautus ajaa ennakkotarkistuksen ristiriidoille: se varmistaa, että kontin staattinen IP ja julkaistut isäntäportit ovat vapaina. Jos toinen kontti jo pitää jompaakumpaa, palautus keskeytyy selkeään, toimintaan johtavaan viestiin sen sijaan, että jättäisi puolivalmiin palautuksen. Vapauta ristiriitainen portti tai IP ja yritä uudelleen.
 
-Jos kontin verkkoa ei ole olemassa, esimerkiksi koska sen TrueNAS-sovellus poistettiin, palautustarkistus nimeää verkon ja palautus kieltäytyy ennen kuin se muuttaa mitään. Asenna sovellus TrueNASissa uudelleen samalla nimellä, mikä luo verkon uudelleen, ja palauta sitten sen data.
+Jos kontin verkkoa ei ole olemassa, bridge-verkko, jonka varmuuskopio tallensi, esimerkiksi Compose-projektin tai TrueNAS-sovelluksen verkko, palaa palautuksen mukana sellaisena kuin se oli. Minkä tahansa muun puuttuvan verkon palautustarkistus nimeää, ja palautus kieltäytyy ennen kuin se muuttaa mitään. Määritä macvlan- tai ipvlan-verkko uudelleen Unraidissa Dockerin asetuksissa tai TrueNASissa verkkoasetuksissa ja palauta sitten. Vanhemmalla BombVaultilla otettu varmuuskopio ei tallentanut verkkoa: poistetun TrueNAS-sovelluksen kohdalla asenna sovellus TrueNASissa uudelleen samalla nimellä, mikä luo verkon uudelleen, ja palauta sitten sen data.
 
 ## Selkeä vienti epäonnistui tiedoston kirjoittamisen sijaan {#a-plain-export-failed-instead-of-writing-a-file}
 

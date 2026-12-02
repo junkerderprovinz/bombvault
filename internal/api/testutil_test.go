@@ -235,6 +235,11 @@ func (f *fakeServiceDocker) Networks(_ context.Context) ([]string, error) {
 	return f.networks, nil
 }
 
+func (f *fakeServiceDocker) CreateNetwork(_ context.Context, spec model.NetworkSpec) error {
+	f.calls = append(f.calls, "createNetwork:"+spec.Name)
+	return nil
+}
+
 // fakeVirsh is a no-op virshcli.Virsh.
 type fakeVirsh struct{}
 

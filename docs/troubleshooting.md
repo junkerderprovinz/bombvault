@@ -83,7 +83,7 @@ Set **Memory limit per backup (MiB, 0 = none)** in the **Performance** card unde
 
 Before anything is stopped or removed, restore runs a pre-flight conflict check: it verifies the container's static IP and published host ports are free. If another container already holds one, it aborts with a clear, actionable message instead of leaving a half-finished restore. Free the conflicting port or IP, then retry.
 
-If the container's network does not exist, for example because its TrueNAS app was deleted, the restore check names the network and the restore refuses before it changes anything. Reinstall the app in TrueNAS under the same name, which creates the network again, then restore its data.
+If the container's network does not exist, a bridge network the backup recorded, such as a Compose project's or a TrueNAS app's network, comes back with the restore as it was. For any other missing network the restore check names the network, and the restore refuses before it changes anything. Set a macvlan or ipvlan network up again in the Docker settings on Unraid or the network settings on TrueNAS, then restore. A backup taken with an older BombVault did not record the network: for a deleted TrueNAS app, reinstall the app in TrueNAS under the same name, which creates the network again, then restore its data.
 
 ## A plain export failed instead of writing a file {#a-plain-export-failed-instead-of-writing-a-file}
 

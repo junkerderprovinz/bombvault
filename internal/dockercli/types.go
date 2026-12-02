@@ -55,6 +55,9 @@ type Docker interface {
 	Allocations(ctx context.Context) ([]model.Allocation, error)
 	// Networks returns the names of the networks on this host, sorted.
 	Networks(ctx context.Context) ([]string, error)
+	// CreateNetwork creates a network as a backup recorded it, unless the
+	// host has one by its name.
+	CreateNetwork(ctx context.Context, spec model.NetworkSpec) error
 	Stop(ctx context.Context, name string, timeout time.Duration) error
 	Start(ctx context.Context, name string) error
 	// Restart asks the daemon to restart the named container (stop then start).

@@ -83,7 +83,7 @@ Sätt **Minnesgräns per säkerhetskopiering (MiB, 0 = ingen)** i kortet **Prest
 
 Innan något stoppas eller tas bort kör återställningen en konfliktkontroll i förväg: den kontrollerar att containerns statiska IP och publicerade värdportar är lediga. Om en annan container redan håller en av dem avbryts den med ett tydligt, användbart meddelande i stället för att lämna en halvfärdig återställning. Frigör den portar eller IP som krockar och försök sedan igen.
 
-Om containerns nätverk inte finns, till exempel för att dess TrueNAS-app raderats, nämner återställningskontrollen nätverket och återställningen vägrar innan den ändrar något. Installera om appen i TrueNAS under samma namn, vilket skapar nätverket igen, och återställ sedan dess data.
+Om containerns nätverk inte finns kommer ett bridge-nätverk som säkerhetskopian har registrerat, till exempel ett Compose-projekts eller en TrueNAS-apps nätverk, tillbaka med återställningen som det var. För varje annat nätverk som saknas nämner återställningskontrollen nätverket och återställningen vägrar innan den ändrar något. Sätt upp ett macvlan- eller ipvlan-nätverk igen i Docker-inställningarna på Unraid eller nätverksinställningarna på TrueNAS och återställ sedan. En säkerhetskopia tagen med en äldre BombVault har inte registrerat nätverket: för en raderad TrueNAS-app, installera om appen i TrueNAS under samma namn, vilket skapar nätverket igen, och återställ sedan dess data.
 
 ## En vanlig export misslyckades i stället för att skriva en fil {#a-plain-export-failed-instead-of-writing-a-file}
 

@@ -83,7 +83,7 @@ Konteynerin uygulaması meşguldü, bu yüzden yedeği bekler ve kendiliğinden 
 
 Herhangi bir şey durdurulmadan ya da kaldırılmadan önce geri yükleme bir çakışma ön denetimi yapar: konteynerin sabit IP'sinin ve yayınlanmış ana makine portlarının boş olduğunu doğrular. Başka bir konteyner birini zaten tutuyorsa, yarım kalmış bir geri yükleme bırakmak yerine açık, uygulanabilir bir mesajla iptal eder. Çakışan portu ya da IP'yi boşalt, sonra yeniden dene.
 
-Konteynerin ağı yoksa, örneğin TrueNAS uygulaması silindiği için, geri yükleme denetimi ağı adlandırır ve geri yükleme, bir şeyi değiştirmeden önce reddeder. Uygulamayı TrueNAS'ta aynı adla yeniden kur, bu ağı yeniden oluşturur, sonra verisini geri yükle.
+Konteynerin ağı yoksa, yedeğin kaydettiği bir bridge ağı, örneğin bir Compose projesinin ya da bir TrueNAS uygulamasının ağı, geri yüklemeyle eskisi gibi geri gelir. Eksik olan başka her ağı geri yükleme denetimi adlandırır ve geri yükleme, bir şeyi değiştirmeden önce reddeder. Bir macvlan ya da ipvlan ağını Unraid'de Docker ayarlarından ya da TrueNAS'ta ağ ayarlarından yeniden ayarla, sonra geri yükle. Daha eski bir BombVault ile alınmış bir yedek ağı kaydetmemiştir: silinmiş bir TrueNAS uygulaması için uygulamayı TrueNAS'ta aynı adla yeniden kur, bu ağı yeniden oluşturur, sonra verisini geri yükle.
 
 ## Düz bir dışa aktarma dosya yazmak yerine başarısız oldu {#a-plain-export-failed-instead-of-writing-a-file}
 

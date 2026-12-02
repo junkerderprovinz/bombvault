@@ -83,7 +83,7 @@ Volume Docker ẩn danh không bị báo. Docker tự tạo nó cho một thư m
 
 Trước khi bất cứ thứ gì bị dừng hoặc xóa, việc khôi phục chạy một lần kiểm tra xung đột trước khi chạy: nó xác minh rằng IP tĩnh của container và các cổng máy chủ được công bố đều còn trống. Nếu một container khác đã giữ một trong số đó, nó hủy bỏ với một thông báo rõ ràng, khả thi thay vì để lại một lần khôi phục dở dang. Giải phóng cổng hoặc IP xung đột, rồi thử lại.
 
-Nếu mạng của container không tồn tại, chẳng hạn vì ứng dụng TrueNAS của nó đã bị xóa, kiểm tra trước khi khôi phục nêu tên mạng đó và việc khôi phục từ chối trước khi thay đổi bất cứ thứ gì. Cài lại ứng dụng trong TrueNAS với cùng tên, việc này tạo lại mạng, rồi khôi phục dữ liệu của nó.
+Nếu mạng của container không tồn tại, một mạng bridge mà bản sao lưu đã ghi lại, chẳng hạn mạng của một dự án Compose hoặc của một ứng dụng TrueNAS, sẽ quay lại cùng việc khôi phục như cũ. Với bất kỳ mạng nào khác bị thiếu, kiểm tra trước khi khôi phục nêu tên mạng đó và việc khôi phục từ chối trước khi thay đổi bất cứ thứ gì. Hãy thiết lập lại mạng macvlan hoặc ipvlan trong phần cài đặt Docker của Unraid hoặc cài đặt mạng của TrueNAS, rồi khôi phục. Một bản sao lưu được tạo bằng BombVault cũ hơn chưa ghi lại mạng: với một ứng dụng TrueNAS đã bị xóa, hãy cài lại ứng dụng trong TrueNAS với cùng tên, việc này tạo lại mạng, rồi khôi phục dữ liệu của nó.
 
 ## Một bản xuất thô đã thất bại thay vì ghi một tệp {#a-plain-export-failed-instead-of-writing-a-file}
 

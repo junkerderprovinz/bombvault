@@ -627,6 +627,8 @@ type foreignFakeDocker struct {
 	// networks are the networks on this host; nil means Docker's three
 	// defaults.
 	networks []string
+	// createdNetworks are the networks CreateNetwork made.
+	createdNetworks []model.NetworkSpec
 }
 
 var _ dockercli.Docker = (*foreignFakeDocker)(nil)
@@ -644,10 +646,23 @@ func (f *foreignFakeDocker) Allocations(context.Context) ([]model.Allocation, er
 }
 
 func (f *foreignFakeDocker) Networks(context.Context) ([]string, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
 	if f.networks == nil {
 		return []string{"bridge", "host", "none"}, nil
 	}
 	return f.networks, nil
+}
+
+func (f *foreignFakeDocker) CreateNetwork(_ context.Context, spec model.NetworkSpec) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.networks == nil {
+		f.networks = []string{"bridge", "host", "none"}
+	}
+	f.networks = append(f.networks, spec.Name)
+	f.createdNetworks = append(f.createdNetworks, spec)
+	return nil
 }
 
 func (f *foreignFakeDocker) Stop(context.Context, string, time.Duration) error    { return nil }

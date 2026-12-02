@@ -83,7 +83,7 @@ Setze **Speicherlimit pro Sicherung (MiB, 0 = keins)** in der Karte **Leistung**
 
 Bevor etwas angehalten oder entfernt wird, führt die Wiederherstellung eine Konfliktprüfung vorab aus: Sie prüft, ob die statische IP und die veröffentlichten Host-Ports des Containers frei sind. Hält einen schon ein anderer Container, bricht sie mit einer klaren, umsetzbaren Meldung ab, statt eine halb fertige Wiederherstellung zu hinterlassen. Gib den kollidierenden Port oder die IP frei und versuche es erneut.
 
-Existiert das Netzwerk des Containers nicht, zum Beispiel weil seine TrueNAS-App gelöscht wurde, nennt die Wiederherstellungsprüfung das Netzwerk, und die Wiederherstellung lehnt ab, bevor sie etwas ändert. Installiere die App in TrueNAS unter demselben Namen neu, was das Netzwerk wieder anlegt, und stelle dann ihre Daten wieder her.
+Existiert das Netzwerk des Containers nicht, kommt ein Bridge-Netzwerk, das die Sicherung festgehalten hat, etwa das eines Compose-Projekts oder einer TrueNAS-App, mit der Wiederherstellung zurück, so wie es war. Bei jedem anderen fehlenden Netzwerk nennt die Wiederherstellungsprüfung das Netzwerk, und die Wiederherstellung lehnt ab, bevor sie etwas ändert. Richte ein macvlan- oder ipvlan-Netzwerk unter Unraid in den Docker-Einstellungen oder unter TrueNAS in den Netzwerkeinstellungen wieder ein und stelle dann wieder her. Eine Sicherung aus einer älteren BombVault-Version hat das Netzwerk nicht festgehalten: Für eine gelöschte TrueNAS-App installiere die App in TrueNAS unter demselben Namen neu, was das Netzwerk wieder anlegt, und stelle dann ihre Daten wieder her.
 
 ## Ein einfacher Export scheiterte, statt eine Datei zu schreiben {#a-plain-export-failed-instead-of-writing-a-file}
 
