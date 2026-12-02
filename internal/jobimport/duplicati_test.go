@@ -43,6 +43,9 @@ func TestDuplicatiExportCarriesSourcesFiltersScheduleAndS3(t *testing.T) {
 	if job.Schedule != "weekly Mon,Tue,Wed,Thu,Fri 01:30" {
 		t.Errorf("schedule = %q", job.Schedule)
 	}
+	if job.MaxFileSize != 2<<30 {
+		t.Errorf("--skip-files-larger-than 2GB became a limit of %d bytes, want %d", job.MaxFileSize, 2<<30)
+	}
 	want := Destination{
 		Kind:         KindS3,
 		Location:     "s3:https://s3.eu-central-1.amazonaws.com/example-photos/duplicati/bombvault",
@@ -58,13 +61,52 @@ func TestDuplicatiExportCarriesSourcesFiltersScheduleAndS3(t *testing.T) {
 		{Code: NoteFilter, Detail: `[.*\.bak$]`},
 		{Code: NoteFilter, Detail: "{TemporaryFiles}"},
 		{Code: NoteInclude, Detail: "/source/videos/keep.tmp"},
-		{Code: NoteOptions, Detail: "--skip-files-larger-than, --exclude-files-attributes"},
+		{Code: NoteOptions, Detail: "--exclude-files-attributes"},
 		{Code: NoteRetention},
 		{Code: NoteEncryptionKey},
 	} {
 		if !hasNote(job.Notes, n.Code, n.Detail) {
 			t.Errorf("missing note %+v in %+v", n, job.Notes)
 		}
+	}
+}
+
+func TestDuplicatiSizeReadsTheUnitsDuplicatiWrites(t *testing.T) {
+	for _, tc := range []struct {
+		in   string
+		want int64
+		ok   bool
+	}{
+		{"300MB", 300 << 20, true},
+		{"2 GB", 2 << 30, true},
+		{"1gib", 1 << 30, true},
+		{"512KB", 512 << 10, true},
+		{"1TB", 1 << 40, true},
+		{"4096b", 4096, true},
+		{"750", 750 << 20, true},
+		{" 100 mb ", 100 << 20, true},
+		{"1.5GB", 0, false},
+		{"0", 0, false},
+		{"-5MB", 0, false},
+		{"lots", 0, false},
+		{"", 0, false},
+		{"99999999999TB", 0, false},
+	} {
+		got, ok := duplicatiSize(tc.in)
+		if got != tc.want || ok != tc.ok {
+			t.Errorf("duplicatiSize(%q) = %d, %v, want %d, %v", tc.in, got, ok, tc.want, tc.ok)
+		}
+	}
+}
+
+func TestDuplicatiSizeLimitItCannotReadStaysANote(t *testing.T) {
+	export := `{"Backup":{"Name":"Media","Sources":["/source/media/"],"Settings":[{"Name":"--skip-files-larger-than","Value":"huge"}]}}`
+	job, err := Duplicati([]byte(export), time.UTC)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if job.MaxFileSize != 0 || !hasNote(job.Notes, NoteOptions, "--skip-files-larger-than") {
+		t.Errorf("limit = %d, notes = %+v, want no limit and the option in the note", job.MaxFileSize, job.Notes)
 	}
 }
 

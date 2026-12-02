@@ -31,11 +31,8 @@ func plansBeforeTheUpgrade(t *testing.T, on bool) *sql.DB {
 	if err := r.SetVMScheduleCadence("win11", "off"); err != nil {
 		t.Fatal(err)
 	}
-	set, err := r.CreateFileSet(FileSet{Name: "My_Backups", Path: "/mnt/user/my_backups", Enabled: true})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := r.SetFileSetScheduleCadence(set.ID, "weekly sun 04:00"); err != nil {
+	if _, err := db.Exec(`INSERT INTO file_sets (id, name, path, enabled, created_at, schedule_cadence)
+		VALUES ('fs-mine', 'My_Backups', '/mnt/user/my_backups', 1, 1000, 'weekly sun 04:00')`); err != nil {
 		t.Fatal(err)
 	}
 	ds, err := r.CreateZFSDataset(ZFSDataset{Dataset: "tank/media", Enabled: true})

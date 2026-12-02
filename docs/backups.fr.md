@@ -101,7 +101,7 @@ Les cartes en dessous dépendent du type d'élément :
 |---|---|
 | Conteneur | **Dossiers à sauvegarder** (quels dossiers montés sont sauvegardés, avec **Ignorer les dossiers de cache (CACHEDIR.TAG)**), **Motifs d'exclusion**, **Arrêter d'autres conteneurs**, **Commandes avant et après**, **Base de données**, **Quand l'application est occupée**, **Mettre à jour après une sauvegarde réussie**, **Instantané plutôt qu'arrêt**, **Anciens noms** |
 | VM | **VM** avec **Méthode** (**Propre (arrêt)** ou **Instantané à chaud**) et **Blocs modifiés uniquement**, voir le [guide des sauvegardes de VM](vm-backup-ssh-setup.md#per-vm-method) |
-| Ensemble de dossiers | **Dossier** et **Motifs d'exclusion** |
+| Ensemble de dossiers | **Dossier**, **Motifs d'exclusion** et **Ignorer les fichiers de plus de** |
 | Clé flash | **Export Flash en zip**, qui écrit chaque sauvegarde de la clé flash en `.zip` simple dans un dossier de votre choix, en une seule étape pour qu'un outil de synchronisation ne voie jamais un fichier à moitié écrit. Une sauvegarde flash qui contient moins qu'elle ne le devrait laisse le dernier ZIP en place, et l'exécution de l'export le signale. |
 | Jeu de données ZFS | les jeux de données enfants, les conteneurs à arrêter et les commandes autour de l'instantané, **Réplique** et **Tester l'accès aux instantanés**, voir [Jeux de données ZFS](zfs-datasets.md) |
 
@@ -128,6 +128,8 @@ La carte **Motifs d'exclusion** prend un motif par ligne. Saisissez les chemins 
 Pour les images bien connues comme Plex, Jellyfin, Sonarr, Radarr, Immich et Nextcloud, la carte propose les dossiers que l'application remplit de nouveau toute seule, comme les caches, les journaux et les miniatures. Rien n'est exclu tant que vous n'appuyez pas sur **Exclure la sélection**.
 
 Un nouvel ensemble de dossiers démarre avec le groupe **Résidus système** activé : `.DS_Store`, `Thumbs.db`, `desktop.ini`, `@eaDir` (Synology), `.Recycle.Bin` (le plugin Recycle Bin d'Unraid), `.Trash-*` et `*.tmp`. Chacun est un simple nom, il correspond donc à n'importe quelle profondeur sous le dossier, et vous pouvez désactiver n'importe lequel avant de créer l'ensemble. Un ensemble de dossiers existant garde ses exclusions. **Exclure les résidus système**, dans sa fenêtre de modification, propose les mêmes lignes, et elles n'arrivent dans l'ensemble qu'une fois que vous appuyez sur **Exclure la sélection** et enregistrez.
+
+**Ignorer les fichiers de plus de** tient hors des sauvegardes d'un ensemble de dossiers chaque fichier qui dépasse la taille que vous fixez, ainsi les grosses vidéos restent dehors sans un motif pour chaque type de fichier. Vous la réglez en MB ou GB quand vous ajoutez l'ensemble ou dans sa fenêtre de modification, et avec un champ vide les fichiers de toute taille sont sauvegardés.
 
 La même carte porte des avertissements qu'une analyse de dossiers ne peut pas voir. Immich, par exemple, garde ses albums, ses visages et ses dates dans une base PostgreSQL dans un conteneur séparé : une sauvegarde de fichiers du seul conteneur Immich restaure donc les images sans rien de tout cela, et la restauration a l'air d'avoir réussi. Sauvegardez aussi le conteneur de la base.
 

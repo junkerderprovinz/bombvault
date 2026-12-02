@@ -22,6 +22,9 @@ type itemSelection struct {
 	Scope    string   `json:"scope,omitempty"`
 	// Children are the datasets a ZFS item leaves out with their subtrees.
 	Children []string `json:"children,omitempty"`
+	// MaxFileSize is a folder set's size limit. Zero drops out of the JSON, so
+	// a set without a limit keeps the fingerprint its runs already recorded.
+	MaxFileSize int64 `json:"maxFileSize,omitempty"`
 }
 
 // selectionFingerprint returns the first 16 hex characters of the SHA-256 over
@@ -32,7 +35,7 @@ func selectionFingerprint(sel itemSelection) string {
 	sel.Excludes = canonicalStrings(sel.Excludes)
 	sel.Caches = canonicalStrings(sel.Caches)
 	sel.Children = canonicalStrings(sel.Children)
-	raw, _ := json.Marshal(sel) //nolint:errcheck // a struct of strings always marshals
+	raw, _ := json.Marshal(sel) //nolint:errcheck // a struct of strings and a number always marshals
 	sum := sha256.Sum256(raw)
 	return hex.EncodeToString(sum[:])[:16]
 }

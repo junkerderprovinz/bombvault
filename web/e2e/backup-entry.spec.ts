@@ -562,6 +562,62 @@ test("a folder set gets a plan of its own from its Settings tab", async ({ page 
   await expect(schedule.getByRole("button", { name: /^Plan: Fotos/ })).toBeVisible();
 });
 
+async function stageSizeLimit(page: Page, saved: unknown[]): Promise<void> {
+  await stage(page);
+  await page.route(
+    (url) => url.pathname === "/api/files",
+    (route) =>
+      route.request().method() === "GET"
+        ? route.fulfill({ json: { ok: true, fileSets: [{ ...FILE_SETS[0], maxFileSize: 2 * 1024 * MB }] } })
+        : route.continue(),
+  );
+  await page.route(
+    (url) => url.pathname === `/api/files/sets/${SET_ID}`,
+    (route) => {
+      if (route.request().method() !== "PATCH") return route.continue();
+      saved.push(route.request().postDataJSON());
+      return route.fulfill({ json: { ok: true } });
+    },
+  );
+}
+
+test("a folder set skips files over the size its edit window sets", async ({ page }, testInfo) => {
+  test.skip(MOBILE_PROJECTS.has(testInfo.project.name), "the desktop layout");
+  const saved: unknown[] = [];
+  await stageSizeLimit(page, saved);
+  await openEntry(page, `/backups/files/${SET_ID}?tab=settings`, "Fotos");
+  await expect(page.getByText("Überspringt Dateien über 2 GB")).toBeVisible();
+
+  await card(page, "Ordner$").getByRole("button", { name: "Bearbeiten" }).click();
+  const dialog = page.getByRole("dialog", { name: "Ordner-Set bearbeiten" });
+  const size = dialog.getByRole("spinbutton", { name: "Dateien überspringen, die größer sind als" });
+  await expect(size).toHaveValue("2");
+  await expect(dialog.getByRole("radio", { name: "GB" })).toHaveAttribute("aria-checked", "true");
+  await size.fill("300");
+  await dialog.getByRole("radio", { name: "MB" }).click();
+  await dialog.getByRole("button", { name: "Speichern" }).click();
+  await expect.poll(() => saved.length, { timeout: 5000 }).toBe(1);
+  expect(saved[0]).toMatchObject({ maxFileSize: 300 * MB });
+});
+
+test("the size limit keeps its field and unit inside the edit window @ phone", async ({ page }, testInfo) => {
+  test.skip(!MOBILE_PROJECTS.has(testInfo.project.name), "the phone layout");
+  await stageSizeLimit(page, []);
+  await openEntry(page, `/backups/files/${SET_ID}?tab=settings`, "Fotos");
+  await card(page, "Ordner$").getByRole("button", { name: "Bearbeiten" }).click();
+  const dialog = page.getByRole("dialog", { name: "Ordner-Set bearbeiten" });
+  const width = page.viewportSize()!.width;
+  for (const control of [
+    dialog.getByRole("spinbutton", { name: "Dateien überspringen, die größer sind als" }),
+    dialog.getByRole("radio", { name: "GB" }),
+  ]) {
+    await control.scrollIntoViewIfNeeded();
+    const box = (await control.boundingBox())!;
+    expect(box.x, "the control starts inside the page").toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width, "the control ends inside the page").toBeLessThanOrEqual(width);
+  }
+});
+
 test("the card for a busy app saves its whole policy", async ({ page }, testInfo) => {
   test.skip(MOBILE_PROJECTS.has(testInfo.project.name), "the desktop layout");
   await stage(page);

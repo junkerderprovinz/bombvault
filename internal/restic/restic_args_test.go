@@ -566,6 +566,19 @@ func TestBackupArgsIgnoreInodeOnlyWhenAsked(t *testing.T) {
 	}
 }
 
+func TestBackupArgsSkipFilesAboveTheSizeLimit(t *testing.T) {
+	m := Mode{Encrypted: true, ExcludeCaches: true, ExcludeLargerThan: 300 << 20}
+	got := BackupArgs("/repo", []string{"/src"}, []string{"fileset:Fotos"}, m, "*.tmp")
+	want := []string{"-r", "/repo", "--retry-lock", "5m", "backup", "--json", "--host", "bombvault", "--tag", "fileset:Fotos",
+		"--exclude-caches", "--exclude-larger-than", "314572800", "--exclude", "*.tmp", "--", "/src"}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("got %v want %v", got, want)
+	}
+	if got := BackupDirArgs("/repo", []string{"fileset:Fotos"}, Mode{Encrypted: true}); slices.Contains(got, "--exclude-larger-than") {
+		t.Fatalf("a set without a limit carries --exclude-larger-than: %v", got)
+	}
+}
+
 // TestBackupArgsHasNoGroupBy pins that the path-based backup builder leaves
 // grouping at restic's default. Every container, VM, flash, config and folder
 // snapshot is grouped by host and paths; a --group-by host,tags here would put

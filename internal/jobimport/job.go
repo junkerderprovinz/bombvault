@@ -64,6 +64,9 @@ type Job struct {
 	// Excludes are restic patterns. One that starts with a slash is anchored
 	// and still names the path as the other tool saw it.
 	Excludes []string
+	// MaxFileSize leaves every file of more than this many bytes out, zero
+	// for none.
+	MaxFileSize int64
 	// Schedule is a BombVault cadence, empty when the job follows the Folders
 	// schedule.
 	Schedule string

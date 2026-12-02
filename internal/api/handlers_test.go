@@ -2357,6 +2357,8 @@ type fileSetRow struct {
 	Enabled    bool     `json:"enabled"`
 	LastBackup int64    `json:"lastBackup"`
 	PathExists bool     `json:"pathExists"`
+	// MaxFileSize is the set's size limit in bytes, 0 for none.
+	MaxFileSize int64 `json:"maxFileSize"`
 	// SelectedPaths is the set's tree selection served back by the view
 	// (Phase 4 plan 02, D-03); absent for a set never touched by the tree
 	// (the NULL legacy switch stays distinguishable from a written selection).
@@ -2446,6 +2448,56 @@ func TestFileSetCRUDRoundTrip(t *testing.T) {
 	}
 	if left := fileSetsOf(t, h); len(left) != 0 {
 		t.Fatalf("expected no sets after delete, got %+v", left)
+	}
+}
+
+func TestFileSetSizeLimitRoundTrips(t *testing.T) {
+	h, _, _, _ := newFilesTestRouter(t, &fakeResticEngine{})
+
+	w, m := doJSON(t, h, http.MethodPost, "/api/files/sets", `{"name":"videos","path":"data/docs","maxFileSize":2147483648}`)
+	if w.Code != http.StatusOK || m["ok"] != true {
+		t.Fatalf("create failed: %d %v", w.Code, m)
+	}
+	id, _ := m["id"].(string)
+	if got := fileSetsOf(t, h)[0].MaxFileSize; got != 2<<30 {
+		t.Fatalf("created with a limit of 2 GiB, listed with %d", got)
+	}
+
+	if w, m = doJSON(t, h, http.MethodPatch, "/api/files/sets/"+id, `{"excludes":["*.tmp"]}`); m["ok"] != true {
+		t.Fatalf("patch excludes: %d %v", w.Code, m)
+	}
+	if got := fileSetsOf(t, h)[0].MaxFileSize; got != 2<<30 {
+		t.Fatalf("a patch without the limit changed it to %d", got)
+	}
+
+	if w, m = doJSON(t, h, http.MethodPatch, "/api/files/sets/"+id, `{"maxFileSize":314572800}`); m["ok"] != true {
+		t.Fatalf("patch the limit: %d %v", w.Code, m)
+	}
+	if got := fileSetsOf(t, h)[0].MaxFileSize; got != 300<<20 {
+		t.Fatalf("patched to 300 MiB, listed with %d", got)
+	}
+
+	if w, m = doJSON(t, h, http.MethodPatch, "/api/files/sets/"+id, `{"maxFileSize":0}`); m["ok"] != true {
+		t.Fatalf("clear the limit: %d %v", w.Code, m)
+	}
+	if got := fileSetsOf(t, h)[0].MaxFileSize; got != 0 {
+		t.Fatalf("a cleared limit is listed as %d", got)
+	}
+}
+
+func TestFileSetSizeLimitCannotBeNegative(t *testing.T) {
+	h, _, _, _ := newFilesTestRouter(t, &fakeResticEngine{})
+
+	if _, m := doJSON(t, h, http.MethodPost, "/api/files/sets", `{"name":"videos","path":"data/docs","maxFileSize":-1}`); m["error"] != "the size limit cannot be negative" {
+		t.Fatalf("a negative limit on create answered %v", m)
+	}
+	_, m := doJSON(t, h, http.MethodPost, "/api/files/sets", `{"name":"videos","path":"data/docs"}`)
+	id, _ := m["id"].(string)
+	if _, m = doJSON(t, h, http.MethodPatch, "/api/files/sets/"+id, `{"maxFileSize":-1048576}`); m["error"] != "the size limit cannot be negative" {
+		t.Fatalf("a negative limit on patch answered %v", m)
+	}
+	if got := fileSetsOf(t, h)[0].MaxFileSize; got != 0 {
+		t.Fatalf("the refused patch left a limit of %d", got)
 	}
 }
 

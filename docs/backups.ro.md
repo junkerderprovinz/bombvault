@@ -101,7 +101,7 @@ Cardurile de dedesubt depind de tipul elementului:
 |---|---|
 | Container | **Foldere de salvat** (ce foldere mapate sunt salvate, cu **Omite folderele de cache (CACHEDIR.TAG)**), **Modele de excludere**, **Oprește alte containere**, **Comenzi înainte și după**, **Bază de date**, **Când aplicația e ocupată**, **Actualizează după o copie de rezervă reușită**, **Instantaneu în loc de oprire**, **Nume anterioare** |
 | VM | **VM** cu **Metodă** (**Controlat (oprire)** sau **Instantaneu live**) și **Doar blocurile modificate**, vezi [ghidul de backup VM](vm-backup-ssh-setup.md#per-vm-method) |
-| Set de foldere | **Folder** și **Modele de excludere** |
+| Set de foldere | **Folder**, **Modele de excludere** și **Omite fișierele mai mari de** |
 | Unitatea flash | **Export ZIP flash**, care scrie fiecare backup flash ca `.zip` simplu într-un folder ales de tine, dintr-un singur pas, ca un instrument de sincronizare să nu vadă niciodată un fișier pe jumătate. Un backup flash care conține mai puțin decât ar trebui păstrează ultimul ZIP pe loc, iar rularea exportului spune asta. |
 | Set de date ZFS | seturile de date copil, containerele de oprit și comenzile din jurul instantaneului, **Replică** și **Testează accesul la instantanee**, vezi [Seturi de date ZFS](zfs-datasets.md) |
 
@@ -128,6 +128,8 @@ Cardul **Modele de excludere** primește un model pe rând. Scrie căile așa cu
 Pentru imaginile cunoscute, cum sunt Plex, Jellyfin, Sonarr, Radarr, Immich și Nextcloud, cardul oferă folderele pe care aplicația le umple din nou singură, de exemplu cache-uri, jurnale și miniaturi. Nimic nu este exclus până nu apeși **Exclude selecția**.
 
 Un set de foldere nou pornește cu grupul **Gunoi de sistem** activat: `.DS_Store`, `Thumbs.db`, `desktop.ini`, `@eaDir` (Synology), `.Recycle.Bin` (Unraid Recycle Bin plugin), `.Trash-*` și `*.tmp`. Fiecare rând este un nume simplu, așa că se potrivește la orice adâncime sub folder, și poți opri oricare dintre ele înainte să creezi setul. Un set de foldere existent își păstrează excluderile pe care le are. **Exclude gunoiul de sistem** din fereastra lui de editare oferă aceleași rânduri, iar ele ajung în set abia după ce apeși **Exclude selecția** și salvezi.
+
+**Omite fișierele mai mari de** ține în afara backupurilor unui set de foldere orice fișier peste mărimea pe care o setezi, așa că videoclipurile mari rămân afară fără un model pentru fiecare tip de fișier. Limita o setezi în MB sau GB când adaugi setul sau în fereastra lui de editare, iar cu câmpul gol se salvează fișiere de orice mărime.
 
 Același card poartă avertismente pe care o scanare de foldere nu le poate vedea. Immich, de exemplu, ține albumele, fețele și datele într-o bază de date PostgreSQL dintr-un container separat, așa că un backup de fișiere doar al containerului Immich restaurează pozele fără nimic din toate acestea, iar restaurarea pare că a mers. Salvează și containerul bazei de date.
 

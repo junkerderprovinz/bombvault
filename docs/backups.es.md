@@ -101,7 +101,7 @@ Las tarjetas de abajo dependen del tipo de elemento:
 |---|---|
 | Contenedor | **Carpetas a copiar** (qué carpetas asignadas se copian, con **Omitir carpetas de caché (CACHEDIR.TAG)**), **Patrones de exclusión**, **Detener otros contenedores**, **Comandos antes y después**, **Base de datos**, **Cuando la app está ocupada**, **Actualizar tras una copia de seguridad correcta**, **Instantánea en vez de parada**, **Nombres anteriores** |
 | VM | **VM** con **Método** (**Ordenado (apagado)** o **Instantánea en vivo**) y **Solo bloques modificados**, consulta la [guía de copias de VMs](vm-backup-ssh-setup.md#per-vm-method) |
-| Conjunto de carpetas | **Carpeta** y **Patrones de exclusión** |
+| Conjunto de carpetas | **Carpeta**, **Patrones de exclusión** y **Omitir archivos de más de** |
 | Unidad flash | **Exportación de Flash a zip**, que escribe cada copia del flash como un `.zip` normal en una carpeta que eliges, de una sola vez para que una herramienta de sincronización nunca vea medio archivo. Una copia del flash que contiene menos de lo que debería deja el último ZIP en su sitio, y la ejecución de la exportación lo indica. |
 | Conjunto de datos ZFS | los conjuntos de datos hijos, los contenedores que detener y los comandos alrededor de la instantánea, **Réplica** y **Probar el acceso a instantáneas**, consulta [Conjuntos de datos ZFS](zfs-datasets.md) |
 
@@ -128,6 +128,8 @@ La tarjeta **Patrones de exclusión** acepta un patrón por línea. Escribe las 
 Para imágenes conocidas como Plex, Jellyfin, Sonarr, Radarr, Immich y Nextcloud, la tarjeta ofrece las carpetas que la app vuelve a llenar por sí sola, como cachés, registros y miniaturas. No se excluye nada hasta que pulsas **Excluir selección**.
 
 Un conjunto de carpetas nuevo empieza con el grupo **Basura del sistema** activado: `.DS_Store`, `Thumbs.db`, `desktop.ini`, `@eaDir` (Synology), `.Recycle.Bin` (el plugin Recycle Bin de Unraid), `.Trash-*` y `*.tmp`. Cada uno es un nombre suelto, así que coincide a cualquier profundidad bajo la carpeta, y puedes desactivar cualquiera de ellos antes de crear el conjunto. Un conjunto de carpetas existente conserva las exclusiones que tiene. **Excluir basura del sistema**, en su ventana de edición, ofrece las mismas líneas, y solo llegan al conjunto cuando pulsas **Excluir selección** y guardas.
+
+**Omitir archivos de más de** deja fuera de las copias de un conjunto de carpetas todo archivo que supere el tamaño que indiques, así los vídeos grandes se quedan fuera sin un patrón para cada tipo de archivo. Lo ajustas en MB o GB al añadir el conjunto o en su ventana de edición, y con el campo vacío se copian archivos de cualquier tamaño.
 
 La misma tarjeta lleva avisos que un análisis de carpetas no puede ver. Immich, por ejemplo, guarda sus álbumes, caras y fechas en una base de datos PostgreSQL en un contenedor aparte, así que una copia de archivos solo del contenedor de Immich restaura las fotos sin nada de eso, y la restauración parece haber funcionado. Copia también el contenedor de la base de datos.
 

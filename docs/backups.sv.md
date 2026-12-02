@@ -101,7 +101,7 @@ Korten nedanför beror på typen av post:
 |---|---|
 | Container | **Säkerhetskopierade mappar** (vilka mappade mappar som säkerhetskopieras, med **Hoppa över cachemappar (CACHEDIR.TAG)**), **Uteslutningsmönster**, **Stoppa andra containrar**, **Kommandon före och efter**, **Databas**, **När appen är upptagen**, **Uppdatera efter en lyckad säkerhetskopiering**, **Ögonblicksbild i stället för stopp**, **Tidigare namn** |
 | VM | **VM** med **Metod** (**Mjuk (avstängning)** eller **Live-ögonblicksbild**) och **Endast ändrade block**, se [guiden för VM-säkerhetskopiering](vm-backup-ssh-setup.md#per-vm-method) |
-| Mappuppsättning | **Mapp** och **Uteslutningsmönster** |
+| Mappuppsättning | **Mapp**, **Uteslutningsmönster** och **Hoppa över filer större än** |
 | Flashenhet | **Flash-ZIP-export**, som skriver ut varje flash-säkerhetskopia som en vanlig `.zip` till en mapp du väljer, i ett enda steg så att ett synkverktyg aldrig ser en halv fil. En flash-säkerhetskopia som innehåller mindre än den borde lämnar den senaste ZIP-filen på plats, och exportens körning säger det. |
 | ZFS-datauppsättning | de underordnade datauppsättningarna, containrarna som ska stoppas och kommandona kring ögonblicksbilden, **Replik** och **Testa åtkomsten till ögonblicksbilder**, se [ZFS-datauppsättningar](zfs-datasets.md) |
 
@@ -128,6 +128,8 @@ Kortet **Uteslutningsmönster** tar ett mönster per rad. Skriv sökvägar som d
 För välkända images som Plex, Jellyfin, Sonarr, Radarr, Immich och Nextcloud erbjuder kortet de mappar som appen fyller på igen av sig själv, till exempel cachar, loggar och miniatyrer. Ingenting utesluts förrän du trycker på **Undanta markerade**.
 
 En ny mappuppsättning börjar med gruppen **Systemskräp** påslagen: `.DS_Store`, `Thumbs.db`, `desktop.ini`, `@eaDir` (Synology), `.Recycle.Bin` (Unraids Recycle Bin-plugin), `.Trash-*` och `*.tmp`. Vart och ett är ett enkelt namn, så det matchar på vilket djup som helst under mappen, och du kan stänga av vilket som helst av dem innan du skapar uppsättningen. En befintlig mappuppsättning behåller de undantag den har. **Undanta systemskräp** i dess redigeringsfönster erbjuder samma rader, och de hamnar i uppsättningen först när du trycker på **Undanta markerade** och sparar.
+
+**Hoppa över filer större än** håller varje fil över den storlek du anger utanför en mappuppsättnings säkerhetskopior, så stora videor hålls utanför utan ett mönster för varje filtyp. Du anger gränsen i MB eller GB när du lägger till uppsättningen eller i dess redigeringsfönster, och med ett tomt fält säkerhetskopieras filer av alla storlekar.
 
 Samma kort bär varningar som en mappskanning inte kan se. Immich håller till exempel sina album, ansikten och datum i en PostgreSQL-databas i en separat container, så en filsäkerhetskopia av enbart Immich-containern återställer bilderna utan något av det, och återställningen ser ut att ha fungerat. Säkerhetskopiera databascontainern också.
 

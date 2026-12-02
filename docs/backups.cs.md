@@ -101,7 +101,7 @@ Karty níže závisejí na druhu položky:
 |---|---|
 | Kontejner | **Zálohované složky** (které namapované složky se zálohují, s **Přeskočit složky mezipaměti (CACHEDIR.TAG)**), **Vzory vyloučení**, **Zastavit ostatní kontejnery**, **Příkazy před a po**, **Databáze**, **Když je aplikace zaneprázdněná**, **Aktualizovat po úspěšné záloze**, **Snímek místo zastavení**, **Dřívější názvy** |
 | VM | **VM** s **Metoda** (**Graceful (vypnutí)** nebo **Živý snímek**) a **Jen změněné bloky**, viz [průvodce zálohou VM](vm-backup-ssh-setup.md#per-vm-method) |
-| Sada složek | **Složka** a **Vzory vyloučení** |
+| Sada složek | **Složka**, **Vzory vyloučení** a **Přeskočit soubory větší než** |
 | Flashka | **Export Flash do zip**, který zapíše každou zálohu flashky jako obyčejné `.zip` do složky, kterou vybereš, v jednom kroku, takže synchronizační nástroj nikdy neuvidí půlku souboru. Záloha flashky, která obsahuje méně, než by měla, ponechá poslední ZIP na místě a běh exportu to řekne. |
 | Datová sada ZFS | podřízené datové sady, kontejnery k zastavení a příkazy kolem snapshotu, **Replika** a **Vyzkoušet přístup ke snímkům**, viz [Datové sady ZFS](zfs-datasets.md) |
 
@@ -128,6 +128,8 @@ Karta **Vzory vyloučení** bere jeden vzor na řádek. Piš cesty tak, jak je v
 U známých image, jako jsou Plex, Jellyfin, Sonarr, Radarr, Immich a Nextcloud, karta nabízí složky, které aplikace sama znovu naplní, například mezipaměti, logy a náhledy. Nic se nevyloučí, dokud nestiskneš **Vyloučit vybrané**.
 
 Nová sada složek začíná se zapnutou skupinou **Systémové smetí**: `.DS_Store`, `Thumbs.db`, `desktop.ini`, `@eaDir` (Synology), `.Recycle.Bin` (plugin Recycle Bin pro Unraid), `.Trash-*` a `*.tmp`. Každá položka je holé jméno, takže odpovídá v jakékoli hloubce pod složkou, a kteroukoli z nich můžeš před vytvořením sady vypnout. Stávající sada složek si ponechá vyloučení, která má. **Vyloučit systémové smetí** v jejím okně úprav nabídne stejné řádky a do sady se dostanou, až když stiskneš **Vyloučit vybrané** a uložíš.
+
+**Přeskočit soubory větší než** drží každý soubor nad nastavenou velikostí mimo zálohy sady složek, takže velká videa zůstanou venku i bez vzoru pro každý typ souboru. Limit nastavíš v MB nebo GB, když sadu přidáváš, nebo v jejím okně úprav, a s prázdným polem se zálohují soubory jakékoli velikosti.
 
 Stejná karta nese upozornění, která prohlídka složek nevidí. Immich například drží alba, obličeje a data v databázi PostgreSQL v samostatném kontejneru, takže souborová záloha samotného kontejneru Immich obnoví obrázky bez toho všeho a obnova vypadá, že se povedla. Zálohuj i kontejner s databází.
 

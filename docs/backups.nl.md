@@ -101,7 +101,7 @@ De kaarten daaronder hangen af van het soort item:
 |---|---|
 | Container | **Back-upmappen** (welke gekoppelde mappen worden geback-upt, met **Cachemappen overslaan (CACHEDIR.TAG)**), **Uitsluitpatronen**, **Andere containers stoppen**, **Opdrachten ervoor en erna**, **Database**, **Als de app bezig is**, **Bijwerken na een geslaagde back-up**, **Snapshot in plaats van stoppen**, **Eerdere namen** |
 | VM | **VM** met **Methode** (**Net (afsluiten)** of **Live-snapshot**) en **Alleen gewijzigde blokken**, zie de [VM-back-upgids](vm-backup-ssh-setup.md#per-vm-method) |
-| Mappenset | **Map** en **Uitsluitpatronen** |
+| Mappenset | **Map**, **Uitsluitpatronen** en **Bestanden overslaan groter dan** |
 | Flash | **Flash-zip-export**, die elke flashback-up als gewone `.zip` wegschrijft naar een map die je kiest, in één stap, zodat een synchronisatieprogramma nooit een half bestand ziet. Een flashback-up die minder bevat dan zou moeten, laat de laatste ZIP staan, en de run van de export meldt dat. |
 | ZFS-dataset | de onderliggende datasets, de containers die gestopt worden en de opdrachten rond de snapshot, **Replica** en **Toegang tot snapshots testen**, zie [ZFS-datasets](zfs-datasets.md) |
 
@@ -128,6 +128,8 @@ De kaart **Uitsluitpatronen** neemt één patroon per regel. Typ paden zoals je 
 Voor bekende images zoals Plex, Jellyfin, Sonarr, Radarr, Immich en Nextcloud biedt de kaart de mappen aan die de app zelf weer vult, zoals caches, logs en miniaturen. Er wordt niets uitgesloten tot je op **Selectie uitsluiten** drukt.
 
 Een nieuwe mappenset begint met de groep **Systeemrommel** ingeschakeld: `.DS_Store`, `Thumbs.db`, `desktop.ini`, `@eaDir` (Synology), `.Recycle.Bin` (de Unraid Recycle Bin plugin), `.Trash-*` en `*.tmp`. Elke regel is een kale naam en past dus op elke diepte onder de map, en je kunt elke regel uitzetten voordat je de set aanmaakt. Een bestaande mappenset houdt de uitsluitingen die hij heeft. **Systeemrommel uitsluiten** in het bewerkvenster biedt dezelfde regels aan, en die komen pas in de set als je op **Selectie uitsluiten** drukt en opslaat.
+
+**Bestanden overslaan groter dan** houdt elk bestand boven de grootte die je instelt buiten de back-ups van een mappenset, zodat grote video's buiten blijven zonder een patroon voor elk bestandstype. Je stelt de grens in MB of GB in wanneer je de set toevoegt of in het bewerkvenster, en met een leeg veld worden bestanden van elke grootte meegenomen.
 
 Dezelfde kaart bevat waarschuwingen die een mappenscan niet kan zien. Immich bewaart bijvoorbeeld zijn albums, gezichten en data in een PostgreSQL-database in een aparte container, dus een bestandsback-up van alleen de Immich-container herstelt de foto's zonder dat alles, en het herstel ziet er geslaagd uit. Maak ook een back-up van de databasecontainer.
 

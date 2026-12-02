@@ -101,7 +101,7 @@ The cards below depend on the kind of entry:
 |---|---|
 | Container | **Backup folders** (which mapped folders are backed up, with **Skip cache folders (CACHEDIR.TAG)**), **Exclude patterns**, **Stop other containers**, **Commands before and after**, **Database**, **When the app is busy**, **Update after a successful backup**, **Snapshot instead of stop**, **Former names** |
 | VM | **VM** with **Method** (**Graceful (shutdown)** or **Live snapshot**) and **Changed blocks only**, see the [VM backup guide](vm-backup-ssh-setup.md#per-vm-method) |
-| Folder set | **Folder** and **Exclude patterns** |
+| Folder set | **Folder**, **Exclude patterns** and **Skip files larger than** |
 | Flash drive | **Flash zip export**, which writes every flash backup out as a plain `.zip` to a folder you pick, in one step so a sync tool never sees half a file. A flash backup that holds less than it should keeps the last ZIP in place, and the export's run says so. |
 | ZFS dataset | the child datasets, the containers to stop and the commands around the snapshot, **Replica** and **Test snapshot access**, see [ZFS datasets](zfs-datasets.md) |
 
@@ -128,6 +128,8 @@ The **Exclude patterns** card takes one pattern per line. Type paths as you see 
 For well-known images such as Plex, Jellyfin, Sonarr, Radarr, Immich and Nextcloud, the card offers the folders the app fills again on its own, such as caches, logs and thumbnails. Nothing is excluded until you press **Exclude selected**.
 
 A new folder set starts with the **System junk** group switched on: `.DS_Store`, `Thumbs.db`, `desktop.ini`, `@eaDir` (Synology), `.Recycle.Bin` (the Unraid Recycle Bin plugin), `.Trash-*` and `*.tmp`. Each is a bare name, so it matches at any depth below the folder, and you can switch any of them off before you create the set. An existing folder set keeps the excludes it has. **Exclude system junk** in its edit window offers the same lines, and they reach the set only once you press **Exclude selected** and save.
+
+**Skip files larger than** keeps every file above the size you set out of a folder set's backups, so large videos stay out without a pattern for each file type. You set it in MB or GB when you add the set or in its edit window, and an empty field backs up files of any size.
 
 The same card carries warnings a folder scan cannot see. Immich, for example, keeps its albums, faces and dates in a PostgreSQL database in a separate container, so a file backup of the Immich container alone restores the pictures without any of that, and the restore looks like it worked. Back up the database container too.
 

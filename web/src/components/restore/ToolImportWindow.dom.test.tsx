@@ -50,7 +50,7 @@ function photosJob(): ToolImportJob {
     enabled: true,
     schedule: "daily 02:30",
     sets: [
-      { key: "0", name: "Family-photos-photos", source: "/source/photos", path: "user/photos", excludes: ["*.tmp"] },
+      { key: "0", name: "Family-photos-photos", source: "/source/photos", path: "user/photos", excludes: ["*.tmp"], maxFileSize: 2 * 1024 ** 3 },
       { key: "1", name: "Family-photos-videos", source: "/source/videos", path: "", excludes: [] },
       { key: "2", name: "Family-photos-music", source: "/source/music", path: "user/music", taken: "music", excludes: [] },
     ],
@@ -84,6 +84,7 @@ it("shows what each job would become before anything is created", async () => {
   expect(screen.getByText(en["toolImport.note.retention"])).toBeTruthy();
   expect(screen.getByText(en["toolImport.note.filter"].replace("{detail}", "{TemporaryFiles}"))).toBeTruthy();
   expect(screen.getByText(en["toolImport.excludes"].replace("{list}", "*.tmp"))).toBeTruthy();
+  expect(screen.getAllByText(en["files.maxFileSizeSet"].replace("{size}", "2 GB"))).toHaveLength(1);
   expect(screen.getByText(en["toolImport.signInCarried"])).toBeTruthy();
   expect(apply).not.toHaveBeenCalled();
 });

@@ -101,7 +101,7 @@ Die Karten darunter hängen von der Art des Eintrags ab:
 |---|---|
 | Container | **Gesicherte Ordner** (welche gemappten Ordner gesichert werden, mit **Cache-Ordner überspringen (CACHEDIR.TAG)**), **Ausschlussmuster**, **Andere Container stoppen**, **Befehle vorher und nachher**, **Datenbank**, **Wenn die App beschäftigt ist**, **Nach erfolgreicher Sicherung aktualisieren**, **Snapshot statt Stopp**, **Frühere Namen** |
 | VM | **VM** mit **Methode** (**Graceful (Herunterfahren)** oder **Live-Snapshot**) und **Nur geänderte Blöcke**, siehe die [Anleitung zur VM-Sicherung](vm-backup-ssh-setup.md#per-vm-method) |
-| Ordner-Set | **Ordner** und **Ausschlussmuster** |
+| Ordner-Set | **Ordner**, **Ausschlussmuster** und **Dateien überspringen, die größer sind als** |
 | Flash | **Flash-ZIP-Export**, das jede Flash-Sicherung als einfache `.zip` in einen Ordner deiner Wahl schreibt, in einem Schritt, sodass ein Sync-Werkzeug nie eine halbe Datei sieht. Eine Flash-Sicherung, die weniger enthält, als sie sollte, lässt das letzte ZIP an seinem Platz, und der Lauf des Exports sagt das. |
 | ZFS-Dataset | die untergeordneten Datasets, die zu stoppenden Container und die Befehle rund um den Snapshot, **Replik** und **Snapshot-Zugriff testen**, siehe [ZFS-Datasets](zfs-datasets.md) |
 
@@ -128,6 +128,8 @@ Die Karte **Ausschlussmuster** nimmt ein Muster pro Zeile. Gib Pfade so ein, wie
 Für bekannte Images wie Plex, Jellyfin, Sonarr, Radarr, Immich und Nextcloud bietet die Karte die Ordner an, die die App von selbst wieder füllt, etwa Caches, Logs und Vorschaubilder. Ausgeschlossen wird nichts, bis du **Auswahl ausschließen** drückst.
 
 Bei einem neuen Ordner-Set ist die Gruppe **Systemmüll** schon eingeschaltet: `.DS_Store`, `Thumbs.db`, `desktop.ini`, `@eaDir` (Synology), `.Recycle.Bin` (das Recycle-Bin-Plugin von Unraid), `.Trash-*` und `*.tmp`. Jede Zeile ist ein bloßer Name, passt also in jeder Tiefe unterhalb des Ordners, und du kannst jede davon abschalten, bevor du das Set anlegst. Ein bestehendes Ordner-Set behält seine Ausschlüsse. **Systemmüll ausschließen** in seinem Bearbeitungsfenster bietet dieselben Zeilen an, und ins Set kommen sie erst, wenn du **Auswahl ausschließen** drückst und speicherst.
+
+**Dateien überspringen, die größer sind als** hält jede Datei über der eingestellten Größe aus den Sicherungen eines Ordner-Sets heraus. So bleiben große Videos draußen, ohne dass du für jeden Dateityp ein Muster brauchst. Die Grenze stellst du in MB oder GB ein, beim Anlegen des Sets oder in seinem Bearbeitungsfenster, und bei leerem Feld werden Dateien jeder Größe gesichert.
 
 Dieselbe Karte trägt Warnungen, die ein Ordnerscan nicht sehen kann. Immich zum Beispiel hält seine Alben, Gesichter und Datumsangaben in einer PostgreSQL-Datenbank in einem separaten Container, daher stellt eine Dateisicherung allein des Immich-Containers die Bilder ohne all das wieder her, und die Wiederherstellung sieht aus, als hätte sie geklappt. Sichere den Datenbank-Container auch.
 

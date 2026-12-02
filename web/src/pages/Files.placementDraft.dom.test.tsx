@@ -58,6 +58,13 @@ describe("adding a folder set", () => {
     await waitFor(() => expect(fake.callsTo("createFileSet")).toEqual([[BASE]]));
   });
 
+  it("creates a set with the size limit it was given", async () => {
+    await openAdd();
+    fireEvent.change(screen.getByRole("spinbutton", { name: "Skip files larger than" }), { target: { value: "500" } });
+    fillAndSave();
+    await waitFor(() => expect(fake.callsTo("createFileSet")).toEqual([[{ ...BASE, maxFileSize: 500 * 1024 ** 2 }]]));
+  });
+
   it("sends the copies that were changed and nothing about the location", async () => {
     fake.reply("getPlacementOptions", {
       ok: true,

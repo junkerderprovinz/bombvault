@@ -109,6 +109,9 @@ func TestToolImportPreviewFindsTheFoldersAndKeepsTheSecretsOut(t *testing.T) {
 	if want := []string{"*.tmp", "*thumbnails*", "/mnt/user/photos/.trash"}; !reflect.DeepEqual(photos.Excludes, want) {
 		t.Errorf("photos excludes = %q, want %q", photos.Excludes, want)
 	}
+	if photos.MaxFileSize != 2<<30 || videos.MaxFileSize != 2<<30 {
+		t.Errorf("the job's 2GB limit shows as %d and %d on its sets", photos.MaxFileSize, videos.MaxFileSize)
+	}
 	if videos.Path != "" || videos.Source != "/source/videos" || videos.Name != "Family-photos-videos" {
 		t.Errorf("a folder that is not there should be left for the user to pick: %+v", videos)
 	}
@@ -172,7 +175,7 @@ func TestToolImportCreatesTheSignInTheLocationAndTheSets(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if videos.Path != "user/videos-new" || !reflect.DeepEqual(videos.Excludes, []string{"*.tmp", "*thumbnails*"}) {
+	if videos.Path != "user/videos-new" || !reflect.DeepEqual(videos.Excludes, []string{"*.tmp", "*thumbnails*"}) || videos.MaxFileSize != 2<<30 {
 		t.Errorf("videos = %+v", videos)
 	}
 

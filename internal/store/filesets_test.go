@@ -207,6 +207,34 @@ func TestUpdateFileSet(t *testing.T) {
 	}
 }
 
+func TestFileSetKeepsItsSizeLimit(t *testing.T) {
+	r := newRepo(t)
+	fs, err := r.CreateFileSet(store.FileSet{Name: "videos", Path: "user/videos", MaxFileSize: 2 << 30})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, err := r.GetFileSetByName("videos"); err != nil || got.MaxFileSize != 2<<30 {
+		t.Fatalf("created with %d, read back %d (%v)", 2<<30, got.MaxFileSize, err)
+	}
+
+	fs.MaxFileSize = 300 << 20
+	if err := r.UpdateFileSet(fs); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := r.GetFileSet(fs.ID); err != nil || got.MaxFileSize != 300<<20 {
+		t.Fatalf("updated to %d, read back %d (%v)", 300<<20, got.MaxFileSize, err)
+	}
+
+	fs.MaxFileSize = 0
+	if err := r.UpdateFileSetClearingSelection(fs); err != nil {
+		t.Fatal(err)
+	}
+	sets, err := r.ListFileSets()
+	if err != nil || len(sets) != 1 || sets[0].MaxFileSize != 0 {
+		t.Fatalf("a cleared limit lists as %+v (%v)", sets, err)
+	}
+}
+
 func TestUpdateFileSetClearingSelection(t *testing.T) {
 	db := store.OpenMem(t)
 	if err := store.Migrate(db); err != nil {

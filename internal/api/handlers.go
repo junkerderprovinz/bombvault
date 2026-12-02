@@ -6069,17 +6069,20 @@ func (h *Handler) handleListFileSets(w http.ResponseWriter, r *http.Request) {
 }
 
 // handleCreateFileSet creates a file set. POST /api/files/sets
-// body {name, path, excludes, enabled, repo, copies}. Without repo the set is
-// open and takes the Folders default at its first backup; with it, the empty
-// string for the domain repository included, it stays where it is put.
+// body {name, path, excludes, maxFileSize, enabled, repo, copies}. Without
+// repo the set is open and takes the Folders default at its first backup; with
+// it, the empty string for the domain repository included, it stays where it
+// is put.
 func (h *Handler) handleCreateFileSet(w http.ResponseWriter, r *http.Request) {
 	var body struct {
-		Name     string        `json:"name"`
-		Path     string        `json:"path"`
-		Excludes []string      `json:"excludes"`
-		Enabled  *bool         `json:"enabled"`
-		Repo     *string       `json:"repo"`
-		Copies   *copiesChoice `json:"copies"`
+		Name     string   `json:"name"`
+		Path     string   `json:"path"`
+		Excludes []string `json:"excludes"`
+		// MaxFileSize is in bytes, and 0 backs up files of any size.
+		MaxFileSize int64         `json:"maxFileSize"`
+		Enabled     *bool         `json:"enabled"`
+		Repo        *string       `json:"repo"`
+		Copies      *copiesChoice `json:"copies"`
 	}
 	if !decodeBody(w, r, &body) {
 		return
@@ -6089,10 +6092,11 @@ func (h *Handler) handleCreateFileSet(w http.ResponseWriter, r *http.Request) {
 		enabled = *body.Enabled
 	}
 	fs := store.FileSet{
-		Name:     strings.TrimSpace(body.Name),
-		Path:     strings.TrimSpace(body.Path),
-		Excludes: body.Excludes,
-		Enabled:  enabled,
+		Name:        strings.TrimSpace(body.Name),
+		Path:        strings.TrimSpace(body.Path),
+		Excludes:    body.Excludes,
+		MaxFileSize: body.MaxFileSize,
+		Enabled:     enabled,
 	}
 	if body.Repo != nil {
 		fs.Repo = strings.TrimSpace(*body.Repo)
@@ -6135,20 +6139,21 @@ func (h *Handler) handleCreateFileSet(w http.ResponseWriter, r *http.Request) {
 }
 
 // handlePatchFileSet partially updates a file set. PATCH /api/files/sets/{id}
-// body {name?, path?, excludes?, enabled?, selectedPaths?} — pointers so an
-// enabled-only PATCH doesn't reset the other fields; the MERGED set is
-// re-validated so a patch can never sneak an invalid name/path past the
-// create-time checks.
+// body {name?, path?, excludes?, maxFileSize?, enabled?, selectedPaths?}. The
+// fields are pointers so an enabled-only PATCH doesn't reset the others, and
+// the merged set is validated again so a patch can never sneak an invalid name
+// or path past the checks a new set gets.
 func (h *Handler) handlePatchFileSet(w http.ResponseWriter, r *http.Request) {
 	id, ok := h.fileSetIDParam(w, r)
 	if !ok {
 		return
 	}
 	var body struct {
-		Name     *string   `json:"name"`
-		Path     *string   `json:"path"`
-		Excludes *[]string `json:"excludes"`
-		Enabled  *bool     `json:"enabled"`
+		Name        *string   `json:"name"`
+		Path        *string   `json:"path"`
+		Excludes    *[]string `json:"excludes"`
+		MaxFileSize *int64    `json:"maxFileSize"`
+		Enabled     *bool     `json:"enabled"`
 		// #199. Its own field rather than part of the set, because the store
 		// setter is separate for the same reason: a form that does not know
 		// about the cadence must not be able to clear one by omitting it.
@@ -6202,6 +6207,9 @@ func (h *Handler) handlePatchFileSet(w http.ResponseWriter, r *http.Request) {
 	}
 	if body.Excludes != nil {
 		fs.Excludes = *body.Excludes
+	}
+	if body.MaxFileSize != nil {
+		fs.MaxFileSize = *body.MaxFileSize
 	}
 	if body.Enabled != nil {
 		fs.Enabled = *body.Enabled

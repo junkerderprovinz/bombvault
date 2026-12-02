@@ -101,7 +101,7 @@ Alla olevat kortit riippuvat merkinnän lajista:
 |---|---|
 | Kontti | **Varmuuskopioitavat kansiot** (mitkä liitetyt kansiot varmuuskopioidaan, kohdalla **Ohita välimuistikansiot (CACHEDIR.TAG)**), **Poissulkumallit**, **Pysäytä muut säiliöt**, **Komennot ennen ja jälkeen**, **Tietokanta**, **Kun sovellus on kiireinen**, **Päivitä onnistuneen varmuuskopioinnin jälkeen**, **Tilannevedos pysäytyksen sijaan**, **Aiemmat nimet** |
 | VM | **VM** kohdilla **Menetelmä** (**Hallittu (sammutus)** tai **Live-tilannekuva**) ja **Vain muuttuneet lohkot**, katso [VM-varmuuskopiointiopas](vm-backup-ssh-setup.md#per-vm-method) |
-| Kansiojoukko | **Kansio** ja **Poissulkumallit** |
+| Kansiojoukko | **Kansio**, **Poissulkumallit** ja **Ohita tiedostot, jotka ovat suurempia kuin** |
 | Flash-asema | **Flashin zip-vienti**, joka kirjoittaa jokaisen flash-varmuuskopion tavallisena `.zip`-tiedostona valitsemaasi kansioon yhdellä kertaa, jotta synkronointityökalu ei koskaan näe puolikasta tiedostoa. Jos flash-varmuuskopiossa on vähemmän kuin pitäisi, viimeisin ZIP jää paikalleen, ja viennin ajo kertoo sen. |
 | ZFS-tietojoukko | alatietojoukot, pysäytettävät kontit ja tilannevedoksen ympärillä olevat komennot, **Replika** ja **Kokeile pääsyä tilannevedoksiin**, katso [ZFS-tietojoukot](zfs-datasets.md) |
 
@@ -128,6 +128,8 @@ Asetukset tallentuvat itsestään, kun muutat niitä.
 Tunnetuille imageille, kuten Plex, Jellyfin, Sonarr, Radarr, Immich ja Nextcloud, kortti tarjoaa kansiot, jotka sovellus täyttää itse uudelleen, kuten välimuistit, lokit ja pikkukuvat. Mitään ei suljeta pois, ennen kuin painat **Sulje valitut pois**.
 
 Uusi kansiojoukko alkaa **Järjestelmäroska**-ryhmä päällä: `.DS_Store`, `Thumbs.db`, `desktop.ini`, `@eaDir` (Synology), `.Recycle.Bin` (Unraidin Recycle Bin -lisäosa), `.Trash-*` ja `*.tmp`. Jokainen niistä on pelkkä nimi, joten se täsmää millä tahansa syvyydellä kansion alla, ja voit kytkeä minkä tahansa niistä pois ennen kuin luot joukon. Olemassa oleva kansiojoukko säilyttää poissulkunsa. Sen muokkausikkunassa **Sulje järjestelmäroska pois** tarjoaa samat rivit, ja ne päätyvät joukkoon vasta, kun painat **Sulje valitut pois** ja tallennat.
+
+**Ohita tiedostot, jotka ovat suurempia kuin** pitää jokaisen asettamaasi kokoa suuremman tiedoston poissa kansiojoukon varmuuskopioista, joten isot videot jäävät pois ilman mallia jokaiselle tiedostotyypille. Asetat rajan yksikössä MB tai GB joukkoa lisätessäsi tai sen muokkausikkunassa, ja tyhjällä kentällä varmuuskopioidaan kaikenkokoiset tiedostot.
 
 Samalla kortilla on varoituksia, joita kansioiden skannaus ei näe. Immich esimerkiksi pitää albuminsa, kasvonsa ja päivämääränsä PostgreSQL-tietokannassa erillisessä kontissa, joten pelkän Immich-kontin tiedostovarmuuskopio palauttaa kuvat ilman mitään tästä, ja palautus näyttää onnistuneen. Varmuuskopioi myös tietokantakontti.
 

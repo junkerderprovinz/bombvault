@@ -8,13 +8,14 @@ import type { Entry, EntryTab } from "../../lib/entry";
 import { useT } from "../../lib/i18n";
 import { tLtr } from "../../lib/ltrFragments";
 import { relativeTime } from "../../lib/reltime";
+import { sizeLimitText } from "../../lib/sizeLimit";
 import { emergencyPath } from "../../lib/restorePlan";
 import { useToast } from "../../lib/toast";
 import { zfsCodeSentence, zfsFixKey } from "../../lib/zfsCodes";
 import { Button } from "../Button";
 import { IconFilter, IconInfo, IconStop } from "../glyphs";
 import { InfoBubble } from "../InfoBubble";
-import { IconCheck, IconFolder, IconRecovery, IconTrash } from "../navGlyphs";
+import { IconCheck, IconFile, IconFolder, IconRecovery, IconTrash } from "../navGlyphs";
 import { failText } from "../zfs/failText";
 import { RED_CODES } from "../zfs/ZFSDatasetRow";
 import { zfsMemberActionable } from "../zfs/ZFSMemberList";
@@ -120,11 +121,17 @@ function ZFSHead({ dataset, onChanged }: { dataset: ZFSDatasetView; onChanged: (
 
 function FilesHead({ set }: { set: FileSetView }) {
   const { t } = useT();
+  const maxFileSize = set.maxFileSize ?? 0;
   return (
     <>
-      {set.excludes.length > 0 && (
+      {(set.excludes.length > 0 || maxFileSize > 0) && (
         <Facts>
-          <Fact glyph={<IconFilter />}>{t("files.excludesCount").replace("{n}", String(set.excludes.length))}</Fact>
+          {set.excludes.length > 0 && (
+            <Fact glyph={<IconFilter />}>{t("files.excludesCount").replace("{n}", String(set.excludes.length))}</Fact>
+          )}
+          {maxFileSize > 0 && (
+            <Fact glyph={<IconFile />}>{t("files.maxFileSizeSet").replace("{size}", sizeLimitText(maxFileSize))}</Fact>
+          )}
         </Facts>
       )}
       {set.path === "" ? (

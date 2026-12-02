@@ -87,6 +87,33 @@ func TestAFolderSetRecordsItsOwnFingerprint(t *testing.T) {
 	}
 }
 
+func TestAFolderSetsSizeLimitReachesResticAndItsFingerprint(t *testing.T) {
+	eng := &fakeResticEngine{}
+	h, st, svc, root := newTestRouterSvcDir(t, &fakeServiceDocker{}, eng)
+	if err := os.MkdirAll(filepath.Join(root, "media"), 0o750); err != nil {
+		t.Fatal(err)
+	}
+	set, err := st.CreateFileSet(store.FileSet{Name: "media", Path: "media"})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	before := backupSetAndReadFingerprint(t, h, st, svc, set.ID)
+	if eng.lastMode.ExcludeLargerThan != 0 {
+		t.Fatalf("a set without a limit ran with --exclude-larger-than %d", eng.lastMode.ExcludeLargerThan)
+	}
+	if w, m := doJSON(t, h, http.MethodPatch, "/api/files/sets/"+set.ID, `{"maxFileSize":314572800}`); w.Code != http.StatusOK || m["ok"] != true {
+		t.Fatalf("patch the limit: %d %v", w.Code, m)
+	}
+	after := backupSetAndReadFingerprint(t, h, st, svc, set.ID)
+	if eng.lastMode.ExcludeLargerThan != 300<<20 {
+		t.Fatalf("restic ran with a limit of %d bytes, want %d", eng.lastMode.ExcludeLargerThan, 300<<20)
+	}
+	if after == before {
+		t.Fatalf("the set's size limit changed and its fingerprint stayed %q", before)
+	}
+}
+
 func backupAndReadFingerprint(t *testing.T, h http.Handler, st *store.Repo, svc *api.Service, name string) string {
 	t.Helper()
 	if w, _ := doJSON(t, h, http.MethodPost, "/api/containers/"+name+"/backup", ""); w.Code != http.StatusOK {

@@ -75,6 +75,24 @@ describe("system junk on a new folder set", () => {
   });
 });
 
+describe("the size limit on a new folder set", () => {
+  it("is sent in bytes for the number and unit chosen", async () => {
+    created.mockClear();
+    renderForm();
+    fireEvent.change(screen.getByRole("spinbutton", { name: en["files.maxFileSize"] }), { target: { value: "4" } });
+    fireEvent.click(screen.getByRole("radio", { name: "GB" }));
+    await create();
+    expect(created.mock.calls[0][0]).toMatchObject({ maxFileSize: 4 * 1024 ** 3 });
+  });
+
+  it("is left off a set created with the field empty", async () => {
+    created.mockClear();
+    renderForm();
+    await create();
+    expect(created.mock.calls[0][0]).not.toHaveProperty("maxFileSize");
+  });
+});
+
 describe("found folders", () => {
   it("are named by their host path under a Host Data root of /", () => {
     renderForm("/");
