@@ -265,7 +265,7 @@ func TestADumpOnlyDatabaseWithItsDataStillOnTheHostStartsAsBefore(t *testing.T) 
 func shopStackOnDisk(t *testing.T) (*shopStack, string) {
 	t.Helper()
 	dir := t.TempDir()
-	t.Chdir(dir)
+	api.Chdir(t, dir)
 	root := filepath.ToSlash(strings.TrimPrefix(dir, filepath.VolumeName(dir)))
 	folder := root + "/stacks/shop"
 	for rel, content := range map[string]string{"stacks/shop/compose.yaml": "services: {}", "appdata/app/app.db": "app", "appdata/db/PG_VERSION": "16"} {
