@@ -45,7 +45,7 @@ var openedClosed = []string{
 	"/api/tokens", "/api/v1",
 	"/metrics", "/widget", "/api/widget",
 	"/api/fortress/open", strings.TrimSuffix(fortress.OpenPath, "/"),
-	"/api/group/call", relayConnectPath,
+	"/api/group/call", relayConnectPath, relayBridgePath,
 }
 
 // openedReadOnly are what an opened page may read but not change: the

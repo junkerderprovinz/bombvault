@@ -36,6 +36,10 @@ import (
 // address it already has.
 const relayConnectPath = "/relay/connect"
 
+// relayBridgePath is where that relay joins two members for a stream or an
+// upload it alone connects them for.
+const relayBridgePath = "/relay/bridge"
+
 func (s *Service) buildGroup() {
 	s.groupOnce.Do(func() {
 		s.groupMgr = group.NewManager(http.HandlerFunc(s.servePeer), s.store)
@@ -1201,6 +1205,17 @@ func (h *Handler) handleRelayConnect(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	h.svc.relayServer().ServeHTTP(w, r)
+}
+
+// handleRelayBridge is the bridge of the relay this instance serves, under the
+// same switch as its socket. GET /relay/bridge
+func (h *Handler) handleRelayBridge(w http.ResponseWriter, r *http.Request) {
+	g, err := h.store.GetGroupState()
+	if err != nil || !g.RelayServe || !h.svc.pairing().Active() {
+		http.NotFound(w, r)
+		return
+	}
+	h.svc.relayServer().ServeBridge(w, r)
 }
 
 // handleGroupCall answers a member's direct call on the local network, of the

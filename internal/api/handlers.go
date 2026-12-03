@@ -5130,11 +5130,12 @@ func (h *Handler) decryptTOTPSecret(stored string) (string, error) {
 //   - GET /widget and GET /api/widget/data  (the embeddable dashboard widget,
 //     gated on the stored widget token, failing closed with 403 when none is
 //     set. POST/DELETE /api/widget/token stay session-protected.)
-//   - POST /api/group/call and GET /relay/connect  (a member of the pairing
-//     group calling this instance directly, and the relay socket while this
-//     instance serves one. The call is signed and sealed with keys only
-//     members hold, the socket admits the group's relay key only, and outside
-//     a group both answer 404.)
+//   - POST /api/group/call, GET /relay/connect and GET /relay/bridge  (a
+//     member of the pairing group calling this instance directly, and the
+//     relay socket and its bridge while this instance serves one. The call is
+//     signed and sealed with keys only members hold, the socket admits the
+//     group's relay key only, the bridge joins only members connected on it,
+//     and outside a group all three answer 404.)
 //   - POST /mcp and the OAuth endpoints  (an assistant's MCP client carries
 //     no session cookie either. It is self-gated on its own keys and answers
 //     404 while none exists. The key management routes under /api/mcp stay
@@ -5242,7 +5243,7 @@ func authGatePublicPath(path string) bool {
 	case "/api/auth", "/api/health",
 		"/metrics",
 		"/widget", "/api/widget/data",
-		"/api/group/call", relayConnectPath,
+		"/api/group/call", relayConnectPath, relayBridgePath,
 		mcpEndpointPath, kitstatus.StatusPath, kitstatus.LogPath,
 		oauthResourceMeta, oauthServerMetaPath, oauthRegisterPath, oauthTokenPath, oauthRevokePath:
 		return true

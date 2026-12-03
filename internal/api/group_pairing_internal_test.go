@@ -571,6 +571,18 @@ func TestTheRelaySocketExistsOnlyWhileServing(t *testing.T) {
 	}
 }
 
+func TestTheRelayBridgeExistsOnlyWhileServing(t *testing.T) {
+	in := newInstance(t, "attic", strings.Repeat("b3", 32))
+	in.do(t, http.MethodPost, "/api/group/phrase", nil)
+	if code, _ := in.do(t, http.MethodGet, relayBridgePath, nil); code != http.StatusNotFound {
+		t.Fatalf("relay bridge with the switch off answered %d, want 404", code)
+	}
+	in.do(t, http.MethodPut, "/api/group/relay", map[string]any{"serve": true})
+	if code, _ := in.do(t, http.MethodGet, relayBridgePath, nil); code != http.StatusUpgradeRequired {
+		t.Fatalf("relay bridge with the switch on answered %d, want it to ask for a WebSocket", code)
+	}
+}
+
 func TestRelayAddressIsNormalised(t *testing.T) {
 	for in, want := range map[string]string{
 		"relay.example.org":                    "https://relay.example.org",
