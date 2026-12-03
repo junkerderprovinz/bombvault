@@ -456,3 +456,36 @@ func TestAMemberOpensAnotherWhileItReconnects(t *testing.T) {
 		})
 	}
 }
+
+func TestADirectCallWhileTheFortressClosesFindsNoGroup(t *testing.T) {
+	a := newInstance(t, "cellar", strings.Repeat("a1", 32))
+	b := newInstance(t, "attic", strings.Repeat("b2", 32))
+	for _, in := range []*instance{a, b} {
+		servePages(in)
+		atAddress(t, in)
+		if _, out := in.do(t, http.MethodPost, "/api/group/phrase", nil); out["ok"] != true {
+			t.Fatalf("new phrase = %v", out)
+		}
+	}
+	inOneFortress(t, a, b)
+
+	// closeFortress lets go of the fortress first, then the pairing stops
+	// following it. A caller gives up on a group that refuses it and waits
+	// out one that is not open.
+	b.svc.house.mu.Lock()
+	f := b.svc.house.f
+	b.svc.house.f = nil
+	b.svc.house.mu.Unlock()
+	t.Cleanup(func() {
+		b.svc.house.mu.Lock()
+		b.svc.house.f = f
+		b.svc.house.mu.Unlock()
+	})
+	if code, _ := b.do(t, http.MethodPost, "/api/group/call", map[string]any{}); code != http.StatusNotFound {
+		t.Fatalf("direct call while the pairing still follows = %d, want %d", code, http.StatusNotFound)
+	}
+	b.svc.pairing().Follow(nil, "")
+	if code, _ := b.do(t, http.MethodPost, "/api/group/call", map[string]any{}); code != http.StatusNotFound {
+		t.Fatalf("direct call once the pairing let go = %d, want %d", code, http.StatusNotFound)
+	}
+}
