@@ -230,8 +230,8 @@ func (h *Handler) Router() http.Handler {
 	// The pairing group. A member's direct call, the relay socket and its
 	// bridge carry no session, so all three are on authGate's allowlist and
 	// gate themselves: the call on the group's signing and sealing keys, the
-	// socket and the bridge on the group's relay key and the serve switch. What a member may ask once inside is
-	// peerRoutes in group.go, not this router.
+	// socket and the bridge on the group's relay key and the serve switch. What
+	// a member may ask once inside is peerRoutes in group.go, not this router.
 	mux.HandleFunc("POST /api/group/call", h.handleGroupCall)
 	mux.HandleFunc("GET "+relayConnectPath, h.handleRelayConnect)
 	mux.HandleFunc("GET "+relayBridgePath, h.handleRelayBridge)
