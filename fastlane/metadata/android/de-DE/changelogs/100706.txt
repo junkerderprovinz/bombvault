@@ -1,0 +1,1 @@
+BombVault 10.7.6 verschlüsselt jeden Aufruf zwischen den Apps deiner Festung für genau die App, für die er bestimmt ist, und das Relay, das BombVault bereitstellt, trägt jetzt auch Dateien zwischen ihnen.

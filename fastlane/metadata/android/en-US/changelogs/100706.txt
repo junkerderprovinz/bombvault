@@ -1,0 +1,1 @@
+BombVault 10.7.6 seals every call between the apps in your fortress to the one app it is for, and the relay it serves can carry files between them.
