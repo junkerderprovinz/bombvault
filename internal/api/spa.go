@@ -11,10 +11,11 @@ import (
 	"github.com/junkerderprovinz/parleyport/kit/signin"
 )
 
-// NewSPAHandler hands /api/, /signin/, /metrics, /widget, /mcp and the OAuth endpoints
-// to apiRouter, serves existing files from spaFS and answers every other path
-// with index.html, so deep links and reloads work. The ones outside /api sit
-// there because Prometheus, embedding pages and MCP clients expect those URLs.
+// NewSPAHandler hands /api/, /signin/, /metrics, /widget, /mcp, the relay and
+// the OAuth endpoints to apiRouter, serves existing files from spaFS and
+// answers every other path with index.html, so deep links and reloads work.
+// The ones outside /api sit there because Prometheus, embedding pages, MCP
+// clients and other members expect those URLs.
 // The consent page at /oauth/authorize is part of the shell.
 func NewSPAHandler(spaFS fs.FS, apiRouter http.Handler) http.Handler {
 	fileServer := http.FileServerFS(spaFS)
@@ -25,7 +26,7 @@ func NewSPAHandler(spaFS fs.FS, apiRouter http.Handler) http.Handler {
 		// answer is a 404, or a 401 while a login password is set.
 		switch p := r.URL.Path; {
 		case p == "/api" || strings.HasPrefix(p, "/api/") || strings.HasPrefix(p, signin.BrowserPrefix) ||
-			p == "/metrics" || p == "/widget" || p == relayConnectPath ||
+			p == "/metrics" || p == "/widget" || p == relayConnectPath || p == relayBridgePath ||
 			p == mcpEndpointPath || strings.HasPrefix(p, mcpEndpointPath+"/"),
 			p == oauthResourceMeta, p == oauthServerMetaPath,
 			p == oauthRegisterPath, p == oauthTokenPath, p == oauthRevokePath:

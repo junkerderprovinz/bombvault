@@ -104,6 +104,27 @@ func TestSPADelegatesAPIOwnedPages(t *testing.T) {
 	}
 }
 
+// The relay an instance serves answers its socket and its bridge outside /api.
+// A member dialling either and getting the shell would fail the WebSocket
+// upgrade with nothing in any log.
+func TestSPAHandsTheRelaySocketAndBridgeToTheAPI(t *testing.T) {
+	apiMux := http.NewServeMux()
+	for _, p := range []string{"/relay/connect", "/relay/bridge"} {
+		apiMux.HandleFunc("GET "+p, func(w http.ResponseWriter, _ *http.Request) {
+			_, _ = w.Write([]byte(p))
+		})
+	}
+	h := api.NewSPAHandler(testSPAFS(), apiMux)
+
+	for _, p := range []string{"/relay/connect", "/relay/bridge"} {
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, httptest.NewRequest(http.MethodGet, p, nil))
+		if w.Code != http.StatusOK || w.Body.String() != p {
+			t.Errorf("%s: code=%d body=%q, want the API router's answer", p, w.Code, w.Body.String())
+		}
+	}
+}
+
 // A client that gets a 401 from /mcp asks for OAuth metadata next. The shell
 // would answer 200 with markup, and the client would report a parse error
 // instead of "unauthorized".
