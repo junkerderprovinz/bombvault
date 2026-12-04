@@ -26,7 +26,7 @@ func NewSPAHandler(spaFS fs.FS, apiRouter http.Handler) http.Handler {
 		// answer is a 404, or a 401 while a login password is set.
 		switch p := r.URL.Path; {
 		case p == "/api" || strings.HasPrefix(p, "/api/") || strings.HasPrefix(p, signin.BrowserPrefix) ||
-			p == "/metrics" || p == "/widget" || p == relayConnectPath || p == relayBridgePath ||
+			p == "/metrics" || p == "/widget" || p == relayConnectPath || p == relayBridgePath || p == relayYggPath ||
 			p == mcpEndpointPath || strings.HasPrefix(p, mcpEndpointPath+"/"),
 			p == oauthResourceMeta, p == oauthServerMetaPath,
 			p == oauthRegisterPath, p == oauthTokenPath, p == oauthRevokePath:

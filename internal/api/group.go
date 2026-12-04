@@ -29,6 +29,7 @@ import (
 	"github.com/junkerderprovinz/parleyport/kit/lan"
 	kitmember "github.com/junkerderprovinz/parleyport/kit/member"
 	"github.com/junkerderprovinz/parleyport/kit/phrase"
+	"github.com/junkerderprovinz/parleyport/kit/punch"
 	"github.com/junkerderprovinz/parleyport/kit/relay"
 )
 
@@ -39,6 +40,10 @@ const relayConnectPath = "/relay/connect"
 // relayBridgePath is where that relay joins two members for a stream or an
 // upload it alone connects them for.
 const relayBridgePath = "/relay/bridge"
+
+// relayYggPath is where the members' Yggdrasil nodes link to the relay's node
+// for their group.
+const relayYggPath = "/relay/ygg"
 
 func (s *Service) buildGroup() {
 	s.groupOnce.Do(func() {
@@ -91,8 +96,53 @@ func (s *Service) StartGroup() {
 	go s.settleAllEarlierPulls(context.Background())
 }
 
-// StopGroup closes the relay connection and the discovery service.
-func (s *Service) StopGroup() { s.pairing().Close() }
+// StopGroup closes the relay connection, the discovery service and the
+// relay this instance serves.
+func (s *Service) StopGroup() {
+	s.pairing().Close()
+	s.serveSTUN(false)
+	s.relayServer().Close()
+}
+
+// serveSTUN opens or closes the STUN responder of the relay this instance
+// serves. Members ask it on the port of the relay's address, so it listens on
+// the UDP twin of the web UI's port, where the router forwards that port.
+func (s *Service) serveSTUN(on bool) {
+	s.stunMu.Lock()
+	defer s.stunMu.Unlock()
+	if !on {
+		if s.stun != nil {
+			_ = s.stun.Close()
+			s.stun = nil
+		}
+		return
+	}
+	if s.stun != nil {
+		return
+	}
+	port := s.cfg.HTTPSPort
+	if s.cfg.HTTPOnly {
+		port = s.cfg.Port
+	}
+	addr := net.JoinHostPort(s.cfg.BindHost, strconv.Itoa(port))
+	c, err := net.ListenPacket("udp", addr)
+	if err != nil {
+		log.Printf("relay: no STUN on UDP %s, members link through the relay alone: %v", addr, err)
+		return
+	}
+	s.stun = c
+	go func() { _ = punch.ServeSTUN(c) }()
+}
+
+// stunPort is the UDP port the STUN responder listens on, 0 while it is off.
+func (s *Service) stunPort() uint16 {
+	s.stunMu.Lock()
+	defer s.stunMu.Unlock()
+	if s.stun == nil {
+		return 0
+	}
+	return s.stun.LocalAddr().(*net.UDPAddr).AddrPort().Port()
+}
 
 // groupSecret returns the stored group secret, or nil outside a group.
 func (s *Service) groupSecret(g store.GroupState) ([]byte, error) {
@@ -120,6 +170,7 @@ func (s *Service) applyGroup() {
 	// would otherwise stay open until they drop.
 	s.relayServe.Store(g.RelayServe)
 	s.relayServer().Revoke()
+	s.serveSTUN(g.RelayServe && s.pairing().Active())
 	s.groupApplied.Store(time.Now().UnixNano())
 }
 
@@ -1216,6 +1267,18 @@ func (h *Handler) handleRelayBridge(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	h.svc.relayServer().ServeBridge(w, r)
+}
+
+// handleRelayYggdrasil takes the links of the members' Yggdrasil nodes to the
+// relay this instance serves, under the same switch as its socket.
+// GET /relay/ygg
+func (h *Handler) handleRelayYggdrasil(w http.ResponseWriter, r *http.Request) {
+	g, err := h.store.GetGroupState()
+	if err != nil || !g.RelayServe || !h.svc.pairing().Active() {
+		http.NotFound(w, r)
+		return
+	}
+	h.svc.relayServer().ServeYggdrasil(w, r)
 }
 
 // handleGroupCall answers a member's direct call on the local network, of the

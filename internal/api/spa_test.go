@@ -104,19 +104,19 @@ func TestSPADelegatesAPIOwnedPages(t *testing.T) {
 	}
 }
 
-// The relay an instance serves answers its socket and its bridge outside /api.
-// A member dialling either and getting the shell would fail the WebSocket
-// upgrade with nothing in any log.
-func TestSPAHandsTheRelaySocketAndBridgeToTheAPI(t *testing.T) {
+// The relay an instance serves answers its socket, its bridge and its
+// Yggdrasil link outside /api. A member dialling one and getting the shell
+// would fail the WebSocket upgrade with nothing in any log.
+func TestSPAHandsTheRelayPathsToTheAPI(t *testing.T) {
 	apiMux := http.NewServeMux()
-	for _, p := range []string{"/relay/connect", "/relay/bridge"} {
+	for _, p := range []string{"/relay/connect", "/relay/bridge", "/relay/ygg"} {
 		apiMux.HandleFunc("GET "+p, func(w http.ResponseWriter, _ *http.Request) {
 			_, _ = w.Write([]byte(p))
 		})
 	}
 	h := api.NewSPAHandler(testSPAFS(), apiMux)
 
-	for _, p := range []string{"/relay/connect", "/relay/bridge"} {
+	for _, p := range []string{"/relay/connect", "/relay/bridge", "/relay/ygg"} {
 		w := httptest.NewRecorder()
 		h.ServeHTTP(w, httptest.NewRequest(http.MethodGet, p, nil))
 		if w.Code != http.StatusOK || w.Body.String() != p {

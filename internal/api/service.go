@@ -699,6 +699,10 @@ type Service struct {
 	// relayServe mirrors the stored serve switch for relaySrv.Admit, which
 	// runs on every relay handshake.
 	relayServe atomic.Bool
+	// stun answers STUN for the relay this instance serves, nil while it
+	// serves none.
+	stunMu sync.Mutex
+	stun   net.PacketConn
 	// groupApplied is when applyGroup last rebuilt the connections to the
 	// group, in Unix nanoseconds.
 	groupApplied atomic.Int64

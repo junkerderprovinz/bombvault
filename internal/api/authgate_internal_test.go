@@ -24,7 +24,7 @@ import (
 // /api/mcp stay session-protected. The kit's routes decide who may call them.
 var authGatePublicPaths = []string{
 	"/api/auth", "/api/health", "/metrics", "/widget", "/api/widget/data",
-	"/api/group/call", "/relay/connect", "/mcp",
+	"/api/group/call", "/relay/connect", "/relay/bridge", "/relay/ygg", "/mcp",
 	"/api/signin/v1/options", "/api/signin/v1/login", "/signin/oidc/callback",
 }
 

@@ -227,14 +227,16 @@ func (h *Handler) Router() http.Handler {
 	mux.HandleFunc("POST /api/widget/token", h.handleWidgetTokenGenerate)
 	mux.HandleFunc("DELETE /api/widget/token", h.handleWidgetTokenDisable)
 
-	// The pairing group. A member's direct call, the relay socket and its
-	// bridge carry no session, so all three are on authGate's allowlist and
-	// gate themselves: the call on the group's signing and sealing keys, the
-	// socket and the bridge on the group's relay key and the serve switch. What
-	// a member may ask once inside is peerRoutes in group.go, not this router.
+	// The pairing group. A member's direct call and the relay's socket,
+	// bridge and Yggdrasil link carry no session, so they are on authGate's
+	// allowlist and gate themselves: the call on the group's signing and
+	// sealing keys, the relay's paths on the group's relay key and the serve
+	// switch. What a member may ask once inside is peerRoutes in group.go, not
+	// this router.
 	mux.HandleFunc("POST /api/group/call", h.handleGroupCall)
 	mux.HandleFunc("GET "+relayConnectPath, h.handleRelayConnect)
 	mux.HandleFunc("GET "+relayBridgePath, h.handleRelayBridge)
+	mux.HandleFunc("GET "+relayYggPath, h.handleRelayYggdrasil)
 	mux.HandleFunc("GET /api/group", h.handleGroup)
 	mux.HandleFunc("POST /api/group/phrase", h.handleGroupCreate)
 	mux.HandleFunc("POST /api/group/phrase/show", h.handleGroupShow)

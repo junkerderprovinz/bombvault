@@ -7,8 +7,10 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net"
 	"net/http"
 	"net/http/httptest"
+	"net/netip"
 	"os"
 	"path/filepath"
 	"slices"
@@ -27,6 +29,7 @@ import (
 	"github.com/junkerderprovinz/bombvault/internal/store"
 	kitgroup "github.com/junkerderprovinz/parleyport/kit/group"
 	kitmember "github.com/junkerderprovinz/parleyport/kit/member"
+	"github.com/junkerderprovinz/parleyport/kit/punch"
 	"github.com/junkerderprovinz/parleyport/kit/relay"
 )
 
@@ -580,6 +583,47 @@ func TestTheRelayBridgeExistsOnlyWhileServing(t *testing.T) {
 	in.do(t, http.MethodPut, "/api/group/relay", map[string]any{"serve": true})
 	if code, _ := in.do(t, http.MethodGet, relayBridgePath, nil); code != http.StatusUpgradeRequired {
 		t.Fatalf("relay bridge with the switch on answered %d, want it to ask for a WebSocket", code)
+	}
+}
+
+func TestTheRelayYggdrasilLinkExistsOnlyWhileServing(t *testing.T) {
+	in := newInstance(t, "attic", strings.Repeat("b4", 32))
+	in.do(t, http.MethodPost, "/api/group/phrase", nil)
+	if code, _ := in.do(t, http.MethodGet, relayYggPath, nil); code != http.StatusNotFound {
+		t.Fatalf("relay Yggdrasil link with the switch off answered %d, want 404", code)
+	}
+	in.do(t, http.MethodPut, "/api/group/relay", map[string]any{"serve": true})
+	if code, _ := in.do(t, http.MethodGet, relayYggPath, nil); code != http.StatusNoContent {
+		t.Fatalf("relay Yggdrasil link with the switch on answered %d, want the 204 a member asks for before it links", code)
+	}
+}
+
+func TestTheServedRelayAnswersSTUNOnlyWhileServing(t *testing.T) {
+	in := newInstance(t, "attic", strings.Repeat("b5", 32))
+	in.do(t, http.MethodPost, "/api/group/phrase", nil)
+	if in.svc.stunPort() != 0 {
+		t.Fatal("STUN answers with the switch off")
+	}
+	in.do(t, http.MethodPut, "/api/group/relay", map[string]any{"serve": true})
+	port := in.svc.stunPort()
+	if port == 0 {
+		t.Fatal("no STUN with the switch on")
+	}
+	c, err := net.ListenPacket("udp4", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer c.Close() //nolint:errcheck // a test socket
+	got, err := punch.Reflect(c, netip.AddrPortFrom(netip.MustParseAddr("127.0.0.1"), port), 2*time.Second)
+	if err != nil {
+		t.Fatalf("STUN gave no address: %v", err)
+	}
+	if want := c.LocalAddr().(*net.UDPAddr).AddrPort(); got != want {
+		t.Fatalf("STUN reflected %v, want %v", got, want)
+	}
+	in.do(t, http.MethodPut, "/api/group/relay", map[string]any{"serve": false})
+	if in.svc.stunPort() != 0 {
+		t.Fatal("STUN still answers with the switch off again")
 	}
 }
 
