@@ -166,7 +166,7 @@ test("a dot leads from the navigation over the settings tile to the change, and 
   // A phone opens Settings on the list of its pages, a desktop on a page.
   await expect(page).toHaveURL(phone ? /\/settings$/ : /\/settings\/\w+$/);
   const tile = page.locator('a[href="/settings/info"]');
-  const fromTile = page.locator(`[data-new-dot="way"][aria-label^="This way to 2 changes:"][aria-label*="${VERSION_NEWS}"]`);
+  const fromTile = page.locator(`[data-new-dot="way"][aria-label^="This way to 3 changes:"][aria-label*="${VERSION_NEWS}"]`);
   await tile.scrollIntoViewIfNeeded();
   await expectOn(fromTile, tile);
 
