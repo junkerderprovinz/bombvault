@@ -155,6 +155,7 @@ export function InfoPage() {
             .filter((lib) => LIBRARY_HINTS[lib.name])
             .map((lib) => tool(lib.name, lib.repoUrl, LIBRARY_HINTS[lib.name], lib.version)),
         ]}
+        newId="settings-components"
         hueIndex={nextHue()}
       />
 

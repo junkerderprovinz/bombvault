@@ -131,17 +131,19 @@ export function InfoComponentsCard({
   name,
   rows,
   hueIndex,
+  newId,
 }: {
   text: ComponentsCardText;
   name: string;
   rows: ComponentRow[];
   hueIndex?: number;
+  newId?: string;
 }) {
   // The design language's row names the copied files this app runs, which
   // can trail the package by a release.
   const design: ComponentRow = { ...designRow(text), version: GLIMSTONE_VERSION };
   return (
-    <Card title={text.title} hint={withApp(text.hint, name)} hueIndex={hueIndex}>
+    <Card title={text.title} hint={withApp(text.hint, name)} hueIndex={hueIndex} newId={newId}>
       <ul className="glim-version-rows">
         {componentRows([...rows, design]).map((row) => (
           <li key={row.name} className="glim-version-row">

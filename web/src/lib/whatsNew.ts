@@ -64,6 +64,19 @@ const TO_CONTAINER_SETTINGS: WayStep[] = ["/backups", "container", { within: "en
 /** Every release that brought something new, newest first. */
 export const RELEASES: Release[] = [
   {
+    version: "10.7.7",
+    changes: [
+      { id: "yggdrasil-links", text: "whatsNew.yggdrasilLinks" },
+      {
+        id: "settings-components",
+        page: "/settings/info",
+        where: ["nav.settings", "activityLog.glyphInfo"],
+        way: ["/settings", "/settings/info"],
+        text: "whatsNew.componentLibraries",
+      },
+    ],
+  },
+  {
     version: "10.7.3",
     changes: [
       { id: "host-volumes", text: "whatsNew.hostVolumes" },

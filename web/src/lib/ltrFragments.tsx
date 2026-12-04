@@ -122,6 +122,10 @@ export const BOOT_VOLUME_LTR_FRAGMENTS = ["/boot"] as const;
 /** The path an instance serving a relay answers on, named in the relay card. */
 export const RELAY_CONNECT_LTR_FRAGMENTS = ["/relay/connect"] as const;
 
+/** The relay's paths and the UDP port a router forwards for direct links,
+ *  named in the hint of the switch that serves the relay. */
+export const RELAY_SERVE_LTR_FRAGMENTS = ["/relay/connect", "/relay/bridge", "/relay/ygg", "3443/udp"] as const;
+
 /** notify.unraidPlatformMismatch names both the host path and the in-container
  *  one, so the longer `/host/boot` comes first. */
 export const UNRAID_PLATFORM_MISMATCH_LTR_FRAGMENTS = ["/host/boot", "/boot"] as const;
@@ -195,7 +199,7 @@ export const REST_PATH_EXAMPLE_LTR_FRAGMENTS = ["/user/files-direct", "/files-di
  */
 export const LTR_FRAGMENTS_BY_KEY = {
   "offsite.repoLocalHint": REPO_LOCAL_HINT_LTR_FRAGMENTS,
-  "relay.serveHint": RELAY_CONNECT_LTR_FRAGMENTS,
+  "relay.serveHint": RELAY_SERVE_LTR_FRAGMENTS,
   "relay.instanceCert": RELAY_CONNECT_LTR_FRAGMENTS,
   "excludes.hint": EXCLUDES_HINT_LTR_FRAGMENTS,
   "recovery.foreignAppdataDestHint": FOREIGN_APPDATA_DEST_HINT_LTR_FRAGMENTS,
