@@ -1,0 +1,1 @@
+BombVault 10.7.7 lets the apps in your fortress connect directly over Yggdrasil through your own relay, and backups and files between them travel sealed with age.
