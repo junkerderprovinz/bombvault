@@ -21,6 +21,8 @@
 {% do c1.environment.add_user_envs(values.bombvault.additional_envs) %}
 
 {% do c1.add_port(values.network.web_port) %}
+{# The relay answers STUN for direct links on the same number over UDP. #}
+{% do c1.add_port(values.network.web_port, {"protocol": "udp"}) %}
 {% do c1.add_docker_socket() %}
 
 {% do c1.add_storage(values.consts.config_path, values.storage.config) %}
