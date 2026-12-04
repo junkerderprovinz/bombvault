@@ -27,6 +27,12 @@ const REFUSED: Record<UpdateCheckRefusal, TranslationKey> = {
   "bad-response": "tile.info.refused.badResponse",
 };
 
+// The libraries of the kit the server links, with what each does in BombVault's own words.
+const LIBRARY_HINTS: Record<string, TranslationKey> = {
+  Yggdrasil: "tile.info.yggdrasilHint",
+  age: "tile.info.ageHint",
+};
+
 const LAST_CHECK = "bombvault.lastUpdateCheck";
 
 /** The answer of the last check this browser ran, so the card can say when it looked. */
@@ -145,6 +151,9 @@ export function InfoPage() {
         rows={[
           tool("restic", "https://github.com/restic/restic", "tile.info.resticHint", versions?.restic),
           tool("rclone", "https://github.com/rclone/rclone", "tile.info.rcloneHint", versions?.rclone),
+          ...(versions?.libraries ?? [])
+            .filter((lib) => LIBRARY_HINTS[lib.name])
+            .map((lib) => tool(lib.name, lib.repoUrl, LIBRARY_HINTS[lib.name], lib.version)),
         ]}
         hueIndex={nextHue()}
       />

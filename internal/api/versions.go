@@ -8,15 +8,22 @@ import (
 	"regexp"
 	"sync"
 	"time"
+
+	"github.com/junkerderprovinz/parleyport/kit/components"
 )
 
-// ComponentVersions are the versions the Info page lists: BombVault's own and
-// the two tools it ships with. A tool whose probe failed is null.
+// ComponentVersions are the versions the Info page lists: BombVault's own, the
+// two tools it ships with and the libraries of the kit it links. A tool whose
+// probe failed is null.
 type ComponentVersions struct {
-	BombVault string  `json:"bombvault"`
-	Restic    *string `json:"restic"`
-	Rclone    *string `json:"rclone"`
+	BombVault string                 `json:"bombvault"`
+	Restic    *string                `json:"restic"`
+	Rclone    *string                `json:"rclone"`
+	Libraries []components.Component `json:"libraries,omitempty"`
 }
+
+// linkedLibraries names Yggdrasil and age with the versions this build links.
+var linkedLibraries = components.List
 
 // toolVersionTimeout bounds one version command, so a binary that hangs cannot
 // hold the page.
@@ -67,5 +74,6 @@ func probeToolVersion(run versionCommand, tool string, pattern *regexp.Regexp) *
 func (h *Handler) handleVersions(w http.ResponseWriter, _ *http.Request) {
 	versions := toolVersions()
 	versions.BombVault = Version
+	versions.Libraries = linkedLibraries()
 	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"versions": versions}))
 }

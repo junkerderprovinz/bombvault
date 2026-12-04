@@ -4779,6 +4779,8 @@ const ro: Partial<Translations> = {
   "tile.info.versionUnknown": "necunoscută",
   "tile.info.resticHint": "Instrumentul care scrie și criptează copiile de rezervă",
   "tile.info.rcloneHint": "Puntea spre serviciile de stocare în cloud",
+  "tile.info.yggdrasilHint": "Folosit când dispozitivele se conectează direct prin propriul tău relay",
+  "tile.info.ageHint": "Sigilează apelurile pentru dispozitivul căruia îi sunt destinate, cu chei post-cuantice",
   "tile.info.check": "Caută actualizări",
   "tile.info.refused.devBuild": "Aceasta este o versiune de dezvoltare. Nu are un număr de lansare cu care să fie comparată.",
   "tile.info.refused.offline": "BombVault nu a ajuns la GitHub. Verifică dacă serverul acesta are acces la internet.",

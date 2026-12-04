@@ -4778,6 +4778,8 @@ const tr: Partial<Translations> = {
   "tile.info.versionUnknown": "bilinmiyor",
   "tile.info.resticHint": "Yedekleri yazan ve şifreleyen araç",
   "tile.info.rcloneHint": "Bulut depolama hizmetlerine köprü",
+  "tile.info.yggdrasilHint": "Cihazlar kendi rölen üzerinden doğrudan bağlandığında kullanılır",
+  "tile.info.ageHint": "Çağrıları hedeflendikleri cihaz için kuantum sonrası anahtarlarla mühürler",
   "tile.info.check": "Güncellemeleri denetle",
   "tile.info.refused.devBuild": "Bu bir geliştirme sürümü. Karşılaştırılacak bir sürüm numarası yok.",
   "tile.info.refused.offline": "BombVault GitHub'a ulaşamadı. Bu sunucunun internete çıkabildiğini denetle.",

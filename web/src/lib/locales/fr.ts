@@ -4778,6 +4778,8 @@ const fr: Partial<Translations> = {
   "tile.info.versionUnknown": "inconnue",
   "tile.info.resticHint": "L'outil qui écrit et chiffre les sauvegardes",
   "tile.info.rcloneHint": "Le pont vers les services de stockage cloud",
+  "tile.info.yggdrasilHint": "Utilisé quand les appareils se connectent directement via votre propre relais",
+  "tile.info.ageHint": "Scelle les appels pour l’appareil auquel ils sont destinés, avec des clés post-quantiques",
   "tile.info.check": "Rechercher des mises à jour",
   "tile.info.refused.devBuild": "Ceci est une version de développement. Elle n'a pas de numéro de version à comparer.",
   "tile.info.refused.offline": "BombVault n'a pas pu joindre GitHub. Vérifiez que ce serveur a accès à Internet.",

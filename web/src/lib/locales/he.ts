@@ -4778,6 +4778,8 @@ const he: Partial<Translations> = {
   "tile.info.versionUnknown": "לא ידוע",
   "tile.info.resticHint": "הכלי שכותב ומצפין את הגיבויים",
   "tile.info.rcloneHint": "הגשר לשירותי אחסון בענן",
+  "tile.info.yggdrasilHint": "משמש כשמכשירים מתחברים ישירות דרך הממסר שלך",
+  "tile.info.ageHint": "חותם קריאות עבור המכשיר שהן מיועדות לו, במפתחות פוסט-קוונטיים",
   "tile.info.check": "חיפוש עדכונים",
   "tile.info.refused.devBuild": "זהו build פיתוח. אין לו מספר גרסה להשוואה.",
   "tile.info.refused.offline": "BombVault לא הצליח להגיע ל-GitHub. יש לבדוק שהשרת הזה מחובר לאינטרנט.",

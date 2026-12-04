@@ -4769,6 +4769,8 @@ const ko: Partial<Translations> = {
   "tile.info.versionUnknown": "알 수 없음",
   "tile.info.resticHint": "백업을 기록하고 암호화하는 도구",
   "tile.info.rcloneHint": "클라우드 스토리지 서비스로 가는 다리",
+  "tile.info.yggdrasilHint": "기기들이 내 릴레이를 통해 직접 연결될 때 쓰입니다",
+  "tile.info.ageHint": "호출을 대상 기기만 열 수 있게 양자 내성 키로 봉인합니다",
   "tile.info.check": "업데이트 확인",
   "tile.info.refused.devBuild": "개발 빌드입니다. 비교할 릴리스 번호가 없습니다.",
   "tile.info.refused.offline": "BombVault가 GitHub에 연결하지 못했습니다. 이 서버가 인터넷에 연결되어 있는지 확인하세요.",

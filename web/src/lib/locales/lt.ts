@@ -4789,6 +4789,8 @@ const lt: Partial<Translations> = {
   "tile.info.versionUnknown": "nežinoma",
   "tile.info.resticHint": "Įrankis, kuris rašo ir šifruoja atsargines kopijas",
   "tile.info.rcloneHint": "Tiltas į debesų saugyklos paslaugas",
+  "tile.info.yggdrasilHint": "Naudojama, kai įrenginiai jungiasi tiesiogiai per tavo paties relay",
+  "tile.info.ageHint": "Užantspauduoja užklausas įrenginiui, kuriam jos skirtos, postkvantiniais raktais",
   "tile.info.check": "Tikrinti atnaujinimus",
   "tile.info.refused.devBuild": "Tai kūrimo versija. Ji neturi leidimo numerio, su kuriuo būtų galima palyginti.",
   "tile.info.refused.offline": "BombVault nepasiekė GitHub. Patikrink, ar šis serveris turi prieigą prie interneto.",

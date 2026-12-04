@@ -4778,6 +4778,8 @@ const el: Partial<Translations> = {
   "tile.info.versionUnknown": "άγνωστη",
   "tile.info.resticHint": "Το εργαλείο που γράφει και κρυπτογραφεί τα αντίγραφα",
   "tile.info.rcloneHint": "Η γέφυρα προς τις υπηρεσίες αποθήκευσης cloud",
+  "tile.info.yggdrasilHint": "Χρησιμοποιείται όταν οι συσκευές συνδέονται απευθείας μέσω του δικού σας αναμεταδότη",
+  "tile.info.ageHint": "Σφραγίζει τις κλήσεις για τη συσκευή για την οποία προορίζονται, με μετακβαντικά κλειδιά",
   "tile.info.check": "Έλεγχος για ενημερώσεις",
   "tile.info.refused.devBuild": "Αυτό είναι build ανάπτυξης. Δεν έχει αριθμό έκδοσης για σύγκριση.",
   "tile.info.refused.offline": "Το BombVault δεν μπόρεσε να φτάσει στο GitHub. Ελέγξτε ότι αυτός ο διακομιστής έχει πρόσβαση στο internet.",

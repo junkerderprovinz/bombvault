@@ -4789,6 +4789,8 @@ const is: Partial<Translations> = {
   "tile.info.versionUnknown": "óþekkt",
   "tile.info.resticHint": "Verkfærið sem skrifar og dulkóðar afritin",
   "tile.info.rcloneHint": "Brúin að skýjageymslum",
+  "tile.info.yggdrasilHint": "Notað þegar tæki tengjast beint í gegnum þitt eigið relay",
+  "tile.info.ageHint": "Innsiglar köll fyrir tækið sem þau eru ætluð, með skammtaþolnum lyklum",
   "tile.info.check": "Leita að uppfærslum",
   "tile.info.refused.devBuild": "Þetta er þróunarbygging. Hún hefur ekkert útgáfunúmer til að bera saman.",
   "tile.info.refused.offline": "BombVault náði ekki sambandi við GitHub. Athugaðu hvort þessi netþjónn kemst á internetið.",

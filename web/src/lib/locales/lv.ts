@@ -4789,6 +4789,8 @@ const lv: Partial<Translations> = {
   "tile.info.versionUnknown": "nezināma",
   "tile.info.resticHint": "Rīks, kas raksta un šifrē rezerves kopijas",
   "tile.info.rcloneHint": "Tilts uz mākoņkrātuves pakalpojumiem",
+  "tile.info.yggdrasilHint": "Tiek izmantots, kad ierīces savienojas tieši caur jūsu pašu relay",
+  "tile.info.ageHint": "Aizzīmogo izsaukumus ierīcei, kurai tie paredzēti, ar pēckvantu atslēgām",
   "tile.info.check": "Meklēt atjauninājumus",
   "tile.info.refused.devBuild": "Šī ir izstrādes versija. Tai nav laidiena numura, ar ko salīdzināt.",
   "tile.info.refused.offline": "BombVault nesasniedza GitHub. Pārbaudiet, vai šim serverim ir piekļuve internetam.",

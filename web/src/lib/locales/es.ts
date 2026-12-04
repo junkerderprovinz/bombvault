@@ -4776,6 +4776,8 @@ const es: Partial<Translations> = {
   "tile.info.versionUnknown": "desconocida",
   "tile.info.resticHint": "La herramienta que escribe y cifra las copias",
   "tile.info.rcloneHint": "El puente hacia los servicios de almacenamiento en la nube",
+  "tile.info.yggdrasilHint": "Se usa cuando los dispositivos se conectan directamente a través de tu propio repetidor",
+  "tile.info.ageHint": "Sella las llamadas para el dispositivo al que van destinadas, con claves poscuánticas",
   "tile.info.check": "Buscar actualizaciones",
   "tile.info.refused.devBuild": "Esta es una compilación de desarrollo. No tiene un número de versión con el que comparar.",
   "tile.info.refused.offline": "BombVault no pudo llegar a GitHub. Comprueba que este servidor tenga acceso a internet.",

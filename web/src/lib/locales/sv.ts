@@ -4778,6 +4778,8 @@ const sv: Partial<Translations> = {
   "tile.info.versionUnknown": "okänd",
   "tile.info.resticHint": "Verktyget som skriver och krypterar säkerhetskopiorna",
   "tile.info.rcloneHint": "Bron till molnlagringstjänster",
+  "tile.info.yggdrasilHint": "Används när enheter ansluter direkt via ditt eget relä",
+  "tile.info.ageHint": "Förseglar anrop till enheten de är avsedda för, med postkvantnycklar",
   "tile.info.check": "Sök efter uppdateringar",
   "tile.info.refused.devBuild": "Det här är ett utvecklingsbygge. Det har inget releasenummer att jämföra med.",
   "tile.info.refused.offline": "BombVault kunde inte nå GitHub. Kontrollera att servern kommer ut på internet.",

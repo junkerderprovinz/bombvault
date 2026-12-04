@@ -211,6 +211,29 @@ describe("the Components card", () => {
     );
     expect(components().getByText(en["tile.info.versionUnknown"])).toBeTruthy();
   });
+
+  it("lists the Yggdrasil and age the server links among the tools, each with what it does in its (i)", async () => {
+    const lib = (name: string, version: string, repoUrl: string) => ({ name, version, build: version, repoUrl, license: "", licenseUrl: "", hint: {} });
+    api.getVersions.mockResolvedValue({
+      ok: true,
+      versions: {
+        bombvault: "10.0.0",
+        restic: "0.18.1",
+        rclone: "1.71.1",
+        libraries: [
+          lib("Yggdrasil", "v0.5.15", "https://github.com/yggdrasil-network/yggdrasil-go"),
+          lib("age", "v1.4.0", "https://github.com/FiloSottile/age"),
+        ],
+      },
+    });
+    await renderPage();
+    const names = [...card(en["tile.info.components"]).querySelectorAll(".glim-version-part")].map((el) => el.textContent);
+    expect(names).toEqual(["age", "rclone", "restic", "Yggdrasil", "GlimStone"]);
+    for (const tip of [en["tile.info.yggdrasilHint"], en["tile.info.ageHint"]]) {
+      expect(components().getByLabelText(tip)).toBeTruthy();
+    }
+    expect(components().getByRole("link", { name: "1.4.0" }).getAttribute("href")).toBe("https://github.com/FiloSottile/age/releases/latest");
+  });
 });
 
 describe("the Help card", () => {

@@ -4769,6 +4769,8 @@ const zh: Partial<Translations> = {
   "tile.info.versionUnknown": "未知",
   "tile.info.resticHint": "写入并加密备份的工具",
   "tile.info.rcloneHint": "通往云存储服务的桥梁",
+  "tile.info.yggdrasilHint": "设备通过你自己的中继直接连接时使用",
+  "tile.info.ageHint": "用抗量子密钥将调用封存给它要去的那台设备",
   "tile.info.check": "检查更新",
   "tile.info.refused.devBuild": "这是开发版本，没有可供比较的发布号。",
   "tile.info.refused.offline": "BombVault 无法连接到 GitHub。请检查这台服务器能否访问互联网。",

@@ -4776,6 +4776,8 @@ const uk: Partial<Translations> = {
   "tile.info.versionUnknown": "невідомо",
   "tile.info.resticHint": "Інструмент, що записує та шифрує резервні копії",
   "tile.info.rcloneHint": "Міст до хмарних сховищ",
+  "tile.info.yggdrasilHint": "Використовується, коли пристрої з'єднуються напряму через ваше власне реле",
+  "tile.info.ageHint": "Запечатує виклики для пристрою, якому вони призначені, постквантовими ключами",
   "tile.info.check": "Перевірити оновлення",
   "tile.info.refused.devBuild": "Це збірка для розробки. У неї немає номера випуску для порівняння.",
   "tile.info.refused.offline": "BombVault не зміг зв'язатися з GitHub. Перевірте, чи має цей сервер доступ до інтернету.",

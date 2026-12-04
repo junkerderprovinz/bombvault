@@ -4789,6 +4789,8 @@ const gl: Partial<Translations> = {
   "tile.info.versionUnknown": "descoñecida",
   "tile.info.resticHint": "A ferramenta que escribe e cifra as copias",
   "tile.info.rcloneHint": "A ponte cara aos servizos de almacenamento na nube",
+  "tile.info.yggdrasilHint": "Úsase cando os dispositivos se conectan directamente a través do teu propio relé",
+  "tile.info.ageHint": "Sela as chamadas para o dispositivo ao que van destinadas, con claves poscuánticas",
   "tile.info.check": "Buscar actualizacións",
   "tile.info.refused.devBuild": "Esta é unha compilación de desenvolvemento. Non ten número de versión que comparar.",
   "tile.info.refused.offline": "BombVault non puido acceder a GitHub. Comproba que este servidor chega a Internet.",

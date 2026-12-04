@@ -4789,6 +4789,8 @@ const hi: Partial<Translations> = {
   "tile.info.versionUnknown": "अज्ञात",
   "tile.info.resticHint": "वह टूल जो बैकअप लिखता और एन्क्रिप्ट करता है",
   "tile.info.rcloneHint": "क्लाउड स्टोरेज सेवाओं तक पुल",
+  "tile.info.yggdrasilHint": "तब इस्तेमाल होता है जब डिवाइस आपके अपने रिले के ज़रिए सीधे जुड़ते हैं",
+  "tile.info.ageHint": "कॉल को उसी डिवाइस के लिए सील करता है जिसके लिए वे बने हैं, पोस्ट-क्वांटम कुंजियों से",
   "tile.info.check": "अपडेट खोजें",
   "tile.info.refused.devBuild": "यह डेवलपमेंट बिल्ड है। इसका तुलना करने लायक कोई रिलीज़ नंबर नहीं है।",
   "tile.info.refused.offline": "BombVault GitHub तक नहीं पहुँच सका। जाँचें कि यह सर्वर इंटरनेट तक पहुँच सकता है।",

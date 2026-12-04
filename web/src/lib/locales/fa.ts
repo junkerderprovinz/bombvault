@@ -4789,6 +4789,8 @@ const fa: Partial<Translations> = {
   "tile.info.versionUnknown": "نامشخص",
   "tile.info.resticHint": "ابزاری که پشتیبان‌ها را می‌نویسد و رمزگذاری می‌کند",
   "tile.info.rcloneHint": "پل به سرویس‌های ذخیره‌سازی ابری",
+  "tile.info.yggdrasilHint": "وقتی دستگاه‌ها از طریق رلهٔ خودت مستقیم به هم وصل می‌شوند به کار می‌رود",
+  "tile.info.ageHint": "فراخوان‌ها را برای دستگاهی که برایش در نظر گرفته شده‌اند، با کلیدهای پساکوانتومی مهر و موم می‌کند",
   "tile.info.check": "بررسی به‌روزرسانی",
   "tile.info.refused.devBuild": "این یک بیلد توسعه است. شمارهٔ انتشاری برای مقایسه ندارد.",
   "tile.info.refused.offline": "BombVault نتوانست به GitHub برسد. بررسی کن که این سرور به اینترنت دسترسی دارد.",

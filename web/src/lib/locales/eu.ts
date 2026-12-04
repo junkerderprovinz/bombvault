@@ -4789,6 +4789,8 @@ const eu: Partial<Translations> = {
   "tile.info.versionUnknown": "ezezaguna",
   "tile.info.resticHint": "Babeskopiak idazten eta zifratzen dituen tresna",
   "tile.info.rcloneHint": "Hodeiko biltegiratze-zerbitzuetarako zubia",
+  "tile.info.yggdrasilHint": "Gailuak zure bitartekari propioaren bidez zuzenean konektatzen direnean erabiltzen da",
+  "tile.info.ageHint": "Deiak zigilatzen ditu dagozkien gailurako, gako postkuantikoekin",
   "tile.info.check": "Bilatu eguneratzeak",
   "tile.info.refused.devBuild": "Garapen-konpilazio bat da. Ez du alderatzeko bertsio-zenbakirik.",
   "tile.info.refused.offline": "BombVaultek ezin izan du GitHub-era iritsi. Egiaztatu zerbitzari honek Internetera irits daitekeela.",

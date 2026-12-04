@@ -4779,6 +4779,8 @@ const th: Partial<Translations> = {
   "tile.info.versionUnknown": "ไม่ทราบ",
   "tile.info.resticHint": "เครื่องมือที่เขียนและเข้ารหัสข้อมูลสำรอง",
   "tile.info.rcloneHint": "สะพานไปยังบริการเก็บข้อมูลบนคลาวด์",
+  "tile.info.yggdrasilHint": "ใช้เมื่ออุปกรณ์เชื่อมต่อกันโดยตรงผ่านรีเลย์ของคุณเอง",
+  "tile.info.ageHint": "ปิดผนึกการเรียกสำหรับอุปกรณ์ที่เป็นปลายทาง ด้วยกุญแจที่ทนต่อควอนตัม",
   "tile.info.check": "ตรวจหาอัปเดต",
   "tile.info.refused.devBuild": "นี่คือบิลด์สำหรับการพัฒนา ไม่มีหมายเลขรุ่นให้เปรียบเทียบ",
   "tile.info.refused.offline": "BombVault เชื่อมต่อ GitHub ไม่ได้ ตรวจสอบว่าเซิร์ฟเวอร์นี้ออกอินเทอร์เน็ตได้",

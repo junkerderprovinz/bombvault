@@ -4776,6 +4776,8 @@ const pl: Partial<Translations> = {
   "tile.info.versionUnknown": "nieznana",
   "tile.info.resticHint": "Narzędzie, które zapisuje i szyfruje kopie zapasowe",
   "tile.info.rcloneHint": "Most do usług przechowywania w chmurze",
+  "tile.info.yggdrasilHint": "Używany, gdy urządzenia łączą się bezpośrednio przez twój własny relay",
+  "tile.info.ageHint": "Pieczętuje wywołania dla urządzenia, do którego są przeznaczone, kluczami postkwantowymi",
   "tile.info.check": "Sprawdź aktualizacje",
   "tile.info.refused.devBuild": "To kompilacja deweloperska. Nie ma numeru wydania do porównania.",
   "tile.info.refused.offline": "BombVault nie połączył się z GitHubem. Sprawdź, czy ten serwer ma dostęp do internetu.",

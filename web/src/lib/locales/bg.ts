@@ -4789,6 +4789,8 @@ const bg: Partial<Translations> = {
   "tile.info.versionUnknown": "неизвестна",
   "tile.info.resticHint": "Инструментът, който записва и криптира копията",
   "tile.info.rcloneHint": "Мостът към облачните хранилища",
+  "tile.info.yggdrasilHint": "Използва се, когато устройствата се свързват директно през твоя собствен препредавател",
+  "tile.info.ageHint": "Запечатва заявките за устройството, за което са предназначени, с постквантови ключове",
   "tile.info.check": "Провери за обновления",
   "tile.info.refused.devBuild": "Това е build за разработка. Няма номер на издание за сравнение.",
   "tile.info.refused.offline": "BombVault не успя да стигне до GitHub. Провери дали този сървър има достъп до интернет.",

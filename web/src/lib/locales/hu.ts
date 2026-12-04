@@ -4779,6 +4779,8 @@ const hu: Partial<Translations> = {
   "tile.info.versionUnknown": "ismeretlen",
   "tile.info.resticHint": "Az eszköz, amely a mentéseket írja és titkosítja",
   "tile.info.rcloneHint": "A híd a felhőtárhelyekhez",
+  "tile.info.yggdrasilHint": "Akkor használatos, amikor az eszközök a saját relayeden át közvetlenül kapcsolódnak",
+  "tile.info.ageHint": "Lepecsételi a hívásokat annak az eszköznek, amelynek szólnak, posztkvantum kulcsokkal",
   "tile.info.check": "Frissítések keresése",
   "tile.info.refused.devBuild": "Ez fejlesztői build. Nincs kiadási száma, amellyel össze lehetne hasonlítani.",
   "tile.info.refused.offline": "A BombVault nem érte el a GitHubot. Ellenőrizd, hogy ez a szerver eléri-e az internetet.",

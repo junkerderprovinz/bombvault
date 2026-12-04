@@ -4779,6 +4779,8 @@ const ar: Partial<Translations> = {
   "tile.info.versionUnknown": "غير معروف",
   "tile.info.resticHint": "الأداة التي تكتب النسخ الاحتياطية وتشفّرها",
   "tile.info.rcloneHint": "الجسر إلى خدمات التخزين السحابي",
+  "tile.info.yggdrasilHint": "يُستخدم عندما تتصل الأجهزة مباشرة عبر مُرحِّلك الخاص",
+  "tile.info.ageHint": "يختم الاستدعاءات للجهاز المخصصة له، بمفاتيح مقاومة للحوسبة الكمومية",
   "tile.info.check": "بحث عن تحديثات",
   "tile.info.refused.devBuild": "هذا إصدار تطوير. ليس له رقم إصدار للمقارنة.",
   "tile.info.refused.offline": "تعذّر على BombVault الوصول إلى GitHub. يجب التحقق من أن هذا الخادم يستطيع الاتصال بالإنترنت.",

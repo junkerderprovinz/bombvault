@@ -4776,6 +4776,8 @@ const ru: Partial<Translations> = {
   "tile.info.versionUnknown": "неизвестно",
   "tile.info.resticHint": "Инструмент, который записывает и шифрует резервные копии",
   "tile.info.rcloneHint": "Мост к облачным хранилищам",
+  "tile.info.yggdrasilHint": "Используется, когда устройства соединяются напрямую через ваш собственный Relay",
+  "tile.info.ageHint": "Запечатывает вызовы для устройства, которому они предназначены, постквантовыми ключами",
   "tile.info.check": "Проверить обновления",
   "tile.info.refused.devBuild": "Это сборка для разработки. У неё нет номера релиза для сравнения.",
   "tile.info.refused.offline": "BombVault не смог связаться с GitHub. Проверьте, есть ли у этого сервера выход в интернет.",

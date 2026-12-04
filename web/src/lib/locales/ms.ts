@@ -4789,6 +4789,8 @@ const ms: Partial<Translations> = {
   "tile.info.versionUnknown": "tidak diketahui",
   "tile.info.resticHint": "Alat yang menulis dan menyulitkan sandaran",
   "tile.info.rcloneHint": "Jambatan ke perkhidmatan storan awan",
+  "tile.info.yggdrasilHint": "Digunakan apabila peranti bersambung terus melalui relay anda sendiri",
+  "tile.info.ageHint": "Memeterai panggilan untuk peranti yang dituju, dengan kunci pascakuantum",
   "tile.info.check": "Semak kemas kini",
   "tile.info.refused.devBuild": "Ini ialah binaan pembangunan. Ia tidak mempunyai nombor keluaran untuk dibandingkan.",
   "tile.info.refused.offline": "BombVault tidak dapat mencapai GitHub. Semak sama ada pelayan ini boleh mencapai internet.",

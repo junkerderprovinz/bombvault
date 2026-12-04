@@ -4789,6 +4789,8 @@ const sk: Partial<Translations> = {
   "tile.info.versionUnknown": "neznáma",
   "tile.info.resticHint": "Nástroj, ktorý zálohy zapisuje a šifruje",
   "tile.info.rcloneHint": "Most k službám cloudového úložiska",
+  "tile.info.yggdrasilHint": "Používa sa, keď sa zariadenia spájajú priamo cez tvoj vlastný relay",
+  "tile.info.ageHint": "Zapečatí volania pre zariadenie, ktorému sú určené, postkvantovými kľúčmi",
   "tile.info.check": "Skontrolovať aktualizácie",
   "tile.info.refused.devBuild": "Toto je vývojová zostava. Nemá číslo vydania na porovnanie.",
   "tile.info.refused.offline": "BombVault sa nedostal na GitHub. Skontroluj, či sa tento server dostane na internet.",

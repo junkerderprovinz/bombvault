@@ -4778,6 +4778,8 @@ const fi: Partial<Translations> = {
   "tile.info.versionUnknown": "tuntematon",
   "tile.info.resticHint": "Työkalu, joka kirjoittaa ja salaa varmuuskopiot",
   "tile.info.rcloneHint": "Silta pilvitallennuspalveluihin",
+  "tile.info.yggdrasilHint": "Käytetään, kun laitteet yhdistyvät suoraan oman releesi kautta",
+  "tile.info.ageHint": "Sinetöi kutsut sille laitteelle, jolle ne on tarkoitettu, kvanttiturvallisilla avaimilla",
   "tile.info.check": "Hae päivityksiä",
   "tile.info.refused.devBuild": "Tämä on kehitysversio. Sillä ei ole julkaisunumeroa vertailtavaksi.",
   "tile.info.refused.offline": "BombVault ei tavoittanut GitHubia. Tarkista, että tämä palvelin pääsee internetiin.",

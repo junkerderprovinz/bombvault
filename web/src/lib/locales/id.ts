@@ -4789,6 +4789,8 @@ const id: Partial<Translations> = {
   "tile.info.versionUnknown": "tidak diketahui",
   "tile.info.resticHint": "Alat yang menulis dan mengenkripsi cadangan",
   "tile.info.rcloneHint": "Jembatan ke layanan penyimpanan cloud",
+  "tile.info.yggdrasilHint": "Dipakai saat perangkat terhubung langsung melalui relay Anda sendiri",
+  "tile.info.ageHint": "Menyegel panggilan untuk perangkat tujuannya, dengan kunci pascakuantum",
   "tile.info.check": "Periksa pembaruan",
   "tile.info.refused.devBuild": "Ini build pengembangan. Tidak ada nomor rilis untuk dibandingkan.",
   "tile.info.refused.offline": "BombVault tidak dapat menjangkau GitHub. Pastikan server ini bisa terhubung ke internet.",

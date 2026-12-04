@@ -4789,6 +4789,8 @@ const ca: Partial<Translations> = {
   "tile.info.versionUnknown": "desconeguda",
   "tile.info.resticHint": "L'eina que escriu i xifra les còpies",
   "tile.info.rcloneHint": "El pont cap als serveis d'emmagatzematge al núvol",
+  "tile.info.yggdrasilHint": "S'utilitza quan els dispositius es connecten directament a través del teu propi repetidor",
+  "tile.info.ageHint": "Segella les crides per al dispositiu al qual van destinades, amb claus postquàntiques",
   "tile.info.check": "Cerca actualitzacions",
   "tile.info.refused.devBuild": "Aquesta és una compilació de desenvolupament. No té cap número de versió per comparar.",
   "tile.info.refused.offline": "BombVault no ha pogut arribar a GitHub. Comprova que aquest servidor tingui accés a internet.",

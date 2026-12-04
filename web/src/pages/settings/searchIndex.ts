@@ -539,7 +539,7 @@ export const SETTINGS_INDEX: Record<SettingsPageId, SearchCard[]> = {
       title: "about.version",
       rows: [{ key: "tile.info.check" }, { key: "whatsNew.title", hint: "whatsNew.hint" }, { key: "whatsNew.markAll" }, { key: "whatsNew.showAll" }],
     },
-    { title: "tile.info.components", rows: [], body: ["tile.info.resticHint", "tile.info.rcloneHint"] },
+    { title: "tile.info.components", rows: [], body: ["tile.info.resticHint", "tile.info.rcloneHint", "tile.info.yggdrasilHint", "tile.info.ageHint"] },
     {
       title: "tile.info.help",
       hint: "tile.info.helpHint",

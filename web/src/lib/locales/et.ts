@@ -4789,6 +4789,8 @@ const et: Partial<Translations> = {
   "tile.info.versionUnknown": "teadmata",
   "tile.info.resticHint": "Tööriist, mis kirjutab ja krüpteerib varundused",
   "tile.info.rcloneHint": "Sild pilvesalvestusteenuste juurde",
+  "tile.info.yggdrasilHint": "Kasutatakse, kui seadmed ühenduvad otse sinu enda edastaja kaudu",
+  "tile.info.ageHint": "Pitseerib päringud seadmele, millele need on mõeldud, kvantkindlate võtmetega",
   "tile.info.check": "Otsi uuendusi",
   "tile.info.refused.devBuild": "See on arendusversioon. Sellel pole väljalaskenumbrit, millega võrrelda.",
   "tile.info.refused.offline": "BombVault ei jõudnud GitHubini. Kontrolli, kas see server pääseb internetti.",

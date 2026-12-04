@@ -4778,6 +4778,8 @@ const no: Partial<Translations> = {
   "tile.info.versionUnknown": "ukjent",
   "tile.info.resticHint": "Verktøyet som skriver og krypterer sikkerhetskopiene",
   "tile.info.rcloneHint": "Broen til skylagringstjenester",
+  "tile.info.yggdrasilHint": "Brukes når enheter kobles direkte gjennom ditt eget relay",
+  "tile.info.ageHint": "Forsegler kall til enheten de er ment for, med post-kvante-nøkler",
   "tile.info.check": "Se etter oppdateringer",
   "tile.info.refused.devBuild": "Dette er et utviklingsbygg. Det har ikke noe utgivelsesnummer å sammenligne med.",
   "tile.info.refused.offline": "BombVault nådde ikke GitHub. Sjekk at denne serveren kommer seg ut på internett.",

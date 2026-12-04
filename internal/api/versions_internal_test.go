@@ -2,11 +2,14 @@ package api
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	"github.com/junkerderprovinz/parleyport/kit/components"
 )
 
 func printing(outputs map[string]string) versionCommand {
@@ -50,9 +53,10 @@ func TestToolWithAFailingProbeIsUnknown(t *testing.T) {
 }
 
 func TestVersionsPayload(t *testing.T) {
-	probed, running := toolVersions, Version
-	t.Cleanup(func() { toolVersions, Version = probed, running })
+	probed, running, linked := toolVersions, Version, linkedLibraries
+	t.Cleanup(func() { toolVersions, Version, linkedLibraries = probed, running, linked })
 	Version = "v10.0.0"
+	linkedLibraries = func() []components.Component { return nil }
 	toolVersions = func() ComponentVersions {
 		return probeToolVersions(printing(map[string]string{"restic": "restic 0.18.1 compiled with go1.25.1 on linux/amd64\n"}))
 	}
@@ -63,5 +67,38 @@ func TestVersionsPayload(t *testing.T) {
 	want := `{"ok":true,"versions":{"bombvault":"v10.0.0","restic":"0.18.1","rclone":null}}`
 	if got := strings.TrimSpace(rec.Body.String()); got != want {
 		t.Fatalf("payload = %s\nwant      %s", got, want)
+	}
+}
+
+func TestTheVersionsNameTheYggdrasilAndAgeTheBuildLinks(t *testing.T) {
+	probed := toolVersions
+	t.Cleanup(func() { toolVersions = probed })
+	toolVersions = func() ComponentVersions { return probeToolVersions(printing(nil)) }
+
+	rec := httptest.NewRecorder()
+	(&Handler{}).handleVersions(rec, httptest.NewRequest(http.MethodGet, "/api/versions", nil))
+
+	var got struct {
+		Versions struct {
+			Libraries []struct {
+				Name       string `json:"name"`
+				Version    string `json:"version"`
+				RepoURL    string `json:"repoUrl"`
+				LicenseURL string `json:"licenseUrl"`
+			} `json:"libraries"`
+		} `json:"versions"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
+		t.Fatal(err)
+	}
+	var names []string
+	for _, l := range got.Versions.Libraries {
+		names = append(names, l.Name)
+		if !strings.HasPrefix(l.Version, "v") || l.RepoURL == "" || l.LicenseURL == "" {
+			t.Errorf("%s = %+v, want a version from go.mod, a repository and a licence", l.Name, l)
+		}
+	}
+	if strings.Join(names, ",") != "Yggdrasil,age" {
+		t.Fatalf("libraries = %v, want Yggdrasil and age", names)
 	}
 }

@@ -4778,6 +4778,8 @@ const pt: Partial<Translations> = {
   "tile.info.versionUnknown": "desconhecida",
   "tile.info.resticHint": "A ferramenta que escreve e encripta os backups",
   "tile.info.rcloneHint": "A ponte para os serviços de armazenamento na nuvem",
+  "tile.info.yggdrasilHint": "Usado quando os dispositivos se ligam diretamente através do teu próprio relay",
+  "tile.info.ageHint": "Sela as chamadas para o dispositivo a que se destinam, com chaves pós-quânticas",
   "tile.info.check": "Procurar atualizações",
   "tile.info.refused.devBuild": "Esta é uma build de desenvolvimento. Não tem número de versão para comparar.",
   "tile.info.refused.offline": "O BombVault não conseguiu chegar ao GitHub. Verifica se este servidor tem acesso à internet.",

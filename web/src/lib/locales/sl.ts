@@ -4773,6 +4773,8 @@ const sl: Partial<Translations> = {
   "tile.info.versionUnknown": "neznano",
   "tile.info.resticHint": "Orodje, ki zapisuje in šifrira varnostne kopije",
   "tile.info.rcloneHint": "Most do storitev za shranjevanje v oblaku",
+  "tile.info.yggdrasilHint": "Uporablja se, ko se naprave povežejo neposredno prek tvojega lastnega relaya",
+  "tile.info.ageHint": "Zapečati klice za napravo, ki so ji namenjeni, s postkvantnimi ključi",
   "tile.info.check": "Preveri posodobitve",
   "tile.info.refused.devBuild": "To je razvojna izdaja. Nima številke izdaje za primerjavo.",
   "tile.info.refused.offline": "BombVault ni mogel doseči GitHuba. Preveri, ali ima ta strežnik dostop do interneta.",

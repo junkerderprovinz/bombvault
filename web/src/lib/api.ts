@@ -979,12 +979,25 @@ export function getHealth(): Promise<{ ok: boolean; version?: string }> {
   return fetchJSON("/api/health");
 }
 
+/** A library of the ParleyPort kit the server links, as the kit names it. */
+export type LinkedLibrary = {
+  name: string;
+  version: string;
+  build: string;
+  repoUrl: string;
+  fork?: string;
+  license: string;
+  licenseUrl: string;
+  hint: Record<string, string>;
+};
+
 /** The versions the Info page lists. A bundled tool is null when its version
  *  could not be read. */
 export type ComponentVersions = {
   bombvault: string;
   restic: string | null;
   rclone: string | null;
+  libraries?: LinkedLibrary[];
 };
 
 /** GET /api/versions */

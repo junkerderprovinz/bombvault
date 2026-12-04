@@ -4769,6 +4769,8 @@ const vi: Partial<Translations> = {
   "tile.info.versionUnknown": "không rõ",
   "tile.info.resticHint": "Công cụ ghi và mã hóa các bản sao lưu",
   "tile.info.rcloneHint": "Cầu nối đến các dịch vụ lưu trữ đám mây",
+  "tile.info.yggdrasilHint": "Dùng khi các thiết bị kết nối trực tiếp qua relay riêng của bạn",
+  "tile.info.ageHint": "Niêm phong các lệnh gọi cho đúng thiết bị nhận, bằng khóa hậu lượng tử",
   "tile.info.check": "Kiểm tra cập nhật",
   "tile.info.refused.devBuild": "Đây là bản dựng phát triển. Nó không có số phát hành để so sánh.",
   "tile.info.refused.offline": "BombVault không kết nối được tới GitHub. Hãy kiểm tra máy chủ này có ra được internet không.",
