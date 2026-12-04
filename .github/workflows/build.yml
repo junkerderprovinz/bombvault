@@ -90,7 +90,7 @@ jobs:
             VERSION=${{ needs.release.outputs.tag || github.ref_name }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
-          no-cache: ${{ needs.release.outputs.tag != '' }}
+          no-cache: ${{ github.ref_type == 'tag' || needs.release.outputs.tag != '' }}
       - name: Run container + health check
         run: |
           docker run -d --name bv-smoke \
@@ -260,7 +260,7 @@ jobs:
             VERSION=${{ steps.ver.outputs.v }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
-          no-cache: ${{ needs.release.outputs.tag != '' }}
+          no-cache: ${{ github.ref_type == 'tag' || needs.release.outputs.tag != '' }}
           provenance: true
           sbom: true
 
