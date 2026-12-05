@@ -1,0 +1,1 @@
+BombVault 10.7.8 puts the What's new dots beside their entry in the sidebar and adds Lightning for donations.
