@@ -382,6 +382,111 @@ describe("a change elsewhere", () => {
   });
 });
 
+describe("a dot on a row of the navigation", () => {
+  const rect = (el: Element | null, x: number, y: number, w: number, h: number) => {
+    (el as HTMLElement).getBoundingClientRect = () => new DOMRect(x, y, w, h);
+  };
+
+  async function renderRow(row: ReactNode) {
+    await act(async () => {
+      render(
+        <I18nProvider>
+          <MemoryRouter initialEntries={["/dashboard"]}>
+            <Shell>
+              <nav>{row}</nav>
+              <main id="bv-main">{overview}</main>
+            </Shell>
+          </MemoryRouter>
+        </I18nProvider>
+      );
+    });
+  }
+
+  async function layOut(sizes: () => void) {
+    await act(async () => {
+      sizes();
+      window.dispatchEvent(new Event("resize"));
+    });
+    const dot = wayDots().find((d) => d.getAttribute("aria-label")?.includes(text("backups-tiles")))!;
+    return { left: dot.style.left, top: dot.style.top };
+  }
+
+  const row = (
+    <Link to="/backups" data-testid="row" className="glim-nav-row">
+      <svg data-testid="glyph" />
+      <span data-testid="name">Backups</span>
+    </Link>
+  );
+
+  it("stands after the name and level with it", async () => {
+    await renderRow(row);
+    const at = await layOut(() => {
+      rect(screen.getByTestId("row"), 12, 100, 200, 40);
+      rect(screen.getByTestId("glyph"), 22, 108, 24, 24);
+      rect(screen.getByTestId("name"), 58, 112, 60, 16);
+    });
+    expect(at).toEqual({ left: "130px", top: "120px" });
+  });
+
+  it("stands before the name in a language written from the right", async () => {
+    document.documentElement.dir = "rtl";
+    try {
+      await renderRow(row);
+      const at = await layOut(() => {
+        rect(screen.getByTestId("row"), 12, 100, 200, 40);
+        rect(screen.getByTestId("glyph"), 178, 108, 24, 24);
+        rect(screen.getByTestId("name"), 106, 112, 60, 16);
+      });
+      expect(at).toEqual({ left: "94px", top: "120px" });
+    } finally {
+      document.documentElement.dir = "";
+    }
+  });
+
+  it("stands on the glyph's corner when the row hides its name", async () => {
+    await renderRow(row);
+    const at = await layOut(() => {
+      rect(screen.getByTestId("row"), 12, 100, 200, 40);
+      rect(screen.getByTestId("glyph"), 100, 108, 24, 24);
+      rect(screen.getByTestId("name"), 0, 0, 0, 0);
+    });
+    expect(at).toEqual({ left: "124px", top: "108px" });
+  });
+
+  it("keeps to the corner of a tile, which shows its own box", async () => {
+    await renderRow(
+      <Link to="/backups" data-testid="row">
+        <svg data-testid="glyph" />
+        <span data-testid="name">Backups</span>
+      </Link>
+    );
+    const at = await layOut(() => {
+      rect(screen.getByTestId("row"), 12, 100, 200, 40);
+      rect(screen.getByTestId("glyph"), 22, 108, 24, 24);
+      rect(screen.getByTestId("name"), 58, 112, 60, 16);
+    });
+    expect(at).toEqual({ left: "208px", top: "104px" });
+  });
+
+  it("stands on the glyph's corner when the name is under it", async () => {
+    await renderRow(
+      <Link to="/backups" data-testid="row" className="glim-bar-slot">
+        <span data-testid="box">
+          <svg data-testid="glyph" />
+        </span>
+        <span data-testid="name">Backups</span>
+      </Link>
+    );
+    const at = await layOut(() => {
+      rect(screen.getByTestId("row"), 0, 0, 104, 56);
+      rect(screen.getByTestId("box"), 40, 8, 24, 24);
+      rect(screen.getByTestId("glyph"), 40, 8, 24, 24);
+      rect(screen.getByTestId("name"), 30, 36, 44, 12);
+    });
+    expect(at).toEqual({ left: "64px", top: "8px" });
+  });
+});
+
 describe("where nothing is new", () => {
   it("draws no dot during the first start", async () => {
     await renderAt("/dashboard", overview, { fresh: true });

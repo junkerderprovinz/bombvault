@@ -84,6 +84,29 @@ function inView(el: HTMLElement, x: number, y: number): { x: number; y: number }
   return { x: Math.round(x), y };
 }
 
+// From the end of a name to the dot's centre: half the dot and its ring, and
+// a gap as wide again.
+const NAME_GAP = 12;
+
+/**
+ * navSpot is where a dot stands on a row of the rail or a slot of the phone's
+ * bar. Neither has a background unless it is chosen, so its corner lies far
+ * from what it shows. The dot goes after the name and level with it, or on the
+ * glyph's corner where the name is hidden or under the glyph.
+ */
+function navSpot(link: HTMLElement, rtl: boolean): { x: number; y: number } | undefined {
+  const glyph = link.querySelector("svg")?.getBoundingClientRect();
+  const name = Array.from(link.querySelectorAll("span"))
+    .filter((span) => !span.querySelector("svg") && span.textContent?.trim())
+    .map((span) => span.getBoundingClientRect())
+    .find((box) => box.width > 1);
+  if (name && (!glyph || (name.top < glyph.bottom && name.bottom > glyph.top))) {
+    return { x: rtl ? name.left - NAME_GAP : name.right + NAME_GAP, y: name.top + name.height / 2 };
+  }
+  if (glyph) return { x: rtl ? glyph.left : glyph.right, y: glyph.top };
+  return undefined;
+}
+
 /** What a click on a way's dot presses: the way itself, or the link or the
  *  button that a row or a wrapper around it holds. */
 function pressed(way: HTMLElement): HTMLElement {
@@ -100,8 +123,8 @@ function find(unseen: PlacedChange[], absent: ReadonlySet<string>, pathname: str
   const place = (el: HTMLElement): { x: number; y: number } | null => {
     if (front && !front.contains(el)) return null;
     const box = el.getBoundingClientRect();
-    const [x, y] = [Math.round(rtl ? box.left + 4 : box.right - 4), Math.round(box.top + 4)];
-    return inView(el, x, y);
+    const spot = (el.matches(".glim-nav-row, .glim-bar-slot") && navSpot(el, rtl)) || { x: rtl ? box.left + 4 : box.right - 4, y: box.top + 4 };
+    return inView(el, Math.round(spot.x), Math.round(spot.y));
   };
 
   const found: Found = { spots: [], met: [], lacking: [] };

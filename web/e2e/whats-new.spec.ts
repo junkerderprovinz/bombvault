@@ -148,6 +148,22 @@ async function expectOn(dot: Locator, marked: Locator): Promise<void> {
     .toBe(true);
 }
 
+/** Expects a dot on a row of the navigation: after the row's name and level
+ *  with it in the rail, on the glyph's corner in the phone's bar. */
+async function expectOnRow(dot: Locator, link: Locator, phone: boolean): Promise<void> {
+  await expect(dot).toBeVisible();
+  const target = phone ? link.locator("svg").first() : link.locator(":scope > span").first();
+  await expect
+    .poll(async () => {
+      const [d, t] = [await dot.boundingBox(), await target.boundingBox()];
+      if (!d || !t) return false;
+      const [x, y] = [d.x + d.width / 2, d.y + d.height / 2];
+      const [wantX, wantY] = phone ? [t.x + t.width, t.y] : [t.x + t.width + 12, t.y + t.height / 2];
+      return Math.abs(x - wantX) <= 2 && Math.abs(y - wantY) <= 2;
+    })
+    .toBe(true);
+}
+
 test("a dot leads from the navigation over the settings tile to the change, and a click hides it for good", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name === "desktop-768", "the path runs once at desktop width and on both phones");
   const phone = MOBILE_PROJECTS.has(testInfo.project.name);
@@ -159,7 +175,7 @@ test("a dot leads from the navigation over the settings tile to the change, and 
     ? page.getByRole("navigation", { name: "Mobile navigation" }).locator('a[href="/settings"]')
     : page.locator('a[href="/settings"]').first();
   const fromNavigation = page.locator(`[data-new-dot="way"][aria-label*="${VERSION_NEWS}"][aria-label*="${WEEK_NEWS}"]`);
-  await expectOn(fromNavigation, settings);
+  await expectOnRow(fromNavigation, settings, phone);
   await expect(fromNavigation).toHaveAttribute("aria-label", /^This way to \d+ changes:/);
 
   await fromNavigation.click();
@@ -299,7 +315,7 @@ test("the dots lead from the navigation over a backup's button into the restore 
     ? page.getByRole("navigation", { name: "Mobile navigation" }).locator('a[href="/restore"]')
     : page.locator('a[href="/restore"]').first();
   const fromNavigation = page.locator(`[data-new-dot="way"][aria-label*="${TILES_NEWS}"][aria-label*="${WHERE_NEWS}"]`);
-  await expectOn(fromNavigation, restore);
+  await expectOnRow(fromNavigation, restore, phone);
   // One change to a line.
   expect((await fromNavigation.getAttribute("aria-label"))!.split("\n")).toHaveLength(11);
   await fromNavigation.hover();
