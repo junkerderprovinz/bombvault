@@ -177,7 +177,6 @@ it("lights every coin tile but the picked one up in its coin's colour", () => {
     expect(tile.style.getPropertyValue("--tile-ink"), coin.id).toBe(coin.tile.ink);
     // The first coin opens picked and keeps the accent.
     expect(tile.classList.contains("glim-brand-tile"), coin.id).toBe(i > 0);
-    if (i > 0) expect(tile.className, coin.id).not.toMatch(/transition/);
     expect(tile.querySelector("svg")?.getAttribute("fill"), coin.id).toBe(
       `var(--mark-ink, var(--coin-${coin.id}))`
     );
@@ -194,11 +193,36 @@ it("fills a lit brand tile with its colour and paints its mark in the tile's ink
 });
 
 it("keeps the tiles square", () => {
-  // jsdom does no layout, so the class is what can be checked.
+  // jsdom does no layout, so the class and its rule are what can be checked.
   open();
   for (const option of coinTiles().getAllByRole("option")) {
-    expect(option.className).toContain("aspect-square");
+    expect(option.className).toContain("glim-give-coin");
   }
+  expect(/\.glim-give-coin\s*\{([^}]*)\}/.exec(indexCss)?.[1]).toMatch(/aspect-ratio:\s*1;/);
+});
+
+it("names each coin by its ticker first, the word on its tile", () => {
+  open();
+  const names = coinTiles()
+    .getAllByRole("option")
+    .map((o) => o.getAttribute("aria-label"));
+  expect(names).toEqual(CRYPTO_COINS.map((c) => `${c.symbol}, ${c.name}`));
+});
+
+it("draws the coins and chains as buttons, raised at rest and lit in the accent once picked", () => {
+  open();
+  for (const chip of chainChips().getAllByRole("option")) {
+    expect(chip.className).toContain("glim-give-network");
+  }
+  for (const sel of [".glim-give-network", ".glim-give-coin"]) {
+    const rest = new RegExp(`${sel.replace(".", "\\.")}\\s*\\{([^}]*)\\}`).exec(indexCss)?.[1] ?? "";
+    expect(rest, sel).toMatch(/background-color:\s*var\(--stone-surface3\)/);
+    expect(rest, sel).toMatch(/box-shadow:\s*var\(--elevation-control\)/);
+    const picked = new RegExp(`${sel.replace(".", "\\.")}\\.glim-active\\s*\\{([^}]*)\\}`).exec(indexCss)?.[1] ?? "";
+    expect(picked, sel).toMatch(/background-image:\s*var\(--light-sheen\)/);
+    expect(picked, sel).toMatch(/box-shadow:\s*var\(--elevation-accent\),\s*var\(--light-halo\)/);
+  }
+  expect(indexCss).toMatch(/\.glim-give-network:not\(\.glim-active\):hover\s*\{[^}]*--hover-raised/);
 });
 
 it("puts the tickers into the reactive label mode, and only there", () => {

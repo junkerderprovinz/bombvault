@@ -85,24 +85,20 @@ export function CryptoDonateDialog({ onClose }: { onClose: () => void }) {
           <p className="text-sm text-stone-text">{t("about.donateAppeal")}</p>
           <p className="text-sm text-stone-textSub">{t("about.cryptoIntro")}</p>
 
-          <div className="flex flex-col items-center gap-3 rounded-card bg-stone-surface2 p-4">
+          <div className="glim-give-well">
             {/* Black on white in both themes, because wallet scanners refuse an
                 inverted code (see QRCode.tsx). The rounded corners only clip
                 the quiet zone, which is white. */}
-            <QRCode value={network.address} size={224} className="rounded-card" />
+            <QRCode value={network.address} size={128} className="glim-give-qr" />
             {/* Never shortened: a donor checks the address by eye before
                 sending to it. */}
-            <p dir="ltr" className="w-full break-all text-center font-mono text-xs text-stone-text">
+            <p dir="ltr" className="glim-give-address">
               {network.address}
             </p>
             {/* The chain switches right under the address it changes. The row
                 shows even for a single chain, because it says which network
                 the address belongs to. */}
-            <div
-              className="flex flex-wrap justify-center gap-2"
-              role="listbox"
-              aria-label={t("about.cryptoNetworks")}
-            >
+            <div className="glim-give-networks" role="listbox" aria-label={t("about.cryptoNetworks")}>
               {/* Chain names are data without a glyph, so they stay words in
                   every mode. Each chain owns a rainbow position. */}
               {coin.networks.map((n, i) => (
@@ -113,11 +109,7 @@ export function CryptoDonateDialog({ onClose }: { onClose: () => void }) {
                   aria-selected={n.id === network.id}
                   onClick={() => setNetwork(n)}
                   style={hueVars(i) as CSSProperties}
-                  className={`glim-hue rounded-pill px-3 py-1 text-xs font-medium transition-colors ${
-                    n.id === network.id
-                      ? "glim-active bg-accent text-accentContrast"
-                      : "bg-stone-surface3 text-stone-textSub hover:bg-hover hover:text-stone-text"
-                  }`}
+                  className={`glim-give-network glim-hue${n.id === network.id ? " glim-active" : ""}`}
                 >
                   {n.name}
                 </button>
@@ -126,7 +118,7 @@ export function CryptoDonateDialog({ onClose }: { onClose: () => void }) {
             {/* Exchanges teach people to look for a destination tag or memo, so
                 a chain that needs neither says so next to the address. */}
             {network.noteKey && (
-              <p className="text-center text-xs text-statusWarn">{t(network.noteKey)}</p>
+              <p className="glim-give-note">{t(network.noteKey)}</p>
             )}
             {/* Takes the coin's rainbow position, so it matches the selected
                 tile. */}
@@ -142,27 +134,22 @@ export function CryptoDonateDialog({ onClose }: { onClose: () => void }) {
           {/* Each tile owns a rainbow position. `.glim-hue` only, not
               `.glim-hue-icon`, because the coin marks keep their brand
               colours. */}
-          <div className="grid grid-cols-4 gap-2" role="listbox" aria-label={t("about.cryptoTitle")}>
+          <div className="glim-give-coins" role="listbox" aria-label={t("about.cryptoTitle")}>
             {CRYPTO_COINS.map((c, i) => (
               <button
                 key={c.id}
                 type="button"
                 role="option"
                 aria-selected={c.id === coin.id}
-                aria-label={`${c.name} (${c.symbol})`}
+                aria-label={`${c.symbol}, ${c.name}`}
                 title={c.name}
                 onClick={() => pickCoin(c)}
                 style={{ ...hueVars(i), "--tile": c.tile.color, "--tile-ink": c.tile.ink } as CSSProperties}
-                // `aspect-square` keeps the tile square in every label mode, so
-                // the grid does not reflow when the mode changes. Under the
-                // pointer a tile lights up in its coin's colour, without a
-                // transition, since the mark would trail the tile.
-                className={`glim-coin-tile glim-hue flex aspect-square flex-col items-center justify-center gap-2 rounded-control px-2 ${
-                  reactive ? "glim-reactive " : ""
-                }${
-                  c.id === coin.id
-                    ? "glim-active bg-accent text-accentContrast transition-colors"
-                    : "glim-brand-tile bg-stone-surface2 text-stone-textSub"
+                // Square in every label mode, so the grid does not reflow when
+                // the mode changes. Under the pointer a tile lights up in its
+                // coin's colour.
+                className={`glim-give-coin glim-coin-tile glim-hue ${reactive ? "glim-reactive " : ""}${
+                  c.id === coin.id ? "glim-active" : "glim-brand-tile"
                 }`}
               >
                 {/* About half the tile. */}
@@ -171,7 +158,7 @@ export function CryptoDonateDialog({ onClose }: { onClose: () => void }) {
                   // The shared reactive label: collapsed at rest, shown on
                   // hover, focus and `.glim-active`.
                   <span
-                    className={`text-xs font-medium ${reactive ? "glim-label-reactive" : ""}`}
+                    className={`glim-give-ticker ${reactive ? "glim-label-reactive" : ""}`}
                     style={reactive ? ({ "--reactive-chars": c.symbol.length } as CSSProperties) : undefined}
                   >
                     {c.symbol}

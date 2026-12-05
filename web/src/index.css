@@ -3422,6 +3422,111 @@ a.glim-version-number {
   }
 }
 
+/* The crypto window (GlimStone's CryptoDonateDialog): the address in a well,
+   its chains under it and the coins as square tiles. Networks and coins wear
+   the neutral button's fill and edge at rest and the accent with its sheen and
+   halo once chosen, so on a card of the same lightness they still read as
+   something to press. The rules come from its tokens.css. */
+@layer components {
+  .glim-give-well {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-6);
+    padding: var(--space-8);
+    border-radius: var(--radius-nested);
+    background-color: var(--stone-surface2);
+  }
+  .glim-give-qr {
+    width: 8rem;
+    height: 8rem;
+    border-radius: var(--radius-control);
+  }
+  .glim-give-address {
+    width: 100%;
+    margin: 0;
+    word-break: break-all;
+    text-align: center;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    font-size: var(--text-meta);
+    line-height: 1rem;
+    color: var(--stone-text);
+  }
+  .glim-give-networks {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-4);
+  }
+  .glim-give-network {
+    padding: var(--space-2) var(--space-6);
+    border-radius: var(--radius-pill);
+    background-color: var(--stone-surface3);
+    box-shadow: var(--elevation-control);
+    font-size: var(--text-meta);
+    font-weight: 500;
+    line-height: 1rem;
+    color: var(--stone-text-sub);
+    transition: background-color var(--motion-control-dur) var(--motion-ease), color var(--motion-control-dur) var(--motion-ease);
+  }
+  .glim-give-network.glim-active {
+    background-color: var(--accent);
+    background-image: var(--light-sheen);
+    box-shadow: var(--elevation-accent), var(--light-halo);
+    color: var(--accent-contrast);
+  }
+  .glim-give-note {
+    margin: 0;
+    text-align: center;
+    font-size: var(--text-meta);
+    line-height: 1rem;
+    color: var(--status-warn-text);
+  }
+  .glim-give-coins {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+  .glim-give-coin {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 1;
+    gap: var(--space-2);
+    padding: var(--space-6) var(--space-4);
+    border-radius: var(--radius-control);
+    background-color: var(--stone-surface3);
+    box-shadow: var(--elevation-control);
+    color: var(--stone-text-sub);
+    transition: background-color var(--motion-control-dur) var(--motion-ease), color var(--motion-control-dur) var(--motion-ease);
+  }
+  .glim-give-coin.glim-active {
+    background-color: var(--accent);
+    background-image: var(--light-sheen);
+    box-shadow: var(--elevation-accent), var(--light-halo);
+    color: var(--accent-contrast);
+    /* The brand's colour would fight the accent, so the chosen mark takes its ink. */
+    --mark-ink: var(--accent-contrast);
+    --mark-cut: var(--accent);
+  }
+  .glim-give-ticker {
+    font-size: var(--text-meta);
+    font-weight: 500;
+    line-height: 1rem;
+  }
+  @media (hover: hover) {
+    .glim-give-network:not(.glim-active):hover {
+      background-color: var(--hover-raised);
+      color: var(--stone-text);
+    }
+    .glim-give-coin:not(.glim-active, .glim-brand-tile):hover {
+      background-color: var(--hover-raised);
+      color: var(--stone-text);
+    }
+  }
+}
+
 /* The crypto window's coin tiles (CryptoDonateDialog). Each mark is drawn in
    its --coin-* token at rest and lights up as a brand tile. */
 
