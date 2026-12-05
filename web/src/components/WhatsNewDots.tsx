@@ -92,18 +92,21 @@ const NAME_GAP = 12;
  * navSpot is where a dot stands on a row of the rail or a slot of the phone's
  * bar. Neither has a background unless it is chosen, so its corner lies far
  * from what it shows. The dot goes after the name and level with it, or on the
- * glyph's corner where the name is hidden or under the glyph.
+ * glyph's corner where the name is hidden or under the glyph. A hovered row
+ * slides aside, and the dot stays where the row rests: a dot that followed
+ * would be drawn anew under the pointer and lose its bubble.
  */
 function navSpot(link: HTMLElement, rtl: boolean): { x: number; y: number } | undefined {
+  const [dx = 0, dy = 0] = getComputedStyle(link).translate.split(" ").map((part) => parseFloat(part) || 0);
   const glyph = link.querySelector("svg")?.getBoundingClientRect();
   const name = Array.from(link.querySelectorAll("span"))
     .filter((span) => !span.querySelector("svg") && span.textContent?.trim())
     .map((span) => span.getBoundingClientRect())
     .find((box) => box.width > 1);
   if (name && (!glyph || (name.top < glyph.bottom && name.bottom > glyph.top))) {
-    return { x: rtl ? name.left - NAME_GAP : name.right + NAME_GAP, y: name.top + name.height / 2 };
+    return { x: (rtl ? name.left - NAME_GAP : name.right + NAME_GAP) - dx, y: name.top + name.height / 2 - dy };
   }
-  if (glyph) return { x: rtl ? glyph.left : glyph.right, y: glyph.top };
+  if (glyph) return { x: (rtl ? glyph.left : glyph.right) - dx, y: glyph.top - dy };
   return undefined;
 }
 

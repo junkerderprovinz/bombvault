@@ -418,6 +418,17 @@ describe("a dot on a row of the navigation", () => {
     </Link>
   );
 
+  it("stays put while a hover nudges the row aside", async () => {
+    await renderRow(row);
+    const at = await layOut(() => {
+      screen.getByTestId("row").style.translate = "2px 0";
+      rect(screen.getByTestId("row"), 14, 100, 200, 40);
+      rect(screen.getByTestId("glyph"), 24, 108, 24, 24);
+      rect(screen.getByTestId("name"), 60, 112, 60, 16);
+    });
+    expect(at).toEqual({ left: "130px", top: "120px" });
+  });
+
   it("stands after the name and level with it", async () => {
     await renderRow(row);
     const at = await layOut(() => {
