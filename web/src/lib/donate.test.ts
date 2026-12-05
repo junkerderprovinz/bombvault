@@ -1,7 +1,8 @@
 // A typo in a donation address loses a stranger's money without anyone noticing,
 // so each address is checked as far as its format allows: Bitcoin and XRP carry
-// a real checksum, the rest are held to length and alphabet. Each chain is also
-// held to the wallet it is meant to reach, from a table written out by hand.
+// a real checksum, the rest are held to length and alphabet, and the Lightning
+// address to its name@domain shape. Each chain is also held to the wallet it is
+// meant to reach, from a table written out by hand.
 import { createHash } from "node:crypto";
 import { expect, it } from "vitest";
 import { ADDRESS_BY_CHAIN, CRYPTO_COINS } from "./donate";
@@ -65,8 +66,8 @@ it("points every chain at the wallet it is supposed to reach", () => {
       expect(n.address, `${coin.id}/${n.id} points at the wrong wallet`).toBe(ADDRESS_BY_CHAIN[n.id]);
     }
   }
-  // Exactly five wallets, each covered by a format test below.
-  expect(new Set(Object.values(ADDRESS_BY_CHAIN)).size).toBe(5);
+  // Exactly six wallets, each covered by a format test below.
+  expect(new Set(Object.values(ADDRESS_BY_CHAIN)).size).toBe(6);
 });
 
 it("the Bitcoin address passes its own bech32 checksum", () => {
@@ -98,13 +99,21 @@ it("the EVM and Sui addresses are hex of the right length", () => {
   expect(chain("sui")!.address).toMatch(/^0x[0-9a-fA-F]{64}$/);
 });
 
+it("offers Lightning under Bitcoin as a Lightning address", () => {
+  // A wallet resolves name@domain itself. An on-chain address here
+  // would be sent nowhere.
+  const btc = CRYPTO_COINS.find((c) => c.id === "btc")!;
+  expect(btc.networks.map((n) => n.id)).toContain("lightning");
+  expect(chain("lightning")!.address).toMatch(/^[a-z0-9._-]+@[a-z0-9-]+(\.[a-z0-9-]+)+$/);
+});
+
 it("offers no chain an address cannot live on", () => {
   // There is no Tron address, so Tron must not be offered at all.
   expect(JSON.stringify(CRYPTO_COINS).toLowerCase()).not.toContain("tron");
   // The EVM wallet is offered for EVM chains only. The others have their own,
   // and a 0x… address on any of them is unreachable.
   const evm = ADDRESS_BY_CHAIN.ethereum;
-  for (const id of ["solana", "bitcoin", "xrpl", "sui"]) {
+  for (const id of ["solana", "bitcoin", "lightning", "xrpl", "sui"]) {
     expect(ADDRESS_BY_CHAIN[id], `${id} must not share the EVM wallet`).not.toBe(evm);
   }
 });
