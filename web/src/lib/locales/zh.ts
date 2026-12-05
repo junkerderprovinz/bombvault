@@ -103,7 +103,7 @@ const zh: Partial<Translations> = {
   "containers.notInstalled": "未安装",
   "containers.notInstalledTitle": "未安装（仅备份）",
   "containers.deleteBackups": "删除所有备份",
-  "containers.deleteBackupsConfirm": "删除此容器的所有备份？备份将从仓库中永久移除且无法撤销。 它的数据库转储也会一并删除。",
+  "containers.deleteBackupsConfirm": "删除此容器的所有备份？备份将从仓库中永久移除且无法撤销。 它的数据库转储也会一并删除。该条目及其运行历史也会从列表中移除。",
   "containers.removeEntryConfirm": "将此容器的条目从列表中移除？现有备份不会被删除。",
 
   // Taking over a renamed entry
@@ -485,7 +485,7 @@ const zh: Partial<Translations> = {
   // VMs page
   "vms.removeEntry": "移除条目",
   "vms.removeEntryConfirm": "将此虚拟机的条目从列表中移除？现有备份不会被删除。",
-  "vms.deleteBackupsConfirm": "删除此虚拟机的所有备份？备份将从仓库中永久移除且无法撤销。",
+  "vms.deleteBackupsConfirm": "删除此虚拟机的所有备份？备份将从仓库中永久移除且无法撤销。该条目及其运行历史也会从列表中移除。",
 
   // Container / VM state badge labels
   "state.created":      "已创建",

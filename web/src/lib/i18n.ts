@@ -151,7 +151,7 @@ export const en = {
   "containers.notInstalled": "Not installed",
   "containers.notInstalledTitle": "Not installed (backups only)",
   "containers.deleteBackups": "Delete all backups",
-  "containers.deleteBackupsConfirm": "Delete all backups of this container? The snapshots are permanently removed from the repository and cannot be undone. Its database dumps are deleted too.",
+  "containers.deleteBackupsConfirm": "Delete all backups of this container? The snapshots are permanently removed from the repository and cannot be undone. Its database dumps are deleted too. The entry and its run history are removed from the list as well.",
   "containers.removeEntryConfirm": "Remove this container's entry from the list? Its backups, if any, are not deleted.",
 
   // Taking over the entry of a renamed container or VM, on both pages.
@@ -1871,7 +1871,7 @@ export const en = {
   // VMs page
   "vms.removeEntry": "Remove entry",
   "vms.removeEntryConfirm": "Remove this VM's entry from the list? Its backups, if any, are not deleted.",
-  "vms.deleteBackupsConfirm": "Delete all backups of this VM? The snapshots are permanently removed from the repository and cannot be undone.",
+  "vms.deleteBackupsConfirm": "Delete all backups of this VM? The snapshots are permanently removed from the repository and cannot be undone. The entry and its run history are removed from the list as well.",
 
   // Flash (Unraid USB) backup
   "flash.download": "Download (.zip)",
@@ -6183,7 +6183,7 @@ export const de: Translations = {
   "containers.notInstalled": "Nicht installiert",
   "containers.notInstalledTitle": "Nicht installiert (nur Sicherungen)",
   "containers.deleteBackups": "Alle Sicherungen löschen",
-  "containers.deleteBackupsConfirm": "Alle Sicherungen dieses Containers löschen? Die Snapshots werden dauerhaft aus dem Repository entfernt und können nicht wiederhergestellt werden. Die Datenbank-Dumps des Containers werden ebenfalls gelöscht.",
+  "containers.deleteBackupsConfirm": "Alle Sicherungen dieses Containers löschen? Die Snapshots werden dauerhaft aus dem Repository entfernt und können nicht wiederhergestellt werden. Die Datenbank-Dumps des Containers werden ebenfalls gelöscht. Der Eintrag verschwindet samt Verlauf aus der Liste.",
   "containers.removeEntryConfirm": "Den Eintrag dieses Containers aus der Liste entfernen? Vorhandene Sicherungen werden nicht gelöscht.",
 
   "takeover.looksLike": "Sieht aus wie {old}",
@@ -7789,7 +7789,7 @@ export const de: Translations = {
   // VMs page
   "vms.removeEntry": "Eintrag entfernen",
   "vms.removeEntryConfirm": "Den Eintrag dieser VM aus der Liste entfernen? Vorhandene Sicherungen werden nicht gelöscht.",
-  "vms.deleteBackupsConfirm": "Alle Sicherungen dieser VM löschen? Die Snapshots werden dauerhaft aus dem Repository entfernt und können nicht wiederhergestellt werden.",
+  "vms.deleteBackupsConfirm": "Alle Sicherungen dieser VM löschen? Die Snapshots werden dauerhaft aus dem Repository entfernt und können nicht wiederhergestellt werden. Der Eintrag verschwindet samt Verlauf aus der Liste.",
 
   // Flash (Unraid USB) backup
   "flash.download": "Download (.zip)",

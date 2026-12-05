@@ -105,7 +105,7 @@ const ms: Partial<Translations> = {
   "containers.notInstalled": "Tidak dipasang",
   "containers.notInstalledTitle": "Tidak dipasang (hanya sandaran)",
   "containers.deleteBackups": "Padam semua sandaran",
-  "containers.deleteBackupsConfirm": "Padam semua sandaran bekas ini? Sandaran dipadamkan secara kekal daripada repositori dan tidak boleh dipulihkan. Longgokan pangkalan datanya turut dipadamkan.",
+  "containers.deleteBackupsConfirm": "Padam semua sandaran bekas ini? Sandaran dipadamkan secara kekal daripada repositori dan tidak boleh dipulihkan. Longgokan pangkalan datanya turut dipadamkan. Entri dan sejarah lariannya juga dibuang daripada senarai.",
   "containers.removeEntryConfirm": "Alih keluar entri bekas ini daripada senarai? Sandarannya, jika ada, tidak dipadamkan.",
 
   // Taking over a renamed entry
@@ -1697,7 +1697,7 @@ const ms: Partial<Translations> = {
   // VMs page
   "vms.removeEntry": "Alih keluar entri",
   "vms.removeEntryConfirm": "Alih keluar entri VM ini daripada senarai? Sandarannya, jika ada, tidak dipadamkan.",
-  "vms.deleteBackupsConfirm": "Padam semua sandaran VM ini? Sandaran dipadamkan secara kekal daripada repositori dan tidak boleh dipulihkan.",
+  "vms.deleteBackupsConfirm": "Padam semua sandaran VM ini? Sandaran dipadamkan secara kekal daripada repositori dan tidak boleh dipulihkan. Entri dan sejarah lariannya juga dibuang daripada senarai.",
 
   // Flash (Unraid USB) backup
   "flash.download": "Muat turun (.zip)",

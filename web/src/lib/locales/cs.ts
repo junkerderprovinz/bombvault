@@ -103,7 +103,7 @@ const cs: Partial<Translations> = {
   "containers.notInstalled": "Není nainstalováno",
   "containers.notInstalledTitle": "Není nainstalováno (pouze zálohy)",
   "containers.deleteBackups": "Smazat všechny zálohy",
-  "containers.deleteBackupsConfirm": "Smazat všechny zálohy tohoto kontejneru? Zálohy budou trvale odstraněny z repozitáře a tuto akci nelze vrátit zpět. Výpisy jeho databáze se smažou také.",
+  "containers.deleteBackupsConfirm": "Smazat všechny zálohy tohoto kontejneru? Zálohy budou trvale odstraněny z repozitáře a tuto akci nelze vrátit zpět. Výpisy jeho databáze se smažou také. Ze seznamu zmizí i položka a její historie běhů.",
   "containers.removeEntryConfirm": "Odebrat položku tohoto kontejneru ze seznamu? Případné zálohy se nesmažou.",
 
   // Taking over a renamed entry
@@ -485,7 +485,7 @@ const cs: Partial<Translations> = {
   // VMs page
   "vms.removeEntry": "Odebrat položku",
   "vms.removeEntryConfirm": "Odebrat položku tohoto VM ze seznamu? Případné zálohy se nesmažou.",
-  "vms.deleteBackupsConfirm": "Smazat všechny zálohy tohoto VM? Zálohy budou trvale odstraněny z repozitáře a tuto akci nelze vrátit zpět.",
+  "vms.deleteBackupsConfirm": "Smazat všechny zálohy tohoto VM? Zálohy budou trvale odstraněny z repozitáře a tuto akci nelze vrátit zpět. Ze seznamu zmizí i položka a její historie běhů.",
 
   // Container / VM state badge labels
   "state.created":      "Vytvořeno",

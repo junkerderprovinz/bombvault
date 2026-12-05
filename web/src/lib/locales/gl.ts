@@ -105,7 +105,7 @@ const gl: Partial<Translations> = {
   "containers.notInstalled": "Non instalado",
   "containers.notInstalledTitle": "Non instalado (só copias)",
   "containers.deleteBackups": "Eliminar todas as copias",
-  "containers.deleteBackupsConfirm": "Eliminar todas as copias deste contedor? As copias elimínanse do repositorio para sempre e non se poden recuperar. Tamén se borran os envorcados da súa base de datos.",
+  "containers.deleteBackupsConfirm": "Eliminar todas as copias deste contedor? As copias elimínanse do repositorio para sempre e non se poden recuperar. Tamén se borran os envorcados da súa base de datos. A entrada e o seu historial de execucións tamén desaparecen da lista.",
   "containers.removeEntryConfirm": "Eliminar o elemento deste contedor da lista? As súas copias, se as hai, non se eliminan.",
 
   // Taking over a renamed entry
@@ -1697,7 +1697,7 @@ const gl: Partial<Translations> = {
   // VMs page
   "vms.removeEntry": "Eliminar elemento",
   "vms.removeEntryConfirm": "Eliminar o elemento desta MV da lista? As súas copias, se as hai, non se eliminan.",
-  "vms.deleteBackupsConfirm": "Eliminar todas as copias desta MV? As copias elimínanse do repositorio para sempre e non se poden recuperar.",
+  "vms.deleteBackupsConfirm": "Eliminar todas as copias desta MV? As copias elimínanse do repositorio para sempre e non se poden recuperar. A entrada e o seu historial de execucións tamén desaparecen da lista.",
 
   // Flash (Unraid USB) backup
   "flash.download": "Descargar (.zip)",

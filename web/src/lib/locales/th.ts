@@ -103,7 +103,7 @@ const th: Partial<Translations> = {
   "containers.notInstalled": "ไม่ได้ติดตั้ง",
   "containers.notInstalledTitle": "ไม่ได้ติดตั้ง (เฉพาะการสำรองข้อมูล)",
   "containers.deleteBackups": "ลบการสำรองข้อมูลทั้งหมด",
-  "containers.deleteBackupsConfirm": "ลบการสำรองข้อมูลทั้งหมดของ container นี้? ข้อมูลสำรองจะถูกลบออกจากรีพอสิทอรีอย่างถาวรและไม่สามารถยกเลิกได้ ดัมป์ฐานข้อมูลของมันจะถูกลบด้วย",
+  "containers.deleteBackupsConfirm": "ลบการสำรองข้อมูลทั้งหมดของ container นี้? ข้อมูลสำรองจะถูกลบออกจากรีพอสิทอรีอย่างถาวรและไม่สามารถยกเลิกได้ ดัมป์ฐานข้อมูลของมันจะถูกลบด้วยรายการนี้และประวัติการทำงานจะถูกนำออกจากรายชื่อด้วย",
   "containers.removeEntryConfirm": "นำรายการของ container นี้ออกจากรายการหรือไม่? ข้อมูลสำรองที่มีอยู่จะไม่ถูกลบ",
 
   // Taking over a renamed entry
@@ -485,7 +485,7 @@ const th: Partial<Translations> = {
   // VMs page
   "vms.removeEntry": "ลบรายการ",
   "vms.removeEntryConfirm": "นำรายการของ VM นี้ออกจากรายการหรือไม่? ข้อมูลสำรองที่มีอยู่จะไม่ถูกลบ",
-  "vms.deleteBackupsConfirm": "ลบการสำรองข้อมูลทั้งหมดของ VM นี้? ข้อมูลสำรองจะถูกลบออกจากรีพอสิทอรีอย่างถาวรและไม่สามารถยกเลิกได้",
+  "vms.deleteBackupsConfirm": "ลบการสำรองข้อมูลทั้งหมดของ VM นี้? ข้อมูลสำรองจะถูกลบออกจากรีพอสิทอรีอย่างถาวรและไม่สามารถยกเลิกได้รายการนี้และประวัติการทำงานจะถูกนำออกจากรายชื่อด้วย",
 
   // Container / VM state badge labels
   "state.created":      "สร้างแล้ว",

@@ -102,7 +102,7 @@ const ru: Partial<Translations> = {
   "containers.notInstalled": "Не установлен",
   "containers.notInstalledTitle": "Не установлен (только резервные копии)",
   "containers.deleteBackups": "Удалить все резервные копии",
-  "containers.deleteBackupsConfirm": "Удалить все резервные копии этого контейнера? Они будут безвозвратно удалены из репозитория. Дампы его базы данных тоже удаляются.",
+  "containers.deleteBackupsConfirm": "Удалить все резервные копии этого контейнера? Они будут безвозвратно удалены из репозитория. Дампы его базы данных тоже удаляются. Запись и история её запусков тоже удаляются из списка.",
   "containers.removeEntryConfirm": "Убрать запись этого контейнера из списка? Имеющиеся копии не удаляются.",
 
   // Taking over a renamed entry
@@ -482,7 +482,7 @@ const ru: Partial<Translations> = {
   // VMs page
   "vms.removeEntry": "Удалить запись",
   "vms.removeEntryConfirm": "Убрать запись этой ВМ из списка? Имеющиеся копии не удаляются.",
-  "vms.deleteBackupsConfirm": "Удалить все резервные копии этой ВМ? Они будут безвозвратно удалены из репозитория.",
+  "vms.deleteBackupsConfirm": "Удалить все резервные копии этой ВМ? Они будут безвозвратно удалены из репозитория. Запись и история её запусков тоже удаляются из списка.",
 
   // Container / VM state badge labels
   "state.created":      "Создан",

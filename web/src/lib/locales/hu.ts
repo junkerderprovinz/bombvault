@@ -103,7 +103,7 @@ const hu: Partial<Translations> = {
   "containers.notInstalled": "Nincs telepítve",
   "containers.notInstalledTitle": "Nincs telepítve (csak biztonsági mentések)",
   "containers.deleteBackups": "Összes biztonsági mentés törlése",
-  "containers.deleteBackupsConfirm": "Törlöd a konténer összes biztonsági mentését? A mentések véglegesen eltávolításra kerülnek a tárolóból, és nem lehet visszavonni. Az adatbázismentései is törlődnek.",
+  "containers.deleteBackupsConfirm": "Törlöd a konténer összes biztonsági mentését? A mentések véglegesen eltávolításra kerülnek a tárolóból, és nem lehet visszavonni. Az adatbázismentései is törlődnek. A bejegyzés és a futási előzményei is eltűnnek a listáról.",
   "containers.removeEntryConfirm": "Eltávolítod ennek a konténernek az elemét a listából? A meglévő biztonsági mentések nem törlődnek.",
 
   // Taking over a renamed entry
@@ -485,7 +485,7 @@ const hu: Partial<Translations> = {
   // VMs page
   "vms.removeEntry": "Elem eltávolítása",
   "vms.removeEntryConfirm": "Eltávolítod ennek a VM-nek az elemét a listából? A meglévő biztonsági mentések nem törlődnek.",
-  "vms.deleteBackupsConfirm": "Törlöd a VM összes biztonsági mentését? A mentések véglegesen eltávolításra kerülnek a tárolóból, és nem lehet visszavonni.",
+  "vms.deleteBackupsConfirm": "Törlöd a VM összes biztonsági mentését? A mentések véglegesen eltávolításra kerülnek a tárolóból, és nem lehet visszavonni. A bejegyzés és a futási előzményei is eltűnnek a listáról.",
 
   // Container / VM state badge labels
   "state.created":      "Létrehozva",

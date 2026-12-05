@@ -103,7 +103,7 @@ const ko: Partial<Translations> = {
   "containers.notInstalled": "설치되지 않음",
   "containers.notInstalledTitle": "설치되지 않음 (백업만)",
   "containers.deleteBackups": "모든 백업 삭제",
-  "containers.deleteBackupsConfirm": "이 컨테이너의 모든 백업을 삭제할까요? 백업이 저장소에서 영구적으로 제거되며 되돌릴 수 없습니다. 이 컨테이너의 데이터베이스 덤프도 함께 삭제됩니다.",
+  "containers.deleteBackupsConfirm": "이 컨테이너의 모든 백업을 삭제할까요? 백업이 저장소에서 영구적으로 제거되며 되돌릴 수 없습니다. 이 컨테이너의 데이터베이스 덤프도 함께 삭제됩니다. 항목과 실행 기록도 목록에서 함께 제거됩니다.",
   "containers.removeEntryConfirm": "이 컨테이너의 항목을 목록에서 제거할까요? 백업이 있어도 삭제되지 않습니다.",
 
   // Taking over a renamed entry
@@ -485,7 +485,7 @@ const ko: Partial<Translations> = {
   // VMs page
   "vms.removeEntry": "항목 제거",
   "vms.removeEntryConfirm": "이 VM의 항목을 목록에서 제거할까요? 백업이 있어도 삭제되지 않습니다.",
-  "vms.deleteBackupsConfirm": "이 VM의 모든 백업을 삭제할까요? 백업이 저장소에서 영구적으로 제거되며 되돌릴 수 없습니다.",
+  "vms.deleteBackupsConfirm": "이 VM의 모든 백업을 삭제할까요? 백업이 저장소에서 영구적으로 제거되며 되돌릴 수 없습니다. 항목과 실행 기록도 목록에서 함께 제거됩니다.",
 
   // Container / VM state badge labels
   "state.created":      "생성됨",

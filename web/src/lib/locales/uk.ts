@@ -103,7 +103,7 @@ const uk: Partial<Translations> = {
   "containers.notInstalled": "Не встановлено",
   "containers.notInstalledTitle": "Не встановлено (лише резервні копії)",
   "containers.deleteBackups": "Видалити всі резервні копії",
-  "containers.deleteBackupsConfirm": "Видалити всі резервні копії цього контейнера? Вони будуть безповоротно видалені з репозиторію. Дампи його бази даних також видаляються.",
+  "containers.deleteBackupsConfirm": "Видалити всі резервні копії цього контейнера? Вони будуть безповоротно видалені з репозиторію. Дампи його бази даних також видаляються. Запис та історія його запусків теж зникнуть зі списку.",
   "containers.removeEntryConfirm": "Прибрати запис цього контейнера зі списку? Наявні копії не видаляються.",
 
   // Taking over a renamed entry
@@ -485,7 +485,7 @@ const uk: Partial<Translations> = {
   // VMs page
   "vms.removeEntry": "Видалити запис",
   "vms.removeEntryConfirm": "Прибрати запис цієї ВМ зі списку? Наявні копії не видаляються.",
-  "vms.deleteBackupsConfirm": "Видалити всі резервні копії цієї ВМ? Вони будуть безповоротно видалені з репозиторію.",
+  "vms.deleteBackupsConfirm": "Видалити всі резервні копії цієї ВМ? Вони будуть безповоротно видалені з репозиторію. Запис та історія його запусків теж зникнуть зі списку.",
 
   // Container / VM state badge labels
   "state.created":      "Створено",

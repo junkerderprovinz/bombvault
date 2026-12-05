@@ -103,7 +103,7 @@ const vi: Partial<Translations> = {
   "containers.notInstalled": "Chưa cài đặt",
   "containers.notInstalledTitle": "Chưa cài đặt (chỉ có bản sao lưu)",
   "containers.deleteBackups": "Xóa tất cả bản sao lưu",
-  "containers.deleteBackupsConfirm": "Xóa tất cả bản sao lưu của container này? Các bản sao lưu sẽ bị xóa vĩnh viễn khỏi kho và không thể hoàn tác. Các bản kết xuất cơ sở dữ liệu của nó cũng bị xoá.",
+  "containers.deleteBackupsConfirm": "Xóa tất cả bản sao lưu của container này? Các bản sao lưu sẽ bị xóa vĩnh viễn khỏi kho và không thể hoàn tác. Các bản kết xuất cơ sở dữ liệu của nó cũng bị xoá. Mục này cùng lịch sử chạy của nó cũng bị xóa khỏi danh sách.",
   "containers.removeEntryConfirm": "Xóa mục của container này khỏi danh sách? Mọi bản sao lưu hiện có sẽ không bị xóa.",
 
   // Taking over a renamed entry
@@ -485,7 +485,7 @@ const vi: Partial<Translations> = {
   // VMs page
   "vms.removeEntry": "Xóa mục",
   "vms.removeEntryConfirm": "Xóa mục của VM này khỏi danh sách? Mọi bản sao lưu hiện có sẽ không bị xóa.",
-  "vms.deleteBackupsConfirm": "Xóa tất cả bản sao lưu của VM này? Các bản sao lưu sẽ bị xóa vĩnh viễn khỏi kho và không thể hoàn tác.",
+  "vms.deleteBackupsConfirm": "Xóa tất cả bản sao lưu của VM này? Các bản sao lưu sẽ bị xóa vĩnh viễn khỏi kho và không thể hoàn tác. Mục này cùng lịch sử chạy của nó cũng bị xóa khỏi danh sách.",
 
   // Container / VM state badge labels
   "state.created":      "Đã tạo",

@@ -105,7 +105,7 @@ const et: Partial<Translations> = {
   "containers.notInstalled": "Pole paigaldatud",
   "containers.notInstalledTitle": "Pole paigaldatud (ainult varundused)",
   "containers.deleteBackups": "Kustuta kõik varundused",
-  "containers.deleteBackupsConfirm": "Kas kustutada selle konteineri kõik varundused? Varundused eemaldatakse hoidlast jäädavalt ja neid ei saa taastada. Kustutatakse ka selle andmebaasi tõmmised.",
+  "containers.deleteBackupsConfirm": "Kas kustutada selle konteineri kõik varundused? Varundused eemaldatakse hoidlast jäädavalt ja neid ei saa taastada. Kustutatakse ka selle andmebaasi tõmmised. Kirje ja selle käituste ajalugu eemaldatakse samuti nimekirjast.",
   "containers.removeEntryConfirm": "Kas eemaldada selle konteineri kirje loendist? Selle varundusi (kui neid on) ei kustutata.",
 
   // Taking over a renamed entry
@@ -1697,7 +1697,7 @@ const et: Partial<Translations> = {
   // VMs page
   "vms.removeEntry": "Eemalda kirje",
   "vms.removeEntryConfirm": "Kas eemaldada selle VM-i kirje loendist? Selle varundusi (kui neid on) ei kustutata.",
-  "vms.deleteBackupsConfirm": "Kas kustutada selle VM-i kõik varundused? Varundused eemaldatakse hoidlast jäädavalt ja neid ei saa taastada.",
+  "vms.deleteBackupsConfirm": "Kas kustutada selle VM-i kõik varundused? Varundused eemaldatakse hoidlast jäädavalt ja neid ei saa taastada. Kirje ja selle käituste ajalugu eemaldatakse samuti nimekirjast.",
 
   // Flash (Unraid USB) backup
   "flash.download": "Laadi alla (.zip)",

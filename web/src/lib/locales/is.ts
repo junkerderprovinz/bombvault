@@ -105,7 +105,7 @@ const is: Partial<Translations> = {
   "containers.notInstalled": "Ekki uppsettur",
   "containers.notInstalledTitle": "Ekki uppsettur (aðeins afrit)",
   "containers.deleteBackups": "Eyða öllum afritum",
-  "containers.deleteBackupsConfirm": "Eyða öllum afritum þessa gáms? Afritin eru fjarlægð varanlega úr geymslusafninu og það verður ekki afturkallað. Gagnagrunnsafritum hans er einnig eytt.",
+  "containers.deleteBackupsConfirm": "Eyða öllum afritum þessa gáms? Afritin eru fjarlægð varanlega úr geymslusafninu og það verður ekki afturkallað. Gagnagrunnsafritum hans er einnig eytt. Færslan og keyrsluferill hennar hverfa líka af listanum.",
   "containers.removeEntryConfirm": "Fjarlægja færslu þessa gáms úr listanum? Afritum hans, ef einhver eru, er ekki eytt.",
 
   // Taking over a renamed entry
@@ -1697,7 +1697,7 @@ const is: Partial<Translations> = {
   // VMs page
   "vms.removeEntry": "Fjarlægja færslu",
   "vms.removeEntryConfirm": "Fjarlægja færslu þessarar sýndarvélar úr listanum? Afritum hennar, ef einhver eru, er ekki eytt.",
-  "vms.deleteBackupsConfirm": "Eyða öllum afritum þessarar sýndarvélar? Afritin eru fjarlægð varanlega úr geymslusafninu og það verður ekki afturkallað.",
+  "vms.deleteBackupsConfirm": "Eyða öllum afritum þessarar sýndarvélar? Afritin eru fjarlægð varanlega úr geymslusafninu og það verður ekki afturkallað. Færslan og keyrsluferill hennar hverfa líka af listanum.",
 
   // Flash (Unraid USB) backup
   "flash.download": "Sækja (.zip)",

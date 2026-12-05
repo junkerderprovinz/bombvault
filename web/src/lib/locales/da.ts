@@ -103,7 +103,7 @@ const da: Partial<Translations> = {
   "containers.notInstalled": "Ikke installeret",
   "containers.notInstalledTitle": "Ikke installeret (kun sikkerhedskopier)",
   "containers.deleteBackups": "Slet alle sikkerhedskopier",
-  "containers.deleteBackupsConfirm": "Slet alle sikkerhedskopier af denne container? Sikkerhedskopierne fjernes permanent fra arkivet og kan ikke fortrydes. Containerens databasedumps slettes også.",
+  "containers.deleteBackupsConfirm": "Slet alle sikkerhedskopier af denne container? Sikkerhedskopierne fjernes permanent fra arkivet og kan ikke fortrydes. Containerens databasedumps slettes også. Posten og dens kørselshistorik fjernes også fra listen.",
   "containers.removeEntryConfirm": "Fjern denne containers element fra listen? Eventuelle sikkerhedskopier slettes ikke.",
 
   // Taking over a renamed entry
@@ -485,7 +485,7 @@ const da: Partial<Translations> = {
   // VMs page
   "vms.removeEntry": "Fjern element",
   "vms.removeEntryConfirm": "Fjern denne VM's element fra listen? Eventuelle sikkerhedskopier slettes ikke.",
-  "vms.deleteBackupsConfirm": "Slet alle sikkerhedskopier af denne VM? Sikkerhedskopierne fjernes permanent fra arkivet og kan ikke fortrydes.",
+  "vms.deleteBackupsConfirm": "Slet alle sikkerhedskopier af denne VM? Sikkerhedskopierne fjernes permanent fra arkivet og kan ikke fortrydes. Posten og dens kørselshistorik fjernes også fra listen.",
 
   // Container / VM state badge labels
   "state.created":      "Oprettet",

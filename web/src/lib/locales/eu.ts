@@ -105,7 +105,7 @@ const eu: Partial<Translations> = {
   "containers.notInstalled": "Instalatu gabe",
   "containers.notInstalledTitle": "Instalatu gabe (babeskopiak bakarrik)",
   "containers.deleteBackups": "Ezabatu babeskopia guztiak",
-  "containers.deleteBackupsConfirm": "Edukiontzi honen babeskopia guztiak ezabatu nahi dituzu? Babeskopiak betiko ezabatzen dira biltegitik eta ezin dira berreskuratu. Bere datu-basearen iraulketak ere ezabatzen dira.",
+  "containers.deleteBackupsConfirm": "Edukiontzi honen babeskopia guztiak ezabatu nahi dituzu? Babeskopiak betiko ezabatzen dira biltegitik eta ezin dira berreskuratu. Bere datu-basearen iraulketak ere ezabatzen dira. Sarrera eta bere exekuzioen historia ere zerrendatik kentzen dira.",
   "containers.removeEntryConfirm": "Edukiontzi honen elementua zerrendatik kendu nahi duzu? Bere babeskopiak, badago, ez dira ezabatzen.",
 
   // Taking over a renamed entry
@@ -1697,7 +1697,7 @@ const eu: Partial<Translations> = {
   // VMs page
   "vms.removeEntry": "Kendu elementua",
   "vms.removeEntryConfirm": "MB honen elementua zerrendatik kendu nahi duzu? Bere babeskopiak, badago, ez dira ezabatzen.",
-  "vms.deleteBackupsConfirm": "MB honen babeskopia guztiak ezabatu nahi dituzu? Babeskopiak betiko ezabatzen dira biltegitik eta ezin dira berreskuratu.",
+  "vms.deleteBackupsConfirm": "MB honen babeskopia guztiak ezabatu nahi dituzu? Babeskopiak betiko ezabatzen dira biltegitik eta ezin dira berreskuratu. Sarrera eta bere exekuzioen historia ere zerrendatik kentzen dira.",
 
   // Flash (Unraid USB) backup
   "flash.download": "Deskargatu (.zip)",

@@ -102,7 +102,7 @@ const pl: Partial<Translations> = {
   "containers.notInstalled": "Niezainstalowany",
   "containers.notInstalledTitle": "Niezainstalowany (tylko kopie zapasowe)",
   "containers.deleteBackups": "Usuń wszystkie kopie zapasowe",
-  "containers.deleteBackupsConfirm": "Usunąć wszystkie kopie zapasowe tego kontenera? Kopie zapasowe zostaną trwale usunięte z repozytorium i nie można tego cofnąć. Zrzuty jego bazy danych też zostaną usunięte.",
+  "containers.deleteBackupsConfirm": "Usunąć wszystkie kopie zapasowe tego kontenera? Kopie zapasowe zostaną trwale usunięte z repozytorium i nie można tego cofnąć. Zrzuty jego bazy danych też zostaną usunięte. Wpis i jego historia przebiegów również znikną z listy.",
   "containers.removeEntryConfirm": "Usunąć wpis tego kontenera z listy? Ewentualne kopie nie zostaną usunięte.",
 
   // Taking over a renamed entry
@@ -482,7 +482,7 @@ const pl: Partial<Translations> = {
   // VMs page
   "vms.removeEntry": "Usuń wpis",
   "vms.removeEntryConfirm": "Usunąć wpis tej maszyny z listy? Ewentualne kopie nie zostaną usunięte.",
-  "vms.deleteBackupsConfirm": "Usunąć wszystkie kopie zapasowe tej maszyny? Kopie zapasowe zostaną trwale usunięte z repozytorium i nie można tego cofnąć.",
+  "vms.deleteBackupsConfirm": "Usunąć wszystkie kopie zapasowe tej maszyny? Kopie zapasowe zostaną trwale usunięte z repozytorium i nie można tego cofnąć. Wpis i jego historia przebiegów również znikną z listy.",
 
   // Container / VM state badge labels
   "state.created":      "Utworzony",

@@ -103,7 +103,7 @@ const he: Partial<Translations> = {
   "containers.notInstalled": "לא מותקן",
   "containers.notInstalledTitle": "לא מותקן (גיבויים בלבד)",
   "containers.deleteBackups": "מחיקת כל הגיבויים",
-  "containers.deleteBackupsConfirm": "למחוק את כל הגיבויים של ה-container הזה? הגיבויים יוסרו לצמיתות מהמאגר ולא ניתן לבטל פעולה זו. גם ההיטלים של בסיס הנתונים שלה נמחקים.",
+  "containers.deleteBackupsConfirm": "למחוק את כל הגיבויים של ה-container הזה? הגיבויים יוסרו לצמיתות מהמאגר ולא ניתן לבטל פעולה זו. גם ההיטלים של בסיס הנתונים שלה נמחקים. גם הרשומה והיסטוריית ההרצות שלה יוסרו מהרשימה.",
   "containers.removeEntryConfirm": "להסיר את הפריט של ה-container הזה מהרשימה? גיבויים קיימים לא יימחקו.",
 
   // Taking over a renamed entry
@@ -485,7 +485,7 @@ const he: Partial<Translations> = {
   // VMs page
   "vms.removeEntry": "הסרת פריט",
   "vms.removeEntryConfirm": "להסיר את הפריט של מכונה זו מהרשימה? גיבויים קיימים לא יימחקו.",
-  "vms.deleteBackupsConfirm": "למחוק את כל הגיבויים של המכונה הווירטואלית הזו? הגיבויים יוסרו לצמיתות מהמאגר ולא ניתן לבטל פעולה זו.",
+  "vms.deleteBackupsConfirm": "למחוק את כל הגיבויים של המכונה הווירטואלית הזו? הגיבויים יוסרו לצמיתות מהמאגר ולא ניתן לבטל פעולה זו. גם הרשומה והיסטוריית ההרצות שלה יוסרו מהרשימה.",
 
   // Container / VM state badge labels
   "state.created":      "נוצר",

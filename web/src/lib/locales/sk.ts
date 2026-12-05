@@ -105,7 +105,7 @@ const sk: Partial<Translations> = {
   "containers.notInstalled": "Nenainštalovaný",
   "containers.notInstalledTitle": "Nenainštalovaný (iba zálohy)",
   "containers.deleteBackups": "Odstrániť všetky zálohy",
-  "containers.deleteBackupsConfirm": "Odstrániť všetky zálohy tohto kontajnera? Zálohy sa natrvalo odstránia z repozitára a nebude ich možné obnoviť. Výpisy jeho databázy sa zmažú tiež.",
+  "containers.deleteBackupsConfirm": "Odstrániť všetky zálohy tohto kontajnera? Zálohy sa natrvalo odstránia z repozitára a nebude ich možné obnoviť. Výpisy jeho databázy sa zmažú tiež. Zo zoznamu zmizne aj položka a jej história behov.",
   "containers.removeEntryConfirm": "Odstrániť položku tohto kontajnera zo zoznamu? Jeho zálohy, ak existujú, sa neodstránia.",
 
   // Taking over a renamed entry
@@ -1697,7 +1697,7 @@ const sk: Partial<Translations> = {
   // VMs page
   "vms.removeEntry": "Odstrániť položku",
   "vms.removeEntryConfirm": "Odstrániť položku tohto VM zo zoznamu? Jeho zálohy, ak existujú, sa neodstránia.",
-  "vms.deleteBackupsConfirm": "Odstrániť všetky zálohy tohto VM? Zálohy sa natrvalo odstránia z repozitára a nebude ich možné obnoviť.",
+  "vms.deleteBackupsConfirm": "Odstrániť všetky zálohy tohto VM? Zálohy sa natrvalo odstránia z repozitára a nebude ich možné obnoviť. Zo zoznamu zmizne aj položka a jej história behov.",
 
   // Flash (Unraid USB) backup
   "flash.download": "Stiahnuť (.zip)",

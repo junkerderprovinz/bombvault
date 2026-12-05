@@ -102,7 +102,7 @@ const ro: Partial<Translations> = {
   "containers.notInstalled": "Neinstalat",
   "containers.notInstalledTitle": "Neinstalat (numai copii de rezervă)",
   "containers.deleteBackups": "Șterge toate copiile de rezervă",
-  "containers.deleteBackupsConfirm": "Ștergi toate copiile de rezervă ale acestui container? Ele sunt eliminate permanent din depozit, iar acțiunea nu poate fi anulată. Dumpurile bazei lui de date sunt șterse și ele.",
+  "containers.deleteBackupsConfirm": "Ștergi toate copiile de rezervă ale acestui container? Ele sunt eliminate permanent din depozit, iar acțiunea nu poate fi anulată. Dumpurile bazei lui de date sunt șterse și ele. Intrarea și istoricul rulărilor ei sunt și ele eliminate din listă.",
   "containers.removeEntryConfirm": "Elimini elementul acestui container din listă? Eventualele copii de rezervă nu sunt șterse.",
 
   // Taking over a renamed entry
@@ -482,7 +482,7 @@ const ro: Partial<Translations> = {
   // VMs page
   "vms.removeEntry": "Elimină elementul",
   "vms.removeEntryConfirm": "Elimini elementul acestei VM din listă? Eventualele copii de rezervă nu sunt șterse.",
-  "vms.deleteBackupsConfirm": "Ștergi toate copiile de rezervă ale acestei VM? Ele sunt eliminate permanent din depozit, iar acțiunea nu poate fi anulată.",
+  "vms.deleteBackupsConfirm": "Ștergi toate copiile de rezervă ale acestei VM? Ele sunt eliminate permanent din depozit, iar acțiunea nu poate fi anulată. Intrarea și istoricul rulărilor ei sunt și ele eliminate din listă.",
 
   // Container / VM state badge labels
   "state.created":      "Creat",

@@ -102,7 +102,7 @@ const nl: Partial<Translations> = {
   "containers.notInstalled": "Niet geïnstalleerd",
   "containers.notInstalledTitle": "Niet geïnstalleerd (alleen back-ups)",
   "containers.deleteBackups": "Alle back-ups verwijderen",
-  "containers.deleteBackupsConfirm": "Alle back-ups van deze container verwijderen? De back-ups worden permanent uit de repository verwijderd en kunnen niet ongedaan worden gemaakt. De databasedumps ervan worden ook verwijderd.",
+  "containers.deleteBackupsConfirm": "Alle back-ups van deze container verwijderen? De back-ups worden permanent uit de repository verwijderd en kunnen niet ongedaan worden gemaakt. De databasedumps ervan worden ook verwijderd. Het item en de uitvoeringsgeschiedenis verdwijnen ook uit de lijst.",
   "containers.removeEntryConfirm": "Het item van deze container uit de lijst verwijderen? Eventuele back-ups worden niet verwijderd.",
 
   // Taking over a renamed entry
@@ -482,7 +482,7 @@ const nl: Partial<Translations> = {
   // VMs page
   "vms.removeEntry": "Item verwijderen",
   "vms.removeEntryConfirm": "Het item van deze VM uit de lijst verwijderen? Eventuele back-ups worden niet verwijderd.",
-  "vms.deleteBackupsConfirm": "Alle back-ups van deze VM verwijderen? De back-ups worden permanent uit de repository verwijderd en kunnen niet ongedaan worden gemaakt.",
+  "vms.deleteBackupsConfirm": "Alle back-ups van deze VM verwijderen? De back-ups worden permanent uit de repository verwijderd en kunnen niet ongedaan worden gemaakt. Het item en de uitvoeringsgeschiedenis verdwijnen ook uit de lijst.",
 
   // Container / VM state badge labels
   "state.created":      "Aangemaakt",

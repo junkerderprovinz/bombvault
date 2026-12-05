@@ -105,7 +105,7 @@ const id: Partial<Translations> = {
   "containers.notInstalled": "Tidak terpasang",
   "containers.notInstalledTitle": "Tidak terpasang (hanya cadangan)",
   "containers.deleteBackups": "Hapus semua cadangan",
-  "containers.deleteBackupsConfirm": "Hapus semua cadangan container ini? Cadangan dihapus secara permanen dari repositori dan tidak dapat dipulihkan. Dump basis datanya juga dihapus.",
+  "containers.deleteBackupsConfirm": "Hapus semua cadangan container ini? Cadangan dihapus secara permanen dari repositori dan tidak dapat dipulihkan. Dump basis datanya juga dihapus. Entri beserta riwayat prosesnya juga dihapus dari daftar.",
   "containers.removeEntryConfirm": "Hapus entri container ini dari daftar? Cadangannya, jika ada, tidak dihapus.",
 
   // Taking over a renamed entry
@@ -1697,7 +1697,7 @@ const id: Partial<Translations> = {
   // VMs page
   "vms.removeEntry": "Hapus entri",
   "vms.removeEntryConfirm": "Hapus entri VM ini dari daftar? Cadangannya, jika ada, tidak dihapus.",
-  "vms.deleteBackupsConfirm": "Hapus semua cadangan VM ini? Cadangan dihapus secara permanen dari repositori dan tidak dapat dipulihkan.",
+  "vms.deleteBackupsConfirm": "Hapus semua cadangan VM ini? Cadangan dihapus secara permanen dari repositori dan tidak dapat dipulihkan. Entri beserta riwayat prosesnya juga dihapus dari daftar.",
 
   // Flash (Unraid USB) backup
   "flash.download": "Unduh (.zip)",

@@ -105,7 +105,7 @@ const hr: Partial<Translations> = {
   "containers.notInstalled": "Nije instaliran",
   "containers.notInstalledTitle": "Nije instaliran (samo sigurnosne kopije)",
   "containers.deleteBackups": "Izbriši sve sigurnosne kopije",
-  "containers.deleteBackupsConfirm": "Izbrisati sve sigurnosne kopije ovog kontejnera? Trajno se uklanjaju iz repozitorija i ne mogu se vratiti. Brišu se i ispisi njegove baze podataka.",
+  "containers.deleteBackupsConfirm": "Izbrisati sve sigurnosne kopije ovog kontejnera? Trajno se uklanjaju iz repozitorija i ne mogu se vratiti. Brišu se i ispisi njegove baze podataka. Unos i njegova povijest izvođenja također se uklanjaju s popisa.",
   "containers.removeEntryConfirm": "Ukloniti stavku ovog kontejnera s popisa? Njegove sigurnosne kopije, ako postoje, ne brišu se.",
 
   // Taking over a renamed entry
@@ -1697,7 +1697,7 @@ const hr: Partial<Translations> = {
   // VMs page
   "vms.removeEntry": "Ukloni stavku",
   "vms.removeEntryConfirm": "Ukloniti stavku ovog VM-a s popisa? Njegove sigurnosne kopije, ako postoje, ne brišu se.",
-  "vms.deleteBackupsConfirm": "Izbrisati sve sigurnosne kopije ovog VM-a? Sigurnosne kopije se trajno uklanjaju iz repozitorija i ne mogu se vratiti.",
+  "vms.deleteBackupsConfirm": "Izbrisati sve sigurnosne kopije ovog VM-a? Sigurnosne kopije se trajno uklanjaju iz repozitorija i ne mogu se vratiti. Unos i njegova povijest izvođenja također se uklanjaju s popisa.",
 
   // Flash (Unraid USB) backup
   "flash.download": "Preuzmi (.zip)",

@@ -105,7 +105,7 @@ const sl: Partial<Translations> = {
   "containers.notInstalled": "Ni nameščeno",
   "containers.notInstalledTitle": "Ni nameščeno (samo varnostne kopije)",
   "containers.deleteBackups": "Izbriši vse varnostne kopije",
-  "containers.deleteBackupsConfirm": "Izbrišem vse varnostne kopije tega vsebnika? Varnostne kopije se trajno odstranijo iz repozitorija in tega ni mogoče razveljaviti. Izbrišejo se tudi izvozi njegove podatkovne baze.",
+  "containers.deleteBackupsConfirm": "Izbrišem vse varnostne kopije tega vsebnika? Varnostne kopije se trajno odstranijo iz repozitorija in tega ni mogoče razveljaviti. Izbrišejo se tudi izvozi njegove podatkovne baze. S seznama izgineta tudi vnos in njegova zgodovina izvajanj.",
   "containers.removeEntryConfirm": "Odstranim vnos tega vsebnika s seznama? Njegove varnostne kopije, če obstajajo, se ne izbrišejo.",
 
   // Taking over a renamed entry
@@ -1692,7 +1692,7 @@ const sl: Partial<Translations> = {
   // VMs page
   "vms.removeEntry": "Odstrani vnos",
   "vms.removeEntryConfirm": "Odstranim vnos tega VM-ja s seznama? Njegove varnostne kopije, če obstajajo, se ne izbrišejo.",
-  "vms.deleteBackupsConfirm": "Izbrišem vse varnostne kopije tega VM-ja? Varnostne kopije se trajno odstranijo iz repozitorija in tega ni mogoče razveljaviti.",
+  "vms.deleteBackupsConfirm": "Izbrišem vse varnostne kopije tega VM-ja? Varnostne kopije se trajno odstranijo iz repozitorija in tega ni mogoče razveljaviti. S seznama izgineta tudi vnos in njegova zgodovina izvajanj.",
 
   // Flash (Unraid USB) backup
   "flash.download": "Prenesi (.zip)",

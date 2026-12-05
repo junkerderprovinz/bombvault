@@ -103,7 +103,7 @@ const ja: Partial<Translations> = {
   "containers.notInstalled": "未インストール",
   "containers.notInstalledTitle": "未インストール（バックアップのみ）",
   "containers.deleteBackups": "バックアップをすべて削除",
-  "containers.deleteBackupsConfirm": "このコンテナのバックアップをすべて削除しますか？バックアップはリポジトリから完全に削除され、元に戻せません。 このコンテナのデータベースダンプも削除されます。",
+  "containers.deleteBackupsConfirm": "このコンテナのバックアップをすべて削除しますか？バックアップはリポジトリから完全に削除され、元に戻せません。 このコンテナのデータベースダンプも削除されます。エントリとその実行履歴も一覧から削除されます。",
   "containers.removeEntryConfirm": "このコンテナの項目を一覧から削除しますか？バックアップがあっても削除されません。",
 
   // Taking over a renamed entry
@@ -485,7 +485,7 @@ const ja: Partial<Translations> = {
   // VMs page
   "vms.removeEntry": "項目を削除",
   "vms.removeEntryConfirm": "このVMの項目を一覧から削除しますか？バックアップがあっても削除されません。",
-  "vms.deleteBackupsConfirm": "このVMのバックアップをすべて削除しますか？バックアップはリポジトリから完全に削除され、元に戻せません。",
+  "vms.deleteBackupsConfirm": "このVMのバックアップをすべて削除しますか？バックアップはリポジトリから完全に削除され、元に戻せません。エントリとその実行履歴も一覧から削除されます。",
 
   // Container / VM state badge labels
   "state.created":      "作成済み",

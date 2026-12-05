@@ -105,7 +105,7 @@ const lt: Partial<Translations> = {
   "containers.notInstalled": "Neįdiegtas",
   "containers.notInstalledTitle": "Neįdiegtas (tik kopijos)",
   "containers.deleteBackups": "Ištrinti visas kopijas",
-  "containers.deleteBackupsConfirm": "Ištrinti visas šio konteinerio atsargines kopijas? Atsarginės kopijos negrįžtamai pašalinamos iš saugyklos ir jų nebus galima atkurti. Jo duomenų bazės išklotinės taip pat ištrinamos.",
+  "containers.deleteBackupsConfirm": "Ištrinti visas šio konteinerio atsargines kopijas? Atsarginės kopijos negrįžtamai pašalinamos iš saugyklos ir jų nebus galima atkurti. Jo duomenų bazės išklotinės taip pat ištrinamos. Įrašas ir jo vykdymų istorija taip pat pašalinami iš sąrašo.",
   "containers.removeEntryConfirm": "Pašalinti šio konteinerio įrašą iš sąrašo? Jo atsarginės kopijos, jei tokių yra, netrinamos.",
 
   // Taking over a renamed entry
@@ -1697,7 +1697,7 @@ const lt: Partial<Translations> = {
   // VMs page
   "vms.removeEntry": "Pašalinti įrašą",
   "vms.removeEntryConfirm": "Pašalinti šios VM įrašą iš sąrašo? Jos atsarginės kopijos, jei tokių yra, netrinamos.",
-  "vms.deleteBackupsConfirm": "Ištrinti visas šios VM atsargines kopijas? Atsarginės kopijos negrįžtamai pašalinamos iš saugyklos ir jų nebus galima atkurti.",
+  "vms.deleteBackupsConfirm": "Ištrinti visas šios VM atsargines kopijas? Atsarginės kopijos negrįžtamai pašalinamos iš saugyklos ir jų nebus galima atkurti. Įrašas ir jo vykdymų istorija taip pat pašalinami iš sąrašo.",
 
   // Flash (Unraid USB) backup
   "flash.download": "Atsisiųsti (.zip)",

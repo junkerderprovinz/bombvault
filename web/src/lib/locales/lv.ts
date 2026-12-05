@@ -105,7 +105,7 @@ const lv: Partial<Translations> = {
   "containers.notInstalled": "Nav instalēts",
   "containers.notInstalledTitle": "Nav instalēts (tikai rezerves kopijas)",
   "containers.deleteBackups": "Dzēst visas rezerves kopijas",
-  "containers.deleteBackupsConfirm": "Dzēst visas šī konteinera rezerves kopijas? Tās tiek neatgriezeniski noņemtas no repozitorija, un tās nevarēs atjaunot. Tiek dzēsti arī tā datubāzes izraksti.",
+  "containers.deleteBackupsConfirm": "Dzēst visas šī konteinera rezerves kopijas? Tās tiek neatgriezeniski noņemtas no repozitorija, un tās nevarēs atjaunot. Tiek dzēsti arī tā datubāzes izraksti. Ieraksts un tā izpilžu vēsture arī tiek noņemti no saraksta.",
   "containers.removeEntryConfirm": "Noņemt šī konteinera ierakstu no saraksta? Tā rezerves kopijas, ja tādas ir, netiek dzēstas.",
 
   // Taking over a renamed entry
@@ -1697,7 +1697,7 @@ const lv: Partial<Translations> = {
   // VMs page
   "vms.removeEntry": "Noņemt ierakstu",
   "vms.removeEntryConfirm": "Noņemt šīs VM ierakstu no saraksta? Tās rezerves kopijas, ja tādas ir, netiek dzēstas.",
-  "vms.deleteBackupsConfirm": "Dzēst visas šīs VM rezerves kopijas? Tās tiek neatgriezeniski noņemtas no repozitorija, un tās nevarēs atjaunot.",
+  "vms.deleteBackupsConfirm": "Dzēst visas šīs VM rezerves kopijas? Tās tiek neatgriezeniski noņemtas no repozitorija, un tās nevarēs atjaunot. Ieraksts un tā izpilžu vēsture arī tiek noņemti no saraksta.",
 
   // Flash (Unraid USB) backup
   "flash.download": "Lejupielādēt (.zip)",

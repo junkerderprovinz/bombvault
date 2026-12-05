@@ -103,7 +103,7 @@ const ar: Partial<Translations> = {
   "containers.notInstalled": "غير مثبّت",
   "containers.notInstalledTitle": "غير مثبّت (النسخ الاحتياطية فقط)",
   "containers.deleteBackups": "حذف جميع النسخ الاحتياطية",
-  "containers.deleteBackupsConfirm": "حذف جميع النسخ الاحتياطية لهذا الـ container؟ ستُزال نهائياً من المستودع ولا يمكن التراجع عن ذلك. وتُحذف كذلك تفريغات قاعدة بياناته.",
+  "containers.deleteBackupsConfirm": "حذف جميع النسخ الاحتياطية لهذا الـ container؟ ستُزال نهائياً من المستودع ولا يمكن التراجع عن ذلك. وتُحذف كذلك تفريغات قاعدة بياناته. ويُزال الإدخال من القائمة مع سجل التشغيل الخاص به أيضاً.",
   "containers.removeEntryConfirm": "إزالة عنصر هذا الـ container من القائمة؟ لن تُحذف أي نسخ احتياطية موجودة.",
 
   // Taking over a renamed entry
@@ -485,7 +485,7 @@ const ar: Partial<Translations> = {
   // VMs page
   "vms.removeEntry": "إزالة العنصر",
   "vms.removeEntryConfirm": "إزالة عنصر هذا الجهاز الظاهري من القائمة؟ لن تُحذف أي نسخ احتياطية موجودة.",
-  "vms.deleteBackupsConfirm": "حذف جميع النسخ الاحتياطية لهذا الجهاز الظاهري؟ ستُزال نهائياً من المستودع ولا يمكن التراجع عن ذلك.",
+  "vms.deleteBackupsConfirm": "حذف جميع النسخ الاحتياطية لهذا الجهاز الظاهري؟ ستُزال نهائياً من المستودع ولا يمكن التراجع عن ذلك. ويُزال الإدخال من القائمة مع سجل التشغيل الخاص به أيضاً.",
 
   // Container / VM state badge labels
   "state.created":      "تم الإنشاء",

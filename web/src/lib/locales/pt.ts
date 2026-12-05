@@ -102,7 +102,7 @@ const pt: Partial<Translations> = {
   "containers.notInstalled": "Não instalado",
   "containers.notInstalledTitle": "Não instalado (apenas backups)",
   "containers.deleteBackups": "Eliminar todos os backups",
-  "containers.deleteBackupsConfirm": "Eliminar todos os backups deste container? Os backups são removidos permanentemente do repositório e a ação não pode ser revertida. Os dumps da sua base de dados também são apagados.",
+  "containers.deleteBackupsConfirm": "Eliminar todos os backups deste container? Os backups são removidos permanentemente do repositório e a ação não pode ser revertida. Os dumps da sua base de dados também são apagados. A entrada e o seu histórico de execuções também saem da lista.",
   "containers.removeEntryConfirm": "Remover a entrada deste container da lista? Os backups, se houver, não são excluídos.",
 
   // Taking over a renamed entry
@@ -482,7 +482,7 @@ const pt: Partial<Translations> = {
   // VMs page
   "vms.removeEntry": "Remover entrada",
   "vms.removeEntryConfirm": "Remover a entrada desta VM da lista? Os backups, se houver, não são excluídos.",
-  "vms.deleteBackupsConfirm": "Eliminar todos os backups desta VM? Os backups são removidos permanentemente do repositório e a ação não pode ser revertida.",
+  "vms.deleteBackupsConfirm": "Eliminar todos os backups desta VM? Os backups são removidos permanentemente do repositório e a ação não pode ser revertida. A entrada e o seu histórico de execuções também saem da lista.",
 
   // Container / VM state badge labels
   "state.created":      "Criado",

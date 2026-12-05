@@ -105,7 +105,7 @@ const ca: Partial<Translations> = {
   "containers.notInstalled": "No instal·lat",
   "containers.notInstalledTitle": "No instal·lat (només còpies)",
   "containers.deleteBackups": "Elimina totes les còpies",
-  "containers.deleteBackupsConfirm": "Vols eliminar totes les còpies d'aquest contenidor? Les còpies s'eliminen permanentment del repositori i no es poden recuperar. També s'esborren els bolcats de la seva base de dades.",
+  "containers.deleteBackupsConfirm": "Vols eliminar totes les còpies d'aquest contenidor? Les còpies s'eliminen permanentment del repositori i no es poden recuperar. També s'esborren els bolcats de la seva base de dades. L'entrada i el seu historial d'execucions també desapareixen de la llista.",
   "containers.removeEntryConfirm": "Vols eliminar l'element d'aquest contenidor de la llista? Les seves còpies, si n'hi ha, no s'eliminen.",
 
   // Taking over a renamed entry
@@ -1697,7 +1697,7 @@ const ca: Partial<Translations> = {
   // VMs page
   "vms.removeEntry": "Elimina l'element",
   "vms.removeEntryConfirm": "Vols eliminar l'element d'aquesta MV de la llista? Les seves còpies, si n'hi ha, no s'eliminen.",
-  "vms.deleteBackupsConfirm": "Vols eliminar totes les còpies d'aquesta MV? Les còpies s'eliminen permanentment del repositori i no es poden recuperar.",
+  "vms.deleteBackupsConfirm": "Vols eliminar totes les còpies d'aquesta MV? Les còpies s'eliminen permanentment del repositori i no es poden recuperar. L'entrada i el seu historial d'execucions també desapareixen de la llista.",
 
   // Flash (Unraid USB) backup
   "flash.download": "Descarrega (.zip)",

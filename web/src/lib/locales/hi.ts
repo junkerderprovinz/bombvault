@@ -105,7 +105,7 @@ const hi: Partial<Translations> = {
   "containers.notInstalled": "इंस्टॉल नहीं है",
   "containers.notInstalledTitle": "इंस्टॉल नहीं है (केवल बैकअप)",
   "containers.deleteBackups": "सभी बैकअप हटाएँ",
-  "containers.deleteBackupsConfirm": "इस कंटेनर के सभी बैकअप हटाएँ? बैकअप रिपॉज़िटरी से स्थायी रूप से हटा दिए जाते हैं और इन्हें वापस नहीं लाया जा सकता। इसके डेटाबेस डंप भी हटा दिए जाते हैं।",
+  "containers.deleteBackupsConfirm": "इस कंटेनर के सभी बैकअप हटाएँ? बैकअप रिपॉज़िटरी से स्थायी रूप से हटा दिए जाते हैं और इन्हें वापस नहीं लाया जा सकता। इसके डेटाबेस डंप भी हटा दिए जाते हैं। प्रविष्टि और उसके चलने का इतिहास भी सूची से हट जाता है।",
   "containers.removeEntryConfirm": "इस कंटेनर की प्रविष्टि सूची से हटाएँ? इसके बैकअप, अगर हैं, हटाए नहीं जाते।",
 
   // Taking over a renamed entry
@@ -1697,7 +1697,7 @@ const hi: Partial<Translations> = {
   // VMs page
   "vms.removeEntry": "प्रविष्टि हटाएँ",
   "vms.removeEntryConfirm": "इस VM की प्रविष्टि सूची से हटाएँ? इसके बैकअप, अगर हैं, हटाए नहीं जाते।",
-  "vms.deleteBackupsConfirm": "इस VM के सभी बैकअप हटाएँ? बैकअप रिपॉज़िटरी से स्थायी रूप से हटा दिए जाते हैं और इन्हें वापस नहीं लाया जा सकता।",
+  "vms.deleteBackupsConfirm": "इस VM के सभी बैकअप हटाएँ? बैकअप रिपॉज़िटरी से स्थायी रूप से हटा दिए जाते हैं और इन्हें वापस नहीं लाया जा सकता। प्रविष्टि और उसके चलने का इतिहास भी सूची से हट जाता है।",
 
   // Flash (Unraid USB) backup
   "flash.download": "डाउनलोड करें (.zip)",

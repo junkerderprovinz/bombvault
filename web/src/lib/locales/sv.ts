@@ -103,7 +103,7 @@ const sv: Partial<Translations> = {
   "containers.notInstalled": "Inte installerad",
   "containers.notInstalledTitle": "Inte installerad (enbart säkerhetskopior)",
   "containers.deleteBackups": "Ta bort alla säkerhetskopior",
-  "containers.deleteBackupsConfirm": "Ta bort alla säkerhetskopior för den här containern? Säkerhetskopiorna tas bort permanent från arkivet och kan inte ångras. Containerns databasdumpar raderas också.",
+  "containers.deleteBackupsConfirm": "Ta bort alla säkerhetskopior för den här containern? Säkerhetskopiorna tas bort permanent från arkivet och kan inte ångras. Containerns databasdumpar raderas också. Posten och dess körhistorik tas också bort från listan.",
   "containers.removeEntryConfirm": "Ta bort den här containerns post från listan? Eventuella säkerhetskopior raderas inte.",
 
   // Taking over a renamed entry
@@ -485,7 +485,7 @@ const sv: Partial<Translations> = {
   // VMs page
   "vms.removeEntry": "Ta bort post",
   "vms.removeEntryConfirm": "Ta bort den här VM:ens post från listan? Eventuella säkerhetskopior raderas inte.",
-  "vms.deleteBackupsConfirm": "Ta bort alla säkerhetskopior för den här VM:en? Säkerhetskopiorna tas bort permanent från arkivet och kan inte ångras.",
+  "vms.deleteBackupsConfirm": "Ta bort alla säkerhetskopior för den här VM:en? Säkerhetskopiorna tas bort permanent från arkivet och kan inte ångras. Posten och dess körhistorik tas också bort från listan.",
 
   // Container / VM state badge labels
   "state.created":      "Skapad",

@@ -103,7 +103,7 @@ const fi: Partial<Translations> = {
   "containers.notInstalled": "Ei asennettu",
   "containers.notInstalledTitle": "Ei asennettu (vain varmuuskopiot)",
   "containers.deleteBackups": "Poista kaikki varmuuskopiot",
-  "containers.deleteBackupsConfirm": "Poistetaanko kaikki tämän kontin varmuuskopiot? Tilannekuvat poistetaan pysyvästi arkistosta, eikä toimintoa voi peruuttaa. Myös sen tietokantavedokset poistetaan.",
+  "containers.deleteBackupsConfirm": "Poistetaanko kaikki tämän kontin varmuuskopiot? Tilannekuvat poistetaan pysyvästi arkistosta, eikä toimintoa voi peruuttaa. Myös sen tietokantavedokset poistetaan. Myös merkintä ja sen ajohistoria poistuvat listalta.",
   "containers.removeEntryConfirm": "Poistetaanko tämän kontin merkintä listalta? Mahdollisia varmuuskopioita ei poisteta.",
 
   // Taking over a renamed entry
@@ -485,7 +485,7 @@ const fi: Partial<Translations> = {
   // VMs page
   "vms.removeEntry": "Poista merkintä",
   "vms.removeEntryConfirm": "Poistetaanko tämän VM:n merkintä listalta? Mahdollisia varmuuskopioita ei poisteta.",
-  "vms.deleteBackupsConfirm": "Poistetaanko kaikki tämän VM:n varmuuskopiot? Tilannekuvat poistetaan pysyvästi arkistosta, eikä toimintoa voi peruuttaa.",
+  "vms.deleteBackupsConfirm": "Poistetaanko kaikki tämän VM:n varmuuskopiot? Tilannekuvat poistetaan pysyvästi arkistosta, eikä toimintoa voi peruuttaa. Myös merkintä ja sen ajohistoria poistuvat listalta.",
 
   // Container / VM state badge labels
   "state.created":      "Luotu",

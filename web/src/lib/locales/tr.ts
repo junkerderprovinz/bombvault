@@ -103,7 +103,7 @@ const tr: Partial<Translations> = {
   "containers.notInstalled": "Kurulu değil",
   "containers.notInstalledTitle": "Kurulu değil (yalnızca yedekler)",
   "containers.deleteBackups": "Tüm yedekleri sil",
-  "containers.deleteBackupsConfirm": "Bu konteynerin tüm yedekleri silinsin mi? Yedekler depodan kalıcı olarak kaldırılır ve geri alınamaz. Veritabanı dökümleri de silinir.",
+  "containers.deleteBackupsConfirm": "Bu konteynerin tüm yedekleri silinsin mi? Yedekler depodan kalıcı olarak kaldırılır ve geri alınamaz. Veritabanı dökümleri de silinir. Girdi ve çalışma geçmişi de listeden kaldırılır.",
   "containers.removeEntryConfirm": "Bu konteynerin ögesi listeden kaldırılsın mı? Varsa yedekleri silinmez.",
 
   // Taking over a renamed entry
@@ -485,7 +485,7 @@ const tr: Partial<Translations> = {
   // VMs page
   "vms.removeEntry": "Ögeyi kaldır",
   "vms.removeEntryConfirm": "Bu VM'nin ögesi listeden kaldırılsın mı? Varsa yedekleri silinmez.",
-  "vms.deleteBackupsConfirm": "Bu VM'nin tüm yedekleri silinsin mi? Yedekler depodan kalıcı olarak kaldırılır ve geri alınamaz.",
+  "vms.deleteBackupsConfirm": "Bu VM'nin tüm yedekleri silinsin mi? Yedekler depodan kalıcı olarak kaldırılır ve geri alınamaz. Girdi ve çalışma geçmişi de listeden kaldırılır.",
 
   // Container / VM state badge labels
   "state.created":      "Oluşturuldu",
