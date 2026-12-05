@@ -1,0 +1,1 @@
+BombVault 10.7.9 sagt beim Löschen aller Sicherungen dazu, dass auch der Eintrag samt Verlauf aus der Liste verschwindet.
