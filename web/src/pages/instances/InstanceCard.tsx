@@ -28,20 +28,6 @@ export function LogoImage({ x, y, size }: { x: number; y: number; size: number }
 export const PHONE_PATH =
   "M5 .8h6a1.6 1.6 0 0 1 1.6 1.6v11.2a1.6 1.6 0 0 1-1.6 1.6H5a1.6 1.6 0 0 1-1.6-1.6V2.4A1.6 1.6 0 0 1 5 .8Zm.6 2.2v8.6h4.8V3Zm2.4 9.6a.8.8 0 1 0 0 1.6.8.8 0 0 0 0-1.6Z";
 
-/** DeviceMark is the logo of BombVault on a computer, with the kind of
- *  computer in a round badge at its lower end corner, as the net picture
- *  marks what an instance is. */
-export function DeviceMark({ children }: { children: ReactNode }) {
-  return (
-    <span className={`relative block ${MARK_BOX}`}>
-      <InstanceMark />
-      <span className="absolute start-[63%] top-[63%] grid h-[38%] w-[38%] place-items-center rounded-full bg-accent text-accentContrast ring-[3px] ring-stone-surface [&>svg]:h-[54%] [&>svg]:w-[54%]">
-        {children}
-      </span>
-    </span>
-  );
-}
-
 /** GlyphMark stands where the logo would for something that is no BombVault:
  *  a glyph on the card's accent. */
 export function GlyphMark({ children }: { children: ReactNode }) {
@@ -63,11 +49,11 @@ export function Figure({ value, label }: { value: ReactNode; label: string }) {
 
 /** What each kind of card says it is, in the caption under its name. */
 const CARD_KIND = {
-  self: "instances.thisInstance",
-  member: "instances.kindMember",
-  phone: "fleet.kindAndroid",
+  self: "nodes.kindServer",
+  member: "nodes.kindServer",
+  phone: "instances.kindApp",
   zfs: "instances.kindZfs",
-  node: "nodes.kind",
+  node: "nodes.kindServer",
   app: "instances.kindApp",
 } as const satisfies Record<string, TranslationKey>;
 
@@ -100,7 +86,7 @@ export function InstanceCard({
   kind: CardKind;
   /** What another app says it is, in place of the kind's own word. */
   caption?: string;
-  /** The system it runs on, such as Unraid 7.2 or Windows 11, after its name. */
+  /** The system it runs on, such as Unraid 7.2 or Windows 11, after its kind. */
   os?: string;
   mark?: ReactNode;
   badges?: ReactNode;
@@ -136,24 +122,22 @@ export function InstanceCard({
         <div data-instance-text className="flex min-w-0 flex-1 flex-col gap-4 p-5 md:p-7">
           <div className="flex flex-col gap-1">
             {/* The name is never cut short: the badges move under it when the
-                two do not fit one line, and the system moves under the name
-                whole rather than break. */}
+                two do not fit one line. */}
             <div data-new="instances-full-names" className="flex flex-wrap items-start gap-x-2.5 gap-y-1.5">
-              <span className="min-w-0 max-w-full font-semibold text-stone-text wrap-anywhere">
-                <span>{name}</span>
-                {os && (
-                  <>
-                    {" "}
-                    <span data-instance-os className="whitespace-nowrap font-normal text-stone-textMuted">
-                      · <bdi>{os}</bdi>
-                    </span>
-                  </>
-                )}
-              </span>
+              <span className="min-w-0 max-w-full font-semibold text-stone-text wrap-anywhere">{name}</span>
               {badges && <span className="ms-auto flex flex-wrap items-center gap-2">{badges}</span>}
             </div>
+            {/* The system moves to a line of its own whole rather than break. */}
             <span data-card-kind={kind} className="text-dense uppercase tracking-[.14em] text-stone-textMuted">
               {caption || t(CARD_KIND[kind])}
+              {os && (
+                <>
+                  {" "}
+                  <span data-instance-os className="whitespace-nowrap">
+                    · <bdi>{os}</bdi>
+                  </span>
+                </>
+              )}
             </span>
             {facts && <p className="text-xs text-stone-textMuted wrap-anywhere">{facts}</p>}
           </div>

@@ -53,15 +53,24 @@ test("a pause at the computer shows on its card as what holds it back", async ({
   await expect(laptop).toContainText(t("nodes.wait.paused"));
 });
 
-test("every connected instance names its system after its name", async ({ page }) => {
+test("every connected instance says what it is and its system under a name that stands alone", async ({ page }) => {
   await open(page, "/instances");
-  const os = (key: string) => page.locator(`[data-instance="${key}"] [data-instance-os]`);
-  await expect(os("self")).toHaveText("· Unraid 7.2");
-  await expect(os(`node:${NODES[0].id}`)).toHaveText("· Debian 12");
-  await expect(os(`node:${LAPTOP.id}`)).toHaveText("· Windows 11");
-  await expect(os(`node:${DESKTOP.id}`)).toHaveText("· Ubuntu 24.04");
-  // A long name wraps and the system moves under it whole.
-  const lines = await os(`node:${NODES[1].id}`).evaluate((el) => el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight));
+  const at = (key: string) => page.locator(`[data-instance="${key}"]`);
+  const said = {
+    self: `${t("nodes.kindServer")} · Unraid 7.2`,
+    [`node:${NODES[0].id}`]: `${t("nodes.kindServer")} · Debian 12`,
+    [`node:${LAPTOP.id}`]: `${t("nodes.kindComputer")} · Windows 11`,
+    [`node:${DESKTOP.id}`]: `${t("nodes.kindComputer")} · Ubuntu 24.04`,
+  };
+  for (const [key, kind] of Object.entries(said)) {
+    await expect(at(key).locator("[data-card-kind]")).toHaveText(kind);
+    await expect(at(key).locator('[data-new="instances-full-names"] > span').first()).not.toContainText("·");
+  }
+  await expect(at("self")).toContainText(t("instances.thisInstance"));
+  // The system moves to a line of its own whole rather than break.
+  const lines = await at(`node:${NODES[1].id}`)
+    .locator("[data-instance-os]")
+    .evaluate((el) => el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight));
   expect(lines).toBeLessThan(1.5);
 });
 

@@ -2,7 +2,7 @@ import { useState } from "react";
 
 import { Badge } from "../../components/Badge";
 import { Button } from "../../components/Button";
-import { IconDesktop, IconKey, IconLaptop, IconLink, IconUnlink } from "../../components/glyphs";
+import { IconKey, IconLink, IconUnlink } from "../../components/glyphs";
 import { InfoBubble } from "../../components/InfoBubble";
 import { IconPencil } from "../../components/navGlyphs";
 import { releaseNode, type NodeView } from "../../lib/api";
@@ -11,7 +11,7 @@ import { WAITING } from "../../lib/nodeWaiting";
 import { relativeTime } from "../../lib/reltime";
 import { useToast } from "../../lib/toast";
 import { useConfirm } from "../../lib/useConfirm";
-import { DeviceMark, Facts, Figure, InstanceCard } from "./InstanceCard";
+import { Facts, Figure, InstanceCard } from "./InstanceCard";
 import { ReplaceWindow } from "./NodeCompose";
 import { PlacementWindow } from "./NodePlacement";
 import { NodeCardSchedule } from "./NodeSchedule";
@@ -121,7 +121,6 @@ export function NodeCards({
             kind="node"
             caption={computer ? t("nodes.kindComputer") : undefined}
             os={node.os}
-            mark={computer ? <DeviceMark>{node.battery === false ? <IconDesktop /> : <IconLaptop />}</DeviceMark> : undefined}
             badges={<NodeBadge node={node} />}
             facts={
               <Facts

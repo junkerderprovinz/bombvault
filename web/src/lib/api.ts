@@ -6780,9 +6780,6 @@ export interface NodeView {
   /** The system the node runs on as it names itself, such as "Debian 12"
    *  or "Windows 11". */
   os?: string;
-  /** Whether a computer runs on a battery, which makes it a laptop rather
-   *  than a desktop. */
-  battery?: boolean;
   /** Why a computer holds back a backup that is due, absent while nothing
    *  stops it. */
   waiting?: NodeWaiting;

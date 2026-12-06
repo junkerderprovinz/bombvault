@@ -109,10 +109,10 @@ describe("NodeCards", () => {
   it("says what it is in the caption under its name, as every instance card does, and not beside its state", async () => {
     await renderCards([online]);
     const c = card("n1");
-    const kind = within(c).getByText(en["nodes.kind"]);
+    const kind = c.querySelector("[data-card-kind]") as HTMLElement;
+    expect(kind.textContent).toBe(`${en["nodes.kindServer"]}${online.os ? ` · ${online.os}` : ""}`);
     expect(kind.previousElementSibling?.textContent).toContain("vps-falkenstein");
     expect(within(c).getByText(en["instances.connected"]).parentElement?.contains(kind)).toBe(false);
-    expect(within(c).getAllByText(en["nodes.kind"])).toHaveLength(1);
   });
 
   it("shows a node that keeps its own backups with the address they are fetched from", async () => {
@@ -272,8 +272,7 @@ describe("NodeCards", () => {
     };
     await renderCards([laptop]);
     const card = document.querySelector('[data-instance="node:c1"]') as HTMLElement;
-    expect(within(card).getByText("Windows 11")).toBeTruthy();
-    expect(within(card).queryByText(en["nodes.kind"])).toBeNull();
+    expect(card.querySelector("[data-card-kind]")?.textContent).toBe(`${en["nodes.kindComputer"]} · Windows 11`);
     expect(within(card).getByText(en["nodes.fig.lastBackup"])).toBeTruthy();
     expect(card.querySelector('[data-node-waiting="battery"]')?.textContent).toContain(en["nodes.wait.battery"]);
     const schedule = within(card).getByTestId("node-schedule");

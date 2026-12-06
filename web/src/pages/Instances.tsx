@@ -126,9 +126,7 @@ function SelfCard({
       name={self.name}
       kind="self"
       os={self.os}
-      facts={
-        <Facts items={[self.version]} />
-      }
+      facts={<Facts items={[t("instances.thisInstance"), self.version]} />}
       figures={<ProtectionFigures domains={self.domains} anomalies={anomalies} />}
       actions={
         <>

@@ -58,12 +58,11 @@ test("every node has its card with its state, where its backups go and its actio
   expect((await overflow(page)).pan).toBe(0);
 });
 
-test("a node's card says it is a node in the caption under its name, below its state", async ({ page }) => {
+test("a node's card says what it is and its system in the caption under its name, below its state", async ({ page }) => {
   await open(page, "/instances");
   const online = card(page, NODE.id);
-  const kind = online.getByText(t("nodes.kind"), { exact: true });
-  await expect(kind).toBeVisible();
-  await expect(kind).toHaveCount(1);
+  const kind = online.locator("[data-card-kind]");
+  await expect(kind).toHaveText(`${t("nodes.kindServer")} · ${NODE.os}`);
   // All in one reading, since the card may still be moving in.
   const [k, name, state] = await kind.evaluate(
     (el, [nameEl, stateEl]) => [el, nameEl!, stateEl!].map((n) => n.getBoundingClientRect().toJSON() as DOMRect),

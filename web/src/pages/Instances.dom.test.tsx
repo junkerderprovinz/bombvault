@@ -378,8 +378,8 @@ describe("the instances grid", () => {
     expect(name.className).not.toContain("truncate");
     expect(name.className).toContain("wrap-anywhere");
     expect(names.className).toContain("flex-wrap");
-    expect(names.textContent).not.toContain(en["fleet.kindAndroid"]);
-    expect(card("m3").textContent).toContain(en["fleet.kindAndroid"]);
+    expect(names.textContent).not.toContain(en["instances.kindApp"]);
+    expect(card("m3").textContent).toContain(en["instances.kindApp"]);
   });
 
   it("says on every card what it is, in one caption under its name and in one style", async () => {
@@ -394,10 +394,10 @@ describe("the instances grid", () => {
       return [c.getAttribute("data-instance"), captions.map((caption) => caption.textContent).join("|"), captions[0]?.className];
     });
     expect(said.map(([key, text]) => [key, text])).toEqual([
-      ["self", en["instances.thisInstance"]],
-      ["m1", en["instances.kindMember"]],
+      ["self", en["nodes.kindServer"]],
+      ["m1", en["nodes.kindServer"]],
       [`zfs:${server().id}`, en["instances.kindZfs"]],
-      ["m3", en["fleet.kindAndroid"]],
+      ["m3", en["instances.kindApp"]],
       ["app-knightloader", "Container"],
     ]);
     expect(new Set(said.map(([, , style]) => style)).size).toBe(1);
@@ -1002,7 +1002,7 @@ describe("a paired phone", () => {
     await renderPage();
     const phone = card("m3");
     expect(phone.textContent).toContain("Pixel 8");
-    expect(phone.textContent).toContain(en["fleet.kindAndroid"]);
+    expect(phone.textContent).toContain(en["instances.kindApp"]);
     expect(phone.textContent).toContain(en["instances.connected"]);
     expect(phone.querySelector("[data-role]")).toBeNull();
     expect(phone.querySelector("img")?.getAttribute("src")).toBe("/logo.svg");
