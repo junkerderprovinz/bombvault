@@ -70,8 +70,14 @@ export type PreviewMode = "first" | "alone" | "member" | "planned";
 /** previewMode is how the previewed laptop runs, from ?mode= or as stored. */
 export function previewMode(): PreviewMode {
   try {
-    const asked = new URLSearchParams(location.search).get("mode");
-    if (asked) localStorage.setItem(MODE, asked);
+    const url = new URL(location.href);
+    const asked = url.searchParams.get("mode");
+    if (asked) {
+      localStorage.setItem(MODE, asked);
+      // The setup and the join change the mode, which the address would undo.
+      url.searchParams.delete("mode");
+      history.replaceState(history.state, "", url);
+    }
     return (localStorage.getItem(MODE) as PreviewMode | null) ?? "first";
   } catch {
     return "first";
