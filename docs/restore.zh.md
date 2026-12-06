@@ -13,7 +13,7 @@
 - **堆栈**列出至少有两个已备份容器的 Compose 项目，例如带有数据库和 Redis 的 `immich`。搜索可以按堆栈名称或其中任意一个容器找到它。
 - **正在运行**在恢复进行期间显示它，即使你已经关闭了它的窗口。
 - **紧急**为已经消失或重新搭建的服务器启动应急向导，参见[应急向导](offsite-recovery.md#emergency)。
-- **其他来源**里有**从旧的备份文件夹**，用于另一个 BombVault 的备份，以及**从 Appdata.Backup 插件导入**和**来自 Duplicati 或 Duplicacy 的任务**。
+- **其他来源**里有**从旧的备份文件夹**，用于另一个 BombVault 的备份，以及**从 Appdata.Backup 插件导入**和**来自 Duplicati、Duplicacy 或 Borg 的任务**。
 - **其他服务器**列出这台服务器所在的共享仓库里的其他服务器，参见[其他服务器](#other-servers)。
 
 ![手机上的恢复页面。](assets/screenshots/restore/page-phone-dark.png#only-dark)
@@ -130,11 +130,13 @@ BombVault 会先检查各成员和项目文件夹，无法成功的恢复不会�
 
 - **从旧的备份文件夹**会打开另一个已不再运行的 BombVault 的仓库，可以在磁盘上，也可以在异地存储位置，使用它的恢复工具包或输入的 `APP_KEY`。这个会话是只读的，只存在于内存中。参见[从旧的备份文件夹](offsite-recovery.md#restore-from-another-bombvault-repo)。
 - **从 Appdata.Backup 插件导入**会读取该插件的备份文件夹。每个容器归档成为该容器的一个恢复点，日期是插件创建它的时间。之前导入过的归档会跳过，归档本身只读取。容器需要先在 BombVault 里做一次备份，恢复才有它的定义。保留规则不会动导入的恢复点，所以不再需要时请自己删除。
-- **来自 Duplicati 或 Duplicacy 的任务**会把这两个工具的备份任务变成文件夹集。它只读取它们的设置。旧备份留在旧工具那里，BombVault 从自己的首次备份开始。这台服务器上不需要安装其中任何一个工具。
+- **来自 Duplicati、Duplicacy 或 Borg 的任务**会把这些工具的备份任务变成文件夹集。它只读取它们的设置。旧备份留在旧工具那里，BombVault 从自己的首次备份开始。这台服务器上不需要安装其中任何一个工具。
     - **从 Duplicati 导入**：在 Duplicati 中把每个任务导出为不带密码的文件，然后选择这些 `.json` 文件。如果导出时包含了密码，目标的凭据也会一并带过来。
     - **从 Duplicacy 导入**：选择存放 `duplicacy.json` 的 Duplicacy Web 文件夹，或者你用 Duplicacy 命令行备份、里面有 `.duplicacy` 的文件夹。命令行保存在 `.duplicacy/preferences` 中的密钥也会一并带过来。Duplicacy Web 加密保存它的凭据，所以窗口会请你输入。
+    - **从 borgmatic 导入**：选择存放 borgmatic 配置的文件夹，例如 `/etc/borgmatic.d` 或 borgmatic 容器的配置文件夹。其中每个 `.yaml` 文件都会被读取，一个文件备份到的每个仓库都会成为一个单独的任务。当前格式和带有 `location:` 与 `retention:` 部分的旧格式都能用，`!include`、`constants`、`exclude_from` 和 `patterns_from` 也一样，只要它们的文件和配置放在一起。borgmatic 把计划交给 cron 或 systemd 定时器，所以这些集沿用文件夹的计划。
+    - **从 Vorta 导入**：在 Vorta 中导出每个配置档案，不要包含密码，然后选择这些 `.json` 文件。固定时间的备份会变成每日计划。间隔为每 1、2、3、4、6、8 或 12 小时，或者是能整除一小时的分钟数时，也会一并带过来。Vorta 的排除预设不在导出文件里，所以每个预设都会显示为一条说明。
 
-    在你看过预览之前，不会创建任何东西。每个源文件夹都会变成一个文件夹集，带上它在这台服务器上对应的文件夹、能够转换的排除项、来自 Duplicati `--skip-files-larger-than` 的大小上限以及计划。如果旧工具运行在自己的容器里，而某个文件夹没有找到，就由你来选择。备份会存到一个新的存储位置，也就是旧目标里的 `bombvault` 文件夹，支持本地文件夹、S3、SFTP、rclone 远端，以及通过 S3 地址访问的 Backblaze B2。文件里带有的凭据会和你的其他凭据保存在一起，文件里没有的则会询问你。每个任务下方的说明会列出没有带过来的内容，例如包含规则、正则表达式、备份保留时长，以及 BombVault 并不需要的旧加密密码。
+    在你看过预览之前，不会创建任何东西。每个源文件夹都会变成一个文件夹集，带上它在这台服务器上对应的文件夹、能够转换的排除项、来自 Duplicati `--skip-files-larger-than` 的大小上限以及计划。如果旧工具运行在自己的容器里，而某个文件夹没有找到，就由你来选择。备份会存到一个新的存储位置，也就是旧目标里的 `bombvault` 文件夹，支持本地文件夹、S3、SFTP、rclone 远端，以及通过 S3 地址访问的 Backblaze B2。对于 Borg，`bombvault` 文件夹会放在 Borg 仓库旁边，也就是存放该仓库的文件夹里。Borg 通过 SSH 访问的仓库会变成 SFTP 存储位置，所以那台服务器也必须提供 SFTP。BombVault 不读取 Borg 归档：它们留在原来的仓库里，由 Borg 来还原。文件里带有的凭据会和你的其他凭据保存在一起，文件里没有的则会询问你。每个任务下方的说明会列出没有带过来的内容，例如包含规则、正则表达式、备份保留时长、数据库转储，以及 BombVault 并不需要的旧加密密码。
 
 ## 其他服务器 {#other-servers}
 
