@@ -13,8 +13,7 @@ import { BusyRing } from "../../components/BusyRing";
 import { Button } from "../../components/Button";
 import { CheckDraw } from "../../components/CheckDraw";
 import { Choice, Choices } from "../../components/entry/Choice";
-import { IconLaptop } from "../../components/glyphs";
-import { withinBase } from "../../lib/base";
+import { IconDesktop, IconServer } from "../../components/glyphs";
 import { StepBar } from "../../components/restore/StepBar";
 import { Rows, SettingRow } from "../../components/storage/rows";
 import { ComposeView, PairingView } from "./NodeCompose";
@@ -43,18 +42,8 @@ export const ADOPT_POLL_MS = 3000;
 
 type Placed = { state: "waiting" } | { state: "sending" } | { state: "done"; failures: string[] } | { state: "failed"; error: string };
 
-/** KindPicture is the mark of each kind in the first step: the logo for a
- *  server that runs BombVault, a laptop for a computer. */
 function KindPicture({ kind }: { kind: NodeKind }) {
-  return (
-    <span className="grid h-10 w-10 place-items-center [&>svg]:h-7 [&>svg]:w-7">
-      {kind === "server" ? (
-        <img src={withinBase("/logo.svg")} alt="" aria-hidden="true" draggable={false} className="h-10 w-10 object-contain" />
-      ) : (
-        <IconLaptop />
-      )}
-    </span>
-  );
+  return <span className="grid h-10 w-10 place-items-center [&>svg]:h-7 [&>svg]:w-7">{kind === "server" ? <IconServer /> : <IconDesktop />}</span>;
 }
 
 export function AddNodeWindow({ onClose, onChanged }: { onClose: () => void; onChanged: () => void }) {

@@ -20,6 +20,7 @@ export const LAPTOP = {
   name: "Arbeitslaptop",
   kind: "computer",
   os: "Windows 11",
+  battery: true,
   waiting: "battery",
   createdAt: NOW - 20 * DAY,
   adoptedAt: NOW - 20 * DAY + 120,
@@ -39,6 +40,7 @@ export const DESKTOP = {
   name: "Werkstatt",
   kind: "computer",
   os: "Ubuntu 24.04",
+  battery: false,
   createdAt: NOW - 45 * DAY,
   adoptedAt: NOW - 45 * DAY + 300,
   placement: "receiver",
@@ -107,8 +109,9 @@ export interface ComputerCalls {
 }
 
 /** stageComputers adds the two computers to the nodes stageNodes answers and
- *  answers their own routes. It goes after stageNodes, whose routes it covers. */
-export async function stageComputers(page: Page): Promise<ComputerCalls> {
+ *  answers their own routes. It goes after stageNodes, whose routes it covers.
+ *  laptop changes what the laptop reports, its waiting reason for one. */
+export async function stageComputers(page: Page, laptop: Partial<typeof LAPTOP> = {}): Promise<ComputerCalls> {
   const calls: ComputerCalls = { added: [], restored: [], scheduled: [] };
   let added: Record<string, unknown> | null = null;
   let looks = 0;
@@ -134,7 +137,7 @@ export async function stageComputers(page: Page): Promise<ComputerCalls> {
         const compose = { MODE: "node", APP_KEY: "9".repeat(64), NODE_HOME: "bvhome1.eyJpZCI6IjVhOWYyYzRlIn0", NODE_NAME: body.name };
         return json(route, { ok: true, node: added, compose, ...(body.kind === "computer" ? { pairing: PAIRING } : {}) });
       }
-      const nodes: unknown[] = [...NODES, ...COMPUTERS];
+      const nodes: unknown[] = [...NODES, { ...LAPTOP, ...laptop }, DESKTOP];
       if (added) {
         looks++;
         nodes.push(looks > 1 ? { ...added, adoptedAt: NOW, online: true, version: "v10.8.0", os: "Windows 11" } : added);

@@ -1028,8 +1028,8 @@ const peer = (id: string, memberId: string, name: string, over: Json) => ({
 });
 
 const PEERS = [
-  peer("p1", GROUP_ID.nas, "Offsite NAS", { lastPollDomains: [statusOf("containers", "green", night(0, 12)), statusOf("vms", "green", night(1, 30))] }),
-  peer("p2", GROUP_ID.office, "office", { direct: false }),
+  peer("p1", GROUP_ID.nas, "Offsite NAS", { lastPollOs: "Unraid 7.2", lastPollDomains: [statusOf("containers", "green", night(0, 12)), statusOf("vms", "green", night(1, 30))] }),
+  peer("p2", GROUP_ID.office, "office", { direct: false, lastPollOs: "TrueNAS SCALE 25.04" }),
 ];
 
 const RECEIVER_SERVER = {
@@ -1352,7 +1352,7 @@ export async function stageDemo(page: Page, demo: Demo): Promise<void> {
   // A release, so the pages name a version where the harness build has none.
   await page.route("**/api/health", async (route) => {
     const res = await route.fetch();
-    await route.fulfill({ json: { ...(await res.json()), version: "v10.4.2" } });
+    await route.fulfill({ json: { ...(await res.json()), version: "v10.4.2", os: "Unraid 7.2" } });
   });
   await page.route("**/api/settings", async (route: Route) => {
     if (route.request().method() !== "GET") return route.fulfill({ json: { ok: true } });

@@ -48,6 +48,8 @@ export interface Self {
   name: string;
   address: string;
   version: string;
+  /** The system this server runs on, such as "Unraid 7.2". */
+  os?: string;
   domains: DomainStatus[];
 }
 
@@ -145,6 +147,7 @@ export function useInstances(modules: Modules | null): InstancesState {
             name: group.name,
             address: group.selfAddress,
             version: health.version ?? "",
+            os: health.os,
             domains: status?.domains ?? [],
           });
           setMembers(group.members);

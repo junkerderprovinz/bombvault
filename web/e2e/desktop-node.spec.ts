@@ -8,7 +8,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { stageDemo, words } from "./demo";
 import { overflow } from "./entries";
 import { DESKTOP, LAPTOP, PAIRING, stageComputers, stageDesk } from "./computers";
-import { stageNodes } from "./nodes";
+import { NODES, stageNodes } from "./nodes";
 
 const t = words("en");
 
@@ -16,10 +16,10 @@ test.afterEach(async ({ page }) => {
   await page.unrouteAll({ behavior: "ignoreErrors" });
 });
 
-async function open(page: Page, path: string) {
+async function open(page: Page, path: string, laptop: Parameters<typeof stageComputers>[1] = {}) {
   await stageDemo(page, { theme: "dark" });
   await stageNodes(page);
-  const calls = await stageComputers(page);
+  const calls = await stageComputers(page, laptop);
   await page.goto(path);
   return calls;
 }
@@ -44,6 +44,25 @@ test("a computer's card names its system, what holds it back and its folders pla
   await expect(desktop.getByText("Ubuntu 24.04", { exact: true })).toBeVisible();
   await expect(desktop.locator("[data-node-waiting]")).toHaveCount(0);
   expect((await overflow(page)).pan).toBe(0);
+});
+
+test("a pause at the computer shows on its card as what holds it back", async ({ page }) => {
+  await open(page, "/instances", { waiting: "paused" });
+  const laptop = card(page, LAPTOP.id);
+  await expect(laptop.locator("[data-node-waiting]")).toHaveAttribute("data-node-waiting", "paused");
+  await expect(laptop).toContainText(t("nodes.wait.paused"));
+});
+
+test("every connected instance names its system after its name", async ({ page }) => {
+  await open(page, "/instances");
+  const os = (key: string) => page.locator(`[data-instance="${key}"] [data-instance-os]`);
+  await expect(os("self")).toHaveText("· Unraid 7.2");
+  await expect(os(`node:${NODES[0].id}`)).toHaveText("· Debian 12");
+  await expect(os(`node:${LAPTOP.id}`)).toHaveText("· Windows 11");
+  await expect(os(`node:${DESKTOP.id}`)).toHaveText("· Ubuntu 24.04");
+  // A long name wraps and the system moves under it whole.
+  const lines = await os(`node:${NODES[1].id}`).evaluate((el) => el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight));
+  expect(lines).toBeLessThan(1.5);
 });
 
 test("a computer is added with a pairing code and no backups of its own", async ({ page }) => {
@@ -118,7 +137,7 @@ test("the tray pairs with a pasted code and then says what holds the backup back
   await expect(page.getByText(t("desk.pairTitle"))).toBeVisible();
   await page.getByLabel(t("desk.pairCode")).fill(`${PAIRING.slice(0, 40)}\n${PAIRING.slice(40)}`);
   await page.getByRole("button", { name: t("desk.connect") }).click();
-  await expect(page.getByRole("status")).toHaveText(t("desk.connectedTo").replace("{home}", "tower"));
+  await expect(page.getByRole("heading", { name: t("desk.connectedTo").replace("{home}", "tower") })).toBeVisible();
   expect(calls.paired).toEqual([PAIRING]);
 
   await page.getByRole("button", { name: t("desk.showStatus") }).click();

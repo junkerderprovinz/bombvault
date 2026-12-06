@@ -1305,6 +1305,42 @@ export function IconLaptop() {
   );
 }
 
+/** A desktop computer, a screen beside its tower. */
+export function IconDesktop() {
+  return (
+    <G box="0 0 24 24">
+      <g className="glim-glyph-filled" transform="matrix(1.71429 0 0 1.71429 -0 -0)">
+        <path fillRule="evenodd" d="M1.5 1.5h6A1.5 1.5 0 0 1 9 3v4.5A1.5 1.5 0 0 1 7.5 9h-6A1.5 1.5 0 0 1 0 7.5V3A1.5 1.5 0 0 1 1.5 1.5ZM2 3.5v3.5h5V3.5ZM3.75 9h1.5v2h-1.5ZM2.25 11h4.5a0.75 0.75 0 0 1 0 1.5h-4.5a0.75 0.75 0 0 1 0 -1.5ZM11.25 1.5h1.5A1.25 1.25 0 0 1 14 2.75v8.5A1.25 1.25 0 0 1 12.75 12.5h-1.5A1.25 1.25 0 0 1 10 11.25v-8.5A1.25 1.25 0 0 1 11.25 1.5ZM11.25 3.5h1.5v1h-1.5ZM11.25 10a0.75 0.75 0 1 0 1.5 0a0.75 0.75 0 1 0 -1.5 0Z" />
+      </g>
+      <g className="glim-glyph-line" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+        <rect width="12" height="9" x="2" y="6" rx="2" />
+        <path d="M8 15v4" />
+        <path d="M5 19h6" />
+        <rect width="5" height="14" x="17" y="5" rx="1.5" />
+        <path d="M19 9h1" />
+        <path d="M19.5 16h.01" />
+      </g>
+    </G>
+  );
+}
+
+/** A server, the box an app runs on. */
+export function IconServer() {
+  return (
+    <G box="0 0 24 24">
+      <g className="glim-glyph-filled" transform="matrix(1.71429 0 0 1.71429 -0 -0)">
+        <path fillRule="evenodd" d="M1.5 0.5h11A1.5 1.5 0 0 1 14 2v2.75A1.5 1.5 0 0 1 12.5 6.25h-11A1.5 1.5 0 0 1 0 4.75V2A1.5 1.5 0 0 1 1.5 0.5ZM2 3.375a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM6 2.625h5.5v1.5H6ZM1.5 7.75h11A1.5 1.5 0 0 1 14 9.25V12A1.5 1.5 0 0 1 12.5 13.5h-11A1.5 1.5 0 0 1 0 12V9.25A1.5 1.5 0 0 1 1.5 7.75ZM2 10.625a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM6 9.875h5.5v1.5H6Z" />
+      </g>
+      <g className="glim-glyph-line" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+        <rect width="20" height="8" x="2" y="2" rx="2" ry="2" />
+        <rect width="20" height="8" x="2" y="14" rx="2" ry="2" />
+        <line x1="6" x2="6.01" y1="6" y2="6" />
+        <line x1="6" x2="6.01" y1="18" y2="18" />
+      </g>
+    </G>
+  );
+}
+
 /** Phone. */
 export function IconPhone() {
   return (

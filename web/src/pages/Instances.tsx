@@ -125,6 +125,7 @@ function SelfCard({
       cardKey="self"
       name={self.name}
       kind="self"
+      os={self.os}
       facts={
         <Facts items={[self.version]} />
       }
@@ -236,6 +237,7 @@ function PeerCard({
       cardKey={instance.key}
       name={name}
       kind={instance.app ? "phone" : "member"}
+      os={peer?.lastPollOs}
       mark={
         instance.app ? (
           <span data-new="instances-phones" className="flex">

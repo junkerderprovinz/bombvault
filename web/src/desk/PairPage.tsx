@@ -1,9 +1,11 @@
-import { useId, useState } from "react";
+import { useId, useState, type ReactNode } from "react";
+import { SignInField } from "@glimstone/react/SignInCard";
+import { TextArea } from "@glimstone/react/TextField";
 
 import { BusyRing } from "../components/BusyRing";
 import { Button } from "../components/Button";
-import { CheckDraw } from "../components/CheckDraw";
 import { IconLink } from "../components/glyphs";
+import { withinBase } from "../lib/base";
 import { useT, type TranslationKey } from "../lib/i18n";
 import { PAIRING_PREFIX, pairDesk, pairingCode, type DeskState, type PairRefusal } from "./api";
 
@@ -60,62 +62,79 @@ export function PairPage({ onPaired }: { onPaired: (state: DeskState) => void })
   const said = problem ?? (looksWrong ? "desk.pairForm" : null);
 
   return (
-    <main className="flex flex-1 flex-col justify-center gap-5">
-      <div className="flex flex-col items-start gap-3">
-        <span className="grid h-12 w-12 place-items-center rounded-card bg-accent text-accentContrast [&>svg]:h-6 [&>svg]:w-6">
-          <IconLink />
-        </span>
-        <h1 className="text-status font-semibold text-stone-text">{t("desk.pairTitle")}</h1>
-        <p className="text-sm text-stone-textSub">{t("desk.pairIntro")}</p>
-      </div>
-      <div className="flex flex-col gap-2">
-        <label htmlFor={fieldId} className="text-sm text-stone-text">
-          {t("desk.pairCode")}
-        </label>
-        <textarea
-          id={fieldId}
-          value={text}
-          onChange={(e) => {
-            setText(e.target.value);
-            setProblem(null);
-          }}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && !e.shiftKey) {
-              e.preventDefault();
-              void connect();
-            }
-          }}
-          rows={3}
-          dir="ltr"
-          spellCheck={false}
-          autoComplete="off"
-          autoFocus
-          placeholder="bvnode1.…"
-          aria-invalid={said !== null}
-          aria-describedby={said ? `${fieldId}-problem` : undefined}
-          className="w-full resize-none rounded-control bg-stone-surface2 px-3 py-2 text-start font-mono text-xs leading-relaxed text-stone-text break-all glim-field-focus"
-        />
+    <PairCard title={t("desk.pairTitle")}>
+      <form
+        className="glim-signin-form"
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          void connect();
+        }}
+      >
+        <p className="glim-signin-note">{t("desk.pairIntro")}</p>
+        <SignInField label={t("desk.pairCode")} htmlFor={fieldId}>
+          <TextArea
+            id={fieldId}
+            mono
+            value={text}
+            onChange={(e) => {
+              setText(e.target.value);
+              setProblem(null);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                void connect();
+              }
+            }}
+            rows={3}
+            dir="ltr"
+            spellCheck={false}
+            autoComplete="off"
+            autoFocus
+            placeholder="bvnode1.…"
+            aria-invalid={said !== null}
+            aria-describedby={said ? `${fieldId}-problem` : undefined}
+            className="break-all"
+          />
+        </SignInField>
         {said && (
-          <p id={`${fieldId}-problem`} role="alert" className="text-xs text-statusWarn">
+          <p id={`${fieldId}-problem`} role="alert" className="glim-signin-error">
             {t(said)}
           </p>
         )}
-      </div>
-      <div className="flex flex-wrap justify-end gap-2">
-        <Button label={t("desk.paste")} labelKey="desk.paste" tone="neutral" onClick={() => void paste()} disabled={busy} />
         <Button
           key={shake}
+          type="submit"
           label={busy ? t("desk.connecting") : t("desk.connect")}
           labelKey={busy ? "desk.connecting" : "desk.connect"}
           glyph={<IconLink />}
           tone="accent"
           busy={busy}
           disabled={busy}
-          onClick={() => void connect()}
           className={shake ? "glim-shake" : ""}
         />
+        <Button label={t("desk.paste")} labelKey="desk.paste" tone="subtle" onClick={() => void paste()} disabled={busy} />
+      </form>
+    </PairCard>
+  );
+}
+
+/** PairCard is BombVault's sign-in card, the way into this computer's
+ *  BombVault as the sign-in is into the server's. */
+function PairCard({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="glim-signin">
+      <div className="glim-card glim-signin-card">
+        <div className="glim-signin-head">
+          <span className="glim-signin-logo" aria-hidden="true">
+            <img src={withinBase("/logo.svg")} alt="" draggable={false} />
+          </span>
+          <h1 className="glim-signin-name">{title}</h1>
+        </div>
+        {children}
       </div>
-    </main>
+    </div>
   );
 }
 
@@ -124,18 +143,14 @@ export function PairPage({ onPaired }: { onPaired: (state: DeskState) => void })
 export function Paired({ home, onDone }: { home: string; onDone: () => void }) {
   const { t } = useT();
   return (
-    <main className="flex flex-1 flex-col justify-center gap-4">
-      <span className="grid h-12 w-12 place-items-center rounded-card bg-statusOkWash text-statusOk [&>svg]:h-6 [&>svg]:w-6">
-        <CheckDraw />
-      </span>
-      <h1 role="status" className="text-status font-semibold text-stone-text">
-        {t("desk.connectedTo").replace("{home}", () => home)}
-      </h1>
-      <p className="text-sm text-stone-textSub">{t("desk.connectedText").replace("{home}", () => home)}</p>
-      <div className="flex justify-end">
+    <PairCard title={t("desk.connectedTo").replace("{home}", () => home)}>
+      <div className="glim-signin-form">
+        <p role="status" className="glim-signin-note">
+          {t("desk.connectedText").replace("{home}", () => home)}
+        </p>
         <Button label={t("desk.showStatus")} labelKey="desk.showStatus" tone="accent" onClick={onDone} autoFocus />
       </div>
-    </main>
+    </PairCard>
   );
 }
 

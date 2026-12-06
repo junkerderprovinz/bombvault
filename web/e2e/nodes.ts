@@ -18,6 +18,7 @@ interface StagedNode {
   online: boolean;
   lastSeen?: number;
   version?: string;
+  os?: string;
   containersCadence: string;
   filesCadence: string;
   lastBackup?: number;
@@ -57,6 +58,7 @@ export const NODES: StagedNode[] = [
     placementTarget: "https://backup.tower.example.org",
     online: true,
     version: "v10.5.0",
+    os: "Debian 12",
     containersCadence: "daily 02:00",
     filesCadence: "weekly sun 04:00",
     lastBackup: NOW - 7 * HOUR,
@@ -73,6 +75,7 @@ export const NODES: StagedNode[] = [
     online: false,
     lastSeen: NOW - 5 * HOUR,
     version: "v10.4.2",
+    os: "Ubuntu 22.04",
     containersCadence: "daily 03:00",
     filesCadence: "off",
     lastBackup: NOW - 29 * HOUR,

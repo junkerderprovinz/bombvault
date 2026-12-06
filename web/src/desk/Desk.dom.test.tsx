@@ -77,7 +77,7 @@ describe("Desk", () => {
       fireEvent.click(screen.getByRole("button", { name: en["desk.connect"] }));
     });
     expect(pairs).toEqual([CODE]);
-    expect(screen.getByRole("status").textContent).toBe(en["desk.connectedTo"].replace("{home}", "tower"));
+    expect(screen.getByRole("heading", { name: en["desk.connectedTo"].replace("{home}", "tower") })).toBeTruthy();
 
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: en["desk.showStatus"] }));

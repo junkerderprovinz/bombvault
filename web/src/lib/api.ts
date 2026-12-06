@@ -975,7 +975,7 @@ async function fetchKeyJSON<T>(path: string, options?: RequestInit): Promise<T> 
 // API functions
 // ---------------------------------------------------------------------------
 
-export function getHealth(): Promise<{ ok: boolean; version?: string }> {
+export function getHealth(): Promise<{ ok: boolean; version?: string; os?: string }> {
   return fetchJSON("/api/health");
 }
 
@@ -6777,8 +6777,12 @@ export interface NodeView {
   /** "computer" for a desktop or laptop that runs the node as a service, which
    *  backs up folders only. Absent on a server. */
   kind?: NodeKind;
-  /** The computer's system as it names itself, such as "Windows 11". */
+  /** The system the node runs on as it names itself, such as "Debian 12"
+   *  or "Windows 11". */
   os?: string;
+  /** Whether a computer runs on a battery, which makes it a laptop rather
+   *  than a desktop. */
+  battery?: boolean;
   /** Why a computer holds back a backup that is due, absent while nothing
    *  stops it. */
   waiting?: NodeWaiting;
@@ -7765,6 +7769,8 @@ export interface FleetPeer {
   /** The name/version the peer reported about itself on the last successful poll. */
   lastPollInstanceName: string;
   lastPollVersion: string;
+  /** The system the peer runs on, such as "Unraid 7.2", from the same poll. */
+  lastPollOs?: string;
   /** The peer's cached protection scorecard from the last successful poll,
    *  the same shape as StatusResponse.domains. */
   lastPollDomains: DomainStatus[];

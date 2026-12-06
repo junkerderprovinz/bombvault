@@ -15,8 +15,8 @@ const RELEASES = "https://github.com/junkerderprovinz/bombvault/releases/latest/
 /** Where the computer's program comes from: the installer for Windows and the
  *  archive with the user service for Linux, from the newest release. */
 export const NODE_DOWNLOADS = [
-  { os: "windows", label: "nodes.downloadWindows", url: `${RELEASES}/BombVault-Node-Setup.exe` },
-  { os: "linux", label: "nodes.downloadLinux", url: `${RELEASES}/bombvault-node-linux-amd64.tar.gz` },
+  { os: "windows", label: "nodes.downloadWindows", url: `${RELEASES}/bombvault-windows-amd64-installer.exe` },
+  { os: "linux", label: "nodes.downloadLinux", url: `${RELEASES}/bombvault-linux-amd64.AppImage` },
 ] as const;
 
 /** ComposeView is the node's compose file, ready to copy, and how to start it. */

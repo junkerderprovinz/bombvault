@@ -1,12 +1,15 @@
 // A stand-in for the node service, so `npm run dev` can show the tray window
 // in a browser. It answers the tray's requests in place of the service: it
-// pairs with any code that looks whole, keeps the pairing in localStorage, and
-// shows the laptop waiting on battery. ?state= picks another situation: ok,
-// running, failed, never, battery, metered, paused or unreachable.
+// pairs with any code that looks whole and shows the laptop waiting on battery.
+// ?state= picks another situation: ok, running, failed, never, battery,
+// metered, paused or unreachable. The pairing, the situation and a pause stay
+// in localStorage, where a preview of home can read them too.
 import type { FileEntry, Snapshot } from "../lib/api";
 import type { DeskState, PauseFor } from "./api";
 
 const PAIRED = "bv-desk-preview-paired";
+const SITUATION = "bv-desk-preview-state";
+const PAUSE = "bv-desk-preview-pause";
 const MIN = 60;
 const HOUR = 3600;
 const DAY = 86400;
@@ -44,7 +47,21 @@ const DIRS: Record<string, string[]> = {
 };
 
 function situation(): string {
-  return new URLSearchParams(location.search).get("state") ?? "battery";
+  const asked = new URLSearchParams(location.search).get("state");
+  if (asked) {
+    localStorage.setItem(SITUATION, asked);
+    if (asked === "paused") localStorage.setItem(PAUSE, JSON.stringify({ until: Math.floor(Date.now() / 1000) + 45 * MIN }));
+    else localStorage.removeItem(PAUSE);
+  }
+  return localStorage.getItem(SITUATION) ?? "battery";
+}
+
+function storedPause(): { until: number } | null {
+  try {
+    return JSON.parse(localStorage.getItem(PAUSE) ?? "null") as { until: number } | null;
+  } catch {
+    return null;
+  }
 }
 
 function paired(): boolean {
@@ -83,7 +100,7 @@ function files(id: string): FileEntry[] {
 export function installPreview() {
   const now = () => Math.floor(Date.now() / 1000);
   const which = situation();
-  let pause: { until: number } | null = which === "paused" ? { until: now() + 45 * MIN } : null;
+  let pause = storedPause();
 
   function state(): DeskState {
     const at = now();
@@ -96,9 +113,9 @@ export function installPreview() {
     const home = { name: "tower", online: which !== "unreachable" };
     const last = { at: at - 26 * HOUR, ok: which !== "failed" };
     const s: DeskState = { ...base, home, lastBackup: which === "never" ? undefined : last };
+    if (pause) return { ...s, waiting: "paused", pausedUntil: pause.until };
     if (which === "ok") return { ...s, lastBackup: { at: at - 2 * HOUR, ok: true }, folders: s.folders.map((f) => ({ ...f, lastBackup: at - 2 * HOUR })) };
     if (which === "running") return { ...s, running: { startedAt: at - 4 * MIN, done: 0.42 } };
-    if (pause) return { ...s, waiting: "paused", pausedUntil: pause.until };
     if (which === "battery" || which === "metered" || which === "unreachable") return { ...s, waiting: which, nextAt: at - 20 * MIN };
     return s;
   }
@@ -130,6 +147,8 @@ export function installPreview() {
       tomorrow.setDate(tomorrow.getDate() + 1);
       tomorrow.setHours(7, 0, 0, 0);
       pause = how === "off" ? null : { until: how === "hour" ? now() + HOUR : how === "tomorrow" ? Math.floor(tomorrow.getTime() / 1000) : 0 };
+      if (pause) localStorage.setItem(PAUSE, JSON.stringify(pause));
+      else localStorage.removeItem(PAUSE);
       return answer({ ok: true, state: state() });
     }
     const set = path.match(/^\/api\/files\/sets\/([^/]+)\/(snapshots|files|restore|restore-files)$/);
