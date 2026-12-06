@@ -5200,11 +5200,12 @@ export function restoreFileSetFiles(
   paths: string[],
   targetPath: string,
   confirm: boolean,
-  source?: string
+  source?: string,
+  opts?: RestoreOptions
 ): Promise<OkEnvelope & { started?: boolean; target?: string }> {
   return fetchKeyJSON(`/api/files/sets/${encodeURIComponent(id)}/restore-files${srcParam(source)}`, {
     method: "POST",
-    body: JSON.stringify({ snapshotId, paths, targetPath, confirm }),
+    body: JSON.stringify({ snapshotId, paths, targetPath, confirm, ...opts }),
   });
 }
 
@@ -6773,7 +6774,22 @@ export interface NodeView {
    *  locations, and their names. */
   copyOnward?: boolean;
   copiesTo?: string[];
+  /** "computer" for a desktop or laptop that runs the node as a service, which
+   *  backs up folders only. Absent on a server. */
+  kind?: NodeKind;
+  /** The computer's system as it names itself, such as "Windows 11". */
+  os?: string;
+  /** Why a computer holds back a backup that is due, absent while nothing
+   *  stops it. */
+  waiting?: NodeWaiting;
 }
+
+export type NodeKind = "server" | "computer";
+
+/** What keeps a computer from starting a backup: it runs on battery, it is on
+ *  a metered network, the person at it paused backups, or the place its
+ *  backups go cannot be reached from the network it is on. */
+export type NodeWaiting = "battery" | "metered" | "paused" | "unreachable";
 
 export type NodePlaceKind = "receiver" | "location" | "node";
 
@@ -6804,13 +6820,18 @@ export function listNodes(): Promise<OkEnvelope & { nodes?: NodeView[] }> {
   return fetchJSON("/api/nodes");
 }
 
-/** Makes a node's APP_KEY, which comes back with the compose values this once. */
-export function addNode(name: string): Promise<OkEnvelope & { code?: SecretsRefusal; node?: NodeView; compose?: NodeCompose }> {
-  return fetchKeyJSON("/api/nodes", { method: "POST", body: JSON.stringify({ name }) });
+/** Makes a node's APP_KEY, which comes back with the compose values this once,
+ *  and for a computer with the pairing code its tray takes. */
+export function addNode(
+  name: string,
+  kind: NodeKind = "server",
+): Promise<OkEnvelope & { code?: SecretsRefusal; node?: NodeView; compose?: NodeCompose; pairing?: string }> {
+  return fetchKeyJSON("/api/nodes", { method: "POST", body: JSON.stringify({ name, kind }) });
 }
 
-/** The compose values of a node again, to set it up on another server. */
-export function nodeCompose(id: string): Promise<OkEnvelope & { code?: SecretsRefusal; compose?: NodeCompose }> {
+/** The compose values of a node again, to set it up on another server, and
+ *  for a computer a fresh pairing code. */
+export function nodeCompose(id: string): Promise<OkEnvelope & { code?: SecretsRefusal; compose?: NodeCompose; pairing?: string }> {
   return fetchKeyJSON(`/api/nodes/${encodeURIComponent(id)}/compose`, { method: "POST" });
 }
 

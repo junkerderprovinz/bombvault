@@ -2,21 +2,49 @@ import { useState } from "react";
 
 import { Badge } from "../../components/Badge";
 import { Button } from "../../components/Button";
-import { IconKey, IconUnlink } from "../../components/glyphs";
+import { IconKey, IconLaptop, IconLink, IconUnlink } from "../../components/glyphs";
 import { InfoBubble } from "../../components/InfoBubble";
 import { IconPencil } from "../../components/navGlyphs";
 import { releaseNode, type NodeView } from "../../lib/api";
 import { useT } from "../../lib/i18n";
+import { WAITING } from "../../lib/nodeWaiting";
 import { relativeTime } from "../../lib/reltime";
 import { useToast } from "../../lib/toast";
 import { useConfirm } from "../../lib/useConfirm";
-import { Facts, Figure, InstanceCard } from "./InstanceCard";
+import { Facts, Figure, GlyphMark, InstanceCard } from "./InstanceCard";
 import { ReplaceWindow } from "./NodeCompose";
 import { PlacementWindow } from "./NodePlacement";
 import { NodeCardSchedule } from "./NodeSchedule";
-import { isAdopted } from "../../lib/useNodes";
+import { isAdopted, isComputer } from "../../lib/useNodes";
 
 const PLACEMENT_LABEL = { receiver: "nodes.fig.receiver", location: "nodes.fig.location", node: "nodes.fig.onNode" } as const;
+
+/** ComputerFigures are what a computer's card adds: when it last backed up,
+ *  and what holds back the backup that is due. Only an unreachable target
+ *  needs someone to act, so only it is marked. */
+function ComputerFigures({ node }: { node: NodeView }) {
+  const { t } = useT();
+  const waiting = node.waiting && WAITING[node.waiting];
+  return (
+    <>
+      <Figure
+        value={node.lastBackup ? relativeTime(t, node.lastBackup) : t("containers.never")}
+        label={t("nodes.fig.lastBackup")}
+      />
+      {waiting && (
+        <Figure
+          value={
+            <span data-node-waiting={node.waiting} className={`inline-flex items-center gap-1 ${node.waiting === "unreachable" ? "text-statusWarn" : ""}`}>
+              {t(waiting.label)}
+              <InfoBubble tip={t(waiting.tip).replace("{name}", () => node.name)} />
+            </span>
+          }
+          label={t("nodes.fig.waiting")}
+        />
+      )}
+    </>
+  );
+}
 
 /** NodeBadge says whether a node is there, waits for its first start or is
  *  being released. */
@@ -45,7 +73,8 @@ export function NodeBadge({ node }: { node: NodeView }) {
 }
 
 /** NodeCards are the nodes this instance backs up through: servers that run
- *  BombVault without a web interface and take their orders from here. */
+ *  BombVault without a web interface, and computers that run it as a
+ *  service, all taking their orders from here. */
 export function NodeCards({
   nodes,
   firstIndex,
@@ -83,12 +112,21 @@ export function NodeCards({
         const releasing = node.state === "releasing";
         const adopted = isAdopted(node);
         const away = adopted && !node.online;
+        const computer = isComputer(node);
         return (
           <InstanceCard
             key={node.id}
             cardKey={`node:${node.id}`}
             name={node.name}
             kind="node"
+            caption={computer ? node.os || t("nodes.kindComputer") : undefined}
+            mark={
+              computer ? (
+                <GlyphMark>
+                  <IconLaptop />
+                </GlyphMark>
+              ) : undefined
+            }
             badges={<NodeBadge node={node} />}
             facts={
               <Facts
@@ -112,6 +150,7 @@ export function NodeCards({
                   }
                   label={t(node.placement ? PLACEMENT_LABEL[node.placement] : "nodes.fig.backupsTo")}
                 />
+                {computer && adopted && <ComputerFigures node={node} />}
                 {node.failures > 0 && (
                   <Figure value={<span className="text-statusFail">{node.failures}</span>} label={t("dashboard.statErrors")} />
                 )}
@@ -137,7 +176,11 @@ export function NodeCards({
                       onClick={() => setPlacing(node)}
                     />
                   </span>
-                  <Button label={t("nodes.replace")} labelKey="nodes.replace" glyph={<IconKey />} tone="neutral" onClick={() => setReplacing(node)} />
+                  {computer ? (
+                    <Button label={t("nodes.pairAgain")} labelKey="nodes.pairAgain" glyph={<IconLink />} tone="neutral" onClick={() => setReplacing(node)} />
+                  ) : (
+                    <Button label={t("nodes.replace")} labelKey="nodes.replace" glyph={<IconKey />} tone="neutral" onClick={() => setReplacing(node)} />
+                  )}
                   <Button label={t("nodes.release")} labelKey="nodes.release" glyph={<IconUnlink />} tone="neutral" onClick={() => void release(node)} />
                 </>
               )

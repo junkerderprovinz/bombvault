@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 // Adding a node: the name makes its APP_KEY, the placement step refuses plain
-// http to a public address in place, the last step shows the compose file and
-// waits for the node, and once it answers the node is told where its backups go.
+// http to a public address in place, the last step shows the compose file of a
+// server or the pairing code of a computer and waits for the node, and once it
+// answers the node is told where its backups go.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { I18nProvider, en } from "../../lib/i18n";
@@ -32,6 +33,8 @@ const SET_UP: ReceiverServer = {
 let receiver: ReceiverServer | null = RECEIVER;
 const setUps: ReceiverServerInput[] = [];
 const added: string[] = [];
+const kinds: string[] = [];
+const PAIRING = "bvnode1.eyJob21lIjoidG93ZXIifQ";
 const addresses: string[] = [];
 const placed: [string, NodePlacement][] = [];
 const scheduled: [string, unknown][] = [];
@@ -51,9 +54,11 @@ vi.mock("../../lib/api", async (importOriginal) => {
     },
     listDestinations: () => Promise.resolve({ ok: true, destinations: [] }),
     getCloudCredSets: () => Promise.resolve({ ok: true, sets: [] }),
-    addNode: (name: string) => {
+    addNode: (name: string, kind = "server") => {
       added.push(name);
-      return Promise.resolve(refusal ?? { ok: true, node: { ...NODE, name }, compose: COMPOSE });
+      kinds.push(kind);
+      const pairing = kind === "computer" ? { pairing: PAIRING } : {};
+      return Promise.resolve(refusal ?? { ok: true, node: { ...NODE, name, kind }, compose: COMPOSE, ...pairing });
     },
     listNodes: () => Promise.resolve({ ok: true, nodes: [{ ...NODE, adoptedAt }] }),
     setReceiverNodeAddress: (url: string) => {
@@ -73,7 +78,10 @@ vi.mock("../../lib/api", async (importOriginal) => {
 
 const { ADOPT_POLL_MS, AddNodeWindow } = await import("./AddNodeWindow");
 
-async function renderWindow() {
+const next = () => screen.getByRole("button", { name: en["nodes.next"] }) as HTMLButtonElement;
+
+/** Opens the window and takes its first step with the kind given. */
+async function renderWindow(kind: "nodes.kindServer" | "nodes.kindComputer" = "nodes.kindServer") {
   await act(async () => {
     render(
       <I18nProvider>
@@ -83,9 +91,11 @@ async function renderWindow() {
       </I18nProvider>,
     );
   });
+  fireEvent.click(screen.getByRole("radio", { name: new RegExp(en[kind]) }));
+  await act(async () => {
+    fireEvent.click(next());
+  });
 }
-
-const next = () => screen.getByRole("button", { name: en["nodes.next"] }) as HTMLButtonElement;
 
 beforeEach(() => {
   vi.useFakeTimers({ shouldAdvanceTime: true });
@@ -95,6 +105,7 @@ afterEach(() => {
   cleanup();
   vi.useRealTimers();
   added.length = 0;
+  kinds.length = 0;
   addresses.length = 0;
   placed.length = 0;
   scheduled.length = 0;
@@ -143,6 +154,33 @@ describe("AddNodeWindow", () => {
     expect(status).toContain(en["nodes.online"].replace("{name}", "vps-falkenstein"));
     expect(status).toContain(en["nodes.placed"].replace("{target}", "https://backup.example.org"));
     expect(placed).toEqual([["n1", { kind: "receiver" }]]);
+  });
+
+  it("adds a computer with a pairing code, its folders alone on the schedule and no way to keep backups on it", async () => {
+    await renderWindow("nodes.kindComputer");
+    expect(screen.getByText(en["nodes.computerNameIntro"])).toBeTruthy();
+    fireEvent.change(screen.getByLabelText(en["nodes.step.name"]), { target: { value: "Arbeitslaptop" } });
+    await act(async () => {
+      fireEvent.click(next());
+    });
+    expect(kinds).toEqual(["computer"]);
+    expect(screen.queryByRole("radio", { name: new RegExp(`^${en["nodes.toNode"]}`) })).toBeNull();
+
+    const address = screen.getByLabelText(en["nodes.address"]);
+    fireEvent.change(address, { target: { value: "http://192.168.1.20:8000" } });
+    expect(screen.getByTestId("node-away-warning").textContent).toBe(en["nodes.awayWarning"].replace("{address}", "http://192.168.1.20:8000"));
+    fireEvent.change(address, { target: { value: "https://backup.example.org" } });
+    expect(screen.queryByTestId("node-away-warning")).toBeNull();
+
+    await act(async () => {
+      fireEvent.click(next());
+    });
+    expect(scheduled).toEqual([["n1", { files: "daily 02:30" }]]);
+    expect(screen.getByTestId("node-pairing").textContent).toContain(PAIRING);
+    expect(screen.queryByTestId("node-compose")).toBeNull();
+    expect(screen.getByRole("button", { name: en["nodes.downloadWindows"] })).toBeTruthy();
+    expect(screen.getByRole("button", { name: en["nodes.downloadLinux"] })).toBeTruthy();
+    expect(screen.getByTestId("node-adoption").textContent).toContain(en["nodes.waitingForPair"].replace("{name}", "Arbeitslaptop"));
   });
 
   it("sets up the receiving server from the placement step and goes on placing the node there", async () => {

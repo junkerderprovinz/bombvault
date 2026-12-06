@@ -8,7 +8,9 @@ import { Button } from "./Button";
  * A monospace block with a copy button. copyText() falls back to execCommand,
  * because the Clipboard API alone does nothing on a plain HTTP origin.
  */
-export function CopyBlock({ text }: { text: string }) {
+/** wrap breaks a long token such as a pairing code across lines instead of
+ *  scrolling it. */
+export function CopyBlock({ text, wrap = false }: { text: string; wrap?: boolean }) {
   const { t } = useT();
   const { push } = useToast();
   const [shake, setShake] = useState(0);
@@ -24,7 +26,7 @@ export function CopyBlock({ text }: { text: string }) {
     <div className="flex items-start gap-2">
       <pre
         dir="ltr"
-        className="flex-1 overflow-x-auto rounded-control bg-stone-ground p-2 text-caption leading-snug text-stone-text whitespace-pre text-start"
+        className={`flex-1 overflow-x-auto rounded-control bg-stone-ground p-2 text-caption leading-snug text-stone-text text-start ${wrap ? "whitespace-pre-wrap break-all" : "whitespace-pre"}`}
       >
         {text}
       </pre>

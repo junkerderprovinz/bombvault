@@ -33,3 +33,9 @@ export function useNodes(pollMs?: number): { nodes: NodeView[]; reload: () => Pr
 export function isAdopted(node: NodeView): boolean {
   return node.adoptedAt > 0 && node.state !== "releasing";
 }
+
+/** isComputer is a desktop or laptop that runs the node as a service. It backs
+ *  up folders only and plans nothing itself. */
+export function isComputer(node: NodeView): boolean {
+  return node.kind === "computer";
+}

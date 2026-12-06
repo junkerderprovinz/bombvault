@@ -42,3 +42,26 @@ export function nodeAddressProblem(raw: string, atRoot = false): NodeAddressProb
   if (v4) return privateV4(v4) ? null : "plain";
   return url.hostname.startsWith("[") && privateV6(url.hostname) ? null : "plain";
 }
+
+// Names that only resolve on the network they belong to.
+const LOCAL_SUFFIXES = [".local", ".lan", ".home", ".home.arpa", ".internal", ".localdomain", ".fritz.box"];
+
+/** privateAddress reports an address only the home network reaches: a
+ *  private IP, or a name with no public domain. A laptop that leaves the
+ *  house cannot back up to it unless it joins that network, over a VPN for
+ *  example. An overlay network's address counts as reachable, since the
+ *  laptop takes that network along. */
+export function privateAddress(raw: string): boolean {
+  let url: URL;
+  try {
+    url = new URL(raw.trim());
+  } catch {
+    return false;
+  }
+  const host = url.hostname.toLowerCase();
+  const v4 = ipv4(host);
+  if (v4) return privateV4(v4) && !(v4[0] === 100 && v4[1] >= 64 && v4[1] < 128);
+  if (host.startsWith("[")) return privateV6(host);
+  if (host.endsWith(".ts.net")) return false;
+  return !host.includes(".") || LOCAL_SUFFIXES.some((suffix) => host.endsWith(suffix));
+}

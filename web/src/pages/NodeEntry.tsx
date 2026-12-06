@@ -13,6 +13,7 @@ import { Button } from "../components/Button";
 import { IconArchive } from "../components/glyphs";
 import { IconBackupNow, IconRestore } from "../components/navGlyphs";
 import { PageTitle } from "../components/PageTitle";
+import { NodeRestoreWindow } from "../components/restore/NodeRestoreWindow";
 import { Rows, SettingRow } from "../components/storage/rows";
 import {
   backupFileSet,
@@ -74,11 +75,13 @@ export function NodeEntryPage() {
   const [error, setError] = useState<string | null>(null);
   const [missing, setMissing] = useState(false);
   const [starting, setStarting] = useState(false);
+  const [restoring, setRestoring] = useState<Snapshot | null>(null);
 
   const node = entry?.node ?? "";
   const kind = entry?.kind ?? "container";
   const key = entry?.key ?? "";
-  const nodeName = nodes.find((n) => n.id === node)?.name ?? "";
+  const nodeView = nodes.find((n) => n.id === node);
+  const nodeName = nodeView?.name ?? "";
 
   const load = useCallback(() => {
     if (!node) return;
@@ -112,6 +115,11 @@ export function NodeEntryPage() {
   }
 
   async function restoreFrom(snapshot: Snapshot) {
+    // A folder set gets the choice of where its files go back to.
+    if (kind === "files" && nodeView) {
+      setRestoring(snapshot);
+      return;
+    }
     const ask = t("nodes.restoreAsk")
       .replace("{name}", () => name)
       .replace("{time}", () => when(snapshot));
@@ -143,6 +151,9 @@ export function NodeEntryPage() {
       <PageTitle>{name}</PageTitle>
       {confirmDialog}
       {ownLogin.dialog}
+      {restoring && nodeView && (
+        <NodeRestoreWindow node={nodeView} setId={key} name={name} snapshot={restoring} when={when(restoring)} onClose={() => setRestoring(null)} />
+      )}
       <div style={hueVars(kindHue(kind)) as CSSProperties} className="glim-hue flex flex-wrap items-center gap-x-4 gap-y-3">
         <span className="flex flex-none items-center gap-2">
           <BackButton to={entryListPath(kind)} label={t("backups.title")} />

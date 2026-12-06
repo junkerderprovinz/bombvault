@@ -58,7 +58,7 @@ import { SelectField } from "../SelectField";
 import { Toggle } from "../Toggle";
 import { checkRequest, startRestore, type RestoreChoice } from "./restoreJob";
 import { checkLineText } from "./RestoreCheckPanel";
-import { WhereOption } from "./RestoreWindow";
+import { WhereOption } from "./WhereOption";
 import { dateLocale } from "../../lib/dateLocale";
 
 interface Timeline {

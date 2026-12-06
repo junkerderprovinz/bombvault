@@ -2,7 +2,8 @@
 // A node's card says whether it is there, what it runs and where its backups
 // go, when each section backs up, and carries Edit placement, Replace and
 // Release. A node that has not answered yet cannot be placed, and one being
-// released has no actions.
+// released has no actions. A computer's card carries its system, when it last
+// backed up and what holds its backup back, and plans its folders alone.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { I18nProvider, en } from "../../lib/i18n";
@@ -42,7 +43,7 @@ vi.mock("../../lib/api", async (importOriginal) => {
     getCloudCredSets: () => Promise.resolve({ ok: true, sets: [] }),
     nodeCompose: (id: string) => {
       composed.push(id);
-      return Promise.resolve({ ok: true, compose: { MODE: "node", APP_KEY: "f".repeat(64), NODE_HOME: "bvhome1.abc", NODE_NAME: "vps" } });
+      return Promise.resolve({ ok: true, compose: { MODE: "node", APP_KEY: "f".repeat(64), NODE_HOME: "bvhome1.abc", NODE_NAME: "vps" }, pairing: "bvnode1.abc" });
     },
   };
 });
@@ -256,5 +257,32 @@ describe("NodeCards", () => {
     const compose = screen.getByTestId("node-compose").textContent ?? "";
     expect(compose).toContain(`APP_KEY: "${"f".repeat(64)}"`);
     expect(compose).toContain('NODE_HOME: "bvhome1.abc"');
+  });
+
+  it("shows a computer with its system, its last backup, why it waits and its folders alone", async () => {
+    const laptop: NodeView = {
+      ...online,
+      id: "c1",
+      name: "Arbeitslaptop",
+      kind: "computer",
+      os: "Windows 11",
+      waiting: "battery",
+      lastBackup: Math.floor(Date.now() / 1000) - 2 * 3600,
+      filesCadence: "daily 12:30",
+    };
+    await renderCards([laptop]);
+    const card = document.querySelector('[data-instance="node:c1"]') as HTMLElement;
+    expect(within(card).getByText("Windows 11")).toBeTruthy();
+    expect(within(card).queryByText(en["nodes.kind"])).toBeNull();
+    expect(within(card).getByText(en["nodes.fig.lastBackup"])).toBeTruthy();
+    expect(card.querySelector('[data-node-waiting="battery"]')?.textContent).toContain(en["nodes.wait.battery"]);
+    const schedule = within(card).getByTestId("node-schedule");
+    expect(within(schedule).getByText(en["nav.files"])).toBeTruthy();
+    expect(within(schedule).queryByText(en["nav.containers"])).toBeNull();
+
+    await act(async () => {
+      fireEvent.click(within(card).getByRole("button", { name: en["nodes.pairAgain"] }));
+    });
+    expect(screen.getByTestId("node-pairing").textContent).toContain("bvnode1.abc");
   });
 });

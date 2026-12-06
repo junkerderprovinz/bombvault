@@ -5,8 +5,14 @@ import { PlanButton } from "../../components/PlanButton";
 import { setNodeSchedule, type NodeSection, type NodeView } from "../../lib/api";
 import { useT } from "../../lib/i18n";
 import { useToast } from "../../lib/toast";
+import { isComputer } from "../../lib/useNodes";
 
 const NODE_SECTIONS: NodeSection[] = ["containers", "files"];
+
+/** The sections a node has: a computer backs up folders only. */
+export function sectionsOf(node: NodeView): NodeSection[] {
+  return isComputer(node) ? ["files"] : NODE_SECTIONS;
+}
 
 function scheduleOf(node: NodeView): Record<NodeSection, string> {
   return { containers: node.containersCadence, files: node.filesCadence };
@@ -15,9 +21,11 @@ function scheduleOf(node: NodeView): Record<NodeSection, string> {
 /** NodeSchedule is when this instance starts the backups of each section of a
  *  node, as one schedule button per section. */
 function NodeSchedule({
+  sections,
   value,
   onChange,
 }: {
+  sections: NodeSection[];
   value: Record<NodeSection, string>;
   onChange: (section: NodeSection, cadence: string) => void;
 }) {
@@ -29,7 +37,7 @@ function NodeSchedule({
         <InfoBubble tip={t("nodes.whenTip")} />
       </span>
       <div className="flex flex-wrap gap-x-5 gap-y-2">
-        {NODE_SECTIONS.map((section) => (
+        {sections.map((section) => (
           <div key={section} className="flex min-w-0 max-w-full flex-col items-start gap-1">
             <span className="text-dense uppercase tracking-[.14em] text-stone-textMuted">{t(`nav.${section}`)}</span>
             <PlanButton label={t(`nav.${section}`)} value={value[section]} onChange={(next) => onChange(section, next)} />
@@ -66,5 +74,5 @@ export function NodeCardSchedule({ node, onSaved }: { node: NodeView; onSaved: (
     }
   }
 
-  return <NodeSchedule value={value} onChange={(section, cadence) => void change(section, cadence)} />;
+  return <NodeSchedule sections={sectionsOf(node)} value={value} onChange={(section, cadence) => void change(section, cadence)} />;
 }

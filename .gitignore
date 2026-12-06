@@ -5,6 +5,7 @@ node_modules/
 .next/
 out/
 dist/
+dist-desk/
 build/
 tsconfig.tsbuildinfo
 

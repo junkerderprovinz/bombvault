@@ -33,6 +33,14 @@ async function open(page: Page, path: string, receiverNodeUrl = "") {
 
 const card = (page: Page, id: string) => page.locator(`[data-instance="node:${id}"]`);
 
+// startAdd opens the window that adds a node and passes its first step with
+// the kind picked, a server unless a computer is named.
+async function startAdd(page: Page, kind: "nodes.kindServer" | "nodes.kindComputer" = "nodes.kindServer", say = t) {
+  await page.getByRole("button", { name: say("nodes.add") }).first().click();
+  await page.getByRole("radio", { name: new RegExp(`^${say(kind)}`) }).click();
+  await page.getByRole("button", { name: say("nodes.next") }).click();
+}
+
 test("every node has its card with its state, where its backups go and its actions", async ({ page }) => {
   await open(page, "/instances");
   const online = card(page, NODE.id);
@@ -136,7 +144,7 @@ test("the overview shows each node with its last backup, its errors and its anom
   expect((await overflow(page)).pan).toBe(0);
 });
 
-test("a node is added in three steps and turns green once it answers", async ({ page }, testInfo) => {
+test("a node is added in four steps and turns green once it answers", async ({ page }, testInfo) => {
   const calls = await open(page, "/instances");
   await page.getByRole("button", { name: t("nodes.add") }).first().click();
   const box = page.getByRole("dialog", { name: t("nodes.add") });
@@ -147,6 +155,9 @@ test("a node is added in three steps and turns green once it answers", async ({ 
   };
 
   await expect(box).toBeVisible();
+  await measure();
+  await expect(box.getByRole("radio", { name: new RegExp(`^${t("nodes.kindServer")}`) })).toBeChecked();
+  await page.getByRole("button", { name: t("nodes.next") }).click();
   await measure();
   await box.getByRole("textbox", { name: t("nodes.step.name") }).fill("vps-helsinki");
   await page.getByRole("button", { name: t("nodes.next") }).click();
@@ -248,7 +259,7 @@ test("an entry on a node lists its backups and restores one through the node", a
 // keepOnNode opens the placement step of a new node and picks keeping the
 // backups on the node itself.
 async function keepOnNode(page: Page) {
-  await page.getByRole("button", { name: t("nodes.add") }).first().click();
+  await startAdd(page);
   await page.getByRole("dialog", { name: t("nodes.add") }).getByRole("textbox", { name: t("nodes.step.name") }).fill("vps-helsinki");
   await page.getByRole("button", { name: t("nodes.next") }).click();
   await page.getByRole("radio", { name: new RegExp(`^${t("nodes.toNode")}`) }).click();
@@ -352,7 +363,7 @@ test("pictures of the node pages", async ({ browser }, testInfo) => {
       await shoot(page, `node-schedule-open-${at}`);
       await page.keyboard.press("Escape");
 
-      await page.getByRole("button", { name: t("nodes.add") }).first().click();
+      await startAdd(page);
       await page.getByRole("dialog", { name: t("nodes.add") }).getByRole("textbox", { name: t("nodes.step.name") }).fill("vps-helsinki");
       await shoot(page, `add-node-1-name-${at}`);
       await page.getByRole("button", { name: t("nodes.next") }).click();
@@ -551,7 +562,7 @@ test("pictures of where a node's backups go", async ({ browser }, testInfo) => {
       await page.getByLabel(de("nodes.address")).waitFor();
       await shoot(page, `edit-placement-${at}`);
       await page.keyboard.press("Escape");
-      await page.getByRole("button", { name: de("nodes.add") }).first().click();
+      await startAdd(page, "nodes.kindServer", de);
       await page.getByRole("dialog", { name: de("nodes.add") }).getByRole("textbox", { name: de("nodes.step.name") }).fill("vps-helsinki");
       await page.getByRole("button", { name: de("nodes.next") }).click();
       await page.getByLabel(de("nodes.address")).waitFor();
