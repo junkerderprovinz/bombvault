@@ -402,17 +402,17 @@
   }
 }
 /* On the dark ramps a window, a toast or a popover stands within a hair of
-   surface2, so a quiet button there steps up one surface and hovers one step
-   further. On the light ramp the overlay is as white as a card and the button
-   keeps surface2. */
-.bg-overlay .glim-btn-subtle {
+   surface2, so a quiet button or a tile to pick from there steps up one
+   surface and hovers one step further. On the light ramp the overlay is as
+   white as a card and both keep surface2. */
+.bg-overlay :is(.glim-btn-subtle, .pick-off) {
   background-color: light-dark(var(--stone-surface2), var(--stone-surface3));
 }
 .bg-overlay .glim-btn-subtle:not(:disabled):focus-visible {
   background-color: light-dark(var(--hover), var(--hover-raised));
 }
 @media (hover: hover) {
-  .bg-overlay .glim-btn-subtle:not(:disabled):hover {
+  .bg-overlay :is(.glim-btn-subtle, .pick-off):not(:disabled):hover {
     background-color: light-dark(var(--hover), var(--hover-raised));
   }
 }
