@@ -20,6 +20,7 @@ import (
 
 	"github.com/junkerderprovinz/bombvault/internal/api"
 	"github.com/junkerderprovinz/bombvault/internal/backup"
+	"github.com/junkerderprovinz/bombvault/internal/boot"
 	"github.com/junkerderprovinz/bombvault/internal/config"
 	"github.com/junkerderprovinz/bombvault/internal/dockercli"
 	"github.com/junkerderprovinz/bombvault/internal/hostsnap"
@@ -30,11 +31,9 @@ import (
 	"github.com/junkerderprovinz/bombvault/internal/progress"
 	"github.com/junkerderprovinz/bombvault/internal/restic"
 	"github.com/junkerderprovinz/bombvault/internal/schedule"
-	"github.com/junkerderprovinz/bombvault/internal/selfrestore"
 	"github.com/junkerderprovinz/bombvault/internal/spike"
 	"github.com/junkerderprovinz/bombvault/internal/sshconn"
 	"github.com/junkerderprovinz/bombvault/internal/store"
-	"github.com/junkerderprovinz/bombvault/internal/trust"
 	"github.com/junkerderprovinz/bombvault/internal/virshcli"
 	"github.com/junkerderprovinz/bombvault/internal/zfs"
 	web "github.com/junkerderprovinz/bombvault/web"
@@ -153,21 +152,6 @@ func platformFor(kind platform.Kind) platform.Platform {
 	}
 }
 
-// ensureDataDirWritable verifies the data dir exists and is writable before the
-// store is opened, so a missing/read-only /config mount fails loudly instead of
-// silently persisting state to the container's ephemeral layer.
-func ensureDataDirWritable(dir string) error {
-	if err := os.MkdirAll(dir, 0o700); err != nil {
-		return fmt.Errorf("data dir %q is not creatable. Is the /config mount present? %w", dir, err)
-	}
-	probe := filepath.Join(dir, ".bombvault-write-test")
-	if err := os.WriteFile(probe, []byte("ok"), 0o600); err != nil {
-		return fmt.Errorf("data dir %q is not writable. Is the /config mount present and read-write? %w", dir, err)
-	}
-	_ = os.Remove(probe)
-	return nil
-}
-
 // logSchedulerTimezone records, once per start, which timezone every schedule is
 // interpreted in. Without it the most common silent misconfiguration in a
 // containerised deployment leaves no trace at all: with TZ unset, Go's
@@ -225,58 +209,11 @@ func run() error {
 	if err != nil {
 		return err
 	}
-
-	// Fail fast if the data dir (the /config mount) isn't a present, writable
-	// filesystem — otherwise the SQLite DB lands on the container's ephemeral
-	// layer and settings/targets/password silently reset on every restart.
-	if err := ensureDataDirWritable(cfg.DataDir); err != nil {
-		return err
-	}
-	// Before the first TLS connection, which loads the system pool for good.
-	if err := trust.Add(trust.Dir(cfg.DataDir)); err != nil {
-		log.Printf("main: certs folder: %v", err)
-	}
-
-	// Apply any staged config self-restore BEFORE the DB is opened — the only safe
-	// moment to swap BombVault's own settings database, which the running process
-	// otherwise holds open (WAL). Fail-safe: on any error the boot continues on the
-	// existing live DB (ApplyPending has already cleared the pending state).
-	applied, err := selfrestore.ApplyPending(cfg.DataDir)
-	if err != nil {
-		log.Printf("selfrestore: %v", err) // fail-safe: boot continues on the live DB
-	} else if applied {
-		log.Printf("selfrestore: applied a staged config restore; booting on the restored settings")
-	}
-
-	db, err := store.Open(cfg.DBPath)
+	st, err := boot.OpenStore(cfg)
 	if err != nil {
 		return err
 	}
-	defer func() { _ = db.Close() }()
-	if err := store.Migrate(db); err != nil {
-		return fmt.Errorf("BombVault %s cannot use this database: %w", api.Version, err)
-	}
-	st := store.New(db)
-	if err := st.RecordWriter(api.Version); err != nil {
-		log.Printf("main: recording the version that opened the database: %v", err)
-	}
-	if filled, err := st.RepairSectionPaths(); err != nil {
-		log.Printf("main: giving switched-on sections their default folder: %v", err)
-	} else if len(filled) > 0 {
-		log.Printf("main: %s had no storage location and now write to their default folder", strings.Join(filled, ", "))
-	}
-
-	if err := api.ResetSignInsAfterConfigRestore(st, cfg.DataDir, time.Now()); err != nil {
-		return err
-	}
-
-	// Reap runs left in 'running' by a previous lifetime (crash/update mid-backup)
-	// so they don't linger as a perpetual "running" status on the dashboard.
-	if n, rerr := st.ReapInterruptedRuns(); rerr != nil {
-		log.Printf("reap interrupted runs: %v", rerr)
-	} else if n > 0 {
-		log.Printf("marked %d interrupted run(s) from a previous run as failed", n)
-	}
+	defer func() { _ = st.DB().Close() }()
 
 	// Real Docker adapter over the mounted docker.sock.
 	dc, err := dockercli.New()
@@ -300,37 +237,11 @@ func run() error {
 	}
 	vc := virshcli.New(sc.VirshURI())
 
-	// Real restic CLI adapter. RcloneConfig points at the managed rclone config
-	// (written below) so off-site (rclone) repos authenticate. CacheDir pins
-	// restic's index/pack cache under the persistent /config volume so it survives
-	// container restarts — without it every run after a restart re-downloads the
-	// repo index, which is ruinous for off-site (high-latency) replication (#95).
-	resticCacheDir := filepath.Join(cfg.DataDir, "cache", "restic")
-	if mkErr := os.MkdirAll(resticCacheDir, 0o750); mkErr != nil { // internal cache; restic manages its own subdir perms
-		log.Printf("main: could not create restic cache dir %s: %v (falling back to restic default)", resticCacheDir, mkErr)
-		resticCacheDir = ""
-	}
-	engine := &restic.Restic{Bin: "restic", RcloneConfig: filepath.Join(cfg.DataDir, "rclone.conf"), CacheDir: resticCacheDir, Processes: &restic.Processes{}}
-
-	// Backup service bridges the adapters into the DI orchestrator.
-	svc := api.NewService(cfg, st, dc, vc, engine)
+	core := boot.Start(cfg, st, boot.Host{Docker: dc, Virsh: vc})
+	svc, engine, prog := core.Service, core.Engine, core.Progress
 	if note := svc.LateMountNote(); note != "" {
 		log.Printf("main: %s", note)
 	}
-	if err := svc.ConvertLegacyAppKeys(); err != nil {
-		log.Printf("group: converting stored APP_KEYs to restic passwords: %v", err)
-	}
-	if err := svc.RecordKeyCheck(); err != nil {
-		log.Printf("main: recording the check value of APP_KEY: %v", err)
-	}
-	if err := svc.ConvertSharedSignIns(); err != nil {
-		log.Printf("main: turning the shared cloud sign-in into a saved one (tried again at the next start): %v", err)
-	}
-	if err := svc.ConvertNotifyChannels(); err != nil {
-		log.Printf("main: turning the notification settings into channels (tried again at the next start): %v", err)
-	}
-	svc.LinkTypedOwnFolders()
-	svc.NoteSectionPlans()
 	node := cfg.Mode == config.ModeNode
 	// A node is in no pairing group and serves no fortress: it talks to its
 	// home instance alone.
@@ -363,37 +274,9 @@ func run() error {
 	}
 	logSchedulerTimezone()
 	svc.SetPlatform(platformFor(detectedKind))
-	// Tell the service where the persistent cache lives so the post-run cache
-	// trim (TrimResticCache) can measure + evict per-repo cache subdirs. Empty
-	// (the mkdir-failed fallback above) disables the size-based trim.
-	svc.SetResticCacheDir(resticCacheDir)
 	svc.SetHostSSH(sc)                 // NVRAM transfer over SSH + the Settings key/test endpoints
 	svc.SetZFSHost(zfs.NewSSHHost(sc)) // same connection: snapshots and dataset listings for the ZFS domain
 	svc.SetHostSnapshots(hostsnap.New(sc, vc))
-	// Live backup/restore progress: the service publishes percentages here and the
-	// SSE endpoint (/api/progress) streams them to the SPA's per-card bars.
-	prog := progress.NewStore()
-	svc.SetProgress(prog)
-	// Materialise the (decrypted) rclone config on disk for off-site repos.
-	if err := svc.WriteRcloneConfFile(); err != nil {
-		log.Printf("rclone: write config: %v", err) // non-fatal: off-site stays unavailable until fixed
-	}
-	if _, err := svc.RepairLocationModel(); err != nil {
-		log.Printf("storage: repairing the storage locations: %v", err)
-	}
-	if n, mErr := svc.MoveTargetsOffPrimarySlot(); mErr != nil {
-		log.Printf("offsite: move additional targets off sort order 0: %v", mErr)
-	} else if n > 0 {
-		log.Printf("offsite: moved %d additional target(s) off sort order 0 so a settings save keeps them", n)
-	}
-
-	if settings, sErr := st.GetSettings(); sErr == nil {
-		// The saved caps apply before anything can start a restic child.
-		restic.SetMaxProcs(settings.BackupCores)
-		restic.SetMemLimitMB(settings.BackupMemoryMB)
-	} else {
-		log.Printf("main: could not read settings: %v", sErr)
-	}
 	scheduler := newScheduler(cfg.Mode, svc, st)
 	// Containers a backup or a dataset snapshot left stopped, and those a cut-off
 	// restore removed, come back before anything else: this is Docker only and
