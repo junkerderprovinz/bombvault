@@ -135,7 +135,7 @@ func TestANodeRemembersTheHomeThatAdoptedIt(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if link != (store.NodeLink{}) {
+	if link.HomeID != "" || link.AdoptedAt != 0 || link.ReleasedAt != 0 || len(link.KeyEnc) != 0 || link.PlannerID != "" {
 		t.Errorf("a fresh node has %+v", link)
 	}
 	if err := r.SetNodeLinkAdopted("home-1", 50); err != nil {
