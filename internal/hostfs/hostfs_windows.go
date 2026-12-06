@@ -7,15 +7,15 @@ import (
 )
 
 // Native returns the operating system's form of the virtual path p, so
-// /C/Users/x becomes C:\Users\x. An absolute path that names no drive, such as
-// /, has no single folder on Windows and gives "".
+// /C/Users/x becomes C:\Users\x. A path that does not start with a drive is
+// returned as it is.
 func Native(p string) string {
 	if !strings.HasPrefix(p, "/") {
-		return filepath.FromSlash(p)
+		return p
 	}
 	drive, rest, _ := strings.Cut(p[1:], "/")
 	if len(drive) != 1 || !isLetter(drive[0]) {
-		return ""
+		return p
 	}
 	return strings.ToUpper(drive) + `:\` + filepath.FromSlash(rest)
 }

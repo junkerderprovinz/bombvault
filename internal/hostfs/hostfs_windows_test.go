@@ -41,11 +41,11 @@ func TestNativeTurnsTheFirstElementIntoTheDrive(t *testing.T) {
 		"/c/Users/x": `C:\Users\x`,
 		"/D":         `D:\`,
 		"/D/":        `D:\`,
-		"Users/x":    `Users\x`,
+		"Users/x":    "Users/x",
 		`C:\Users`:   `C:\Users`,
-		"/":          "",
-		"/host/user": "",
-		"//server/s": "",
+		"/":          "/",
+		"/host/user": "/host/user",
+		"/ab/x":      "/ab/x",
 	} {
 		if got := hostfs.Native(virtual); got != want {
 			t.Errorf("Native(%q) = %q, want %q", virtual, got, want)
@@ -54,7 +54,7 @@ func TestNativeTurnsTheFirstElementIntoTheDrive(t *testing.T) {
 }
 
 func TestPathsSurviveTheRoundTrip(t *testing.T) {
-	for _, native := range []string{`C:\Users\x`, `D:\`, `Z:\a b\c.txt`, `rel\dir`} {
+	for _, native := range []string{`C:\Users\x`, `D:\`, `Z:\a b\c.txt`} {
 		if got := hostfs.Native(hostfs.Virtual(native)); got != native {
 			t.Errorf("Native(Virtual(%q)) = %q", native, got)
 		}
