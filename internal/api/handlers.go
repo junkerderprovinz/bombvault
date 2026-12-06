@@ -3361,6 +3361,7 @@ func (h *Handler) handlePutSettings(w http.ResponseWriter, r *http.Request) {
 		cur.ConfigEnabled = v.ConfigEnabled
 		cur.FilesEnabled = v.FilesEnabled
 		cur.ZFSEnabled = v.ZFSEnabled
+		h.svc.fitSections(cur)
 		cur.ContainersPath = v.ContainersPath
 		cur.VMsPath = v.VMsPath
 		cur.FlashPath = v.FlashPath
@@ -4654,7 +4655,7 @@ func (h *Handler) handleStatus(w http.ResponseWriter, _ *http.Request) {
 	// ranks cadence strings at all — it reads the scheduler's real fire times
 	// from GET /api/schedule/next, where the pass is already one entry among the
 	// rest (#187) — and nothing else ever read the field, so it is gone.
-	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"domains": domains, "backupKey": h.svc.currentBackupKey().state}))
+	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"domains": domains, "sections": h.svc.Sections(), "backupKey": h.svc.currentBackupKey().state}))
 }
 
 // handleScheduleNext returns the next fire time for every currently registered

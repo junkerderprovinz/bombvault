@@ -74,9 +74,10 @@ func inMemoryFS(fsType string) bool {
 // restore writes into. On a plain Docker host the Host Data bind at
 // HostMountRoot is the storage itself, so a folder below it counts as long as
 // that bind is mounted. On Unraid the bind is /mnt, where a folder outside a
-// mounted share lives in RAM, so there only a mount below the root counts.
+// mounted share lives in RAM, so there only a mount below the root counts. A
+// computer keeps no share in RAM, so any folder it can write to will do.
 func (s *Service) restoreTargetMounted(p string) bool {
-	if s.destinationMounted(p) {
+	if s.platformFn().Kind() == platform.KindDesktop || s.destinationMounted(p) {
 		return true
 	}
 	if s.platformFn().Kind() != platform.KindGeneric {

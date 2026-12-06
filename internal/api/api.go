@@ -658,5 +658,5 @@ func (h *Handler) Router() http.Handler {
 	// csrfGate OUTSIDE authGate: a cross-site write is refused before any auth
 	// decision, which matters most in exactly the case authGate does not cover —
 	// trusted-LAN mode, where it is a deliberate pass-through (see csrfGate).
-	return csrfGate(h.authGate(mux))
+	return csrfGate(h.authGate(h.offeredOnly(mux)))
 }

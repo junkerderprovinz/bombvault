@@ -13,17 +13,22 @@ import (
 	"github.com/junkerderprovinz/bombvault/internal/traffic"
 )
 
-// IdleWait is a scheduled container backup held back until its app is idle.
+// IdleWait is a scheduled backup held back until its app is idle, or until
+// the computer it runs on is fit to start one.
 type IdleWait struct {
 	Domain string `json:"domain"`
-	Name   string `json:"name"`
+	// ID is the stable id of a held folder set; a container goes by Name.
+	ID   string `json:"id,omitempty"`
+	Name string `json:"name"`
 	// Stack is the compose project whose members wait together, "" for a
 	// container that waits alone.
 	Stack string `json:"stack,omitempty"`
 	// Busy names the container whose app holds the wait at the last look. In a
 	// stack it can be another member than Name.
 	Busy string `json:"busy"`
-	// Reason is why Busy counts as busy: one of the traffic.Busy constants.
+	// Reason is why Busy counts as busy, one of the traffic.Busy constants,
+	// or for a backup the computer holds back one of the conditions.Reason
+	// constants.
 	Reason   string `json:"reason"`
 	Since    int64  `json:"since"`
 	Deadline int64  `json:"deadline"`
@@ -456,8 +461,11 @@ func (s *Service) containerStacks(ctx context.Context) map[string]string {
 	return out
 }
 
-// IdleWaits lists the container backups waiting for an idle app, the longest
-// waiting first.
+// SetHeldWaits adds the backups fn lists to IdleWaits.
+func (s *Service) SetHeldWaits(fn func() []IdleWait) { s.heldWaits = fn }
+
+// IdleWaits lists the scheduled backups held back now, the longest waiting
+// first.
 func (s *Service) IdleWaits() []IdleWait {
 	w := s.waits()
 	w.mu.Lock()
@@ -471,6 +479,9 @@ func (s *Service) IdleWaits() []IdleWait {
 		}
 	}
 	w.mu.Unlock()
+	if s.heldWaits != nil {
+		out = append(out, s.heldWaits()...)
+	}
 	if out == nil {
 		out = []IdleWait{}
 	}
