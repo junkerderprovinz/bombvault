@@ -1,7 +1,7 @@
 // Package platform holds the few behaviors that differ between the hosts
 // BombVault runs on: Unraid with its share conventions, a plain Docker host,
-// and TrueNAS Scale. The Docker API, restic and the compose discovery are the
-// same everywhere.
+// TrueNAS Scale, and a computer a node is installed on. The Docker API, restic
+// and the compose discovery are the same everywhere there is Docker.
 package platform
 
 import "context"
@@ -13,6 +13,9 @@ const (
 	KindUnraid  Kind = "unraid"
 	KindTrueNAS Kind = "truenas"
 	KindGeneric Kind = "generic"
+	// KindDesktop is a node installed on a computer. Detect never returns
+	// it: a container is no desktop, whatever PLATFORM says.
+	KindDesktop Kind = "desktop"
 )
 
 // SSHRunner runs one command on the host and returns its trimmed stdout. It is

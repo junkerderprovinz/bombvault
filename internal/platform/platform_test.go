@@ -230,3 +230,28 @@ func TestDetectUnrecognizedOverrideFallsBackToGenericAndWarns(t *testing.T) {
 		t.Fatalf("unrecognized PLATFORM override must be logged, log=%q", buf.String())
 	}
 }
+
+func TestDesktopKeepsEverythingUnderTheHostMountRoot(t *testing.T) {
+	p := platform.Desktop{}
+	if got := p.Kind(); got != platform.KindDesktop {
+		t.Errorf("Kind() = %q, want %q", got, platform.KindDesktop)
+	}
+	if got := p.AppdataFallback("/home/anna", "myapp"); got != "" {
+		t.Errorf("AppdataFallback = %q, want none", got)
+	}
+	if got := p.ForeignContainerDestBase("/home/anna"); got != "/home/anna" {
+		t.Errorf("ForeignContainerDestBase = %q", got)
+	}
+	if got := p.ForeignVMDestBase("/home/anna"); got != "/home/anna" {
+		t.Errorf("ForeignVMDestBase = %q", got)
+	}
+	if err := p.ReconcileContainerUpdateStatus(context.Background(), nil, "img:latest"); err != nil {
+		t.Errorf("ReconcileContainerUpdateStatus = %v", err)
+	}
+}
+
+func TestDetectNeverPicksDesktopForAContainer(t *testing.T) {
+	if got := platform.Detect(context.Background(), "desktop", t.TempDir()); got != platform.KindGeneric {
+		t.Errorf("Detect(PLATFORM=desktop) = %q, want generic", got)
+	}
+}
