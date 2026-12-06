@@ -75,10 +75,11 @@ var serverOnlyRoutes = []string{
 // this instance does not back up.
 const codeSectionNotOffered = "section-not-offered"
 
-// offeredOnly answers the routes of every section a desktop does not back up
-// as not found, before they reach a handler that would look for Docker,
-// libvirt or the host's SSH.
-func (h *Handler) offeredOnly(mux *http.ServeMux) http.Handler {
+// offeredOnly answers the routes of mux of every section a desktop does not
+// back up as not found, before next would hand them to a handler that looks
+// for Docker, libvirt or the host's SSH. next keeps mux itself, which the
+// sign-in gate reads the routes of a paired phone from.
+func (h *Handler) offeredOnly(mux *http.ServeMux, next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if h.svc != nil && h.svc.platformFn().Kind() == platform.KindDesktop && !h.svc.routeOffered(mux, r) {
 			writeJSON(w, http.StatusNotFound, map[string]any{
@@ -87,7 +88,7 @@ func (h *Handler) offeredOnly(mux *http.ServeMux) http.Handler {
 			})
 			return
 		}
-		mux.ServeHTTP(w, r)
+		next.ServeHTTP(w, r)
 	})
 }
 
