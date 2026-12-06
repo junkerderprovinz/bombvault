@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"testing"
 
 	"github.com/junkerderprovinz/bombvault/internal/paths"
@@ -257,5 +258,43 @@ func TestEmptyOrMissing(t *testing.T) {
 	}
 	if paths.EmptyOrMissing(file) {
 		t.Error("a file should not count")
+	}
+}
+
+func TestResolveUnderTheFilesystemRoot(t *testing.T) {
+	got, err := paths.Resolve("/", "home/x")
+	if err != nil || got != "/home/x" {
+		t.Fatalf("Resolve(/, home/x) = %q, %v, want /home/x", got, err)
+	}
+	for _, sub := range []string{"", ".", "..", "a/../.."} {
+		if _, err := paths.Resolve("/", sub); err == nil {
+			t.Errorf("Resolve(/, %q) must not resolve to the root itself", sub)
+		}
+	}
+}
+
+func TestWithinTheFilesystemRoot(t *testing.T) {
+	if !paths.Within("/", "/home/x") {
+		t.Error("/home/x lies inside /")
+	}
+	if paths.Within("/", "/") {
+		t.Error("the root is not a strict child of itself")
+	}
+	if paths.Within("/", "home/x") {
+		t.Error("a relative path is never inside")
+	}
+}
+
+func TestCheckStoredPathUnderTheFilesystemRootFollowsLinks(t *testing.T) {
+	dir := t.TempDir()
+	// On Windows / is the root of the current drive.
+	t.Chdir(dir)
+	loop := filepath.Join(dir, "loop")
+	if err := os.Symlink(loop, loop); err != nil {
+		t.Skipf("no symlinks here: %v", err)
+	}
+	stored := filepath.ToSlash(strings.TrimPrefix(filepath.Join(loop, "app"), filepath.VolumeName(dir)))
+	if err := paths.CheckStoredPath("/", stored); err == nil {
+		t.Fatalf("CheckStoredPath(/, %s) did not follow the link loop", stored)
 	}
 }

@@ -29,16 +29,18 @@ func Resolve(root, sub string) (string, error) {
 	}
 
 	cleanRoot := path.Clean(root)
-	joined := cleanRoot + "/" + sub
-	cleaned := path.Clean(joined)
-
-	// The trailing slash keeps /host/user from matching /host/user2/foo.
-	prefix := cleanRoot + "/"
-	if !strings.HasPrefix(cleaned, prefix) {
+	cleaned := path.Clean(cleanRoot + "/" + sub)
+	if !below(cleanRoot, cleaned) {
 		return "", ErrTraversal
 	}
-
 	return cleaned, nil
+}
+
+// below reports whether the cleaned path p lies strictly inside the cleaned
+// root. The separator after root keeps /host/user from matching
+// /host/user2/foo, and "/" is the one root that already ends in it.
+func below(root, p string) bool {
+	return p != root && strings.HasPrefix(p, strings.TrimSuffix(root, "/")+"/")
 }
 
 // ErrLinkEscape is returned when a link below the root leads out of it.
@@ -80,11 +82,12 @@ func ResolveForWrite(root, sub string) (string, error) {
 // a link can lead out of root at any time after it was checked. A path outside
 // root is left to the checks that know what it is.
 func CheckStoredPath(root, absPath string) error {
-	sub, ok := strings.CutPrefix(filepath.ToSlash(path.Clean(absPath)), filepath.ToSlash(path.Clean(root))+"/")
-	if !ok {
+	cleanRoot := filepath.ToSlash(path.Clean(root))
+	cleaned := filepath.ToSlash(path.Clean(absPath))
+	if !below(cleanRoot, cleaned) {
 		return nil
 	}
-	_, err := ResolveForWrite(root, sub)
+	_, err := ResolveForWrite(root, strings.TrimPrefix(cleaned[len(cleanRoot):], "/"))
 	return err
 }
 
@@ -94,9 +97,7 @@ func Within(root, absPath string) bool {
 	if !strings.HasPrefix(absPath, "/") {
 		return false
 	}
-	cleanRoot := path.Clean(root)
-	cleaned := path.Clean(absPath)
-	return strings.HasPrefix(cleaned, cleanRoot+"/")
+	return below(path.Clean(root), path.Clean(absPath))
 }
 
 // EnsureDir creates path and all parents with mode 0o700.
