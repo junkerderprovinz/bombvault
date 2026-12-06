@@ -1,12 +1,13 @@
 // Adding a node takes three steps: whether it is a server or a computer, the
 // twelve words it joins this server with, and whether this server plans its
-// backups and where they go. The words are the group's phrase, so the new
+// backups and where they go. A ZFS server runs no BombVault, so picking it
+// hands over to the window that reaches one over SSH. The words are the group's phrase, so the new
 // instance brings its own name and key, and the window waits until it has
 // joined before it sends it where its backups go.
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { listNodes, placeNode, setNodePlanned, setNodeSchedule, type NodeKind, type NodeView } from "../../lib/api";
-import { useT } from "../../lib/i18n";
+import { useT, type TranslationKey } from "../../lib/i18n";
 import { useToast } from "../../lib/toast";
 import { isComputer } from "../../lib/useNodes";
 import { BusyRing } from "../../components/BusyRing";
@@ -14,6 +15,7 @@ import { Button } from "../../components/Button";
 import { CheckDraw } from "../../components/CheckDraw";
 import { Choice, Choices } from "../../components/entry/Choice";
 import { IconDesktop, IconServer } from "../../components/glyphs";
+import { IconZFS } from "../../components/navGlyphs";
 import { StepBar } from "../../components/restore/StepBar";
 import { Rows, SettingRow } from "../../components/storage/rows";
 import { Toggle } from "../../components/Toggle";
@@ -39,16 +41,22 @@ import {
 /** How often the window asks whether the new instance has joined. */
 export const ADOPT_POLL_MS = 3000;
 
-function KindPicture({ kind }: { kind: NodeKind }) {
-  return <span className="grid h-10 w-10 place-items-center [&>svg]:h-7 [&>svg]:w-7">{kind === "server" ? <IconServer /> : <IconDesktop />}</span>;
-}
+type AddKind = NodeKind | "zfs";
 
-export function AddNodeWindow({ onClose, onChanged }: { onClose: () => void; onChanged: () => void }) {
+const KINDS: Record<AddKind, { title: TranslationKey; text: TranslationKey; glyph: ReactNode }> = {
+  computer: { title: "nodes.kindComputer", text: "nodes.kindComputerText", glyph: <IconDesktop /> },
+  server: { title: "nodes.kindServerBombVault", text: "nodes.kindServerText", glyph: <IconServer /> },
+  zfs: { title: "nodes.kindZfs", text: "nodes.kindZfsText", glyph: <IconZFS /> },
+};
+
+/** AddNodeWindow offers a ZFS server as a third kind when onZfs is given. */
+export function AddNodeWindow({ onClose, onChanged, onZfs }: { onClose: () => void; onChanged: () => void; onZfs?: () => void }) {
   const { t } = useT();
   const { push } = useToast();
   const { sources, reload } = usePlacementSources();
   const [step, setStep] = useState(1);
-  const [kind, setKind] = useState<NodeKind>("server");
+  const [picked, setPicked] = useState<AddKind>("server");
+  const kind: NodeKind = picked === "computer" ? "computer" : "server";
   const computer = kind === "computer";
   // The instances there were when the window opened, so a new one stands out.
   const [known, setKnown] = useState<Set<string> | null>(null);
@@ -137,7 +145,7 @@ export function AddNodeWindow({ onClose, onChanged }: { onClose: () => void; onC
     step === 1 ? (
       <>
         <Button label={t("common.cancel")} labelKey="common.cancel" tone="neutral" onClick={onClose} />
-        <Button label={t("nodes.next")} labelKey="nodes.next" tone="accent" onClick={() => go(2)} />
+        <Button label={t("nodes.next")} labelKey="nodes.next" tone="accent" onClick={() => (picked === "zfs" ? onZfs?.() : go(2))} />
       </>
     ) : step === 2 ? (
       <>
@@ -159,11 +167,11 @@ export function AddNodeWindow({ onClose, onChanged }: { onClose: () => void; onC
     );
 
   return (
-    <InstanceWindow title={t("nodes.add")} hint={t("nodes.tip")} onClose={onClose} footer={footer}>
+    <InstanceWindow title={t("instances.add")} hint={t("nodes.tip")} onClose={onClose} footer={footer}>
       <StepBar
         steps={[t("nodes.step.kind"), t("nodes.step.phrase"), t("nodes.step.plan")]}
         current={step}
-        reach={joined ? 3 : 2}
+        reach={joined ? 3 : picked === "zfs" ? 1 : 2}
         label={t("nodes.steps")}
         onGo={go}
       />
@@ -172,14 +180,14 @@ export function AddNodeWindow({ onClose, onChanged }: { onClose: () => void; onC
         <>
           <p className="text-sm text-stone-textSub">{t("nodes.kindIntro")}</p>
           <Choices label={t("nodes.step.kind")}>
-            {(["server", "computer"] as const).map((k) => (
+            {(onZfs ? (["computer", "server", "zfs"] as const) : (["computer", "server"] as const)).map((k) => (
               <Choice
                 key={k}
-                on={kind === k}
-                title={t(k === "server" ? "nodes.kindServer" : "nodes.kindComputer")}
-                text={t(k === "server" ? "nodes.kindServerText" : "nodes.kindComputerText")}
-                picture={<KindPicture kind={k} />}
-                onPick={() => !joined && setKind(k)}
+                on={picked === k}
+                title={t(KINDS[k].title)}
+                text={t(KINDS[k].text)}
+                picture={<span className="grid h-10 w-10 place-items-center [&>svg]:h-7 [&>svg]:w-7">{KINDS[k].glyph}</span>}
+                onPick={() => !joined && setPicked(k)}
               />
             ))}
           </Choices>

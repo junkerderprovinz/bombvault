@@ -465,8 +465,8 @@ const nodeCard = (page: Page) => instance(page, `node:${NODE.id}`);
 async function addNode(page: Page): Promise<Locator> {
   await stageNodes(page);
   await page.goto("/instances");
-  await page.getByRole("button", { name: t("nodes.add") }).first().click();
-  const win = page.getByRole("dialog", { name: t("nodes.add") });
+  await page.getByRole("button", { name: t("instances.add"), exact: true }).first().click();
+  const win = page.getByRole("dialog", { name: t("instances.add"), exact: true });
   await page.getByRole("button", { name: t("nodes.next") }).click();
   await win.getByRole("button", { name: t("pairing.show") }).click();
   return win;

@@ -76,8 +76,8 @@ test("every connected instance says what it is and its system under a name that 
 
 test("a computer joins with the server's twelve words and this server plans it from then on", async ({ page }) => {
   const calls = await open(page, "/instances");
-  await page.getByRole("button", { name: t("nodes.add") }).first().click();
-  const box = page.getByRole("dialog", { name: t("nodes.add") });
+  await page.getByRole("button", { name: t("instances.add"), exact: true }).first().click();
+  const box = page.getByRole("dialog", { name: t("instances.add"), exact: true });
   await box.getByRole("radio", { name: new RegExp(`^${t("nodes.kindComputer")}`) }).click();
   await page.getByRole("button", { name: t("nodes.next") }).click();
 

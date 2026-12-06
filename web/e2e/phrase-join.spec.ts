@@ -27,10 +27,10 @@ async function tower(page: Page, over: Record<string, unknown> = {}) {
   return calls;
 }
 
-async function phraseStep(page: Page, kind: "nodes.kindServer" | "nodes.kindComputer" = "nodes.kindServer") {
+async function phraseStep(page: Page, kind: "nodes.kindServerBombVault" | "nodes.kindComputer" = "nodes.kindServerBombVault") {
   await page.goto("/instances");
-  await page.getByRole("button", { name: t("nodes.add") }).first().click();
-  const box = page.getByRole("dialog", { name: t("nodes.add") });
+  await page.getByRole("button", { name: t("instances.add"), exact: true }).first().click();
+  const box = page.getByRole("dialog", { name: t("instances.add"), exact: true });
   await box.getByRole("radio", { name: new RegExp(`^${t(kind)}`) }).click();
   await page.getByRole("button", { name: t("nodes.next") }).click();
   return box;

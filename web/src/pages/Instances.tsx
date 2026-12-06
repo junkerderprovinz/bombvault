@@ -14,7 +14,7 @@ import { InfoBubble } from "../components/InfoBubble";
 import { PageAction, PageActions } from "../components/PageActions";
 import { PageTitle } from "../components/PageTitle";
 import { IconEye, IconInfo, IconKey, IconLink } from "../components/glyphs";
-import { IconAdd, IconFleet, IconReceiver, IconZFS } from "../components/navGlyphs";
+import { IconAdd, IconFleet, IconReceiver } from "../components/navGlyphs";
 import { AddReplicaServerDialog } from "../components/zfs/replica/AddReplicaServerDialog";
 import { useReplicaServers } from "../components/zfs/replica/replicaStore";
 import { getSettings } from "../lib/api";
@@ -492,7 +492,20 @@ export function Instances() {
         />
       )}
       {depositsOpen && <KeyDepositWindow state={state} onClose={() => setDepositsOpen(false)} />}
-      {addingNode && <AddNodeWindow onClose={() => setAddingNode(false)} onChanged={() => void reloadNodes()} />}
+      {addingNode && (
+        <AddNodeWindow
+          onClose={() => setAddingNode(false)}
+          onChanged={() => void reloadNodes()}
+          onZfs={
+            modules?.zfs
+              ? () => {
+                  setAddingNode(false);
+                  setAddingZfs(true);
+                }
+              : undefined
+          }
+        />
+      )}
       {addingZfs && (
         <AddReplicaServerDialog
           onClose={() => setAddingZfs(false)}
@@ -505,9 +518,8 @@ export function Instances() {
       {modules && !state.loading && (
         <PageActions>
           <span data-new="instances-add-node" data-new-way="add-node" className="flex">
-            <PageAction label={t("nodes.add")} glyph={<IconAdd />} onClick={() => setAddingNode(true)} />
+            <PageAction label={t("instances.add")} glyph={<IconAdd />} onClick={() => setAddingNode(true)} />
           </span>
-          {modules.zfs && <PageAction label={t("zfs.replica.addServer")} glyph={<IconZFS />} onClick={() => setAddingZfs(true)} />}
           <span data-new="instances-pair" className="flex">
             <PageAction primary label={t("pairing.title")} glyph={<IconLink />} onClick={() => navigate("/settings/pairing")} />
           </span>

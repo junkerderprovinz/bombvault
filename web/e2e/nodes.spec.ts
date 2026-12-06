@@ -36,8 +36,8 @@ const card = (page: Page, id: string) => page.locator(`[data-instance="node:${id
 
 // startAdd opens the window that adds a node and passes its first step with
 // the kind picked, a server unless a computer is named.
-async function startAdd(page: Page, kind: "nodes.kindServer" | "nodes.kindComputer" = "nodes.kindServer", say = t) {
-  await page.getByRole("button", { name: say("nodes.add") }).first().click();
+async function startAdd(page: Page, kind: "nodes.kindServerBombVault" | "nodes.kindComputer" = "nodes.kindServerBombVault", say = t) {
+  await page.getByRole("button", { name: say("instances.add"), exact: true }).first().click();
   await page.getByRole("radio", { name: new RegExp(`^${say(kind)}`) }).click();
   await page.getByRole("button", { name: say("nodes.next") }).click();
 }
@@ -45,7 +45,7 @@ async function startAdd(page: Page, kind: "nodes.kindServer" | "nodes.kindComput
 // joinNew shows the phrase in the open window, waits for the server that
 // joins with it and goes on to the plan step.
 async function joinNew(page: Page, say = t) {
-  const box = page.getByRole("dialog", { name: say("nodes.add") });
+  const box = page.getByRole("dialog", { name: say("instances.add"), exact: true });
   await box.getByRole("button", { name: say("pairing.show") }).click();
   await expect(box.getByTestId("node-join")).toHaveText(say("nodes.joined").replace("{name}", JOINER.server.name), { timeout: 15_000 });
   await page.getByRole("button", { name: say("nodes.next") }).click();
@@ -156,8 +156,8 @@ test("the overview shows each node with its last backup, its errors and its anom
 
 test("a server joins with this server's twelve words and is planned from here once it has joined", async ({ page }, testInfo) => {
   const calls = await open(page, "/instances");
-  await page.getByRole("button", { name: t("nodes.add") }).first().click();
-  const box = page.getByRole("dialog", { name: t("nodes.add") });
+  await page.getByRole("button", { name: t("instances.add"), exact: true }).first().click();
+  const box = page.getByRole("dialog", { name: t("instances.add"), exact: true });
   const desktop = !testInfo.project.name.startsWith("mobile");
   const widths: number[] = [];
   const measure = async () => {
@@ -166,7 +166,7 @@ test("a server joins with this server's twelve words and is planned from here on
 
   await expect(box).toBeVisible();
   await measure();
-  await expect(box.getByRole("radio", { name: new RegExp(`^${t("nodes.kindServer")}`) })).toBeChecked();
+  await expect(box.getByRole("radio", { name: new RegExp(`^${t("nodes.kindServerBombVault")}`) })).toBeChecked();
   await page.getByRole("button", { name: t("nodes.next") }).click();
 
   await expect(box).toContainText(t("nodes.joinServer"));
@@ -210,7 +210,7 @@ test("a server that joined keeps its own plan when this server is not let plan i
   const calls = await open(page, "/instances");
   await startAdd(page);
   await joinNew(page);
-  const box = page.getByRole("dialog", { name: t("nodes.add") });
+  const box = page.getByRole("dialog", { name: t("instances.add"), exact: true });
   await box.getByRole("switch", { name: t("nodes.planHere") }).click();
   await expect(box).toContainText(t("nodes.planOffNote").replace("{name}", JOINER.server.name));
   await expect(page.getByLabel(t("nodes.address"))).toHaveCount(0);
@@ -325,7 +325,7 @@ const KEPT_AT = "https://203.0.113.7:8443";
 test("a node keeps its own backups at an address checked as it is typed", async ({ page }) => {
   const calls = await open(page, "/instances");
   await keepOnNode(page);
-  const box = page.getByRole("dialog", { name: t("nodes.add") });
+  const box = page.getByRole("dialog", { name: t("instances.add"), exact: true });
   await expect(box).toContainText(t("nodes.portNote"));
   const address = page.getByLabel(t("nodes.nodeAddress"));
   await address.fill("http://203.0.113.7:8000");
@@ -410,8 +410,8 @@ test("pictures of the node pages", async ({ browser }, testInfo) => {
       await shoot(page, `node-schedule-open-${at}`);
       await page.keyboard.press("Escape");
 
-      await page.getByRole("button", { name: t("nodes.add") }).first().click();
-      await page.getByRole("dialog", { name: t("nodes.add") }).waitFor();
+      await page.getByRole("button", { name: t("instances.add"), exact: true }).first().click();
+      await page.getByRole("dialog", { name: t("instances.add"), exact: true }).waitFor();
       await shoot(page, `add-node-1-kind-${at}`);
       await page.getByRole("button", { name: t("nodes.next") }).click();
       await page.getByRole("button", { name: t("pairing.show") }).click();
@@ -431,7 +431,7 @@ test("pictures of the node pages", async ({ browser }, testInfo) => {
       await page.getByRole("listbox", { name: t("timePicker.hour") }).waitFor({ state: "detached" });
       await page.getByLabel(t("nodes.address")).fill("https://backup.tower.example.org");
       await page.getByRole("button", { name: t("common.done") }).click();
-      await page.getByRole("dialog", { name: t("nodes.add") }).waitFor({ state: "detached" });
+      await page.getByRole("dialog", { name: t("instances.add"), exact: true }).waitFor({ state: "detached" });
       await card(page, JOINER.server.id).scrollIntoViewIfNeeded();
       await shoot(page, `add-node-done-${at}`);
 
@@ -614,7 +614,7 @@ test("pictures of where a node's backups go", async ({ browser }, testInfo) => {
       await page.getByLabel(de("nodes.address")).waitFor();
       await shoot(page, `edit-placement-${at}`);
       await page.keyboard.press("Escape");
-      await startAdd(page, "nodes.kindServer", de);
+      await startAdd(page, "nodes.kindServerBombVault", de);
       await joinNew(page, de);
       await page.getByLabel(de("nodes.address")).waitFor();
       await shoot(page, `add-node-placement-${at}`);

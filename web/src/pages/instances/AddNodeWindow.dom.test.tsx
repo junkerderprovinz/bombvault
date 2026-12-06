@@ -99,7 +99,7 @@ const done = () => button(en["common.done"]);
 let closed = 0;
 
 /** Opens the window and takes its first step with the kind given. */
-async function renderWindow(kind: "nodes.kindServer" | "nodes.kindComputer" = "nodes.kindServer") {
+async function renderWindow(kind: "nodes.kindServerBombVault" | "nodes.kindComputer" = "nodes.kindServerBombVault") {
   await act(async () => {
     render(
       <I18nProvider>
@@ -153,6 +153,41 @@ afterEach(() => {
 });
 
 describe("AddNodeWindow", () => {
+  it("offers a computer, a server with BombVault and a ZFS server, and hands the ZFS server on", async () => {
+    let zfs = 0;
+    await act(async () => {
+      render(
+        <I18nProvider>
+          <ToastProvider>
+            <AddNodeWindow onClose={() => closed++} onChanged={() => undefined} onZfs={() => zfs++} />
+          </ToastProvider>
+        </I18nProvider>,
+      );
+    });
+    const kinds = screen.getByRole("radiogroup", { name: en["nodes.step.kind"] });
+    const tiles = within(kinds).getAllByRole("radio").map((r) => r.textContent ?? "");
+    expect(tiles).toHaveLength(3);
+    ["nodes.kindComputer", "nodes.kindServerBombVault", "nodes.kindZfs"].forEach((key, i) => expect(tiles[i]).toContain(en[key as keyof typeof en]));
+    fireEvent.click(screen.getByRole("radio", { name: new RegExp(en["nodes.kindZfs"]) }));
+    fireEvent.click(next());
+    expect(zfs).toBe(1);
+    expect(screen.queryByText(en["nodes.joinServer"])).toBeNull();
+  });
+
+  it("leaves the ZFS server out when the page has no way to add one", async () => {
+    await act(async () => {
+      render(
+        <I18nProvider>
+          <ToastProvider>
+            <AddNodeWindow onClose={() => closed++} onChanged={() => undefined} />
+          </ToastProvider>
+        </I18nProvider>,
+      );
+    });
+    expect(within(screen.getByRole("radiogroup", { name: en["nodes.step.kind"] })).getAllByRole("radio")).toHaveLength(2);
+    expect(screen.queryByRole("radio", { name: new RegExp(en["nodes.kindZfs"]) })).toBeNull();
+  });
+
   it("shows the phrase on request, waits for the server to join and plans it with its start time", async () => {
     await renderWindow();
     expect(screen.getByText(en["nodes.joinServer"])).toBeTruthy();

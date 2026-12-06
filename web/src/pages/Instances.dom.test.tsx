@@ -1196,16 +1196,22 @@ describe("an empty group", () => {
     expect(screen.getByTestId("where").textContent).toBe("/settings/pairing");
   });
 
-  it("adds a ZFS server beside the nodes while the ZFS section is on", async () => {
+  it("adds a ZFS server through the one Add button while the ZFS section is on", async () => {
     flags.zfsEnabled = true;
     await renderPage();
-    await click(within(screen.getByTestId("page-actions")).getByRole("button", { name: en["zfs.replica.addServer"] }));
+    const actions = within(screen.getByTestId("page-actions"));
+    expect(actions.queryByRole("button", { name: en["zfs.replica.addServer"] })).toBeNull();
+    await click(actions.getByRole("button", { name: en["instances.add"] }));
+    await click(screen.getByRole("radio", { name: new RegExp(en["nodes.kindZfs"]) }));
+    await click(screen.getByRole("button", { name: en["nodes.next"] }));
+    expect(screen.queryByRole("dialog", { name: en["instances.add"] })).toBeNull();
     expect(screen.getByRole("dialog", { name: en["zfs.replica.addServer"] })).not.toBeNull();
   });
 
   it("offers no ZFS server while the ZFS section is off", async () => {
     await renderPage();
-    expect(within(screen.getByTestId("page-actions")).queryByRole("button", { name: en["zfs.replica.addServer"] })).toBeNull();
+    await click(within(screen.getByTestId("page-actions")).getByRole("button", { name: en["instances.add"] }));
+    expect(screen.queryByRole("radio", { name: new RegExp(en["nodes.kindZfs"]) })).toBeNull();
   });
 });
 
