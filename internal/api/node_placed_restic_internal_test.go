@@ -76,7 +76,7 @@ func (p *placedNode) serve(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if p.n.routes, err = p.svc.homeRoutes(link, "vps"); err != nil {
+	if p.n.routes, err = p.svc.homeRoutes(link, p.svc.cfg.AppKey, "vps"); err != nil {
 		t.Fatal(err)
 	}
 }

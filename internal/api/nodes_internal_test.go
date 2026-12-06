@@ -29,19 +29,35 @@ func homeWithRelay(t *testing.T) *instance {
 	return home
 }
 
-// addNode adds a node on home through the API and returns the values its
-// compose file takes.
+// addNode pairs a node with home the way it was done before nodes joined
+// through the group: home makes the node's APP_KEY and hands out the values
+// of its compose file.
 func addNode(t *testing.T, home *instance, name string) map[string]string {
 	t.Helper()
-	code, out := home.do(t, http.MethodPost, "/api/nodes", map[string]any{"name": name})
-	if code != http.StatusOK || out["ok"] != true {
-		t.Fatalf("add node: %d %v", code, out)
-	}
-	raw, _ := json.Marshal(out["compose"])
-	var compose map[string]string
-	if err := json.Unmarshal(raw, &compose); err != nil {
+	appKey, err := nodelink.NewNodeKey()
+	if err != nil {
 		t.Fatal(err)
 	}
+	id, err := nodelink.NodeID(appKey)
+	if err != nil {
+		t.Fatal(err)
+	}
+	n, err := home.svc.newNode(id, name, appKey)
+	if err != nil {
+		t.Fatal(err)
+	}
+	compose, err := home.svc.nodeCompose(n)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := home.st.AddNode(n); err != nil {
+		t.Fatal(err)
+	}
+	link, err := home.svc.nodeLink(n)
+	if err != nil {
+		t.Fatal(err)
+	}
+	home.svc.keepNode(n, link)
 	return compose
 }
 
@@ -72,7 +88,7 @@ func eventually(t *testing.T, what string, ok func() bool) {
 	}
 }
 
-func TestHomeAddsANodeThatTakesItAsHomeAndLetsItGo(t *testing.T) {
+func TestHomeKeepsANodePairedByComposeAndLetsItGo(t *testing.T) {
 	home := homeWithRelay(t)
 	compose := addNode(t, home, "vps")
 	if compose["MODE"] != "node" || len(compose["APP_KEY"]) != 64 || !strings.HasPrefix(compose["NODE_HOME"], "bvhome1.") || compose["NODE_NAME"] != "vps" {
@@ -113,22 +129,6 @@ func TestHomeAddsANodeThatTakesItAsHomeAndLetsItGo(t *testing.T) {
 	}
 }
 
-func TestAddingANodeNeedsANameButNoLoginPassword(t *testing.T) {
-	home := homeWithRelay(t)
-	if code, out := home.do(t, http.MethodPost, "/api/nodes", map[string]any{"name": " "}); code != http.StatusBadRequest {
-		t.Errorf("a node without a name = %d %v", code, out)
-	}
-	if code, out := home.do(t, http.MethodPost, "/api/nodes", map[string]any{"name": "a\nb"}); code != http.StatusBadRequest {
-		t.Errorf("a name over two lines = %d %v", code, out)
-	}
-	removePasswordOn(t, home.router, home.session, testPassword)
-	home.session = ""
-	if code, out := home.do(t, http.MethodPost, "/api/nodes", map[string]any{"name": "vps"}); code != http.StatusOK || out["ok"] != true {
-		t.Errorf("without a login password = %d %v", code, out)
-	}
-}
-
-// signedForNode is a call home signs for the node with id.
 func signedForNode(t *testing.T, home *instance, action, id, name string) []byte {
 	t.Helper()
 	return signedBodyForNode(t, home, action, id, name, nil)
@@ -172,7 +172,7 @@ func TestANodeTakesEachSignedCallOnceAndOnlyFromItsHome(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	routes, err := node.svc.homeRoutes(h, "vps")
+	routes, err := node.svc.homeRoutes(h, node.svc.cfg.AppKey, "vps")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -224,19 +224,19 @@ func TestANodeRefusesAnotherHomeOnceAdopted(t *testing.T) {
 	otherKey := keydeposit.OwnerKey(seed)
 
 	// Before an adoption the home NODE_HOME names may change.
-	if _, err := node.svc.homeRoutes(nodelink.Home{ID: h.ID, Key: otherKey, Relay: h.Relay, RelayURL: h.RelayURL}, "vps"); err != nil {
+	if _, err := node.svc.homeRoutes(nodelink.Home{ID: h.ID, Key: otherKey, Relay: h.Relay, RelayURL: h.RelayURL}, node.svc.cfg.AppKey, "vps"); err != nil {
 		t.Errorf("a new key for home before the adoption: %v", err)
 	}
-	if _, err := node.svc.homeRoutes(h, "vps"); err != nil {
+	if _, err := node.svc.homeRoutes(h, node.svc.cfg.AppKey, "vps"); err != nil {
 		t.Fatalf("home's own key again: %v", err)
 	}
 	if err := node.st.SetNodeLinkAdopted(h.ID, 1); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := node.svc.homeRoutes(nodelink.Home{ID: "other", Key: otherKey, Relay: h.Relay, RelayURL: h.RelayURL}, "vps"); err == nil {
+	if _, err := node.svc.homeRoutes(nodelink.Home{ID: "other", Key: otherKey, Relay: h.Relay, RelayURL: h.RelayURL}, node.svc.cfg.AppKey, "vps"); err == nil {
 		t.Error("an adopted node took another home")
 	}
-	if _, err := node.svc.homeRoutes(nodelink.Home{ID: h.ID, Key: otherKey, Relay: h.Relay, RelayURL: h.RelayURL}, "vps"); err == nil {
+	if _, err := node.svc.homeRoutes(nodelink.Home{ID: h.ID, Key: otherKey, Relay: h.Relay, RelayURL: h.RelayURL}, node.svc.cfg.AppKey, "vps"); err == nil {
 		t.Error("an adopted node took another key for its home")
 	}
 }

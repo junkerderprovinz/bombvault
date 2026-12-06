@@ -63,7 +63,7 @@ func newNodeUnderTest(t *testing.T) *nodeUnderTest {
 	if err != nil {
 		t.Fatal(err)
 	}
-	routes, err := node.svc.homeRoutes(h, "vps")
+	routes, err := node.svc.homeRoutes(h, node.svc.cfg.AppKey, "vps")
 	if err != nil {
 		t.Fatal(err)
 	}

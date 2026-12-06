@@ -186,10 +186,12 @@ func (h *Handler) Router() http.Handler {
 	mux.HandleFunc("PUT /api/homeassistant", h.handleSetHomeAssistant)
 	mux.HandleFunc("GET /api/mdns", h.handleGetMDNS)
 	mux.HandleFunc("PUT /api/mdns", h.handleSetMDNS)
-	// The servers this instance runs backups on. Adding one hands out its
-	// APP_KEY, so these stay with a person signed in here.
+	// The servers this instance runs backups on, which hold a root shell on
+	// each, so these stay with a person signed in here.
 	mux.HandleFunc("GET /api/nodes", h.handleListNodes)
+	mux.HandleFunc("GET /api/nodes/candidates", h.handleNodeCandidates)
 	mux.HandleFunc("POST /api/nodes", h.handleAddNode)
+	mux.HandleFunc("POST /api/nodes/{id}/replace", h.handleReplaceNode)
 	mux.HandleFunc("DELETE /api/nodes/{id}", h.handleReleaseNode)
 	mux.HandleFunc("POST /api/nodes/{id}/placement", h.handlePlaceNode)
 	mux.HandleFunc("PUT /api/nodes/{id}/schedule", h.handleNodeSchedule)
@@ -200,6 +202,11 @@ func (h *Handler) Router() http.Handler {
 	mux.HandleFunc("POST /api/nodes/{id}/api/{path...}", h.handleNodeAPI)
 	mux.HandleFunc("PATCH /api/nodes/{id}/api/{path...}", h.handleNodeAPI)
 	mux.HandleFunc("PUT /api/receiver/node-address", h.handleSetReceiverNodeAddress)
+	// This instance as a node: whom it belongs to, and the server the owner
+	// of a computer lets plan it.
+	mux.HandleFunc("GET /api/node/home", h.handleNodeHome)
+	mux.HandleFunc("PUT /api/node/planner", h.handleSetNodePlanner)
+	mux.HandleFunc("DELETE /api/node/planner", h.handleClearNodePlanner)
 
 	// Public / auth endpoints — also allow-listed inside authGate.
 	mux.HandleFunc("GET /api/health", h.handleHealth)

@@ -53,7 +53,9 @@ const (
 	// ProofNodePrune home having such a node age and prune them.
 	// ProofNodeRecords is home asking a node for its containers, folder sets
 	// and runs, and ProofNodeRecordsBack home giving them back to the node set
-	// up anew.
+	// up anew. ProofNodeJoin is home asking a member of its group to become
+	// its node, which answers with the node key their link derives from.
+	ProofNodeJoin        = "node-join"
 	ProofNodeAdopt       = "node-adopt"
 	ProofNodeRelease     = "node-release"
 	ProofNodePlacement   = "node-placement"
