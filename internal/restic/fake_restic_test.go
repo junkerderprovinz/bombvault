@@ -42,6 +42,8 @@ func TestMain(m *testing.M) {
 		os.Exit(0)
 	case "restore-unwritten", "restore-owner-only":
 		fakeRestoreAnswer(os.Getenv(fakeResticEnv))
+	case "vss-fails", "vss-then-locked", "vss-volume", "locked":
+		fakeFSSnapshotBackup(os.Getenv(fakeResticEnv))
 	case "exit3":
 		fmt.Println(`{"message_type":"summary","snapshot_id":"5e1f","files_new":2}`)
 		fmt.Fprintln(os.Stderr, unreadableLines)

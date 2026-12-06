@@ -156,6 +156,13 @@ type Mode struct {
 	// through another view than its parent did sees other inode numbers for
 	// the same files, and without it restic would read every file again.
 	IgnoreInode bool
+	// FSSnapshot has a backup on Windows read the files from a shadow copy of
+	// their volume, so a file another program holds open is read whole.
+	FSSnapshot bool
+	// ExcludeCloudFiles has a backup on Windows leave out the placeholders of
+	// files kept online only, such as OneDrive's, which the service would
+	// otherwise download one by one or fail on.
+	ExcludeCloudFiles bool
 	// Host is the restic host a backup is written with, this server's own
 	// (restickey.Host). Empty writes LegacyHost. In a shared repository it is
 	// also the one host a listing or a keep policy there selects, so the owner
@@ -309,6 +316,9 @@ type Summary struct {
 	// Unreadable is restic's reason when it skipped files it could not read
 	// (exit 3) and still saved the snapshot without them.
 	Unreadable string `json:"-"`
+	// Warning is what the run should tell the person about a backup that
+	// succeeded in a lesser way, such as one read without its shadow copy.
+	Warning string `json:"-"`
 }
 
 // SnapshotSummary is the counter set restic stores with a snapshot since 0.17.
@@ -657,6 +667,7 @@ func backupArgs(repo string, tags []string, m Mode, groupBy string, excludes, po
 	if m.IgnoreInode {
 		args = append(args, "--ignore-inode")
 	}
+	args = append(args, windowsBackupFlags(m)...)
 	for _, ex := range excludes {
 		args = append(args, "--exclude", ex)
 	}
@@ -2219,6 +2230,9 @@ func stderrError(args []string, stderr string) error {
 	if signInRefused(stderr) {
 		return &signInRefusedErr{msg: msg}
 	}
+	if sub == "backup" && fsSnapshotFailed(stderr) {
+		return &fsSnapshotErr{msg: msg}
+	}
 	return errors.New(msg)
 }
 
@@ -2712,6 +2726,27 @@ func (r Restic) RepoOpensErr(ctx context.Context, repo string, m Mode) error {
 // Backup backs up paths into the repo, tagging each snapshot with tags, and
 // returns the parsed backup summary.
 func (r Restic) Backup(ctx context.Context, repo string, paths []string, tags []string, m Mode, excludes ...string) (Summary, error) {
+	sum, err := r.backupPaths(ctx, repo, paths, tags, m, excludes...)
+	if !m.FSSnapshot {
+		return sum, err
+	}
+	if err == nil && fsSnapshotFailed(sum.Unreadable) {
+		// restic reads a volume it could not take a shadow copy of as it is.
+		sum.Warning = fsSnapshotWarning(sum.Unreadable)
+	}
+	if !errors.Is(err, ErrFSSnapshot) {
+		return sum, err
+	}
+	log.Printf("restic backup: %v; trying again without the shadow copy", err)
+	m.FSSnapshot = false
+	sum, retryErr := r.backupPaths(ctx, repo, paths, tags, m, excludes...)
+	if retryErr == nil {
+		sum.Warning = fsSnapshotWarning(err.Error())
+	}
+	return sum, retryErr
+}
+
+func (r Restic) backupPaths(ctx context.Context, repo string, paths []string, tags []string, m Mode, excludes ...string) (Summary, error) {
 	args := withParent(BackupArgs(repo, paths, tags, m, excludes...), r.legacyParent(ctx, repo, m, nil, paths))
 	start := time.Now()
 	out, err := r.run(ctx, args, m)
