@@ -117,7 +117,7 @@ func Load(env map[string]string) (Config, error) {
 		// libvirt is reached over SSH, not through a mounted socket. A
 		// variable the deployment did not set falls back to the URI's own
 		// target, which on TrueNAS is the only one that works.
-		LibvirtHost:               stringOr(libvirtHost, stringOr(uriHost, defaultHostName())),
+		LibvirtHost:               libvirtTarget(libvirtHost, uriHost),
 		LibvirtSSHUser:            stringOr(env["LIBVIRT_SSH_USER"], stringOr(uriUser, "root")),
 		LibvirtSSHPort:            stringOr(env["LIBVIRT_SSH_PORT"], stringOr(uriPort, "22")),
 		LibvirtURI:                env["LIBVIRT_URI"],
@@ -159,6 +159,18 @@ var (
 // defaultHostName is the host to reach over SSH when nothing names one. It
 // prefers host.docker.internal and falls back to the container's default
 // gateway, which is the Docker host on a bridge network.
+// libvirtTarget probes for the Docker host only when neither LIBVIRT_HOST nor
+// the URI names one, since the probe logs a fallback it would not use.
+func libvirtTarget(host, uriHost string) string {
+	if host != "" {
+		return host
+	}
+	if uriHost != "" {
+		return uriHost
+	}
+	return defaultHostName()
+}
+
 func defaultHostName() string {
 	if _, err := lookupHost(dockerHostName); err == nil {
 		return dockerHostName

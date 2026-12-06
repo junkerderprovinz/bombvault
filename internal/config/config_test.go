@@ -213,6 +213,28 @@ func TestLoadExplicitLibvirtHostWinsOverURI(t *testing.T) {
 	}
 }
 
+func TestLoadLooksUpNoHostWhenTheTargetIsGiven(t *testing.T) {
+	for name, env := range map[string]map[string]string{
+		"host": {"LIBVIRT_HOST": "192.168.10.10"},
+		"uri":  {"LIBVIRT_URI": "qemu+ssh://root@nas.lan/system"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			looked := false
+			defer config.StubHostProbe(func(string) ([]string, error) {
+				looked = true
+				return nil, errors.New("no such host")
+			}, filepath.Join(t.TempDir(), "route"))()
+			env["APP_KEY"] = strings.Repeat("a", 64)
+			if _, err := config.Load(env); err != nil {
+				t.Fatal(err)
+			}
+			if looked {
+				t.Fatal("Load looked up the Docker host although the target was given")
+			}
+		})
+	}
+}
+
 func TestLoadNonSSHURIKeepsDefaults(t *testing.T) {
 	c, err := config.Load(map[string]string{
 		"APP_KEY":     strings.Repeat("a", 64),
