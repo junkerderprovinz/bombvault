@@ -43,7 +43,7 @@ export function Figure({ value, label }: { value: ReactNode; label: string }) {
   return (
     <div className="flex min-w-0 flex-col">
       <b className="glim-num min-w-0 text-sm font-semibold text-stone-text">{value}</b>
-      <span className="text-dense uppercase tracking-[.14em] text-stone-textMuted">{label}</span>
+      <span className="text-dense uppercase tracking-[.14em] text-stone-textMuted hyphens-auto wrap-break-word">{label}</span>
     </div>
   );
 }
@@ -143,8 +143,13 @@ export function InstanceCard({
             {facts && <p className="text-xs text-stone-textMuted wrap-anywhere">{facts}</p>}
           </div>
           {/* One grid on every card, so the figures of cards side by side
-              stand in the same columns. */}
-          {figures && <div className="grid grid-cols-2 items-start gap-x-6 gap-y-3 empty:hidden @min-[26rem]:grid-cols-[repeat(3,minmax(0,12rem))]">{figures}</div>}
+              stand in the same columns. Beside the mark on a phone two
+              columns leave a label less room than one word needs. */}
+          {figures && (
+            <div className="grid grid-cols-1 items-start gap-x-6 gap-y-3 empty:hidden @min-[12rem]:grid-cols-2 @min-[26rem]:grid-cols-[repeat(3,minmax(0,12rem))]">
+              {figures}
+            </div>
+          )}
           {footBeside && foot("")}
         </div>
       </div>
