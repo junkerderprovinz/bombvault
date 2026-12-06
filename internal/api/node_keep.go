@@ -94,6 +94,8 @@ const (
 
 var errNodeRestPulling = errors.New("the node is still downloading the rest-server image: try again in a few minutes")
 
+var errNodeKeepDesktop = errors.New("this node is installed on a computer without Docker, so it cannot keep its backups itself: keep them at home or on another server")
+
 var errNodeFetchPlain = errors.New("this instance would fetch the node's backups over the internet unencrypted: use https://, or http:// only with a private IP address such as one of a VPN")
 
 // nodeKeepCall is the address home reaches the node's rest-server at.
@@ -118,6 +120,10 @@ type nodeKeepAnswer struct {
 func (n *nodeSide) keep(w http.ResponseWriter, r *http.Request) {
 	call, ok := n.signed(w, r, keydeposit.ProofNodeKeep)
 	if !ok || !n.adopted(w) {
+		return
+	}
+	if n.s.platformFn().Kind() == platform.KindDesktop {
+		writeJSON(w, http.StatusOK, nodeKeepAnswer{Error: errNodeKeepDesktop.Error()})
 		return
 	}
 	var req nodeKeepCall

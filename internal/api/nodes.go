@@ -156,7 +156,7 @@ func (s *Service) nodeLink(n store.Node) (*nodelink.Link, error) {
 		return nil, err
 	}
 	link, err := nodelink.Open(nodelink.Config{
-		NodeKey: appKey, Seed: seed, Name: s.pairName(),
+		NodeKey: appKey, Seed: seed, Name: s.pairName(), Deployment: s.deployment(),
 		Relay: group.Mode(n.RelayMode), RelayURL: n.RelayURL,
 	})
 	if err != nil {

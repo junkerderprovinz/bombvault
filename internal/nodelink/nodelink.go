@@ -33,9 +33,11 @@ type Config struct {
 	// Home is home's member key, on the node's end.
 	Home ed25519.PublicKey
 	// Name is what the other end sees of this one.
-	Name     string
-	Relay    group.Mode
-	RelayURL string
+	Name string
+	// Deployment is how this end runs, "container" or "desktop".
+	Deployment string
+	Relay      group.Mode
+	RelayURL   string
 }
 
 // Link is one end of the connection.
@@ -71,7 +73,7 @@ func Open(cfg Config) (*Link, error) {
 		Domain:   group.Domain,
 		Secret:   secret,
 		Identity: self,
-		Self:     kitgroup.Self{Name: cfg.Name, Deployment: "container"},
+		Self:     kitgroup.Self{Name: cfg.Name, Deployment: cfg.Deployment},
 		Relay:    kitgroup.RelayMode(cfg.Relay),
 		RelayURL: strings.TrimSpace(cfg.RelayURL),
 		// The other end is vouched for again on its first call after every

@@ -233,3 +233,30 @@ func TestALinkSaysWhetherTheOtherEndIsThere(t *testing.T) {
 	}
 	waitFor(t, "home to see the node gone", func() bool { return !home.Online() })
 }
+
+func TestTheOtherEndSeesHowALinkRuns(t *testing.T) {
+	url, _ := startRelay(t)
+	appKey := strings.Repeat("8", 64)
+	home, err := Open(Config{NodeKey: appKey, Seed: homeSeed, Deployment: "container", Relay: group.ModeOwn, RelayURL: url})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = home.Close() })
+	node, err := Open(Config{NodeKey: appKey, Home: homeKey(t), Deployment: "desktop", Relay: group.ModeOwn, RelayURL: url})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = node.Close() })
+	runs := func(l *Link, want string) func() bool {
+		return func() bool {
+			for _, m := range l.g.Members() {
+				if m.ID == l.peer && m.Deployment == want {
+					return true
+				}
+			}
+			return false
+		}
+	}
+	waitFor(t, "home to see the node on a desktop", runs(home, "desktop"))
+	waitFor(t, "the node to see home in a container", runs(node, "container"))
+}

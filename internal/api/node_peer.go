@@ -20,6 +20,7 @@ import (
 	"github.com/junkerderprovinz/bombvault/internal/config"
 	"github.com/junkerderprovinz/bombvault/internal/keydeposit"
 	"github.com/junkerderprovinz/bombvault/internal/nodelink"
+	"github.com/junkerderprovinz/bombvault/internal/platform"
 	"github.com/junkerderprovinz/bombvault/internal/restic"
 	"github.com/junkerderprovinz/bombvault/internal/secret"
 	"github.com/junkerderprovinz/bombvault/internal/store"
@@ -73,7 +74,10 @@ func (s *Service) OpenHomeLink(home nodelink.Home, name string) error {
 	if err != nil {
 		return err
 	}
-	link, err := nodelink.Open(nodelink.Config{NodeKey: s.cfg.AppKey, Home: home.Key, Name: name, Relay: home.Relay, RelayURL: home.RelayURL})
+	link, err := nodelink.Open(nodelink.Config{
+		NodeKey: s.cfg.AppKey, Home: home.Key, Name: name, Deployment: s.deployment(),
+		Relay: home.Relay, RelayURL: home.RelayURL,
+	})
 	if err != nil {
 		return err
 	}
@@ -82,6 +86,15 @@ func (s *Service) OpenHomeLink(home nodelink.Home, name string) error {
 	s.homeLink = link
 	s.nodeMu.Unlock()
 	return nil
+}
+
+// deployment is how this process runs, as the other end of a node link sees
+// it.
+func (s *Service) deployment() string {
+	if s.platformFn().Kind() == platform.KindDesktop {
+		return string(platform.KindDesktop)
+	}
+	return "container"
 }
 
 // CloseHomeLink leaves the link to home.
