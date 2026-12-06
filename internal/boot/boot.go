@@ -5,6 +5,7 @@
 package boot
 
 import (
+	"cmp"
 	"fmt"
 	"log"
 	"os"
@@ -111,6 +112,8 @@ type Host struct {
 	// Platform is in place before Start brings the stored data up to date.
 	// Nil leaves it to the caller to set later.
 	Platform platform.Platform
+	// Restic is the restic program, "" for the one on PATH.
+	Restic string
 }
 
 // Start builds the restic engine and the service over st and h, brings what
@@ -124,11 +127,14 @@ func Start(cfg config.Config, st *store.Repo, h Host) *Core {
 		log.Printf("main: could not create restic cache dir %s: %v (falling back to restic default)", cacheDir, err)
 		cacheDir = ""
 	}
-	engine := &restic.Restic{Bin: "restic", RcloneConfig: filepath.Join(cfg.DataDir, "rclone.conf"), CacheDir: cacheDir, Processes: &restic.Processes{}}
+	engine := &restic.Restic{Bin: cmp.Or(h.Restic, "restic"), RcloneConfig: filepath.Join(cfg.DataDir, "rclone.conf"), CacheDir: cacheDir, Processes: &restic.Processes{}}
 
 	svc := api.NewService(cfg, st, h.Docker, h.Virsh, engine)
 	if h.Platform != nil {
 		svc.SetPlatform(h.Platform)
+	}
+	if err := svc.FitSections(); err != nil {
+		log.Printf("main: switching off the sections this computer does not back up: %v", err)
 	}
 	if err := svc.ConvertLegacyAppKeys(); err != nil {
 		log.Printf("group: converting stored APP_KEYs to restic passwords: %v", err)
@@ -169,15 +175,38 @@ func Start(cfg config.Config, st *store.Repo, h Host) *Core {
 	return &Core{Store: st, Service: svc, Engine: engine, Progress: prog}
 }
 
-// Native opens the core of a node installed on a computer: no Docker, no
-// libvirt and no SSH to a host, which also leaves ~/.ssh as it is.
-func Native(cfg config.Config) (*Core, error) {
+// Native opens the core of an instance installed on a computer, which backs
+// up folders alone with the restic program resticBin ("" for the one on
+// PATH). It has no Docker, no libvirt and no SSH to a host, which also leaves
+// ~/.ssh as it is.
+func Native(cfg config.Config, resticBin string) (*Core, error) {
 	st, err := OpenStore(cfg)
 	if err != nil {
 		return nil, err
 	}
-	return Start(cfg, st, Host{Docker: dockercli.Absent{}, Virsh: virshcli.Absent{}, Platform: platform.Desktop{}}), nil
+	return Start(cfg, st, Host{Docker: dockercli.Absent{}, Virsh: virshcli.Absent{}, Platform: platform.Desktop{}, Restic: resticBin}), nil
 }
 
 // Close closes the database.
 func (c *Core) Close() error { return c.Store.DB().Close() }
+
+// resticEndGrace bounds the wait for the restic runs still going when the
+// process stops. restic exits on SIGTERM at once, unless stuck in the kernel.
+const resticEndGrace = 10 * time.Second
+
+// EndWork cancels the backups still running once the process stopped on a
+// signal, and waits for their rows to be written.
+func (c *Core) EndWork() {
+	log.Printf("shutdown: signal received, stopping")
+	c.Service.BeginShutdown()
+	// A restic left running would outlive this process, and the end of
+	// the process kills it without a chance to drop its lock.
+	if c.Engine.Processes.End(resticEndGrace) {
+		// The samples write to the store as their restic runs return,
+		// and the store closes once the process does.
+		c.Service.WaitForSamples()
+	} else {
+		log.Printf("shutdown: restic still running after %s, leaving it", resticEndGrace)
+	}
+	log.Printf("shutdown: done")
+}

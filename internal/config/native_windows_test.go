@@ -6,15 +6,15 @@ import (
 	"github.com/junkerderprovinz/bombvault/internal/config"
 )
 
-func TestANodeOnWindowsKeepsItsFilesForTheWholeMachine(t *testing.T) {
+func TestADesktopOnWindowsKeepsItsFilesForTheWholeMachine(t *testing.T) {
 	t.Setenv("ProgramData", `D:\ProgramData`)
 	p, err := config.DefaultNativePaths()
 	if err != nil {
 		t.Fatal(err)
 	}
 	want := config.NativePaths{
-		DataDir:       `D:\ProgramData\BombVault Node`,
-		KeyFile:       `D:\ProgramData\BombVault Node\node.key`,
+		DataDir:       `D:\ProgramData\BombVault Desktop`,
+		KeyFile:       `D:\ProgramData\BombVault Desktop\app.key`,
 		HostMountRoot: "/",
 	}
 	if p != want {
