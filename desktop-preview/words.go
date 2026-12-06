@@ -2,22 +2,28 @@ package main
 
 import "strings"
 
-// words are the tray menu's labels. The situations carry the headings the
-// window shows for them, so a pick in the menu reads like what appears.
+// words are the tray menu's labels. The modes and situations carry what the
+// windows show for them, so a pick in the menu reads like what appears.
 type words struct {
-	open, preview, copyCode, quit string
-	situations                    map[string]string
+	open, mode, situation, copyPhrase, quit string
+	modes, situations                       map[string]string
 }
 
 func wordsFor(lang string) words {
 	if strings.HasPrefix(lang, "de") {
 		return words{
-			open:     "Öffnen",
-			preview:  "Vorschau: Zustand",
-			copyCode: "Vorschau: Kopplungscode kopieren",
-			quit:     "Beenden",
+			open:       "BombVault öffnen",
+			mode:       "Vorschau: Betrieb",
+			situation:  "Vorschau: Lage",
+			copyPhrase: "Vorschau: zwölf Wörter kopieren",
+			quit:       "Beenden",
+			modes: map[string]string{
+				"first":   "Erster Start",
+				"alone":   "Nur dieser Computer",
+				"member":  "Mit dem Server verbunden, plant selbst",
+				"planned": "Vom Server geplant",
+			},
 			situations: map[string]string{
-				"unpaired":    "Nicht verbunden",
 				"ok":          "Alles gesichert",
 				"running":     "Sichert gerade",
 				"failed":      "Die letzte Sicherung ist fehlgeschlagen",
@@ -30,12 +36,18 @@ func wordsFor(lang string) words {
 		}
 	}
 	return words{
-		open:     "Open",
-		preview:  "Preview: state",
-		copyCode: "Preview: copy a pairing code",
-		quit:     "Quit",
+		open:       "Open BombVault",
+		mode:       "Preview: how it runs",
+		situation:  "Preview: situation",
+		copyPhrase: "Preview: copy the twelve words",
+		quit:       "Quit",
+		modes: map[string]string{
+			"first":   "First start",
+			"alone":   "Just this computer",
+			"member":  "Joined a server, plans itself",
+			"planned": "Planned by the server",
+		},
 		situations: map[string]string{
-			"unpaired":    "Not connected",
 			"ok":          "All backed up",
 			"running":     "Backing up now",
 			"failed":      "The last backup failed",

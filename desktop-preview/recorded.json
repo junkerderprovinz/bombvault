@@ -1,0 +1,303 @@
+{
+ "/api/address": {
+  "address": "",
+  "ok": true
+ },
+ "/api/auth": {
+  "authed": false,
+  "enabled": false,
+  "ok": true,
+  "paired": false,
+  "relayed": false
+ },
+ "/api/nodes": {
+  "nodes": [],
+  "ok": true
+ },
+ "/api/repos": {
+  "ok": true,
+  "repos": []
+ },
+ "/api/settings/streaming": {
+  "ok": true,
+  "settings": {
+   "enabled": false,
+   "mediaServers": [],
+   "mediaServersAuto": true,
+   "thresholdMbit": 20,
+   "limitKiB": 0,
+   "holdMin": 10
+  },
+  "candidates": []
+ },
+ "/api/shared-repo/others": {
+  "ok": true,
+  "servers": []
+ },
+ "/api/signin/v1/accounts": {
+  "accounts": []
+ },
+ "/api/signin/v1/me": {
+  "role": "admin",
+  "via": "open",
+  "owner": false,
+  "password": false,
+  "twoFactor": false,
+  "recoveryLeft": 0,
+  "fresh": true,
+  "askPassword": false,
+  "pinned": false
+ },
+ "/api/signin/v1/me/tokens": {
+  "tokens": []
+ },
+ "/api/signin/v1/methods/oidc": {
+  "services": []
+ },
+ "/api/signin/v1/methods/presets": {
+  "presets": [
+   {
+    "id": "pocket-id",
+    "scopes": "openid profile email groups",
+    "nameClaim": "preferred_username",
+    "groupsClaim": "groups"
+   },
+   {
+    "id": "authentik",
+    "scopes": "openid profile email",
+    "nameClaim": "preferred_username",
+    "groupsClaim": "groups"
+   },
+   {
+    "id": "authelia",
+    "scopes": "openid profile email groups",
+    "nameClaim": "preferred_username",
+    "groupsClaim": "groups"
+   },
+   {
+    "id": "keycloak",
+    "scopes": "openid profile email",
+    "nameClaim": "preferred_username",
+    "groupsClaim": "groups"
+   },
+   {
+    "id": "kanidm",
+    "scopes": "openid profile email groups",
+    "nameClaim": "preferred_username",
+    "groupsClaim": "groups"
+   },
+   {
+    "id": "zitadel",
+    "scopes": "openid profile email urn:zitadel:iam:org:project:roles",
+    "nameClaim": "preferred_username",
+    "groupsClaim": "urn:zitadel:iam:org:project:roles"
+   },
+   {
+    "id": "custom",
+    "scopes": "openid profile email",
+    "nameClaim": "preferred_username",
+    "groupsClaim": "groups"
+   }
+  ]
+ },
+ "/api/signin/v1/options": {
+  "minPassword": 12,
+  "open": true,
+  "owner": true,
+  "passkeys": false,
+  "pinned": false,
+  "services": [],
+  "signedIn": false
+ },
+ "/api/signin/v1/roles": {
+  "roles": [
+   "admin"
+  ],
+  "serviceRole": "admin"
+ },
+ "/api/signin/v1/settings": {
+  "askPassword": true
+ },
+ "/api/versions": {
+  "ok": true,
+  "versions": {
+   "bombvault": "v10.4.2",
+   "restic": null,
+   "rclone": null,
+   "libraries": [
+    {
+     "name": "Yggdrasil",
+     "version": "v0.5.15",
+     "build": "v0.5.16-0.20261205173846-3dd8905ccb0d",
+     "repoUrl": "https://github.com/yggdrasil-network/yggdrasil-go",
+     "fork": "https://github.com/junkerderprovinz/yggdrasil-go",
+     "license": "LGPL-3.0 with a linking exception",
+     "licenseUrl": "https://github.com/junkerderprovinz/parleyport/blob/main/kit/ygg/LICENSE.yggdrasil-go",
+     "hint": {
+      "de": "Verbindet die Geräte einer Gruppe direkt, wo das Netz es zulässt, am Projekt-Relay und an deinem eigenen.",
+      "en": "Connects a group's devices directly where the network allows, on the project relay and on your own."
+     }
+    },
+    {
+     "name": "age",
+     "version": "v1.4.0",
+     "build": "v1.4.0",
+     "repoUrl": "https://github.com/FiloSottile/age",
+     "license": "BSD-3-Clause",
+     "licenseUrl": "https://github.com/FiloSottile/age/blob/main/LICENSE",
+     "hint": {
+      "de": "Versiegelt Aufrufe und gespeicherte Zugänge für das Gerät, für das sie bestimmt sind, mit post-quanten-sicheren Schlüsseln.",
+      "en": "Seals calls and stored logins for the device they are meant for, with post-quantum keys."
+     }
+    }
+   ]
+  }
+ },
+ "/api/health": {
+  "ok": true,
+  "version": "v10.4.2"
+ },
+ "/api/settings": {
+  "hostMountRoot": "/host/user",
+  "hostSourceRoot": "/mnt",
+  "ok": true,
+  "platform": "generic",
+  "platformSet": false,
+  "revision": "1931aa4ead230f121305be56054772c0",
+  "scheduleZone": {
+   "name": "CET",
+   "offsetSeconds": 3600
+  },
+  "settings": {
+   "encryptionEnabled": true,
+   "containersEnabled": true,
+   "vmsEnabled": false,
+   "flashEnabled": false,
+   "configEnabled": false,
+   "filesEnabled": false,
+   "zfsEnabled": false,
+   "containersPath": "user/bombvault/container",
+   "vmsPath": "user/bombvault/vms",
+   "flashPath": "user/bombvault/flash",
+   "configPath": "user/bombvault/config",
+   "filesPath": "user/bombvault/files",
+   "zfsPath": "user/bombvault/zfs",
+   "restoreFolder": "user/bombvault/restore",
+   "containersOffsite": "",
+   "vmsOffsite": "",
+   "flashOffsite": "",
+   "configOffsite": "",
+   "filesOffsite": "",
+   "zfsOffsite": "",
+   "containersOffsiteSchedule": "",
+   "vmsOffsiteSchedule": "",
+   "flashOffsiteSchedule": "",
+   "configOffsiteSchedule": "",
+   "filesOffsiteSchedule": "",
+   "zfsOffsiteSchedule": "",
+   "containersSchedule": "off",
+   "vmsSchedule": "off",
+   "flashSchedule": "off",
+   "configSchedule": "off",
+   "filesSchedule": "off",
+   "zfsSchedule": "off",
+   "restoreFolderPerSection": false,
+   "restoreFolderOverrides": {},
+   "restoreFolders": {
+    "config": "user/bombvault/restore",
+    "containers": "user/bombvault/restore",
+    "files": "user/bombvault/restore",
+    "flash": "user/bombvault/restore",
+    "vms": "user/bombvault/restore",
+    "zfs": "user/bombvault/restore"
+   },
+   "flashZipExportEnabled": false,
+   "flashZipExportPath": "",
+   "flashZipExportKeep": 0,
+   "defaultLanguage": "",
+   "retentionKeepLast": 0,
+   "retentionKeepDaily": 0,
+   "retentionKeepWeekly": 0,
+   "retentionKeepMonthly": 0,
+   "retentionKeepYearly": 0,
+   "ownRetention": {},
+   "ownOffsiteRetention": {},
+   "compression": {
+    "config": "auto",
+    "containers": "auto",
+    "files": "auto",
+    "flash": "auto",
+    "offsite:config": "auto",
+    "offsite:containers": "auto",
+    "offsite:files": "auto",
+    "offsite:flash": "auto",
+    "offsite:vms": "auto",
+    "offsite:zfs": "auto",
+    "vms": "auto",
+    "zfs": "auto"
+   },
+   "offsiteRetentionKeepLast": 0,
+   "offsiteRetentionKeepDaily": 0,
+   "offsiteRetentionKeepWeekly": 0,
+   "offsiteRetentionKeepMonthly": 0,
+   "offsiteRetentionKeepYearly": 0,
+   "offsiteLimitUpload": 0,
+   "offsiteLimitDownload": 0,
+   "backupCores": 0,
+   "backupMemoryMB": 0,
+   "metricsEnabled": false,
+   "metricsToken": "",
+   "metricsTokenSet": false,
+   "widgetToken": "",
+   "widgetTokenSet": false,
+   "drillsEnabled": false,
+   "drillsSchedule": "off",
+   "drillsSubsetPct": 5,
+   "offsiteDrillsEnabled": true,
+   "startTestEnabled": false,
+   "recoveryKitAck": false,
+   "containersOffsiteImmutable": false,
+   "vmsOffsiteImmutable": false,
+   "flashOffsiteImmutable": false,
+   "configOffsiteImmutable": false,
+   "filesOffsiteImmutable": false,
+   "zfsOffsiteImmutable": false,
+   "offsiteGrowthBudgetGB": 0,
+   "tamperTestSchedule": "weekly Sun 04:30",
+   "drDrillTarget": "",
+   "drDrillTargetVm": "",
+   "pruneImageAfterUpdate": false,
+   "resticCacheMaxMB": 4096,
+   "digestEnabled": false,
+   "digestSchedule": "weekly Mon 08:00",
+   "catchUpMissed": true,
+   "watchdogEnabled": true,
+   "exportEncryptEnabled": false,
+   "exportAgeRecipients": "",
+   "receiverEnabled": false,
+   "restartHealthWait": true,
+   "restartHealthTimeoutSec": 120,
+   "reconcileUnraidUpdateStatus": true,
+   "updateContainersAfterBackup": false,
+   "containerSnapshots": true,
+   "registryAuths": [],
+   "fleetEnabled": false,
+   "pullEnabled": false,
+   "dbDumpsEnabled": true,
+   "appImportEnabled": false,
+   "noOffsiteByChoice": false,
+   "anomalyEnabled": true,
+   "anomalySensitivity": "balanced",
+   "anomalyNotifyMin": "critical",
+   "anomalyRetentionHold": true,
+   "instanceName": "",
+   "everythingSchedule": "off",
+   "everythingPreHook": "",
+   "everythingPostHook": "",
+   "everythingPreHookSet": false,
+   "everythingPostHookSet": false,
+   "everythingPreHookClear": false,
+   "everythingPostHookClear": false
+  }
+ }
+}

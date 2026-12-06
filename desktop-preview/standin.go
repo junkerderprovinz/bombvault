@@ -1,6 +1,7 @@
 package main
 
 import (
+	_ "embed"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -10,9 +11,12 @@ import (
 	"time"
 )
 
-// The situations the window can lead with, in the order the tray menu lists
-// them. "unpaired" is the computer before its pairing code was pasted.
-var situations = []string{"unpaired", "ok", "running", "failed", "never", "battery", "metered", "paused", "unreachable"}
+// The ways the laptop can run, in the order the tray menu lists them. First is
+// the first start, before the person chose to run alone or join a server.
+var modes = []string{"first", "alone", "member", "planned"}
+
+// The situations the tray window can lead with, in menu order.
+var situations = []string{"ok", "running", "failed", "never", "battery", "metered", "paused", "unreachable"}
 
 const (
 	minute = int64(60)
@@ -20,9 +24,15 @@ const (
 	day    = 24 * hour
 )
 
-// sampleCode looks like a code home hands out. The window checks only its
-// prefix and length, and the stand-in takes any code that passes.
-const sampleCode = "bvnode1.eyJob21lIjoiaHR0cHM6Ly90b3dlci5sb2NhbDo4NDQzIiwibmFtZSI6IkFyYmVpdHNsYXB0b3AiLCJwcmV2aWV3Ijp0cnVlfQ"
+// samplePhrase is twelve words with a valid checksum, as the server's Add node
+// window shows them. The stand-in takes any phrase the window lets through.
+const samplePhrase = "orbit velvet canyon timber lemon harvest river embark pilot meadow copper anchor"
+
+// recorded holds what a fresh BombVault answers to the requests the staging
+// leaves to the server, by path.
+//
+//go:embed recorded.json
+var recordedJSON []byte
 
 type folder struct {
 	ID, Name, Path, Dir string
@@ -65,36 +75,66 @@ var dirs = map[string][]string{
 	"D":                      {"Archiv"},
 }
 
-// standIn answers the window's requests in place of the node service, from
-// memory, so every screen can be reached without a home to pair with.
+// setup is what the first start offers when the laptop runs alone.
+var setup = map[string]any{
+	"folders": []map[string]any{
+		{"name": "Documents", "path": `C:\Users\anna\Documents`, "picked": true},
+		{"name": "Pictures", "path": `C:\Users\anna\Pictures`, "picked": true},
+		{"name": "Desktop", "path": `C:\Users\anna\Desktop`, "picked": true},
+		{"name": "Music", "path": `C:\Users\anna\Music`, "picked": false},
+		{"name": "Videos", "path": `C:\Users\anna\Videos`, "picked": false},
+	},
+	"targets": []map[string]any{
+		{"id": "disk-e", "kind": "disk", "name": "Backup-Platte (E:)", "detail": `E:\ · 1,8 TB frei`},
+		{"id": "share-nas", "kind": "share", "name": "NAS im Netzwerk", "detail": `\\nas\backup`},
+	},
+	"time": "12:30",
+}
+
+// standIn answers both windows in place of the service, from memory, so every
+// screen can be reached without a server. Every change calls changed with
+// "tray", "main" or "menu" for where it came from, so the other windows
+// can follow.
 type standIn struct {
 	mu        sync.Mutex
+	mode      string
 	situation string
 	// pause is nil while not paused, and holds 0 for a pause until resumed.
 	pause *int64
+
+	open    func()
+	changed func(by string)
 }
 
 func newStandIn() *standIn {
-	return &standIn{situation: "unpaired"}
+	return &standIn{mode: "first", situation: "battery", open: func() {}, changed: func(string) {}}
 }
 
-func (s *standIn) current() string {
+func (s *standIn) current() (mode, situation string) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	return s.situation
+	return s.mode, s.situation
+}
+
+func (s *standIn) setMode(mode, by string) {
+	s.mu.Lock()
+	s.mode = mode
+	s.mu.Unlock()
+	s.changed(by)
 }
 
 // pick switches to one of situations. Paused starts a pause of 45 minutes, any
 // other choice ends a pause.
 func (s *standIn) pick(name string) {
 	s.mu.Lock()
-	defer s.mu.Unlock()
 	s.situation = name
 	s.pause = nil
 	if name == "paused" {
 		until := time.Now().Unix() + 45*minute
 		s.pause = &until
 	}
+	s.mu.Unlock()
+	s.changed("menu")
 }
 
 type deskFolder struct {
@@ -105,7 +145,9 @@ type deskFolder struct {
 }
 
 type deskState struct {
+	Mode        string       `json:"mode,omitempty"`
 	Home        *home        `json:"home,omitempty"`
+	Target      *target      `json:"target,omitempty"`
 	Computer    computer     `json:"computer"`
 	LastBackup  *lastBackup  `json:"lastBackup,omitempty"`
 	NextAt      int64        `json:"nextAt"`
@@ -116,6 +158,12 @@ type deskState struct {
 }
 
 type home struct {
+	Name   string `json:"name"`
+	Online bool   `json:"online"`
+	Plans  bool   `json:"plans"`
+}
+
+type target struct {
 	Name   string `json:"name"`
 	Online bool   `json:"online"`
 }
@@ -140,10 +188,12 @@ func (s *standIn) state() deskState {
 	defer s.mu.Unlock()
 	now := time.Now().Unix()
 	which := s.situation
-	st := deskState{
-		Computer: computer{Name: "Arbeitslaptop", OS: "Windows 11"},
-		NextAt:   now + 5*hour,
+	st := deskState{Computer: computer{Name: "Arbeitslaptop", OS: "Windows 11"}, Folders: []deskFolder{}}
+	if s.mode == "first" {
+		return st
 	}
+	reach := which != "unreachable"
+	st.NextAt = now + 5*hour
 	for i, f := range folders {
 		last := now - 26*hour - int64(i)*40
 		if which == "never" {
@@ -151,10 +201,16 @@ func (s *standIn) state() deskState {
 		}
 		st.Folders = append(st.Folders, deskFolder{f.ID, f.Name, f.Path, last})
 	}
-	if which == "unpaired" {
-		return st
+	if s.mode == "alone" {
+		st.Mode = "alone"
+		st.Target = &target{Name: "Backup-Platte (E:)", Online: reach}
+	} else {
+		st.Mode = "member"
+		st.Home = &home{Name: "tower", Online: reach, Plans: s.mode == "planned"}
+		if s.mode == "member" {
+			st.Target = &target{Name: "Backup-Platte (E:)", Online: reach}
+		}
 	}
-	st.Home = &home{Name: "tower", Online: which != "unreachable"}
 	if which != "never" {
 		st.LastBackup = &lastBackup{At: now - 26*hour, OK: which != "failed"}
 	}
@@ -189,28 +245,37 @@ func (s *standIn) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if r.Body != nil {
 		_ = json.NewDecoder(r.Body).Decode(&in)
 	}
+	// Long enough for the window's busy ring to show.
+	slow := func() { time.Sleep(900 * time.Millisecond) }
 
 	switch path := r.URL.Path; {
 	case path == "/api/desk/state":
 		answer(s.state())
 
-	case path == "/api/desk/pair":
-		code, _ := in["code"].(string)
-		switch {
-		case strings.Contains(code, "used"):
-			answer(map[string]any{"ok": false, "code": "pair-code-used"})
-		case strings.Contains(code, "away"):
-			answer(map[string]any{"ok": false, "code": "pair-home-unreachable"})
-		default:
-			// Long enough for the window's busy ring to show.
-			time.Sleep(900 * time.Millisecond)
-			s.mu.Lock()
-			if s.situation == "unpaired" {
-				s.situation = "battery"
-			}
-			s.mu.Unlock()
-			answer(map[string]any{"ok": true, "state": s.state()})
-		}
+	case path == "/api/desk/setup":
+		answer(setup)
+
+	case path == "/api/desk/alone":
+		slow()
+		s.setMode("alone", "tray")
+		answer(map[string]any{"ok": true, "state": s.state()})
+
+	case path == "/api/desk/join":
+		slow()
+		s.setMode("member", "tray")
+		answer(map[string]any{"ok": true, "state": s.state()})
+
+	case path == "/api/desk/open":
+		s.open()
+		answer(map[string]any{"ok": true})
+
+	case path == "/api/preview/joined":
+		s.setMode("member", "main")
+		answer(map[string]any{"ok": true})
+
+	case path == "/api/preview/left":
+		s.setMode("alone", "main")
+		answer(map[string]any{"ok": true})
 
 	case path == "/api/desk/pause":
 		how, _ := in["pause"].(string)
@@ -259,11 +324,45 @@ func (s *standIn) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		answer(map[string]any{"ok": true, "root": "/", "path": at, "dirs": list, "status": "ok", "truncated": false})
 
-	case path == "/api/browse/mkdir":
-		answer(map[string]any{"ok": true})
+	case path == "/api/progress":
+		stream(w, r)
+
+	case r.Method == http.MethodGet && recorded[path] != nil:
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write(recorded[path])
 
 	default:
-		http.NotFound(w, r)
+		// Whatever else the app asks or changes needs no more than a yes.
+		answer(map[string]any{"ok": true})
+	}
+}
+
+var recorded = func() map[string]json.RawMessage {
+	var m map[string]json.RawMessage
+	if err := json.Unmarshal(recordedJSON, &m); err != nil {
+		panic(err)
+	}
+	return m
+}()
+
+// stream keeps the app's progress feed open with nothing running, so it does
+// not retry in a loop.
+func stream(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "text/event-stream")
+	w.Header().Set("Cache-Control", "no-cache")
+	flusher, _ := w.(http.Flusher)
+	tick := time.NewTicker(15 * time.Second)
+	defer tick.Stop()
+	for {
+		_, _ = w.Write([]byte(": idle\n\n"))
+		if flusher != nil {
+			flusher.Flush()
+		}
+		select {
+		case <-r.Context().Done():
+			return
+		case <-tick.C:
+		}
 	}
 }
 

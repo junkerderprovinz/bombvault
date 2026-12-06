@@ -2,7 +2,8 @@
 //
 //     node desktop-preview/build.mjs
 //
-// It builds web/desk.html into build/frontend, draws the icons from
+// It builds the app and web/desk.html into build/frontend with the shim that
+// answers the app from the e2e staging, draws the icons from
 // .github/assets/icon.svg, writes the Windows manifest and version resource
 // with the Wails CLI of the version go.mod names, and links a GUI program
 // without cgo, as KnightLoader's desktop build does. Needs web/node_modules
@@ -40,7 +41,14 @@ const wails3 = (...args) => run('go', ['run', `github.com/wailsapp/wails/v3/cmd/
 rmSync(build, { recursive: true, force: true })
 mkdirSync(join(build, 'windows'), { recursive: true })
 
-run('npx', ['vite', 'build', '--config', 'vite.desk.config.ts', '--outDir', join(build, 'frontend'), '--emptyOutDir'], join(root, 'web'))
+const web = join(root, 'web')
+const frontend = join(build, 'frontend')
+run('npx', ['vite', 'build', '--outDir', frontend, '--emptyOutDir'], web)
+run('npx', ['vite', 'build', '--config', 'vite.desk.config.ts', '--outDir', frontend, '--emptyOutDir', 'false'], web)
+run('npx', ['rolldown', '-c', join(here, 'app', 'rolldown.config.mjs')], web)
+// The shim has to replace fetch before the app's first request.
+const index = join(frontend, 'index.html')
+writeFileSync(index, readFileSync(index, 'utf8').replace('<head>', '<head><script src="/app-shim.js"></script>'))
 
 // Each frame is drawn from the SVG at its own size, so the small ones stay
 // sharp. The logo is wider than tall and fills the frame's width.

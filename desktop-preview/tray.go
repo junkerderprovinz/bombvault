@@ -12,13 +12,16 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-// The window is as wide as the page's column with its padding, and tall
-// enough that the pairing card and every status page fit without scrolling.
-// Only the restore page scrolls.
+// The tray window is as wide as the page's column with its padding, and tall
+// enough that the first start and every status page fit without scrolling.
+// Only the restore page scrolls. The main window opens at the width the app's
+// sidebar layout starts at.
 const (
 	windowWidth  = 400
 	windowHeight = 700
 	trayGap      = 8
+	mainWidth    = 1280
+	mainHeight   = 860
 )
 
 // A click on the tray icon takes the focus from the window, which hides it,
@@ -33,6 +36,10 @@ type tray struct {
 	app  *application.App
 	icon *application.SystemTray
 	win  *application.WebviewWindow
+	main *application.WebviewWindow
+	// The radio items of the menu, by mode and by situation.
+	modeItems, situationItems map[string]*application.MenuItem
+	trayMenu                  *application.Menu
 	// When a lost focus last hid the window, in Unix nanoseconds.
 	hid atomic.Int64
 }
@@ -60,15 +67,20 @@ func (t *tray) attach(app *application.App) {
 			Theme:           application.SystemDefault,
 		},
 	})
-	// Alt+F4 would otherwise destroy the window for good. Quit gets through
-	// because the program is ending by then.
-	t.win.RegisterHook(events.Common.WindowClosing, func(e *application.WindowEvent) {
-		if app.Context().Err() != nil {
-			return
-		}
-		e.Cancel()
-		t.win.Hide()
+	t.main = app.Window.NewWithOptions(application.WebviewWindowOptions{
+		Name:             "main",
+		Title:            "BombVault",
+		Width:            mainWidth,
+		Height:           mainHeight,
+		MinWidth:         360,
+		MinHeight:        480,
+		URL:              "/",
+		Hidden:           true,
+		BackgroundColour: ground,
+		Windows:          application.WindowsWindow{Theme: application.SystemDefault},
 	})
+	hideOnClose(app, t.win)
+	hideOnClose(app, t.main)
 	t.win.OnWindowEvent(events.Common.WindowLostFocus, func(*application.WindowEvent) {
 		if !t.win.IsVisible() {
 			return
@@ -80,9 +92,12 @@ func (t *tray) attach(app *application.App) {
 	t.icon = app.SystemTray.New()
 	t.icon.SetIcon(trayIcon)
 	t.icon.SetTooltip("BombVault")
-	t.icon.SetMenu(t.menu())
+	t.trayMenu = t.menu()
+	t.icon.SetMenu(t.trayMenu)
 	t.icon.OnClick(t.toggle)
-	t.icon.OnDoubleClick(t.open)
+	t.icon.OnDoubleClick(t.showMain)
+	t.stand.open = func() { application.InvokeAsync(t.showMain) }
+	t.stand.changed = func(by string) { application.InvokeAsync(func() { t.follow(by) }) }
 
 	// The window opens once the page has loaded the first time, so starting
 	// the preview shows something before anyone finds the icon.
@@ -93,24 +108,53 @@ func (t *tray) attach(app *application.App) {
 }
 
 func (t *tray) menu() *application.Menu {
+	mode, situation := t.stand.current()
 	menu := application.NewMenu()
-	menu.Add(t.words.open).OnClick(func(*application.Context) { t.open() })
+	menu.Add(t.words.open).OnClick(func(*application.Context) { t.showMain() })
 	menu.AddSeparator()
 
-	states := menu.AddSubmenu(t.words.preview)
-	for _, name := range situations {
-		states.AddRadio(t.words.situations[name], name == t.stand.current()).OnClick(func(*application.Context) {
-			t.stand.pick(name)
-			t.win.Reload()
-			t.open()
+	t.modeItems = map[string]*application.MenuItem{}
+	ways := menu.AddSubmenu(t.words.mode)
+	for _, name := range modes {
+		t.modeItems[name] = ways.AddRadio(t.words.modes[name], name == mode).OnClick(func(*application.Context) {
+			t.stand.setMode(name, "menu")
 		})
 	}
-	menu.Add(t.words.copyCode).OnClick(func(*application.Context) {
-		t.app.Clipboard.SetText(sampleCode)
+	t.situationItems = map[string]*application.MenuItem{}
+	states := menu.AddSubmenu(t.words.situation)
+	for _, name := range situations {
+		t.situationItems[name] = states.AddRadio(t.words.situations[name], name == situation).OnClick(func(*application.Context) {
+			t.stand.pick(name)
+		})
+	}
+	menu.Add(t.words.copyPhrase).OnClick(func(*application.Context) {
+		t.app.Clipboard.SetText(samplePhrase)
 	})
 	menu.AddSeparator()
 	menu.Add(t.words.quit).OnClick(func(*application.Context) { t.app.Quit() })
 	return menu
+}
+
+// follow brings the menu and the windows up to date after the stand-in
+// changed. The window the change came from shows it already.
+func (t *tray) follow(by string) {
+	mode, situation := t.stand.current()
+	for name, item := range t.modeItems {
+		item.SetChecked(name == mode)
+	}
+	for name, item := range t.situationItems {
+		item.SetChecked(name == situation)
+	}
+	t.trayMenu.Update()
+	if by != "tray" {
+		t.win.Reload()
+	}
+	if by != "main" {
+		t.main.Reload()
+	}
+	if by == "menu" {
+		t.open()
+	}
 }
 
 func (t *tray) toggle() {
@@ -124,7 +168,29 @@ func (t *tray) toggle() {
 	t.open()
 }
 
-// open puts the window above the tray icon and gives it the focus.
+// showMain brings the app's main window to the front.
+func (t *tray) showMain() {
+	t.win.Hide()
+	if t.main.IsMinimised() {
+		t.main.UnMinimise()
+	}
+	t.main.Show().Focus()
+}
+
+// hideOnClose keeps a window for the next open: Alt+F4 or the close button
+// would otherwise destroy it for good. Quit gets through because the program
+// is ending by then.
+func hideOnClose(app *application.App, w *application.WebviewWindow) {
+	w.RegisterHook(events.Common.WindowClosing, func(e *application.WindowEvent) {
+		if app.Context().Err() != nil {
+			return
+		}
+		e.Cancel()
+		w.Hide()
+	})
+}
+
+// open puts the tray window above the tray icon and gives it the focus.
 func (t *tray) open() {
 	if err := t.icon.PositionWindow(t.win, trayGap); err != nil {
 		log.Printf("place the window at the icon: %v", err)
