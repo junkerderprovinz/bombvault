@@ -231,7 +231,8 @@ export function NodeCards({
             index={firstIndex + i}
           >
             {!releasing && (computer || planned) && (
-              <Rows>
+              // The switch and the schedules it brings are one setting, so no line parts them.
+              <Rows plain>
                 {computer && <PlanSwitch node={node} onChanged={onChanged} onPlanned={() => setPlacing(node)} />}
                 {planned && <NodeCardSchedule node={node} onSaved={onChanged} />}
               </Rows>
