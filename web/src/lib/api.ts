@@ -4804,11 +4804,12 @@ export function importAppdataBackup(path: string): Promise<OkEnvelope & { starte
   return fetchJSON("/api/import/appdata-backup", { method: "POST", body: JSON.stringify({ path }) });
 }
 
-/** Where the settings of another backup tool come from: Duplicati exports
- *  read in the browser, or a Duplicacy folder under the host mount. */
+/** Where the settings of another backup tool come from: Duplicati or Vorta
+ *  exports read in the browser, or a Duplicacy or borgmatic folder under the
+ *  host mount. */
 export type ToolImportInput =
-  | { tool: "duplicati"; files: { name: string; text: string }[] }
-  | { tool: "duplicacy"; path: string };
+  | { tool: "duplicati" | "vorta"; files: { name: string; text: string }[] }
+  | { tool: "duplicacy" | "borgmatic"; path: string };
 
 export interface ToolImportNote {
   code: string;
@@ -4831,7 +4832,7 @@ export interface ToolImportSet {
 
 export interface ToolImportJob {
   key: string;
-  tool: "duplicati" | "duplicacy" | "duplicacy-web";
+  tool: "duplicati" | "duplicacy" | "duplicacy-web" | "borgmatic" | "vorta";
   name: string;
   enabled: boolean;
   sets: ToolImportSet[];

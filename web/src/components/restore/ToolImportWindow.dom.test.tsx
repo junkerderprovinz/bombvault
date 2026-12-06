@@ -172,3 +172,40 @@ it("says so when the settings cannot be read", async () => {
   fireEvent.click(button(en["toolImport.read"]));
   await waitFor(() => expect(push).toHaveBeenCalledWith("the export is encrypted", "fail"));
 });
+
+it("reads a borgmatic folder and words its notes", async () => {
+  jobs = [
+    {
+      ...photosJob(),
+      tool: "borgmatic",
+      name: "config-usb",
+      notes: [{ code: "borg-server" }, { code: "databases", detail: "postgresql nextcloud" }],
+    },
+  ];
+  render(view());
+  fireEvent.click(screen.getByRole("radio", { name: new RegExp(en["toolImport.fromBorgmatic"]) }));
+  fireEvent.change(screen.getByLabelText(en["toolImport.borgmaticFolder"]), { target: { value: "user/appdata/borgmatic/config" } });
+  fireEvent.click(button(en["toolImport.read"]));
+  await screen.findByText("config-usb");
+  expect(preview).toHaveBeenCalledWith({ tool: "borgmatic", path: "user/appdata/borgmatic/config" });
+  expect(screen.getByText(en["toolImport.note.borgServer"])).toBeTruthy();
+  expect(screen.getByText(en["toolImport.note.databases"].replace("{detail}", "postgresql nextcloud"))).toBeTruthy();
+});
+
+it("sends Vorta exports as Vorta and forgets files picked for another tool", async () => {
+  render(view());
+  const pick = (name: string) => {
+    const input = document.querySelector('input[type="file"]') as HTMLInputElement;
+    fireEvent.change(input, { target: { files: [new File(['{"SchemaVersion":{}}'], name, { type: "application/json" })] } });
+  };
+  pick("photos.json");
+  await screen.findByText("photos.json");
+  fireEvent.click(screen.getByRole("radio", { name: new RegExp(en["toolImport.fromVorta"]) }));
+  expect(screen.getByText(en["toolImport.noFiles"])).toBeTruthy();
+  expect(button(en["toolImport.read"]).disabled).toBe(true);
+  pick("home.json");
+  await screen.findByText("home.json");
+  fireEvent.click(button(en["toolImport.read"]));
+  await screen.findByText("Family photos");
+  expect(preview).toHaveBeenCalledWith({ tool: "vorta", files: [{ name: "home.json", text: '{"SchemaVersion":{}}' }] });
+});

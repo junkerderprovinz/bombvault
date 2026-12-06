@@ -38,7 +38,18 @@ const NOTE: Record<string, TranslationKey> = {
   "rclone-remote": "toolImport.note.rcloneRemote",
   disabled: "toolImport.note.disabled",
   "sign-in-encrypted": "toolImport.note.signInEncrypted",
+  databases: "toolImport.note.databases",
+  "borg-server": "toolImport.note.borgServer",
 };
+
+type Tool = ToolImportInput["tool"];
+
+const CHOICES: { tool: Tool; title: TranslationKey; sub: TranslationKey }[] = [
+  { tool: "duplicati", title: "toolImport.fromDuplicati", sub: "toolImport.fromDuplicatiSub" },
+  { tool: "duplicacy", title: "toolImport.fromDuplicacy", sub: "toolImport.fromDuplicacySub" },
+  { tool: "borgmatic", title: "toolImport.fromBorgmatic", sub: "toolImport.fromBorgmaticSub" },
+  { tool: "vorta", title: "toolImport.fromVorta", sub: "toolImport.fromVortaSub" },
+];
 
 /** What the person decided for one job in the preview. */
 interface Draft {
@@ -94,14 +105,15 @@ function ready(job: ToolImportJob, d: Draft): boolean {
 }
 
 /**
- * ToolImportWindow turns the backup jobs of Duplicati and Duplicacy into
- * folder sets. It reads their settings only: the old backups stay where they
- * are, and nothing is created before the person has seen the preview.
+ * ToolImportWindow turns the backup jobs of Duplicati, Duplicacy, borgmatic
+ * and Vorta into folder sets. It reads their settings only: the old backups
+ * stay where they are, and nothing is created before the person has seen the
+ * preview.
  */
 export function ToolImportWindow({ hostMountRoot, onClose }: { hostMountRoot: string; onClose: () => void }) {
   const { t, lang } = useT();
   const { push } = useToast();
-  const [tool, setTool] = useState<"duplicati" | "duplicacy">("duplicati");
+  const [tool, setTool] = useState<Tool>("duplicati");
   const [files, setFiles] = useState<{ name: string; text: string }[]>([]);
   const [folder, setFolder] = useState("");
   const [input, setInput] = useState<ToolImportInput | null>(null);
@@ -111,14 +123,21 @@ export function ToolImportWindow({ hostMountRoot, onClose }: { hostMountRoot: st
   const [busy, setBusy] = useState(false);
   const fileRef = useRef<HTMLInputElement | null>(null);
 
-  const source: ToolImportInput | null =
-    tool === "duplicati"
-      ? files.length > 0
-        ? { tool, files }
-        : null
-      : folder.trim() !== ""
-        ? { tool, path: folder.trim() }
-        : null;
+  const fromFiles = tool === "duplicati" || tool === "vorta";
+  const source: ToolImportInput | null = fromFiles
+    ? files.length > 0
+      ? { tool, files }
+      : null
+    : folder.trim() !== ""
+      ? { tool, path: folder.trim() }
+      : null;
+
+  function pickTool(next: Tool) {
+    if (next === tool) return;
+    setTool(next);
+    setFiles([]);
+    setFolder("");
+  }
 
   async function pickFiles(list: FileList | null) {
     const picked = await Promise.all([...(list ?? [])].map(async (f) => ({ name: f.name, text: await f.text() })));
@@ -235,22 +254,14 @@ export function ToolImportWindow({ hostMountRoot, onClose }: { hostMountRoot: st
       {!listed && (
         <>
           <div role="radiogroup" aria-label={t("toolImport.stepSource")} className="flex flex-col gap-2">
-            <ToolChoice
-              on={tool === "duplicati"}
-              title={t("toolImport.fromDuplicati")}
-              sub={t("toolImport.fromDuplicatiSub")}
-              onPick={() => setTool("duplicati")}
-            />
-            <ToolChoice
-              on={tool === "duplicacy"}
-              title={t("toolImport.fromDuplicacy")}
-              sub={t("toolImport.fromDuplicacySub")}
-              onPick={() => setTool("duplicacy")}
-            />
+            {CHOICES.map((c) => (
+              <ToolChoice key={c.tool} on={tool === c.tool} title={t(c.title)} sub={t(c.sub)} onPick={() => pickTool(c.tool)} />
+            ))}
           </div>
-          {tool === "duplicati" ? (
+          {fromFiles ? (
             <div className="flex flex-wrap items-center gap-3">
               <input
+                key={tool}
                 ref={fileRef}
                 type="file"
                 multiple
@@ -271,11 +282,12 @@ export function ToolImportWindow({ hostMountRoot, onClose }: { hostMountRoot: st
             </div>
           ) : (
             <FolderBrowser
-              label={t("toolImport.folder")}
+              key={tool}
+              label={t(tool === "borgmatic" ? "toolImport.borgmaticFolder" : "toolImport.folder")}
               value={folder}
               hostMountRoot={hostMountRoot}
               onChange={setFolder}
-              hint={t("toolImport.folderHint")}
+              hint={t(tool === "borgmatic" ? "toolImport.borgmaticFolderHint" : "toolImport.folderHint")}
             />
           )}
         </>
