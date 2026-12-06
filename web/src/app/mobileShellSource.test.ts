@@ -549,7 +549,7 @@ describe("Filled tab; the active bottom-bar slot is a filled accent surface, not
 
   it("fills the whole active slot with the accent and pairs every mark on it with the contrast ink", () => {
     expect(
-      bottomNav.includes('isActive || here ? "bg-accent text-accentContrast glim-active" : "text-stone-textMuted"'),
+      bottomNav.includes('(isActive && !destination.except) || here ? "bg-accent text-accentContrast glim-active" : "text-stone-textMuted"'),
       "BottomNav.tsx's active branch no longer fills the slot. The active tab " +
         "must read as filled: bg-accent over the entire NavLink; glyph and " +
         "caption sit on the fill together; with the ink paired to that fill " +

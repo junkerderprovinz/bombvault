@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 // A node's card says whether it is there, what it runs and where its backups
-// go, when each section backs up, and carries Edit placement, Replace and
+// go, when each section backs up, and carries Edit placement, Rejoin and
 // Release. A node that has not answered yet cannot be placed, and one being
 // released has no actions. A computer's card carries its system, when it last
-// backed up and what holds its backup back, and plans its folders alone.
+// backed up and what holds its backup back, plans its folders alone, and
+// says whether this server plans it at all.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { I18nProvider, en } from "../../lib/i18n";
@@ -11,7 +12,8 @@ import { ToastProvider } from "../../lib/toast";
 import type { NodeView } from "../../lib/api";
 
 const released: string[] = [];
-const composed: string[] = [];
+const shown: unknown[] = [];
+const planned: { id: string; on: boolean }[] = [];
 const scheduled: { id: string; schedule: unknown }[] = [];
 const onward: { id: string; on: boolean }[] = [];
 const placed: string[] = [];
@@ -41,14 +43,21 @@ vi.mock("../../lib/api", async (importOriginal) => {
     getReceiverServer: () => Promise.resolve({ ok: true, server: { nodeUrl: "https://backup.example.org" } }),
     listDestinations: () => Promise.resolve({ ok: true, destinations: [] }),
     getCloudCredSets: () => Promise.resolve({ ok: true, sets: [] }),
-    nodeCompose: (id: string) => {
-      composed.push(id);
-      return Promise.resolve({ ok: true, compose: { MODE: "node", APP_KEY: "f".repeat(64), NODE_HOME: "bvhome1.abc", NODE_NAME: "vps" }, pairing: "bvnode1.abc" });
+    getGroup: () => Promise.resolve({ ok: true, active: true, passwordSet: true, fortress: false, members: [], away: [] }),
+    showPhrase: (forKind?: string) => {
+      shown.push(forKind);
+      return Promise.resolve({ ok: true, phrase: PHRASE });
+    },
+    setNodePlanned: (id: string, on: boolean) => {
+      planned.push({ id, on });
+      return Promise.resolve({ ok: true });
     },
   };
 });
 
 const { NodeCards } = await import("./NodeCards");
+
+const PHRASE = "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about";
 
 const online: NodeView = {
   id: "n1",
@@ -84,7 +93,8 @@ const card = (id: string) => document.querySelector(`[data-instance="node:${id}"
 afterEach(() => {
   cleanup();
   released.length = 0;
-  composed.length = 0;
+  shown.length = 0;
+  planned.length = 0;
   scheduled.length = 0;
   onward.length = 0;
   placed.length = 0;
@@ -248,15 +258,19 @@ describe("NodeCards", () => {
     expect(c.getByRole("button", { name: new RegExp(`^${en["nav.containers"]}:`) }).textContent).toContain("2:00");
   });
 
-  it("hands out the compose file again on Replace", async () => {
+  it("shows the phrase again on Rejoin, with no compose values or key", async () => {
     await renderCards([online]);
     await act(async () => {
-      fireEvent.click(within(card("n1")).getByRole("button", { name: en["nodes.replace"] }));
+      fireEvent.click(within(card("n1")).getByRole("button", { name: en["nodes.rejoin"] }));
     });
-    expect(composed).toEqual(["n1"]);
-    const compose = screen.getByTestId("node-compose").textContent ?? "";
-    expect(compose).toContain(`APP_KEY: "${"f".repeat(64)}"`);
-    expect(compose).toContain('NODE_HOME: "bvhome1.abc"');
+    const dialog = screen.getByRole("dialog", { name: en["nodes.rejoin"] });
+    expect(within(dialog).getByText(en["nodes.rejoinIntro"].replace("{name}", "vps-falkenstein"))).toBeTruthy();
+    await act(async () => {
+      fireEvent.click(within(dialog).getByRole("button", { name: en["pairing.show"] }));
+    });
+    expect(shown).toEqual(["server"]);
+    expect(within(dialog).getByTestId("node-phrase").textContent).toContain("about");
+    expect(dialog.textContent).not.toMatch(/APP_KEY|NODE_HOME|bvnode1/);
   });
 
   it("shows a computer with its system, its last backup, why it waits and its folders alone", async () => {
@@ -279,9 +293,35 @@ describe("NodeCards", () => {
     expect(within(schedule).getByText(en["nav.files"])).toBeTruthy();
     expect(within(schedule).queryByText(en["nav.containers"])).toBeNull();
 
+    expect(card.querySelector("[data-plan-switch]")?.getAttribute("data-plan-switch")).toBe("on");
+  });
+
+  const joined: NodeView = { ...online, id: "c2", name: "Arbeitslaptop", kind: "computer", os: "Windows 11", planned: false, placement: undefined, placementTarget: undefined };
+
+  it("shows a computer that plans itself without a schedule or a placement, and lets this server take over", async () => {
+    await renderCards([joined]);
+    const c = card("c2");
+    expect(within(c).getByText(en["nodes.ownPlan"])).toBeTruthy();
+    expect(within(c).queryByTestId("node-schedule")).toBeNull();
+    expect(within(c).queryByRole("button", { name: en["nodes.editPlacement"] })).toBeNull();
+    expect(c.querySelector("[data-plan-switch]")?.getAttribute("data-plan-switch")).toBe("off");
+
     await act(async () => {
-      fireEvent.click(within(card).getByRole("button", { name: en["nodes.pairAgain"] }));
+      fireEvent.click(within(c).getByRole("switch", { name: en["nodes.planHere"] }));
     });
-    expect(screen.getByTestId("node-pairing").textContent).toContain("bvnode1.abc");
+    expect(planned).toEqual([{ id: "c2", on: true }]);
+    expect(changed).toBe(1);
+    expect(await screen.findByRole("switch", { name: en["nodes.copyOnward"] })).toBeTruthy();
+  });
+
+  it("asks before this server stops planning a computer", async () => {
+    await renderCards([{ ...joined, planned: true, placement: "receiver", placementTarget: "https://backup.example.org" }]);
+    fireEvent.click(within(card("c2")).getByRole("switch", { name: en["nodes.planHere"] }));
+    const dialog = await screen.findByRole("dialog");
+    expect(dialog.textContent).toContain(en["nodes.planStopAsk"].replace("{name}", "Arbeitslaptop"));
+    await act(async () => {
+      fireEvent.click(within(dialog).getByRole("button", { name: en["nodes.planStop"] }));
+    });
+    expect(planned).toEqual([{ id: "c2", on: false }]);
   });
 });

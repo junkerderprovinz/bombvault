@@ -2,20 +2,21 @@ import { useState } from "react";
 
 import { Badge } from "../../components/Badge";
 import { Button } from "../../components/Button";
-import { IconKey, IconLink, IconUnlink } from "../../components/glyphs";
+import { IconLink, IconUnlink } from "../../components/glyphs";
 import { InfoBubble } from "../../components/InfoBubble";
 import { IconPencil } from "../../components/navGlyphs";
-import { releaseNode, type NodeView } from "../../lib/api";
+import { releaseNode, setNodePlanned, type NodeView } from "../../lib/api";
 import { useT } from "../../lib/i18n";
 import { WAITING } from "../../lib/nodeWaiting";
 import { relativeTime } from "../../lib/reltime";
 import { useToast } from "../../lib/toast";
 import { useConfirm } from "../../lib/useConfirm";
 import { Facts, Figure, InstanceCard } from "./InstanceCard";
-import { ReplaceWindow } from "./NodeCompose";
+import { Toggle } from "../../components/Toggle";
+import { RejoinWindow } from "./NodePhrase";
 import { PlacementWindow } from "./NodePlacement";
 import { NodeCardSchedule } from "./NodeSchedule";
-import { isAdopted, isComputer } from "../../lib/useNodes";
+import { isAdopted, isComputer, isPlanned } from "../../lib/useNodes";
 
 const PLACEMENT_LABEL = { receiver: "nodes.fig.receiver", location: "nodes.fig.location", node: "nodes.fig.onNode" } as const;
 
@@ -46,6 +47,42 @@ function ComputerFigures({ node }: { node: NodeView }) {
   );
 }
 
+/** PlanSwitch lets this server plan a computer that joined with the phrase,
+ *  or hands its backups back to the computer's own plan. */
+function PlanSwitch({ node, onChanged, onPlanned }: { node: NodeView; onChanged: () => void; onPlanned: () => void }) {
+  const { t } = useT();
+  const { push } = useToast();
+  const { confirm, confirmDialog } = useConfirm();
+  const [busy, setBusy] = useState(false);
+  const planned = isPlanned(node);
+
+  async function change(on: boolean) {
+    if (!on && !(await confirm(t("nodes.planStopAsk").replace("{name}", () => node.name), { confirmKey: "nodes.planStop" }))) return;
+    setBusy(true);
+    try {
+      const res = await setNodePlanned(node.id, on);
+      if (!res.ok) throw new Error(res.error ?? t("settings.error"));
+      onChanged();
+      if (on && !node.placement) onPlanned();
+    } catch (err) {
+      push(err instanceof Error ? err.message : t("settings.error"), "fail");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div data-plan-switch={planned ? "on" : "off"} className="flex items-center gap-3">
+      <span className="flex min-w-0 flex-1 items-center gap-1.5 text-sm text-stone-text">
+        {t("nodes.planHere")}
+        <InfoBubble tip={t("nodes.planHereComputerTip").replace("{name}", () => node.name)} />
+      </span>
+      <Toggle label={t("nodes.planHere")} hideLabel checked={planned} disabled={busy || !isAdopted(node)} onChange={(on) => void change(on)} />
+      {confirmDialog}
+    </div>
+  );
+}
+
 /** NodeBadge says whether a node is there, waits for its first start or is
  *  being released. */
 export function NodeBadge({ node }: { node: NodeView }) {
@@ -72,9 +109,9 @@ export function NodeBadge({ node }: { node: NodeView }) {
   );
 }
 
-/** NodeCards are the nodes this instance backs up through: servers that run
- *  BombVault without a web interface, and computers that run it as a
- *  service, all taking their orders from here. */
+/** NodeCards are the instances that joined this one with the phrase: servers
+ *  and computers this instance plans, and computers that still plan their own
+ *  backups until someone here allows it. */
 export function NodeCards({
   nodes,
   firstIndex,
@@ -88,7 +125,7 @@ export function NodeCards({
   const { push } = useToast();
   const { confirm, confirmDialog } = useConfirm();
   const [placing, setPlacing] = useState<NodeView | null>(null);
-  const [replacing, setReplacing] = useState<NodeView | null>(null);
+  const [rejoining, setRejoining] = useState<NodeView | null>(null);
 
   async function release(node: NodeView) {
     const ask = t("nodes.releaseAsk").replace("{name}", () => node.name);
@@ -113,6 +150,7 @@ export function NodeCards({
         const adopted = isAdopted(node);
         const away = adopted && !node.online;
         const computer = isComputer(node);
+        const planned = isPlanned(node);
         return (
           <InstanceCard
             key={node.id}
@@ -131,6 +169,7 @@ export function NodeCards({
               />
             }
             figures={
+              planned ? (
               <>
                 <Figure
                   value={
@@ -155,39 +194,41 @@ export function NodeCards({
                   />
                 )}
               </>
+              ) : (
+                <Figure value={t("nodes.ownPlan")} label={t("nodes.fig.plan")} />
+              )
             }
             actions={
               !releasing && (
                 <>
-                  <span data-new-way="edit-placement" className="flex">
-                    <Button
-                      label={t("nodes.editPlacement")}
-                      labelKey="nodes.editPlacement"
-                      glyph={<IconPencil />}
-                      tone="neutral"
-                      disabled={!adopted}
-                      title={adopted ? undefined : t("nodes.placementWaits")}
-                      onClick={() => setPlacing(node)}
-                    />
-                  </span>
-                  {computer ? (
-                    <Button label={t("nodes.pairAgain")} labelKey="nodes.pairAgain" glyph={<IconLink />} tone="neutral" onClick={() => setReplacing(node)} />
-                  ) : (
-                    <Button label={t("nodes.replace")} labelKey="nodes.replace" glyph={<IconKey />} tone="neutral" onClick={() => setReplacing(node)} />
+                  {planned && (
+                    <span data-new-way="edit-placement" className="flex">
+                      <Button
+                        label={t("nodes.editPlacement")}
+                        labelKey="nodes.editPlacement"
+                        glyph={<IconPencil />}
+                        tone="neutral"
+                        disabled={!adopted}
+                        title={adopted ? undefined : t("nodes.placementWaits")}
+                        onClick={() => setPlacing(node)}
+                      />
+                    </span>
                   )}
+                  <Button label={t("nodes.rejoin")} labelKey="nodes.rejoin" glyph={<IconLink />} tone="neutral" onClick={() => setRejoining(node)} />
                   <Button label={t("nodes.release")} labelKey="nodes.release" glyph={<IconUnlink />} tone="neutral" onClick={() => void release(node)} />
                 </>
               )
             }
             index={firstIndex + i}
           >
-            {!releasing && <NodeCardSchedule node={node} onSaved={onChanged} />}
+            {!releasing && computer && <PlanSwitch node={node} onChanged={onChanged} onPlanned={() => setPlacing(node)} />}
+            {!releasing && planned && <NodeCardSchedule node={node} onSaved={onChanged} />}
           </InstanceCard>
         );
       })}
       {confirmDialog}
       {placing && <PlacementWindow node={placing} onClose={() => setPlacing(null)} onSaved={onChanged} />}
-      {replacing && <ReplaceWindow node={replacing} onClose={() => setReplacing(null)} />}
+      {rejoining && <RejoinWindow node={rejoining} onClose={() => setRejoining(null)} />}
     </>
   );
 }

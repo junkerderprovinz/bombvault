@@ -30,6 +30,8 @@ import { NetPicture, useNetHover } from "./instances/NetPicture";
 import { AddNodeWindow } from "./instances/AddNodeWindow";
 import { KeyDepositWindow } from "./instances/KeyDepositWindow";
 import { NodeCards } from "./instances/NodeCards";
+import { ComputerInstances } from "./instances/ComputerInstances";
+import { useDesktopApp } from "../lib/usePlatform";
 import { PeerDetails } from "./instances/PeerDetails";
 import { ReceiverServerWindow } from "./instances/ReceiverServerWindow";
 import { RemoveInstanceButton } from "./instances/RemoveInstanceButton";
@@ -329,6 +331,7 @@ export function Instances() {
   const [addingZfs, setAddingZfs] = useState(false);
   const { hot, handlers } = useNetHover();
   const { nodes: ownNodes, reload: reloadNodes } = useNodes();
+  const desktop = useDesktopApp();
 
   useEffect(() => {
     getSettings()
@@ -408,6 +411,15 @@ export function Instances() {
         onDetails={() => setDetailsOf(inst.key)}
       />
     );
+
+  if (desktop) {
+    return (
+      <div className={PAGE_SHELL_RESPONSIVE}>
+        <PageTitle>{t("instances.title")}</PageTitle>
+        <ComputerInstances name={settings?.instanceName ?? ""} />
+      </div>
+    );
+  }
 
   return (
     <div className={PAGE_SHELL_RESPONSIVE}>

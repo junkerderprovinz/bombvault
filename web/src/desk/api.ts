@@ -1,12 +1,12 @@
-// The tray window talks to the node service on the same computer. The window
-// loads from the tray's own asset server, which hands every /api request to
-// the service over its local socket, so these are plain fetches with the
-// paths the service answers. Restores use the node's folder set routes from
+// The tray window talks to the BombVault service on the same computer. The
+// window loads from the tray's own asset server, which hands every /api
+// request to the service over its local socket, so these are plain fetches
+// with the paths the service answers. Restores use the folder set routes of
 // lib/api, which the service answers the same way.
-import type { NodeWaiting } from "../lib/api";
+import type { NodeWaiting, PhraseRefusal } from "../lib/api";
 import { withinBase } from "../lib/base";
 
-/** A folder this computer's home backs up, as the service reports it. */
+/** A folder this computer backs up, as the service reports it. */
 export interface DeskFolder {
   /** The folder set's id, for the routes of lib/api. */
   id: string;
@@ -17,15 +17,39 @@ export interface DeskFolder {
   lastBackup: number;
 }
 
-/** What the tray shows: whether the computer is paired, with which home, and
- *  how its backups stand. */
+/** A place this computer can back up to by itself: a disk plugged into it,
+ *  a share on the network, or a cloud target set up in the app. */
+export interface DeskTarget {
+  id: string;
+  kind: "disk" | "share" | "cloud";
+  name: string;
+  /** Where it is, such as E:\ or \\nas\backup. */
+  detail: string;
+}
+
+/** What the first start offers: the folders of this computer's profile and
+ *  the places it found to back up to. */
+export interface DeskSetup {
+  folders: { name: string; path: string; picked: boolean }[];
+  targets: DeskTarget[];
+  /** The time a new computer backs up every day, such as 12:30. */
+  time: string;
+}
+
+/** What the tray shows: how this computer runs, which server it belongs to,
+ *  and how its backups stand. */
 export interface DeskState {
-  /** The home this computer backs up for, absent until it is paired. */
-  home?: { name: string; online: boolean };
+  /** "alone" while it plans its own backups, "member" once it joined a
+   *  server with the phrase. Absent until the first start is done. */
+  mode?: "alone" | "member";
+  /** The server this computer joined, and whether that server plans it. */
+  home?: { name: string; online: boolean; plans: boolean };
+  /** Where it backs up to while it plans its own backups. */
+  target?: { name: string; online: boolean };
   computer: { name: string; os: string };
   /** The newest backup that ended, absent before the first. */
   lastBackup?: { at: number; ok: boolean };
-  /** Unix seconds of the next backup home plans, 0 while it plans none. */
+  /** Unix seconds of the next backup, 0 while none is planned. */
   nextAt: number;
   /** A backup that runs now, with how far it got, 0 to 1. */
   running?: { startedAt: number; done: number };
@@ -36,9 +60,11 @@ export interface DeskState {
   folders: DeskFolder[];
 }
 
-/** Why the service refused a pairing code: the code is not whole, a newer
- *  one replaced it, or the home it names did not answer. */
-export type PairRefusal = "pair-code-invalid" | "pair-code-used" | "pair-home-unreachable";
+/** plansHere is a computer that plans its own backups: on its own, or as a
+ *  member its server does not plan. */
+export function plansHere(state: DeskState): boolean {
+  return !state.home?.plans;
+}
 
 /** How long a pause lasts: an hour, until tomorrow morning, until the person
  *  resumes, or "off" to resume now. */
@@ -56,23 +82,29 @@ export function deskState(): Promise<DeskState> {
   return call("/api/desk/state");
 }
 
-/** POST /api/desk/pair checks the code against the home it names, keeps the
- *  key it carries and connects. */
-export function pairDesk(code: string): Promise<{ ok: boolean; code?: PairRefusal; state?: DeskState }> {
-  return call("/api/desk/pair", { method: "POST", body: JSON.stringify({ code }) });
+/** GET /api/desk/setup */
+export function deskSetup(): Promise<DeskSetup> {
+  return call("/api/desk/setup");
+}
+
+/** POST /api/desk/alone sets this computer up on its own: the folders, the
+ *  place they go and the daily time. */
+export function setUpAlone(setup: { folders: string[]; target: string; time: string }): Promise<{ ok: boolean; error?: string; state?: DeskState }> {
+  return call("/api/desk/alone", { method: "POST", body: JSON.stringify(setup) });
+}
+
+/** POST /api/desk/join joins the server a phrase belongs to. A refusal names
+ *  the word at fault like the server's own join does. */
+export function joinServer(phrase: string): Promise<PhraseRefusal & { state?: DeskState }> {
+  return call("/api/desk/join", { method: "POST", body: JSON.stringify({ phrase }) });
+}
+
+/** POST /api/desk/open opens the app's main window. */
+export function openMain(): Promise<{ ok: boolean }> {
+  return call("/api/desk/open", { method: "POST", body: "{}" });
 }
 
 /** PUT /api/desk/pause pauses or resumes this computer's backups. */
 export function pauseDesk(pause: PauseFor): Promise<{ ok: boolean; state?: DeskState }> {
   return call("/api/desk/pause", { method: "PUT", body: JSON.stringify({ pause }) });
-}
-
-/** A pairing code as home hands it out. */
-export const PAIRING_PREFIX = "bvnode1.";
-
-/** pairingCode finds the code in what was pasted, which may carry spaces or
- *  line breaks from the place it was copied out of. */
-export function pairingCode(text: string): string | null {
-  const code = text.replace(/\s+/g, "");
-  return code.startsWith(PAIRING_PREFIX) && code.length > PAIRING_PREFIX.length + 16 ? code : null;
 }

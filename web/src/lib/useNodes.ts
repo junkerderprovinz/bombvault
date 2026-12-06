@@ -39,3 +39,9 @@ export function isAdopted(node: NodeView): boolean {
 export function isComputer(node: NodeView): boolean {
   return node.kind === "computer";
 }
+
+/** isPlanned is an instance this one plans. One that joined with the phrase
+ *  plans its own backups until someone here allows it. */
+export function isPlanned(node: NodeView): boolean {
+  return node.planned !== false;
+}

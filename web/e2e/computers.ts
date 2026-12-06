@@ -1,13 +1,13 @@
 // Two computers next to the server nodes of nodes.ts: a Windows laptop that
 // waits on battery and a Linux desktop that is up to date, each with the
-// folders of its owner's profile. A computer added from the window gets a
-// pairing code and pairs on the second look. The tray window of the laptop
-// is staged here as well, from the built desk.html with its service answered.
+// folders of its owner's profile. A computer added from the window joins with
+// the phrase as nodes.ts stages it. The tray window of the laptop is staged
+// here as well, from the built desk.html with its service answered.
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import type { Page, Route } from "@playwright/test";
 
-import { NODES } from "./nodes";
+import { addStagedNodes, PHRASE } from "./nodes";
 
 const NOW = Math.floor(Date.now() / 1000);
 const MIN = 60;
@@ -19,6 +19,7 @@ export const LAPTOP = {
   id: "c0a1b2c3d4e5f60718293a4b5c6d7e8f",
   name: "Arbeitslaptop",
   kind: "computer",
+  planned: true,
   os: "Windows 11",
   waiting: "battery",
   createdAt: NOW - 20 * DAY,
@@ -38,6 +39,7 @@ export const DESKTOP = {
   id: "d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6",
   name: "Werkstatt",
   kind: "computer",
+  planned: true,
   os: "Ubuntu 24.04",
   createdAt: NOW - 45 * DAY,
   adoptedAt: NOW - 45 * DAY + 300,
@@ -53,8 +55,6 @@ export const DESKTOP = {
 };
 
 export const COMPUTERS = [LAPTOP, DESKTOP];
-
-export const PAIRING = "bvnode1.eyJob21lIjoidG93ZXIiLCJuYW1lIjoiQXJiZWl0c2xhcHRvcCIsInNhbXBsZSI6ImEgcGFpcmluZyBjb2RlIG9mIHRoZSBwcmV2aWV3In0";
 
 /** The profile folders each computer backs up, as its folder sets. */
 const SETS: Record<string, { id: string; name: string; path: string }[]> = {
@@ -101,7 +101,6 @@ const json = (route: Route, body: unknown, status = 200) => route.fulfill({ stat
 
 /** What the staged computers received, for a spec to check. */
 export interface ComputerCalls {
-  added: unknown[];
   restored: { path: string; body: unknown }[];
   scheduled: { id: string; body: unknown }[];
 }
@@ -110,50 +109,15 @@ export interface ComputerCalls {
  *  answers their own routes. It goes after stageNodes, whose routes it covers.
  *  laptop changes what the laptop reports, its waiting reason for one. */
 export async function stageComputers(page: Page, laptop: Partial<typeof LAPTOP> = {}): Promise<ComputerCalls> {
-  const calls: ComputerCalls = { added: [], restored: [], scheduled: [] };
-  let added: Record<string, unknown> | null = null;
-  let looks = 0;
-
-  await page.route(
-    (url) => url.pathname === "/api/nodes",
-    (route) => {
-      if (route.request().method() === "POST") {
-        const body = route.request().postDataJSON() as { name: string; kind?: string };
-        calls.added.push(body);
-        added = {
-          id: "e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0",
-          name: body.name,
-          kind: body.kind ?? "server",
-          createdAt: NOW,
-          adoptedAt: 0,
-          online: false,
-          containersCadence: "daily 03:00",
-          filesCadence: "daily 03:00",
-          failures: 0,
-          anomalies: 0,
-        };
-        const compose = { MODE: "node", APP_KEY: "9".repeat(64), NODE_HOME: "bvhome1.eyJpZCI6IjVhOWYyYzRlIn0", NODE_NAME: body.name };
-        return json(route, { ok: true, node: added, compose, ...(body.kind === "computer" ? { pairing: PAIRING } : {}) });
-      }
-      const nodes: unknown[] = [...NODES, { ...LAPTOP, ...laptop }, DESKTOP];
-      if (added) {
-        looks++;
-        nodes.push(looks > 1 ? { ...added, adoptedAt: NOW, online: true, version: "v10.8.0", os: "Windows 11" } : added);
-      }
-      return json(route, { ok: true, nodes });
-    },
-  );
+  const calls: ComputerCalls = { restored: [], scheduled: [] };
+  addStagedNodes(page, () => [{ ...LAPTOP, ...laptop }, DESKTOP]);
 
   const computerIds = new Set(COMPUTERS.map((c) => c.id));
   await page.route(
-    (url) => /^\/api\/nodes\/[^/]+\/(compose|schedule)$/.test(url.pathname) && computerIds.has(url.pathname.split("/")[3]),
+    (url) => /^\/api\/nodes\/[^/]+\/schedule$/.test(url.pathname) && computerIds.has(url.pathname.split("/")[3]),
     (route) => {
-      const [, , , id, what] = new URL(route.request().url()).pathname.split("/");
-      if (what === "schedule") {
-        calls.scheduled.push({ id, body: route.request().postDataJSON() });
-        return json(route, { ok: true });
-      }
-      return json(route, { ok: true, compose: { MODE: "node", APP_KEY: "9".repeat(64), NODE_HOME: "bvhome1.x", NODE_NAME: "" }, pairing: PAIRING });
+      calls.scheduled.push({ id: new URL(route.request().url()).pathname.split("/")[3], body: route.request().postDataJSON() });
+      return json(route, { ok: true });
     },
   );
 
@@ -185,12 +149,18 @@ export async function stageComputers(page: Page, laptop: Partial<typeof LAPTOP> 
 }
 
 
-/** The situations the tray shows, after the laptop's own. */
-export type DeskSituation = "unpaired" | "battery" | "ok" | "paused";
+/** How the staged laptop runs: before its first start, on its own, joined
+ *  to tower, or joined and planned by tower. */
+export type DeskMode = "first" | "alone" | "member" | "planned";
+
+/** What holds the laptop's backup back, if anything. */
+export type DeskSituation = "battery" | "ok" | "paused";
 
 /** What the staged service received from the tray. */
 export interface DeskCalls {
-  paired: string[];
+  joined: string[];
+  alone: unknown[];
+  opened: number;
   paused: string[];
   restored: { path: string; body: unknown }[];
 }
@@ -210,22 +180,40 @@ const DESK_FILES = [
   return [...dirs, { path: `/C/Users/anna/Documents/${rel}`, type: "file", size: 84_211 }];
 });
 
+const DESK_SETUP = {
+  folders: [
+    ...DESK_FOLDERS.map((f) => ({ name: f.name, path: f.path, picked: true })),
+    { name: "Music", path: "C:\\Users\\anna\\Music", picked: false },
+  ],
+  targets: [
+    { id: "disk-e", kind: "disk", name: "Backup disk (E:)", detail: "E:\\" },
+    { id: "share-nas", kind: "share", name: "NAS", detail: "\\\\nas\\backup" },
+  ],
+  time: "12:30",
+};
+
 /**
  * stageDesk serves the built tray window at /desk.html and answers the node
- * service behind it for the laptop. The situation it starts in is one of
- * DeskSituation; a pairing moves an unpaired laptop to its battery wait.
+ * service behind it for the laptop. It starts in the mode and situation
+ * given; the first start moves the laptop on to alone or member.
  */
-export async function stageDesk(page: Page, situation: DeskSituation): Promise<DeskCalls> {
-  const calls: DeskCalls = { paired: [], paused: [], restored: [] };
+export async function stageDesk(page: Page, mode: DeskMode, situation: DeskSituation = "battery"): Promise<DeskCalls> {
+  const calls: DeskCalls = { joined: [], alone: [], opened: 0, paused: [], restored: [] };
+  let how: DeskMode = mode;
   let now: DeskSituation = situation;
 
   const state = () => {
     const base = { computer: { name: LAPTOP.name, os: LAPTOP.os }, nextAt: NOW + 5 * HOUR, folders: DESK_FOLDERS };
-    if (now === "unpaired") return base;
-    const paired = { ...base, home: { name: "tower", online: true }, lastBackup: { at: NOW - 26 * HOUR, ok: true } };
-    if (now === "battery") return { ...paired, waiting: "battery", nextAt: NOW - 20 * MIN };
-    if (now === "paused") return { ...paired, waiting: "paused", pausedUntil: 0 };
-    return { ...paired, lastBackup: { at: NOW - 2 * HOUR, ok: true } };
+    if (how === "first") return { ...base, nextAt: 0, folders: [] };
+    const running = {
+      ...base,
+      mode: how === "alone" ? "alone" : "member",
+      lastBackup: { at: NOW - 26 * HOUR, ok: true },
+      ...(how === "alone" ? { target: { name: "Backup disk (E:)", online: true } } : { home: { name: "tower", online: true, plans: how === "planned" } }),
+    };
+    if (now === "battery") return { ...running, waiting: "battery", nextAt: NOW - 20 * MIN };
+    if (now === "paused") return { ...running, waiting: "paused", pausedUntil: 0 };
+    return { ...running, lastBackup: { at: NOW - 2 * HOUR, ok: true } };
   };
 
   // The tray's own build: the page, its script and style, its locales and fonts.
@@ -241,15 +229,28 @@ export async function stageDesk(page: Page, situation: DeskSituation): Promise<D
     (url) => url.pathname.startsWith("/api/desk/"),
     (route) => {
       const what = new URL(route.request().url()).pathname.slice("/api/desk/".length);
-      if (what === "pair") {
-        calls.paired.push((route.request().postDataJSON() as { code: string }).code);
-        now = "battery";
+      if (what === "setup") return json(route, DESK_SETUP);
+      if (what === "join") {
+        const phrase = (route.request().postDataJSON() as { phrase: string }).phrase;
+        calls.joined.push(phrase);
+        if (phrase !== PHRASE) return json(route, { ok: false, reason: "checksum" });
+        how = "member";
         return json(route, { ok: true, state: state() });
       }
+      if (what === "alone") {
+        calls.alone.push(route.request().postDataJSON());
+        how = "alone";
+        now = "ok";
+        return json(route, { ok: true, state: state() });
+      }
+      if (what === "open") {
+        calls.opened++;
+        return json(route, { ok: true });
+      }
       if (what === "pause") {
-        const how = (route.request().postDataJSON() as { pause: string }).pause;
-        calls.paused.push(how);
-        now = how === "off" ? "battery" : "paused";
+        const pause = (route.request().postDataJSON() as { pause: string }).pause;
+        calls.paused.push(pause);
+        now = pause === "off" ? "battery" : "paused";
         return json(route, { ok: true, state: state() });
       }
       return json(route, state());

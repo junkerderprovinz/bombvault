@@ -1,9 +1,10 @@
-import { Outlet, useLocation } from "react-router-dom";
+import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { Sidebar } from "../components/Sidebar";
 import { BottomNav } from "../components/mobile/BottomNav";
 import { useEffect, useRef, useState, useCallback } from "react";
 import { getSettings, getAuth, getHealth, type Settings } from "../lib/api";
 import { useIsDesktop } from "../lib/useMediaQuery";
+import { serverOnly, useDesktopApp } from "../lib/usePlatform";
 import { SignInReauthWindow } from "@glimstone/react/SignInReauthWindow";
 import { LoginPage } from "../pages/Login";
 import { useT } from "../lib/i18n";
@@ -46,6 +47,7 @@ export function Layout() {
   // The running release tag, for the release notes in the What's new window.
   const [release, setRelease] = useState<string | null>(null);
   const location = useLocation();
+  const desktopApp = useDesktopApp();
   // The page wrapper remounts per section, so moving between Settings pages
   // keeps the page and its loaded settings.
   const section = location.pathname.split("/")[1];
@@ -272,7 +274,7 @@ export function Layout() {
 
   const page = (
     <InstanceNameContext.Provider value={settings?.instanceName ?? ""}>
-      <Outlet />
+      {desktopApp && serverOnly(location.pathname) ? <Navigate to="/backups" replace /> : <Outlet />}
     </InstanceNameContext.Provider>
   );
 
@@ -369,7 +371,7 @@ export function Layout() {
               to both shells. */}
           {isDesktop ? (
             <>
-              <Sidebar settings={settings} authEnabled={authEnabled && !relayed} />
+              <Sidebar settings={settings} authEnabled={authEnabled && !relayed} desktop={desktopApp} />
               {scroller}
             </>
           ) : (

@@ -29,7 +29,7 @@ import {
   words,
   type Demo,
 } from "./demo";
-import { NODE, stageNodes } from "./nodes";
+import { JOINER, NODE, stageNodes } from "./nodes";
 
 const SHOTS = process.env.DOCS_SHOTS;
 const LANG = process.env.DOCS_LANG ?? "en";
@@ -467,8 +467,16 @@ async function addNode(page: Page): Promise<Locator> {
   await page.goto("/instances");
   await page.getByRole("button", { name: t("nodes.add") }).first().click();
   const win = page.getByRole("dialog", { name: t("nodes.add") });
-  await win.getByRole("textbox", { name: t("nodes.step.name") }).fill("vps-helsinki");
+  await page.getByRole("button", { name: t("nodes.next") }).click();
+  await win.getByRole("button", { name: t("pairing.show") }).click();
   return win;
+}
+
+// joined waits until the server has joined with the phrase and goes on to
+// the plan step.
+async function joined(page: Page, win: Locator) {
+  await expect(win.getByTestId("node-join")).toHaveText(t("nodes.joined").replace("{name}", JOINER.server.name), { timeout: 15_000 });
+  await page.getByRole("button", { name: t("nodes.next") }).click();
 }
 
 picture("nodes/card", DESKTOP, async (page) => {
@@ -478,32 +486,26 @@ picture("nodes/card", DESKTOP, async (page) => {
   return nodeCard(page);
 });
 
-picture("nodes/add-name", DESKTOP, async (page) => {
-  await addNode(page);
+picture("nodes/add-phrase", DESKTOP, async (page) => {
+  const win = await addNode(page);
+  await expect(win.getByTestId("node-phrase").getByRole("list")).toBeVisible();
+});
+
+picture("nodes/add-joined", DESKTOP, async (page) => {
+  const win = await addNode(page);
+  await expect(win.getByTestId("node-join")).toHaveText(t("nodes.joined").replace("{name}", JOINER.server.name), { timeout: 15_000 });
 });
 
 picture("nodes/add-placement", DESKTOP, async (page) => {
-  await addNode(page);
-  await page.getByRole("button", { name: t("nodes.next") }).click();
+  await joined(page, await addNode(page));
   await page.getByLabel(t("nodes.address")).fill("https://backup.tower.example.org");
   await expect(page.getByRole("button", { name: `${t("nodes.startAt")}: 03:00` })).toBeVisible();
 });
 
 picture("nodes/add-keep", DESKTOP, async (page) => {
-  await addNode(page);
-  await page.getByRole("button", { name: t("nodes.next") }).click();
+  await joined(page, await addNode(page));
   await page.getByRole("radio", { name: new RegExp(`^${t("nodes.toNode")}`) }).click();
   await page.getByLabel(t("nodes.nodeAddress")).fill("https://203.0.113.7:8443");
-});
-
-picture("nodes/add-start", DESKTOP, async (page) => {
-  await addNode(page);
-  await page.getByRole("button", { name: t("nodes.next") }).click();
-  await page.getByLabel(t("nodes.address")).fill("https://backup.tower.example.org");
-  await page.getByRole("button", { name: t("nodes.next") }).click();
-  const adoption = page.getByTestId("node-adoption");
-  await expect(adoption).toContainText(t("nodes.placed").replace("{target}", "https://backup.tower.example.org"), { timeout: 15_000 });
-  await scrollTo(adoption, "end");
 });
 
 picture("nodes/schedule", DESKTOP, async (page) => {

@@ -1,13 +1,14 @@
-// A stand-in for the node service, so `npm run dev` can show the tray window
-// in a browser. It answers the tray's requests in place of the service: it
-// pairs with any code that looks whole and shows the laptop waiting on battery.
-// ?state= picks another situation: ok, running, failed, never, battery,
-// metered, paused or unreachable. The pairing, the situation and a pause stay
-// in localStorage, where a preview of home can read them too.
+// A stand-in for the BombVault service, so `npm run dev` can show the tray
+// window in a browser. It answers the tray's requests in place of the service:
+// it joins with any twelve words and shows the laptop waiting on battery.
+// ?mode= picks how the laptop runs: first (the first start), alone, member or
+// planned (a member its server plans). ?state= picks the situation: ok,
+// running, failed, never, battery, metered, paused or unreachable. Both and a
+// pause stay in localStorage, where a preview of the app can read them too.
 import type { FileEntry, Snapshot } from "../lib/api";
 import type { DeskState, PauseFor } from "./api";
 
-const PAIRED = "bv-desk-preview-paired";
+const MODE = "bv-desk-preview-mode";
 const SITUATION = "bv-desk-preview-state";
 const PAUSE = "bv-desk-preview-pause";
 const MIN = 60;
@@ -64,12 +65,21 @@ function storedPause(): { until: number } | null {
   }
 }
 
-function paired(): boolean {
+export type PreviewMode = "first" | "alone" | "member" | "planned";
+
+/** previewMode is how the previewed laptop runs, from ?mode= or as stored. */
+export function previewMode(): PreviewMode {
   try {
-    return localStorage.getItem(PAIRED) === "1";
+    const asked = new URLSearchParams(location.search).get("mode");
+    if (asked) localStorage.setItem(MODE, asked);
+    return (localStorage.getItem(MODE) as PreviewMode | null) ?? "first";
   } catch {
-    return false;
+    return "first";
   }
+}
+
+function setMode(mode: PreviewMode) {
+  localStorage.setItem(MODE, mode);
 }
 
 function snapshots(): Snapshot[] {
@@ -97,6 +107,28 @@ function files(id: string): FileEntry[] {
   return out;
 }
 
+const SETUP = {
+  folders: [
+    { name: "Documents", path: "C:\\Users\\anna\\Documents", picked: true },
+    { name: "Pictures", path: "C:\\Users\\anna\\Pictures", picked: true },
+    { name: "Desktop", path: "C:\\Users\\anna\\Desktop", picked: true },
+    { name: "Music", path: "C:\\Users\\anna\\Music", picked: false },
+    { name: "Videos", path: "C:\\Users\\anna\\Videos", picked: false },
+  ],
+  targets: [
+    { id: "disk-e", kind: "disk", name: "Backup-Platte (E:)", detail: "E:\\ · 1,8 TB frei" },
+    { id: "share-nas", kind: "share", name: "NAS im Netzwerk", detail: "\\\\nas\\backup" },
+  ],
+  time: "12:30",
+};
+
+/** openApp shows the app's main window, which in a browser is the app in
+ *  its desktop look in a tab of its own. */
+function openApp() {
+  localStorage.setItem("bv-preview-view", "desktop");
+  window.open("/backups", "bombvault-app");
+}
+
 export function installPreview() {
   const now = () => Math.floor(Date.now() / 1000);
   const which = situation();
@@ -104,15 +136,20 @@ export function installPreview() {
 
   function state(): DeskState {
     const at = now();
-    const base: DeskState = {
-      computer: { name: "Arbeitslaptop", os: "Windows 11" },
+    const mode = previewMode();
+    const computer = { name: "Arbeitslaptop", os: "Windows 11" };
+    if (mode === "first") return { computer, nextAt: 0, folders: [] };
+    const reach = which !== "unreachable";
+    const s: DeskState = {
+      computer,
+      mode: mode === "alone" ? "alone" : "member",
       nextAt: at + 5 * HOUR,
       folders: FOLDERS.map(({ id, name, path }, i) => ({ id, name, path, lastBackup: which === "never" ? 0 : at - 26 * HOUR - i * 40 })),
+      lastBackup: which === "never" ? undefined : { at: at - 26 * HOUR, ok: which !== "failed" },
     };
-    if (!paired()) return base;
-    const home = { name: "tower", online: which !== "unreachable" };
-    const last = { at: at - 26 * HOUR, ok: which !== "failed" };
-    const s: DeskState = { ...base, home, lastBackup: which === "never" ? undefined : last };
+    if (mode === "alone") s.target = { name: "Backup-Platte (E:)", online: reach };
+    else s.home = { name: "tower", online: reach, plans: mode === "planned" };
+    if (mode === "member") s.target = { name: "Backup-Platte (E:)", online: reach };
     if (pause) return { ...s, waiting: "paused", pausedUntil: pause.until };
     if (which === "ok") return { ...s, lastBackup: { at: at - 2 * HOUR, ok: true }, folders: s.folders.map((f) => ({ ...f, lastBackup: at - 2 * HOUR })) };
     if (which === "running") return { ...s, running: { startedAt: at - 4 * MIN, done: 0.42 } };
@@ -123,6 +160,8 @@ export function installPreview() {
   const answer = (body: unknown, status = 200) =>
     Promise.resolve(new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } }));
 
+  const later = (reply: () => Promise<Response>) => new Promise<Response>((resolve) => window.setTimeout(() => resolve(reply()), 900));
+
   const real = window.fetch.bind(window);
   window.fetch = (input: RequestInfo | URL, init?: RequestInit) => {
     const url = new URL(typeof input === "string" || input instanceof URL ? input : input.url, location.href);
@@ -131,15 +170,18 @@ export function installPreview() {
     const body = () => JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>;
 
     if (path === "/api/desk/state") return answer(state());
-    if (path === "/api/desk/pair") {
-      const code = String(body().code ?? "");
-      if (code.includes("used")) return answer({ ok: false, code: "pair-code-used" });
-      return new Promise<Response>((resolve) =>
-        window.setTimeout(() => {
-          localStorage.setItem(PAIRED, "1");
-          resolve(answer({ ok: true, state: state() }));
-        }, 900),
-      );
+    if (path === "/api/desk/setup") return answer(SETUP);
+    if (path === "/api/desk/alone") {
+      setMode("alone");
+      return later(() => answer({ ok: true, state: state() }));
+    }
+    if (path === "/api/desk/join") {
+      setMode("member");
+      return later(() => answer({ ok: true, state: state() }));
+    }
+    if (path === "/api/desk/open") {
+      openApp();
+      return answer({ ok: true });
     }
     if (path === "/api/desk/pause") {
       const how = body().pause as PauseFor;

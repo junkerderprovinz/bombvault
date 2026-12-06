@@ -67,6 +67,16 @@ export const SETTINGS_PAGES: SettingsPageDef[] = [
   { id: "info", label: "activityLog.glyphInfo", icon: <IconInfo />, group: "about" },
 ];
 
+// The pages the desktop app leaves out: host snapshots, pairing, which its
+// Instances page holds, the connections to other programs and apps, and the
+// settings of a server's instances.
+const NOT_ON_DESKTOP = new Set<SettingsPageId>(["snapshots", "pairing", "integrations", "apps", "instances"]);
+
+/** shownPages are the pages Settings offers, all of them on a server. */
+export function shownPages<P extends { id: SettingsPageId }>(pages: readonly P[], desktop: boolean): P[] {
+  return desktop ? pages.filter((p) => !NOT_ON_DESKTOP.has(p.id)) : [...pages];
+}
+
 export const GROUP_TITLE: Record<TileGroup, TranslationKey> = {
   app: "settings.group.app",
   backup: "settings.group.backup",

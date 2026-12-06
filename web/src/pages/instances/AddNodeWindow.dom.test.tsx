@@ -1,16 +1,29 @@
 // @vitest-environment jsdom
-// Adding a node: the name makes its APP_KEY, the placement step refuses plain
-// http to a public address in place, the last step shows the compose file of a
-// server or the pairing code of a computer and waits for the node, and once it
-// answers the node is told where its backups go.
+// Adding a node: the window shows this server's twelve words after a sign-in,
+// waits until an instance of the chosen kind has joined with them, and then
+// lets this server plan it: its start time, where its backups go, and the
+// placement sent once Done is pressed.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { I18nProvider, en } from "../../lib/i18n";
 import { ToastProvider } from "../../lib/toast";
-import type { NodePlacement, NodeView, ReceiverServer, ReceiverServerInput } from "../../lib/api";
+import type { GroupState, NodeKind, NodePlacement, NodeView, ReceiverServer, ReceiverServerInput } from "../../lib/api";
 
-const NODE: NodeView = { id: "n1", name: "vps-falkenstein", createdAt: 1, adoptedAt: 0, online: false, containersCadence: "daily 02:30", filesCadence: "daily 02:30", failures: 0, anomalies: 0 };
-const COMPOSE = { MODE: "node", APP_KEY: "a".repeat(64), NODE_HOME: "bvhome1.xyz", NODE_NAME: "vps-falkenstein" };
+const PHRASE = "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about";
+const GROUP = { ok: true, active: true, passwordSet: true, fortress: false, members: [], away: [] } as unknown as GroupState;
+const SERVER: NodeView = {
+  id: "n1",
+  name: "vps-falkenstein",
+  createdAt: 1,
+  adoptedAt: 2,
+  online: true,
+  planned: false,
+  containersCadence: "daily 02:30",
+  filesCadence: "daily 02:30",
+  failures: 0,
+  anomalies: 0,
+};
+const COMPUTER: NodeView = { ...SERVER, id: "c1", name: "Arbeitslaptop", kind: "computer", filesCadence: "daily 12:30" };
 
 const RECEIVER = { url: "http://192.168.1.20:8000", nodeUrl: "", nodeCa: false } as ReceiverServer;
 const SET_UP: ReceiverServer = {
@@ -31,21 +44,25 @@ const SET_UP: ReceiverServer = {
   nodeCa: false,
 };
 let receiver: ReceiverServer | null = RECEIVER;
+let group: GroupState = GROUP;
+let nodes: NodeView[] = [];
 const setUps: ReceiverServerInput[] = [];
-const added: string[] = [];
-const kinds: string[] = [];
-const PAIRING = "bvnode1.eyJob21lIjoidG93ZXIifQ";
+const shown: (NodeKind | undefined)[] = [];
 const addresses: string[] = [];
+const planned: [string, boolean][] = [];
 const placed: [string, NodePlacement][] = [];
 const scheduled: [string, unknown][] = [];
-let refusal: { ok: false; code: string } | null = null;
 let placeRefusal: Record<string, unknown> | null = null;
-let adoptedAt = 0;
 
 vi.mock("../../lib/api", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../../lib/api")>();
   return {
     ...actual,
+    getGroup: () => Promise.resolve(group),
+    showPhrase: (forKind?: NodeKind) => {
+      shown.push(forKind);
+      return Promise.resolve({ ok: true, phrase: PHRASE });
+    },
     getReceiverServer: () => Promise.resolve({ ok: true, server: receiver }),
     setUpReceiverServer: (input: ReceiverServerInput) => {
       setUps.push(input);
@@ -54,16 +71,14 @@ vi.mock("../../lib/api", async (importOriginal) => {
     },
     listDestinations: () => Promise.resolve({ ok: true, destinations: [] }),
     getCloudCredSets: () => Promise.resolve({ ok: true, sets: [] }),
-    addNode: (name: string, kind = "server") => {
-      added.push(name);
-      kinds.push(kind);
-      const pairing = kind === "computer" ? { pairing: PAIRING } : {};
-      return Promise.resolve(refusal ?? { ok: true, node: { ...NODE, name, kind }, compose: COMPOSE, ...pairing });
-    },
-    listNodes: () => Promise.resolve({ ok: true, nodes: [{ ...NODE, adoptedAt }] }),
+    listNodes: () => Promise.resolve({ ok: true, nodes }),
     setReceiverNodeAddress: (url: string) => {
       addresses.push(url);
       return Promise.resolve({ ok: true, nodeUrl: url });
+    },
+    setNodePlanned: (id: string, on: boolean) => {
+      planned.push([id, on]);
+      return Promise.resolve({ ok: true });
     },
     setNodeSchedule: (id: string, schedule: unknown) => {
       scheduled.push([id, schedule]);
@@ -78,7 +93,10 @@ vi.mock("../../lib/api", async (importOriginal) => {
 
 const { ADOPT_POLL_MS, AddNodeWindow } = await import("./AddNodeWindow");
 
-const next = () => screen.getByRole("button", { name: en["nodes.next"] }) as HTMLButtonElement;
+const button = (name: string) => screen.getByRole("button", { name }) as HTMLButtonElement;
+const next = () => button(en["nodes.next"]);
+const done = () => button(en["common.done"]);
+let closed = 0;
 
 /** Opens the window and takes its first step with the kind given. */
 async function renderWindow(kind: "nodes.kindServer" | "nodes.kindComputer" = "nodes.kindServer") {
@@ -86,7 +104,7 @@ async function renderWindow(kind: "nodes.kindServer" | "nodes.kindComputer" = "n
     render(
       <I18nProvider>
         <ToastProvider>
-          <AddNodeWindow onClose={() => undefined} onChanged={() => undefined} />
+          <AddNodeWindow onClose={() => closed++} onChanged={() => undefined} />
         </ToastProvider>
       </I18nProvider>,
     );
@@ -97,6 +115,23 @@ async function renderWindow(kind: "nodes.kindServer" | "nodes.kindComputer" = "n
   });
 }
 
+/** Lets the instance join and moves on to the plan step. */
+async function join(node: NodeView) {
+  nodes = [node];
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(ADOPT_POLL_MS);
+  });
+  await act(async () => {
+    fireEvent.click(next());
+  });
+}
+
+async function finish() {
+  await act(async () => {
+    fireEvent.click(done());
+  });
+}
+
 beforeEach(() => {
   vi.useFakeTimers({ shouldAdvanceTime: true });
 });
@@ -104,66 +139,106 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
-  added.length = 0;
-  kinds.length = 0;
+  group = GROUP;
+  nodes = [];
+  shown.length = 0;
   addresses.length = 0;
+  planned.length = 0;
   placed.length = 0;
   scheduled.length = 0;
-  refusal = null;
   placeRefusal = null;
-  adoptedAt = 0;
   receiver = RECEIVER;
   setUps.length = 0;
+  closed = 0;
 });
 
 describe("AddNodeWindow", () => {
-  it("adds a node with its start time, places it on the receiver once it answers, and ticks green", async () => {
+  it("shows the phrase on request, waits for the server to join and plans it with its start time", async () => {
     await renderWindow();
-    expect(next().disabled).toBe(true);
-    fireEvent.change(screen.getByLabelText(en["nodes.step.name"]), { target: { value: " vps-falkenstein " } });
+    expect(screen.getByText(en["nodes.joinServer"])).toBeTruthy();
+    expect(screen.queryByText(/APP_KEY|NODE_HOME/)).toBeNull();
     await act(async () => {
-      fireEvent.click(next());
+      fireEvent.click(button(en["pairing.show"]));
     });
-    expect(added).toEqual(["vps-falkenstein"]);
+    expect(shown).toEqual(["server"]);
+    expect(screen.getByTestId("node-phrase").textContent).toContain("about");
+    expect(screen.getByTestId("node-join").textContent).toBe(en["nodes.waitingForServer"]);
+    expect(next().disabled).toBe(true);
+
+    nodes = [{ ...COMPUTER }];
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(ADOPT_POLL_MS);
+    });
+    expect(next().disabled).toBe(true);
+    await join(SERVER);
 
     const address = screen.getByLabelText(en["nodes.address"]);
     fireEvent.change(address, { target: { value: "http://backup.example.org:8000" } });
     expect(screen.getByRole("alert").textContent).toBe(en["nodes.addressPlain"]);
-    expect(next().disabled).toBe(true);
-
+    expect(done().disabled).toBe(true);
     fireEvent.change(address, { target: { value: "https://backup.example.org" } });
     expect(screen.queryByRole("alert")).toBeNull();
-    const startAt = screen.getByRole("button", { name: `${en["nodes.startAt"]}: 02:30` });
-    fireEvent.click(startAt);
+
+    fireEvent.click(button(`${en["nodes.startAt"]}: 02:30`));
     fireEvent.click(within(screen.getByRole("listbox", { name: en["timePicker.hour"] })).getByRole("option", { name: "04" }));
-    await act(async () => {
-      fireEvent.click(next());
-    });
-    expect(addresses).toEqual(["https://backup.example.org"]);
+    await finish();
+    expect(planned).toEqual([["n1", true]]);
     expect(scheduled).toEqual([["n1", { containers: "daily 04:30", files: "daily 04:30" }]]);
+    expect(addresses).toEqual(["https://backup.example.org"]);
+    expect(placed).toEqual([["n1", { kind: "receiver" }]]);
+    expect(closed).toBe(1);
+  });
 
-    expect(screen.getByTestId("node-compose").textContent).toContain(`APP_KEY: "${COMPOSE.APP_KEY}"`);
-    expect(screen.getByTestId("node-adoption").textContent).toContain(en["nodes.waitingFor"].replace("{name}", "vps-falkenstein"));
-    expect(placed).toEqual([]);
-
-    adoptedAt = 2;
+  it("names the joined server and lets it keep planning itself", async () => {
+    await renderWindow();
+    nodes = [SERVER];
     await act(async () => {
       await vi.advanceTimersByTimeAsync(ADOPT_POLL_MS);
     });
-    const status = screen.getByTestId("node-adoption").textContent;
-    expect(status).toContain(en["nodes.online"].replace("{name}", "vps-falkenstein"));
-    expect(status).toContain(en["nodes.placed"].replace("{target}", "https://backup.example.org"));
-    expect(placed).toEqual([["n1", { kind: "receiver" }]]);
-  });
-
-  it("adds a computer with a pairing code, its folders alone on the schedule and no way to keep backups on it", async () => {
-    await renderWindow("nodes.kindComputer");
-    expect(screen.getByText(en["nodes.computerNameIntro"])).toBeTruthy();
-    fireEvent.change(screen.getByLabelText(en["nodes.step.name"]), { target: { value: "Arbeitslaptop" } });
+    expect(screen.getByTestId("node-join").textContent).toBe(en["nodes.joined"].replace("{name}", "vps-falkenstein"));
     await act(async () => {
       fireEvent.click(next());
     });
-    expect(kinds).toEqual(["computer"]);
+    fireEvent.click(screen.getByRole("switch", { name: en["nodes.planHere"] }));
+    expect(screen.getByText(en["nodes.planOffNote"].replace("{name}", "vps-falkenstein"))).toBeTruthy();
+    expect(screen.queryByLabelText(en["nodes.address"])).toBeNull();
+    await finish();
+    expect(planned).toEqual([]);
+    expect(placed).toEqual([]);
+    expect(closed).toBe(1);
+  });
+
+  it("asks for a sign-in password before it shows any words", async () => {
+    group = { ...GROUP, passwordSet: false };
+    await renderWindow();
+    expect(screen.getByText(en["nodes.phraseNeedsPassword"])).toBeTruthy();
+    expect(screen.queryByRole("button", { name: en["pairing.show"] })).toBeNull();
+  });
+
+  it("makes the phrase here when this server is in no group yet", async () => {
+    group = { ...GROUP, active: false };
+    await renderWindow();
+    expect(screen.getByText(en["nodes.phraseNone"])).toBeTruthy();
+    expect(button(en["pairing.create"])).toBeTruthy();
+  });
+
+  it("adds a computer with the desktop app, its folders alone on the schedule and no way to keep backups on it", async () => {
+    await renderWindow("nodes.kindComputer");
+    expect(screen.getByText(en["nodes.joinComputer"])).toBeTruthy();
+    expect(button(en["nodes.downloadWindows"])).toBeTruthy();
+    expect(button(en["nodes.downloadLinux"])).toBeTruthy();
+    await act(async () => {
+      fireEvent.click(button(en["pairing.show"]));
+    });
+    expect(shown).toEqual(["computer"]);
+    expect(screen.getByTestId("node-join").textContent).toBe(en["nodes.waitingForComputer"]);
+
+    nodes = [SERVER];
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(ADOPT_POLL_MS);
+    });
+    expect(next().disabled).toBe(true);
+    await join(COMPUTER);
     expect(screen.queryByRole("radio", { name: new RegExp(`^${en["nodes.toNode"]}`) })).toBeNull();
 
     const address = screen.getByLabelText(en["nodes.address"]);
@@ -172,29 +247,20 @@ describe("AddNodeWindow", () => {
     fireEvent.change(address, { target: { value: "https://backup.example.org" } });
     expect(screen.queryByTestId("node-away-warning")).toBeNull();
 
-    await act(async () => {
-      fireEvent.click(next());
-    });
-    expect(scheduled).toEqual([["n1", { files: "daily 02:30" }]]);
-    expect(screen.getByTestId("node-pairing").textContent).toContain(PAIRING);
-    expect(screen.queryByTestId("node-compose")).toBeNull();
-    expect(screen.getByRole("button", { name: en["nodes.downloadWindows"] })).toBeTruthy();
-    expect(screen.getByRole("button", { name: en["nodes.downloadLinux"] })).toBeTruthy();
-    expect(screen.getByTestId("node-adoption").textContent).toContain(en["nodes.waitingForPair"].replace("{name}", "Arbeitslaptop"));
+    await finish();
+    expect(planned).toEqual([["c1", true]]);
+    expect(scheduled).toEqual([["c1", { files: "daily 12:30" }]]);
   });
 
-  it("sets up the receiving server from the placement step and goes on placing the node there", async () => {
+  it("sets up the receiving server from the plan step and goes on placing the node there", async () => {
     receiver = null;
     await renderWindow();
-    fireEvent.change(screen.getByLabelText(en["nodes.step.name"]), { target: { value: "vps" } });
-    await act(async () => {
-      fireEvent.click(next());
-    });
+    await join(SERVER);
     fireEvent.click(screen.getByRole("radio", { name: new RegExp(`^${en["nodes.toReceiver"]}`) }));
     expect(screen.getByText(en["nodes.noReceiver"])).toBeTruthy();
 
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: en["receiver.server.setUp"] }));
+      fireEvent.click(button(en["receiver.server.setUp"]));
     });
     const form = screen.getByRole("dialog", { name: en["receiver.server.setUp"] });
     expect(within(form).getByText(en["nodes.receiverLead"])).toBeTruthy();
@@ -211,15 +277,12 @@ describe("AddNodeWindow", () => {
     expect(screen.queryByRole("dialog", { name: en["receiver.server.title"] })).toBeNull();
     expect(screen.queryByText(en["nodes.noReceiver"])).toBeNull();
     fireEvent.change(screen.getByLabelText(en["nodes.address"]), { target: { value: "https://backup.example.org" } });
-    expect(next().disabled).toBe(false);
+    expect(done().disabled).toBe(false);
   });
 
   it("pictures each placement and sets only the one that is taken in motion", async () => {
     await renderWindow();
-    fireEvent.change(screen.getByLabelText(en["nodes.step.name"]), { target: { value: "vps" } });
-    await act(async () => {
-      fireEvent.click(next());
-    });
+    await join(SERVER);
     const moving = () => [...document.querySelectorAll(".glim-place-on")].map((p) => p.getAttribute("data-placement-picture"));
     for (const kind of ["receiver", "location", "node"]) {
       expect(document.querySelector(`[role="radio"] [data-placement-picture="${kind}"] svg[aria-hidden="true"]`)).toBeTruthy();
@@ -231,10 +294,7 @@ describe("AddNodeWindow", () => {
 
   it("keeps the address and the certificate apart by room alone, with no line between", async () => {
     await renderWindow();
-    fireEvent.change(screen.getByLabelText(en["nodes.step.name"]), { target: { value: "vps" } });
-    await act(async () => {
-      fireEvent.click(next());
-    });
+    await join(SERVER);
     const row = (label: string) => screen.getByLabelText(label).closest(".glim-form-row")!;
     const address = row(en["nodes.address"]);
     expect(address.parentElement).toBe(row(en["nodes.certificate"]).parentElement);
@@ -243,73 +303,44 @@ describe("AddNodeWindow", () => {
 
   it("lets a node keep its own backups at the address this instance fetches them from", async () => {
     await renderWindow();
-    fireEvent.change(screen.getByLabelText(en["nodes.step.name"]), { target: { value: "vps" } });
-    await act(async () => {
-      fireEvent.click(next());
-    });
+    await join(SERVER);
     fireEvent.click(screen.getByRole("radio", { name: new RegExp(`^${en["nodes.toNode"]}`) }));
     expect(screen.getByText(en["nodes.portNote"])).toBeTruthy();
-    expect(next().disabled).toBe(true);
+    expect(done().disabled).toBe(true);
 
     const address = screen.getByLabelText(en["nodes.nodeAddress"]);
     fireEvent.change(address, { target: { value: "http://203.0.113.7:8000" } });
     expect(screen.getByRole("alert").textContent).toBe(en["nodes.fetchPlain"]);
-    expect(next().disabled).toBe(true);
+    expect(done().disabled).toBe(true);
     fireEvent.change(address, { target: { value: "https://203.0.113.7:8443/backups" } });
     expect(screen.getByRole("alert").textContent).toBe(en["nodes.addressForm"]);
     fireEvent.change(address, { target: { value: "https://203.0.113.7:8443" } });
     expect(screen.queryByRole("alert")).toBeNull();
-    await act(async () => {
-      fireEvent.click(next());
-    });
+    await finish();
     expect(addresses).toEqual([]);
-    expect(screen.getByTestId("node-adoption").textContent).toContain(en["nodes.placementLaterOnNode"].replace("{target}", "https://203.0.113.7:8443"));
-
-    adoptedAt = 2;
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(ADOPT_POLL_MS);
-    });
-    expect(screen.getByTestId("node-adoption").textContent).toContain(en["nodes.placedOnNode"].replace("{target}", "https://203.0.113.7:8443"));
     expect(placed).toEqual([["n1", { kind: "node", address: "https://203.0.113.7:8443" }]]);
   });
 
   it("says which port to open when this instance cannot reach the node's rest-server", async () => {
     placeRefusal = { ok: false, code: "node-rest-unreachable", error: "dial tcp: i/o timeout", address: "https://203.0.113.7:8000", port: "8000", seconds: 30 };
     await renderWindow();
-    fireEvent.change(screen.getByLabelText(en["nodes.step.name"]), { target: { value: "vps" } });
-    await act(async () => {
-      fireEvent.click(next());
-    });
+    await join(SERVER);
     fireEvent.click(screen.getByRole("radio", { name: new RegExp(`^${en["nodes.toNode"]}`) }));
     fireEvent.change(screen.getByLabelText(en["nodes.nodeAddress"]), { target: { value: "https://203.0.113.7:8000" } });
-    await act(async () => {
-      fireEvent.click(next());
-    });
-    adoptedAt = 2;
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(ADOPT_POLL_MS);
-    });
-    expect(screen.getByTestId("node-adoption").textContent).toContain(
+    await finish();
+    expect(screen.getByRole("alert").textContent).toBe(
       en["nodes.restUnreachable"].replace("{address}", "https://203.0.113.7:8000").replace("{seconds}", "30").replace("{port}", "8000"),
     );
+    expect(closed).toBe(0);
   });
 
   it("says the node is still downloading its rest-server when that holds the placement up", async () => {
     placeRefusal = { ok: false, code: "node-rest-pulling", error: "the node is still downloading the rest-server image" };
     await renderWindow();
-    fireEvent.change(screen.getByLabelText(en["nodes.step.name"]), { target: { value: "vps" } });
-    await act(async () => {
-      fireEvent.click(next());
-    });
+    await join(SERVER);
     fireEvent.click(screen.getByRole("radio", { name: new RegExp(`^${en["nodes.toNode"]}`) }));
     fireEvent.change(screen.getByLabelText(en["nodes.nodeAddress"]), { target: { value: "https://203.0.113.7:8000" } });
-    await act(async () => {
-      fireEvent.click(next());
-    });
-    adoptedAt = 2;
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(ADOPT_POLL_MS);
-    });
-    expect(screen.getByTestId("node-adoption").textContent).toContain(en["nodes.restPulling"]);
+    await finish();
+    expect(screen.getByRole("alert").textContent).toBe(en["nodes.restPulling"]);
   });
 });

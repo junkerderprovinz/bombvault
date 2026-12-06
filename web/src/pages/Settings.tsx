@@ -16,6 +16,7 @@ import {
   groupTiles,
   isSettingsPage,
   orderPages,
+  shownPages,
   readLastPage,
   redirectFor,
   useSettingsOrder,
@@ -25,6 +26,7 @@ import {
 } from "./settings/settingsPages";
 import { SettingsStoreContext, useSettingsStore } from "./settings/settingsStore";
 import { PAGE_COMPONENTS } from "./settings/pages";
+import { useDesktopApp } from "../lib/usePlatform";
 
 /** How long a jump waits for a card that appears after the page, before it
  *  says the card is not on screen. */
@@ -47,9 +49,11 @@ export function SettingsPage() {
   const { hash } = location;
   const redirect = redirectFor(param, hash);
   const [layout] = useLayout();
-  const order = orderPages(useSettingsOrder());
+  const desktop = useDesktopApp();
+  const all = shownPages(SETTINGS_PAGES, desktop);
+  const order = shownPages(orderPages(useSettingsOrder()), desktop);
   // With cards the tiles stand in the person's order, without them the list keeps the app's.
-  const pages = layout === "flat" ? SETTINGS_PAGES : order;
+  const pages = layout === "flat" ? all : order;
   const column = useRef<HTMLDivElement>(null);
   // A page slides in from the side its tile sits on.
   const shownPage = useRef(page);
@@ -73,9 +77,11 @@ export function SettingsPage() {
   // child's on the first mount.
   useEffect(() => {
     if (page === null && !redirect && column.current?.getClientRects().length) {
-      navigate(`/settings/${readLastPage()}`, { replace: true });
+      const last = readLastPage();
+      const offered = shownPages(SETTINGS_PAGES, desktop);
+      navigate(`/settings/${offered.some((p) => p.id === last) ? last : offered[0].id}`, { replace: true });
     }
-  }, [page, redirect, navigate]);
+  }, [page, redirect, navigate, desktop]);
 
   // A hash such as /settings/integrity#anomalies names a card below the fold,
   // or a field that should take the cursor, and a search result names a card
@@ -133,6 +139,7 @@ export function SettingsPage() {
   // waited for them would fire after a tap that already left Settings, and
   // replace the page that tap opened.
   if (redirect) return <Navigate to={`/settings/${redirect}`} replace />;
+  if (page && !all.some((p) => p.id === page)) return <Navigate to="/settings" replace />;
 
   const Page = page && PAGE_COMPONENTS[page];
 
@@ -141,7 +148,7 @@ export function SettingsPage() {
       <PageTitle>{t("settings.title")}</PageTitle>
       <SettingsNav
         data-new="settings-tiles"
-        groups={groupTiles(SETTINGS_PAGES).map(({ group, pages: rows }) => ({
+        groups={groupTiles(all).map(({ group, pages: rows }) => ({
           title: t(GROUP_TITLE[group]),
           items: rows.map((p) => ({ id: p.id, label: t(p.label), glyph: p.icon, href: withinBase(`/settings/${p.id}`) })),
         }))}

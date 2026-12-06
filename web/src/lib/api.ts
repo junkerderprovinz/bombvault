@@ -6783,6 +6783,9 @@ export interface NodeView {
   /** Why a computer holds back a backup that is due, absent while nothing
    *  stops it. */
   waiting?: NodeWaiting;
+  /** False for an instance that joined with the phrase and still plans its
+   *  own backups. This instance plans it once someone here allows it. */
+  planned?: boolean;
 }
 
 export type NodeKind = "server" | "computer";
@@ -6796,14 +6799,6 @@ export type NodePlaceKind = "receiver" | "location" | "node";
 
 /** The sections of a node, each with its own schedule. */
 export type NodeSection = "containers" | "files";
-
-/** The values of a node's compose file. Only home can make them again. */
-export interface NodeCompose {
-  MODE: string;
-  APP_KEY: string;
-  NODE_HOME: string;
-  NODE_NAME: string;
-}
 
 /** Whether the node reached the repository of one section where it was sent. */
 export interface NodeReach {
@@ -6821,19 +6816,10 @@ export function listNodes(): Promise<OkEnvelope & { nodes?: NodeView[] }> {
   return fetchJSON("/api/nodes");
 }
 
-/** Makes a node's APP_KEY, which comes back with the compose values this once,
- *  and for a computer with the pairing code its tray takes. */
-export function addNode(
-  name: string,
-  kind: NodeKind = "server",
-): Promise<OkEnvelope & { code?: SecretsRefusal; node?: NodeView; compose?: NodeCompose; pairing?: string }> {
-  return fetchKeyJSON("/api/nodes", { method: "POST", body: JSON.stringify({ name, kind }) });
-}
-
-/** The compose values of a node again, to set it up on another server, and
- *  for a computer a fresh pairing code. */
-export function nodeCompose(id: string): Promise<OkEnvelope & { code?: SecretsRefusal; compose?: NodeCompose; pairing?: string }> {
-  return fetchKeyJSON(`/api/nodes/${encodeURIComponent(id)}/compose`, { method: "POST" });
+/** Lets this instance plan the backups of an instance that joined with the
+ *  phrase, or hands them back to the instance itself. */
+export function setNodePlanned(id: string, planned: boolean): Promise<OkEnvelope> {
+  return fetchJSON(`/api/nodes/${encodeURIComponent(id)}/planned`, { method: "PUT", body: JSON.stringify({ planned }) });
 }
 
 /** Lets a node go. told is false while it is away; it hears once it is back. */
@@ -7105,6 +7091,8 @@ export interface GroupMember {
   address: string;
   /** "android" for the app; absent for an instance. */
   kind?: string;
+  /** The system it runs on as it names itself, such as "Unraid 7.2". */
+  os?: string;
 }
 
 /** A device that asked to join the group, or an instance this one waits
@@ -7193,6 +7181,9 @@ export interface GroupState extends OkEnvelope {
   behind?: LeftBehindMember[];
   /** This instance's key as another one shows it while it waits there. */
   fingerprint?: string;
+  /** The member that plans this instance's backups, absent while it plans
+   *  its own. */
+  plannedBy?: string;
   /** The devices that hold the phrase but still run an older version, which
    *  no member reaches until they are updated. */
   older?: string[];
@@ -7232,9 +7223,10 @@ export function createPhrase(): Promise<OkEnvelope & { phrase?: string; group?: 
   return fetchJSON("/api/group/phrase", { method: "POST" });
 }
 
-/** POST /api/group/phrase/show - the phrase again, after a fresh sign-in. */
-export function showPhrase(): Promise<OkEnvelope & { phrase?: string }> {
-  return fetchJSON("/api/group/phrase/show", { method: "POST", body: "{}" });
+/** POST /api/group/phrase/show - the phrase again, after a fresh sign-in.
+ *  forKind names the kind of instance it is shown to add, for the log. */
+export function showPhrase(forKind?: NodeKind): Promise<OkEnvelope & { phrase?: string }> {
+  return fetchJSON("/api/group/phrase/show", { method: "POST", body: JSON.stringify(forKind ? { for: forKind } : {}) });
 }
 
 /** POST /api/group/join - join the group a phrase belongs to. */
@@ -7335,8 +7327,8 @@ export function joinFortress(phrase: string): Promise<FortressState & PhraseRefu
 }
 
 /** POST /api/fortress/phrase/show - the phrase again, after a fresh sign-in. */
-export function showFortressPhrase(): Promise<OkEnvelope & { phrase?: string }> {
-  return fetchJSON("/api/fortress/phrase/show", { method: "POST", body: "{}" });
+export function showFortressPhrase(forKind?: NodeKind): Promise<OkEnvelope & { phrase?: string }> {
+  return fetchJSON("/api/fortress/phrase/show", { method: "POST", body: JSON.stringify(forKind ? { for: forKind } : {}) });
 }
 
 /** POST /api/fortress/phrase - a new phrase, after a fresh sign-in, and the

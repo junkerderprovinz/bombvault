@@ -65,7 +65,7 @@ export function words(lang: string): (key: string) => string {
 // Entries
 
 export const FILES_DOCS = "d0c5d0c5d0c5d0c5d0c5d0c5d0c5d0c5";
-const FILES_PHOTOS = "9407059407059407059407059407a0b1";
+export const FILES_PHOTOS = "9407059407059407059407059407a0b1";
 export const ZFS_APPDATA = "2fa5a0d2fa5a0d2fa5a0d2fa5a0d2fa5";
 const VM_NAME = "homeassistant";
 
@@ -361,6 +361,28 @@ const NAS = {
 
 const LOCATIONS = [LOCAL, B2, NAS];
 
+/** The places a computer of the desktop app backs its folders up to: a disk
+ *  plugged into it, a share on the NAS, and Backblaze B2. */
+export const DESKTOP_LOCATIONS = [
+  {
+    ...LOCAL,
+    id: "path:e0b4c1d2a3f49586",
+    name: "Backup disk (E:)",
+    where: "E:/BombVault",
+    sections: [section({ domain: "files", use: "home", where: "E:/BombVault/files", lastCopy: { at: NOW - 2 * HOUR, ok: true } })],
+    capacity: { at: NOW, usedBytes: 0.2 * TB, freeBytes: 1.8 * TB, totalBytes: 2 * TB, source: "statfs", storedBytes: 64 * GB, growthBytesPerWeek: 1.2 * GB, weeksToFull: 1500 },
+  },
+  {
+    ...NAS,
+    id: "target:t-nas-files",
+    name: "NAS",
+    where: "smb://nas/backup/arbeitslaptop",
+    backend: "smb",
+    sections: [section({ domain: "files", targetId: "t-nas-files", where: "smb://nas/backup/arbeitslaptop", lastCopy: { at: NOW - 2 * HOUR, ok: true } })],
+  },
+  { ...B2, sections: [section({ domain: "files", targetId: "t-b2-files", where: `${B2_BUCKET}/arbeitslaptop`, immutable: true, lastCopy: { at: NOW - 3 * HOUR, ok: true } })] },
+];
+
 /** The storage locations after a rebuild, where the folder sets found backups
  *  of their own at B2 and their copies wait for the decision. */
 export const AWAITING_DECISION = [
@@ -626,6 +648,9 @@ function domainState(over: Json) {
     ...over,
   };
 }
+
+/** The one section of the desktop app, its folders. */
+export const DESKTOP_DOMAINS = [domainState({ domain: "files", schedule: "daily 12:30", lastSuccess: NOW - 2 * HOUR, lastStartTest: undefined })];
 
 const DOMAINS = [
   domainState({}),
@@ -920,7 +945,7 @@ const NOTIFY = {
 
 const GROUP_ID = { nas: "m-offsite-nas", office: "m-office", lab: "m-lab" };
 
-const GROUP = {
+export const GROUP = {
   ok: true,
   active: true,
   instanceId: "self",

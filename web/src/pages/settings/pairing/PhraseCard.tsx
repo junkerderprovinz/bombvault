@@ -468,7 +468,7 @@ export function PhraseCard({
 
 /** Choice is one of two ways forward, as a tile large enough to say what
  *  happens after it. */
-function Choice({
+export function Choice({
   glyph,
   title,
   sub,

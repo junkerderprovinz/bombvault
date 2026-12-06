@@ -1,6 +1,6 @@
-// The tray window of a computer that runs the node service. Until the computer
-// is paired it shows nothing but the pairing card; after that, how its backups
-// stand and a way to bring files back.
+// The tray window of a computer that runs BombVault. On the first start it
+// asks whether the computer backs up on its own or joins a server; after
+// that, how its backups stand and a way to bring files back.
 import { useCallback, useEffect, useState } from "react";
 
 import { Badge } from "../components/Badge";
@@ -8,7 +8,8 @@ import { Selector } from "../components/Selector";
 import { withinBase } from "../lib/base";
 import { useT } from "../lib/i18n";
 import { deskState, type DeskState } from "./api";
-import { Loading, PairPage, Paired } from "./PairPage";
+import { AloneSetup } from "./AloneSetup";
+import { FirstStart, JoinPage, Joined, Loading } from "./FirstStart";
 import { RestorePage } from "./RestorePage";
 import { StatusPage } from "./StatusPage";
 
@@ -19,11 +20,13 @@ export const DESK_POLL_MS = 5000;
 const PRODUCT = "BombVault";
 
 type Page = "status" | "restore";
+type Start = "ways" | "alone" | "join";
 
 export function Desk() {
   const { t } = useT();
   const [state, setState] = useState<DeskState | null>(null);
-  const [justPaired, setJustPaired] = useState(false);
+  const [start, setStart] = useState<Start>("ways");
+  const [justJoined, setJustJoined] = useState(false);
   const [page, setPage] = useState<Page>("status");
 
   const read = useCallback(() => {
@@ -40,18 +43,23 @@ export function Desk() {
 
   const home = state?.home;
 
-  // Until it is paired, and the moment after, the window is the sign-in card alone.
-  if (state && !home) {
-    return (
-      <PairPage
-        onPaired={(next) => {
-          setState(next);
-          setJustPaired(true);
-        }}
-      />
-    );
+  // Until the first start is done, and the moment after joining, the window
+  // is the sign-in card alone.
+  if (state && !state.mode) {
+    if (start === "alone") return <AloneSetup onDone={setState} onBack={() => setStart("ways")} />;
+    if (start === "join")
+      return (
+        <JoinPage
+          onJoined={(next) => {
+            setState(next);
+            setJustJoined(true);
+          }}
+          onBack={() => setStart("ways")}
+        />
+      );
+    return <FirstStart onAlone={() => setStart("alone")} onJoin={() => setStart("join")} />;
   }
-  if (home && justPaired) return <Paired home={home.name} onDone={() => setJustPaired(false)} />;
+  if (state && justJoined) return <Joined state={state} onDone={() => setJustJoined(false)} />;
 
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4 px-4 pb-6 pt-4">
@@ -69,7 +77,7 @@ export function Desk() {
       </header>
 
       {!state && <Loading />}
-      {state && home && (
+      {state && (
         <>
           <Selector
             items={[

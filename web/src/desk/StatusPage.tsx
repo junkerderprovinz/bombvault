@@ -3,13 +3,13 @@ import { useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ActionMenu, type MenuPlace } from "../components/backups/ActionMenu";
 import { Button } from "../components/Button";
 import { IconPause, IconPlay, IconReject, IconUnlink } from "../components/glyphs";
-import { IconBackupNow, IconCalendar, IconCheck, IconFolder, IconHourglass, IconPower } from "../components/navGlyphs";
+import { IconBackupNow, IconCalendar, IconCheck, IconDashboard, IconFolder, IconHourglass, IconPower } from "../components/navGlyphs";
 import { InfoBubble } from "../components/InfoBubble";
 import { ProgressBar } from "../components/ProgressBar";
 import { Rows, SettingRow } from "../components/storage/rows";
 import { useT, type TranslationKey } from "../lib/i18n";
 import { formatRecent, relativeTime } from "../lib/reltime";
-import { pauseDesk, type DeskState, type PauseFor } from "./api";
+import { openMain, pauseDesk, plansHere, type DeskState, type PauseFor } from "./api";
 
 type Tone = "ok" | "busy" | "calm" | "warn" | "fail";
 
@@ -47,16 +47,21 @@ function situationOf(state: DeskState, t: ReturnType<typeof useT>["t"], lang: st
       return { tone: "calm", glyph: <IconPower />, title: "desk.state.battery", text: t("desk.state.batteryText") };
     case "metered":
       return { tone: "calm", glyph: <IconHourglass />, title: "desk.state.metered", text: t("desk.state.meteredText") };
-    case "unreachable":
-      return { tone: "warn", glyph: <IconUnlink />, title: "desk.state.unreachable", text: t("desk.state.unreachableText") };
+    case "unreachable": {
+      const target = plansHere(state) ? state.target?.name : undefined;
+      const text = target ? t("desk.state.unreachableTextHere").replace("{target}", () => target) : t("desk.state.unreachableText");
+      return { tone: "warn", glyph: <IconUnlink />, title: "desk.state.unreachable", text };
+    }
   }
   if (!state.lastBackup) return { tone: "calm", glyph: <IconHourglass />, title: "desk.state.never", text: t("desk.state.neverText") };
-  if (!state.lastBackup.ok) return { tone: "fail", glyph: <IconReject />, title: "desk.state.failed", text: t("desk.state.failedText") };
+  if (!state.lastBackup.ok) {
+    return { tone: "fail", glyph: <IconReject />, title: "desk.state.failed", text: t(plansHere(state) ? "desk.state.failedTextHere" : "desk.state.failedText") };
+  }
   return { tone: "ok", glyph: <IconCheck />, title: "desk.state.ok", text: t("desk.state.okText") };
 }
 
 /** StatusPage is how this computer's backups stand, what holds the next one
- *  back, the folders home backs up from here, and the pause. */
+ *  back, who plans them, the folders it backs up, and the pause. */
 export function StatusPage({ state, onState }: { state: DeskState; onState: (state: DeskState) => void }) {
   const { t, lang } = useT();
   const home = state.home?.name ?? "";
@@ -132,14 +137,20 @@ export function StatusPage({ state, onState }: { state: DeskState; onState: (sta
                 : formatRecent(state.nextAt, lang)}
           </span>
         </SettingRow>
+        <SettingRow label={t("desk.plannedBy")}>
+          <span data-desk-planner={plansHere(state) ? "here" : "home"} className="text-sm text-stone-text wrap-anywhere">
+            {plansHere(state) ? t("desk.plannedHere") : home}
+          </span>
+        </SettingRow>
       </Rows>
 
       <section aria-labelledby="desk-folders" className="flex flex-col gap-2">
         <h2 id="desk-folders" className="flex items-center gap-1.5 px-1 text-sm font-semibold text-stone-textSub">
           {t("desk.folders")}
-          <InfoBubble tip={t("desk.foldersTip").replace("{home}", () => home)} />
+          <InfoBubble tip={plansHere(state) ? t("desk.foldersTipHere") : t("desk.foldersTip").replace("{home}", () => home)} />
         </h2>
-        <ul className="flex flex-col gap-1.5">
+        {state.folders.length === 0 && <p className="px-1 text-sm text-stone-textMuted">{t(plansHere(state) ? "desk.noFoldersHere" : "desk.noFolders")}</p>}
+        <ul className="flex flex-col gap-1.5 empty:hidden">
           {state.folders.map((folder, i) => (
             <li key={folder.id} style={{ "--row-i": String(i) } as CSSProperties} className="flex items-center gap-3 glim-card px-3 py-2.5 glim-stagger-row">
               <span className="flex flex-none text-stone-textMuted [&>svg]:h-4 [&>svg]:w-4" aria-hidden="true">
@@ -158,6 +169,8 @@ export function StatusPage({ state, onState }: { state: DeskState; onState: (sta
           ))}
         </ul>
       </section>
+
+      <Button label={t("desk.openApp")} labelKey="desk.openApp" glyph={<IconDashboard />} tone="neutral" onClick={() => void openMain()} />
 
       {menu && (
         <ActionMenu

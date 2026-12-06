@@ -50,6 +50,8 @@ interface SidebarProps {
   settings: Settings | null;
   /** Whether a login password is set; the sign-out row appears only then. */
   authEnabled: boolean;
+  /** Whether this is the desktop app, which lists only what one computer needs. */
+  desktop?: boolean;
 }
 
 interface NavItem {
@@ -100,11 +102,13 @@ function NavItem({ destination, hueIndex, count }: NavItem) {
     <>
       <NavLink
         to={destination.to}
+        // A route left out of this destination belongs to another one in the list.
+        aria-current={destination.except && !here ? false : "page"}
         ref={tooltip.ref}
         aria-describedby={tooltip.describedBy}
         {...tooltip.handlers}
         className={({ isActive }) =>
-          `${navBase} relative ${showLabel ? "" : "justify-center"}${reactive ? " glim-reactive" : ""} glim-hue glim-hue-icon ${isActive || here ? `${navActive} glim-active` : navInactive}`
+          `${navBase} relative ${showLabel ? "" : "justify-center"}${reactive ? " glim-reactive" : ""} glim-hue glim-hue-icon ${(isActive && !destination.except) || here ? `${navActive} glim-active` : navInactive}`
         }
         style={
           {
@@ -188,11 +192,11 @@ export function Flag({ code }: { code: string }) {
   );
 }
 
-export function Sidebar({ settings, authEnabled }: SidebarProps) {
+export function Sidebar({ settings, authEnabled, desktop = false }: SidebarProps) {
   const { t } = useT();
   const navigate = useNavigate();
   const pins = useNavPins(settings);
-  const entries = sidebarDestinations(settings, pins);
+  const entries = sidebarDestinations(settings, pins, desktop);
   const list = entries.filter((d) => !d.footer);
   const foot = entries.filter((d) => d.footer);
   const counts = useNavCounts();

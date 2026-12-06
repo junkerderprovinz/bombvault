@@ -1,6 +1,7 @@
 // Three nodes for the specs of the node pages: one online that backs up to the
 // receiving server, one away at a storage location, and one that has not
-// answered yet. A node added from the window answers on the second look.
+// answered yet. Once a spec has the phrase shown, an instance of the kind the
+// window asked for joins with it on the second look and plans itself.
 import type { Page, Route } from "@playwright/test";
 
 const NOW = Math.floor(Date.now() / 1000);
@@ -8,9 +9,11 @@ const HOUR = 3600;
 const DAY = 86400;
 const iso = (at: number) => new Date(at * 1000).toISOString();
 
-interface StagedNode {
+export interface StagedNode {
   id: string;
   name: string;
+  kind?: string;
+  planned?: boolean;
   createdAt: number;
   adoptedAt: number;
   placement?: string;
@@ -97,12 +100,51 @@ export const NODES: StagedNode[] = [
 
 export const NODE = NODES[0];
 
-export const COMPOSE = {
-  MODE: "node",
-  APP_KEY: "3f9c2b7e8d1a4c6f0b5e9d2a7c4f1e8b6d3a0c9f2e5b8d1a4c7f0e3b6d9a2c5f",
-  NODE_HOME: "bvhome1.eyJpZCI6IjVhOWYyYzRlIiwia2V5IjoiTUNvd0JRWURLMlZ3QXlFQSIsInJlbGF5Ijoid3NzOi8vcmVsYXkuZXhhbXBsZS5vcmcifQ",
-  NODE_NAME: "",
+/** The phrase of the staged server, which every new instance joins with. */
+export const PHRASE = "orbit velvet canyon timber lemon harvest river embark pilot meadow copper anchor";
+
+/** The instance that joins with the phrase, by the kind the window asked for. */
+export const JOINER: Record<string, StagedNode> = {
+  server: {
+    id: "4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d",
+    name: "vps-helsinki",
+    kind: "server",
+    planned: false,
+    createdAt: NOW,
+    adoptedAt: NOW,
+    online: true,
+    version: "v10.8.0",
+    os: "Debian 12",
+    containersCadence: "daily 03:00",
+    filesCadence: "daily 03:00",
+    failures: 0,
+    anomalies: 0,
+  },
+  computer: {
+    id: "e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0",
+    name: "Familien-PC",
+    kind: "computer",
+    planned: false,
+    createdAt: NOW,
+    adoptedAt: NOW,
+    online: true,
+    version: "v10.8.0",
+    os: "Windows 11",
+    containersCadence: "",
+    filesCadence: "daily 12:30",
+    failures: 0,
+    anomalies: 0,
+  },
 };
+
+// The nodes other staging adds to the list, such as the computers of
+// computers.ts, per page.
+const extra = new WeakMap<Page, () => StagedNode[]>();
+
+/** addStagedNodes puts more nodes into the list stageNodes answers. */
+export function addStagedNodes(page: Page, nodes: () => StagedNode[]): void {
+  extra.set(page, nodes);
+}
 
 const container = (name: string, image: string, lastBackup: number | null, over: { stack?: string; includeInSchedule?: boolean; self?: boolean } = {}) => ({
   name,
@@ -198,6 +240,9 @@ const RECEIVER = {
 
 /** What the staged node calls received, for a spec to check. */
 export interface NodeCalls {
+  /** The kind each phrase request named, "" for one from the Pairing page. */
+  shown: string[];
+  planned: { id: string; planned: boolean }[];
   restored: { path: string; body: unknown }[];
   placed: { id: string; body: unknown }[];
   addresses: unknown[];
@@ -209,34 +254,36 @@ const json = (route: Route, body: unknown, status = 200) => route.fulfill({ stat
 
 /** stageNodes answers every node route, on top of whatever else the page has staged. */
 export async function stageNodes(page: Page, receiverNodeUrl = ""): Promise<NodeCalls> {
-  const calls: NodeCalls = { restored: [], placed: [], addresses: [], scheduled: [], sets: [] };
-  let added: StagedNode | null = null;
+  const calls: NodeCalls = { shown: [], planned: [], restored: [], placed: [], addresses: [], scheduled: [], sets: [] };
+  let joining: StagedNode | null = null;
   let looks = 0;
+  const planned = new Map<string, boolean>();
 
+  await page.route(
+    (url) => url.pathname === "/api/group/phrase/show" || url.pathname === "/api/fortress/phrase/show",
+    (route) => {
+      const kind = (route.request().postDataJSON() as { for?: string } | null)?.for ?? "";
+      calls.shown.push(kind);
+      if (kind && !joining) joining = JOINER[kind];
+      return json(route, { ok: true, phrase: PHRASE });
+    },
+  );
   await page.route(
     (url) => url.pathname === "/api/nodes",
     (route) => {
-      if (route.request().method() === "POST") {
-        const name = (route.request().postDataJSON() as { name: string }).name;
-        added = {
-          id: "4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d",
-          name,
-          createdAt: NOW,
-          adoptedAt: 0,
-          online: false,
-          containersCadence: "daily 03:00",
-          filesCadence: "daily 03:00",
-          failures: 0,
-          anomalies: 0,
-        };
-        return json(route, { ok: true, node: added, compose: { ...COMPOSE, NODE_NAME: name } });
-      }
-      const nodes = [...NODES];
-      if (added) {
-        looks++;
-        nodes.push(looks > 1 ? { ...added, adoptedAt: NOW, online: true, version: "v10.5.0" } : added);
-      }
-      return json(route, { ok: true, nodes });
+      const nodes = [...NODES, ...(extra.get(page)?.() ?? [])];
+      if (joining && ++looks > 1) nodes.push(joining);
+      return json(route, { ok: true, nodes: nodes.map((n) => (planned.has(n.id) ? { ...n, planned: planned.get(n.id) } : n)) });
+    },
+  );
+  await page.route(
+    (url) => /^\/api\/nodes\/[^/]+\/planned$/.test(url.pathname),
+    (route) => {
+      const id = new URL(route.request().url()).pathname.split("/")[3];
+      const on = (route.request().postDataJSON() as { planned: boolean }).planned;
+      calls.planned.push({ id, planned: on });
+      planned.set(id, on);
+      return json(route, { ok: true });
     },
   );
   await page.route(
@@ -244,14 +291,13 @@ export async function stageNodes(page: Page, receiverNodeUrl = ""): Promise<Node
     (route) => json(route, { ok: true, routes: ROUTES }),
   );
   await page.route(
-    (url) => /^\/api\/nodes\/[^/]+\/(compose|placement|schedule)$/.test(url.pathname),
+    (url) => /^\/api\/nodes\/[^/]+\/(placement|schedule)$/.test(url.pathname),
     (route) => {
       const [, , , id, what] = new URL(route.request().url()).pathname.split("/");
       if (what === "schedule") {
         calls.scheduled.push({ id, body: route.request().postDataJSON() });
         return json(route, { ok: true });
       }
-      if (what === "compose") return json(route, { ok: true, compose: { ...COMPOSE, NODE_NAME: NODES.find((n) => n.id === id)?.name ?? "" } });
       calls.placed.push({ id, body: route.request().postDataJSON() });
       return json(route, { ok: true, reach: [{ domain: "containers", reached: true }, { domain: "files", reached: true }], warning: "" });
     },

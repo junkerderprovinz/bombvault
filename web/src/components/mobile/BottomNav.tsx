@@ -76,6 +76,7 @@ import { NavLink, useLocation } from "react-router-dom";
 import type { Settings } from "../../lib/api";
 import { useT } from "../../lib/i18n";
 import { barDestinations, moreDestinations, onDestination, type NavDestination } from "../../lib/navModel";
+import { useDesktopApp } from "../../lib/usePlatform";
 import { useNavCounts, type NavCount as Count } from "../../lib/navCounts";
 import { useNavPins } from "../../lib/navPins";
 import { hidesLabel, labelWidth, type LabelMode } from "../../lib/controls";
@@ -153,7 +154,8 @@ export function BottomNav({ settings, authEnabled, relayed = false, scrollMainTo
   const [moreOpenOn, setMoreOpenOn] = useState<string | null>(null);
   const moreOpen = moreOpenOn === location.pathname;
   const pins = useNavPins(settings);
-  const slots = barDestinations(settings, pins);
+  const desktop = useDesktopApp();
+  const slots = barDestinations(settings, pins, desktop);
   const counts = useNavCounts();
   // The bar's own label axis (see the header): hiding modes gate the caption,
   // reactive pairs with index.css's coarse-pointer at-rest reveal.
@@ -163,7 +165,7 @@ export function BottomNav({ settings, authEnabled, relayed = false, scrollMainTo
   const reactive = labelMode === "reactive";
   // The trigger is filled for the pages its sheet leads to, including the
   // pages below them, which is what NavLink does for the slots.
-  const moreActive = moreDestinations(settings, pins).some((d) => onDestination(location.pathname, d));
+  const moreActive = moreDestinations(settings, pins, desktop).some((d) => onDestination(location.pathname, d));
   // The More trigger's bubble: worded only in hiding modes, the same rule
   // the sidebar's rows follow (reactive mode brings the word back on hover).
   const moreTip = useTipBubble(showLabel || reactive ? undefined : t("nav.more"));
@@ -341,13 +343,15 @@ function BarSlot({
     <>
       <NavLink
         to={destination.to}
+        // A route left out of this destination belongs to another one in the list.
+        aria-current={destination.except && !here ? false : "page"}
         onClick={onTap}
         ref={tooltip.ref}
         aria-label={showLabel ? undefined : hiddenName}
         aria-describedby={tooltip.describedBy}
         {...tooltip.handlers}
         className={({ isActive }) =>
-          `${slotBase} rounded-control ${reactive && !showLabel ? "glim-reactive" : ""} glim-hue glim-hue-icon ${isActive || here ? "bg-accent text-accentContrast glim-active" : "text-stone-textMuted"}`
+          `${slotBase} rounded-control ${reactive && !showLabel ? "glim-reactive" : ""} glim-hue glim-hue-icon ${(isActive && !destination.except) || here ? "bg-accent text-accentContrast glim-active" : "text-stone-textMuted"}`
         }
         style={
           {
@@ -375,7 +379,7 @@ function BarSlot({
             </span>
             {/* 400 rest, 600 active; the caption's two sanctioned weights. */}
             <span
-              className={`${isActive || here ? "font-semibold" : ""} ${showLabel ? caption : reactive ? "max-w-full truncate glim-label-reactive" : "sr-only"}`}
+              className={`${(isActive && !destination.except) || here ? "font-semibold" : ""} ${showLabel ? caption : reactive ? "max-w-full truncate glim-label-reactive" : "sr-only"}`}
             >
               {label}
             </span>

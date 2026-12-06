@@ -46,6 +46,7 @@ import { signOut as endSession } from "../../lib/api";
 import { useT } from "../../lib/i18n";
 import { hueVars } from "../../lib/appearance";
 import { moreDestinations } from "../../lib/navModel";
+import { useDesktopApp } from "../../lib/usePlatform";
 import { useNavCounts } from "../../lib/navCounts";
 import { useNavPins } from "../../lib/navPins";
 import { Badge } from "../Badge";
@@ -87,7 +88,8 @@ export function MoreSheet({ open, onClose, settings, authEnabled, relayed = fals
   const { t } = useT();
   const location = useLocation();
   const pins = useNavPins(settings);
-  const rows = moreDestinations(settings, pins);
+  const desktop = useDesktopApp();
+  const rows = moreDestinations(settings, pins, desktop);
   const counts = useNavCounts();
 
   // The Sidebar footer's signOut, copied verbatim (Sidebar.tsx): best-effort
