@@ -45,7 +45,7 @@ const SETTINGS = {
   filesSchedule: "daily 12:30",
 };
 
-const TOWER = { id: "m-tower", name: "tower", version: "v10.8.0", os: "Unraid 7.2", direct: true, relay: true, address: "https://tower.home.arpa:3443" };
+const TOWER = { id: "m-tower", name: "tower", version: "v10.4.2", os: "Unraid 7.2", direct: true, relay: true, address: "https://tower.home.arpa:3443" };
 
 function group(mode: DesktopMode | "first") {
   const alone = mode === "alone" || mode === "first";
@@ -88,7 +88,7 @@ export async function stageDesktop(page: Page, mode: DesktopMode = "alone", { th
   );
   await page.route("**/api/health", async (route) => {
     const res = await route.fetch();
-    await route.fulfill({ json: { ...(await res.json()), version: "v10.8.0", os: "Windows 11" } });
+    await route.fulfill({ json: { ...(await res.json()), version: "v10.4.2", os: "Windows 11" } });
   });
   await page.route("**/api/settings", async (route) => {
     if (route.request().method() !== "GET") return route.fulfill({ json: { ok: true } });
