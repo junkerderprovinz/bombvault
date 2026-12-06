@@ -1,7 +1,7 @@
-// Package jobimport reads the backup jobs of Duplicati and Duplicacy and says
-// what each one means in BombVault's terms: the folders, the exclusions, the
-// schedule and the place the backups go. It reads settings only. The backup
-// data stays with the other tool, and nothing here touches it.
+// Package jobimport reads the backup jobs of Duplicati, Duplicacy, borgmatic
+// and Vorta and says what each one means in BombVault's terms: the folders,
+// the exclusions, the schedule and the place the backups go. It reads settings
+// only. The backup data stays with the other tool, and nothing here touches it.
 package jobimport
 
 import (
@@ -14,6 +14,8 @@ const (
 	ToolDuplicati    = "duplicati"
 	ToolDuplicacy    = "duplicacy"
 	ToolDuplicacyWeb = "duplicacy-web"
+	ToolBorgmatic    = "borgmatic"
+	ToolVorta        = "vorta"
 )
 
 // The kinds of destination BombVault can write to.
@@ -44,6 +46,8 @@ const (
 	NoteRcloneRemote    = "rclone-remote"
 	NoteDisabled        = "disabled"
 	NoteSignInEncrypted = "sign-in-encrypted"
+	NoteDatabases       = "databases"
+	NoteBorgServer      = "borg-server"
 )
 
 // Note is something the import cannot carry over, or that needs a hand.

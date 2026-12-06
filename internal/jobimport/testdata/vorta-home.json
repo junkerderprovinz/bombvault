@@ -1,0 +1,100 @@
+{
+    "id": 1,
+    "name": "Home folder",
+    "added_at": "2025-03-02 18:04:11.123456",
+    "repo": {
+        "url": "ssh://k3x9q2@k3x9q2.repo.borgbase.com/./repo",
+        "name": "BorgBase",
+        "added_at": "2025-03-02 18:05:40.002211",
+        "encryption": "repokey-blake2",
+        "unique_size": 48213377,
+        "unique_csize": 40122901,
+        "total_size": 91022344,
+        "total_unique_chunks": 3021,
+        "create_backup_cmd": "",
+        "extra_borg_arguments": "--lock-wait 30"
+    },
+    "ssh_key": "id_ed25519",
+    "compression": "lz4",
+    "exclude_patterns": "*.iso\n# large and easy to get again\n/home/sam/Downloads\n~/.cache",
+    "exclude_if_present": "[x] .nobackup\n[] CACHEDIR.TAG",
+    "schedule_mode": "interval",
+    "schedule_interval_count": 6,
+    "schedule_interval_unit": "hours",
+    "schedule_fixed_hour": 3,
+    "schedule_fixed_minute": 42,
+    "schedule_interval_hours": 3,
+    "schedule_interval_minutes": 42,
+    "schedule_make_up_missed": true,
+    "validation_on": true,
+    "validation_weeks": 3,
+    "compaction_on": false,
+    "compaction_weeks": 3,
+    "prune_on": true,
+    "prune_hour": 2,
+    "prune_day": 7,
+    "prune_week": 4,
+    "prune_month": 6,
+    "prune_year": 2,
+    "prune_keep_within": "10H",
+    "new_archive_name": "{hostname}-{now:%Y-%m-%d-%H%M%S}",
+    "prune_prefix": "{hostname}-",
+    "pre_backup_cmd": "",
+    "post_backup_cmd": "notify-send 'Backup done'",
+    "dont_run_on_metered_networks": true,
+    "password": "not-a-real-vorta-password",
+    "SourceFileModel": [
+        {
+            "dir": "/home/sam/Documents",
+            "dir_size": 1203998,
+            "dir_files_count": 412,
+            "path_isdir": true,
+            "profile": 1,
+            "added_at": "2025-03-02 18:06:01.551020"
+        },
+        {
+            "dir": "/home/sam/Pictures",
+            "dir_size": 88123011,
+            "dir_files_count": 2302,
+            "path_isdir": true,
+            "profile": 1,
+            "added_at": "2025-03-02 18:06:09.100411"
+        }
+    ],
+    "ExclusionModel": [
+        {
+            "profile": 1,
+            "name": "*/node_modules",
+            "enabled": true,
+            "source": "custom"
+        },
+        {
+            "profile": 1,
+            "name": "*.swp",
+            "enabled": false,
+            "source": "custom"
+        },
+        {
+            "profile": 1,
+            "name": "python-cache",
+            "enabled": true,
+            "source": "preset"
+        }
+    ],
+    "SchemaVersion": {
+        "id": 1,
+        "version": 23,
+        "changed_at": "2025-03-02 18:04:10.000000"
+    },
+    "WifiSettingModel": [],
+    "SettingsModel": [
+        {
+            "key": "enable_notifications",
+            "value": true,
+            "str_value": "",
+            "label": "Display notifications when background tasks fail",
+            "type": "checkbox",
+            "group": "notifications"
+        }
+    ]
+}

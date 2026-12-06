@@ -16,8 +16,8 @@ func hasWildcard(p string) bool {
 	return strings.ContainsAny(p, "*?[")
 }
 
-// namePattern translates a pattern of Duplicati or Duplicacy, whose star also
-// matches slashes, into a restic pattern without a slash, which restic tries
+// namePattern translates a pattern of Duplicati, Duplicacy or Borg's fm style,
+// whose star also matches slashes, into a restic pattern without a slash, which restic tries
 // against every part of a path. Only the shapes that mean the same thing
 // there are taken: a star followed by a name ("*.tmp", "*cache*") and a name
 // between "*/" and the end ("*/node_modules"). A pattern that would match

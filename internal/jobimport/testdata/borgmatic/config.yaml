@@ -1,0 +1,49 @@
+# Nightly backup of the shares, run from cron in the borgmatic container.
+constants:
+    share: /mnt/user
+
+source_directories:
+    - "{share}/documents"
+    - /mnt/user/photos
+
+repositories:
+    - path: ssh://u123456@u123456.your-storagebox.de:23/./borg/tower
+      label: storagebox
+    - path: /mnt/disks/usb-backup/borg/tower
+      label: usb
+
+exclude_patterns:
+    - '*.tmp'
+    - /mnt/user/documents/Scans/raw
+    - '*/node_modules'
+    - /home/*/.cache
+    - 're:\.bak$'
+    - 'sh:/mnt/user/photos/**/thumbs'
+
+exclude_from:
+    - /etc/borgmatic.d/excludes
+
+exclude_caches: true
+exclude_if_present:
+    - .nobackup
+
+encryption_passphrase: "not-a-real-passphrase"
+
+keep_daily: 7
+keep_weekly: 4
+keep_monthly: 6
+
+postgresql_databases:
+    - name: nextcloud
+      hostname: nextcloud-db
+      username: nextcloud
+      password: example-db-password
+
+mariadb_databases:
+    - name: all
+
+before_backup:
+    - echo "Starting a backup."
+
+healthchecks:
+    ping_url: https://hc-ping.com/00000000-0000-0000-0000-000000000000

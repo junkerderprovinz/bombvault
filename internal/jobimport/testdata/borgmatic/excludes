@@ -1,0 +1,5 @@
+# Downloads that never finished
+*.part
+
+pp:/mnt/user/photos/.Trash-99
+fm:/mnt/user/documents/*.iso

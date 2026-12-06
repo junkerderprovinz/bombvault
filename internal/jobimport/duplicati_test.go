@@ -328,6 +328,15 @@ func TestEveryWrittenCadenceIsOneAFolderSetTakes(t *testing.T) {
 		c, _ := duplicacyWebCadence("07:45", f, "0010101")
 		written = append(written, c)
 	}
+	for _, p := range []vortaProfile{
+		{ScheduleMode: "fixed", FixedHour: 3, FixedMinute: 42},
+		{ScheduleMode: "interval", IntervalUnit: "hours", IntervalCount: 1},
+		{ScheduleMode: "interval", IntervalUnit: "hours", IntervalCount: 8},
+		{ScheduleMode: "interval", IntervalUnit: "minutes", IntervalCount: 20},
+	} {
+		c, _ := vortaCadence(p)
+		written = append(written, c)
+	}
 	for _, c := range written {
 		cad, err := schedule.ParseCadence(c)
 		if err != nil || !cad.Enabled || cad.IntervalDays != 0 {

@@ -1,0 +1,51 @@
+{
+    "id": 2,
+    "name": "Music",
+    "added_at": "2020-09-10 01:09:03.402268",
+    "repo": {
+        "url": "/media/sam/backup-disk/borg/music",
+        "added_at": "2020-09-10 21:48:21.427080",
+        "encryption": "none",
+        "unique_size": null,
+        "unique_csize": null,
+        "total_size": null,
+        "total_unique_chunks": null,
+        "extra_borg_arguments": ""
+    },
+    "ssh_key": null,
+    "compression": "zstd,8",
+    "exclude_patterns": "*.m3u",
+    "exclude_if_present": ".nobackup",
+    "schedule_mode": "fixed",
+    "schedule_interval_unit": "hours",
+    "schedule_interval_count": 2,
+    "schedule_fixed_hour": 3,
+    "schedule_fixed_minute": 5,
+    "validation_on": true,
+    "validation_weeks": 3,
+    "prune_on": false,
+    "prune_hour": 2,
+    "prune_day": 7,
+    "prune_week": 4,
+    "prune_month": 6,
+    "prune_year": 2,
+    "prune_keep_within": "10H",
+    "new_archive_name": "{hostname}-{profile_slug}-{now:%Y-%m-%dT%H:%M:%S}",
+    "prune_prefix": "{hostname}-{profile_slug}-",
+    "pre_backup_cmd": "",
+    "post_backup_cmd": "",
+    "dont_run_on_metered_networks": true,
+    "SourceFileModel": [
+        {
+            "dir": "/home/sam/Music",
+            "profile": 2,
+            "added_at": "2020-07-03 03:39:35.226932"
+        }
+    ],
+    "WifiSettingModel": [],
+    "SchemaVersion": {
+        "id": 1,
+        "version": 15,
+        "changed_at": "2020-10-19 19:07:35.305493"
+    }
+}
