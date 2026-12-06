@@ -1,0 +1,1 @@
+BombVault 10.7.12 moves to ParleyPort 1.4.9: a device joining your fortress no longer waits when a member leaves at the same moment.
