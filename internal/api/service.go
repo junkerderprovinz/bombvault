@@ -42,6 +42,7 @@ import (
 	"github.com/junkerderprovinz/bombvault/internal/config"
 	"github.com/junkerderprovinz/bombvault/internal/dockercli"
 	"github.com/junkerderprovinz/bombvault/internal/group"
+	"github.com/junkerderprovinz/bombvault/internal/hostfs"
 	"github.com/junkerderprovinz/bombvault/internal/hostload"
 	"github.com/junkerderprovinz/bombvault/internal/model"
 	"github.com/junkerderprovinz/bombvault/internal/nodelink"
@@ -12964,7 +12965,11 @@ var (
 const snapshotParentTimeout = 30 * time.Second
 
 func (a *resticAdapter) Backup(ctx context.Context, repo string, paths, tags []string, excludes ...string) (backup.Summary, error) {
-	sum, err := a.engine.Backup(ctx, repo, paths, withTags(tags, a.extraTags), a.mode, excludes...)
+	native := make([]string, len(paths))
+	for i, p := range paths {
+		native[i] = hostfs.Native(p)
+	}
+	sum, err := a.engine.Backup(ctx, repo, native, withTags(tags, a.extraTags), a.mode, excludes...)
 	if err != nil {
 		return backup.Summary{}, err
 	}
@@ -13125,7 +13130,7 @@ func (a *resticAdapter) RestoreSubtreeTo(ctx context.Context, repo, snapshotID, 
 			return err
 		}
 	}
-	return a.restored(a.engine.RestoreSubtreeTo(ctx, repo, snapshotID, subtreePath, target, a.mode))
+	return a.restored(a.engine.RestoreSubtreeTo(ctx, repo, snapshotID, subtreePath, hostfs.Native(target), a.mode))
 }
 
 // VerifySnapshot lists the repo (which also proves it is reachable and the key
@@ -15683,17 +15688,19 @@ func (s *Service) BackupFileSet(ctx context.Context, id string) (_ backup.Summar
 	if err != nil {
 		return backup.Summary{}, fmt.Errorf("files backup: resolve source path for %q: %w", set.Name, err)
 	}
-	if _, statErr := os.Stat(src); errors.Is(statErr, fs.ErrNotExist) {
+	if _, statErr := os.Stat(hostfs.Native(src)); errors.Is(statErr, fs.ErrNotExist) {
 		return backup.Summary{}, fmt.Errorf("files backup: source path not found for %q (%s does not exist under the host mount)", set.Name, src)
 	}
 	if err := s.refuseLinkOutOfMount(append([]string{src}, fileSetPositionals(set.SelectedPaths, src)...)); err != nil {
 		return backup.Summary{}, fmt.Errorf("files backup: %q: %w", set.Name, err)
 	}
 	// restic stores a link as a link, which holds none of the folder behind it.
-	if fi, lErr := os.Lstat(src); lErr == nil && fi.Mode()&os.ModeSymlink != 0 {
-		if src, err = filepath.EvalSymlinks(src); err != nil {
+	if fi, lErr := os.Lstat(hostfs.Native(src)); lErr == nil && fi.Mode()&os.ModeSymlink != 0 {
+		resolved, err := filepath.EvalSymlinks(hostfs.Native(src))
+		if err != nil {
 			return backup.Summary{}, fmt.Errorf("files backup: resolve the link at the source path of %q: %w", set.Name, err)
 		}
+		src = hostfs.Virtual(resolved)
 	}
 	// The set's own repository if it has one, otherwise the domain's. Every
 	// step below takes repo from here, so a per-set repository carries through
@@ -15817,7 +15824,7 @@ func (s *Service) sortSelectedFolders(ctx context.Context, repo string, mode res
 			present = append(present, p)
 			continue
 		}
-		if _, err := os.Stat(p); errors.Is(err, fs.ErrNotExist) {
+		if _, err := os.Stat(hostfs.Native(p)); errors.Is(err, fs.ErrNotExist) {
 			missing = append(missing, p)
 			continue
 		}
@@ -15870,12 +15877,13 @@ var walkFileSetSource = filepath.WalkDir
 // Excludes play no part: a fully excluded folder is still the real folder. A
 // set whose path is a file holds that file.
 func fileSetSourceEmpty(src string) (bool, error) {
+	root := hostfs.Native(src)
 	empty := true
-	err := walkFileSetSource(src, func(p string, d fs.DirEntry, err error) error {
+	err := walkFileSetSource(root, func(p string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
 		}
-		if d.IsDir() || (p == src && !d.Type().IsRegular()) {
+		if d.IsDir() || (p == root && !d.Type().IsRegular()) {
 			return nil
 		}
 		empty = false
@@ -16037,7 +16045,7 @@ func (s *Service) ListFileSetViews(ctx context.Context) ([]FileSetView, error) {
 		}
 		v.homeBackups = homeCounts.at(v.RepoEffective, set.Name)
 		if resolved, rErr := paths.Resolve(s.cfg.HostMountRoot, set.Path); rErr == nil {
-			if _, statErr := os.Stat(resolved); statErr == nil { //nolint:gosec // G703: resolved is containment-validated under the host mount root
+			if _, statErr := os.Stat(hostfs.Native(resolved)); statErr == nil { //nolint:gosec // G703: resolved is containment-validated under the host mount root
 				v.PathExists = true
 			}
 		}
@@ -16072,7 +16080,7 @@ func (s *Service) validateFileSet(fs store.FileSet, checkPathExists bool) error 
 		return errors.New("invalid path: must be a relative subpath under the host mount")
 	}
 	if checkPathExists {
-		if _, statErr := os.Stat(resolved); statErr != nil { //nolint:gosec // G703: resolved is containment-validated under the host mount root
+		if _, statErr := os.Stat(hostfs.Native(resolved)); statErr != nil { //nolint:gosec // G703: resolved is containment-validated under the host mount root
 			return errors.New("source path not found under the host mount")
 		}
 	}
@@ -16522,7 +16530,7 @@ func (s *Service) prepareRestoreFileSet(ctx context.Context, id, snapshotID, sou
 	// readable (0o755): it lives on a share people see and sync, where the
 	// operator's non-root SMB user must read what root restored.
 	if plan.target != "" && !isPlanOnly(ctx) {
-		if err := makeRestoreFolder(ctx, plan.target, paths.EnsureDirReadable); err != nil {
+		if err := makeRestoreFolder(ctx, hostfs.Native(plan.target), paths.EnsureDirReadable); err != nil {
 			return fileSetRestorePlan{}, fmt.Errorf("create target folder: %w", err)
 		}
 	}
@@ -16551,11 +16559,11 @@ func (s *Service) runRestoreFileSet(ctx context.Context, plan fileSetRestorePlan
 		// Restore the snapshot's own subtree straight into the chosen folder,
 		// so its contents land at <target>/… rather than <target>/host/user/…,
 		// where a bare RestoreInclude("/") nests them.
-		return s.engine.RestoreSubtreeTo(ctx, plan.repo, plan.snapshotID, plan.subtree, plan.subtreeTarget(), plan.mode)
+		return s.engine.RestoreSubtreeTo(ctx, plan.repo, plan.snapshotID, plan.subtree, hostfs.Native(plan.subtreeTarget()), plan.mode)
 	}
 	// A snapshot with no recorded path restores the whole tree rather than
 	// emit an invalid "<id>:" selector.
-	return s.engine.RestoreInclude(ctx, plan.repo, plan.snapshotID, "/", plan.target, plan.mode)
+	return s.engine.RestoreInclude(ctx, plan.repo, plan.snapshotID, "/", hostfs.Native(plan.target), plan.mode)
 }
 
 // markFileSubtree finds out whether a to-folder plan's subtree is a single
@@ -16810,7 +16818,7 @@ func (s *Service) buildFileSetFilesPlan(ctx context.Context, snaps []restic.Snap
 	// readable (0o755), so the operator's non-root SMB user can read what
 	// root restored to the synced share.
 	if plan.target != "" && !isPlanOnly(ctx) {
-		if err := makeRestoreFolder(ctx, plan.target, paths.EnsureDirReadable); err != nil {
+		if err := makeRestoreFolder(ctx, hostfs.Native(plan.target), paths.EnsureDirReadable); err != nil {
 			return fileSetFilesRestorePlan{}, fmt.Errorf("create target folder: %w", err)
 		}
 	}
@@ -16825,9 +16833,9 @@ func (s *Service) runRestoreFileSetFiles(ctx context.Context, plan fileSetFilesR
 	// Hold the domain repo lock for the restic work (see runRestoreFileSet).
 	unlock := s.lockDomainFor("files", "restore")
 	defer unlock()
-	target := plan.target
-	if target == "" {
-		target = "/"
+	target := "/"
+	if plan.target != "" {
+		target = hostfs.Native(plan.target)
 	}
 	picked := pickedSteps(plan.paths, plan.target == "")
 	for i, c := range plan.paths {

@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 
+	"github.com/junkerderprovinz/bombvault/internal/hostfs"
 	"github.com/junkerderprovinz/bombvault/internal/platform"
 )
 
@@ -31,7 +32,7 @@ func defaultHostConfigFileSet(kind platform.Kind) (name, path string, excludes [
 func (h *Handler) handleFileSetPreset(w http.ResponseWriter, _ *http.Request) {
 	name, path, excludes, ok := defaultHostConfigFileSet(h.svc.platformFn().Kind())
 	if ok {
-		if _, err := os.Stat(filepath.Join(h.svc.cfg.HostMountRoot, path)); err != nil {
+		if _, err := os.Stat(filepath.Join(hostfs.Native(h.svc.cfg.HostMountRoot), path)); err != nil {
 			ok = false
 		}
 	}

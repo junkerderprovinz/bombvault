@@ -34,6 +34,7 @@ import (
 	"github.com/junkerderprovinz/bombvault/internal/backup"
 	"github.com/junkerderprovinz/bombvault/internal/dbdump"
 	"github.com/junkerderprovinz/bombvault/internal/dockercli"
+	"github.com/junkerderprovinz/bombvault/internal/hostfs"
 	"github.com/junkerderprovinz/bombvault/internal/hostload"
 	"github.com/junkerderprovinz/bombvault/internal/model"
 	"github.com/junkerderprovinz/bombvault/internal/notify"
@@ -5857,7 +5858,7 @@ func (h *Handler) handleBrowse(w http.ResponseWriter, r *http.Request) {
 	// the root at open time — "symbolic links may not reference a location
 	// outside the root" (stdlib contract). One fd per request, closed on
 	// return; goroutine-safe per the stdlib docs.
-	root, err := os.OpenRoot(h.cfg.HostMountRoot)
+	root, err := os.OpenRoot(hostfs.Native(h.cfg.HostMountRoot))
 	if err != nil {
 		log.Printf("api: browse: OpenRoot: %v", err)
 		writeJSON(w, http.StatusOK, map[string]any{

@@ -9,6 +9,8 @@ import (
 	"path"
 	"path/filepath"
 	"strings"
+
+	"github.com/junkerderprovinz/bombvault/internal/hostfs"
 )
 
 // ErrTraversal is returned when a sub path would escape the root.
@@ -55,15 +57,15 @@ func ResolveForWrite(root, sub string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	realRoot, err := filepath.EvalSymlinks(root)
+	realRoot, err := filepath.EvalSymlinks(hostfs.Native(root))
 	if errors.Is(err, fs.ErrNotExist) {
 		return p, nil
 	}
 	if err != nil {
 		return "", err
 	}
-	for existing := p; ; existing = filepath.Dir(existing) {
-		real, err := filepath.EvalSymlinks(existing)
+	for existing := p; ; existing = path.Dir(existing) {
+		real, err := filepath.EvalSymlinks(hostfs.Native(existing))
 		if errors.Is(err, fs.ErrNotExist) {
 			continue
 		}

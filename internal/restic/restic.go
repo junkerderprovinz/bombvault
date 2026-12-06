@@ -22,6 +22,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/junkerderprovinz/bombvault/internal/hostfs"
 	"github.com/junkerderprovinz/bombvault/internal/progress"
 	"github.com/junkerderprovinz/bombvault/internal/redact"
 	"sync/atomic"
@@ -3036,7 +3037,7 @@ func (r Restic) Copy(ctx context.Context, destRepo, srcRepo string, snapshotIDs 
 // RestorePath restores a single backed-up path (p) back to its own location as a
 // subtree, so restic never reconciles the shared parent directory.
 func (r Restic) RestorePath(ctx context.Context, repo, snapshotID, p string, m Mode) error {
-	return r.RestoreSubtreeTo(ctx, repo, snapshotID, p, p, m)
+	return r.RestoreSubtreeTo(ctx, repo, snapshotID, p, hostfs.Native(p), m)
 }
 
 // RestoreSubtreeTo restores the subtree at subtreePath from a snapshot into

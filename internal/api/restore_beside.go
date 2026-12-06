@@ -17,6 +17,7 @@ import (
 
 	"github.com/junkerderprovinz/bombvault/internal/backup"
 	"github.com/junkerderprovinz/bombvault/internal/dockercli"
+	"github.com/junkerderprovinz/bombvault/internal/hostfs"
 	"github.com/junkerderprovinz/bombvault/internal/model"
 	"github.com/junkerderprovinz/bombvault/internal/paths"
 	"github.com/junkerderprovinz/bombvault/internal/restic"
@@ -162,14 +163,14 @@ func (s *Service) guardBesideRoots(roots []besideRoot) error {
 		if !paths.Within(s.cfg.HostMountRoot, r.copy) {
 			return destinationRefusal("a copy next to %s would lie outside the Host Data mount. Restore into a folder instead", s.toHostPath(r.original))
 		}
-		switch _, err := os.Lstat(r.copy); {
+		switch _, err := os.Lstat(hostfs.Native(r.copy)); {
 		case err == nil:
 			return destinationRefusal("%s already exists. Move or remove it, then restore again", shown)
 		case !errors.Is(err, fs.ErrNotExist):
 			return fmt.Errorf("look at %s: %w", shown, err)
 		}
 		parent := path.Dir(r.copy)
-		if fi, err := os.Stat(parent); err != nil || !fi.IsDir() {
+		if fi, err := os.Stat(hostfs.Native(parent)); err != nil || !fi.IsDir() {
 			return destinationRefusal("%s is missing, so there is nothing to put a copy next to. Restore into a folder instead", s.toHostPath(parent))
 		}
 		if !s.restoreTargetMounted(r.copy) {
@@ -219,20 +220,20 @@ func (s *Service) makeBesideFolders(roots []besideRoot, dirs []backup.RestoreDir
 	var made []string
 	undo = func() {
 		for _, p := range made {
-			if err := os.RemoveAll(p); err != nil {
+			if err := os.RemoveAll(hostfs.Native(p)); err != nil {
 				log.Printf("api: restore: removing the unfinished copy %q: %v", s.toHostPath(p), err)
 			}
 		}
 	}
 	for _, r := range roots {
 		if r.volume != "" {
-			if fi, err := os.Stat(r.copy); err != nil || !fi.IsDir() {
+			if fi, err := os.Stat(hostfs.Native(r.copy)); err != nil || !fi.IsDir() {
 				undo()
 				return nil, fmt.Errorf("the new volume %s%s is not at %s", r.volume, besideSuffix, s.toHostPath(r.copy))
 			}
 			continue
 		}
-		if err := os.Mkdir(r.copy, 0o755); err != nil { //nolint:gosec // G301: a restored folder on a share must stay readable for its user
+		if err := os.Mkdir(hostfs.Native(r.copy), 0o755); err != nil { //nolint:gosec // G301: a restored folder on a share must stay readable for its user
 			undo()
 			if errors.Is(err, fs.ErrExist) {
 				return nil, destinationRefusal("%s already exists. Move or remove it, then restore again", s.toHostPath(r.copy))
@@ -242,7 +243,7 @@ func (s *Service) makeBesideFolders(roots []besideRoot, dirs []backup.RestoreDir
 		made = append(made, r.copy)
 	}
 	for _, d := range dirs {
-		if err := paths.EnsureDirReadable(d.Target); err != nil {
+		if err := paths.EnsureDirReadable(hostfs.Native(d.Target)); err != nil {
 			undo()
 			return nil, fmt.Errorf("create %s: %w", s.toHostPath(d.Target), err)
 		}
@@ -256,16 +257,16 @@ func (s *Service) makeBesideFolders(roots []besideRoot, dirs []backup.RestoreDir
 // likeOriginal gives a copy's root the owner and mode of the folder it
 // copies, when that folder is still there.
 func likeOriginal(r besideRoot) {
-	info, err := os.Stat(r.original)
+	info, err := os.Stat(hostfs.Native(r.original))
 	if err != nil || !info.IsDir() {
 		return
 	}
 	if uid, gid, ok := dirOwner(info); ok {
-		if err := os.Lchown(r.copy, uid, gid); err != nil {
+		if err := os.Lchown(hostfs.Native(r.copy), uid, gid); err != nil {
 			log.Printf("api: restore: owner of the copy's folder: %v", err)
 		}
 	}
-	if err := os.Chmod(r.copy, info.Mode().Perm()); err != nil {
+	if err := os.Chmod(hostfs.Native(r.copy), info.Mode().Perm()); err != nil {
 		log.Printf("api: restore: mode of the copy's folder: %v", err)
 	}
 }
