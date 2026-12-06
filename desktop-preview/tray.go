@@ -99,11 +99,11 @@ func (t *tray) attach(app *application.App) {
 	t.stand.open = func() { application.InvokeAsync(t.showMain) }
 	t.stand.changed = func(by string) { application.InvokeAsync(func() { t.follow(by) }) }
 
-	// The window opens once the page has loaded the first time, so starting
-	// the preview shows something before anyone finds the icon.
+	// Starting the program opens the app like any installed program. The
+	// main window waits for its page, so it never shows blank.
 	var first sync.Once
-	t.win.OnWindowEvent(events.Windows.WebViewNavigationCompleted, func(*application.WindowEvent) {
-		first.Do(func() { application.InvokeAsync(t.open) })
+	t.main.OnWindowEvent(events.Windows.WebViewNavigationCompleted, func(*application.WindowEvent) {
+		first.Do(func() { application.InvokeAsync(t.showMain) })
 	})
 }
 
@@ -151,9 +151,6 @@ func (t *tray) follow(by string) {
 	}
 	if by != "main" {
 		t.main.Reload()
-	}
-	if by == "menu" {
-		t.open()
 	}
 }
 
