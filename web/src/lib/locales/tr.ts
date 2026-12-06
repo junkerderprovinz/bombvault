@@ -5644,6 +5644,7 @@ const tr: Partial<Translations> = {
   "desk.nextBackup": "Next backup",
   "desk.notYet": "Not yet",
   "desk.notPlanned": "Not planned",
+  "desk.dueSince": "Due since {time}",
   "desk.folders": "Backed up from this computer",
   "desk.foldersTip": "{home} decides which folders it backs up. To change them, open this computer on your BombVault.",
   "desk.pause": "Pause",

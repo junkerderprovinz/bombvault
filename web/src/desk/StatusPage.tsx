@@ -125,7 +125,11 @@ export function StatusPage({ state, onState }: { state: DeskState; onState: (sta
         </SettingRow>
         <SettingRow label={t("desk.nextBackup")}>
           <span className="text-sm text-stone-text tabular-nums">
-            {state.waiting && state.waiting !== "paused" ? t("desk.notYet") : state.nextAt ? formatRecent(state.nextAt, lang) : t("desk.notPlanned")}
+            {!state.nextAt
+              ? t("desk.notPlanned")
+              : state.nextAt * 1000 <= Date.now()
+                ? t("desk.dueSince").replace("{time}", () => formatRecent(state.nextAt, lang))
+                : formatRecent(state.nextAt, lang)}
           </span>
         </SettingRow>
       </Rows>
