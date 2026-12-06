@@ -1,0 +1,1 @@
+BombVault 10.7.13 takes over your backup jobs from borgmatic and Vorta: folders, excludes, destinations and schedules come along, passphrases stay out.
