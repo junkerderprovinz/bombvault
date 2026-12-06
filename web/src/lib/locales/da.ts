@@ -5560,7 +5560,6 @@ const da: Partial<Translations> = {
   "nodes.restoreAsk": "Gendan {name} på noden fra sikkerhedskopien fra {time}? Det, der ligger der nu, bliver erstattet.",
   "nodes.restoreStarted": "Gendannelsen af {name} er startet på noden.",
   "nodes.entryMissing": "Noden har ikke denne post på sin liste.",
-  "nodes.when": "Hvornår den sikkerhedskopierer",
   "nodes.whenTip": "Denne instans starter nodens sikkerhedskopier på disse tidspunkter. Er noden væk på det tidspunkt, starter de, så snart den er tilbage. Mens denne instans rydder op i nodens gamle sikkerhedskopier, venter de, til den er færdig.",
   "nodes.startAt": "Sikkerhedskopierer dagligt kl.",
   "nodes.startAtTip": "Containere og mapper starter begge på dette tidspunkt. Denne instans foreslår en halv time efter sine egne sikkerhedskopier af containere. Senere kan du give hver sektion sin egen plan på nodens kort.",

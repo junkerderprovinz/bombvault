@@ -5570,7 +5570,6 @@ const lv: Partial<Translations> = {
   "nodes.restoreAsk": "Atjaunot ierakstu {name} mezglā no rezerves kopijas ({time})? Tas, kas tur ir tagad, tiks aizstāts.",
   "nodes.restoreStarted": "Mezglā sākta ieraksta {name} atjaunošana.",
   "nodes.entryMissing": "Mezgla sarakstā šī ieraksta nav.",
-  "nodes.when": "Kad tas veido kopijas",
   "nodes.whenTip": "Šī instance šajos laikos sāk mezgla rezerves kopēšanu. Ja mezgls tobrīd nav pieejams, tā sākas, tiklīdz tas atgriežas. Kamēr šī instance kārto mezgla vecās rezerves kopijas, tā gaida, līdz darbs ir pabeigts.",
   "nodes.startAt": "Veido kopijas katru dienu plkst.",
   "nodes.startAtTip": "Konteineri un mapes sākas šajā laikā. Šī instance iesaka pusstundu pēc savu konteineru rezerves kopijām. Vēlāk mezgla kartītē katrai sadaļai varat iestatīt savu grafiku.",

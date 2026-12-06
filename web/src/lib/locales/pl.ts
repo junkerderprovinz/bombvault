@@ -5558,7 +5558,6 @@ const pl: Partial<Translations> = {
   "nodes.restoreAsk": "Przywrócić wpis {name} na węźle z kopii zapasowej z {time}? To, co jest tam teraz, zostanie zastąpione.",
   "nodes.restoreStarted": "Przywracanie wpisu {name} ruszyło na węźle.",
   "nodes.entryMissing": "Węzeł nie ma tego wpisu na liście.",
-  "nodes.when": "Kiedy robi kopie",
   "nodes.whenTip": "Ta instancja uruchamia kopie zapasowe węzła o tych porach. Jeśli węzła wtedy nie ma, ruszają, gdy tylko wróci. Gdy ta instancja porządkuje stare kopie węzła, czekają, aż skończy.",
   "nodes.startAt": "Robi kopie codziennie o",
   "nodes.startAtTip": "Kontenery i foldery ruszają o tej porze. Ta instancja proponuje pół godziny po własnych kopiach kontenerów. Później na karcie węzła możesz nadać każdej sekcji własny harmonogram.",

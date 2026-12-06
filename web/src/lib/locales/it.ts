@@ -5559,7 +5559,6 @@ const it: Partial<Translations> = {
   "nodes.restoreAsk": "Ripristinare {name} sul nodo dal backup del {time}? Quello che c'è ora verrà sostituito.",
   "nodes.restoreStarted": "Il ripristino di {name} è partito sul nodo.",
   "nodes.entryMissing": "Il nodo non elenca questo elemento.",
-  "nodes.when": "Quando fa il backup",
   "nodes.whenTip": "Questa istanza avvia i backup del nodo a questi orari. Se in quel momento il nodo non c'è, partono appena torna. Mentre questa istanza riordina i vecchi backup del nodo, aspettano che abbia finito.",
   "nodes.startAt": "Fa il backup ogni giorno alle",
   "nodes.startAtTip": "Container e cartelle partono entrambi a quest'ora. Questa istanza propone mezz'ora dopo i propri backup dei container. In seguito puoi dare a ogni sezione la sua pianificazione sulla scheda del nodo.",

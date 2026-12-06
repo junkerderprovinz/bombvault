@@ -57,7 +57,8 @@ test("every node has its card with its state, where its backups go and its actio
   await expect(online).toContainText(NODE.name);
   await expect(online).toContainText(t("instances.connected"));
   await expect(online).toContainText("v10.5.0");
-  await expect(online).toContainText(NODE.placementTarget ?? "");
+  await expect(online).toContainText(new URL(NODE.placementTarget!).host);
+  await expect(online.locator(`bdi[title="${NODE.placementTarget}"]`)).toBeVisible();
   for (const key of ["nodes.editPlacement", "nodes.rejoin", "nodes.release"]) {
     await expect(online.getByRole("button", { name: t(key) })).toBeVisible();
   }
@@ -348,7 +349,7 @@ test("a node that keeps its own backups shows where on its card and keeps its ad
   await page.goto("/instances");
   const online = card(page, NODE.id);
   await expect(online).toContainText(t("nodes.fig.onNode"));
-  await expect(online).toContainText(KEPT_AT);
+  await expect(online).toContainText(new URL(KEPT_AT).host);
   await online.getByRole("button", { name: t("nodes.editPlacement") }).click();
   const box = page.getByRole("dialog", { name: t("nodes.editPlacement") });
   await expect(box.getByRole("radio", { name: new RegExp(`^${t("nodes.toNode")}`) })).toHaveAttribute("aria-checked", "true");

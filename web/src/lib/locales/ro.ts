@@ -5561,7 +5561,6 @@ const ro: Partial<Translations> = {
   "nodes.restoreAsk": "Restaurezi {name} pe nod din copia de rezervă din {time}? Ce e acolo acum va fi înlocuit.",
   "nodes.restoreStarted": "Restaurarea pentru {name} a pornit pe nod.",
   "nodes.entryMissing": "Nodul nu listează acest element.",
-  "nodes.when": "Când face copii",
   "nodes.whenTip": "Această instanță pornește copiile de rezervă ale nodului la aceste ore. Dacă nodul nu e disponibil atunci, pornesc imediat ce revine. Cât timp această instanță face ordine în copiile vechi ale nodului, așteaptă până termină.",
   "nodes.startAt": "Face copii zilnic la",
   "nodes.startAtTip": "Containerele și dosarele pornesc ambele la această oră. Această instanță propune o jumătate de oră după propriile copii ale containerelor. Mai târziu poți da fiecărei secțiuni propriul program din cardul nodului.",

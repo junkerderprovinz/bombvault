@@ -5571,7 +5571,6 @@ const ms: Partial<Translations> = {
   "nodes.restoreAsk": "Pulihkan {name} pada nod daripada sandaran {time}? Apa yang ada di sana sekarang akan diganti.",
   "nodes.restoreStarted": "Pemulihan {name} telah bermula pada nod.",
   "nodes.entryMissing": "Nod tidak menyenaraikan entri ini.",
-  "nodes.when": "Bila ia membuat sandaran",
   "nodes.whenTip": "Instans ini memulakan sandaran nod pada waktu-waktu ini. Jika nod tiada ketika itu, sandaran bermula sebaik sahaja ia kembali. Semasa instans ini mengemas sandaran lama nod, sandaran menunggu sehingga ia selesai.",
   "nodes.startAt": "Membuat sandaran setiap hari pada",
   "nodes.startAtTip": "Bekas dan folder kedua-duanya bermula pada waktu ini. Instans ini mencadangkan setengah jam selepas sandaran bekasnya sendiri. Kemudian anda boleh memberi setiap bahagian jadualnya sendiri pada kad nod.",

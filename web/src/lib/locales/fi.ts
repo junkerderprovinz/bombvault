@@ -5560,7 +5560,6 @@ const fi: Partial<Translations> = {
   "nodes.restoreAsk": "Palautetaanko {name} solmulle varmuuskopiosta, joka on tehty {time}? Siellä nyt oleva korvataan.",
   "nodes.restoreStarted": "{name}: palautus alkoi solmulla.",
   "nodes.entryMissing": "Solmu ei listaa tätä merkintää.",
-  "nodes.when": "Milloin se varmuuskopioi",
   "nodes.whenTip": "Tämä instanssi käynnistää solmun varmuuskopiot näihin aikoihin. Jos solmu ei silloin ole tavoitettavissa, ne alkavat heti kun se palaa. Kun tämä instanssi siivoaa solmun vanhoja varmuuskopioita, ne odottavat, kunnes se on valmis.",
   "nodes.startAt": "Varmuuskopioi päivittäin klo",
   "nodes.startAtTip": "Säilöt ja kansiot alkavat molemmat tähän aikaan. Tämä instanssi ehdottaa puoli tuntia omien säilöjensä varmuuskopioinnin jälkeen. Voit myöhemmin antaa kullekin osiolle oman aikataulun solmun kortilla.",

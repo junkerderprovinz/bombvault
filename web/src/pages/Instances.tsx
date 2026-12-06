@@ -25,7 +25,7 @@ import { relativeTime } from "../lib/reltime";
 import { useLoudAnomalies } from "../lib/useAnomalies";
 import { ForgetKeyButton } from "./instances/ForgetKeyButton";
 import { FortressAppsSection } from "./settings/pairing/FortressSection";
-import { Facts, Figure, InstanceCard, InstanceMark } from "./instances/InstanceCard";
+import { Facts, Figure, InstanceCard, InstanceMark, ThisInstanceBadge } from "./instances/InstanceCard";
 import { NetPicture, useNetHover } from "./instances/NetPicture";
 import { AddNodeWindow } from "./instances/AddNodeWindow";
 import { KeyDepositWindow } from "./instances/KeyDepositWindow";
@@ -128,7 +128,8 @@ function SelfCard({
       name={self.name}
       kind="self"
       os={self.os}
-      facts={<Facts items={[t("instances.thisInstance"), self.version]} />}
+      badges={<ThisInstanceBadge />}
+      facts={<Facts items={[self.version]} />}
       figures={<ProtectionFigures domains={self.domains} anomalies={anomalies} />}
       actions={
         <>

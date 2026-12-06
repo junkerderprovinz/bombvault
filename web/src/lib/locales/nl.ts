@@ -5560,7 +5560,6 @@ const nl: Partial<Translations> = {
   "nodes.restoreAsk": "{name} op de node herstellen uit de back-up van {time}? Wat er nu staat, wordt vervangen.",
   "nodes.restoreStarted": "Het herstel van {name} is op de node gestart.",
   "nodes.entryMissing": "De node kent dit item niet.",
-  "nodes.when": "Wanneer hij back-upt",
   "nodes.whenTip": "Deze instantie start de back-ups van de node op deze tijden. Is de node er dan niet, dan beginnen ze zodra hij terug is. Terwijl deze instantie de oude back-ups van de node opruimt, wachten ze tot ze klaar is.",
   "nodes.startAt": "Maakt dagelijks back-ups om",
   "nodes.startAtTip": "Containers en mappen beginnen allebei op dit tijdstip. Deze instantie stelt een halfuur na haar eigen containerback-ups voor. Later kun je elk onderdeel een eigen schema geven op de kaart van de node.",

@@ -5559,7 +5559,6 @@ const sv: Partial<Translations> = {
   "nodes.restoreAsk": "Återställa {name} på noden från säkerhetskopian från {time}? Det som finns där nu ersätts.",
   "nodes.restoreStarted": "Återställningen av {name} har startat på noden.",
   "nodes.entryMissing": "Noden listar inte den här posten.",
-  "nodes.when": "När den säkerhetskopierar",
   "nodes.whenTip": "Den här instansen startar nodens säkerhetskopior vid de här tiderna. Är noden borta då, startar de så fort den är tillbaka. Medan den här instansen städar bland nodens gamla säkerhetskopior väntar de tills den är klar.",
   "nodes.startAt": "Säkerhetskopierar dagligen kl.",
   "nodes.startAtTip": "Containrar och mappar startar båda vid den här tiden. Den här instansen föreslår en halvtimme efter sina egna säkerhetskopior av containrar. Senare kan du ge varje del ett eget schema på nodens kort.",

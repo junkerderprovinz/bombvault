@@ -5558,7 +5558,6 @@ const es: Partial<Translations> = {
   "nodes.restoreAsk": "¿Restaurar {name} en el nodo desde la copia del {time}? Lo que hay ahora allí se reemplazará.",
   "nodes.restoreStarted": "La restauración de {name} ha empezado en el nodo.",
   "nodes.entryMissing": "El nodo no tiene esta entrada en su lista.",
-  "nodes.when": "Cuándo hace copias",
   "nodes.whenTip": "Esta instancia inicia las copias del nodo a estas horas. Si el nodo no está en ese momento, empiezan en cuanto vuelve. Mientras esta instancia ordena las copias antiguas del nodo, esperan hasta que termina.",
   "nodes.startAt": "Hace copias cada día a las",
   "nodes.startAtTip": "Los contenedores y las carpetas empiezan a esta hora. Esta instancia propone media hora después de sus propias copias de contenedores. Más adelante puedes dar a cada sección su propia programación en la tarjeta del nodo.",

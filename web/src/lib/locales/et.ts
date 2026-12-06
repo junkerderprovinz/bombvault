@@ -5571,7 +5571,6 @@ const et: Partial<Translations> = {
   "nodes.restoreAsk": "Kas taastada {name} sõlmes varundusest, mis tehti {time}? Praegu seal olev asendatakse.",
   "nodes.restoreStarted": "Taastamine algas sõlmes: {name}.",
   "nodes.entryMissing": "Sõlm ei loetle seda kirjet.",
-  "nodes.when": "Millal see varundab",
   "nodes.whenTip": "See eksemplar käivitab sõlme varundused nendel aegadel. Kui sõlm pole siis kättesaadav, algavad need kohe, kui ta tagasi on. Kui see eksemplar parasjagu sõlme vanu varundusi korrastab, ootavad need, kuni ta valmis saab.",
   "nodes.startAt": "Varundab iga päev kell",
   "nodes.startAtTip": "Konteinerid ja kaustad alustavad mõlemad sel ajal. See eksemplar soovitab pool tundi pärast oma konteinerite varundusi. Hiljem saad sõlme kaardil anda igale jaotisele oma ajakava.",

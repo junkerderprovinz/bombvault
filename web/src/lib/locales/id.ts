@@ -5570,7 +5570,6 @@ const id: Partial<Translations> = {
   "nodes.restoreAsk": "Pulihkan {name} di node dari cadangan {time}? Isi yang ada di sana sekarang akan diganti.",
   "nodes.restoreStarted": "Pemulihan {name} dimulai di node.",
   "nodes.entryMissing": "Node tidak mencantumkan entri ini.",
-  "nodes.when": "Kapan mencadangkan",
   "nodes.whenTip": "Instance ini memulai pencadangan node pada waktu-waktu ini. Jika node sedang tidak tersedia saat itu, pencadangan dimulai begitu node kembali. Selama instance ini merapikan cadangan lama node, pencadangan menunggu sampai selesai.",
   "nodes.startAt": "Mencadangkan setiap hari pukul",
   "nodes.startAtTip": "Kontainer dan folder sama-sama mulai pada waktu ini. Instance ini menyarankan setengah jam setelah pencadangan kontainernya sendiri. Nanti Anda bisa memberi setiap bagian jadwalnya sendiri di kartu node.",

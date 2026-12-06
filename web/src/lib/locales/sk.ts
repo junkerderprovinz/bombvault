@@ -5571,7 +5571,6 @@ const sk: Partial<Translations> = {
   "nodes.restoreAsk": "Obnoviť {name} na uzle zo zálohy z {time}? To, čo tam je teraz, sa nahradí.",
   "nodes.restoreStarted": "Obnova {name} sa na uzle spustila.",
   "nodes.entryMissing": "Uzol túto položku nemá v zozname.",
-  "nodes.when": "Kedy zálohuje",
   "nodes.whenTip": "Táto inštancia spúšťa zálohy uzla v tieto časy. Ak vtedy uzol nie je dostupný, spustia sa hneď, ako sa vráti. Kým táto inštancia upratuje staré zálohy uzla, počkajú, kým skončí.",
   "nodes.startAt": "Zálohuje denne o",
   "nodes.startAtTip": "Kontajnery aj priečinky začínajú v tento čas. Táto inštancia navrhuje pol hodiny po svojich vlastných zálohách kontajnerov. Neskôr môžeš na karte uzla dať každej časti vlastný plán.",

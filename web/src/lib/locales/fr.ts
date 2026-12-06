@@ -5560,7 +5560,6 @@ const fr: Partial<Translations> = {
   "nodes.restoreAsk": "Restaurer {name} sur le nœud à partir de la sauvegarde du {time} ? Ce qui s'y trouve maintenant sera remplacé.",
   "nodes.restoreStarted": "La restauration de {name} a démarré sur le nœud.",
   "nodes.entryMissing": "Le nœud ne liste pas cet élément.",
-  "nodes.when": "Quand il sauvegarde",
   "nodes.whenTip": "Cette instance lance les sauvegardes du nœud à ces heures. Si le nœud est absent à ce moment-là, elles démarrent dès qu'il revient. Pendant que cette instance fait le tri dans les anciennes sauvegardes du nœud, elles attendent qu'elle ait fini.",
   "nodes.startAt": "Sauvegarde chaque jour à",
   "nodes.startAtTip": "Les conteneurs et les dossiers démarrent tous deux à cette heure. Cette instance propose une demi-heure après ses propres sauvegardes de conteneurs. Vous pourrez ensuite donner à chaque section sa propre planification sur la carte du nœud.",

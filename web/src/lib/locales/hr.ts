@@ -5571,7 +5571,6 @@ const hr: Partial<Translations> = {
   "nodes.restoreAsk": "Vratiti {name} na čvoru iz sigurnosne kopije od {time}? Ono što je sada ondje bit će zamijenjeno.",
   "nodes.restoreStarted": "Vraćanje stavke {name} pokrenuto je na čvoru.",
   "nodes.entryMissing": "Čvor ne navodi ovu stavku.",
-  "nodes.when": "Kada radi kopije",
   "nodes.whenTip": "Ova instanca pokreće sigurnosne kopije čvora u ta vremena. Ako čvor tada nije dostupan, počinju čim se vrati. Dok ova instanca posprema stare kopije čvora, čekaju da završi.",
   "nodes.startAt": "Radi kopije svaki dan u",
   "nodes.startAtTip": "Kontejneri i mape počinju u to vrijeme. Ova instanca predlaže pola sata nakon vlastitih kopija kontejnera. Kasnije možete svakom odjeljku dati vlastiti raspored na kartici čvora.",

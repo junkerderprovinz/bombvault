@@ -111,7 +111,7 @@ describe("NodeCards", () => {
     expect(c.getByText("vps-falkenstein")).toBeTruthy();
     expect(c.getByText(en["instances.connected"])).toBeTruthy();
     expect(c.getByText("v10.5.0")).toBeTruthy();
-    expect(c.getByText("https://backup.example.org")).toBeTruthy();
+    expect(c.getByText("backup.example.org").getAttribute("title")).toBe("https://backup.example.org");
     expect(c.getByText(en["nodes.fig.receiver"])).toBeTruthy();
     expect((c.getByRole("button", { name: en["nodes.editPlacement"] }) as HTMLButtonElement).disabled).toBe(false);
   });
@@ -129,7 +129,7 @@ describe("NodeCards", () => {
     await renderCards([{ ...online, placement: "node", placementTarget: "https://203.0.113.7:8443" }]);
     const c = within(card("n1"));
     expect(c.getByText(en["nodes.fig.onNode"])).toBeTruthy();
-    expect(c.getByText("https://203.0.113.7:8443")).toBeTruthy();
+    expect(c.getByText("203.0.113.7:8443").getAttribute("title")).toBe("https://203.0.113.7:8443");
   });
 
   it("shows where the copies of a node go while it follows this instance's copies", async () => {

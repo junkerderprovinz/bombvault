@@ -5554,7 +5554,6 @@ const sl: Partial<Translations> = {
   "nodes.restoreAsk": "Obnovim {name} na vozlišču iz varnostne kopije, narejene {time}? Kar je tam zdaj, bo zamenjano.",
   "nodes.restoreStarted": "Obnova {name} se je začela na vozlišču.",
   "nodes.entryMissing": "Vozlišče tega vnosa nima na seznamu.",
-  "nodes.when": "Kdaj dela kopije",
   "nodes.whenTip": "Ta instanca ob teh časih zažene varnostne kopije vozlišča. Če vozlišča takrat ni, se začnejo, takoj ko se vrne. Medtem ko ta instanca pospravlja stare kopije vozlišča, počakajo, da konča.",
   "nodes.startAt": "Dela kopije vsak dan ob",
   "nodes.startAtTip": "Vsebniki in mape se začnejo ob tem času. Ta instanca predlaga pol ure po svojih kopijah vsebnikov. Pozneje lahko na kartici vozlišča vsakemu razdelku nastaviš svoj urnik.",

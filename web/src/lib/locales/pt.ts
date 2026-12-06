@@ -5560,7 +5560,6 @@ const pt: Partial<Translations> = {
   "nodes.restoreAsk": "Restaurar {name} no nó a partir do backup de {time}? O que lá está agora será substituído.",
   "nodes.restoreStarted": "O restauro de {name} começou no nó.",
   "nodes.entryMissing": "O nó não tem esta entrada na lista.",
-  "nodes.when": "Quando faz backup",
   "nodes.whenTip": "Esta instância inicia os backups do nó a estas horas. Se o nó não estiver disponível nessa altura, começam assim que voltar. Enquanto esta instância arruma os backups antigos do nó, esperam até ela terminar.",
   "nodes.startAt": "Faz backup todos os dias às",
   "nodes.startAtTip": "Os contentores e as pastas começam ambos a esta hora. Esta instância sugere meia hora depois dos seus próprios backups de contentores. Mais tarde podes dar a cada secção o seu próprio horário no cartão do nó.",

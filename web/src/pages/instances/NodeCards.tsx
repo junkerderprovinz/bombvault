@@ -12,6 +12,7 @@ import { relativeTime } from "../../lib/reltime";
 import { useToast } from "../../lib/toast";
 import { useConfirm } from "../../lib/useConfirm";
 import { Facts, Figure, InstanceCard } from "./InstanceCard";
+import { Rows, SettingRow } from "../../components/storage/rows";
 import { Toggle } from "../../components/Toggle";
 import { RejoinWindow } from "./NodePhrase";
 import { PlacementWindow } from "./NodePlacement";
@@ -19,6 +20,16 @@ import { NodeCardSchedule } from "./NodeSchedule";
 import { isAdopted, isComputer, isPlanned } from "../../lib/useNodes";
 
 const PLACEMENT_LABEL = { receiver: "nodes.fig.receiver", location: "nodes.fig.location", node: "nodes.fig.onNode" } as const;
+
+/** hostOf is the host of an address such as https://backup.tower.example.org,
+ *  and anything else as it is. */
+function hostOf(target: string): string {
+  try {
+    return new URL(target).host || target;
+  } catch {
+    return target;
+  }
+}
 
 /** ComputerFigures are what a computer's card adds: when it last backed up,
  *  and what holds back the backup that is due. Only an unreachable target
@@ -72,14 +83,12 @@ function PlanSwitch({ node, onChanged, onPlanned }: { node: NodeView; onChanged:
   }
 
   return (
-    <div data-plan-switch={planned ? "on" : "off"} className="flex items-center gap-3">
-      <span className="flex min-w-0 flex-1 items-center gap-1.5 text-sm text-stone-text">
-        {t("nodes.planHere")}
-        <InfoBubble tip={t("nodes.planHereComputerTip").replace("{name}", () => node.name)} />
+    <SettingRow label={t("nodes.planHere")} hint={t("nodes.planHereComputerTip").replace("{name}", () => node.name)} narrow>
+      <span data-plan-switch={planned ? "on" : "off"} className="flex">
+        <Toggle label={t("nodes.planHere")} hideLabel checked={planned} disabled={busy || !isAdopted(node)} onChange={(on) => void change(on)} />
       </span>
-      <Toggle label={t("nodes.planHere")} hideLabel checked={planned} disabled={busy || !isAdopted(node)} onChange={(on) => void change(on)} />
       {confirmDialog}
-    </div>
+    </SettingRow>
   );
 }
 
@@ -174,8 +183,8 @@ export function NodeCards({
                 <Figure
                   value={
                     node.placementTarget ? (
-                      <bdi dir="ltr" className="wrap-anywhere">
-                        {node.placementTarget}
+                      <bdi dir="ltr" title={node.placementTarget} className="wrap-anywhere">
+                        {hostOf(node.placementTarget)}
                       </bdi>
                     ) : (
                       t("nodes.notPlaced")
@@ -221,8 +230,12 @@ export function NodeCards({
             }
             index={firstIndex + i}
           >
-            {!releasing && computer && <PlanSwitch node={node} onChanged={onChanged} onPlanned={() => setPlacing(node)} />}
-            {!releasing && planned && <NodeCardSchedule node={node} onSaved={onChanged} />}
+            {!releasing && (computer || planned) && (
+              <Rows>
+                {computer && <PlanSwitch node={node} onChanged={onChanged} onPlanned={() => setPlacing(node)} />}
+                {planned && <NodeCardSchedule node={node} onSaved={onChanged} />}
+              </Rows>
+            )}
           </InstanceCard>
         );
       })}

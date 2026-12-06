@@ -5550,7 +5550,6 @@ const vi: Partial<Translations> = {
   "nodes.restoreAsk": "Khôi phục {name} trên node từ bản sao lưu lúc {time}? Những gì đang có ở đó sẽ bị thay thế.",
   "nodes.restoreStarted": "Đã bắt đầu khôi phục {name} trên node.",
   "nodes.entryMissing": "Node không có mục này trong danh sách.",
-  "nodes.when": "Thời điểm sao lưu",
   "nodes.whenTip": "Phiên bản này bắt đầu sao lưu cho node vào các thời điểm này. Nếu lúc đó node không có mặt, việc sao lưu sẽ bắt đầu ngay khi node quay lại. Trong lúc phiên bản này dọn dẹp các bản sao lưu cũ của node, việc sao lưu sẽ chờ đến khi xong.",
   "nodes.startAt": "Sao lưu hằng ngày lúc",
   "nodes.startAtTip": "Container và thư mục đều bắt đầu vào giờ này. Phiên bản này đề xuất nửa giờ sau khi tự sao lưu container của mình. Sau này bạn có thể đặt lịch riêng cho từng phần trên thẻ của node.",

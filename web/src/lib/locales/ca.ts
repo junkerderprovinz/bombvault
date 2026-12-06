@@ -5571,7 +5571,6 @@ const ca: Partial<Translations> = {
   "nodes.restoreAsk": "Vols restaurar {name} al node des de la còpia del {time}? El que hi ha ara se substituirà.",
   "nodes.restoreStarted": "La restauració de {name} s'ha iniciat al node.",
   "nodes.entryMissing": "El node no té aquesta entrada a la llista.",
-  "nodes.when": "Quan fa còpies",
   "nodes.whenTip": "Aquesta instància inicia les còpies del node a aquestes hores. Si llavors el node no hi és, comencen tan bon punt torna. Mentre aquesta instància endreça les còpies antigues del node, esperen fins que acaba.",
   "nodes.startAt": "Fa còpies cada dia a les",
   "nodes.startAtTip": "Els contenidors i les carpetes comencen tots dos a aquesta hora. Aquesta instància proposa mitja hora després de les seves pròpies còpies de contenidors. Més endavant pots donar a cada secció la seva programació des de la targeta del node.",

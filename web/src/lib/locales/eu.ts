@@ -5571,7 +5571,6 @@ const eu: Partial<Translations> = {
   "nodes.restoreAsk": "{name} nodoan berrezarri nahi duzu? Babeskopia: {time}. Orain han dagoena ordeztu egingo da.",
   "nodes.restoreStarted": "Berrezartzea nodoan hasi da: {name}.",
   "nodes.entryMissing": "Nodoak ez du sarrera hau zerrendatzen.",
-  "nodes.when": "Noiz egiten dituen babeskopiak",
   "nodes.whenTip": "Instantzia honek nodoaren babeskopiak ordu hauetan abiarazten ditu. Nodoa orduan ez badago, itzuli bezain laster hasten dira. Instantzia honek nodoaren babeskopia zaharrak txukuntzen dituen bitartean, amaitu arte itxaroten dute.",
   "nodes.startAt": "Egunero babeskopia ordu honetan:",
   "nodes.startAtTip": "Edukiontziak eta karpetak ordu honetan hasten dira biak. Instantzia honek bere edukiontzien babeskopiak eta ordu erdi geroago proposatzen du. Geroago, nodoaren txartelean atal bakoitzari bere programazioa eman diezaiokezu.",

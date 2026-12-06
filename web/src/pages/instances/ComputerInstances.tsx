@@ -7,13 +7,14 @@ import { useCallback, useEffect, useId, useState, type CSSProperties } from "rea
 import { Badge } from "../../components/Badge";
 import { Button } from "../../components/Button";
 import { IconUnlink } from "../../components/glyphs";
+import { Rows, SettingRow } from "../../components/storage/rows";
 import { getGroup, getHealth, joinGroup, leaveGroup, type GroupMember, type GroupState } from "../../lib/api";
 import { useT } from "../../lib/i18n";
 import { useToast } from "../../lib/toast";
 import { useConfirm } from "../../lib/useConfirm";
 import { refusalText } from "../settings/pairing/PhraseCard";
 import { usePhraseEntry } from "../settings/pairing/PhraseInput";
-import { Facts, Figure, InstanceCard } from "./InstanceCard";
+import { Facts, InstanceCard, ThisInstanceBadge } from "./InstanceCard";
 
 /** JoinCard takes the server's twelve words, in the field the server's own
  *  Pairing page uses. */
@@ -94,13 +95,19 @@ function ServerCard({ server, plans, onLeft, index }: { server: GroupMember; pla
         </Badge>
       }
       facts={<Facts items={[server.version]} />}
-      figures={<Figure value={plans ? server.name : t("desk.plannedHere")} label={t("desk.plannedBy")} />}
       actions={<Button label={t("desktop.leave")} labelKey="desktop.leave" glyph={<IconUnlink />} tone="neutral" onClick={() => void leave()} />}
       index={index}
     >
-      <p data-planned-by={plans ? "server" : "here"} className="text-sm text-stone-textSub">
-        {t(plans ? "desktop.plannedByServer" : "desktop.plansItself").replaceAll("{server}", server.name)}
-      </p>
+      <Rows>
+        <SettingRow
+          label={t("desk.plannedBy")}
+          note={t(plans ? "desktop.plannedByServer" : "desktop.plansItself").replaceAll("{server}", server.name)}
+        >
+          <span data-planned-by={plans ? "server" : "here"} className="text-sm font-semibold text-stone-text">
+            {plans ? server.name : t("desk.plannedHere")}
+          </span>
+        </SettingRow>
+      </Rows>
       {confirmDialog}
     </InstanceCard>
   );
@@ -136,7 +143,8 @@ export function ComputerInstances({ name }: { name: string }) {
           kind="self"
           caption={t("nodes.kindComputer")}
           os={health.os}
-          facts={<Facts items={[t("instances.thisInstance"), health.version]} />}
+          badges={<ThisInstanceBadge />}
+          facts={<Facts items={[health.version]} />}
           index={0}
         />
         {group && server && <ServerCard server={server} plans={!!group.plannedBy} onLeft={read} index={1} />}

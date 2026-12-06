@@ -5550,7 +5550,6 @@ const zh: Partial<Translations> = {
   "nodes.restoreAsk": "要在节点上从 {time} 的备份还原 {name} 吗？那里现有的内容将被替换。",
   "nodes.restoreStarted": "{name} 的还原已在节点上开始。",
   "nodes.entryMissing": "节点没有列出此条目。",
-  "nodes.when": "备份时间",
   "nodes.whenTip": "此实例会在这些时间启动节点的备份。如果节点届时不在线，备份会在它恢复后立即开始。在此实例整理节点的旧备份期间，备份会等到整理完成。",
   "nodes.startAt": "每天备份时间",
   "nodes.startAtTip": "容器和文件夹都在这个时间开始。此实例建议在它自己的容器备份半小时之后。之后你可以在节点卡片上为每个部分单独设置计划。",

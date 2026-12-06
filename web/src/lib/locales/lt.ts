@@ -5570,7 +5570,6 @@ const lt: Partial<Translations> = {
   "nodes.restoreAsk": "Atkurti įrašą {name} mazge iš atsarginės kopijos ({time})? Tai, kas ten yra dabar, bus pakeista.",
   "nodes.restoreStarted": "Mazge pradėtas įrašo {name} atkūrimas.",
   "nodes.entryMissing": "Mazgo sąraše šio įrašo nėra.",
-  "nodes.when": "Kada daromos kopijos",
   "nodes.whenTip": "Šis egzempliorius šiais laikais paleidžia mazgo atsargines kopijas. Jei tuo metu mazgo nėra, jos prasideda vos jam sugrįžus. Kol šis egzempliorius tvarko senas mazgo kopijas, jos palaukia, kol jis baigs.",
   "nodes.startAt": "Kopijas daro kasdien",
   "nodes.startAtTip": "Konteineriai ir aplankai prasideda šiuo metu. Šis egzempliorius siūlo pusvalandį po savo konteinerių atsarginių kopijų. Vėliau mazgo kortelėje galėsi kiekvienai daliai nustatyti atskirą tvarkaraštį.",

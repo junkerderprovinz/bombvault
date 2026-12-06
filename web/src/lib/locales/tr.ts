@@ -5559,7 +5559,6 @@ const tr: Partial<Translations> = {
   "nodes.restoreAsk": "{name}, düğümde {time} tarihli yedekten geri yüklensin mi? Şu an orada olan her şey değiştirilecek.",
   "nodes.restoreStarted": "{name} geri yüklemesi düğümde başladı.",
   "nodes.entryMissing": "Düğüm bu kaydı listelemiyor.",
-  "nodes.when": "Ne zaman yedekler",
   "nodes.whenTip": "Bu örnek, düğümün yedeklerini bu saatlerde başlatır. Düğüm o sırada ulaşılamıyorsa, yedekler döner dönmez başlar. Bu örnek düğümün eski yedeklerini toparlarken, yedekler işi bitene kadar bekler.",
   "nodes.startAt": "Her gün yedekleme saati",
   "nodes.startAtTip": "Konteynerler ve klasörler bu saatte birlikte başlar. Bu örnek, kendi konteyner yedeklerinden yarım saat sonrasını önerir. Daha sonra düğümün kartında her bölüme kendi zamanlamasını verebilirsin.",

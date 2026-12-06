@@ -5570,7 +5570,6 @@ const is: Partial<Translations> = {
   "nodes.restoreAsk": "Endurheimta {name} á hnútnum úr afritinu frá {time}? Því sem er þar núna verður skipt út.",
   "nodes.restoreStarted": "Endurheimt á {name} hófst á hnútnum.",
   "nodes.entryMissing": "Hnúturinn listar ekki þessa færslu.",
-  "nodes.when": "Hvenær hann tekur afrit",
   "nodes.whenTip": "Þetta tilvik ræsir afritun hnútsins á þessum tímum. Ef hnúturinn er ekki tengdur þá hefst hún um leið og hann kemur aftur. Á meðan þetta tilvik tekur til í gömlu afritum hnútsins bíður hún þar til því er lokið.",
   "nodes.startAt": "Tekur afrit daglega kl.",
   "nodes.startAtTip": "Gámar og möppur hefjast bæði á þessum tíma. Þetta tilvik stingur upp á hálftíma eftir eigin afritun gáma. Síðar geturðu gefið hverjum hluta sína eigin áætlun á spjaldi hnútsins.",

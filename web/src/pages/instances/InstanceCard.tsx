@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 
+import { Badge } from "../../components/Badge";
 import { hueVars } from "../../lib/appearance";
 import { withinBase } from "../../lib/base";
 import { useT, type TranslationKey } from "../../lib/i18n";
@@ -40,8 +41,8 @@ export function GlyphMark({ children }: { children: ReactNode }) {
 
 export function Figure({ value, label }: { value: ReactNode; label: string }) {
   return (
-    <div className="flex flex-col">
-      <b className="glim-num text-sm font-semibold text-stone-text">{value}</b>
+    <div className="flex min-w-0 flex-col">
+      <b className="glim-num min-w-0 text-sm font-semibold text-stone-text">{value}</b>
       <span className="text-dense uppercase tracking-[.14em] text-stone-textMuted">{label}</span>
     </div>
   );
@@ -119,13 +120,13 @@ export function InstanceCard({
         <div data-new="instances-card-logo" className="flex shrink-0 ps-4 py-5 md:py-7">
           {mark ?? <InstanceMark />}
         </div>
-        <div data-instance-text className="flex min-w-0 flex-1 flex-col gap-4 p-5 md:p-7">
+        <div data-instance-text className="@container flex min-w-0 flex-1 flex-col gap-4 p-5 md:p-7">
           <div className="flex flex-col gap-1">
-            {/* The name is never cut short: the badges move under it when the
-                two do not fit one line. */}
-            <div data-new="instances-full-names" className="flex flex-wrap items-start gap-x-2.5 gap-y-1.5">
-              <span className="min-w-0 max-w-full font-semibold text-stone-text wrap-anywhere">{name}</span>
-              {badges && <span className="ms-auto flex flex-wrap items-center gap-2">{badges}</span>}
+            {/* The status stays in the top corner on every card. The name is
+                never cut short and wraps beside it instead. */}
+            <div data-new="instances-full-names" className="flex items-start gap-2.5">
+              <span className="min-w-0 flex-1 font-semibold text-stone-text wrap-anywhere">{name}</span>
+              {badges && <span className="flex max-w-[60%] shrink-0 flex-wrap items-center justify-end gap-1.5">{badges}</span>}
             </div>
             {/* The system moves to a line of its own whole rather than break. */}
             <span data-card-kind={kind} className="text-dense uppercase tracking-[.14em] text-stone-textMuted">
@@ -141,7 +142,9 @@ export function InstanceCard({
             </span>
             {facts && <p className="text-xs text-stone-textMuted wrap-anywhere">{facts}</p>}
           </div>
-          {figures && <div className="flex flex-wrap items-baseline gap-x-7 gap-y-3 empty:hidden">{figures}</div>}
+          {/* One grid on every card, so the figures of cards side by side
+              stand in the same columns. */}
+          {figures && <div className="grid grid-cols-2 items-start gap-x-6 gap-y-3 empty:hidden @min-[26rem]:grid-cols-[repeat(3,minmax(0,12rem))]">{figures}</div>}
           {footBeside && foot("")}
         </div>
       </div>
@@ -163,5 +166,16 @@ export function Facts({ items }: { items: ReactNode[] }) {
         </span>
       ))}
     </>
+  );
+}
+
+/** ThisInstanceBadge marks the card of the instance the page belongs to,
+ *  where the other cards say whether they are connected. */
+export function ThisInstanceBadge() {
+  const { t } = useT();
+  return (
+    <Badge tone="neutral" size="large">
+      {t("instances.thisInstance")}
+    </Badge>
   );
 }
