@@ -277,6 +277,54 @@ func TestToolImportReadsADuplicacyRepository(t *testing.T) {
 	}
 }
 
+func TestToolImportReadsABorgmaticFolder(t *testing.T) {
+	f := toolImportFixture(t, "user/documents", "user/photos", "disks/usb-backup/borg")
+	copyFixtureTree(t, f, "borgmatic", "user/appdata/borgmatic/config")
+	res := f.do(http.MethodPost, "/api/import/tools/preview", map[string]any{"tool": "borgmatic", "path": "user/appdata/borgmatic/config"})
+	if raw, _ := json.Marshal(res); strings.Contains(string(raw), "not-a-real-passphrase") || strings.Contains(string(raw), "example-db-password") {
+		t.Fatalf("the preview carries a password: %s", raw)
+	}
+	jobs := asJSON[[]toolJobView](t, res["jobs"])
+	if len(jobs) != 2 {
+		t.Fatalf("jobs = %+v", jobs)
+	}
+	box, usb := jobs[0], jobs[1]
+	if box.Tool != "borgmatic" || box.Sets[0].Path != "user/documents" || box.Sets[1].Path != "user/photos" {
+		t.Errorf("storage box job = %+v", box)
+	}
+	want := []string{"*.tmp", "/mnt/user/documents/Scans/raw", "node_modules", "*.part"}
+	if !reflect.DeepEqual(box.Sets[0].Excludes, want) {
+		t.Errorf("documents excludes = %q, want %q (the exclude file sits next to the configuration)", box.Sets[0].Excludes, want)
+	}
+	if box.Dest.Location != "sftp://u123456@u123456.your-storagebox.de:23/borg/bombvault" {
+		t.Errorf("storage box destination = %+v", box.Dest)
+	}
+	if usb.Dest.Location != "disks/usb-backup/borg/bombvault" {
+		t.Errorf("usb destination = %+v", usb.Dest)
+	}
+	one := previewJobs(t, f, map[string]any{"tool": "borgmatic", "path": "user/appdata/borgmatic/config/config.yaml"})
+	if len(one) != 2 || !reflect.DeepEqual(one[0].Sets[0].Excludes, want) {
+		t.Errorf("choosing the file itself = %+v", one)
+	}
+}
+
+func TestToolImportReadsVortaExports(t *testing.T) {
+	f := toolImportFixture(t, "user/sam/Documents")
+	res := f.do(http.MethodPost, "/api/import/tools/preview", map[string]any{
+		"tool": "vorta", "files": []any{duplicatiFile(t, "vorta-home.json"), duplicatiFile(t, "vorta-old.json")},
+	})
+	if raw, _ := json.Marshal(res); strings.Contains(string(raw), "not-a-real-vorta-password") {
+		t.Fatalf("the preview carries the repository password: %s", raw)
+	}
+	jobs := asJSON[[]toolJobView](t, res["jobs"])
+	if len(jobs) != 2 || jobs[0].Tool != "vorta" || jobs[0].Name != "Home folder" || jobs[1].Name != "Music" {
+		t.Fatalf("jobs = %+v", jobs)
+	}
+	if jobs[0].Sets[0].Path != "user/sam/Documents" || jobs[0].Schedule != "0 0/6 * * *" {
+		t.Errorf("home folder = %+v", jobs[0])
+	}
+}
+
 func TestToolImportRefusesWhatItCannotRead(t *testing.T) {
 	f := toolImportFixture(t, "user/empty")
 	for _, body := range []map[string]any{
@@ -284,6 +332,8 @@ func TestToolImportRefusesWhatItCannotRead(t *testing.T) {
 		{"tool": "duplicacy", "path": "../outside"},
 		{"tool": "duplicati", "files": []any{duplicatiFile(t, "duplicati-encrypted.json.aes")}},
 		{"tool": "duplicati", "files": []any{}},
+		{"tool": "borgmatic", "path": "user/empty"},
+		{"tool": "vorta", "files": []any{duplicatiFile(t, "duplicati-photos.json")}},
 		{"tool": "borg"},
 	} {
 		if res := f.do(http.MethodPost, "/api/import/tools/preview", body); res["ok"] != false {

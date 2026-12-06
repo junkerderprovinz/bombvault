@@ -39,7 +39,8 @@ type toolImportFile struct {
 }
 
 // toolImportInput is where the other tool's settings come from: Duplicati
-// exports sent from the browser, or a Duplicacy folder under the host mount.
+// or Vorta exports sent from the browser, or a Duplicacy or borgmatic folder
+// under the host mount.
 // The apply sends it again, so a credential in the files never has to make a
 // round trip through the preview.
 type toolImportInput struct {
@@ -110,7 +111,7 @@ type toolJobResult struct {
 	Error    string   `json:"error,omitempty"`
 }
 
-// handleToolImportPreview reads the jobs of Duplicati or Duplicacy and says
+// handleToolImportPreview reads the jobs of another backup tool and says
 // what an import would make of each. It writes nothing.
 // POST /api/import/tools/preview
 func (h *Handler) handleToolImportPreview(w http.ResponseWriter, r *http.Request) {
@@ -222,8 +223,23 @@ func (h *Handler) readToolJobs(in toolImportInput, finder *folderFinder) ([]jobi
 		return jobs, nil
 	case "duplicacy":
 		return finder.readDuplicacy(in.Path)
+	case "borgmatic":
+		return finder.readBorgmatic(in.Path)
+	case "vorta":
+		if len(in.Files) == 0 {
+			return nil, errors.New("choose one or more profiles exported from Vorta")
+		}
+		jobs := make([]jobimport.Job, 0, len(in.Files))
+		for _, f := range in.Files {
+			job, err := jobimport.Vorta([]byte(f.Text))
+			if err != nil {
+				return nil, fmt.Errorf("%s: %w", f.Name, err)
+			}
+			jobs = append(jobs, job)
+		}
+		return jobs, nil
 	}
-	return nil, errors.New("choose Duplicati or Duplicacy")
+	return nil, errors.New("choose Duplicati, Duplicacy, borgmatic or Vorta")
 }
 
 func (h *Handler) toolDest(d jobimport.Destination, finder *folderFinder, repos []store.OffsiteTarget) toolDestView {
@@ -567,58 +583,136 @@ func (f *folderFinder) excludes(job jobimport.Job, source, rel string) []string 
 	return out
 }
 
-// readDuplicacy reads the Duplicacy settings in a folder under the mount: a
-// Duplicacy Web folder with duplicacy.json, a repository with .duplicacy in
-// it, or the .duplicacy folder itself. The files are opened through a root on
-// the mount, so a link cannot lead the reads out of it.
-func (f *folderFinder) readDuplicacy(sub string) ([]jobimport.Job, error) {
+// mountFiles reads the files below the host mount through a root on it, so a
+// link cannot lead the reads out of it.
+type mountFiles struct {
+	finder *folderFinder
+	root   *os.Root
+}
+
+// openMount opens the mount for reading and returns sub as a clean path
+// below it.
+func (f *folderFinder) openMount(sub string) (string, *mountFiles, error) {
 	if _, err := paths.Resolve(f.mount, sub); err != nil || strings.TrimSpace(sub) == "" {
-		return nil, errors.New("choose a folder below the host mount")
+		return "", nil, errors.New("choose a folder below the host mount")
 	}
 	root, err := os.OpenRoot(f.mount)
 	if err != nil {
-		return nil, fmt.Errorf("open the host mount: %w", err)
+		return "", nil, fmt.Errorf("open the host mount: %w", err)
 	}
-	defer root.Close() //nolint:errcheck // a directory handle
-	dir := strings.Trim(path.Clean("/"+filepath.ToSlash(sub)), "/")
-	read := func(rel string) ([]byte, error) {
-		if _, err := paths.Resolve(f.mount, rel); err != nil {
+	return strings.Trim(path.Clean("/"+filepath.ToSlash(sub)), "/"), &mountFiles{finder: f, root: root}, nil
+}
+
+func (m *mountFiles) close() {
+	_ = m.root.Close()
+}
+
+func (m *mountFiles) read(rel string) ([]byte, error) {
+	if _, err := paths.Resolve(m.finder.mount, rel); err != nil {
+		return nil, fs.ErrNotExist
+	}
+	file, err := m.root.Open(filepath.FromSlash(rel))
+	if err != nil {
+		return nil, err
+	}
+	defer file.Close() //nolint:errcheck // read only
+	data, err := io.ReadAll(io.LimitReader(file, maxToolFile+1))
+	if err == nil && len(data) > maxToolFile {
+		err = fmt.Errorf("%s is too large to be a settings file", path.Base(rel))
+	}
+	return data, err
+}
+
+// readerAt takes a relative name from base and finds an absolute one under
+// the mount.
+func (m *mountFiles) readerAt(base string) jobimport.Reader {
+	return func(name string) ([]byte, error) {
+		if !jobimport.IsAnchored(name) {
+			return m.read(path.Join(base, name))
+		}
+		rel, ok := m.finder.find(name)
+		if !ok {
 			return nil, fs.ErrNotExist
 		}
-		file, err := root.Open(filepath.FromSlash(rel))
-		if err != nil {
-			return nil, err
-		}
-		defer file.Close() //nolint:errcheck // read only
-		data, err := io.ReadAll(io.LimitReader(file, maxToolFile+1))
-		if err == nil && len(data) > maxToolFile {
-			err = fmt.Errorf("%s is too large to be a settings file", path.Base(rel))
-		}
-		return data, err
+		return m.read(rel)
 	}
-	readerAt := func(base string) jobimport.Reader {
-		return func(name string) ([]byte, error) {
-			if !jobimport.IsAnchored(name) {
-				return read(path.Join(base, name))
-			}
-			rel, ok := f.find(name)
-			if !ok {
-				return nil, fs.ErrNotExist
-			}
-			return read(rel)
-		}
+}
+
+// readDuplicacy reads the Duplicacy settings in a folder under the mount: a
+// Duplicacy Web folder with duplicacy.json, a repository with .duplicacy in
+// it, or the .duplicacy folder itself.
+func (f *folderFinder) readDuplicacy(sub string) ([]jobimport.Job, error) {
+	dir, files, err := f.openMount(sub)
+	if err != nil {
+		return nil, err
 	}
-	if data, err := read(path.Join(dir, "duplicacy.json")); err == nil {
-		return jobimport.DuplicacyWeb(data, readerAt(dir))
+	defer files.close()
+	if data, err := files.read(path.Join(dir, "duplicacy.json")); err == nil {
+		return jobimport.DuplicacyWeb(data, files.readerAt(dir))
 	}
 	full := f.mount + "/" + dir
-	if data, err := read(path.Join(dir, ".duplicacy", "preferences")); err == nil {
-		return jobimport.DuplicacyCLI(data, full, readerAt(path.Join(dir, ".duplicacy")))
+	if data, err := files.read(path.Join(dir, ".duplicacy", "preferences")); err == nil {
+		return jobimport.DuplicacyCLI(data, full, files.readerAt(path.Join(dir, ".duplicacy")))
 	}
 	if path.Base(dir) == ".duplicacy" {
-		if data, err := read(path.Join(dir, "preferences")); err == nil {
-			return jobimport.DuplicacyCLI(data, path.Dir(full), readerAt(dir))
+		if data, err := files.read(path.Join(dir, "preferences")); err == nil {
+			return jobimport.DuplicacyCLI(data, path.Dir(full), files.readerAt(dir))
 		}
 	}
 	return nil, errors.New("this folder holds no Duplicacy settings: choose the folder with duplicacy.json, or a folder with .duplicacy in it")
+}
+
+// readBorgmatic reads a borgmatic configuration file under the mount, or
+// every YAML file in a folder, the way borgmatic reads /etc/borgmatic.d.
+func (f *folderFinder) readBorgmatic(sub string) ([]jobimport.Job, error) {
+	target, files, err := f.openMount(sub)
+	if err != nil {
+		return nil, err
+	}
+	defer files.close()
+	configDir, names := path.Dir(target), []string{target}
+	if info, err := files.root.Stat(filepath.FromSlash(target)); err == nil && info.IsDir() {
+		configDir, names = target, nil
+		entries, _ := fs.ReadDir(files.root.FS(), target)
+		for _, e := range entries {
+			if ext := strings.ToLower(path.Ext(e.Name())); !e.IsDir() && (ext == ".yaml" || ext == ".yml") {
+				names = append(names, path.Join(target, e.Name()))
+			}
+		}
+	}
+	nearby := files.readerAt(configDir)
+	read := func(name string) ([]byte, error) {
+		if jobimport.IsAnchored(name) {
+			// borgmatic often runs in a container that mounts this folder
+			// under a name of its own, so the files it names are looked for
+			// here by the tails of their names first.
+			parts := strings.Split(strings.Trim(cleanForeign(name), "/"), "/")
+			for i := range parts {
+				if data, err := files.read(path.Join(configDir, strings.Join(parts[i:], "/"))); err == nil {
+					return data, nil
+				}
+			}
+		}
+		return nearby(name)
+	}
+	var jobs []jobimport.Job
+	var firstErr error
+	for _, name := range names {
+		data, err := files.read(name)
+		if err == nil {
+			var found []jobimport.Job
+			found, err = jobimport.Borgmatic(data, path.Base(name), read)
+			jobs = append(jobs, found...)
+		}
+		if err != nil && firstErr == nil {
+			firstErr = fmt.Errorf("%s: %w", path.Base(name), err)
+		}
+	}
+	if len(jobs) == 0 && firstErr != nil {
+		return nil, firstErr
+	}
+	if len(jobs) == 0 {
+		return nil, errors.New("this folder holds no borgmatic configuration: choose the folder with config.yaml in it, or the file itself")
+	}
+	return jobs, nil
 }
