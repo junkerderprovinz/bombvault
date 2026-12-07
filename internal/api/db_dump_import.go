@@ -142,6 +142,11 @@ func importRollbackFailure(fresh, kept string, cause error) error {
 		store.ReasonDBImportRollback, kept, fresh, importDetail(cause.Error()))}
 }
 
+func importSplitFailure(dir, kept string, cause error) error {
+	return &dbImportErr{msg: fmt.Sprintf("%s: the previous data is split between %s and %s; %s",
+		store.ReasonDBImportRollback, dir, kept, importDetail(cause.Error()))}
+}
+
 // importToolFailure takes a detail its caller has already bounded, because
 // only the caller knows which end of it matters.
 func importToolFailure(kept, detail string) error {
@@ -500,6 +505,9 @@ func (s *Service) freshDataDirFor(ctx context.Context, plan dbImportPlan) (strin
 	}
 	kept := plan.dataDir + dbImportKept + time.Now().Format(dbImportStamp)
 	if err := setDataDirAside(plan.dataDir, kept, info, s.dbDumpChownFn()); err != nil {
+		if errors.Is(err, errDataDirSplit) {
+			return "", importSplitFailure(s.toHostPath(plan.dataDir), s.toHostPath(kept), err)
+		}
 		if _, serr := os.Lstat(kept); serr != nil {
 			kept = ""
 		}

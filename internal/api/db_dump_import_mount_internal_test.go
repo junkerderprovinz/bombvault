@@ -8,6 +8,8 @@ import (
 	"runtime"
 	"strings"
 	"testing"
+
+	"github.com/junkerderprovinz/bombvault/internal/store"
 )
 
 // asMountPoint makes the import treat dir as a mount of its own for the test.
@@ -83,6 +85,91 @@ func TestImportEmptiesAMountPointInsteadOfRenamingIt(t *testing.T) {
 		}
 		if got := siblingsOf(t, rig.dataDir, ".bombvault-before-import-*"); len(got) != 0 {
 			t.Errorf("the kept folder is still aside: %v", got)
+		}
+	})
+}
+
+// failRenames makes every move of a folder entry that refuse picks fail.
+func failRenames(t *testing.T, refuse func(from string) bool) {
+	t.Helper()
+	prev := renameEntry
+	renameEntry = func(from, to string) error {
+		if refuse(from) {
+			return &os.LinkError{Op: "rename", Old: from, New: to, Err: os.ErrPermission}
+		}
+		return prev(from, to)
+	}
+	t.Cleanup(func() { renameEntry = prev })
+}
+
+func TestImportPutsAPartlyEmptiedMountPointBackTogether(t *testing.T) {
+	t.Run("the moved entries return and the database starts on all of its data", func(t *testing.T) {
+		rig := newImportRig(t)
+		asMountPoint(t, rig.dataDir)
+		for _, sub := range []string{"base", "pg_wal"} {
+			if err := os.Mkdir(filepath.Join(rig.dataDir, sub), 0o700); err != nil {
+				t.Fatal(err)
+			}
+		}
+		refused := false
+		failRenames(t, func(from string) bool {
+			if filepath.Base(from) != "pg_wal" || refused {
+				return false
+			}
+			refused = true
+			return true
+		})
+
+		if _, err := rig.svc.StartImportDBDump(context.Background(), "pg", "local", importDumpID); err != nil {
+			t.Fatal(err)
+		}
+		waitForDetachedRun(t, rig.svc)
+
+		if got := strings.Join(entryNames(t, rig.dataDir), " "); got != "PG_VERSION base pg_wal" {
+			t.Errorf("the data folder holds %q, want all of the old data", got)
+		}
+		if got := siblingsOf(t, rig.dataDir, ".bombvault-*"); len(got) != 0 {
+			t.Errorf("folders left beside the data folder: %v", got)
+		}
+		runs := runsOfKind(t, rig.svc.store, "dbimport")
+		if len(runs) != 1 || !strings.HasPrefix(runs[0].Error, store.ReasonDBImportPrepare) {
+			t.Fatalf("runs = %+v, want one import that failed with the old data back", runs)
+		}
+	})
+
+	t.Run("entries that cannot return are named where they are and the database stays down", func(t *testing.T) {
+		rig := newImportRig(t)
+		asMountPoint(t, rig.dataDir)
+		if err := os.Mkdir(filepath.Join(rig.dataDir, "pg_wal"), 0o700); err != nil {
+			t.Fatal(err)
+		}
+		failRenames(t, func(from string) bool {
+			return filepath.Base(from) == "pg_wal" || strings.Contains(from, ".bombvault-before-import-")
+		})
+
+		if _, err := rig.svc.StartImportDBDump(context.Background(), "pg", "local", importDumpID); err != nil {
+			t.Fatal(err)
+		}
+		waitForDetachedRun(t, rig.svc)
+
+		if got := siblingsOf(t, rig.dataDir, ".bombvault-import-failed-*"); len(got) != 0 {
+			t.Errorf("old data was moved on to %v", got)
+		}
+		kept := siblingsOf(t, rig.dataDir, ".bombvault-before-import-*")
+		if len(kept) != 1 {
+			t.Fatalf("kept folders = %v, want the moved part still aside", kept)
+		}
+		runs := runsOfKind(t, rig.svc.store, "dbimport")
+		if len(runs) != 1 {
+			t.Fatalf("runs = %+v, want one failed import", runs)
+		}
+		reason := runs[0].Error
+		if !strings.HasPrefix(reason, store.ReasonDBImportRollback) || strings.Contains(reason, "fresh") ||
+			!strings.Contains(reason, filepath.Base(kept[0])) {
+			t.Errorf("reason = %q, want both halves of the old data named", reason)
+		}
+		if got := strings.Join(rig.dock.calls, " "); strings.Contains(got, "start:c0ffee1d") {
+			t.Errorf("calls = %q, want the database left stopped", got)
 		}
 	})
 }
