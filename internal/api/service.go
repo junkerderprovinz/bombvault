@@ -7106,16 +7106,18 @@ func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, 
 	// a generous hard cap so a wedged run can't hold the domain lock forever.
 	ctx, cancel := backupHoldCtx(ctx)
 	defer cancel()
-	// Detached from the caller, but reachable by shutdown: a closing browser tab
-	// must not stop a backup, while the process itself going away must, or the
-	// run is killed anyway without anyone recording that it happened.
-	s.registerBackupCancel(ctx, "container:"+name, cancel)
-	defer s.endBackupCancel("container:"+name, &retErr)
 	// Never back up our own container: stopping it mid-run is suicide.
 	if self := s.selfContainerName(ctx); self != "" && name == self {
 		return backup.Summary{}, ErrSelfBackup
 	}
 	defer s.lockDomain("containers")() // serialise per repo; blocks maintenance ops meanwhile
+	// Detached from the caller, but reachable by shutdown: a closing browser tab
+	// must not stop a backup, while the process itself going away must, or the
+	// run is killed anyway without anyone recording that it happened. Taken
+	// under the lock, so a second backup of the item queued behind this one
+	// cannot replace its entry.
+	s.registerBackupCancel(ctx, "container:"+name, cancel)
+	defer s.endBackupCancel("container:"+name, &retErr)
 	// Whether this attempt succeeds or not: a backup that failed on a full disk
 	// is the reading the capacity rule most needs.
 	defer s.sampleVolumesFor(ctx, "containers")
@@ -13990,9 +13992,9 @@ func (s *Service) BackupVM(ctx context.Context, name string) (_ backup.Summary, 
 	// the request's cancellation with a generous hard cap.
 	ctx, cancel := backupHoldCtx(ctx)
 	defer cancel()
+	defer s.lockDomain("vms")() // serialise per repo; blocks maintenance ops meanwhile
 	s.registerBackupCancel(ctx, "vm:"+name, cancel)
 	defer s.endBackupCancel("vm:"+name, &retErr)
-	defer s.lockDomain("vms")() // serialise per repo; blocks maintenance ops meanwhile
 	// Whether this attempt succeeds or not: a backup that failed on a full disk
 	// is the reading the capacity rule most needs.
 	defer s.sampleVolumesFor(ctx, "vms")
@@ -15403,9 +15405,9 @@ func (s *Service) BackupFlash(ctx context.Context) (_ backup.Summary, retErr err
 	defer cancel()
 	// Shutdown reaches the run through this entry, so a run cut off by a
 	// container stop still records how it ended.
+	defer s.lockDomain("flash")() // serialise per repo; blocks maintenance ops meanwhile
 	s.registerBackupCancel(ctx, "flash", cancel)
 	defer s.endBackupCancel("flash", &retErr)
-	defer s.lockDomain("flash")() // serialise per repo; blocks maintenance ops meanwhile
 	// Whether this attempt succeeds or not: a backup that failed on a full disk
 	// is the reading the capacity rule most needs.
 	defer s.sampleVolumesFor(ctx, "flash")
@@ -17076,9 +17078,9 @@ func (s *Service) BackupConfig(ctx context.Context) (_ backup.Summary, retErr er
 	// the request's cancellation with a generous hard cap.
 	ctx, cancel := backupHoldCtx(ctx)
 	defer cancel()
+	defer s.lockDomain("config")() // serialise per repo; blocks maintenance ops meanwhile
 	s.registerBackupCancel(ctx, "config", cancel)
 	defer s.endBackupCancel("config", &retErr)
-	defer s.lockDomain("config")() // serialise per repo; blocks maintenance ops meanwhile
 	// Whether this attempt succeeds or not: a backup that failed on a full disk
 	// is the reading the capacity rule most needs.
 	defer s.sampleVolumesFor(ctx, "config")
