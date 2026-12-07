@@ -138,9 +138,9 @@ export function InstanceCard({
               {caption || t(CARD_KIND[kind])}
               {os && (
                 <>
-                  {" "}
+                  <Dot />
                   <span data-instance-os className="whitespace-nowrap">
-                    · <bdi>{os}</bdi>
+                    <bdi>{os}</bdi>
                   </span>
                 </>
               )}
@@ -171,10 +171,20 @@ export function Facts({ items }: { items: ReactNode[] }) {
     <>
       {shown.map((fact, i) => (
         <span key={i}>
-          {i > 0 && " · "}
+          {i > 0 && <Dot />}
           {fact}
         </span>
       ))}
+    </>
+  );
+}
+
+/** Dot separates two parts of a line and stays at the end of the first
+ *  when the line wraps, so no line starts with it. */
+function Dot() {
+  return (
+    <>
+      <span className="whitespace-nowrap"> ·</span>{" "}
     </>
   );
 }
