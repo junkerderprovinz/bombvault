@@ -1,6 +1,6 @@
 // i18n: React context, 42 locales and the flag switcher.
 
-import { createContext, useContext, useEffect, useState, useCallback } from "react";
+import { createContext, useContext, useEffect, useRef, useState, useCallback } from "react";
 import { ADOPTED_EVENT, save as saveDisplayPrefs } from "./displayPrefs";
 import type { ReactNode } from "react";
 import { createElement } from "react";
@@ -12188,6 +12188,8 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     };
   }, [lang]);
 
+  const wanted = useRef(lang);
+
   // Switch the running tree to a language. It does everything setLanguage
   // does except writing it down, because this path also runs when the language
   // is adopted from the server, where writing it back would echo it straight
@@ -12195,11 +12197,16 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   const adopt = useCallback((code: string) => {
     const offered = OFFERED_LANGUAGES.map((l) => l.code);
     if (!offered.includes(code)) return;
-    document.documentElement.setAttribute("lang", code);
-    document.documentElement.setAttribute("dir", isRtl(code) ? "rtl" : "ltr");
+    wanted.current = code;
     // Fetch before the state change where possible, so the switch shows the
-    // new language rather than a beat of English on the way to it.
-    void loadLocale(code).then(() => setLangState(code));
+    // new language rather than a beat of English on the way to it. A slower
+    // chunk from an earlier pick must not land over the later one.
+    void loadLocale(code).then(() => {
+      if (wanted.current !== code) return;
+      document.documentElement.setAttribute("lang", code);
+      document.documentElement.setAttribute("dir", isRtl(code) ? "rtl" : "ltr");
+      setLangState(code);
+    });
   }, []);
 
   const setLanguage = useCallback(
