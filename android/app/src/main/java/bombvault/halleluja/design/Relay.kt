@@ -132,6 +132,10 @@ class Relay(
     private val members = ConcurrentHashMap<String, Sibling>()
 
     @Volatile private var socket: WebSocket? = null
+
+    // The connection dialed last, which stop() ends even before it said hello.
+    @Volatile private var dialed: WebSocket? = null
+
     @Volatile private var stopped = false
     private var backoff = MIN_BACKOFF_MS
 
@@ -155,7 +159,7 @@ class Relay(
 
     fun stop() {
         stopped = true
-        socket?.close(1000, null)
+        dialed?.close(1000, null)
         scope.cancel()
     }
 
@@ -201,7 +205,7 @@ class Relay(
 
     private fun dial() {
         if (stopped) return
-        http.newWebSocket(Request.Builder().url(url).build(), Listener())
+        dialed = http.newWebSocket(Request.Builder().url(url).build(), Listener())
     }
 
     private inner class Listener : WebSocketListener() {
@@ -225,6 +229,11 @@ class Relay(
     }
 
     private fun hello(webSocket: WebSocket, challenge: ByteArray) {
+        // stop() can come between dial() and the assignment of dialed.
+        if (stopped) {
+            webSocket.close(1000, null)
+            return
+        }
         val identity = JSONObject().put("name", name).put("deployment", MemberKey.KIND).put("client", true).put("member", member.id)
         val sealed = seal(keys.frameKey, "announce\u0000${member.id}", identity.toString().toByteArray())
         val proof = JSONObject().put("kind", MemberKey.KIND).put("relay", host).put("key", b64(member.public))

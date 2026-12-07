@@ -35,4 +35,13 @@ class RelayTest {
         assertThrows(IOException::class.java) { runBlocking { phone.call("instance", "GET", "/api/group/peer/hello") } }
         assertEquals("proxy-request", fake.next())
     }
+
+    @Test
+    fun aRelayStoppedWhileConnectingNeverSaysHello() {
+        phone.start()
+        fake.accept()
+        phone.stop()
+        challenge()
+        assertEquals("close", fake.next())
+    }
 }
