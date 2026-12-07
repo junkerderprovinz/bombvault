@@ -28,6 +28,12 @@ export function CloudCard({
   const uid = useId();
   const { push } = useToast();
   const [c, setC] = useState({ s3KeyId: "", s3Secret: "", s3Region: "", restUser: "", restPassword: "", s3StorageClass: "" });
+  // The form as typed, read by a save that fires after a pause, which the
+  // state of the render that scheduled it would not show.
+  const cRef = useRef(c);
+  // setCloud replaces the whole record, so saves go out one at a time and the
+  // last one to land carries every field.
+  const saves = useRef(Promise.resolve());
   const [secretSet, setSecretSet] = useState(false);
   const [pwSet, setPwSet] = useState(false);
   const [, setState] = useState<SaveState>("idle");
@@ -51,7 +57,8 @@ export function CloudCard({
     getCloud()
       .then((r) => {
         if (r.ok) {
-          setC((p) => ({ ...p, s3KeyId: r.s3KeyId ?? "", s3Region: r.s3Region ?? "", restUser: r.restUser ?? "", s3StorageClass: r.s3StorageClass ?? "" }));
+          cRef.current = { ...cRef.current, s3KeyId: r.s3KeyId ?? "", s3Region: r.s3Region ?? "", restUser: r.restUser ?? "", s3StorageClass: r.s3StorageClass ?? "" };
+          setC(cRef.current);
           setSecretSet(!!r.s3SecretSet);
           setPwSet(!!r.restPasswordSet);
           setLoaded(true);
@@ -64,22 +71,30 @@ export function CloudCard({
   }
   useEffect(refresh, []);
 
-  // persistPatch merges one field onto the `c` captured when the save was
-  // scheduled and posts the whole object, since setCloud has no partial form.
+  function apply(next: typeof c) {
+    cRef.current = next;
+    setC(next);
+  }
+
+  // persistPatch posts the whole form, since setCloud has no partial form;
+  // patch only says which secret the save stored.
   //
   // A saved secret's input keeps its text; only the "set" flag follows the
   // save. Clearing it would let the debounce fire during a pause mid-secret,
   // wipe the field under the cursor, and save the rest of the secret as a
   // fragment over the real credential.
-  async function persistPatch(patch: Partial<typeof c>) {
+  function persistPatch(patch: Partial<typeof c>) {
     if (!loaded) {
       push(t("settings.notLoadedNoSave"), "fail");
       return;
     }
+    saves.current = saves.current.then(() => send(patch));
+  }
+
+  async function send(patch: Partial<typeof c>) {
     setState("saving");
-    const merged = { ...c, ...patch };
     try {
-      const r = await setCloud(merged);
+      const r = await setCloud(cRef.current);
       if (r.ok) {
         setState("idle");
         if (patch.s3Secret) setSecretSet(true);
@@ -97,15 +112,15 @@ export function CloudCard({
   }
 
   function set<K extends keyof typeof c>(k: K, v: string) {
-    setC((p) => ({ ...p, [k]: v }));
-    debounced(String(k), () => void persistPatch({ [k]: v } as Partial<typeof c>));
+    apply({ ...cRef.current, [k]: v });
+    debounced(String(k), () => persistPatch({ [k]: v } as Partial<typeof c>));
   }
 
   // A select changes once per pick rather than per keystroke, so it saves
   // right away.
   function setImmediate<K extends keyof typeof c>(k: K, v: string) {
-    setC((p) => ({ ...p, [k]: v }));
-    void persistPatch({ [k]: v } as Partial<typeof c>);
+    apply({ ...cRef.current, [k]: v });
+    persistPatch({ [k]: v } as Partial<typeof c>);
   }
 
   const inputCls =
