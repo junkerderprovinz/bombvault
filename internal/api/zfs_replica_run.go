@@ -253,6 +253,7 @@ func (s *Service) runZFSReplica(ctx context.Context, d store.ZFSDataset, runID, 
 		Keep:         keep,
 		KeepOnSource: d.Replica.KeepOnSource,
 		Now:          time.Now,
+		ReserveName:  s.snapNames.reserveReplica,
 		Freeze:       s.zfsReplicaFreeze(d, settings, zfsLockWait(ctx)),
 		Progress:     s.zfsReplicaProgress(key, startedAt),
 	}

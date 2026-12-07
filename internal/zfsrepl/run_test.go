@@ -152,6 +152,32 @@ func TestFirstRunSendsEveryMemberInFull(t *testing.T) {
 	}
 }
 
+func TestRunTakesTheReservedNameAndFreesItWhenDone(t *testing.T) {
+	r := newRig(t)
+	reserved := zfs.ReplicaSnapshotName(r.now.Add(time.Second))
+	var freed int
+	r.entry.ReserveName = func(now time.Time) (string, func()) {
+		if !now.Equal(r.now) {
+			t.Errorf("reserved at %v, want %v", now, r.now)
+		}
+		return reserved, func() { freed++ }
+	}
+	r.entry.Finished = func(MemberResult) {
+		if freed != 0 {
+			t.Error("the name was freed while the run still sends")
+		}
+	}
+
+	res := r.run()
+	r.ok(res)
+	if res.Snapshot != reserved {
+		t.Fatalf("snapshot %s, want the reserved %s", res.Snapshot, reserved)
+	}
+	if freed != 1 {
+		t.Fatalf("freed %d times, want once", freed)
+	}
+}
+
 func TestParentsAreCreatedTopDownAndNeverMount(t *testing.T) {
 	r := newRig(t)
 	res := r.run()

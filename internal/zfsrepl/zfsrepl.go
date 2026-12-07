@@ -65,6 +65,10 @@ type Entry struct {
 	// own stays.
 	KeepOnSource int
 	Now          func() time.Time
+	// ReserveName, when set, names the replica snapshot instead of Now alone:
+	// it returns a name no other run is using and the function that frees it
+	// once the run is over.
+	ReserveName func(now time.Time) (string, func())
 	// Freeze, when set, readies the source for the replica snapshot, such as
 	// stopping the containers that write to it. Run calls the thaw it returns
 	// once the snapshot is taken or has failed. A Freeze that fails ends the
