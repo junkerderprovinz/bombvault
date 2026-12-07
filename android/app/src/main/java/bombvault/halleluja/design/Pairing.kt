@@ -298,10 +298,14 @@ class Pairing(
     /**
      * The key pinned for [member], pinned now if the phone has none yet. A
      * member that names another key later is not taken at its word: the
-     * person sees the new key and decides.
+     * person sees the new key and decides. A key is pinned only from the
+     * instance whose relay id it makes, so another holder of the words
+     * cannot hand over one that leaves the member unreachable.
      */
     private suspend fun memberKey(r: Relay, member: String, target: String): ByteArray? =
-        servers.memberKey(member) ?: fetchKey(r, member, target)?.takeIf { r === relay }?.also { servers.pinMemberKey(member, it) }
+        servers.memberKey(member) ?: fetchKey(r, member, target)
+            ?.takeIf { r === relay && MemberKey.instanceId(it) == target }
+            ?.also { servers.pinMemberKey(member, it) }
 
     /** Whether group member [member] answers on the relay. */
     suspend fun reaches(member: String): Boolean {

@@ -104,6 +104,30 @@ class PairingTest {
     }
 
     @Test
+    fun anotherHolderOfTheWordsAnsweringFirstDoesNotShutOutANewMember() {
+        connect()
+        announce(impostor)
+        serve(impostor) { path ->
+            when (path) {
+                HELLO -> hello(nas.member, "https://evil.example/")
+                KEY -> keyOf(Instance(nas.member, 9))
+                else -> null
+            }
+        }
+        announce(nas)
+        serve(nas) { path ->
+            when (path) {
+                HELLO -> hello(nas.member, "https://nas.lan/")
+                KEY -> keyOf(nas)
+                else -> null
+            }
+        }
+
+        assertEquals("https://nas.lan/", servers.forMember(nas.member)?.url)
+        assertArrayEquals(nas.key, servers.memberKey(nas.member))
+    }
+
+    @Test
     fun anAnswerThatArrivesAfterLeavingTakesNothingIn() {
         servers.pinMemberKey(nas.member, nas.key)
         connect()
