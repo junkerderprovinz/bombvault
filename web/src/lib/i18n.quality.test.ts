@@ -119,7 +119,8 @@ const AWAITING_TRANSLATION = new Set<string>([
   "desktop.plannedByServer",
   "desktop.plansItself",
 ]);
-const awaitingTranslation = (key: string) => key.startsWith("desk.") || AWAITING_TRANSLATION.has(key);
+const AWAITING_PREFIXES = ["desk.", "disks.", "rescue."];
+const awaitingTranslation = (key: string) => AWAITING_PREFIXES.some((p) => key.startsWith(p)) || AWAITING_TRANSLATION.has(key);
 
 /** A value nobody would translate: a unit, a number, a protocol, a symbol. */
 function isUntranslatable(value: string): boolean {

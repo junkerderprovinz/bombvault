@@ -121,12 +121,18 @@ export default [
             "Settings.tsx": "PAGE_SHELL_RESPONSIVE",
             "Storage.tsx": "PAGE_SHELL_RESPONSIVE",
             "StorageLocation.tsx": "PAGE_SHELL_RESPONSIVE",
+            "Disks.tsx": "PAGE_SHELL_RESPONSIVE",
+            "DiskSet.tsx": "PAGE_SHELL_RESPONSIVE",
+            "DiskRestore.tsx": "PAGE_SHELL_RESPONSIVE",
+            "RescueMedia.tsx": "PAGE_SHELL_RESPONSIVE",
             // Not a routed page: Layout renders it in place of the app shell
             // while auth is blocked.
             "Login.tsx": null,
             // The OAuth consent page stands alone like the login screen, one
             // narrow card in the middle of the window.
             "OAuthConsent.tsx": null,
+            // BombVault Rescue fills the screen of the computer it started.
+            "Rescue.tsx": null,
           },
         },
       ],

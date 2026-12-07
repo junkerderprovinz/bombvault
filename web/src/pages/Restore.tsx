@@ -31,6 +31,7 @@ import { RestoreManyWindow } from "../components/restore/RestoreManyWindow";
 import { RestoreWindow, type RestoreAsk } from "../components/restore/RestoreWindow";
 import { StackWindow, membersLine } from "../components/restore/StackWindow";
 import { ToolImportWindow } from "../components/restore/ToolImportWindow";
+import { ImageFilesCard } from "../components/disks/ImageFilesCard";
 import { RestoreCancelButton } from "../components/RestoreCancelButton";
 import { Rows } from "../components/storage/rows";
 import {
@@ -66,6 +67,7 @@ import { useOwnLogin } from "../lib/useOwnLogin";
 import { leaveLayers } from "../lib/useBackCloses";
 import { useEntry } from "../lib/useEntry";
 import { useTimeline } from "../lib/useTimeline";
+import { useDesktopApp } from "../lib/usePlatform";
 import { Card, hueCounter } from "./settings/shared";
 
 // The tiles stand in the order of the Backups page, with the self-backup last.
@@ -545,6 +547,7 @@ export function Restore() {
   };
 
   const nextHue = hueCounter();
+  const desktop = useDesktopApp();
 
   // The imports read a folder anywhere on the host, or create storage
   // locations and sign-ins, which a paired phone does not reach.
@@ -742,6 +745,7 @@ export function Restore() {
               )}
 
               <FileSearch items={items} hueIndex={nextHue()} onOpen={(item, ask) => setFoundOpen({ item, ask })} />
+              {desktop && <ImageFilesCard hueIndex={nextHue()} />}
             </>
           )}
         </>

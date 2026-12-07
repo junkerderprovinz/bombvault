@@ -1,0 +1,184 @@
+// Whole disks and the system: the desktop app images Anna's disks, writes an
+// image back onto a new disk, makes the rescue stick, and opens an image for
+// single files on the Restore page. The rescue stick's own screens find the
+// backups again with the twelve words and the recovery code.
+//
+// DISKS_SHOTS=<folder> also writes a picture of each screen:
+//
+//   DISKS_SHOTS=../shots npx playwright test disks --project=desktop-1280
+import { expect, test, type Page } from "@playwright/test";
+import { mkdirSync } from "node:fs";
+import { join } from "node:path";
+
+import { words } from "./demo";
+import { stageDesktop } from "./desktop";
+import { NEW_DISK, RECOVERY_CODE, SYSTEM_DISK, SYSTEM_SET, stageDisks } from "./disks";
+import { settle } from "./entries";
+import { PHRASE } from "./nodes";
+
+const t = words("en");
+
+test.afterEach(async ({ page }) => {
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+});
+
+async function open(page: Page, path: string, pace?: number) {
+  await stageDesktop(page, "alone");
+  const calls = await stageDisks(page, { pace });
+  await page.goto(path);
+  return calls;
+}
+
+test("the desktop app lists its images beside the folders", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name.startsWith("mobile"), "the sidebar is the desktop's");
+  await open(page, "/backups");
+  await page.getByTestId("desktop-sidebar").getByRole("link", { name: t("disks.title"), exact: true }).click();
+  await expect(page).toHaveURL(/\/disks$/);
+  await expect(page.locator("[data-disk-set]")).toHaveCount(2);
+  await expect(page.locator(`[data-disk-set="${SYSTEM_SET}"]`)).toContainText("Windows");
+  await expect(page.locator("[data-rescue-state]")).toHaveAttribute("data-rescue-state", "warn");
+});
+
+test("a server sends the disk pages to its overview", async ({ page }) => {
+  await page.goto("/disks");
+  await expect(page).toHaveURL(/\/dashboard$/);
+});
+
+test("a new image takes the system disk, warns about BitLocker and can leave out the TPM", async ({ page }) => {
+  const calls = await open(page, "/disks/sets/new");
+  await page.getByRole("checkbox", { name: "Samsung SSD 990 PRO 1TB" }).click();
+  await expect(page.locator('[data-spot="disks-bitlocker"]')).toContainText(t("disks.bitlockerNotice"));
+  await expect(page.locator("[data-partition-bar]").first()).toBeVisible();
+  await page.getByRole("switch", { name: t("disks.noTpm") }).click();
+  await page.getByRole("button", { name: t("disks.create") }).click();
+  await expect(page).toHaveURL(/\/disks\/sets\/[^n]/);
+  expect(calls.saved).toHaveLength(1);
+  expect(calls.saved[0]).toMatchObject({ disks: [SYSTEM_DISK], noTpm: true });
+});
+
+test("a Linux disk on LVM offers the block image", async ({ page }) => {
+  await open(page, "/disks/sets/new");
+  await page.getByRole("checkbox", { name: "Crucial P3 500GB" }).click();
+  const mode = page.locator('[data-spot="disks-linux-mode"]');
+  await expect(mode.getByRole("radio", { name: new RegExp(t("disks.linux.block")) })).toBeEnabled();
+});
+
+test("writing an image back refuses the running disk and asks for the target's name", async ({ page }) => {
+  const calls = await open(page, `/disks/restore?set=${SYSTEM_SET}`, 0.5);
+  await page.getByRole("button", { name: t("disks.next") }).click();
+
+  const running = page.getByRole("radio", { name: "Samsung SSD 990 PRO 1TB" });
+  await expect(running).toBeDisabled();
+  await expect(page.locator('[data-spot="disks-target"]')).toContainText(t("disks.refuse.running"));
+  await page.getByRole("radio", { name: "Samsung SSD 990 EVO Plus 2TB" }).click();
+  await page.getByRole("button", { name: t("disks.next") }).click();
+
+  await expect(page.getByRole("switch", { name: t("disks.grow") })).toBeChecked();
+  await expect(page.getByRole("switch", { name: t("disks.noTpmRestore") })).toBeChecked();
+  await page.getByRole("button", { name: t("disks.next") }).click();
+
+  await expect(page.locator('[data-spot="disks-dry-run"]')).toContainText(t("disks.plan.grow"));
+  const start = page.getByRole("button", { name: t("disks.startRestore") });
+  await expect(start).toBeDisabled();
+  await page.locator("#disk-confirm").fill("Samsung SSD 990 PRO 1TB");
+  await expect(start).toBeDisabled();
+  await page.locator("#disk-confirm").fill("Samsung SSD 990 EVO Plus 2TB");
+  await start.click();
+
+  await expect(page.locator('[data-spot="disks-done"]')).toContainText(t("disks.doneApp").replace("{target}", "Samsung SSD 990 EVO Plus 2TB"), { timeout: 15_000 });
+  await expect(page.locator('[data-spot="disks-done"]')).toContainText(t("disks.doneBitlocker"));
+  expect(calls.started).toEqual([{ typed: "Samsung SSD 990 EVO Plus 2TB", target: NEW_DISK, quick: false, noTpm: true }]);
+});
+
+test("the rescue stick page warns about an old stick and writes a new one", async ({ page }) => {
+  const calls = await open(page, "/disks/rescue", 0.5);
+  await expect(page.locator('[data-spot="rescue-old-stick"]')).toBeVisible();
+  await page.getByRole("button", { name: t("rescue.media.download") }).click();
+  await expect(page.getByText(t("rescue.media.verified"), { exact: true })).toBeVisible({ timeout: 15_000 });
+  await page.getByRole("button", { name: t("rescue.media.write") }).click();
+  await page.getByRole("dialog").getByRole("button", { name: t("rescue.media.write") }).click();
+  await expect(page.getByText(t("rescue.media.done"))).toBeVisible({ timeout: 15_000 });
+  expect(calls.written).toHaveLength(1);
+});
+
+test("the stick finds the backups with the twelve words and the recovery code", async ({ page }) => {
+  const calls = await open(page, "/rescue");
+  await expect(page.getByRole("heading", { name: t("rescue.welcome") })).toBeVisible();
+  await page.locator('[data-task="restore"]').click();
+  await page.locator("#rescue-phrase").fill(PHRASE);
+  await page.locator("#find-code").fill("AAAAA-BBBBB-CCCCC-DDDDD");
+  await page.getByRole("button", { name: t("rescue.find.go") }).click();
+  await expect(page.getByRole("alert")).toHaveText(t("rescue.refuse.code"));
+
+  await page.locator("#find-code").fill(RECOVERY_CODE);
+  await page.getByRole("button", { name: t("rescue.find.go") }).click();
+  await expect(page.getByText(t("rescue.found.title"))).toBeVisible();
+  await page.getByRole("button", { name: t("disks.next") }).click();
+
+  await expect(page.locator("[data-restore-wizard]")).toBeVisible();
+  await page.getByRole("button", { name: t("disks.next") }).click();
+  await expect(page.getByRole("radio", { name: "SanDisk Ultra Fit 32GB" })).toBeDisabled();
+  await expect(page.getByRole("radio", { name: "Samsung SSD 990 PRO 1TB" })).toBeEnabled();
+  expect(calls.found.map((f) => f.way)).toEqual(["phrase", "phrase"]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+});
+
+test("a device on the network reaches the stick with its PIN", async ({ page }) => {
+  await open(page, "/rescue/lan");
+  await expect(page.locator("[data-rescue-console]")).toContainText(t("rescue.lan.noScreen"));
+  await page.goto("/rescue/pin");
+  const go = page.getByRole("button", { name: t("rescue.pin.go") });
+  await expect(go).toBeDisabled();
+  await page.locator("#rescue-pin").fill("482913");
+  await go.click();
+  await expect(page).toHaveURL(/\/rescue$/);
+});
+
+test("single files come out of an image on the Restore page", async ({ page }) => {
+  const calls = await open(page, "/restore");
+  const card = page.locator("[data-image-files]");
+  await card.getByRole("button", { name: /Windows/ }).click();
+  const browser = page.locator("[data-image-browser]");
+  await expect(browser).toBeVisible();
+  await browser.getByRole("checkbox").first().click();
+  await browser.getByRole("textbox").last().fill("C/Users/anna/Downloads");
+  await browser.getByRole("button", { name: /Copy/ }).click();
+  await expect(page.getByText(/copied to C\/Users\/anna\/Downloads/)).toBeVisible();
+  expect(calls.extracted).toHaveLength(1);
+});
+
+test("the image check runs from the set's verify tab", async ({ page }) => {
+  const calls = await open(page, `/disks/sets/${SYSTEM_SET}?tab=verify`);
+  await expect(page.locator('[data-drill="boot"]')).toContainText(t("disks.drill.boot"));
+  await page.getByRole("button", { name: t("disks.drill.imageRun") }).click();
+  await expect.poll(() => calls.drills).toEqual(["image"]);
+});
+
+const SHOTS = process.env.DISKS_SHOTS;
+
+test("pictures of the disk screens", async ({ page }, testInfo) => {
+  test.skip(!SHOTS || testInfo.project.name !== "desktop-1280", "only when a folder for the pictures is named");
+  test.setTimeout(180_000);
+  mkdirSync(SHOTS!, { recursive: true });
+  const pages: [string, string][] = [
+    ["list", "/disks"],
+    ["set-images", `/disks/sets/${SYSTEM_SET}`],
+    ["set-settings", `/disks/sets/${SYSTEM_SET}?tab=settings`],
+    ["set-verify", `/disks/sets/${SYSTEM_SET}?tab=verify`],
+    ["new", "/disks/sets/new"],
+    ["restore", `/disks/restore?set=${SYSTEM_SET}`],
+    ["rescue-media", "/disks/rescue"],
+    ["restore-files", "/restore"],
+    ["rescue", "/rescue"],
+    ["rescue-lan", "/rescue/lan"],
+    ["rescue-pin", "/rescue/pin"],
+  ];
+  for (const [name, path] of pages) {
+    await open(page, path);
+    await page.mouse.move(0, 0);
+    await settle(page);
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: join(SHOTS!, `disks-${name}.png`), fullPage: true, animations: "disabled" });
+    await page.unrouteAll({ behavior: "ignoreErrors" });
+  }
+});

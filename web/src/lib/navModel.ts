@@ -15,7 +15,7 @@ import type { ComponentType } from "react";
 import type { Settings } from "./api";
 import type { TranslationKey } from "./i18n";
 import type { NavPins } from "./navPins";
-import { IconArchive } from "../components/glyphs";
+import { IconArchive, IconDesktop } from "../components/glyphs";
 import {
   IconAnomalies,
   IconDashboard,
@@ -72,10 +72,12 @@ export function destinations(settings: Settings | null, pins: NavPins, desktop =
   ];
 }
 
-/** The desktop app's navigation: the folders of the one computer, where
- *  they go and when, restoring, the instances it belongs to, and settings. */
+/** The desktop app's navigation: the folders and the whole disks of the one
+ *  computer, where they go and when, restoring, the instances it belongs to,
+ *  and settings. */
 const DESKTOP: NavDestination[] = [
   { to: "/backups", labelKey: "nav.files", icon: IconFolder, sidebar: true, footer: false, phone: true, bar: true },
+  { to: "/disks", labelKey: "disks.title", icon: IconDesktop, sidebar: true, footer: false, phone: true, bar: false },
   { to: "/storage", labelKey: "storage.title", icon: IconTabStorage, sidebar: true, footer: false, phone: true, bar: false },
   { to: "/settings/schedules", labelKey: "settings.schedule", icon: IconSchedules, sidebar: true, footer: false, phone: true, bar: true },
   { to: "/restore", labelKey: "nav.restore", icon: IconTabRecovery, sidebar: true, footer: false, phone: true, bar: true },
