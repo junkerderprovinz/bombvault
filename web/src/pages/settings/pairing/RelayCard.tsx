@@ -17,6 +17,7 @@ import { setRelay, type GroupState, type RelayMode } from "../../../lib/api";
 import type { TranslationKey, useT } from "../../../lib/i18n";
 import { useToast } from "../../../lib/toast";
 import { tLtr } from "../../../lib/ltrFragments";
+import { useDebouncedSave } from "../../../lib/useDebouncedSave";
 import { FactGlyph, RouteDiagram, RouteGlyph } from "./pairingArt";
 import { emphasize } from "./PairingSteps";
 import type { PairStage } from "./pairStage";
@@ -84,7 +85,7 @@ export function RelayCard({
   // for both, so without a pick the address decides.
   const [picked, setPicked] = useState<"own" | "instance" | null>(null);
   const editing = useRef(false);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const { debouncedSave } = useDebouncedSave();
   // Two quick picks send two saves, and their answers can come back in either
   // order. Only the newest one speaks for the card, and while a save is out a
   // reload of the group cannot take the pick back.
@@ -99,9 +100,6 @@ export function RelayCard({
   useEffect(() => {
     if (saving.current === 0) setMode(group.relay.mode);
   }, [group.relay.mode]);
-  useEffect(() => () => {
-    if (timer.current) clearTimeout(timer.current);
-  }, []);
 
   async function save(patch: { mode?: RelayMode; url?: string; serve?: boolean }): Promise<boolean> {
     const n = ++lastSave.current;
@@ -137,12 +135,11 @@ export function RelayCard({
     editing.current = true;
     setUrl(v);
     setUrlError(null);
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(() => {
+    debouncedSave(() => {
       void save({ url: v }).then(() => {
         editing.current = false;
       });
-    }, 800);
+    });
   }
 
   const copy = COPY[form];
