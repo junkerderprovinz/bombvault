@@ -5,7 +5,6 @@ import android.os.Build
 import android.provider.Settings
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
-import android.util.Base64
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -24,6 +23,7 @@ import org.json.JSONObject
 import java.io.IOException
 import java.security.KeyStore
 import java.security.SecureRandom
+import java.util.Base64
 import java.util.concurrent.ConcurrentHashMap
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
@@ -502,11 +502,11 @@ class Pairing(
 
     private fun wrap(secret: ByteArray): String {
         val c = Cipher.getInstance("AES/GCM/NoPadding").apply { init(Cipher.ENCRYPT_MODE, key()) }
-        return Base64.encodeToString(c.iv + c.doFinal(secret), Base64.NO_WRAP)
+        return Base64.getEncoder().encodeToString(c.iv + c.doFinal(secret))
     }
 
     private fun unwrap(stored: String): ByteArray {
-        val raw = Base64.decode(stored, Base64.DEFAULT)
+        val raw = Base64.getDecoder().decode(stored)
         val c = Cipher.getInstance("AES/GCM/NoPadding")
         c.init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(128, raw.copyOf(12)))
         return c.doFinal(raw, 12, raw.size - 12)

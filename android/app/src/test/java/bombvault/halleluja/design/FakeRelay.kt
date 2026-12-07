@@ -10,7 +10,7 @@ import java.security.MessageDigest
 import java.util.Base64
 
 /** A relay on a local port that speaks just enough WebSocket for one phone, step by step as a test drives it. */
-class FakeRelay : AutoCloseable {
+class FakeRelay(private val readTimeoutMs: Int = 5_000) : AutoCloseable {
     private val server = ServerSocket(0, 1, InetAddress.getLoopbackAddress())
     private lateinit var socket: Socket
     private lateinit var input: DataInputStream
@@ -20,7 +20,7 @@ class FakeRelay : AutoCloseable {
 
     /** Takes the phone's connection and lets it upgrade. */
     fun accept() {
-        socket = server.accept().apply { soTimeout = 5_000 }
+        socket = server.accept().apply { soTimeout = readTimeoutMs }
         input = DataInputStream(socket.getInputStream())
         output = socket.getOutputStream()
         var key = ""
@@ -49,14 +49,17 @@ class FakeRelay : AutoCloseable {
     }
 
     /** The type of the next message the phone sent, or "close" when it closed the connection instead. */
-    fun next(): String {
+    fun next(): String = frame()?.getString("type") ?: "close"
+
+    /** The next message the phone sent, or null when it closed the connection instead. */
+    fun frame(): JSONObject? {
         val op = input.readUnsignedByte() and 0x0f
         var size = (input.readUnsignedByte() and 0x7f).toLong()
         if (size == 126L) size = input.readUnsignedShort().toLong() else if (size == 127L) size = input.readLong()
         val mask = ByteArray(4).also(input::readFully)
         val data = ByteArray(size.toInt()).also(input::readFully)
         for (i in data.indices) data[i] = (data[i].toInt() xor mask[i % 4].toInt()).toByte()
-        return if (op == 8) "close" else JSONObject(String(data)).getString("type")
+        return if (op == 8) null else JSONObject(String(data))
     }
 
     override fun close() {
