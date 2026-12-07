@@ -135,7 +135,7 @@ func appendRcloneSection(conf string, r rcloneRemote) (string, error) {
 func replaceRcloneSection(conf, name, section string) string {
 	var kept []string
 	for _, block := range splitRcloneSections(conf) {
-		if strings.EqualFold(block.name, name) {
+		if block.name == name {
 			continue
 		}
 		kept = append(kept, strings.TrimRight(block.text, "\n"))
