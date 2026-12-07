@@ -1,8 +1,8 @@
-// Builds the tray preview into desktop-preview/build/bin/BombVault.exe.
+// Builds the desktop preview into desktop-preview/build/bin/BombVault.exe.
 //
 //     node desktop-preview/build.mjs
 //
-// It builds the app and web/desk.html into build/frontend with the shim that
+// It builds the app into build/frontend with the shim that
 // answers the app from the e2e staging, draws the icons from
 // .github/assets/icon.svg, writes the Windows manifest and version resource
 // with the Wails CLI of the version go.mod names, and links a GUI program
@@ -44,7 +44,6 @@ mkdirSync(join(build, 'windows'), { recursive: true })
 const web = join(root, 'web')
 const frontend = join(build, 'frontend')
 run('npx', ['vite', 'build', '--outDir', frontend, '--emptyOutDir'], web)
-run('npx', ['vite', 'build', '--config', 'vite.desk.config.ts', '--outDir', frontend, '--emptyOutDir', 'false'], web)
 run('npx', ['rolldown', '-c', join(here, 'app', 'rolldown.config.mjs')], web)
 // The shim has to replace fetch before the app's first request.
 const index = join(frontend, 'index.html')
@@ -121,7 +120,7 @@ wails3('update', 'build-assets', '-silent', '-name', 'BombVault', '-binaryname',
 // not read, and the properties dialog would show every string blank.
 writeFileSync(join(build, 'windows', 'info.json'), JSON.stringify({
   fixed: { file_version: '0.0.0.0', product_version: '0.0.0.0' },
-  info: { '0409': { ProductVersion: 'preview', CompanyName: 'junkerderprovinz', FileDescription: 'BombVault', ProductName: 'BombVault', Comments: 'Preview of the tray app with stand-in data' } },
+  info: { '0409': { ProductVersion: 'preview', CompanyName: 'junkerderprovinz', FileDescription: 'BombVault', ProductName: 'BombVault', Comments: 'Preview of the desktop app with stand-in data' } },
 }, null, '\t'))
 const syso = join(here, 'wails_windows_amd64.syso')
 wails3('generate', 'syso', '-arch', 'amd64', '-icon', 'build/windows/icon.ico', '-manifest', 'build/windows/wails.exe.manifest', '-info', 'build/windows/info.json', '-out', syso)

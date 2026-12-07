@@ -1,8 +1,7 @@
 // Command desktop-preview is a throwaway preview of BombVault's desktop app on
-// Windows: the main window with the app as it runs on one computer, and the
-// tray window from web/desk.html. A stand-in for the service answers both
-// from memory, and the tray menu switches how the laptop runs and what its
-// tray window leads with. Nothing here talks to a server.
+// Windows: the main window with the app as it runs on one computer, opening
+// on its first start, and the tray icon with its menu. A stand-in for the
+// service answers from memory. Nothing here talks to a server.
 package main
 
 import (
@@ -17,7 +16,7 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/application"
 )
 
-// The app and the tray window as `node build.mjs` builds them from web/.
+// The app as `node build.mjs` builds it from web/.
 //
 //go:embed all:build/frontend
 var frontend embed.FS
@@ -34,7 +33,7 @@ func main() {
 		log.Fatal(err)
 	}
 	stand := newStandIn()
-	tray := &tray{stand: stand, words: wordsFor(uiLanguage())}
+	tray := &tray{words: wordsFor(uiLanguage())}
 	app := application.New(application.Options{
 		Name:   "BombVault",
 		Icon:   appIcon,

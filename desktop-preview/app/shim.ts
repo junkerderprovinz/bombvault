@@ -2,7 +2,7 @@
 // Playwright staging of web/e2e/desktop.ts, the app on Anna's laptop, and
 // speaks the small part of Playwright's Page and Route that staging uses.
 // What the staging leaves to the server goes to the preview's Go stand-in,
-// which also knows how the laptop runs, so the app and the tray window agree.
+// which also knows how the laptop runs, so a reload keeps it.
 import { stageDesktop, type DesktopMode } from "@e2e/desktop";
 
 type Matcher = string | RegExp | ((url: URL) => boolean);
@@ -98,9 +98,8 @@ const page = {
 };
 
 async function laptopMode(): Promise<DesktopMode> {
-  const state = (await (await realFetch("/api/desk/state")).json()) as { home?: { plans: boolean } };
-  if (!state.home) return "alone";
-  return state.home.plans ? "planned" : "member";
+  const { mode } = (await (await realFetch("/api/preview/mode")).json()) as { mode: DesktopMode };
+  return mode;
 }
 
 const ready = (async () => {
@@ -110,8 +109,10 @@ const ready = (async () => {
   localStorage.setItem(SEEN, "1");
 })();
 
-// Joining or leaving tower here changes how the laptop runs for the tray too.
+// The first start, a join and a leave change how the laptop runs for the
+// next reload too.
 function tell(url: URL, method: string) {
+  if (url.pathname === "/api/desktop/start" && method === "POST") void realFetch("/api/preview/started", { method: "POST" });
   if (url.pathname === "/api/group/join") void realFetch("/api/preview/joined", { method: "POST" });
   if (url.pathname === "/api/group" && method === "DELETE") void realFetch("/api/preview/left", { method: "POST" });
 }
@@ -142,5 +143,3 @@ window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
   return realFetch(input, init);
 };
 
-// The app on one computer opens on its folders.
-if (location.pathname === "/") history.replaceState(null, "", "/backups");

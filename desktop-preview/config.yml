@@ -6,6 +6,6 @@ info:
   companyName: "junkerderprovinz"
   productName: "BombVault"
   productIdentifier: "com.junkerderprovinz.bombvault.desktop-preview"
-  description: "Preview of the tray app with stand-in data"
+  description: "Preview of the desktop app with stand-in data"
   copyright: "junkerderprovinz"
-  comments: "Preview of the tray app with stand-in data"
+  comments: "Preview of the desktop app with stand-in data"
