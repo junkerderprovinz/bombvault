@@ -103,7 +103,7 @@ type dockerState struct {
 
 func (h *Handler) listDocker(ctx context.Context) dockerState {
 	infos, err := h.docker.List(ctx)
-	if err != nil {
+	if err != nil && !errors.Is(err, dockercli.ErrNoDocker) {
 		log.Printf("api: items: the container list is unavailable: %v", err)
 	}
 	live := make(map[string]dockercli.ContainerInfo, len(infos))
