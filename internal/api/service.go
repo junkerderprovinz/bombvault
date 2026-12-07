@@ -591,6 +591,8 @@ type Service struct {
 	// once.
 	statsMu      sync.Mutex
 	statsRunning map[string]bool
+	// statsGaveUp is when a sample of each domain/source last ran out of time.
+	statsGaveUp map[string]time.Time
 
 	// receiverCheckMu guards receiverChecking, the in-flight set of
 	// received-repo integrity checks keyed by repo id. It has the same shape and
@@ -4550,10 +4552,16 @@ func (s *Service) collectStatsGuarded(ctx context.Context, domain, source string
 }
 
 // statsSampledRecently reports whether domain+source already has a sample
-// younger than repoStatsMinInterval. A read error does not count as a recent
-// sample: sampling is best-effort, and a broken read should not stop it for
-// good.
+// younger than repoStatsMinInterval, or a sample that ran out of time within
+// it. A read error does not count as a recent sample: sampling is best-effort,
+// and a broken read should not stop it for good.
 func (s *Service) statsSampledRecently(domain, source string) bool {
+	s.statsMu.Lock()
+	gaveUp := s.statsGaveUp[domain+"/"+source]
+	s.statsMu.Unlock()
+	if time.Since(gaveUp) < repoStatsMinInterval {
+		return true
+	}
 	latest, found, err := s.store.LatestRepoStat(domain, source)
 	if err != nil || !found {
 		return false
@@ -4634,7 +4642,15 @@ func (s *Service) sampleInBackground(ctx context.Context, domain, source string)
 	case err == nil:
 	case ctx.Err() != nil:
 	case errors.Is(err, context.DeadlineExceeded):
-		log.Printf("api: stats: %s/%s: measuring the repository size took longer than %d minutes and was stopped; the next backup or off-site copy measures it again. Backups are not affected.", domain, source, int(limit.Minutes())) //nolint:gosec // G706: domain/source are fixed-whitelist values
+		// A repository that needs longer than the bound needs it every time, and
+		// each trigger would walk it again for the whole bound.
+		s.statsMu.Lock()
+		if s.statsGaveUp == nil {
+			s.statsGaveUp = map[string]time.Time{}
+		}
+		s.statsGaveUp[domain+"/"+source] = time.Now()
+		s.statsMu.Unlock()
+		log.Printf("api: stats: %s/%s: measuring the repository size took longer than %d minutes and was stopped; it is measured again in %d hours. Backups are not affected.", domain, source, int(limit.Minutes()), int(repoStatsMinInterval.Hours())) //nolint:gosec // G706: domain/source are fixed-whitelist values
 	default:
 		log.Printf("api: stats: %s/%s: collect failed (backups are not affected): %v", domain, source, err) //nolint:gosec // G706: domain/source are fixed-whitelist values
 	}
