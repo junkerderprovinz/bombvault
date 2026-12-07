@@ -132,6 +132,19 @@ class PageWireTest {
     }
 
     @Test
+    fun twoAlikeAsksInOneMillisecondAreSignedApart() {
+        var clock = 1_790_000_000_000L
+        val counter = ProofCounter { clock }
+        val ask = PageWire.ask("GET", "/api/settings", emptyMap(), null)
+        val first = PageWire.call(ask, null, ByteArray(32) { 7 }, "phone1", "attic1", counter.next())
+        val second = PageWire.call(ask, null, ByteArray(32) { 7 }, "phone1", "attic1", counter.next())
+        assertFalse(JSONObject(String(first)).getString("proof") == JSONObject(String(second)).getString("proof"))
+
+        clock += 5
+        assertEquals(clock, counter.next())
+    }
+
+    @Test
     fun theAnswerDigestIsTheServers() {
         // The same answer in internal/api's TestTheAnswerDigestMatchesTheApp.
         val digest = PageWire.digest(

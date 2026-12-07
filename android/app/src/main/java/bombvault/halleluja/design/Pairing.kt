@@ -64,6 +64,7 @@ class Pairing(
     private val sessionLock = Mutex()
 
     @Volatile private var seed: ByteArray? = null
+    private val counter = ProofCounter()
 
     // The relay id of each instance, by the id BombVault knows it by.
     private val relayIds = ConcurrentHashMap<String, String>()
@@ -155,7 +156,7 @@ class Pairing(
         withTimeoutOrNull(LEAVE_WAIT_MS) {
             coroutineScope {
                 r.siblings.mapNotNull { s -> known[s.id]?.let { s.id to it } }.map { (relayId, member) ->
-                    async { runCatching { r.call(relayId, "POST", Leave.PATH, Leave.notice(seed, me, member, System.currentTimeMillis())) } }
+                    async { runCatching { r.call(relayId, "POST", Leave.PATH, Leave.notice(seed, me, member, counter.next())) } }
                 }.awaitAll()
             }
         }
@@ -269,7 +270,7 @@ class Pairing(
     /** Asks [member], at [target] on the relay, for a session, signed with the phone's own key. */
     private suspend fun askSession(r: Relay, member: String, target: String): JSONObject? {
         val me = myId()
-        val at = System.currentTimeMillis()
+        val at = counter.next()
         val key = signSeed()
         val proof = Proof.sign(key, Proof.message("session", me, member, at, PageWire.payload(me)))
         val ask = JSONObject().put("instanceId", me).put("key", PageWire.b64(Proof.publicKey(key))).put("counter", at).put("proof", PageWire.b64(proof))
@@ -324,13 +325,13 @@ class Pairing(
             if (!sessions.containsKey(member)) renewSession(r, member, target, null)
             val ask = PageWire.ask(method, path, header, body)
             var session = sessions[member]
-            var at = System.currentTimeMillis()
+            var at = counter.next()
             var answered = pageCall(r, member, target, ask, session, at)
             if (answered.first == 401) {
                 // The session ended, through a sign-out everywhere or a reset.
                 renewSession(r, member, target, session)
                 session = sessions[member]
-                at = System.currentTimeMillis()
+                at = counter.next()
                 answered = pageCall(r, member, target, ask, session, at)
             }
             val head = answered.second ?: return PageResult.Failed
@@ -360,7 +361,7 @@ class Pairing(
         target: String,
         ask: ByteArray,
         session: String?,
-        at: Long = System.currentTimeMillis(),
+        at: Long = counter.next(),
     ): Pair<Int, PageWire.Piece?> {
         val call = PageWire.call(ask, session, signSeed(), myId(), member, at)
         val reply = pageCalls.withPermit { r.call(target, "POST", PageWire.PATH, call) }
