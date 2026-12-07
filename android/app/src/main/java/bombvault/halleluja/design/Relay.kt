@@ -172,7 +172,7 @@ class Relay(
         pending[rid] = answer
         try {
             ws.send(frame("proxy-request", JSONObject().put("requestId", rid).put("target", target).put("sealed", b64(sealed))))
-            // Callers take an IOException as a lost call; the cancellation withTimeout throws would end them instead.
+            // Callers take an IOException as a lost call. The cancellation withTimeout throws would end them instead.
             val resp = withTimeoutOrNull(callTimeoutMs) { answer.await() } ?: throw IOException("$target did not answer in time")
             // The relay can write the error field itself, so it never counts as an answer.
             if (resp.has("error")) throw IOException("$target did not answer")
