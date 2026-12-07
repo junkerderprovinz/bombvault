@@ -26,6 +26,7 @@ import { tLtr } from "../../lib/ltrFragments";
 import { lockHint, viewHomeLabel } from "../../lib/placement";
 import { useLocalName } from "../../lib/useLocalName";
 import { usePlacementOptions } from "../../lib/usePlacementOptions";
+import { useDesktopApp } from "../../lib/usePlatform";
 import { containerTakeover, vmTakeover, type TakeoverEntry } from "../../lib/useTakeOver";
 import { FlashZipExportCard } from "../../pages/settings/FlashZipExportCard";
 import { Card, ToggleRow } from "../../pages/settings/shared";
@@ -61,7 +62,9 @@ import { ReplicaPlanLine } from "../zfs/replica/ReplicaPlanLine";
 import { ZFSItemSettings } from "../zfs/ZFSItemSettings";
 import { ZFSSafetySection } from "../zfs/ZFSSafetySection";
 import { ZFSSitesLine } from "../zfs/ZFSSitesLine";
+import { DesktopPlanRows } from "./DesktopPlanRows";
 import { DumpScene } from "./DumpScene";
+import { hostPath } from "../../lib/hostPath";
 
 // What stores an entry's own schedule, per kind. Flash and the self-backup
 // run on their kind's schedule and have none.
@@ -137,15 +140,16 @@ function ScheduleCard({
   const { t } = useT();
   const { push } = useToast();
   const { item, detail } = entry;
+  const desktopApp = useDesktopApp();
   const spec = ENTRY_KIND[item.kind];
   const [own, setOwn] = useState(() => ownCadence(entry));
   const [busy, setBusy] = useState(false);
   const setIncluded = spec.setIncluded;
   const saveCadence = SAVE_CADENCE[item.kind];
   const placement = placementOf(entry);
-  const pausedHint = t("schedule.pausedHint")
-    .replace("{everything}", t("settings.everythingName"))
-    .replace("{backupNow}", t("containers.backupNow"));
+  const pausedHint = desktopApp
+    ? t("schedule.pausedHintDesktop").replace("{backupNow}", t("containers.backupNow"))
+    : t("schedule.pausedHint").replace("{everything}", t("settings.everythingName")).replace("{backupNow}", t("containers.backupNow"));
 
   async function saveOwn(cadence: string) {
     if (!saveCadence) return;
@@ -183,7 +187,7 @@ function ScheduleCard({
         <>
           <ToggleRow
             label={t("entry.settings.ownPlan")}
-            hint={t("entry.settings.ownPlanHint")}
+            hint={t(desktopApp ? "desktop.ownPlanHint" : "entry.settings.ownPlanHint")}
             newId="entry-own-plan"
             checked={hasOwnPlan(own)}
             disabled={busy}
@@ -201,6 +205,9 @@ function ScheduleCard({
             </SettingRow>
           )}
         </>
+      )}
+      {desktopApp && item.kind === "files" && !isGone(item) && (
+        <DesktopPlanRows stored={entry.settings} ownPlan={hasOwnPlan(own)} hueIndex={hueIndex} onChanged={onChanged} />
       )}
       <EffectiveScheduleLine effective={item.effectiveSchedule} domainLabelKey={KIND_SCHEDULE_LABEL[item.kind]} />
       {placement && spec.placementDomain && (
@@ -397,7 +404,7 @@ function FilesCard({
       <SettingRow label={set.name} note={set.path === "" ? t("files.noPath") : undefined}>
         {set.path !== "" && (
           <span dir="ltr" className="font-mono text-xs text-stone-textSub text-start wrap-anywhere">
-            {hostMountRoot}/{set.path}
+            {hostPath(hostMountRoot, set.path)}
           </span>
         )}
         <Button label={t("common.edit")} labelKey="common.edit" glyph={<IconPencil />} onClick={() => setEditing(true)} />

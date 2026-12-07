@@ -4,7 +4,7 @@
 // member tower plans, and joins or leaves tower with tower's twelve words.
 import type { Page, Route } from "@playwright/test";
 
-import { DESKTOP_DOMAINS, DESKTOP_LOCATIONS, FILES_DOCS, FILES_PHOTOS, stageDemo } from "./demo";
+import { DESKTOP_DOMAINS, DESKTOP_LOCATIONS, FILES_DOCS, FILES_PHOTOS, NOTIFY, placementOptions, stageDemo } from "./demo";
 import { fileSet, item } from "./entries";
 import { PHRASE } from "./nodes";
 
@@ -44,6 +44,7 @@ const SETTINGS = {
   pullEnabled: false,
   everythingSchedule: "off",
   filesSchedule: "daily 12:30",
+  restoreFolder: "C/Users/anna/Restored",
 };
 
 const TOWER = { id: "m-tower", name: "tower", version: "v10.4.2", os: "Unraid 7.2", direct: true, relay: true, address: "https://tower.home.arpa:3443" };
@@ -97,8 +98,29 @@ export async function stageDesktop(page: Page, mode: DesktopMode = "alone", { th
     if (route.request().method() !== "GET") return route.fulfill({ json: { ok: true } });
     const res = await route.fetch();
     const body = await res.json();
-    await route.fulfill({ json: { ...body, platform: "desktop", settings: { ...body.settings, ...SETTINGS } } });
+    await route.fulfill({ json: { ...body, platform: "desktop", hostMountRoot: "", hostSourceRoot: "", settings: { ...body.settings, ...SETTINGS } } });
   });
+  await page.route(
+    (url) => url.pathname.startsWith("/api/files/"),
+    (route) => (route.request().method() === "PATCH" ? json(route, { ok: true }) : route.fallback()),
+  );
+  // A computer has no Unraid to tell.
+  await page.route(
+    (url) => url.pathname === "/api/notify",
+    (route) =>
+      route.request().method() === "GET"
+        ? json(route, { ok: true, notify: { ...NOTIFY, channels: NOTIFY.channels.filter((c) => c.kind !== "unraid") } })
+        : route.fallback(),
+  );
+  // The folders' own home is the backup disk, where a server keeps its share.
+  await page.route(
+    (url) => url.pathname === "/api/placement/options",
+    (route) => {
+      const options = placementOptions(new URL(route.request().url()).searchParams.get("domain") ?? "");
+      const homes = options.homes.map((home) => ({ ...home, location: home.location.replace("/mnt/user/backups/bombvault", "E:/BombVault") }));
+      return json(route, { ok: true, options: { ...options, homes } });
+    },
+  );
   await page.route(
     (url) => url.pathname === "/api/group",
     (route) => {

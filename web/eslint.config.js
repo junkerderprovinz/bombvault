@@ -121,7 +121,6 @@ export default [
             "Settings.tsx": "PAGE_SHELL_RESPONSIVE",
             "Storage.tsx": "PAGE_SHELL_RESPONSIVE",
             "StorageLocation.tsx": "PAGE_SHELL_RESPONSIVE",
-            "Disks.tsx": "PAGE_SHELL_RESPONSIVE",
             "DiskSet.tsx": "PAGE_SHELL_RESPONSIVE",
             "DiskRestore.tsx": "PAGE_SHELL_RESPONSIVE",
             "RescueMedia.tsx": "PAGE_SHELL_RESPONSIVE",

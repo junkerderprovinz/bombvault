@@ -343,15 +343,13 @@ function BarSlot({
     <>
       <NavLink
         to={destination.to}
-        // A route left out of this destination belongs to another one in the list.
-        aria-current={destination.except && !here ? false : "page"}
         onClick={onTap}
         ref={tooltip.ref}
         aria-label={showLabel ? undefined : hiddenName}
         aria-describedby={tooltip.describedBy}
         {...tooltip.handlers}
         className={({ isActive }) =>
-          `${slotBase} rounded-control ${reactive && !showLabel ? "glim-reactive" : ""} glim-hue glim-hue-icon ${(isActive && !destination.except) || here ? "bg-accent text-accentContrast glim-active" : "text-stone-textMuted"}`
+          `${slotBase} rounded-control ${reactive && !showLabel ? "glim-reactive" : ""} glim-hue glim-hue-icon ${isActive || here ? "bg-accent text-accentContrast glim-active" : "text-stone-textMuted"}`
         }
         style={
           {
@@ -379,7 +377,7 @@ function BarSlot({
             </span>
             {/* 400 rest, 600 active; the caption's two sanctioned weights. */}
             <span
-              className={`${(isActive && !destination.except) || here ? "font-semibold" : ""} ${showLabel ? caption : reactive ? "max-w-full truncate glim-label-reactive" : "sr-only"}`}
+              className={`${isActive || here ? "font-semibold" : ""} ${showLabel ? caption : reactive ? "max-w-full truncate glim-label-reactive" : "sr-only"}`}
             >
               {label}
             </span>

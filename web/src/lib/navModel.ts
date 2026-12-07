@@ -15,15 +15,13 @@ import type { ComponentType } from "react";
 import type { Settings } from "./api";
 import type { TranslationKey } from "./i18n";
 import type { NavPins } from "./navPins";
-import { IconArchive, IconDesktop } from "../components/glyphs";
+import { IconArchive } from "../components/glyphs";
 import {
   IconAnomalies,
   IconDashboard,
   IconFileImage,
   IconFleet,
-  IconFolder,
   IconGear,
-  IconSchedules,
   IconTabRecovery,
   IconTabStorage,
 } from "../components/navGlyphs";
@@ -44,8 +42,8 @@ export interface NavDestination {
   /** A slot of the phone's bottom bar. Every other phone entry waits in the
    *  More sheet. */
   bar: boolean;
-  /** Pages below it that another entry stands for. */
-  except?: string[];
+  /** Pages outside the destination's own path that still belong to it. */
+  under?: string[];
 }
 
 /**
@@ -72,17 +70,15 @@ export function destinations(settings: Settings | null, pins: NavPins, desktop =
   ];
 }
 
-/** The desktop app's navigation: the folders and the whole disks of the one
- *  computer, where they go and when, restoring, the instances it belongs to,
- *  and settings. */
+/** The desktop app's navigation: what the one computer backs up, bringing it
+ *  back, where the backups go, the instances it belongs to, and settings.
+ *  Each backup carries its own schedule, so there is no page for it. */
 const DESKTOP: NavDestination[] = [
-  { to: "/backups", labelKey: "nav.files", icon: IconFolder, sidebar: true, footer: false, phone: true, bar: true },
-  { to: "/disks", labelKey: "disks.title", icon: IconDesktop, sidebar: true, footer: false, phone: true, bar: false },
+  { to: "/backups", labelKey: "desktop.navBackup", icon: IconArchive, sidebar: true, footer: false, phone: true, bar: true, under: ["/disks/sets", "/disks/rescue"] },
+  { to: "/restore", labelKey: "nav.restore", icon: IconTabRecovery, sidebar: true, footer: false, phone: true, bar: true, under: ["/disks/restore"] },
   { to: "/storage", labelKey: "storage.title", icon: IconTabStorage, sidebar: true, footer: false, phone: true, bar: false },
-  { to: "/settings/schedules", labelKey: "settings.schedule", icon: IconSchedules, sidebar: true, footer: false, phone: true, bar: true },
-  { to: "/restore", labelKey: "nav.restore", icon: IconTabRecovery, sidebar: true, footer: false, phone: true, bar: true },
   { to: "/instances", labelKey: "instances.title", icon: IconFleet, sidebar: true, footer: false, phone: true, bar: false },
-  { to: "/settings", labelKey: "nav.settings", icon: IconGear, sidebar: true, footer: true, phone: true, bar: true, except: ["/settings/schedules"] },
+  { to: "/settings", labelKey: "nav.settings", icon: IconGear, sidebar: true, footer: true, phone: true, bar: true },
 ];
 
 export function sidebarDestinations(settings: Settings | null, pins: NavPins, desktop = false): NavDestination[] {
@@ -102,6 +98,5 @@ export function moreDestinations(settings: Settings | null, pins: NavPins, deskt
  *  page of a new install stands in for the overview. */
 export function onDestination(pathname: string, d: NavDestination): boolean {
   if (pathname === "/welcome") return d.to === "/dashboard";
-  const under = (to: string) => pathname === to || pathname.startsWith(`${to}/`);
-  return under(d.to) && !d.except?.some(under);
+  return [d.to, ...(d.under ?? [])].some((root) => pathname === root || pathname.startsWith(`${root}/`));
 }

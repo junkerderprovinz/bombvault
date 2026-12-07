@@ -10,6 +10,8 @@ import { FLOW_DOMAINS } from "../../lib/storageFlow";
 import { DOMAIN_LABEL } from "../../lib/storageLocations";
 import { Card, ToggleRow, type SaveState } from "./shared";
 import { useSettings } from "./settingsStore";
+import { hostPath } from "../../lib/hostPath";
+import { useDesktopApp } from "../../lib/usePlatform";
 
 const SWITCH: Record<OffsiteDomain, keyof Settings> = {
   containers: "containersEnabled",
@@ -30,6 +32,8 @@ type Overrides = NonNullable<Settings["restoreFolderOverrides"]>;
  */
 export function RestoreFoldersCard({ hueIndex }: { hueIndex: number }) {
   const { t } = useT();
+  // The desktop app backs up folders and has no sections to keep apart.
+  const desktopApp = useDesktopApp();
   const { settings, setSettings, hostMountRoot, save, debouncedSave, cancelDebounce } = useSettings();
   const [, setSaveState] = useState<SaveState>("idle");
   const [, setSaveError] = useState<string | null>(null);
@@ -40,9 +44,9 @@ export function RestoreFoldersCard({ hueIndex }: { hueIndex: number }) {
   const overrides: Overrides = settings.restoreFolderOverrides ?? {};
   const sections = FLOW_DOMAINS.filter((domain) => settings[SWITCH[domain]]);
   const own = FLOW_DOMAINS.filter((domain) => domain in overrides || opened.includes(domain));
-  const free = sections.filter((domain) => !own.includes(domain));
+  const free = desktopApp ? [] : sections.filter((domain) => !own.includes(domain));
   const base = settings.restoreFolder.trim();
-  const perSection = settings.restoreFolderPerSection ?? false;
+  const perSection = !desktopApp && (settings.restoreFolderPerSection ?? false);
 
   function write(next: Overrides, now: boolean) {
     setSettings((prev) => (prev ? { ...prev, restoreFolderOverrides: next } : prev));
@@ -67,8 +71,8 @@ export function RestoreFoldersCard({ hueIndex }: { hueIndex: number }) {
     write(next, true);
   }
 
-  const where = `${hostMountRoot}/${base}${perSection ? `/‹${t("tile.restore.slot")}›` : ""}`;
-  const [before, after] = t(own.length > 0 ? "tile.restore.others" : "tile.restore.all").split("{where}");
+  const where = `${hostPath(hostMountRoot, base)}${perSection ? `/‹${t("tile.restore.slot")}›` : ""}`;
+  const [before, after] = t(desktopApp ? "desktop.restoreWhere" : own.length > 0 ? "tile.restore.others" : "tile.restore.all").split("{where}");
 
   return (
     <Card
@@ -99,15 +103,17 @@ export function RestoreFoldersCard({ hueIndex }: { hueIndex: number }) {
           debouncedSave("restoreFolder", () => void save({ restoreFolder: v }, setSaveState, setSaveError));
         }}
       />
-      <ToggleRow
-        label={t("tile.restore.perSection")}
-        hint={t("tile.restore.perSectionHint")}
-        checked={perSection}
-        onChange={(v) => {
-          setSettings((prev) => (prev ? { ...prev, restoreFolderPerSection: v } : prev));
-          void save({ restoreFolderPerSection: v }, setSaveState, setSaveError);
-        }}
-      />
+      {!desktopApp && (
+        <ToggleRow
+          label={t("tile.restore.perSection")}
+          hint={t("tile.restore.perSectionHint")}
+          checked={perSection}
+          onChange={(v) => {
+            setSettings((prev) => (prev ? { ...prev, restoreFolderPerSection: v } : prev));
+            void save({ restoreFolderPerSection: v }, setSaveState, setSaveError);
+          }}
+        />
+      )}
       {own.map((domain, i) => (
         <div key={domain} className="flex flex-col gap-1.5">
           <div className="flex items-center justify-between gap-2">

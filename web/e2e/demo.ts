@@ -470,7 +470,7 @@ function defaultRow(domain: string) {
   };
 }
 
-function placementOptions(domain: string) {
+export function placementOptions(domain: string) {
   const copies = COPIES[domain] ?? [];
   return {
     domain,
@@ -925,7 +925,7 @@ const SETTINGS = {
   zfsOffsiteSchedule: "daily 05:00",
 };
 
-const NOTIFY = {
+export const NOTIFY = {
   channels: [
     { id: "unraid", kind: "unraid", enabled: true, on: "failure" },
     {

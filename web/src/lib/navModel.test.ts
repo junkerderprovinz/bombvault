@@ -205,4 +205,12 @@ describe("onDestination", () => {
     expect(onDestination("/welcome", overview)).toBe(true);
     expect(onDestination("/welcome", storage)).toBe(false);
   });
+
+  it("gives the desktop app's disk pages to the backups and to the restore", () => {
+    const desktop = destinations(null, PINNED, true);
+    const owner = (path: string) => desktop.filter((d) => onDestination(path, d)).map((d) => d.to);
+    expect(owner("/disks/sets/system")).toEqual(["/backups"]);
+    expect(owner("/disks/rescue")).toEqual(["/backups"]);
+    expect(owner("/disks/restore")).toEqual(["/restore"]);
+  });
 });

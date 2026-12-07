@@ -15,7 +15,6 @@ import { SettingsPage } from "../pages/Settings";
 import { Snapshots } from "../pages/Snapshots";
 import { Restore } from "../pages/Restore";
 import { GlyphSheet } from "../pages/Glyphs";
-import { Disks } from "../pages/Disks";
 import { DiskSetPage } from "../pages/DiskSet";
 import { DiskRestore } from "../pages/DiskRestore";
 import { RescueMediaPage } from "../pages/RescueMedia";
@@ -74,7 +73,7 @@ export function AppRouter() {
               <Route path="/storage" element={<StoragePage />} />
               <Route path="/storage/:id" element={<StorageLocationPage />} />
               <Route path="/restore" element={<Restore />} />
-              <Route path="/disks" element={<Disks />} />
+              <Route path="/disks" element={<Navigate to="/backups" replace />} />
               <Route path="/disks/sets/:id" element={<DiskSetPage />} />
               <Route path="/disks/restore" element={<DiskRestore />} />
               <Route path="/disks/rescue" element={<RescueMediaPage />} />

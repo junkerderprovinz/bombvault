@@ -33,6 +33,7 @@ import type { EntryKind } from "../../lib/backupEntry";
 import { useT } from "../../lib/i18n";
 import { tLtr } from "../../lib/ltrFragments";
 import { useToast } from "../../lib/toast";
+import { DESKTOP } from "../../lib/usePlatform";
 import { useReveal } from "../../lib/useReveal";
 import { useTestVerdict } from "../../lib/useTestVerdict";
 import {
@@ -268,14 +269,16 @@ export function NotifyCard({
           hueIndex={0}
           shakeNonce={shake.scheduledSummary}
         />
-        <ToggleRow
-          label={t("notify.notifyOnUpdate")}
-          hint={t("notify.notifyOnUpdateHint")}
-          checked={cfg.notifyOnUpdate}
-          onChange={(v) => setSwitch("notifyOnUpdate", v)}
-          hueIndex={1}
-          shakeNonce={shake.notifyOnUpdate}
-        />
+        {platformKind !== DESKTOP && (
+          <ToggleRow
+            label={t("notify.notifyOnUpdate")}
+            hint={t("notify.notifyOnUpdateHint")}
+            checked={cfg.notifyOnUpdate}
+            onChange={(v) => setSwitch("notifyOnUpdate", v)}
+            hueIndex={1}
+            shakeNonce={shake.notifyOnUpdate}
+          />
+        )}
         {children}
         {tail}
         <PageSentence text="notify.anomaliesWhere" page="activityLog.typeVerify" to="/settings/integrity#anomalies" />
@@ -313,6 +316,7 @@ export function NotifyCard({
           <AddChannelWindow
             t={t}
             lang={lang}
+            desktop={platformKind === DESKTOP}
             channel={addedAt < 0 ? undefined : cfg.channels[addedAt]}
             onPick={(kind) => setAdded(addChannel(kind))}
             onBack={() => {
@@ -334,9 +338,10 @@ export function NotifyCard({
 
 // The kinds as the add window's tiles. Email and the webhook are words, the
 // services are brands, and the webhook takes any address, so it stands last.
-function channelPicker(t: T, lang: string) {
+// Unraid's own notifications reach no one from a desktop computer.
+function channelPicker(t: T, lang: string, desktop: boolean) {
   return catalogPicker(NOTIFY_PROVIDERS, {
-    ids: KINDS,
+    ids: desktop ? KINDS.filter((kind) => kind !== "unraid") : KINDS,
     titles: { service: t("notify.groupService"), standard: t("notify.groupStandard") },
     glyph: (entry) => (entry.glyph === "IconMail" ? <IconMail /> : <IconLink />),
     lang,
@@ -483,6 +488,7 @@ function ChannelRow({
 function AddChannelWindow({
   t,
   lang,
+  desktop,
   channel,
   onPick,
   onBack,
@@ -491,6 +497,7 @@ function AddChannelWindow({
 }: {
   t: T;
   lang: string;
+  desktop: boolean;
   /** The channel the pick added, once it is there. */
   channel?: NotifyChannel;
   onPick: (kind: NotifyKind) => void;
@@ -504,7 +511,7 @@ function AddChannelWindow({
     <PickerWindow
       title={t("notify.add")}
       hint={t("notify.channelsHint")}
-      {...channelPicker(t, lang)}
+      {...channelPicker(t, lang, desktop)}
       text={{
         search: t("notify.search"),
         none: t("notify.noMatch"),

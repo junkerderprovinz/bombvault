@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   browse,
   getFileSetPreset,
@@ -8,12 +9,13 @@ import {
   type ZFSHostResult,
 } from "../../lib/api";
 import type { EntryKind } from "../../lib/backupEntry";
-import type { AddedKind } from "../../lib/backupList";
+import { DISK_ADD_PATH, type AddedKind } from "../../lib/backupList";
 import { useT } from "../../lib/i18n";
+import { useDesktopApp } from "../../lib/usePlatform";
 import { InstanceWindow } from "../../pages/instances/InstanceWindow";
 import { Badge } from "../Badge";
 import { Button } from "../Button";
-import { IconBack } from "../glyphs";
+import { IconBack, IconDesktop } from "../glyphs";
 import { ZFSAddForm } from "../zfs/ZFSAddDialog";
 import { FolderAddForm, type FoundFolder } from "./FolderAddForm";
 import { KindGlyph } from "./kinds";
@@ -23,16 +25,16 @@ import { KindGlyph } from "./kinds";
 const SHARES = "user";
 
 function Choice({
-  kind,
+  glyph,
   title,
   line,
-  disabled,
+  disabled = false,
   onChoose,
 }: {
-  kind: AddedKind;
+  glyph: ReactNode;
   title: string;
   line: string;
-  disabled: boolean;
+  disabled?: boolean;
   onChoose: () => void;
 }) {
   return (
@@ -43,7 +45,7 @@ function Choice({
       className="flex items-start gap-3 rounded-control bg-stone-surface2 p-4 text-start transition-colors hover:bg-hover disabled:bg-off disabled:text-off disabled:hover:bg-stone-surface2"
     >
       <span className="flex h-11 w-11 flex-none items-center justify-center rounded-control bg-accent text-accentContrast [&_svg]:h-[22px] [&_svg]:w-[22px]">
-        <KindGlyph kind={kind} />
+        {glyph}
       </span>
       <span className="flex min-w-0 flex-col gap-0.5">
         <span className="text-sm font-semibold text-stone-text">{title}</span>
@@ -75,6 +77,8 @@ export function AddWindow({
   onAdded: () => void;
 }) {
   const { t } = useT();
+  const navigate = useNavigate();
+  const desktopApp = useDesktopApp();
   const [kind, setKind] = useState<AddedKind | null>(start === "choose" ? null : start);
   const [shares, setShares] = useState<FoundFolder[]>([]);
   const [taken, setTaken] = useState<ReadonlySet<string>>(new Set());
@@ -111,7 +115,7 @@ export function AddWindow({
       .replace("{kind}", name)
       .replace("{where}", `${t("nav.settings")} › ${t("settings.tab.general")}`);
 
-  let folderLine = t("backups.add.folderAny").replace("{root}", hostRoot);
+  let folderLine = desktopApp ? t("backups.add.folderHere") : t("backups.add.folderAny").replace("{root}", hostRoot);
   if (!enabled.files) folderLine = sectionOff(t("nav.files"));
   else if (shares.length > 0) {
     const backedUp = shares.filter((share) => taken.has(share.path)).length;
@@ -151,7 +155,7 @@ export function AddWindow({
         {({ body, cancel: formCancel, forward }) =>
           frame(
             t("backups.add.title"),
-            t("backups.add.hint"),
+            t(desktopApp ? "backups.add.hintDesktop" : "backups.add.hint"),
             <>
               {chosen(t("storage.folder"))}
               {body}
@@ -190,13 +194,27 @@ export function AddWindow({
     );
   }
 
+  // A computer backs up its folders and its whole disk, and nothing else.
+  if (desktopApp)
+    return frame(
+      t("backups.add.title"),
+      t("backups.add.hintDesktop"),
+      <div className="grid gap-3 md:grid-cols-2">
+        <span data-new-way="add-folder" className="grid">
+          <Choice glyph={<KindGlyph kind="files" />} title={t("backups.add.folder")} line={folderLine} onChoose={() => setKind("files")} />
+        </span>
+        <Choice glyph={<IconDesktop />} title={t("backups.add.disk")} line={t("backups.add.diskLine")} onChoose={() => navigate(DISK_ADD_PATH)} />
+      </div>,
+      cancel
+    );
+
   return frame(
     t("backups.add.title"),
     t("backups.add.hint"),
     <div className="grid gap-3 md:grid-cols-2">
       <span data-new-way={enabled.files ? "add-folder" : undefined} className="grid">
         <Choice
-          kind="files"
+          glyph={<KindGlyph kind="files" />}
           title={t("backups.add.folder")}
           line={folderLine}
           disabled={!enabled.files}
@@ -204,7 +222,7 @@ export function AddWindow({
         />
       </span>
       <Choice
-        kind="zfs"
+        glyph={<KindGlyph kind="zfs" />}
         title={t("backups.add.dataset")}
         line={datasetLine}
         disabled={!zfsOn}

@@ -297,7 +297,7 @@ export function DiskSetPage() {
   if (!data || !draft) {
     return (
       <div className={PAGE_SHELL_RESPONSIVE}>
-        <PageTitle>{t("disks.title")}</PageTitle>
+        <PageTitle>{t("desktop.navBackup")}</PageTitle>
         <p className="text-sm text-stone-textSub">{t("dashboard.checking")}</p>
       </div>
     );
@@ -347,7 +347,7 @@ export function DiskSetPage() {
       <div className="flex flex-col gap-3">
         <div style={hueVars(0) as CSSProperties} className="glim-hue flex flex-wrap items-center gap-x-4 gap-y-3">
           <span className="flex flex-none items-center gap-2">
-            <BackButton to="/disks" label={t("disks.title")} />
+            <BackButton to="/backups" label={t("desktop.navBackup")} />
             <span className="glim-row-glyph flex h-10 w-10 flex-none items-center justify-center rounded-control bg-stone-surface2 [&_svg]:h-5 [&_svg]:w-5">
               <IconDesktop />
             </span>

@@ -22,6 +22,7 @@ import { ItemAnomalyBadge } from "../ItemAnomalyBadge";
 import { IconAnomalies } from "../navGlyphs";
 import { ProgressBar } from "../ProgressBar";
 import { PausedBadge } from "../SchedulePause";
+import { hostPath } from "../../lib/hostPath";
 
 function useReasonText(entry: Entry): string {
   const { t, lang } = useT();
@@ -80,7 +81,7 @@ function facts(entry: Entry, t: ReturnType<typeof useT>["t"]): ReactNode[] {
       if (silent) return [t("entry.hostSilent.state")];
       return gone ? [] : [stateLabel(t, detail.vm.state)];
     case "files":
-      return detail.set.path === "" ? [] : [ltr(`${hostMountRoot}/${detail.set.path}`, true)];
+      return detail.set.path === "" ? [] : [ltr(hostPath(hostMountRoot, detail.set.path), true)];
     default:
       return [];
   }

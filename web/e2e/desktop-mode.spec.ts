@@ -1,8 +1,9 @@
-// The desktop app: BombVault on one computer, with its folders, storage
-// locations, schedule, restore, instances and settings and nothing a server
-// has besides. Its first start asks whether the computer backs up on its own
-// or joins a server. Its Instances page holds this computer and the server it
-// joined with the server's twelve words, or the field to join one.
+// The desktop app: BombVault on one computer, with its backups, restore,
+// storage locations, instances and settings and nothing a server has besides.
+// Its first start asks whether the computer backs up on its own or joins a
+// server. Its Instances page holds this computer and the server it joined,
+// and the Server page of its settings joins one with the server's twelve
+// words or leaves it.
 //
 // DESKTOP_SHOTS=<folder> also writes a picture of each page:
 //
@@ -11,7 +12,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 
-import { words } from "./demo";
+import { FILES_DOCS, words } from "./demo";
 import { stageDesktop, type DesktopMode } from "./desktop";
 import { overflow, settle } from "./entries";
 import { PHRASE } from "./nodes";
@@ -28,8 +29,8 @@ async function open(page: Page, path: string, mode: DesktopMode = "alone") {
   return calls;
 }
 
-const OFFERED = ["nav.files", "storage.title", "settings.schedule", "nav.restore", "instances.title", "nav.settings"];
-const SERVER_ONLY = ["nav.overview", "nav.anomalies", "backups.title", "hostSnap.title", "nav.containers", "nav.vms"];
+const OFFERED = ["desktop.navBackup", "nav.restore", "storage.title", "instances.title", "nav.settings"];
+const SERVER_ONLY = ["nav.overview", "nav.anomalies", "backups.title", "hostSnap.title", "nav.containers", "nav.vms", "nav.files", "settings.schedule"];
 
 test("the navigation offers what one computer needs and nothing a server has", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name.startsWith("mobile"), "the sidebar is the desktop's");
@@ -38,17 +39,17 @@ test("the navigation offers what one computer needs and nothing a server has", a
   for (const key of OFFERED) await expect(nav.getByRole("link", { name: t(key), exact: true })).toBeVisible();
   for (const key of SERVER_ONLY) await expect(nav.getByRole("link", { name: t(key), exact: true })).toHaveCount(0);
 
-  await nav.getByRole("link", { name: t("settings.schedule"), exact: true }).click();
-  await expect(page).toHaveURL(/\/settings\/schedules$/);
-  await expect(nav.getByRole("link", { name: t("settings.schedule"), exact: true })).toHaveAttribute("aria-current", "page");
-  await expect(nav.getByRole("link", { name: t("nav.settings"), exact: true })).not.toHaveAttribute("aria-current", "page");
+  await nav.getByRole("link", { name: t("nav.restore"), exact: true }).click();
+  await expect(page).toHaveURL(/\/restore$/);
+  await expect(nav.getByRole("link", { name: t("nav.restore"), exact: true })).toHaveAttribute("aria-current", "page");
+  await expect(nav.getByRole("link", { name: t("desktop.navBackup"), exact: true })).not.toHaveAttribute("aria-current", "page");
 });
 
-test("the phone's bar holds the folders, the schedule, restore and settings", async ({ page }, testInfo) => {
+test("the phone's bar holds the backups, restore and settings", async ({ page }, testInfo) => {
   test.skip(!testInfo.project.name.startsWith("mobile"), "the bar is the phone's");
   await open(page, "/backups");
   const bar = page.getByRole("navigation").last();
-  for (const key of ["nav.files", "settings.schedule", "nav.restore", "nav.settings"]) {
+  for (const key of ["desktop.navBackup", "nav.restore", "nav.settings"]) {
     await expect(bar.getByRole("link", { name: t(key) })).toBeVisible();
   }
   await expect(bar.getByRole("link", { name: t("nav.overview") })).toHaveCount(0);
@@ -75,14 +76,31 @@ test("the folders list holds the computer's folders alone", async ({ page }) => 
 
 test("the settings list leaves out what belongs to a server", async ({ page }) => {
   await open(page, "/settings");
-  for (const key of ["settings.tab.general", "settings.schedule", "storage.title", "settings.tab.security"]) {
+  for (const key of ["storage.title", "settings.tab.security", "desktop.serverTab"]) {
     await expect(page.getByRole("link", { name: new RegExp(`^${t(key)}`) }).first()).toBeVisible();
   }
-  for (const key of ["pairing.title", "settings.tab.integrations", "settings.tab.apps", "hostSnap.title"]) {
+  for (const key of ["settings.tab.general", "settings.schedule", "pairing.title", "settings.tab.integrations", "settings.tab.apps", "hostSnap.title"]) {
     await expect(page.getByRole("link", { name: new RegExp(`^${t(key)}$`) })).toHaveCount(0);
   }
-  await page.goto("/settings/pairing");
-  await expect(page).toHaveURL(/\/settings(\/general)?$/);
+  for (const path of ["/settings/general", "/settings/schedules"]) {
+    await page.goto(path);
+    await expect(page).toHaveURL(/\/settings(\/look)?$/);
+  }
+});
+
+test("the settings of a computer leave out a server's address, sidebar pins and Unraid", async ({ page }) => {
+  await open(page, "/settings/security");
+  await expect(page.locator("[data-settings-page]")).toBeVisible();
+  await expect(page.getByLabel(t("signin.address.label"))).toHaveCount(0);
+  await page.goto("/settings/storage");
+  await expect(page.locator("[data-settings-page]")).toBeVisible();
+  await expect(page.getByRole("switch", { name: t("tile.sidebar.show") })).toHaveCount(0);
+  await page.goto("/settings/notifications");
+  await expect(page.getByRole("switch", { name: t("notify.scheduledSummary") })).toBeVisible();
+  await expect(page.getByRole("switch", { name: t("notify.notifyOnUpdate") })).toHaveCount(0);
+  await page.goto("/settings/restore");
+  await expect(page.getByText("C:\\Users\\anna\\Restored").first()).toBeVisible();
+  await expect(page.getByRole("switch", { name: t("tile.restore.perSection") })).toHaveCount(0);
 });
 
 test("a computer on its own joins a server with the server's twelve words and keeps its plan", async ({ page }) => {
@@ -90,8 +108,10 @@ test("a computer on its own joins a server with the server's twelve words and ke
   const self = page.locator('[data-instance="self"]');
   await expect(self.locator("[data-card-kind]")).toHaveText(`${t("nodes.kindComputer")} · Windows 11`);
   await expect(self).toContainText("Arbeitslaptop");
+  await self.getByRole("button", { name: t("desk.join") }).click();
+  await expect(page).toHaveURL(/\/settings\/pairing$/);
 
-  const join = page.locator('[data-instance="join"]');
+  const join = page.locator('[data-server="join"]');
   await expect(join).toContainText(t("desktop.joinIntro"));
   const field = join.getByRole("textbox", { name: t("desk.joinLabel") });
   await field.fill("orbit velvet canyon timber lemon harvest river embark pilot meadow copper abandon");
@@ -101,9 +121,13 @@ test("a computer on its own joins a server with the server's twelve words and ke
   await field.fill(PHRASE);
   await join.getByRole("button", { name: t("pairing.join") }).click();
   await expect(page.getByText(t("desktop.joined").replace("{server}", "tower"))).toBeVisible();
+  const joined = page.locator('[data-server="joined"]');
+  await expect(joined.locator("[data-planned-by]")).toHaveAttribute("data-planned-by", "here");
+  await expect(joined).toContainText(t("desktop.plansItself").replaceAll("{server}", "tower"));
+
+  await page.goto("/instances");
   const tower = page.locator('[data-instance="member:m-tower"]');
   await expect(tower.locator("[data-planned-by]")).toHaveAttribute("data-planned-by", "here");
-  await expect(tower).toContainText(t("desktop.plansItself").replaceAll("{server}", "tower"));
   await expect(tower.locator("[data-card-kind]")).toContainText("Unraid 7.2");
   expect(calls.joined).toEqual(["orbit velvet canyon timber lemon harvest river embark pilot meadow copper abandon", PHRASE]);
   expect((await overflow(page)).pan).toBe(0);
@@ -119,8 +143,57 @@ test("a computer the server plans says so and leaves the server after asking", a
   const ask = page.getByRole("dialog");
   await expect(ask).toContainText(t("desktop.leaveAsk").replace("{server}", "tower"));
   await ask.getByRole("button", { name: t("desktop.leave") }).click();
-  await expect(page.locator('[data-instance="join"]')).toBeVisible();
+  await expect(page.locator('[data-instance="self"]').getByRole("button", { name: t("desk.join") })).toBeVisible();
   expect(calls.left).toBe(1);
+});
+
+test("the Server page of the settings leaves the server after asking", async ({ page }) => {
+  const calls = await open(page, "/settings/pairing", "member");
+  const joined = page.locator('[data-server="joined"]');
+  await joined.getByRole("button", { name: t("desktop.leave") }).click();
+  await page.getByRole("dialog").getByRole("button", { name: t("desktop.leave") }).click();
+  await expect(page.locator('[data-server="join"]')).toBeVisible();
+  expect(calls.left).toBe(1);
+});
+
+test("restore lists the computer's backups and opens the restore window on one", async ({ page }) => {
+  await open(page, "/restore");
+  const list = page.getByTestId("restore-backups");
+  for (const name of ["Desktop", "Documents", "Pictures"]) await expect(list.getByRole("button", { name: new RegExp(`^${name}`) })).toBeVisible();
+  await expect(page.getByRole("searchbox").or(page.getByRole("textbox")).first()).toBeVisible();
+  await expect(page.getByText(t("restorePage.otherSources"))).toHaveCount(0);
+  await expect(page.getByText(t("restorePage.emergency"), { exact: true })).toHaveCount(0);
+
+  await list.getByRole("button", { name: /^Documents/ }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  await page.getByRole("button", { name: t("desktop.emergencyLink") }).click();
+  await expect(page).toHaveURL(/emergency=access/);
+  await expect(page.getByRole("dialog")).toBeVisible();
+  expect((await overflow(page)).pan).toBe(0);
+});
+
+test("a folder holds the plans every folder shares, since there is no Schedule page", async ({ page }) => {
+  await open(page, `/backups/files/${FILES_DOCS}?tab=settings`);
+  const plans = page.locator("[data-desktop-plans]");
+  await expect(plans.getByText(t("desktop.folderPlan"), { exact: true })).toBeVisible();
+  await expect(plans.getByRole("switch", { name: t("settings.catchUpMissed") })).toBeVisible();
+  await expect(plans.getByRole("switch", { name: t("desktop.copyPlan") })).toBeVisible();
+  await page.getByRole("switch", { name: t("entry.settings.ownPlan"), exact: true }).click();
+  await expect(plans.getByText(t("desktop.folderPlan"), { exact: true })).toHaveCount(0);
+});
+
+test("adding offers a folder or the whole disk and nothing a server has", async ({ page }) => {
+  await open(page, "/backups");
+  await page.getByRole("button", { name: t("folders.add") }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByRole("button", { name: new RegExp(`^${t("backups.add.folder")}`) })).toBeVisible();
+  await expect(dialog.getByRole("button", { name: new RegExp(`^${t("backups.add.disk")}`) })).toBeVisible();
+  await expect(dialog).not.toContainText("ZFS");
+  await expect(dialog).not.toContainText("/mnt");
+  await dialog.getByRole("button", { name: new RegExp(`^${t("backups.add.disk")}`) }).click();
+  await expect(page).toHaveURL(/\/disks\/sets\/new$/);
 });
 
 test("the first start leads a computer on its own to its first folder", async ({ page }) => {
@@ -146,7 +219,7 @@ test("the first start leads to the whole disk", async ({ page }) => {
   const calls = await open(page, "/", "first");
   await page.getByRole("button", { name: new RegExp(`^${t("desk.alone")}`) }).click();
   await page.getByRole("button", { name: new RegExp(`^${t("desk.pickDisk")}`) }).click();
-  await expect(page).toHaveURL(/\/disks$/);
+  await expect(page).toHaveURL(/\/disks\/sets\/new$/);
   await expect(page.getByRole("heading", { name: t("desk.startTitle") })).toHaveCount(0);
   expect(calls.started).toBe(1);
 });
@@ -197,10 +270,9 @@ test("pictures of the desktop app", async ({ page }, testInfo) => {
     ["folders", "/backups", "alone"],
     ["folder", `/backups/files/${encodeURIComponent("d0c5d0c5d0c5d0c5d0c5d0c5d0c5d0c5")}`, "alone"],
     ["storage", "/storage", "alone"],
-    ["schedule", "/settings/schedules", "alone"],
     ["restore", "/restore", "alone"],
     ["settings", "/settings", "alone"],
-    ["general", "/settings/general", "alone"],
+    ["server", "/settings/pairing", "alone"],
     ["instances-alone", "/instances", "alone"],
     ["instances-member", "/instances", "member"],
     ["instances-planned", "/instances", "planned"],

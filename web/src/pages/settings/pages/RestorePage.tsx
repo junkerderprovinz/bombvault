@@ -4,6 +4,7 @@ import { IconDownload, IconTabRecovery } from "../../../components/navGlyphs";
 import { Rows, SettingRow } from "../../../components/storage/rows";
 import { downloadRecoveryKit } from "../../../lib/api";
 import { useT } from "../../../lib/i18n";
+import { useDesktopApp } from "../../../lib/usePlatform";
 import { RegistriesCard } from "../RegistriesCard";
 import { RestoreFoldersCard } from "../RestoreFoldersCard";
 import { PageLinkCard, PageSentence } from "../SidebarTile";
@@ -16,16 +17,20 @@ export function RestorePage() {
   // Why the server refused the kit, such as a login password that is not set.
   const [kitError, setKitError] = useState<string | null>(null);
   const nextHue = hueCounter();
+  // The desktop app's sidebar always holds Restore.
+  const desktopApp = useDesktopApp();
 
   return (
     <>
-      <PageLinkCard
-        to="/restore"
-        label={t("activityLog.typeRestore")}
-        sub={t("tile.restore.pageSub")}
-        glyph={<IconTabRecovery />}
-        hueIndex={nextHue()}
-      />
+      {!desktopApp && (
+        <PageLinkCard
+          to="/restore"
+          label={t("activityLog.typeRestore")}
+          sub={t("tile.restore.pageSub")}
+          glyph={<IconTabRecovery />}
+          hueIndex={nextHue()}
+        />
+      )}
 
       <RestoreFoldersCard hueIndex={nextHue()} />
 

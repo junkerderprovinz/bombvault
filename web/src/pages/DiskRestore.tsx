@@ -21,7 +21,10 @@ export function DiskRestore() {
   const [params] = useSearchParams();
   const { data } = useDiskData();
   const nextHue = hueCounter();
-  const back = params.get("set") ? `/disks/sets/${encodeURIComponent(params.get("set")!)}` : "/disks";
+  // The Restore page lists the images too, so the way back leads where the
+  // person came from.
+  const set = params.get("from") === "restore" ? null : params.get("set");
+  const back = set ? { to: `/disks/sets/${encodeURIComponent(set)}`, label: data?.sets.find((s) => s.id === set)?.name ?? t("desktop.navBackup") } : { to: "/restore", label: t("nav.restore") };
   const loadImages = useCallback((set: DiskSet) => listDiskImages(set.id).then((r) => r.images ?? []), []);
 
   return (
@@ -29,7 +32,7 @@ export function DiskRestore() {
       <PageTitle>{t("disks.restoreTitle")}</PageTitle>
       <div style={hueVars(0) as CSSProperties} className="glim-hue flex flex-wrap items-center gap-x-4 gap-y-3">
         <span className="flex flex-none items-center gap-2">
-          <BackButton to={back} label={t("disks.title")} />
+          <BackButton to={back.to} label={back.label} />
           <span className="glim-row-glyph flex h-10 w-10 flex-none items-center justify-center rounded-control bg-stone-surface2 [&_svg]:h-5 [&_svg]:w-5">
             <IconRestore />
           </span>
@@ -50,7 +53,7 @@ export function DiskRestore() {
           startSet={params.get("set") ?? undefined}
           startImage={params.get("image") ?? undefined}
           nextHue={nextHue}
-          onFinish={() => navigate(back)}
+          onFinish={() => navigate(back.to)}
         />
       )}
     </div>

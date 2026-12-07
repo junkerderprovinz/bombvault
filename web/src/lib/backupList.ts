@@ -39,6 +39,10 @@ export const ADDED_KINDS = ["files", "zfs"] as const satisfies readonly EntryKin
 
 export type AddedKind = (typeof ADDED_KINDS)[number];
 
+/** Where the desktop app adds an image of the computer's whole disk, which
+ *  has a page of its own rather than a form in the Add window. */
+export const DISK_ADD_PATH = "/disks/sets/new";
+
 /**
  * addStart is what the Add action opens: the form of the tile's kind, the
  * choice between the two, or nothing when neither kind is switched on.

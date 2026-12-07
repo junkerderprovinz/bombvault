@@ -11,7 +11,7 @@ import { KIND_LABEL, KindGlyph, entryName, kindHue } from "../components/backups
 import { KindTile, TileRow } from "../components/backups/KindTiles";
 import { useRowSelection } from "../components/backups/useRowSelection";
 import { Button } from "../components/Button";
-import { IconArchive, IconForward, IconSearch, IconSelectAll } from "../components/glyphs";
+import { IconArchive, IconDesktop, IconForward, IconSearch, IconSelectAll } from "../components/glyphs";
 import { InfoBubble } from "../components/InfoBubble";
 import { InstanceWindow } from "./instances/InstanceWindow";
 import { IconCheck, IconContainers, IconDownload, IconFleet, IconFolder, IconRecovery, IconRestore, IconTabRecovery } from "../components/navGlyphs";
@@ -58,6 +58,7 @@ import { useT, type TranslationKey } from "../lib/i18n";
 import { PAGE_SHELL_RESPONSIVE } from "../lib/pageShell";
 import { anyActive, useProgress, type ProgressState } from "../lib/progress";
 import { formatRecent } from "../lib/reltime";
+import { listDiskSets, type DiskSet } from "../lib/disks";
 import { joinsMany, leftOut, type LeftOut } from "../lib/restoreMany";
 import { findingsOf, parseEmergencyStep, parseEmergencyWay, recommend, recommendationWhy } from "../lib/restorePlan";
 import { useToast } from "../lib/toast";
@@ -66,8 +67,8 @@ import { useOpenAnomalies } from "../lib/useAnomalies";
 import { useOwnLogin } from "../lib/useOwnLogin";
 import { leaveLayers } from "../lib/useBackCloses";
 import { useEntry } from "../lib/useEntry";
-import { useTimeline } from "../lib/useTimeline";
 import { useDesktopApp } from "../lib/usePlatform";
+import { useTimeline } from "../lib/useTimeline";
 import { Card, hueCounter } from "./settings/shared";
 
 // The tiles stand in the order of the Backups page, with the self-backup last.
@@ -361,6 +362,144 @@ function Way({
 }
 
 export function Restore() {
+  return useDesktopApp() ? <DesktopRestore /> : <ServerRestore />;
+}
+
+/**
+ * DesktopRestore is the Restore page of the desktop app: a file found by its
+ * name, one of the computer's folder backups, or a disk image to write back.
+ * The emergency waits behind one link, for a computer that was lost or set up
+ * anew.
+ */
+function DesktopRestore() {
+  const { t, lang } = useT();
+  const [params, setParams] = useSearchParams();
+  const progress = useProgress();
+  const emergency = parseEmergencyStep(params.get("emergency"));
+  const navigate = useNavigate();
+  const [items, setItems] = useState<BackupItem[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [opened, setOpened] = useState<{ item: BackupItem; ask: RestoreAsk } | null>(null);
+  const [oldFolder, setOldFolder] = useState(false);
+  const [hostMountRoot, setHostMountRoot] = useState("");
+  const [diskSets, setDiskSets] = useState<DiskSet[]>([]);
+
+  useEffect(() => {
+    listDiskSets()
+      .then((res) => setDiskSets((res.sets ?? []).filter((s) => s.lastImage > 0)))
+      .catch(() => undefined);
+    getSettings()
+      .then((res) => {
+        if (res.ok && res.hostMountRoot !== undefined) setHostMountRoot(res.hostMountRoot);
+      })
+      .catch(() => undefined);
+  }, []);
+
+  const load = useCallback(() => {
+    listItems()
+      .then((res) => {
+        if (res.ok) setItems(res.items);
+        setFailed(!res.ok);
+      })
+      .catch(() => setFailed(true));
+  }, []);
+  useEffect(load, [load]);
+
+  const busy = anyActive(progress).active;
+  const wasBusy = useRef(false);
+  useEffect(() => {
+    if (wasBusy.current && !busy) load();
+    wasBusy.current = busy;
+  }, [busy, load]);
+
+  const restorable = useMemo(
+    () =>
+      entriesOf(listedItems(items ?? []))
+        .filter(hasBackups)
+        .sort((a, b) => entryName(a, t).localeCompare(entryName(b, t), lang)),
+    [items, t, lang]
+  );
+  const running = Object.entries(progress).filter(([, state]) => state.active && !state.finished && state.phase === "restore");
+  const runningName = (key: string) => {
+    const item = (items ?? []).find((i) => itemProgressKey(i) === key);
+    return item ? entryName(item, t) : key.slice(key.indexOf(":") + 1);
+  };
+  const nextHue = hueCounter();
+
+  return (
+    <div className={PAGE_SHELL_RESPONSIVE}>
+      <PageTitle>{t("nav.restore")}</PageTitle>
+
+      {emergency && (
+        <EmergencyWindow
+          start={emergency}
+          way={parseEmergencyWay(params.get("way"))}
+          onClose={() => leaveLayers(() => setParams({}, { replace: true }))}
+          onPairing={() => navigate("/settings/pairing?for=emergency", { replace: true })}
+          onOldFolder={() => leaveLayers(() => {
+            setParams({}, { replace: true });
+            setOldFolder(true);
+          })}
+        />
+      )}
+      {oldFolder && <OldFolderWindow hostMountRoot={hostMountRoot} onClose={() => setOldFolder(false)} />}
+      {opened && <FoundRestore item={opened.item} ask={opened.ask} onClose={() => setOpened(null)} />}
+      <NotStartedNotice />
+
+      {failed ? (
+        <div className="flex flex-col items-start gap-2">
+          <p className="text-sm text-statusWarn">{t("backups.loadFailed")}</p>
+          <Button label={t("anomaly.retry")} labelKey="anomaly.retry" onClick={load} />
+        </div>
+      ) : !items ? (
+        <p className="text-sm text-stone-textSub">{t("dashboard.checking")}</p>
+      ) : restorable.length === 0 && diskSets.length === 0 ? (
+        <EmptyState glyph={<IconTabRecovery />} title={t("desktop.restoreEmpty")} />
+      ) : (
+        <>
+          {running.length > 0 && <RunningCard running={running} nameOf={runningName} hueIndex={nextHue()} />}
+          <FileSearch items={items} hueIndex={nextHue()} onOpen={(item, ask) => setOpened({ item, ask })} />
+          <Card title={t("desktop.restoreList")} hueIndex={nextHue()}>
+            <div data-testid="restore-backups">
+              <Rows>
+                {restorable.map((item) => (
+                  <Way
+                    key={itemId(item)}
+                    glyph={<KindGlyph kind={item.kind} />}
+                    name={entryName(item, t)}
+                    sub={t("restorePage.newest").replace("{when}", () => formatRecent(item.lastBackup, lang))}
+                    onOpen={() => setOpened({ item, ask: {} })}
+                  />
+                ))}
+                {diskSets.map((set) => (
+                  <Way
+                    key={`disk:${set.id}`}
+                    glyph={<IconDesktop />}
+                    name={set.name}
+                    sub={t("restorePage.newest").replace("{when}", () => formatRecent(set.lastImage, lang))}
+                    onOpen={() => navigate(`/disks/restore?set=${encodeURIComponent(set.id)}&from=restore`)}
+                  />
+                ))}
+              </Rows>
+            </div>
+          </Card>
+          {params.has("image") && <ImageFilesCard hueIndex={nextHue()} />}
+        </>
+      )}
+
+      <button
+        type="button"
+        data-emergency-link
+        onClick={() => setParams({ emergency: "access" }, { replace: true })}
+        className="self-start rounded-control text-sm text-stone-textSub underline decoration-stone-border underline-offset-4 transition-colors hover:text-stone-text hover:decoration-current"
+      >
+        {t("desktop.emergencyLink")}
+      </button>
+    </div>
+  );
+}
+
+function ServerRestore() {
   const { t, lang } = useT();
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
@@ -547,7 +686,6 @@ export function Restore() {
   };
 
   const nextHue = hueCounter();
-  const desktop = useDesktopApp();
 
   // The imports read a folder anywhere on the host, or create storage
   // locations and sign-ins, which a paired phone does not reach.
@@ -745,7 +883,6 @@ export function Restore() {
               )}
 
               <FileSearch items={items} hueIndex={nextHue()} onOpen={(item, ask) => setFoundOpen({ item, ask })} />
-              {desktop && <ImageFilesCard hueIndex={nextHue()} />}
             </>
           )}
         </>

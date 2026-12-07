@@ -5,6 +5,7 @@ import { placementErrorText } from "../../lib/placementCodes";
 import { sizeLimitBytes, sizeLimitParts } from "../../lib/sizeLimit";
 import { browseRelToHost } from "../../lib/selectionTree";
 import { useToast } from "../../lib/toast";
+import { useDesktopApp } from "../../lib/usePlatform";
 import { ToggleRow } from "../../pages/settings/shared";
 import { Badge } from "../Badge";
 import { Button } from "../Button";
@@ -83,6 +84,7 @@ export function FolderAddForm({
 }) {
   const { t, lang } = useT();
   const { push } = useToast();
+  const desktopApp = useDesktopApp();
   const [name, setName] = useState("");
   const [path, setPath] = useState("");
   const [excludes, setExcludes] = useState("");
@@ -209,15 +211,19 @@ export function FolderAddForm({
           />
         </label>
 
-        <FolderBrowser inDialog label={t("files.path")} value={path} hostMountRoot={hostMountRoot} onChange={setPath} hint={t("files.pathHint")} />
+        <FolderBrowser inDialog label={t("files.path")} value={path} hostMountRoot={hostMountRoot} onChange={setPath} hint={t(desktopApp ? "files.pathHintDesktop" : "files.pathHint")} />
 
         <ToggleRow
           checked={enabled}
           onChange={setEnabled}
           label={t("entry.settings.inSchedule")}
-          hint={t("schedule.pausedHint")
-            .replace("{everything}", t("settings.everythingName"))
-            .replace("{backupNow}", t("containers.backupNow"))}
+          hint={
+            desktopApp
+              ? t("schedule.pausedHintDesktop").replace("{backupNow}", t("containers.backupNow"))
+              : t("schedule.pausedHint")
+                  .replace("{everything}", t("settings.everythingName"))
+                  .replace("{backupNow}", t("containers.backupNow"))
+          }
         />
 
         <PlacementDraft value={placement} onChange={setPlacement} />

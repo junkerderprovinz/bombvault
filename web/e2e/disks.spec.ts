@@ -42,12 +42,23 @@ async function pickKeep(page: Page, name: string) {
 
 test("the desktop app lists its images beside the folders", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name.startsWith("mobile"), "the sidebar is the desktop's");
-  await open(page, "/backups");
-  await page.getByTestId("desktop-sidebar").getByRole("link", { name: t("disks.title"), exact: true }).click();
-  await expect(page).toHaveURL(/\/disks$/);
+  await open(page, "/disks");
+  await expect(page).toHaveURL(/\/backups$/);
   await expect(page.locator("[data-disk-set]")).toHaveCount(2);
   await expect(page.locator(`[data-disk-set="${SYSTEM_SET}"]`)).toContainText("Windows");
   await expect(page.locator("[data-rescue-state]")).toHaveAttribute("data-rescue-state", "warn");
+  await page.locator(`[data-disk-set="${SYSTEM_SET}"]`).click();
+  await expect(page).toHaveURL(new RegExp(`/disks/sets/${SYSTEM_SET}$`));
+  await expect(page.getByTestId("desktop-sidebar").getByRole("link", { name: t("desktop.navBackup"), exact: true })).toHaveClass(/glim-active/);
+});
+
+test("the Restore page lists the images and writes one back", async ({ page }) => {
+  await open(page, "/restore");
+  await page.getByTestId("restore-backups").getByRole("button", { name: /Windows/ }).click();
+  await expect(page).toHaveURL(/\/disks\/restore\?/);
+  expect(new URL(page.url()).searchParams.get("set")).toBe(SYSTEM_SET);
+  await page.getByRole("button", { name: t("common.backTo").replace("{page}", t("nav.restore")) }).click();
+  await expect(page).toHaveURL(/\/restore$/);
 });
 
 test("a server sends the disk pages to its overview", async ({ page }) => {
@@ -159,9 +170,9 @@ test("a device on the network reaches the stick with its PIN", async ({ page }) 
 });
 
 test("single files come out of an image on the Restore page", async ({ page }) => {
-  const calls = await open(page, "/restore");
-  const card = page.locator("[data-image-files]");
-  await card.getByRole("button", { name: /Windows/ }).click();
+  const calls = await open(page, `/disks/sets/${SYSTEM_SET}`);
+  await page.getByRole("button", { name: t("disks.browse") }).first().click();
+  await expect(page).toHaveURL(/\/restore\?image=/);
   const browser = page.locator("[data-image-browser]");
   await expect(browser).toBeVisible();
   await browser.getByRole("checkbox").first().click();
@@ -185,14 +196,14 @@ test("pictures of the disk screens", async ({ page }, testInfo) => {
   test.setTimeout(180_000);
   mkdirSync(SHOTS!, { recursive: true });
   const pages: [string, string][] = [
-    ["list", "/disks"],
+    ["list", "/backups"],
     ["set-images", `/disks/sets/${SYSTEM_SET}`],
     ["set-settings", `/disks/sets/${SYSTEM_SET}?tab=settings`],
     ["set-verify", `/disks/sets/${SYSTEM_SET}?tab=verify`],
     ["new", "/disks/sets/new"],
     ["restore", `/disks/restore?set=${SYSTEM_SET}`],
     ["rescue-media", "/disks/rescue"],
-    ["restore-files", "/restore"],
+    ["restore-list", "/restore"],
     ["rescue", "/rescue"],
     ["rescue-lan", "/rescue/lan"],
     ["rescue-pin", "/rescue/pin"],
