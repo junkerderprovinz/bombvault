@@ -1312,8 +1312,8 @@ func (s *Scheduler) ReloadWithGates(settings store.Settings, g DueGates) error {
 					return
 				}
 				defer s.openRun("containers")()
-				s.runDomainPass("containers", func() (int, int, []ItemFailure) {
-					return RunContainersJob(targets, s.backup)
+				s.runDomainPass("containers", func() (int, int, int, []ItemFailure) {
+					return runContainers(targets, s.backup)
 				})
 				// Compose project directories, once per run and before the prune
 				// so they fall into the same retention pass.
@@ -1356,8 +1356,8 @@ func (s *Scheduler) ReloadWithGates(settings store.Settings, g DueGates) error {
 					return
 				}
 				defer s.openRun("vms")()
-				s.runDomainPass("vms", func() (int, int, []ItemFailure) {
-					return RunVMsJob(vms, s.backupVM)
+				s.runDomainPass("vms", func() (int, int, int, []ItemFailure) {
+					return noneWaiting(RunVMsJob(vms, s.backupVM))
 				})
 				if s.pruneAfterBulkFn != nil {
 					s.pruneAfterBulkFn("vms")
@@ -1417,8 +1417,8 @@ func (s *Scheduler) ReloadWithGates(settings store.Settings, g DueGates) error {
 					return
 				}
 				defer s.openRun("files")()
-				s.runDomainPass("files", func() (int, int, []ItemFailure) {
-					return RunFilesJob(sets, s.backupFiles)
+				s.runDomainPass("files", func() (int, int, int, []ItemFailure) {
+					return noneWaiting(RunFilesJob(sets, s.backupFiles))
 				})
 				if s.pruneAfterBulkFn != nil {
 					s.pruneAfterBulkFn("files")
@@ -1448,8 +1448,8 @@ func (s *Scheduler) ReloadWithGates(settings store.Settings, g DueGates) error {
 					return
 				}
 				defer s.openRun("zfs")()
-				s.runDomainPass("zfs", func() (int, int, []ItemFailure) {
-					return RunZFSJob(ds, s.backupZFS)
+				s.runDomainPass("zfs", func() (int, int, int, []ItemFailure) {
+					return noneWaiting(RunZFSJob(ds, s.backupZFS))
 				})
 				if s.pruneAfterBulkFn != nil {
 					s.pruneAfterBulkFn("zfs")
@@ -2212,13 +2212,26 @@ func (s *Scheduler) runAggregatedHC(domain string, run func() (attempted, failed
 	return attempted, failed
 }
 
-// runDomainPass is runAggregatedHC for a domain's own scheduled pass. A pass
+// runDomainPass is runAggregatedHC for a domain's own scheduled pass. run
+// returns the attempted, failed and waiting counts and the failures. A pass
 // that backed anything up is recorded for the domain's everyN due-gate; one
-// where every item failed is not, so the next fire tries again.
-func (s *Scheduler) runDomainPass(domain string, run func() (int, int, []ItemFailure)) {
-	if attempted, failed := s.runAggregatedHC(domain, run); attempted > failed {
+// where every item failed or waits for its app is not, so the next fire and
+// the catch-up try again.
+func (s *Scheduler) runDomainPass(domain string, run func() (int, int, int, []ItemFailure)) {
+	waiting := 0
+	attempted, failed := s.runAggregatedHC(domain, func() (int, int, []ItemFailure) {
+		a, f, w, failures := run()
+		waiting = w
+		return a, f, failures
+	})
+	if attempted > failed+waiting {
 		s.recordJobRun(store.ScheduleJobDomainPass(domain))
 	}
+}
+
+// noneWaiting is the result of a pass whose items never wait for their app.
+func noneWaiting(attempted, failed int, failures []ItemFailure) (int, int, int, []ItemFailure) {
+	return attempted, failed, 0, failures
 }
 
 // RunContainersJob backs up each target with IncludeInSchedule set, one after
@@ -2227,6 +2240,13 @@ func (s *Scheduler) runDomainPass(domain string, run func() (int, int, []ItemFai
 // Healthchecks ping and the summary notification. It is exported so tests can
 // run the job synchronously.
 func RunContainersJob(targets []store.Target, backupFn BackupFunc) (attempted, failed int, failures []ItemFailure) {
+	attempted, failed, _, failures = runContainers(targets, backupFn)
+	return attempted, failed, failures
+}
+
+// runContainers is RunContainersJob that also counts the containers whose
+// backup waits for its app.
+func runContainers(targets []store.Target, backupFn BackupFunc) (attempted, failed, waiting int, failures []ItemFailure) {
 	for _, t := range targets {
 		if !t.IncludeInSchedule {
 			continue
@@ -2238,6 +2258,7 @@ func RunContainersJob(targets []store.Target, backupFn BackupFunc) (attempted, f
 			// The backup waits for its app and is tried again on its own,
 			// so the rest of the run goes on and nothing failed.
 			log.Printf("schedule: containers job: %v", err)
+			waiting++
 			continue
 		}
 		if err != nil {
@@ -2246,7 +2267,7 @@ func RunContainersJob(targets []store.Target, backupFn BackupFunc) (attempted, f
 			log.Printf("schedule: containers job: backup %q failed: %v", t.ContainerName, err)
 		}
 	}
-	return attempted, failed, failures
+	return attempted, failed, waiting, failures
 }
 
 // RunVMsJob is RunContainersJob for VM targets.
