@@ -95,7 +95,10 @@ export function QRScanner({
     openMainBackCamera()
       .then((s) => {
         stream = s;
-        if (done) return;
+        if (done) {
+          s.getTracks().forEach((track) => track.stop());
+          return;
+        }
         if (video.current) {
           video.current.srcObject = s;
           void video.current.play();
