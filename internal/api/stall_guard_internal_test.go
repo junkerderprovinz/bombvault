@@ -263,6 +263,15 @@ func TestStallGuardCountsAgainFromTheStartOfTheNextCommand(t *testing.T) {
 	}
 }
 
+func TestStallGuardCancelsACommandThatNeverPrintsALine(t *testing.T) {
+	g := newStallGuard(30*time.Minute, 2*time.Hour, at(0))
+	g.call(true, at(0))
+
+	if d := g.tick(at(121 * 60)); !d.cancel {
+		t.Fatalf("two hours in a first command that never reported: %+v, want a cancel", d)
+	}
+}
+
 func TestStallGuardKeepsCountingWhileAnotherCommandStillRuns(t *testing.T) {
 	g := newStallGuard(30*time.Minute, 2*time.Hour, at(0))
 	g.call(true, at(0))
