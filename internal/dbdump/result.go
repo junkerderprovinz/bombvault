@@ -144,12 +144,11 @@ func stripControl(s string) string {
 }
 
 func redactSecrets(s string) string {
-	lower := strings.ToLower(s)
 	var out strings.Builder
 	for i := 0; i < len(s); {
 		marker := ""
 		for _, m := range secretMarkers {
-			if strings.HasPrefix(lower[i:], m) {
+			if len(s)-i >= len(m) && strings.EqualFold(s[i:i+len(m)], m) {
 				marker = m
 				break
 			}

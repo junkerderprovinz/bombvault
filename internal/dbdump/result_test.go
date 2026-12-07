@@ -123,6 +123,8 @@ func TestScrubDetail(t *testing.T) {
 		{"pwd redacted", "env MYSQL_PWD=s3cr3t set", "env MYSQL_PWD=*** set"},
 		{"pass redacted", "url pass:hunter2", "url pass:***"},
 		{"pg password redacted", "PGPASSWORD=hunter2", "PGPASSWORD=***"},
+		{"kelvin signs before a password", "KK password=hunter2", "KK password=***"},
+		{"dotted capital i before a password", "İİİ password=hunter2 and on", "İİİ password=*** and on"},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
