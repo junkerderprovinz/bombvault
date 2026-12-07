@@ -336,6 +336,9 @@ func (h *Handler) signInEnded(ctx context.Context, account string, what signin.E
 		return err
 	}
 	if !acc.Owner {
+		if what == signin.EndEverywhere {
+			return h.store.EndPhonesOf(account, time.Now().Unix())
+		}
 		return nil
 	}
 	switch what {
