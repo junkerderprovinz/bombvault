@@ -475,7 +475,7 @@ function DesktopRestore() {
         type="button"
         data-emergency-link
         onClick={() => setParams({ emergency: "access" }, { replace: true })}
-        className="self-start rounded-control text-sm text-stone-textSub underline decoration-stone-border underline-offset-4 transition-colors hover:text-stone-text hover:decoration-current"
+        className="self-start rounded-control text-start text-sm text-stone-textSub underline decoration-stone-border underline-offset-4 transition-colors hover:text-stone-text hover:decoration-current"
       >
         {t("desktop.emergencyLink")}
       </button>
