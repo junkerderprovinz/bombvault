@@ -74,7 +74,7 @@ func TestStatsSampleThatRunsOutOfTimeIsANoteNotAFailure(t *testing.T) {
 			t.Fatalf("a sample that ran out of time reads as an alarm (%q):\n%s", alarm, out)
 		}
 	}
-	if !strings.Contains(out, "measures it again") {
+	if !strings.Contains(out, "measured again in 20 hours") {
 		t.Fatalf("the line must say what happens next:\n%s", out)
 	}
 	if rows, err := st.ListRepoStats("containers", "local", 0); err != nil || len(rows) != 0 {
@@ -88,5 +88,24 @@ func TestStatsSampleThatFailsStillSaysSo(t *testing.T) {
 
 	if !strings.Contains(out, "failed") || !strings.Contains(out, "unable to open repository") {
 		t.Fatalf("a real failure must be logged with its reason, got:\n%s", out)
+	}
+}
+
+// A repository too large to measure within the bound would otherwise be walked
+// again, for the full bound, by every round end, every Storage card and every
+// start, all night long.
+func TestStatsSampleThatRanOutOfTimeWaitsLikeAFinishedOne(t *testing.T) {
+	prev := statsLocalTimeout
+	statsLocalTimeout = 50 * time.Millisecond
+	t.Cleanup(func() { statsLocalTimeout = prev })
+
+	eng := &slowStatsEngine{}
+	svc, _ := statsTestService(t, eng)
+	_ = logOf(func() { svc.sampleInBackground(context.Background(), "containers", "local") })
+	if !svc.statsSampledRecently("containers", "local") {
+		t.Fatal("a sample that ran out of time must hold the next one off like a finished sample")
+	}
+	if svc.statsSampledRecently("containers", "offsite") {
+		t.Fatal("the hold-off belongs to the repository that ran out of time")
 	}
 }
