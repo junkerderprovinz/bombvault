@@ -58,3 +58,31 @@ func TestEmergencyOffsiteEntriesListWhatTheOffsiteCopiesHold(t *testing.T) {
 		t.Errorf("file sets = %v, unread = %v; want the unreadable copy named", got.FileSets, got.Unread)
 	}
 }
+
+// A zvol disk image is part of its VM's restore, so it must not be offered as
+// an entry of its own.
+func TestEmergencyOffsiteEntriesCountZvolImagesToTheirVM(t *testing.T) {
+	const vms = "rest:http://off/vms"
+	st := newAliasLinkStore(t)
+	settings, err := st.GetSettings()
+	if err != nil {
+		t.Fatal(err)
+	}
+	settings.VMsOffsite = vms
+	if err := st.UpdateSettings(settings); err != nil {
+		t.Fatal(err)
+	}
+	eng := perRepoEngine{snaps: map[string][]restic.Snapshot{vms: {
+		{ID: "b1", Time: "2026-09-03T03:00:00Z", Tags: []string{"vm:win11"}},
+		{ID: "b2", Time: "2026-09-03T03:05:00Z", Tags: []string{"vm:win11:zvol:vda"}},
+	}}}
+	s := &Service{store: st, engine: eng}
+
+	got, err := s.EmergencyOffsiteEntries(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got.VMs) != 1 || got.VMs["win11"] != 1788404700 {
+		t.Errorf("vms = %v, want win11 alone at its newest snapshot", got.VMs)
+	}
+}

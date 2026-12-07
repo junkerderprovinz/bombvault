@@ -131,7 +131,7 @@ func (s *Service) listOffsiteCopy(ctx context.Context, settings store.Settings, 
 }
 
 // newestPerTag puts the newest snapshot time of every name tagged prefix+name
-// in repo into into.
+// in repo into into. A VM's zvol images count to the VM.
 func (s *Service) newestPerTag(ctx context.Context, repo string, mode restic.Mode, prefix string, into map[string]int64) error {
 	all, err := s.listSnapshots(ctx, repo, mode)
 	if err != nil {
@@ -143,7 +143,14 @@ func (s *Service) newestPerTag(ctx context.Context, repo string, mode restic.Mod
 			continue
 		}
 		for _, tag := range snap.Tags {
-			if name, ok := strings.CutPrefix(tag, prefix); ok && name != "" && ts.Unix() > into[name] {
+			name, ok := strings.CutPrefix(tag, prefix)
+			if !ok || name == "" {
+				continue
+			}
+			if vm, disk := splitDisk(name); disk && prefix == "vm:" {
+				name = vm
+			}
+			if ts.Unix() > into[name] {
 				into[name] = ts.Unix()
 			}
 		}
