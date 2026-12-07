@@ -215,12 +215,11 @@ func run() error {
 	}
 	defer func() { _ = st.DB().Close() }()
 
-	// Real Docker adapter over the mounted docker.sock.
-	dc, err := dockercli.New()
+	dc, closeDocker, err := openDocker()
 	if err != nil {
 		return err
 	}
-	defer func() { _ = dc.Close() }()
+	defer closeDocker()
 
 	// libvirt over SSH (qemu+ssh://) — NO filesystem mount, so the container can
 	// never interfere with the host VM Manager. Generate the SSH key on first run;
@@ -388,6 +387,20 @@ func run() error {
 		endWork(svc, engine)
 	}
 	return runErr
+}
+
+// openDocker connects to Docker over its socket, or returns Absent when the
+// socket is missing, since a container's mounts do not change while it runs.
+func openDocker() (dockercli.Docker, func(), error) {
+	if sock := dockercli.MissingSocket(); sock != "" {
+		log.Printf("docker: no socket at %s, so BombVault runs without Docker and backs up no containers", sock)
+		return dockercli.Absent{}, func() {}, nil
+	}
+	dc, err := dockercli.New()
+	if err != nil {
+		return nil, nil, err
+	}
+	return dc, func() { _ = dc.Close() }, nil
 }
 
 // serveNode runs a node until a signal stops it. It keeps the anomaly engine

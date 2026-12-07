@@ -69,7 +69,7 @@ func New() (*Client, error) {
 func dockerClientOpts() []client.Opt {
 	opts := []client.Opt{client.FromEnv}
 	if os.Getenv(client.EnvOverrideHost) == "" {
-		opts = append(opts, client.WithHost("unix:///var/run/docker.sock"))
+		opts = append(opts, client.WithHost(defaultHost))
 	}
 	return opts
 }
