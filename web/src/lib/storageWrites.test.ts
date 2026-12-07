@@ -217,9 +217,9 @@ describe("saveLocation", () => {
   });
 
   it("starts from the stored destination, which an earlier save may have changed", async () => {
-    listDestinations.mockResolvedValue({ ok: true, destinations: [{ ...DESTINATION, immutable: true }] });
+    listDestinations.mockResolvedValue({ ok: true, destinations: [{ ...DESTINATION, storageClass: "DEEP_ARCHIVE" }] });
     await saveLocation(location(), { compression: "max" });
-    expect(updateDestination).toHaveBeenCalledWith("d1", expect.objectContaining({ immutable: true, compression: "max" }));
+    expect(updateDestination).toHaveBeenCalledWith("d1", expect.objectContaining({ storageClass: "DEEP_ARCHIVE", compression: "max" }));
   });
 
   it("starts from the stored target, which an earlier save may have changed", async () => {
