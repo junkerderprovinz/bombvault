@@ -176,7 +176,7 @@ export function useSettingsStore() {
       .then((res) => {
         if (res.ok) {
           installSettings(res.settings, res.revision);
-          if (res.hostMountRoot) setHostMountRoot(res.hostMountRoot);
+          if (res.hostMountRoot !== undefined) setHostMountRoot(res.hostMountRoot);
           if (res.platform) setPlatformKind(res.platform);
           setPlatformSet(res.platformSet === true);
         } else {
@@ -534,7 +534,7 @@ export function useSettingsStore() {
     const fresh = await getSettings().catch(() => null);
     if (fresh?.ok) {
       installSettings(fresh.settings, fresh.revision);
-      if (fresh.hostMountRoot) setHostMountRoot(fresh.hostMountRoot);
+      if (fresh.hostMountRoot !== undefined) setHostMountRoot(fresh.hostMountRoot);
       if (fresh.platform) setPlatformKind(fresh.platform);
       setPlatformSet(fresh.platformSet === true);
     } else {

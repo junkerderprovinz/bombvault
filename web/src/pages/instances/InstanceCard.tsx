@@ -1,9 +1,12 @@
 import type { CSSProperties, ReactNode } from "react";
 
 import { Badge } from "../../components/Badge";
+import type { DomainStatus } from "../../lib/api";
 import { hueVars } from "../../lib/appearance";
 import { withinBase } from "../../lib/base";
 import { useT, type TranslationKey } from "../../lib/i18n";
+import { relativeTime } from "../../lib/reltime";
+import { protectionFigures } from "./instancesModel";
 
 /** The box every card's mark fills, the logo or a glyph, so the marks of a
  *  grid stand the same size. */
@@ -161,6 +164,20 @@ export function InstanceCard({
       {children && <div className="@container flex flex-col gap-4 px-4 pb-4 md:px-5">{children}</div>}
       {!footBeside && foot("mt-auto px-4 pb-4 md:px-5 md:pb-5")}
     </div>
+  );
+}
+
+/** ProtectionFigures are an instance's sections protected, its anomalies and
+ *  its newest backup, the figures under a card's name. */
+export function ProtectionFigures({ domains, anomalies }: { domains: DomainStatus[]; anomalies?: number }) {
+  const { t } = useT();
+  const { protectedCount, total, lastBackup } = protectionFigures(domains);
+  return (
+    <>
+      {total > 0 && <Figure value={`${protectedCount} / ${total}`} label={t("fleet.protection.green")} />}
+      {anomalies !== undefined && <Figure value={anomalies} label={t("nav.anomalies")} />}
+      {lastBackup > 0 && <Figure value={relativeTime(t, lastBackup)} label={t("containers.lastBackup")} />}
+    </>
   );
 }
 

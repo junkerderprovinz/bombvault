@@ -102,13 +102,11 @@ function NavItem({ destination, hueIndex, count }: NavItem) {
     <>
       <NavLink
         to={destination.to}
-        // A route left out of this destination belongs to another one in the list.
-        aria-current={destination.except && !here ? false : "page"}
         ref={tooltip.ref}
         aria-describedby={tooltip.describedBy}
         {...tooltip.handlers}
         className={({ isActive }) =>
-          `${navBase} relative ${showLabel ? "" : "justify-center"}${reactive ? " glim-reactive" : ""} glim-hue glim-hue-icon ${(isActive && !destination.except) || here ? `${navActive} glim-active` : navInactive}`
+          `${navBase} relative ${showLabel ? "" : "justify-center"}${reactive ? " glim-reactive" : ""} glim-hue glim-hue-icon ${isActive || here ? `${navActive} glim-active` : navInactive}`
         }
         style={
           {

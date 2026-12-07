@@ -2,13 +2,20 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "../../../components/Button";
 import { IconRecovery } from "../../../components/navGlyphs";
 import { useT } from "../../../lib/i18n";
+import { useDesktopApp } from "../../../lib/usePlatform";
 import { emergencyPath } from "../../../lib/restorePlan";
 import { hueCounter } from "../shared";
+import { DesktopServer } from "../pairing/DesktopServer";
 import { NameRow } from "../pairing/NameRow";
 import { PairingSection } from "../pairing/PairingSection";
 import { useSettings } from "../settingsStore";
 
 export function PairingPage() {
+  const desktopApp = useDesktopApp();
+  return desktopApp ? <DesktopServer /> : <ServerPairing />;
+}
+
+function ServerPairing() {
   const { t } = useT();
   const { settings, setSettings, save, toggleDomainEnabled } = useSettings();
 

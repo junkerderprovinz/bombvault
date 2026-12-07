@@ -13,6 +13,7 @@ import {
 } from "../../lib/api";
 import { type TranslationKey, useT } from "../../lib/i18n";
 import { useToast } from "../../lib/toast";
+import { useDesktopApp } from "../../lib/usePlatform";
 import { Rows, SettingRow } from "../../components/storage/rows";
 import { Card, SubCard, ToggleRow } from "./shared";
 import { NewTargetPreviewLines } from "../../components/placement/NewTargetQuestion";
@@ -88,6 +89,7 @@ export function SettingsPortabilityCard({
   const [preview, setPreview] = useState<ImportSettingsSummary | null>(null);
   const [pendingText, setPendingText] = useState<string | null>(null);
   const { lang } = useT();
+  const desktopApp = useDesktopApp();
   const [exclusions, setExclusions] = useState<Record<string, NewTargetExclusion>>({});
 
   function resetImport() {
@@ -185,13 +187,13 @@ export function SettingsPortabilityCard({
           {t("settingsIO.exportHeading")}
         </h3>
         <ToggleRow
-          label={t("settingsIO.includeCreds")}
+          label={t(desktopApp ? "settingsIO.includeCredsDesktop" : "settingsIO.includeCreds")}
           checked={includeCreds}
           onChange={setIncludeCreds}
         />
         {includeCreds && (
           <div className="rounded-card bg-statusWarnBg px-3 py-2.5 text-xs text-statusWarn leading-relaxed">
-            {t("settingsIO.credsWarning")}
+            {t(desktopApp ? "settingsIO.credsWarningDesktop" : "settingsIO.credsWarning")}
           </div>
         )}
         <Button

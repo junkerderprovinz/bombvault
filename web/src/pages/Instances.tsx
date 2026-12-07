@@ -18,14 +18,14 @@ import { IconAdd, IconFleet, IconReceiver } from "../components/navGlyphs";
 import { AddReplicaServerDialog } from "../components/zfs/replica/AddReplicaServerDialog";
 import { useReplicaServers } from "../components/zfs/replica/replicaStore";
 import { getSettings } from "../lib/api";
-import type { DomainStatus, RoleSection, SelfRoles, Settings } from "../lib/api";
+import type { RoleSection, SelfRoles, Settings } from "../lib/api";
 import { useT } from "../lib/i18n";
 import { PAGE_SHELL_RESPONSIVE } from "../lib/pageShell";
 import { relativeTime } from "../lib/reltime";
 import { useLoudAnomalies } from "../lib/useAnomalies";
 import { ForgetKeyButton } from "./instances/ForgetKeyButton";
 import { FortressAppsSection } from "./settings/pairing/FortressSection";
-import { Facts, Figure, InstanceCard, InstanceMark, ThisInstanceBadge } from "./instances/InstanceCard";
+import { Facts, InstanceCard, InstanceMark, ProtectionFigures, ThisInstanceBadge } from "./instances/InstanceCard";
 import { NetPicture, useNetHover } from "./instances/NetPicture";
 import { AddNodeWindow } from "./instances/AddNodeWindow";
 import { KeyDepositWindow } from "./instances/KeyDepositWindow";
@@ -41,7 +41,7 @@ import { SharedMembershipsCard } from "./instances/SharedMembershipsCard";
 import { SharedRepoCard } from "./instances/SharedRepoCard";
 import { UnplacedCard } from "./instances/UnplacedCard";
 import { ZFSServerCards } from "./instances/ZFSServerCards";
-import { buildInstances, protectionFigures, ROLE_KINDS, unreachableToKeep, type Instance, type Presence, type RoleKind, type RoleState } from "./instances/instancesModel";
+import { buildInstances, ROLE_KINDS, unreachableToKeep, type Instance, type Presence, type RoleKind, type RoleState } from "./instances/instancesModel";
 import { groupNodes } from "./instances/netModel";
 import { useInstances, type InstancesState, type Modules, type Self } from "./instances/useInstances";
 import { useNodes } from "../lib/useNodes";
@@ -49,18 +49,6 @@ import { useSharedRepo } from "./instances/useSharedRepo";
 
 /** The figures under an instance's name. Only this server knows its open
  *  anomalies; a scorecard from another instance does not carry them. */
-function ProtectionFigures({ domains, anomalies }: { domains: DomainStatus[]; anomalies?: number }) {
-  const { t } = useT();
-  const { protectedCount, total, lastBackup } = protectionFigures(domains);
-  return (
-    <>
-      {total > 0 && <Figure value={`${protectedCount} / ${total}`} label={t("fleet.protection.green")} />}
-      {anomalies !== undefined && <Figure value={anomalies} label={t("nav.anomalies")} />}
-      {lastBackup > 0 && <Figure value={relativeTime(t, lastBackup)} label={t("containers.lastBackup")} />}
-    </>
-  );
-}
-
 /** The state of a paired instance. Away is grey rather than red, since a
  *  server that was shut down or a phone with the app closed is no fault, and
  *  so is an instance not heard from yet since this server started. */

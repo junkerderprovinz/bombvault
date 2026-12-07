@@ -1,87 +1,21 @@
 // The Instances page of the desktop app: this computer, and the server it
-// joined with the server's twelve words, or the field to join one. Joining
-// changes nothing on its own: the computer keeps its plan until someone on
-// the server lets the server plan it.
-import { useCallback, useEffect, useId, useState, type CSSProperties } from "react";
+// joined. Joining and leaving live on the Server page of Settings.
+import { useCallback, useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 import { Badge } from "../../components/Badge";
 import { Button } from "../../components/Button";
-import { IconUnlink } from "../../components/glyphs";
+import { IconLink, IconUnlink } from "../../components/glyphs";
 import { Rows, SettingRow } from "../../components/storage/rows";
-import { getGroup, getHealth, joinGroup, leaveGroup, type GroupMember, type GroupState } from "../../lib/api";
+import { getGroup, getHealth, getStatus, type DomainStatus, type GroupMember, type GroupState } from "../../lib/api";
 import { useT } from "../../lib/i18n";
-import { useToast } from "../../lib/toast";
-import { useConfirm } from "../../lib/useConfirm";
-import { refusalText } from "../settings/pairing/PhraseCard";
-import { usePhraseEntry } from "../settings/pairing/PhraseInput";
-import { Facts, InstanceCard, ThisInstanceBadge } from "./InstanceCard";
-
-/** JoinCard takes the server's twelve words, in the field the server's own
- *  Pairing page uses. */
-function JoinCard({ onJoined, index }: { onJoined: (group: GroupState) => void; index: number }) {
-  const { t, lang } = useT();
-  const { push } = useToast();
-  const id = useId();
-  const [busy, setBusy] = useState(false);
-
-  async function join(phrase: string): Promise<string | null> {
-    setBusy(true);
-    try {
-      const res = await joinGroup(phrase);
-      if (!res.ok) return refusalText(t, lang, res);
-      onJoined(res);
-      push(t("desktop.joined").replace("{server}", () => res.members[0]?.name ?? ""), "success");
-      return null;
-    } catch (err) {
-      return err instanceof Error ? err.message : t("pairing.actionError");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  const { field, paste, pair } = usePhraseEntry({
-    id: `join-${id}`,
-    label: t("desk.joinLabel"),
-    tip: t("desk.joinTip"),
-    busy,
-    onPair: join,
-    t,
-  });
-
-  return (
-    <section
-      data-instance="join"
-      aria-labelledby={`join-${id}-title`}
-      style={{ "--row-i": String(index) } as CSSProperties}
-      className="flex flex-col gap-4 glim-card p-5 md:p-7 glim-stagger-row"
-    >
-      <div className="flex flex-col gap-1">
-        <h2 id={`join-${id}-title`} className="font-semibold text-stone-text">
-          {t("desk.join")}
-        </h2>
-        <p className="text-sm text-stone-textSub">{t("desktop.joinIntro")}</p>
-      </div>
-      {field}
-      <div className="flex flex-wrap justify-end gap-2">
-        {paste}
-        {pair}
-      </div>
-    </section>
-  );
-}
+import { joinedServer, useLeaveServer } from "../settings/pairing/DesktopServer";
+import { Facts, InstanceCard, ProtectionFigures, ThisInstanceBadge } from "./InstanceCard";
 
 /** ServerCard is the server this computer joined, and who plans its backups. */
 function ServerCard({ server, plans, onLeft, index }: { server: GroupMember; plans: boolean; onLeft: () => void; index: number }) {
   const { t } = useT();
-  const { push } = useToast();
-  const { confirm, confirmDialog } = useConfirm();
-
-  async function leave() {
-    if (!(await confirm(t("desktop.leaveAsk").replace("{server}", () => server.name), { confirmKey: "desktop.leave" }))) return;
-    const res = await leaveGroup().catch((err: unknown) => ({ ok: false, error: err instanceof Error ? err.message : undefined }));
-    if (!res.ok) push(res.error ?? t("settings.error"), "fail");
-    onLeft();
-  }
+  const { leave, confirmDialog } = useLeaveServer(onLeft);
 
   return (
     <InstanceCard
@@ -95,7 +29,7 @@ function ServerCard({ server, plans, onLeft, index }: { server: GroupMember; pla
         </Badge>
       }
       facts={<Facts items={[server.version]} />}
-      actions={<Button label={t("desktop.leave")} labelKey="desktop.leave" glyph={<IconUnlink />} tone="neutral" onClick={() => void leave()} />}
+      actions={<Button label={t("desktop.leave")} labelKey="desktop.leave" glyph={<IconUnlink />} tone="neutral" onClick={() => void leave(server)} />}
       index={index}
     >
       <Rows>
@@ -116,8 +50,10 @@ function ServerCard({ server, plans, onLeft, index }: { server: GroupMember; pla
 /** ComputerInstances is what the Instances page holds in the desktop app. */
 export function ComputerInstances({ name }: { name: string }) {
   const { t } = useT();
+  const navigate = useNavigate();
   const [group, setGroup] = useState<GroupState | null>(null);
   const [health, setHealth] = useState<{ version?: string; os?: string }>({});
+  const [domains, setDomains] = useState<DomainStatus[]>([]);
 
   const read = useCallback(() => {
     getGroup()
@@ -130,13 +66,16 @@ export function ComputerInstances({ name }: { name: string }) {
     getHealth()
       .then(setHealth)
       .catch(() => undefined);
+    getStatus()
+      .then((status) => setDomains(status.domains ?? []))
+      .catch(() => undefined);
   }, [read]);
 
-  const server = group?.active ? group.members.find((m) => m.kind !== "android") : undefined;
+  const server = joinedServer(group);
 
   return (
     <div className="@container flex flex-col gap-4 glim-content-fade">
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,36rem),1fr))] gap-4">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,36rem),1fr))] gap-4 @min-[73rem]:auto-rows-fr">
         <InstanceCard
           cardKey="self"
           name={name || t("instances.thisInstance")}
@@ -145,10 +84,14 @@ export function ComputerInstances({ name }: { name: string }) {
           os={health.os}
           badges={<ThisInstanceBadge />}
           facts={<Facts items={[health.version]} />}
+          figures={<ProtectionFigures domains={domains} />}
+          actions={
+            group &&
+            !server && <Button label={t("desk.join")} labelKey="desk.join" glyph={<IconLink />} tone="neutral" onClick={() => navigate("/settings/pairing")} />
+          }
           index={0}
         />
         {group && server && <ServerCard server={server} plans={!!group.plannedBy} onLeft={read} index={1} />}
-        {group && !server && <JoinCard onJoined={setGroup} index={1} />}
       </div>
     </div>
   );

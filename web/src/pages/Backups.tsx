@@ -80,6 +80,7 @@ import { useAnomalyItems, useAnomalySummary, useOpenAnomalies } from "../lib/use
 import { useConfirm } from "../lib/useConfirm";
 import { useLoadMore } from "../lib/useLoadMore";
 import { useIsDesktop } from "../lib/useMediaQuery";
+import { useDesktopApp } from "../lib/usePlatform";
 import { useNodes } from "../lib/useNodes";
 import type { NodeEntryKind } from "../lib/nodeEntries";
 
@@ -115,6 +116,9 @@ export function Backups() {
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
   const isDesktop = useIsDesktop();
+  // The desktop app backs up folders and whole disks alone, so there is no
+  // kind to pick between.
+  const desktopApp = useDesktopApp();
   const { push } = useToast();
   const { confirm, confirmDialog } = useConfirm();
   const progress = useProgress();
@@ -429,7 +433,7 @@ export function Backups() {
         <p className="text-sm text-stone-textSub">{t("dashboard.checking")}</p>
       ) : (
         <>
-          <KindTiles tiles={tiles} chosen={tile} onChoose={(next) => navigate(tilePath(next), { replace: true })} t={t} />
+          {!desktopApp && <KindTiles tiles={tiles} chosen={tile} onChoose={(next) => navigate(tilePath(next), { replace: true })} t={t} />}
 
           {list.unlisted.length > 0 && (
             <p className="glim-card p-4 text-sm text-statusWarn">

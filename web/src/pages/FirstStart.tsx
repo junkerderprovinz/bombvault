@@ -9,6 +9,7 @@ import { Button } from "../components/Button";
 import { IconDesktop, IconLink } from "../components/glyphs";
 import { IconFolder } from "../components/navGlyphs";
 import { finishDesktopStart, joinGroup, type GroupState } from "../lib/api";
+import { DISK_ADD_PATH } from "../lib/backupList";
 import { withinBase } from "../lib/base";
 import { useT } from "../lib/i18n";
 import { Choice, refusalText } from "./settings/pairing/PhraseCard";
@@ -77,7 +78,7 @@ export function FirstStart({ onDone }: { onDone: () => void }) {
         <p className="glim-signin-note">{t("desk.whatIntro")}</p>
         <div className="flex flex-col gap-3" data-start-what>
           <Choice glyph={<IconFolder />} title={t("desk.pickFolder")} sub={t("desk.pickFolderSub")} onClick={() => void leave("/backups?add=files")} />
-          <Choice glyph={<IconDesktop />} title={t("desk.pickDisk")} sub={t("desk.pickDiskSub")} onClick={() => void leave("/disks")} />
+          <Choice glyph={<IconDesktop />} title={t("desk.pickDisk")} sub={t("desk.pickDiskSub")} onClick={() => void leave(DISK_ADD_PATH)} />
         </div>
       </StartCard>
     );

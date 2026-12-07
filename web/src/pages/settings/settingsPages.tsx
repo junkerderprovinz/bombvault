@@ -45,6 +45,8 @@ export interface SettingsPageDef {
   label: TranslationKey;
   icon: ReactNode;
   group: TileGroup;
+  /** The tile's name in the desktop app, where the page holds something else. */
+  desktopLabel?: TranslationKey;
 }
 
 /** The default order of the tiles, group by group. A reader can drag them
@@ -60,21 +62,24 @@ export const SETTINGS_PAGES: SettingsPageDef[] = [
   { id: "snapshots", label: "hostSnap.title", icon: <IconFileImage />, group: "backup" },
   { id: "instances", label: "instances.title", icon: <IconFleet />, group: "backup" },
   { id: "security", label: "settings.tab.security", icon: <IconTabSecurity />, group: "access" },
-  { id: "pairing", label: "pairing.title", icon: <IconLink />, group: "access" },
+  { id: "pairing", label: "pairing.title", icon: <IconLink />, group: "access", desktopLabel: "desktop.serverTab" },
   { id: "integrations", label: "settings.tab.integrations", icon: <IconLive />, group: "access" },
   { id: "apps", label: "settings.tab.apps", icon: <IconTabApps />, group: "access" },
   { id: "system", label: "settings.tab.system", icon: <IconTabSystem />, group: "about" },
   { id: "info", label: "activityLog.glyphInfo", icon: <IconInfo />, group: "about" },
 ];
 
-// The pages the desktop app leaves out: host snapshots, pairing, which its
-// Instances page holds, the connections to other programs and apps, and the
+// The pages the desktop app leaves out, as they serve a server: its sections,
+// the plans of those sections, which the desktop app keeps at each backup,
+// host snapshots, the connections to other programs and apps, and the
 // settings of a server's instances.
-const NOT_ON_DESKTOP = new Set<SettingsPageId>(["snapshots", "pairing", "integrations", "apps", "instances"]);
+const NOT_ON_DESKTOP = new Set<SettingsPageId>(["general", "schedules", "snapshots", "integrations", "apps", "instances"]);
 
-/** shownPages are the pages Settings offers, all of them on a server. */
-export function shownPages<P extends { id: SettingsPageId }>(pages: readonly P[], desktop: boolean): P[] {
-  return desktop ? pages.filter((p) => !NOT_ON_DESKTOP.has(p.id)) : [...pages];
+/** shownPages are the pages Settings offers, all of them on a server. In the
+ *  desktop app a page that holds something else there carries its own name. */
+export function shownPages<P extends SettingsPageDef>(pages: readonly P[], desktop: boolean): P[] {
+  if (!desktop) return [...pages];
+  return pages.filter((p) => !NOT_ON_DESKTOP.has(p.id)).map((p) => (p.desktopLabel ? { ...p, label: p.desktopLabel } : p));
 }
 
 export const GROUP_TITLE: Record<TileGroup, TranslationKey> = {
