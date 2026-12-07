@@ -766,13 +766,7 @@ func (s *Service) newestSnapshotFor(ctx context.Context, name string) (restic.Sn
 	if err != nil || len(snaps) == 0 {
 		return restic.Snapshot{}, "", restic.Mode{}, false
 	}
-	newest := snaps[0]
-	for _, sn := range snaps[1:] {
-		if sn.Time > newest.Time { // RFC3339 sorts lexically
-			newest = sn
-		}
-	}
-	return newest, repo, mode, true
+	return newestSnapshot(snaps), repo, mode, true
 }
 
 // snapshotRoots intersects a snapshot's own recorded paths with the container's

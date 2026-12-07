@@ -15846,7 +15846,7 @@ func (s *Service) foldersThatHeldFiles(ctx context.Context, repo string, mode re
 	if len(snaps) == 0 {
 		return nil
 	}
-	id := slices.MaxFunc(snaps, func(a, b restic.Snapshot) int { return strings.Compare(a.Time, b.Time) }).ID
+	id := newestSnapshot(snaps).ID
 	if run, rErr := s.store.LastCompleteBackup(set.ID); rErr == nil && run != nil {
 		if held, ok := heldAs(snaps, run.SnapshotID); ok {
 			id = held
@@ -18366,12 +18366,11 @@ func newestZFSMemberSnapshot(all []restic.Snapshot) (restic.Snapshot, error) {
 	return newestSnapshot(scoped), nil
 }
 
-// newestSnapshot returns the snapshot with the latest Time (RFC3339 sorts
-// chronologically as a string). snaps must be non-empty.
+// newestSnapshot returns the snapshot taken last. snaps must be non-empty.
 func newestSnapshot(snaps []restic.Snapshot) restic.Snapshot {
 	best := snaps[0]
 	for _, sn := range snaps[1:] {
-		if sn.Time > best.Time {
+		if unixOf(sn.Time) > unixOf(best.Time) {
 			best = sn
 		}
 	}
