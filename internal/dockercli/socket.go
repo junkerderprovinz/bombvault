@@ -23,7 +23,7 @@ func MissingSocket() string {
 	if !ok {
 		return ""
 	}
-	fi, err := os.Stat(path)
+	fi, err := os.Stat(path) //nolint:gosec // G703: the path is the operator's DOCKER_HOST or the default socket
 	if errors.Is(err, fs.ErrNotExist) || (err == nil && fi.IsDir()) {
 		return path
 	}
