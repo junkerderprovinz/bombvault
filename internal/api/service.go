@@ -9637,11 +9637,6 @@ func (s *Service) executeRestore(ctx context.Context, name string, plan containe
 			}
 		}
 		s.healRestoreDirOwnership(rctx, plan.repo, plan.snapshotID, plan.mode, plan.restoreDirs)
-		// The restored disks carry none of the bitmaps a kept checkpoint
-		// points at.
-		if tg, err := s.store.GetVMTargetByName(name); err == nil {
-			s.blockCheckpointFile(tg.ID).clear()
-		}
 	}
 	s.progEnd(rkey, "restore", rerr == nil, startedAt)
 	return rerr
