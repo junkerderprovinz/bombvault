@@ -4,9 +4,10 @@ import { FolderBrowser } from "../../components/FolderBrowser";
 import { Notice } from "../../components/Notice";
 import { NumberField } from "../../components/NumberField";
 import { SettingRow } from "../../components/storage/rows";
-import { getSettings, putSettings } from "../../lib/api";
+import { getSettings } from "../../lib/api";
 import { useEffect, useRef, useState } from "react";
 import { useT } from "../../lib/i18n";
+import { putSettingsPatch } from "../../lib/settingsPatch";
 import { useToast } from "../../lib/toast";
 
 // FlashZipExportCard sits on the flash drive's page, outside SettingsPage, so
@@ -31,6 +32,7 @@ export function FlashZipExportCard({ t, hueIndex }: { t: ReturnType<typeof useT>
   const [pulseEnabled, setPulseEnabled] = useState(0);
   const [pulseKeep, setPulseKeep] = useState(0);
   const debounceTimers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
+  const saves = useRef(Promise.resolve(true));
   const DEBOUNCE_MS = 800;
 
   useEffect(() => {
@@ -49,16 +51,21 @@ export function FlashZipExportCard({ t, hueIndex }: { t: ReturnType<typeof useT>
 
   // persist merges the patch onto freshly fetched settings rather than a
   // mount-time snapshot, which could write back a field another page has
-  // changed since. It reports success so a toggle can revert its flip.
-  async function persist(patch: Partial<Settings>): Promise<boolean> {
+  // changed since. Saves run one at a time, so none reads the settings while
+  // another is on its way. It reports success so a toggle can revert its flip.
+  function persist(patch: Partial<Settings>): Promise<boolean> {
+    saves.current = saves.current.then(() => send(patch));
+    return saves.current;
+  }
+
+  async function send(patch: Partial<Settings>): Promise<boolean> {
     try {
       const latest = await getSettings();
       if (!latest.ok) {
         push(latest.error ?? t("settings.error"), "fail");
         return false;
       }
-      const merged: Settings = { ...latest.settings, ...patch };
-      const res = await putSettings(merged);
+      const { res } = await putSettingsPatch(latest.settings, latest.revision, patch);
       if (res.ok) {
         push(t("settings.saved"), "success");
         return true;
