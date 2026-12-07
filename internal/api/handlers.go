@@ -749,7 +749,7 @@ func (h *Handler) handleGetContainer(w http.ResponseWriter, r *http.Request) {
 	}
 	infos, err := h.docker.List(r.Context())
 	answered := err == nil
-	if !answered {
+	if !answered && !errors.Is(err, dockercli.ErrNoDocker) {
 		log.Printf("api: get container: the container list is unavailable: %v", err)
 	}
 	views, err := h.containerViews(r, infos, answered)

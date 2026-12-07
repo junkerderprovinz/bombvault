@@ -2,10 +2,12 @@ package api
 
 import (
 	"context"
+	"errors"
 	"log"
 	"net/http"
 
 	"github.com/junkerderprovinz/bombvault/internal/dbdump"
+	"github.com/junkerderprovinz/bombvault/internal/dockercli"
 	"github.com/junkerderprovinz/bombvault/internal/schedule"
 	"github.com/junkerderprovinz/bombvault/internal/store"
 )
@@ -172,6 +174,9 @@ func (s *Service) coverContainers(ctx context.Context, settings store.Settings, 
 		// Docker unreachable is not a coverage answer. Reporting zero items
 		// would read as "everything is fine" on the one host where nothing can
 		// be checked at all.
+		if errors.Is(err, dockercli.ErrNoDocker) {
+			return out
+		}
 		log.Printf("api: coverage: listing containers failed, the container domain is reported as unknown: %v", err)
 		return out
 	}
