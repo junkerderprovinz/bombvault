@@ -32,6 +32,8 @@ type trafficDocker struct {
 	reads map[string]int
 	// listGate, when set, holds every List until it is closed.
 	listGate chan struct{}
+	listErr  error
+	lists    int
 }
 
 func (d *trafficDocker) List(ctx context.Context) ([]dockercli.ContainerInfo, error) {
@@ -41,6 +43,10 @@ func (d *trafficDocker) List(ctx context.Context) ([]dockercli.ContainerInfo, er
 		case <-ctx.Done():
 			return nil, ctx.Err()
 		}
+	}
+	d.lists++
+	if d.listErr != nil {
+		return nil, d.listErr
 	}
 	return d.infos, nil
 }
@@ -172,6 +178,49 @@ func TestAStreamIsIgnoredWhileTheThrottleIsOff(t *testing.T) {
 	stream(s, d, time.Unix(1_700_000_000, 0), 4)
 	if s.streamingServer() != "" || s.trafficState().limit.Load() != 0 {
 		t.Fatal("a stream slowed uploads with the throttle off")
+	}
+}
+
+func TestThePollListsNoContainersWhileTheThrottleIsOff(t *testing.T) {
+	s, _, d := newTrafficService(t)
+	t0 := time.Unix(1_700_000_000, 0)
+	for i := range 20 {
+		s.pollTraffic(context.Background(), d, t0.Add(time.Duration(i)*trafficPoll))
+	}
+	if d.lists != 0 {
+		t.Fatalf("the poll listed the containers %d times with the throttle off", d.lists)
+	}
+}
+
+func TestADockerThatStopsAnsweringIsLoggedOnceUntilItAnswersAgain(t *testing.T) {
+	s, st, d := newTrafficService(t)
+	enableThrottle(t, st, nil)
+	d.listErr = errors.New("dial unix /var/run/docker.sock: connect: no such file or directory")
+	t0 := time.Unix(1_700_000_000, 0)
+	at := t0
+	out := captureLog(t, func() {
+		for i := range 30 {
+			at = t0.Add(time.Duration(i) * trafficPoll)
+			s.pollTraffic(context.Background(), d, at)
+		}
+	})
+	if n := strings.Count(out, "list containers"); n != 1 {
+		t.Fatalf("logged the failed list %d times over 30 polls, want once:\n%s", n, out)
+	}
+	if d.lists > 5 {
+		t.Fatalf("asked Docker %d times in five minutes, want at most once a minute", d.lists)
+	}
+	d.listErr = nil
+	out = captureLog(t, func() {
+		for i := 1; i <= 30; i++ {
+			s.pollTraffic(context.Background(), d, at.Add(time.Duration(i)*trafficPoll))
+		}
+	})
+	if n := strings.Count(out, "answers again"); n != 1 {
+		t.Fatalf("logged Docker's return %d times, want once:\n%s", n, out)
+	}
+	if got := s.mediaServers(context.Background(), store.DefaultTrafficSettings(), at.Add(31*trafficPoll)); !slices.Equal(got, []string{"plex", "jf"}) {
+		t.Fatalf("media servers after Docker came back = %v, want plex and jf", got)
 	}
 }
 
