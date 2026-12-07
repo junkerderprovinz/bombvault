@@ -7234,6 +7234,18 @@ export function joinGroup(phrase: string): Promise<GroupState & PhraseRefusal> {
   return fetchJSON("/api/group/join", { method: "POST", body: JSON.stringify({ phrase }) });
 }
 
+/** GET /api/desktop/start - whether the desktop app's first start is behind
+ *  this computer. */
+export function getDesktopStart(): Promise<OkEnvelope & { done: boolean }> {
+  return fetchJSON("/api/desktop/start");
+}
+
+/** POST /api/desktop/start - puts the first start behind this computer, set
+ *  up or skipped. */
+export function finishDesktopStart(): Promise<OkEnvelope> {
+  return fetchJSON("/api/desktop/start", { method: "POST", body: "{}" });
+}
+
 /** DELETE /api/group - leave the group. */
 export function leaveGroup(): Promise<GroupState> {
   return fetchJSON("/api/group", { method: "DELETE" });

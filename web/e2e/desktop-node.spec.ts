@@ -1,13 +1,12 @@
 // Computers as nodes: a card per computer on Instances with its system, what
 // holds its backups back and whether this server plans it, the window that
-// adds one with the server's twelve words, its folders on the Backups list, a
-// restore from one of its folders, and the tray window on the computer: its
-// first start alone or with the words, the pause and a restore.
+// adds one with the server's twelve words, its folders on the Backups list and
+// a restore from one of its folders.
 import { expect, test, type Page } from "@playwright/test";
 
 import { stageDemo, words } from "./demo";
 import { overflow } from "./entries";
-import { DESKTOP, LAPTOP, stageComputers, stageDesk } from "./computers";
+import { DESKTOP, LAPTOP, stageComputers } from "./computers";
 import { JOINER, NODES, PHRASE, stageNodes } from "./nodes";
 
 const t = words("en");
@@ -25,9 +24,6 @@ async function open(page: Page, path: string, laptop: Parameters<typeof stageCom
 }
 
 const card = (page: Page, id: string) => page.locator(`[data-instance="node:${id}"]`);
-
-/** How far the tray window pans sideways, which has no app shell around it. */
-const pan = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 
 test("a computer's card names its system, what holds it back and its folders plan alone", async ({ page }) => {
   await open(page, "/instances");
@@ -82,8 +78,7 @@ test("a computer joins with the server's twelve words and this server plans it f
   await page.getByRole("button", { name: t("nodes.next") }).click();
 
   await expect(box).toContainText(t("nodes.joinComputer"));
-  await expect(box.getByRole("button", { name: t("nodes.downloadWindows") })).toBeVisible();
-  await expect(box.getByRole("button", { name: t("nodes.downloadLinux") })).toBeVisible();
+  await expect(box.getByRole("button", { name: /Windows|Linux/ })).toHaveCount(0);
   await box.getByRole("button", { name: t("pairing.show") }).click();
   await expect(box.getByTestId("node-phrase")).toContainText(PHRASE.split(" ")[11]);
   await expect(box).not.toContainText(/APP_KEY|NODE_HOME|bvnode1/);
@@ -169,86 +164,4 @@ test("over the original asks first and backs up what is there now", async ({ pag
   await ask.getByRole("button", { name: t("snapshots.restore") }).click();
   await expect.poll(() => calls.restored.length).toBe(1);
   expect(calls.restored[0].body).toMatchObject({ confirm: true, backupFirst: true });
-});
-
-test("the tray joins a server with its twelve words on the first start and says what holds the backup back", async ({ page }) => {
-  await stageDemo(page, { theme: "dark" });
-  const calls = await stageDesk(page, "first");
-  await page.goto("/desk.html");
-  await expect(page.getByRole("heading", { name: t("desk.startTitle") })).toBeVisible();
-  await page.getByRole("button", { name: new RegExp(`^${t("desk.join")}`) }).click();
-
-  const field = page.getByLabel(t("desk.joinLabel"));
-  await field.fill("orbit velvet canyon timber lemon harvest river embark pilot meadow copper abandon");
-  await page.getByRole("button", { name: t("pairing.join") }).click();
-  await expect(page.getByRole("alert")).toHaveText(t("pairing.errChecksum"));
-
-  await field.fill(PHRASE);
-  await page.getByRole("button", { name: t("pairing.join") }).click();
-  await expect(page.getByRole("heading", { name: t("desk.connectedTo").replace("{home}", "tower") })).toBeVisible();
-  await expect(page.getByRole("status")).toHaveText(t("desk.joinedText").replaceAll("{home}", "tower"));
-  expect(calls.joined[calls.joined.length - 1]).toBe(PHRASE);
-
-  await page.getByRole("button", { name: t("desk.showStatus") }).click();
-  await expect(page.locator("[data-desk-situation]")).toHaveAttribute("data-desk-situation", "battery");
-  await expect(page.locator("[data-desk-planner]")).toHaveAttribute("data-desk-planner", "here");
-  for (const name of ["Documents", "Pictures", "Desktop"]) {
-    await expect(page.getByText(name, { exact: true })).toBeVisible();
-  }
-  expect(await pan(page)).toBeLessThanOrEqual(0);
-});
-
-test("the tray sets up a computer on its own with its folders, a place and a time", async ({ page }) => {
-  await stageDemo(page, { theme: "dark" });
-  const calls = await stageDesk(page, "first");
-  await page.goto("/desk.html");
-  await page.getByRole("button", { name: new RegExp(`^${t("desk.alone")}`) }).click();
-
-  await expect(page.getByText("C:\\Users\\anna\\Documents")).toBeVisible();
-  await page.getByRole("switch", { name: "Pictures" }).click();
-  await page.getByRole("button", { name: t("nodes.next") }).click();
-  await page.getByRole("radio", { name: /NAS/ }).click();
-  await page.getByRole("button", { name: t("nodes.next") }).click();
-  await page.getByRole("button", { name: t("common.done") }).click();
-
-  await expect(page.locator("[data-desk-planner]")).toHaveAttribute("data-desk-planner", "here");
-  expect(calls.alone).toEqual([{ folders: ["C:\\Users\\anna\\Documents", "C:\\Users\\anna\\Desktop"], target: "share-nas", time: "12:30" }]);
-  expect(await pan(page)).toBeLessThanOrEqual(0);
-});
-
-test("the tray of a planned computer names the server that plans it and opens the app", async ({ page }) => {
-  await stageDemo(page, { theme: "dark" });
-  const calls = await stageDesk(page, "planned", "ok");
-  await page.goto("/desk.html");
-  await expect(page.locator("[data-desk-planner]")).toHaveAttribute("data-desk-planner", "home");
-  await expect(page.locator("[data-desk-planner]")).toHaveText("tower");
-  await page.getByRole("button", { name: t("desk.openApp") }).click();
-  await expect.poll(() => calls.opened).toBe(1);
-});
-
-test("the tray pauses until resumed and resumes again", async ({ page }) => {
-  await stageDemo(page, { theme: "dark" });
-  const calls = await stageDesk(page, "member", "ok");
-  await page.goto("/desk.html");
-  await page.getByRole("button", { name: t("desk.pause") }).click();
-  await page.getByRole("menuitem", { name: t("desk.pauseOpen") }).click();
-  await expect(page.locator("[data-desk-situation]")).toHaveAttribute("data-desk-situation", "paused");
-  await page.getByRole("button", { name: t("desk.resume") }).click();
-  await expect(page.locator("[data-desk-situation]")).toHaveAttribute("data-desk-situation", "battery");
-  expect(calls.paused).toEqual(["open", "off"]);
-});
-
-test("the tray brings a whole folder back next to the original", async ({ page }) => {
-  await stageDemo(page, { theme: "dark" });
-  const calls = await stageDesk(page, "member", "ok");
-  await page.goto("/desk.html");
-  await page.getByRole("tab", { name: t("desk.tab.restore") }).click();
-  await expect(page.getByRole("checkbox", { name: "/C/Users/anna/Documents" })).toBeVisible();
-  await expect(page.getByRole("radio", { name: new RegExp(`^${t("restoreWindow.beside")}`) })).toBeChecked();
-  await page.getByRole("button", { name: t("desk.restoreAll") }).click();
-  await expect(page.getByRole("status")).toHaveText(t("desk.restoreStarted"));
-  expect(calls.restored).toHaveLength(1);
-  expect(calls.restored[0].path).toBe("/api/files/sets/f1d0c5a0f1d0c5a0f1d0c5a0f1d0c5a0/restore");
-  expect(calls.restored[0].body).toMatchObject({ target: "beside" });
-  expect(await pan(page)).toBeLessThanOrEqual(0);
 });

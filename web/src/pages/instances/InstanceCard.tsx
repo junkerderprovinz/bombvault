@@ -43,7 +43,7 @@ export function Figure({ value, label }: { value: ReactNode; label: string }) {
   return (
     <div className="flex min-w-0 flex-col">
       <b className="glim-num min-w-0 text-sm font-semibold text-stone-text">{value}</b>
-      <span className="text-dense uppercase tracking-[.14em] text-stone-textMuted">{label}</span>
+      <span className="text-dense uppercase tracking-[.14em] text-stone-textMuted wrap-break-word">{label}</span>
     </div>
   );
 }
@@ -108,11 +108,14 @@ export function InstanceCard({
       data-instance={cardKey}
       data-net={cardKey}
       style={{ ...hueVars(index), "--row-i": String(index) } as CSSProperties}
-      className={`relative flex h-full flex-col overflow-hidden glim-card glim-hue glim-stagger-row glim-net-entry${
+      className={`@container/card relative flex h-full flex-col overflow-hidden glim-card glim-hue glim-stagger-row glim-net-entry${
         hot ? " glim-net-entry-hot" : ""
       }`}
     >
-      <div className="flex items-start">
+      {/* On a narrow card the text column gives up its box, so the figures
+          and the actions span the card under the mark rather than squeeze
+          beside it. */}
+      <div className="flex items-start @max-[36rem]/card:flex-wrap">
         {/* Level with the name rather than centred, so the mark stands in one
             place on every card whatever the card holds. Its padding below
             matches the text's, so a card without figures keeps the same room
@@ -120,22 +123,24 @@ export function InstanceCard({
         <div data-new="instances-card-logo" className="flex shrink-0 ps-4 py-5 md:py-7">
           {mark ?? <InstanceMark />}
         </div>
-        <div data-instance-text className="@container flex min-w-0 flex-1 flex-col gap-4 p-5 md:p-7">
-          <div className="flex flex-col gap-1">
-            {/* The status stays in the top corner on every card. The name is
-                never cut short and wraps beside it instead. */}
-            <div data-new="instances-full-names" className="flex items-start gap-2.5">
-              <span className="min-w-0 flex-1 font-semibold text-stone-text wrap-anywhere">{name}</span>
-              {badges && <span className="flex max-w-[60%] shrink-0 flex-wrap items-center justify-end gap-1.5">{badges}</span>}
+        <div data-instance-text className="@container/text flex min-w-0 flex-1 flex-col gap-4 p-5 md:p-7 @max-[36rem]/card:contents">
+          <div className="flex flex-col gap-1 @max-[36rem]/card:min-w-0 @max-[36rem]/card:flex-1 @max-[36rem]/card:px-5 @max-[36rem]/card:pt-5 @max-[36rem]/card:pb-4 md:@max-[36rem]/card:px-7 md:@max-[36rem]/card:pt-7">
+            {/* The status stays in the top corner and moves under the name
+                whole when both do not fit. The name is never cut short. */}
+            <div data-new="instances-full-names" className="flex flex-wrap items-start gap-x-2.5 gap-y-1.5">
+              <span className="min-w-0 flex-auto font-semibold text-stone-text wrap-anywhere">{name}</span>
+              {badges && (
+                <span className="flex max-w-full shrink-0 flex-wrap items-center justify-end gap-1.5 whitespace-nowrap">{badges}</span>
+              )}
             </div>
             {/* The system moves to a line of its own whole rather than break. */}
             <span data-card-kind={kind} className="text-dense uppercase tracking-[.14em] text-stone-textMuted">
               {caption || t(CARD_KIND[kind])}
               {os && (
                 <>
-                  {" "}
+                  <Dot />
                   <span data-instance-os className="whitespace-nowrap">
-                    · <bdi>{os}</bdi>
+                    <bdi>{os}</bdi>
                   </span>
                 </>
               )}
@@ -143,9 +148,14 @@ export function InstanceCard({
             {facts && <p className="text-xs text-stone-textMuted wrap-anywhere">{facts}</p>}
           </div>
           {/* One grid on every card, so the figures of cards side by side
-              stand in the same columns. */}
-          {figures && <div className="grid grid-cols-2 items-start gap-x-6 gap-y-3 empty:hidden @min-[26rem]:grid-cols-[repeat(3,minmax(0,12rem))]">{figures}</div>}
-          {footBeside && foot("")}
+              stand in the same columns. Under the mark a column is never
+              narrower than the longest word of a label. */}
+          {figures && (
+            <div className="grid grid-cols-2 items-start gap-x-6 gap-y-3 empty:hidden @min-[26rem]/text:grid-cols-[repeat(3,minmax(0,12rem))] @max-[36rem]/card:basis-full @max-[36rem]/card:grid-cols-[repeat(auto-fit,minmax(8.5rem,1fr))] @max-[36rem]/card:px-4 @max-[36rem]/card:pb-5 md:@max-[36rem]/card:px-5 md:@max-[36rem]/card:pb-7">
+              {figures}
+            </div>
+          )}
+          {footBeside && foot("@max-[36rem]/card:basis-full @max-[36rem]/card:px-4 @max-[36rem]/card:pb-4 md:@max-[36rem]/card:px-5 md:@max-[36rem]/card:pb-5")}
         </div>
       </div>
       {children && <div className="@container flex flex-col gap-4 px-4 pb-4 md:px-5">{children}</div>}
@@ -161,10 +171,20 @@ export function Facts({ items }: { items: ReactNode[] }) {
     <>
       {shown.map((fact, i) => (
         <span key={i}>
-          {i > 0 && " · "}
+          {i > 0 && <Dot />}
           {fact}
         </span>
       ))}
+    </>
+  );
+}
+
+/** Dot separates two parts of a line and stays at the end of the first
+ *  when the line wraps, so no line starts with it. */
+function Dot() {
+  return (
+    <>
+      <span className="whitespace-nowrap"> ·</span>{" "}
     </>
   );
 }

@@ -1,6 +1,7 @@
 // The desktop app: BombVault on one computer, with its folders, storage
 // locations, schedule, restore, instances and settings and nothing a server
-// has besides. Its Instances page holds this computer and the server it
+// has besides. Its first start asks whether the computer backs up on its own
+// or joins a server. Its Instances page holds this computer and the server it
 // joined with the server's twelve words, or the field to join one.
 //
 // DESKTOP_SHOTS=<folder> also writes a picture of each page:
@@ -120,6 +121,70 @@ test("a computer the server plans says so and leaves the server after asking", a
   await ask.getByRole("button", { name: t("desktop.leave") }).click();
   await expect(page.locator('[data-instance="join"]')).toBeVisible();
   expect(calls.left).toBe(1);
+});
+
+test("the first start leads a computer on its own to its first folder", async ({ page }) => {
+  const calls = await open(page, "/", "first");
+  await expect(page.getByRole("heading", { name: t("desk.startTitle") })).toBeVisible();
+  await expect(page.getByTestId("desktop-sidebar")).toHaveCount(0);
+  await page.getByRole("button", { name: new RegExp(`^${t("desk.alone")}`) }).click();
+
+  await expect(page.getByText(t("desk.whatIntro"))).toBeVisible();
+  await expect(page.getByRole("switch")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: new RegExp(`^${t("desk.pickDisk")}`) })).toBeVisible();
+  await page.getByRole("button", { name: t("common.back"), exact: true }).click();
+  await page.getByRole("button", { name: new RegExp(`^${t("desk.alone")}`) }).click();
+  await page.getByRole("button", { name: new RegExp(`^${t("desk.pickFolder")}`) }).click();
+
+  await expect(page).toHaveURL(/\/backups$/);
+  await expect(page.getByRole("dialog")).toBeVisible();
+  expect(calls.started).toBe(1);
+  expect((await overflow(page)).pan).toBe(0);
+});
+
+test("the first start leads to the whole disk", async ({ page }) => {
+  const calls = await open(page, "/", "first");
+  await page.getByRole("button", { name: new RegExp(`^${t("desk.alone")}`) }).click();
+  await page.getByRole("button", { name: new RegExp(`^${t("desk.pickDisk")}`) }).click();
+  await expect(page).toHaveURL(/\/disks$/);
+  await expect(page.getByRole("heading", { name: t("desk.startTitle") })).toHaveCount(0);
+  expect(calls.started).toBe(1);
+});
+
+test("the first start can be skipped from every screen", async ({ page }) => {
+  for (const way of [null, "desk.alone", "desk.join"] as const) {
+    const calls = await open(page, "/", "first");
+    if (way) await page.getByRole("button", { name: new RegExp(`^${t(way)}`) }).click();
+    await page.getByRole("button", { name: t("desk.skip") }).click();
+    await expect(page).toHaveURL(/\/backups$/);
+    await expect(page.getByRole("link", { name: "Documents", exact: true })).toBeVisible();
+    expect(calls.started).toBe(1);
+    await page.unrouteAll({ behavior: "ignoreErrors" });
+  }
+});
+
+test("the first start joins a server with its twelve words and then opens the app", async ({ page }) => {
+  const calls = await open(page, "/", "first");
+  await page.getByRole("button", { name: new RegExp(`^${t("desk.join")}`) }).click();
+  const field = page.getByLabel(t("desk.joinLabel"));
+  await field.fill("orbit velvet canyon timber lemon harvest river embark pilot meadow copper abandon");
+  await page.getByRole("button", { name: t("pairing.join") }).click();
+  await expect(page.getByRole("alert")).toHaveText(t("pairing.errChecksum"));
+
+  await field.fill(PHRASE);
+  await page.getByRole("button", { name: t("pairing.join") }).click();
+  await expect(page.getByRole("heading", { name: t("desk.connectedTo").replace("{home}", "tower") })).toBeVisible();
+  await expect(page.getByRole("status")).toHaveText(t("desk.joinedText").replaceAll("{home}", "tower"));
+  await page.getByRole("button", { name: t("desk.continue") }).click();
+  await expect(page).toHaveURL(/\/backups$/);
+  expect(calls.joined[calls.joined.length - 1]).toBe(PHRASE);
+  expect(calls.started).toBeGreaterThan(0);
+});
+
+test("a computer past its first start opens straight into the app", async ({ page }) => {
+  await open(page, "/backups");
+  await expect(page.getByRole("link", { name: "Documents", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: t("desk.startTitle") })).toHaveCount(0);
 });
 
 const SHOTS = process.env.DESKTOP_SHOTS;

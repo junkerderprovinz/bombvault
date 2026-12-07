@@ -257,11 +257,9 @@ describe("AddNodeWindow", () => {
     expect(button(en["pairing.create"])).toBeTruthy();
   });
 
-  it("adds a computer with the desktop app, its folders alone on the schedule and no way to keep backups on it", async () => {
+  it("adds a computer with the phrase alone, its folders alone on the schedule and no way to keep backups on it", async () => {
     await renderWindow("nodes.kindComputer");
     expect(screen.getByText(en["nodes.joinComputer"])).toBeTruthy();
-    expect(button(en["nodes.downloadWindows"])).toBeTruthy();
-    expect(button(en["nodes.downloadLinux"])).toBeTruthy();
     await act(async () => {
       fireEvent.click(button(en["pairing.show"]));
     });

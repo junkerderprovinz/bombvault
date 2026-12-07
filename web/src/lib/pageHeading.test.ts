@@ -13,8 +13,9 @@ const PAGES = join(HERE, "..", "pages");
 const COMPONENTS = join(HERE, "..", "components");
 
 // Glyphs.tsx is a developer sheet reachable only by typing its route, and
-// Login.tsx, OAuthConsent.tsx and Rescue.tsx are standalone screens with no tab.
-const NOT_A_TAB = new Set(["Glyphs.tsx", "Login.tsx", "OAuthConsent.tsx", "Rescue.tsx"]);
+// Login.tsx, OAuthConsent.tsx, FirstStart.tsx and Rescue.tsx are standalone
+// screens with no tab.
+const NOT_A_TAB = new Set(["Glyphs.tsx", "Login.tsx", "OAuthConsent.tsx", "FirstStart.tsx", "Rescue.tsx"]);
 
 function pageFiles(): string[] {
   return readdirSync(PAGES).filter((f) => /^[A-Z].*\.tsx$/.test(f) && !/\.test\.tsx$/.test(f) && !NOT_A_TAB.has(f));

@@ -31,10 +31,9 @@ function NodeSchedule({
 }) {
   const { t } = useT();
   return (
-    // Below another row it starts after the line between them.
-    <div data-testid="node-schedule" className="flex flex-col divide-y divide-stone-border/60 not-first:pt-3">
+    <div data-testid="node-schedule" className="flex flex-col not-first:pt-3">
       {sections.map((section, i) => (
-        <SettingRow key={section} label={t(`nav.${section}`)} hint={i === 0 ? t("nodes.whenTip") : undefined} narrow>
+        <SettingRow key={section} label={t(`nav.${section}`)} hint={i === 0 ? t("nodes.whenTip") : undefined}>
           <PlanButton label={t(`nav.${section}`)} value={value[section]} onChange={(next) => onChange(section, next)} />
         </SettingRow>
       ))}

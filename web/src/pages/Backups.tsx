@@ -112,7 +112,7 @@ function kindsEnabled(settings: Settings | null): Partial<Record<EntryKind, bool
 
 export function Backups() {
   const { t, lang } = useT();
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
   const isDesktop = useIsDesktop();
   const { push } = useToast();
@@ -137,6 +137,20 @@ export function Backups() {
   const [adding, setAdding] = useState<AddedKind | "choose" | null>(null);
   const [zfsOpen, setZfsOpen] = useState(false);
   const [zfsDown, setZfsDown] = useState<ZFSConnectionResult | null>(null);
+
+  // The desktop app's first start sends a new computer here to add its first
+  // folder. The address drops the ask, so a reload does not open it again.
+  useEffect(() => {
+    if (params.get("add") !== "files") return;
+    setAdding("files");
+    setParams(
+      (next) => {
+        next.delete("add");
+        return next;
+      },
+      { replace: true },
+    );
+  }, [params, setParams]);
 
   // Only the newest read may land, or a slow answer would bring back a list
   // that a later one has already replaced.

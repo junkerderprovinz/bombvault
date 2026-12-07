@@ -368,7 +368,7 @@ describe("the instances grid", () => {
     }
   });
 
-  it("shows a long name in full beside the status, with the kind of instance on a line of its own", async () => {
+  it("shows a long name in full with the status whole beside or under it, and the kind of instance on a line of its own", async () => {
     const long = "the-backup-server-in-the-cellar-behind-the-old-boiler";
     members = [M1, groupMember({ id: "m3", name: long, kind: "android", address: "", direct: false, relay: true })];
     await renderPage();
@@ -377,8 +377,11 @@ describe("the instances grid", () => {
     expect(name.textContent).toBe(long);
     expect(name.className).not.toContain("truncate");
     expect(name.className).toContain("wrap-anywhere");
-    expect(name.className).toContain("flex-1");
-    expect((names.lastElementChild as HTMLElement).className).toContain("shrink-0");
+    expect(name.className).toContain("flex-auto");
+    expect(names.className).toContain("flex-wrap");
+    const status = (names.lastElementChild as HTMLElement).className;
+    expect(status).toContain("shrink-0");
+    expect(status).toContain("whitespace-nowrap");
     expect(names.textContent).not.toContain(en["instances.kindApp"]);
     expect(card("m3").textContent).toContain(en["instances.kindApp"]);
   });
