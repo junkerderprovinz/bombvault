@@ -24,10 +24,10 @@ import { Selector } from "../components/Selector";
 import { KeepCountFields } from "../components/storage/keepFields";
 import { Rows, SettingRow } from "../components/storage/rows";
 import { hueVars } from "../lib/appearance";
-import { backUpDiskSet, hasBitLocker, type Disk, hasLinux, hasLvm, listDiskImages, saveDiskSet, type DiskImage, type DiskSet } from "../lib/disks";
+import { IMAGE_KEEP_PRESETS, backUpDiskSet, hasBitLocker, type Disk, hasLinux, hasLvm, listDiskImages, saveDiskSet, type DiskImage, type DiskSet } from "../lib/disks";
 import { humanBytes } from "../lib/forecast";
 import { useT, type TranslationKey } from "../lib/i18n";
-import { KEEP_PRESETS, presetOf, type KeepCounts, type KeepPreset } from "../lib/keepPlan";
+import { presetOf, type KeepCounts, type KeepPreset } from "../lib/keepPlan";
 import { PAGE_SHELL_RESPONSIVE } from "../lib/pageShell";
 import { formatRecent } from "../lib/reltime";
 import { useToast } from "../lib/toast";
@@ -62,7 +62,7 @@ const NEW_SET: DiskSet = {
   disks: [],
   linuxMode: "files",
   schedule: "weekly Sun 13:00",
-  keep: [...KEEP_PRESETS.balanced],
+  keep: [...IMAGE_KEEP_PRESETS.balanced],
   target: "",
   noTpm: false,
   lastImage: 0,
@@ -72,13 +72,12 @@ const NEW_SET: DiskSet = {
   drills: { image: { at: 0, ok: false }, boot: { at: 0, ok: false } },
 };
 
+const KEEP_PARTS: TranslationKey[] = ["disks.keep.last", "disks.keep.daily", "disks.keep.weekly", "disks.keep.monthly", "disks.keep.yearly"];
+
+// Only the buckets in use are named, so a weekly rule reads as weeks alone.
 function keepSentence(t: (key: TranslationKey) => string, keep: KeepCounts): string {
-  return t("storage.keep.summary")
-    .replace("{last}", String(keep[0]))
-    .replace("{daily}", String(keep[1]))
-    .replace("{weekly}", String(keep[2]))
-    .replace("{monthly}", String(keep[3]))
-    .replace("{yearly}", String(keep[4]));
+  const parts = keep.flatMap((n, i) => (n > 0 ? [t(KEEP_PARTS[i]).replace("{n}", String(n))] : []));
+  return parts.length === 0 ? t("disks.keep.all") : t("disks.keep.summary").replace("{list}", parts.join(", "));
 }
 
 function ImagesTab({ set, nextHue }: { set: DiskSet; nextHue: () => number }) {
@@ -157,8 +156,8 @@ function SetForm({
   const linux = picked.find(hasLinux);
   const windows = picked.some((d) => d.os === "windows");
   const locked = picked.some(hasBitLocker);
-  const [customKeep, setCustomKeep] = useState(presetOf(draft.keep) === "custom");
-  const keepMode: KeepMode = customKeep ? "custom" : presetOf(draft.keep);
+  const [customKeep, setCustomKeep] = useState(presetOf(draft.keep, IMAGE_KEEP_PRESETS) === "custom");
+  const keepMode: KeepMode = customKeep ? "custom" : presetOf(draft.keep, IMAGE_KEEP_PRESETS);
   // Only fixed disks are imaged; sticks and USB cases are what images go
   // back onto.
   const offered = disks.filter((d) => !d.removable && d.bus !== "USB");
@@ -232,7 +231,7 @@ function SetForm({
                 if (id !== "custom")
                   onChange({
                     ...draft,
-                    keep: [...KEEP_PRESETS[id as KeepPreset]],
+                    keep: [...IMAGE_KEEP_PRESETS[id as KeepPreset]],
                   });
               }}
             />

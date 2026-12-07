@@ -3,7 +3,7 @@
 // The service answers these routes; a restore is planned first and written
 // only after the person typed the target disk's name.
 import { withinBase } from "./base";
-import type { KeepCounts } from "./keepPlan";
+import type { KeepCounts, KeepPreset } from "./keepPlan";
 
 /** What a partition is for, which decides its colour in the bar and how a
  *  restore treats it. */
@@ -200,6 +200,14 @@ export interface ImageFile {
   type: "dir" | "file";
   size?: number;
 }
+
+/** IMAGE_KEEP_PRESETS are the counts behind Short, Balanced and Long for an
+ *  image set. Images run weekly at most, so the rules start at weeks. */
+export const IMAGE_KEEP_PRESETS: Readonly<Record<KeepPreset, KeepCounts>> = {
+  short: [0, 0, 4, 0, 0],
+  balanced: [0, 0, 4, 6, 0],
+  long: [0, 0, 8, 12, 2],
+};
 
 /** roleOrder puts the partitions a person cares about first in a legend. */
 export const ROLE_ORDER: PartitionRole[] = ["windows", "linux-root", "data", "linux-boot", "esp", "msr", "recovery", "swap"];

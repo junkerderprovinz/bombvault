@@ -29,6 +29,17 @@ async function open(page: Page, path: string, pace?: number) {
   return calls;
 }
 
+/** Picks a keep rule from its radios, or on a phone from the list they fold into. */
+async function pickKeep(page: Page, name: string) {
+  const list = page.locator("[data-listed]").filter({ hasText: t("storage.keep.custom") }).getByRole("combobox");
+  if (await list.isVisible()) {
+    await list.click();
+    await page.getByRole("option", { name }).click();
+  } else {
+    await page.getByRole("radiogroup", { name: t("storage.keep.title") }).getByRole("radio", { name }).click();
+  }
+}
+
 test("the desktop app lists its images beside the folders", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name.startsWith("mobile"), "the sidebar is the desktop's");
   await open(page, "/backups");
@@ -50,10 +61,23 @@ test("a new image takes the system disk, warns about BitLocker and can leave out
   await expect(page.locator('[data-spot="disks-bitlocker"]')).toContainText(t("disks.bitlockerNotice"));
   await expect(page.locator("[data-partition-bar]").first()).toBeVisible();
   await page.getByRole("switch", { name: t("disks.noTpm") }).click();
+
+  await expect(page.getByText("Keeps 4 weekly, 6 monthly.")).toBeVisible();
+  await pickKeep(page, t("storage.keep.long"));
+  await expect(page.getByText("Keeps 8 weekly, 12 monthly, 2 yearly.")).toBeVisible();
+
   await page.getByRole("button", { name: t("disks.create") }).click();
   await expect(page).toHaveURL(/\/disks\/sets\/[^n]/);
   expect(calls.saved).toHaveLength(1);
-  expect(calls.saved[0]).toMatchObject({ disks: [SYSTEM_DISK], noTpm: true });
+  expect(calls.saved[0]).toMatchObject({ disks: [SYSTEM_DISK], noTpm: true, keep: [0, 0, 8, 12, 2] });
+});
+
+test("a stored set with the image counts shows Balanced, not custom values", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name.startsWith("mobile"), "the radios fold into a list on a phone");
+  await open(page, `/disks/sets/${SYSTEM_SET}?tab=settings`);
+  const keep = page.getByRole("radiogroup", { name: t("storage.keep.title") });
+  await expect(keep.getByRole("radio", { name: t("storage.keep.balanced") })).toHaveAttribute("aria-checked", "true");
+  await expect(page.getByText("Keeps 4 weekly, 6 monthly.")).toBeVisible();
 });
 
 test("a Linux disk on LVM offers the block image", async ({ page }) => {

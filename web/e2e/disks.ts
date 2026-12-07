@@ -74,7 +74,7 @@ const STICK_DISK = { id: STICK, model: "SanDisk Ultra Fit 32GB", serial: "0408A1
 
 export const DISKS = [SYSTEM, DATA, LINUX];
 
-const KEEP = [0, 7, 4, 6, 2];
+const KEEP = [0, 0, 4, 6, 0];
 
 const SETS = [
   {
