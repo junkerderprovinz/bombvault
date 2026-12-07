@@ -430,3 +430,88 @@ func TestDeleteTargetRemovesAnomalyState(t *testing.T) {
 		t.Fatal("the domain finding went with the container")
 	}
 }
+
+// A backup can create the row while a setter is creating it. The trigger plays
+// that backup and writes the row just before the setter's insert.
+func TestSetterKeepsARowAnotherWriterCreatedFirst(t *testing.T) {
+	setters := map[string]struct {
+		set   func(r *store.Repo) error
+		check func(tg store.Target) bool
+	}{
+		"hooks": {
+			func(r *store.Repo) error { return r.SetHooks("plex", "pre.sh", "post.sh") },
+			func(tg store.Target) bool { return tg.PreHook == "pre.sh" && tg.PostHook == "post.sh" },
+		},
+		"update after backup": {
+			func(r *store.Repo) error { return r.SetUpdateAfterBackup("plex", true) },
+			func(tg store.Target) bool { return tg.UpdateAfterBackup && tg.UpdateAfterBackupOwn },
+		},
+		"zfs snapshot": {
+			func(r *store.Repo) error { return r.SetZFSSnapshot("plex", false) },
+			func(tg store.Target) bool { return !tg.ZFSSnapshot && tg.ZFSSnapshotOwn },
+		},
+		"db dump off": {
+			func(r *store.Repo) error { return r.SetDBDumpOff("plex", true) },
+			func(tg store.Target) bool { return tg.DBDumpOff },
+		},
+		"db dump engine": {
+			func(r *store.Repo) error { return r.SetDBDumpEngine("plex", "postgres") },
+			func(tg store.Target) bool { return tg.DBDumpEngine == "postgres" },
+		},
+		"backup paths": {
+			func(r *store.Repo) error { return r.SetBackupPaths("plex", []string{"/a"}) },
+			func(tg store.Target) bool { return reflect.DeepEqual(tg.SelectedPaths, []string{"/a"}) },
+		},
+		"stop containers": {
+			func(r *store.Repo) error { return r.SetStopContainers("plex", []string{"db"}) },
+			func(tg store.Target) bool { return reflect.DeepEqual(tg.StopContainers, []string{"db"}) },
+		},
+		"backup order": {
+			func(r *store.Repo) error { return r.SetBackupOrder("plex", 3) },
+			func(tg store.Target) bool { return tg.BackupOrder == 3 },
+		},
+		"schedule cadence": {
+			func(r *store.Repo) error { return r.SetScheduleCadence("plex", "weekly") },
+			func(tg store.Target) bool { return tg.ScheduleCadence == "weekly" },
+		},
+		"excludes": {
+			func(r *store.Repo) error { return r.SetExcludes("plex", []string{"*.log"}) },
+			func(tg store.Target) bool { return reflect.DeepEqual(tg.Excludes, []string{"*.log"}) },
+		},
+		"exclude caches": {
+			func(r *store.Repo) error { return r.SetExcludeCaches("plex", map[string]bool{"/a": true}) },
+			func(tg store.Target) bool { return tg.ExcludeCaches["/a"] },
+		},
+	}
+	for name, tc := range setters {
+		t.Run(name, func(t *testing.T) {
+			db := store.OpenMem(t)
+			if err := store.Migrate(db); err != nil {
+				t.Fatal(err)
+			}
+			if _, err := db.Exec(`
+				CREATE TRIGGER backup_first BEFORE INSERT ON targets
+				WHEN NEW.id <> 'backup' AND NOT EXISTS (SELECT 1 FROM targets WHERE container_name = NEW.container_name)
+				BEGIN
+					INSERT INTO targets (id, container_name, appdata_paths, created_at, definition)
+					VALUES ('backup', NEW.container_name, '["/mnt/user/appdata/plex"]', 1, '<container/>');
+				END`); err != nil {
+				t.Fatal(err)
+			}
+			r := store.New(db)
+			if err := tc.set(r); err != nil {
+				t.Fatal(err)
+			}
+			got, err := r.GetTargetByContainer("plex")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got.ID != "backup" || got.Definition != "<container/>" || !reflect.DeepEqual(got.AppdataPaths, []string{"/mnt/user/appdata/plex"}) {
+				t.Errorf("backup's row changed: id %q definition %q paths %v", got.ID, got.Definition, got.AppdataPaths)
+			}
+			if !tc.check(got) {
+				t.Errorf("setting not stored: %+v", got)
+			}
+		})
+	}
+}

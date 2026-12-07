@@ -288,20 +288,25 @@ func (r *Repo) SetInclude(containerName string, include bool) error {
 	return nil
 }
 
+// setOnTarget applies set to a container's row, creating a bare row first when
+// there is none. The insert leaves a row another writer created in the
+// meantime alone, so its definition and paths survive.
+func (r *Repo) setOnTarget(containerName, set string, args ...any) error {
+	if _, err := r.db.Exec(
+		`INSERT INTO targets (id, container_name, appdata_paths, created_at) VALUES (?, ?, '[]', ?) ON CONFLICT(container_name) DO NOTHING`,
+		newID(), containerName, time.Now().Unix()); err != nil {
+		return err
+	}
+	_, err := r.db.Exec(`UPDATE targets SET `+set+` WHERE container_name = ?`, append(args, containerName)...) //nolint:gosec // G202: set is a fixed column list from the setters in this file; every value is a bound parameter
+	return err
+}
+
 // SetHooks updates the pre/post-backup hook commands for a container, creating
 // the target row if it does not exist yet (so hooks can be set before the first
 // backup).
 func (r *Repo) SetHooks(containerName, preHook, postHook string) error {
-	res, err := r.db.Exec(
-		`UPDATE targets SET pre_hook = ?, post_hook = ? WHERE container_name = ?`,
-		preHook, postHook, containerName)
-	if err != nil {
+	if err := r.setOnTarget(containerName, `pre_hook = ?, post_hook = ?`, preHook, postHook); err != nil {
 		return fmt.Errorf("SetHooks: %w", err)
-	}
-	if n, _ := res.RowsAffected(); n == 0 {
-		if _, err := r.UpsertTarget(Target{ContainerName: containerName, PreHook: preHook, PostHook: postHook}); err != nil {
-			return fmt.Errorf("SetHooks create target: %w", err)
-		}
 	}
 	return nil
 }
@@ -319,16 +324,8 @@ func (t Target) UpdatesAfterBackup(everyContainer bool) bool {
 // image update (#52), creating the target row if it does not exist yet (so it
 // can be set before the first backup). Never reset by UpsertTarget.
 func (r *Repo) SetUpdateAfterBackup(containerName string, updateAfterBackup bool) error {
-	res, err := r.db.Exec(
-		`UPDATE targets SET update_after_backup = ?, update_after_backup_own = 1 WHERE container_name = ?`,
-		boolInt(updateAfterBackup), containerName)
-	if err != nil {
+	if err := r.setOnTarget(containerName, `update_after_backup = ?, update_after_backup_own = 1`, boolInt(updateAfterBackup)); err != nil {
 		return fmt.Errorf("SetUpdateAfterBackup: %w", err)
-	}
-	if n, _ := res.RowsAffected(); n == 0 {
-		if _, err := r.UpsertTarget(Target{ContainerName: containerName, UpdateAfterBackup: updateAfterBackup, UpdateAfterBackupOwn: true}); err != nil {
-			return fmt.Errorf("SetUpdateAfterBackup create target: %w", err)
-		}
 	}
 	return nil
 }
@@ -357,18 +354,7 @@ func (t Target) SnapshotsOnZFS(everyContainer bool) bool {
 // SetZFSSnapshot gives a container its own choice about the snapshot read,
 // creating the target row if it does not exist yet.
 func (r *Repo) SetZFSSnapshot(containerName string, on bool) error {
-	const set = `UPDATE targets SET zfs_snapshot = ?, zfs_snapshot_own = 1 WHERE container_name = ?`
-	res, err := r.db.Exec(set, boolInt(on), containerName)
-	if err != nil {
-		return fmt.Errorf("SetZFSSnapshot: %w", err)
-	}
-	if n, _ := res.RowsAffected(); n > 0 {
-		return nil
-	}
-	if _, err := r.UpsertTarget(Target{ContainerName: containerName}); err != nil {
-		return fmt.Errorf("SetZFSSnapshot create target: %w", err)
-	}
-	if _, err := r.db.Exec(set, boolInt(on), containerName); err != nil {
+	if err := r.setOnTarget(containerName, `zfs_snapshot = ?, zfs_snapshot_own = 1`, boolInt(on)); err != nil {
 		return fmt.Errorf("SetZFSSnapshot: %w", err)
 	}
 	return nil
@@ -388,16 +374,8 @@ func (r *Repo) FollowZFSSnapshot(containerName string) error {
 // dump, creating the target row if it does not exist yet, so the choice can be
 // made before the first backup. Never reset by UpsertTarget.
 func (r *Repo) SetDBDumpOff(containerName string, off bool) error {
-	res, err := r.db.Exec(
-		`UPDATE targets SET db_dump_off = ? WHERE container_name = ?`,
-		boolInt(off), containerName)
-	if err != nil {
+	if err := r.setOnTarget(containerName, `db_dump_off = ?`, boolInt(off)); err != nil {
 		return fmt.Errorf("SetDBDumpOff: %w", err)
-	}
-	if n, _ := res.RowsAffected(); n == 0 {
-		if _, err := r.UpsertTarget(Target{ContainerName: containerName, DBDumpOff: off}); err != nil {
-			return fmt.Errorf("SetDBDumpOff create target: %w", err)
-		}
 	}
 	return nil
 }
@@ -415,16 +393,8 @@ func (r *Repo) SetDBDumpEngine(containerName, engine string) error {
 	if engine != "" && !slices.Contains(DBDumpEngines, engine) {
 		return fmt.Errorf("SetDBDumpEngine: unknown engine %q", engine)
 	}
-	res, err := r.db.Exec(
-		`UPDATE targets SET db_dump_engine = ? WHERE container_name = ?`,
-		engine, containerName)
-	if err != nil {
+	if err := r.setOnTarget(containerName, `db_dump_engine = ?`, engine); err != nil {
 		return fmt.Errorf("SetDBDumpEngine: %w", err)
-	}
-	if n, _ := res.RowsAffected(); n == 0 {
-		if _, err := r.UpsertTarget(Target{ContainerName: containerName, DBDumpEngine: engine}); err != nil {
-			return fmt.Errorf("SetDBDumpEngine create target: %w", err)
-		}
 	}
 	return nil
 }
@@ -518,16 +488,8 @@ func (r *Repo) SetBackupPaths(containerName string, selected []string) error {
 	if err != nil {
 		return fmt.Errorf("SetBackupPaths marshal: %w", err)
 	}
-	res, err := r.db.Exec(
-		`UPDATE targets SET selected_paths = ? WHERE container_name = ?`,
-		string(selJSON), containerName)
-	if err != nil {
+	if err := r.setOnTarget(containerName, `selected_paths = ?`, string(selJSON)); err != nil {
 		return fmt.Errorf("SetBackupPaths: %w", err)
-	}
-	if n, _ := res.RowsAffected(); n == 0 {
-		if _, err := r.UpsertTarget(Target{ContainerName: containerName, SelectedPaths: selected}); err != nil {
-			return fmt.Errorf("SetBackupPaths create target: %w", err)
-		}
 	}
 	return nil
 }
@@ -543,16 +505,8 @@ func (r *Repo) SetStopContainers(containerName string, stop []string) error {
 	if err != nil {
 		return fmt.Errorf("SetStopContainers marshal: %w", err)
 	}
-	res, err := r.db.Exec(
-		`UPDATE targets SET stop_containers = ? WHERE container_name = ?`,
-		string(stopJSON), containerName)
-	if err != nil {
+	if err := r.setOnTarget(containerName, `stop_containers = ?`, string(stopJSON)); err != nil {
 		return fmt.Errorf("SetStopContainers: %w", err)
-	}
-	if n, _ := res.RowsAffected(); n == 0 {
-		if _, err := r.UpsertTarget(Target{ContainerName: containerName, StopContainers: stop}); err != nil {
-			return fmt.Errorf("SetStopContainers create target: %w", err)
-		}
 	}
 	return nil
 }
@@ -565,16 +519,8 @@ func (r *Repo) SetBackupOrder(containerName string, order int) error {
 	if order < 0 {
 		order = 0 // negatives are meaningless; treat as unordered
 	}
-	res, err := r.db.Exec(
-		`UPDATE targets SET backup_order = ? WHERE container_name = ?`,
-		order, containerName)
-	if err != nil {
+	if err := r.setOnTarget(containerName, `backup_order = ?`, order); err != nil {
 		return fmt.Errorf("SetBackupOrder: %w", err)
-	}
-	if n, _ := res.RowsAffected(); n == 0 {
-		if _, err := r.UpsertTarget(Target{ContainerName: containerName, BackupOrder: order}); err != nil {
-			return fmt.Errorf("SetBackupOrder create target: %w", err)
-		}
 	}
 	return nil
 }
@@ -585,16 +531,8 @@ func (r *Repo) SetBackupOrder(containerName string, order int) error {
 // falls back to the containers domain schedule. Owned by this setter; never reset
 // by UpsertTarget.
 func (r *Repo) SetScheduleCadence(containerName, cadence string) error {
-	res, err := r.db.Exec(
-		`UPDATE targets SET schedule_cadence = ? WHERE container_name = ?`,
-		cadence, containerName)
-	if err != nil {
+	if err := r.setOnTarget(containerName, `schedule_cadence = ?`, cadence); err != nil {
 		return fmt.Errorf("SetScheduleCadence: %w", err)
-	}
-	if n, _ := res.RowsAffected(); n == 0 {
-		if _, err := r.UpsertTarget(Target{ContainerName: containerName, ScheduleCadence: cadence}); err != nil {
-			return fmt.Errorf("SetScheduleCadence create target: %w", err)
-		}
 	}
 	return nil
 }
@@ -710,24 +648,16 @@ func (r *Repo) SetExcludes(containerName string, excludes []string) error {
 	if err != nil {
 		return fmt.Errorf("SetExcludes marshal: %w", err)
 	}
-	res, err := r.db.Exec(
-		`UPDATE targets SET excludes = ? WHERE container_name = ?`,
-		string(exJSON), containerName)
-	if err != nil {
+	if err := r.setOnTarget(containerName, `excludes = ?`, string(exJSON)); err != nil {
 		return fmt.Errorf("SetExcludes: %w", err)
-	}
-	if n, _ := res.RowsAffected(); n == 0 {
-		if _, err := r.UpsertTarget(Target{ContainerName: containerName, Excludes: excludes}); err != nil {
-			return fmt.Errorf("SetExcludes create target: %w", err)
-		}
 	}
 	return nil
 }
 
-// SetExcludeCaches sets the per-root CACHEDIR.TAG toggles (RESTIC-01, D-07) for
-// a container's backup, creating the target row if it does not exist yet. The
-// map is a whole-map replace keyed by backup-root host path; an empty (or nil)
-// map clears every toggle. Owned by this setter; never reset by UpsertTarget.
+// SetExcludeCaches sets the per-root CACHEDIR.TAG toggles for a container's
+// backup, creating the target row if it does not exist yet. The map is a
+// whole-map replace keyed by backup-root host path; an empty (or nil) map
+// clears every toggle. Owned by this setter; never reset by UpsertTarget.
 func (r *Repo) SetExcludeCaches(containerName string, m map[string]bool) error {
 	if m == nil {
 		m = map[string]bool{}
@@ -736,16 +666,8 @@ func (r *Repo) SetExcludeCaches(containerName string, m map[string]bool) error {
 	if err != nil {
 		return fmt.Errorf("SetExcludeCaches marshal: %w", err)
 	}
-	res, err := r.db.Exec(
-		`UPDATE targets SET exclude_caches = ? WHERE container_name = ?`,
-		string(ecJSON), containerName)
-	if err != nil {
+	if err := r.setOnTarget(containerName, `exclude_caches = ?`, string(ecJSON)); err != nil {
 		return fmt.Errorf("SetExcludeCaches: %w", err)
-	}
-	if n, _ := res.RowsAffected(); n == 0 {
-		if _, err := r.UpsertTarget(Target{ContainerName: containerName, ExcludeCaches: m}); err != nil {
-			return fmt.Errorf("SetExcludeCaches create target: %w", err)
-		}
 	}
 	return nil
 }
