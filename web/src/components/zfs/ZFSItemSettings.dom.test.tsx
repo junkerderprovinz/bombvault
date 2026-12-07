@@ -65,3 +65,23 @@ it("keeps the hook container picked right after typing a command", async () => {
   });
   expect(saved.at(-1)).toEqual({ hookContainer: "app", preSnapshot: "sync", postSnapshot: "" });
 });
+
+it("saves a command typed right after picking a hook container with that container", async () => {
+  await act(async () => {
+    render(
+      <I18nProvider>
+        <ToastProvider>
+          <Harness />
+        </ToastProvider>
+      </I18nProvider>,
+    );
+  });
+  await pickOption(screen.getByRole("combobox", { name: en["zfs.hookContainer"] }), "app");
+  await act(async () => {
+    fireEvent.change(screen.getByLabelText(en["zfs.preSnapshot"]), { target: { value: "sync" } });
+  });
+  await act(async () => {
+    cleanup();
+  });
+  expect(saved.at(-1)).toEqual({ hookContainer: "app", preSnapshot: "sync", postSnapshot: "" });
+});
