@@ -75,8 +75,6 @@ const AWAITING_TRANSLATION = new Set<string>([
   "nodes.kindServerBombVault",
   "nodes.kindZfs",
   "nodes.kindZfsText",
-  "nodes.downloadWindows",
-  "nodes.downloadLinux",
   "nodes.awayWarning",
   "nodes.computerStartAtTip",
   "nodes.fig.lastBackup",

@@ -82,8 +82,7 @@ test("a computer joins with the server's twelve words and this server plans it f
   await page.getByRole("button", { name: t("nodes.next") }).click();
 
   await expect(box).toContainText(t("nodes.joinComputer"));
-  await expect(box.getByRole("button", { name: t("nodes.downloadWindows") })).toBeVisible();
-  await expect(box.getByRole("button", { name: t("nodes.downloadLinux") })).toBeVisible();
+  await expect(box.getByRole("button", { name: /Windows|Linux/ })).toHaveCount(0);
   await box.getByRole("button", { name: t("pairing.show") }).click();
   await expect(box.getByTestId("node-phrase")).toContainText(PHRASE.split(" ")[11]);
   await expect(box).not.toContainText(/APP_KEY|NODE_HOME|bvnode1/);

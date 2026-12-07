@@ -10,19 +10,10 @@ import { useToast } from "../../lib/toast";
 import { isComputer } from "../../lib/useNodes";
 import { Button } from "../../components/Button";
 import { IconEye } from "../../components/glyphs";
-import { IconCheck, IconCopy, IconDownload } from "../../components/navGlyphs";
+import { IconCheck, IconCopy } from "../../components/navGlyphs";
 import { revealPhrase } from "../settings/pairing/FortressSection";
 import { WordSlots } from "../settings/pairing/WordSlots";
 import { InstanceWindow } from "./InstanceWindow";
-
-const RELEASES = "https://github.com/junkerderprovinz/bombvault/releases/latest/download";
-
-/** Where the desktop app comes from: the installer for Windows and the
- *  AppImage for Linux, from the newest release. */
-export const NODE_DOWNLOADS = [
-  { os: "windows", label: "nodes.downloadWindows", url: `${RELEASES}/bombvault-windows-amd64-installer.exe` },
-  { os: "linux", label: "nodes.downloadLinux", url: `${RELEASES}/bombvault-linux-amd64.AppImage` },
-] as const;
 
 /** PhraseReveal is this server's phrase behind a button. A server outside a
  *  group makes its phrase here instead. */
@@ -115,27 +106,12 @@ export function PhraseReveal({ forKind }: { forKind: NodeKind }) {
 }
 
 /** JoinPhrase says how an instance of the kind joins this server, then shows
- *  the words it takes. A computer gets the desktop app first. */
+ *  the words it takes. */
 export function JoinPhrase({ kind, lead }: { kind: NodeKind; lead?: string }) {
   const { t } = useT();
-  const computer = kind === "computer";
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-sm text-stone-textSub">{lead ?? t(computer ? "nodes.joinComputer" : "nodes.joinServer")}</p>
-      {computer && (
-        <div className="flex flex-wrap gap-2">
-          {NODE_DOWNLOADS.map((d) => (
-            <Button
-              key={d.os}
-              label={t(d.label)}
-              labelKey={d.label}
-              glyph={<IconDownload />}
-              tone="neutral"
-              onClick={() => window.open(d.url, "_blank", "noopener")}
-            />
-          ))}
-        </div>
-      )}
+      <p className="text-sm text-stone-textSub">{lead ?? t(kind === "computer" ? "nodes.joinComputer" : "nodes.joinServer")}</p>
       <PhraseReveal forKind={kind} />
     </div>
   );
