@@ -33,7 +33,7 @@ function NodeSchedule({
   return (
     <div data-testid="node-schedule" className="flex flex-col not-first:pt-3">
       {sections.map((section, i) => (
-        <SettingRow key={section} label={t(`nav.${section}`)} hint={i === 0 ? t("nodes.whenTip") : undefined} narrow>
+        <SettingRow key={section} label={t(`nav.${section}`)} hint={i === 0 ? t("nodes.whenTip") : undefined}>
           <PlanButton label={t(`nav.${section}`)} value={value[section]} onChange={(next) => onChange(section, next)} />
         </SettingRow>
       ))}

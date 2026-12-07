@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 
 import { Badge } from "../../components/Badge";
 import { Button } from "../../components/Button";
@@ -184,7 +184,19 @@ export function NodeCards({
                   value={
                     node.placementTarget ? (
                       <bdi dir="ltr" title={node.placementTarget} className="wrap-anywhere">
-                        {hostOf(node.placementTarget)}
+                        {/* A host wraps after a dot rather than inside a name. */}
+                        {hostOf(node.placementTarget)
+                          .split(".")
+                          .map((part, i) => (
+                            <Fragment key={i}>
+                              {i > 0 && (
+                                <>
+                                  .<wbr />
+                                </>
+                              )}
+                              {part}
+                            </Fragment>
+                          ))}
                       </bdi>
                     ) : (
                       t("nodes.notPlaced")
