@@ -53,7 +53,7 @@ export function ZFSItemSettings({
   const [menuAt, setMenuAt] = useState<HTMLElement | null>(null);
   const [connection, setConnection] = useState(false);
   const addRef = useRef<HTMLButtonElement>(null);
-  const { debouncedSave } = useDebouncedSave();
+  const { debouncedSave, cancel } = useDebouncedSave();
 
   useEffect(() => {
     listContainers()
@@ -221,7 +221,12 @@ export function ZFSItemSettings({
             <SelectField
               value={item.hookContainer}
               label={t("zfs.hookContainer")}
-              onChange={(name) => void save({ hookContainer: name, preSnapshot: pre, postSnapshot: post })}
+              onChange={(name) => {
+                // This save carries the commands as typed, and a pending one
+                // would write the old container back.
+                cancel();
+                void save({ hookContainer: name, preSnapshot: pre, postSnapshot: post });
+              }}
               disabled={busy}
               className="w-80 max-w-full rounded-control bg-stone-surface2 px-3 py-1.5 text-sm text-stone-text glim-field-focus"
               options={[
