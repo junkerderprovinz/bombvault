@@ -1681,6 +1681,7 @@ const sr: Partial<Translations> = {
   "common.networkError": "Грешка мреже",
   "common.backupFailed": "Резервно копирање није успело",
   "common.restoreFailed": "Враћање није успело",
+  "common.timedOut": "Није завршено на време",
   "common.compareFailed": "Поређење није успело",
   "common.loadBackupsFailed": "Учитавање резервних копија није успело",
   "common.deleteBackupsFailed": "Брисање резервних копија није успело",

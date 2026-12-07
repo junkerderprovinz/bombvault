@@ -891,6 +891,7 @@ const pt: Partial<Translations> = {
   "common.networkError": "Erro de rede",
   "common.backupFailed": "Falha no backup",
   "common.restoreFailed": "Falha no restauro",
+  "common.timedOut": "Não terminou a tempo",
   "common.compareFailed": "Falha na comparação",
   "common.loadBackupsFailed": "Falha ao carregar os backups",
   "common.deleteBackupsFailed": "Falha ao eliminar os backups",

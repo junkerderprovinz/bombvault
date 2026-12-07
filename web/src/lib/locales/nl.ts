@@ -891,6 +891,7 @@ const nl: Partial<Translations> = {
   "common.networkError": "Netwerkfout",
   "common.backupFailed": "Back-up mislukt",
   "common.restoreFailed": "Herstel mislukt",
+  "common.timedOut": "Niet op tijd klaar",
   "common.compareFailed": "Vergelijking mislukt",
   "common.loadBackupsFailed": "Kon de back-ups niet laden",
   "common.deleteBackupsFailed": "Kon de back-ups niet verwijderen",

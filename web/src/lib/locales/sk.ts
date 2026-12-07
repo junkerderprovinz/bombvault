@@ -1686,6 +1686,7 @@ const sk: Partial<Translations> = {
   "common.networkError": "Chyba siete",
   "common.backupFailed": "Zálohovanie zlyhalo",
   "common.restoreFailed": "Obnovenie zlyhalo",
+  "common.timedOut": "Nedokončené včas",
   "common.compareFailed": "Porovnanie zlyhalo",
   "common.loadBackupsFailed": "Zálohy sa nepodarilo načítať",
   "common.deleteBackupsFailed": "Zálohy sa nepodarilo odstrániť",

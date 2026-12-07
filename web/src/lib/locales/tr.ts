@@ -894,6 +894,7 @@ const tr: Partial<Translations> = {
   "common.networkError": "Ağ hatası",
   "common.backupFailed": "Yedekleme başarısız",
   "common.restoreFailed": "Geri yükleme başarısız",
+  "common.timedOut": "Zamanında tamamlanmadı",
   "common.compareFailed": "Karşılaştırma başarısız",
   "common.loadBackupsFailed": "Yedekler yüklenemedi",
   "common.deleteBackupsFailed": "Yedekler silinemedi",

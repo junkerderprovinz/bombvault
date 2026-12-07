@@ -894,6 +894,7 @@ const el: Partial<Translations> = {
   "common.networkError": "Σφάλμα δικτύου",
   "common.backupFailed": "Το αντίγραφο ασφαλείας απέτυχε",
   "common.restoreFailed": "Η επαναφορά απέτυχε",
+  "common.timedOut": "Δεν ολοκληρώθηκε εγκαίρως",
   "common.compareFailed": "Η σύγκριση απέτυχε",
   "common.loadBackupsFailed": "Αποτυχία φόρτωσης αντιγράφων",
   "common.deleteBackupsFailed": "Αποτυχία διαγραφής αντιγράφων",

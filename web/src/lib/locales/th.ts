@@ -894,6 +894,7 @@ const th: Partial<Translations> = {
   "common.networkError": "ข้อผิดพลาดของเครือข่าย",
   "common.backupFailed": "การสำรองข้อมูลล้มเหลว",
   "common.restoreFailed": "การกู้คืนล้มเหลว",
+  "common.timedOut": "ไม่เสร็จภายในเวลาที่กำหนด",
   "common.compareFailed": "การเปรียบเทียบล้มเหลว",
   "common.loadBackupsFailed": "โหลดข้อมูลสำรองไม่สำเร็จ",
   "common.deleteBackupsFailed": "ลบข้อมูลสำรองไม่สำเร็จ",

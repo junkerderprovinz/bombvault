@@ -1686,6 +1686,7 @@ const eu: Partial<Translations> = {
   "common.networkError": "Sareko errorea",
   "common.backupFailed": "Babeskopiak huts egin du",
   "common.restoreFailed": "Berrezarpenak huts egin du",
+  "common.timedOut": "Ez da garaiz amaitu",
   "common.compareFailed": "Alderaketak huts egin du",
   "common.loadBackupsFailed": "Ezin izan dira babeskopiak kargatu",
   "common.deleteBackupsFailed": "Ezin izan dira babeskopiak ezabatu",

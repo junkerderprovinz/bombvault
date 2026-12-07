@@ -326,7 +326,7 @@ export function useBackupWatch({ progressKey, start, matchRun, kind = "backup", 
         if (Date.now() - startedAt > watchTimeoutMs(kindRef.current)) {
           finish({
             phase: "error",
-            message: `Timed out waiting for the ${kindRef.current} to finish`,
+            message: t("common.timedOut"),
           });
           return;
         }
@@ -472,6 +472,6 @@ export async function fireAndWaitRun(opts: {
     } catch {
       // transient, keep polling
     }
-    if (Date.now() > deadline) return { ok: false, error: `Timed out waiting for the ${opts.kind} to finish` };
+    if (Date.now() > deadline) return { ok: false, error: opts.t("common.timedOut") };
   }
 }

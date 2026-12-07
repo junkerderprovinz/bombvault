@@ -892,6 +892,7 @@ const uk: Partial<Translations> = {
   "common.networkError": "Помилка мережі",
   "common.backupFailed": "Резервне копіювання не вдалося",
   "common.restoreFailed": "Відновлення не вдалося",
+  "common.timedOut": "Не завершено вчасно",
   "common.compareFailed": "Порівняння не вдалося",
   "common.loadBackupsFailed": "Не вдалося завантажити резервні копії",
   "common.deleteBackupsFailed": "Не вдалося видалити резервні копії",

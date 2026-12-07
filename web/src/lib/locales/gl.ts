@@ -1686,6 +1686,7 @@ const gl: Partial<Translations> = {
   "common.networkError": "Erro de rede",
   "common.backupFailed": "A copia fallou",
   "common.restoreFailed": "A restauración fallou",
+  "common.timedOut": "Non rematou a tempo",
   "common.compareFailed": "A comparación fallou",
   "common.loadBackupsFailed": "Non se puideron cargar as copias",
   "common.deleteBackupsFailed": "Non se puideron eliminar as copias",

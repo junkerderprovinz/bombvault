@@ -894,6 +894,7 @@ const sv: Partial<Translations> = {
   "common.networkError": "Nätverksfel",
   "common.backupFailed": "Säkerhetskopieringen misslyckades",
   "common.restoreFailed": "Återställningen misslyckades",
+  "common.timedOut": "Inte klart i tid",
   "common.compareFailed": "Jämförelsen misslyckades",
   "common.loadBackupsFailed": "Kunde inte läsa in säkerhetskopiorna",
   "common.deleteBackupsFailed": "Kunde inte ta bort säkerhetskopiorna",

@@ -1686,6 +1686,7 @@ const fa: Partial<Translations> = {
   "common.networkError": "خطای شبکه",
   "common.backupFailed": "پشتیبان‌گیری ناموفق بود",
   "common.restoreFailed": "بازیابی ناموفق بود",
+  "common.timedOut": "به‌موقع تمام نشد",
   "common.compareFailed": "مقایسه ناموفق بود",
   "common.loadBackupsFailed": "بارگذاری پشتیبان‌ها ناموفق بود",
   "common.deleteBackupsFailed": "حذف پشتیبان‌ها ناموفق بود",

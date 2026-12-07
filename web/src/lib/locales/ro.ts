@@ -891,6 +891,7 @@ const ro: Partial<Translations> = {
   "common.networkError": "Eroare de rețea",
   "common.backupFailed": "Copia de rezervă a eșuat",
   "common.restoreFailed": "Restaurarea a eșuat",
+  "common.timedOut": "Nu s-a încheiat la timp",
   "common.compareFailed": "Compararea a eșuat",
   "common.loadBackupsFailed": "Încărcarea copiilor de rezervă a eșuat",
   "common.deleteBackupsFailed": "Ștergerea copiilor de rezervă a eșuat",

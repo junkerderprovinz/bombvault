@@ -1686,6 +1686,7 @@ const ms: Partial<Translations> = {
   "common.networkError": "Ralat rangkaian",
   "common.backupFailed": "Sandaran gagal",
   "common.restoreFailed": "Pemulihan gagal",
+  "common.timedOut": "Tidak selesai dalam masa",
   "common.compareFailed": "Perbandingan gagal",
   "common.loadBackupsFailed": "Gagal memuatkan sandaran",
   "common.deleteBackupsFailed": "Gagal memadam sandaran",

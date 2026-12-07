@@ -892,6 +892,7 @@ const cs: Partial<Translations> = {
   "common.networkError": "Chyba sítě",
   "common.backupFailed": "Zálohování se nezdařilo",
   "common.restoreFailed": "Obnova se nezdařila",
+  "common.timedOut": "Nedokončeno včas",
   "common.compareFailed": "Porovnání se nezdařilo",
   "common.loadBackupsFailed": "Nepodařilo se načíst zálohy",
   "common.deleteBackupsFailed": "Nepodařilo se smazat zálohy",

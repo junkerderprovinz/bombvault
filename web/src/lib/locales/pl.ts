@@ -889,6 +889,7 @@ const pl: Partial<Translations> = {
   "common.networkError": "Błąd sieci",
   "common.backupFailed": "Tworzenie kopii zapasowej nie powiodło się",
   "common.restoreFailed": "Przywracanie nie powiodło się",
+  "common.timedOut": "Nie zakończono na czas",
   "common.compareFailed": "Porównanie nie powiodło się",
   "common.loadBackupsFailed": "Nie udało się załadować kopii zapasowych",
   "common.deleteBackupsFailed": "Nie udało się usunąć kopii zapasowych",

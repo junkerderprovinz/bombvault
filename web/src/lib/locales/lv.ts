@@ -1686,6 +1686,7 @@ const lv: Partial<Translations> = {
   "common.networkError": "Tīkla kļūda",
   "common.backupFailed": "Rezerves kopēšana neizdevās",
   "common.restoreFailed": "Atjaunošana neizdevās",
+  "common.timedOut": "Nav pabeigts laikā",
   "common.compareFailed": "Salīdzināšana neizdevās",
   "common.loadBackupsFailed": "Neizdevās ielādēt rezerves kopijas",
   "common.deleteBackupsFailed": "Neizdevās izdzēst rezerves kopijas",

@@ -894,6 +894,7 @@ const da: Partial<Translations> = {
   "common.networkError": "Netværksfejl",
   "common.backupFailed": "Sikkerhedskopieringen mislykkedes",
   "common.restoreFailed": "Gendannelsen mislykkedes",
+  "common.timedOut": "Ikke færdig i tide",
   "common.compareFailed": "Sammenligningen mislykkedes",
   "common.loadBackupsFailed": "Kunne ikke indlæse sikkerhedskopierne",
   "common.deleteBackupsFailed": "Kunne ikke slette sikkerhedskopierne",

@@ -885,6 +885,7 @@ const ko: Partial<Translations> = {
   "common.networkError": "네트워크 오류",
   "common.backupFailed": "백업하지 못했습니다",
   "common.restoreFailed": "복원하지 못했습니다",
+  "common.timedOut": "제한 시간 안에 끝나지 않았습니다",
   "common.compareFailed": "비교하지 못했습니다",
   "common.loadBackupsFailed": "백업을 불러오지 못했습니다",
   "common.deleteBackupsFailed": "백업을 삭제하지 못했습니다",

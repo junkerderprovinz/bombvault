@@ -894,6 +894,7 @@ const hu: Partial<Translations> = {
   "common.networkError": "Hálózati hiba",
   "common.backupFailed": "A biztonsági mentés sikertelen",
   "common.restoreFailed": "A visszaállítás sikertelen",
+  "common.timedOut": "Nem fejeződött be időben",
   "common.compareFailed": "Az összehasonlítás sikertelen",
   "common.loadBackupsFailed": "A biztonsági mentések betöltése sikertelen",
   "common.deleteBackupsFailed": "A biztonsági mentések törlése sikertelen",

@@ -1681,6 +1681,7 @@ const sl: Partial<Translations> = {
   "common.networkError": "Napaka omrežja",
   "common.backupFailed": "Varnostno kopiranje ni uspelo",
   "common.restoreFailed": "Obnovitev ni uspela",
+  "common.timedOut": "Ni končano pravočasno",
   "common.compareFailed": "Primerjava ni uspela",
   "common.loadBackupsFailed": "Nalaganje varnostnih kopij ni uspelo",
   "common.deleteBackupsFailed": "Brisanje varnostnih kopij ni uspelo",

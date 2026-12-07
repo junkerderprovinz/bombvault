@@ -885,6 +885,7 @@ const ja: Partial<Translations> = {
   "common.networkError": "ネットワークエラー",
   "common.backupFailed": "バックアップに失敗しました",
   "common.restoreFailed": "復元に失敗しました",
+  "common.timedOut": "時間内に完了しませんでした",
   "common.compareFailed": "比較に失敗しました",
   "common.loadBackupsFailed": "バックアップを読み込めませんでした",
   "common.deleteBackupsFailed": "バックアップを削除できませんでした",

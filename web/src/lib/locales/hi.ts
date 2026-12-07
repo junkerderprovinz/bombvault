@@ -1686,6 +1686,7 @@ const hi: Partial<Translations> = {
   "common.networkError": "नेटवर्क त्रुटि",
   "common.backupFailed": "बैकअप विफल रहा",
   "common.restoreFailed": "रीस्टोर विफल रहा",
+  "common.timedOut": "समय पर पूरा नहीं हुआ",
   "common.compareFailed": "तुलना विफल रही",
   "common.loadBackupsFailed": "बैकअप लोड नहीं हो पाए",
   "common.deleteBackupsFailed": "बैकअप हटाए नहीं जा सके",

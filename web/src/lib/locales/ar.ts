@@ -894,6 +894,7 @@ const ar: Partial<Translations> = {
   "common.networkError": "خطأ في الشبكة",
   "common.backupFailed": "فشل النسخ الاحتياطي",
   "common.restoreFailed": "فشلت الاستعادة",
+  "common.timedOut": "لم يكتمل في الوقت المحدد",
   "common.compareFailed": "فشلت المقارنة",
   "common.loadBackupsFailed": "فشل تحميل النسخ الاحتياطية",
   "common.deleteBackupsFailed": "فشل حذف النسخ الاحتياطية",

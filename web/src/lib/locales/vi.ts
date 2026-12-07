@@ -885,6 +885,7 @@ const vi: Partial<Translations> = {
   "common.networkError": "Lỗi mạng",
   "common.backupFailed": "Sao lưu thất bại",
   "common.restoreFailed": "Khôi phục thất bại",
+  "common.timedOut": "Không hoàn tất đúng hạn",
   "common.compareFailed": "So sánh thất bại",
   "common.loadBackupsFailed": "Không tải được các bản sao lưu",
   "common.deleteBackupsFailed": "Không xóa được các bản sao lưu",

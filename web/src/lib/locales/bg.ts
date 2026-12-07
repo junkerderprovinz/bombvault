@@ -1686,6 +1686,7 @@ const bg: Partial<Translations> = {
   "common.networkError": "Мрежова грешка",
   "common.backupFailed": "Архивирането е неуспешно",
   "common.restoreFailed": "Възстановяването е неуспешно",
+  "common.timedOut": "Не завърши навреме",
   "common.compareFailed": "Сравнението е неуспешно",
   "common.loadBackupsFailed": "Архивиранията не можаха да се заредят",
   "common.deleteBackupsFailed": "Архивиранията не можаха да бъдат изтрити",

@@ -1686,6 +1686,7 @@ const is: Partial<Translations> = {
   "common.networkError": "Netvilla",
   "common.backupFailed": "Afritun mistókst",
   "common.restoreFailed": "Endurheimt mistókst",
+  "common.timedOut": "Ekki lokið í tæka tíð",
   "common.compareFailed": "Samanburður mistókst",
   "common.loadBackupsFailed": "Ekki tókst að hlaða afritum",
   "common.deleteBackupsFailed": "Ekki tókst að eyða afritum",

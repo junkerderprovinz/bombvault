@@ -894,6 +894,7 @@ const fi: Partial<Translations> = {
   "common.networkError": "Verkkovirhe",
   "common.backupFailed": "Varmuuskopiointi epäonnistui",
   "common.restoreFailed": "Palautus epäonnistui",
+  "common.timedOut": "Ei valmistunut ajoissa",
   "common.compareFailed": "Vertailu epäonnistui",
   "common.loadBackupsFailed": "Varmuuskopioiden lataus epäonnistui",
   "common.deleteBackupsFailed": "Varmuuskopioiden poisto epäonnistui",

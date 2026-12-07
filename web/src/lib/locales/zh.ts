@@ -885,6 +885,7 @@ const zh: Partial<Translations> = {
   "common.networkError": "网络错误",
   "common.backupFailed": "备份失败",
   "common.restoreFailed": "还原失败",
+  "common.timedOut": "未能按时完成",
   "common.compareFailed": "比较失败",
   "common.loadBackupsFailed": "加载备份失败",
   "common.deleteBackupsFailed": "删除备份失败",

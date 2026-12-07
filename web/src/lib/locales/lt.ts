@@ -1686,6 +1686,7 @@ const lt: Partial<Translations> = {
   "common.networkError": "Tinklo klaida",
   "common.backupFailed": "Atsarginės kopijos kūrimas nepavyko",
   "common.restoreFailed": "Atkūrimas nepavyko",
+  "common.timedOut": "Nebaigta laiku",
   "common.compareFailed": "Palyginimas nepavyko",
   "common.loadBackupsFailed": "Nepavyko įkelti atsarginių kopijų",
   "common.deleteBackupsFailed": "Nepavyko ištrinti atsarginių kopijų",

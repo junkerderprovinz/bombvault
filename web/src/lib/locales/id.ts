@@ -1686,6 +1686,7 @@ const id: Partial<Translations> = {
   "common.networkError": "Kesalahan jaringan",
   "common.backupFailed": "Pencadangan gagal",
   "common.restoreFailed": "Pemulihan gagal",
+  "common.timedOut": "Tidak selesai tepat waktu",
   "common.compareFailed": "Perbandingan gagal",
   "common.loadBackupsFailed": "Cadangan gagal dimuat",
   "common.deleteBackupsFailed": "Cadangan gagal dihapus",

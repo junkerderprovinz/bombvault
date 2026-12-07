@@ -1686,6 +1686,7 @@ const et: Partial<Translations> = {
   "common.networkError": "Võrguviga",
   "common.backupFailed": "Varundus ebaõnnestus",
   "common.restoreFailed": "Taastamine ebaõnnestus",
+  "common.timedOut": "Ei saanud õigeks ajaks valmis",
   "common.compareFailed": "Võrdlus ebaõnnestus",
   "common.loadBackupsFailed": "Varunduste laadimine ebaõnnestus",
   "common.deleteBackupsFailed": "Varunduste kustutamine ebaõnnestus",

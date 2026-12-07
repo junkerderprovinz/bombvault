@@ -894,6 +894,7 @@ const he: Partial<Translations> = {
   "common.networkError": "שגיאת רשת",
   "common.backupFailed": "הגיבוי נכשל",
   "common.restoreFailed": "השחזור נכשל",
+  "common.timedOut": "לא הסתיים בזמן",
   "common.compareFailed": "ההשוואה נכשלה",
   "common.loadBackupsFailed": "טעינת הגיבויים נכשלה",
   "common.deleteBackupsFailed": "מחיקת הגיבויים נכשלה",

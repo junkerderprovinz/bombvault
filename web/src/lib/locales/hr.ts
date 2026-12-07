@@ -1686,6 +1686,7 @@ const hr: Partial<Translations> = {
   "common.networkError": "Mrežna greška",
   "common.backupFailed": "Izrada sigurnosne kopije nije uspjela",
   "common.restoreFailed": "Vraćanje nije uspjelo",
+  "common.timedOut": "Nije završeno na vrijeme",
   "common.compareFailed": "Usporedba nije uspjela",
   "common.loadBackupsFailed": "Sigurnosne kopije se nisu mogle učitati",
   "common.deleteBackupsFailed": "Sigurnosne kopije se nisu mogle izbrisati",

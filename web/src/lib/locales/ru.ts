@@ -889,6 +889,7 @@ const ru: Partial<Translations> = {
   "common.networkError": "Ошибка сети",
   "common.backupFailed": "Резервное копирование не удалось",
   "common.restoreFailed": "Восстановление не удалось",
+  "common.timedOut": "Не завершено вовремя",
   "common.compareFailed": "Сравнение не удалось",
   "common.loadBackupsFailed": "Не удалось загрузить резервные копии",
   "common.deleteBackupsFailed": "Не удалось удалить резервные копии",

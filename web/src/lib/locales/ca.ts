@@ -1686,6 +1686,7 @@ const ca: Partial<Translations> = {
   "common.networkError": "Error de xarxa",
   "common.backupFailed": "La còpia ha fallat",
   "common.restoreFailed": "La restauració ha fallat",
+  "common.timedOut": "No ha acabat a temps",
   "common.compareFailed": "La comparació ha fallat",
   "common.loadBackupsFailed": "No s'han pogut carregar les còpies",
   "common.deleteBackupsFailed": "No s'han pogut eliminar les còpies",
