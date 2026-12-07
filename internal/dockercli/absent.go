@@ -10,10 +10,10 @@ import (
 )
 
 // ErrNoDocker is what every call on Absent returns.
-var ErrNoDocker = errors.New("there is no Docker on this computer")
+var ErrNoDocker = errors.New("no Docker is connected to BombVault")
 
-// Absent is the Docker of a node that runs straight on a computer: there is
-// none, and every call says so.
+// Absent is the Docker of a node that runs straight on a computer, or of a
+// container without the Docker socket: there is none, and every call says so.
 type Absent struct{}
 
 var _ Docker = Absent{}
