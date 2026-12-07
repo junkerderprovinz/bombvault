@@ -52,7 +52,7 @@ class Pairing(
 
     // The instances asked on this connection whether the group moved into a fortress.
     private val askedMoved = ConcurrentHashMap.newKeySet<String>()
-    private var relay: Relay? = null
+    @Volatile private var relay: Relay? = null
 
     // A page asks for its bundles in parallel, each in parts; the relay takes
     // a few dozen calls of one member at a time.
@@ -197,11 +197,11 @@ class Pairing(
     }
 
     /**
-     * The relay id of [member]: the one its hello came from, or else the one
-     * the key pinned for it makes, since an instance signs with that key.
+     * The relay id of [member]: the one the key pinned for it makes. Whoever
+     * holds the words can name any member in a hello, but only the instance
+     * with that key signs from this id.
      */
-    private fun relayId(member: String): String? =
-        relayIds[member] ?: servers.memberKey(member)?.let(MemberKey::instanceId)
+    private fun relayId(member: String): String? = servers.memberKey(member)?.let(MemberKey::instanceId)
 
     /** Notes whether [reply] of [member] says that this phone waits to be let in there. */
     private fun note(member: String, reply: Reply) {
@@ -301,7 +301,7 @@ class Pairing(
      * person sees the new key and decides.
      */
     private suspend fun memberKey(r: Relay, member: String, target: String): ByteArray? =
-        servers.memberKey(member) ?: fetchKey(r, member, target)?.also { servers.pinMemberKey(member, it) }
+        servers.memberKey(member) ?: fetchKey(r, member, target)?.takeIf { r === relay }?.also { servers.pinMemberKey(member, it) }
 
     /** Whether group member [member] answers on the relay. */
     suspend fun reaches(member: String): Boolean {
@@ -387,6 +387,8 @@ class Pairing(
                     asked.remove(s.id)
                     return@launch
                 }
+                // A phone that left the group meanwhile takes no answer of it.
+                if (r !== relay) return@launch
                 note(s.id, hello)
                 if (hello.status != 200) {
                     delay(ASK_AGAIN_MS)
@@ -397,14 +399,16 @@ class Pairing(
                 val o = runCatching { JSONObject(String(hello.body)) }.getOrNull()
                 val member = o?.optString("instanceId").orEmpty()
                 if (member.isEmpty()) return@launch
-                relayIds[member] = s.id
                 // The key is pinned on first contact, before anybody could
-                // take the member's place for a page.
-                runCatching { memberKey(r, member, s.id) }
+                // take the member's place.
+                if (runCatching { memberKey(r, member, s.id) }.getOrNull() == null) asked.remove(s.id)
+                if (r !== relay || relayId(member) != s.id) return@launch
+                relayIds[member] = s.id
                 val url = o?.optString("directUrl").orEmpty()
                 servers.adopt(member, s.name, if (url.isEmpty()) "" else url.trimEnd('/') + "/", nowSeconds())
                 onChange()
                 follow(r, member, s.id)
+                readRoster(r)
             }
         }
         readRoster(r)
@@ -418,8 +422,7 @@ class Pairing(
      */
     private fun follow(r: Relay, member: String, target: String) {
         if (!prefs.contains(SECRET) || !askedMoved.add(target)) return
-        val pinned = servers.memberKey(member) ?: return
-        if (MemberKey.instanceId(pinned) != target) return
+        if (relayId(member) != target) return
         scope.launch {
             val reply = runCatching { r.call(target, "GET", Moved.PATH) }.getOrNull() ?: return@launch
             if (reply.status != 200 || r !== relay) return@launch
@@ -436,10 +439,12 @@ class Pairing(
      * per connection, so the list also holds instances the phone does not
      * meet there, such as one that was shut down when the phone joined. An
      * instance that keeps the phone waiting is passed over for the next one.
+     * The roster names every member's address, so it is read only from an
+     * instance that signs with the key pinned for it.
      */
     private fun readRoster(r: Relay) {
         if (rosterRead) return
-        val instances = r.siblings
+        val instances = r.siblings.filter { s -> relayIds.any { (member, id) -> id == s.id && relayId(member) == id } }
         if (instances.isEmpty()) return
         rosterRead = true
         scope.launch {
@@ -451,6 +456,7 @@ class Pairing(
                 } catch (_: Exception) {
                     continue
                 }
+                if (r !== relay) return@launch
                 val now = nowSeconds()
                 for (e in entries) {
                     // One left behind is out of reach, so reading the roster does not count as seeing it.
