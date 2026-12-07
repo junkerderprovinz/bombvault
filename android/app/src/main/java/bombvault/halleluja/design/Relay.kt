@@ -1,6 +1,7 @@
 package bombvault.halleluja.design
 
-import android.util.Base64
+import bombvault.halleluja.design.PageWire.b64
+import bombvault.halleluja.design.PageWire.unb64
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -287,11 +288,6 @@ class Relay(
         private fun frame(type: String, data: JSONObject) = JSONObject().put("type", type).put("data", data).toString()
 
         private fun randomHex(bytes: Int) = ByteArray(bytes).also(random::nextBytes).joinToString("") { "%02x".format(it) }
-
-        // Go encodes a []byte field as padded standard base64.
-        private fun b64(b: ByteArray) = Base64.encodeToString(b, Base64.NO_WRAP)
-
-        private fun unb64(s: String): ByteArray = if (s.isEmpty()) ByteArray(0) else Base64.decode(s, Base64.DEFAULT)
 
         fun seal(key: ByteArray, aad: String, plain: ByteArray): ByteArray {
             val nonce = ByteArray(12).also(random::nextBytes)
