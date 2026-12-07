@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -279,5 +280,46 @@ func TestAFileNamedLikeTheAnswerDoesNotStopABackup(t *testing.T) {
 	}
 	if stopped {
 		t.Fatal("a line about a file stopped the run")
+	}
+}
+
+// perFileErrors is the stderr of a restore that cannot set the owner of any
+// file it writes, n lines of it.
+func perFileErrors(n int) []byte {
+	var b bytes.Buffer
+	for i := range n {
+		fmt.Fprintf(&b, "ignoring error for /mnt/user/appdata/app/file%07d: lchown: operation not permitted\n", i)
+	}
+	return b.Bytes()
+}
+
+func TestAStderrFullOfPerFileErrorsDoesNotHoldResticUp(t *testing.T) {
+	w := stderrWatch{stop: func() error { return nil }}
+	out := perFileErrors(250_000)
+	start := time.Now()
+	for chunk := range slices.Chunk(out, 32<<10) {
+		if _, err := w.Write(chunk); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if took := time.Since(start); took > 5*time.Second {
+		t.Fatalf("taking %d MB of stderr took %s", len(out)>>20, took)
+	}
+	if kept := len(w.String()); kept > 2*subprocessStderrCap+1 {
+		t.Fatalf("%d bytes of stderr kept, want at most both ends", kept)
+	}
+}
+
+func TestTheBucketAnswerIsSeenWhenItArrivesInPieces(t *testing.T) {
+	stopped := false
+	w := stderrWatch{stop: func() error { stopped = true; return nil }}
+	line := []byte(bucketMissingLine + "\n")
+	for _, part := range [][]byte{perFileErrors(3), line[:20], line[20:]} {
+		if _, err := w.Write(part); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if !stopped || !w.bucketMissing {
+		t.Fatal("the missing bucket went unnoticed")
 	}
 }

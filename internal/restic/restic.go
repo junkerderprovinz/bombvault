@@ -2085,20 +2085,51 @@ var bucketMissingRe = regexp.MustCompile(`(?i)returned error, retrying[^\n]*the 
 // does a server that is down, and no wait brings a bucket back. Anything else
 // stays with restic's retries, since a server can come back. The buffer is a
 // field, as an embedded one would hand io.Copy its ReadFrom and pass Write by.
+//
+// Each line is matched once, as it is completed, and only both ends of the
+// output are kept: a restore that cannot set the owner of any file writes a
+// line per file, and restic waits on a full pipe for as long as this takes.
 type stderrWatch struct {
-	buf           bytes.Buffer
+	buf           headTailBuffer
+	line          []byte
 	stop          func() error
 	bucketMissing bool
 }
 
 func (w *stderrWatch) Write(p []byte) (int, error) {
-	n, err := w.buf.Write(p)
-	if !w.bucketMissing && w.stop != nil && bucketMissingRe.Match(w.buf.Bytes()) {
-		w.bucketMissing = true
-		_ = w.stop()
+	if w.buf.max == 0 {
+		w.buf.max = subprocessStderrCap
 	}
+	n, err := w.buf.Write(p)
+	if w.bucketMissing || w.stop == nil {
+		return n, err
+	}
+	w.line = append(w.line, p...)
+	for {
+		end := bytes.IndexByte(w.line, '\n')
+		if end < 0 {
+			break
+		}
+		if bucketMissingRe.Match(w.line[:end]) {
+			w.bucketMissing = true
+			_ = w.stop()
+			w.line = nil
+			return n, err
+		}
+		w.line = w.line[end+1:]
+	}
+	// A line restic never ends is no retry line, and holding all of it would
+	// bring the rescans back.
+	if len(w.line) > maxStderrLine {
+		w.line = w.line[len(w.line)-maxStderrLine:]
+	}
+	// A fresh copy, so the lines already matched do not stay behind it.
+	w.line = slices.Clone(w.line)
 	return n, err
 }
+
+// maxStderrLine is the longest unfinished stderr line kept for the match.
+const maxStderrLine = 64 << 10
 
 func (w *stderrWatch) String() string { return w.buf.String() }
 
