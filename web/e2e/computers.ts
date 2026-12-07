@@ -1,16 +1,12 @@
 // Two computers next to the server nodes of nodes.ts: a Windows laptop that
 // waits on battery and a Linux desktop that is up to date, each with the
 // folders of its owner's profile. A computer added from the window joins with
-// the phrase as nodes.ts stages it. The tray window of the laptop is staged
-// here as well, from the built desk.html with its service answered.
-import { existsSync, readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
+// the phrase as nodes.ts stages it.
 import type { Page, Route } from "@playwright/test";
 
-import { addStagedNodes, PHRASE } from "./nodes";
+import { addStagedNodes } from "./nodes";
 
 const NOW = Math.floor(Date.now() / 1000);
-const MIN = 60;
 const HOUR = 3600;
 const DAY = 86400;
 const iso = (at: number) => new Date(at * 1000).toISOString();
@@ -143,137 +139,6 @@ export async function stageComputers(page: Page, laptop: Partial<typeof LAPTOP> 
       }
       if (path === "/api/containers") return json(route, { ok: true, containers: [] });
       return json(route, { ok: false, error: "not found" }, 404);
-    },
-  );
-  return calls;
-}
-
-
-/** How the staged laptop runs: before its first start, on its own, joined
- *  to tower, or joined and planned by tower. */
-export type DeskMode = "first" | "alone" | "member" | "planned";
-
-/** What holds the laptop's backup back, if anything. */
-export type DeskSituation = "battery" | "ok" | "paused";
-
-/** What the staged service received from the tray. */
-export interface DeskCalls {
-  joined: string[];
-  alone: unknown[];
-  opened: number;
-  paused: string[];
-  restored: { path: string; body: unknown }[];
-}
-
-const DESK_DIST = fileURLToPath(new URL("../dist-desk/", import.meta.url));
-const DESK_FOLDERS = SETS[LAPTOP.id].map((s, i) => ({ id: s.id, name: s.name, path: `C:\\${s.path.slice(2).replaceAll("/", "\\")}`, lastBackup: NOW - 26 * HOUR - i * 40 }));
-
-const DESK_FILES = [
-  "Steuer/2025/Belege.pdf",
-  "Steuer/2025/Erklaerung.pdf",
-  "Vertraege/Mietvertrag.pdf",
-  "Bewerbung/Lebenslauf.docx",
-  "Haushaltsbuch.xlsx",
-].flatMap((rel) => {
-  const parts = rel.split("/");
-  const dirs = parts.slice(0, -1).map((_, i) => ({ path: `/C/Users/anna/Documents/${parts.slice(0, i + 1).join("/")}`, type: "dir", size: 0 }));
-  return [...dirs, { path: `/C/Users/anna/Documents/${rel}`, type: "file", size: 84_211 }];
-});
-
-const DESK_SETUP = {
-  folders: [
-    ...DESK_FOLDERS.map((f) => ({ name: f.name, path: f.path, picked: true })),
-    { name: "Music", path: "C:\\Users\\anna\\Music", picked: false },
-  ],
-  targets: [
-    { id: "disk-e", kind: "disk", name: "Backup disk (E:)", detail: "E:\\" },
-    { id: "share-nas", kind: "share", name: "NAS", detail: "\\\\nas\\backup" },
-  ],
-  time: "12:30",
-};
-
-/**
- * stageDesk serves the built tray window at /desk.html and answers the node
- * service behind it for the laptop. It starts in the mode and situation
- * given; the first start moves the laptop on to alone or member.
- */
-export async function stageDesk(page: Page, mode: DeskMode, situation: DeskSituation = "battery"): Promise<DeskCalls> {
-  const calls: DeskCalls = { joined: [], alone: [], opened: 0, paused: [], restored: [] };
-  let how: DeskMode = mode;
-  let now: DeskSituation = situation;
-
-  const state = () => {
-    const base = { computer: { name: LAPTOP.name, os: LAPTOP.os }, nextAt: NOW + 5 * HOUR, folders: DESK_FOLDERS };
-    if (how === "first") return { ...base, nextAt: 0, folders: [] };
-    const running = {
-      ...base,
-      mode: how === "alone" ? "alone" : "member",
-      lastBackup: { at: NOW - 26 * HOUR, ok: true },
-      ...(how === "alone" ? { target: { name: "Backup disk (E:)", online: true } } : { home: { name: "tower", online: true, plans: how === "planned" } }),
-    };
-    if (now === "battery") return { ...running, waiting: "battery", nextAt: NOW - 20 * MIN };
-    if (now === "paused") return { ...running, waiting: "paused", pausedUntil: 0 };
-    return { ...running, lastBackup: { at: NOW - 2 * HOUR, ok: true } };
-  };
-
-  // The tray's own build: the page, its script and style, its locales and fonts.
-  await page.route(
-    (url) => url.pathname === "/desk.html" || (url.pathname.startsWith("/assets/") && existsSync(DESK_DIST + url.pathname.slice(1))),
-    (route) => {
-      const file = new URL(route.request().url()).pathname.slice(1);
-      const type = file.endsWith(".js") ? "text/javascript" : file.endsWith(".css") ? "text/css" : file.endsWith(".woff2") ? "font/woff2" : "text/html";
-      return route.fulfill({ status: 200, contentType: type, body: readFileSync(DESK_DIST + file) });
-    },
-  );
-  await page.route(
-    (url) => url.pathname.startsWith("/api/desk/"),
-    (route) => {
-      const what = new URL(route.request().url()).pathname.slice("/api/desk/".length);
-      if (what === "setup") return json(route, DESK_SETUP);
-      if (what === "join") {
-        const phrase = (route.request().postDataJSON() as { phrase: string }).phrase;
-        calls.joined.push(phrase);
-        if (phrase !== PHRASE) return json(route, { ok: false, reason: "checksum" });
-        how = "member";
-        return json(route, { ok: true, state: state() });
-      }
-      if (what === "alone") {
-        calls.alone.push(route.request().postDataJSON());
-        how = "alone";
-        now = "ok";
-        return json(route, { ok: true, state: state() });
-      }
-      if (what === "open") {
-        calls.opened++;
-        return json(route, { ok: true });
-      }
-      if (what === "pause") {
-        const pause = (route.request().postDataJSON() as { pause: string }).pause;
-        calls.paused.push(pause);
-        now = pause === "off" ? "battery" : "paused";
-        return json(route, { ok: true, state: state() });
-      }
-      return json(route, state());
-    },
-  );
-  await page.route(
-    (url) => /^\/api\/files\/sets\/[^/]+\/(snapshots|files|restore|restore-files)$/.test(url.pathname),
-    (route) => {
-      const path = new URL(route.request().url()).pathname;
-      if (route.request().method() === "POST") {
-        calls.restored.push({ path, body: route.request().postDataJSON() });
-        return json(route, { ok: true, started: true, target: "" });
-      }
-      if (path.endsWith("/snapshots")) return json(route, { ok: true, snapshots: SNAPSHOTS(LAPTOP.name) });
-      return json(route, { ok: true, files: DESK_FILES, root: "/C/Users/anna/Documents" });
-    },
-  );
-  await page.route(
-    (url) => url.pathname === "/api/browse",
-    (route) => {
-      const at = new URL(route.request().url()).searchParams.get("path") ?? "";
-      const { root, dirs } = ROOTS[LAPTOP.id];
-      return json(route, { ok: true, root, path: at, dirs: (dirs[at] ?? []).map((name) => ({ name, path: at ? `${at}/${name}` : name })), status: "ok", truncated: false });
     },
   );
   return calls;

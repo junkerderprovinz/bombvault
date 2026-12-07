@@ -2,11 +2,12 @@ import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { Sidebar } from "../components/Sidebar";
 import { BottomNav } from "../components/mobile/BottomNav";
 import { useEffect, useRef, useState, useCallback } from "react";
-import { getSettings, getAuth, getHealth, type Settings } from "../lib/api";
+import { getSettings, getAuth, getHealth, getDesktopStart, type Settings } from "../lib/api";
 import { useIsDesktop } from "../lib/useMediaQuery";
 import { serverOnly, useDesktopApp } from "../lib/usePlatform";
 import { SignInReauthWindow } from "@glimstone/react/SignInReauthWindow";
 import { LoginPage } from "../pages/Login";
+import { FirstStart } from "../pages/FirstStart";
 import { useT } from "../lib/i18n";
 import { reauthClient } from "../lib/signInKit";
 import { reauthText } from "../lib/signInWords";
@@ -260,6 +261,22 @@ export function Layout() {
     };
   }, [authGate]);
 
+  // The desktop app's first start stands before the app as the sign-in does,
+  // until it is set up or skipped. Without an answer the app opens.
+  const [started, setStarted] = useState<boolean | null>(null);
+  useEffect(() => {
+    if (!desktopApp || authGate !== "pass") return;
+    let alive = true;
+    getDesktopStart().then(
+      (res) => alive && setStarted(res.done),
+      () => alive && setStarted(true),
+    );
+    return () => {
+      alive = false;
+    };
+  }, [desktopApp, authGate]);
+  const startDone = useCallback(() => setStarted(true), []);
+
   // Render nothing until the auth probe answers, so app content never flashes.
   if (authGate === "loading") {
     return null;
@@ -271,6 +288,9 @@ export function Layout() {
   if (authGate === "blocked") {
     return <LoginPage onLogin={checkAuth} />;
   }
+
+  if (desktopApp && started === null) return null;
+  if (desktopApp && !started) return <FirstStart onDone={startDone} />;
 
   const page = (
     <InstanceNameContext.Provider value={settings?.instanceName ?? ""}>

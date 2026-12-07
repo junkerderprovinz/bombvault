@@ -1,11 +1,11 @@
 // Every instance joins with the twelve words of the server it joins, never a
 // key or a code: the Add node window shows them only to someone who signed in
 // with a password, a fortress shows its own, and the words as the window
-// lists them go into the tray of a computer just as they are.
+// lists them go into the first start of a computer just as they are.
 import { expect, test, type Page } from "@playwright/test";
 
 import { GROUP, stageDemo, words } from "./demo";
-import { stageDesk } from "./computers";
+import { stageDesktop } from "./desktop";
 import { PHRASE, stageNodes } from "./nodes";
 
 const t = words("en");
@@ -54,18 +54,19 @@ test("a fortress hands out its own words", async ({ page }) => {
   expect(calls.shown).toEqual(["computer"]);
 });
 
-test("the words as the window lists them go into the tray as they are", async ({ page }) => {
+test("the words as the window lists them go into a computer's first start as they are", async ({ page }) => {
   await tower(page);
-  const desk = await stageDesk(page, "first");
   const box = await phraseStep(page, "nodes.kindComputer");
   await box.getByRole("button", { name: t("pairing.show") }).click();
   const listed = await box.getByRole("list", { name: t("pairing.wordsLabel") }).innerText();
 
-  await page.goto("/desk.html");
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+  const laptop = await stageDesktop(page, "first");
+  await page.goto("/");
   await page.getByRole("button", { name: new RegExp(`^${t("desk.join")}`) }).click();
   await page.getByLabel(t("desk.joinLabel")).fill(listed);
   await expect(page.getByText(t("pairing.wordCount").replace("{n}", "12"))).toBeVisible();
   await page.getByRole("button", { name: t("pairing.join") }).click();
   await expect(page.getByRole("heading", { name: t("desk.connectedTo").replace("{home}", "tower") })).toBeVisible();
-  expect(desk.joined).toEqual([PHRASE]);
+  expect(laptop.joined).toEqual([PHRASE]);
 });

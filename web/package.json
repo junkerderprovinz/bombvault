@@ -5,9 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && tsc -p tsconfig.harness.json && vite build && vite build --config vite.desk.config.ts",
+    "build": "tsc --noEmit && tsc -p tsconfig.harness.json && vite build",
     "build:launcher": "vite build --config vite.launcher.config.ts",
-    "build:desk": "vite build --config vite.desk.config.ts",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.harness.json",
     "preview": "vite preview",
     "lint": "eslint src e2e playwright.config.ts",
