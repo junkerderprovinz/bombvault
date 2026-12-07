@@ -33,3 +33,16 @@ it("does not start a restore it could not tell apart from earlier ones", async (
   expect(restoreStack).not.toHaveBeenCalled();
   expect(result.current.started).toBe(false);
 });
+
+it("does not start a restore when the server cannot list the earlier runs", async () => {
+  listRuns.mockResolvedValue({ ok: false, error: "locked" } as Awaited<ReturnType<typeof api.listRuns>>);
+  restoreStack.mockResolvedValue({ ok: true });
+  const { result } = renderHook(() => useStackRestore("media", ["db", "app"]));
+  let res: Awaited<ReturnType<typeof result.current.start>> | undefined;
+  await act(async () => {
+    res = await result.current.start({ source: "local", startInOrder: true });
+  });
+  expect(res).toEqual({ ok: false, error: "locked" });
+  expect(restoreStack).not.toHaveBeenCalled();
+  expect(result.current.started).toBe(false);
+});
