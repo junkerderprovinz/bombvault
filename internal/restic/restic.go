@@ -1812,11 +1812,26 @@ func (b *headTailBuffer) Write(p []byte) (int, error) {
 	return n, nil
 }
 
-func (b *headTailBuffer) String() string {
+func (b *headTailBuffer) String() string { return b.join("") }
+
+func (b *headTailBuffer) full() bool { return len(b.head) == b.max }
+
+// join puts middle where content was dropped. The partial lines on both sides
+// of the cut go as well, since half a line reads as an error of its own.
+func (b *headTailBuffer) join(middle string) string {
 	if len(b.head)+len(b.tail) == b.written {
 		return string(b.head) + string(b.tail)
 	}
-	return string(b.head) + "\n" + string(b.tail)
+	head, tail := string(b.head), string(b.tail)
+	if i := strings.LastIndexByte(head, '\n'); i >= 0 {
+		head = head[:i+1]
+	} else {
+		head += "\n"
+	}
+	if i := strings.IndexByte(tail, '\n'); i >= 0 {
+		tail = tail[i+1:]
+	}
+	return head + middle + tail
 }
 
 // streamLines is scanLines without the accumulating buffer: it runs cmd with
@@ -2089,19 +2104,25 @@ var bucketMissingRe = regexp.MustCompile(`(?i)returned error, retrying[^\n]*the 
 // Each line is matched once, as it is completed, and only both ends of the
 // output are kept: a restore that cannot set the owner of any file writes a
 // line per file, and restic waits on a full pipe for as long as this takes.
+// From the dropped middle it keeps the first lines that are not such an
+// ownership error, so a real one there still fails the restore.
 type stderrWatch struct {
 	buf           headTailBuffer
 	line          []byte
+	middle        []string
 	stop          func() error
 	bucketMissing bool
 }
+
+// maxMiddleLines bounds the lines kept from the dropped middle of stderr.
+const maxMiddleLines = 20
 
 func (w *stderrWatch) Write(p []byte) (int, error) {
 	if w.buf.max == 0 {
 		w.buf.max = subprocessStderrCap
 	}
 	n, err := w.buf.Write(p)
-	if w.bucketMissing || w.stop == nil {
+	if w.bucketMissing {
 		return n, err
 	}
 	w.line = append(w.line, p...)
@@ -2110,11 +2131,14 @@ func (w *stderrWatch) Write(p []byte) (int, error) {
 		if end < 0 {
 			break
 		}
-		if bucketMissingRe.Match(w.line[:end]) {
+		if w.stop != nil && bucketMissingRe.Match(w.line[:end]) {
 			w.bucketMissing = true
 			_ = w.stop()
 			w.line = nil
 			return n, err
+		}
+		if w.buf.full() {
+			w.keepFromMiddle(w.line[:end])
 		}
 		w.line = w.line[end+1:]
 	}
@@ -2131,7 +2155,26 @@ func (w *stderrWatch) Write(p []byte) (int, error) {
 // maxStderrLine is the longest unfinished stderr line kept for the match.
 const maxStderrLine = 64 << 10
 
-func (w *stderrWatch) String() string { return w.buf.String() }
+func (w *stderrWatch) keepFromMiddle(raw []byte) {
+	if len(w.middle) == maxMiddleLines {
+		return
+	}
+	line := strings.TrimSpace(string(raw))
+	if line == "" || errorCountRe.MatchString(line) {
+		return
+	}
+	if cause, ok := itemErrorCause(line); ok && isPermCause(cause) {
+		return
+	}
+	w.middle = append(w.middle, line)
+}
+
+func (w *stderrWatch) String() string {
+	if len(w.middle) == 0 {
+		return w.buf.String()
+	}
+	return w.buf.join(strings.Join(w.middle, "\n") + "\n")
+}
 
 // snapshotsLoadErr is the failure restic snapshots reports while exiting 0: it
 // writes "could not load snapshots" to stderr and an empty list to stdout, which

@@ -323,3 +323,39 @@ func TestTheBucketAnswerIsSeenWhenItArrivesInPieces(t *testing.T) {
 		t.Fatal("the missing bucket went unnoticed")
 	}
 }
+
+// jsonPermErrors is the --json stderr of a restore that cannot set the owner
+// of n files, with a long path, as restic writes it to /mnt/user.
+func jsonPermErrors(from, n int) string {
+	var b strings.Builder
+	for i := from; i < from+n; i++ {
+		fmt.Fprintf(&b, `{"message_type":"error","error":{"message":"Lchown: lchown /host/user/restore/appdata/app/data/file%07d.bin: operation not permitted"},"during":"restore","item":"/appdata/app/data/file%07d.bin"}`+"\n", i, i)
+	}
+	return b.String()
+}
+
+func restoreThroughWatch(t *testing.T, stderr string) error {
+	t.Helper()
+	w := stderrWatch{stop: func() error { return nil }}
+	for chunk := range slices.Chunk([]byte(stderr), 4<<10) {
+		if _, err := w.Write(chunk); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return stderrError([]string{"-r", "/repo", "restore", "--target", "/t", "--", "abc:/p"}, w.String())
+}
+
+func TestAnOwnershipOnlyRestoreTooLongToKeepStaysMetadataOnly(t *testing.T) {
+	err := restoreThroughWatch(t, jsonPermErrors(0, 20200)+"Fatal: There were 20200 errors\n")
+	if !errors.Is(err, ErrRestoreMetadataOnly) {
+		t.Fatalf("a restore with only ownership errors failed: %v", err)
+	}
+}
+
+func TestARealErrorAmongDroppedOwnershipLinesFailsTheRestore(t *testing.T) {
+	noSpace := `{"message_type":"error","error":{"message":"open /host/user/restore/big.bin: no space left on device"},"during":"restore","item":"/big.bin"}` + "\n"
+	err := restoreThroughWatch(t, jsonPermErrors(0, 10000)+noSpace+jsonPermErrors(10000, 10200)+"Fatal: There were 20201 errors\n")
+	if err == nil || errors.Is(err, ErrRestoreMetadataOnly) {
+		t.Fatalf("a full disk in the middle of the output was taken for ownership errors: %v", err)
+	}
+}
