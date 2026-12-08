@@ -37,7 +37,7 @@ var childJob = sync.OnceValue(func() windows.Handle {
 	info := windows.JOBOBJECT_EXTENDED_LIMIT_INFORMATION{
 		BasicLimitInformation: windows.JOBOBJECT_BASIC_LIMIT_INFORMATION{LimitFlags: windows.JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE},
 	}
-	if _, err := windows.SetInformationJobObject(job, windows.JobObjectExtendedLimitInformation, uintptr(unsafe.Pointer(&info)), uint32(unsafe.Sizeof(info))); err != nil {
+	if _, err := windows.SetInformationJobObject(job, windows.JobObjectExtendedLimitInformation, uintptr(unsafe.Pointer(&info)), uint32(unsafe.Sizeof(info))); err != nil { //nolint:gosec // G103: the address and size the Windows call takes
 		log.Printf("restic: set up the job for restic: %v", err)
 		_ = windows.CloseHandle(job)
 		return 0
@@ -54,12 +54,12 @@ func tieToProcess(p *os.Process) {
 	}
 	h, err := windows.OpenProcess(windows.PROCESS_SET_QUOTA|windows.PROCESS_TERMINATE, false, uint32(p.Pid)) //nolint:gosec // G115: a process id
 	if err != nil {
-		log.Printf("restic: open restic %d to tie it to BombVault: %v", p.Pid, err)
+		log.Printf("restic: open restic %d to tie it to BombVault: %v", p.Pid, err) //nolint:gosec // G706: a process id and a system error
 		return
 	}
 	defer windows.CloseHandle(h) //nolint:errcheck // only used here
 	if err := windows.AssignProcessToJobObject(job, h); err != nil {
-		log.Printf("restic: tie restic %d to BombVault: %v", p.Pid, err)
+		log.Printf("restic: tie restic %d to BombVault: %v", p.Pid, err) //nolint:gosec // G706: a process id and a system error
 	}
 }
 

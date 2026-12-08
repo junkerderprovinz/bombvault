@@ -26,7 +26,7 @@ func TestResticEndsWhenBombVaultIsKilled(t *testing.T) {
 			_ = parent.Process.Kill()
 			t.Fatal("the restic stand-in did not start")
 		}
-		b, _ := os.ReadFile(pidFile)
+		b, _ := os.ReadFile(pidFile) //nolint:gosec // G304: the file the stand-in wrote
 		pid, _ = strconv.Atoi(string(b))
 	}
 	if err := parent.Process.Kill(); err != nil {

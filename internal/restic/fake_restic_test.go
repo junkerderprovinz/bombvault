@@ -33,7 +33,7 @@ func TestMain(m *testing.M) {
 	switch os.Getenv(fakeResticEnv) {
 	case "sleep":
 		if p := os.Getenv(fakePIDFileEnv); p != "" {
-			_ = os.WriteFile(p, []byte(strconv.Itoa(os.Getpid())), 0o600)
+			_ = os.WriteFile(p, []byte(strconv.Itoa(os.Getpid())), 0o600) //nolint:gosec // G703: the file the test named
 		}
 		time.Sleep(30 * time.Second)
 		os.Exit(1)
@@ -42,7 +42,7 @@ func TestMain(m *testing.M) {
 		// empty folder, and restic writes on into that.
 		if os.Getenv(fakeResticEnv) == "backup-swaps-repo" {
 			repo := os.Args[slices.Index(os.Args, "-r")+1]
-			if os.Rename(repo, repo+".pulled") != nil || os.Mkdir(repo, 0o700) != nil {
+			if os.Rename(repo, repo+".pulled") != nil || os.Mkdir(repo, 0o700) != nil { //nolint:gosec // G703: the test's own repository
 				os.Exit(2)
 			}
 		}
