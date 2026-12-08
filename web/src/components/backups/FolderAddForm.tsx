@@ -97,7 +97,7 @@ export function FolderAddForm({
   // however late the preset comes in.
   const [junkFlipped, setJunkFlipped] = useState<Record<string, boolean>>({});
   const junk = preset?.junk;
-  const junkEntries = junk ? knownEntries(junk) : [];
+  const junkEntries = junk ? knownEntries(junk, desktopApp) : [];
   const junkPicked = { ...(junk ? presetPicks(junk) : {}), ...junkFlipped };
 
   const offered: FoundFolder[] = [
@@ -263,7 +263,7 @@ export function FolderAddForm({
           <section data-new="files-junk" className="flex flex-col gap-2">
             <h3 className="flex items-center gap-1.5 text-sm text-stone-text">
               {t("excludes.junk.title")}
-              <InfoBubble tip={t("excludes.junk.hint")} />
+              <InfoBubble tip={t(desktopApp ? "desk.junkHint" : "excludes.junk.hint")} />
             </h3>
             <PresetRows
               entries={junkEntries}

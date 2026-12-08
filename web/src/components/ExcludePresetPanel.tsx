@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { ExcludePreset } from "../lib/api";
 import type { TranslationKey, useT } from "../lib/i18n";
+import { useDesktopApp } from "../lib/usePlatform";
 import { Button } from "./Button";
 import { Rows, SettingRow } from "./storage/rows";
 import { Toggle } from "./Toggle";
@@ -60,9 +61,13 @@ const APP_NAME: Record<string, string> = {
   tautulli: "Tautulli",
 };
 
-/** The lines of a preset whose kind the interface has words for. */
-export function knownEntries(preset: ExcludePreset): ExcludePreset["entries"] {
-  return preset.entries.filter((e) => KIND_LABEL[e.kind]);
+// What a NAS leaves behind, which a computer never has.
+const SERVER_ONLY = new Set(["synologyIndex", "recycleBin"]);
+
+/** The lines of a preset whose kind the interface has words for, on a
+ *  computer without those only a NAS has. */
+export function knownEntries(preset: ExcludePreset, computer = false): ExcludePreset["entries"] {
+  return preset.entries.filter((e) => KIND_LABEL[e.kind] && !(computer && SERVER_ONLY.has(e.kind)));
 }
 
 /** What a preset starts with: every line ticked that is not optional. */
@@ -127,7 +132,7 @@ export function ExcludePresetPanel({
   t: T;
 }) {
   const [open, setOpen] = useState(false);
-  const entries = knownEntries(preset).filter((e) => !currentLines.includes(e.line));
+  const entries = knownEntries(preset, useDesktopApp()).filter((e) => !currentLines.includes(e.line));
   const [picked, setPicked] = useState<Record<string, boolean>>(() => presetPicks(preset));
   if (entries.length === 0) return null;
   const chosen = entries.filter((e) => picked[e.line]).map((e) => e.line);
