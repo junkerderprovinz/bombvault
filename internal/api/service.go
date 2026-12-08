@@ -5631,6 +5631,10 @@ func runGroupFromContext(ctx context.Context) string {
 // scheduled replication that failed silently would let the off-site copy rot
 // unseen.
 func (s *Service) ReplicateOffsiteAfterBulk(ctx context.Context, domain string) {
+	// The copy would be killed with the process, as the prune before it would.
+	if s.IsShuttingDown() {
+		return
+	}
 	settings, err := s.store.GetSettings()
 	if err != nil {
 		log.Printf("api: offsite %s: batched replicate: read settings: %v", domain, err) //nolint:gosec // G706: domain is a fixed literal
@@ -19065,6 +19069,11 @@ const noBackupsToPrune = "no backups to prune yet"
 // section's own folder is off, its items write straight to its targets, so
 // those are what the round forgot at and what gets pruned.
 func (s *Service) PruneAfterBulk(ctx context.Context, domain string) {
+	// A pass the stop signal cut short has nothing left to reclaim before the
+	// kill, and a prune started then only records a failure.
+	if s.IsShuttingDown() {
+		return
+	}
 	settings, err := s.store.GetSettings()
 	if err != nil {
 		log.Printf("api: prune %s: batched prune: read settings: %v", domain, err) //nolint:gosec // G706: domain is a fixed literal
@@ -20783,7 +20792,11 @@ func (s *Service) recordPreflightFailure(ctx context.Context, kind, name, target
 		log.Printf("api: %s: %q: start failed run: %v", kind, name, err) //nolint:gosec // G706: see above
 		return
 	}
-	if err := s.store.FinishRun(runID, "failed", "", 0, truncateRunErr(cause)); err != nil {
+	status, msg := "failed", truncateRunErr(cause)
+	if st, m, changed := s.shutdownStatus(status); changed {
+		status, msg = st, m
+	}
+	if err := s.store.FinishRun(runID, status, "", 0, msg); err != nil {
 		log.Printf("api: %s: %q: finish failed run: %v", kind, name, err) //nolint:gosec // G706: see above
 	}
 }

@@ -58,3 +58,12 @@ func TestPruneAfterBulkGetsTheBackupCap(t *testing.T) {
 		}
 	})
 }
+
+func TestNoPruneFollowsAPassOnceTheShutdownBegan(t *testing.T) {
+	svc, eng := pruneDeadlineService(t)
+	svc.BeginShutdown()
+	svc.PruneAfterBulk(context.Background(), "containers")
+	if len(eng.pruneDeadlines) != 0 {
+		t.Fatalf("prunes = %d after the stop signal, want none", len(eng.pruneDeadlines))
+	}
+}

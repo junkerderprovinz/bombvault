@@ -2,9 +2,12 @@ package api
 
 import (
 	"context"
+	"errors"
 	"sync"
 	"testing"
 	"time"
+
+	"github.com/junkerderprovinz/bombvault/internal/store"
 )
 
 func TestShutdownRelabelsOnlyAFailedRunAndOnlyWhileLeaving(t *testing.T) {
@@ -132,5 +135,25 @@ func TestNoBackupStartsOnceShutdownBegan(t *testing.T) {
 	}
 	if s.inFlightBackups() != 0 {
 		t.Fatal("the refused backup was left registered")
+	}
+}
+
+func TestABackupStoppedByTheShutdownBeforeItsRunIsRecordedAsCancelled(t *testing.T) {
+	st := newTestStore(t)
+	s := &Service{store: st}
+	tg, err := st.UpsertTarget(store.Target{ContainerName: "adminer"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.BeginShutdown()
+
+	s.recordPreflightFailure(context.Background(), "Backup", "adminer", tg.ID, errors.New("init repo: restic init cancelled: context canceled"))
+
+	run, err := st.LastRunForTarget(tg.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if run == nil || run.Status != "cancelled" || run.Error != store.ReasonShutdown {
+		t.Fatalf("run = %+v, want cancelled with the shutdown reason", run)
 	}
 }
