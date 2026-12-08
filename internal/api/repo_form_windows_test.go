@@ -3,6 +3,9 @@ package api
 import (
 	"errors"
 	"testing"
+
+	"github.com/junkerderprovinz/bombvault/internal/config"
+	"github.com/junkerderprovinz/bombvault/internal/store"
 )
 
 // restic waits many minutes on a location Windows cannot reach the way it is
@@ -27,6 +30,21 @@ func TestAWindowsLocationIsAFolderOnADrive(t *testing.T) {
 	for _, want := range []error{errLocationNetworkShare, errLocationNotOnDrive} {
 		if placementCode(want) == "" {
 			t.Errorf("%v carries no code for the page", want)
+		}
+	}
+}
+
+func TestASetFolderIsRefusedInTheWordsOfARepositoryLocation(t *testing.T) {
+	s := &Service{cfg: config.Config{HostMountRoot: "/"}}
+	for p, code := range map[string]string{
+		`\\nas\share\src`: "location-network-share",
+		"//nas/share/src": "location-network-share",
+		`C:\Users\x\src`:  "location-not-on-drive",
+		"C:/Users/x/src":  "location-not-on-drive",
+	} {
+		err := s.validateFileSet(store.FileSet{Name: "src", Path: p}, false)
+		if got := failEnvelope(err)["code"]; got != code {
+			t.Errorf("set path %s: code %v (%v), want %s", p, got, err, code)
 		}
 	}
 }

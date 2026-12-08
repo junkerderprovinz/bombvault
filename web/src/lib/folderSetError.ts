@@ -5,6 +5,8 @@ const DESKTOP_KEYS: Record<string, TranslationKey> = {
   "set-path-invalid": "files.pathInvalidDesktop",
   "set-path-missing": "files.pathNotFoundDesktop",
   "set-inside-repo": "files.setInsideRepoDesktop",
+  "location-not-on-drive": "files.notOnDriveDesktop",
+  "location-network-share": "files.networkShareDesktop",
 };
 
 /** folderSetError is what a refused folder set shows. The desktop app speaks

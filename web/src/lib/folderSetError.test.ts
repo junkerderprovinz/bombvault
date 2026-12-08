@@ -22,6 +22,13 @@ describe("folderSetError", () => {
     expect(folderSetError(t, res, true)).toBe(en["files.setInsideRepoDesktop"]);
   });
 
+  it("asks in the desktop app for a folder on a drive instead of a Windows or network path", () => {
+    const onDrive = folderSetError(t, { ok: false, error: "x", code: "location-not-on-drive" }, true);
+    const share = folderSetError(t, { ok: false, error: "x", code: "location-network-share" }, true);
+    expect(onDrive).toBe(en["files.notOnDriveDesktop"].replace("{browse}", en["folder.browseTitle"]));
+    expect(share).toBe(en["files.networkShareDesktop"]);
+  });
+
   it("keeps the server's own words on a server", () => {
     expect(folderSetError(t, { ok: false, error: server, code: "set-path-invalid" }, false)).toBe(server);
   });

@@ -16131,6 +16131,9 @@ func (s *Service) validateFileSet(fs store.FileSet, checkPathExists bool) error 
 		}
 		return nil
 	}
+	if err := localFormRefusal(s.cfg.HostMountRoot, fs.Path); err != nil {
+		return err
+	}
 	resolved, err := paths.Resolve(s.cfg.HostMountRoot, fs.Path)
 	if err != nil {
 		return errSetPathInvalid

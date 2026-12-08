@@ -82,7 +82,8 @@ func failEnvelope(err error) map[string]any {
 	if errors.Is(err, errRemoteRepoGone) {
 		return codedFailEnvelope(err, codeRepoGone)
 	}
-	if errors.Is(err, errRepoWrongKey) || errors.Is(err, errBucketMissing) {
+	if errors.Is(err, errRepoWrongKey) || errors.Is(err, errBucketMissing) ||
+		errors.Is(err, errLocationNotOnDrive) || errors.Is(err, errLocationNetworkShare) {
 		return codedFailEnvelope(err, placementCode(err))
 	}
 	if code := busyCode(err); code != "" {
