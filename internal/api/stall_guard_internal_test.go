@@ -171,7 +171,7 @@ func finishStalledRun(t *testing.T, cancelKey, errMsg string, userCancel bool) s
 	st := newTestStore(t)
 	s := &Service{store: st}
 	ctx, stop := context.WithCancelCause(context.Background())
-	s.registerBackupCancel(ctx, cancelKey, func() { stop(nil) })
+	_ = s.registerBackupCancel(ctx, cancelKey, func() { stop(nil) })
 	stop(&backup.StalledError{After: time.Hour})
 	if userCancel {
 		s.CancelBackupRun(cancelKey, "")
@@ -221,7 +221,7 @@ func TestStalledBackupStaysStalledWhenCancelledAfterwards(t *testing.T) {
 func TestCancelIsRefusedOnceTheStallGuardStoppedTheBackup(t *testing.T) {
 	s := &Service{}
 	ctx, stop := context.WithCancelCause(context.Background())
-	s.registerBackupCancel(ctx, "files:docs", func() { stop(nil) })
+	_ = s.registerBackupCancel(ctx, "files:docs", func() { stop(nil) })
 	stop(&backup.StalledError{After: time.Hour})
 
 	if s.CancelBackupRun("files:docs", "") {

@@ -691,7 +691,7 @@ func TestMCPCancelReachesOnlyTheRunItNames(t *testing.T) {
 		t.Fatal(err)
 	}
 	cancelled := false
-	h.svc.registerBackupCancel(context.Background(), "files:docs", func() { cancelled = true })
+	_ = h.svc.registerBackupCancel(context.Background(), "files:docs", func() { cancelled = true })
 	h.svc.bindBackupRun("files:docs", next)
 
 	req := &mcp.CallToolRequest{Params: &mcp.CallToolParamsRaw{
@@ -716,7 +716,7 @@ func TestMCPCancelReportsARunThatEndedFirst(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	h.svc.registerBackupCancel(context.Background(), "files:docs", func() {
+	_ = h.svc.registerBackupCancel(context.Background(), "files:docs", func() {
 		if fErr := repo.FinishRun(runID, "success", "snap1", 1, ""); fErr != nil {
 			t.Error(fErr)
 		}
@@ -766,7 +766,7 @@ func TestMCPCancelRefusesABackupThatWroteItsRestorePoint(t *testing.T) {
 		t.Fatal(err)
 	}
 	cancelled := false
-	h.svc.registerBackupCancel(context.Background(), "container:plex", func() { cancelled = true })
+	_ = h.svc.registerBackupCancel(context.Background(), "container:plex", func() { cancelled = true })
 	h.svc.bindBackupRun("container:plex", runID)
 	h.svc.commitBackup("container:plex", 0)
 
