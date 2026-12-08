@@ -1269,6 +1269,8 @@ const cs: Partial<Translations> = {
   "dashboard.noOffsite": "Žádná kopie mimo lokalitu",
   "dashboard.statusLoadFailed": "Stav se nepodařilo načíst",
   "runReason.interrupted": "přerušeno (BombVault byl restartován během běhu)",
+  "runReason.setFolderGoneDesktop": "The folder of this set is not on this computer. If it is on a drive you unplugged, connect it again, or point the set at the place where the folder is now.",
+  "runReason.repoGoneDesktop": "The storage location is not on this computer. If it is on a drive you unplugged, connect it again and back up once more.",
   "runReason.shutdown": "zrušeno (BombVault byl ukončen)",
   "runReason.containerGone": "kontejner už na hostiteli neexistuje",
   "runReason.stalled": "one=zastaveno hlídačem zaseknutí po {n} hodině bez postupu|few=zastaveno hlídačem zaseknutí po {n} hodinách bez postupu|many=zastaveno hlídačem zaseknutí po {n} hodiny bez postupu|other=zastaveno hlídačem zaseknutí po {n} hodinách bez postupu",

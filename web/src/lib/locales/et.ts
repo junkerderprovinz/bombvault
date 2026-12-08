@@ -1372,6 +1372,8 @@ const et: Partial<Translations> = {
   "dashboard.noOffsite": "Väliskoopiat pole",
   "dashboard.statusLoadFailed": "Oleku laadimine ei õnnestunud",
   "runReason.interrupted": "katkestatud (BombVault taaskäivitus töö ajal)",
+  "runReason.setFolderGoneDesktop": "The folder of this set is not on this computer. If it is on a drive you unplugged, connect it again, or point the set at the place where the folder is now.",
+  "runReason.repoGoneDesktop": "The storage location is not on this computer. If it is on a drive you unplugged, connect it again and back up once more.",
   "runReason.shutdown": "tühistatud (BombVault suleti)",
   "runReason.containerGone": "konteinerit pole hostis enam olemas",
   "runReason.stalled": "one=seisakuvalvur peatas selle, sest {n} tunni jooksul ei olnud edenemist|other=seisakuvalvur peatas selle, sest {n} tunni jooksul ei olnud edenemist",

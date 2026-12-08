@@ -1264,6 +1264,8 @@ const hu: Partial<Translations> = {
   "dashboard.noOffsite": "Nincs telephelyen kívüli másolat",
   "dashboard.statusLoadFailed": "Az állapot nem tölthető be",
   "runReason.interrupted": "megszakadt (a BombVault futás közben újraindult)",
+  "runReason.setFolderGoneDesktop": "The folder of this set is not on this computer. If it is on a drive you unplugged, connect it again, or point the set at the place where the folder is now.",
+  "runReason.repoGoneDesktop": "The storage location is not on this computer. If it is on a drive you unplugged, connect it again and back up once more.",
   "runReason.shutdown": "megszakítva (a BombVault leállt)",
   "runReason.containerGone": "a konténer már nem létezik a gazdagépen",
   "runReason.stalled": "one=a leállásfigyelő leállította, mert {n} óráig nem haladt|other=a leállásfigyelő leállította, mert {n} óráig nem haladt",

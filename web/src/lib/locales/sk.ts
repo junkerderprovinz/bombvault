@@ -1372,6 +1372,8 @@ const sk: Partial<Translations> = {
   "dashboard.noOffsite": "Žiadna kópia mimo lokality",
   "dashboard.statusLoadFailed": "Stav sa nepodarilo načítať",
   "runReason.interrupted": "prerušené (BombVault sa reštartoval počas behu)",
+  "runReason.setFolderGoneDesktop": "The folder of this set is not on this computer. If it is on a drive you unplugged, connect it again, or point the set at the place where the folder is now.",
+  "runReason.repoGoneDesktop": "The storage location is not on this computer. If it is on a drive you unplugged, connect it again and back up once more.",
   "runReason.shutdown": "zrušené (BombVault bol ukončený)",
   "runReason.containerGone": "kontajner už na hostiteľovi neexistuje",
   "runReason.stalled": "one=zastavené strážcom zaseknutia po {n} hodine bez postupu|few=zastavené strážcom zaseknutia po {n} hodinách bez postupu|many=zastavené strážcom zaseknutia po {n} hodiny bez postupu|other=zastavené strážcom zaseknutia po {n} hodinách bez postupu",

@@ -15713,7 +15713,7 @@ func (s *Service) BackupFileSet(ctx context.Context, id string) (_ backup.Summar
 		return backup.Summary{}, fmt.Errorf("files backup: resolve source path for %q: %w", set.Name, err)
 	}
 	if _, statErr := os.Stat(hostfs.Native(src)); errors.Is(statErr, fs.ErrNotExist) {
-		return backup.Summary{}, fmt.Errorf("files backup: source path not found for %q (%s does not exist under the host mount)", set.Name, src)
+		return backup.Summary{}, setFolderGone{name: set.Name, src: src}
 	}
 	if err := s.refuseLinkOutOfMount(append([]string{src}, fileSetPositionals(set.SelectedPaths, src)...)); err != nil {
 		return backup.Summary{}, fmt.Errorf("files backup: %q: %w", set.Name, err)
@@ -15954,6 +15954,15 @@ func (s *Service) fileSetExcludes(own, anchored []string) []string {
 	}
 	return out
 }
+
+// setFolderGone is a set whose folder is not there when its backup starts.
+type setFolderGone struct{ name, src string }
+
+func (e setFolderGone) Error() string {
+	return fmt.Sprintf("files backup: source path not found for %q (%s does not exist under the host mount)", e.name, e.src)
+}
+
+func (setFolderGone) Is(target error) bool { return target == errSetPathMissing }
 
 // errFileSetNotFound is the user-safe error for an unknown file-set id (the
 // raw store error would leak SQL wording through the API surface).
@@ -20827,9 +20836,24 @@ func (s *Service) recordPreflightFailure(ctx context.Context, kind, name, target
 		log.Printf("api: %s: %q: start failed run: %v", kind, name, err) //nolint:gosec // G706: see above
 		return
 	}
-	if err := s.store.FinishRun(runID, "failed", "", 0, truncateRunErr(cause)); err != nil {
+	if err := s.store.FinishRun(runID, "failed", "", 0, s.runErrText(cause)); err != nil {
 		log.Printf("api: %s: %q: finish failed run: %v", kind, name, err) //nolint:gosec // G706: see above
 	}
+}
+
+// runErrText is the reason a run that failed before it started records. The
+// desktop app picks its own words by the kind of failure, as the server's speak
+// of a host mount and of shares that mount late.
+func (s *Service) runErrText(err error) string {
+	if s.onDesktop() {
+		switch {
+		case errors.Is(err, errSetPathMissing):
+			return store.ReasonSetFolderGoneDesktop
+		case errors.Is(err, ErrBackupPathNotMounted):
+			return store.ReasonRepoGoneDesktop
+		}
+	}
+	return truncateRunErr(err)
 }
 
 // failSingletonPreflight records and sends a flash or config backup that failed

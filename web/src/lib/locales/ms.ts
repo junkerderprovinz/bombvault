@@ -1372,6 +1372,8 @@ const ms: Partial<Translations> = {
   "dashboard.noOffsite": "Tiada salinan luar tapak",
   "dashboard.statusLoadFailed": "Tidak dapat memuatkan status",
   "runReason.interrupted": "terganggu (BombVault dimulakan semula di tengah larian)",
+  "runReason.setFolderGoneDesktop": "The folder of this set is not on this computer. If it is on a drive you unplugged, connect it again, or point the set at the place where the folder is now.",
+  "runReason.repoGoneDesktop": "The storage location is not on this computer. If it is on a drive you unplugged, connect it again and back up once more.",
   "runReason.shutdown": "dibatalkan (BombVault telah dimatikan)",
   "runReason.containerGone": "bekas tidak lagi wujud pada hos",
   "runReason.stalled": "dihentikan oleh pengawal tersekat selepas {n} jam tanpa kemajuan",

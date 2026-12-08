@@ -1372,6 +1372,8 @@ const lt: Partial<Translations> = {
   "dashboard.noOffsite": "Nėra kopijos kitoje vietoje",
   "dashboard.statusLoadFailed": "Nepavyko įkelti būsenos",
   "runReason.interrupted": "nutraukta (BombVault buvo paleistas iš naujo vykdymo metu)",
+  "runReason.setFolderGoneDesktop": "The folder of this set is not on this computer. If it is on a drive you unplugged, connect it again, or point the set at the place where the folder is now.",
+  "runReason.repoGoneDesktop": "The storage location is not on this computer. If it is on a drive you unplugged, connect it again and back up once more.",
   "runReason.shutdown": "atšaukta (BombVault buvo išjungtas)",
   "runReason.containerGone": "konteinerio kompiuteryje nebėra",
   "runReason.stalled": "one=sustabdė strigimo sargas po {n} valandos be pažangos|few=sustabdė strigimo sargas po {n} valandų be pažangos|many=sustabdė strigimo sargas po {n} valandos be pažangos|other=sustabdė strigimo sargas po {n} valandų be pažangos",

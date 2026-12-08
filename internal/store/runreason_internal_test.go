@@ -22,6 +22,8 @@ func namedReasons() map[string]string {
 		"ReasonCancelled":              ReasonCancelled,
 		"ReasonStalled":                ReasonStalled,
 		"ReasonOwnData":                ReasonOwnData,
+		"ReasonSetFolderGoneDesktop":   ReasonSetFolderGoneDesktop,
+		"ReasonRepoGoneDesktop":        ReasonRepoGoneDesktop,
 		"ReasonDeferralGaveUp":         ReasonDeferralGaveUp,
 		"ReasonDeferralUnscheduled":    ReasonDeferralUnscheduled,
 		"ReasonDeferralSectionOff":     ReasonDeferralSectionOff,

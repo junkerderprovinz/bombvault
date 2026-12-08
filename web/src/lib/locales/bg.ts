@@ -1372,6 +1372,8 @@ const bg: Partial<Translations> = {
   "dashboard.noOffsite": "Няма външно копие",
   "dashboard.statusLoadFailed": "Състоянието не може да бъде заредено",
   "runReason.interrupted": "прекъснато (BombVault се рестартира по време на изпълнение)",
+  "runReason.setFolderGoneDesktop": "The folder of this set is not on this computer. If it is on a drive you unplugged, connect it again, or point the set at the place where the folder is now.",
+  "runReason.repoGoneDesktop": "The storage location is not on this computer. If it is on a drive you unplugged, connect it again and back up once more.",
   "runReason.shutdown": "прекратено (BombVault беше спрян)",
   "runReason.containerGone": "контейнерът вече не съществува на хоста",
   "runReason.stalled": "one=спряно от защитата срещу застой след {n} час без напредък|other=спряно от защитата срещу застой след {n} часа без напредък",

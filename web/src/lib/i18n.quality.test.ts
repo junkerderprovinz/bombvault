@@ -139,6 +139,8 @@ const AWAITING_TRANSLATION = new Set<string>([
   "files.pathNotFoundDesktop",
   "files.setInsideRepoDesktop",
   "runReason.repoLeftOut",
+  "runReason.setFolderGoneDesktop",
+  "runReason.repoGoneDesktop",
   "repos.locationNotOnDriveDesktop",
   "repos.locationNetworkShareDesktop",
   "schedule.pausedHintDesktop",

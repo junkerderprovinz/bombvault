@@ -1269,6 +1269,8 @@ const uk: Partial<Translations> = {
   "dashboard.noOffsite": "Немає зовнішньої копії",
   "dashboard.statusLoadFailed": "Не вдалося завантажити стан",
   "runReason.interrupted": "перервано (BombVault перезапустився під час виконання)",
+  "runReason.setFolderGoneDesktop": "The folder of this set is not on this computer. If it is on a drive you unplugged, connect it again, or point the set at the place where the folder is now.",
+  "runReason.repoGoneDesktop": "The storage location is not on this computer. If it is on a drive you unplugged, connect it again and back up once more.",
   "runReason.shutdown": "скасовано (BombVault було зупинено)",
   "runReason.containerGone": "контейнера більше немає на хості",
   "runReason.stalled": "one=зупинено вартовим зависань після {n} години без поступу|few=зупинено вартовим зависань після {n} годин без поступу|many=зупинено вартовим зависань після {n} годин без поступу|other=зупинено вартовим зависань після {n} години без поступу",

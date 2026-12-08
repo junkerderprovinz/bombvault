@@ -368,3 +368,10 @@ describe("what a VM backup leaves out", () => {
     expect(backupNotes(`${tpm}; ${disks}`)).toEqual([tpm, disks]);
   });
 });
+
+describe("a desktop run whose folder or storage location is gone", () => {
+  it("reads in the desktop app's own words", () => {
+    expect(runReason("the folder of this set is not on this computer", t)).toBe("runReason.setFolderGoneDesktop");
+    expect(runReason("the storage location is not on this computer", t)).toBe("runReason.repoGoneDesktop");
+  });
+});

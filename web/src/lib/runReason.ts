@@ -35,6 +35,8 @@ export const RUN_REASONS: Record<string, TranslationKey> = {
   "the app was still busy when the wait for it ended": "runReason.deferralGaveUp",
   "the wait for the app ended because the container left the schedule": "runReason.deferralUnscheduled",
   "the wait for the app ended because the containers were switched off": "runReason.deferralSectionOff",
+  "the folder of this set is not on this computer": "runReason.setFolderGoneDesktop",
+  "the storage location is not on this computer": "runReason.repoGoneDesktop",
 };
 
 /**

@@ -350,6 +350,12 @@ const (
 	// into BombVault's own data folder or a folder that holds it.
 	ReasonOwnData = "this would write into BombVault's own data folder or a folder that holds it; choose another folder"
 
+	// ReasonSetFolderGoneDesktop and ReasonRepoGoneDesktop are what the desktop
+	// app records for a set's folder or a local repository that is not there,
+	// where a server's reason speaks of the host mount.
+	ReasonSetFolderGoneDesktop = "the folder of this set is not on this computer"
+	ReasonRepoGoneDesktop      = "the storage location is not on this computer"
+
 	// ReasonDeferralGaveUp is the failed backup of a container whose app was
 	// still busy when its wait ended, set to give up then.
 	ReasonDeferralGaveUp = "the app was still busy when the wait for it ended"

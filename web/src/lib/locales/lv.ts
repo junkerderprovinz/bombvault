@@ -1372,6 +1372,8 @@ const lv: Partial<Translations> = {
   "dashboard.noOffsite": "Nav kopijas ārpus vietas",
   "dashboard.statusLoadFailed": "Nevarēja ielādēt statusu",
   "runReason.interrupted": "pārtraukts (BombVault tika restartēts izpildes laikā)",
+  "runReason.setFolderGoneDesktop": "The folder of this set is not on this computer. If it is on a drive you unplugged, connect it again, or point the set at the place where the folder is now.",
+  "runReason.repoGoneDesktop": "The storage location is not on this computer. If it is on a drive you unplugged, connect it again and back up once more.",
   "runReason.shutdown": "atcelts (BombVault tika izslēgts)",
   "runReason.containerGone": "konteinera resursdatorā vairs nav",
   "runReason.stalled": "zero=apturēja iestrēgšanas sargs pēc {n} stundām bez progresa|one=apturēja iestrēgšanas sargs pēc {n} stundas bez progresa|other=apturēja iestrēgšanas sargs pēc {n} stundām bez progresa",

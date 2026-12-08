@@ -1262,6 +1262,8 @@ const zh: Partial<Translations> = {
   "dashboard.noOffsite": "没有异地副本",
   "dashboard.statusLoadFailed": "无法加载状态",
   "runReason.interrupted": "已中断（BombVault 在运行途中重启）",
+  "runReason.setFolderGoneDesktop": "The folder of this set is not on this computer. If it is on a drive you unplugged, connect it again, or point the set at the place where the folder is now.",
+  "runReason.repoGoneDesktop": "The storage location is not on this computer. If it is on a drive you unplugged, connect it again and back up once more.",
   "runReason.shutdown": "已取消（BombVault 已关闭）",
   "runReason.containerGone": "容器已不在主机上",
   "runReason.stalled": "因 {n} 小时没有进展，已被停滞守护停止",

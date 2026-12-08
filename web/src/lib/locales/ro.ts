@@ -1261,6 +1261,8 @@ const ro: Partial<Translations> = {
   "dashboard.noOffsite": "Fără copie în afara locației",
   "dashboard.statusLoadFailed": "Nu s-a putut încărca starea",
   "runReason.interrupted": "întrerupt (BombVault a repornit în timpul rulării)",
+  "runReason.setFolderGoneDesktop": "The folder of this set is not on this computer. If it is on a drive you unplugged, connect it again, or point the set at the place where the folder is now.",
+  "runReason.repoGoneDesktop": "The storage location is not on this computer. If it is on a drive you unplugged, connect it again and back up once more.",
   "runReason.shutdown": "anulat (BombVault a fost oprit)",
   "runReason.containerGone": "containerul nu mai există pe gazdă",
   "runReason.stalled": "one=oprit de paznicul de blocaje după {n} oră fără progres|few=oprit de paznicul de blocaje după {n} ore fără progres|other=oprit de paznicul de blocaje după {n} de ore fără progres",

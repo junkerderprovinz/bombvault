@@ -1515,6 +1515,8 @@ export const en = {
   "dashboard.noOffsite": "No off-site copy",
   "dashboard.statusLoadFailed": "Could not load status",
   "runReason.interrupted": "interrupted (BombVault restarted mid-run)",
+  "runReason.setFolderGoneDesktop": "The folder of this set is not on this computer. If it is on a drive you unplugged, connect it again, or point the set at the place where the folder is now.",
+  "runReason.repoGoneDesktop": "The storage location is not on this computer. If it is on a drive you unplugged, connect it again and back up once more.",
   "runReason.shutdown": "aborted (BombVault was shut down)",
   "runReason.containerGone": "container no longer exists on the host",
   "runReason.stalled":
@@ -7562,6 +7564,8 @@ export const de: Translations = {
   "dashboard.noOffsite": "Keine Off-site-Kopie",
   "dashboard.statusLoadFailed": "Status konnte nicht geladen werden",
   "runReason.interrupted": "unterbrochen (BombVault wurde mitten im Lauf neu gestartet)",
+  "runReason.setFolderGoneDesktop": "Der Ordner dieser Sicherung ist nicht auf diesem Computer. Liegt er auf einem abgesteckten Laufwerk, steck es wieder an, oder stell den Ordner dort ein, wo er jetzt liegt.",
+  "runReason.repoGoneDesktop": "Der Speicherort ist nicht auf diesem Computer. Liegt er auf einem abgesteckten Laufwerk, steck es wieder an und sichere noch einmal.",
   "runReason.shutdown": "abgebrochen (BombVault wurde beendet)",
   "runReason.containerGone": "Container gibt es auf dem Host nicht mehr",
   "runReason.stalled":

@@ -1272,6 +1272,8 @@ const ar: Partial<Translations> = {
   "dashboard.noOffsite": "لا توجد نسخة خارج الموقع",
   "dashboard.statusLoadFailed": "تعذر تحميل الحالة",
   "runReason.interrupted": "انقطع (أُعيد تشغيل BombVault أثناء التنفيذ)",
+  "runReason.setFolderGoneDesktop": "The folder of this set is not on this computer. If it is on a drive you unplugged, connect it again, or point the set at the place where the folder is now.",
+  "runReason.repoGoneDesktop": "The storage location is not on this computer. If it is on a drive you unplugged, connect it again and back up once more.",
   "runReason.shutdown": "أُلغي (تم إيقاف BombVault)",
   "runReason.containerGone": "الحاوية لم تعد موجودة على المضيف",
   "runReason.stalled": "zero=أوقفه حارس التوقف بعد {n} ساعة دون تقدم|one=أوقفه حارس التوقف بعد ساعة واحدة دون تقدم|two=أوقفه حارس التوقف بعد ساعتين دون تقدم|few=أوقفه حارس التوقف بعد {n} ساعات دون تقدم|many=أوقفه حارس التوقف بعد {n} ساعة دون تقدم|other=أوقفه حارس التوقف بعد {n} ساعة دون تقدم",

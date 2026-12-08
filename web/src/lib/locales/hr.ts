@@ -1372,6 +1372,8 @@ const hr: Partial<Translations> = {
   "dashboard.noOffsite": "Nema kopije izvan lokacije",
   "dashboard.statusLoadFailed": "Status nije moguće učitati",
   "runReason.interrupted": "prekinuto (BombVault se ponovno pokrenuo usred izvođenja)",
+  "runReason.setFolderGoneDesktop": "The folder of this set is not on this computer. If it is on a drive you unplugged, connect it again, or point the set at the place where the folder is now.",
+  "runReason.repoGoneDesktop": "The storage location is not on this computer. If it is on a drive you unplugged, connect it again and back up once more.",
   "runReason.shutdown": "otkazano (BombVault je zaustavljen)",
   "runReason.containerGone": "spremnik više ne postoji na domaćinu",
   "runReason.stalled": "one=zaustavio ga je čuvar zastoja nakon {n} sata bez napretka|few=zaustavio ga je čuvar zastoja nakon {n} sata bez napretka|other=zaustavio ga je čuvar zastoja nakon {n} sati bez napretka",

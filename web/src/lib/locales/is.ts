@@ -1372,6 +1372,8 @@ const is: Partial<Translations> = {
   "dashboard.noOffsite": "Ekkert afrit utan staðar",
   "dashboard.statusLoadFailed": "Ekki tókst að hlaða stöðu",
   "runReason.interrupted": "rofið (BombVault endurræstist í miðri keyrslu)",
+  "runReason.setFolderGoneDesktop": "The folder of this set is not on this computer. If it is on a drive you unplugged, connect it again, or point the set at the place where the folder is now.",
+  "runReason.repoGoneDesktop": "The storage location is not on this computer. If it is on a drive you unplugged, connect it again and back up once more.",
   "runReason.shutdown": "hætt við (BombVault var slökkt)",
   "runReason.containerGone": "gámurinn er ekki lengur til á hýsilnum",
   "runReason.stalled": "one=stöðvað af stöðvunarverðinum eftir {n} klukkustund án framvindu|other=stöðvað af stöðvunarverðinum eftir {n} klukkustundir án framvindu",

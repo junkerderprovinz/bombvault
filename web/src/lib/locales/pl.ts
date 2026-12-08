@@ -1258,6 +1258,8 @@ const pl: Partial<Translations> = {
   "dashboard.noOffsite": "Brak kopii poza lokalizacją",
   "dashboard.statusLoadFailed": "Nie udało się wczytać stanu",
   "runReason.interrupted": "przerwane (BombVault uruchomił się ponownie w trakcie)",
+  "runReason.setFolderGoneDesktop": "The folder of this set is not on this computer. If it is on a drive you unplugged, connect it again, or point the set at the place where the folder is now.",
+  "runReason.repoGoneDesktop": "The storage location is not on this computer. If it is on a drive you unplugged, connect it again and back up once more.",
   "runReason.shutdown": "anulowane (BombVault został zatrzymany)",
   "runReason.containerGone": "kontener już nie istnieje na hoście",
   "runReason.stalled": "one=zatrzymane przez strażnika zastoju po {n} godzinie bez postępu|few=zatrzymane przez strażnika zastoju po {n} godzinach bez postępu|many=zatrzymane przez strażnika zastoju po {n} godzinach bez postępu|other=zatrzymane przez strażnika zastoju po {n} godziny bez postępu",

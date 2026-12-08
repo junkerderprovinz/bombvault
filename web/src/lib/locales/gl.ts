@@ -1372,6 +1372,8 @@ const gl: Partial<Translations> = {
   "dashboard.noOffsite": "Sen copia externa",
   "dashboard.statusLoadFailed": "Non se puido cargar o estado",
   "runReason.interrupted": "interrompido (BombVault reiniciouse a metade da execución)",
+  "runReason.setFolderGoneDesktop": "The folder of this set is not on this computer. If it is on a drive you unplugged, connect it again, or point the set at the place where the folder is now.",
+  "runReason.repoGoneDesktop": "The storage location is not on this computer. If it is on a drive you unplugged, connect it again and back up once more.",
   "runReason.shutdown": "cancelado (BombVault detívose)",
   "runReason.containerGone": "o contedor xa non existe no anfitrión",
   "runReason.stalled": "one=detido polo vixiante de bloqueos tras {n} hora sen progreso|other=detido polo vixiante de bloqueos tras {n} horas sen progreso",

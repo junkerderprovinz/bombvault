@@ -1372,6 +1372,8 @@ const ca: Partial<Translations> = {
   "dashboard.noOffsite": "Cap còpia externa",
   "dashboard.statusLoadFailed": "No s'ha pogut carregar l'estat",
   "runReason.interrupted": "interromput (BombVault s'ha reiniciat durant l'execució)",
+  "runReason.setFolderGoneDesktop": "The folder of this set is not on this computer. If it is on a drive you unplugged, connect it again, or point the set at the place where the folder is now.",
+  "runReason.repoGoneDesktop": "The storage location is not on this computer. If it is on a drive you unplugged, connect it again and back up once more.",
   "runReason.shutdown": "cancel·lat (BombVault s'ha aturat)",
   "runReason.containerGone": "el contenidor ja no existeix a l'amfitrió",
   "runReason.stalled": "one=aturat pel vigilant de bloquejos al cap de {n} hora sense progrés|many=aturat pel vigilant de bloquejos al cap de {n} hores sense progrés|other=aturat pel vigilant de bloquejos al cap de {n} hores sense progrés",

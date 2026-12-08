@@ -1271,6 +1271,8 @@ const fi: Partial<Translations> = {
   "dashboard.noOffsite": "Ei etäkopiota",
   "dashboard.statusLoadFailed": "Tilan lataaminen epäonnistui",
   "runReason.interrupted": "keskeytyi (BombVault käynnistyi uudelleen kesken ajon)",
+  "runReason.setFolderGoneDesktop": "The folder of this set is not on this computer. If it is on a drive you unplugged, connect it again, or point the set at the place where the folder is now.",
+  "runReason.repoGoneDesktop": "The storage location is not on this computer. If it is on a drive you unplugged, connect it again and back up once more.",
   "runReason.shutdown": "peruttu (BombVault sammutettiin)",
   "runReason.containerGone": "säiliötä ei enää ole isäntäkoneella",
   "runReason.stalled": "one=pysähtymisvahti keskeytti sen {n} tunnin jälkeen ilman edistymistä|other=pysähtymisvahti keskeytti sen {n} tunnin jälkeen ilman edistymistä",
