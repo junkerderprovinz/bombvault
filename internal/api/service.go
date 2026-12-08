@@ -13232,11 +13232,12 @@ func (r runsAdapter) Start(targetID, kind string) (string, error) {
 //
 // It only ever downgrades a failed run, and only while shutting down, so a real
 // failure outside a shutdown keeps its status. Errors are not inspected for
-// cancellation: once BeginShutdown has cancelled the context, every failure
-// from that run is downstream of it, and matching on error text would only be a
-// weaker guess at what the flag already knows.
+// cancellation: once the stop has cancelled the context, every failure from
+// that run is downstream of it, and matching on error text would only be a
+// weaker guess at what the flag already knows. The server ends the stop context
+// before BeginShutdown runs, and work bound to it records its run in between.
 func (s *Service) shutdownStatus(status string) (string, string, bool) {
-	if status != "failed" || !s.shuttingDown.Load() {
+	if status != "failed" || (!s.shuttingDown.Load() && s.StopContext().Err() == nil) {
 		return status, "", false
 	}
 	return "cancelled", store.ReasonShutdown, true

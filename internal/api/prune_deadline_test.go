@@ -93,6 +93,28 @@ func TestAPruneTheShutdownCutsOffIsRecordedAsCancelled(t *testing.T) {
 	}
 }
 
+// The server ends the stop context before it waits for open requests, and the
+// stop signal reaches BeginShutdown only after that, so a manual prune writes
+// its run in between.
+func TestAManualPruneTheStopContextEndsIsRecordedAsCancelled(t *testing.T) {
+	svc, eng, st := pruneDeadlineServiceStore(t)
+	eng.forgetPolicyErr = context.Canceled
+	ctx := svc.StopContext()
+	svc.EndDetachedWork()
+	_, _ = svc.PruneDomain(ctx, "containers", "")
+
+	runs, err := st.ListRuns(10)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(runs) != 1 {
+		t.Fatalf("runs = %d, want the one prune", len(runs))
+	}
+	if runs[0].Status != "cancelled" || runs[0].Error != store.ReasonShutdown {
+		t.Fatalf("prune run = %q %q, want cancelled with the shutdown reason", runs[0].Status, runs[0].Error)
+	}
+}
+
 func TestNoCacheTrimRunsOnceTheShutdownBegan(t *testing.T) {
 	svc, eng := pruneDeadlineService(t)
 	svc.BeginShutdown()
