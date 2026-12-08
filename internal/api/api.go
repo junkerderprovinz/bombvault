@@ -249,6 +249,8 @@ func (h *Handler) Router() http.Handler {
 	mux.HandleFunc("POST /api/group/phrase/show", h.handleGroupShow)
 	mux.HandleFunc("POST /api/group/join", h.handleGroupJoin)
 	mux.HandleFunc("DELETE /api/group", h.handleGroupLeave)
+	mux.HandleFunc("GET /api/desktop/start", h.handleDesktopStart)
+	mux.HandleFunc("POST /api/desktop/start", h.handleFinishDesktopStart)
 	mux.HandleFunc("DELETE /api/group/members/{id}", h.handleRemoveMember)
 	mux.HandleFunc("DELETE /api/group/members/{id}/key", h.handleForgetMemberKey)
 	mux.HandleFunc("PUT /api/group/relay", h.handleGroupRelay)

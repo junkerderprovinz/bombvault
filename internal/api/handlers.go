@@ -36,6 +36,7 @@ import (
 	"github.com/junkerderprovinz/bombvault/internal/dockercli"
 	"github.com/junkerderprovinz/bombvault/internal/hostfs"
 	"github.com/junkerderprovinz/bombvault/internal/hostload"
+	"github.com/junkerderprovinz/bombvault/internal/hostos"
 	"github.com/junkerderprovinz/bombvault/internal/model"
 	"github.com/junkerderprovinz/bombvault/internal/notify"
 	"github.com/junkerderprovinz/bombvault/internal/paths"
@@ -561,7 +562,12 @@ func decodeOptionalBody(w http.ResponseWriter, r *http.Request, v any) bool {
 // ---------------------------------------------------------------------------
 
 func (h *Handler) handleHealth(w http.ResponseWriter, _ *http.Request) {
-	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "version": Version})
+	out := map[string]any{"ok": true, "version": Version}
+	// The desktop app names the computer's system beside this instance.
+	if h.svc != nil && h.svc.onDesktop() {
+		out["os"] = hostos.Name()
+	}
+	writeJSON(w, http.StatusOK, out)
 }
 
 // handleMetrics serves the opt-in Prometheus /metrics endpoint (GET /metrics).
