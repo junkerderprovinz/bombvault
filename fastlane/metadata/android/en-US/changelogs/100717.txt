@@ -1,0 +1,1 @@
+BombVault 10.7.17 records server work that a stop cuts off as cancelled, so it no longer shows up red. The app itself is unchanged.
