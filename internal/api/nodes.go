@@ -12,7 +12,6 @@ import (
 	"strings"
 	"sync"
 	"time"
-	"unicode/utf8"
 
 	"github.com/junkerderprovinz/bombvault/internal/group"
 	"github.com/junkerderprovinz/bombvault/internal/keydeposit"
@@ -53,11 +52,19 @@ type NodeView struct {
 	// targets, and CopiesTo names them.
 	CopyOnward bool     `json:"copyOnward"`
 	CopiesTo   []string `json:"copiesTo,omitempty"`
+	// Paired is "phrase" for a node adopted from the group, MemberID being
+	// the member it is, and "compose" for one paired by its compose file.
+	Paired   string `json:"paired"`
+	MemberID string `json:"memberId,omitempty"`
 }
 
 func nodeViewOf(n store.Node) NodeView {
+	paired := "compose"
+	if n.MemberID != "" {
+		paired = "phrase"
+	}
 	return NodeView{ID: n.ID, Name: n.Name, CreatedAt: n.CreatedAt, AdoptedAt: n.AdoptedAt, State: n.State, Placement: n.Placement, PlacementTarget: n.PlacementTarget,
-		ContainersCadence: n.ContainersCadence, FilesCadence: n.FilesCadence, CopyOnward: n.CopyOnward}
+		ContainersCadence: n.ContainersCadence, FilesCadence: n.FilesCadence, CopyOnward: n.CopyOnward, Paired: paired, MemberID: n.MemberID}
 }
 
 // nodeHealth fills in how the backups of node v go, as far as home learned.
@@ -97,7 +104,7 @@ var (
 	errNodeName = errors.New("a node needs a name of at most 64 characters on one line")
 	// errNodeReleased and errNodeNotAdopted are a node's answers that home
 	// let it go before, or has not adopted it yet.
-	errNodeReleased   = errors.New("the node was let go before and needs a new APP_KEY")
+	errNodeReleased   = errors.New("the node was let go before and takes a home again only through the group")
 	errNodeNotAdopted = errors.New("the node has not taken this instance as its home yet")
 	errNodeAway       = errors.New("the node is not on the relay")
 )
@@ -449,56 +456,35 @@ func (s *Service) answersForNodes() http.Handler {
 	})
 }
 
-// AddNode makes a node called name and returns it with the values its compose
-// file takes. Those hold the node's APP_KEY, which is shown this once.
-func (s *Service) AddNode(name string) (NodeView, map[string]string, error) {
-	name = strings.TrimSpace(name)
-	if name == "" || utf8.RuneCountInString(name) > 64 || strings.ContainsAny(name, "\r\n") {
-		return NodeView{}, nil, errNodeName
+// nodeRelay is the relay a node reaches home over. A node needs one whatever
+// home's members use, so without a relay of the group's own it is the
+// project's.
+func nodeRelay(g store.GroupState) (group.Mode, string) {
+	if mode := group.Mode(g.RelayMode); mode == group.ModeOwn {
+		return mode, strings.TrimSpace(g.RelayURL)
 	}
-	appKey, err := nodelink.NewNodeKey()
-	if err != nil {
-		return NodeView{}, nil, err
-	}
-	id, err := nodelink.NodeID(appKey)
-	if err != nil {
-		return NodeView{}, nil, err
-	}
+	return group.ModeProject, ""
+}
+
+// newNode is node id called name with appKey, the key its link derives from,
+// sealed, on the relay of the group and on the plans every node starts on.
+func (s *Service) newNode(id, name, appKey string) (store.Node, error) {
 	g, err := s.store.GetGroupState()
 	if err != nil {
-		return NodeView{}, nil, err
+		return store.Node{}, err
 	}
-	// A node reaches home over a relay whatever home's members use, so
-	// pairing without one still leaves it the project's.
-	mode, url := group.Mode(g.RelayMode), strings.TrimSpace(g.RelayURL)
-	if mode != group.ModeOwn {
-		mode, url = group.ModeProject, ""
-	}
+	mode, url := nodeRelay(g)
 	enc, err := secret.Encrypt(s.cfg.AppKey, []byte(appKey))
 	if err != nil {
-		return NodeView{}, nil, err
+		return store.Node{}, err
 	}
 	settings, err := s.store.GetSettings()
 	if err != nil {
-		return NodeView{}, nil, err
+		return store.Node{}, err
 	}
 	start := "daily " + nodeStartTime(settings.ContainersSchedule, time.Now())
-	n := store.Node{ID: id, Name: name, AppKeyEnc: enc, RelayMode: string(mode), RelayURL: url, CreatedAt: time.Now().Unix(),
-		ContainersCadence: start, FilesCadence: start}
-	compose, err := s.nodeCompose(n)
-	if err != nil {
-		return NodeView{}, nil, err
-	}
-	if err := s.store.AddNode(n); err != nil {
-		return NodeView{}, nil, err
-	}
-	link, err := s.nodeLink(n)
-	if err != nil {
-		_ = s.store.DeleteNode(id)
-		return NodeView{}, nil, err
-	}
-	s.keepNode(n, link)
-	return nodeViewOf(n), compose, nil
+	return store.Node{ID: id, Name: name, AppKeyEnc: enc, RelayMode: string(mode), RelayURL: url, CreatedAt: time.Now().Unix(),
+		ContainersCadence: start, FilesCadence: start}, nil
 }
 
 // nodeCompose returns the values node n's compose file takes, its APP_KEY
@@ -523,8 +509,9 @@ func (s *Service) nodeCompose(n store.Node) (map[string]string, error) {
 	return map[string]string{"MODE": "node", "APP_KEY": appKey, "NODE_HOME": home, "NODE_NAME": n.Name}, nil
 }
 
-// handleNodeCompose hands out the values a node's compose file takes again,
-// its APP_KEY among them, to set the node up anew on another server.
+// handleNodeCompose hands out the values the compose file of a node paired
+// by it takes again, its APP_KEY among them. A node adopted through the group
+// has none: another instance takes its place through the group.
 // POST /api/nodes/{id}/compose
 func (h *Handler) handleNodeCompose(w http.ResponseWriter, r *http.Request) {
 	if !h.requireSignIn(w, r, "showing a node's APP_KEY") {
@@ -533,6 +520,10 @@ func (h *Handler) handleNodeCompose(w http.ResponseWriter, r *http.Request) {
 	n, err := h.store.GetNode(r.PathValue("id"))
 	if errors.Is(err, store.ErrNodeNotFound) {
 		writeJSON(w, http.StatusNotFound, codedFailEnvelope(err, "not-found"))
+		return
+	}
+	if n.MemberID != "" {
+		writeJSON(w, http.StatusConflict, map[string]any{"ok": false, "code": codeNodeByPhrase, "error": "this node was adopted through the group and has no compose values; replace it with another instance of the group"})
 		return
 	}
 	compose, err := h.svc.nodeCompose(n)
@@ -650,27 +641,6 @@ func (h *Handler) handleListNodes(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"nodes": nodes}))
-}
-
-// handleAddNode makes a node and hands out, this once, the values its compose
-// file takes, its APP_KEY among them.
-// POST /api/nodes
-func (h *Handler) handleAddNode(w http.ResponseWriter, r *http.Request) {
-	var body struct {
-		Name string `json:"name"`
-	}
-	if !decodeBody(w, r, &body) || !h.requireSignIn(w, r, "adding a node") {
-		return
-	}
-	node, compose, err := h.svc.AddNode(body.Name)
-	switch {
-	case errors.Is(err, errNodeName):
-		writeJSON(w, http.StatusBadRequest, map[string]any{"ok": false, "error": err.Error()})
-	case err != nil:
-		writeJSON(w, http.StatusOK, failEnvelope(err))
-	default:
-		writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"node": node, "compose": compose}))
-	}
 }
 
 // handleReleaseNode lets a node go. told says whether the node heard it now;

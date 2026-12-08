@@ -745,6 +745,9 @@ type Service struct {
 	homeLink   *nodelink.Link
 	keptPrunes map[string]nodePrune
 	restPull   *imagePull
+	// nodeJoinMu keeps two homes that ask a node to become theirs at once
+	// from both being told yes.
+	nodeJoinMu sync.Mutex
 	// nodeRestDial is how home dials the rest-server of a node that keeps its
 	// own backups; nil dials it directly.
 	nodeRestDial func(ctx context.Context, network, addr string) (net.Conn, error)

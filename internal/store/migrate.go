@@ -4169,6 +4169,20 @@ CREATE TABLE IF NOT EXISTS phone_accounts (
 		alreadySatisfied: columnPresent("file_sets", "max_file_size"),
 		sql:              `ALTER TABLE file_sets ADD COLUMN max_file_size INTEGER NOT NULL DEFAULT 0;`,
 	},
+	{
+		// Home adopts a member of its group as a node, and the node keeps the
+		// key home holds a copy of along with what it needs to reach home
+		// after a restart. A node paired by compose keeps its rows as they are.
+		version:          nodePhraseMigration,
+		name:             "node_phrase_pairing",
+		alreadySatisfied: columnPresent("node_link", "planner_id"),
+		sql: `ALTER TABLE nodes ADD COLUMN member_id TEXT NOT NULL DEFAULT '';
+ALTER TABLE node_link ADD COLUMN key_enc BLOB NOT NULL DEFAULT x'';
+ALTER TABLE node_link ADD COLUMN home_key BLOB NOT NULL DEFAULT x'';
+ALTER TABLE node_link ADD COLUMN relay_mode TEXT NOT NULL DEFAULT '';
+ALTER TABLE node_link ADD COLUMN relay_url TEXT NOT NULL DEFAULT '';
+ALTER TABLE node_link ADD COLUMN planner_id TEXT NOT NULL DEFAULT '';`,
+	},
 }
 
 // hiddenZeroRuleRows are the sections with an all-zero own keep rule whose own
@@ -4912,6 +4926,9 @@ const anomalyHoldKeptMigration = 1001
 // fileSetSizeLimitMigration numbers the size above which a folder set leaves
 // files out.
 const fileSetSizeLimitMigration = 1002
+
+// nodePhraseMigration numbers the adoption of nodes through the group.
+const nodePhraseMigration = 1003
 
 // oneLineColumns are the names and locations the recovery kit prints.
 var oneLineColumns = []struct {

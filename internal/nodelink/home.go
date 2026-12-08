@@ -32,7 +32,8 @@ type Home struct {
 
 var errHome = errors.New("NODE_HOME does not belong to this APP_KEY; copy both from the same node on the home instance")
 
-func (h Home) check() error {
+// Check reports what keeps a node from reaching h.
+func (h Home) Check() error {
 	switch {
 	case h.ID == "":
 		return errors.New("nodelink: home has no id")
@@ -50,7 +51,7 @@ func (h Home) check() error {
 // sealed under that key, so it is refused next to any other APP_KEY and when
 // a character of it changed.
 func EncodeHome(nodeKey string, h Home) (string, error) {
-	if err := h.check(); err != nil {
+	if err := h.Check(); err != nil {
 		return "", err
 	}
 	mac, err := homeMAC(nodeKey)
@@ -88,7 +89,7 @@ func DecodeHome(nodeKey, raw string) (Home, error) {
 	if err := json.Unmarshal(body, &h); err != nil {
 		return Home{}, errHome
 	}
-	return h, h.check()
+	return h, h.Check()
 }
 
 func homeMAC(nodeKey string) (hash.Hash, error) {

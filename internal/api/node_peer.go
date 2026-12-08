@@ -67,15 +67,29 @@ const (
 )
 
 // OpenHomeLink connects this node to the home NODE_HOME names and answers its
-// calls there. It refuses a home other than the one that adopted this node.
+// calls there. It refuses a home other than the one that adopted this node,
+// and leaves NODE_HOME aside on a node a home adopted through the group.
 func (s *Service) OpenHomeLink(home nodelink.Home, name string) error {
-	name = cmp.Or(name, s.pairName())
-	routes, err := s.homeRoutes(home, name)
+	l, err := s.store.GetNodeLink()
+	if err != nil {
+		return err
+	}
+	if len(l.KeyEnc) > 0 {
+		log.Print("node: a home adopted this node through the group, so NODE_HOME is left aside")
+		return nil
+	}
+	return s.openHome(home, s.cfg.AppKey, cmp.Or(name, s.pairName()))
+}
+
+// openHome connects this node to home over the link nodeKey derives, in
+// place of any link it had.
+func (s *Service) openHome(home nodelink.Home, nodeKey, name string) error {
+	routes, err := s.homeRoutes(home, nodeKey, name)
 	if err != nil {
 		return err
 	}
 	link, err := nodelink.Open(nodelink.Config{
-		NodeKey: s.cfg.AppKey, Home: home.Key, Name: name, Deployment: s.deployment(),
+		NodeKey: nodeKey, Home: home.Key, Name: name, Deployment: s.deployment(),
 		Relay: home.Relay, RelayURL: home.RelayURL,
 	})
 	if err != nil {
@@ -83,8 +97,12 @@ func (s *Service) OpenHomeLink(home nodelink.Home, name string) error {
 	}
 	link.Serve(routes)
 	s.nodeMu.Lock()
+	old := s.homeLink
 	s.homeLink = link
 	s.nodeMu.Unlock()
+	if old != nil {
+		_ = old.Close()
+	}
 	return nil
 }
 
@@ -111,8 +129,8 @@ func (s *Service) CloseHomeLink() {
 // homeRoutes pins home's key for its signed calls and returns what answers
 // them. Before an adoption NODE_HOME may name another home or key, after one
 // it may not.
-func (s *Service) homeRoutes(home nodelink.Home, name string) (http.Handler, error) {
-	id, err := nodelink.NodeID(s.cfg.AppKey)
+func (s *Service) homeRoutes(home nodelink.Home, nodeKey, name string) (http.Handler, error) {
+	id, err := nodelink.NodeID(nodeKey)
 	if err != nil {
 		return nil, err
 	}
@@ -198,7 +216,7 @@ func (n *nodeSide) adopt(w http.ResponseWriter, r *http.Request) {
 	if link.ReleasedAt != 0 {
 		writeJSON(w, http.StatusConflict, map[string]any{
 			"ok": false, "code": codeNodeReleased,
-			"error": "home let this node go, and it takes a home again only with a new APP_KEY",
+			"error": "home let this node go, and it takes a home again when one adopts it through the group",
 		})
 		return
 	}

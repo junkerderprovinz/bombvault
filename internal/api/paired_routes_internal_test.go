@@ -538,7 +538,9 @@ var pairedRefused = []string{
 	"POST /api/anomalies/release",
 	// The servers home runs backups on, which hold a root shell on each.
 	"GET /api/nodes",
+	"GET /api/nodes/candidates",
 	"POST /api/nodes",
+	"POST /api/nodes/{id}/replace",
 	"DELETE /api/nodes/{id}",
 	"POST /api/nodes/{id}/placement",
 	"PUT /api/nodes/{id}/schedule",
@@ -549,6 +551,11 @@ var pairedRefused = []string{
 	"POST /api/nodes/{id}/api/{path...}",
 	"PATCH /api/nodes/{id}/api/{path...}",
 	"PUT /api/receiver/node-address",
+	// This instance as a node, which the server it lets plan it holds a root
+	// shell on.
+	"GET /api/node/home",
+	"PUT /api/node/planner",
+	"DELETE /api/node/planner",
 }
 
 // sessionRoutes are the registered routes that need a session.

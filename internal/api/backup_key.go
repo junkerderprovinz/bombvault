@@ -87,11 +87,11 @@ func (s *Service) forgetBackupKey() {
 	s.backupKeyMu.Unlock()
 }
 
-// backupKey returns the key the backups are under. A node's are always
-// under its own APP_KEY, which home derives their password from.
+// backupKey returns the key the backups are under. A node's are under its
+// node key, which home keeps a copy of and derives their password from.
 func (s *Service) backupKey() (string, error) {
 	if s.cfg.Mode == config.ModeNode {
-		return s.cfg.AppKey, nil
+		return s.nodeKey()
 	}
 	k := s.currentBackupKey()
 	switch {

@@ -471,17 +471,23 @@ func (s *Service) nodesKitSection(w func(string, ...any)) {
 		log.Printf("api: recovery kit: the repositories of the nodes could not be read: %v", err)
 	}
 	w("## Nodes\n\n")
-	w("These servers back up for this one. A node set up again with the same APP_KEY\n")
-	w("and NODE_HOME is the same node. Its repositories open with the restic password\n")
-	w("of its APP_KEY, and with this server's password above as well. This server keeps\n")
-	w("each node's containers, folder sets and runs and gives them back to it.\n\n")
+	w("These servers back up for this one. An instance that joins the group with the\n")
+	w("group's phrase takes the place of a lost node once this server hands it the\n")
+	w("node's key. A node paired by its compose file is the same node again when set\n")
+	w("up with the same APP_KEY and NODE_HOME. Its repositories open with the restic\n")
+	w("password of its key, and with this server's password above as well. This server\n")
+	w("keeps each node's containers, folder sets and runs and gives them back to it.\n\n")
 	for _, n := range nodes {
 		w("- %s (id %s)\n", n.Name, n.ID)
+		label := "APP_KEY"
+		if n.MemberID != "" {
+			label = "node key"
+		}
 		appKey, err := s.nodeAppKey(n)
 		if err != nil {
-			w("  APP_KEY: (it does not open with this server's APP_KEY)\n")
+			w("  %s: (it does not open with this server's APP_KEY)\n", label)
 		} else {
-			w("  APP_KEY: %s\n", appKey)
+			w("  %s: %s\n", label, appKey)
 			w("  restic password: %s\n", restickey.Derive(appKey))
 		}
 		for _, rr := range repos {
