@@ -17,9 +17,6 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/application"
 )
 
-// uniqueID names the app to the system, which lets one window run at a time.
-const uniqueID = "com.junkerderprovinz.bombvault.desktop"
-
 //go:embed build/tray.ico
 var trayIcon []byte
 
@@ -44,6 +41,7 @@ func main() {
 		os.Exit(desktop.CLI(os.Args[1:], os.Stdout, os.Stderr, tools))
 	}
 	logTo(filepath.Join(paths.DataDir, "logs", "desktop.log"))
+	uniqueID := desktop.AppID(paths.DataDir)
 	in, err := desktop.Open(paths, tools)
 	if errors.Is(err, desktop.ErrRunning) {
 		// Wails shows the window of a running app and ends this process. An
