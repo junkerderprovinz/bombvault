@@ -25,10 +25,10 @@ const junk: ExcludePreset = {
 };
 const preset: FileSetPresetResponse = { ok: true, offered: false, name: "", path: "", excludes: [], junk };
 
-function renderForm(hostRoot = "/mnt") {
+function renderForm(hostRoot = "/mnt", found = [{ name: "photos", path: "user/photos" }]) {
   render(
     <FolderAddForm
-      found={[{ name: "photos", path: "user/photos" }]}
+      found={found}
       foundUnder="user"
       taken={new Set()}
       preset={preset}
@@ -104,6 +104,23 @@ describe("found folders", () => {
     renderForm();
     expect(screen.getByText("/mnt/user/photos")).toBeTruthy();
     expect(screen.getByRole("img", { name: en["backups.add.foundHint"].replace("{path}", "/mnt/user") })).toBeTruthy();
+  });
+
+  it("give a set name that keeps umlauts and accents readable", async () => {
+    for (const [folder, want] of [
+      ["Öffentlich", "Oeffentlich"],
+      ["Größe Übersicht", "Groesse-Uebersicht"],
+      ["Café", "Cafe"],
+    ]) {
+      created.mockClear();
+      renderForm("/", [{ name: folder, path: `home/${folder}` }]);
+      fireEvent.click(screen.getByText(folder));
+      await act(async () => {
+        fireEvent.click(screen.getByRole("button", { name: en["dest.folder.create"] }));
+      });
+      expect(created.mock.calls[0][0]).toMatchObject({ name: want });
+      cleanup();
+    }
   });
 });
 

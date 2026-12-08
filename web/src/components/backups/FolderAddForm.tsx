@@ -36,10 +36,18 @@ export interface FolderAddParts {
   forward: ReactNode;
 }
 
+const SPELLED_OUT: Record<string, string> = { Ä: "Ae", Ö: "Oe", Ü: "Ue", ä: "ae", ö: "oe", ü: "ue", ß: "ss" };
+
 // A set's name becomes a restic tag, which takes letters, digits, dot,
-// underscore and hyphen and has to start with a letter or digit.
+// underscore and hyphen and has to start with a letter or digit. Umlauts are
+// spelled out and accents dropped, so "Öffentlich" does not lose its first
+// letter.
 function nameFor(folder: string): string {
-  const clean = folder.replace(/[^A-Za-z0-9._-]+/g, "-").replace(/^[^A-Za-z0-9]+/, "");
+  const latin = folder
+    .replace(/[ÄÖÜäöüß]/g, (c) => SPELLED_OUT[c])
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "");
+  const clean = latin.replace(/[^A-Za-z0-9._-]+/g, "-").replace(/^[^A-Za-z0-9]+/, "");
   return clean.charAt(0).toUpperCase() + clean.slice(1);
 }
 
