@@ -293,6 +293,9 @@ func scrubBypassMessage(err error) (string, bool) {
 		// a platform-mismatch refusal (TestNotify's Unraid channel, the
 		// dashboard-tile plugin) — see unraidPlatformMismatchError.
 		return err.Error(), true
+	case errors.Is(err, restic.ErrRepoLeft):
+		// The folder is where the backup may have written instead.
+		return err.Error(), true
 	case errors.Is(err, backup.ErrZFSRefusal):
 		// Built from validated dataset names and reason codes, with the host's
 		// own paths already taken out by zfsHostDetail.

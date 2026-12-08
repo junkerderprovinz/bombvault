@@ -2010,6 +2010,12 @@ func bypassMessage(err error) (string, bool) {
 	if errors.Is(err, ErrRestoreConflict) || errors.Is(err, ErrZFSRefusal) {
 		return err.Error(), true
 	}
+	// A backup whose repository left its folder names that folder, the one
+	// place to look for what it wrote.
+	var reason interface{ RunReason() string }
+	if errors.As(err, &reason) {
+		return err.Error(), true
+	}
 	return "", false
 }
 

@@ -1581,9 +1581,17 @@ func (r Restic) run(ctx context.Context, args []string, m Mode) ([]byte, error) 
 // symlinked or automounted directory gets the path it asked for only when PWD
 // says so. Go's exec fills PWD in by itself only when Env is nil, which it
 // never is here.
-func (r Restic) runIn(ctx context.Context, dir string, args []string, m Mode) ([]byte, error) {
+func (r Restic) runIn(ctx context.Context, dir string, args []string, m Mode) (out []byte, err error) {
 	if err := checkRepoArgs(args); err != nil {
 		return nil, err
+	}
+	if subcommand(args) == "backup" {
+		left := watchRepo(args)
+		defer func() {
+			if lErr := left(); lErr != nil {
+				out, err = nil, lErr
+			}
+		}()
 	}
 	ctx, cmd, done := r.command(ctx, args...)
 	defer done()
@@ -1600,8 +1608,6 @@ func (r Restic) runIn(ctx context.Context, dir string, args []string, m Mode) ([
 		cmd.Dir = dir
 		env = append(env, "PWD="+dir)
 	}
-	var out []byte
-	var err error
 	// When a progress sink is present (backup/restore), stream stdout so each
 	// --json "status" line's percentage reaches the UI live; otherwise capture
 	// the full output in one shot (the default for snapshots/ls/check/forget).
@@ -2894,7 +2900,11 @@ func (r Restic) BackupStdin(ctx context.Context, repo string, rd io.Reader, path
 	defer done()
 	cmd.Env = r.authEnv(m)
 	start := time.Now()
+	left := watchRepo(args)
 	out, err := runWithStdin(cmd, args, rd)
+	if lErr := left(); lErr != nil {
+		return Summary{}, lErr
+	}
 	err = ctxCancelErr(ctx, args, err)
 	if err != nil {
 		// A single stdin stream can still trip restic's exit-3 ("source could not
@@ -2954,6 +2964,7 @@ func (r Restic) BackupFromCommand(ctx context.Context, repo, stdinPath string, t
 	start := time.Now()
 	watch := WatcherFrom(ctx)
 	defer reporting(ctx)()
+	left := watchRepo(args)
 	out, stderr, err := scanLinesStderr(cmd, args, func(line []byte) {
 		if watch == nil {
 			return
@@ -2963,6 +2974,9 @@ func (r Restic) BackupFromCommand(ctx context.Context, repo, stdinPath string, t
 		}
 	})
 	lines := subprocessLines(stderr)
+	if lErr := left(); lErr != nil {
+		return Summary{}, lines, lErr
+	}
 	if err != nil {
 		if cmd.ProcessState != nil && cmd.ProcessState.ExitCode() == 3 {
 			sum, _ := ParseBackupSummary(out)

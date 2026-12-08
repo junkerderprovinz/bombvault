@@ -37,6 +37,17 @@ func TestMain(m *testing.M) {
 		}
 		time.Sleep(30 * time.Second)
 		os.Exit(1)
+	case "backup-swaps-repo", "backup-summary":
+		// A drive pulled during the backup leaves its mount point behind as an
+		// empty folder, and restic writes on into that.
+		if os.Getenv(fakeResticEnv) == "backup-swaps-repo" {
+			repo := os.Args[slices.Index(os.Args, "-r")+1]
+			if os.Rename(repo, repo+".pulled") != nil || os.Mkdir(repo, 0o700) != nil {
+				os.Exit(2)
+			}
+		}
+		fmt.Println(`{"message_type":"summary","snapshot_id":"5e1f","files_new":1}`)
+		os.Exit(0)
 	case "start-sleeper":
 		// A BombVault that starts restic and is killed while it runs.
 		m := Mode{Env: []string{fakeResticEnv + "=sleep"}}
