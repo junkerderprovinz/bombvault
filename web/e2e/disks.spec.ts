@@ -95,7 +95,22 @@ test("a Linux disk on LVM offers the block image", async ({ page }) => {
   await open(page, "/disks/sets/new");
   await page.getByRole("checkbox", { name: "Crucial P3 500GB" }).click();
   const mode = page.locator('[data-spot="disks-linux-mode"]');
-  await expect(mode.getByRole("radio", { name: new RegExp(t("disks.linux.block")) })).toBeEnabled();
+  const block = mode.getByRole("button", { name: t("disks.linux.block") });
+  await expect(block).toBeEnabled();
+  await block.click();
+  await expect(block).toHaveAttribute("aria-pressed", "true");
+  await expect(mode.getByRole("button", { name: t("disks.linux.files") })).toHaveAttribute("aria-pressed", "false");
+});
+
+test("a set's storage locations stand side by side as buttons with their marks", async ({ page }) => {
+  await open(page, `/disks/sets/${SYSTEM_SET}?tab=settings`);
+  const places = page.getByRole("group", { name: t("disks.whereTitle") });
+  await expect(places.getByRole("button")).not.toHaveCount(0);
+  await expect(places.locator('[aria-pressed="true"]')).toHaveCount(1);
+  const [first, second] = await places.getByRole("button").all();
+  const a = await first.boundingBox();
+  const b = second && (await second.boundingBox());
+  if (b) expect(Math.abs(a!.y - b.y)).toBeLessThan(4);
 });
 
 test("writing an image back refuses the running disk and asks for the target's name", async ({ page }) => {

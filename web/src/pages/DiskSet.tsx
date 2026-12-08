@@ -12,7 +12,6 @@ import { type CadenceMode } from "../components/CadenceBuilder";
 import { setDisks, useDiskData } from "../components/disks/diskData";
 import { DiskRow, FIELD } from "../components/disks/DiskRow";
 import { DrillCards } from "../components/disks/DrillCards";
-import { Choice, Choices } from "../components/entry/Choice";
 import { Note } from "../components/entry/Note";
 import { IconDesktop, IconEye, IconSave } from "../components/glyphs";
 import { IconBackupNow, IconDatabase, IconGear, IconRestore, IconTabIntegrity } from "../components/navGlyphs";
@@ -22,7 +21,9 @@ import { PageTitle } from "../components/PageTitle";
 import { PlanButton } from "../components/PlanButton";
 import { Selector } from "../components/Selector";
 import { KeepCountFields } from "../components/storage/keepFields";
+import { LocationButtons } from "../components/storage/LocationButtons";
 import { Rows, SettingRow } from "../components/storage/rows";
+import type { StorageLocation } from "../lib/api";
 import { hueVars } from "../lib/appearance";
 import { IMAGE_KEEP_PRESETS, backUpDiskSet, hasBitLocker, type Disk, hasLinux, hasLvm, listDiskImages, saveDiskSet, type DiskImage, type DiskSet } from "../lib/disks";
 import { humanBytes } from "../lib/forecast";
@@ -54,6 +55,11 @@ const KEEP_MODES: { id: KeepMode; label: TranslationKey }[] = [
   { id: "balanced", label: "storage.keep.balanced" },
   { id: "long", label: "storage.keep.long" },
   { id: "custom", label: "storage.keep.custom" },
+];
+
+const LINUX_MODES: { id: DiskSet["linuxMode"]; label: TranslationKey }[] = [
+  { id: "files", label: "disks.linux.files" },
+  { id: "block", label: "disks.linux.block" },
 ];
 
 const NEW_SET: DiskSet = {
@@ -148,7 +154,7 @@ function SetForm({
   draft: DiskSet;
   onChange: (next: DiskSet) => void;
   disks: Disk[];
-  locations: { id: string; name: string; where: string }[];
+  locations: StorageLocation[];
   nextHue: () => number;
 }) {
   const { t } = useT();
@@ -195,17 +201,27 @@ function SetForm({
 
       {linux && (
         <Card title={t("disks.linuxTitle")} hint={t("disks.linuxHint")} hueIndex={nextHue()}>
-          <div data-spot="disks-linux-mode">
-            <Choices label={t("disks.linuxTitle")}>
-              <Choice on={draft.linuxMode === "files"} title={t("disks.linux.files")} text={t("disks.linux.filesText")} onPick={() => onChange({ ...draft, linuxMode: "files" })} />
-              <Choice
-                on={draft.linuxMode === "block"}
-                title={t("disks.linux.block")}
-                text={t(hasLvm(linux) ? "disks.linux.blockText" : "disks.linux.blockNeedsLvm")}
-                disabled={!hasLvm(linux)}
-                onPick={() => onChange({ ...draft, linuxMode: "block" })}
-              />
-            </Choices>
+          <div data-spot="disks-linux-mode" className="flex flex-col gap-3">
+            <div role="group" aria-label={t("disks.linuxTitle")} className="flex flex-wrap gap-2">
+              {LINUX_MODES.map(({ id, label }) => {
+                const needsLvm = id === "block" && !hasLvm(linux);
+                return (
+                  <Button
+                    key={id}
+                    label={t(label)}
+                    labelKey={label}
+                    keepLabel
+                    tone={draft.linuxMode === id ? "accent" : "neutral"}
+                    pressed={draft.linuxMode === id}
+                    disabled={needsLvm}
+                    title={needsLvm ? t("disks.linux.blockNeedsLvm") : undefined}
+                    onClick={() => onChange({ ...draft, linuxMode: id })}
+                  />
+                );
+              })}
+            </div>
+            <p className="text-sm text-stone-textSub">{t(draft.linuxMode === "block" ? "disks.linux.blockText" : "disks.linux.filesText")}</p>
+            {!hasLvm(linux) && <p className="text-sm text-stone-textMuted">{t("disks.linux.blockNeedsLvm")}</p>}
           </div>
         </Card>
       )}
@@ -252,11 +268,12 @@ function SetForm({
       </Card>
 
       <Card title={t("disks.whereTitle")} hint={t("disks.whereHint")} hueIndex={nextHue()}>
-        <Choices label={t("disks.whereTitle")}>
-          {locations.map((l) => (
-            <Choice key={l.id} on={draft.target === l.id} title={l.name} text={l.where} onPick={() => onChange({ ...draft, target: l.id })} />
-          ))}
-        </Choices>
+        <LocationButtons
+          label={t("disks.whereTitle")}
+          items={locations.map((l) => ({ id: l.id, label: l.name, mark: l, title: l.where }))}
+          active={new Set([draft.target])}
+          onPress={(target) => onChange({ ...draft, target })}
+        />
       </Card>
 
       {windows && (
