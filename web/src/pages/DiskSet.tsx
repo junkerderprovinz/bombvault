@@ -14,7 +14,7 @@ import { DiskRow, FIELD } from "../components/disks/DiskRow";
 import { DrillCards } from "../components/disks/DrillCards";
 import { Note } from "../components/entry/Note";
 import { IconDesktop, IconEye, IconSave } from "../components/glyphs";
-import { IconBackupNow, IconDatabase, IconGear, IconRestore, IconTabIntegrity } from "../components/navGlyphs";
+import { IconBackupNow, IconDatabase, IconFiles, IconGear, IconRestore, IconTabIntegrity } from "../components/navGlyphs";
 import { Notice } from "../components/Notice";
 import { PageAction, PageActions } from "../components/PageActions";
 import { PageTitle } from "../components/PageTitle";
@@ -57,9 +57,9 @@ const KEEP_MODES: { id: KeepMode; label: TranslationKey }[] = [
   { id: "custom", label: "storage.keep.custom" },
 ];
 
-const LINUX_MODES: { id: DiskSet["linuxMode"]; label: TranslationKey }[] = [
-  { id: "files", label: "disks.linux.files" },
-  { id: "block", label: "disks.linux.block" },
+const LINUX_MODES: { id: DiskSet["linuxMode"]; label: TranslationKey; glyph: () => React.JSX.Element }[] = [
+  { id: "files", label: "disks.linux.files", glyph: IconFiles },
+  { id: "block", label: "disks.linux.block", glyph: IconDatabase },
 ];
 
 const NEW_SET: DiskSet = {
@@ -203,13 +203,14 @@ function SetForm({
         <Card title={t("disks.linuxTitle")} hint={t("disks.linuxHint")} hueIndex={nextHue()}>
           <div data-spot="disks-linux-mode" className="flex flex-col gap-3">
             <div role="group" aria-label={t("disks.linuxTitle")} className="flex flex-wrap gap-2">
-              {LINUX_MODES.map(({ id, label }) => {
+              {LINUX_MODES.map(({ id, label, glyph: Glyph }) => {
                 const needsLvm = id === "block" && !hasLvm(linux);
                 return (
                   <Button
                     key={id}
                     label={t(label)}
                     labelKey={label}
+                    glyph={<Glyph />}
                     keepLabel
                     tone={draft.linuxMode === id ? "accent" : "neutral"}
                     pressed={draft.linuxMode === id}
