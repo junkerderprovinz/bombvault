@@ -40,9 +40,7 @@ const usage = `usage: bombvault-desktop <command>
   run [--port N] [--restic PATH] [--rclone PATH]
                   serve this computer's backups and their interface
   status          say whether the instance runs and where
-  install-unit [run flags]
-                  write the systemd user unit that starts it at login
-`
+` + installUsage
 
 // CLI runs the command args name and returns the exit code. The programs in
 // packed are the defaults of run, and where packed has none, those next to
