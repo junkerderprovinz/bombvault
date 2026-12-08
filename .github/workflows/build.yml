@@ -64,7 +64,7 @@ jobs:
   # weekly rebuild build what is already there.
   glimstone:
     if: github.ref_type == 'tag'
-    uses: junkerderprovinz/junkerderprovinz/.github/workflows/glimstone-current.yml@f43ca8a9f4b71d840017d9070c2ecaa232b48192 # main
+    uses: junkerderprovinz/junkerderprovinz/.github/workflows/glimstone-current.yml@6ccdb3be1ee9d7f406081a4d768baeca4c06e639 # main
 
   # The build job waits for this, so an image that does not boot never reaches
   # the registry.
