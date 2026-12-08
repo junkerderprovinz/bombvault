@@ -102,11 +102,12 @@ test("a Linux disk on LVM offers the block image", async ({ page }) => {
   await expect(mode.getByRole("button", { name: t("disks.linux.files") })).toHaveAttribute("aria-pressed", "false");
 });
 
-test("a set's storage locations stand side by side as buttons with their marks", async ({ page }) => {
+test("a set's storage locations stand side by side as buttons with their marks", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name.startsWith("mobile"), "a phone stacks them");
   await open(page, `/disks/sets/${SYSTEM_SET}?tab=settings`);
   const places = page.getByRole("group", { name: t("disks.whereTitle") });
   await expect(places.getByRole("button")).not.toHaveCount(0);
-  await expect(places.locator('[aria-pressed="true"]')).toHaveCount(1);
+  await expect(places.locator('[aria-current="true"]')).toHaveCount(1);
   const [first, second] = await places.getByRole("button").all();
   const a = await first.boundingBox();
   const b = second && (await second.boundingBox());
