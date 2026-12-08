@@ -157,3 +157,16 @@ func TestABackupStoppedByTheShutdownBeforeItsRunIsRecordedAsCancelled(t *testing
 		t.Fatalf("run = %+v, want cancelled with the shutdown reason", run)
 	}
 }
+
+func TestABackupThatFailsOnceTheShutdownBeganCountsAsCancelled(t *testing.T) {
+	s := &Service{}
+	if err := s.registerBackupCancel(context.Background(), "container:adminer", func() {}); err != nil {
+		t.Fatal(err)
+	}
+	s.shuttingDown.Store(true)
+	err := errors.New("init repo: restic init cancelled: context canceled")
+	s.endBackupCancel("container:adminer", &err)
+	if !IsBackupCancelled(err) {
+		t.Fatalf("err = %v, want it to count as cancelled so the round logs no failure", err)
+	}
+}

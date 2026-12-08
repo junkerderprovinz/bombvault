@@ -19223,6 +19223,9 @@ func (s *Service) pruneDomain(ctx context.Context, domain, source string, pick r
 		status, note := "success", retentionPausedNote(paused)
 		if err != nil {
 			status, note = "failed", truncateRunErr(err)
+			if st, m, changed := s.shutdownStatus(status); changed {
+				status, note = st, m
+			}
 		}
 		if fErr := s.store.FinishRun(runID, status, "", 0, note); fErr != nil {
 			log.Printf("api: prune %s: could not finish run record: %v", domain, fErr) //nolint:gosec // G706: domain is a fixed literal

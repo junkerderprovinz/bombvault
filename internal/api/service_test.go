@@ -5735,6 +5735,8 @@ type fakeResticEngine struct {
 	dumpErr         error
 	forgetPolicyErr error
 	pruneErr        error // when set, the manual (no-policy) Prune call fails
+	// onPrune runs inside Prune, so a test can stop BombVault while one runs.
+	onPrune func()
 	checkErr        error
 	checkDataRepos  []string // repo of each CheckData (drill) call
 	checkDataPct    []int    // subset percent of each CheckData call
@@ -6322,6 +6324,9 @@ func (f *fakeResticEngine) Prune(ctx context.Context, repo string, m restic.Mode
 	f.maintCtxErrs = append(f.maintCtxErrs, ctx.Err())
 	f.manualPruned = append(f.manualPruned, repo)
 	f.prunedModes = append(f.prunedModes, m)
+	if f.onPrune != nil {
+		f.onPrune()
+	}
 	return f.pruneErr
 }
 

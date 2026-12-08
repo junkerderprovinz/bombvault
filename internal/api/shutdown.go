@@ -80,17 +80,17 @@ func (e cancelledBackupError) Error() string   { return e.err.Error() }
 func (e cancelledBackupError) Unwrap() []error { return []error{e.err, errBackupCancelled} }
 
 // endBackupCancel is the deferred unregisterBackupCancel of a backup that
-// returns *err. A failure of a backup the user cancelled comes back matching
-// errBackupCancelled.
+// returns *err. A failure of a backup the user cancelled, or one that ends after
+// the stop signal, comes back matching errBackupCancelled, as its run row says.
 func (s *Service) endBackupCancel(key string, err *error) {
-	if *err != nil && s.backupWasCancelled(key) {
+	if *err != nil && (s.backupWasCancelled(key) || s.shuttingDown.Load()) {
 		*err = cancelledBackupError{*err}
 	}
 	s.unregisterBackupCancel(key)
 }
 
-// IsBackupCancelled reports whether err is the failure of a backup the user
-// cancelled, which a round of several items counts as no failure.
+// IsBackupCancelled reports whether err is the failure of a backup the user or
+// the shutdown cancelled, which a round of several items counts as no failure.
 func IsBackupCancelled(err error) bool { return errors.Is(err, errBackupCancelled) }
 
 // backupEnding is the word a log line uses for a backup that returned err.
