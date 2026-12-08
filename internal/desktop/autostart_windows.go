@@ -1,6 +1,7 @@
 package desktop
 
 import (
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -8,7 +9,8 @@ import (
 	"golang.org/x/sys/windows/registry"
 )
 
-const installUsage = `  install-unit    start BombVault in the tray when you sign in to Windows
+const unitUsage = `  install-unit    start BombVault in the tray when you sign in to Windows
+  uninstall-unit  undo install-unit
 `
 
 // runKey is where Windows looks up the programs it starts when the user signs
@@ -42,5 +44,21 @@ func installUnit(args []string, out io.Writer) int {
 		return 1
 	}
 	_, _ = fmt.Fprintln(out, "BombVault starts when you sign in to Windows")
+	return 0
+}
+
+// uninstallUnit takes BombVault out of what Windows starts when the user signs
+// in.
+func uninstallUnit(out io.Writer) int {
+	k, err := registry.OpenKey(registry.CURRENT_USER, runKey, registry.SET_VALUE)
+	if err == nil {
+		err = k.DeleteValue(runValue)
+		_ = k.Close()
+	}
+	if err != nil && !errors.Is(err, registry.ErrNotExist) {
+		_, _ = fmt.Fprintln(out, err)
+		return 1
+	}
+	_, _ = fmt.Fprintln(out, "BombVault does not start when you sign in to Windows")
 	return 0
 }

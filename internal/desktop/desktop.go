@@ -40,7 +40,7 @@ const usage = `usage: bombvault-desktop <command>
   run [--port N] [--restic PATH] [--rclone PATH]
                   serve this computer's backups and their interface
   status          say whether the instance runs and where
-` + installUsage
+` + unitUsage
 
 // TrayFlag starts the desktop app with its window closed and only the tray
 // icon showing, as it starts when the user signs in.
@@ -66,6 +66,8 @@ func CLI(args []string, stdout, stderr io.Writer, packed Tools) int {
 		return status(paths, stdout)
 	case "install-unit":
 		return installUnit(args[1:], stdout)
+	case "uninstall-unit":
+		return uninstallUnit(stdout)
 	default:
 		_, _ = fmt.Fprint(stderr, usage)
 		return 2
