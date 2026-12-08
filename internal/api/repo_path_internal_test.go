@@ -113,3 +113,10 @@ func TestResolveRepoAcceptedForms(t *testing.T) {
 		t.Fatalf("a remote URL must pass through verbatim, got (%q, %v)", got, err)
 	}
 }
+
+func TestAComputerNamesItsRootWithoutTheServerMount(t *testing.T) {
+	err := repoPathError("/", "/home/anna/backup", paths.ErrAbsoluteSub)
+	if msg := err.Error(); strings.Contains(msg, "Host Data") || !strings.Contains(msg, "root folder of this computer") || !strings.Contains(msg, `"home/anna/backup"`) {
+		t.Errorf("message: %s", msg)
+	}
+}

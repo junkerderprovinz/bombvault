@@ -5,6 +5,7 @@
 package desktop
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -43,8 +44,10 @@ const usage = `usage: bombvault-desktop <command>
                   write the systemd user unit that starts it at login
 `
 
-// CLI runs the command args name and returns the exit code.
-func CLI(args []string, stdout, stderr io.Writer) int {
+// CLI runs the command args name and returns the exit code. The programs in
+// packed are the defaults of run, and where packed has none, those next to
+// this program.
+func CLI(args []string, stdout, stderr io.Writer, packed Tools) int {
 	if len(args) == 0 {
 		_, _ = fmt.Fprint(stderr, usage)
 		return 2
@@ -56,7 +59,7 @@ func CLI(args []string, stdout, stderr io.Writer) int {
 	}
 	switch args[0] {
 	case "run":
-		return run(paths, args[1:], stderr)
+		return run(paths, args[1:], stderr, packed)
 	case "status":
 		return status(paths, stdout)
 	case "install-unit":
@@ -74,13 +77,13 @@ type Tools struct {
 	Rclone string
 }
 
-func run(paths config.NativePaths, args []string, stderr io.Writer) int {
+func run(paths config.NativePaths, args []string, stderr io.Writer, packed Tools) int {
 	fs := flag.NewFlagSet("run", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	port := fs.Int("port", 0, "port on 127.0.0.1 to serve the interface on, 0 for any free one")
 	var t Tools
-	fs.StringVar(&t.Restic, "restic", bundled("restic"), "the restic program")
-	fs.StringVar(&t.Rclone, "rclone", bundled("rclone"), "the rclone program restic reaches cloud storage with")
+	fs.StringVar(&t.Restic, "restic", cmp.Or(packed.Restic, bundled("restic")), "the restic program")
+	fs.StringVar(&t.Rclone, "rclone", cmp.Or(packed.Rclone, bundled("rclone")), "the rclone program restic reaches cloud storage with")
 	if fs.Parse(args) != nil {
 		return 2
 	}

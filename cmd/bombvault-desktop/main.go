@@ -9,5 +9,5 @@ import (
 )
 
 func main() {
-	os.Exit(desktop.CLI(os.Args[1:], os.Stdout, os.Stderr))
+	os.Exit(desktop.CLI(os.Args[1:], os.Stdout, os.Stderr, desktop.Tools{}))
 }

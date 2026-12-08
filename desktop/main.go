@@ -28,19 +28,18 @@ var appIcon []byte
 var bundledTools embed.FS
 
 func main() {
-	if len(os.Args) > 1 {
-		os.Exit(desktop.CLI(os.Args[1:], os.Stdout, os.Stderr))
-	}
 	paths, err := config.DefaultNativePaths()
 	if err != nil {
 		log.Fatal(err)
 	}
-	logTo(filepath.Join(paths.DataDir, "logs", "desktop.log"))
-
 	tools, err := unpackTools(bundledTools, filepath.Join(paths.DataDir, "bin"))
 	if err != nil {
 		log.Fatalf("unpacking restic and rclone: %v", err)
 	}
+	if len(os.Args) > 1 {
+		os.Exit(desktop.CLI(os.Args[1:], os.Stdout, os.Stderr, tools))
+	}
+	logTo(filepath.Join(paths.DataDir, "logs", "desktop.log"))
 	in, err := desktop.Open(paths, tools)
 	if err != nil {
 		log.Fatalf("starting the instance: %v", err)

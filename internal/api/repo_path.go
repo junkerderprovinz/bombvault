@@ -67,8 +67,12 @@ func hostRelativeSuggestion(sourceRoot, loc string) string {
 }
 
 // hostRootName names the mount in messages: the Unraid template's label plus the
-// host path behind it.
+// host path behind it. An instance installed on a computer has the whole
+// computer under its root and no mount.
 func hostRootName(sourceRoot string) string {
+	if sourceRoot == "/" {
+		return "the root folder of this computer"
+	}
 	if root := strings.TrimSuffix(sourceRoot, "/"); root != "" {
 		return `the "Host Data" mount (` + root + ")"
 	}
