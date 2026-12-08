@@ -53,6 +53,9 @@ rmSync(build, { recursive: true, force: true })
 mkdirSync(join(build, 'windows'), { recursive: true })
 mkdirSync(join(build, 'tools'), { recursive: true })
 
+// Vite keeps what earlier builds left in web/dist, and the program would
+// carry all of it.
+rmSync(join(root, 'web', 'dist', 'assets'), { recursive: true, force: true })
 // The instance takes no disk images, so the app offers folders alone.
 run('npm', ['run', 'build'], join(root, 'web'), { VITE_DISK_IMAGES: 'off' })
 
