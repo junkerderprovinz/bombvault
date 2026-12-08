@@ -8,6 +8,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -20,6 +21,9 @@ import (
 // builder makes.
 const fakeResticEnv = "BOMBVAULT_FAKE_RESTIC"
 
+// fakePIDFileEnv names the file a sleeping stand-in writes its process id to.
+const fakePIDFileEnv = "BOMBVAULT_FAKE_PIDFILE"
+
 // unreadableLines are what restic --json writes for two files it could not
 // read: one error object each, then a plain warning.
 const unreadableLines = `{"message_type":"error","error":{"message":"open /data/private/key.pem: permission denied"},"during":"archival","item":"/data/private/key.pem"}
@@ -28,7 +32,15 @@ const unreadableLines = `{"message_type":"error","error":{"message":"open /data/
 func TestMain(m *testing.M) {
 	switch os.Getenv(fakeResticEnv) {
 	case "sleep":
+		if p := os.Getenv(fakePIDFileEnv); p != "" {
+			_ = os.WriteFile(p, []byte(strconv.Itoa(os.Getpid())), 0o600)
+		}
 		time.Sleep(30 * time.Second)
+		os.Exit(1)
+	case "start-sleeper":
+		// A BombVault that starts restic and is killed while it runs.
+		m := Mode{Env: []string{fakeResticEnv + "=sleep"}}
+		_, _ = Restic{Bin: os.Args[0]}.run(context.Background(), []string{"-r", "/repo", "snapshots"}, m)
 		os.Exit(1)
 	case "snapshots-unreadable":
 		// What restic 0.19.1 does with a snapshots folder it cannot read.
