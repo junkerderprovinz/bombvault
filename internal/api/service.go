@@ -16059,6 +16059,18 @@ func (s *Service) ListFileSetViews(ctx context.Context) ([]FileSetView, error) {
 	return views, nil
 }
 
+// The refusals of a set's folder, with the codes that let the desktop app word
+// them for a folder on the computer.
+var (
+	errSetPathInvalid = errors.New("invalid path: must be a relative subpath under the host mount")
+	errSetPathMissing = errors.New("source path not found under the host mount")
+)
+
+const (
+	codeSetPathInvalid = "set-path-invalid"
+	codeSetPathMissing = "set-path-missing"
+)
+
 // validateFileSet guards everything a file set feeds into: the name becomes a
 // restic tag and a progress key, so it passes the same strict charset as
 // container names; the path must be a relative subpath under the host mount,
@@ -16082,11 +16094,11 @@ func (s *Service) validateFileSet(fs store.FileSet, checkPathExists bool) error 
 	}
 	resolved, err := paths.Resolve(s.cfg.HostMountRoot, fs.Path)
 	if err != nil {
-		return errors.New("invalid path: must be a relative subpath under the host mount")
+		return errSetPathInvalid
 	}
 	if checkPathExists {
 		if _, statErr := os.Stat(hostfs.Native(resolved)); statErr != nil { //nolint:gosec // G703: resolved is containment-validated under the host mount root
-			return errors.New("source path not found under the host mount")
+			return errSetPathMissing
 		}
 	}
 	return nil

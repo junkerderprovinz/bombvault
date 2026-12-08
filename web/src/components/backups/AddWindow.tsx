@@ -9,7 +9,7 @@ import {
   type ZFSHostResult,
 } from "../../lib/api";
 import type { EntryKind } from "../../lib/backupEntry";
-import { DISK_ADD_PATH, DISK_IMAGES, type AddedKind } from "../../lib/backupList";
+import { DISK_ADD_PATH, DISK_IMAGES, diskFree, type AddedKind } from "../../lib/backupList";
 import { useT } from "../../lib/i18n";
 import { useDesktopApp } from "../../lib/usePlatform";
 import { InstanceWindow } from "../../pages/instances/InstanceWindow";
@@ -157,7 +157,7 @@ export function AddWindow({
         {({ body, cancel: formCancel, forward }) =>
           frame(
             t("backups.add.title"),
-            t(desktopApp ? "backups.add.hintDesktop" : "backups.add.hint"),
+            t(desktopApp ? diskFree("backups.add.hintDesktop") : "backups.add.hint"),
             <>
               {/* The desktop app adds nothing but folders here, so naming the
                   choice would only repeat the title. */}

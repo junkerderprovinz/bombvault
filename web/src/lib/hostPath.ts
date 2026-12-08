@@ -7,3 +7,12 @@ export function hostPath(root: string, path: string): string {
   if (drive) return `${drive[1]}:\\${(drive[2] ?? "").replaceAll("/", "\\")}`;
   return `/${path}`;
 }
+
+/** folderExample is a folder the way the desktop app's folder field takes it
+ *  on the system the instance reports, and empty while that is unknown. */
+export function folderExample(os: string): string {
+  if (os === "") return "";
+  if (/^windows/i.test(os)) return "C/Users/Name/Documents";
+  if (/^(darwin|mac)/i.test(os)) return "Users/name/Documents";
+  return "home/name/Documents";
+}

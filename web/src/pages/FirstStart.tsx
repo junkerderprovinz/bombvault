@@ -10,7 +10,7 @@ import { IconDesktop, IconLink } from "../components/glyphs";
 import { IconFolder } from "../components/navGlyphs";
 import { DeskWelcomePicture } from "../components/welcomeArt";
 import { finishDesktopStart, joinGroup, type GroupState } from "../lib/api";
-import { DISK_ADD_PATH, DISK_IMAGES } from "../lib/backupList";
+import { DISK_ADD_PATH, DISK_IMAGES, diskFree } from "../lib/backupList";
 import { withinBase } from "../lib/base";
 import { useT } from "../lib/i18n";
 import { Choice, refusalText } from "./settings/pairing/PhraseCard";
@@ -122,7 +122,7 @@ export function FirstStart({ onDone }: { onDone: () => void }) {
         <Choice
           glyph={<IconDesktop />}
           title={t("desk.alone")}
-          sub={t("desk.aloneSub")}
+          sub={t(diskFree("desk.aloneSub"))}
           onClick={() => (DISK_IMAGES ? setScreen("alone") : void leave("/backups?add=files"))}
         />
         <Choice glyph={<IconLink />} title={t("desk.join")} sub={t("desk.joinSub")} onClick={() => setScreen("join")} />

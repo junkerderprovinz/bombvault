@@ -95,3 +95,15 @@ func TestAFileSetOpenUnderARemoteDefaultTakesNoCopies(t *testing.T) {
 		t.Fatal("the set was created although its copies were refused")
 	}
 }
+
+// The desktop app words these refusals for a folder on the computer, so it
+// needs the kind of refusal and not only the server's sentence.
+func TestAFileSetPathRefusalCarriesItsKind(t *testing.T) {
+	f := newPlacementFixture(t)
+	for path, want := range map[string]string{"../etc": codeSetPathInvalid, "nowhere": codeSetPathMissing} {
+		res := f.do(http.MethodPost, "/api/files/sets", map[string]any{"name": "docs", "path": path})
+		if res["code"] != want {
+			t.Errorf("POST path %q = %v, want code %s", path, res, want)
+		}
+	}
+}

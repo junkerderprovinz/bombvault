@@ -7,6 +7,8 @@ import { placementErrorText } from "../../lib/placementCodes";
 import { createPlacedFileSet } from "./createPlacedFileSet";
 import { SizeLimitRow } from "./SizeLimitRow";
 import { FolderBrowser } from "../FolderBrowser";
+import { folderSetError } from "../../lib/folderSetError";
+import { folderExample } from "../../lib/hostPath";
 import { useT } from "../../lib/i18n";
 import { inNode } from "../../lib/nodeScope";
 import { Button } from "../Button";
@@ -16,6 +18,7 @@ import { ExcludePresetPanel } from "../ExcludePresetPanel";
 import { SettingRow } from "../storage/rows";
 import { ToggleRow } from "../../pages/settings/shared";
 import { useToast } from "../../lib/toast";
+import { useDesktopApp, useHostOs } from "../../lib/usePlatform";
 import { InstanceWindow } from "../../pages/instances/InstanceWindow";
 
 type T = ReturnType<typeof useT>["t"];
@@ -45,6 +48,8 @@ export function FileSetDialog({
 }) {
   const { push } = useToast();
   const { lang } = useT();
+  const desktopApp = useDesktopApp();
+  const hostOs = useHostOs(desktopApp);
   const nameId = useId();
   const [name, setName] = useState(initial?.name ?? presetSeed?.name ?? "");
   const [path, setPath] = useState(initial?.path ?? presetSeed?.path ?? "");
@@ -112,7 +117,7 @@ export function FileSetDialog({
         push(t("settings.saved"), "success");
         onSaved();
       } else {
-        push(res.error ?? t("settings.error"), "fail");
+        push(folderSetError(t, res, desktopApp), "fail");
         setShake((n) => n + 1);
       }
     } catch (err) {
@@ -179,7 +184,8 @@ export function FileSetDialog({
           hostMountRoot={hostMountRoot}
           node={node?.id}
           onChange={setPath}
-          hint={`${t("files.pathHint")} ${t("files.pathChangeHint")}`}
+          placeholder={desktopApp ? folderExample(hostOs) : undefined}
+          hint={`${t(desktopApp ? "files.pathHintDesktop" : "files.pathHint")} ${t("files.pathChangeHint")}`}
         />
       </div>
 

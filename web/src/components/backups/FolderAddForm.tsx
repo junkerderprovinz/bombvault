@@ -1,11 +1,13 @@
 import { useState, type ReactNode } from "react";
 import type { FileSetPresetResponse } from "../../lib/api";
+import { folderSetError } from "../../lib/folderSetError";
+import { folderExample } from "../../lib/hostPath";
 import { useT } from "../../lib/i18n";
 import { placementErrorText } from "../../lib/placementCodes";
 import { sizeLimitBytes, sizeLimitParts } from "../../lib/sizeLimit";
 import { browseRelToHost } from "../../lib/selectionTree";
 import { useToast } from "../../lib/toast";
-import { useDesktopApp } from "../../lib/usePlatform";
+import { useDesktopApp, useHostOs } from "../../lib/usePlatform";
 import { ToggleRow } from "../../pages/settings/shared";
 import { Badge } from "../Badge";
 import { Button } from "../Button";
@@ -85,6 +87,7 @@ export function FolderAddForm({
   const { t, lang } = useT();
   const { push } = useToast();
   const desktopApp = useDesktopApp();
+  const hostOs = useHostOs(desktopApp);
   const [name, setName] = useState("");
   const [path, setPath] = useState("");
   const [excludes, setExcludes] = useState("");
@@ -133,7 +136,7 @@ export function FolderAddForm({
         onAdded();
         onClose();
       } else {
-        push(res.error ?? t("settings.error"), "fail");
+        push(folderSetError(t, res, desktopApp), "fail");
         setShake((n) => n + 1);
       }
     } catch (err) {
@@ -223,7 +226,7 @@ export function FolderAddForm({
           value={path}
           hostMountRoot={hostMountRoot}
           onChange={setPath}
-          placeholder={desktopApp ? "C/Users/Name/Documents" : undefined}
+          placeholder={desktopApp ? folderExample(hostOs) : undefined}
           hint={t(desktopApp ? "files.pathHintDesktop" : "files.pathHint")}
         />
 

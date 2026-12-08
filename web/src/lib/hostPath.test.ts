@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hostPath } from "./hostPath";
+import { folderExample, hostPath } from "./hostPath";
 
 describe("hostPath", () => {
   it("puts a folder below the host mount on a server", () => {
@@ -13,5 +13,19 @@ describe("hostPath", () => {
 
   it("keeps a Unix path rooted in the desktop app", () => {
     expect(hostPath("", "home/jonas/Documents")).toBe("/home/jonas/Documents");
+  });
+});
+
+describe("folderExample", () => {
+  it("follows the system the instance reports", () => {
+    expect(folderExample("Windows 11")).toBe("C/Users/Name/Documents");
+    expect(folderExample("windows")).toBe("C/Users/Name/Documents");
+    expect(folderExample("Debian GNU/Linux 12 (bookworm)")).toBe("home/name/Documents");
+    expect(folderExample("linux")).toBe("home/name/Documents");
+    expect(folderExample("darwin")).toBe("Users/name/Documents");
+  });
+
+  it("shows nothing until the system is known", () => {
+    expect(folderExample("")).toBe("");
   });
 });

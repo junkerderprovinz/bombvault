@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { BackupItem, BackupItemRun } from "./api";
+import { en } from "./i18n";
 import {
   DEFAULT_VIEW,
   NOT_INSTALLED,
   addStart,
   batchParts,
   canBackUp,
+  diskFree,
   entriesOf,
   entryTarget,
   filterEntries,
@@ -468,5 +470,14 @@ describe("stacks", () => {
     const fresh = member("immich_ml", { lastBackup: 0 });
     expect(names(stacksOf([member("immich"), gone, fresh], "en")[0].members)).toEqual(["immich", "immich_postgres"]);
     expect(stacksOf([member("immich"), fresh], "en")).toEqual([]);
+  });
+});
+
+describe("a desktop build without disk images", () => {
+  it("offers folders alone", () => {
+    for (const key of ["desk.aloneSub", "backups.add.hintDesktop"] as const) {
+      expect(en[diskFree(key, true)]).toBe(en[key]);
+      expect(en[diskFree(key, false)]).not.toMatch(/disk/i);
+    }
   });
 });

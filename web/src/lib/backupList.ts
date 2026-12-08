@@ -3,6 +3,7 @@
 // list is filtered and ordered.
 
 import type { BackupItem } from "./api";
+import type { TranslationKey } from "./i18n";
 import { isWarningNote } from "./runReason";
 import { ENTRY_KIND, ENTRY_LIST_PATH, entryListPath, entryPath, progressKey, type EntryKind } from "./backupEntry";
 import type { ProgressState } from "./progress";
@@ -46,6 +47,18 @@ export const DISK_ADD_PATH = "/disks/sets/new";
 /** DISK_IMAGES is whether the desktop app offers an image of the whole disk.
  *  A build whose instance takes no images sets VITE_DISK_IMAGES to "off". */
 export const DISK_IMAGES = import.meta.env.VITE_DISK_IMAGES !== "off";
+
+// The desktop texts that offer the whole disk, each with its words for
+// folders alone.
+const WITHOUT_DISK = {
+  "desk.aloneSub": "desk.aloneSubFolders",
+  "backups.add.hintDesktop": "backups.add.hintDesktopFolders",
+} as const satisfies Record<string, TranslationKey>;
+
+/** diskFree is the text for key in a build that offers no disk images. */
+export function diskFree(key: keyof typeof WITHOUT_DISK, diskImages = DISK_IMAGES): TranslationKey {
+  return diskImages ? key : WITHOUT_DISK[key];
+}
 
 /**
  * addStart is what the Add action opens: the form of the tile's kind, the

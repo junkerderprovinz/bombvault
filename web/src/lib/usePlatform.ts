@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getSettings } from "./api";
+import { getHealth, getSettings } from "./api";
 
 // The platform does not change while a page is open, so one request serves every card.
 let platform: Promise<string> | null = null;
@@ -58,6 +58,32 @@ export function usePlatform(): string {
  *  computer needs. */
 export function useDesktopApp(): boolean {
   return usePlatform() === DESKTOP;
+}
+
+let hostOs: Promise<string> | null = null;
+
+/** useHostOs is the system the desktop app runs on, as /api/health names it,
+ *  and "" until the answer is in or when asked is false. */
+export function useHostOs(asked: boolean): string {
+  const [os, setOs] = useState("");
+  useEffect(() => {
+    if (!asked) return;
+    hostOs ??= getHealth().then(
+      (h) => h.os ?? "",
+      () => {
+        hostOs = null;
+        return "";
+      }
+    );
+    let alive = true;
+    void hostOs.then((name) => {
+      if (alive) setOs(name);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [asked]);
+  return asked ? os : "";
 }
 
 // The pages a server has and the desktop app does not: the welcome and the

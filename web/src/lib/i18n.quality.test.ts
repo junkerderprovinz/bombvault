@@ -130,10 +130,13 @@ const AWAITING_TRANSLATION = new Set<string>([
   "desktop.catchUpHint",
   "desktop.navBackup",
   "backups.add.hintDesktop",
+  "backups.add.hintDesktopFolders",
   "backups.add.folderHere",
   "backups.add.disk",
   "backups.add.diskLine",
   "files.pathHintDesktop",
+  "files.pathInvalidDesktop",
+  "files.pathNotFoundDesktop",
   "schedule.pausedHintDesktop",
 ]);
 const awaitingTranslation = (key: string) => key.startsWith("desk.") || AWAITING_TRANSLATION.has(key);
