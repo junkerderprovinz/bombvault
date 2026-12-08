@@ -1,4 +1,4 @@
-package main
+package desktop
 
 import (
 	"bytes"
@@ -41,7 +41,7 @@ func TestRunServesTheInterfaceOnTheListenerItIsGiven(t *testing.T) {
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	done := make(chan error, 1)
-	go func() { done <- runInstance(ctx, p, ln, tools{}) }()
+	go func() { done <- runInstance(ctx, p, ln, Tools{}) }()
 	t.Cleanup(func() {
 		cancel()
 		select {
