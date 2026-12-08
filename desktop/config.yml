@@ -1,0 +1,11 @@
+# What `wails3 update build-assets` writes into the Windows manifest and the
+# version resource. build.mjs runs it on every build.
+version: '3'
+
+info:
+  companyName: "junkerderprovinz"
+  productName: "BombVault"
+  productIdentifier: "com.junkerderprovinz.bombvault.desktop"
+  description: "Backups of this computer's folders"
+  copyright: "junkerderprovinz"
+  comments: "Backups of this computer's folders"

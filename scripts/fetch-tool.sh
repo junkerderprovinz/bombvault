@@ -1,13 +1,16 @@
 #!/bin/sh
-# Usage: fetch-tool.sh restic|rclone VERSION ARCH DEST
+# Usage: fetch-tool.sh restic|rclone VERSION ARCH DEST [OS]
 #
-# Installs the upstream linux/ARCH build of restic or rclone as DEST/<tool>.
+# Installs the upstream OS/ARCH build of restic or rclone as DEST/<tool>, or
+# DEST/<tool>.exe for windows. OS is linux unless given.
 # The archive has to match upstream's SHA256SUMS, and those have to carry a
 # signature by one of the keys in keys/<tool>.asc, so a new version needs no
 # new hashes in this repository.
 set -eu
 
-tool=$1 version=$2 arch=$3 dest=$4
+tool=$1 version=$2 arch=$3 dest=$4 os=${5:-linux}
+ext=
+[ "$os" = windows ] && ext=.exe
 keys=$(cd "$(dirname "$0")/keys" && pwd)
 mkdir -p "$dest"
 dest=$(cd "$dest" && pwd)
@@ -20,14 +23,15 @@ gpg --dearmor <"$keys/$tool.asc" >keyring.gpg
 case $tool in
 restic)
 	url=https://github.com/restic/restic/releases/download/v$version
-	file=restic_${version}_linux_$arch.bz2
+	file=restic_${version}_${os}_$arch.bz2
+	[ "$os" = windows ] && file=restic_${version}_${os}_$arch.zip
 	curl -fsSL -o SHA256SUMS "$url/SHA256SUMS" -o SHA256SUMS.asc "$url/SHA256SUMS.asc" -o "$file" "$url/$file"
 	gpgv --keyring ./keyring.gpg SHA256SUMS.asc SHA256SUMS
 	mv SHA256SUMS sums
 	;;
 rclone)
 	url=https://downloads.rclone.org/v$version
-	file=rclone-v$version-linux-$arch.zip
+	file=rclone-v$version-$os-$arch.zip
 	curl -fsSL -o SHA256SUMS "$url/SHA256SUMS" -o "$file" "$url/$file"
 	# The sums are clearsigned. Lines outside the signed block still pass
 	# gpgv, so only what it writes out is trusted.
@@ -46,8 +50,9 @@ if [ "$(wc -l <want)" -ne 1 ]; then
 fi
 sha256sum -c want
 
-case $tool in
+case $tool$ext in
 restic) bunzip2 -c "$file" >bin ;;
-rclone) unzip -p "$file" "rclone-v$version-linux-$arch/rclone" >bin ;;
+restic.exe) unzip -p "$file" "restic_${version}_${os}_$arch.exe" >bin ;;
+rclone*) unzip -p "$file" "rclone-v$version-$os-$arch/rclone$ext" >bin ;;
 esac
-install -m 0755 bin "$dest/$tool"
+install -m 0755 bin "$dest/$tool$ext"

@@ -1,0 +1,190 @@
+// Builds BombVault's desktop app for the system it runs on into
+// desktop/build/bin: BombVault.exe on Windows, the bare program on Linux, or
+// with --appimage a BombVault AppImage in its place.
+//
+//     node desktop/build.mjs [--appimage]
+//
+// It builds the interface into web/dist, which the instance embeds, draws the
+// icons from .github/assets/icon.svg, packs the restic and rclone the
+// container ships (versions from the Dockerfile, checked by
+// scripts/fetch-tool.sh) into the program, and links it with the Wails CLI of
+// the version go.mod names. Windows links without cgo, Linux against GTK 3
+// and WebKitGTK 4.1. Needs web/node_modules and @resvg/resvg-js installed
+// globally. BV_VERSION sets the version the program reports.
+
+import { execSync, spawnSync } from 'node:child_process'
+import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { gzipSync } from 'node:zlib'
+
+const here = dirname(fileURLToPath(import.meta.url))
+const root = dirname(here)
+const build = join(here, 'build')
+const bin = join(build, 'bin')
+const windows = process.platform === 'win32'
+const appimage = process.argv.includes('--appimage')
+
+function run(command, args, cwd = here, env = {}) {
+  // npm is a batch file on Windows, which only a shell starts.
+  const shell = windows && command === 'npm'
+  const res = spawnSync(command, args, { cwd, stdio: 'inherit', shell, env: { ...process.env, ...env } })
+  if (res.status !== 0) {
+    console.error(`failed: ${command} ${args.join(' ')}`)
+    process.exit(res.status ?? 1)
+  }
+}
+
+const wailsVersion = readFileSync(join(here, 'go.mod'), 'utf8').match(/github\.com\/wailsapp\/wails\/v3 (v\S+)/)?.[1]
+if (!wailsVersion) {
+  console.error('go.mod names no Wails version')
+  process.exit(1)
+}
+// go run rather than go install, so the wails3 already on the machine stays
+// the version other projects build with. On Linux the CLI links the webview
+// too, and without the tag it wants GTK 4.
+const wails3 = (...args) => run('go', ['run', '-tags', 'gtk3', `github.com/wailsapp/wails/v3/cmd/wails3@${wailsVersion}`, ...args])
+
+const version = process.env.BV_VERSION || '0.0.0'
+const ldflags = `-s -w -X github.com/junkerderprovinz/bombvault/internal/api.Version=${version}`
+
+rmSync(build, { recursive: true, force: true })
+mkdirSync(join(build, 'windows'), { recursive: true })
+mkdirSync(join(build, 'tools'), { recursive: true })
+
+run('npm', ['run', 'build'], join(root, 'web'))
+
+// The same restic and rclone as the container, by the versions its
+// Dockerfile pins.
+const dockerfile = readFileSync(join(root, 'Dockerfile'), 'utf8')
+const goarch = process.arch === 'arm64' ? 'arm64' : 'amd64'
+const fetched = join(build, 'fetched')
+for (const tool of ['restic', 'rclone']) {
+  const pinned = dockerfile.match(new RegExp(`ARG ${tool.toUpperCase()}_VERSION=(\\S+)`))?.[1]
+  if (!pinned) {
+    console.error(`the Dockerfile pins no ${tool} version`)
+    process.exit(1)
+  }
+  run('sh', [join(root, 'scripts', 'fetch-tool.sh'), tool, pinned, goarch, fetched, windows ? 'windows' : 'linux'])
+}
+for (const file of readdirSync(fetched)) {
+  writeFileSync(join(build, 'tools', `${file}.gz`), gzipSync(readFileSync(join(fetched, file)), { level: 9 }))
+}
+rmSync(fetched, { recursive: true, force: true })
+
+// Each frame is drawn from the SVG at its own size, so the small ones stay
+// sharp. The logo is wider than tall and fills the frame's width.
+const require = createRequire(import.meta.url)
+const { Resvg } = require(join(execSync('npm root -g').toString().trim(), '@resvg', 'resvg-js'))
+const logo = readFileSync(join(root, '.github', 'assets', 'icon.svg'), 'utf8').replace(/<\?xml[^>]*\?>\s*/, '')
+const [vbW, vbH] = logo.match(/viewBox="[\d.-]+\s+[\d.-]+\s+([\d.]+)\s+([\d.]+)"/).slice(1).map(Number)
+
+function render(size) {
+  const h = (vbH / vbW) * size
+  const y = (size - h) / 2
+  const inner = logo.replace(/<svg\b[^>]*>/, `<svg x="0" y="${y.toFixed(3)}" width="${size}" height="${h.toFixed(3)}" viewBox="0 0 ${vbW} ${vbH}" xmlns="http://www.w3.org/2000/svg">`)
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">${inner}</svg>`
+  return new Resvg(svg, { fitTo: { mode: 'width', value: size } }).render()
+}
+
+// bitmap is a frame in the ICO's own form: a header counting the colour and
+// the mask rows together, BGRA pixels bottom row first, and a mask the alpha
+// channel makes redundant. Some readers misread a small PNG entry.
+function bitmap(size) {
+  const { pixels } = render(size)
+  const maskRow = Math.ceil(size / 32) * 4
+  const out = Buffer.alloc(40 + size * size * 4 + maskRow * size)
+  out.writeUInt32LE(40, 0)
+  out.writeInt32LE(size, 4)
+  out.writeInt32LE(size * 2, 8)
+  out.writeUInt16LE(1, 12)
+  out.writeUInt16LE(32, 14)
+  out.writeUInt32LE(size * size * 4 + maskRow * size, 20)
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const from = (y * size + x) * 4
+      const to = 40 + ((size - 1 - y) * size + x) * 4
+      out[to] = pixels[from + 2]
+      out[to + 1] = pixels[from + 1]
+      out[to + 2] = pixels[from]
+      out[to + 3] = pixels[from + 3]
+    }
+  }
+  return out
+}
+
+function ico(sizes) {
+  const frames = sizes.map((size) => ({ size, data: size >= 256 ? render(size).asPng() : bitmap(size) }))
+  const header = Buffer.alloc(6 + 16 * frames.length)
+  header.writeUInt16LE(1, 2)
+  header.writeUInt16LE(frames.length, 4)
+  let offset = header.length
+  frames.forEach(({ size, data }, i) => {
+    const at = 6 + 16 * i
+    // The format writes a side of 256 as zero.
+    header.writeUInt8(size >= 256 ? 0 : size, at)
+    header.writeUInt8(size >= 256 ? 0 : size, at + 1)
+    header.writeUInt16LE(1, at + 4)
+    header.writeUInt16LE(32, at + 6)
+    header.writeUInt32LE(data.length, at + 8)
+    header.writeUInt32LE(offset, at + 12)
+    offset += data.length
+  })
+  return Buffer.concat([header, ...frames.map((f) => f.data)])
+}
+
+// The notification area draws 16 px at 100 % scaling and up to 40 at 250 %.
+writeFileSync(join(build, 'tray.ico'), ico([16, 20, 24, 32, 40, 48, 64]))
+writeFileSync(join(build, 'windows', 'icon.ico'), ico([16, 20, 24, 32, 40, 48, 64, 256]))
+writeFileSync(join(build, 'appicon.png'), render(256).asPng())
+
+if (windows) {
+  wails3('update', 'build-assets', '-silent', '-name', 'BombVault', '-binaryname', 'BombVault', '-config', 'config.yml', '-dir', 'build', '-productversion', version)
+  // Wails writes its version resource under language 0000, which Windows does
+  // not read, and the properties dialog would show every string blank.
+  const numbers = /^v?(\d+\.\d+\.\d+)/.exec(version)?.[1] ?? '0.0.0'
+  writeFileSync(join(build, 'windows', 'info.json'), JSON.stringify({
+    fixed: { file_version: `${numbers}.0`, product_version: `${numbers}.0` },
+    info: { '0409': { ProductVersion: version, CompanyName: 'junkerderprovinz', FileDescription: 'BombVault', ProductName: 'BombVault', Comments: "Backups of this computer's folders" } },
+  }, null, '\t'))
+  const syso = join(here, 'wails_windows_amd64.syso')
+  wails3('generate', 'syso', '-arch', 'amd64', '-icon', 'build/windows/icon.ico', '-manifest', 'build/windows/wails.exe.manifest', '-info', 'build/windows/info.json', '-out', syso)
+  try {
+    run('go', ['build', '-tags', 'production', '-trimpath', '-buildvcs=false', '-ldflags', `${ldflags} -H windowsgui`, '-o', join(bin, 'BombVault.exe'), '.'],
+      here, { GOOS: 'windows', GOARCH: 'amd64', CGO_ENABLED: '0' })
+  } finally {
+    // Go links every .syso in the package, so none may be left lying around.
+    rmSync(syso, { force: true })
+  }
+  console.log(`built ${join(bin, 'BombVault.exe')}`)
+} else {
+  const exe = join(bin, 'bombvault-desktop')
+  run('go', ['build', '-tags', 'production,gtk3', '-trimpath', '-buildvcs=false', '-ldflags', ldflags, '-o', exe, '.'], here, { CGO_ENABLED: '1' })
+  if (appimage) {
+    const dir = join(build, 'appimage')
+    mkdirSync(dir, { recursive: true })
+    const icon = join(dir, 'bombvault-desktop.png')
+    cpSync(join(build, 'appicon.png'), icon)
+    const entry = join(dir, 'bombvault-desktop.desktop')
+    writeFileSync(entry, [
+      '[Desktop Entry]',
+      'Type=Application',
+      'Name=BombVault',
+      'GenericName=Backup',
+      "Comment=Backups of this computer's folders",
+      'Exec=bombvault-desktop',
+      'Icon=bombvault-desktop',
+      'Terminal=false',
+      'Categories=Utility;Archiving;',
+      'Keywords=backup;restore;restic;',
+      'StartupWMClass=BombVault',
+      'SingleMainWindow=true',
+      '',
+    ].join('\n'))
+    wails3('generate', 'appimage', '-binary', exe, '-icon', icon, '-desktopfile', entry, '-outputdir', bin, '-builddir', join(dir, 'build'))
+    rmSync(exe)
+    rmSync(dir, { recursive: true, force: true })
+  }
+  console.log(`built ${bin}`)
+}

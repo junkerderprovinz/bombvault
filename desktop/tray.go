@@ -1,0 +1,122 @@
+package main
+
+import (
+	"log"
+	"time"
+
+	"github.com/junkerderprovinz/bombvault/internal/desktop"
+	"github.com/wailsapp/wails/v3/pkg/application"
+	"github.com/wailsapp/wails/v3/pkg/events"
+)
+
+// The main window opens at the width the app's sidebar layout starts at.
+const (
+	mainWidth  = 1280
+	mainHeight = 860
+)
+
+// tipPoll is how often the tray icon's tooltip asks whether a backup runs.
+const tipPoll = 5 * time.Second
+
+type tray struct {
+	words    words
+	instance *desktop.Instance
+
+	app  *application.App
+	icon *application.SystemTray
+	main *application.WebviewWindow
+}
+
+func (t *tray) attach(app *application.App) {
+	t.app = app
+	ground := application.NewRGB(244, 244, 244)
+	if darkMode() {
+		ground = application.NewRGB(22, 22, 22)
+	}
+	t.main = app.Window.NewWithOptions(application.WebviewWindowOptions{
+		Name:             "main",
+		Title:            "BombVault",
+		Width:            mainWidth,
+		Height:           mainHeight,
+		MinWidth:         360,
+		MinHeight:        480,
+		URL:              "/",
+		Hidden:           showOnLoad,
+		BackgroundColour: ground,
+		// The page draws its own title bar in the app's style.
+		Frameless: true,
+		Windows:   application.WindowsWindow{Theme: application.SystemDefault},
+	})
+	hideOnClose(app, t.main)
+	if showOnLoad {
+		whenLoaded(t.main, t.showMain)
+	}
+
+	t.icon = app.SystemTray.New()
+	t.icon.SetIcon(trayIcon)
+	t.icon.SetTooltip(t.words.tipIdle)
+	menu := application.NewMenu()
+	menu.Add(t.words.open).OnClick(func(*application.Context) { t.showMain() })
+	menu.AddSeparator()
+	menu.Add(t.words.backUpNow).OnClick(func(*application.Context) { t.backUpNow() })
+	menu.AddSeparator()
+	menu.Add(t.words.quit).OnClick(func(*application.Context) { t.app.Quit() })
+	t.icon.SetMenu(menu)
+	t.icon.OnClick(t.showMain)
+	go t.followBackups()
+}
+
+// showMain brings the app's main window to the front.
+func (t *tray) showMain() {
+	if t.main.IsMinimised() {
+		t.main.UnMinimise()
+	}
+	t.main.Show().Focus()
+}
+
+func (t *tray) backUpNow() {
+	started, err := t.instance.BackUpNow()
+	if err != nil {
+		log.Printf("tray: back up now: %v", err)
+		return
+	}
+	if started {
+		t.icon.SetTooltip(t.words.tipRunning)
+	}
+}
+
+// followBackups keeps the tooltip saying whether a backup runs, also one the
+// schedule started.
+func (t *tray) followBackups() {
+	running := false
+	for {
+		select {
+		case <-t.app.Context().Done():
+			return
+		case <-time.After(tipPoll):
+		}
+		now := t.instance.BackingUp()
+		if now == running {
+			continue
+		}
+		running = now
+		tip := t.words.tipIdle
+		if now {
+			tip = t.words.tipRunning
+		}
+		application.InvokeAsync(func() { t.icon.SetTooltip(tip) })
+	}
+}
+
+// hideOnClose keeps the window for the next open, and backups keep running
+// in the tray: Alt+F4 or the close button would otherwise destroy it for
+// good. Quit gets through because the program is ending by then.
+func hideOnClose(app *application.App, w *application.WebviewWindow) {
+	w.RegisterHook(events.Common.WindowClosing, func(e *application.WindowEvent) {
+		if app.Context().Err() != nil {
+			return
+		}
+		e.Cancel()
+		w.Hide()
+	})
+}
