@@ -557,6 +557,10 @@ const (
 	// not read, each with its kind.
 	NoteVMDisksLeftOut = "some disks of the VM are not in this backup"
 
+	// NoteRepoLeftOut names after ": " the repository a folder set's backup
+	// left out because it lies inside the set's folder.
+	NoteRepoLeftOut = "the storage location of the backups lies inside this folder and was left out"
+
 	NoteDBImportKeptOld = "database imported; the previous data folder was kept"
 	NoteDBImportErrors  = "database imported with errors"
 )

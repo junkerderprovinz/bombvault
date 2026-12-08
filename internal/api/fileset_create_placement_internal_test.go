@@ -107,3 +107,16 @@ func TestAFileSetPathRefusalCarriesItsKind(t *testing.T) {
 		}
 	}
 }
+
+func TestAFileSetInsideItsRepositoryIsRefused(t *testing.T) {
+	f := newPlacementFixture(t)
+	if err := os.MkdirAll(filepath.Join(filepath.FromSlash(f.root), "backups", "files", "inner"), 0o750); err != nil {
+		t.Fatal(err)
+	}
+	for _, path := range []string{"backups/files", "backups/files/inner"} {
+		res := f.do(http.MethodPost, "/api/files/sets", map[string]any{"name": "inner", "path": path})
+		if res["code"] != codeSetInsideRepo {
+			t.Errorf("POST path %q = %v, want code %s", path, res, codeSetInsideRepo)
+		}
+	}
+}

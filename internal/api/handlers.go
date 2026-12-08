@@ -100,6 +100,9 @@ func failEnvelope(err error) map[string]any {
 	if errors.Is(err, errSetPathMissing) {
 		return codedFailEnvelope(err, codeSetPathMissing)
 	}
+	if errors.Is(err, errSetInsideRepo) {
+		return codedFailEnvelope(err, codeSetInsideRepo)
+	}
 	return map[string]any{"ok": false, "error": scrubError(err)}
 }
 
@@ -6133,6 +6136,10 @@ func (h *Handler) handleCreateFileSet(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, failEnvelope(err))
 		return
 	}
+	if err := h.svc.refuseSetInsideItsRepo(fs); err != nil {
+		writeJSON(w, http.StatusOK, failEnvelope(err))
+		return
+	}
 	// A live set already owns this name: say so plainly rather than running
 	// the leftover-snapshot check below, which would answer as if the name
 	// were free and its history orphaned.
@@ -6252,6 +6259,12 @@ func (h *Handler) handlePatchFileSet(w http.ResponseWriter, r *http.Request) {
 	if err := h.svc.validateFileSet(fs, pathChanged || isEnabling); err != nil {
 		writeJSON(w, http.StatusOK, failEnvelope(err))
 		return
+	}
+	if pathChanged {
+		if err := h.svc.refuseSetInsideItsRepo(fs); err != nil {
+			writeJSON(w, http.StatusOK, failEnvelope(err))
+			return
+		}
 	}
 	// A rename moves where the set's next backup writes, so it needs the files
 	// domain lock: BackupFileSet holds it for its whole run, and a rename

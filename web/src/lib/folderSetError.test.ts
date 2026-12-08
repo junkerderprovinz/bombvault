@@ -17,6 +17,11 @@ describe("folderSetError", () => {
     expect(invalid).not.toBe(missing);
   });
 
+  it("says in the desktop app that a folder inside its storage location cannot be backed up", () => {
+    const res = { ok: false, error: "the folder lies inside the repository its backups go to", code: "set-inside-repo" };
+    expect(folderSetError(t, res, true)).toBe(en["files.setInsideRepoDesktop"]);
+  });
+
   it("keeps the server's own words on a server", () => {
     expect(folderSetError(t, { ok: false, error: server, code: "set-path-invalid" }, false)).toBe(server);
   });

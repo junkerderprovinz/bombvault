@@ -60,6 +60,7 @@ func namedReasons() map[string]string {
 		"ReasonVMRestoreHalfDone":      ReasonVMRestoreHalfDone,
 		"NoteVMTPMLeftOut":             NoteVMTPMLeftOut,
 		"NoteVMDisksLeftOut":           NoteVMDisksLeftOut,
+		"NoteRepoLeftOut":              NoteRepoLeftOut,
 		"NoteRestoredWithoutRuntime":   NoteRestoredWithoutRuntime,
 		"NoteRestoredWithoutLinks":     NoteRestoredWithoutLinks,
 		"NoteContainersNotBack":        NoteContainersNotBack,

@@ -151,6 +151,11 @@ export const VM_TPM_LEFT_OUT = "the state of the VM's TPM is not in this backup"
  *  by ": " and the disks with their kinds. Keep in step with NoteVMDisksLeftOut. */
 export const VM_DISKS_LEFT_OUT = "some disks of the VM are not in this backup";
 
+/** The note of a folder set's backup that left out the repository inside the
+ *  set's folder, followed by ": " and its host path. Keep in step with
+ *  NoteRepoLeftOut. */
+export const REPO_LEFT_OUT = "the storage location of the backups lies inside this folder and was left out";
+
 /** Whether a run's note says the container's data was out of reach. */
 export function dataOutsideHost(raw: string | null | undefined): boolean {
   const text = raw?.trim() ?? "";
@@ -254,6 +259,7 @@ export const RUN_REASON_PREFIXES: Record<string, TranslationKey> = {
   [STACK_NOT_STARTED]: "runReason.stackNotStarted",
   [VM_TPM_LEFT_OUT]: "runReason.vmTpmLeftOut",
   [VM_DISKS_LEFT_OUT]: "runReason.vmDisksLeftOut",
+  [REPO_LEFT_OUT]: "runReason.repoLeftOut",
   [RESTORED_WITHOUT_RUNTIME]: "runReason.restoredWithoutRuntime",
   [RESTORED_WITHOUT_LINKS]: "runReason.restoredWithoutLinks",
   [CONTAINERS_NOT_BACK]: "runReason.containersNotBack",
@@ -347,7 +353,7 @@ const WARNING_NOTES = [
  * below; any other "; " belongs to the note before it.
  */
 export function backupNotes(raw: string): string[] {
-  const heads = [FILES_UNREADABLE, DATA_OUTSIDE_HOST, DATA_MISSING, CONTAINERS_NOT_BACK, NO_NETWORK_UNTIL_RESTART, FOLDERS_MISSING, BACKUP_EMPTY, OLDER_BACKUPS_KEPT, STACK_FOLDER_EMPTY, VM_TPM_LEFT_OUT, VM_DISKS_LEFT_OUT];
+  const heads = [FILES_UNREADABLE, DATA_OUTSIDE_HOST, DATA_MISSING, CONTAINERS_NOT_BACK, NO_NETWORK_UNTIL_RESTART, FOLDERS_MISSING, BACKUP_EMPTY, OLDER_BACKUPS_KEPT, STACK_FOLDER_EMPTY, VM_TPM_LEFT_OUT, VM_DISKS_LEFT_OUT, REPO_LEFT_OUT];
   const notes: string[] = [];
   for (const part of raw.split("; ")) {
     const starts = part.startsWith("database dump ") || heads.some((h) => part === h || part.startsWith(h + ": "));

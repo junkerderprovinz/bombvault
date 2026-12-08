@@ -12969,12 +12969,18 @@ var (
 // longer than this has stopped answering.
 const snapshotParentTimeout = 30 * time.Second
 
-func (a *resticAdapter) Backup(ctx context.Context, repo string, paths, tags []string, excludes ...string) (backup.Summary, error) {
-	native := make([]string, len(paths))
-	for i, p := range paths {
-		native[i] = hostfs.Native(p)
+// nativePaths writes paths and exclude patterns the way restic on this system
+// matches them. On Windows a pattern in the virtual form matches nothing.
+func nativePaths(ps []string) []string {
+	out := make([]string, len(ps))
+	for i, p := range ps {
+		out[i] = hostfs.Native(p)
 	}
-	sum, err := a.engine.Backup(ctx, repo, native, withTags(tags, a.extraTags), a.mode, excludes...)
+	return out
+}
+
+func (a *resticAdapter) Backup(ctx context.Context, repo string, paths, tags []string, excludes ...string) (backup.Summary, error) {
+	sum, err := a.engine.Backup(ctx, repo, nativePaths(paths), withTags(tags, a.extraTags), a.mode, nativePaths(excludes)...)
 	if err != nil {
 		return backup.Summary{}, err
 	}
@@ -13125,6 +13131,19 @@ type metadataNoteRuns struct {
 func (r metadataNoteRuns) Finish(runID, status string, sum backup.Summary, errMsg string) error {
 	if status == "success" && r.refused.Load() {
 		errMsg = strings.TrimPrefix(errMsg+"; "+restic.RestoreMetadataWarning, "; ")
+	}
+	return r.runsAdapter.Finish(runID, status, sum, errMsg)
+}
+
+// notedRuns adds a note known before the run to the run once it succeeds.
+type notedRuns struct {
+	runsAdapter
+	note string
+}
+
+func (r notedRuns) Finish(runID, status string, sum backup.Summary, errMsg string) error {
+	if status == "success" && r.note != "" {
+		errMsg = strings.TrimPrefix(errMsg+"; "+r.note, "; ")
 	}
 	return r.runsAdapter.Finish(runID, status, sum, errMsg)
 }
@@ -15721,6 +15740,9 @@ func (s *Service) BackupFileSet(ctx context.Context, id string) (_ backup.Summar
 		return backup.Summary{}, err
 	}
 	repo, mode := step.repo, step.mode
+	if err := refuseSetInsideRepo(src, repo); err != nil {
+		return backup.Summary{}, fmt.Errorf("files backup: %q: %w", set.Name, err)
+	}
 	mode.ExcludeLargerThan = set.MaxFileSize
 	// An empty or unreadable source still makes a successful restic snapshot,
 	// and keep-N retention groups by tag alone, so each such snapshot would
@@ -15779,18 +15801,24 @@ func (s *Service) BackupFileSet(ctx context.Context, id string) (_ backup.Summar
 		Excludes:    set.Excludes,
 		MaxFileSize: set.MaxFileSize,
 	})
+	excludes := s.fileSetExcludes(set.Excludes, anchored)
+	runs := notedRuns{runsAdapter: runsAdapter{st: s.store, ctx: ctx, svc: s, cancelKey: "files:" + set.Name}}
+	if inside, ok := repoInsideFolders(repo, present); ok {
+		excludes = append(excludes, restic.EscapeGlob(inside))
+		runs.note = store.NoteRepoLeftOut + ": " + s.hostPathsIn(inside)
+	}
 	sum, err := backup.BackupFileSetDir(fctx, backup.FileSetBackupDeps{
 		SourceDir:   src,
 		SourcePaths: present,
 		Repo:        repo,
 		TargetID:    set.ID,
 		SetName:     set.Name,
-		Excludes:    s.fileSetExcludes(set.Excludes, anchored),
+		Excludes:    excludes,
 		Restic: &resticAdapter{
 			engine: step.engine, mode: mode, selectionFP: selectionFP, extraTags: withTags(s.directTags(settings, "files", repo), beforeRestoreTags(ctx)),
 			missing: strings.Join(missing, ", "), watchEmpty: true,
 		},
-		Runs: runsAdapter{st: s.store, ctx: ctx, svc: s, cancelKey: "files:" + set.Name},
+		Runs: runs,
 	})
 	s.progEnd(key, "backup", err == nil, startedAt)
 	s.notifyBackup(ctx, "files", set.Name, "files:"+set.Name, err == nil, sum, err)
@@ -16064,11 +16092,13 @@ func (s *Service) ListFileSetViews(ctx context.Context) ([]FileSetView, error) {
 var (
 	errSetPathInvalid = errors.New("invalid path: must be a relative subpath under the host mount")
 	errSetPathMissing = errors.New("source path not found under the host mount")
+	errSetInsideRepo  = errors.New("the folder lies inside the repository its backups go to, so it would back up its own backups. Pick a folder outside it or another repository")
 )
 
 const (
 	codeSetPathInvalid = "set-path-invalid"
 	codeSetPathMissing = "set-path-missing"
+	codeSetInsideRepo  = "set-inside-repo"
 )
 
 // validateFileSet guards everything a file set feeds into: the name becomes a
@@ -16102,6 +16132,25 @@ func (s *Service) validateFileSet(fs store.FileSet, checkPathExists bool) error 
 		}
 	}
 	return nil
+}
+
+// refuseSetInsideItsRepo refuses a set whose folder lies inside the repository
+// it backs up to. A path or a repository that does not resolve is left to the
+// checks that say what is wrong with it.
+func (s *Service) refuseSetInsideItsRepo(fs store.FileSet) error {
+	src, err := paths.Resolve(s.cfg.HostMountRoot, fs.Path)
+	if err != nil {
+		return nil
+	}
+	settings, err := s.store.GetSettings()
+	if err != nil {
+		return fmt.Errorf("read settings: %w", err)
+	}
+	repo, err := s.fileSetRepoPath(settings, fs)
+	if err != nil {
+		return nil
+	}
+	return refuseSetInsideRepo(src, repo)
 }
 
 // maxFileSetSelectedPaths caps one file-set selection. A tree save overwrites
