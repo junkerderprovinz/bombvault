@@ -1260,6 +1260,7 @@ const ru: Partial<Translations> = {
   "runReason.interrupted": "прервано (BombVault перезапустился во время выполнения)",
   "runReason.setFolderGoneDesktop": "The folder of this set is not on this computer. If it is on a drive you unplugged, connect it again, or point the set at the place where the folder is now.",
   "runReason.repoGoneDesktop": "The storage location is not on this computer. If it is on a drive you unplugged, connect it again and back up once more.",
+  "runReason.repoWentAway": "the storage location went away during the backup",
   "runReason.shutdown": "отменено (BombVault был остановлен)",
   "runReason.containerGone": "контейнера больше нет на хосте",
   "runReason.stalled": "one=остановлено сторожем зависаний после {n} часа без прогресса|few=остановлено сторожем зависаний после {n} часов без прогресса|many=остановлено сторожем зависаний после {n} часов без прогресса|other=остановлено сторожем зависаний после {n} часа без прогресса",

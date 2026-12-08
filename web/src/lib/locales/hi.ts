@@ -1374,6 +1374,7 @@ const hi: Partial<Translations> = {
   "runReason.interrupted": "बाधित (BombVault चलते-चलते पुनः आरंभ हुआ)",
   "runReason.setFolderGoneDesktop": "The folder of this set is not on this computer. If it is on a drive you unplugged, connect it again, or point the set at the place where the folder is now.",
   "runReason.repoGoneDesktop": "The storage location is not on this computer. If it is on a drive you unplugged, connect it again and back up once more.",
+  "runReason.repoWentAway": "the storage location went away during the backup",
   "runReason.shutdown": "रद्द (BombVault बंद कर दिया गया)",
   "runReason.containerGone": "कंटेनर अब होस्ट पर मौजूद नहीं है",
   "runReason.stalled": "one=स्टॉल गार्ड ने {n} घंटे तक कोई प्रगति न होने पर रोक दिया|other=स्टॉल गार्ड ने {n} घंटे तक कोई प्रगति न होने पर रोक दिया",

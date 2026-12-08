@@ -1256,6 +1256,7 @@ const ko: Partial<Translations> = {
   "runReason.interrupted": "중단됨 (실행 중 BombVault가 다시 시작됨)",
   "runReason.setFolderGoneDesktop": "The folder of this set is not on this computer. If it is on a drive you unplugged, connect it again, or point the set at the place where the folder is now.",
   "runReason.repoGoneDesktop": "The storage location is not on this computer. If it is on a drive you unplugged, connect it again and back up once more.",
+  "runReason.repoWentAway": "the storage location went away during the backup",
   "runReason.shutdown": "취소됨 (BombVault가 종료됨)",
   "runReason.containerGone": "컨테이너가 호스트에 더 이상 없습니다",
   "runReason.stalled": "정체 감시가 {n}시간 동안 진행이 없어 중지함",

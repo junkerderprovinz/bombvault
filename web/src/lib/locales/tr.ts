@@ -1273,6 +1273,7 @@ const tr: Partial<Translations> = {
   "runReason.interrupted": "kesildi (BombVault çalışma sırasında yeniden başladı)",
   "runReason.setFolderGoneDesktop": "The folder of this set is not on this computer. If it is on a drive you unplugged, connect it again, or point the set at the place where the folder is now.",
   "runReason.repoGoneDesktop": "The storage location is not on this computer. If it is on a drive you unplugged, connect it again and back up once more.",
+  "runReason.repoWentAway": "the storage location went away during the backup",
   "runReason.shutdown": "iptal edildi (BombVault kapatıldı)",
   "runReason.containerGone": "kapsayıcı artık ana makinede yok",
   "runReason.stalled": "one=takılma bekçisi {n} saat boyunca ilerleme olmadığı için durdurdu|other=takılma bekçisi {n} saat boyunca ilerleme olmadığı için durdurdu",

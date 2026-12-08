@@ -1262,6 +1262,7 @@ const nl: Partial<Translations> = {
   "runReason.interrupted": "onderbroken (BombVault is halverwege opnieuw gestart)",
   "runReason.setFolderGoneDesktop": "The folder of this set is not on this computer. If it is on a drive you unplugged, connect it again, or point the set at the place where the folder is now.",
   "runReason.repoGoneDesktop": "The storage location is not on this computer. If it is on a drive you unplugged, connect it again and back up once more.",
+  "runReason.repoWentAway": "the storage location went away during the backup",
   "runReason.shutdown": "afgebroken (BombVault is afgesloten)",
   "runReason.containerGone": "container bestaat niet meer op de host",
   "runReason.stalled": "one=gestopt door de vastloopbewaking na {n} uur zonder voortgang|other=gestopt door de vastloopbewaking na {n} uur zonder voortgang",

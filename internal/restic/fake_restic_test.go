@@ -37,12 +37,18 @@ func TestMain(m *testing.M) {
 		}
 		time.Sleep(30 * time.Second)
 		os.Exit(1)
-	case "backup-swaps-repo", "backup-summary":
+	case "backup-swaps-repo", "backup-drops-repo", "backup-summary":
 		// A drive pulled during the backup leaves its mount point behind as an
-		// empty folder, and restic writes on into that.
-		if os.Getenv(fakeResticEnv) == "backup-swaps-repo" {
-			repo := os.Args[slices.Index(os.Args, "-r")+1]
+		// empty folder on Linux, and restic writes on into that. On Windows
+		// the drive letter and every folder on it go.
+		repo := os.Args[slices.Index(os.Args, "-r")+1]
+		switch os.Getenv(fakeResticEnv) {
+		case "backup-swaps-repo":
 			if os.Rename(repo, repo+".pulled") != nil || os.Mkdir(repo, 0o700) != nil { //nolint:gosec // G703: the test's own repository
+				os.Exit(2)
+			}
+		case "backup-drops-repo":
+			if os.Rename(repo, repo+".pulled") != nil { //nolint:gosec // G703: the test's own repository
 				os.Exit(2)
 			}
 		}

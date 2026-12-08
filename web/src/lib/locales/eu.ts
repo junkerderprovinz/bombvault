@@ -1374,6 +1374,7 @@ const eu: Partial<Translations> = {
   "runReason.interrupted": "etenda (BombVault berrabiarazi da exekuzioaren erdian)",
   "runReason.setFolderGoneDesktop": "The folder of this set is not on this computer. If it is on a drive you unplugged, connect it again, or point the set at the place where the folder is now.",
   "runReason.repoGoneDesktop": "The storage location is not on this computer. If it is on a drive you unplugged, connect it again and back up once more.",
+  "runReason.repoWentAway": "the storage location went away during the backup",
   "runReason.shutdown": "bertan behera utzia (BombVault itzali da)",
   "runReason.containerGone": "edukiontzia ez dago jada ostalarian",
   "runReason.stalled": "one=geldialdien zaindariak gelditu du, {n} orduz aurrerapenik gabe|other=geldialdien zaindariak gelditu du, {n} orduz aurrerapenik gabe",

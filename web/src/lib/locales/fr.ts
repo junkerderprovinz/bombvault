@@ -1265,6 +1265,7 @@ const fr: Partial<Translations> = {
   "runReason.interrupted": "interrompu (BombVault a redémarré en cours d'exécution)",
   "runReason.setFolderGoneDesktop": "The folder of this set is not on this computer. If it is on a drive you unplugged, connect it again, or point the set at the place where the folder is now.",
   "runReason.repoGoneDesktop": "The storage location is not on this computer. If it is on a drive you unplugged, connect it again and back up once more.",
+  "runReason.repoWentAway": "the storage location went away during the backup",
   "runReason.shutdown": "annulé (BombVault a été arrêté)",
   "runReason.containerGone": "le conteneur n'existe plus sur l'hôte",
   "runReason.stalled": "one=arrêté par le garde-fou anti-blocage après {n} heure sans progression|many=arrêté par le garde-fou anti-blocage après {n} heures sans progression|other=arrêté par le garde-fou anti-blocage après {n} heures sans progression",

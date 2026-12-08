@@ -375,3 +375,9 @@ describe("a desktop run whose folder or storage location is gone", () => {
     expect(runReason("the storage location is not on this computer", t)).toBe("runReason.repoGoneDesktop");
   });
 });
+
+describe("a backup whose storage location went away while it ran", () => {
+  it("says so in the reader's language", () => {
+    expect(runReason("backup failed: the storage location went away during the backup", t)).toBe("runReason.repoWentAway");
+  });
+});

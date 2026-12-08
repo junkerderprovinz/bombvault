@@ -1273,6 +1273,7 @@ const sv: Partial<Translations> = {
   "runReason.interrupted": "avbröts (BombVault startade om mitt i körningen)",
   "runReason.setFolderGoneDesktop": "The folder of this set is not on this computer. If it is on a drive you unplugged, connect it again, or point the set at the place where the folder is now.",
   "runReason.repoGoneDesktop": "The storage location is not on this computer. If it is on a drive you unplugged, connect it again and back up once more.",
+  "runReason.repoWentAway": "the storage location went away during the backup",
   "runReason.shutdown": "avbruten (BombVault stängdes av)",
   "runReason.containerGone": "behållaren finns inte längre på värden",
   "runReason.stalled": "one=stoppad av stoppvakten efter {n} timme utan framsteg|other=stoppad av stoppvakten efter {n} timmar utan framsteg",

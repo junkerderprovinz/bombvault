@@ -1374,6 +1374,7 @@ const id: Partial<Translations> = {
   "runReason.interrupted": "terputus (BombVault dimulai ulang di tengah proses)",
   "runReason.setFolderGoneDesktop": "The folder of this set is not on this computer. If it is on a drive you unplugged, connect it again, or point the set at the place where the folder is now.",
   "runReason.repoGoneDesktop": "The storage location is not on this computer. If it is on a drive you unplugged, connect it again and back up once more.",
+  "runReason.repoWentAway": "the storage location went away during the backup",
   "runReason.shutdown": "dibatalkan (BombVault dimatikan)",
   "runReason.containerGone": "kontainer tidak ada lagi di host",
   "runReason.stalled": "dihentikan oleh penjaga macet setelah {n} jam tanpa kemajuan",

@@ -37,6 +37,8 @@ export const RUN_REASONS: Record<string, TranslationKey> = {
   "the wait for the app ended because the containers were switched off": "runReason.deferralSectionOff",
   "the folder of this set is not on this computer": "runReason.setFolderGoneDesktop",
   "the storage location is not on this computer": "runReason.repoGoneDesktop",
+  // ReasonRepoGone in internal/restic.
+  "backup failed: the storage location went away during the backup": "runReason.repoWentAway",
 };
 
 /**

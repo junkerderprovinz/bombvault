@@ -1372,6 +1372,7 @@ const sl: Partial<Translations> = {
   "runReason.interrupted": "prekinjeno (BombVault se je znova zagnal med izvajanjem)",
   "runReason.setFolderGoneDesktop": "The folder of this set is not on this computer. If it is on a drive you unplugged, connect it again, or point the set at the place where the folder is now.",
   "runReason.repoGoneDesktop": "The storage location is not on this computer. If it is on a drive you unplugged, connect it again and back up once more.",
+  "runReason.repoWentAway": "the storage location went away during the backup",
   "runReason.shutdown": "preklicano (BombVault je bil zaustavljen)",
   "runReason.containerGone": "vsebnika na gostitelju ni več",
   "runReason.stalled": "one=ustavil ga je varuh zastojev po {n} uri brez napredka|two=ustavil ga je varuh zastojev po {n} urah brez napredka|few=ustavil ga je varuh zastojev po {n} urah brez napredka|other=ustavil ga je varuh zastojev po {n} urah brez napredka",

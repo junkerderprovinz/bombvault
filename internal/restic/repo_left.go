@@ -10,17 +10,32 @@ import (
 )
 
 // ReasonRepoLeft begins the failure of a backup whose local repository was gone
-// from its folder when restic finished.
+// from its folder when restic finished, while the folder was still there.
 const ReasonRepoLeft = "backup failed: the storage location disappeared during the backup, and what it wrote may be in this folder on the computer's own disk"
 
-// ErrRepoLeft is the failure of such a backup.
+// ReasonRepoGone is the failure of a backup whose local repository folder was
+// gone when restic finished, as a drive letter that went away leaves it.
+// Nothing was written in its place.
+const ReasonRepoGone = "backup failed: the storage location went away during the backup"
+
+// ErrRepoLeft is the failure of either backup.
 var ErrRepoLeft = errors.New(ReasonRepoLeft)
 
 // repoLeftErr names the folder, which is the one place to look for what the
-// backup wrote, so its message reaches the run record whole.
-type repoLeftErr struct{ dir string }
+// backup wrote, so its message reaches the run record whole. gone is a folder
+// that went away with the repository.
+type repoLeftErr struct {
+	dir  string
+	gone bool
+}
 
-func (e *repoLeftErr) Error() string        { return ReasonRepoLeft + ": " + e.dir }
+func (e *repoLeftErr) Error() string {
+	if e.gone {
+		return ReasonRepoGone
+	}
+	return ReasonRepoLeft + ": " + e.dir
+}
+
 func (e *repoLeftErr) Is(target error) bool { return target == ErrRepoLeft }
 
 // RunReason is the message as the run record keeps it.
@@ -47,6 +62,7 @@ func watchRepo(args []string) func() error {
 		if err == nil && os.SameFile(before, after) {
 			return nil
 		}
-		return &repoLeftErr{dir: dir}
+		_, err = os.Stat(dir)
+		return &repoLeftErr{dir: dir, gone: err != nil}
 	}
 }
