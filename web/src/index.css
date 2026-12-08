@@ -2167,6 +2167,82 @@ body {
   :has(> .glim-toggle-refusal) { flex-wrap: wrap; }
 }
 
+/* The desktop window frame (components/AppWindowBar.tsx), GlimStone's rules
+   for its WindowBar: the title bar the app draws where its window has no
+   native one. It is fixed over the top of the window. The page starts under
+   it and a scrim leaves it clear, so the window can still be moved and closed
+   while a dialog is open. Without the bar --window-bar is 0 and none of this
+   moves anything. */
+:root {
+  --window-bar: 0px;
+}
+:root:has(.glim-window-bar) {
+  --window-bar: 2.5rem;
+}
+body {
+  padding-top: var(--window-bar);
+}
+/* The frame that holds the rail and the content keeps its gutter under the
+   bar: the content reaches up into it, so the badge on its first card's edge
+   stays clear of the bar. */
+:root:has(.glim-window-bar) .glim-shell {
+  height: calc(100dvh - var(--window-bar));
+}
+.glim-modal-backdrop {
+  top: var(--window-bar);
+}
+/* Above the page and the banners along its edges, below the windows, menus,
+   toasts and bubbles that may open over it. */
+.glim-window-bar {
+  position: fixed;
+  inset-inline: 0;
+  top: 0;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  height: var(--window-bar);
+  background-color: var(--stone-ground);
+  user-select: none;
+}
+.glim-window-button {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 100%;
+  padding: 0;
+}
+.glim-window-button:focus-visible {
+  outline: none;
+}
+/* A blank control on the ground, so it hovers to --hover. Close hovers like
+   the other two: it hides to the tray the way the native button does, and
+   nothing is lost that a red warning would guard. */
+.glim-window-square {
+  display: grid;
+  place-items: center;
+  width: var(--btn-h);
+  height: var(--btn-h);
+  border-radius: var(--radius-pill);
+  color: var(--stone-text-sub);
+  transition: background-color var(--motion-control-dur) var(--motion-ease), color var(--motion-control-dur) var(--motion-ease);
+}
+.glim-window-square > svg {
+  width: 1rem;
+  height: 1rem;
+}
+.glim-window-button:hover .glim-window-square {
+  background-color: var(--hover);
+  color: var(--stone-text);
+}
+.glim-window-button:focus-visible .glim-window-square {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .glim-window-button:active .glim-window-square { transform: scale(.97); }
+}
+
 /* The sign-in page (components/SignInCard.tsx, after GlimStone's SignInCard):
    one card 24rem wide, the full width less the gutter on a phone. Its top edge
    sits where a card of the usual height, about 28rem, starts when centred, and
@@ -2176,8 +2252,8 @@ body {
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  min-height: 100dvh;
-  padding: max(1rem, calc(50dvh - 14rem)) 1rem 1rem;
+  min-height: calc(100dvh - var(--window-bar));
+  padding: max(1rem, calc((100dvh - var(--window-bar)) / 2 - 14rem)) 1rem 1rem;
   background-color: var(--stone-ground);
   color: var(--stone-text);
 }
@@ -2187,6 +2263,19 @@ body {
   gap: 1.5rem;
   width: min(24rem, 100%);
   padding: 2rem;
+}
+/* The desktop app's first start stands in the middle of its window, and its
+   welcome card makes room for the picture that takes the logo's place. */
+.glim-signin--centred {
+  align-items: center;
+  padding: 1rem;
+}
+.glim-signin-card--wide {
+  width: min(32rem, 100%);
+}
+.glim-start-picture {
+  width: 100%;
+  padding-block: 0.25rem 0.5rem;
 }
 .glim-signin-head {
   display: flex;
@@ -4832,6 +4921,15 @@ a.glim-version-number {
   }
   :root:not([data-motion="off"]) .glim-welcome-confetti {
     animation: glim-welcome-confetti var(--motion-scene-dur, 6s) linear infinite;
+  }
+  /* The desktop app's welcome plays the same scene in one picture: the
+     computer's files hop into the vault beside it while its bar fills. */
+  :root:not([data-motion="off"]) .glim-start-parcel {
+    animation: glim-welcome-parcel var(--motion-scene-dur, 6s) linear infinite;
+    animation-delay: calc(var(--motion-scene-dur, 6s) * var(--turn, 0) * .06);
+  }
+  :root:not([data-motion="off"]) .glim-start-progress {
+    animation: glim-start-progress var(--motion-scene-dur, 6s) linear infinite;
   }
   :root:not([data-motion="off"]) .glim-lock-gone {
     animation: glim-lock-gone var(--motion-scene-dur, 6s) linear infinite;
@@ -7632,6 +7730,27 @@ a.glim-version-number {
 .glim-welcome-dial-hub { fill: var(--pic); }
 .glim-welcome-bolt { rx: 2px; fill: var(--stone-text-muted); opacity: .6; }
 .glim-welcome-shape { rx: 2px; fill: var(--pic); }
+.glim-start-stand {
+  rx: 3px;
+  fill: var(--stone-surface2);
+  stroke: var(--stone-text-muted);
+  stroke-opacity: .5;
+  stroke-width: 1.5;
+}
+.glim-start-track { rx: 3px; fill: var(--stone-surface3); }
+.glim-start-progress {
+  rx: 3px;
+  fill: var(--accent);
+  transform-box: view-box;
+  transform-origin: 70px 83px;
+}
+/* A file waits unseen where it lands, in the vault's opening. */
+.glim-start-parcel {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / .35));
+}
 .glim-welcome-line {
   fill: none;
   stroke: var(--stone-surface);
@@ -8231,6 +8350,10 @@ a.glim-version-number {
   75%         { opacity: 1; }
   79%         { opacity: 0; transform: translate(var(--fall-x, 0px), var(--fall-y, 0px)) rotate(var(--spin, 0deg)); }
   79.1%, 100% { opacity: 0; transform: none; }
+}
+@keyframes glim-start-progress {
+  0%, 8%    { transform: scaleX(0); animation-timing-function: cubic-bezier(.2, .6, .3, 1); }
+  42%, 100% { transform: none; }
 }
 @keyframes glim-welcome-logo {
   0%, 66%   { transform: none; }

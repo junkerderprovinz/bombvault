@@ -8,6 +8,8 @@ import { DESKTOP, RESCUE, desktopOnly, serverOnly, usePlatform } from "../lib/us
 import { SignInReauthWindow } from "@glimstone/react/SignInReauthWindow";
 import { LoginPage } from "../pages/Login";
 import { FirstStart } from "../pages/FirstStart";
+import { AppWindowBar } from "../components/AppWindowBar";
+import { drawsOwnFrame } from "../lib/desktopWindow";
 import { useT } from "../lib/i18n";
 import { reauthClient } from "../lib/signInKit";
 import { reauthText } from "../lib/signInWords";
@@ -290,8 +292,17 @@ export function Layout() {
     return <LoginPage onLogin={checkAuth} />;
   }
 
-  if (desktopApp && started === null) return null;
-  if (desktopApp && !started) return <FirstStart onDone={startDone} />;
+  // The desktop app's window has no native frame, so the page draws its title
+  // bar on every screen, the first start included.
+  const windowBar = desktopApp && drawsOwnFrame() ? <AppWindowBar /> : null;
+  if (desktopApp && started === null) return windowBar;
+  if (desktopApp && !started)
+    return (
+      <>
+        {windowBar}
+        <FirstStart onDone={startDone} />
+      </>
+    );
 
   const page = (
     <InstanceNameContext.Provider value={settings?.instanceName ?? ""}>
@@ -387,7 +398,7 @@ export function Layout() {
       <AttentionProvider settings={settings}>
         <div
           ref={shellRef}
-          className={`flex h-dvh overflow-hidden bg-stone-ground ${
+          className={`flex h-dvh overflow-hidden glim-shell bg-stone-ground ${
             isDesktop
               ? "gap-4 p-4 pl-[max(1rem,var(--safe-area-left))] pr-[max(1rem,var(--safe-area-right))]"
               : "flex-col"
@@ -414,6 +425,7 @@ export function Layout() {
               />
             </>
           )}
+          {windowBar}
           <WhatsNewDots />
           <WhatsNewHost version={release} />
           <ReauthWindow />

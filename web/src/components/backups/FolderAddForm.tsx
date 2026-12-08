@@ -157,7 +157,7 @@ export function FolderAddForm({
               const has = taken.has(folder.path);
               const on = path === folder.path;
               return (
-                <li key={folder.path} className="flex items-center gap-2 border-t border-stone-border first:border-t-0">
+                <li key={folder.path} className={`flex items-center gap-2 ${desktopApp ? "" : "border-t border-stone-border first:border-t-0"}`}>
                   <button
                     type="button"
                     disabled={has}
@@ -194,7 +194,13 @@ export function FolderAddForm({
         </section>
       )}
 
-      <div className="flex flex-col divide-y divide-stone-border/60 [&>*]:py-3 [&>*:first-child]:pt-0 [&>*:last-child]:pb-0">
+      <div
+        className={
+          desktopApp
+            ? "flex flex-col gap-5"
+            : "flex flex-col divide-y divide-stone-border/60 [&>*]:py-3 [&>*:first-child]:pt-0 [&>*:last-child]:pb-0"
+        }
+      >
         <label className="flex flex-wrap items-center justify-between gap-3">
           <span className="flex items-center gap-1.5 text-sm text-stone-text">
             {t("files.name")}
@@ -211,7 +217,15 @@ export function FolderAddForm({
           />
         </label>
 
-        <FolderBrowser inDialog label={t("files.path")} value={path} hostMountRoot={hostMountRoot} onChange={setPath} hint={t(desktopApp ? "files.pathHintDesktop" : "files.pathHint")} />
+        <FolderBrowser
+          inDialog
+          label={t("files.path")}
+          value={path}
+          hostMountRoot={hostMountRoot}
+          onChange={setPath}
+          placeholder={desktopApp ? "C/Users/Name/Documents" : undefined}
+          hint={t(desktopApp ? "files.pathHintDesktop" : "files.pathHint")}
+        />
 
         <ToggleRow
           checked={enabled}
@@ -256,6 +270,7 @@ export function FolderAddForm({
               picked={junkPicked}
               onPick={(line, on) => setJunkFlipped((flipped) => ({ ...flipped, [line]: on }))}
               disabled={saving}
+              plain={desktopApp}
               t={t}
             />
           </section>

@@ -62,7 +62,7 @@ export const SETTINGS_PAGES: SettingsPageDef[] = [
   { id: "snapshots", label: "hostSnap.title", icon: <IconFileImage />, group: "backup" },
   { id: "instances", label: "instances.title", icon: <IconFleet />, group: "backup" },
   { id: "security", label: "settings.tab.security", icon: <IconTabSecurity />, group: "access" },
-  { id: "pairing", label: "pairing.title", icon: <IconLink />, group: "access", desktopLabel: "desktop.serverTab" },
+  { id: "pairing", label: "pairing.title", icon: <IconLink />, group: "access" },
   { id: "integrations", label: "settings.tab.integrations", icon: <IconLive />, group: "access" },
   { id: "apps", label: "settings.tab.apps", icon: <IconTabApps />, group: "access" },
   { id: "system", label: "settings.tab.system", icon: <IconTabSystem />, group: "about" },

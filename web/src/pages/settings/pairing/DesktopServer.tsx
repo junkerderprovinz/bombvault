@@ -1,6 +1,6 @@
-// The desktop app's own Server page in Settings: the field to join a server
-// with the server's twelve words, or the server it joined and the way to
-// leave it. Joining changes nothing on its own: the computer keeps its plan
+// The desktop app's card on the Pairing page of Settings: the field to join
+// a server with the server's twelve words, or the server it joined and the
+// way to leave it. Joining changes nothing on its own: the computer keeps its plan
 // until someone on the server lets the server plan it.
 import { useCallback, useEffect, useId, useState } from "react";
 
@@ -37,7 +37,7 @@ export function useLeaveServer(onLeft: () => void) {
   return { leave, confirmDialog };
 }
 
-function JoinCard({ onJoined }: { onJoined: (group: GroupState) => void }) {
+function JoinCard({ onJoined, hueIndex }: { onJoined: (group: GroupState) => void; hueIndex: number }) {
   const { t, lang } = useT();
   const { push } = useToast();
   const id = useId();
@@ -68,7 +68,7 @@ function JoinCard({ onJoined }: { onJoined: (group: GroupState) => void }) {
   });
 
   return (
-    <Card title={t("desk.join")} hueIndex={0}>
+    <Card title={t("desk.join")} hueIndex={hueIndex}>
       <div data-server="join" className="flex flex-col gap-4">
         <p className="text-sm text-stone-textSub">{t("desktop.joinIntro")}</p>
         {field}
@@ -81,11 +81,11 @@ function JoinCard({ onJoined }: { onJoined: (group: GroupState) => void }) {
   );
 }
 
-function JoinedCard({ server, plans, onLeft }: { server: GroupMember; plans: boolean; onLeft: () => void }) {
+function JoinedCard({ server, plans, onLeft, hueIndex }: { server: GroupMember; plans: boolean; onLeft: () => void; hueIndex: number }) {
   const { t } = useT();
   const { leave, confirmDialog } = useLeaveServer(onLeft);
   return (
-    <Card title={t("desk.connectedTo").replace("{home}", () => server.name)} hueIndex={0}>
+    <Card title={t("desk.connectedTo").replace("{home}", () => server.name)} hueIndex={hueIndex}>
       <div data-server="joined" className="flex flex-col gap-4">
         <Rows>
           <SettingRow
@@ -106,8 +106,9 @@ function JoinedCard({ server, plans, onLeft }: { server: GroupMember; plans: boo
   );
 }
 
-/** DesktopServer is what the Server page of Settings holds in the desktop app. */
-export function DesktopServer() {
+/** DesktopServer is the card under the steps of the Pairing page in the
+ *  desktop app. */
+export function DesktopServer({ hueIndex }: { hueIndex: number }) {
   const [group, setGroup] = useState<GroupState | null>(null);
 
   const read = useCallback(() => {
@@ -119,5 +120,9 @@ export function DesktopServer() {
 
   if (!group) return null;
   const server = joinedServer(group);
-  return server ? <JoinedCard server={server} plans={!!group.plannedBy} onLeft={read} /> : <JoinCard onJoined={setGroup} />;
+  return server ? (
+    <JoinedCard server={server} plans={!!group.plannedBy} onLeft={read} hueIndex={hueIndex} />
+  ) : (
+    <JoinCard onJoined={setGroup} hueIndex={hueIndex} />
+  );
 }

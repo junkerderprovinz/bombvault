@@ -84,6 +84,7 @@ export function Button({
   busy = false,
   autoFocus = false,
   ariaExpanded,
+  pressed,
   ariaControls,
   ariaDescribedBy,
   stage: stageOverride,
@@ -129,6 +130,9 @@ export function Button({
   autoFocus?: boolean;
   /** For a disclosure: whether the panel it opens is showing. */
   ariaExpanded?: boolean;
+  /** For a button that is switched on or off, such as a storage location a
+   *  backup goes to: whether it is on. */
+  pressed?: boolean;
   /** The id of the panel a disclosure opens. */
   ariaControls?: string;
   /** The id of the text a button needs to be told apart from its namesakes,
@@ -231,6 +235,7 @@ export function Button({
           autoFocus={autoFocus}
           aria-busy={busy || undefined}
           aria-expanded={ariaExpanded}
+          aria-pressed={pressed}
           aria-controls={ariaControls}
           aria-describedby={[ariaDescribedBy, tooltip.describedBy].filter(Boolean).join(" ") || undefined}
           {...tooltip.handlers}

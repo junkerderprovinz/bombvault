@@ -8,6 +8,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { Button } from "../components/Button";
 import { IconDesktop, IconLink } from "../components/glyphs";
 import { IconFolder } from "../components/navGlyphs";
+import { DeskWelcomePicture } from "../components/welcomeArt";
 import { finishDesktopStart, joinGroup, type GroupState } from "../lib/api";
 import { DISK_ADD_PATH } from "../lib/backupList";
 import { withinBase } from "../lib/base";
@@ -16,16 +17,35 @@ import { Choice, refusalText } from "./settings/pairing/PhraseCard";
 import { usePhraseEntry } from "./settings/pairing/PhraseInput";
 
 /** StartCard is BombVault's sign-in card, the way into this computer's
- *  BombVault as the sign-in is into the server's. */
-function StartCard({ title, onSkip, back, children }: { title: string; onSkip?: () => void; back?: ReactNode; children: ReactNode }) {
+ *  BombVault as the sign-in is into the server's, standing in the middle of
+ *  the window. A picture takes the logo's place and widens the card. */
+function StartCard({
+  title,
+  picture,
+  onSkip,
+  back,
+  children,
+}: {
+  title: string;
+  picture?: ReactNode;
+  onSkip?: () => void;
+  back?: ReactNode;
+  children: ReactNode;
+}) {
   const { t } = useT();
   return (
-    <div className="glim-signin">
-      <div className="glim-card glim-signin-card">
+    <div className="glim-signin glim-signin--centred">
+      <div className={`glim-card glim-signin-card${picture ? " glim-signin-card--wide" : ""}`}>
         <div className="glim-signin-head">
-          <span className="glim-signin-logo" aria-hidden="true">
-            <img src={withinBase("/logo.svg")} alt="" draggable={false} />
-          </span>
+          {picture ? (
+            <div data-start-picture className="glim-start-picture glim-pic">
+              {picture}
+            </div>
+          ) : (
+            <span className="glim-signin-logo" aria-hidden="true">
+              <img src={withinBase("/logo.svg")} alt="" draggable={false} />
+            </span>
+          )}
           <h1 className="glim-signin-name">{title}</h1>
         </div>
         <div className="glim-signin-form">{children}</div>
@@ -96,7 +116,7 @@ export function FirstStart({ onDone }: { onDone: () => void }) {
     );
 
   return (
-    <StartCard title={t("desk.startTitle")} onSkip={skip}>
+    <StartCard title={t("desk.startTitle")} picture={<DeskWelcomePicture done={t("firstSteps.backedUp")} />} onSkip={skip}>
       <p className="glim-signin-note">{t("desk.startIntro")}</p>
       <div className="flex flex-col gap-3" data-start-ways>
         <Choice glyph={<IconDesktop />} title={t("desk.alone")} sub={t("desk.aloneSub")} onClick={() => setScreen("alone")} />

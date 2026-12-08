@@ -143,3 +143,68 @@ export function Parcel({ turn, style }: { turn: number; style: CSSProperties }) 
     </div>
   );
 }
+
+/** Where a kind sits on the screen of the computer in the desktop app's
+ *  welcome, and where the vault beside it opens, in the picture's own units. */
+const SCREEN_AT = [0, 1, 2].map((i) => [85 + i * 35, 56] as const);
+const DESK_VAULT_AT = [320, 74] as const;
+
+/**
+ * DeskWelcomePicture is the desktop app's welcome: this computer, its files
+ * on the screen, and the vault beside it. While the screen's bar fills, each
+ * file hops across into the open vault, the door shuts behind them, the dial
+ * locks and the seal says so. At rest, or with motion off, the files stay on
+ * the screen and the vault stands locked with its seal.
+ */
+export function DeskWelcomePicture({ done }: { done: string }) {
+  const [toX, toY] = DESK_VAULT_AT;
+  return (
+    <svg viewBox="0 -24 440 174" className="glim-welcome-svg" aria-hidden="true">
+      <line className="glim-welcome-floor" x1="16" y1="126" x2="424" y2="126" />
+      <svg x="0" y="0" width="240" height="140" viewBox="0 0 240 140" overflow="visible">
+        <rect className="glim-welcome-body" x="50" y="22" width="140" height="82" />
+        <rect className="glim-welcome-hole" x="58" y="30" width="124" height="66" />
+        <rect className="glim-start-stand" x="112" y="104" width="16" height="12" />
+        <rect className="glim-start-stand" x="92" y="116" width="56" height="7" />
+        {KINDS.map((kind, i) => {
+          const [x, y] = SCREEN_AT[i]!;
+          return (
+            <g key={i} className="glim-hue glim-pic" style={hueVars(i) as CSSProperties}>
+              <rect className="glim-welcome-tile" x={x - 14} y={y - 13} width="28" height="26" />
+              <g transform={`translate(${x} ${y}) scale(.9)`}>{kind}</g>
+            </g>
+          );
+        })}
+        <rect className="glim-start-track" x="70" y="80" width="100" height="6" />
+        <rect className="glim-start-progress" x="70" y="80" width="100" height="6" />
+      </svg>
+      <svg x="200" y="0" width="240" height="140" viewBox="0 0 240 140" overflow="visible">
+        <Body />
+        <Door className="glim-welcome-opening" dial="glim-welcome-dial" />
+        <circle className="glim-scene-ring glim-welcome-ring" cx="120" cy="18" r="16" />
+        <g className="glim-welcome-seal">
+          <g transform="translate(120 18)">
+            <rect className="glim-step-badge-ground" x="-46" y="-13" width="92" height="26" rx="13" />
+            <g transform="translate(-35 -6) scale(.75)" className="glim-step-badge-ink">
+              <IconCheck />
+            </g>
+            <text className="glim-step-badge-text" x="7" y="4.5" textAnchor="middle">
+              {done}
+            </text>
+          </g>
+        </g>
+      </svg>
+      {KINDS.map((kind, i) => {
+        const [x, y] = SCREEN_AT[i]!;
+        const flight = { ...hueVars(i), "--turn": i, "--fly-from-x": `${x - toX}px`, "--fly-from-y": `${y - toY}px` } as CSSProperties;
+        return (
+          <g key={i} transform={`translate(${toX} ${toY})`}>
+            <g className="glim-hue glim-pic glim-start-parcel" style={flight}>
+              <g transform="scale(1.1)">{kind}</g>
+            </g>
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
