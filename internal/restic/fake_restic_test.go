@@ -78,6 +78,12 @@ func TestMain(m *testing.M) {
 		fmt.Fprintln(os.Stderr, unreadableLines)
 		fmt.Fprintln(os.Stderr, "Warning: at least one source file could not be read")
 		os.Exit(3)
+	case "scan-errors":
+		// restic 0.20.0 on Windows passes over a name that ends in a dot or a
+		// space with an error line while scanning, and still exits 0.
+		fmt.Println(`{"message_type":"summary","snapshot_id":"5e1f","files_new":2}`)
+		fmt.Fprintln(os.Stderr, `{"message_type":"error","error":{"message":"GetFileAttributesEx \\\\?\\C:\\src\\ends with a dot: The system cannot find the file specified."},"during":"scan","item":"C:\\src\\ends with a dot."}`)
+		os.Exit(0)
 	}
 	os.Exit(m.Run())
 }
@@ -194,6 +200,20 @@ func TestADamagedSnapshotLeavesTheOthersListed(t *testing.T) {
 	snaps, err := r.Snapshots(context.Background(), "/repo", Mode{})
 	if err != nil || len(snaps) != 1 {
 		t.Fatalf("listing = %v, %v, want the one good snapshot", snaps, err)
+	}
+}
+
+func TestABackupThatPassedOverFilesWhileScanningSaysWhich(t *testing.T) {
+	r := Restic{Bin: os.Args[0]}
+	t.Setenv(fakeResticEnv, "scan-errors")
+	for _, ctx := range []context.Context{context.Background(), progress.WithSink(context.Background(), func(float64) {})} {
+		sum, err := r.Backup(ctx, "/repo", []string{"/src"}, nil, Mode{})
+		if err != nil {
+			t.Fatalf("a backup that exited 0 failed: %v", err)
+		}
+		if sum.SnapshotID != "5e1f" || !strings.Contains(sum.Unreadable, `ends with a dot`) {
+			t.Fatalf("summary = %+v, want the snapshot and the file restic passed over", sum)
+		}
 	}
 }
 

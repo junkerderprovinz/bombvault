@@ -1676,6 +1676,9 @@ func runBuffered(ctx context.Context, cmd *exec.Cmd, args []string) ([]byte, err
 	if lErr := snapshotsLoadErr(args, stderr.String()); lErr != nil {
 		return nil, lErr
 	}
+	if werr := backupPassedOverErr(args, stderr.String()); werr != nil {
+		return stdout.Bytes(), werr
+	}
 	return stdout.Bytes(), nil
 }
 
@@ -1742,6 +1745,9 @@ func scanLines(cmd *exec.Cmd, args []string, onLine func(line []byte)) ([]byte, 
 	}
 	if lErr := snapshotsLoadErr(args, stderr.String()); lErr != nil {
 		return nil, lErr
+	}
+	if werr := backupPassedOverErr(args, stderr.String()); werr != nil {
+		return out, werr
 	}
 	return out, nil
 }
@@ -2150,6 +2156,21 @@ func backupExit3Err(args []string, err error, stderr string) error {
 		msg = reason
 	}
 	return &backupUnreadableErr{msg: msg}
+}
+
+// backupPassedOverErr is the exit 3 warning for a backup that exited 0 but
+// named items it passed over. restic 0.20.0 on Windows does that for a name
+// that ends in a dot or a space, which Windows cannot open.
+func backupPassedOverErr(args []string, stderr string) error {
+	if subcommand(args) != "backup" {
+		return nil
+	}
+	skipped := unreadableItems(stderr)
+	if skipped == "" {
+		return nil
+	}
+	log.Printf("restic backup: exit 0 with items passed over; stderr: %s", stderr)
+	return &backupUnreadableErr{msg: skipped}
 }
 
 // maxUnreadableItems bounds how many skipped files the reason of an exit 3
