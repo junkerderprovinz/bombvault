@@ -44,6 +44,10 @@ func configureProcGroup(cmd *exec.Cmd) {
 	cmd.WaitDelay = resticWaitDelay
 }
 
+// tieToProcess has nothing to do here: dieWithParent covers it where the
+// kernel can.
+func tieToProcess(*os.Process) {}
+
 // setRoot starts the command with root as its filesystem root.
 func setRoot(cmd *exec.Cmd, root string) {
 	cmd.SysProcAttr.Chroot = root

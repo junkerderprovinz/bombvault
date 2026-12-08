@@ -1653,7 +1653,7 @@ func runBuffered(ctx context.Context, cmd *exec.Cmd, args []string) ([]byte, err
 	stderr := stderrWatch{stop: cmd.Cancel}
 	cmd.Stdout = &stdout
 	cmd.Stderr = &stderr
-	if err := cmd.Run(); err != nil {
+	if err := runTied(cmd); err != nil {
 		if stderr.bucketMissing {
 			return nil, fmt.Errorf("restic %s failed: %w", subcommand(args), ErrBucketMissing)
 		}
@@ -1686,7 +1686,7 @@ func runWithStdin(cmd *exec.Cmd, args []string, rd io.Reader) ([]byte, error) {
 	cmd.Stdin = rd
 	cmd.Stdout = &stdout
 	cmd.Stderr = &stderr
-	if err := cmd.Run(); err != nil {
+	if err := runTied(cmd); err != nil {
 		if werr := backupExit3Err(args, err, stderr.String()); werr != nil {
 			return stdout.Bytes(), werr
 		}
@@ -1701,7 +1701,7 @@ func runToWriter(cmd *exec.Cmd, args []string, w io.Writer) error {
 	var stderr bytes.Buffer
 	cmd.Stdout = w
 	cmd.Stderr = &stderr
-	if err := cmd.Run(); err != nil {
+	if err := runTied(cmd); err != nil {
 		return runError(args, stderr.String())
 	}
 	return nil
@@ -1721,7 +1721,7 @@ func scanLines(cmd *exec.Cmd, args []string, onLine func(line []byte)) ([]byte, 
 	if err != nil {
 		return nil, fmt.Errorf("restic %s: stdout pipe: %w", subcommand(args), err)
 	}
-	if err := cmd.Start(); err != nil {
+	if err := startTied(cmd); err != nil {
 		return nil, runError(args, stderr.String())
 	}
 
@@ -1752,7 +1752,7 @@ func scanLinesStderr(cmd *exec.Cmd, args []string, onLine func(line []byte)) ([]
 	if err != nil {
 		return nil, "", fmt.Errorf("restic %s: stdout pipe: %w", subcommand(args), err)
 	}
-	if err := cmd.Start(); err != nil {
+	if err := startTied(cmd); err != nil {
 		return nil, stderr.String(), commandRunError(args, stderr.String())
 	}
 
@@ -1853,7 +1853,7 @@ func streamLines(cmd *exec.Cmd, args []string, onLine func(line []byte)) error {
 	if err != nil {
 		return fmt.Errorf("restic %s: stdout pipe: %w", subcommand(args), err)
 	}
-	if err := cmd.Start(); err != nil {
+	if err := startTied(cmd); err != nil {
 		return runError(args, stderr.String())
 	}
 	sc := bufio.NewScanner(stdout)

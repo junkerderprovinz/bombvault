@@ -91,3 +91,21 @@ func (r Restic) command(ctx context.Context, args ...string) (context.Context, *
 	configureProcGroup(cmd)
 	return ctx, cmd, done
 }
+
+// startTied starts cmd and ties restic to this process, so a BombVault that
+// is killed takes it along.
+func startTied(cmd *exec.Cmd) error {
+	if err := cmd.Start(); err != nil {
+		return err
+	}
+	tieToProcess(cmd.Process)
+	return nil
+}
+
+// runTied is cmd.Run with startTied.
+func runTied(cmd *exec.Cmd) error {
+	if err := startTied(cmd); err != nil {
+		return err
+	}
+	return cmd.Wait()
+}
