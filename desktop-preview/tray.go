@@ -49,7 +49,9 @@ func (t *tray) attach(app *application.App) {
 		URL:              "/",
 		Hidden:           true,
 		BackgroundColour: ground,
-		Windows:          application.WindowsWindow{Theme: application.SystemDefault},
+		// The page draws its own title bar in the app's style.
+		Frameless: true,
+		Windows:   application.WindowsWindow{Theme: application.SystemDefault},
 	})
 	hideOnClose(app, t.main)
 
