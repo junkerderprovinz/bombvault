@@ -36,6 +36,9 @@ func TestMain(m *testing.M) {
 		fmt.Fprintln(os.Stderr, "List(snapshot) failed: open /repo/snapshots: permission denied")
 		fmt.Fprintln(os.Stderr, "could not load snapshots: open /repo/snapshots: permission denied")
 		os.Exit(0)
+	case "snapshots-windows":
+		fmt.Println(`[{"id":"aa11","time":"2026-11-05T07:16:14Z","paths":["C:\\Users\\x\\src","\\\\nas\\share"]}]`)
+		os.Exit(0)
 	case "snapshot-damaged":
 		fmt.Println(`[{"id":"aa11","time":"2026-11-05T07:16:14Z","paths":["/s"]}]`)
 		fmt.Fprintln(os.Stderr, `Ignoring "00": failed to load snapshot 00: LoadRaw(<snapshot/00>): invalid data returned`)

@@ -3114,6 +3114,16 @@ func (r Restic) snapshots(ctx context.Context, args []string, m Mode) ([]Snapsho
 	if err := json.Unmarshal(out, &snaps); err != nil {
 		return nil, fmt.Errorf("restic snapshots: parse JSON: %w", err)
 	}
+	// restic records the paths as the system wrote them, and every path
+	// BombVault compares them with is virtual. One without a virtual name,
+	// such as a network share, stays as it is.
+	for _, sn := range snaps {
+		for i, p := range sn.Paths {
+			if v := hostfs.Virtual(p); v != "" {
+				sn.Paths[i] = v
+			}
+		}
+	}
 	return withoutGuests(snaps, m, func(sn Snapshot) string { return sn.Hostname }), nil
 }
 
