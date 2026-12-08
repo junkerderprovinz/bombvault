@@ -381,3 +381,11 @@ describe("a backup whose storage location went away while it ran", () => {
     expect(runReason("backup failed: the storage location went away during the backup", t)).toBe("runReason.repoWentAway");
   });
 });
+
+describe("a backup whose storage location left its folder while it ran", () => {
+  it("names the folder after the reason in the reader's language", () => {
+    const left =
+      "backup failed: the storage location disappeared during the backup, and what it wrote may be in this folder on the computer's own disk";
+    expect(runReason(`${left}: /mnt/usb/repo`, t)).toBe("runReason.repoLeft: /mnt/usb/repo");
+  });
+});

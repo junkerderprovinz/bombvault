@@ -1263,6 +1263,7 @@ const pt: Partial<Translations> = {
   "runReason.setFolderGoneDesktop": "The folder of this set is not on this computer. If it is on a drive you unplugged, connect it again, or point the set at the place where the folder is now.",
   "runReason.repoGoneDesktop": "The storage location is not on this computer. If it is on a drive you unplugged, connect it again and back up once more.",
   "runReason.repoWentAway": "the storage location went away during the backup",
+  "runReason.repoLeft": "the storage location disappeared during the backup, and what it wrote may be in this folder on the computer's own disk",
   "runReason.shutdown": "cancelado (o BombVault foi encerrado)",
   "runReason.containerGone": "o contentor já não existe no anfitrião",
   "runReason.stalled": "one=interrompido pelo vigia de bloqueios após {n} hora sem progresso|many=interrompido pelo vigia de bloqueios após {n} horas sem progresso|other=interrompido pelo vigia de bloqueios após {n} horas sem progresso",

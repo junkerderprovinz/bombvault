@@ -160,6 +160,12 @@ export const VM_DISKS_LEFT_OUT = "some disks of the VM are not in this backup";
  *  NoteRepoLeftOut. */
 export const REPO_LEFT_OUT = "the storage location of the backups lies inside this folder and was left out";
 
+/** The failure of a backup whose local repository left its folder while it
+ *  ran, followed by ": " and that folder. Keep in step with ReasonRepoLeft in
+ *  internal/restic. */
+export const REPO_LEFT =
+  "backup failed: the storage location disappeared during the backup, and what it wrote may be in this folder on the computer's own disk";
+
 /** Whether a run's note says the container's data was out of reach. */
 export function dataOutsideHost(raw: string | null | undefined): boolean {
   const text = raw?.trim() ?? "";
@@ -264,6 +270,7 @@ export const RUN_REASON_PREFIXES: Record<string, TranslationKey> = {
   [VM_TPM_LEFT_OUT]: "runReason.vmTpmLeftOut",
   [VM_DISKS_LEFT_OUT]: "runReason.vmDisksLeftOut",
   [REPO_LEFT_OUT]: "runReason.repoLeftOut",
+  [REPO_LEFT]: "runReason.repoLeft",
   [RESTORED_WITHOUT_RUNTIME]: "runReason.restoredWithoutRuntime",
   [RESTORED_WITHOUT_LINKS]: "runReason.restoredWithoutLinks",
   [CONTAINERS_NOT_BACK]: "runReason.containersNotBack",

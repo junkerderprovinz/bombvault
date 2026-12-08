@@ -1518,6 +1518,7 @@ export const en = {
   "runReason.setFolderGoneDesktop": "The folder of this set is not on this computer. If it is on a drive you unplugged, connect it again, or point the set at the place where the folder is now.",
   "runReason.repoGoneDesktop": "The storage location is not on this computer. If it is on a drive you unplugged, connect it again and back up once more.",
   "runReason.repoWentAway": "the storage location went away during the backup",
+  "runReason.repoLeft": "the storage location disappeared during the backup, and what it wrote may be in this folder on the computer's own disk",
   "runReason.shutdown": "aborted (BombVault was shut down)",
   "runReason.containerGone": "container no longer exists on the host",
   "runReason.stalled":
@@ -7570,6 +7571,7 @@ export const de: Translations = {
   "runReason.setFolderGoneDesktop": "Der Ordner dieser Sicherung ist nicht auf diesem Computer. Liegt er auf einem abgesteckten Laufwerk, steck es wieder an, oder stell den Ordner dort ein, wo er jetzt liegt.",
   "runReason.repoGoneDesktop": "Der Speicherort ist nicht auf diesem Computer. Liegt er auf einem abgesteckten Laufwerk, steck es wieder an und sichere noch einmal.",
   "runReason.repoWentAway": "der Speicherort ist während der Sicherung verschwunden",
+  "runReason.repoLeft": "der Speicherort ist während der Sicherung verschwunden, und was sie geschrieben hat, liegt vielleicht in diesem Ordner auf der Festplatte des Computers",
   "runReason.shutdown": "abgebrochen (BombVault wurde beendet)",
   "runReason.containerGone": "Container gibt es auf dem Host nicht mehr",
   "runReason.stalled":

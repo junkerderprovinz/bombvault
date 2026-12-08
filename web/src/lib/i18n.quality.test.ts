@@ -144,6 +144,7 @@ const AWAITING_TRANSLATION = new Set<string>([
   "runReason.setFolderGoneDesktop",
   "runReason.repoGoneDesktop",
   "runReason.repoWentAway",
+  "runReason.repoLeft",
   "repos.locationNotOnDriveDesktop",
   "repos.locationNetworkShareDesktop",
   "schedule.pausedHintDesktop",
