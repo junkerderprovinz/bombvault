@@ -76,16 +76,19 @@ export function PresetRows({
   picked,
   onPick,
   disabled,
+  plain = false,
   t,
 }: {
   entries: ExcludePreset["entries"];
   picked: Record<string, boolean>;
   onPick: (line: string, on: boolean) => void;
   disabled?: boolean;
+  /** Parts the rows by their room alone, without lines between them. */
+  plain?: boolean;
   t: T;
 }) {
   return (
-    <Rows>
+    <Rows plain={plain}>
       {entries.map((e) => (
         <SettingRow
           key={e.line}

@@ -157,7 +157,9 @@ export function AddWindow({
             t("backups.add.title"),
             t(desktopApp ? "backups.add.hintDesktop" : "backups.add.hint"),
             <>
-              {chosen(t("storage.folder"))}
+              {/* The desktop app adds nothing but folders here, so naming the
+                  choice would only repeat the title. */}
+              {!desktopApp && chosen(t("storage.folder"))}
               {body}
             </>,
             <>
