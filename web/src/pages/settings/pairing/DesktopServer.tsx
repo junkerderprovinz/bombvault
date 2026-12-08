@@ -1,7 +1,7 @@
-// The desktop app's card on the Pairing page of Settings: the field to join
-// a server with the server's twelve words, or the server it joined and the
-// way to leave it. Joining changes nothing on its own: the computer keeps its plan
-// until someone on the server lets the server plan it.
+// The desktop app's card on the Pairing page of Settings, in the form of the
+// server's phrase card: the tile that takes the server's twelve words, or the
+// server it joined and the way to leave it. Joining changes nothing on its
+// own: the computer keeps its plan until the server is allowed to plan it.
 import { useCallback, useEffect, useId, useState } from "react";
 
 import { Button } from "../../../components/Button";
@@ -11,9 +11,9 @@ import { getGroup, joinGroup, leaveGroup, type GroupMember, type GroupState } fr
 import { useT } from "../../../lib/i18n";
 import { useToast } from "../../../lib/toast";
 import { useConfirm } from "../../../lib/useConfirm";
-import { Card, CardFoot } from "../shared";
-import { refusalText } from "./PhraseCard";
-import { usePhraseEntry } from "./PhraseInput";
+import { Card } from "../shared";
+import { Choice, JoinWindow, refusalText } from "./PhraseCard";
+import { PhraseGlyph } from "./pairingArt";
 
 /** joinedServer is the server a computer's group holds, if it joined one. */
 export function joinedServer(group: GroupState | null): GroupMember | undefined {
@@ -41,6 +41,7 @@ function JoinCard({ onJoined, hueIndex }: { onJoined: (group: GroupState) => voi
   const { t, lang } = useT();
   const { push } = useToast();
   const id = useId();
+  const [entering, setEntering] = useState(false);
   const [busy, setBusy] = useState(false);
 
   async function join(phrase: string): Promise<string | null> {
@@ -58,25 +59,25 @@ function JoinCard({ onJoined, hueIndex }: { onJoined: (group: GroupState) => voi
     }
   }
 
-  const { field, paste, pair } = usePhraseEntry({
-    id: `join-${id}`,
-    label: t("desk.joinLabel"),
-    tip: t("desk.joinTip"),
-    busy,
-    onPair: join,
-    t,
-  });
-
   return (
-    <Card title={t("desk.join")} hueIndex={hueIndex}>
-      <div data-server="join" className="flex flex-col gap-4">
-        <p className="text-sm text-stone-textSub">{t("desktop.joinIntro")}</p>
-        {field}
-        <CardFoot>
-          {paste}
-          {pair}
-        </CardFoot>
+    <Card title={t("pairing.phraseTitle")} hint={t("desktop.joinIntro")} hueIndex={hueIndex}>
+      <div data-server="join" className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        <Choice glyph={<PhraseGlyph kind="enter" size={22} />} title={t("pairing.enter")} sub={t("desk.enterSub")} onClick={() => setEntering(true)} />
       </div>
+      {entering && (
+        <JoinWindow
+          id={`join-${id}`}
+          title={t("pairing.enter")}
+          hint={t("desktop.joinIntro")}
+          label={t("desk.joinLabel")}
+          tip={t("desk.joinTip")}
+          busy={busy}
+          hueIndex={hueIndex}
+          onPair={join}
+          onClose={() => setEntering(false)}
+          t={t}
+        />
+      )}
     </Card>
   );
 }
@@ -86,7 +87,7 @@ function JoinedCard({ server, plans, onLeft, hueIndex }: { server: GroupMember; 
   const { leave, confirmDialog } = useLeaveServer(onLeft);
   return (
     <Card title={t("desk.connectedTo").replace("{home}", () => server.name)} hueIndex={hueIndex}>
-      <div data-server="joined" className="flex flex-col gap-4">
+      <div data-server="joined">
         <Rows>
           <SettingRow
             label={t("desk.plannedBy")}
@@ -96,10 +97,10 @@ function JoinedCard({ server, plans, onLeft, hueIndex }: { server: GroupMember; 
               {plans ? server.name : t("desk.plannedHere")}
             </span>
           </SettingRow>
+          <SettingRow label={t("desk.leaveRow").replace("{server}", () => server.name)}>
+            <Button label={t("desktop.leave")} labelKey="desktop.leave" glyph={<IconUnlink />} tone="neutral" onClick={() => void leave(server)} />
+          </SettingRow>
         </Rows>
-        <CardFoot>
-          <Button label={t("desktop.leave")} labelKey="desktop.leave" glyph={<IconUnlink />} tone="neutral" onClick={() => void leave(server)} />
-        </CardFoot>
       </div>
       {confirmDialog}
     </Card>

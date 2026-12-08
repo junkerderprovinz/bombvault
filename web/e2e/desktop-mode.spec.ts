@@ -113,8 +113,12 @@ test("a computer on its own joins a server with the server's twelve words and ke
   await expect(page).toHaveURL(/\/settings\/pairing$/);
   await expect(page.getByRole("region", { name: t("pairing.howTitle") })).toContainText(t("desk.pairStep1"));
 
-  const join = page.locator('[data-server="join"]');
-  await expect(join).toContainText(t("desktop.joinIntro"));
+  const steps = page.getByRole("region", { name: t("pairing.howTitle") });
+  for (const key of ["desk.pairStep1Title", "desk.pairStep2Title"]) await expect(steps).toContainText(t(key));
+  for (const key of ["pairing.step1Title", "pairing.stepOtherTitle"]) await expect(steps).not.toContainText(t(key));
+
+  await page.locator('[data-server="join"]').getByRole("button", { name: new RegExp(`^${t("pairing.enter")}`) }).click();
+  const join = page.getByRole("dialog", { name: new RegExp(`^${t("pairing.enter")}`) });
   const field = join.getByRole("textbox", { name: t("desk.joinLabel") });
   await field.fill("orbit velvet canyon timber lemon harvest river embark pilot meadow copper abandon");
   await join.getByRole("button", { name: t("pairing.join") }).click();
@@ -122,6 +126,7 @@ test("a computer on its own joins a server with the server's twelve words and ke
 
   await field.fill(PHRASE);
   await join.getByRole("button", { name: t("pairing.join") }).click();
+  await expect(join).toHaveCount(0);
   await expect(page.getByText(t("desktop.joined").replace("{server}", "tower"))).toBeVisible();
   const joined = page.locator('[data-server="joined"]');
   await expect(joined.locator("[data-planned-by]")).toHaveAttribute("data-planned-by", "here");
@@ -275,6 +280,26 @@ test("adding a folder offers its storage locations as plain buttons, without lin
   await expect(dialog.locator(".divide-y")).toHaveCount(0);
   // The folder field keeps its label; the badge that said the same above it is gone.
   await expect(dialog.getByText(t("storage.folder"), { exact: true })).toHaveCount(1);
+
+  // A chosen place keeps its provider's colour, and pressing it again lets it go.
+  const b2 = places.getByRole("button", { name: "Backblaze B2" });
+  const tile = await b2.evaluate((el) => getComputedStyle(el.closest("[data-location]")!).getPropertyValue("--provider-tile").trim());
+  expect(tile).not.toBe("");
+  await expect(b2).toHaveAttribute("aria-current", "true");
+  await expect(b2).toHaveCSS("background-color", await page.evaluate((c) => {
+    const probe = document.createElement("div");
+    probe.style.color = c;
+    document.body.append(probe);
+    const rgb = getComputedStyle(probe).color;
+    probe.remove();
+    return rgb;
+  }, tile));
+  await b2.click();
+  await expect(b2).not.toHaveAttribute("aria-current", "true");
+
+  // A computer has no Synology index and no Unraid recycle bin.
+  for (const line of ["@eaDir", ".Recycle.Bin"]) await expect(dialog.getByText(line, { exact: true })).toHaveCount(0);
+  for (const line of [".DS_Store", "Thumbs.db", "desktop.ini"]) await expect(dialog.getByText(line, { exact: true })).toBeVisible();
 });
 
 test("a computer past its first start opens straight into the app", async ({ page }) => {

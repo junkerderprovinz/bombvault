@@ -2393,6 +2393,24 @@ body {
   box-shadow: var(--elevation-modal), var(--hairline);
 }
 
+/* The overlay sits within a hair of surface2 on the dark grounds, so a pick
+   tile or a quiet button resting on a window would vanish into it. Inside a
+   window surface2 takes the next step up from the overlay, and the hover a
+   step above that. The Tailwind twins are restated, as @theme resolves them
+   once at :root. */
+.glim-modal-card,
+[data-rainbow] .glim-modal-card .glim-hue {
+  --stone-surface2: light-dark(oklch(from var(--accent) 0.935 min(calc(c * 0.03), 0.005) h), oklch(from var(--accent) 0.33 min(calc(c * 0.07), 0.011) h));
+  --hover: light-dark(oklab(from var(--accent) 0.885 calc(a * var(--hover-chroma)) calc(b * var(--hover-chroma))), oklab(from var(--accent) 0.39 calc(a * var(--hover-chroma)) calc(b * var(--hover-chroma))));
+  --color-stone-surface2: var(--stone-surface2);
+  --color-hover: var(--hover);
+}
+[data-theme="dark"][data-oled] .glim-modal-card,
+[data-theme="dark"][data-oled][data-rainbow] .glim-modal-card .glim-hue {
+  --stone-surface2: oklch(from var(--accent) 0.33 min(calc(c * 0.07), 0.011) h);
+  --hover: oklab(from var(--accent) 0.375 calc(a * var(--hover-chroma)) calc(b * var(--hover-chroma)));
+}
+
 /* Rainbow: the accent, plural. lib/appearance.ts holds the JS half (hueVars,
    applyRainbow).
 
@@ -3121,7 +3139,8 @@ a.glim-version-number {
   .glim-form-row:has(.glim-secret-confirm) { grid-template-columns: minmax(0, 1fr); }
 }
 .glim-pick-window:not(.glim-pick-window--form) > .glim-window-body { overflow: hidden; }
-.glim-pick-window .glim-provider-pick .glim-readme-btn-unit {
+.glim-pick-window .glim-provider-pick .glim-readme-btn-unit,
+.glim-location-pick .glim-readme-btn-unit {
   --tile: var(--provider-tile, var(--accent));
   --tile-ink: var(--provider-ink, var(--accent-contrast));
 }
@@ -3166,8 +3185,9 @@ a.glim-version-number {
   font-weight: inherit;
 }
 /* The tile picked before stays lit in its own colour, the way a pick is
-   marked everywhere: by its surface, never by a ring. */
-.glim-provider-pick .glim-readme-btn[aria-current="true"] {
+   marked everywhere: by its surface, never by a ring. So does a storage
+   location a backup goes to. */
+:is(.glim-provider-pick, .glim-location-pick) .glim-readme-btn[aria-current="true"] {
   background-color: var(--tile);
   color: var(--tile-ink);
   box-shadow: inset 0 0 0 1px var(--tile-edge, transparent);
@@ -3178,9 +3198,10 @@ a.glim-version-number {
   --brand-unraid-from: var(--tile-ink);
   --brand-unraid-to: var(--tile-ink);
 }
-.glim-provider-pick .glim-readme-btn[aria-current="true"] .glim-readme-btn-mark { color: var(--tile-ink); }
-.glim-provider-pick .glim-readme-btn[aria-current="true"] .glim-mark-rest { display: none; }
-.glim-provider-pick .glim-readme-btn[aria-current="true"] .glim-mark-hover { display: block; }
+.glim-provider-pick .glim-readme-btn[aria-current="true"] .glim-readme-btn-mark,
+.glim-location-pick .glim-readme-btn[aria-current="true"] .glim-readme-btn-mark { color: var(--tile-ink); }
+:is(.glim-provider-pick, .glim-location-pick) .glim-readme-btn[aria-current="true"] .glim-mark-rest { display: none; }
+:is(.glim-provider-pick, .glim-location-pick) .glim-readme-btn[aria-current="true"] .glim-mark-hover { display: block; }
 .glim-pick-none {
   margin: 0;
   padding-block: 1.5rem;

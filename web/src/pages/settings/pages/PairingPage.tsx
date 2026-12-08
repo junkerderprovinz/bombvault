@@ -17,8 +17,8 @@ export function PairingPage() {
 }
 
 /** DesktopPairing is the server's Pairing page as a computer needs it: the
- *  same three cards, then the field for the server's words, or the server it
- *  joined. */
+ *  same three cards, then the phrase card that takes the server's words, or
+ *  the server it joined. */
 function DesktopPairing() {
   const { t } = useT();
   const nextHue = hueCounter();
