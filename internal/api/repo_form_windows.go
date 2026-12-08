@@ -27,3 +27,12 @@ func localFormRefusal(mountRoot, loc string) error {
 	}
 	return errLocationNotOnDrive
 }
+
+// driveColonRe is a drive written the Windows way at the start of a path.
+var driveColonRe = regexp.MustCompile(`^([A-Za-z]):(/|$)`)
+
+// driveForm writes a path that starts with a drive like C:/Users/x in the form
+// a location on this computer takes, C/Users/x.
+func driveForm(loc string) string {
+	return driveColonRe.ReplaceAllString(loc, "$1$2")
+}

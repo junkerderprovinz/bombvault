@@ -57,13 +57,14 @@ const remoteURLHint = "or a restic remote URL (rest:, sftp:, s3:, b2:, rclone:)"
 
 // hostRelativeSuggestion strips the host source root from an absolute host
 // path, so "/mnt/remotes/nas/bombvault" becomes "remotes/nas/bombvault". A path
-// outside that root only loses its leading slash.
+// outside that root only loses its leading slash, and on Windows the colon
+// after its drive.
 func hostRelativeSuggestion(sourceRoot, loc string) string {
 	root := strings.TrimSuffix(sourceRoot, "/")
 	if root != "" && strings.HasPrefix(loc, root+"/") {
 		loc = strings.TrimPrefix(loc, root+"/")
 	}
-	return strings.TrimLeft(loc, "/")
+	return driveForm(strings.TrimLeft(loc, "/"))
 }
 
 // hostRootName names the mount in messages: the Unraid template's label plus the
