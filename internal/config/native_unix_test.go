@@ -8,7 +8,7 @@ import (
 	"github.com/junkerderprovinz/bombvault/internal/config"
 )
 
-func TestANodeOnLinuxKeepsItsFilesWhereXDGSays(t *testing.T) {
+func TestADesktopOnLinuxKeepsItsFilesWhereXDGSays(t *testing.T) {
 	t.Setenv("HOME", "/home/anna")
 	t.Setenv("XDG_STATE_HOME", "/srv/state")
 	t.Setenv("XDG_CONFIG_HOME", "/srv/conf")
@@ -17,16 +17,16 @@ func TestANodeOnLinuxKeepsItsFilesWhereXDGSays(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := config.NativePaths{
-		DataDir:       "/srv/state/bombvault-node",
-		KeyFile:       "/srv/conf/bombvault-node/node.key",
-		HostMountRoot: "/home/anna",
+		DataDir:       "/srv/state/bombvault-desktop",
+		KeyFile:       "/srv/conf/bombvault-desktop/app.key",
+		HostMountRoot: "/",
 	}
 	if p != want {
 		t.Errorf("paths = %+v, want %+v", p, want)
 	}
 }
 
-func TestANodeOnLinuxFallsBackToTheXDGDefaults(t *testing.T) {
+func TestADesktopOnLinuxFallsBackToTheXDGDefaults(t *testing.T) {
 	t.Setenv("HOME", "/home/anna")
 	t.Setenv("XDG_STATE_HOME", "")
 	t.Setenv("XDG_CONFIG_HOME", "")
@@ -35,9 +35,9 @@ func TestANodeOnLinuxFallsBackToTheXDGDefaults(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := config.NativePaths{
-		DataDir:       "/home/anna/.local/state/bombvault-node",
-		KeyFile:       "/home/anna/.config/bombvault-node/node.key",
-		HostMountRoot: "/home/anna",
+		DataDir:       "/home/anna/.local/state/bombvault-desktop",
+		KeyFile:       "/home/anna/.config/bombvault-desktop/app.key",
+		HostMountRoot: "/",
 	}
 	if p != want {
 		t.Errorf("paths = %+v, want %+v", p, want)

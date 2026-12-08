@@ -1,0 +1,303 @@
+// Command bombvault-desktop is BombVault installed on a computer: an instance
+// of its own that backs up the folders of the people who use it, to its own
+// storage locations, on its own schedule. It runs as a systemd user unit and
+// serves its interface to this computer alone.
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"flag"
+	"fmt"
+	"io"
+	"log"
+	"net"
+	"net/http"
+	"os"
+	"os/signal"
+	"path/filepath"
+	"runtime"
+	"strconv"
+	"strings"
+	"syscall"
+	"time"
+
+	"github.com/junkerderprovinz/bombvault/internal/api"
+	"github.com/junkerderprovinz/bombvault/internal/boot"
+	"github.com/junkerderprovinz/bombvault/internal/conditions"
+	"github.com/junkerderprovinz/bombvault/internal/config"
+	"github.com/junkerderprovinz/bombvault/internal/dockercli"
+	"github.com/junkerderprovinz/bombvault/internal/schedule"
+	"github.com/junkerderprovinz/bombvault/internal/store"
+	web "github.com/junkerderprovinz/bombvault/web"
+)
+
+const usage = `usage: bombvault-desktop <command>
+
+  run [--port N] [--restic PATH] [--rclone PATH]
+                  serve this computer's backups and their interface
+  status          say whether the instance runs and where
+  install-unit [run flags]
+                  write the systemd user unit that starts it at login
+`
+
+func main() {
+	os.Exit(cli(os.Args[1:], os.Stdout, os.Stderr))
+}
+
+func cli(args []string, stdout, stderr io.Writer) int {
+	if len(args) == 0 {
+		_, _ = fmt.Fprint(stderr, usage)
+		return 2
+	}
+	paths, err := config.DefaultNativePaths()
+	if err != nil {
+		_, _ = fmt.Fprintln(stderr, err)
+		return 1
+	}
+	switch args[0] {
+	case "run":
+		return run(paths, args[1:], stderr)
+	case "status":
+		return status(paths, stdout)
+	case "install-unit":
+		return installUnit(args[1:], stdout)
+	default:
+		_, _ = fmt.Fprint(stderr, usage)
+		return 2
+	}
+}
+
+// tools are the programs the instance hands its backups to, "" for the ones
+// next to this program or on PATH.
+type tools struct {
+	restic string
+	rclone string
+}
+
+func run(paths config.NativePaths, args []string, stderr io.Writer) int {
+	fs := flag.NewFlagSet("run", flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	port := fs.Int("port", 0, "port on 127.0.0.1 to serve the interface on, 0 for any free one")
+	var t tools
+	fs.StringVar(&t.restic, "restic", bundled("restic"), "the restic program")
+	fs.StringVar(&t.rclone, "rclone", bundled("rclone"), "the rclone program restic reaches cloud storage with")
+	if fs.Parse(args) != nil {
+		return 2
+	}
+	ln, err := loopbackListener(*port)
+	if err != nil {
+		log.Printf("fatal: %v", err)
+		return 1
+	}
+	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+	defer stop()
+	if err := runInstance(ctx, paths, ln, t); err != nil {
+		log.Printf("fatal: %v", err)
+		return 1
+	}
+	return 0
+}
+
+// bundled is the program name shipped next to this one, or "" to look it up
+// on PATH.
+func bundled(name string) string {
+	if runtime.GOOS == "windows" {
+		name += ".exe"
+	}
+	exe, err := os.Executable()
+	if err != nil {
+		return ""
+	}
+	p := filepath.Join(filepath.Dir(exe), name)
+	if _, err := os.Stat(p); err != nil {
+		return ""
+	}
+	return p
+}
+
+// loopbackListener listens on port of 127.0.0.1, so nothing but this
+// computer reaches the interface. A local socket can take its place without
+// the rest of the program noticing.
+func loopbackListener(port int) (net.Listener, error) {
+	return net.Listen("tcp", net.JoinHostPort("127.0.0.1", strconv.Itoa(port)))
+}
+
+// addressFile is where in the data folder a running instance leaves the
+// address of its interface for status.
+const addressFile = "address"
+
+// conditionPoll is how often a held backup asks whether the computer is fit
+// again.
+const conditionPoll = time.Minute
+
+// catchUpDelay is how long after the start the instance looks for a backup
+// it missed while the computer was off, so a disk that mounts at login can
+// show up first.
+const catchUpDelay = 2 * time.Minute
+
+// runInstance runs the instance kept at paths and serves its interface on ln
+// until ctx ends.
+func runInstance(ctx context.Context, paths config.NativePaths, ln net.Listener, t tools) error {
+	defer ln.Close() //nolint:errcheck // Serve closes it first, and a second close has nothing to report
+	if t.rclone != "" {
+		if err := useRclone(t.rclone); err != nil {
+			return err
+		}
+	}
+	cfg, err := config.LoadNative(paths, config.KeyStore{})
+	if err != nil {
+		return err
+	}
+	core, err := boot.Native(cfg, t.restic)
+	if err != nil {
+		return err
+	}
+	defer core.Close() //nolint:errcheck // the process ends next
+	svc, st := core.Service, core.Store
+
+	work, endWork := context.WithCancel(ctx)
+	defer endWork()
+	gate := conditions.NewGate(conditionPoll, conditions.Power{Dir: conditions.SysPowerSupply}.Reason)
+	boot.HoldOnConditions(svc, st, gate)
+	scheduler := boot.FolderScheduler(work, svc, st, gate)
+	scheduler.Start()
+	go catchUp(work, st, scheduler)
+
+	svc.StartAnomalyEngine(work)
+	svc.EnableFirstProbes()
+	go svc.CollectStatsOnStartup()
+
+	handler := api.NewHandler(cfg, st, dockercli.Absent{}, svc, scheduler, nil)
+	if err := handler.OpenSignIn(); err != nil {
+		return fmt.Errorf("open the sign-in: %w", err)
+	}
+	handler.SetProgress(core.Progress)
+	pages := api.NewServer(cfg, web.DistFS(), handler.Router(), nil).Handler()
+
+	addr := filepath.Join(cfg.DataDir, addressFile)
+	if err := os.WriteFile(addr, []byte("http://"+ln.Addr().String()+"\n"), 0o600); err != nil {
+		return err
+	}
+	defer os.Remove(addr) //nolint:errcheck // a stale file only makes status ask once in vain
+	log.Printf("bombvault-desktop %s: the interface is at http://%s", api.Version, ln.Addr())
+
+	serveErr := serve(ctx, ln, loopbackOnly(pages), svc.EndDetachedWork)
+	// A held backup waits on work, so it ends before the scheduler is asked
+	// to wait for its jobs.
+	endWork()
+	scheduler.Stop()
+	if ctx.Err() != nil {
+		core.EndWork()
+	}
+	return serveErr
+}
+
+// catchUp runs, once and shortly after the start, the scheduled backups the
+// computer missed while it was off or asleep.
+func catchUp(ctx context.Context, st *store.Repo, scheduler *schedule.Scheduler) {
+	select {
+	case <-ctx.Done():
+		return
+	case <-time.After(catchUpDelay):
+	}
+	settings, err := st.GetSettings()
+	if err != nil {
+		log.Printf("schedule: catch-up skipped, could not read settings: %v", err)
+		return
+	}
+	if settings.CatchUpMissed {
+		scheduler.CatchUpMissed(time.Now())
+	}
+}
+
+// shutdownGrace bounds the wait for the requests still open at the end.
+const shutdownGrace = 3 * time.Second
+
+// serve answers on ln with h until ctx ends. before runs first then, for
+// work an open request waits on.
+func serve(ctx context.Context, ln net.Listener, h http.Handler, before func()) error {
+	srv := &http.Server{Handler: h, ReadHeaderTimeout: 15 * time.Second}
+	errCh := make(chan error, 1)
+	go func() { errCh <- srv.Serve(ln) }()
+	select {
+	case err := <-errCh:
+		return err
+	case <-ctx.Done():
+	}
+	before()
+	sctx, cancel := context.WithTimeout(context.Background(), shutdownGrace)
+	defer cancel()
+	if err := srv.Shutdown(sctx); err != nil {
+		return err
+	}
+	if err := <-errCh; !errors.Is(err, http.ErrServerClosed) {
+		return err
+	}
+	return nil
+}
+
+// loopbackOnly refuses a request that names a host other than this computer.
+// A web page elsewhere can point a name of its own at 127.0.0.1, and the
+// browser would then send it here with that name.
+func loopbackOnly(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		host, _, err := net.SplitHostPort(r.Host)
+		if err != nil {
+			host = r.Host
+		}
+		if host != "localhost" && !isLoopbackIP(host) {
+			http.Error(w, "this interface answers to 127.0.0.1 and localhost only", http.StatusForbidden)
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
+func isLoopbackIP(host string) bool {
+	ip := net.ParseIP(strings.Trim(host, "[]"))
+	return ip != nil && ip.IsLoopback()
+}
+
+// useRclone puts the folder of the rclone program at p first on PATH, where
+// restic and BombVault's own space checks look for rclone.
+func useRclone(p string) error {
+	name := filepath.Base(p)
+	if strings.TrimSuffix(name, ".exe") != "rclone" {
+		return fmt.Errorf("%s: restic finds rclone by the name rclone alone", p)
+	}
+	abs, err := filepath.Abs(filepath.Dir(p))
+	if err != nil {
+		return err
+	}
+	return os.Setenv("PATH", abs+string(os.PathListSeparator)+os.Getenv("PATH"))
+}
+
+// status reports whether the instance at paths runs, and where its interface
+// is.
+func status(paths config.NativePaths, out io.Writer) int {
+	raw, err := os.ReadFile(filepath.Join(paths.DataDir, addressFile))
+	if err != nil {
+		_, _ = fmt.Fprintln(out, "bombvault-desktop is not running")
+		return 3
+	}
+	base := strings.TrimSpace(string(raw))
+	client := &http.Client{Timeout: 4 * time.Second}
+	resp, err := client.Get(base + "/api/health")
+	if err != nil {
+		_, _ = fmt.Fprintf(out, "bombvault-desktop is not running (%s does not answer)\n", base)
+		return 3
+	}
+	defer resp.Body.Close() //nolint:errcheck // read to the end below
+	var health struct {
+		Version string `json:"version"`
+	}
+	if resp.StatusCode != http.StatusOK || json.NewDecoder(resp.Body).Decode(&health) != nil {
+		_, _ = fmt.Fprintf(out, "bombvault-desktop at %s answers, but not as it should (%s)\n", base, resp.Status)
+		return 1
+	}
+	_, _ = fmt.Fprintf(out, "bombvault-desktop %s is running at %s\n", health.Version, base)
+	_, _ = fmt.Fprintf(out, "data folder: %s\n", paths.DataDir)
+	return 0
+}

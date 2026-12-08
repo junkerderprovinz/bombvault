@@ -29,7 +29,6 @@ import (
 	"github.com/junkerderprovinz/bombvault/internal/notify"
 	"github.com/junkerderprovinz/bombvault/internal/platform"
 	"github.com/junkerderprovinz/bombvault/internal/progress"
-	"github.com/junkerderprovinz/bombvault/internal/restic"
 	"github.com/junkerderprovinz/bombvault/internal/schedule"
 	"github.com/junkerderprovinz/bombvault/internal/spike"
 	"github.com/junkerderprovinz/bombvault/internal/sshconn"
@@ -190,10 +189,6 @@ func roundItemErr(err error) error {
 	return err
 }
 
-// resticEndGrace bounds the wait for the restic runs still going when the
-// server stops. restic exits on SIGTERM at once, unless stuck in the kernel.
-const resticEndGrace = 10 * time.Second
-
 func run() error {
 	// Send the standard logger to stdout so all runtime logs share ONE stream
 	// with the ASCII banner (printed via fmt to stdout). Otherwise Docker/Unraid
@@ -238,7 +233,7 @@ func run() error {
 	vc := virshcli.New(sc.VirshURI())
 
 	core := boot.Start(cfg, st, boot.Host{Docker: dc, Virsh: vc})
-	svc, engine, prog := core.Service, core.Engine, core.Progress
+	svc, prog := core.Service, core.Progress
 	if note := svc.LateMountNote(); note != "" {
 		log.Printf("main: %s", note)
 	}
@@ -317,7 +312,7 @@ func run() error {
 	svc.SweepFlashZipScratch()
 	if node {
 		svc.ServeNodeAPI(nodeRouter(cfg, st, dc, svc, scheduler, prog))
-		return serveNode(cfg, svc, engine)
+		return serveNode(cfg, core)
 	}
 
 	scheduler.Start()
@@ -385,7 +380,7 @@ func run() error {
 
 	if ctx.Err() != nil {
 		stop() // a second signal now kills, instead of waiting behind this
-		endWork(svc, engine)
+		core.EndWork()
 	}
 	return runErr
 }
@@ -393,7 +388,8 @@ func run() error {
 // serveNode runs a node until a signal stops it. It keeps the anomaly engine
 // and the deferred backups, answers its home over their link and serves
 // nothing but its health on its own port.
-func serveNode(cfg config.Config, svc *api.Service, engine *restic.Restic) error {
+func serveNode(cfg config.Config, core *boot.Core) error {
+	svc := core.Service
 	leave, err := joinHome(cfg, svc)
 	if err != nil {
 		return err
@@ -406,7 +402,7 @@ func serveNode(cfg config.Config, svc *api.Service, engine *restic.Restic) error
 	runErr := api.NewNodeServer(cfg, api.NodeRouter(nil)).Run(ctx)
 	if ctx.Err() != nil {
 		stop()
-		endWork(svc, engine)
+		core.EndWork()
 	}
 	return runErr
 }
@@ -435,23 +431,6 @@ func joinHome(cfg config.Config, svc *api.Service) (func(), error) {
 	}
 	log.Printf("node mode, waiting for home %q", home.ID)
 	return svc.CloseHomeLink, nil
-}
-
-// endWork cancels the backups still running once the server stopped on a
-// signal, and waits for their rows to be written.
-func endWork(svc *api.Service, engine *restic.Restic) {
-	log.Printf("shutdown: signal received, stopping")
-	svc.BeginShutdown()
-	// A restic left running would outlive this process, and the end of
-	// the container kills it without a chance to drop its lock.
-	if engine.Processes.End(resticEndGrace) {
-		// The samples write to the store as their restic runs return,
-		// and the store closes once run does.
-		svc.WaitForSamples()
-	} else {
-		log.Printf("shutdown: restic still running after %s, leaving it", resticEndGrace)
-	}
-	log.Printf("shutdown: done")
 }
 
 // newScheduler returns the scheduler with every job wired and the saved

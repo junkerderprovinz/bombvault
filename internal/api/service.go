@@ -557,10 +557,12 @@ type Service struct {
 	trafficSt   *trafficState
 	// idleWaits holds the scheduled backups waiting for an idle app, and
 	// heldRun backs up a container a scheduled "Backup Everything" pass held
-	// back; see idle_wait.go.
+	// back; see idle_wait.go. heldWaits lists the backups something other
+	// than an app holds back, such as a laptop on its battery.
 	waitsOnce sync.Once
 	idleWaits *idleWaits
 	heldRun   func(names []string)
+	heldWaits func() []IdleWait
 	// deferralSt tries the backups again whose app was busy; see deferral.go.
 	deferralOnce sync.Once
 	deferralSt   *deferrals
@@ -4084,14 +4086,14 @@ type statusDomain struct {
 }
 
 func (s *Service) statusDomains(settings store.Settings) []statusDomain {
-	return []statusDomain{
+	return slices.DeleteFunc([]statusDomain{
 		{"containers", settings.ContainersEnabled, settings.ContainersSchedule, s.store.LastSuccessfulContainerBackup},
 		{"vms", settings.VMsEnabled, settings.VMsSchedule, s.store.LastSuccessfulVMBackup},
 		{"flash", settings.FlashEnabled, settings.FlashSchedule, s.store.LastSuccessfulFlashBackup},
 		{"config", settings.ConfigEnabled, settings.ConfigSchedule, s.store.LastSuccessfulConfigBackup},
 		{"files", settings.FilesEnabled, settings.FilesSchedule, s.store.LastSuccessfulFilesBackup},
 		{zfsDomain, settings.ZFSEnabled, settings.ZFSSchedule, s.lastZFSProtected},
-	}
+	}, func(d statusDomain) bool { return !s.offers(d.name) })
 }
 
 // lastDomainSuccess is when d last had a successful backup in unix seconds, 0

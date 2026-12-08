@@ -7,8 +7,10 @@ import (
 	"path/filepath"
 )
 
-// DefaultNativePaths are where the node's systemd user unit keeps its files,
-// in the XDG folders of the user it runs as. It backs up that user's home.
+// DefaultNativePaths are where the systemd user unit of the desktop instance
+// keeps its files, in the XDG folders of the user it runs as. Its root is /,
+// so an external disk or a mounted share can hold backups as well as be
+// backed up; the user's own permissions draw the line.
 func DefaultNativePaths() (NativePaths, error) {
 	home, err := os.UserHomeDir()
 	if err != nil {
@@ -17,9 +19,9 @@ func DefaultNativePaths() (NativePaths, error) {
 	state := xdgDir("XDG_STATE_HOME", filepath.Join(home, ".local", "state"))
 	conf := xdgDir("XDG_CONFIG_HOME", filepath.Join(home, ".config"))
 	return NativePaths{
-		DataDir:       filepath.Join(state, "bombvault-node"),
-		KeyFile:       filepath.Join(conf, "bombvault-node", "node.key"),
-		HostMountRoot: home,
+		DataDir:       filepath.Join(state, "bombvault-desktop"),
+		KeyFile:       filepath.Join(conf, "bombvault-desktop", "app.key"),
+		HostMountRoot: "/",
 	}, nil
 }
 

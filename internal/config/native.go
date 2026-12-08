@@ -1,47 +1,101 @@
 package config
 
 import (
+	"crypto/rand"
+	"encoding/hex"
+	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"strings"
 )
 
-// NativePaths are where a node installed on a computer keeps its files.
+// NativePaths are where an instance installed on a computer keeps its files.
 type NativePaths struct {
 	// DataDir holds the database, the restic cache and the certificates.
 	DataDir string
-	// KeyFile holds the node's APP_KEY.
+	// KeyFile names where the instance's APP_KEY is kept.
 	KeyFile string
-	// HostMountRoot is the folder everything the node backs up lies under.
+	// HostMountRoot is the folder everything the instance backs up lies
+	// under.
 	HostMountRoot string
 }
 
-// LoadNative is the configuration of a node installed on a computer rather
-// than in a container. It reads no environment: the computer has no Docker
-// host to look for and no libvirt or Unraid flash to reach.
-func LoadNative(p NativePaths) (Config, error) {
-	raw, err := os.ReadFile(p.KeyFile)
-	if err != nil {
-		return Config{}, fmt.Errorf("read the node's key: %w", err)
+// KeyStore loads and saves the APP_KEY at a path. A nil Load or Save keeps
+// it in a plain file only its owner can read.
+type KeyStore struct {
+	Load func(path string) ([]byte, error)
+	Save func(path string, key []byte) error
+}
+
+func (ks KeyStore) load(path string) ([]byte, error) {
+	if ks.Load != nil {
+		return ks.Load(path)
 	}
-	key := strings.TrimSpace(string(raw))
-	if !appKeyRe.MatchString(key) {
-		return Config{}, fmt.Errorf("the node's key in %s is not 64 lowercase hex characters", p.KeyFile)
+	return os.ReadFile(path) //nolint:gosec // G304: the key path is the instance's own
+}
+
+func (ks KeyStore) save(path string, key []byte) error {
+	if ks.Save != nil {
+		return ks.Save(path, key)
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+		return err
+	}
+	return os.WriteFile(path, key, 0o600)
+}
+
+// LoadNative is the configuration of a BombVault instance installed on a
+// computer rather than in a container. It reads no environment, and on the
+// first start it makes the instance's APP_KEY and saves it through ks.
+func LoadNative(p NativePaths, ks KeyStore) (Config, error) {
+	key, err := nativeKey(p.KeyFile, ks)
+	if err != nil {
+		return Config{}, err
 	}
 	return Config{
 		AppKey:  key,
 		DataDir: p.DataDir,
-		// What the node backs up lies at the same path for it and for the
-		// computer, so nothing is translated.
+		// What the instance backs up lies at the same path for it and for
+		// the computer, so nothing is translated.
 		HostMountRoot:    p.HostMountRoot,
 		HostSourceRoot:   p.HostMountRoot,
 		DataRootSegments: defaultDataRootSegments,
 		PlatformOverride: "desktop",
-		BindHost:         "127.0.0.1",
-		Port:             3000,
-		HTTPSPort:        3443,
-		Mode:             ModeNode,
-		DBPath:           filepath.Join(p.DataDir, "bombvault.sqlite"),
+		// Only this computer reaches the interface, so there is no network
+		// to protect with TLS.
+		BindHost: "127.0.0.1",
+		HTTPOnly: true,
+		Mode:     ModeFull,
+		DBPath:   filepath.Join(p.DataDir, "bombvault.sqlite"),
 	}, nil
+}
+
+// nativeKey reads the APP_KEY at path, or makes one when there is none yet.
+func nativeKey(path string, ks KeyStore) (string, error) {
+	raw, err := ks.load(path)
+	if errors.Is(err, fs.ErrNotExist) {
+		return newNativeKey(path, ks)
+	}
+	if err != nil {
+		return "", fmt.Errorf("read the instance's key: %w", err)
+	}
+	key := strings.TrimSpace(string(raw))
+	if !appKeyRe.MatchString(key) {
+		return "", fmt.Errorf("the instance's key in %s is not 64 lowercase hex characters", path)
+	}
+	return key, nil
+}
+
+func newNativeKey(path string, ks KeyStore) (string, error) {
+	b := make([]byte, 32)
+	if _, err := rand.Read(b); err != nil {
+		return "", err
+	}
+	key := hex.EncodeToString(b)
+	if err := ks.save(path, []byte(key)); err != nil {
+		return "", fmt.Errorf("save the instance's new key: %w", err)
+	}
+	return key, nil
 }
