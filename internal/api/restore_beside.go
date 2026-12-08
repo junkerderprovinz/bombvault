@@ -764,7 +764,7 @@ func (s *Service) executeRestoreVMBeside(ctx context.Context, name string, plan 
 		Files:       b.files,
 		Backing:     s.backingLinks(b.backing),
 		TargetID:    plan.targetID,
-		Restic:      &resticAdapter{engine: s.engine, mode: sparseMode(plan.mode), metadataRefused: refused},
+		Restic:      &resticAdapter{engine: s.engine, mode: plan.mode, metadataRefused: refused},
 		Runs:        metadataNoteRuns{runsAdapter{st: s.store, ctx: ctx}, refused},
 	})
 	if rerr == nil {

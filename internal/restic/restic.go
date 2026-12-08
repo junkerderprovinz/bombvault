@@ -69,9 +69,6 @@ type Mode struct {
 	// Env is extra environment passed to the restic process ("KEY=VALUE"), used
 	// for backend credentials (S3 AWS_*, REST RESTIC_REST_*). Never in argv.
 	Env []string
-	// Sparse, when true, adds --sparse to a restore, so a thin VM disk stays
-	// thin. restic applies it to the files it creates, not to one it replaces.
-	Sparse bool
 	// NoLock, when true, adds --no-lock to the restore, ls, dump and check
 	// builders below, so a read never writes a lock file into the repository.
 	// A copy reads it from From instead, for its source. It is set only for
@@ -481,6 +478,11 @@ func (r Restic) bin() string {
 // insecureFlag is the restic flag for password-less repos (requires restic ≥0.17).
 const insecureFlag = "--insecure-no-password"
 
+// keepHoles has a restore leave runs of zeros as holes, so a sparse file such
+// as a thin disk image takes no more room than it did. restic applies it to
+// the files it creates, not to one it replaces.
+const keepHoles = "--sparse"
+
 // LegacyHost is the host every server wrote before each got its own. restic
 // would otherwise take the container's hostname, which changes whenever the
 // container is recreated. In a repository only one server writes to, it names
@@ -844,15 +846,12 @@ func CopyArgs(destRepo, srcRepo string, snapshotIDs []string, lim Limits, m Mode
 // also validate the id.
 func RestoreSubtreeToArgs(repo, snapshotID, subtreePath, target string, m Mode) []string {
 	args := repoFlag(repo, m)
-	args = append(args, "restore")
+	args = append(args, "restore", keepHoles)
 	if !m.Encrypted {
 		args = append(args, insecureFlag)
 	}
 	if m.NoLock {
 		args = append(args, "--no-lock") // a foreign restore only reads the source repo
-	}
-	if m.Sparse {
-		args = append(args, "--sparse")
 	}
 	args = append(args, "--json")
 	args = append(args, "--target", target)
@@ -924,7 +923,7 @@ func LsPathArgs(repo, snapshotID, dirPath string, m Mode) []string {
 // arg-injection-guarded positional.
 func RestoreIncludeArgs(repo, snapshotID, includePath, target string, m Mode) []string {
 	args := repoFlag(repo, m)
-	args = append(args, "restore")
+	args = append(args, "restore", keepHoles)
 	if !m.Encrypted {
 		args = append(args, insecureFlag)
 	}
@@ -964,7 +963,7 @@ func EscapeGlob(p string) string {
 // leave out any path with a glob character in it.
 func RestoreVerifyArgs(repo, snapshotID string, files []string, target string, m Mode) []string {
 	args := repoFlag(repo, m)
-	args = append(args, "restore")
+	args = append(args, "restore", keepHoles)
 	if !m.Encrypted {
 		args = append(args, insecureFlag)
 	}
@@ -988,7 +987,7 @@ func RestoreVerifyArgs(repo, snapshotID string, files []string, target string, m
 // the arg-injection-guarded positional (after --); includePath is a flag value.
 func RestoreSubtreeIncludeArgs(repo, snapshotID, subtreePath, includePath, target string, m Mode) []string {
 	args := repoFlag(repo, m)
-	args = append(args, "restore")
+	args = append(args, "restore", keepHoles)
 	if !m.Encrypted {
 		args = append(args, insecureFlag)
 	}
@@ -1006,7 +1005,7 @@ func RestoreSubtreeIncludeArgs(repo, snapshotID, subtreePath, includePath, targe
 // are patterns restic leaves out of the restore.
 func RestoreAllArgs(repo, snapshotID, target string, m Mode, excludes ...string) []string {
 	args := repoFlag(repo, m)
-	args = append(args, "restore")
+	args = append(args, "restore", keepHoles)
 	if !m.Encrypted {
 		args = append(args, insecureFlag)
 	}

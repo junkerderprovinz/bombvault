@@ -72,14 +72,14 @@ func TestCatConfigArgs(t *testing.T) {
 func TestNoLockArgs(t *testing.T) {
 	t.Run("restore path", func(t *testing.T) {
 		got := RestorePathArgs("/repo", "abc123", "/p", Mode{Encrypted: true, NoLock: true})
-		want := []string{"-r", "/repo", "restore", "--no-lock", "--json", "--target", "/p", "--", "abc123:/p"}
+		want := []string{"-r", "/repo", "restore", "--sparse", "--no-lock", "--json", "--target", "/p", "--", "abc123:/p"}
 		if !reflect.DeepEqual(got, want) {
 			t.Fatalf("got %v want %v", got, want)
 		}
 	})
 	t.Run("restore include", func(t *testing.T) {
 		got := RestoreIncludeArgs("/repo", "abc123", "/p", "/", Mode{Encrypted: true, NoLock: true})
-		want := []string{"-r", "/repo", "restore", "--no-lock", "--json", "--target", "/", "--include", "/p", "--", "abc123"}
+		want := []string{"-r", "/repo", "restore", "--sparse", "--no-lock", "--json", "--target", "/", "--include", "/p", "--", "abc123"}
 		if !reflect.DeepEqual(got, want) {
 			t.Fatalf("got %v want %v", got, want)
 		}
@@ -640,28 +640,28 @@ func TestBackupDirArgs(t *testing.T) {
 func TestRestoreAllArgs(t *testing.T) {
 	t.Run("encrypted", func(t *testing.T) {
 		got := RestoreAllArgs("/repo", "abc123", "/mnt/cache/appdata", Mode{Encrypted: true})
-		want := []string{"-r", "/repo", "restore", "--json", "--target", "/mnt/cache/appdata", "--", "abc123"}
+		want := []string{"-r", "/repo", "restore", "--sparse", "--json", "--target", "/mnt/cache/appdata", "--", "abc123"}
 		if !reflect.DeepEqual(got, want) {
 			t.Fatalf("got %v want %v", got, want)
 		}
 	})
 	t.Run("unencrypted", func(t *testing.T) {
 		got := RestoreAllArgs("/repo", "abc123", "/restore", Mode{Encrypted: false})
-		want := []string{"-r", "/repo", "restore", "--insecure-no-password", "--json", "--target", "/restore", "--", "abc123"}
+		want := []string{"-r", "/repo", "restore", "--sparse", "--insecure-no-password", "--json", "--target", "/restore", "--", "abc123"}
 		if !reflect.DeepEqual(got, want) {
 			t.Fatalf("got %v want %v", got, want)
 		}
 	})
 	t.Run("a foreign source repository is only read", func(t *testing.T) {
 		got := RestoreAllArgs("/repo", "abc123", "/restore", Mode{Encrypted: true, NoLock: true})
-		want := []string{"-r", "/repo", "restore", "--no-lock", "--json", "--target", "/restore", "--", "abc123"}
+		want := []string{"-r", "/repo", "restore", "--sparse", "--no-lock", "--json", "--target", "/restore", "--", "abc123"}
 		if !reflect.DeepEqual(got, want) {
 			t.Fatalf("got %v want %v", got, want)
 		}
 	})
 	t.Run("excluded paths", func(t *testing.T) {
 		got := RestoreAllArgs("/repo", "abc123", "/mnt/cache/appdata", Mode{Encrypted: true}, "/plex", "/db")
-		want := []string{"-r", "/repo", "restore", "--json", "--target", "/mnt/cache/appdata",
+		want := []string{"-r", "/repo", "restore", "--sparse", "--json", "--target", "/mnt/cache/appdata",
 			"--exclude", "/plex", "--exclude", "/db", "--", "abc123"}
 		if !reflect.DeepEqual(got, want) {
 			t.Fatalf("got %v want %v", got, want)
@@ -941,14 +941,14 @@ func TestEscapeGlob(t *testing.T) {
 func TestRestorePathArgs(t *testing.T) {
 	t.Run("encrypted", func(t *testing.T) {
 		got := RestorePathArgs("/repo", "abc123", "/host/user/user/appdata/plex", Mode{Encrypted: true})
-		want := []string{"-r", "/repo", "restore", "--json", "--target", "/host/user/user/appdata/plex", "--", "abc123:/host/user/user/appdata/plex"}
+		want := []string{"-r", "/repo", "restore", "--sparse", "--json", "--target", "/host/user/user/appdata/plex", "--", "abc123:/host/user/user/appdata/plex"}
 		if !reflect.DeepEqual(got, want) {
 			t.Fatalf("got %v want %v", got, want)
 		}
 	})
 	t.Run("unencrypted", func(t *testing.T) {
 		got := RestorePathArgs("/repo", "abc123", "/p", Mode{Encrypted: false})
-		want := []string{"-r", "/repo", "restore", "--insecure-no-password", "--json", "--target", "/p", "--", "abc123:/p"}
+		want := []string{"-r", "/repo", "restore", "--sparse", "--insecure-no-password", "--json", "--target", "/p", "--", "abc123:/p"}
 		if !reflect.DeepEqual(got, want) {
 			t.Fatalf("got %v want %v", got, want)
 		}
@@ -963,21 +963,14 @@ func TestRestorePathArgs(t *testing.T) {
 func TestRestoreSubtreeToArgs(t *testing.T) {
 	t.Run("subtree rooted, target is a different folder", func(t *testing.T) {
 		got := RestoreSubtreeToArgs("/repo", "abc123", "/host/user/user/appdata/plex", "/host/user/restore/plex", Mode{Encrypted: true})
-		want := []string{"-r", "/repo", "restore", "--json", "--target", "/host/user/restore/plex", "--", "abc123:/host/user/user/appdata/plex"}
+		want := []string{"-r", "/repo", "restore", "--sparse", "--json", "--target", "/host/user/restore/plex", "--", "abc123:/host/user/user/appdata/plex"}
 		if !reflect.DeepEqual(got, want) {
 			t.Fatalf("got %v want %v", got, want)
 		}
 	})
 	t.Run("unencrypted + no-lock", func(t *testing.T) {
 		got := RestoreSubtreeToArgs("/repo", "abc123", "/p", "/t", Mode{Encrypted: false, NoLock: true})
-		want := []string{"-r", "/repo", "restore", "--insecure-no-password", "--no-lock", "--json", "--target", "/t", "--", "abc123:/p"}
-		if !reflect.DeepEqual(got, want) {
-			t.Fatalf("got %v want %v", got, want)
-		}
-	})
-	t.Run("sparse", func(t *testing.T) {
-		got := RestoreSubtreeToArgs("/repo", "abc123", "/p", "/t", Mode{Encrypted: true, Sparse: true})
-		want := []string{"-r", "/repo", "restore", "--sparse", "--json", "--target", "/t", "--", "abc123:/p"}
+		want := []string{"-r", "/repo", "restore", "--sparse", "--insecure-no-password", "--no-lock", "--json", "--target", "/t", "--", "abc123:/p"}
 		if !reflect.DeepEqual(got, want) {
 			t.Fatalf("got %v want %v", got, want)
 		}
@@ -999,14 +992,14 @@ func TestRestoreSubtreeToArgs(t *testing.T) {
 func TestRestoreSubtreeIncludeArgs(t *testing.T) {
 	t.Run("encrypted", func(t *testing.T) {
 		got := RestoreSubtreeIncludeArgs("/repo", "abc123", "/host/user/appdata/documents", "/reports/2024.pdf", "/host/user/restore/docs", Mode{Encrypted: true})
-		want := []string{"-r", "/repo", "restore", "--json", "--target", "/host/user/restore/docs", "--include", "/reports/2024.pdf", "--", "abc123:/host/user/appdata/documents"}
+		want := []string{"-r", "/repo", "restore", "--sparse", "--json", "--target", "/host/user/restore/docs", "--include", "/reports/2024.pdf", "--", "abc123:/host/user/appdata/documents"}
 		if !reflect.DeepEqual(got, want) {
 			t.Fatalf("got %v want %v", got, want)
 		}
 	})
 	t.Run("unencrypted + no-lock", func(t *testing.T) {
 		got := RestoreSubtreeIncludeArgs("/repo", "abc123", "/p", "/f", "/t", Mode{Encrypted: false, NoLock: true})
-		want := []string{"-r", "/repo", "restore", "--insecure-no-password", "--no-lock", "--json", "--target", "/t", "--include", "/f", "--", "abc123:/p"}
+		want := []string{"-r", "/repo", "restore", "--sparse", "--insecure-no-password", "--no-lock", "--json", "--target", "/t", "--include", "/f", "--", "abc123:/p"}
 		if !reflect.DeepEqual(got, want) {
 			t.Fatalf("got %v want %v", got, want)
 		}
@@ -1278,7 +1271,7 @@ func argsContain(args []string, needle string) bool {
 
 func TestRestoreVerifyArgsReadsEveryFileBack(t *testing.T) {
 	got := RestoreVerifyArgs("/repo", "abc123", []string{"/data/a", "/data/b"}, "/sandbox", Mode{})
-	want := []string{"-r", "/repo", "restore", "--insecure-no-password", "--json", "--verify", "--target", "/sandbox",
+	want := []string{"-r", "/repo", "restore", "--sparse", "--insecure-no-password", "--json", "--verify", "--target", "/sandbox",
 		"--include", "/data/a", "--include", "/data/b", "--", "abc123"}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("got %v want %v", got, want)
@@ -1379,5 +1372,22 @@ func TestARepackKeepsTheRepositorysStorageClass(t *testing.T) {
 	}
 	if got := ForgetPolicyArgs(repo, RetentionPolicy{KeepLast: 3}, m, nil, false); slices.Contains(got, "-o") {
 		t.Errorf("a forget without prune writes no packs, got %v", got)
+	}
+}
+
+// A restore writes into a folder on a disk, where a file with holes, such as a
+// thin disk image, would otherwise take its full size.
+func TestEveryRestoreThatWritesFilesKeepsHoles(t *testing.T) {
+	m := Mode{Encrypted: true}
+	for name, args := range map[string][]string{
+		"subtree":         RestoreSubtreeToArgs("/repo", "abc123", "/p", "/t", m),
+		"include":         RestoreIncludeArgs("/repo", "abc123", "/p/a", "/t", m),
+		"subtree include": RestoreSubtreeIncludeArgs("/repo", "abc123", "/p", "/a", "/t", m),
+		"all":             RestoreAllArgs("/repo", "abc123", "/t", m),
+		"verify":          RestoreVerifyArgs("/repo", "abc123", []string{"/p/a"}, "/t", m),
+	} {
+		if !slices.Contains(args, "--sparse") {
+			t.Errorf("%s restore = %q, want --sparse", name, args)
+		}
 	}
 }

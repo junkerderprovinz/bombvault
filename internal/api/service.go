@@ -15234,7 +15234,7 @@ func (s *Service) executeRestoreVM(ctx context.Context, name string, plan vmRest
 		TargetID:    plan.targetID,
 		DataDir:     s.cfg.DataDir,
 		VM:          s.virsh,
-		Restic:      &resticAdapter{engine: s.engine, mode: sparseMode(plan.mode), metadataRefused: refused},
+		Restic:      &resticAdapter{engine: s.engine, mode: plan.mode, metadataRefused: refused},
 		Runs:        metadataNoteRuns{runsAdapter{st: s.store, ctx: ctx}, refused},
 		BlockDisks:  plan.blockDisks,
 		ZFSHost:     sshZFSHost{ssh: s.ssh},
