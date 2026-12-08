@@ -6,6 +6,7 @@ package main
 
 import (
 	"embed"
+	"errors"
 	"io"
 	"log"
 	"os"
@@ -15,6 +16,9 @@ import (
 	"github.com/junkerderprovinz/bombvault/internal/desktop"
 	"github.com/wailsapp/wails/v3/pkg/application"
 )
+
+// uniqueID names the app to the system, which lets one window run at a time.
+const uniqueID = "com.junkerderprovinz.bombvault.desktop"
 
 //go:embed build/tray.ico
 var trayIcon []byte
@@ -41,6 +45,11 @@ func main() {
 	}
 	logTo(filepath.Join(paths.DataDir, "logs", "desktop.log"))
 	in, err := desktop.Open(paths, tools)
+	if errors.Is(err, desktop.ErrRunning) {
+		// Wails shows the window of a running app and ends this process. An
+		// instance started with run has no window, so the refusal stands.
+		application.New(application.Options{Name: "BombVault", SingleInstance: &application.SingleInstanceOptions{UniqueID: uniqueID}})
+	}
 	if err != nil {
 		log.Fatalf("starting the instance: %v", err)
 	}
@@ -56,7 +65,7 @@ func main() {
 		},
 		Linux: application.LinuxOptions{DisableQuitOnLastWindowClosed: true},
 		SingleInstance: &application.SingleInstanceOptions{
-			UniqueID:               "com.junkerderprovinz.bombvault.desktop",
+			UniqueID:               uniqueID,
 			OnSecondInstanceLaunch: func(application.SecondInstanceData) { t.showMain() },
 		},
 		OnShutdown: func() {

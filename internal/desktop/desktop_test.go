@@ -215,3 +215,28 @@ func TestABundledRcloneIsFoundFirst(t *testing.T) {
 		t.Error("an rclone under another name was taken, which restic would not find")
 	}
 }
+
+// Two instances over one data folder would race each other into the same
+// new repository and leave it with two keys, so the second one is refused.
+func TestASecondInstanceOnTheSameDataFolderIsRefused(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
+	p := tempPaths(t)
+	first, err := Open(p, Tools{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if second, err := Open(p, Tools{}); !errors.Is(err, ErrRunning) {
+		if second != nil {
+			second.Close(false)
+		}
+		t.Errorf("second Open = %v, want ErrRunning", err)
+	}
+	first.Close(false)
+	again, err := Open(p, Tools{})
+	if err != nil {
+		t.Fatalf("Open after the first closed = %v", err)
+	}
+	again.Close(false)
+}

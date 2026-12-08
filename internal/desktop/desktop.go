@@ -138,17 +138,57 @@ const conditionPoll = time.Minute
 // show up first.
 const catchUpDelay = 2 * time.Minute
 
+// ErrRunning is the refusal of a second instance over a data folder that one
+// already uses.
+var ErrRunning = errors.New("BombVault is already running with this data folder")
+
+// lockName is the file in the data folder whose lock marks the instance that
+// uses the folder.
+const lockName = "instance.lock"
+
 // Instance is a running instance, whose interface Pages serves.
 type Instance struct {
 	Pages     http.Handler
 	core      *boot.Core
 	scheduler *schedule.Scheduler
 	endWork   context.CancelFunc
+	lock      *os.File
 }
 
 // Open starts the instance kept at paths: its database, its schedule and its
-// pairing group.
+// pairing group. It answers ErrRunning while another instance uses the data
+// folder.
 func Open(paths config.NativePaths, t Tools) (*Instance, error) {
+	lock, err := holdDataDir(paths.DataDir)
+	if err != nil {
+		return nil, err
+	}
+	in, err := open(paths, t)
+	if err != nil {
+		_ = lock.Close()
+		return nil, err
+	}
+	in.lock = lock
+	return in, nil
+}
+
+// holdDataDir locks the data folder at dir for this process.
+func holdDataDir(dir string) (*os.File, error) {
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		return nil, err
+	}
+	f, err := os.OpenFile(filepath.Join(dir, lockName), os.O_CREATE|os.O_RDWR, 0o600) //nolint:gosec // G304: the instance's own data folder
+	if err != nil {
+		return nil, err
+	}
+	if err := lockFile(f); err != nil {
+		_ = f.Close()
+		return nil, err
+	}
+	return f, nil
+}
+
+func open(paths config.NativePaths, t Tools) (*Instance, error) {
 	if t.Rclone != "" {
 		if err := useRclone(t.Rclone); err != nil {
 			return nil, err
@@ -230,6 +270,7 @@ func (in *Instance) Close(endBackups bool) {
 	if err := in.core.Close(); err != nil {
 		log.Printf("closing the database: %v", err)
 	}
+	_ = in.lock.Close()
 }
 
 // runInstance runs the instance kept at paths and serves its interface on ln
