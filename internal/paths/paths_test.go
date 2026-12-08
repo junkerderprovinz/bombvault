@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/junkerderprovinz/bombvault/internal/hostfs"
 	"github.com/junkerderprovinz/bombvault/internal/paths"
 )
 
@@ -296,5 +297,25 @@ func TestCheckStoredPathUnderTheFilesystemRootFollowsLinks(t *testing.T) {
 	stored := filepath.ToSlash(strings.TrimPrefix(filepath.Join(loop, "app"), filepath.VolumeName(dir)))
 	if err := paths.CheckStoredPath("/", stored); err == nil {
 		t.Fatalf("CheckStoredPath(/, %s) did not follow the link loop", stored)
+	}
+}
+
+// On Windows the filesystem root holds the drives, so a real folder on any of
+// them is a place to write to.
+func TestResolveForWriteTakesARealFolderUnderTheFilesystemRoot(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "docs")
+	if err := os.Mkdir(dir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	real, err := filepath.EvalSymlinks(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	virtual := hostfs.Virtual(real)
+	for _, p := range []string{virtual, virtual + "/new"} {
+		got, err := paths.ResolveForWrite("/", strings.TrimPrefix(p, "/"))
+		if err != nil || got != p {
+			t.Errorf("ResolveForWrite(/, %s) = %q, %v, want %q", p, got, err, p)
+		}
 	}
 }

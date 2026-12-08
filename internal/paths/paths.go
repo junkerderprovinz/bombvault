@@ -72,6 +72,15 @@ func ResolveForWrite(root, sub string) (string, error) {
 		if err != nil {
 			return "", err
 		}
+		// On Windows the root's real path is a bare separator that no drive
+		// path is relative to, so under it a link only escapes to a place
+		// without a virtual name, such as a network share.
+		if path.Clean(root) == "/" {
+			if hostfs.Virtual(real) == "" {
+				return "", ErrLinkEscape
+			}
+			return p, nil
+		}
 		rel, err := filepath.Rel(realRoot, real)
 		if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) || (rel == "." && existing == p) {
 			return "", ErrLinkEscape
