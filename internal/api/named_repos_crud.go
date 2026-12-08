@@ -5,9 +5,11 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"os"
 	"path/filepath"
 	"strings"
 
+	"github.com/junkerderprovinz/bombvault/internal/hostfs"
 	"github.com/junkerderprovinz/bombvault/internal/restic"
 	"github.com/junkerderprovinz/bombvault/internal/store"
 )
@@ -262,6 +264,9 @@ func (h *Handler) validateNamedRepo(t store.OffsiteTarget, checkClass, checkLoca
 	if !checkLocation {
 		return nil
 	}
+	if err := refuseFileAsFolder(loc); err != nil {
+		return err
+	}
 	// A named repository may not sit on, in or around a domain's own repository,
 	// a domain's off-site destination, an off-site target or another named
 	// repository. Two rows over one place, or one inside the other, would give
@@ -277,6 +282,27 @@ func (h *Handler) validateNamedRepo(t store.OffsiteTarget, checkClass, checkLoca
 		return fmt.Errorf("read settings to check this location: %w", sErr)
 	}
 	return h.svc.locationClash(settings, loc, locationSelf{ids: []string{t.ID}})
+}
+
+// refuseFileAsFolder refuses a local location that is a file or lies below
+// one. restic retries a location it cannot stat for many minutes before it
+// fails, and every request that lists the repository would wait that long.
+func refuseFileAsFolder(loc string) error {
+	if restic.IsRemoteRepo(loc) {
+		return nil
+	}
+	for p := hostfs.Native(loc); ; p = filepath.Dir(p) {
+		info, err := os.Stat(p)
+		if err == nil {
+			if !info.IsDir() {
+				return errors.New("this location is a file or lies inside one, so it cannot hold a repository. Pick a folder")
+			}
+			return nil
+		}
+		if filepath.Dir(p) == p {
+			return nil
+		}
+	}
 }
 
 // sameRepoLocation reports whether two RESOLVED locations name the same place.

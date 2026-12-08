@@ -1,6 +1,9 @@
 package api
 
 import (
+	"net/http"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -180,5 +183,23 @@ func TestDomainReposInUseCoversEveryItemsRepository(t *testing.T) {
 	}
 	if !strings.HasSuffix(repos[1].Loc, "backups/cold") {
 		t.Fatalf("repos[1] = %q, want the repository the container points at", repos[1].Loc)
+	}
+}
+
+// restic retries a local location it cannot stat for many minutes before it
+// gives up, so a file where a folder belongs has to be refused when it is named.
+func TestANamedRepositoryAtAFileIsRefused(t *testing.T) {
+	for _, loc := range []string{"notes.txt", "notes.txt/repo"} {
+		f := newPlacementFixture(t)
+		if err := os.WriteFile(filepath.Join(f.root, "notes.txt"), []byte("x"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if res := f.do(http.MethodPost, "/api/repos", map[string]any{"name": "Stick", "repo": loc}); res["ok"] != false {
+			t.Errorf("POST /api/repos at %s = %v, want a refusal", loc, res)
+		}
+	}
+	f := newPlacementFixture(t)
+	if res := f.do(http.MethodPost, "/api/repos", map[string]any{"name": "Stick", "repo": "new/repo"}); res["ok"] != true {
+		t.Errorf("POST /api/repos at a folder still to be made = %v, want it saved", res)
 	}
 }
