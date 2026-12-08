@@ -137,6 +137,8 @@ const AWAITING_TRANSLATION = new Set<string>([
   "files.pathHintDesktop",
   "files.pathInvalidDesktop",
   "files.pathNotFoundDesktop",
+  "repos.locationNotOnDriveDesktop",
+  "repos.locationNetworkShareDesktop",
   "schedule.pausedHintDesktop",
 ]);
 const awaitingTranslation = (key: string) => key.startsWith("desk.") || AWAITING_TRANSLATION.has(key);

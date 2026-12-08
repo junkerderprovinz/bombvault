@@ -106,6 +106,12 @@ func localPathRefusal(mountRoot, sourceRoot, loc string) error {
 	return nil
 }
 
+// The refusals of a local location Windows cannot reach the way it is written.
+var (
+	errLocationNotOnDrive   = errors.New("a storage location on this computer is a folder on a drive, written like C/Users/Name/Backups")
+	errLocationNetworkShare = errors.New("a network path cannot hold backups here. Map the share as a drive in Windows, then pick the folder on that drive")
+)
+
 // ErrNoLocation refuses a backup or an off-site copy of a section whose own
 // repository has no location, before anything reaches restic.
 var ErrNoLocation = errors.New("section has no storage location")

@@ -23,6 +23,8 @@ describe("placementErrorText", () => {
       "nothing-to-copy",
       "named-repo-overlap",
       "unprefixed-remote",
+      "location-not-on-drive",
+      "location-network-share",
       "location-needed",
       "restore-folder-remote",
       "path-absolute",

@@ -206,6 +206,9 @@ func staticNamedRepoRefusals(loc, mountRoot, sourceRoot string) error {
 	if err := restic.CheckLocation(loc); err != nil {
 		return err
 	}
+	if err := localFormRefusal(mountRoot, loc); err != nil {
+		return err
+	}
 	// "BackBlaze:bucket/cold" is an rclone REMOTE NAME, not a restic location:
 	// restic does not know that scheme, so it would be taken for a relative path
 	// and the repository would be created as a folder literally called

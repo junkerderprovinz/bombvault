@@ -5673,6 +5673,8 @@ const he: Partial<Translations> = {
   "files.pathHintDesktop": "The folder on this computer to back up.",
   "files.pathInvalidDesktop": "That path doesn't lead to a folder on this computer. Write it like the example in the field, or pick it with “{browse}”.",
   "files.pathNotFoundDesktop": "There is no such folder on this computer. Check the path, or pick the folder with “{browse}”.",
+  "repos.locationNotOnDriveDesktop": "Pick a folder on a drive of this computer, written like C/Users/Name/Backups.",
+  "repos.locationNetworkShareDesktop": "BombVault can't keep backups on a network path. Map the share as a drive in Windows, then pick the folder on that drive.",
   "schedule.pausedHintDesktop": "Scheduled runs skip this backup. “{backupNow}” still works.",
   "desktop.plannedByServer": "{server} plans the backups of this computer: which folders, where they go and when. To plan them here again, turn off Let this server plan it on {server}.",
   "desktop.leaveAsk": "Disconnect this computer from {server}? Its backups stay where they are, and it goes on with its own plan.",

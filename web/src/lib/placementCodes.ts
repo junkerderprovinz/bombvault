@@ -72,6 +72,8 @@ const CODE_KEYS: Record<string, TranslationKey> = {
   "location-dash": "placementCode.locationDash",
   "link-out-of-mount": "placementCode.linkOutOfMount",
   "unprefixed-remote": "placementCode.unprefixedRemote",
+  "location-not-on-drive": "repos.locationNotOnDriveDesktop",
+  "location-network-share": "repos.locationNetworkShareDesktop",
   "location-needed": "placementCode.locationNeeded",
   "restore-folder-remote": "placementCode.restoreFolderRemote",
   "path-absolute": "placementCode.pathAbsolute",

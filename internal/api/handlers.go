@@ -3125,6 +3125,9 @@ func rejectInvalidSettingsPaths(v settingsView, mountRoot, sourceRoot string) er
 		if sub == "" || restic.IsRemoteRepo(sub) {
 			continue
 		}
+		if err := localFormRefusal(mountRoot, sub); err != nil {
+			return err
+		}
 		// A "word:" prefix that isn't a recognized remote is almost always a
 		// mistyped off-site path (e.g. "BackBlaze:bucket" instead of
 		// "rclone:BackBlaze:bucket"); reject it with guidance rather than

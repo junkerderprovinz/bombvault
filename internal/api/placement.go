@@ -76,6 +76,8 @@ var placementCodes = []struct {
 	{errNothingToCopy, "nothing-to-copy"},
 	{errNamedRepoOverlap, "named-repo-overlap"},
 	{errUnprefixedRemote, "unprefixed-remote"},
+	{errLocationNotOnDrive, "location-not-on-drive"},
+	{errLocationNetworkShare, "location-network-share"},
 	{errLocationNeeded, "location-needed"},
 	{errRestoreFolderRemote, "restore-folder-remote"},
 	{paths.ErrAbsoluteSub, "path-absolute"},
