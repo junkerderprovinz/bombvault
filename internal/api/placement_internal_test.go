@@ -254,6 +254,8 @@ func TestPlacementRefusalsCarryTheirCodes(t *testing.T) {
 		errNamedRepoOverlap:             "named-repo-overlap",
 		errUnprefixedRemote:             "unprefixed-remote",
 		errLocationNeeded:               "location-needed",
+		errLocationNotOnDrive:           "location-not-on-drive",
+		errLocationNetworkShare:         "location-network-share",
 		errRestoreFolderRemote:          "restore-folder-remote",
 		paths.ErrAbsoluteSub:            "path-absolute",
 		paths.ErrTraversal:              "path-outside",
