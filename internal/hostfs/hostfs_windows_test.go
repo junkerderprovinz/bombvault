@@ -46,6 +46,7 @@ func TestNativeTurnsTheFirstElementIntoTheDrive(t *testing.T) {
 		"/":          "/",
 		"/host/user": "/host/user",
 		"/ab/x":      "/ab/x",
+		"//server/s": "//server/s",
 	} {
 		if got := hostfs.Native(virtual); got != want {
 			t.Errorf("Native(%q) = %q, want %q", virtual, got, want)
@@ -77,5 +78,44 @@ func TestALongPathSurvivesTheRoundTrip(t *testing.T) {
 	}
 	if got := hostfs.Virtual(`\\?\` + native); got != virtual {
 		t.Errorf("the extended-length form gave %q, want %q", got, virtual)
+	}
+}
+
+func TestTheVirtualRootListsTheDrives(t *testing.T) {
+	system := strings.ToUpper(os.Getenv("SystemDrive")[:1])
+	for _, root := range []string{"", "/"} {
+		entries, err := hostfs.ReadDir(root)
+		if err != nil {
+			t.Fatal(err)
+		}
+		found := false
+		for _, e := range entries {
+			if len(e.Name()) != 1 || !e.IsDir() || !e.Type().IsDir() {
+				t.Errorf("ReadDir(%q) listed %q, want a drive letter that is a directory", root, e.Name())
+			}
+			if e.Name() == system {
+				found = true
+				if _, err := e.Info(); err != nil {
+					t.Errorf("Info of drive %s: %v", system, err)
+				}
+			}
+		}
+		if !found {
+			t.Errorf("ReadDir(%q) left out the system drive %s", root, system)
+		}
+	}
+}
+
+func TestADriveListsItsFolders(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.Mkdir(filepath.Join(dir, "inside"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	entries, err := hostfs.ReadDir(hostfs.Virtual(dir))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(entries) != 1 || entries[0].Name() != "inside" {
+		t.Fatalf("ReadDir(%q) = %v, want the one folder inside", hostfs.Virtual(dir), entries)
 	}
 }
