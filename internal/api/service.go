@@ -16104,6 +16104,9 @@ var (
 	errSetInsideRepo  = errors.New("the folder lies inside the repository its backups go to, so it would back up its own backups. Pick a folder outside it or another repository")
 )
 
+// reasonSetPathInvalidDesktop is errSetPathInvalid as the desktop app words it.
+const reasonSetPathInvalidDesktop = "this path does not lead to a folder on this computer"
+
 const (
 	codeSetPathInvalid = "set-path-invalid"
 	codeSetPathMissing = "set-path-missing"
@@ -16136,11 +16139,11 @@ func (s *Service) validateFileSet(fs store.FileSet, checkPathExists bool) error 
 	}
 	resolved, err := paths.Resolve(s.cfg.HostMountRoot, fs.Path)
 	if err != nil {
-		return errSetPathInvalid
+		return s.desktopErr(errSetPathInvalid)
 	}
 	if checkPathExists {
 		if _, statErr := os.Stat(hostfs.Native(resolved)); statErr != nil { //nolint:gosec // G703: resolved is containment-validated under the host mount root
-			return errSetPathMissing
+			return s.desktopErr(errSetPathMissing)
 		}
 	}
 	return nil
@@ -16297,7 +16300,7 @@ func (s *Service) fileSetNameAdoptable(ctx context.Context, name, repoOverride, 
 	mode := s.repoModeFor(settings, "files", "local", repo)
 	snaps, err := s.snapshotsForTag(ctx, repo, mode, "fileset:"+name)
 	if err != nil {
-		return fmt.Errorf("%q: leftover backups could not be checked: %w", name, err)
+		return s.desktopErr(fmt.Errorf("%q: leftover backups could not be checked: %w", name, err))
 	}
 	if len(snaps) == 0 {
 		return nil
@@ -20844,20 +20847,37 @@ func (s *Service) recordPreflightFailure(ctx context.Context, kind, name, target
 	}
 }
 
-// runErrText is the reason a run that failed before it started records. The
-// desktop app picks its own words by the kind of failure, as the server's speak
-// of a host mount and of shares that mount late.
+// runErrText is the reason a run that failed before it started records.
 func (s *Service) runErrText(err error) string {
-	if s.onDesktop() {
-		switch {
-		case errors.Is(err, errSetPathMissing):
-			return store.ReasonSetFolderGoneDesktop
-		case errors.Is(err, ErrBackupPathNotMounted):
-			return store.ReasonRepoGoneDesktop
-		}
-	}
-	return truncateRunErr(err)
+	return truncateRunErr(s.desktopErr(err))
 }
+
+// desktopErr words a set folder or a storage location that is not there, or a
+// path that leads nowhere, for this computer when the desktop app runs, as the
+// server's words speak of a host mount and of shares that mount late. The
+// result still matches the error it words, so the page finds its code.
+func (s *Service) desktopErr(err error) error {
+	if !s.onDesktop() {
+		return err
+	}
+	switch {
+	case errors.Is(err, errSetPathMissing):
+		return desktopWording{store.ReasonSetFolderGoneDesktop, err}
+	case errors.Is(err, errSetPathInvalid):
+		return desktopWording{reasonSetPathInvalidDesktop, err}
+	case errors.Is(err, ErrBackupPathNotMounted):
+		return desktopWording{store.ReasonRepoGoneDesktop, err}
+	}
+	return err
+}
+
+type desktopWording struct {
+	msg string
+	err error
+}
+
+func (e desktopWording) Error() string { return e.msg }
+func (e desktopWording) Unwrap() error { return e.err }
 
 // failSingletonPreflight records and sends a flash or config backup that failed
 // before its run started. Their schedules keep no aggregate result, so without
