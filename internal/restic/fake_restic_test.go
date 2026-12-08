@@ -84,6 +84,13 @@ func TestMain(m *testing.M) {
 		fmt.Fprintln(os.Stderr, unreadableLines)
 		fmt.Fprintln(os.Stderr, "Warning: at least one source file could not be read")
 		os.Exit(3)
+	case "calls":
+		if f, err := os.OpenFile(os.Getenv(fakeCallsEnv), os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o600); err == nil { //nolint:gosec // G703: a file the test named
+			_, _ = fmt.Fprintln(f, strings.Join(os.Args[1:], " "))
+			_ = f.Close()
+		}
+		fmt.Println("[]")
+		os.Exit(0)
 	case "scan-errors":
 		// restic 0.20.0 on Windows passes over a name that ends in a dot or a
 		// space with an error line while scanning, and still exits 0.

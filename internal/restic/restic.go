@@ -1584,6 +1584,7 @@ func (r Restic) runIn(ctx context.Context, dir string, args []string, m Mode) (o
 	if err := checkRepoArgs(args); err != nil {
 		return nil, err
 	}
+	r.unlockLeft(ctx, args, m)
 	if subcommand(args) == "backup" {
 		left := watchRepo(args)
 		defer func() {
@@ -2916,6 +2917,7 @@ func (r Restic) BackupStdin(ctx context.Context, repo string, rd io.Reader, path
 	if err := checkRepoArgs(args); err != nil {
 		return Summary{}, err
 	}
+	r.unlockLeft(ctx, args, m)
 	ctx, cmd, done := r.command(ctx, args...)
 	defer done()
 	cmd.Env = r.authEnv(m)
@@ -2975,6 +2977,7 @@ func (r Restic) BackupFromCommand(ctx context.Context, repo, stdinPath string, t
 	if err := checkRepoArgs(args); err != nil {
 		return Summary{}, nil, err
 	}
+	r.unlockLeft(ctx, args, m)
 	ctx, cmd, done := r.command(ctx, args...)
 	defer done()
 	// restic emits periodic --json status only to a TTY or with this set, and
@@ -3401,6 +3404,7 @@ func (r Restic) runCounted(ctx context.Context, args []string, m Mode) error {
 	if err := checkRepoArgs(args); err != nil {
 		return err
 	}
+	r.unlockLeft(ctx, args, m)
 	ctx, cmd, done := r.command(ctx, args...)
 	defer done()
 	// restic prints its counters on a pipe only when told how often to.

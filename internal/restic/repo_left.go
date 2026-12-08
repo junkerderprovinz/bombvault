@@ -1,10 +1,13 @@
 package restic
 
 import (
+	"context"
 	"errors"
+	"log"
 	"os"
 	"path/filepath"
 	"slices"
+	"sync"
 
 	"github.com/junkerderprovinz/bombvault/internal/hostfs"
 )
@@ -62,7 +65,36 @@ func watchRepo(args []string) func() error {
 		if err == nil && os.SameFile(before, after) {
 			return nil
 		}
+		leftRepos.Store(dir, struct{}{})
 		_, err = os.Stat(dir)
 		return &repoLeftErr{dir: dir, gone: err != nil}
 	}
+}
+
+// leftRepos holds the folders of the local repositories a backup lost during
+// its run. Its restic could not remove its lock there, and restic check and
+// prune refuse to run beside that lock once the drive is back.
+var leftRepos sync.Map
+
+// unlockLeft runs restic unlock on the repository in args before anything
+// else runs there, once a backup lost it and it is back. restic unlock removes
+// only the locks whose process is gone, as that backup's is. A shared
+// repository is left to its owner, as clearLocks leaves it.
+func (r Restic) unlockLeft(ctx context.Context, args []string, m Mode) {
+	i := slices.Index(args, "-r")
+	if i < 0 || i+1 >= len(args) || subcommand(args) == "unlock" || m.Sharing != SharingNone {
+		return
+	}
+	dir := hostfs.Native(args[i+1])
+	if _, left := leftRepos.Load(dir); !left {
+		return
+	}
+	if _, err := os.Stat(filepath.Join(dir, "config")); err != nil {
+		return
+	}
+	if _, err := r.run(ctx, UnlockArgs(args[i+1], false, m), m); err != nil {
+		log.Printf("restic unlock of a storage location that came back: %v", err)
+		return
+	}
+	leftRepos.Delete(dir)
 }
