@@ -15756,11 +15756,10 @@ func (s *Service) BackupFileSet(ctx context.Context, id string) (_ backup.Summar
 			log.Printf("api: files backup: %q: could not check existing history: %v", set.Name, hErr) //nolint:gosec // G706: name is %q-quoted
 		}
 		if hasHistory {
-			reason := fmt.Sprintf("source folder for %q has no files (%s); check whether it moved", set.Name, src)
 			if eErr != nil {
-				reason = fmt.Sprintf("source folder for %q could not be read (%s): %v", set.Name, src, eErr)
+				return backup.Summary{}, fmt.Errorf("files backup: source folder for %q could not be read (%s): %v", set.Name, src, eErr)
 			}
-			return backup.Summary{}, fmt.Errorf("files backup: %s", reason)
+			return backup.Summary{}, setFolderEmpty{name: set.Name, src: src}
 		}
 	}
 	positionals := fileSetPositionals(set.SelectedPaths, src)
@@ -15964,6 +15963,16 @@ func (e setFolderGone) Error() string {
 
 func (setFolderGone) Is(target error) bool { return target == errSetPathMissing }
 
+// setFolderEmpty is a set with backups whose folder holds no files when its
+// backup starts, as a drive pulled out on Linux leaves its mount point.
+type setFolderEmpty struct{ name, src string }
+
+func (e setFolderEmpty) Error() string {
+	return fmt.Sprintf("files backup: source folder for %q has no files (%s); check whether it moved", e.name, e.src)
+}
+
+func (setFolderEmpty) Is(target error) bool { return target == errSetFolderEmpty }
+
 // errFileSetNotFound is the user-safe error for an unknown file-set id (the
 // raw store error would leak SQL wording through the API surface).
 var errFileSetNotFound = errors.New("file set not found")
@@ -16101,6 +16110,7 @@ func (s *Service) ListFileSetViews(ctx context.Context) ([]FileSetView, error) {
 var (
 	errSetPathInvalid = errors.New("invalid path: must be a relative subpath under the host mount")
 	errSetPathMissing = errors.New("source path not found under the host mount")
+	errSetFolderEmpty = errors.New("source folder has no files")
 	errSetInsideRepo  = errors.New("the folder lies inside the repository its backups go to, so it would back up its own backups. Pick a folder outside it or another repository")
 )
 
@@ -20861,7 +20871,7 @@ func (s *Service) desktopErr(err error) error {
 		return err
 	}
 	switch {
-	case errors.Is(err, errSetPathMissing):
+	case errors.Is(err, errSetPathMissing), errors.Is(err, errSetFolderEmpty):
 		return desktopWording{store.ReasonSetFolderGoneDesktop, err}
 	case errors.Is(err, errSetPathInvalid):
 		return desktopWording{reasonSetPathInvalidDesktop, err}
