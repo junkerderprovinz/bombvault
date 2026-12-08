@@ -10,7 +10,7 @@ import { IconDesktop, IconLink } from "../components/glyphs";
 import { IconFolder } from "../components/navGlyphs";
 import { DeskWelcomePicture } from "../components/welcomeArt";
 import { finishDesktopStart, joinGroup, type GroupState } from "../lib/api";
-import { DISK_ADD_PATH } from "../lib/backupList";
+import { DISK_ADD_PATH, DISK_IMAGES } from "../lib/backupList";
 import { withinBase } from "../lib/base";
 import { useT } from "../lib/i18n";
 import { Choice, refusalText } from "./settings/pairing/PhraseCard";
@@ -119,7 +119,12 @@ export function FirstStart({ onDone }: { onDone: () => void }) {
     <StartCard title={t("desk.startTitle")} picture={<DeskWelcomePicture done={t("firstSteps.backedUp")} />} onSkip={skip}>
       <p className="glim-signin-note">{t("desk.startIntro")}</p>
       <div className="flex flex-col gap-3" data-start-ways>
-        <Choice glyph={<IconDesktop />} title={t("desk.alone")} sub={t("desk.aloneSub")} onClick={() => setScreen("alone")} />
+        <Choice
+          glyph={<IconDesktop />}
+          title={t("desk.alone")}
+          sub={t("desk.aloneSub")}
+          onClick={() => (DISK_IMAGES ? setScreen("alone") : void leave("/backups?add=files"))}
+        />
         <Choice glyph={<IconLink />} title={t("desk.join")} sub={t("desk.joinSub")} onClick={() => setScreen("join")} />
       </div>
     </StartCard>

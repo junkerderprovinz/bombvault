@@ -53,7 +53,8 @@ rmSync(build, { recursive: true, force: true })
 mkdirSync(join(build, 'windows'), { recursive: true })
 mkdirSync(join(build, 'tools'), { recursive: true })
 
-run('npm', ['run', 'build'], join(root, 'web'))
+// The instance takes no disk images, so the app offers folders alone.
+run('npm', ['run', 'build'], join(root, 'web'), { VITE_DISK_IMAGES: 'off' })
 
 // The same restic and rclone as the container, by the versions its
 // Dockerfile pins.

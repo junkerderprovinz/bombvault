@@ -43,6 +43,10 @@ export type AddedKind = (typeof ADDED_KINDS)[number];
  *  has a page of its own rather than a form in the Add window. */
 export const DISK_ADD_PATH = "/disks/sets/new";
 
+/** DISK_IMAGES is whether the desktop app offers an image of the whole disk.
+ *  A build whose instance takes no images sets VITE_DISK_IMAGES to "off". */
+export const DISK_IMAGES = import.meta.env.VITE_DISK_IMAGES !== "off";
+
 /**
  * addStart is what the Add action opens: the form of the tile's kind, the
  * choice between the two, or nothing when neither kind is switched on.

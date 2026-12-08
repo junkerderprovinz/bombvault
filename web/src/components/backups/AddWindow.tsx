@@ -9,7 +9,7 @@ import {
   type ZFSHostResult,
 } from "../../lib/api";
 import type { EntryKind } from "../../lib/backupEntry";
-import { DISK_ADD_PATH, type AddedKind } from "../../lib/backupList";
+import { DISK_ADD_PATH, DISK_IMAGES, type AddedKind } from "../../lib/backupList";
 import { useT } from "../../lib/i18n";
 import { useDesktopApp } from "../../lib/usePlatform";
 import { InstanceWindow } from "../../pages/instances/InstanceWindow";
@@ -80,6 +80,8 @@ export function AddWindow({
   const navigate = useNavigate();
   const desktopApp = useDesktopApp();
   const [kind, setKind] = useState<AddedKind | null>(start === "choose" ? null : start);
+  // Without disk images a computer has nothing to choose between.
+  const foldersAlone = desktopApp && !DISK_IMAGES;
   const [shares, setShares] = useState<FoundFolder[]>([]);
   const [taken, setTaken] = useState<ReadonlySet<string>>(new Set());
   const [preset, setPreset] = useState<FileSetPresetResponse | null>(null);
@@ -140,7 +142,7 @@ export function AddWindow({
     </InstanceWindow>
   );
 
-  if (kind === "files") {
+  if (kind === "files" || (kind === null && foldersAlone)) {
     return (
       <FolderAddForm
         found={found}
@@ -164,7 +166,7 @@ export function AddWindow({
             </>,
             <>
               {formCancel}
-              {back}
+              {!foldersAlone && back}
               {forward}
             </>
           )
