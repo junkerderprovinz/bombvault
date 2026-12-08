@@ -5,6 +5,7 @@ import { placementErrorText } from "../../lib/placementCodes";
 import { sizeLimitBytes, sizeLimitParts } from "../../lib/sizeLimit";
 import { browseRelToHost } from "../../lib/selectionTree";
 import { useToast } from "../../lib/toast";
+import { useDesktopApp } from "../../lib/usePlatform";
 import { ToggleRow } from "../../pages/settings/shared";
 import { Badge } from "../Badge";
 import { Button } from "../Button";
@@ -83,6 +84,7 @@ export function FolderAddForm({
 }) {
   const { t, lang } = useT();
   const { push } = useToast();
+  const desktopApp = useDesktopApp();
   const [name, setName] = useState("");
   const [path, setPath] = useState("");
   const [excludes, setExcludes] = useState("");
@@ -155,7 +157,7 @@ export function FolderAddForm({
               const has = taken.has(folder.path);
               const on = path === folder.path;
               return (
-                <li key={folder.path} className="flex items-center gap-2 border-t border-stone-border first:border-t-0">
+                <li key={folder.path} className={`flex items-center gap-2 ${desktopApp ? "" : "border-t border-stone-border first:border-t-0"}`}>
                   <button
                     type="button"
                     disabled={has}
@@ -192,7 +194,13 @@ export function FolderAddForm({
         </section>
       )}
 
-      <div className="flex flex-col divide-y divide-stone-border/60 [&>*]:py-3 [&>*:first-child]:pt-0 [&>*:last-child]:pb-0">
+      <div
+        className={
+          desktopApp
+            ? "flex flex-col gap-5"
+            : "flex flex-col divide-y divide-stone-border/60 [&>*]:py-3 [&>*:first-child]:pt-0 [&>*:last-child]:pb-0"
+        }
+      >
         <label className="flex flex-wrap items-center justify-between gap-3">
           <span className="flex items-center gap-1.5 text-sm text-stone-text">
             {t("files.name")}
@@ -209,15 +217,27 @@ export function FolderAddForm({
           />
         </label>
 
-        <FolderBrowser inDialog label={t("files.path")} value={path} hostMountRoot={hostMountRoot} onChange={setPath} hint={t("files.pathHint")} />
+        <FolderBrowser
+          inDialog
+          label={t("files.path")}
+          value={path}
+          hostMountRoot={hostMountRoot}
+          onChange={setPath}
+          placeholder={desktopApp ? "C/Users/Name/Documents" : undefined}
+          hint={t(desktopApp ? "files.pathHintDesktop" : "files.pathHint")}
+        />
 
         <ToggleRow
           checked={enabled}
           onChange={setEnabled}
           label={t("entry.settings.inSchedule")}
-          hint={t("schedule.pausedHint")
-            .replace("{everything}", t("settings.everythingName"))
-            .replace("{backupNow}", t("containers.backupNow"))}
+          hint={
+            desktopApp
+              ? t("schedule.pausedHintDesktop").replace("{backupNow}", t("containers.backupNow"))
+              : t("schedule.pausedHint")
+                  .replace("{everything}", t("settings.everythingName"))
+                  .replace("{backupNow}", t("containers.backupNow"))
+          }
         />
 
         <PlacementDraft value={placement} onChange={setPlacement} />
@@ -250,6 +270,7 @@ export function FolderAddForm({
               picked={junkPicked}
               onPick={(line, on) => setJunkFlipped((flipped) => ({ ...flipped, [line]: on }))}
               disabled={saving}
+              plain={desktopApp}
               t={t}
             />
           </section>

@@ -8,12 +8,16 @@ import { formatTs } from "../../../lib/reltime";
 import { signIn } from "../../../lib/signInKit";
 import { tileText } from "../../../lib/signInWords";
 import { useToast } from "../../../lib/toast";
+import { useDesktopApp } from "../../../lib/usePlatform";
 import { Rows, SettingRow } from "../../../components/storage/rows";
 import { EncryptionCard } from "../EncryptionCard";
 import { Card, hueCounter } from "../shared";
 
 // API tokens are BombVault's own and live under Integrations beside the MCP keys, so the tile leaves the kit's out.
 const CARDS: SignInTileCard[] = ["password", "askPassword", "twoFactor", "passkeys", "sessions", "services", "accounts"];
+// The desktop app is reached on the computer itself, so it has no address of
+// its own for sign-in services to send people back to.
+const DESKTOP_CARDS = CARDS.filter((card) => card !== "services" && card !== "accounts");
 
 export function SecurityPage() {
   const { t, lang } = useT();
@@ -21,26 +25,28 @@ export function SecurityPage() {
   const text = useMemo(() => tileText(t, lang), [t, lang]);
   const [arrived] = useState(takeSignInCode);
   const notify = (message: string, severity: ToastSeverity) => push(message, severity === "fail" ? "fail" : severity === "warn" ? "warn" : "success");
+  const desktopApp = useDesktopApp();
+  const cards = desktopApp ? DESKTOP_CARDS : CARDS;
   const nextHue = hueCounter();
   const addressHue = nextHue();
   const tileHue = nextHue();
 
   return (
     <>
-      <AddressCard hueIndex={addressHue} />
+      {!desktopApp && <AddressCard hueIndex={addressHue} />}
       <SignInTile
         api={signIn}
         text={text}
         lang={lang}
         providers={IDENTITY_PROVIDERS}
-        cards={CARDS}
+        cards={cards}
         notify={notify}
         arrived={arrived}
         time={(iso) => formatTs(Math.floor(Date.parse(iso) / 1000))}
         hueStart={tileHue}
       />
       {/* The tile takes at most one hue for each of its cards. */}
-      <EncryptionCard hueIndex={tileHue + CARDS.length} />
+      <EncryptionCard hueIndex={tileHue + cards.length} />
     </>
   );
 }

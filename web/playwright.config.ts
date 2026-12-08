@@ -96,6 +96,9 @@ const testMatch = [
   "schedules.spec.ts",
   "docs-pictures.spec.ts",
   "nodes.spec.ts",
+  "desktop-node.spec.ts",
+  "desktop-mode.spec.ts",
+  "phrase-join.spec.ts",
   "card-light.spec.ts",
   "notices.spec.ts",
 ];

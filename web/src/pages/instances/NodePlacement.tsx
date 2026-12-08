@@ -23,7 +23,8 @@ import {
   type ReceiverServer,
 } from "../../lib/api";
 import { useT, type TranslationKey } from "../../lib/i18n";
-import { nodeAddressProblem } from "../../lib/nodeAddress";
+import { nodeAddressProblem, privateAddress } from "../../lib/nodeAddress";
+import { isComputer } from "../../lib/useNodes";
 import { DOMAIN_LABEL } from "../../lib/storageLocations";
 import { Button } from "../../components/Button";
 import { Choice, Choices } from "../../components/entry/Choice";
@@ -100,9 +101,10 @@ export function usePlacementSources(): { sources: PlacementSources | null; reloa
   return { sources, reload };
 }
 
-export function firstChoice(sources: PlacementSources, node?: NodeView): PlacementChoice {
+export function firstChoice(sources: PlacementSources, node?: NodeView, computer = node ? isComputer(node) : false): PlacementChoice {
   const location = sources.locations.find((l) => l.name === node?.placementTarget) ?? sources.locations[0];
-  const kind = node?.placement ?? (sources.receiver ? "receiver" : location ? "location" : "node");
+  // A computer has no rest-server of its own to fetch from.
+  const kind = node?.placement ?? (sources.receiver ? "receiver" : location ? "location" : computer ? "receiver" : "node");
   return {
     kind,
     address: sources.receiver?.nodeUrl ?? "",
@@ -204,12 +206,16 @@ export function PlacementFields({
   sources,
   onChange,
   onReload,
+  computer = false,
 }: {
   choice: PlacementChoice;
   sources: PlacementSources;
   onChange: (next: PlacementChoice) => void;
   /** Reads the sources again once a receiving server was set up here. */
   onReload: () => Promise<PlacementSources>;
+  /** The node is a computer, which keeps no backups of its own and may leave
+   *  the home network. */
+  computer?: boolean;
 }) {
   const { t } = useT();
   const [settingUp, setSettingUp] = useState(false);
@@ -231,7 +237,7 @@ export function PlacementFields({
       <p className="text-sm text-stone-textSub">{t("nodes.placementIntro")}</p>
       <div data-new="node-placement">
         <Choices label={t("nodes.step.placement")}>
-          {PLACE_KINDS.map(({ kind, title, text }) => (
+          {PLACE_KINDS.filter(({ kind }) => !computer || kind !== "node").map(({ kind, title, text }) => (
             <Choice
               key={kind}
               on={choice.kind === kind}
@@ -283,6 +289,11 @@ export function PlacementFields({
             {problem && (
               <p role="alert" className="text-xs text-statusWarn">
                 {t(problem === "plain" ? "nodes.addressPlain" : "nodes.addressForm")}
+              </p>
+            )}
+            {computer && !problem && privateAddress(choice.address) && (
+              <p data-testid="node-away-warning" className="text-xs text-statusWarn wrap-break-word">
+                {t("nodes.awayWarning").replace("{address}", () => choice.address.trim())}
               </p>
             )}
           </div>
@@ -491,7 +502,9 @@ export function PlacementWindow({ node, onClose, onSaved }: { node: NodeView; on
         )
       }
     >
-      {sources && choice && !done && <PlacementFields choice={choice} sources={sources} onChange={setChoice} onReload={reload} />}
+      {sources && choice && !done && (
+        <PlacementFields choice={choice} sources={sources} onChange={setChoice} onReload={reload} computer={isComputer(node)} />
+      )}
       {!sources && <p className="text-sm text-stone-textMuted">{t("dashboard.checking")}</p>}
       {error && (
         <p role="alert" className="text-sm text-statusFail wrap-break-word">

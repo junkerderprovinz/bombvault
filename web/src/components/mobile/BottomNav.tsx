@@ -76,6 +76,7 @@ import { NavLink, useLocation } from "react-router-dom";
 import type { Settings } from "../../lib/api";
 import { useT } from "../../lib/i18n";
 import { barDestinations, moreDestinations, onDestination, type NavDestination } from "../../lib/navModel";
+import { useDesktopApp } from "../../lib/usePlatform";
 import { useNavCounts, type NavCount as Count } from "../../lib/navCounts";
 import { useNavPins } from "../../lib/navPins";
 import { hidesLabel, labelWidth, type LabelMode } from "../../lib/controls";
@@ -153,7 +154,8 @@ export function BottomNav({ settings, authEnabled, relayed = false, scrollMainTo
   const [moreOpenOn, setMoreOpenOn] = useState<string | null>(null);
   const moreOpen = moreOpenOn === location.pathname;
   const pins = useNavPins(settings);
-  const slots = barDestinations(settings, pins);
+  const desktop = useDesktopApp();
+  const slots = barDestinations(settings, pins, desktop);
   const counts = useNavCounts();
   // The bar's own label axis (see the header): hiding modes gate the caption,
   // reactive pairs with index.css's coarse-pointer at-rest reveal.
@@ -163,7 +165,7 @@ export function BottomNav({ settings, authEnabled, relayed = false, scrollMainTo
   const reactive = labelMode === "reactive";
   // The trigger is filled for the pages its sheet leads to, including the
   // pages below them, which is what NavLink does for the slots.
-  const moreActive = moreDestinations(settings, pins).some((d) => onDestination(location.pathname, d));
+  const moreActive = moreDestinations(settings, pins, desktop).some((d) => onDestination(location.pathname, d));
   // The More trigger's bubble: worded only in hiding modes, the same rule
   // the sidebar's rows follow (reactive mode brings the word back on hover).
   const moreTip = useTipBubble(showLabel || reactive ? undefined : t("nav.more"));

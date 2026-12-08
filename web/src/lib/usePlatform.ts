@@ -4,15 +4,44 @@ import { getSettings } from "./api";
 // The platform does not change while a page is open, so one request serves every card.
 let platform: Promise<string> | null = null;
 
+/** The platform of BombVault's desktop app, which backs up the folders of the
+ *  one computer it runs on. */
+export const DESKTOP = "desktop";
+
+// The last answer, so the navigation of the desktop app does not show the
+// server's for a moment on every start.
+const REMEMBERED = "bv-platform";
+
+function remembered(): string {
+  try {
+    return localStorage.getItem(REMEMBERED) ?? "";
+  } catch {
+    return "";
+  }
+}
+
 function loadPlatform(): Promise<string> {
-  if (!platform) platform = getSettings().then((r) => r.platform ?? "", () => "");
+  if (!platform) {
+    platform = getSettings().then(
+      (r) => {
+        const kind = r.platform ?? "";
+        try {
+          localStorage.setItem(REMEMBERED, kind);
+        } catch {
+          /* the next start asks again */
+        }
+        return kind;
+      },
+      () => "",
+    );
+  }
   return platform;
 }
 
-/** usePlatform is the kind of server BombVault runs on: "unraid", "truenas" or
- *  "generic", and "" until the answer is in. */
+/** usePlatform is the kind of system BombVault runs on: "unraid", "truenas",
+ *  "generic" or "desktop", and "" until the answer is in. */
 export function usePlatform(): string {
-  const [kind, setKind] = useState("");
+  const [kind, setKind] = useState(remembered);
   useEffect(() => {
     let alive = true;
     void loadPlatform().then((p) => {
@@ -23,4 +52,19 @@ export function usePlatform(): string {
     };
   }, []);
   return kind;
+}
+
+/** useDesktopApp is whether this is the desktop app, which shows only what one
+ *  computer needs. */
+export function useDesktopApp(): boolean {
+  return usePlatform() === DESKTOP;
+}
+
+// The pages a server has and the desktop app does not: the welcome and the
+// overview of a server's sections, findings, host snapshots and ZFS servers.
+const SERVER_ONLY = ["/welcome", "/dashboard", "/anomalies", "/snapshots", "/instances/zfs"];
+
+/** serverOnly is a page the desktop app sends to its folders instead. */
+export function serverOnly(pathname: string): boolean {
+  return SERVER_ONLY.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 }

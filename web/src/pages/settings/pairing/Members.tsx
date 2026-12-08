@@ -160,6 +160,7 @@ export function MemberCards({
           cardKey="self"
           name={group.name}
           kind="self"
+          facts={<Facts items={[t("instances.thisInstance")]} />}
           badges={
             badge && (
               <span data-testid="pair-state" className="flex">

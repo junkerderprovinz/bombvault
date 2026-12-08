@@ -1,41 +1,42 @@
 import { useEffect, useState } from "react";
 
-import { InfoBubble } from "../../components/InfoBubble";
 import { PlanButton } from "../../components/PlanButton";
+import { SettingRow } from "../../components/storage/rows";
 import { setNodeSchedule, type NodeSection, type NodeView } from "../../lib/api";
 import { useT } from "../../lib/i18n";
 import { useToast } from "../../lib/toast";
+import { isComputer } from "../../lib/useNodes";
 
 const NODE_SECTIONS: NodeSection[] = ["containers", "files"];
+
+/** The sections a node has: a computer backs up folders only. */
+export function sectionsOf(node: NodeView): NodeSection[] {
+  return isComputer(node) ? ["files"] : NODE_SECTIONS;
+}
 
 function scheduleOf(node: NodeView): Record<NodeSection, string> {
   return { containers: node.containersCadence, files: node.filesCadence };
 }
 
 /** NodeSchedule is when this instance starts the backups of each section of a
- *  node, as one schedule button per section. */
+ *  node, one row per section with its schedule button at the end. */
 function NodeSchedule({
+  sections,
   value,
   onChange,
 }: {
+  sections: NodeSection[];
   value: Record<NodeSection, string>;
   onChange: (section: NodeSection, cadence: string) => void;
 }) {
   const { t } = useT();
   return (
-    <div data-testid="node-schedule" className="flex flex-col gap-2">
-      <span className="flex items-center gap-1.5 text-sm text-stone-text">
-        {t("nodes.when")}
-        <InfoBubble tip={t("nodes.whenTip")} />
-      </span>
-      <div className="flex flex-wrap gap-x-5 gap-y-2">
-        {NODE_SECTIONS.map((section) => (
-          <div key={section} className="flex min-w-0 max-w-full flex-col items-start gap-1">
-            <span className="text-dense uppercase tracking-[.14em] text-stone-textMuted">{t(`nav.${section}`)}</span>
-            <PlanButton label={t(`nav.${section}`)} value={value[section]} onChange={(next) => onChange(section, next)} />
-          </div>
-        ))}
-      </div>
+    <div data-testid="node-schedule" className="flex flex-col not-first:pt-3">
+      {sections.map((section, i) => (
+        <SettingRow key={section} label={t(`nav.${section}`)} hint={i === 0 ? t("nodes.whenTip") : undefined}>
+          <PlanButton label={t(`nav.${section}`)} value={value[section]} onChange={(next) => onChange(section, next)} />
+        </SettingRow>
+      ))}
     </div>
   );
 }
@@ -66,5 +67,5 @@ export function NodeCardSchedule({ node, onSaved }: { node: NodeView; onSaved: (
     }
   }
 
-  return <NodeSchedule value={value} onChange={(section, cadence) => void change(section, cadence)} />;
+  return <NodeSchedule sections={sectionsOf(node)} value={value} onChange={(section, cadence) => void change(section, cadence)} />;
 }

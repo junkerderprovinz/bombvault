@@ -2,13 +2,36 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "../../../components/Button";
 import { IconRecovery } from "../../../components/navGlyphs";
 import { useT } from "../../../lib/i18n";
+import { useDesktopApp } from "../../../lib/usePlatform";
 import { emergencyPath } from "../../../lib/restorePlan";
 import { hueCounter } from "../shared";
+import { DesktopServer } from "../pairing/DesktopServer";
 import { NameRow } from "../pairing/NameRow";
 import { PairingSection } from "../pairing/PairingSection";
+import { PairingSteps } from "../pairing/PairingSteps";
 import { useSettings } from "../settingsStore";
 
 export function PairingPage() {
+  const desktopApp = useDesktopApp();
+  return desktopApp ? <DesktopPairing /> : <ServerPairing />;
+}
+
+/** DesktopPairing is the server's Pairing page as a computer needs it: the
+ *  same three cards, then the field for the server's words, or the server it
+ *  joined. */
+function DesktopPairing() {
+  const { t } = useT();
+  const nextHue = hueCounter();
+  const hues: [number, number, number] = [nextHue(), nextHue(), nextHue()];
+  return (
+    <div id="pairing" className="flex scroll-mt-6 flex-col gap-10">
+      <PairingSteps t={t} hues={hues} desktop />
+      <DesktopServer hueIndex={nextHue()} />
+    </div>
+  );
+}
+
+function ServerPairing() {
   const { t } = useT();
   const { settings, setSettings, save, toggleDomainEnabled } = useSettings();
 

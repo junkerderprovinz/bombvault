@@ -20,7 +20,8 @@ import {
 import { useT } from "../../lib/i18n";
 import { containerItem, fileSetItem, nodeEntryPath, type NodeEntryKind } from "../../lib/nodeEntries";
 import { inNode } from "../../lib/nodeScope";
-import { isAdopted } from "../../lib/useNodes";
+import { WAITING } from "../../lib/nodeWaiting";
+import { isAdopted, isComputer } from "../../lib/useNodes";
 import { useToast } from "../../lib/toast";
 import { useConfirm } from "../../lib/useConfirm";
 import { Badge } from "../Badge";
@@ -144,6 +145,7 @@ function NodeSection({ node, kinds, hueIndex }: { node: NodeView; kinds: NodeEnt
       <Card title={node.name} hint={t("nodes.tip")} hueIndex={hueIndex}>
         <div className="flex flex-wrap items-center gap-2">
           <Badge tone={node.online ? "ok" : "neutral"}>{t(node.online ? "instances.connected" : "instances.inactive")}</Badge>
+          {node.waiting && <Badge tone={node.waiting === "unreachable" ? "warn" : "neutral"}>{t(WAITING[node.waiting].label)}</Badge>}
           {items && <span className="text-xs text-stone-textMuted tabular-nums">{shown.length}</span>}
           <div className="ms-auto flex min-w-0 flex-wrap items-center gap-2">
             {kinds.includes("files") && (
@@ -232,15 +234,20 @@ function NodeSection({ node, kinds, hueIndex }: { node: NodeView; kinds: NodeEnt
   );
 }
 
+/** The kinds of entries a node has among those the list shows: a computer
+ *  has folder sets alone. */
+function kindsOn(node: NodeView, kinds: NodeEntryKind[]): NodeEntryKind[] {
+  return isComputer(node) ? kinds.filter((kind) => kind === "files") : kinds;
+}
+
 /** NodeSections are the sections of this instance's adopted nodes for the
  *  kinds the list shows. */
 export function NodeSections({ nodes, kinds, firstHue }: { nodes: NodeView[]; kinds: NodeEntryKind[]; firstHue: number }) {
-  const adopted = nodes.filter(isAdopted);
-  if (kinds.length === 0) return null;
+  const shown = nodes.filter(isAdopted).filter((node) => kindsOn(node, kinds).length > 0);
   return (
     <>
-      {adopted.map((node, i) => (
-        <NodeSection key={node.id} node={node} kinds={kinds} hueIndex={firstHue + i} />
+      {shown.map((node, i) => (
+        <NodeSection key={node.id} node={node} kinds={kindsOn(node, kinds)} hueIndex={firstHue + i} />
       ))}
     </>
   );

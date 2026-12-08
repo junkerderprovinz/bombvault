@@ -1,5 +1,6 @@
 // The node pages on the demo server: a card per node on Instances with when it
-// backs up and where its backups go, the window that adds one, the nodes card
+// backs up and where its backups go, the window that adds one with this
+// server's twelve words, the way back in for a node set up anew, the nodes card
 // on the overview, a section per node on the Backups list with the window that
 // adds and edits a node's folder sets, and the page of an entry on a node with
 // its backups and a restore. Every request about a node goes to its route
@@ -16,7 +17,7 @@ import { join } from "node:path";
 
 import { FILES_DOCS, stageDemo, words } from "./demo";
 import { overflow, settle } from "./entries";
-import { COMPOSE, NODE, NODE_CONTAINERS, NODE_FILE_SETS, NODES, stageNodes } from "./nodes";
+import { JOINER, NODE, NODE_CONTAINERS, NODE_FILE_SETS, NODES, PHRASE, stageNodes } from "./nodes";
 
 const t = words("en");
 
@@ -33,14 +34,32 @@ async function open(page: Page, path: string, receiverNodeUrl = "") {
 
 const card = (page: Page, id: string) => page.locator(`[data-instance="node:${id}"]`);
 
+// startAdd opens the window that adds a node and passes its first step with
+// the kind picked, a server unless a computer is named.
+async function startAdd(page: Page, kind: "nodes.kindServerBombVault" | "nodes.kindComputer" = "nodes.kindServerBombVault", say = t) {
+  await page.getByRole("button", { name: say("instances.add"), exact: true }).first().click();
+  await page.getByRole("radio", { name: new RegExp(`^${say(kind)}`) }).click();
+  await page.getByRole("button", { name: say("nodes.next") }).click();
+}
+
+// joinNew shows the phrase in the open window, waits for the server that
+// joins with it and goes on to the plan step.
+async function joinNew(page: Page, say = t) {
+  const box = page.getByRole("dialog", { name: say("instances.add"), exact: true });
+  await box.getByRole("button", { name: say("pairing.show") }).click();
+  await expect(box.getByTestId("node-join")).toHaveText(say("nodes.joined").replace("{name}", JOINER.server.name), { timeout: 15_000 });
+  await page.getByRole("button", { name: say("nodes.next") }).click();
+}
+
 test("every node has its card with its state, where its backups go and its actions", async ({ page }) => {
   await open(page, "/instances");
   const online = card(page, NODE.id);
   await expect(online).toContainText(NODE.name);
   await expect(online).toContainText(t("instances.connected"));
   await expect(online).toContainText("v10.5.0");
-  await expect(online).toContainText(NODE.placementTarget ?? "");
-  for (const key of ["nodes.editPlacement", "nodes.replace", "nodes.release"]) {
+  await expect(online).toContainText(new URL(NODE.placementTarget!).host);
+  await expect(online.locator(`bdi[title="${NODE.placementTarget}"]`)).toBeVisible();
+  for (const key of ["nodes.editPlacement", "nodes.rejoin", "nodes.release"]) {
     await expect(online.getByRole("button", { name: t(key) })).toBeVisible();
   }
   await expect(card(page, "2b4d6f8a0c1e3a5b7c9d0e1f2a3b4c5d")).toContainText(t("instances.inactive"));
@@ -50,12 +69,11 @@ test("every node has its card with its state, where its backups go and its actio
   expect((await overflow(page)).pan).toBe(0);
 });
 
-test("a node's card says it is a node in the caption under its name, below its state", async ({ page }) => {
+test("a node's card says what it is and its system in the caption under its name, below its state", async ({ page }) => {
   await open(page, "/instances");
   const online = card(page, NODE.id);
-  const kind = online.getByText(t("nodes.kind"), { exact: true });
-  await expect(kind).toBeVisible();
-  await expect(kind).toHaveCount(1);
+  const kind = online.locator("[data-card-kind]");
+  await expect(kind).toHaveText(`${t("nodes.kindServer")} · ${NODE.os}`);
   // All in one reading, since the card may still be moving in.
   const [k, name, state] = await kind.evaluate(
     (el, [nameEl, stateEl]) => [el, nameEl!, stateEl!].map((n) => n.getBoundingClientRect().toJSON() as DOMRect),
@@ -136,10 +154,10 @@ test("the overview shows each node with its last backup, its errors and its anom
   expect((await overflow(page)).pan).toBe(0);
 });
 
-test("a node is added in three steps and turns green once it answers", async ({ page }, testInfo) => {
+test("a server joins with this server's twelve words and is planned from here once it has joined", async ({ page }, testInfo) => {
   const calls = await open(page, "/instances");
-  await page.getByRole("button", { name: t("nodes.add") }).first().click();
-  const box = page.getByRole("dialog", { name: t("nodes.add") });
+  await page.getByRole("button", { name: t("instances.add"), exact: true }).first().click();
+  const box = page.getByRole("dialog", { name: t("instances.add"), exact: true });
   const desktop = !testInfo.project.name.startsWith("mobile");
   const widths: number[] = [];
   const measure = async () => {
@@ -148,32 +166,73 @@ test("a node is added in three steps and turns green once it answers", async ({ 
 
   await expect(box).toBeVisible();
   await measure();
-  await box.getByRole("textbox", { name: t("nodes.step.name") }).fill("vps-helsinki");
+  await expect(box.getByRole("radio", { name: new RegExp(`^${t("nodes.kindServerBombVault")}`) })).toBeChecked();
   await page.getByRole("button", { name: t("nodes.next") }).click();
 
+  await expect(box).toContainText(t("nodes.joinServer"));
+  await expect(box).toContainText(t("nodes.phraseHidden"));
+  await expect(page.getByRole("button", { name: t("nodes.next") })).toBeDisabled();
+  await box.getByRole("button", { name: t("pairing.show") }).click();
+  const phrase = box.getByTestId("node-phrase");
+  for (const word of PHRASE.split(" ")) await expect(phrase).toContainText(word);
+  await expect(box).not.toContainText(/APP_KEY|NODE_HOME|compose/i);
+  expect(calls.shown).toEqual(["server"]);
+  await expect(box.getByTestId("node-join")).toHaveText(t("nodes.waitingForServer"));
+  await measure();
+  await expect(box.getByTestId("node-join")).toHaveText(t("nodes.joined").replace("{name}", JOINER.server.name), { timeout: 15_000 });
+  await page.getByRole("button", { name: t("nodes.next") }).click();
+
+  await expect(box.getByRole("switch", { name: t("nodes.planHere") })).toBeChecked();
   const address = page.getByLabel(t("nodes.address"));
   await address.fill("http://203.0.113.7:8000");
   await expect(page.getByRole("alert")).toHaveText(t("nodes.addressPlain"));
-  await expect(page.getByRole("button", { name: t("nodes.next") })).toBeDisabled();
+  await expect(box.getByRole("button", { name: t("common.done") })).toBeDisabled();
   await address.fill("https://backup.tower.example.org");
   await expect(page.getByRole("alert")).toHaveCount(0);
   await expect(box.getByRole("button", { name: `${t("nodes.startAt")}: 03:00` })).toBeVisible();
   await measure();
-  await page.getByRole("button", { name: t("nodes.next") }).click();
+  await box.getByRole("button", { name: t("common.done") }).click();
 
-  const compose = page.getByTestId("node-compose");
-  await expect(compose).toContainText(`APP_KEY: "${COMPOSE.APP_KEY}"`);
-  await expect(compose).toContainText('NODE_NAME: "vps-helsinki"');
-  await expect(compose).toContainText("image: junkerderprovinz/bombvault:latest");
-  await measure();
-  await expect(page.getByTestId("node-adoption")).toContainText(t("nodes.online").replace("{name}", "vps-helsinki"), { timeout: 15_000 });
-  await expect(page.getByTestId("node-adoption")).toContainText(t("nodes.placed").replace("{target}", "https://backup.tower.example.org"));
+  await expect(box).toHaveCount(0);
+  await expect(page.getByText(t("nodes.placed").replace("{target}", "https://backup.tower.example.org"))).toBeVisible();
+  const id = JOINER.server.id;
+  expect(calls.planned).toEqual([{ id, planned: true }]);
   expect(calls.addresses).toEqual([{ url: "https://backup.tower.example.org", caPem: "" }]);
-  expect(calls.placed).toEqual([{ id: "4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d", body: { kind: "receiver" } }]);
-  expect(calls.scheduled).toEqual([{ id: "4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d", body: { containers: "daily 03:00", files: "daily 03:00" } }]);
+  expect(calls.placed).toEqual([{ id, body: { kind: "receiver" } }]);
+  expect(calls.scheduled).toEqual([{ id, body: { containers: "daily 03:00", files: "daily 03:00" } }]);
+  await expect(card(page, id).locator("[data-card-kind]")).toHaveText(`${t("nodes.kindServer")} · Debian 12`);
   // Every step of the window keeps the one width the other windows have.
   if (desktop) expect(new Set(widths).size).toBe(1);
   if (desktop) expect(widths[0]).toBeLessThanOrEqual(768);
+});
+
+test("a server that joined keeps its own plan when this server is not let plan it", async ({ page }) => {
+  const calls = await open(page, "/instances");
+  await startAdd(page);
+  await joinNew(page);
+  const box = page.getByRole("dialog", { name: t("instances.add"), exact: true });
+  await box.getByRole("switch", { name: t("nodes.planHere") }).click();
+  await expect(box).toContainText(t("nodes.planOffNote").replace("{name}", JOINER.server.name));
+  await expect(page.getByLabel(t("nodes.address"))).toHaveCount(0);
+  await box.getByRole("button", { name: t("common.done") }).click();
+  await expect(box).toHaveCount(0);
+  expect(calls.planned).toEqual([]);
+  expect(calls.placed).toEqual([]);
+  await expect(card(page, JOINER.server.id)).toContainText(t("nodes.ownPlan"));
+});
+
+test("a node set up anew joins again with the same twelve words, with no compose values or key", async ({ page }) => {
+  const calls = await open(page, "/instances");
+  await card(page, NODE.id).getByRole("button", { name: t("nodes.rejoin") }).click();
+  const box = page.getByRole("dialog", { name: t("nodes.rejoin") });
+  await expect(box).toContainText(t("nodes.rejoinIntro").replace("{name}", NODE.name));
+  await box.getByRole("button", { name: t("pairing.show") }).click();
+  await expect(box.getByTestId("node-phrase")).toContainText(PHRASE.split(" ")[0]);
+  await expect(box).not.toContainText(/APP_KEY|NODE_HOME|compose/i);
+  expect(calls.shown).toEqual(["server"]);
+  await box.getByRole("button", { name: t("common.done") }).click();
+  await expect(box).toHaveCount(0);
+  await expect(card(page, NODE.id)).toContainText(NODE.name);
 });
 
 test("a node's containers stand in a section of their own and lead to its pages", async ({ page }) => {
@@ -248,9 +307,8 @@ test("an entry on a node lists its backups and restores one through the node", a
 // keepOnNode opens the placement step of a new node and picks keeping the
 // backups on the node itself.
 async function keepOnNode(page: Page) {
-  await page.getByRole("button", { name: t("nodes.add") }).first().click();
-  await page.getByRole("dialog", { name: t("nodes.add") }).getByRole("textbox", { name: t("nodes.step.name") }).fill("vps-helsinki");
-  await page.getByRole("button", { name: t("nodes.next") }).click();
+  await startAdd(page);
+  await joinNew(page);
   await page.getByRole("radio", { name: new RegExp(`^${t("nodes.toNode")}`) }).click();
 }
 
@@ -267,20 +325,20 @@ const KEPT_AT = "https://203.0.113.7:8443";
 test("a node keeps its own backups at an address checked as it is typed", async ({ page }) => {
   const calls = await open(page, "/instances");
   await keepOnNode(page);
-  const box = page.getByRole("dialog", { name: t("nodes.add") });
+  const box = page.getByRole("dialog", { name: t("instances.add"), exact: true });
   await expect(box).toContainText(t("nodes.portNote"));
   const address = page.getByLabel(t("nodes.nodeAddress"));
   await address.fill("http://203.0.113.7:8000");
   await expect(page.getByRole("alert")).toHaveText(t("nodes.fetchPlain"));
-  await expect(page.getByRole("button", { name: t("nodes.next") })).toBeDisabled();
+  await expect(box.getByRole("button", { name: t("common.done") })).toBeDisabled();
   await address.fill(KEPT_AT + "/backups");
   await expect(page.getByRole("alert")).toHaveText(t("nodes.addressForm"));
   await address.fill(KEPT_AT);
   await expect(page.getByRole("alert")).toHaveCount(0);
   expect((await overflow(page)).pan).toBe(0);
-  await page.getByRole("button", { name: t("nodes.next") }).click();
-  await expect(page.getByTestId("node-adoption")).toContainText(t("nodes.placedOnNode").replace("{target}", KEPT_AT), { timeout: 15_000 });
-  expect(calls.placed).toEqual([{ id: "4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d", body: { kind: "node", address: KEPT_AT } }]);
+  await box.getByRole("button", { name: t("common.done") }).click();
+  await expect(page.getByText(t("nodes.placedOnNode").replace("{target}", KEPT_AT))).toBeVisible();
+  expect(calls.placed).toEqual([{ id: JOINER.server.id, body: { kind: "node", address: KEPT_AT } }]);
   expect(calls.addresses).toEqual([]);
 });
 
@@ -291,7 +349,7 @@ test("a node that keeps its own backups shows where on its card and keeps its ad
   await page.goto("/instances");
   const online = card(page, NODE.id);
   await expect(online).toContainText(t("nodes.fig.onNode"));
-  await expect(online).toContainText(KEPT_AT);
+  await expect(online).toContainText(new URL(KEPT_AT).host);
   await online.getByRole("button", { name: t("nodes.editPlacement") }).click();
   const box = page.getByRole("dialog", { name: t("nodes.editPlacement") });
   await expect(box.getByRole("radio", { name: new RegExp(`^${t("nodes.toNode")}`) })).toHaveAttribute("aria-checked", "true");
@@ -352,25 +410,30 @@ test("pictures of the node pages", async ({ browser }, testInfo) => {
       await shoot(page, `node-schedule-open-${at}`);
       await page.keyboard.press("Escape");
 
-      await page.getByRole("button", { name: t("nodes.add") }).first().click();
-      await page.getByRole("dialog", { name: t("nodes.add") }).getByRole("textbox", { name: t("nodes.step.name") }).fill("vps-helsinki");
-      await shoot(page, `add-node-1-name-${at}`);
+      await page.getByRole("button", { name: t("instances.add"), exact: true }).first().click();
+      await page.getByRole("dialog", { name: t("instances.add"), exact: true }).waitFor();
+      await shoot(page, `add-node-1-kind-${at}`);
+      await page.getByRole("button", { name: t("nodes.next") }).click();
+      await page.getByRole("button", { name: t("pairing.show") }).click();
+      await page.getByTestId("node-phrase").getByRole("list").waitFor();
+      await shoot(page, `add-node-2-phrase-${at}`);
+      await expect(page.getByTestId("node-join")).toHaveText(t("nodes.joined").replace("{name}", JOINER.server.name), { timeout: 15_000 });
+      await shoot(page, `add-node-2-joined-${at}`);
       await page.getByRole("button", { name: t("nodes.next") }).click();
       await page.getByLabel(t("nodes.address")).fill("http://203.0.113.7:8000");
-      await shoot(page, `add-node-2-placement-${at}`);
+      await shoot(page, `add-node-3-plan-${at}`);
       const startAt = page.getByRole("button", { name: `${t("nodes.startAt")}: 03:00` });
       await startAt.click();
       await page.getByRole("listbox", { name: t("timePicker.hour") }).waitFor();
-      await shoot(page, `add-node-2-start-time-${at}`);
+      await shoot(page, `add-node-3-start-time-${at}`);
       // A second tap on the trigger lands on the picker's backdrop and closes it.
       await startAt.click({ force: true });
       await page.getByRole("listbox", { name: t("timePicker.hour") }).waitFor({ state: "detached" });
       await page.getByLabel(t("nodes.address")).fill("https://backup.tower.example.org");
-      await page.getByRole("button", { name: t("nodes.next") }).click();
-      await shoot(page, `add-node-3-compose-${at}`);
-      await expect(page.getByTestId("node-adoption")).toContainText(t("nodes.placed").replace("{target}", "https://backup.tower.example.org"), { timeout: 15_000 });
-      await page.getByTestId("node-adoption").scrollIntoViewIfNeeded();
-      await shoot(page, `add-node-3-online-${at}`);
+      await page.getByRole("button", { name: t("common.done") }).click();
+      await page.getByRole("dialog", { name: t("instances.add"), exact: true }).waitFor({ state: "detached" });
+      await card(page, JOINER.server.id).scrollIntoViewIfNeeded();
+      await shoot(page, `add-node-done-${at}`);
 
       await page.goto("/dashboard");
       const nodes = page.getByTestId("overview-nodes");
@@ -551,9 +614,8 @@ test("pictures of where a node's backups go", async ({ browser }, testInfo) => {
       await page.getByLabel(de("nodes.address")).waitFor();
       await shoot(page, `edit-placement-${at}`);
       await page.keyboard.press("Escape");
-      await page.getByRole("button", { name: de("nodes.add") }).first().click();
-      await page.getByRole("dialog", { name: de("nodes.add") }).getByRole("textbox", { name: de("nodes.step.name") }).fill("vps-helsinki");
-      await page.getByRole("button", { name: de("nodes.next") }).click();
+      await startAdd(page, "nodes.kindServerBombVault", de);
+      await joinNew(page, de);
       await page.getByLabel(de("nodes.address")).waitFor();
       await shoot(page, `add-node-placement-${at}`);
       await page.context().close();

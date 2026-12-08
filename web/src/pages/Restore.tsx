@@ -65,6 +65,7 @@ import { useOpenAnomalies } from "../lib/useAnomalies";
 import { useOwnLogin } from "../lib/useOwnLogin";
 import { leaveLayers } from "../lib/useBackCloses";
 import { useEntry } from "../lib/useEntry";
+import { useDesktopApp } from "../lib/usePlatform";
 import { useTimeline } from "../lib/useTimeline";
 import { Card, hueCounter } from "./settings/shared";
 
@@ -359,6 +360,130 @@ function Way({
 }
 
 export function Restore() {
+  return useDesktopApp() ? <DesktopRestore /> : <ServerRestore />;
+}
+
+/**
+ * DesktopRestore is the Restore page of the desktop app: a file found by its
+ * name, or one of the computer's backups at a point in time the restore
+ * window offers. The emergency waits behind one link, for a computer that was
+ * lost or set up anew.
+ */
+function DesktopRestore() {
+  const { t, lang } = useT();
+  const [params, setParams] = useSearchParams();
+  const progress = useProgress();
+  const emergency = parseEmergencyStep(params.get("emergency"));
+  const navigate = useNavigate();
+  const [items, setItems] = useState<BackupItem[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [opened, setOpened] = useState<{ item: BackupItem; ask: RestoreAsk } | null>(null);
+  const [oldFolder, setOldFolder] = useState(false);
+  const [hostMountRoot, setHostMountRoot] = useState("");
+
+  useEffect(() => {
+    getSettings()
+      .then((res) => {
+        if (res.ok && res.hostMountRoot !== undefined) setHostMountRoot(res.hostMountRoot);
+      })
+      .catch(() => undefined);
+  }, []);
+
+  const load = useCallback(() => {
+    listItems()
+      .then((res) => {
+        if (res.ok) setItems(res.items);
+        setFailed(!res.ok);
+      })
+      .catch(() => setFailed(true));
+  }, []);
+  useEffect(load, [load]);
+
+  const busy = anyActive(progress).active;
+  const wasBusy = useRef(false);
+  useEffect(() => {
+    if (wasBusy.current && !busy) load();
+    wasBusy.current = busy;
+  }, [busy, load]);
+
+  const restorable = useMemo(
+    () =>
+      entriesOf(listedItems(items ?? []))
+        .filter(hasBackups)
+        .sort((a, b) => entryName(a, t).localeCompare(entryName(b, t), lang)),
+    [items, t, lang]
+  );
+  const running = Object.entries(progress).filter(([, state]) => state.active && !state.finished && state.phase === "restore");
+  const runningName = (key: string) => {
+    const item = (items ?? []).find((i) => itemProgressKey(i) === key);
+    return item ? entryName(item, t) : key.slice(key.indexOf(":") + 1);
+  };
+  const nextHue = hueCounter();
+
+  return (
+    <div className={PAGE_SHELL_RESPONSIVE}>
+      <PageTitle>{t("nav.restore")}</PageTitle>
+
+      {emergency && (
+        <EmergencyWindow
+          start={emergency}
+          way={parseEmergencyWay(params.get("way"))}
+          onClose={() => leaveLayers(() => setParams({}, { replace: true }))}
+          onPairing={() => navigate("/settings/pairing?for=emergency", { replace: true })}
+          onOldFolder={() => leaveLayers(() => {
+            setParams({}, { replace: true });
+            setOldFolder(true);
+          })}
+        />
+      )}
+      {oldFolder && <OldFolderWindow hostMountRoot={hostMountRoot} onClose={() => setOldFolder(false)} />}
+      {opened && <FoundRestore item={opened.item} ask={opened.ask} onClose={() => setOpened(null)} />}
+      <NotStartedNotice />
+
+      {failed ? (
+        <div className="flex flex-col items-start gap-2">
+          <p className="text-sm text-statusWarn">{t("backups.loadFailed")}</p>
+          <Button label={t("anomaly.retry")} labelKey="anomaly.retry" onClick={load} />
+        </div>
+      ) : !items ? (
+        <p className="text-sm text-stone-textSub">{t("dashboard.checking")}</p>
+      ) : restorable.length === 0 ? (
+        <EmptyState glyph={<IconTabRecovery />} title={t("desktop.restoreEmpty")} />
+      ) : (
+        <>
+          {running.length > 0 && <RunningCard running={running} nameOf={runningName} hueIndex={nextHue()} />}
+          <FileSearch items={items} hueIndex={nextHue()} onOpen={(item, ask) => setOpened({ item, ask })} />
+          <Card title={t("desktop.restoreList")} hueIndex={nextHue()}>
+            <div data-testid="restore-backups">
+              <Rows>
+                {restorable.map((item) => (
+                  <Way
+                    key={itemId(item)}
+                    glyph={<KindGlyph kind={item.kind} />}
+                    name={entryName(item, t)}
+                    sub={t("restorePage.newest").replace("{when}", () => formatRecent(item.lastBackup, lang))}
+                    onOpen={() => setOpened({ item, ask: {} })}
+                  />
+                ))}
+              </Rows>
+            </div>
+          </Card>
+        </>
+      )}
+
+      <button
+        type="button"
+        data-emergency-link
+        onClick={() => setParams({ emergency: "access" }, { replace: true })}
+        className="self-start rounded-control text-start text-sm text-stone-textSub underline decoration-stone-border underline-offset-4 transition-colors hover:text-stone-text hover:decoration-current"
+      >
+        {t("desktop.emergencyLink")}
+      </button>
+    </div>
+  );
+}
+
+function ServerRestore() {
   const { t, lang } = useT();
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();

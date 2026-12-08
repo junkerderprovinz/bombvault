@@ -1,8 +1,12 @@
 import type { CSSProperties, ReactNode } from "react";
 
+import { Badge } from "../../components/Badge";
+import type { DomainStatus } from "../../lib/api";
 import { hueVars } from "../../lib/appearance";
 import { withinBase } from "../../lib/base";
 import { useT, type TranslationKey } from "../../lib/i18n";
+import { relativeTime } from "../../lib/reltime";
+import { protectionFigures } from "./instancesModel";
 
 /** The box every card's mark fills, the logo or a glyph, so the marks of a
  *  grid stand the same size. */
@@ -40,20 +44,20 @@ export function GlyphMark({ children }: { children: ReactNode }) {
 
 export function Figure({ value, label }: { value: ReactNode; label: string }) {
   return (
-    <div className="flex flex-col">
-      <b className="glim-num text-sm font-semibold text-stone-text">{value}</b>
-      <span className="text-dense uppercase tracking-[.14em] text-stone-textMuted">{label}</span>
+    <div className="flex min-w-0 flex-col">
+      <b className="glim-num min-w-0 text-sm font-semibold text-stone-text">{value}</b>
+      <span className="text-dense uppercase tracking-[.14em] text-stone-textMuted wrap-break-word">{label}</span>
     </div>
   );
 }
 
 /** What each kind of card says it is, in the caption under its name. */
 const CARD_KIND = {
-  self: "instances.thisInstance",
-  member: "instances.kindMember",
-  phone: "fleet.kindAndroid",
+  self: "nodes.kindServer",
+  member: "nodes.kindServer",
+  phone: "instances.kindApp",
   zfs: "instances.kindZfs",
-  node: "nodes.kind",
+  node: "nodes.kindServer",
   app: "instances.kindApp",
 } as const satisfies Record<string, TranslationKey>;
 
@@ -70,6 +74,7 @@ export function InstanceCard({
   name,
   kind,
   caption,
+  os,
   mark,
   badges,
   facts,
@@ -85,6 +90,8 @@ export function InstanceCard({
   kind: CardKind;
   /** What another app says it is, in place of the kind's own word. */
   caption?: string;
+  /** The system it runs on, such as Unraid 7.2 or Windows 11, after its kind. */
+  os?: string;
   mark?: ReactNode;
   badges?: ReactNode;
   facts?: ReactNode;
@@ -104,11 +111,14 @@ export function InstanceCard({
       data-instance={cardKey}
       data-net={cardKey}
       style={{ ...hueVars(index), "--row-i": String(index) } as CSSProperties}
-      className={`relative flex h-full flex-col overflow-hidden glim-card glim-hue glim-stagger-row glim-net-entry${
+      className={`@container/card relative flex h-full flex-col overflow-hidden glim-card glim-hue glim-stagger-row glim-net-entry${
         hot ? " glim-net-entry-hot" : ""
       }`}
     >
-      <div className="flex items-start">
+      {/* On a narrow card the text column gives up its box, so the figures
+          and the actions span the card under the mark rather than squeeze
+          beside it. */}
+      <div className="flex items-start @max-[36rem]/card:flex-wrap">
         {/* Level with the name rather than centred, so the mark stands in one
             place on every card whatever the card holds. Its padding below
             matches the text's, so a card without figures keeps the same room
@@ -116,26 +126,58 @@ export function InstanceCard({
         <div data-new="instances-card-logo" className="flex shrink-0 ps-4 py-5 md:py-7">
           {mark ?? <InstanceMark />}
         </div>
-        <div data-instance-text className="flex min-w-0 flex-1 flex-col gap-4 p-5 md:p-7">
-          <div className="flex flex-col gap-1">
-            {/* The name is never cut short: the badges move under it when the
-                two do not fit one line. */}
+        <div data-instance-text className="@container/text flex min-w-0 flex-1 flex-col gap-4 p-5 md:p-7 @max-[36rem]/card:contents">
+          <div className="flex flex-col gap-1 @max-[36rem]/card:min-w-0 @max-[36rem]/card:flex-1 @max-[36rem]/card:px-5 @max-[36rem]/card:pt-5 @max-[36rem]/card:pb-4 md:@max-[36rem]/card:px-7 md:@max-[36rem]/card:pt-7">
+            {/* The status stays in the top corner and moves under the name
+                whole when both do not fit. The name is never cut short. */}
             <div data-new="instances-full-names" className="flex flex-wrap items-start gap-x-2.5 gap-y-1.5">
-              <span className="min-w-0 max-w-full font-semibold text-stone-text wrap-anywhere">{name}</span>
-              {badges && <span className="ms-auto flex flex-wrap items-center gap-2">{badges}</span>}
+              <span className="min-w-0 flex-auto font-semibold text-stone-text wrap-anywhere">{name}</span>
+              {badges && (
+                <span className="flex max-w-full shrink-0 flex-wrap items-center justify-end gap-1.5 whitespace-nowrap">{badges}</span>
+              )}
             </div>
+            {/* The system moves to a line of its own whole rather than break. */}
             <span data-card-kind={kind} className="text-dense uppercase tracking-[.14em] text-stone-textMuted">
               {caption || t(CARD_KIND[kind])}
+              {os && (
+                <>
+                  <Dot />
+                  <span data-instance-os className="whitespace-nowrap">
+                    <bdi>{os}</bdi>
+                  </span>
+                </>
+              )}
             </span>
             {facts && <p className="text-xs text-stone-textMuted wrap-anywhere">{facts}</p>}
           </div>
-          {figures && <div className="flex flex-wrap items-baseline gap-x-7 gap-y-3 empty:hidden">{figures}</div>}
-          {footBeside && foot("")}
+          {/* One grid on every card, so the figures of cards side by side
+              stand in the same columns. Under the mark a column is never
+              narrower than the longest word of a label. */}
+          {figures && (
+            <div className="grid grid-cols-2 items-start gap-x-6 gap-y-3 empty:hidden @min-[26rem]/text:grid-cols-[repeat(3,minmax(0,12rem))] @max-[36rem]/card:basis-full @max-[36rem]/card:grid-cols-[repeat(auto-fit,minmax(8.5rem,1fr))] @max-[36rem]/card:px-4 @max-[36rem]/card:pb-5 md:@max-[36rem]/card:px-5 md:@max-[36rem]/card:pb-7">
+              {figures}
+            </div>
+          )}
+          {footBeside && foot("@max-[36rem]/card:basis-full @max-[36rem]/card:px-4 @max-[36rem]/card:pb-4 md:@max-[36rem]/card:px-5 md:@max-[36rem]/card:pb-5")}
         </div>
       </div>
       {children && <div className="@container flex flex-col gap-4 px-4 pb-4 md:px-5">{children}</div>}
       {!footBeside && foot("mt-auto px-4 pb-4 md:px-5 md:pb-5")}
     </div>
+  );
+}
+
+/** ProtectionFigures are an instance's sections protected, its anomalies and
+ *  its newest backup, the figures under a card's name. */
+export function ProtectionFigures({ domains, anomalies }: { domains: DomainStatus[]; anomalies?: number }) {
+  const { t } = useT();
+  const { protectedCount, total, lastBackup } = protectionFigures(domains);
+  return (
+    <>
+      {total > 0 && <Figure value={`${protectedCount} / ${total}`} label={t("fleet.protection.green")} />}
+      {anomalies !== undefined && <Figure value={anomalies} label={t("nav.anomalies")} />}
+      {lastBackup > 0 && <Figure value={relativeTime(t, lastBackup)} label={t("containers.lastBackup")} />}
+    </>
   );
 }
 
@@ -146,10 +188,31 @@ export function Facts({ items }: { items: ReactNode[] }) {
     <>
       {shown.map((fact, i) => (
         <span key={i}>
-          {i > 0 && " · "}
+          {i > 0 && <Dot />}
           {fact}
         </span>
       ))}
     </>
+  );
+}
+
+/** Dot separates two parts of a line and stays at the end of the first
+ *  when the line wraps, so no line starts with it. */
+function Dot() {
+  return (
+    <>
+      <span className="whitespace-nowrap"> ·</span>{" "}
+    </>
+  );
+}
+
+/** ThisInstanceBadge marks the card of the instance the page belongs to,
+ *  where the other cards say whether they are connected. */
+export function ThisInstanceBadge() {
+  const { t } = useT();
+  return (
+    <Badge tone="neutral" size="large">
+      {t("instances.thisInstance")}
+    </Badge>
   );
 }

@@ -43,6 +43,7 @@ import {
   showPhrase,
   type FortressState,
   type GroupState,
+  type NodeKind,
 } from "../../../lib/api";
 import { withinBase } from "../../../lib/base";
 import { useT } from "../../../lib/i18n";
@@ -129,9 +130,8 @@ export function FortressBlock({
   // no other way to learn its address.
   const phraseQr = group.relay.mode === "own" ? (words: string[]) => `${words.join(" ")}\n${group.relay.url}` : undefined;
 
-  // Both want a fresh sign-in. An older one brings up the password question, and the request goes again.
   const onShowPhrase = async (): Promise<PhraseAnswer> => {
-    const r = await (view.phrase ? showFortressPhrase() : showPhrase()).catch(() => ({ ok: false as const, error: text.failed }));
+    const r = await revealPhrase(view.phrase).catch(() => ({ ok: false as const, error: text.failed }));
     if (r.ok && r.phrase) return { words: r.phrase.split(" ") };
     return { error: r.error ?? text.failed };
   };
@@ -168,6 +168,14 @@ export function FortressBlock({
       </FortressPairing>
     </div>
   );
+}
+
+/** revealPhrase asks for the phrase again: the fortress's while this
+ *  instance keeps it, the group's otherwise. Both want a fresh sign-in, and
+ *  an older one brings up the password question before the request goes
+ *  again. forKind names the kind of instance it is shown to add. */
+export function revealPhrase(fortress: boolean, forKind?: NodeKind) {
+  return fortress ? showFortressPhrase(forKind) : showPhrase(forKind);
 }
 
 /** RemovedHere says another app took this instance out of the fortress,

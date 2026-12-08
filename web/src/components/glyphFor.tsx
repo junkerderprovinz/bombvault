@@ -166,7 +166,8 @@ const RULES: Rule[] = [
   [/export/i, () => <IconExport />],
   [/download|pullNow|pullFrom/i, () => <IconDownload />],
   [/upload|send|offer|push|proposeButton/i, () => <IconUpload />],
-  [/copy/i, () => <IconCopy />],
+  // Pasting takes from the same clipboard copying fills.
+  [/copy|paste/i, () => <IconCopy />],
 
   // Signing in and two-factor sit above the credentials rule (the key marks a
   // secret, signing in is a door) and above the power rule, which is for

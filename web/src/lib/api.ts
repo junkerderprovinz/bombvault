@@ -975,7 +975,7 @@ async function fetchKeyJSON<T>(path: string, options?: RequestInit): Promise<T> 
 // API functions
 // ---------------------------------------------------------------------------
 
-export function getHealth(): Promise<{ ok: boolean; version?: string }> {
+export function getHealth(): Promise<{ ok: boolean; version?: string; os?: string }> {
   return fetchJSON("/api/health");
 }
 
@@ -5201,11 +5201,12 @@ export function restoreFileSetFiles(
   paths: string[],
   targetPath: string,
   confirm: boolean,
-  source?: string
+  source?: string,
+  opts?: RestoreOptions
 ): Promise<OkEnvelope & { started?: boolean; target?: string }> {
   return fetchKeyJSON(`/api/files/sets/${encodeURIComponent(id)}/restore-files${srcParam(source)}`, {
     method: "POST",
-    body: JSON.stringify({ snapshotId, paths, targetPath, confirm }),
+    body: JSON.stringify({ snapshotId, paths, targetPath, confirm, ...opts }),
   });
 }
 
@@ -6774,20 +6775,31 @@ export interface NodeView {
    *  locations, and their names. */
   copyOnward?: boolean;
   copiesTo?: string[];
+  /** "computer" for a desktop or laptop that runs the node as a service, which
+   *  backs up folders only. Absent on a server. */
+  kind?: NodeKind;
+  /** The system the node runs on as it names itself, such as "Debian 12"
+   *  or "Windows 11". */
+  os?: string;
+  /** Why a computer holds back a backup that is due, absent while nothing
+   *  stops it. */
+  waiting?: NodeWaiting;
+  /** False for an instance that joined with the phrase and still plans its
+   *  own backups. This instance plans it once someone here allows it. */
+  planned?: boolean;
 }
+
+export type NodeKind = "server" | "computer";
+
+/** What keeps a computer from starting a backup: it runs on battery, it is on
+ *  a metered network, the person at it paused backups, or the place its
+ *  backups go cannot be reached from the network it is on. */
+export type NodeWaiting = "battery" | "metered" | "paused" | "unreachable";
 
 export type NodePlaceKind = "receiver" | "location" | "node";
 
 /** The sections of a node, each with its own schedule. */
 export type NodeSection = "containers" | "files";
-
-/** The values of a node's compose file. Only home can make them again. */
-export interface NodeCompose {
-  MODE: string;
-  APP_KEY: string;
-  NODE_HOME: string;
-  NODE_NAME: string;
-}
 
 /** Whether the node reached the repository of one section where it was sent. */
 export interface NodeReach {
@@ -6805,14 +6817,10 @@ export function listNodes(): Promise<OkEnvelope & { nodes?: NodeView[] }> {
   return fetchJSON("/api/nodes");
 }
 
-/** Makes a node's APP_KEY, which comes back with the compose values this once. */
-export function addNode(name: string): Promise<OkEnvelope & { code?: SecretsRefusal; node?: NodeView; compose?: NodeCompose }> {
-  return fetchKeyJSON("/api/nodes", { method: "POST", body: JSON.stringify({ name }) });
-}
-
-/** The compose values of a node again, to set it up on another server. */
-export function nodeCompose(id: string): Promise<OkEnvelope & { code?: SecretsRefusal; compose?: NodeCompose }> {
-  return fetchKeyJSON(`/api/nodes/${encodeURIComponent(id)}/compose`, { method: "POST" });
+/** Lets this instance plan the backups of an instance that joined with the
+ *  phrase, or hands them back to the instance itself. */
+export function setNodePlanned(id: string, planned: boolean): Promise<OkEnvelope> {
+  return fetchJSON(`/api/nodes/${encodeURIComponent(id)}/planned`, { method: "PUT", body: JSON.stringify({ planned }) });
 }
 
 /** Lets a node go. told is false while it is away; it hears once it is back. */
@@ -7084,6 +7092,8 @@ export interface GroupMember {
   address: string;
   /** "android" for the app; absent for an instance. */
   kind?: string;
+  /** The system it runs on as it names itself, such as "Unraid 7.2". */
+  os?: string;
 }
 
 /** A device that asked to join the group, or an instance this one waits
@@ -7172,6 +7182,9 @@ export interface GroupState extends OkEnvelope {
   behind?: LeftBehindMember[];
   /** This instance's key as another one shows it while it waits there. */
   fingerprint?: string;
+  /** The member that plans this instance's backups, absent while it plans
+   *  its own. */
+  plannedBy?: string;
   /** The devices that hold the phrase but still run an older version, which
    *  no member reaches until they are updated. */
   older?: string[];
@@ -7211,14 +7224,27 @@ export function createPhrase(): Promise<OkEnvelope & { phrase?: string; group?: 
   return fetchJSON("/api/group/phrase", { method: "POST" });
 }
 
-/** POST /api/group/phrase/show - the phrase again, after a fresh sign-in. */
-export function showPhrase(): Promise<OkEnvelope & { phrase?: string }> {
-  return fetchJSON("/api/group/phrase/show", { method: "POST", body: "{}" });
+/** POST /api/group/phrase/show - the phrase again, after a fresh sign-in.
+ *  forKind names the kind of instance it is shown to add, for the log. */
+export function showPhrase(forKind?: NodeKind): Promise<OkEnvelope & { phrase?: string }> {
+  return fetchJSON("/api/group/phrase/show", { method: "POST", body: JSON.stringify(forKind ? { for: forKind } : {}) });
 }
 
 /** POST /api/group/join - join the group a phrase belongs to. */
 export function joinGroup(phrase: string): Promise<GroupState & PhraseRefusal> {
   return fetchJSON("/api/group/join", { method: "POST", body: JSON.stringify({ phrase }) });
+}
+
+/** GET /api/desktop/start - whether the desktop app's first start is behind
+ *  this computer. */
+export function getDesktopStart(): Promise<OkEnvelope & { done: boolean }> {
+  return fetchJSON("/api/desktop/start");
+}
+
+/** POST /api/desktop/start - puts the first start behind this computer, set
+ *  up or skipped. */
+export function finishDesktopStart(): Promise<OkEnvelope> {
+  return fetchJSON("/api/desktop/start", { method: "POST", body: "{}" });
 }
 
 /** DELETE /api/group - leave the group. */
@@ -7314,8 +7340,8 @@ export function joinFortress(phrase: string): Promise<FortressState & PhraseRefu
 }
 
 /** POST /api/fortress/phrase/show - the phrase again, after a fresh sign-in. */
-export function showFortressPhrase(): Promise<OkEnvelope & { phrase?: string }> {
-  return fetchJSON("/api/fortress/phrase/show", { method: "POST", body: "{}" });
+export function showFortressPhrase(forKind?: NodeKind): Promise<OkEnvelope & { phrase?: string }> {
+  return fetchJSON("/api/fortress/phrase/show", { method: "POST", body: JSON.stringify(forKind ? { for: forKind } : {}) });
 }
 
 /** POST /api/fortress/phrase - a new phrase, after a fresh sign-in, and the
@@ -7745,6 +7771,8 @@ export interface FleetPeer {
   /** The name/version the peer reported about itself on the last successful poll. */
   lastPollInstanceName: string;
   lastPollVersion: string;
+  /** The system the peer runs on, such as "Unraid 7.2", from the same poll. */
+  lastPollOs?: string;
   /** The peer's cached protection scorecard from the last successful poll,
    *  the same shape as StatusResponse.domains. */
   lastPollDomains: DomainStatus[];

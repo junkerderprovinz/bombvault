@@ -107,7 +107,7 @@ describe("the tiles of a card", () => {
     ]);
   });
 
-  it("stand three in a row, and two by two once the key keeper makes four", () => {
+  it("stand in the same four columns whether three roles show or four", () => {
     const grid = () => document.querySelector("[data-role]")!.parentElement!;
     const { unmount } = render(
       <I18nProvider>
@@ -115,7 +115,7 @@ describe("the tiles of a card", () => {
       </I18nProvider>,
     );
     expect(tile("keeper").textContent).toBe(en["instances.role.keeper"] + en["instances.role.on"]);
-    expect(grid().className).toContain("grid-cols-3");
+    expect(grid().className).toContain("@min-[40rem]:grid-cols-4");
     unmount();
     render(
       <I18nProvider>
@@ -123,7 +123,7 @@ describe("the tiles of a card", () => {
       </I18nProvider>,
     );
     expect([...grid().children].map((el) => el.getAttribute("data-role"))).toEqual(["receiver", "fetcher", "zfs", "keeper"]);
-    expect(grid().className).toContain("grid-cols-2");
+    expect(grid().className).toContain("@min-[40rem]:grid-cols-4");
     expect(grid().className).not.toContain("grid-cols-3");
   });
 

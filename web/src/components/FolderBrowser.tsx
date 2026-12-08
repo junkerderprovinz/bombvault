@@ -12,6 +12,7 @@ import { IconFolder } from "./Sidebar";
 import { IconApply, IconBack } from "./glyphs";
 import { useToast } from "../lib/toast";
 import { usePortalHue } from "../lib/portalHue";
+import { hostPath } from "../lib/hostPath";
 
 export interface FolderBrowserProps {
   label: string;
@@ -148,14 +149,14 @@ export function FolderBrowser({ label, value, hostMountRoot, onChange, placehold
   const trimmed = value.trim();
   const resolved =
     trimmed && !trimmed.startsWith("/") && !trimmed.includes("..")
-      ? `${hostMountRoot}/${trimmed}`
+      ? hostPath(hostMountRoot, trimmed)
       : "";
 
   // Rendered by both branches below, as a dialog or in place.
   const panel = (
     <>
       <span dir="ltr" className="text-xs font-mono text-stone-textSub min-w-0 truncate text-start">
-        {hostMountRoot}/{browsePath || ""}
+        {hostPath(hostMountRoot, browsePath || "")}
       </span>
 
       {browseError && (

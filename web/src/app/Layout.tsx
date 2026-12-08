@@ -1,11 +1,15 @@
-import { Outlet, useLocation } from "react-router-dom";
+import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { Sidebar } from "../components/Sidebar";
 import { BottomNav } from "../components/mobile/BottomNav";
 import { useEffect, useRef, useState, useCallback } from "react";
-import { getSettings, getAuth, getHealth, type Settings } from "../lib/api";
+import { getSettings, getAuth, getHealth, getDesktopStart, type Settings } from "../lib/api";
 import { useIsDesktop } from "../lib/useMediaQuery";
+import { serverOnly, useDesktopApp } from "../lib/usePlatform";
 import { SignInReauthWindow } from "@glimstone/react/SignInReauthWindow";
 import { LoginPage } from "../pages/Login";
+import { FirstStart } from "../pages/FirstStart";
+import { AppWindowBar } from "../components/AppWindowBar";
+import { drawsOwnFrame } from "../lib/desktopWindow";
 import { useT } from "../lib/i18n";
 import { reauthClient } from "../lib/signInKit";
 import { reauthText } from "../lib/signInWords";
@@ -46,6 +50,7 @@ export function Layout() {
   // The running release tag, for the release notes in the What's new window.
   const [release, setRelease] = useState<string | null>(null);
   const location = useLocation();
+  const desktopApp = useDesktopApp();
   // The page wrapper remounts per section, so moving between Settings pages
   // keeps the page and its loaded settings.
   const section = location.pathname.split("/")[1];
@@ -258,6 +263,22 @@ export function Layout() {
     };
   }, [authGate]);
 
+  // The desktop app's first start stands before the app as the sign-in does,
+  // until it is set up or skipped. Without an answer the app opens.
+  const [started, setStarted] = useState<boolean | null>(null);
+  useEffect(() => {
+    if (!desktopApp || authGate !== "pass") return;
+    let alive = true;
+    getDesktopStart().then(
+      (res) => alive && setStarted(res.done),
+      () => alive && setStarted(true),
+    );
+    return () => {
+      alive = false;
+    };
+  }, [desktopApp, authGate]);
+  const startDone = useCallback(() => setStarted(true), []);
+
   // Render nothing until the auth probe answers, so app content never flashes.
   if (authGate === "loading") {
     return null;
@@ -270,9 +291,21 @@ export function Layout() {
     return <LoginPage onLogin={checkAuth} />;
   }
 
+  // The desktop app's window has no native frame, so the page draws its title
+  // bar on every screen, the first start included.
+  const windowBar = desktopApp && drawsOwnFrame() ? <AppWindowBar /> : null;
+  if (desktopApp && started === null) return windowBar;
+  if (desktopApp && !started)
+    return (
+      <>
+        {windowBar}
+        <FirstStart onDone={startDone} />
+      </>
+    );
+
   const page = (
     <InstanceNameContext.Provider value={settings?.instanceName ?? ""}>
-      <Outlet />
+      {desktopApp && serverOnly(location.pathname) ? <Navigate to="/backups" replace /> : <Outlet />}
     </InstanceNameContext.Provider>
   );
 
@@ -356,7 +389,7 @@ export function Layout() {
       <AttentionProvider settings={settings}>
         <div
           ref={shellRef}
-          className={`flex h-dvh overflow-hidden bg-stone-ground ${
+          className={`flex h-dvh overflow-hidden glim-shell bg-stone-ground ${
             isDesktop
               ? "gap-4 p-4 pl-[max(1rem,var(--safe-area-left))] pr-[max(1rem,var(--safe-area-right))]"
               : "flex-col"
@@ -369,7 +402,7 @@ export function Layout() {
               to both shells. */}
           {isDesktop ? (
             <>
-              <Sidebar settings={settings} authEnabled={authEnabled && !relayed} />
+              <Sidebar settings={settings} authEnabled={authEnabled && !relayed} desktop={desktopApp} />
               {scroller}
             </>
           ) : (
@@ -383,6 +416,7 @@ export function Layout() {
               />
             </>
           )}
+          {windowBar}
           <WhatsNewDots />
           <WhatsNewHost version={release} />
           <ReauthWindow />

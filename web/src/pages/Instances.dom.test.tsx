@@ -368,7 +368,7 @@ describe("the instances grid", () => {
     }
   });
 
-  it("shows a long name in full, with the kind of instance on a line of its own", async () => {
+  it("shows a long name in full with the status whole beside or under it, and the kind of instance on a line of its own", async () => {
     const long = "the-backup-server-in-the-cellar-behind-the-old-boiler";
     members = [M1, groupMember({ id: "m3", name: long, kind: "android", address: "", direct: false, relay: true })];
     await renderPage();
@@ -377,9 +377,13 @@ describe("the instances grid", () => {
     expect(name.textContent).toBe(long);
     expect(name.className).not.toContain("truncate");
     expect(name.className).toContain("wrap-anywhere");
+    expect(name.className).toContain("flex-auto");
     expect(names.className).toContain("flex-wrap");
-    expect(names.textContent).not.toContain(en["fleet.kindAndroid"]);
-    expect(card("m3").textContent).toContain(en["fleet.kindAndroid"]);
+    const status = (names.lastElementChild as HTMLElement).className;
+    expect(status).toContain("shrink-0");
+    expect(status).toContain("whitespace-nowrap");
+    expect(names.textContent).not.toContain(en["instances.kindApp"]);
+    expect(card("m3").textContent).toContain(en["instances.kindApp"]);
   });
 
   it("says on every card what it is, in one caption under its name and in one style", async () => {
@@ -394,10 +398,10 @@ describe("the instances grid", () => {
       return [c.getAttribute("data-instance"), captions.map((caption) => caption.textContent).join("|"), captions[0]?.className];
     });
     expect(said.map(([key, text]) => [key, text])).toEqual([
-      ["self", en["instances.thisInstance"]],
-      ["m1", en["instances.kindMember"]],
+      ["self", en["nodes.kindServer"]],
+      ["m1", en["nodes.kindServer"]],
       [`zfs:${server().id}`, en["instances.kindZfs"]],
-      ["m3", en["fleet.kindAndroid"]],
+      ["m3", en["instances.kindApp"]],
       ["app-knightloader", "Container"],
     ]);
     expect(new Set(said.map(([, , style]) => style)).size).toBe(1);
@@ -1002,7 +1006,7 @@ describe("a paired phone", () => {
     await renderPage();
     const phone = card("m3");
     expect(phone.textContent).toContain("Pixel 8");
-    expect(phone.textContent).toContain(en["fleet.kindAndroid"]);
+    expect(phone.textContent).toContain(en["instances.kindApp"]);
     expect(phone.textContent).toContain(en["instances.connected"]);
     expect(phone.querySelector("[data-role]")).toBeNull();
     expect(phone.querySelector("img")?.getAttribute("src")).toBe("/logo.svg");
@@ -1195,16 +1199,22 @@ describe("an empty group", () => {
     expect(screen.getByTestId("where").textContent).toBe("/settings/pairing");
   });
 
-  it("adds a ZFS server beside the nodes while the ZFS section is on", async () => {
+  it("adds a ZFS server through the one Add button while the ZFS section is on", async () => {
     flags.zfsEnabled = true;
     await renderPage();
-    await click(within(screen.getByTestId("page-actions")).getByRole("button", { name: en["zfs.replica.addServer"] }));
+    const actions = within(screen.getByTestId("page-actions"));
+    expect(actions.queryByRole("button", { name: en["zfs.replica.addServer"] })).toBeNull();
+    await click(actions.getByRole("button", { name: en["instances.add"] }));
+    await click(screen.getByRole("radio", { name: new RegExp(en["nodes.kindZfs"]) }));
+    await click(screen.getByRole("button", { name: en["nodes.next"] }));
+    expect(screen.queryByRole("dialog", { name: en["instances.add"] })).toBeNull();
     expect(screen.getByRole("dialog", { name: en["zfs.replica.addServer"] })).not.toBeNull();
   });
 
   it("offers no ZFS server while the ZFS section is off", async () => {
     await renderPage();
-    expect(within(screen.getByTestId("page-actions")).queryByRole("button", { name: en["zfs.replica.addServer"] })).toBeNull();
+    await click(within(screen.getByTestId("page-actions")).getByRole("button", { name: en["instances.add"] }));
+    expect(screen.queryByRole("radio", { name: new RegExp(en["nodes.kindZfs"]) })).toBeNull();
   });
 });
 

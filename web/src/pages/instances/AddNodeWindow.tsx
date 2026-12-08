@@ -1,21 +1,27 @@
-// Adding a node takes three steps: its name, which makes its APP_KEY, where and
-// when its backups are to go, and the compose file that starts it. The window then
-// waits until the node answers, and only then sends it where its backups go,
-// since a node takes that from the home it has adopted.
+// Adding a node takes three steps: whether it is a server or a computer, the
+// twelve words it joins this server with, and whether this server plans its
+// backups and where they go. A ZFS server runs no BombVault, so picking it
+// hands over to the window that reaches one over SSH. The words are the group's phrase, so the new
+// instance brings its own name and key, and the window waits until it has
+// joined before it sends it where its backups go.
 
-import { useEffect, useState } from "react";
-import { addNode, listNodes, placeNode, setNodeSchedule, type NodeCompose, type NodeView } from "../../lib/api";
-import { useT } from "../../lib/i18n";
-import { secretsSentence } from "../../lib/secretsRefusal";
-import { useOwnLogin } from "../../lib/useOwnLogin";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { listNodes, placeNode, setNodePlanned, setNodeSchedule, type NodeKind, type NodeView } from "../../lib/api";
+import { useT, type TranslationKey } from "../../lib/i18n";
+import { useToast } from "../../lib/toast";
+import { isComputer } from "../../lib/useNodes";
 import { BusyRing } from "../../components/BusyRing";
 import { Button } from "../../components/Button";
 import { CheckDraw } from "../../components/CheckDraw";
+import { Choice, Choices } from "../../components/entry/Choice";
+import { IconDesktop, IconServer } from "../../components/glyphs";
+import { IconZFS } from "../../components/navGlyphs";
 import { StepBar } from "../../components/restore/StepBar";
 import { Rows, SettingRow } from "../../components/storage/rows";
-import { ComposeView } from "./NodeCompose";
+import { Toggle } from "../../components/Toggle";
 import { parseCadenceString } from "../../components/CadenceBuilder";
 import { TimePicker } from "../../components/TimePicker";
+import { JoinPhrase } from "./NodePhrase";
 import { InstanceWindow } from "./InstanceWindow";
 import {
   PlacementFields,
@@ -32,106 +38,100 @@ import {
   type PlacementChoice,
 } from "./NodePlacement";
 
-const INPUT = "rounded-control bg-stone-surface2 text-stone-text text-sm px-3 py-1.5 glim-field-focus";
-
-/** How often the window asks whether the node has come online. */
+/** How often the window asks whether the new instance has joined. */
 export const ADOPT_POLL_MS = 3000;
 
-type Placed = { state: "waiting" } | { state: "sending" } | { state: "done"; failures: string[] } | { state: "failed"; error: string };
+type AddKind = NodeKind | "zfs";
 
-export function AddNodeWindow({ onClose, onChanged }: { onClose: () => void; onChanged: () => void }) {
+const KINDS: Record<AddKind, { title: TranslationKey; text: TranslationKey; glyph: ReactNode }> = {
+  computer: { title: "nodes.kindComputer", text: "nodes.kindComputerText", glyph: <IconDesktop /> },
+  server: { title: "nodes.kindServerBombVault", text: "nodes.kindServerText", glyph: <IconServer /> },
+  zfs: { title: "nodes.kindZfs", text: "nodes.kindZfsText", glyph: <IconZFS /> },
+};
+
+/** AddNodeWindow offers a ZFS server as a third kind when onZfs is given. */
+export function AddNodeWindow({ onClose, onChanged, onZfs }: { onClose: () => void; onChanged: () => void; onZfs?: () => void }) {
   const { t } = useT();
-  const ownLogin = useOwnLogin();
+  const { push } = useToast();
   const { sources, reload } = usePlacementSources();
   const [step, setStep] = useState(1);
-  const [name, setName] = useState("");
+  const [picked, setPicked] = useState<AddKind>("server");
+  const kind: NodeKind = picked === "computer" ? "computer" : "server";
+  const computer = kind === "computer";
+  // The instances there were when the window opened, so a new one stands out.
+  const [known, setKnown] = useState<Set<string> | null>(null);
+  const [joined, setJoined] = useState<NodeView | null>(null);
+  const [plan, setPlan] = useState(true);
+  const [choice, setChoice] = useState<PlacementChoice | null>(null);
+  const [startAt, setStartAt] = useState("03:00");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [created, setCreated] = useState<{ node: NodeView; compose: NodeCompose } | null>(null);
-  const [choice, setChoice] = useState<PlacementChoice | null>(null);
-  const [adopted, setAdopted] = useState(false);
-  const [placed, setPlaced] = useState<Placed>({ state: "waiting" });
-  // The node arrives with both sections daily at the time this instance
-  // picked for it, half an hour after its own containers.
-  const [startAt, setStartAt] = useState("");
+  const [failures, setFailures] = useState<string[] | null>(null);
+  // The page hands a new callback on every render, which would restart the
+  // polling before it ever asks.
+  const changedRef = useRef(onChanged);
+  changedRef.current = onChanged;
 
   useEffect(() => {
-    if (sources && !choice) setChoice(firstChoice(sources));
-  }, [sources, choice]);
+    listNodes()
+      .then((res) => setKnown(new Set((res.nodes ?? []).map((n) => n.id))))
+      .catch(() => setKnown(new Set()));
+  }, []);
 
-  // Nothing but the node starting tells the window it is there, so it asks.
-  const nodeId = created?.node.id;
   useEffect(() => {
-    if (step !== 3 || !nodeId || adopted) return;
+    // The sources often arrive before the kind is picked, and a computer
+    // cannot keep its backups itself.
+    if (sources && (!choice || (computer && choice.kind === "node"))) setChoice(firstChoice(sources, undefined, computer));
+  }, [sources, choice, computer]);
+
+  // Nothing but the instance joining tells the window it is there, so it asks.
+  useEffect(() => {
+    if (step !== 2 || joined || !known) return;
     const timer = window.setInterval(() => {
       listNodes()
         .then((res) => {
-          if (res.nodes?.some((n) => n.id === nodeId && n.adoptedAt > 0)) setAdopted(true);
+          const fresh = res.nodes?.find((n) => !known.has(n.id) && n.adoptedAt > 0 && isComputer(n) === computer);
+          if (!fresh) return;
+          setJoined(fresh);
+          const suggested = parseCadenceString(computer ? fresh.filesCadence : fresh.containersCadence).time;
+          if (suggested) setStartAt(suggested);
+          changedRef.current();
         })
         .catch(() => undefined);
     }, ADOPT_POLL_MS);
     return () => window.clearInterval(timer);
-  }, [step, nodeId, adopted]);
+  }, [step, joined, known, computer]);
 
   const placeable = !!sources && !!choice && placementReady(choice, sources);
   const nowhere = !!sources && !sources.receiver && sources.locations.length === 0;
 
-  useEffect(() => {
-    if (!adopted || !nodeId || !choice || !placeable || placed.state !== "waiting") return;
-    setPlaced({ state: "sending" });
-    onChanged();
-    placeNode(nodeId, placementOf(choice))
-      .then(async (res) => {
-        if (!res.ok) return setPlaced({ state: "failed", error: placeError(t, res) });
-        const failures = reachFailures(t, res.reach);
-        const refused = choice.copyOnward ? await saveCopyOnward(nodeId, true, t) : null;
-        setPlaced({ state: "done", failures: refused ? [...failures, refused] : failures });
-      })
-      .catch((err: unknown) => setPlaced({ state: "failed", error: err instanceof Error ? err.message : t("settings.error") }))
-      .finally(onChanged);
-  }, [adopted, nodeId, choice, placeable, placed.state, onChanged, t]);
-
-  async function create() {
-    if (created) {
-      setStep(2);
-      return;
-    }
-    setBusy(true);
-    setError(null);
-    try {
-      const res = await addNode(name.trim());
-      if (res.node && res.compose) {
-        setCreated({ node: res.node, compose: res.compose });
-        setStartAt(parseCadenceString(res.node.containersCadence).time);
-        onChanged();
-        setStep(2);
-        return;
-      }
-      if (ownLogin.handled(res)) return;
-      setError(secretsSentence(t, res.code) ?? res.error ?? t("settings.error"));
-    } catch (err) {
-      setError(err instanceof Error ? err.message : t("settings.error"));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function confirmPlacement() {
-    if (!choice || !sources || !created) return;
+  async function finish() {
+    if (!joined || failures) return onClose();
+    if (!plan) return onClose();
     setBusy(true);
     setError(null);
     try {
       const daily = `daily ${startAt}`;
-      const saved = await setNodeSchedule(created.node.id, { containers: daily, files: daily }).catch((err: unknown) => ({
-        ok: false as const,
-        error: err instanceof Error ? err.message : undefined,
-      }));
-      let refused = saved.ok ? null : (saved.error ?? t("settings.error"));
-      if (!refused && placeable) refused = await saveAddress(choice, sources, t);
-      if (refused) setError(refused);
-      else setStep(3);
+      const said = await setNodePlanned(joined.id, true);
+      if (!said.ok) return setError(said.error ?? t("settings.error"));
+      const saved = await setNodeSchedule(joined.id, computer ? { files: daily } : { containers: daily, files: daily });
+      if (!saved.ok) return setError(saved.error ?? t("settings.error"));
+      if (!placeable || !choice || !sources) return onClose();
+      const refused = await saveAddress(choice, sources, t);
+      if (refused) return setError(refused);
+      const res = await placeNode(joined.id, placementOf(choice));
+      if (!res.ok) return setError(placeError(t, res));
+      const failed = reachFailures(t, res.reach);
+      const copyRefused = choice.copyOnward ? await saveCopyOnward(joined.id, true, t) : null;
+      if (copyRefused) failed.push(copyRefused);
+      if (failed.length > 0) return setFailures(failed);
+      push(placedSentence(t, choice, placementTarget(choice, sources)), "success");
+      onClose();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t("settings.error"));
     } finally {
       setBusy(false);
+      onChanged();
     }
   }
 
@@ -139,119 +139,104 @@ export function AddNodeWindow({ onClose, onChanged }: { onClose: () => void; onC
     setError(null);
     setStep(next);
   };
-  const target = choice && sources && placeable ? placementTarget(choice, sources) : "";
-  const nodeName = created?.node.name ?? name.trim();
+  const name = joined?.name ?? "";
 
   const footer =
     step === 1 ? (
       <>
-        <Button label={t("common.cancel")} labelKey="common.cancel" tone="neutral" onClick={onClose} disabled={busy} />
-        <Button label={t("nodes.next")} labelKey="nodes.next" tone="accent" onClick={() => void create()} busy={busy} disabled={busy || name.trim() === ""} />
+        <Button label={t("common.cancel")} labelKey="common.cancel" tone="neutral" onClick={onClose} />
+        <Button label={t("nodes.next")} labelKey="nodes.next" tone="accent" onClick={() => (picked === "zfs" ? onZfs?.() : go(2))} />
       </>
     ) : step === 2 ? (
       <>
-        <Button label={t("common.back")} labelKey="common.back" tone="neutral" onClick={() => go(1)} disabled={busy} />
-        <Button
-          label={t("nodes.next")}
-          labelKey="nodes.next"
-          tone="accent"
-          onClick={() => void confirmPlacement()}
-          busy={busy}
-          disabled={busy || (!placeable && !nowhere)}
-        />
+        <Button label={t("common.back")} labelKey="common.back" tone="neutral" onClick={() => go(1)} />
+        <Button label={t("nodes.next")} labelKey="nodes.next" tone="accent" onClick={() => go(3)} disabled={!joined} />
       </>
     ) : (
       <>
-        <Button label={t("common.back")} labelKey="common.back" tone="neutral" onClick={() => go(2)} disabled={adopted} />
-        <Button label={t("common.done")} labelKey="common.done" tone="accent" onClick={onClose} />
+        <Button label={t("common.back")} labelKey="common.back" tone="neutral" onClick={() => go(2)} disabled={busy || !!failures} />
+        <Button
+          label={t("common.done")}
+          labelKey="common.done"
+          tone="accent"
+          onClick={() => void finish()}
+          busy={busy}
+          disabled={busy || (plan && !failures && !placeable && !nowhere)}
+        />
       </>
     );
 
   return (
-    <InstanceWindow title={t("nodes.add")} hint={t("nodes.tip")} onClose={onClose} footer={footer}>
+    <InstanceWindow title={t("instances.add")} hint={t("nodes.tip")} onClose={onClose} footer={footer}>
       <StepBar
-        steps={[t("nodes.step.name"), t("nodes.step.placement"), t("nodes.step.compose")]}
+        steps={[t("nodes.step.kind"), t("nodes.step.phrase"), t("nodes.step.plan")]}
         current={step}
-        reach={created ? (step === 3 || placeable || nowhere ? 3 : 2) : 1}
+        reach={joined ? 3 : picked === "zfs" ? 1 : 2}
         label={t("nodes.steps")}
-        onGo={(next) => (next === 3 ? void confirmPlacement() : go(next))}
+        onGo={go}
       />
 
       {step === 1 && (
         <>
-          <p className="text-sm text-stone-textSub">{t("nodes.nameIntro")}</p>
-          <Rows>
-            <SettingRow label={t("nodes.step.name")} hint={t("nodes.nameTip")} htmlFor="bv-node-name">
-              <input
-                id="bv-node-name"
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && name.trim() !== "" && !busy) void create();
-                }}
-                placeholder="vps-falkenstein"
-                maxLength={64}
-                disabled={!!created}
-                spellCheck={false}
-                autoComplete="off"
-                autoFocus
-                className={`${INPUT} w-72 max-w-full`}
+          <p className="text-sm text-stone-textSub">{t("nodes.kindIntro")}</p>
+          <Choices label={t("nodes.step.kind")}>
+            {(onZfs ? (["computer", "server", "zfs"] as const) : (["computer", "server"] as const)).map((k) => (
+              <Choice
+                key={k}
+                on={picked === k}
+                title={t(KINDS[k].title)}
+                text={t(KINDS[k].text)}
+                picture={<span className="grid h-10 w-10 place-items-center [&>svg]:h-7 [&>svg]:w-7">{KINDS[k].glyph}</span>}
+                onPick={() => !joined && setPicked(k)}
               />
-            </SettingRow>
-          </Rows>
+            ))}
+          </Choices>
         </>
       )}
 
-      {step === 2 && sources && choice && <PlacementFields choice={choice} sources={sources} onChange={setChoice} onReload={reload} />}
-      {step === 2 && sources && startAt && (
-        <Rows>
-          <SettingRow label={t("nodes.startAt")} hint={t("nodes.startAtTip")} narrow>
-            <TimePicker value={startAt} onChange={setStartAt} label={t("nodes.startAt")} />
-          </SettingRow>
-        </Rows>
-      )}
-      {step === 2 && !sources && <p className="text-sm text-stone-textMuted">{t("dashboard.checking")}</p>}
-
-      {step === 3 && created && (
+      {step === 2 && (
         <>
-          <ComposeView values={created.compose} />
-          <div role="status" data-testid="node-adoption" className="flex flex-col gap-1.5 rounded-card bg-stone-surface2 p-3">
-            {adopted ? (
+          <JoinPhrase kind={kind} />
+          <div role="status" data-testid="node-join" className="flex flex-col gap-1.5 rounded-card bg-stone-surface2 p-3">
+            {joined ? (
               <span className="inline-flex items-center gap-1.5 text-sm text-statusOk">
                 <CheckDraw />
-                {t("nodes.online").replace("{name}", () => nodeName)}
+                {t("nodes.joined").replace("{name}", () => name)}
               </span>
             ) : (
               <span className="inline-flex items-center gap-2 text-sm text-stone-textSub">
                 <BusyRing />
-                {t("nodes.waitingFor").replace("{name}", () => nodeName)}
+                {t(computer ? "nodes.waitingForComputer" : "nodes.waitingForServer")}
               </span>
             )}
-            {target && placed.state === "waiting" && (
-              <span className="text-xs text-stone-textMuted">{choice && placedSentence(t, choice, target, true)}</span>
-            )}
-            {!target && <span className="text-xs text-stone-textMuted">{t("nodes.placementWaits")}</span>}
-            {placed.state === "sending" && (
-              <span className="inline-flex items-center gap-2 text-xs text-stone-textSub">
-                <BusyRing />
-                {t("nodes.placing")}
-              </span>
-            )}
-            {placed.state === "done" && placed.failures.length === 0 && (
-              <span className="inline-flex items-center gap-1.5 text-xs text-statusOk">
-                <CheckDraw />
-                {choice && placedSentence(t, choice, target)}
-              </span>
-            )}
-            {placed.state === "done" &&
-              placed.failures.map((failure) => (
-                <span key={failure} className="text-xs text-statusWarn wrap-break-word">
-                  {failure}
-                </span>
-              ))}
-            {placed.state === "failed" && <span className="text-xs text-statusFail wrap-break-word">{placed.error}</span>}
           </div>
+        </>
+      )}
+
+      {step === 3 && joined && (
+        <>
+          <Rows>
+            <SettingRow label={t("nodes.planHere")} hint={t(computer ? "nodes.planHereComputerTip" : "nodes.planHereTip").replace("{name}", () => name)}>
+              <Toggle label={t("nodes.planHere")} hideLabel checked={plan} onChange={setPlan} disabled={busy || !!failures} />
+            </SettingRow>
+          </Rows>
+          {plan && sources && choice && (
+            <PlacementFields choice={choice} sources={sources} onChange={setChoice} onReload={reload} computer={computer} />
+          )}
+          {plan && sources && (
+            <Rows>
+              <SettingRow label={t("nodes.startAt")} hint={t(computer ? "nodes.computerStartAtTip" : "nodes.startAtTip")} narrow>
+                <TimePicker value={startAt} onChange={setStartAt} label={t("nodes.startAt")} />
+              </SettingRow>
+            </Rows>
+          )}
+          {plan && !sources && <p className="text-sm text-stone-textMuted">{t("dashboard.checking")}</p>}
+          {!plan && <p className="text-sm text-stone-textSub">{t("nodes.planOffNote").replace("{name}", () => name)}</p>}
+          {failures?.map((failure) => (
+            <p key={failure} role="alert" className="text-sm text-statusWarn wrap-break-word">
+              {failure}
+            </p>
+          ))}
         </>
       )}
 
@@ -260,7 +245,6 @@ export function AddNodeWindow({ onClose, onChanged }: { onClose: () => void; onC
           {error}
         </p>
       )}
-      {ownLogin.dialog}
     </InstanceWindow>
   );
 }

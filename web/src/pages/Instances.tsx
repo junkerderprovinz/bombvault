@@ -14,22 +14,24 @@ import { InfoBubble } from "../components/InfoBubble";
 import { PageAction, PageActions } from "../components/PageActions";
 import { PageTitle } from "../components/PageTitle";
 import { IconEye, IconInfo, IconKey, IconLink } from "../components/glyphs";
-import { IconAdd, IconFleet, IconReceiver, IconZFS } from "../components/navGlyphs";
+import { IconAdd, IconFleet, IconReceiver } from "../components/navGlyphs";
 import { AddReplicaServerDialog } from "../components/zfs/replica/AddReplicaServerDialog";
 import { useReplicaServers } from "../components/zfs/replica/replicaStore";
 import { getSettings } from "../lib/api";
-import type { DomainStatus, RoleSection, SelfRoles, Settings } from "../lib/api";
+import type { RoleSection, SelfRoles, Settings } from "../lib/api";
 import { useT } from "../lib/i18n";
 import { PAGE_SHELL_RESPONSIVE } from "../lib/pageShell";
 import { relativeTime } from "../lib/reltime";
 import { useLoudAnomalies } from "../lib/useAnomalies";
 import { ForgetKeyButton } from "./instances/ForgetKeyButton";
 import { FortressAppsSection } from "./settings/pairing/FortressSection";
-import { Facts, Figure, InstanceCard, InstanceMark } from "./instances/InstanceCard";
+import { Facts, InstanceCard, InstanceMark, ProtectionFigures, ThisInstanceBadge } from "./instances/InstanceCard";
 import { NetPicture, useNetHover } from "./instances/NetPicture";
 import { AddNodeWindow } from "./instances/AddNodeWindow";
 import { KeyDepositWindow } from "./instances/KeyDepositWindow";
 import { NodeCards } from "./instances/NodeCards";
+import { ComputerInstances } from "./instances/ComputerInstances";
+import { useDesktopApp } from "../lib/usePlatform";
 import { PeerDetails } from "./instances/PeerDetails";
 import { ReceiverServerWindow } from "./instances/ReceiverServerWindow";
 import { RemoveInstanceButton } from "./instances/RemoveInstanceButton";
@@ -39,7 +41,7 @@ import { SharedMembershipsCard } from "./instances/SharedMembershipsCard";
 import { SharedRepoCard } from "./instances/SharedRepoCard";
 import { UnplacedCard } from "./instances/UnplacedCard";
 import { ZFSServerCards } from "./instances/ZFSServerCards";
-import { buildInstances, protectionFigures, ROLE_KINDS, unreachableToKeep, type Instance, type Presence, type RoleKind, type RoleState } from "./instances/instancesModel";
+import { buildInstances, ROLE_KINDS, unreachableToKeep, type Instance, type Presence, type RoleKind, type RoleState } from "./instances/instancesModel";
 import { groupNodes } from "./instances/netModel";
 import { useInstances, type InstancesState, type Modules, type Self } from "./instances/useInstances";
 import { useNodes } from "../lib/useNodes";
@@ -47,18 +49,6 @@ import { useSharedRepo } from "./instances/useSharedRepo";
 
 /** The figures under an instance's name. Only this server knows its open
  *  anomalies; a scorecard from another instance does not carry them. */
-function ProtectionFigures({ domains, anomalies }: { domains: DomainStatus[]; anomalies?: number }) {
-  const { t } = useT();
-  const { protectedCount, total, lastBackup } = protectionFigures(domains);
-  return (
-    <>
-      {total > 0 && <Figure value={`${protectedCount} / ${total}`} label={t("fleet.protection.green")} />}
-      {anomalies !== undefined && <Figure value={anomalies} label={t("nav.anomalies")} />}
-      {lastBackup > 0 && <Figure value={relativeTime(t, lastBackup)} label={t("containers.lastBackup")} />}
-    </>
-  );
-}
-
 /** The state of a paired instance. Away is grey rather than red, since a
  *  server that was shut down or a phone with the app closed is no fault, and
  *  so is an instance not heard from yet since this server started. */
@@ -125,9 +115,9 @@ function SelfCard({
       cardKey="self"
       name={self.name}
       kind="self"
-      facts={
-        <Facts items={[self.version]} />
-      }
+      os={self.os}
+      badges={<ThisInstanceBadge />}
+      facts={<Facts items={[self.version]} />}
       figures={<ProtectionFigures domains={self.domains} anomalies={anomalies} />}
       actions={
         <>
@@ -236,6 +226,7 @@ function PeerCard({
       cardKey={instance.key}
       name={name}
       kind={instance.app ? "phone" : "member"}
+      os={peer?.lastPollOs}
       mark={
         instance.app ? (
           <span data-new="instances-phones" className="flex">
@@ -329,6 +320,7 @@ export function Instances() {
   const [addingZfs, setAddingZfs] = useState(false);
   const { hot, handlers } = useNetHover();
   const { nodes: ownNodes, reload: reloadNodes } = useNodes();
+  const desktop = useDesktopApp();
 
   useEffect(() => {
     getSettings()
@@ -409,6 +401,15 @@ export function Instances() {
       />
     );
 
+  if (desktop) {
+    return (
+      <div className={PAGE_SHELL_RESPONSIVE}>
+        <PageTitle>{t("instances.title")}</PageTitle>
+        <ComputerInstances name={settings?.instanceName ?? ""} />
+      </div>
+    );
+  }
+
   return (
     <div className={PAGE_SHELL_RESPONSIVE}>
       <PageTitle>{t("instances.title")}</PageTitle>
@@ -479,7 +480,20 @@ export function Instances() {
         />
       )}
       {depositsOpen && <KeyDepositWindow state={state} onClose={() => setDepositsOpen(false)} />}
-      {addingNode && <AddNodeWindow onClose={() => setAddingNode(false)} onChanged={() => void reloadNodes()} />}
+      {addingNode && (
+        <AddNodeWindow
+          onClose={() => setAddingNode(false)}
+          onChanged={() => void reloadNodes()}
+          onZfs={
+            modules?.zfs
+              ? () => {
+                  setAddingNode(false);
+                  setAddingZfs(true);
+                }
+              : undefined
+          }
+        />
+      )}
       {addingZfs && (
         <AddReplicaServerDialog
           onClose={() => setAddingZfs(false)}
@@ -492,9 +506,8 @@ export function Instances() {
       {modules && !state.loading && (
         <PageActions>
           <span data-new="instances-add-node" data-new-way="add-node" className="flex">
-            <PageAction label={t("nodes.add")} glyph={<IconAdd />} onClick={() => setAddingNode(true)} />
+            <PageAction label={t("instances.add")} glyph={<IconAdd />} onClick={() => setAddingNode(true)} />
           </span>
-          {modules.zfs && <PageAction label={t("zfs.replica.addServer")} glyph={<IconZFS />} onClick={() => setAddingZfs(true)} />}
           <span data-new="instances-pair" className="flex">
             <PageAction primary label={t("pairing.title")} glyph={<IconLink />} onClick={() => navigate("/settings/pairing")} />
           </span>

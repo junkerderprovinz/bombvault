@@ -65,21 +65,24 @@ export function RoleTile({
   const { t } = useT();
   const { label, tip, glyph } = ROLES[role];
   const tooltip = useTipBubble(onToggle ? t(tip) : undefined);
-  const cls = `glim-hue flex min-w-0 items-center gap-2 rounded-control px-2 py-2 text-start md:px-2.5 md:py-[7px] [&>svg]:h-[18px] [&>svg]:w-[18px] ${FILL[state]}`;
+  const line = detail ?? t(ROLE_STATE_KEY[state]);
+  const cls = `glim-hue flex h-full min-w-0 items-center gap-2 rounded-control px-2 py-2 text-start md:px-2.5 md:py-[7px] [&>svg]:h-[18px] [&>svg]:w-[18px] [&>svg]:shrink-0 ${FILL[state]}`;
   const body = (
     <>
       {glyph}
-      <span className="flex min-w-0 flex-col">
+      <span className="flex min-w-0 flex-1 flex-col">
         <span
-          // A name wider than its tile is hyphenated in the page's language,
-          // and split without a hyphen only where no dictionary exists.
-          className={`text-dense font-semibold wrap-anywhere hyphens-auto md:truncate md:text-subline ${
-            state === "off" ? "text-stone-text" : ""
-          }`}
+          // On a phone a name wider than its tile is hyphenated in the page's
+          // language rather than cut short.
+          className={`text-dense font-semibold wrap-anywhere hyphens-auto md:truncate md:text-subline ${state === "off" ? "text-stone-text" : ""}`}
         >
           {t(label)}
         </span>
-        <span className="text-dense leading-[1.3] wrap-anywhere">{detail ?? t(ROLE_STATE_KEY[state])}</span>
+        {/* Room for two lines on every tile, so a longer line keeps the tile
+            as tall as its neighbours on this card and the next. */}
+        <span className="line-clamp-2 min-h-[2.6em] text-dense leading-[1.3] wrap-break-word">
+          {line}
+        </span>
       </span>
     </>
   );
@@ -137,8 +140,9 @@ export function RoleTiles({
         {heading}
         <InfoBubble tip={t("instances.role.diff")} />
       </span>
-      {/* Four tiles stand two by two where the card is too narrow for four names in a row. */}
-      <div className={`grid gap-1.5 md:gap-2 ${shown.length > 3 ? "grid-cols-2 @min-[40rem]:grid-cols-4" : "grid-cols-3"}`}>
+      {/* The same four columns on every card, whether three roles show or
+          four, two by two and then one below where the card is narrow. */}
+      <div className="grid grid-cols-1 gap-1.5 @min-[14rem]:grid-cols-2 @min-[40rem]:grid-cols-4 md:gap-2">
         {shown.map((k) => (
           <RoleTile
             key={k}

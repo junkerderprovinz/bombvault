@@ -49,7 +49,8 @@ export interface NavDestination {
  * removes an entry, so every surface filters the same list and the order
  * between any two entries is the same everywhere.
  */
-export function destinations(settings: Settings | null, pins: NavPins): NavDestination[] {
+export function destinations(settings: Settings | null, pins: NavPins, desktop = false): NavDestination[] {
+  if (desktop) return DESKTOP;
   // Detection is a switch, not a place, so its entry goes when it is off.
   const detection = settings?.anomalyEnabled ?? false;
   return [
@@ -67,16 +68,27 @@ export function destinations(settings: Settings | null, pins: NavPins): NavDesti
   ];
 }
 
-export function sidebarDestinations(settings: Settings | null, pins: NavPins): NavDestination[] {
-  return destinations(settings, pins).filter((d) => d.sidebar);
+/** The desktop app's navigation: what the one computer backs up, bringing it
+ *  back, where the backups go, the instances it belongs to, and settings.
+ *  Each backup carries its own schedule, so there is no page for it. */
+const DESKTOP: NavDestination[] = [
+  { to: "/backups", labelKey: "desktop.navBackup", icon: IconArchive, sidebar: true, footer: false, phone: true, bar: true },
+  { to: "/restore", labelKey: "nav.restore", icon: IconTabRecovery, sidebar: true, footer: false, phone: true, bar: true },
+  { to: "/storage", labelKey: "storage.title", icon: IconTabStorage, sidebar: true, footer: false, phone: true, bar: false },
+  { to: "/instances", labelKey: "instances.title", icon: IconFleet, sidebar: true, footer: false, phone: true, bar: false },
+  { to: "/settings", labelKey: "nav.settings", icon: IconGear, sidebar: true, footer: true, phone: true, bar: true },
+];
+
+export function sidebarDestinations(settings: Settings | null, pins: NavPins, desktop = false): NavDestination[] {
+  return destinations(settings, pins, desktop).filter((d) => d.sidebar);
 }
 
-export function barDestinations(settings: Settings | null, pins: NavPins): NavDestination[] {
-  return destinations(settings, pins).filter((d) => d.phone && d.bar);
+export function barDestinations(settings: Settings | null, pins: NavPins, desktop = false): NavDestination[] {
+  return destinations(settings, pins, desktop).filter((d) => d.phone && d.bar);
 }
 
-export function moreDestinations(settings: Settings | null, pins: NavPins): NavDestination[] {
-  return destinations(settings, pins).filter((d) => d.phone && !d.bar);
+export function moreDestinations(settings: Settings | null, pins: NavPins, desktop = false): NavDestination[] {
+  return destinations(settings, pins, desktop).filter((d) => d.phone && !d.bar);
 }
 
 /** onDestination reports whether a path is the destination or a page below it,

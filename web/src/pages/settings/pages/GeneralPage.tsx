@@ -1,4 +1,5 @@
 import { useT } from "../../../lib/i18n";
+import { DESKTOP } from "../../../lib/usePlatform";
 import { tLtr } from "../../../lib/ltrFragments";
 import { Card, ToggleRow, hueCounter } from "../shared";
 import { useSettings } from "../settingsStore";
@@ -16,6 +17,8 @@ export function GeneralPage() {
   } = useSettings();
 
   const nextHue = hueCounter();
+  // The desktop app backs up the folders of one computer and its own settings.
+  const server = platformKind !== DESKTOP;
 
   return (
     <>
@@ -23,26 +26,30 @@ export function GeneralPage() {
         {/* Each row saves on click through toggleDomainEnabled. `disabled`
             covers the row's own request in flight, so a second click cannot
             race the first. */}
-        <ToggleRow
-          label={t("settings.containersEnabled")}
-          hint={t("settings.containersEnabledHint")}
-          checked={settings.containersEnabled}
-          onChange={(v) => void toggleDomainEnabled("containersEnabled", v)}
-          disabled={domainToggleBusy.containersEnabled}
-          shakeNonce={domainToggleShake.containersEnabled}
-          pulseNonce={fieldPulse.containersEnabled}
-          hueIndex={0}
-        />
-        <ToggleRow
-          label={t("settings.vmsEnabled")}
-          hint={t("settings.vmsEnabledHint")}
-          checked={settings.vmsEnabled}
-          onChange={(v) => void toggleDomainEnabled("vmsEnabled", v)}
-          disabled={domainToggleBusy.vmsEnabled}
-          shakeNonce={domainToggleShake.vmsEnabled}
-          pulseNonce={fieldPulse.vmsEnabled}
-          hueIndex={1}
-        />
+        {server && (
+          <ToggleRow
+            label={t("settings.containersEnabled")}
+            hint={t("settings.containersEnabledHint")}
+            checked={settings.containersEnabled}
+            onChange={(v) => void toggleDomainEnabled("containersEnabled", v)}
+            disabled={domainToggleBusy.containersEnabled}
+            shakeNonce={domainToggleShake.containersEnabled}
+            pulseNonce={fieldPulse.containersEnabled}
+            hueIndex={0}
+          />
+        )}
+        {server && (
+          <ToggleRow
+            label={t("settings.vmsEnabled")}
+            hint={t("settings.vmsEnabledHint")}
+            checked={settings.vmsEnabled}
+            onChange={(v) => void toggleDomainEnabled("vmsEnabled", v)}
+            disabled={domainToggleBusy.vmsEnabled}
+            shakeNonce={domainToggleShake.vmsEnabled}
+            pulseNonce={fieldPulse.vmsEnabled}
+            hueIndex={1}
+          />
+        )}
         {/* The flash backup reads the Unraid boot drive. A host that already
             has it switched on keeps the row, so it can still be turned off. */}
         {(platformKind === "unraid" || settings.flashEnabled) && (
@@ -67,16 +74,18 @@ export function GeneralPage() {
           pulseNonce={fieldPulse.filesEnabled}
           hueIndex={3}
         />
-        <ToggleRow
-          label={t("settings.zfsEnabled")}
-          hint={t("settings.zfsEnabledHint")}
-          checked={settings.zfsEnabled}
-          onChange={(v) => void toggleDomainEnabled("zfsEnabled", v)}
-          disabled={domainToggleBusy.zfsEnabled}
-          shakeNonce={domainToggleShake.zfsEnabled}
-          pulseNonce={fieldPulse.zfsEnabled}
-          hueIndex={4}
-        />
+        {server && (
+          <ToggleRow
+            label={t("settings.zfsEnabled")}
+            hint={t("settings.zfsEnabledHint")}
+            checked={settings.zfsEnabled}
+            onChange={(v) => void toggleDomainEnabled("zfsEnabled", v)}
+            disabled={domainToggleBusy.zfsEnabled}
+            shakeNonce={domainToggleShake.zfsEnabled}
+            pulseNonce={fieldPulse.zfsEnabled}
+            hueIndex={4}
+          />
+        )}
         <ToggleRow
           label={t("settings.configEnabled")}
           hint={t("settings.configEnabledHint")}

@@ -373,9 +373,9 @@ for (const width of [1280, 390]) {
     await expect(rows).toHaveCount(2);
     await expect(rows.nth(0)).toContainText("Nicht mitgekommen");
     await expect(rows.nth(0)).toContainText("Ferienhaus Altaussee Dachboden");
-    await expect(rows.nth(0)).toContainText("Mitglied");
+    await expect(rows.nth(0)).toContainText("Server");
     await expect(rows.nth(1)).toContainText("Altes Tablet");
-    await expect(rows.nth(1)).toContainText("Android-App");
+    await expect(rows.nth(1)).toContainText("App");
     await expect(list).not.toContainText(/\d+\.\d+\.\d+\.\d+|:\d{2,5}/);
     for (const scheme of ["light", "dark"] as const) {
       await page.emulateMedia({ colorScheme: scheme });

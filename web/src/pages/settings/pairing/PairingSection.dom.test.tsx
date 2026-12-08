@@ -493,7 +493,7 @@ describe("the badge and the members", () => {
     });
     await renderTab();
     const card = screen.getByTestId("members").querySelector('[data-instance="m3"]')!;
-    expect(card.textContent).toContain(en["fleet.kindAndroid"]);
+    expect(card.textContent).toContain(en["instances.kindApp"]);
   });
 
   it("keeps a server that is shut down and a phone with the app closed as inactive, with when each was last seen", async () => {
@@ -510,7 +510,7 @@ describe("the badge and the members", () => {
     const ago = (key: "time.hoursAgo" | "time.daysAgo", n: number) => en["instances.lastSeen"].replace("{time}", countText(en[key], "en", n));
     expect(cards[2].textContent).toContain("garage");
     expect(cards[2].textContent).toContain(ago("time.hoursAgo", 2));
-    expect(cards[3].textContent).toContain(en["fleet.kindAndroid"]);
+    expect(cards[3].textContent).toContain(en["instances.kindApp"]);
     expect(cards[3].textContent).toContain(ago("time.daysAgo", 1));
     for (const card of cards.slice(2)) {
       const badge = within(card).getByText(en["instances.inactive"]);
@@ -991,8 +991,8 @@ describe("a group that moved into the fortress", () => {
     const cards = [...list.querySelectorAll<HTMLElement>("[data-instance]")];
     expect(cards.map((c) => c.dataset.instance)).toEqual(["m3", "p1"]);
     expect(cards[0].textContent).toContain(en["pairing.behindTitle"]);
-    expect(cards[0].textContent).toContain(en["instances.kindMember"]);
-    expect(cards[1].textContent).toContain(en["fleet.kindAndroid"]);
+    expect(cards[0].textContent).toContain(en["nodes.kindServer"]);
+    expect(cards[1].textContent).toContain(en["instances.kindApp"]);
     expect(within(cards[0]).getByLabelText(en["pairing.behindTip"])).toBeTruthy();
     expect(list.textContent).not.toMatch(/192\.168|:3443/);
 

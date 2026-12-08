@@ -50,6 +50,8 @@ interface SidebarProps {
   settings: Settings | null;
   /** Whether a login password is set; the sign-out row appears only then. */
   authEnabled: boolean;
+  /** Whether this is the desktop app, which lists only what one computer needs. */
+  desktop?: boolean;
 }
 
 interface NavItem {
@@ -188,11 +190,11 @@ export function Flag({ code }: { code: string }) {
   );
 }
 
-export function Sidebar({ settings, authEnabled }: SidebarProps) {
+export function Sidebar({ settings, authEnabled, desktop = false }: SidebarProps) {
   const { t } = useT();
   const navigate = useNavigate();
   const pins = useNavPins(settings);
-  const entries = sidebarDestinations(settings, pins);
+  const entries = sidebarDestinations(settings, pins, desktop);
   const list = entries.filter((d) => !d.footer);
   const foot = entries.filter((d) => d.footer);
   const counts = useNavCounts();

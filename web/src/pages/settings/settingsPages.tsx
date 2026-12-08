@@ -45,6 +45,8 @@ export interface SettingsPageDef {
   label: TranslationKey;
   icon: ReactNode;
   group: TileGroup;
+  /** The tile's name in the desktop app, where the page holds something else. */
+  desktopLabel?: TranslationKey;
 }
 
 /** The default order of the tiles, group by group. A reader can drag them
@@ -66,6 +68,19 @@ export const SETTINGS_PAGES: SettingsPageDef[] = [
   { id: "system", label: "settings.tab.system", icon: <IconTabSystem />, group: "about" },
   { id: "info", label: "activityLog.glyphInfo", icon: <IconInfo />, group: "about" },
 ];
+
+// The pages the desktop app leaves out, as they serve a server: its sections,
+// the plans of those sections, which the desktop app keeps at each backup,
+// host snapshots, the connections to other programs and apps, and the
+// settings of a server's instances.
+const NOT_ON_DESKTOP = new Set<SettingsPageId>(["general", "schedules", "snapshots", "integrations", "apps", "instances"]);
+
+/** shownPages are the pages Settings offers, all of them on a server. In the
+ *  desktop app a page that holds something else there carries its own name. */
+export function shownPages<P extends SettingsPageDef>(pages: readonly P[], desktop: boolean): P[] {
+  if (!desktop) return [...pages];
+  return pages.filter((p) => !NOT_ON_DESKTOP.has(p.id)).map((p) => (p.desktopLabel ? { ...p, label: p.desktopLabel } : p));
+}
 
 export const GROUP_TITLE: Record<TileGroup, TranslationKey> = {
   app: "settings.group.app",

@@ -610,6 +610,11 @@
   "svg": "<path d=\"M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z\" /><path d=\"M20.054 15.987H3.946\" />"
  },
  {
+  "name": "IconDesktop",
+  "source": "Drawn for GlimStone",
+  "svg": "<rect width=\"12\" height=\"9\" x=\"2\" y=\"6\" rx=\"2\" /><path d=\"M8 15v4\" /><path d=\"M5 19h6\" /><rect width=\"5\" height=\"14\" x=\"17\" y=\"5\" rx=\"1.5\" /><path d=\"M19 9h1\" /><path d=\"M19.5 16h.01\" />"
+ },
+ {
   "name": "IconBrowser",
   "source": "Lucide app-window",
   "svg": "<rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\" /><path d=\"M10 4v4\" /><path d=\"M2 8h20\" /><path d=\"M6 4v4\" />"

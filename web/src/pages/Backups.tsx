@@ -80,6 +80,7 @@ import { useAnomalyItems, useAnomalySummary, useOpenAnomalies } from "../lib/use
 import { useConfirm } from "../lib/useConfirm";
 import { useLoadMore } from "../lib/useLoadMore";
 import { useIsDesktop } from "../lib/useMediaQuery";
+import { useDesktopApp } from "../lib/usePlatform";
 import { useNodes } from "../lib/useNodes";
 import type { NodeEntryKind } from "../lib/nodeEntries";
 
@@ -112,9 +113,12 @@ function kindsEnabled(settings: Settings | null): Partial<Record<EntryKind, bool
 
 export function Backups() {
   const { t, lang } = useT();
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
   const isDesktop = useIsDesktop();
+  // The desktop app backs up folders and whole disks alone, so there is no
+  // kind to pick between.
+  const desktopApp = useDesktopApp();
   const { push } = useToast();
   const { confirm, confirmDialog } = useConfirm();
   const progress = useProgress();
@@ -137,6 +141,20 @@ export function Backups() {
   const [adding, setAdding] = useState<AddedKind | "choose" | null>(null);
   const [zfsOpen, setZfsOpen] = useState(false);
   const [zfsDown, setZfsDown] = useState<ZFSConnectionResult | null>(null);
+
+  // The desktop app's first start sends a new computer here to add its first
+  // folder. The address drops the ask, so a reload does not open it again.
+  useEffect(() => {
+    if (params.get("add") !== "files") return;
+    setAdding("files");
+    setParams(
+      (next) => {
+        next.delete("add");
+        return next;
+      },
+      { replace: true },
+    );
+  }, [params, setParams]);
 
   // Only the newest read may land, or a slow answer would bring back a list
   // that a later one has already replaced.
@@ -415,7 +433,7 @@ export function Backups() {
         <p className="text-sm text-stone-textSub">{t("dashboard.checking")}</p>
       ) : (
         <>
-          <KindTiles tiles={tiles} chosen={tile} onChoose={(next) => navigate(tilePath(next), { replace: true })} t={t} />
+          {!desktopApp && <KindTiles tiles={tiles} chosen={tile} onChoose={(next) => navigate(tilePath(next), { replace: true })} t={t} />}
 
           {list.unlisted.length > 0 && (
             <p className="glim-card p-4 text-sm text-statusWarn">

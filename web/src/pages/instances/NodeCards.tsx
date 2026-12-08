@@ -1,22 +1,96 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 
 import { Badge } from "../../components/Badge";
 import { Button } from "../../components/Button";
-import { IconKey, IconUnlink } from "../../components/glyphs";
+import { IconLink, IconUnlink } from "../../components/glyphs";
 import { InfoBubble } from "../../components/InfoBubble";
 import { IconPencil } from "../../components/navGlyphs";
-import { releaseNode, type NodeView } from "../../lib/api";
+import { releaseNode, setNodePlanned, type NodeView } from "../../lib/api";
 import { useT } from "../../lib/i18n";
+import { WAITING } from "../../lib/nodeWaiting";
 import { relativeTime } from "../../lib/reltime";
 import { useToast } from "../../lib/toast";
 import { useConfirm } from "../../lib/useConfirm";
 import { Facts, Figure, InstanceCard } from "./InstanceCard";
-import { ReplaceWindow } from "./NodeCompose";
+import { Rows, SettingRow } from "../../components/storage/rows";
+import { Toggle } from "../../components/Toggle";
+import { RejoinWindow } from "./NodePhrase";
 import { PlacementWindow } from "./NodePlacement";
 import { NodeCardSchedule } from "./NodeSchedule";
-import { isAdopted } from "../../lib/useNodes";
+import { isAdopted, isComputer, isPlanned } from "../../lib/useNodes";
 
 const PLACEMENT_LABEL = { receiver: "nodes.fig.receiver", location: "nodes.fig.location", node: "nodes.fig.onNode" } as const;
+
+/** hostOf is the host of an address such as https://backup.tower.example.org,
+ *  and anything else as it is. */
+function hostOf(target: string): string {
+  try {
+    return new URL(target).host || target;
+  } catch {
+    return target;
+  }
+}
+
+/** ComputerFigures are what a computer's card adds: when it last backed up,
+ *  and what holds back the backup that is due. Only an unreachable target
+ *  needs someone to act, so only it is marked. */
+function ComputerFigures({ node }: { node: NodeView }) {
+  const { t } = useT();
+  const waiting = node.waiting && WAITING[node.waiting];
+  return (
+    <>
+      <Figure
+        value={node.lastBackup ? relativeTime(t, node.lastBackup) : t("containers.never")}
+        label={t("nodes.fig.lastBackup")}
+      />
+      {waiting && (
+        <Figure
+          value={
+            <span data-node-waiting={node.waiting} className={`inline-flex items-center gap-1 ${node.waiting === "unreachable" ? "text-statusWarn" : ""}`}>
+              {t(waiting.label)}
+              <InfoBubble tip={t(waiting.tip).replace("{name}", () => node.name)} />
+            </span>
+          }
+          label={t("nodes.fig.waiting")}
+        />
+      )}
+    </>
+  );
+}
+
+/** PlanSwitch lets this server plan a computer that joined with the phrase,
+ *  or hands its backups back to the computer's own plan. */
+function PlanSwitch({ node, onChanged, onPlanned }: { node: NodeView; onChanged: () => void; onPlanned: () => void }) {
+  const { t } = useT();
+  const { push } = useToast();
+  const { confirm, confirmDialog } = useConfirm();
+  const [busy, setBusy] = useState(false);
+  const planned = isPlanned(node);
+
+  async function change(on: boolean) {
+    if (!on && !(await confirm(t("nodes.planStopAsk").replace("{name}", () => node.name), { confirmKey: "nodes.planStop" }))) return;
+    setBusy(true);
+    try {
+      const res = await setNodePlanned(node.id, on);
+      if (!res.ok) throw new Error(res.error ?? t("settings.error"));
+      onChanged();
+      if (on && !node.placement) onPlanned();
+    } catch (err) {
+      push(err instanceof Error ? err.message : t("settings.error"), "fail");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <SettingRow label={t("nodes.planHere")} hint={t("nodes.planHereComputerTip").replace("{name}", () => node.name)} narrow>
+      <span data-plan-switch={planned ? "on" : "off"} className="flex">
+        <Toggle label={t("nodes.planHere")} hideLabel checked={planned} disabled={busy || !isAdopted(node)} onChange={(on) => void change(on)} />
+      </span>
+      {confirmDialog}
+    </SettingRow>
+  );
+}
 
 /** NodeBadge says whether a node is there, waits for its first start or is
  *  being released. */
@@ -44,8 +118,9 @@ export function NodeBadge({ node }: { node: NodeView }) {
   );
 }
 
-/** NodeCards are the nodes this instance backs up through: servers that run
- *  BombVault without a web interface and take their orders from here. */
+/** NodeCards are the instances that joined this one with the phrase: servers
+ *  and computers this instance plans, and computers that still plan their own
+ *  backups until someone here allows it. */
 export function NodeCards({
   nodes,
   firstIndex,
@@ -59,7 +134,7 @@ export function NodeCards({
   const { push } = useToast();
   const { confirm, confirmDialog } = useConfirm();
   const [placing, setPlacing] = useState<NodeView | null>(null);
-  const [replacing, setReplacing] = useState<NodeView | null>(null);
+  const [rejoining, setRejoining] = useState<NodeView | null>(null);
 
   async function release(node: NodeView) {
     const ask = t("nodes.releaseAsk").replace("{name}", () => node.name);
@@ -83,12 +158,16 @@ export function NodeCards({
         const releasing = node.state === "releasing";
         const adopted = isAdopted(node);
         const away = adopted && !node.online;
+        const computer = isComputer(node);
+        const planned = isPlanned(node);
         return (
           <InstanceCard
             key={node.id}
             cardKey={`node:${node.id}`}
             name={node.name}
             kind="node"
+            caption={computer ? t("nodes.kindComputer") : undefined}
+            os={node.os}
             badges={<NodeBadge node={node} />}
             facts={
               <Facts
@@ -99,12 +178,25 @@ export function NodeCards({
               />
             }
             figures={
+              planned ? (
               <>
                 <Figure
                   value={
                     node.placementTarget ? (
-                      <bdi dir="ltr" className="wrap-anywhere">
-                        {node.placementTarget}
+                      <bdi dir="ltr" title={node.placementTarget} className="wrap-anywhere">
+                        {/* A host wraps after a dot rather than inside a name. */}
+                        {hostOf(node.placementTarget)
+                          .split(".")
+                          .map((part, i) => (
+                            <Fragment key={i}>
+                              {i > 0 && (
+                                <>
+                                  .<wbr />
+                                </>
+                              )}
+                              {part}
+                            </Fragment>
+                          ))}
                       </bdi>
                     ) : (
                       t("nodes.notPlaced")
@@ -112,6 +204,7 @@ export function NodeCards({
                   }
                   label={t(node.placement ? PLACEMENT_LABEL[node.placement] : "nodes.fig.backupsTo")}
                 />
+                {computer && adopted && <ComputerFigures node={node} />}
                 {node.failures > 0 && (
                   <Figure value={<span className="text-statusFail">{node.failures}</span>} label={t("dashboard.statErrors")} />
                 )}
@@ -122,35 +215,46 @@ export function NodeCards({
                   />
                 )}
               </>
+              ) : (
+                <Figure value={t("nodes.ownPlan")} label={t("nodes.fig.plan")} />
+              )
             }
             actions={
               !releasing && (
                 <>
-                  <span data-new-way="edit-placement" className="flex">
-                    <Button
-                      label={t("nodes.editPlacement")}
-                      labelKey="nodes.editPlacement"
-                      glyph={<IconPencil />}
-                      tone="neutral"
-                      disabled={!adopted}
-                      title={adopted ? undefined : t("nodes.placementWaits")}
-                      onClick={() => setPlacing(node)}
-                    />
-                  </span>
-                  <Button label={t("nodes.replace")} labelKey="nodes.replace" glyph={<IconKey />} tone="neutral" onClick={() => setReplacing(node)} />
+                  {planned && (
+                    <span data-new-way="edit-placement" className="flex">
+                      <Button
+                        label={t("nodes.editPlacement")}
+                        labelKey="nodes.editPlacement"
+                        glyph={<IconPencil />}
+                        tone="neutral"
+                        disabled={!adopted}
+                        title={adopted ? undefined : t("nodes.placementWaits")}
+                        onClick={() => setPlacing(node)}
+                      />
+                    </span>
+                  )}
+                  <Button label={t("nodes.rejoin")} labelKey="nodes.rejoin" glyph={<IconLink />} tone="neutral" onClick={() => setRejoining(node)} />
                   <Button label={t("nodes.release")} labelKey="nodes.release" glyph={<IconUnlink />} tone="neutral" onClick={() => void release(node)} />
                 </>
               )
             }
             index={firstIndex + i}
           >
-            {!releasing && <NodeCardSchedule node={node} onSaved={onChanged} />}
+            {!releasing && (computer || planned) && (
+              // The switch and the schedules it brings are one setting, so no line parts them.
+              <Rows plain>
+                {computer && <PlanSwitch node={node} onChanged={onChanged} onPlanned={() => setPlacing(node)} />}
+                {planned && <NodeCardSchedule node={node} onSaved={onChanged} />}
+              </Rows>
+            )}
           </InstanceCard>
         );
       })}
       {confirmDialog}
       {placing && <PlacementWindow node={placing} onClose={() => setPlacing(null)} onSaved={onChanged} />}
-      {replacing && <ReplaceWindow node={replacing} onClose={() => setReplacing(null)} />}
+      {rejoining && <RejoinWindow node={rejoining} onClose={() => setRejoining(null)} />}
     </>
   );
 }

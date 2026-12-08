@@ -111,6 +111,8 @@ ACTION = [
     "IconGithub",
     "IconDiscord",
     "IconLaptop",
+    "IconDesktop",
+    "IconServer",
     "IconPhone",
     "IconAccounts",
 ]
