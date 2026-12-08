@@ -55,3 +55,33 @@ func TestABackupOfAFolderInsideItsOwnRepositoryIsRefused(t *testing.T) {
 		t.Fatalf("backed up %q from inside the repository", rig.eng.backedUp)
 	}
 }
+
+func TestABackupLeavesOutTheRepositoryOfAnotherSetInsideItsFolder(t *testing.T) {
+	rig := newFirstBackupRig(t)
+	if err := os.MkdirAll(rig.root+"/docs/other", 0o750); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := rig.st.UpsertOffsiteTarget(store.OffsiteTarget{Role: store.RoleRepo, Name: "Other", Repo: "docs/other", Enabled: true}); err != nil {
+		t.Fatal(err)
+	}
+	set, err := rig.st.CreateFileSet(store.FileSet{Name: "docs", Path: "docs", Enabled: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if _, err := rig.svc.BackupFileSet(context.Background(), set.ID); err != nil {
+		t.Fatalf("BackupFileSet = %v", err)
+	}
+
+	other := restic.EscapeGlob(rig.root + "/docs/other")
+	if !slices.Contains(rig.eng.lastExcludes, other) {
+		t.Fatalf("excludes = %q, want the other repository %s left out", rig.eng.lastExcludes, other)
+	}
+	runs, err := rig.st.ListRuns(5)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(runs) != 1 || runs[0].Status != "success" || !strings.Contains(runs[0].Error, store.NoteRepoLeftOut+": ") {
+		t.Fatalf("runs = %+v, want a successful run that names the folder it left out", runs)
+	}
+}

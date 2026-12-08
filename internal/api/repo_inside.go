@@ -4,9 +4,11 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"slices"
 
 	"github.com/junkerderprovinz/bombvault/internal/hostfs"
 	"github.com/junkerderprovinz/bombvault/internal/restic"
+	"github.com/junkerderprovinz/bombvault/internal/store"
 )
 
 // within reports whether p is the folder dir or lies below it, and the path
@@ -56,4 +58,25 @@ func repoInsideFolders(repo string, folders []string) (string, bool) {
 		}
 	}
 	return "", false
+}
+
+// reposInsideFolders is where repo and every other repository BombVault knows
+// lie inside one of the folders a backup reads, each spelled as restic sees
+// it. A backup of one set would otherwise hold the backups of another.
+func (s *Service) reposInsideFolders(settings store.Settings, repo string, folders []string) ([]string, error) {
+	live, err := s.liveRepos(settings)
+	if err != nil {
+		return nil, err
+	}
+	locs := []string{repo}
+	for _, r := range live {
+		locs = append(locs, r.loc)
+	}
+	var inside []string
+	for _, loc := range locs {
+		if p, ok := repoInsideFolders(loc, folders); ok && !slices.Contains(inside, p) {
+			inside = append(inside, p)
+		}
+	}
+	return inside, nil
 }

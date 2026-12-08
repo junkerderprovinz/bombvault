@@ -15802,9 +15802,15 @@ func (s *Service) BackupFileSet(ctx context.Context, id string) (_ backup.Summar
 	})
 	excludes := s.fileSetExcludes(set.Excludes, anchored)
 	runs := notedRuns{runsAdapter: runsAdapter{st: s.store, ctx: ctx, svc: s, cancelKey: "files:" + set.Name}}
-	if inside, ok := repoInsideFolders(repo, present); ok {
-		excludes = append(excludes, restic.EscapeGlob(inside))
-		runs.note = store.NoteRepoLeftOut + ": " + s.hostPathsIn(inside)
+	inside, err := s.reposInsideFolders(settings, repo, present)
+	if err != nil {
+		return backup.Summary{}, fmt.Errorf("files backup: %q: %w", set.Name, err)
+	}
+	for _, p := range inside {
+		excludes = append(excludes, restic.EscapeGlob(p))
+	}
+	if len(inside) > 0 {
+		runs.note = store.NoteRepoLeftOut + ": " + s.hostPathsIn(strings.Join(inside, ", "))
 	}
 	sum, err := backup.BackupFileSetDir(fctx, backup.FileSetBackupDeps{
 		SourceDir:   src,
