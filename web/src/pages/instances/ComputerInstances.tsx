@@ -1,10 +1,11 @@
 // The Instances page of the desktop app: this computer, and the server it
-// joined. Joining and leaving live on the Server page of Settings.
+// joined. Joining and leaving live on the Pairing page of Settings.
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { Badge } from "../../components/Badge";
 import { Button } from "../../components/Button";
+import { PageAction, PageActions } from "../../components/PageActions";
 import { IconLink, IconUnlink } from "../../components/glyphs";
 import { Rows, SettingRow } from "../../components/storage/rows";
 import { getGroup, getHealth, getStatus, type DomainStatus, type GroupMember, type GroupState } from "../../lib/api";
@@ -85,14 +86,16 @@ export function ComputerInstances({ name }: { name: string }) {
           badges={<ThisInstanceBadge />}
           facts={<Facts items={[health.version]} />}
           figures={<ProtectionFigures domains={domains} />}
-          actions={
-            group &&
-            !server && <Button label={t("desk.join")} labelKey="desk.join" glyph={<IconLink />} tone="neutral" onClick={() => navigate("/settings/pairing")} />
-          }
           index={0}
         />
         {group && server && <ServerCard server={server} plans={!!group.plannedBy} onLeft={read} index={1} />}
       </div>
+      {/* The way to pair stands where the server's Instances page has it. */}
+      <PageActions>
+        <span data-new="instances-pair" className="flex">
+          <PageAction primary label={t("pairing.title")} glyph={<IconLink />} onClick={() => navigate("/settings/pairing")} />
+        </span>
+      </PageActions>
     </div>
   );
 }

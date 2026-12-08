@@ -63,15 +63,17 @@ function useSceneStops(words: string) {
   return { grid, stops, stepMin };
 }
 
-export function PairingSteps({ t, hues }: { t: T; hues: [number, number, number] }) {
+/** PairingSteps are the three cards. In the desktop app the phrase comes from
+ *  the server and is pasted into the field below. */
+export function PairingSteps({ t, hues, desktop = false }: { t: T; hues: [number, number, number]; desktop?: boolean }) {
   const steps = [
     {
       title: t("pairing.step1Title"),
-      body: t("pairing.step1Body"),
+      body: t(desktop ? "desk.pairStep1" : "pairing.step1Body"),
     },
     {
       title: t("pairing.stepOtherTitle"),
-      body: emphasize(t("pairing.step2Body"), "button", t("pairing.enter")),
+      body: desktop ? emphasize(t("desk.pairStep2"), "button", t("pairing.join")) : emphasize(t("pairing.step2Body"), "button", t("pairing.enter")),
     },
     {
       title: t("pairing.step3Title"),

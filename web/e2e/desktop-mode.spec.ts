@@ -76,10 +76,10 @@ test("the folders list holds the computer's folders alone", async ({ page }) => 
 
 test("the settings list leaves out what belongs to a server", async ({ page }) => {
   await open(page, "/settings");
-  for (const key of ["storage.title", "settings.tab.security", "desktop.serverTab"]) {
+  for (const key of ["storage.title", "settings.tab.security", "pairing.title"]) {
     await expect(page.getByRole("link", { name: new RegExp(`^${t(key)}`) }).first()).toBeVisible();
   }
-  for (const key of ["settings.tab.general", "settings.schedule", "pairing.title", "settings.tab.integrations", "settings.tab.apps", "hostSnap.title"]) {
+  for (const key of ["settings.tab.general", "settings.schedule", "settings.tab.integrations", "settings.tab.apps", "hostSnap.title"]) {
     await expect(page.getByRole("link", { name: new RegExp(`^${t(key)}$`) })).toHaveCount(0);
   }
   for (const path of ["/settings/general", "/settings/schedules"]) {
@@ -108,8 +108,10 @@ test("a computer on its own joins a server with the server's twelve words and ke
   const self = page.locator('[data-instance="self"]');
   await expect(self.locator("[data-card-kind]")).toHaveText(`${t("nodes.kindComputer")} · Windows 11`);
   await expect(self).toContainText("Arbeitslaptop");
-  await self.getByRole("button", { name: t("desk.join") }).click();
+  await expect(self.getByRole("button", { name: t("desk.join") })).toHaveCount(0);
+  await page.getByRole("button", { name: t("pairing.title"), exact: true }).click();
   await expect(page).toHaveURL(/\/settings\/pairing$/);
+  await expect(page.getByRole("region", { name: t("pairing.howTitle") })).toContainText(t("desk.pairStep1"));
 
   const join = page.locator('[data-server="join"]');
   await expect(join).toContainText(t("desktop.joinIntro"));
@@ -143,11 +145,11 @@ test("a computer the server plans says so and leaves the server after asking", a
   const ask = page.getByRole("dialog");
   await expect(ask).toContainText(t("desktop.leaveAsk").replace("{server}", "tower"));
   await ask.getByRole("button", { name: t("desktop.leave") }).click();
-  await expect(page.locator('[data-instance="self"]').getByRole("button", { name: t("desk.join") })).toBeVisible();
+  await expect(page.locator('[data-instance="member:m-tower"]')).toHaveCount(0);
   expect(calls.left).toBe(1);
 });
 
-test("the Server page of the settings leaves the server after asking", async ({ page }) => {
+test("the Pairing page of the settings leaves the server after asking", async ({ page }) => {
   const calls = await open(page, "/settings/pairing", "member");
   const joined = page.locator('[data-server="joined"]');
   await joined.getByRole("button", { name: t("desktop.leave") }).click();
@@ -243,6 +245,38 @@ test("the first start joins a server with its twelve words and then opens the ap
   expect(calls.started).toBeGreaterThan(0);
 });
 
+test("the welcome stands in the middle of the window under the window's own bar", async ({ page }) => {
+  await open(page, "/", "first");
+  const card = page.locator(".glim-signin-card");
+  await expect(page.locator("[data-start-picture]")).toBeVisible();
+  const bar = page.getByRole("banner", { name: "BombVault" });
+  for (const key of ["desk.windowMinimise", "desk.windowMaximise", "desk.windowClose"]) {
+    await expect(bar.getByRole("button", { name: t(key) })).toBeVisible();
+  }
+  const barBox = (await bar.boundingBox())!;
+  const box = (await card.boundingBox())!;
+  const height = page.viewportSize()!.height;
+  const above = box.y - (barBox.y + barBox.height);
+  const below = height - (box.y + box.height);
+  if (above > 16 && below > 16) expect(Math.abs(above - below)).toBeLessThan(4);
+});
+
+test("adding a folder offers its storage locations as plain buttons, without lines between the rows", async ({ page }) => {
+  await open(page, "/backups");
+  await page.getByRole("button", { name: t("folders.add"), exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: new RegExp(`^${t("backups.add.folder")}`) }).click();
+  const places = dialog.locator("[data-location-buttons]");
+  await expect(places).toBeVisible();
+  await expect(places.getByRole("button")).not.toHaveCount(0);
+  const name = (await places.getAttribute("aria-label"))!;
+  await expect(dialog.getByRole("radiogroup", { name })).toHaveCount(0);
+  await expect(dialog.getByRole("tablist", { name })).toHaveCount(0);
+  await expect(dialog.locator(".divide-y")).toHaveCount(0);
+  // The folder field keeps its label; the badge that said the same above it is gone.
+  await expect(dialog.getByText(t("storage.folder"), { exact: true })).toHaveCount(1);
+});
+
 test("a computer past its first start opens straight into the app", async ({ page }) => {
   await open(page, "/backups");
   await expect(page.getByRole("link", { name: "Documents", exact: true })).toBeVisible();
@@ -261,7 +295,7 @@ test("pictures of the desktop app", async ({ page }, testInfo) => {
     ["storage", "/storage", "alone"],
     ["restore", "/restore", "alone"],
     ["settings", "/settings", "alone"],
-    ["server", "/settings/pairing", "alone"],
+    ["pairing", "/settings/pairing", "alone"],
     ["instances-alone", "/instances", "alone"],
     ["instances-member", "/instances", "member"],
     ["instances-planned", "/instances", "planned"],

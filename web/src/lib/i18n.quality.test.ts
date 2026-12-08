@@ -122,7 +122,6 @@ const AWAITING_TRANSLATION = new Set<string>([
   "desktop.restoreList",
   "desktop.restoreEmpty",
   "desktop.emergencyLink",
-  "desktop.serverTab",
   "desktop.folderPlan",
   "desktop.folderPlanHint",
   "desktop.ownPlanHint",
