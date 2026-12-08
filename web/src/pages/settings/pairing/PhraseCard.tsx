@@ -128,7 +128,7 @@ function RelayDownLine({ group, onRefresh, t }: { group: GroupState; onRefresh: 
 
 /** JoinWindow takes the words of another instance's group. The server leaves
  *  the group this instance is in first, so its members hear of it. */
-function JoinWindow({
+export function JoinWindow({
   id,
   title,
   hint,

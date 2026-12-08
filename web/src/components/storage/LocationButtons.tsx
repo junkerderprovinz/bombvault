@@ -1,21 +1,32 @@
+import type { CSSProperties, ReactNode } from "react";
+import { isTileMark, pickMarkClass, pickTileStyle, type TileMark } from "@glimstone/core";
+import { BrandMark, ReadmeButton } from "@glimstone/react/ReadmeButton";
 import type { StorageLocation } from "../../lib/api";
-import { Button } from "../Button";
-import { LocationMark } from "./LocationMark";
+import { storageEntry, storageGlyph } from "../destinations/providers";
+import { IconCloud, IconLocal } from "../navGlyphs";
 
 export interface LocationButton {
   id: string;
   label: string;
-  /** What the button's mark is drawn from: the provider's logo in its own
-   *  colours, or the glyph of a folder or an address. */
+  /** What the button's mark is drawn from: the provider's logo, or the glyph
+   *  of a folder or an address. */
   mark: Pick<StorageLocation, "provider" | "kind">;
   disabled?: boolean;
   title?: string;
 }
 
+function markOf({ provider, kind }: LocationButton["mark"]): TileMark | ReactNode {
+  const entry = storageEntry(provider);
+  if (entry?.mark) return entry.mark;
+  if (provider) return storageGlyph(entry?.glyph);
+  return kind === "local" ? <IconLocal /> : <IconCloud />;
+}
+
 /**
  * LocationButtons are the storage locations a backup can go to, side by side
- * as plain buttons, each with its provider's logo or its glyph. A lit button
- * is a place the backup goes to.
+ * in the form of GlimStone's README buttons: the logo, then the name. A button
+ * fills with its provider's colour under the pointer and stays filled while
+ * the backup goes there; one of our own glyphs takes the accent.
  */
 export function LocationButtons({
   label,
@@ -31,22 +42,22 @@ export function LocationButtons({
   onPress: (id: string) => void;
 }) {
   return (
-    <div role="group" aria-label={label} data-location-buttons className="flex flex-wrap gap-2">
+    <div role="group" aria-label={label} data-location-buttons className="glim-readme-btn-rows glim-location-pick">
       {items.map((item) => {
-        const on = active.has(item.id);
+        const mark = markOf(item.mark);
+        const off = disabled || item.disabled;
         return (
-          <Button
-            key={item.id}
-            label={item.label}
-            labelKey={null}
-            keepLabel
-            glyph={<LocationMark location={item.mark} size="glyph" bare />}
-            tone={on ? "accent" : "neutral"}
-            pressed={on}
-            disabled={disabled || item.disabled}
-            title={item.title}
-            onClick={() => onPress(item.id)}
-          />
+          <div key={item.id} data-location={item.id} style={pickTileStyle(mark) as CSSProperties | undefined}>
+            <ReadmeButton
+              brand="house"
+              parts={[{ name: item.label, onClick: off ? undefined : () => onPress(item.id) }]}
+              soonLabel={item.title ?? ""}
+              current={active.has(item.id)}
+              mark={isTileMark(mark) ? <BrandMark svg={mark.svg} hover={mark.hover} /> : mark}
+              markClass={pickMarkClass(mark)}
+              tip={off ? undefined : item.title}
+            />
+          </div>
         );
       })}
     </div>
