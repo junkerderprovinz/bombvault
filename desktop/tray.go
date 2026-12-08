@@ -21,6 +21,7 @@ const tipPoll = 5 * time.Second
 type tray struct {
 	words    words
 	instance *desktop.Instance
+	inTray   bool
 
 	app  *application.App
 	icon *application.SystemTray
@@ -41,14 +42,14 @@ func (t *tray) attach(app *application.App) {
 		MinWidth:         360,
 		MinHeight:        480,
 		URL:              "/",
-		Hidden:           showOnLoad,
+		Hidden:           showOnLoad || t.inTray,
 		BackgroundColour: ground,
 		// The page draws its own title bar in the app's style.
 		Frameless: true,
 		Windows:   application.WindowsWindow{Theme: application.SystemDefault},
 	})
 	hideOnClose(app, t.main)
-	if showOnLoad {
+	if showOnLoad && !t.inTray {
 		whenLoaded(t.main, t.showMain)
 	}
 

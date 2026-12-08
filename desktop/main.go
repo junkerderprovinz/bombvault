@@ -1,6 +1,7 @@
 // Command desktop is BombVault's desktop app: the instance that backs up this
 // computer's folders runs inside it, and its window shows the instance's
-// interface without a port anybody else could reach. Started with a command
+// interface without a port anybody else could reach. Started with --tray it
+// keeps the window closed until the tray icon opens it. Started with a command
 // such as run or status it works as bombvault-desktop does.
 package main
 
@@ -37,7 +38,8 @@ func main() {
 	if err != nil {
 		log.Fatalf("unpacking restic and rclone: %v", err)
 	}
-	if len(os.Args) > 1 {
+	inTray := len(os.Args) == 2 && os.Args[1] == desktop.TrayFlag
+	if len(os.Args) > 1 && !inTray {
 		os.Exit(desktop.CLI(os.Args[1:], os.Stdout, os.Stderr, tools))
 	}
 	logTo(filepath.Join(paths.DataDir, "logs", "desktop.log"))
@@ -52,7 +54,7 @@ func main() {
 		log.Fatalf("starting the instance: %v", err)
 	}
 
-	t := &tray{words: wordsFor(uiLanguage()), instance: in}
+	t := &tray{words: wordsFor(uiLanguage()), instance: in, inTray: inTray}
 	app := application.New(application.Options{
 		Name:   "BombVault",
 		Icon:   appIcon,

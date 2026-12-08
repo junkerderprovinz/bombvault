@@ -9,7 +9,7 @@ import (
 	"golang.org/x/sys/windows/registry"
 )
 
-func TestInstallUnitStartsBombVaultWhenTheUserSignsIn(t *testing.T) {
+func TestInstallUnitStartsBombVaultInTheTrayWhenTheUserSignsIn(t *testing.T) {
 	runKey = `Software\BombVaultTestRun`
 	t.Cleanup(func() { _ = registry.DeleteKey(registry.CURRENT_USER, runKey) })
 	t.Setenv("APPDATA", t.TempDir())
@@ -25,8 +25,8 @@ func TestInstallUnitStartsBombVaultWhenTheUserSignsIn(t *testing.T) {
 	defer func() { _ = k.Close() }()
 	cmd, _, err := k.GetStringValue(runValue)
 	exe, _ := os.Executable()
-	if err != nil || cmd != `"`+exe+`"` {
-		t.Errorf("Run value = %q, %v, want the program quoted", cmd, err)
+	if want := `"` + exe + `" ` + TrayFlag; err != nil || cmd != want {
+		t.Errorf("Run value = %q, %v, want %q", cmd, err, want)
 	}
 	if strings.Contains(out.String(), "systemctl") {
 		t.Errorf("install-unit speaks of systemd on Windows: %q", out.String())

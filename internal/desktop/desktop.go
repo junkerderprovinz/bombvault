@@ -42,6 +42,10 @@ const usage = `usage: bombvault-desktop <command>
   status          say whether the instance runs and where
 ` + installUsage
 
+// TrayFlag starts the desktop app with its window closed and only the tray
+// icon showing, as it starts when the user signs in.
+const TrayFlag = "--tray"
+
 // CLI runs the command args name and returns the exit code. The programs in
 // packed are the defaults of run, and where packed has none, those next to
 // this program.

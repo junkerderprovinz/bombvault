@@ -8,7 +8,7 @@ import (
 	"golang.org/x/sys/windows/registry"
 )
 
-const installUsage = `  install-unit    start BombVault when you sign in to Windows
+const installUsage = `  install-unit    start BombVault in the tray when you sign in to Windows
 `
 
 // runKey is where Windows looks up the programs it starts when the user signs
@@ -18,9 +18,9 @@ var runKey = `Software\Microsoft\Windows\CurrentVersion\Run`
 // runValue names BombVault's entry there.
 const runValue = "BombVault"
 
-// installUnit has Windows start this program when the user signs in. Started
-// without a command it is the app, which backs up from the tray. A command
-// such as run would leave it without its window and tray.
+// installUnit has Windows start this program in the tray when the user signs
+// in. It has to be the app, which backs up from the tray: a command such as
+// run would leave it without its window and tray.
 func installUnit(args []string, out io.Writer) int {
 	if len(args) > 0 {
 		_, _ = fmt.Fprintln(out, "install-unit takes no flags on Windows")
@@ -37,7 +37,7 @@ func installUnit(args []string, out io.Writer) int {
 		return 1
 	}
 	defer func() { _ = k.Close() }()
-	if err := k.SetStringValue(runValue, `"`+exe+`"`); err != nil {
+	if err := k.SetStringValue(runValue, `"`+exe+`" `+TrayFlag); err != nil {
 		_, _ = fmt.Fprintln(out, err)
 		return 1
 	}
