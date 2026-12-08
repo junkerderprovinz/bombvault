@@ -11,6 +11,8 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+
+	"github.com/junkerderprovinz/bombvault/internal/hostfs"
 )
 
 // PreviewStep is one restore call as its dry run replays it: the same
@@ -46,7 +48,7 @@ func RestorePreviewArgs(repo string, st PreviewStep, m Mode) []string {
 	if !m.Encrypted {
 		args = append(args, insecureFlag)
 	}
-	args = append(args, "--json", "--verbose=2", "--overwrite", "if-changed", "--target", st.Target)
+	args = append(args, "--json", "--verbose=2", "--overwrite", "if-changed", "--target", hostfs.Native(st.Target))
 	if st.Include != "" {
 		args = append(args, "--include", st.Include)
 	}
@@ -165,7 +167,7 @@ func (r Restic) preview(ctx context.Context, repo string, st PreviewStep, m Mode
 			onItem(it)
 			return
 		}
-		if rel, err := filepath.Rel(st.Target, it.Item); err == nil && filepath.IsLocal(rel) {
+		if rel, err := filepath.Rel(hostfs.Native(st.Target), it.Item); err == nil && filepath.IsLocal(rel) {
 			it.Item = string(filepath.Separator) + rel
 		}
 		inside := it.Item + string(filepath.Separator)

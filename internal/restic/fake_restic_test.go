@@ -39,6 +39,9 @@ func TestMain(m *testing.M) {
 	case "snapshots-windows":
 		fmt.Println(`[{"id":"aa11","time":"2026-11-05T07:16:14Z","paths":["C:\\Users\\x\\src","\\\\nas\\share"]}]`)
 		os.Exit(0)
+	case "preview-deleted":
+		fmt.Println(`{"message_type":"verbose_status","action":"deleted","item":"C:\\x\\old.txt","size":0}`)
+		os.Exit(0)
 	case "snapshot-damaged":
 		fmt.Println(`[{"id":"aa11","time":"2026-11-05T07:16:14Z","paths":["/s"]}]`)
 		fmt.Fprintln(os.Stderr, `Ignoring "00": failed to load snapshot 00: LoadRaw(<snapshot/00>): invalid data returned`)
