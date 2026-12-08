@@ -6156,7 +6156,7 @@ func (s *Service) ensureRepo(ctx context.Context, repo string, mode restic.Mode)
 		}
 		// The marker guard above keeps this from creating a directory over an
 		// established repo that is only unmounted.
-		if err := paths.EnsureDir(repo); err != nil {
+		if err := paths.EnsureDir(hostfs.Native(repo)); err != nil {
 			return false, fmt.Errorf("ensure repo dir: %w", err)
 		}
 	}
@@ -18734,7 +18734,7 @@ func localRepoMissing(repo string) bool {
 	if restic.IsRemoteRepo(repo) {
 		return false
 	}
-	_, statErr := os.Stat(filepath.Join(repo, "config")) //nolint:gosec // G703: repo is an operator-configured location validated under the mount root on save; source only selects which configured location
+	_, statErr := os.Stat(filepath.Join(hostfs.Native(repo), "config")) //nolint:gosec // G703: repo is an operator-configured location validated under the mount root on save; source only selects which configured location
 	return errors.Is(statErr, fs.ErrNotExist)
 }
 
@@ -18744,7 +18744,7 @@ func (s *Service) requireExistingRepo(repo, notYet string) error {
 	if restic.IsRemoteRepo(repo) {
 		return nil
 	}
-	if _, statErr := os.Stat(filepath.Join(repo, "config")); errors.Is(statErr, fs.ErrNotExist) { //nolint:gosec // G703: repo is an operator-configured location (settings path or its off-site sibling), validated under the mount root on save; source only selects which configured location, never a raw path
+	if _, statErr := os.Stat(filepath.Join(hostfs.Native(repo), "config")); errors.Is(statErr, fs.ErrNotExist) { //nolint:gosec // G703: repo is an operator-configured location (settings path or its off-site sibling), validated under the mount root on save; source only selects which configured location, never a raw path
 		return errors.New(notYet)
 	}
 	return nil

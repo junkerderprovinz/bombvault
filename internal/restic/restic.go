@@ -490,7 +490,7 @@ const LegacyHost = "bombvault"
 // repoFlag returns the common leading args for every restic subcommand: the
 // repository and how many connections restic may open to it.
 func repoFlag(repo string, m Mode) []string {
-	return append([]string{"-r", repo}, connectionFlags(repo, m.Connections)...)
+	return append([]string{"-r", hostfs.Native(repo)}, connectionFlags(repo, m.Connections)...)
 }
 
 // MaxConnections is the most connections a storage location can be given.
@@ -803,7 +803,7 @@ func CopyArgs(destRepo, srcRepo string, snapshotIDs []string, lim Limits, m Mode
 	if m.fromSide().NoLock {
 		args = append(args, "--no-lock")
 	}
-	args = append(args, "copy", "--from-repo", srcRepo)
+	args = append(args, "copy", "--from-repo", hostfs.Native(srcRepo))
 	// The two ends answer separately. `--insecure-no-password` is about the
 	// DESTINATION and `--from-insecure-no-password` about the SOURCE, and a pull
 	// is precisely the case where they differ: an unencrypted local repository

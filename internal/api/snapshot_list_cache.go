@@ -9,6 +9,7 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/junkerderprovinz/bombvault/internal/hostfs"
 	"github.com/junkerderprovinz/bombvault/internal/restic"
 )
 
@@ -70,7 +71,7 @@ func snapshotFileNames(repo string) (string, error) {
 	if restic.IsRemoteRepo(repo) {
 		return "", os.ErrNotExist
 	}
-	entries, err := os.ReadDir(filepath.Join(repo, "snapshots"))
+	entries, err := os.ReadDir(filepath.Join(hostfs.Native(repo), "snapshots"))
 	if err != nil {
 		return "", err
 	}
