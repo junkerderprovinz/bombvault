@@ -7116,7 +7116,9 @@ func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, 
 	// run is killed anyway without anyone recording that it happened. Taken
 	// under the lock, so a second backup of the item queued behind this one
 	// cannot replace its entry.
-	s.registerBackupCancel(ctx, "container:"+name, cancel)
+	if err := s.registerBackupCancel(ctx, "container:"+name, cancel); err != nil {
+		return backup.Summary{}, err
+	}
 	defer s.endBackupCancel("container:"+name, &retErr)
 	// Whether this attempt succeeds or not: a backup that failed on a full disk
 	// is the reading the capacity rule most needs.
@@ -13993,7 +13995,9 @@ func (s *Service) BackupVM(ctx context.Context, name string) (_ backup.Summary, 
 	ctx, cancel := backupHoldCtx(ctx)
 	defer cancel()
 	defer s.lockDomain("vms")() // serialise per repo; blocks maintenance ops meanwhile
-	s.registerBackupCancel(ctx, "vm:"+name, cancel)
+	if err := s.registerBackupCancel(ctx, "vm:"+name, cancel); err != nil {
+		return backup.Summary{}, err
+	}
 	defer s.endBackupCancel("vm:"+name, &retErr)
 	// Whether this attempt succeeds or not: a backup that failed on a full disk
 	// is the reading the capacity rule most needs.
@@ -15406,7 +15410,9 @@ func (s *Service) BackupFlash(ctx context.Context) (_ backup.Summary, retErr err
 	// Shutdown reaches the run through this entry, so a run cut off by a
 	// container stop still records how it ended.
 	defer s.lockDomain("flash")() // serialise per repo; blocks maintenance ops meanwhile
-	s.registerBackupCancel(ctx, "flash", cancel)
+	if err := s.registerBackupCancel(ctx, "flash", cancel); err != nil {
+		return backup.Summary{}, err
+	}
 	defer s.endBackupCancel("flash", &retErr)
 	// Whether this attempt succeeds or not: a backup that failed on a full disk
 	// is the reading the capacity rule most needs.
@@ -15680,7 +15686,9 @@ func (s *Service) BackupFileSet(ctx context.Context, id string) (_ backup.Summar
 	// that answers "cancelled: false" and does nothing. The name needs the
 	// loaded set, hence the place below the lookup: the settings read and row
 	// lookup above cannot hang and are not worth cancelling.
-	s.registerBackupCancel(ctx, "files:"+set.Name, cancel)
+	if err := s.registerBackupCancel(ctx, "files:"+set.Name, cancel); err != nil {
+		return backup.Summary{}, err
+	}
 	defer s.endBackupCancel("files:"+set.Name, &retErr)
 	// Everything down to the orchestrator returns before it records a run, so
 	// a failure there is recorded and sent here, as Backup does.
@@ -17079,7 +17087,9 @@ func (s *Service) BackupConfig(ctx context.Context) (_ backup.Summary, retErr er
 	ctx, cancel := backupHoldCtx(ctx)
 	defer cancel()
 	defer s.lockDomain("config")() // serialise per repo; blocks maintenance ops meanwhile
-	s.registerBackupCancel(ctx, "config", cancel)
+	if err := s.registerBackupCancel(ctx, "config", cancel); err != nil {
+		return backup.Summary{}, err
+	}
 	defer s.endBackupCancel("config", &retErr)
 	// Whether this attempt succeeds or not: a backup that failed on a full disk
 	// is the reading the capacity rule most needs.

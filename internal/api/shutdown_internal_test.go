@@ -116,3 +116,21 @@ func TestRunsAdapterWithoutAServiceStillWorks(t *testing.T) {
 		t.Fatal("zero-value runsAdapter unexpectedly carries a Service")
 	}
 }
+
+func TestNoBackupStartsOnceShutdownBegan(t *testing.T) {
+	s := &Service{}
+	s.BeginShutdown()
+
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	err := s.registerBackupCancel(ctx, "container:app08", cancel)
+	if err == nil {
+		t.Fatal("a backup started after the stop signal, and the kill cuts it off")
+	}
+	if !IsBackupCancelled(err) {
+		t.Fatalf("a backup refused for the shutdown counts as a failure of its round: %v", err)
+	}
+	if s.inFlightBackups() != 0 {
+		t.Fatal("the refused backup was left registered")
+	}
+}

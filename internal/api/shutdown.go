@@ -20,8 +20,16 @@ const shutdownGrace = 10 * time.Second
 // progress key so shutdown and CancelBackupRun can reach it, and the context it
 // cancels, so CancelBackupRun can tell a backup the stall guard already stopped.
 // Pair it with a deferred unregisterBackupCancel.
-func (s *Service) registerBackupCancel(ctx context.Context, key string, cancel context.CancelFunc) {
+//
+// Once BeginShutdown ran it refuses, so a scheduled pass cannot start its next
+// backup in the seconds before Docker kills the process. The check shares the
+// lock with BeginShutdown's sweep, so a backup is either swept or refused.
+func (s *Service) registerBackupCancel(ctx context.Context, key string, cancel context.CancelFunc) error {
 	s.cancelMu.Lock()
+	defer s.cancelMu.Unlock()
+	if s.shuttingDown.Load() {
+		return errShuttingDown
+	}
 	if s.backupCancels == nil {
 		s.backupCancels = map[string]context.CancelFunc{}
 	}
@@ -30,7 +38,7 @@ func (s *Service) registerBackupCancel(ctx context.Context, key string, cancel c
 	}
 	s.backupCancels[key] = cancel
 	s.backupCtxs[key] = ctx
-	s.cancelMu.Unlock()
+	return nil
 }
 
 // bindBackupRun records the run the backup under key writes, so a cancel aimed
@@ -61,6 +69,10 @@ func (s *Service) unregisterBackupCancel(key string) {
 // cancellation mark ends with the run, so a caller that logs the error later
 // can only tell from the error itself.
 var errBackupCancelled = errors.New("backup cancelled by the user")
+
+// errShuttingDown refuses a backup that would start after the stop signal. It
+// counts as cancelled, so the pass it belongs to records no failure.
+var errShuttingDown error = cancelledBackupError{errors.New("BombVault is shutting down")}
 
 type cancelledBackupError struct{ err error }
 
