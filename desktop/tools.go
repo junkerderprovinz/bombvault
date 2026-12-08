@@ -65,7 +65,7 @@ func unpack(packed fs.FS, src, dst string) error {
 	if err != nil {
 		return err
 	}
-	defer os.Remove(tmp.Name()) //nolint:errcheck // gone after the rename
+	defer os.Remove(tmp.Name())                 //nolint:errcheck // gone after the rename
 	if _, err := io.Copy(tmp, zr); err != nil { //nolint:gosec // G110: the archive is the app's own
 		_ = tmp.Close()
 		return err
