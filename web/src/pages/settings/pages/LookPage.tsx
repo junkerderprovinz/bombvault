@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from "react";
-import { AccentCard, IconResetArrow } from "../AccentCard";
+import { AccentCard, IconResetArrow, ToneRows } from "../AccentCard";
 import { OledRow, ThemePicker } from "../ThemeCard";
 import { LanguagePicker } from "../LanguageCard";
 import { Button } from "../../../components/Button";
@@ -386,23 +386,23 @@ export function LookPage() {
         </Rows>
       </Card>
 
-      {/* Accent colour and rainbow mode share one card. Turning the rainbow
-          on sets data-rainbow and --rb-0..--rb-7 on <html>, which recolours
-          every hue-enabled control; the sidebar is not one of them
-          (Sidebar.tsx says why). The two reset badges stay neutral, so a
-          reset does not blend into the colours it resets. */}
+      {/* Accent colour, ground tone and rainbow mode share one card. Turning
+          the rainbow on sets data-rainbow and --rb-0..--rb-7 on <html>, which
+          recolours every hue-enabled control; the sidebar is not one of them
+          (Sidebar.tsx says why). The palette's reset badge stays neutral, so
+          a reset does not blend into the colours it resets. */}
       {(() => {
       const hueIdx = nextHue();
       // Whether the palette row has anything left to reset, compared
-      // case-insensitively like AccentCard's presetsAreDefault: setRainbow()
-      // accepts either case, so "#ff8389" typed by hand still counts as the
-      // default.
+      // case-insensitively: setRainbow() accepts either case, so "#ff8389"
+      // typed by hand still counts as the default.
       const paletteIsDefault =
         rainbow.palette.length === RAINBOW.length &&
         rainbow.palette.every((hex, i) => hex.toLowerCase() === RAINBOW[i]?.toLowerCase());
       return (
       <Card title={t("settings.colors")} hueIndex={hueIdx}>
         <AccentCard t={t} rainbowOn={rainbow.on} />
+        <ToneRows />
         <div className="flex flex-col gap-3">
           {/* Three toggles rendered together are a list, so each takes a
               rainbow position of its own, counted locally like the Domains
@@ -464,7 +464,7 @@ export function LookPage() {
             hueIndex={2}
           />
 
-          {/* The same row shape as the accent swatches, because it is the
+          {/* The same row shape as the accent row, because it is the
               same job. setRainbow() and isValidPalette() validate the whole
               palette before it reaches the document (lib/appearance.ts). */}
           <div className="flex items-center gap-2 flex-wrap">

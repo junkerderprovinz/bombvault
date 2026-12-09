@@ -5,7 +5,6 @@ import {
   DEFAULT_ACCENT,
   DEFAULT_ACCENT_CONTRAST,
   DEFAULT_ACCENT_PRESETS,
-  isValidAccentPresets,
 } from "./accent";
 
 describe("contrastOn", () => {
@@ -76,7 +75,6 @@ describe("softTint", () => {
   });
 });
 
-// Storage is covered in accent.dom.test.ts.
 describe("DEFAULT_ACCENT_PRESETS", () => {
   it("is a fixed set of eight valid, unique hex colours", () => {
     expect(DEFAULT_ACCENT_PRESETS).toHaveLength(8);
@@ -98,27 +96,5 @@ describe("DEFAULT_ACCENT_PRESETS", () => {
       "#FF8389",
       "#BE95FF",
     ]);
-  });
-});
-
-describe("isValidAccentPresets", () => {
-  it("accepts the built-in default preset set", () => {
-    expect(isValidAccentPresets(DEFAULT_ACCENT_PRESETS)).toBe(true);
-  });
-
-  it("accepts any full set of 8 valid hex colours", () => {
-    const custom = ["#111111", "#222222", "#333333", "#444444", "#555555", "#666666", "#777777", "#888888"];
-    expect(isValidAccentPresets(custom)).toBe(true);
-  });
-
-  it("rejects the whole set when one entry is invalid", () => {
-    const almostAllValid = [...DEFAULT_ACCENT_PRESETS.slice(0, 7), "javascript:alert(1)"];
-    expect(isValidAccentPresets(almostAllValid)).toBe(false);
-  });
-
-  it("rejects a set with the wrong length, short or long", () => {
-    expect(isValidAccentPresets(DEFAULT_ACCENT_PRESETS.slice(0, 7))).toBe(false);
-    expect(isValidAccentPresets([...DEFAULT_ACCENT_PRESETS, "#000000"])).toBe(false);
-    expect(isValidAccentPresets([])).toBe(false);
   });
 });

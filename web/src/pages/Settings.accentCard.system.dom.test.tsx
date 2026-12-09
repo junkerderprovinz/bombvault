@@ -26,8 +26,7 @@ function renderCard() {
   );
 }
 
-const wand = () => screen.queryByRole("button", { name: "System color" });
-const ring = (el: HTMLElement) => (el.closest("span.rounded-pill") as HTMLElement).style.borderColor;
+const wand = () => screen.queryByRole("radio", { name: "System colour" });
 
 beforeEach(() => {
   localStorage.clear();
@@ -51,20 +50,19 @@ describe("the wand swatch", () => {
   it("comes and goes with the device's colour, first in the row", () => {
     renderCard();
     act(() => setSystemAccent(TONES));
-    const swatches = screen.getAllByRole("button").filter((b) => /System color|Preset/.test(b.getAttribute("aria-label") ?? ""));
-    expect(swatches[0]).toBe(wand());
-    expect(wand()!.style.background).toBe("rgb(168, 200, 255)");
+    expect(screen.getAllByRole("radio")[0]).toBe(wand());
+    expect((wand()!.firstElementChild as HTMLElement).style.background).toBe("rgb(168, 200, 255)");
     act(() => setSystemAccent(undefined));
     expect(wand()).toBeNull();
   });
 
-  it("is chosen on this device alone and takes the ring from the preset", () => {
+  it("is chosen on this device alone and takes the check from the preset", () => {
     localStorage.setItem("bv-accent", "#1D99F3");
     renderCard();
     act(() => setSystemAccent(TONES));
     fireEvent.click(wand()!);
-    expect(wand()!.getAttribute("aria-pressed")).toBe("true");
-    expect(ring(screen.getByRole("button", { name: "Preset 2" }))).toBe("var(--stone-border)");
+    expect(wand()!.getAttribute("aria-checked")).toBe("true");
+    expect(screen.getByRole("radio", { name: "Blue" }).getAttribute("aria-checked")).toBe("false");
     expect(localStorage.getItem("bv-accent")).toBe("#1D99F3");
     expect(localStorage.getItem("bv-accent-device")).toBe("system");
     expect(save).not.toHaveBeenCalled();
@@ -75,8 +73,8 @@ describe("the wand swatch", () => {
     renderCard();
     act(() => setSystemAccent(TONES));
     fireEvent.click(wand()!);
-    fireEvent.click(screen.getByRole("button", { name: "Preset 3" }).closest("span.rounded-pill")!);
-    expect(wand()!.getAttribute("aria-pressed")).toBe("false");
+    fireEvent.click(screen.getByRole("radio", { name: "Green" }));
+    expect(wand()!.getAttribute("aria-checked")).toBe("false");
     expect(localStorage.getItem("bv-accent-device")).toBeNull();
   });
 });

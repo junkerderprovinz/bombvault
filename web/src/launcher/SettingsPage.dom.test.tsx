@@ -149,11 +149,11 @@ describe("the app's appearance", () => {
 
   it("offers Material You's colour first and keeps the choice on the phone", () => {
     renderPage();
-    expect(screen.queryByRole("button", { name: "System color" })).toBeNull();
+    expect(screen.queryByRole("radio", { name: "System colour" })).toBeNull();
     act(() => setSystemAccent({ light: "#3F5F91", dark: "#A8C8FF" }));
-    const wand = screen.getByRole("button", { name: "System color" });
+    const wand = screen.getByRole("radio", { name: "System colour" });
     fireEvent.click(wand);
-    expect(wand.getAttribute("aria-pressed")).toBe("true");
+    expect(wand.getAttribute("aria-checked")).toBe("true");
     expect(localStorage.getItem("bv-accent-device")).toBe("system");
     expect(document.documentElement.style.getPropertyValue("--accent")).toBe("#A8C8FF");
     expect(following()).toBe(true);

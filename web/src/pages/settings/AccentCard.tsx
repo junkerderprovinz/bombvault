@@ -1,20 +1,21 @@
-import { AccentPresetSwatch, SystemAccentSwatch } from "../settings/shared";
-import { Badge } from "../../components/Badge";
+import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
+import { componentText } from "@glimstone/core";
+import { AccentChoice, ToneChoice } from "../../components/AccentChoice";
 import { InfoBubble } from "../../components/InfoBubble";
+import { Selector } from "../../components/Selector";
+import { IconToneNeutral, IconToneSoft, IconToneStrong } from "../../components/glyphs";
+import { SettingRow } from "../../components/storage/rows";
 import {
   getAccent,
   setAccent,
-  DEFAULT_ACCENT,
-  getAccentPresets,
-  setAccentPresets,
-  DEFAULT_ACCENT_PRESETS,
   chooseSystemAccent,
   subscribeSystemAccent,
   systemAccent,
   systemAccentChosen,
+  SYSTEM_ACCENT,
 } from "../../lib/accent";
+import { getTone, getToneStrength, setTone, setToneStrength, TONE_STRENGTHS, type ToneStrength } from "../../lib/look";
 import { watchDarkShowing } from "../../lib/theme";
-import { useState, useSyncExternalStore } from "react";
 import { useT } from "../../lib/i18n";
 
 // The device's colour has a tone per theme, so a theme switch changes it too.
@@ -33,6 +34,38 @@ export function useSystemAccent(): string | undefined {
   return useSyncExternalStore(subscribeSystemColour, systemAccent);
 }
 
+/** The accent row as the settings store it: the word system while the
+ *  device's colour is chosen and shown, otherwise the stored hex. It hands
+ *  back the value, the way to choose, and a way to read the stored choice
+ *  again after something else wrote it. */
+export function useAccentChoice(): [string, (next: string) => void, () => void] {
+  const [accent, setAccentLocal] = useState(getAccent);
+  const [systemChosen, setSystemChosen] = useState(systemAccentChosen);
+  const system = useSystemAccent();
+  const value = systemChosen && system !== undefined ? SYSTEM_ACCENT : accent;
+  function choose(next: string) {
+    if (next === SYSTEM_ACCENT) {
+      chooseSystemAccent();
+      setSystemChosen(true);
+      return;
+    }
+    setAccent(next);
+    setAccentLocal(next);
+    setSystemChosen(false);
+  }
+  const reread = useCallback(() => {
+    setAccentLocal(getAccent());
+    setSystemChosen(systemAccentChosen());
+  }, []);
+  return [value, choose, reread];
+}
+
+const TONE_GLYPHS: Record<ToneStrength, React.ReactNode> = {
+  neutral: <IconToneNeutral />,
+  soft: <IconToneSoft />,
+  strong: <IconToneStrong />,
+};
+
 export function AccentCard({
   t,
   rainbowOn = false,
@@ -44,99 +77,78 @@ export function AccentCard({
    *  choose an accent again rather than claiming it has no effect. */
   rainbowOn?: boolean;
 }) {
-  const [accentHex, setAccentHex] = useState<string>(() => getAccent());
-  const [presets, setPresets] = useState<string[]>(() => getAccentPresets());
-  const [systemChosen, setSystemChosen] = useState(systemAccentChosen);
+  const { lang } = useT();
+  const words = useMemo(() => componentText(lang), [lang]);
+  const [accent, chooseAccent] = useAccentChoice();
   const system = useSystemAccent();
-  const systemShown = systemChosen && system !== undefined;
-
-  function selectAccent(hex: string) {
-    setAccentHex(hex);
-    setAccent(hex);
-    setSystemChosen(false);
-  }
-
-  function changePreset(index: number, hex: string) {
-    setPresets((prev) => {
-      const next = prev.slice();
-      next[index] = hex;
-      return setAccentPresets(next);
-    });
-  }
-
-  // One reset restores both the accent and the presets, so it is enabled when
-  // either has drifted.
-  const accentIsDefault = !systemChosen && accentHex.toLowerCase() === DEFAULT_ACCENT.toLowerCase();
-  const presetsAreDefault = presets.every(
-    (hex, i) => hex.toLowerCase() === DEFAULT_ACCENT_PRESETS[i]?.toLowerCase()
-  );
-  const nothingToReset = accentIsDefault && presetsAreDefault;
 
   return (
-    // The dimming sits on the label and the swatch group rather than on the
-    // row: opacity applies to a whole subtree, and the info bubble in the row
-    // has to stay readable.
+    // The dimming sits on the label and the discs rather than on the row:
+    // opacity applies to a whole subtree, and the info bubble in the row has
+    // to stay readable.
     <div className="flex items-center gap-3 flex-wrap">
-      <span className={`text-sm text-stone-text ${rainbowOn ? "opacity-45" : ""}`}>
-        {t("settings.accentColor")}
-      </span>
+      <span className={`text-sm text-stone-text ${rainbowOn ? "opacity-45" : ""}`}>{t("settings.accentColor")}</span>
       {/* Only while the rainbow owns the colours: an (i) that is always there
           would suggest the control itself needs explaining. */}
       {rainbowOn && <InfoBubble tip={t("settings.accentRainbowHint")} />}
-      <div className={`flex items-center gap-2 flex-wrap ms-auto ${rainbowOn ? "opacity-45" : ""}`}>
-        {system !== undefined && (
-          <SystemAccentSwatch
-            hex={system}
-            active={systemShown}
-            onSelect={() => {
-              chooseSystemAccent();
-              setSystemChosen(true);
-            }}
-            disabled={rainbowOn}
-            label={t("settings.systemAccent")}
-          />
-        )}
-        {/* Every preset opens the colour picker, so a custom colour is set by
-            editing a preset. */}
-        {presets.map((hex, i) => (
-          <AccentPresetSwatch
-            key={i}
-            hex={hex}
-            index={i}
-            active={!systemShown && accentHex.toLowerCase() === hex.toLowerCase()}
-            onSelect={selectAccent}
-            onChangePreset={(v) => changePreset(i, v)}
-            disabled={rainbowOn}
-            t={t}
-          />
-        ))}
-        {/* A neutral square badge rather than a colour-engine Button: it has
-            the same box and border as the swatches beside it, and an accent
-            fill would make it read as one more colour to pick when it throws
-            the picked colour away. The border also keeps its fill the size of
-            a swatch's disc. The rainbow-palette reset mirrors it. */}
-        <Badge
-          as="button"
-          size="icon"
-          tone="neutral"
-          tip={t("settings.accentReset")}
-          onClick={() => {
-            selectAccent(DEFAULT_ACCENT);
-            setPresets(setAccentPresets(DEFAULT_ACCENT_PRESETS));
-          }}
-          disabled={nothingToReset || rainbowOn}
-          className="border-2 border-stone-border"
-        >
-          <IconResetArrow />
-        </Badge>
+      <div className={`ms-auto ${rainbowOn ? "opacity-45" : ""}`}>
+        <AccentChoice
+          label={t("settings.accentColor")}
+          text={words.accentChoice}
+          value={accent}
+          system={system}
+          disabled={rainbowOn}
+          onChange={chooseAccent}
+        />
       </div>
     </div>
   );
 }
 
-// IconResetArrow is the glyph of the accent and rainbow-palette reset badges.
-// It is bolder than IconRecovery and IconRestore because at 16px, beside a row
-// of saturated swatches, a thinner ring reads as a "C".
+/** ToneRows are the ground tone under the accent and its strength: the stone
+ *  follows the accent until a colour of its own is picked. */
+export function ToneRows() {
+  const { lang } = useT();
+  const words = useMemo(() => componentText(lang), [lang]);
+  const [tone, setToneLocal] = useState(getTone);
+  const [strength, setStrengthLocal] = useState(getToneStrength);
+  return (
+    <>
+      <div className="flex items-center gap-3 flex-wrap">
+        <span className="text-sm text-stone-text">{words.tone.label}</span>
+        <InfoBubble tip={words.tone.hint} />
+        <div className="ms-auto">
+          <ToneChoice
+            label={words.tone.label}
+            text={words.toneChoice}
+            value={tone}
+            onChange={(next) => {
+              setTone(next);
+              setToneLocal(next);
+            }}
+          />
+        </div>
+      </div>
+      <SettingRow label={words.tone.strength}>
+        <Selector
+          items={TONE_STRENGTHS.map((s) => ({ id: s, label: words.tone[s], icon: TONE_GLYPHS[s] }))}
+          label={words.tone.strength}
+          select="one"
+          active={strength}
+          onChange={(id) => {
+            const next = id as ToneStrength;
+            setToneStrength(next);
+            setStrengthLocal(next);
+          }}
+        />
+      </SettingRow>
+    </>
+  );
+}
+
+// IconResetArrow is the glyph of the rainbow-palette reset badge. It is bolder
+// than IconRecovery and IconRestore because at 16px, beside a row of saturated
+// swatches, a thinner ring reads as a "C".
 export function IconResetArrow() {
   return (
     <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true">

@@ -3,13 +3,13 @@
     {
       "name": "web",
       "mode": "port",
-      "version": "5.0.5",
+      "version": "5.0.8",
       "versionFile": "web/src/lib/glimstoneVersion.ts"
     },
     {
       "name": "web packages",
       "mode": "npm",
-      "version": "5.0.5",
+      "version": "5.0.8",
       "package": "web/package.json"
     }
   ]

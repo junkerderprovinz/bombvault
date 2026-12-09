@@ -1411,13 +1411,6 @@ export const en = {
   "settings.colors": "Colors",
   "settings.accentColor": "Accent color",
   "settings.accentRainbowHint": "Rainbow mode is on. Turn it off to choose an accent colour again.",
-  // "settings.accentPreset" numbers each swatch's accessible name ("Preset 1",
-  // "Preset 2", …), as "settings.rainbowPalette" does for the rainbow palette.
-  // "settings.accentReset" labels the row's single reset, which restores both
-  // the presets and the default accent, so the label names both.
-  "settings.accentPreset": "Preset",
-  "settings.accentReset": "Reset accent color and presets",
-  "settings.systemAccent": "System color",
   // Shape: the corner radius, applied everywhere through one attribute (the
   // [data-shape] rules in index.css, applyShape() in lib/shape.ts). The wording
   // matches KnightLoader's copy of this picker, so both apps name it the same
@@ -7390,9 +7383,6 @@ export const de: Translations = {
   "settings.colors": "Farben",
   "settings.accentColor": "Akzentfarbe",
   "settings.accentRainbowHint": "Der Regenbogenmodus ist an. Schalte ihn aus, um wieder eine Akzentfarbe zu wählen.",
-  "settings.accentPreset": "Voreinstellung",
-  "settings.accentReset": "Akzentfarbe und Voreinstellungen zurücksetzen",
-  "settings.systemAccent": "Systemfarbe",
   "settings.shape": "Ecken",
   "settings.shapeHint": "Gilt für Karten, Knöpfe, Reiter, Eingabefelder und Abzeichen zugleich.",
   "settings.shape.round": "Rund",

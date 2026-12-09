@@ -324,10 +324,10 @@
 :where(:root[data-layout="flat"]) .glim-card:not(.glim-modal-card) {
   background-color: transparent;
   box-shadow: none;
-  --stone-surface2: light-dark(oklch(from var(--accent) 0.94 min(calc(c * 0.03), 0.005) h), oklch(from var(--accent) 0.29 min(calc(c * 0.07), 0.011) h));
+  --stone-surface2: light-dark(oklch(from var(--tone) 0.94 calc(min(calc(c * 0.03), 0.005) * var(--tone-strength)) h), oklch(from var(--tone) 0.29 calc(min(calc(c * 0.07), 0.011) * var(--tone-strength)) h));
 }
 :where(:root[data-layout="flat"][data-oled]) .glim-card:not(.glim-modal-card) {
-  --stone-surface2: light-dark(oklch(from var(--accent) 0.94 min(calc(c * 0.03), 0.005) h), oklch(from var(--accent) 0.28 min(calc(c * 0.07), 0.011) h));
+  --stone-surface2: light-dark(oklch(from var(--tone) 0.94 calc(min(calc(c * 0.03), 0.005) * var(--tone-strength)) h), oklch(from var(--tone) 0.28 calc(min(calc(c * 0.07), 0.011) * var(--tone-strength)) h));
 }
 
 .glim-btn {
@@ -1270,6 +1270,24 @@
    0.006 on the light one, so a saturated accent warms or cools the stone and a
    grey one leaves it grey. The values are GlimStone's tokens.css. */
 
+/* The ground tone: the hue the stone ramp leans toward, and how far. It follows
+   the accent until lib/tone.ts sets a colour of its own as --tone on the root.
+   data-tone picks the strength: neutral leaves the stone grey, soft is the
+   stone's usual lean, and strong triples it, which keeps every text step at its
+   contrast because the lean moves chroma and not lightness. --tone is declared
+   on the root alone, so a rainbow position's own accent leaves the stone
+   around it as it is. */
+:root {
+  --tone: var(--accent);
+  --tone-strength: 1;
+}
+:root[data-tone="neutral"] {
+  --tone-strength: 0;
+}
+:root[data-tone="strong"] {
+  --tone-strength: 3;
+}
+
 :root,
 [data-theme="dark"] {
   color-scheme: dark;
@@ -1311,31 +1329,31 @@
   --brand-unraid-from: #e32929;
   --brand-unraid-to:   #ff8d30;
 
-  --stone-ground:       oklch(from var(--accent) 0.175 min(calc(c * 0.07), 0.011) h);
-  --stone-surface:      oklch(from var(--accent) 0.235 min(calc(c * 0.07), 0.011) h);
-  --stone-surface2:     oklch(from var(--accent) 0.29 min(calc(c * 0.07), 0.011) h);
-  --stone-surface3:     oklch(from var(--accent) 0.36 min(calc(c * 0.07), 0.011) h);
-  --stone-border:       oklch(from var(--accent) 0.3 min(calc(c * 0.07), 0.011) h);
+  --stone-ground:       oklch(from var(--tone) 0.175 calc(min(calc(c * 0.07), 0.011) * var(--tone-strength)) h);
+  --stone-surface:      oklch(from var(--tone) 0.235 calc(min(calc(c * 0.07), 0.011) * var(--tone-strength)) h);
+  --stone-surface2:     oklch(from var(--tone) 0.29 calc(min(calc(c * 0.07), 0.011) * var(--tone-strength)) h);
+  --stone-surface3:     oklch(from var(--tone) 0.36 calc(min(calc(c * 0.07), 0.011) * var(--tone-strength)) h);
+  --stone-border:       oklch(from var(--tone) 0.3 calc(min(calc(c * 0.07), 0.011) * var(--tone-strength)) h);
 
   /* The third tier of the hover ramp. Hover moves up the surface ramp, and a
      control already filled with surface3 (the neutral button, a raised
      segment) needs a step beyond it, or it would dim under the pointer. */
-  --stone-hover-raised: oklch(from var(--accent) 0.44 min(calc(c * 0.07), 0.011) h);
+  --stone-hover-raised: oklch(from var(--tone) 0.44 calc(min(calc(c * 0.07), 0.011) * var(--tone-strength)) h);
 
   /* A touch lighter than the ground, so the rail reads as its own column. */
-  --stone-sidebar:      oklch(from var(--accent) 0.215 min(calc(c * 0.07), 0.011) h);
+  --stone-sidebar:      oklch(from var(--tone) 0.215 calc(min(calc(c * 0.07), 0.011) * var(--tone-strength)) h);
 
   /* Whatever floats over the page, a menu, a list, a bubble, a toast or a
      window: one step above the card, so it stands off the card it opens over
      without a frame. */
-  --surface-overlay:    oklch(from var(--accent) 0.275 min(calc(c * 0.07), 0.011) h);
+  --surface-overlay:    oklch(from var(--tone) 0.275 calc(min(calc(c * 0.07), 0.011) * var(--tone-strength)) h);
 
   /* Three steps of text, the last still legible at 12px, and the nav text a
      touch brighter than the sub step. */
-  --stone-text:       oklch(from var(--accent) 0.95 min(calc(c * 0.03), 0.005) h);
-  --stone-text-sub:   oklch(from var(--accent) 0.8 min(calc(c * 0.05), 0.009) h);
-  --stone-text-muted: oklch(from var(--accent) 0.67 min(calc(c * 0.07), 0.011) h);
-  --sidebar-text:     oklch(from var(--accent) 0.88 min(calc(c * 0.05), 0.009) h);
+  --stone-text:       oklch(from var(--tone) 0.95 calc(min(calc(c * 0.03), 0.005) * var(--tone-strength)) h);
+  --stone-text-sub:   oklch(from var(--tone) 0.8 calc(min(calc(c * 0.05), 0.009) * var(--tone-strength)) h);
+  --stone-text-muted: oklch(from var(--tone) 0.67 calc(min(calc(c * 0.07), 0.011) * var(--tone-strength)) h);
+  --sidebar-text:     oklch(from var(--tone) 0.88 calc(min(calc(c * 0.05), 0.009) * var(--tone-strength)) h);
 
   /* A tile set straight on a card (an MCP key, an off-site target): one step
      lighter than the card, with its chips and switch one step above that. */
@@ -1346,8 +1364,8 @@
 
   /* A switch that is off: 3:1 against the card and against the knob. The
      knob is a dark stone, where a white one would glare. */
-  --toggle-off:         oklch(from var(--accent) 0.54 min(calc(c * 0.07), 0.011) h);
-  --toggle-knob:        oklch(from var(--accent) 0.2 min(calc(c * 0.07), 0.011) h);
+  --toggle-off:         oklch(from var(--tone) 0.54 calc(min(calc(c * 0.07), 0.011) * var(--tone-strength)) h);
+  --toggle-knob:        oklch(from var(--tone) 0.2 calc(min(calc(c * 0.07), 0.011) * var(--tone-strength)) h);
   --toggle-knob-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
 
   /* A tile at rest: a quiet wash of the theme's ink, so it still reads as
@@ -1406,7 +1424,7 @@
 
   /* A field's placeholder takes the sub step, the dimmest that reads at 4.5:1
      on every field fill. Muted text falls under it on a well's field. */
-  --field-placeholder: oklch(from var(--accent) 0.8 min(calc(c * 0.05), 0.009) h);
+  --field-placeholder: oklch(from var(--tone) 0.8 calc(min(calc(c * 0.05), 0.009) * var(--tone-strength)) h);
 
   /* The four state hues, soft and on one band of lightness per theme, so none
      of them shouts over the others. A hue's text stands a step further from
@@ -1474,21 +1492,21 @@
   color-scheme: light;
 
   /* The light ramp, mirroring the dark one step for step. */
-  --stone-ground:       oklch(from var(--accent) 0.975 min(calc(c * 0.03), 0.005) h);
-  --stone-surface:      oklch(from var(--accent) 0.997 min(calc(c * 0.01), 0.002) h);
-  --stone-surface2:     oklch(from var(--accent) 0.955 min(calc(c * 0.03), 0.005) h);
-  --stone-surface3:     oklch(from var(--accent) 0.905 min(calc(c * 0.035), 0.006) h);
-  --stone-border:       oklch(from var(--accent) 0.905 min(calc(c * 0.035), 0.006) h);
+  --stone-ground:       oklch(from var(--tone) 0.975 calc(min(calc(c * 0.03), 0.005) * var(--tone-strength)) h);
+  --stone-surface:      oklch(from var(--tone) 0.997 calc(min(calc(c * 0.01), 0.002) * var(--tone-strength)) h);
+  --stone-surface2:     oklch(from var(--tone) 0.955 calc(min(calc(c * 0.03), 0.005) * var(--tone-strength)) h);
+  --stone-surface3:     oklch(from var(--tone) 0.905 calc(min(calc(c * 0.035), 0.006) * var(--tone-strength)) h);
+  --stone-border:       oklch(from var(--tone) 0.905 calc(min(calc(c * 0.035), 0.006) * var(--tone-strength)) h);
   /* The third hover tier, one step darker here (see the dark block). */
-  --stone-hover-raised: oklch(from var(--accent) 0.86 min(calc(c * 0.05), 0.009) h);
-  --stone-sidebar:      oklch(from var(--accent) 0.995 min(calc(c * 0.015), 0.003) h);
+  --stone-hover-raised: oklch(from var(--tone) 0.86 calc(min(calc(c * 0.05), 0.009) * var(--tone-strength)) h);
+  --stone-sidebar:      oklch(from var(--tone) 0.995 calc(min(calc(c * 0.015), 0.003) * var(--tone-strength)) h);
   /* White, the card's own, which its shadow lifts. */
   --surface-overlay:    #ffffff;
 
-  --stone-text:       oklch(from var(--accent) 0.2 min(calc(c * 0.05), 0.009) h);
-  --stone-text-sub:   oklch(from var(--accent) 0.43 min(calc(c * 0.07), 0.011) h);
-  --stone-text-muted: oklch(from var(--accent) 0.52 min(calc(c * 0.07), 0.011) h);
-  --sidebar-text:     oklch(from var(--accent) 0.32 min(calc(c * 0.07), 0.011) h);
+  --stone-text:       oklch(from var(--tone) 0.2 calc(min(calc(c * 0.05), 0.009) * var(--tone-strength)) h);
+  --stone-text-sub:   oklch(from var(--tone) 0.43 calc(min(calc(c * 0.07), 0.011) * var(--tone-strength)) h);
+  --stone-text-muted: oklch(from var(--tone) 0.52 calc(min(calc(c * 0.07), 0.011) * var(--tone-strength)) h);
+  --sidebar-text:     oklch(from var(--tone) 0.32 calc(min(calc(c * 0.07), 0.011) * var(--tone-strength)) h);
 
   /* A faint grey tile on the white card; see the dark block. */
   --glim-tile-bg:           var(--stone-ground);
@@ -1496,7 +1514,7 @@
   --glim-tile-switch-off:   var(--toggle-off);
   --glim-tile-well:         var(--stone-surface);
 
-  --toggle-off:         oklch(from var(--accent) 0.64 min(calc(c * 0.05), 0.009) h);
+  --toggle-off:         oklch(from var(--tone) 0.64 calc(min(calc(c * 0.05), 0.009) * var(--tone-strength)) h);
   --toggle-knob:        #ffffff;
   --toggle-knob-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
   --tile-rest:          rgba(0, 0, 0, 0.045);
@@ -1519,7 +1537,7 @@
   /* The ring is this theme's ink, as in the dark block. */
   --focus-ring: var(--accent-text);
   --focus-ring-flat: var(--accent-text);
-  --field-placeholder: oklch(from var(--accent) 0.43 min(calc(c * 0.07), 0.011) h);
+  --field-placeholder: oklch(from var(--tone) 0.43 calc(min(calc(c * 0.07), 0.011) * var(--tone-strength)) h);
 
   --glim-scrim: rgba(0, 0, 0, .42);
 
@@ -1546,7 +1564,7 @@
      ground, where the dark #78a9ff would be 2.4:1. */
   --status-offsite-text:      #0043ce;  /* blue-70 */
 
-  --status-neutral-text:      #6f6f6f;
+  --status-neutral-text:      #6e6e6e;
   --status-neutral-bg:        rgba(0, 0, 0, 0.045);
   --status-neutral-solid:     #8d8d8d;
 
@@ -1569,23 +1587,23 @@
   :root:not([data-theme]) {
     color-scheme: light;
 
-    --stone-ground:       oklch(from var(--accent) 0.975 min(calc(c * 0.03), 0.005) h);
-    --stone-sidebar:      oklch(from var(--accent) 0.995 min(calc(c * 0.015), 0.003) h);
-    --stone-surface:      oklch(from var(--accent) 0.997 min(calc(c * 0.01), 0.002) h);
-    --stone-surface2:     oklch(from var(--accent) 0.955 min(calc(c * 0.03), 0.005) h);
-    --stone-surface3:     oklch(from var(--accent) 0.905 min(calc(c * 0.035), 0.006) h);
-    --stone-hover-raised: oklch(from var(--accent) 0.86 min(calc(c * 0.05), 0.009) h);
-    --stone-border:       oklch(from var(--accent) 0.905 min(calc(c * 0.035), 0.006) h);
+    --stone-ground:       oklch(from var(--tone) 0.975 calc(min(calc(c * 0.03), 0.005) * var(--tone-strength)) h);
+    --stone-sidebar:      oklch(from var(--tone) 0.995 calc(min(calc(c * 0.015), 0.003) * var(--tone-strength)) h);
+    --stone-surface:      oklch(from var(--tone) 0.997 calc(min(calc(c * 0.01), 0.002) * var(--tone-strength)) h);
+    --stone-surface2:     oklch(from var(--tone) 0.955 calc(min(calc(c * 0.03), 0.005) * var(--tone-strength)) h);
+    --stone-surface3:     oklch(from var(--tone) 0.905 calc(min(calc(c * 0.035), 0.006) * var(--tone-strength)) h);
+    --stone-hover-raised: oklch(from var(--tone) 0.86 calc(min(calc(c * 0.05), 0.009) * var(--tone-strength)) h);
+    --stone-border:       oklch(from var(--tone) 0.905 calc(min(calc(c * 0.035), 0.006) * var(--tone-strength)) h);
     --surface-overlay:    #ffffff;
-    --stone-text:       oklch(from var(--accent) 0.2 min(calc(c * 0.05), 0.009) h);
-    --stone-text-sub:   oklch(from var(--accent) 0.43 min(calc(c * 0.07), 0.011) h);
-    --stone-text-muted: oklch(from var(--accent) 0.52 min(calc(c * 0.07), 0.011) h);
-    --sidebar-text:     oklch(from var(--accent) 0.32 min(calc(c * 0.07), 0.011) h);
+    --stone-text:       oklch(from var(--tone) 0.2 calc(min(calc(c * 0.05), 0.009) * var(--tone-strength)) h);
+    --stone-text-sub:   oklch(from var(--tone) 0.43 calc(min(calc(c * 0.07), 0.011) * var(--tone-strength)) h);
+    --stone-text-muted: oklch(from var(--tone) 0.52 calc(min(calc(c * 0.07), 0.011) * var(--tone-strength)) h);
+    --sidebar-text:     oklch(from var(--tone) 0.32 calc(min(calc(c * 0.07), 0.011) * var(--tone-strength)) h);
     --glim-tile-bg:           var(--stone-ground);
     --glim-tile-raised:       var(--stone-surface2);
     --glim-tile-switch-off:   var(--toggle-off);
     --glim-tile-well:         var(--stone-surface);
-    --toggle-off:         oklch(from var(--accent) 0.64 min(calc(c * 0.05), 0.009) h);
+    --toggle-off:         oklch(from var(--tone) 0.64 calc(min(calc(c * 0.05), 0.009) * var(--tone-strength)) h);
     --toggle-knob:        #ffffff;
     --toggle-knob-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
     --tile-rest:          rgba(0, 0, 0, 0.045);
@@ -1597,7 +1615,7 @@
     --glim-scrim: rgba(0, 0, 0, .42);
     --focus-ring: var(--accent-text);
     --focus-ring-flat: var(--accent-text);
-    --field-placeholder: oklch(from var(--accent) 0.43 min(calc(c * 0.07), 0.011) h);
+    --field-placeholder: oklch(from var(--tone) 0.43 calc(min(calc(c * 0.07), 0.011) * var(--tone-strength)) h);
     --accent-text: var(--accent-ink-light, oklab(from var(--accent) min(l, var(--ink-l-light)) calc(a * min(1, var(--ink-l-light) / l)) calc(b * min(1, var(--ink-l-light) / l))));
     --status-offsite-text: #0043ce;
     --keep-band-daily: #0f62fe;
@@ -1625,31 +1643,37 @@
 
    The switch track keeps dark's step, where surface3 would leave it under 3:1
    on the card. A lit brand tile in a near-black colour, OpenAI's or GitHub's,
-   would vanish into the card, so --tile-edge rings every lit tile. */
+   would vanish into the card, so such a tile rings itself with --tile-edge. A
+   coloured tile stands off the black by its own colour and wears no ring. */
 [data-theme="dark"][data-oled] {
   --stone-ground:       #000000;
-  --stone-sidebar:      oklch(from var(--accent) 0.22 min(calc(c * 0.07), 0.011) h);
-  --stone-surface:      oklch(from var(--accent) 0.22 min(calc(c * 0.07), 0.011) h);
-  --stone-surface2:     oklch(from var(--accent) 0.28 min(calc(c * 0.07), 0.011) h);
-  --stone-surface3:     oklch(from var(--accent) 0.335 min(calc(c * 0.07), 0.011) h);
-  --stone-hover-raised: oklch(from var(--accent) 0.405 min(calc(c * 0.07), 0.011) h);
-  --stone-border:       oklch(from var(--accent) 0.28 min(calc(c * 0.07), 0.011) h);
-  --surface-overlay:    oklch(from var(--accent) 0.28 min(calc(c * 0.07), 0.011) h);
-  --tile-edge: rgba(255, 255, 255, .2);
+  --stone-sidebar:      oklch(from var(--tone) 0.22 calc(min(calc(c * 0.07), 0.011) * var(--tone-strength)) h);
+  --stone-surface:      oklch(from var(--tone) 0.22 calc(min(calc(c * 0.07), 0.011) * var(--tone-strength)) h);
+  --stone-surface2:     oklch(from var(--tone) 0.28 calc(min(calc(c * 0.07), 0.011) * var(--tone-strength)) h);
+  --stone-surface3:     oklch(from var(--tone) 0.335 calc(min(calc(c * 0.07), 0.011) * var(--tone-strength)) h);
+  --stone-hover-raised: oklch(from var(--tone) 0.405 calc(min(calc(c * 0.07), 0.011) * var(--tone-strength)) h);
+  --stone-border:       oklch(from var(--tone) 0.28 calc(min(calc(c * 0.07), 0.011) * var(--tone-strength)) h);
+  --surface-overlay:    oklch(from var(--tone) 0.28 calc(min(calc(c * 0.07), 0.011) * var(--tone-strength)) h);
+}
+/* The ring fades in below an OKLCH lightness of 0.3 of the tile's colour. */
+:where([data-theme="dark"][data-oled]) :where(.glim-brand-tile, .glim-connection-tile) {
+  --tile-edge: oklch(from var(--tile) 1 0 0 / clamp(0, calc((0.3 - l) * 100), 0.2));
 }
 
 /* The same for a page without data-theme, which only JavaScript sets. */
 @media (prefers-color-scheme: dark) {
   :root[data-oled]:not([data-theme]) {
     --stone-ground:       #000000;
-    --stone-sidebar:      oklch(from var(--accent) 0.22 min(calc(c * 0.07), 0.011) h);
-    --stone-surface:      oklch(from var(--accent) 0.22 min(calc(c * 0.07), 0.011) h);
-    --stone-surface2:     oklch(from var(--accent) 0.28 min(calc(c * 0.07), 0.011) h);
-    --stone-surface3:     oklch(from var(--accent) 0.335 min(calc(c * 0.07), 0.011) h);
-    --stone-hover-raised: oklch(from var(--accent) 0.405 min(calc(c * 0.07), 0.011) h);
-    --stone-border:       oklch(from var(--accent) 0.28 min(calc(c * 0.07), 0.011) h);
-    --surface-overlay:    oklch(from var(--accent) 0.28 min(calc(c * 0.07), 0.011) h);
-    --tile-edge: rgba(255, 255, 255, .2);
+    --stone-sidebar:      oklch(from var(--tone) 0.22 calc(min(calc(c * 0.07), 0.011) * var(--tone-strength)) h);
+    --stone-surface:      oklch(from var(--tone) 0.22 calc(min(calc(c * 0.07), 0.011) * var(--tone-strength)) h);
+    --stone-surface2:     oklch(from var(--tone) 0.28 calc(min(calc(c * 0.07), 0.011) * var(--tone-strength)) h);
+    --stone-surface3:     oklch(from var(--tone) 0.335 calc(min(calc(c * 0.07), 0.011) * var(--tone-strength)) h);
+    --stone-hover-raised: oklch(from var(--tone) 0.405 calc(min(calc(c * 0.07), 0.011) * var(--tone-strength)) h);
+    --stone-border:       oklch(from var(--tone) 0.28 calc(min(calc(c * 0.07), 0.011) * var(--tone-strength)) h);
+    --surface-overlay:    oklch(from var(--tone) 0.28 calc(min(calc(c * 0.07), 0.011) * var(--tone-strength)) h);
+  }
+  :where(:root[data-oled]:not([data-theme])) :where(.glim-brand-tile, .glim-connection-tile) {
+    --tile-edge: oklch(from var(--tile) 1 0 0 / clamp(0, calc((0.3 - l) * 100), 0.2));
   }
 }
 
@@ -2297,10 +2321,11 @@ body {
   }
 }
 
-/* A window floats over the scrim on the overlay surface and lifts higher than
-   a card does, whatever surface its own classes name. */
+/* A window stands on the card's step on the dark ramps, so a sub-card, a well
+   or a quiet button stands off it as it does off a card, and lifts higher than
+   a card does. On the light ramp it is white, the card's own. */
 .glim-modal-card {
-  background-color: var(--surface-overlay);
+  background-color: light-dark(#ffffff, var(--stone-surface));
   box-shadow: var(--elevation-modal), var(--hairline);
 }
 
@@ -2976,6 +3001,45 @@ a.glim-version-number {
    the ink's full contrast. */
 .glim-provider-pick .glim-readme-btn-unit:is(:hover, :focus-within) .glim-readme-btn-sub { opacity: 1; }
 
+/* GlimStone's colour rows (AccentChoice and ToneChoice in
+   components/AccentChoice.tsx): the presets as discs, and a colour of one's
+   own behind the last disc, which shows the rainbow until one is mixed. The
+   accent row draws the wand on the device's own colour, and the ground tone
+   row draws the accent it follows as a ring, so it stands apart from the
+   preset of the same colour beside it. */
+@layer components {
+  .glim-hue-choice {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+  }
+  .glim-hue-disc {
+    display: inline-flex;
+    padding: 2px;
+    border: 2px solid var(--stone-border);
+    border-radius: var(--radius-pill);
+    background: none;
+    cursor: pointer;
+  }
+  .glim-hue-disc:is([aria-checked="true"], [aria-pressed="true"]) { border-color: var(--stone-text); }
+  .glim-hue-disc:disabled { cursor: not-allowed; }
+  .glim-hue-disc > span {
+    display: block;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: var(--radius-pill);
+  }
+  .glim-hue-disc--own > span { background: conic-gradient(var(--rb-0), var(--rb-1), var(--rb-2), var(--rb-3), var(--rb-4), var(--rb-5), var(--rb-6), var(--rb-7), var(--rb-0)); }
+  .glim-accent-system > span { display: grid; place-items: center; }
+  .glim-accent-system svg { width: 0.875rem; height: 0.875rem; }
+  .glim-tone-follow > span { background: radial-gradient(closest-side, transparent 52%, var(--accent) 56%); }
+  @media (prefers-reduced-motion: no-preference) {
+    .glim-hue-disc { transition: scale var(--motion-control-dur) var(--motion-ease); }
+    .glim-hue-disc:not(:disabled):hover { scale: 1.1; }
+  }
+}
+
 /* GlimStone's picker window (@glimstone/react's PickerWindow). Only the tiles
    scroll, a form after the pick narrows the window, and a tile takes its
    brand's colours from its list item or the accent for one of our glyphs. */
@@ -3438,8 +3502,10 @@ a.glim-version-number {
     background-color: var(--stone-surface2);
   }
   .glim-give-qr {
-    width: 8rem;
-    height: 8rem;
+    width: 15rem;
+    max-width: 100%;
+    height: auto;
+    aspect-ratio: 1;
     border-radius: var(--radius-control);
   }
   .glim-give-address {
@@ -4531,8 +4597,8 @@ a.glim-version-number {
 
   .glim-page-enter {
     animation:
-      glim-page-in var(--motion-page-dur, 320ms) var(--motion-page-ease, cubic-bezier(.2, .6, .2, 1)) both,
-      glim-fade-in var(--motion-page-dur, 320ms) ease-out both;
+      glim-page-in var(--motion-page-dur, 320ms) var(--motion-page-ease, cubic-bezier(.2, .6, .2, 1)) backwards,
+      glim-fade-in var(--motion-page-dur, 320ms) ease-out backwards;
   }
 
   .glim-fade { animation: glim-fade-in var(--motion-fade-dur, 110ms) ease both; }
@@ -5119,8 +5185,8 @@ a.glim-version-number {
   }
   :root[data-motion="storm"] .glim-page-enter {
     animation:
-      glim-page-in var(--motion-page-dur, 320ms) var(--motion-page-ease, cubic-bezier(.2, .6, .2, 1)) both,
-      glim-fade-in var(--motion-page-dur, 320ms) ease-out both;
+      glim-page-in var(--motion-page-dur, 320ms) var(--motion-page-ease, cubic-bezier(.2, .6, .2, 1)) backwards,
+      glim-fade-in var(--motion-page-dur, 320ms) ease-out backwards;
   }
   :root[data-motion="storm"] .glim-modal-backdrop { animation: glim-fade-in var(--motion-modal-dur) ease both; }
   :root[data-motion="storm"] .glim-modal-card { animation: glim-modal-in var(--motion-modal-dur) cubic-bezier(.2, .6, .2, 1) both; }
@@ -5324,7 +5390,7 @@ a.glim-version-number {
     width: 100%;
     max-height: 85dvh;
     border-radius: var(--radius-card);
-    background-color: var(--surface-overlay);
+    background-color: light-dark(#ffffff, var(--stone-surface));
     box-shadow: var(--elevation-modal), var(--hairline);
   }
   .glim-info-icon {
@@ -6212,7 +6278,7 @@ a.glim-version-number {
      desktop. */
   .glim-fortress-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
     gap: 1rem;
   }
   /* Without instance cards of BombVault's own the grid stays empty, and an
@@ -6365,24 +6431,6 @@ a.glim-version-number {
   .glim-instance-row-sub {
     color: var(--stone-text-muted);
     font-size: var(--text-meta);
-  }
-  .glim-instance--out {
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    padding: 1.75rem 1.5rem;
-    border: 1.5px dashed var(--stone-border);
-    background-color: transparent;
-    box-shadow: none;
-    text-align: center;
-  }
-  .glim-instance--out .glim-instance-title {
-    font-size: var(--text-body);
-  }
-  .glim-instance-hint {
-    margin: 0;
-    color: var(--stone-text-sub);
-    font-size: var(--text-subline);
   }
   .glim-instance-found {
     display: inline-flex;
@@ -6962,11 +7010,12 @@ a.glim-version-number {
     line-height: 1.25rem;
     color: var(--stone-text-muted);
   }
-  /* Inside a card every empty state stands as tall as the next. */
+  /* Inside a card every empty state stands as tall as the next, the glyph and
+     the title's line, and one without a glyph as tall as one with. */
   .glim-empty:not(.glim-card) {
     justify-content: center;
     gap: var(--space-3);
-    min-height: 5rem;
+    min-height: 3.625rem;
     padding-block: var(--space-3);
   }
   /* A small holder for a glyph (GlyphTile). It fills with the accent while the

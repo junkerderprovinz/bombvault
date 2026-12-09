@@ -1,16 +1,11 @@
 // The pieces every settings card uses.
 
 import { Badge } from "../../components/Badge";
-import { ColorPickerSwatch } from "../../components/ColorPickerPopover";
 import { InfoBubble } from "../../components/InfoBubble";
-import { IconAccentSystem } from "../../components/glyphs";
-import { IconTipButton } from "../../components/IconTipButton";
 import { Toggle } from "../../components/Toggle";
-import { contrastOn } from "../../lib/accent";
 import { hueVars } from "../../lib/appearance";
 import { type CSSProperties } from "react";
 import { useNavigate } from "react-router-dom";
-import { useT } from "../../lib/i18n";
 
 export type SaveState = "idle" | "saving" | "saved" | "error";
 
@@ -117,101 +112,6 @@ export function SubCard({ title, hint, children }: { title: string; hint?: strin
       </h3>
       {children}
     </section>
-  );
-}
-
-// AccentPresetSwatch is one preset in the accent card's row. A click selects
-// it as the live accent and opens its editor, and edits in the open popover
-// keep updating the accent. ColorPickerSwatch's button owns the click and
-// opens the popover; the wrapping span sees the same click as it bubbles up
-// and selects. The active ring sits on the wrapper because ColorPickerSwatch
-// draws its own border.
-export function AccentPresetSwatch({
-  hex,
-  index,
-  active,
-  onSelect,
-  onChangePreset,
-  disabled = false,
-  t,
-}: {
-  hex: string;
-  index: number;
-  /** Whether this preset's stored colour matches the live accent. */
-  active: boolean;
-  /** Fires on click and on every live edit in the popover. */
-  onSelect: (hex: string) => void;
-  /** Fires on every live edit in the popover, to store the value in this
-   *  preset's slot. */
-  onChangePreset: (hex: string) => void;
-  /** Inert while another setting, such as rainbow mode, owns the colours.
-   *  The swatch stays on screen so the choice is still seen to exist. */
-  disabled?: boolean;
-  t: ReturnType<typeof useT>["t"];
-}) {
-  const label = `${t("settings.accentPreset")} ${index + 1}`;
-  // A 28px disc inside the 2px ring makes a 32px box, the size of every square
-  // icon badge, including the reset badge in this row.
-  return (
-    <span
-      onClick={disabled ? undefined : () => onSelect(hex)}
-      aria-disabled={disabled || undefined}
-      // pointer-events-none also reaches the ColorPickerSwatch inside. The
-      // picker opens from the disc itself, so blocking only this onClick
-      // would still let it open and edit a preset nobody sees applied.
-      className={`inline-flex rounded-pill border-2 transition-transform ${
-        disabled ? "pointer-events-none" : "hover:scale-110"
-      }`}
-      style={{ borderColor: active ? "var(--stone-text)" : "var(--stone-border)" }}
-    >
-      <ColorPickerSwatch
-        value={hex}
-        onChange={(v) => {
-          onChangePreset(v);
-          onSelect(v);
-        }}
-        label={label}
-        className="w-7 h-7 rounded-pill"
-      />
-    </span>
-  );
-}
-
-/** SystemAccentSwatch is the device's own colour, wearing the wand. It holds
- *  nothing to edit, so a click only chooses it. */
-export function SystemAccentSwatch({
-  hex,
-  active,
-  onSelect,
-  disabled = false,
-  label,
-}: {
-  hex: string;
-  active: boolean;
-  onSelect: () => void;
-  disabled?: boolean;
-  label: string;
-}) {
-  return (
-    <span
-      aria-disabled={disabled || undefined}
-      className={`inline-flex rounded-pill border-2 transition-transform ${
-        disabled ? "pointer-events-none" : "hover:scale-110"
-      }`}
-      style={{ borderColor: active ? "var(--stone-text)" : "var(--stone-border)" }}
-    >
-      {/* bv-convention-exception: one-icon-badge-size: a colour disc in the
-          same 2px ring as the presets beside it, 32px in all, not a badge. */}
-      <IconTipButton
-        tip={label}
-        onClick={onSelect}
-        ariaPressed={active}
-        className="inline-flex w-7 h-7 items-center justify-center rounded-pill"
-        style={{ background: hex, color: contrastOn(hex) }}
-      >
-        <IconAccentSystem />
-      </IconTipButton>
-    </span>
   );
 }
 
