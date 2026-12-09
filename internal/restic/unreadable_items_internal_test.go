@@ -58,3 +58,21 @@ func TestAFileTheScanPassedOverIsNamedAsItIs(t *testing.T) {
 		}
 	}
 }
+
+func TestTheFilesInUseAreSplitOffTheOtherSkippedFiles(t *testing.T) {
+	for _, c := range []struct {
+		unreadable string
+		inUse      []string
+		rest       string
+	}{
+		{"open /data/a: permission denied", nil, "open /data/a: permission denied"},
+		{"/C/x/a.db" + inUseSuffix + "; open /data/b: permission denied (+2 more)", []string{"/C/x/a.db"}, "open /data/b: permission denied (+2 more)"},
+		{"/C/x/a.db" + inUseSuffix + "; /C/x/b.db" + inUseSuffix, []string{"/C/x/a.db", "/C/x/b.db"}, ""},
+		{"/C/x/a.db" + inUseSuffix + " (+1 more)", []string{"/C/x/a.db"}, "(+1 more)"},
+	} {
+		inUse, rest := FilesInUse(c.unreadable)
+		if strings.Join(inUse, "|") != strings.Join(c.inUse, "|") || rest != c.rest {
+			t.Errorf("FilesInUse(%q) = %q, %q, want %q, %q", c.unreadable, inUse, rest, c.inUse, c.rest)
+		}
+	}
+}

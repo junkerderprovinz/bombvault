@@ -1549,6 +1549,7 @@ export const en = {
   "runReason.dataOutsideHost": "the data sits outside Host Data and was not backed up",
   "runReason.dataMissing": "the data folders could not be found and were not backed up",
   "runReason.filesUnreadable": "some files could not be read and are missing from this backup",
+  "runReason.filesInUse": "some files were open in another program and are missing from this backup",
   "runReason.foldersMissing": "selected folders are missing from this backup",
   "runReason.backupEmpty": "this backup holds no files, while earlier backups held some",
   "runReason.olderBackupsKept": "older backups were kept",
@@ -2773,6 +2774,7 @@ export const en = {
   "placementCode.locationDash": "The host or rclone remote of a storage location can't start with a dash. Enter its real name.",
   "placementCode.linkOutOfMount": "A link above this path leads out of the Host Data mount, so nothing is read or written through it. Remove the link or choose another path.",
   "placementCode.pathAbsoluteTo": "This is a full path on the host. Paths here start at the Host Data mount, so enter {path} instead, or use a restic remote such as rest:, s3: or rclone:.",
+  "placementCode.pathAbsoluteToDesktop": "This is a full path. Enter {path} instead, or use a restic remote such as rest:, s3: or rclone:.",
 
   // Warnings
   "saveWarning.directRetentionLowered": "{target} direct now keeps less. Items whose only copy is there: {n}.",
@@ -7608,6 +7610,7 @@ export const de: Translations = {
   "runReason.dataOutsideHost": "die Daten liegen außerhalb von Host Data und wurden nicht gesichert",
   "runReason.dataMissing": "die Datenordner wurden nicht gefunden und nicht gesichert",
   "runReason.filesUnreadable": "einige Dateien ließen sich nicht lesen und fehlen in dieser Sicherung",
+  "runReason.filesInUse": "einige Dateien waren in einem anderen Programm geöffnet und fehlen in dieser Sicherung",
   "runReason.foldersMissing": "ausgewählte Ordner fehlen in dieser Sicherung",
   "runReason.backupEmpty": "diese Sicherung enthält keine Dateien, frühere Sicherungen enthielten welche",
   "runReason.olderBackupsKept": "ältere Sicherungen wurden behalten",
@@ -8795,6 +8798,7 @@ export const de: Translations = {
   "placementCode.locationDash": "Der Host oder das rclone-Remote eines Speicherorts kann nicht mit einem Bindestrich beginnen. Gib den echten Namen ein.",
   "placementCode.linkOutOfMount": "Ein Link über diesem Pfad führt aus dem Host-Data-Mount hinaus, darum wird durch ihn nichts gelesen oder geschrieben. Entferne den Link oder wähl einen anderen Pfad.",
   "placementCode.pathAbsoluteTo": "Das ist ein vollständiger Pfad auf dem Host. Pfade hier beginnen beim Host-Data-Mount, gib also {path} ein, oder nimm ein restic-Remote wie rest:, s3: oder rclone:.",
+  "placementCode.pathAbsoluteToDesktop": "Das ist ein vollständiger Pfad. Gib stattdessen {path} ein oder nimm ein restic-Remote wie rest:, s3: oder rclone:.",
 
   // Warnings
   "saveWarning.directRetentionLowered": "{target} direkt bewahrt jetzt weniger auf. Einträge, deren einzige Kopie dort liegt: {n}.",

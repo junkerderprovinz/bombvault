@@ -1408,6 +1408,7 @@ const fa: Partial<Translations> = {
   "runReason.dataOutsideHost": "داده‌ها خارج از Host Data هستند و پشتیبان‌گیری نشدند",
   "runReason.dataMissing": "پوشه‌های داده پیدا نشدند و پشتیبان‌گیری نشدند",
   "runReason.filesUnreadable": "برخی فایل‌ها خوانده نشدند و در این پشتیبان نیستند",
+  "runReason.filesInUse": "برخی فایل‌ها در برنامهٔ دیگری باز بودند و در این پشتیبان نیستند",
   "runReason.foldersMissing": "پوشه‌های انتخاب‌شده در این پشتیبان نیستند",
   "runReason.backupEmpty": "این پشتیبان هیچ فایلی ندارد، در حالی که پشتیبان‌های قبلی داشتند",
   "runReason.olderBackupsKept": "پشتیبان‌های قدیمی‌تر نگه داشته شدند",
@@ -3606,6 +3607,7 @@ const fa: Partial<Translations> = {
   "placementCode.locationDash": "میزبان یا ریموت rclone یک مکان ذخیره‌سازی نمی‌تواند با خط تیره شروع شود. نام واقعی آن را وارد کنید.",
   "placementCode.linkOutOfMount": "پیوندی بالای این مسیر از Host Data بیرون می‌رود، پس چیزی از طریق آن خوانده یا نوشته نمی‌شود. پیوند را حذف کنید یا مسیر دیگری انتخاب کنید.",
   "placementCode.pathAbsoluteTo": "این یک مسیر کامل روی میزبان است. مسیرها این‌جا از Host Data شروع می‌شوند، پس به جایش {path} را وارد کن یا از ریموت restic مثل rest:، s3: یا rclone: استفاده کن.",
+  "placementCode.pathAbsoluteToDesktop": "این یک مسیر کامل است. به جایش {path} را وارد کن یا از ریموت restic مثل rest:، s3: یا rclone: استفاده کن.",
 
   // Warnings
   "saveWarning.directRetentionLowered": "{target} مستقیم اکنون کمتر نگه می‌دارد. موردهایی که تنها نسخه‌شان همان‌جاست: {n}.",

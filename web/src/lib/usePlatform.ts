@@ -60,6 +60,12 @@ export function useDesktopApp(): boolean {
   return usePlatform() === DESKTOP;
 }
 
+/** isDesktopApp is useDesktopApp for code outside a component, from the answer
+ *  this browser last kept. The app's frame asks for it on every start. */
+export function isDesktopApp(): boolean {
+  return remembered() === DESKTOP;
+}
+
 let hostOs: Promise<string> | null = null;
 
 /** useHostOs is the system the desktop app runs on, as /api/health names it,

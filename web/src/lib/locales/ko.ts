@@ -1288,6 +1288,7 @@ const ko: Partial<Translations> = {
   "runReason.dataOutsideHost": "데이터가 Host Data 밖에 있어 백업되지 않았습니다",
   "runReason.dataMissing": "데이터 폴더를 찾을 수 없어 백업되지 않았습니다",
   "runReason.filesUnreadable": "일부 파일을 읽지 못해 이 백업에서 빠졌습니다",
+  "runReason.filesInUse": "일부 파일이 다른 프로그램에서 열려 있어 이 백업에서 빠졌습니다",
   "runReason.foldersMissing": "선택한 폴더가 이 백업에서 빠졌습니다",
   "runReason.backupEmpty": "이 백업에는 파일이 없지만 이전 백업에는 있었습니다",
   "runReason.olderBackupsKept": "이전 백업은 보존했습니다",
@@ -3586,6 +3587,7 @@ const ko: Partial<Translations> = {
   "placementCode.locationDash": "저장 위치의 호스트나 rclone 리모트는 대시로 시작할 수 없습니다. 실제 이름을 입력하세요.",
   "placementCode.linkOutOfMount": "이 경로 위의 링크가 Host Data 밖으로 나가므로 이를 통해 읽거나 쓰지 않습니다. 링크를 제거하거나 다른 경로를 선택하세요.",
   "placementCode.pathAbsoluteTo": "이것은 호스트의 전체 경로입니다. 여기서 경로는 Host Data에서 시작하므로 대신 {path}를 입력하거나 rest:, s3:, rclone: 같은 restic 원격을 쓰세요.",
+  "placementCode.pathAbsoluteToDesktop": "이것은 전체 경로입니다. 대신 {path}를 입력하거나 rest:, s3:, rclone: 같은 restic 원격을 쓰세요.",
 
   // Warnings
   "saveWarning.directRetentionLowered": "{target} 직접은 이제 더 적게 보관합니다. 유일한 사본이 그곳에 있는 항목: {n}개.",

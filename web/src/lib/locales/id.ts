@@ -1408,6 +1408,7 @@ const id: Partial<Translations> = {
   "runReason.dataOutsideHost": "data berada di luar Host Data dan tidak dicadangkan",
   "runReason.dataMissing": "folder data tidak ditemukan dan tidak dicadangkan",
   "runReason.filesUnreadable": "beberapa file tidak bisa dibaca dan tidak ada di cadangan ini",
+  "runReason.filesInUse": "beberapa file sedang terbuka di program lain dan tidak ada di cadangan ini",
   "runReason.foldersMissing": "folder yang dipilih tidak ada di cadangan ini",
   "runReason.backupEmpty": "cadangan ini tidak berisi file, sedangkan cadangan sebelumnya berisi",
   "runReason.olderBackupsKept": "cadangan yang lebih lama tetap disimpan",
@@ -3606,6 +3607,7 @@ const id: Partial<Translations> = {
   "placementCode.locationDash": "Host atau remote rclone dari lokasi penyimpanan tidak boleh diawali tanda hubung. Masukkan nama aslinya.",
   "placementCode.linkOutOfMount": "Tautan di atas path ini keluar dari Host Data, jadi tidak ada yang dibaca atau ditulis melaluinya. Hapus tautan itu atau pilih path lain.",
   "placementCode.pathAbsoluteTo": "Ini path lengkap di host. Path di sini dimulai dari Host Data, jadi masukkan {path} sebagai gantinya, atau gunakan remote restic seperti rest:, s3: atau rclone:.",
+  "placementCode.pathAbsoluteToDesktop": "Ini path lengkap. Masukkan {path} sebagai gantinya, atau gunakan remote restic seperti rest:, s3: atau rclone:.",
 
   // Warnings
   "saveWarning.directRetentionLowered": "{target} langsung sekarang menyimpan lebih sedikit. Entri yang satu-satunya salinannya ada di sana: {n}.",

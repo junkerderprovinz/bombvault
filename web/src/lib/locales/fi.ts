@@ -1305,6 +1305,7 @@ const fi: Partial<Translations> = {
   "runReason.dataOutsideHost": "tiedot ovat Host Datan ulkopuolella eikä niistä otettu varmuuskopiota",
   "runReason.dataMissing": "tietokansioita ei löytynyt eikä niistä otettu varmuuskopiota",
   "runReason.filesUnreadable": "joitakin tiedostoja ei voitu lukea, ja ne puuttuvat tästä varmuuskopiosta",
+  "runReason.filesInUse": "jotkin tiedostot olivat auki toisessa ohjelmassa, ja ne puuttuvat tästä varmuuskopiosta",
   "runReason.foldersMissing": "valitut kansiot puuttuvat tästä varmuuskopiosta",
   "runReason.backupEmpty": "tässä varmuuskopiossa ei ole tiedostoja, aiemmissa oli",
   "runReason.olderBackupsKept": "vanhemmat varmuuskopiot säilytettiin",
@@ -3595,6 +3596,7 @@ const fi: Partial<Translations> = {
   "placementCode.locationDash": "Tallennussijainnin isäntä tai rclone-etäsijainti ei voi alkaa viivalla. Anna sen oikea nimi.",
   "placementCode.linkOutOfMount": "Tämän polun yläpuolella oleva linkki johtaa ulos Host Datasta, joten sen kautta ei lueta eikä kirjoiteta mitään. Poista linkki tai valitse toinen polku.",
   "placementCode.pathAbsoluteTo": "Tämä on isännän täydellinen polku. Polut alkavat täällä Host Datasta, joten kirjoita sen sijaan {path} tai käytä restic-etäsijaintia, kuten rest:, s3: tai rclone:.",
+  "placementCode.pathAbsoluteToDesktop": "Tämä on täydellinen polku. Kirjoita sen sijaan {path} tai käytä restic-etäsijaintia, kuten rest:, s3: tai rclone:.",
 
   // Warnings
   "saveWarning.directRetentionLowered": "{target} suoraan säilyttää nyt vähemmän. Merkinnät, joiden ainoa kopio on siellä: {n}.",

@@ -1306,6 +1306,7 @@ const th: Partial<Translations> = {
   "runReason.dataOutsideHost": "ข้อมูลอยู่นอก Host Data และไม่ได้สำรองไว้",
   "runReason.dataMissing": "ไม่พบโฟลเดอร์ข้อมูลและไม่ได้สำรองไว้",
   "runReason.filesUnreadable": "อ่านไฟล์บางไฟล์ไม่ได้ และไฟล์เหล่านั้นไม่อยู่ในข้อมูลสำรองนี้",
+  "runReason.filesInUse": "ไฟล์บางไฟล์เปิดอยู่ในโปรแกรมอื่น และไม่อยู่ในข้อมูลสำรองนี้",
   "runReason.foldersMissing": "โฟลเดอร์ที่เลือกไม่อยู่ในข้อมูลสำรองนี้",
   "runReason.backupEmpty": "ข้อมูลสำรองนี้ไม่มีไฟล์ ขณะที่ข้อมูลสำรองก่อนหน้ามี",
   "runReason.olderBackupsKept": "เก็บข้อมูลสำรองที่เก่ากว่าไว้",
@@ -3596,6 +3597,7 @@ const th: Partial<Translations> = {
   "placementCode.locationDash": "โฮสต์หรือรีโมต rclone ของตำแหน่งจัดเก็บขึ้นต้นด้วยขีดกลางไม่ได้ ให้ใส่ชื่อจริง",
   "placementCode.linkOutOfMount": "ลิงก์เหนือพาธนี้ออกไปนอก Host Data จึงไม่มีการอ่านหรือเขียนผ่านลิงก์นั้น ให้ลบลิงก์หรือเลือกพาธอื่น",
   "placementCode.pathAbsoluteTo": "นี่คือพาธเต็มบนโฮสต์ พาธที่นี่เริ่มที่ Host Data จึงให้ใส่ {path} แทน หรือใช้รีโมตของ restic เช่น rest:, s3: หรือ rclone:",
+  "placementCode.pathAbsoluteToDesktop": "นี่คือพาธเต็ม ให้ใส่ {path} แทน หรือใช้รีโมตของ restic เช่น rest:, s3: หรือ rclone:",
 
   // Warnings
   "saveWarning.directRetentionLowered": "{target} โดยตรงเก็บข้อมูลน้อยลงแล้ว รายการที่มีสำเนาเดียวอยู่ที่นั่น: {n} รายการ",

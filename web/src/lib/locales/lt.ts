@@ -1408,6 +1408,7 @@ const lt: Partial<Translations> = {
   "runReason.dataOutsideHost": "duomenys yra už Host Data ribų ir nebuvo sukurtos jų atsarginės kopijos",
   "runReason.dataMissing": "duomenų aplankai nerasti ir nebuvo sukurtos jų atsarginės kopijos",
   "runReason.filesUnreadable": "kai kurių failų nepavyko perskaityti, todėl jų nėra šioje atsarginėje kopijoje",
+  "runReason.filesInUse": "kai kurie failai buvo atidaryti kitoje programoje, todėl jų nėra šioje atsarginėje kopijoje",
   "runReason.foldersMissing": "pasirinktų aplankų nėra šioje atsarginėje kopijoje",
   "runReason.backupEmpty": "šioje atsarginėje kopijoje nėra failų, nors ankstesnėse buvo",
   "runReason.olderBackupsKept": "senesnės atsarginės kopijos išsaugotos",
@@ -3606,6 +3607,7 @@ const lt: Partial<Translations> = {
   "placementCode.locationDash": "Saugojimo vietos pagrindinis kompiuteris ar rclone nuotolinė vieta negali prasidėti brūkšneliu. Įvesk tikrą pavadinimą.",
   "placementCode.linkOutOfMount": "Nuoroda virš šio kelio veda už Host Data ribų, todėl per ją niekas neskaitoma ir nerašoma. Pašalink nuorodą arba pasirink kitą kelią.",
   "placementCode.pathAbsoluteTo": "Tai pilnas kelias pagrindiniame kompiuteryje. Keliai čia prasideda nuo Host Data, tad vietoje jo įvesk {path} arba naudok restic nuotolinę vietą, pvz., rest:, s3: ar rclone:.",
+  "placementCode.pathAbsoluteToDesktop": "Tai pilnas kelias. Vietoje jo įvesk {path} arba naudok restic nuotolinę vietą, pvz., rest:, s3: ar rclone:.",
 
   // Warnings
   "saveWarning.directRetentionLowered": "{target} tiesiogiai dabar saugo mažiau. Įrašai, kurių vienintelė kopija yra ten: {n}.",

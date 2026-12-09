@@ -13290,8 +13290,19 @@ func (s *Service) sawLessNotes(sum backup.Summary) []string {
 	} else if sum.Emptied {
 		notes = append(notes, store.NoteBackupEmpty)
 	}
-	if sum.Unreadable != "" {
-		notes = append(notes, store.NoteFilesUnreadable+": "+s.hostPathsIn(sum.Unreadable))
+	return append(notes, s.unreadableNotes(sum.Unreadable)...)
+}
+
+// unreadableNotes words what restic could not read, with the files another
+// program held open in a note of their own, since closing it is the fix.
+func (s *Service) unreadableNotes(unreadable string) []string {
+	inUse, rest := restic.FilesInUse(unreadable)
+	var notes []string
+	if len(inUse) > 0 {
+		notes = append(notes, store.NoteFilesInUse+": "+s.hostPathsIn(strings.Join(inUse, ", ")))
+	}
+	if rest != "" {
+		notes = append(notes, store.NoteFilesUnreadable+": "+s.hostPathsIn(rest))
 	}
 	return notes
 }
@@ -16139,6 +16150,18 @@ func (e *setPathErr) Unwrap() error { return errSetPathInvalid }
 // reasonSetPathInvalidDesktop is errSetPathInvalid as the desktop app words it.
 const reasonSetPathInvalidDesktop = "this path does not lead to a folder on this computer"
 
+// setFormErr words a refusal of localFormRefusal for the folder a set backs
+// up, which the shared words call a storage location.
+func setFormErr(err error) error {
+	switch {
+	case errors.Is(err, errLocationNotOnDrive):
+		return desktopWording{"the folder to back up has to be on a drive of this computer, written like C/Users/Name/Documents", err}
+	case errors.Is(err, errLocationNetworkShare):
+		return desktopWording{"a folder on a network path cannot be backed up. Map the share as a drive in Windows, then pick the folder on that drive", err}
+	}
+	return err
+}
+
 const (
 	codeSetNameInvalid = "set-name-invalid"
 	codeSetPathInvalid = "set-path-invalid"
@@ -16168,7 +16191,7 @@ func (s *Service) validateFileSet(fs store.FileSet, checkPathExists bool) error 
 		return nil
 	}
 	if err := localFormRefusal(s.cfg.HostMountRoot, fs.Path); err != nil {
-		return err
+		return setFormErr(err)
 	}
 	resolved, err := paths.Resolve(s.cfg.HostMountRoot, fs.Path)
 	if errors.Is(err, paths.ErrAbsoluteSub) {

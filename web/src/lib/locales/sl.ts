@@ -1406,6 +1406,7 @@ const sl: Partial<Translations> = {
   "runReason.dataOutsideHost": "podatki so zunaj Host Data in niso bili varnostno kopirani",
   "runReason.dataMissing": "map s podatki ni bilo mogoče najti in niso bile varnostno kopirane",
   "runReason.filesUnreadable": "nekaterih datotek ni bilo mogoče prebrati in manjkajo v tej varnostni kopiji",
+  "runReason.filesInUse": "nekatere datoteke so bile odprte v drugem programu in manjkajo v tej varnostni kopiji",
   "runReason.foldersMissing": "izbrane mape manjkajo v tej varnostni kopiji",
   "runReason.backupEmpty": "ta varnostna kopija ne vsebuje datotek, prejšnje pa so jih",
   "runReason.olderBackupsKept": "starejše varnostne kopije so bile ohranjene",
@@ -3590,6 +3591,7 @@ const sl: Partial<Translations> = {
   "placementCode.locationDash": "Gostitelj ali oddaljena lokacija rclone ne more začeti s pomišljajem. Vnesi pravo ime.",
   "placementCode.linkOutOfMount": "Povezava nad to potjo vodi iz Host Data, zato se prek nje nič ne bere in ne piše. Odstrani povezavo ali izberi drugo pot.",
   "placementCode.pathAbsoluteTo": "To je polna pot na gostitelju. Poti se tu začnejo pri Host Data, zato namesto tega vnesi {path} ali uporabi oddaljeno lokacijo restic, kot je rest:, s3: ali rclone:.",
+  "placementCode.pathAbsoluteToDesktop": "To je polna pot. Namesto nje vnesi {path} ali uporabi oddaljeno lokacijo restic, kot je rest:, s3: ali rclone:.",
 
   // Warnings
   "saveWarning.directRetentionLowered": "{target} neposredno zdaj hrani manj. Vnosi, katerih edina kopija je tam: {n}.",

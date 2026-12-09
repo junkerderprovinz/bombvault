@@ -1408,6 +1408,7 @@ const hr: Partial<Translations> = {
   "runReason.dataOutsideHost": "podaci su izvan Host Data i nisu sigurnosno kopirani",
   "runReason.dataMissing": "mape s podacima nisu pronađene i nisu sigurnosno kopirane",
   "runReason.filesUnreadable": "neke datoteke nije bilo moguće pročitati i nedostaju u ovoj sigurnosnoj kopiji",
+  "runReason.filesInUse": "neke datoteke bile su otvorene u drugom programu i nedostaju u ovoj sigurnosnoj kopiji",
   "runReason.foldersMissing": "odabrane mape nedostaju u ovoj sigurnosnoj kopiji",
   "runReason.backupEmpty": "ova sigurnosna kopija ne sadrži datoteke, a ranije su ih sadržavale",
   "runReason.olderBackupsKept": "starije sigurnosne kopije su zadržane",
@@ -3606,6 +3607,7 @@ const hr: Partial<Translations> = {
   "placementCode.locationDash": "Host ili rclone udaljena lokacija mjesta za pohranu ne može počinjati crticom. Unesite pravi naziv.",
   "placementCode.linkOutOfMount": "Poveznica iznad ove putanje vodi izvan Host Data, pa se kroz nju ništa ne čita ni ne piše. Uklonite poveznicu ili odaberite drugu putanju.",
   "placementCode.pathAbsoluteTo": "Ovo je puna putanja na računalu. Putanje ovdje počinju od Host Data, pa umjesto toga unesite {path} ili koristite restic udaljenu lokaciju poput rest:, s3: ili rclone:.",
+  "placementCode.pathAbsoluteToDesktop": "Ovo je puna putanja. Umjesto toga unesite {path} ili koristite restic udaljenu lokaciju poput rest:, s3: ili rclone:.",
 
   // Warnings
   "saveWarning.directRetentionLowered": "{target} izravno sada čuva manje. Stavke čija je jedina kopija ondje: {n}.",

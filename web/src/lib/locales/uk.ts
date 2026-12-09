@@ -1303,6 +1303,7 @@ const uk: Partial<Translations> = {
   "runReason.dataOutsideHost": "дані розташовані поза Host Data і не були скопійовані",
   "runReason.dataMissing": "теки з даними не знайдено і вони не були скопійовані",
   "runReason.filesUnreadable": "деякі файли не вдалося прочитати, і їх немає в цій резервній копії",
+  "runReason.filesInUse": "деякі файли були відкриті в іншій програмі, і їх немає в цій резервній копії",
   "runReason.foldersMissing": "вибраних папок немає в цій резервній копії",
   "runReason.backupEmpty": "у цій резервній копії немає файлів, хоча в попередніх вони були",
   "runReason.olderBackupsKept": "старіші резервні копії збережено",
@@ -3593,6 +3594,7 @@ const uk: Partial<Translations> = {
   "placementCode.locationDash": "Хост або віддалене сховище rclone місця зберігання не може починатися з дефіса. Вкажіть справжню назву.",
   "placementCode.linkOutOfMount": "Посилання над цим шляхом виходить за межі Host Data, тому через нього нічого не читається і не записується. Видаліть посилання або виберіть інший шлях.",
   "placementCode.pathAbsoluteTo": "Це повний шлях на хості. Шляхи тут починаються від Host Data, тож уведіть натомість {path} або використайте віддалене місце restic, наприклад rest:, s3: чи rclone:.",
+  "placementCode.pathAbsoluteToDesktop": "Це повний шлях. Уведіть натомість {path} або використайте віддалене місце restic, наприклад rest:, s3: чи rclone:.",
 
   // Warnings
   "saveWarning.directRetentionLowered": "{target} напряму тепер зберігає менше. Записи, чия єдина копія там: {n}.",

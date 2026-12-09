@@ -1294,6 +1294,7 @@ const pt: Partial<Translations> = {
   "runReason.dataOutsideHost": "os dados estão fora de Host Data e não foram copiados",
   "runReason.dataMissing": "as pastas de dados não foram encontradas e não foram copiadas",
   "runReason.filesUnreadable": "alguns ficheiros não puderam ser lidos e faltam neste backup",
+  "runReason.filesInUse": "alguns ficheiros estavam abertos noutro programa e faltam neste backup",
   "runReason.foldersMissing": "faltam pastas selecionadas neste backup",
   "runReason.backupEmpty": "este backup não contém ficheiros, enquanto os anteriores continham",
   "runReason.olderBackupsKept": "os backups mais antigos foram mantidos",
@@ -3595,6 +3596,7 @@ const pt: Partial<Translations> = {
   "placementCode.locationDash": "O anfitrião ou o remoto rclone de um local de armazenamento não pode começar por um hífen. Indica o nome real.",
   "placementCode.linkOutOfMount": "Uma ligação acima deste caminho sai de Host Data, por isso nada é lido nem escrito através dela. Remove a ligação ou escolhe outro caminho.",
   "placementCode.pathAbsoluteTo": "Este é um caminho completo no anfitrião. Aqui os caminhos começam em Host Data, por isso escreve {path} em vez disso, ou usa um remoto restic como rest:, s3: ou rclone:.",
+  "placementCode.pathAbsoluteToDesktop": "Este é um caminho completo. Escreve {path} em vez disso, ou usa um remoto restic como rest:, s3: ou rclone:.",
 
   // Warnings
   "saveWarning.directRetentionLowered": "{target} direto agora conserva menos. Entradas cuja única cópia está lá: {n}.",

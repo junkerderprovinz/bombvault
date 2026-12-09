@@ -1303,6 +1303,7 @@ const es: Partial<Translations> = {
   "runReason.dataOutsideHost": "los datos están fuera de Host Data y no se copiaron",
   "runReason.dataMissing": "no se encontraron las carpetas de datos y no se copiaron",
   "runReason.filesUnreadable": "algunos archivos no se pudieron leer y faltan en esta copia de seguridad",
+  "runReason.filesInUse": "algunos archivos estaban abiertos en otro programa y faltan en esta copia de seguridad",
   "runReason.foldersMissing": "faltan carpetas seleccionadas en esta copia de seguridad",
   "runReason.backupEmpty": "esta copia de seguridad no contiene archivos, mientras que las anteriores sí",
   "runReason.olderBackupsKept": "se conservaron las copias de seguridad anteriores",
@@ -3593,6 +3594,7 @@ const es: Partial<Translations> = {
   "placementCode.locationDash": "El host o el remoto de rclone de una ubicación de almacenamiento no puede empezar por un guion. Escribe su nombre real.",
   "placementCode.linkOutOfMount": "Un enlace por encima de esta ruta sale de Host Data, así que no se lee ni se escribe nada a través de él. Quita el enlace o elige otra ruta.",
   "placementCode.pathAbsoluteTo": "Esto es una ruta completa del equipo. Aquí las rutas empiezan en Host Data, así que escribe {path}, o usa un remoto de restic como rest:, s3: o rclone:.",
+  "placementCode.pathAbsoluteToDesktop": "Esto es una ruta completa. Escribe {path} en su lugar, o usa un remoto de restic como rest:, s3: o rclone:.",
 
   // Warnings
   "saveWarning.directRetentionLowered": "{target} directo ahora conserva menos. Elementos cuya única copia está ahí: {n}.",

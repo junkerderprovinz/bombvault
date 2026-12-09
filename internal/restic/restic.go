@@ -2183,7 +2183,8 @@ const maxUnreadableItems = 5
 // the path. They are what the person has to fix, so the paths stay in. A
 // file the scan passed over is named by its item alone: on Windows the
 // message drops the dot or space the name ends in, which is why the file
-// could not be read.
+// could not be read. A file another program held open is named by its item
+// and inUseSuffix, as the message is in the language of Windows.
 func unreadableItems(stderr string) string {
 	var named []string
 	seen := map[string]bool{}
@@ -2194,9 +2195,12 @@ func unreadableItems(stderr string) string {
 			continue
 		}
 		var msg string
-		if e.During == "scan" && e.Item != "" {
+		switch {
+		case e.During == "scan" && e.Item != "":
 			msg = cmp.Or(hostfs.Virtual(e.Item), e.Item)
-		} else {
+		case e.Item != "" && heldOpen(e.Error.Message):
+			msg = cmp.Or(hostfs.Virtual(e.Item), e.Item) + inUseSuffix
+		default:
 			msg = strings.Join(strings.Fields(cmp.Or(e.Error.Message, e.Item)), " ")
 		}
 		if msg == "" || seen[msg] {
@@ -2214,6 +2218,31 @@ func unreadableItems(stderr string) string {
 		out += fmt.Sprintf(" (+%d more)", more)
 	}
 	return out
+}
+
+// inUseSuffix follows the path of a skipped file that another program held
+// open. Closing that program is all it takes, so the run names these files
+// apart from the rest.
+const inUseSuffix = " is open in another program"
+
+var moreItemsRe = regexp.MustCompile(` \(\+\d+ more\)$`)
+
+// FilesInUse splits the files another program held open off a backup's
+// Summary.Unreadable. The count of files left unnamed stays with the rest.
+func FilesInUse(unreadable string) (inUse []string, rest string) {
+	items, more := unreadable, ""
+	if loc := moreItemsRe.FindStringIndex(items); loc != nil {
+		items, more = items[:loc[0]], items[loc[0]:]
+	}
+	var others []string
+	for _, item := range strings.Split(items, "; ") {
+		if path, ok := strings.CutSuffix(item, inUseSuffix); ok {
+			inUse = append(inUse, path)
+		} else if item != "" {
+			others = append(others, item)
+		}
+	}
+	return inUse, strings.TrimSpace(strings.Join(others, "; ") + more)
 }
 
 // runError logs the full stderr server-side and returns a concise, path-scrubbed

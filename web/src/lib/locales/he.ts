@@ -1297,6 +1297,7 @@ const he: Partial<Translations> = {
   "runReason.dataOutsideHost": "הנתונים נמצאים מחוץ ל-Host Data ולא גובו",
   "runReason.dataMissing": "תיקיות הנתונים לא נמצאו ולא גובו",
   "runReason.filesUnreadable": "חלק מהקבצים לא היה אפשר לקרוא והם חסרים בגיבוי הזה",
+  "runReason.filesInUse": "חלק מהקבצים היו פתוחים בתוכנה אחרת והם חסרים בגיבוי הזה",
   "runReason.foldersMissing": "תיקיות שנבחרו חסרות בגיבוי הזה",
   "runReason.backupEmpty": "הגיבוי הזה לא מכיל קבצים, בעוד שגיבויים קודמים הכילו",
   "runReason.olderBackupsKept": "גיבויים ישנים יותר נשמרו",
@@ -3595,6 +3596,7 @@ const he: Partial<Translations> = {
   "placementCode.locationDash": "המארח או המרוחק של rclone במיקום אחסון לא יכול להתחיל במקף. צריך להזין את השם האמיתי.",
   "placementCode.linkOutOfMount": "קישור מעל הנתיב הזה יוצא מ־Host Data, ולכן שום דבר לא נקרא או נכתב דרכו. צריך להסיר את הקישור או לבחור נתיב אחר.",
   "placementCode.pathAbsoluteTo": "זה נתיב מלא במארח. הנתיבים כאן מתחילים ב־Host Data, אז צריך להזין {path} במקום, או להשתמש במרוחק של restic כמו rest:, s3: או rclone:.",
+  "placementCode.pathAbsoluteToDesktop": "זה נתיב מלא. צריך להזין {path} במקום, או להשתמש במרוחק של restic כמו rest:, s3: או rclone:.",
 
   // Warnings
   "saveWarning.directRetentionLowered": "{target} ישיר שומר עכשיו פחות. פריטים שהעותק היחיד שלהם נמצא שם: {n}.",

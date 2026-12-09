@@ -1306,6 +1306,7 @@ const ar: Partial<Translations> = {
   "runReason.dataOutsideHost": "البيانات خارج Host Data ولم يُنسخ منها احتياطيًا",
   "runReason.dataMissing": "لم يُعثر على مجلدات البيانات ولم يُنسخ منها احتياطيًا",
   "runReason.filesUnreadable": "تعذّرت قراءة بعض الملفات، وهي غير موجودة في هذه النسخة الاحتياطية",
+  "runReason.filesInUse": "كانت بعض الملفات مفتوحة في برنامج آخر، وهي غير موجودة في هذه النسخة الاحتياطية",
   "runReason.foldersMissing": "مجلدات محددة غير موجودة في هذه النسخة الاحتياطية",
   "runReason.backupEmpty": "لا تحتوي هذه النسخة الاحتياطية على ملفات، بينما احتوت النسخ السابقة على ملفات",
   "runReason.olderBackupsKept": "تم الاحتفاظ بالنسخ الاحتياطية الأقدم",
@@ -3596,6 +3597,7 @@ const ar: Partial<Translations> = {
   "placementCode.locationDash": "لا يمكن أن يبدأ مضيف موقع التخزين أو ريموت rclone الخاص به بشرطة. أدخل اسمه الحقيقي.",
   "placementCode.linkOutOfMount": "يقود رابط فوق هذا المسار إلى خارج Host Data، لذلك لا تتم القراءة أو الكتابة عبره. أزل الرابط أو اختر مسارًا آخر.",
   "placementCode.pathAbsoluteTo": "هذا مسار كامل على المضيف. المسارات هنا تبدأ من Host Data، لذا أدخل {path} بدلًا منه، أو استخدم مستودع restic بعيدًا مثل rest: أو s3: أو rclone:.",
+  "placementCode.pathAbsoluteToDesktop": "هذا مسار كامل. أدخل {path} بدلًا منه، أو استخدم مستودع restic بعيدًا مثل rest: أو s3: أو rclone:.",
 
   // Warnings
   "saveWarning.directRetentionLowered": "{target} المباشر يحتفظ الآن بأقل. العناصر التي نسختها الوحيدة هناك: {n}.",

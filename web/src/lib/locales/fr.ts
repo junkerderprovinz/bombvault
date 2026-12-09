@@ -1297,6 +1297,7 @@ const fr: Partial<Translations> = {
   "runReason.dataOutsideHost": "les données sont hors de Host Data et n'ont pas été sauvegardées",
   "runReason.dataMissing": "les dossiers de données sont introuvables et n'ont pas été sauvegardés",
   "runReason.filesUnreadable": "certains fichiers n'ont pas pu être lus et manquent dans cette sauvegarde",
+  "runReason.filesInUse": "certains fichiers étaient ouverts dans un autre programme et manquent dans cette sauvegarde",
   "runReason.foldersMissing": "des dossiers sélectionnés manquent dans cette sauvegarde",
   "runReason.backupEmpty": "cette sauvegarde ne contient aucun fichier, alors que les précédentes en contenaient",
   "runReason.olderBackupsKept": "les sauvegardes plus anciennes ont été conservées",
@@ -3595,6 +3596,7 @@ const fr: Partial<Translations> = {
   "placementCode.locationDash": "L'hôte ou le distant rclone d'un emplacement de stockage ne peut pas commencer par un tiret. Saisissez son vrai nom.",
   "placementCode.linkOutOfMount": "Un lien au-dessus de ce chemin sort de Host Data, donc rien n'est lu ni écrit à travers lui. Supprimez le lien ou choisissez un autre chemin.",
   "placementCode.pathAbsoluteTo": "Ceci est un chemin complet de l'hôte. Ici les chemins partent de Host Data, saisissez donc {path} à la place, ou utilisez un distant restic comme rest:, s3: ou rclone:.",
+  "placementCode.pathAbsoluteToDesktop": "Ceci est un chemin complet. Saisissez {path} à la place, ou utilisez un distant restic comme rest:, s3: ou rclone:.",
 
   // Warnings
   "saveWarning.directRetentionLowered": "{target} direct conserve désormais moins. Éléments dont c'est la seule copie : {n}.",

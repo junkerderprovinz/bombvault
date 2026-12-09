@@ -3,6 +3,7 @@ import { busySentence } from "./busySentence";
 import type { TranslationKey, useT } from "./i18n";
 import { isolateLtr, tLtr } from "./ltrFragments";
 import type { ToastSeverity } from "./toastEngine";
+import { isDesktopApp } from "./usePlatform";
 
 type T = ReturnType<typeof useT>["t"];
 
@@ -125,7 +126,9 @@ export function placementErrorText(t: T, lang: string, res: PlacementRefusal, fa
   }
   const suggest = res.suggest;
   if (res.code === "path-absolute" && suggest) {
-    return t("placementCode.pathAbsoluteTo").replace("{path}", () => isolateLtr(suggest));
+    return t(isDesktopApp() ? "placementCode.pathAbsoluteToDesktop" : "placementCode.pathAbsoluteTo").replace("{path}", () =>
+      isolateLtr(suggest)
+    );
   }
   const key = res.code ? CODE_KEYS[res.code] : undefined;
   if (key) return tLtr(t, key);

@@ -1298,6 +1298,7 @@ const hu: Partial<Translations> = {
   "runReason.dataOutsideHost": "az adatok a Host Data területén kívül vannak, és nem készült róluk mentés",
   "runReason.dataMissing": "az adatmappák nem találhatók, és nem készült róluk mentés",
   "runReason.filesUnreadable": "néhány fájlt nem sikerült beolvasni, és hiányoznak ebből a mentésből",
+  "runReason.filesInUse": "néhány fájl meg volt nyitva egy másik programban, és hiányzik ebből a mentésből",
   "runReason.foldersMissing": "kiválasztott mappák hiányoznak ebből a mentésből",
   "runReason.backupEmpty": "ez a mentés nem tartalmaz fájlokat, a korábbiak viszont igen",
   "runReason.olderBackupsKept": "a régebbi mentések megmaradtak",
@@ -3596,6 +3597,7 @@ const hu: Partial<Translations> = {
   "placementCode.locationDash": "Egy tárolóhely gazdagépe vagy rclone távoli helye nem kezdődhet kötőjellel. Add meg a valódi nevét.",
   "placementCode.linkOutOfMount": "Az útvonal feletti hivatkozás kivezet a Host Datából, ezért rajta keresztül semmit nem olvasunk és nem írunk. Töröld a hivatkozást, vagy válassz másik útvonalat.",
   "placementCode.pathAbsoluteTo": "Ez egy teljes útvonal a gépen. Az útvonalak itt a Host Datától indulnak, ezért írd be helyette ezt: {path}, vagy használj restic távoli helyet, például rest:, s3: vagy rclone:.",
+  "placementCode.pathAbsoluteToDesktop": "Ez egy teljes útvonal. Írd be helyette ezt: {path}, vagy használj restic távoli helyet, például rest:, s3: vagy rclone:.",
 
   // Warnings
   "saveWarning.directRetentionLowered": "{target} közvetlenül most kevesebbet őriz meg. Elemek, amelyeknek egyetlen másolata ott van: {n}.",

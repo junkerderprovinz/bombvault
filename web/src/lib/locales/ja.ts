@@ -1288,6 +1288,7 @@ const ja: Partial<Translations> = {
   "runReason.dataOutsideHost": "データは Host Data の外にあり、バックアップされていません",
   "runReason.dataMissing": "データフォルダーが見つからず、バックアップされていません",
   "runReason.filesUnreadable": "一部のファイルを読み取れず、このバックアップに含まれていません",
+  "runReason.filesInUse": "一部のファイルが別のプログラムで開かれていたため、このバックアップに含まれていません",
   "runReason.foldersMissing": "選択したフォルダーがこのバックアップに含まれていません",
   "runReason.backupEmpty": "このバックアップにはファイルがありません。以前のバックアップにはありました",
   "runReason.olderBackupsKept": "古いバックアップは残しました",
@@ -3586,6 +3587,7 @@ const ja: Partial<Translations> = {
   "placementCode.locationDash": "保存場所のホストや rclone リモートはハイフンで始めることができません。実際の名前を入力してください。",
   "placementCode.linkOutOfMount": "このパスより上のリンクが Host Data の外へ出ているため、そのリンクを通した読み書きは行いません。リンクを削除するか、別のパスを選んでください。",
   "placementCode.pathAbsoluteTo": "これはホスト上のフルパスです。ここでのパスは Host Data から始まるので、代わりに {path} と入力するか、rest:、s3:、rclone: などの restic リモートを使ってください。",
+  "placementCode.pathAbsoluteToDesktop": "これはフルパスです。代わりに {path} と入力するか、rest:、s3:、rclone: などの restic リモートを使ってください。",
 
   // Warnings
   "saveWarning.directRetentionLowered": "{target} ダイレクトは今、保持量が減りました。唯一のコピーがそこにある項目: {n}。",

@@ -1408,6 +1408,7 @@ const is: Partial<Translations> = {
   "runReason.dataOutsideHost": "gögnin eru utan Host Data og voru ekki afrituð",
   "runReason.dataMissing": "gagnamöppurnar fundust ekki og voru ekki afritaðar",
   "runReason.filesUnreadable": "ekki tókst að lesa sumar skrár og þær vantar í þetta afrit",
+  "runReason.filesInUse": "sumar skrár voru opnar í öðru forriti og þær vantar í þetta afrit",
   "runReason.foldersMissing": "valdar möppur vantar í þetta afrit",
   "runReason.backupEmpty": "þetta afrit inniheldur engar skrár en fyrri afrit gerðu það",
   "runReason.olderBackupsKept": "eldri afrit voru geymd",
@@ -3606,6 +3607,7 @@ const is: Partial<Translations> = {
   "placementCode.locationDash": "Hýsill eða rclone-fjartenging geymslustaðar getur ekki byrjað á bandstriki. Sláðu inn rétta nafnið.",
   "placementCode.linkOutOfMount": "Tengill fyrir ofan þennan slóða liggur út úr Host Data, svo ekkert er lesið eða skrifað í gegnum hann. Fjarlægðu tengilinn eða veldu annan slóða.",
   "placementCode.pathAbsoluteTo": "Þetta er fullur slóði á hýslinum. Slóðar hér byrja í Host Data, svo sláðu inn {path} í staðinn eða notaðu restic-fjartengingu eins og rest:, s3: eða rclone:.",
+  "placementCode.pathAbsoluteToDesktop": "Þetta er fullur slóði. Sláðu inn {path} í staðinn eða notaðu restic-fjartengingu eins og rest:, s3: eða rclone:.",
 
   // Warnings
   "saveWarning.directRetentionLowered": "{target} beint varðveitir nú minna. Færslur sem eiga eina afritið þar: {n}.",

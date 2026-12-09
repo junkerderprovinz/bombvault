@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { PlacementDomain } from "./api";
 import { en, type TranslationKey } from "./i18n";
 import { placementErrorText, pushSaveWarnings, saveWarningText } from "./placementCodes";
@@ -89,6 +89,18 @@ describe("placementErrorText", () => {
       en["placementCode.pathAbsoluteTo"].replace("{path}", "⁦user/backups⁩")
     );
     expect(placementErrorText(t, "en", { ok: false, code: "path-absolute" }, "settings.error")).toBe(en["placementCode.pathAbsolute"]);
+  });
+
+  it("leaves the host mount out of the path to enter in the desktop app", () => {
+    vi.stubGlobal("localStorage", { getItem: () => "desktop" });
+    try {
+      const refusal = { ok: false, error: "x", code: "path-absolute", suggest: "C/Users/anna/Backups" };
+      const text = placementErrorText(t, "en", refusal, "settings.error");
+      expect(text).toBe(en["placementCode.pathAbsoluteToDesktop"].replace("{path}", "⁦C/Users/anna/Backups⁩"));
+      expect(text).not.toContain("Host Data");
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it.each([

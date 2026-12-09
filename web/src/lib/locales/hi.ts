@@ -1408,6 +1408,7 @@ const hi: Partial<Translations> = {
   "runReason.dataOutsideHost": "डेटा Host Data के बाहर है और उसका बैकअप नहीं लिया गया",
   "runReason.dataMissing": "डेटा फ़ोल्डर नहीं मिले और उनका बैकअप नहीं लिया गया",
   "runReason.filesUnreadable": "कुछ फ़ाइलें पढ़ी नहीं जा सकीं और इस बैकअप में नहीं हैं",
+  "runReason.filesInUse": "कुछ फ़ाइलें किसी दूसरे प्रोग्राम में खुली थीं और इस बैकअप में नहीं हैं",
   "runReason.foldersMissing": "चुने गए फ़ोल्डर इस बैकअप में नहीं हैं",
   "runReason.backupEmpty": "इस बैकअप में कोई फ़ाइल नहीं है, जबकि पिछले बैकअप में थीं",
   "runReason.olderBackupsKept": "पुराने बैकअप रखे गए",
@@ -3606,6 +3607,7 @@ const hi: Partial<Translations> = {
   "placementCode.locationDash": "स्टोरेज जगह का होस्ट या rclone रिमोट डैश से शुरू नहीं हो सकता। उसका असली नाम लिखें।",
   "placementCode.linkOutOfMount": "इस पाथ के ऊपर का एक लिंक Host Data से बाहर जाता है, इसलिए उसके ज़रिए कुछ पढ़ा या लिखा नहीं जाता। लिंक हटाएँ या कोई दूसरा पाथ चुनें।",
   "placementCode.pathAbsoluteTo": "यह होस्ट का पूरा पाथ है। यहाँ पाथ Host Data से शुरू होते हैं, इसलिए इसकी जगह {path} डालें, या rest:, s3: या rclone: जैसा restic रिमोट इस्तेमाल करें।",
+  "placementCode.pathAbsoluteToDesktop": "यह पूरा पाथ है। इसकी जगह {path} डालें, या rest:, s3: या rclone: जैसा restic रिमोट इस्तेमाल करें।",
 
   // Warnings
   "saveWarning.directRetentionLowered": "{target} डायरेक्ट अब कम रखता है। जिन प्रविष्टियों की एकमात्र कॉपी वहाँ है: {n}।",

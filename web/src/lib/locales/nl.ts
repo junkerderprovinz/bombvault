@@ -1294,6 +1294,7 @@ const nl: Partial<Translations> = {
   "runReason.dataOutsideHost": "de gegevens staan buiten Host Data en zijn niet geback-upt",
   "runReason.dataMissing": "de gegevensmappen zijn niet gevonden en niet geback-upt",
   "runReason.filesUnreadable": "sommige bestanden konden niet worden gelezen en ontbreken in deze back-up",
+  "runReason.filesInUse": "sommige bestanden waren geopend in een ander programma en ontbreken in deze back-up",
   "runReason.foldersMissing": "geselecteerde mappen ontbreken in deze back-up",
   "runReason.backupEmpty": "deze back-up bevat geen bestanden, terwijl eerdere back-ups die wel bevatten",
   "runReason.olderBackupsKept": "oudere back-ups zijn bewaard",
@@ -3595,6 +3596,7 @@ const nl: Partial<Translations> = {
   "placementCode.locationDash": "De host of rclone-remote van een opslaglocatie kan niet met een streepje beginnen. Geef de echte naam op.",
   "placementCode.linkOutOfMount": "Een koppeling boven dit pad leidt uit Host Data, dus er wordt niets doorheen gelezen of geschreven. Verwijder de koppeling of kies een ander pad.",
   "placementCode.pathAbsoluteTo": "Dit is een volledig pad op de host. Paden beginnen hier bij Host Data, dus vul in plaats daarvan {path} in, of gebruik een restic-remote zoals rest:, s3: of rclone:.",
+  "placementCode.pathAbsoluteToDesktop": "Dit is een volledig pad. Vul in plaats daarvan {path} in, of gebruik een restic-remote zoals rest:, s3: of rclone:.",
 
   // Warnings
   "saveWarning.directRetentionLowered": "{target} direct bewaart nu minder. Items waarvan de enige kopie daar staat: {n}.",

@@ -1408,6 +1408,7 @@ const lv: Partial<Translations> = {
   "runReason.dataOutsideHost": "dati atrodas ārpus Host Data, un tiem nav izveidota rezerves kopija",
   "runReason.dataMissing": "datu mapes netika atrastas, un tām nav izveidota rezerves kopija",
   "runReason.filesUnreadable": "dažus failus neizdevās nolasīt, un tie šajā dublējumā trūkst",
+  "runReason.filesInUse": "daži faili bija atvērti citā programmā, un tie šajā dublējumā trūkst",
   "runReason.foldersMissing": "atlasītās mapes šajā dublējumā trūkst",
   "runReason.backupEmpty": "šajā dublējumā nav failu, lai gan iepriekšējos bija",
   "runReason.olderBackupsKept": "vecākie dublējumi ir saglabāti",
@@ -3606,6 +3607,7 @@ const lv: Partial<Translations> = {
   "placementCode.locationDash": "Krātuves vietas resursdators vai rclone attālā vieta nevar sākties ar domuzīmi. Ievadiet īsto nosaukumu.",
   "placementCode.linkOutOfMount": "Saite virs šī ceļa ved ārpus Host Data, tāpēc caur to nekas netiek lasīts vai rakstīts. Noņemiet saiti vai izvēlieties citu ceļu.",
   "placementCode.pathAbsoluteTo": "Šis ir pilns ceļš resursdatorā. Ceļi šeit sākas no Host Data, tāpēc tā vietā ievadiet {path} vai izmantojiet restic attālo vietu, piemēram, rest:, s3: vai rclone:.",
+  "placementCode.pathAbsoluteToDesktop": "Šis ir pilns ceļš. Tā vietā ievadiet {path} vai izmantojiet restic attālo vietu, piemēram, rest:, s3: vai rclone:.",
 
   // Warnings
   "saveWarning.directRetentionLowered": "{target} tieši tagad saglabā mazāk. Ieraksti, kuru vienīgā kopija ir tur: {n}.",

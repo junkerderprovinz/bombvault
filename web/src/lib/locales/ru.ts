@@ -1292,6 +1292,7 @@ const ru: Partial<Translations> = {
   "runReason.dataOutsideHost": "данные находятся вне Host Data и не были скопированы",
   "runReason.dataMissing": "папки с данными не найдены и не были скопированы",
   "runReason.filesUnreadable": "некоторые файлы не удалось прочитать, и их нет в этой резервной копии",
+  "runReason.filesInUse": "некоторые файлы были открыты в другой программе, и их нет в этой резервной копии",
   "runReason.foldersMissing": "выбранных папок нет в этой резервной копии",
   "runReason.backupEmpty": "в этой резервной копии нет файлов, хотя в предыдущих они были",
   "runReason.olderBackupsKept": "более старые резервные копии сохранены",
@@ -3593,6 +3594,7 @@ const ru: Partial<Translations> = {
   "placementCode.locationDash": "Хост или удалённое хранилище rclone у места хранения не может начинаться с дефиса. Укажите настоящее имя.",
   "placementCode.linkOutOfMount": "Ссылка выше этого пути выходит за пределы Host Data, поэтому через неё ничего не читается и не записывается. Удалите ссылку или выберите другой путь.",
   "placementCode.pathAbsoluteTo": "Это полный путь на хосте. Пути здесь начинаются от Host Data, поэтому введите вместо него {path} или используйте удалённое место restic, например rest:, s3: или rclone:.",
+  "placementCode.pathAbsoluteToDesktop": "Это полный путь. Введите вместо него {path} или используйте удалённое место restic, например rest:, s3: или rclone:.",
 
   // Warnings
   "saveWarning.directRetentionLowered": "{target} напрямую теперь хранит меньше. Записи, чья единственная копия там: {n}.",

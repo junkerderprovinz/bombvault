@@ -1408,6 +1408,7 @@ const sk: Partial<Translations> = {
   "runReason.dataOutsideHost": "dáta sú mimo Host Data a neboli zálohované",
   "runReason.dataMissing": "priečinky s dátami sa nenašli a neboli zálohované",
   "runReason.filesUnreadable": "niektoré súbory sa nepodarilo prečítať a v tejto zálohe chýbajú",
+  "runReason.filesInUse": "niektoré súbory boli otvorené v inom programe a v tejto zálohe chýbajú",
   "runReason.foldersMissing": "vybrané priečinky v tejto zálohe chýbajú",
   "runReason.backupEmpty": "táto záloha neobsahuje žiadne súbory, skoršie zálohy ich obsahovali",
   "runReason.olderBackupsKept": "staršie zálohy zostali zachované",
@@ -3606,6 +3607,7 @@ const sk: Partial<Translations> = {
   "placementCode.locationDash": "Hostiteľ alebo vzdialené miesto rclone nemôže začínať pomlčkou. Zadaj skutočný názov.",
   "placementCode.linkOutOfMount": "Odkaz nad touto cestou vedie von z Host Data, takže sa cez neho nič nečíta ani nezapisuje. Odstráň odkaz alebo zvoľ inú cestu.",
   "placementCode.pathAbsoluteTo": "Toto je úplná cesta na hostiteľovi. Cesty tu začínajú v Host Data, takže namiesto toho zadaj {path} alebo použi vzdialené miesto restic ako rest:, s3: alebo rclone:.",
+  "placementCode.pathAbsoluteToDesktop": "Toto je úplná cesta. Namiesto nej zadaj {path} alebo použi vzdialené miesto restic ako rest:, s3: alebo rclone:.",
 
   // Warnings
   "saveWarning.directRetentionLowered": "{target} priamo teraz uchováva menej. Položky, ktorých jediná kópia je tam: {n}.",

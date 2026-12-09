@@ -299,6 +299,21 @@ describe("files restic could not read", () => {
   });
 });
 
+describe("files another program held open", () => {
+  const note =
+    "some files were open in another program and are missing from this backup: /C/Users/anna/mail.db, /C/Users/anna/notes.db; some files could not be read and are missing from this backup: open /C/Users/anna/key.pem: access denied; older backups were kept";
+
+  it("is a note of its own that names the files by their paths", () => {
+    expect(isWarningNote(note)).toBe(true);
+    const [inUse, unreadable, kept] = backupNotes(note);
+    const parts = runReasonParts(inUse, t);
+    expect(parts.head).toBe("runReason.filesInUse");
+    expect(parts.detail).toBe("/C/Users/anna/mail.db, /C/Users/anna/notes.db");
+    expect(runReasonParts(unreadable, t).head).toBe("runReason.filesUnreadable");
+    expect(runReasonParts(kept, t).head).toBe("runReason.olderBackupsKept");
+  });
+});
+
 describe("a backup that saw less than it should", () => {
   const note = "selected folders are missing from this backup: /mnt/user/data/pics; older backups were kept";
 

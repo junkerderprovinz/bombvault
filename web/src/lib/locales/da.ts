@@ -1305,6 +1305,7 @@ const da: Partial<Translations> = {
   "runReason.dataOutsideHost": "dataene ligger uden for Host Data og blev ikke sikkerhedskopieret",
   "runReason.dataMissing": "datamapperne blev ikke fundet og blev ikke sikkerhedskopieret",
   "runReason.filesUnreadable": "nogle filer kunne ikke læses og mangler i denne sikkerhedskopi",
+  "runReason.filesInUse": "nogle filer var åbne i et andet program og mangler i denne sikkerhedskopi",
   "runReason.foldersMissing": "valgte mapper mangler i denne sikkerhedskopi",
   "runReason.backupEmpty": "denne sikkerhedskopi indeholder ingen filer, mens tidligere sikkerhedskopier gjorde",
   "runReason.olderBackupsKept": "ældre sikkerhedskopier blev bevaret",
@@ -3595,6 +3596,7 @@ const da: Partial<Translations> = {
   "placementCode.locationDash": "Værten eller rclone-fjernlageret for en lagerplacering kan ikke starte med en bindestreg. Angiv det rigtige navn.",
   "placementCode.linkOutOfMount": "Et link over denne sti fører ud af Host Data, så intet læses eller skrives gennem det. Fjern linket, eller vælg en anden sti.",
   "placementCode.pathAbsoluteTo": "Det er en fuld sti på værten. Stier her starter ved Host Data, så skriv {path} i stedet, eller brug et restic-fjernlager som rest:, s3: eller rclone:.",
+  "placementCode.pathAbsoluteToDesktop": "Det er en fuld sti. Skriv {path} i stedet, eller brug et restic-fjernlager som rest:, s3: eller rclone:.",
 
   // Warnings
   "saveWarning.directRetentionLowered": "{target} direkte bevarer nu mindre. Elementer hvis eneste kopi ligger der: {n}.",

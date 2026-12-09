@@ -68,6 +68,7 @@ func namedReasons() map[string]string {
 		"NoteContainersNotBack":        NoteContainersNotBack,
 		"NoteNoNetworkUntilRestart":    NoteNoNetworkUntilRestart,
 		"NoteFilesUnreadable":          NoteFilesUnreadable,
+		"NoteFilesInUse":               NoteFilesInUse,
 		"NoteFoldersMissing":           NoteFoldersMissing,
 		"NoteBackupEmpty":              NoteBackupEmpty,
 		"NoteOlderBackupsKept":         NoteOlderBackupsKept,

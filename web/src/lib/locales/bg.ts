@@ -1408,6 +1408,7 @@ const bg: Partial<Translations> = {
   "runReason.dataOutsideHost": "данните са извън Host Data и не са архивирани",
   "runReason.dataMissing": "папките с данни не бяха намерени и не са архивирани",
   "runReason.filesUnreadable": "някои файлове не можаха да бъдат прочетени и липсват в този архив",
+  "runReason.filesInUse": "някои файлове бяха отворени в друга програма и липсват в този архив",
   "runReason.foldersMissing": "избрани папки липсват в този архив",
   "runReason.backupEmpty": "този архив не съдържа файлове, а по-ранните съдържаха",
   "runReason.olderBackupsKept": "по-старите архиви са запазени",
@@ -3606,6 +3607,7 @@ const bg: Partial<Translations> = {
   "placementCode.locationDash": "Хостът или rclone отдалеченото място на място за съхранение не може да започва с тире. Въведи истинското му име.",
   "placementCode.linkOutOfMount": "Връзка над този път извежда извън Host Data, затова през нея нищо не се чете и не се записва. Премахни връзката или избери друг път.",
   "placementCode.pathAbsoluteTo": "Това е пълен път на хоста. Пътищата тук започват от Host Data, затова въведи {path} вместо това или използвай отдалечено restic място като rest:, s3: или rclone:.",
+  "placementCode.pathAbsoluteToDesktop": "Това е пълен път. Въведи {path} вместо това или използвай отдалечено restic място като rest:, s3: или rclone:.",
 
   // Warnings
   "saveWarning.directRetentionLowered": "{target} директно вече пази по-малко. Записи, чието единствено копие е там: {n}.",

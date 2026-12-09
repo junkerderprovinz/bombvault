@@ -2,6 +2,7 @@ package api
 
 import (
 	"errors"
+	"strings"
 	"testing"
 
 	"github.com/junkerderprovinz/bombvault/internal/config"
@@ -45,6 +46,16 @@ func TestASetFolderIsRefusedInTheWordsOfARepositoryLocation(t *testing.T) {
 		err := s.validateFileSet(store.FileSet{Name: "src", Path: p}, false)
 		if got := failEnvelope(err)["code"]; got != code {
 			t.Errorf("set path %s: code %v (%v), want %s", p, got, err, code)
+		}
+	}
+}
+
+func TestASetFolderIsRefusedAsTheFolderToBackUp(t *testing.T) {
+	s := &Service{cfg: config.Config{HostMountRoot: "/"}}
+	for _, p := range []string{`C:\Users\x\src`, `\\nas\share\src`} {
+		msg, _ := failEnvelope(s.validateFileSet(store.FileSet{Name: "src", Path: p}, false))["error"].(string)
+		if strings.Contains(msg, "storage location") || strings.Contains(msg, "hold backups") || !strings.Contains(msg, "back") {
+			t.Errorf("set path %s: %q", p, msg)
 		}
 	}
 }

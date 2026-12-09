@@ -1408,6 +1408,7 @@ const ca: Partial<Translations> = {
   "runReason.dataOutsideHost": "les dades són fora de Host Data i no s'han copiat",
   "runReason.dataMissing": "no s'han trobat les carpetes de dades i no s'han copiat",
   "runReason.filesUnreadable": "alguns fitxers no s'han pogut llegir i falten en aquesta còpia de seguretat",
+  "runReason.filesInUse": "alguns fitxers estaven oberts en un altre programa i falten en aquesta còpia de seguretat",
   "runReason.foldersMissing": "falten carpetes seleccionades en aquesta còpia de seguretat",
   "runReason.backupEmpty": "aquesta còpia de seguretat no conté fitxers, mentre que les anteriors en contenien",
   "runReason.olderBackupsKept": "s'han conservat les còpies de seguretat més antigues",
@@ -3606,6 +3607,7 @@ const ca: Partial<Translations> = {
   "placementCode.locationDash": "L'amfitrió o el remot de rclone d'una ubicació d'emmagatzematge no pot començar amb un guió. Escriu-ne el nom real.",
   "placementCode.linkOutOfMount": "Un enllaç per sobre d'aquest camí surt de Host Data, així que no s'hi llegeix ni s'hi escriu res a través. Treu l'enllaç o tria un altre camí.",
   "placementCode.pathAbsoluteTo": "Això és un camí complet de l'amfitrió. Aquí els camins comencen a Host Data, així que escriu {path}, o fes servir un remot de restic com rest:, s3: o rclone:.",
+  "placementCode.pathAbsoluteToDesktop": "Això és un camí complet. Escriu {path} en lloc seu, o fes servir un remot de restic com rest:, s3: o rclone:.",
 
   // Warnings
   "saveWarning.directRetentionLowered": "{target} directe ara conserva menys. Elements l'única còpia dels quals hi és: {n}.",

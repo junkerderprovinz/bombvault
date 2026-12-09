@@ -1408,6 +1408,7 @@ const eu: Partial<Translations> = {
   "runReason.dataOutsideHost": "datuak Host Data-tik kanpo daude eta ez dira babeskopiatu",
   "runReason.dataMissing": "ez dira datu-karpetak aurkitu eta ez dira babeskopiatu",
   "runReason.filesUnreadable": "fitxategi batzuk ezin izan dira irakurri eta babeskopia honetatik falta dira",
+  "runReason.filesInUse": "fitxategi batzuk beste programa batean irekita zeuden eta babeskopia honetatik falta dira",
   "runReason.foldersMissing": "hautatutako karpetak falta dira babeskopia honetatik",
   "runReason.backupEmpty": "babeskopia honek ez du fitxategirik, aurrekoek bazuten",
   "runReason.olderBackupsKept": "babeskopia zaharragoak gorde dira",
@@ -3606,6 +3607,7 @@ const eu: Partial<Translations> = {
   "placementCode.locationDash": "Biltegiratze-kokapen baten ostalaria edo rclone urrunekoa ezin da marratxo batekin hasi. Idatzi benetako izena.",
   "placementCode.linkOutOfMount": "Bide honen gaineko esteka batek Host Data-tik kanpora darama, beraz ez da ezer irakurtzen edo idazten haren bidez. Kendu esteka edo aukeratu beste bide bat.",
   "placementCode.pathAbsoluteTo": "Hau ostalariko bide oso bat da. Hemen bideak Host Data-n hasten dira, beraz idatzi {path} haren ordez, edo erabili restic urruneko bat, rest:, s3: edo rclone: bezalakoa.",
+  "placementCode.pathAbsoluteToDesktop": "Hau bide oso bat da. Idatzi {path} haren ordez, edo erabili restic urruneko bat, rest:, s3: edo rclone: bezalakoa.",
 
   // Warnings
   "saveWarning.directRetentionLowered": "{target} zuzenak orain gutxiago gordetzen du. Kopia bakarra hor duten elementuak: {n}.",

@@ -1408,6 +1408,7 @@ const ms: Partial<Translations> = {
   "runReason.dataOutsideHost": "data berada di luar Host Data dan tidak disandarkan",
   "runReason.dataMissing": "folder data tidak ditemui dan tidak disandarkan",
   "runReason.filesUnreadable": "sesetengah fail tidak dapat dibaca dan tiada dalam sandaran ini",
+  "runReason.filesInUse": "sesetengah fail sedang dibuka dalam program lain dan tiada dalam sandaran ini",
   "runReason.foldersMissing": "folder yang dipilih tiada dalam sandaran ini",
   "runReason.backupEmpty": "sandaran ini tiada fail, sedangkan sandaran terdahulu ada",
   "runReason.olderBackupsKept": "sandaran yang lebih lama dikekalkan",
@@ -3606,6 +3607,7 @@ const ms: Partial<Translations> = {
   "placementCode.locationDash": "Hos atau remote rclone bagi lokasi storan tidak boleh bermula dengan tanda sengkang. Masukkan nama sebenar.",
   "placementCode.linkOutOfMount": "Pautan di atas laluan ini keluar dari Host Data, jadi tiada apa dibaca atau ditulis melaluinya. Buang pautan itu atau pilih laluan lain.",
   "placementCode.pathAbsoluteTo": "Ini laluan penuh pada hos. Laluan di sini bermula di Host Data, jadi masukkan {path} sebagai gantinya, atau guna remote restic seperti rest:, s3: atau rclone:.",
+  "placementCode.pathAbsoluteToDesktop": "Ini laluan penuh. Masukkan {path} sebagai gantinya, atau guna remote restic seperti rest:, s3: atau rclone:.",
 
   // Warnings
   "saveWarning.directRetentionLowered": "{target} terus kini menyimpan lebih sedikit. Entri yang satu-satunya salinan ada di situ: {n}.",

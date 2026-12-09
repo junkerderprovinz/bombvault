@@ -1408,6 +1408,7 @@ const et: Partial<Translations> = {
   "runReason.dataOutsideHost": "andmed asuvad väljaspool Host Datat ega ole varundatud",
   "runReason.dataMissing": "andmekaustu ei leitud ega varundatud",
   "runReason.filesUnreadable": "mõnda faili ei saanud lugeda ja need puuduvad sellest varukoopiast",
+  "runReason.filesInUse": "mõned failid olid teises programmis avatud ja puuduvad sellest varukoopiast",
   "runReason.foldersMissing": "valitud kaustad puuduvad sellest varukoopiast",
   "runReason.backupEmpty": "selles varukoopias pole faile, varasemates olid",
   "runReason.olderBackupsKept": "vanemad varukoopiad jäeti alles",
@@ -3606,6 +3607,7 @@ const et: Partial<Translations> = {
   "placementCode.locationDash": "Salvestuskoha host või rclone-kaugkoht ei saa alata sidekriipsuga. Sisesta selle päris nimi.",
   "placementCode.linkOutOfMount": "Link selle tee kohal viib Host Data'st välja, seega ei loeta ega kirjutata selle kaudu midagi. Eemalda link või vali teine tee.",
   "placementCode.pathAbsoluteTo": "See on täielik tee hostis. Teed algavad siin Host Data juurest, nii et sisesta {path} või kasuta restic-kaugkohta nagu rest:, s3: või rclone:.",
+  "placementCode.pathAbsoluteToDesktop": "See on täielik tee. Sisesta selle asemel {path} või kasuta restic-kaugkohta nagu rest:, s3: või rclone:.",
 
   // Warnings
   "saveWarning.directRetentionLowered": "{target} otse säilitab nüüd vähem. Kirjed, mille ainus koopia on seal: {n}.",

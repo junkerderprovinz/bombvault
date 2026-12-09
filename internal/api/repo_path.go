@@ -87,9 +87,12 @@ func repoPathError(sourceRoot, loc string, err error) error {
 	switch {
 	case errors.Is(err, paths.ErrAbsoluteSub):
 		suggest := hostRelativeSuggestion(sourceRoot, loc)
-		return &repoPathErr{cause: err, suggest: suggest, msg: fmt.Sprintf(
-			"%q is an absolute host path. Backup and off-site locations are relative to %s, so enter %q instead, %s.",
-			loc, hostRootName(sourceRoot), suggest, remoteURLHint)}
+		msg := fmt.Sprintf("%q is an absolute host path. Backup and off-site locations are relative to %s, so enter %q instead, %s.",
+			loc, hostRootName(sourceRoot), suggest, remoteURLHint)
+		if sourceRoot == "/" {
+			msg = fmt.Sprintf("%q is a full path. Enter %q instead, %s.", loc, suggest, remoteURLHint)
+		}
+		return &repoPathErr{cause: err, suggest: suggest, msg: msg}
 	case errors.Is(err, paths.ErrTraversal):
 		return &repoPathErr{cause: err, msg: fmt.Sprintf(
 			"%q points outside %s. Enter a path inside it, %s.",

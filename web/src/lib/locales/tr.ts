@@ -1305,6 +1305,7 @@ const tr: Partial<Translations> = {
   "runReason.dataOutsideHost": "veriler Host Data dışında ve yedeklenmedi",
   "runReason.dataMissing": "veri klasörleri bulunamadı ve yedeklenmedi",
   "runReason.filesUnreadable": "bazı dosyalar okunamadı ve bu yedekte yok",
+  "runReason.filesInUse": "bazı dosyalar başka bir programda açıktı ve bu yedekte yok",
   "runReason.foldersMissing": "seçilen klasörler bu yedekte yok",
   "runReason.backupEmpty": "bu yedekte dosya yok, önceki yedeklerde vardı",
   "runReason.olderBackupsKept": "eski yedekler saklandı",
@@ -3595,6 +3596,7 @@ const tr: Partial<Translations> = {
   "placementCode.locationDash": "Bir depolama konumunun ana makinesi veya rclone uzak konumu tire ile başlayamaz. Gerçek adını gir.",
   "placementCode.linkOutOfMount": "Bu yolun üstündeki bir bağlantı Host Data'nın dışına çıkıyor, bu yüzden onun üzerinden hiçbir şey okunmaz veya yazılmaz. Bağlantıyı kaldır veya başka bir yol seç.",
   "placementCode.pathAbsoluteTo": "Bu, ana bilgisayardaki tam bir yol. Buradaki yollar Host Data'dan başlar, o yüzden yerine {path} gir ya da rest:, s3: veya rclone: gibi bir restic uzak yeri kullan.",
+  "placementCode.pathAbsoluteToDesktop": "Bu tam bir yol. Yerine {path} gir ya da rest:, s3: veya rclone: gibi bir restic uzak yeri kullan.",
 
   // Warnings
   "saveWarning.directRetentionLowered": "{target} doğrudan artık daha az tutuyor. Tek kopyası orada olan ögeler: {n}.",

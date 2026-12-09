@@ -199,7 +199,7 @@ func (s *Service) backupStackDir(ctx context.Context, project string, folder sta
 		return fmt.Errorf("stack %s: %w", project, err)
 	}
 	if sum.Unreadable != "" {
-		s.noteOnStackMember(folder.member, store.NoteFilesUnreadable+": "+s.hostPathsIn(sum.Unreadable))
+		s.noteOnStackMember(folder.member, strings.Join(s.unreadableNotes(sum.Unreadable), "; "))
 		s.notifyBackup(notify.WithHealthchecksSuppressed(ctx), "stack", project, "", true, backupSummaryFrom(sum), nil)
 	} else {
 		s.applyRetention(ctx, repo, settings, mode, tagIdentity(tag), "containers", anomalyScope{})

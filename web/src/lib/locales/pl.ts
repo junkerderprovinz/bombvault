@@ -1292,6 +1292,7 @@ const pl: Partial<Translations> = {
   "runReason.dataOutsideHost": "dane są poza Host Data i nie zostały zarchiwizowane",
   "runReason.dataMissing": "nie znaleziono folderów z danymi i nie zostały zarchiwizowane",
   "runReason.filesUnreadable": "niektórych plików nie udało się odczytać i brakuje ich w tej kopii zapasowej",
+  "runReason.filesInUse": "niektóre pliki były otwarte w innym programie i brakuje ich w tej kopii zapasowej",
   "runReason.foldersMissing": "w tej kopii zapasowej brakuje wybranych folderów",
   "runReason.backupEmpty": "ta kopia zapasowa nie zawiera plików, a wcześniejsze zawierały",
   "runReason.olderBackupsKept": "starsze kopie zapasowe zostały zachowane",
@@ -3593,6 +3594,7 @@ const pl: Partial<Translations> = {
   "placementCode.locationDash": "Host lub zdalne miejsce rclone lokalizacji nie może zaczynać się od myślnika. Podaj prawdziwą nazwę.",
   "placementCode.linkOutOfMount": "Dowiązanie nad tą ścieżką wychodzi poza Host Data, więc nic nie jest przez nie odczytywane ani zapisywane. Usuń dowiązanie albo wybierz inną ścieżkę.",
   "placementCode.pathAbsoluteTo": "To pełna ścieżka na hoście. Ścieżki zaczynają się tu od Host Data, więc zamiast niej wpisz {path} albo użyj zdalnego miejsca restic, takiego jak rest:, s3: lub rclone:.",
+  "placementCode.pathAbsoluteToDesktop": "To pełna ścieżka. Zamiast niej wpisz {path} albo użyj zdalnego miejsca restic, takiego jak rest:, s3: lub rclone:.",
 
   // Warnings
   "saveWarning.directRetentionLowered": "{target} bezpośrednio przechowuje teraz mniej. Elementy, których jedyna kopia tam jest: {n}.",

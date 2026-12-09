@@ -1296,6 +1296,7 @@ const zh: Partial<Translations> = {
   "runReason.dataOutsideHost": "数据位于 Host Data 之外，未备份",
   "runReason.dataMissing": "找不到数据文件夹，未备份",
   "runReason.filesUnreadable": "部分文件无法读取，本次备份中缺少这些文件",
+  "runReason.filesInUse": "部分文件在其他程序中处于打开状态，本次备份中缺少这些文件",
   "runReason.foldersMissing": "所选文件夹不在本次备份中",
   "runReason.backupEmpty": "本次备份没有文件，而之前的备份有",
   "runReason.olderBackupsKept": "较早的备份已保留",
@@ -3586,6 +3587,7 @@ const zh: Partial<Translations> = {
   "placementCode.locationDash": "存储位置的主机或 rclone 远程不能以短横线开头。请输入其真实名称。",
   "placementCode.linkOutOfMount": "此路径上方的链接超出了 Host Data，因此不会通过它读取或写入任何内容。请移除该链接或选择其他路径。",
   "placementCode.pathAbsoluteTo": "这是主机上的完整路径。这里的路径从 Host Data 开始，请改为输入 {path}，或使用 rest:、s3: 或 rclone: 这样的 restic 远程位置。",
+  "placementCode.pathAbsoluteToDesktop": "这是完整路径。请改为输入 {path}，或使用 rest:、s3: 或 rclone: 这样的 restic 远程位置。",
 
   // Warnings
   "saveWarning.directRetentionLowered": "{target} 直接现在保留得更少。唯一副本在那里的条目：{n}。",

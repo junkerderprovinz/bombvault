@@ -1296,6 +1296,7 @@ const vi: Partial<Translations> = {
   "runReason.dataOutsideHost": "dữ liệu nằm ngoài Host Data và chưa được sao lưu",
   "runReason.dataMissing": "không tìm thấy thư mục dữ liệu và chưa được sao lưu",
   "runReason.filesUnreadable": "một số tệp không đọc được và không có trong bản sao lưu này",
+  "runReason.filesInUse": "một số tệp đang mở trong chương trình khác và không có trong bản sao lưu này",
   "runReason.foldersMissing": "các thư mục đã chọn không có trong bản sao lưu này",
   "runReason.backupEmpty": "bản sao lưu này không có tệp nào, trong khi các bản trước có",
   "runReason.olderBackupsKept": "các bản sao lưu cũ hơn được giữ lại",
@@ -3586,6 +3587,7 @@ const vi: Partial<Translations> = {
   "placementCode.locationDash": "Máy chủ hoặc remote rclone của vị trí lưu trữ không thể bắt đầu bằng dấu gạch nối. Hãy nhập tên thật.",
   "placementCode.linkOutOfMount": "Một liên kết phía trên đường dẫn này đi ra ngoài Host Data, nên không có gì được đọc hoặc ghi qua nó. Hãy xóa liên kết hoặc chọn đường dẫn khác.",
   "placementCode.pathAbsoluteTo": "Đây là đường dẫn đầy đủ trên máy chủ. Đường dẫn ở đây bắt đầu từ Host Data, nên hãy nhập {path} thay vào đó, hoặc dùng remote restic như rest:, s3: hay rclone:.",
+  "placementCode.pathAbsoluteToDesktop": "Đây là đường dẫn đầy đủ. Hãy nhập {path} thay vào đó, hoặc dùng remote restic như rest:, s3: hay rclone:.",
 
   // Warnings
   "saveWarning.directRetentionLowered": "{target} trực tiếp giờ giữ ít hơn. Các mục có bản sao duy nhất ở đó: {n}.",

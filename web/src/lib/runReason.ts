@@ -114,6 +114,10 @@ export const DATA_MISSING = "data folders that could not be found were not backe
  *  ": " and restic's reason. Keep in step with NoteFilesUnreadable. */
 export const FILES_UNREADABLE = "some files could not be read and are missing from this backup";
 
+/** The note of a backup that left out files another program held open,
+ *  followed by ": " and their paths. Keep in step with NoteFilesInUse. */
+export const FILES_IN_USE = "some files were open in another program and are missing from this backup";
+
 /** The note of a backup that found selected folders gone or emptied, followed by
  *  ": " and their host paths. Keep in step with NoteFoldersMissing. */
 export const FOLDERS_MISSING = "selected folders are missing from this backup";
@@ -251,6 +255,7 @@ export const RUN_REASON_PREFIXES: Record<string, TranslationKey> = {
   [DATA_OUTSIDE_HOST]: "runReason.dataOutsideHost",
   [DATA_MISSING]: "runReason.dataMissing",
   [FILES_UNREADABLE]: "runReason.filesUnreadable",
+  [FILES_IN_USE]: "runReason.filesInUse",
   [FOLDERS_MISSING]: "runReason.foldersMissing",
   [BACKUP_EMPTY]: "runReason.backupEmpty",
   [OLDER_BACKUPS_KEPT]: "runReason.olderBackupsKept",
@@ -344,6 +349,7 @@ const WARNING_NOTES = [
   DATA_OUTSIDE_HOST,
   DATA_MISSING,
   FILES_UNREADABLE,
+  FILES_IN_USE,
   CONTAINERS_NOT_BACK,
   NO_NETWORK_UNTIL_RESTART,
   FOLDERS_MISSING,
@@ -364,7 +370,7 @@ const WARNING_NOTES = [
  * below; any other "; " belongs to the note before it.
  */
 export function backupNotes(raw: string): string[] {
-  const heads = [FILES_UNREADABLE, DATA_OUTSIDE_HOST, DATA_MISSING, CONTAINERS_NOT_BACK, NO_NETWORK_UNTIL_RESTART, FOLDERS_MISSING, BACKUP_EMPTY, OLDER_BACKUPS_KEPT, STACK_FOLDER_EMPTY, VM_TPM_LEFT_OUT, VM_DISKS_LEFT_OUT, REPO_LEFT_OUT];
+  const heads = [FILES_UNREADABLE, FILES_IN_USE, DATA_OUTSIDE_HOST, DATA_MISSING, CONTAINERS_NOT_BACK, NO_NETWORK_UNTIL_RESTART, FOLDERS_MISSING, BACKUP_EMPTY, OLDER_BACKUPS_KEPT, STACK_FOLDER_EMPTY, VM_TPM_LEFT_OUT, VM_DISKS_LEFT_OUT, REPO_LEFT_OUT];
   const notes: string[] = [];
   for (const part of raw.split("; ")) {
     const starts = part.startsWith("database dump ") || heads.some((h) => part === h || part.startsWith(h + ": "));

@@ -1295,6 +1295,7 @@ const ro: Partial<Translations> = {
   "runReason.dataOutsideHost": "datele sunt în afara Host Data și nu au fost salvate",
   "runReason.dataMissing": "folderele de date nu au fost găsite și nu au fost salvate",
   "runReason.filesUnreadable": "unele fișiere nu au putut fi citite și lipsesc din această copie de rezervă",
+  "runReason.filesInUse": "unele fișiere erau deschise în alt program și lipsesc din această copie de rezervă",
   "runReason.foldersMissing": "dosarele selectate lipsesc din această copie de rezervă",
   "runReason.backupEmpty": "această copie de rezervă nu conține fișiere, deși cele anterioare conțineau",
   "runReason.olderBackupsKept": "copiile de rezervă mai vechi au fost păstrate",
@@ -3596,6 +3597,7 @@ const ro: Partial<Translations> = {
   "placementCode.locationDash": "Gazda sau destinația rclone a unei locații de stocare nu poate începe cu o liniuță. Introdu numele real.",
   "placementCode.linkOutOfMount": "O legătură de deasupra acestei căi iese din Host Data, așa că nimic nu se citește și nu se scrie prin ea. Elimină legătura sau alege altă cale.",
   "placementCode.pathAbsoluteTo": "Aceasta este o cale completă pe gazdă. Căile de aici încep de la Host Data, așa că introdu {path} în schimb sau folosește o destinație restic la distanță, ca rest:, s3: sau rclone:.",
+  "placementCode.pathAbsoluteToDesktop": "Aceasta este o cale completă. Introdu {path} în schimb sau folosește o destinație restic la distanță, ca rest:, s3: sau rclone:.",
 
   // Warnings
   "saveWarning.directRetentionLowered": "{target} direct păstrează acum mai puțin. Elemente a căror unică copie este acolo: {n}.",

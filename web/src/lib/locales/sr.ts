@@ -1406,6 +1406,7 @@ const sr: Partial<Translations> = {
   "runReason.dataOutsideHost": "подаци су изван Host Data и нису резервно копирани",
   "runReason.dataMissing": "фасцикле са подацима нису пронађене и нису резервно копиране",
   "runReason.filesUnreadable": "неке датотеке није било могуће прочитати и недостају у овој резервној копији",
+  "runReason.filesInUse": "неке датотеке су биле отворене у другом програму и недостају у овој резервној копији",
   "runReason.foldersMissing": "изабране фасцикле недостају у овој резервној копији",
   "runReason.backupEmpty": "ова резервна копија не садржи датотеке, а раније јесу",
   "runReason.olderBackupsKept": "старије резервне копије су задржане",
@@ -3590,6 +3591,7 @@ const sr: Partial<Translations> = {
   "placementCode.locationDash": "Хост или rclone удаљена локација места за складиштење не може почињати цртицом. Унеси право име.",
   "placementCode.linkOutOfMount": "Веза изнад ове путање води ван Host Data, па се кроз њу ништа не чита ни не пише. Уклони везу или изабери другу путању.",
   "placementCode.pathAbsoluteTo": "Ово је пуна путања на домаћину. Путање овде почињу од Host Data, па уместо тога унеси {path} или користи restic удаљену локацију као rest:, s3: или rclone:.",
+  "placementCode.pathAbsoluteToDesktop": "Ово је пуна путања. Уместо тога унеси {path} или користи restic удаљену локацију као rest:, s3: или rclone:.",
 
   // Warnings
   "saveWarning.directRetentionLowered": "{target} директно сада чува мање. Ставке чија је једина копија тамо: {n}.",

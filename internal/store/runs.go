@@ -540,6 +540,10 @@ const (
 	// a file it could not read.
 	NoteFilesUnreadable = "some files could not be read and are missing from this backup"
 
+	// NoteFilesInUse names after ": " the files a backup left out because
+	// another program held them open.
+	NoteFilesInUse = "some files were open in another program and are missing from this backup"
+
 	// NoteFoldersMissing names after ": " the selected folders a backup found
 	// gone or emptied.
 	NoteFoldersMissing = "selected folders are missing from this backup"
