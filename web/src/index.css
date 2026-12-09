@@ -3575,6 +3575,22 @@ a.glim-version-number {
   }
 }
 
+/* GlimStone's BackupCard, which backs up a computer's settings: Export and
+   Import share one line at the card's end and wrap on a narrow one. */
+@layer components {
+  .glim-backup-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--space-6);
+  }
+  .glim-backup-said {
+    margin: 0;
+    font-size: var(--text-subline);
+    color: var(--status-fail-text);
+  }
+}
+
 /* The crypto window (GlimStone's CryptoDonateDialog): the address in a well,
    its chains under it and the coins as square tiles. Networks and coins wear
    the neutral button's fill and edge at rest and the accent with its sheen and

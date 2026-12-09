@@ -2,6 +2,9 @@
 // The desktop app's settings backup: GlimStone's card, whose Export writes
 // every setting to one file, locked with a password if one is typed, and whose
 // Import puts such a file back after asking for its password.
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { componentText } from "@glimstone/core";
@@ -109,5 +112,12 @@ describe("SettingsBackupCard", () => {
       fireEvent.click(within(dialog).getByRole("button", { name: words.import }));
     });
     expect((await screen.findByRole("alert")).textContent).toBe(en["settingsIO.problem.unreadable"]);
+  });
+
+  it("sets Export and Import apart on one line and its refusal in the failure colour, as GlimStone does", () => {
+    const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "..", "index.css"), "utf8");
+    const rule = (selector: string) => css.split(`\n  ${selector} {`)[1]?.split("}")[0] ?? "";
+    expect(rule(".glim-backup-actions")).toMatch(/display: flex;[\s\S]*gap: var\(--space-6\);/);
+    expect(rule(".glim-backup-said")).toContain("color: var(--status-fail-text);");
   });
 });
