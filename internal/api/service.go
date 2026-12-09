@@ -7129,10 +7129,8 @@ func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, 
 	defer s.endBackupCancel("container:"+name, &retErr)
 	// Whether this attempt succeeds or not: a backup that failed on a full disk
 	// is the reading the capacity rule most needs.
-	defer func() {
-		steps.enter("measuring free space")
-		s.sampleVolumesFor(ctx, "containers")
-	}()
+	defer s.sampleVolumesFor(ctx, "containers")
+	defer steps.enter("measuring free space")
 
 	// A domain-wide fault that begins mid-batch (repo mount lost, disk full, a
 	// restic repo error) trips one of the pre-flight returns below for every
