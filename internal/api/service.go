@@ -7114,6 +7114,9 @@ func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, 
 	if self := s.selfContainerName(ctx); self != "" && name == self {
 		return backup.Summary{}, ErrSelfBackup
 	}
+	steps := &backupSteps{item: name}
+	defer steps.end()
+	steps.enter("waiting for the containers section")
 	defer s.lockDomain("containers")() // serialise per repo; blocks maintenance ops meanwhile
 	// Detached from the caller, but reachable by shutdown: a closing browser tab
 	// must not stop a backup, while the process itself going away must, or the
@@ -7127,6 +7130,7 @@ func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, 
 	// Whether this attempt succeeds or not: a backup that failed on a full disk
 	// is the reading the capacity rule most needs.
 	defer s.sampleVolumesFor(ctx, "containers")
+	defer steps.enter("measuring free space")
 
 	// A domain-wide fault that begins mid-batch (repo mount lost, disk full, a
 	// restic repo error) trips one of the pre-flight returns below for every
@@ -7142,13 +7146,18 @@ func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, 
 	orchestrated := false
 	defer func() {
 		if retErr != nil && !orchestrated && !errors.Is(retErr, backup.ErrContainerNotInstalled) && !errors.Is(retErr, ErrNoPlace) {
+			steps.enter("recording the failure")
 			s.recordPreflightFailure(ctx, "Backup", name, targetID, retErr)
 		}
 	}()
 	// A backup that waited for its app ends its wait however it ends, unless
 	// it was deferred once more.
-	defer func() { s.settleDeferral(ctx, targetID, name, out, retErr) }()
+	defer func() {
+		steps.enter("settling its wait for the app")
+		s.settleDeferral(ctx, targetID, name, out, retErr)
+	}()
 
+	steps.enter("preparing the repository")
 	settings, err := s.store.GetSettings()
 	if err != nil {
 		return backup.Summary{}, fmt.Errorf("read settings: %w", err)
@@ -7159,6 +7168,7 @@ func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, 
 		return backup.Summary{}, err
 	}
 
+	steps.enter("inspecting the container")
 	in, err := s.docker.Inspect(ctx, name)
 	if err != nil {
 		// A scheduled target can outlive its container, so it is skipped with a
@@ -7180,6 +7190,7 @@ func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, 
 	// one read: the includes become the positionals and selection feeds the
 	// --exclude tail further down. Two reads would let a save landing between
 	// them pair old positionals with new exclusions.
+	steps.enter("resolving its folders")
 	effective, configured, selection := s.effectiveBackupPathsWithSelection(name, in)
 	if err := s.refuseLinkOutOfMount(effective); err != nil {
 		s.notifyBackup(ctx, "container", name, "", false, backup.Summary{}, err)
@@ -7221,14 +7232,17 @@ func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, 
 	}
 	repo, mode := step.repo, step.mode
 
+	steps.enter("comparing its folders with the last backup")
 	if err := s.refuseEmptiedAppdata(ctx, repo, mode, name, effective); err != nil {
 		s.notifyBackup(ctx, "container", name, "", false, backup.Summary{}, err)
 		return backup.Summary{}, err
 	}
+	steps.enter("fetching the app's own backup")
 	appExported := in.Running && s.storeAppExport(ctx, name, in.ID, repo, mode)
 
 	// Persist the recreate recipe (self-contained: inspect + template + backup
 	// paths) so restore works even after the container has been deleted.
+	steps.enter("recording its definition")
 	xml, _, _ := template.Read(s.cfg.FlashTemplatesDir, name)
 	defBytes, _ := json.Marshal(containerDefinition{Inspect: in, TemplateXML: xml, AppdataPaths: effective, PathMounts: mounted, Volumes: s.volumeSpecs(ctx, in)})
 	defJSON := string(defBytes)
@@ -7269,6 +7283,7 @@ func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, 
 	// container the user had already stopped: inspect each by name and carry
 	// WasRunning, as in.Running does for the target. A dependency that cannot be
 	// inspected (removed, say) is logged and left alone.
+	steps.enter("inspecting the containers it stops with")
 	var deps []backup.StopContainer
 	self := s.selfContainerName(ctx)
 	for _, dep := range tg.StopContainers {
@@ -7312,6 +7327,7 @@ func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, 
 	// A container on ZFS is held down only for a snapshot of its data. Without
 	// a plan it is stopped for the whole backup, and fallback says why when its
 	// data would otherwise have allowed the snapshot.
+	steps.enter("planning the snapshot")
 	plan, fallback := s.planContainerSnapshot(ctx, settings, tg, in, effective, repo)
 	if plan != nil && len(volumes) > 0 {
 		// A snapshot holds what lies under Host Data, and the volumes would be
@@ -7325,6 +7341,8 @@ func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, 
 	// Healthchecks /start ping: deferred to here, past every pre-flight early-return,
 	// so the paired done/fail notifyBackup below always follows (no dangling /start).
 	s.notifyBackupStart(ctx, "container")
+	// The backup itself shows on the activity list.
+	steps.end()
 	bctx, startedAt := s.progBegin(ctx, pkey, "backup")
 	// From here BackupContainer records its own runs, so the pre-flight finisher
 	// above stands down to avoid a double record.
@@ -7417,6 +7435,7 @@ func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, 
 	})
 	s.recordSnapshotRead(runs.id, window, fallback)
 	s.progEnd(pkey, "backup", err == nil, startedAt)
+	steps.enter("sending the result")
 	if reason, deferred := backup.IsDeferred(err); deferred {
 		s.deferBackup(ctx, tg, runs.id, reason, time.Now())
 		return backup.Summary{}, err
@@ -7432,6 +7451,7 @@ func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, 
 	if err != nil {
 		return backup.Summary{}, err
 	}
+	steps.enter("recording the result")
 	s.queueFirstProbe(tg.ID)
 	s.recordBackedUpShape(tg.ID, name, in)
 
@@ -7440,6 +7460,7 @@ func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, 
 	// /config. Best-effort: a write failure must never fail a good backup.
 	// Without its aliases the mirror would lose its link records, so it keeps
 	// what the last write left.
+	steps.enter("mirroring its definition to the storage")
 	if aliasErr != nil {
 		log.Printf("api: backup: WARN the stored definition of %q stays as it was, since its aliases could not be read", name) //nolint:gosec // G706: name is %q-quoted
 	} else if wErr := s.writeDefToStorage(settings, name, repo, defBytes, aliases); wErr != nil {
@@ -7457,6 +7478,7 @@ func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, 
 	// service. It keys on the same flag as the batched off-site replication, so
 	// "part of a round" means one thing.
 	if !bulkReplicateSuppressed(ctx) {
+		steps.enter("backing up its compose stack")
 		// The stack's own retention forgets without pruning: the container's
 		// applyRetention right below prunes once for both, the same repo either
 		// way, instead of two separate prune passes for one manual backup.
@@ -7465,6 +7487,7 @@ func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, 
 			log.Printf("api: backup: %v", err)
 		}
 	}
+	steps.enter("applying retention")
 	// The dumps are their own retention series, forgotten without a prune so
 	// the container's pass below reclaims both at once.
 	if dumpPlan != nil {
@@ -7477,9 +7500,13 @@ func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, 
 	// A renamed container's "keep last N" counts across the rename, as long as
 	// no other machine has used the old name since.
 	s.applyRetention(ctx, repo, settings, mode, s.containerIdentity(name), "containers", anomalyScope{Kind: anomalyScopeItem, ID: tg.ID})
+	steps.enter("making the repository readable")
 	makeRepoReadable(repo, s.cfg.DataDir) // keep the local repo copyable off-box by a non-root user
+	steps.enter("copying off-site")
 	s.replicateOffsite(ctx, "containers", settings, repo, "container:"+name)
+	steps.enter("measuring the repository")
 	s.collectStatsAfterItem(ctx, "containers")
+	steps.enter("checking the remote's budget")
 	s.checkPrimaryRemoteBudget(ctx, "containers", repo, settings)
 	return sum, nil
 }

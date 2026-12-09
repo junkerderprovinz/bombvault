@@ -21,6 +21,14 @@ func SetDrillLockTimingsForTest(wait, poll time.Duration) (restore func()) {
 	return func() { drillLockWait, drillLockPoll = oldWait, oldPoll }
 }
 
+// SetSlowBackupStepForTest shortens how long a backup step runs before the log
+// names it. It returns a function that restores the old value.
+func SetSlowBackupStepForTest(d time.Duration) (restore func()) {
+	old := slowBackupStep
+	slowBackupStep = d
+	return func() { slowBackupStep = old }
+}
+
 func TestDedupPaths(t *testing.T) {
 	in := []string{"/a/b", "/a/b", "/a/b/c", "/a/d", "/a/b/c/d"}
 	got := dedupPaths(in)
