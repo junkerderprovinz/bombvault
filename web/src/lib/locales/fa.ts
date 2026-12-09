@@ -4794,6 +4794,7 @@ const fa: Partial<Translations> = {
   "tile.info.check": "بررسی به‌روزرسانی",
   "tile.info.refused.devBuild": "این یک بیلد توسعه است. شمارهٔ انتشاری برای مقایسه ندارد.",
   "tile.info.refused.offline": "BombVault نتوانست به GitHub برسد. بررسی کن که این سرور به اینترنت دسترسی دارد.",
+  "tile.info.autoRefusedContainer": "یک کانتینر نمی‌تواند خودش را جایگزین کند. ایمیج جدید را همان‌طور بکش که سرورت کانتینرهایش را به‌روز می‌کند.",
   "tile.info.refused.rateLimited": "GitHub فعلاً از این نشانی درخواست بیشتری نمی‌پذیرد. یک ساعت بعد دوباره امتحان کن.",
   "tile.info.refused.badResponse": "GitHub پاسخی فرستاد که BombVault نتوانست بخواند. بعداً دوباره امتحان کن.",
   "tile.info.help": "راهنما",

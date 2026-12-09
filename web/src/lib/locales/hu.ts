@@ -4784,6 +4784,7 @@ const hu: Partial<Translations> = {
   "tile.info.check": "Frissítések keresése",
   "tile.info.refused.devBuild": "Ez fejlesztői build. Nincs kiadási száma, amellyel össze lehetne hasonlítani.",
   "tile.info.refused.offline": "A BombVault nem érte el a GitHubot. Ellenőrizd, hogy ez a szerver eléri-e az internetet.",
+  "tile.info.autoRefusedContainer": "Egy konténer nem tudja saját magát lecserélni. Húzd le az új képet úgy, ahogy a szervered a konténereit frissíti.",
   "tile.info.refused.rateLimited": "A GitHub most nem fogad több kérést erről a címről. Próbáld újra egy óra múlva.",
   "tile.info.refused.badResponse": "A GitHub olyan választ küldött, amelyet a BombVault nem tudott értelmezni. Próbáld újra később.",
   "tile.info.help": "Súgó",

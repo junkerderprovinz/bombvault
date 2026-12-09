@@ -4794,6 +4794,7 @@ const sk: Partial<Translations> = {
   "tile.info.check": "Skontrolovať aktualizácie",
   "tile.info.refused.devBuild": "Toto je vývojová zostava. Nemá číslo vydania na porovnanie.",
   "tile.info.refused.offline": "BombVault sa nedostal na GitHub. Skontroluj, či sa tento server dostane na internet.",
+  "tile.info.autoRefusedContainer": "Kontajner sa nemôže sám nahradiť. Stiahni nový obraz tak, ako tvoj server aktualizuje svoje kontajnery.",
   "tile.info.refused.rateLimited": "GitHub momentálne neprijíma ďalšie požiadavky z tejto adresy. Skús to znova o hodinu.",
   "tile.info.refused.badResponse": "GitHub poslal odpoveď, ktorú BombVault nedokázal prečítať. Skús to znova neskôr.",
   "tile.info.help": "Pomoc",

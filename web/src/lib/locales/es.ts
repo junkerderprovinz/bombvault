@@ -4781,6 +4781,7 @@ const es: Partial<Translations> = {
   "tile.info.check": "Buscar actualizaciones",
   "tile.info.refused.devBuild": "Esta es una compilación de desarrollo. No tiene un número de versión con el que comparar.",
   "tile.info.refused.offline": "BombVault no pudo llegar a GitHub. Comprueba que este servidor tenga acceso a internet.",
+  "tile.info.autoRefusedContainer": "Un contenedor no puede sustituirse a sí mismo. Descarga la imagen nueva como tu servidor actualiza sus contenedores.",
   "tile.info.refused.rateLimited": "GitHub no acepta más solicitudes de esta dirección por ahora. Inténtalo de nuevo en una hora.",
   "tile.info.refused.badResponse": "GitHub envió una respuesta que BombVault no pudo leer. Inténtalo más tarde.",
   "tile.info.help": "Ayuda",

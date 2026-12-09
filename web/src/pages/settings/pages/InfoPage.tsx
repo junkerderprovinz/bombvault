@@ -146,6 +146,7 @@ export function InfoPage() {
         state={update}
         onCheck={() => void check()}
         guideUrl={GUIDE}
+        autoRefused={t("tile.info.autoRefusedContainer")}
         // Once a newer release is found, What's new tells what that one brings.
         onWhatsNew={() => (update.kind === "available" ? setNotes(update.version) : openWhatsNew(true))}
         unseen={unseen}

@@ -4778,6 +4778,7 @@ const sr: Partial<Translations> = {
   "tile.info.check": "Провери ажурирања",
   "tile.info.refused.devBuild": "Ово је развојна верзија. Нема број издања за поређење.",
   "tile.info.refused.offline": "BombVault није могао да досегне GitHub. Провери да ли овај сервер има приступ интернету.",
+  "tile.info.autoRefusedContainer": "Контејнер не може сам себе да замени. Повуци нову слику на начин на који твој сервер ажурира своје контејнере.",
   "tile.info.refused.rateLimited": "GitHub тренутно не прихвата више захтева са ове адресе. Покушај поново за сат времена.",
   "tile.info.refused.badResponse": "GitHub је послао одговор који BombVault није могао да прочита. Покушај поново касније.",
   "tile.info.help": "Помоћ",

@@ -4774,6 +4774,7 @@ const ja: Partial<Translations> = {
   "tile.info.check": "更新を確認",
   "tile.info.refused.devBuild": "これは開発ビルドです。比較できるリリース番号がありません。",
   "tile.info.refused.offline": "BombVault は GitHub に接続できませんでした。このサーバーがインターネットに接続できるか確認してください。",
+  "tile.info.autoRefusedContainer": "コンテナは自分自身を置き換えられません。サーバーがコンテナを更新するいつもの方法で、新しいイメージを取得してください。",
   "tile.info.refused.rateLimited": "GitHub は現在、このアドレスからのリクエストを受け付けていません。1時間後にもう一度お試しください。",
   "tile.info.refused.badResponse": "GitHub から BombVault が読み取れない応答が返されました。後でもう一度お試しください。",
   "tile.info.help": "ヘルプ",

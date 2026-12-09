@@ -4774,6 +4774,7 @@ const ko: Partial<Translations> = {
   "tile.info.check": "업데이트 확인",
   "tile.info.refused.devBuild": "개발 빌드입니다. 비교할 릴리스 번호가 없습니다.",
   "tile.info.refused.offline": "BombVault가 GitHub에 연결하지 못했습니다. 이 서버가 인터넷에 연결되어 있는지 확인하세요.",
+  "tile.info.autoRefusedContainer": "컨테이너는 스스로를 교체할 수 없습니다. 서버가 컨테이너를 업데이트하는 방식대로 새 이미지를 가져오세요.",
   "tile.info.refused.rateLimited": "GitHub가 지금은 이 주소의 요청을 더 받지 않습니다. 한 시간 뒤에 다시 시도하세요.",
   "tile.info.refused.badResponse": "GitHub가 BombVault가 읽을 수 없는 응답을 보냈습니다. 나중에 다시 시도하세요.",
   "tile.info.help": "도움말",

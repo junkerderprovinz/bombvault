@@ -4778,6 +4778,7 @@ const sl: Partial<Translations> = {
   "tile.info.check": "Preveri posodobitve",
   "tile.info.refused.devBuild": "To je razvojna izdaja. Nima številke izdaje za primerjavo.",
   "tile.info.refused.offline": "BombVault ni mogel doseči GitHuba. Preveri, ali ima ta strežnik dostop do interneta.",
+  "tile.info.autoRefusedContainer": "Vsebnik ne more sam sebe zamenjati. Novo sliko povleci tako, kot tvoj strežnik posodablja svoje vsebnike.",
   "tile.info.refused.rateLimited": "GitHub s tega naslova trenutno ne sprejema več zahtev. Poskusi znova čez eno uro.",
   "tile.info.refused.badResponse": "GitHub je poslal odgovor, ki ga BombVault ni mogel prebrati. Poskusi znova pozneje.",
   "tile.info.help": "Pomoč",

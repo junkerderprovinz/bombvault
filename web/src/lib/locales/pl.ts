@@ -4781,6 +4781,7 @@ const pl: Partial<Translations> = {
   "tile.info.check": "Sprawdź aktualizacje",
   "tile.info.refused.devBuild": "To kompilacja deweloperska. Nie ma numeru wydania do porównania.",
   "tile.info.refused.offline": "BombVault nie połączył się z GitHubem. Sprawdź, czy ten serwer ma dostęp do internetu.",
+  "tile.info.autoRefusedContainer": "Kontener nie może sam się zastąpić. Pobierz nowy obraz tak, jak twój serwer aktualizuje swoje kontenery.",
   "tile.info.refused.rateLimited": "GitHub chwilowo nie przyjmuje więcej żądań z tego adresu. Spróbuj ponownie za godzinę.",
   "tile.info.refused.badResponse": "GitHub wysłał odpowiedź, której BombVault nie umiał odczytać. Spróbuj ponownie później.",
   "tile.info.help": "Pomoc",

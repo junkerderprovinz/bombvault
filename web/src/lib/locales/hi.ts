@@ -4794,6 +4794,7 @@ const hi: Partial<Translations> = {
   "tile.info.check": "अपडेट खोजें",
   "tile.info.refused.devBuild": "यह डेवलपमेंट बिल्ड है। इसका तुलना करने लायक कोई रिलीज़ नंबर नहीं है।",
   "tile.info.refused.offline": "BombVault GitHub तक नहीं पहुँच सका। जाँचें कि यह सर्वर इंटरनेट तक पहुँच सकता है।",
+  "tile.info.autoRefusedContainer": "कोई कंटेनर खुद को बदल नहीं सकता। नई इमेज उसी तरह खींचें, जिस तरह आपका सर्वर अपने कंटेनर अपडेट करता है।",
   "tile.info.refused.rateLimited": "GitHub अभी इस पते से और अनुरोध नहीं ले रहा। एक घंटे बाद फिर कोशिश करें।",
   "tile.info.refused.badResponse": "GitHub ने ऐसा जवाब भेजा जिसे BombVault पढ़ नहीं सका। बाद में फिर कोशिश करें।",
   "tile.info.help": "मदद",

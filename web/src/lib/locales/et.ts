@@ -4794,6 +4794,7 @@ const et: Partial<Translations> = {
   "tile.info.check": "Otsi uuendusi",
   "tile.info.refused.devBuild": "See on arendusversioon. Sellel pole väljalaskenumbrit, millega võrrelda.",
   "tile.info.refused.offline": "BombVault ei jõudnud GitHubini. Kontrolli, kas see server pääseb internetti.",
+  "tile.info.autoRefusedContainer": "Konteiner ei saa end ise asendada. Tõmba uus tõmmis nii, nagu sinu server oma konteinereid uuendab.",
   "tile.info.refused.rateLimited": "GitHub ei võta sellelt aadressilt praegu rohkem päringuid vastu. Proovi tunni aja pärast uuesti.",
   "tile.info.refused.badResponse": "GitHub saatis vastuse, mida BombVault ei osanud lugeda. Proovi hiljem uuesti.",
   "tile.info.help": "Abi",

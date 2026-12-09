@@ -4794,6 +4794,7 @@ const lv: Partial<Translations> = {
   "tile.info.check": "Meklēt atjauninājumus",
   "tile.info.refused.devBuild": "Šī ir izstrādes versija. Tai nav laidiena numura, ar ko salīdzināt.",
   "tile.info.refused.offline": "BombVault nesasniedza GitHub. Pārbaudiet, vai šim serverim ir piekļuve internetam.",
+  "tile.info.autoRefusedContainer": "Konteiners nevar pats sevi aizstāt. Ievelciet jauno attēlu tā, kā jūsu serveris atjaunina savus konteinerus.",
   "tile.info.refused.rateLimited": "GitHub šobrīd vairs nepieņem pieprasījumus no šīs adreses. Mēģiniet vēlreiz pēc stundas.",
   "tile.info.refused.badResponse": "GitHub atsūtīja atbildi, ko BombVault nevarēja nolasīt. Mēģiniet vēlāk vēlreiz.",
   "tile.info.help": "Palīdzība",

@@ -4794,6 +4794,7 @@ const id: Partial<Translations> = {
   "tile.info.check": "Periksa pembaruan",
   "tile.info.refused.devBuild": "Ini build pengembangan. Tidak ada nomor rilis untuk dibandingkan.",
   "tile.info.refused.offline": "BombVault tidak dapat menjangkau GitHub. Pastikan server ini bisa terhubung ke internet.",
+  "tile.info.autoRefusedContainer": "Container tidak bisa menggantikan dirinya sendiri. Tarik image baru dengan cara server Anda memperbarui container-nya.",
   "tile.info.refused.rateLimited": "GitHub sedang tidak menerima permintaan lagi dari alamat ini. Coba lagi satu jam lagi.",
   "tile.info.refused.badResponse": "GitHub mengirim jawaban yang tidak bisa dibaca BombVault. Coba lagi nanti.",
   "tile.info.help": "Bantuan",

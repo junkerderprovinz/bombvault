@@ -4783,6 +4783,7 @@ const he: Partial<Translations> = {
   "tile.info.check": "חיפוש עדכונים",
   "tile.info.refused.devBuild": "זהו build פיתוח. אין לו מספר גרסה להשוואה.",
   "tile.info.refused.offline": "BombVault לא הצליח להגיע ל-GitHub. יש לבדוק שהשרת הזה מחובר לאינטרנט.",
+  "tile.info.autoRefusedContainer": "קונטיינר לא יכול להחליף את עצמו. יש למשוך את הדימוי החדש בדרך שבה השרת מעדכן את הקונטיינרים שלו.",
   "tile.info.refused.rateLimited": "GitHub לא מקבל כרגע עוד בקשות מהכתובת הזו. אפשר לנסות שוב בעוד שעה.",
   "tile.info.refused.badResponse": "GitHub שלח תשובה ש-BombVault לא הצליח לקרוא. אפשר לנסות שוב מאוחר יותר.",
   "tile.info.help": "עזרה",

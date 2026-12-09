@@ -2,6 +2,7 @@
 // InfoComponentsCard) on this app's Card and Button. What they say and decide
 // comes from @glimstone/core.
 import {
+  autoSwitch,
   checkButton,
   componentRows,
   designRow,
@@ -22,7 +23,7 @@ import { glyphFor } from "../../components/glyphFor";
 import { IconWhatsNew } from "../../components/glyphs";
 import { InfoBubble } from "../../components/InfoBubble";
 import { GLIMSTONE_VERSION } from "../../lib/glimstoneVersion";
-import { Card } from "./shared";
+import { Card, ToggleRow } from "./shared";
 
 /** A number that reads as plain text and opens the newest release of its project. */
 export function VersionNumber({ row, unreleased }: { row: ComponentRow; unreleased: (version: string) => string }) {
@@ -49,9 +50,10 @@ function LicenseName({ row }: { row: ComponentRow }) {
 
 /**
  * InfoVersionCard is the first card of the Info page: the app with its
- * number, then a last row with where the updates stand and the buttons that
- * go with it. A container here asks GitHub only when the person presses Check
- * for updates, so `state` is unchecked until then.
+ * number, the switch for automatic updates, then a last row with where the
+ * updates stand and the buttons that go with it. A container here asks GitHub
+ * only when the person presses Check for updates, so `state` is unchecked
+ * until then.
  */
 export function InfoVersionCard({
   text,
@@ -65,6 +67,9 @@ export function InfoVersionCard({
   guideUrl,
   onWhatsNew,
   unseen = 0,
+  autoUpdate,
+  onAutoUpdateChange,
+  autoRefused,
   newId,
   hueIndex,
 }: {
@@ -79,6 +84,11 @@ export function InfoVersionCard({
   guideUrl?: string;
   onWhatsNew: () => void;
   unseen?: number;
+  /** The switch under the number. Left out, the card draws none unless it is refused. */
+  autoUpdate?: boolean;
+  onAutoUpdateChange?: (on: boolean) => void;
+  /** Why the app cannot replace itself. When set, the switch stands refused with it. */
+  autoRefused?: string;
   /** The change in lib/whatsNew.ts the What's new button is. */
   newId?: string;
   hueIndex?: number;
@@ -86,6 +96,7 @@ export function InfoVersionCard({
   const face = updateLine(state, text);
   const action = updateAction(route, state, text);
   const check = checkButton(route, state);
+  const toggle = autoSwitch(route, text, autoRefused);
   const press = () => {
     if (action?.kind === "guide") {
       if (guideUrl) window.open(guideUrl, "_blank", "noopener,noreferrer");
@@ -97,6 +108,15 @@ export function InfoVersionCard({
         <span className="glim-version-app">{name}</span>
         {version && <VersionNumber row={{ name, version, repoUrl }} unreleased={text.unreleased} />}
       </div>
+      {toggle && (toggle.refused || autoUpdate !== undefined) && (
+        <ToggleRow
+          label={toggle.label}
+          hint={withApp(toggle.hint, name)}
+          checked={!toggle.refused && !!autoUpdate}
+          onChange={(on) => onAutoUpdateChange?.(on)}
+          refused={toggle.refused}
+        />
+      )}
       <div className="glim-version-foot">
         <p className="glim-version-state" data-tone={face.tone} role="status">
           <span className="glim-version-line">{face.line}</span>

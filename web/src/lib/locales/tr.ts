@@ -4783,6 +4783,7 @@ const tr: Partial<Translations> = {
   "tile.info.check": "Güncellemeleri denetle",
   "tile.info.refused.devBuild": "Bu bir geliştirme sürümü. Karşılaştırılacak bir sürüm numarası yok.",
   "tile.info.refused.offline": "BombVault GitHub'a ulaşamadı. Bu sunucunun internete çıkabildiğini denetle.",
+  "tile.info.autoRefusedContainer": "Bir konteyner kendini değiştiremez. Yeni imajı, sunucunun konteynerlerini güncellediği şekilde çek.",
   "tile.info.refused.rateLimited": "GitHub şu anda bu adresten daha fazla istek kabul etmiyor. Bir saat sonra yeniden dene.",
   "tile.info.refused.badResponse": "GitHub, BombVault'un okuyamadığı bir yanıt gönderdi. Daha sonra yeniden dene.",
   "tile.info.help": "Yardım",

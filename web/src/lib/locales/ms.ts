@@ -4794,6 +4794,7 @@ const ms: Partial<Translations> = {
   "tile.info.check": "Semak kemas kini",
   "tile.info.refused.devBuild": "Ini ialah binaan pembangunan. Ia tidak mempunyai nombor keluaran untuk dibandingkan.",
   "tile.info.refused.offline": "BombVault tidak dapat mencapai GitHub. Semak sama ada pelayan ini boleh mencapai internet.",
+  "tile.info.autoRefusedContainer": "Bekas tidak boleh menggantikan dirinya sendiri. Tarik imej baharu mengikut cara pelayan anda mengemas kini bekasnya.",
   "tile.info.refused.rateLimited": "GitHub tidak menerima lagi permintaan daripada alamat ini buat masa ini. Cuba lagi dalam masa sejam.",
   "tile.info.refused.badResponse": "GitHub menghantar jawapan yang tidak dapat dibaca oleh BombVault. Cuba lagi nanti.",
   "tile.info.help": "Bantuan",

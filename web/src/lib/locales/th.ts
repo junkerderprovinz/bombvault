@@ -4784,6 +4784,7 @@ const th: Partial<Translations> = {
   "tile.info.check": "ตรวจหาอัปเดต",
   "tile.info.refused.devBuild": "นี่คือบิลด์สำหรับการพัฒนา ไม่มีหมายเลขรุ่นให้เปรียบเทียบ",
   "tile.info.refused.offline": "BombVault เชื่อมต่อ GitHub ไม่ได้ ตรวจสอบว่าเซิร์ฟเวอร์นี้ออกอินเทอร์เน็ตได้",
+  "tile.info.autoRefusedContainer": "คอนเทนเนอร์แทนที่ตัวเองไม่ได้ ให้ดึงอิมเมจใหม่ตามวิธีที่เซิร์ฟเวอร์ของคุณใช้อัปเดตคอนเทนเนอร์",
   "tile.info.refused.rateLimited": "ตอนนี้ GitHub ไม่รับคำขอจากที่อยู่นี้เพิ่มแล้ว ลองใหม่ในอีกหนึ่งชั่วโมง",
   "tile.info.refused.badResponse": "GitHub ตอบกลับมาด้วยข้อมูลที่ BombVault อ่านไม่ได้ ลองใหม่ภายหลัง",
   "tile.info.help": "ความช่วยเหลือ",

@@ -193,6 +193,28 @@ describe("the Version card", () => {
   });
 });
 
+describe("the switch for automatic updates", () => {
+  const autoSwitch = () => version().getByRole("switch", { name: words.versionCard.auto });
+
+  it("stands refused in a container, which cannot replace itself, and says why", async () => {
+    await renderPage();
+    expect(autoSwitch().getAttribute("aria-disabled")).toBe("true");
+    expect(autoSwitch().getAttribute("aria-checked")).toBe("false");
+    expect(version().getByText(en["tile.info.autoRefusedContainer"])).toBeTruthy();
+  });
+
+  it("explains what the switch would do in the (i) beside it", async () => {
+    await renderPage();
+    expect(version().getByLabelText(words.versionCard.autoHint.replace("{app}", "BombVault"))).toBeTruthy();
+  });
+
+  it("stays off when it is pressed", async () => {
+    await renderPage();
+    fireEvent.click(autoSwitch());
+    expect(autoSwitch().getAttribute("aria-checked")).toBe("false");
+  });
+});
+
 // GlimStone closes every hint of the card as a sentence.
 const sentence = (tip: string) => (/\p{P}$/u.test(tip) ? tip : `${tip}.`);
 

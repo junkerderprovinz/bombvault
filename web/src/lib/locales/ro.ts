@@ -4784,6 +4784,7 @@ const ro: Partial<Translations> = {
   "tile.info.check": "Caută actualizări",
   "tile.info.refused.devBuild": "Aceasta este o versiune de dezvoltare. Nu are un număr de lansare cu care să fie comparată.",
   "tile.info.refused.offline": "BombVault nu a ajuns la GitHub. Verifică dacă serverul acesta are acces la internet.",
+  "tile.info.autoRefusedContainer": "Un container nu se poate înlocui singur. Descarcă imaginea nouă așa cum serverul tău își actualizează containerele.",
   "tile.info.refused.rateLimited": "GitHub nu mai primește momentan cereri de la această adresă. Încearcă din nou peste o oră.",
   "tile.info.refused.badResponse": "GitHub a trimis un răspuns pe care BombVault nu l-a putut citi. Încearcă din nou mai târziu.",
   "tile.info.help": "Ajutor",

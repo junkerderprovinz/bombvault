@@ -4774,6 +4774,7 @@ const vi: Partial<Translations> = {
   "tile.info.check": "Kiểm tra cập nhật",
   "tile.info.refused.devBuild": "Đây là bản dựng phát triển. Nó không có số phát hành để so sánh.",
   "tile.info.refused.offline": "BombVault không kết nối được tới GitHub. Hãy kiểm tra máy chủ này có ra được internet không.",
+  "tile.info.autoRefusedContainer": "Container không thể tự thay thế chính nó. Hãy kéo image mới theo cách máy chủ của bạn vẫn cập nhật các container.",
   "tile.info.refused.rateLimited": "GitHub hiện không nhận thêm yêu cầu nào từ địa chỉ này. Hãy thử lại sau một giờ.",
   "tile.info.refused.badResponse": "GitHub gửi về một phản hồi mà BombVault không đọc được. Hãy thử lại sau.",
   "tile.info.help": "Trợ giúp",

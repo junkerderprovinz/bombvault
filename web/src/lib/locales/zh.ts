@@ -4774,6 +4774,7 @@ const zh: Partial<Translations> = {
   "tile.info.check": "检查更新",
   "tile.info.refused.devBuild": "这是开发版本，没有可供比较的发布号。",
   "tile.info.refused.offline": "BombVault 无法连接到 GitHub。请检查这台服务器能否访问互联网。",
+  "tile.info.autoRefusedContainer": "容器无法自行替换。请按照你的服务器更新容器的方式拉取新镜像。",
   "tile.info.refused.rateLimited": "GitHub 目前不再接受来自这个地址的请求。请一小时后再试。",
   "tile.info.refused.badResponse": "GitHub 返回了 BombVault 无法读取的响应。请稍后再试。",
   "tile.info.help": "帮助",
