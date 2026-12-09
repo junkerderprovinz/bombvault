@@ -1656,7 +1656,7 @@
   --surface-overlay:    oklch(from var(--tone) 0.28 calc(min(calc(c * 0.07), 0.011) * var(--tone-strength)) h);
 }
 /* The ring fades in below an OKLCH lightness of 0.3 of the tile's colour. */
-:where([data-theme="dark"][data-oled]) :where(.glim-brand-tile, .glim-connection-tile) {
+:where([data-theme="dark"][data-oled]) :where(.glim-brand-tile, .glim-connection-tile, .glim-give-coin--own) {
   --tile-edge: oklch(from var(--tile) 1 0 0 / clamp(0, calc((0.3 - l) * 100), 0.2));
 }
 
@@ -1672,7 +1672,7 @@
     --stone-border:       oklch(from var(--tone) 0.28 calc(min(calc(c * 0.07), 0.011) * var(--tone-strength)) h);
     --surface-overlay:    oklch(from var(--tone) 0.28 calc(min(calc(c * 0.07), 0.011) * var(--tone-strength)) h);
   }
-  :where(:root[data-oled]:not([data-theme])) :where(.glim-brand-tile, .glim-connection-tile) {
+  :where(:root[data-oled]:not([data-theme])) :where(.glim-brand-tile, .glim-connection-tile, .glim-give-coin--own) {
     --tile-edge: oklch(from var(--tile) 1 0 0 / clamp(0, calc((0.3 - l) * 100), 0.2));
   }
 }
@@ -2384,26 +2384,20 @@ body {
   --focus-ring: var(--item-hue-ring, var(--focus-ring-flat));
 }
 
-/* An item's glyph shows its colour at all times, except in reactive mode,
-   where it rests muted and takes the colour on hover or focus. --accent is the
-   flat accent with rainbow off and the item's hue with rainbow on, so one
-   unconditional rule covers both, and the reactive pair restores the
-   rest/hover swap. The active item is left out: it is already filled with the
-   hue, so its glyph takes `text-accentContrast` from the button through
-   currentColor. The tiles and rows of the settings navigation are left out
-   too, since they follow GlimStone's tab-strip colour rule. */
+/* An item's glyph rests grey and takes its colour when it is reached, as every
+   resting glyph does in GlimStone. --accent-glyph is the flat accent's tint
+   with rainbow off and the item's hue with rainbow on. The active item is
+   left out: it is filled with the hue, so its glyph takes the fill's ink
+   through currentColor. Segments, tiles and the rows of the settings
+   navigation follow the tab-strip colour rule instead. */
 .glim-hue-icon svg {
   transition: color var(--motion-control-dur) var(--motion-ease);
 }
-.glim-hue-icon:not(.glim-active, .glim-sel-tile, .glim-settings-row) svg {
-  color: var(--accent);
-}
-[data-rainbow="reactive"] .glim-hue-icon:not(.glim-active, .glim-sel-tile, .glim-settings-row) svg {
+.glim-hue-icon:not(.glim-active, .glim-sel-seg, .glim-sel-tile, .glim-nav-row, .glim-settings-row) svg {
   color: var(--stone-text-muted);
 }
-[data-rainbow="reactive"] .glim-hue-icon:not(.glim-active, .glim-sel-tile, .glim-settings-row):hover svg,
-[data-rainbow="reactive"] .glim-hue-icon:not(.glim-active, .glim-sel-tile, .glim-settings-row):focus-within svg {
-  color: var(--accent);
+.glim-hue-icon:not(.glim-active, .glim-sel-seg, .glim-sel-tile, .glim-nav-row, .glim-settings-row):is(:hover, :focus-visible) svg {
+  color: var(--accent-glyph);
 }
 
 /* The figure on a navigation entry wears the colour of the entry's glyph, so it
@@ -3575,6 +3569,18 @@ a.glim-version-number {
     /* The brand's colour would fight the accent, so the chosen mark takes its ink. */
     --mark-ink: var(--accent-contrast);
     --mark-cut: var(--accent);
+  }
+  /* A coin with a colour of its own keeps it when chosen, in every colour
+     mode, so the tile still names the coin, and its mark and ticker take the
+     colour's ink as on a lit brand tile. The accent's halo would ring it in a
+     second colour. */
+  .glim-give-coin--own.glim-active {
+    background-color: var(--tile);
+    background-image: none;
+    box-shadow: var(--elevation-accent), inset 0 0 0 1px var(--tile-edge, transparent);
+    color: var(--tile-ink);
+    --mark-ink: var(--tile-ink);
+    --mark-cut: var(--tile);
   }
   .glim-give-ticker {
     font-size: var(--text-meta);
@@ -5331,7 +5337,15 @@ a.glim-version-number {
   font-size: var(--text-body);
   cursor: pointer;
 }
-.glim-select-item[data-highlighted] { background: var(--hover); }
+/* The option the pointer or the keys reach fills with the accent, as a menu
+   row does, so in a long list it reads as the one about to be taken. Its
+   glyph rests grey and takes the fill's ink with the tick. */
+.glim-select-item[data-highlighted]:not([data-disabled]) {
+  background-color: var(--accent-raised);
+  color: var(--accent-contrast);
+}
+.glim-select-item .glim-select-glyph { display: inline-flex; flex: none; color: var(--stone-text-muted); }
+.glim-select-item[data-highlighted]:not([data-disabled]) :is(.glim-select-glyph, .glim-select-check) { color: inherit; }
 .glim-select-item[data-state="checked"] { font-weight: 600; }
 .glim-select-item[data-disabled] { color: var(--stone-text-muted); cursor: default; }
 .glim-select-check { display: inline-flex; color: var(--accent-ink); }
@@ -5970,7 +5984,12 @@ a.glim-version-number {
       min-height: var(--btn-h-key);
     }
   }
+  /* The tab-strip colour rule: an idle segment's glyph rests grey and takes
+     its colour when it is reached, leaving the colour to the chosen one. */
   .glim-sel-seg.glim-hue-icon:not(.glim-active) > svg {
+    color: var(--stone-text-muted);
+  }
+  .glim-sel-seg:not(.glim-active, :disabled):is(:hover, :focus-visible) > svg {
     color: var(--accent-glyph);
   }
   .glim-window {

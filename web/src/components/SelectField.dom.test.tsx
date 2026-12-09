@@ -141,3 +141,12 @@ it("does not step while disabled", () => {
   );
   wheel(screen.getByRole("combobox", { name: "Domain" }), 120);
 });
+
+it("sets an option's glyph apart, so it can rest grey and take the lit option's ink", async () => {
+  const withGlyph: SelectOption<string>[] = [{ value: "a", label: "Alpha", glyph: <i data-testid="mark" /> }, ...OPTIONS];
+  render(<SelectField value="a" onChange={() => {}} options={withGlyph} label="Domain" />);
+  await settle();
+  await settle(() => fireEvent.click(trigger()));
+  const option = screen.getByRole("option", { name: "Alpha" });
+  expect(option.querySelector(".glim-select-glyph > [data-testid=mark]")).not.toBeNull();
+});
