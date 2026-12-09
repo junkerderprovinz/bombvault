@@ -1,4 +1,4 @@
-app_version: 10.7.17
+app_version: 10.7.18
 capabilities:
 - description: BombVault is able to change file ownership arbitrarily
   name: CHOWN
