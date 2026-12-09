@@ -6,7 +6,7 @@ toolchain go1.27.4
 
 require (
 	filippo.io/age v1.4.0
-	github.com/Microsoft/go-winio v0.6.2
+	github.com/Microsoft/go-winio v0.6.4
 	github.com/coder/websocket v1.8.15
 	github.com/containerd/errdefs v1.0.0
 	github.com/junkerderprovinz/parleyport v1.4.9
