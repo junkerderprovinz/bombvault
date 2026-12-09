@@ -100,8 +100,8 @@ describe("the Version card", () => {
     expect(card(en["about.version"]).textContent).not.toMatch(/\bv\d/);
   });
 
-  it("names GlimStone 5.0.8, the release its cards follow", () => {
-    expect(GLIMSTONE_VERSION).toBe("5.0.8");
+  it("names GlimStone 5.0.9, the release its cards follow", () => {
+    expect(GLIMSTONE_VERSION).toBe("5.0.9");
   });
 
   it("asks the server only when Check for updates is pressed, and says it has not looked before", async () => {
@@ -238,20 +238,23 @@ describe("the switch for automatic updates", () => {
   });
 });
 
+// GlimStone closes every hint of the card as a sentence.
+const sentence = (tip: string) => (/\p{P}$/u.test(tip) ? tip : `${tip}.`);
+
 describe("the Components card", () => {
   it("lists the bundled tools by name and GlimStone last, each with what it is in its (i)", async () => {
     await renderPage();
     const names = [...card(en["tile.info.components"]).querySelectorAll(".glim-version-part")].map((el) => el.textContent);
     expect(names).toEqual(["rclone", "restic", "GlimStone"]);
     for (const tip of [en["tile.info.resticHint"], en["tile.info.rcloneHint"], words.componentsCard.design]) {
-      expect(components().getByLabelText(tip)).toBeTruthy();
+      expect(components().getByLabelText(sentence(tip))).toBeTruthy();
     }
   });
 
   it("opens each project's newest release from its number, and says so where a version is unknown", async () => {
     await renderPage();
     expect(components().getByRole("link", { name: "0.18.1" }).getAttribute("href")).toBe("https://github.com/restic/restic/releases/latest");
-    expect(components().getByRole("link", { name: "5.0.8" }).getAttribute("href")).toBe(
+    expect(components().getByRole("link", { name: "5.0.9" }).getAttribute("href")).toBe(
       "https://github.com/junkerderprovinz/glimstone/releases/latest",
     );
     expect(components().getByText(en["tile.info.versionUnknown"])).toBeTruthy();
@@ -275,7 +278,7 @@ describe("the Components card", () => {
     const names = [...card(en["tile.info.components"]).querySelectorAll(".glim-version-part")].map((el) => el.textContent);
     expect(names).toEqual(["age", "rclone", "restic", "Yggdrasil", "GlimStone"]);
     for (const tip of [en["tile.info.yggdrasilHint"], en["tile.info.ageHint"]]) {
-      expect(components().getByLabelText(tip)).toBeTruthy();
+      expect(components().getByLabelText(sentence(tip))).toBeTruthy();
     }
     expect(components().getByRole("link", { name: "1.4.0" }).getAttribute("href")).toBe("https://github.com/FiloSottile/age/releases/latest");
   });
