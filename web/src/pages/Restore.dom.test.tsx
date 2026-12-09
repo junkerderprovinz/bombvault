@@ -354,6 +354,32 @@ describe("the backups of the picked entry", () => {
     expect(await screen.findByRole("dialog")).toBeTruthy();
   });
 
+  it("say a container whose backup kept its config alone has only that, before any storage location is read", async () => {
+    serveEntries(mocks, { runs: [backupRun("r0", 0, { snapshotId: "" })] });
+    getTimeline.mockResolvedValue(timelineOf([], [BOX]));
+    await renderPage();
+    expect(await screen.findByText(en["snapshots.configOnlyHint"])).toBeTruthy();
+    expect(screen.queryByText(en["restoreWindow.noBackup"])).toBeNull();
+    expect(mocks.listItemRuns).toHaveBeenCalledWith("container", "immich", expect.any(Number));
+  });
+
+  it("offer to recreate a removed container whose backup kept its config alone", async () => {
+    serveEntries(mocks, { runs: [backupRun("r0", 0, { snapshotId: "", target: "pihole" })] });
+    getTimeline.mockResolvedValue(timelineOf([], [BOX]));
+    await renderPage();
+    await press(entry("pihole"));
+    expect(await screen.findByRole("button", { name: en["snapshots.recreate"] })).toBeTruthy();
+    expect(screen.queryByText(en["restoreWindow.noBackup"])).toBeNull();
+  });
+
+  it("still say an entry has no backup when its runs saved a snapshot that no location holds", async () => {
+    getTimeline.mockResolvedValue(timelineOf([]));
+    serveEntries(mocks, { runs: RUNS });
+    await renderPage();
+    expect(await screen.findByText(en["restoreWindow.noBackup"])).toBeTruthy();
+    expect(screen.queryByText(en["snapshots.configOnlyHint"])).toBeNull();
+  });
+
   it("lead to the page of the entry", async () => {
     await renderPage();
     await press(screen.getByRole("button", { name: en["restorePage.openEntry"] }));
