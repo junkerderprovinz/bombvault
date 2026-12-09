@@ -1376,9 +1376,10 @@ func ForgetPolicyArgs(repo string, p RetentionPolicy, m Mode, tags []string, pru
 	}
 	args = append(args, keepFlags(p)...)
 	if prune {
-		args = append(args, "--prune")
+		// restic prints prune's counters only without --json.
+		return append(args, "--prune")
 	}
-	return args
+	return append(args, "--json")
 }
 
 // ForgetPreviewArgs returns the argv for the read-only twin of
@@ -3335,19 +3336,32 @@ func (r Restic) CheckData(ctx context.Context, repo string, subsetPercent int, m
 // dimension set) is a no-op, so retention stays off until the user configures
 // it. tags scopes the policy to one item's snapshots as a single group, a
 // renamed item's old and new names included. prune reclaims the freed space
-// in the same run; per-item batch passes skip it and prune once afterwards.
-func (r Restic) ForgetPolicy(ctx context.Context, repo string, p RetentionPolicy, m Mode, tags []string, prune bool) error {
+// in the same run; per-item batch passes skip it and prune once afterwards,
+// which is why only a pass without prune counts the snapshots it removed.
+func (r Restic) ForgetPolicy(ctx context.Context, repo string, p RetentionPolicy, m Mode, tags []string, prune bool) (removed int, err error) {
 	if !p.Any() {
-		return nil
+		return 0, nil
 	}
 	if err := errors.Join(m.refuseMemberPrune(), m.refuseRepoWide(tags)); err != nil {
-		return err
+		return 0, err
 	}
 	m, ours, err := r.selectBesideGuests(ctx, repo, m, tags)
 	if err != nil || !ours {
-		return err
+		return 0, err
 	}
-	return r.runCounted(ctx, ForgetPolicyArgs(repo, p, m, tags, prune), m)
+	args := ForgetPolicyArgs(repo, p, m, tags, prune)
+	if prune {
+		return 0, r.runCounted(ctx, args, m)
+	}
+	out, err := r.run(ctx, args, m)
+	if err != nil {
+		return 0, err
+	}
+	groups, err := parseForgetGroups(out)
+	for _, g := range groups {
+		removed += len(g.Remove)
+	}
+	return removed, err
 }
 
 // ForgetPreview reports what ForgetPolicy WOULD remove for the same policy and

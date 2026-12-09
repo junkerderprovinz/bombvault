@@ -38,14 +38,14 @@ func (a *agingRepos) Snapshots(_ context.Context, _ string, m restic.Mode) ([]re
 	return slices.DeleteFunc(all, func(sn restic.Snapshot) bool { return sn.Hostname != m.Host }), nil
 }
 
-func (a *agingRepos) ForgetPolicy(_ context.Context, repo string, p restic.RetentionPolicy, m restic.Mode, tags []string, prune bool) error {
+func (a *agingRepos) ForgetPolicy(_ context.Context, repo string, p restic.RetentionPolicy, m restic.Mode, tags []string, prune bool) (int, error) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	if m.NoLock || prune || !p.Direct {
 		a.forgets = append(a.forgets, "a forget without its lock, with a prune or sparing direct snapshots")
 	}
 	a.forgets = append(a.forgets, fmt.Sprintf("%s %s %s %d", repo, m.Host, strings.Join(tags, ","), p.KeepLast))
-	return nil
+	return 0, nil
 }
 
 func (a *agingRepos) Prune(_ context.Context, repo string, m restic.Mode) error {

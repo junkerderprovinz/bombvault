@@ -42,6 +42,13 @@ func TestMain(m *testing.M) {
 		os.Exit(0)
 	case "restore-unwritten", "restore-owner-only":
 		fakeRestoreAnswer(os.Getenv(fakeResticEnv))
+	case "forget-removes":
+		// What restic 0.20 prints for forget --json when it removed two snapshots.
+		fmt.Println(`[{"tags":null,"host":"","paths":null,"keep":[{"id":"cc33"}],"remove":[{"id":"aa11"},{"id":"bb22"}],"reasons":[]}]`)
+		os.Exit(0)
+	case "forget-keeps":
+		fmt.Println(`[{"tags":null,"host":"","paths":null,"keep":[{"id":"cc33"}],"remove":null,"reasons":[]}]`)
+		os.Exit(0)
 	case "exit3":
 		fmt.Println(`{"message_type":"summary","snapshot_id":"5e1f","files_new":2}`)
 		fmt.Fprintln(os.Stderr, unreadableLines)
@@ -176,5 +183,16 @@ func TestABackupThatSkippedUnreadableFilesSaysWhich(t *testing.T) {
 	}
 	if sum.SnapshotID != "5e1f" || !strings.Contains(sum.Unreadable, "/data/private/key.pem") || !strings.Contains(sum.Unreadable, "/data/private/db.sqlite") {
 		t.Fatalf("summary = %+v, want the snapshot and the files restic could not read", sum)
+	}
+}
+
+func TestForgetPolicyCountsTheSnapshotsItRemoved(t *testing.T) {
+	r := Restic{Bin: os.Args[0]}
+	for answer, want := range map[string]int{"forget-removes": 2, "forget-keeps": 0} {
+		t.Setenv(fakeResticEnv, answer)
+		removed, err := r.ForgetPolicy(context.Background(), "/repo", RetentionPolicy{KeepLast: 1}, Mode{Encrypted: true}, []string{"container:a"}, false)
+		if err != nil || removed != want {
+			t.Errorf("%s: ForgetPolicy = %d, %v; want %d", answer, removed, err, want)
+		}
 	}
 }

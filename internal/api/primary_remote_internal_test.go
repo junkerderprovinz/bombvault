@@ -87,11 +87,11 @@ type forgetTrackingEngine struct {
 	unlockN int
 }
 
-func (e *forgetTrackingEngine) ForgetPolicy(context.Context, string, restic.RetentionPolicy, restic.Mode, []string, bool) error {
+func (e *forgetTrackingEngine) ForgetPolicy(context.Context, string, restic.RetentionPolicy, restic.Mode, []string, bool) (int, error) {
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	e.forgetN++
-	return nil
+	return 0, nil
 }
 
 func (e *forgetTrackingEngine) Unlock(context.Context, string, bool, restic.Mode) error {

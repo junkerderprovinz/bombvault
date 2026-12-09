@@ -6118,14 +6118,14 @@ func (f *fakeResticEngine) Forget(_ context.Context, repo string, snapshotIDs []
 	return nil
 }
 
-func (f *fakeResticEngine) ForgetPolicy(_ context.Context, repo string, p restic.RetentionPolicy, _ restic.Mode, tags []string, prune bool) error {
+func (f *fakeResticEngine) ForgetPolicy(_ context.Context, repo string, p restic.RetentionPolicy, _ restic.Mode, tags []string, prune bool) (int, error) {
 	if p.Any() {
 		f.prunedRepos = append(f.prunedRepos, repo)
 		// One entry per call, so the tags of a folded alias count as one group.
 		f.forgetTags = append(f.forgetTags, strings.Join(tags, ","))
 		f.forgetPolicyPruned = append(f.forgetPolicyPruned, prune)
 	}
-	return f.forgetPolicyErr
+	return 0, f.forgetPolicyErr
 }
 
 // ForgetPreview records the read-only retention preview. It keeps its own

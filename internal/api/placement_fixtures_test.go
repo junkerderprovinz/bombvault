@@ -711,7 +711,7 @@ func (e *placementEngine) Copy(_ context.Context, dest, src string, ids []string
 
 // ForgetPolicy keeps the newest KeepLast snapshots carrying one of the tags, as
 // one group, and records the rest of the policy; without a tag it only records.
-func (e *placementEngine) ForgetPolicy(_ context.Context, repo string, p restic.RetentionPolicy, mode restic.Mode, tags []string, prune bool) error {
+func (e *placementEngine) ForgetPolicy(_ context.Context, repo string, p restic.RetentionPolicy, mode restic.Mode, tags []string, prune bool) (int, error) {
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	key := filepath.ToSlash(repo)
@@ -722,7 +722,7 @@ func (e *placementEngine) ForgetPolicy(_ context.Context, repo string, p restic.
 	}
 	e.forgets = append(e.forgets, call)
 	if len(tags) == 0 || p.KeepLast == 0 {
-		return nil
+		return 0, nil
 	}
 	var mine []restic.Snapshot
 	for _, sn := range e.snaps[key] {
@@ -736,7 +736,7 @@ func (e *placementEngine) ForgetPolicy(_ context.Context, repo string, p restic.
 		drop[sn.ID] = true
 	}
 	e.snaps[key] = slices.DeleteFunc(e.snaps[key], func(sn restic.Snapshot) bool { return drop[sn.ID] })
-	return nil
+	return len(drop), nil
 }
 
 func (e *placementEngine) Forget(_ context.Context, repo string, ids []string, _ bool, _ restic.Mode) error {

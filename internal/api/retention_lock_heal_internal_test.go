@@ -18,9 +18,9 @@ type lockHealEngine struct {
 	unlockAll   bool
 }
 
-func (e *lockHealEngine) ForgetPolicy(_ context.Context, _ string, _ restic.RetentionPolicy, _ restic.Mode, _ []string, _ bool) error {
+func (e *lockHealEngine) ForgetPolicy(_ context.Context, _ string, _ restic.RetentionPolicy, _ restic.Mode, _ []string, _ bool) (int, error) {
 	e.forgetCalls++
-	return e.forgetErr
+	return 0, e.forgetErr
 }
 
 func (e *lockHealEngine) Unlock(_ context.Context, _ string, removeAll bool, _ restic.Mode) error {

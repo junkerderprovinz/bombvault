@@ -45,7 +45,7 @@ func TestRetentionKeepsImportedSnapshots(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if err := r.ForgetPolicy(ctx, repo, restic.RetentionPolicy{KeepLast: 1}, m, tags, false); err != nil {
+	if _, err := r.ForgetPolicy(ctx, repo, restic.RetentionPolicy{KeepLast: 1}, m, tags, false); err != nil {
 		t.Fatal(err)
 	}
 	snaps, err := r.Snapshots(ctx, repo, m)

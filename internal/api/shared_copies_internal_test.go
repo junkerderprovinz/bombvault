@@ -139,9 +139,9 @@ func (e *copyCountEngine) Copy(context.Context, string, string, []string, restic
 	return nil
 }
 
-func (e *copyCountEngine) ForgetPolicy(context.Context, string, restic.RetentionPolicy, restic.Mode, []string, bool) error {
+func (e *copyCountEngine) ForgetPolicy(context.Context, string, restic.RetentionPolicy, restic.Mode, []string, bool) (int, error) {
 	e.forgets++
-	return nil
+	return 0, nil
 }
 
 func (e *copyCountEngine) Prune(context.Context, string, restic.Mode) error {

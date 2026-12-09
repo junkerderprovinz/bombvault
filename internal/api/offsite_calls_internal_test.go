@@ -88,9 +88,9 @@ func (c *countingEngine) Copy(ctx context.Context, dest, src string, ids []strin
 	return c.ResticEngine.Copy(ctx, dest, src, ids, lim, m)
 }
 
-func (c *countingEngine) ForgetPolicy(ctx context.Context, repo string, p restic.RetentionPolicy, m restic.Mode, tags []string, prune bool) error {
+func (c *countingEngine) ForgetPolicy(ctx context.Context, repo string, p restic.RetentionPolicy, m restic.Mode, tags []string, prune bool) (int, error) {
 	if err := c.count(repo, "forget"); err != nil {
-		return err
+		return 0, err
 	}
 	return c.ResticEngine.ForgetPolicy(ctx, repo, p, m, tags, prune)
 }

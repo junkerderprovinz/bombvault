@@ -130,11 +130,11 @@ func TestForgetPolicyArgs(t *testing.T) {
 			t.Fatalf("got %v want %v", got, want)
 		}
 	})
-	t.Run("tag-scoped batch pass: no prune flag", func(t *testing.T) {
+	t.Run("tag-scoped batch pass: no prune flag, JSON to count what it removed", func(t *testing.T) {
 		got := ForgetPolicyArgs("/repo",
 			RetentionPolicy{KeepDaily: 7}, Mode{Encrypted: true}, []string{"vm:win11"}, false)
 		want := []string{"-r", "/repo", "--retry-lock", "5m", "forget", "--tag", "vm:win11", "--group-by", "",
-			"--keep-daily", "7", "--keep-tag", "imported", "--keep-tag", "bv:direct"}
+			"--keep-daily", "7", "--keep-tag", "imported", "--keep-tag", "bv:direct", "--json"}
 		if !reflect.DeepEqual(got, want) {
 			t.Fatalf("got %v want %v", got, want)
 		}
@@ -391,7 +391,7 @@ func TestForgetPolicyArgsKeepsYearlyAfterMonthly(t *testing.T) {
 	got := ForgetPolicyArgs("/repo",
 		RetentionPolicy{KeepLast: 2, KeepMonthly: 12, KeepYearly: 5}, Mode{Encrypted: true}, []string{"vm:win11"}, false)
 	want := []string{"-r", "/repo", "--retry-lock", "5m", "forget", "--tag", "vm:win11", "--group-by", "",
-		"--keep-last", "2", "--keep-monthly", "12", "--keep-yearly", "5", "--keep-tag", "imported", "--keep-tag", DirectTag}
+		"--keep-last", "2", "--keep-monthly", "12", "--keep-yearly", "5", "--keep-tag", "imported", "--keep-tag", DirectTag, "--json"}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("got %v want %v", got, want)
 	}

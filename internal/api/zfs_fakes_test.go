@@ -317,12 +317,12 @@ func (e *zfsFakeEngine) BackupDir(ctx context.Context, repo, dir string, tags []
 	return sum, nil
 }
 
-func (e *zfsFakeEngine) ForgetPolicy(_ context.Context, _ string, _ restic.RetentionPolicy, _ restic.Mode, tags []string, prune bool) error {
+func (e *zfsFakeEngine) ForgetPolicy(_ context.Context, _ string, _ restic.RetentionPolicy, _ restic.Mode, tags []string, prune bool) (int, error) {
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	e.forgetTags = append(e.forgetTags, tags...)
 	e.forgetPruned = append(e.forgetPruned, prune)
-	return nil
+	return 0, nil
 }
 
 func (e *zfsFakeEngine) Prune(context.Context, string, restic.Mode) error {

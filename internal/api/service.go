@@ -167,8 +167,9 @@ type ResticEngine interface {
 	// single group, so a change of the item's paths or a rename does not leave
 	// its older snapshots in a group that never ages out; empty tags fall back
 	// to the repo-wide paths-grouped pass. prune reclaims freed space in the
-	// same run; batch callers pass false and Prune once at the end.
-	ForgetPolicy(ctx context.Context, repo string, p restic.RetentionPolicy, mode restic.Mode, tags []string, prune bool) error
+	// same run; batch callers pass false and Prune once at the end. removed
+	// counts the snapshots a pass without prune took out.
+	ForgetPolicy(ctx context.Context, repo string, p restic.RetentionPolicy, mode restic.Mode, tags []string, prune bool) (removed int, err error)
 	// ForgetPreview reports what ForgetPolicy would remove for the same policy
 	// and tag, without changing the repository and without taking a lock, so it
 	// can answer while a backup is running. Inert when the policy has no
@@ -595,6 +596,11 @@ type Service struct {
 	statsRunning map[string]bool
 	// statsGaveUp is when a sample of each domain/source last ran out of time.
 	statsGaveUp map[string]time.Time
+
+	// forgotMu guards forgotIn, the repositories a forget without prune took
+	// snapshots out of since their last prune.
+	forgotMu sync.Mutex
+	forgotIn map[string]bool
 
 	// receiverCheckMu guards receiverChecking, the in-flight set of
 	// received-repo integrity checks keyed by repo id. It has the same shape and
@@ -2678,11 +2684,50 @@ func (s *Service) retentionTagsFor(ctx context.Context, repo string, mode restic
 
 // forgetWithLockHeal runs a ForgetPolicy pass. forget needs an exclusive lock,
 // so a single stale non-exclusive lock, which backups work around, would
-// otherwise block every retention pass.
+// otherwise block every retention pass. A pass that removed snapshots without
+// pruning marks the repository for the next batched prune.
 func (s *Service) forgetWithLockHeal(ctx context.Context, repo string, p restic.RetentionPolicy, mode restic.Mode, tags []string, prune bool) error {
 	return s.retryAfterUnlock(ctx, repo, mode, func() error {
-		return s.engine.ForgetPolicy(ctx, repo, p, mode, tags, prune)
+		removed, err := s.engine.ForgetPolicy(ctx, repo, p, mode, tags, prune)
+		if removed > 0 {
+			s.setForgot(repo, true)
+		}
+		return err
 	})
+}
+
+func (s *Service) setForgot(repo string, forgot bool) {
+	s.forgotMu.Lock()
+	defer s.forgotMu.Unlock()
+	if s.forgotIn == nil {
+		s.forgotIn = map[string]bool{}
+	}
+	if forgot {
+		s.forgotIn[repo] = true
+	} else {
+		delete(s.forgotIn, repo)
+	}
+}
+
+// pruneUnforcedAfter is the longest a domain's repositories go without the
+// batched prune when no forget removed anything, so the packs an interrupted
+// backup or prune left behind still go.
+const pruneUnforcedAfter = 7 * 24 * time.Hour
+
+// batchedPruneDue reports whether the prune after a round has work: a forget
+// took snapshots out of one of repos, or the domain last pruned a week ago. A
+// restart forgets the marks, and the weekly prune covers what they held.
+func (s *Service) batchedPruneDue(domain string, repos []domainRepoRef) bool {
+	s.forgotMu.Lock()
+	for _, r := range repos {
+		if s.forgotIn[r.Loc] {
+			s.forgotMu.Unlock()
+			return true
+		}
+	}
+	s.forgotMu.Unlock()
+	last, err := s.store.LastSuccessOfKind(domainRunTargetID(domain), "prune")
+	return err != nil || time.Since(time.Unix(last, 0)) >= pruneUnforcedAfter
 }
 
 // retryAfterUnlock runs op, and once more after clearing stale locks when a
@@ -2835,7 +2880,9 @@ func (s *Service) applyRetentionToTags(ctx context.Context, repo string, p resti
 			errs = append(errs, fmt.Errorf("%s: %w", strings.Join(group, ","), fErr))
 		}
 	}
+	s.setForgot(repo, false)
 	if pErr := s.retryAfterUnlock(ctx, repo, mode, func() error { return s.engine.Prune(ctx, repo, mode) }); pErr != nil {
+		s.setForgot(repo, true)
 		errs = append(errs, pErr)
 	}
 	return paused, errors.Join(errs...)
@@ -19115,9 +19162,10 @@ const noBackupsToPrune = "no backups to prune yet"
 // domain in the gap after the last item, the space still has to come back.
 // Off-site retention stays in copyToOffsite. It does nothing when no repository
 // of the domain ages by a keep-policy (its own, a named one, or a direct
-// repository under its target's rules), and failures are logged only. While the
-// section's own folder is off, its items write straight to its targets, so
-// those are what the round forgot at and what gets pruned.
+// repository under its target's rules), or when no forget removed a snapshot
+// and the domain pruned within the week (see batchedPruneDue). Failures are
+// logged only. While the section's own folder is off, its items write straight
+// to its targets, so those are what the round forgot at and what gets pruned.
 func (s *Service) PruneAfterBulk(ctx context.Context, domain string) {
 	// A pass the stop signal cut short has nothing left to reclaim before the
 	// kill, and a prune started then only records a failure.
@@ -19237,6 +19285,9 @@ func (s *Service) pruneDomain(ctx context.Context, domain, source string, pick r
 		return nil, err
 	}
 	skipped = append(skipped, missing...)
+	if afterBulk && !s.batchedPruneDue(domain, repos) {
+		return nil, nil
+	}
 	lock := s.tryLockDomainFor
 	if afterBulk {
 		lock = s.waitLockDomainFor
@@ -19328,7 +19379,11 @@ func (s *Service) pruneDomain(ctx context.Context, domain, source string, pick r
 			}
 			continue
 		}
+		// A forget that lands while the prune runs may be missed by it, so the
+		// mark goes before the prune starts and comes back if it fails.
+		s.setForgot(r.Loc, false)
 		if err = s.engine.Prune(ctx, r.Loc, rMode); err != nil {
+			s.setForgot(r.Loc, true)
 			err = fmt.Errorf("pruning %s: %w", s.refName(r), err)
 			return paused, err
 		}
@@ -19417,9 +19472,13 @@ func (s *Service) DeleteSnapshot(ctx context.Context, domain, snapshotID, source
 	if f := s.primaryAppendOnly(domain, repo); !isOffsiteSource(source) && f != appendOnlyNone {
 		return appendOnlyRefusal(f)
 	}
-	return s.retryAfterUnlock(ctx, repo, mode, func() error {
+	err = s.retryAfterUnlock(ctx, repo, mode, func() error {
 		return s.engine.Forget(ctx, repo, []string{snapshotID}, false, mode)
 	})
+	if err == nil {
+		s.setForgot(repo, true)
+	}
+	return err
 }
 
 // repoHoldingSnapshot finds which of a domain's repositories a snapshot id
