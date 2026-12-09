@@ -28,6 +28,11 @@ func installUnit(args []string, out io.Writer) int {
 		_, _ = fmt.Fprintf(out, "cannot tell where this program lies: %v\n", err)
 		return 1
 	}
+	// An AppImage runs from a folder that is gone once it ends, and its
+	// runtime leaves the path of the AppImage itself in APPIMAGE.
+	if img := os.Getenv("APPIMAGE"); img != "" {
+		exe = img
+	}
 	path, err := unitPath()
 	if err != nil {
 		_, _ = fmt.Fprintln(out, err)

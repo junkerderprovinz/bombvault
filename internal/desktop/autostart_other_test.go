@@ -28,6 +28,23 @@ func fakeSystemctl(t *testing.T, code string) func() []string {
 	}
 }
 
+func TestInstallUnitFromAnAppImageStartsTheAppImage(t *testing.T) {
+	conf := t.TempDir()
+	t.Setenv("XDG_CONFIG_HOME", conf)
+	t.Setenv("APPIMAGE", "/home/anna/Apps/BombVault.AppImage")
+	var out bytes.Buffer
+	if code := CLI([]string{"install-unit"}, &out, &out, Tools{}); code != 0 {
+		t.Fatalf("install-unit = %d: %s", code, out.String())
+	}
+	unit, err := os.ReadFile(filepath.Join(conf, "systemd", "user", unitName)) //nolint:gosec // G304: a temp path of this test
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(unit), "ExecStart=/home/anna/Apps/BombVault.AppImage run\n") {
+		t.Errorf("unit:\n%s", unit)
+	}
+}
+
 func TestUninstallUnitSwitchesTheUnitOffAndRemovesIt(t *testing.T) {
 	conf := t.TempDir()
 	t.Setenv("XDG_CONFIG_HOME", conf)
