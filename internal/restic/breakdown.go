@@ -24,7 +24,7 @@ func (r Restic) LsStreamNoLock(ctx context.Context, repo, snapshotID string, m M
 	if err := checkRepoArgs(args); err != nil {
 		return err
 	}
-	ctx, cmd, done := r.command(ctx, args...)
+	ctx, cmd, done := r.command(ctx, m, args...)
 	defer done()
 	cmd.Env = r.authEnv(m)
 	err := streamLines(cmd, args, func(line []byte) {
@@ -54,7 +54,7 @@ func (r Restic) DiffStream(ctx context.Context, repo, snap1, snap2 string, m Mod
 	if err := checkRepoArgs(args); err != nil {
 		return DiffResult{}, err
 	}
-	ctx, cmd, done := r.command(ctx, args...)
+	ctx, cmd, done := r.command(ctx, m, args...)
 	defer done()
 	cmd.Env = r.authEnv(m)
 	var total DiffResult

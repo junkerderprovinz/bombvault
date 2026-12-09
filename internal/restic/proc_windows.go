@@ -17,6 +17,10 @@ import (
 // force-kills the process and returns.
 const resticWaitDelay = 10 * time.Second
 
+// killLeavesLock is true here: a cancelled restic ends by TerminateProcess,
+// which gives it no chance to remove its lock.
+const killLeavesLock = true
+
 // configureProcGroup only bounds the post-cancel Wait on Windows. Process groups
 // are POSIX-only (see proc_unix.go), so exec.CommandContext's default cancel,
 // which kills the child, stays in effect.

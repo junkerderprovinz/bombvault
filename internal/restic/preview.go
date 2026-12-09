@@ -109,7 +109,7 @@ func (r Restic) runRestore(ctx context.Context, args []string, target string, m 
 func (r Restic) unwrittenFiles(ctx context.Context, args []string, target string, m Mode) (int, error) {
 	at := slices.Index(args, "restore") + 1
 	dry := slices.Insert(slices.Clone(args), at, "--dry-run", "--no-lock", "--verbose=2")
-	ctx, cmd, done := r.command(ctx, dry...)
+	ctx, cmd, done := r.command(ctx, m, dry...)
 	defer done()
 	cmd.Env = r.authEnv(m)
 	// A restore into a view wrote its target there, so the check has to look
@@ -146,7 +146,7 @@ func (r Restic) preview(ctx context.Context, repo string, st PreviewStep, m Mode
 	if err := checkRepoArgs(args); err != nil {
 		return err
 	}
-	ctx, cmd, done := r.command(ctx, args...)
+	ctx, cmd, done := r.command(ctx, m, args...)
 	defer done()
 	cmd.Env = r.authEnv(m)
 	// restic names a deleted item by its path on disk, and reports what a

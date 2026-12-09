@@ -36,6 +36,17 @@ jobs:
       - run: go build ./...
       - run: go vet ./internal/paths ./internal/hostfs ./internal/nodelink ./internal/restic ./internal/config ./internal/boot ./internal/conditions ./internal/keystore ./internal/ipc ./internal/winsvc ./cmd/bombvault-desktop
       - run: go test ./internal/paths ./internal/hostfs ./internal/nodelink ./internal/restic ./internal/config ./internal/boot ./internal/conditions ./internal/keystore ./internal/ipc ./internal/winsvc ./cmd/bombvault-desktop
+      # Windows kills a cancelled restic outright and words a file another
+      # program holds open in its own language, and only a real restic shows
+      # what comes of either. Most other tests that run restic assume a Linux
+      # host, so it stays off the PATH of the step above.
+      - name: real restic
+        shell: bash
+        run: |
+          version=$(sed -n 's/^ARG RESTIC_VERSION=//p' Dockerfile)
+          bin=$(cygpath -u "$RUNNER_TEMP")/bin
+          sh scripts/fetch-tool.sh restic "$version" amd64 "$bin" windows
+          PATH="$bin:$PATH" go test -count=1 -v -run 'TestACancelledRun|TestABackupStoppedAtShutdown|TestABackupNamesTheFileAnotherProgramHoldsOpen' ./internal/restic
   web:
     runs-on: ubuntu-latest
     timeout-minutes: 15

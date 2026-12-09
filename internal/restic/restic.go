@@ -1593,7 +1593,7 @@ func (r Restic) runIn(ctx context.Context, dir string, args []string, m Mode) (o
 			}
 		}()
 	}
-	ctx, cmd, done := r.command(ctx, args...)
+	ctx, cmd, done := r.command(ctx, m, args...)
 	defer done()
 	env := r.authEnv(m)
 	if m.Root != "" {
@@ -1909,7 +1909,7 @@ func (r Restic) LsStream(ctx context.Context, repo, snapshotID string, m Mode, o
 	if err := checkRepoArgs(args); err != nil {
 		return err
 	}
-	ctx, cmd, done := r.command(ctx, args...)
+	ctx, cmd, done := r.command(ctx, m, args...)
 	defer done()
 	cmd.Env = r.authEnv(m)
 	err := streamLines(cmd, args, func(line []byte) {
@@ -2931,7 +2931,7 @@ func (r Restic) dumpArchive(ctx context.Context, args []string, w io.Writer, m M
 	if err := checkRepoArgs(args); err != nil {
 		return err
 	}
-	ctx, cmd, done := r.command(ctx, args...)
+	ctx, cmd, done := r.command(ctx, m, args...)
 	defer done()
 	cmd.Env = r.authEnv(m)
 	// A client disconnect / user cancel of the download cancels ctx and kills the
@@ -2955,7 +2955,7 @@ func (r Restic) BackupStdin(ctx context.Context, repo string, rd io.Reader, path
 		return Summary{}, err
 	}
 	r.unlockLeft(ctx, args, m)
-	ctx, cmd, done := r.command(ctx, args...)
+	ctx, cmd, done := r.command(ctx, m, args...)
 	defer done()
 	cmd.Env = r.authEnv(m)
 	start := time.Now()
@@ -3015,7 +3015,7 @@ func (r Restic) BackupFromCommand(ctx context.Context, repo, stdinPath string, t
 		return Summary{}, nil, err
 	}
 	r.unlockLeft(ctx, args, m)
-	ctx, cmd, done := r.command(ctx, args...)
+	ctx, cmd, done := r.command(ctx, m, args...)
 	defer done()
 	// restic emits periodic --json status only to a TTY or with this set, and
 	// the stall guard needs those lines to see a dump that stopped moving.
@@ -3070,7 +3070,7 @@ func (r Restic) DumpRaw(ctx context.Context, repo, snapshotID, path string, w io
 	if err := checkRepoArgs(args); err != nil {
 		return err
 	}
-	ctx, cmd, done := r.command(ctx, args...)
+	ctx, cmd, done := r.command(ctx, m, args...)
 	defer done()
 	cmd.Env = r.authEnv(m)
 	return ctxCancelErr(ctx, args, runToWriter(cmd, args, w))
@@ -3118,7 +3118,7 @@ func (r Restic) Copy(ctx context.Context, destRepo, srcRepo string, snapshotIDs 
 	if err := checkRepoArgs(args); err != nil {
 		return err
 	}
-	ctx, cmd, done := r.command(ctx, args...)
+	ctx, cmd, done := r.command(ctx, m, args...)
 	defer done()
 	env := r.authEnv(m)
 	// authEnv has already put the DESTINATION's password in RESTIC_PASSWORD.
@@ -3442,7 +3442,7 @@ func (r Restic) runCounted(ctx context.Context, args []string, m Mode) error {
 		return err
 	}
 	r.unlockLeft(ctx, args, m)
-	ctx, cmd, done := r.command(ctx, args...)
+	ctx, cmd, done := r.command(ctx, m, args...)
 	defer done()
 	// restic prints its counters on a pipe only when told how often to.
 	cmd.Env = append(r.authEnv(m), "RESTIC_PROGRESS_FPS=1")

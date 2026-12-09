@@ -44,6 +44,10 @@ func configureProcGroup(cmd *exec.Cmd) {
 	cmd.WaitDelay = resticWaitDelay
 }
 
+// killLeavesLock is false here: a cancelled restic gets SIGTERM and removes
+// its lock itself.
+const killLeavesLock = false
+
 // tieToProcess has nothing to do here: dieWithParent covers it where the
 // kernel can.
 func tieToProcess(*os.Process) {}
