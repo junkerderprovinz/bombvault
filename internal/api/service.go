@@ -16120,6 +16120,16 @@ var (
 	errSetInsideRepo  = errors.New("the folder lies inside the repository its backups go to, so it would back up its own backups. Pick a folder outside it or another repository")
 )
 
+// setPathErr is errSetPathInvalid for an absolute path, with the path to enter
+// in its place.
+type setPathErr struct{ suggest string }
+
+func (e *setPathErr) Error() string {
+	return fmt.Sprintf("%v. Enter %q instead", errSetPathInvalid, e.suggest)
+}
+
+func (e *setPathErr) Unwrap() error { return errSetPathInvalid }
+
 // reasonSetPathInvalidDesktop is errSetPathInvalid as the desktop app words it.
 const reasonSetPathInvalidDesktop = "this path does not lead to a folder on this computer"
 
@@ -16154,6 +16164,9 @@ func (s *Service) validateFileSet(fs store.FileSet, checkPathExists bool) error 
 		return err
 	}
 	resolved, err := paths.Resolve(s.cfg.HostMountRoot, fs.Path)
+	if errors.Is(err, paths.ErrAbsoluteSub) {
+		return s.desktopErr(&setPathErr{suggest: hostRelativeSuggestion(s.cfg.HostSourceRoot, fs.Path)})
+	}
 	if err != nil {
 		return s.desktopErr(errSetPathInvalid)
 	}

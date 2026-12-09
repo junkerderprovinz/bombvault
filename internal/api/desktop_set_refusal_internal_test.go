@@ -32,3 +32,16 @@ func TestADesktopSetRefusalSpeaksOfThisComputer(t *testing.T) {
 		}
 	}
 }
+
+func TestAnAbsoluteSetPathIsRefusedWithThePathToEnter(t *testing.T) {
+	for _, desktop := range []bool{false, true} {
+		f := newPlacementFixture(t)
+		if desktop {
+			f.svc.SetPlatform(platform.Desktop{})
+		}
+		res := f.do(http.MethodPost, "/api/files/sets", map[string]any{"name": "docs", "path": "/home/anna/docs"})
+		if res["code"] != codeSetPathInvalid || res["suggest"] != "home/anna/docs" {
+			t.Errorf("desktop=%v: POST = %v, want code %s with the suggestion home/anna/docs", desktop, res, codeSetPathInvalid)
+		}
+	}
+}

@@ -96,7 +96,11 @@ func failEnvelope(err error) map[string]any {
 		return codedFailEnvelope(err, code)
 	}
 	if errors.Is(err, errSetPathInvalid) {
-		return codedFailEnvelope(err, codeSetPathInvalid)
+		env := codedFailEnvelope(err, codeSetPathInvalid)
+		if p, ok := errors.AsType[*setPathErr](err); ok {
+			env["suggest"] = p.suggest
+		}
+		return env
 	}
 	if errors.Is(err, errSetPathMissing) {
 		return codedFailEnvelope(err, codeSetPathMissing)
