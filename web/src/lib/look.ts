@@ -1,27 +1,36 @@
-// GlimStone's light, glyph style and layout, set as data-light, data-glyphs and
-// data-layout on <html> and stored like the other look settings. index.css
-// keys the light engine, the line drawings and the flat cards off the
-// attributes; this file picks the values and stamps them.
+// GlimStone's light, glyph style, layout and ground tone, set as data-light,
+// data-glyphs, data-layout, data-tone and --tone on <html> and stored like the
+// other look settings. index.css keys the light engine, the line drawings, the
+// flat cards and the stone's lean off them; this file picks the values and
+// stamps them.
 import {
   applyLayout,
   applyLight,
+  applyTone,
+  applyToneStrength,
   DEFAULT_LAYOUT,
   DEFAULT_LIGHT,
+  DEFAULT_TONE_STRENGTH,
   LAYOUTS,
   LIGHT_LEVELS,
   LIGHT_STORED,
   stoneTap,
+  TONE_STRENGTHS,
   type Layout,
   type Light,
+  type ToneStrength,
 } from "@glimstone/core/appearance";
 import { applyGlyphs, DEFAULT_GLYPHS, GLYPH_STYLES, type GlyphStyle } from "@glimstone/core/glyphStyle";
+import { parseHex } from "./accent";
 import { save as saveDisplayPrefs } from "./displayPrefs";
 
-export { GLYPH_STYLES, LAYOUTS, LIGHT_LEVELS, stoneTap, type GlyphStyle, type Layout, type Light };
+export { GLYPH_STYLES, LAYOUTS, LIGHT_LEVELS, stoneTap, TONE_STRENGTHS, type GlyphStyle, type Layout, type Light, type ToneStrength };
 
 const LIGHT_KEY = "bv-light";
 const GLYPHS_KEY = "bv-glyphs";
 const LAYOUT_KEY = "bv-layout";
+const TONE_KEY = "bv-tone";
+const TONE_STRENGTH_KEY = "bv-tone-strength";
 
 function stored<T extends string>(key: string, allowed: readonly T[], fallback: T): T {
   const value = localStorage.getItem(key);
@@ -41,6 +50,17 @@ export function getGlyphs(): GlyphStyle {
 /** The stored layout, "cards" when unset or corrupt. */
 export function getLayout(): Layout {
   return stored(LAYOUT_KEY, LAYOUTS, DEFAULT_LAYOUT);
+}
+
+/** The stone's own colour, or undefined while it follows the accent. */
+export function getTone(): string | undefined {
+  const value = localStorage.getItem(TONE_KEY);
+  return value !== null && parseHex(value) ? value : undefined;
+}
+
+/** The stored strength of the ground tone, "soft" when unset or corrupt. */
+export function getToneStrength(): ToneStrength {
+  return stored(TONE_STRENGTH_KEY, TONE_STRENGTHS, DEFAULT_TONE_STRENGTH);
 }
 
 /** setLight persists the choice and applies it at once. */
@@ -64,10 +84,32 @@ export function setLayout(layout: Layout): void {
   applyLayout(layout);
 }
 
+/** setTone persists the stone's colour, or with undefined lets it follow the
+ *  accent again, and applies it at once. */
+export function setTone(tone: string | undefined): void {
+  if (tone) localStorage.setItem(TONE_KEY, tone);
+  else localStorage.removeItem(TONE_KEY);
+  saveDisplayPrefs();
+  applyTone(tone);
+}
+
+/** setToneStrength persists the choice and applies it at once. */
+export function setToneStrength(strength: ToneStrength): void {
+  localStorage.setItem(TONE_STRENGTH_KEY, strength);
+  saveDisplayPrefs();
+  applyToneStrength(strength);
+}
+
 /** Called in main.tsx before the first render, so the first paint already has
  *  the right light, glyphs and layout. */
 export function applyStoredLook(): void {
   applyLight(getLight());
   applyGlyphs(getGlyphs());
   applyLayout(getLayout());
+}
+
+/** Called in main.tsx and by the phone app, which keeps the rest of its look. */
+export function applyStoredTone(): void {
+  applyToneStrength(getToneStrength());
+  applyTone(getTone());
 }

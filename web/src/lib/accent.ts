@@ -1,3 +1,4 @@
+import { ACCENTS } from "@glimstone/core/appearance";
 import { accentHovers, accentInks, accentRaised, contrastOn } from "./contrast";
 import { save as saveDisplayPrefs } from "./displayPrefs";
 
@@ -132,56 +133,7 @@ export function parseHex(hex: string): { r: number; g: number; b: number } | und
   return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
 }
 
-// The accent presets are the rainbow's eight colours, so each has a checked ink
-// pairing and the accent and rainbow cards offer the same swatches. The first
-// five are GlimStone's shared presets in their shared order. Users can edit
-// them; they are stored and validated like the rainbow palette.
-export const DEFAULT_ACCENT_PRESETS: string[] = [
-  "#FCC419", // Sunflower, the default accent
-  "#1D99F3", // Blue
-  "#6FDC8C", // Green
-  "#FF8389", // Red
-  "#BE95FF", // Purple
-  "#FF832B", // Orange
-  "#3DDBD9", // Teal
-  "#FF7EB6", // Magenta
-];
-
-const PRESETS_STORAGE_KEY = "bv-accent-presets";
-
-/** isValidAccentPresets reports whether p is a full set of valid colours. One
- * bad entry rejects the whole set, so a corrupt stored value never applies in
- * part. */
-export function isValidAccentPresets(p: string[]): boolean {
-  return p.length === DEFAULT_ACCENT_PRESETS.length && p.every((c) => parseHex(c) !== undefined);
-}
-
-function usablePresets(p: string[] | undefined): string[] {
-  if (!p || !isValidAccentPresets(p)) return DEFAULT_ACCENT_PRESETS;
-  return p;
-}
-
-/** getAccentPresets returns the stored presets, or the defaults when nothing
- * valid is stored. */
-export function getAccentPresets(): string[] {
-  try {
-    const raw = localStorage.getItem(PRESETS_STORAGE_KEY);
-    if (!raw) return DEFAULT_ACCENT_PRESETS;
-    return usablePresets(JSON.parse(raw) as string[]);
-  } catch {
-    return DEFAULT_ACCENT_PRESETS;
-  }
-}
-
-/** setAccentPresets stores the validated presets and returns them. Callers
- * take their state from the return value, which matches what was stored. */
-export function setAccentPresets(next: string[]): string[] {
-  const usable = usablePresets(next);
-  try {
-    localStorage.setItem(PRESETS_STORAGE_KEY, JSON.stringify(usable));
-    saveDisplayPrefs();
-  } catch {
-    // Without storage the presets last until the next load.
-  }
-  return usable;
-}
+// The accent presets are GlimStone's eight, the rainbow's colours, so each has a
+// checked ink pairing. They are fixed examples: a colour of one's own is set
+// beside them, never painted over one.
+export const DEFAULT_ACCENT_PRESETS: string[] = ACCENTS.map((a) => a.hex);

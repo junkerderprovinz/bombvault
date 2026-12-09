@@ -13,7 +13,6 @@ import { withinBase } from "./base";
 const KEYS = [
   "bv-theme",
   "bv-accent",
-  "bv-accent-presets",
   "bv-rainbow",
   "bv-disco",
   "bv-motion",
@@ -21,6 +20,8 @@ const KEYS = [
   "bv-light",
   "bv-glyphs",
   "bv-layout",
+  "bv-tone",
+  "bv-tone-strength",
   "bv-labels-buttons",
   "bv-labels-sidebar",
   "bv-labels-tabs",

@@ -11,24 +11,16 @@ import { BrandMark, ReadmeButton } from "../components/ReadmeButton";
 import { Selector } from "../components/Selector";
 import { Toggle } from "../components/Toggle";
 import { AboutContent } from "../pages/settings/InfoAbout";
-import { IconAccentSystem, IconWhatsNew } from "../components/glyphs";
-import { IconResetArrow, useSystemAccent } from "../pages/settings/AccentCard";
+import { IconWhatsNew } from "../components/glyphs";
+import { AccentChoice, ToneChoice } from "../components/AccentChoice";
+import { IconResetArrow, useAccentChoice, useSystemAccent } from "../pages/settings/AccentCard";
 import { VersionNumber } from "../pages/settings/InfoCards";
-import {
-  DEFAULT_ACCENT,
-  DEFAULT_ACCENT_PRESETS,
-  chooseSystemAccent,
-  contrastOn,
-  getAccent,
-  getAccentPresets,
-  setAccent,
-  setAccentPresets,
-  systemAccentChosen,
-} from "../lib/accent";
+import { SYSTEM_ACCENT } from "../lib/accent";
 import { DOCKER_SVG, MANUAL_SVG, UNRAID_SVG, ZIP_SVG } from "../lib/appMarks";
 import { RAINBOW, getRainbow, hueVars, setRainbow, type RainbowState } from "../lib/appearance";
 import { copyText } from "../lib/clipboard";
 import { LABEL_MODES, getLabelMode, setLabelMode, type LabelMode } from "../lib/controls";
+import { TONE_STRENGTHS, getTone, getToneStrength, setTone, setToneStrength, type ToneStrength } from "../lib/look";
 import { applyStoredDisco, discoTap, getDisco, setDisco } from "../lib/disco";
 import { useT, type TranslationKey } from "../lib/i18n";
 import { MOTION_INTENSITIES, getMotionIntensity, setMotionIntensity, stormTap, type MotionIntensity } from "../lib/motion";
@@ -150,45 +142,13 @@ function Well<V extends string>({ label, options, value, onPick }: { label: stri
   );
 }
 
-/**
- * One colour in a row of swatches, which share the row's width up to 32px
- * each. A swatch with onEdit opens the colour picker; one with onChoose is
- * chosen with a press, and wears its glyph in the ink that reads on it.
- */
-function Swatch({
-  hex,
-  selected,
-  label,
-  glyph,
-  onEdit,
-  onChoose,
-}: {
-  hex: string;
-  selected: boolean;
-  label: string;
-  glyph?: ReactNode;
-  onEdit?: (hex: string) => void;
-  onChoose?: () => void;
-}) {
+/** One colour of the rainbow palette, which opens the colour picker. The row's
+ *  swatches share its width up to 32px each. */
+function Swatch({ hex, label, onEdit }: { hex: string; label: string; onEdit: (hex: string) => void }) {
   return (
-    // A ring in the ink, a gap in the card's colour, then the colour: the
-    // layers are inset by percentages so the ring keeps its share at any size.
-    <span className={`relative aspect-square max-w-8 flex-1 rounded-pill ${selected ? "bg-stone-text" : ""}`}>
-      <span className={`absolute inset-[6%] flex rounded-pill p-[7%] ${selected ? "bg-stone-surface" : ""}`}>
-        {onEdit ? (
-          <ColorPickerSwatch value={hex} onChange={onEdit} label={label} className="h-full w-full rounded-pill" />
-        ) : (
-          <button
-            type="button"
-            aria-label={label}
-            aria-pressed={glyph ? selected : undefined}
-            onClick={onChoose}
-            className="flex h-full w-full items-center justify-center rounded-pill glim-field-focus [&>svg]:h-[60%] [&>svg]:w-[60%]"
-            style={{ background: hex, color: contrastOn(hex) }}
-          >
-            {glyph}
-          </button>
-        )}
+    <span className="relative aspect-square max-w-8 flex-1 rounded-pill">
+      <span className="absolute inset-[6%] flex rounded-pill p-[7%]">
+        <ColorPickerSwatch value={hex} onChange={onEdit} label={label} className="h-full w-full rounded-pill" />
       </span>
     </span>
   );
@@ -245,11 +205,10 @@ export function SettingsPage({
   const [oled, setOledLocal] = useState(getOled);
   const dark = useSyncExternalStore(watchDarkShowing, darkShowing);
   const [shape, setShapeLocal] = useState<Shape>(getShape);
-  const [accent, setAccentLocal] = useState(getAccent);
-  const [systemChosen, setSystemChosen] = useState(systemAccentChosen);
+  const [accent, chooseAccentValue, rereadAccent] = useAccentChoice();
   const system = useSystemAccent();
-  const systemShown = systemChosen && system !== undefined;
-  const [presets, setPresetsLocal] = useState(getAccentPresets);
+  const [tone, setToneLocal] = useState(getTone);
+  const [toneStrength, setToneStrengthLocal] = useState(getToneStrength);
   const [rainbow, setRainbowLocal] = useState<RainbowState>(getRainbow);
   const [disco, setDiscoLocal] = useState(getDisco);
   const [motion, setMotionLocal] = useState<MotionIntensity>(getMotionIntensity);
@@ -269,14 +228,15 @@ export function SettingsPage({
     const reread = () => {
       setThemeLocal(getTheme());
       setShapeLocal(getShape());
-      setAccentLocal(getAccent());
-      setPresetsLocal(getAccentPresets());
+      rereadAccent();
+      setToneLocal(getTone());
+      setToneStrengthLocal(getToneStrength());
       setRainbowLocal(getRainbow());
       setLabelsLocal(getLabelMode("buttons"));
     };
     window.addEventListener(FOLLOWED_EVENT, reread);
     return () => window.removeEventListener(FOLLOWED_EVENT, reread);
-  }, []);
+  }, [rereadAccent]);
 
   /** A change made here makes the look this phone's own. */
   function takeOver() {
@@ -291,18 +251,14 @@ export function SettingsPage({
     takeOver();
   }
 
-  function chooseAccent(hex: string) {
-    setAccent(hex);
-    setAccentLocal(hex);
-    setSystemChosen(false);
-    takeOver();
+  // The phone's own colour stays on the phone: following a server leaves it chosen.
+  function chooseAccent(next: string) {
+    chooseAccentValue(next);
+    if (next !== SYSTEM_ACCENT) takeOver();
   }
 
   const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
   const current = languages.find((l) => l.code === lang) ?? languages[0];
-  // A slot is chosen when it holds the accent; the first match wins, so two
-  // slots mixed to one colour do not both light up.
-  const chosenSlot = systemShown ? -1 : presets.findIndex((hex) => hex.toLowerCase() === accent.toLowerCase());
 
   // What a report needs and nothing more: no address, no name, no phrase.
   const report = [
@@ -418,58 +374,47 @@ export function SettingsPage({
             }}
           />
 
-          {/* Label and swatches on one line. While the rainbow owns the
-              colours the swatches dim and stay pressable, since the accent
-              still paints everything without a position. */}
-          <div className="mb-0.5 mt-3 flex items-center gap-3">
+          {/* While the rainbow owns the colours the discs dim and stay
+              pressable, since the accent still paints everything without a
+              position. */}
+          <div className="mb-0.5 mt-3 flex flex-wrap items-center gap-3">
             <span className="flex shrink-0 items-center gap-1.5">
               <span className={`text-sm ${rainbow.on ? "text-stone-textMuted" : "text-stone-text"}`}>{t("settings.accentColor")}</span>
               {rainbow.on && <InfoBubble tip={t("settings.accentRainbowHint")} />}
             </span>
-            <span className={`flex flex-1 items-center justify-end gap-0.5 ${rainbow.on ? "opacity-40" : ""}`}>
-              {/* The phone's own colour, kept on the phone: following a
-                  server leaves it chosen. */}
-              {system !== undefined && (
-                <Swatch
-                  hex={system}
-                  selected={systemShown}
-                  label={t("settings.systemAccent")}
-                  glyph={<IconAccentSystem />}
-                  onChoose={() => {
-                    chooseSystemAccent();
-                    setSystemChosen(true);
-                  }}
-                />
-              )}
-              {presets.map((hex, i) => (
-                <Swatch
-                  key={i}
-                  hex={hex}
-                  selected={i === chosenSlot}
-                  label={`${t("settings.accentPreset")} ${i + 1}`}
-                  // One press chooses; a press on the one chosen opens its colour.
-                  onChoose={() => chooseAccent(hex)}
-                  onEdit={
-                    i === chosenSlot
-                      ? (v) => {
-                          const next = presets.slice();
-                          next[i] = v;
-                          setPresetsLocal(setAccentPresets(next));
-                          chooseAccent(v);
-                        }
-                      : undefined
-                  }
-                />
-              ))}
-              <SwatchReset
-                label={t("settings.accentReset")}
-                onClick={() => {
-                  setPresetsLocal(setAccentPresets(DEFAULT_ACCENT_PRESETS));
-                  chooseAccent(DEFAULT_ACCENT);
+            <div className={`ms-auto ${rainbow.on ? "opacity-40" : ""}`}>
+              <AccentChoice label={t("settings.accentColor")} text={words.accentChoice} value={accent} system={system} disabled={rainbow.on} onChange={chooseAccent} />
+            </div>
+          </div>
+          <div className="mt-3 flex flex-wrap items-center gap-3">
+            <span className="flex shrink-0 items-center gap-1.5">
+              <span className="text-sm text-stone-text">{words.tone.label}</span>
+              <InfoBubble tip={words.tone.hint} />
+            </span>
+            <div className="ms-auto">
+              <ToneChoice
+                label={words.tone.label}
+                text={words.toneChoice}
+                value={tone}
+                onChange={(next) => {
+                  setTone(next);
+                  setToneLocal(next);
+                  takeOver();
                 }}
               />
-            </span>
+            </div>
           </div>
+          <Axis>{words.tone.strength}</Axis>
+          <Well
+            label={words.tone.strength}
+            options={TONE_STRENGTHS.map((s) => ({ value: s, label: words.tone[s] }))}
+            value={toneStrength}
+            onPick={(next: ToneStrength) => {
+              setToneStrength(next);
+              setToneStrengthLocal(next);
+              takeOver();
+            }}
+          />
           <Row label={t("settings.rainbow")}>
             <Switch
               label={t("settings.rainbow")}
@@ -524,7 +469,6 @@ export function SettingsPage({
                   <Swatch
                     key={i}
                     hex={hex}
-                    selected={false}
                     label={`${t("settings.rainbowPalette")} ${i + 1}`}
                     onEdit={(v) => {
                       const next = rainbow.palette.slice();

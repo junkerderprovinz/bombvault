@@ -1,6 +1,7 @@
 // Reads the stone steps of a theme block in index.css and paints them as hex
 // for a given accent, the way the browser resolves
-// `oklch(from var(--accent) L min(calc(c * S), CAP) h)`.
+// `oklch(from var(--tone) L calc(min(calc(c * S), CAP) * var(--tone-strength)) h)`
+// with the ground tone following the accent at its default strength of 1.
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -12,7 +13,7 @@ export const DARK_BLOCK = ':root,\n[data-theme="dark"]';
 export const LIGHT_BLOCK = '[data-theme="light"]';
 export const OLED_BLOCK = '[data-theme="dark"][data-oled]';
 
-const STONE = /^oklch\(from var\(--accent\) ([\d.]+) min\(calc\(c \* ([\d.]+)\), ([\d.]+)\) h\)$/;
+const STONE = /^oklch\(from var\(--tone\) ([\d.]+) calc\(min\(calc\(c \* ([\d.]+)\), ([\d.]+)\) \* var\(--tone-strength\)\) h\)$/;
 
 /** The body of the first rule whose selector is exactly `selector`, without its
  *  comments and with the space after each property name evened out. */

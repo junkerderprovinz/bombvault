@@ -5,6 +5,7 @@ import {
   useRef,
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
+  type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
 import { triggerMoved } from "../lib/bubblePosition";
@@ -89,8 +90,11 @@ export function ColorPickerSwatch({
   value,
   onChange,
   label,
+  title = label,
+  pressed,
   disabled,
   className,
+  children,
 }: {
   /** The 6-digit hex the swatch shows and the popover opens with. */
   value: string;
@@ -100,9 +104,16 @@ export function ColorPickerSwatch({
   /** The swatch's accessible name and hover title, and the popover's label. */
   label: string;
   disabled?: boolean;
+  /** The hover title, where it says more than the name. */
+  title?: string;
+  /** Set where the swatch is a choice that can be in force, as a colour of
+   *  one's own beside presets is. */
+  pressed?: boolean;
   /** Size, shape and border of the swatch, so each call site can match its
    *  neighbours. */
   className?: string;
+  /** The swatch's own face. Without one it is filled with `value`. */
+  children?: ReactNode;
 }) {
   const { t } = useT();
   const [open, setOpen] = useState(false);
@@ -339,18 +350,21 @@ export function ColorPickerSwatch({
       <button
         ref={triggerRef}
         type="button"
-        title={label}
+        title={title}
         aria-label={label}
+        aria-pressed={pressed}
         aria-haspopup="dialog"
         aria-expanded={open}
         disabled={disabled}
         onClick={handleOpen}
-        style={{ backgroundColor: value }}
+        style={children ? undefined : { backgroundColor: value }}
         className={
           className ??
           "w-6 h-6 rounded-pill border-2 border-stone-border transition-transform hover:scale-110 disabled:cursor-not-allowed disabled:opacity-50"
         }
-      />
+      >
+        {children}
+      </button>
       {open &&
         createPortal(
           <div

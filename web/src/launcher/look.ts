@@ -6,6 +6,7 @@
 // app's screens have no rail, tabs or bottom bar.
 import { applyStoredAccent } from "../lib/accent";
 import { applyStoredRainbow } from "../lib/appearance";
+import { applyStoredTone } from "../lib/look";
 import { applyStoredLabelModes } from "../lib/controls";
 import { applyStoredDisco } from "../lib/disco";
 import { applyStoredShape } from "../lib/shape";
@@ -13,7 +14,7 @@ import { applyStoredTheme } from "../lib/theme";
 import { labelModeChanged } from "../lib/useLabelMode";
 
 /** The display preferences a followed server decides. */
-export const FOLLOWED_KEYS = ["bv-theme", "bv-accent", "bv-accent-presets", "bv-rainbow", "bv-shape", "bv-labels-buttons"] as const;
+export const FOLLOWED_KEYS = ["bv-theme", "bv-accent", "bv-tone", "bv-tone-strength", "bv-rainbow", "bv-shape", "bv-labels-buttons"] as const;
 
 /** Set while the look is this phone's own. */
 const LOCAL_KEY = "bv-app-look-local";
@@ -108,6 +109,7 @@ function write(prefs: Record<string, unknown>): void {
   if (!changed) return;
   applyStoredTheme();
   applyStoredAccent();
+  applyStoredTone();
   applyStoredRainbow({ animate: false });
   applyStoredShape();
   applyStoredLabelModes();
