@@ -18,7 +18,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { act, cleanup, renderHook } from "@testing-library/react";
-import { isPageVisible, useVisibilityGate } from "./useVisibilityGate";
+import { isPageVisible, usePageReturn, useVisibilityGate } from "./useVisibilityGate";
 
 // vitest's jsdom environment rewrites import.meta.url to the jsdom origin (a
 // non-file: URL), so the node-env resolution pattern (useMediaQuery.test.ts's
@@ -97,5 +97,23 @@ describe("useVisibilityGate", () => {
     // The hook's server snapshot must agree; useSyncExternalStore's third
     // slot is the windowless answer React would use off-client.
     expect(source).toMatch(/useSyncExternalStore\(\s*subscribeVisibility,\s*getVisibilitySnapshot,\s*\(\) => true,?\s*\)/);
+  });
+});
+
+describe("usePageReturn", () => {
+  it("calls back when the page shows again, not on mount and not when it hides", () => {
+    let returns = 0;
+    renderHook(() => usePageReturn(() => returns++));
+    expect(returns).toBe(0);
+
+    setPageVisibility("hidden");
+    expect(returns).toBe(0);
+
+    setPageVisibility("visible");
+    expect(returns).toBe(1);
+
+    setPageVisibility("hidden");
+    setPageVisibility("visible");
+    expect(returns).toBe(2);
   });
 });
