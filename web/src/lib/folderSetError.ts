@@ -10,6 +10,11 @@ const DESKTOP_KEYS: Record<string, TranslationKey> = {
   "location-network-share": "files.networkShareDesktop",
 };
 
+// The refusals every build words in the page's language.
+const KEYS: Record<string, TranslationKey> = {
+  "no-location": "apiError.noLocation",
+};
+
 /** folderSetError is what a refused folder set shows. The desktop app speaks
  *  of a folder on this computer, a server keeps its own words. A full path
  *  comes back with the path to enter instead, as a repository's does. */
@@ -20,7 +25,7 @@ export function folderSetError(t: (key: TranslationKey) => string, res: OkEnvelo
       .replace("{path}", () => isolateLtr(suggest))
       .replace("{browse}", () => t("folder.browseTitle"));
   }
-  const key = desktop && res.code ? DESKTOP_KEYS[res.code] : undefined;
+  const key = res.code ? (KEYS[res.code] ?? (desktop ? DESKTOP_KEYS[res.code] : undefined)) : undefined;
   if (key) return t(key).replace("{browse}", () => t("folder.browseTitle"));
   return res.error ?? t("settings.error");
 }

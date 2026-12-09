@@ -40,6 +40,13 @@ describe("folderSetError", () => {
     expect(folderSetError(german, res, false)).toContain(path);
   });
 
+  it("words a section without a storage location in the page's language", () => {
+    const res = { ok: false, error: "Folders has no storage location yet.", code: "no-location" };
+    const german = (key: TranslationKey) => de[key];
+    expect(folderSetError(german, res, true)).toBe(de["apiError.noLocation"]);
+    expect(folderSetError(german, res, false)).toBe(de["apiError.noLocation"]);
+  });
+
   it("keeps the server's own words on a server", () => {
     expect(folderSetError(t, { ok: false, error: server, code: "set-path-invalid" }, false)).toBe(server);
   });

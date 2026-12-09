@@ -87,7 +87,7 @@ func TestStartupGivesSwitchedOnSectionsWithoutALocationTheirFolder(t *testing.T)
 		t.Fatal(err)
 	}
 
-	filled, err := f.st.RepairSectionPaths()
+	filled, err := f.st.RepairSectionPaths(store.ServerSectionRoot)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -22,6 +22,12 @@ type Config struct {
 	DataDir        string
 	HostMountRoot  string
 	HostSourceRoot string
+	// SectionRoot is the folder, relative to HostMountRoot, that a section
+	// keeps its own repository in until somebody picks another place, and
+	// RestoreRoot the one a restore to a folder writes into. A server leaves
+	// both empty for the user/bombvault folders of a fresh install.
+	SectionRoot string
+	RestoreRoot string
 	// DataRootSegments (env DATA_ROOT_SEGMENTS) are the path segments that
 	// mark a bind mount's host source as container data, such as "appdata" or
 	// "config". A bind is kept when any of them is a whole segment of its

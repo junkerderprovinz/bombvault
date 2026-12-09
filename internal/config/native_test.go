@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/junkerderprovinz/bombvault/internal/config"
+	"github.com/junkerderprovinz/bombvault/internal/hostfs"
 )
 
 func nativePaths(t *testing.T, key string) config.NativePaths {
@@ -45,6 +46,23 @@ func TestLoadNativeRunsAnInstanceOfItsOwnOnTheDesktop(t *testing.T) {
 	}
 	if c.LibvirtHost != "" || c.FlashDir != "" {
 		t.Errorf("libvirt host %q, flash %q, want neither on a computer", c.LibvirtHost, c.FlashDir)
+	}
+}
+
+func TestLoadNativeNamesTheDesktopFoldersBelowTheRoot(t *testing.T) {
+	p := nativePaths(t, strings.Repeat("e", 64))
+	dir := t.TempDir()
+	p.BackupDir = filepath.Join(dir, "share", "bombvault-desktop")
+	p.RestoreDir = filepath.Join(dir, "home", "BombVault", "Restored")
+	c, err := config.LoadNative(p, config.KeyStore{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c.SectionRoot == "" || strings.HasPrefix(c.SectionRoot, "/") || hostfs.Native("/"+c.SectionRoot) != p.BackupDir {
+		t.Errorf("section root %q, want %s below /", c.SectionRoot, p.BackupDir)
+	}
+	if c.RestoreRoot == "" || strings.HasPrefix(c.RestoreRoot, "/") || hostfs.Native("/"+c.RestoreRoot) != p.RestoreDir {
+		t.Errorf("restore root %q, want %s below /", c.RestoreRoot, p.RestoreDir)
 	}
 }
 

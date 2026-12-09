@@ -164,7 +164,7 @@ func TestImportKeepsFieldsTheFileDoesNotSet(t *testing.T) {
 		EverythingPostHook: "post.sh",
 		ContainersSchedule: "daily 02:00",
 	}
-	out := mergeImportedSettings(existing, settingsView{ContainersSchedule: "weekly Sun 05:00"})
+	out := mergeImportedSettings(existing, settingsView{ContainersSchedule: "weekly Sun 05:00"}, store.ServerSectionRoot)
 
 	if out.ContainersSchedule != "weekly Sun 05:00" {
 		t.Fatalf("the imported field did not apply: %q", out.ContainersSchedule)

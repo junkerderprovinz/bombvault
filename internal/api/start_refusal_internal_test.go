@@ -77,3 +77,12 @@ func TestRelabellingAFreeDomainLeavesItFree(t *testing.T) {
 		t.Errorf("a free domain reads busy with %q", op)
 	}
 }
+
+// A folder set refused because its section has no storage location carries
+// the code the page words the refusal in its own language with.
+func TestAFailureForWantOfAStorageLocationIsCoded(t *testing.T) {
+	err := fmt.Errorf("create file set: %w", &noLocationErr{domain: "files"})
+	if got := failEnvelope(err)["code"]; got != codeNoLocation {
+		t.Errorf("code = %v, want %q", got, codeNoLocation)
+	}
+}

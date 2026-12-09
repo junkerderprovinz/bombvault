@@ -9,6 +9,8 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+
+	"github.com/junkerderprovinz/bombvault/internal/hostfs"
 )
 
 // NativePaths are where an instance installed on a computer keeps its files.
@@ -20,6 +22,11 @@ type NativePaths struct {
 	// HostMountRoot is the folder everything the instance backs up lies
 	// under.
 	HostMountRoot string
+	// BackupDir holds the repositories of the user's own folders until they
+	// pick another storage location, and RestoreDir is where a restore to a
+	// folder writes unless they pick another.
+	BackupDir  string
+	RestoreDir string
 }
 
 // KeyStore loads and saves the APP_KEY at a path. A nil Load or Save keeps
@@ -61,6 +68,8 @@ func LoadNative(p NativePaths, ks KeyStore) (Config, error) {
 		// the computer, so nothing is translated.
 		HostMountRoot:    p.HostMountRoot,
 		HostSourceRoot:   p.HostMountRoot,
+		SectionRoot:      belowRoot(p.HostMountRoot, p.BackupDir),
+		RestoreRoot:      belowRoot(p.HostMountRoot, p.RestoreDir),
 		DataRootSegments: defaultDataRootSegments,
 		PlatformOverride: "desktop",
 		// Only this computer reaches the interface, so there is no network
@@ -70,6 +79,19 @@ func LoadNative(p NativePaths, ks KeyStore) (Config, error) {
 		Mode:     ModeFull,
 		DBPath:   filepath.Join(p.DataDir, "bombvault.sqlite"),
 	}, nil
+}
+
+// belowRoot is the folder dir as a path relative to root, the form the
+// settings keep folders in, or "" when dir lies outside root.
+func belowRoot(root, dir string) string {
+	if dir == "" {
+		return ""
+	}
+	rel, ok := strings.CutPrefix(hostfs.Virtual(dir), strings.TrimSuffix(root, "/")+"/")
+	if !ok {
+		return ""
+	}
+	return rel
 }
 
 // nativeKey reads the APP_KEY at path, or makes one when there is none yet.

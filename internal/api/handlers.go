@@ -108,6 +108,9 @@ func failEnvelope(err error) map[string]any {
 	if errors.Is(err, errSetInsideRepo) {
 		return codedFailEnvelope(err, codeSetInsideRepo)
 	}
+	if errors.Is(err, ErrNoLocation) {
+		return codedFailEnvelope(err, codeNoLocation)
+	}
 	return map[string]any{"ok": false, "error": scrubError(err)}
 }
 
@@ -3394,7 +3397,7 @@ func (h *Handler) handlePutSettings(w http.ResponseWriter, r *http.Request) {
 		cur.ConfigPath = v.ConfigPath
 		cur.FilesPath = v.FilesPath
 		cur.ZFSPath = v.ZFSPath
-		cur.FillSectionPaths()
+		cur.FillSectionPaths(h.svc.sectionRoot())
 		cur.RestoreFolder = v.RestoreFolder
 		applyRestoreFolders(cur, v)
 		applyOffsiteSettings(cur, v)

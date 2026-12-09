@@ -91,7 +91,7 @@ func TestAnImportedRedactedPathNeverOverwritesAWorkingOne(t *testing.T) {
 		FilesPath:      "rest:https://[redacted]@host:8000/files",
 	}
 
-	out := mergeImportedSettings(existing, imported)
+	out := mergeImportedSettings(existing, imported, store.ServerSectionRoot)
 
 	for name, got := range map[string]string{
 		"ContainersPath": out.ContainersPath,

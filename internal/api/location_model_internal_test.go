@@ -374,7 +374,7 @@ func (w *locationWalk) restart() {
 	if err := store.Migrate(w.f.db); err != nil {
 		w.fail(err.Error())
 	}
-	if _, err := w.f.st.RepairSectionPaths(); err != nil {
+	if _, err := w.f.st.RepairSectionPaths(store.ServerSectionRoot); err != nil {
 		w.fail(err.Error())
 	}
 	fixed, err := w.f.svc.RepairLocationModel()

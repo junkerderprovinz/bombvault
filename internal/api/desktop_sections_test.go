@@ -18,11 +18,21 @@ import (
 	"github.com/junkerderprovinz/bombvault/internal/virshcli"
 )
 
+// The folders an instance installed on a computer keeps its backups in and
+// restores into, below its root.
+const (
+	desktopSectionRoot = "home/anna/.local/share/bombvault-desktop"
+	desktopRestoreRoot = "home/anna/BombVault/Restored"
+)
+
 // desktopRouter is the router of an instance installed on a computer.
 func desktopRouter(t *testing.T, p platform.Platform) (http.Handler, *store.Repo, *api.Service) {
 	t.Helper()
 	dir := t.TempDir()
-	cfg := config.Config{AppKey: strings.Repeat("a", 64), DataDir: dir, HostMountRoot: dir, HostSourceRoot: dir}
+	cfg := config.Config{
+		AppKey: strings.Repeat("a", 64), DataDir: dir, HostMountRoot: dir, HostSourceRoot: dir,
+		SectionRoot: desktopSectionRoot, RestoreRoot: desktopRestoreRoot,
+	}
 	st := newMemStore(t)
 	svc := api.NewService(cfg, st, dockercli.Absent{}, virshcli.Absent{}, &restic.Restic{})
 	svc.SetPlatform(p)
@@ -115,14 +125,23 @@ func TestADesktopKeepsItsSectionsWhatever(t *testing.T) {
 		t.Fatalf("after the start: files %v, containers %v, vms %v, flash %v, config %v, zfs %v",
 			s.FilesEnabled, s.ContainersEnabled, s.VMsEnabled, s.FlashEnabled, s.ConfigEnabled, s.ZFSEnabled)
 	}
-	if s.FilesPath != "" {
-		t.Errorf("files path = %q, want none until a location is chosen", s.FilesPath)
+	if want := desktopSectionRoot + "/files"; s.FilesPath != want {
+		t.Errorf("files path = %q, want %q", s.FilesPath, want)
+	}
+	for domain, p := range map[string]string{"containers": s.ContainersPath, "vms": s.VMsPath, "flash": s.FlashPath, "config": s.ConfigPath, "zfs": s.ZFSPath} {
+		if p != "" {
+			t.Errorf("%s path = %q, want none on a computer", domain, p)
+		}
+	}
+	if s.RestoreFolder != desktopRestoreRoot {
+		t.Errorf("restore folder = %q, want %q", s.RestoreFolder, desktopRestoreRoot)
 	}
 
 	_, got := doJSON(t, h, http.MethodGet, "/api/settings", "")
 	view := got["settings"].(map[string]any)
 	view["containersEnabled"] = true
 	view["filesEnabled"] = false
+	view["filesPath"] = ""
 	if w, m := doJSON(t, h, http.MethodPut, "/api/settings", jsonOf(t, view)); m["ok"] != true {
 		t.Fatalf("save = %d %s", w.Code, w.Body)
 	}
@@ -132,6 +151,32 @@ func TestADesktopKeepsItsSectionsWhatever(t *testing.T) {
 	}
 	if !s.FilesEnabled || s.ContainersEnabled {
 		t.Errorf("after a save: files %v, containers %v, want folders alone", s.FilesEnabled, s.ContainersEnabled)
+	}
+	if want := desktopSectionRoot + "/files"; s.FilesPath != want {
+		t.Errorf("after a save without a folder: files path = %q, want %q", s.FilesPath, want)
+	}
+}
+
+func TestADesktopOffersItsOwnFolderForFoldersAlone(t *testing.T) {
+	h, _, svc := desktopRouter(t, platform.Desktop{})
+	if err := svc.FitSections(); err != nil {
+		t.Fatal(err)
+	}
+	_, m := doJSON(t, h, http.MethodGet, "/api/storage/locations", "")
+	locations, _ := m["locations"].([]any)
+	if len(locations) != 1 {
+		t.Fatalf("locations = %v, want the computer's own folder alone", m["locations"])
+	}
+	loc := locations[0].(map[string]any)
+	if loc["where"] != desktopSectionRoot {
+		t.Errorf("where = %v, want %s", loc["where"], desktopSectionRoot)
+	}
+	var domains []string
+	for _, sec := range loc["sections"].([]any) {
+		domains = append(domains, sec.(map[string]any)["domain"].(string))
+	}
+	if !slices.Equal(domains, []string{"files"}) {
+		t.Errorf("sections = %v, want [files]", domains)
 	}
 }
 

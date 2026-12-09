@@ -1,6 +1,7 @@
 package api
 
 import (
+	"cmp"
 	"net/http"
 	"slices"
 	"strings"
@@ -45,21 +46,47 @@ func (s *Service) fitSections(cur *store.Settings) {
 }
 
 // FitSections brings the stored settings in line with the sections this
-// instance backs up. On a desktop it also drops the folder a server would
-// give the folder section, which would lie below the root of the computer:
-// the section waits for a storage location somebody chooses.
+// instance backs up. On a desktop it also moves the sections off the folders a
+// server would give them, which would lie below the root of the computer.
 func (s *Service) FitSections() error {
 	if s.platformFn().Kind() != platform.KindDesktop {
 		return nil
 	}
 	_, err := s.store.MutateSettings(func(cur *store.Settings) error {
 		s.fitSections(cur)
-		if cur.FilesPath == store.DefaultSectionPath("files") {
-			cur.FilesPath = ""
-		}
+		s.fitSectionPaths(cur)
 		return nil
 	})
 	return err
+}
+
+// fitSectionPaths gives the sections a desktop backs up its own folder in
+// place of a server's, and drops the server folder of every other section,
+// which would otherwise show up as a storage location. A restore that would go
+// to the server's folder goes to the desktop's.
+func (s *Service) fitSectionPaths(cur *store.Settings) {
+	for domain, p := range map[string]*string{
+		"containers": &cur.ContainersPath,
+		"vms":        &cur.VMsPath,
+		"flash":      &cur.FlashPath,
+		"config":     &cur.ConfigPath,
+		"files":      &cur.FilesPath,
+		zfsDomain:    &cur.ZFSPath,
+	} {
+		if *p == store.DefaultSectionPath(domain) {
+			*p = ""
+		}
+	}
+	cur.FillSectionPaths(s.sectionRoot())
+	if s.cfg.RestoreRoot != "" && cur.RestoreFolder == store.ServerRestoreFolder {
+		cur.RestoreFolder = s.cfg.RestoreRoot
+	}
+}
+
+// sectionRoot is the folder the sections keep their own repositories in
+// unless somebody picked another place.
+func (s *Service) sectionRoot() string {
+	return cmp.Or(s.cfg.SectionRoot, store.ServerSectionRoot)
 }
 
 // serverOnlyRoutes are the path prefixes of what only a server does: its

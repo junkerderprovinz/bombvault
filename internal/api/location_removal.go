@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"log"
 	"net/http"
-	"path"
 	"slices"
 	"strings"
 
@@ -243,7 +242,7 @@ func (s *Service) sectionFolderRemoval(settings store.Settings, key string) (loc
 			return out, nil
 		}
 	}
-	if fresh := path.Dir(store.DefaultSectionPath("containers")); repoLocationKey(fresh) != key {
+	if fresh := s.sectionRoot(); repoLocationKey(fresh) != key {
 		out.Suggest = fresh
 	}
 	return out, nil

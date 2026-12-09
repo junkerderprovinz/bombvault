@@ -1051,7 +1051,7 @@ func (h *Handler) applyImport(ctx context.Context, exp settingsExport) (err erro
 
 	var anomalyChanged bool
 	if _, err := h.store.MutateSettings(func(cur *store.Settings) error {
-		merged := mergeImportedSettings(*cur, exp.Settings)
+		merged := mergeImportedSettings(*cur, exp.Settings, h.svc.sectionRoot())
 		if exp.predatesZFS {
 			keepZFSSettings(&merged, *cur)
 		}
@@ -1549,7 +1549,7 @@ func keepZFSSettings(out *store.Settings, existing store.Settings) {
 // get the treatment the credential fields get: kept from the instance being
 // imported into, never installed by the file. applyImport logs when a file
 // carried them so the operator is not left guessing why a hook did not travel.
-func mergeImportedSettings(existing store.Settings, v settingsView) store.Settings {
+func mergeImportedSettings(existing store.Settings, v settingsView, root string) store.Settings {
 	out := existing
 
 	// Kept from the target instance, and kept by CONSTRUCTION rather than by a
@@ -1580,7 +1580,7 @@ func mergeImportedSettings(existing store.Settings, v settingsView) store.Settin
 	out.ConfigPath = importedLocation(existing.ConfigPath, v.ConfigPath)
 	out.FilesPath = importedLocation(existing.FilesPath, v.FilesPath)
 	out.ZFSPath = importedLocation(existing.ZFSPath, v.ZFSPath)
-	out.FillSectionPaths()
+	out.FillSectionPaths(root)
 	out.RestoreFolder = v.RestoreFolder
 	applyRestoreFolders(&out, v)
 	// Off-site locations, via importedLocation: a location the plain export

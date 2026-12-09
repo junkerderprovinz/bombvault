@@ -60,7 +60,7 @@ func OpenStore(cfg config.Config) (*store.Repo, error) {
 	if err := st.RecordWriter(api.Version); err != nil {
 		log.Printf("main: recording the version that opened the database: %v", err)
 	}
-	if filled, err := st.RepairSectionPaths(); err != nil {
+	if filled, err := st.RepairSectionPaths(cmp.Or(cfg.SectionRoot, store.ServerSectionRoot)); err != nil {
 		log.Printf("main: giving switched-on sections their default folder: %v", err)
 	} else if len(filled) > 0 {
 		log.Printf("main: %s had no storage location and now write to their default folder", strings.Join(filled, ", "))
