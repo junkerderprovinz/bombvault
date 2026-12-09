@@ -4628,8 +4628,9 @@ func (s *Service) statsTimeout(domain, source string) time.Duration {
 // sampleInBackground takes one guarded sample under its own bound, for callers
 // that do not wait for it. A sample that runs out of time says nothing about
 // the backups and nothing reads a missing sample as a fault, so it is logged as
-// what happens next. One that BombVault stopping ends is not logged at all.
-// Any other error is a failure.
+// what happens next. One that BombVault stopping ends is not logged at all, nor
+// one of a section without a storage location, which the pages show. Any other
+// error is a failure.
 func (s *Service) sampleInBackground(ctx context.Context, domain, source string) {
 	limit := s.statsTimeout(domain, source)
 	cctx, cancel := context.WithTimeout(ctx, limit)
@@ -4638,6 +4639,7 @@ func (s *Service) sampleInBackground(ctx context.Context, domain, source string)
 	switch {
 	case err == nil:
 	case ctx.Err() != nil:
+	case errors.Is(err, ErrNoLocation):
 	case errors.Is(err, context.DeadlineExceeded):
 		log.Printf("api: stats: %s/%s: measuring the repository size took longer than %d minutes and was stopped; the next backup or off-site copy measures it again. Backups are not affected.", domain, source, int(limit.Minutes())) //nolint:gosec // G706: domain/source are fixed-whitelist values
 	default:
@@ -4777,6 +4779,9 @@ const (
 // needs, and the repository statistics are written only after a good one.
 func (s *Service) sampleVolumesFor(ctx context.Context, domain string) {
 	_, repos, _, err := s.domainReposForOp(domain, "local")
+	if errors.Is(err, ErrNoLocation) {
+		return
+	}
 	if err != nil {
 		log.Printf("api: capacity: %s: the repositories could not be resolved: %v", domain, err) //nolint:gosec // G706: domain is a fixed literal
 		return
