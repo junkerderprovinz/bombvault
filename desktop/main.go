@@ -60,7 +60,13 @@ func main() {
 			DisableQuitOnLastWindowClosed: true,
 			WebviewUserDataPath:           filepath.Join(paths.DataDir, "webview"),
 		},
-		Linux: application.LinuxOptions{DisableQuitOnLastWindowClosed: true},
+		Linux: application.LinuxOptions{
+			DisableQuitOnLastWindowClosed: true,
+			// GTK names the window class after the program, and a frameless
+			// window takes its title from it too. The desktop entry expects
+			// StartupWMClass=BombVault.
+			ProgramName: "BombVault",
+		},
 		SingleInstance: &application.SingleInstanceOptions{
 			UniqueID:               uniqueID,
 			OnSecondInstanceLaunch: func(application.SecondInstanceData) { t.showMain() },
