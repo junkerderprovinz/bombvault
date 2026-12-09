@@ -2532,9 +2532,13 @@ a.glim-version-number {
   text-decoration: none;
 }
 a.glim-version-license:focus-visible { color: var(--accent-text); }
+/* A short name such as MIT is narrower than a finger's 24px, so the link
+   keeps that width and centres the name in it. */
 a.glim-version-license {
+  min-inline-size: 1.5rem;
   padding-block: 2px;
   margin-block: -2px;
+  text-align: center;
 }
 @media (hover: hover) {
   a.glim-version-license:hover { color: var(--accent-text); }
