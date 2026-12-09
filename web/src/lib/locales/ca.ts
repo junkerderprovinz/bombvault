@@ -3522,6 +3522,8 @@ const ca: Partial<Translations> = {
   "settings.reconcileUnraidStatus": "Actualitza l'estat d'actualitzacions d'Unraid després d'actualitzar un contenidor",
   "settings.reconcileUnraidStatusHint": "Neteja el bàner d'actualització d'Unraid després que BombVault actualitzi un contenidor al pas d'actualització posterior a la còpia.",
   "files.nameLocked": "El nom ja no es pot canviar un cop el conjunt té còpies, perquè estan arxivades amb aquest nom. Crea un conjunt nou per a un nom nou.",
+  "files.nameInvalid": "El nom d'un conjunt només pot tenir lletres, xifres, punts, guions baixos i guions, i ha de començar amb una lletra o una xifra.",
+  "files.nameInvalidTry": "El nom d'un conjunt només pot tenir lletres, xifres, punts, guions baixos i guions, i ha de començar amb una lletra o una xifra. Prova {name}.",
   "repos.title": "Repositoris",
   "repos.intro": "Llocs on es poden escriure les còpies. Crea un repositori aquí i després tria'l en un contenidor, una màquina virtual o un conjunt de carpetes concret en lloc del repositori de la secció.",
   "repos.name": "Nom",

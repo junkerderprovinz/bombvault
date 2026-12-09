@@ -47,6 +47,14 @@ describe("folderSetError", () => {
     expect(folderSetError(german, res, false)).toBe(de["apiError.noLocation"]);
   });
 
+  it("says which names a set takes and offers one made from the name typed", () => {
+    const res = { ok: false, error: "invalid file set name", code: "set-name-invalid" };
+    const german = (key: TranslationKey) => de[key];
+    expect(folderSetError(german, res, true, "Quelle Daten")).toBe(de["files.nameInvalidTry"].replace("{name}", isolateLtr("Quelle-Daten")));
+    expect(folderSetError(t, res, false, "Übersicht")).toBe(en["files.nameInvalidTry"].replace("{name}", isolateLtr("Uebersicht")));
+    expect(folderSetError(t, res, false, "§§")).toBe(en["files.nameInvalid"]);
+  });
+
   it("keeps the server's own words on a server", () => {
     expect(folderSetError(t, { ok: false, error: server, code: "set-path-invalid" }, false)).toBe(server);
   });

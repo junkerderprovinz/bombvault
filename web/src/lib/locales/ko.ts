@@ -3502,6 +3502,8 @@ const ko: Partial<Translations> = {
   "folder.createFailed": "폴더를 만들 수 없습니다",
   "vmBackupOrder.empty": "정렬할 예약된 VM이 아직 없습니다",
   "files.nameLocked": "세트에 백업이 생긴 뒤에는 이름을 바꿀 수 없습니다. 백업이 이 이름으로 저장되어 있기 때문입니다. 새 이름을 쓰려면 새 세트를 만드세요.",
+  "files.nameInvalid": "세트 이름에는 영문자, 숫자, 마침표, 밑줄, 하이픈만 쓸 수 있고 영문자나 숫자로 시작해야 합니다.",
+  "files.nameInvalidTry": "세트 이름에는 영문자, 숫자, 마침표, 밑줄, 하이픈만 쓸 수 있고 영문자나 숫자로 시작해야 합니다. {name}은(는) 어떨까요?",
   "repos.title": "저장소",
   "repos.intro": "백업을 기록할 수 있는 위치입니다. 여기서 하나 만든 다음 섹션 저장소 대신 개별 컨테이너, 가상 머신, 폴더 세트에서 선택하세요.",
   "repos.name": "이름",

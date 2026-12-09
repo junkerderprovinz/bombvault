@@ -3522,6 +3522,8 @@ const eu: Partial<Translations> = {
   "settings.reconcileUnraidStatus": "Freskatu Unraid-en eguneraketa-egoera edukiontzi bat eguneratu ondoren",
   "settings.reconcileUnraidStatusHint": "Garbitu Unraid-en eguneraketa-bandera BombVaultek babeskopiaren ondorengo eguneraketa-urratsean edukiontzi bat eguneratu ondoren.",
   "files.nameLocked": "Izena ezin da aldatu multzoak babeskopiak dituenean, izen horren pean gordeta daudelako. Sortu multzo berri bat izen berri baterako.",
+  "files.nameInvalid": "Multzo baten izenak letrak, zenbakiak, puntuak, azpimarrak eta marratxoak soilik izan ditzake, eta letra edo zenbaki batekin hasi behar du.",
+  "files.nameInvalidTry": "Multzo baten izenak letrak, zenbakiak, puntuak, azpimarrak eta marratxoak soilik izan ditzake, eta letra edo zenbaki batekin hasi behar du. Probatu {name}.",
   "repos.title": "Biltegiak",
   "repos.intro": "Babeskopiak idatz daitezkeen lekuak. Sortu bat hemen eta gero hautatu edukiontzi, makina birtual edo karpeta-multzo jakin batean, atalaren biltegia erabili beharrean.",
   "repos.name": "Izena",

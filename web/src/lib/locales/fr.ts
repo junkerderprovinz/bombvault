@@ -3511,6 +3511,8 @@ const fr: Partial<Translations> = {
   "folder.createFailed": "Impossible de créer le dossier",
   "vmBackupOrder.empty": "Aucune VM planifiée à ordonner pour l'instant",
   "files.nameLocked": "Le nom ne peut plus être modifié une fois que le jeu a des sauvegardes, car elles sont classées sous ce nom. Créez un nouveau jeu pour un nouveau nom.",
+  "files.nameInvalid": "Le nom d'un jeu ne peut contenir que des lettres, des chiffres, des points, des traits de soulignement et des tirets, et doit commencer par une lettre ou un chiffre.",
+  "files.nameInvalidTry": "Le nom d'un jeu ne peut contenir que des lettres, des chiffres, des points, des traits de soulignement et des tirets, et doit commencer par une lettre ou un chiffre. Essayez {name}.",
   "repos.title": "Dépôts",
   "repos.intro": "Emplacements où les sauvegardes peuvent être écrites. Créez-en un ici, puis choisissez-le sur un conteneur, une machine virtuelle ou un ensemble de dossiers précis au lieu du dépôt de la section.",
   "repos.name": "Nom",

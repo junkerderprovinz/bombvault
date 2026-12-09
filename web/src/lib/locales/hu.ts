@@ -3512,6 +3512,8 @@ const hu: Partial<Translations> = {
   "folder.createFailed": "A mappát nem sikerült létrehozni",
   "vmBackupOrder.empty": "Még nincs ütemezett VM a rendezéshez",
   "files.nameLocked": "A név már nem módosítható, ha a készletnek vannak biztonsági mentései, mert azok ezen a néven vannak tárolva. Új névhez hozz létre új készletet.",
+  "files.nameInvalid": "A készlet neve csak betűket, számjegyeket, pontokat, aláhúzásjeleket és kötőjeleket tartalmazhat, és betűvel vagy számjeggyel kell kezdődnie.",
+  "files.nameInvalidTry": "A készlet neve csak betűket, számjegyeket, pontokat, aláhúzásjeleket és kötőjeleket tartalmazhat, és betűvel vagy számjeggyel kell kezdődnie. Próbálja ezt: {name}.",
   "repos.title": "Tárolók",
   "repos.intro": "Helyek, ahová a biztonsági mentések írhatók. Hozz létre itt egyet, majd válaszd ki egy adott konténernél, virtuális gépnél vagy mappakészletnél a szakasz saját tárolója helyett.",
   "repos.name": "Név",

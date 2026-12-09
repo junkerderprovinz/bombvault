@@ -3506,6 +3506,8 @@ const sl: Partial<Translations> = {
   "settings.reconcileUnraidStatus": "Po posodobitvi vsebnika osveži Unraidovo stanje posodobitev",
   "settings.reconcileUnraidStatusHint": "Po tem, ko BombVault v koraku posodobitve po varnostni kopiji posodobi vsebnik, počisti Unraidov pasico posodobitve.",
   "files.nameLocked": "Imena ni več mogoče spremeniti, ko ima nabor varnostne kopije, ker so shranjene pod njim. Za novo ime ustvari nov nabor.",
+  "files.nameInvalid": "Ime nabora lahko vsebuje samo črke, števke, pike, podčrtaje in vezaje ter se mora začeti s črko ali števko.",
+  "files.nameInvalidTry": "Ime nabora lahko vsebuje samo črke, števke, pike, podčrtaje in vezaje ter se mora začeti s črko ali števko. Poskusite {name}.",
   "repos.title": "Repozitoriji",
   "repos.intro": "Mesta, kamor je mogoče zapisovati varnostne kopije. Enega ustvari tukaj in ga nato izberi pri posameznem vsebniku, navideznem stroju ali naboru map namesto repozitorija razdelka.",
   "repos.name": "Ime",

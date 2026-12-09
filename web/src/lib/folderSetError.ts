@@ -1,6 +1,7 @@
 import type { OkEnvelope } from "./api";
 import type { TranslationKey } from "./i18n";
 import { isolateLtr } from "./ltrFragments";
+import { setNameFor } from "./setName";
 
 const DESKTOP_KEYS: Record<string, TranslationKey> = {
   "set-path-invalid": "files.pathInvalidDesktop",
@@ -17,8 +18,18 @@ const KEYS: Record<string, TranslationKey> = {
 
 /** folderSetError is what a refused folder set shows. The desktop app speaks
  *  of a folder on this computer, a server keeps its own words. A full path
- *  comes back with the path to enter instead, as a repository's does. */
-export function folderSetError(t: (key: TranslationKey) => string, res: OkEnvelope & { suggest?: string }, desktop: boolean): string {
+ *  comes back with the path to enter instead, as a repository's does, and a
+ *  name a set cannot carry with one made from `name`. */
+export function folderSetError(
+  t: (key: TranslationKey) => string,
+  res: OkEnvelope & { suggest?: string },
+  desktop: boolean,
+  name = ""
+): string {
+  if (res.code === "set-name-invalid") {
+    const fit = setNameFor(name);
+    return fit ? t("files.nameInvalidTry").replace("{name}", () => isolateLtr(fit)) : t("files.nameInvalid");
+  }
   const suggest = res.suggest;
   if (res.code === "set-path-invalid" && suggest) {
     return t(desktop ? "files.pathAbsoluteToDesktop" : "files.pathAbsoluteTo")

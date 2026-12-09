@@ -3522,6 +3522,8 @@ const id: Partial<Translations> = {
   "settings.reconcileUnraidStatus": "Segarkan status pembaruan Unraid setelah memperbarui container",
   "settings.reconcileUnraidStatusHint": "Hapus banner pembaruan Unraid setelah BombVault memperbarui container di langkah pembaruan setelah pencadangan.",
   "files.nameLocked": "Nama tidak dapat diubah setelah set memiliki cadangan, karena cadangan disimpan dengan nama tersebut. Buat set baru untuk nama baru.",
+  "files.nameInvalid": "Nama set hanya boleh berisi huruf, angka, titik, garis bawah, dan tanda hubung, serta harus diawali huruf atau angka.",
+  "files.nameInvalidTry": "Nama set hanya boleh berisi huruf, angka, titik, garis bawah, dan tanda hubung, serta harus diawali huruf atau angka. Coba {name}.",
   "repos.title": "Repositori",
   "repos.intro": "Tempat cadangan dapat ditulis. Buat satu di sini, lalu pilih pada kontainer, mesin virtual, atau kumpulan folder tertentu alih-alih repositori bagiannya.",
   "repos.name": "Nama",

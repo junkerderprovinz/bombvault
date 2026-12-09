@@ -3522,6 +3522,8 @@ const ms: Partial<Translations> = {
   "settings.reconcileUnraidStatus": "Segarkan status kemas kini Unraid selepas mengemas kini bekas",
   "settings.reconcileUnraidStatusHint": "Kosongkan sepanduk kemas kini Unraid selepas BombVault mengemas kini bekas dalam langkah kemas kini selepas-sandaran.",
   "files.nameLocked": "Nama tidak boleh diubah setelah set mempunyai sandaran, kerana sandaran itu difailkan di bawahnya. Cipta set baharu untuk nama baharu.",
+  "files.nameInvalid": "Nama set hanya boleh mengandungi huruf, digit, titik, garis bawah dan tanda sempang, dan mesti bermula dengan huruf atau digit.",
+  "files.nameInvalidTry": "Nama set hanya boleh mengandungi huruf, digit, titik, garis bawah dan tanda sempang, dan mesti bermula dengan huruf atau digit. Cuba {name}.",
   "repos.title": "Repositori",
   "repos.intro": "Tempat sandaran boleh ditulis. Buat satu di sini, kemudian pilih ia pada bekas, mesin maya atau set folder tertentu dan bukan repositori bahagiannya.",
   "repos.name": "Nama",

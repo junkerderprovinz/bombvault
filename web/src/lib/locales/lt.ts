@@ -3522,6 +3522,8 @@ const lt: Partial<Translations> = {
   "settings.reconcileUnraidStatus": "Atnaujinti Unraid atnaujinimo būseną po konteinerio atnaujinimo",
   "settings.reconcileUnraidStatusHint": "Išvalo Unraid atnaujinimo juostą po to, kai BombVault atnaujina konteinerį po-atsarginės-kopijos atnaujinimo žingsnyje.",
   "files.nameLocked": "Pavadinimo nebegalima pakeisti, kai rinkinys jau turi kopijų, nes jos saugomos šiuo pavadinimu. Naujam pavadinimui sukurk naują rinkinį.",
+  "files.nameInvalid": "Rinkinio pavadinime gali būti tik raidės, skaitmenys, taškai, pabraukimo brūkšniai ir brūkšneliai, ir jis turi prasidėti raide arba skaitmeniu.",
+  "files.nameInvalidTry": "Rinkinio pavadinime gali būti tik raidės, skaitmenys, taškai, pabraukimo brūkšniai ir brūkšneliai, ir jis turi prasidėti raide arba skaitmeniu. Pabandykite {name}.",
   "repos.title": "Saugyklos",
   "repos.intro": "Vietos, į kurias galima rašyti atsargines kopijas. Sukurk čia vieną, o paskui pasirink ją prie konkretaus konteinerio, virtualiosios mašinos ar aplankų rinkinio vietoj srities saugyklos.",
   "repos.name": "Pavadinimas",

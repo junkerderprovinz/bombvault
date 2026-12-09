@@ -3511,6 +3511,8 @@ const da: Partial<Translations> = {
   "folder.createFailed": "Kunne ikke oprette mappen",
   "vmBackupOrder.empty": "Ingen planlagte VM'er at sortere endnu",
   "files.nameLocked": "Navnet kan ikke ændres, når sættet har sikkerhedskopier, fordi de er arkiveret under det. Opret et nyt sæt til et nyt navn.",
+  "files.nameInvalid": "Et sæts navn må kun indeholde bogstaver, cifre, punktummer, understregninger og bindestreger og skal starte med et bogstav eller et ciffer.",
+  "files.nameInvalidTry": "Et sæts navn må kun indeholde bogstaver, cifre, punktummer, understregninger og bindestreger og skal starte med et bogstav eller et ciffer. Prøv {name}.",
   "repos.title": "Depoter",
   "repos.intro": "Steder, sikkerhedskopier kan skrives til. Opret et her, og vælg det så på en enkelt container, virtuel maskine eller mappesamling i stedet for områdets eget depot.",
   "repos.name": "Navn",

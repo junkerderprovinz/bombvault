@@ -3522,6 +3522,8 @@ const gl: Partial<Translations> = {
   "settings.reconcileUnraidStatus": "Actualizar o estado de actualización de Unraid despois de actualizar un contedor",
   "settings.reconcileUnraidStatusHint": "Limpa o báner de actualización de Unraid despois de que BombVault actualice un contedor no paso de actualización posterior á copia.",
   "files.nameLocked": "O nome xa non se pode cambiar cando o conxunto ten copias, porque están arquivadas con ese nome. Crea un conxunto novo para un nome novo.",
+  "files.nameInvalid": "O nome dun conxunto só pode ter letras, díxitos, puntos, guións baixos e guións, e ten que comezar por unha letra ou un díxito.",
+  "files.nameInvalidTry": "O nome dun conxunto só pode ter letras, díxitos, puntos, guións baixos e guións, e ten que comezar por unha letra ou un díxito. Proba con {name}.",
   "repos.title": "Repositorios",
   "repos.intro": "Lugares onde se poden escribir as copias. Crea un aquí e despois escólleo nun contedor, unha máquina virtual ou un conxunto de cartafoles concreto en vez do repositorio da sección.",
   "repos.name": "Nome",

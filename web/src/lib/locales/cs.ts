@@ -3509,6 +3509,8 @@ const cs: Partial<Translations> = {
   "folder.createFailed": "Složku se nepodařilo vytvořit",
   "vmBackupOrder.empty": "Zatím žádné plánované VM k seřazení",
   "files.nameLocked": "Jakmile má sada zálohy, název nelze změnit, protože jsou pod ním uložené. Pro nový název vytvoř novou sadu.",
+  "files.nameInvalid": "Název sady smí obsahovat jen písmena, číslice, tečky, podtržítka a pomlčky a musí začínat písmenem nebo číslicí.",
+  "files.nameInvalidTry": "Název sady smí obsahovat jen písmena, číslice, tečky, podtržítka a pomlčky a musí začínat písmenem nebo číslicí. Zkuste {name}.",
   "repos.title": "Repozitáře",
   "repos.intro": "Místa, kam lze zapisovat zálohy. Jeden si tu založ a pak ho zvol u konkrétního kontejneru, virtuálního stroje nebo složkové sady místo repozitáře sekce.",
   "repos.name": "Název",

@@ -3522,6 +3522,8 @@ const hr: Partial<Translations> = {
   "settings.reconcileUnraidStatus": "Osvježi status ažuriranja Unraida nakon ažuriranja kontejnera",
   "settings.reconcileUnraidStatusHint": "Uklanja Unraidov transparent ažuriranja nakon što BombVault ažurira kontejner u koraku ažuriranja nakon sigurnosne kopije.",
   "files.nameLocked": "Naziv se više ne može promijeniti kada skup ima kopije, jer su spremljene pod njim. Za novi naziv napravite novi skup.",
+  "files.nameInvalid": "Naziv skupa smije sadržavati samo slova, znamenke, točke, podvlake i crtice i mora počinjati slovom ili znamenkom.",
+  "files.nameInvalidTry": "Naziv skupa smije sadržavati samo slova, znamenke, točke, podvlake i crtice i mora počinjati slovom ili znamenkom. Pokušajte {name}.",
   "repos.title": "Repozitoriji",
   "repos.intro": "Mjesta na koja se sigurnosne kopije mogu zapisivati. Napravite jedno ovdje pa ga odaberite na pojedinom kontejneru, virtualnom stroju ili skupu mapa umjesto repozitorija odjeljka.",
   "repos.name": "Naziv",

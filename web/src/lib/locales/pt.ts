@@ -3511,6 +3511,8 @@ const pt: Partial<Translations> = {
   "folder.createFailed": "Não foi possível criar a pasta",
   "vmBackupOrder.empty": "Ainda não há VMs agendadas para ordenar",
   "files.nameLocked": "O nome já não pode ser alterado depois de o conjunto ter backups, porque estão arquivados com esse nome. Cria um conjunto novo para um nome novo.",
+  "files.nameInvalid": "O nome de um conjunto só pode ter letras, dígitos, pontos, sublinhados e hífenes, e tem de começar por uma letra ou um dígito.",
+  "files.nameInvalidTry": "O nome de um conjunto só pode ter letras, dígitos, pontos, sublinhados e hífenes, e tem de começar por uma letra ou um dígito. Experimente {name}.",
   "repos.title": "Repositórios",
   "repos.intro": "Locais onde os backups podem ser escritos. Cria um aqui e depois escolhe-o num contentor, máquina virtual ou conjunto de pastas específico em vez do repositório da secção.",
   "repos.name": "Nome",

@@ -2687,6 +2687,8 @@ export const en = {
   "files.maxFileSizeHint": "Files above this size, such as large videos, stay out of the backup, so you don't need an exclude pattern for each file type. Leave it empty to back up files of any size.",
   "files.maxFileSizeSet": "Skips files over {size}",
   "files.nameLocked": "The name cannot change once the set has backups, because they are filed under it. Create a new set for a new name.",
+  "files.nameInvalid": "A set name can only use letters, digits, dots, underscores and hyphens, and has to start with a letter or digit.",
+  "files.nameInvalidTry": "A set name can only use letters, digits, dots, underscores and hyphens, and has to start with a letter or digit. Try {name}.",
   // Named repositories
   "repos.title": "Repositories",
   "repos.intro": "Places backups can be written to. Set one up here, then pick it on an individual container, VM or folder set instead of using that domain's own repository.",
@@ -8708,6 +8710,8 @@ export const de: Translations = {
   "files.maxFileSizeHint": "Die Sicherung lässt Dateien über dieser Größe aus, etwa große Videos. So brauchst du kein Ausschlussmuster für jeden Dateityp. Bleibt das Feld leer, sichert sie Dateien jeder Größe.",
   "files.maxFileSizeSet": "Überspringt Dateien über {size}",
   "files.nameLocked": "Der Name lässt sich nicht mehr ändern, sobald das Ordner-Set Sicherungen hat, denn sie sind unter diesem Namen abgelegt. Für einen neuen Namen leg ein neues Ordner-Set an.",
+  "files.nameInvalid": "Ein Set-Name darf nur Buchstaben, Ziffern, Punkte, Unterstriche und Bindestriche enthalten und muss mit einem Buchstaben oder einer Ziffer beginnen.",
+  "files.nameInvalidTry": "Ein Set-Name darf nur Buchstaben, Ziffern, Punkte, Unterstriche und Bindestriche enthalten und muss mit einem Buchstaben oder einer Ziffer beginnen. Wie wäre es mit {name}?",
   "repos.title": "Repositories",
   "repos.intro": "Orte, an die Sicherungen geschrieben werden können. Leg hier einen an und wähl ihn dann bei einem einzelnen Container, einer VM oder einem Ordner-Set aus, statt das Repository des Bereichs zu nutzen.",
   "repos.name": "Name",

@@ -3509,6 +3509,8 @@ const es: Partial<Translations> = {
   "folder.createFailed": "No se pudo crear la carpeta",
   "vmBackupOrder.empty": "Aún no hay VM programadas para ordenar",
   "files.nameLocked": "El nombre ya no se puede cambiar cuando el conjunto tiene copias, porque están archivadas con ese nombre. Crea un conjunto nuevo para un nombre nuevo.",
+  "files.nameInvalid": "El nombre de un conjunto solo puede tener letras, dígitos, puntos, guiones bajos y guiones, y debe empezar por una letra o un dígito.",
+  "files.nameInvalidTry": "El nombre de un conjunto solo puede tener letras, dígitos, puntos, guiones bajos y guiones, y debe empezar por una letra o un dígito. Prueba con {name}.",
   "repos.title": "Repositorios",
   "repos.intro": "Lugares donde se pueden escribir las copias. Crea uno aquí y luego elígelo en un contenedor, una máquina virtual o un conjunto de carpetas concreto en vez del repositorio de la sección.",
   "repos.name": "Nombre",

@@ -117,7 +117,7 @@ export function FileSetDialog({
         push(t("settings.saved"), "success");
         onSaved();
       } else {
-        push(folderSetError(t, res, desktopApp), "fail");
+        push(folderSetError(t, res, desktopApp, name.trim()), "fail");
         setShake((n) => n + 1);
       }
     } catch (err) {

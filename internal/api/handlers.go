@@ -95,6 +95,9 @@ func failEnvelope(err error) map[string]any {
 	if code := recipientsCode(err); code != "" {
 		return codedFailEnvelope(err, code)
 	}
+	if errors.Is(err, errSetNameInvalid) {
+		return codedFailEnvelope(err, codeSetNameInvalid)
+	}
 	if errors.Is(err, errSetPathInvalid) {
 		env := codedFailEnvelope(err, codeSetPathInvalid)
 		if p, ok := errors.AsType[*setPathErr](err); ok {

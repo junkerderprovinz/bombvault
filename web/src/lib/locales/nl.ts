@@ -3511,6 +3511,8 @@ const nl: Partial<Translations> = {
   "folder.createFailed": "Kon de map niet maken",
   "vmBackupOrder.empty": "Nog geen geplande VM's om te ordenen",
   "files.nameLocked": "De naam kan niet meer worden gewijzigd zodra de set back-ups heeft, want die zijn onder deze naam opgeslagen. Maak een nieuwe set voor een nieuwe naam.",
+  "files.nameInvalid": "De naam van een set mag alleen letters, cijfers, punten, underscores en koppeltekens bevatten en moet met een letter of cijfer beginnen.",
+  "files.nameInvalidTry": "De naam van een set mag alleen letters, cijfers, punten, underscores en koppeltekens bevatten en moet met een letter of cijfer beginnen. Probeer {name}.",
   "repos.title": "Repository's",
   "repos.intro": "Plekken waar back-ups naartoe geschreven kunnen worden. Maak er hier een aan en kies die daarna bij een afzonderlijke container, virtuele machine of mappenset in plaats van de repository van het onderdeel.",
   "repos.name": "Naam",

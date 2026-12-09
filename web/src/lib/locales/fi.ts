@@ -3511,6 +3511,8 @@ const fi: Partial<Translations> = {
   "folder.createFailed": "Kansiota ei voitu luoda",
   "vmBackupOrder.empty": "Ei vielä ajastettuja VM:iä järjestettäväksi",
   "files.nameLocked": "Nimeä ei voi enää muuttaa, kun joukolla on varmuuskopioita, koska ne on tallennettu sen nimellä. Luo uutta nimeä varten uusi joukko.",
+  "files.nameInvalid": "Joukon nimessä voi olla vain kirjaimia, numeroita, pisteitä, alaviivoja ja yhdysmerkkejä, ja sen on alettava kirjaimella tai numerolla.",
+  "files.nameInvalidTry": "Joukon nimessä voi olla vain kirjaimia, numeroita, pisteitä, alaviivoja ja yhdysmerkkejä, ja sen on alettava kirjaimella tai numerolla. Kokeile {name}.",
   "repos.title": "Arkistot",
   "repos.intro": "Paikkoja, joihin varmuuskopioita voi kirjoittaa. Luo tähän yksi ja valitse se sitten yksittäiselle säiliölle, virtuaalikoneelle tai kansiojoukolle osion oman arkiston sijaan.",
   "repos.name": "Nimi",

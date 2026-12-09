@@ -3522,6 +3522,8 @@ const et: Partial<Translations> = {
   "settings.reconcileUnraidStatus": "Värskenda Unraidi uuenduse olekut pärast konteineri uuendamist",
   "settings.reconcileUnraidStatusHint": "Puhasta Unraidi uuenduse bänner pärast seda, kui BombVault uuendab konteinerit varundusjärgses uuendussammus.",
   "files.nameLocked": "Nime ei saa enam muuta, kui komplektil on varundusi, sest need on salvestatud selle nime alla. Uue nime jaoks loo uus komplekt.",
+  "files.nameInvalid": "Komplekti nimes võivad olla ainult tähed, numbrid, punktid, alakriipsud ja sidekriipsud ning see peab algama tähe või numbriga.",
+  "files.nameInvalidTry": "Komplekti nimes võivad olla ainult tähed, numbrid, punktid, alakriipsud ja sidekriipsud ning see peab algama tähe või numbriga. Proovi {name}.",
   "repos.title": "Hoidlad",
   "repos.intro": "Kohad, kuhu varundusi saab kirjutada. Loo siin üks ja vali see siis mõne konkreetse konteineri, virtuaalmasina või kaustakomplekti juures valdkonna oma hoidla asemel.",
   "repos.name": "Nimi",

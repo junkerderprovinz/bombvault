@@ -3502,6 +3502,8 @@ const zh: Partial<Translations> = {
   "folder.createFailed": "无法创建文件夹",
   "vmBackupOrder.empty": "暂无计划的虚拟机可排序",
   "files.nameLocked": "集合有备份之后就不能再改名，因为备份是按这个名称归档的。如需新名称，请新建一个集合。",
+  "files.nameInvalid": "集合名称只能使用字母、数字、点、下划线和连字符，并且必须以字母或数字开头。",
+  "files.nameInvalidTry": "集合名称只能使用字母、数字、点、下划线和连字符，并且必须以字母或数字开头。 试试 {name}。",
   "repos.title": "存储库",
   "repos.intro": "可以写入备份的位置。在这里建立一个，然后在某个容器、虚拟机或文件夹集上选用它，而不是使用该分区自己的存储库。",
   "repos.name": "名称",

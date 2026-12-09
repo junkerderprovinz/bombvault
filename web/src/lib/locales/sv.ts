@@ -3511,6 +3511,8 @@ const sv: Partial<Translations> = {
   "folder.createFailed": "Det gick inte att skapa mappen",
   "vmBackupOrder.empty": "Inga schemalagda VM:er att sortera ännu",
   "files.nameLocked": "Namnet går inte att ändra när uppsättningen har säkerhetskopior, eftersom de är sparade under det. Skapa en ny uppsättning för ett nytt namn.",
+  "files.nameInvalid": "En uppsättnings namn får bara innehålla bokstäver, siffror, punkter, understreck och bindestreck och måste börja med en bokstav eller siffra.",
+  "files.nameInvalidTry": "En uppsättnings namn får bara innehålla bokstäver, siffror, punkter, understreck och bindestreck och måste börja med en bokstav eller siffra. Prova {name}.",
   "repos.title": "Arkiv",
   "repos.intro": "Platser dit säkerhetskopior kan skrivas. Skapa ett här och välj det sedan på en enskild container, virtuell maskin eller mappuppsättning i stället för avsnittets eget arkiv.",
   "repos.name": "Namn",

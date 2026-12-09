@@ -3511,6 +3511,8 @@ const tr: Partial<Translations> = {
   "folder.createFailed": "Klasör oluşturulamadı",
   "vmBackupOrder.empty": "Sıralanacak zamanlanmış VM henüz yok",
   "files.nameLocked": "Set yedek aldıktan sonra ad değiştirilemez, çünkü yedekler bu ad altında saklanır. Yeni bir ad için yeni bir set oluştur.",
+  "files.nameInvalid": "Set adı yalnızca harf, rakam, nokta, alt çizgi ve kısa çizgi içerebilir ve bir harf ya da rakamla başlamalıdır.",
+  "files.nameInvalidTry": "Set adı yalnızca harf, rakam, nokta, alt çizgi ve kısa çizgi içerebilir ve bir harf ya da rakamla başlamalıdır. {name} deneyin.",
   "repos.title": "Depolar",
   "repos.intro": "Yedeklerin yazılabileceği yerler. Burada bir tane oluştur, sonra bölümün kendi deposu yerine tek bir kapsayıcıda, sanal makinede veya klasör kümesinde seç.",
   "repos.name": "Ad",

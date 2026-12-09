@@ -6,6 +6,7 @@ import { useT } from "../../lib/i18n";
 import { placementErrorText } from "../../lib/placementCodes";
 import { sizeLimitBytes, sizeLimitParts } from "../../lib/sizeLimit";
 import { browseRelToHost } from "../../lib/selectionTree";
+import { setNameFor } from "../../lib/setName";
 import { useToast } from "../../lib/toast";
 import { useDesktopApp, useHostOs } from "../../lib/usePlatform";
 import { ToggleRow } from "../../pages/settings/shared";
@@ -34,21 +35,6 @@ export interface FolderAddParts {
   body: ReactNode;
   cancel: ReactNode;
   forward: ReactNode;
-}
-
-const SPELLED_OUT: Record<string, string> = { Ä: "Ae", Ö: "Oe", Ü: "Ue", ä: "ae", ö: "oe", ü: "ue", ß: "ss" };
-
-// A set's name becomes a restic tag, which takes letters, digits, dot,
-// underscore and hyphen and has to start with a letter or digit. Umlauts are
-// spelled out and accents dropped, so "Öffentlich" does not lose its first
-// letter.
-function nameFor(folder: string): string {
-  const latin = folder
-    .replace(/[ÄÖÜäöüß]/g, (c) => SPELLED_OUT[c])
-    .normalize("NFD")
-    .replace(/\p{M}/gu, "");
-  const clean = latin.replace(/[^A-Za-z0-9._-]+/g, "-").replace(/^[^A-Za-z0-9]+/, "");
-  return clean.charAt(0).toUpperCase() + clean.slice(1);
 }
 
 /** The typed exclude lines with the picked junk lines behind them, each once. */
@@ -118,7 +104,7 @@ export function FolderAddForm({
 
   function choose(folder: FoundFolder) {
     const fromPreset = preset?.offered && folder.path === preset.path;
-    setName(fromPreset ? preset.name : nameFor(folder.name));
+    setName(fromPreset ? preset.name : setNameFor(folder.name));
     setPath(folder.path);
     if (fromPreset) setExcludes(preset.excludes.join("\n"));
   }
@@ -144,7 +130,7 @@ export function FolderAddForm({
         onAdded();
         onClose();
       } else {
-        push(folderSetError(t, res, desktopApp), "fail");
+        push(folderSetError(t, res, desktopApp, name.trim()), "fail");
         setShake((n) => n + 1);
       }
     } catch (err) {

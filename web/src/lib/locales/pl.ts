@@ -3509,6 +3509,8 @@ const pl: Partial<Translations> = {
   "folder.createFailed": "Nie można utworzyć folderu",
   "vmBackupOrder.empty": "Brak zaplanowanych VM do uporządkowania",
   "files.nameLocked": "Nie można zmienić nazwy, gdy zestaw ma już kopie, bo są pod nią zapisane. Dla nowej nazwy utwórz nowy zestaw.",
+  "files.nameInvalid": "Nazwa zestawu może zawierać tylko litery, cyfry, kropki, podkreślenia i łączniki i musi zaczynać się od litery lub cyfry.",
+  "files.nameInvalidTry": "Nazwa zestawu może zawierać tylko litery, cyfry, kropki, podkreślenia i łączniki i musi zaczynać się od litery lub cyfry. Spróbuj {name}.",
   "repos.title": "Repozytoria",
   "repos.intro": "Miejsca, do których można zapisywać kopie zapasowe. Utwórz tu jedno, a potem wybierz je przy konkretnym kontenerze, maszynie wirtualnej lub zestawie folderów zamiast repozytorium sekcji.",
   "repos.name": "Nazwa",

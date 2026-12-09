@@ -3512,6 +3512,8 @@ const ro: Partial<Translations> = {
   "folder.createFailed": "Nu s-a putut crea folderul",
   "vmBackupOrder.empty": "Încă nu există VM-uri programate de ordonat",
   "files.nameLocked": "Numele nu mai poate fi schimbat după ce setul are copii, pentru că sunt stocate sub acest nume. Pentru un nume nou, creează un set nou.",
+  "files.nameInvalid": "Numele unui set poate conține doar litere, cifre, puncte, liniuțe de subliniere și cratime și trebuie să înceapă cu o literă sau o cifră.",
+  "files.nameInvalidTry": "Numele unui set poate conține doar litere, cifre, puncte, liniuțe de subliniere și cratime și trebuie să înceapă cu o literă sau o cifră. Încercați {name}.",
   "repos.title": "Depozite",
   "repos.intro": "Locuri în care se pot scrie copiile de rezervă. Creează unul aici, apoi alege-l la un container, o mașină virtuală sau un set de foldere anume, în locul depozitului secțiunii.",
   "repos.name": "Nume",

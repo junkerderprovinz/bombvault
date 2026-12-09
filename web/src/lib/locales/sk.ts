@@ -3522,6 +3522,8 @@ const sk: Partial<Translations> = {
   "settings.reconcileUnraidStatus": "Obnoviť stav aktualizácie Unraid po aktualizácii kontajnera",
   "settings.reconcileUnraidStatusHint": "Vyčistiť banner aktualizácie Unraid po tom, čo BombVault aktualizuje kontajner v kroku aktualizácie po zálohe.",
   "files.nameLocked": "Názov sa už nedá zmeniť, keď má sada zálohy, pretože sú uložené pod ním. Pre nový názov vytvor novú sadu.",
+  "files.nameInvalid": "Názov sady môže obsahovať len písmená, číslice, bodky, podčiarkovníky a spojovníky a musí začínať písmenom alebo číslicou.",
+  "files.nameInvalidTry": "Názov sady môže obsahovať len písmená, číslice, bodky, podčiarkovníky a spojovníky a musí začínať písmenom alebo číslicou. Skúste {name}.",
   "repos.title": "Repozitáre",
   "repos.intro": "Miesta, kam možno zapisovať zálohy. Jeden si tu vytvor a potom ho zvoľ pri konkrétnom kontajneri, virtuálnom stroji alebo množine priečinkov namiesto repozitára sekcie.",
   "repos.name": "Názov",

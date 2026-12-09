@@ -3522,6 +3522,8 @@ const is: Partial<Translations> = {
   "settings.reconcileUnraidStatus": "Endurnýja uppfærslustöðu Unraid eftir að gámur er uppfærður",
   "settings.reconcileUnraidStatusHint": "Hreinsa uppfærslueiningu Unraid eftir að BombVault uppfærir gám í uppfærsluskrefinu eftir afritun.",
   "files.nameLocked": "Nafninu verður ekki breytt eftir að settið á afrit, því þau eru geymd undir því. Búðu til nýtt sett fyrir nýtt nafn.",
+  "files.nameInvalid": "Nafn setts má aðeins innihalda bókstafi, tölustafi, punkta, undirstrik og bandstrik og verður að byrja á bókstaf eða tölustaf.",
+  "files.nameInvalidTry": "Nafn setts má aðeins innihalda bókstafi, tölustafi, punkta, undirstrik og bandstrik og verður að byrja á bókstaf eða tölustaf. Prófaðu {name}.",
   "repos.title": "Geymslur",
   "repos.intro": "Staðir sem hægt er að skrifa afrit á. Búðu til einn hér og veldu hann svo á tilteknum gámi, sýndarvél eða möppusafni í stað geymslu svæðisins.",
   "repos.name": "Heiti",

@@ -3502,6 +3502,8 @@ const vi: Partial<Translations> = {
   "folder.createFailed": "Không thể tạo thư mục",
   "vmBackupOrder.empty": "Chưa có VM theo lịch để sắp xếp",
   "files.nameLocked": "Không thể đổi tên sau khi bộ đã có bản sao lưu, vì chúng được lưu dưới tên này. Hãy tạo một bộ mới cho tên mới.",
+  "files.nameInvalid": "Tên bộ chỉ được dùng chữ cái, chữ số, dấu chấm, dấu gạch dưới và dấu gạch nối, và phải bắt đầu bằng chữ cái hoặc chữ số.",
+  "files.nameInvalidTry": "Tên bộ chỉ được dùng chữ cái, chữ số, dấu chấm, dấu gạch dưới và dấu gạch nối, và phải bắt đầu bằng chữ cái hoặc chữ số. Hãy thử {name}.",
   "repos.title": "Kho lưu trữ",
   "repos.intro": "Những nơi có thể ghi bản sao lưu vào. Tạo một kho ở đây, rồi chọn nó cho một vùng chứa, máy ảo hoặc tập thư mục cụ thể thay vì kho của phần.",
   "repos.name": "Tên",

@@ -3522,6 +3522,8 @@ const lv: Partial<Translations> = {
   "settings.reconcileUnraidStatus": "Atsvaidzināt Unraid atjaunināšanas statusu pēc konteinera atjaunināšanas",
   "settings.reconcileUnraidStatusHint": "Notīrīt Unraid atjaunināšanas paziņojuma joslu pēc tam, kad BombVault atjaunina konteineru pēc-rezerves-kopijas atjaunināšanas solī.",
   "files.nameLocked": "Nosaukumu vairs nevar mainīt, kad kopai ir rezerves kopijas, jo tās ir saglabātas ar šo nosaukumu. Jaunam nosaukumam izveido jaunu kopu.",
+  "files.nameInvalid": "Kopas nosaukumā drīkst būt tikai burti, cipari, punkti, pasvītras un defises, un tam jāsākas ar burtu vai ciparu.",
+  "files.nameInvalidTry": "Kopas nosaukumā drīkst būt tikai burti, cipari, punkti, pasvītras un defises, un tam jāsākas ar burtu vai ciparu. Izmēģiniet {name}.",
   "repos.title": "Krātuves",
   "repos.intro": "Vietas, kurās var rakstīt dublējumus. Izveidojiet vienu šeit un tad izvēlieties to pie konkrēta konteinera, virtuālās mašīnas vai mapju kopas sadaļas krātuves vietā.",
   "repos.name": "Nosaukums",

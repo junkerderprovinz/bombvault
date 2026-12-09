@@ -16116,9 +16116,10 @@ func (s *Service) ListFileSetViews(ctx context.Context) ([]FileSetView, error) {
 	return views, nil
 }
 
-// The refusals of a set's folder, with the codes that let the desktop app word
-// them for a folder on the computer.
+// The refusals of a set, with the codes that let the page word them in its
+// language and the desktop app speak of a folder on the computer.
 var (
+	errSetNameInvalid = errors.New("invalid file set name (letters, digits, . _ - only; must start with a letter or digit)")
 	errSetPathInvalid = errors.New("invalid path: must be a relative subpath under the host mount")
 	errSetPathMissing = errors.New("source path not found under the host mount")
 	errSetFolderEmpty = errors.New("source folder has no files")
@@ -16139,6 +16140,7 @@ func (e *setPathErr) Unwrap() error { return errSetPathInvalid }
 const reasonSetPathInvalidDesktop = "this path does not lead to a folder on this computer"
 
 const (
+	codeSetNameInvalid = "set-name-invalid"
 	codeSetPathInvalid = "set-path-invalid"
 	codeSetPathMissing = "set-path-missing"
 	codeSetInsideRepo  = "set-inside-repo"
@@ -16154,7 +16156,7 @@ const (
 // tags alone.
 func (s *Service) validateFileSet(fs store.FileSet, checkPathExists bool) error {
 	if !validResourceName(fs.Name) {
-		return errors.New("invalid file set name (letters, digits, . _ - only; must start with a letter or digit)")
+		return errSetNameInvalid
 	}
 	if fs.MaxFileSize < 0 {
 		return errors.New("the size limit cannot be negative")

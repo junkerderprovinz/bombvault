@@ -45,3 +45,12 @@ func TestAnAbsoluteSetPathIsRefusedWithThePathToEnter(t *testing.T) {
 		}
 	}
 }
+
+func TestASetNameAResticTagCannotCarryIsCoded(t *testing.T) {
+	f := newPlacementFixture(t)
+	f.svc.SetPlatform(platform.Desktop{})
+	res := f.do(http.MethodPost, "/api/files/sets", map[string]any{"name": "Quelle Daten", "path": "docs"})
+	if res["code"] != codeSetNameInvalid {
+		t.Errorf("POST = %v, want code %s", res, codeSetNameInvalid)
+	}
+}

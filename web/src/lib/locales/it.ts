@@ -3511,6 +3511,8 @@ const it: Partial<Translations> = {
   "folder.createFailed": "Impossibile creare la cartella",
   "vmBackupOrder.empty": "Nessuna VM pianificata da ordinare",
   "files.nameLocked": "Il nome non si può più cambiare una volta che il set ha dei backup, perché sono archiviati sotto quel nome. Crea un nuovo set per un nuovo nome.",
+  "files.nameInvalid": "Il nome di un set può contenere solo lettere, cifre, punti, trattini bassi e trattini, e deve iniziare con una lettera o una cifra.",
+  "files.nameInvalidTry": "Il nome di un set può contenere solo lettere, cifre, punti, trattini bassi e trattini, e deve iniziare con una lettera o una cifra. Prova {name}.",
   "repos.title": "Repository",
   "repos.intro": "Posti in cui si possono scrivere i backup. Creane uno qui e poi sceglilo su un singolo contenitore, macchina virtuale o insieme di cartelle invece del repository della sezione.",
   "repos.name": "Nome",
