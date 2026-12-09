@@ -74,28 +74,31 @@ export function ComputerInstances({ name }: { name: string }) {
 
   const server = joinedServer(group);
 
+  // The actions stand beside the cards rather than inside their block, so the
+  // page shell carries them down to the foot of the window.
   return (
-    <div className="@container flex flex-col gap-4 glim-content-fade">
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,36rem),1fr))] gap-4 @min-[73rem]:auto-rows-fr">
-        <InstanceCard
-          cardKey="self"
-          name={name || t("instances.thisInstance")}
-          kind="self"
-          caption={t("nodes.kindComputer")}
-          os={health.os}
-          badges={<ThisInstanceBadge />}
-          facts={<Facts items={[health.version]} />}
-          figures={<ProtectionFigures domains={domains} />}
-          index={0}
-        />
-        {group && server && <ServerCard server={server} plans={!!group.plannedBy} onLeft={read} index={1} />}
+    <>
+      <div className="@container glim-content-fade">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,36rem),1fr))] gap-4 @min-[73rem]:auto-rows-fr">
+          <InstanceCard
+            cardKey="self"
+            name={name || t("instances.thisInstance")}
+            kind="self"
+            caption={t("nodes.kindComputer")}
+            os={health.os}
+            badges={<ThisInstanceBadge />}
+            facts={<Facts items={[health.version]} />}
+            figures={<ProtectionFigures domains={domains} />}
+            index={0}
+          />
+          {group && server && <ServerCard server={server} plans={!!group.plannedBy} onLeft={read} index={1} />}
+        </div>
       </div>
-      {/* The way to pair stands where the server's Instances page has it. */}
       <PageActions>
         <span data-new="instances-pair" className="flex">
           <PageAction primary label={t("pairing.title")} glyph={<IconLink />} onClick={() => navigate("/settings/pairing")} />
         </span>
       </PageActions>
-    </div>
+    </>
   );
 }
