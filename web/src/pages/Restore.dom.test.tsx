@@ -128,6 +128,14 @@ async function press(el: HTMLElement) {
   });
 }
 
+// The person switches to another tab and back.
+async function showPage(visible: boolean) {
+  await act(async () => {
+    Object.defineProperty(document, "visibilityState", { value: visible ? "visible" : "hidden", configurable: true });
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+}
+
 const entries = () => within(screen.getByTestId("restore-entries"));
 // While entries are being picked, each one is a checkbox.
 const entry = (name: string) =>
@@ -150,6 +158,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  delete (document as { visibilityState?: unknown }).visibilityState;
   cleanup();
   vi.clearAllMocks();
 });
@@ -370,6 +379,20 @@ describe("the backups of the picked entry", () => {
     await press(entry("pihole"));
     expect(await screen.findByRole("button", { name: en["snapshots.recreate"] })).toBeTruthy();
     expect(screen.queryByText(en["restoreWindow.noBackup"])).toBeNull();
+  });
+
+  it("offer to recreate a config-only container removed while the page was hidden once the page shows again", async () => {
+    const runs = [backupRun("r0", 0, { snapshotId: "" })];
+    serveEntries(mocks, { runs });
+    getTimeline.mockResolvedValue(timelineOf([], [BOX]));
+    await renderPage();
+    expect(await screen.findByText(en["snapshots.configOnlyHint"])).toBeTruthy();
+
+    serveEntries(mocks, { runs, items: [{ ...IMMICH, installed: false, state: undefined }] });
+    await showPage(false);
+    await showPage(true);
+
+    expect(await screen.findByRole("button", { name: en["snapshots.recreate"] })).toBeTruthy();
   });
 
   it("still say an entry has no backup when its runs saved a snapshot that no location holds", async () => {

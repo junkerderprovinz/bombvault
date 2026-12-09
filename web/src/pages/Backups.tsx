@@ -81,6 +81,7 @@ import { useConfirm } from "../lib/useConfirm";
 import { useLoadMore } from "../lib/useLoadMore";
 import { useIsDesktop } from "../lib/useMediaQuery";
 import { useNodes } from "../lib/useNodes";
+import { usePageReturn } from "../lib/useVisibilityGate";
 import type { NodeEntryKind } from "../lib/nodeEntries";
 
 const PHONE_ROWS = 20;
@@ -173,6 +174,9 @@ export function Backups() {
     if (wasBusy.current && !running.active) void load();
     wasBusy.current = running.active;
   }, [running.active, load]);
+
+  // A container removed in another tab reaches Not installed without a reload.
+  usePageReturn(load);
 
   // A replica run reports apart from the backups and ends the same way, so
   // the list is read again when the last one does.

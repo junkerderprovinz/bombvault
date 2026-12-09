@@ -70,6 +70,7 @@ import { useOwnLogin } from "../lib/useOwnLogin";
 import { leaveLayers } from "../lib/useBackCloses";
 import { useEntry } from "../lib/useEntry";
 import { useTimeline } from "../lib/useTimeline";
+import { usePageReturn } from "../lib/useVisibilityGate";
 import { Card, hueCounter } from "./settings/shared";
 
 // The tiles stand in the order of the Backups page, with the self-backup last.
@@ -523,6 +524,8 @@ export function Restore() {
       .catch(() => setFailed(true));
   }, []);
   useEffect(load, [load]);
+  // A container removed in another tab is recreated rather than restored.
+  usePageReturn(load);
 
   // A restore can bring an entry back or add a copy, so the list is read
   // again when one ends.

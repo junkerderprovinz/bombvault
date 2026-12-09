@@ -260,6 +260,14 @@ async function openMore() {
   await press(action("More")!);
 }
 
+// The person switches to another tab and back.
+async function showPage(visible: boolean) {
+  await act(async () => {
+    Object.defineProperty(document, "visibilityState", { value: visible ? "visible" : "hidden", configurable: true });
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+}
+
 const MIXED = [
   entry({ key: "plex" }),
   entry({ key: "gitea", lastBackup: 0, lastRunStatus: "", included: false }),
@@ -294,6 +302,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  delete (document as { visibilityState?: unknown }).visibilityState;
   cleanup();
   localStorage.clear();
 });
@@ -468,6 +477,20 @@ describe("the entries that are not backed up like the rest", () => {
     const heading = screen.getByRole("heading", { level: 3 });
     expect(heading.textContent).toBe("Not installed (backups only)");
     expect(within(heading).getByLabelText(en["backups.notInstalledHint"])).toBeTruthy();
+  });
+
+  it("moves a container removed while the page was hidden under that heading when the page shows again", async () => {
+    serve([entry({ key: "plex" }), entry({ key: "socket-proxy" })]);
+    await renderPage();
+    expect(screen.queryByRole("heading", { level: 3 })).toBeNull();
+
+    serve([entry({ key: "plex" }), entry({ key: "socket-proxy", installed: false, state: undefined })]);
+    await showPage(false);
+    await showPage(true);
+
+    await waitFor(() => expect(screen.getByRole("heading", { level: 3 }).textContent).toBe("Not installed (backups only)"));
+    expect(rowNames()).toEqual(["plex", "socket-proxy"]);
+    expect(row("socket-proxy").className).toContain("opacity-55");
   });
 
   it("shows BombVault's own container after the installed entries, as a note and not as a link", async () => {
