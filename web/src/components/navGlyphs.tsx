@@ -330,6 +330,22 @@ export function IconLocal() {
   );
 }
 
+/** An NVMe drive. */
+export function IconNvme() {
+  return (
+    <G box="0 0 24 24">
+      <g className="glim-glyph-filled" transform="matrix(1.71429 0 0 1.71429 -0 -0)">
+        <path fillRule="evenodd" d="M1.25 3.5h11.5A1.25 1.25 0 0 1 14 4.75v1.6a.65.65 0 0 0 0 1.3v1.6a1.25 1.25 0 0 1-1.25 1.25H1.25A1.25 1.25 0 0 1 0 9.25v-1.5h.75v-1.5H0v-1.5A1.25 1.25 0 0 1 1.25 3.5ZM2 5.25h4v3.5H2Zm5.25 0h3.5v3.5h-3.5Z" />
+      </g>
+      <g className="glim-glyph-line" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M4 7h16a2 2 0 0 1 2 2v1.6a1.4 1.4 0 0 0 0 2.8v1.6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-1.5h1.5v-3H2V9a2 2 0 0 1 2-2z" />
+        <rect width="4" height="4" x="6.5" y="10" rx=".5" />
+        <rect width="4" height="4" x="13.5" y="10" rx=".5" />
+      </g>
+    </G>
+  );
+}
+
 /** Off-site, cloud. */
 export function IconCloud() {
   return (

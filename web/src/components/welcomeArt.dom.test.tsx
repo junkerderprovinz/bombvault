@@ -6,8 +6,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, render } from "@testing-library/react";
 
 import type { CSSProperties } from "react";
-import { IconFolder, IconLocal } from "./navGlyphs";
-import { IconNvme } from "./nvmeGlyph";
+import { IconFolder, IconLocal, IconNvme } from "./navGlyphs";
 import { AreasPicture, BackupPicture, DeskWelcomePicture, Parcel, PlacePicture } from "./welcomeArt";
 
 afterEach(cleanup);

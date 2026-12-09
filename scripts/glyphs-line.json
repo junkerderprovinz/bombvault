@@ -730,6 +730,11 @@
   "svg": "<path d=\"M10 16h.01\" /><path d=\"M2.212 11.577a2 2 0 0 0-.212.896V18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5.527a2 2 0 0 0-.212-.896L18.55 5.11A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z\" /><path d=\"M21.946 12.013H2.054\" /><path d=\"M6 16h.01\" />"
  },
  {
+  "name": "IconNvme",
+  "source": "Drawn for GlimStone",
+  "svg": "<path d=\"M4 7h16a2 2 0 0 1 2 2v1.6a1.4 1.4 0 0 0 0 2.8v1.6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-1.5h1.5v-3H2V9a2 2 0 0 1 2-2z\" /><rect width=\"4\" height=\"4\" x=\"6.5\" y=\"10\" rx=\".5\" /><rect width=\"4\" height=\"4\" x=\"13.5\" y=\"10\" rx=\".5\" />"
+ },
+ {
   "name": "IconDatabase",
   "source": "Lucide database",
   "svg": "<ellipse cx=\"12\" cy=\"5\" rx=\"9\" ry=\"3\" /><path d=\"M3 5v14a9 3 0 0 0 18 0V5\" /><path d=\"M3 12a9 3 0 0 0 18 0\" />"

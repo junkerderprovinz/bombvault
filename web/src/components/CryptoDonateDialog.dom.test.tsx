@@ -175,8 +175,9 @@ it("lights every coin tile but the picked one up in its coin's colour", () => {
     const tile = coinTiles().getAllByRole("option")[i]!;
     expect(tile.style.getPropertyValue("--tile"), coin.id).toBe(coin.tile.color);
     expect(tile.style.getPropertyValue("--tile-ink"), coin.id).toBe(coin.tile.ink);
-    // The first coin opens picked and keeps the accent.
+    // The first coin opens picked and keeps its colour as the picked one.
     expect(tile.classList.contains("glim-brand-tile"), coin.id).toBe(i > 0);
+    expect(tile.classList.contains("glim-give-coin--own"), coin.id).toBe(i === 0);
     expect(tile.querySelector("svg")?.getAttribute("fill"), coin.id).toBe(
       `var(--mark-ink, var(--coin-${coin.id}))`
     );
@@ -190,6 +191,20 @@ it("fills a lit brand tile with its colour and paints its mark in the tile's ink
   expect(rule).toMatch(/--mark-ink:\s*var\(--tile-ink\)/);
   expect(rule).toMatch(/--mark-cut:\s*var\(--tile\)/);
   expect(indexCss).not.toMatch(/--carbon-tile-hover/);
+});
+
+it("keeps the picked coin in its own colour, with its mark in the colour's ink", () => {
+  open();
+  fireEvent.click(coinTiles().getAllByRole("option")[2]!);
+  const picked = coinTiles().getAllByRole("option")[2]!;
+  expect(picked.className).toMatch(/glim-active/);
+  expect(picked.className).toMatch(/glim-give-coin--own/);
+  expect(picked.className).not.toMatch(/glim-brand-tile/);
+  const rule = /\.glim-give-coin--own\.glim-active\s*\{([^}]*)\}/.exec(indexCss)?.[1] ?? "";
+  expect(rule).toMatch(/background-color:\s*var\(--tile\)/);
+  expect(rule).toMatch(/color:\s*var\(--tile-ink\)/);
+  expect(rule).toMatch(/--mark-ink:\s*var\(--tile-ink\)/);
+  expect(rule).toMatch(/--mark-cut:\s*var\(--tile\)/);
 });
 
 it("keeps the tiles square", () => {

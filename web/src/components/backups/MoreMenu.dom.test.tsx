@@ -44,6 +44,19 @@ describe("MoreMenu", () => {
     expect(second.onSelect).toHaveBeenCalledOnce();
   });
 
+  it("lights a reached row in the accent and rests its glyph grey until then", () => {
+    renderMenu([action("one"), action("two")]);
+    fireEvent.click(more()!);
+    const row = screen.getByRole("menuitem", { name: "Do one" });
+    expect(row.className).toMatch(/(^| )hover:bg-accentRaised( |$)/);
+    expect(row.className).toMatch(/(^| )hover:text-accentContrast( |$)/);
+    expect(row.className).not.toMatch(/hover:bg-hover/);
+    const glyph = row.querySelector("i")!.parentElement!;
+    expect(glyph.className).toMatch(/(^| )text-stone-textMuted( |$)/);
+    expect(glyph.className).toMatch(/(^| )group-hover:text-current( |$)/);
+    expect(glyph.className).not.toMatch(/text-accentText/);
+  });
+
   it("keeps the mark of what it stands in for either way", () => {
     renderMenu([action("one")]);
     expect(document.querySelector('[data-new="menu"]')).not.toBeNull();

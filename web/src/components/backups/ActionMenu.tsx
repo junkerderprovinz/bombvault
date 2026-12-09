@@ -145,9 +145,13 @@ export function ActionMenu({
             onClose();
             action.onSelect();
           }}
-          className={`flex items-center gap-2.5 rounded-control px-3 py-2 text-start text-sm text-stone-text hover:bg-hover ${byPointer ? "" : "focus-visible:bg-hover"} pointer-coarse:min-h-11`}
+          // The reached row fills with the accent, so it reads as the one a
+          // click takes, and its glyph turns from grey to the fill's ink.
+          className={`group flex items-center gap-2.5 rounded-control px-3 py-2 text-start text-sm text-stone-text hover:bg-accentRaised hover:text-accentContrast ${byPointer ? "" : "focus-visible:bg-accentRaised focus-visible:text-accentContrast"} pointer-coarse:min-h-11`}
         >
-          <span className="flex flex-none text-accentText">{action.glyph}</span>
+          <span className={`flex flex-none text-stone-textMuted group-hover:text-current ${byPointer ? "" : "group-focus-visible:text-current"}`}>
+            {action.glyph}
+          </span>
           {action.label}
         </button>
       ))}

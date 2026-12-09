@@ -137,6 +137,7 @@ NAV = [
     "IconFolder",
     "IconFolderAdd",
     "IconLocal",
+    "IconNvme",
     "IconCloud",
     "IconDatabase",
     "IconDownload",

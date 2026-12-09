@@ -176,7 +176,7 @@ export function SelectField<T extends string>({
               {options.map((item) => (
                 <li key={item.value} {...api.getItemProps({ item })} className="glim-select-item">
                   <span {...api.getItemTextProps({ item })} className="flex min-w-0 items-center gap-2.5">
-                    {item.glyph}
+                    {item.glyph && <span className="glim-select-glyph">{item.glyph}</span>}
                     <span className={wrap ? "wrap-break-word" : "truncate"}>{item.label}</span>
                   </span>
                   <span {...api.getItemIndicatorProps({ item })} className="glim-select-check">

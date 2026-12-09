@@ -7,8 +7,7 @@
 // closed, the last one with its badge.
 import type { CSSProperties, ReactNode } from "react";
 import { hueVars } from "../lib/appearance";
-import { IconCheck, IconFolder, IconLocal } from "./navGlyphs";
-import { IconNvme } from "./nvmeGlyph";
+import { IconCheck, IconFolder, IconLocal, IconNvme } from "./navGlyphs";
 
 /** Where a kind's tile sits in the first picture and the vault's opening in
  *  the second, in the pictures' own 240 by 140 units. */

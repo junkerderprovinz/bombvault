@@ -147,9 +147,9 @@ export function CryptoDonateDialog({ onClose }: { onClose: () => void }) {
                 style={{ ...hueVars(i), "--tile": c.tile.color, "--tile-ink": c.tile.ink } as CSSProperties}
                 // Square in every label mode, so the grid does not reflow when
                 // the mode changes. Under the pointer a tile lights up in its
-                // coin's colour.
+                // coin's colour, and the picked one keeps it.
                 className={`glim-give-coin glim-coin-tile glim-hue ${reactive ? "glim-reactive " : ""}${
-                  c.id === coin.id ? "glim-active" : "glim-brand-tile"
+                  c.id === coin.id ? "glim-active glim-give-coin--own" : "glim-brand-tile"
                 }`}
               >
                 {/* About half the tile. */}
