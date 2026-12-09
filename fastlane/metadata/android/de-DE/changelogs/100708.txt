@@ -1,1 +1,0 @@
-BombVault 10.7.8 setzt die Neuigkeiten-Punkte in der Seitenleiste direkt neben ihren Eintrag und nimmt Lightning für Spenden auf.

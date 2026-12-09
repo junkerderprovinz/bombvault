@@ -1,1 +1,0 @@
-BombVault 10.7.9 says in the "Delete all backups" confirmation that the entry and its run history leave the list too.

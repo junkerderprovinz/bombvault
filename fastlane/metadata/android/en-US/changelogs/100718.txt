@@ -1,1 +1,0 @@
-BombVault 10.7.18 lets you recreate a container whose backup kept only its config and moves the look to GlimStone 5.0.9. On the app's start screen the accent row has fixed presets and your own colour, with a new ground tone below it.

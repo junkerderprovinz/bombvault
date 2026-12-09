@@ -1,1 +1,0 @@
-BombVault 10.7.4 fixes "Size by folder" after a backup, which failed when retention had just removed the snapshot it compared with.

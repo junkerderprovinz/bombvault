@@ -1,1 +1,0 @@
-BombVault 10.7.18 lässt dich einen Container neu erstellen, von dem nur die Konfiguration gesichert ist, und bringt das Aussehen von GlimStone 5.0.9. Auf dem Startbildschirm der App hat die Akzentzeile feste Farben und eine eigene, darunter steht neu ein Grundton.

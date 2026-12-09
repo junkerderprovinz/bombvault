@@ -1,1 +1,0 @@
-BombVault 10.7.17 führt Arbeit am Server, die ein Stopp abbricht, als abgebrochen und nicht mehr rot als Fehler. An der App selbst ändert sich nichts.

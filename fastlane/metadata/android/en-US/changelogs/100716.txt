@@ -1,1 +1,0 @@
-BombVault 10.7.16 fixes schedules that crawled or stalled and about thirty smaller bugs. In the app, pairing only trusts a key from the instance it belongs to, and relay calls that get no answer end cleanly.

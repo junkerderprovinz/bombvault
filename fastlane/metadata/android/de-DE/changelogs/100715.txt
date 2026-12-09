@@ -1,1 +1,0 @@
-BombVault 10.7.15 bereitet den Code weiter darauf vor, Windows- und Linux-Rechner zu sichern. Auf deinem Server ändert sich nichts.

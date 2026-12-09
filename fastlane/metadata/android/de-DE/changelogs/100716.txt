@@ -1,1 +1,0 @@
-BombVault 10.7.16 behebt Zeitpläne, die stockten oder hängen blieben, und rund dreißig kleinere Fehler. In der App vertraut die Kopplung einem Schlüssel nur noch von der Instanz, zu der er gehört, und Relay-Aufrufe ohne Antwort enden sauber.

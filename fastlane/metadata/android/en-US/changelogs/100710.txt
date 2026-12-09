@@ -1,1 +1,0 @@
-BombVault 10.7.10 finds direct paths between the apps in your fortress behind strict routers and on the project relay too.

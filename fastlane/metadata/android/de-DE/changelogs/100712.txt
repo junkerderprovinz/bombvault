@@ -1,1 +1,0 @@
-BombVault 10.7.12 zieht auf ParleyPort 1.4.9 nach: Ein Gerät, das deiner Festung beitritt, wartet nicht mehr, wenn im selben Moment ein Mitglied geht.
