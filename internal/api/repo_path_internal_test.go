@@ -114,9 +114,9 @@ func TestResolveRepoAcceptedForms(t *testing.T) {
 	}
 }
 
-func TestAComputerNamesItsRootWithoutTheServerMount(t *testing.T) {
+func TestAComputerRefusesAFullPathWithoutTheServerMount(t *testing.T) {
 	err := repoPathError("/", "/home/anna/backup", paths.ErrAbsoluteSub)
-	if msg := err.Error(); strings.Contains(msg, "Host Data") || !strings.Contains(msg, "root folder of this computer") || !strings.Contains(msg, `"home/anna/backup"`) {
+	if msg := err.Error(); strings.Contains(msg, "host") || strings.Contains(msg, "Host Data") || !strings.Contains(msg, `"home/anna/backup"`) {
 		t.Errorf("message: %s", msg)
 	}
 }
