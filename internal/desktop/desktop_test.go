@@ -147,6 +147,22 @@ func TestStatusSaysSoWhenNothingRuns(t *testing.T) {
 	}
 }
 
+func TestStatusSeesTheAppThatHoldsTheDataFolder(t *testing.T) {
+	p := tempPaths(t)
+	lock, err := holdDataDir(p.DataDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer lock.Close() //nolint:errcheck // the test's own lock
+	var out bytes.Buffer
+	if code := status(p, &out); code != 0 {
+		t.Errorf("status = %d, want 0; %s", code, out.String())
+	}
+	if !strings.Contains(out.String(), "desktop app") || !strings.Contains(out.String(), p.DataDir) {
+		t.Errorf("status said %q", out.String())
+	}
+}
+
 func TestTheUnitRestartsOnFailureAndYieldsToTheUser(t *testing.T) {
 	unit := unitFile("/opt/bombvault/bombvault-desktop", []string{"--port", "8765"})
 	for _, line := range []string{

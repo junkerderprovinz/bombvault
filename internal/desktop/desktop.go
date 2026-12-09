@@ -176,6 +176,18 @@ func Open(paths config.NativePaths, t Tools) (*Instance, error) {
 	return in, nil
 }
 
+// heldElsewhere reports whether another process holds the data folder at dir.
+// The desktop app holds it without leaving an address, since its window
+// reaches the instance without a port.
+func heldElsewhere(dir string) bool {
+	f, err := os.OpenFile(filepath.Join(dir, lockName), os.O_RDWR, 0) //nolint:gosec // G304: the instance's own data folder
+	if err != nil {
+		return false
+	}
+	defer f.Close() //nolint:errcheck // closing lets go of a lock this probe took
+	return errors.Is(lockFile(f), ErrRunning)
+}
+
 // holdDataDir locks the data folder at dir for this process.
 func holdDataDir(dir string) (*os.File, error) {
 	if err := os.MkdirAll(dir, 0o700); err != nil {
@@ -382,6 +394,10 @@ func useRclone(p string) error {
 // is.
 func status(paths config.NativePaths, out io.Writer) int {
 	raw, err := os.ReadFile(filepath.Join(paths.DataDir, addressFile))
+	if err != nil && heldElsewhere(paths.DataDir) {
+		_, _ = fmt.Fprintf(out, "bombvault-desktop is running in the desktop app\ndata folder: %s\n", paths.DataDir)
+		return 0
+	}
 	if err != nil {
 		_, _ = fmt.Fprintln(out, "bombvault-desktop is not running")
 		return 3
