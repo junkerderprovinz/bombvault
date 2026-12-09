@@ -17,6 +17,7 @@ import { Rows, SettingRow } from "../storage/rows";
 import { VerdictLine } from "../TestButton";
 import { Toggle } from "../Toggle";
 import { defaultSignIn, signInOption, signInsFor, useCloudCredSets } from "../../lib/useCloudCredSets";
+import { useDesktopApp } from "../../lib/usePlatform";
 import { endpointBucket, type DestinationDraftState } from "./useDestinationDraft";
 
 export const FIELD = "rounded-control bg-stone-surface3 text-stone-text text-sm px-3 py-1.5 glim-field-focus-well";
@@ -139,9 +140,11 @@ export function DraftField({
 }) {
   const { t } = useT();
   const id = useId();
+  const desktop = useDesktopApp();
   const { picked, settings, setSetting } = draft;
   const o = option;
-  const label = FIELD_LABELS[o.name] ? t(FIELD_LABELS[o.name]) : o.name;
+  const labelKey = desktop && picked?.route === "path" && o.name === "path" ? "dest.field.pathDesktop" : FIELD_LABELS[o.name];
+  const label = labelKey ? t(labelKey) : o.name;
   if (picked?.backend === "ftp" && o.name === "tls") return <FtpTlsField draft={draft} />;
   // The TLS choice above sets it along with tls.
   if (picked?.backend === "ftp" && o.name === "explicit_tls") return null;
@@ -555,6 +558,7 @@ export function MoreSettings({ own, children }: { own: boolean; children: ReactN
  *  where it has any, and the address that results. */
 export function FolderBody({ draft }: { draft: DestinationDraftState }) {
   const { t } = useT();
+  const desktop = useDesktopApp();
   const { picked, dir, folders, free, newFolder } = draft;
   if (!picked) return null;
   // Only the server makes a share, so its list takes no new folder.
@@ -616,7 +620,7 @@ export function FolderBody({ draft }: { draft: DestinationDraftState }) {
       <div className="flex flex-col gap-1">
         <span className="flex items-center gap-1.5 text-xs text-stone-textSub">
           {t("dest.location")}
-          <InfoBubble tip={t(`dest.route.${picked.route}` as TranslationKey)} />
+          <InfoBubble tip={desktop && picked.route === "path" ? t("dest.route.pathDesktop") : t(`dest.route.${picked.route}` as TranslationKey)} />
         </span>
         <p dir="ltr" className="rounded-control bg-stone-surface3 px-3 py-1.5 text-start font-mono text-sm text-stone-text break-all">
           {draft.location}

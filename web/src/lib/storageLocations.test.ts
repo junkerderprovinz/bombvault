@@ -13,6 +13,7 @@ import {
   rcloneRemote,
   retentionKeep,
   sectionDomains,
+  shownWhere,
   usedByText,
 } from "./storageLocations";
 
@@ -233,5 +234,17 @@ describe("addresses", () => {
     expect(credentialKind("rest")).toBe("rest");
     expect(credentialKind("rclone")).toBeNull();
     expect(credentialKind("local")).toBeNull();
+  });
+});
+
+describe("shownWhere", () => {
+  it("writes a folder on the computer the way the computer does in the desktop app", () => {
+    expect(shownWhere("home/anna/.local/share/bombvault-desktop", "local", true)).toBe("/home/anna/.local/share/bombvault-desktop");
+    expect(shownWhere("C/Users/anna/BombVault", "local", true)).toBe("C:\\Users\\anna\\BombVault");
+  });
+
+  it("keeps a server's folders and every remote as the server names them", () => {
+    expect(shownWhere("user/bombvault", "local", false)).toBe("user/bombvault");
+    expect(shownWhere("s3:s3.example.com/bucket", "s3", true)).toBe("s3:s3.example.com/bucket");
   });
 });

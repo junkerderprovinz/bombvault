@@ -7,7 +7,8 @@ import { EmptyState } from "@glimstone/react/EmptyState";
 
 import type { StorageLocation } from "../../lib/api";
 import { useT } from "../../lib/i18n";
-import { amountText, fillOf, locationRoute, usedByText } from "../../lib/storageLocations";
+import { amountText, fillOf, locationRoute, shownWhere, usedByText } from "../../lib/storageLocations";
+import { useDesktopApp } from "../../lib/usePlatform";
 import type { StorageLocationList } from "../../lib/useStorageLocations";
 import { CardFoot } from "../../pages/settings/shared";
 import { Button } from "../Button";
@@ -32,6 +33,7 @@ function locationMark(location: StorageLocation): TileMark | ReactNode {
 export function LocationRow({ location, note }: { location: StorageLocation; note?: string }) {
   const { t, lang } = useT();
   const navigate = useNavigate();
+  const where = shownWhere(location.where, location.backend, useDesktopApp());
   const folder = location.object === "path";
   // Only a backend that opens several connections at once has the setting.
   const network = location.connections !== undefined;
@@ -78,8 +80,8 @@ export function LocationRow({ location, note }: { location: StorageLocation; not
         {/* On a phone what it holds goes under the address instead of
             pushing past the edge, and drops the dot that would start its line. */}
         <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 sm:flex-nowrap">
-          <span dir="ltr" title={location.where} className="min-w-0 max-w-full truncate text-start">
-            {location.where}
+          <span dir="ltr" title={where} className="min-w-0 max-w-full truncate text-start">
+            {where}
           </span>
           {location.enabled && (
             <>

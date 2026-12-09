@@ -214,3 +214,14 @@ func TestTheWaitingListShowsBackupsTheComputerHoldsBack(t *testing.T) {
 		t.Errorf("waiting = %v", w)
 	}
 }
+
+func TestADesktopListsItsItemsWithoutAskingForContainersOrVMs(t *testing.T) {
+	h, _, _ := desktopRouter(t, platform.Desktop{})
+	_, m := doJSON(t, h, http.MethodGet, "/api/items", "")
+	if m["ok"] != true {
+		t.Fatalf("items = %v", m)
+	}
+	if got := anyStrings(m["unlisted"]); len(got) > 0 {
+		t.Errorf("unlisted = %v, want none on a computer", got)
+	}
+}

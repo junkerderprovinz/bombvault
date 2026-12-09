@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { Compression, OffsiteDomain } from "../../lib/api";
 import { useT, type TranslationKey } from "../../lib/i18n";
 import { STORAGE_CLASSES } from "../../lib/storageClasses";
-import { DOMAIN_LABEL } from "../../lib/storageLocations";
+import { DOMAIN_LABEL, shownWhere } from "../../lib/storageLocations";
 import { MAX_CONNECTIONS, storageClassOf } from "../../lib/storageWrites";
 import { Card } from "../../pages/settings/shared";
 import { Button } from "../Button";
@@ -14,6 +14,7 @@ import { Selector } from "../Selector";
 import { Toggle } from "../Toggle";
 import { useConfirm } from "../../lib/useConfirm";
 import { useNamedRepos } from "../../lib/useNamedRepos";
+import { useDesktopApp } from "../../lib/usePlatform";
 import { CountSetting, TextSetting } from "./fields";
 import { Deviations, DomainGlyph, Rows, SettingRow } from "./rows";
 import { OwnFolderWindow } from "./OwnFolderWindow";
@@ -38,6 +39,7 @@ function compressionLabel(mode: Compression): TranslationKey {
 export function ConnectionCard({ edit, onChange, hueIndex }: { edit: LocationEdit; onChange?: () => void; hueIndex: number }) {
   const { t } = useT();
   const { location, records, can, save, follow, busy } = edit;
+  const desktop = useDesktopApp();
   const local = location.backend === "local";
   // A folder that holds one repository per section, as opposed to a named
   // repository, which is one.
@@ -100,7 +102,7 @@ export function ConnectionCard({ edit, onChange, hueIndex }: { edit: LocationEdi
 
         <SettingRow label={t(local ? "storage.folder" : "dest.location")} hint={whereHint}>
           <code dir="ltr" className="min-w-0 break-all text-start font-mono text-xs text-stone-textSub">
-            {location.where}
+            {shownWhere(location.where, location.backend, desktop)}
           </code>
           {onChange && (
             <Button label={t("storage.add.change")} labelKey="storage.add.change" glyph={<IconPencil />} tone="neutral" onClick={onChange} />
@@ -117,7 +119,7 @@ export function ConnectionCard({ edit, onChange, hueIndex }: { edit: LocationEdi
                   glyph={<DomainGlyph domain={section.domain} />}
                   note={
                     <code dir="ltr" className="break-all text-start font-mono">
-                      {section.where}
+                      {shownWhere(section.where, location.backend, desktop)}
                     </code>
                   }
                 >

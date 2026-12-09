@@ -14,6 +14,11 @@ describe("hostPath", () => {
   it("keeps a Unix path rooted in the desktop app", () => {
     expect(hostPath("", "home/jonas/Documents")).toBe("/home/jonas/Documents");
   });
+
+  it("reads a root of / as the computer's own, as the desktop app reports it", () => {
+    expect(hostPath("/", "home/jonas/Quelle Daten")).toBe("/home/jonas/Quelle Daten");
+    expect(hostPath("/", "C/Users/anna")).toBe("C:\\Users\\anna");
+  });
 });
 
 describe("folderExample", () => {

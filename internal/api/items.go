@@ -7,7 +7,6 @@ import (
 	"errors"
 	"log"
 	"net/http"
-	"slices"
 
 	"github.com/junkerderprovinz/bombvault/internal/dockercli"
 	"github.com/junkerderprovinz/bombvault/internal/platform"
@@ -357,21 +356,27 @@ func (h *Handler) backupItems(ctx context.Context, settings store.Settings) (ite
 		return nil, nil, err
 	}
 	unlisted = []string{}
-	containers, listed, err := h.containerItems(ctx, settings, hist)
-	if err != nil {
-		return nil, nil, err
+	// A desktop has neither Docker nor libvirt to ask.
+	if h.svc.offers("containers") {
+		containers, listed, err := h.containerItems(ctx, settings, hist)
+		if err != nil {
+			return nil, nil, err
+		}
+		if !listed {
+			unlisted = append(unlisted, "container")
+		}
+		items = append(items, containers...)
 	}
-	if !listed {
-		unlisted = append(unlisted, "container")
+	if h.svc.offers("vms") {
+		vms, listed, err := h.vmItems(ctx, settings, hist)
+		if err != nil {
+			return nil, nil, err
+		}
+		if !listed {
+			unlisted = append(unlisted, "vm")
+		}
+		items = append(items, vms...)
 	}
-	vms, listed, err := h.vmItems(ctx, settings, hist)
-	if err != nil {
-		return nil, nil, err
-	}
-	if !listed {
-		unlisted = append(unlisted, "vm")
-	}
-	items = slices.Concat(containers, vms)
 
 	sets, err := h.store.ListFileSets()
 	if err != nil {

@@ -9,6 +9,7 @@ import type {
   StorageLocationCapacity,
   StorageLocationSection,
 } from "./api";
+import { hostPath } from "./hostPath";
 import { FORECAST_CAP_WEEKS, FORECAST_WARN_WEEKS, humanBytes } from "./forecast";
 import type { useT } from "./i18n";
 import type { KeepCounts } from "./keepPlan";
@@ -76,6 +77,13 @@ export function ownFolderSection(location: StorageLocation, domain: string): Sto
 export function localName(t: T, locations: StorageLocation[], domain: string): string {
   const at = locations.find((location) => ownFolderSection(location, domain));
   return at?.name ?? t("placement.segLocal");
+}
+
+/** shownWhere is where a location or one of its sections lies, as the person
+ *  reads it: a folder on the computer as the computer writes it in the
+ *  desktop app, anything else as the server names it. */
+export function shownWhere(where: string, backend: string, desktop: boolean): string {
+  return desktop && backend === "local" ? hostPath("", where) : where;
 }
 
 /** The domains that keep backups at the location, each once, in the order the
