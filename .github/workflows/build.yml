@@ -248,8 +248,10 @@ jobs:
           labels: |
             ${{ needs.release.outputs.tag != '' && format('org.opencontainers.image.revision={0}', needs.release.outputs.sha) || '' }}
 
-      # Tag builds and rebuilds of the newest release use the tag. Other builds
-      # use the latest release plus branch and short SHA (v3.1.0+main.4c0c987),
+      # Tag builds, rebuilds of the newest release and main builds that take
+      # latest for Renovate merges alone use the release tag, since their code
+      # is that release's. Other builds use the latest release plus branch and
+      # short SHA (v3.1.0+main.4c0c987),
       # so the log banner and the WebUI show where the image came from. SemVer
       # build metadata allows only alphanumerics, hyphens and dots, and
       # internal/releasenotes parses the version, so slashes and underscores
@@ -259,11 +261,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE: ${{ needs.release.outputs.tag }}
+          COMPONENTS_TAG: ${{ steps.latest.outputs.move == 'true' && needs.state.outputs.tag || '' }}
         run: |
           if [ -n "$RELEASE" ]; then
             v="$RELEASE"
           elif [ "${{ github.ref_type }}" = "tag" ]; then
             v="${{ github.ref_name }}"
+          elif [ -n "$COMPONENTS_TAG" ]; then
+            v="$COMPONENTS_TAG"
           else
             tag=$(gh release view -R "${{ github.repository }}" --json tagName --jq .tagName 2>/dev/null || true)
             sha=$(printf '%s' "${{ github.sha }}" | cut -c1-7)
