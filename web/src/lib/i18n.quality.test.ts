@@ -66,6 +66,8 @@ const SAME_AS_EN_IS_FINE = new Set<string>([
  * then translated in one pass and leave this list.
  */
 const AWAITING_TRANSLATION = new Set<string>([
+  "files.pathAbsoluteTo",
+  "files.pathAbsoluteToDesktop",
   "nodes.step.kind",
   "nodes.kindIntro",
   "nodes.kindServer",

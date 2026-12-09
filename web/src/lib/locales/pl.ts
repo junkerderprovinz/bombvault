@@ -5674,6 +5674,8 @@ const pl: Partial<Translations> = {
   "backups.add.diskLine": "An image of the disk with the system, to bring the computer back in one piece",
   "files.pathHintDesktop": "The folder on this computer to back up.",
   "files.pathInvalidDesktop": "That path doesn't lead to a folder on this computer. Write it like the example in the field, or pick it with “{browse}”.",
+  "files.pathAbsoluteToDesktop": "This is a full path. Enter {path} instead, or pick the folder with “{browse}”.",
+  "files.pathAbsoluteTo": "This is a full path on the host. Folders here start at the Host Data mount, so enter {path} instead.",
   "files.pathNotFoundDesktop": "There is no such folder on this computer. Check the path, or pick the folder with “{browse}”.",
   "files.setInsideRepoDesktop": "This folder lies inside the storage location of its own backups, so every backup would hold the ones before it. Pick a folder outside it, or keep the backups in another place.",
   "files.notOnDriveDesktop": "Write the path of a folder on a drive of this computer, like C/Users/Name/Documents, or pick it with “{browse}”.",

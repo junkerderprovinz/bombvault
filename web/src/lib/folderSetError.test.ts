@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { folderSetError } from "./folderSetError";
-import { en, type TranslationKey } from "./i18n";
+import { de, en, type TranslationKey } from "./i18n";
+import { isolateLtr } from "./ltrFragments";
 
 const t = (key: TranslationKey) => en[key];
 const server = "invalid path: must be a relative subpath under the host mount";
@@ -27,6 +28,16 @@ describe("folderSetError", () => {
     const share = folderSetError(t, { ok: false, error: "x", code: "location-network-share" }, true);
     expect(onDrive).toBe(en["files.notOnDriveDesktop"].replace("{browse}", en["folder.browseTitle"]));
     expect(share).toBe(en["files.networkShareDesktop"]);
+  });
+
+  it("names the path to enter instead of a full path, in the desktop app and on a server", () => {
+    const res = { ok: false, error: server, code: "set-path-invalid", suggest: "C/Users/anna/Docs" };
+    const path = isolateLtr("C/Users/anna/Docs");
+    expect(folderSetError(t, res, true)).toBe(en["files.pathAbsoluteToDesktop"].replace("{path}", path).replace("{browse}", en["folder.browseTitle"]));
+    expect(folderSetError(t, res, false)).toBe(en["files.pathAbsoluteTo"].replace("{path}", path));
+    const german = (key: TranslationKey) => de[key];
+    expect(folderSetError(german, res, false)).toContain("gib also");
+    expect(folderSetError(german, res, false)).toContain(path);
   });
 
   it("keeps the server's own words on a server", () => {
