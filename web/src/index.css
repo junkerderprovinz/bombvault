@@ -7782,6 +7782,7 @@ a.glim-version-number {
 .glim-welcome-dial-hub { fill: var(--pic); }
 .glim-welcome-bolt { rx: 2px; fill: var(--stone-text-muted); opacity: .6; }
 .glim-welcome-shape { rx: 2px; fill: var(--pic); }
+.glim-start-glyph { color: var(--pic); }
 .glim-start-stand {
   rx: 3px;
   fill: var(--stone-surface2);

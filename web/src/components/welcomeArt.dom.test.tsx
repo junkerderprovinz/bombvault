@@ -6,7 +6,9 @@ import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, render } from "@testing-library/react";
 
 import type { CSSProperties } from "react";
-import { AreasPicture, BackupPicture, Parcel, PlacePicture } from "./welcomeArt";
+import { IconFolder, IconLocal } from "./navGlyphs";
+import { IconNvme } from "./nvmeGlyph";
+import { AreasPicture, BackupPicture, DeskWelcomePicture, Parcel, PlacePicture } from "./welcomeArt";
 
 afterEach(cleanup);
 
@@ -45,6 +47,27 @@ describe("the welcome page's pictures", () => {
     }
     expect(container.querySelector(".glim-welcome-seal")?.textContent).toBe("Backed up");
     expect(container.querySelectorAll(".glim-welcome-confetti").length).toBeGreaterThan(8);
+  });
+
+  it("show the desktop app's computer on its own, with no line under it", () => {
+    const { container } = render(<DeskWelcomePicture done="Backed up" />);
+    expect(container.querySelector(".glim-welcome-floor")).toBeNull();
+  });
+
+  it("put a hard disk, a folder and an NVMe drive on the computer's screen, each in GlimStone's glyph", () => {
+    const { container } = render(<DeskWelcomePicture done="Backed up" />);
+    const marks = (glyph: Element) => glyph.innerHTML;
+    const screen = [...container.querySelectorAll("[data-screen-glyph]")];
+    expect(screen.map((g) => g.getAttribute("data-screen-glyph"))).toEqual(["hdd", "folder", "nvme"]);
+    const own = [<IconLocal key="l" />, <IconFolder key="f" />, <IconNvme key="n" />].map((glyph) => {
+      const { container: one, unmount } = render(glyph);
+      const svg = marks(one.querySelector("svg")!);
+      unmount();
+      return svg;
+    });
+    expect(screen.map((g) => marks(g.querySelector("svg")!))).toEqual(own);
+    const parcels = [...container.querySelectorAll(".glim-start-parcel")];
+    expect(parcels.map((g) => marks(g.querySelector("svg")!))).toEqual(own);
   });
 
   it("send each parcel in its own hue, from where the page measured to where it lands", () => {

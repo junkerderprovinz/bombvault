@@ -7,7 +7,8 @@
 // closed, the last one with its badge.
 import type { CSSProperties, ReactNode } from "react";
 import { hueVars } from "../lib/appearance";
-import { IconCheck } from "./navGlyphs";
+import { IconCheck, IconFolder, IconLocal } from "./navGlyphs";
+import { IconNvme } from "./nvmeGlyph";
 
 /** Where a kind's tile sits in the first picture and the vault's opening in
  *  the second, in the pictures' own 240 by 140 units. */
@@ -144,34 +145,48 @@ export function Parcel({ turn, style }: { turn: number; style: CSSProperties }) 
   );
 }
 
-/** Where a kind sits on the screen of the computer in the desktop app's
+/** Where a drive sits on the screen of the computer in the desktop app's
  *  welcome, and where the vault beside it opens, in the picture's own units. */
 const SCREEN_AT = [0, 1, 2].map((i) => [85 + i * 35, 56] as const);
 const DESK_VAULT_AT = [320, 74] as const;
 
+/** What a computer keeps, by the glyph the app names it with elsewhere: its
+ *  hard disk, a folder and its NVMe drive. */
+const DRIVES = [
+  ["hdd", <IconLocal key="hdd" />],
+  ["folder", <IconFolder key="folder" />],
+  ["nvme", <IconNvme key="nvme" />],
+] as const;
+
+/** A glyph's 16-unit box centred on x,y at the given size. */
+function placed(x: number, y: number, size: number) {
+  return `translate(${x} ${y}) scale(${size / 16}) translate(-8 -8)`;
+}
+
 /**
- * DeskWelcomePicture is the desktop app's welcome: this computer, its files
+ * DeskWelcomePicture is the desktop app's welcome: this computer, its drives
  * on the screen, and the vault beside it. While the screen's bar fills, each
- * file hops across into the open vault, the door shuts behind them, the dial
- * locks and the seal says so. At rest, or with motion off, the files stay on
+ * one hops across into the open vault, the door shuts behind them, the dial
+ * locks and the seal says so. At rest, or with motion off, the drives stay on
  * the screen and the vault stands locked with its seal.
  */
 export function DeskWelcomePicture({ done }: { done: string }) {
   const [toX, toY] = DESK_VAULT_AT;
   return (
     <svg viewBox="0 -24 440 174" className="glim-welcome-svg" aria-hidden="true">
-      <line className="glim-welcome-floor" x1="16" y1="126" x2="424" y2="126" />
       <svg x="0" y="0" width="240" height="140" viewBox="0 0 240 140" overflow="visible">
         <rect className="glim-welcome-body" x="50" y="22" width="140" height="82" />
         <rect className="glim-welcome-hole" x="58" y="30" width="124" height="66" />
         <rect className="glim-start-stand" x="112" y="104" width="16" height="12" />
         <rect className="glim-start-stand" x="92" y="116" width="56" height="7" />
-        {KINDS.map((kind, i) => {
+        {DRIVES.map(([name, glyph], i) => {
           const [x, y] = SCREEN_AT[i]!;
           return (
-            <g key={i} className="glim-hue glim-pic" style={hueVars(i) as CSSProperties}>
+            <g key={name} className="glim-hue glim-pic" style={hueVars(i) as CSSProperties}>
               <rect className="glim-welcome-tile" x={x - 14} y={y - 13} width="28" height="26" />
-              <g transform={`translate(${x} ${y}) scale(.9)`}>{kind}</g>
+              <g data-screen-glyph={name} className="glim-start-glyph" transform={placed(x, y, 16)}>
+                {glyph}
+              </g>
             </g>
           );
         })}
@@ -194,13 +209,13 @@ export function DeskWelcomePicture({ done }: { done: string }) {
           </g>
         </g>
       </svg>
-      {KINDS.map((kind, i) => {
+      {DRIVES.map(([name, glyph], i) => {
         const [x, y] = SCREEN_AT[i]!;
         const flight = { ...hueVars(i), "--turn": i, "--fly-from-x": `${x - toX}px`, "--fly-from-y": `${y - toY}px` } as CSSProperties;
         return (
-          <g key={i} transform={`translate(${toX} ${toY})`}>
-            <g className="glim-hue glim-pic glim-start-parcel" style={flight}>
-              <g transform="scale(1.1)">{kind}</g>
+          <g key={name} transform={`translate(${toX} ${toY})`}>
+            <g className="glim-hue glim-pic glim-start-parcel glim-start-glyph" style={flight}>
+              <g transform={placed(0, 0, 18)}>{glyph}</g>
             </g>
           </g>
         );
