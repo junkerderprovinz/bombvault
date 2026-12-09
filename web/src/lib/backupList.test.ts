@@ -8,6 +8,7 @@ import {
   batchParts,
   canBackUp,
   diskFree,
+  offersDiskImages,
   entriesOf,
   entryTarget,
   filterEntries,
@@ -474,6 +475,13 @@ describe("stacks", () => {
 });
 
 describe("a desktop build without disk images", () => {
+  it("is any build that does not ask for them, since only a tree with the disk pages can offer one", () => {
+    expect(offersDiskImages(undefined)).toBe(false);
+    expect(offersDiskImages("")).toBe(false);
+    expect(offersDiskImages("off")).toBe(false);
+    expect(offersDiskImages("on")).toBe(true);
+  });
+
   it("offers folders alone", () => {
     for (const key of ["desk.aloneSub", "backups.add.hintDesktop"] as const) {
       expect(en[diskFree(key, true)]).toBe(en[key]);

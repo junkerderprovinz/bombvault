@@ -56,8 +56,7 @@ mkdirSync(join(build, 'tools'), { recursive: true })
 // Vite keeps what earlier builds left in web/dist, and the program would
 // carry all of it.
 rmSync(join(root, 'web', 'dist', 'assets'), { recursive: true, force: true })
-// The instance takes no disk images, so the app offers folders alone.
-run('npm', ['run', 'build'], join(root, 'web'), { VITE_DISK_IMAGES: 'off' })
+run('npm', ['run', 'build'], join(root, 'web'))
 
 // The same restic and rclone as the container, by the versions its
 // Dockerfile pins.

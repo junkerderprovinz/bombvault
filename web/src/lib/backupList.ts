@@ -44,9 +44,16 @@ export type AddedKind = (typeof ADDED_KINDS)[number];
  *  has a page of its own rather than a form in the Add window. */
 export const DISK_ADD_PATH = "/disks/sets/new";
 
-/** DISK_IMAGES is whether the desktop app offers an image of the whole disk.
- *  A build whose instance takes no images sets VITE_DISK_IMAGES to "off". */
-export const DISK_IMAGES = import.meta.env.VITE_DISK_IMAGES !== "off";
+/** offersDiskImages is whether a build offers an image of the whole disk. A
+ *  build asks for it with VITE_DISK_IMAGES set to "on", and only a tree with
+ *  the disk pages may, so a build that says nothing never leads to a page it
+ *  lacks. */
+export function offersDiskImages(flag: string | undefined): boolean {
+  return flag === "on";
+}
+
+/** DISK_IMAGES is whether the desktop app offers an image of the whole disk. */
+export const DISK_IMAGES = offersDiskImages(import.meta.env.VITE_DISK_IMAGES);
 
 // The desktop texts that offer the whole disk, each with its words for
 // folders alone.

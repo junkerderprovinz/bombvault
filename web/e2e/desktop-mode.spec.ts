@@ -18,6 +18,7 @@ import { overflow, settle } from "./entries";
 import { PHRASE } from "./nodes";
 
 const t = words("en");
+const wordsDe = words("de");
 
 test.afterEach(async ({ page }) => {
   await page.unrouteAll({ behavior: "ignoreErrors" });
@@ -101,6 +102,22 @@ test("the settings of a computer leave out a server's address, sidebar pins and 
   await page.goto("/settings/restore");
   await expect(page.getByText("C:\\Users\\anna\\Restored").first()).toBeVisible();
   await expect(page.getByRole("switch", { name: t("tile.restore.perSection") })).toHaveCount(0);
+});
+
+test("the instances page keeps its pairing action at the foot of the window, where the backups page keeps its own", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name.startsWith("mobile"), "a phone has its own bar");
+  await open(page, "/backups");
+  const add = page.getByTestId("page-actions").getByRole("button", { name: t("folders.add"), exact: true });
+  await expect(add).toBeVisible();
+  await settle(page);
+  const backups = (await add.boundingBox())!;
+  await page.getByRole("link", { name: t("instances.title") }).click();
+  const pair = page.getByTestId("page-actions").getByRole("button", { name: t("pairing.title"), exact: true });
+  await expect(pair).toBeVisible();
+  await settle(page);
+  const instances = (await pair.boundingBox())!;
+  expect(instances.y).toBe(backups.y);
+  expect(instances.x + instances.width).toBe(backups.x + backups.width);
 });
 
 test("a computer on its own joins a server with the server's twelve words and keeps its plan", async ({ page }) => {
@@ -191,12 +208,38 @@ test("a folder holds the plans every folder shares, since there is no Schedule p
   await expect(plans.getByText(t("desktop.folderPlan"), { exact: true })).toHaveCount(0);
 });
 
-test("adding offers a folder or the whole disk and nothing a server has", async ({ page }) => {
+test("every step of the first start has the welcome's size and keeps its buttons in one place", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name.startsWith("mobile"), "a phone has no window to keep");
+  for (const lang of ["en", "de"] as const) {
+    const words = lang === "en" ? t : wordsDe;
+    await stageDesktop(page, "first", { lang });
+    await page.goto("/");
+    const card = page.locator(".glim-signin-card");
+    const skip = page.getByRole("button", { name: words("desk.skip") });
+    await expect(page.locator("[data-start-picture]")).toBeVisible();
+    await settle(page);
+    const welcome = (await card.boundingBox())!;
+    const welcomeSkip = (await skip.boundingBox())!;
+
+    await page.getByRole("button", { name: new RegExp(`^${words("desk.join")}`) }).click();
+    await expect(page.getByLabel(words("desk.joinLabel"))).toBeVisible();
+    await settle(page);
+    const join = (await card.boundingBox())!;
+    expect(join, lang).toEqual(welcome);
+    expect((await skip.boundingBox())!, lang).toEqual(welcomeSkip);
+    const back = (await page.getByRole("button", { name: words("common.back"), exact: true }).boundingBox())!;
+    expect(back.y, lang).toBe(welcomeSkip.y);
+    expect(Math.round(back.x + back.width), lang).toBe(Math.round(welcome.x + welcome.width - (welcomeSkip.x - welcome.x)));
+    await page.unrouteAll({ behavior: "ignoreErrors" });
+  }
+});
+
+test("adding opens the folder form straight away, with nothing a server has", async ({ page }) => {
   await open(page, "/backups");
   await page.getByRole("button", { name: t("folders.add") }).click();
   const dialog = page.getByRole("dialog");
-  await expect(dialog.getByRole("button", { name: new RegExp(`^${t("backups.add.folder")}`) })).toBeVisible();
-  await expect(dialog.getByRole("button", { name: new RegExp(`^${t("backups.add.disk")}`) })).toBeVisible();
+  await expect(dialog.locator("[data-location-buttons]")).toBeVisible();
+  await expect(dialog.getByRole("button", { name: new RegExp(`^${t("backups.add.disk")}`) })).toHaveCount(0);
   await expect(dialog).not.toContainText("ZFS");
   await expect(dialog).not.toContainText("/mnt");
 });
@@ -207,21 +250,14 @@ test("the first start leads a computer on its own to its first folder", async ({
   await expect(page.getByTestId("desktop-sidebar")).toHaveCount(0);
   await page.getByRole("button", { name: new RegExp(`^${t("desk.alone")}`) }).click();
 
-  await expect(page.getByText(t("desk.whatIntro"))).toBeVisible();
-  await expect(page.getByRole("switch")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: new RegExp(`^${t("desk.pickDisk")}`) })).toBeVisible();
-  await page.getByRole("button", { name: t("common.back"), exact: true }).click();
-  await page.getByRole("button", { name: new RegExp(`^${t("desk.alone")}`) }).click();
-  await page.getByRole("button", { name: new RegExp(`^${t("desk.pickFolder")}`) }).click();
-
   await expect(page).toHaveURL(/\/backups$/);
-  await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(page.getByRole("dialog").locator("[data-location-buttons]")).toBeVisible();
   expect(calls.started).toBe(1);
   expect((await overflow(page)).pan).toBe(0);
 });
 
 test("the first start can be skipped from every screen", async ({ page }) => {
-  for (const way of [null, "desk.alone", "desk.join"] as const) {
+  for (const way of [null, "desk.join"] as const) {
     const calls = await open(page, "/", "first");
     if (way) await page.getByRole("button", { name: new RegExp(`^${t(way)}`) }).click();
     await page.getByRole("button", { name: t("desk.skip") }).click();
@@ -270,7 +306,6 @@ test("adding a folder offers its storage locations as plain buttons, without lin
   await open(page, "/backups");
   await page.getByRole("button", { name: t("folders.add"), exact: true }).click();
   const dialog = page.getByRole("dialog");
-  await dialog.getByRole("button", { name: new RegExp(`^${t("backups.add.folder")}`) }).click();
   const places = dialog.locator("[data-location-buttons]");
   await expect(places).toBeVisible();
   await expect(places.getByRole("button")).not.toHaveCount(0);
