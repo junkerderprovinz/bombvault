@@ -2180,7 +2180,10 @@ const maxUnreadableItems = 5
 
 // unreadableItems names the files a backup skipped, from the per-item error
 // lines restic --json writes, each with restic's own message, which carries
-// the path. They are what the person has to fix, so the paths stay in.
+// the path. They are what the person has to fix, so the paths stay in. A
+// file the scan passed over is named by its item alone: on Windows the
+// message drops the dot or space the name ends in, which is why the file
+// could not be read.
 func unreadableItems(stderr string) string {
 	var named []string
 	seen := map[string]bool{}
@@ -2190,7 +2193,12 @@ func unreadableItems(stderr string) string {
 		if !strings.HasPrefix(strings.TrimSpace(line), "{") || json.Unmarshal([]byte(strings.TrimSpace(line)), &e) != nil || e.MessageType != "error" {
 			continue
 		}
-		msg := strings.Join(strings.Fields(cmp.Or(e.Error.Message, e.Item)), " ")
+		var msg string
+		if e.During == "scan" && e.Item != "" {
+			msg = cmp.Or(hostfs.Virtual(e.Item), e.Item)
+		} else {
+			msg = strings.Join(strings.Fields(cmp.Or(e.Error.Message, e.Item)), " ")
+		}
 		if msg == "" || seen[msg] {
 			continue
 		}

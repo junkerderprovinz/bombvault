@@ -1,7 +1,9 @@
 package restic
 
 import (
+	"encoding/json"
 	"fmt"
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -22,5 +24,37 @@ func TestTheSkippedFilesAreNamedUpToALimitAndCounted(t *testing.T) {
 	}
 	if unreadableItems("Warning: at least one source file could not be read") != "" {
 		t.Fatal("a stderr without error objects named files")
+	}
+}
+
+// restic 0.20.0 on Windows passes over a name that ends in a dot or a space.
+// Its message names the file without that ending, behind the long path
+// prefix, in the language of Windows.
+func TestAFileTheScanPassedOverIsNamedAsItIs(t *testing.T) {
+	for _, c := range []struct{ msg, item, virtual string }{
+		{
+			msg:     `GetFileAttributesEx \\?\C:\Users\Anna\src\endet mit punkt: Das System kann die angegebene Datei nicht finden.`,
+			item:    `C:\Users\Anna\src\endet mit punkt.`,
+			virtual: "/C/Users/Anna/src/endet mit punkt.",
+		},
+		{
+			msg:     `GetFileAttributesEx \\?\C:\Users\Anna\src\endet mit leer: Das System kann die angegebene Datei nicht finden.`,
+			item:    `C:\Users\Anna\src\endet mit leer `,
+			virtual: "/C/Users/Anna/src/endet mit leer ",
+		},
+	} {
+		var e restoreJSONError
+		e.MessageType, e.Error.Message, e.During, e.Item = "error", c.msg, "scan", c.item
+		line, err := json.Marshal(e)
+		if err != nil {
+			t.Fatal(err)
+		}
+		want := c.item
+		if runtime.GOOS == "windows" {
+			want = c.virtual
+		}
+		if got := unreadableItems(string(line)); got != want {
+			t.Errorf("reason = %q, want %q", got, want)
+		}
 	}
 }
