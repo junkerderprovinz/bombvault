@@ -2944,6 +2944,7 @@ const nl: Partial<Translations> = {
   "settingsIO.importFailed": "Importeren mislukt",
   "settingsIO.problem.version": "Dit bestand heeft formaatversie {n}, die deze versie van BombVault niet kan lezen.",
   "settingsIO.problem.unreadable": "Dit is geen instellingenbestand van BombVault, of het is leeg.",
+  "settingsIO.problem.password": "This file is locked with a password. Unlock it with age -d first, then import the unlocked file.",
   "settingsIO.problem.schedule": "Een schema in het bestand is niet te lezen, of herhaalt zich op een manier die deze versie er niet voor biedt.",
   "settingsIO.problem.path": "BombVault weigert een pad in de instellingen van het bestand.",
   "settingsIO.problem.setting": "De instelling {name} in het bestand heeft een waarde die deze versie niet aanneemt.",

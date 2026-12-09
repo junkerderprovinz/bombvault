@@ -2935,6 +2935,7 @@ const vi: Partial<Translations> = {
   "settingsIO.importFailed": "Nhập thất bại",
   "settingsIO.problem.version": "Tệp này có phiên bản định dạng {n}, mà phiên bản BombVault này không đọc được.",
   "settingsIO.problem.unreadable": "Đây không phải tệp cài đặt của BombVault, hoặc tệp trống.",
+  "settingsIO.problem.password": "This file is locked with a password. Unlock it with age -d first, then import the unlocked file.",
   "settingsIO.problem.schedule": "Một lịch trong tệp không đọc được, hoặc lặp lại theo cách mà phiên bản này không hỗ trợ.",
   "settingsIO.problem.path": "BombVault từ chối một đường dẫn trong cài đặt của tệp.",
   "settingsIO.problem.setting": "Cài đặt {name} trong tệp có giá trị mà phiên bản này không chấp nhận.",

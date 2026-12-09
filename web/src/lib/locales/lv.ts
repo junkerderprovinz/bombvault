@@ -3460,6 +3460,7 @@ const lv: Partial<Translations> = {
   "settingsIO.importFailed": "Imports neizdevās",
   "settingsIO.problem.version": "Šī faila formāta versija ir {n}, un šī BombVault versija to nevar nolasīt.",
   "settingsIO.problem.unreadable": "Tas nav BombVault iestatījumu fails, vai tas ir tukšs.",
+  "settingsIO.problem.password": "This file is locked with a password. Unlock it with age -d first, then import the unlocked file.",
   "settingsIO.problem.schedule": "Faila grafiku nevar nolasīt, vai tas atkārtojas veidā, ko šī versija tam nepiedāvā.",
   "settingsIO.problem.path": "BombVault noraida ceļu faila iestatījumos.",
   "settingsIO.problem.setting": "Faila iestatījumam {name} ir vērtība, ko šī versija nepieņem.",

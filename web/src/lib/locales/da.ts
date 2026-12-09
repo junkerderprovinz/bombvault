@@ -2944,6 +2944,7 @@ const da: Partial<Translations> = {
   "settingsIO.importFailed": "Import mislykkedes",
   "settingsIO.problem.version": "Denne fil har formatversion {n}, som denne version af BombVault ikke kan læse.",
   "settingsIO.problem.unreadable": "Dette er ikke en BombVault-indstillingsfil, eller den er tom.",
+  "settingsIO.problem.password": "This file is locked with a password. Unlock it with age -d first, then import the unlocked file.",
   "settingsIO.problem.schedule": "En tidsplan i filen kan ikke læses eller gentages på en måde, som denne version ikke tilbyder for den.",
   "settingsIO.problem.path": "BombVault afviser en sti i filens indstillinger.",
   "settingsIO.problem.setting": "Indstillingen {name} i filen har en værdi, som denne version ikke accepterer.",

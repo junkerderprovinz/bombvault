@@ -2945,6 +2945,7 @@ const th: Partial<Translations> = {
   "settingsIO.importFailed": "การนำเข้าล้มเหลว",
   "settingsIO.problem.version": "ไฟล์นี้มีรูปแบบเวอร์ชัน {n} ซึ่ง BombVault เวอร์ชันนี้อ่านไม่ได้",
   "settingsIO.problem.unreadable": "นี่ไม่ใช่ไฟล์การตั้งค่าของ BombVault หรือเป็นไฟล์ว่าง",
+  "settingsIO.problem.password": "This file is locked with a password. Unlock it with age -d first, then import the unlocked file.",
   "settingsIO.problem.schedule": "กำหนดการในไฟล์อ่านไม่ได้ หรือทำซ้ำในแบบที่เวอร์ชันนี้ไม่มีให้",
   "settingsIO.problem.path": "BombVault ปฏิเสธพาธหนึ่งในการตั้งค่าของไฟล์",
   "settingsIO.problem.setting": "การตั้งค่า {name} ในไฟล์มีค่าที่เวอร์ชันนี้ไม่รับ",

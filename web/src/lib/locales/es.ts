@@ -2942,6 +2942,7 @@ const es: Partial<Translations> = {
   "settingsIO.importFailed": "Error al importar",
   "settingsIO.problem.version": "Este archivo tiene la versión de formato {n}, que esta versión de BombVault no puede leer.",
   "settingsIO.problem.unreadable": "Esto no es un archivo de ajustes de BombVault, o está vacío.",
+  "settingsIO.problem.password": "This file is locked with a password. Unlock it with age -d first, then import the unlocked file.",
   "settingsIO.problem.schedule": "Una programación del archivo no se puede leer, o se repite de una forma que esta versión no ofrece.",
   "settingsIO.problem.path": "BombVault rechaza una ruta de los ajustes del archivo.",
   "settingsIO.problem.setting": "El ajuste {name} del archivo tiene un valor que esta versión no acepta.",

@@ -1,6 +1,7 @@
 package api
 
 import (
+	"bytes"
 	"cmp"
 	"context"
 	"encoding/json"
@@ -358,12 +359,18 @@ func (h *Handler) handleExportSettings(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, failEnvelope(err))
 		return
 	}
+	if password := r.Header.Get(settingsPasswordHeader); password != "" {
+		if body, err = lockSettings(body, password); err != nil {
+			writeJSON(w, http.StatusOK, failEnvelope(err))
+			return
+		}
+	}
 
 	filename := "bombvault-settings-" + time.Now().Format("2006-01-02") + ".json"
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.Header().Set("Content-Disposition", `attachment; filename="`+filename+`"`)
 	w.WriteHeader(http.StatusOK)
-	if _, wErr := w.Write(body); wErr != nil {
+	if _, wErr := w.Write(body); wErr != nil { //nolint:gosec // G705: an attachment, and the password only keys the age cipher around it
 		// Log only the failure, never the body — with credentials it holds the
 		// decrypted off-site secrets.
 		log.Printf("api: settings export: write failed: %v", wErr)
@@ -502,7 +509,18 @@ func decodeExport(w http.ResponseWriter, r *http.Request) (settingsExport, bool)
 		return exp, false
 	}
 	r.Body = http.MaxBytesReader(w, r.Body, 4<<20) // 4 MiB — a config file, not a data blob
-	if err := json.NewDecoder(r.Body).Decode(&exp); err != nil {
+	body, err := io.ReadAll(r.Body)
+	if err != nil {
+		importFail(w, &importProblem{code: "import-unreadable", msg: "malformed import file: expected a BombVault settings-export JSON"})
+		return exp, false
+	}
+	if settingsLocked(body) {
+		if body, err = unlockSettings(body, r.Header.Get(settingsPasswordHeader)); err != nil {
+			importFail(w, err)
+			return exp, false
+		}
+	}
+	if err := json.NewDecoder(bytes.NewReader(body)).Decode(&exp); err != nil {
 		if err == io.EOF {
 			importFail(w, &importProblem{code: "import-unreadable", msg: "empty import file"})
 			return exp, false

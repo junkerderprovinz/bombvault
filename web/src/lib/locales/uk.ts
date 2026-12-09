@@ -2942,6 +2942,7 @@ const uk: Partial<Translations> = {
   "settingsIO.importFailed": "Не вдалося імпортувати",
   "settingsIO.problem.version": "Цей файл має версію формату {n}, яку ця версія BombVault прочитати не може.",
   "settingsIO.problem.unreadable": "Це не файл налаштувань BombVault, або він порожній.",
+  "settingsIO.problem.password": "This file is locked with a password. Unlock it with age -d first, then import the unlocked file.",
   "settingsIO.problem.schedule": "Розклад у файлі неможливо прочитати, або він повторюється так, як ця версія для нього не пропонує.",
   "settingsIO.problem.path": "BombVault відхиляє шлях у налаштуваннях файлу.",
   "settingsIO.problem.setting": "Налаштування {name} у файлі має значення, яке ця версія не приймає.",

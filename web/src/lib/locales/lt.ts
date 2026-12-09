@@ -3460,6 +3460,7 @@ const lt: Partial<Translations> = {
   "settingsIO.importFailed": "Importas nepavyko",
   "settingsIO.problem.version": "Šio failo formato versija yra {n}, o ši BombVault versija jos neperskaito.",
   "settingsIO.problem.unreadable": "Tai ne BombVault nustatymų failas, arba jis tuščias.",
+  "settingsIO.problem.password": "This file is locked with a password. Unlock it with age -d first, then import the unlocked file.",
   "settingsIO.problem.schedule": "Failo tvarkaraščio negalima perskaityti, arba jis kartojasi taip, kaip ši versija jam nesiūlo.",
   "settingsIO.problem.path": "BombVault atmeta kelią failo nustatymuose.",
   "settingsIO.problem.setting": "Failo nustatymas {name} turi reikšmę, kurios ši versija nepriima.",

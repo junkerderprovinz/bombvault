@@ -2944,6 +2944,7 @@ const fi: Partial<Translations> = {
   "settingsIO.importFailed": "Tuonti epäonnistui",
   "settingsIO.problem.version": "Tämän tiedoston muotoversio on {n}, jota tämä BombVaultin versio ei osaa lukea.",
   "settingsIO.problem.unreadable": "Tämä ei ole BombVaultin asetustiedosto, tai se on tyhjä.",
+  "settingsIO.problem.password": "This file is locked with a password. Unlock it with age -d first, then import the unlocked file.",
   "settingsIO.problem.schedule": "Tiedoston ajastusta ei voi lukea, tai se toistuu tavalla, jota tämä versio ei sille tarjoa.",
   "settingsIO.problem.path": "BombVault hylkää polun tiedoston asetuksissa.",
   "settingsIO.problem.setting": "Tiedoston asetuksella {name} on arvo, jota tämä versio ei hyväksy.",

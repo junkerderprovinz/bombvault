@@ -3460,6 +3460,7 @@ const ca: Partial<Translations> = {
   "settingsIO.importFailed": "La importació ha fallat",
   "settingsIO.problem.version": "Aquest fitxer té la versió de format {n}, que aquesta versió de BombVault no pot llegir.",
   "settingsIO.problem.unreadable": "Això no és un fitxer de configuració de BombVault, o és buit.",
+  "settingsIO.problem.password": "This file is locked with a password. Unlock it with age -d first, then import the unlocked file.",
   "settingsIO.problem.schedule": "Una programació del fitxer no es pot llegir, o es repeteix d'una manera que aquesta versió no ofereix.",
   "settingsIO.problem.path": "BombVault rebutja un camí de la configuració del fitxer.",
   "settingsIO.problem.setting": "L'opció {name} del fitxer té un valor que aquesta versió no accepta.",

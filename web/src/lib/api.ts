@@ -2573,13 +2573,34 @@ export function importSettingsPreview(fileText: string): Promise<ImportSettingsR
 /**
  * POST /api/settings/import?apply=true — write a validated settings file: it
  * replaces the current settings + off-site targets and re-encrypts any credentials
- * with this instance's key. Backups, snapshots and history are untouched.
+ * with this instance's key. Backups, snapshots and history are untouched. A file
+ * locked with a password needs it, and is refused with "import-password" without.
  */
-export function importSettingsApply(fileText: string): Promise<ImportSettingsResponse> {
+export function importSettingsApply(fileText: string, password = ""): Promise<ImportSettingsResponse> {
   return fetchJSON("/api/settings/import?apply=true", {
     method: "POST",
     body: fileText,
+    headers: password ? { [SETTINGS_PASSWORD_HEADER]: password } : undefined,
   });
+}
+
+/** The header that carries a settings file's password, so it stays out of the URL. */
+const SETTINGS_PASSWORD_HEADER = "X-Settings-Password";
+
+/** exportSettingsFile fetches every setting with the credentials, locked with
+ *  `password` unless it is empty, as the file to save. It rejects with the
+ *  failure in words. */
+export async function exportSettingsFile(password: string): Promise<Blob> {
+  const res = await send(
+    "/api/settings/export?includeCredentials=true",
+    password ? { headers: { [SETTINGS_PASSWORD_HEADER]: password } } : undefined
+  );
+  // A refusal answers a JSON envelope at 200 too, and only the file comes as an attachment.
+  if (!res.ok || !(res.headers.get("content-disposition") ?? "").includes("attachment")) {
+    const body = (await res.json().catch(() => ({}))) as { code?: string; error?: string };
+    throw new Error(failureOf(res.status, body.code, body.error).message);
+  }
+  return res.blob();
 }
 
 /**

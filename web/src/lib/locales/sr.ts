@@ -3444,6 +3444,7 @@ const sr: Partial<Translations> = {
   "settingsIO.importFailed": "Увоз није успео",
   "settingsIO.problem.version": "Ова датотека има верзију формата {n}, коју ова верзија BombVault-а не може да прочита.",
   "settingsIO.problem.unreadable": "Ово није датотека подешавања BombVault-а или је празна.",
+  "settingsIO.problem.password": "This file is locked with a password. Unlock it with age -d first, then import the unlocked file.",
   "settingsIO.problem.schedule": "Распоред у датотеци не може да се прочита или се понавља на начин који ова верзија за њега не нуди.",
   "settingsIO.problem.path": "BombVault одбија путању у подешавањима датотеке.",
   "settingsIO.problem.setting": "Подешавање {name} у датотеци има вредност коју ова верзија не прихвата.",

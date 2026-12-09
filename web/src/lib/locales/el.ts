@@ -2944,6 +2944,7 @@ const el: Partial<Translations> = {
   "settingsIO.importFailed": "Η εισαγωγή απέτυχε",
   "settingsIO.problem.version": "Αυτό το αρχείο έχει έκδοση μορφής {n}, που αυτή η έκδοση του BombVault δεν μπορεί να διαβάσει.",
   "settingsIO.problem.unreadable": "Αυτό δεν είναι αρχείο ρυθμίσεων του BombVault ή είναι κενό.",
+  "settingsIO.problem.password": "This file is locked with a password. Unlock it with age -d first, then import the unlocked file.",
   "settingsIO.problem.schedule": "Ένα χρονοδιάγραμμα στο αρχείο δεν διαβάζεται ή επαναλαμβάνεται με τρόπο που αυτή η έκδοση δεν προσφέρει γι' αυτό.",
   "settingsIO.problem.path": "Το BombVault απορρίπτει μια διαδρομή στις ρυθμίσεις του αρχείου.",
   "settingsIO.problem.setting": "Η ρύθμιση {name} στο αρχείο έχει τιμή που αυτή η έκδοση δεν δέχεται.",

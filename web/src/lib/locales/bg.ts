@@ -3460,6 +3460,7 @@ const bg: Partial<Translations> = {
   "settingsIO.importFailed": "Импортът е неуспешен",
   "settingsIO.problem.version": "Този файл е във формат версия {n}, която тази версия на BombVault не може да чете.",
   "settingsIO.problem.unreadable": "Това не е файл с настройки на BombVault или е празен.",
+  "settingsIO.problem.password": "This file is locked with a password. Unlock it with age -d first, then import the unlocked file.",
   "settingsIO.problem.schedule": "График във файла не може да се прочете или се повтаря по начин, който тази версия не предлага за него.",
   "settingsIO.problem.path": "BombVault отказва път в настройките на файла.",
   "settingsIO.problem.setting": "Настройката {name} във файла има стойност, която тази версия не приема.",

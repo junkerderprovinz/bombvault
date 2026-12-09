@@ -2942,6 +2942,7 @@ const cs: Partial<Translations> = {
   "settingsIO.importFailed": "Import se nezdařil",
   "settingsIO.problem.version": "Tento soubor má verzi formátu {n}, kterou tato verze BombVault neumí přečíst.",
   "settingsIO.problem.unreadable": "Tohle není soubor nastavení BombVault, nebo je prázdný.",
+  "settingsIO.problem.password": "This file is locked with a password. Unlock it with age -d first, then import the unlocked file.",
   "settingsIO.problem.schedule": "Plán v souboru nejde přečíst, nebo se opakuje způsobem, který mu tato verze nenabízí.",
   "settingsIO.problem.path": "BombVault odmítá cestu v nastavení souboru.",
   "settingsIO.problem.setting": "Nastavení {name} v souboru má hodnotu, kterou tato verze nepřijme.",

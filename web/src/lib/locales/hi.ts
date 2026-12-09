@@ -3460,6 +3460,7 @@ const hi: Partial<Translations> = {
   "settingsIO.importFailed": "इंपोर्ट विफल हुआ",
   "settingsIO.problem.version": "इस फ़ाइल का फ़ॉर्मेट संस्करण {n} है, जिसे BombVault का यह संस्करण नहीं पढ़ सकता।",
   "settingsIO.problem.unreadable": "यह BombVault की सेटिंग्स फ़ाइल नहीं है, या यह खाली है।",
+  "settingsIO.problem.password": "This file is locked with a password. Unlock it with age -d first, then import the unlocked file.",
   "settingsIO.problem.schedule": "फ़ाइल का कोई शेड्यूल पढ़ा नहीं जा सकता, या वह ऐसे दोहराता है जो यह संस्करण उसके लिए नहीं देता।",
   "settingsIO.problem.path": "BombVault फ़ाइल की सेटिंग्स का एक पाथ नहीं मानता।",
   "settingsIO.problem.setting": "फ़ाइल की सेटिंग {name} में ऐसा मान है जिसे यह संस्करण नहीं मानता।",

@@ -104,6 +104,47 @@ test("the settings of a computer leave out a server's address, sidebar pins and 
   await expect(page.getByRole("switch", { name: t("tile.restore.perSection") })).toHaveCount(0);
 });
 
+test("the settings backup of a computer exports with a password and imports a locked file back", async ({ page }) => {
+  await open(page, "/settings/system");
+  const card = page.locator('[data-glim="BackupCard"]');
+  await expect(card).toBeVisible();
+  await expect(page.getByRole("switch", { name: t("settingsIO.includeCredsDesktop") })).toHaveCount(0);
+
+  const locked = ["-----BEGIN AGE ENCRYPTED FILE-----", "YWdl", "-----END AGE ENCRYPTED FILE-----", ""].join("\n");
+  let sent: string | null = null;
+  await page.route("**/api/settings/export**", (route) => {
+    sent = route.request().headers()["x-settings-password"] ?? "";
+    return route.fulfill({
+      body: locked,
+      headers: { "Content-Disposition": 'attachment; filename="bombvault-settings.json"' },
+    });
+  });
+  await card.getByRole("button", { name: /^Export settings$/ }).click();
+  const exportWindow = page.getByRole("dialog");
+  await exportWindow.locator('input[type="password"]').first().fill("correct horse");
+  await exportWindow.locator('input[type="password"]').nth(1).fill("correct horse");
+  const download = page.waitForEvent("download");
+  await exportWindow.getByRole("button", { name: /^Export settings$/ }).click();
+  expect((await download).suggestedFilename()).toMatch(/^bombvault-\d{4}-\d{2}-\d{2}\.json$/);
+  expect(sent).toBe("correct horse");
+
+  let opened: string | null = null;
+  await page.route("**/api/settings/import**", (route) => {
+    opened = route.request().headers()["x-settings-password"] ?? "";
+    return route.fulfill({ json: { ok: true, applied: true } });
+  });
+  await card.locator('input[type="file"]').setInputFiles({
+    name: "bombvault-2026-12-09.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(locked),
+  });
+  const importWindow = page.getByRole("dialog");
+  await importWindow.locator('input[type="password"]').fill("correct horse");
+  await importWindow.getByRole("button", { name: /^Import settings$/ }).click();
+  await expect(importWindow).toHaveCount(0);
+  expect(opened).toBe("correct horse");
+});
+
 test("the instances page keeps its pairing action at the foot of the window, where the backups page keeps its own", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name.startsWith("mobile"), "a phone has its own bar");
   await open(page, "/backups");

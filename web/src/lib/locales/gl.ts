@@ -3460,6 +3460,7 @@ const gl: Partial<Translations> = {
   "settingsIO.importFailed": "A importación fallou",
   "settingsIO.problem.version": "Este ficheiro ten a versión de formato {n}, que esta versión de BombVault non pode ler.",
   "settingsIO.problem.unreadable": "Isto non é un ficheiro de axustes de BombVault, ou está baleiro.",
+  "settingsIO.problem.password": "This file is locked with a password. Unlock it with age -d first, then import the unlocked file.",
   "settingsIO.problem.schedule": "Unha programación do ficheiro non se pode ler, ou repítese dun xeito que esta versión non ofrece.",
   "settingsIO.problem.path": "BombVault rexeita unha ruta dos axustes do ficheiro.",
   "settingsIO.problem.setting": "O axuste {name} do ficheiro ten un valor que esta versión non acepta.",

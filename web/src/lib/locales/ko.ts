@@ -2935,6 +2935,7 @@ const ko: Partial<Translations> = {
   "settingsIO.importFailed": "가져오기 실패",
   "settingsIO.problem.version": "이 파일의 형식 버전은 {n}이며, 이 버전의 BombVault는 읽을 수 없습니다.",
   "settingsIO.problem.unreadable": "BombVault 설정 파일이 아니거나 비어 있습니다.",
+  "settingsIO.problem.password": "This file is locked with a password. Unlock it with age -d first, then import the unlocked file.",
   "settingsIO.problem.schedule": "파일의 일정을 읽을 수 없거나, 이 버전이 제공하지 않는 방식으로 반복됩니다.",
   "settingsIO.problem.path": "BombVault가 파일 설정의 경로를 거부합니다.",
   "settingsIO.problem.setting": "파일의 {name} 설정에 이 버전이 받지 않는 값이 있습니다.",

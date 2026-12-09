@@ -515,12 +515,12 @@ export function useSettingsStore() {
   // debounce armed just before the click would elapse meanwhile and queue its
   // write behind the import, landing a value typed against the replaced
   // configuration. `importing` keeps the map empty for the rest of the window.
-  async function applyImportedSettings(fileText: string) {
+  async function applyImportedSettings(fileText: string, password = "") {
     importing.current = true;
     cancelAllDebounces();
     return queueSettingsWrite(async () => {
       try {
-        return await importSettingsApply(fileText);
+        return await importSettingsApply(fileText, password);
       } finally {
         // Reloaded whatever the answer: an import that fails partway, or whose
         // answer is lost, has still written part of the file.

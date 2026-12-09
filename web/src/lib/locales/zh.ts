@@ -2935,6 +2935,7 @@ const zh: Partial<Translations> = {
   "settingsIO.importFailed": "导入失败",
   "settingsIO.problem.version": "此文件的格式版本为 {n}，这一版本的 BombVault 无法读取。",
   "settingsIO.problem.unreadable": "这不是 BombVault 设置文件，或者文件是空的。",
+  "settingsIO.problem.password": "This file is locked with a password. Unlock it with age -d first, then import the unlocked file.",
   "settingsIO.problem.schedule": "文件中的某个计划无法读取，或其重复方式此版本不提供。",
   "settingsIO.problem.path": "BombVault 拒绝文件设置中的一个路径。",
   "settingsIO.problem.setting": "文件中的设置 {name} 含有此版本不接受的值。",

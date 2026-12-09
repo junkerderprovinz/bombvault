@@ -3460,6 +3460,7 @@ const is: Partial<Translations> = {
   "settingsIO.importFailed": "Innflutningur mistókst",
   "settingsIO.problem.version": "Þessi skrá er á sniðútgáfu {n}, sem þessi útgáfa af BombVault getur ekki lesið.",
   "settingsIO.problem.unreadable": "Þetta er ekki stillingaskrá frá BombVault, eða hún er tóm.",
+  "settingsIO.problem.password": "This file is locked with a password. Unlock it with age -d first, then import the unlocked file.",
   "settingsIO.problem.schedule": "Ekki er hægt að lesa tímaáætlun í skránni, eða hún endurtekur sig á hátt sem þessi útgáfa býður ekki upp á.",
   "settingsIO.problem.path": "BombVault hafnar slóða í stillingum skrárinnar.",
   "settingsIO.problem.setting": "Stillingin {name} í skránni hefur gildi sem þessi útgáfa tekur ekki við.",

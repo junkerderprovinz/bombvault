@@ -3460,6 +3460,7 @@ const eu: Partial<Translations> = {
   "settingsIO.importFailed": "Inportazioak huts egin du",
   "settingsIO.problem.version": "Fitxategi honek {n} formatu-bertsioa du, eta BombVault-en bertsio honek ezin du irakurri.",
   "settingsIO.problem.unreadable": "Hau ez da BombVault-en ezarpen-fitxategi bat, edo hutsik dago.",
+  "settingsIO.problem.password": "This file is locked with a password. Unlock it with age -d first, then import the unlocked file.",
   "settingsIO.problem.schedule": "Fitxategiko programazio bat ezin da irakurri, edo bertsio honek eskaintzen ez duen moduan errepikatzen da.",
   "settingsIO.problem.path": "BombVault-ek fitxategiaren ezarpenetako bide bat baztertzen du.",
   "settingsIO.problem.setting": "Fitxategiko {name} ezarpenak bertsio honek onartzen ez duen balio bat du.",

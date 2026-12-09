@@ -23,6 +23,7 @@ export type ImportProblem = PlacementRefusal & {
 const PROBLEM_KEYS: Record<string, TranslationKey> = {
   "import-version": "settingsIO.problem.version",
   "import-unreadable": "settingsIO.problem.unreadable",
+  "import-password": "settingsIO.problem.password",
   "import-schedule": "settingsIO.problem.schedule",
   "import-path": "settingsIO.problem.path",
   "import-setting": "settingsIO.problem.setting",

@@ -2935,6 +2935,7 @@ const ja: Partial<Translations> = {
   "settingsIO.importFailed": "インポートに失敗しました",
   "settingsIO.problem.version": "このファイルの形式バージョンは {n} で、このバージョンの BombVault では読めません。",
   "settingsIO.problem.unreadable": "これは BombVault の設定ファイルではないか、空です。",
+  "settingsIO.problem.password": "This file is locked with a password. Unlock it with age -d first, then import the unlocked file.",
   "settingsIO.problem.schedule": "ファイル内のスケジュールが読めないか、このバージョンが提供していない繰り返し方になっています。",
   "settingsIO.problem.path": "ファイルの設定にあるパスを BombVault が受け付けません。",
   "settingsIO.problem.setting": "ファイルの設定 {name} に、このバージョンが受け付けない値があります。",

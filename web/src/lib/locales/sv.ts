@@ -2944,6 +2944,7 @@ const sv: Partial<Translations> = {
   "settingsIO.importFailed": "Importen misslyckades",
   "settingsIO.problem.version": "Den här filen har formatversion {n}, som den här versionen av BombVault inte kan läsa.",
   "settingsIO.problem.unreadable": "Det här är inte en inställningsfil från BombVault, eller så är den tom.",
+  "settingsIO.problem.password": "This file is locked with a password. Unlock it with age -d first, then import the unlocked file.",
   "settingsIO.problem.schedule": "Ett schema i filen går inte att läsa, eller upprepas på ett sätt som den här versionen inte erbjuder för det.",
   "settingsIO.problem.path": "BombVault avvisar en sökväg i filens inställningar.",
   "settingsIO.problem.setting": "Inställningen {name} i filen har ett värde som den här versionen inte godtar.",

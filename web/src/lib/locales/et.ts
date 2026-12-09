@@ -3460,6 +3460,7 @@ const et: Partial<Translations> = {
   "settingsIO.importFailed": "Import ebaõnnestus",
   "settingsIO.problem.version": "Selle faili vormingu versioon on {n} ja see BombVaulti versioon ei oska seda lugeda.",
   "settingsIO.problem.unreadable": "See ei ole BombVaulti seadete fail või see on tühi.",
+  "settingsIO.problem.password": "This file is locked with a password. Unlock it with age -d first, then import the unlocked file.",
   "settingsIO.problem.schedule": "Faili ajakava ei saa lugeda või kordub see viisil, mida see versioon selle jaoks ei paku.",
   "settingsIO.problem.path": "BombVault keelab faili seadetes oleva tee.",
   "settingsIO.problem.setting": "Faili seadel {name} on väärtus, mida see versioon ei aktsepteeri.",

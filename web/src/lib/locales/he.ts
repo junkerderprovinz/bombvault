@@ -2944,6 +2944,7 @@ const he: Partial<Translations> = {
   "settingsIO.importFailed": "הייבוא נכשל",
   "settingsIO.problem.version": "לקובץ הזה יש גרסת פורמט {n}, שהגרסה הזו של BombVault לא יודעת לקרוא.",
   "settingsIO.problem.unreadable": "זה לא קובץ הגדרות של BombVault, או שהוא ריק.",
+  "settingsIO.problem.password": "This file is locked with a password. Unlock it with age -d first, then import the unlocked file.",
   "settingsIO.problem.schedule": "אי אפשר לקרוא תזמון בקובץ, או שהוא חוזר בצורה שהגרסה הזו לא מציעה לו.",
   "settingsIO.problem.path": "BombVault דוחה נתיב בהגדרות הקובץ.",
   "settingsIO.problem.setting": "להגדרה {name} בקובץ יש ערך שהגרסה הזו לא מקבלת.",

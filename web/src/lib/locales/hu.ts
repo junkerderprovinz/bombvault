@@ -2945,6 +2945,7 @@ const hu: Partial<Translations> = {
   "settingsIO.importFailed": "Az importálás sikertelen",
   "settingsIO.problem.version": "Ennek a fájlnak a formátumverziója {n}, amelyet a BombVault ezen verziója nem tud olvasni.",
   "settingsIO.problem.unreadable": "Ez nem BombVault beállításfájl, vagy üres.",
+  "settingsIO.problem.password": "This file is locked with a password. Unlock it with age -d first, then import the unlocked file.",
   "settingsIO.problem.schedule": "A fájl egyik ütemezése nem olvasható, vagy úgy ismétlődik, ahogy ez a verzió nem kínálja.",
   "settingsIO.problem.path": "A BombVault elutasít egy útvonalat a fájl beállításaiban.",
   "settingsIO.problem.setting": "A fájl {name} beállításának olyan értéke van, amelyet ez a verzió nem fogad el.",

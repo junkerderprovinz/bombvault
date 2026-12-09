@@ -2944,6 +2944,7 @@ const tr: Partial<Translations> = {
   "settingsIO.importFailed": "İçe aktarma başarısız",
   "settingsIO.problem.version": "Bu dosyanın biçim sürümü {n} ve BombVault'un bu sürümü onu okuyamıyor.",
   "settingsIO.problem.unreadable": "Bu bir BombVault ayar dosyası değil ya da boş.",
+  "settingsIO.problem.password": "This file is locked with a password. Unlock it with age -d first, then import the unlocked file.",
   "settingsIO.problem.schedule": "Dosyadaki bir zamanlama okunamıyor ya da bu sürümün sunmadığı bir şekilde tekrarlanıyor.",
   "settingsIO.problem.path": "BombVault, dosyanın ayarlarındaki bir yolu reddediyor.",
   "settingsIO.problem.setting": "Dosyadaki {name} ayarı, bu sürümün kabul etmediği bir değere sahip.",

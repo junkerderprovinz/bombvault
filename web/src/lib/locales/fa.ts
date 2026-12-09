@@ -3460,6 +3460,7 @@ const fa: Partial<Translations> = {
   "settingsIO.importFailed": "ورودی گرفتن ناموفق بود",
   "settingsIO.problem.version": "نسخه‌ی قالب این فایل {n} است و این نسخه از BombVault نمی‌تواند آن را بخواند.",
   "settingsIO.problem.unreadable": "این فایل تنظیمات BombVault نیست، یا خالی است.",
+  "settingsIO.problem.password": "This file is locked with a password. Unlock it with age -d first, then import the unlocked file.",
   "settingsIO.problem.schedule": "یک زمان‌بندی در فایل خوانده نمی‌شود، یا طوری تکرار می‌شود که این نسخه برایش ندارد.",
   "settingsIO.problem.path": "BombVault یک مسیر در تنظیمات فایل را رد می‌کند.",
   "settingsIO.problem.setting": "تنظیم {name} در فایل مقداری دارد که این نسخه نمی‌پذیرد.",

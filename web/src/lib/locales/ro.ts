@@ -2945,6 +2945,7 @@ const ro: Partial<Translations> = {
   "settingsIO.importFailed": "Importul a eșuat",
   "settingsIO.problem.version": "Acest fișier are versiunea de format {n}, pe care această versiune BombVault nu o poate citi.",
   "settingsIO.problem.unreadable": "Acesta nu este un fișier de setări BombVault sau este gol.",
+  "settingsIO.problem.password": "This file is locked with a password. Unlock it with age -d first, then import the unlocked file.",
   "settingsIO.problem.schedule": "Un program din fișier nu poate fi citit sau se repetă într-un fel pe care această versiune nu îl oferă.",
   "settingsIO.problem.path": "BombVault refuză o cale din setările fișierului.",
   "settingsIO.problem.setting": "Setarea {name} din fișier are o valoare pe care această versiune nu o acceptă.",

@@ -2945,6 +2945,7 @@ const ar: Partial<Translations> = {
   "settingsIO.importFailed": "فشل الاستيراد",
   "settingsIO.problem.version": "صيغة هذا الملف هي الإصدار {n}، ولا يستطيع هذا الإصدار من BombVault قراءتها.",
   "settingsIO.problem.unreadable": "هذا ليس ملف إعدادات BombVault، أو أنه فارغ.",
+  "settingsIO.problem.password": "This file is locked with a password. Unlock it with age -d first, then import the unlocked file.",
   "settingsIO.problem.schedule": "لا يمكن قراءة جدول في الملف، أو أنه يتكرر بطريقة لا يقدمها هذا الإصدار له.",
   "settingsIO.problem.path": "يرفض BombVault مسارًا في إعدادات الملف.",
   "settingsIO.problem.setting": "يحمل الإعداد {name} في الملف قيمة لا يقبلها هذا الإصدار.",
