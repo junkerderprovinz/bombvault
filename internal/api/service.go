@@ -15676,9 +15676,8 @@ func (s *Service) exportFlashZip(ctx context.Context, settings store.Settings, s
 	if err != nil {
 		return fmt.Errorf("flash zip export: create temp: %w", err)
 	}
-	// The same zip the download gives: restic's own stores every entry, which
-	// the Unraid USB Creator cannot extract (#136).
-	dumpErr := s.dumpFlashZipCompat(ctx, repo, snapshotID, s.cfg.FlashDir, f, mode)
+	// The same zip the download gives, without the junk entries.
+	dumpErr := s.dumpFlashZip(ctx, repo, snapshotID, s.cfg.FlashDir, f, mode)
 	closeErr := f.Close()
 	if dumpErr != nil {
 		_ = os.Remove(tmp)
@@ -17291,8 +17290,7 @@ func resolveFlashSnapshot(snaps []restic.Snapshot, selector string) (string, err
 // DownloadFlashZip streams a flash snapshot to w as a zip. The live /boot is
 // never touched and no file metadata is restored, so the per-file permission
 // errors a restore to disk runs into on /mnt/user cannot happen, and
-// dumpFlashZipCompat writes a zip the Unraid USB creator accepts, which
-// restic's own zip dump does not.
+// dumpFlashZip leaves out the junk a flash stick collects.
 //
 // "latest" or "" picks the newest snapshot, and an explicit id is checked
 // against the repo. onResolved, when set, gets the resolved id before streaming
@@ -17342,7 +17340,7 @@ func (s *Service) DownloadFlashZip(ctx context.Context, snapshotID, source strin
 		}
 		dst = ageW
 	}
-	if derr := s.dumpFlashZipCompat(ctx, repo, id, s.cfg.FlashDir, dst, mode); derr != nil {
+	if derr := s.dumpFlashZip(ctx, repo, id, s.cfg.FlashDir, dst, mode); derr != nil {
 		// A client that disconnects or cancels the download ends in
 		// context.Canceled, which is no failure.
 		status, msg := "failed", derr.Error()

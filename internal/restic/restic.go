@@ -1658,9 +1658,6 @@ func runBuffered(ctx context.Context, cmd *exec.Cmd, args []string) ([]byte, err
 		}
 		return nil, runError(args, err, stderr.String())
 	}
-	if lErr := snapshotsLoadErr(args, stderr.String()); lErr != nil {
-		return nil, lErr
-	}
 	return stdout.Bytes(), nil
 }
 
@@ -1724,9 +1721,6 @@ func scanLines(cmd *exec.Cmd, args []string, onLine func(line []byte)) ([]byte, 
 			return out, werr
 		}
 		return nil, runError(args, err, stderr.String())
-	}
-	if lErr := snapshotsLoadErr(args, stderr.String()); lErr != nil {
-		return nil, lErr
 	}
 	return out, nil
 }
@@ -2211,17 +2205,6 @@ func (w *stderrWatch) String() string {
 		return w.buf.String()
 	}
 	return w.buf.join(strings.Join(w.middle, "\n") + "\n")
-}
-
-// snapshotsLoadErr is the failure restic snapshots reports while exiting 0: it
-// writes "could not load snapshots" to stderr and an empty list to stdout, which
-// would read as a repository with no backups. A single damaged snapshot is
-// another matter: restic names it with "Ignoring" and lists the others.
-func snapshotsLoadErr(args []string, stderr string) error {
-	if subcommand(args) != "snapshots" || !strings.Contains(stderr, "could not load snapshots") {
-		return nil
-	}
-	return runError(args, nil, stderr)
 }
 
 // backupExit3Err returns a backupUnreadableErr (success-with-warning) when a BACKUP
@@ -3447,8 +3430,8 @@ func (r Restic) Prune(ctx context.Context, repo string, m Mode) error {
 
 // runCounted runs a command whose only progress is restic's plain-text counter
 // lines, "[0:12] 45.00%  12 / 30 packs", and hands each one to the count sink
-// in ctx. check and prune have no JSON progress in restic 0.17. Without a sink
-// it behaves like run.
+// in ctx, since restic prints no JSON progress for check and prune. Without a
+// sink it behaves like run.
 func (r Restic) runCounted(ctx context.Context, args []string, m Mode) error {
 	sink := progress.CountSinkFrom(ctx)
 	if sink == nil {

@@ -6054,7 +6054,7 @@ func (f *fakeResticEngine) DumpZip(_ context.Context, repo, snapshotID, subfolde
 		return f.dumpErr
 	}
 	// A real, minimal zip (not just magic bytes): DownloadFlashZip runs the
-	// dump through a recompress step that parses it as an actual zip.
+	// dump through a filter that parses it as an actual zip.
 	zw := zip.NewWriter(w)
 	fw, err := zw.CreateHeader(&zip.FileHeader{Name: "f.txt", Method: zip.Store})
 	if err != nil {

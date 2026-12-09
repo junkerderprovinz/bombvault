@@ -31,11 +31,9 @@ func TestMain(m *testing.M) {
 		time.Sleep(30 * time.Second)
 		os.Exit(1)
 	case "snapshots-unreadable":
-		// What restic 0.19.1 does with a snapshots folder it cannot read.
-		fmt.Println("[]")
-		fmt.Fprintln(os.Stderr, "List(snapshot) failed: open /repo/snapshots: permission denied")
-		fmt.Fprintln(os.Stderr, "could not load snapshots: open /repo/snapshots: permission denied")
-		os.Exit(0)
+		// What restic 0.20 does with a snapshots folder it cannot read.
+		fmt.Fprintln(os.Stderr, "open /repo/snapshots: permission denied")
+		os.Exit(1)
 	case "snapshot-damaged":
 		fmt.Println(`[{"id":"aa11","time":"2026-11-05T07:16:14Z","paths":["/s"]}]`)
 		fmt.Fprintln(os.Stderr, `Ignoring "00": failed to load snapshot 00: LoadRaw(<snapshot/00>): invalid data returned`)
@@ -155,7 +153,7 @@ func TestASnapshotListingThatFailedIsAnError(t *testing.T) {
 	t.Setenv(fakeResticEnv, "snapshots-unreadable")
 	for _, ctx := range []context.Context{context.Background(), progress.WithSink(context.Background(), func(float64) {})} {
 		snaps, err := r.Snapshots(ctx, "/repo", Mode{})
-		if err == nil || !strings.Contains(err.Error(), "could not load snapshots") {
+		if err == nil || !strings.Contains(err.Error(), "permission denied") {
 			t.Fatalf("listing = %v, %v, want the error restic printed", snaps, err)
 		}
 		if _, err := r.SnapshotsMeta(ctx, "/repo", Mode{}); err == nil {

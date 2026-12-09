@@ -97,7 +97,7 @@ func readZipEntry(t *testing.T, file, name string) []byte {
 // overwrites the same file on the next run.
 func TestExportFlashZipKeep0(t *testing.T) {
 	root := t.TempDir()
-	fake := &flashZipFakeEngine{dumpBytes: buildTestStoredZip(t, map[string][]byte{"bzimage": []byte("first")})}
+	fake := &flashZipFakeEngine{dumpBytes: buildTestDumpZip(t, map[string][]byte{"bzimage": []byte("first")})}
 	svc := &Service{
 		cfg:    config.Config{HostMountRoot: root, DataDir: t.TempDir(), FlashDir: "/boot"},
 		engine: fake,
@@ -122,7 +122,7 @@ func TestExportFlashZipKeep0(t *testing.T) {
 		t.Fatalf("temp file must be gone after a successful export, stat err = %v", err)
 	}
 
-	fake.dumpBytes = buildTestStoredZip(t, map[string][]byte{"bzimage": []byte("second")})
+	fake.dumpBytes = buildTestDumpZip(t, map[string][]byte{"bzimage": []byte("second")})
 	if err := svc.exportFlashZip(context.Background(), settings, "cafebabe", restic.Mode{}, "/repo"); err != nil {
 		t.Fatalf("second exportFlashZip: %v", err)
 	}
@@ -146,7 +146,7 @@ func TestExportFlashZipKeep0(t *testing.T) {
 // and the junk left out.
 func TestTheScheduledExportIsTheZipTheUSBCreatorExtracts(t *testing.T) {
 	root := t.TempDir()
-	fake := &flashZipFakeEngine{dumpBytes: buildTestStoredZip(t, map[string][]byte{
+	fake := &flashZipFakeEngine{dumpBytes: buildTestDumpZip(t, map[string][]byte{
 		"bzfirmware":       bytes.Repeat([]byte("firmware-bytes-"), 100),
 		"previous/bzimage": []byte("old"),
 		".git/config":      []byte("[core]"),
@@ -346,7 +346,7 @@ func TestExportFlashZipDisabled(t *testing.T) {
 // size as its byte count.
 func TestExportFlashZipRecordsRun(t *testing.T) {
 	root := t.TempDir()
-	fake := &flashZipFakeEngine{dumpBytes: buildTestStoredZip(t, map[string][]byte{"bzimage": []byte("digest-me")})}
+	fake := &flashZipFakeEngine{dumpBytes: buildTestDumpZip(t, map[string][]byte{"bzimage": []byte("digest-me")})}
 	st := newFlashExportStore(t)
 	svc := &Service{
 		cfg:    config.Config{HostMountRoot: root, DataDir: t.TempDir(), FlashDir: "/boot"},
@@ -382,7 +382,7 @@ func TestExportFlashZipRecordsRun(t *testing.T) {
 // and a failed dump still sends the end event.
 func TestExportFlashZipEmitsLiveProgress(t *testing.T) {
 	root := t.TempDir()
-	fake := &flashZipFakeEngine{dumpBytes: buildTestStoredZip(t, map[string][]byte{"bzimage": []byte("live")})}
+	fake := &flashZipFakeEngine{dumpBytes: buildTestDumpZip(t, map[string][]byte{"bzimage": []byte("live")})}
 	prog := progress.NewStore()
 	svc := &Service{
 		cfg:      config.Config{HostMountRoot: root, DataDir: t.TempDir(), FlashDir: "/boot"},

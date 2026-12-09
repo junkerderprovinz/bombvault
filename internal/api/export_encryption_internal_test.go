@@ -187,7 +187,7 @@ func TestWriteExportFileAge(t *testing.T) {
 // decrypts to the DumpZip payload.
 func TestExportFlashZipAgeRoundTrip(t *testing.T) {
 	root := t.TempDir()
-	fake := &flashZipFakeEngine{dumpBytes: buildTestStoredZip(t, map[string][]byte{"bzimage": []byte("sealed")})}
+	fake := &flashZipFakeEngine{dumpBytes: buildTestDumpZip(t, map[string][]byte{"bzimage": []byte("sealed")})}
 	id, _ := age.GenerateX25519Identity()
 	svc := &Service{
 		cfg:    config.Config{HostMountRoot: root, DataDir: t.TempDir(), FlashDir: "/boot"},
@@ -227,7 +227,7 @@ func TestExportFlashZipAgeRoundTrip(t *testing.T) {
 // Encryption on without a recipient is an error and writes nothing.
 func TestExportFlashZipRemovesTheLatestFileItDidNotWrite(t *testing.T) {
 	root := t.TempDir()
-	fake := &flashZipFakeEngine{dumpBytes: buildTestStoredZip(t, map[string][]byte{"bzimage": []byte("x")})}
+	fake := &flashZipFakeEngine{dumpBytes: buildTestDumpZip(t, map[string][]byte{"bzimage": []byte("x")})}
 	svc := &Service{cfg: config.Config{HostMountRoot: root, DataDir: t.TempDir(), FlashDir: "/boot"}, engine: fake, store: newFlashExportStore(t)}
 	dir := filepath.Join(root, "export")
 	if err := os.MkdirAll(dir, 0o750); err != nil {
@@ -320,9 +320,9 @@ func (f *downloadFakeEngine) DumpZip(_ context.Context, _, _, _ string, w io.Wri
 // DumpZip payload.
 func TestDownloadFlashZipAgeRoundTrip(t *testing.T) {
 	root := t.TempDir()
-	// A real zip with stored entries, as restic writes it: dumpFlashZipCompat
-	// recompresses the dump and has to parse it.
-	payload := buildTestStoredZip(t, map[string][]byte{"f.txt": []byte("hello flash")})
+	// A real zip, as restic writes it: dumpFlashZip filters the dump and has to
+	// parse it.
+	payload := buildTestDumpZip(t, map[string][]byte{"f.txt": []byte("hello flash")})
 	fake := &downloadFakeEngine{
 		snaps:     []restic.Snapshot{{ID: "aaaa1111bbbb2222"}},
 		dumpBytes: payload,
@@ -349,8 +349,8 @@ func TestDownloadFlashZipAgeRoundTrip(t *testing.T) {
 	if bytes.Equal(buf.Bytes(), payload) {
 		t.Fatal("stream must be ciphertext, not the raw zip payload")
 	}
-	// Recompression changes the bytes (Store to Deflate), so compare the zip
-	// content instead.
+	// The filter writes a new zip around the same entries, so compare the
+	// content.
 	got := ageRoundTripDecrypt(t, buf.Bytes(), id)
 	zr, err := zip.NewReader(bytes.NewReader(got), int64(len(got)))
 	if err != nil {
