@@ -141,7 +141,23 @@ test("a tab strip keeps a colour per tab", async ({ page }, testInfo) => {
   await page.goto("/backups/container/immich");
   const tabs = page.getByRole("tablist", { name: "immich" }).getByRole("tab");
   await expect(tabs).toHaveCount(3);
-  const glyphs = await tabs.evaluateAll((els) => els.map((el) => getComputedStyle(el.querySelector("svg")!).color));
-  expect(new Set(glyphs).size).toBe(3);
+  // An idle tab's glyph rests grey and shows the tab's colour when reached,
+  // and the chosen tab is filled with its own.
+  const colours: string[] = [];
+  for (const tab of await tabs.all()) {
+    if ((await tab.getAttribute("aria-selected")) === "true") {
+      colours.push(await tab.evaluate((el) => getComputedStyle(el).backgroundColor));
+      continue;
+    }
+    await tab.hover();
+    colours.push(
+      await tab.evaluate(async (el) => {
+        const glyph = el.querySelector("svg")!;
+        await Promise.all(glyph.getAnimations().map((a) => a.finished.catch(() => {})));
+        return getComputedStyle(glyph).color;
+      }),
+    );
+  }
+  expect(new Set(colours).size).toBe(3);
   await expect(page.getByRole("tablist", { name: "immich" })).not.toHaveAttribute("data-hue");
 });
