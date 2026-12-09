@@ -4797,6 +4797,8 @@ const id: Partial<Translations> = {
   "tile.info.check": "Periksa pembaruan",
   "tile.info.refused.devBuild": "Ini build pengembangan. Tidak ada nomor rilis untuk dibandingkan.",
   "tile.info.refused.offline": "BombVault tidak dapat menjangkau GitHub. Pastikan server ini bisa terhubung ke internet.",
+  "tile.info.autoRefusedContainer": "A container cannot replace itself. Pull the new image the way your server updates its containers.",
+  "tile.info.autoRefusedDesktop": "The desktop app does not replace itself. Download the new version from its release page.",
   "tile.info.refused.rateLimited": "GitHub sedang tidak menerima permintaan lagi dari alamat ini. Coba lagi satu jam lagi.",
   "tile.info.refused.badResponse": "GitHub mengirim jawaban yang tidak bisa dibaca BombVault. Coba lagi nanti.",
   "tile.info.help": "Bantuan",

@@ -4786,6 +4786,8 @@ const sv: Partial<Translations> = {
   "tile.info.check": "Sök efter uppdateringar",
   "tile.info.refused.devBuild": "Det här är ett utvecklingsbygge. Det har inget releasenummer att jämföra med.",
   "tile.info.refused.offline": "BombVault kunde inte nå GitHub. Kontrollera att servern kommer ut på internet.",
+  "tile.info.autoRefusedContainer": "A container cannot replace itself. Pull the new image the way your server updates its containers.",
+  "tile.info.autoRefusedDesktop": "The desktop app does not replace itself. Download the new version from its release page.",
   "tile.info.refused.rateLimited": "GitHub tar inte emot fler förfrågningar från den här adressen just nu. Försök igen om en timme.",
   "tile.info.refused.badResponse": "GitHub skickade ett svar som BombVault inte kunde läsa. Försök igen senare.",
   "tile.info.help": "Hjälp",

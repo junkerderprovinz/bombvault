@@ -4786,6 +4786,8 @@ const nl: Partial<Translations> = {
   "tile.info.check": "Controleren op updates",
   "tile.info.refused.devBuild": "Dit is een ontwikkelbuild. Hij heeft geen releasenummer om mee te vergelijken.",
   "tile.info.refused.offline": "BombVault kon GitHub niet bereiken. Controleer of deze server het internet op kan.",
+  "tile.info.autoRefusedContainer": "A container cannot replace itself. Pull the new image the way your server updates its containers.",
+  "tile.info.autoRefusedDesktop": "The desktop app does not replace itself. Download the new version from its release page.",
   "tile.info.refused.rateLimited": "GitHub accepteert op dit moment geen verzoeken meer van dit adres. Probeer het over een uur opnieuw.",
   "tile.info.refused.badResponse": "GitHub stuurde een antwoord dat BombVault niet kon lezen. Probeer het later opnieuw.",
   "tile.info.help": "Help",

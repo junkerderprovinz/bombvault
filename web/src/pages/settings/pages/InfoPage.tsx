@@ -10,6 +10,7 @@ import { checkForUpdate, downloadDiagnostics, getVersions, type ComponentVersion
 import { MANUAL_SVG } from "../../../lib/appMarks";
 import { useT, type TranslationKey } from "../../../lib/i18n";
 import { useToast } from "../../../lib/toast";
+import { useDesktopApp } from "../../../lib/usePlatform";
 import { openWhatsNew, useWhatsNew } from "../../../lib/whatsNewStore";
 import { AboutGive, REPO, ReportButtons, shownVersion } from "../InfoAbout";
 import { InfoComponentsCard, InfoVersionCard } from "../InfoCards";
@@ -17,8 +18,11 @@ import { Card, hueCounter } from "../shared";
 import { NewReleaseWindow } from "../WhatsNew";
 
 const DOCS = "https://junkerderprovinz.github.io/bombvault/";
-// A container cannot replace itself, so "How to update" leads to the steps for each host.
+// Neither a container nor the desktop app replaces itself, so "How to update"
+// leads a container to the steps for each host and the desktop app to the
+// newest release.
 const GUIDE = `${DOCS}getting-started/#update`;
+const DESKTOP_GUIDE = `${REPO}/releases/latest`;
 
 const REFUSED: Record<UpdateCheckRefusal, TranslationKey> = {
   "dev-build": "tile.info.refused.devBuild",
@@ -70,6 +74,7 @@ export function InfoPage() {
   const [update, setUpdate] = useState<UpdateState>({ kind: "unchecked" });
   const [notes, setNotes] = useState<string | null>(null);
   const words = useMemo(() => componentText(lang), [lang]);
+  const desktop = useDesktopApp();
   const nextHue = hueCounter();
 
   const running = versions?.bombvault ?? "";
@@ -136,7 +141,8 @@ export function InfoPage() {
         route="guide"
         state={update}
         onCheck={() => void check()}
-        guideUrl={GUIDE}
+        guideUrl={desktop ? DESKTOP_GUIDE : GUIDE}
+        autoRefused={t(desktop ? "tile.info.autoRefusedDesktop" : "tile.info.autoRefusedContainer")}
         // Once a newer release is found, What's new tells what that one brings.
         onWhatsNew={() => (update.kind === "available" ? setNotes(update.version) : openWhatsNew(true))}
         unseen={unseen}

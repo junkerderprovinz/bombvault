@@ -4786,6 +4786,8 @@ const el: Partial<Translations> = {
   "tile.info.check": "Έλεγχος για ενημερώσεις",
   "tile.info.refused.devBuild": "Αυτό είναι build ανάπτυξης. Δεν έχει αριθμό έκδοσης για σύγκριση.",
   "tile.info.refused.offline": "Το BombVault δεν μπόρεσε να φτάσει στο GitHub. Ελέγξτε ότι αυτός ο διακομιστής έχει πρόσβαση στο internet.",
+  "tile.info.autoRefusedContainer": "A container cannot replace itself. Pull the new image the way your server updates its containers.",
+  "tile.info.autoRefusedDesktop": "The desktop app does not replace itself. Download the new version from its release page.",
   "tile.info.refused.rateLimited": "Το GitHub δεν δέχεται αυτή τη στιγμή άλλα αιτήματα από αυτή τη διεύθυνση. Δοκιμάστε ξανά σε μία ώρα.",
   "tile.info.refused.badResponse": "Το GitHub έστειλε μια απάντηση που το BombVault δεν μπόρεσε να διαβάσει. Δοκιμάστε ξανά αργότερα.",
   "tile.info.help": "Βοήθεια",

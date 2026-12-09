@@ -4797,6 +4797,8 @@ const ca: Partial<Translations> = {
   "tile.info.check": "Cerca actualitzacions",
   "tile.info.refused.devBuild": "Aquesta és una compilació de desenvolupament. No té cap número de versió per comparar.",
   "tile.info.refused.offline": "BombVault no ha pogut arribar a GitHub. Comprova que aquest servidor tingui accés a internet.",
+  "tile.info.autoRefusedContainer": "A container cannot replace itself. Pull the new image the way your server updates its containers.",
+  "tile.info.autoRefusedDesktop": "The desktop app does not replace itself. Download the new version from its release page.",
   "tile.info.refused.rateLimited": "GitHub no accepta més sol·licituds d'aquesta adreça ara mateix. Torna-ho a provar d'aquí a una hora.",
   "tile.info.refused.badResponse": "GitHub ha enviat una resposta que BombVault no ha pogut llegir. Torna-ho a provar més tard.",
   "tile.info.help": "Ajuda",

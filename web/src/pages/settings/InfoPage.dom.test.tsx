@@ -23,6 +23,12 @@ vi.mock("../../lib/api", async (importOriginal) => ({
   ...api,
 }));
 
+const platform = vi.hoisted(() => ({ desktop: false }));
+vi.mock("../../lib/usePlatform", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../lib/usePlatform")>()),
+  useDesktopApp: () => platform.desktop,
+}));
+
 vi.mock("../../lib/toast", () => ({
   useToast: () => ({
     push: (message: string, severity?: string) => pushed.push({ message, severity }),
@@ -70,6 +76,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  platform.desktop = false;
   vi.restoreAllMocks();
   for (const fn of Object.values(api)) fn.mockReset();
   pushed.length = 0;
@@ -190,6 +197,44 @@ describe("the Version card", () => {
     api.getVersions.mockResolvedValue({ ok: true, versions: { bombvault: "10.0.1", restic: "0.18.1", rclone: null } });
     await renderPage();
     expect(state()).toBe(words.versionCard.unchecked);
+  });
+});
+
+describe("the switch for automatic updates", () => {
+  const autoSwitch = () => version().getByRole("switch", { name: words.versionCard.auto });
+
+  it("stands refused in a container, which cannot replace itself, and says so", async () => {
+    await renderPage();
+    expect(autoSwitch().getAttribute("aria-disabled")).toBe("true");
+    expect(autoSwitch().getAttribute("aria-checked")).toBe("false");
+    expect(version().getByText(en["tile.info.autoRefusedContainer"])).toBeTruthy();
+  });
+
+  it("stands refused in the desktop app as well, with the desktop app's reason", async () => {
+    platform.desktop = true;
+    await renderPage();
+    expect(autoSwitch().getAttribute("aria-disabled")).toBe("true");
+    expect(version().getByText(en["tile.info.autoRefusedDesktop"])).toBeTruthy();
+    expect(version().queryByText(en["tile.info.autoRefusedContainer"])).toBeNull();
+  });
+
+  it("leaves the stored setting alone when it is pressed", async () => {
+    await renderPage();
+    fireEvent.click(autoSwitch());
+    expect(autoSwitch().getAttribute("aria-checked")).toBe("false");
+  });
+
+  it("leads the desktop app to the newest release rather than the container guide", async () => {
+    platform.desktop = true;
+    const open = vi.spyOn(window, "open").mockReturnValue(null);
+    api.checkForUpdate.mockResolvedValue({
+      ok: true,
+      update: { current: "10.0.0", latest: "v10.0.1", updateAvailable: true, releaseUrl: "https://example.org/v10.0.1" },
+    });
+    await renderPage();
+    await check();
+    fireEvent.click(version().getByRole("button", { name: words.versionCard.guide }));
+    expect(open).toHaveBeenLastCalledWith("https://github.com/junkerderprovinz/bombvault/releases/latest", "_blank", "noopener,noreferrer");
   });
 });
 

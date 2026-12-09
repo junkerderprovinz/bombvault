@@ -4784,6 +4784,8 @@ const ru: Partial<Translations> = {
   "tile.info.check": "Проверить обновления",
   "tile.info.refused.devBuild": "Это сборка для разработки. У неё нет номера релиза для сравнения.",
   "tile.info.refused.offline": "BombVault не смог связаться с GitHub. Проверьте, есть ли у этого сервера выход в интернет.",
+  "tile.info.autoRefusedContainer": "A container cannot replace itself. Pull the new image the way your server updates its containers.",
+  "tile.info.autoRefusedDesktop": "The desktop app does not replace itself. Download the new version from its release page.",
   "tile.info.refused.rateLimited": "GitHub сейчас не принимает новых запросов с этого адреса. Повторите попытку через час.",
   "tile.info.refused.badResponse": "GitHub прислал ответ, который BombVault не смог прочитать. Повторите попытку позже.",
   "tile.info.help": "Справка",

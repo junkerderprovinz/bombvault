@@ -4797,6 +4797,8 @@ const eu: Partial<Translations> = {
   "tile.info.check": "Bilatu eguneratzeak",
   "tile.info.refused.devBuild": "Garapen-konpilazio bat da. Ez du alderatzeko bertsio-zenbakirik.",
   "tile.info.refused.offline": "BombVaultek ezin izan du GitHub-era iritsi. Egiaztatu zerbitzari honek Internetera irits daitekeela.",
+  "tile.info.autoRefusedContainer": "A container cannot replace itself. Pull the new image the way your server updates its containers.",
+  "tile.info.autoRefusedDesktop": "The desktop app does not replace itself. Download the new version from its release page.",
   "tile.info.refused.rateLimited": "GitHubek ez du eskaera gehiagorik onartzen helbide honetatik oraingoz. Saiatu berriro ordubete barru.",
   "tile.info.refused.badResponse": "GitHubek BombVaultek irakurri ezin zuen erantzun bat bidali du. Saiatu berriro geroago.",
   "tile.info.help": "Laguntza",

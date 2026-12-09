@@ -4781,6 +4781,8 @@ const sl: Partial<Translations> = {
   "tile.info.check": "Preveri posodobitve",
   "tile.info.refused.devBuild": "To je razvojna izdaja. Nima številke izdaje za primerjavo.",
   "tile.info.refused.offline": "BombVault ni mogel doseči GitHuba. Preveri, ali ima ta strežnik dostop do interneta.",
+  "tile.info.autoRefusedContainer": "A container cannot replace itself. Pull the new image the way your server updates its containers.",
+  "tile.info.autoRefusedDesktop": "The desktop app does not replace itself. Download the new version from its release page.",
   "tile.info.refused.rateLimited": "GitHub s tega naslova trenutno ne sprejema več zahtev. Poskusi znova čez eno uro.",
   "tile.info.refused.badResponse": "GitHub je poslal odgovor, ki ga BombVault ni mogel prebrati. Poskusi znova pozneje.",
   "tile.info.help": "Pomoč",

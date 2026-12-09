@@ -4784,6 +4784,8 @@ const uk: Partial<Translations> = {
   "tile.info.check": "Перевірити оновлення",
   "tile.info.refused.devBuild": "Це збірка для розробки. У неї немає номера випуску для порівняння.",
   "tile.info.refused.offline": "BombVault не зміг зв'язатися з GitHub. Перевірте, чи має цей сервер доступ до інтернету.",
+  "tile.info.autoRefusedContainer": "A container cannot replace itself. Pull the new image the way your server updates its containers.",
+  "tile.info.autoRefusedDesktop": "The desktop app does not replace itself. Download the new version from its release page.",
   "tile.info.refused.rateLimited": "GitHub зараз не приймає більше запитів з цієї адреси. Спробуйте ще раз за годину.",
   "tile.info.refused.badResponse": "GitHub надіслав відповідь, яку BombVault не зміг прочитати. Спробуйте пізніше.",
   "tile.info.help": "Довідка",

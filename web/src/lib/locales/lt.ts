@@ -4797,6 +4797,8 @@ const lt: Partial<Translations> = {
   "tile.info.check": "Tikrinti atnaujinimus",
   "tile.info.refused.devBuild": "Tai kūrimo versija. Ji neturi leidimo numerio, su kuriuo būtų galima palyginti.",
   "tile.info.refused.offline": "BombVault nepasiekė GitHub. Patikrink, ar šis serveris turi prieigą prie interneto.",
+  "tile.info.autoRefusedContainer": "A container cannot replace itself. Pull the new image the way your server updates its containers.",
+  "tile.info.autoRefusedDesktop": "The desktop app does not replace itself. Download the new version from its release page.",
   "tile.info.refused.rateLimited": "GitHub šiuo metu nebepriima užklausų iš šio adreso. Bandyk dar kartą po valandos.",
   "tile.info.refused.badResponse": "GitHub atsiuntė atsakymą, kurio BombVault nepavyko perskaityti. Bandyk vėliau.",
   "tile.info.help": "Pagalba",

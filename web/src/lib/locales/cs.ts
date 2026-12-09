@@ -4784,6 +4784,8 @@ const cs: Partial<Translations> = {
   "tile.info.check": "Hledat aktualizace",
   "tile.info.refused.devBuild": "Toto je vývojový build. Nemá číslo vydání, se kterým by šlo porovnávat.",
   "tile.info.refused.offline": "BombVault se nedostal ke GitHubu. Zkontroluj, jestli se tento server dostane na internet.",
+  "tile.info.autoRefusedContainer": "A container cannot replace itself. Pull the new image the way your server updates its containers.",
+  "tile.info.autoRefusedDesktop": "The desktop app does not replace itself. Download the new version from its release page.",
   "tile.info.refused.rateLimited": "GitHub z této adresy teď nepřijímá další požadavky. Zkus to za hodinu znovu.",
   "tile.info.refused.badResponse": "GitHub poslal odpověď, kterou BombVault nedokázal přečíst. Zkus to později.",
   "tile.info.help": "Nápověda",

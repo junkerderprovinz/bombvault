@@ -4786,6 +4786,8 @@ const fi: Partial<Translations> = {
   "tile.info.check": "Hae päivityksiä",
   "tile.info.refused.devBuild": "Tämä on kehitysversio. Sillä ei ole julkaisunumeroa vertailtavaksi.",
   "tile.info.refused.offline": "BombVault ei tavoittanut GitHubia. Tarkista, että tämä palvelin pääsee internetiin.",
+  "tile.info.autoRefusedContainer": "A container cannot replace itself. Pull the new image the way your server updates its containers.",
+  "tile.info.autoRefusedDesktop": "The desktop app does not replace itself. Download the new version from its release page.",
   "tile.info.refused.rateLimited": "GitHub ei ota tästä osoitteesta juuri nyt enempää pyyntöjä. Yritä tunnin kuluttua uudelleen.",
   "tile.info.refused.badResponse": "GitHub lähetti vastauksen, jota BombVault ei osannut lukea. Yritä myöhemmin uudelleen.",
   "tile.info.help": "Ohje",

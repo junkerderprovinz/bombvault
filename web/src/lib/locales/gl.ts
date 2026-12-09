@@ -4797,6 +4797,8 @@ const gl: Partial<Translations> = {
   "tile.info.check": "Buscar actualizacións",
   "tile.info.refused.devBuild": "Esta é unha compilación de desenvolvemento. Non ten número de versión que comparar.",
   "tile.info.refused.offline": "BombVault non puido acceder a GitHub. Comproba que este servidor chega a Internet.",
+  "tile.info.autoRefusedContainer": "A container cannot replace itself. Pull the new image the way your server updates its containers.",
+  "tile.info.autoRefusedDesktop": "The desktop app does not replace itself. Download the new version from its release page.",
   "tile.info.refused.rateLimited": "GitHub non acepta máis solicitudes desde este enderezo polo momento. Téntao de novo dentro dunha hora.",
   "tile.info.refused.badResponse": "GitHub enviou unha resposta que BombVault non puido ler. Téntao de novo máis tarde.",
   "tile.info.help": "Axuda",
