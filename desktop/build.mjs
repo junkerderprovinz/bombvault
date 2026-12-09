@@ -139,6 +139,8 @@ function ico(sizes) {
 
 // The notification area draws 16 px at 100 % scaling and up to 40 at 250 %.
 writeFileSync(join(build, 'tray.ico'), ico([16, 20, 24, 32, 40, 48, 64]))
+// A Linux panel scales the one picture a StatusNotifierItem hands it.
+writeFileSync(join(build, 'tray.png'), render(64).asPng())
 writeFileSync(join(build, 'windows', 'icon.ico'), ico([16, 20, 24, 32, 40, 48, 64, 256]))
 writeFileSync(join(build, 'appicon.png'), render(256).asPng())
 

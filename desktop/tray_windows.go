@@ -1,6 +1,7 @@
 package main
 
 import (
+	_ "embed"
 	"sync"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
@@ -8,6 +9,11 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/w32"
 	"golang.org/x/sys/windows"
 )
+
+// trayIcon carries a frame for every scale the notification area draws at.
+//
+//go:embed build/tray.ico
+var trayIcon []byte
 
 // showOnLoad has the window wait for its page, so it never shows blank.
 const showOnLoad = true

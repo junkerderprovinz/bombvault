@@ -54,6 +54,8 @@ func (t *tray) attach(app *application.App) {
 	}
 
 	t.icon = app.SystemTray.New()
+	// On Linux the label is the item's id and title in the panel.
+	t.icon.SetLabel("BombVault")
 	t.icon.SetIcon(trayIcon)
 	t.icon.SetTooltip(t.words.tipIdle)
 	menu := application.NewMenu()

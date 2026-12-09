@@ -18,9 +18,6 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/application"
 )
 
-//go:embed build/tray.ico
-var trayIcon []byte
-
 //go:embed build/appicon.png
 var appIcon []byte
 
