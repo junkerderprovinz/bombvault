@@ -5962,6 +5962,17 @@ func (f *fakeResticEngine) SnapshotsMeta(_ context.Context, repo string, _ resti
 	return f.snapsMetaByRepo[repo], nil
 }
 
+func (f *fakeResticEngine) Snapshot(_ context.Context, _, id string, _ restic.Mode) (restic.Snapshot, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	for _, sn := range f.snaps {
+		if sn.ID == id {
+			return sn, nil
+		}
+	}
+	return restic.Snapshot{}, fmt.Errorf("restic snapshots: snapshot %s not found", id)
+}
+
 func (f *fakeResticEngine) SnapshotParent(_ context.Context, _, _ string, _ restic.Mode) (string, error) {
 	return f.snapshotParent, nil
 }
@@ -7914,6 +7925,69 @@ func TestCollectStatsRecordsSample(t *testing.T) {
 	}
 	if got[0].RawSize != 1000 || got[0].RestoreSize != 5000 || got[0].Snapshots != 2 {
 		t.Fatalf("sample = %+v, want rawSize=1000 restoreSize=5000 snapshots=2", got[0])
+	}
+}
+
+func collectStatsRepo(t *testing.T, eng *fakeResticEngine) *api.Service {
+	t.Helper()
+	dir := t.TempDir()
+	cfg := config.Config{AppKey: strings.Repeat("a", 64), DataDir: dir, HostMountRoot: dir}
+	st := newMemStore(t)
+	s := mustSettings(t, st)
+	s.ContainersPath = "backups/containers"
+	if err := st.UpdateSettings(s); err != nil {
+		t.Fatal(err)
+	}
+	repo := filepath.Join(dir, "backups", "containers")
+	if err := os.MkdirAll(repo, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(repo, "config"), []byte("x"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	svc := api.NewService(cfg, st, &fakeServiceDocker{}, fakeVirsh{}, eng)
+	t.Cleanup(svc.WaitForSamples)
+	return svc
+}
+
+func TestCollectStatsSumsTheSnapshotSummariesInsteadOfWalkingTheRepo(t *testing.T) {
+	eng := &fakeResticEngine{snaps: []restic.Snapshot{
+		{ID: "aaaa1111", Summary: &restic.SnapshotSummary{TotalBytesProcessed: 3000}},
+		{ID: "bbbb2222", Summary: &restic.SnapshotSummary{TotalBytesProcessed: 4000}},
+	}}
+	svc := collectStatsRepo(t, eng)
+
+	if err := svc.CollectStats(context.Background(), "containers", "local"); err != nil {
+		t.Fatalf("CollectStats: %v", err)
+	}
+	if contains(eng.statsCalls, "restore-size") {
+		t.Fatalf("every snapshot carries a summary, yet the repo was walked: %v", eng.statsCalls)
+	}
+	got, err := svc.RepoStats("containers", "local", 0)
+	if err != nil || len(got) != 1 {
+		t.Fatalf("RepoStats = %v, %v; want one sample", got, err)
+	}
+	if got[0].RestoreSize != 7000 || got[0].RawSize != 1000 {
+		t.Fatalf("sample = %+v, want restoreSize=7000 rawSize=1000", got[0])
+	}
+}
+
+func TestCollectStatsWalksTheRepoWhenASnapshotPredatesSummaries(t *testing.T) {
+	eng := &fakeResticEngine{snaps: []restic.Snapshot{
+		{ID: "aaaa1111"},
+		{ID: "bbbb2222", Summary: &restic.SnapshotSummary{TotalBytesProcessed: 4000}},
+	}}
+	svc := collectStatsRepo(t, eng)
+
+	if err := svc.CollectStats(context.Background(), "containers", "local"); err != nil {
+		t.Fatalf("CollectStats: %v", err)
+	}
+	got, err := svc.RepoStats("containers", "local", 0)
+	if err != nil || len(got) != 1 {
+		t.Fatalf("RepoStats = %v, %v; want one sample", got, err)
+	}
+	if !contains(eng.statsCalls, "restore-size") || got[0].RestoreSize != 5000 {
+		t.Fatalf("calls %v, sample %+v: want the restore-size walk and its 5000", eng.statsCalls, got[0])
 	}
 }
 

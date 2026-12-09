@@ -156,6 +156,8 @@ type ResticEngine interface {
 	// them. It is separate from Snapshots so the listings the SPA receives keep
 	// the keys they have.
 	SnapshotsMeta(ctx context.Context, repo string, mode restic.Mode) ([]restic.SnapshotMeta, error)
+	// Snapshot reads one snapshot by its id.
+	Snapshot(ctx context.Context, repo, snapshotID string, mode restic.Mode) (restic.Snapshot, error)
 	// SnapshotParent returns the snapshot restic based snapshotID on, empty when
 	// it found none.
 	SnapshotParent(ctx context.Context, repo, snapshotID string, mode restic.Mode) (string, error)
@@ -4466,9 +4468,9 @@ func (s *Service) BackupHistory(days int) ([]HistoryDay, error) {
 }
 
 // repoStatsMinInterval is the minimum age of the latest sample before a backup
-// re-collects repo stats. Stats (two restic stats passes over the whole repo)
-// are expensive, so about once a day is plenty for a size and dedup trend, and
-// a domain backed up many times an hour samples only once.
+// re-collects repo stats. restic stats over the whole repo is expensive, so
+// about once a day is plenty for a size and dedup trend, and a domain backed up
+// many times an hour samples only once.
 const repoStatsMinInterval = 20 * time.Hour
 
 // CollectStats samples a domain's repository size for source ("local" or
@@ -4497,18 +4499,36 @@ func (s *Service) CollectStats(ctx context.Context, domain, source string) error
 	if err != nil {
 		return err
 	}
-	restoreSize, err := s.engine.Stats(ctx, repo, "restore-size", mode)
-	if err != nil {
-		return err
+	restoreSize, ok := summedRestoreSize(snaps)
+	if !ok {
+		walked, err := s.engine.Stats(ctx, repo, "restore-size", mode)
+		if err != nil {
+			return err
+		}
+		restoreSize = walked.TotalSize
 	}
 	return s.store.AddRepoStat(store.RepoStat{
 		Domain:      domain,
 		Source:      source,
 		At:          time.Now().Unix(),
 		RawSize:     raw.TotalSize,
-		RestoreSize: restoreSize.TotalSize,
+		RestoreSize: restoreSize,
 		Snapshots:   int64(len(snaps)),
 	})
+}
+
+// summedRestoreSize adds up the bytes each snapshot's summary says the backup
+// read. That is the sum restic stats --mode restore-size walks every tree for,
+// apart from hard links, which a summary counts once per path. ok is false when
+// a snapshot written before restic 0.17 has no summary to read.
+func summedRestoreSize(snaps []restic.Snapshot) (total int64, ok bool) {
+	for _, sn := range snaps {
+		if sn.Summary == nil {
+			return 0, false
+		}
+		total += clampToInt64(sn.Summary.TotalBytesProcessed)
+	}
+	return total, true
 }
 
 // claimStatsRun takes the in-flight slot for domain+source, reporting false when
@@ -14913,14 +14933,16 @@ func (s *Service) guardVMRestoreDestination(ctx context.Context, ref repoRef, sn
 	if !s.restoreTargetMounted(destDir) {
 		return destinationRefusal("restore destination %q is not on a mounted pool or share; a VM disk restored there would be written into the host's RAM and crash it. Choose a destination folder on real storage and retry", s.toHostPath(destDir))
 	}
-	_, wantBytes, err := s.engine.StatsRestoreSize(ctx, ref.repo, snapshotID, ref.mode)
+	free, ferr := s.diskFreeFn()(nearestExistingDir(destDir))
+	if ferr != nil {
+		return nil
+	}
+	wantBytes, err := s.restoreOverflow(ctx, ref.repo, []string{snapshotID}, ref.mode, free)
 	if err != nil {
 		return fmt.Errorf("restore preflight: measure restore size: %w", err)
 	}
 	if wantBytes > 0 {
-		if free, ferr := s.diskFreeFn()(nearestExistingDir(destDir)); ferr == nil && free < uint64(wantBytes) {
-			return destinationRefusal("not enough free space to restore this VM: it needs %d bytes but the destination %q has only %d free. Free up space or choose another destination", wantBytes, s.toHostPath(destDir), free)
-		}
+		return destinationRefusal("not enough free space to restore this VM: it needs %d bytes but the destination %q has only %d free. Free up space or choose another destination", wantBytes, s.toHostPath(destDir), free)
 	}
 	return nil
 }
@@ -14966,8 +14988,8 @@ func (s *Service) guardContainerRestoreDestination(ctx context.Context, ref repo
 	// legitimate split restore. A probe error never blocks. Only a proven
 	// shortfall aborts, as in guardVMRestoreDestination.
 	if len(appdataPaths) == 1 {
-		if _, wantBytes, err := s.engine.StatsRestoreSize(ctx, ref.repo, snapshotID, ref.mode); err == nil && wantBytes > 0 {
-			if free, ferr := s.diskFreeFn()(nearestExistingDir(appdataPaths[0])); ferr == nil && free < uint64(wantBytes) {
+		if free, ferr := s.diskFreeFn()(nearestExistingDir(appdataPaths[0])); ferr == nil {
+			if wantBytes, err := s.restoreOverflow(ctx, ref.repo, []string{snapshotID}, ref.mode, free); err == nil && wantBytes > 0 {
 				return destinationRefusal("not enough free space to restore this container's appdata: it needs %d bytes but %q has only %d free. Free up space and retry", wantBytes, s.toHostPath(appdataPaths[0]), free)
 			}
 		}
@@ -18518,8 +18540,8 @@ func (s *Service) sandboxRestoreVerify(ctx context.Context, domain string, setti
 	// guardVMRestoreDestination, a stats or probe error (such as the stub in
 	// diskfree_other.go) proves nothing and never blocks the drill. Only a
 	// proven shortfall aborts.
-	if _, wantBytes, statErr := s.engine.StatsRestoreSize(dctx, repo, snapID, mode); statErr == nil && wantBytes > 0 {
-		if free, fErr := s.diskFreeFn()(sandbox); fErr == nil && free < uint64(wantBytes) {
+	if free, fErr := s.diskFreeFn()(sandbox); fErr == nil {
+		if wantBytes, statErr := s.restoreOverflow(dctx, repo, []string{snapID}, mode, free); statErr == nil && wantBytes > 0 {
 			return 0, fmt.Errorf("not enough free space to sandbox-restore: it needs %d bytes but %q has only %d free. Free up space and retry", wantBytes, settings.RestoreFolder, free)
 		}
 	}

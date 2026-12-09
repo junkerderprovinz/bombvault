@@ -764,8 +764,13 @@ func (s *Service) selfScope(ctx context.Context, req RestoreCheckRequest) (resto
 		return restoreScope{}, err
 	}
 	sc := restoreScope{ref: ref, snapshotID: id, fixedAt: s.cfg.DataDir, fixedNeed: -1}
-	if _, bytes, err := s.engine.StatsRestoreSize(ctx, ref.repo, id, ref.mode); err == nil {
-		sc.fixedNeed = bytes
+	for _, sn := range snaps {
+		if sn.ID == id {
+			if bytes, err := s.snapshotSize(ctx, ref.repo, sn, ref.mode); err == nil {
+				sc.fixedNeed = bytes
+			}
+			break
+		}
 	}
 	return sc, nil
 }

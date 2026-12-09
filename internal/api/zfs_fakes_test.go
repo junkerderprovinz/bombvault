@@ -370,6 +370,10 @@ func (e *zfsFakeEngine) RestoreSubtreeInclude(_ context.Context, _, snapshotID, 
 	return nil
 }
 
+func (e *zfsFakeEngine) Snapshot(_ context.Context, _, id string, _ restic.Mode) (restic.Snapshot, error) {
+	return restic.Snapshot{ID: id}, nil
+}
+
 func (e *zfsFakeEngine) StatsRestoreSize(context.Context, string, string, restic.Mode) (int, int64, error) {
 	return 0, e.restoreSizeBytes, nil
 }

@@ -3156,6 +3156,18 @@ func (r Restic) snapshots(ctx context.Context, args []string, m Mode) ([]Snapsho
 	return withoutGuests(snaps, m, func(sn Snapshot) string { return sn.Hostname }), nil
 }
 
+// Snapshot reads one snapshot by its id without listing the rest.
+func (r Restic) Snapshot(ctx context.Context, repo, snapshotID string, m Mode) (Snapshot, error) {
+	snaps, err := r.snapshots(ctx, SnapshotArgs(repo, snapshotID, m), m)
+	if err != nil {
+		return Snapshot{}, err
+	}
+	if len(snaps) == 0 {
+		return Snapshot{}, fmt.Errorf("restic snapshots: snapshot %s not found", snapshotID)
+	}
+	return snaps[0], nil
+}
+
 // SnapshotsMeta lists the same snapshots as Snapshots and reads the counters
 // and the parent link each one carries, for the metric backfill.
 func (r Restic) SnapshotsMeta(ctx context.Context, repo string, m Mode) ([]SnapshotMeta, error) {
