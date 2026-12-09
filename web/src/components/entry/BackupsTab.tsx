@@ -5,14 +5,13 @@ import type { Run } from "../../lib/api";
 import { isGone } from "../../lib/backupList";
 import { definitionOnly, historyDays, rowHolds, rowOfRun, rowTime, type Entry } from "../../lib/entry";
 import { useT } from "../../lib/i18n";
-import { tLtr } from "../../lib/ltrFragments";
-import { dataOutsideHost } from "../../lib/runReason";
 import type { RestoreRequest } from "../../lib/restoreRequest";
 import { restoreFolderFor, snapshotIds } from "../../lib/restorePlan";
 import { useOpenAnomalies } from "../../lib/useAnomalies";
 import { Card } from "../../pages/settings/shared";
 import { IconArchive } from "../glyphs";
 import { DatabaseDumpList } from "../restore/DatabaseDumpList";
+import { DefinitionOnly } from "../restore/DefinitionOnly";
 import { MissingRestorePoint } from "../restore/MissingRestorePoint";
 import { RecreateButton } from "../restore/RecreateButton";
 import { RestoreWindow } from "../restore/RestoreWindow";
@@ -174,12 +173,8 @@ export function BackupsTab({
             />
           )}
           {empty &&
-            (container && isGone(item) ? (
-              <RecreateButton name={container.name} source="local" t={t} />
-            ) : container && item.lastBackup > 0 ? (
-              <p className="text-sm text-stone-textMuted">
-                {dataOutsideHost(newestBackup?.error) ? tLtr(t, "snapshots.outsideHostHint") : t("snapshots.configOnlyHint")}
-              </p>
+            (container && (isGone(item) || item.lastBackup > 0) ? (
+              <DefinitionOnly name={container.name} gone={isGone(item)} newest={newestBackup} t={t} />
             ) : (
               <EmptyState nested glyph={<IconArchive />} title={t("entry.list.empty")} />
             ))}
