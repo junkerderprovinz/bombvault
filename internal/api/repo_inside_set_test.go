@@ -58,9 +58,7 @@ func TestABackupOfAFolderInsideItsOwnRepositoryIsRefused(t *testing.T) {
 
 func TestABackupLeavesOutTheRepositoryOfAnotherSetInsideItsFolder(t *testing.T) {
 	rig := newFirstBackupRig(t)
-	if err := os.MkdirAll(rig.root+"/docs/other", 0o750); err != nil {
-		t.Fatal(err)
-	}
+	markRepo(t, rig.root+"/docs/other")
 	if _, err := rig.st.UpsertOffsiteTarget(store.OffsiteTarget{Role: store.RoleRepo, Name: "Other", Repo: "docs/other", Enabled: true}); err != nil {
 		t.Fatal(err)
 	}
@@ -83,5 +81,33 @@ func TestABackupLeavesOutTheRepositoryOfAnotherSetInsideItsFolder(t *testing.T) 
 	}
 	if len(runs) != 1 || runs[0].Status != "success" || !strings.Contains(runs[0].Error, store.NoteRepoLeftOut+": ") {
 		t.Fatalf("runs = %+v, want a successful run that names the folder it left out", runs)
+	}
+}
+
+// A drive letter that points at another folder than the one the repository
+// was made on leaves the repository's path empty there.
+func TestABackupNamesNoRepositoryThatIsNotInItsFolder(t *testing.T) {
+	rig := newFirstBackupRig(t)
+	if _, err := rig.st.UpsertOffsiteTarget(store.OffsiteTarget{Role: store.RoleRepo, Name: "Stick", Repo: "docs/repo", Enabled: true}); err != nil {
+		t.Fatal(err)
+	}
+	set, err := rig.st.CreateFileSet(store.FileSet{Name: "docs", Path: "docs", Enabled: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if _, err := rig.svc.BackupFileSet(context.Background(), set.ID); err != nil {
+		t.Fatalf("BackupFileSet = %v", err)
+	}
+
+	if absent := restic.EscapeGlob(rig.root + "/docs/repo"); slices.Contains(rig.eng.lastExcludes, absent) {
+		t.Errorf("excludes = %q, which leave out %s although nothing is there", rig.eng.lastExcludes, absent)
+	}
+	runs, err := rig.st.ListRuns(5)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(runs) != 1 || runs[0].Status != "success" || runs[0].Error != "" {
+		t.Fatalf("runs = %+v, want a successful run without a note", runs)
 	}
 }

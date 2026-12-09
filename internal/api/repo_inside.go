@@ -48,8 +48,14 @@ func refuseSetInsideRepo(src, repo string) error {
 
 // repoInsideFolders is where a local repository lies inside one of the
 // folders a backup reads, spelled from that folder down as restic sees it.
+// Only a repository that is there counts: within passes over the levels that
+// are missing, so the path of one whose drive letter now points elsewhere
+// would land on the folder above it.
 func repoInsideFolders(repo string, folders []string) (string, bool) {
 	if restic.IsRemoteRepo(repo) {
+		return "", false
+	}
+	if _, err := os.Stat(filepath.Join(hostfs.Native(repo), "config")); err != nil {
 		return "", false
 	}
 	for _, f := range folders {
