@@ -50,9 +50,19 @@ if [ "$(wc -l <want)" -ne 1 ]; then
 fi
 sha256sum -c want
 
+# Git for Windows does not always come with unzip, while the tar of Windows
+# reads zip files.
+unzip_p() {
+	if command -v unzip >/dev/null; then
+		unzip -p "$1" "$2"
+	else
+		"$(cygpath -S)/tar.exe" -xOf "$1" "$2"
+	fi
+}
+
 case $tool$ext in
 restic) bunzip2 -c "$file" >bin ;;
-restic.exe) unzip -p "$file" "restic_${version}_${os}_$arch.exe" >bin ;;
-rclone*) unzip -p "$file" "rclone-v$version-$os-$arch/rclone$ext" >bin ;;
+restic.exe) unzip_p "$file" "restic_${version}_${os}_$arch.exe" >bin ;;
+rclone*) unzip_p "$file" "rclone-v$version-$os-$arch/rclone$ext" >bin ;;
 esac
 install -m 0755 bin "$dest/$tool$ext"
