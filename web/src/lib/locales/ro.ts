@@ -1178,7 +1178,7 @@ const ro: Partial<Translations> = {
   "whatsNew.yggdrasilLinks": "Aplicațiile de pe propriul tău relay se conectează direct prin Yggdrasil acolo unde routerele permit, așa că transferurile mari, precum backupurile, pot ocoli relay-ul.",
   "whatsNew.componentLibraries": "Cardul Componente arată Yggdrasil și age cu versiunea pe care o aduce acest build.",
   "whatsNew.restoreWithoutData": "Un container care nu mai există poate reveni doar din configurația lui salvată. Când restaurezi mai multe deodată, alege „Fără date”.",
-  "whatsNew.restoreNetworks": "O restaurare creează o rețea bridge lipsă, de exemplu rețeaua unui proiect Compose, înainte să aducă înapoi containerul. Funcționează pentru copiile de la 10.7.3 încolo.",
+  "whatsNew.restoreNetworks": "O restaurare creează o rețea bridge lipsă, de exemplu rețeaua unui proiect Compose, înainte să aducă înapoi containerul.",
   "whatsNew.filesSizeLimit": "Un set de foldere poate lăsa deoparte fișierele peste o dimensiune pe care o alegi, de exemplu videoclipurile mari. O setezi la „Omite fișierele mai mari de” când adaugi sau editezi setul.",
   "whatsNew.phoneZfsReplicas": "Aplicația Android îți arată replicile ZFS și serverele lor, și pornește „Replicează acum” și „Replică tot acum”.",
   "whatsNew.phoneRestores": "Pe telefon poți restaura un stack Compose, un plugin de pe flash sau un dump de bază de date. BombVault face mai întâi o copie de rezervă a ceea ce înlocuiește.",

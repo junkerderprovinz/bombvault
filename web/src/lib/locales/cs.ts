@@ -1186,7 +1186,7 @@ const cs: Partial<Translations> = {
   "whatsNew.yggdrasilLinks": "Aplikace na tvém vlastním přeposílači se spojují napřímo přes Yggdrasil, kde to routery dovolí, takže velké přenosy jako zálohy mohou přeposílač obejít.",
   "whatsNew.componentLibraries": "Karta Komponenty ukazuje Yggdrasil a age s verzí, kterou toto sestavení obsahuje.",
   "whatsNew.restoreWithoutData": "Kontejner, který už není, se může vrátit jen ze své uložené konfigurace. Když obnovuješ několik najednou, vyber „Bez dat“.",
-  "whatsNew.restoreNetworks": "Obnova vytvoří chybějící síť typu bridge, třeba síť projektu Compose, dřív než vrátí kontejner. Funguje to pro zálohy od verze 10.7.3.",
+  "whatsNew.restoreNetworks": "Obnova vytvoří chybějící síť typu bridge, třeba síť projektu Compose, dřív než vrátí kontejner.",
   "whatsNew.filesSizeLimit": "Sada složek může vynechat soubory nad velikostí, kterou si zvolíš, třeba velká videa. Nastavíš to v „Přeskočit soubory větší než“ při přidání nebo úpravě sady.",
   "whatsNew.phoneZfsReplicas": "Aplikace pro Android ukazuje tvé repliky ZFS a jejich servery a spouští „Replikovat teď“ a „Replikovat vše teď“.",
   "whatsNew.phoneRestores": "Na telefonu můžeš obnovit stack Compose, plugin flashe nebo výpis databáze. BombVault nejdřív zálohuje to, co nahrazuje.",

@@ -874,7 +874,7 @@ const id: Partial<Translations> = {
   "whatsNew.yggdrasilLinks": "Aplikasi di relay Anda sendiri terhubung langsung lewat Yggdrasil di mana pun router mengizinkan, jadi transfer besar seperti cadangan bisa melewati relay.",
   "whatsNew.componentLibraries": "Kartu Komponen menampilkan Yggdrasil dan age beserta versi yang dibawa build ini.",
   "whatsNew.restoreWithoutData": "Container yang sudah tidak ada bisa kembali hanya dari konfigurasi tersimpannya. Saat memulihkan beberapa sekaligus, pilih “Tanpa data”.",
-  "whatsNew.restoreNetworks": "Pemulihan membuat jaringan bridge yang hilang, misalnya jaringan proyek Compose, sebelum mengembalikan container. Ini berlaku untuk cadangan dari 10.7.3 ke atas.",
+  "whatsNew.restoreNetworks": "Pemulihan membuat jaringan bridge yang hilang, misalnya jaringan proyek Compose, sebelum mengembalikan container.",
   "whatsNew.filesSizeLimit": "Set folder bisa melewatkan file di atas ukuran yang Anda pilih, misalnya video besar. Atur di “Lewati file yang lebih besar dari” saat menambah atau mengedit set.",
   "whatsNew.phoneZfsReplicas": "Aplikasi Android menampilkan replika ZFS kamu beserta servernya, dan bisa memulai “Replikasi sekarang” dan “Replikasi semua sekarang”.",
   "whatsNew.phoneRestores": "Di ponsel kamu bisa memulihkan stack Compose, plugin flash, atau dump basis data. BombVault mencadangkan dulu apa yang diganti.",

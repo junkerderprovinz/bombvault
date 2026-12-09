@@ -1188,7 +1188,7 @@ const tr: Partial<Translations> = {
   "whatsNew.yggdrasilLinks": "Kendi rölendeki uygulamalar, yönlendiricilerin izin verdiği her yerde Yggdrasil üzerinden doğrudan bağlanır, böylece yedekler gibi büyük aktarımlar röleyi atlayabilir.",
   "whatsNew.componentLibraries": "Bileşenler kartı Yggdrasil ve age'i bu derlemenin taşıdığı sürümle gösterir.",
   "whatsNew.restoreWithoutData": "Artık olmayan bir konteyner yalnızca kayıtlı yapılandırmasından geri gelebilir. Birkaçını aynı anda geri yüklerken “Verisiz” seçeneğini seç.",
-  "whatsNew.restoreNetworks": "Geri yükleme, konteyneri geri getirmeden önce eksik bir bridge ağını, örneğin bir Compose projesinin ağını, oluşturur. Bu, 10.7.3 ve sonrasındaki yedeklerde çalışır.",
+  "whatsNew.restoreNetworks": "Geri yükleme, konteyneri geri getirmeden önce eksik bir bridge ağını, örneğin bir Compose projesinin ağını, oluşturur.",
   "whatsNew.filesSizeLimit": "Bir klasör seti, seçtiğin boyutun üzerindeki dosyaları, örneğin büyük videoları, dışarıda bırakabilir. Bunu seti eklerken ya da düzenlerken “Şundan büyük dosyaları atla” altında ayarlarsın.",
   "whatsNew.phoneZfsReplicas": "Android uygulaması ZFS replikalarını ve sunucularını gösterir, “Şimdi çoğalt” ve “Şimdi tümünü çoğalt” işlemlerini başlatır.",
   "whatsNew.phoneRestores": "Telefonda bir Compose stack'ini, bir flash eklentisini ya da bir veritabanı dökümünü geri yükleyebilirsin. BombVault değiştirdiği şeyi önce yedekler.",

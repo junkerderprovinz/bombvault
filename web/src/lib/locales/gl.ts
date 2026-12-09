@@ -874,7 +874,7 @@ const gl: Partial<Translations> = {
   "whatsNew.yggdrasilLinks": "As apps do teu propio relé conéctanse directamente por Yggdrasil onde os routers o permiten, así as transferencias grandes como as copias de seguridade poden evitar o relé.",
   "whatsNew.componentLibraries": "A tarxeta Compoñentes mostra Yggdrasil e age coa versión que trae esta compilación.",
   "whatsNew.restoreWithoutData": "Un contedor que xa non está pode volver só desde a súa configuración gardada. Cando restaures varios á vez, escolle «Sen datos».",
-  "whatsNew.restoreNetworks": "Unha restauración crea unha rede bridge que falte, como a dun proxecto de Compose, antes de recuperar o contedor. Funciona con copias da 10.7.3 en diante.",
+  "whatsNew.restoreNetworks": "Unha restauración crea unha rede bridge que falte, como a dun proxecto de Compose, antes de recuperar o contedor.",
   "whatsNew.filesSizeLimit": "Un conxunto de cartafoles pode deixar fóra os ficheiros que superen un tamaño que escollas, como vídeos grandes. Axústalo en «Omitir ficheiros de máis de» ao engadir ou editar o conxunto.",
   "whatsNew.phoneZfsReplicas": "A app de Android amosa as túas réplicas ZFS e os seus servidores, e inicia «Replicar agora» e «Replicar todo agora».",
   "whatsNew.phoneRestores": "No teléfono podes restaurar unha stack de Compose, un complemento do flash ou un volcado de base de datos. BombVault fai antes unha copia do que substitúe.",

@@ -874,7 +874,7 @@ const eu: Partial<Translations> = {
   "whatsNew.yggdrasilLinks": "Zure bitartekari propioko aplikazioak zuzenean konektatzen dira Yggdrasil bidez, bideratzaileek uzten duten lekuan, eta transferentzia handiek, babeskopiek adibidez, bitartekaria saihets dezakete.",
   "whatsNew.componentLibraries": "Osagaiak txartelak Yggdrasil eta age erakusten ditu, konpilazio honek daraman bertsioarekin.",
   "whatsNew.restoreWithoutData": "Jada ez dagoen edukiontzi bat gordetako konfiguraziotik bakarrik itzul daiteke. Hainbat aldi berean leheneratzen dituzunean, aukeratu «Daturik gabe».",
-  "whatsNew.restoreNetworks": "Leheneratze batek falta den bridge sare bat sortzen du, Compose proiektu baten sarea adibidez, edukiontzia itzuli aurretik. 10.7.3tik aurrerako babeskopiekin dabil.",
+  "whatsNew.restoreNetworks": "Leheneratze batek falta den bridge sare bat sortzen du, Compose proiektu baten sarea adibidez, edukiontzia itzuli aurretik.",
   "whatsNew.filesSizeLimit": "Karpeta-multzo batek kanpoan utz ditzake zuk aukeratutako tamaina gainditzen duten fitxategiak, adibidez bideo handiak. «Saltatu hau baino handiagoak diren fitxategiak» atalean ezartzen duzu, multzoa gehitzean edo editatzean.",
   "whatsNew.phoneZfsReplicas": "Android aplikazioak zure ZFS erreplikak eta haien zerbitzariak erakusten ditu, eta «Erreplikatu orain» eta «Erreplikatu dena orain» abiarazten ditu.",
   "whatsNew.phoneRestores": "Telefonoan Compose stack bat, flash-eko plugin bat edo datu-base baten iraulketa bat berrezar ditzakezu. BombVault-ek ordezten duenaren babeskopia egiten du lehenik.",

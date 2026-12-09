@@ -1177,7 +1177,7 @@ const nl: Partial<Translations> = {
   "whatsNew.yggdrasilLinks": "Apps op je eigen relay verbinden rechtstreeks via Yggdrasil waar de routers dat toelaten, zodat grote overdrachten zoals back-ups de relay kunnen overslaan.",
   "whatsNew.componentLibraries": "De kaart Onderdelen toont Yggdrasil en age met de versie die deze build meebrengt.",
   "whatsNew.restoreWithoutData": "Een container die er niet meer is, kan terugkomen uit alleen zijn opgeslagen config. Zet je er meerdere tegelijk terug, kies dan “Zonder gegevens”.",
-  "whatsNew.restoreNetworks": "Terugzetten maakt een ontbrekend bridge-netwerk aan, zoals het netwerk van een Compose-project, voordat de container terugkomt. Dit werkt voor back-ups vanaf 10.7.3.",
+  "whatsNew.restoreNetworks": "Terugzetten maakt een ontbrekend bridge-netwerk aan, zoals het netwerk van een Compose-project, voordat de container terugkomt.",
   "whatsNew.filesSizeLimit": "Een mappenset kan bestanden boven een grootte die jij kiest weglaten, zoals grote video's. Je stelt dat in bij “Bestanden overslaan groter dan” als je de set toevoegt of bewerkt.",
   "whatsNew.phoneZfsReplicas": "De Android-app toont je ZFS-replica's en hun servers en start ‘Nu repliceren’ en ‘Nu alles repliceren’.",
   "whatsNew.phoneRestores": "Op de telefoon kun je een Compose-stack, een flash-plugin of een databasedump herstellen. BombVault maakt eerst een back-up van wat het vervangt.",

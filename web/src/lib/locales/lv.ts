@@ -874,7 +874,7 @@ const lv: Partial<Translations> = {
   "whatsNew.yggdrasilLinks": "Lietotnes jūsu pašu relay savienojas tieši caur Yggdrasil, kur maršrutētāji to atļauj, tāpēc lieli pārsūtījumi, piemēram, dublējumi, var apiet relay.",
   "whatsNew.componentLibraries": "Kartīte Komponenti rāda Yggdrasil un age ar versiju, kas ir šajā būvējumā.",
   "whatsNew.restoreWithoutData": "Konteiners, kura vairs nav, var atgriezties tikai no savas saglabātās konfigurācijas. Kad atjaunojat vairākus uzreiz, izvēlieties “Bez datiem”.",
-  "whatsNew.restoreNetworks": "Atjaunošana izveido trūkstošu bridge tīklu, piemēram, Compose projekta tīklu, pirms atgriež konteineru. Tas darbojas ar rezerves kopijām no 10.7.3.",
+  "whatsNew.restoreNetworks": "Atjaunošana izveido trūkstošu bridge tīklu, piemēram, Compose projekta tīklu, pirms atgriež konteineru.",
   "whatsNew.filesSizeLimit": "Mapju kopa var neiekļaut failus virs jūsu izvēlēta izmēra, piemēram, lielus video. To iestatāt sadaļā “Izlaist failus, kas lielāki par”, kad pievienojat vai rediģējat kopu.",
   "whatsNew.phoneZfsReplicas": "Android lietotne rāda tavas ZFS replikas un to serverus un palaiž “Replicēt tagad” un “Replicēt visu tagad”.",
   "whatsNew.phoneRestores": "Tālrunī vari atjaunot Compose kaudzi, flash spraudni vai datubāzes izgāzumu. BombVault vispirms dublē to, ko tas aizstāj.",

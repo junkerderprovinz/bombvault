@@ -1171,7 +1171,7 @@ const ja: Partial<Translations> = {
   "whatsNew.yggdrasilLinks": "自分のリレーにつながるアプリは、ルーターが許す限り Yggdrasil で直接つながるため、バックアップのような大きな転送はリレーを通らずに済みます。",
   "whatsNew.componentLibraries": "コンポーネントカードに Yggdrasil と age が、このビルドに含まれるバージョンとともに表示されます。",
   "whatsNew.restoreWithoutData": "なくなったコンテナを、保存した設定だけから戻せます。複数をまとめて復元するときは「データなし」を選んでください。",
-  "whatsNew.restoreNetworks": "復元では、コンテナを戻す前に、Compose プロジェクトのネットワークなど足りない bridge ネットワークを作成します。10.7.3 以降のバックアップで使えます。",
+  "whatsNew.restoreNetworks": "復元では、コンテナを戻す前に、Compose プロジェクトのネットワークなど足りない bridge ネットワークを作成します。",
   "whatsNew.filesSizeLimit": "フォルダーセットで、選んだサイズを超えるファイル（大きな動画など）を除外できます。セットの追加時や編集時に「次より大きいファイルをスキップ」で設定してください。",
   "whatsNew.phoneZfsReplicas": "Android アプリで ZFS レプリカとそのサーバーを見られるようになり、「今すぐ複製」と「今すぐすべて複製」も始められます。",
   "whatsNew.phoneRestores": "電話から Compose スタック、フラッシュのプラグイン、データベースダンプを復元できます。置き換えるものは、BombVault が先にバックアップします。",

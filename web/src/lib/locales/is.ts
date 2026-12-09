@@ -874,7 +874,7 @@ const is: Partial<Translations> = {
   "whatsNew.yggdrasilLinks": "Forrit á þínu eigin relay tengjast beint yfir Yggdrasil þar sem beinarnir leyfa, svo stórar sendingar eins og afrit geta farið fram hjá relay-inu.",
   "whatsNew.componentLibraries": "Spjaldið Íhlutir sýnir Yggdrasil og age með útgáfunni sem þessi smíð ber.",
   "whatsNew.restoreWithoutData": "Gámur sem er horfinn getur komið aftur út frá vistuðu stillingunni sinni einni saman. Þegar þú endurheimtir marga í einu skaltu velja „Án gagna“.",
-  "whatsNew.restoreNetworks": "Endurheimt býr til bridge-net sem vantar, til dæmis net Compose-verkefnis, áður en hún skilar gámnum aftur. Þetta virkar fyrir afrit frá 10.7.3 og síðar.",
+  "whatsNew.restoreNetworks": "Endurheimt býr til bridge-net sem vantar, til dæmis net Compose-verkefnis, áður en hún skilar gámnum aftur.",
   "whatsNew.filesSizeLimit": "Möppusett getur sleppt skrám yfir stærð sem þú velur, til dæmis stórum myndskeiðum. Þú stillir það undir „Sleppa skrám sem eru stærri en“ þegar þú bætir settinu við eða breytir því.",
   "whatsNew.phoneZfsReplicas": "Android-appið sýnir ZFS-eftirmyndirnar þínar og þjóna þeirra og ræsir „Afrita núna“ og „Afrita allt núna“.",
   "whatsNew.phoneRestores": "Í símanum geturðu endurheimt Compose-stafla, flash-viðbót eða gagnagrunnsafrit. BombVault afritar fyrst það sem það skiptir út.",

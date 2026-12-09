@@ -874,7 +874,7 @@ const ca: Partial<Translations> = {
   "whatsNew.yggdrasilLinks": "Les apps del teu propi repetidor es connecten directament per Yggdrasil allà on els encaminadors ho permeten, així les transferències grans com les còpies de seguretat poden evitar el repetidor.",
   "whatsNew.componentLibraries": "La targeta Components mostra Yggdrasil i age amb la versió que porta aquesta compilació.",
   "whatsNew.restoreWithoutData": "Un contenidor que ja no hi és pot tornar només des de la seva configuració desada. Quan en restauris diversos alhora, tria «Sense dades».",
-  "whatsNew.restoreNetworks": "Una restauració crea una xarxa bridge que falta, com la d'un projecte de Compose, abans de recuperar el contenidor. Funciona amb còpies de la 10.7.3 endavant.",
+  "whatsNew.restoreNetworks": "Una restauració crea una xarxa bridge que falta, com la d'un projecte de Compose, abans de recuperar el contenidor.",
   "whatsNew.filesSizeLimit": "Un conjunt de carpetes pot deixar fora els fitxers per sobre d'una mida que triïs, com ara vídeos grans. Ho configures a «Omet els fitxers més grans de» quan afegeixes o edites el conjunt.",
   "whatsNew.phoneZfsReplicas": "L'app d'Android mostra les teves rèpliques ZFS i els seus servidors, i inicia «Replica ara» i «Replica-ho tot ara».",
   "whatsNew.phoneRestores": "Al telèfon pots restaurar una stack de Compose, un connector del flash o un bolcat de base de dades. BombVault primer fa una còpia del que substitueix.",

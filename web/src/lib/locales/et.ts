@@ -874,7 +874,7 @@ const et: Partial<Translations> = {
   "whatsNew.yggdrasilLinks": "Sinu enda edastaja rakendused ühenduvad otse üle Yggdrasili, kus ruuterid seda lubavad, nii et suured ülekanded nagu varukoopiad saavad edastajast mööda minna.",
   "whatsNew.componentLibraries": "Kaart Komponendid näitab Yggdrasili ja age'i koos versiooniga, mis selles järgus on.",
   "whatsNew.restoreWithoutData": "Konteiner, mida enam pole, saab tagasi tulla ainult salvestatud seadistusest. Kui taastad mitu korraga, vali „Andmeteta“.",
-  "whatsNew.restoreNetworks": "Taastamine loob puuduva bridge-võrgu, näiteks Compose'i projekti võrgu, enne kui konteineri tagasi toob. See toimib varundustega alates versioonist 10.7.3.",
+  "whatsNew.restoreNetworks": "Taastamine loob puuduva bridge-võrgu, näiteks Compose'i projekti võrgu, enne kui konteineri tagasi toob.",
   "whatsNew.filesSizeLimit": "Kaustakomplekt võib jätta välja failid, mis ületavad sinu valitud suuruse, näiteks suured videod. Selle saad määrata kohas „Jäta vahele failid, mis on suuremad kui“, kui komplekti lisad või muudad.",
   "whatsNew.phoneZfsReplicas": "Androidi rakendus näitab sinu ZFS-i replikaid ja nende servereid ning käivitab „Replikeeri kohe“ ja „Replikeeri kõik kohe“.",
   "whatsNew.phoneRestores": "Telefonis saad taastada Compose'i virna, flashi plugina või andmebaasitõmmise. BombVault varundab enne selle, mille ta asendab.",

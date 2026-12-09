@@ -1181,7 +1181,7 @@ const hu: Partial<Translations> = {
   "whatsNew.yggdrasilLinks": "A saját relayed alkalmazásai közvetlenül kapcsolódnak Yggdrasilon át, ahol a routerek engedik, így a nagy átvitelek, például a mentések megkerülhetik a relayt.",
   "whatsNew.componentLibraries": "Az Összetevők kártya mutatja a Yggdrasilt és az age-et azzal a verzióval, amelyet ez a build tartalmaz.",
   "whatsNew.restoreWithoutData": "Egy konténer, amely már nincs meg, a mentett konfigjából önmagában is visszahozható. Ha egyszerre többet állítasz vissza, válaszd az „Adatok nélkül” lehetőséget.",
-  "whatsNew.restoreNetworks": "A visszaállítás létrehozza a hiányzó bridge hálózatot, például egy Compose-projekt hálózatát, mielőtt visszahozza a konténert. Ez a 10.7.3-tól készült mentéseknél működik.",
+  "whatsNew.restoreNetworks": "A visszaállítás létrehozza a hiányzó bridge hálózatot, például egy Compose-projekt hálózatát, mielőtt visszahozza a konténert.",
   "whatsNew.filesSizeLimit": "Egy mappakészlet kihagyhatja az általad választott méretnél nagyobb fájlokat, például a nagy videókat. Ezt a készlet hozzáadásakor vagy szerkesztésekor az „Ennél nagyobb fájlok kihagyása” résznél állítod be.",
   "whatsNew.phoneZfsReplicas": "Az Android-alkalmazás megmutatja a ZFS-replikáidat és a szervereiket, és elindítja a „Replikálás most” és az „Összes replikálása most” műveletet.",
   "whatsNew.phoneRestores": "A telefonon visszaállíthatsz egy Compose stacket, egy flash-bővítményt vagy egy adatbázis-mentést. A BombVault előbb biztonsági mentést készít arról, amit lecserél.",

@@ -1180,7 +1180,7 @@ const it: Partial<Translations> = {
   "whatsNew.yggdrasilLinks": "Le app sul tuo relay si collegano direttamente tramite Yggdrasil dove i router lo consentono, così i trasferimenti grandi come i backup possono saltare il relay.",
   "whatsNew.componentLibraries": "La scheda Componenti mostra Yggdrasil e age con la versione che questa build contiene.",
   "whatsNew.restoreWithoutData": "Un container che non c'è più può tornare dalla sola config salvata. Quando ne ripristini diversi insieme, scegli «Senza dati».",
-  "whatsNew.restoreNetworks": "Un ripristino crea una rete bridge mancante, come quella di un progetto Compose, prima di riportare il container. Vale per i backup dalla 10.7.3 in poi.",
+  "whatsNew.restoreNetworks": "Un ripristino crea una rete bridge mancante, come quella di un progetto Compose, prima di riportare il container.",
   "whatsNew.filesSizeLimit": "Un set di cartelle può lasciare fuori i file oltre una dimensione che scegli, come i video grandi. La imposti in «Salta i file più grandi di» quando aggiungi o modifichi il set.",
   "whatsNew.phoneZfsReplicas": "L'app Android mostra le tue repliche ZFS e i loro server, e avvia «Replica ora» e «Replica tutto ora».",
   "whatsNew.phoneRestores": "Sul telefono puoi ripristinare uno stack Compose, un plugin della flash o un dump di database. BombVault prima fa il backup di ciò che sostituisce.",

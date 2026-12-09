@@ -1188,7 +1188,7 @@ const da: Partial<Translations> = {
   "whatsNew.yggdrasilLinks": "Apps på din egen videresender forbindes direkte over Yggdrasil, hvor routerne tillader det, så store overførsler som sikkerhedskopier kan springe videresenderen over.",
   "whatsNew.componentLibraries": "Kortet Komponenter viser Yggdrasil og age med den version, denne build har med.",
   "whatsNew.restoreWithoutData": "En container, der ikke længere findes, kan komme tilbage alene fra sin gemte konfiguration. Når du gendanner flere på én gang, så vælg »Uden data«.",
-  "whatsNew.restoreNetworks": "En gendannelse opretter et manglende bridge-netværk, f.eks. et Compose-projekts netværk, før den henter containeren tilbage. Det virker for sikkerhedskopier fra 10.7.3 og frem.",
+  "whatsNew.restoreNetworks": "En gendannelse opretter et manglende bridge-netværk, f.eks. et Compose-projekts netværk, før den henter containeren tilbage.",
   "whatsNew.filesSizeLimit": "Et mappesæt kan udelade filer over en størrelse, du vælger, f.eks. store videoer. Du indstiller det under »Udelad filer større end«, når du tilføjer eller redigerer sættet.",
   "whatsNew.phoneZfsReplicas": "Android-appen viser dine ZFS-replikaer og deres servere og starter „Replikér nu“ og „Replikér alt nu“.",
   "whatsNew.phoneRestores": "På telefonen kan du gendanne en Compose-stak, et flash-plugin eller et databasedump. BombVault tager først en sikkerhedskopi af det, den erstatter.",

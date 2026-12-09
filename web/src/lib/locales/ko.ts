@@ -1171,7 +1171,7 @@ const ko: Partial<Translations> = {
   "whatsNew.yggdrasilLinks": "내 릴레이를 쓰는 앱은 라우터가 허용하는 곳이면 Yggdrasil로 직접 연결되어, 백업 같은 큰 전송이 릴레이를 거치지 않아도 됩니다.",
   "whatsNew.componentLibraries": "구성 요소 카드에 Yggdrasil과 age가 이 빌드에 담긴 버전과 함께 표시됩니다.",
   "whatsNew.restoreWithoutData": "사라진 컨테이너를 저장된 설정만으로 되살릴 수 있습니다. 여러 개를 한꺼번에 복원할 때는 “데이터 없이”를 고르세요.",
-  "whatsNew.restoreNetworks": "복원할 때 컨테이너를 되돌리기 전에 Compose 프로젝트 네트워크 같은 없는 bridge 네트워크를 만듭니다. 10.7.3 이후 백업에서 동작합니다.",
+  "whatsNew.restoreNetworks": "복원할 때 컨테이너를 되돌리기 전에 Compose 프로젝트 네트워크 같은 없는 bridge 네트워크를 만듭니다.",
   "whatsNew.filesSizeLimit": "폴더 세트에서 고른 크기보다 큰 파일(예: 큰 동영상)을 뺄 수 있습니다. 세트를 추가하거나 편집할 때 “다음보다 큰 파일 건너뛰기”에서 설정하세요.",
   "whatsNew.phoneZfsReplicas": "Android 앱에서 ZFS 복제본과 그 서버를 볼 수 있고, '지금 복제'와 '지금 모두 복제'도 시작할 수 있습니다.",
   "whatsNew.phoneRestores": "휴대폰에서 Compose 스택, 플래시 플러그인, 데이터베이스 덤프를 복원할 수 있습니다. 바꾸게 되는 것은 BombVault가 먼저 백업합니다.",

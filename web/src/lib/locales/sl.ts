@@ -874,7 +874,7 @@ const sl: Partial<Translations> = {
   "whatsNew.yggdrasilLinks": "Aplikacije na tvojem lastnem relayu se povežejo neposredno prek Yggdrasila, kjer usmerjevalniki to dovolijo, zato lahko veliki prenosi, kot so varnostne kopije, obidejo relay.",
   "whatsNew.componentLibraries": "Kartica Komponente prikazuje Yggdrasil in age z različico, ki jo ima ta gradnja.",
   "whatsNew.restoreWithoutData": "Vsebnik, ki ga ni več, se lahko vrne samo iz svoje shranjene konfiguracije. Ko obnavljaš več hkrati, izberi »Brez podatkov«.",
-  "whatsNew.restoreNetworks": "Obnovitev ustvari manjkajoče omrežje bridge, na primer omrežje projekta Compose, preden vrne vsebnik. To deluje za varnostne kopije od različice 10.7.3 naprej.",
+  "whatsNew.restoreNetworks": "Obnovitev ustvari manjkajoče omrežje bridge, na primer omrežje projekta Compose, preden vrne vsebnik.",
   "whatsNew.filesSizeLimit": "Nabor map lahko izpusti datoteke nad velikostjo, ki jo izbereš, na primer velike videoposnetke. Nastaviš jo pod »Preskoči datoteke, večje od«, ko dodaš ali urejaš nabor.",
   "whatsNew.phoneZfsReplicas": "Aplikacija za Android prikaže tvoje replike ZFS in njihove strežnike ter zažene »Repliciraj zdaj« in »Repliciraj vse zdaj«.",
   "whatsNew.phoneRestores": "Na telefonu lahko obnoviš sklop Compose, vtičnik s ključka ali izvoz baze podatkov. BombVault najprej naredi varnostno kopijo tega, kar zamenja.",

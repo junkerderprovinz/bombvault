@@ -874,7 +874,7 @@ const ms: Partial<Translations> = {
   "whatsNew.yggdrasilLinks": "Apl pada relay anda sendiri bersambung terus melalui Yggdrasil di mana sahaja penghala membenarkannya, jadi pemindahan besar seperti sandaran boleh melangkau relay.",
   "whatsNew.componentLibraries": "Kad Komponen menunjukkan Yggdrasil dan age bersama versi yang dibawa binaan ini.",
   "whatsNew.restoreWithoutData": "Bekas yang sudah tiada boleh kembali daripada konfigurasi tersimpannya sahaja. Apabila anda memulihkan beberapa sekali gus, pilih “Tanpa data”.",
-  "whatsNew.restoreNetworks": "Pemulihan mencipta rangkaian bridge yang hilang, seperti rangkaian projek Compose, sebelum membawa bekas itu kembali. Ini berfungsi untuk sandaran daripada 10.7.3 dan seterusnya.",
+  "whatsNew.restoreNetworks": "Pemulihan mencipta rangkaian bridge yang hilang, seperti rangkaian projek Compose, sebelum membawa bekas itu kembali.",
   "whatsNew.filesSizeLimit": "Set folder boleh melangkau fail melebihi saiz yang anda pilih, seperti video besar. Tetapkannya di bawah “Langkau fail yang lebih besar daripada” semasa menambah atau mengedit set.",
   "whatsNew.phoneZfsReplicas": "Aplikasi Android menunjukkan replika ZFS anda dan pelayannya, dan boleh memulakan “Replikasi sekarang” dan “Replikasi semua sekarang”.",
   "whatsNew.phoneRestores": "Pada telefon anda boleh memulihkan stack Compose, plugin flash atau longgokan pangkalan data. BombVault membuat sandaran dahulu bagi apa yang digantinya.",

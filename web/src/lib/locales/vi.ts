@@ -1179,7 +1179,7 @@ const vi: Partial<Translations> = {
   "whatsNew.yggdrasilLinks": "Các ứng dụng trên relay riêng của bạn kết nối trực tiếp qua Yggdrasil ở bất cứ đâu bộ định tuyến cho phép, nên các lần truyền lớn như bản sao lưu có thể bỏ qua relay.",
   "whatsNew.componentLibraries": "Thẻ Thành phần hiển thị Yggdrasil và age cùng phiên bản mà bản dựng này mang theo.",
   "whatsNew.restoreWithoutData": "Container không còn nữa có thể quay lại chỉ từ cấu hình đã lưu của nó. Khi khôi phục nhiều container cùng lúc, hãy chọn “Không có dữ liệu”.",
-  "whatsNew.restoreNetworks": "Quá trình khôi phục tạo lại mạng bridge còn thiếu, ví dụ mạng của một dự án Compose, trước khi đưa container trở lại. Điều này áp dụng cho bản sao lưu từ 10.7.3 trở đi.",
+  "whatsNew.restoreNetworks": "Quá trình khôi phục tạo lại mạng bridge còn thiếu, ví dụ mạng của một dự án Compose, trước khi đưa container trở lại.",
   "whatsNew.filesSizeLimit": "Bộ thư mục có thể bỏ qua các tệp lớn hơn kích thước bạn chọn, ví dụ video lớn. Bạn đặt điều này ở “Bỏ qua tệp lớn hơn” khi thêm hoặc sửa bộ thư mục.",
   "whatsNew.phoneZfsReplicas": "Ứng dụng Android hiển thị các bản nhân bản ZFS và máy chủ của chúng, và khởi chạy được “Nhân bản ngay” và “Nhân bản tất cả ngay”.",
   "whatsNew.phoneRestores": "Trên điện thoại, bạn có thể khôi phục một stack Compose, một plugin flash hoặc một bản kết xuất cơ sở dữ liệu. BombVault sao lưu trước những gì nó thay thế.",

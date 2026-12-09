@@ -1188,7 +1188,7 @@ const fi: Partial<Translations> = {
   "whatsNew.yggdrasilLinks": "Oman releesi sovellukset yhdistyvät suoraan Yggdrasilin kautta aina kun reitittimet sallivat, joten suuret siirrot kuten varmuuskopiot voivat ohittaa releen.",
   "whatsNew.componentLibraries": "Komponentit-kortti näyttää Yggdrasilin ja agen sekä version, jonka tämä koontiversio sisältää.",
   "whatsNew.restoreWithoutData": "Kontti, jota ei enää ole, voi palata pelkästä tallennetusta asetuksestaan. Kun palautat useita kerralla, valitse ”Ilman tietoja”.",
-  "whatsNew.restoreNetworks": "Palautus luo puuttuvan bridge-verkon, kuten Compose-projektin verkon, ennen kuin se tuo kontin takaisin. Tämä toimii versiosta 10.7.3 alkaen otetuille varmuuskopioille.",
+  "whatsNew.restoreNetworks": "Palautus luo puuttuvan bridge-verkon, kuten Compose-projektin verkon, ennen kuin se tuo kontin takaisin.",
   "whatsNew.filesSizeLimit": "Kansiojoukko voi jättää pois valitsemaasi kokoa suuremmat tiedostot, kuten isot videot. Asetat sen kohdassa ”Ohita tiedostot, jotka ovat suurempia kuin”, kun lisäät tai muokkaat joukkoa.",
   "whatsNew.phoneZfsReplicas": "Android-sovellus näyttää ZFS-replikasi ja niiden palvelimet ja käynnistää toiminnot ”Replikoi nyt” ja ”Replikoi kaikki nyt”.",
   "whatsNew.phoneRestores": "Puhelimella voit palauttaa Compose-stackin, flash-lisäosan tai tietokantavedoksen. BombVault varmuuskopioi ensin sen, minkä se korvaa.",

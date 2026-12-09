@@ -1179,7 +1179,7 @@ const zh: Partial<Translations> = {
   "whatsNew.yggdrasilLinks": "使用你自己中继的应用会在路由器允许的地方通过 Yggdrasil 直接连接，备份这类大传输就可以绕过中继。",
   "whatsNew.componentLibraries": "组件卡片会显示 Yggdrasil 和 age，以及这个构建所带的版本。",
   "whatsNew.restoreWithoutData": "已不存在的容器可以仅凭其已保存的配置恢复回来。一次恢复多个时，请选择“不含数据”。",
-  "whatsNew.restoreNetworks": "恢复会在找回容器之前创建缺失的 bridge 网络，例如某个 Compose 项目的网络。这适用于 10.7.3 及以后的备份。",
+  "whatsNew.restoreNetworks": "恢复会在找回容器之前创建缺失的 bridge 网络，例如某个 Compose 项目的网络。",
   "whatsNew.filesSizeLimit": "文件夹集可以跳过超过你所选大小的文件，例如大型视频。添加或编辑文件夹集时，在“跳过大于此大小的文件”中设置。",
   "whatsNew.phoneZfsReplicas": "Android 应用会显示你的 ZFS 副本及其服务器，还能启动“立即复制”和“立即复制全部”。",
   "whatsNew.phoneRestores": "在手机上可以恢复 Compose 堆栈、闪存盘插件或数据库转储。BombVault 会先备份要替换的内容。",

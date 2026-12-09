@@ -1175,7 +1175,7 @@ const pl: Partial<Translations> = {
   "whatsNew.yggdrasilLinks": "Aplikacje na twoim własnym relay łączą się bezpośrednio przez Yggdrasil wszędzie tam, gdzie pozwalają routery, więc duże transfery, takie jak kopie zapasowe, mogą ominąć relay.",
   "whatsNew.componentLibraries": "Karta Komponenty pokazuje Yggdrasil i age z wersją, którą zawiera ta kompilacja.",
   "whatsNew.restoreWithoutData": "Kontener, którego już nie ma, może wrócić z samej zapisanej konfiguracji. Gdy przywracasz kilka naraz, wybierz „Bez danych”.",
-  "whatsNew.restoreNetworks": "Przywracanie tworzy brakującą sieć bridge, na przykład sieć projektu Compose, zanim przywróci kontener. Działa to dla kopii od wersji 10.7.3.",
+  "whatsNew.restoreNetworks": "Przywracanie tworzy brakującą sieć bridge, na przykład sieć projektu Compose, zanim przywróci kontener.",
   "whatsNew.filesSizeLimit": "Zestaw folderów może pomijać pliki powyżej wybranego przez ciebie rozmiaru, na przykład duże filmy. Ustawiasz to w „Pomiń pliki większe niż” przy dodawaniu lub edycji zestawu.",
   "whatsNew.phoneZfsReplicas": "Aplikacja na Androida pokazuje twoje repliki ZFS i ich serwery oraz uruchamia „Replikuj teraz” i „Replikuj wszystko teraz”.",
   "whatsNew.phoneRestores": "Na telefonie możesz przywrócić stack Compose, wtyczkę z pendrive'a albo zrzut bazy danych. BombVault najpierw robi kopię zapasową tego, co zastępuje.",

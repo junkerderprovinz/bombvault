@@ -874,7 +874,7 @@ const lt: Partial<Translations> = {
   "whatsNew.yggdrasilLinks": "Programos tavo paties relay jungiasi tiesiogiai per Yggdrasil, kur maršrutizatoriai leidžia, todėl dideli perdavimai, pavyzdžiui, atsarginės kopijos, gali apeiti relay.",
   "whatsNew.componentLibraries": "Kortelė Komponentai rodo Yggdrasil ir age su versija, kurią turi šis leidimas.",
   "whatsNew.restoreWithoutData": "Konteineris, kurio nebėra, gali grįžti vien iš savo išsaugotos konfigūracijos. Kai atkuri kelis iš karto, pasirink „Be duomenų“.",
-  "whatsNew.restoreNetworks": "Atkūrimas sukuria trūkstamą bridge tinklą, pavyzdžiui, Compose projekto tinklą, prieš grąžindamas konteinerį. Tai veikia su atsarginėmis kopijomis nuo 10.7.3.",
+  "whatsNew.restoreNetworks": "Atkūrimas sukuria trūkstamą bridge tinklą, pavyzdžiui, Compose projekto tinklą, prieš grąžindamas konteinerį.",
   "whatsNew.filesSizeLimit": "Aplankų rinkinys gali praleisti failus, didesnius už tavo pasirinktą dydį, pavyzdžiui, didelius vaizdo įrašus. Tai nustatai per „Praleisti failus, didesnius nei“, kai pridedi ar redaguoji rinkinį.",
   "whatsNew.phoneZfsReplicas": "Android programėlė rodo tavo ZFS replikas ir jų serverius bei paleidžia „Replikuoti dabar“ ir „Replikuoti viską dabar“.",
   "whatsNew.phoneRestores": "Telefone gali atkurti Compose krūvą, flash įskiepį ar duomenų bazės iškrovą. BombVault pirmiausia padaro atsarginę kopiją to, ką pakeičia.",
