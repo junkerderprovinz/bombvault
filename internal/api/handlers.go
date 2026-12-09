@@ -334,8 +334,10 @@ func scrubError(err error) string {
 	}
 	msg := err.Error()
 	// Map restic's password/key mismatch to an actionable hint: the repo was
-	// created with a different APP_KEY or a different encryption setting.
-	if strings.Contains(msg, "wrong password or no key found") {
+	// created with a different APP_KEY or a different encryption setting. The
+	// text still counts because an error wrapped with %v keeps restic's words
+	// and loses its exit code.
+	if errors.Is(err, restic.ErrWrongPassword) || strings.Contains(msg, "wrong password or no key found") {
 		return "backup repository can't be opened: the APP_KEY differs from when this repo was first created (or encryption was toggled). Use the original APP_KEY, or point Settings at a fresh, empty backup path."
 	}
 	if hint := restAuthHint(msg); hint != "" {

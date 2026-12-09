@@ -42,7 +42,7 @@ func missingBucket() error {
 	return fmt.Errorf("restic cat failed: %w", restic.ErrBucketMissing)
 }
 
-var errWrongPassword = errors.New("restic snapshots failed: Fatal: wrong password or no key found")
+var errWrongPassword = fmt.Errorf("restic snapshots failed: Fatal: %w", restic.ErrWrongPassword)
 
 func (f *placementFixture) refusedCode(d store.OffsiteTarget) string {
 	f.t.Helper()

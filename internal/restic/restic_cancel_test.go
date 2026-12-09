@@ -105,6 +105,14 @@ func TestResticTalker(t *testing.T) {
 	case "wrongkey":
 		fmt.Fprintln(os.Stderr, wrongKeyLine)
 		os.Exit(12)
+	case "locked":
+		fmt.Fprintln(os.Stderr, "unable to create lock in backend: repository is already locked exclusively by PID 4711 on tower by root (UID 0, GID 0)")
+		fmt.Fprintln(os.Stderr, "lock was created at 2026-12-09 03:00:12 (2m4s ago)")
+		fmt.Fprintln(os.Stderr, "the `unlock` command can be used to remove stale locks")
+		os.Exit(11)
+	case "lockdenied":
+		fmt.Fprintln(os.Stderr, "Fatal: unable to create lock in backend: open /repo/locks/1a2b: permission denied")
+		os.Exit(1)
 	case "nobucket":
 		fmt.Fprintln(os.Stderr, bucketMissingLine)
 		time.Sleep(30 * time.Second)
@@ -357,5 +365,29 @@ func TestARealErrorAmongDroppedOwnershipLinesFailsTheRestore(t *testing.T) {
 	err := restoreThroughWatch(t, jsonPermErrors(0, 10000)+noSpace+jsonPermErrors(10000, 10200)+"Fatal: There were 20201 errors\n")
 	if err == nil || errors.Is(err, ErrRestoreMetadataOnly) {
 		t.Fatalf("a full disk in the middle of the output was taken for ownership errors: %v", err)
+	}
+}
+
+func TestResticsExitCodeNamesALockedRepositoryAndAWrongPassword(t *testing.T) {
+	r := Restic{Bin: os.Args[0]}
+	args := []string{"-test.run=^TestResticTalker$", "--", "snapshots"}
+	counted := progress.WithCountSink(context.Background(), func(progress.CountProgress) {})
+	for talker, want := range map[string]error{"locked": ErrRepoLocked, "wrongkey": ErrWrongPassword} {
+		t.Setenv(resticTalkerEnv, talker)
+		if _, err := r.run(context.Background(), args, Mode{}); !errors.Is(err, want) {
+			t.Errorf("%s: run = %v, want %v", talker, err, want)
+		}
+		if err := r.runCounted(counted, args, Mode{}); !errors.Is(err, want) {
+			t.Errorf("%s: runCounted = %v, want %v", talker, err, want)
+		}
+	}
+}
+
+func TestALockThatCannotBeWrittenIsNoLockConflict(t *testing.T) {
+	r := Restic{Bin: os.Args[0]}
+	t.Setenv(resticTalkerEnv, "lockdenied")
+	_, err := r.run(context.Background(), []string{"-test.run=^TestResticTalker$", "--", "snapshots"}, Mode{})
+	if err == nil || errors.Is(err, ErrRepoLocked) {
+		t.Fatalf("a lock file restic may not write is a failure of its own, got %v", err)
 	}
 }

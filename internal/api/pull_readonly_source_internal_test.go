@@ -2,7 +2,7 @@ package api
 
 import (
 	"context"
-	"errors"
+	"fmt"
 	"strings"
 	"testing"
 
@@ -37,7 +37,7 @@ func (e *pullRecorder) RepoOpens(ctx context.Context, repo string, m restic.Mode
 func (e *pullRecorder) RepoOpensErr(_ context.Context, repo string, m restic.Mode) error {
 	e.note("RepoOpens", repo)
 	if !m.Encrypted {
-		return errors.New("Fatal: wrong password or no key found")
+		return fmt.Errorf("Fatal: %w", restic.ErrWrongPassword)
 	}
 	return nil
 }

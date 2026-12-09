@@ -274,7 +274,7 @@ func TestCheckRestoreBlocksWhenTheTargetIsTooSmall(t *testing.T) {
 
 func TestCheckRestoreWrongKeyStillReachesTheRepository(t *testing.T) {
 	f := newCheckFixture(t)
-	f.eng.openErr = errors.New("Fatal: wrong password or no key found")
+	f.eng.openErr = fmt.Errorf("Fatal: %w", restic.ErrWrongPassword)
 	res := f.check(t, RestoreCheckRequest{Kind: checkContainer, Name: "plex", SnapshotID: "aaaa1111"})
 	if res.Ready || lineOf(t, res, lineRepository).Status != lineOK || lineOf(t, res, lineKey).Status != lineFail {
 		t.Fatalf("checks = %+v", res.Checks)

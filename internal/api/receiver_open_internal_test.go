@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"errors"
+	"fmt"
 	"strings"
 	"testing"
 
@@ -42,7 +43,7 @@ func TestOpeningAnotherInstancesRepositorySaysWhyItFailed(t *testing.T) {
 		},
 		{
 			name:      "key refused",
-			err:       errors.New("Fatal: wrong password or no key found"),
+			err:       fmt.Errorf("Fatal: %w", restic.ErrWrongPassword),
 			wantTries: 2,
 			want:      "wrong restic password",
 		},

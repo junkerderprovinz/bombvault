@@ -2,7 +2,7 @@ package api
 
 import (
 	"context"
-	"errors"
+	"fmt"
 	"os"
 	"path"
 	"path/filepath"
@@ -199,7 +199,7 @@ type lockedFlashEngine struct{ *flashFakeEngine }
 func (lockedFlashEngine) RepoOpens(context.Context, string, restic.Mode) bool { return false }
 
 func (lockedFlashEngine) RepoOpensErr(context.Context, string, restic.Mode) error {
-	return errors.New("Fatal: wrong password or no key found")
+	return fmt.Errorf("Fatal: %w", restic.ErrWrongPassword)
 }
 
 // A plugin runs as root at boot, so a phone puts one back only once the flash

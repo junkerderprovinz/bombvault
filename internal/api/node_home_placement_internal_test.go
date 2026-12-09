@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -61,7 +62,7 @@ func (r *repoStore) RepoOpensErr(_ context.Context, repo string, m restic.Mode) 
 	defer r.mu.Unlock()
 	r.opened++
 	if !slices.Contains(r.keys[r.at(repo)], m.Password) {
-		return errors.New("Fatal: wrong password or no key found")
+		return fmt.Errorf("Fatal: %w", restic.ErrWrongPassword)
 	}
 	return nil
 }

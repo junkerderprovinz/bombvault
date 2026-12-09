@@ -2,7 +2,6 @@ package api
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"slices"
 	"strings"
@@ -150,7 +149,7 @@ func (l *lockedRepos) Prune(ctx context.Context, repo string, m restic.Mode) err
 	l.locked = true
 	l.mu.Unlock()
 	if first {
-		return errors.New("Fatal: unable to create lock in backend: repository is already locked")
+		return fmt.Errorf("Fatal: unable to create lock in backend: repository is already locked: %w", restic.ErrRepoLocked)
 	}
 	return l.agingRepos.Prune(ctx, repo, m)
 }

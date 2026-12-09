@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"errors"
+	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -390,7 +391,7 @@ func TestSuggestLsStaleLockSelfHeal(t *testing.T) {
 		{Path: root + "/Cache", Type: "dir"},
 		{Path: root + "/Cache/f.bin", Type: "file", Size: 10},
 	}
-	eng.streamErr = errors.New("repository is already locked exclusively by PID 123")
+	eng.streamErr = fmt.Errorf("repository is already locked exclusively by PID 123: %w", restic.ErrRepoLocked)
 
 	res, err := svc.SuggestExcludes(context.Background(), "plex", "")
 	if err != nil {

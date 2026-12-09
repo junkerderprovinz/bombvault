@@ -3,6 +3,7 @@ package api_test
 import (
 	"context"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -68,7 +69,7 @@ func twoRepoDomain(t *testing.T, eng *fakeResticEngine) (*api.Service, *store.Re
 // errWrongKey is restic's message for a wrong key, which the Recovery wizard
 // classifies on. It is spelled out here because the tests check that this
 // exact message reaches the caller.
-var errWrongKey = errors.New("wrong password or no key found")
+var errWrongKey = fmt.Errorf("%w", restic.ErrWrongPassword)
 
 func hasRepo(got []string, want string) bool {
 	for _, g := range got {

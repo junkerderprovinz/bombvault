@@ -2,6 +2,8 @@ package api
 
 import (
 	"errors"
+	"fmt"
+	"github.com/junkerderprovinz/bombvault/internal/restic"
 	"net/http"
 	"net/http/httptest"
 	"reflect"
@@ -139,7 +141,7 @@ func TestTheSizeIsLeftOutWhenANamedRepositoryHoldsCountedItems(t *testing.T) {
 func TestANewTargetPreviewNamesSourcesItCouldNotList(t *testing.T) {
 	f := newPlacementFixture(t)
 	f.container("nginx", "")
-	f.eng.listErr = map[string]error{f.domainPath("containers"): errors.New("wrong password or no key found")}
+	f.eng.listErr = map[string]error{f.domainPath("containers"): fmt.Errorf("%w", restic.ErrWrongPassword)}
 	pv := f.newTargetPreview("domain=containers&repo=b2:bucket:containers")
 	if unreadable := pv["unreadable"].([]any); len(unreadable) != 1 || pv["items"] != float64(1) {
 		t.Fatalf("preview = %v, want nginx counted and the domain path named as unreadable", pv)

@@ -6120,7 +6120,7 @@ var errRepoUnopened = errors.New("the repository was set up but does not open")
 // isWrongKey reports whether a restic open failure means the repository is
 // there and the password or key does not fit it.
 func isWrongKey(err error) bool {
-	return err != nil && strings.Contains(strings.ToLower(err.Error()), "wrong password or no key found")
+	return errors.Is(err, restic.ErrWrongPassword)
 }
 
 // unreachableMarkers name failures to connect to a remote backend at all.
@@ -18949,16 +18949,9 @@ func shortRepoName(repo string) string {
 	return "a repository"
 }
 
-// isLockErr reports whether a restic error is a repository-lock conflict. It
-// matches restic's specific lock-conflict phrasing ("unable to create lock" /
-// "already locked") rather than the bare word "locked", so an unrelated error
-// that merely mentions a lock doesn't trigger a needless unlock + retry.
+// isLockErr reports whether restic failed on another process's lock.
 func isLockErr(err error) bool {
-	if err == nil {
-		return false
-	}
-	msg := strings.ToLower(err.Error())
-	return strings.Contains(msg, "unable to create lock") || strings.Contains(msg, "already locked")
+	return errors.Is(err, restic.ErrRepoLocked)
 }
 
 // isRepoUninitialized reports whether a restic error means the backend was
@@ -18972,6 +18965,10 @@ func isRepoUninitialized(err error) bool {
 	if err == nil {
 		return false
 	}
+	if errors.Is(err, restic.ErrRepositoryNotExist) {
+		return true
+	}
+	// An error wrapped with %v keeps restic's words and loses its exit code.
 	msg := strings.ToLower(err.Error())
 	if strings.Contains(msg, "repository does not exist") {
 		return true

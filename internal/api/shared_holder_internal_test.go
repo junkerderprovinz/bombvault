@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"slices"
 	"strings"
@@ -76,7 +77,7 @@ func (e *identifiedEngine) RepoID(_ context.Context, repo string, m restic.Mode)
 	e.ring.mu.Lock()
 	defer e.ring.mu.Unlock()
 	if !e.ring.opens(m.Password) {
-		return "", errors.New("Fatal: wrong password or no key found")
+		return "", fmt.Errorf("Fatal: %w", restic.ErrWrongPassword)
 	}
 	if e.at != nil {
 		return e.at[repo], nil

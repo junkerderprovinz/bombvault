@@ -1656,7 +1656,7 @@ func runBuffered(ctx context.Context, cmd *exec.Cmd, args []string) ([]byte, err
 		if ctx.Err() != nil {
 			return nil, stderrError(args, stderr.String())
 		}
-		return nil, runError(args, stderr.String())
+		return nil, runError(args, err, stderr.String())
 	}
 	if lErr := snapshotsLoadErr(args, stderr.String()); lErr != nil {
 		return nil, lErr
@@ -1680,7 +1680,7 @@ func runWithStdin(cmd *exec.Cmd, args []string, rd io.Reader) ([]byte, error) {
 		if werr := backupExit3Err(args, err, stderr.String()); werr != nil {
 			return stdout.Bytes(), werr
 		}
-		return nil, runError(args, stderr.String())
+		return nil, runError(args, err, stderr.String())
 	}
 	return stdout.Bytes(), nil
 }
@@ -1692,7 +1692,7 @@ func runToWriter(cmd *exec.Cmd, args []string, w io.Writer) error {
 	cmd.Stdout = w
 	cmd.Stderr = &stderr
 	if err := cmd.Run(); err != nil {
-		return runError(args, stderr.String())
+		return runError(args, err, stderr.String())
 	}
 	return nil
 }
@@ -1712,7 +1712,7 @@ func scanLines(cmd *exec.Cmd, args []string, onLine func(line []byte)) ([]byte, 
 		return nil, fmt.Errorf("restic %s: stdout pipe: %w", subcommand(args), err)
 	}
 	if err := cmd.Start(); err != nil {
-		return nil, runError(args, stderr.String())
+		return nil, runError(args, err, stderr.String())
 	}
 
 	out := scanStdout(stdout, args, onLine)
@@ -1723,7 +1723,7 @@ func scanLines(cmd *exec.Cmd, args []string, onLine func(line []byte)) ([]byte, 
 		if werr := backupExit3Err(args, err, stderr.String()); werr != nil {
 			return out, werr
 		}
-		return nil, runError(args, stderr.String())
+		return nil, runError(args, err, stderr.String())
 	}
 	if lErr := snapshotsLoadErr(args, stderr.String()); lErr != nil {
 		return nil, lErr
@@ -1743,12 +1743,12 @@ func scanLinesStderr(cmd *exec.Cmd, args []string, onLine func(line []byte)) ([]
 		return nil, "", fmt.Errorf("restic %s: stdout pipe: %w", subcommand(args), err)
 	}
 	if err := cmd.Start(); err != nil {
-		return nil, stderr.String(), commandRunError(args, stderr.String())
+		return nil, stderr.String(), commandRunError(args, err, stderr.String())
 	}
 
 	out := scanStdout(stdout, args, onLine)
 	if err := cmd.Wait(); err != nil {
-		return out, stderr.String(), commandRunError(args, stderr.String())
+		return out, stderr.String(), commandRunError(args, err, stderr.String())
 	}
 	return out, stderr.String(), nil
 }
@@ -1859,7 +1859,7 @@ func streamLines(cmd *exec.Cmd, args []string, onLine func(line []byte)) error {
 		return fmt.Errorf("restic %s: stdout pipe: %w", subcommand(args), err)
 	}
 	if err := cmd.Start(); err != nil {
-		return runError(args, stderr.String())
+		return runError(args, err, stderr.String())
 	}
 	sc := bufio.NewScanner(stdout)
 	// One node object per line; a node embeds its full path, which can be very
@@ -1876,7 +1876,7 @@ func streamLines(cmd *exec.Cmd, args []string, onLine func(line []byte)) error {
 		_, _ = io.Copy(io.Discard, stdout)
 	}
 	if err := cmd.Wait(); err != nil {
-		return runError(args, stderr.String())
+		return runError(args, err, stderr.String())
 	}
 	if scErr != nil {
 		return fmt.Errorf("restic %s: stdout scan: %w", subcommand(args), scErr)
@@ -2088,6 +2088,42 @@ func repoNotExistErrFor(args []string, err error, stderr string) error {
 	return &repoNotExistErr{msg: stderrError(args, stderr).Error()}
 }
 
+// ErrRepoLocked is restic's exit 11: another process holds a lock on the
+// repository that keeps this command out.
+var ErrRepoLocked = errors.New("repository is locked")
+
+// ErrWrongPassword is restic's exit 12: no key of the repository opens with
+// the password.
+var ErrWrongPassword = errors.New("wrong password or no key found")
+
+// exitSentinels are the failures restic names by exit code from 0.17 on.
+var exitSentinels = map[int]error{
+	resticExitNoRepository: ErrRepositoryNotExist,
+	11:                     ErrRepoLocked,
+	12:                     ErrWrongPassword,
+}
+
+// exitCodeErr keeps restic's own message and adds the sentinel its exit code
+// names, so errors.Is finds either.
+type exitCodeErr struct {
+	err      error
+	sentinel error
+}
+
+func (e *exitCodeErr) Error() string   { return e.err.Error() }
+func (e *exitCodeErr) Unwrap() []error { return []error{e.err, e.sentinel} }
+
+func withExitCode(runErr, err error) error {
+	var ee *exec.ExitError
+	if !errors.As(runErr, &ee) {
+		return err
+	}
+	if sentinel, ok := exitSentinels[ee.ExitCode()]; ok {
+		return &exitCodeErr{err: err, sentinel: sentinel}
+	}
+	return err
+}
+
 // ErrBucketMissing is the server's own answer that a repository's bucket does
 // not exist.
 var ErrBucketMissing = errors.New("the server says this bucket does not exist")
@@ -2185,7 +2221,7 @@ func snapshotsLoadErr(args []string, stderr string) error {
 	if subcommand(args) != "snapshots" || !strings.Contains(stderr, "could not load snapshots") {
 		return nil
 	}
-	return runError(args, stderr)
+	return runError(args, nil, stderr)
 }
 
 // backupExit3Err returns a backupUnreadableErr (success-with-warning) when a BACKUP
@@ -2246,11 +2282,11 @@ func unreadableItems(stderr string) string {
 }
 
 // runError logs the full stderr server-side and returns a concise, path-scrubbed
-// reason to the caller so the UI shows WHY restic failed (e.g. "repository is
-// already locked") instead of a generic message.
-func runError(args []string, stderr string) error {
+// reason to the caller so the UI shows why restic failed (e.g. "repository is
+// already locked") instead of a generic message. runErr carries the exit code.
+func runError(args []string, runErr error, stderr string) error {
 	log.Printf("restic %s stderr: %s", subcommand(args), stderr)
-	return stderrError(args, stderr)
+	return withExitCode(runErr, stderrError(args, stderr))
 }
 
 // commandRunError is runError for a backup taken from a command. The lines
@@ -2258,7 +2294,7 @@ func runError(args []string, stderr string) error {
 // up in the diagnostics bundle, so the log keeps restic's own lines only. The
 // protocol lines the helper writes for BombVault are the last thing a killed
 // dump leaves behind, so they are kept out of the reason as well.
-func commandRunError(args []string, stderr string) error {
+func commandRunError(args []string, runErr error, stderr string) error {
 	var own, reason []string
 	left := 0
 	for _, line := range strings.Split(stderr, "\n") {

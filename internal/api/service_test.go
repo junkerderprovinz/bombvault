@@ -5736,12 +5736,12 @@ type fakeResticEngine struct {
 	forgetPolicyErr error
 	pruneErr        error // when set, the manual (no-policy) Prune call fails
 	// onPrune runs inside Prune, so a test can stop BombVault while one runs.
-	onPrune func()
-	checkErr        error
-	checkDataRepos  []string // repo of each CheckData (drill) call
-	checkDataPct    []int    // subset percent of each CheckData call
-	checkDataErr    error    // returned by CheckData (drill outcome)
-	unlockErr       error
+	onPrune        func()
+	checkErr       error
+	checkDataRepos []string // repo of each CheckData (drill) call
+	checkDataPct   []int    // subset percent of each CheckData call
+	checkDataErr   error    // returned by CheckData (drill outcome)
+	unlockErr      error
 	// previewItems is what RestorePreview reports for a step, by its target;
 	// previewSteps records every step it ran and previewHook replaces it.
 	previewItems map[string][]restic.PreviewItem
@@ -7322,7 +7322,7 @@ func TestRunDRDrillClearsStaleLockBeforeRestore(t *testing.T) {
 // a stale orphan with a plain unlock before its single check, and `restic check`
 // carries --retry-lock for transient cross-process locks.
 func TestCheckDomainDoesNotForceUnlockOrRetryOnLock(t *testing.T) {
-	lockErr := errors.New("repository is already locked exclusively")
+	lockErr := fmt.Errorf("repository is already locked exclusively: %w", restic.ErrRepoLocked)
 	eng := &fakeResticEngine{checkErr: lockErr}
 	svc := initRepoSvc(t, eng)
 
@@ -7760,7 +7760,7 @@ func TestDeleteSnapshotRejectsBadID(t *testing.T) {
 // a stale-unlock + retry, so "Failed to load backups" heals itself.
 func TestSnapshotsSelfHealsStaleLock(t *testing.T) {
 	eng := &fakeResticEngine{
-		snapshotsErr: errors.New("unable to create lock in backend: repository is already locked by PID 877"),
+		snapshotsErr: fmt.Errorf("unable to create lock in backend: repository is already locked by PID 877: %w", restic.ErrRepoLocked),
 		snaps:        []restic.Snapshot{{ID: "aaaa1111", Tags: []string{"container:plex", "p1"}}},
 	}
 	svc := initRepoSvc(t, eng)
@@ -7787,7 +7787,7 @@ func TestListSnapshotFilesSelfHealsStaleLock(t *testing.T) {
 	eng := &fakeResticEngine{
 		snaps:     []restic.Snapshot{{ID: "aaaa1111", Tags: []string{"container:plex"}}},
 		lsEntries: []restic.FileEntry{{Path: "/data/a.txt", Type: "file"}},
-		lsErr:     errors.New("unable to create lock in backend: repository is already locked by PID 877"),
+		lsErr:     fmt.Errorf("unable to create lock in backend: repository is already locked by PID 877: %w", restic.ErrRepoLocked),
 	}
 	svc := initRepoSvc(t, eng)
 
@@ -7812,7 +7812,7 @@ func TestListSnapshotFilesSelfHealsStaleLock(t *testing.T) {
 func TestListSnapshotFilesFileSetSelfHealsStaleLock(t *testing.T) {
 	eng := &fakeResticEngine{
 		lsEntries: []restic.FileEntry{{Path: "/data/docs/a.txt", Type: "file"}},
-		lsErr:     errors.New("unable to create lock in backend: repository is already locked by PID 877"),
+		lsErr:     fmt.Errorf("unable to create lock in backend: repository is already locked by PID 877: %w", restic.ErrRepoLocked),
 	}
 	svc, _, setID, _ := fileSetFilesRestoreService(t, eng)
 

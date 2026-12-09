@@ -3,6 +3,8 @@ package api
 import (
 	"context"
 	"errors"
+	"fmt"
+	"github.com/junkerderprovinz/bombvault/internal/restic"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -33,7 +35,7 @@ func TestItemBackupsOfAnOpenItemReadsTheDomainPath(t *testing.T) {
 func TestItemBackupsKeepsAnUnreadableLocationApart(t *testing.T) {
 	f := newPlacementFixture(t)
 	f.openVM("win11")
-	f.eng.listErr = map[string]error{f.domainPath("vms"): errors.New("wrong password or no key found")}
+	f.eng.listErr = map[string]error{f.domainPath("vms"): fmt.Errorf("%w", restic.ErrWrongPassword)}
 	got, err := f.svc.itemBackups(context.Background(), store.ItemRef{Domain: "vms", Key: "win11"})
 	if got != backupsUnreadable || err == nil {
 		t.Fatalf("itemBackups = %v, %v, want unreadable with its cause", got, err)

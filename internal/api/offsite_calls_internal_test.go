@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"errors"
+	"fmt"
 	"io"
 	"maps"
 	"os"
@@ -41,7 +42,7 @@ func (c *countingEngine) count(repo, cmd string) error {
 	}
 	c.calls[key][cmd]++
 	if c.lockedOnce[cmd] && c.calls[key][cmd] == 1 {
-		return errors.New("unable to create lock in backend: repository is already locked by PID 11 on bombvault")
+		return fmt.Errorf("unable to create lock in backend: repository is already locked by PID 11 on bombvault: %w", restic.ErrRepoLocked)
 	}
 	return nil
 }

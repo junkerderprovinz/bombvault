@@ -7,6 +7,7 @@ import (
 	"crypto/rand"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -312,7 +313,7 @@ func TestDownloadDBDumpThatFailsMidStreamIsNotComplete(t *testing.T) {
 
 	t.Run("sealed, failing before the first byte", func(t *testing.T) {
 		svc, eng := downloadFixture(t, nil)
-		eng.rawErr = errors.New("restic dump failed: repository is already locked exclusively")
+		eng.rawErr = fmt.Errorf("restic dump failed: repository is already locked exclusively: %w", restic.ErrRepoLocked)
 		sealed(t, svc)
 
 		w := httptest.NewRecorder()

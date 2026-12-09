@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"errors"
+	"fmt"
 	"testing"
 
 	"github.com/junkerderprovinz/bombvault/internal/restic"
@@ -47,7 +48,7 @@ func TestForgetWithLockHealForgetsOnceAndUnlocksNothingWithoutALock(t *testing.T
 // would strip of its protection (#94), so its error surfaces unchanged and
 // applyRetention notifies.
 func TestForgetWithLockHealClearsStaleLocksOnceWithoutForceOnALockErr(t *testing.T) {
-	lockErr := errors.New(`restic forget failed: unable to create lock in backend: repository is already locked by PID 12339 on 87379e1b0ca6 by root (UID 0, GID 0)`)
+	lockErr := fmt.Errorf(`restic forget failed: unable to create lock in backend: repository is already locked by PID 12339 on 87379e1b0ca6 by root (UID 0, GID 0): %w`, restic.ErrRepoLocked)
 	eng := &lockHealEngine{forgetErr: lockErr}
 	s := &Service{engine: eng}
 
@@ -70,6 +71,22 @@ func TestForgetWithLockHealPassesThroughOtherErrors(t *testing.T) {
 
 	err := s.forgetWithLockHeal(context.Background(), "/repo", restic.RetentionPolicy{KeepLast: 5}, restic.Mode{}, []string{"container:x"}, true)
 	if !errors.Is(err, boom) {
+		t.Fatalf("want the original error back, got %v", err)
+	}
+	if eng.forgetCalls != 1 || eng.unlockCalls != 0 {
+		t.Fatalf("want 1 forget and no unlock, got forget=%d unlock=%d", eng.forgetCalls, eng.unlockCalls)
+	}
+}
+
+// restic exits 1, not 11, when it may not write its lock file at all, and no
+// unlock makes room for that.
+func TestForgetWithLockHealLeavesLocksAloneWhenNoLockCanBeWritten(t *testing.T) {
+	denied := errors.New("restic forget failed: Fatal: unable to create lock in backend: open /repo/locks/1a2b: permission denied")
+	eng := &lockHealEngine{forgetErr: denied}
+	s := &Service{engine: eng}
+
+	err := s.forgetWithLockHeal(context.Background(), "/repo", restic.RetentionPolicy{KeepLast: 5}, restic.Mode{}, []string{"container:x"}, true)
+	if !errors.Is(err, denied) {
 		t.Fatalf("want the original error back, got %v", err)
 	}
 	if eng.forgetCalls != 1 || eng.unlockCalls != 0 {

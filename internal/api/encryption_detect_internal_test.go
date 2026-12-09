@@ -34,7 +34,7 @@ func (e *modeStubEngine) RepoOpensErr(_ context.Context, repo string, m restic.M
 		if m.Encrypted == want {
 			return nil
 		}
-		return errors.New("Fatal: wrong password or no key found")
+		return fmt.Errorf("Fatal: %w", restic.ErrWrongPassword)
 	}
 	if err, ok := e.failErr[repo]; ok {
 		return err
@@ -345,7 +345,7 @@ func TestClassifyClosedRepoLocalWithConfigIsUnreachable(t *testing.T) {
 	s, _, _ := newDetectSvc(t, eng)
 	repo := mkrepo(t, s, "backups/containers")
 
-	state, msg := s.classifyClosedRepo(repo, errors.New("Fatal: wrong password or no key found"))
+	state, msg := s.classifyClosedRepo(repo, fmt.Errorf("Fatal: %w", restic.ErrWrongPassword))
 	if state != RepoUnreachable {
 		t.Fatalf("state = %q, want unreachable; a present config that opens under neither mode is not an empty location", state)
 	}

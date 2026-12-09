@@ -155,7 +155,7 @@ func TestFileSearchReportsAPlaceItCouldNotRead(t *testing.T) {
 	f := newPlacementFixture(t)
 	f.container("nginx", "")
 	set := f.fileSet("photos", "")
-	f.eng.listErr[f.domainPath("containers")] = errors.New("wrong password or no key found")
+	f.eng.listErr[f.domainPath("containers")] = fmt.Errorf("%w", restic.ErrWrongPassword)
 	f.hold(f.domainPath("files"), snap("f1f1f1f1", 1_758_000_000, "fileset:photos"))
 	f.holdsFiles("f1f1f1f1", foundAt("/photos/nginx.conf.jpg", 1))
 

@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/junkerderprovinz/bombvault/internal/restic"
 	"net/http"
 	"strings"
 	"testing"
@@ -84,7 +85,7 @@ func TestAHomeChangeThatCannotCheckForBackupsIsRefusedWithItsCode(t *testing.T) 
 	f := newPlacementFixture(t)
 	nas := f.namedRepo("NAS", "nas")
 	f.openContainer("nginx")
-	f.eng.listErr[f.domainPath("containers")] = errors.New("wrong password or no key found")
+	f.eng.listErr[f.domainPath("containers")] = fmt.Errorf("%w", restic.ErrWrongPassword)
 
 	res := f.do(http.MethodPatch, "/api/containers/nginx", map[string]any{"home": map[string]any{"repo": nas.ID}})
 	if res["ok"] != false || res["code"] != "home-uncheckable" {

@@ -386,7 +386,7 @@ func probeLines(err error, mode restic.Mode) (CheckLine, CheckLine) {
 	}
 	switch {
 	case err == nil:
-	case strings.Contains(err.Error(), "wrong password or no key found"):
+	case errors.Is(err, restic.ErrWrongPassword):
 		key.Status, key.Detail = lineFail, scrubError(err)
 	default:
 		repo.Status, repo.Detail = lineFail, scrubError(err)
