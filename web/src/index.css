@@ -7058,6 +7058,45 @@ a.glim-version-license {
     min-height: 3.625rem;
     padding-block: var(--space-3);
   }
+  /* The buttons that lead out of an empty card (.glim-empty-foot) stand in
+     its corner. From a tablet's width the empty state takes the card's whole
+     height, so its glyph and title sit in the middle, any buttons under
+     them, and every empty card stays as tall as the next. Narrower, a long
+     title would run into the buttons, so the two stack. GlimStone's Card
+     (.glim-panel) puts heading and body in one grid cell, which keeps the
+     card at the empty state's height. This app's Card (.glim-card) is a
+     column, where the empty state grows into the free height, and an empty
+     state deeper inside it keeps the same 7.5rem. */
+  .glim-empty-foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--space-4);
+  }
+  @media (min-width: 40rem) {
+    :is(.glim-panel, .glim-panel > *):has(> .glim-empty:not(.glim-card):first-child + .glim-empty-foot:last-child),
+    .glim-panel:has(> .glim-panel-heading:first-child + .glim-empty:not(.glim-card):last-child),
+    .glim-panel:has(> .glim-panel-heading:first-child + .glim-empty:not(.glim-card) + .glim-empty-foot:last-child),
+    .glim-panel:has(> .glim-panel-heading:first-child + :last-child > .glim-empty:not(.glim-card):only-child),
+    .glim-panel:has(> .glim-panel-heading:first-child + :last-child > .glim-empty:not(.glim-card):first-child + .glim-empty-foot:last-child) {
+      display: grid;
+      grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    }
+    :is(
+        :is(.glim-panel, .glim-panel > *):has(> .glim-empty:not(.glim-card):first-child + .glim-empty-foot:last-child),
+        .glim-panel:has(> .glim-panel-heading:first-child + .glim-empty:not(.glim-card):last-child),
+        .glim-panel:has(> .glim-panel-heading:first-child + .glim-empty:not(.glim-card) + .glim-empty-foot:last-child),
+        .glim-panel:has(> .glim-panel-heading:first-child + :last-child > .glim-empty:not(.glim-card):only-child),
+        .glim-panel:has(> .glim-panel-heading:first-child + :last-child > .glim-empty:not(.glim-card):first-child + .glim-empty-foot:last-child)
+      )
+      > * {
+      grid-area: 1 / 1;
+    }
+    .glim-panel > .glim-panel-heading:first-child { align-self: start; }
+    .glim-empty:not(.glim-card) { min-height: 7.5rem; }
+    :is(.glim-card, .glim-card > *) > .glim-empty:not(.glim-card):is(:last-child, :has(+ .glim-empty-foot:last-child)) { flex-grow: 1; }
+    :is(.glim-panel, .glim-panel > *, .glim-card, .glim-card > *) > .glim-empty:not(.glim-card) + .glim-empty-foot:last-child { align-self: end; }
+  }
   /* A small holder for a glyph (GlyphTile). It fills with the accent while the
      row, button or link around it is reached. */
   .glim-tile:where([data-glim="GlyphTile"]) {
