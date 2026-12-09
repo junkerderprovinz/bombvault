@@ -18,7 +18,8 @@ import { usePhraseEntry } from "./settings/pairing/PhraseInput";
 
 /** StartCard is BombVault's sign-in card, the way into this computer's
  *  BombVault as the sign-in is into the server's, standing in the middle of
- *  the window. A picture takes the logo's place and widens the card. */
+ *  the window. Every step has the welcome's size, so going from one to the
+ *  next moves nothing but what they say. A picture takes the logo's place. */
 function StartCard({
   title,
   picture,
@@ -35,7 +36,7 @@ function StartCard({
   const { t } = useT();
   return (
     <div className="glim-signin glim-signin--centred">
-      <div className={`glim-card glim-signin-card${picture ? " glim-signin-card--wide" : ""}`}>
+      <div className="glim-card glim-signin-card glim-start-card">
         <div className="glim-signin-head">
           {picture ? (
             <div data-start-picture className="glim-start-picture glim-pic">

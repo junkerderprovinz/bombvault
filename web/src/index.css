@@ -2288,15 +2288,18 @@ body {
   width: min(24rem, 100%);
   padding: 2rem;
 }
-/* The desktop app's first start stands in the middle of its window, and its
-   welcome card makes room for the picture that takes the logo's place. */
+/* The desktop app's first start stands in the middle of its window. Every
+   step is as large as the welcome with its picture, and its buttons stand at
+   the foot, so Skip and Back stay where they were from one step to the next. */
 .glim-signin--centred {
   align-items: center;
   padding: 1rem;
 }
-.glim-signin-card--wide {
+.glim-start-card {
   width: min(32rem, 100%);
+  min-height: 42rem;
 }
+.glim-start-card > [data-start-footer] { margin-top: auto; }
 .glim-start-picture {
   width: 100%;
   padding-block: 0.25rem 0.5rem;
