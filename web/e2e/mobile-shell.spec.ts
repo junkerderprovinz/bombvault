@@ -286,7 +286,7 @@ test("the count on Overview wears the entry's colours and turns them round on th
   const overview = page.getByTestId("desktop-sidebar").getByRole("link", { name: /^Overview/ });
 
   const resting = await entryColours(overview);
-  expect(resting.countFill, "the count is filled with the colour of the entry's glyph").toBe(resting.glyph);
+  expect(resting.glyph, "the glyph rests grey and leaves the colour to the count").not.toBe(resting.countFill);
   expect(resting.countInk).not.toBe(resting.countFill);
 
   await overview.click();
@@ -309,7 +309,7 @@ test("the bar's count on Overview is grey and takes the fill's ink on the curren
 
   const resting = await entryColours(overview);
   expect(resting.countFill, "a resting count is the grey of the resting captions").toBe(resting.rowInk);
-  expect(resting.countFill).not.toBe(resting.glyph);
+  expect(resting.glyph, "and so is the glyph").toBe(resting.countFill);
 
   await overview.click();
   await expect(overview).toHaveAttribute("aria-current", "page");

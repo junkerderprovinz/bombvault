@@ -2492,8 +2492,8 @@ body {
   color: var(--accent-glyph);
 }
 
-/* The figure on a navigation entry wears the colour of the entry's glyph, so it
-   follows the accent and every colour mode with it. The current entry is filled
+/* The figure on a navigation entry wears the entry's accent while its glyph
+   rests grey, so it follows every colour mode. The current entry is filled
    with that colour itself, so there the pair is turned round: the fill's ink is
    the ground and the accent the figure, at the contrast the two were paired
    for. */
