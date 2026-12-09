@@ -5,7 +5,9 @@
 package main
 
 import (
+	"crypto/sha256"
 	"embed"
+	"encoding/hex"
 	"io/fs"
 	"log"
 	"net/http"
@@ -34,18 +36,19 @@ func main() {
 	}
 	stand := newStandIn()
 	tray := &tray{words: wordsFor(uiLanguage())}
+	// Under the temp folder, so the preview leaves nothing behind that
+	// matters.
+	dataDir := filepath.Join(os.TempDir(), "bombvault-desktop-preview")
 	app := application.New(application.Options{
 		Name:   "BombVault",
 		Icon:   appIcon,
 		Assets: application.AssetOptions{Handler: assets(pages, stand), DisableLogging: true},
 		Windows: application.WindowsOptions{
 			DisableQuitOnLastWindowClosed: true,
-			// Under the temp folder, so the preview leaves nothing behind
-			// that matters.
-			WebviewUserDataPath: filepath.Join(os.TempDir(), "bombvault-desktop-preview"),
+			WebviewUserDataPath:           dataDir,
 		},
 		SingleInstance: &application.SingleInstanceOptions{
-			UniqueID:               "com.junkerderprovinz.bombvault.desktop-preview",
+			UniqueID:               appID(dataDir),
 			OnSecondInstanceLaunch: func(application.SecondInstanceData) { tray.showMain() },
 		},
 	})
@@ -69,4 +72,18 @@ func assets(pages fs.FS, stand http.Handler) http.Handler {
 		}
 		files.ServeHTTP(w, r)
 	})
+}
+
+// appID names the preview to the system for one data folder, as the app
+// does, so a second start on the same folder brings the running window up
+// while a test copy with a folder of its own opens a window of its own.
+func appID(dataDir string) string {
+	dir, err := filepath.Abs(dataDir)
+	if err == nil {
+		if real, err := filepath.EvalSymlinks(dir); err == nil {
+			dir = real
+		}
+	}
+	sum := sha256.Sum256([]byte(strings.ToLower(dir)))
+	return "com.junkerderprovinz.bombvault.desktop-preview.d" + hex.EncodeToString(sum[:6])
 }

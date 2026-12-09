@@ -138,7 +138,7 @@ func (s *standIn) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		answer(map[string]any{"ok": true, "root": "/", "path": at, "dirs": list, "status": "ok", "truncated": false})
 
 	case path == "/api/progress":
-		stream(w, r)
+		stream(w)
 
 	case r.Method == http.MethodGet && recorded[path] != nil:
 		w.Header().Set("Content-Type", "application/json")
@@ -158,25 +158,13 @@ var recorded = func() map[string]json.RawMessage {
 	return m
 }()
 
-// stream keeps the app's progress feed open with nothing running, so it does
-// not retry in a loop.
-func stream(w http.ResponseWriter, r *http.Request) {
+// stream answers the app's progress feed with nothing running and asks it to
+// open the feed again later. The window's webview takes a response only
+// whole, so a feed that stayed open would never arrive.
+func stream(w http.ResponseWriter) {
 	w.Header().Set("Content-Type", "text/event-stream")
 	w.Header().Set("Cache-Control", "no-cache")
-	flusher, _ := w.(http.Flusher)
-	tick := time.NewTicker(15 * time.Second)
-	defer tick.Stop()
-	for {
-		_, _ = w.Write([]byte(": idle\n\n"))
-		if flusher != nil {
-			flusher.Flush()
-		}
-		select {
-		case <-r.Context().Done():
-			return
-		case <-tick.C:
-		}
-	}
+	_, _ = w.Write([]byte("retry: 15000\n\n"))
 }
 
 func snapshots() []map[string]any {
