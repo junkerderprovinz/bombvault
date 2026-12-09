@@ -2,8 +2,11 @@ name: Build Docker Image
 
 # Builds the multi-arch image and pushes it to GHCR, and to Docker Hub once
 # that is set up. Pull requests and branches other than main build and
-# smoke-test without pushing. The weekly cron and a manual run rebuild the
-# newest release without the layer cache, under its version tags and latest.
+# smoke-test without pushing. A push to main moves edge, and latest too when
+# every commit since the newest release came from a Renovate pull request. The
+# weekly cron and a manual run rebuild the newest release without the layer
+# cache, under its version tags and latest, or main under edge and latest when
+# it is ahead by Renovate commits only.
 on:
   push:
     branches: ["**", "!renovate/**"]
@@ -39,10 +42,18 @@ env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 jobs:
-  # Rebuilds refresh the newest release, which is what people run, not the
-  # tip of main.
+  state:
+    if: github.event_name != 'pull_request' && github.ref_type != 'tag'
+    permissions:
+      contents: read
+      pull-requests: read
+    uses: junkerderprovinz/junkerderprovinz/.github/workflows/release-state.yml@59ddd6f5a35ac6f4a3e623b1a0b2263b8158b191 # main
+
+  # Rebuilds refresh the newest release, which is what people run, unless main
+  # has moved on by Renovate commits alone and latest already carries it.
   release:
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    needs: state
+    if: (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && needs.state.outputs.components-only != 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -90,7 +101,7 @@ jobs:
             VERSION=${{ needs.release.outputs.tag || github.ref_name }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
-          no-cache: ${{ github.ref_type == 'tag' || needs.release.outputs.tag != '' }}
+          no-cache: ${{ github.ref_type == 'tag' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
       - name: Run container + health check
         run: |
           docker run -d --name bv-smoke \
@@ -143,7 +154,7 @@ jobs:
 
   build:
     name: Build (amd64 + arm64)
-    needs: [ release, smoke ]
+    needs: [ state, release, smoke ]
     if: ${{ !failure() && !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -174,22 +185,34 @@ jobs:
           username: ${{ vars.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      # latest moves only for the newest tag, so re-cutting an older version
-      # cannot drag it backwards. checkout fetches no tags, and sort -V puts
-      # v8.10.0 after v8.9.0.
-      - name: Is this the newest release tag?
-        id: newest
-        if: github.ref_type == 'tag'
+      # A tag build moves latest only for the newest tag, so re-cutting an older
+      # version cannot drag it backwards. checkout fetches no tags, and sort -V
+      # puts v8.10.0 after v8.9.0.
+      - name: Does this build move latest?
+        id: latest
+        env:
+          REBUILD_TAG: ${{ needs.release.outputs.tag }}
+          COMPONENTS_ONLY: ${{ needs.state.outputs.components-only }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
-          git fetch --tags --force --quiet
-          newest=$(git tag -l 'v*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
-          echo "this tag: ${GITHUB_REF_NAME}"
-          echo "newest:   ${newest}"
-          if [ "$newest" = "${GITHUB_REF_NAME}" ]; then
-            echo "is_newest=true" >> "$GITHUB_OUTPUT"
+          set -euo pipefail
+          move=false
+          if [ "${GITHUB_REF_TYPE}" = tag ]; then
+            git fetch --tags --force --quiet
+            newest=$(git tag -l 'v*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
+            echo "this tag: ${GITHUB_REF_NAME}, newest: ${newest}"
+            if [ "${newest}" = "${GITHUB_REF_NAME}" ]; then
+              move=true
+            fi
+          elif [ -n "${REBUILD_TAG}" ]; then
+            move=true
+          elif [ "${GITHUB_REF}" = "refs/heads/${DEFAULT_BRANCH}" ] && [ "${COMPONENTS_ONLY}" = true ]; then
+            move=true
+          fi
+          echo "move=${move}" >> "$GITHUB_OUTPUT"
+          if [ "${move}" = true ]; then
             echo "-> this build moves :latest"
           else
-            echo "is_newest=false" >> "$GITHUB_OUTPUT"
             echo "-> this build leaves :latest where it is"
           fi
 
@@ -202,10 +225,11 @@ jobs:
           images: |
             ${{ env.IMAGE }}
             name=docker.io/${{ vars.DOCKERHUB_USERNAME }}/${{ github.event.repository.name }},enable=${{ vars.DOCKERHUB_USERNAME != '' && (github.ref_type == 'tag' || github.ref_name == github.event.repository.default_branch || needs.release.outputs.tag != '') }}
-          # latest is the newest release, so an unreleased merge never reaches
-          # people who pull it, and a rebuild of that release moves it too. The
-          # action adds latest to every semver tag unless the flavor turns that
-          # off. The tip of main goes to edge.
+          # latest is the newest release, or main when it differs from that
+          # release by Renovate merges alone, so a change of our own never
+          # reaches people who pull it before its release. The action adds latest
+          # to every semver tag unless the flavor turns that off. The tip of main
+          # goes to edge.
           #
           # {{major}} and {{major}}.{{minor}} follow whichever tag built last,
           # so re-cutting an old version moves them back. After that, re-run
@@ -216,7 +240,7 @@ jobs:
           tags: |
             type=sha,format=short,enable=${{ needs.release.outputs.tag == '' }}
             type=raw,value=edge,enable=${{ github.ref_type == 'branch' && github.ref_name == github.event.repository.default_branch && needs.release.outputs.tag == '' }}
-            type=raw,value=latest,enable=${{ (github.ref_type == 'tag' && steps.newest.outputs.is_newest == 'true') || needs.release.outputs.tag != '' }}
+            type=raw,value=latest,enable=${{ steps.latest.outputs.move == 'true' }}
             type=semver,pattern={{version}},value=${{ needs.release.outputs.tag }}
             type=semver,pattern={{major}}.{{minor}},value=${{ needs.release.outputs.tag }}
             type=semver,pattern={{major}},value=${{ needs.release.outputs.tag }}
@@ -260,7 +284,7 @@ jobs:
             VERSION=${{ steps.ver.outputs.v }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
-          no-cache: ${{ github.ref_type == 'tag' || needs.release.outputs.tag != '' }}
+          no-cache: ${{ github.ref_type == 'tag' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
           provenance: true
           sbom: true
 
