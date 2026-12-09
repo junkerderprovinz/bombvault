@@ -15,14 +15,20 @@ import (
 // unitName is the systemd user unit that runs the instance.
 const unitName = "bombvault-desktop.service"
 
+// autostartName is the entry in the session's autostart folder that starts
+// the desktop app in the tray.
+const autostartName = "bombvault-desktop.desktop"
+
 const unitUsage = `  install-unit [run flags]
-                  write the systemd user unit that starts it at login
-  uninstall-unit  switch that unit off and remove it
+                  start BombVault when you sign in: the desktop app in the
+                  tray, this command as a systemd user unit
+  uninstall-unit  undo install-unit
 `
 
-// installUnit writes the user unit that runs this program with the run flags
-// args, and says how to switch it on.
-func installUnit(args []string, out io.Writer) int {
+// installUnit has BombVault start when the user signs in. The desktop app
+// starts in the tray, as on Windows, and the bare command as a systemd user
+// unit with the run flags args.
+func installUnit(args []string, out io.Writer, app bool) int {
 	exe, err := os.Executable()
 	if err != nil {
 		_, _ = fmt.Fprintf(out, "cannot tell where this program lies: %v\n", err)
@@ -32,6 +38,9 @@ func installUnit(args []string, out io.Writer) int {
 	// runtime leaves the path of the AppImage itself in APPIMAGE.
 	if img := os.Getenv("APPIMAGE"); img != "" {
 		exe = img
+	}
+	if app {
+		return installAutostart(exe, args, out)
 	}
 	path, err := unitPath()
 	if err != nil {
@@ -50,17 +59,73 @@ func installUnit(args []string, out io.Writer) int {
 	return 0
 }
 
-// uninstallUnit switches the user unit off and removes it. The unit stays
-// while systemd cannot switch it off, since the link enable left would start
-// it again at the next login.
+// installAutostart writes the autostart entry that starts the app at exe in
+// the tray. A unit an earlier install-unit wrote goes first, since it would
+// hold the data folder and leave the app without a window.
+func installAutostart(exe string, args []string, out io.Writer) int {
+	if len(args) > 0 {
+		_, _ = fmt.Fprintln(out, "install-unit takes no flags in the desktop app")
+		return 2
+	}
+	if code := removeUnit(out); code != 0 {
+		return code
+	}
+	path, err := autostartPath()
+	if err != nil {
+		_, _ = fmt.Fprintln(out, err)
+		return 1
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil { //nolint:gosec // G301: the session reads the autostart folder as the user
+		_, _ = fmt.Fprintln(out, err)
+		return 1
+	}
+	if err := os.WriteFile(path, []byte(autostartEntry(exe)), 0o644); err != nil { //nolint:gosec // G306: a desktop entry holds no secret
+		_, _ = fmt.Fprintln(out, err)
+		return 1
+	}
+	_, _ = fmt.Fprintf(out, "BombVault starts in the tray when you sign in (%s)\n", path)
+	return 0
+}
+
+// uninstallUnit takes the autostart entry and the user unit away.
 func uninstallUnit(out io.Writer) int {
+	path, err := autostartPath()
+	if err != nil {
+		_, _ = fmt.Fprintln(out, err)
+		return 1
+	}
+	switch err := os.Remove(path); {
+	case err == nil:
+		_, _ = fmt.Fprintf(out, "removed %s\n", path)
+	case !errors.Is(err, fs.ErrNotExist):
+		_, _ = fmt.Fprintln(out, err)
+		return 1
+	}
+	return removeUnit(out)
+}
+
+// removeUnit switches the user unit off and removes it. The unit stays while
+// a running systemd cannot switch it off, since the link enable left would
+// start it again at the next login. Without a user manager nothing runs it,
+// so the link goes by hand, as disable would take it.
+func removeUnit(out io.Writer) int {
 	path, err := unitPath()
 	if err != nil {
 		_, _ = fmt.Fprintln(out, err)
 		return 1
 	}
 	if _, err := os.Stat(path); errors.Is(err, fs.ErrNotExist) {
-		_, _ = fmt.Fprintf(out, "there is no user unit at %s\n", path)
+		return 0
+	}
+	if !userManagerRuns() {
+		link := filepath.Join(filepath.Dir(path), "default.target.wants", unitName)
+		for _, p := range []string{link, path} {
+			if err := os.Remove(p); err != nil && !errors.Is(err, fs.ErrNotExist) {
+				_, _ = fmt.Fprintln(out, err)
+				return 1
+			}
+		}
+		_, _ = fmt.Fprintf(out, "removed %s, no systemd user manager runs\n", path)
 		return 0
 	}
 	if msg, err := exec.Command("systemctl", "--user", "disable", "--now", unitName).CombinedOutput(); err != nil {
@@ -79,10 +144,29 @@ func uninstallUnit(out io.Writer) int {
 	return 0
 }
 
+// userManagerRuns reports whether the user's systemd manager listens where
+// systemctl --user looks for it.
+func userManagerRuns() bool {
+	dir := os.Getenv("XDG_RUNTIME_DIR")
+	if dir == "" {
+		return false
+	}
+	_, err := os.Stat(filepath.Join(dir, "systemd", "private")) //nolint:gosec // G703: the user's own runtime folder, read the way systemctl reads it
+	return err == nil
+}
+
 func unitPath() (string, error) {
 	conf, err := os.UserConfigDir()
 	if err != nil {
 		return "", err
 	}
 	return filepath.Join(conf, "systemd", "user", unitName), nil
+}
+
+func autostartPath() (string, error) {
+	conf, err := os.UserConfigDir()
+	if err != nil {
+		return "", err
+	}
+	return filepath.Join(conf, "autostart", autostartName), nil
 }

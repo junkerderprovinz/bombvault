@@ -37,15 +37,14 @@ func main() {
 	}
 	inTray := len(os.Args) == 2 && os.Args[1] == desktop.TrayFlag
 	if len(os.Args) > 1 && !inTray {
-		os.Exit(desktop.CLI(os.Args[1:], os.Stdout, os.Stderr, tools))
+		os.Exit(desktop.CLI(os.Args[1:], os.Stdout, os.Stderr, tools, true))
 	}
 	logTo(filepath.Join(paths.DataDir, "logs", "desktop.log"))
 	uniqueID := desktop.AppID(paths.DataDir)
 	in, err := desktop.Open(paths, tools)
 	if errors.Is(err, desktop.ErrRunning) {
-		// Wails shows the window of a running app and ends this process. An
-		// instance started with run has no window, so the refusal stands.
-		application.New(application.Options{Name: "BombVault", SingleInstance: &application.SingleInstanceOptions{UniqueID: uniqueID}})
+		showRunning(paths, uniqueID, inTray)
+		return
 	}
 	if err != nil {
 		log.Fatalf("starting the instance: %v", err)
@@ -77,6 +76,38 @@ func main() {
 		},
 	})
 	t.attach(app)
+	if err := app.Run(); err != nil {
+		log.Fatal(err)
+	}
+}
+
+// showRunning hands over to the instance that already uses the data folder.
+// Wails brings up the window of a running app and ends this process. An
+// instance started with run has no window, so one of this process shows its
+// interface, unless the session started the app in the tray.
+func showRunning(paths config.NativePaths, uniqueID string, inTray bool) {
+	app := application.New(application.Options{
+		Name:           "BombVault",
+		Icon:           appIcon,
+		Windows:        application.WindowsOptions{WebviewUserDataPath: filepath.Join(paths.DataDir, "webview")},
+		Linux:          application.LinuxOptions{ProgramName: "BombVault"},
+		SingleInstance: &application.SingleInstanceOptions{UniqueID: uniqueID},
+	})
+	addr := desktop.Address(paths)
+	if addr == "" {
+		log.Fatalf("starting the instance: %v", desktop.ErrRunning)
+	}
+	if inTray {
+		log.Printf("starting in the tray: the instance at %s backs up this computer already", addr)
+		return
+	}
+	app.Window.NewWithOptions(application.WebviewWindowOptions{
+		Name:   "main",
+		Title:  "BombVault",
+		Width:  mainWidth,
+		Height: mainHeight,
+		URL:    addr,
+	})
 	if err := app.Run(); err != nil {
 		log.Fatal(err)
 	}

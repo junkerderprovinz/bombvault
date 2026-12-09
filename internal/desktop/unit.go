@@ -37,3 +37,34 @@ func unitWord(s string) string {
 	}
 	return s
 }
+
+// autostartEntry is the desktop entry that has the session start the app at
+// exe in the tray when the user signs in.
+func autostartEntry(exe string) string {
+	return `[Desktop Entry]
+Type=Application
+Name=BombVault
+Comment=Backups of this computer's folders
+Exec=` + execWord(exe) + " " + TrayFlag + `
+Terminal=false
+X-GNOME-Autostart-enabled=true
+`
+}
+
+// execWord is s as one word of a desktop entry's Exec key. The spec quotes a
+// word with a reserved character, escapes four characters inside the quotes,
+// and then escapes every backslash once more as a string value.
+func execWord(s string) string {
+	s = strings.ReplaceAll(s, "%", "%%")
+	if !strings.ContainsAny(s, " \t\n\"'\\><~|&;$*?#()`") {
+		return s
+	}
+	var b strings.Builder
+	for _, r := range s {
+		if strings.ContainsRune("\"`$\\", r) {
+			b.WriteByte('\\')
+		}
+		b.WriteRune(r)
+	}
+	return `"` + strings.ReplaceAll(b.String(), `\`, `\\`) + `"`
+}

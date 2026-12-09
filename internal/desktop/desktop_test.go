@@ -163,6 +163,26 @@ func TestStatusSeesTheAppThatHoldsTheDataFolder(t *testing.T) {
 	}
 }
 
+func TestTheAutostartEntryStartsTheAppInTheTray(t *testing.T) {
+	entry := autostartEntry("/home/anna/My Apps/BombVault.AppImage")
+	for _, line := range []string{
+		"[Desktop Entry]\n",
+		"Type=Application\n",
+		"Name=BombVault\n",
+		"Exec=\"/home/anna/My Apps/BombVault.AppImage\" --tray\n",
+	} {
+		if !strings.Contains(entry, line) {
+			t.Errorf("entry lacks %q:\n%s", line, entry)
+		}
+	}
+	if got := autostartEntry("/opt/bombvault-desktop"); !strings.Contains(got, "Exec=/opt/bombvault-desktop --tray\n") {
+		t.Errorf("a plain path is quoted:\n%s", got)
+	}
+	if got := autostartEntry("/opt/a%b$c"); !strings.Contains(got, `Exec="/opt/a%%b\\$c" --tray`+"\n") {
+		t.Errorf("percent and dollar are not escaped:\n%s", got)
+	}
+}
+
 func TestTheUnitRestartsOnFailureAndYieldsToTheUser(t *testing.T) {
 	unit := unitFile("/opt/bombvault/bombvault-desktop", []string{"--port", "8765"})
 	for _, line := range []string{
@@ -195,7 +215,7 @@ func TestInstallUnitWritesTheUserUnit(t *testing.T) {
 	conf := t.TempDir()
 	t.Setenv("XDG_CONFIG_HOME", conf)
 	var out bytes.Buffer
-	if code := installUnit(nil, &out); code != 0 {
+	if code := installUnit(nil, &out, false); code != 0 {
 		t.Fatalf("install-unit = %d: %s", code, out.String())
 	}
 	written, err := os.ReadFile(filepath.Join(conf, "systemd", "user", "bombvault-desktop.service")) //nolint:gosec // G304: a temp path of this test

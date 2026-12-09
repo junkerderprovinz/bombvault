@@ -16,7 +16,7 @@ func TestInstallUnitStartsBombVaultInTheTrayWhenTheUserSignsIn(t *testing.T) {
 	t.Setenv("APPDATA", t.TempDir())
 
 	var out bytes.Buffer
-	if code := CLI([]string{"install-unit"}, &out, &out, Tools{}); code != 0 {
+	if code := CLI([]string{"install-unit"}, &out, &out, Tools{}, true); code != 0 {
 		t.Fatalf("install-unit = %d: %s", code, out.String())
 	}
 	k, err := registry.OpenKey(registry.CURRENT_USER, runKey, registry.QUERY_VALUE)
@@ -39,7 +39,7 @@ func TestInstallUnitTakesNoRunFlagsOnWindows(t *testing.T) {
 	t.Cleanup(func() { _ = registry.DeleteKey(registry.CURRENT_USER, runKey) })
 	t.Setenv("APPDATA", t.TempDir())
 	var out bytes.Buffer
-	if code := CLI([]string{"install-unit", "--port", "8765"}, &out, &out, Tools{}); code != 2 {
+	if code := CLI([]string{"install-unit", "--port", "8765"}, &out, &out, Tools{}, true); code != 2 {
 		t.Errorf("install-unit with run flags = %d: %s", code, out.String())
 	}
 }
@@ -49,11 +49,11 @@ func TestUninstallUnitTakesBombVaultOutOfTheSignIn(t *testing.T) {
 	t.Cleanup(func() { _ = registry.DeleteKey(registry.CURRENT_USER, runKey) })
 	t.Setenv("APPDATA", t.TempDir())
 	var out bytes.Buffer
-	if code := CLI([]string{"install-unit"}, &out, &out, Tools{}); code != 0 {
+	if code := CLI([]string{"install-unit"}, &out, &out, Tools{}, true); code != 0 {
 		t.Fatalf("install-unit = %d: %s", code, out.String())
 	}
 	for range 2 {
-		if code := CLI([]string{"uninstall-unit"}, &out, &out, Tools{}); code != 0 {
+		if code := CLI([]string{"uninstall-unit"}, &out, &out, Tools{}, true); code != 0 {
 			t.Fatalf("uninstall-unit = %d: %s", code, out.String())
 		}
 	}
@@ -71,7 +71,7 @@ func TestUninstallUnitWithoutARunKeySucceeds(t *testing.T) {
 	runKey = `Software\BombVaultTestRunMissing`
 	t.Setenv("APPDATA", t.TempDir())
 	var out bytes.Buffer
-	if code := CLI([]string{"uninstall-unit"}, &out, &out, Tools{}); code != 0 {
+	if code := CLI([]string{"uninstall-unit"}, &out, &out, Tools{}, true); code != 0 {
 		t.Errorf("uninstall-unit = %d: %s", code, out.String())
 	}
 }

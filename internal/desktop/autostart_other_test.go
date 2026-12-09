@@ -28,12 +28,25 @@ func fakeSystemctl(t *testing.T, code string) func() []string {
 	}
 }
 
+// managerRuns has systemctl --user find a user manager to talk to.
+func managerRuns(t *testing.T) {
+	t.Helper()
+	dir := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(dir, "systemd"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "systemd", "private"), nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("XDG_RUNTIME_DIR", dir)
+}
+
 func TestInstallUnitFromAnAppImageStartsTheAppImage(t *testing.T) {
 	conf := t.TempDir()
 	t.Setenv("XDG_CONFIG_HOME", conf)
 	t.Setenv("APPIMAGE", "/home/anna/Apps/BombVault.AppImage")
 	var out bytes.Buffer
-	if code := CLI([]string{"install-unit"}, &out, &out, Tools{}); code != 0 {
+	if code := CLI([]string{"install-unit"}, &out, &out, Tools{}, false); code != 0 {
 		t.Fatalf("install-unit = %d: %s", code, out.String())
 	}
 	unit, err := os.ReadFile(filepath.Join(conf, "systemd", "user", unitName)) //nolint:gosec // G304: a temp path of this test
@@ -46,14 +59,15 @@ func TestInstallUnitFromAnAppImageStartsTheAppImage(t *testing.T) {
 }
 
 func TestUninstallUnitSwitchesTheUnitOffAndRemovesIt(t *testing.T) {
+	managerRuns(t)
 	conf := t.TempDir()
 	t.Setenv("XDG_CONFIG_HOME", conf)
 	calls := fakeSystemctl(t, "0")
 	var out bytes.Buffer
-	if code := CLI([]string{"install-unit"}, &out, &out, Tools{}); code != 0 {
+	if code := CLI([]string{"install-unit"}, &out, &out, Tools{}, false); code != 0 {
 		t.Fatalf("install-unit = %d: %s", code, out.String())
 	}
-	if code := CLI([]string{"uninstall-unit"}, &out, &out, Tools{}); code != 0 {
+	if code := CLI([]string{"uninstall-unit"}, &out, &out, Tools{}, false); code != 0 {
 		t.Fatalf("uninstall-unit = %d: %s", code, out.String())
 	}
 	if _, err := os.Stat(filepath.Join(conf, "systemd", "user", unitName)); !os.IsNotExist(err) {
@@ -69,7 +83,7 @@ func TestUninstallUnitWithoutAUnitSucceeds(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 	calls := fakeSystemctl(t, "0")
 	var out bytes.Buffer
-	if code := CLI([]string{"uninstall-unit"}, &out, &out, Tools{}); code != 0 {
+	if code := CLI([]string{"uninstall-unit"}, &out, &out, Tools{}, false); code != 0 {
 		t.Errorf("uninstall-unit = %d: %s", code, out.String())
 	}
 	if got := calls(); len(got) > 0 {
@@ -78,17 +92,100 @@ func TestUninstallUnitWithoutAUnitSucceeds(t *testing.T) {
 }
 
 func TestUninstallUnitKeepsTheUnitWhenSystemdCannotSwitchItOff(t *testing.T) {
+	managerRuns(t)
 	conf := t.TempDir()
 	t.Setenv("XDG_CONFIG_HOME", conf)
 	fakeSystemctl(t, "1")
 	var out bytes.Buffer
-	if code := CLI([]string{"install-unit"}, &out, &out, Tools{}); code != 0 {
+	if code := CLI([]string{"install-unit"}, &out, &out, Tools{}, false); code != 0 {
 		t.Fatalf("install-unit = %d: %s", code, out.String())
 	}
-	if code := CLI([]string{"uninstall-unit"}, &out, &out, Tools{}); code == 0 {
+	if code := CLI([]string{"uninstall-unit"}, &out, &out, Tools{}, false); code == 0 {
 		t.Errorf("uninstall-unit = 0 although systemctl failed: %s", out.String())
 	}
 	if _, err := os.Stat(filepath.Join(conf, "systemd", "user", unitName)); err != nil {
 		t.Errorf("the unit went although it may still be switched on: %v", err)
+	}
+}
+
+func TestInstallUnitInTheAppStartsItInTheTrayAtLogin(t *testing.T) {
+	conf := t.TempDir()
+	t.Setenv("XDG_CONFIG_HOME", conf)
+	t.Setenv("XDG_RUNTIME_DIR", "")
+	t.Setenv("APPIMAGE", "/home/anna/Apps/BombVault.AppImage")
+	var out bytes.Buffer
+	if code := CLI([]string{"install-unit"}, &out, &out, Tools{}, true); code != 0 {
+		t.Fatalf("install-unit = %d: %s", code, out.String())
+	}
+	entry, err := os.ReadFile(filepath.Join(conf, "autostart", autostartName)) //nolint:gosec // G304: a temp path of this test
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(entry), "Exec=/home/anna/Apps/BombVault.AppImage --tray\n") {
+		t.Errorf("entry:\n%s", entry)
+	}
+	if _, err := os.Stat(filepath.Join(conf, "systemd", "user", unitName)); !os.IsNotExist(err) {
+		t.Errorf("the app wrote a unit that runs without its window: %v", err)
+	}
+}
+
+func TestInstallUnitInTheAppTakesAnEarlierUnitOff(t *testing.T) {
+	conf := t.TempDir()
+	t.Setenv("XDG_CONFIG_HOME", conf)
+	t.Setenv("XDG_RUNTIME_DIR", "")
+	var out bytes.Buffer
+	if code := CLI([]string{"install-unit"}, &out, &out, Tools{}, false); code != 0 {
+		t.Fatalf("install-unit = %d: %s", code, out.String())
+	}
+	if code := CLI([]string{"install-unit"}, &out, &out, Tools{}, true); code != 0 {
+		t.Fatalf("install-unit in the app = %d: %s", code, out.String())
+	}
+	if _, err := os.Stat(filepath.Join(conf, "systemd", "user", unitName)); !os.IsNotExist(err) {
+		t.Errorf("the unit would start a second instance beside the app: %v", err)
+	}
+}
+
+func TestUninstallUnitRemovesTheAutostartEntry(t *testing.T) {
+	conf := t.TempDir()
+	t.Setenv("XDG_CONFIG_HOME", conf)
+	t.Setenv("XDG_RUNTIME_DIR", "")
+	var out bytes.Buffer
+	if code := CLI([]string{"install-unit"}, &out, &out, Tools{}, true); code != 0 {
+		t.Fatalf("install-unit = %d: %s", code, out.String())
+	}
+	if code := CLI([]string{"uninstall-unit"}, &out, &out, Tools{}, true); code != 0 {
+		t.Fatalf("uninstall-unit = %d: %s", code, out.String())
+	}
+	if _, err := os.Stat(filepath.Join(conf, "autostart", autostartName)); !os.IsNotExist(err) {
+		t.Errorf("the autostart entry is still there: %v", err)
+	}
+}
+
+func TestUninstallUnitWithoutAUserManagerRemovesTheUnitAndItsLink(t *testing.T) {
+	conf := t.TempDir()
+	t.Setenv("XDG_CONFIG_HOME", conf)
+	t.Setenv("XDG_RUNTIME_DIR", t.TempDir())
+	calls := fakeSystemctl(t, "1")
+	var out bytes.Buffer
+	if code := CLI([]string{"install-unit"}, &out, &out, Tools{}, false); code != 0 {
+		t.Fatalf("install-unit = %d: %s", code, out.String())
+	}
+	link := filepath.Join(conf, "systemd", "user", "default.target.wants", unitName)
+	if err := os.MkdirAll(filepath.Dir(link), 0o755); err != nil { //nolint:gosec // G301: as systemd lays it out
+		t.Fatal(err)
+	}
+	if err := os.Symlink(filepath.Join(conf, "systemd", "user", unitName), link); err != nil {
+		t.Fatal(err)
+	}
+	if code := CLI([]string{"uninstall-unit"}, &out, &out, Tools{}, false); code != 0 {
+		t.Fatalf("uninstall-unit = %d: %s", code, out.String())
+	}
+	for _, p := range []string{filepath.Join(conf, "systemd", "user", unitName), link} {
+		if _, err := os.Lstat(p); !os.IsNotExist(err) {
+			t.Errorf("%s is still there: %v", p, err)
+		}
+	}
+	if got := calls(); len(got) > 0 {
+		t.Errorf("asked a systemd that does not run: %q", got)
 	}
 }

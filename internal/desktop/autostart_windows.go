@@ -23,7 +23,7 @@ const runValue = "BombVault"
 // installUnit has Windows start this program in the tray when the user signs
 // in. It has to be the app, which backs up from the tray: a command such as
 // run would leave it without its window and tray.
-func installUnit(args []string, out io.Writer) int {
+func installUnit(args []string, out io.Writer, _ bool) int {
 	if len(args) > 0 {
 		_, _ = fmt.Fprintln(out, "install-unit takes no flags on Windows")
 		return 2

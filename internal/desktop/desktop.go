@@ -48,8 +48,9 @@ const TrayFlag = "--tray"
 
 // CLI runs the command args name and returns the exit code. The programs in
 // packed are the defaults of run, and where packed has none, those next to
-// this program.
-func CLI(args []string, stdout, stderr io.Writer, packed Tools) int {
+// this program. app says the desktop app runs the command, which install-unit
+// has start in the tray.
+func CLI(args []string, stdout, stderr io.Writer, packed Tools, app bool) int {
 	if len(args) == 0 {
 		_, _ = fmt.Fprint(stderr, usage)
 		return 2
@@ -65,7 +66,7 @@ func CLI(args []string, stdout, stderr io.Writer, packed Tools) int {
 	case "status":
 		return status(paths, stdout)
 	case "install-unit":
-		return installUnit(args[1:], stdout)
+		return installUnit(args[1:], stdout, app)
 	case "uninstall-unit":
 		return uninstallUnit(stdout)
 	default:
@@ -388,6 +389,16 @@ func useRclone(p string) error {
 		return err
 	}
 	return os.Setenv("PATH", abs+string(os.PathListSeparator)+os.Getenv("PATH"))
+}
+
+// Address is where the interface of the instance run serves at paths is, ""
+// when none runs.
+func Address(paths config.NativePaths) string {
+	raw, err := os.ReadFile(filepath.Join(paths.DataDir, addressFile))
+	if err != nil {
+		return ""
+	}
+	return strings.TrimSpace(string(raw))
 }
 
 // status reports whether the instance at paths runs, and where its interface
