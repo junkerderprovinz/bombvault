@@ -2522,6 +2522,23 @@ a.glim-version-number {
 @media (hover: hover) {
   a.glim-version-number:hover { color: var(--accent-text); }
 }
+/* The licence's short name stands before the number, a step smaller, and
+   opens the licence text the way the number opens its release. */
+.glim-version-license {
+  flex-shrink: 0;
+  font-size: var(--text-meta);
+  line-height: 1.25rem;
+  color: var(--stone-text-sub);
+  text-decoration: none;
+}
+a.glim-version-license:focus-visible { color: var(--accent-text); }
+a.glim-version-license {
+  padding-block: 2px;
+  margin-block: -2px;
+}
+@media (hover: hover) {
+  a.glim-version-license:hover { color: var(--accent-text); }
+}
 .glim-version-actions {
   display: flex;
   flex-wrap: wrap;

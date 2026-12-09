@@ -237,6 +237,32 @@ describe("the Components card", () => {
     }
     expect(components().getByRole("link", { name: "1.4.0" }).getAttribute("href")).toBe("https://github.com/FiloSottile/age/releases/latest");
   });
+
+  it("names each licence before the number and opens its text", async () => {
+    await renderPage();
+    expect(components().getByRole("link", { name: "BSD-2-Clause" }).getAttribute("href")).toBe(
+      "https://github.com/restic/restic/blob/master/LICENSE",
+    );
+    expect(components().getByRole("link", { name: "MIT" }).getAttribute("href")).toBe("https://github.com/rclone/rclone/blob/master/COPYING");
+    expect(components().getByRole("link", { name: "AGPL-3.0" }).getAttribute("href")).toBe(
+      "https://github.com/junkerderprovinz/glimstone/blob/main/LICENSE",
+    );
+  });
+
+  it("leaves the licence out where a linked library names none", async () => {
+    api.getVersions.mockResolvedValue({
+      ok: true,
+      versions: {
+        bombvault: "10.0.0",
+        restic: "0.18.1",
+        rclone: "1.71.1",
+        libraries: [{ name: "age", version: "v1.4.0", build: "v1.4.0", repoUrl: "https://github.com/FiloSottile/age", license: "", licenseUrl: "", hint: {} }],
+      },
+    });
+    await renderPage();
+    const age = [...card(en["tile.info.components"]).querySelectorAll(".glim-version-row")].find((row) => row.textContent?.startsWith("age"));
+    expect(age?.querySelector(".glim-version-license")).toBeNull();
+  });
 });
 
 describe("the Help card", () => {

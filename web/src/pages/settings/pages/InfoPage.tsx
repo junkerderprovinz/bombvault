@@ -117,12 +117,21 @@ export function InfoPage() {
     if (refused) push(refused, "fail");
   }
 
-  const tool = (name: string, repo: string, hint: TranslationKey, version: string | null | undefined): ComponentRow => ({
+  const tool = (
+    name: string,
+    repo: string,
+    hint: TranslationKey,
+    version: string | null | undefined,
+    license: string,
+    licenseUrl: string,
+  ): ComponentRow => ({
     name,
     kind: "tool",
     hint: t(hint),
     version: version ?? "",
     repoUrl: repo,
+    license,
+    licenseUrl,
     status: versions && !version ? t("tile.info.versionUnknown") : undefined,
   });
 
@@ -149,11 +158,25 @@ export function InfoPage() {
         text={words.componentsCard}
         name="BombVault"
         rows={[
-          tool("restic", "https://github.com/restic/restic", "tile.info.resticHint", versions?.restic),
-          tool("rclone", "https://github.com/rclone/rclone", "tile.info.rcloneHint", versions?.rclone),
+          tool(
+            "restic",
+            "https://github.com/restic/restic",
+            "tile.info.resticHint",
+            versions?.restic,
+            "BSD-2-Clause",
+            "https://github.com/restic/restic/blob/master/LICENSE",
+          ),
+          tool(
+            "rclone",
+            "https://github.com/rclone/rclone",
+            "tile.info.rcloneHint",
+            versions?.rclone,
+            "MIT",
+            "https://github.com/rclone/rclone/blob/master/COPYING",
+          ),
           ...(versions?.libraries ?? [])
             .filter((lib) => LIBRARY_HINTS[lib.name])
-            .map((lib) => tool(lib.name, lib.repoUrl, LIBRARY_HINTS[lib.name], lib.version)),
+            .map((lib) => tool(lib.name, lib.repoUrl, LIBRARY_HINTS[lib.name], lib.version, lib.license, lib.licenseUrl)),
         ]}
         newId="settings-components"
         hueIndex={nextHue()}
