@@ -65,30 +65,29 @@ func Probe(ctx context.Context, run Runner, root fs.FS, opts ProbeOptions) (Stac
 }
 
 type lsblkNode struct {
-	Name       string      `json:"name"`
-	Path       string      `json:"path"`
-	Type       string      `json:"type"`
-	Size       int64       `json:"size"`
-	Start      *int64      `json:"start"`
-	PartN      *int        `json:"partn"`
-	PartType   *string     `json:"parttype"`
-	PartUUID   *string     `json:"partuuid"`
-	PartLabel  *string     `json:"partlabel"`
-	FSType     *string     `json:"fstype"`
-	UUID       *string     `json:"uuid"`
-	Label      *string     `json:"label"`
-	Mounts     []*string   `json:"mountpoints"`
-	FSRoots    []*string   `json:"fsroots"`
-	Serial     *string     `json:"serial"`
-	Model      *string     `json:"model"`
-	Tran       *string     `json:"tran"`
-	PTType     *string     `json:"pttype"`
-	PTUUID     *string     `json:"ptuuid"`
-	LogSec     int         `json:"log-sec"`
-	PhySec     int         `json:"phy-sec"`
-	Children   []lsblkNode `json:"children"`
-	BlockDevs  []lsblkNode `json:"blockdevices"`
-	partNumber int
+	Name      string      `json:"name"`
+	Path      string      `json:"path"`
+	Type      string      `json:"type"`
+	Size      int64       `json:"size"`
+	Start     *int64      `json:"start"`
+	PartN     *int        `json:"partn"`
+	PartType  *string     `json:"parttype"`
+	PartUUID  *string     `json:"partuuid"`
+	PartLabel *string     `json:"partlabel"`
+	FSType    *string     `json:"fstype"`
+	UUID      *string     `json:"uuid"`
+	Label     *string     `json:"label"`
+	Mounts    []*string   `json:"mountpoints"`
+	FSRoots   []*string   `json:"fsroots"`
+	Serial    *string     `json:"serial"`
+	Model     *string     `json:"model"`
+	Tran      *string     `json:"tran"`
+	PTType    *string     `json:"pttype"`
+	PTUUID    *string     `json:"ptuuid"`
+	LogSec    int         `json:"log-sec"`
+	PhySec    int         `json:"phy-sec"`
+	Children  []lsblkNode `json:"children"`
+	BlockDevs []lsblkNode `json:"blockdevices"`
 }
 
 func str(p *string) string {

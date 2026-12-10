@@ -14,10 +14,10 @@ func TestApplyFixupPointsTheSystemAtTheNewUUIDs(t *testing.T) {
 	root := t.TempDir()
 	write := func(rel, body string) {
 		p := filepath.Join(root, filepath.FromSlash(rel))
-		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+		if err := os.MkdirAll(filepath.Dir(p), 0o750); err != nil {
 			t.Fatal(err)
 		}
-		if err := os.WriteFile(p, []byte(body), 0o644); err != nil {
+		if err := os.WriteFile(p, []byte(body), 0o600); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -30,7 +30,7 @@ func TestApplyFixupPointsTheSystemAtTheNewUUIDs(t *testing.T) {
 		t.Fatal(err)
 	}
 	read := func(rel string) string {
-		b, _ := os.ReadFile(filepath.Join(root, filepath.FromSlash(rel)))
+		b, _ := os.ReadFile(filepath.Join(root, filepath.FromSlash(rel))) //nolint:gosec // G304: under the test's own root
 		return string(b)
 	}
 	if got := read("etc/fstab"); got != "UUID=cccc-3333 / ext4 defaults 0 1\nUUID=keep /home ext4 defaults 0 2\n" {

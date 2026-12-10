@@ -111,7 +111,7 @@ func (d *Disk) ReadAt(p []byte, off int64) (int, error) {
 	for n < len(p) {
 		cur := off + int64(n)
 		want := p[n:]
-		var src io.ReaderAt = d.views.Disk
+		src := d.views.Disk
 		srcOff := cur
 		for _, o := range d.overlays {
 			switch {
@@ -124,7 +124,7 @@ func (d *Disk) ReadAt(p []byte, off int64) (int, error) {
 		}
 		m, err := src.ReadAt(want, srcOff)
 		n += m
-		if err != nil && !(errors.Is(err, io.EOF) && m == len(want)) {
+		if err != nil && (!errors.Is(err, io.EOF) || m != len(want)) {
 			return n, err
 		}
 	}

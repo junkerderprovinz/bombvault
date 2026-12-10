@@ -186,7 +186,7 @@ func (s *Server) authorize(ctx context.Context, p peer) error {
 	}
 	subject := fmt.Sprintf("%d,%s,%d", p.pid, start, p.uid)
 	if _, err := s.Run(ctx, "pkcheck", "--action-id", Action, "--process", subject); err != nil {
-		return fmt.Errorf("polkit does not allow disk images for this session: %w", err)
+		return fmt.Errorf("polkit did not allow whole-disk backups for this session: %w", err)
 	}
 	return nil
 }
@@ -508,7 +508,7 @@ func (s *Server) stableCopy(ctx context.Context, d linuxdisk.Device) (int, error
 		}
 		_ = unix.Close(fd)
 	}
-	return -1, &Error{Code: CodeBusy, Msg: fmt.Sprintf("%s kept changing while it was read", d.Path)}
+	return -1, &Error{Code: CodeBusy, Msg: fmt.Sprintf("%s kept changing while it was read, please try again in a moment", d.Path)}
 }
 
 func (s *Server) copyOnce(d linuxdisk.Device) (int, [32]byte, error) {

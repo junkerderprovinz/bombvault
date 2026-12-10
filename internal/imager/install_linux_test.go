@@ -11,7 +11,7 @@ import (
 func TestSetupWritesTheUnitsAndCopiesRestic(t *testing.T) {
 	root := t.TempDir()
 	src := filepath.Join(t.TempDir(), "restic")
-	if err := os.WriteFile(src, []byte("restic"), 0o700); err != nil {
+	if err := os.WriteFile(src, []byte("restic"), 0o700); err != nil { //nolint:gosec // G306: a program
 		t.Fatal(err)
 	}
 	var calls []string
@@ -26,7 +26,7 @@ func TestSetupWritesTheUnitsAndCopiesRestic(t *testing.T) {
 	if err != nil || fi.Mode().Perm() != 0o755 {
 		t.Fatalf("restic copy: %v %v", fi, err)
 	}
-	b, err := os.ReadFile(filepath.Join(root, SocketPath))
+	b, err := os.ReadFile(filepath.Join(root, SocketPath)) //nolint:gosec // G304: under the test's own root
 	if err != nil || !strings.Contains(string(b), "SocketUser=1000") {
 		t.Fatalf("socket unit: %s %v", b, err)
 	}
@@ -47,12 +47,12 @@ func TestSetupRefusesWithoutAUser(t *testing.T) {
 func TestRemoveTakesEverythingAway(t *testing.T) {
 	root := t.TempDir()
 	src := filepath.Join(t.TempDir(), "restic")
-	_ = os.WriteFile(src, []byte("x"), 0o700)
+	_ = os.WriteFile(src, []byte("x"), 0o700) //nolint:gosec // G306: a program
 	noop := func(...string) error { return nil }
 	if err := Setup(SetupOptions{UID: 1000, Restic: src, Root: root, Systemctl: noop}); err != nil {
 		t.Fatal(err)
 	}
-	_ = os.WriteFile(filepath.Join(root, Binary), []byte("x"), 0o755)
+	_ = os.WriteFile(filepath.Join(root, Binary), []byte("x"), 0o755) //nolint:gosec // G306: a program
 	if err := Remove(root, noop); err != nil {
 		t.Fatal(err)
 	}

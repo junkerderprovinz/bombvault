@@ -151,5 +151,5 @@ func rewrite(p string, re *regexp.Regexp, changed map[string]string) error {
 	if string(out) == string(b) {
 		return nil
 	}
-	return os.WriteFile(p, out, fi.Mode().Perm())
+	return os.WriteFile(p, out, fi.Mode().Perm()) //nolint:gosec // G703: a file of the restored system
 }

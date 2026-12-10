@@ -18,7 +18,7 @@ import (
 func fakeMachine(t *testing.T, prefix string) (Runner, fs.FS) {
 	t.Helper()
 	read := func(name string) []byte {
-		b, err := os.ReadFile(filepath.Join("testdata", name))
+		b, err := os.ReadFile(filepath.Join("testdata", name)) //nolint:gosec // G304: a fixture
 		if err != nil {
 			t.Fatal(err)
 		}

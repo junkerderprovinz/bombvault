@@ -73,9 +73,9 @@ func pkexec(cmd *exec.Cmd) error {
 	case err == nil:
 		return nil
 	case errors.As(err, &ee) && (ee.ExitCode() == 126 || ee.ExitCode() == 127):
-		return errors.New("the administrator password was not given, so whole-disk backups stay off")
+		return errors.New("no administrator password was entered, so whole-disk backups stay off")
 	case errors.Is(err, exec.ErrNotFound):
-		return errors.New("pkexec is missing; install polkit to turn on whole-disk backups")
+		return errors.New("pkexec is missing. Install polkit to turn on whole-disk backups")
 	}
 	return fmt.Errorf("%w: %s", err, strings.TrimSpace(string(out)))
 }

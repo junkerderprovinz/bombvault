@@ -22,7 +22,7 @@ func TestProcStartSkipsSpacesInTheName(t *testing.T) {
 
 func fixture(t *testing.T, name string) []byte {
 	t.Helper()
-	b, err := os.ReadFile(filepath.Join("..", "diskimage", "linuxdisk", "testdata", name))
+	b, err := os.ReadFile(filepath.Join("..", "diskimage", "linuxdisk", "testdata", name)) //nolint:gosec // G304: a fixture
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -66,7 +66,10 @@ func startServer(t *testing.T, uid int) *Client {
 	t.Cleanup(func() {
 		cancel()
 		select {
-		case <-done:
+		case err := <-done:
+			if err != nil {
+				t.Error(err)
+			}
 		case <-time.After(5 * time.Second):
 			t.Error("the helper did not stop")
 		}
