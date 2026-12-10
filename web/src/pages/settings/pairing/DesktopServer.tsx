@@ -108,7 +108,7 @@ function JoinedCard({ server, plans, onLeft, hueIndex }: { server: GroupMember; 
 
 /** How often the card asks for the server a computer joined until it is in
  *  reach. */
-export const SERVER_POLL_MS = 2000;
+const SERVER_POLL_MS = 2000;
 
 /** DesktopServer is the card under the steps of the Pairing page in the
  *  desktop app. Right after the join it waits for the server, a member only

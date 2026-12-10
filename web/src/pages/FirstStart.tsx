@@ -176,7 +176,7 @@ function JoinScreen({ onJoined, onSkip, back }: { onJoined: (group: GroupState) 
 }
 
 /** How often the joined screen asks for the server until it is in reach. */
-export const JOINED_POLL_MS = 2000;
+const JOINED_POLL_MS = 2000;
 
 /** Joined is the moment after the words went through: which server the
  *  computer belongs to now, and who plans its backups. The server is a member
