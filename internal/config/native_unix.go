@@ -19,12 +19,14 @@ func DefaultNativePaths() (NativePaths, error) {
 	state := xdgDir("XDG_STATE_HOME", filepath.Join(home, ".local", "state"))
 	conf := xdgDir("XDG_CONFIG_HOME", filepath.Join(home, ".config"))
 	share := xdgDir("XDG_DATA_HOME", filepath.Join(home, ".local", "share"))
+	data := filepath.Join(state, "bombvault-desktop")
 	return NativePaths{
-		DataDir:       filepath.Join(state, "bombvault-desktop"),
+		DataDir:       data,
 		KeyFile:       filepath.Join(conf, "bombvault-desktop", "app.key"),
 		HostMountRoot: "/",
 		BackupDir:     filepath.Join(share, "bombvault-desktop"),
 		RestoreDir:    filepath.Join(home, "BombVault", "Restored"),
+		ToolsDir:      filepath.Join(data, "bin"),
 	}, nil
 }
 
