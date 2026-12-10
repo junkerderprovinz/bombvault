@@ -169,7 +169,8 @@ test("the stick finds the backups with the twelve words and the recovery code", 
   await page.getByRole("button", { name: t("disks.next") }).click();
   await expect(page.getByText(t("rescue.open.waiting").replace("{member}", "Unraid im Keller"))).toBeVisible();
 
-  await expect(page.locator("[data-restore-wizard]")).toBeVisible();
+  // The member allows the request after two more questions, three seconds apart.
+  await expect(page.locator("[data-restore-wizard]")).toBeVisible({ timeout: 15_000 });
   await page.getByRole("button", { name: t("disks.next") }).click();
   await expect(page.getByRole("radio", { name: "SanDisk Ultra Fit 32GB" })).toBeDisabled();
   await expect(page.getByRole("radio", { name: "Samsung SSD 990 PRO 1TB" })).toBeEnabled();

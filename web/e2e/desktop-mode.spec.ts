@@ -283,7 +283,13 @@ test("adding opens the folder form straight away, with nothing a server has", as
   await expect(dialog.getByRole("button", { name: new RegExp(`^${t("backups.add.disk")}`) })).toHaveCount(0);
   await expect(dialog).not.toContainText("ZFS");
   await expect(dialog).not.toContainText("/mnt");
-  await dialog.getByRole("button", { name: new RegExp(`^${t("backups.add.disk")}`) }).click();
+});
+
+test("adding offers the whole disk in a build with disk images", async ({ page }) => {
+  test.skip(process.env.VITE_DISK_IMAGES !== "on", "a build without disk images opens the folder form straight away");
+  await open(page, "/backups");
+  await page.getByRole("button", { name: t("folders.add") }).click();
+  await page.getByRole("dialog").getByRole("button", { name: new RegExp(`^${t("backups.add.disk")}`) }).click();
   await expect(page).toHaveURL(/\/disks\/sets\/new$/);
 });
 
@@ -300,6 +306,7 @@ test("the first start leads a computer on its own to its first folder", async ({
 });
 
 test("the first start leads to the whole disk", async ({ page }) => {
+  test.skip(process.env.VITE_DISK_IMAGES !== "on", "a build without disk images leads to the folders alone");
   const calls = await open(page, "/", "first");
   await page.getByRole("button", { name: new RegExp(`^${t("desk.alone")}`) }).click();
   await page.getByRole("button", { name: new RegExp(`^${t("desk.pickDisk")}`) }).click();
