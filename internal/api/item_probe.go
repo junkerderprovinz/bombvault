@@ -612,7 +612,7 @@ func (p *probeSampler) pick() ([]restic.FileEntry, int64, *restic.FileEntry) {
 // while the marker is there.
 func (s *Service) newDrillSandbox(settings store.Settings, prefix string) (string, func(), error) {
 	sub := path.Join(settings.RestoreFolder, fmt.Sprintf("%s-%d", prefix, time.Now().UnixNano()))
-	sandbox, err := paths.Resolve(s.cfg.HostMountRoot, sub)
+	sandbox, err := paths.ResolveForWrite(s.cfg.HostMountRoot, sub)
 	if err != nil {
 		return "", nil, errors.New("invalid restore folder: must be a relative subpath under the host mount")
 	}
