@@ -111,6 +111,8 @@ type diskPartitionView struct {
 	Bytes     int64  `json:"bytes"`
 	BitLocker bool   `json:"bitlocker,omitempty"`
 	LVM       bool   `json:"lvm,omitempty"`
+	Mount     string `json:"mount,omitempty"`
+	UsedBytes int64  `json:"usedBytes,omitempty"`
 }
 
 func newDiskView(id diskimage.Identity, l diskimage.Layout) diskView {
@@ -120,7 +122,7 @@ func newDiskView(id diskimage.Identity, l diskimage.Layout) diskView {
 		OS: l.System[diskimage.SystemOS], Partitions: []diskPartitionView{},
 	}
 	for _, p := range l.Partitions {
-		pv := diskPartitionView{ID: fmt.Sprintf("p%d", p.Index), FS: strings.ToUpper(p.FS), Label: cmp.Or(p.Label, p.Name), Bytes: p.Size, BitLocker: p.BitLocker, LVM: p.FS == "lvm"}
+		pv := diskPartitionView{ID: fmt.Sprintf("p%d", p.Index), FS: strings.ToUpper(p.FS), Label: cmp.Or(p.Label, p.Name), Bytes: p.Size, BitLocker: p.BitLocker, LVM: p.FS == "lvm", Mount: p.Mount, UsedBytes: p.Used}
 		switch p.Role {
 		case diskimage.RoleSystem:
 			pv.Role = "linux-root"
@@ -140,6 +142,15 @@ func newDiskView(id diskimage.Identity, l diskimage.Layout) diskView {
 		v.Partitions = append(v.Partitions, pv)
 	}
 	return v
+}
+
+// imageSystemName names the system a disk holds the way its source recorded it,
+// such as "Windows 11 Pro 24H2" or the distribution's own name.
+func imageSystemName(sys map[string]string) string {
+	if p := sys[diskimage.SystemWindowsProduct]; p != "" {
+		return strings.TrimSpace(p + " " + sys[diskimage.SystemWindowsRelease])
+	}
+	return sys[diskimage.SystemLinuxDistro]
 }
 
 // ListDisks lists the disks of the computer with their partitions, where

@@ -1,6 +1,7 @@
 package api
 
 import (
+	"cmp"
 	"context"
 	"crypto/rand"
 	"encoding/hex"
@@ -63,6 +64,7 @@ func (s *Service) ListDiskImages(ctx context.Context, setID string) ([]diskImage
 		}
 	}
 	var disks []diskView
+	var system string
 	out := make([]diskImageView, 0, len(snaps))
 	for i, sn := range snaps {
 		if i == 0 {
@@ -72,9 +74,10 @@ func (s *Service) ListDiskImages(ctx context.Context, setID string) ([]diskImage
 			}
 			for _, d := range ref.disks {
 				disks = append(disks, newDiskView(d.Manifest.Identity, d.Layout))
+				system = cmp.Or(system, imageSystemName(d.Layout.System))
 			}
 		}
-		out = append(out, diskImageView{ID: sn.ID, SetID: set.ID, At: parseSnapshotTime(sn.Time).Unix(), AddedBytes: added[sn.ID], Disks: disks})
+		out = append(out, diskImageView{ID: sn.ID, SetID: set.ID, At: parseSnapshotTime(sn.Time).Unix(), AddedBytes: added[sn.ID], Disks: disks, System: system})
 	}
 	return out, nil
 }

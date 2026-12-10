@@ -195,6 +195,14 @@ func openDisk(ctx context.Context, key string, d Disk) (*imgDisk, error) {
 	for _, r := range used {
 		m.Used += r.Len
 	}
+	l.Partitions = slices.Clone(l.Partitions)
+	for i, p := range l.Partitions {
+		if p.Used == 0 {
+			for _, r := range rangesIn(used, p.Start, p.Size) {
+				l.Partitions[i].Used += r.Len
+			}
+		}
+	}
 	id := &imgDisk{key: key, disk: d, layout: l, man: m, used: used}
 	id.res = DiskResult{Key: key, Identity: l.Identity, Segments: m.Count(), Used: m.Used}
 	id.readAll(ReasonFirst)

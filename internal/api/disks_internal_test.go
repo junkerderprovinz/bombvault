@@ -364,3 +364,61 @@ func TestABigFolderOfAnImageIsListedInPages(t *testing.T) {
 		t.Fatalf("the pages list %v, want %v", seen, want)
 	}
 }
+
+// windowsImages is an image source whose disks carry what the Windows source
+// records: the release of the system and the drive letter of its volume.
+type windowsImages struct{ writableImages }
+
+func (s windowsImages) Open(ctx context.Context, ids []diskimage.Identity) ([]diskimage.Disk, error) {
+	ds, err := s.writableImages.Open(ctx, ids)
+	for i := range ds {
+		ds[i] = windowsDisk{ds[i]}
+	}
+	return ds, err
+}
+
+type windowsDisk struct{ diskimage.Disk }
+
+func (d windowsDisk) Layout() diskimage.Layout {
+	l := d.Disk.Layout()
+	l.System = map[string]string{"os": "windows", "windows.product": "Windows 11 Pro", "windows.release": "24H2"}
+	l.Partitions = slices.Clone(l.Partitions)
+	l.Partitions[0].Mount = "C:"
+	return l
+}
+
+func TestAnImageNamesItsSystemAndTheMountAndUseOfEachPartition(t *testing.T) {
+	f := newDiskFixture(t)
+	f.svc.SetDiskSource(windowsImages{writableImages{diskimage.ImageSource{Images: []diskimage.ImageFile{
+		{Path: ntfsDiskImage(t), Identity: diskimage.Identity{Serial: "NTFS1", Model: "Disk N"}, Used: []diskimage.Range{{Off: 1 << 20, Len: 64 << 10}}},
+	}}}})
+	res := f.do(http.MethodPost, "/api/disks/sets", map[string]any{"name": "laptop", "disks": []string{"NTFS1"}})
+	id := res["set"].(map[string]any)["id"].(string)
+	if _, err := f.svc.BackupDiskSet(context.Background(), id); err != nil {
+		t.Fatal(err)
+	}
+	image := f.do(http.MethodGet, "/api/disks/images?set="+id, nil)["images"].([]any)[0].(map[string]any)
+	if image["system"] != "Windows 11 Pro 24H2" {
+		t.Errorf("system = %v", image["system"])
+	}
+	part := image["disks"].([]any)[0].(map[string]any)["partitions"].([]any)[0].(map[string]any)
+	if part["mount"] != "C:" || part["usedBytes"] != float64(64<<10) {
+		t.Errorf("partition = %v, want C: with 64 KiB in use", part)
+	}
+}
+
+func TestTheSystemOfAnImageIsNamedTheWayItsSourceRecordsIt(t *testing.T) {
+	for _, c := range []struct {
+		sys  map[string]string
+		want string
+	}{
+		{map[string]string{"windows.product": "Windows 11 Pro", "windows.release": "24H2"}, "Windows 11 Pro 24H2"},
+		{map[string]string{"windows.product": "Windows 10 Home"}, "Windows 10 Home"},
+		{map[string]string{"linux.distro": "Fedora Linux 43 (Workstation Edition)"}, "Fedora Linux 43 (Workstation Edition)"},
+		{map[string]string{"os": "linux"}, ""},
+	} {
+		if got := imageSystemName(c.sys); got != c.want {
+			t.Errorf("imageSystemName(%v) = %q, want %q", c.sys, got, c.want)
+		}
+	}
+}
