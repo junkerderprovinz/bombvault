@@ -40,7 +40,7 @@ start() {
 	shift
 	qemu-system-x86_64 -enable-kvm -cpu host -m 2048 -smp 4 -display none \
 		-serial file:"$lab/console.log" -monitor none \
-		-drive file="$disk",if=virtio -cdrom seed.iso \
+		-drive file="$disk",if=none,id=sys -device virtio-blk-pci,drive=sys,bootindex=0 -cdrom seed.iso \
 		-nic user,model=virtio-net-pci,hostfwd=tcp:127.0.0.1:2222-:22 \
 		"$@" &
 	vm=$!
@@ -89,7 +89,7 @@ run() {
 	n=0
 	for d in "$@"; do
 		n=$((n + 1))
-		extra="$extra -drive file=$d,if=virtio,format=raw,serial=labdisk$n"
+		extra="$extra -drive file=$d,if=none,format=raw,id=lab$n -device virtio-blk-pci,drive=lab$n,serial=labdisk$n"
 	done
 	seed ''
 	# shellcheck disable=SC2086 # extra holds several words on purpose

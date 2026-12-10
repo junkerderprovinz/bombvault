@@ -38,7 +38,7 @@ func (s Source) dial(ctx context.Context) (*Client, error) {
 	}
 	if h.Protocol != Protocol {
 		_ = c.Close()
-		return nil, fmt.Errorf("the disk image helper speaks protocol %d, this BombVault %d; set it up again", h.Protocol, Protocol)
+		return nil, fmt.Errorf("the disk image helper does not match this BombVault (protocol %d, app %d). Turn whole-disk backups on again to update it", h.Protocol, Protocol)
 	}
 	return c, nil
 }
@@ -97,6 +97,7 @@ func (s Source) Open(ctx context.Context, disks []diskimage.Identity) ([]diskima
 // and, in file mode, the file systems restic backs up beside them.
 type Set struct {
 	c      *Client
+	names  []string
 	opened Opened
 	files  map[string]*os.File
 	disks  []diskimage.Disk
@@ -130,7 +131,7 @@ func (s Source) OpenSet(ctx context.Context, ids []diskimage.Identity) (*Set, er
 		_ = c.Close()
 		return nil, err
 	}
-	set := &Set{c: c, opened: opened, files: files}
+	set := &Set{c: c, names: names, opened: opened, files: files}
 	if err := set.build(names); err != nil {
 		set.release()
 		return nil, err
@@ -232,6 +233,12 @@ func (set *Set) recordsFor(name string) (map[string][]byte, error) {
 
 // Disks returns the disks of the set.
 func (set *Set) Disks() []diskimage.Disk { return set.disks }
+
+// Names are the device names of the disks, in the order of Disks.
+func (set *Set) Names() []string { return set.names }
+
+// Paths are where the helper shows each file set of the plan.
+func (set *Set) Paths() []string { return set.opened.Paths }
 
 // Plan tells how the set is read.
 func (set *Set) Plan() linuxdisk.Plan { return set.opened.Plan }

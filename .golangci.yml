@@ -21,6 +21,10 @@ linters:
       # install would have, with the modes one would have.
       - path: internal/flows/
         linters: [gosec]
+      # The image lab builds disk stacks with shell commands as root inside
+      # a throwaway VM.
+      - path: internal/imager/lab_linux_test\.go
+        linters: [gosec]
       # staticcheck does not treat t.Fatal as terminating, so the usual
       # "if x == nil { t.Fatal(...) }; x.field" test pattern trips SA5011.
       - path: '_test\.go'
