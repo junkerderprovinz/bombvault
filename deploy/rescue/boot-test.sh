@@ -2,9 +2,11 @@
 # boot-test.sh starts the rescue ISO in QEMU with OVMF and waits until the
 # stick's screens are up. With "screen" the VM has graphics and the app shows
 # under cage. With "lan" it has none, so the screens go on the network and
-# the test asks for them there.
+# the test asks for them there. With "entry" it has graphics but picks the
+# boot entry for the network through its hotkey, so the screens go on the
+# network all the same.
 #
-#   boot-test.sh <iso> <on|off> <screen|lan> <output folder>
+#   boot-test.sh <iso> <on|off> <screen|lan|entry> <output folder>
 set -euo pipefail
 
 iso=$1
@@ -29,6 +31,9 @@ fi
 if [ "$mode" = screen ]; then
   graphics=(-vga none -device virtio-vga)
   marker="rescue: the screens are up"
+elif [ "$mode" = entry ]; then
+  graphics=(-vga none -device virtio-vga)
+  marker="rescue: the screens are served at"
 else
   graphics=(-vga none)
   marker="rescue: the screens are served at"
@@ -58,6 +63,17 @@ stop() {
 }
 trap stop EXIT
 
+if [ "$mode" = entry ]; then
+  # The key goes to grub once its menu is up; before that the firmware
+  # ignores it, and after it the console does. The first line of systemd on
+  # the serial port ends the presses.
+  for _ in $(seq 120); do
+    grep -q "systemd\[1\]" "$serial" && break
+    echo "sendkey n" | socat - UNIX-CONNECT:"$out/monitor.sock" > /dev/null 2>&1 || true
+    sleep 0.5
+  done
+fi
+
 for _ in $(seq 120); do
   grep -q "$marker" "$serial" && break
   sleep 5
@@ -72,7 +88,12 @@ if ! grep -q "$want_sb" "$serial"; then
   exit 1
 fi
 
-if [ "$mode" = lan ]; then
+if [ "$mode" = entry ] && grep -q "rescue: the screens are up" "$serial"; then
+  echo "::error::the screens came up on the screen although the network entry was picked"
+  exit 1
+fi
+
+if [ "$mode" != screen ]; then
   # Without the PIN every route of the stick answers 401.
   status=$(curl -sk -o "$out/status.json" -w '%{http_code}' https://127.0.0.1:8443/api/rescue/status)
   cat "$out/status.json"
