@@ -99,6 +99,22 @@ func ParseManifest(b []byte) (Manifest, error) {
 	return m, nil
 }
 
+func parseSetManifest(b []byte) (SetManifest, error) {
+	var m SetManifest
+	if err := json.Unmarshal(b, &m); err != nil {
+		return SetManifest{}, fmt.Errorf("disk set manifest: %w", err)
+	}
+	if m.Version != manifestVersion {
+		return SetManifest{}, fmt.Errorf("disk set manifest: unknown version %d", m.Version)
+	}
+	for _, k := range m.Disks {
+		if !keyRe.MatchString(k) {
+			return SetManifest{}, fmt.Errorf("disk set manifest: bad disk key %q", k)
+		}
+	}
+	return m, nil
+}
+
 var (
 	keyRe      = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$`)
 	keyCleanRe = regexp.MustCompile(`[^A-Za-z0-9._-]+`)
@@ -211,6 +227,8 @@ func put64(b []byte, v int64) []byte { return binary.LittleEndian.AppendUint64(b
 
 func get64(b []byte) int64 { return int64(binary.LittleEndian.Uint64(b)) } //nolint:gosec // G115: see put64
 
+func set64(b []byte, v int64) { binary.LittleEndian.PutUint64(b, uint64(v)) } //nolint:gosec // G115: see put64
+
 func encodeUsed(used []Range) []byte {
 	b := make([]byte, 0, 16+len(used)*16)
 	b = append(b, usedMagic...)
@@ -259,4 +277,25 @@ func rangesIn(rs []Range, off, n int64) []Range {
 		}
 	}
 	return out
+}
+
+func decodeUsed(b []byte, size int64) ([]Range, error) {
+	if len(b) < 16 || !bytes.Equal(b[:4], usedMagic) || binary.LittleEndian.Uint32(b[4:]) != 1 {
+		return nil, errors.New("used ranges: not a ranges file")
+	}
+	n := get64(b[8:])
+	if n < 0 || int64(len(b)-16) != n*16 {
+		return nil, errors.New("used ranges: cut short")
+	}
+	out := make([]Range, n)
+	var end int64
+	for i := range out {
+		r := Range{Off: get64(b[16+i*16:]), Len: get64(b[24+i*16:])}
+		if r.Off < end || r.Len <= 0 || r.Off+r.Len > size {
+			return nil, errors.New("used ranges: out of order or past the disk")
+		}
+		end = r.Off + r.Len
+		out[i] = r
+	}
+	return out, nil
 }

@@ -207,6 +207,49 @@ func (t *gptTable) partitions() []Partition {
 	return out
 }
 
+func (t *gptTable) setSpan(i int, first, last int64) {
+	e := t.entry(i)
+	set64(e[32:], first)
+	set64(e[40:], last)
+}
+
+// render lays the table out for a disk of size bytes: head is the disk's
+// start from LBA 0 with the protective MBR, the primary header and the array,
+// tail the array and the backup header that end the disk. base supplies the
+// bytes of the head the table does not own, such as boot code.
+func (t *gptTable) render(base []byte, size int64) (head, tail []byte) {
+	sector := int64(t.sector)
+	last := size/sector - 1
+	arr := make([]byte, t.entrySectors()*sector)
+	copy(arr, t.entries)
+
+	h := bytes.Clone(t.header)
+	set64(h[32:], last)
+	set64(h[48:], last-t.entrySectors()-1)
+	binary.LittleEndian.PutUint32(h[88:], crc32.ChecksumIEEE(t.entries))
+	b := bytes.Clone(h)
+	set64(b[24:], last)
+	binary.LittleEndian.PutUint64(b[32:], 1)
+	set64(b[72:], last-t.entrySectors())
+	sealHeader(h)
+	sealHeader(b)
+
+	head = bytes.Clone(base[:t.headLen()])
+	if head[510] == 0x55 && head[511] == 0xAA && head[450] == 0xEE {
+		binary.LittleEndian.PutUint32(head[458:], uint32(min(last, 0xFFFFFFFF))) //nolint:gosec // G115: capped to 32 bits on the line itself
+	}
+	copy(head[sector:], h)
+	copy(head[t.entryLBA()*sector:], arr)
+	tail = append(arr, b...)
+	return head, tail
+}
+
+func sealHeader(h []byte) {
+	size := binary.LittleEndian.Uint32(h[12:])
+	binary.LittleEndian.PutUint32(h[16:], 0)
+	binary.LittleEndian.PutUint32(h[16:], crc32.ChecksumIEEE(h[:size]))
+}
+
 // guidString formats a GUID stored the mixed-endian way GPT stores it.
 func guidString(b []byte) string {
 	return strings.ToUpper(fmt.Sprintf("%08x-%04x-%04x-%x-%x",

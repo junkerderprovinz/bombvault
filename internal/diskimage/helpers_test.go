@@ -41,6 +41,7 @@ type testPart struct {
 var (
 	typeBasicData = [16]byte{0xA2, 0xA0, 0xD0, 0xEB, 0xE5, 0xB9, 0x33, 0x44, 0x87, 0xC0, 0x68, 0xB6, 0xB7, 0x26, 0x99, 0xC7}
 	typeESP       = [16]byte{0x28, 0x73, 0x2A, 0xC1, 0x1F, 0xF8, 0xD2, 0x11, 0xBA, 0x4B, 0x00, 0xA0, 0xC9, 0x3E, 0xC9, 0x3B}
+	typeRecovery  = [16]byte{0xA4, 0xBB, 0x94, 0xDE, 0xD1, 0x06, 0x40, 0x4D, 0xA1, 0x6A, 0xBF, 0xD5, 0x01, 0x79, 0xD6, 0xAC}
 )
 
 // writeGPT lays a protective MBR and both GPT copies onto img for a disk of
@@ -125,6 +126,25 @@ func newTestDisk(t *testing.T, dir, serial string, size int) *testDisk {
 		{Off: (2048 + 256) * 512, Len: int64(size / 4)},
 		{Off: int64(size / 2), Len: 3 * testSegment / 2},
 	}
+	d.save(t)
+	return d
+}
+
+// newRecoveryDisk is newTestDisk with a recovery partition of 256 KiB at the
+// end of the disk, behind the data partition, used in full.
+func newRecoveryDisk(t *testing.T, dir, serial string, size int) *testDisk {
+	t.Helper()
+	d := newTestDisk(t, dir, serial, size)
+	sectors := int64(size / 512)
+	recFirst := sectors - 34 - 512
+	clear(d.data[:34*512])
+	clear(d.data[len(d.data)-33*512:])
+	writeGPT(t, d.data, []testPart{
+		{first: 2048, last: 2048 + 255, typ: typeESP, name: "EFI system partition"},
+		{first: 2048 + 256, last: recFirst - 1, typ: typeBasicData, name: "Basic data partition"},
+		{first: recFirst, last: sectors - 34 - 1, typ: typeRecovery, name: "Recovery"},
+	})
+	d.used = append(d.used, diskimage.Range{Off: recFirst * 512, Len: 512 * 512})
 	d.save(t)
 	return d
 }
