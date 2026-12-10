@@ -207,12 +207,25 @@ func (r *Repo) MarkOffsiteRunAgingOnly(domain, targetID string, startedAt int64)
 // LatestOffsiteRun returns the most recently started replication run for a
 // domain, running or not, or false when none exists.
 func (r *Repo) LatestOffsiteRun(domain string) (OffsiteRun, bool, error) {
-	row := r.db.QueryRow(`
+	return scanOffsiteRun(r.db.QueryRow(`
 		SELECT domain, started_at, finished_at, ok, error, deferred
 		FROM offsite_runs
 		WHERE domain = ?
 		ORDER BY started_at DESC, rowid DESC
-		LIMIT 1`, domain)
+		LIMIT 1`, domain))
+}
+
+// LatestOffsiteRunForTarget is LatestOffsiteRun scoped to one off-site target.
+func (r *Repo) LatestOffsiteRunForTarget(domain, targetID string) (OffsiteRun, bool, error) {
+	return scanOffsiteRun(r.db.QueryRow(`
+		SELECT domain, started_at, finished_at, ok, error, deferred
+		FROM offsite_runs
+		WHERE domain = ? AND offsite_target_id = ?
+		ORDER BY started_at DESC, rowid DESC
+		LIMIT 1`, domain, targetID))
+}
+
+func scanOffsiteRun(row *sql.Row) (OffsiteRun, bool, error) {
 	var run OffsiteRun
 	var finished sql.NullInt64
 	var ok int

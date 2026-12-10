@@ -3289,7 +3289,7 @@ func (s *Service) aggregateReplicationCurrency(domain string) (at int64, ok bool
 		}
 		return run.StartedAt, true
 	}
-	for _, t := range targets {
+	for _, t := range s.targetsItemsGoTo(domain, targets) {
 		run, found, err := s.store.LatestSuccessfulOffsiteRunForTarget(domain, t.ID)
 		if err != nil || !found {
 			return 0, false // a never-replicated destination → domain is not current
@@ -3298,7 +3298,46 @@ func (s *Service) aggregateReplicationCurrency(domain string) (at int64, ok bool
 			at = run.StartedAt
 		}
 	}
-	return at, true
+	return at, at > 0
+}
+
+// newestCopyFailed reports whether the newest attempt on any target items go to
+// failed. The domain's newest row alone would let a target that copied later in
+// the same pass hide one that failed.
+func (s *Service) newestCopyFailed(domain string) bool {
+	failed := func(run store.OffsiteRun, found bool, err error) bool {
+		return err == nil && found && run.FinishedAt != 0 && !run.OK && !run.Deferred
+	}
+	targets := s.offsiteTargetsFor(domain)
+	if len(targets) <= 1 {
+		return failed(s.store.LatestOffsiteRun(domain))
+	}
+	return slices.ContainsFunc(s.targetsItemsGoTo(domain, targets), func(t store.OffsiteTarget) bool {
+		return failed(s.store.LatestOffsiteRunForTarget(domain, t.ID))
+	})
+}
+
+// targetsItemsGoTo leaves out the targets the copy rules send no item to. A
+// pass only ages what they hold, so they never get a copy to count.
+func (s *Service) targetsItemsGoTo(domain string, targets []store.OffsiteTarget) []store.OffsiteTarget {
+	if !validPlacementDomain(domain) {
+		return targets
+	}
+	settings, err := s.store.GetSettings()
+	if err != nil {
+		return targets
+	}
+	p, err := s.readPlacement(settings, domain)
+	if err != nil || p.State.Paused() || p.TargetsUncertain || !p.State.HasRules() {
+		return targets
+	}
+	items, err := s.placedItems(settings, domain)
+	if err != nil {
+		return targets
+	}
+	return slices.DeleteFunc(slices.Clone(targets), func(t store.OffsiteTarget) bool {
+		return !slices.ContainsFunc(items, func(it placedItem) bool { return containsTarget(p.copyTargets(it), t.ID) })
+	})
 }
 
 // oldestUncopiedTarget is when the longest waiting of the domain's targets with
@@ -4300,9 +4339,7 @@ func (s *Service) domainStatusFrom(settings store.Settings) ([]DomainStatusEntry
 			lastDRDrillOK:     lastDRDrillOK,
 			drillPeriod:       drillPeriod,
 		}
-		if run, found, rErr := s.store.LatestOffsiteRun(d.name); rErr == nil && found {
-			in.copyFailed = run.FinishedAt != 0 && !run.OK && !run.Deferred
-		}
+		in.copyFailed = s.newestCopyFailed(d.name)
 		in.paused, in.byTarget, in.targets = s.placementCurrency(settings, d.name)
 		riskAccepted := s.deleteRiskAccepted(d.name, settings)
 		in.deleteGap = offsiteConfigured && !offsiteImmutable && !riskAccepted

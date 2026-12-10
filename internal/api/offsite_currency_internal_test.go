@@ -205,3 +205,46 @@ func TestAFirstBackupUnderWayHoldsOverdueBack(t *testing.T) {
 		t.Fatalf("status %q, want never while the first backup runs", st.Status)
 	}
 }
+
+func TestATargetNoItemIsCopiedToLeavesTheLastCopyStanding(t *testing.T) {
+	f := newPlacementFixture(t)
+	dailyContainers(t, f)
+	b2 := f.target("containers", "B2", "b2:bucket:containers")
+	hz := f.target("containers", "Hetzner", "sftp:u@box:/containers")
+	nginx := scheduledContainer(t, f, "nginx")
+	f.rule("containers", "container:nginx", hz.ID)
+	now := time.Now().Unix()
+	f.backupRun(nginx.ID, now-3600)
+	replicatedAt(t, f, "containers", b2.ID, now-1800, false)
+	replicatedAt(t, f, "containers", hz.ID, now-1700, true)
+
+	st := statusFor(t, f, "containers")
+	if st.ReplicationState != "ok" {
+		t.Fatalf("state %q, want ok: B2 holds a copy of nginx's last backup", st.ReplicationState)
+	}
+	if st.LastReplicationAt != now-1800 || !st.LastReplicationOK {
+		t.Fatalf("last copy (%d, %v), want B2's copy at %d: Hetzner gets nothing and has no copy to wait for", st.LastReplicationAt, st.LastReplicationOK, now-1800)
+	}
+}
+
+func TestAFailingTargetIsNotHiddenByOneThatCopiedAfterIt(t *testing.T) {
+	f := newPlacementFixture(t)
+	dailyContainers(t, f)
+	b2 := f.target("containers", "B2", "b2:bucket:containers")
+	hz := f.target("containers", "Hetzner", "sftp:u@box:/containers")
+	nginx := scheduledContainer(t, f, "nginx")
+	now := time.Now().Unix()
+	f.backupRun(nginx.ID, now-3600)
+	id, err := f.st.RecordOffsiteRunForTarget("containers", b2.ID, now-1800)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := f.st.FinishOffsiteRun(id, false, "bucket unreachable"); err != nil {
+		t.Fatal(err)
+	}
+	replicatedAt(t, f, "containers", hz.ID, now-1700, false)
+
+	if st := statusFor(t, f, "containers"); st.ReplicationState != "overdue" {
+		t.Fatalf("state %q, want overdue: the copy to B2 failed", st.ReplicationState)
+	}
+}
