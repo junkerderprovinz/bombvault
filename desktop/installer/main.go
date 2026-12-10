@@ -99,8 +99,9 @@ func run() error {
 				"vi": "Khởi động BombVault trong vùng thông báo khi đăng nhập",
 				"zh": "登录时在通知区域启动 BombVault",
 			},
-			Do:   []string{"install-unit"},
-			Undo: []string{"uninstall-unit"},
+			Default: true,
+			Do:      []string{"install-unit"},
+			Undo:    []string{"uninstall-unit"},
 		}},
 		// The data folder and the storage locations are outside the install
 		// folder and stay.

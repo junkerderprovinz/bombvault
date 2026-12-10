@@ -6,7 +6,7 @@ go 1.26.10
 
 require (
 	github.com/junkerderprovinz/bombvault v0.0.0
-	github.com/junkerderprovinz/pommelporter v1.3.1
+	github.com/junkerderprovinz/pommelporter v1.3.2
 )
 
 require (
