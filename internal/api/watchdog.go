@@ -66,6 +66,9 @@ func (s *Service) runWatchdogAt(ctx context.Context, now int64) error {
 	}
 
 	for _, d := range s.statusDomains(settings) {
+		if s.homeStarts(d.name) {
+			continue
+		}
 		lastUnix, lErr := s.lastDomainSuccess(d)
 		if lErr != nil {
 			log.Printf("api: watchdog: %s last-success query failed (skipping): %v", d.name, lErr) //nolint:gosec // G706: domain is a fixed literal
