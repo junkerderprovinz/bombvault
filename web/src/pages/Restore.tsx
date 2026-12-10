@@ -11,7 +11,7 @@ import { KIND_LABEL, KindGlyph, entryName, kindHue } from "../components/backups
 import { KindTile, TileRow } from "../components/backups/KindTiles";
 import { useRowSelection } from "../components/backups/useRowSelection";
 import { Button } from "../components/Button";
-import { IconArchive, IconForward, IconSearch, IconSelectAll } from "../components/glyphs";
+import { IconArchive, IconDesktop, IconForward, IconSearch, IconSelectAll } from "../components/glyphs";
 import { InfoBubble } from "../components/InfoBubble";
 import { InstanceWindow } from "./instances/InstanceWindow";
 import { IconCheck, IconContainers, IconDownload, IconFleet, IconFolder, IconRecovery, IconRestore, IconTabRecovery } from "../components/navGlyphs";
@@ -32,6 +32,7 @@ import { RestoreManyWindow } from "../components/restore/RestoreManyWindow";
 import { RestoreWindow, type RestoreAsk } from "../components/restore/RestoreWindow";
 import { StackWindow, membersLine } from "../components/restore/StackWindow";
 import { ToolImportWindow } from "../components/restore/ToolImportWindow";
+import { ImageFilesCard } from "../components/disks/ImageFilesCard";
 import { RestoreCancelButton } from "../components/RestoreCancelButton";
 import { Rows } from "../components/storage/rows";
 import {
@@ -61,6 +62,7 @@ import { useT, type TranslationKey } from "../lib/i18n";
 import { PAGE_SHELL_RESPONSIVE } from "../lib/pageShell";
 import { anyActive, useProgress, type ProgressState } from "../lib/progress";
 import { formatRecent } from "../lib/reltime";
+import { listDiskSets, type DiskSet } from "../lib/disks";
 import { joinsMany, leftOut, type LeftOut } from "../lib/restoreMany";
 import { findingsOf, parseEmergencyStep, parseEmergencyWay, recommend, recommendationWhy } from "../lib/restorePlan";
 import { useToast } from "../lib/toast";
@@ -409,9 +411,9 @@ export function Restore() {
 
 /**
  * DesktopRestore is the Restore page of the desktop app: a file found by its
- * name, or one of the computer's backups at a point in time the restore
- * window offers. The emergency waits behind one link, for a computer that was
- * lost or set up anew.
+ * name, one of the computer's folder backups, or a disk image to write back.
+ * The emergency waits behind one link, for a computer that was lost or set up
+ * anew.
  */
 function DesktopRestore() {
   const { t, lang } = useT();
@@ -424,8 +426,12 @@ function DesktopRestore() {
   const [opened, setOpened] = useState<{ item: BackupItem; ask: RestoreAsk } | null>(null);
   const [oldFolder, setOldFolder] = useState(false);
   const [hostMountRoot, setHostMountRoot] = useState("");
+  const [diskSets, setDiskSets] = useState<DiskSet[]>([]);
 
   useEffect(() => {
+    listDiskSets()
+      .then((res) => setDiskSets((res.sets ?? []).filter((s) => s.lastImage > 0)))
+      .catch(() => undefined);
     getSettings()
       .then((res) => {
         if (res.ok && res.hostMountRoot !== undefined) setHostMountRoot(res.hostMountRoot);
@@ -491,7 +497,7 @@ function DesktopRestore() {
         </div>
       ) : !items ? (
         <p className="text-sm text-stone-textSub">{t("dashboard.checking")}</p>
-      ) : restorable.length === 0 ? (
+      ) : restorable.length === 0 && diskSets.length === 0 ? (
         <EmptyState glyph={<IconTabRecovery />} title={t("desktop.restoreEmpty")} />
       ) : (
         <>
@@ -509,9 +515,19 @@ function DesktopRestore() {
                     onOpen={() => setOpened({ item, ask: {} })}
                   />
                 ))}
+                {diskSets.map((set) => (
+                  <Way
+                    key={`disk:${set.id}`}
+                    glyph={<IconDesktop />}
+                    name={set.name}
+                    sub={t("restorePage.newest").replace("{when}", () => formatRecent(set.lastImage, lang))}
+                    onOpen={() => navigate(`/disks/restore?set=${encodeURIComponent(set.id)}&from=restore`)}
+                  />
+                ))}
               </Rows>
             </div>
           </Card>
+          {params.has("image") && <ImageFilesCard hueIndex={nextHue()} />}
         </>
       )}
 

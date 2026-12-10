@@ -42,6 +42,8 @@ export interface NavDestination {
   /** A slot of the phone's bottom bar. Every other phone entry waits in the
    *  More sheet. */
   bar: boolean;
+  /** Pages outside the destination's own path that still belong to it. */
+  under?: string[];
 }
 
 /**
@@ -72,8 +74,8 @@ export function destinations(settings: Settings | null, pins: NavPins, desktop =
  *  back, where the backups go, the instances it belongs to, and settings.
  *  Each backup carries its own schedule, so there is no page for it. */
 const DESKTOP: NavDestination[] = [
-  { to: "/backups", labelKey: "desktop.navBackup", icon: IconArchive, sidebar: true, footer: false, phone: true, bar: true },
-  { to: "/restore", labelKey: "nav.restore", icon: IconTabRecovery, sidebar: true, footer: false, phone: true, bar: true },
+  { to: "/backups", labelKey: "desktop.navBackup", icon: IconArchive, sidebar: true, footer: false, phone: true, bar: true, under: ["/disks/sets", "/disks/rescue"] },
+  { to: "/restore", labelKey: "nav.restore", icon: IconTabRecovery, sidebar: true, footer: false, phone: true, bar: true, under: ["/disks/restore"] },
   { to: "/storage", labelKey: "storage.title", icon: IconTabStorage, sidebar: true, footer: false, phone: true, bar: false },
   { to: "/instances", labelKey: "instances.title", icon: IconFleet, sidebar: true, footer: false, phone: true, bar: false },
   { to: "/settings", labelKey: "nav.settings", icon: IconGear, sidebar: true, footer: true, phone: true, bar: true },
@@ -96,5 +98,5 @@ export function moreDestinations(settings: Settings | null, pins: NavPins, deskt
  *  page of a new install stands in for the overview. */
 export function onDestination(pathname: string, d: NavDestination): boolean {
   if (pathname === "/welcome") return d.to === "/dashboard";
-  return pathname === d.to || pathname.startsWith(`${d.to}/`);
+  return [d.to, ...(d.under ?? [])].some((root) => pathname === root || pathname.startsWith(`${root}/`));
 }

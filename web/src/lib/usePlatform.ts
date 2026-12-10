@@ -38,8 +38,12 @@ function loadPlatform(): Promise<string> {
   return platform;
 }
 
+/** The platform of BombVault Rescue, the stick that starts a computer to
+ *  write an image back. It shows only its own screens. */
+export const RESCUE = "rescue";
+
 /** usePlatform is the kind of system BombVault runs on: "unraid", "truenas",
- *  "generic" or "desktop", and "" until the answer is in. */
+ *  "generic", "desktop" or "rescue", and "" until the answer is in. */
 export function usePlatform(): string {
   const [kind, setKind] = useState(remembered);
   useEffect(() => {
@@ -99,4 +103,10 @@ const SERVER_ONLY = ["/welcome", "/dashboard", "/anomalies", "/snapshots", "/ins
 /** serverOnly is a page the desktop app sends to its folders instead. */
 export function serverOnly(pathname: string): boolean {
   return SERVER_ONLY.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+}
+
+/** desktopOnly is a page of the desktop app, the images of its whole disks,
+ *  which a server sends to its overview instead. */
+export function desktopOnly(pathname: string): boolean {
+  return pathname === "/disks" || pathname.startsWith("/disks/");
 }
