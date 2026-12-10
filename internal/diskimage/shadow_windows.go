@@ -155,7 +155,7 @@ func createShadowSet(vols []volume, marker string) (*shadowSet, error) {
 		if err != nil {
 			return fail(err, false)
 		}
-		if err := os.WriteFile(marker, []byte(s.id.String()+"\n"), 0o600); err != nil {
+		if err := os.WriteFile(marker, []byte(s.id.String()+"\n"), 0o600); err != nil { //nolint:gosec // G703: the marker sits in the service's own folder
 			return fail(err, false)
 		}
 		for _, v := range vols {
@@ -183,7 +183,7 @@ func createShadowSet(vols []volume, marker string) (*shadowSet, error) {
 		return nil
 	})
 	if err != nil {
-		_ = os.Remove(marker)
+		_ = os.Remove(marker) //nolint:gosec // G703: the marker sits in the service's own folder
 		if errors.Is(err, vssEInsufficientStorage) {
 			return nil, errors.New("shadow copies failed because a drive is short of space. Free up some space and try again")
 		}
@@ -257,5 +257,5 @@ func sweepShadowSets(marker string) error {
 	if err != nil {
 		return fmt.Errorf("remove the shadow copies an earlier run left behind: %w", err)
 	}
-	return os.Remove(marker)
+	return os.Remove(marker) //nolint:gosec // G703: the marker sits in the service's own folder
 }

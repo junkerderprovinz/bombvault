@@ -113,7 +113,7 @@ func (s *session) release() error {
 func (s *vssSource) Open(ctx context.Context, ids []Identity) (_ []Disk, err error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if err := os.MkdirAll(s.dir, 0o700); err != nil {
+	if err := os.MkdirAll(s.dir, 0o700); err != nil { //nolint:gosec // G703: the service picks its own folder
 		return nil, err
 	}
 	if err := sweepShadowSets(s.marker()); err != nil {
