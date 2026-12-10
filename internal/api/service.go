@@ -3953,11 +3953,12 @@ type protInputs struct {
 //     last backup and the last successful replication exceeds a grace of 2× the
 //     backup period, since a copy that lands shortly after its backup is fine.
 //     Amber, never red.
+//   - A newest attempt that failed reads "overdue", even when an older copy
+//     is within its grace: that copy is the last good one and starts aging.
 //   - A copy that never succeeded reads "never" while it has its first chance.
-//     It reads "overdue" once its attempt failed, or the last backup or the
-//     target has waited beyond the grace. The target counts because daily
-//     backups renew the last backup's stamp and would keep the copy from ever
-//     falling behind.
+//     It reads "overdue" once the last backup or the target has waited beyond
+//     the grace. The target counts because daily backups renew the last
+//     backup's stamp and would keep the copy from ever falling behind.
 //
 // A paused domain reports "paused". With copy rules each enabled target is
 // judged by the items copied there, and the worst of them counts. A target no
@@ -3985,8 +3986,11 @@ func replicationState(now int64, in protInputs) string {
 // whole, from the last successful backup, the last successful copy and when the
 // target was set up (0 when that is not known).
 func targetReplicationState(now int64, in protInputs, lastBackupAt, lastReplicationAt, since int64) string {
+	if in.copyFailed {
+		return "overdue"
+	}
 	neverCopied := func(grace int64) string {
-		if in.copyFailed || (since > 0 && now-since > grace) || (lastBackupAt > 0 && now-lastBackupAt > grace) {
+		if (since > 0 && now-since > grace) || (lastBackupAt > 0 && now-lastBackupAt > grace) {
 			return "overdue"
 		}
 		return "never"
