@@ -4640,6 +4640,7 @@ const gl: Partial<Translations> = {
   "overview.head.needs": "one={n} cousa precisa atención|other={n} cousas precisan atención",
   "overview.head.partly": "Aínda non está todo protexido",
   "overview.head.notes": "Copiado, con avisos",
+  "overview.head.openNotes": "Notas abertas en Anomalías: {n}",
   "overview.head.allGood": "Todo copiado",
   "overview.head.backingUp": "Copiando agora",
   "overview.head.copying": "Copia externa en curso",

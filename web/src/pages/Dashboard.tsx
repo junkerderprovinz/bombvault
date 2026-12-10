@@ -286,6 +286,7 @@ export function Dashboard() {
   const tally = tallyEntries(items);
   const sections = sectionsOf(statusDomains, items, progress, trial.running);
   const liveRun = liveRunOf(progress);
+  const notes = anomalySummary?.enabled ? anomalySummary.open.info : 0;
   const nextFire = nextBackupFireAt(scheduleNext, statusDomains).ms;
   const ready = !statusLoading && backupItems.loaded;
   const statusMissing = statusFailed && statusDomains.length === 0;
@@ -502,15 +503,17 @@ export function Dashboard() {
           lang={lang}
           ready={ready}
           failed={statusMissing || (backupItems.failed && !backupItems.loaded)}
-          headline={headlineOf({ needs: needs.length, tally, sections, notes: anomalySummary?.enabled ? anomalySummary.open.info : 0 })}
+          headline={headlineOf({ needs: needs.length, tally, sections, notes })}
           needs={needs.length}
           tally={tally}
           sections={sections}
+          notes={notes}
           nextRun={Number.isFinite(nextFire) ? Math.round(nextFire / 1000) : null}
           run={liveRun}
           pass={pass}
           passRuns={finishedInPass}
           onOpenRun={openLiveRun}
+          onOpenSection={(section) => setOpenSection(section.kind)}
         />
 
         {arranging && (

@@ -4640,6 +4640,7 @@ const bg: Partial<Translations> = {
   "overview.head.needs": "one={n} нещо се нуждае от внимание|other={n} неща се нуждаят от внимание",
   "overview.head.partly": "Още не всичко е защитено",
   "overview.head.notes": "Архивирано, с бележки",
+  "overview.head.openNotes": "Отворени бележки в Аномалии: {n}",
   "overview.head.allGood": "Всичко е архивирано",
   "overview.head.backingUp": "Архивира се в момента",
   "overview.head.copying": "Копирането извън обекта върви",

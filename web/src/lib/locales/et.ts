@@ -4640,6 +4640,7 @@ const et: Partial<Translations> = {
   "overview.head.needs": "one={n} asi vajab tähelepanu|other={n} asja vajavad tähelepanu",
   "overview.head.partly": "Kõik pole veel kaitstud",
   "overview.head.notes": "Varundatud, märkustega",
+  "overview.head.openNotes": "Avatud märkused jaotises Kõrvalekalded: {n}",
   "overview.head.allGood": "Kõik on varundatud",
   "overview.head.backingUp": "Varundus käib",
   "overview.head.copying": "Välise koopia tegemine käib",

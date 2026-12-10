@@ -4640,6 +4640,7 @@ const lt: Partial<Translations> = {
   "overview.head.needs": "one={n} dalykui reikia dėmesio|few={n} dalykams reikia dėmesio|other={n} dalykų reikia dėmesio",
   "overview.head.partly": "Dar ne viskas apsaugota",
   "overview.head.notes": "Sukurta atsarginė kopija, su pastabomis",
+  "overview.head.openNotes": "Atviros pastabos skiltyje Anomalijos: {n}",
   "overview.head.allGood": "Viskas sukopijuota",
   "overview.head.backingUp": "Kuriama atsarginė kopija",
   "overview.head.copying": "Kopijuojama į nuotolinę vietą",

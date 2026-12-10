@@ -4629,6 +4629,7 @@ const tr: Partial<Translations> = {
   "overview.head.needs": "one={n} şey ilgi bekliyor|other={n} şey ilgi bekliyor",
   "overview.head.partly": "Henüz her şey korunmuyor",
   "overview.head.notes": "Yedeklendi, notlarla",
+  "overview.head.openNotes": "Anormallikler bölümündeki açık notlar: {n}",
   "overview.head.allGood": "Her şey yedeklendi",
   "overview.head.backingUp": "Şu anda yedekleniyor",
   "overview.head.copying": "Site dışı kopyalama sürüyor",

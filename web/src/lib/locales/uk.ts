@@ -4627,6 +4627,7 @@ const uk: Partial<Translations> = {
   "overview.head.needs": "one={n} річ потребує уваги|few={n} речі потребують уваги|many={n} речей потребують уваги|other={n} речі потребують уваги",
   "overview.head.partly": "Захищено ще не все",
   "overview.head.notes": "Копії зроблено, є зауваження",
+  "overview.head.openNotes": "Відкриті нотатки в розділі «Аномалії»: {n}",
   "overview.head.allGood": "Усе скопійовано",
   "overview.head.backingUp": "Триває резервне копіювання",
   "overview.head.copying": "Триває копіювання у зовнішнє місце призначення",

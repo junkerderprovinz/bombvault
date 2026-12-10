@@ -4630,6 +4630,7 @@ const ro: Partial<Translations> = {
   "overview.head.needs": "one={n} lucru necesită atenție|few={n} lucruri necesită atenție|other={n} de lucruri necesită atenție",
   "overview.head.partly": "Nu totul este protejat încă",
   "overview.head.notes": "Salvat, cu observații",
+  "overview.head.openNotes": "Observații deschise în Anomalii: {n}",
   "overview.head.allGood": "Totul este salvat",
   "overview.head.backingUp": "Se face copia de rezervă acum",
   "overview.head.copying": "Copierea off-site rulează",

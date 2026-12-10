@@ -356,6 +356,29 @@ describe("the status head", () => {
     expect(head().getByText(en["overview.head.notes"])).toBeTruthy();
   });
 
+  it("names the check behind its notes and opens that section", async () => {
+    server.domains = [domain({ lastDrDrillAt: 0, lastDrDrillOK: false })];
+    server.items = [item()];
+    await renderPage();
+
+    const reason = head().getByRole("button", { name: `${en["nav.containers"]} · ${en["overview.check.drillNever"]}` });
+    expect(head().queryByRole("link")).toBeNull();
+    fireEvent.click(reason);
+    expect(screen.getByRole("dialog")).toBeTruthy();
+  });
+
+  it("names open notes from anomaly detection and leads to them", async () => {
+    server.domains = [domain()];
+    server.items = [item()];
+    server.detection = true;
+    server.findings = [finding({ id: "a1", severity: "info" })];
+    await renderPage();
+
+    const link = head().getByRole("link", { name: en["overview.head.openNotes"].replace("{n}", "1") });
+    expect(link.getAttribute("href")).toBe("/anomalies");
+    expect(head().queryByRole("button")).toBeNull();
+  });
+
   it("counts what needs the person: a failure, an entry nothing backs up, an anomaly and the recovery kit", async () => {
     server.domains = [domain()];
     server.items = [

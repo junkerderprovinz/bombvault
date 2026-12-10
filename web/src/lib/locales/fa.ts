@@ -4640,6 +4640,7 @@ const fa: Partial<Translations> = {
   "overview.head.needs": "one={n} مورد به توجه نیاز دارد|other={n} مورد به توجه نیاز دارند",
   "overview.head.partly": "هنوز همه‌چیز محافظت نشده است",
   "overview.head.notes": "پشتیبان‌گیری شد، با نکاتی",
+  "overview.head.openNotes": "یادداشت‌های باز در ناهنجاری‌ها: {n}",
   "overview.head.allGood": "همه‌چیز پشتیبان‌گیری شده است",
   "overview.head.backingUp": "در حال پشتیبان‌گیری",
   "overview.head.copying": "کپی خارج از محل در حال اجراست",

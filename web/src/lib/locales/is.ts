@@ -4640,6 +4640,7 @@ const is: Partial<Translations> = {
   "overview.head.needs": "one={n} atriði krefst athygli|other={n} atriði krefjast athygli",
   "overview.head.partly": "Ekki er allt varið enn",
   "overview.head.notes": "Afritað, með athugasemdum",
+  "overview.head.openNotes": "Opnar ábendingar í Frávikum: {n}",
   "overview.head.allGood": "Allt er afritað",
   "overview.head.backingUp": "Afritun stendur yfir",
   "overview.head.copying": "Fjarafritun stendur yfir",

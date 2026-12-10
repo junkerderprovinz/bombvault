@@ -4640,6 +4640,7 @@ const eu: Partial<Translations> = {
   "overview.head.needs": "one={n} gauzak arreta behar du|other={n} gauzak arreta behar dute",
   "overview.head.partly": "Oraindik ez dago dena babestuta",
   "overview.head.notes": "Babeskopia eginda, oharrekin",
+  "overview.head.openNotes": "Ohar irekiak Anomaliak atalean: {n}",
   "overview.head.allGood": "Dena babeskopiatuta dago",
   "overview.head.backingUp": "Orain babeskopia egiten",
   "overview.head.copying": "Kanpoko kopia martxan",

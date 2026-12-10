@@ -4620,6 +4620,7 @@ const zh: Partial<Translations> = {
   "overview.head.needs": "有 {n} 项需要处理",
   "overview.head.partly": "还没有全部受到保护",
   "overview.head.notes": "已备份，有备注",
+  "overview.head.openNotes": "异常中未处理的提示：{n} 项",
   "overview.head.allGood": "全部已备份",
   "overview.head.backingUp": "正在备份",
   "overview.head.copying": "正在异地复制",

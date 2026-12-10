@@ -4640,6 +4640,7 @@ const hr: Partial<Translations> = {
   "overview.head.needs": "one={n} stvar traži pažnju|few={n} stvari traže pažnju|other={n} stvari traži pažnju",
   "overview.head.partly": "Još nije sve zaštićeno",
   "overview.head.notes": "Sigurnosno kopirano, s napomenama",
+  "overview.head.openNotes": "Otvorene napomene u Anomalijama: {n}",
   "overview.head.allGood": "Sve je sigurnosno kopirano",
   "overview.head.backingUp": "Sigurnosno kopiranje je u tijeku",
   "overview.head.copying": "Kopiranje izvan lokacije je u tijeku",

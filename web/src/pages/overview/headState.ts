@@ -5,7 +5,7 @@ import type { Run } from "../../lib/api";
 import { ENTRY_KIND, isEntryKind, type EntryKind } from "../../lib/backupEntry";
 import { EVERYTHING_KEY, isSectionMove, OWN_FOLDER_PREFIX, offsiteRunProgress, type ProgressMap, type ProgressState } from "../../lib/progress";
 import type { Tally } from "../../lib/protectionTally";
-import type { Section } from "./protectionChecks";
+import type { Check, Section } from "./protectionChecks";
 
 export type Headline = "needs" | "waiting" | "partly" | "notes" | "allGood";
 
@@ -31,6 +31,20 @@ export function headlineOf({
   if (tally.ok < tally.total) return "partly";
   if (notes > 0 || sections.some((s) => s.tone === "warn" || s.tone === "fail")) return "notes";
   return "allGood";
+}
+
+/**
+ * firstGapOf is the check the head names under its notes, so the person knows
+ * which section to open: the first failure, else the first warning.
+ */
+export function firstGapOf(sections: Section[]): { section: Section; check: Check } | null {
+  for (const tone of ["fail", "warn"] as const) {
+    for (const section of sections) {
+      const check = section.checks.find((c) => c.tone === tone);
+      if (check) return { section, check };
+    }
+  }
+  return null;
 }
 
 export const STATIONS = ["stop", "read", "start", "copy"] as const;

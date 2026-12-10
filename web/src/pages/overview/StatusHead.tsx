@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import { Link } from "react-router-dom";
 
 import { KIND_LABEL, KindGlyph } from "../../components/backups/kinds";
 import { IconShieldOn } from "../../components/glyphs";
@@ -10,7 +11,7 @@ import { lastBackupOf, type Tally } from "../../lib/protectionTally";
 import { formatRecent } from "../../lib/reltime";
 import { runTargetText } from "../../lib/runDisplay";
 import { verdictOf, type CheckTone, type Section } from "./protectionChecks";
-import { STATIONS, passShare, type Headline, type LiveRun, type Pass, type Station } from "./headState";
+import { STATIONS, firstGapOf, passShare, type Headline, type LiveRun, type Pass, type Station } from "./headState";
 
 type T = ReturnType<typeof useT>["t"];
 
@@ -180,6 +181,42 @@ function DoneStack({ runs, t }: { runs: Run[]; t: T }) {
   );
 }
 
+const REASON =
+  "rounded-control text-start text-accentText hover:underline focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)";
+
+/**
+ * NotesReason names what keeps the head at "with notes" and leads there. The
+ * notes follow from the checks and the findings and clear with them, so there
+ * is nothing to dismiss.
+ */
+function NotesReason({
+  sections,
+  notes,
+  onOpenSection,
+  t,
+}: {
+  sections: Section[];
+  notes: number;
+  onOpenSection: (section: Section) => void;
+  t: T;
+}) {
+  const gap = firstGapOf(sections);
+  return (
+    <p className="mt-1 flex flex-wrap gap-x-3 text-sm">
+      {gap && (
+        <button type="button" onClick={() => onOpenSection(gap.section)} className={REASON}>
+          {`${t(KIND_LABEL[gap.section.kind])} · ${t(gap.check.say)}`}
+        </button>
+      )}
+      {notes > 0 && (
+        <Link to="/anomalies" className={REASON}>
+          {t("overview.head.openNotes").replace("{n}", String(notes))}
+        </Link>
+      )}
+    </p>
+  );
+}
+
 /** liveRunName is how the head names the entry a run is on. */
 export function liveRunName(run: LiveRun, t: T): string {
   if (run.kind) return run.name || t(run.kind === "flash" ? "backups.name.flash" : "backups.name.config");
@@ -198,6 +235,8 @@ export interface StatusHeadProps {
   needs: number;
   tally: Tally;
   sections: Section[];
+  /** Open findings that are only notes. */
+  notes: number;
   /** The next scheduled backup in Unix seconds, null without one. */
   nextRun: number | null;
   run: LiveRun | null;
@@ -206,6 +245,7 @@ export interface StatusHeadProps {
   /** The backups that pass has finished, oldest first. */
   passRuns: Run[];
   onOpenRun: () => void;
+  onOpenSection: (section: Section) => void;
 }
 
 /**
@@ -223,11 +263,13 @@ export function StatusHead({
   needs,
   tally,
   sections,
+  notes,
   nextRun,
   run,
   pass,
   passRuns,
   onOpenRun,
+  onOpenSection,
 }: StatusHeadProps) {
   const last = lastBackupOf(tally);
   const copying = run !== null && run.kind === null;
@@ -291,6 +333,9 @@ export function StatusHead({
       <div className="min-w-0 flex-1">
         <p className="text-status font-semibold leading-tight text-stone-text">{title}</p>
         {line && <p className="mt-1 text-sm text-stone-textSub">{line}</p>}
+        {!busy && ready && headline === "notes" && (
+          <NotesReason sections={sections} notes={notes} onOpenSection={onOpenSection} t={t} />
+        )}
         {busy && (
           <div className="mt-3 flex items-end gap-4 max-md:gap-2.5">
             <StationStrip run={run} t={t} />

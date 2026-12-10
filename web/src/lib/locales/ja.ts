@@ -4620,6 +4620,7 @@ const ja: Partial<Translations> = {
   "overview.head.needs": "{n} 件に対応が必要です",
   "overview.head.partly": "まだすべてが保護されているわけではありません",
   "overview.head.notes": "バックアップ済み（注意事項あり）",
+  "overview.head.openNotes": "異常の未処理の参考情報: {n} 件",
   "overview.head.allGood": "すべてバックアップ済み",
   "overview.head.backingUp": "バックアップ中",
   "overview.head.copying": "オフサイトコピー実行中",

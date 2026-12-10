@@ -4630,6 +4630,7 @@ const ar: Partial<Translations> = {
   "overview.head.needs": "zero=لا أمر يحتاج إلى اهتمام|one=أمر واحد يحتاج إلى اهتمام|two=أمران يحتاجان إلى اهتمام|few={n} أمور تحتاج إلى اهتمام|many={n} أمرًا يحتاج إلى اهتمام|other={n} أمر يحتاج إلى اهتمام",
   "overview.head.partly": "لم يُحمَ كل شيء بعد",
   "overview.head.notes": "تم النسخ الاحتياطي مع ملاحظات",
+  "overview.head.openNotes": "ملاحظات مفتوحة في الحالات الشاذة: {n}",
   "overview.head.allGood": "تم نسخ كل شيء احتياطيًا",
   "overview.head.backingUp": "النسخ الاحتياطي جارٍ الآن",
   "overview.head.copying": "النسخ إلى خارج الموقع جارٍ",

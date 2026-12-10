@@ -4629,6 +4629,7 @@ const he: Partial<Translations> = {
   "overview.head.needs": "one=דבר אחד דורש תשומת לב|two=שני דברים דורשים תשומת לב|other={n} דברים דורשים תשומת לב",
   "overview.head.partly": "עדיין לא הכול מוגן",
   "overview.head.notes": "גובה, עם הערות",
+  "overview.head.openNotes": "הערות פתוחות בחריגות: {n}",
   "overview.head.allGood": "הכול גובה",
   "overview.head.backingUp": "גיבוי מתבצע עכשיו",
   "overview.head.copying": "העתקה מחוץ לאתר מתבצעת",
