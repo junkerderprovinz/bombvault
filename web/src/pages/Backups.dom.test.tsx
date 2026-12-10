@@ -373,6 +373,12 @@ describe("a row", () => {
     expect(row("gitea").textContent).toContain("Not protected");
   });
 
+  it("shows the date of the last backup without a dot", async () => {
+    await renderPage();
+    const pill = within(row("plex")).getByText(formatRecent(NOW - 2 * HOUR, "en")).parentElement!;
+    expect(pill.children).toHaveLength(1);
+  });
+
   it("waits for the first backup of an entry that is scheduled", async () => {
     serve([entry({ key: "new", lastBackup: 0, lastRunStatus: "" })]);
     await renderPage();
@@ -690,6 +696,7 @@ describe("a ZFS entry that replicates", () => {
     await renderPage();
     expect(row("cache/appdata").textContent).toContain("Replicated");
     expect(row("cache/appdata").textContent).not.toContain(en["backups.status.waiting"]);
+    expect(within(row("cache/appdata")).getByText(/Replicated/).parentElement!.children).toHaveLength(1);
   });
 
   it("still waits for the first backup of an entry whose replica has not run", async () => {

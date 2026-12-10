@@ -2,7 +2,13 @@
 import type { ReactNode } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { en } from "../lib/i18n";
+import { componentText, restoreNotices, setStoragePrefix } from "@glimstone/core";
+
+// main.tsx sets it at boot, before anything reads a stored choice.
+setStoragePrefix("bv");
+
+const DISMISS = componentText("en").notice.dismiss;
+const notices = () => Array.from(document.querySelectorAll<HTMLElement>('[data-glim="Notice"]'));
 
 type NoticeComponent = typeof import("./Notice").Notice;
 
@@ -18,29 +24,33 @@ async function load(): Promise<(node: (Notice: NoticeComponent) => ReactNode) =>
 }
 
 function dismiss(text: string) {
-  const notice = screen.getAllByRole("note").find((n) => n.textContent?.includes(text));
+  const notice = notices().find((n) => n.textContent?.includes(text));
   act(() => {
-    fireEvent.click(within(notice!).getByRole("button", { name: en["common.close"] }));
+    fireEvent.click(within(notice!).getByRole("button", { name: DISMISS }));
   });
 }
 
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
+  // GlimStone keeps what storage refused in the page, which outlives a test.
+  restoreNotices();
   localStorage.clear();
 });
 
-it("shows its text, its action and a close button", async () => {
+it("is GlimStone's notice on the soft warn wash, with its text, its action and the cross that dismisses it", async () => {
   const show = await load();
   show((Notice) => (
     <Notice dismissKey="test" action={<button type="button">Set a password</button>}>
       Open to everyone
     </Notice>
   ));
-  const notice = within(screen.getByRole("note"));
-  expect(notice.getByText("Open to everyone")).toBeTruthy();
-  expect(notice.getByRole("button", { name: "Set a password" })).toBeTruthy();
-  expect(notice.getByRole("button", { name: en["common.close"] })).toBeTruthy();
+  const [box] = notices();
+  expect(box!.className).toBe("glim-notice glim-notice--warn");
+  const notice = within(box!);
+  expect(notice.getByText("Open to everyone").className).toBe("glim-notice-text");
+  expect(notice.getByRole("button", { name: "Set a password" }).parentElement!.className).toBe("glim-notice-action");
+  expect(notice.getByRole("button", { name: DISMISS }).className).toContain("glim-notice-dismiss");
 });
 
 it("goes away when dismissed and stays away after a reload", async () => {
@@ -67,7 +77,7 @@ it("dismisses only the notice whose cross was pressed", async () => {
   expect(screen.getByText("Keys are open")).toBeTruthy();
 });
 
-it("shows where the browser refuses storage, goes away for now and comes back after a reload", async () => {
+it("shows where the browser refuses storage and goes away for now without storing anything", async () => {
   // Only the notices' entries: the language setting reads storage as well.
   const read = Storage.prototype.getItem;
   const write = Storage.prototype.setItem;
@@ -83,15 +93,13 @@ it("shows where the browser refuses storage, goes away for now and comes back af
     write.call(this, key, value);
   });
 
-  let show = await load();
+  const show = await load();
   show((Notice) => <Notice dismissKey="test">Open to everyone</Notice>);
   expect(screen.getByText("Open to everyone")).toBeTruthy();
   dismiss("Open to everyone");
   expect(screen.queryByText("Open to everyone")).toBeNull();
-
-  show = await load();
-  show((Notice) => <Notice dismissKey="test">Open to everyone</Notice>);
-  expect(screen.getByText("Open to everyone")).toBeTruthy();
+  // GlimStone holds the dismissal in the page alone, so a reload shows the notice again.
+  expect(Object.keys(localStorage).filter((key) => key.startsWith("bv-notice-"))).toEqual([]);
 });
 
 it("comes back on screen with every other dismissed notice when they are restored", async () => {
@@ -106,7 +114,7 @@ it("comes back on screen with every other dismissed notice when they are restore
   ));
   dismiss("Tokens are open");
   dismiss("Keys are open");
-  expect(screen.queryAllByRole("note")).toHaveLength(0);
+  expect(notices()).toHaveLength(0);
   expect(dismissedNoticeCount()).toBe(2);
 
   act(() => restoreNotices());
