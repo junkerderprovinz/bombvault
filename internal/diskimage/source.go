@@ -103,3 +103,11 @@ type Target interface {
 	Sync() error
 	Close() error
 }
+
+// FileSystemGrower is a Target that can make the file system of a partition
+// fill it. A restore calls it after Sync for each partition it made bigger,
+// with the partition where it lies now. ErrGrowUnsafe in the error says the
+// file system was left alone on purpose, such as an encrypted one.
+type FileSystemGrower interface {
+	GrowFileSystem(ctx context.Context, p Partition) error
+}

@@ -465,3 +465,45 @@ func TestAQuickReturnPlansOnlyWhatChangedSinceTheImage(t *testing.T) {
 		t.Errorf("a restore onto another disk plans a quick return: %v", plan)
 	}
 }
+
+func TestARestoreSaysWhichGrownPartitionKeptTheOldSizeOfItsFileSystem(t *testing.T) {
+	f := newDiskFixture(t)
+	dir := t.TempDir()
+	img := make([]byte, 4<<20)
+	diskimagetest.WriteGPT(img, []diskimagetest.Part{{First: 2048, Last: int64(len(img))/512 - 35, Type: diskimagetest.TypeBasicData, Name: "Daten"}})
+	src, dst := filepath.Join(dir, "g1.img"), filepath.Join(dir, "g2.img")
+	if err := os.WriteFile(src, img, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(dst, make([]byte, 8<<20), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	f.svc.SetDiskSource(writableImages{diskimage.ImageSource{Images: []diskimage.ImageFile{
+		{Path: src, Identity: diskimage.Identity{Serial: "G1", Model: "Disk G"}},
+		{Path: dst, Identity: diskimage.Identity{Serial: "G2", Model: "Disk H"}},
+	}}})
+	res := f.do(http.MethodPost, "/api/disks/sets", map[string]any{"name": "data", "disks": []string{"G1"}})
+	id := res["set"].(map[string]any)["id"].(string)
+	if _, err := f.svc.BackupDiskSet(context.Background(), id); err != nil {
+		t.Fatal(err)
+	}
+	image := f.do(http.MethodGet, "/api/disks/images?set="+id, nil)["images"].([]any)[0].(map[string]any)["id"].(string)
+
+	res = f.do(http.MethodPost, "/api/disks/restore", map[string]any{"image": image, "source": "G1", "target": "G2", "grow": true, "typed": "Disk H"})
+	job, _ := res["job"].(map[string]any)
+	if job == nil {
+		t.Fatalf("restore = %v", res)
+	}
+	deadline := time.Now().Add(10 * time.Second)
+	for job["phase"] == "write" && time.Now().Before(deadline) {
+		time.Sleep(20 * time.Millisecond)
+		job = f.do(http.MethodGet, "/api/disks/restore/"+job["id"].(string), nil)["job"].(map[string]any)
+	}
+	unfilled, _ := job["unfilled"].([]any)
+	if job["phase"] != "done" || len(unfilled) != 1 {
+		t.Fatalf("job = %v, want one partition whose file system kept its size", job)
+	}
+	if u := unfilled[0].(map[string]any); u["name"] != "Daten" || u["why"] != diskimage.WhyNotHere {
+		t.Errorf("unfilled = %v", u)
+	}
+}

@@ -140,6 +140,8 @@ export interface RestoreJob {
   bitlocker: boolean;
   noTpm: boolean;
   error?: string;
+  /** The partitions the restore made bigger whose file system kept its old size. */
+  unfilled?: { name: string; why: "not-here" | "unsafe" | "failed" }[];
 }
 
 export interface RescueStick {

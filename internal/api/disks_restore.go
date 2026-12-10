@@ -6,6 +6,7 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"errors"
+	"fmt"
 	"log"
 	"slices"
 	"strings"
@@ -284,6 +285,16 @@ type diskRestoreJobView struct {
 	BitLocker    bool    `json:"bitlocker"`
 	NoTPM        bool    `json:"noTpm"`
 	Error        string  `json:"error,omitempty"`
+	// Unfilled are the partitions the restore made bigger whose file system
+	// still has its old size.
+	Unfilled []diskUnfilled `json:"unfilled,omitempty"`
+}
+
+// diskUnfilled is a grown partition whose file system kept its old size.
+// Why is "not-here", "unsafe" or "failed".
+type diskUnfilled struct {
+	Name string `json:"name"`
+	Why  string `json:"why"`
 }
 
 func (j *diskRestoreJob) snapshot() diskRestoreJobView {
@@ -302,7 +313,7 @@ func (j *diskRestoreJob) progress(pct float64) {
 	}
 }
 
-func (j *diskRestoreJob) finish(err error) {
+func (j *diskRestoreJob) finish(err error, unfilled []diskUnfilled) {
 	j.mu.Lock()
 	defer j.mu.Unlock()
 	if err != nil {
@@ -310,6 +321,30 @@ func (j *diskRestoreJob) finish(err error) {
 		return
 	}
 	j.view.Phase, j.view.Done, j.view.WrittenBytes, j.view.LeftSeconds = "done", 1, j.view.TotalBytes, 0
+	j.view.Unfilled = unfilled
+}
+
+// unfilledPartitions names the grown partitions whose file system kept its
+// old size, the way the page names the partitions of the image.
+func unfilledPartitions(grown []diskimage.GrownPartition, src diskView) []diskUnfilled {
+	var out []diskUnfilled
+	for _, g := range grown {
+		if g.Filled {
+			continue
+		}
+		name := fmt.Sprintf("Partition %d", g.Index)
+		if i := slices.IndexFunc(src.Partitions, func(p diskPartitionView) bool { return p.ID == fmt.Sprintf("p%d", g.Index) }); i >= 0 {
+			p := src.Partitions[i]
+			name = cmp.Or(strings.TrimSpace(p.Mount+" "+p.Label), name)
+		}
+		why := g.Why
+		if why != diskimage.WhyNotHere && why != diskimage.WhyUnsafe {
+			log.Printf("api: disks: grow the file system of partition %d: %s", g.Index, why) //nolint:gosec // G706: an error of a tool BombVault ran
+			why = "failed"
+		}
+		out = append(out, diskUnfilled{Name: name, Why: why})
+	}
+	return out
 }
 
 // StartDiskRestore starts a planned restore once typed matches the target
@@ -352,14 +387,14 @@ func (s *Service) StartDiskRestore(ctx context.Context, ask diskRestoreAsk, type
 
 	go func() {
 		rctx := progress.WithSink(s.StopContext(), job.progress)
-		_, err := diskimage.Restore(rctx, diskimage.RestoreOptions{Repo: pr.repo, Plan: pr.plan, Target: target, TwoWay: ask.Quick && pr.plan.SameDisk})
+		res, err := diskimage.Restore(rctx, diskimage.RestoreOptions{Repo: pr.repo, Plan: pr.plan, Target: target, TwoWay: ask.Quick && pr.plan.SameDisk})
 		if cErr := target.Close(); err == nil {
 			err = cErr
 		}
 		if err != nil {
 			log.Printf("api: disks: restore onto %s: %v", diskID(pr.target), scrubError(err)) //nolint:gosec // G706: a disk serial from the system
 		}
-		job.finish(err)
+		job.finish(err, unfilledPartitions(res.Grown, pr.view.Source))
 	}()
 	return job.snapshot(), nil
 }

@@ -138,6 +138,7 @@ test("writing an image back refuses the running disk and asks for the target's n
 
   await expect(page.locator('[data-spot="disks-done"]')).toContainText(t("disks.doneApp").replace("{target}", "Samsung SSD 990 EVO Plus 2TB"), { timeout: 15_000 });
   await expect(page.locator('[data-spot="disks-done"]')).toContainText(t("disks.doneBitlocker"));
+  await expect(page.locator('[data-spot="disks-done"]')).toContainText(t("disks.unfilled.notHere").replace("{name}", "C: Windows"));
   expect(calls.started).toEqual([{ typed: "Samsung SSD 990 EVO Plus 2TB", target: NEW_DISK, quick: false, noTpm: true }]);
 });
 
