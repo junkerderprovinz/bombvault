@@ -53,7 +53,16 @@ type Node struct {
 	// MemberID is the group member home adopted as this node, empty for a
 	// node paired by its compose file.
 	MemberID string
+	// Kind is NodeComputer for a computer with the desktop app, empty for a
+	// server.
+	Kind string
+	// OwnPlan says the node goes on with its own plan, as one that joined
+	// with the phrase does until someone at home lets home plan it.
+	OwnPlan bool
 }
+
+// NodeComputer is the kind of a node that runs on a computer.
+const NodeComputer = "computer"
 
 // Cadence is when home starts the backups of section domain on the node.
 func (n Node) Cadence(domain string) string {
@@ -93,23 +102,25 @@ const NodeReleasing = "releasing"
 var ErrNodeNotFound = errors.New("no such node")
 
 const nodeCols = `id, name, app_key_enc, relay_mode, relay_url, created_at, adopted_at, state, placement, placement_due, placement_target,
-	containers_cadence, files_cadence, containers_started_at, files_started_at, seen_at, pruned_window, adoption_due, placement_sign_in, copy_onward, member_id`
+	containers_cadence, files_cadence, containers_started_at, files_started_at, seen_at, pruned_window, adoption_due, placement_sign_in, copy_onward, member_id,
+	kind, own_plan`
 
 func scanNode(row interface{ Scan(...any) error }) (Node, error) {
 	var n Node
-	var due, adoptionDue, onward int
+	var due, adoptionDue, onward, ownPlan int
 	err := row.Scan(&n.ID, &n.Name, &n.AppKeyEnc, &n.RelayMode, &n.RelayURL, &n.CreatedAt, &n.AdoptedAt, &n.State, &n.Placement, &due, &n.PlacementTarget,
-		&n.ContainersCadence, &n.FilesCadence, &n.ContainersStartedAt, &n.FilesStartedAt, &n.SeenAt, &n.PrunedWindow, &adoptionDue, &n.PlacementSignIn, &onward, &n.MemberID)
-	n.PlacementDue, n.AdoptionDue, n.CopyOnward = due != 0, adoptionDue != 0, onward != 0
+		&n.ContainersCadence, &n.FilesCadence, &n.ContainersStartedAt, &n.FilesStartedAt, &n.SeenAt, &n.PrunedWindow, &adoptionDue, &n.PlacementSignIn, &onward, &n.MemberID,
+		&n.Kind, &ownPlan)
+	n.PlacementDue, n.AdoptionDue, n.CopyOnward, n.OwnPlan = due != 0, adoptionDue != 0, onward != 0, ownPlan != 0
 	return n, err
 }
 
 // AddNode stores a new node.
 func (r *Repo) AddNode(n Node) error {
-	if _, err := r.db.Exec(`INSERT INTO nodes (`+nodeCols+`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+	if _, err := r.db.Exec(`INSERT INTO nodes (`+nodeCols+`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		n.ID, n.Name, n.AppKeyEnc, n.RelayMode, n.RelayURL, n.CreatedAt, n.AdoptedAt, n.State, n.Placement, boolInt(n.PlacementDue), n.PlacementTarget,
 		n.ContainersCadence, n.FilesCadence, n.ContainersStartedAt, n.FilesStartedAt, n.SeenAt, n.PrunedWindow, boolInt(n.AdoptionDue), n.PlacementSignIn,
-		boolInt(n.CopyOnward), n.MemberID); err != nil {
+		boolInt(n.CopyOnward), n.MemberID, n.Kind, boolInt(n.OwnPlan)); err != nil {
 		return fmt.Errorf("AddNode: %w", err)
 	}
 	return nil
@@ -163,6 +174,18 @@ func (r *Repo) SetNodeMember(id, memberID string) error {
 	res, err := r.db.Exec(`UPDATE nodes SET member_id = ? WHERE id = ?`, memberID, id)
 	if err != nil {
 		return fmt.Errorf("SetNodeMember: %w", err)
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return ErrNodeNotFound
+	}
+	return nil
+}
+
+// SetNodeOwnPlan records whether node id goes on with its own plan.
+func (r *Repo) SetNodeOwnPlan(id string, own bool) error {
+	res, err := r.db.Exec(`UPDATE nodes SET own_plan = ? WHERE id = ?`, boolInt(own), id)
+	if err != nil {
+		return fmt.Errorf("SetNodeOwnPlan: %w", err)
 	}
 	if n, _ := res.RowsAffected(); n == 0 {
 		return ErrNodeNotFound
@@ -465,7 +488,8 @@ type NodeLink struct {
 	HomeKey   []byte
 	RelayMode string
 	RelayURL  string
-	// PlannerID is the member the owner of a computer lets plan it.
+	// PlannerID is the home that told this instance it plans its backups,
+	// empty while it plans them itself.
 	PlannerID string
 }
 
@@ -482,17 +506,16 @@ func (r *Repo) GetNodeLink() (NodeLink, error) {
 
 // SetNodeLinkHome records the home that adopts this node through the group,
 // with the node key and the way to reach it, and that home has still to
-// take it on over their link.
+// take it on over their link and to plan it.
 func (r *Repo) SetNodeLinkHome(l NodeLink) error {
-	if _, err := r.db.Exec(`UPDATE node_link SET home_id = ?, key_enc = ?, home_key = ?, relay_mode = ?, relay_url = ?, adopted_at = 0, released_at = 0 WHERE id = 1`,
+	if _, err := r.db.Exec(`UPDATE node_link SET home_id = ?, key_enc = ?, home_key = ?, relay_mode = ?, relay_url = ?, adopted_at = 0, released_at = 0, planner_id = '' WHERE id = 1`,
 		l.HomeID, l.KeyEnc, l.HomeKey, l.RelayMode, l.RelayURL); err != nil {
 		return fmt.Errorf("SetNodeLinkHome: %w", err)
 	}
 	return nil
 }
 
-// SetNodePlanner records the member the owner lets plan this computer, empty
-// for none.
+// SetNodePlanner records the home that plans this instance, empty for none.
 func (r *Repo) SetNodePlanner(memberID string) error {
 	if _, err := r.db.Exec(`UPDATE node_link SET planner_id = ? WHERE id = 1`, memberID); err != nil {
 		return fmt.Errorf("SetNodePlanner: %w", err)

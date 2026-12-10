@@ -34,7 +34,7 @@ func TestANodePairedByComposeKeepsItsRowsAndLinkThroughThePhraseMigration(t *tes
 	}
 }
 
-func TestANodeAdoptedThroughThePhraseStartsOverWithTheHomeItNames(t *testing.T) {
+func TestANodeAdoptedThroughThePhraseStartsOverWithTheHomeItNamesAndPlansItself(t *testing.T) {
 	r := migratedRepo(t)
 	if err := r.SetNodeLinkAdopted("old", 100); err != nil {
 		t.Fatal(err)
@@ -54,7 +54,7 @@ func TestANodeAdoptedThroughThePhraseStartsOverWithTheHomeItNames(t *testing.T) 
 		t.Fatal(err)
 	}
 	if l.HomeID != "home" || l.AdoptedAt != 0 || l.ReleasedAt != 0 || !bytes.Equal(l.KeyEnc, want.KeyEnc) || !bytes.Equal(l.HomeKey, want.HomeKey) ||
-		l.RelayMode != "own" || l.RelayURL != want.RelayURL || l.PlannerID != "home" {
+		l.RelayMode != "own" || l.RelayURL != want.RelayURL || l.PlannerID != "" {
 		t.Fatalf("link = %+v", l)
 	}
 }
@@ -73,5 +73,38 @@ func TestANodeRowRemembersTheMemberItWasAdoptedFrom(t *testing.T) {
 	}
 	if err := r.SetNodeMember("gone", "m3"); err == nil {
 		t.Error("a node that is not there took a member")
+	}
+}
+
+func TestANodeRowKeepsItsKindAndWhetherItPlansItself(t *testing.T) {
+	r := migratedRepo(t)
+	if err := r.AddNode(Node{ID: "n1", Name: "laptop", AppKeyEnc: []byte{1}, RelayMode: "project", MemberID: "m1", Kind: NodeComputer, OwnPlan: true}); err != nil {
+		t.Fatal(err)
+	}
+	if n, err := r.GetNode("n1"); err != nil || n.Kind != NodeComputer || !n.OwnPlan {
+		t.Fatalf("node = %+v, %v", n, err)
+	}
+	if err := r.SetNodeOwnPlan("n1", false); err != nil {
+		t.Fatal(err)
+	}
+	if n, err := r.GetNode("n1"); err != nil || n.OwnPlan {
+		t.Fatalf("node once home plans it = %+v, %v", n, err)
+	}
+	if err := r.SetNodeOwnPlan("gone", false); err == nil {
+		t.Error("a node that is not there took a plan")
+	}
+}
+
+func TestANodePairedByComposeIsPlannedByHomeAfterTheKindMigration(t *testing.T) {
+	db := OpenMem(t)
+	migrateThrough(t, db, nodeKindMigration-1)
+	if _, err := db.Exec(`INSERT INTO nodes (id, name, app_key_enc, relay_mode, relay_url, created_at, adopted_at) VALUES ('n1', 'vps', x'01', 'project', '', 1000, 1100)`); err != nil {
+		t.Fatal(err)
+	}
+	if err := Migrate(db); err != nil {
+		t.Fatal(err)
+	}
+	if n, err := New(db).GetNode("n1"); err != nil || n.OwnPlan || n.Kind != "" {
+		t.Fatalf("the node reads back as %+v (%v), want a server home plans", n, err)
 	}
 }
