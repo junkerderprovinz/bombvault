@@ -32,6 +32,8 @@ type diskState struct {
 	stats   map[string]diskSetStats
 	jobs    map[string]*diskRestoreJob
 	images  map[string]diskImageRef
+	// browsing holds the images the Restore page has open, by snapshot.
+	browsing map[string]*openImage
 	// openRepo turns a repository into what the image core writes through.
 	// Tests put a repository of their own here.
 	openRepo func(eng ResticEngine, repo string, mode restic.Mode) diskimage.Repo
@@ -54,6 +56,9 @@ const (
 )
 
 var defaultDiskKeep = [5]int{0, 0, 4, 6, 0}
+
+// diskOffsiteDomain is the section whose off-site copy carries the images.
+const diskOffsiteDomain = "files"
 
 var (
 	errNoDiskSource = errors.New("this computer cannot read whole disks")
@@ -106,6 +111,8 @@ type diskPartitionView struct {
 	Bytes     int64  `json:"bytes"`
 	BitLocker bool   `json:"bitlocker,omitempty"`
 	LVM       bool   `json:"lvm,omitempty"`
+	Mount     string `json:"mount,omitempty"`
+	UsedBytes int64  `json:"usedBytes,omitempty"`
 }
 
 func newDiskView(id diskimage.Identity, l diskimage.Layout) diskView {
@@ -115,7 +122,7 @@ func newDiskView(id diskimage.Identity, l diskimage.Layout) diskView {
 		OS: l.System[diskimage.SystemOS], Partitions: []diskPartitionView{},
 	}
 	for _, p := range l.Partitions {
-		pv := diskPartitionView{ID: fmt.Sprintf("p%d", p.Index), FS: strings.ToUpper(p.FS), Label: cmp.Or(p.Label, p.Name), Bytes: p.Size, BitLocker: p.BitLocker, LVM: p.FS == "lvm"}
+		pv := diskPartitionView{ID: fmt.Sprintf("p%d", p.Index), FS: strings.ToUpper(p.FS), Label: cmp.Or(p.Label, p.Name), Bytes: p.Size, BitLocker: p.BitLocker, LVM: p.FS == "lvm", Mount: p.Mount, UsedBytes: p.Used}
 		switch p.Role {
 		case diskimage.RoleSystem:
 			pv.Role = "linux-root"
@@ -135,6 +142,15 @@ func newDiskView(id diskimage.Identity, l diskimage.Layout) diskView {
 		v.Partitions = append(v.Partitions, pv)
 	}
 	return v
+}
+
+// imageSystemName names the system a disk holds the way its source recorded it,
+// such as "Windows 11 Pro 24H2" or the distribution's own name.
+func imageSystemName(sys map[string]string) string {
+	if p := sys[diskimage.SystemWindowsProduct]; p != "" {
+		return strings.TrimSpace(p + " " + sys[diskimage.SystemWindowsRelease])
+	}
+	return sys[diskimage.SystemLinuxDistro]
 }
 
 // ListDisks lists the disks of the computer with their partitions, where
@@ -411,7 +427,7 @@ func (s *Service) BackupDiskSet(ctx context.Context, id string) (_ diskimage.Bac
 	}
 	s.keepDiskImages(ctx, set, repo, mode)
 	if settings, err := s.store.GetSettings(); err == nil {
-		s.replicateOffsite(ctx, "files", settings, repo, diskimage.SetTag(set.ID))
+		s.replicateOffsite(ctx, diskOffsiteDomain, settings, repo, diskimage.SetTag(set.ID))
 	}
 	return res, nil
 }
@@ -456,10 +472,14 @@ func (s *Service) takeImages(ctx context.Context, set store.DiskSet, key string)
 	return res, repo, mode, nil
 }
 
+func diskKeepPolicy(set store.DiskSet) restic.RetentionPolicy {
+	return restic.RetentionPolicy{KeepLast: set.Keep[0], KeepDaily: set.Keep[1], KeepWeekly: set.Keep[2], KeepMonthly: set.Keep[3], KeepYearly: set.Keep[4]}
+}
+
 // keepDiskImages applies the set's keep rule to its images and refreshes the
 // count the page shows.
 func (s *Service) keepDiskImages(ctx context.Context, set store.DiskSet, repo string, mode restic.Mode) {
-	p := restic.RetentionPolicy{KeepLast: set.Keep[0], KeepDaily: set.Keep[1], KeepWeekly: set.Keep[2], KeepMonthly: set.Keep[3], KeepYearly: set.Keep[4]}
+	p := diskKeepPolicy(set)
 	tag := diskimage.SetTag(set.ID)
 	if p.Any() {
 		unlock := s.lockDomainFor("files", "retention")

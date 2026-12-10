@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/junkerderprovinz/bombvault/internal/diskimage"
+	"github.com/junkerderprovinz/bombvault/internal/diskimage/diskimagetest"
 )
 
 func TestCheckReadsBackASampleOfSegments(t *testing.T) {
@@ -44,9 +45,9 @@ func windowsDisk(t *testing.T, bcd bool) diskimage.ImageFile {
 	esp, vol := windowsESP(bcd), ntfsVolume(t)
 	img := make([]byte, 20<<20)
 	espFirst, volFirst := int64(2048), int64(2048+len(esp)/512)
-	writeGPT(t, img, []testPart{
-		{first: espFirst, last: volFirst - 1, typ: typeESP, name: "EFI system partition"},
-		{first: volFirst, last: volFirst + int64(len(vol))/512 - 1, typ: typeBasicData, name: "Basic data partition"},
+	diskimagetest.WriteGPT(img, []diskimagetest.Part{
+		{First: espFirst, Last: volFirst - 1, Type: diskimagetest.TypeESP, Name: "EFI system partition"},
+		{First: volFirst, Last: volFirst + int64(len(vol))/512 - 1, Type: diskimagetest.TypeBasicData, Name: "Basic data partition"},
 	})
 	copy(img[espFirst*512:], esp)
 	copy(img[volFirst*512:], vol)

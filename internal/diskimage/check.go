@@ -118,3 +118,43 @@ func checkWindowsBoot(ctx context.Context, repo Repo, snapshotID string, d Snaps
 	}
 	return true, nil
 }
+
+// DifferingBytes is how many bytes of the disk key differ between snapshots
+// a and b, counted in whole segments. Two images of a disk that changed its
+// size differ everywhere.
+func DifferingBytes(ctx context.Context, repo Repo, key, a, b string) (int64, error) {
+	read := func(snap string) (Manifest, []hash, error) {
+		var buf bytes.Buffer
+		if err := repo.Dump(ctx, snap, path.Join("/", key, ManifestName), &buf); err != nil {
+			return Manifest{}, nil, fmt.Errorf("disk %s: read its manifest: %w", key, err)
+		}
+		m, err := ParseManifest(buf.Bytes())
+		if err != nil {
+			return Manifest{}, nil, err
+		}
+		buf.Reset()
+		if err := repo.Dump(ctx, snap, path.Join("/", key, hashesName), &buf); err != nil {
+			return Manifest{}, nil, fmt.Errorf("disk %s: read segment hashes: %w", key, err)
+		}
+		hs, err := decodeHashes(buf.Bytes(), m.Segment, m.Count())
+		return m, hs, err
+	}
+	ma, ha, err := read(a)
+	if err != nil {
+		return 0, err
+	}
+	mb, hb, err := read(b)
+	if err != nil {
+		return 0, err
+	}
+	if ma.Size != mb.Size || ma.Segment != mb.Segment {
+		return ma.Size, nil
+	}
+	var n int64
+	for idx := range ma.Count() {
+		if ha[idx] != hb[idx] {
+			n += ma.SegmentLen(idx)
+		}
+	}
+	return n, nil
+}

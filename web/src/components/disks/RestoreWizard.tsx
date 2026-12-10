@@ -44,6 +44,12 @@ const ACTION_LABEL: Record<PlanStep["action"], TranslationKey> = {
 
 const POLL_MS = 1000;
 
+const UNFILLED: Record<NonNullable<RestoreJob["unfilled"]>[number]["why"], TranslationKey> = {
+  "not-here": "disks.unfilled.notHere",
+  unsafe: "disks.unfilled.unsafe",
+  failed: "disks.unfilled.failed",
+};
+
 function refusalOf(disk: Disk, source: Disk | undefined, place: WizardPlace, t: (key: TranslationKey) => string): string | undefined {
   if (disk.system) return t(place === "stick" ? "disks.refuse.stick" : "disks.refuse.running");
   if (source && !fitsOn(source, disk)) return t("disks.refuse.small").replace("{size}", humanBytes(source.bytes));
@@ -443,6 +449,11 @@ export function RestoreWizard({
               <p className="text-sm text-stone-text">{t(place === "stick" ? "disks.doneStick" : "disks.doneApp").replace("{target}", targetDisk?.model ?? "")}</p>
               {job.bitlocker && <Note tone="warn">{t("disks.doneBitlocker")}</Note>}
               {job.noTpm && <Note>{t("disks.doneNoTpm")}</Note>}
+              {job.unfilled?.map((u) => (
+                <Note key={u.name} tone="warn">
+                  {t(UNFILLED[u.why]).replace("{name}", u.name)}
+                </Note>
+              ))}
             </div>
           )}
           {job.phase !== "done" && job.phase !== "failed" && <p className="text-xs text-stone-textMuted">{t(place === "stick" ? "disks.keepStick" : "disks.keepApp")}</p>}

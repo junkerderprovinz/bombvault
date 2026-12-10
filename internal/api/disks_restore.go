@@ -1,10 +1,12 @@
 package api
 
 import (
+	"cmp"
 	"context"
 	"crypto/rand"
 	"encoding/hex"
 	"errors"
+	"fmt"
 	"log"
 	"slices"
 	"strings"
@@ -63,6 +65,7 @@ func (s *Service) ListDiskImages(ctx context.Context, setID string) ([]diskImage
 		}
 	}
 	var disks []diskView
+	var system string
 	out := make([]diskImageView, 0, len(snaps))
 	for i, sn := range snaps {
 		if i == 0 {
@@ -72,9 +75,10 @@ func (s *Service) ListDiskImages(ctx context.Context, setID string) ([]diskImage
 			}
 			for _, d := range ref.disks {
 				disks = append(disks, newDiskView(d.Manifest.Identity, d.Layout))
+				system = cmp.Or(system, imageSystemName(d.Layout.System))
 			}
 		}
-		out = append(out, diskImageView{ID: sn.ID, SetID: set.ID, At: parseSnapshotTime(sn.Time).Unix(), AddedBytes: added[sn.ID], Disks: disks})
+		out = append(out, diskImageView{ID: sn.ID, SetID: set.ID, At: parseSnapshotTime(sn.Time).Unix(), AddedBytes: added[sn.ID], Disks: disks, System: system})
 	}
 	return out, nil
 }
@@ -156,7 +160,11 @@ type diskRestorePlan struct {
 	Target     diskView       `json:"target"`
 	Steps      []diskPlanStep `json:"steps"`
 	WriteBytes int64          `json:"writeBytes"`
-	Minutes    int64          `json:"minutes"`
+	// QuickBytes is about what a quick return onto the disk the image came
+	// from writes: what differs from the newest image, and what changed
+	// since then by the measure of the newest image's own run.
+	QuickBytes int64 `json:"quickBytes,omitempty"`
+	Minutes    int64 `json:"minutes"`
 }
 
 // restoreWriteRate is the rough rate a restore writes at, for the estimate.
@@ -229,8 +237,35 @@ func (s *Service) planDiskRestore(ctx context.Context, ask diskRestoreAsk) (plan
 		}
 		v.Steps = append(v.Steps, step)
 	}
+	if plan.SameDisk {
+		v.QuickBytes = s.quickReturnBytes(ctx, ref.set, repo, ask.Image, ref.disks[i].Manifest.Key, v.WriteBytes)
+	}
 	v.Minutes = max(1, (v.WriteBytes+restoreWriteRate*60-1)/(restoreWriteRate*60))
 	return plannedRestore{ref: ref, plan: plan, target: target, view: v, repo: repo}, nil
+}
+
+// quickReturnBytes estimates what a quick return of image writes, at most
+// all, or zero when the images cannot tell.
+func (s *Service) quickReturnBytes(ctx context.Context, set store.DiskSet, repo diskimage.Repo, image, key string, all int64) int64 {
+	snaps, err := repo.Snapshots(ctx, diskimage.SetTag(set.ID))
+	snaps = slices.DeleteFunc(snaps, func(sn diskimage.Snapshot) bool { return slices.Contains(sn.Tags, diskimage.PartialTag(set.ID)) })
+	if err != nil || len(snaps) == 0 {
+		return 0
+	}
+	newest := slices.MaxFunc(snaps, func(a, b diskimage.Snapshot) int { return a.Time.Compare(b.Time) })
+	n, err := diskimage.DifferingBytes(ctx, repo, key, image, newest.ID)
+	if err != nil {
+		return 0
+	}
+	runs, err := s.store.ListRunsFiltered(store.RunFilter{TargetIDs: []string{set.ID}, Kinds: []string{diskRunKind}})
+	if err == nil {
+		for _, r := range runs {
+			if r.SnapshotID == newest.ID {
+				n += r.Bytes
+			}
+		}
+	}
+	return min(n, all)
 }
 
 // diskRestoreJob is a restore running in the background.
@@ -250,6 +285,16 @@ type diskRestoreJobView struct {
 	BitLocker    bool    `json:"bitlocker"`
 	NoTPM        bool    `json:"noTpm"`
 	Error        string  `json:"error,omitempty"`
+	// Unfilled are the partitions the restore made bigger whose file system
+	// still has its old size.
+	Unfilled []diskUnfilled `json:"unfilled,omitempty"`
+}
+
+// diskUnfilled is a grown partition whose file system kept its old size.
+// Why is "not-here", "unsafe" or "failed".
+type diskUnfilled struct {
+	Name string `json:"name"`
+	Why  string `json:"why"`
 }
 
 func (j *diskRestoreJob) snapshot() diskRestoreJobView {
@@ -268,7 +313,7 @@ func (j *diskRestoreJob) progress(pct float64) {
 	}
 }
 
-func (j *diskRestoreJob) finish(err error) {
+func (j *diskRestoreJob) finish(err error, unfilled []diskUnfilled) {
 	j.mu.Lock()
 	defer j.mu.Unlock()
 	if err != nil {
@@ -276,6 +321,30 @@ func (j *diskRestoreJob) finish(err error) {
 		return
 	}
 	j.view.Phase, j.view.Done, j.view.WrittenBytes, j.view.LeftSeconds = "done", 1, j.view.TotalBytes, 0
+	j.view.Unfilled = unfilled
+}
+
+// unfilledPartitions names the grown partitions whose file system kept its
+// old size, the way the page names the partitions of the image.
+func unfilledPartitions(grown []diskimage.GrownPartition, src diskView) []diskUnfilled {
+	var out []diskUnfilled
+	for _, g := range grown {
+		if g.Filled {
+			continue
+		}
+		name := fmt.Sprintf("Partition %d", g.Index)
+		if i := slices.IndexFunc(src.Partitions, func(p diskPartitionView) bool { return p.ID == fmt.Sprintf("p%d", g.Index) }); i >= 0 {
+			p := src.Partitions[i]
+			name = cmp.Or(strings.TrimSpace(p.Mount+" "+p.Label), name)
+		}
+		why := g.Why
+		if why != diskimage.WhyNotHere && why != diskimage.WhyUnsafe {
+			log.Printf("api: disks: grow the file system of partition %d: %s", g.Index, why) //nolint:gosec // G706: an error of a tool BombVault ran
+			why = "failed"
+		}
+		out = append(out, diskUnfilled{Name: name, Why: why})
+	}
+	return out
 }
 
 // StartDiskRestore starts a planned restore once typed matches the target
@@ -318,14 +387,14 @@ func (s *Service) StartDiskRestore(ctx context.Context, ask diskRestoreAsk, type
 
 	go func() {
 		rctx := progress.WithSink(s.StopContext(), job.progress)
-		_, err := diskimage.Restore(rctx, diskimage.RestoreOptions{Repo: pr.repo, Plan: pr.plan, Target: target, TwoWay: ask.Quick && pr.plan.SameDisk})
+		res, err := diskimage.Restore(rctx, diskimage.RestoreOptions{Repo: pr.repo, Plan: pr.plan, Target: target, TwoWay: ask.Quick && pr.plan.SameDisk})
 		if cErr := target.Close(); err == nil {
 			err = cErr
 		}
 		if err != nil {
 			log.Printf("api: disks: restore onto %s: %v", diskID(pr.target), scrubError(err)) //nolint:gosec // G706: a disk serial from the system
 		}
-		job.finish(err)
+		job.finish(err, unfilledPartitions(res.Grown, pr.view.Source))
 	}()
 	return job.snapshot(), nil
 }

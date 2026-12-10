@@ -292,11 +292,34 @@ type RestoreOptions struct {
 }
 
 // RestoreResult counts the segments written and the ones a two-way restore
-// found equal already.
+// found equal already, and says for each partition it made bigger whether
+// the file system fills it.
 type RestoreResult struct {
 	Written int64
 	Equal   int64
+	Grown   []GrownPartition
 }
+
+// GrownPartition is a partition a restore made bigger. Why says what kept
+// its file system at the old size: WhyNotHere, WhyUnsafe or the error.
+type GrownPartition struct {
+	Index  int    `json:"index"`
+	FS     string `json:"fs"`
+	Filled bool   `json:"filled"`
+	Why    string `json:"why,omitempty"`
+}
+
+// Why a grown partition's file system kept its old size.
+const (
+	// WhyNotHere means the target has no way to grow a file system.
+	WhyNotHere = "not-here"
+	// WhyUnsafe means growing it could cost data, so it was left alone.
+	WhyUnsafe = "unsafe"
+)
+
+// ErrGrowUnsafe means a file system was not grown because that could cost
+// data or is not known to work for it.
+var ErrGrowUnsafe = errors.New("growing this file system is not safe")
 
 // twoWayDumpLimit is how many differing segments a two-way restore fetches
 // one by one before it streams the whole disk and skips the equal ones.
@@ -386,7 +409,35 @@ func Restore(ctx context.Context, o RestoreOptions) (RestoreResult, error) {
 	if err := o.Target.Sync(); err != nil {
 		return res, fmt.Errorf("flush the target disk: %w", err)
 	}
+	res.Grown = growFileSystems(ctx, p, o.Target)
 	return res, nil
+}
+
+// growFileSystems lets the target make the file system of every partition
+// the plan grew fill it.
+func growFileSystems(ctx context.Context, p *Plan, t Target) []GrownPartition {
+	var out []GrownPartition
+	g, canGrow := t.(FileSystemGrower)
+	for _, pp := range p.Partitions {
+		if pp.NewSize <= pp.Size {
+			continue
+		}
+		res := GrownPartition{Index: pp.Index, FS: pp.FS, Why: WhyNotHere}
+		if canGrow {
+			part := pp.Partition
+			part.Start, part.Size = pp.NewStart, pp.NewSize
+			switch err := g.GrowFileSystem(ctx, part); {
+			case err == nil:
+				res.Filled, res.Why = true, ""
+			case errors.Is(err, ErrGrowUnsafe):
+				res.Why = WhyUnsafe
+			default:
+				res.Why = err.Error()
+			}
+		}
+		out = append(out, res)
+	}
+	return out
 }
 
 // pipeDump streams path p of a snapshot into write.

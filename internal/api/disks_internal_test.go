@@ -8,6 +8,7 @@ import (
 	"encoding/binary"
 	"io"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"slices"
@@ -293,15 +294,23 @@ func TestTheFilesOfAnImageAreListedAndCopiedOut(t *testing.T) {
 	image := f.do(http.MethodGet, "/api/disks/images?set="+id, nil)["images"].([]any)[0].(map[string]any)["id"].(string)
 
 	const file = "/Partition 1/Folder A/Folder B/Hello world text document.txt"
-	res = f.do(http.MethodGet, "/api/disks/images/"+image+"/files", nil)
-	files, _ := res["files"].([]any)
-	kinds := map[string]string{}
-	for _, x := range files {
-		e := x.(map[string]any)
-		kinds[e["path"].(string)] = e["type"].(string)
+	list := func(query string) map[string]string {
+		res := f.do(http.MethodGet, "/api/disks/images/"+image+"/files"+query, nil)
+		kinds := map[string]string{}
+		for _, x := range res["files"].([]any) {
+			e := x.(map[string]any)
+			kinds[e["path"].(string)] = e["type"].(string)
+		}
+		return kinds
 	}
-	if kinds[file] != "file" || kinds["/Partition 1/Folder A"] != "dir" || kinds["/Partition 1"] != "dir" {
-		t.Fatalf("files = %v", res)
+	if got := list(""); len(got) != 1 || got["/Partition 1"] != "dir" {
+		t.Fatalf("the image lists %v, want its one volume", got)
+	}
+	if got := list("?path=" + url.QueryEscape("/Partition 1/Folder A")); len(got) != 1 || got["/Partition 1/Folder A/Folder B"] != "dir" {
+		t.Fatalf("Folder A lists %v", got)
+	}
+	if got := list("?path=" + url.QueryEscape("/Partition 1/Folder A/Folder B")); got[file] != "file" {
+		t.Fatalf("Folder B lists %v", got)
 	}
 
 	res = f.do(http.MethodPost, "/api/disks/images/"+image+"/extract", map[string]any{"paths": []string{"/Partition 1/Folder A"}, "target": "restored"})
@@ -316,5 +325,185 @@ func TestTheFilesOfAnImageAreListedAndCopiedOut(t *testing.T) {
 	res = f.do(http.MethodPost, "/api/disks/images/"+image+"/extract", map[string]any{"paths": []string{file}, "target": "../outside"})
 	if res["ok"] == true {
 		t.Errorf("extract above the root = %v", res)
+	}
+}
+
+func TestABigFolderOfAnImageIsListedInPages(t *testing.T) {
+	f := newDiskFixture(t)
+	f.svc.SetDiskSource(writableImages{diskimage.ImageSource{Images: []diskimage.ImageFile{
+		{Path: ntfsDiskImage(t), Identity: diskimage.Identity{Serial: "NTFS1", Model: "Disk N"}},
+	}}})
+	res := f.do(http.MethodPost, "/api/disks/sets", map[string]any{"name": "data", "disks": []string{"NTFS1"}})
+	id := res["set"].(map[string]any)["id"].(string)
+	if _, err := f.svc.BackupDiskSet(context.Background(), id); err != nil {
+		t.Fatal(err)
+	}
+	image := f.do(http.MethodGet, "/api/disks/images?set="+id, nil)["images"].([]any)[0].(map[string]any)["id"].(string)
+	defer func(n int) { imageListCap = n }(imageListCap)
+	imageListCap = 2
+
+	var seen []string
+	query := "?path=" + url.QueryEscape("/Partition 1")
+	for range 3 {
+		res := f.do(http.MethodGet, "/api/disks/images/"+image+"/files"+query, nil)
+		files := res["files"].([]any)
+		if len(files) > imageListCap {
+			t.Fatalf("one page holds %d entries, more than the cap", len(files))
+		}
+		for _, x := range files {
+			seen = append(seen, x.(map[string]any)["path"].(string))
+		}
+		next, _ := res["next"].(string)
+		if next == "" {
+			break
+		}
+		query = "?path=" + url.QueryEscape("/Partition 1") + "&after=" + url.QueryEscape(next)
+	}
+	want := []string{"/Partition 1/Folder A", "/Partition 1/ones.bin", "/Partition 1/System Volume Information"}
+	if !slices.Equal(seen, want) {
+		t.Fatalf("the pages list %v, want %v", seen, want)
+	}
+}
+
+// windowsImages is an image source whose disks carry what the Windows source
+// records: the release of the system and the drive letter of its volume.
+type windowsImages struct{ writableImages }
+
+func (s windowsImages) Open(ctx context.Context, ids []diskimage.Identity) ([]diskimage.Disk, error) {
+	ds, err := s.writableImages.Open(ctx, ids)
+	for i := range ds {
+		ds[i] = windowsDisk{ds[i]}
+	}
+	return ds, err
+}
+
+type windowsDisk struct{ diskimage.Disk }
+
+func (d windowsDisk) Layout() diskimage.Layout {
+	l := d.Disk.Layout()
+	l.System = map[string]string{"os": "windows", "windows.product": "Windows 11 Pro", "windows.release": "24H2"}
+	l.Partitions = slices.Clone(l.Partitions)
+	l.Partitions[0].Mount = "C:"
+	return l
+}
+
+func TestAnImageNamesItsSystemAndTheMountAndUseOfEachPartition(t *testing.T) {
+	f := newDiskFixture(t)
+	f.svc.SetDiskSource(windowsImages{writableImages{diskimage.ImageSource{Images: []diskimage.ImageFile{
+		{Path: ntfsDiskImage(t), Identity: diskimage.Identity{Serial: "NTFS1", Model: "Disk N"}, Used: []diskimage.Range{{Off: 1 << 20, Len: 64 << 10}}},
+	}}}})
+	res := f.do(http.MethodPost, "/api/disks/sets", map[string]any{"name": "laptop", "disks": []string{"NTFS1"}})
+	id := res["set"].(map[string]any)["id"].(string)
+	if _, err := f.svc.BackupDiskSet(context.Background(), id); err != nil {
+		t.Fatal(err)
+	}
+	image := f.do(http.MethodGet, "/api/disks/images?set="+id, nil)["images"].([]any)[0].(map[string]any)
+	if image["system"] != "Windows 11 Pro 24H2" {
+		t.Errorf("system = %v", image["system"])
+	}
+	part := image["disks"].([]any)[0].(map[string]any)["partitions"].([]any)[0].(map[string]any)
+	if part["mount"] != "C:" || part["usedBytes"] != float64(64<<10) {
+		t.Errorf("partition = %v, want C: with 64 KiB in use", part)
+	}
+}
+
+func TestTheSystemOfAnImageIsNamedTheWayItsSourceRecordsIt(t *testing.T) {
+	for _, c := range []struct {
+		sys  map[string]string
+		want string
+	}{
+		{map[string]string{"windows.product": "Windows 11 Pro", "windows.release": "24H2"}, "Windows 11 Pro 24H2"},
+		{map[string]string{"windows.product": "Windows 10 Home"}, "Windows 10 Home"},
+		{map[string]string{"linux.distro": "Fedora Linux 43 (Workstation Edition)"}, "Fedora Linux 43 (Workstation Edition)"},
+		{map[string]string{"os": "linux"}, ""},
+	} {
+		if got := imageSystemName(c.sys); got != c.want {
+			t.Errorf("imageSystemName(%v) = %q, want %q", c.sys, got, c.want)
+		}
+	}
+}
+
+func TestAQuickReturnPlansOnlyWhatChangedSinceTheImage(t *testing.T) {
+	f := newDiskFixture(t)
+	dir := t.TempDir()
+	img := make([]byte, 24<<20)
+	for i := range img {
+		img[i] = byte(i / 4096)
+	}
+	src, other := filepath.Join(dir, "q.img"), filepath.Join(dir, "r.img")
+	for _, p := range []string{src, other} {
+		if err := os.WriteFile(p, img, 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	f.svc.SetDiskSource(writableImages{diskimage.ImageSource{Images: []diskimage.ImageFile{
+		{Path: src, Identity: diskimage.Identity{Serial: "Q1", Model: "Disk Q"}},
+		{Path: other, Identity: diskimage.Identity{Serial: "R1", Model: "Disk R"}},
+	}}})
+	res := f.do(http.MethodPost, "/api/disks/sets", map[string]any{"name": "laptop", "disks": []string{"Q1"}})
+	id := res["set"].(map[string]any)["id"].(string)
+	if _, err := f.svc.BackupDiskSet(context.Background(), id); err != nil {
+		t.Fatal(err)
+	}
+	img[20<<20] ^= 0xFF
+	if err := os.WriteFile(src, img, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := f.svc.BackupDiskSet(context.Background(), id); err != nil {
+		t.Fatal(err)
+	}
+	images := f.do(http.MethodGet, "/api/disks/images?set="+id, nil)["images"].([]any)
+	older := images[len(images)-1].(map[string]any)["id"].(string)
+
+	plan := f.do(http.MethodPost, "/api/disks/restore/plan", map[string]any{"image": older, "source": "Q1", "target": "Q1"})["plan"].(map[string]any)
+	quick, _ := plan["quickBytes"].(float64)
+	if quick <= 0 || quick >= plan["writeBytes"].(float64) {
+		t.Errorf("a quick return onto the same disk plans %v of %v bytes", plan["quickBytes"], plan["writeBytes"])
+	}
+	plan = f.do(http.MethodPost, "/api/disks/restore/plan", map[string]any{"image": older, "source": "Q1", "target": "R1"})["plan"].(map[string]any)
+	if _, ok := plan["quickBytes"]; ok {
+		t.Errorf("a restore onto another disk plans a quick return: %v", plan)
+	}
+}
+
+func TestARestoreSaysWhichGrownPartitionKeptTheOldSizeOfItsFileSystem(t *testing.T) {
+	f := newDiskFixture(t)
+	dir := t.TempDir()
+	img := make([]byte, 4<<20)
+	diskimagetest.WriteGPT(img, []diskimagetest.Part{{First: 2048, Last: int64(len(img))/512 - 35, Type: diskimagetest.TypeBasicData, Name: "Daten"}})
+	src, dst := filepath.Join(dir, "g1.img"), filepath.Join(dir, "g2.img")
+	if err := os.WriteFile(src, img, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(dst, make([]byte, 8<<20), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	f.svc.SetDiskSource(writableImages{diskimage.ImageSource{Images: []diskimage.ImageFile{
+		{Path: src, Identity: diskimage.Identity{Serial: "G1", Model: "Disk G"}},
+		{Path: dst, Identity: diskimage.Identity{Serial: "G2", Model: "Disk H"}},
+	}}})
+	res := f.do(http.MethodPost, "/api/disks/sets", map[string]any{"name": "data", "disks": []string{"G1"}})
+	id := res["set"].(map[string]any)["id"].(string)
+	if _, err := f.svc.BackupDiskSet(context.Background(), id); err != nil {
+		t.Fatal(err)
+	}
+	image := f.do(http.MethodGet, "/api/disks/images?set="+id, nil)["images"].([]any)[0].(map[string]any)["id"].(string)
+
+	res = f.do(http.MethodPost, "/api/disks/restore", map[string]any{"image": image, "source": "G1", "target": "G2", "grow": true, "typed": "Disk H"})
+	job, _ := res["job"].(map[string]any)
+	if job == nil {
+		t.Fatalf("restore = %v", res)
+	}
+	deadline := time.Now().Add(10 * time.Second)
+	for job["phase"] == "write" && time.Now().Before(deadline) {
+		time.Sleep(20 * time.Millisecond)
+		job = f.do(http.MethodGet, "/api/disks/restore/"+job["id"].(string), nil)["job"].(map[string]any)
+	}
+	unfilled, _ := job["unfilled"].([]any)
+	if job["phase"] != "done" || len(unfilled) != 1 {
+		t.Fatalf("job = %v, want one partition whose file system kept its size", job)
+	}
+	if u := unfilled[0].(map[string]any); u["name"] != "Daten" || u["why"] != diskimage.WhyNotHere {
+		t.Errorf("unfilled = %v", u)
 	}
 }
