@@ -303,7 +303,7 @@ func (d *winDisk) attach(sess *session, dir string) error {
 				return err
 			}
 			sess.files = append(sess.files, f)
-			if err := copyStable(d.live, p.Start, p.Size, f); err != nil {
+			if err := copyPartition(d.live, p, f); err != nil {
 				return fmt.Errorf("copy partition %d of %s: %w", p.Index, describe(d.layout.Identity), err)
 			}
 			p.src = f
@@ -312,6 +312,19 @@ func (d *winDisk) attach(sess *session, dir string) error {
 		}
 	}
 	return nil
+}
+
+// copyPartition copies a partition outside the shadow set. Nothing else can
+// write to a locked volume, so one pass does; a volume in use is copied until
+// it holds still.
+func copyPartition(live io.ReaderAt, p *part, dst io.WriterAt) error {
+	if p.vol != nil {
+		if unlock, err := lockVolume(p.vol.device()); err == nil {
+			defer unlock()
+			return copyRange(live, p.Start, p.Size, dst)
+		}
+	}
+	return copyStable(live, p.Start, p.Size, dst)
 }
 
 func (d *winDisk) Layout() Layout { return d.layout }

@@ -151,3 +151,21 @@ func (r *sectorReader) ReadAt(p []byte, off int64) (int, error) {
 }
 
 func (r *sectorReader) Close() error { return r.f.Close() }
+
+// lockVolume keeps every other writer off the volume at path until the
+// function it returns runs.
+func lockVolume(path string) (func(), error) {
+	h, err := openDevice(path, windows.GENERIC_READ|windows.GENERIC_WRITE, 0)
+	if err != nil {
+		return nil, err
+	}
+	var k uint32
+	if err := windows.DeviceIoControl(h, fsctlLockVolume, nil, 0, nil, 0, &k, nil); err != nil {
+		_ = windows.CloseHandle(h)
+		return nil, err
+	}
+	return func() {
+		_ = windows.DeviceIoControl(h, fsctlUnlockVolume, nil, 0, nil, 0, &k, nil)
+		_ = windows.CloseHandle(h)
+	}, nil
+}
