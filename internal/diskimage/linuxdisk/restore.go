@@ -194,13 +194,18 @@ func (r *restorer) path(name string) string {
 func (r *restorer) table(d Device) error {
 	dump, ok := r.o.Records["sfdisk/"+d.Name+".dump"]
 	if !ok {
-		return fmt.Errorf("the image of %s holds no partition table record", d.Name)
+		return fmt.Errorf("the image of %s has no saved partition table", d.Name)
 	}
 	target := r.o.Targets[d.Name]
 	larger := r.o.Sizes[d.Name] > d.Size
 	names := map[string]string{}
+	var nodes []string
 	for _, c := range r.s.Children(d.Name) {
-		if c.Kind == KindPart && c.Path != "" {
+		if c.Kind != KindPart {
+			continue
+		}
+		nodes = append(nodes, PartPath(target, c.PartN))
+		if c.Path != "" {
 			names[c.Path] = PartPath(target, c.PartN)
 		}
 	}
@@ -223,8 +228,12 @@ func (r *restorer) table(d Device) error {
 	}
 	st := r.run(StepRun, "Write the partition table of "+target, []string{"sfdisk", "--no-reread", "--no-tell-kernel", "--wipe", "never", "--wipe-partitions", "never", target})
 	st.Stdin = out.Bytes()
-	r.run(StepRun, "Read the new partitions of "+target, []string{"blockdev", "--rereadpt", target})
-	r.run(StepRun, "Wait for the partitions to appear", []string{"udevadm", "settle"}).Optional = true
+	// partx adds each partition on its own, which works while udev still
+	// holds the disk open from the write. A whole rescan would be refused.
+	r.run(StepRun, "Read the new partitions of "+target, []string{"partx", "--update", target})
+	if len(nodes) > 0 {
+		r.run(StepRun, "Wait for the partitions to appear", append([]string{"udevadm", "wait", "--settle", "--timeout=60"}, nodes...))
+	}
 	return nil
 }
 
@@ -313,7 +322,7 @@ func (r *restorer) luks(d Device) error {
 		key, ok = r.o.Keys["*"]
 	}
 	if !ok {
-		return fmt.Errorf("the passphrase of the encrypted volume %s is needed", c.UUID)
+		return fmt.Errorf("the passphrase of the encrypted volume %s is missing", c.UUID)
 	}
 	dev := r.path(d.Name)
 	rec := "luks/" + c.UUID + ".img"
@@ -435,9 +444,13 @@ func (r *restorer) mountAndRestore() {
 		return strings.Count(strings.Trim(t, "/"), "/") + min(len(strings.Trim(t, "/")), 1)
 	}
 	slices.SortStableFunc(idx, func(a, b int) int { return depth(r.p.Files[a].Target) - depth(r.p.Files[b].Target) })
+	var tops []string
 	for _, i := range idx {
 		f := r.p.Files[i]
 		at := path.Join(r.o.Mount, f.Target)
+		if !slices.ContainsFunc(tops, func(top string) bool { return at == top || strings.HasPrefix(at, top+"/") }) {
+			tops = append(tops, at)
+		}
 		r.run(StepRun, "Make the mount point "+at, []string{"mkdir", "-p", at})
 		cmd := []string{"mount"}
 		if f.FSType == "btrfs" && f.Root != "" && f.Root != "/" {
@@ -447,7 +460,11 @@ func (r *restorer) mountAndRestore() {
 		st := r.run(StepFiles, "Restore the files of "+f.Target, nil)
 		st.Set, st.Target = i, at
 	}
-	r.cleanup = append([]Step{{Kind: StepRun, Do: "Unmount the restored system", Cmd: []string{"umount", "--recursive", r.o.Mount}}}, r.cleanup...)
+	var unmount []Step
+	for _, top := range tops {
+		unmount = append(unmount, Step{Kind: StepRun, Do: "Unmount " + top, Cmd: []string{"umount", "--recursive", top}})
+	}
+	r.cleanup = append(unmount, r.cleanup...)
 }
 
 // systemRoot is where the restored system's root lies: the file set

@@ -102,7 +102,7 @@ func TestRestoreMountsParentsBeforeChildren(t *testing.T) {
 	root := indexOf(t, lines, "mount /dev/mapper/labroot /mnt/restore/mnt/r")
 	rootFiles := indexOf(t, lines, "files /mnt/restore/mnt/r")
 	varMount := indexOf(t, lines, "mount /dev/mapper/labvar /mnt/restore/mnt/r/var")
-	if !(root < rootFiles && rootFiles < varMount) {
+	if root > rootFiles || rootFiles > varMount {
 		t.Fatalf("order:\n%s", strings.Join(lines, "\n"))
 	}
 }
@@ -196,7 +196,7 @@ func TestRestoreLeavesRandomKeySwapToTheBoot(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, l := range cmdLines(rp.Steps) {
-		if strings.Contains(l, "sdb2") {
+		if strings.Contains(l, "sdb2") && !strings.HasPrefix(l, "udevadm wait") {
 			t.Fatalf("random-key swap touched: %s", l)
 		}
 	}
@@ -207,5 +207,29 @@ func TestRestoreNeedsATargetForEveryDisk(t *testing.T) {
 	sel, _ := s.Select([]string{"loop0", "loop1"})
 	if _, err := PlanRestore(sel, PlanSet(sel), RestoreOptions{Targets: map[string]string{"loop0": "/dev/vdb"}, Mount: "/m"}); err == nil {
 		t.Fatal("a disk without a target passed")
+	}
+}
+
+func TestRestoreWaitsForEveryNewPartitionBeforeUsingIt(t *testing.T) {
+	_, lines := restore577(t, RestoreOptions{Mount: "/mnt/restore", Keys: map[string][]byte{"*": []byte("pw")}})
+	table := indexOf(t, lines, "sfdisk --no-reread --no-tell-kernel --wipe never --wipe-partitions never /dev/vdb")
+	update := indexOf(t, lines, "partx --update /dev/vdb")
+	wait := indexOf(t, lines, "udevadm wait --settle --timeout=60 /dev/vdb1 /dev/vdb2 /dev/vdb3")
+	pv := indexOf(t, lines, "pvcreate")
+	if table > update || update > wait || wait > pv {
+		t.Fatalf("partition table %d, update %d, wait %d, first use %d", table, update, wait, pv)
+	}
+}
+
+func TestRestoreUnmountsWhatItMountedEvenWhenItFails(t *testing.T) {
+	rp, _ := restore577(t, RestoreOptions{Mount: "/mnt/restore", Keys: map[string][]byte{"*": []byte("pw")}})
+	clean := cmdLines(rp.Cleanup)
+	if clean[0] != "umount --recursive /mnt/restore/mnt/r" {
+		t.Fatalf("cleanup starts with %q:\n%s", clean[0], strings.Join(clean, "\n"))
+	}
+	for _, l := range clean[1:] {
+		if strings.HasPrefix(l, "umount") {
+			t.Errorf("a mount below the root is unmounted on its own: %s", l)
+		}
 	}
 }
