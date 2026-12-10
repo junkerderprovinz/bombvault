@@ -366,6 +366,10 @@ GIVE_CLOSE = "<!-- /give-buttons -->"
 APP_OPEN = "<!-- app-buttons: written by scripts/gen_download_buttons.py -->"
 APP_CLOSE = "<!-- /app-buttons -->"
 APP_ROW = 2
+# The desktop row again, in the README's section on the desktop app.
+DESK_OPEN = "<!-- desktop-buttons: written by scripts/gen_download_buttons.py -->"
+DESK_CLOSE = "<!-- /desktop-buttons -->"
+DESK_ROW = 1
 DOCS_OPEN = "<!-- docs-button: written by scripts/gen_download_buttons.py -->"
 DOCS_CLOSE = "<!-- /docs-button -->"
 # The heading every README's table of contents starts with. The intro and its
@@ -680,13 +684,14 @@ def row(rows, nl, url):
     return nl.join(lines) + nl
 
 
-def write_readme(text, downloads, groups, apps, docs, donations, url):
+def write_readme(text, downloads, groups, apps, desks, docs, donations, url):
     """Replace every marked block, each taking the line ending of its own marker.
 
     Both width and height are set, because the image's own proportions are the
     whole sprite's, not the button's.
     """
     blocks_out = ((ROW_OPEN, ROW_CLOSE, downloads, groups), (APP_OPEN, APP_CLOSE, apps, [APP_ROW] * len(apps)),
+                  (DESK_OPEN, DESK_CLOSE, desks, [DESK_ROW] * len(desks)),
                   (DOCS_OPEN, DOCS_CLOSE, docs, [0] * len(docs)), (GIVE_OPEN, GIVE_CLOSE, donations, [0]))
     for opener, closer, table, group in blocks_out:
         for start, end in reversed(blocks(text, opener, closer)):
@@ -806,15 +811,16 @@ def main():
         io.open(GROUPS, "w", encoding="utf-8", newline="\n").write(
             json.dumps([{"id": t.id, "word": t.word, "icon": t.icon} for t in titles], indent=2) + "\n")
         print("wrote", os.path.normpath(GROUPS), len(titles), "titles")
-    # The app's own section has its heading, so its rows come without the title.
+    # The apps' own sections have their headings, so their rows come without the title.
     apps = [out for items, out in zip(table, table_out) if items[0][0].group == APP_ROW and not items[0][0].title]
+    desks = [out for items, out in zip(table, table_out) if items[0][0].group == DESK_ROW and not items[0][0].title]
     donations = [[[(href, alt, xs[len(parts) + i], gives[i][1], gives[i][2], GIVE_RENDER_PX)]
                   for i, (_s, href, alt) in enumerate(GIVE)]]
     # Browsers and GitHub keep the sprite for a while, and an old sprite cut at
     # new offsets shows the wrong buttons, so its address changes with it.
     url = "%s?v=%s" % (SPRITE_URL, hashlib.sha256(whole.encode("utf-8")).hexdigest()[:12])
     groups = [items[0][0].group for items in table]
-    write_readme(readme, table_out, groups, apps, docs_out, donations, url)
+    write_readme(readme, table_out, groups, apps, desks, docs_out, donations, url)
 
 
 if __name__ == "__main__":

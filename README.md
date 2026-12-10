@@ -36,7 +36,7 @@ saying ransomware is welcome to knock.
 
 <!-- docs-button: written by scripts/gen_download_buttons.py -->
 <p align="center">
-  <a href="https://junkerderprovinz.github.io/bombvault/"><img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/download-buttons/buttons.svg?v=df896b45c23d#svgView(viewBox(-23.082,-20.153,1056.444,285.606))" alt="Read the documentation" width="200.773" height="54.278"></a>
+  <a href="https://junkerderprovinz.github.io/bombvault/"><img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/download-buttons/buttons.svg?v=ee62477158e5#svgView(viewBox(-23.082,-20.153,1056.444,285.606))" alt="Read the documentation" width="200.773" height="54.278"></a>
 </p>
 <!-- /docs-button -->
 
@@ -62,34 +62,43 @@ saying ransomware is welcome to knock.
   <picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/sections/group-server-dark.svg"><img src=".github/assets/sections/group-server.svg" alt="Server" width="100%"></picture>
 </p>
 <p align="center">
-  <a href="https://ca.unraid.net/apps/bombvault-06cz2zq1itlcy2"><img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/download-buttons/buttons.svg?v=df896b45c23d#svgView(viewBox(1059.918,-20.153,888.064,285.606))" alt="Install from Unraid&#x27;s Community Applications" width="168.773" height="54.278"></a>
-  <a href="https://mos-official.net/apps.html?search=BombVault"><img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/download-buttons/buttons.svg?v=df896b45c23d#svgView(viewBox(1973.918,-20.153,888.064,285.606))" alt="Install from the MOS Hub" width="168.773" height="54.278"></a>
-  <a href="https://github.com/junkerderprovinz/zimaos-apps#bombvault"><img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/download-buttons/buttons.svg?v=df896b45c23d#svgView(viewBox(2887.918,-20.153,888.064,285.606))" alt="Install from the ZimaOS and CasaOS store" width="168.773" height="54.278"></a>
-  <a href="https://apps.truenas.com/catalog/bombvault_community/"><img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/download-buttons/buttons.svg?v=df896b45c23d#svgView(viewBox(3801.918,-20.153,888.064,285.606))" alt="Install from the TrueNAS app catalog" width="168.773" height="54.278"></a>
+  <a href="https://ca.unraid.net/apps/bombvault-06cz2zq1itlcy2"><img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/download-buttons/buttons.svg?v=ee62477158e5#svgView(viewBox(1059.918,-20.153,888.064,285.606))" alt="Install from Unraid&#x27;s Community Applications" width="168.773" height="54.278"></a>
+  <a href="https://mos-official.net/apps.html?search=BombVault"><img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/download-buttons/buttons.svg?v=ee62477158e5#svgView(viewBox(1973.918,-20.153,888.064,285.606))" alt="Install from the MOS Hub" width="168.773" height="54.278"></a>
+  <a href="https://github.com/junkerderprovinz/zimaos-apps#bombvault"><img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/download-buttons/buttons.svg?v=ee62477158e5#svgView(viewBox(2887.918,-20.153,888.064,285.606))" alt="Install from the ZimaOS and CasaOS store" width="168.773" height="54.278"></a>
+  <a href="https://apps.truenas.com/catalog/bombvault_community/"><img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/download-buttons/buttons.svg?v=ee62477158e5#svgView(viewBox(3801.918,-20.153,888.064,285.606))" alt="Install from the TrueNAS app catalog" width="168.773" height="54.278"></a>
   <br>
-  <a href="#proxmox-ve"><img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/download-buttons/buttons.svg?v=df896b45c23d#svgView(viewBox(4715.918,-20.153,888.064,285.606))" alt="Run it on Proxmox VE" width="168.773" height="54.278"></a>
-  <a href="#synology"><img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/download-buttons/buttons.svg?v=df896b45c23d#svgView(viewBox(5629.918,-20.153,888.064,285.606))" alt="Run it on a Synology NAS" width="168.773" height="54.278"></a>
-  <a href="#qnap"><img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/download-buttons/buttons.svg?v=df896b45c23d#svgView(viewBox(6543.918,-20.153,888.064,285.606))" alt="Run it on a QNAP NAS" width="168.773" height="54.278"></a>
-  <a href="#ugreen"><img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/download-buttons/buttons.svg?v=df896b45c23d#svgView(viewBox(7457.918,-20.153,888.064,285.606))" alt="Run it on a UGREEN NAS" width="168.773" height="54.278"></a>
+  <a href="#proxmox-ve"><img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/download-buttons/buttons.svg?v=ee62477158e5#svgView(viewBox(4715.918,-20.153,888.064,285.606))" alt="Run it on Proxmox VE" width="168.773" height="54.278"></a>
+  <a href="#synology"><img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/download-buttons/buttons.svg?v=ee62477158e5#svgView(viewBox(5629.918,-20.153,888.064,285.606))" alt="Run it on a Synology NAS" width="168.773" height="54.278"></a>
+  <a href="#qnap"><img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/download-buttons/buttons.svg?v=ee62477158e5#svgView(viewBox(6543.918,-20.153,888.064,285.606))" alt="Run it on a QNAP NAS" width="168.773" height="54.278"></a>
+  <a href="#ugreen"><img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/download-buttons/buttons.svg?v=ee62477158e5#svgView(viewBox(7457.918,-20.153,888.064,285.606))" alt="Run it on a UGREEN NAS" width="168.773" height="54.278"></a>
   <br>
-  <a href="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/deploy/docker-compose.generic.yml"><img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/download-buttons/buttons.svg?v=df896b45c23d#svgView(viewBox(8371.918,-20.153,888.064,285.606))" alt="Download the docker-compose file" width="168.773" height="54.278"></a>
+  <a href="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/deploy/docker-compose.generic.yml"><img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/download-buttons/buttons.svg?v=ee62477158e5#svgView(viewBox(8371.918,-20.153,888.064,285.606))" alt="Download the docker-compose file" width="168.773" height="54.278"></a>
+</p>
+<br>
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/sections/group-desktop-dark.svg"><img src=".github/assets/sections/group-desktop.svg" alt="Desktop" width="100%"></picture>
+</p>
+<p align="center">
+  <a href="https://github.com/junkerderprovinz/bombvault/releases/latest/download/bombvault-windows-installer.exe"><img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/download-buttons/buttons.svg?v=ee62477158e5#svgView(viewBox(9285.918,-20.153,888.064,285.606))" alt="Download for Windows" width="168.773" height="54.278"></a>
+  <a href="https://github.com/junkerderprovinz/bombvault/releases/latest/download/bombvault-windows-portable.exe"><img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/download-buttons/buttons.svg?v=ee62477158e5#svgView(viewBox(10199.918,-20.153,888.064,285.606))" alt="Download the portable Windows app" width="168.773" height="54.278"></a>
+  <a href="https://github.com/junkerderprovinz/bombvault/releases/latest/download/bombvault-linux-x86_64.AppImage"><img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/download-buttons/buttons.svg?v=ee62477158e5#svgView(viewBox(11113.918,-20.153,888.064,285.606))" alt="Download the AppImage" width="168.773" height="54.278"></a>
 </p>
 <br>
 <p align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/sections/group-android-dark.svg"><img src=".github/assets/sections/group-android.svg" alt="Android" width="100%"></picture>
 </p>
 <p align="center">
-  <a href="https://play.google.com/store/apps/details?id=bombvault.halleluja.design"><img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/download-buttons/buttons.svg?v=df896b45c23d#svgView(viewBox(9285.918,-20.153,888.064,285.606))" alt="Get it on Google Play" width="168.773" height="54.278"></a>
-  <a href="https://f-droid.org/packages/bombvault.halleluja.design/"><img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/download-buttons/buttons.svg?v=df896b45c23d#svgView(viewBox(10199.918,-20.153,888.064,285.606))" alt="Get it on F-Droid" width="168.773" height="54.278"></a>
-  <a href="https://github.com/junkerderprovinz/bombvault/releases/latest/download/bombvault-android.apk"><img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/download-buttons/buttons.svg?v=df896b45c23d#svgView(viewBox(11113.918,-20.153,888.064,285.606))" alt="Download the Android app" width="168.773" height="54.278"></a>
+  <a href="https://play.google.com/store/apps/details?id=bombvault.halleluja.design"><img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/download-buttons/buttons.svg?v=ee62477158e5#svgView(viewBox(12027.918,-20.153,888.064,285.606))" alt="Get it on Google Play" width="168.773" height="54.278"></a>
+  <a href="https://f-droid.org/packages/bombvault.halleluja.design/"><img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/download-buttons/buttons.svg?v=ee62477158e5#svgView(viewBox(12941.918,-20.153,888.064,285.606))" alt="Get it on F-Droid" width="168.773" height="54.278"></a>
+  <a href="https://github.com/junkerderprovinz/bombvault/releases/latest/download/bombvault-android.apk"><img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/download-buttons/buttons.svg?v=ee62477158e5#svgView(viewBox(13855.918,-20.153,888.064,285.606))" alt="Download the Android app" width="168.773" height="54.278"></a>
 </p>
 <br>
 <p align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/sections/group-works-with-dark.svg"><img src=".github/assets/sections/group-works-with.svg" alt="Works with" width="100%"></picture>
 </p>
 <p align="center">
-  <a href="https://github.com/junkerderprovinz/parleyport"><img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/download-buttons/buttons.svg?v=df896b45c23d#svgView(viewBox(12027.918,-20.153,888.064,285.606))" alt="Get ParleyPort, the relay for apps that pair their instances" width="168.773" height="54.278"></a>
-  <a href="https://github.com/junkerderprovinz/tollroll"><img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/download-buttons/buttons.svg?v=df896b45c23d#svgView(viewBox(12941.918,-20.153,888.064,285.606))" alt="Get TollRoll, the tile for the Unraid dashboard" width="168.773" height="54.278"></a>
+  <a href="https://github.com/junkerderprovinz/parleyport"><img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/download-buttons/buttons.svg?v=ee62477158e5#svgView(viewBox(14769.918,-20.153,888.064,285.606))" alt="Get ParleyPort, the relay for apps that pair their instances" width="168.773" height="54.278"></a>
+  <a href="https://github.com/junkerderprovinz/tollroll"><img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/download-buttons/buttons.svg?v=ee62477158e5#svgView(viewBox(15683.918,-20.153,888.064,285.606))" alt="Get TollRoll, the tile for the Unraid dashboard" width="168.773" height="54.278"></a>
 </p>
 <!-- /download-buttons -->
 
@@ -109,9 +118,9 @@ If it has earned a place on your server or computer, toss a coin to your knight:
 
 <!-- give-buttons: written by scripts/gen_download_buttons.py -->
 <p align="center">
-  <a href="https://buymeacoffee.com/junkerderprovinz"><img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/download-buttons/buttons.svg?v=df896b45c23d#svgView(viewBox(13855.918,-20.153,888.064,285.606))" alt="Buy me a coffee" width="168.773" height="54.278"></a>
-  <a href="https://www.paypal.com/donate/?hosted_button_id=76FVV52TKXTUS"><img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/download-buttons/buttons.svg?v=df896b45c23d#svgView(viewBox(14769.918,-20.153,888.064,285.606))" alt="PayPal" width="168.773" height="54.278"></a>
-  <a href="https://junkerderprovinz.github.io/junkerderprovinz/"><img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/download-buttons/buttons.svg?v=df896b45c23d#svgView(viewBox(15683.918,-20.153,888.064,285.606))" alt="Donate with crypto" width="168.773" height="54.278"></a>
+  <a href="https://buymeacoffee.com/junkerderprovinz"><img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/download-buttons/buttons.svg?v=ee62477158e5#svgView(viewBox(16597.918,-20.153,888.064,285.606))" alt="Buy me a coffee" width="168.773" height="54.278"></a>
+  <a href="https://www.paypal.com/donate/?hosted_button_id=76FVV52TKXTUS"><img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/download-buttons/buttons.svg?v=ee62477158e5#svgView(viewBox(17511.918,-20.153,888.064,285.606))" alt="PayPal" width="168.773" height="54.278"></a>
+  <a href="https://junkerderprovinz.github.io/junkerderprovinz/"><img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/download-buttons/buttons.svg?v=ee62477158e5#svgView(viewBox(18425.918,-20.153,888.064,285.606))" alt="Donate with crypto" width="168.773" height="54.278"></a>
 </p>
 <!-- /give-buttons -->
 
@@ -267,9 +276,9 @@ BombVault needs `/var/run/docker.sock`, which the file mounts.
 
 <!-- app-buttons: written by scripts/gen_download_buttons.py -->
 <p align="center">
-  <a href="https://play.google.com/store/apps/details?id=bombvault.halleluja.design"><img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/download-buttons/buttons.svg?v=df896b45c23d#svgView(viewBox(9285.918,-20.153,888.064,285.606))" alt="Get it on Google Play" width="168.773" height="54.278"></a>
-  <a href="https://f-droid.org/packages/bombvault.halleluja.design/"><img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/download-buttons/buttons.svg?v=df896b45c23d#svgView(viewBox(10199.918,-20.153,888.064,285.606))" alt="Get it on F-Droid" width="168.773" height="54.278"></a>
-  <a href="https://github.com/junkerderprovinz/bombvault/releases/latest/download/bombvault-android.apk"><img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/download-buttons/buttons.svg?v=df896b45c23d#svgView(viewBox(11113.918,-20.153,888.064,285.606))" alt="Download the Android app" width="168.773" height="54.278"></a>
+  <a href="https://play.google.com/store/apps/details?id=bombvault.halleluja.design"><img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/download-buttons/buttons.svg?v=ee62477158e5#svgView(viewBox(12027.918,-20.153,888.064,285.606))" alt="Get it on Google Play" width="168.773" height="54.278"></a>
+  <a href="https://f-droid.org/packages/bombvault.halleluja.design/"><img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/download-buttons/buttons.svg?v=ee62477158e5#svgView(viewBox(12941.918,-20.153,888.064,285.606))" alt="Get it on F-Droid" width="168.773" height="54.278"></a>
+  <a href="https://github.com/junkerderprovinz/bombvault/releases/latest/download/bombvault-android.apk"><img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/download-buttons/buttons.svg?v=ee62477158e5#svgView(viewBox(13855.918,-20.153,888.064,285.606))" alt="Download the Android app" width="168.773" height="54.278"></a>
 </p>
 <!-- /app-buttons -->
 
@@ -277,12 +286,17 @@ Every release has the app as `bombvault-android.apk`. On any server, open **Sett
 
 ### Desktop app
 
+<!-- desktop-buttons: written by scripts/gen_download_buttons.py -->
+<p align="center">
+  <a href="https://github.com/junkerderprovinz/bombvault/releases/latest/download/bombvault-windows-installer.exe"><img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/download-buttons/buttons.svg?v=ee62477158e5#svgView(viewBox(9285.918,-20.153,888.064,285.606))" alt="Download for Windows" width="168.773" height="54.278"></a>
+  <a href="https://github.com/junkerderprovinz/bombvault/releases/latest/download/bombvault-windows-portable.exe"><img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/download-buttons/buttons.svg?v=ee62477158e5#svgView(viewBox(10199.918,-20.153,888.064,285.606))" alt="Download the portable Windows app" width="168.773" height="54.278"></a>
+  <a href="https://github.com/junkerderprovinz/bombvault/releases/latest/download/bombvault-linux-x86_64.AppImage"><img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/download-buttons/buttons.svg?v=ee62477158e5#svgView(viewBox(11113.918,-20.153,888.064,285.606))" alt="Download the AppImage" width="168.773" height="54.278"></a>
+</p>
+<!-- /desktop-buttons -->
+
 The desktop app backs up folders on a Windows or Linux computer, with BombVault running inside it on its own schedule and to its own storage locations. It stays in the tray while the window is closed. Its interface is open to this computer only. With your server's twelve words, under **Instances, Add node, Computer** or **Settings, Pairing**, the computer joins the server and shows up on its Instances page. It does not make disk images of the whole computer.
 
-- Windows: [installer](https://github.com/junkerderprovinz/bombvault/releases/latest/download/bombvault-windows-installer.exe) or [portable program](https://github.com/junkerderprovinz/bombvault/releases/latest/download/bombvault-windows-portable.exe)
-- Linux: [AppImage](https://github.com/junkerderprovinz/bombvault/releases/latest/download/bombvault-linux-x86_64.AppImage) for x86-64
-
-restic and rclone are built in. The [desktop app](https://junkerderprovinz.github.io/bombvault/desktop/) page covers installing, the first start, storage locations, restoring, joining a server and uninstalling.
+Every release has the Windows installer as `bombvault-windows-installer.exe`, the portable Windows program as `bombvault-windows-portable.exe` and the AppImage for x86-64 Linux as `bombvault-linux-x86_64.AppImage`. restic and rclone are built in. The [desktop app](https://junkerderprovinz.github.io/bombvault/desktop/) page covers installing, the first start, storage locations, restoring, joining a server and uninstalling.
 
 <br>
 

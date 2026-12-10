@@ -7,10 +7,10 @@ the generator scale marks of different widths to one optical size.
 
 ## Source and licence
 
-**Font Awesome Free 6.7.2**, from <https://fontawesome.com>: Docker, Android
-and Google Play from the `brands` set, and the ZIP (`file-zipper`) and the book
-(`book`) from the `solid` set. The icons are **CC BY 4.0**, which asks for
-attribution and nothing else. Copyright 2024 Fonticons, Inc.
+**Font Awesome Free 6.7.2**, from <https://fontawesome.com>: Docker, Android,
+Google Play, Windows and Linux (Tux) from the `brands` set, and the ZIP
+(`file-zipper`) and the book (`book`) from the `solid` set. The icons are
+**CC BY 4.0**, which asks for attribution and nothing else. Copyright 2024 Fonticons, Inc.
 
 **F-Droid's 2015 logo** from its artwork repository
 (<https://gitlab.com/fdroid/artwork>), in one ink with the eyes, ring and F cut
@@ -40,10 +40,10 @@ MOS's mark is the `mos.svg` in mos-nas/mos-releases, and ZimaOS's the
 Every platform mark here is a trademark of its owner. They are used the one way a
 trademark may be used without permission, which is to refer to the thing they
 name: each sits on a download button for that platform, unmodified, and nothing
-here claims endorsement by or affiliation with Docker, Google, F-Droid, Lime
-Technology, MOS, IceWhale, Proxmox, Synology, QNAP, UGREEN or iXsystems. The ZIP
-and the book are no one's marks. They stand for the source archive and the
-manual.
+here claims endorsement by or affiliation with Docker, Google, Microsoft, Linus
+Torvalds, F-Droid, Lime Technology, MOS, IceWhale, Proxmox, Synology, QNAP,
+UGREEN or iXsystems. The ZIP and the book are no one's marks. They stand for
+the source archive and the manual.
 
 ## Adding one
 

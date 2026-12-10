@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 841.9 245.3" width="841.9" height="245.3" role="img" aria-label="Download the portable Windows app">
+  <title>Download the portable Windows app</title>
+  <defs>
+    <clipPath id="edge">
+      <path d="M38.2,0 H803.7 A38.2,38.2 0 0 1 841.9,38.2 V207.1 A38.2,38.2 0 0 1 803.7,245.3 H38.2 A38.2,38.2 0 0 1 0,207.1 V38.2 A38.2,38.2 0 0 1 38.2,0 Z"/>
+    </clipPath>
+    <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0"    stop-color="#fff" stop-opacity="0"/>
+      <stop offset="0.45" stop-color="#fff" stop-opacity="0.28"/>
+      <stop offset="0.55" stop-color="#fff" stop-opacity="0.28"/>
+      <stop offset="1"    stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <style>
+    @keyframes pass {
+      0%       { transform: translateX(-278.4px); }
+      6.73%   { transform: translateX(1120.3px); }
+      100%     { transform: translateX(1120.3px); }
+    }
+    .band { animation: pass 15.796s linear 7.747s infinite backwards; }
+    @media (prefers-reduced-motion: reduce) {
+      .band { animation: none; opacity: 0; }
+    }
+  </style>
+  <path d="M38.2,0 H803.7 A38.2,38.2 0 0 1 841.9,38.2 V207.1 A38.2,38.2 0 0 1 803.7,245.3 H38.2 A38.2,38.2 0 0 1 0,207.1 V38.2 A38.2,38.2 0 0 1 38.2,0 Z" fill="#0078d4"/>
+  <g transform="translate(93.25 56.65) scale(0.25781)" fill="#ffffff">
+    <path d="M0 93.7l183.6-25.3v177.4H0V93.7zm0 324.6l183.6 25.3V268.4H0v149.9zm203.8 28L448 480V268.4H203.8v177.9zm0-380.6v180.1H448V32L203.8 65.7z"/>
+  </g>
+  <text x="300" y="108" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="82" font-weight="700" fill="#ffffff">Portable</text>
+  <text x="302" y="186" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="64" font-weight="400" fill="#ffffff" fill-opacity="0.9">x86</text>
+  <g clip-path="url(#edge)">
+    <g class="band">
+      <rect x="0" y="-60" width="173.6" height="365.3"
+            fill="url(#sheen)" transform="skewX(-16)"/>
+    </g>
+  </g>
+</svg>

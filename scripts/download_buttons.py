@@ -6,6 +6,7 @@ repository.
 """
 
 REPO = "bombvault"
+RELEASE = "https://github.com/junkerderprovinz/bombvault/releases/latest/download/"
 
 BUTTONS = {
     "unraid": "https://ca.unraid.net/apps/bombvault-06cz2zq1itlcy2",
@@ -20,9 +21,12 @@ BUTTONS = {
     "qnap": "#qnap",
     "ugreen": "#ugreen",
     "docs": "https://junkerderprovinz.github.io/bombvault/",
+    "windows": RELEASE + "bombvault-windows-installer.exe",
+    "windows-portable": RELEASE + "bombvault-windows-portable.exe",
+    "appimage": RELEASE + "bombvault-linux-x86_64.AppImage",
     "google-play": "https://play.google.com/store/apps/details?id=bombvault.halleluja.design",
     "f-droid": "https://f-droid.org/packages/bombvault.halleluja.design/",
-    "apk": "https://github.com/junkerderprovinz/bombvault/releases/latest/download/bombvault-android.apk",
+    "apk": RELEASE + "bombvault-android.apk",
     "parleyport": "https://github.com/junkerderprovinz/parleyport",
     "tollroll": "https://github.com/junkerderprovinz/tollroll",
 }
