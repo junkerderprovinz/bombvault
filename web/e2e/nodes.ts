@@ -245,6 +245,8 @@ export interface NodeCalls {
   shown: string[];
   /** The members of the group the page adopted as nodes. */
   adopted: string[];
+  /** The nodes the page had a member of the group replace, set up anew. */
+  replaced: { id: string; memberId: string }[];
   planned: { id: string; planned: boolean }[];
   restored: { path: string; body: unknown }[];
   placed: { id: string; body: unknown }[];
@@ -260,7 +262,7 @@ const memberOf = (node: StagedNode) => `member-${node.id}`;
 
 /** stageNodes answers every node route, on top of whatever else the page has staged. */
 export async function stageNodes(page: Page, receiverNodeUrl = ""): Promise<NodeCalls> {
-  const calls: NodeCalls = { shown: [], adopted: [], planned: [], restored: [], placed: [], addresses: [], scheduled: [], sets: [] };
+  const calls: NodeCalls = { shown: [], adopted: [], replaced: [], planned: [], restored: [], placed: [], addresses: [], scheduled: [], sets: [] };
   let joining: StagedNode | null = null;
   let looks = 0;
   const planned = new Map<string, boolean>();
@@ -299,6 +301,15 @@ export async function stageNodes(page: Page, receiverNodeUrl = ""): Promise<Node
       const nodes = [...NODES, ...(extra.get(page)?.() ?? [])];
       if (joining && calls.adopted.includes(memberOf(joining))) nodes.push(joining);
       return json(route, { ok: true, nodes: nodes.map((n) => (planned.has(n.id) ? { ...n, planned: planned.get(n.id) } : n)) });
+    },
+  );
+  await page.route(
+    (url) => /^\/api\/nodes\/[^/]+\/replace$/.test(url.pathname),
+    (route) => {
+      const id = new URL(route.request().url()).pathname.split("/")[3];
+      const { memberId } = route.request().postDataJSON() as { memberId: string };
+      calls.replaced.push({ id, memberId });
+      return json(route, { ok: true });
     },
   );
   await page.route(

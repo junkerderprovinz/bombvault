@@ -265,7 +265,7 @@ export function NodeCards({
       })}
       {confirmDialog}
       {placing && <PlacementWindow node={placing} onClose={() => setPlacing(null)} onSaved={onChanged} />}
-      {rejoining && <RejoinWindow node={rejoining} onClose={() => setRejoining(null)} />}
+      {rejoining && <RejoinWindow node={rejoining} onClose={() => setRejoining(null)} onChanged={onChanged} />}
     </>
   );
 }

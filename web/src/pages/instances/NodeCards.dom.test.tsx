@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { I18nProvider, en } from "../../lib/i18n";
 import { ToastProvider } from "../../lib/toast";
-import type { NodeView } from "../../lib/api";
+import type { NodeCandidate, NodeView } from "../../lib/api";
 
 const released: string[] = [];
 const shown: unknown[] = [];
@@ -17,6 +17,9 @@ const planned: { id: string; on: boolean }[] = [];
 const scheduled: { id: string; schedule: unknown }[] = [];
 const onward: { id: string; on: boolean }[] = [];
 const placed: string[] = [];
+const replaced: { id: string; memberId: string }[] = [];
+let candidates: NodeCandidate[] = [];
+let replaceRefusal: string | null = null;
 let told = true;
 let scheduleRefused = false;
 
@@ -48,6 +51,11 @@ vi.mock("../../lib/api", async (importOriginal) => {
       shown.push(forKind);
       return Promise.resolve({ ok: true, phrase: PHRASE });
     },
+    listNodeCandidates: () => Promise.resolve({ ok: true, candidates }),
+    replaceNode: (id: string, memberId: string) => {
+      replaced.push({ id, memberId });
+      return Promise.resolve(replaceRefusal ? { ok: false, error: replaceRefusal } : { ok: true });
+    },
     setNodePlanned: (id: string, on: boolean) => {
       planned.push({ id, on });
       return Promise.resolve({ ok: true });
@@ -56,6 +64,7 @@ vi.mock("../../lib/api", async (importOriginal) => {
 });
 
 const { NodeCards } = await import("./NodeCards");
+const { REJOIN_POLL_MS } = await import("./NodePhrase");
 
 const PHRASE = "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about";
 
@@ -99,6 +108,10 @@ afterEach(() => {
   onward.length = 0;
   placed.length = 0;
   told = true;
+  replaced.length = 0;
+  candidates = [];
+  replaceRefusal = null;
+  vi.useRealTimers();
   scheduleRefused = false;
   changed = 0;
   localStorage.clear();
@@ -271,6 +284,45 @@ describe("NodeCards", () => {
     expect(shown).toEqual(["server"]);
     expect(within(dialog).getByTestId("node-phrase").textContent).toContain("about");
     expect(dialog.textContent).not.toMatch(/APP_KEY|NODE_HOME|bvnode1/);
+  });
+
+  it("takes the instance set up anew that joins while Connect again waits as the node it replaces", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    candidates = [{ memberId: "m0", name: "cellar", deployment: "container", state: "open" }];
+    await renderCards([{ ...online, online: false }]);
+    await act(async () => {
+      fireEvent.click(within(card("n1")).getByRole("button", { name: en["nodes.rejoin"] }));
+    });
+    candidates = [
+      ...candidates,
+      { memberId: "m1", name: "Arbeitslaptop", deployment: "desktop", state: "open" },
+      { memberId: "m5", name: "vps-falkenstein", deployment: "container", state: "open" },
+    ];
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(REJOIN_POLL_MS);
+    });
+    expect(replaced).toEqual([{ id: "n1", memberId: "m5" }]);
+    expect(screen.queryByRole("dialog", { name: en["nodes.rejoin"] })).toBeNull();
+    expect(changed).toBe(1);
+  });
+
+  it("says why Connect again could not take the instance and does not ask it again", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    replaceRefusal = "the node is still there";
+    await renderCards([{ ...online, online: false }]);
+    await act(async () => {
+      fireEvent.click(within(card("n1")).getByRole("button", { name: en["nodes.rejoin"] }));
+    });
+    candidates = [{ memberId: "m5", name: "vps-falkenstein", deployment: "container", state: "open" }];
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(REJOIN_POLL_MS);
+    });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(REJOIN_POLL_MS);
+    });
+    const dialog = screen.getByRole("dialog", { name: en["nodes.rejoin"] });
+    expect(within(dialog).getByRole("alert").textContent).toBe("the node is still there");
+    expect(replaced).toEqual([{ id: "n1", memberId: "m5" }]);
   });
 
   it("shows a computer with its system, its last backup, why it waits and its folders alone", async () => {

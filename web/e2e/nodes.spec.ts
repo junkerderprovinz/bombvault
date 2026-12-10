@@ -222,7 +222,7 @@ test("a server that joined keeps its own plan when this server is not let plan i
   await expect(card(page, JOINER.server.id)).toContainText(t("nodes.ownPlan"));
 });
 
-test("a node set up anew joins again with the same twelve words, with no compose values or key", async ({ page }) => {
+test("a node set up anew joins again with the same twelve words and takes the lost node's place", async ({ page }) => {
   const calls = await open(page, "/instances");
   await card(page, NODE.id).getByRole("button", { name: t("nodes.rejoin") }).click();
   const box = page.getByRole("dialog", { name: t("nodes.rejoin") });
@@ -231,8 +231,8 @@ test("a node set up anew joins again with the same twelve words, with no compose
   await expect(box.getByTestId("node-phrase")).toContainText(PHRASE.split(" ")[0]);
   await expect(box).not.toContainText(/APP_KEY|NODE_HOME|compose/i);
   expect(calls.shown).toEqual(["server"]);
-  await box.getByRole("button", { name: t("common.done") }).click();
-  await expect(box).toHaveCount(0);
+  await expect(box).toHaveCount(0, { timeout: 15_000 });
+  expect(calls.replaced).toEqual([{ id: NODE.id, memberId: `member-${JOINER.server.id}` }]);
   await expect(card(page, NODE.id)).toContainText(NODE.name);
 });
 
