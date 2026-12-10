@@ -427,3 +427,54 @@ func pipeDump(ctx context.Context, repo Repo, snapshotID, p string, write func(i
 	}
 	return werr
 }
+
+// UsedIn is how many bytes of [off, off+n) of the image's disk held data.
+func (p *Plan) UsedIn(off, n int64) int64 {
+	var sum int64
+	for _, r := range rangesIn(p.used, off, n) {
+		sum += r.Len
+	}
+	return sum
+}
+
+// Used is how many bytes of the image's disk held data.
+func (p *Plan) Used() int64 { return p.man.Used }
+
+// SnapshotDisk is one disk of a snapshot with its partition table.
+type SnapshotDisk struct {
+	Manifest Manifest
+	Layout   Layout
+}
+
+// SnapshotDisks reads the manifest and layout of every disk a snapshot
+// holds, in the order of the set.
+func SnapshotDisks(ctx context.Context, repo Repo, snapshotID string) ([]SnapshotDisk, error) {
+	var buf bytes.Buffer
+	if err := repo.Dump(ctx, snapshotID, "/"+SetManifestName, &buf); err != nil {
+		return nil, fmt.Errorf("read the disks of the image: %w", err)
+	}
+	set, err := parseSetManifest(buf.Bytes())
+	if err != nil {
+		return nil, err
+	}
+	out := make([]SnapshotDisk, 0, len(set.Disks))
+	for _, key := range set.Disks {
+		var d SnapshotDisk
+		buf.Reset()
+		if err := repo.Dump(ctx, snapshotID, path.Join("/", key, ManifestName), &buf); err != nil {
+			return nil, fmt.Errorf("read disk %s of the image: %w", key, err)
+		}
+		if d.Manifest, err = ParseManifest(buf.Bytes()); err != nil {
+			return nil, err
+		}
+		buf.Reset()
+		if err := repo.Dump(ctx, snapshotID, path.Join("/", key, layoutName), &buf); err != nil {
+			return nil, fmt.Errorf("read the layout of disk %s: %w", key, err)
+		}
+		if err := json.Unmarshal(buf.Bytes(), &d.Layout); err != nil {
+			return nil, fmt.Errorf("read the layout of disk %s: %w", key, err)
+		}
+		out = append(out, d)
+	}
+	return out, nil
+}

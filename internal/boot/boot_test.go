@@ -52,8 +52,8 @@ func TestADesktopStartsWithoutDockerAndLeavesTheHomeFolderAlone(t *testing.T) {
 	if _, err := core.Service.ListFileSetViews(context.Background()); err != nil {
 		t.Errorf("listing folder sets: %v", err)
 	}
-	if got := core.Service.Sections(); !slices.Equal(got, []string{"files"}) {
-		t.Errorf("sections = %v, want [files]", got)
+	if got := core.Service.Sections(); !slices.Equal(got, []string{"files", "disks"}) {
+		t.Errorf("sections = %v, want [files disks]", got)
 	}
 	s, err := core.Store.GetSettings()
 	if err != nil {

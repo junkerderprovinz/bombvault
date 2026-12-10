@@ -1,0 +1,220 @@
+package api
+
+import (
+	"bytes"
+	"context"
+	"crypto/rand"
+	"net/http"
+	"os"
+	"path/filepath"
+	"slices"
+	"testing"
+	"time"
+
+	"github.com/junkerderprovinz/bombvault/internal/backup"
+	"github.com/junkerderprovinz/bombvault/internal/diskimage"
+	"github.com/junkerderprovinz/bombvault/internal/diskimage/diskimagetest"
+	"github.com/junkerderprovinz/bombvault/internal/platform"
+	"github.com/junkerderprovinz/bombvault/internal/restic"
+)
+
+// writableImages is an image source that also opens its images as restore
+// targets, as a source over real disks does for every disk but the system's.
+type writableImages struct {
+	diskimage.ImageSource
+}
+
+func (s writableImages) OpenTarget(_ context.Context, id diskimage.Identity) (diskimage.Target, error) {
+	for _, img := range s.Images {
+		if img.Identity.Serial == id.Serial {
+			return diskimage.CreateImageTarget(img.Path, id)
+		}
+	}
+	return nil, errDiskTargetGone
+}
+
+// listedRepo is an in-memory image repository whose snapshots the fixture's
+// restic fake lists too, as one restic repository would.
+type listedRepo struct {
+	*diskimagetest.Repo
+	eng *placementEngine
+	at  string
+}
+
+func (r listedRepo) Backup(ctx context.Context, dir, parent string, tags []string) (backup.BlockBackup, error) {
+	b, err := r.Repo.Backup(ctx, dir, parent, tags)
+	if err == nil {
+		r.eng.mu.Lock()
+		r.eng.snaps[r.at] = append(r.eng.snaps[r.at], restic.Snapshot{
+			ID: b.Summary.SnapshotID, Time: time.Now().UTC().Format(time.RFC3339Nano), Tags: slices.Clone(tags),
+		})
+		r.eng.mu.Unlock()
+	}
+	return b, err
+}
+
+func (r listedRepo) Forget(ctx context.Context, ids []string) error {
+	r.eng.mu.Lock()
+	r.eng.snaps[r.at] = slices.DeleteFunc(r.eng.snaps[r.at], func(s restic.Snapshot) bool { return slices.Contains(ids, s.ID) })
+	r.eng.mu.Unlock()
+	return r.Repo.Forget(ctx, ids)
+}
+
+type diskFixture struct {
+	*placementFixture
+	src, dst string
+}
+
+func newDiskFixture(t *testing.T) diskFixture {
+	t.Helper()
+	f := newPlacementFixture(t)
+	f.svc.SetPlatform(platform.Desktop{})
+	dir := t.TempDir()
+	src, dst, small := filepath.Join(dir, "src.img"), filepath.Join(dir, "dst.img"), filepath.Join(dir, "small.img")
+	data := make([]byte, 1<<20)
+	_, _ = rand.Read(data)
+	for path, b := range map[string][]byte{src: data, dst: make([]byte, 2<<20), small: make([]byte, 512<<10)} {
+		if err := os.WriteFile(path, b, 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	f.svc.SetDiskSource(writableImages{diskimage.ImageSource{Images: []diskimage.ImageFile{
+		{Path: src, Identity: diskimage.Identity{Serial: "SRC1", Model: "Disk A"}},
+		{Path: dst, Identity: diskimage.Identity{Serial: "DST1", Model: "Disk B"}},
+		{Path: small, Identity: diskimage.Identity{Serial: "SMALL1", Model: "Disk C"}},
+	}}})
+	repo := diskimagetest.NewRepo()
+	f.svc.disks.openRepo = func(_ ResticEngine, at string, _ restic.Mode) diskimage.Repo {
+		return listedRepo{Repo: repo, eng: f.eng, at: filepath.ToSlash(at)}
+	}
+	return diskFixture{placementFixture: f, src: src, dst: dst}
+}
+
+func (f diskFixture) createSet() string {
+	f.t.Helper()
+	res := f.do(http.MethodPost, "/api/disks/sets", map[string]any{"name": "system", "disks": []string{"SRC1"}})
+	set, _ := res["set"].(map[string]any)
+	if res["ok"] != true || set == nil {
+		f.t.Fatalf("create set = %v", res)
+	}
+	return set["id"].(string)
+}
+
+func TestTheDiskSectionListsTheAttachedDisks(t *testing.T) {
+	f := newDiskFixture(t)
+	res := f.do(http.MethodGet, "/api/disks", nil)
+	var ids []string
+	for _, d := range res["disks"].([]any) {
+		ids = append(ids, d.(map[string]any)["id"].(string))
+	}
+	if !slices.Equal(ids, []string{"SRC1", "DST1", "SMALL1"}) {
+		t.Errorf("disks = %v", res)
+	}
+}
+
+func TestANewDiskSetGetsAWeeklyImageAMonthlyCheckAndTheBalancedKeepRule(t *testing.T) {
+	f := newDiskFixture(t)
+	id := f.createSet()
+	res := f.do(http.MethodGet, "/api/disks/sets", nil)
+	sets := res["sets"].([]any)
+	if len(sets) != 1 {
+		t.Fatalf("sets = %v", res)
+	}
+	set := sets[0].(map[string]any)
+	if set["id"] != id || set["schedule"] != defaultDiskSchedule || set["linuxMode"] != "files" || set["drillDays"] != float64(30) {
+		t.Errorf("set = %v", set)
+	}
+	if keep := set["keep"].([]any); keep[2] != float64(4) || keep[3] != float64(6) {
+		t.Errorf("keep = %v, want four weeks and six months", keep)
+	}
+}
+
+func TestADiskSetIsRefusedWithoutADiskOrWithOneThatIsNotAttached(t *testing.T) {
+	f := newDiskFixture(t)
+	for _, disks := range [][]string{{}, {"GONE"}} {
+		res := f.do(http.MethodPost, "/api/disks/sets", map[string]any{"name": "system", "disks": disks})
+		if res["ok"] == true {
+			t.Errorf("disks %v: created %v", disks, res)
+		}
+	}
+}
+
+func TestAnImageIsTakenListedCheckedAndRestored(t *testing.T) {
+	f := newDiskFixture(t)
+	id := f.createSet()
+	if _, err := f.svc.BackupDiskSet(context.Background(), id); err != nil {
+		t.Fatal(err)
+	}
+
+	res := f.do(http.MethodGet, "/api/disks/images?set="+id, nil)
+	images, _ := res["images"].([]any)
+	if len(images) != 1 {
+		t.Fatalf("images = %v", res)
+	}
+	image := images[0].(map[string]any)["id"].(string)
+
+	res = f.do(http.MethodPost, "/api/disks/sets/"+id+"/drill", map[string]any{"kind": "image"})
+	if res["ok"] != true {
+		t.Errorf("drill = %v", res)
+	}
+	set := f.do(http.MethodGet, "/api/disks/sets", nil)["sets"].([]any)[0].(map[string]any)
+	if set["lastOk"] != true || set["imageCount"] != float64(1) {
+		t.Errorf("set after an image = %v", set)
+	}
+	if drill := set["drills"].(map[string]any)["image"].(map[string]any); drill["ok"] != true {
+		t.Errorf("image drill = %v", drill)
+	}
+
+	ask := map[string]any{"image": image, "source": "SRC1", "target": "DST1"}
+	res = f.do(http.MethodPost, "/api/disks/restore/plan", ask)
+	plan, _ := res["plan"].(map[string]any)
+	if res["ok"] != true || plan["writeBytes"] != float64(1<<20) {
+		t.Fatalf("plan = %v", res)
+	}
+
+	ask["typed"] = "Disk A"
+	if res = f.do(http.MethodPost, "/api/disks/restore", ask); res["reason"] != "typed-name" {
+		t.Errorf("restore with the source's name = %v, want typed-name", res)
+	}
+	ask["typed"] = "Disk B"
+	res = f.do(http.MethodPost, "/api/disks/restore", ask)
+	job, _ := res["job"].(map[string]any)
+	if res["ok"] != true || job == nil {
+		t.Fatalf("restore = %v", res)
+	}
+	deadline := time.Now().Add(10 * time.Second)
+	for job["phase"] == "write" && time.Now().Before(deadline) {
+		time.Sleep(20 * time.Millisecond)
+		job = f.do(http.MethodGet, "/api/disks/restore/"+job["id"].(string), nil)["job"].(map[string]any)
+	}
+	if job["phase"] != "done" {
+		t.Fatalf("restore job = %v", job)
+	}
+	want, _ := os.ReadFile(f.src)
+	got, _ := os.ReadFile(f.dst)
+	if !bytes.Equal(got[:len(want)], want) || len(got) != 2<<20 {
+		t.Error("the target does not hold the image")
+	}
+}
+
+func TestARestoreOntoASmallerDiskIsRefusedInThePlan(t *testing.T) {
+	f := newDiskFixture(t)
+	id := f.createSet()
+	if _, err := f.svc.BackupDiskSet(context.Background(), id); err != nil {
+		t.Fatal(err)
+	}
+	images := f.do(http.MethodGet, "/api/disks/images?set="+id, nil)["images"].([]any)
+	image := images[0].(map[string]any)["id"].(string)
+	res := f.do(http.MethodPost, "/api/disks/restore/plan", map[string]any{"image": image, "source": "SRC1", "target": "SMALL1"})
+	if res["reason"] != "target-too-small" {
+		t.Errorf("plan = %v, want target-too-small", res)
+	}
+}
+
+func TestABootDrillIsRefusedOnAComputer(t *testing.T) {
+	f := newDiskFixture(t)
+	id := f.createSet()
+	if res := f.do(http.MethodPost, "/api/disks/sets/"+id+"/drill", map[string]any{"kind": "boot"}); res["ok"] == true {
+		t.Errorf("boot drill = %v", res)
+	}
+}

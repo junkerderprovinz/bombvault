@@ -18,7 +18,7 @@ import (
 // file of size bytes and returns its content.
 func (r *run) restoreTo(size int64, serial, grow string) ([]byte, *diskimage.Plan) {
 	r.t.Helper()
-	id, _ := r.repo.latest()
+	id, _ := r.repo.Latest()
 	target := diskimage.Identity{Serial: serial, Model: "Test Disk", Size: size, Sector: 512}
 	plan, err := diskimage.PlanRestore(context.Background(), r.repo, id, "", target, grow)
 	if err != nil {
@@ -62,7 +62,7 @@ func TestRestoreRebuildsTheDiskByteForByte(t *testing.T) {
 func TestPlanRefusesASmallerTarget(t *testing.T) {
 	r := newRun(t, 4<<20)
 	r.backup()
-	id, _ := r.repo.latest()
+	id, _ := r.repo.Latest()
 	_, err := diskimage.PlanRestore(context.Background(), r.repo, id, "", diskimage.Identity{Serial: "X", Size: 4<<20 - 512, Sector: 512}, "")
 	if !errors.Is(err, diskimage.ErrTargetTooSmall) {
 		t.Fatalf("got %v, want the target refused as too small", err)
@@ -72,7 +72,7 @@ func TestPlanRefusesASmallerTarget(t *testing.T) {
 func TestPlanRefusesAnotherSectorSize(t *testing.T) {
 	r := newRun(t, 2<<20)
 	r.backup()
-	id, _ := r.repo.latest()
+	id, _ := r.repo.Latest()
 	_, err := diskimage.PlanRestore(context.Background(), r.repo, id, "", diskimage.Identity{Serial: "X", Size: 4 << 20, Sector: 4096}, "")
 	if err == nil || !strings.Contains(err.Error(), "sectors") {
 		t.Fatalf("got %v, want a sector size refusal", err)
@@ -82,7 +82,7 @@ func TestPlanRefusesAnotherSectorSize(t *testing.T) {
 func TestPlanKnowsTheSameDiskBySerialAndModel(t *testing.T) {
 	r := newRun(t, 2<<20)
 	r.backup()
-	id, _ := r.repo.latest()
+	id, _ := r.repo.Latest()
 	plan, err := diskimage.PlanRestore(context.Background(), r.repo, id, "SNA", diskimage.Identity{Serial: "SNA", Model: "Test Disk", Size: 2 << 20, Sector: 512}, "")
 	if err != nil {
 		t.Fatal(err)
@@ -203,7 +203,7 @@ func TestTwoWayRestoreWritesOnlyTheSegmentsThatDiffer(t *testing.T) {
 	d.data[d.used[2].Off+testSegment+3] ^= 0xFF
 	d.save(t)
 
-	id, _ := r.repo.latest()
+	id, _ := r.repo.Latest()
 	target := diskimage.Identity{Serial: "SNA", Model: "Test Disk", Size: int64(len(d.data)), Sector: 512}
 	plan, err := diskimage.PlanRestore(context.Background(), r.repo, id, "", target, "")
 	if err != nil {
@@ -213,7 +213,7 @@ func TestTwoWayRestoreWritesOnlyTheSegmentsThatDiffer(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	r.repo.dumps = nil
+	r.repo.Dumps = nil
 	res, err := diskimage.Restore(context.Background(), diskimage.RestoreOptions{Repo: r.repo, Plan: plan, Target: tgt, TwoWay: true})
 	if err != nil {
 		t.Fatal(err)
@@ -222,7 +222,7 @@ func TestTwoWayRestoreWritesOnlyTheSegmentsThatDiffer(t *testing.T) {
 	if res.Written != 2 || res.Written+res.Equal != int64(len(d.data)/testSegment) {
 		t.Fatalf("result %+v, want two segments written", res)
 	}
-	for _, p := range r.repo.dumps {
+	for _, p := range r.repo.Dumps {
 		if strings.HasSuffix(p, "/seg") {
 			t.Fatal("a two-way restore of two segments streamed the whole disk")
 		}
@@ -246,7 +246,7 @@ func TestRestoreWritesZerosInsideUsedRangesOfADirtyTarget(t *testing.T) {
 	d.save(t)
 	r.backup()
 
-	id, _ := r.repo.latest()
+	id, _ := r.repo.Latest()
 	target := diskimage.Identity{Serial: "OLD", Size: int64(len(d.data)), Sector: 512}
 	plan, err := diskimage.PlanRestore(context.Background(), r.repo, id, "", target, "")
 	if err != nil {

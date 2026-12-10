@@ -4198,6 +4198,26 @@ ALTER TABLE nodes ADD COLUMN own_plan INTEGER NOT NULL DEFAULT 0;`,
 		alreadySatisfied: columnPresent("nodes", "os"),
 		sql:              `ALTER TABLE nodes ADD COLUMN os TEXT NOT NULL DEFAULT '';`,
 	},
+	{
+		// A desktop backs up whole disks as images in sets of their own,
+		// with their own schedule and keep rule.
+		version:          diskSetsMigration,
+		name:             "disk_sets",
+		alreadySatisfied: tablePresent("disk_sets"),
+		sql: `CREATE TABLE IF NOT EXISTS disk_sets (
+  id         TEXT    PRIMARY KEY,
+  name       TEXT    NOT NULL UNIQUE,
+  disks      TEXT    NOT NULL DEFAULT '[]',
+  mode       TEXT    NOT NULL DEFAULT '',
+  target     TEXT    NOT NULL DEFAULT '',
+  keep       TEXT    NOT NULL DEFAULT '[0,0,0,0,0]',
+  schedule   TEXT    NOT NULL DEFAULT '',
+  no_tpm     INTEGER NOT NULL DEFAULT 0,
+  drill_days INTEGER NOT NULL DEFAULT 0,
+  enabled    INTEGER NOT NULL DEFAULT 1,
+  created_at INTEGER NOT NULL
+);`,
+	},
 }
 
 // hiddenZeroRuleRows are the sections with an all-zero own keep rule whose own
@@ -4950,6 +4970,9 @@ const nodeKindMigration = 1004
 
 // nodeOSMigration numbers the system home last heard a node name.
 const nodeOSMigration = 1005
+
+// diskSetsMigration numbers the sets of whole disks a desktop images.
+const diskSetsMigration = 1006
 
 // oneLineColumns are the names and locations the recovery kit prints.
 var oneLineColumns = []struct {

@@ -125,6 +125,15 @@ var pairedRoutes = map[string]bool{
 	"POST /api/files/discover":             true,
 	"POST /api/zfs/discover":               true,
 
+	// The disks of a computer and its image sets, and taking or checking an
+	// image. Writing an image back onto a disk stays with the computer itself.
+	"GET /api/disks":                   true,
+	"GET /api/disks/sets":              true,
+	"GET /api/disks/images":            true,
+	"GET /api/disks/restore/{id}":      true,
+	"POST /api/disks/sets/{id}/backup": true,
+	"POST /api/disks/sets/{id}/drill":  true,
+
 	// Restoring and following a restore. The handlers back up what a restore
 	// in place replaces, or refuse it to a paired session, and restore into a
 	// folder only while it holds nothing.

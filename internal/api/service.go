@@ -40,6 +40,7 @@ import (
 	"github.com/junkerderprovinz/bombvault/internal/ageseal"
 	"github.com/junkerderprovinz/bombvault/internal/backup"
 	"github.com/junkerderprovinz/bombvault/internal/config"
+	"github.com/junkerderprovinz/bombvault/internal/diskimage"
 	"github.com/junkerderprovinz/bombvault/internal/dockercli"
 	"github.com/junkerderprovinz/bombvault/internal/group"
 	"github.com/junkerderprovinz/bombvault/internal/hostfs"
@@ -280,6 +281,7 @@ type HostSSH interface {
 // Service bridges the real adapters to the backup orchestrator's interfaces.
 type Service struct {
 	cfg      config.Config
+	disks    diskState
 	store    *store.Repo
 	docker   dockercli.Docker
 	virsh    virshcli.Virsh
@@ -2797,7 +2799,7 @@ func identityTags(snaps []restic.Snapshot) []string {
 				strings.HasPrefix(t, "container:") || strings.HasPrefix(t, "vm:") ||
 				strings.HasPrefix(t, "fileset:") || strings.HasPrefix(t, "stack:") ||
 				strings.HasPrefix(t, dbDumpIdentityPrefix) || strings.HasPrefix(t, appExportTagPrefix) ||
-				strings.HasPrefix(t, "zfs:")
+				strings.HasPrefix(t, "zfs:") || strings.HasPrefix(t, diskimage.SetTag(""))
 			if isIdentity && !seen[t] {
 				seen[t] = true
 				out = append(out, t)
@@ -2821,16 +2823,19 @@ func identityDomain(tag string) string {
 		return "files"
 	case strings.HasPrefix(tag, "zfs:"):
 		return zfsDomain
+	case strings.HasPrefix(tag, diskimage.SetTag("")):
+		return store.DisksDomain
 	}
 	return ""
 }
 
-// domainIdentityTags keeps the tags of the domain's items, or every tag when
-// domain is empty. A named repository can hold items of several domains, and
-// a domain's keep-policy is not theirs to apply.
+// domainIdentityTags keeps the tags of the domain's items, or every tag but a
+// disk set's when domain is empty: a disk set keeps its images by a rule of
+// its own. A named repository can hold items of several domains, and a
+// domain's keep-policy is not theirs to apply.
 func domainIdentityTags(tags []string, domain string) []string {
 	if domain == "" {
-		return tags
+		return slices.DeleteFunc(tags, func(t string) bool { return identityDomain(t) == store.DisksDomain })
 	}
 	return slices.DeleteFunc(tags, func(t string) bool { return identityDomain(t) != domain })
 }

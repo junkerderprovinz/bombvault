@@ -1,0 +1,164 @@
+package api
+
+import (
+	"context"
+	"net/http"
+)
+
+func (h *Handler) registerDiskRoutes(mux *http.ServeMux) {
+	mux.HandleFunc("GET /api/disks", h.handleListDisks)
+	mux.HandleFunc("GET /api/disks/sets", h.handleListDiskSets)
+	mux.HandleFunc("POST /api/disks/sets", h.handleCreateDiskSet)
+	mux.HandleFunc("PUT /api/disks/sets/{id}", h.handleUpdateDiskSet)
+	mux.HandleFunc("DELETE /api/disks/sets/{id}", h.handleDeleteDiskSet)
+	mux.HandleFunc("POST /api/disks/sets/{id}/backup", h.handleBackupDiskSet)
+	mux.HandleFunc("POST /api/disks/sets/{id}/drill", h.handleDiskDrill)
+	mux.HandleFunc("GET /api/disks/images", h.handleListDiskImages)
+	mux.HandleFunc("POST /api/disks/restore/plan", h.handlePlanDiskRestore)
+	mux.HandleFunc("POST /api/disks/restore", h.handleStartDiskRestore)
+	mux.HandleFunc("GET /api/disks/restore/{id}", h.handleDiskRestoreJob)
+}
+
+func diskFail(err error) map[string]any {
+	env := failEnvelope(err)
+	if reason := diskReason(err); reason != "" {
+		env["reason"] = reason
+	}
+	return env
+}
+
+func (h *Handler) handleListDisks(w http.ResponseWriter, r *http.Request) {
+	disks, err := h.svc.ListDisks(r.Context())
+	if err != nil {
+		env := diskFail(err)
+		env["disks"] = []diskView{}
+		writeJSON(w, http.StatusOK, env)
+		return
+	}
+	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"disks": disks}))
+}
+
+func (h *Handler) handleListDiskSets(w http.ResponseWriter, _ *http.Request) {
+	sets, err := h.svc.ListDiskSets()
+	if err != nil {
+		writeJSON(w, http.StatusOK, diskFail(err))
+		return
+	}
+	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"sets": sets}))
+}
+
+func (h *Handler) handleCreateDiskSet(w http.ResponseWriter, r *http.Request) {
+	var body diskSetView
+	if !decodeBody(w, r, &body) {
+		return
+	}
+	set, err := h.svc.CreateDiskSet(r.Context(), body)
+	if err != nil {
+		writeJSON(w, http.StatusOK, diskFail(err))
+		return
+	}
+	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"set": set}))
+}
+
+func (h *Handler) handleUpdateDiskSet(w http.ResponseWriter, r *http.Request) {
+	var body diskSetView
+	if !decodeBody(w, r, &body) {
+		return
+	}
+	set, err := h.svc.UpdateDiskSet(r.Context(), r.PathValue("id"), body)
+	if err != nil {
+		writeJSON(w, http.StatusOK, diskFail(err))
+		return
+	}
+	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"set": set}))
+}
+
+func (h *Handler) handleDeleteDiskSet(w http.ResponseWriter, r *http.Request) {
+	if !crossOriginGuard(w, r) {
+		return
+	}
+	if err := h.svc.DeleteDiskSet(r.PathValue("id")); err != nil {
+		writeJSON(w, http.StatusOK, diskFail(err))
+		return
+	}
+	writeJSON(w, http.StatusOK, okEnvelope(nil))
+}
+
+// handleBackupDiskSet starts an image of the set and answers right away; the
+// run shows in the progress feed and the set's last image.
+func (h *Handler) handleBackupDiskSet(w http.ResponseWriter, r *http.Request) {
+	if !crossOriginGuard(w, r) {
+		return
+	}
+	id := r.PathValue("id")
+	if _, err := h.svc.store.GetDiskSet(id); err != nil {
+		writeJSON(w, http.StatusOK, diskFail(err))
+		return
+	}
+	go func() {
+		_, _ = h.svc.BackupDiskSet(context.WithoutCancel(r.Context()), id)
+	}()
+	writeJSON(w, http.StatusOK, okEnvelope(nil))
+}
+
+func (h *Handler) handleDiskDrill(w http.ResponseWriter, r *http.Request) {
+	var body struct {
+		Kind string `json:"kind"`
+	}
+	if !decodeBody(w, r, &body) {
+		return
+	}
+	d, err := h.svc.RunDiskDrill(r.Context(), r.PathValue("id"), body.Kind)
+	if err != nil {
+		writeJSON(w, http.StatusOK, diskFail(err))
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"ok": d.OK, "drill": diskDrillView{At: d.At, OK: d.OK}, "error": d.Detail})
+}
+
+func (h *Handler) handleListDiskImages(w http.ResponseWriter, r *http.Request) {
+	images, err := h.svc.ListDiskImages(r.Context(), r.URL.Query().Get("set"))
+	if err != nil {
+		writeJSON(w, http.StatusOK, diskFail(err))
+		return
+	}
+	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"images": images}))
+}
+
+func (h *Handler) handlePlanDiskRestore(w http.ResponseWriter, r *http.Request) {
+	var ask diskRestoreAsk
+	if !decodeBody(w, r, &ask) {
+		return
+	}
+	pr, err := h.svc.planDiskRestore(r.Context(), ask)
+	if err != nil {
+		writeJSON(w, http.StatusOK, diskFail(err))
+		return
+	}
+	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"plan": pr.view}))
+}
+
+func (h *Handler) handleStartDiskRestore(w http.ResponseWriter, r *http.Request) {
+	var body struct {
+		diskRestoreAsk
+		Typed string `json:"typed"`
+	}
+	if !decodeBody(w, r, &body) {
+		return
+	}
+	job, err := h.svc.StartDiskRestore(r.Context(), body.diskRestoreAsk, body.Typed)
+	if err != nil {
+		writeJSON(w, http.StatusOK, diskFail(err))
+		return
+	}
+	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"job": job}))
+}
+
+func (h *Handler) handleDiskRestoreJob(w http.ResponseWriter, r *http.Request) {
+	job, ok := h.svc.DiskRestoreJob(r.PathValue("id"))
+	if !ok {
+		writeJSON(w, http.StatusNotFound, map[string]any{"ok": false, "error": "no such restore"})
+		return
+	}
+	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"job": job}))
+}
