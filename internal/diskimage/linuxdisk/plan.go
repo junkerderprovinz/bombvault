@@ -238,10 +238,11 @@ func (s *Stack) planSnapshots(want map[string]bool) ([]SnapshotLV, bool) {
 		if g.ExtentSize > 0 {
 			share -= share % g.ExtentSize
 		}
-		if share < minSnapshot {
-			return nil, false
-		}
 		for _, lv := range lvs {
+			// A snapshot never needs more room than its volume has.
+			if share < min(minSnapshot, lv.Size) {
+				return nil, false
+			}
 			out = append(out, SnapshotLV{Group: g.Name, LV: lv.Name, Device: lv.Device, Size: min(share, lv.Size)})
 		}
 	}
