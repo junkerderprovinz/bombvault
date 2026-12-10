@@ -108,3 +108,19 @@ func TestANodePairedByComposeIsPlannedByHomeAfterTheKindMigration(t *testing.T) 
 		t.Fatalf("the node reads back as %+v (%v), want a server home plans", n, err)
 	}
 }
+
+func TestANodeRowKeepsTheSystemHomeLastHeard(t *testing.T) {
+	r := migratedRepo(t)
+	if err := r.AddNode(Node{ID: "n1", Name: "laptop", AppKeyEnc: []byte{1}, RelayMode: "project"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := r.SetNodeOS("n1", "Windows"); err != nil {
+		t.Fatal(err)
+	}
+	if n, err := r.GetNode("n1"); err != nil || n.OS != "Windows" {
+		t.Fatalf("node = %+v, %v", n, err)
+	}
+	if err := r.SetNodeOS("gone", "Linux"); err == nil {
+		t.Error("a node that is not there took a system")
+	}
+}

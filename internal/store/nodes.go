@@ -59,6 +59,8 @@ type Node struct {
 	// OwnPlan says the node goes on with its own plan, as one that joined
 	// with the phrase does until someone at home lets home plan it.
 	OwnPlan bool
+	// OS is the system the node named when home last heard from it.
+	OS string
 }
 
 // NodeComputer is the kind of a node that runs on a computer.
@@ -103,24 +105,24 @@ var ErrNodeNotFound = errors.New("no such node")
 
 const nodeCols = `id, name, app_key_enc, relay_mode, relay_url, created_at, adopted_at, state, placement, placement_due, placement_target,
 	containers_cadence, files_cadence, containers_started_at, files_started_at, seen_at, pruned_window, adoption_due, placement_sign_in, copy_onward, member_id,
-	kind, own_plan`
+	kind, own_plan, os`
 
 func scanNode(row interface{ Scan(...any) error }) (Node, error) {
 	var n Node
 	var due, adoptionDue, onward, ownPlan int
 	err := row.Scan(&n.ID, &n.Name, &n.AppKeyEnc, &n.RelayMode, &n.RelayURL, &n.CreatedAt, &n.AdoptedAt, &n.State, &n.Placement, &due, &n.PlacementTarget,
 		&n.ContainersCadence, &n.FilesCadence, &n.ContainersStartedAt, &n.FilesStartedAt, &n.SeenAt, &n.PrunedWindow, &adoptionDue, &n.PlacementSignIn, &onward, &n.MemberID,
-		&n.Kind, &ownPlan)
+		&n.Kind, &ownPlan, &n.OS)
 	n.PlacementDue, n.AdoptionDue, n.CopyOnward, n.OwnPlan = due != 0, adoptionDue != 0, onward != 0, ownPlan != 0
 	return n, err
 }
 
 // AddNode stores a new node.
 func (r *Repo) AddNode(n Node) error {
-	if _, err := r.db.Exec(`INSERT INTO nodes (`+nodeCols+`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+	if _, err := r.db.Exec(`INSERT INTO nodes (`+nodeCols+`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		n.ID, n.Name, n.AppKeyEnc, n.RelayMode, n.RelayURL, n.CreatedAt, n.AdoptedAt, n.State, n.Placement, boolInt(n.PlacementDue), n.PlacementTarget,
 		n.ContainersCadence, n.FilesCadence, n.ContainersStartedAt, n.FilesStartedAt, n.SeenAt, n.PrunedWindow, boolInt(n.AdoptionDue), n.PlacementSignIn,
-		boolInt(n.CopyOnward), n.MemberID, n.Kind, boolInt(n.OwnPlan)); err != nil {
+		boolInt(n.CopyOnward), n.MemberID, n.Kind, boolInt(n.OwnPlan), n.OS); err != nil {
 		return fmt.Errorf("AddNode: %w", err)
 	}
 	return nil
@@ -301,6 +303,11 @@ func (r *Repo) SetNodeStarted(id, domain string, at int64) error {
 		return err
 	}
 	return r.updateNode(`UPDATE nodes SET `+col+`_started_at = ? WHERE id = ?`, at, id)
+}
+
+// SetNodeOS records the system node id named.
+func (r *Repo) SetNodeOS(id, os string) error {
+	return r.updateNode(`UPDATE nodes SET os = ? WHERE id = ?`, os, id)
 }
 
 // SetNodeSeen records that home reached the node at at.

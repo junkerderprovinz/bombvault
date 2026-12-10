@@ -4191,6 +4191,12 @@ ALTER TABLE node_link ADD COLUMN planner_id TEXT NOT NULL DEFAULT '';`,
 		sql: `ALTER TABLE nodes ADD COLUMN kind TEXT NOT NULL DEFAULT '';
 ALTER TABLE nodes ADD COLUMN own_plan INTEGER NOT NULL DEFAULT 0;`,
 	},
+	{
+		version:          nodeOSMigration,
+		name:             "nodes_os",
+		alreadySatisfied: columnPresent("nodes", "os"),
+		sql:              `ALTER TABLE nodes ADD COLUMN os TEXT NOT NULL DEFAULT '';`,
+	},
 }
 
 // hiddenZeroRuleRows are the sections with an all-zero own keep rule whose own
@@ -4940,6 +4946,9 @@ const nodePhraseMigration = 1003
 
 // nodeKindMigration numbers a node's kind and whether it plans itself.
 const nodeKindMigration = 1004
+
+// nodeOSMigration numbers the system home last heard a node name.
+const nodeOSMigration = 1005
 
 // oneLineColumns are the names and locations the recovery kit prints.
 var oneLineColumns = []struct {

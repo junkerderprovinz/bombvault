@@ -10,6 +10,7 @@ import (
 
 	"github.com/junkerderprovinz/bombvault/internal/keydeposit"
 	"github.com/junkerderprovinz/bombvault/internal/platform"
+	"github.com/junkerderprovinz/bombvault/internal/secret"
 	"github.com/junkerderprovinz/bombvault/internal/store"
 )
 
@@ -236,7 +237,95 @@ func TestAnInstanceOnItsOwnPlanThatReplacesALostNodeWaitsToBePlannedAgain(t *tes
 	if code, out := p.home.do(t, http.MethodPost, "/api/nodes/"+p.id+"/replace", map[string]any{"memberId": fresh.id(t)}); code != http.StatusOK || out["ok"] != true {
 		t.Fatalf("replace = %d %v", code, out)
 	}
-	if n := listedNode(t, p.home, p.id); n["planned"] != false {
-		t.Errorf("home lists the instance that took the node's place as planned: %v", n)
+	eventually(t, "home to take the instance on", func() bool {
+		l, err := fresh.st.GetNodeLink()
+		return err == nil && l.AdoptedAt != 0
+	})
+	eventually(t, "home to stop trying to place the instance", func() bool { return homeDoneWith(p.home, p.id) })
+	if n := listedNode(t, p.home, p.id); n["planned"] != false || n["waiting"] != nodeWaitPlan {
+		t.Errorf("listed before planning = %v, want it waiting to be planned", n)
+	}
+	if got, err := fresh.svc.sectionRepo("containers", ""); !errors.Is(err, ErrNoLocation) {
+		t.Errorf("the instance backs up to %q (%v) before anyone let home plan it", got, err)
+	}
+
+	setPlanned(t, p.home, p.id, true)
+	eventually(t, "the instance to back up where the lost node did", func() bool {
+		got, err := fresh.svc.sectionRepo("containers", "")
+		return err == nil && got == p.placedAt
+	})
+	if n := listedNode(t, p.home, p.id); n["waiting"] == nodeWaitPlan {
+		t.Errorf("listed once planned = %v, still waiting to be planned", n)
+	}
+}
+
+// homeDoneWith reports whether home has nothing left to tell node id.
+func homeDoneWith(home *instance, id string) bool {
+	home.svc.nodeMu.Lock()
+	hn := home.svc.nodeLinks[id]
+	home.svc.nodeMu.Unlock()
+	if hn == nil {
+		return false
+	}
+	select {
+	case <-hn.done:
+		return true
+	default:
+		return false
+	}
+}
+
+func TestAPlannedServerSealsTheContainerDefinitionsItBacksUpForHomeUnderTheNodeKey(t *testing.T) {
+	home := homeWithRelay(t)
+	vps := memberOfHome(t, home, "vps", false)
+	id := adoptMember(t, home, vps)
+	def := []byte(`{"inspect":{"Name":"/plex","Config":{"Image":"plexinc/pms-docker:latest"}}}`)
+	before, err := vps.svc.sealDefinition(def)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	setPlanned(t, home, id, true)
+
+	n, err := home.st.GetNode(id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	nodeKey, err := secret.Decrypt(home.svc.cfg.AppKey, n.AppKeyEnc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sealed, err := vps.svc.sealDefinition(def)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if plain, err := secret.Decrypt(string(nodeKey), sealed); err != nil || string(plain) != string(def) {
+		t.Errorf("home cannot open a definition the planned server sealed: %v", err)
+	}
+	if plain, err := vps.svc.openDefinition(before); err != nil || string(plain) != string(def) {
+		t.Errorf("a definition sealed on the own plan does not open once home plans the server: %v", err)
+	}
+
+	setPlanned(t, home, id, false)
+	if plain, err := vps.svc.openDefinition(sealed); err != nil || string(plain) != string(def) {
+		t.Errorf("a definition sealed for home does not open once the server plans itself: %v", err)
+	}
+}
+
+func TestTheCardOfANodeThatIsAwayNamesTheSystemHomeLastHeard(t *testing.T) {
+	home := homeWithRelay(t)
+	pc := memberOfHome(t, home, "laptop", true)
+	id := adoptMember(t, home, pc)
+	heard, _ := listedNode(t, home, id)["os"].(string)
+	if heard == "" {
+		t.Fatal("the online computer names no system, so the test proves nothing")
+	}
+	link, _ := home.svc.nodeLinkOf(id)
+
+	pc.svc.CloseHomeLink()
+	eventually(t, "home to see the computer away", func() bool { return !link.Online() })
+
+	if n := listedNode(t, home, id); n["online"] != false || n["os"] != heard {
+		t.Errorf("listed while away = %v, want os %q", n, heard)
 	}
 }

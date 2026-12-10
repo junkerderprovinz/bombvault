@@ -124,19 +124,33 @@ func (s *Service) resticHost() string {
 }
 
 // sealDefinition seals a container or VM definition for the backup storage.
+// While a home plans this instance, the definitions go with its backups to
+// home's repositories, under the node key home holds a copy of.
 func (s *Service) sealDefinition(def []byte) ([]byte, error) {
 	key, err := s.backupKey()
+	if s.backsUpAsNode() {
+		key, err = s.nodeKey()
+	}
 	if err != nil {
 		return nil, err
 	}
 	return secret.Encrypt(key, def)
 }
 
-// openDefinition opens what sealDefinition sealed.
+// openDefinition opens what sealDefinition sealed, on either plan.
 func (s *Service) openDefinition(enc []byte) ([]byte, error) {
 	key, err := s.backupKey()
 	if err != nil {
 		return nil, err
 	}
-	return secret.Decrypt(key, enc)
+	plain, err := secret.Decrypt(key, enc)
+	if err == nil {
+		return plain, nil
+	}
+	if node, nErr := s.nodeKey(); nErr == nil && node != key {
+		if plain, nErr := secret.Decrypt(node, enc); nErr == nil {
+			return plain, nil
+		}
+	}
+	return nil, err
 }

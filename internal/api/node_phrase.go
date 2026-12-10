@@ -652,6 +652,11 @@ func (s *Service) PlanNode(ctx context.Context, id string, planned bool) (NodeVi
 		return NodeView{}, err
 	}
 	n.OwnPlan = !planned
+	// An instance that took a lost node's place waited for this to get its
+	// placement and records.
+	if planned && (n.PlacementDue || n.AdoptionDue) {
+		go s.renewNode(id)
+	}
 	return nodeViewOf(n), nil
 }
 

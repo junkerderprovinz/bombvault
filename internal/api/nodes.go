@@ -57,13 +57,18 @@ type NodeView struct {
 	Paired   string `json:"paired"`
 	MemberID string `json:"memberId,omitempty"`
 	// Kind is "computer" or "server". Planned is false while the node goes
-	// on with its own plan. OS and Waiting are what the node says while it
-	// is there: its system, and why it holds back a backup that is due.
+	// on with its own plan. OS is the system it named when home last heard
+	// from it, and Waiting why it holds back a backup that is due.
 	Kind    string `json:"kind"`
 	Planned bool   `json:"planned"`
 	OS      string `json:"os,omitempty"`
 	Waiting string `json:"waiting,omitempty"`
 }
+
+// nodeWaitPlan is what a node on its own plan waits for when it took the
+// place of a lost one: someone letting home plan it, so it gets that node's
+// placement and records.
+const nodeWaitPlan = "plan"
 
 func nodeViewOf(n store.Node) NodeView {
 	paired := "compose"
@@ -74,9 +79,13 @@ func nodeViewOf(n store.Node) NodeView {
 	if n.Kind == store.NodeComputer {
 		kind = n.Kind
 	}
-	return NodeView{ID: n.ID, Name: n.Name, CreatedAt: n.CreatedAt, AdoptedAt: n.AdoptedAt, State: n.State, Placement: n.Placement, PlacementTarget: n.PlacementTarget,
+	v := NodeView{ID: n.ID, Name: n.Name, CreatedAt: n.CreatedAt, AdoptedAt: n.AdoptedAt, State: n.State, Placement: n.Placement, PlacementTarget: n.PlacementTarget,
 		ContainersCadence: n.ContainersCadence, FilesCadence: n.FilesCadence, CopyOnward: n.CopyOnward, Paired: paired, MemberID: n.MemberID,
-		Kind: kind, Planned: !n.OwnPlan}
+		Kind: kind, Planned: !n.OwnPlan, OS: n.OS}
+	if n.OwnPlan && (n.PlacementDue || n.AdoptionDue) {
+		v.Waiting = nodeWaitPlan
+	}
+	return v
 }
 
 // nodeHealth fills in how the backups of node v go, as far as home learned.
@@ -234,6 +243,11 @@ func (s *Service) catchUp(ctx context.Context, id string, link *nodelink.Link) e
 			return err
 		}
 	}
+	// An instance on its own plan refuses a placement and keeps its own
+	// records until someone lets home plan it.
+	if n.OwnPlan {
+		return nil
+	}
 	if n.PlacementDue {
 		if err := s.placeAgain(ctx, n, link); err != nil {
 			return err
@@ -379,6 +393,7 @@ func (s *Service) adoptNode(ctx context.Context, id string, link *nodelink.Link)
 	if hello.ID != id {
 		return fmt.Errorf("the node answered as %s", hello.ID)
 	}
+	s.heardSystem(id, "", hello.OS)
 	return s.store.SetNodeAdopted(id, time.Now().Unix())
 }
 
@@ -598,12 +613,24 @@ func (s *Service) ListNodes(ctx context.Context) ([]NodeView, error) {
 			defer cancel()
 			var hello nodeHello
 			if postNode(hctx, link, nodeHelloPath, nil, &hello) == nil {
-				out[i].Version, out[i].OS, out[i].Waiting = hello.Version, hello.OS, hello.Waiting
+				out[i].Version, out[i].OS, out[i].Waiting = hello.Version, cmp.Or(hello.OS, out[i].OS), cmp.Or(out[i].Waiting, hello.Waiting)
+				s.heardSystem(n.ID, n.OS, hello.OS)
 			}
 		})
 	}
 	wg.Wait()
 	return out, nil
+}
+
+// heardSystem keeps the system node id named, so its card still shows it
+// while the node is away.
+func (s *Service) heardSystem(id, kept, heard string) {
+	if heard == "" || heard == kept {
+		return
+	}
+	if err := s.store.SetNodeOS(id, heard); err != nil {
+		log.Printf("nodes: %s: %v", id, err)
+	}
 }
 
 // ReleaseNode lets the node with id go. told says whether the node heard it
