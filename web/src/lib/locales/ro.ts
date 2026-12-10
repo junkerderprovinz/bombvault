@@ -3597,6 +3597,8 @@ const ro: Partial<Translations> = {
   "placementCode.locationPasswordHidden": "Parola acestei locații este ascunsă și rămâne la serverul ei. Pentru alt server, scrie toată locația împreună cu parola.",
   "placementCode.locationDash": "Gazda sau destinația rclone a unei locații de stocare nu poate începe cu o liniuță. Introdu numele real.",
   "placementCode.linkOutOfMount": "O legătură de deasupra acestei căi iese din Host Data, așa că nimic nu se citește și nu se scrie prin ea. Elimină legătura sau alege altă cale.",
+  "placementCode.linkOutOfMountDesktop": "{folder} se află în spatele unei legături, iar BombVault nu citește și nu scrie prin legături. Legătura duce la {path}. Alege mai bine acel dosar.",
+  "placementCode.linkOutOfMountDesktopUnknown": "{folder} se află în spatele unei legături, iar BombVault nu citește și nu scrie prin legături. Alege mai bine dosarul spre care duce legătura.",
   "placementCode.pathAbsoluteTo": "Aceasta este o cale completă pe gazdă. Căile de aici încep de la Host Data, așa că introdu {path} în schimb sau folosește o destinație restic la distanță, ca rest:, s3: sau rclone:.",
   "placementCode.pathAbsoluteToDesktop": "Aceasta este o cale completă. Introdu {path} în schimb sau folosește o destinație restic la distanță, ca rest:, s3: sau rclone:.",
 

@@ -3607,6 +3607,8 @@ const hi: Partial<Translations> = {
   "placementCode.locationPasswordHidden": "इस जगह का पासवर्ड छिपा है और अपने सर्वर के साथ ही रहता है। दूसरा सर्वर इस्तेमाल करने के लिए पूरी जगह पासवर्ड के साथ लिखें।",
   "placementCode.locationDash": "स्टोरेज जगह का होस्ट या rclone रिमोट डैश से शुरू नहीं हो सकता। उसका असली नाम लिखें।",
   "placementCode.linkOutOfMount": "इस पाथ के ऊपर का एक लिंक Host Data से बाहर जाता है, इसलिए उसके ज़रिए कुछ पढ़ा या लिखा नहीं जाता। लिंक हटाएँ या कोई दूसरा पाथ चुनें।",
+  "placementCode.linkOutOfMountDesktop": "{folder} एक लिंक के पीछे है, और BombVault लिंक के ज़रिए न पढ़ता है न लिखता है। लिंक {path} की ओर जाता है। उसकी जगह वही फ़ोल्डर चुनें।",
+  "placementCode.linkOutOfMountDesktopUnknown": "{folder} एक लिंक के पीछे है, और BombVault लिंक के ज़रिए न पढ़ता है न लिखता है। उसकी जगह वह फ़ोल्डर चुनें जिसकी ओर लिंक जाता है।",
   "placementCode.pathAbsoluteTo": "यह होस्ट का पूरा पाथ है। यहाँ पाथ Host Data से शुरू होते हैं, इसलिए इसकी जगह {path} डालें, या rest:, s3: या rclone: जैसा restic रिमोट इस्तेमाल करें।",
   "placementCode.pathAbsoluteToDesktop": "यह पूरा पाथ है। इसकी जगह {path} डालें, या rest:, s3: या rclone: जैसा restic रिमोट इस्तेमाल करें।",
 

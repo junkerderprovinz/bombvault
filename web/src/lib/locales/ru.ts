@@ -3594,6 +3594,8 @@ const ru: Partial<Translations> = {
   "placementCode.locationPasswordHidden": "Пароль этого расположения скрыт и остаётся при его сервере. Чтобы использовать другой сервер, введите расположение целиком вместе с паролем.",
   "placementCode.locationDash": "Хост или удалённое хранилище rclone у места хранения не может начинаться с дефиса. Укажите настоящее имя.",
   "placementCode.linkOutOfMount": "Ссылка выше этого пути выходит за пределы Host Data, поэтому через неё ничего не читается и не записывается. Удалите ссылку или выберите другой путь.",
+  "placementCode.linkOutOfMountDesktop": "{folder} находится за ссылкой, а BombVault не читает и не записывает через ссылки. Ссылка ведёт в {path}. Выбери лучше эту папку.",
+  "placementCode.linkOutOfMountDesktopUnknown": "{folder} находится за ссылкой, а BombVault не читает и не записывает через ссылки. Выбери лучше папку, на которую ведёт ссылка.",
   "placementCode.pathAbsoluteTo": "Это полный путь на хосте. Пути здесь начинаются от Host Data, поэтому введите вместо него {path} или используйте удалённое место restic, например rest:, s3: или rclone:.",
   "placementCode.pathAbsoluteToDesktop": "Это полный путь. Введите вместо него {path} или используйте удалённое место restic, например rest:, s3: или rclone:.",
 

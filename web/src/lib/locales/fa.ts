@@ -3607,6 +3607,8 @@ const fa: Partial<Translations> = {
   "placementCode.locationPasswordHidden": "گذرواژهٔ این مکان پنهان است و نزد سرور خودش می‌ماند. برای استفاده از سرور دیگر، کل مکان را همراه گذرواژه بنویسید.",
   "placementCode.locationDash": "میزبان یا ریموت rclone یک مکان ذخیره‌سازی نمی‌تواند با خط تیره شروع شود. نام واقعی آن را وارد کنید.",
   "placementCode.linkOutOfMount": "پیوندی بالای این مسیر از Host Data بیرون می‌رود، پس چیزی از طریق آن خوانده یا نوشته نمی‌شود. پیوند را حذف کنید یا مسیر دیگری انتخاب کنید.",
+  "placementCode.linkOutOfMountDesktop": "{folder} پشت یک پیوند است و BombVault از طریق پیوندها نه می‌خواند و نه می‌نویسد. پیوند به {path} اشاره می‌کند. به‌جای آن همان پوشه را انتخاب کن.",
+  "placementCode.linkOutOfMountDesktopUnknown": "{folder} پشت یک پیوند است و BombVault از طریق پیوندها نه می‌خواند و نه می‌نویسد. به‌جای آن پوشه‌ای را انتخاب کن که پیوند به آن اشاره می‌کند.",
   "placementCode.pathAbsoluteTo": "این یک مسیر کامل روی میزبان است. مسیرها این‌جا از Host Data شروع می‌شوند، پس به جایش {path} را وارد کن یا از ریموت restic مثل rest:، s3: یا rclone: استفاده کن.",
   "placementCode.pathAbsoluteToDesktop": "این یک مسیر کامل است. به جایش {path} را وارد کن یا از ریموت restic مثل rest:، s3: یا rclone: استفاده کن.",
 

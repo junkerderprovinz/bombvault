@@ -3607,6 +3607,8 @@ const lv: Partial<Translations> = {
   "placementCode.locationPasswordHidden": "Šīs atrašanās vietas parole ir paslēpta un paliek pie tās servera. Lai izmantotu citu serveri, ievadiet visu atrašanās vietu ar paroli.",
   "placementCode.locationDash": "Krātuves vietas resursdators vai rclone attālā vieta nevar sākties ar domuzīmi. Ievadiet īsto nosaukumu.",
   "placementCode.linkOutOfMount": "Saite virs šī ceļa ved ārpus Host Data, tāpēc caur to nekas netiek lasīts vai rakstīts. Noņemiet saiti vai izvēlieties citu ceļu.",
+  "placementCode.linkOutOfMountDesktop": "{folder} atrodas aiz saites, un BombVault caur saitēm nelasa un neraksta. Saite ved uz {path}. Labāk izvēlies šo mapi.",
+  "placementCode.linkOutOfMountDesktopUnknown": "{folder} atrodas aiz saites, un BombVault caur saitēm nelasa un neraksta. Labāk izvēlies mapi, uz kuru ved saite.",
   "placementCode.pathAbsoluteTo": "Šis ir pilns ceļš resursdatorā. Ceļi šeit sākas no Host Data, tāpēc tā vietā ievadiet {path} vai izmantojiet restic attālo vietu, piemēram, rest:, s3: vai rclone:.",
   "placementCode.pathAbsoluteToDesktop": "Šis ir pilns ceļš. Tā vietā ievadiet {path} vai izmantojiet restic attālo vietu, piemēram, rest:, s3: vai rclone:.",
 

@@ -3596,6 +3596,8 @@ const it: Partial<Translations> = {
   "placementCode.locationPasswordHidden": "La password di questa posizione è nascosta e resta con il suo server. Per usare un altro server, scrivi l'intera posizione con la password.",
   "placementCode.locationDash": "L'host o il remoto rclone di una posizione di archiviazione non può iniziare con un trattino. Inserisci il suo vero nome.",
   "placementCode.linkOutOfMount": "Un collegamento sopra questo percorso esce da Host Data, quindi attraverso di esso non si legge né si scrive nulla. Rimuovi il collegamento o scegli un altro percorso.",
+  "placementCode.linkOutOfMountDesktop": "{folder} si trova dietro un collegamento, e BombVault non legge né scrive attraverso i collegamenti. Il collegamento punta a {path}. Scegli quella cartella.",
+  "placementCode.linkOutOfMountDesktopUnknown": "{folder} si trova dietro un collegamento, e BombVault non legge né scrive attraverso i collegamenti. Scegli la cartella a cui punta il collegamento.",
   "placementCode.pathAbsoluteTo": "Questo è un percorso completo dell'host. Qui i percorsi partono da Host Data, quindi inserisci {path}, oppure usa un remoto restic come rest:, s3: o rclone:.",
   "placementCode.pathAbsoluteToDesktop": "Questo è un percorso completo. Inserisci invece {path}, oppure usa un remoto restic come rest:, s3: o rclone:.",
 

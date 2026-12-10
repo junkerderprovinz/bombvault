@@ -3596,6 +3596,8 @@ const fi: Partial<Translations> = {
   "placementCode.locationPasswordHidden": "Tämän sijainnin salasana on piilotettu ja pysyy palvelimellaan. Jos haluat käyttää toista palvelinta, kirjoita koko sijainti salasanoineen.",
   "placementCode.locationDash": "Tallennussijainnin isäntä tai rclone-etäsijainti ei voi alkaa viivalla. Anna sen oikea nimi.",
   "placementCode.linkOutOfMount": "Tämän polun yläpuolella oleva linkki johtaa ulos Host Datasta, joten sen kautta ei lueta eikä kirjoiteta mitään. Poista linkki tai valitse toinen polku.",
+  "placementCode.linkOutOfMountDesktop": "{folder} on linkin takana, eikä BombVault lue tai kirjoita linkkien kautta. Linkki osoittaa kansioon {path}. Valitse se kansio.",
+  "placementCode.linkOutOfMountDesktopUnknown": "{folder} on linkin takana, eikä BombVault lue tai kirjoita linkkien kautta. Valitse kansio, johon linkki osoittaa.",
   "placementCode.pathAbsoluteTo": "Tämä on isännän täydellinen polku. Polut alkavat täällä Host Datasta, joten kirjoita sen sijaan {path} tai käytä restic-etäsijaintia, kuten rest:, s3: tai rclone:.",
   "placementCode.pathAbsoluteToDesktop": "Tämä on täydellinen polku. Kirjoita sen sijaan {path} tai käytä restic-etäsijaintia, kuten rest:, s3: tai rclone:.",
 

@@ -3607,6 +3607,8 @@ const hr: Partial<Translations> = {
   "placementCode.locationPasswordHidden": "Lozinka ove lokacije je skrivena i ostaje uz njezin poslužitelj. Za drugi poslužitelj unesite cijelu lokaciju s lozinkom.",
   "placementCode.locationDash": "Host ili rclone udaljena lokacija mjesta za pohranu ne može počinjati crticom. Unesite pravi naziv.",
   "placementCode.linkOutOfMount": "Poveznica iznad ove putanje vodi izvan Host Data, pa se kroz nju ništa ne čita ni ne piše. Uklonite poveznicu ili odaberite drugu putanju.",
+  "placementCode.linkOutOfMountDesktop": "{folder} je iza poveznice, a BombVault ne čita i ne piše kroz poveznice. Poveznica vodi na {path}. Odaberi radije tu mapu.",
+  "placementCode.linkOutOfMountDesktopUnknown": "{folder} je iza poveznice, a BombVault ne čita i ne piše kroz poveznice. Odaberi radije mapu na koju poveznica vodi.",
   "placementCode.pathAbsoluteTo": "Ovo je puna putanja na računalu. Putanje ovdje počinju od Host Data, pa umjesto toga unesite {path} ili koristite restic udaljenu lokaciju poput rest:, s3: ili rclone:.",
   "placementCode.pathAbsoluteToDesktop": "Ovo je puna putanja. Umjesto toga unesite {path} ili koristite restic udaljenu lokaciju poput rest:, s3: ili rclone:.",
 

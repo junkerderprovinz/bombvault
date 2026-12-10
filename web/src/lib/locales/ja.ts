@@ -3587,6 +3587,8 @@ const ja: Partial<Translations> = {
   "placementCode.locationPasswordHidden": "この場所のパスワードは非表示で、そのサーバーに結び付いたままです。別のサーバーを使うには、場所全体をパスワードごと入力してください。",
   "placementCode.locationDash": "保存場所のホストや rclone リモートはハイフンで始めることができません。実際の名前を入力してください。",
   "placementCode.linkOutOfMount": "このパスより上のリンクが Host Data の外へ出ているため、そのリンクを通した読み書きは行いません。リンクを削除するか、別のパスを選んでください。",
+  "placementCode.linkOutOfMountDesktop": "{folder} はリンクの先にあり、BombVault はリンクを通して読み書きしません。リンクの行き先は {path} です。代わりにそのフォルダーを選んでください。",
+  "placementCode.linkOutOfMountDesktopUnknown": "{folder} はリンクの先にあり、BombVault はリンクを通して読み書きしません。代わりにリンクの行き先のフォルダーを選んでください。",
   "placementCode.pathAbsoluteTo": "これはホスト上のフルパスです。ここでのパスは Host Data から始まるので、代わりに {path} と入力するか、rest:、s3:、rclone: などの restic リモートを使ってください。",
   "placementCode.pathAbsoluteToDesktop": "これはフルパスです。代わりに {path} と入力するか、rest:、s3:、rclone: などの restic リモートを使ってください。",
 

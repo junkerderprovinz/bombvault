@@ -43,7 +43,12 @@ func TestAWriteUnderTheFilesystemRootFollowsOnlyLinksOfRootOrItsUser(t *testing.
 	if _, err := ResolveForWrite("/", sub); !errors.Is(err, ErrLinkEscape) {
 		t.Errorf("a link of another user: %v, want ErrLinkEscape", err)
 	}
-	if err := CheckStoredPath("/", "/"+sub); !errors.Is(err, ErrLinkEscape) {
+	err = CheckStoredPath("/", "/"+sub)
+	if !errors.Is(err, ErrLinkEscape) {
 		t.Errorf("CheckStoredPath of a path below another user's link: %v, want ErrLinkEscape", err)
+	}
+	var linkErr *LinkError
+	if !errors.As(err, &linkErr) || linkErr.Link != filepath.Join(data, "link") || linkErr.Behind("/"+sub) != filepath.Join(outside, "new") {
+		t.Errorf("CheckStoredPath of a path below another user's link: %#v, want the link and %s", err, filepath.Join(outside, "new"))
 	}
 }

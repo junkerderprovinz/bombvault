@@ -50,6 +50,7 @@ import {
   type RestoreWhat,
   type RestoreWhere,
 } from "../../lib/restorePlan";
+import { linkRefusalText } from "../../lib/placementCodes";
 import { flashZipRefusal, secretsSentence } from "../../lib/secretsRefusal";
 import { SNAPSHOT_MISSING, autoMark, newestId, sourceOfPlace } from "../../lib/timeline";
 import { useToast } from "../../lib/toast";
@@ -518,7 +519,7 @@ function RestoreForm({
       setRefusalFix(null);
       const res = await startRestore({ ...run, withoutRuntime: run.withoutRuntime || retryWithoutRuntime.current });
       if (res.code === SNAPSHOT_MISSING) void missing();
-      const refusal = secretsSentence(t, res.code);
+      const refusal = secretsSentence(t, res.code) ?? linkRefusalText(t, res);
       if (res.ok) setAck({ target: res.target ?? "", created: res.created, safetySnapshot: res.safetySnapshot });
       else if (refusal) return { ...res, error: refusal };
       else if (kind === "zfs" && res.code) {

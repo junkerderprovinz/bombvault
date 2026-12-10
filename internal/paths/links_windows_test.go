@@ -50,8 +50,19 @@ func TestAWriteUnderTheFilesystemRootStopsAtALinkOrJunction(t *testing.T) {
 			if _, err := paths.ResolveForWrite("/", strings.TrimPrefix(stored, "/")); !errors.Is(err, paths.ErrLinkEscape) {
 				t.Errorf("ResolveForWrite(/, %s) = %v, want ErrLinkEscape", stored, err)
 			}
-			if err := paths.CheckStoredPath("/", stored); !errors.Is(err, paths.ErrLinkEscape) {
+			err := paths.CheckStoredPath("/", stored)
+			if !errors.Is(err, paths.ErrLinkEscape) {
 				t.Errorf("CheckStoredPath(/, %s) = %v, want ErrLinkEscape", stored, err)
+			}
+			var linkErr *paths.LinkError
+			if !errors.As(err, &linkErr) {
+				continue
+			}
+			if want := hostfs.Virtual(filepath.Join(data, link)); linkErr.Link != want {
+				t.Errorf("CheckStoredPath(/, %s) names the link %s, want %s", stored, linkErr.Link, want)
+			}
+			if want := hostfs.Virtual(outside) + below; linkErr.Behind(stored) != want {
+				t.Errorf("CheckStoredPath(/, %s) finds the real folder %s, want %s", stored, linkErr.Behind(stored), want)
 			}
 		}
 	}

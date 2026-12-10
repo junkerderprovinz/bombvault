@@ -103,6 +103,26 @@ describe("placementErrorText", () => {
     }
   });
 
+  it("names the folder behind a link and where the link points in the desktop app", () => {
+    vi.stubGlobal("localStorage", { getItem: () => "desktop" });
+    try {
+      const at = "C:\\Users\\Public\\Shared\\Restored";
+      const refusal = { ok: false, error: "x", code: "link-out-of-mount", at, suggest: "D:\\Data\\Restored" };
+      const text = placementErrorText(t, "en", refusal, "settings.error");
+      expect(text).toBe(
+        en["placementCode.linkOutOfMountDesktop"]
+          .replace("{folder}", `\u2066${at}\u2069`)
+          .replace("{path}", "\u2066D:\\Data\\Restored\u2069")
+      );
+      expect(placementErrorText(t, "en", { ok: false, code: "link-out-of-mount", at }, "settings.error")).toBe(
+        en["placementCode.linkOutOfMountDesktopUnknown"].replace("{folder}", `\u2066${at}\u2069`)
+      );
+      expect(text).not.toContain("Host Data");
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it.each([
     ["age-recipient-invalid", "export.encrypt.recipientsInvalid"],
     ["age-recipients-mixed", "export.encrypt.recipientsMixed"],

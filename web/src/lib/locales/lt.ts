@@ -3607,6 +3607,8 @@ const lt: Partial<Translations> = {
   "placementCode.locationPasswordHidden": "Šios vietos slaptažodis paslėptas ir lieka su jos serveriu. Norėdamas naudoti kitą serverį, įvesk visą vietą su slaptažodžiu.",
   "placementCode.locationDash": "Saugojimo vietos pagrindinis kompiuteris ar rclone nuotolinė vieta negali prasidėti brūkšneliu. Įvesk tikrą pavadinimą.",
   "placementCode.linkOutOfMount": "Nuoroda virš šio kelio veda už Host Data ribų, todėl per ją niekas neskaitoma ir nerašoma. Pašalink nuorodą arba pasirink kitą kelią.",
+  "placementCode.linkOutOfMountDesktop": "{folder} yra už nuorodos, o BombVault per nuorodas neskaito ir nerašo. Nuoroda veda į {path}. Verčiau pasirink šį aplanką.",
+  "placementCode.linkOutOfMountDesktopUnknown": "{folder} yra už nuorodos, o BombVault per nuorodas neskaito ir nerašo. Verčiau pasirink aplanką, į kurį veda nuoroda.",
   "placementCode.pathAbsoluteTo": "Tai pilnas kelias pagrindiniame kompiuteryje. Keliai čia prasideda nuo Host Data, tad vietoje jo įvesk {path} arba naudok restic nuotolinę vietą, pvz., rest:, s3: ar rclone:.",
   "placementCode.pathAbsoluteToDesktop": "Tai pilnas kelias. Vietoje jo įvesk {path} arba naudok restic nuotolinę vietą, pvz., rest:, s3: ar rclone:.",
 

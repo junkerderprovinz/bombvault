@@ -11319,7 +11319,7 @@ func (s *Service) prepareRestoreFiles(ctx context.Context, name, source, snapsho
 	if sub := strings.TrimSpace(targetSubPath); sub != "" {
 		t, err := paths.ResolveForWrite(s.cfg.HostMountRoot, sub)
 		if err != nil {
-			return filesRestorePlan{}, errors.New("invalid target folder: must be a relative subpath under the host mount")
+			return filesRestorePlan{}, s.folderRefusal(sub, err, "invalid target folder: must be a relative subpath under the host mount")
 		}
 		if err := s.guardRestoreFolder(t); err != nil {
 			return filesRestorePlan{}, err
@@ -11685,7 +11685,7 @@ func (s *Service) prepareRestoreToPath(ctx context.Context, name, source, snapsh
 	if err != nil {
 		// ErrTraversal and ErrAbsoluteSub leak no host path, but the message stays
 		// generic anyway, as in handleBrowse.
-		return toPathRestorePlan{}, errors.New("invalid target folder: must be a relative subpath under the host mount")
+		return toPathRestorePlan{}, s.folderRefusal(targetSubPath, err, "invalid target folder: must be a relative subpath under the host mount")
 	}
 	if err := s.guardRestoreFolder(target); err != nil {
 		return toPathRestorePlan{}, err
@@ -16776,7 +16776,7 @@ func (s *Service) prepareRestoreFileSet(ctx context.Context, id, snapshotID, sou
 		// rejects an absolute path or any "../" that would escape the mount).
 		t, rErr := paths.ResolveForWrite(s.cfg.HostMountRoot, sub)
 		if rErr != nil {
-			return fileSetRestorePlan{}, errors.New("invalid target folder: must be a relative subpath under the host mount")
+			return fileSetRestorePlan{}, s.folderRefusal(sub, rErr, "invalid target folder: must be a relative subpath under the host mount")
 		}
 		if err := s.guardRestoreFolder(t); err != nil {
 			return fileSetRestorePlan{}, err
@@ -17113,7 +17113,7 @@ func (s *Service) buildFileSetFilesPlan(ctx context.Context, snaps []restic.Snap
 	if sub := strings.TrimSpace(targetSubPath); sub != "" {
 		t, rErr := paths.ResolveForWrite(s.cfg.HostMountRoot, sub)
 		if rErr != nil {
-			return fileSetFilesRestorePlan{}, errors.New("invalid target folder: must be a relative subpath under the host mount")
+			return fileSetFilesRestorePlan{}, s.folderRefusal(sub, rErr, "invalid target folder: must be a relative subpath under the host mount")
 		}
 		if err := s.guardRestoreFolder(t); err != nil {
 			return fileSetFilesRestorePlan{}, err

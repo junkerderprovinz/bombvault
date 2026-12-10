@@ -3594,6 +3594,8 @@ const cs: Partial<Translations> = {
   "placementCode.locationPasswordHidden": "Heslo tohoto umístění je skryté a zůstává u svého serveru. Pro jiný server zadej celé umístění i s heslem.",
   "placementCode.locationDash": "Hostitel nebo vzdálené úložiště rclone nemůže začínat pomlčkou. Zadej skutečný název.",
   "placementCode.linkOutOfMount": "Odkaz nad touto cestou vede ven z Host Data, takže se přes něj nic nečte ani nezapisuje. Odstraň odkaz nebo zvol jinou cestu.",
+  "placementCode.linkOutOfMountDesktop": "{folder} leží za odkazem a BombVault přes odkazy nečte ani nezapisuje. Odkaz vede do {path}. Vyber raději tuto složku.",
+  "placementCode.linkOutOfMountDesktopUnknown": "{folder} leží za odkazem a BombVault přes odkazy nečte ani nezapisuje. Vyber raději složku, do které odkaz vede.",
   "placementCode.pathAbsoluteTo": "Tohle je úplná cesta na hostiteli. Cesty tu začínají v Host Data, takže zadej {path}, nebo použij vzdálené úložiště restic jako rest:, s3: nebo rclone:.",
   "placementCode.pathAbsoluteToDesktop": "Tohle je úplná cesta. Zadej místo ní {path}, nebo použij vzdálené úložiště restic jako rest:, s3: nebo rclone:.",
 
