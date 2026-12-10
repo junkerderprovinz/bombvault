@@ -88,6 +88,30 @@ func TestTheRunningSystemDiskRestoresOntoAnEmptyDisk(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Logf("restore onto disk %d in %s: wrote %d bytes", n, time.Since(start).Round(time.Second), r.Written)
+
+	// The boot entries find Windows by these IDs, so the copy has to keep
+	// them even with the original still attached.
+	want, err := local.(diskimage.Describer).Describe(ctx, sys)
+	if err != nil {
+		t.Fatal(err)
+	}
+	f, err := os.Open(fmt.Sprintf(`\\.\PhysicalDrive%d`, n))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close() //nolint:errcheck // read-only
+	got, err := diskimage.ReadLayout(f, tid)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.EqualFold(got.Identity.GUID, want.Identity.GUID) {
+		t.Errorf("the copy has disk ID %s, the original %s", got.Identity.GUID, want.Identity.GUID)
+	}
+	for i, p := range want.Partitions {
+		if i >= len(got.Partitions) || !strings.EqualFold(got.Partitions[i].GUID, p.GUID) {
+			t.Errorf("partition %d of the copy lost its ID %s", p.Index, p.GUID)
+		}
+	}
 }
 
 // dirRepo keeps each snapshot as a folder with a copy of the staged files.
