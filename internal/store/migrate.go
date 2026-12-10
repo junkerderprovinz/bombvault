@@ -5048,6 +5048,12 @@ func migrateSteps(db *sql.DB) error {
 		}
 	}
 
+	var applied int
+	if err := db.QueryRow(`SELECT count(*) FROM schema_migrations`).Scan(&applied); err != nil {
+		return fmt.Errorf("migrate: count applied: %w", err)
+	}
+	fresh := applied == 0
+
 	for _, m := range migrations {
 		var count int
 		row := db.QueryRow(`SELECT count(*) FROM schema_migrations WHERE version = ?`, m.version)
@@ -5070,12 +5076,12 @@ func migrateSteps(db *sql.DB) error {
 				return fmt.Errorf("migrate: probe v%d (%s): %w", m.version, m.name, perr)
 			}
 			run = !satisfied
-			if satisfied {
-				// Loud on purpose: this only ever fires on a database whose
-				// history crosses the contested 89/90/91 numbering, and the boot
-				// log is where that gets diagnosed.
+			// On a database with a history this means it crosses the contested
+			// 89/90/91 numbering, and the boot log is where that gets diagnosed.
+			// A fresh one got the same columns from an earlier step of this run.
+			if satisfied && !fresh {
 				log.Printf(
-					"migrate: v%d (%s) is already satisfied on this database — its effect shipped under a different migration number; recording it as applied without re-running",
+					"migrate: v%d (%s) is already satisfied on this database: its effect shipped under a different migration number, so it is recorded as applied without running again",
 					m.version, m.name,
 				)
 			}
