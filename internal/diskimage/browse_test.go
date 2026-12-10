@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/junkerderprovinz/bombvault/internal/diskimage"
+	"github.com/junkerderprovinz/bombvault/internal/diskimage/diskimagetest"
 )
 
 // ntfsVolume is the small NTFS volume go-ntfs tests itself with (Apache 2.0).
@@ -109,7 +110,7 @@ func TestTheFilesOfAnImageAreReadFromItsSegments(t *testing.T) {
 	vol := ntfsVolume(t)
 	size := 16 << 20
 	img := make([]byte, size)
-	writeGPT(t, img, []testPart{{first: 2048, last: 2048 + int64(len(vol))/512 - 1, typ: typeBasicData, name: "Basic data partition"}})
+	diskimagetest.WriteGPT(img, []diskimagetest.Part{{First: 2048, Last: 2048 + int64(len(vol))/512 - 1, Type: diskimagetest.TypeBasicData, Name: "Basic data partition"}})
 	copy(img[2048*512:], vol)
 	dir := t.TempDir()
 	path := filepath.Join(dir, "ntfs.img")
