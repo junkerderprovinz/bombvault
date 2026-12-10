@@ -41,6 +41,9 @@ func systemFacts(parts []Partition, iface string) map[string]string {
 		_ = k.Close()
 	}
 	f["windows.build"] = build
+	if p, ok := f["windows.product"]; ok {
+		f["windows.product"] = productName(p, v.BuildNumber)
+	}
 	f["firmware"] = firmware()
 	if f["firmware"] == "uefi" {
 		f["secureboot"] = "off"
@@ -173,4 +176,13 @@ func instanceID(iface string) string {
 		return ""
 	}
 	return strings.ReplaceAll(s[:i], "#", `\`)
+}
+
+// productName corrects the ProductName of Windows 11, which the registry
+// still calls Windows 10.
+func productName(name string, build uint32) string {
+	if build >= 22000 {
+		return strings.Replace(name, "Windows 10", "Windows 11", 1)
+	}
+	return name
 }

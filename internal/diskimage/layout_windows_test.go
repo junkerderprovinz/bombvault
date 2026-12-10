@@ -128,3 +128,12 @@ func TestInstanceIDComesFromTheInterfacePath(t *testing.T) {
 		t.Fatal(got)
 	}
 }
+
+func TestTheProductNameOfWindows11SaysEleven(t *testing.T) {
+	if got := productName("Windows 10 Enterprise Evaluation", 26100); got != "Windows 11 Enterprise Evaluation" {
+		t.Errorf("build 26100: %q", got)
+	}
+	if got := productName("Windows 10 Pro", 19045); got != "Windows 10 Pro" {
+		t.Errorf("build 19045: %q", got)
+	}
+}
