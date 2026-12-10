@@ -170,7 +170,7 @@ func TestEventsTheProgramDoesNotReadDoNotBlockTheHandler(t *testing.T) {
 }
 
 func TestTheServiceStartsDelayedAndRestartsOnFailure(t *testing.T) {
-	c := config()
+	c := Instance.config()
 	if c.StartType != mgr.StartAutomatic || !c.DelayedAutoStart {
 		t.Errorf("start type %d, delayed %v, want delayed automatic", c.StartType, c.DelayedAutoStart)
 	}
@@ -189,7 +189,7 @@ func TestTheServiceStartsDelayedAndRestartsOnFailure(t *testing.T) {
 }
 
 func TestInstallWantsAnAbsolutePath(t *testing.T) {
-	if err := Install(filepath.Join("bin", "bombvault-desktop.exe")); err == nil {
+	if err := Instance.Install(filepath.Join("bin", "bombvault-desktop.exe")); err == nil {
 		t.Fatal("Install took a relative path")
 	}
 }
