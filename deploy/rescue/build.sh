@@ -17,7 +17,7 @@ apt-get -o Acquire::Retries=5 install -y --no-install-recommends live-build ca-c
 work=$(mktemp -d)
 cp -r "$here/config" "$work/"
 install -D -m 0755 "$app" "$work/config/includes.chroot/usr/bin/bombvault-desktop"
-chmod 0755 "$work"/config/hooks/normal/*.hook.chroot
+chmod 0755 "$work"/config/hooks/normal/*.hook.*
 # The app reads the version of a stick from the ISO's application name on
 # Linux and from this file under the stick's drive letter on Windows.
 mkdir -p "$work/config/includes.binary"

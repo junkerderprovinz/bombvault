@@ -29,10 +29,10 @@ qemu-system-x86_64 -machine q35 -enable-kvm -cpu host -smp 2 -m 4096 \
   -drive if=pflash,format=raw,unit=0,file=/usr/share/OVMF/OVMF_CODE_4M.fd,readonly=on \
   -drive if=pflash,format=raw,unit=1,file=rescue-vars.fd \
   -drive file="$iso",media=cdrom,readonly=on \
-  -drive file=target.raw,if=virtio,format=raw,serial=E2ETARGET \
+  -drive file=target.raw,if=none,format=raw,id=target -device virtio-blk-pci,drive=target,serial=E2ETARGET \
   -netdev user,id=net0,hostfwd=tcp:127.0.0.1:8443-:443 -device virtio-net-pci,netdev=net0 \
-  -vga none -display none -serial file:rescue.log \
-  -daemonize -pidfile rescue.pid
+  -vga none -display none -serial file:rescue.log &
+echo $! > rescue.pid
 
 cleanup() {
   [ -f rescue.pid ] && kill "$(cat rescue.pid)" 2> /dev/null || true
@@ -94,7 +94,7 @@ qemu-system-x86_64 -machine q35 -enable-kvm -cpu host -smp 2 -m 2048 \
   -drive if=pflash,format=raw,unit=0,file=/usr/share/OVMF/OVMF_CODE_4M.fd,readonly=on \
   -drive if=pflash,format=raw,unit=1,file=restored-vars.fd \
   -drive file=target.raw,if=virtio,format=raw \
-  -vga none -display none -serial file:restored.log \
-  -daemonize -pidfile restored.pid
+  -vga none -display none -serial file:restored.log &
+echo $! > restored.pid
 waitfor restored.log "login:" 60
 echo "the restored disk boots"

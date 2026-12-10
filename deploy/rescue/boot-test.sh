@@ -46,8 +46,8 @@ qemu-system-x86_64 \
   "${graphics[@]}" \
   -display none \
   -serial file:"$serial" \
-  -monitor unix:"$out/monitor.sock",server,nowait \
-  -daemonize -pidfile "$out/qemu.pid"
+  -monitor unix:"$out/monitor.sock",server,nowait &
+echo $! > "$out/qemu.pid"
 
 stop() {
   if [ -S "$out/monitor.sock" ]; then
