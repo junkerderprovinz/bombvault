@@ -186,6 +186,11 @@ func openDisk(ctx context.Context, key string, d Disk) (*imgDisk, error) {
 	// the segments alone always rebuild a bootable disk.
 	used = append(slices.Clone(used), Range{Off: 0, Len: int64(len(l.Head))}, Range{Off: size - int64(len(l.Tail)), Len: int64(len(l.Tail))})
 	used = normalizeRanges(used, size)
+	for name := range l.Files {
+		if _, err := recordPath(name); err != nil {
+			return nil, err
+		}
+	}
 	m := Manifest{Version: manifestVersion, Key: key, Identity: l.Identity, Size: size, Segment: segmentFor(size)}
 	for _, r := range used {
 		m.Used += r.Len
@@ -476,6 +481,9 @@ func stageAndBackup(ctx context.Context, o BackupOptions, disks []*imgDisk, pare
 		set.Disks = append(set.Disks, d.key)
 	}
 	written := 1 + len(metaFiles)*len(disks)
+	for _, d := range disks {
+		written += len(d.layout.Files)
+	}
 	tags := []string{SetTag(o.SetID), backup.BlocksTag}
 	stager := newStager()
 	var bytesAdded int64
@@ -579,6 +587,15 @@ func writeMeta(o BackupOptions, set SetManifest, disks []*imgDisk, mtime time.Ti
 		}
 		for _, name := range metaFiles {
 			if err := writeFile(filepath.Join(o.StageDir, d.key, filepath.FromSlash(name)), files[name], mtime); err != nil {
+				return err
+			}
+		}
+		for name, b := range d.layout.Files {
+			rel, err := recordPath(name)
+			if err != nil {
+				return err
+			}
+			if err := writeFile(filepath.Join(o.StageDir, d.key, filepath.FromSlash(rel)), b, mtime); err != nil {
 				return err
 			}
 		}

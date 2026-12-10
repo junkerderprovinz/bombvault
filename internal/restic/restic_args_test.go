@@ -1391,3 +1391,14 @@ func TestEveryRestoreThatWritesFilesKeepsHoles(t *testing.T) {
 		}
 	}
 }
+
+func TestLsTreeArgsListsEveryDepthBelowTheFolder(t *testing.T) {
+	got := LsTreeArgs("/repo", "abc", "/disk", Mode{Encrypted: true})
+	sep := slices.Index(got, "--")
+	if !slices.Contains(got[:sep], "--recursive") || !slices.Contains(got[:sep], "--json") {
+		t.Fatalf("got %v, want a recursive JSON listing", got)
+	}
+	if !slices.Equal(got[sep+1:], []string{"abc", "/disk"}) {
+		t.Fatalf("got %v, want the snapshot and folder after --", got)
+	}
+}

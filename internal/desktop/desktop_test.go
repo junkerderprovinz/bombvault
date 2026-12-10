@@ -69,8 +69,8 @@ func TestRunServesTheInterfaceOnTheListenerItIsGiven(t *testing.T) {
 		}
 		time.Sleep(50 * time.Millisecond)
 	}
-	if sections, _ := status["sections"].([]any); len(sections) != 1 || sections[0] != "files" {
-		t.Errorf("sections = %v, want [files]", status["sections"])
+	if sections, _ := status["sections"].([]any); len(sections) != 2 || sections[0] != "files" || sections[1] != "disks" {
+		t.Errorf("sections = %v, want [files disks]", status["sections"])
 	}
 	addr, err := os.ReadFile(filepath.Join(p.DataDir, addressFile))
 	if err != nil || strings.TrimSpace(string(addr)) != base {

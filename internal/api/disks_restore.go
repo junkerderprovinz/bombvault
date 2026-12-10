@@ -1,0 +1,361 @@
+package api
+
+import (
+	"context"
+	"crypto/rand"
+	"encoding/hex"
+	"errors"
+	"log"
+	"slices"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/junkerderprovinz/bombvault/internal/diskimage"
+	"github.com/junkerderprovinz/bombvault/internal/progress"
+	"github.com/junkerderprovinz/bombvault/internal/restic"
+	"github.com/junkerderprovinz/bombvault/internal/store"
+)
+
+// diskImageView is one image of a set as the page lists it.
+type diskImageView struct {
+	ID         string     `json:"id"`
+	SetID      string     `json:"setId"`
+	At         int64      `json:"at"`
+	AddedBytes int64      `json:"addedBytes"`
+	Disks      []diskView `json:"disks"`
+	System     string     `json:"system,omitempty"`
+}
+
+// diskImageRef is where an image lies, kept once the page listed it.
+type diskImageRef struct {
+	set   store.DiskSet
+	disks []diskimage.SnapshotDisk
+}
+
+var (
+	errDiskImageUnknown = errors.New("this image is not among the images of any set")
+	errDiskNotInImage   = errors.New("the image holds no such disk")
+	errDiskTargetGone   = errors.New("the target disk is not attached to this computer")
+	errDiskTargetSystem = errors.New("the running system starts from this disk, so a restore cannot write to it; start the rescue stick for that")
+	errDiskTypedName    = errors.New("the name typed does not match the target disk")
+	errDiskNoTargets    = errors.New("this computer cannot write to its disks here; start the rescue stick to restore onto one")
+)
+
+// ListDiskImages lists the images of a set, newest first. The disks of the
+// newest image are read from the repository; older images show them too,
+// since a disk's layout rarely changes between images.
+func (s *Service) ListDiskImages(ctx context.Context, setID string) ([]diskImageView, error) {
+	set, err := s.store.GetDiskSet(setID)
+	if err != nil {
+		return nil, err
+	}
+	repo, mode, eng, err := s.diskHome(ctx, set)
+	if err != nil {
+		return nil, err
+	}
+	snaps := s.refreshDiskStats(ctx, set.ID, repo, mode)
+	slices.SortFunc(snaps, func(a, b restic.Snapshot) int { return strings.Compare(b.Time, a.Time) })
+	added := map[string]int64{}
+	if runs, err := s.store.ListRunsFiltered(store.RunFilter{TargetIDs: []string{set.ID}, Kinds: []string{diskRunKind}}); err == nil {
+		for _, r := range runs {
+			added[r.SnapshotID] = r.Bytes
+		}
+	}
+	var disks []diskView
+	out := make([]diskImageView, 0, len(snaps))
+	for i, sn := range snaps {
+		if i == 0 {
+			ref, err := s.diskImage(ctx, set, eng, repo, mode, sn.ID)
+			if err != nil {
+				return nil, err
+			}
+			for _, d := range ref.disks {
+				disks = append(disks, newDiskView(d.Manifest.Identity, d.Layout))
+			}
+		}
+		out = append(out, diskImageView{ID: sn.ID, SetID: set.ID, At: parseSnapshotTime(sn.Time).Unix(), AddedBytes: added[sn.ID], Disks: disks})
+	}
+	return out, nil
+}
+
+// diskImage reads the disks an image holds and remembers where it lies.
+func (s *Service) diskImage(ctx context.Context, set store.DiskSet, eng ResticEngine, repo string, mode restic.Mode, snapID string) (diskImageRef, error) {
+	s.disks.mu.Lock()
+	ref, ok := s.disks.images[snapID]
+	s.disks.mu.Unlock()
+	if ok {
+		return ref, nil
+	}
+	disks, err := diskimage.SnapshotDisks(ctx, s.diskRepo(eng, repo, mode), snapID)
+	if err != nil {
+		return diskImageRef{}, err
+	}
+	ref = diskImageRef{set: set, disks: disks}
+	s.disks.mu.Lock()
+	if s.disks.images == nil {
+		s.disks.images = map[string]diskImageRef{}
+	}
+	s.disks.images[snapID] = ref
+	s.disks.mu.Unlock()
+	return ref, nil
+}
+
+// findDiskImage finds the set an image belongs to: the one the page listed it
+// for, else the first set whose repository holds it.
+func (s *Service) findDiskImage(ctx context.Context, snapID string) (diskImageRef, error) {
+	s.disks.mu.Lock()
+	ref, ok := s.disks.images[snapID]
+	s.disks.mu.Unlock()
+	if ok {
+		return ref, nil
+	}
+	sets, err := s.store.ListDiskSets()
+	if err != nil {
+		return diskImageRef{}, err
+	}
+	for _, set := range sets {
+		repo, mode, eng, err := s.diskHome(ctx, set)
+		if err != nil {
+			continue
+		}
+		snaps, err := s.engine.Snapshots(ctx, repo, mode)
+		if err != nil {
+			continue
+		}
+		if slices.ContainsFunc(snaps, func(sn restic.Snapshot) bool {
+			return sn.ID == snapID && slices.Contains(sn.Tags, diskimage.SetTag(set.ID))
+		}) {
+			return s.diskImage(ctx, set, eng, repo, mode, snapID)
+		}
+	}
+	return diskImageRef{}, errDiskImageUnknown
+}
+
+// diskRestoreAsk is what a restore is planned from.
+type diskRestoreAsk struct {
+	Image  string `json:"image"`
+	Source string `json:"source"`
+	Target string `json:"target"`
+	Grow   bool   `json:"grow"`
+	Quick  bool   `json:"quick"`
+	NoTPM  bool   `json:"noTpm"`
+}
+
+type diskPlanStep struct {
+	Partition  diskPartitionView `json:"partition"`
+	Start      int64             `json:"start"`
+	Bytes      int64             `json:"bytes"`
+	Action     string            `json:"action"`
+	WriteBytes int64             `json:"writeBytes"`
+}
+
+type diskRestorePlan struct {
+	Image      diskImageView  `json:"image"`
+	Source     diskView       `json:"source"`
+	Target     diskView       `json:"target"`
+	Steps      []diskPlanStep `json:"steps"`
+	WriteBytes int64          `json:"writeBytes"`
+	Minutes    int64          `json:"minutes"`
+}
+
+// restoreWriteRate is the rough rate a restore writes at, for the estimate.
+const restoreWriteRate = 150 << 20
+
+type plannedRestore struct {
+	ref    diskImageRef
+	plan   *diskimage.Plan
+	target diskimage.Identity
+	view   diskRestorePlan
+	repo   diskimage.Repo
+}
+
+// planDiskRestore works out a restore of one disk of an image onto a disk
+// of this computer, without writing anything.
+func (s *Service) planDiskRestore(ctx context.Context, ask diskRestoreAsk) (plannedRestore, error) {
+	ref, err := s.findDiskImage(ctx, ask.Image)
+	if err != nil {
+		return plannedRestore{}, err
+	}
+	i := slices.IndexFunc(ref.disks, func(d diskimage.SnapshotDisk) bool { return diskID(d.Manifest.Identity) == ask.Source })
+	if i < 0 {
+		return plannedRestore{}, errDiskNotInImage
+	}
+	src, err := s.diskSource()
+	if err != nil {
+		return plannedRestore{}, err
+	}
+	ids, err := src.List(ctx)
+	if err != nil {
+		return plannedRestore{}, err
+	}
+	j := slices.IndexFunc(ids, func(id diskimage.Identity) bool { return diskID(id) == ask.Target })
+	if j < 0 {
+		return plannedRestore{}, errDiskTargetGone
+	}
+	target := ids[j]
+	var targetLayout diskimage.Layout
+	if desc, ok := src.(diskimage.Describer); ok {
+		targetLayout, _ = desc.Describe(ctx, target)
+	}
+	repoPath, mode, eng, err := s.diskHome(ctx, ref.set)
+	if err != nil {
+		return plannedRestore{}, err
+	}
+	repo := s.diskRepo(eng, repoPath, mode)
+	grow := diskimage.GrowNone
+	if ask.Grow && target.Size > ref.disks[i].Manifest.Size {
+		grow = diskimage.GrowSystem
+	}
+	plan, err := diskimage.PlanRestore(ctx, repo, ask.Image, ref.disks[i].Manifest.Key, target, grow)
+	if err != nil {
+		return plannedRestore{}, err
+	}
+	srcLayout := ref.disks[i].Layout
+	v := diskRestorePlan{
+		Source:     newDiskView(plan.Source, srcLayout),
+		Target:     newDiskView(target, targetLayout),
+		WriteBytes: plan.Used(),
+		Steps:      []diskPlanStep{},
+	}
+	v.Image = diskImageView{ID: ask.Image, SetID: ref.set.ID, Disks: []diskView{v.Source}}
+	for k, pp := range plan.Partitions {
+		step := diskPlanStep{Partition: v.Source.Partitions[k], Start: pp.NewStart, Bytes: pp.NewSize, Action: "write", WriteBytes: plan.UsedIn(pp.Start, pp.Size)}
+		switch {
+		case pp.NewStart != pp.Start:
+			step.Action = "move"
+		case pp.NewSize > pp.Size:
+			step.Action = "grow"
+		}
+		v.Steps = append(v.Steps, step)
+	}
+	v.Minutes = max(1, (v.WriteBytes+restoreWriteRate*60-1)/(restoreWriteRate*60))
+	return plannedRestore{ref: ref, plan: plan, target: target, view: v, repo: repo}, nil
+}
+
+// diskRestoreJob is a restore running in the background.
+type diskRestoreJob struct {
+	mu    sync.Mutex
+	view  diskRestoreJobView
+	start time.Time
+}
+
+type diskRestoreJobView struct {
+	ID           string  `json:"id"`
+	Phase        string  `json:"phase"`
+	Done         float64 `json:"done"`
+	WrittenBytes int64   `json:"writtenBytes"`
+	TotalBytes   int64   `json:"totalBytes"`
+	LeftSeconds  int64   `json:"leftSeconds"`
+	BitLocker    bool    `json:"bitlocker"`
+	NoTPM        bool    `json:"noTpm"`
+	Error        string  `json:"error,omitempty"`
+}
+
+func (j *diskRestoreJob) snapshot() diskRestoreJobView {
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	return j.view
+}
+
+func (j *diskRestoreJob) progress(pct float64) {
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	j.view.Done = min(pct/100, 1)
+	j.view.WrittenBytes = int64(j.view.Done * float64(j.view.TotalBytes))
+	if elapsed := time.Since(j.start).Seconds(); j.view.Done > 0.01 {
+		j.view.LeftSeconds = int64(elapsed / j.view.Done * (1 - j.view.Done))
+	}
+}
+
+func (j *diskRestoreJob) finish(err error) {
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	if err != nil {
+		j.view.Phase, j.view.Error = "failed", scrubError(err)
+		return
+	}
+	j.view.Phase, j.view.Done, j.view.WrittenBytes, j.view.LeftSeconds = "done", 1, j.view.TotalBytes, 0
+}
+
+// StartDiskRestore starts a planned restore once typed matches the target
+// disk's model, and returns the job that follows it.
+func (s *Service) StartDiskRestore(ctx context.Context, ask diskRestoreAsk, typed string) (diskRestoreJobView, error) {
+	pr, err := s.planDiskRestore(ctx, ask)
+	if err != nil {
+		return diskRestoreJobView{}, err
+	}
+	if !strings.EqualFold(strings.TrimSpace(typed), strings.TrimSpace(pr.target.Model)) {
+		return diskRestoreJobView{}, errDiskTypedName
+	}
+	if pr.view.Target.System {
+		return diskRestoreJobView{}, errDiskTargetSystem
+	}
+	src, err := s.diskSource()
+	if err != nil {
+		return diskRestoreJobView{}, err
+	}
+	opener, ok := src.(diskimage.TargetOpener)
+	if !ok {
+		return diskRestoreJobView{}, errDiskNoTargets
+	}
+	target, err := opener.OpenTarget(ctx, pr.target)
+	if err != nil {
+		return diskRestoreJobView{}, err
+	}
+	idb := make([]byte, 8)
+	_, _ = rand.Read(idb)
+	job := &diskRestoreJob{start: time.Now(), view: diskRestoreJobView{
+		ID: hex.EncodeToString(idb), Phase: "write", TotalBytes: pr.view.WriteBytes, NoTPM: ask.NoTPM,
+		BitLocker: slices.ContainsFunc(pr.view.Source.Partitions, func(p diskPartitionView) bool { return p.BitLocker }),
+	}}
+	s.disks.mu.Lock()
+	if s.disks.jobs == nil {
+		s.disks.jobs = map[string]*diskRestoreJob{}
+	}
+	s.disks.jobs[job.view.ID] = job
+	s.disks.mu.Unlock()
+
+	go func() {
+		rctx := progress.WithSink(s.StopContext(), job.progress)
+		_, err := diskimage.Restore(rctx, diskimage.RestoreOptions{Repo: pr.repo, Plan: pr.plan, Target: target, TwoWay: ask.Quick && pr.plan.SameDisk})
+		if cErr := target.Close(); err == nil {
+			err = cErr
+		}
+		if err != nil {
+			log.Printf("api: disks: restore onto %s: %v", diskID(pr.target), scrubError(err)) //nolint:gosec // G706: a disk serial from the system
+		}
+		job.finish(err)
+	}()
+	return job.snapshot(), nil
+}
+
+// DiskRestoreJob returns the state of a restore started earlier.
+func (s *Service) DiskRestoreJob(id string) (diskRestoreJobView, bool) {
+	s.disks.mu.Lock()
+	job, ok := s.disks.jobs[id]
+	s.disks.mu.Unlock()
+	if !ok {
+		return diskRestoreJobView{}, false
+	}
+	return job.snapshot(), true
+}
+
+// diskReason is the code the page reads a refusal by.
+func diskReason(err error) string {
+	switch {
+	case errors.Is(err, diskimage.ErrTargetTooSmall):
+		return "target-too-small"
+	case errors.Is(err, errDiskTypedName):
+		return "typed-name"
+	case errors.Is(err, errDiskTargetSystem):
+		return "target-system"
+	case errors.Is(err, errDiskNoTargets), errors.Is(err, errNoDiskSource):
+		return "needs-rescue"
+	case errors.Is(err, errDiskTargetGone), errors.Is(err, errDiskNotInImage), errors.Is(err, errDiskImageUnknown):
+		return "not-found"
+	case errors.Is(err, errDiskSetBusy):
+		return "busy"
+	}
+	return ""
+}

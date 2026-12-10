@@ -1,26 +1,19 @@
 package diskimage_test
 
 import (
-	"archive/tar"
-	"bytes"
 	"context"
 	"encoding/binary"
-	"errors"
 	"fmt"
 	"hash/crc32"
-	"io"
-	"io/fs"
 	"os"
 	"path/filepath"
 	"slices"
-	"sort"
 	"strings"
 	"testing"
-	"time"
 	"unicode/utf16"
 
-	"github.com/junkerderprovinz/bombvault/internal/backup"
 	"github.com/junkerderprovinz/bombvault/internal/diskimage"
+	"github.com/junkerderprovinz/bombvault/internal/diskimage/diskimagetest"
 )
 
 const testSegment = 64 << 10
@@ -171,178 +164,12 @@ func (d *testDisk) image() diskimage.ImageFile {
 	return diskimage.ImageFile{Path: d.path, Identity: d.id, Used: d.used}
 }
 
-// fakeRepo keeps snapshots of a staging folder the way restic does: a file
-// whose size and mtime match its node in the parent is taken over without
-// being read.
-type fakeRepo struct {
-	snaps            map[string]*fakeSnap
-	order            []string
-	next             int
-	ignoreParentOnce bool
-	dumps            []string
-	clock            time.Time
-}
-
-type fakeSnap struct {
-	time  time.Time
-	tags  []string
-	files map[string]fakeFile
-}
-
-type fakeFile struct {
-	size  int64
-	mtime time.Time
-	data  []byte
-}
-
-func newFakeRepo() *fakeRepo {
-	return &fakeRepo{snaps: map[string]*fakeSnap{}, clock: time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)}
-}
-
-func (f *fakeRepo) Backup(_ context.Context, dir, parent string, tags []string) (backup.BlockBackup, error) {
-	var p *fakeSnap
-	if parent != "" {
-		if p = f.snaps[parent]; p == nil {
-			return backup.BlockBackup{}, errors.New("no parent")
-		}
-	}
-	ignore := f.ignoreParentOnce
-	f.ignoreParentOnce = false
-	f.clock = f.clock.Add(time.Minute)
-	snap := &fakeSnap{time: f.clock, tags: slices.Clone(tags), files: map[string]fakeFile{}}
-	var out backup.BlockBackup
-	err := filepath.WalkDir(dir, func(path string, e fs.DirEntry, err error) error {
-		if err != nil || e.IsDir() {
-			return err
-		}
-		rel, _ := filepath.Rel(dir, path)
-		rel = filepath.ToSlash(rel)
-		fi, err := e.Info()
-		if err != nil {
-			return err
-		}
-		if p != nil && !ignore {
-			if old, ok := p.files[rel]; ok && old.size == fi.Size() && old.mtime.Equal(fi.ModTime()) {
-				snap.files[rel] = old
-				out.Unmodified++
-				return nil
-			}
-		}
-		data, err := os.ReadFile(path) //nolint:gosec // a temp file of the test
-		if err != nil {
-			return err
-		}
-		snap.files[rel] = fakeFile{size: fi.Size(), mtime: fi.ModTime(), data: data}
-		out.Summary.Bytes += int64(len(bytes.TrimRight(data, "\x00")))
-		if p != nil {
-			if _, ok := p.files[rel]; ok {
-				out.Changed++
-				return nil
-			}
-		}
-		out.New++
-		return nil
-	})
-	if err != nil {
-		return backup.BlockBackup{}, err
-	}
-	f.next++
-	id := fmt.Sprintf("%064x", f.next)
-	f.snaps[id] = snap
-	f.order = append(f.order, id)
-	out.Summary.SnapshotID = id
-	return out, nil
-}
-
-func (f *fakeRepo) Snapshots(_ context.Context, tag string) ([]diskimage.Snapshot, error) {
-	var out []diskimage.Snapshot
-	for _, id := range f.order {
-		s := f.snaps[id]
-		if slices.Contains(s.tags, tag) {
-			out = append(out, diskimage.Snapshot{ID: id, Time: s.time, Tags: slices.Clone(s.tags)})
-		}
-	}
-	return out, nil
-}
-
-func (f *fakeRepo) Files(_ context.Context, id, dir string) ([]backup.BlockNode, error) {
-	s := f.snaps[id]
-	if s == nil {
-		return nil, errors.New("no snapshot")
-	}
-	prefix := strings.Trim(dir, "/")
-	if prefix != "" {
-		prefix += "/"
-	}
-	var out []backup.BlockNode
-	for rel, file := range s.files {
-		if name, ok := strings.CutPrefix(rel, prefix); ok {
-			out = append(out, backup.BlockNode{Name: name, Size: file.size, Mtime: file.mtime})
-		}
-	}
-	return out, nil
-}
-
-func (f *fakeRepo) Dump(_ context.Context, id, p string, w io.Writer) error {
-	f.dumps = append(f.dumps, p)
-	s := f.snaps[id]
-	if s == nil {
-		return errors.New("no snapshot")
-	}
-	rel := strings.TrimPrefix(p, "/")
-	if file, ok := s.files[rel]; ok {
-		_, err := w.Write(file.content())
-		return err
-	}
-	tw := tar.NewWriter(w)
-	var names []string
-	for name := range s.files {
-		if strings.HasPrefix(name, rel+"/") {
-			names = append(names, name)
-		}
-	}
-	if len(names) == 0 {
-		return fmt.Errorf("%s: no such file or folder", p)
-	}
-	sort.Strings(names)
-	for _, name := range names {
-		file := s.files[name]
-		if err := tw.WriteHeader(&tar.Header{Name: name, Mode: 0o600, Size: file.size, Typeflag: tar.TypeReg}); err != nil {
-			return err
-		}
-		if _, err := tw.Write(file.content()); err != nil {
-			return err
-		}
-	}
-	return tw.Close()
-}
-
-func (file fakeFile) content() []byte {
-	if int64(len(file.data)) == file.size {
-		return file.data
-	}
-	return make([]byte, file.size)
-}
-
-func (f *fakeRepo) Forget(_ context.Context, ids []string) error {
-	for _, id := range ids {
-		delete(f.snaps, id)
-		f.order = slices.DeleteFunc(f.order, func(o string) bool { return o == id })
-	}
-	return nil
-}
-
-func (f *fakeRepo) latest() (string, *fakeSnap) {
-	id := f.order[len(f.order)-1]
-	return id, f.snaps[id]
-}
-
 // segments puts the segments of one disk of a snapshot back together.
-func (s *fakeSnap) segments(t *testing.T, key string, size int) []byte {
+func segments(t *testing.T, s *diskimagetest.Snap, key string, size int) []byte {
 	t.Helper()
 	out := make([]byte, size)
 	n := 0
-	for rel, file := range s.files {
+	for rel, file := range s.Files {
 		name, ok := strings.CutPrefix(rel, key+"/seg/")
 		if !ok {
 			continue
@@ -351,11 +178,31 @@ func (s *fakeSnap) segments(t *testing.T, key string, size int) []byte {
 		if _, err := fmt.Sscanf(name[strings.LastIndex(name, "/")+1:], "%d", &idx); err != nil {
 			t.Fatal(err)
 		}
-		copy(out[idx*testSegment:], file.content())
+		copy(out[idx*testSegment:], file.Content())
 		n++
 	}
 	if want := (size + testSegment - 1) / testSegment; n != want {
 		t.Fatalf("snapshot holds %d segments of %s, want %d", n, key, want)
 	}
 	return out
+}
+
+// newRepoRun takes one image of imgs into a new repository.
+func newRepoRun(t *testing.T, imgs ...diskimage.ImageFile) *diskimagetest.Repo {
+	t.Helper()
+	src := diskimage.ImageSource{Images: imgs}
+	ids, err := src.List(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	repo := diskimagetest.NewRepo()
+	dir := t.TempDir()
+	_, err = diskimage.Backup(context.Background(), diskimage.BackupOptions{
+		SetID: "1", Source: src, Disks: ids, Repo: repo,
+		StageDir: filepath.Join(dir, "stage"), CacheDir: filepath.Join(dir, "cache"),
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return repo
 }

@@ -564,6 +564,7 @@ func (h *Handler) Router() http.Handler {
 	mux.HandleFunc("POST /api/files/sets/{id}/restore", h.handleRestoreFileSet)
 	mux.HandleFunc("POST /api/files/sets/{id}/restore-files", h.handleRestoreFileSetFiles)
 	mux.HandleFunc("POST /api/files/discover", h.handleDiscoverFiles)
+	h.registerDiskRoutes(mux)
 
 	// Placement of one container, VM or file set.
 	mux.HandleFunc("POST /api/items/{domain}/{name}/placement/preview", h.handlePreviewItemPlacement)

@@ -66,62 +66,40 @@ func (p *Plan) Moves() bool {
 	return false
 }
 
-// PlanRestore reads disk key of a snapshot and works out how it goes onto a
-// disk like target. An empty key picks the only disk of the snapshot.
-func PlanRestore(ctx context.Context, repo Repo, snapshotID, key string, target Identity, grow string) (*Plan, error) {
-	if key == "" {
-		var buf bytes.Buffer
-		if err := repo.Dump(ctx, snapshotID, "/"+SetManifestName, &buf); err != nil {
-			return nil, fmt.Errorf("read the disks of the image: %w", err)
-		}
-		set, err := parseSetManifest(buf.Bytes())
-		if err != nil {
-			return nil, err
-		}
-		if len(set.Disks) != 1 {
-			return nil, fmt.Errorf("the image holds %d disks, so pick the one to restore", len(set.Disks))
-		}
-		key = set.Disks[0]
-	}
+// ReadRecords returns the records the layout of disk key carried when the
+// snapshot was taken, by name.
+func ReadRecords(ctx context.Context, repo Repo, snapshotID, key string) (map[string][]byte, error) {
 	if !keyRe.MatchString(key) {
 		return nil, fmt.Errorf("bad disk key %q", key)
 	}
-	read := func(name string) ([]byte, error) {
-		var buf bytes.Buffer
-		if err := repo.Dump(ctx, snapshotID, path.Join("/", key, name), &buf); err != nil {
-			return nil, fmt.Errorf("read %s of disk %s: %w", name, key, err)
+	dir := path.Join("/", key, recordsDir)
+	nodes, err := repo.Files(ctx, snapshotID, dir)
+	if err != nil {
+		return nil, fmt.Errorf("list the records of disk %s: %w", key, err)
+	}
+	out := map[string][]byte{}
+	for _, n := range nodes {
+		if _, err := recordPath(n.Name); err != nil {
+			return nil, err
 		}
-		return buf.Bytes(), nil
+		var buf bytes.Buffer
+		if err := repo.Dump(ctx, snapshotID, path.Join(dir, n.Name), &buf); err != nil {
+			return nil, fmt.Errorf("read record %s of disk %s: %w", n.Name, key, err)
+		}
+		out[n.Name] = buf.Bytes()
 	}
-	b, err := read(ManifestName)
-	if err != nil {
-		return nil, err
-	}
-	m, err := ParseManifest(b)
-	if err != nil {
-		return nil, err
-	}
-	var l Layout
-	if b, err = read(layoutName); err == nil {
-		err = json.Unmarshal(b, &l)
-	}
-	if err != nil {
-		return nil, err
-	}
-	p := &Plan{Snapshot: snapshotID, Key: key, Source: m.Identity, Target: target, Scheme: l.Scheme, Grow: grow, man: m}
-	if p.head, err = read(headName); err != nil {
-		return nil, err
-	}
-	if p.tail, err = read(tailName); err != nil {
-		return nil, err
-	}
-	if b, err = read(usedName); err != nil {
-		return nil, err
-	}
-	if p.used, err = decodeUsed(b, m.Size); err != nil {
-		return nil, err
-	}
+	return out, nil
+}
 
+// PlanRestore reads disk key of a snapshot and works out how it goes onto a
+// disk like target. An empty key picks the only disk of the snapshot.
+func PlanRestore(ctx context.Context, repo Repo, snapshotID, key string, target Identity, grow string) (*Plan, error) {
+	d, err := readDisk(ctx, repo, snapshotID, key)
+	if err != nil {
+		return nil, err
+	}
+	m, l := d.man, d.layout
+	p := &Plan{Snapshot: snapshotID, Key: d.key, Source: m.Identity, Target: target, Scheme: l.Scheme, Grow: grow, man: m, used: d.used, head: d.head, tail: d.tail}
 	if target.Size < m.Size {
 		return nil, fmt.Errorf("%w (%d bytes, the image needs %d)", ErrTargetTooSmall, target.Size, m.Size)
 	}
@@ -426,4 +404,122 @@ func pipeDump(ctx context.Context, repo Repo, snapshotID, p string, write func(i
 		werr = fmt.Errorf("restic dump: %w", dErr)
 	}
 	return werr
+}
+
+// UsedIn is how many bytes of [off, off+n) of the image's disk held data.
+func (p *Plan) UsedIn(off, n int64) int64 {
+	var sum int64
+	for _, r := range rangesIn(p.used, off, n) {
+		sum += r.Len
+	}
+	return sum
+}
+
+// Used is how many bytes of the image's disk held data.
+func (p *Plan) Used() int64 { return p.man.Used }
+
+// SnapshotDisk is one disk of a snapshot with its partition table.
+type SnapshotDisk struct {
+	Manifest Manifest
+	Layout   Layout
+}
+
+// SnapshotDisks reads the manifest and layout of every disk a snapshot
+// holds, in the order of the set.
+func SnapshotDisks(ctx context.Context, repo Repo, snapshotID string) ([]SnapshotDisk, error) {
+	var buf bytes.Buffer
+	if err := repo.Dump(ctx, snapshotID, "/"+SetManifestName, &buf); err != nil {
+		return nil, fmt.Errorf("read the disks of the image: %w", err)
+	}
+	set, err := parseSetManifest(buf.Bytes())
+	if err != nil {
+		return nil, err
+	}
+	out := make([]SnapshotDisk, 0, len(set.Disks))
+	for _, key := range set.Disks {
+		var d SnapshotDisk
+		buf.Reset()
+		if err := repo.Dump(ctx, snapshotID, path.Join("/", key, ManifestName), &buf); err != nil {
+			return nil, fmt.Errorf("read disk %s of the image: %w", key, err)
+		}
+		if d.Manifest, err = ParseManifest(buf.Bytes()); err != nil {
+			return nil, err
+		}
+		buf.Reset()
+		if err := repo.Dump(ctx, snapshotID, path.Join("/", key, layoutName), &buf); err != nil {
+			return nil, fmt.Errorf("read the layout of disk %s: %w", key, err)
+		}
+		if err := json.Unmarshal(buf.Bytes(), &d.Layout); err != nil {
+			return nil, fmt.Errorf("read the layout of disk %s: %w", key, err)
+		}
+		out = append(out, d)
+	}
+	return out, nil
+}
+
+// storedDisk is what a snapshot keeps of one disk besides its segments.
+type storedDisk struct {
+	key        string
+	man        Manifest
+	layout     Layout
+	used       []Range
+	head, tail []byte
+}
+
+// readDisk reads disk key of a snapshot. An empty key picks the only disk
+// of the snapshot.
+func readDisk(ctx context.Context, repo Repo, snapshotID, key string) (storedDisk, error) {
+	if key == "" {
+		var buf bytes.Buffer
+		if err := repo.Dump(ctx, snapshotID, "/"+SetManifestName, &buf); err != nil {
+			return storedDisk{}, fmt.Errorf("read the disks of the image: %w", err)
+		}
+		set, err := parseSetManifest(buf.Bytes())
+		if err != nil {
+			return storedDisk{}, err
+		}
+		if len(set.Disks) != 1 {
+			return storedDisk{}, fmt.Errorf("the image holds %d disks, so pick the one to restore", len(set.Disks))
+		}
+		key = set.Disks[0]
+	}
+	if !keyRe.MatchString(key) {
+		return storedDisk{}, fmt.Errorf("bad disk key %q", key)
+	}
+	read := func(name string) ([]byte, error) {
+		var buf bytes.Buffer
+		if err := repo.Dump(ctx, snapshotID, path.Join("/", key, name), &buf); err != nil {
+			return nil, fmt.Errorf("read %s of disk %s: %w", name, key, err)
+		}
+		return buf.Bytes(), nil
+	}
+	b, err := read(ManifestName)
+	if err != nil {
+		return storedDisk{}, err
+	}
+	m, err := ParseManifest(b)
+	if err != nil {
+		return storedDisk{}, err
+	}
+	var l Layout
+	if b, err = read(layoutName); err == nil {
+		err = json.Unmarshal(b, &l)
+	}
+	if err != nil {
+		return storedDisk{}, err
+	}
+	d := storedDisk{key: key, man: m, layout: l}
+	if d.head, err = read(headName); err != nil {
+		return storedDisk{}, err
+	}
+	if d.tail, err = read(tailName); err != nil {
+		return storedDisk{}, err
+	}
+	if b, err = read(usedName); err != nil {
+		return storedDisk{}, err
+	}
+	if d.used, err = decodeUsed(b, m.Size); err != nil {
+		return storedDisk{}, err
+	}
+	return d, nil
 }

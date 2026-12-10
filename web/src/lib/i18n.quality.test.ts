@@ -61,11 +61,11 @@ const SAME_AS_EN_IS_FINE = new Set<string>([
 ]);
 
 /**
- * The strings of the disk image screens, which every locale shows in English
- * until their wording is settled together with the screens. They are then
- * translated in one pass and leave this list.
+ * The strings of the disk image and rescue screens, which every locale shows
+ * in English until their wording is settled together with the screens. They
+ * are then translated in one pass and the prefixes leave this list.
  */
-const AWAITING_PREFIXES = ["desk.", "disks.", "rescue."];
+const AWAITING_PREFIXES = ["disks.", "rescue."];
 const awaitingTranslation = (key: string) => AWAITING_PREFIXES.some((p) => key.startsWith(p));
 
 /** A value nobody would translate: a unit, a number, a protocol, a symbol. */

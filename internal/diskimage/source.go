@@ -66,6 +66,10 @@ type Layout struct {
 	// System records what boot repair and the restore warnings need, such as
 	// "windows.build", "firmware", "secureboot" or "linux.distro".
 	System map[string]string `json:"system,omitempty"`
+	// Files are records a source keeps beside the table, by slash-separated
+	// name, such as an sfdisk dump, LVM metadata or a LUKS header. They are
+	// stored under layout/ inside the repository and nowhere else.
+	Files map[string][]byte `json:"-"`
 }
 
 // Disk is one disk frozen at a point in time: a shadow set on Windows, a

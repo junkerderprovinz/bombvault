@@ -275,12 +275,12 @@ test("every step of the first start has the welcome's size and keeps its buttons
   }
 });
 
-test("adding opens the folder form straight away, with nothing a server has", async ({ page }) => {
+test("adding offers a folder or the whole disk and nothing a server has", async ({ page }) => {
   await open(page, "/backups");
   await page.getByRole("button", { name: t("folders.add") }).click();
   const dialog = page.getByRole("dialog");
-  await expect(dialog.locator("[data-location-buttons]")).toBeVisible();
-  await expect(dialog.getByRole("button", { name: new RegExp(`^${t("backups.add.disk")}`) })).toHaveCount(0);
+  await expect(dialog.getByRole("button", { name: new RegExp(`^${t("backups.add.folder")}`) })).toBeVisible();
+  await expect(dialog.getByRole("button", { name: new RegExp(`^${t("backups.add.disk")}`) })).toBeVisible();
   await expect(dialog).not.toContainText("ZFS");
   await expect(dialog).not.toContainText("/mnt");
 });
@@ -299,8 +299,15 @@ test("the first start leads a computer on its own to its first folder", async ({
   await expect(page.getByTestId("desktop-sidebar")).toHaveCount(0);
   await page.getByRole("button", { name: new RegExp(`^${t("desk.alone")}`) }).click();
 
+  await expect(page.getByText(t("desk.whatIntro"))).toBeVisible();
+  await expect(page.getByRole("switch")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: new RegExp(`^${t("desk.pickDisk")}`) })).toBeVisible();
+  await page.getByRole("button", { name: t("common.back"), exact: true }).click();
+  await page.getByRole("button", { name: new RegExp(`^${t("desk.alone")}`) }).click();
+  await page.getByRole("button", { name: new RegExp(`^${t("desk.pickFolder")}`) }).click();
+
   await expect(page).toHaveURL(/\/backups$/);
-  await expect(page.getByRole("dialog").locator("[data-location-buttons]")).toBeVisible();
+  await expect(page.getByRole("dialog")).toBeVisible();
   expect(calls.started).toBe(1);
   expect((await overflow(page)).pan).toBe(0);
 });
@@ -365,6 +372,7 @@ test("adding a folder offers its storage locations as plain buttons, without lin
   await open(page, "/backups");
   await page.getByRole("button", { name: t("folders.add"), exact: true }).click();
   const dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: new RegExp(`^${t("backups.add.folder")}`) }).click();
   const places = dialog.locator("[data-location-buttons]");
   await expect(places).toBeVisible();
   await expect(places.getByRole("button")).not.toHaveCount(0);
