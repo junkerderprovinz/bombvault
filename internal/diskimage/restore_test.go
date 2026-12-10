@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/binary"
 	"errors"
+	"fmt"
 	"hash/crc32"
 	"os"
 	"path/filepath"
@@ -155,6 +156,63 @@ func TestRestoreOntoABiggerDiskGrowsTheLastPartition(t *testing.T) {
 	}
 	if plan.Partitions[1].NewSize != l.Partitions[1].Size {
 		t.Fatal("the plan does not say how big the partition gets")
+	}
+}
+
+// growingTarget is an image target that grows file systems by recording them.
+type growingTarget struct {
+	diskimage.Target
+	grown []diskimage.Partition
+	err   error
+}
+
+func (g *growingTarget) GrowFileSystem(_ context.Context, p diskimage.Partition) error {
+	g.grown = append(g.grown, p)
+	return g.err
+}
+
+func TestARestoreGrowsTheFileSystemOfThePartitionItMadeBigger(t *testing.T) {
+	r := newRun(t, 4<<20)
+	r.backup()
+	id, _ := r.repo.Latest()
+	target := diskimage.Identity{Serial: "BIG", Model: "Test Disk", Size: 8 << 20, Sector: 512}
+	restore := func(tgt diskimage.Target) (diskimage.RestoreResult, *diskimage.Plan) {
+		t.Helper()
+		plan, err := diskimage.PlanRestore(context.Background(), r.repo, id, "", target, diskimage.GrowLast)
+		if err != nil {
+			t.Fatal(err)
+		}
+		res, err := diskimage.Restore(context.Background(), diskimage.RestoreOptions{Repo: r.repo, Plan: plan, Target: tgt})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return res, plan
+	}
+	open := func(name string) diskimage.Target {
+		tgt, err := diskimage.CreateImageTarget(filepath.Join(r.dir, name), target)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { _ = tgt.Close() })
+		return tgt
+	}
+
+	g := &growingTarget{Target: open("grow.img")}
+	res, plan := restore(g)
+	want := plan.Partitions[1]
+	if len(g.grown) != 1 || g.grown[0].Index != want.Index || g.grown[0].Start != want.NewStart || g.grown[0].Size != want.NewSize {
+		t.Fatalf("grew %+v, want partition %d at its new size %d", g.grown, want.Index, want.NewSize)
+	}
+	if len(res.Grown) != 1 || !res.Grown[0].Filled {
+		t.Fatalf("result %+v, want the partition's file system filled", res.Grown)
+	}
+
+	g = &growingTarget{Target: open("unsafe.img"), err: fmt.Errorf("%w: it is encrypted", diskimage.ErrGrowUnsafe)}
+	if res, _ = restore(g); len(res.Grown) != 1 || res.Grown[0].Filled || res.Grown[0].Why != diskimage.WhyUnsafe {
+		t.Fatalf("result %+v, want a file system left alone as unsafe", res.Grown)
+	}
+	if res, _ = restore(open("plain.img")); len(res.Grown) != 1 || res.Grown[0].Filled || res.Grown[0].Why != diskimage.WhyNotHere {
+		t.Fatalf("result %+v, want a file system this target cannot grow", res.Grown)
 	}
 }
 

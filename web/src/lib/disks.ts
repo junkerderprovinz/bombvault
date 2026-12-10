@@ -140,6 +140,8 @@ export interface RestoreJob {
   bitlocker: boolean;
   noTpm: boolean;
   error?: string;
+  /** The partitions the restore made bigger whose file system kept its old size. */
+  unfilled?: { name: string; why: "not-here" | "unsafe" | "failed" }[];
 }
 
 export interface RescueStick {
@@ -269,8 +271,16 @@ export const drillDiskSet = (id: string, kind: "image" | "boot") =>
 /** GET /api/disks/images?set= */
 export const listDiskImages = (set: string) => call<{ ok: boolean; images: DiskImage[] }>(`/api/disks/images?set=${encodeURIComponent(set)}`);
 
-/** GET /api/disks/images/{id}/files */
-export const listImageFiles = (id: string) => call<{ ok: boolean; files: ImageFile[] }>(`/api/disks/images/${encodeURIComponent(id)}/files`);
+/** GET /api/disks/images/{id}/files lists one folder of an image, or its
+ *  volumes without a path. A big folder comes in pages: next names the entry
+ *  the following page starts after. */
+export function listImageFiles(id: string, path = "", after = "") {
+  const q = new URLSearchParams();
+  if (path) q.set("path", path);
+  if (after) q.set("after", after);
+  const query = q.size > 0 ? `?${q}` : "";
+  return call<{ ok: boolean; files: ImageFile[]; next?: string }>(`/api/disks/images/${encodeURIComponent(id)}/files${query}`);
+}
 
 /** POST /api/disks/images/{id}/extract */
 export const extractImageFiles = (id: string, paths: string[], target: string) =>

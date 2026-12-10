@@ -137,6 +137,9 @@ const FILES = [
   "EFI/EFI/Microsoft/Boot/BCD",
 ];
 
+// FILES_PAGE is small so the folders of the mock image come in pages too.
+const FILES_PAGE = 3;
+
 function fileList() {
   const out: { path: string; type: "dir" | "file"; size?: number }[] = [];
   const dirs = new Set<string>();
@@ -202,9 +205,10 @@ const posted = (route: Route) => (route.request().postDataJSON() ?? {}) as Recor
 export async function stageDisks(page: Page, { pace = 0.04, oldStick = true }: { pace?: number; oldStick?: boolean } = {}): Promise<DiskCalls> {
   const calls: DiskCalls = { saved: [], started: [], drills: [], extracted: [], written: [], found: [] };
   const sets = SETS.map((s) => ({ ...s }));
-  let job: { id: string; phase: string; done: number; totalBytes: number; bitlocker: boolean; noTpm: boolean } | null = null;
+  let job: { id: string; phase: string; done: number; totalBytes: number; bitlocker: boolean; noTpm: boolean; unfilled?: { name: string; why: string }[] } | null = null;
   let media = { downloaded: false };
   let rescue: { phase: string; done: number } | null = null;
+  let grown = false;
   let network = { connected: true, via: "cable", address: "192.168.10.57", wifi: [{ ssid: "Zuhause", strength: 0.9, locked: true }, { ssid: "Nachbar-5G", strength: 0.4, locked: true }] };
 
   const at = (path: string) => (url: URL) => url.pathname === path;
@@ -249,7 +253,13 @@ export async function stageDisks(page: Page, { pace = 0.04, oldStick = true }: {
       calls.extracted.push(body);
       return json(route, { ok: true, count: body.paths.length });
     }
-    return json(route, { ok: true, files: fileList() });
+    const q = new URL(route.request().url()).searchParams;
+    const folder = q.get("path") ?? "";
+    const inFolder = fileList().filter((f) => f.path.slice(0, f.path.lastIndexOf("/")) === folder);
+    const from = inFolder.findIndex((f) => f.path.endsWith("/" + (q.get("after") ?? "")));
+    const page = inFolder.slice(q.get("after") ? from + 1 : 0).slice(0, FILES_PAGE);
+    const more = inFolder.length > (q.get("after") ? from + 1 : 0) + page.length;
+    return json(route, { ok: true, files: page, next: more ? page[page.length - 1].path.split("/").pop() : "" });
   });
   await page.route(at("/api/disks/restore/plan"), (route) => json(route, { ok: true, plan: plan(route.request().postDataJSON()) }));
   await page.route(at("/api/disks/restore"), (route) => {
@@ -258,6 +268,7 @@ export async function stageDisks(page: Page, { pace = 0.04, oldStick = true }: {
     const p = plan(ask);
     if (ask.typed.trim() !== p.target.model) return json(route, { ok: false, reason: "name" });
     const total = ask.quick && p.quickBytes ? p.quickBytes : p.writeBytes;
+    grown = ask.grow && p.steps.some((x) => x.action === "grow");
     job = { id: "r1", phase: "write", done: 0, totalBytes: total, bitlocker: p.source.partitions.some((x) => "bitlocker" in x && x.bitlocker), noTpm: ask.noTpm };
     return json(route, { ok: true, job: { ...job, writtenBytes: 0, leftSeconds: 0 } });
   });
@@ -268,7 +279,7 @@ export async function stageDisks(page: Page, { pace = 0.04, oldStick = true }: {
       if (job.done >= 1) job = { ...job, phase: "boot", done: 0 };
     } else if (job.phase === "boot") {
       job.done = Math.min(1, job.done + pace * 4);
-      if (job.done >= 1) job = { ...job, phase: "done", done: 1 };
+      if (job.done >= 1) job = { ...job, phase: "done", done: 1, unfilled: grown ? [{ name: "C: Windows", why: "not-here" }] : undefined };
     }
     const written = job.phase === "write" ? job.totalBytes * job.done : job.totalBytes;
     return json(route, { ok: true, job: { ...job, writtenBytes: written, leftSeconds: job.phase === "write" ? Math.round((1 - job.done) / pace) * 25 : 0 } });

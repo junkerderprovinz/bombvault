@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/junkerderprovinz/bombvault/internal/diskimage"
+	"github.com/junkerderprovinz/bombvault/internal/diskimage/diskimagetest"
 )
 
 // ntfsVolume is the small NTFS volume go-ntfs tests itself with (Apache 2.0).
@@ -69,6 +70,36 @@ func TestAnNTFSVolumeListsItsFilesAndReadsOne(t *testing.T) {
 	}
 }
 
+func TestAFolderIsListedOnePageAtATime(t *testing.T) {
+	img := ntfsVolume(t)
+	v, err := diskimage.OpenVolume(bytes.NewReader(img), 0, int64(len(img)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	names := func(es []diskimage.Entry) []string {
+		var out []string
+		for _, e := range es {
+			out = append(out, e.Path)
+		}
+		return out
+	}
+	page, more, err := v.List("", "", 2)
+	if err != nil || !more || !slices.Equal(names(page), []string{"Folder A", "ones.bin"}) {
+		t.Fatalf("first page = %v, more %v, %v", names(page), more, err)
+	}
+	page, more, err = v.List("", "ones.bin", 2)
+	if err != nil || more || !slices.Equal(names(page), []string{"System Volume Information"}) || !page[0].Dir {
+		t.Fatalf("second page = %+v, more %v, %v", page, more, err)
+	}
+	page, _, err = v.List("Folder A/Folder B", "", 10)
+	if err != nil || len(page) != 1 || page[0].Path != "Folder A/Folder B/Hello world text document.txt" || page[0].Size != 12 {
+		t.Fatalf("subfolder = %+v, %v", page, err)
+	}
+	if _, _, err := v.List("ones.bin", "", 10); err == nil {
+		t.Error("a file was listed as a folder")
+	}
+}
+
 func TestAPartitionThatHoldsNoNTFSIsRefused(t *testing.T) {
 	if _, err := diskimage.OpenVolume(bytes.NewReader(make([]byte, 1<<20)), 0, 1<<20); err != diskimage.ErrNoFileSystem {
 		t.Errorf("err = %v, want ErrNoFileSystem", err)
@@ -79,7 +110,7 @@ func TestTheFilesOfAnImageAreReadFromItsSegments(t *testing.T) {
 	vol := ntfsVolume(t)
 	size := 16 << 20
 	img := make([]byte, size)
-	writeGPT(t, img, []testPart{{first: 2048, last: 2048 + int64(len(vol))/512 - 1, typ: typeBasicData, name: "Basic data partition"}})
+	diskimagetest.WriteGPT(img, []diskimagetest.Part{{First: 2048, Last: 2048 + int64(len(vol))/512 - 1, Type: diskimagetest.TypeBasicData, Name: "Basic data partition"}})
 	copy(img[2048*512:], vol)
 	dir := t.TempDir()
 	path := filepath.Join(dir, "ntfs.img")

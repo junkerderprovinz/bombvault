@@ -9,7 +9,10 @@ import (
 	"log"
 	"os"
 	"path"
+	"slices"
 	"strings"
+	"sync"
+	"time"
 
 	"github.com/junkerderprovinz/bombvault/internal/diskimage"
 	"github.com/junkerderprovinz/bombvault/internal/hostfs"
@@ -30,13 +33,72 @@ type imageVolume struct {
 	vol  *diskimage.Volume
 }
 
-// imageCacheBytes bounds the segments one browse keeps in memory.
+// imageCacheBytes bounds the segments one open image keeps in memory.
 const imageCacheBytes = 128 << 20
+
+// An image stays open between the requests of one browse, so opening a folder
+// does not read the volume's start again. Two at most, to compare two states,
+// and none past a few idle minutes.
+const (
+	imagesOpen = 2
+	imageIdle  = 10 * time.Minute
+)
+
+// imageListCap is the most entries one listing returns; a bigger folder comes
+// in pages.
+var imageListCap = 1000
 
 var (
 	errImageNoVolumes = errors.New("this image holds no partition BombVault can read files from")
 	errImageNoFiles   = errors.New("pick the files to copy out")
+	errImageNoFolder  = errors.New("this folder isn't in the image")
 )
+
+// openImage is an image whose volumes stay open between requests.
+type openImage struct {
+	mu   sync.Mutex // the NTFS parser keeps state that two requests must not share
+	vols []imageVolume
+	used time.Time
+}
+
+// browseImage returns the open volumes of an image, opening them on first use.
+func (s *Service) browseImage(ctx context.Context, snapID string) (*openImage, error) {
+	s.disks.mu.Lock()
+	img, ok := s.disks.browsing[snapID]
+	if ok {
+		img.used = time.Now()
+	}
+	s.disks.mu.Unlock()
+	if ok {
+		return img, nil
+	}
+	vols, err := s.imageVolumes(ctx, snapID)
+	if err != nil {
+		return nil, err
+	}
+	img = &openImage{vols: vols, used: time.Now()}
+	s.disks.mu.Lock()
+	defer s.disks.mu.Unlock()
+	if s.disks.browsing == nil {
+		s.disks.browsing = map[string]*openImage{}
+	}
+	for id, o := range s.disks.browsing {
+		if time.Since(o.used) > imageIdle {
+			delete(s.disks.browsing, id)
+		}
+	}
+	for len(s.disks.browsing) >= imagesOpen {
+		oldest := ""
+		for id, o := range s.disks.browsing {
+			if oldest == "" || o.used.Before(s.disks.browsing[oldest].used) {
+				oldest = id
+			}
+		}
+		delete(s.disks.browsing, oldest)
+	}
+	s.disks.browsing[snapID] = img
+	return img, nil
+}
 
 // imageVolumes opens every NTFS volume of an image. A volume is named after
 // its label, with the disk's model in front when the image holds several.
@@ -53,7 +115,9 @@ func (s *Service) imageVolumes(ctx context.Context, snapID string) ([]imageVolum
 	var out []imageVolume
 	taken := map[string]bool{}
 	for _, d := range ref.disks {
-		rd, err := diskimage.OpenReader(ctx, repo, snapID, d.Manifest.Key, max(2, int(imageCacheBytes/d.Manifest.Segment)))
+		// The reader outlives this request, so it fetches under the service's
+		// own context rather than the request's.
+		rd, err := diskimage.OpenReader(s.StopContext(), repo, snapID, d.Manifest.Key, max(2, int(imageCacheBytes/d.Manifest.Segment)))
 		if err != nil {
 			return nil, err
 		}
@@ -83,29 +147,47 @@ func (s *Service) imageVolumes(ctx context.Context, snapID string) ([]imageVolum
 	return out, nil
 }
 
-// ListDiskImageFiles lists every file and folder of the volumes of an image,
-// each path starting with the volume's name.
-func (s *Service) ListDiskImageFiles(ctx context.Context, snapID string) ([]imageFileView, error) {
-	vols, err := s.imageVolumes(ctx, snapID)
+// ListDiskImageFiles lists what the folder at dir of an image holds, its path
+// starting with the volume's name, or the volumes when dir is the root. A
+// folder bigger than imageListCap comes in pages: next names the entry the
+// following page starts after.
+func (s *Service) ListDiskImageFiles(ctx context.Context, snapID, dir, after string) (files []imageFileView, next string, err error) {
+	img, err := s.browseImage(ctx, snapID)
 	if err != nil {
-		return nil, err
+		return nil, "", err
 	}
-	var out []imageFileView
-	for _, v := range vols {
-		out = append(out, imageFileView{Path: "/" + v.name, Type: "dir"})
-		err := v.vol.Walk(func(e diskimage.Entry) error {
-			f := imageFileView{Path: "/" + v.name + "/" + e.Path, Type: "file", Size: e.Size}
-			if e.Dir {
-				f.Type, f.Size = "dir", 0
-			}
-			out = append(out, f)
-			return ctx.Err()
-		})
-		if err != nil {
-			return nil, err
+	dir = strings.Trim(path.Clean("/"+dir), "/")
+	if dir == "" {
+		files = []imageFileView{}
+		for _, v := range img.vols {
+			files = append(files, imageFileView{Path: "/" + v.name, Type: "dir"})
 		}
+		return files, "", nil
 	}
-	return out, nil
+	name, rel, _ := strings.Cut(dir, "/")
+	i := slices.IndexFunc(img.vols, func(v imageVolume) bool { return v.name == name })
+	if i < 0 {
+		return nil, "", errImageNoFolder
+	}
+	img.mu.Lock()
+	entries, more, err := img.vols[i].vol.List(rel, after, imageListCap)
+	img.mu.Unlock()
+	if err != nil {
+		log.Printf("api: disks: list %q of %s: %v", dir, snapID, err) //nolint:gosec // G706: the folder is %q-quoted
+		return nil, "", errImageNoFolder
+	}
+	files = make([]imageFileView, 0, len(entries))
+	for _, e := range entries {
+		f := imageFileView{Path: "/" + name + "/" + e.Path, Type: "file", Size: e.Size}
+		if e.Dir {
+			f.Type, f.Size = "dir", 0
+		}
+		files = append(files, f)
+	}
+	if more {
+		next = path.Base(entries[len(entries)-1].Path)
+	}
+	return files, next, nil
 }
 
 // ExtractDiskImageFiles copies the picked files and folders of an image into
@@ -122,10 +204,13 @@ func (s *Service) ExtractDiskImageFiles(ctx context.Context, snapID string, pick
 	if err := s.guardRestoreFolder(dir); err != nil {
 		return 0, err
 	}
-	vols, err := s.imageVolumes(ctx, snapID)
+	img, err := s.browseImage(ctx, snapID)
 	if err != nil {
 		return 0, err
 	}
+	img.mu.Lock()
+	defer img.mu.Unlock()
+	vols := img.vols
 	if err := makeRestoreFolder(ctx, hostfs.Native(dir), paths.EnsureDirReadable); err != nil {
 		return 0, fmt.Errorf("create target folder: %w", err)
 	}
