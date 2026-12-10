@@ -4184,7 +4184,8 @@ ALTER TABLE node_link ADD COLUMN relay_url TEXT NOT NULL DEFAULT '';
 ALTER TABLE node_link ADD COLUMN planner_id TEXT NOT NULL DEFAULT '';`,
 	},
 	{
-		// A node paired by compose is a server home plans, as before.
+		// The defaults make every node paired by compose a server that home
+		// plans.
 		version:          nodeKindMigration,
 		name:             "nodes_kind_own_plan",
 		alreadySatisfied: columnPresent("nodes", "own_plan"),
