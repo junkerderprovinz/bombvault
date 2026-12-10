@@ -3,6 +3,7 @@ package diskimage_test
 import (
 	"context"
 	"crypto/sha256"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -361,5 +362,75 @@ func TestADroppedShadowCopyEndsTheReadWithAReason(t *testing.T) {
 	}
 	if _, err := io.ReadAll(io.NewSectionReader(d, 0, 4096)); err != nil {
 		t.Fatalf("the disk start still reads from the disk itself: %v", err)
+	}
+}
+
+// TestAnUnlockedBitLockerVolumeRestoresDecrypted turns BitLocker on for the
+// data volume, which the CI runners cannot, so it runs only with
+// BOMBVAULT_BITLOCKER_TESTS set as well.
+func TestAnUnlockedBitLockerVolumeRestoresDecrypted(t *testing.T) {
+	needVHD(t)
+	if os.Getenv("BOMBVAULT_BITLOCKER_TESTS") == "" {
+		t.Skip("set BOMBVAULT_BITLOCKER_TESTS where BitLocker can encrypt a VHDX")
+	}
+	ctx := context.Background()
+	dir := t.TempDir()
+	a := newSystemLikeVHD(t, dir, "a", 1024)
+	want := relSums(a.mount, fillFiles(t, a.mount, 3))
+	vol, err := diskimage.VolumeOfMountForTest(a.mount + `\`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	script := fmt.Sprintf(`$pw = ConvertTo-SecureString 'Bv-Test-Only-1' -AsPlainText -Force
+Enable-BitLocker -MountPoint '%[1]s' -PasswordProtector -Password $pw -UsedSpaceOnly -SkipHardwareTest | Out-Null
+while ((Get-BitLockerVolume -MountPoint '%[1]s').VolumeStatus -ne 'FullyEncrypted') { Start-Sleep -Seconds 1 }`, vol)
+	if out, err := exec.Command("powershell", "-NoProfile", "-Command", script).CombinedOutput(); err != nil { //nolint:gosec // G204: a volume path of the test's own disk
+		t.Fatalf("turning BitLocker on: %v\n%s", err, out)
+	}
+
+	src := diskimage.NewSource(filepath.Join(dir, "state"))
+	repo := newFakeRepo()
+	res, err := diskimage.Backup(ctx, diskimage.BackupOptions{
+		SetID: "bitlocker", Source: src, Disks: []diskimage.Identity{identity(t, a.disk)}, Repo: repo,
+		StageDir: filepath.Join(dir, "stage"), CacheDir: filepath.Join(dir, "cache"),
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var stored diskimage.Layout
+	if err := json.Unmarshal(repo.snaps[res.Summary.SnapshotID].files[res.Disks[0].Key+"/layout/layout.json"].data, &stored); err != nil {
+		t.Fatal(err)
+	}
+	var data diskimage.Partition
+	for _, p := range stored.Partitions {
+		if p.Role == diskimage.RoleData {
+			data = p
+		}
+	}
+	if !data.BitLocker {
+		t.Fatalf("the image does not record BitLocker on %+v", data)
+	}
+
+	b := newBlankVHD(t, dir, "b", 1024)
+	restoreOnto(t, repo, res.Summary.SnapshotID, res.Disks[0].Key, b.disk, false)
+	a.detach(t)
+	b.detach(t)
+	b.reattach(t, filepath.Join(dir, "b-mnt"))
+	got := treeSums(t, b.mount)
+	for name, sum := range want {
+		if got[name] != sum {
+			t.Errorf("%s differs after the restore", name)
+		}
+	}
+	l, err := src.(interface {
+		Describe(context.Context, diskimage.Identity) (diskimage.Layout, error)
+	}).Describe(ctx, identity(t, b.disk))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, p := range l.Partitions {
+		if p.Role == diskimage.RoleData && (p.BitLocker || p.FS != "ntfs") {
+			t.Fatalf("restored data partition %+v, want plain NTFS", p)
+		}
 	}
 }

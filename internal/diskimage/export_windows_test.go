@@ -4,6 +4,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"strings"
 )
 
 // IdentifyForTest reads the identity of disk number n.
@@ -57,3 +58,29 @@ func DropShadowSetForTest(d Disk) error {
 // VolumeOfMountForTest returns the GUID path of the volume mounted at
 // mount, which ends in a backslash.
 func VolumeOfMountForTest(mount string) (string, error) { return volumeOfPath(mount) }
+
+// SystemDiskForTest returns the identity of the disk Windows runs from.
+func SystemDiskForTest() (Identity, error) {
+	sys, err := systemVolume()
+	if err != nil {
+		return Identity{}, err
+	}
+	disks, err := listDisks()
+	if err != nil {
+		return Identity{}, err
+	}
+	all := map[int]bool{}
+	for _, d := range disks {
+		all[d.number] = true
+	}
+	vols, err := volumesOn(all)
+	if err != nil {
+		return Identity{}, err
+	}
+	for _, v := range vols {
+		if strings.EqualFold(v.path, sys) {
+			return identify(v.disk)
+		}
+	}
+	return Identity{}, errors.New("no disk holds the system volume")
+}
