@@ -94,59 +94,12 @@ func ReadRecords(ctx context.Context, repo Repo, snapshotID, key string) (map[st
 // PlanRestore reads disk key of a snapshot and works out how it goes onto a
 // disk like target. An empty key picks the only disk of the snapshot.
 func PlanRestore(ctx context.Context, repo Repo, snapshotID, key string, target Identity, grow string) (*Plan, error) {
-	if key == "" {
-		var buf bytes.Buffer
-		if err := repo.Dump(ctx, snapshotID, "/"+SetManifestName, &buf); err != nil {
-			return nil, fmt.Errorf("read the disks of the image: %w", err)
-		}
-		set, err := parseSetManifest(buf.Bytes())
-		if err != nil {
-			return nil, err
-		}
-		if len(set.Disks) != 1 {
-			return nil, fmt.Errorf("the image holds %d disks, so pick the one to restore", len(set.Disks))
-		}
-		key = set.Disks[0]
-	}
-	if !keyRe.MatchString(key) {
-		return nil, fmt.Errorf("bad disk key %q", key)
-	}
-	read := func(name string) ([]byte, error) {
-		var buf bytes.Buffer
-		if err := repo.Dump(ctx, snapshotID, path.Join("/", key, name), &buf); err != nil {
-			return nil, fmt.Errorf("read %s of disk %s: %w", name, key, err)
-		}
-		return buf.Bytes(), nil
-	}
-	b, err := read(ManifestName)
+	d, err := readDisk(ctx, repo, snapshotID, key)
 	if err != nil {
 		return nil, err
 	}
-	m, err := ParseManifest(b)
-	if err != nil {
-		return nil, err
-	}
-	var l Layout
-	if b, err = read(layoutName); err == nil {
-		err = json.Unmarshal(b, &l)
-	}
-	if err != nil {
-		return nil, err
-	}
-	p := &Plan{Snapshot: snapshotID, Key: key, Source: m.Identity, Target: target, Scheme: l.Scheme, Grow: grow, man: m}
-	if p.head, err = read(headName); err != nil {
-		return nil, err
-	}
-	if p.tail, err = read(tailName); err != nil {
-		return nil, err
-	}
-	if b, err = read(usedName); err != nil {
-		return nil, err
-	}
-	if p.used, err = decodeUsed(b, m.Size); err != nil {
-		return nil, err
-	}
-
+	m, l := d.man, d.layout
+	p := &Plan{Snapshot: snapshotID, Key: d.key, Source: m.Identity, Target: target, Scheme: l.Scheme, Grow: grow, man: m, used: d.used, head: d.head, tail: d.tail}
 	if target.Size < m.Size {
 		return nil, fmt.Errorf("%w (%d bytes, the image needs %d)", ErrTargetTooSmall, target.Size, m.Size)
 	}
@@ -502,4 +455,71 @@ func SnapshotDisks(ctx context.Context, repo Repo, snapshotID string) ([]Snapsho
 		out = append(out, d)
 	}
 	return out, nil
+}
+
+// storedDisk is what a snapshot keeps of one disk besides its segments.
+type storedDisk struct {
+	key        string
+	man        Manifest
+	layout     Layout
+	used       []Range
+	head, tail []byte
+}
+
+// readDisk reads disk key of a snapshot. An empty key picks the only disk
+// of the snapshot.
+func readDisk(ctx context.Context, repo Repo, snapshotID, key string) (storedDisk, error) {
+	if key == "" {
+		var buf bytes.Buffer
+		if err := repo.Dump(ctx, snapshotID, "/"+SetManifestName, &buf); err != nil {
+			return storedDisk{}, fmt.Errorf("read the disks of the image: %w", err)
+		}
+		set, err := parseSetManifest(buf.Bytes())
+		if err != nil {
+			return storedDisk{}, err
+		}
+		if len(set.Disks) != 1 {
+			return storedDisk{}, fmt.Errorf("the image holds %d disks, so pick the one to restore", len(set.Disks))
+		}
+		key = set.Disks[0]
+	}
+	if !keyRe.MatchString(key) {
+		return storedDisk{}, fmt.Errorf("bad disk key %q", key)
+	}
+	read := func(name string) ([]byte, error) {
+		var buf bytes.Buffer
+		if err := repo.Dump(ctx, snapshotID, path.Join("/", key, name), &buf); err != nil {
+			return nil, fmt.Errorf("read %s of disk %s: %w", name, key, err)
+		}
+		return buf.Bytes(), nil
+	}
+	b, err := read(ManifestName)
+	if err != nil {
+		return storedDisk{}, err
+	}
+	m, err := ParseManifest(b)
+	if err != nil {
+		return storedDisk{}, err
+	}
+	var l Layout
+	if b, err = read(layoutName); err == nil {
+		err = json.Unmarshal(b, &l)
+	}
+	if err != nil {
+		return storedDisk{}, err
+	}
+	d := storedDisk{key: key, man: m, layout: l}
+	if d.head, err = read(headName); err != nil {
+		return storedDisk{}, err
+	}
+	if d.tail, err = read(tailName); err != nil {
+		return storedDisk{}, err
+	}
+	if b, err = read(usedName); err != nil {
+		return storedDisk{}, err
+	}
+	if d.used, err = decodeUsed(b, m.Size); err != nil {
+		return storedDisk{}, err
+	}
+	return d, nil
 }

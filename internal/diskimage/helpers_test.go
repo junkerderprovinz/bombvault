@@ -1,6 +1,7 @@
 package diskimage_test
 
 import (
+	"context"
 	"encoding/binary"
 	"fmt"
 	"hash/crc32"
@@ -184,4 +185,24 @@ func segments(t *testing.T, s *diskimagetest.Snap, key string, size int) []byte 
 		t.Fatalf("snapshot holds %d segments of %s, want %d", n, key, want)
 	}
 	return out
+}
+
+// newRepoRun takes one image of imgs into a new repository.
+func newRepoRun(t *testing.T, imgs ...diskimage.ImageFile) *diskimagetest.Repo {
+	t.Helper()
+	src := diskimage.ImageSource{Images: imgs}
+	ids, err := src.List(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	repo := diskimagetest.NewRepo()
+	dir := t.TempDir()
+	_, err = diskimage.Backup(context.Background(), diskimage.BackupOptions{
+		SetID: "1", Source: src, Disks: ids, Repo: repo,
+		StageDir: filepath.Join(dir, "stage"), CacheDir: filepath.Join(dir, "cache"),
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return repo
 }
