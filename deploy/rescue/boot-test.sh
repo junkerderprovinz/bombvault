@@ -18,12 +18,12 @@ if [ "$secureboot" = on ]; then
   # The variables with Microsoft's keys enrolled, which sign Debian's shim.
   cp /usr/share/OVMF/OVMF_VARS_4M.ms.fd "$out/vars.fd"
   machine=(-machine q35,smm=on -global driver=cfi.pflash01,property=secure,value=on)
-  want_sb="Secure boot enabled"
+  want_sb="rescue: secure boot on"
 else
   code=/usr/share/OVMF/OVMF_CODE_4M.fd
   cp /usr/share/OVMF/OVMF_VARS_4M.fd "$out/vars.fd"
   machine=(-machine q35)
-  want_sb="Secure boot disabled"
+  want_sb="rescue: secure boot off"
 fi
 
 if [ "$mode" = screen ]; then
@@ -68,7 +68,7 @@ if ! grep -q "$marker" "$serial"; then
   exit 1
 fi
 if ! grep -q "$want_sb" "$serial"; then
-  echo "::error::the kernel did not report \"$want_sb\""
+  echo "::error::the stick did not report \"$want_sb\""
   exit 1
 fi
 
@@ -82,4 +82,4 @@ if [ "$mode" = lan ]; then
     exit 1
   fi
 fi
-grep -E "rescue:|Secure boot" "$serial"
+grep "rescue:" "$serial"

@@ -35,6 +35,11 @@ qemu-system-x86_64 -machine q35 -enable-kvm -cpu host -smp 2 -m 4096 \
 echo $! > rescue.pid
 
 cleanup() {
+  status=$?
+  if [ "$status" != 0 ]; then
+    echo "::error::the rescue stopped with $status"
+    tail -n 60 rescue.log
+  fi
   [ -f rescue.pid ] && kill "$(cat rescue.pid)" 2> /dev/null || true
   [ -f restored.pid ] && kill "$(cat restored.pid)" 2> /dev/null || true
   docker rm -f bv-e2e-rest > /dev/null 2>&1 || true

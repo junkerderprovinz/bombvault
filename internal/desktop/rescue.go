@@ -12,6 +12,7 @@ import (
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"path/filepath"
 	"time"
 
@@ -29,6 +30,16 @@ import (
 // a rescue is left on the stick or the computer.
 const RescueDir = "/run/bombvault"
 
+// efivars is where Linux shows the firmware's variables.
+const efivars = "/sys/firmware/efi/efivars"
+
+// secureBoot reports whether the firmware booted the stick with Secure Boot
+// on. The variable holds four bytes of attributes and then the state.
+func secureBoot(vars string) bool {
+	b, err := os.ReadFile(filepath.Join(vars, "SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c")) //nolint:gosec // G304: the firmware variable folder
+	return err == nil && len(b) == 5 && b[4] == 1
+}
+
 // Rescue is the instance of the rescue stick, which reads backups back onto
 // the computer it started.
 type Rescue struct {
@@ -41,6 +52,11 @@ type Rescue struct {
 
 // OpenRescue starts the rescue instance kept below dir.
 func OpenRescue(dir string, t Tools) (*Rescue, error) {
+	if secureBoot(efivars) {
+		log.Print("rescue: secure boot on")
+	} else {
+		log.Print("rescue: secure boot off")
+	}
 	if t.Rclone != "" {
 		if err := useRclone(t.Rclone); err != nil {
 			return nil, err

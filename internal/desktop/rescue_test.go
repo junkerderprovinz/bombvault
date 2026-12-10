@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -70,5 +72,21 @@ func TestTheRescueGroupHandsAPhraseToTheJoinOfTheInstance(t *testing.T) {
 	err := r.group.Join(context.Background(), "these are not the twelve words of any group at all here")
 	if err == nil || !strings.Contains(err.Error(), "word") {
 		t.Errorf("joining with words of no group: %v", err)
+	}
+}
+
+func TestTheRescueReadsSecureBootFromTheFirmwareVariable(t *testing.T) {
+	dir := t.TempDir()
+	if secureBoot(dir) {
+		t.Fatal("a computer without the variable reported Secure Boot on")
+	}
+	name := filepath.Join(dir, "SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c")
+	for value, want := range map[byte]bool{0: false, 1: true} {
+		if err := os.WriteFile(name, []byte{7, 0, 0, 0, value}, 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if got := secureBoot(dir); got != want {
+			t.Errorf("variable %d: Secure Boot %v, want %v", value, got, want)
+		}
 	}
 }
