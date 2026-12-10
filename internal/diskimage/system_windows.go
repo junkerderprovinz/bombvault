@@ -23,10 +23,10 @@ var (
 )
 
 // systemFacts records what boot repair and the restore warnings need about
-// the Windows that runs from the imaged disk: version, firmware, Secure
+// the running Windows, for the disk it runs from: version, firmware, Secure
 // Boot, the storage driver it boots through and where WinRE lives.
 func systemFacts(parts []Partition, iface string) map[string]string {
-	f := map[string]string{"os": "windows"}
+	f := map[string]string{"os": "windows", "running": "true"}
 	v := windows.RtlGetVersion()
 	build := fmt.Sprintf("%d.%d.%d", v.MajorVersion, v.MinorVersion, v.BuildNumber)
 	if k, err := registry.OpenKey(registry.LOCAL_MACHINE, `SOFTWARE\Microsoft\Windows NT\CurrentVersion`, registry.QUERY_VALUE); err == nil {

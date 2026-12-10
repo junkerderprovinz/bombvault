@@ -42,6 +42,30 @@ func (s *vssSource) List(context.Context) ([]Identity, error) {
 	return out, nil
 }
 
+// Describe reads the layout of the disk id names as it is now, without a
+// shadow set.
+func (s *vssSource) Describe(_ context.Context, id Identity) (Layout, error) {
+	all, err := listDisks()
+	if err != nil {
+		return Layout{}, err
+	}
+	info, err := findDisk(all, id)
+	if err != nil {
+		return Layout{}, err
+	}
+	d, err := openWinDisk(info)
+	if err != nil {
+		return Layout{}, err
+	}
+	defer d.closeHandles() //nolint:errcheck // opened for reading only
+	vols, err := volumesOn(map[int]bool{info.number: true})
+	if err != nil {
+		return Layout{}, err
+	}
+	classifyAll([]*winDisk{d}, vols)
+	return d.layout, nil
+}
+
 // partKind says where a partition's bytes come from during a run.
 type partKind int
 
@@ -124,7 +148,7 @@ func (s *vssSource) Open(ctx context.Context, ids []Identity) (_ []Disk, err err
 			return nil, fmt.Errorf("the disk %s is in the set twice", describe(id))
 		}
 		numbers[info.number] = true
-		d, err := openDisk(info)
+		d, err := openWinDisk(info)
 		if err != nil {
 			return nil, err
 		}
@@ -135,17 +159,10 @@ func (s *vssSource) Open(ctx context.Context, ids []Identity) (_ []Disk, err err
 	if err != nil {
 		return nil, err
 	}
-	sysVol, _ := systemVolume()
+	classifyAll(disks, vols)
 	var shadowed []volume
 	for _, d := range disks {
-		for i := range d.parts {
-			p := &d.parts[i]
-			for j := range vols {
-				if vols[j].disk == d.number && vols[j].start == p.Start {
-					p.vol = &vols[j]
-				}
-			}
-			classify(p, sysVol)
+		for _, p := range d.parts {
 			if p.kind == fromShadow {
 				shadowed = append(shadowed, *p.vol)
 			}
@@ -178,7 +195,6 @@ func (s *vssSource) Open(ctx context.Context, ids []Identity) (_ []Disk, err err
 // classify fills in what the volume on a partition says about it and
 // decides where its bytes come from.
 func classify(p *part, sysVol string) {
-	p.Role = role(p.Partition)
 	if p.vol != nil {
 		if p.FS == "" {
 			p.FS = p.vol.fs
@@ -217,30 +233,26 @@ type winDisk struct {
 	closeErr  error
 }
 
-// openDisk opens disk n for reading and reads its partition table.
-func openDisk(info diskInfo) (*winDisk, error) {
+// openWinDisk opens a disk for reading and reads its partition table.
+func openWinDisk(info diskInfo) (*winDisk, error) {
 	sector := max(info.identity.Sector, 512)
 	live, err := openSectorReader(physicalDrive(info.number), sector)
 	if err != nil {
 		return nil, err
 	}
-	raw, err := ioctl(live.handle(), ioctlDiskGetDriveLayoutEx, nil, 48+128*144)
-	if err != nil {
-		_ = live.Close()
-		return nil, fmt.Errorf("read the partition table of %s: %w", describe(info.identity), err)
+	l, err := ReadLayout(live, info.identity)
+	if err == nil && l.Scheme == SchemeRaw {
+		err = errUnsupported("this disk has no partition table")
 	}
-	dl, err := parseDriveLayout(raw)
 	if err == nil {
-		err = checkSupported(dl)
+		err = checkSupported(l.Partitions)
 	}
 	if err != nil {
 		_ = live.Close()
 		return nil, err
 	}
-	d := &winDisk{number: info.number, iface: info.iface, live: live}
-	d.layout = Layout{Identity: info.identity, Scheme: dl.scheme}
-	d.layout.Identity.GUID = dl.guid
-	for _, p := range dl.partitions {
+	d := &winDisk{number: info.number, iface: info.iface, live: live, layout: l}
+	for _, p := range l.Partitions {
 		boot := make([]byte, 512)
 		if _, err := live.ReadAt(boot, p.Start); err == nil {
 			p.FS, p.FSUUID, p.BitLocker = bootSectorFS(boot)
@@ -250,8 +262,30 @@ func openDisk(info diskInfo) (*winDisk, error) {
 	return d, nil
 }
 
-// attach opens each partition's source once the shadow set exists, takes
-// the copies, and reads the partition table regions.
+// classifyAll matches the volumes to the partitions of disks and fills in
+// what Windows knows about them.
+func classifyAll(disks []*winDisk, vols []volume) {
+	sysVol, _ := systemVolume()
+	for _, d := range disks {
+		d.layout.Partitions = d.layout.Partitions[:0]
+		for i := range d.parts {
+			p := &d.parts[i]
+			for j := range vols {
+				if vols[j].disk == d.number && vols[j].start == p.Start {
+					p.vol = &vols[j]
+				}
+			}
+			classify(p, sysVol)
+			d.layout.Partitions = append(d.layout.Partitions, p.Partition)
+		}
+		if slices.ContainsFunc(d.layout.Partitions, func(p Partition) bool { return p.Role == RoleSystem }) {
+			d.layout.System = systemFacts(d.layout.Partitions, d.iface)
+		}
+	}
+}
+
+// attach opens each partition's source once the shadow set exists and
+// takes the copies.
 func (d *winDisk) attach(sess *session, dir string) error {
 	for i := range d.parts {
 		p := &d.parts[i]
@@ -276,28 +310,6 @@ func (d *winDisk) attach(sess *session, dir string) error {
 		default:
 			p.src = io.NewSectionReader(d.live, p.Start, p.Size)
 		}
-		d.layout.Partitions = append(d.layout.Partitions, p.Partition)
-	}
-	size, sector := d.layout.Identity.Size, d.layout.Identity.Sector
-	hdr := make([]byte, sector)
-	if d.layout.Scheme == "gpt" {
-		if _, err := d.live.ReadAt(hdr, int64(sector)); err != nil {
-			return err
-		}
-	}
-	head, tail := headTail(d.layout.Scheme, size, sector, hdr)
-	d.layout.Head = make([]byte, head)
-	if _, err := d.live.ReadAt(d.layout.Head, 0); err != nil {
-		return fmt.Errorf("read the start of %s: %w", describe(d.layout.Identity), err)
-	}
-	if tail > 0 {
-		d.layout.Tail = make([]byte, tail)
-		if _, err := d.live.ReadAt(d.layout.Tail, size-tail); err != nil {
-			return fmt.Errorf("read the end of %s: %w", describe(d.layout.Identity), err)
-		}
-	}
-	if slices.ContainsFunc(d.layout.Partitions, func(p Partition) bool { return p.Role == RoleSystem }) {
-		d.layout.System = systemFacts(d.layout.Partitions, d.iface)
 	}
 	return nil
 }

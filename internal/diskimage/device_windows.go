@@ -16,6 +16,7 @@ const (
 	ioctlDiskGetDriveLayoutEx      = 0x00070050
 	ioctlDiskGetLengthInfo         = 0x0007405C
 	ioctlDiskUpdateProperties      = 0x00070140
+	ioctlDiskSetDiskAttributes     = 0x0007C0F4
 	ioctlStorageQueryProperty      = 0x002D1400
 	ioctlStorageGetDeviceNumber    = 0x002D1080
 	ioctlVolumeGetVolumeDiskExtent = 0x00560000

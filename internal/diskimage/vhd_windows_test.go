@@ -1,7 +1,6 @@
-package diskimage
+package diskimage_test
 
 import (
-	"bytes"
 	"context"
 	"crypto/sha256"
 	"errors"
@@ -16,6 +15,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/junkerderprovinz/bombvault/internal/diskimage"
 )
 
 // The tests in this file make VHDX files with diskpart, attach them and take
@@ -151,7 +152,7 @@ func fillFiles(t *testing.T, root string, seed uint64) map[string][32]byte {
 // volume by its GUID path, since Go can't list a mount folder itself.
 func treeSums(t *testing.T, mount string) map[string][32]byte {
 	t.Helper()
-	root, err := volumeOfPath(mount + `\`)
+	root, err := diskimage.VolumeOfMountForTest(mount + `\`)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -189,13 +190,18 @@ func relSums(root string, sums map[string][32]byte) map[string][32]byte {
 	return out
 }
 
-func openOne(t *testing.T, src Source, disk int) Disk {
+func identity(t *testing.T, disk int) diskimage.Identity {
 	t.Helper()
-	id, err := identify(disk)
+	id, err := diskimage.IdentifyForTest(disk)
 	if err != nil {
 		t.Fatal(err)
 	}
-	disks, err := src.Open(context.Background(), []Identity{id})
+	return id
+}
+
+func openOne(t *testing.T, src diskimage.Source, disk int) diskimage.Disk {
+	t.Helper()
+	disks, err := src.Open(context.Background(), []diskimage.Identity{identity(t, disk)})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -203,134 +209,79 @@ func openOne(t *testing.T, src Source, disk int) Disk {
 	return disks[0]
 }
 
-const segment = 8 << 20
-
-// segmentHashes hashes the disk in segments as the image core sees it:
-// bytes outside the used ranges read as zeros.
-func segmentHashes(t *testing.T, d Disk) [][32]byte {
+func restoreOnto(t *testing.T, repo diskimage.Repo, snap, key string, disk int, twoWay bool) diskimage.RestoreResult {
 	t.Helper()
-	used, err := d.Used(context.Background())
+	ctx := context.Background()
+	plan, err := diskimage.PlanRestore(ctx, repo, snap, key, identity(t, disk), "")
 	if err != nil {
 		t.Fatal(err)
 	}
-	size := d.Layout().Identity.Size
-	var out [][32]byte
-	buf := make([]byte, segment)
-	for off := int64(0); off < size; off += segment {
-		n := min(segment, size-off)
-		clear(buf)
-		for _, r := range clip(used, off, n) {
-			if _, err := d.ReadAt(buf[r.Off-off:r.Off-off+r.Len], r.Off); err != nil {
-				t.Fatalf("read at %d: %v", r.Off, err)
-			}
-		}
-		out = append(out, sha256.Sum256(buf[:n]))
-	}
-	return out
-}
-
-func copyImage(t *testing.T, d Disk, tgt Target) {
-	t.Helper()
-	l := d.Layout()
-	used, err := d.Used(context.Background())
+	tgt, err := diskimage.OpenTargetDiskForTest(disk)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := tgt.WriteAt(l.Head, 0); err != nil {
+	res, err := diskimage.Restore(ctx, diskimage.RestoreOptions{Repo: repo, Plan: plan, Target: tgt, TwoWay: twoWay})
+	if cerr := tgt.Close(); err == nil {
+		err = cerr
+	}
+	if err != nil {
 		t.Fatal(err)
 	}
-	if len(l.Tail) > 0 {
-		if _, err := tgt.WriteAt(l.Tail, l.Identity.Size-int64(len(l.Tail))); err != nil {
-			t.Fatal(err)
-		}
-	}
-	buf := make([]byte, readUnit)
-	for _, r := range used {
-		for off := r.Off; off < r.Off+r.Len; off += readUnit {
-			n := min(readUnit, r.Off+r.Len-off)
-			if _, err := d.ReadAt(buf[:n], off); err != nil {
-				t.Fatalf("read at %d: %v", off, err)
-			}
-			if _, err := tgt.WriteAt(buf[:n], off); err != nil {
-				t.Fatalf("write at %d: %v", off, err)
-			}
-		}
-	}
-	if err := tgt.Sync(); err != nil {
-		t.Fatal(err)
-	}
+	return res
 }
 
-func TestAnImageOfAVHDXRestoresOntoAnotherAndAChangedRunTouchesFewSegments(t *testing.T) {
+func TestAWindowsDiskImagedThroughVSSRestoresOntoAnotherAndAChangedRunStoresLittle(t *testing.T) {
 	needVHD(t)
+	ctx := context.Background()
 	dir := t.TempDir()
 	a := newSystemLikeVHD(t, dir, "a", 1024)
 	want := relSums(a.mount, fillFiles(t, a.mount, 1))
-	src := NewSource(filepath.Join(dir, "state"))
+	state := filepath.Join(dir, "state")
+	src := diskimage.NewSource(state)
 
-	d := openOne(t, src, a.disk)
-	l := d.Layout()
-	if l.Scheme != "gpt" || len(l.Partitions) != 3 {
+	describer := src.(interface {
+		Describe(context.Context, diskimage.Identity) (diskimage.Layout, error)
+	})
+	l, err := describer.Describe(ctx, identity(t, a.disk))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if l.Scheme != diskimage.SchemeGPT || len(l.Partitions) != 3 {
 		t.Fatalf("scheme %s, partitions %+v", l.Scheme, l.Partitions)
 	}
-	msr, esp, data := l.Partitions[0], l.Partitions[1], l.Partitions[2]
-	if msr.Role != RoleMSR || esp.Role != RoleESP || esp.FS != "vfat" || data.Role != RoleData || data.FS != "ntfs" || data.Label != "Data" {
+	roles := map[string]diskimage.Partition{}
+	for _, p := range l.Partitions {
+		roles[p.Role] = p
+	}
+	if roles[diskimage.RoleMSR].Size == 0 || roles[diskimage.RoleESP].FS != "vfat" || roles[diskimage.RoleData].FS != "ntfs" || roles[diskimage.RoleData].Label != "Data" {
 		t.Fatalf("partitions %+v", l.Partitions)
 	}
-	used, err := d.Used(context.Background())
+
+	repo := newFakeRepo()
+	opts := diskimage.BackupOptions{
+		SetID: "vhd", Source: src, Disks: []diskimage.Identity{identity(t, a.disk)}, Repo: repo,
+		StageDir: filepath.Join(dir, "stage"), CacheDir: filepath.Join(dir, "cache"),
+	}
+	first, err := diskimage.Backup(ctx, opts)
 	if err != nil {
 		t.Fatal(err)
 	}
-	var total int64
-	for _, r := range used {
-		total += r.Len
+	d1 := first.Disks[0]
+	t.Logf("first run: %s, %d MiB used, %d of %d segments stored", d1.Mode, d1.Used>>20, d1.Stored, d1.Segments)
+	if d1.Mode != diskimage.ModeFull || d1.Used > l.Identity.Size/2 {
+		t.Fatalf("first run %+v", d1)
 	}
-	t.Logf("used %d MiB of %d MiB in %d ranges", total>>20, l.Identity.Size>>20, len(used))
-	if total > l.Identity.Size/2 {
-		t.Fatalf("%d of %d bytes counted as used", total, l.Identity.Size)
+	if _, err := os.Stat(filepath.Join(state, "shadow-set")); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("shadow set marker left behind: %v", err)
 	}
-	first := segmentHashes(t, d)
 
 	b := newBlankVHD(t, dir, "b", 1024)
-	tgt, err := OpenTargetDisk(b.disk)
-	if err != nil {
-		t.Fatal(err)
-	}
-	copyImage(t, d, tgt)
-	// Read back before Close: once Windows reads the new partition table it
-	// mounts the volume, and NTFS notes the mount on it.
-	restored, err := openSectorReader(physicalDrive(b.disk), 512)
-	if err != nil {
-		t.Fatal(err)
-	}
-	x, y := make([]byte, readUnit), make([]byte, readUnit)
-	for _, r := range used {
-		for off := r.Off; off < r.Off+r.Len; off += readUnit {
-			n := min(readUnit, r.Off+r.Len-off)
-			if _, err := d.ReadAt(x[:n], off); err != nil {
-				t.Fatal(err)
-			}
-			if _, err := restored.ReadAt(y[:n], off); err != nil {
-				t.Fatal(err)
-			}
-			if !bytes.Equal(x[:n], y[:n]) {
-				i := 0
-				for x[i] == y[i] {
-					i++
-				}
-				t.Fatalf("restored disk differs at %d+%d: %x vs %x", off, i, x[i:i+32], y[i:i+32])
-			}
-		}
-	}
-	_ = restored.Close()
-	if err := tgt.Close(); err != nil {
-		t.Fatal(err)
-	}
-	if err := d.Close(); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := os.Stat(filepath.Join(dir, "state", "shadow-set")); !errors.Is(err, os.ErrNotExist) {
-		t.Fatalf("shadow set marker left behind: %v", err)
+	restoreOnto(t, repo, first.Summary.SnapshotID, d1.Key, b.disk, false)
+	// A two-way restore hashes the target against the image; finding every
+	// segment equal shows the restore wrote the image byte for byte.
+	again := restoreOnto(t, repo, first.Summary.SnapshotID, d1.Key, b.disk, true)
+	if again.Written != 0 {
+		t.Fatalf("%d of %d segments differ from the image after the restore", again.Written, again.Written+again.Equal)
 	}
 
 	// The restored disk carries the same disk and partition IDs, so it only
@@ -358,20 +309,14 @@ func TestAnImageOfAVHDXRestoresOntoAnotherAndAChangedRunTouchesFewSegments(t *te
 		}
 		_ = f.Close()
 	}
-	d = openOne(t, src, a.disk)
-	second := segmentHashes(t, d)
-	if err := d.Close(); err != nil {
+	second, err := diskimage.Backup(ctx, opts)
+	if err != nil {
 		t.Fatal(err)
 	}
-	changed := 0
-	for i := range first {
-		if first[i] != second[i] {
-			changed++
-		}
-	}
-	t.Logf("%d of %d segments changed", changed, len(first))
-	if changed == 0 || changed > len(first)/8 {
-		t.Fatalf("%d of %d segments changed after three small edits", changed, len(first))
+	d2 := second.Disks[0]
+	t.Logf("second run: %s, %d of %d segments stored, %d bytes", d2.Mode, d2.Stored, d2.Segments, second.Summary.Bytes)
+	if d2.Mode != diskimage.ModeChanged || d2.Stored == 0 || d2.Stored*10 > d1.Stored {
+		t.Fatalf("second run after three small edits: %+v, first stored %d", d2, d1.Stored)
 	}
 }
 
@@ -380,33 +325,18 @@ func TestASetLeftBehindIsSweptAtTheNextOpen(t *testing.T) {
 	dir := t.TempDir()
 	a := newSystemLikeVHD(t, dir, "a", 1024)
 	fillFiles(t, a.mount, 2)
-	vols, err := volumesOn(map[int]bool{a.disk: true})
-	if err != nil {
-		t.Fatal(err)
-	}
-	var ntfsVols []volume
-	for _, v := range vols {
-		if v.fs == "ntfs" {
-			ntfsVols = append(ntfsVols, v)
-		}
-	}
 	state := filepath.Join(dir, "state")
-	if err := os.MkdirAll(state, 0o700); err != nil {
-		t.Fatal(err)
-	}
-	marker := filepath.Join(state, "shadow-set")
-	old, err := createShadowSet(ntfsVols, marker)
+	dev, release, err := diskimage.LeaveShadowSetForTest(a.disk, state)
 	if err != nil {
 		t.Fatal(err)
 	}
-	dev := old.devices[ntfsVols[0].path]
+	defer release()
 
-	d := openOne(t, NewSource(state), a.disk)
+	d := openOne(t, diskimage.NewSource(state), a.disk)
 	if _, err := os.Stat(dev + `\`); err == nil {
 		t.Error("the earlier shadow copy is still there")
 	}
 	_ = d.Close()
-	_ = com.do(func() error { old.c.Release(); return nil })
 }
 
 func TestADroppedShadowCopyEndsTheReadWithAReason(t *testing.T) {
@@ -414,23 +344,18 @@ func TestADroppedShadowCopyEndsTheReadWithAReason(t *testing.T) {
 	dir := t.TempDir()
 	a := newSystemLikeVHD(t, dir, "a", 1024)
 	fillFiles(t, a.mount, 3)
-	d := openOne(t, NewSource(filepath.Join(dir, "state")), a.disk)
-	defer d.Close() //nolint:errcheck // the set is gone already
-	wd := d.(*winDisk)
-	err := com.do(func() error {
-		c, err := newComponents(vssCtxAll)
-		if err != nil {
-			return err
-		}
-		defer c.Release()
-		return c.deleteSnapshots(wd.sess.set.id, vssObjectSnapshotSet)
-	})
-	if err != nil {
+	d := openOne(t, diskimage.NewSource(filepath.Join(dir, "state")), a.disk)
+	if err := diskimage.DropShadowSetForTest(d); err != nil {
 		t.Fatal(err)
 	}
-	data := wd.layout.Partitions[2]
-	_, err = d.ReadAt(make([]byte, 1<<20), data.Start+data.Size/2)
-	var lost *ShadowLostError
+	var data diskimage.Partition
+	for _, p := range d.Layout().Partitions {
+		if p.FS == "ntfs" {
+			data = p
+		}
+	}
+	_, err := d.ReadAt(make([]byte, 1<<20), data.Start+data.Size/2)
+	var lost *diskimage.ShadowLostError
 	if !errors.As(err, &lost) {
 		t.Fatalf("got %v", err)
 	}

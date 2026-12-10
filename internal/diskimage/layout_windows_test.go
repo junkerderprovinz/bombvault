@@ -4,7 +4,6 @@ import (
 	"encoding/binary"
 	"errors"
 	"testing"
-	"unicode/utf16"
 
 	"golang.org/x/sys/windows"
 )
@@ -24,108 +23,30 @@ func guidBytes(t *testing.T, s string) []byte {
 	return b
 }
 
-type gptEntry struct {
-	start, size uint64
-	number      uint32
-	typ, id     string
-	attrs       uint64
-	name        string
-}
-
-func gptLayout(t *testing.T, disk string, entries ...gptEntry) []byte {
-	b := make([]byte, 48+144*len(entries))
-	binary.LittleEndian.PutUint32(b[0:], partitionStyleGPT)
-	binary.LittleEndian.PutUint32(b[4:], uint32(len(entries))) //nolint:gosec // G115: a few test entries
-	copy(b[8:], guidBytes(t, disk))
-	for i, e := range entries {
-		p := b[48+144*i:]
-		binary.LittleEndian.PutUint32(p[0:], partitionStyleGPT)
-		binary.LittleEndian.PutUint64(p[8:], e.start)
-		binary.LittleEndian.PutUint64(p[16:], e.size)
-		binary.LittleEndian.PutUint32(p[24:], e.number)
-		copy(p[32:], guidBytes(t, e.typ))
-		copy(p[48:], guidBytes(t, e.id))
-		binary.LittleEndian.PutUint64(p[64:], e.attrs)
-		for j, c := range utf16.Encode([]rune(e.name)) {
-			binary.LittleEndian.PutUint16(p[72+2*j:], c)
-		}
+func TestLayoutGUIDReadsTheDiskGUIDOrTheMBRSignature(t *testing.T) {
+	gpt := make([]byte, 48)
+	binary.LittleEndian.PutUint32(gpt[0:], 1)
+	copy(gpt[8:], guidBytes(t, "11111111-2222-3333-4444-555555555555"))
+	if got := layoutGUID(gpt); got != "11111111-2222-3333-4444-555555555555" {
+		t.Fatalf("gpt: %s", got)
 	}
-	return b
-}
-
-func TestParseDriveLayoutReadsAGPTDisk(t *testing.T) {
-	b := gptLayout(t, "11111111-2222-3333-4444-555555555555",
-		gptEntry{start: 1 << 20, size: 100 << 20, number: 1, typ: gptESP, id: "aaaaaaaa-0000-0000-0000-000000000001", attrs: 0x8000000000000001, name: "EFI system partition"},
-		gptEntry{start: 101 << 20, size: 16 << 20, number: 2, typ: gptMSR, id: "aaaaaaaa-0000-0000-0000-000000000002", name: "Microsoft reserved partition"},
-	)
-	d, err := parseDriveLayout(b)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if d.scheme != "gpt" || d.guid != "11111111-2222-3333-4444-555555555555" {
-		t.Fatalf("scheme %q guid %q", d.scheme, d.guid)
-	}
-	if len(d.partitions) != 2 {
-		t.Fatalf("got %d partitions", len(d.partitions))
-	}
-	esp := d.partitions[0]
-	if esp.Index != 1 || esp.Start != 1<<20 || esp.Size != 100<<20 || esp.Type != gptESP ||
-		esp.GUID != "aaaaaaaa-0000-0000-0000-000000000001" || esp.Attrs != 0x8000000000000001 || esp.Name != "EFI system partition" {
-		t.Fatalf("esp %+v", esp)
-	}
-	if role(esp) != RoleESP || role(d.partitions[1]) != RoleMSR {
-		t.Fatalf("roles %s %s", role(esp), role(d.partitions[1]))
-	}
-}
-
-func TestParseDriveLayoutDropsEmptyMBRSlots(t *testing.T) {
-	b := make([]byte, 48+144*4)
-	binary.LittleEndian.PutUint32(b[0:], partitionStyleMBR)
-	binary.LittleEndian.PutUint32(b[4:], 4)
-	binary.LittleEndian.PutUint32(b[8:], 0xdeadbeef)
-	p := b[48:]
-	binary.LittleEndian.PutUint64(p[8:], 1<<20)
-	binary.LittleEndian.PutUint64(p[16:], 500<<20)
-	binary.LittleEndian.PutUint32(p[24:], 1)
-	p[32], p[33] = 0x07, 1
-	d, err := parseDriveLayout(b)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if d.scheme != "mbr" || d.guid != "deadbeef" || len(d.partitions) != 1 {
-		t.Fatalf("%+v", d)
-	}
-	if got := d.partitions[0]; got.Type != "0x07" || got.Attrs != 0x80 {
-		t.Fatalf("%+v", got)
+	mbr := make([]byte, 48)
+	binary.LittleEndian.PutUint32(mbr[8:], 0xdeadbeef)
+	if got := layoutGUID(mbr); got != "DEADBEEF" {
+		t.Fatalf("mbr: %s", got)
 	}
 }
 
 func TestDynamicDisksAndStoragePoolsAreRefused(t *testing.T) {
-	for _, typ := range []string{gptLDMMetadata, gptStorageSpaces, "0x42"} {
-		err := checkSupported(driveLayout{partitions: []Partition{{Type: typ}}})
+	for _, typ := range []string{typeLDMMetadata, typeStorageSpaces, "0x42"} {
+		err := checkSupported([]Partition{{Type: typ}})
 		var u unsupportedError
 		if !errors.As(err, &u) {
 			t.Fatalf("%s: got %v", typ, err)
 		}
 	}
-	if err := checkSupported(driveLayout{partitions: []Partition{{Type: gptESP}, {Type: gptWinRE}}}); err != nil {
+	if err := checkSupported([]Partition{{Type: typeESP}, {Type: typeRecovery}}); err != nil {
 		t.Fatal(err)
-	}
-}
-
-func TestHeadTailFollowTheGPTHeader(t *testing.T) {
-	hdr := make([]byte, 92)
-	copy(hdr, "EFI PART")
-	binary.LittleEndian.PutUint32(hdr[80:], 128)
-	binary.LittleEndian.PutUint32(hdr[84:], 128)
-	if h, tl := headTail("gpt", 1<<30, 512, hdr); h != 34*512 || tl != 33*512 {
-		t.Fatalf("512: head %d tail %d", h, tl)
-	}
-	if h, tl := headTail("gpt", 1<<30, 4096, hdr); h != 6*4096 || tl != 5*4096 {
-		t.Fatalf("4096: head %d tail %d", h, tl)
-	}
-	if h, tl := headTail("mbr", 1<<30, 512, nil); h != 1<<20 || tl != 0 {
-		t.Fatalf("mbr: head %d tail %d", h, tl)
 	}
 }
 

@@ -87,9 +87,7 @@ func identifyHandle(h windows.Handle) (Identity, error) {
 		}
 	}
 	if lay, err := ioctl(h, ioctlDiskGetDriveLayoutEx, nil, 48+128*144); err == nil {
-		if d, err := parseDriveLayout(lay); err == nil {
-			id.GUID = d.guid
-		}
+		id.GUID = layoutGUID(lay)
 	}
 	return id, nil
 }

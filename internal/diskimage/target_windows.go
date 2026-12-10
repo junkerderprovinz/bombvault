@@ -1,6 +1,7 @@
 package diskimage
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"os"
@@ -22,7 +23,7 @@ type diskTarget struct {
 }
 
 // OpenTarget opens the connected disk that matches id for a restore.
-func OpenTarget(id Identity) (Target, error) {
+func (s *vssSource) OpenTarget(_ context.Context, id Identity) (Target, error) {
 	disks, err := listDisks()
 	if err != nil {
 		return nil, err
@@ -31,11 +32,11 @@ func OpenTarget(id Identity) (Target, error) {
 	if err != nil {
 		return nil, err
 	}
-	return OpenTargetDisk(d.number)
+	return openTargetDisk(d.number)
 }
 
-// OpenTargetDisk opens disk number n for a restore.
-func OpenTargetDisk(n int) (Target, error) {
+// openTargetDisk opens disk number n for a restore.
+func openTargetDisk(n int) (Target, error) {
 	if err := refuseInUse(n); err != nil {
 		return nil, err
 	}
@@ -68,7 +69,26 @@ func OpenTargetDisk(n int) (Target, error) {
 		return nil, errors.Join(err, t.unlock())
 	}
 	t.f = os.NewFile(uintptr(h), physicalDrive(n))
+	// Writing the partition table makes Windows read it again and mount the
+	// new volumes, after which writes under them fail. An offline disk gets
+	// no volumes until Close brings it back.
+	if err := setOffline(h, true); err != nil {
+		return nil, errors.Join(fmt.Errorf("take the disk offline: %w", err), t.f.Close(), t.unlock())
+	}
 	return t, nil
+}
+
+// setOffline takes a disk offline or back online until the next boot.
+func setOffline(h windows.Handle, offline bool) error {
+	const diskAttributeOffline = 1
+	in := make([]byte, 40)
+	le.PutUint32(in[0:], 40)
+	if offline {
+		le.PutUint64(in[8:], diskAttributeOffline)
+	}
+	le.PutUint64(in[16:], diskAttributeOffline)
+	var n uint32
+	return windows.DeviceIoControl(h, ioctlDiskSetDiskAttributes, &in[0], 40, nil, 0, &n, nil)
 }
 
 // refuseInUse refuses the disk Windows runs from and any disk with a page
@@ -139,13 +159,21 @@ func (t *diskTarget) WriteAt(p []byte, off int64) (int, error) {
 	return done, nil
 }
 
+// ReadAt reads the disk back, which a two-way restore needs to find the
+// segments it can leave alone.
+func (t *diskTarget) ReadAt(p []byte, off int64) (int, error) {
+	r := sectorReader{f: t.f, sector: t.sector, size: t.id.Size}
+	return r.ReadAt(p, off)
+}
+
 func (t *diskTarget) Sync() error { return t.f.Sync() }
 
-// Close flushes the disk, lets go of its volumes and has Windows read the
+// Close flushes the disk, brings it back online and has Windows read the
 // partition table that is on it now.
 func (t *diskTarget) Close() error {
 	errs := []error{t.f.Sync()}
 	h := windows.Handle(t.f.Fd())
+	errs = append(errs, setOffline(h, false))
 	var k uint32
 	errs = append(errs, windows.DeviceIoControl(h, ioctlDiskUpdateProperties, nil, 0, nil, 0, &k, nil))
 	errs = append(errs, t.f.Close(), t.unlock())
