@@ -6599,6 +6599,16 @@ func (s *Service) hostPathsIn(msg string) string {
 	return strings.ReplaceAll(msg, mountRoot+"/", strings.TrimSuffix(srcRoot, "/")+"/")
 }
 
+// shownPaths is hostPathsIn for a list of paths joined by sep, with each path
+// in the form of Windows on Windows, as the person at the computer knows it.
+func (s *Service) shownPaths(list, sep string) string {
+	items := strings.Split(s.hostPathsIn(list), sep)
+	for i, p := range items {
+		items[i] = hostfs.Native(p)
+	}
+	return strings.Join(items, sep)
+}
+
 // toHostPath is the inverse of toContainerPath, so /host/user/appdata/x maps
 // back to /mnt/appdata/x. A path outside HostMountRoot comes back unchanged.
 func (s *Service) toHostPath(cp string) string {
@@ -13286,7 +13296,7 @@ func (s *Service) withUnreadableNote(status, note string, sum backup.Summary) st
 func (s *Service) sawLessNotes(sum backup.Summary) []string {
 	var notes []string
 	if sum.Missing != "" {
-		notes = append(notes, store.NoteFoldersMissing+": "+s.hostPathsIn(sum.Missing))
+		notes = append(notes, store.NoteFoldersMissing+": "+s.shownPaths(sum.Missing, ", "))
 	} else if sum.Emptied {
 		notes = append(notes, store.NoteBackupEmpty)
 	}
@@ -13299,10 +13309,10 @@ func (s *Service) unreadableNotes(unreadable string) []string {
 	inUse, rest := restic.FilesInUse(unreadable)
 	var notes []string
 	if len(inUse) > 0 {
-		notes = append(notes, store.NoteFilesInUse+": "+s.hostPathsIn(strings.Join(inUse, ", ")))
+		notes = append(notes, store.NoteFilesInUse+": "+s.shownPaths(strings.Join(inUse, ", "), ", "))
 	}
 	if rest != "" {
-		notes = append(notes, store.NoteFilesUnreadable+": "+s.hostPathsIn(rest))
+		notes = append(notes, store.NoteFilesUnreadable+": "+s.shownPaths(rest, "; "))
 	}
 	return notes
 }
@@ -15826,7 +15836,7 @@ func (s *Service) BackupFileSet(ctx context.Context, id string) (_ backup.Summar
 		excludes = append(excludes, restic.EscapeGlob(p))
 	}
 	if len(inside) > 0 {
-		runs.note = store.NoteRepoLeftOut + ": " + s.hostPathsIn(strings.Join(inside, ", "))
+		runs.note = store.NoteRepoLeftOut + ": " + s.shownPaths(strings.Join(inside, ", "), ", ")
 	}
 	sum, err := backup.BackupFileSetDir(fctx, backup.FileSetBackupDeps{
 		SourceDir:   src,

@@ -111,9 +111,10 @@ func Within(root, absPath string) bool {
 	return below(path.Clean(root), path.Clean(absPath))
 }
 
-// EnsureDir creates path and all parents with mode 0o700.
+// EnsureDir creates path and all parents with mode 0o700. Like the other
+// helpers below it takes path in virtual form too (see hostfs.Native).
 func EnsureDir(path string) error {
-	return os.MkdirAll(path, 0o700)
+	return os.MkdirAll(hostfs.Native(path), 0o700)
 }
 
 // EnsureDirReadable creates path and sets it to 0o755, so a restore target on
@@ -121,6 +122,7 @@ func EnsureDir(path string) error {
 // SMB user. The Chmod covers what a umask strips from MkdirAll's mode, and an
 // existing 0o700 directory.
 func EnsureDirReadable(path string) error {
+	path = hostfs.Native(path)
 	if err := os.MkdirAll(path, 0o755); err != nil { //nolint:gosec // G301: restore target on a user-visible share must be operator-readable
 		return err
 	}
@@ -134,6 +136,7 @@ var ErrNotEmpty = errors.New("paths: the folder is not empty")
 // directory that is already there and leaves its mode alone. A file, a link
 // or a directory with anything in it returns ErrNotEmpty.
 func EnsureEmptyDir(dir string) error {
+	dir = hostfs.Native(dir)
 	if err := os.MkdirAll(filepath.Dir(dir), 0o755); err != nil { //nolint:gosec // G301: restore target on a user-visible share must be operator-readable
 		return err
 	}
@@ -167,6 +170,7 @@ func EnsureEmptyDir(dir string) error {
 
 // EmptyOrMissing reports whether nothing is at dir, or an empty directory.
 func EmptyOrMissing(dir string) bool {
+	dir = hostfs.Native(dir)
 	entries, err := os.ReadDir(dir)
 	if err == nil {
 		return len(entries) == 0

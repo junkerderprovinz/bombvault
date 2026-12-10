@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/junkerderprovinz/bombvault/internal/backup"
+	"github.com/junkerderprovinz/bombvault/internal/hostfs"
 	"github.com/junkerderprovinz/bombvault/internal/notify"
 	"github.com/junkerderprovinz/bombvault/internal/paths"
 	"github.com/junkerderprovinz/bombvault/internal/restic"
@@ -618,6 +619,7 @@ func (s *Service) newDrillSandbox(settings store.Settings, prefix string) (strin
 	if err := s.guardRestoreFolder(sandbox); err != nil {
 		return "", nil, err
 	}
+	sandbox = hostfs.Native(sandbox)
 	if err := paths.EnsureDir(filepath.Dir(sandbox)); err != nil {
 		return "", nil, fmt.Errorf("create sandbox parent: %w", err)
 	}
