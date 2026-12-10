@@ -1,4 +1,4 @@
-package desktop
+package config_test
 
 import (
 	"os"
@@ -6,6 +6,8 @@ import (
 	"regexp"
 	"strings"
 	"testing"
+
+	"github.com/junkerderprovinz/bombvault/internal/config"
 )
 
 // Two copies on one data folder hand over to the window that runs, and a copy
@@ -18,14 +20,14 @@ func TestTheAppIDFollowsTheDataFolder(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if AppID(a) != AppID(filepath.Join(dir, "b", "..", "a")) {
+	if config.AppID(a) != config.AppID(filepath.Join(dir, "b", "..", "a")) {
 		t.Error("one folder written two ways got two ids")
 	}
-	if AppID(a) == AppID(b) {
+	if config.AppID(a) == config.AppID(b) {
 		t.Error("two folders share one id")
 	}
-	if !strings.HasPrefix(AppID(a), "com.junkerderprovinz.bombvault.desktop.") {
-		t.Errorf("AppID = %s, want it below the app's own name", AppID(a))
+	if !strings.HasPrefix(config.AppID(a), "com.junkerderprovinz.bombvault.desktop.") {
+		t.Errorf("AppID = %s, want it below the app's own name", config.AppID(a))
 	}
 }
 
@@ -33,7 +35,7 @@ func TestTheAppIDFollowsTheDataFolder(t *testing.T) {
 func TestTheAppIDIsAValidBusName(t *testing.T) {
 	element := regexp.MustCompile(`^[A-Za-z_-][A-Za-z0-9_-]*$`)
 	for _, dir := range []string{t.TempDir(), "/home/x/.local/state/bombvault-desktop", `C:\ProgramData\BombVault Desktop`} {
-		for _, e := range strings.Split(AppID(dir), ".") {
+		for _, e := range strings.Split(config.AppID(dir), ".") {
 			if !element.MatchString(e) {
 				t.Errorf("AppID(%s) has the element %q", dir, e)
 			}

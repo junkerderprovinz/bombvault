@@ -27,6 +27,12 @@ var appIcon []byte
 var bundledTools embed.FS
 
 func main() {
+	// The installer's daily update task starts the program with --update, as
+	// SYSTEM. The app does not replace itself, and unpacking the tools as
+	// SYSTEM would leave files in the data folder the user cannot replace.
+	if len(os.Args) == 2 && os.Args[1] == "--update" {
+		return
+	}
 	paths, err := config.DefaultNativePaths()
 	if err != nil {
 		log.Fatal(err)
@@ -40,7 +46,7 @@ func main() {
 		os.Exit(desktop.CLI(os.Args[1:], os.Stdout, os.Stderr, tools, true))
 	}
 	logTo(filepath.Join(paths.DataDir, "logs", "desktop.log"))
-	uniqueID := desktop.AppID(paths.DataDir)
+	uniqueID := config.AppID(paths.DataDir)
 	in, err := desktop.Open(paths, tools)
 	if errors.Is(err, desktop.ErrRunning) {
 		showRunning(paths, uniqueID, inTray)

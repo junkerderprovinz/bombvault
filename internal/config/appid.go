@@ -1,4 +1,4 @@
-package desktop
+package config
 
 import (
 	"crypto/sha256"
