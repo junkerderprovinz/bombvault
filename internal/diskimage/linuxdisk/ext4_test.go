@@ -16,11 +16,11 @@ var ext4Fixtures = []string{"ext4a", "ext4b", "ext4c", "ext4d"}
 
 func loadGz(t *testing.T, name string) []byte {
 	t.Helper()
-	f, err := os.Open(filepath.Join("testdata", name))
+	f, err := os.Open(filepath.Join("testdata", name)) //nolint:gosec // G304: a fixture
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer f.Close()
+	defer f.Close() //nolint:errcheck // read only
 	zr, err := gzip.NewReader(f)
 	if err != nil {
 		t.Fatal(err)
@@ -34,11 +34,11 @@ func loadGz(t *testing.T, name string) []byte {
 
 func loadDomain(t *testing.T, name string) []Range {
 	t.Helper()
-	f, err := os.Open(filepath.Join("testdata", name))
+	f, err := os.Open(filepath.Join("testdata", name)) //nolint:gosec // G304: a fixture
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer f.Close()
+	defer f.Close() //nolint:errcheck // read only
 	rs, err := ParseDomain(f)
 	if err != nil {
 		t.Fatal(err)
@@ -127,7 +127,7 @@ func journalStart(t *testing.T, img []byte) int {
 	off := gds[0].inodeTable*sb.blockSize + 7*sb.inodeSize
 	ext := img[off+40+12:]
 	start := uint64(binary.LittleEndian.Uint16(ext[6:]))<<32 | uint64(binary.LittleEndian.Uint32(ext[8:]))
-	return int(start*sb.blockSize) + 28
+	return int(start*sb.blockSize) + 28 //nolint:gosec // G115: a small fixture
 }
 
 func setRecover(img []byte) {
@@ -158,5 +158,13 @@ func TestExt4UsedReadsAFrozenSnapshotWithAnEmptyJournal(t *testing.T) {
 func TestExt4UsedRefusesSomethingElse(t *testing.T) {
 	if _, err := Ext4Used(bytes.NewReader(make([]byte, 8192))); err == nil {
 		t.Fatal("a zeroed device passed as ext4")
+	}
+}
+
+func TestExt4UsedRefusesABlockSizeShiftedOutOfRange(t *testing.T) {
+	img := loadGz(t, "ext4a.img.gz")
+	binary.LittleEndian.PutUint32(img[1024+24:], 60)
+	if _, err := Ext4Used(bytes.NewReader(img)); err == nil {
+		t.Fatal("a block size of zero passed")
 	}
 }

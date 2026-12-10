@@ -71,10 +71,10 @@ func Ext4Used(r io.ReaderAt) ([]Range, error) {
 			return nil, err
 		}
 	}
-	bs := int64(sb.blockSize)
+	bs := int64(sb.blockSize) //nolint:gosec // G115: readExt4Super caps the block size at 64 KiB
 	var used []Range
 	block := func(b, n uint64) {
-		used = append(used, Range{Off: int64(b) * bs, Len: int64(n) * bs})
+		used = append(used, Range{Off: int64(b) * bs, Len: int64(n) * bs}) //nolint:gosec // G115: block numbers have 48 bits
 	}
 	// Everything up to the end of the primary descriptors and the room kept
 	// to grow them.
@@ -101,7 +101,7 @@ func Ext4Used(r io.ReaderAt) ([]Range, error) {
 		if gd.flags&ext4BlockUninit != 0 {
 			continue
 		}
-		if _, err := r.ReadAt(bitmap, int64(gd.blockBitmap)*bs); err != nil {
+		if _, err := r.ReadAt(bitmap, int64(gd.blockBitmap)*bs); err != nil { //nolint:gosec // G115: block numbers have 48 bits
 			return nil, fmt.Errorf("block bitmap of group %d: %w", g, err)
 		}
 		first := sb.firstDataBlock + g*sb.blocksPerGroup
@@ -128,7 +128,7 @@ func Ext4Used(r io.ReaderAt) ([]Range, error) {
 		}
 		flush(n)
 	}
-	return clip(merge(used), int64(sb.blocks)*bs), nil
+	return clip(merge(used), int64(sb.blocks)*bs), nil //nolint:gosec // G115: block counts have 48 bits
 }
 
 func readExt4Super(r io.ReaderAt) (ext4Super, error) {
@@ -171,7 +171,7 @@ func readExt4Super(r io.ReaderAt) (ext4Super, error) {
 		sb.clusterSize = sb.blockSize
 		sb.clusterPerGroup = sb.blocksPerGroup
 	}
-	if sb.blockSize > 64<<10 || sb.blocksPerGroup == 0 || sb.clusterSize < sb.blockSize || sb.inodeSize == 0 {
+	if sb.blockSize < 1024 || sb.blockSize > 64<<10 || sb.blocksPerGroup == 0 || sb.clusterSize < sb.blockSize || sb.inodeSize == 0 {
 		return ext4Super{}, errors.New("ext4 superblock with impossible geometry")
 	}
 	if sb.incompat&ext4IncompatJournalDev != 0 {
@@ -209,7 +209,7 @@ func readExt4Groups(r io.ReaderAt, sb ext4Super, groups uint64) ([]ext4Group, er
 	buf := make([]byte, sb.blockSize)
 	out := make([]ext4Group, groups)
 	for i := range descBlocks(sb, groups) {
-		if _, err := r.ReadAt(buf, int64(descBlock(sb, i)*sb.blockSize)); err != nil {
+		if _, err := r.ReadAt(buf, int64(descBlock(sb, i)*sb.blockSize)); err != nil { //nolint:gosec // G115: block numbers have 48 bits
 			return nil, fmt.Errorf("group descriptors: %w", err)
 		}
 		for j := range per {
@@ -277,7 +277,7 @@ func checkExt4Journal(r io.ReaderAt, sb ext4Super, gds []ext4Group) error {
 	}
 	inode := make([]byte, sb.inodeSize)
 	off := gds[g].inodeTable*sb.blockSize + (idx%sb.inodesPerGroup)*sb.inodeSize
-	if _, err := r.ReadAt(inode, int64(off)); err != nil {
+	if _, err := r.ReadAt(inode, int64(off)); err != nil { //nolint:gosec // G115: block numbers have 48 bits
 		return fmt.Errorf("journal inode: %w", err)
 	}
 	le := binary.LittleEndian
@@ -303,7 +303,7 @@ func checkJournalSuper(r io.ReaderAt, sb ext4Super, block uint64) error {
 		return ErrNeedsRecovery
 	}
 	b := make([]byte, 32)
-	if _, err := r.ReadAt(b, int64(block*sb.blockSize)); err != nil {
+	if _, err := r.ReadAt(b, int64(block*sb.blockSize)); err != nil { //nolint:gosec // G115: block numbers have 48 bits
 		return fmt.Errorf("journal superblock: %w", err)
 	}
 	be := binary.BigEndian
