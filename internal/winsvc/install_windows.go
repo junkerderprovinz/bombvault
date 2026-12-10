@@ -114,6 +114,43 @@ func (sv Service) Start() error {
 	return nil
 }
 
+// Hold stops the service if it runs, so its program file can be replaced or
+// removed, and returns a function that starts it again. When the program is
+// gone by then, as after an uninstall, that function removes the service.
+func (sv Service) Hold() (func() error, error) {
+	nothing := func() error { return nil }
+	m, err := mgr.Connect()
+	if err != nil {
+		return nil, err
+	}
+	defer m.Disconnect() //nolint:errcheck // nothing left to do with the manager
+	s, err := m.OpenService(sv.Name)
+	if errors.Is(err, windows.ERROR_SERVICE_DOES_NOT_EXIST) {
+		return nothing, nil
+	}
+	if err != nil {
+		return nil, fmt.Errorf("winsvc: open %s: %w", sv.Name, err)
+	}
+	defer s.Close() //nolint:errcheck // the handle only
+	st, err := s.Query()
+	if err != nil {
+		return nil, err
+	}
+	if st.State == svc.Stopped {
+		return nothing, nil
+	}
+	if err := stopService(sv.Name, s); err != nil {
+		return nil, err
+	}
+	return func() error {
+		err := sv.Start()
+		if errors.Is(err, windows.ERROR_FILE_NOT_FOUND) || errors.Is(err, windows.ERROR_PATH_NOT_FOUND) {
+			return sv.Uninstall()
+		}
+		return err
+	}, nil
+}
+
 func stopService(name string, s *mgr.Service) error {
 	st, err := s.Query()
 	if err != nil {

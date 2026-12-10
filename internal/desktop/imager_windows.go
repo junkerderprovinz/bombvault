@@ -24,14 +24,7 @@ const imagerUsage = `  install-imager  allow whole-disk backups: set up the serv
                   undo install-imager
 `
 
-// imagerService reads disks through VSS for the instance, which runs as the
-// person signed in and may not.
-var imagerService = winsvc.Service{
-	Name:        "BombVault Imager",
-	Description: "Reads whole disks for BombVault's disk images.",
-}
-
-// imagerPipe is where the instance reaches imagerService.
+// imagerPipe is where the instance reaches winsvc.Imager.
 const imagerPipe = `\\.\pipe\bombvault-imager`
 
 func init() {
@@ -47,11 +40,11 @@ func installImager(_ Tools, out io.Writer) int {
 	if err == nil {
 		var sid string
 		if sid, err = currentUserSID(); err == nil {
-			err = imagerService.Install(exe, "serve-imager", "--owner", sid)
+			err = winsvc.Imager.Install(exe, "serve-imager", "--owner", sid)
 		}
 	}
 	if err == nil {
-		err = imagerService.Start()
+		err = winsvc.Imager.Start()
 	}
 	if err != nil {
 		_, _ = fmt.Fprintln(out, err)
@@ -62,7 +55,7 @@ func installImager(_ Tools, out io.Writer) int {
 }
 
 func uninstallImager(out io.Writer) int {
-	if err := imagerService.Uninstall(); err != nil {
+	if err := winsvc.Imager.Uninstall(); err != nil {
 		_, _ = fmt.Fprintln(out, err)
 		return 1
 	}
@@ -94,7 +87,7 @@ func currentUserSID() (string, error) {
 	return u.User.Sid.String(), nil
 }
 
-// serveImager runs as imagerService and serves the disks to the owner the
+// serveImager runs as winsvc.Imager and serves the disks to the owner the
 // install named, over imagerPipe.
 func serveImager(args []string, stderr io.Writer) int {
 	fs := flag.NewFlagSet("serve-imager", flag.ContinueOnError)
@@ -115,7 +108,7 @@ func serveImager(args []string, stderr io.Writer) int {
 		log.SetOutput(f)
 		defer f.Close() //nolint:errcheck // a log file
 	}
-	err = imagerService.Run(func(ctx context.Context, _ <-chan winsvc.Event) error {
+	err = winsvc.Imager.Run(func(ctx context.Context, _ <-chan winsvc.Event) error {
 		ln, err := ipc.Listen(ipc.At(imagerPipe), ipc.Owner(*owner))
 		if err != nil {
 			return err
