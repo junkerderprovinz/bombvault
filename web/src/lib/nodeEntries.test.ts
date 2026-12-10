@@ -49,7 +49,7 @@ describe("node entries", () => {
 
   it("counts a folder set the node backed up as protected, whatever schedule the node reports", () => {
     const backedUp = { ...fileSet, enabled: true, lastBackup: 1_700_000_000, effectiveSchedule: { kind: "none", spec: "", reason: "domainOff" } } as FileSetView;
-    expect(rowStatus(fileSetItem(backedUp), 0)).toEqual({ is: "last", quiet: true });
+    expect(rowStatus(fileSetItem(backedUp), 0)).toEqual({ is: "last" });
   });
 
   it("addresses an entry under its node and reads the address back", () => {
