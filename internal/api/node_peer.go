@@ -330,6 +330,15 @@ func (n *nodeSide) verify(action string, payload []byte, p peerProof) error {
 // nodeDomains are the sections a node backs up.
 var nodeDomains = []string{"containers", "files"}
 
+// nodeSections are the sections node n backs up: a computer has no
+// containers.
+func nodeSections(n store.Node) []string {
+	if n.Kind == store.NodeComputer {
+		return []string{"files"}
+	}
+	return nodeDomains
+}
+
 // nodeReachWait bounds the test whether a node reaches a repository, which
 // restic would otherwise retry for minutes.
 const nodeReachWait = time.Minute

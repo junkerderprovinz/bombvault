@@ -409,3 +409,38 @@ func TestAPlannedComputerLeavesTheOffSiteCopyOfItsFoldersToHome(t *testing.T) {
 		t.Error("a computer home plans copied its folders to its own off-site target")
 	}
 }
+
+func TestHomeSendsAComputerOnlyItsFoldersSinceAComputerHasNoContainers(t *testing.T) {
+	home := homeWithRelay(t)
+	repos := newRepoStore()
+	home.svc.engine = repos
+	if err := home.svc.SetCloudCredSets([]CloudCredSet{
+		{ID: "own", Name: "home's", CloudCreds: CloudCreds{S3KeyID: "HOME", S3Secret: "home-secret"}},
+		{ID: "laptop", Name: "the laptop's", CloudCreds: CloudCreds{S3KeyID: "NODE", S3Secret: "node-secret"}},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	dest, err := home.st.SaveDestination(store.OffsiteTarget{Name: "Bucket", Repo: "s3:https://s3.example.org/bucket", CredsRef: "own"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	pc := memberOfHome(t, home, "laptop", true)
+	pc.svc.engine = repos
+	id := adoptMember(t, home, pc)
+	setPlanned(t, home, id, true)
+
+	if code, out := home.do(t, http.MethodPost, "/api/nodes/"+id+"/placement", map[string]any{"kind": "location", "location": dest.ID, "signIn": "laptop"}); code != http.StatusOK || out["ok"] != true {
+		t.Fatalf("place = %d %v", code, out)
+	}
+	if kept, err := pc.st.NodePlacements(); err != nil || len(kept) != 1 || kept[0].Domain != "files" {
+		t.Errorf("the computer keeps %+v %v, want its folders alone", kept, err)
+	}
+	for repo := range repos.keys {
+		if strings.HasSuffix(repo, "-containers") {
+			t.Errorf("home made %s for a computer", repo)
+		}
+	}
+	if watched, _ := home.st.ListReceivedRepos(); len(watched) != 1 {
+		t.Errorf("home watches %+v, want the folders' repository alone", watched)
+	}
+}

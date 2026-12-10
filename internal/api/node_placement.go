@@ -242,7 +242,7 @@ func (s *Service) receiverRepos(ctx context.Context, n store.Node) ([]nodeRepo, 
 		return nil, "", err
 	}
 	var out []nodeRepo
-	for _, d := range nodeDomains {
+	for _, d := range nodeSections(n) {
 		out = append(out, nodeRepo{
 			placement: nodePlacement{
 				Domain: d, Repo: "rest:" + rs.NodeURL + "/" + user + "/" + d,
@@ -322,7 +322,7 @@ func (s *Service) locationRepos(n store.Node, req nodePlaceRequest) ([]nodeRepo,
 		env = cloudEnv(own)
 	}
 	var out []nodeRepo
-	for _, d := range nodeDomains {
+	for _, d := range nodeSections(n) {
 		// One folder below the location: rest-server takes repositories at
 		// most two folders deep, and a location often sits in one already.
 		repo := base + "/bombvault-node-" + n.ID[:12] + "-" + d
