@@ -14,9 +14,9 @@ type RepoMode struct {
 }
 
 // OwnRepos lists the repositories the runs of this instance write to, each
-// once: every section's own and named repositories and every off-site copy
-// that is switched on. A repository shared with other servers comes with the
-// part this one has in it.
+// once: the own and named repositories of every section it has and every
+// off-site copy that is switched on. A repository shared with other servers
+// comes with the part this one has in it.
 func (s *Service) OwnRepos() ([]RepoMode, error) {
 	settings, err := s.store.GetSettings()
 	if err != nil {
@@ -35,6 +35,9 @@ func (s *Service) OwnRepos() ([]RepoMode, error) {
 		out = append(out, RepoMode{Repo: loc, Mode: mode})
 	}
 	for _, domain := range offsiteConfigDomains {
+		if !s.offers(domain) {
+			continue
+		}
 		repos, _, err := s.domainReposInUse(settings, domain)
 		if err != nil {
 			log.Printf("api: the %s repositories could not be listed: %v", domain, err) //nolint:gosec // G706: domain is a fixed literal
