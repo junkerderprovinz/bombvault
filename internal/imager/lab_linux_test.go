@@ -206,8 +206,9 @@ func newRepo(t *testing.T) string {
 	return repo
 }
 
-// restore puts the imaged disks back onto the targets through the lab's hooks.
-func restore(t *testing.T, st linuxdisk.Stack, plan linuxdisk.Plan, paths []string, images map[string]image, targets map[string]string, repo string, snaps []string) string {
+// restore puts the imaged disks back onto the targets through the lab's
+// hooks. taken is what the restore has to treat as attached already.
+func restore(t *testing.T, st linuxdisk.Stack, plan linuxdisk.Plan, paths []string, images map[string]image, targets map[string]string, repo string, snaps []string, taken linuxdisk.Taken) string {
 	t.Helper()
 	records := map[string][]byte{}
 	for _, im := range images {
@@ -216,7 +217,7 @@ func restore(t *testing.T, st linuxdisk.Stack, plan linuxdisk.Plan, paths []stri
 	mount := filepath.Join(t.TempDir(), "restore")
 	rp, err := linuxdisk.PlanRestore(st, plan, linuxdisk.RestoreOptions{
 		Targets: targets, Records: records, Mount: mount,
-		Keys: map[string][]byte{"*": []byte(labKey)},
+		Keys: map[string][]byte{"*": []byte(labKey)}, Taken: taken,
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -310,7 +311,7 @@ mount %[1]sp1 %[2]s/a && mount %[1]sp2 %[2]s/b`, src, m))
 	dst := loop(t, "dst", "700M")
 	name := filepath.Base(src)
 	sh(t, "losetup -d "+src)
-	restore(t, st, plan, nil, map[string]image{name: im}, map[string]string{name: dst}, "", nil)
+	restore(t, st, plan, nil, map[string]image{name: im}, map[string]string{name: dst}, "", nil, linuxdisk.Taken{})
 
 	sh(t, "udevadm settle")
 	got := []string{blkid(t, dst+"p1", "UUID"), blkid(t, dst+"p2", "UUID")}
@@ -370,7 +371,7 @@ mkdir -p %[2]s && mount /dev/labsnap/root %[2]s`, src, m))
 	name := filepath.Base(src)
 	sh(t, fmt.Sprintf("umount %s && vgchange -q -an labsnap && losetup -d %s", m, src))
 	dst := loop(t, "dst", "1G")
-	restore(t, st, plan, nil, map[string]image{name: im}, map[string]string{name: dst}, "", nil)
+	restore(t, st, plan, nil, map[string]image{name: im}, map[string]string{name: dst}, "", nil, linuxdisk.Taken{})
 
 	r := t.TempDir()
 	sh(t, "vgchange -q -ay labsnap && mount -o ro /dev/labsnap/root "+r)
@@ -472,7 +473,7 @@ losetup -d %[2]s; losetup -d %[3]s`, m, a, b))
 	c := loop(t, "c", "1500M")
 	d := loop(t, "d", "700M")
 	targets := map[string]string{filepath.Base(a): c, filepath.Base(b): d}
-	mount := restore(t, st, plan, paths, images, targets, repo, snaps)
+	mount := restore(t, st, plan, paths, images, targets, repo, snaps, linuxdisk.Taken{})
 
 	sh(t, "udevadm settle && vgchange -q -ay labvg")
 	got := map[string]string{
@@ -520,11 +521,22 @@ mount -o ro %[3]sp1 %[2]s/efi`, d, r, c))
 }
 
 // TestLabRestoredSystemDiskBoots images the system disk attached as
-// BV_LAB_SUBJECT in file mode and restores it onto BV_LAB_TARGET, which
-// the lab then boots on its own.
+// BV_LAB_SUBJECT in file mode and restores it onto BV_LAB_TARGET with every
+// UUID kept. The lab then boots the target on its own, with BIOS and UEFI.
 func TestLabRestoredSystemDiskBoots(t *testing.T) {
+	restoreSystem(t, os.Getenv("BV_LAB_TARGET"), false)
+}
+
+// TestLabRestoredSystemDiskBootsWithANewUUID restores the system disk onto
+// BV_LAB_TARGET2 while the original stays attached, so the root file system
+// gets a new UUID and the restore repairs the boot.
+func TestLabRestoredSystemDiskBootsWithANewUUID(t *testing.T) {
+	restoreSystem(t, os.Getenv("BV_LAB_TARGET2"), true)
+}
+
+func restoreSystem(t *testing.T, target string, newUUID bool) {
 	labOnly(t)
-	subject, target := os.Getenv("BV_LAB_SUBJECT"), os.Getenv("BV_LAB_TARGET")
+	subject := os.Getenv("BV_LAB_SUBJECT")
 	if subject == "" || target == "" {
 		t.Skip("no system disk attached")
 	}
@@ -546,9 +558,132 @@ func TestLabRestoredSystemDiskBoots(t *testing.T) {
 	t.Logf("imaged %d bytes beside the files", im.size())
 	sh(t, "umount "+m)
 
+	old := blkid(t, root, "UUID")
+	var taken linuxdisk.Taken
+	if newUUID {
+		taken.UUIDs = []string{old}
+	}
 	name := filepath.Base(subject)
-	restore(t, st, plan, paths, map[string]image{name: im}, map[string]string{name: target}, repo, snaps)
-	if got, want := blkid(t, linuxdisk.PartPath(target, 1), "UUID"), blkid(t, root, "UUID"); got != want {
-		t.Errorf("root UUID %s, want %s", got, want)
+	restore(t, st, plan, paths, map[string]image{name: im}, map[string]string{name: target}, repo, snaps, taken)
+	got := blkid(t, linuxdisk.PartPath(target, 1), "UUID")
+	switch {
+	case newUUID && got == old:
+		t.Errorf("root UUID %s kept though it was taken", got)
+	case !newUUID && got != old:
+		t.Errorf("root UUID %s, want %s", got, old)
+	}
+	t.Logf("root UUID %s, was %s", got, old)
+	if !newUUID {
+		return
+	}
+	check := t.TempDir()
+	sh(t, fmt.Sprintf("mount -o ro %s %s && mkdir -p /run/labesp && mount -o ro %s /run/labesp", linuxdisk.PartPath(target, 1), check, linuxdisk.PartPath(target, 15)))
+	defer func() { _ = exec.Command("umount", check, "/run/labesp").Run() }()
+	for _, cfg := range []string{check + "/boot/grub/grub.cfg", "/run/labesp/EFI/*/grub.cfg"} {
+		out := sh(t, "cat "+cfg)
+		if strings.Contains(out, old) || !strings.Contains(out, got) {
+			t.Errorf("%s does not point at the new UUID:\n%s", cfg, out)
+		}
+	}
+}
+
+// TestLabZFSPoolComesBackInFileMode backs up a mirrored pool with a log
+// device, nested datasets, a legacy mount, an encrypted dataset and a
+// volume through a recursive snapshot, and creates it again on empty disks.
+func TestLabZFSPoolComesBackInFileMode(t *testing.T) {
+	labOnly(t)
+	var disks []string
+	for _, n := range []string{"z0", "z1", "z2"} {
+		d := loop(t, n, "500M")
+		sh(t, "sgdisk -n1:0:0 -t1:bf01 "+d+" >/dev/null")
+		partitions(t, d, 1)
+		disks = append(disks, d)
+	}
+	m := filepath.Join(t.TempDir(), "z")
+	legacy := filepath.Join(t.TempDir(), "legacy")
+	sh(t, fmt.Sprintf(`zpool create -f -o autotrim=on -o comment=lab -O compression=lz4 -O mountpoint=%[1]s labzfs mirror %[2]s %[3]s log %[4]s
+zfs create -o compression=zstd labzfs/home
+zfs create -o recordsize=16K labzfs/home/alice
+zfs create -o mountpoint=legacy labzfs/legacy
+mkdir -p %[5]s && mount -t zfs labzfs/legacy %[5]s
+printf '%%s' '%[6]s' | zfs create -o encryption=aes-256-gcm -o keyformat=passphrase -o keylocation=prompt labzfs/secret
+zfs create -o canmount=off labzfs/off
+zfs create -V 64M labzfs/vol`, m, disks[0]+"p1", disks[1]+"p1", disks[2]+"p1", legacy, labKey))
+	t.Cleanup(func() {
+		_ = exec.Command("umount", legacy).Run()
+		_ = exec.Command("zpool", "export", "-f", "labzfs").Run()
+	})
+	fill(t, m, "root")
+	fill(t, m+"/home/alice", "alice")
+	fill(t, m+"/secret", "secret")
+	fill(t, legacy, "legacy")
+	orig := t.TempDir()
+	sh(t, fmt.Sprintf("sync && cp -a %s/. %s/z/ && cp -a %s/. %s/legacy/", m, orig, legacy, orig))
+
+	set := openSet(t, labServer(t, "/"), disks...)
+	st, plan, paths := set.Stack(), set.Plan(), set.Paths()
+	if plan.Mode != linuxdisk.ModeFiles || plan.Reason != linuxdisk.ReasonZFS || len(plan.Files) != 5 {
+		t.Fatalf("plan %+v", plan)
+	}
+	if !strings.Contains(sh(t, "zfs list -H -t snapshot -o name"), "labzfs/home/alice@"+zfsSnapName) {
+		t.Fatal("the open set has no recursive snapshot")
+	}
+	sh(t, "echo after > "+m+"/home/alice/after.txt")
+	repo := newRepo(t)
+	snaps := backupFiles(t, set, repo)
+	images := map[string]image{}
+	for i, d := range set.Disks() {
+		images[set.Names()[i]] = takeImage(t, d)
+		t.Logf("%s: imaged %d bytes", set.Names()[i], images[set.Names()[i]].size())
+	}
+	for _, d := range set.Disks() {
+		_ = d.Close()
+	}
+	if out := sh(t, "zfs list -H -t snapshot -o name"); strings.Contains(out, zfsSnapName) {
+		t.Fatalf("the snapshot outlived the set:\n%s", out)
+	}
+	for name, im := range images {
+		if im.size() > 1<<20 {
+			t.Errorf("%s: %d bytes imaged, the pool belongs to restic", name, im.size())
+		}
+	}
+
+	sh(t, "umount "+legacy+" && zpool export labzfs")
+	targets := map[string]string{}
+	for i, d := range disks {
+		sh(t, "losetup -d "+d)
+		targets[filepath.Base(d)] = loop(t, fmt.Sprintf("t%d", i), "500M")
+	}
+	restore(t, st, plan, paths, images, targets, repo, snaps, linuxdisk.Taken{})
+
+	r := t.TempDir()
+	sh(t, fmt.Sprintf(`zpool import -d /dev -R %[1]s labzfs
+printf '%%s' '%[2]s' | zfs load-key labzfs/secret
+zfs mount -a
+mkdir -p %[1]s/legacy-check && mount -t zfs labzfs/legacy %[1]s/legacy-check`, r, labKey))
+	t.Cleanup(func() {
+		_ = exec.Command("umount", r+"/legacy-check").Run()
+		_ = exec.Command("zpool", "export", "-f", "labzfs").Run()
+	})
+	if _, err := os.Stat(filepath.Join(r, m, "home/alice/after.txt")); err == nil {
+		t.Error("the backup holds a file written after the snapshot")
+	}
+	sameTree(t, orig+"/z", filepath.Join(r, m))
+	sameTree(t, orig+"/legacy", r+"/legacy-check")
+	props := sh(t, `zfs get -H -o name,property,value compression,recordsize,encryption,canmount,volsize,mountpoint labzfs/home labzfs/home/alice labzfs/secret labzfs/off labzfs/vol labzfs/legacy | awk '$3 != "-"'`)
+	for _, want := range []string{
+		"labzfs/home\tcompression\tzstd", "labzfs/home/alice\trecordsize\t16K", "labzfs/secret\tencryption\taes-256-gcm",
+		"labzfs/off\tcanmount\toff", "labzfs/vol\tvolsize\t64M", "labzfs/legacy\tmountpoint\tlegacy",
+	} {
+		if !strings.Contains(props, want) {
+			t.Errorf("missing %q in\n%s", want, props)
+		}
+	}
+	status := sh(t, "zpool status -P labzfs")
+	if !strings.Contains(status, "mirror-0") || !strings.Contains(status, "logs") {
+		t.Errorf("layout:\n%s", status)
+	}
+	if got := sh(t, "zpool get -H -o value autotrim,comment labzfs"); got != "on\nlab" {
+		t.Errorf("pool properties %q", got)
 	}
 }
