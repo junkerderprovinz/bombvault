@@ -2,8 +2,11 @@ package api
 
 import (
 	"bytes"
+	"compress/gzip"
 	"context"
 	"crypto/rand"
+	"encoding/binary"
+	"io"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -243,5 +246,75 @@ func TestADamagedImageFailsItsCheckWithAReasonToShow(t *testing.T) {
 	set := f.do(http.MethodGet, "/api/disks/sets", nil)["sets"].([]any)[0].(map[string]any)
 	if drill := set["drills"].(map[string]any)["image"].(map[string]any); drill["ok"] != false || drill["at"] == float64(0) {
 		t.Errorf("image drill = %v, want a failed check on record", drill)
+	}
+}
+
+// ntfsDiskImage writes a disk with one MBR partition that holds the small
+// NTFS volume go-ntfs tests itself with.
+func ntfsDiskImage(t *testing.T) string {
+	t.Helper()
+	f, err := os.Open(filepath.Join("..", "diskimage", "testdata", "ntfs.img.gz"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close() //nolint:errcheck // opened for reading only
+	zr, err := gzip.NewReader(f)
+	if err != nil {
+		t.Fatal(err)
+	}
+	vol, err := io.ReadAll(zr)
+	if err != nil {
+		t.Fatal(err)
+	}
+	img := make([]byte, 16<<20)
+	e := img[446:]
+	e[4] = 0x07
+	binary.LittleEndian.PutUint32(e[8:], 2048)
+	binary.LittleEndian.PutUint32(e[12:], uint32(len(vol)/512)) //nolint:gosec // G115: a 10 MiB volume
+	img[510], img[511] = 0x55, 0xAA
+	copy(img[2048*512:], vol)
+	path := filepath.Join(t.TempDir(), "ntfs.img")
+	if err := os.WriteFile(path, img, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	return path
+}
+
+func TestTheFilesOfAnImageAreListedAndCopiedOut(t *testing.T) {
+	f := newDiskFixture(t)
+	f.svc.SetDiskSource(writableImages{diskimage.ImageSource{Images: []diskimage.ImageFile{
+		{Path: ntfsDiskImage(t), Identity: diskimage.Identity{Serial: "NTFS1", Model: "Disk N"}},
+	}}})
+	res := f.do(http.MethodPost, "/api/disks/sets", map[string]any{"name": "data", "disks": []string{"NTFS1"}})
+	id := res["set"].(map[string]any)["id"].(string)
+	if _, err := f.svc.BackupDiskSet(context.Background(), id); err != nil {
+		t.Fatal(err)
+	}
+	image := f.do(http.MethodGet, "/api/disks/images?set="+id, nil)["images"].([]any)[0].(map[string]any)["id"].(string)
+
+	const file = "/Partition 1/Folder A/Folder B/Hello world text document.txt"
+	res = f.do(http.MethodGet, "/api/disks/images/"+image+"/files", nil)
+	files, _ := res["files"].([]any)
+	kinds := map[string]string{}
+	for _, x := range files {
+		e := x.(map[string]any)
+		kinds[e["path"].(string)] = e["type"].(string)
+	}
+	if kinds[file] != "file" || kinds["/Partition 1/Folder A"] != "dir" || kinds["/Partition 1"] != "dir" {
+		t.Fatalf("files = %v", res)
+	}
+
+	res = f.do(http.MethodPost, "/api/disks/images/"+image+"/extract", map[string]any{"paths": []string{"/Partition 1/Folder A"}, "target": "restored"})
+	if res["ok"] != true || res["count"].(float64) < 1 {
+		t.Fatalf("extract = %v", res)
+	}
+	got, err := os.ReadFile(filepath.Join(filepath.FromSlash(f.root), "restored", "Partition 1", "Folder A", "Folder B", "Hello world text document.txt"))
+	if err != nil || string(got) != "Hello world!" {
+		t.Errorf("extracted file = %q, %v", got, err)
+	}
+
+	res = f.do(http.MethodPost, "/api/disks/images/"+image+"/extract", map[string]any{"paths": []string{file}, "target": "../outside"})
+	if res["ok"] == true {
+		t.Errorf("extract above the root = %v", res)
 	}
 }

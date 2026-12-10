@@ -494,9 +494,10 @@ var pairedRefused = []string{
 	"POST /api/items/{domain}/{name}/export",
 	"POST /api/items/{domain}/{name}/export/preview",
 	"POST /api/vms/{name}/export",
-	// Changing an image set, and planning or starting a restore that writes a
-	// whole disk.
+	// Changing an image set, copying files out of an image into a folder, and
+	// planning or starting a restore that writes a whole disk.
 	"DELETE /api/disks/sets/{id}",
+	"POST /api/disks/images/{id}/extract",
 	"POST /api/disks/restore",
 	"POST /api/disks/restore/plan",
 	"POST /api/disks/sets",

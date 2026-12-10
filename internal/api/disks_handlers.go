@@ -14,6 +14,8 @@ func (h *Handler) registerDiskRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/disks/sets/{id}/backup", h.handleBackupDiskSet)
 	mux.HandleFunc("POST /api/disks/sets/{id}/drill", h.handleDiskDrill)
 	mux.HandleFunc("GET /api/disks/images", h.handleListDiskImages)
+	mux.HandleFunc("GET /api/disks/images/{id}/files", h.handleListDiskImageFiles)
+	mux.HandleFunc("POST /api/disks/images/{id}/extract", h.handleExtractDiskImageFiles)
 	mux.HandleFunc("POST /api/disks/restore/plan", h.handlePlanDiskRestore)
 	mux.HandleFunc("POST /api/disks/restore", h.handleStartDiskRestore)
 	mux.HandleFunc("GET /api/disks/restore/{id}", h.handleDiskRestoreJob)
@@ -167,4 +169,29 @@ func (h *Handler) handleDiskRestoreJob(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"job": job}))
+}
+
+func (h *Handler) handleListDiskImageFiles(w http.ResponseWriter, r *http.Request) {
+	files, err := h.svc.ListDiskImageFiles(r.Context(), r.PathValue("id"))
+	if err != nil {
+		writeJSON(w, http.StatusOK, diskFail(err))
+		return
+	}
+	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"files": files}))
+}
+
+func (h *Handler) handleExtractDiskImageFiles(w http.ResponseWriter, r *http.Request) {
+	var body struct {
+		Paths  []string `json:"paths"`
+		Target string   `json:"target"`
+	}
+	if !decodeBody(w, r, &body) {
+		return
+	}
+	n, err := h.svc.ExtractDiskImageFiles(r.Context(), r.PathValue("id"), body.Paths, body.Target)
+	if err != nil {
+		writeJSON(w, http.StatusOK, diskFail(err))
+		return
+	}
+	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"count": n}))
 }

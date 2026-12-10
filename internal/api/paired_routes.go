@@ -130,6 +130,7 @@ var pairedRoutes = map[string]bool{
 	"GET /api/disks":                   true,
 	"GET /api/disks/sets":              true,
 	"GET /api/disks/images":            true,
+	"GET /api/disks/images/{id}/files": true,
 	"GET /api/disks/restore/{id}":      true,
 	"POST /api/disks/sets/{id}/backup": true,
 	"POST /api/disks/sets/{id}/drill":  true,
