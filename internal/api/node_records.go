@@ -228,7 +228,7 @@ func (s *Service) giveBackRecords(ctx context.Context, id string, link *nodelink
 const nodeRecordsLookEvery = 10 * time.Second
 
 // tellHomeOfRecords tells home over link whenever this node's records
-// change, until link is no longer the one to home.
+// change, for as long as link is the one to home.
 func (s *Service) tellHomeOfRecords(link *nodelink.Link) {
 	stop := s.StopContext()
 	tick := time.NewTicker(nodeRecordsLookEvery)
