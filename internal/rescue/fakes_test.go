@@ -1,8 +1,10 @@
 package rescue_test
 
 import (
+	"bytes"
 	"context"
 	"errors"
+	"io"
 	"os"
 	"path/filepath"
 	"slices"
@@ -88,6 +90,7 @@ type fakeCatalog struct {
 	images  map[string][]rescue.Image
 	written []byte
 	quick   bool
+	disk    []byte
 }
 
 func (c *fakeCatalog) Images(_ context.Context, repo rescue.Repo) ([]rescue.Image, error) {
@@ -102,6 +105,10 @@ func (c *fakeCatalog) Images(_ context.Context, repo rescue.Repo) ([]rescue.Imag
 		out[i] = img
 	}
 	return out, nil
+}
+
+func (c *fakeCatalog) Open(context.Context, rescue.Image, int) (io.ReaderAt, error) {
+	return bytes.NewReader(c.disk), nil
 }
 
 // Plan leaves every partition where it is, or on a bigger disk with

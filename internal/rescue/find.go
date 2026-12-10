@@ -393,30 +393,76 @@ func (s *Service) mountAll(ctx context.Context) ([]string, error) {
 			continue
 		}
 		for _, name := range d.dev.Partitions {
-			at := filepath.Join(s.Work, "media", name)
-			if _, err := os.Stat(filepath.Join(at, ".")); err == nil && s.mounted(at) {
-				dirs = append(dirs, at)
-				continue
+			if s.mount(ctx, name, false) == nil {
+				dirs = append(dirs, filepath.Join(s.media(), name))
 			}
-			if err := os.MkdirAll(at, 0o700); err != nil {
-				return nil, err
-			}
-			if _, err := s.Run.Run(ctx, "mount", "-o", "ro", "/dev/"+name, at); err != nil {
-				continue
-			}
-			s.mu.Lock()
-			s.mounts = append(s.mounts, at)
-			s.mu.Unlock()
-			dirs = append(dirs, at)
 		}
 	}
 	return dirs, nil
 }
 
-func (s *Service) mounted(at string) bool {
+// mountSticks mounts the partitions of every stick and USB disk writable, so
+// files rescued from an image can go there. The disks inside the computer
+// stay read only.
+func (s *Service) mountSticks(ctx context.Context) error {
+	disks, err := s.liveDisks(ctx)
+	if err != nil {
+		return err
+	}
+	for _, d := range disks {
+		if d.view.System || d.dev.Identity.Bus != "usb" && !d.dev.Removable {
+			continue
+		}
+		for _, name := range d.dev.Partitions {
+			_ = s.mount(ctx, name, true)
+		}
+	}
+	return nil
+}
+
+// media is where the stick mounts partitions, /media of the system.
+func (s *Service) media() string { return filepath.Join(s.Root, "media") }
+
+// mount mounts partition name below media, writable when rw says so. A
+// partition mounted read only before is mounted again writable.
+func (s *Service) mount(ctx context.Context, name string, rw bool) error {
+	at := filepath.Join(s.media(), name)
+	s.mu.Lock()
+	known, writable := slices.Contains(s.mounts, at), s.rw[name]
+	s.mu.Unlock()
+	switch {
+	case known && (writable || !rw):
+		return nil
+	case known:
+		if _, err := s.Run.Run(ctx, "mount", "-o", "remount,rw", at); err != nil {
+			return err
+		}
+	default:
+		if err := os.MkdirAll(at, 0o700); err != nil {
+			return err
+		}
+		args := []string{"-o", "ro", "/dev/" + name, at}
+		if rw {
+			args = args[2:]
+		}
+		if _, err := s.Run.Run(ctx, "mount", args...); err != nil {
+			return err
+		}
+	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	return slices.Contains(s.mounts, at)
+	if !known {
+		s.mounts = append(s.mounts, at)
+	}
+	s.rw[name] = rw
+	return nil
+}
+
+// writable reports whether the stick mounted partition name writable.
+func (s *Service) writable(name string) bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return name != "" && s.rw[name]
 }
 
 // computersIn lists the computers whose images the repositories hold and

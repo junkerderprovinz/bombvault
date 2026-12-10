@@ -151,7 +151,7 @@ func TestSMBGoesThroughRcloneWithAnObscuredPassword(t *testing.T) {
 func TestTheLocalScanFindsARepositoryOnABackupDisk(t *testing.T) {
 	r := &fakeRunner{}
 	s := newService(t, computer(t), r, nil, nil, nil)
-	repo := filepath.Join(s.Work, "media", "sdb1", "BombVault", "files")
+	repo := filepath.Join(s.Root, "media", "sdb1", "BombVault", "files")
 	for _, d := range []string{"data", "keys", "snapshots"} {
 		if err := os.MkdirAll(filepath.Join(repo, d), 0o700); err != nil {
 			t.Fatal(err)
@@ -175,7 +175,7 @@ func TestTheLocalScanFindsARepositoryOnABackupDisk(t *testing.T) {
 	if err := s.Close(context.Background()); err != nil {
 		t.Fatal(err)
 	}
-	if !r.ranLike("umount " + filepath.Join(s.Work, "media", "sdb1")) {
+	if !r.ranLike("umount " + filepath.Join(s.Root, "media", "sdb1")) {
 		t.Errorf("the backup disk was not let go:\n%s", strings.Join(r.ran, "\n"))
 	}
 }
@@ -184,7 +184,7 @@ func TestTheKitIsFoundOnAStick(t *testing.T) {
 	g := &fakeGroup{repos: []rescue.Repo{{Name: "files", Location: "/old"}}}
 	cat := &fakeCatalog{images: map[string][]rescue.Image{"/old": windowsImages()}}
 	s := newService(t, computer(t), &fakeRunner{}, cat, g, nil)
-	kit := filepath.Join(s.Work, "media", "sdb1", "Notfall", "bombvault-recovery-kit.md")
+	kit := filepath.Join(s.Root, "media", "sdb1", "Notfall", "bombvault-recovery-kit.md")
 	if err := os.MkdirAll(filepath.Dir(kit), 0o700); err != nil {
 		t.Fatal(err)
 	}

@@ -13,9 +13,11 @@ import { SnapshotFileTree } from "../SnapshotFileTree";
 
 /**
  * ImageBrowser opens an image as a tree, one folder per partition, and copies
- * the files picked in it to a folder. The disk stays as it is.
+ * the files picked in it to a folder. The disk stays as it is. The folder
+ * picker opens in startFolder, on the rescue stick the folder its sticks
+ * show up in.
  */
-export function ImageBrowser({ images, startImage, hostMountRoot }: { images: DiskImage[]; startImage?: string; hostMountRoot: string }) {
+export function ImageBrowser({ images, startImage, hostMountRoot, startFolder = "" }: { images: DiskImage[]; startImage?: string; hostMountRoot: string; startFolder?: string }) {
   const { t, lang } = useT();
   const { push } = useToast();
   const [imageId, setImageId] = useState(startImage && images.some((i) => i.id === startImage) ? startImage : (images[0]?.id ?? ""));
@@ -24,7 +26,7 @@ export function ImageBrowser({ images, startImage, hostMountRoot }: { images: Di
   const [failed, setFailed] = useState<string | null>(null);
   const [filter, setFilter] = useState("");
   const [picked, setPicked] = useState<Set<string>>(new Set());
-  const [target, setTarget] = useState("");
+  const [target, setTarget] = useState(startFolder);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {

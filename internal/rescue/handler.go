@@ -117,6 +117,37 @@ func (s *Service) Handler(next http.Handler, lan *LAN, address string, power Pow
 		}
 		writeJSON(w, map[string]any{"ok": true, "job": j})
 	})
+	mux.HandleFunc("GET /api/disks/images/{id}/files", func(w http.ResponseWriter, r *http.Request) {
+		files, err := s.Files(r.Context(), r.PathValue("id"))
+		if err != nil {
+			writeJSON(w, map[string]any{"ok": false, "error": err.Error(), "files": []FileView{}})
+			return
+		}
+		writeJSON(w, map[string]any{"ok": true, "files": files})
+	})
+	mux.HandleFunc("POST /api/disks/images/{id}/extract", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Paths  []string `json:"paths"`
+			Target string   `json:"target"`
+		}
+		if !decode(w, r, &body) {
+			return
+		}
+		n, err := s.Extract(r.Context(), r.PathValue("id"), body.Paths, body.Target)
+		if err != nil {
+			log.Printf("rescue: copying files out: %v", err)
+			writeJSON(w, map[string]any{"ok": false, "error": err.Error()})
+			return
+		}
+		writeJSON(w, map[string]any{"ok": true, "count": n})
+	})
+	// A stick plugged in to copy files onto shows up in the folder browser.
+	mux.HandleFunc("GET /api/browse", func(w http.ResponseWriter, r *http.Request) {
+		if err := s.mountSticks(r.Context()); err != nil {
+			log.Printf("rescue: mounting the sticks: %v", err)
+		}
+		next.ServeHTTP(w, r)
+	})
 	mux.HandleFunc("POST /api/rescue/power", func(w http.ResponseWriter, r *http.Request) {
 		var body struct{ Reboot bool }
 		if !decode(w, r, &body) {

@@ -64,6 +64,15 @@ func (readRepo) Backup(context.Context, string, string, []string) (backup.BlockB
 
 func (readRepo) Forget(context.Context, []string) error { return errReadOnly }
 
+// readCacheBytes bounds the segments the files of one image keep in memory.
+const readCacheBytes = 128 << 20
+
+// Open reads disk of img from its repository.
+func (c ResticCatalog) Open(ctx context.Context, img Image, disk int) (io.ReaderAt, error) {
+	segments := int(readCacheBytes / diskimage.SegmentSize(img.Disks[disk].Identity.Size))
+	return diskimage.OpenReader(ctx, readRepo{r: c.Restic, repo: img.Repo}, img.ID, img.Keys[disk], max(2, segments))
+}
+
 // diskTagPrefix starts the tag of every finished image of a disk set.
 const diskTagPrefix = "disk:"
 

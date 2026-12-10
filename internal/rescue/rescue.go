@@ -8,6 +8,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"os/exec"
 	"slices"
 	"strings"
@@ -82,6 +83,8 @@ type Catalog interface {
 	// Restore writes the disk of plan onto t. With twoWay it reads t first
 	// and writes only the segments that differ. report gets the share done.
 	Restore(ctx context.Context, img Image, plan *diskimage.Plan, t diskimage.Target, twoWay bool, report func(done float64)) error
+	// Open reads disk of img as the image stores it, for its files.
+	Open(ctx context.Context, img Image, disk int) (io.ReaderAt, error)
 }
 
 // Deposit is the key deposit of an install that a member of the group keeps.
@@ -138,8 +141,10 @@ type Service struct {
 	// open yet, by owner id.
 	locked map[string]Deposit
 	joined bool
-	// mounts are the partitions the stick mounted to look into.
+	// mounts are the partitions the stick mounted to look into, rw those of
+	// them it mounted writable, by partition name.
 	mounts []string
+	rw     map[string]bool
 	job    *job
 }
 
@@ -148,7 +153,7 @@ func New(o Options) *Service {
 	if o.Root == "" {
 		o.Root = "/"
 	}
-	return &Service{Options: o, images: map[string]Image{}, locked: map[string]Deposit{}}
+	return &Service{Options: o, images: map[string]Image{}, locked: map[string]Deposit{}, rw: map[string]bool{}}
 }
 
 // Close leaves the group the stick joined, so no member keeps it, and lets
@@ -156,7 +161,7 @@ func New(o Options) *Service {
 func (s *Service) Close(ctx context.Context) error {
 	s.mu.Lock()
 	joined, mounts := s.joined, s.mounts
-	s.joined, s.mounts = false, nil
+	s.joined, s.mounts, s.rw = false, nil, map[string]bool{}
 	s.mu.Unlock()
 	var errs []error
 	for _, at := range slices.Backward(mounts) {

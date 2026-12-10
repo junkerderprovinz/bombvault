@@ -545,7 +545,7 @@ export function Rescue() {
 
       {task === "files" && found && (
         <Card title={t("rescue.task.files")} hint={t("rescue.files.hint")} hueIndex={nextHue()}>
-          <ImageBrowser images={found.images} hostMountRoot="" />
+          <ImageBrowser images={found.images} hostMountRoot="" startFolder="media" />
           <p className="flex items-center gap-2 text-xs text-stone-textMuted">
             <span className="flex [&_svg]:h-3.5 [&_svg]:w-3.5">
               <IconFlash />
