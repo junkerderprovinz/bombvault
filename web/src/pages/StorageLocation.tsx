@@ -173,6 +173,11 @@ function Location({ location, records }: { location: StorageLocation; records: L
             ) : (
               amount && <span className="text-sm tabular-nums text-stone-textSub">{amount}</span>
             )}
+            {actions.length > 0 && (
+              <span data-new="location-remove" className="flex">
+                <MoreMenu label={location.name} actions={actions} newId="location-single-action" />
+              </span>
+            )}
             {probe && (
               <TestButton
                 label={t("offsite.test")}
@@ -183,11 +188,6 @@ function Location({ location, records }: { location: StorageLocation; records: L
             )}
             {gone && !test.running && (
               <Button label={t("storage.startOver")} labelKey="storage.startOver" onClick={() => void startOver()} />
-            )}
-            {actions.length > 0 && (
-              <span data-new="location-remove" className="flex">
-                <MoreMenu label={location.name} actions={actions} newId="location-single-action" />
-              </span>
             )}
           </div>
         </div>
