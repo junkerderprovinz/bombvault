@@ -189,3 +189,13 @@ func TestHomeReachesANodesRoutesBehindItsOwnSignIn(t *testing.T) {
 		}
 	})
 }
+
+func TestHomeReachesTheRoutesOfANodeThatHasAPassword(t *testing.T) {
+	home := homeWithRelay(t)
+	node, id, _ := adoptedNode(t, home, newRepoStore())
+	node.svc.ServeNodeAPI(node.router)
+
+	if code, out := home.do(t, http.MethodGet, "/api/nodes/"+id+"/api/runs?limit=3", nil); code != http.StatusOK {
+		t.Fatalf("runs through home = %d %v, want 200: the node's sign-in stands in front of its browser, not of its home", code, out)
+	}
+}

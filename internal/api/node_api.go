@@ -126,6 +126,16 @@ var (
 	errNodeNotJSON = errors.New("the node answered with something other than JSON")
 )
 
+// fromHomeKey marks a request home passed on. The node checked its signature
+// and its route before, so the node's own sign-in, which guards its browser
+// interface, does not stand in its way.
+type fromHomeKey struct{}
+
+func passedOnByHome(r *http.Request) bool {
+	from, _ := r.Context().Value(fromHomeKey{}).(bool)
+	return from
+}
+
 // ServeNodeAPI sets the router the requests home passes on run through.
 func (s *Service) ServeNodeAPI(h http.Handler) { s.nodeAPI.Store(&h) }
 
@@ -146,7 +156,8 @@ func (n *nodeSide) api(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusBadRequest, map[string]any{"ok": false, "error": "the request could not be read"})
 		return
 	}
-	inner, err := req.request(WithRunOrigin(r.Context(), RunOrigin{Via: "home", KeyID: n.home.ID}))
+	ctx := context.WithValue(WithRunOrigin(r.Context(), RunOrigin{Via: "home", KeyID: n.home.ID}), fromHomeKey{}, true)
+	inner, err := req.request(ctx)
 	if err != nil || nodeRoute(inner) == "" {
 		writeJSON(w, http.StatusForbidden, map[string]any{"ok": false, "error": errNodeRoute.Error()})
 		return
