@@ -55,6 +55,9 @@ const (
 
 var defaultDiskKeep = [5]int{0, 0, 4, 6, 0}
 
+// diskOffsiteDomain is the section whose off-site copy carries the images.
+const diskOffsiteDomain = "files"
+
 var (
 	errNoDiskSource = errors.New("this computer cannot read whole disks")
 	errDiskSetBusy  = errors.New("an image of this set is being taken already")
@@ -411,7 +414,7 @@ func (s *Service) BackupDiskSet(ctx context.Context, id string) (_ diskimage.Bac
 	}
 	s.keepDiskImages(ctx, set, repo, mode)
 	if settings, err := s.store.GetSettings(); err == nil {
-		s.replicateOffsite(ctx, "files", settings, repo, diskimage.SetTag(set.ID))
+		s.replicateOffsite(ctx, diskOffsiteDomain, settings, repo, diskimage.SetTag(set.ID))
 	}
 	return res, nil
 }
@@ -456,10 +459,14 @@ func (s *Service) takeImages(ctx context.Context, set store.DiskSet, key string)
 	return res, repo, mode, nil
 }
 
+func diskKeepPolicy(set store.DiskSet) restic.RetentionPolicy {
+	return restic.RetentionPolicy{KeepLast: set.Keep[0], KeepDaily: set.Keep[1], KeepWeekly: set.Keep[2], KeepMonthly: set.Keep[3], KeepYearly: set.Keep[4]}
+}
+
 // keepDiskImages applies the set's keep rule to its images and refreshes the
 // count the page shows.
 func (s *Service) keepDiskImages(ctx context.Context, set store.DiskSet, repo string, mode restic.Mode) {
-	p := restic.RetentionPolicy{KeepLast: set.Keep[0], KeepDaily: set.Keep[1], KeepWeekly: set.Keep[2], KeepMonthly: set.Keep[3], KeepYearly: set.Keep[4]}
+	p := diskKeepPolicy(set)
 	tag := diskimage.SetTag(set.ID)
 	if p.Any() {
 		unlock := s.lockDomainFor("files", "retention")

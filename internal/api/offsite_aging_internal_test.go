@@ -4,8 +4,10 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"slices"
 	"testing"
 
+	"github.com/junkerderprovinz/bombvault/internal/diskimage"
 	"github.com/junkerderprovinz/bombvault/internal/restic"
 	"github.com/junkerderprovinz/bombvault/internal/store"
 )
@@ -302,5 +304,73 @@ func TestACopyTargetIsAgedWhenItsPolicyWouldForgetWhatItHolds(t *testing.T) {
 	}
 	if len(forgetLines(f, "b2:bucket:containers")) == 0 {
 		t.Fatal("B2 was not aged although its keep-daily rule forgets a snapshot it holds")
+	}
+}
+
+func TestTheOffsiteCopiesOfADiskSetAgeByTheSetsOwnKeepRule(t *testing.T) {
+	f := newPlacementFixture(t)
+	photosOnTheNAS(t, f)
+	set, err := f.st.CreateDiskSet(store.DiskSet{Name: "Laptop", Keep: [5]int{2, 0, 0, 0, 0}, Schedule: "off", Enabled: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	tag := diskimage.SetTag(set.ID)
+	held := heldAt(t, f, "b2:bucket:files")
+	for i := range 5 {
+		held = append(held, copied(fmt.Sprintf("cd%d", i), fmt.Sprintf("d%d", i), int64(1000+i*100), tag))
+	}
+	f.hold("b2:bucket:files", held...)
+
+	if err := f.svc.ReplicateOffsite(context.Background(), "files"); err != nil {
+		t.Fatal(err)
+	}
+	var images, photos int
+	for _, sn := range heldAt(t, f, "b2:bucket:files") {
+		switch {
+		case slices.Contains(sn.Tags, tag):
+			images++
+		case slices.Contains(sn.Tags, "fileset:Photos"):
+			photos++
+		}
+	}
+	if images != 2 || photos != 7 {
+		t.Fatalf("B2 holds %d images and %d photos, want the 2 the set keeps and the 7 B2 keeps", images, photos)
+	}
+	for _, c := range f.eng.forgets {
+		if slices.Contains(c.Tags, tag) && (len(c.Tags) != 1 || c.Policy.KeepLast != 2) {
+			t.Fatalf("the images were aged by %+v, want the set's own rule alone", c)
+		}
+	}
+}
+
+func TestAnotherSectionsTargetLeavesTheImagesToTheSetsRule(t *testing.T) {
+	f := newPlacementFixture(t)
+	keepLast(t, f, f.target("containers", "B2", "b2:bucket:containers"), 1)
+	f.replicated("containers")
+	set, err := f.st.CreateDiskSet(store.DiskSet{Name: "Laptop", Keep: [5]int{3, 0, 0, 0, 0}, Schedule: "off", Enabled: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	tag := diskimage.SetTag(set.ID)
+	held := []restic.Snapshot{copied("cn1", "n1", 900, "container:nginx"), copied("cn2", "n2", 950, "container:nginx")}
+	for i := range 5 {
+		held = append(held, copied(fmt.Sprintf("cd%d", i), fmt.Sprintf("d%d", i), int64(1000+i*100), tag))
+	}
+	f.hold("b2:bucket:containers", held...)
+
+	if err := f.svc.ReplicateOffsite(context.Background(), "containers"); err != nil {
+		t.Fatal(err)
+	}
+	var images, nginx int
+	for _, sn := range heldAt(t, f, "b2:bucket:containers") {
+		switch {
+		case slices.Contains(sn.Tags, tag):
+			images++
+		case slices.Contains(sn.Tags, "container:nginx"):
+			nginx++
+		}
+	}
+	if images != 3 || nginx != 1 {
+		t.Fatalf("B2 holds %d images and %d nginx copies, want the 3 the set keeps and the 1 B2 keeps", images, nginx)
 	}
 }
