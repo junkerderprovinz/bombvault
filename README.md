@@ -275,6 +275,15 @@ BombVault needs `/var/run/docker.sock`, which the file mounts.
 
 Every release has the app as `bombvault-android.apk`. On any server, open **Settings, Pairing**, choose **Show phrase** and scan the QR code with the app. It joins through the group's relay, adds every server of your group and shows what runs on all of them. Each server opens already signed in, at home at its own address and from any other network through the relay, where the server signs every answer. A paired phone reaches what the app shows; keys, settings and deleting backups still need the password at the server itself. It is on [F-Droid](https://f-droid.org/packages/bombvault.halleluja.design/) and [Google Play](https://play.google.com/store/apps/details?id=bombvault.halleluja.design). The [Android app](https://junkerderprovinz.github.io/bombvault/android/) page has the details, and the [privacy policy](android/PRIVACY.md) lists what the app stores and sends.
 
+### Desktop app
+
+The desktop app backs up folders on a Windows or Linux computer, with BombVault running inside it on its own schedule and to its own storage locations. It stays in the tray while the window is closed. Its interface is open to this computer only. With your server's twelve words, under **Instances, Add node, Computer** or **Settings, Pairing**, the computer joins the server and shows up on its Instances page. It does not make disk images of the whole computer.
+
+- Windows: [installer](https://github.com/junkerderprovinz/bombvault/releases/latest/download/bombvault-windows-installer.exe) or [portable program](https://github.com/junkerderprovinz/bombvault/releases/latest/download/bombvault-windows-portable.exe)
+- Linux: [AppImage](https://github.com/junkerderprovinz/bombvault/releases/latest/download/bombvault-linux-x86_64.AppImage) for x86-64
+
+restic and rclone are built in. The [desktop app](https://junkerderprovinz.github.io/bombvault/desktop/) page covers installing, the first start, storage locations, restoring, joining a server and uninstalling.
+
 <br>
 
 <p><a id="7-documentation" href="#7-documentation"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/sections/7-documentation-dark.svg"><img src=".github/assets/sections/7-documentation.svg" alt="7. Documentation" width="100%"></picture></a></p>
@@ -283,6 +292,7 @@ The [documentation](https://junkerderprovinz.github.io/bombvault/), in 26 langua
 
 - [Getting started](https://junkerderprovinz.github.io/bombvault/getting-started/): requirements, the Unraid template, other Docker hosts and TrueNAS Scale, the welcome page and the first backup, the sidebar and the settings tiles, and building from source
 - [Android app](https://junkerderprovinz.github.io/bombvault/android/): pairing by QR code, opening a server from any network through the relay, what a paired phone may do, certificates, settings and downloads
+- [Desktop app](https://junkerderprovinz.github.io/bombvault/desktop/): installing on Windows and Linux, the first start, backups and storage locations, restoring, joining a server and uninstalling
 - [Features](https://junkerderprovinz.github.io/bombvault/features/): everything BombVault backs up, restores, checks and reports
 - [Configuration](https://junkerderprovinz.github.io/bombvault/configuration/): environment variables, mounts, the security model with the login and the password reset, phones and group members, the APP_KEY and a taken-over backup key, VM backup over SSH and the off-site setup
 - [Off-site & recovery](https://junkerderprovinz.github.io/bombvault/offsite-recovery/): storage locations and moving or removing them, placement per entry, append-only copies, tamper tests, pairing and the four roles, the fortress, the Emergency wizard, the key keeper and the recovery kit

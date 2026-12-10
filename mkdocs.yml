@@ -141,5 +141,6 @@ nav:
       - mcp.md
       - api.md
   - android.md
+  - desktop.md
   - troubleshooting.md
   - features.md
