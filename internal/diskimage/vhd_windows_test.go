@@ -65,6 +65,16 @@ func diskNumber(t *testing.T, path string) int {
 	return 0
 }
 
+func diskOffline(t *testing.T, disk int) bool {
+	t.Helper()
+	query := fmt.Sprintf("(Get-Disk -Number %d).IsOffline", disk)
+	out, err := exec.Command("powershell", "-NoProfile", "-Command", query).Output() //nolint:gosec // G204: a disk number the test made
+	if err != nil {
+		t.Fatalf("ask whether disk %d is offline: %v", disk, err)
+	}
+	return strings.TrimSpace(string(out)) == "True"
+}
+
 // newSystemLikeVHD makes a GPT disk laid out much as Windows lays out its
 // own: the reserved partition diskpart puts first, an EFI system partition
 // and an NTFS data volume, the third partition, mounted on a folder.
@@ -278,6 +288,9 @@ func TestAWindowsDiskImagedThroughVSSRestoresOntoAnotherAndAChangedRunStoresLitt
 
 	b := newBlankVHD(t, dir, "b", 1024)
 	restoreOnto(t, repo, first.Summary.SnapshotID, d1.Key, b.disk, false)
+	if !diskOffline(t, b.disk) {
+		t.Fatal("the restored copy came online next to the disk it was imaged from")
+	}
 	// A two-way restore hashes the target against the image; finding every
 	// segment equal shows the restore wrote the image byte for byte.
 	again := restoreOnto(t, repo, first.Summary.SnapshotID, d1.Key, b.disk, true)

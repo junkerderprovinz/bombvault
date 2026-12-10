@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"slices"
 	"strings"
 
 	"golang.org/x/sys/windows"
@@ -169,15 +170,35 @@ func (t *diskTarget) ReadAt(p []byte, off int64) (int, error) {
 func (t *diskTarget) Sync() error { return t.f.Sync() }
 
 // Close flushes the disk, brings it back online and has Windows read the
-// partition table that is on it now.
+// partition table that is on it now. A copy of a disk that is still
+// connected stays offline: online, Windows would give it new disk and
+// partition IDs, and the boot entries of a system disk name the old ones.
 func (t *diskTarget) Close() error {
 	errs := []error{t.f.Sync()}
 	h := windows.Handle(t.f.Fd())
-	errs = append(errs, setOffline(h, false))
-	var k uint32
-	errs = append(errs, windows.DeviceIoControl(h, ioctlDiskUpdateProperties, nil, 0, nil, 0, &k, nil))
+	if !t.hasTwin() {
+		errs = append(errs, setOffline(h, false))
+		var k uint32
+		errs = append(errs, windows.DeviceIoControl(h, ioctlDiskUpdateProperties, nil, 0, nil, 0, &k, nil))
+	}
 	errs = append(errs, t.f.Close(), t.unlock())
 	return errors.Join(errs...)
+}
+
+// hasTwin says whether another connected disk has the partition table ID
+// the restore wrote.
+func (t *diskTarget) hasTwin() bool {
+	l, err := ReadLayout(t, t.id)
+	if err != nil || l.Identity.GUID == "" {
+		return false
+	}
+	disks, err := listDisks()
+	if err != nil {
+		return false
+	}
+	return slices.ContainsFunc(disks, func(d diskInfo) bool {
+		return d.number != t.number && strings.EqualFold(d.identity.GUID, l.Identity.GUID)
+	})
 }
 
 func (t *diskTarget) unlock() error {
