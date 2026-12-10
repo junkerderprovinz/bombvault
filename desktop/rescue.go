@@ -23,8 +23,12 @@ const (
 // lanPort is where a browser on another device finds the rescue screens.
 const lanPort = 443
 
+// rescueBin holds restic and rclone. The initramfs mounts /run noexec, and
+// the stick's root lives in memory as well.
+const rescueBin = "/var/lib/bombvault/bin"
+
 func runRescue(onLAN bool) {
-	tools, err := unpackTools(bundledTools, filepath.Join(desktop.RescueDir, "bin"))
+	tools, err := unpackTools(bundledTools, rescueBin)
 	if err != nil {
 		log.Fatalf("unpacking restic and rclone: %v", err)
 	}
