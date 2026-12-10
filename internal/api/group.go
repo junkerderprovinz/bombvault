@@ -902,7 +902,7 @@ func (h *Handler) handleGroup(w http.ResponseWriter, _ *http.Request) {
 // restic password. An instance already in a group has to leave it first, since
 // a new secret would cut off every member of the old one.
 // POST /api/group/phrase
-func (h *Handler) handleGroupCreate(w http.ResponseWriter, _ *http.Request) {
+func (h *Handler) handleGroupCreate(w http.ResponseWriter, r *http.Request) {
 	if h.svc.pairing().Active() {
 		writeJSON(w, http.StatusOK, map[string]any{"ok": false, "code": "groupExists", "error": "this instance is already paired; leave the group first to start a new one"})
 		return
@@ -931,6 +931,7 @@ func (h *Handler) handleGroupCreate(w http.ResponseWriter, _ *http.Request) {
 		writeJSON(w, http.StatusOK, failEnvelope(err))
 		return
 	}
+	h.svc.expectJoinIfAsked(r)
 	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"phrase": words, "group": v}))
 }
 
@@ -989,6 +990,7 @@ func (h *Handler) handleGroupShow(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, failEnvelope(err))
 		return
 	}
+	h.svc.expectJoinIfAsked(r)
 	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"phrase": words}))
 }
 
@@ -1058,6 +1060,7 @@ func (h *Handler) handleGroupJoin(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, failEnvelope(err))
 		return
 	}
+	h.svc.trustJoined()
 	h.writeGroupView(w)
 }
 

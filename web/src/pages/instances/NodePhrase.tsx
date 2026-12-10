@@ -51,7 +51,7 @@ export function PhraseReveal({ forKind }: { forKind: NodeKind }) {
     setBusy(true);
     setError(null);
     try {
-      const res = group.active ? await revealPhrase(group.fortress === true, forKind) : await createPhrase();
+      const res = group.active ? await revealPhrase(group.fortress === true, forKind) : await createPhrase(forKind);
       if (res.ok && res.phrase) {
         setWords(res.phrase.split(/\s+/));
         return;

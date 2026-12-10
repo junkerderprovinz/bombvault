@@ -544,6 +544,32 @@ func (m *Manager) Waiting() []Waiting {
 	return out
 }
 
+// LetInBy lists the instances that wait for approval here and serve this
+// instance's calls, which they do once they let it in there.
+func (m *Manager) LetInBy(ctx context.Context) []string {
+	g, _ := m.group()
+	if g == nil {
+		return nil
+	}
+	var out []string
+	for _, km := range g.Members() {
+		if km.Kind != member.KindInstance || km.State != kitgroup.StatePending || !km.Online() {
+			continue
+		}
+		// The answer is signed by km's key, so it counts although km is not
+		// approved here.
+		status, _, err := g.Call(ctx, km.ID, http.MethodGet, ProbePath, nil)
+		var untrusted *relay.UntrustedAnswer
+		if errors.As(err, &untrusted) {
+			status, err = untrusted.Status, nil
+		}
+		if err == nil && status >= 200 && status < 300 {
+			out = append(out, km.ID)
+		}
+	}
+	return out
+}
+
 // Approve lets in the member that waits under id.
 func (m *Manager) Approve(id string) error {
 	g, _ := m.group()

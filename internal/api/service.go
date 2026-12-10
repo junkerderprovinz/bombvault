@@ -722,7 +722,10 @@ type Service struct {
 	// madeHere is the sealed secret of the group whose phrase this instance
 	// made. The page asks only in a group's first minute, so it need not
 	// outlive the run.
-	madeHere       atomic.Pointer[[]byte]
+	madeHere atomic.Pointer[[]byte]
+	// joinTurn counts the times this instance set out to let in the instance
+	// joining, so only the latest goes on.
+	joinTurn       atomic.Uint64
 	fleetSyncMu    sync.Mutex
 	peerMuxOnce    sync.Once
 	peerMuxHandler http.Handler

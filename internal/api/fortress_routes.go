@@ -220,6 +220,7 @@ func (h *Handler) handleFortressShow(w http.ResponseWriter, r *http.Request) {
 		writeFortressError(w, err)
 		return
 	}
+	h.svc.expectJoinIfAsked(r)
 	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"phrase": words}))
 }
 

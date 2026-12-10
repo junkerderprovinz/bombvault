@@ -7277,8 +7277,8 @@ export function getGroup(): Promise<GroupState> {
 
 /** POST /api/group/phrase - start a group. The answer carries the phrase, the
  *  only time it comes without entering the password again. */
-export function createPhrase(): Promise<OkEnvelope & { phrase?: string; group?: GroupState }> {
-  return fetchJSON("/api/group/phrase", { method: "POST" });
+export function createPhrase(forKind?: NodeKind): Promise<OkEnvelope & { phrase?: string; group?: GroupState }> {
+  return fetchJSON("/api/group/phrase", { method: "POST", body: JSON.stringify(forKind ? { for: forKind } : {}) });
 }
 
 /** POST /api/group/phrase/show - the phrase again, after a fresh sign-in.
