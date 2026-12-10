@@ -191,9 +191,9 @@ func TestABackupThroughARemoteSourceStoresTheUsedBlocks(t *testing.T) {
 	r := newRun(t, 4<<20)
 	r.opts.Source = serveRemote(t, r.opts.Source)
 	r.backup()
-	_, snap := r.repo.latest()
+	_, snap := r.repo.Latest()
 	d := r.disks[0]
-	if got := snap.segments(t, "SNA", len(d.data)); !bytes.Equal(got, d.view()) {
+	if got := segments(t, snap, "SNA", len(d.data)); !bytes.Equal(got, d.view()) {
 		t.Fatal("the segments do not hold the used blocks with zeros elsewhere")
 	}
 }

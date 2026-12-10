@@ -68,6 +68,22 @@ func (r Restic) LsTimes(ctx context.Context, repo, snapshotID, dirPath string, m
 	return parseNodeTimes(out)
 }
 
+// LsTreeArgs is LsPathArgs for everything below dirPath at any depth.
+func LsTreeArgs(repo, snapshotID, dirPath string, m Mode) []string {
+	args := LsPathArgs(repo, snapshotID, dirPath, m)
+	return slices.Insert(args, slices.Index(args, "--"), "--recursive")
+}
+
+// LsTreeTimes lists dirPath of a snapshot and everything below it, with each
+// node's mtime.
+func (r Restic) LsTreeTimes(ctx context.Context, repo, snapshotID, dirPath string, m Mode) ([]NodeTime, error) {
+	out, err := r.run(ctx, LsTreeArgs(repo, snapshotID, dirPath, m), m)
+	if err != nil {
+		return nil, err
+	}
+	return parseNodeTimes(out)
+}
+
 func parseNodeTimes(out []byte) ([]NodeTime, error) {
 	var nodes []NodeTime
 	for _, line := range bytes.Split(out, []byte("\n")) {

@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"github.com/junkerderprovinz/bombvault/internal/diskimage"
+	"github.com/junkerderprovinz/bombvault/internal/diskimage/diskimagetest"
 )
 
 // The tests in this file make VHDX files with diskpart, attach them and take
@@ -268,7 +269,7 @@ func TestAWindowsDiskImagedThroughVSSRestoresOntoAnotherAndAChangedRunStoresLitt
 		t.Fatalf("partitions %+v", l.Partitions)
 	}
 
-	repo := newFakeRepo()
+	repo := diskimagetest.NewRepo()
 	opts := diskimage.BackupOptions{
 		SetID: "vhd", Source: src, Disks: []diskimage.Identity{identity(t, a.disk)}, Repo: repo,
 		StageDir: filepath.Join(dir, "stage"), CacheDir: filepath.Join(dir, "cache"),
@@ -402,7 +403,7 @@ while ((Get-BitLockerVolume -MountPoint '%[1]s').VolumeStatus -ne 'FullyEncrypte
 	}
 
 	src := diskimage.NewSource(filepath.Join(dir, "state"))
-	repo := newFakeRepo()
+	repo := diskimagetest.NewRepo()
 	res, err := diskimage.Backup(ctx, diskimage.BackupOptions{
 		SetID: "bitlocker", Source: src, Disks: []diskimage.Identity{identity(t, a.disk)}, Repo: repo,
 		StageDir: filepath.Join(dir, "stage"), CacheDir: filepath.Join(dir, "cache"),
@@ -410,8 +411,9 @@ while ((Get-BitLockerVolume -MountPoint '%[1]s').VolumeStatus -ne 'FullyEncrypte
 	if err != nil {
 		t.Fatal(err)
 	}
+	_, snap := repo.Latest()
 	var stored diskimage.Layout
-	if err := json.Unmarshal(repo.snaps[res.Summary.SnapshotID].files[res.Disks[0].Key+"/layout/layout.json"].data, &stored); err != nil {
+	if err := json.Unmarshal(snap.Files[res.Disks[0].Key+"/layout/layout.json"].Content(), &stored); err != nil {
 		t.Fatal(err)
 	}
 	var data diskimage.Partition

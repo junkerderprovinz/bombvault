@@ -41,14 +41,14 @@ func desktopRouter(t *testing.T, p platform.Platform) (http.Handler, *store.Repo
 	return h.Router(), st, svc
 }
 
-func TestADesktopReportsTheFolderSectionAlone(t *testing.T) {
+func TestADesktopReportsTheFolderAndDiskSections(t *testing.T) {
 	h, _, _ := desktopRouter(t, platform.Desktop{})
 	w, m := doJSON(t, h, http.MethodGet, "/api/status", "")
 	if w.Code != http.StatusOK {
 		t.Fatalf("status %d: %s", w.Code, w.Body)
 	}
-	if got := m["sections"]; !slices.Equal(anyStrings(got), []string{"files"}) {
-		t.Errorf("sections = %v, want [files]", got)
+	if got := m["sections"]; !slices.Equal(anyStrings(got), []string{"files", "disks"}) {
+		t.Errorf("sections = %v, want [files disks]", got)
 	}
 	var domains []string
 	for _, d := range m["domains"].([]any) {
@@ -86,10 +86,12 @@ func TestADesktopAnswersEveryOtherSectionAsNotOffered(t *testing.T) {
 	}
 }
 
-func TestADesktopServesTheFolderSection(t *testing.T) {
+func TestADesktopServesTheFolderAndDiskSections(t *testing.T) {
 	h, _, _ := desktopRouter(t, platform.Desktop{})
 	for _, route := range []string{
 		"GET /api/files",
+		"GET /api/disks",
+		"GET /api/disks/sets",
 		"GET /api/settings",
 		"GET /api/retention/preview/files",
 		"GET /api/storage/locations",

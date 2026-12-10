@@ -14,10 +14,11 @@ export const KEEP_PRESETS: Readonly<Record<KeepPreset, KeepCounts>> = {
   long: [0, 14, 8, 12, 3],
 };
 
-/** presetOf names the preset with exactly these counts, or "custom". */
-export function presetOf(counts: KeepCounts): KeepPreset | "custom" {
-  const presets = Object.keys(KEEP_PRESETS) as KeepPreset[];
-  return presets.find((p) => KEEP_PRESETS[p].every((n, i) => n === counts[i])) ?? "custom";
+/** presetOf names the preset of `table` with exactly these counts, or
+ *  "custom". Image sets pass their own table, whose rules start at weeks. */
+export function presetOf(counts: KeepCounts, table: Readonly<Record<KeepPreset, KeepCounts>> = KEEP_PRESETS): KeepPreset | "custom" {
+  const presets = Object.keys(table) as KeepPreset[];
+  return presets.find((p) => table[p].every((n, i) => n === counts[i])) ?? "custom";
 }
 
 /** The counts of a rule by name, in the order KeepCounts holds them. */

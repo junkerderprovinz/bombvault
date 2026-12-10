@@ -1,6 +1,9 @@
 package diskimage
 
-import "time"
+import (
+	"io"
+	"time"
+)
 
 // SetMinSegmentForTest lowers the smallest segment size so test images stay
 // small, and returns a function that restores it.
@@ -22,4 +25,14 @@ func SetRemoteForTest(read int, idle time.Duration) func() {
 	prevRead, prevIdle := maxRemoteRead, remoteIdle
 	maxRemoteRead, remoteIdle = read, idle
 	return func() { maxRemoteRead, remoteIdle = prevRead, prevIdle }
+}
+
+// FATHas reports whether the FAT volume in the size bytes at off of r holds
+// a file or folder at p.
+func FATHas(r io.ReaderAt, off, size int64, p string) (bool, error) {
+	v, err := openFAT(r, off, size)
+	if err != nil {
+		return false, err
+	}
+	return v.exists(p)
 }

@@ -13,6 +13,7 @@ import (
 
 	"github.com/junkerderprovinz/bombvault/internal/backup"
 	"github.com/junkerderprovinz/bombvault/internal/diskimage"
+	"github.com/junkerderprovinz/bombvault/internal/diskimage/diskimagetest"
 )
 
 func TestSegmentSizeKeepsADiskWithinSixtyFiveThousandSegments(t *testing.T) {
@@ -31,7 +32,7 @@ func TestSegmentSizeKeepsADiskWithinSixtyFiveThousandSegments(t *testing.T) {
 
 type run struct {
 	t     *testing.T
-	repo  *fakeRepo
+	repo  *diskimagetest.Repo
 	dir   string
 	disks []*testDisk
 	opts  diskimage.BackupOptions
@@ -40,7 +41,7 @@ type run struct {
 func newRun(t *testing.T, sizes ...int) *run {
 	t.Helper()
 	dir := t.TempDir()
-	r := &run{t: t, repo: newFakeRepo(), dir: dir}
+	r := &run{t: t, repo: diskimagetest.NewRepo(), dir: dir}
 	var src diskimage.ImageSource
 	for i, size := range sizes {
 		d := newTestDisk(t, dir, "SN"+string(rune('A'+i)), size)
@@ -72,37 +73,37 @@ func TestFirstRunStoresTheUsedBlocksAndTheLayout(t *testing.T) {
 	res := r.backup()
 	d := r.disks[0]
 
-	id, snap := r.repo.latest()
+	id, snap := r.repo.Latest()
 	if res.Summary.SnapshotID != id {
 		t.Fatalf("result names %s, the repository's newest is %s", res.Summary.SnapshotID, id)
 	}
-	if !slices.Contains(snap.tags, "disk:7") || !slices.Contains(snap.tags, backup.BlocksTag) {
-		t.Fatalf("tags %v", snap.tags)
+	if !slices.Contains(snap.Tags, "disk:7") || !slices.Contains(snap.Tags, backup.BlocksTag) {
+		t.Fatalf("tags %v", snap.Tags)
 	}
-	if got := snap.segments(t, "SNA", len(d.data)); !bytes.Equal(got, d.view()) {
+	if got := segments(t, snap, "SNA", len(d.data)); !bytes.Equal(got, d.view()) {
 		t.Fatal("the segments do not hold the used blocks with zeros elsewhere")
 	}
-	if !bytes.Equal(snap.files["SNA/layout/head.bin"].data, d.data[:34*512]) {
+	if !bytes.Equal(snap.Files["SNA/layout/head.bin"].Data, d.data[:34*512]) {
 		t.Fatal("head.bin is not the start of the disk")
 	}
-	if !bytes.Equal(snap.files["SNA/layout/tail.bin"].data, d.data[len(d.data)-33*512:]) {
+	if !bytes.Equal(snap.Files["SNA/layout/tail.bin"].Data, d.data[len(d.data)-33*512:]) {
 		t.Fatal("tail.bin is not the end of the disk")
 	}
 	var layout diskimage.Layout
-	if err := json.Unmarshal(snap.files["SNA/layout/layout.json"].data, &layout); err != nil {
+	if err := json.Unmarshal(snap.Files["SNA/layout/layout.json"].Data, &layout); err != nil {
 		t.Fatal(err)
 	}
 	if layout.Scheme != diskimage.SchemeGPT || len(layout.Partitions) != 2 || layout.Partitions[0].Role != diskimage.RoleESP {
 		t.Fatalf("layout %+v", layout)
 	}
-	m, err := diskimage.ParseManifest(snap.files["SNA/bombvault-disk.json"].data)
+	m, err := diskimage.ParseManifest(snap.Files["SNA/bombvault-disk.json"].Data)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if m.Size != int64(len(d.data)) || m.Segment != testSegment || m.Identity.Serial != "SNA" {
 		t.Fatalf("manifest %+v", m)
 	}
-	hashes := snap.files["SNA/hashes.bin"].data
+	hashes := snap.Files["SNA/hashes.bin"].Data
 	view := d.view()
 	for idx := range m.Count() {
 		want := sha256.Sum256(view[idx*testSegment : idx*testSegment+m.SegmentLen(idx)])
@@ -131,8 +132,8 @@ func TestSecondRunStoresOnlyTheChangedSegments(t *testing.T) {
 	if second.Summary.Bytes*10 > first.Summary.Bytes {
 		t.Fatalf("second run added %d bytes after %d on the first", second.Summary.Bytes, first.Summary.Bytes)
 	}
-	_, snap := r.repo.latest()
-	if got := snap.segments(t, "SNA", len(d.data)); !bytes.Equal(got, d.view()) {
+	_, snap := r.repo.Latest()
+	if got := segments(t, snap, "SNA", len(d.data)); !bytes.Equal(got, d.view()) {
 		t.Fatal("the second snapshot does not hold the disk as it is now")
 	}
 }
@@ -143,18 +144,18 @@ func TestSecondRunRebuildsTheHashCacheFromTheSnapshot(t *testing.T) {
 	if err := os.RemoveAll(r.opts.CacheDir); err != nil {
 		t.Fatal(err)
 	}
-	r.repo.dumps = nil
+	r.repo.Dumps = nil
 	res := r.backup()
 	if res.Disks[0].Mode != diskimage.ModeChanged || res.Disks[0].Stored != 0 {
 		t.Fatalf("disk result %+v", res.Disks[0])
 	}
-	if !slices.Contains(r.repo.dumps, "/SNA/hashes.bin") {
-		t.Fatalf("dumps %v, want the hashes read from the snapshot", r.repo.dumps)
+	if !slices.Contains(r.repo.Dumps, "/SNA/hashes.bin") {
+		t.Fatalf("dumps %v, want the hashes read from the snapshot", r.repo.Dumps)
 	}
 
-	r.repo.dumps = nil
+	r.repo.Dumps = nil
 	r.backup()
-	if slices.Contains(r.repo.dumps, "/SNA/hashes.bin") {
+	if slices.Contains(r.repo.Dumps, "/SNA/hashes.bin") {
 		t.Fatal("the hashes were read from the snapshot although the cache had them")
 	}
 }
@@ -166,17 +167,17 @@ func TestAPlaceholderResticReadsMakesTheRunReadEverything(t *testing.T) {
 	d.data[d.used[1].Off+10] ^= 0xFF
 	d.save(t)
 
-	r.repo.ignoreParentOnce = true
+	r.repo.IgnoreParentOnce = true
 	res := r.backup()
 	if res.Disks[0].Mode != diskimage.ModeFull || res.Disks[0].Reason != diskimage.ReasonChainBroken {
 		t.Fatalf("disk result %+v", res.Disks[0])
 	}
-	_, snap := r.repo.latest()
-	if got := snap.segments(t, "SNA", len(d.data)); !bytes.Equal(got, d.view()) {
+	_, snap := r.repo.Latest()
+	if got := segments(t, snap, "SNA", len(d.data)); !bytes.Equal(got, d.view()) {
 		t.Fatal("the snapshot after the fallback does not hold the disk")
 	}
-	if len(r.repo.order) != 2 {
-		t.Fatalf("%d snapshots, want the bad one forgotten", len(r.repo.order))
+	if len(r.repo.Order()) != 2 {
+		t.Fatalf("%d snapshots, want the bad one forgotten", len(r.repo.Order()))
 	}
 }
 
@@ -184,17 +185,17 @@ func TestABudgetSplitsTheRunAndKeepsOnlyTheLastSnapshot(t *testing.T) {
 	r := newRun(t, 2<<20, 3<<20)
 	r.opts.Budget = 3 * testSegment
 	r.backup()
-	if len(r.repo.order) != 1 {
-		t.Fatalf("%d snapshots left, want the partial ones forgotten", len(r.repo.order))
+	if len(r.repo.Order()) != 1 {
+		t.Fatalf("%d snapshots left, want the partial ones forgotten", len(r.repo.Order()))
 	}
-	_, snap := r.repo.latest()
+	_, snap := r.repo.Latest()
 	for _, d := range r.disks {
-		if got := snap.segments(t, d.id.Serial, len(d.data)); !bytes.Equal(got, d.view()) {
+		if got := segments(t, snap, d.id.Serial, len(d.data)); !bytes.Equal(got, d.view()) {
 			t.Fatalf("disk %s does not match", d.id.Serial)
 		}
 	}
 	var set diskimage.SetManifest
-	if err := json.Unmarshal(snap.files[diskimage.SetManifestName].data, &set); err != nil {
+	if err := json.Unmarshal(snap.Files[diskimage.SetManifestName].Data, &set); err != nil {
 		t.Fatal(err)
 	}
 	if !slices.Equal(set.Disks, []string{"SNA", "SNB"}) {
@@ -213,8 +214,8 @@ func TestADiskThatChangedSizeIsReadWhole(t *testing.T) {
 	if res.Disks[0].Mode != diskimage.ModeFull || res.Disks[0].Reason != diskimage.ReasonResized {
 		t.Fatalf("disk result %+v", res.Disks[0])
 	}
-	_, snap := r.repo.latest()
-	if got := snap.segments(t, "SNA", len(grown.data)); !bytes.Equal(got, grown.view()) {
+	_, snap := r.repo.Latest()
+	if got := segments(t, snap, "SNA", len(grown.data)); !bytes.Equal(got, grown.view()) {
 		t.Fatal("the grown disk does not match")
 	}
 }
