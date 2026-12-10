@@ -7,6 +7,7 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -93,7 +94,7 @@ func newNode(t *testing.T, id string, seedByte byte) *node {
 		s, _ := SenderOf(r.Context())
 		_ = json.NewEncoder(w).Encode(s)
 	})
-	n.m = NewManager(mux, n.dir)
+	n.m = NewManager(mux, n.dir, false)
 	t.Cleanup(n.m.Close)
 	return n
 }
@@ -436,4 +437,27 @@ func TestADeviceOnAnOlderVersionIsNamed(t *testing.T) {
 		o := a.m.Older()
 		return len(o) == 1 && o[0] == "attic"
 	})
+}
+
+func TestTheSweepTriesEachNeighbourOnlyWithTheSchemeItsPortAnswers(t *testing.T) {
+	for _, c := range []struct {
+		plain bool
+		own   string
+		want  string
+		never string
+	}{
+		{plain: true, own: "http://192.168.1.5:18765", want: "http://192.168.1.7:3000", never: ":3443"},
+		{plain: false, own: "https://192.168.1.5:3443", want: "https://192.168.1.7:3443", never: ":3000"},
+	} {
+		got := NewManager(http.NotFoundHandler(), nil, c.plain).LAN().Neighbours(c.own)
+		if !slices.Contains(got, c.want) {
+			t.Errorf("a sweep from %s leaves out %s", c.own, c.want)
+		}
+		for _, u := range got {
+			if strings.HasSuffix(u, c.never) {
+				t.Errorf("a sweep from %s tries %s, a port that answers the other scheme", c.own, u)
+				break
+			}
+		}
+	}
 }

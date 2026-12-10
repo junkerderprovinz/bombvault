@@ -229,13 +229,19 @@ type Manager struct {
 
 // NewManager returns a Manager that answers members' calls with serve, which
 // finds each caller through SenderOf. It is in no group until Apply is called
-// with a secret.
-func NewManager(serve http.Handler, dir Directory) *Manager {
+// with a secret. plain says this instance answers over plain HTTP: a sweep
+// dials its neighbours with the scheme of its own address, and plain HTTP at
+// the HTTPS port would only fill the other instance's log.
+func NewManager(serve http.Handler, dir Directory, plain bool) *Manager {
+	sweep := []int{Ports[0]}
+	if plain {
+		sweep = []int{Ports[1]}
+	}
 	return &Manager{
 		serve:    serve,
 		dir:      dir,
-		lan:      lan.New(lan.Config{Group: Multicast, Ports: Ports}),
-		pairLAN:  lan.New(lan.Config{Group: Multicast, Ports: Ports}),
+		lan:      lan.New(lan.Config{Group: Multicast, Ports: sweep}),
+		pairLAN:  lan.New(lan.Config{Group: Multicast, Ports: sweep}),
 		asked:    map[string]asking{},
 		departed: map[string]time.Time{},
 	}

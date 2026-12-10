@@ -150,7 +150,7 @@ func TestALinkRefusesAThirdKeyThatHoldsItsSecret(t *testing.T) {
 
 func TestClosingOneLinkLeavesTheOthersAndTheMainGroupUp(t *testing.T) {
 	url, rs := startRelay(t)
-	m := group.NewManager(http.NotFoundHandler(), &memDir{})
+	m := group.NewManager(http.NotFoundHandler(), &memDir{}, false)
 	t.Cleanup(m.Close)
 	m.Apply(group.Config{Secret: []byte("0123456789abcdef"), Seed: homeSeed, InstanceID: "home", Mode: group.ModeOwn, RelayURL: url, Store: &memStore{}})
 

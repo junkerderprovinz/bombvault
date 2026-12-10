@@ -47,7 +47,7 @@ const relayYggPath = "/relay/ygg"
 
 func (s *Service) buildGroup() {
 	s.groupOnce.Do(func() {
-		s.groupMgr = group.NewManager(http.HandlerFunc(s.servePeer), s.store)
+		s.groupMgr = group.NewManager(http.HandlerFunc(s.servePeer), s.store, s.cfg.HTTPOnly)
 		s.relaySrv = relay.New()
 		s.relaySrv.Admit = func(key string) bool { return s.relayServe.Load() && s.groupMgr.AdmitsRelayKey(key) }
 		// Behind a trusted reverse proxy the relay counts failed handshakes
