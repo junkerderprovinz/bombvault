@@ -119,7 +119,7 @@ type nodeKeepAnswer struct {
 // how home signs in there.
 func (n *nodeSide) keep(w http.ResponseWriter, r *http.Request) {
 	call, ok := n.signed(w, r, keydeposit.ProofNodeKeep)
-	if !ok || !n.adopted(w) {
+	if !ok || !n.planned(w) {
 		return
 	}
 	if n.s.platformFn().Kind() == platform.KindDesktop {
@@ -581,7 +581,7 @@ type nodePrune struct {
 // or ran already, and answers how it goes.
 func (n *nodeSide) prune(w http.ResponseWriter, r *http.Request) {
 	call, ok := n.signed(w, r, keydeposit.ProofNodePrune)
-	if !ok || !n.adopted(w) {
+	if !ok || !n.planned(w) {
 		return
 	}
 	var req nodePruneCall

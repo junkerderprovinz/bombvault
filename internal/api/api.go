@@ -196,17 +196,15 @@ func (h *Handler) Router() http.Handler {
 	mux.HandleFunc("POST /api/nodes/{id}/placement", h.handlePlaceNode)
 	mux.HandleFunc("PUT /api/nodes/{id}/schedule", h.handleNodeSchedule)
 	mux.HandleFunc("PUT /api/nodes/{id}/copy-onward", h.handleNodeCopyOnward)
+	mux.HandleFunc("PUT /api/nodes/{id}/planned", h.handleNodePlanned)
 	mux.HandleFunc("GET /api/nodes/routes", h.handleNodeRoutes)
 	mux.HandleFunc("POST /api/nodes/{id}/compose", h.handleNodeCompose)
 	mux.HandleFunc("GET /api/nodes/{id}/api/{path...}", h.handleNodeAPI)
 	mux.HandleFunc("POST /api/nodes/{id}/api/{path...}", h.handleNodeAPI)
 	mux.HandleFunc("PATCH /api/nodes/{id}/api/{path...}", h.handleNodeAPI)
 	mux.HandleFunc("PUT /api/receiver/node-address", h.handleSetReceiverNodeAddress)
-	// This instance as a node: whom it belongs to, and the server the owner
-	// of a computer lets plan it.
+	// This instance as a node: whom it belongs to.
 	mux.HandleFunc("GET /api/node/home", h.handleNodeHome)
-	mux.HandleFunc("PUT /api/node/planner", h.handleSetNodePlanner)
-	mux.HandleFunc("DELETE /api/node/planner", h.handleClearNodePlanner)
 
 	// Public / auth endpoints — also allow-listed inside authGate.
 	mux.HandleFunc("GET /api/health", h.handleHealth)

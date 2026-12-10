@@ -13,7 +13,6 @@ import (
 	"github.com/junkerderprovinz/bombvault/internal/group"
 	"github.com/junkerderprovinz/bombvault/internal/keydeposit"
 	"github.com/junkerderprovinz/bombvault/internal/nodelink"
-	"github.com/junkerderprovinz/bombvault/internal/platform"
 	"github.com/junkerderprovinz/parleyport/kit/relay"
 )
 
@@ -117,53 +116,6 @@ func TestHomeAdoptsAMemberOfItsGroupAsANode(t *testing.T) {
 	}
 	if c := candidate(t, home, node.id(t)); c["state"] != nodeOfferOpen {
 		t.Errorf("candidate once let go = %v", c)
-	}
-}
-
-func TestAComputerIsPlannedOnlyByTheServerItsOwnerChose(t *testing.T) {
-	home := homeWithRelay(t)
-	node := phraseNode(t, home, "laptop", strings.Repeat("c3", 32))
-	node.svc.SetPlatform(platform.Desktop{})
-	if c := candidate(t, home, node.id(t)); c["state"] != nodeOfferConsent || c["deployment"] != "desktop" {
-		t.Fatalf("candidate before the owner said yes = %v", c)
-	}
-	if _, out := home.do(t, http.MethodPost, "/api/nodes", map[string]any{"memberId": node.id(t)}); out["ok"] != false || out["code"] != nodeOfferConsent {
-		t.Fatalf("adopt before the owner said yes = %v", out)
-	}
-	if nodes, _ := home.st.ListNodes(); len(nodes) != 0 {
-		t.Fatalf("home keeps %+v", nodes)
-	}
-
-	if code, out := node.do(t, http.MethodPut, "/api/node/planner", map[string]any{"memberId": "nobody"}); code != http.StatusBadRequest {
-		t.Errorf("a planner outside the group = %d %v", code, out)
-	}
-	if code, out := node.do(t, http.MethodPut, "/api/node/planner", map[string]any{"memberId": home.id(t)}); code != http.StatusOK || out["ok"] != true {
-		t.Fatalf("let home plan = %d %v", code, out)
-	}
-	if _, out := node.do(t, http.MethodGet, "/api/node/home", nil); out["plannerId"] != home.id(t) || out["deployment"] != "desktop" || out["mode"] != "node" {
-		t.Errorf("the node's view = %v", out)
-	}
-	if c := candidate(t, home, node.id(t)); c["state"] != nodeOfferOpen {
-		t.Fatalf("candidate once the owner said yes = %v", c)
-	}
-	adoptMember(t, home, node)
-	if _, out := node.do(t, http.MethodGet, "/api/node/home", nil); out["homeId"] != home.id(t) || out["paired"] != "phrase" || out["adoptedAt"] == float64(0) {
-		t.Errorf("the node's view once adopted = %v", out)
-	}
-}
-
-func TestAnInstanceThatRunsOnItsOwnIsNoNodeToAdopt(t *testing.T) {
-	home := homeWithRelay(t)
-	other := newInstance(t, "cellar", strings.Repeat("c3", 32))
-	pairThroughRelay(t, home, other)
-	if c := candidate(t, home, other.id(t)); c["state"] != nodeOfferStandalone {
-		t.Fatalf("candidate = %v", c)
-	}
-	if _, out := home.do(t, http.MethodPost, "/api/nodes", map[string]any{"memberId": other.id(t)}); out["ok"] != false || out["code"] != nodeOfferStandalone {
-		t.Fatalf("adopt = %v", out)
-	}
-	if link, _ := other.st.GetNodeLink(); link.HomeID != "" || len(link.KeyEnc) != 0 {
-		t.Errorf("the instance took a home: %+v", link)
 	}
 }
 

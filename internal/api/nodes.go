@@ -56,6 +56,13 @@ type NodeView struct {
 	// the member it is, and "compose" for one paired by its compose file.
 	Paired   string `json:"paired"`
 	MemberID string `json:"memberId,omitempty"`
+	// Kind is "computer" or "server". Planned is false while the node goes
+	// on with its own plan. OS and Waiting are what the node says while it
+	// is there: its system, and why it holds back a backup that is due.
+	Kind    string `json:"kind"`
+	Planned bool   `json:"planned"`
+	OS      string `json:"os,omitempty"`
+	Waiting string `json:"waiting,omitempty"`
 }
 
 func nodeViewOf(n store.Node) NodeView {
@@ -63,8 +70,13 @@ func nodeViewOf(n store.Node) NodeView {
 	if n.MemberID != "" {
 		paired = "phrase"
 	}
+	kind := "server"
+	if n.Kind == store.NodeComputer {
+		kind = n.Kind
+	}
 	return NodeView{ID: n.ID, Name: n.Name, CreatedAt: n.CreatedAt, AdoptedAt: n.AdoptedAt, State: n.State, Placement: n.Placement, PlacementTarget: n.PlacementTarget,
-		ContainersCadence: n.ContainersCadence, FilesCadence: n.FilesCadence, CopyOnward: n.CopyOnward, Paired: paired, MemberID: n.MemberID}
+		ContainersCadence: n.ContainersCadence, FilesCadence: n.FilesCadence, CopyOnward: n.CopyOnward, Paired: paired, MemberID: n.MemberID,
+		Kind: kind, Planned: !n.OwnPlan}
 }
 
 // nodeHealth fills in how the backups of node v go, as far as home learned.
@@ -428,6 +440,8 @@ func postNode(ctx context.Context, link *nodelink.Link, path string, body []byte
 			return errNodeNotAdopted
 		case codeNodeBusy:
 			return errNodeRunBusy
+		case codeNodeNotPlanned:
+			return errNodeNotPlanned
 		}
 	}
 	switch {
@@ -584,7 +598,7 @@ func (s *Service) ListNodes(ctx context.Context) ([]NodeView, error) {
 			defer cancel()
 			var hello nodeHello
 			if postNode(hctx, link, nodeHelloPath, nil, &hello) == nil {
-				out[i].Version = hello.Version
+				out[i].Version, out[i].OS, out[i].Waiting = hello.Version, hello.OS, hello.Waiting
 			}
 		})
 	}

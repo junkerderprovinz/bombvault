@@ -14,14 +14,15 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"time"
 
-	"github.com/junkerderprovinz/bombvault/internal/config"
 	"github.com/junkerderprovinz/bombvault/internal/keydeposit"
 	"github.com/junkerderprovinz/bombvault/internal/nodelink"
 	"github.com/junkerderprovinz/bombvault/internal/platform"
 	"github.com/junkerderprovinz/bombvault/internal/restic"
+	"github.com/junkerderprovinz/bombvault/internal/restickey"
 	"github.com/junkerderprovinz/bombvault/internal/secret"
 	"github.com/junkerderprovinz/bombvault/internal/store"
 	"github.com/junkerderprovinz/bombvault/internal/trust"
@@ -39,13 +40,16 @@ const (
 // maxNodeCall caps what a call over a node's link may carry.
 const maxNodeCall = 64 << 10
 
-// nodeHello is what either end of a node's link says of itself.
+// nodeHello is what either end of a node's link says of itself. A node adds
+// its system and why it holds back a backup that is due.
 type nodeHello struct {
 	OK        bool   `json:"ok"`
 	ID        string `json:"id"`
 	Name      string `json:"name"`
 	Version   string `json:"version"`
 	AdoptedAt int64  `json:"adoptedAt,omitempty"`
+	OS        string `json:"os,omitempty"`
+	Waiting   string `json:"waiting,omitempty"`
 }
 
 // nodeCall is a call home signs for a node. Name is home's and Body what
@@ -177,6 +181,8 @@ func (n *nodeSide) serve(w http.ResponseWriter, r *http.Request) {
 		n.release(w, r)
 	case nodePlacementPath:
 		n.placement(w, r)
+	case nodePlanPath:
+		n.plan(w, r)
 	case nodeAPIPath:
 		n.api(w, r)
 	case nodeRunPath:
@@ -200,7 +206,26 @@ func (n *nodeSide) hello(w http.ResponseWriter) {
 		writeJSON(w, http.StatusInternalServerError, failEnvelope(err))
 		return
 	}
-	writeJSON(w, http.StatusOK, nodeHello{OK: true, ID: n.id, Name: n.name, Version: Version, AdoptedAt: link.AdoptedAt})
+	hello := nodeHello{OK: true, ID: n.id, Name: n.name, Version: Version, AdoptedAt: link.AdoptedAt, OS: systemName(runtime.GOOS)}
+	if n.s.heldWaits != nil {
+		if held := n.s.heldWaits(); len(held) > 0 {
+			hello.Waiting = held[0].Reason
+		}
+	}
+	writeJSON(w, http.StatusOK, hello)
+}
+
+// systemName is how a person calls the system goos names.
+func systemName(goos string) string {
+	switch goos {
+	case "windows":
+		return "Windows"
+	case "darwin":
+		return "macOS"
+	case "linux":
+		return "Linux"
+	}
+	return goos
 }
 
 func (n *nodeSide) adopt(w http.ResponseWriter, r *http.Request) {
@@ -340,7 +365,7 @@ var errNodePlacement = errors.New("a placement names a section a node does not b
 // node opens each repository there.
 func (n *nodeSide) placement(w http.ResponseWriter, r *http.Request) {
 	call, ok := n.signed(w, r, keydeposit.ProofNodePlacement)
-	if !ok || !n.adopted(w) {
+	if !ok || !n.planned(w) {
 		return
 	}
 	var ps []nodePlacement
@@ -449,7 +474,7 @@ func (s *Service) reachPlacement(ctx context.Context, p store.NodePlacement) nod
 // placedSection is where home placed section domain of this node, and false
 // off a node and before home placed it.
 func (s *Service) placedSection(domain string) (store.NodePlacement, bool, error) {
-	if s.cfg.Mode != config.ModeNode {
+	if !s.backsUpAsNode() {
 		return store.NodePlacement{}, false, nil
 	}
 	ps, err := s.store.NodePlacements()
@@ -473,10 +498,16 @@ func (s *Service) placedRepo(p store.NodePlacement) string {
 	return p.Repo
 }
 
-// placedMode opens the repository of p with the password of this node's
-// APP_KEY, and with no sign-in but the one home sent.
+// placedMode opens the repository of p with the password of the node key home
+// holds a copy of, and with no sign-in but the one home sent. On an instance
+// that runs on its own, the node key stays apart from its own backup key.
 func (s *Service) placedMode(p store.NodePlacement) restic.Mode {
-	mode := restic.Mode{Encrypted: true, Password: s.backupPassword(), Host: s.resticHost()}
+	mode := restic.Mode{Encrypted: true, Password: lockedPassword}
+	if key, err := s.nodeKey(); err == nil {
+		mode.Password, mode.Host = restickey.Derive(key), restickey.Host(key)
+	} else {
+		log.Printf("node: %v", err)
+	}
 	if p.Kept {
 		return mode
 	}

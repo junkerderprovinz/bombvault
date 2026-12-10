@@ -27,6 +27,8 @@ import (
 // Home adopts a node from the members of its group. The node makes the key
 // their link derives from and hands home a copy over the group, sealed to
 // home alone; home sends that copy to the member that replaces a lost node.
+// An instance that runs on its own goes on with its own plan once adopted,
+// until someone at home lets home plan it.
 
 // The routes a member answers home's questions about becoming its node on.
 const (
@@ -35,11 +37,10 @@ const (
 )
 
 // The states a member names when asked whether the asking instance can plan
-// it: open to it, waiting for its owner's consent as a computer, planned by
-// another home, planned by the asking one already, or running on its own.
+// it: open to it, planned by another home, planned by the asking one already,
+// or a home with nodes of its own.
 const (
 	nodeOfferOpen       = "open"
-	nodeOfferConsent    = "consent"
 	nodeOfferTaken      = "taken"
 	nodeOfferYours      = "yours"
 	nodeOfferStandalone = "standalone"
@@ -82,13 +83,16 @@ type nodeJoinAsk struct {
 
 func (a nodeJoinAsk) payload() []byte { return callPayload(string(a.Relay), a.URL, a.NodeKey) }
 
-// nodeJoinAnswer is the member's answer: the node key, or the state that
-// keeps it from being the asking instance's node.
+// nodeJoinAnswer is the member's answer: the node key, how the member runs
+// and whether it goes on with its own plan, or the state that keeps it from
+// being the asking instance's node.
 type nodeJoinAnswer struct {
-	OK    bool   `json:"ok"`
-	Key   string `json:"key,omitempty"`
-	Code  string `json:"code,omitempty"`
-	Error string `json:"error,omitempty"`
+	OK         bool   `json:"ok"`
+	Key        string `json:"key,omitempty"`
+	Deployment string `json:"deployment,omitempty"`
+	OwnPlan    bool   `json:"ownPlan,omitempty"`
+	Code       string `json:"code,omitempty"`
+	Error      string `json:"error,omitempty"`
 }
 
 // nodeRefusal is a member's word that it cannot be this instance's node, in
@@ -97,14 +101,12 @@ type nodeRefusal struct{ state string }
 
 func (e nodeRefusal) Error() string {
 	switch e.state {
-	case nodeOfferConsent:
-		return "the owner of that computer has not let this server plan it yet"
 	case nodeOfferTaken:
 		return "another server plans that instance"
 	case nodeOfferYours:
 		return "that instance is a node of this server already"
 	case nodeOfferStandalone:
-		return "that instance runs on its own and is no node"
+		return "that instance has nodes of its own and is no node"
 	}
 	return "that instance cannot be a node of this server"
 }
@@ -158,9 +160,6 @@ func (s *Service) OpenNodeHome() error {
 // nodeOfferTo is whether member caller can plan this instance, with the
 // node's record of its home.
 func (s *Service) nodeOfferTo(caller string) (string, store.NodeLink, error) {
-	if s.cfg.Mode != config.ModeNode {
-		return nodeOfferStandalone, store.NodeLink{}, nil
-	}
 	l, err := s.store.GetNodeLink()
 	if err != nil {
 		return "", l, err
@@ -171,10 +170,52 @@ func (s *Service) nodeOfferTo(caller string) (string, store.NodeLink, error) {
 		}
 		return nodeOfferTaken, l, nil
 	}
-	if s.deployment() == string(platform.KindDesktop) && l.PlannerID != caller {
-		return nodeOfferConsent, l, nil
+	nodes, err := s.store.ListNodes()
+	if err != nil {
+		return "", l, err
+	}
+	// A home that became a node would leave its own nodes without one.
+	if len(nodes) > 0 {
+		return nodeOfferStandalone, l, nil
 	}
 	return nodeOfferOpen, l, nil
+}
+
+// PlannedByHome reports whether a home that adopted this instance through the
+// group told it that it plans its backups. An instance that runs on its own
+// then backs up as a node.
+func (s *Service) PlannedByHome() bool {
+	l, err := s.store.GetNodeLink()
+	return err == nil && len(l.KeyEnc) > 0 && l.AdoptedAt != 0 && l.ReleasedAt == 0 && l.PlannerID != "" && l.PlannerID == l.HomeID
+}
+
+// backsUpAsNode reports whether a home decides where this instance's sections
+// go: a node by its mode, or one a home plans.
+func (s *Service) backsUpAsNode() bool {
+	return s.cfg.Mode == config.ModeNode || s.PlannedByHome()
+}
+
+// plannerName is what the members call the home that plans this instance,
+// empty while it plans itself.
+func (s *Service) plannerName(members []group.Member, away []awayMember) string {
+	if !s.PlannedByHome() {
+		return ""
+	}
+	l, err := s.store.GetNodeLink()
+	if err != nil {
+		return ""
+	}
+	for _, m := range members {
+		if m.ID == l.PlannerID {
+			return m.Name
+		}
+	}
+	for _, m := range away {
+		if m.ID == l.PlannerID {
+			return m.Name
+		}
+	}
+	return l.PlannerID
 }
 
 // handlePeerNodeOffer tells a member whether it can plan this instance.
@@ -219,7 +260,7 @@ func (s *Service) handlePeerNodeJoin(w http.ResponseWriter, r *http.Request) {
 	case err != nil:
 		writeJSON(w, http.StatusOK, failEnvelope(err))
 	default:
-		writeJSON(w, http.StatusOK, nodeJoinAnswer{OK: true, Key: key})
+		writeJSON(w, http.StatusOK, nodeJoinAnswer{OK: true, Key: key, Deployment: s.deployment(), OwnPlan: s.cfg.Mode != config.ModeNode})
 	}
 }
 
@@ -333,39 +374,6 @@ func (h *Handler) handleNodeHome(w http.ResponseWriter, _ *http.Request) {
 	h.writeNodeHome(w)
 }
 
-// handleSetNodePlanner lets the server a member of the group runs plan this
-// computer. PUT /api/node/planner
-func (h *Handler) handleSetNodePlanner(w http.ResponseWriter, r *http.Request) {
-	var body struct {
-		MemberID string `json:"memberId"`
-	}
-	if !decodeBody(w, r, &body) || !h.requireSignIn(w, r, "letting a server plan this computer") {
-		return
-	}
-	if _, ok := h.svc.groupInstance(body.MemberID); !ok {
-		writeJSON(w, http.StatusBadRequest, map[string]any{"ok": false, "error": "choose a server that is in reach in the group"})
-		return
-	}
-	if err := h.store.SetNodePlanner(body.MemberID); err != nil {
-		writeJSON(w, http.StatusOK, failEnvelope(err))
-		return
-	}
-	h.writeNodeHome(w)
-}
-
-// handleClearNodePlanner takes back the leave to plan this computer from a
-// server that has not adopted it yet. DELETE /api/node/planner
-func (h *Handler) handleClearNodePlanner(w http.ResponseWriter, r *http.Request) {
-	if !h.requireSignIn(w, r, "taking back a server's leave to plan this computer") {
-		return
-	}
-	if err := h.store.SetNodePlanner(""); err != nil {
-		writeJSON(w, http.StatusOK, failEnvelope(err))
-		return
-	}
-	h.writeNodeHome(w)
-}
-
 // groupInstance is the instance of the group in reach under id.
 func (s *Service) groupInstance(id string) (group.Member, bool) {
 	for _, m := range s.pairing().Members() {
@@ -418,36 +426,36 @@ func (s *Service) NodeCandidates(ctx context.Context) []NodeCandidate {
 }
 
 // askToJoin asks member memberID to become this instance's node and returns
-// the node key it answers with.
-func (s *Service) askToJoin(ctx context.Context, memberID string, ask nodeJoinAsk) (string, error) {
+// its answer, the node key among it.
+func (s *Service) askToJoin(ctx context.Context, memberID string, ask nodeJoinAsk) (nodeJoinAnswer, error) {
 	p, err := s.signCall(keydeposit.ProofNodeJoin, memberID, ask.payload())
 	if err != nil {
-		return "", err
+		return nodeJoinAnswer{}, err
 	}
 	ask.peerProof = p
 	body, err := json.Marshal(ask)
 	if err != nil {
-		return "", err
+		return nodeJoinAnswer{}, err
 	}
 	status, raw, err := s.pairing().Call(ctx, memberID, http.MethodPost, nodeJoinPeerPath, body)
 	if err != nil {
-		return "", unanswered(http.MethodPost, nodeJoinPeerPath, memberID, err)
+		return nodeJoinAnswer{}, unanswered(http.MethodPost, nodeJoinPeerPath, memberID, err)
 	}
 	var ans nodeJoinAnswer
 	if json.Unmarshal(raw, &ans) != nil {
 		log.Printf("nodes: member %q answered the adoption with HTTP %d and nothing readable", memberID, status)
-		return "", errMemberUnreadable
+		return nodeJoinAnswer{}, errMemberUnreadable
 	}
 	switch {
 	case !ans.OK && ans.Code != "":
-		return "", nodeRefusal{ans.Code}
+		return nodeJoinAnswer{}, nodeRefusal{ans.Code}
 	case !ans.OK:
 		log.Printf("nodes: member %q refused the adoption with HTTP %d: %q", memberID, status, ans.Error)
-		return "", errMemberRefused
+		return nodeJoinAnswer{}, errMemberRefused
 	case !foreignKeyRe.MatchString(ans.Key):
-		return "", errMemberUnreadable
+		return nodeJoinAnswer{}, errMemberUnreadable
 	}
-	return ans.Key, nil
+	return ans, nil
 }
 
 // AdoptMember makes the instance of the group under memberID a node of this
@@ -469,11 +477,11 @@ func (s *Service) AdoptMember(ctx context.Context, memberID, name string) (NodeV
 		return NodeView{}, err
 	}
 	mode, url := nodeRelay(g)
-	key, err := s.askToJoin(ctx, memberID, nodeJoinAsk{Relay: mode, URL: url})
+	ans, err := s.askToJoin(ctx, memberID, nodeJoinAsk{Relay: mode, URL: url})
 	if err != nil {
 		return NodeView{}, err
 	}
-	id, err := nodelink.NodeID(key)
+	id, err := nodelink.NodeID(ans.Key)
 	if err != nil {
 		return NodeView{}, err
 	}
@@ -489,11 +497,15 @@ func (s *Service) AdoptMember(ctx context.Context, memberID, name string) (NodeV
 		n.MemberID = memberID
 		return nodeViewOf(n), nil
 	}
-	n, err := s.newNode(id, cmp.Or(name, m.Name), key)
+	n, err := s.newNode(id, cmp.Or(name, m.Name), ans.Key)
 	if err != nil {
 		return NodeView{}, err
 	}
-	n.MemberID = memberID
+	n.MemberID, n.OwnPlan = memberID, ans.OwnPlan
+	if ans.Deployment == string(platform.KindDesktop) {
+		// A computer backs up folders alone.
+		n.Kind, n.ContainersCadence = store.NodeComputer, "off"
+	}
 	if err := s.store.AddNode(n); err != nil {
 		return NodeView{}, err
 	}
@@ -531,13 +543,21 @@ func (s *Service) ReplaceNode(ctx context.Context, id, memberID string) (NodeVie
 	if err != nil {
 		return NodeView{}, err
 	}
-	if got != key {
+	if got.Key != key {
 		return NodeView{}, nodeRefusal{nodeOfferTaken}
 	}
 	if err := s.store.SetNodeMember(id, memberID); err != nil {
 		return NodeView{}, err
 	}
 	n.MemberID = memberID
+	// An instance on its own plan waits for someone here to switch planning
+	// on again, as it did when it was adopted.
+	if got.OwnPlan && !n.OwnPlan {
+		if err := s.store.SetNodeOwnPlan(id, true); err != nil {
+			return NodeView{}, err
+		}
+		n.OwnPlan = true
+	}
 	s.adoptAgain(id)
 	return nodeViewOf(n), nil
 }
@@ -594,4 +614,106 @@ func (h *Handler) handleReplaceNode(w http.ResponseWriter, r *http.Request) {
 	}
 	node, err := h.svc.ReplaceNode(r.Context(), r.PathValue("id"), body.MemberID)
 	writeNodeAdoption(w, node, err)
+}
+
+// nodePlanPath is where home tells a node whether it plans its backups.
+const nodePlanPath = "/node/plan"
+
+// codeNodeNotPlanned refuses an order from a home that does not plan the
+// instance it went to.
+const codeNodeNotPlanned = "node-not-planned"
+
+var errNodeNotPlanned = errors.New("the node goes on with its own plan until someone lets this server plan it")
+
+// nodePlanCall says whether home plans the node.
+type nodePlanCall struct {
+	Planned bool `json:"planned"`
+}
+
+// PlanNode has home plan the backups of node id, or hands them back to the
+// node's own plan. The node hears it first, so home never starts backups on
+// a node that does not know home plans it.
+func (s *Service) PlanNode(ctx context.Context, id string, planned bool) (NodeView, error) {
+	n, err := s.store.GetNode(id)
+	if err != nil {
+		return NodeView{}, err
+	}
+	if n.State == store.NodeReleasing {
+		return NodeView{}, errNodeReleasing
+	}
+	link, ok := s.nodeLinkOf(id)
+	if !ok || n.AdoptedAt == 0 {
+		return NodeView{}, errNodeNotAdopted
+	}
+	if err := s.callNode(ctx, link, keydeposit.ProofNodePlan, id, nodePlanPath, nodePlanCall{Planned: planned}, nil); err != nil {
+		return NodeView{}, err
+	}
+	if err := s.store.SetNodeOwnPlan(id, !planned); err != nil {
+		return NodeView{}, err
+	}
+	n.OwnPlan = !planned
+	return nodeViewOf(n), nil
+}
+
+// handleNodePlanned switches Let this server plan it for a node.
+// PUT /api/nodes/{id}/planned
+func (h *Handler) handleNodePlanned(w http.ResponseWriter, r *http.Request) {
+	var body struct {
+		Planned bool `json:"planned"`
+	}
+	if !decodeBody(w, r, &body) || !h.requireSignIn(w, r, "changing who plans a node") {
+		return
+	}
+	node, err := h.svc.PlanNode(r.Context(), r.PathValue("id"), body.Planned)
+	switch {
+	case errors.Is(err, store.ErrNodeNotFound):
+		writeJSON(w, http.StatusNotFound, codedFailEnvelope(err, "not-found"))
+	case err != nil:
+		writeJSON(w, http.StatusOK, failEnvelope(err))
+	default:
+		writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"node": node}))
+	}
+}
+
+// plan records whether home plans this instance's backups.
+func (n *nodeSide) plan(w http.ResponseWriter, r *http.Request) {
+	call, ok := n.signed(w, r, keydeposit.ProofNodePlan)
+	if !ok || !n.adopted(w) {
+		return
+	}
+	var body nodePlanCall
+	if json.Unmarshal(call.Body, &body) != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]any{"ok": false, "error": "the call could not be read"})
+		return
+	}
+	planner := ""
+	if body.Planned {
+		planner = n.home.ID
+	}
+	if err := n.s.store.SetNodePlanner(planner); err != nil {
+		writeJSON(w, http.StatusInternalServerError, failEnvelope(err))
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"ok": true})
+}
+
+// planned answers a call that only a home planning this instance may make,
+// and reports whether home does. A node by its mode has no plan of its own.
+func (n *nodeSide) planned(w http.ResponseWriter) bool {
+	if !n.adopted(w) {
+		return false
+	}
+	if n.s.cfg.Mode == config.ModeNode {
+		return true
+	}
+	link, err := n.s.store.GetNodeLink()
+	if err != nil {
+		writeJSON(w, http.StatusInternalServerError, failEnvelope(err))
+		return false
+	}
+	if link.PlannerID != n.home.ID {
+		writeJSON(w, http.StatusConflict, map[string]any{"ok": false, "code": codeNodeNotPlanned, "error": errNodeNotPlanned.Error()})
+		return false
+	}
+	return true
 }

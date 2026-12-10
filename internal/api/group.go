@@ -769,6 +769,9 @@ type groupView struct {
 	// Fingerprint is this instance's key as another instance shows it while
 	// this one waits there, empty outside a group.
 	Fingerprint string `json:"fingerprint,omitempty"`
+	// PlannedBy is what the members call the home that plans this
+	// instance's backups, empty while it plans them itself.
+	PlannedBy string `json:"plannedBy,omitempty"`
 	// SelfAddress is this instance's own address on the local network, as
 	// announced to other members: learned from a browser or, failing that,
 	// this host's own LAN address.
@@ -858,6 +861,7 @@ func (h *Handler) groupViewNow() (groupView, error) {
 		Fortress:     h.svc.pairing().Following(),
 		OldPhrase:    h.svc.onOldPhrase(),
 		Behind:       h.svc.behindMove(),
+		PlannedBy:    h.svc.plannerName(members, away),
 		SelfAddress:  h.svc.directURL(g),
 		OwnAddresses: h.ownAddresses(),
 	}, nil

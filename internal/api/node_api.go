@@ -133,7 +133,7 @@ func (s *Service) ServeNodeAPI(h http.Handler) { s.nodeAPI.Store(&h) }
 // request home started, and answers with its JSON compressed.
 func (n *nodeSide) api(w http.ResponseWriter, r *http.Request) {
 	call, ok := n.signed(w, r, keydeposit.ProofNodeAPI)
-	if !ok || !n.adopted(w) {
+	if !ok || !n.planned(w) {
 		return
 	}
 	router := n.s.nodeAPI.Load()

@@ -99,7 +99,7 @@ func (w *nodeWatch) Tick(ctx context.Context, now time.Time) error {
 		return err
 	}
 	for _, n := range nodes {
-		if n.AdoptedAt == 0 || n.State != "" {
+		if n.AdoptedAt == 0 || n.State != "" || n.OwnPlan {
 			continue
 		}
 		if err := w.tickNode(ctx, n, now); err != nil {
@@ -173,7 +173,7 @@ func (w *nodeWatch) Next(now time.Time) (time.Time, bool) {
 	}
 	var soonest time.Time
 	for _, n := range nodes {
-		if n.AdoptedAt == 0 || n.State != "" {
+		if n.AdoptedAt == 0 || n.State != "" || n.OwnPlan {
 			continue
 		}
 		for _, d := range nodeDomains {

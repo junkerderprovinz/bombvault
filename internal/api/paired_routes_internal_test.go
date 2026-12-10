@@ -549,17 +549,16 @@ var pairedRefused = []string{
 	"POST /api/nodes/{id}/placement",
 	"PUT /api/nodes/{id}/schedule",
 	"PUT /api/nodes/{id}/copy-onward",
+	"PUT /api/nodes/{id}/planned",
 	"GET /api/nodes/routes",
 	"POST /api/nodes/{id}/compose",
 	"GET /api/nodes/{id}/api/{path...}",
 	"POST /api/nodes/{id}/api/{path...}",
 	"PATCH /api/nodes/{id}/api/{path...}",
 	"PUT /api/receiver/node-address",
-	// This instance as a node, which the server it lets plan it holds a root
+	// This instance as a node, which the server that plans it holds a root
 	// shell on.
 	"GET /api/node/home",
-	"PUT /api/node/planner",
-	"DELETE /api/node/planner",
 }
 
 // sessionRoutes are the registered routes that need a session.

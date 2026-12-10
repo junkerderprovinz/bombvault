@@ -34,7 +34,7 @@ type nodeRunAnswer struct {
 // answers how many entries it started.
 func (n *nodeSide) run(w http.ResponseWriter, r *http.Request) {
 	call, ok := n.signed(w, r, keydeposit.ProofNodeRun)
-	if !ok || !n.adopted(w) {
+	if !ok || !n.planned(w) {
 		return
 	}
 	var req nodeRunCall

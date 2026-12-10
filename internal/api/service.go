@@ -16097,11 +16097,12 @@ func (s *Service) excludesAsSeenHere(lines []string) []string {
 }
 
 // fileSetExcludes are the patterns a folder set's backup leaves out: the set's
-// own, the branches its selection drops and, on a node, the folder of the
-// repositories the node keeps itself, which it must never back up.
+// own, the branches its selection drops and, on a node or an instance a home
+// plans, the folder of the repositories it keeps itself, which it must never
+// back up.
 func (s *Service) fileSetExcludes(own, anchored []string) []string {
 	out := append(s.excludesAsSeenHere(own), excludedBranches(anchored)...)
-	if s.cfg.Mode == config.ModeNode {
+	if s.backsUpAsNode() {
 		out = append(out, path.Join(s.cfg.HostMountRoot, nodeRestFolder))
 	}
 	return out

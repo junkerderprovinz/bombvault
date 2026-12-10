@@ -54,8 +54,10 @@ const (
 	// ProofNodeRecords is home asking a node for its containers, folder sets
 	// and runs, and ProofNodeRecordsBack home giving them back to the node set
 	// up anew. ProofNodeJoin is home asking a member of its group to become
-	// its node, which answers with the node key their link derives from.
+	// its node, which answers with the node key their link derives from, and
+	// ProofNodePlan home saying whether it plans the backups of a node.
 	ProofNodeJoin        = "node-join"
+	ProofNodePlan        = "node-plan"
 	ProofNodeAdopt       = "node-adopt"
 	ProofNodeRelease     = "node-release"
 	ProofNodePlacement   = "node-placement"
