@@ -63,7 +63,7 @@ Ennen versiota 10.0.0 pariutettu puhelin alkaa allekirjoittaa kutsunsa ensimmäi
 
 ## Solmut {#nodes}
 
-[Solmuja](nodes.md) hoidetaan verkkokäyttöliittymässä. Pariutetun puhelimen istunto ei ulotu niihin, joten sovellus ei näytä Ilmentymät-sivulla solmujen kortteja, yleiskatsauksessa **Solmut**-korttia eikä kohdassa **Varmuuskopiot** solmujen osioita, ja **Lisää solmu** vastaa, että se vaatii kirjautumisen itse palvelimella. Avaa palvelin selaimessa ja kirjaudu salasanalla, kun haluat lisätä solmun, muuttaa sen varmuuskopioiden määränpäätä tai palauttaa jonkin sen merkinnöistä.
+[Solmuja](nodes.md) hoidetaan verkkokäyttöliittymässä. Pariutetun puhelimen istunto ei ulotu niihin, joten sovellus ei näytä Ilmentymät-sivulla solmujen kortteja, yleiskatsauksessa **Solmut**-korttia eikä kohdassa **Varmuuskopiot** solmujen osioita, ja **Lisää**-ikkunan **Näytä lause** vastaa, että se vaatii kirjautumisen itse palvelimella. Avaa palvelin selaimessa ja kirjaudu salasanalla, kun haluat lisätä solmun, muuttaa sen varmuuskopioiden määränpäätä tai palauttaa jonkin sen merkinnöistä.
 
 ## Asetukset {#settings}
 

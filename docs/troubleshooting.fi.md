@@ -212,13 +212,15 @@ Aloitusnäyttö kertoo syyn palvelimen kortilla:
 
 ## Solmu jää tilaan "Odotetaan solmua" {#node-waiting}
 
-Solmu ei ole vielä vastannut kotiinstanssille. Avaa sen kontin loki solmun palvelimella (`docker logs bombvault-node`):
+Solmu ei ole vielä vastannut kotiinstanssille. Lauseella liittynyt solmu tavoittaa kotiinstanssin ryhmän kautta: tarkista, että se on käynnissä, että se näkyy yhä kotiinstanssin **Ilmentymät**-sivulla ja että se tavoittaa releen. Yhteys lähtee solmulta, joten se ei tarvitse avointa porttia.
 
-- **`node mode, waiting for home`** ja sen perässä kotiinstanssin tunniste: solmu toimii ja odottaa releellä. Tarkista, että palvelin tavoittaa releen osoitteen. Yhteys lähtee solmulta, joten se ei tarvitse avointa porttia.
-- **`NODE_HOME is not set`**: compose-tiedosto on menettänyt arvonsa. Valitse solmun kortista **Korvaa**, kopioi tiedosto uudelleen ja suorita `docker compose up -d`.
-- **`NODE_HOME does not belong to this APP_KEY`**: arvot ovat eri solmuilta. Kopioi molemmat samalta kortilta.
-- **`this node belongs to the home ... and NODE_HOME names ...`**: toinen kotiinstanssi on ottanut solmun hoitoonsa. Vapauta se ensin siellä tai lisää palvelin tänne uutena solmuna uudella compose-tiedostolla.
-- **`MODE=... is neither full nor node`**: aseta `MODE: node`.
+Jos solmu on lisätty compose-tiedostolla, avaa sen kontin loki solmun palvelimella (`docker logs bombvault-node`):
+
+- **`node mode, waiting for home`** ja sen perässä kotiinstanssin tunniste: solmu toimii ja odottaa releellä. Tarkista, että palvelin tavoittaa releen osoitteen.
+- **`NODE_HOME is not set`**: compose-tiedosto on menettänyt arvonsa. Palauta `APP_KEY` ja `NODE_HOME`, joilla se toimi. Kotiinstanssissa `POST /api/nodes/{id}/compose` palauttaa ne uudelleen, katso [Solmut API:ssa](api.md#nodes). Tai asenna BombVault uudelleen ja anna sen liittyä solmun kortin toiminnolla **Yhdistä uudelleen**.
+- **`NODE_HOME does not belong to this APP_KEY`**: arvot ovat eri solmuilta. Ota molemmat samalta solmulta.
+- **`this node belongs to the home ... and NODE_HOME names ...`**: toinen kotiinstanssi on ottanut solmun hoitoonsa. Vapauta se ensin siellä tai käynnistä palvelin alusta tyhjällä `config`-kansiolla ja lisää se tänne lauseella.
+- **`MODE=... is neither full nor node`**: aseta `MODE: node`. Lauseella liittyvä instanssi ei tarvitse `MODE`-arvoa.
 
 ## Solmu ei tavoita repositoryjaan {#node-reach}
 
@@ -228,7 +230,7 @@ Solmulla, joka säilyttää varmuuskopionsa itse, portti, jota jokin toinen solm
 
 ## Vapautettu solmu ei palaa {#node-released}
 
-Vapautettu solmu ei ota uutta kotiinstanssia vanhalla `APP_KEY`-avaimellaan, ja sen `config`-kansio muistaa vapautuksen. Lisää palvelin uutena solmuna ja käynnistä se uudella compose-tiedostolla ja tyhjällä `config`-kansiolla. Sen vanhat varmuuskopiot jäävät sinne, missä ne olivat, samoin jokainen kopio, jonka kotiinstanssi on hakenut.
+Lauseella liittynyt solmu pysyy ryhmässä vapautuksen jälkeen. Jos haluat kotiinstanssin suunnittelevan sitä taas, lisää se toiminnolla **Lisää** uutena solmuna, katso [Solmun lisääminen](nodes.md#add). Compose-tiedostolla lisätty solmu ei ota uutta kotiinstanssia vanhalla `APP_KEY`-avaimellaan, ja sen `config`-kansio muistaa vapautuksen. Käynnistä se tavallisena BombVaultina tyhjällä `config`-kansiolla ilman `MODE`- ja `NODE_HOME`-arvoja ja lisää se lauseella. Sen vanhat varmuuskopiot jäävät sinne, missä ne olivat, samoin jokainen kopio, jonka kotiinstanssi on hakenut.
 
 ## Toinen käyttäjä ei voi lukea paikallista repoa {#repository-permissions}
 

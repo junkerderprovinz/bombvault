@@ -212,13 +212,15 @@ La schermata iniziale dice il perché sulla scheda del server:
 
 ## Un nodo resta su "In attesa del nodo" {#node-waiting}
 
-Il nodo non ha ancora risposto alla sua istanza madre. Apri il registro del suo container sul server del nodo (`docker logs bombvault-node`):
+Il nodo non ha ancora risposto alla sua istanza madre. Un nodo entrato con la frase raggiunge l'istanza madre tramite il gruppo: controlla che giri, che compaia ancora nella pagina **Istanze** dell'istanza madre e che raggiunga il relay. La connessione parte dal nodo, quindi non serve nessuna porta aperta.
 
-- **`node mode, waiting for home`** seguito dall'id dell'istanza madre: il nodo gira e aspetta sul relay. Controlla che il server raggiunga l'indirizzo del relay. La connessione parte dal nodo, quindi non serve nessuna porta aperta.
-- **`NODE_HOME is not set`**: il file compose ha perso i suoi valori. Scegli **Sostituisci** sulla scheda del nodo, copia di nuovo il file ed esegui `docker compose up -d`.
-- **`NODE_HOME does not belong to this APP_KEY`**: i due valori vengono da nodi diversi. Copiali entrambi dalla stessa scheda.
-- **`this node belongs to the home ... and NODE_HOME names ...`**: un'altra istanza madre ha preso in carico il nodo. Rilascialo prima lì, oppure aggiungi qui il server come nuovo nodo con un nuovo file compose.
-- **`MODE=... is neither full nor node`**: imposta `MODE: node`.
+Per un nodo aggiunto con un file compose, apri il registro del suo container sul server del nodo (`docker logs bombvault-node`):
+
+- **`node mode, waiting for home`** seguito dall'id dell'istanza madre: il nodo gira e aspetta sul relay. Controlla che il server raggiunga l'indirizzo del relay.
+- **`NODE_HOME is not set`**: il file compose ha perso i suoi valori. Rimetti la `APP_KEY` e il `NODE_HOME` con cui girava, che `POST /api/nodes/{id}/compose` sull'istanza madre restituisce di nuovo, vedi [I nodi nell'API](api.md#nodes). Oppure installa di nuovo BombVault e fallo entrare con **Riconnetti** sulla scheda del nodo.
+- **`NODE_HOME does not belong to this APP_KEY`**: i due valori vengono da nodi diversi. Prendili entrambi dallo stesso nodo.
+- **`this node belongs to the home ... and NODE_HOME names ...`**: un'altra istanza madre ha preso in carico il nodo. Rilascialo prima lì, oppure riavvia il server da zero con una cartella `config` vuota e aggiungilo qui con la frase.
+- **`MODE=... is neither full nor node`**: imposta `MODE: node`. Un'istanza che entra con la frase non ha bisogno di `MODE`.
 
 ## Un nodo non raggiunge i suoi repository {#node-reach}
 
@@ -228,7 +230,7 @@ Per un nodo che tiene i backup da sé, una porta occupata da un altro container 
 
 ## Un nodo rilasciato non torna {#node-released}
 
-Un nodo rilasciato non accetta più un'istanza madre con la sua vecchia `APP_KEY`, e la sua cartella `config` ricorda il rilascio. Aggiungi il server come nuovo nodo e avvialo con il nuovo file compose e una cartella `config` vuota. I suoi vecchi backup restano dove erano, come ogni copia che l'istanza madre ha prelevato.
+Un nodo entrato con la frase resta nel gruppo dopo il rilascio. Perché l'istanza madre lo pianifichi di nuovo, aggiungilo con **Aggiungi** come nuovo nodo, vedi [Aggiungere un nodo](nodes.md#add). Un nodo aggiunto con un file compose non accetta più un'istanza madre con la sua vecchia `APP_KEY`, e la sua cartella `config` ricorda il rilascio. Avvialo come un normale BombVault con una cartella `config` vuota, senza `MODE` né `NODE_HOME`, e aggiungilo con la frase. I suoi vecchi backup restano dove erano, come ogni copia che l'istanza madre ha prelevato.
 
 ## Un altro utente non riesce a leggere il repository locale {#repository-permissions}
 

@@ -71,15 +71,19 @@ BombVault sert une description de ces routes sous `/api/v1/openapi.json` (OpenAP
 
 ## Nœuds {#nodes}
 
-Les routes qui gèrent les [nœuds](nodes.md) appartiennent à l'interface web, pas à l'API à jeton décrite plus haut. Avec un mot de passe de connexion défini, elles demandent une session de navigateur issue d'une connexion sur cette instance. Un jeton d'API ou une clé MCP n'en ouvre aucune, les téléphones appairés ne les atteignent pas, et `/api/v1/openapi.json` ne les décrit pas. Ajouter un nœud, afficher de nouveau son fichier compose et atteindre les routes d'un nœud sont refusés tant qu'aucun mot de passe de connexion n'est défini. Un script qui modifie quelque chose envoie `Content-Type: application/json`, comme partout dans l'interface web.
+Les routes qui gèrent les [nœuds](nodes.md) appartiennent à l'interface web, pas à l'API à jeton décrite plus haut. Avec un mot de passe de connexion défini, elles demandent une session de navigateur issue d'une connexion sur cette instance. Un jeton d'API ou une clé MCP n'en ouvre aucune, les téléphones appairés ne les atteignent pas, et `/api/v1/openapi.json` ne les décrit pas. Une instance devient un nœud après avoir rejoint le groupe avec les douze mots, voir [Ajouter un nœud](nodes.md#add). Un script qui modifie quelque chose envoie `Content-Type: application/json`, comme partout dans l'interface web.
 
 | Route | Ce qu'elle fait |
 |---|---|
-| `GET /api/nodes` | Chaque nœud, avec s'il est en ligne, sa version, la destination de ses sauvegardes, le planning de chaque section, sa dernière sauvegarde, ses erreurs et ses anomalies ouvertes |
-| `POST /api/nodes` | Ajoute un nœud, par exemple `{"name":"vps-helsinki"}`, et le renvoie avec `compose` : `MODE`, `APP_KEY`, `NODE_HOME` et `NODE_NAME` |
-| `POST /api/nodes/{id}/compose` | Renvoie de nouveau les mêmes valeurs `compose`, pour **Remplacer** |
+| `GET /api/nodes` | Chaque nœud, avec s'il est en ligne, sa version, la destination de ses sauvegardes, le planning de chaque section, sa dernière sauvegarde, ses erreurs et ses anomalies ouvertes. `kind` vaut `server` ou `computer`, `paired` vaut `phrase` ou `compose`, et `planned` indique si l'instance d'attache le planifie |
+| `GET /api/nodes/candidates` | Les instances du groupe joignables et si l'instance d'attache peut prendre chacune en charge : `state` vaut `open`, `taken` par une autre instance d'attache, `yours` déjà, ou `standalone` pour une instance qui a ses propres nœuds |
+| `POST /api/nodes` | Prend en charge une instance du groupe comme nœud, par exemple `{"memberId":"<member id>"}`. `name` est facultatif et reprend par défaut son nom dans le groupe. Une instance qui tourne seule garde son planning, avec `planned` à false |
+| `PUT /api/nodes/{id}/planned` | `{"planned":true}` laisse l'instance d'attache planifier le nœud, `false` le rend à son propre planning. Le nœud l'apprend en premier |
+| `POST /api/nodes/{id}/replace` | Fait prendre à une autre instance du groupe la place d'un nœud perdu, par exemple `{"memberId":"<member id>"}`, et lui remet la clé du nœud. Refusé tant que le nœud est en ligne |
+| `POST /api/nodes/{id}/compose` | Renvoie `MODE`, `APP_KEY`, `NODE_HOME` et `NODE_NAME` d'un nœud ajouté avec un fichier compose. Un nœud qui a rejoint avec la phrase n'en a pas et répond `409` avec le code `node-paired-by-phrase` |
 | `POST /api/nodes/{id}/placement` | Envoie les sauvegardes du nœud vers une destination et répond par section si le nœud a atteint son dépôt, avec un `warning` pour une destination |
 | `PUT /api/nodes/{id}/schedule` | Règle les plannings, par exemple `{"containers":"daily 03:00","files":"off"}`. Une section omise garde son planning |
+| `PUT /api/nodes/{id}/copy-onward` | Active ou désactive **Copier hors site avec les sauvegardes de cette instance**, par exemple `{"on":true}` |
 | `DELETE /api/nodes/{id}` | Libère le nœud. `told` indique s'il l'a appris tout de suite ou s'il l'apprendra à son retour |
 | `GET /api/nodes/routes` | La liste des routes du nœud vers lesquelles l'instance d'attache transmet les requêtes |
 | `GET`, `POST`, `PATCH /api/nodes/{id}/api/{path}` | Transmet la requête à la route `/api/{path}` du nœud quand cette route figure sur la liste, et renvoie la réponse JSON du nœud |
@@ -94,6 +98,8 @@ Les trois destinations :
 ```
 
 Une requête vers `/api/nodes/{id}/api/...` transporte au plus 32 KiB. Une route absente de la liste répond `403`, un nœud qui n'a pas encore répondu ou qui est en cours de libération `409` avec le code `node-not-adopted`, et un nœud absent `502` avec le code `node-away`. Par exemple, `GET /api/nodes/{id}/api/runs?limit=20` renvoie les 20 dernières exécutions du nœud, et `POST /api/nodes/{id}/api/containers/nextcloud/backup` sauvegarde son conteneur `nextcloud`.
+
+Sur le nœud, `GET /api/group` nomme dans `plannedBy` l'instance d'attache qui le planifie, et l'omet tant que le nœud se planifie lui-même. Qui planifie un nœud se règle uniquement sur l'instance d'attache.
 
 ## Home Assistant {#home-assistant}
 

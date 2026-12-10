@@ -71,15 +71,19 @@ BombVault ofrece una descripción de estas rutas en `/api/v1/openapi.json` (Open
 
 ## Nodos {#nodes}
 
-Las rutas que gestionan los [nodos](nodes.md) pertenecen a la interfaz web, no a la API con token de arriba. Con una contraseña de acceso definida, necesitan una sesión de navegador iniciada en esta instancia. Un token de API o una clave MCP no abre ninguna, los teléfonos emparejados no llegan a ellas y `/api/v1/openapi.json` no las describe. Añadir un nodo, volver a mostrar su archivo compose y llegar a las rutas propias de un nodo se rechaza hasta que se define una contraseña de acceso. Un script que cambia algo envía `Content-Type: application/json`, como en toda la interfaz web.
+Las rutas que gestionan los [nodos](nodes.md) pertenecen a la interfaz web, no a la API con token de arriba. Con una contraseña de acceso definida, necesitan una sesión de navegador iniciada en esta instancia. Un token de API o una clave MCP no abre ninguna, los teléfonos emparejados no llegan a ellas y `/api/v1/openapi.json` no las describe. Una instancia se convierte en nodo después de unirse al grupo con las doce palabras, consulta [Añadir un nodo](nodes.md#add). Un script que cambia algo envía `Content-Type: application/json`, como en toda la interfaz web.
 
 | Ruta | Qué hace |
 |---|---|
-| `GET /api/nodes` | Cada nodo con si está en línea, su versión, adónde van sus copias, el plan de cada sección, su última copia, sus errores y sus anomalías abiertas |
-| `POST /api/nodes` | Añade un nodo, como `{"name":"vps-helsinki"}`, y lo devuelve con `compose`: `MODE`, `APP_KEY`, `NODE_HOME` y `NODE_NAME` |
-| `POST /api/nodes/{id}/compose` | Devuelve otra vez los mismos valores de `compose`, para **Reemplazar** |
+| `GET /api/nodes` | Cada nodo con si está en línea, su versión, adónde van sus copias, el plan de cada sección, su última copia, sus errores y sus anomalías abiertas. `kind` es `server` o `computer`, `paired` es `phrase` o `compose`, y `planned` dice si la instancia base lo planifica |
+| `GET /api/nodes/candidates` | Las instancias del grupo a su alcance y si la instancia base puede adoptar cada una: `state` es `open`, `taken` por otra instancia base, `yours` ya, o `standalone` para una instancia con nodos propios |
+| `POST /api/nodes` | Adopta una instancia del grupo como nodo, como `{"memberId":"<member id>"}`. `name` es opcional y por defecto es su nombre en el grupo. Una instancia que funciona por su cuenta conserva su plan, con `planned` en false |
+| `PUT /api/nodes/{id}/planned` | `{"planned":true}` deja que la instancia base planifique el nodo, `false` lo devuelve a su propio plan. El nodo se entera primero |
+| `POST /api/nodes/{id}/replace` | Hace que otra instancia del grupo ocupe el lugar de un nodo perdido, como `{"memberId":"<member id>"}`, y le entrega la clave del nodo. Se rechaza mientras el nodo está en línea |
+| `POST /api/nodes/{id}/compose` | Devuelve `MODE`, `APP_KEY`, `NODE_HOME` y `NODE_NAME` de un nodo añadido con un archivo compose. Un nodo que se unió con la frase no los tiene y responde `409` con el código `node-paired-by-phrase` |
 | `POST /api/nodes/{id}/placement` | Envía las copias del nodo a un destino y responde por sección si el nodo llegó a su repositorio, con un `warning` en el caso de un destino |
 | `PUT /api/nodes/{id}/schedule` | Fija los planes, como `{"containers":"daily 03:00","files":"off"}`. Una sección que falta conserva su plan |
+| `PUT /api/nodes/{id}/copy-onward` | Activa o desactiva **Copiar fuera del sitio con las copias de esta instancia**, como `{"on":true}` |
 | `DELETE /api/nodes/{id}` | Libera el nodo. `told` dice si se enteró ahora o se enterará cuando vuelva |
 | `GET /api/nodes/routes` | La lista de rutas propias del nodo a las que la instancia base pasa las solicitudes |
 | `GET`, `POST`, `PATCH /api/nodes/{id}/api/{path}` | Pasa la solicitud a la ruta `/api/{path}` del nodo cuando esa ruta está en la lista, y devuelve la respuesta JSON del nodo |
@@ -94,6 +98,8 @@ Los tres destinos:
 ```
 
 Una solicitud a `/api/nodes/{id}/api/...` lleva como mucho 32 KiB. Una ruta que no está en la lista responde `403`, un nodo que aún no ha respondido o que se está liberando, `409` con el código `node-not-adopted`, y un nodo que no está, `502` con el código `node-away`. Por ejemplo, `GET /api/nodes/{id}/api/runs?limit=20` devuelve las últimas 20 ejecuciones del nodo, y `POST /api/nodes/{id}/api/containers/nextcloud/backup` copia su contenedor `nextcloud`.
+
+En el nodo, `GET /api/group` nombra en `plannedBy` la instancia base que lo planifica, y lo omite mientras el nodo se planifica a sí mismo. Quién planifica un nodo se cambia solo en la instancia base.
 
 ## Home Assistant {#home-assistant}
 

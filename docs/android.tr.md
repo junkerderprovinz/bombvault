@@ -63,7 +63,7 @@ Telefon, gruptaki her sunucunun Örnekler sayfasında kendi kartını alır, And
 
 ## Düğümler {#nodes}
 
-[Düğümler](nodes.md) web arayüzünden yönetilir. Eşleşmiş bir telefonun oturumu onlara ulaşmaz, bu yüzden uygulama Örnekler sayfasında düğüm kartlarını, genel bakışta **Düğümler** kartını ve **Yedekler** altında düğüm bölümlerini göstermez, **Düğüm ekle** de bunun için sunucunun kendisinde oturum açmak gerektiğini söyler. Bir düğüm eklemek, yedeklerinin nereye gideceğini değiştirmek ya da ögelerinden birini geri yüklemek için sunucuyu bir tarayıcıda aç ve parolayla oturum aç.
+[Düğümler](nodes.md) web arayüzünden yönetilir. Eşleşmiş bir telefonun oturumu onlara ulaşmaz, bu yüzden uygulama Örnekler sayfasında düğüm kartlarını, genel bakışta **Düğümler** kartını ve **Yedekler** altında düğüm bölümlerini göstermez, **Ekle** penceresindeki **İfadeyi göster** de bunun için sunucunun kendisinde oturum açmak gerektiğini söyler. Bir düğüm eklemek, yedeklerinin nereye gideceğini değiştirmek ya da ögelerinden birini geri yüklemek için sunucuyu bir tarayıcıda aç ve parolayla oturum aç.
 
 ## Ayarlar {#settings}
 

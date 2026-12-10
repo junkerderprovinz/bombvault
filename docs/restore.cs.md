@@ -144,7 +144,7 @@ Ve [sdíleném repozitáři](offsite-recovery.md#shared-repository) otevírá ka
 
 ## Uzly {#nodes}
 
-Položky [uzlu](nodes.md) se obnovují z jejich stránek pod **Zálohy**, ne z této stránky. **Obnovit** u zálohy tam obnoví položku na uzlu a nahradí to, co tam je teď. Kopie, kterou tato instance stáhla z uzlu, který [si zálohy drží sám](nodes.md#keep-on-node), je tady uvedena pod **Další zdroje**, jako [Co tento server stáhl](offsite-recovery.md#restore-what-was-fetched). Když je server uzlu pryč, postav uzel znovu pomocí **Nahradit** na jeho kartě: stejný `APP_KEY` a `NODE_HOME` udělají z nového serveru tentýž uzel a jeho zálohy se zase otevřou. Kapitola **Uzly** v [sadě pro obnovu](offsite-recovery.md#recovery-kit) je otevře i holým resticem.
+Položky [uzlu](nodes.md) se obnovují z jejich stránek pod **Zálohy**, ne z této stránky. **Obnovit** u zálohy tam obnoví položku na uzlu a nahradí to, co tam je teď. Kopie, kterou tato instance stáhla z uzlu, který [si zálohy drží sám](nodes.md#keep-on-node), je tady uvedena pod **Další zdroje**, jako [Co tento server stáhl](offsite-recovery.md#restore-what-was-fetched). Když je server uzlu pryč, nainstaluj BombVault znovu a zvol **Znovu připojit** na kartě uzlu: nová instance zadá dvanáct slov, dostane přes skupinu zpět klíč uzlu a jeho zálohy se zase otevřou. Uzel přidaný souborem compose se vrátí se stejným `APP_KEY` a `NODE_HOME`. Kapitola **Uzly** v [sadě pro obnovu](offsite-recovery.md#recovery-kit) je otevře i holým resticem.
 
 ## Po obnově {#after}
 

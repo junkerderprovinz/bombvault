@@ -212,13 +212,15 @@ Ekran startowy mówi na karcie serwera dlaczego:
 
 ## Węzeł zostaje na "Oczekiwanie na węzeł" {#node-waiting}
 
-Węzeł jeszcze nie odpowiedział instancji domowej. Otwórz dziennik jego kontenera na serwerze węzła (`docker logs bombvault-node`):
+Węzeł jeszcze nie odpowiedział instancji domowej. Węzeł, który dołączył za pomocą frazy, dociera do instancji domowej przez grupę: sprawdź, czy działa, czy nadal widać go na stronie **Instancje** instancji domowej i czy dociera do relay. Połączenie wychodzi od węzła, więc nie potrzebuje otwartego portu.
 
-- **`node mode, waiting for home`**, a po nim identyfikator instancji domowej: węzeł działa i czeka na relay. Sprawdź, czy serwer dociera do adresu relay. Połączenie wychodzi od węzła, więc nie potrzebuje otwartego portu.
-- **`NODE_HOME is not set`**: plik compose stracił swoje wartości. Wybierz **Zastąp** na karcie węzła, skopiuj plik ponownie i uruchom `docker compose up -d`.
-- **`NODE_HOME does not belong to this APP_KEY`**: obie wartości pochodzą z różnych węzłów. Skopiuj obie z tej samej karty.
-- **`this node belongs to the home ... and NODE_HOME names ...`**: węzeł przejęła inna instancja domowa. Najpierw go tam zwolnij albo dodaj tu serwer jako nowy węzeł z nowym plikiem compose.
-- **`MODE=... is neither full nor node`**: ustaw `MODE: node`.
+Dla węzła dodanego plikiem compose otwórz dziennik jego kontenera na serwerze węzła (`docker logs bombvault-node`):
+
+- **`node mode, waiting for home`**, a po nim identyfikator instancji domowej: węzeł działa i czeka na relay. Sprawdź, czy serwer dociera do adresu relay.
+- **`NODE_HOME is not set`**: plik compose stracił swoje wartości. Wpisz z powrotem `APP_KEY` i `NODE_HOME`, z którymi działał. `POST /api/nodes/{id}/compose` na instancji domowej zwraca je ponownie, zobacz [Węzły w API](api.md#nodes). Możesz też zainstalować BombVault od nowa i pozwolić mu dołączyć przez **Połącz ponownie** na karcie węzła.
+- **`NODE_HOME does not belong to this APP_KEY`**: obie wartości pochodzą z różnych węzłów. Weź obie z tego samego węzła.
+- **`this node belongs to the home ... and NODE_HOME names ...`**: węzeł przejęła inna instancja domowa. Najpierw go tam zwolnij albo uruchom serwer od nowa z pustym folderem `config` i dodaj go tu za pomocą frazy.
+- **`MODE=... is neither full nor node`**: ustaw `MODE: node`. Instancja, która dołącza za pomocą frazy, nie potrzebuje `MODE`.
 
 ## Węzeł nie dociera do swoich repozytoriów {#node-reach}
 
@@ -228,7 +230,7 @@ Dla węzła, który sam trzyma swoje kopie, port zajęty na węźle przez inny k
 
 ## Zwolniony węzeł nie wraca {#node-released}
 
-Zwolniony węzeł nie przyjmie już żadnej instancji domowej ze swoim starym `APP_KEY`, a jego folder `config` pamięta zwolnienie. Dodaj serwer jako nowy węzeł i uruchom go z nowym plikiem compose i pustym folderem `config`. Jego stare kopie zostają tam, gdzie były, podobnie jak każda kopia, którą pobrała instancja domowa.
+Węzeł, który dołączył za pomocą frazy, po zwolnieniu pozostaje w grupie. Jeśli instancja domowa ma go znów planować, dodaj go przez **Dodaj** jako nowy węzeł, zobacz [Dodawanie węzła](nodes.md#add). Węzeł dodany plikiem compose nie przyjmie już żadnej instancji domowej ze swoim starym `APP_KEY`, a jego folder `config` pamięta zwolnienie. Uruchom go jako zwykły BombVault z pustym folderem `config`, bez `MODE` i `NODE_HOME`, i dodaj go za pomocą frazy. Jego stare kopie zostają tam, gdzie były, podobnie jak każda kopia, którą pobrała instancja domowa.
 
 ## Inny użytkownik nie może odczytać lokalnego repozytorium {#repository-permissions}
 

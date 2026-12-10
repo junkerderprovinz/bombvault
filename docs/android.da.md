@@ -63,7 +63,7 @@ En telefon, der blev parret før 10.0.0, begynder at signere sine kald ved det f
 
 ## Noder {#nodes}
 
-[Noder](nodes.md) passes i brugerfladen. En parret telefons session når ikke frem til dem, så appen viser ingen nodekort på siden Instanser, intet **Noder**-kort i oversigten og ingen nodeområder under **Sikkerhedskopier**, og **Tilføj node** svarer, at det kræver et login på selve serveren. Åbn serveren i en browser, og log ind med adgangskoden for at tilføje en node, ændre, hvor dens sikkerhedskopier går hen, eller gendanne en af dens poster.
+[Noder](nodes.md) passes i brugerfladen. En parret telefons session når ikke frem til dem, så appen viser ingen nodekort på siden Instanser, intet **Noder**-kort i oversigten og ingen nodeområder under **Sikkerhedskopier**, og **Vis sætning** i vinduet **Tilføj** svarer, at det kræver et login på selve serveren. Åbn serveren i en browser, og log ind med adgangskoden for at tilføje en node, ændre, hvor dens sikkerhedskopier går hen, eller gendanne en af dens poster.
 
 ## Indstillinger {#settings}
 

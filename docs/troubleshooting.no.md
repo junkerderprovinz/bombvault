@@ -212,13 +212,15 @@ Startskjermen sier hvorfor på serverens kort:
 
 ## En node blir stående på «Venter på noden» {#node-waiting}
 
-Noden har ikke svart hjemmeinstansen sin ennå. Åpne containerloggen på serveren til noden (`docker logs bombvault-node`):
+Noden har ikke svart hjemmeinstansen sin ennå. En node som ble med via frasen, når hjemmeinstansen gjennom gruppen: sjekk at den kjører, at den fortsatt står på siden **Instanser** på hjemmeinstansen, og at den når relayet. Forbindelsen går ut fra noden, så den trenger ingen åpen port.
 
-- **`node mode, waiting for home`** etterfulgt av id-en til hjemmeinstansen: noden kjører og venter på relayet. Sjekk at serveren når adressen til relayet. Forbindelsen går ut fra noden, så den trenger ingen åpen port.
-- **`NODE_HOME is not set`**: compose-filen har mistet verdiene sine. Velg **Erstatt** på kortet til noden, kopier filen på nytt og kjør `docker compose up -d`.
-- **`NODE_HOME does not belong to this APP_KEY`**: de to verdiene kommer fra forskjellige noder. Kopier begge fra det samme kortet.
-- **`this node belongs to the home ... and NODE_HOME names ...`**: en annen hjemmeinstans har tatt noden til seg. Frigi den der først, eller legg til serveren her som en ny node med en ny compose-fil.
-- **`MODE=... is neither full nor node`**: sett `MODE: node`.
+For en node som er lagt til med en compose-fil, åpner du containerloggen på serveren til noden (`docker logs bombvault-node`):
+
+- **`node mode, waiting for home`** etterfulgt av id-en til hjemmeinstansen: noden kjører og venter på relayet. Sjekk at serveren når adressen til relayet.
+- **`NODE_HOME is not set`**: compose-filen har mistet verdiene sine. Sett tilbake den `APP_KEY` og den `NODE_HOME` den kjørte med. `POST /api/nodes/{id}/compose` på hjemmeinstansen returnerer dem på nytt, se [Noder i API-et](api.md#nodes). Eller installer BombVault på nytt og la den bli med via **Koble til igjen** på kortet til noden.
+- **`NODE_HOME does not belong to this APP_KEY`**: de to verdiene kommer fra forskjellige noder. Ta begge fra den samme noden.
+- **`this node belongs to the home ... and NODE_HOME names ...`**: en annen hjemmeinstans har tatt noden til seg. Frigi den der først, eller start serveren på nytt med en tom mappe `config` og legg den til her via frasen.
+- **`MODE=... is neither full nor node`**: sett `MODE: node`. En instans som blir med via frasen, trenger ingen `MODE`.
 
 ## En node når ikke repositoryene sine {#node-reach}
 
@@ -228,7 +230,7 @@ For en node som beholder sikkerhetskopiene selv, avvises en port som en annen co
 
 ## En frigitt node kommer ikke tilbake {#node-released}
 
-En frigitt node tar ikke imot noen hjemmeinstans igjen med sin gamle `APP_KEY`, og mappen `config` husker frigivelsen. Legg til serveren som en ny node og start den med den nye compose-filen og en tom mappe `config`. De gamle sikkerhetskopiene dens blir der de var, og det samme gjør hver kopi hjemmeinstansen har hentet.
+En node som ble med via frasen, blir værende i gruppen etter at den er frigitt. Skal hjemmeinstansen planlegge den igjen, legger du den til med **Legg til** som en ny node, se [Legge til en node](nodes.md#add). En node som er lagt til med en compose-fil, tar ikke imot noen hjemmeinstans igjen med sin gamle `APP_KEY`, og mappen `config` husker frigivelsen. Start den som en vanlig BombVault med en tom mappe `config`, uten `MODE` og `NODE_HOME`, og legg den til via frasen. De gamle sikkerhetskopiene dens blir der de var, og det samme gjør hver kopi hjemmeinstansen har hentet.
 
 ## En annen bruker kan ikke lese det lokale depotet {#repository-permissions}
 

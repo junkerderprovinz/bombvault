@@ -190,14 +190,15 @@ De acum containerele sunt salvate în fiecare noapte. Pași următori buni, în 
 
 ## Copii pentru un VPS ca nod {#node}
 
-Un VPS sau alt server mic nu are nevoie de un BombVault propriu cu interfață web. Adaugă-l ca nod al acestei instanțe, iar ea se ocupă de copiile lui:
+Un VPS sau alt server mic se poate alătura acestei instanțe ca nod, iar ea îi planifică apoi copiile:
 
 1. Setează o parolă de conectare la **Setări, Securitate**, dacă nu ai făcut-o încă.
-2. Deschide **Instanțe**, alege **Adaugă nod** și scrie un nume, de exemplu `vps-helsinki`.
-3. Alege unde merg copiile lui, de exemplu pe serverul receptor al acestei instanțe, și când face copii.
-4. Copiază pe server fișierul compose arătat de fereastră, îndreaptă volumul lui Host Data și `HOST_SOURCE_ROOT` spre datele de copiat și rulează `docker compose up -d`.
+2. Instalează BombVault pe server ca la [Gazdă Docker generică](#generic-docker-host).
+3. Aici, deschide **Instanțe**, alege **Adaugă**, selectează **Server cu BombVault** și alege **Înainte**. **Arată fraza** arată cele douăsprezece cuvinte după ce te autentifici din nou.
+4. Pe server, deschide **Setări, Împerechere**, alege **Introdu frază** și introdu cele douăsprezece cuvinte. Fereastra de aici spune că serverul s-a alăturat. Alege **Înainte**.
+5. Alege unde merg copiile lui, de exemplu pe serverul receptor al acestei instanțe, și când face copii, apoi alege **Gata**.
 
-Când nodul răspunde, cardul lui arată **Conectat**, iar containerele lui apar la **Copii de rezervă**. [Noduri](nodes.md) te conduce prin pași cu un exemplu.
+Când nodul răspunde, cardul lui arată **Conectat**, iar containerele lui apar la **Copii de rezervă**. Un computer cu Windows sau Linux se alătură la fel, cu [aplicația desktop](desktop.md#join). [Noduri](nodes.md) te conduce prin pași cu un exemplu.
 
 ## Să te orientezi {#navigation}
 

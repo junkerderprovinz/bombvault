@@ -71,15 +71,19 @@ BombVault servește o descriere a acestor rute la `/api/v1/openapi.json` (OpenAP
 
 ## Noduri {#nodes}
 
-Rutele care se ocupă de [noduri](nodes.md) țin de interfața web, nu de API-ul cu tokenuri de mai sus. Cu o parolă de conectare setată, cer o sesiune de browser obținută printr-o autentificare pe această instanță. Un token API sau o cheie MCP nu deschide niciuna dintre ele, telefoanele împerecheate nu ajung la ele, iar `/api/v1/openapi.json` nu le descrie. Adăugarea unui nod, afișarea din nou a fișierului lui compose și accesul la rutele proprii ale unui nod sunt refuzate până când se setează o parolă de conectare. Un script care schimbă ceva trimite `Content-Type: application/json`, ca peste tot în interfața web.
+Rutele care se ocupă de [noduri](nodes.md) țin de interfața web, nu de API-ul cu tokenuri de mai sus. Cu o parolă de conectare setată, cer o sesiune de browser obținută printr-o autentificare pe această instanță. Un token API sau o cheie MCP nu deschide niciuna dintre ele, telefoanele împerecheate nu ajung la ele, iar `/api/v1/openapi.json` nu le descrie. O instanță devine nod după ce s-a alăturat grupului cu cele douăsprezece cuvinte, vezi [Adăugarea unui nod](nodes.md#add). Un script care schimbă ceva trimite `Content-Type: application/json`, ca peste tot în interfața web.
 
 | Rută | Ce face |
 |---|---|
-| `GET /api/nodes` | Fiecare nod, cu starea online, versiunea, unde merg copiile lui, planul fiecărei secțiuni, ultima copie, erorile și anomaliile deschise |
-| `POST /api/nodes` | Adaugă un nod, de exemplu `{"name":"vps-helsinki"}`, și îl returnează cu `compose`: `MODE`, `APP_KEY`, `NODE_HOME` și `NODE_NAME` |
-| `POST /api/nodes/{id}/compose` | Returnează din nou aceleași valori `compose`, pentru **Înlocuiește** |
+| `GET /api/nodes` | Fiecare nod, cu starea online, versiunea, unde merg copiile lui, planul fiecărei secțiuni, ultima copie, erorile și anomaliile deschise. `kind` este `server` sau `computer`, `paired` este `phrase` sau `compose`, iar `planned` spune dacă instanța-mamă îl planifică |
+| `GET /api/nodes/candidates` | Instanțele grupului la care se ajunge și dacă instanța-mamă o poate prelua pe fiecare: `state` este `open`, `taken` de altă instanță-mamă, `yours` deja, sau `standalone` pentru o instanță cu noduri proprii |
+| `POST /api/nodes` | Preia o instanță a grupului ca nod, de exemplu `{"memberId":"<member id>"}`. `name` este opțional și implicit este numele ei din grup. O instanță care rulează singură își păstrează planul, cu `planned` pe false |
+| `PUT /api/nodes/{id}/planned` | `{"planned":true}` lasă instanța-mamă să planifice nodul, `false` îl dă înapoi planului propriu. Nodul află primul |
+| `POST /api/nodes/{id}/replace` | Pune altă instanță a grupului în locul unui nod pierdut, de exemplu `{"memberId":"<member id>"}`, și îi predă cheia nodului. Refuzat cât timp nodul e online |
+| `POST /api/nodes/{id}/compose` | Returnează `MODE`, `APP_KEY`, `NODE_HOME` și `NODE_NAME` ale unui nod adăugat cu un fișier compose. Un nod alăturat cu fraza nu are așa ceva și răspunde `409` cu codul `node-paired-by-phrase` |
 | `POST /api/nodes/{id}/placement` | Trimite copiile nodului într-un loc și răspunde pe secțiune dacă nodul a ajuns la depozitul lui, cu un `warning` pentru o destinație |
 | `PUT /api/nodes/{id}/schedule` | Setează planurile, de exemplu `{"containers":"daily 03:00","files":"off"}`. O secțiune omisă își păstrează planul |
+| `PUT /api/nodes/{id}/copy-onward` | Pornește sau oprește **Copiază în afara locației împreună cu copiile acestei instanțe**, de exemplu `{"on":true}` |
 | `DELETE /api/nodes/{id}` | Eliberează nodul. `told` spune dacă nodul a aflat acum sau află când revine |
 | `GET /api/nodes/routes` | Lista rutelor proprii ale nodului spre care instanța-mamă transmite cereri |
 | `GET`, `POST`, `PATCH /api/nodes/{id}/api/{path}` | Transmite cererea către ruta nodului `/api/{path}` când acea rută este pe listă și returnează răspunsul JSON al nodului |
@@ -94,6 +98,8 @@ Cele trei destinații:
 ```
 
 O cerere către `/api/nodes/{id}/api/...` poartă cel mult 32 KiB. O rută care nu e pe listă răspunde `403`, un nod care nu a răspuns încă sau care este eliberat `409` cu codul `node-not-adopted`, iar un nod care lipsește `502` cu codul `node-away`. De exemplu, `GET /api/nodes/{id}/api/runs?limit=20` returnează ultimele 20 de rulări ale nodului, iar `POST /api/nodes/{id}/api/containers/nextcloud/backup` face o copie a containerului lui `nextcloud`.
+
+Pe nod, `GET /api/group` numește în `plannedBy` instanța-mamă care îl planifică și îl omite cât timp nodul se planifică singur. Cine planifică un nod se schimbă doar pe instanța-mamă.
 
 ## Home Assistant {#home-assistant}
 

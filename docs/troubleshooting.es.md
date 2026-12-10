@@ -212,13 +212,15 @@ La pantalla de inicio dice por qué en la tarjeta del servidor:
 
 ## Un nodo se queda en "Esperando al nodo" {#node-waiting}
 
-El nodo todavía no ha respondido a su instancia base. Abre el registro de su contenedor en el servidor del nodo (`docker logs bombvault-node`):
+El nodo todavía no ha respondido a su instancia base. Un nodo que se unió con la frase llega a la instancia base por el grupo: comprueba que funciona, que sigue apareciendo en la página **Instancias** de la instancia base y que llega al repetidor. La conexión sale del nodo, así que no necesita ningún puerto abierto.
 
-- **`node mode, waiting for home`** seguido del id de la instancia base: el nodo funciona y espera en el repetidor. Comprueba que el servidor llega a la dirección del repetidor. La conexión sale del nodo, así que no necesita ningún puerto abierto.
-- **`NODE_HOME is not set`**: el archivo compose perdió sus valores. Elige **Reemplazar** en la tarjeta del nodo, copia de nuevo el archivo y ejecuta `docker compose up -d`.
-- **`NODE_HOME does not belong to this APP_KEY`**: los dos valores vienen de nodos distintos. Copia los dos desde la misma tarjeta.
-- **`this node belongs to the home ... and NODE_HOME names ...`**: otra instancia base adoptó el nodo. Libéralo allí primero, o añade aquí el servidor como un nodo nuevo con un archivo compose nuevo.
-- **`MODE=... is neither full nor node`**: pon `MODE: node`.
+En un nodo añadido con un archivo compose, abre el registro de su contenedor en el servidor del nodo (`docker logs bombvault-node`):
+
+- **`node mode, waiting for home`** seguido del id de la instancia base: el nodo funciona y espera en el repetidor. Comprueba que el servidor llega a la dirección del repetidor.
+- **`NODE_HOME is not set`**: el archivo compose perdió sus valores. Vuelve a poner la `APP_KEY` y el `NODE_HOME` con los que funcionaba, que `POST /api/nodes/{id}/compose` devuelve otra vez en la instancia base, consulta [Los nodos en la API](api.md#nodes). O instala BombVault de nuevo y deja que se una con **Volver a conectar** en la tarjeta del nodo.
+- **`NODE_HOME does not belong to this APP_KEY`**: los dos valores vienen de nodos distintos. Toma los dos del mismo nodo.
+- **`this node belongs to the home ... and NODE_HOME names ...`**: otra instancia base adoptó el nodo. Libéralo allí primero, o arranca el servidor desde cero con una carpeta `config` vacía y añádelo aquí con la frase.
+- **`MODE=... is neither full nor node`**: pon `MODE: node`. Una instancia que se une con la frase no necesita `MODE`.
 
 ## Un nodo no llega a sus repositorios {#node-reach}
 
@@ -228,7 +230,7 @@ En un nodo que guarda sus copias él mismo, un puerto que ocupa otro contenedor 
 
 ## Un nodo liberado no vuelve {#node-released}
 
-Un nodo liberado no acepta de nuevo ninguna instancia base con su antigua `APP_KEY`, y su carpeta `config` recuerda la liberación. Añade el servidor como un nodo nuevo y arráncalo con el archivo compose nuevo y una carpeta `config` vacía. Sus copias antiguas se quedan donde estaban, igual que cada copia que recogió la instancia base.
+Un nodo que se unió con la frase sigue en el grupo después de liberarlo. Para que la instancia base vuelva a planificarlo, añádelo con **Añadir** como un nodo nuevo, consulta [Añadir un nodo](nodes.md#add). Un nodo añadido con un archivo compose no acepta de nuevo ninguna instancia base con su antigua `APP_KEY`, y su carpeta `config` recuerda la liberación. Arráncalo como un BombVault normal con una carpeta `config` vacía, sin `MODE` ni `NODE_HOME`, y añádelo con la frase. Sus copias antiguas se quedan donde estaban, igual que cada copia que recogió la instancia base.
 
 ## Otro usuario no puede leer el repositorio local {#repository-permissions}
 

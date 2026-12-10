@@ -190,14 +190,15 @@ Ab jetzt werden die Container jede Nacht gesichert. Gute nächste Schritte, in d
 
 ## Einen VPS als Knoten sichern {#node}
 
-Ein VPS oder ein anderer kleiner Server braucht kein eigenes BombVault mit Weboberfläche. Füge ihn als Knoten dieser Instanz hinzu, dann kümmert sich diese Instanz um seine Sicherungen:
+Ein VPS oder ein anderer kleiner Server kann dieser Instanz als Knoten beitreten, und diese Instanz plant dann seine Sicherungen:
 
 1. Setze unter **Einstellungen, Sicherheit** ein Login-Passwort, falls du noch keines hast.
-2. Öffne **Instanzen**, wähle **Knoten hinzufügen** und gib einen Namen ein, etwa `vps-helsinki`.
-3. Wähle, wohin seine Sicherungen gehen, etwa auf den Empfangsserver dieser Instanz, und wann er sichert.
-4. Kopiere die Compose-Datei aus dem Fenster auf den Server, richte ihr Volume Host Data und `HOST_SOURCE_ROOT` auf die Daten, die gesichert werden sollen, und führe `docker compose up -d` aus.
+2. Installiere BombVault auf dem Server wie unter [Generischer Docker-Host](#generic-docker-host).
+3. Öffne hier **Instanzen**, wähle **Hinzufügen**, dann **Server mit BombVault** und **Weiter**. **Phrase zeigen** zeigt die zwölf Wörter, nachdem du dich noch einmal angemeldet hast.
+4. Öffne auf dem Server **Einstellungen, Kopplung**, wähle **Phrase eingeben** und gib die zwölf Wörter ein. Das Fenster hier meldet, dass der Server beigetreten ist. Wähle **Weiter**.
+5. Wähle, wohin seine Sicherungen gehen, etwa auf den Empfangsserver dieser Instanz, und wann er sichert, und dann **Fertig**.
 
-Sobald der Knoten antwortet, sagt seine Karte **Verbunden**, und seine Container erscheinen unter **Sicherungen**. [Knoten](nodes.md) geht das Ganze an einem Beispiel durch.
+Sobald der Knoten antwortet, sagt seine Karte **Verbunden**, und seine Container erscheinen unter **Sicherungen**. Ein Windows- oder Linux-Computer tritt genauso mit der [Desktop-App](desktop.md#join) bei. [Knoten](nodes.md) geht das Ganze an einem Beispiel durch.
 
 ## Sich zurechtfinden {#navigation}
 

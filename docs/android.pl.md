@@ -62,7 +62,7 @@ Telefon sparowany przed wersją 10.0.0 zaczyna podpisywać swoje wywołania przy
 
 ## Węzły {#nodes}
 
-[Węzłami](nodes.md) zarządza się w interfejsie WWW. Sesja sparowanego telefonu do nich nie sięga, więc aplikacja nie pokazuje kart węzłów na stronie Instancje, karty **Węzły** w przeglądzie ani sekcji węzłów w **Kopie zapasowe**, a **Dodaj węzeł** odpowiada, że wymaga zalogowania na samym serwerze. Otwórz serwer w przeglądarce i zaloguj się hasłem, żeby dodać węzeł, zmienić, dokąd trafiają jego kopie, albo przywrócić jeden z jego elementów.
+[Węzłami](nodes.md) zarządza się w interfejsie WWW. Sesja sparowanego telefonu do nich nie sięga, więc aplikacja nie pokazuje kart węzłów na stronie Instancje, karty **Węzły** w przeglądzie ani sekcji węzłów w **Kopie zapasowe**, a **Pokaż frazę** w oknie **Dodaj** odpowiada, że wymaga zalogowania na samym serwerze. Otwórz serwer w przeglądarce i zaloguj się hasłem, żeby dodać węzeł, zmienić, dokąd trafiają jego kopie, albo przywrócić jeden z jego elementów.
 
 ## Ustawienia {#settings}
 

@@ -63,7 +63,7 @@ Un téléphone appairé avant la version 10.0.0 commence à signer ses appels lo
 
 ## Nœuds {#nodes}
 
-Les [nœuds](nodes.md) se gèrent dans l'interface web. La session d'un téléphone appairé ne les atteint pas, l'application n'affiche donc aucune carte de nœud sur la page Instances, aucune carte **Nœuds** dans l'aperçu et aucune section de nœud sous **Sauvegardes**, et **Ajouter un nœud** répond qu'il faut une connexion sur le serveur lui-même. Ouvrez le serveur dans un navigateur et connectez-vous avec le mot de passe pour ajouter un nœud, changer la destination de ses sauvegardes ou restaurer l'un de ses éléments.
+Les [nœuds](nodes.md) se gèrent dans l'interface web. La session d'un téléphone appairé ne les atteint pas, l'application n'affiche donc aucune carte de nœud sur la page Instances, aucune carte **Nœuds** dans l'aperçu et aucune section de nœud sous **Sauvegardes**, et **Afficher la phrase** dans la fenêtre **Ajouter** répond qu'il faut une connexion sur le serveur lui-même. Ouvrez le serveur dans un navigateur et connectez-vous avec le mot de passe pour ajouter un nœud, changer la destination de ses sauvegardes ou restaurer l'un de ses éléments.
 
 ## Paramètres {#settings}
 

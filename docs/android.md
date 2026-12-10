@@ -63,7 +63,7 @@ A phone paired before 10.0.0 starts signing its calls on its first visit after t
 
 ## Nodes {#nodes}
 
-[Nodes](nodes.md) are looked after in the web interface. A paired phone's session does not reach them, so the app shows no node cards on the Instances page, no **Nodes** card on the overview and no node sections under **Backups**, and **Add node** answers that it needs a sign-in at the server itself. Open the server in a browser and sign in with the password to add a node, change where its backups go or restore one of its entries.
+[Nodes](nodes.md) are looked after in the web interface. A paired phone's session does not reach them, so the app shows no node cards on the Instances page, no **Nodes** card on the overview and no node sections under **Backups**, and **Show phrase** in the **Add** window answers that it needs a sign-in at the server itself. Open the server in a browser and sign in with the password to add a node, change where its backups go or restore one of its entries.
 
 ## Settings {#settings}
 

@@ -212,13 +212,15 @@ Der Startbildschirm sagt auf der Karte des Servers warum:
 
 ## Ein Knoten bleibt bei „Wartet auf den Knoten“ {#node-waiting}
 
-Der Knoten hat seiner Heiminstanz noch nicht geantwortet. Öffne auf dem Server des Knotens sein Container-Protokoll (`docker logs bombvault-node`):
+Der Knoten hat seiner Heiminstanz noch nicht geantwortet. Ein Knoten, der mit der Phrase beigetreten ist, erreicht seine Heiminstanz über die Gruppe: Prüfe, ob er läuft, ob er auf der Seite **Instanzen** der Heiminstanz noch erscheint und ob er das Relay erreicht. Die Verbindung geht vom Knoten aus, er braucht also keinen offenen Port.
 
-- **`node mode, waiting for home`**, gefolgt von der ID der Heiminstanz: Der Knoten läuft und wartet am Relay. Prüfe, ob der Server die Adresse des Relays erreicht. Die Verbindung geht vom Knoten aus, er braucht also keinen offenen Port.
-- **`NODE_HOME is not set`**: Die Compose-Datei hat ihre Werte verloren. Wähle **Ersetzen** auf der Karte des Knotens, kopiere die Datei erneut und führe `docker compose up -d` aus.
-- **`NODE_HOME does not belong to this APP_KEY`**: Die beiden Werte stammen von verschiedenen Knoten. Kopiere beide von derselben Karte.
-- **`this node belongs to the home ... and NODE_HOME names ...`**: Eine andere Heiminstanz hat den Knoten übernommen. Gib ihn dort zuerst frei oder füge den Server hier als neuen Knoten mit einer neuen Compose-Datei hinzu.
-- **`MODE=... is neither full nor node`**: Setze `MODE: node`.
+Bei einem Knoten, der mit einer Compose-Datei hinzugefügt wurde, öffne auf dem Server des Knotens sein Container-Protokoll (`docker logs bombvault-node`):
+
+- **`node mode, waiting for home`**, gefolgt von der ID der Heiminstanz: Der Knoten läuft und wartet am Relay. Prüfe, ob der Server die Adresse des Relays erreicht.
+- **`NODE_HOME is not set`**: Die Compose-Datei hat ihre Werte verloren. Setze den `APP_KEY` und das `NODE_HOME` wieder ein, mit denen er lief. `POST /api/nodes/{id}/compose` auf der Heiminstanz gibt sie noch einmal zurück, siehe [Knoten in der API](api.md#nodes). Oder installiere BombVault neu und lass es über **Neu verbinden** auf der Karte des Knotens beitreten.
+- **`NODE_HOME does not belong to this APP_KEY`**: Die beiden Werte stammen von verschiedenen Knoten. Nimm beide vom selben Knoten.
+- **`this node belongs to the home ... and NODE_HOME names ...`**: Eine andere Heiminstanz hat den Knoten übernommen. Gib ihn dort zuerst frei, oder starte den Server mit einem leeren Ordner `config` neu und füge ihn hier mit der Phrase hinzu.
+- **`MODE=... is neither full nor node`**: Setze `MODE: node`. Eine Instanz, die mit der Phrase beitritt, braucht kein `MODE`.
 
 ## Ein Knoten erreicht seine Repositories nicht {#node-reach}
 
@@ -228,7 +230,7 @@ Bewahrt ein Knoten seine Sicherungen selbst auf, lehnt BombVault einen Port, den
 
 ## Ein freigegebener Knoten kommt nicht zurück {#node-released}
 
-Ein freigegebener Knoten nimmt mit seinem alten `APP_KEY` keine Heiminstanz mehr an, und sein Ordner `config` merkt sich die Freigabe. Füge den Server als neuen Knoten hinzu und starte ihn mit der neuen Compose-Datei und einem leeren Ordner `config`. Seine alten Sicherungen bleiben, wo sie waren, ebenso jede Kopie, die die Heiminstanz geholt hat.
+Ein Knoten, der mit der Phrase beigetreten ist, bleibt nach seiner Freigabe in der Gruppe. Soll die Heiminstanz ihn wieder planen, füge ihn mit **Hinzufügen** als neuen Knoten hinzu, siehe [Einen Knoten hinzufügen](nodes.md#add). Ein Knoten, der mit einer Compose-Datei hinzugefügt wurde, nimmt mit seinem alten `APP_KEY` keine Heiminstanz mehr an, und sein Ordner `config` merkt sich die Freigabe. Starte ihn als normales BombVault mit einem leeren Ordner `config`, ohne `MODE` und `NODE_HOME`, und füge ihn mit der Phrase hinzu. Seine alten Sicherungen bleiben, wo sie waren, ebenso jede Kopie, die die Heiminstanz geholt hat.
 
 ## Ein anderer Benutzer kann das lokale Repository nicht lesen {#repository-permissions}
 

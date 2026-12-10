@@ -212,13 +212,15 @@ Pingy Healthchecks nezávisejí na **Oznámit**, viz [Healthchecks](notification
 
 ## Uzel zůstává na "Čeká se na uzel" {#node-waiting}
 
-Uzel domovské instanci ještě neodpověděl. Otevři log jeho kontejneru na serveru uzlu (`docker logs bombvault-node`):
+Uzel domovské instanci ještě neodpověděl. Uzel připojený frází dosahuje na domovskou instanci přes skupinu: zkontroluj, že běží, že je stále vidět na stránce **Instance** domovské instance a že dosáhne na přeposílač. Spojení jde ven z uzlu, takže nepotřebuje otevřený port.
 
-- **`node mode, waiting for home`** a za tím id domovské instance: uzel běží a čeká na přeposílači. Zkontroluj, že server dosáhne na adresu přeposílače. Spojení jde ven z uzlu, takže nepotřebuje otevřený port.
-- **`NODE_HOME is not set`**: soubor compose přišel o své hodnoty. Zvol **Nahradit** na kartě uzlu, zkopíruj soubor znovu a spusť `docker compose up -d`.
-- **`NODE_HOME does not belong to this APP_KEY`**: obě hodnoty pocházejí z různých uzlů. Zkopíruj obě ze stejné karty.
-- **`this node belongs to the home ... and NODE_HOME names ...`**: uzel si převzala jiná domovská instance. Nejdřív ho tam uvolni, nebo přidej server sem jako nový uzel s novým souborem compose.
-- **`MODE=... is neither full nor node`**: nastav `MODE: node`.
+U uzlu přidaného souborem compose otevři log jeho kontejneru na serveru uzlu (`docker logs bombvault-node`):
+
+- **`node mode, waiting for home`** a za tím id domovské instance: uzel běží a čeká na přeposílači. Zkontroluj, že server dosáhne na adresu přeposílače.
+- **`NODE_HOME is not set`**: soubor compose přišel o své hodnoty. Vrať do něj `APP_KEY` a `NODE_HOME`, se kterými běžel. `POST /api/nodes/{id}/compose` na domovské instanci je vrátí znovu, viz [Uzly v API](api.md#nodes). Nebo nainstaluj BombVault znovu a nech ho připojit přes **Znovu připojit** na kartě uzlu.
+- **`NODE_HOME does not belong to this APP_KEY`**: obě hodnoty pocházejí z různých uzlů. Vezmi obě ze stejného uzlu.
+- **`this node belongs to the home ... and NODE_HOME names ...`**: uzel si převzala jiná domovská instance. Nejdřív ho tam uvolni, nebo server spusť znovu s prázdnou složkou `config` a přidej ho sem frází.
+- **`MODE=... is neither full nor node`**: nastav `MODE: node`. Instance, která se připojuje frází, `MODE` nepotřebuje.
 
 ## Uzel nedosáhne na své repozitáře {#node-reach}
 
@@ -228,7 +230,7 @@ U uzlu, který si zálohy drží sám, se port, který na uzlu drží jiný kont
 
 ## Uvolněný uzel se nevrací {#node-released}
 
-Uvolněný uzel se svým starým `APP_KEY` žádnou domovskou instanci nepřijme a jeho složka `config` si uvolnění pamatuje. Přidej server jako nový uzel a spusť ho s novým souborem compose a prázdnou složkou `config`. Jeho staré zálohy zůstanou, kde byly, stejně jako každá kopie, kterou domovská instance stáhla.
+Uzel připojený frází po uvolnění zůstává ve skupině. Pokud ho má domovská instance zase plánovat, přidej ho přes **Přidat** jako nový uzel, viz [Přidání uzlu](nodes.md#add). Uzel přidaný souborem compose se svým starým `APP_KEY` žádnou domovskou instanci nepřijme a jeho složka `config` si uvolnění pamatuje. Spusť ho jako obyčejný BombVault s prázdnou složkou `config`, bez `MODE` a `NODE_HOME`, a přidej ho frází. Jeho staré zálohy zůstanou, kde byly, stejně jako každá kopie, kterou domovská instance stáhla.
 
 ## Jiný uživatel nemůže číst místní repozitář {#repository-permissions}
 

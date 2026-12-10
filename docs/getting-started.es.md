@@ -190,14 +190,15 @@ A partir de ahora los contenedores se copian cada noche. Buenos siguientes pasos
 
 ## Copiar un VPS como nodo {#node}
 
-Un VPS u otro servidor pequeño no necesita un BombVault propio con interfaz web. Añádelo como nodo de este, y esta instancia se encarga de sus copias:
+Un VPS u otro servidor pequeño puede unirse a esta instancia como nodo, y esta instancia planifica entonces sus copias:
 
 1. Define una contraseña de acceso en **Ajustes, Seguridad**, si aún no lo has hecho.
-2. Abre **Instancias**, elige **Añadir nodo** y escribe un nombre como `vps-helsinki`.
-3. Elige adónde van sus copias, por ejemplo al servidor receptor de esta instancia, y cuándo copia.
-4. Copia al servidor el archivo compose que muestra la ventana, apunta su volumen Host Data y `HOST_SOURCE_ROOT` a los datos que quieres copiar y ejecuta `docker compose up -d`.
+2. Instala BombVault en el servidor como en [Host Docker genérico](#generic-docker-host).
+3. Aquí, abre **Instancias**, elige **Añadir**, selecciona **Servidor con BombVault** y elige **Siguiente**. **Mostrar frase** muestra las doce palabras después de volver a iniciar sesión.
+4. En el servidor, abre **Ajustes, Emparejamiento**, elige **Introducir frase** e introduce las doce palabras. La ventana de aquí dice que el servidor se ha unido. Elige **Siguiente**.
+5. Elige adónde van sus copias, por ejemplo al servidor receptor de esta instancia, y cuándo copia, y luego elige **Listo**.
 
-En cuanto el nodo responde, su tarjeta dice **Conectada** y sus contenedores aparecen en **Copias de seguridad**. [Nodos](nodes.md) lo explica paso a paso con un ejemplo.
+En cuanto el nodo responde, su tarjeta dice **Conectada** y sus contenedores aparecen en **Copias de seguridad**. Un equipo con Windows o Linux se une igual con la [app de escritorio](desktop.md#join). [Nodos](nodes.md) lo explica paso a paso con un ejemplo.
 
 ## Orientarse {#navigation}
 

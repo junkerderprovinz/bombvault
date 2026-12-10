@@ -212,13 +212,15 @@ Healthchecks 的 ping 不依赖**通知**，参见 [Healthchecks](notifications.
 
 ## 节点一直停在"正在等待节点" {#node-waiting}
 
-节点还没有应答主实例。在节点的服务器上打开它的容器日志（`docker logs bombvault-node`）：
+节点还没有应答主实例。用口令加入的节点通过组访问主实例：请检查它是否在运行、是否仍出现在主实例的**实例**页面上，以及能否访问中继。连接是从节点向外发起的，所以不需要开放端口。
 
-- **`node mode, waiting for home`**，后面跟着主实例的 ID：节点正在运行，并在中继上等待。请检查服务器能否访问中继的地址。连接是从节点向外发起的，所以不需要开放端口。
-- **`NODE_HOME is not set`**：compose 文件丢失了它的值。在节点的卡片上选择**替换**，重新复制文件，然后执行 `docker compose up -d`。
-- **`NODE_HOME does not belong to this APP_KEY`**：这两个值来自不同的节点。请从同一张卡片上复制它们。
-- **`this node belongs to the home ... and NODE_HOME names ...`**：这个节点已被另一个主实例接收。请先在那边释放它，或者在这里用新的 compose 文件把这台服务器添加为新节点。
-- **`MODE=... is neither full nor node`**：设置 `MODE: node`。
+对于用 compose 文件添加的节点，请在节点的服务器上打开它的容器日志（`docker logs bombvault-node`）：
+
+- **`node mode, waiting for home`**，后面跟着主实例的 ID：节点正在运行，并在中继上等待。请检查服务器能否访问中继的地址。
+- **`NODE_HOME is not set`**：compose 文件丢失了它的值。请把它运行时用的 `APP_KEY` 和 `NODE_HOME` 放回去，主实例上的 `POST /api/nodes/{id}/compose` 会再次返回它们，参见[API 中的节点](api.md#nodes)。或者重新安装 BombVault，通过节点卡片上的**重新连接**让它加入。
+- **`NODE_HOME does not belong to this APP_KEY`**：这两个值来自不同的节点。请从同一个节点取这两个值。
+- **`this node belongs to the home ... and NODE_HOME names ...`**：这个节点已被另一个主实例接收。请先在那边释放它，或者用一个空的 `config` 文件夹重新启动这台服务器，再在这里用口令添加它。
+- **`MODE=... is neither full nor node`**：设置 `MODE: node`。用口令加入的实例不需要 `MODE`。
 
 ## 节点访问不到它的仓库 {#node-reach}
 
@@ -228,7 +230,7 @@ Healthchecks 的 ping 不依赖**通知**，参见 [Healthchecks](notifications.
 
 ## 节点被释放后回不来 {#node-released}
 
-被释放的节点不能再用旧的 `APP_KEY` 归属任何主实例，它的 `config` 文件夹也记住了这次释放。请把这台服务器添加为新节点，并用新的 compose 文件和一个空的 `config` 文件夹启动它。它的旧备份留在原处，主实例拉取的每份副本也都留着。
+用口令加入的节点被释放后仍留在组里。要让主实例重新规划它，请用**添加**把它添加为新节点，参见[添加节点](nodes.md#add)。用 compose 文件添加的节点不能再用旧的 `APP_KEY` 归属任何主实例，它的 `config` 文件夹也记住了这次释放。请用一个空的 `config` 文件夹，不带 `MODE` 和 `NODE_HOME`，把它作为普通的 BombVault 启动，再用口令添加它。它的旧备份留在原处，主实例拉取的每份副本也都留着。
 
 ## 其他用户读不到本地仓库 {#repository-permissions}
 

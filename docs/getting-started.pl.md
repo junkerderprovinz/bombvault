@@ -190,14 +190,15 @@ Od teraz kontenery są kopiowane co noc. Dobre następne kroki, w tej kolejnośc
 
 ## Kopia VPS-a jako węzła {#node}
 
-VPS albo inny mały serwer nie potrzebuje własnego BombVault z interfejsem WWW. Dodaj go jako węzeł tej instancji, a ona będzie robić jego kopie:
+VPS albo inny mały serwer może dołączyć do tej instancji jako węzeł, a ta instancja planuje wtedy jego kopie:
 
 1. Ustaw hasło logowania w **Ustawienia, Bezpieczeństwo**, jeśli jeszcze go nie masz.
-2. Otwórz **Instancje**, wybierz **Dodaj węzeł** i wpisz nazwę, na przykład `vps-helsinki`.
-3. Wybierz, dokąd trafiają jego kopie, na przykład na serwer odbiorczy tej instancji, i kiedy je robi.
-4. Skopiuj plik compose pokazany w oknie na serwer, skieruj jego wolumen Host Data i `HOST_SOURCE_ROOT` na dane do kopiowania i uruchom `docker compose up -d`.
+2. Zainstaluj BombVault na serwerze tak jak w części [Zwykły host Dockera](#generic-docker-host).
+3. Tutaj otwórz **Instancje**, wybierz **Dodaj**, wskaż **Serwer z BombVault** i wybierz **Dalej**. **Pokaż frazę** pokazuje dwanaście słów, gdy zalogujesz się ponownie.
+4. Na serwerze otwórz **Ustawienia, Parowanie**, wybierz **Wpisz frazę** i wpisz dwanaście słów. Okno tutaj pokaże, że serwer dołączył. Wybierz **Dalej**.
+5. Wybierz, dokąd trafiają jego kopie, na przykład na serwer odbiorczy tej instancji, i kiedy je robi, a potem wybierz **Gotowe**.
 
-Gdy węzeł odpowie, jego karta pokazuje **Połączono**, a jego kontenery pojawiają się w **Kopie zapasowe**. Strona [Węzły](nodes.md) prowadzi przez to na przykładzie.
+Gdy węzeł odpowie, jego karta pokazuje **Połączono**, a jego kontenery pojawiają się w **Kopie zapasowe**. Komputer z Windows albo Linuksem dołącza tak samo przez [aplikację desktopową](desktop.md#join). Strona [Węzły](nodes.md) prowadzi przez to na przykładzie.
 
 ## Poruszanie się po aplikacji {#navigation}
 

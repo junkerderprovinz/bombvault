@@ -71,15 +71,19 @@ BombVault udostępnia opis tych tras pod `/api/v1/openapi.json` (OpenAPI 3.1). N
 
 ## Węzły {#nodes}
 
-Trasy, które obsługują [węzły](nodes.md), należą do interfejsu WWW, a nie do opisanego wyżej API z tokenami. Przy ustawionym haśle logowania wymagają sesji przeglądarki z zalogowania na tej instancji. Token API ani klucz MCP nie otwiera żadnej z nich, sparowane telefony do nich nie sięgają, a `/api/v1/openapi.json` ich nie opisuje. Dodanie węzła, ponowne pokazanie jego pliku compose i dostęp do własnych tras węzła są odrzucane, dopóki nie ustawiono hasła logowania. Skrypt, który coś zmienia, wysyła `Content-Type: application/json`, jak wszędzie w interfejsie WWW.
+Trasy, które obsługują [węzły](nodes.md), należą do interfejsu WWW, a nie do opisanego wyżej API z tokenami. Przy ustawionym haśle logowania wymagają sesji przeglądarki z zalogowania na tej instancji. Token API ani klucz MCP nie otwiera żadnej z nich, sparowane telefony do nich nie sięgają, a `/api/v1/openapi.json` ich nie opisuje. Instancja staje się węzłem dopiero wtedy, gdy dołączy do grupy za pomocą dwunastu słów, zobacz [Dodawanie węzła](nodes.md#add). Skrypt, który coś zmienia, wysyła `Content-Type: application/json`, jak wszędzie w interfejsie WWW.
 
 | Trasa | Co robi |
 |---|---|
-| `GET /api/nodes` | Każdy węzeł z informacją, czy jest online, jego wersją, miejscem docelowym kopii, planem każdej sekcji, ostatnią kopią, błędami i otwartymi anomaliami |
-| `POST /api/nodes` | Dodaje węzeł, na przykład `{"name":"vps-helsinki"}`, i zwraca go z `compose`: `MODE`, `APP_KEY`, `NODE_HOME` i `NODE_NAME` |
-| `POST /api/nodes/{id}/compose` | Zwraca ponownie te same wartości `compose`, dla **Zastąp** |
+| `GET /api/nodes` | Każdy węzeł z informacją, czy jest online, jego wersją, miejscem docelowym kopii, planem każdej sekcji, ostatnią kopią, błędami i otwartymi anomaliami. `kind` to `server` albo `computer`, `paired` to `phrase` albo `compose`, a `planned` mówi, czy planuje go instancja domowa |
+| `GET /api/nodes/candidates` | Instancje grupy w zasięgu i to, czy instancja domowa może przejąć każdą z nich: `state` to `open`, `taken` przez inną instancję domową, `yours`, gdy już jest jej, albo `standalone` dla instancji z własnymi węzłami |
+| `POST /api/nodes` | Przejmuje instancję grupy jako węzeł, na przykład `{"memberId":"<member id>"}`. `name` jest opcjonalne i domyślnie to jej nazwa w grupie. Instancja działająca samodzielnie zachowuje swój plan, z `planned` ustawionym na false |
+| `PUT /api/nodes/{id}/planned` | `{"planned":true}` pozwala instancji domowej planować węzeł, `false` oddaje go jego własnemu planowi. Węzeł dowiaduje się o tym pierwszy |
+| `POST /api/nodes/{id}/replace` | Sprawia, że inna instancja grupy zajmuje miejsce utraconego węzła, na przykład `{"memberId":"<member id>"}`, i przekazuje jej klucz węzła. Odrzucane, dopóki węzeł jest online |
+| `POST /api/nodes/{id}/compose` | Zwraca `MODE`, `APP_KEY`, `NODE_HOME` i `NODE_NAME` węzła dodanego plikiem compose. Węzeł, który dołączył za pomocą frazy, nie ma takich wartości i odpowiada `409` z kodem `node-paired-by-phrase` |
 | `POST /api/nodes/{id}/placement` | Kieruje kopie węzła w wybrane miejsce i odpowiada dla każdej sekcji, czy węzeł dotarł do swojego repozytorium, z `warning` dla miejsca docelowego |
 | `PUT /api/nodes/{id}/schedule` | Ustawia plany, na przykład `{"containers":"daily 03:00","files":"off"}`. Pominięta sekcja zachowuje swój plan |
+| `PUT /api/nodes/{id}/copy-onward` | Przełącza **Kopiuj poza siedzibę razem z kopiami tej instancji**, na przykład `{"on":true}` |
 | `DELETE /api/nodes/{id}` | Zwalnia węzeł. `told` mówi, czy węzeł dowiedział się o tym od razu, czy dowie się po powrocie |
 | `GET /api/nodes/routes` | Lista własnych tras węzła, do których instancja domowa przekazuje żądania |
 | `GET`, `POST`, `PATCH /api/nodes/{id}/api/{path}` | Przekazuje żądanie do trasy węzła `/api/{path}`, gdy ta trasa jest na liście, i zwraca odpowiedź JSON węzła |
@@ -94,6 +98,8 @@ Trzy miejsca docelowe:
 ```
 
 Żądanie do `/api/nodes/{id}/api/...` może mieć najwyżej 32 KiB. Trasa spoza listy odpowiada `403`, węzeł, który jeszcze nie odpowiedział albo jest zwalniany, `409` z kodem `node-not-adopted`, a węzeł, którego nie ma, `502` z kodem `node-away`. Na przykład `GET /api/nodes/{id}/api/runs?limit=20` zwraca 20 ostatnich przebiegów węzła, a `POST /api/nodes/{id}/api/containers/nextcloud/backup` robi kopię jego kontenera `nextcloud`.
+
+Na węźle `GET /api/group` podaje w polu `plannedBy` instancję domową, która go planuje, a dopóki węzeł planuje się sam, tego pola nie ma. To, kto planuje węzeł, przełącza się wyłącznie na instancji domowej.
 
 ## Home Assistant {#home-assistant}
 

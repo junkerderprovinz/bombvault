@@ -71,15 +71,19 @@ BombVault 在 `/api/v1/openapi.json` 提供这些路由的描述（OpenAPI 3.1�
 
 ## 节点 {#nodes}
 
-管理[节点](nodes.md)的路由属于网页界面，而不属于上面的令牌 API。设置了登录密码时，它们需要在此实例上登录得到的浏览器会话。API 令牌和 MCP 密钥都打不开它们，已配对的手机访问不到它们，`/api/v1/openapi.json` 也不描述它们。在设置登录密码之前，添加节点、再次显示它的 compose 文件以及访问节点自身的路由都会被拒绝。会更改内容的脚本要发送 `Content-Type: application/json`，和网页界面的其他地方一样。
+管理[节点](nodes.md)的路由属于网页界面，而不属于上面的令牌 API。设置了登录密码时，它们需要在此实例上登录得到的浏览器会话。API 令牌和 MCP 密钥都打不开它们，已配对的手机访问不到它们，`/api/v1/openapi.json` 也不描述它们。实例要先用十二个单词加入组，才能成为节点，参见[添加节点](nodes.md#add)。会更改内容的脚本要发送 `Content-Type: application/json`，和网页界面的其他地方一样。
 
 | 路由 | 作用 |
 |---|---|
-| `GET /api/nodes` | 每个节点，以及它是否在线、版本、备份去向、每个分区的计划、上一次备份、错误和未处理的异常 |
-| `POST /api/nodes` | 添加一个节点，例如 `{"name":"vps-helsinki"}`，并连同 `compose` 一起返回：`MODE`、`APP_KEY`、`NODE_HOME` 和 `NODE_NAME` |
-| `POST /api/nodes/{id}/compose` | 为**替换**再次返回同样的 `compose` 值 |
+| `GET /api/nodes` | 每个节点，以及它是否在线、版本、备份去向、每个分区的计划、最后一次备份、错误和未处理的异常。`kind` 是 `server` 或 `computer`，`paired` 是 `phrase` 或 `compose`，`planned` 表示主实例是否在规划它 |
+| `GET /api/nodes/candidates` | 能访问到的组内实例，以及主实例能否接收每一个：`state` 为 `open`、已被另一个主实例接收的 `taken`、已经接收的 `yours`，或者有自己节点的实例 `standalone` |
+| `POST /api/nodes` | 把组内的一个实例接收为节点，例如 `{"memberId":"<member id>"}`。`name` 可省略，默认用它在组里的名称。原本独立运行的实例保留自己的计划，`planned` 为 false |
+| `PUT /api/nodes/{id}/planned` | `{"planned":true}` 让主实例规划节点，`false` 把它交还给节点自己的计划。节点会先收到这个消息 |
+| `POST /api/nodes/{id}/replace` | 让组内的另一个实例顶替丢失的节点，例如 `{"memberId":"<member id>"}`，并把节点的密钥交给它。节点在线时会被拒绝 |
+| `POST /api/nodes/{id}/compose` | 返回用 compose 文件添加的节点的 `MODE`、`APP_KEY`、`NODE_HOME` 和 `NODE_NAME`。用口令加入的节点没有这些值，会返回 `409` 和代码 `node-paired-by-phrase` |
 | `POST /api/nodes/{id}/placement` | 为节点的备份设定去向，并按分区回答节点是否访问到了它的仓库，存储位置会附带 `warning` |
 | `PUT /api/nodes/{id}/schedule` | 设置计划，例如 `{"containers":"daily 03:00","files":"off"}`。未写出的分区保留原计划 |
+| `PUT /api/nodes/{id}/copy-onward` | 开关**随本实例的备份一起异地复制**，例如 `{"on":true}` |
 | `DELETE /api/nodes/{id}` | 释放节点。`told` 表示节点是现在就得知了，还是等它回来后才得知 |
 | `GET /api/nodes/routes` | 主实例会转发请求的节点自身路由列表 |
 | `GET`、`POST`、`PATCH /api/nodes/{id}/api/{path}` | 当该路由在列表上时，把请求转发到节点的路由 `/api/{path}`，并返回节点的 JSON 应答 |
@@ -94,6 +98,8 @@ BombVault 在 `/api/v1/openapi.json` 提供这些路由的描述（OpenAPI 3.1�
 ```
 
 发往 `/api/nodes/{id}/api/...` 的请求最多 32 KiB。不在列表上的路由返回 `403`，尚未应答或正在释放的节点返回 `409` 和代码 `node-not-adopted`，不在线的节点返回 `502` 和代码 `node-away`。例如，`GET /api/nodes/{id}/api/runs?limit=20` 返回节点最近的 20 次运行，`POST /api/nodes/{id}/api/containers/nextcloud/backup` 备份它的容器 `nextcloud`。
+
+在节点上，`GET /api/group` 用 `plannedBy` 指出规划它的主实例，节点自己规划时则省略这一项。由谁规划节点，只在主实例上切换。
 
 ## Home Assistant {#home-assistant}
 

@@ -71,15 +71,19 @@ BombVault cung cấp mô tả các tuyến này tại `/api/v1/openapi.json` (Op
 
 ## Node {#nodes}
 
-Các route chăm sóc [node](nodes.md) thuộc về giao diện web, không thuộc API dùng token ở trên. Khi đã đặt mật khẩu đăng nhập, chúng cần một phiên trình duyệt từ lần đăng nhập tại phiên bản này. Token API hay khóa MCP không mở được route nào trong số đó, điện thoại đã ghép nối không tới được chúng, và `/api/v1/openapi.json` không mô tả chúng. Thêm node, hiện lại tệp compose của nó và tới các route riêng của node đều bị từ chối cho đến khi đặt mật khẩu đăng nhập. Một script thay đổi gì đó sẽ gửi `Content-Type: application/json`, như ở mọi nơi trong giao diện web.
+Các route chăm sóc [node](nodes.md) thuộc về giao diện web, không thuộc API dùng token ở trên. Khi đã đặt mật khẩu đăng nhập, chúng cần một phiên trình duyệt từ lần đăng nhập tại phiên bản này. Token API hay khóa MCP không mở được route nào trong số đó, điện thoại đã ghép nối không tới được chúng, và `/api/v1/openapi.json` không mô tả chúng. Một phiên bản trở thành node sau khi đã tham gia nhóm bằng mười hai từ, xem [Thêm một node](nodes.md#add). Một script thay đổi gì đó sẽ gửi `Content-Type: application/json`, như ở mọi nơi trong giao diện web.
 
 | Route | Tác dụng |
 |---|---|
-| `GET /api/nodes` | Mọi node cùng việc nó có trực tuyến không, phiên bản, nơi gửi bản sao lưu, kế hoạch của từng phần, bản sao lưu gần nhất, lỗi và các bất thường còn mở |
-| `POST /api/nodes` | Thêm một node, như `{"name":"vps-helsinki"}`, và trả nó về kèm `compose`: `MODE`, `APP_KEY`, `NODE_HOME` và `NODE_NAME` |
-| `POST /api/nodes/{id}/compose` | Trả lại cùng các giá trị `compose`, cho **Thay thế** |
+| `GET /api/nodes` | Mọi node cùng việc nó có trực tuyến không, phiên bản phần mềm, nơi gửi bản sao lưu, kế hoạch của từng phần, bản sao lưu gần nhất, lỗi và các bất thường còn mở. `kind` là `server` hoặc `computer`, `paired` là `phrase` hoặc `compose`, và `planned` cho biết phiên bản chủ có lên kế hoạch cho nó không |
+| `GET /api/nodes/candidates` | Các phiên bản của nhóm trong tầm với và việc phiên bản chủ có nhận được từng cái không: `state` là `open`, `taken` khi một phiên bản chủ khác đã nhận, `yours` khi đã nhận rồi, hoặc `standalone` cho một phiên bản có node riêng |
+| `POST /api/nodes` | Nhận một phiên bản của nhóm làm node, như `{"memberId":"<member id>"}`. `name` là tùy chọn và mặc định là tên của nó trong nhóm. Một phiên bản đang tự chạy giữ kế hoạch riêng, với `planned` là false |
+| `PUT /api/nodes/{id}/planned` | `{"planned":true}` để phiên bản chủ lên kế hoạch cho node, `false` trả node về kế hoạch riêng của nó. Node nghe điều đó trước |
+| `POST /api/nodes/{id}/replace` | Cho một phiên bản khác của nhóm thế chỗ một node bị mất, như `{"memberId":"<member id>"}`, và trao cho nó khóa của node. Bị từ chối khi node đang trực tuyến |
+| `POST /api/nodes/{id}/compose` | Trả về `MODE`, `APP_KEY`, `NODE_HOME` và `NODE_NAME` của một node thêm bằng tệp compose. Một node tham gia bằng cụm từ không có chúng và trả `409` với mã `node-paired-by-phrase` |
 | `POST /api/nodes/{id}/placement` | Gửi bản sao lưu của node tới một nơi và trả lời theo từng phần xem node có tới được kho của nó không, kèm một `warning` cho đích sao lưu |
 | `PUT /api/nodes/{id}/schedule` | Đặt kế hoạch, như `{"containers":"daily 03:00","files":"off"}`. Phần nào không có trong đó thì giữ kế hoạch cũ |
+| `PUT /api/nodes/{id}/copy-onward` | Bật hoặc tắt **Sao chép ra ngoài cùng các bản sao lưu của phiên bản này**, như `{"on":true}` |
 | `DELETE /api/nodes/{id}` | Giải phóng node. `told` cho biết node đã nghe ngay hay sẽ nghe khi quay lại |
 | `GET /api/nodes/routes` | Danh sách các route riêng của node mà phiên bản chủ chuyển yêu cầu tới |
 | `GET`, `POST`, `PATCH /api/nodes/{id}/api/{path}` | Chuyển yêu cầu tới route `/api/{path}` của node khi route đó có trong danh sách, và trả về câu trả lời JSON của node |
@@ -94,6 +98,8 @@ Ba loại đích:
 ```
 
 Một yêu cầu tới `/api/nodes/{id}/api/...` mang tối đa 32 KiB. Một route không có trong danh sách trả `403`, một node chưa trả lời hoặc đang được giải phóng trả `409` với mã `node-not-adopted`, và một node đang vắng mặt trả `502` với mã `node-away`. Ví dụ, `GET /api/nodes/{id}/api/runs?limit=20` trả về 20 lượt chạy gần nhất của node, và `POST /api/nodes/{id}/api/containers/nextcloud/backup` sao lưu container `nextcloud` của nó.
+
+Trên node, `GET /api/group` ghi phiên bản chủ đang lên kế hoạch cho nó trong `plannedBy`, và bỏ trường này khi node tự lên kế hoạch. Ai lên kế hoạch cho một node chỉ được đổi tại phiên bản chủ.
 
 ## Home Assistant {#home-assistant}
 

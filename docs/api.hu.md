@@ -71,15 +71,19 @@ A BombVault ezeknek az útvonalaknak a leírását a `/api/v1/openapi.json` cím
 
 ## Csomópontok {#nodes}
 
-A [csomópontokat](nodes.md) kezelő útvonalak a webes felülethez tartoznak, nem a fenti tokenes API-hoz. Beállított bejelentkezési jelszó mellett olyan böngészős munkamenetet kérnek, amely ezen a példányon való bejelentkezésből származik. API-token vagy MCP-kulcs egyiket sem nyitja meg, a párosított telefonok nem érik el őket, és a `/api/v1/openapi.json` nem írja le őket. Egy csomópont hozzáadása, a compose fájljának újbóli megjelenítése és a csomópont saját útvonalainak elérése addig le van tiltva, amíg nincs beállítva bejelentkezési jelszó. Egy szkript, amely módosít valamit, `Content-Type: application/json` fejlécet küld, ahogy a webes felületen mindenhol.
+A [csomópontokat](nodes.md) kezelő útvonalak a webes felülethez tartoznak, nem a fenti tokenes API-hoz. Beállított bejelentkezési jelszó mellett olyan böngészős munkamenetet kérnek, amely ezen a példányon való bejelentkezésből származik. API-token vagy MCP-kulcs egyiket sem nyitja meg, a párosított telefonok nem érik el őket, és a `/api/v1/openapi.json` nem írja le őket. Egy példány csak azután lesz csomópont, hogy a tizenkét szóval csatlakozott a csoporthoz, lásd: [Csomópont hozzáadása](nodes.md#add). Egy szkript, amely módosít valamit, `Content-Type: application/json` fejlécet küld, ahogy a webes felületen mindenhol.
 
 | Útvonal | Mit tesz |
 |---|---|
-| `GET /api/nodes` | Minden csomópont, azzal, hogy online-e, a verziójával, a mentései helyével, az egyes szakaszok tervével, az utolsó mentésével, a hibáival és a nyitott anomáliáival |
-| `POST /api/nodes` | Hozzáad egy csomópontot, például `{"name":"vps-helsinki"}`, és visszaadja `compose` mezővel: `MODE`, `APP_KEY`, `NODE_HOME` és `NODE_NAME` |
-| `POST /api/nodes/{id}/compose` | Újra visszaadja ugyanazokat a `compose` értékeket, a **Csere** számára |
+| `GET /api/nodes` | Minden csomópont, azzal, hogy online-e, a verziójával, a mentései helyével, az egyes szakaszok tervével, az utolsó mentésével, a hibáival és a nyitott anomáliáival. A `kind` értéke `server` vagy `computer`, a `paired` értéke `phrase` vagy `compose`, a `planned` pedig megmondja, hogy az anyapéldány tervezi-e |
+| `GET /api/nodes/candidates` | A csoport elérhető példányai, és hogy az anyapéldány átveheti-e őket: a `state` értéke `open`, `taken`, ha egy másik anyapéldány vette át, `yours`, ha már az övé, vagy `standalone` egy saját csomópontokkal rendelkező példánynál |
+| `POST /api/nodes` | A csoport egy példányát csomópontként veszi át, például `{"memberId":"<member id>"}`. A `name` elhagyható, alapértelmezés szerint a példány csoportbeli neve. Az önállóan futó példány megtartja a saját tervét, a `planned` értéke ilyenkor false |
+| `PUT /api/nodes/{id}/planned` | A `{"planned":true}` az anyapéldányra bízza a csomópont tervezését, a `false` visszaadja a csomópontot a saját tervének. A csomópont értesül róla először |
+| `POST /api/nodes/{id}/replace` | A csoport egy másik példányát egy elveszett csomópont helyére állítja, például `{"memberId":"<member id>"}`, és átadja neki a csomópont kulcsát. Amíg a csomópont online, elutasítja |
+| `POST /api/nodes/{id}/compose` | Visszaadja egy compose fájllal hozzáadott csomópont `MODE`, `APP_KEY`, `NODE_HOME` és `NODE_NAME` értékét. A jelmondattal csatlakozott csomópontnak nincsenek ilyen értékei, és `409` választ ad `node-paired-by-phrase` kóddal |
 | `POST /api/nodes/{id}/placement` | Valahová irányítja a csomópont mentéseit, és szakaszonként megmondja, elérte-e a csomópont a tárolóját, egy célnál `warning` mezővel |
 | `PUT /api/nodes/{id}/schedule` | Beállítja a terveket, például `{"containers":"daily 03:00","files":"off"}`. A kihagyott szakasz megtartja a tervét |
+| `PUT /api/nodes/{id}/copy-onward` | Átkapcsolja a **Külső helyre másolás ennek a példánynak a mentéseivel** beállítást, például `{"on":true}` |
 | `DELETE /api/nodes/{id}` | Elengedi a csomópontot. A `told` megmondja, hogy a csomópont most értesült-e róla, vagy akkor értesül, amikor visszatér |
 | `GET /api/nodes/routes` | A csomópont saját útvonalainak listája, amelyekre az anyapéldány kéréseket továbbít |
 | `GET`, `POST`, `PATCH /api/nodes/{id}/api/{path}` | Továbbítja a kérést a csomópont `/api/{path}` útvonalára, ha az az útvonal a listán van, és visszaadja a csomópont JSON-válaszát |
@@ -94,6 +98,8 @@ A három cél:
 ```
 
 Egy `/api/nodes/{id}/api/...` kérés legfeljebb 32 KiB lehet. A listán nem szereplő útvonal `403` választ ad, a még nem válaszolt vagy éppen elengedett csomópont `409` választ `node-not-adopted` kóddal, a távol lévő csomópont pedig `502` választ `node-away` kóddal. Például a `GET /api/nodes/{id}/api/runs?limit=20` visszaadja a csomópont utolsó 20 futását, a `POST /api/nodes/{id}/api/containers/nextcloud/backup` pedig menti a `nextcloud` konténerét.
+
+A csomóponton a `GET /api/group` a `plannedBy` mezőben megnevezi az őt tervező anyapéldányt, és amíg a csomópont maga tervez, a mező hiányzik. Azt, hogy ki tervezi a csomópontot, csak az anyapéldányon lehet átkapcsolni.
 
 ## Home Assistant {#home-assistant}
 

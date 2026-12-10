@@ -190,14 +190,15 @@ Vanaf nu worden de containers elke nacht geback-upt. Goede volgende stappen, in 
 
 ## Een VPS als node back-uppen {#node}
 
-Een VPS of een andere kleine server heeft geen eigen BombVault met webinterface nodig. Voeg hem toe als node van deze, en deze instantie zorgt voor zijn back-ups:
+Een VPS of een andere kleine server kan zich als node bij deze instantie aansluiten, en deze instantie plant dan zijn back-ups:
 
 1. Stel onder **Instellingen, Beveiliging** een inlogwachtwoord in, als je dat nog niet hebt gedaan.
-2. Open **Instanties**, kies **Node toevoegen** en typ een naam zoals `vps-helsinki`.
-3. Kies waar zijn back-ups heen gaan, bijvoorbeeld de ontvangserver van deze instantie, en wanneer hij een back-up maakt.
-4. Kopieer het compose-bestand uit het venster naar de server, richt zijn volume Host Data en `HOST_SOURCE_ROOT` op de data waarvan je een back-up wilt en voer `docker compose up -d` uit.
+2. Installeer BombVault op de server zoals onder [Gewone Docker-host](#generic-docker-host).
+3. Open hier **Instanties**, kies **Toevoegen**, kies **Server met BombVault** en kies **Volgende**. **Frase tonen** toont de twaalf woorden nadat je je opnieuw hebt aangemeld.
+4. Open op de server **Instellingen, Koppeling**, kies **Frase invoeren** en voer de twaalf woorden in. Het venster hier meldt dat de server zich heeft aangesloten. Kies **Volgende**.
+5. Kies waar zijn back-ups heen gaan, bijvoorbeeld de ontvangserver van deze instantie, en wanneer hij een back-up maakt, en kies dan **Klaar**.
 
-Zodra de node antwoordt, zegt zijn kaart **Verbonden** en verschijnen zijn containers onder **Back-ups**. [Nodes](nodes.md) loopt het met een voorbeeld door.
+Zodra de node antwoordt, zegt zijn kaart **Verbonden** en verschijnen zijn containers onder **Back-ups**. Een Windows- of Linux-computer sluit zich op dezelfde manier aan met de [desktop-app](desktop.md#join). [Nodes](nodes.md) loopt het met een voorbeeld door.
 
 ## Je weg vinden {#navigation}
 

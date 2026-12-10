@@ -190,14 +190,15 @@ A partir de agora os containers são copiados todas as noites. Bons passos segui
 
 ## Fazer backup de um VPS como nó {#node}
 
-Um VPS ou outro servidor pequeno não precisa de um BombVault próprio com interface web. Adiciona-o como nó deste, e esta instância trata dos seus backups:
+Um VPS ou outro servidor pequeno pode entrar nesta instância como nó, e esta instância planeia então os seus backups:
 
 1. Define uma palavra-passe de início de sessão em **Definições, Segurança**, se ainda não o fizeste.
-2. Abre **Instâncias**, escolhe **Adicionar nó** e escreve um nome como `vps-helsinki`.
-3. Escolhe para onde vão os seus backups, por exemplo o servidor recetor desta instância, e quando faz backup.
-4. Copia para o servidor o ficheiro compose que a janela mostra, aponta o seu volume Host Data e o `HOST_SOURCE_ROOT` para os dados de que queres fazer backup e corre `docker compose up -d`.
+2. Instala o BombVault no servidor como em [Anfitrião Docker genérico](#generic-docker-host).
+3. Aqui, abre **Instâncias**, escolhe **Adicionar**, seleciona **Servidor com BombVault** e escolhe **Seguinte**. **Mostrar frase** mostra as doze palavras depois de voltares a iniciar sessão.
+4. No servidor, abre **Definições, Emparelhamento**, escolhe **Introduzir frase** e introduz as doze palavras. A janela daqui diz que o servidor entrou. Escolhe **Seguinte**.
+5. Escolhe para onde vão os seus backups, por exemplo o servidor recetor desta instância, e quando faz backup, e depois escolhe **Concluído**.
 
-Assim que o nó responde, o cartão diz **Ligada** e os seus containers aparecem em **Backups**. [Nós](nodes.md) explica tudo passo a passo com um exemplo.
+Assim que o nó responde, o cartão diz **Ligada** e os seus containers aparecem em **Backups**. Um computador Windows ou Linux entra da mesma forma com a [aplicação de ambiente de trabalho](desktop.md#join). [Nós](nodes.md) explica tudo passo a passo com um exemplo.
 
 ## Orientar-te {#navigation}
 

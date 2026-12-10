@@ -71,15 +71,19 @@ BombVault serves a description of these routes at `/api/v1/openapi.json` (OpenAP
 
 ## Nodes {#nodes}
 
-The routes that look after [nodes](nodes.md) belong to the web interface, not to the token API above. With a login password set they need a browser session from a sign-in at this instance. An API token or an MCP key opens none of them, paired phones do not reach them, and `/api/v1/openapi.json` does not describe them. Adding a node, showing its compose file again and reaching a node's own routes are refused until a login password is set. A script that changes something sends `Content-Type: application/json`, as everywhere in the web interface.
+The routes that look after [nodes](nodes.md) belong to the web interface, not to the token API above. With a login password set they need a browser session from a sign-in at this instance. An API token or an MCP key opens none of them, paired phones do not reach them, and `/api/v1/openapi.json` does not describe them. An instance becomes a node after it joined the group with the twelve words, see [Adding a node](nodes.md#add). A script that changes something sends `Content-Type: application/json`, as everywhere in the web interface.
 
 | Route | What it does |
 |---|---|
-| `GET /api/nodes` | Every node with whether it is online, its version, where its backups go, the plan of each section, its last backup, its errors and its open anomalies |
-| `POST /api/nodes` | Adds a node, such as `{"name":"vps-helsinki"}`, and returns it with `compose`: `MODE`, `APP_KEY`, `NODE_HOME` and `NODE_NAME` |
-| `POST /api/nodes/{id}/compose` | Returns the same `compose` values again, for **Replace** |
+| `GET /api/nodes` | Every node with whether it is online, its version, where its backups go, the plan of each section, its last backup, its errors and its open anomalies. `kind` is `server` or `computer`, `paired` is `phrase` or `compose`, and `planned` says whether home plans it |
+| `GET /api/nodes/candidates` | The instances of the group in reach and whether home can take each on: `state` is `open`, `taken` by another home, `yours` already, or `standalone` for an instance with nodes of its own |
+| `POST /api/nodes` | Takes an instance of the group on as a node, such as `{"memberId":"<member id>"}`. `name` is optional and defaults to its name in the group. An instance that runs on its own keeps its plan, with `planned` false |
+| `PUT /api/nodes/{id}/planned` | `{"planned":true}` lets home plan the node, `false` hands it back to its own plan. The node hears it first |
+| `POST /api/nodes/{id}/replace` | Has another instance of the group take the place of a lost node, such as `{"memberId":"<member id>"}`, and hands it the node's key. Refused while the node is online |
+| `POST /api/nodes/{id}/compose` | Returns `MODE`, `APP_KEY`, `NODE_HOME` and `NODE_NAME` of a node added with a compose file. A node that joined with the phrase has none and answers `409` with the code `node-paired-by-phrase` |
 | `POST /api/nodes/{id}/placement` | Sends the node's backups somewhere and answers per section whether the node reached its repository, with a `warning` for a storage location |
 | `PUT /api/nodes/{id}/schedule` | Sets the plans, such as `{"containers":"daily 03:00","files":"off"}`. A section left out keeps its plan |
+| `PUT /api/nodes/{id}/copy-onward` | Switches **Copy off site with this instance's backups**, such as `{"on":true}` |
 | `DELETE /api/nodes/{id}` | Releases the node. `told` says whether it heard it now or hears it once it is back |
 | `GET /api/nodes/routes` | The list of the node's own routes that home passes requests to |
 | `GET`, `POST`, `PATCH /api/nodes/{id}/api/{path}` | Passes the request to the node's route `/api/{path}` when that route is on the list, and returns the node's JSON answer |
@@ -94,6 +98,8 @@ The three placements:
 ```
 
 A request to `/api/nodes/{id}/api/...` carries at most 32 KiB. A route that is not on the list answers `403`, a node that has not answered yet or is being released `409` with the code `node-not-adopted`, and a node that is away `502` with the code `node-away`. For example, `GET /api/nodes/{id}/api/runs?limit=20` returns the node's last 20 runs, and `POST /api/nodes/{id}/api/containers/nextcloud/backup` backs up its container `nextcloud`.
+
+On the node, `GET /api/group` names the home that plans it in `plannedBy`, and leaves it out while the node plans itself. Who plans a node is switched at home alone.
 
 ## Home Assistant {#home-assistant}
 

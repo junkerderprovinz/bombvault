@@ -63,7 +63,7 @@ En telefon som ble paret før 10.0.0, begynner å signere kallene sine ved førs
 
 ## Noder {#nodes}
 
-[Noder](nodes.md) styres i nettgrensesnittet. Økten til en paret telefon når ikke frem til dem, så appen viser ingen nodekort på siden Instanser, ikke noe kort **Noder** i oversikten og ingen nodeområder under **Sikkerhetskopier**, og **Legg til node** svarer at det trengs en pålogging på selve serveren. Åpne serveren i en nettleser og logg på med passordet for å legge til en node, endre hvor sikkerhetskopiene dens går, eller gjenopprette et av elementene dens.
+[Noder](nodes.md) styres i nettgrensesnittet. Økten til en paret telefon når ikke frem til dem, så appen viser ingen nodekort på siden Instanser, ikke noe kort **Noder** i oversikten og ingen nodeområder under **Sikkerhetskopier**, og **Vis frase** i vinduet **Legg til** svarer at det trengs en pålogging på selve serveren. Åpne serveren i en nettleser og logg på med passordet for å legge til en node, endre hvor sikkerhetskopiene dens går, eller gjenopprette et av elementene dens.
 
 ## Innstillinger {#settings}
 

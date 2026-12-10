@@ -190,14 +190,15 @@ D'ora in poi i container vengono salvati ogni notte. Buoni passi successivi, in 
 
 ## Fare il backup di un VPS come nodo {#node}
 
-Un VPS o un altro piccolo server non ha bisogno di un proprio BombVault con interfaccia web. Aggiungilo come nodo di questo, e sarà questa istanza a occuparsi dei suoi backup:
+Un VPS o un altro piccolo server può entrare in questa istanza come nodo, e questa istanza pianifica poi i suoi backup:
 
 1. Imposta una password di accesso in **Impostazioni, Sicurezza**, se non l'hai ancora fatto.
-2. Apri **Istanze**, scegli **Aggiungi nodo** e scrivi un nome come `vps-helsinki`.
-3. Scegli dove vanno i suoi backup, per esempio sul server ricevente di questa istanza, e quando li fa.
-4. Copia sul server il file compose che mostra la finestra, punta il suo volume Host Data e `HOST_SOURCE_ROOT` sui dati di cui vuoi il backup ed esegui `docker compose up -d`.
+2. Installa BombVault sul server come in [Host Docker generico](#generic-docker-host).
+3. Qui, apri **Istanze**, scegli **Aggiungi**, seleziona **Server con BombVault** e scegli **Avanti**. **Mostra frase** mostra le dodici parole dopo un nuovo accesso.
+4. Sul server, apri **Impostazioni, Associazione**, scegli **Inserisci frase** e inserisci le dodici parole. La finestra qui dice che il server è entrato. Scegli **Avanti**.
+5. Scegli dove vanno i suoi backup, per esempio sul server ricevente di questa istanza, e quando li fa, poi scegli **Fatto**.
 
-Appena il nodo risponde, la sua scheda dice **Connessa** e i suoi container compaiono in **Backup**. [Nodi](nodes.md) spiega tutto passo per passo con un esempio.
+Appena il nodo risponde, la sua scheda dice **Connessa** e i suoi container compaiono in **Backup**. Un computer Windows o Linux entra allo stesso modo con l'[app desktop](desktop.md#join). [Nodi](nodes.md) spiega tutto passo per passo con un esempio.
 
 ## Orientarsi {#navigation}
 

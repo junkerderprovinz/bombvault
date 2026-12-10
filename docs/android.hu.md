@@ -63,7 +63,7 @@ A 10.0.0 előtt párosított telefon a frissítés utáni első látogatásakor 
 
 ## Csomópontok {#nodes}
 
-A [csomópontokat](nodes.md) a webes felületen kezeled. Egy párosított telefon munkamenete nem éri el őket, ezért az alkalmazás nem mutat csomópontkártyákat a Példányok oldalon, **Csomópontok** kártyát az áttekintésben és csomóponti szakaszokat a **Biztonsági mentések** alatt, a **Csomópont hozzáadása** pedig azt feleli, hogy magán a szerveren kell bejelentkezni hozzá. Csomópont hozzáadásához, a mentései helyének módosításához vagy egy eleme visszaállításához nyisd meg a szervert böngészőben, és jelentkezz be a jelszóval.
+A [csomópontokat](nodes.md) a webes felületen kezeled. Egy párosított telefon munkamenete nem éri el őket, ezért az alkalmazás nem mutat csomópontkártyákat a Példányok oldalon, **Csomópontok** kártyát az áttekintésben és csomóponti szakaszokat a **Biztonsági mentések** alatt, a **Hozzáadás** ablak **Jelmondat megjelenítése** gombja pedig azt feleli, hogy magán a szerveren kell bejelentkezni hozzá. Csomópont hozzáadásához, a mentései helyének módosításához vagy egy eleme visszaállításához nyisd meg a szervert böngészőben, és jelentkezz be a jelszóval.
 
 ## Beállítások {#settings}
 

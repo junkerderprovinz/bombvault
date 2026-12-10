@@ -144,7 +144,7 @@ I et [delt arkiv](offsite-recovery.md#shared-repository) åbner hver nøgle alle
 
 ## Noder {#nodes}
 
-En [nodes](nodes.md) poster gendannes fra deres sider under **Sikkerhedskopier**, ikke fra denne side. **Gendan** ved siden af en sikkerhedskopi dér gendanner posten på noden og erstatter det, der er der nu. En kopi, som denne instans har hentet fra en node, der [selv beholder sine sikkerhedskopier](nodes.md#keep-on-node), står her under **Andre kilder**, som under [Det, denne server har hentet](offsite-recovery.md#restore-what-was-fetched). Er nodens server væk, så sæt noden op igen med **Erstat** på dens kort: samme `APP_KEY` og `NODE_HOME` gør den nye server til den samme node, og dens sikkerhedskopier kan åbnes igen. Kapitlet **Nodes** i [gendannelseskittet](offsite-recovery.md#recovery-kit) åbner dem også med restic alene.
+En [nodes](nodes.md) poster gendannes fra deres sider under **Sikkerhedskopier**, ikke fra denne side. **Gendan** ved siden af en sikkerhedskopi dér gendanner posten på noden og erstatter det, der er der nu. En kopi, som denne instans har hentet fra en node, der [selv beholder sine sikkerhedskopier](nodes.md#keep-on-node), står her under **Andre kilder**, som under [Det, denne server har hentet](offsite-recovery.md#restore-what-was-fetched). Er nodens server væk, så installér BombVault på ny, og vælg **Forbind igen** på nodens kort: den nye instans indtaster de tolv ord, får nodens nøgle tilbage over gruppen, og dens sikkerhedskopier kan åbnes igen. En node, der er tilføjet med en compose-fil, kommer tilbage med samme `APP_KEY` og `NODE_HOME`. Kapitlet **Nodes** i [gendannelseskittet](offsite-recovery.md#recovery-kit) åbner dem også med restic alene.
 
 ## Efter en gendannelse {#after}
 

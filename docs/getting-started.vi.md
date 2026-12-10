@@ -190,14 +190,15 @@ Từ giờ các container được sao lưu mỗi đêm. Những bước tiếp 
 
 ## Sao lưu một VPS dưới dạng node {#node}
 
-Một VPS hoặc một máy chủ nhỏ khác không cần một BombVault có giao diện web riêng. Hãy thêm nó làm node của phiên bản này, và phiên bản này sẽ chạy các bản sao lưu của nó:
+Một VPS hoặc một máy chủ nhỏ khác có thể tham gia phiên bản này làm node, và phiên bản này sẽ lên kế hoạch cho các bản sao lưu của nó:
 
 1. Đặt mật khẩu đăng nhập trong **Cài đặt, Bảo mật**, nếu bạn chưa đặt.
-2. Mở **Phiên bản**, chọn **Thêm node** và gõ một tên như `vps-helsinki`.
-3. Chọn nơi gửi bản sao lưu của nó, như máy chủ nhận của phiên bản này, và khi nào nó sao lưu.
-4. Sao chép tệp compose mà cửa sổ hiện ra sang máy chủ, trỏ volume Host Data và `HOST_SOURCE_ROOT` của nó tới dữ liệu cần sao lưu, rồi chạy `docker compose up -d`.
+2. Cài BombVault trên máy chủ như trong [Máy chủ Docker thông thường](#generic-docker-host).
+3. Tại đây, mở **Phiên bản**, chọn **Thêm**, chọn **Máy chủ có BombVault** rồi chọn **Tiếp**. **Hiện cụm từ** hiện mười hai từ sau khi bạn đăng nhập lại.
+4. Trên máy chủ, mở **Cài đặt, Ghép nối**, chọn **Nhập cụm từ** và nhập mười hai từ. Cửa sổ ở đây sẽ báo máy chủ đã tham gia. Chọn **Tiếp**.
+5. Chọn nơi gửi bản sao lưu của nó, như máy chủ nhận của phiên bản này, và khi nào nó sao lưu, rồi chọn **Xong**.
 
-Khi node trả lời, thẻ của nó hiện **Đã kết nối** và các container của nó xuất hiện dưới **Bản sao lưu**. [Node](nodes.md) đi qua từng bước với một ví dụ.
+Khi node trả lời, thẻ của nó hiện **Đã kết nối** và các container của nó xuất hiện dưới **Bản sao lưu**. Một máy tính Windows hoặc Linux tham gia theo cách tương tự bằng [ứng dụng desktop](desktop.md#join). [Node](nodes.md) đi qua từng bước với một ví dụ.
 
 ## Tìm đường {#navigation}
 

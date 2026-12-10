@@ -63,7 +63,7 @@ En telefon som parkopplades före 10.0.0 börjar signera sina anrop vid första 
 
 ## Noder {#nodes}
 
-[Noder](nodes.md) sköts i webbgränssnittet. En parkopplad telefons session når inte fram till dem, så appen visar inga nodkort på sidan Instanser, inget kort **Noder** i översikten och inga nodavsnitt under **Säkerhetskopior**, och **Lägg till nod** svarar att det krävs en inloggning på själva servern. Öppna servern i en webbläsare och logga in med lösenordet för att lägga till en nod, ändra vart dess säkerhetskopior går eller återställa en av dess poster.
+[Noder](nodes.md) sköts i webbgränssnittet. En parkopplad telefons session når inte fram till dem, så appen visar inga nodkort på sidan Instanser, inget kort **Noder** i översikten och inga nodavsnitt under **Säkerhetskopior**, och **Visa fras** i fönstret **Lägg till** svarar att det krävs en inloggning på själva servern. Öppna servern i en webbläsare och logga in med lösenordet för att lägga till en nod, ändra vart dess säkerhetskopior går eller återställa en av dess poster.
 
 ## Inställningar {#settings}
 

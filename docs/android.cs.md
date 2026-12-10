@@ -63,7 +63,7 @@ Telefon spárovaný před verzí 10.0.0 začne své požadavky podepisovat při 
 
 ## Uzly {#nodes}
 
-O [uzly](nodes.md) se staráš ve webovém rozhraní. Relace spárovaného telefonu na ně nedosáhne, takže aplikace neukazuje karty uzlů na stránce Instance, kartu **Uzly** v Přehledu ani sekce uzlů pod **Zálohy** a **Přidat uzel** odpoví, že potřebuje přihlášení přímo na serveru. Chceš-li přidat uzel, změnit, kam jdou jeho zálohy, nebo obnovit některou z jeho položek, otevři server v prohlížeči a přihlas se heslem.
+O [uzly](nodes.md) se staráš ve webovém rozhraní. Relace spárovaného telefonu na ně nedosáhne, takže aplikace neukazuje karty uzlů na stránce Instance, kartu **Uzly** v Přehledu ani sekce uzlů pod **Zálohy** a **Zobrazit frázi** v okně **Přidat** odpoví, že potřebuje přihlášení přímo na serveru. Chceš-li přidat uzel, změnit, kam jdou jeho zálohy, nebo obnovit některou z jeho položek, otevři server v prohlížeči a přihlas se heslem.
 
 ## Nastavení {#settings}
 

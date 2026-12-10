@@ -63,7 +63,7 @@ Un telefon împerecheat înainte de 10.0.0 începe să-și semneze apelurile la 
 
 ## Noduri {#nodes}
 
-[Nodurile](nodes.md) se administrează din interfața web. Sesiunea unui telefon împerecheat nu ajunge la ele, așa că aplicația nu arată carduri de noduri pe pagina Instanțe, nici cardul **Noduri** în prezentare, nici secțiuni de noduri la **Copii de rezervă**, iar **Adaugă nod** răspunde că are nevoie de o autentificare chiar pe server. Deschide serverul într-un browser și autentifică-te cu parola ca să adaugi un nod, să schimbi unde merg copiile lui sau să restaurezi unul dintre elementele lui.
+[Nodurile](nodes.md) se administrează din interfața web. Sesiunea unui telefon împerecheat nu ajunge la ele, așa că aplicația nu arată carduri de noduri pe pagina Instanțe, nici cardul **Noduri** în prezentare, nici secțiuni de noduri la **Copii de rezervă**, iar **Arată fraza** din fereastra **Adaugă** răspunde că are nevoie de o autentificare chiar pe server. Deschide serverul într-un browser și autentifică-te cu parola ca să adaugi un nod, să schimbi unde merg copiile lui sau să restaurezi unul dintre elementele lui.
 
 ## Setări {#settings}
 

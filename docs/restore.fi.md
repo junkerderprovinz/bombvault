@@ -144,7 +144,7 @@ Tietokanta, jolla on vain tietokantavedoksia eikä tiedostovarmuuskopiota ja jon
 
 ## Solmut {#nodes}
 
-[Solmun](nodes.md) merkinnät palautetaan niiden sivuilta kohdassa **Varmuuskopiot**, ei tältä sivulta. Siellä varmuuskopion vieressä oleva **Palauta** palauttaa merkinnän solmulle ja korvaa sen, mitä siellä nyt on. Kopio, jonka tämä instanssi on hakenut solmulta, joka [säilyttää varmuuskopionsa itse](nodes.md#keep-on-node), näkyy tällä sivulla kohdassa **Muut lähteet**, kuten [Mitä tämä palvelin on noutanut](offsite-recovery.md#restore-what-was-fetched). Kun solmun palvelin on poissa, aseta solmu uudelleen kortin toiminnolla **Korvaa**: sama `APP_KEY` ja `NODE_HOME` tekevät uudesta palvelimesta saman solmun, ja sen varmuuskopiot aukeavat taas. [Palautuspaketin](offsite-recovery.md#recovery-kit) luku **Solmut** avaa ne myös pelkällä resticillä.
+[Solmun](nodes.md) merkinnät palautetaan niiden sivuilta kohdassa **Varmuuskopiot**, ei tältä sivulta. Siellä varmuuskopion vieressä oleva **Palauta** palauttaa merkinnän solmulle ja korvaa sen, mitä siellä nyt on. Kopio, jonka tämä instanssi on hakenut solmulta, joka [säilyttää varmuuskopionsa itse](nodes.md#keep-on-node), näkyy tällä sivulla kohdassa **Muut lähteet**, kuten [Mitä tämä palvelin on noutanut](offsite-recovery.md#restore-what-was-fetched). Kun solmun palvelin on poissa, asenna BombVault uudelleen ja valitse solmun kortista **Yhdistä uudelleen**: uusi instanssi syöttää kaksitoista sanaa, saa solmun avaimen takaisin ryhmän kautta, ja sen varmuuskopiot aukeavat taas. Compose-tiedostolla lisätty solmu palaa samalla `APP_KEY`-avaimella ja `NODE_HOME`-arvolla. [Palautuspaketin](offsite-recovery.md#recovery-kit) luku **Solmut** avaa ne myös pelkällä resticillä.
 
 ## Palautuksen jälkeen {#after}
 

@@ -190,14 +190,15 @@ Tästä lähtien kontit varmuuskopioidaan joka yö. Hyviä seuraavia askelia tä
 
 ## VPS:n varmuuskopiointi solmuna {#node}
 
-VPS tai muu pieni palvelin ei tarvitse omaa BombVaultia verkkokäyttöliittymineen. Lisää se tämän solmuksi, niin tämä instanssi hoitaa sen varmuuskopiot:
+VPS tai muu pieni palvelin voi liittyä tähän instanssiin solmuksi, ja tämä instanssi suunnittelee sen jälkeen sen varmuuskopiot:
 
 1. Aseta kirjautumissalasana kohdassa **Asetukset, Turvallisuus**, jos et ole vielä tehnyt sitä.
-2. Avaa **Ilmentymät**, valitse **Lisää solmu** ja kirjoita nimi, kuten `vps-helsinki`.
-3. Valitse, minne sen varmuuskopiot menevät, esimerkiksi tämän instanssin vastaanottopalvelimelle, ja milloin se varmuuskopioi.
-4. Kopioi ikkunan näyttämä compose-tiedosto palvelimelle, osoita sen Host Data -taltio ja `HOST_SOURCE_ROOT` varmuuskopioitavaan dataan ja suorita `docker compose up -d`.
+2. Asenna BombVault palvelimelle kuten kohdassa [Yleinen Docker-isäntä](#generic-docker-host).
+3. Avaa täällä **Ilmentymät**, valitse **Lisää**, valitse **Palvelin, jossa on BombVault** ja valitse **Seuraava**. **Näytä lause** näyttää kaksitoista sanaa, kun olet kirjautunut uudelleen.
+4. Avaa palvelimella **Asetukset, Pariliitos**, valitse **Syötä lause** ja syötä kaksitoista sanaa. Täällä ikkuna kertoo, että palvelin on liittynyt. Valitse **Seuraava**.
+5. Valitse, minne sen varmuuskopiot menevät, esimerkiksi tämän instanssin vastaanottopalvelimelle, ja milloin se varmuuskopioi, ja valitse sitten **Valmis**.
 
-Kun solmu vastaa, sen kortissa lukee **Yhdistetty** ja sen kontit näkyvät kohdassa **Varmuuskopiot**. [Solmut](nodes.md) käy sen läpi esimerkin kanssa.
+Kun solmu vastaa, sen kortissa lukee **Yhdistetty** ja sen kontit näkyvät kohdassa **Varmuuskopiot**. Windows- tai Linux-tietokone liittyy samalla tavalla [työpöytäsovelluksella](desktop.md#join). [Solmut](nodes.md) käy sen läpi esimerkin kanssa.
 
 ## Tutustu käyttöliittymään {#navigation}
 

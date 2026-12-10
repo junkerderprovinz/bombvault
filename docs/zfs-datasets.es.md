@@ -130,7 +130,7 @@ Actívala en la tarjeta **Réplica** de la pestaña Ajustes del elemento. La tar
 
 Cualquier máquina con ZFS y SSH puede recibir, por ejemplo un segundo Unraid o un TrueNAS. BombVault no tiene que estar ejecutándose allí.
 
-1. Elige **Añadir servidor ZFS** en la página **Instancias** o en la tarjeta **Réplica** del elemento.
+1. En la página **Instancias**, elige **Añadir**, selecciona **Servidor ZFS** y elige **Siguiente**. O elige **Añadir servidor ZFS** en la tarjeta **Réplica** del elemento.
 2. Introduce dirección, usuario y puerto. El diálogo muestra la clave pública de BombVault. Añádela al `~/.ssh/authorized_keys` del usuario en el servidor. En Unraid está en **Users, root, SSH keys**. Según **Display Settings**, Users está en el menú de la cabecera o bajo Settings. En TrueNAS, edita el usuario en **Credentials, Users**. Esta es la clave de la réplica. Es distinta de la clave del enlace SSH de las VMs y del host, así que añádela aunque aquella ya esté autorizada.
 3. Prueba la conexión. El diálogo lista entonces los pools del servidor. Elige uno y fija la raíz, que por defecto es `<pool>/bombvault-replica`.
 4. Elige el servidor nuevo en la tarjeta **Réplica** del elemento. El servidor tiene entonces una tarjeta propia en la página Instancias, y **Abrir** lleva a su página.

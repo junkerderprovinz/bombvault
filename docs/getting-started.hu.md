@@ -190,14 +190,15 @@ Mostantól a konténereid minden éjjel mentésre kerülnek. Jó következő lé
 
 ## VPS mentése csomópontként {#node}
 
-Egy VPS-nek vagy más kis szervernek nem kell saját, webes felületű BombVault. Add hozzá ennek a példánynak a csomópontjaként, és a mentéseit ez a példány intézi:
+Egy VPS vagy más kis szerver csomópontként csatlakozhat ehhez a példányhoz, és ezután ez a példány tervezi a mentéseit:
 
 1. Állíts be bejelentkezési jelszót a **Beállítások, Biztonság** alatt, ha még nem tetted meg.
-2. Nyisd meg a **Példányok** oldalt, válaszd a **Csomópont hozzáadása** gombot, és írj be egy nevet, például `vps-helsinki`.
-3. Válaszd ki, hová kerüljenek a mentései, például ennek a példánynak a fogadószerverére, és hogy mikor mentsen.
-4. Másold a szerverre az ablakban látható compose fájlt, irányítsd a Host Data kötetét és a `HOST_SOURCE_ROOT` értékét a mentendő adatokra, és futtasd a `docker compose up -d` parancsot.
+2. Telepítsd a BombVaultot a szerverre az [Általános Docker-gazdagép](#generic-docker-host) részben leírtak szerint.
+3. Itt nyisd meg a **Példányok** oldalt, válaszd a **Hozzáadás** gombot, jelöld ki a **Szerver BombVaulttal** lehetőséget, és válaszd a **Tovább** gombot. A **Jelmondat megjelenítése** újbóli bejelentkezés után mutatja a tizenkét szót.
+4. A szerveren nyisd meg a **Beállítások, Párosítás** oldalt, válaszd a **Jelmondat megadása** gombot, és írd be a tizenkét szót. Az ablak itt jelzi, hogy a szerver csatlakozott. Válaszd a **Tovább** gombot.
+5. Válaszd ki, hová kerüljenek a mentései, például ennek a példánynak a fogadószerverére, és hogy mikor mentsen, majd válaszd a **Kész** gombot.
 
-Amint a csomópont válaszol, a kártyáján a **Csatlakozva** áll, a konténerei pedig megjelennek a **Biztonsági mentések** alatt. A [Csomópontok](nodes.md) oldal egy példán vezet végig.
+Amint a csomópont válaszol, a kártyáján a **Csatlakozva** áll, a konténerei pedig megjelennek a **Biztonsági mentések** alatt. Egy windowsos vagy linuxos számítógép ugyanígy csatlakozik az [asztali alkalmazással](desktop.md#join). A [Csomópontok](nodes.md) oldal egy példán vezet végig.
 
 ## Eligazodás {#navigation}
 
