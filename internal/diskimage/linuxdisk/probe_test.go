@@ -34,6 +34,13 @@ func fakeMachine(t *testing.T, prefix string) (Runner, fs.FS) {
 			if len(args) > 0 && args[0] == "luksDump" {
 				return read("luks2-dump.json"), nil
 			}
+		case "findmnt":
+			return read(prefix + "-findmnt.json"), nil
+		case "zpool", "zfs":
+			if name == "zpool" && args[0] == "list" {
+				return []byte("labzfs\n"), nil
+			}
+			return read(prefix + "-" + name + "-" + args[0] + ".txt"), nil
 		}
 		return nil, errors.New("unexpected " + name + " " + strings.Join(args, " "))
 	}
@@ -210,5 +217,66 @@ func TestParseCrypttabAndFstabSkipComments(t *testing.T) {
 	ft := ParseFstab([]byte("# c\nLABEL=x /data xfs defaults 0 2\nbroken\n"))
 	if len(ft) != 1 || ft[0].Spec != "LABEL=x" || ft[0].Type != "xfs" {
 		t.Fatalf("fstab = %+v", ft)
+	}
+}
+
+func probeZFSLab(t *testing.T) Stack {
+	t.Helper()
+	run, root := fakeMachine(t, "zfslab")
+	s, err := Probe(context.Background(), run, root, ProbeOptions{Loops: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return s
+}
+
+func TestProbeReadsAZFSPoolWithItsVdevsAndDatasets(t *testing.T) {
+	s := probeZFSLab(t)
+	if len(s.Pools) != 1 {
+		t.Fatalf("pools = %+v", s.Pools)
+	}
+	p := s.Pools[0]
+	want := []Vdev{{Type: "mirror", Devices: []string{"loop0p1", "loop1p1"}}, {Class: "log", Devices: []string{"loop2p1"}}}
+	if p.Name != "labzfs" || p.GUID != "9207742028519461619" || !slices.EqualFunc(p.Vdevs, want, func(a, b Vdev) bool {
+		return a.Class == b.Class && a.Type == b.Type && slices.Equal(a.Devices, b.Devices)
+	}) {
+		t.Fatalf("pool = %+v", p)
+	}
+	if p.Props["autotrim"] != "on" || p.Props["comment"] != "lab" || p.Props["cachefile"] != "" || p.Props["ashift"] != "" {
+		t.Errorf("pool props = %v", p.Props)
+	}
+	byName := map[string]Dataset{}
+	for _, ds := range p.Datasets {
+		byName[ds.Name] = ds
+	}
+	if len(p.Datasets) != 7 || p.Datasets[0].Name != "labzfs" {
+		t.Fatalf("datasets = %+v", p.Datasets)
+	}
+	if ds := byName["labzfs/home"]; ds.Props["compression"] != "zstd" || ds.Target != "/mnt/z/home" || ds.Mountpoint != "/mnt/z/home" {
+		t.Errorf("home = %+v", ds)
+	}
+	if ds := byName["labzfs/legacy"]; ds.Mountpoint != "legacy" || ds.Target != "/mnt/legacy" {
+		t.Errorf("legacy = %+v", ds)
+	}
+	if ds := byName["labzfs/secret"]; ds.Encryption != "aes-256-gcm" || ds.KeyFormat != "passphrase" {
+		t.Errorf("secret = %+v", ds)
+	}
+	if ds := byName["labzfs/home/alice"]; ds.Encryption != "" {
+		t.Errorf("alice is no encryption root: %+v", ds)
+	}
+	if ds := byName["labzfs/vol"]; ds.Type != "volume" || ds.VolSize != 64<<20 || ds.Target != "" {
+		t.Errorf("vol = %+v", ds)
+	}
+	if ds := byName["labzfs/off"]; ds.Target != "" {
+		t.Errorf("off is not mounted: %+v", ds)
+	}
+}
+
+func TestProbeLeavesZFSVolumesOutOfTheDisks(t *testing.T) {
+	s := probeZFSLab(t)
+	for _, d := range s.Disks() {
+		if strings.HasPrefix(d.Name, "zd") {
+			t.Errorf("%s listed as a disk", d.Name)
+		}
 	}
 }

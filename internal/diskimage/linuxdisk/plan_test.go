@@ -2,6 +2,7 @@ package linuxdisk
 
 import (
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -153,5 +154,35 @@ func TestPlanLeavesActiveSwapOutOfTheSnapshots(t *testing.T) {
 		if s.LV == "swap" {
 			t.Fatal("swap gets a snapshot")
 		}
+	}
+}
+
+func TestPlanBacksUpEveryMountedDatasetThroughZFS(t *testing.T) {
+	s := probeZFSLab(t)
+	sel, err := s.Select([]string{"loop0", "loop1", "loop2"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := PlanSet(sel)
+	if p.Mode != ModeFiles || p.Reason != ReasonZFS {
+		t.Fatalf("plan %+v", p)
+	}
+	var got []string
+	for _, f := range p.Files {
+		if f.Via != ViaZFS || f.FSType != "zfs" {
+			t.Errorf("file set %+v", f)
+		}
+		got = append(got, f.Device+" "+f.Target)
+	}
+	want := []string{"labzfs /mnt/z", "labzfs/home /mnt/z/home", "labzfs/home/alice /mnt/z/home/alice", "labzfs/legacy /mnt/legacy", "labzfs/secret /mnt/z/secret"}
+	if !slices.Equal(got, want) {
+		t.Fatalf("file sets %v, want %v", got, want)
+	}
+}
+
+func TestSelectRefusesHalfAPool(t *testing.T) {
+	s := probeZFSLab(t)
+	if _, err := s.Select([]string{"loop0", "loop1"}); err == nil || !strings.Contains(err.Error(), "loop2") {
+		t.Fatalf("err = %v", err)
 	}
 }

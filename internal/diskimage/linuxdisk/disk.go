@@ -242,6 +242,9 @@ func (d *Disk) inFiles(dev Device) bool {
 	if len(dev.Mounts) > 0 {
 		return true
 	}
+	if _, ok := d.stack.PoolOf(dev.Name); ok {
+		return true
+	}
 	for _, c := range d.stack.Children(dev.Name) {
 		if c.Kind == KindCrypt && d.inFiles(c) {
 			return true

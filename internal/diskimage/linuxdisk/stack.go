@@ -11,13 +11,14 @@ const StackVersion = 1
 
 // Stack is everything between the disks and the files of one disk set, as a
 // restore builds it again from the bottom: partitions, LVM volume groups,
-// LUKS containers and file systems, each with the UUIDs the system finds
-// them by, plus what boot repair has to know.
+// LUKS containers, ZFS pools and file systems, each with the UUIDs the
+// system finds them by, plus what boot repair has to know.
 type Stack struct {
 	Version  int             `json:"version"`
 	Devices  []Device        `json:"devices"`
 	Groups   []VolumeGroup   `json:"groups,omitempty"`
 	Crypts   []Crypt         `json:"crypts,omitempty"`
+	Pools    []Pool          `json:"pools,omitempty"`
 	Crypttab []CrypttabEntry `json:"crypttab,omitempty"`
 	Fstab    []FstabEntry    `json:"fstab,omitempty"`
 	// System holds "linux.distro", "linux.id", "linux.bootloader",
@@ -123,6 +124,39 @@ type Crypt struct {
 	KeyBits    int    `json:"keyBits,omitempty"`
 }
 
+// Pool is an imported ZFS pool. Props are the pool properties set on it,
+// Datasets its file systems and volumes, parents first.
+type Pool struct {
+	Name     string            `json:"name"`
+	GUID     string            `json:"guid"`
+	Vdevs    []Vdev            `json:"vdevs"`
+	Props    map[string]string `json:"props,omitempty"`
+	Datasets []Dataset         `json:"datasets"`
+}
+
+// Vdev is a top-level vdev of a pool. Class is log, cache, spare, special
+// or dedup, empty for data. Type is mirror, raidz1 and the like, empty for
+// a single device. Devices are names among the stack's devices.
+type Vdev struct {
+	Class   string   `json:"class,omitempty"`
+	Type    string   `json:"type,omitempty"`
+	Devices []string `json:"devices"`
+}
+
+// Dataset is a ZFS file system or volume. Props are the properties set on
+// it, without the encryption settings, which only the encryption root
+// carries. Target is where it is mounted, empty while it is not.
+type Dataset struct {
+	Name       string            `json:"name"`
+	Type       string            `json:"type"`
+	Target     string            `json:"target,omitempty"`
+	Mountpoint string            `json:"mountpoint,omitempty"`
+	VolSize    int64             `json:"volsize,omitempty"`
+	Encryption string            `json:"encryption,omitempty"`
+	KeyFormat  string            `json:"keyformat,omitempty"`
+	Props      map[string]string `json:"props,omitempty"`
+}
+
 // CrypttabEntry is a line of /etc/crypttab.
 type CrypttabEntry struct {
 	Name    string   `json:"name"`
@@ -226,6 +260,27 @@ func (s *Stack) GroupOf(device string) (VolumeGroup, bool) {
 	return VolumeGroup{}, false
 }
 
+// PoolOf returns the pool that device belongs to.
+func (s *Stack) PoolOf(device string) (Pool, bool) {
+	for _, p := range s.Pools {
+		for _, v := range p.Vdevs {
+			if slices.Contains(v.Devices, device) {
+				return p, true
+			}
+		}
+	}
+	return Pool{}, false
+}
+
+// Members lists every device of the pool.
+func (p Pool) Members() []string {
+	var out []string
+	for _, v := range p.Vdevs {
+		out = append(out, v.Devices...)
+	}
+	return out
+}
+
 // Select keeps the part of the stack that lies on the named disks. A volume
 // group with physical volumes on a disk outside the set refuses, since it
 // can only come back as one unit.
@@ -261,6 +316,25 @@ func (s *Stack) Select(disks []string) (Stack, error) {
 			return Stack{}, fmt.Errorf("%s is not a disk", disk)
 		}
 	}
+	var pools []Pool
+	for _, p := range s.Pools {
+		var in, out []string
+		for _, m := range p.Members() {
+			for _, disk := range s.DiskOf(m) {
+				if slices.Contains(disks, disk) {
+					in = append(in, disk)
+				} else if !slices.Contains(out, disk) {
+					out = append(out, disk)
+				}
+			}
+		}
+		if len(in) > 0 && len(out) > 0 {
+			return Stack{}, fmt.Errorf("the pool %s also lies on %s, so those disks have to be in the set too", p.Name, strings.Join(out, ", "))
+		}
+		if len(in) > 0 {
+			pools = append(pools, p)
+		}
+	}
 	out := Stack{Version: s.Version, System: s.System, Crypttab: s.Crypttab, Fstab: s.Fstab}
 	for _, d := range s.Devices {
 		if keep[d.Name] {
@@ -277,6 +351,7 @@ func (s *Stack) Select(disks []string) (Stack, error) {
 			out.Crypts = append(out.Crypts, c)
 		}
 	}
+	out.Pools = pools
 	return out, nil
 }
 
@@ -288,6 +363,9 @@ func (s *Stack) Mounted(name string) bool {
 		return false
 	}
 	if len(d.Mounts) > 0 || d.Swap {
+		return true
+	}
+	if p, ok := s.PoolOf(name); ok && slices.ContainsFunc(p.Datasets, func(ds Dataset) bool { return ds.Target != "" }) {
 		return true
 	}
 	for _, c := range s.Children(name) {

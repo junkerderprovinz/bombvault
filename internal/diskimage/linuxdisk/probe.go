@@ -22,9 +22,9 @@ type ProbeOptions struct {
 }
 
 // Probe reads the stack of every disk of the machine: lsblk for the
-// devices, the LVM reports, the LUKS headers and a few files that tell the
-// distribution, the boot loader and the initramfs tool. root is the running
-// system's file system, os.DirFS("/") outside of tests.
+// devices, the LVM reports, the LUKS headers, the ZFS pools and a few files
+// that tell the distribution, the boot loader and the initramfs tool. root
+// is the running system's file system, os.DirFS("/") outside of tests.
 func Probe(ctx context.Context, run Runner, root fs.FS, opts ProbeOptions) (Stack, error) {
 	s := Stack{Version: StackVersion}
 	out, err := run(ctx, "lsblk", "-J", "-O", "-b")
@@ -53,6 +53,11 @@ func Probe(ctx context.Context, run Runner, root fs.FS, opts ProbeOptions) (Stac
 			}
 		}
 		s.Crypts = append(s.Crypts, c)
+	}
+	if slices.ContainsFunc(s.Devices, func(d Device) bool { return d.FSType == "zfs_member" }) {
+		if s.Pools, err = probeZFS(ctx, run, s.Devices); err != nil {
+			return s, err
+		}
 	}
 	if b, err := fs.ReadFile(root, "etc/crypttab"); err == nil {
 		s.Crypttab = ParseCrypttab(b)
@@ -156,7 +161,8 @@ func parseLsblk(b []byte, opts ProbeOptions) ([]Device, error) {
 	}
 	for _, n := range root.BlockDevs {
 		switch {
-		case n.Type == "rom", strings.HasPrefix(n.Name, "zram"):
+		// ZFS volumes show up as disks but live inside a pool.
+		case n.Type == "rom", strings.HasPrefix(n.Name, "zram"), strings.HasPrefix(n.Name, "zd"):
 			continue
 		case n.Type == "loop" && !opts.Loops:
 			continue

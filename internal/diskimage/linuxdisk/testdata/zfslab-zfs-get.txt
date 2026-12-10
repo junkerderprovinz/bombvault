@@ -1,0 +1,9 @@
+labzfs	mountpoint	/mnt/z
+labzfs	compression	lz4
+labzfs/home	compression	zstd
+labzfs/home/alice	recordsize	16384
+labzfs/legacy	mountpoint	legacy
+labzfs/off	canmount	off
+labzfs/secret	keylocation	prompt
+labzfs/vol	volsize	67108864
+labzfs/vol	refreservation	70254592

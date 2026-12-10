@@ -19,6 +19,9 @@ const (
 const (
 	ReasonPlainMount    = "plain_mount"
 	ReasonNoFreeExtents = "no_free_extents"
+	// ReasonZFS is an imported pool, whose disks change under any reader
+	// but ZFS itself.
+	ReasonZFS = "zfs"
 )
 
 // Ways a file set is read.
@@ -108,6 +111,14 @@ func (s *Stack) Role(d Device) string {
 		}
 	}
 	walk(d)
+	if p, ok := s.PoolOf(d.Name); ok {
+		for _, ds := range p.Datasets {
+			switch ds.Target {
+			case "/", "/usr", "/boot", "/var":
+				system = true
+			}
+		}
+	}
 	if system {
 		return "system"
 	}
@@ -121,7 +132,7 @@ func rawRole(role string) bool {
 
 // PlanSet decides how the disk set s is read. Block mode needs every mounted
 // file system to lie on a logical volume that has room for a snapshot;
-// anything else mounted means file mode.
+// anything else mounted, or an imported ZFS pool, means file mode.
 func PlanSet(s Stack) Plan {
 	p := Plan{Mode: ModeBlock}
 	busy := map[string]bool{}
@@ -142,6 +153,9 @@ func PlanSet(s Stack) Plan {
 		} else {
 			p.Mode, p.Reason = ModeFiles, ReasonPlainMount
 		}
+	}
+	if len(s.Pools) > 0 {
+		p.Mode, p.Reason = ModeFiles, ReasonZFS
 	}
 	if p.Mode == ModeBlock {
 		snaps, ok := s.planSnapshots(busy)
@@ -173,6 +187,13 @@ func PlanSet(s Stack) Plan {
 				f.Via = ViaLVM
 			}
 			p.Files = append(p.Files, f)
+		}
+	}
+	for _, pool := range s.Pools {
+		for _, ds := range pool.Datasets {
+			if ds.Type == "filesystem" && ds.Target != "" {
+				p.Files = append(p.Files, FileSet{Device: ds.Name, FSType: "zfs", Target: ds.Target, Via: ViaZFS})
+			}
 		}
 	}
 	return p

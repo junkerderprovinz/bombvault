@@ -262,3 +262,24 @@ func TestDiskAsksForAMapOfOtherFileSystems(t *testing.T) {
 		t.Fatal("without a map the file system goes whole")
 	}
 }
+
+func TestDiskUsedLeavesAnImportedPoolToRestic(t *testing.T) {
+	all := probeZFSLab(t)
+	s, err := all.Select([]string{"loop0", "loop1", "loop2"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	disk, _ := s.Device("loop0")
+	part, _ := s.Device("loop0p1")
+	d, err := NewDisk(s, PlanSet(s), "loop0", Views{Disk: bytes.NewReader(memDisk(disk.Size, 0x22))})
+	if err != nil {
+		t.Fatal(err)
+	}
+	used, err := d.Used(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if overlapsAny(used, part.Start, part.Size) {
+		t.Fatalf("the pool member is read as blocks: %v", used)
+	}
+}
