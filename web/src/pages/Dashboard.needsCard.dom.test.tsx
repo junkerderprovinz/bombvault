@@ -352,6 +352,25 @@ describe("NeedsCard", () => {
     expect(screen.getByRole("status").textContent).toBe("/restore?emergency=access");
   });
 
+  it("puts More first and the action last in every row that has both, as a list row does", () => {
+    renderCard([
+      { is: "failedRun", run: run({ id: "r1", status: "failed", error: "restic exited 1" }), item: item() },
+      { is: "unprotected", item: item({ key: "nextcloud", name: "nextcloud", ...leftOut }) },
+      failedBox(),
+    ]);
+    // What stands behind More, or the one action a More of one is, comes first.
+    const rows = {
+      "need-failed-run": [en["nav.more"], en["breakdown.retry"]],
+      "need-unprotected": [en["backups.decline"], en["overview.needs.include"]],
+      "need-failed-copy": [en["nav.more"], en["zfs.replica.view"]],
+    };
+    for (const [id, [first, last]] of Object.entries(rows)) {
+      const row = within(screen.getByTestId(id));
+      const buttons = row.getAllByRole("button");
+      expect(buttons, id).toEqual([row.getByRole("button", { name: first }), row.getByRole("button", { name: last })]);
+    }
+  });
+
   it("downloads the recovery kit and takes the word that it is stored", async () => {
     const settingsChanged = vi.fn();
     window.addEventListener("bv:settings-changed", settingsChanged);
