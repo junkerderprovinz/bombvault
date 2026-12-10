@@ -57,7 +57,7 @@ func TestTheRescueOnTheNetworkWantsThePIN(t *testing.T) {
 	r := openRescue(t)
 	var shown string
 	lan := rescue.NewLAN(func(pin string) { shown = pin })
-	h := lan.Gate(r.Handler(lan, "https://192.0.2.7"))
+	h := r.Handler(lan, "https://192.0.2.7")
 	rec := httptest.NewRecorder()
 	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/rescue/status", nil))
 	if rec.Code != http.StatusUnauthorized || shown == "" {

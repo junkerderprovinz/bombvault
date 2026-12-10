@@ -139,7 +139,7 @@ func ServeRescueLAN(ctx context.Context, r *Rescue, port int, console io.Writer)
 		return err
 	}
 	tln := tls.NewListener(ln, &tls.Config{Certificates: []tls.Certificate{cert}, MinVersion: tls.VersionTLS12})
-	return serve(ctx, tln, lan.Gate(r.Handler(lan, address)), r.core.Service.EndDetachedWork)
+	return serve(ctx, tln, r.Handler(lan, address), r.core.Service.EndDetachedWork)
 }
 
 // lanAddress waits a minute at most for the network to hand the stick an
