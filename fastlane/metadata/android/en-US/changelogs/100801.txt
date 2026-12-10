@@ -1,0 +1,1 @@
+BombVault 10.8.1 names a damaged snapshot that kept a repository's backups from showing, and the Backups and Restore lists read again when you return to them.
