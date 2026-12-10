@@ -50,6 +50,7 @@ let candidates: NodeCandidate[] = [];
 const adopted: string[] = [];
 const setUps: ReceiverServerInput[] = [];
 const shown: (NodeKind | undefined)[] = [];
+let hidden = 0;
 const addresses: string[] = [];
 const planned: [string, boolean][] = [];
 const placed: [string, NodePlacement][] = [];
@@ -64,6 +65,10 @@ vi.mock("../../lib/api", async (importOriginal) => {
     showPhrase: (forKind?: NodeKind) => {
       shown.push(forKind);
       return Promise.resolve({ ok: true, phrase: PHRASE });
+    },
+    hidePhrase: () => {
+      hidden++;
+      return Promise.resolve({ ok: true });
     },
     getReceiverServer: () => Promise.resolve({ ok: true, server: receiver }),
     setUpReceiverServer: (input: ReceiverServerInput) => {
@@ -151,6 +156,7 @@ afterEach(() => {
   candidates = [];
   adopted.length = 0;
   shown.length = 0;
+  hidden = 0;
   addresses.length = 0;
   planned.length = 0;
   placed.length = 0;
@@ -231,6 +237,19 @@ describe("AddNodeWindow", () => {
     expect(addresses).toEqual(["https://backup.example.org"]);
     expect(placed).toEqual([["n1", { kind: "receiver" }]]);
     expect(closed).toBe(1);
+  });
+
+  it("tells the server it expects no instance once the window that showed the words closes", async () => {
+    await renderWindow();
+    cleanup();
+    expect(hidden).toBe(0);
+
+    await renderWindow();
+    await act(async () => {
+      fireEvent.click(button(en["pairing.show"]));
+    });
+    cleanup();
+    expect(hidden).toBe(1);
   });
 
   it("adopts the server that joins while it waits, and no instance that was there before or of the other kind", async () => {

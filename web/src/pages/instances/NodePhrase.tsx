@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   createPhrase,
   getGroup,
+  hidePhrase,
   listNodeCandidates,
   replaceNode,
   type GroupState,
@@ -45,6 +46,12 @@ export function PhraseReveal({ forKind }: { forKind: NodeKind }) {
       alive = false;
     };
   }, [t]);
+
+  const shown = words !== null;
+  useEffect(() => {
+    if (!shown) return;
+    return () => void hidePhrase().catch(() => undefined);
+  }, [shown]);
 
   async function show() {
     if (!group) return;

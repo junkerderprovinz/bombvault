@@ -7287,6 +7287,12 @@ export function showPhrase(forKind?: NodeKind): Promise<OkEnvelope & { phrase?: 
   return fetchJSON("/api/group/phrase/show", { method: "POST", body: JSON.stringify(forKind ? { for: forKind } : {}) });
 }
 
+/** DELETE /api/group/phrase/show - the window that showed the phrase to add
+ *  an instance closed, so the server expects none any more. */
+export function hidePhrase(): Promise<OkEnvelope> {
+  return fetchJSON("/api/group/phrase/show", { method: "DELETE" });
+}
+
 /** POST /api/group/join - join the group a phrase belongs to. */
 export function joinGroup(phrase: string): Promise<GroupState & PhraseRefusal> {
   return fetchJSON("/api/group/join", { method: "POST", body: JSON.stringify({ phrase }) });
