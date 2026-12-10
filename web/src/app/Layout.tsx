@@ -4,7 +4,7 @@ import { BottomNav } from "../components/mobile/BottomNav";
 import { useEffect, useRef, useState, useCallback } from "react";
 import { getSettings, getAuth, getHealth, getDesktopStart, type Settings } from "../lib/api";
 import { useIsDesktop } from "../lib/useMediaQuery";
-import { serverOnly, useDesktopApp } from "../lib/usePlatform";
+import { DESKTOP, RESCUE, desktopOnly, serverOnly, usePlatform } from "../lib/usePlatform";
 import { SignInReauthWindow } from "@glimstone/react/SignInReauthWindow";
 import { LoginPage } from "../pages/Login";
 import { FirstStart } from "../pages/FirstStart";
@@ -50,7 +50,8 @@ export function Layout() {
   // The running release tag, for the release notes in the What's new window.
   const [release, setRelease] = useState<string | null>(null);
   const location = useLocation();
-  const desktopApp = useDesktopApp();
+  const platform = usePlatform();
+  const desktopApp = platform === DESKTOP;
   // The page wrapper remounts per section, so moving between Settings pages
   // keeps the page and its loaded settings.
   const section = location.pathname.split("/")[1];
@@ -305,7 +306,15 @@ export function Layout() {
 
   const page = (
     <InstanceNameContext.Provider value={settings?.instanceName ?? ""}>
-      {desktopApp && serverOnly(location.pathname) ? <Navigate to="/backups" replace /> : <Outlet />}
+      {platform === RESCUE ? (
+        <Navigate to="/rescue" replace />
+      ) : desktopApp && serverOnly(location.pathname) ? (
+        <Navigate to="/backups" replace />
+      ) : platform !== "" && !desktopApp && desktopOnly(location.pathname) ? (
+        <Navigate to="/dashboard" replace />
+      ) : (
+        <Outlet />
+      )}
     </InstanceNameContext.Provider>
   );
 

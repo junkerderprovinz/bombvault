@@ -37,6 +37,7 @@ const ROUTES = [
   "/storage",
   "/containers",
   "/restore",
+  "/disks",
   "/instances",
   "/receiver",
   "/fleet",

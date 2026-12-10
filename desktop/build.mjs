@@ -62,7 +62,7 @@ mkdirSync(join(build, 'tools'), { recursive: true })
 // Vite keeps what earlier builds left in web/dist, and the program would
 // carry all of it.
 rmSync(join(root, 'web', 'dist', 'assets'), { recursive: true, force: true })
-run('npm', ['run', 'build'], join(root, 'web'))
+run('npm', ['run', 'build'], join(root, 'web'), { VITE_DISK_IMAGES: 'on' })
 
 // The same restic and rclone as the container, by the versions its
 // Dockerfile pins.

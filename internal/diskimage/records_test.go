@@ -41,8 +41,8 @@ func TestRecordsOfTheLayoutGoIntoTheImageAndComeBack(t *testing.T) {
 	r.opts.Source = recordsSource{Source: r.opts.Source, files: files}
 	r.backup()
 	r.backup()
-	id, snap := r.repo.latest()
-	if _, ok := snap.files["SNA/layout/files/lvm/vg.vg"]; !ok {
+	id, snap := r.repo.Latest()
+	if _, ok := snap.Files["SNA/layout/files/lvm/vg.vg"]; !ok {
 		t.Fatal("the record is not in the snapshot")
 	}
 	got, err := diskimage.ReadRecords(context.Background(), r.repo, id, "SNA")

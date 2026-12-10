@@ -117,7 +117,9 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with: { node-version: '24' }
       - run: npm ci
+      # The specs drive the desktop app as it ships, with its disk images.
       - run: npm run build
+        env: { VITE_DISK_IMAGES: "on" }
       - name: build the server under test at the repo root (the webServer command's binary)
         working-directory: ${{ github.workspace }}
         run: go build -o bombvault ./cmd/bombvault

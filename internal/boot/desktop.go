@@ -11,11 +11,11 @@ import (
 	"github.com/junkerderprovinz/bombvault/internal/store"
 )
 
-// FolderScheduler is the scheduler of an instance that backs up folders
-// alone: the folder sets, their retention and off-site copies, the restore
-// drills, the digest and the overdue watchdog. A scheduled folder backup waits
-// at gate while the computer is unfit to start one, and ends without a run
-// once ctx does.
+// FolderScheduler is the scheduler of an instance on a computer: the folder
+// sets and the disk sets, their retention and off-site copies, the restore
+// drills, the digest and the overdue watchdog. A scheduled backup waits at
+// gate while the computer is unfit to start one, and ends without a run once
+// ctx does.
 func FolderScheduler(ctx context.Context, svc *api.Service, st *store.Repo, gate *conditions.Gate) *schedule.Scheduler {
 	rounds := api.NewScheduledRounds()
 	scheduler := schedule.New(nil, st.ListTargetsScheduleOrder)
@@ -38,6 +38,9 @@ func FolderScheduler(ctx context.Context, svc *api.Service, st *store.Repo, gate
 		}
 		return err
 	}), st.ListFileSets)
+	scheduler.SetDisksJob(func() error {
+		return svc.RunDueDiskSets(ctx, func(id string) error { return gate.Wait(ctx, store.DisksDomain, id) })
+	}, svc.NextDiskSetRun)
 	scheduler.SetPlannedByHome(svc.PlannedByHome)
 	scheduler.SetOffsiteJob(func(domain string) error {
 		return svc.ScheduledReplicateOffsite(context.Background(), domain)
@@ -90,13 +93,15 @@ func heldJob(ctx context.Context, gate *conditions.Gate, domain string, backup f
 }
 
 // heldWaits lists what gate holds back as the waiting list of the page
-// shows it, with each folder set by its name.
+// shows it, with each folder or disk set by its name.
 func heldWaits(gate *conditions.Gate, st *store.Repo) func() []api.IdleWait {
 	return func() []api.IdleWait {
 		var out []api.IdleWait
 		for _, w := range gate.Waiting() {
 			name := w.ID
 			if set, err := st.GetFileSet(w.ID); err == nil {
+				name = set.Name
+			} else if set, err := st.GetDiskSet(w.ID); err == nil {
 				name = set.Name
 			}
 			out = append(out, api.IdleWait{Domain: w.Domain, ID: w.ID, Name: name, Reason: string(w.Reason), Since: w.Since.Unix()})

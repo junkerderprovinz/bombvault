@@ -15,8 +15,8 @@ import (
 var allSections = []string{"containers", "vms", "flash", "config", "files", zfsDomain}
 
 // desktopSections are the sections an instance installed on a computer backs
-// up: the folders of the people who use it.
-var desktopSections = []string{"files"}
+// up: the folders of the people who use it and its whole disks.
+var desktopSections = []string{"files", store.DisksDomain}
 
 // Sections are the sections this instance backs up.
 func (s *Service) Sections() []string {
@@ -111,7 +111,7 @@ func (h *Handler) offeredOnly(mux *http.ServeMux, next http.Handler) http.Handle
 		if h.svc != nil && h.svc.platformFn().Kind() == platform.KindDesktop && !h.svc.routeOffered(mux, r) {
 			writeJSON(w, http.StatusNotFound, map[string]any{
 				"ok": false, "code": codeSectionNotOffered,
-				"error": "this computer backs up folders only",
+				"error": "this computer only backs up its folders and disks",
 			})
 			return
 		}
