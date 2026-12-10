@@ -279,3 +279,21 @@ func (s *Stack) Select(disks []string) (Stack, error) {
 	}
 	return out, nil
 }
+
+// Mounted tells whether the device called name, or anything on top of it,
+// is mounted or in use as swap.
+func (s *Stack) Mounted(name string) bool {
+	d, ok := s.Device(name)
+	if !ok {
+		return false
+	}
+	if len(d.Mounts) > 0 || d.Swap {
+		return true
+	}
+	for _, c := range s.Children(name) {
+		if s.Mounted(c.Name) {
+			return true
+		}
+	}
+	return false
+}

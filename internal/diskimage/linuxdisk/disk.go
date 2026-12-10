@@ -131,6 +131,9 @@ func (d *Disk) ReadAt(p []byte, off int64) (int, error) {
 	return n, nil
 }
 
+// SetFiles sets the records the disk's layout carries.
+func (d *Disk) SetFiles(files map[string][]byte) { d.layout.Files = files }
+
 // Layout returns the table and the records of the disk.
 func (d *Disk) Layout() diskimage.Layout { return d.layout }
 
