@@ -319,7 +319,7 @@ export async function stageDisks(page: Page, { pace = 0.04, oldStick = true }: {
   await page.route(at("/api/rescue/status"), (route) => json(route, { ok: true, version: "10.8.0", lan: false }));
   await page.route(at("/api/rescue/pin"), (route) => json(route, { ok: posted(route).pin === "482913" }));
   await page.route(at("/api/rescue/power"), (route) => {
-    calls.power.push(posted(route).reboot);
+    calls.power.push((route.request().postDataJSON() as { reboot: boolean }).reboot);
     return json(route, { ok: true });
   });
   const laptop = { id: "c-laptop", name: "Arbeitslaptop", os: "Windows 11", sets, images: sets.flatMap(images) };
@@ -342,7 +342,7 @@ export async function stageDisks(page: Page, { pace = 0.04, oldStick = true }: {
     return json(route, { ok: true, computers: [laptop] });
   });
   await page.route(at("/api/rescue/open"), (route) => {
-    const { computer, code, ask } = posted(route);
+    const { computer, code, ask } = route.request().postDataJSON() as { computer: string; code: string; ask: boolean };
     calls.opened.push({ computer, ask });
     if (code.replace(/[^A-Z0-9]/gi, "").toUpperCase() !== RECOVERY_CODE.replaceAll("-", "")) {
       return json(route, { ok: false, reason: "code", release: "" });
