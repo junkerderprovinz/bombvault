@@ -1,0 +1,182 @@
+name: Desktop
+
+# Builds the desktop app for Windows and Linux with desktop/build.mjs. A push
+# or pull request checks that it builds, installs and starts; a version tag
+# also attaches the installer, the portable program, the AppImage and
+# SHA256SUMS to the release of that tag.
+on:
+  push:
+    branches: [main, integration/desktop, "feat/desktop-*"]
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+  pull_request:
+    branches: [main, integration/desktop, "feat/desktop-*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
+jobs:
+  pommelporter:
+    if: github.ref_type == 'tag'
+    uses: junkerderprovinz/junkerderprovinz/.github/workflows/pommelporter-current.yml@6ccdb3be1ee9d7f406081a4d768baeca4c06e639 # main
+
+  glimstone:
+    if: github.ref_type == 'tag'
+    uses: junkerderprovinz/junkerderprovinz/.github/workflows/glimstone-current.yml@6ccdb3be1ee9d7f406081a4d768baeca4c06e639 # main
+
+  build:
+    needs: [pommelporter, glimstone]
+    if: ${{ !failure() && !cancelled() }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            slug: windows
+            args: --installer
+          # The AppImage carries GTK and WebKitGTK but takes glibc from the
+          # system, so it is linked on the oldest Ubuntu it is meant to run on.
+          - os: ubuntu-22.04
+            slug: linux
+            args: --appimage
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      # The root go.mod: the desktop module compiles the server sources
+      # through its replace.
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: |
+            go.sum
+            desktop/go.sum
+            desktop/installer/go.sum
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Linux WebKit deps
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get -o Acquire::Retries=5 update
+          sudo apt-get -o Acquire::Retries=5 install -y libgtk-3-dev libwebkit2gtk-4.1-dev
+
+      - name: Interface and icon deps
+        run: |
+          npm ci --prefix web
+          npm install --global @resvg/resvg-js@2.6.2
+
+      - name: Build
+        env:
+          BV_VERSION: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+        run: node desktop/build.mjs ${{ matrix.args }}
+
+      - name: Name the files
+        run: |
+          set -eu
+          mkdir -p dist
+          if [ "$RUNNER_OS" = Windows ]; then
+            cp desktop/build/bin/BombVault.exe dist/bombvault-windows-portable.exe
+            cp desktop/build/installer/BombVault-installer.exe dist/bombvault-windows-installer.exe
+          else
+            cp desktop/build/bin/*.AppImage dist/bombvault-linux-x86_64.AppImage
+            chmod +x dist/bombvault-linux-x86_64.AppImage
+          fi
+          ls -l dist
+
+      # A silent install leaves the autostart choice unticked. status starts
+      # the installed program without a window, and it unpacks restic and
+      # rclone into the data folder before it answers.
+      - name: Install, start and uninstall
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $setup = Start-Process -FilePath dist/bombvault-windows-installer.exe -ArgumentList '/S' -Wait -PassThru
+          if ($setup.ExitCode -ne 0) { throw "the installer exited with code $($setup.ExitCode)" }
+          $key = 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\BombVault'
+          $entry = Get-ItemProperty $key -ErrorAction SilentlyContinue
+          if (-not $entry) { throw "the installer left no uninstall entry" }
+          $exe = Join-Path $entry.InstallLocation 'BombVault.exe'
+          if (-not (Test-Path $exe)) { throw "$exe is missing" }
+
+          $out = Join-Path $env:RUNNER_TEMP 'status.txt'
+          $status = Start-Process -FilePath $exe -ArgumentList 'status' -Wait -PassThru -RedirectStandardOutput $out
+          Get-Content $out
+          if ($status.ExitCode -ne 3) { throw "status exited with code $($status.ExitCode), want 3 for an instance that does not run" }
+          $restic = Join-Path $env:ProgramData 'BombVault Desktop\bin\restic.exe'
+          & $restic version
+          if ($LASTEXITCODE -ne 0) { throw "$restic version exited with code $LASTEXITCODE" }
+
+          Start-Process -FilePath cmd.exe -ArgumentList '/c', $entry.QuietUninstallString -Wait
+          if (Test-Path $key) { throw "the uninstaller left its entry behind" }
+          if (Test-Path $exe) { throw "the uninstaller left $exe behind" }
+
+      # The runner has no FUSE for the AppImage to mount itself with.
+      - name: Unpack and start the AppImage
+        if: runner.os == 'Linux'
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -eu
+          "$GITHUB_WORKSPACE/dist/bombvault-linux-x86_64.AppImage" --appimage-extract > /dev/null
+          code=0
+          squashfs-root/AppRun status || code=$?
+          if [ "$code" -ne 3 ]; then
+            echo "::error::status exited with code $code, want 3 for an instance that does not run"
+            exit 1
+          fi
+          ~/.local/state/bombvault-desktop/bin/restic version
+          ~/.local/state/bombvault-desktop/bin/rclone version | head -1
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: bombvault-desktop-${{ matrix.slug }}
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 14
+
+  release:
+    needs: build
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: bombvault-desktop-*
+          path: dist
+          merge-multiple: true
+
+      - name: Checksums
+        working-directory: dist
+        run: |
+          sha256sum bombvault-* > SHA256SUMS
+          cat SHA256SUMS
+
+      # The release is written by hand after the tag is pushed, so this waits for it instead of creating it.
+      - name: Wait for the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          until gh release view "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" > /dev/null 2>&1; do
+            echo "no release for $GITHUB_REF_NAME yet"
+            sleep 60
+          done
+
+      - name: Attach to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$GITHUB_REF_NAME" dist/* -R "$GITHUB_REPOSITORY" --clobber

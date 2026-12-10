@@ -1,8 +1,10 @@
 // Builds BombVault's desktop app for the system it runs on into
 // desktop/build/bin: BombVault.exe on Windows, the bare program on Linux, or
-// with --appimage a BombVault AppImage in its place.
+// with --appimage a BombVault AppImage in its place. With --installer,
+// Windows also gets desktop/build/installer/BombVault-installer.exe, built
+// from desktop/installer with PommelPorter.
 //
-//     node desktop/build.mjs [--appimage]
+//     node desktop/build.mjs [--appimage] [--installer]
 //
 // It builds the interface into web/dist, which the instance embeds, draws the
 // icons from .github/assets/icon.svg, packs the restic and rclone the
@@ -25,6 +27,7 @@ const build = join(here, 'build')
 const bin = join(build, 'bin')
 const windows = process.platform === 'win32'
 const appimage = process.argv.includes('--appimage')
+const installer = process.argv.includes('--installer')
 
 function run(command, args, cwd = here, env = {}) {
   // npm is a batch file on Windows, which only a shell starts.
@@ -47,6 +50,8 @@ if (!wailsVersion) {
 const wails3 = (...args) => run('go', ['run', '-tags', 'gtk3', `github.com/wailsapp/wails/v3/cmd/wails3@${wailsVersion}`, ...args])
 
 const version = process.env.BV_VERSION || '0.0.0'
+// The manifest, the version resource and the installer take numbers only.
+const numbers = /^v?(\d+\.\d+\.\d+)/.exec(version)?.[1] ?? '0.0.0'
 const ldflags = `-s -w -X github.com/junkerderprovinz/bombvault/internal/api.Version=${version}`
 
 rmSync(build, { recursive: true, force: true })
@@ -145,10 +150,9 @@ writeFileSync(join(build, 'windows', 'icon.ico'), ico([16, 20, 24, 32, 40, 48, 6
 writeFileSync(join(build, 'appicon.png'), render(256).asPng())
 
 if (windows) {
-  wails3('update', 'build-assets', '-silent', '-name', 'BombVault', '-binaryname', 'BombVault', '-config', 'config.yml', '-dir', 'build', '-productversion', version)
+  wails3('update', 'build-assets', '-silent', '-name', 'BombVault', '-binaryname', 'BombVault', '-config', 'config.yml', '-dir', 'build', '-productversion', numbers)
   // Wails writes its version resource under language 0000, which Windows does
   // not read, and the properties dialog would show every string blank.
-  const numbers = /^v?(\d+\.\d+\.\d+)/.exec(version)?.[1] ?? '0.0.0'
   writeFileSync(join(build, 'windows', 'info.json'), JSON.stringify({
     fixed: { file_version: `${numbers}.0`, product_version: `${numbers}.0` },
     info: { '0409': { ProductVersion: version, CompanyName: 'junkerderprovinz', FileDescription: 'BombVault', ProductName: 'BombVault', Comments: "Backups of this computer's folders" } },
@@ -163,6 +167,26 @@ if (windows) {
     rmSync(syso, { force: true })
   }
   console.log(`built ${join(bin, 'BombVault.exe')}`)
+
+  if (installer) {
+    const dir = join(here, 'installer')
+    const work = join(dir, 'build')
+    rmSync(work, { recursive: true, force: true })
+    mkdirSync(join(work, 'payload'), { recursive: true })
+    cpSync(join(bin, 'BombVault.exe'), join(work, 'payload', 'BombVault.exe'))
+    cpSync(join(root, '.github', 'assets', 'icon.svg'), join(work, 'logo.svg'))
+    const syso = join(dir, 'installer_windows_amd64.syso')
+    wails3('generate', 'syso', '-arch', 'amd64', '-icon', 'build/windows/icon.ico', '-manifest', 'installer/installer.manifest', '-info', 'build/windows/info.json', '-out', syso)
+    const out = join(build, 'installer', 'BombVault-installer.exe')
+    try {
+      run('go', ['build', '-trimpath', '-buildvcs=false', '-ldflags', `-s -w -H windowsgui -X main.version=${numbers}`, '-o', out, '.'],
+        dir, { GOOS: 'windows', GOARCH: 'amd64', CGO_ENABLED: '0' })
+    } finally {
+      rmSync(syso, { force: true })
+      rmSync(work, { recursive: true, force: true })
+    }
+    console.log(`built ${out}`)
+  }
 } else {
   const exe = join(bin, 'bombvault-desktop')
   run('go', ['build', '-tags', 'production,gtk3', '-trimpath', '-buildvcs=false', '-ldflags', ldflags, '-o', exe, '.'], here, { CGO_ENABLED: '1' })
