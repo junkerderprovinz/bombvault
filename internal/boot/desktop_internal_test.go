@@ -1,15 +1,19 @@
 package boot
 
 import (
+	"bytes"
 	"context"
+	"log"
 	"path/filepath"
 	"strings"
 	"sync/atomic"
 	"testing"
 	"time"
 
+	"github.com/junkerderprovinz/bombvault/internal/api"
 	"github.com/junkerderprovinz/bombvault/internal/conditions"
 	"github.com/junkerderprovinz/bombvault/internal/config"
+	"github.com/junkerderprovinz/bombvault/internal/secret"
 	"github.com/junkerderprovinz/bombvault/internal/store"
 )
 
@@ -115,19 +119,49 @@ func TestTheWaitingListNamesTheHeldFolderSet(t *testing.T) {
 	}
 }
 
-func TestTheOwnScheduleLeavesTheBackupsToTheHomeThatPlansThem(t *testing.T) {
-	var planned atomic.Bool
-	planned.Store(true)
-	var ran []string
-	job := OwnPlanOnly(planned.Load, func(id string) error {
-		ran = append(ran, id)
-		return nil
-	})
-	if err := job("set-1"); err != nil || len(ran) != 0 {
-		t.Fatalf("job while home plans = %v, ran %v", err, ran)
+func TestAComputerAHomePlansLeavesItsFoldersToThatHome(t *testing.T) {
+	dir := t.TempDir()
+	appKey := strings.Repeat("a", 64)
+	st, err := OpenStore(config.Config{AppKey: appKey, DataDir: dir, DBPath: filepath.Join(dir, "bombvault.sqlite")})
+	if err != nil {
+		t.Fatal(err)
 	}
-	planned.Store(false)
-	if err := job("set-1"); err != nil || len(ran) != 1 {
-		t.Errorf("job on the own plan = %v, ran %v", err, ran)
+	t.Cleanup(func() { _ = st.DB().Close() })
+	settings, err := st.GetSettings()
+	if err != nil {
+		t.Fatal(err)
+	}
+	settings.FilesEnabled, settings.FilesSchedule = true, "30 3 * * *"
+	if err := st.UpdateSettings(settings); err != nil {
+		t.Fatal(err)
+	}
+	if err := st.RecordScheduleJobRun(store.ScheduleJobDomainPass("files"), time.Now().Add(-72*time.Hour)); err != nil {
+		t.Fatal(err)
+	}
+	keyEnc, err := secret.Encrypt(appKey, []byte(strings.Repeat("d", 64)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := st.SetNodeLinkHome(store.NodeLink{HomeID: "home-1", KeyEnc: keyEnc, HomeKey: []byte{2}, RelayMode: "project"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := st.SetNodeLinkAdopted("home-1", 1); err != nil {
+		t.Fatal(err)
+	}
+	if err := st.SetNodePlanner("home-1"); err != nil {
+		t.Fatal(err)
+	}
+	svc := api.NewService(config.Config{AppKey: appKey, DataDir: dir}, st, nil, nil, nil)
+	gate, battery := batteryGate()
+	battery.Store(false)
+	s := FolderScheduler(context.Background(), svc, st, gate)
+
+	var out bytes.Buffer
+	was := log.Writer()
+	log.SetOutput(&out)
+	s.CatchUpMissed(time.Now())
+	log.SetOutput(was)
+	if !strings.Contains(out.String(), "schedule: files job skipped: a home plans this instance") {
+		t.Errorf("the computer ran its own folder round while a home plans it:\n%s", out.String())
 	}
 }

@@ -774,6 +774,9 @@ type Scheduler struct {
 	// per scheduled multi-item run instead of one per item.
 	hcRunStart  func(domain string)
 	hcRunFinish func(domain string, attempted, failed int, failures []ItemFailure)
+	// plannedByHome reports whether a home plans this instance, which then
+	// leaves its containers and folders to that home's schedule.
+	plannedByHome func() bool
 	// jobRuns records when the drill, tamper and digest jobs last ran, since
 	// they have no last-run signal of their own. Without it an everyN cadence on
 	// those jobs skips every fire; see jobLastRun.
@@ -1217,6 +1220,20 @@ func (s *Scheduler) SetHealthchecksAggregator(
 	s.hcRunFinish = finishFn
 }
 
+// SetPlannedByHome makes the containers and files rounds skip their fire,
+// pings and all, while planned reports that a home plans this instance.
+func (s *Scheduler) SetPlannedByHome(planned func() bool) {
+	s.plannedByHome = planned
+}
+
+// plannedElsewhere is the skip of a round that a home plans in its place.
+func (s *Scheduler) plannedElsewhere() string {
+	if s.plannedByHome != nil && s.plannedByHome() {
+		return "a home plans this instance and starts these backups itself"
+	}
+	return ""
+}
+
 // Start starts the underlying cron runner. Call once at app startup.
 func (s *Scheduler) Start() {
 	s.c.Start()
@@ -1301,6 +1318,7 @@ func (s *Scheduler) ReloadWithGates(settings store.Settings, g DueGates) error {
 			cadence: settings.ContainersSchedule,
 			name:    "containers",
 			off:     !settings.ContainersEnabled,
+			skip:    s.plannedElsewhere,
 			fn: func() {
 				targets, err := s.listFn()
 				if err != nil {
@@ -1402,6 +1420,7 @@ func (s *Scheduler) ReloadWithGates(settings store.Settings, g DueGates) error {
 			cadence: settings.FilesSchedule,
 			name:    "files",
 			off:     !settings.FilesEnabled,
+			skip:    s.plannedElsewhere,
 			fn: func() {
 				if s.backupFiles == nil || s.listFileSetsFn == nil {
 					log.Print("schedule: files job skipped, file-set backup not wired (SetFilesJob)")

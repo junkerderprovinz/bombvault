@@ -237,24 +237,6 @@ func run() error {
 		log.Printf("main: %s", note)
 	}
 	node := cfg.Mode == config.ModeNode
-	// A node takes part in its group only to be adopted and to reach the
-	// home that adopted it there. It keeps no deposits and serves no
-	// fortress.
-	if node {
-		svc.StartNodeGroup()
-		defer svc.StopGroup()
-	} else {
-		svc.StartGroup()
-		defer svc.StopGroup()
-		svc.OpenNodeLinks()
-		defer svc.CloseNodeLinks()
-		// An instance on its own plan can be a node as well, of a home that
-		// adopted it through the group.
-		if err := svc.OpenNodeHome(); err != nil {
-			log.Printf("node: %v", err)
-		}
-		defer svc.CloseHomeLink()
-	}
 	// Detect (or honor cfg.PlatformOverride, i.e. the PLATFORM env var) which
 	// host BombVault is running on, and map it to a concrete Platform adapter
 	// (internal/platform): the appdata-fallback convention, cross-instance
@@ -320,7 +302,7 @@ func run() error {
 	svc.SweepAppdataImportLeftovers()
 	svc.SweepFlashZipScratch()
 	if node {
-		svc.ServeNodeAPI(nodeRouter(cfg, st, dc, svc, scheduler, prog))
+		defer joinGroup(true, svc, nodeRouter(cfg, st, dc, svc, scheduler, prog))()
 		return serveNode(cfg, core)
 	}
 
@@ -350,7 +332,7 @@ func run() error {
 		return fmt.Errorf("open the sign-in: %w", err)
 	}
 	handler.SetProgress(prog)
-	svc.ServeNodeAPI(handler.Router())
+	defer joinGroup(false, svc, handler.Router())()
 	// The first visit to the overview shows the host check and the repository
 	// sizes without waiting for a click or the next backup.
 	go handler.WarmSpike()
@@ -407,6 +389,42 @@ func openDocker() (dockercli.Docker, func(), error) {
 		return nil, nil, err
 	}
 	return dc, func() { _ = dc.Close() }, nil
+}
+
+// groupMember is how a BombVault takes part in its group and answers the
+// home that plans it.
+type groupMember interface {
+	StartNodeGroup()
+	StartGroup()
+	StopGroup()
+	OpenNodeLinks()
+	CloseNodeLinks()
+	OpenNodeHome() error
+	CloseHomeLink()
+	ServeNodeAPI(http.Handler)
+}
+
+// joinGroup has svc run the requests of the home that plans it through
+// routes and take part in its group, and returns what leaves the group. A
+// node takes part only to be adopted and to reach its home, and keeps no
+// deposits. Any other instance keeps its own nodes and can be the node of a
+// home that adopted it through the group.
+func joinGroup(node bool, svc groupMember, routes http.Handler) func() {
+	svc.ServeNodeAPI(routes)
+	if node {
+		svc.StartNodeGroup()
+		return svc.StopGroup
+	}
+	svc.StartGroup()
+	svc.OpenNodeLinks()
+	if err := svc.OpenNodeHome(); err != nil {
+		log.Printf("node: %v", err)
+	}
+	return func() {
+		svc.CloseHomeLink()
+		svc.CloseNodeLinks()
+		svc.StopGroup()
+	}
 }
 
 // serveNode runs a node until a signal stops it. It keeps the anomaly engine
@@ -472,14 +490,14 @@ func newScheduler(mode config.Mode, svc *api.Service, st *store.Repo) *schedule.
 	// notification channel still fires per item.
 	rounds := api.NewScheduledRounds()
 	scheduler := schedule.New(
-		boot.OwnPlanOnly(svc.PlannedByHome, func(name string) error {
+		func(name string) error {
 			ctx := api.WithScheduledBackup(api.WithBulkReplicateSuppressed(notify.WithMessagesSuppressed(notify.WithHealthchecksSuppressed(rounds.Context("containers")))))
 			_, bErr := svc.Backup(ctx, name)
 			if errors.Is(bErr, backup.ErrContainerNotInstalled) {
 				return nil // container no longer on the host: a skip (already recorded), not a job failure (#57)
 			}
 			return roundItemErr(bErr)
-		}),
+		},
 		st.ListTargetsScheduleOrder, // #95: never/least-recently-backed-up first so a slow run can't starve the same tail
 	)
 	scheduler.SetVMJob(
@@ -517,13 +535,15 @@ func newScheduler(mode config.Mode, svc *api.Service, st *store.Repo) *schedule.
 	// Files is a multi-item domain like containers/VMs: each scheduled file set
 	// runs with its per-item Healthchecks/summary pings suppressed so the ONE
 	// aggregate ping (SetHealthchecksAggregator above) represents the whole run.
-	// The scheduler hands over the set's stable ID, not its name. While a home
-	// plans this instance, it starts the folders and containers itself.
-	scheduler.SetFilesJob(boot.OwnPlanOnly(svc.PlannedByHome, func(id string) error {
+	// The scheduler hands over the set's stable ID, not its name.
+	scheduler.SetFilesJob(func(id string) error {
 		ctx := api.WithBulkReplicateSuppressed(notify.WithMessagesSuppressed(notify.WithHealthchecksSuppressed(rounds.Context("files"))))
 		_, bErr := svc.BackupFileSet(ctx, id)
 		return roundItemErr(bErr)
-	}), st.ListFileSets)
+	}, st.ListFileSets)
+	// While a home plans this instance, it starts the folders and containers
+	// itself, as it does on a node, and the rounds here send no ping.
+	scheduler.SetPlannedByHome(svc.PlannedByHome)
 	// ZFS datasets are scheduled like file sets: one item at a time, with the
 	// per-item pings suppressed in favour of the aggregate one.
 	scheduler.SetZFSJob(func(id string) error {
