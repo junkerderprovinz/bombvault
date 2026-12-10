@@ -25,8 +25,8 @@ echo "$version" > "$work/config/includes.binary/bombvault-rescue-version.txt"
 cd "$work"
 
 # The shim and grub Debian signs boot the stick with Secure Boot on. The
-# serial console comes last only for the boot test's sake: the screens show
-# on the first virtual console either way.
+# screen comes last, which makes it the console the PIN shows on. The boot
+# test reads the log on the serial port.
 lb config \
   --mode debian \
   --distribution trixie \
@@ -51,7 +51,7 @@ lb config \
   --iso-application "BombVault Rescue $version" \
   --iso-volume "BOMBVAULT_RESCUE" \
   --iso-publisher "BombVault" \
-  --bootappend-live "boot=live components quiet hostname=bombvault-rescue username=rescue console=tty0 console=ttyS0,115200"
+  --bootappend-live "boot=live components quiet hostname=bombvault-rescue username=rescue console=ttyS0,115200 console=tty0"
 
 lb build
 

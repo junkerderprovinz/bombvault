@@ -7,9 +7,6 @@ Conflicts=getty@tty1.service bombvault-rescue.service
 ExecStart=/usr/bin/bombvault-desktop --rescue --lan
 Restart=on-failure
 RestartSec=2
-TTYPath=/dev/tty1
-TTYReset=yes
-TTYVHangup=yes
-StandardInput=null
-StandardOutput=tty
+# The address and the PIN show on the screen, which is the console.
+StandardOutput=journal+console
 StandardError=journal
