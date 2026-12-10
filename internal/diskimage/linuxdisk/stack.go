@@ -1,0 +1,279 @@
+package linuxdisk
+
+import (
+	"fmt"
+	"slices"
+	"strings"
+)
+
+// StackVersion is the version of the stack record a backup writes.
+const StackVersion = 1
+
+// Stack is everything between the disks and the files of one disk set, as a
+// restore builds it again from the bottom: partitions, LVM volume groups,
+// LUKS containers and file systems, each with the UUIDs the system finds
+// them by, plus what boot repair has to know.
+type Stack struct {
+	Version  int             `json:"version"`
+	Devices  []Device        `json:"devices"`
+	Groups   []VolumeGroup   `json:"groups,omitempty"`
+	Crypts   []Crypt         `json:"crypts,omitempty"`
+	Crypttab []CrypttabEntry `json:"crypttab,omitempty"`
+	Fstab    []FstabEntry    `json:"fstab,omitempty"`
+	// System holds "linux.distro", "linux.id", "linux.bootloader",
+	// "linux.initramfs" and "firmware".
+	System map[string]string `json:"system,omitempty"`
+}
+
+// Device kinds.
+const (
+	KindDisk  = "disk"
+	KindPart  = "part"
+	KindLVM   = "lvm"
+	KindCrypt = "crypt"
+)
+
+// Device is one block device of the stack. Parents name the devices it lies
+// on: the disk of a partition, the physical volumes of a logical volume, the
+// backing device of an open LUKS container.
+type Device struct {
+	Name      string   `json:"name"`
+	Path      string   `json:"path"`
+	Kind      string   `json:"kind"`
+	Parents   []string `json:"parents,omitempty"`
+	Size      int64    `json:"size"`
+	Start     int64    `json:"start,omitempty"`
+	PartN     int      `json:"partn,omitempty"`
+	PartType  string   `json:"partType,omitempty"`
+	PartUUID  string   `json:"partUUID,omitempty"`
+	PartLabel string   `json:"partLabel,omitempty"`
+	FSType    string   `json:"fstype,omitempty"`
+	UUID      string   `json:"uuid,omitempty"`
+	Label     string   `json:"label,omitempty"`
+	Mounts    []Mount  `json:"mounts,omitempty"`
+
+	Serial string `json:"serial,omitempty"`
+	Model  string `json:"model,omitempty"`
+	Tran   string `json:"tran,omitempty"`
+	PTType string `json:"ptType,omitempty"`
+	PTUUID string `json:"ptUUID,omitempty"`
+	LogSec int    `json:"logSec,omitempty"`
+	PhySec int    `json:"phySec,omitempty"`
+}
+
+// Mount is one place a file system is mounted. Root is the folder of the
+// file system that appears there, such as a btrfs subvolume.
+type Mount struct {
+	Target string `json:"target"`
+	Root   string `json:"root,omitempty"`
+}
+
+// VolumeGroup is an LVM volume group with its metadata file under Files.
+type VolumeGroup struct {
+	Name       string           `json:"name"`
+	UUID       string           `json:"uuid"`
+	ExtentSize int64            `json:"extentSize"`
+	Free       int64            `json:"free"`
+	PVs        []PhysicalVolume `json:"pvs"`
+	LVs        []LogicalVolume  `json:"lvs"`
+}
+
+// PhysicalVolume is a device of a volume group. PEStart is where its first
+// extent begins on the device.
+type PhysicalVolume struct {
+	Device  string `json:"device"`
+	UUID    string `json:"uuid"`
+	PEStart int64  `json:"peStart"`
+}
+
+// LogicalVolume is a volume of a group. Device is its name among Devices,
+// empty while it is not active.
+type LogicalVolume struct {
+	Name     string    `json:"name"`
+	UUID     string    `json:"uuid"`
+	Size     int64     `json:"size"`
+	Attr     string    `json:"attr"`
+	Origin   string    `json:"origin,omitempty"`
+	Device   string    `json:"device,omitempty"`
+	Segments []Segment `json:"segments"`
+}
+
+// Segment maps a run of a logical volume onto a physical volume, in bytes:
+// the volume's bytes from LVOff on lie at PVOff of the device PV.
+type Segment struct {
+	Type  string `json:"type"`
+	PV    string `json:"pv,omitempty"`
+	LVOff int64  `json:"lvOff"`
+	PVOff int64  `json:"pvOff"`
+	Len   int64  `json:"len"`
+}
+
+// Crypt is a LUKS container. Device is its backing device among Devices,
+// Mapper the device it opens as, empty while closed.
+type Crypt struct {
+	Device     string `json:"device"`
+	Mapper     string `json:"mapper,omitempty"`
+	UUID       string `json:"uuid"`
+	Type       string `json:"type"`
+	DataOffset int64  `json:"dataOffset"`
+	SectorSize int    `json:"sectorSize,omitempty"`
+	Cipher     string `json:"cipher,omitempty"`
+	KeyBits    int    `json:"keyBits,omitempty"`
+}
+
+// CrypttabEntry is a line of /etc/crypttab.
+type CrypttabEntry struct {
+	Name    string   `json:"name"`
+	Device  string   `json:"device"`
+	Key     string   `json:"key"`
+	Options []string `json:"options,omitempty"`
+}
+
+// RandomKey tells an entry that gets a fresh key at every boot, such as
+// encrypted swap, whose content nothing has to keep.
+func (e CrypttabEntry) RandomKey() bool {
+	return e.Key == "/dev/urandom" || e.Key == "/dev/random" || e.Key == "/dev/hw_random"
+}
+
+// FstabEntry is a line of /etc/fstab.
+type FstabEntry struct {
+	Spec    string `json:"spec"`
+	Target  string `json:"target"`
+	Type    string `json:"type"`
+	Options string `json:"options"`
+}
+
+// Device returns the device called name.
+func (s *Stack) Device(name string) (Device, bool) {
+	for _, d := range s.Devices {
+		if d.Name == name {
+			return d, true
+		}
+	}
+	return Device{}, false
+}
+
+// Children lists the devices that lie on name.
+func (s *Stack) Children(name string) []Device {
+	var out []Device
+	for _, d := range s.Devices {
+		if slices.Contains(d.Parents, name) {
+			out = append(out, d)
+		}
+	}
+	return out
+}
+
+// Disks lists the whole disks of the stack.
+func (s *Stack) Disks() []Device {
+	var out []Device
+	for _, d := range s.Devices {
+		if d.Kind == KindDisk {
+			out = append(out, d)
+		}
+	}
+	return out
+}
+
+// DiskOf names the disks a device lies on, following its parents down.
+func (s *Stack) DiskOf(name string) []string {
+	var out []string
+	seen := map[string]bool{}
+	var walk func(string)
+	walk = func(n string) {
+		if seen[n] {
+			return
+		}
+		seen[n] = true
+		d, ok := s.Device(n)
+		if !ok {
+			return
+		}
+		if d.Kind == KindDisk {
+			out = append(out, n)
+			return
+		}
+		for _, p := range d.Parents {
+			walk(p)
+		}
+	}
+	walk(name)
+	slices.Sort(out)
+	return out
+}
+
+// Crypt returns the LUKS container on the device called name.
+func (s *Stack) Crypt(device string) (Crypt, bool) {
+	for _, c := range s.Crypts {
+		if c.Device == device {
+			return c, true
+		}
+	}
+	return Crypt{}, false
+}
+
+// GroupOf returns the volume group that has device as a physical volume.
+func (s *Stack) GroupOf(device string) (VolumeGroup, bool) {
+	for _, g := range s.Groups {
+		for _, pv := range g.PVs {
+			if pv.Device == device {
+				return g, true
+			}
+		}
+	}
+	return VolumeGroup{}, false
+}
+
+// Select keeps the part of the stack that lies on the named disks. A volume
+// group with physical volumes on a disk outside the set refuses, since it
+// can only come back as one unit.
+func (s *Stack) Select(disks []string) (Stack, error) {
+	keep := map[string]bool{}
+	for _, d := range s.Devices {
+		on := s.DiskOf(d.Name)
+		if len(on) == 0 {
+			continue
+		}
+		all := true
+		for _, disk := range on {
+			if !slices.Contains(disks, disk) {
+				all = false
+			}
+		}
+		some := slices.ContainsFunc(on, func(disk string) bool { return slices.Contains(disks, disk) })
+		if some && !all {
+			var missing []string
+			for _, disk := range on {
+				if !slices.Contains(disks, disk) {
+					missing = append(missing, disk)
+				}
+			}
+			return Stack{}, fmt.Errorf("%s also lies on %s, so those disks have to be in the set too", d.Name, strings.Join(missing, ", "))
+		}
+		if all {
+			keep[d.Name] = true
+		}
+	}
+	for _, disk := range disks {
+		if d, ok := s.Device(disk); !ok || d.Kind != KindDisk {
+			return Stack{}, fmt.Errorf("%s is not a disk", disk)
+		}
+	}
+	out := Stack{Version: s.Version, System: s.System, Crypttab: s.Crypttab, Fstab: s.Fstab}
+	for _, d := range s.Devices {
+		if keep[d.Name] {
+			out.Devices = append(out.Devices, d)
+		}
+	}
+	for _, g := range s.Groups {
+		if len(g.PVs) > 0 && keep[g.PVs[0].Device] {
+			out.Groups = append(out.Groups, g)
+		}
+	}
+	for _, c := range s.Crypts {
+		if keep[c.Device] {
+			out.Crypts = append(out.Crypts, c)
+		}
+	}
+	return out, nil
+}

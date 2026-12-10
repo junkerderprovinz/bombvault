@@ -1,0 +1,48 @@
+{
+  "report": [
+    {
+      "seg": [
+        {
+          "vg_name": "labvg",
+          "lv_name": "root",
+          "lv_uuid": "hoINrl-Glwe-pkPa-x7gi-UQ7y-CYJH-QQK4EJ",
+          "lv_size": "838860800",
+          "lv_attr": "-wi-ao----",
+          "lv_dm_path": "/dev/mapper/labvg-root",
+          "origin": "",
+          "segtype": "linear",
+          "seg_start": "0",
+          "seg_size": "838860800",
+          "seg_pe_ranges": "/dev/loop0p3:132-331"
+        },
+        {
+          "vg_name": "labvg",
+          "lv_name": "swap",
+          "lv_uuid": "WLX7ke-Vkfy-2h6Q-032d-gHSG-2lFC-RBHXpN",
+          "lv_size": "134217728",
+          "lv_attr": "-wi-a-----",
+          "lv_dm_path": "/dev/mapper/labvg-swap",
+          "origin": "",
+          "segtype": "linear",
+          "seg_start": "0",
+          "seg_size": "134217728",
+          "seg_pe_ranges": "/dev/loop0p3:0-31"
+        },
+        {
+          "vg_name": "labvg",
+          "lv_name": "var",
+          "lv_uuid": "tw7BDc-OsU5-9mFH-G0qL-QVHX-ueiM-mSVesv",
+          "lv_size": "419430400",
+          "lv_attr": "-wi-ao----",
+          "lv_dm_path": "/dev/mapper/labvg-var",
+          "origin": "",
+          "segtype": "linear",
+          "seg_start": "0",
+          "seg_size": "419430400",
+          "seg_pe_ranges": "/dev/loop0p3:32-131"
+        }
+      ]
+    }
+  ],
+  "log": []
+}

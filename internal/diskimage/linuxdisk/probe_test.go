@@ -1,0 +1,214 @@
+package linuxdisk
+
+import (
+	"context"
+	"errors"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+	"testing/fstest"
+)
+
+// fakeMachine answers the programs Probe runs from the files of the stack
+// a test names: LUKS in two logical volumes and a LUKS partition on a second
+// disk, the layout of an Arch install with /home on its own disk.
+func fakeMachine(t *testing.T, prefix string) (Runner, fs.FS) {
+	t.Helper()
+	read := func(name string) []byte {
+		b, err := os.ReadFile(filepath.Join("testdata", name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return b
+	}
+	run := func(_ context.Context, name string, args ...string) ([]byte, error) {
+		switch name {
+		case "lsblk":
+			return read(prefix + "-lsblk.json"), nil
+		case "pvs", "vgs", "lvs":
+			return read(prefix + "-" + name + ".json"), nil
+		case "cryptsetup":
+			if len(args) > 0 && args[0] == "luksDump" {
+				return read("luks2-dump.json"), nil
+			}
+		}
+		return nil, errors.New("unexpected " + name + " " + strings.Join(args, " "))
+	}
+	root := fstest.MapFS{
+		"etc/os-release":      {Data: []byte("PRETTY_NAME=\"Arch Linux\"\nID=arch\n")},
+		"etc/crypttab":        {Data: []byte("# <name> <device> <password> <options>\nhome UUID=8243a694-6cbb-4ff8-afb7-2dedcdbb036e none luks,discard\nswap /dev/labvg/swap /dev/urandom swap,cipher=aes-xts-plain64,size=512\n")},
+		"etc/fstab":           {Data: []byte("UUID=a022c6d3 / ext4 rw,relatime 0 1\n/dev/mapper/swap none swap defaults 0 0\n")},
+		"usr/bin/mkinitcpio":  {},
+		"boot/grub/grub.cfg":  {},
+		"sys/firmware/efi/fw": {},
+	}
+	return run, root
+}
+
+func probe577(t *testing.T) Stack {
+	t.Helper()
+	run, root := fakeMachine(t, "stack577")
+	s, err := Probe(context.Background(), run, root, ProbeOptions{Loops: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return s
+}
+
+func TestProbeFollowsLUKSInsideLogicalVolumesAndOnAPartition(t *testing.T) {
+	s := probe577(t)
+	root, ok := s.Device("labroot")
+	if !ok || root.Kind != KindCrypt || root.FSType != "ext4" || !slices.Equal(root.Parents, []string{"labvg-root"}) {
+		t.Fatalf("labroot = %+v", root)
+	}
+	if len(root.Mounts) != 1 || root.Mounts[0].Target != "/mnt/r" {
+		t.Fatalf("labroot mounts = %+v", root.Mounts)
+	}
+	lv, _ := s.Device("labvg-root")
+	if lv.Kind != KindLVM || lv.FSType != "crypto_LUKS" || !slices.Equal(lv.Parents, []string{"loop0p3"}) {
+		t.Fatalf("labvg-root = %+v", lv)
+	}
+	home, _ := s.Device("labhome")
+	if home.FSType != "btrfs" || !slices.Equal(s.DiskOf("labhome"), []string{"loop1"}) {
+		t.Fatalf("labhome = %+v on %v", home, s.DiskOf("labhome"))
+	}
+	if got := s.DiskOf("labroot"); !slices.Equal(got, []string{"loop0"}) {
+		t.Fatalf("labroot lies on %v", got)
+	}
+}
+
+func TestProbeRecordsPartitionsInBytes(t *testing.T) {
+	s := probe577(t)
+	p, _ := s.Device("loop0p3")
+	if p.Kind != KindPart || p.Start != 208896*512 || p.PartN != 3 || p.PartUUID != "6f94d4ba-2def-4ae8-bc81-477000604911" {
+		t.Fatalf("loop0p3 = %+v", p)
+	}
+	d, _ := s.Device("loop0")
+	if d.Kind != KindDisk || d.PTType != "gpt" || d.LogSec != 512 || d.Size != 2<<30 {
+		t.Fatalf("loop0 = %+v", d)
+	}
+}
+
+func TestProbeMapsLogicalVolumesOntoTheirPhysicalVolume(t *testing.T) {
+	s := probe577(t)
+	if len(s.Groups) != 1 {
+		t.Fatalf("groups = %+v", s.Groups)
+	}
+	g := s.Groups[0]
+	if g.Name != "labvg" || g.ExtentSize != 4<<20 || len(g.PVs) != 1 || g.PVs[0].Device != "loop0p3" || g.PVs[0].PEStart != 1<<20 {
+		t.Fatalf("group = %+v", g)
+	}
+	var root LogicalVolume
+	for _, lv := range g.LVs {
+		if lv.Name == "root" {
+			root = lv
+		}
+	}
+	want := Segment{Type: "linear", PV: "loop0p3", LVOff: 0, PVOff: 1<<20 + 132*(4<<20), Len: 838860800}
+	if root.Device != "labvg-root" || len(root.Segments) != 1 || root.Segments[0] != want {
+		t.Fatalf("root = %+v, want segment %+v", root, want)
+	}
+}
+
+func TestProbeReadsTheLUKSHeaders(t *testing.T) {
+	s := probe577(t)
+	c, ok := s.Crypt("labvg-root")
+	if !ok || c.Mapper != "labroot" || c.Type != "luks2" || c.DataOffset != 16<<20 || c.SectorSize != 512 || c.Cipher != "aes-xts-plain64" || c.KeyBits != 512 {
+		t.Fatalf("crypt = %+v", c)
+	}
+	if c.UUID == "" {
+		t.Fatal("crypt without UUID")
+	}
+	if len(s.Crypts) != 3 {
+		t.Fatalf("crypts = %+v", s.Crypts)
+	}
+}
+
+func TestProbeKnowsTheSystem(t *testing.T) {
+	s := probe577(t)
+	want := map[string]string{
+		"linux.distro": "Arch Linux", "linux.id": "arch", "linux.bootloader": "grub",
+		"linux.initramfs": "mkinitcpio", "firmware": "uefi",
+	}
+	for k, v := range want {
+		if s.System[k] != v {
+			t.Errorf("System[%s] = %q, want %q", k, s.System[k], v)
+		}
+	}
+	if len(s.Crypttab) != 2 || s.Crypttab[0].RandomKey() || !s.Crypttab[1].RandomKey() {
+		t.Fatalf("crypttab = %+v", s.Crypttab)
+	}
+	if len(s.Fstab) != 2 || s.Fstab[0].Target != "/" {
+		t.Fatalf("fstab = %+v", s.Fstab)
+	}
+}
+
+func TestProbeLeavesLoopDevicesOutUnlessAsked(t *testing.T) {
+	run, root := fakeMachine(t, "stack577")
+	s, err := Probe(context.Background(), run, root, ProbeOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := s.Device("loop0"); ok {
+		t.Fatal("loop0 listed")
+	}
+	if _, ok := s.Device("vda"); !ok {
+		t.Fatal("vda missing")
+	}
+	if _, ok := s.Device("sr0"); ok {
+		t.Fatal("the optical drive is listed")
+	}
+}
+
+func TestSelectKeepsTheStackOfTheChosenDisks(t *testing.T) {
+	s := probe577(t)
+	sel, err := s.Select([]string{"loop0", "loop1"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := sel.Device("vda1"); ok {
+		t.Fatal("vda1 kept")
+	}
+	if _, ok := sel.Device("labhome"); !ok {
+		t.Fatal("labhome lost")
+	}
+	if len(sel.Groups) != 1 || len(sel.Crypts) != 3 {
+		t.Fatalf("groups %d, crypts %d", len(sel.Groups), len(sel.Crypts))
+	}
+	one, err := s.Select([]string{"loop1"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(one.Groups) != 0 || len(one.Crypts) != 1 {
+		t.Fatalf("loop1 alone: groups %d, crypts %d", len(one.Groups), len(one.Crypts))
+	}
+}
+
+func TestSelectRefusesHalfAVolumeGroup(t *testing.T) {
+	s := Stack{Devices: []Device{
+		{Name: "sda", Kind: KindDisk}, {Name: "sdb", Kind: KindDisk},
+		{Name: "sda1", Kind: KindPart, Parents: []string{"sda"}},
+		{Name: "sdb1", Kind: KindPart, Parents: []string{"sdb"}},
+		{Name: "vg-data", Kind: KindLVM, Parents: []string{"sda1", "sdb1"}},
+	}}
+	if _, err := s.Select([]string{"sda"}); err == nil || !strings.Contains(err.Error(), "sdb") {
+		t.Fatalf("err = %v, want one that names sdb", err)
+	}
+	if _, err := s.Select([]string{"sda", "sdb"}); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestParseCrypttabAndFstabSkipComments(t *testing.T) {
+	ct := ParseCrypttab([]byte("# c\n\ncr UUID=1 /root/key luks,discard\nplain /dev/sdb2\n"))
+	if len(ct) != 2 || ct[0].Name != "cr" || ct[0].Key != "/root/key" || !slices.Equal(ct[0].Options, []string{"luks", "discard"}) || ct[1].Key != "" {
+		t.Fatalf("crypttab = %+v", ct)
+	}
+	ft := ParseFstab([]byte("# c\nLABEL=x /data xfs defaults 0 2\nbroken\n"))
+	if len(ft) != 1 || ft[0].Spec != "LABEL=x" || ft[0].Type != "xfs" {
+		t.Fatalf("fstab = %+v", ft)
+	}
+}
