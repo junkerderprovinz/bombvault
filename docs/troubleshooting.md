@@ -212,13 +212,15 @@ The start screen says why on the server's card:
 
 ## A node stays at "Waiting for the node" {#node-waiting}
 
-The node has not answered home yet. Open its container log on the node's server (`docker logs bombvault-node`):
+The node has not answered home yet. A node that joined with the phrase reaches home over the group: check that it runs, that it still shows on home's **Instances** page and that it can reach the relay. The connection goes out from the node, so it needs no open port.
 
-- **`node mode, waiting for home`** followed by home's id: the node runs and waits on the relay. Check that the server can reach the relay's address. The connection goes out from the node, so it needs no open port.
-- **`NODE_HOME is not set`**: the compose file lost its values. Choose **Replace** on the node's card, copy the file again and run `docker compose up -d`.
-- **`NODE_HOME does not belong to this APP_KEY`**: the two values come from different nodes. Copy both from the same card.
-- **`this node belongs to the home ... and NODE_HOME names ...`**: the node was taken on by another home. Release it there first, or add the server here as a new node with a new compose file.
-- **`MODE=... is neither full nor node`**: set `MODE: node`.
+For a node added with a compose file, open its container log on the node's server (`docker logs bombvault-node`):
+
+- **`node mode, waiting for home`** followed by home's id: the node runs and waits on the relay. Check that the server can reach the relay's address.
+- **`NODE_HOME is not set`**: the compose file lost its values. Put back the `APP_KEY` and `NODE_HOME` it ran with, which `POST /api/nodes/{id}/compose` on home returns again, see [Nodes in the API](api.md#nodes). Or install BombVault anew and let it join through **Connect again** on the node's card.
+- **`NODE_HOME does not belong to this APP_KEY`**: the two values come from different nodes. Take both from the same node.
+- **`this node belongs to the home ... and NODE_HOME names ...`**: the node was taken on by another home. Release it there first, or start the server anew with an empty `config` folder and add it here with the phrase.
+- **`MODE=... is neither full nor node`**: set `MODE: node`. An instance that joins with the phrase needs no `MODE`.
 
 ## A node cannot reach its repositories {#node-reach}
 
@@ -228,7 +230,7 @@ For a node that keeps its backups itself, a port another container holds on the 
 
 ## A node was released and does not come back {#node-released}
 
-A released node takes no home again with its old `APP_KEY`, and its `config` folder remembers the release. Add the server as a new node, and start it with the new compose file and an empty `config` folder. Its old backups stay where they were, and so does every copy home fetched.
+A node that joined with the phrase stays in the group after its release. To have home plan it again, add it with **Add** as a new node, see [Adding a node](nodes.md#add). A node added with a compose file takes no home again with its old `APP_KEY`, and its `config` folder remembers the release. Start it as a plain BombVault with an empty `config` folder, without `MODE` and `NODE_HOME`, and add it with the phrase. Its old backups stay where they were, and so does every copy home fetched.
 
 ## Another user cannot read the local repository {#repository-permissions}
 

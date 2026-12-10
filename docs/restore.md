@@ -144,7 +144,7 @@ In a [shared repository](offsite-recovery.md#shared-repository) every key opens 
 
 ## Nodes {#nodes}
 
-A [node](nodes.md)'s entries are restored from their pages under **Backups**, not from this page. **Restore** beside a backup there restores the entry on the node and replaces what is there now. A copy this instance fetched from a node that [keeps its backups itself](nodes.md#keep-on-node) is listed here under **Other sources**, as [What this server fetched](offsite-recovery.md#restore-what-was-fetched). When the node's server is gone, set the node up again with **Replace** on its card: the same `APP_KEY` and `NODE_HOME` make the new server the same node, and its backups open again. The chapter **Nodes** of the [recovery kit](offsite-recovery.md#recovery-kit) opens them with plain restic as well.
+A [node](nodes.md)'s entries are restored from their pages under **Backups**, not from this page. **Restore** beside a backup there restores the entry on the node and replaces what is there now. A copy this instance fetched from a node that [keeps its backups itself](nodes.md#keep-on-node) is listed here under **Other sources**, as [What this server fetched](offsite-recovery.md#restore-what-was-fetched). When the node's server is gone, install BombVault anew and choose **Connect again** on the node's card: the new instance enters the twelve words, gets the node's key back over the group, and its backups open again. A node added with a compose file comes back with the same `APP_KEY` and `NODE_HOME`. The chapter **Nodes** of the [recovery kit](offsite-recovery.md#recovery-kit) opens them with plain restic as well.
 
 ## After a restore {#after}
 

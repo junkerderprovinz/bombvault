@@ -190,14 +190,15 @@ From now on the containers are backed up every night. Good next steps, in this o
 
 ## Back up a VPS as a node {#node}
 
-A VPS or another small server needs no BombVault with a web interface of its own. Add it as a node of this one, and this instance runs its backups:
+A VPS or another small server can join this instance as a node, and this instance then plans its backups:
 
 1. Set a login password under **Settings, Security**, if you have not yet.
-2. Open **Instances**, choose **Add node** and type a name such as `vps-helsinki`.
-3. Pick where its backups go, such as this instance's receiving server, and when it backs up.
-4. Copy the compose file the window shows to the server, point its Host Data volume and `HOST_SOURCE_ROOT` at the data to back up, and run `docker compose up -d`.
+2. Install BombVault on the server as under [Generic Docker host](#generic-docker-host).
+3. Here, open **Instances**, choose **Add**, pick **Server with BombVault** and choose **Next**. **Show phrase** shows the twelve words after you sign in again.
+4. On the server, open **Settings, Pairing**, choose **Enter phrase** and enter the twelve words. The window here says the server has joined. Choose **Next**.
+5. Pick where its backups go, such as this instance's receiving server, and when it backs up, then choose **Done**.
 
-Once the node answers, its card says **Connected** and its containers show up under **Backups**. [Nodes](nodes.md) walks through it with an example.
+Once the node answers, its card says **Connected** and its containers show up under **Backups**. A Windows or Linux computer joins the same way with the [desktop app](desktop.md#join). [Nodes](nodes.md) walks through it with an example.
 
 ## Finding your way {#navigation}
 
