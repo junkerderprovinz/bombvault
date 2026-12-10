@@ -71,15 +71,19 @@ BombVault liefert eine Beschreibung dieser Routen unter `/api/v1/openapi.json` (
 
 ## Knoten {#nodes}
 
-Die Routen, mit denen du [Knoten](nodes.md) verwaltest, gehören zur Weboberfläche, nicht zur Token-API oben. Mit gesetztem Login-Passwort brauchen sie eine Browsersitzung aus einer Anmeldung an dieser Instanz. Ein API-Token oder ein MCP-Schlüssel öffnet keine davon, gekoppelte Handys erreichen sie nicht, und `/api/v1/openapi.json` beschreibt sie nicht. Einen Knoten hinzufügen, seine Compose-Datei erneut zeigen und die eigenen Routen eines Knotens erreichen wird abgelehnt, bis ein Login-Passwort gesetzt ist. Ein Skript, das etwas ändert, schickt `Content-Type: application/json`, wie überall in der Weboberfläche.
+Die Routen, mit denen du [Knoten](nodes.md) verwaltest, gehören zur Weboberfläche, nicht zur Token-API oben. Mit gesetztem Login-Passwort brauchen sie eine Browsersitzung aus einer Anmeldung an dieser Instanz. Ein API-Token oder ein MCP-Schlüssel öffnet keine davon, gekoppelte Handys erreichen sie nicht, und `/api/v1/openapi.json` beschreibt sie nicht. Eine Instanz wird zum Knoten, nachdem sie der Gruppe mit den zwölf Wörtern beigetreten ist, siehe [Einen Knoten hinzufügen](nodes.md#add). Ein Skript, das etwas ändert, schickt `Content-Type: application/json`, wie überall in der Weboberfläche.
 
 | Route | Was sie tut |
 |---|---|
-| `GET /api/nodes` | Jeder Knoten mit der Angabe, ob er online ist, seiner Version, dem Ziel seiner Sicherungen, dem Plan jedes Bereichs, seiner letzten Sicherung, seinen Fehlern und seinen offenen Anomalien |
-| `POST /api/nodes` | Fügt einen Knoten hinzu, etwa `{"name":"vps-helsinki"}`, und gibt ihn mit `compose` zurück: `MODE`, `APP_KEY`, `NODE_HOME` und `NODE_NAME` |
-| `POST /api/nodes/{id}/compose` | Gibt dieselben `compose`-Werte noch einmal zurück, für **Ersetzen** |
+| `GET /api/nodes` | Jeder Knoten mit der Angabe, ob er online ist, seiner Version, dem Ziel seiner Sicherungen, dem Plan jedes Bereichs, seiner letzten Sicherung, seinen Fehlern und seinen offenen Anomalien. `kind` ist `server` oder `computer`, `paired` ist `phrase` oder `compose`, und `planned` sagt, ob die Heiminstanz ihn plant |
+| `GET /api/nodes/candidates` | Die erreichbaren Instanzen der Gruppe und ob die Heiminstanz jede davon aufnehmen kann: `state` ist `open`, `taken` von einer anderen Heiminstanz, `yours` schon, oder `standalone` bei einer Instanz mit eigenen Knoten |
+| `POST /api/nodes` | Nimmt eine Instanz der Gruppe als Knoten auf, etwa `{"memberId":"<member id>"}`. `name` ist optional, ohne ihn gilt ihr Name in der Gruppe. Eine Instanz, die für sich läuft, behält ihren Plan, mit `planned` auf false |
+| `PUT /api/nodes/{id}/planned` | `{"planned":true}` lässt die Heiminstanz den Knoten planen, `false` gibt ihn an seinen eigenen Plan zurück. Der Knoten erfährt es zuerst |
+| `POST /api/nodes/{id}/replace` | Lässt eine andere Instanz der Gruppe den Platz eines verlorenen Knotens einnehmen, etwa `{"memberId":"<member id>"}`, und gibt ihr den Schlüssel des Knotens. Wird abgelehnt, solange der Knoten online ist |
+| `POST /api/nodes/{id}/compose` | Gibt `MODE`, `APP_KEY`, `NODE_HOME` und `NODE_NAME` eines Knotens zurück, der mit einer Compose-Datei hinzugefügt wurde. Ein Knoten, der mit der Phrase beigetreten ist, hat keine und antwortet mit `409` und dem Code `node-paired-by-phrase` |
 | `POST /api/nodes/{id}/placement` | Schickt die Sicherungen des Knotens an ein Ziel und sagt pro Bereich, ob der Knoten sein Repository erreicht hat, bei einem Speicherort mit einer `warning` |
 | `PUT /api/nodes/{id}/schedule` | Setzt die Pläne, etwa `{"containers":"daily 03:00","files":"off"}`. Ein Bereich, der fehlt, behält seinen Plan |
+| `PUT /api/nodes/{id}/copy-onward` | Schaltet **Mit den Sicherungen dieser Instanz off-site kopieren**, etwa `{"on":true}` |
 | `DELETE /api/nodes/{id}` | Gibt den Knoten frei. `told` sagt, ob er es gleich erfahren hat oder erst, wenn er zurück ist |
 | `GET /api/nodes/routes` | Die Liste der eigenen Routen des Knotens, an die die Heiminstanz Anfragen weitergibt |
 | `GET`, `POST`, `PATCH /api/nodes/{id}/api/{path}` | Gibt die Anfrage an die Route `/api/{path}` des Knotens weiter, wenn diese Route auf der Liste steht, und liefert die JSON-Antwort des Knotens zurück |
@@ -94,6 +98,8 @@ Die drei Ziele:
 ```
 
 Eine Anfrage an `/api/nodes/{id}/api/...` trägt höchstens 32 KiB. Eine Route, die nicht auf der Liste steht, antwortet mit `403`, ein Knoten, der noch nicht geantwortet hat oder gerade freigegeben wird, mit `409` und dem Code `node-not-adopted`, und ein Knoten, der nicht da ist, mit `502` und dem Code `node-away`. Zum Beispiel liefert `GET /api/nodes/{id}/api/runs?limit=20` die letzten 20 Läufe des Knotens, und `POST /api/nodes/{id}/api/containers/nextcloud/backup` sichert seinen Container `nextcloud`.
+
+Auf dem Knoten nennt `GET /api/group` in `plannedBy` die Heiminstanz, die ihn plant, und lässt das Feld weg, solange der Knoten sich selbst plant. Wer einen Knoten plant, schaltest du nur auf der Heiminstanz um.
 
 ## Home Assistant {#home-assistant}
 

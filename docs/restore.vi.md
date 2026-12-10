@@ -144,7 +144,7 @@ Trong một [kho chung](offsite-recovery.md#shared-repository), mọi khóa đ�
 
 ## Node {#nodes}
 
-Các mục của một [node](nodes.md) được khôi phục từ trang của chúng trong **Bản sao lưu**, không phải từ trang này. **Khôi phục** bên cạnh một bản sao lưu ở đó sẽ khôi phục mục trên node và thay thế những gì đang có ở đó. Một bản sao mà phiên bản này lấy về từ một node [tự giữ bản sao lưu của nó](nodes.md#keep-on-node) được liệt kê ở đây dưới **Nguồn khác**, như [Những gì máy chủ này đã kéo về](offsite-recovery.md#restore-what-was-fetched). Khi máy chủ của node không còn, hãy dựng lại node bằng **Thay thế** trên thẻ của nó: cùng `APP_KEY` và `NODE_HOME` sẽ khiến máy chủ mới là node cũ, và các bản sao lưu của nó lại mở được. Chương **Node** của [bộ khôi phục](offsite-recovery.md#recovery-kit) cũng mở được chúng bằng restic thuần.
+Các mục của một [node](nodes.md) được khôi phục từ trang của chúng trong **Bản sao lưu**, không phải từ trang này. **Khôi phục** bên cạnh một bản sao lưu ở đó sẽ khôi phục mục trên node và thay thế những gì đang có ở đó. Một bản sao mà phiên bản này lấy về từ một node [tự giữ bản sao lưu của nó](nodes.md#keep-on-node) được liệt kê ở đây dưới **Nguồn khác**, như [Những gì máy chủ này đã kéo về](offsite-recovery.md#restore-what-was-fetched). Khi máy chủ của node không còn, hãy cài lại BombVault và chọn **Kết nối lại** trên thẻ của node: phiên bản mới nhập mười hai từ, lấy lại khóa của node qua nhóm, và các bản sao lưu của nó lại mở được. Một node thêm bằng tệp compose quay lại với cùng `APP_KEY` và `NODE_HOME`. Chương **Node** của [bộ khôi phục](offsite-recovery.md#recovery-kit) cũng mở được chúng bằng restic thuần.
 
 ## Sau khi khôi phục {#after}
 

@@ -63,7 +63,7 @@ Um telemóvel emparelhado antes da 10.0.0 começa a assinar as suas chamadas na 
 
 ## Nós {#nodes}
 
-Os [nós](nodes.md) geres-os na interface web. A sessão de um telemóvel emparelhado não chega até eles, por isso a aplicação não mostra cartões de nós na página Instâncias, nem o cartão **Nós** na visão geral, nem secções de nós em **Backups**, e **Adicionar nó** responde que precisa de um início de sessão no próprio servidor. Abre o servidor num navegador e inicia sessão com a palavra-passe para adicionar um nó, mudar para onde vão os seus backups ou restaurar uma das suas entradas.
+Os [nós](nodes.md) geres-os na interface web. A sessão de um telemóvel emparelhado não chega até eles, por isso a aplicação não mostra cartões de nós na página Instâncias, nem o cartão **Nós** na visão geral, nem secções de nós em **Backups**, e **Mostrar frase** na janela **Adicionar** responde que precisa de um início de sessão no próprio servidor. Abre o servidor num navegador e inicia sessão com a palavra-passe para adicionar um nó, mudar para onde vão os seus backups ou restaurar uma das suas entradas.
 
 ## Definições {#settings}
 

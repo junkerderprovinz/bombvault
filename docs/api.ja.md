@@ -71,15 +71,19 @@ BombVault は、これらのルートの記述を `/api/v1/openapi.json`（OpenA
 
 ## ノード {#nodes}
 
-[ノード](nodes.md)を管理するルートは、上のトークン API ではなく Web 画面に属します。ログインパスワードが設定されている場合、このインスタンスでのサインインによるブラウザーのセッションが必要です。API トークンや MCP キーではどれも開けず、ペアリングしたスマートフォンも届かず、`/api/v1/openapi.json` にも記述されません。ノードの追加、compose ファイルの再表示、ノード自身のルートへの到達は、ログインパスワードが設定されるまで拒否されます。何かを変更するスクリプトは、Web 画面のどこでもそうであるように、`Content-Type: application/json` を送ります。
+[ノード](nodes.md)を管理するルートは、上のトークン API ではなく Web 画面に属します。ログインパスワードが設定されている場合、このインスタンスでのサインインによるブラウザーのセッションが必要です。API トークンや MCP キーではどれも開けず、ペアリングしたスマートフォンも届かず、`/api/v1/openapi.json` にも記述されません。インスタンスは、12 個の単語でグループに参加してからノードになります。[ノードを追加する](nodes.md#add)を参照してください。何かを変更するスクリプトは、Web 画面のどこでもそうであるように、`Content-Type: application/json` を送ります。
 
 | ルート | 内容 |
 |---|---|
-| `GET /api/nodes` | すべてのノードと、オンラインかどうか、バージョン、バックアップの送り先、各セクションのプラン、最後のバックアップ、エラー、未処理の異常 |
-| `POST /api/nodes` | `{"name":"vps-helsinki"}` のようにノードを追加し、`compose` 付きで返します。中身は `MODE`、`APP_KEY`、`NODE_HOME`、`NODE_NAME` です |
-| `POST /api/nodes/{id}/compose` | **置き換え**のために、同じ `compose` の値をもう一度返します |
+| `GET /api/nodes` | すべてのノードと、オンラインかどうか、バージョン、バックアップの送り先、各セクションのプラン、最後のバックアップ、エラー、未処理の異常。`kind` は `server` か `computer`、`paired` は `phrase` か `compose` で、`planned` はホームインスタンスが計画しているかを示します |
+| `GET /api/nodes/candidates` | 届く範囲にあるグループのインスタンスと、ホームインスタンスがそれぞれを引き受けられるか。`state` は、`open`、別のホームインスタンスに引き受けられた `taken`、すでに引き受けた `yours`、自分のノードを持つインスタンスの `standalone` のどれかです |
+| `POST /api/nodes` | `{"memberId":"<member id>"}` のように、グループのインスタンスをノードとして引き受けます。`name` は省略でき、省くとグループでの名前になります。単独で動いていたインスタンスは自分のプランを保ち、`planned` は false になります |
+| `PUT /api/nodes/{id}/planned` | `{"planned":true}` でホームインスタンスがノードを計画し、`false` でノード自身のプランに戻します。ノードが先にそれを受け取ります |
+| `POST /api/nodes/{id}/replace` | `{"memberId":"<member id>"}` のように、グループの別のインスタンスになくしたノードの代わりをさせ、ノードの鍵を渡します。ノードがオンラインのあいだは拒否されます |
+| `POST /api/nodes/{id}/compose` | compose ファイルで追加したノードの `MODE`、`APP_KEY`、`NODE_HOME`、`NODE_NAME` を返します。フレーズで参加したノードにはこれがなく、`409` とコード `node-paired-by-phrase` を返します |
 | `POST /api/nodes/{id}/placement` | ノードのバックアップの送り先を決め、ノードがリポジトリに届いたかをセクションごとに答えます。保存先の場合は `warning` が付きます |
 | `PUT /api/nodes/{id}/schedule` | `{"containers":"daily 03:00","files":"off"}` のようにプランを設定します。省いたセクションはプランが変わりません |
+| `PUT /api/nodes/{id}/copy-onward` | `{"on":true}` のように、**このインスタンスのバックアップと一緒にオフサイトへコピー**を切り替えます |
 | `DELETE /api/nodes/{id}` | ノードを解放します。`told` は、ノードがすぐに受け取ったか、戻ったときに受け取るかを示します |
 | `GET /api/nodes/routes` | ホームインスタンスが要求を中継する、ノード自身のルートの一覧 |
 | `GET`、`POST`、`PATCH /api/nodes/{id}/api/{path}` | そのルートが一覧にあれば、要求をノードのルート `/api/{path}` に中継し、ノードの JSON の答えを返します |
@@ -94,6 +98,8 @@ BombVault は、これらのルートの記述を `/api/v1/openapi.json`（OpenA
 ```
 
 `/api/nodes/{id}/api/...` への要求は最大 32 KiB です。一覧にないルートは `403` を、まだ応答していないノードや解放中のノードは `409` とコード `node-not-adopted` を、つながっていないノードは `502` とコード `node-away` を返します。たとえば `GET /api/nodes/{id}/api/runs?limit=20` はノードの直近 20 件の実行を返し、`POST /api/nodes/{id}/api/containers/nextcloud/backup` はノードのコンテナ `nextcloud` をバックアップします。
+
+ノードでは、`GET /api/group` が、ノードを計画しているホームインスタンスを `plannedBy` で示し、ノードが自分で計画しているあいだは省きます。ノードを誰が計画するかは、ホームインスタンスでだけ切り替えます。
 
 ## Home Assistant {#home-assistant}
 

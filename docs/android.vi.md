@@ -63,7 +63,7 @@ Chứng chỉ tự ký được tin cậy một lần theo dấu vân tay SHA-25
 
 ## Node {#nodes}
 
-[Node](nodes.md) được chăm sóc trong giao diện web. Phiên của một điện thoại đã ghép nối không tới được chúng, nên ứng dụng không hiện thẻ node trên trang Phiên bản, không có thẻ **Node** trên Tổng quan và không có phần node nào dưới **Bản sao lưu**, còn **Thêm node** trả lời rằng cần đăng nhập ngay tại máy chủ. Hãy mở máy chủ trong trình duyệt và đăng nhập bằng mật khẩu để thêm node, đổi nơi gửi bản sao lưu của nó hoặc khôi phục một mục của nó.
+[Node](nodes.md) được chăm sóc trong giao diện web. Phiên của một điện thoại đã ghép nối không tới được chúng, nên ứng dụng không hiện thẻ node trên trang Phiên bản, không có thẻ **Node** trên Tổng quan và không có phần node nào dưới **Bản sao lưu**, còn **Hiện cụm từ** trong cửa sổ **Thêm** trả lời rằng cần đăng nhập ngay tại máy chủ. Hãy mở máy chủ trong trình duyệt và đăng nhập bằng mật khẩu để thêm node, đổi nơi gửi bản sao lưu của nó hoặc khôi phục một mục của nó.
 
 ## Cài đặt {#settings}
 

@@ -71,15 +71,19 @@ BombVault pubblica una descrizione di queste route in `/api/v1/openapi.json` (Op
 
 ## Nodi {#nodes}
 
-I percorsi che gestiscono i [nodi](nodes.md) fanno parte dell'interfaccia web, non dell'API a token descritta sopra. Con una password di accesso impostata richiedono una sessione del browser nata da un accesso su questa istanza. Un token API o una chiave MCP non ne apre nessuno, i telefoni associati non li raggiungono e `/api/v1/openapi.json` non li descrive. Aggiungere un nodo, mostrare di nuovo il suo file compose e raggiungere i percorsi di un nodo vengono rifiutati finché non è impostata una password di accesso. Uno script che cambia qualcosa invia `Content-Type: application/json`, come ovunque nell'interfaccia web.
+I percorsi che gestiscono i [nodi](nodes.md) fanno parte dell'interfaccia web, non dell'API a token descritta sopra. Con una password di accesso impostata richiedono una sessione del browser nata da un accesso su questa istanza. Un token API o una chiave MCP non ne apre nessuno, i telefoni associati non li raggiungono e `/api/v1/openapi.json` non li descrive. Un'istanza diventa un nodo dopo essere entrata nel gruppo con le dodici parole, vedi [Aggiungere un nodo](nodes.md#add). Uno script che cambia qualcosa invia `Content-Type: application/json`, come ovunque nell'interfaccia web.
 
 | Route | Cosa fa |
 |---|---|
-| `GET /api/nodes` | Ogni nodo con l'indicazione se è online, la sua versione, dove vanno i suoi backup, il piano di ogni sezione, l'ultimo backup, gli errori e le anomalie aperte |
-| `POST /api/nodes` | Aggiunge un nodo, per esempio `{"name":"vps-helsinki"}`, e lo restituisce con `compose`: `MODE`, `APP_KEY`, `NODE_HOME` e `NODE_NAME` |
-| `POST /api/nodes/{id}/compose` | Restituisce di nuovo gli stessi valori di `compose`, per **Sostituisci** |
+| `GET /api/nodes` | Ogni nodo con l'indicazione se è online, la sua versione, dove vanno i suoi backup, il piano di ogni sezione, l'ultimo backup, gli errori e le anomalie aperte. `kind` è `server` o `computer`, `paired` è `phrase` o `compose`, e `planned` dice se l'istanza madre lo pianifica |
+| `GET /api/nodes/candidates` | Le istanze del gruppo raggiungibili e se l'istanza madre può prenderle in carico: `state` è `open`, `taken` da un'altra istanza madre, `yours` già, oppure `standalone` per un'istanza con nodi propri |
+| `POST /api/nodes` | Prende in carico un'istanza del gruppo come nodo, per esempio `{"memberId":"<member id>"}`. `name` è facoltativo e di norma è il suo nome nel gruppo. Un'istanza che gira da sola mantiene il suo piano, con `planned` a false |
+| `PUT /api/nodes/{id}/planned` | `{"planned":true}` fa pianificare il nodo dall'istanza madre, `false` lo restituisce al suo piano. Il nodo lo sa per primo |
+| `POST /api/nodes/{id}/replace` | Fa prendere a un'altra istanza del gruppo il posto di un nodo perso, per esempio `{"memberId":"<member id>"}`, e le consegna la chiave del nodo. Rifiutato finché il nodo è online |
+| `POST /api/nodes/{id}/compose` | Restituisce `MODE`, `APP_KEY`, `NODE_HOME` e `NODE_NAME` di un nodo aggiunto con un file compose. Un nodo entrato con la frase non li ha e risponde `409` con il codice `node-paired-by-phrase` |
 | `POST /api/nodes/{id}/placement` | Manda i backup del nodo in una destinazione e risponde per sezione se il nodo ha raggiunto il suo repository, con un `warning` nel caso di una destinazione |
 | `PUT /api/nodes/{id}/schedule` | Imposta i piani, per esempio `{"containers":"daily 03:00","files":"off"}`. Una sezione omessa mantiene il suo piano |
+| `PUT /api/nodes/{id}/copy-onward` | Attiva o disattiva **Copia off-site con i backup di questa istanza**, per esempio `{"on":true}` |
 | `DELETE /api/nodes/{id}` | Rilascia il nodo. `told` dice se il nodo lo ha saputo subito o lo saprà al suo ritorno |
 | `GET /api/nodes/routes` | L'elenco dei percorsi del nodo a cui l'istanza madre inoltra le richieste |
 | `GET`, `POST`, `PATCH /api/nodes/{id}/api/{path}` | Inoltra la richiesta al percorso `/api/{path}` del nodo quando quel percorso è nell'elenco, e restituisce la risposta JSON del nodo |
@@ -94,6 +98,8 @@ Le tre destinazioni:
 ```
 
 Una richiesta a `/api/nodes/{id}/api/...` porta al massimo 32 KiB. Un percorso che non è nell'elenco risponde `403`, un nodo che non ha ancora risposto o che è in fase di rilascio `409` con il codice `node-not-adopted`, e un nodo assente `502` con il codice `node-away`. Per esempio, `GET /api/nodes/{id}/api/runs?limit=20` restituisce le ultime 20 esecuzioni del nodo, e `POST /api/nodes/{id}/api/containers/nextcloud/backup` fa il backup del suo container `nextcloud`.
+
+Sul nodo, `GET /api/group` indica in `plannedBy` l'istanza madre che lo pianifica, e lo omette finché il nodo si pianifica da sé. Chi pianifica un nodo si decide solo sull'istanza madre.
 
 ## Home Assistant {#home-assistant}
 

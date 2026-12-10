@@ -144,7 +144,7 @@ Num [repositório partilhado](offsite-recovery.md#shared-repository) cada chave 
 
 ## Nós {#nodes}
 
-As entradas de um [nó](nodes.md) restauram-se a partir das suas páginas em **Backups**, não a partir desta página. **Restaurar** ao lado de um backup lá restaura a entrada no nó e substitui o que lá está agora. Uma cópia que esta instância recolheu de um nó que [guarda ele próprio os seus backups](nodes.md#keep-on-node) aparece aqui em **Outras origens**, como [O que este servidor recolheu](offsite-recovery.md#restore-what-was-fetched). Quando o servidor do nó desaparece, volta a montar o nó com **Substituir** no seu cartão: a mesma `APP_KEY` e o mesmo `NODE_HOME` fazem do servidor novo o mesmo nó, e os seus backups abrem outra vez. O capítulo **Nodes** do [kit de recuperação](offsite-recovery.md#recovery-kit) também os abre só com o restic.
+As entradas de um [nó](nodes.md) restauram-se a partir das suas páginas em **Backups**, não a partir desta página. **Restaurar** ao lado de um backup lá restaura a entrada no nó e substitui o que lá está agora. Uma cópia que esta instância recolheu de um nó que [guarda ele próprio os seus backups](nodes.md#keep-on-node) aparece aqui em **Outras origens**, como [O que este servidor recolheu](offsite-recovery.md#restore-what-was-fetched). Quando o servidor do nó desaparece, instala o BombVault de novo e escolhe **Voltar a ligar** no cartão do nó: a nova instância introduz as doze palavras, recebe outra vez a chave do nó através do grupo, e os seus backups abrem outra vez. Um nó adicionado com um ficheiro compose volta com a mesma `APP_KEY` e o mesmo `NODE_HOME`. O capítulo **Nodes** do [kit de recuperação](offsite-recovery.md#recovery-kit) também os abre só com o restic.
 
 ## Depois de uma restauração {#after}
 

@@ -190,14 +190,15 @@ Dès maintenant, les conteneurs sont sauvegardés chaque nuit. De bonnes prochai
 
 ## Sauvegarder un VPS comme nœud {#node}
 
-Un VPS ou un autre petit serveur n'a pas besoin de son propre BombVault avec interface web. Ajoutez-le comme nœud de celui-ci, et cette instance se charge de ses sauvegardes :
+Un VPS ou un autre petit serveur peut rejoindre cette instance comme nœud, et cette instance planifie alors ses sauvegardes :
 
 1. Définissez un mot de passe de connexion sous **Paramètres, Sécurité**, si ce n'est pas déjà fait.
-2. Ouvrez **Instances**, choisissez **Ajouter un nœud** et saisissez un nom comme `vps-helsinki`.
-3. Choisissez où vont ses sauvegardes, par exemple le serveur récepteur de cette instance, et quand il sauvegarde.
-4. Copiez sur le serveur le fichier compose que montre la fenêtre, faites pointer son volume Host Data et `HOST_SOURCE_ROOT` vers les données à sauvegarder, et lancez `docker compose up -d`.
+2. Installez BombVault sur le serveur comme sous [Hôte Docker générique](#generic-docker-host).
+3. Ici, ouvrez **Instances**, choisissez **Ajouter**, sélectionnez **Serveur avec BombVault** et choisissez **Suivant**. **Afficher la phrase** montre les douze mots après une nouvelle connexion.
+4. Sur le serveur, ouvrez **Paramètres, Appairage**, choisissez **Saisir une phrase** et entrez les douze mots. La fenêtre, ici, indique que le serveur a rejoint. Choisissez **Suivant**.
+5. Choisissez où vont ses sauvegardes, par exemple le serveur récepteur de cette instance, et quand il sauvegarde, puis choisissez **Terminé**.
 
-Dès que le nœud répond, sa carte affiche **Connectée** et ses conteneurs apparaissent sous **Sauvegardes**. [Nœuds](nodes.md) détaille tout cela avec un exemple.
+Dès que le nœud répond, sa carte affiche **Connectée** et ses conteneurs apparaissent sous **Sauvegardes**. Un ordinateur Windows ou Linux rejoint de la même façon avec l'[application de bureau](desktop.md#join). [Nœuds](nodes.md) détaille tout cela avec un exemple.
 
 ## S'y retrouver {#navigation}
 

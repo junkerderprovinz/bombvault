@@ -212,13 +212,15 @@ Ecranul de start spune de ce, pe cardul serverului:
 
 ## Un nod rămâne la "Se așteaptă nodul" {#node-waiting}
 
-Nodul nu i-a răspuns încă instanței-mamă. Deschide jurnalul containerului lui pe serverul nodului (`docker logs bombvault-node`):
+Nodul nu i-a răspuns încă instanței-mamă. Un nod alăturat cu fraza ajunge la instanța-mamă prin grup: verifică dacă rulează, dacă apare în continuare pe pagina **Instanțe** a instanței-mamă și dacă ajunge la relay. Conexiunea pleacă de la nod, deci nu are nevoie de niciun port deschis.
 
-- **`node mode, waiting for home`** urmat de id-ul instanței-mamă: nodul rulează și așteaptă pe relay. Verifică dacă serverul ajunge la adresa relay-ului. Conexiunea pleacă de la nod, deci nu are nevoie de niciun port deschis.
-- **`NODE_HOME is not set`**: fișierul compose și-a pierdut valorile. Alege **Înlocuiește** pe cardul nodului, copiază din nou fișierul și rulează `docker compose up -d`.
-- **`NODE_HOME does not belong to this APP_KEY`**: cele două valori vin de la noduri diferite. Copiază-le pe amândouă de pe același card.
-- **`this node belongs to the home ... and NODE_HOME names ...`**: nodul a fost preluat de altă instanță-mamă. Eliberează-l mai întâi acolo sau adaugă serverul aici ca nod nou, cu un fișier compose nou.
-- **`MODE=... is neither full nor node`**: setează `MODE: node`.
+Pentru un nod adăugat cu un fișier compose, deschide jurnalul containerului lui pe serverul nodului (`docker logs bombvault-node`):
+
+- **`node mode, waiting for home`** urmat de id-ul instanței-mamă: nodul rulează și așteaptă pe relay. Verifică dacă serverul ajunge la adresa relay-ului.
+- **`NODE_HOME is not set`**: fișierul compose și-a pierdut valorile. Pune la loc `APP_KEY` și `NODE_HOME` cu care rula, pe care `POST /api/nodes/{id}/compose` le returnează din nou pe instanța-mamă, vezi [Noduri în API](api.md#nodes). Sau instalează din nou BombVault și lasă-l să se alăture prin **Conectează din nou** pe cardul nodului.
+- **`NODE_HOME does not belong to this APP_KEY`**: cele două valori vin de la noduri diferite. Ia-le pe amândouă de la același nod.
+- **`this node belongs to the home ... and NODE_HOME names ...`**: nodul a fost preluat de altă instanță-mamă. Eliberează-l mai întâi acolo sau pornește serverul de la zero cu un folder `config` gol și adaugă-l aici cu fraza.
+- **`MODE=... is neither full nor node`**: setează `MODE: node`. O instanță care se alătură cu fraza nu are nevoie de `MODE`.
 
 ## Un nod nu ajunge la depozitele lui {#node-reach}
 
@@ -228,7 +230,7 @@ Pentru un nod care își păstrează singur copiile, un port ținut pe nod de al
 
 ## Un nod eliberat nu mai revine {#node-released}
 
-Un nod eliberat nu mai acceptă nicio instanță-mamă cu vechiul lui `APP_KEY`, iar folderul lui `config` ține minte eliberarea. Adaugă serverul ca nod nou și pornește-l cu noul fișier compose și un folder `config` gol. Copiile lui vechi rămân unde erau, la fel ca fiecare copie preluată de instanța-mamă.
+Un nod alăturat cu fraza rămâne în grup după eliberare. Ca instanța-mamă să-l planifice din nou, adaugă-l cu **Adaugă** ca nod nou, vezi [Adăugarea unui nod](nodes.md#add). Un nod adăugat cu un fișier compose nu mai acceptă nicio instanță-mamă cu vechiul lui `APP_KEY`, iar folderul lui `config` ține minte eliberarea. Pornește-l ca pe un BombVault obișnuit, cu un folder `config` gol, fără `MODE` și `NODE_HOME`, și adaugă-l cu fraza. Copiile lui vechi rămân unde erau, la fel ca fiecare copie preluată de instanța-mamă.
 
 ## Alt utilizator nu poate citi depozitul local {#repository-permissions}
 

@@ -144,7 +144,7 @@ We [wspólnym repozytorium](offsite-recovery.md#shared-repository) każdy klucz 
 
 ## Węzły {#nodes}
 
-Elementy [węzła](nodes.md) przywraca się z ich stron w **Kopie zapasowe**, a nie z tej strony. **Przywróć** przy kopii przywraca tam element na węźle i zastępuje to, co jest tam teraz. Kopia, którą ta instancja pobrała z węzła, który [sam trzyma swoje kopie](nodes.md#keep-on-node), jest wymieniona tutaj w **Inne źródła**, jako [Co ten serwer pobrał](offsite-recovery.md#restore-what-was-fetched). Gdy serwera węzła już nie ma, postaw węzeł na nowo przez **Zastąp** na jego karcie: ten sam `APP_KEY` i `NODE_HOME` sprawiają, że nowy serwer jest tym samym węzłem, a jego kopie znów się otwierają. Rozdział **Węzły** w [zestawie odzyskiwania](offsite-recovery.md#recovery-kit) otwiera je także zwykłym resticiem.
+Elementy [węzła](nodes.md) przywraca się z ich stron w **Kopie zapasowe**, a nie z tej strony. **Przywróć** przy kopii przywraca tam element na węźle i zastępuje to, co jest tam teraz. Kopia, którą ta instancja pobrała z węzła, który [sam trzyma swoje kopie](nodes.md#keep-on-node), jest wymieniona tutaj w **Inne źródła**, jako [Co ten serwer pobrał](offsite-recovery.md#restore-what-was-fetched). Gdy serwera węzła już nie ma, zainstaluj BombVault od nowa i wybierz **Połącz ponownie** na karcie węzła: nowa instancja wpisuje dwanaście słów, odzyskuje klucz węzła przez grupę, a jego kopie znów się otwierają. Węzeł dodany plikiem compose wraca z tym samym `APP_KEY` i `NODE_HOME`. Rozdział **Węzły** w [zestawie odzyskiwania](offsite-recovery.md#recovery-kit) otwiera je także zwykłym resticiem.
 
 ## Po przywróceniu {#after}
 

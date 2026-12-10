@@ -190,14 +190,15 @@ Od teď se kontejnery zálohují každou noc. Dobré další kroky, v tomto poř
 
 ## Záloha VPS jako uzlu {#node}
 
-VPS ani jiný malý server nepotřebuje vlastní BombVault s webovým rozhraním. Přidej ho jako uzel této instance a ona se postará o jeho zálohy:
+VPS nebo jiný malý server se může k této instanci připojit jako uzel a tato instance pak plánuje jeho zálohy:
 
 1. Nastav přihlašovací heslo v **Nastavení, Zabezpečení**, pokud ho ještě nemáš.
-2. Otevři **Instance**, zvol **Přidat uzel** a napiš název, třeba `vps-helsinki`.
-3. Vyber, kam jdou jeho zálohy, třeba na přijímací server této instance, a kdy zálohuje.
-4. Zkopíruj soubor compose, který okno ukáže, na server, nasměruj jeho svazek Host Data a `HOST_SOURCE_ROOT` na data k zálohování a spusť `docker compose up -d`.
+2. Nainstaluj na server BombVault jako v části [Obecný hostitel Dockeru](#generic-docker-host).
+3. Tady otevři **Instance**, zvol **Přidat**, vyber **Server s BombVault** a zvol **Další**. **Zobrazit frázi** ukáže dvanáct slov, až se znovu přihlásíš.
+4. Na serveru otevři **Nastavení, Párování**, zvol **Zadat frázi** a zadej dvanáct slov. Okno tady napíše, že se server připojil. Zvol **Další**.
+5. Vyber, kam jdou jeho zálohy, třeba na přijímací server této instance, a kdy zálohuje, a pak zvol **Hotovo**.
 
-Jakmile uzel odpoví, jeho karta říká **Připojeno** a jeho kontejnery se objeví pod **Zálohy**. [Uzly](nodes.md) to projdou na příkladu.
+Jakmile uzel odpoví, jeho karta říká **Připojeno** a jeho kontejnery se objeví pod **Zálohy**. Počítač s Windows nebo Linuxem se připojí stejně přes [desktopovou aplikaci](desktop.md#join). [Uzly](nodes.md) to projdou na příkladu.
 
 ## Orientace v rozhraní {#navigation}
 

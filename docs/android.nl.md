@@ -63,7 +63,7 @@ Een telefoon die voor 10.0.0 is gekoppeld, gaat zijn aanroepen ondertekenen bij 
 
 ## Nodes {#nodes}
 
-[Nodes](nodes.md) beheer je in de webinterface. De sessie van een gekoppelde telefoon reikt niet tot hen, dus de app toont geen nodekaarten op de pagina Instanties, geen kaart **Nodes** in het overzicht en geen node-onderdelen onder **Back-ups**, en **Node toevoegen** antwoordt dat er een aanmelding op de server zelf nodig is. Open de server in een browser en meld je aan met het wachtwoord om een node toe te voegen, te wijzigen waar zijn back-ups heen gaan of een van zijn items te herstellen.
+[Nodes](nodes.md) beheer je in de webinterface. De sessie van een gekoppelde telefoon reikt niet tot hen, dus de app toont geen nodekaarten op de pagina Instanties, geen kaart **Nodes** in het overzicht en geen node-onderdelen onder **Back-ups**, en **Frase tonen** in het venster **Toevoegen** antwoordt dat er een aanmelding op de server zelf nodig is. Open de server in een browser en meld je aan met het wachtwoord om een node toe te voegen, te wijzigen waar zijn back-ups heen gaan of een van zijn items te herstellen.
 
 ## Instellingen {#settings}
 

@@ -128,7 +128,7 @@ Zapneš ji na kartě **Replika** na záložce Nastavení položky. Karta vypisuj
 
 Přijímat může každý stroj se ZFS a SSH, například druhý Unraid nebo TrueNAS. BombVault tam běžet nemusí.
 
-1. Zvol **Přidat server ZFS** na stránce **Instance** nebo na kartě **Replika** položky.
+1. Na stránce **Instance** zvol **Přidat**, vyber **Server ZFS** a zvol **Další**. Nebo zvol **Přidat server ZFS** na kartě **Replika** položky.
 2. Zadej adresu, uživatele a port. Dialog ukáže veřejný klíč BombVaultu. Přidej ho do `~/.ssh/authorized_keys` uživatele na serveru. V Unraidu je to v **Users, root, SSH keys**. Podle **Display Settings** je Users v horním menu nebo v Settings. Na TrueNAS uprav uživatele v **Credentials, Users**. Toto je klíč repliky. Liší se od klíče spojení SSH pro virtuální stroje a hostitele, takže ho přidejte, i když je ten druhý už povolený.
 3. Otestuj spojení. Dialog pak vypíše pooly serveru. Vyber jeden a nastav kořen, který je ve výchozím stavu `<pool>/bombvault-replica`.
 4. Vyber nový server na kartě **Replika** položky. Server pak má na stránce Instance vlastní kartu a **Otevřít** vede na jeho stránku.

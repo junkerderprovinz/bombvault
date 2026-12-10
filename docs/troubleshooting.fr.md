@@ -212,13 +212,15 @@ L'écran d'accueil dit pourquoi sur la carte du serveur :
 
 ## Un nœud reste sur « En attente du nœud » {#node-waiting}
 
-Le nœud n'a pas encore répondu à son instance d'attache. Ouvrez le journal de son conteneur sur le serveur du nœud (`docker logs bombvault-node`) :
+Le nœud n'a pas encore répondu à son instance d'attache. Un nœud qui a rejoint avec la phrase joint l'instance d'attache par le groupe : vérifiez qu'il tourne, qu'il apparaît toujours sur la page **Instances** de l'instance d'attache et qu'il peut joindre le relais. La connexion part du nœud, il n'a donc besoin d'aucun port ouvert.
 
-- **`node mode, waiting for home`** suivi de l'identifiant de l'instance d'attache : le nœud tourne et attend sur le relais. Vérifiez que le serveur peut joindre l'adresse du relais. La connexion part du nœud, il n'a donc besoin d'aucun port ouvert.
-- **`NODE_HOME is not set`** : le fichier compose a perdu ses valeurs. Choisissez **Remplacer** sur la carte du nœud, copiez de nouveau le fichier et lancez `docker compose up -d`.
-- **`NODE_HOME does not belong to this APP_KEY`** : les deux valeurs viennent de nœuds différents. Copiez-les toutes les deux depuis la même carte.
-- **`this node belongs to the home ... and NODE_HOME names ...`** : une autre instance d'attache a pris le nœud en charge. Libérez-le d'abord là-bas, ou ajoutez ici le serveur comme nouveau nœud avec un nouveau fichier compose.
-- **`MODE=... is neither full nor node`** : réglez `MODE: node`.
+Pour un nœud ajouté avec un fichier compose, ouvrez le journal de son conteneur sur le serveur du nœud (`docker logs bombvault-node`) :
+
+- **`node mode, waiting for home`** suivi de l'identifiant de l'instance d'attache : le nœud tourne et attend sur le relais. Vérifiez que le serveur peut joindre l'adresse du relais.
+- **`NODE_HOME is not set`** : le fichier compose a perdu ses valeurs. Remettez l'`APP_KEY` et le `NODE_HOME` avec lesquels il tournait, que `POST /api/nodes/{id}/compose` renvoie de nouveau sur l'instance d'attache, voir [Les nœuds dans l'API](api.md#nodes). Ou réinstallez BombVault et laissez-le rejoindre par **Reconnecter** sur la carte du nœud.
+- **`NODE_HOME does not belong to this APP_KEY`** : les deux valeurs viennent de nœuds différents. Prenez-les toutes les deux du même nœud.
+- **`this node belongs to the home ... and NODE_HOME names ...`** : une autre instance d'attache a pris le nœud en charge. Libérez-le d'abord là-bas, ou relancez le serveur de zéro avec un dossier `config` vide et ajoutez-le ici avec la phrase.
+- **`MODE=... is neither full nor node`** : réglez `MODE: node`. Une instance qui rejoint avec la phrase n'a pas besoin de `MODE`.
 
 ## Un nœud n'atteint pas ses dépôts {#node-reach}
 
@@ -228,7 +230,7 @@ Pour un nœud qui garde ses sauvegardes lui-même, un port tenu par un autre con
 
 ## Un nœud libéré ne revient pas {#node-released}
 
-Un nœud libéré n'accepte plus d'instance d'attache avec son ancien `APP_KEY`, et son dossier `config` se souvient de la libération. Ajoutez le serveur comme nouveau nœud, et démarrez-le avec le nouveau fichier compose et un dossier `config` vide. Ses anciennes sauvegardes restent où elles étaient, tout comme chaque copie que l'instance d'attache a rapatriée.
+Un nœud qui a rejoint avec la phrase reste dans le groupe après sa libération. Pour que l'instance d'attache le planifie de nouveau, ajoutez-le avec **Ajouter** comme nouveau nœud, voir [Ajouter un nœud](nodes.md#add). Un nœud ajouté avec un fichier compose n'accepte plus d'instance d'attache avec son ancien `APP_KEY`, et son dossier `config` se souvient de la libération. Démarrez-le comme un BombVault ordinaire avec un dossier `config` vide, sans `MODE` ni `NODE_HOME`, et ajoutez-le avec la phrase. Ses anciennes sauvegardes restent où elles étaient, tout comme chaque copie que l'instance d'attache a rapatriée.
 
 ## Un autre utilisateur ne peut pas lire le dépôt local {#repository-permissions}
 

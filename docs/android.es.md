@@ -63,7 +63,7 @@ Un teléfono emparejado antes de la 10.0.0 empieza a firmar sus llamadas en su p
 
 ## Nodos {#nodes}
 
-Los [nodos](nodes.md) se gestionan en la interfaz web. La sesión de un teléfono emparejado no llega a ellos, así que la app no muestra tarjetas de nodo en la página Instancias, ni la tarjeta **Nodos** en el resumen, ni secciones de nodo en **Copias de seguridad**, y **Añadir nodo** responde que hace falta iniciar sesión en el propio servidor. Abre el servidor en un navegador e inicia sesión con la contraseña para añadir un nodo, cambiar adónde van sus copias o restaurar uno de sus elementos.
+Los [nodos](nodes.md) se gestionan en la interfaz web. La sesión de un teléfono emparejado no llega a ellos, así que la app no muestra tarjetas de nodo en la página Instancias, ni la tarjeta **Nodos** en el resumen, ni secciones de nodo en **Copias de seguridad**, y **Mostrar frase** en la ventana **Añadir** responde que hace falta iniciar sesión en el propio servidor. Abre el servidor en un navegador e inicia sesión con la contraseña para añadir un nodo, cambiar adónde van sus copias o restaurar uno de sus elementos.
 
 ## Ajustes {#settings}
 

@@ -71,15 +71,19 @@ BombVault levert een beschrijving van deze routes op `/api/v1/openapi.json` (Ope
 
 ## Nodes {#nodes}
 
-De routes waarmee je [nodes](nodes.md) beheert, horen bij de webinterface, niet bij de token-API hierboven. Met een inlogwachtwoord ingesteld vragen ze een browsersessie uit een aanmelding op deze instantie. Een API-token of een MCP-sleutel opent er geen enkele, gekoppelde telefoons bereiken ze niet, en `/api/v1/openapi.json` beschrijft ze niet. Een node toevoegen, zijn compose-bestand opnieuw tonen en de eigen routes van een node bereiken worden geweigerd tot er een inlogwachtwoord is ingesteld. Een script dat iets wijzigt, stuurt `Content-Type: application/json`, zoals overal in de webinterface.
+De routes waarmee je [nodes](nodes.md) beheert, horen bij de webinterface, niet bij de token-API hierboven. Met een inlogwachtwoord ingesteld vragen ze een browsersessie uit een aanmelding op deze instantie. Een API-token of een MCP-sleutel opent er geen enkele, gekoppelde telefoons bereiken ze niet, en `/api/v1/openapi.json` beschrijft ze niet. Een instantie wordt een node nadat ze zich met de twaalf woorden bij de groep heeft aangesloten, zie [Een node toevoegen](nodes.md#add). Een script dat iets wijzigt, stuurt `Content-Type: application/json`, zoals overal in de webinterface.
 
 | Route | Wat het doet |
 |---|---|
-| `GET /api/nodes` | Elke node, met of hij online is, zijn versie, waar zijn back-ups heen gaan, de planning van elk onderdeel, zijn laatste back-up, zijn fouten en zijn openstaande anomalieën |
-| `POST /api/nodes` | Voegt een node toe, zoals `{"name":"vps-helsinki"}`, en geeft hem terug met `compose`: `MODE`, `APP_KEY`, `NODE_HOME` en `NODE_NAME` |
-| `POST /api/nodes/{id}/compose` | Geeft dezelfde `compose`-waarden opnieuw terug, voor **Vervangen** |
+| `GET /api/nodes` | Elke node, met of hij online is, zijn versie, waar zijn back-ups heen gaan, de planning van elk onderdeel, zijn laatste back-up, zijn fouten en zijn openstaande anomalieën. `kind` is `server` of `computer`, `paired` is `phrase` of `compose`, en `planned` zegt of de thuisinstantie hem plant |
+| `GET /api/nodes/candidates` | De bereikbare instanties van de groep en of de thuisinstantie elk ervan kan aannemen: `state` is `open`, `taken` door een andere thuisinstantie, `yours` al, of `standalone` voor een instantie met eigen nodes |
+| `POST /api/nodes` | Neemt een instantie van de groep aan als node, zoals `{"memberId":"<member id>"}`. `name` is optioneel, zonder geldt haar naam in de groep. Een instantie die op zichzelf draait, houdt haar planning, met `planned` op false |
+| `PUT /api/nodes/{id}/planned` | `{"planned":true}` laat de thuisinstantie de node plannen, `false` geeft hem terug aan zijn eigen planning. De node hoort het als eerste |
+| `POST /api/nodes/{id}/replace` | Laat een andere instantie van de groep de plaats van een verloren node innemen, zoals `{"memberId":"<member id>"}`, en geeft haar de sleutel van de node. Wordt geweigerd zolang de node online is |
+| `POST /api/nodes/{id}/compose` | Geeft `MODE`, `APP_KEY`, `NODE_HOME` en `NODE_NAME` terug van een node die met een compose-bestand is toegevoegd. Een node die zich met de frase heeft aangesloten, heeft die niet en antwoordt met `409` en de code `node-paired-by-phrase` |
 | `POST /api/nodes/{id}/placement` | Stuurt de back-ups van de node naar een bestemming en zegt per onderdeel of de node zijn repository bereikte, met een `warning` bij een bestemming |
 | `PUT /api/nodes/{id}/schedule` | Stelt de planningen in, zoals `{"containers":"daily 03:00","files":"off"}`. Een onderdeel dat ontbreekt, houdt zijn planning |
+| `PUT /api/nodes/{id}/copy-onward` | Zet **Off-site kopiëren met de back-ups van deze instantie** aan of uit, zoals `{"on":true}` |
 | `DELETE /api/nodes/{id}` | Geeft de node vrij. `told` zegt of hij het nu hoorde of het hoort zodra hij terug is |
 | `GET /api/nodes/routes` | De lijst met eigen routes van de node waaraan de thuisinstantie verzoeken doorgeeft |
 | `GET`, `POST`, `PATCH /api/nodes/{id}/api/{path}` | Geeft het verzoek door aan de route `/api/{path}` van de node als die route op de lijst staat, en geeft het JSON-antwoord van de node terug |
@@ -94,6 +98,8 @@ De drie bestemmingen:
 ```
 
 Een verzoek aan `/api/nodes/{id}/api/...` draagt hoogstens 32 KiB. Een route die niet op de lijst staat, antwoordt `403`, een node die nog niet heeft geantwoord of die wordt vrijgegeven `409` met de code `node-not-adopted`, en een node die weg is `502` met de code `node-away`. Zo geeft `GET /api/nodes/{id}/api/runs?limit=20` de laatste 20 runs van de node terug, en maakt `POST /api/nodes/{id}/api/containers/nextcloud/backup` een back-up van zijn container `nextcloud`.
+
+Op de node noemt `GET /api/group` in `plannedBy` de thuisinstantie die hem plant, en laat het veld weg zolang de node zichzelf plant. Wie een node plant, zet je alleen op de thuisinstantie om.
 
 ## Home Assistant {#home-assistant}
 

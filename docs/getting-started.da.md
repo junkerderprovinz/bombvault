@@ -190,14 +190,15 @@ Fra nu af bliver containerne sikkerhedskopieret hver nat. Gode næste skridt, i 
 
 ## Sikkerhedskopiér en VPS som node {#node}
 
-En VPS eller en anden lille server har ikke brug for sin egen BombVault med brugerflade. Tilføj den som node til denne, så tager denne instans sig af dens sikkerhedskopier:
+En VPS eller en anden lille server kan slutte sig til denne instans som node, og så planlægger denne instans dens sikkerhedskopier:
 
 1. Sæt en login-adgangskode under **Indstillinger, Sikkerhed**, hvis du ikke har gjort det endnu.
-2. Åbn **Instanser**, vælg **Tilføj node**, og skriv et navn som `vps-helsinki`.
-3. Vælg, hvor dens sikkerhedskopier skal hen, for eksempel denne instans' modtageserver, og hvornår den tager sikkerhedskopi.
-4. Kopiér compose-filen, som vinduet viser, til serveren, peg dens volumen Host Data og `HOST_SOURCE_ROOT` på de data, der skal sikkerhedskopieres, og kør `docker compose up -d`.
+2. Installér BombVault på serveren som under [Generisk Docker-vært](#generic-docker-host).
+3. Åbn **Instanser** her, vælg **Tilføj**, vælg **Server med BombVault**, og vælg **Næste**. **Vis sætning** viser de tolv ord, når du har logget ind igen.
+4. Åbn **Indstillinger, Parring** på serveren, vælg **Indtast sætning**, og indtast de tolv ord. Vinduet her siger, at serveren har sluttet sig til. Vælg **Næste**.
+5. Vælg, hvor dens sikkerhedskopier skal hen, for eksempel denne instans' modtageserver, og hvornår den tager sikkerhedskopi, og vælg så **Færdig**.
 
-Når noden svarer, siger dens kort **Forbundet**, og dens containere dukker op under **Sikkerhedskopier**. [Noder](nodes.md) gennemgår det med et eksempel.
+Når noden svarer, siger dens kort **Forbundet**, og dens containere dukker op under **Sikkerhedskopier**. En Windows- eller Linux-computer slutter sig til på samme måde med [skrivebordsappen](desktop.md#join). [Noder](nodes.md) gennemgår det med et eksempel.
 
 ## Find rundt {#navigation}
 

@@ -71,15 +71,19 @@ BombVault는 이 경로들의 설명을 `/api/v1/openapi.json`(OpenAPI 3.1)에�
 
 ## 노드 {#nodes}
 
-[노드](nodes.md)를 관리하는 경로는 위의 토큰 API가 아니라 웹 인터페이스에 속합니다. 로그인 비밀번호가 설정되어 있으면 이 인스턴스에서 로그인해 얻은 브라우저 세션이 필요합니다. API 토큰이나 MCP 키로는 어느 것도 열 수 없고, 페어링한 휴대폰도 닿지 않으며, `/api/v1/openapi.json`에도 설명되지 않습니다. 노드 추가, compose 파일 다시 보기, 노드 자체 경로에 닿기는 로그인 비밀번호를 설정하기 전에는 거부됩니다. 무언가를 바꾸는 스크립트는 웹 인터페이스의 다른 곳과 마찬가지로 `Content-Type: application/json`을 보냅니다.
+[노드](nodes.md)를 관리하는 경로는 위의 토큰 API가 아니라 웹 인터페이스에 속합니다. 로그인 비밀번호가 설정되어 있으면 이 인스턴스에서 로그인해 얻은 브라우저 세션이 필요합니다. API 토큰이나 MCP 키로는 어느 것도 열 수 없고, 페어링한 휴대폰도 닿지 않으며, `/api/v1/openapi.json`에도 설명되지 않습니다. 인스턴스는 열두 단어로 그룹에 합류한 뒤에 노드가 됩니다. [노드 추가](nodes.md#add)를 참고하세요. 무언가를 바꾸는 스크립트는 웹 인터페이스의 다른 곳과 마찬가지로 `Content-Type: application/json`을 보냅니다.
 
 | 경로 | 하는 일 |
 |---|---|
-| `GET /api/nodes` | 모든 노드와 온라인 여부, 버전, 백업을 보낼 곳, 섹션별 계획, 마지막 백업, 오류, 열린 이상 징후 |
-| `POST /api/nodes` | `{"name":"vps-helsinki"}`처럼 노드를 추가하고, `MODE`, `APP_KEY`, `NODE_HOME`, `NODE_NAME`이 든 `compose`와 함께 돌려줍니다 |
-| `POST /api/nodes/{id}/compose` | **교체**를 위해 같은 `compose` 값을 다시 돌려줍니다 |
+| `GET /api/nodes` | 모든 노드와 온라인 여부, 버전, 백업을 보낼 곳, 섹션별 계획, 마지막 백업, 오류, 열린 이상 징후. `kind`는 `server` 또는 `computer`, `paired`는 `phrase` 또는 `compose`이고, `planned`는 홈 인스턴스가 노드를 계획하는지 알려 줍니다 |
+| `GET /api/nodes/candidates` | 닿을 수 있는 그룹의 인스턴스와, 홈 인스턴스가 각각을 맡을 수 있는지. `state`는 `open`, 다른 홈 인스턴스가 맡은 `taken`, 이미 맡은 `yours`, 자기 노드를 가진 인스턴스인 `standalone` 중 하나입니다 |
+| `POST /api/nodes` | `{"memberId":"<member id>"}`처럼 그룹의 인스턴스를 노드로 맡습니다. `name`은 생략할 수 있으며, 생략하면 그룹에서 쓰는 이름이 됩니다. 혼자 돌아가던 인스턴스는 자기 계획을 유지하고 `planned`는 false입니다 |
+| `PUT /api/nodes/{id}/planned` | `{"planned":true}`면 홈 인스턴스가 노드를 계획하고, `false`면 노드 자신의 계획으로 돌려줍니다. 노드가 먼저 이를 듣습니다 |
+| `POST /api/nodes/{id}/replace` | `{"memberId":"<member id>"}`처럼 그룹의 다른 인스턴스가 잃어버린 노드의 자리를 맡게 하고, 노드의 키를 건넵니다. 노드가 온라인인 동안에는 거부됩니다 |
+| `POST /api/nodes/{id}/compose` | compose 파일로 추가한 노드의 `MODE`, `APP_KEY`, `NODE_HOME`, `NODE_NAME`을 돌려줍니다. 문구로 합류한 노드에는 이 값이 없어 `409`와 코드 `node-paired-by-phrase`를 돌려줍니다 |
 | `POST /api/nodes/{id}/placement` | 노드의 백업을 보낼 곳을 정하고, 노드가 저장소에 닿았는지 섹션마다 답합니다. 대상이면 `warning`이 붙습니다 |
 | `PUT /api/nodes/{id}/schedule` | `{"containers":"daily 03:00","files":"off"}`처럼 계획을 정합니다. 빠진 섹션은 계획을 유지합니다 |
+| `PUT /api/nodes/{id}/copy-onward` | `{"on":true}`처럼 **이 인스턴스의 백업과 함께 오프사이트로 복사**를 켜고 끕니다 |
 | `DELETE /api/nodes/{id}` | 노드를 해제합니다. `told`는 노드가 지금 들었는지, 돌아오면 듣게 되는지를 알려 줍니다 |
 | `GET /api/nodes/routes` | 홈 인스턴스가 요청을 전달하는 노드 자체 경로의 목록 |
 | `GET`, `POST`, `PATCH /api/nodes/{id}/api/{path}` | 그 경로가 목록에 있으면 요청을 노드의 경로 `/api/{path}`로 전달하고, 노드의 JSON 응답을 돌려줍니다 |
@@ -94,6 +98,8 @@ BombVault는 이 경로들의 설명을 `/api/v1/openapi.json`(OpenAPI 3.1)에�
 ```
 
 `/api/nodes/{id}/api/...`로 가는 요청은 최대 32 KiB입니다. 목록에 없는 경로는 `403`을, 아직 응답하지 않았거나 해제 중인 노드는 `409`와 코드 `node-not-adopted`를, 연결되어 있지 않은 노드는 `502`와 코드 `node-away`를 돌려줍니다. 예를 들어 `GET /api/nodes/{id}/api/runs?limit=20`은 노드의 최근 실행 20개를 돌려주고, `POST /api/nodes/{id}/api/containers/nextcloud/backup`은 노드의 컨테이너 `nextcloud`를 백업합니다.
+
+노드에서는 `GET /api/group`이 노드를 계획하는 홈 인스턴스를 `plannedBy`에 담고, 노드가 스스로 계획하는 동안에는 빼 둡니다. 누가 노드를 계획할지는 홈 인스턴스에서만 바꿉니다.
 
 ## Home Assistant {#home-assistant}
 

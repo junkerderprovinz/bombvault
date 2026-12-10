@@ -212,13 +212,15 @@ Màn hình bắt đầu cho biết lý do trên thẻ của máy chủ:
 
 ## Một node đứng yên ở "Đang chờ node" {#node-waiting}
 
-Node chưa trả lời phiên bản chủ. Hãy mở nhật ký container của nó trên máy chủ của node (`docker logs bombvault-node`):
+Node chưa trả lời phiên bản chủ. Một node tham gia bằng cụm từ tới phiên bản chủ qua nhóm: hãy kiểm tra nó đang chạy, vẫn hiện trên trang **Phiên bản** của phiên bản chủ và tới được relay. Kết nối đi ra từ node, nên không cần mở cổng nào.
 
-- **`node mode, waiting for home`** kèm theo id của phiên bản chủ: node đang chạy và chờ trên relay. Hãy kiểm tra máy chủ có tới được địa chỉ của relay không. Kết nối đi ra từ node, nên không cần mở cổng nào.
-- **`NODE_HOME is not set`**: tệp compose đã mất các giá trị của nó. Chọn **Thay thế** trên thẻ của node, sao chép lại tệp và chạy `docker compose up -d`.
-- **`NODE_HOME does not belong to this APP_KEY`**: hai giá trị đến từ hai node khác nhau. Hãy sao chép cả hai từ cùng một thẻ.
-- **`this node belongs to the home ... and NODE_HOME names ...`**: node đã được một phiên bản chủ khác nhận. Hãy giải phóng nó ở đó trước, hoặc thêm máy chủ ở đây như một node mới với một tệp compose mới.
-- **`MODE=... is neither full nor node`**: đặt `MODE: node`.
+Với một node thêm bằng tệp compose, hãy mở nhật ký container của nó trên máy chủ của node (`docker logs bombvault-node`):
+
+- **`node mode, waiting for home`** kèm theo id của phiên bản chủ: node đang chạy và chờ trên relay. Hãy kiểm tra máy chủ có tới được địa chỉ của relay không.
+- **`NODE_HOME is not set`**: tệp compose đã mất các giá trị của nó. Hãy đặt lại `APP_KEY` và `NODE_HOME` mà nó từng chạy với, `POST /api/nodes/{id}/compose` trên phiên bản chủ sẽ trả lại chúng, xem [Node trong API](api.md#nodes). Hoặc cài lại BombVault và cho nó tham gia qua **Kết nối lại** trên thẻ của node.
+- **`NODE_HOME does not belong to this APP_KEY`**: hai giá trị đến từ hai node khác nhau. Hãy lấy cả hai từ cùng một node.
+- **`this node belongs to the home ... and NODE_HOME names ...`**: node đã được một phiên bản chủ khác nhận. Hãy giải phóng nó ở đó trước, hoặc khởi động lại máy chủ với một thư mục `config` trống và thêm nó ở đây bằng cụm từ.
+- **`MODE=... is neither full nor node`**: đặt `MODE: node`. Một phiên bản tham gia bằng cụm từ không cần `MODE`.
 
 ## Một node không tới được kho của nó {#node-reach}
 
@@ -228,7 +230,7 @@ Với một node tự giữ bản sao lưu, một cổng mà container khác tr�
 
 ## Một node đã giải phóng không quay lại {#node-released}
 
-Một node đã giải phóng không nhận phiên bản chủ nào nữa với `APP_KEY` cũ, và thư mục `config` của nó nhớ việc giải phóng. Hãy thêm máy chủ như một node mới, và khởi động nó bằng tệp compose mới cùng một thư mục `config` trống. Các bản sao lưu cũ của nó vẫn ở nguyên chỗ, và mọi bản sao phiên bản chủ đã lấy về cũng vậy.
+Một node tham gia bằng cụm từ vẫn ở trong nhóm sau khi được giải phóng. Để phiên bản chủ lại lên kế hoạch cho nó, hãy thêm nó bằng **Thêm** như một node mới, xem [Thêm một node](nodes.md#add). Một node thêm bằng tệp compose không nhận phiên bản chủ nào nữa với `APP_KEY` cũ, và thư mục `config` của nó nhớ việc giải phóng. Hãy khởi động nó như một BombVault bình thường với một thư mục `config` trống, không có `MODE` và `NODE_HOME`, rồi thêm nó bằng cụm từ. Các bản sao lưu cũ của nó vẫn ở nguyên chỗ, và mọi bản sao phiên bản chủ đã lấy về cũng vậy.
 
 ## Người dùng khác không đọc được kho cục bộ {#repository-permissions}
 

@@ -144,7 +144,7 @@ I ett [gemensamt arkiv](offsite-recovery.md#shared-repository) öppnar varje nyc
 
 ## Noder {#nodes}
 
-En [nods](nodes.md) poster återställs från deras sidor under **Säkerhetskopior**, inte från den här sidan. **Återställ** bredvid en säkerhetskopia där återställer posten på noden och ersätter det som finns där nu. En kopia som den här instansen hämtat från en nod som [behåller sina säkerhetskopior själv](nodes.md#keep-on-node) listas här under **Andra källor**, som [Det den här servern hämtade](offsite-recovery.md#restore-what-was-fetched). När nodens server är borta sätter du upp noden igen med **Ersätt** på dess kort: samma `APP_KEY` och `NODE_HOME` gör den nya servern till samma nod, och dess säkerhetskopior går att öppna igen. Kapitlet **Nodes** i [återställningskitet](offsite-recovery.md#recovery-kit) öppnar dem också med bara restic.
+En [nods](nodes.md) poster återställs från deras sidor under **Säkerhetskopior**, inte från den här sidan. **Återställ** bredvid en säkerhetskopia där återställer posten på noden och ersätter det som finns där nu. En kopia som den här instansen hämtat från en nod som [behåller sina säkerhetskopior själv](nodes.md#keep-on-node) listas här under **Andra källor**, som [Det den här servern hämtade](offsite-recovery.md#restore-what-was-fetched). När nodens server är borta installerar du BombVault på nytt och väljer **Anslut igen** på nodens kort: den nya instansen anger de tolv orden, får tillbaka nodens nyckel genom gruppen, och dess säkerhetskopior går att öppna igen. En nod som har lagts till med en compose-fil kommer tillbaka med samma `APP_KEY` och `NODE_HOME`. Kapitlet **Nodes** i [återställningskitet](offsite-recovery.md#recovery-kit) öppnar dem också med bara restic.
 
 ## Efter en återställning {#after}
 

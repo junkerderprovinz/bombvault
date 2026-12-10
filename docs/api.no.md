@@ -71,15 +71,19 @@ BombVault leverer en beskrivelse av disse rutene på `/api/v1/openapi.json` (Ope
 
 ## Noder {#nodes}
 
-Rutene som styrer [noder](nodes.md), hører til nettgrensesnittet, ikke til token-API-et ovenfor. Med et påloggingspassord satt krever de en nettleserøkt fra en pålogging på denne instansen. Et API-token eller en MCP-nøkkel åpner ingen av dem, parede telefoner når dem ikke, og `/api/v1/openapi.json` beskriver dem ikke. Å legge til en node, vise compose-filen dens på nytt og nå nodens egne ruter avvises til et påloggingspassord er satt. Et skript som endrer noe, sender `Content-Type: application/json`, som overalt i nettgrensesnittet.
+Rutene som styrer [noder](nodes.md), hører til nettgrensesnittet, ikke til token-API-et ovenfor. Med et påloggingspassord satt krever de en nettleserøkt fra en pålogging på denne instansen. Et API-token eller en MCP-nøkkel åpner ingen av dem, parede telefoner når dem ikke, og `/api/v1/openapi.json` beskriver dem ikke. En instans blir en node når den har blitt med i gruppen med de tolv ordene, se [Legge til en node](nodes.md#add). Et skript som endrer noe, sender `Content-Type: application/json`, som overalt i nettgrensesnittet.
 
 | Rute | Hva den gjør |
 |---|---|
-| `GET /api/nodes` | Hver node med om den er tilkoblet, versjonen, hvor sikkerhetskopiene går, planen for hvert område, den siste sikkerhetskopien, feilene og de åpne avvikene |
-| `POST /api/nodes` | Legger til en node, som `{"name":"vps-helsinki"}`, og returnerer den med `compose`: `MODE`, `APP_KEY`, `NODE_HOME` og `NODE_NAME` |
-| `POST /api/nodes/{id}/compose` | Returnerer de samme `compose`-verdiene på nytt, for **Erstatt** |
+| `GET /api/nodes` | Hver node med om den er tilkoblet, versjonen, hvor sikkerhetskopiene går, planen for hvert område, den siste sikkerhetskopien, feilene og de åpne avvikene. `kind` er `server` eller `computer`, `paired` er `phrase` eller `compose`, og `planned` sier om hjemmeinstansen planlegger den |
+| `GET /api/nodes/candidates` | Instansene i gruppen som kan nås, og om hjemmeinstansen kan ta hver av dem til seg: `state` er `open`, `taken` av en annen hjemmeinstans, `yours` allerede, eller `standalone` for en instans med egne noder |
+| `POST /api/nodes` | Tar en instans i gruppen til seg som node, som `{"memberId":"<member id>"}`. `name` er valgfritt, og uten det gjelder navnet instansen har i gruppen. En instans som kjører på egen hånd, beholder planen sin, med `planned` satt til false |
+| `PUT /api/nodes/{id}/planned` | `{"planned":true}` lar hjemmeinstansen planlegge noden, `false` gir den tilbake til sin egen plan. Noden får vite det først |
+| `POST /api/nodes/{id}/replace` | Lar en annen instans i gruppen ta plassen til en tapt node, som `{"memberId":"<member id>"}`, og gir den nøkkelen til noden. Avvises så lenge noden er tilkoblet |
+| `POST /api/nodes/{id}/compose` | Returnerer `MODE`, `APP_KEY`, `NODE_HOME` og `NODE_NAME` for en node som er lagt til med en compose-fil. En node som ble med via frasen, har ingen og svarer `409` med koden `node-paired-by-phrase` |
 | `POST /api/nodes/{id}/placement` | Sender sikkerhetskopiene til noden til et mål og svarer per område om noden nådde repositoryet sitt, med en `warning` for et mål |
 | `PUT /api/nodes/{id}/schedule` | Setter planene, som `{"containers":"daily 03:00","files":"off"}`. Et område som er utelatt, beholder planen sin |
+| `PUT /api/nodes/{id}/copy-onward` | Slår **Kopier eksternt sammen med denne instansens sikkerhetskopier** av eller på, som `{"on":true}` |
 | `DELETE /api/nodes/{id}` | Frigir noden. `told` sier om den fikk vite det nå eller får vite det når den er tilbake |
 | `GET /api/nodes/routes` | Listen over nodens egne ruter som hjemmeinstansen sender forespørsler videre til |
 | `GET`, `POST`, `PATCH /api/nodes/{id}/api/{path}` | Sender forespørselen videre til nodens rute `/api/{path}` når den ruten står på listen, og returnerer JSON-svaret fra noden |
@@ -94,6 +98,8 @@ De tre målene:
 ```
 
 En forespørsel til `/api/nodes/{id}/api/...` bærer høyst 32 KiB. En rute som ikke står på listen, svarer `403`, en node som ikke har svart ennå eller holder på å bli frigitt, `409` med koden `node-not-adopted`, og en node som er borte, `502` med koden `node-away`. For eksempel returnerer `GET /api/nodes/{id}/api/runs?limit=20` de 20 siste kjøringene til noden, og `POST /api/nodes/{id}/api/containers/nextcloud/backup` tar sikkerhetskopi av containeren `nextcloud` på noden.
+
+På noden nevner `GET /api/group` hjemmeinstansen som planlegger den, i `plannedBy` og utelater feltet så lenge noden planlegger seg selv. Hvem som planlegger en node, endrer du bare på hjemmeinstansen.
 
 ## Home Assistant {#home-assistant}
 

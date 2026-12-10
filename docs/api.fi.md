@@ -71,15 +71,19 @@ BombVault tarjoaa näiden reittien kuvauksen osoitteessa `/api/v1/openapi.json` 
 
 ## Solmut {#nodes}
 
-[Solmuja](nodes.md) hoitavat reitit kuuluvat verkkokäyttöliittymään eivätkä yllä olevaan token-API:in. Kun kirjautumissalasana on asetettu, ne vaativat selainistunnon, joka on saatu kirjautumalla tähän instanssiin. API-token tai MCP-avain ei avaa niistä yhtäkään, pariutetut puhelimet eivät ulotu niihin, eikä `/api/v1/openapi.json` kuvaa niitä. Solmun lisääminen, sen compose-tiedoston näyttäminen uudelleen ja solmun omien reittien käyttäminen kielletään, kunnes kirjautumissalasana on asetettu. Skripti, joka muuttaa jotakin, lähettää `Content-Type: application/json`, kuten kaikkialla verkkokäyttöliittymässä.
+[Solmuja](nodes.md) hoitavat reitit kuuluvat verkkokäyttöliittymään eivätkä yllä olevaan token-API:in. Kun kirjautumissalasana on asetettu, ne vaativat selainistunnon, joka on saatu kirjautumalla tähän instanssiin. API-token tai MCP-avain ei avaa niistä yhtäkään, pariutetut puhelimet eivät ulotu niihin, eikä `/api/v1/openapi.json` kuvaa niitä. Instanssista tulee solmu, kun se on liittynyt ryhmään kahdellatoista sanalla, katso [Solmun lisääminen](nodes.md#add). Skripti, joka muuttaa jotakin, lähettää `Content-Type: application/json`, kuten kaikkialla verkkokäyttöliittymässä.
 
 | Reitti | Mitä se tekee |
 |---|---|
-| `GET /api/nodes` | Jokainen solmu: onko se verkossa, sen versio, varmuuskopioiden määränpää, kunkin osion aikataulu, viimeisin varmuuskopio, virheet ja avoimet poikkeamat |
-| `POST /api/nodes` | Lisää solmun, esimerkiksi `{"name":"vps-helsinki"}`, ja palauttaa sen kentän `compose` kanssa: `MODE`, `APP_KEY`, `NODE_HOME` ja `NODE_NAME` |
-| `POST /api/nodes/{id}/compose` | Palauttaa samat `compose`-arvot uudelleen toimintoa **Korvaa** varten |
+| `GET /api/nodes` | Jokainen solmu: onko se verkossa, sen versio, varmuuskopioiden määränpää, kunkin osion aikataulu, viimeisin varmuuskopio, virheet ja avoimet poikkeamat. `kind` on `server` tai `computer`, `paired` on `phrase` tai `compose`, ja `planned` kertoo, suunnitteleeko kotiinstanssi sen varmuuskopiot |
+| `GET /api/nodes/candidates` | Ryhmän tavoitettavissa olevat instanssit ja se, voiko kotiinstanssi ottaa kunkin hoitoonsa: `state` on `open`, `taken` toisella kotiinstanssilla, `yours` jo valmiiksi tai `standalone` instanssilla, jolla on omia solmuja |
+| `POST /api/nodes` | Ottaa ryhmän instanssin solmuksi, esimerkiksi `{"memberId":"<member id>"}`. `name` on valinnainen, ja oletuksena on instanssin nimi ryhmässä. Omillaan toimiva instanssi pitää oman aikataulunsa, ja `planned` on false |
+| `PUT /api/nodes/{id}/planned` | `{"planned":true}` antaa kotiinstanssin suunnitella solmun, `false` palauttaa solmun sen omaan aikatauluun. Solmu kuulee asiasta ensin |
+| `POST /api/nodes/{id}/replace` | Antaa ryhmän toisen instanssin ottaa kadonneen solmun paikan, esimerkiksi `{"memberId":"<member id>"}`, ja antaa sille solmun avaimen. Kielletään, kun solmu on verkossa |
+| `POST /api/nodes/{id}/compose` | Palauttaa compose-tiedostolla lisätyn solmun arvot `MODE`, `APP_KEY`, `NODE_HOME` ja `NODE_NAME`. Lauseella liittyneellä solmulla niitä ei ole, ja se vastaa `409` koodilla `node-paired-by-phrase` |
 | `POST /api/nodes/{id}/placement` | Lähettää solmun varmuuskopiot johonkin paikkaan ja kertoo osioittain, tavoittiko solmu repositorynsa, kohteen kohdalla `warning`-kentän kanssa |
 | `PUT /api/nodes/{id}/schedule` | Asettaa aikataulut, esimerkiksi `{"containers":"daily 03:00","files":"off"}`. Pois jätetty osio pitää aikataulunsa |
+| `PUT /api/nodes/{id}/copy-onward` | Kytkee asetuksen **Kopioi muualle tämän instanssin varmuuskopioiden mukana** päälle tai pois, esimerkiksi `{"on":true}` |
 | `DELETE /api/nodes/{id}` | Vapauttaa solmun. `told` kertoo, kuuliko solmu sen heti vai kuuleeko se palattuaan |
 | `GET /api/nodes/routes` | Lista solmun omista reiteistä, joille kotiinstanssi välittää pyyntöjä |
 | `GET`, `POST`, `PATCH /api/nodes/{id}/api/{path}` | Välittää pyynnön solmun reitille `/api/{path}`, kun reitti on listalla, ja palauttaa solmun JSON-vastauksen |
@@ -94,6 +98,8 @@ Kolme määränpäätä:
 ```
 
 Pyyntö reitille `/api/nodes/{id}/api/...` voi olla enintään 32 KiB. Reitti, joka ei ole listalla, vastaa `403`, solmu, joka ei ole vielä vastannut tai jota vapautetaan, `409` koodilla `node-not-adopted`, ja poissa oleva solmu `502` koodilla `node-away`. Esimerkiksi `GET /api/nodes/{id}/api/runs?limit=20` palauttaa solmun 20 viimeisintä ajoa, ja `POST /api/nodes/{id}/api/containers/nextcloud/backup` varmuuskopioi sen kontin `nextcloud`.
+
+Solmulla `GET /api/group` nimeää kentässä `plannedBy` kotiinstanssin, joka suunnittelee sen, ja jättää kentän pois, kun solmu suunnittelee itse. Sen, kuka solmua suunnittelee, voi vaihtaa vain kotiinstanssissa.
 
 ## Home Assistant {#home-assistant}
 

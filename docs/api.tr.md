@@ -71,15 +71,19 @@ BombVault bu rotaların bir tanımını `/api/v1/openapi.json` adresinde sunar (
 
 ## Düğümler {#nodes}
 
-[Düğümleri](nodes.md) yöneten rotalar yukarıdaki belirteçli API'ye değil, web arayüzüne aittir. Bir giriş parolası ayarlıysa bu örnekte oturum açılarak elde edilmiş bir tarayıcı oturumu isterler. Bir API belirteci ya da MCP anahtarı bunların hiçbirini açmaz, eşleşmiş telefonlar onlara ulaşmaz ve `/api/v1/openapi.json` onları tanımlamaz. Düğüm eklemek, compose dosyasını yeniden göstermek ve bir düğümün kendi rotalarına ulaşmak, bir giriş parolası ayarlanana kadar reddedilir. Bir şey değiştiren betik, web arayüzünün her yerinde olduğu gibi `Content-Type: application/json` gönderir.
+[Düğümleri](nodes.md) yöneten rotalar yukarıdaki belirteçli API'ye değil, web arayüzüne aittir. Bir giriş parolası ayarlıysa bu örnekte oturum açılarak elde edilmiş bir tarayıcı oturumu isterler. Bir API belirteci ya da MCP anahtarı bunların hiçbirini açmaz, eşleşmiş telefonlar onlara ulaşmaz ve `/api/v1/openapi.json` onları tanımlamaz. Bir örnek, gruba on iki kelimeyle katıldıktan sonra düğüm olur, bkz. [Düğüm eklemek](nodes.md#add). Bir şey değiştiren betik, web arayüzünün her yerinde olduğu gibi `Content-Type: application/json` gönderir.
 
 | Rota | Ne yapar |
 |---|---|
-| `GET /api/nodes` | Her düğüm: çevrimiçi olup olmadığı, sürümü, yedeklerinin nereye gittiği, her bölümün planı, son yedeği, hataları ve açık anormallikleri |
-| `POST /api/nodes` | Örneğin `{"name":"vps-helsinki"}` ile bir düğüm ekler ve onu `compose` ile döndürür: `MODE`, `APP_KEY`, `NODE_HOME` ve `NODE_NAME` |
-| `POST /api/nodes/{id}/compose` | **Değiştir** için aynı `compose` değerlerini yeniden döndürür |
+| `GET /api/nodes` | Her düğüm: çevrimiçi olup olmadığı, sürümü, yedeklerinin nereye gittiği, her bölümün planı, son yedeği, hataları ve açık anormallikleri. `kind` değeri `server` ya da `computer`, `paired` değeri `phrase` ya da `compose` olur, `planned` da onu ana örneğin planlayıp planlamadığını söyler |
+| `GET /api/nodes/candidates` | Gruptaki ulaşılabilir örnekler ve ana örneğin her birini üstlenip üstlenemeyeceği: `state` değeri `open`, başka bir ana örneğe aitse `taken`, zaten bu örneğinse `yours`, kendi düğümleri olan bir örnek içinse `standalone` olur |
+| `POST /api/nodes` | Gruptaki bir örneği düğüm olarak üstlenir, örneğin `{"memberId":"<member id>"}`. `name` isteğe bağlıdır ve varsayılan olarak örneğin gruptaki adıdır. Kendi başına çalışan bir örnek kendi planını korur ve `planned` false olur |
+| `PUT /api/nodes/{id}/planned` | `{"planned":true}` düğümü ana örneğin planlamasına bırakır, `false` onu kendi planına geri verir. Düğüm bunu önce duyar |
+| `POST /api/nodes/{id}/replace` | Kaybolan bir düğümün yerini gruptaki başka bir örneğe aldırır, örneğin `{"memberId":"<member id>"}`, ve ona düğümün anahtarını verir. Düğüm çevrimiçiyken reddedilir |
+| `POST /api/nodes/{id}/compose` | Bir compose dosyasıyla eklenmiş düğümün `MODE`, `APP_KEY`, `NODE_HOME` ve `NODE_NAME` değerlerini döndürür. İfadeyle katılmış bir düğümün bu değerleri yoktur ve `node-paired-by-phrase` koduyla `409` yanıtı verir |
 | `POST /api/nodes/{id}/placement` | Düğümün yedeklerini bir yere yönlendirir ve bölüm başına düğümün deposuna ulaşıp ulaşmadığını yanıtlar, bir hedef için `warning` ile |
 | `PUT /api/nodes/{id}/schedule` | Planları ayarlar, örneğin `{"containers":"daily 03:00","files":"off"}`. Belirtilmeyen bölüm planını korur |
+| `PUT /api/nodes/{id}/copy-onward` | **Bu örneğin yedekleriyle birlikte dış konuma kopyala** seçeneğini açar ya da kapatır, örneğin `{"on":true}` |
 | `DELETE /api/nodes/{id}` | Düğümü serbest bırakır. `told`, düğümün bunu hemen mi duyduğunu yoksa döndüğünde mi duyacağını söyler |
 | `GET /api/nodes/routes` | Ana örneğin istekleri ilettiği, düğümün kendi rotalarının listesi |
 | `GET`, `POST`, `PATCH /api/nodes/{id}/api/{path}` | Rota listedeyse isteği düğümün `/api/{path}` rotasına iletir ve düğümün JSON yanıtını döndürür |
@@ -94,6 +98,8 @@ BombVault bu rotaların bir tanımını `/api/v1/openapi.json` adresinde sunar (
 ```
 
 `/api/nodes/{id}/api/...` isteği en fazla 32 KiB taşır. Listede olmayan bir rota `403`, henüz yanıt vermemiş ya da serbest bırakılmakta olan bir düğüm `node-not-adopted` koduyla `409`, uzaktaki bir düğüm de `node-away` koduyla `502` yanıtını verir. Örneğin `GET /api/nodes/{id}/api/runs?limit=20` düğümün son 20 çalışmasını döndürür, `POST /api/nodes/{id}/api/containers/nextcloud/backup` de `nextcloud` konteynerini yedekler.
+
+Düğümde `GET /api/group`, onu planlayan ana örneği `plannedBy` içinde adlandırır ve düğüm kendini planladığı sürece bu alanı dışarıda bırakır. Bir düğümü kimin planlayacağı yalnızca ana örnekte değiştirilir.
 
 ## Home Assistant {#home-assistant}
 

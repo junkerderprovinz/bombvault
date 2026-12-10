@@ -212,13 +212,15 @@ Başlangıç ekranı nedenini sunucunun kartında söyler:
 
 ## Bir düğüm "Düğüm bekleniyor" durumunda kalıyor {#node-waiting}
 
-Düğüm henüz ana örneğe yanıt vermedi. Düğümün sunucusunda konteynerinin günlüğünü aç (`docker logs bombvault-node`):
+Düğüm henüz ana örneğe yanıt vermedi. İfadeyle katılmış bir düğüm ana örneğe grup üzerinden ulaşır: çalıştığını, ana örneğin **Örnekler** sayfasında hâlâ göründüğünü ve röleye ulaşabildiğini denetle. Bağlantı düğümden dışarı doğru kurulur, bu yüzden açık port gerekmez.
 
-- **`node mode, waiting for home`** ve ardından ana örneğin kimliği: düğüm çalışıyor ve rölede bekliyor. Sunucunun rölenin adresine ulaşıp ulaşmadığını denetle. Bağlantı düğümden dışarı doğru kurulur, bu yüzden açık port gerekmez.
-- **`NODE_HOME is not set`**: compose dosyası değerlerini kaybetmiş. Düğümün kartında **Değiştir**'i seç, dosyayı yeniden kopyala ve `docker compose up -d` çalıştır.
-- **`NODE_HOME does not belong to this APP_KEY`**: iki değer farklı düğümlerden geliyor. İkisini de aynı karttan kopyala.
-- **`this node belongs to the home ... and NODE_HOME names ...`**: düğümü başka bir ana örnek üstlenmiş. Önce onu orada serbest bırak ya da sunucuyu burada yeni bir compose dosyasıyla yeni bir düğüm olarak ekle.
-- **`MODE=... is neither full nor node`**: `MODE: node` ayarla.
+Compose dosyasıyla eklenmiş bir düğümde, düğümün sunucusunda konteynerinin günlüğünü aç (`docker logs bombvault-node`):
+
+- **`node mode, waiting for home`** ve ardından ana örneğin kimliği: düğüm çalışıyor ve rölede bekliyor. Sunucunun rölenin adresine ulaşıp ulaşmadığını denetle.
+- **`NODE_HOME is not set`**: compose dosyası değerlerini kaybetmiş. Düğümün çalıştığı `APP_KEY` ve `NODE_HOME` değerlerini geri koy, ana örnekte `POST /api/nodes/{id}/compose` bunları yeniden döndürür, bkz. [API'de düğümler](api.md#nodes). Ya da BombVault'u yeniden kur ve düğümün kartındaki **Yeniden bağlan** ile katılmasını sağla.
+- **`NODE_HOME does not belong to this APP_KEY`**: iki değer farklı düğümlerden geliyor. İkisini de aynı düğümden al.
+- **`this node belongs to the home ... and NODE_HOME names ...`**: düğümü başka bir ana örnek üstlenmiş. Önce onu orada serbest bırak ya da sunucuyu boş bir `config` klasörüyle baştan başlat ve buraya ifadeyle ekle.
+- **`MODE=... is neither full nor node`**: `MODE: node` ayarla. İfadeyle katılan bir örneğin `MODE` değerine ihtiyacı yoktur.
 
 ## Bir düğüm depolarına ulaşamıyor {#node-reach}
 
@@ -228,7 +230,7 @@ Yedeklerini kendisi tutan bir düğümde, düğümdeki başka bir konteynerin tu
 
 ## Serbest bırakılan bir düğüm geri gelmiyor {#node-released}
 
-Serbest bırakılmış bir düğüm eski `APP_KEY` anahtarıyla bir daha hiçbir ana örneği kabul etmez ve `config` klasörü serbest bırakıldığını hatırlar. Sunucuyu yeni bir düğüm olarak ekle ve yeni compose dosyası ile boş bir `config` klasörüyle başlat. Eski yedekleri olduğu yerde kalır, ana örneğin çektiği her kopya da öyle.
+İfadeyle katılmış bir düğüm serbest bırakıldıktan sonra grupta kalır. Ana örneğin onu yeniden planlaması için onu **Ekle** ile yeni bir düğüm olarak ekle, bkz. [Düğüm eklemek](nodes.md#add). Compose dosyasıyla eklenmiş bir düğüm eski `APP_KEY` anahtarıyla bir daha hiçbir ana örneği kabul etmez ve `config` klasörü serbest bırakıldığını hatırlar. Onu boş bir `config` klasörüyle, `MODE` ve `NODE_HOME` olmadan düz bir BombVault olarak başlat ve ifadeyle ekle. Eski yedekleri olduğu yerde kalır, ana örneğin çektiği her kopya da öyle.
 
 ## Başka bir kullanıcı yerel depoyu okuyamıyor {#repository-permissions}
 

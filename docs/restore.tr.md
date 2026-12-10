@@ -144,7 +144,7 @@ Bir [ortak depoda](offsite-recovery.md#shared-repository) her anahtar bütün su
 
 ## Düğümler {#nodes}
 
-Bir [düğümün](nodes.md) ögeleri bu sayfadan değil, **Yedekler** altındaki kendi sayfalarından geri yüklenir. Oradaki bir yedeğin yanındaki **Geri yükle**, ögeyi düğümde geri yükler ve şu an orada olanın yerine koyar. Bu örneğin, [yedeklerini kendisi tutan](nodes.md#keep-on-node) bir düğümden çektiği kopya, [Bu sunucunun çektikleri](offsite-recovery.md#restore-what-was-fetched) gibi burada **Diğer kaynaklar** altında listelenir. Düğümün sunucusu yok olduğunda düğümü kartındaki **Değiştir** ile yeniden kur: aynı `APP_KEY` ve `NODE_HOME` yeni sunucuyu aynı düğüm yapar ve yedekleri yeniden açılır. [Kurtarma kitinin](offsite-recovery.md#recovery-kit) **Düğümler** bölümü onları düz restic ile de açar.
+Bir [düğümün](nodes.md) ögeleri bu sayfadan değil, **Yedekler** altındaki kendi sayfalarından geri yüklenir. Oradaki bir yedeğin yanındaki **Geri yükle**, ögeyi düğümde geri yükler ve şu an orada olanın yerine koyar. Bu örneğin, [yedeklerini kendisi tutan](nodes.md#keep-on-node) bir düğümden çektiği kopya, [Bu sunucunun çektikleri](offsite-recovery.md#restore-what-was-fetched) gibi burada **Diğer kaynaklar** altında listelenir. Düğümün sunucusu yok olduğunda BombVault'u yeniden kur ve düğümün kartında **Yeniden bağlan**'ı seç: yeni örnek on iki kelimeyi girer, düğümün anahtarını grup üzerinden geri alır ve yedekleri yeniden açılır. Compose dosyasıyla eklenmiş bir düğüm aynı `APP_KEY` ve `NODE_HOME` ile geri gelir. [Kurtarma kitinin](offsite-recovery.md#recovery-kit) **Düğümler** bölümü onları düz restic ile de açar.
 
 ## Bir geri yüklemeden sonra {#after}
 

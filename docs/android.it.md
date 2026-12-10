@@ -63,7 +63,7 @@ Un telefono associato prima della 10.0.0 comincia a firmare le sue chiamate alla
 
 ## Nodi {#nodes}
 
-I [nodi](nodes.md) si gestiscono nell'interfaccia web. La sessione di un telefono associato non li raggiunge, quindi l'app non mostra schede dei nodi nella pagina Istanze, né la scheda **Nodi** nella panoramica, né sezioni dei nodi in **Backup**, e **Aggiungi nodo** risponde che serve un accesso sul server stesso. Apri il server in un browser e accedi con la password per aggiungere un nodo, cambiare dove vanno i suoi backup o ripristinare uno dei suoi elementi.
+I [nodi](nodes.md) si gestiscono nell'interfaccia web. La sessione di un telefono associato non li raggiunge, quindi l'app non mostra schede dei nodi nella pagina Istanze, né la scheda **Nodi** nella panoramica, né sezioni dei nodi in **Backup**, e **Mostra frase** nella finestra **Aggiungi** risponde che serve un accesso sul server stesso. Apri il server in un browser e accedi con la password per aggiungere un nodo, cambiare dove vanno i suoi backup o ripristinare uno dei suoi elementi.
 
 ## Impostazioni {#settings}
 

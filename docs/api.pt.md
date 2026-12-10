@@ -71,15 +71,19 @@ O BombVault serve uma descrição destas rotas em `/api/v1/openapi.json` (OpenAP
 
 ## Nós {#nodes}
 
-As rotas que gerem os [nós](nodes.md) pertencem à interface web, não à API com token descrita acima. Com uma palavra-passe de início de sessão definida, precisam de uma sessão de navegador vinda de um início de sessão nesta instância. Um token de API ou uma chave MCP não abre nenhuma delas, os telemóveis emparelhados não chegam até elas e o `/api/v1/openapi.json` não as descreve. Adicionar um nó, mostrar outra vez o seu ficheiro compose e chegar às rotas de um nó são recusados até estar definida uma palavra-passe de início de sessão. Um script que muda alguma coisa envia `Content-Type: application/json`, como em toda a interface web.
+As rotas que gerem os [nós](nodes.md) pertencem à interface web, não à API com token descrita acima. Com uma palavra-passe de início de sessão definida, precisam de uma sessão de navegador vinda de um início de sessão nesta instância. Um token de API ou uma chave MCP não abre nenhuma delas, os telemóveis emparelhados não chegam até elas e o `/api/v1/openapi.json` não as descreve. Uma instância torna-se um nó depois de entrar no grupo com as doze palavras, vê [Adicionar um nó](nodes.md#add). Um script que muda alguma coisa envia `Content-Type: application/json`, como em toda a interface web.
 
 | Rota | O que faz |
 |---|---|
-| `GET /api/nodes` | Cada nó, com se está online, a sua versão, para onde vão os seus backups, o plano de cada secção, o último backup, os erros e as anomalias em aberto |
-| `POST /api/nodes` | Adiciona um nó, como `{"name":"vps-helsinki"}`, e devolve-o com `compose`: `MODE`, `APP_KEY`, `NODE_HOME` e `NODE_NAME` |
-| `POST /api/nodes/{id}/compose` | Devolve outra vez os mesmos valores de `compose`, para **Substituir** |
+| `GET /api/nodes` | Cada nó, com se está online, a sua versão, para onde vão os seus backups, o plano de cada secção, o último backup, os erros e as anomalias em aberto. `kind` é `server` ou `computer`, `paired` é `phrase` ou `compose`, e `planned` diz se a instância base o planeia |
+| `GET /api/nodes/candidates` | As instâncias do grupo ao alcance e se a instância base pode adotar cada uma: `state` é `open`, `taken` por outra instância base, `yours` já, ou `standalone` para uma instância com nós próprios |
+| `POST /api/nodes` | Adota uma instância do grupo como nó, como `{"memberId":"<member id>"}`. `name` é opcional e por omissão é o seu nome no grupo. Uma instância que corre sozinha mantém o seu plano, com `planned` a false |
+| `PUT /api/nodes/{id}/planned` | `{"planned":true}` deixa a instância base planear o nó, `false` devolve-o ao seu próprio plano. O nó fica a saber primeiro |
+| `POST /api/nodes/{id}/replace` | Faz outra instância do grupo ocupar o lugar de um nó perdido, como `{"memberId":"<member id>"}`, e entrega-lhe a chave do nó. Recusado enquanto o nó está online |
+| `POST /api/nodes/{id}/compose` | Devolve `MODE`, `APP_KEY`, `NODE_HOME` e `NODE_NAME` de um nó adicionado com um ficheiro compose. Um nó que entrou com a frase não os tem e responde `409` com o código `node-paired-by-phrase` |
 | `POST /api/nodes/{id}/placement` | Envia os backups do nó para um destino e responde por secção se o nó chegou ao seu repositório, com um `warning` no caso de um destino |
 | `PUT /api/nodes/{id}/schedule` | Define os planos, como `{"containers":"daily 03:00","files":"off"}`. Uma secção que fique de fora mantém o seu plano |
+| `PUT /api/nodes/{id}/copy-onward` | Liga ou desliga **Copiar para fora do local com os backups desta instância**, como `{"on":true}` |
 | `DELETE /api/nodes/{id}` | Liberta o nó. `told` diz se ele ficou a saber logo ou se fica a saber quando voltar |
 | `GET /api/nodes/routes` | A lista das rotas do próprio nó para onde a instância base passa os pedidos |
 | `GET`, `POST`, `PATCH /api/nodes/{id}/api/{path}` | Passa o pedido à rota `/api/{path}` do nó quando essa rota está na lista, e devolve a resposta JSON do nó |
@@ -94,6 +98,8 @@ Os três destinos:
 ```
 
 Um pedido a `/api/nodes/{id}/api/...` leva no máximo 32 KiB. Uma rota que não está na lista responde `403`, um nó que ainda não respondeu ou que está a ser libertado responde `409` com o código `node-not-adopted`, e um nó ausente responde `502` com o código `node-away`. Por exemplo, `GET /api/nodes/{id}/api/runs?limit=20` devolve as últimas 20 execuções do nó, e `POST /api/nodes/{id}/api/containers/nextcloud/backup` faz backup do seu container `nextcloud`.
+
+No nó, `GET /api/group` indica em `plannedBy` a instância base que o planeia, e omite-o enquanto o nó se planeia a si próprio. Quem planeia um nó muda-se só na instância base.
 
 ## Home Assistant {#home-assistant}
 

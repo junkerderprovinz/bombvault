@@ -63,7 +63,7 @@ Ein Handy, das vor 10.0.0 gekoppelt wurde, beginnt bei seinem ersten Besuch nach
 
 ## Knoten {#nodes}
 
-[Knoten](nodes.md) verwaltest du in der Weboberfläche. Die Sitzung eines gekoppelten Handys reicht nicht bis zu ihnen, deshalb zeigt die App keine Knotenkarten auf der Seite Instanzen, keine Karte **Knoten** in der Übersicht und keine Knotenabschnitte unter **Sicherungen**, und **Knoten hinzufügen** antwortet, dass es eine Anmeldung am Server selbst braucht. Öffne den Server im Browser und melde dich mit dem Passwort an, um einen Knoten hinzuzufügen, das Ziel seiner Sicherungen zu ändern oder einen seiner Einträge wiederherzustellen.
+[Knoten](nodes.md) verwaltest du in der Weboberfläche. Die Sitzung eines gekoppelten Handys reicht nicht bis zu ihnen, deshalb zeigt die App keine Knotenkarten auf der Seite Instanzen, keine Karte **Knoten** in der Übersicht und keine Knotenabschnitte unter **Sicherungen**, und **Phrase zeigen** im Fenster **Hinzufügen** antwortet, dass es eine Anmeldung am Server selbst braucht. Öffne den Server im Browser und melde dich mit dem Passwort an, um einen Knoten hinzuzufügen, das Ziel seiner Sicherungen zu ändern oder einen seiner Einträge wiederherzustellen.
 
 ## Einstellungen {#settings}
 

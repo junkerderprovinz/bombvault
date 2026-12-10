@@ -212,13 +212,15 @@ Het startscherm zegt op de kaart van de server waarom:
 
 ## Een node blijft op "Wacht op de node" staan {#node-waiting}
 
-De node heeft zijn thuisinstantie nog niet geantwoord. Open het containerlogboek op de server van de node (`docker logs bombvault-node`):
+De node heeft zijn thuisinstantie nog niet geantwoord. Een node die zich met de frase heeft aangesloten, bereikt zijn thuisinstantie via de groep: controleer of hij draait, of hij nog op de pagina **Instanties** van de thuisinstantie staat en of hij de relay bereikt. De verbinding gaat uit van de node, dus hij heeft geen open poort nodig.
 
-- **`node mode, waiting for home`** gevolgd door de id van de thuisinstantie: de node draait en wacht op de relay. Controleer of de server het adres van de relay bereikt. De verbinding gaat uit van de node, dus hij heeft geen open poort nodig.
-- **`NODE_HOME is not set`**: het compose-bestand is zijn waarden kwijt. Kies **Vervangen** op de kaart van de node, kopieer het bestand opnieuw en voer `docker compose up -d` uit.
-- **`NODE_HOME does not belong to this APP_KEY`**: de twee waarden komen van verschillende nodes. Kopieer ze allebei van dezelfde kaart.
-- **`this node belongs to the home ... and NODE_HOME names ...`**: een andere thuisinstantie heeft de node aangenomen. Geef hem daar eerst vrij, of voeg de server hier toe als nieuwe node met een nieuw compose-bestand.
-- **`MODE=... is neither full nor node`**: zet `MODE: node`.
+Voor een node die met een compose-bestand is toegevoegd, open je het containerlogboek op de server van de node (`docker logs bombvault-node`):
+
+- **`node mode, waiting for home`** gevolgd door de id van de thuisinstantie: de node draait en wacht op de relay. Controleer of de server het adres van de relay bereikt.
+- **`NODE_HOME is not set`**: het compose-bestand is zijn waarden kwijt. Zet de `APP_KEY` en de `NODE_HOME` terug waarmee hij draaide. `POST /api/nodes/{id}/compose` op de thuisinstantie geeft ze opnieuw terug, zie [Nodes in de API](api.md#nodes). Of installeer BombVault opnieuw en laat het zich aansluiten via **Opnieuw verbinden** op de kaart van de node.
+- **`NODE_HOME does not belong to this APP_KEY`**: de twee waarden komen van verschillende nodes. Neem ze allebei van dezelfde node.
+- **`this node belongs to the home ... and NODE_HOME names ...`**: een andere thuisinstantie heeft de node aangenomen. Geef hem daar eerst vrij, of start de server opnieuw met een lege map `config` en voeg hem hier toe met de frase.
+- **`MODE=... is neither full nor node`**: zet `MODE: node`. Een instantie die zich met de frase aansluit, heeft geen `MODE` nodig.
 
 ## Een node bereikt zijn repository's niet {#node-reach}
 
@@ -228,7 +230,7 @@ Bij een node die zijn back-ups zelf bewaart, wordt een poort die een andere cont
 
 ## Een vrijgegeven node komt niet terug {#node-released}
 
-Een vrijgegeven node neemt met zijn oude `APP_KEY` geen thuisinstantie meer aan, en zijn map `config` onthoudt de vrijgave. Voeg de server toe als nieuwe node en start hem met het nieuwe compose-bestand en een lege map `config`. Zijn oude back-ups blijven waar ze waren, net als elke kopie die de thuisinstantie heeft opgehaald.
+Een node die zich met de frase heeft aangesloten, blijft na zijn vrijgave in de groep. Wil je dat de thuisinstantie hem weer plant, voeg hem dan toe met **Toevoegen** als nieuwe node, zie [Een node toevoegen](nodes.md#add). Een node die met een compose-bestand is toegevoegd, neemt met zijn oude `APP_KEY` geen thuisinstantie meer aan, en zijn map `config` onthoudt de vrijgave. Start hem als gewone BombVault met een lege map `config`, zonder `MODE` en `NODE_HOME`, en voeg hem toe met de frase. Zijn oude back-ups blijven waar ze waren, net als elke kopie die de thuisinstantie heeft opgehaald.
 
 ## Een andere gebruiker kan het lokale repository niet lezen {#repository-permissions}
 

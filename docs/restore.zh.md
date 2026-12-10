@@ -144,7 +144,7 @@ BombVault 会先检查各成员和项目文件夹，无法成功的恢复不会�
 
 ## 节点 {#nodes}
 
-[节点](nodes.md)的条目要在**备份**下它们的页面上还原，而不是在这个页面。在那里点击某个备份旁边的**还原**，会在节点上还原这个条目，并替换那里现有的内容。此实例从[自己保留备份](nodes.md#keep-on-node)的节点拉取来的副本，会作为[这台服务器拉取的内容](offsite-recovery.md#restore-what-was-fetched)列在这里的**其他来源**下。如果节点的服务器没了，请用它卡片上的**替换**重新设置节点：同样的 `APP_KEY` 和 `NODE_HOME` 会让新服务器成为同一个节点，它的备份也能重新打开。用[恢复工具包](offsite-recovery.md#recovery-kit)的**节点**章节，也能用普通的 restic 打开它们。
+[节点](nodes.md)的条目要在**备份**下它们的页面上还原，而不是在这个页面。在那里点击某个备份旁边的**还原**，会在节点上还原这个条目，并替换那里现有的内容。此实例从[自己保留备份](nodes.md#keep-on-node)的节点拉取来的副本，会作为[这台服务器拉取的内容](offsite-recovery.md#restore-what-was-fetched)列在这里的**其他来源**下。如果节点的服务器没了，请重新安装 BombVault，并在节点的卡片上选择**重新连接**：新实例输入十二个单词后，会通过组取回节点的密钥，它的备份也能重新打开。用 compose 文件添加的节点，凭同样的 `APP_KEY` 和 `NODE_HOME` 回来。用[恢复工具包](offsite-recovery.md#recovery-kit)的**节点**章节，也能用普通的 restic 打开它们。
 
 ## 恢复之后 {#after}
 

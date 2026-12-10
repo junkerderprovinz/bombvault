@@ -212,13 +212,15 @@ Healthchecks 핑은 **알림** 설정과 무관합니다. [Healthchecks](notific
 
 ## 노드가 "노드를 기다리는 중"에 머뭅니다 {#node-waiting}
 
-노드가 아직 홈 인스턴스에 응답하지 않았습니다. 노드의 서버에서 컨테이너 로그를 여세요(`docker logs bombvault-node`).
+노드가 아직 홈 인스턴스에 응답하지 않았습니다. 문구로 합류한 노드는 그룹을 통해 홈 인스턴스에 닿습니다. 노드가 실행 중인지, 홈 인스턴스의 **인스턴스** 페이지에 아직 나오는지, 릴레이에 닿는지 확인하세요. 연결은 노드에서 밖으로 나가므로 열린 포트는 필요 없습니다.
 
-- **`node mode, waiting for home`** 뒤에 홈 인스턴스의 ID: 노드는 실행 중이고 릴레이에서 기다리고 있습니다. 서버가 릴레이의 주소에 닿는지 확인하세요. 연결은 노드에서 밖으로 나가므로 열린 포트는 필요 없습니다.
-- **`NODE_HOME is not set`**: compose 파일의 값이 사라졌습니다. 노드의 카드에서 **교체**를 누르고, 파일을 다시 복사한 뒤 `docker compose up -d`를 실행하세요.
-- **`NODE_HOME does not belong to this APP_KEY`**: 두 값이 서로 다른 노드에서 왔습니다. 둘 다 같은 카드에서 복사하세요.
-- **`this node belongs to the home ... and NODE_HOME names ...`**: 노드를 다른 홈 인스턴스가 맡고 있습니다. 먼저 그쪽에서 해제하거나, 새 compose 파일로 이곳에 서버를 새 노드로 추가하세요.
-- **`MODE=... is neither full nor node`**: `MODE: node`로 설정하세요.
+compose 파일로 추가한 노드라면 노드의 서버에서 컨테이너 로그를 여세요(`docker logs bombvault-node`).
+
+- **`node mode, waiting for home`** 뒤에 홈 인스턴스의 ID: 노드는 실행 중이고 릴레이에서 기다리고 있습니다. 서버가 릴레이의 주소에 닿는지 확인하세요.
+- **`NODE_HOME is not set`**: compose 파일의 값이 사라졌습니다. 실행하던 때의 `APP_KEY`와 `NODE_HOME`을 되돌려 넣으세요. 홈 인스턴스의 `POST /api/nodes/{id}/compose`가 이 값을 다시 돌려줍니다. [API의 노드](api.md#nodes)를 참고하세요. 아니면 BombVault를 새로 설치하고 노드 카드의 **다시 연결**로 합류시키세요.
+- **`NODE_HOME does not belong to this APP_KEY`**: 두 값이 서로 다른 노드에서 왔습니다. 둘 다 같은 노드에서 가져오세요.
+- **`this node belongs to the home ... and NODE_HOME names ...`**: 노드를 다른 홈 인스턴스가 맡고 있습니다. 먼저 그쪽에서 해제하거나, 빈 `config` 폴더로 서버를 새로 시작한 뒤 이곳에서 문구로 추가하세요.
+- **`MODE=... is neither full nor node`**: `MODE: node`로 설정하세요. 문구로 합류하는 인스턴스에는 `MODE`가 필요 없습니다.
 
 ## 노드가 저장소에 닿지 못합니다 {#node-reach}
 
@@ -228,7 +230,7 @@ Healthchecks 핑은 **알림** 설정과 무관합니다. [Healthchecks](notific
 
 ## 해제한 노드가 돌아오지 않습니다 {#node-released}
 
-해제한 노드는 이전 `APP_KEY`로는 다시 홈 인스턴스를 가질 수 없고, 노드의 `config` 폴더가 해제를 기억합니다. 서버를 새 노드로 추가하고, 새 compose 파일과 빈 `config` 폴더로 시작하세요. 이전 백업은 있던 곳에 그대로 남고, 홈 인스턴스가 가져온 사본도 모두 남습니다.
+문구로 합류한 노드는 해제한 뒤에도 그룹에 남습니다. 홈 인스턴스가 다시 계획하게 하려면 **추가**로 새 노드로 추가하세요. [노드 추가](nodes.md#add)를 참고하세요. compose 파일로 추가한 노드는 이전 `APP_KEY`로는 다시 홈 인스턴스를 가질 수 없고, 노드의 `config` 폴더가 해제를 기억합니다. 빈 `config` 폴더로, `MODE`와 `NODE_HOME` 없이 일반 BombVault로 시작한 뒤 문구로 추가하세요. 이전 백업은 있던 곳에 그대로 남고, 홈 인스턴스가 가져온 사본도 모두 남습니다.
 
 ## 다른 사용자가 로컬 저장소를 읽을 수 없습니다 {#repository-permissions}
 

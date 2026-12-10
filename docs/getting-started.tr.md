@@ -190,14 +190,15 @@ Bundan sonra konteynerler her gece yedeklenir. Sırasıyla iyi sonraki adımlar:
 
 ## Bir VPS'i düğüm olarak yedeklemek {#node}
 
-Bir VPS'in ya da başka küçük bir sunucunun, kendi web arayüzü olan bir BombVault'a ihtiyacı yoktur. Onu bu örneğin düğümü olarak ekle, yedeklerini bu örnek yürütsün:
+Bir VPS ya da başka küçük bir sunucu bu örneğe düğüm olarak katılabilir, yedeklerini de bundan sonra bu örnek planlar:
 
 1. Henüz yapmadıysan **Ayarlar, Güvenlik** altında bir giriş parolası ayarla.
-2. **Örnekler** sayfasını aç, **Düğüm ekle**'yi seç ve `vps-helsinki` gibi bir ad yaz.
-3. Yedeklerinin nereye gideceğini, örneğin bu örneğin alıcı sunucusunu, ve ne zaman yedekleyeceğini seç.
-4. Pencerenin gösterdiği compose dosyasını sunucuya kopyala, Host Data birimini ve `HOST_SOURCE_ROOT` değerini yedeklenecek verilere yönlendir ve `docker compose up -d` çalıştır.
+2. BombVault'u sunucuya [Genel Docker ana makinesi](#generic-docker-host) altında anlatıldığı gibi kur.
+3. Burada **Örnekler** sayfasını aç, **Ekle**'yi seç, **BombVault çalıştıran sunucu**'yu seç ve **İleri**'yi seç. **İfadeyi göster**, yeniden oturum açtıktan sonra on iki kelimeyi gösterir.
+4. Sunucuda **Ayarlar, Eşleştirme**'yi aç, **İfade gir**'i seç ve on iki kelimeyi gir. Buradaki pencere sunucunun katıldığını söyler. **İleri**'yi seç.
+5. Yedeklerinin nereye gideceğini, örneğin bu örneğin alıcı sunucusunu, ve ne zaman yedekleyeceğini seç, sonra **Tamam**'ı seç.
 
-Düğüm yanıt verince kartında **Bağlı** yazar ve konteynerleri **Yedekler** altında görünür. [Düğümler](nodes.md) sayfası bunu bir örnekle adım adım anlatır.
+Düğüm yanıt verince kartında **Bağlı** yazar ve konteynerleri **Yedekler** altında görünür. Bir Windows ya da Linux bilgisayar da [masaüstü uygulamasıyla](desktop.md#join) aynı şekilde katılır. [Düğümler](nodes.md) sayfası bunu bir örnekle adım adım anlatır.
 
 ## Yolunu bulmak {#navigation}
 
