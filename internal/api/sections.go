@@ -111,7 +111,7 @@ func (h *Handler) offeredOnly(mux *http.ServeMux, next http.Handler) http.Handle
 		if h.svc != nil && h.svc.platformFn().Kind() == platform.KindDesktop && !h.svc.routeOffered(mux, r) {
 			writeJSON(w, http.StatusNotFound, map[string]any{
 				"ok": false, "code": codeSectionNotOffered,
-				"error": "this computer backs up its folders and disks only",
+				"error": "this computer only backs up its folders and disks",
 			})
 			return
 		}

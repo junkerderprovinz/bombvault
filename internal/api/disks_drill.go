@@ -24,8 +24,9 @@ const (
 const diskDrillSample = 32
 
 var (
-	errDiskNoImage   = errors.New("the set has no image to check yet")
-	errDiskBootDrill = errors.New("a start test runs on a server of the group, which this computer has none of")
+	errDiskNoImage      = errors.New("this set has no image to check yet")
+	errDiskBootDrill    = errors.New("start tests run on a BombVault server, and this computer can't send its images to one for that yet")
+	errDiskImageDamaged = errors.New("the newest image didn't read back the way it was written, so take a fresh one soon")
 )
 
 // RunDiskDrill checks the newest image of a set and records what it found.

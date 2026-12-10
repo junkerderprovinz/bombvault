@@ -63,6 +63,7 @@ func (r listedRepo) Forget(ctx context.Context, ids []string) error {
 type diskFixture struct {
 	*placementFixture
 	src, dst string
+	repo     *diskimagetest.Repo
 }
 
 func newDiskFixture(t *testing.T) diskFixture {
@@ -87,7 +88,7 @@ func newDiskFixture(t *testing.T) diskFixture {
 	f.svc.disks.openRepo = func(_ ResticEngine, at string, _ restic.Mode) diskimage.Repo {
 		return listedRepo{Repo: repo, eng: f.eng, at: filepath.ToSlash(at)}
 	}
-	return diskFixture{placementFixture: f, src: src, dst: dst}
+	return diskFixture{placementFixture: f, src: src, dst: dst, repo: repo}
 }
 
 func (f diskFixture) createSet() string {
@@ -214,7 +215,33 @@ func TestARestoreOntoASmallerDiskIsRefusedInThePlan(t *testing.T) {
 func TestABootDrillIsRefusedOnAComputer(t *testing.T) {
 	f := newDiskFixture(t)
 	id := f.createSet()
-	if res := f.do(http.MethodPost, "/api/disks/sets/"+id+"/drill", map[string]any{"kind": "boot"}); res["ok"] == true {
-		t.Errorf("boot drill = %v", res)
+	res := f.do(http.MethodPost, "/api/disks/sets/"+id+"/drill", map[string]any{"kind": "boot"})
+	if res["ok"] == true || res["reason"] != errDiskBootDrill.Error() {
+		t.Errorf("boot drill = %v, want the reason to show", res)
+	}
+}
+
+func TestADamagedImageFailsItsCheckWithAReasonToShow(t *testing.T) {
+	f := newDiskFixture(t)
+	id := f.createSet()
+	if _, err := f.svc.BackupDiskSet(context.Background(), id); err != nil {
+		t.Fatal(err)
+	}
+	_, snap := f.repo.Latest()
+	seg := snap.Files["SRC1/seg/000/00000000"]
+	if seg.Data == nil {
+		t.Fatalf("no first segment among %d files", len(snap.Files))
+	}
+	seg.Data = bytes.Clone(seg.Data)
+	seg.Data[0] ^= 0xff
+	snap.Files["SRC1/seg/000/00000000"] = seg
+
+	res := f.do(http.MethodPost, "/api/disks/sets/"+id+"/drill", map[string]any{"kind": "image"})
+	if res["ok"] == true || res["reason"] != errDiskImageDamaged.Error() {
+		t.Errorf("drill = %v", res)
+	}
+	set := f.do(http.MethodGet, "/api/disks/sets", nil)["sets"].([]any)[0].(map[string]any)
+	if drill := set["drills"].(map[string]any)["image"].(map[string]any); drill["ok"] != false || drill["at"] == float64(0) {
+		t.Errorf("image drill = %v, want a failed check on record", drill)
 	}
 }

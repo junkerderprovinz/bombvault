@@ -110,10 +110,16 @@ func (h *Handler) handleDiskDrill(w http.ResponseWriter, r *http.Request) {
 	}
 	d, err := h.svc.RunDiskDrill(r.Context(), r.PathValue("id"), body.Kind)
 	if err != nil {
-		writeJSON(w, http.StatusOK, diskFail(err))
+		env := diskFail(err)
+		env["reason"] = env["error"]
+		writeJSON(w, http.StatusOK, env)
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"ok": d.OK, "drill": diskDrillView{At: d.At, OK: d.OK}, "error": d.Detail})
+	out := map[string]any{"ok": d.OK, "drill": diskDrillView{At: d.At, OK: d.OK}}
+	if !d.OK {
+		out["error"], out["reason"] = d.Detail, errDiskImageDamaged.Error()
+	}
+	writeJSON(w, http.StatusOK, out)
 }
 
 func (h *Handler) handleListDiskImages(w http.ResponseWriter, r *http.Request) {
