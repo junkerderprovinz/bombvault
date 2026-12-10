@@ -1,0 +1,85 @@
+name: Image lab
+
+# Runs the Linux disk image tests of internal/imager in the throwaway QEMU
+# VM of scripts/imagelab: real disk stacks on loop devices, backed up and
+# restored onto empty disks, and a restored Debian system disk booted with
+# BIOS and UEFI, once with its UUIDs kept and once with a new root UUID.
+on:
+  push:
+    branches: ["**", "!renovate/**"]
+    paths:
+      - "internal/diskimage/**"
+      - "internal/imager/**"
+      - "scripts/imagelab/**"
+      - ".github/workflows/imagelab.yml"
+      - "go.mod"
+      - "go.sum"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lab:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      LAB: ${{ github.workspace }}/.lab
+      LAB_MEM: "4096"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version-file: go.mod
+
+      - name: Make room and allow KVM
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends qemu-system-x86 qemu-utils genisoimage ovmf
+          mkdir -p "$LAB"
+          curl -fsSL -o "$LAB/SHA512SUMS" https://cloud.debian.org/images/cloud/trixie/latest/SHA512SUMS
+
+      # The base image takes a while to build, ZFS module and all; it only
+      # changes with vm.sh or a new cloud image.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            .lab/*.qcow2
+          key: imagelab-${{ hashFiles('scripts/imagelab/vm.sh', '.lab/SHA512SUMS') }}
+
+      - name: Prepare the VM and the system disks
+        run: |
+          sh scripts/imagelab/vm.sh prepare
+          sh scripts/imagelab/vm.sh disks
+
+      - name: Run the lab tests
+        run: |
+          mkdir -p "$LAB/payload"
+          CGO_ENABLED=0 go test -c -tags imagelab -o "$LAB/payload/imager.test" ./internal/imager
+          cp scripts/imagelab/payload.sh "$LAB/payload/run.sh"
+          sh scripts/imagelab/vm.sh run payload subject.raw target.raw target2.raw
+
+      - name: Boot the restored system disks
+        run: |
+          for disk in target.raw target2.raw; do
+            sh scripts/imagelab/vm.sh boot "$disk"
+            sh scripts/imagelab/vm.sh boot --uefi "$disk"
+          done
+
+      - name: Keep the logs
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: imagelab-logs
+          path: |
+            .lab/out/
+            .lab/console.log
+          if-no-files-found: ignore
