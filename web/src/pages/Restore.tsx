@@ -270,11 +270,17 @@ function PickedEntry({
       >
         {loading && <p className="text-sm text-stone-textMuted">{t("common.loadingBackups")}</p>}
         {error !== null && <p className="text-sm text-statusFail">{error || t("common.loadBackupsFailed")}</p>}
-        {!loading && error === null && rows.length === 0 && newestBackup !== undefined && (
-          newestBackup !== null && definitionOnly(newestBackup) ? (
+        {!loading && error === null && rows.length === 0 && (
+          read.places.some((p) => p.state === "unreadable") ? (
+            <EmptyState nested glyph={<IconTabRecovery />} title={t("restorePage.placeUnreadable")} />
+          ) : newestBackup === undefined ? null : newestBackup !== null && definitionOnly(newestBackup) ? (
             <DefinitionOnly name={item.key} gone={isGone(item)} newest={newestBackup} t={t} />
           ) : (
-            <EmptyState nested glyph={<IconTabRecovery />} title={t("restoreWindow.noBackup")} />
+            <EmptyState
+              nested
+              glyph={<IconTabRecovery />}
+              title={t(read.places.every((p) => p.state === "read") ? "restoreWindow.noBackup" : "restorePage.noneReadYet")}
+            />
           )
         )}
         {rows.length > 0 && (

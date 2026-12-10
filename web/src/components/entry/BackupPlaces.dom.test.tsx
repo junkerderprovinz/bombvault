@@ -73,6 +73,20 @@ describe("BackupPlaces", () => {
   });
 });
 
+describe("BackupPlaces with a damaged snapshot", () => {
+  afterEach(cleanup);
+
+  it("names the snapshot and the command that removes it", () => {
+    const damaged = place({ state: "unreadable", error: "restic snapshots failed", code: "snapshot-damaged", snapshotId: "c54c84f7" });
+    renderWithProviders(<BackupPlaces timeline={timeline([damaged])} hueIndex={0} />);
+    const want = en["timeline.snapshotDamaged"]
+      .replace("{id}", "c54c84f7")
+      .replace("{command}", "restic repair snapshots --forget c54c84f7");
+    expect(screen.getByText((_, el) => el?.tagName === "P" && el.textContent?.replace(/[\u2066\u2069]/g, "") === want)).toBeTruthy();
+    expect(screen.getByText("restic repair snapshots --forget c54c84f7").getAttribute("dir")).toBe("ltr");
+  });
+});
+
 describe("BackupPlaces of an entry that only replicates", () => {
   afterEach(cleanup);
 

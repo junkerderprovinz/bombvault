@@ -380,6 +380,27 @@ describe("the backups of the picked entry", () => {
     expect(screen.queryByText(en["snapshots.configOnlyHint"])).toBeNull();
   });
 
+  it("say a storage location could not be read instead of that there is no backup, and name a damaged snapshot", async () => {
+    const damaged = { ...timelineOf([]).places[0], state: "unreadable" as const, code: "snapshot-damaged", snapshotId: "c54c84f7" };
+    getTimeline.mockResolvedValue({ ok: true, places: [damaged], rows: [] });
+    serveEntries(mocks, { runs: RUNS });
+    await renderPage();
+    expect(await screen.findByText(en["restorePage.placeUnreadable"])).toBeTruthy();
+    expect(screen.queryByText(en["restoreWindow.noBackup"])).toBeNull();
+    const want = en["timeline.snapshotDamaged"]
+      .replace("{id}", "c54c84f7")
+      .replace("{command}", "restic repair snapshots --forget c54c84f7");
+    expect(screen.getByText((_, el) => el?.tagName === "P" && el.textContent?.replace(/[\u2066\u2069]/g, "") === want)).toBeTruthy();
+  });
+
+  it("do not say an entry has no backup while a storage location is still to be read", async () => {
+    getTimeline.mockResolvedValue(timelineOf([], [BOX]));
+    serveEntries(mocks, { runs: RUNS });
+    await renderPage();
+    expect(await screen.findByText(en["restorePage.noneReadYet"])).toBeTruthy();
+    expect(screen.queryByText(en["restoreWindow.noBackup"])).toBeNull();
+  });
+
   it("lead to the page of the entry", async () => {
     await renderPage();
     await press(screen.getByRole("button", { name: en["restorePage.openEntry"] }));
