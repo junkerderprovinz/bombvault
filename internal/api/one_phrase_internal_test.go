@@ -157,11 +157,16 @@ func TestEnteringAFortressPhraseOnTheGroupsOwnMovesTheGroupThere(t *testing.T) {
 	waitLong(t, "the group to run on the fortress phrase", in.svc.pairing().Following)
 }
 
-func TestTheInstanceGoesByItsNameOrElseTheUnraidServers(t *testing.T) {
+func TestTheInstanceGoesByItsNameOrElseTheUnraidServersOrElseItsHosts(t *testing.T) {
 	in := newInstance(t, "", strings.Repeat("a1", 32))
 	in.svc.cfg.FlashDir = t.TempDir()
+	in.svc.hostName = func() (string, error) { return "3f2a9c1b0d4e", nil }
 	if got := in.svc.pairName(); got != "BombVault" {
-		t.Fatalf("without a name or a flash the instance is %q", got)
+		t.Fatalf("in a container Docker named, without a name or a flash the instance is %q", got)
+	}
+	in.svc.hostName = func() (string, error) { return "vps-helsinki", nil }
+	if got := in.svc.pairName(); got != "vps-helsinki" {
+		t.Fatalf("without a name or a flash the instance is %q, want its host's", got)
 	}
 	writeUnraidIdent(t, in.svc.cfg.FlashDir, "Tower")
 	if got := in.svc.pairName(); got != "Tower" {

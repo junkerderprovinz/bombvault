@@ -723,6 +723,8 @@ type Service struct {
 	// made. The page asks only in a group's first minute, so it need not
 	// outlive the run.
 	madeHere atomic.Pointer[[]byte]
+	// hostName reads the host's name, os.Hostname when nil.
+	hostName func() (string, error)
 	// joinTurn counts the times this instance set out to let in the instance
 	// joining, so only the latest goes on.
 	joinTurn       atomic.Uint64

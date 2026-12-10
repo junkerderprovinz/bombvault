@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"sync"
@@ -698,9 +699,27 @@ func (s *Service) pairName() string {
 }
 
 // defaultPairName is the name an instance without one of its own goes
-// by: the Unraid server's, or BombVault.
+// by: the Unraid server's, its host's, or BombVault.
 func (s *Service) defaultPairName() string {
-	return cmp.Or(s.serverName(), "BombVault")
+	return cmp.Or(s.serverName(), s.ownHostName(), "BombVault")
+}
+
+// dockerHostName is the name Docker gives a container that was given none,
+// the first twelve characters of its id, which says nothing to a person.
+var dockerHostName = regexp.MustCompile(`^[0-9a-f]{12}$`)
+
+// ownHostName is the name of the computer or container this instance runs
+// on, empty where it has none worth showing.
+func (s *Service) ownHostName() string {
+	read := s.hostName
+	if read == nil {
+		read = os.Hostname
+	}
+	name, err := read()
+	if err != nil || dockerHostName.MatchString(name) {
+		return ""
+	}
+	return strings.TrimSpace(name)
 }
 
 // serverName is the Unraid server's name, from the flash or else from what
