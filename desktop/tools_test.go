@@ -52,3 +52,32 @@ func TestTheToolsAreUnpackedOnceAndReplacedByANewBuild(t *testing.T) {
 		t.Errorf("after a new build restic holds %q", got)
 	}
 }
+
+func TestTheDiskImageHelperIsUnpackedOnLinuxWhenPacked(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("the helper is a Linux program")
+	}
+	packed := fstest.MapFS{
+		"build/tools/restic.gz":           {Data: gz(t, "restic")},
+		"build/tools/rclone.gz":           {Data: gz(t, "rclone")},
+		"build/tools/bombvault-imager.gz": {Data: gz(t, "imager")},
+	}
+	tools, err := unpackTools(packed, t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if runtime.GOOS != "linux" {
+		if tools.Imager != "" {
+			t.Fatalf("imager unpacked off Linux: %+v", tools)
+		}
+		return
+	}
+	if got, _ := os.ReadFile(tools.Imager); string(got) != "imager" {
+		t.Fatalf("imager holds %q", got)
+	}
+	delete(packed, "build/tools/bombvault-imager.gz")
+	tools, err = unpackTools(packed, t.TempDir())
+	if err != nil || tools.Imager != "" {
+		t.Fatalf("without a packed helper: %+v, %v", tools, err)
+	}
+}

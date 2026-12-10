@@ -16,9 +16,10 @@ import (
 	"github.com/junkerderprovinz/bombvault/internal/desktop"
 )
 
-// unpackTools writes the restic and rclone programs packed into the app
-// under dir, where they can run, and returns where they lie. A program
-// already there from the same build stays as it is.
+// unpackTools writes the restic and rclone programs packed into the app,
+// and on Linux the disk image helper, under dir, where they can run, and
+// returns where they lie. A program already there from the same build stays
+// as it is.
 func unpackTools(packed fs.FS, dir string) (desktop.Tools, error) {
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return desktop.Tools{}, err
@@ -37,6 +38,17 @@ func unpackTools(packed fs.FS, dir string) (desktop.Tools, error) {
 			t.Restic = dst
 		} else {
 			t.Rclone = dst
+		}
+	}
+	// The disk image helper is packed on Linux only, and a build without it
+	// still runs everything else.
+	if runtime.GOOS == "linux" {
+		if _, err := fs.Stat(packed, "build/tools/bombvault-imager.gz"); err == nil {
+			dst := filepath.Join(dir, "bombvault-imager")
+			if err := unpack(packed, "build/tools/bombvault-imager.gz", dst); err != nil {
+				return desktop.Tools{}, fmt.Errorf("bombvault-imager: %w", err)
+			}
+			t.Imager = dst
 		}
 	}
 	return t, nil

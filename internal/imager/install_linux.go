@@ -41,9 +41,13 @@ func Installed() bool {
 // Install sets the helper up for the user running this, asking for an
 // administrator's password once through pkexec.
 func Install(ctx context.Context, from From) error {
-	for _, p := range []string{from.Imager, from.Restic} {
+	for _, prog := range [][2]string{{"bombvault-imager", from.Imager}, {"restic", from.Restic}} {
+		name, p := prog[0], prog[1]
+		if p == "" {
+			return fmt.Errorf("the app is missing %s", name)
+		}
 		if _, err := os.Stat(p); err != nil {
-			return fmt.Errorf("the app is missing %s: %w", filepath.Base(p), err)
+			return fmt.Errorf("the app is missing %s: %w", name, err)
 		}
 	}
 	cmd := exec.CommandContext(ctx, "pkexec", "/bin/sh", "-c", installScript, "sh", //nolint:gosec // G204: a fixed script, the paths are its arguments

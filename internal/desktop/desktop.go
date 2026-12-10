@@ -40,7 +40,7 @@ const usage = `usage: bombvault-desktop <command>
   run [--port N] [--restic PATH] [--rclone PATH]
                   serve this computer's backups and their interface
   status          say whether the instance runs and where
-` + unitUsage
+` + unitUsage + imagerUsage
 
 // TrayFlag starts the desktop app with its window closed and only the tray
 // icon showing, as it starts when the user signs in.
@@ -69,6 +69,10 @@ func CLI(args []string, stdout, stderr io.Writer, packed Tools, app bool) int {
 		return installUnit(args[1:], stdout, app)
 	case "uninstall-unit":
 		return uninstallUnit(stdout)
+	case "install-imager":
+		return installImager(packed, stdout)
+	case "uninstall-imager":
+		return uninstallImager(stdout)
 	default:
 		_, _ = fmt.Fprint(stderr, usage)
 		return 2
@@ -80,6 +84,8 @@ func CLI(args []string, stdout, stderr io.Writer, packed Tools, app bool) int {
 type Tools struct {
 	Restic string
 	Rclone string
+	// Imager is the root helper for whole-disk images, on Linux only.
+	Imager string
 }
 
 func run(paths config.NativePaths, args []string, stderr io.Writer, packed Tools) int {

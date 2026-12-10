@@ -1,6 +1,7 @@
-// Command installer installs BombVault's desktop app on Windows. build.mjs
-// --installer copies BombVault.exe and the logo into build/ and builds this
-// around them. Linux gets the AppImage instead.
+// Command installer installs BombVault's desktop app. build.mjs --installer
+// copies BombVault.exe and the logo into build/ and builds this around them
+// for Windows; Linux gets the AppImage, and the choices marked for Linux
+// apply where PommelPorter installs it there.
 package main
 
 import (
@@ -102,6 +103,17 @@ func run() error {
 			Default: true,
 			Do:      []string{"install-unit"},
 			Undo:    []string{"uninstall-unit"},
+		}, {
+			// The helper that reads whole disks runs as root, so it is only
+			// set up when the person asks for it and gives the password.
+			ID: "imager",
+			Label: map[string]string{
+				"en": "Allow whole-disk backups (asks once for the administrator password)",
+				"de": "Ganze Platten sichern erlauben (fragt einmal nach dem Administrator-Passwort)",
+			},
+			Platforms: []string{"linux"},
+			Do:        []string{"install-imager"},
+			Undo:      []string{"uninstall-imager"},
 		}},
 		// The data folder and the storage locations are outside the install
 		// folder and stay.
