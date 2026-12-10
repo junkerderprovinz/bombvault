@@ -3596,6 +3596,8 @@ const fr: Partial<Translations> = {
   "placementCode.locationPasswordHidden": "Le mot de passe de cet emplacement est masqué et reste avec son serveur. Pour utiliser un autre serveur, saisissez l'emplacement complet avec son mot de passe.",
   "placementCode.locationDash": "L'hôte ou le distant rclone d'un emplacement de stockage ne peut pas commencer par un tiret. Saisissez son vrai nom.",
   "placementCode.linkOutOfMount": "Un lien au-dessus de ce chemin sort de Host Data, donc rien n'est lu ni écrit à travers lui. Supprimez le lien ou choisissez un autre chemin.",
+  "placementCode.linkOutOfMountDesktop": "{folder} se trouve derrière un lien, et BombVault ne lit ni n'écrit à travers les liens. Le lien pointe vers {path}. Choisissez plutôt ce dossier.",
+  "placementCode.linkOutOfMountDesktopUnknown": "{folder} se trouve derrière un lien, et BombVault ne lit ni n'écrit à travers les liens. Choisissez plutôt le dossier vers lequel pointe le lien.",
   "placementCode.pathAbsoluteTo": "Ceci est un chemin complet de l'hôte. Ici les chemins partent de Host Data, saisissez donc {path} à la place, ou utilisez un distant restic comme rest:, s3: ou rclone:.",
   "placementCode.pathAbsoluteToDesktop": "Ceci est un chemin complet. Saisissez {path} à la place, ou utilisez un distant restic comme rest:, s3: ou rclone:.",
 

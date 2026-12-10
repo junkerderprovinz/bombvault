@@ -3596,6 +3596,8 @@ const nl: Partial<Translations> = {
   "placementCode.locationPasswordHidden": "Het wachtwoord van deze locatie is verborgen en blijft bij zijn server. Typ voor een andere server de hele locatie met het wachtwoord.",
   "placementCode.locationDash": "De host of rclone-remote van een opslaglocatie kan niet met een streepje beginnen. Geef de echte naam op.",
   "placementCode.linkOutOfMount": "Een koppeling boven dit pad leidt uit Host Data, dus er wordt niets doorheen gelezen of geschreven. Verwijder de koppeling of kies een ander pad.",
+  "placementCode.linkOutOfMountDesktop": "{folder} ligt achter een koppeling, en BombVault leest en schrijft niet via koppelingen. De koppeling wijst naar {path}. Kies liever die map.",
+  "placementCode.linkOutOfMountDesktopUnknown": "{folder} ligt achter een koppeling, en BombVault leest en schrijft niet via koppelingen. Kies liever de map waar de koppeling naar wijst.",
   "placementCode.pathAbsoluteTo": "Dit is een volledig pad op de host. Paden beginnen hier bij Host Data, dus vul in plaats daarvan {path} in, of gebruik een restic-remote zoals rest:, s3: of rclone:.",
   "placementCode.pathAbsoluteToDesktop": "Dit is een volledig pad. Vul in plaats daarvan {path} in, of gebruik een restic-remote zoals rest:, s3: of rclone:.",
 

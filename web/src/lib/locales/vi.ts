@@ -3587,6 +3587,8 @@ const vi: Partial<Translations> = {
   "placementCode.locationPasswordHidden": "Mật khẩu của vị trí này được ẩn và ở lại với máy chủ của nó. Để dùng máy chủ khác, hãy nhập toàn bộ vị trí kèm mật khẩu.",
   "placementCode.locationDash": "Máy chủ hoặc remote rclone của vị trí lưu trữ không thể bắt đầu bằng dấu gạch nối. Hãy nhập tên thật.",
   "placementCode.linkOutOfMount": "Một liên kết phía trên đường dẫn này đi ra ngoài Host Data, nên không có gì được đọc hoặc ghi qua nó. Hãy xóa liên kết hoặc chọn đường dẫn khác.",
+  "placementCode.linkOutOfMountDesktop": "{folder} nằm sau một liên kết, và BombVault không đọc hay ghi qua liên kết. Liên kết trỏ tới {path}. Hãy chọn thư mục đó thay thế.",
+  "placementCode.linkOutOfMountDesktopUnknown": "{folder} nằm sau một liên kết, và BombVault không đọc hay ghi qua liên kết. Hãy chọn thư mục mà liên kết trỏ tới.",
   "placementCode.pathAbsoluteTo": "Đây là đường dẫn đầy đủ trên máy chủ. Đường dẫn ở đây bắt đầu từ Host Data, nên hãy nhập {path} thay vào đó, hoặc dùng remote restic như rest:, s3: hay rclone:.",
   "placementCode.pathAbsoluteToDesktop": "Đây là đường dẫn đầy đủ. Hãy nhập {path} thay vào đó, hoặc dùng remote restic như rest:, s3: hay rclone:.",
 

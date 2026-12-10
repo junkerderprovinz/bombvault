@@ -3607,6 +3607,8 @@ const ms: Partial<Translations> = {
   "placementCode.locationPasswordHidden": "Kata laluan lokasi ini disembunyikan dan kekal dengan pelayannya. Untuk menggunakan pelayan lain, taip seluruh lokasi dengan kata laluannya.",
   "placementCode.locationDash": "Hos atau remote rclone bagi lokasi storan tidak boleh bermula dengan tanda sengkang. Masukkan nama sebenar.",
   "placementCode.linkOutOfMount": "Pautan di atas laluan ini keluar dari Host Data, jadi tiada apa dibaca atau ditulis melaluinya. Buang pautan itu atau pilih laluan lain.",
+  "placementCode.linkOutOfMountDesktop": "{folder} berada di sebalik pautan, dan BombVault tidak membaca atau menulis melalui pautan. Pautan itu menghala ke {path}. Pilih folder itu sahaja.",
+  "placementCode.linkOutOfMountDesktopUnknown": "{folder} berada di sebalik pautan, dan BombVault tidak membaca atau menulis melalui pautan. Pilih folder yang dituju oleh pautan itu.",
   "placementCode.pathAbsoluteTo": "Ini laluan penuh pada hos. Laluan di sini bermula di Host Data, jadi masukkan {path} sebagai gantinya, atau guna remote restic seperti rest:, s3: atau rclone:.",
   "placementCode.pathAbsoluteToDesktop": "Ini laluan penuh. Masukkan {path} sebagai gantinya, atau guna remote restic seperti rest:, s3: atau rclone:.",
 

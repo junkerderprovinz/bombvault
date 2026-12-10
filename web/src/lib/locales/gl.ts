@@ -3607,6 +3607,8 @@ const gl: Partial<Translations> = {
   "placementCode.locationPasswordHidden": "O contrasinal deste lugar está oculto e queda co seu servidor. Para usar outro servidor, escribe o lugar completo co seu contrasinal.",
   "placementCode.locationDash": "O host ou o remoto de rclone dun lugar de almacenamento non pode comezar cun guión. Escribe o seu nome real.",
   "placementCode.linkOutOfMount": "Unha ligazón por riba desta ruta sae de Host Data, así que non se le nin se escribe nada a través dela. Quita a ligazón ou escolle outra ruta.",
+  "placementCode.linkOutOfMountDesktop": "{folder} está detrás dunha ligazón, e BombVault non le nin escribe a través de ligazóns. A ligazón apunta a {path}. Escolle ese cartafol.",
+  "placementCode.linkOutOfMountDesktopUnknown": "{folder} está detrás dunha ligazón, e BombVault non le nin escribe a través de ligazóns. Escolle o cartafol ao que apunta a ligazón.",
   "placementCode.pathAbsoluteTo": "Isto é unha ruta completa do equipo. Aquí as rutas comezan en Host Data, así que escribe {path}, ou usa un remoto de restic como rest:, s3: ou rclone:.",
   "placementCode.pathAbsoluteToDesktop": "Isto é unha ruta completa. Escribe {path} no seu lugar, ou usa un remoto de restic como rest:, s3: ou rclone:.",
 

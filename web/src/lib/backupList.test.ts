@@ -176,7 +176,7 @@ describe("the one status of a row", () => {
   });
 
   it("shows the last backup of a protected entry", () => {
-    expect(rowStatus(item(), 0)).toEqual({ is: "last", quiet: true });
+    expect(rowStatus(item(), 0)).toEqual({ is: "last" });
   });
 
   it("warns about an entry nothing will back up and waits for one that is scheduled", () => {
@@ -193,8 +193,8 @@ describe("the one status of a row", () => {
   });
 
   it("leaves only the date on an entry that is gone or whose kind is off, failed or not", () => {
-    expect(rowStatus(item({ installed: false, lastRunStatus: "failed" }), 0)).toEqual({ is: "last", quiet: false });
-    expect(rowStatus(item({ kindDisabled: true }), 0)).toEqual({ is: "last", quiet: false });
+    expect(rowStatus(item({ installed: false, lastRunStatus: "failed" }), 0)).toEqual({ is: "last" });
+    expect(rowStatus(item({ kindDisabled: true }), 0)).toEqual({ is: "last" });
   });
 });
 
@@ -220,7 +220,7 @@ describe("an entry with a replica", () => {
   });
 
   it("keeps the date of a backup when there is one", () => {
-    expect(rowStatus(item({ replica: { lastAt: 1, lastStatus: "success" } }), 0)).toEqual({ is: "last", quiet: true });
+    expect(rowStatus(item({ replica: { lastAt: 1, lastStatus: "success" } }), 0)).toEqual({ is: "last" });
   });
 
   it("reports its run under a key of its own", () => {

@@ -3591,6 +3591,8 @@ const sl: Partial<Translations> = {
   "placementCode.locationPasswordHidden": "Geslo te lokacije je skrito in ostane pri njenem strežniku. Za drug strežnik vnesi celotno lokacijo z geslom.",
   "placementCode.locationDash": "Gostitelj ali oddaljena lokacija rclone ne more začeti s pomišljajem. Vnesi pravo ime.",
   "placementCode.linkOutOfMount": "Povezava nad to potjo vodi iz Host Data, zato se prek nje nič ne bere in ne piše. Odstrani povezavo ali izberi drugo pot.",
+  "placementCode.linkOutOfMountDesktop": "{folder} je za povezavo, BombVault pa skozi povezave ne bere in ne piše. Povezava kaže na {path}. Raje izberi to mapo.",
+  "placementCode.linkOutOfMountDesktopUnknown": "{folder} je za povezavo, BombVault pa skozi povezave ne bere in ne piše. Raje izberi mapo, na katero kaže povezava.",
   "placementCode.pathAbsoluteTo": "To je polna pot na gostitelju. Poti se tu začnejo pri Host Data, zato namesto tega vnesi {path} ali uporabi oddaljeno lokacijo restic, kot je rest:, s3: ali rclone:.",
   "placementCode.pathAbsoluteToDesktop": "To je polna pot. Namesto nje vnesi {path} ali uporabi oddaljeno lokacijo restic, kot je rest:, s3: ali rclone:.",
 

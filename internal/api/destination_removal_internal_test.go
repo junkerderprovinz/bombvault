@@ -1,9 +1,11 @@
 package api
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
+	"log"
 	"net/http"
 	"net/http/httptest"
 	"slices"
@@ -505,5 +507,22 @@ func TestARefusalNamesTheCopyThatHoldsTheSection(t *testing.T) {
 
 	if got, want := s.busyErr("vms", errDomainBusy).Error(), "a copy is running on vms; try again when it finishes"; got != want {
 		t.Fatalf("refusal = %q, want %q", got, want)
+	}
+}
+
+func TestASectionWithoutALocationLeavesNoLineInTheLog(t *testing.T) {
+	f := newPlacementFixture(t)
+	settings := storedSettings(t, f.st)
+	settings.VMsPath = ""
+	var out bytes.Buffer
+	prev, flags := log.Writer(), log.Flags()
+	log.SetOutput(&out)
+	t.Cleanup(func() { log.SetOutput(prev); log.SetFlags(flags) })
+
+	if err := f.svc.locationClash(settings, "rest:https://elsewhere:8000/bv", locationSelf{}); err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(out.String(), "does not resolve") {
+		t.Fatalf("a section with no location yet is logged:\n%s", out.String())
 	}
 }

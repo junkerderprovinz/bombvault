@@ -48,14 +48,40 @@ func below(root, p string) bool {
 // ErrLinkEscape is returned when a link below the root leads out of it.
 var ErrLinkEscape = errors.New("paths: a link leads out of the root")
 
+// LinkError is ErrLinkEscape with the link a path ran into and, when the link
+// can be read, the folder it leads to.
+type LinkError struct {
+	Link   string
+	Target string
+}
+
+// Behind is where p, the link or a path below it, lies once the link is
+// followed, "" when that is not known.
+func (e *LinkError) Behind(p string) string {
+	rest, ok := strings.CutPrefix(p, e.Link)
+	if e.Target == "" || !ok || (rest != "" && !strings.HasPrefix(rest, "/")) {
+		return ""
+	}
+	return path.Join(e.Target, rest)
+}
+
+func (e *LinkError) Error() string { return ErrLinkEscape.Error() + ": " + e.Link }
+func (e *LinkError) Unwrap() error { return ErrLinkEscape }
+
 // ResolveForWrite is Resolve for a folder that is about to be written to. A
 // container that writes into its own share can plant a link there, so the
 // part of the path that exists has to stay inside root once its links are
-// followed.
+// followed. Under the root of a whole computer it stops at a link another
+// user could have made.
 func ResolveForWrite(root, sub string) (string, error) {
 	p, err := Resolve(root, sub)
 	if err != nil {
 		return "", err
+	}
+	if path.Clean(root) == "/" {
+		if err := refuseLinksOnTheWay(p); err != nil {
+			return "", err
+		}
 	}
 	realRoot, err := filepath.EvalSymlinks(hostfs.Native(root))
 	if errors.Is(err, fs.ErrNotExist) {
@@ -87,6 +113,41 @@ func ResolveForWrite(root, sub string) (string, error) {
 		}
 		return p, nil
 	}
+}
+
+// refuseLinksOnTheWay walks the part of p that exists from the top and stops
+// at a link someone else could have planted. Under the root of a whole
+// computer every link stays inside the root, so where it leads proves nothing.
+func refuseLinksOnTheWay(p string) error {
+	at := ""
+	for _, name := range strings.Split(strings.TrimPrefix(p, "/"), "/") {
+		at += "/" + name
+		fi, err := os.Lstat(hostfs.Native(at))
+		if errors.Is(err, fs.ErrNotExist) {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+		if linkToRefuse(fi) {
+			return &LinkError{Link: at, Target: linkTarget(at)}
+		}
+	}
+	return nil
+}
+
+// linkTarget is the folder the link at at leads to, "" when the link cannot
+// be read or leads to no drive.
+func linkTarget(at string) string {
+	native := hostfs.Native(at)
+	target, err := os.Readlink(native)
+	if err != nil {
+		return ""
+	}
+	if !filepath.IsAbs(target) {
+		target = filepath.Join(filepath.Dir(native), target)
+	}
+	return hostfs.Virtual(filepath.Clean(target))
 }
 
 // CheckStoredPath is ResolveForWrite for an absolute path stored earlier, which

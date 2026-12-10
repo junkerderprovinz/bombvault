@@ -30,7 +30,8 @@ export function SettingsBackupCard({
         text={text}
         app="BombVault"
         hueIndex={hueIndex}
-        onExport={exportSettingsFile}
+        // The card offers no seal here, so the password is all the export takes.
+        onExport={(password) => exportSettingsFile(password)}
         onImport={async (file, password) => {
           const res = await applyImport(file.text, password);
           if (!res.ok) throw importFailure(t, lang, res);

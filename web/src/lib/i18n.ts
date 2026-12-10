@@ -2774,6 +2774,8 @@ export const en = {
   "placementCode.locationPasswordHidden": "The password of this location is hidden and stays with its server. To use another server, type the whole location with its password.",
   "placementCode.locationDash": "The host or rclone remote of a storage location can't start with a dash. Enter its real name.",
   "placementCode.linkOutOfMount": "A link above this path leads out of the Host Data mount, so nothing is read or written through it. Remove the link or choose another path.",
+  "placementCode.linkOutOfMountDesktop": "{folder} is behind a link, and BombVault doesn't read or write through links. The link points to {path}. Choose that folder instead.",
+  "placementCode.linkOutOfMountDesktopUnknown": "{folder} is behind a link, and BombVault doesn't read or write through links. Choose the folder the link points to instead.",
   "placementCode.pathAbsoluteTo": "This is a full path on the host. Paths here start at the Host Data mount, so enter {path} instead, or use a restic remote such as rest:, s3: or rclone:.",
   "placementCode.pathAbsoluteToDesktop": "This is a full path. Enter {path} instead, or use a restic remote such as rest:, s3: or rclone:.",
 
@@ -9073,6 +9075,8 @@ export const de: Translations = {
   "placementCode.locationPasswordHidden": "Das Passwort dieses Orts ist ausgeblendet und bleibt bei seinem Server. Für einen anderen Server gib den ganzen Ort mit seinem Passwort ein.",
   "placementCode.locationDash": "Der Host oder das rclone-Remote eines Speicherorts kann nicht mit einem Bindestrich beginnen. Gib den echten Namen ein.",
   "placementCode.linkOutOfMount": "Ein Link über diesem Pfad führt aus dem Host-Data-Mount hinaus, darum wird durch ihn nichts gelesen oder geschrieben. Entferne den Link oder wähl einen anderen Pfad.",
+  "placementCode.linkOutOfMountDesktop": "{folder} liegt hinter einem Link, und durch Links liest und schreibt BombVault nicht. Der Link zeigt auf {path}. Wähl stattdessen diesen Ordner.",
+  "placementCode.linkOutOfMountDesktopUnknown": "{folder} liegt hinter einem Link, und durch Links liest und schreibt BombVault nicht. Wähl stattdessen den Ordner, auf den der Link zeigt.",
   "placementCode.pathAbsoluteTo": "Das ist ein vollständiger Pfad auf dem Host. Pfade hier beginnen beim Host-Data-Mount, gib also {path} ein, oder nimm ein restic-Remote wie rest:, s3: oder rclone:.",
   "placementCode.pathAbsoluteToDesktop": "Das ist ein vollständiger Pfad. Gib stattdessen {path} ein oder nimm ein restic-Remote wie rest:, s3: oder rclone:.",
 

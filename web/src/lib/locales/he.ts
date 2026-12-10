@@ -3596,6 +3596,8 @@ const he: Partial<Translations> = {
   "placementCode.locationPasswordHidden": "הסיסמה של המיקום הזה מוסתרת ונשארת עם השרת שלו. כדי להשתמש בשרת אחר, צריך להקליד את כל המיקום עם הסיסמה.",
   "placementCode.locationDash": "המארח או המרוחק של rclone במיקום אחסון לא יכול להתחיל במקף. צריך להזין את השם האמיתי.",
   "placementCode.linkOutOfMount": "קישור מעל הנתיב הזה יוצא מ־Host Data, ולכן שום דבר לא נקרא או נכתב דרכו. צריך להסיר את הקישור או לבחור נתיב אחר.",
+  "placementCode.linkOutOfMountDesktop": "{folder} נמצאת מאחורי קישור, ו-BombVault לא קורא ולא כותב דרך קישורים. הקישור מפנה אל {path}. בחר בתיקייה הזו במקום.",
+  "placementCode.linkOutOfMountDesktopUnknown": "{folder} נמצאת מאחורי קישור, ו-BombVault לא קורא ולא כותב דרך קישורים. בחר במקום זאת את התיקייה שהקישור מפנה אליה.",
   "placementCode.pathAbsoluteTo": "זה נתיב מלא במארח. הנתיבים כאן מתחילים ב־Host Data, אז צריך להזין {path} במקום, או להשתמש במרוחק של restic כמו rest:, s3: או rclone:.",
   "placementCode.pathAbsoluteToDesktop": "זה נתיב מלא. צריך להזין {path} במקום, או להשתמש במרוחק של restic כמו rest:, s3: או rclone:.",
 

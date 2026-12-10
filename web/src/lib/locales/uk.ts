@@ -3594,6 +3594,8 @@ const uk: Partial<Translations> = {
   "placementCode.locationPasswordHidden": "Пароль цього розташування приховано, і він лишається при своєму сервері. Щоб використати інший сервер, введіть усе розташування разом із паролем.",
   "placementCode.locationDash": "Хост або віддалене сховище rclone місця зберігання не може починатися з дефіса. Вкажіть справжню назву.",
   "placementCode.linkOutOfMount": "Посилання над цим шляхом виходить за межі Host Data, тому через нього нічого не читається і не записується. Видаліть посилання або виберіть інший шлях.",
+  "placementCode.linkOutOfMountDesktop": "{folder} розташована за посиланням, а BombVault не читає і не записує через посилання. Посилання веде до {path}. Краще вибери цю теку.",
+  "placementCode.linkOutOfMountDesktopUnknown": "{folder} розташована за посиланням, а BombVault не читає і не записує через посилання. Краще вибери теку, на яку веде посилання.",
   "placementCode.pathAbsoluteTo": "Це повний шлях на хості. Шляхи тут починаються від Host Data, тож уведіть натомість {path} або використайте віддалене місце restic, наприклад rest:, s3: чи rclone:.",
   "placementCode.pathAbsoluteToDesktop": "Це повний шлях. Уведіть натомість {path} або використайте віддалене місце restic, наприклад rest:, s3: чи rclone:.",
 

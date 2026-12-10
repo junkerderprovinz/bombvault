@@ -3607,6 +3607,8 @@ const bg: Partial<Translations> = {
   "placementCode.locationPasswordHidden": "Паролата на това място е скрита и остава при неговия сървър. За друг сървър въведи цялото място с паролата му.",
   "placementCode.locationDash": "Хостът или rclone отдалеченото място на място за съхранение не може да започва с тире. Въведи истинското му име.",
   "placementCode.linkOutOfMount": "Връзка над този път извежда извън Host Data, затова през нея нищо не се чете и не се записва. Премахни връзката или избери друг път.",
+  "placementCode.linkOutOfMountDesktop": "{folder} е зад връзка, а BombVault не чете и не записва през връзки. Връзката сочи към {path}. Избери тази папка вместо това.",
+  "placementCode.linkOutOfMountDesktopUnknown": "{folder} е зад връзка, а BombVault не чете и не записва през връзки. Избери вместо това папката, към която сочи връзката.",
   "placementCode.pathAbsoluteTo": "Това е пълен път на хоста. Пътищата тук започват от Host Data, затова въведи {path} вместо това или използвай отдалечено restic място като rest:, s3: или rclone:.",
   "placementCode.pathAbsoluteToDesktop": "Това е пълен път. Въведи {path} вместо това или използвай отдалечено restic място като rest:, s3: или rclone:.",
 
