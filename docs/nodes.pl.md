@@ -1,86 +1,79 @@
 # Węzły
 
-Węzeł to BombVault bez interfejsu WWW, na przykład na VPS-ie albo na małym serwerze u znajomego. Robi kopie zapasowe kontenerów i folderów na własnym serwerze, a BombVault, na którym go dodajesz, na tej stronie nazywany **instancją domową**, mówi mu, kiedy robić kopie i dokąd mają trafiać. Węzłem zarządzasz z interfejsu WWW instancji domowej, obok własnych elementów.
+Węzeł to inny BombVault, który dołączył do Twojego za pomocą frazy z dwunastu słów, na przykład na VPS-ie, na małym serwerze u znajomego albo na komputerze z [aplikacją desktopową](desktop.md). BombVault, do którego dołączył, na tej stronie nazywany **instancją domową**, może planować jego kopie zapasowe: co kopiuje, kiedy i dokąd trafiają kopie. Węzłem zarządzasz z interfejsu WWW instancji domowej, obok własnych elementów.
 
-![Karta węzła vps-falkenstein na stronie Instancje: Połączono, jego wersja, jego kopie na serwerze odbiorczym, kiedy każda sekcja robi kopie, oraz Zmień miejsce docelowe, Zastąp i Zwolnij.](assets/screenshots/nodes/card-dark.png#only-dark)
-![Karta węzła vps-falkenstein na stronie Instancje: Połączono, jego wersja, jego kopie na serwerze odbiorczym, kiedy każda sekcja robi kopie, oraz Zmień miejsce docelowe, Zastąp i Zwolnij.](assets/screenshots/nodes/card-light.png#only-light)
+![Karta węzła vps-falkenstein na stronie Instancje: Połączono, jego wersja, jego kopie na serwerze odbiorczym i to, kiedy każda sekcja robi kopie.](assets/screenshots/nodes/card-dark.png#only-dark)
+![Karta węzła vps-falkenstein na stronie Instancje: Połączono, jego wersja, jego kopie na serwerze odbiorczym i to, kiedy każda sekcja robi kopie.](assets/screenshots/nodes/card-light.png#only-light)
 
 ## Jak to działa {#how-it-works}
 
-- **Instancja domowa trzyma klucz węzła.** Gdy dodajesz węzeł, instancja domowa tworzy jego `APP_KEY`, zachowuje jego zapieczętowaną kopię i przekazuje go Tobie raz, w pliku compose węzła. Dzięki tej kopii instancja domowa dociera do węzła i otwiera jego kopie zapasowe.
-- **Węzeł nie potrzebuje otwartego portu.** Instancja domowa i węzeł rozmawiają przez relay własnym, prywatnym łączem, oddzielnie od Twojej grupy parowania. Instancja domowa zaczyna każde wywołanie i je podpisuje, a węzeł nie prosi instancji domowej o nic poza swoim powitaniem. Jedyne miejsce docelowe, które wymaga otwartego portu, to [trzymanie kopii na węźle](#keep-on-node).
+- **Węzeł sam tworzy swój klucz.** Gdy instancja domowa go przyjmuje, węzeł tworzy klucz, z którego wywodzą się jego łącze i jego kopie, i przekazuje instancji domowej kopię przez grupę, zapieczętowaną tak, że otworzy ją tylko ona. Dzięki tej kopii instancja domowa dociera do węzła i otwiera jego kopie zapasowe.
+- **Węzeł nie potrzebuje otwartego portu.** Instancja domowa i węzeł rozmawiają przez relay własnym, prywatnym łączem. Instancja domowa zaczyna każde wywołanie i je podpisuje, a węzeł nie prosi instancji domowej o nic poza swoim powitaniem. Jedyne miejsce docelowe, które wymaga otwartego portu, to [trzymanie kopii na węźle](#keep-on-node).
 - **Kopie zapasowe nigdy nie idą przez relay.** Węzeł wysyła je prosto tam, gdzie wybierzesz: na serwer odbiorczy instancji domowej, do jednego z miejsc docelowych instancji domowej albo na rest-server na samym węźle.
-- **Węzeł niczego sam nie planuje.** Nie uruchamia harmonogramów, nie wysyła powiadomień i nie dołącza do żadnej grupy ani twierdzy. Instancja domowa uruchamia jego kopie, pilnuje, jak idą, i wysyła alerty.
-- **Węzeł kopiuje kontenery i zestawy folderów.** Maszyny wirtualne, dysk flash, zbiory danych ZFS i autokopia zostają przy pełnych instalacjach.
+- **Instancja domowa planuje kopie węzła.** Dopóki instancja domowa planuje węzeł, uruchamia jego kopie, pilnuje, jak idą, i wysyła alerty. Gdy **Pozwól temu serwerowi planować** jest wyłączone, węzeł pozostaje członkiem grupy i robi kopie według własnego planu.
+- **Serwer kopiuje kontenery i zestawy folderów, komputer kopiuje foldery.** Maszyny wirtualne, dysk flash, zbiory danych ZFS i autokopia zostają przy pełnych instalacjach.
+- **Węzły dodane plikiem compose działają dalej.** Taki węzeł zachowuje swój `APP_KEY` i `NODE_HOME`, a ta strona dotyczy także jego. Nowe węzły dołączają za pomocą frazy.
 
 Łącze używa własnego relay instancji domowej, gdy jej grupa go ma, a w przeciwnym razie relay projektu, także wtedy, gdy instancja domowa paruje się bez relay.
 
 ## Zanim zaczniesz {#before-you-start}
 
-- **Hasło logowania na instancji domowej.** Dodanie węzła, ponowne pokazanie jego pliku compose i otwieranie jego elementów wymagają zalogowania hasłem, zobacz [Logowanie](configuration.md#login).
-- **Docker z Compose na serwerze węzła.**
+- **Hasło logowania na instancji domowej.** Dwanaście słów pojawia się dopiero po ponownym zalogowaniu hasłem, zobacz [Logowanie](configuration.md#login). Zwolnienie węzła i otwieranie jego elementów też wymagają zalogowania.
+- **BombVault na nowej instancji.** Na serwerze zainstaluj go tak, jak opisują [Pierwsze kroki](getting-started.md#generic-docker-host). Na komputerze z Windows albo Linuksem zainstaluj [aplikację desktopową](desktop.md#install).
 - **Miejsce na kopie zapasowe**, jedno z trzech opisanych w [Dokąd trafiają kopie](#placement). Najbezpieczniejszy jest serwer odbiorczy, bo węzeł nie może tam niczego usunąć.
 
 ## Dodawanie węzła {#add}
 
-1. Na instancji domowej otwórz **Instancje** i wybierz **Dodaj węzeł** w prawym dolnym rogu.
-2. **Nazwa.** Wpisz, jak węzeł ma się tu nazywać, na przykład tak jak serwer, i wybierz **Dalej**.
+1. Na instancji domowej otwórz **Instancje** i wybierz **Dodaj** w prawym dolnym rogu.
+2. **Rodzaj.** Wybierz **Serwer z BombVault** albo **Komputer** i wybierz **Dalej**. Gdy sekcja **Zbiory danych ZFS** jest włączona, okno proponuje też **Serwer ZFS**, na którym nie działa BombVault i z którym łączy się przez SSH, zobacz [Wysyłanie na serwer ZFS](zfs-datasets.md#replica-push).
+3. **Fraza.** Wybierz **Pokaż frazę** i zaloguj się ponownie, jeśli instancja domowa o to poprosi. Pojawia się dwanaście słów, a **Kopiuj** kopiuje je do schowka. Jeśli instancja domowa nie należy jeszcze do żadnej grupy, wybierz zamiast tego **Wygeneruj frazę**. Potem wpisz słowa na nowej instancji:
 
-    ![Okno Dodaj węzeł w pierwszym kroku, z wpisaną nazwą vps-helsinki.](assets/screenshots/nodes/add-name-dark.png#only-dark)
-    ![Okno Dodaj węzeł w pierwszym kroku, z wpisaną nazwą vps-helsinki.](assets/screenshots/nodes/add-name-light.png#only-light)
+    - **Na serwerze** otwórz tam interfejs WWW BombVault, przejdź do **Ustawienia, Parowanie**, wybierz **Wpisz frazę** i wpisz dwanaście słów.
+    - **Na komputerze** wybierz **Połącz z moim serwerem** przy pierwszym uruchomieniu aplikacji desktopowej albo później **Wpisz frazę** w **Ustawienia, Parowanie**, zobacz [Dołączanie do serwera](desktop.md#join).
 
-3. **Kopie zapasowe.** Wybierz, dokąd trafiają kopie, i uzupełnij to, o co pyta dane miejsce. **Robi kopie codziennie o** to godzina startu obu sekcji. Instancja domowa proponuje pół godziny po własnych kopiach kontenerów, żeby oba zadania nie sięgały naraz po te same dyski. Później na karcie możesz dać każdej sekcji własny plan. Wybierz **Dalej**.
+    Okno czeka z komunikatem **Oczekiwanie na dołączenie serwera…**, a potem pokazuje **vps-helsinki dołączył do tego serwera.** Wybierz **Dalej**.
 
-    ![Drugi krok: wybrany serwer odbiorczy, Adres dla węzłów wypełniony adresem https i Robi kopie codziennie o 03:00.](assets/screenshots/nodes/add-placement-dark.png#only-dark)
-    ![Drugi krok: wybrany serwer odbiorczy, Adres dla węzłów wypełniony adresem https i Robi kopie codziennie o 03:00.](assets/screenshots/nodes/add-placement-light.png#only-light)
+4. **Planowanie.** **Pozwól temu serwerowi planować** jest włączone. Wybierz, dokąd trafiają kopie, i uzupełnij to, o co pyta dane miejsce. **Robi kopie codziennie o** to godzina startu obu sekcji. Instancja domowa proponuje pół godziny po własnych kopiach kontenerów, żeby oba zadania nie sięgały naraz po te same dyski. Później na karcie możesz dać każdej sekcji własny plan.
 
-4. **Uruchomienie.** Okno pokazuje plik compose węzła z wypełnionymi `MODE`, `APP_KEY`, `NODE_HOME` i `NODE_NAME`. Skopiuj go i schowaj `APP_KEY` w bezpiecznym miejscu. Na serwerze węzła:
+    ![Krok Planowanie: wybrany serwer odbiorczy, Adres dla węzłów wypełniony adresem https i Robi kopie codziennie o 03:00.](assets/screenshots/nodes/add-placement-dark.png#only-dark)
+    ![Krok Planowanie: wybrany serwer odbiorczy, Adres dla węzłów wypełniony adresem https i Robi kopie codziennie o 03:00.](assets/screenshots/nodes/add-placement-light.png#only-light)
 
-    ```sh
-    mkdir -p /opt/bombvault-node && cd /opt/bombvault-node
-    nano docker-compose.yml   # wklej plik z okna
-    docker compose up -d
-    ```
+5. Wybierz **Gotowe**. Instancja domowa zapisuje plan, mówi węzłowi, dokąd trafiają jego kopie, sprawdza, czy węzeł tam dociera, i pokazuje **Kopie zapasowe trafiają do miejsca https://backup.tower.example.org.**
 
-    Zanim go uruchomisz, skieruj wolumen Host Data na dane, które chcesz kopiować, i ustaw `HOST_SOURCE_ROOT` na tę samą ścieżkę, tak jak w przykładzie poniżej.
+Gdy **Pozwól temu serwerowi planować** jest wyłączone, po **Gotowe** węzeł zostaje członkiem grupy i dalej działa według własnego planu. Karta komputera ma ten sam przełącznik, żeby włączyć planowanie później.
 
-5. Okno czeka na węzeł. Gdy węzeł odpowie, instancja domowa mówi mu, dokąd trafiają jego kopie, i sprawdza, czy węzeł tam dociera, a okno pokazuje **Węzeł vps-helsinki jest online i przyjmuje polecenia od tej instancji.**
-
-    ![Ostatni krok: plik compose, a potem węzeł online i jego kopie skierowane na serwer odbiorczy.](assets/screenshots/nodes/add-start-dark.png#only-dark)
-    ![Ostatni krok: plik compose, a potem węzeł online i jego kopie skierowane na serwer odbiorczy.](assets/screenshots/nodes/add-start-light.png#only-light)
-
-Okno możesz zamknąć, zanim węzeł odpowie. Jego karta pokazuje wtedy **Oczekiwanie na węzeł**, a instancja domowa powie mu, dokąd trafiają kopie, gdy tylko węzeł się pojawi.
+Komputer działa tak samo, z dwiema różnicami: kopiuje tylko foldery, więc **Robi kopie codziennie o** uruchamia jego foldery, i nie może sam trzymać swoich kopii. Jeśli adres serwera odbiorczego działa tylko w Twojej sieci domowej, krok o tym mówi. Laptop poza domem wstrzymuje wtedy kopie, dopóki nie wróci do domu albo nie połączy się przez VPN.
 
 ### Przykład: VPS, który robi kopie na serwer odbiorczy {#example-vps}
 
 Instancja domowa to maszyna Unraid o nazwie `tower`, na której działa [serwer odbiorczy](offsite-recovery.md#receiving-server). Reverse proxy publikuje go jako `https://backup.tower.example.org`. Na VPS-ie `vps-helsinki` działają Nextcloud i Caddy, a ich dane leżą w `/srv/appdata`.
 
-1. Na `tower`: **Instancje**, **Dodaj węzeł**, nazwa `vps-helsinki`, **Dalej**.
-2. Wybierz **Serwer odbiorczy tej instancji** i wpisz `https://backup.tower.example.org` w **Adres dla węzłów**. Kontenery instancji domowej robią kopie o 02:30, więc okno proponuje 03:00. Zostaw to i wybierz **Dalej**.
-3. Na VPS-ie zapisz plik z okna, zmieniając wolumeny i `HOST_SOURCE_ROOT` na `/srv/appdata`:
+1. Na VPS-ie uruchom BombVault ze zwykłym plikiem compose, z wolumenem Host Data i `HOST_SOURCE_ROOT` ustawionymi na `/srv/appdata` i z własnym `APP_KEY`, zobacz [Jedno wymagane ustawienie](getting-started.md#the-one-required-setting). Port jest przypięty do `127.0.0.1`, więc interfejs WWW nie jest dostępny z internetu:
 
     ```yaml
     services:
-      bombvault-node:
+      bombvault:
         image: junkerderprovinz/bombvault:latest
         restart: unless-stopped
-        hostname: bombvault-node
-        container_name: bombvault-node
+        hostname: vps-helsinki
+        container_name: bombvault
         volumes:
           - ./config:/config
           - /var/run/docker.sock:/var/run/docker.sock
           - /srv/appdata:/host/user
         environment:
-          MODE: node
-          APP_KEY: "<filled in by home>"
-          NODE_HOME: "<filled in by home>"
-          NODE_NAME: "vps-helsinki"
+          APP_KEY: "<64 hex characters>"
           PLATFORM: generic
           HOST_SOURCE_ROOT: /srv/appdata
+        ports:
+          - "127.0.0.1:3443:3443"
     ```
 
-4. `docker compose up -d`. Kilka sekund później okno na `tower` mówi, że węzeł jest online, i **Kopie zapasowe trafiają do miejsca https://backup.tower.example.org.**
-5. O 03:00 instancja domowa uruchamia kopie węzła. Następnego ranka karta **Węzły** w przeglądzie pokazuje ostatnią kopię `vps-helsinki`, a **Kopie zapasowe** wymieniają jego kontenery w osobnej sekcji.
+2. `docker compose up -d`, potem otwórz tunel poleceniem `ssh -L 3443:localhost:3443 vps-helsinki` i otwórz `https://localhost:3443` na swoim komputerze.
+3. Na `tower`: **Instancje**, **Dodaj**, **Serwer z BombVault**, **Dalej**, **Pokaż frazę**. Na VPS-ie: **Ustawienia, Parowanie**, **Wpisz frazę** i wpisz dwanaście słów.
+4. Kilka sekund później okno na `tower` pokazuje **vps-helsinki dołączył do tego serwera.** Wybierz **Dalej**.
+5. Wybierz **Serwer odbiorczy tej instancji** i wpisz `https://backup.tower.example.org` w **Adres dla węzłów**. Kontenery instancji domowej robią kopie o 02:30, więc okno proponuje 03:00. Zostaw to i wybierz **Gotowe**.
+6. O 03:00 instancja domowa uruchamia kopie węzła. Następnego ranka karta **Węzły** w przeglądzie pokazuje ostatnią kopię `vps-helsinki`, a **Kopie zapasowe** wymieniają jego kontenery w osobnej sekcji.
 
 Jak BombVault znajduje dane kontenera na zwykłym hoście Docker, opisuje [Wykrywanie źródeł kopii zapasowej](configuration.md#backup-source-detection).
 
@@ -94,7 +87,7 @@ Węzeł zapisuje na serwer odbiorczy instancji domowej w trybie append-only: mo�
 
 Jeśli instancja domowa nie ma jeszcze serwera odbiorczego, krok to mówi i proponuje **Skonfiguruj serwer odbiorczy**. Instancja domowa nie potrzebuje do tego grupy. Wybierz folder na udziale i port, kliknij **Skonfiguruj i dalej**, a potem **Gotowe**, gdy okno pokaże serwer, i krok idzie dalej z nim. Szczegóły są w sekcji [Serwer odbiorczy](offsite-recovery.md#receiving-server).
 
-Węzeł dociera do serwera pod **Adres dla węzłów**, który ustawiasz w drugim kroku albo w oknie **Serwer odbiorczy**. Węzeł zwykle wysyła z internetu, więc adres musi być jednym z tych:
+Węzeł dociera do serwera pod **Adres dla węzłów**, który ustawiasz w kroku Planowanie albo w oknie **Serwer odbiorczy**. Węzeł zwykle wysyła z internetu, więc adres musi być jednym z tych:
 
 - `https://`, na przykład za reverse proxy, Pangolinem albo tunelem. Gdy serwer pokazuje własny certyfikat zamiast certyfikatu publicznego urzędu, wklej go w formacie PEM w **Certyfikat**.
 - `http://` z prywatnym adresem IP, na przykład `10.0.0.5` na łączu WireGuard albo `100.101.102.103` w Tailscale.
@@ -109,10 +102,10 @@ Węzeł loguje się [zapisanymi danymi logowania](offsite-recovery.md#sign-ins) 
 
 ### Trzymaj je na węźle {#keep-on-node}
 
-Węzeł sam trzyma swoje kopie za własnym rest-serverem w trybie append-only, a instancja domowa pobiera kopię każdej sekcji do własnej pamięci. To pasuje do węzła, któremu instancja domowa nie może zaoferować miejsca. To jedyne miejsce docelowe, które wymaga otwartego portu.
+Węzeł sam trzyma swoje kopie za własnym rest-serverem w trybie append-only, a instancja domowa pobiera kopię każdej sekcji do własnej pamięci. To pasuje do serwera, któremu instancja domowa nie może zaoferować miejsca. To jedyne miejsce docelowe, które wymaga otwartego portu, a komputer go nie oferuje.
 
-![Drugi krok z wybranym Trzymaj je na węźle, adresem https://203.0.113.7:8443 i uwagą o otwartym porcie.](assets/screenshots/nodes/add-keep-dark.png#only-dark)
-![Drugi krok z wybranym Trzymaj je na węźle, adresem https://203.0.113.7:8443 i uwagą o otwartym porcie.](assets/screenshots/nodes/add-keep-light.png#only-light)
+![Krok Planowanie z wybranym Trzymaj je na węźle, adresem https://203.0.113.7:8443 i uwagą o otwartym porcie.](assets/screenshots/nodes/add-keep-dark.png#only-dark)
+![Krok Planowanie z wybranym Trzymaj je na węźle, adresem https://203.0.113.7:8443 i uwagą o otwartym porcie.](assets/screenshots/nodes/add-keep-light.png#only-light)
 
 1. W **Adres węzła** wpisz, gdzie instancja domowa dociera do węzła: jego publiczny adres i wolny port, na przykład `https://203.0.113.7:8443`, bez folderu na końcu. `http://` używaj tylko z prywatnym adresem, jak wyżej.
 2. Węzeł uruchamia na tym porcie kontener `bombvault-node-rest-server`, z repozytoriami w folderze `bombvault-node` pod Host Data. Przy `https://` tworzy certyfikat dla tego adresu, a instancja domowa go przypina.
@@ -122,7 +115,7 @@ Instancja domowa pobiera sekcję zaraz po zakończeniu jej kopii na węźle, a a
 
 ### Kopie poza siedzibą razem z kopiami instancji domowej {#copy-onward}
 
-Włącz **Kopiuj poza siedzibę razem z kopiami tej instancji** w kroku **Kopie zapasowe** albo w **Zmień miejsce docelowe**, a instancja domowa kopiuje kontenery i zestawy folderów węzła do tych miejsc docelowych, do których kopiują jej własne sekcje Containers i Foldery, według tego samego planu. Węzeł nie potrzebuje do tego własnego folderu ani własnego planu kopii.
+Włącz **Kopiuj poza siedzibę razem z kopiami tej instancji** w kroku Planowanie albo w **Zmień miejsce docelowe**, a instancja domowa kopiuje kontenery i zestawy folderów węzła do tych miejsc docelowych, do których kopiują jej własne sekcje Containers i Foldery, według tego samego planu. Węzeł nie potrzebuje do tego własnego folderu ani własnego planu kopii.
 
 - Kopie leżą w tych samych repozytoriach co kopie instancji domowej, pod hostem węzła. Reguły instancji domowej w tym miejscu ich nie ruszają, a instancja domowa przechowuje je według reguły węzła, tej samej, według której [porządkuje kopie węzła](#schedule).
 - Instancja domowa czyta repozytoria węzła własnym kluczem i zapisuje z własnymi danymi logowania do tego miejsca. Węzeł nie dostaje nowych danych logowania, a serwer odbiorczy zostaje w trybie append-only. Przy węźle, który sam trzyma swoje kopie, instancja domowa kopiuje to, co pobrała.
@@ -137,13 +130,14 @@ Włącz **Kopiuj poza siedzibę razem z kopiami tej instancji** w kroku **Kopie 
 
 ## Kiedy węzły robią kopie {#schedule}
 
-Harmonogramem każdego węzła zarządza instancja domowa. Karta pokazuje plan dla każdej sekcji, na przykład **Containers** *codziennie o 2:00* i **Foldery** *co tydzień (nd) o 4:00*. Kliknięcie otwiera ten sam edytor co w [Harmonogramy](schedules.md#plans), a zmiana zapisuje się od razu.
+Harmonogramem każdego węzła, który planuje, zarządza instancja domowa. Karta pokazuje plan dla każdej sekcji, na przykład **Containers** *codziennie o 2:00* i **Foldery** *co tydzień (nd) o 4:00*, a karta komputera pokazuje tylko **Foldery**. Kliknięcie otwiera ten sam edytor co w [Harmonogramy](schedules.md#plans), a zmiana zapisuje się od razu.
 
 ![Plan kontenerów węzła otwarty z jego karty, z Wył., Codziennie, Co tydzień, Co N dni i Cron.](assets/screenshots/nodes/schedule-dark.png#only-dark)
 ![Plan kontenerów węzła otwarty z jego karty, z Wył., Codziennie, Co tydzień, Co N dni i Cron.](assets/screenshots/nodes/schedule-light.png#only-light)
 
-- **Węzeł, którego nie było**, uruchamia pominięte kopie, gdy tylko wróci. Instancja domowa sprawdza co pięć minut.
+- **Węzeł, którego nie było**, uruchamia pominięte kopie, gdy tylko wróci. Instancja domowa sprawdza co pięć minut. Tak samo robi komputer, który był wyłączony albo uśpiony.
 - **Zajęty węzeł** dostaje ponowne zapytanie pięć minut później.
+- **Komputer wstrzymuje należną kopię**, gdy działa na baterii, jest w sieci z limitem danych, ktoś przy nim włączył pauzę albo nie może dotrzeć do miejsca, do którego trafiają jego kopie. Jego karta pokazuje wtedy **Kopia czeka** z powodem, na przykład **Na baterii**, obok **Ostatnia kopia zapasowa**.
 - **Gdy instancja domowa porządkuje** stare kopie węzła, węzeł niczego nie uruchamia, dopóki instancja domowa nie skończy. Na serwerze odbiorczym i na samym węźle to okno otwiera się w każdą niedzielę o 03:00 i trwa do sześciu godzin. W miejscu docelowym idzie za planem kopii poza siedzibą, jaki instancja domowa ma dla tego miejsca. Instancja domowa przechowuje kopie według własnej reguły sekcji w **Jak długo przechowywać** albo według reguły miejsca, jeśli ją ma.
 - **Na liście przebiegów węzła** kopie i przywracania uruchomione przez instancję domową są oznaczone jako uruchomione przez instancję domową.
 
@@ -164,7 +158,7 @@ Nadzór odbiornika na instancji domowej obejmuje też każde repozytorium węzł
 
 ## Elementy węzła {#entries}
 
-W **Kopie zapasowe** listy Containers i Foldery mają pod Twoimi elementami sekcję dla każdego węzła. Własny kontener węzła jest pominięty. **Utwórz kopię teraz** w menu elementu uruchamia jego kopię na węźle, a **Otwórz** otwiera jego stronę.
+W **Kopie zapasowe** listy Containers i Foldery mają pod Twoimi elementami sekcję dla każdego węzła, a komputer ma ją tylko na liście Foldery. Własny kontener węzła jest pominięty. **Utwórz kopię teraz** w menu elementu uruchamia jego kopię na węźle, a **Otwórz** otwiera jego stronę.
 
 W sekcji węzła na liście Foldery **Dodaj zestaw folderów** dodaje zestaw folderów na węźle, a **Edytuj** w menu zestawu go zmienia. Oba otwierają to samo okno co dla Twoich własnych zestawów. Wybór folderów w tym oknie przegląda foldery węzła, ale nie tworzy tam nowych.
 
@@ -178,14 +172,16 @@ Strona elementu węzła pokazuje **Na węźle** i nazwę węzła oraz wymienia j
 
 Przez instancję domową docierasz do stałej listy własnych tras węzła: jego kontenerów, zestawów folderów, przebiegów i anomalii oraz do robienia ich kopii i przywracania. Ustawienia, klucze i pamięć węzła pozostają poza zasięgiem, a nic na tej liście niczego nie usuwa. Zobacz [Węzły w API](api.md#nodes).
 
-## Zastępowanie i zwalnianie {#replace-release}
+## Ponowne łączenie i zwalnianie {#replace-release}
 
-**Zastąp** pokazuje ponownie plik compose węzła, po zalogowaniu hasłem. Użyj go, żeby przenieść węzeł na inny serwer albo go odbudować: uruchom tam plik i wyłącz stary serwer. Ten sam `APP_KEY` i `NODE_HOME` sprawiają, że to znów ten sam węzeł, z jego kopiami i historią. Instancja domowa przechowuje dla każdego węzła jego zestawy folderów, kontenery z tym, czego trzeba, żeby je odtworzyć, i przebiegi. Gdy węzeł startuje z pustym folderem `config`, instancja domowa przyjmuje go ponownie, mówi mu, dokąd idą jego kopie, i przed następną kopią oddaje mu to wszystko, więc węzeł może przywrócić kontener, którego już nie ma. Na nowym serwerze węzeł, który sam trzyma swoje kopie, zaczyna z pustymi repozytoriami. Jego wcześniejsze kopie zostają w tych, które pobrała instancja domowa. Dwa serwery z tym samym `APP_KEY` liczą się jako jeden węzeł, więc nigdy nie uruchamiaj obu.
+**Połącz ponownie** na karcie węzła znów pokazuje dwanaście słów, po zalogowaniu hasłem. Użyj tego, gdy węzeł został postawiony od nowa, na tym samym serwerze albo na innym: zainstaluj tam BombVault, wpisz słowa w **Ustawienia, Parowanie** i wyłącz stary serwer, jeśli jeszcze działa. Węzeł odzyskuje swój klucz przez łącze grupy i odnajduje swoje kopie. Instancja domowa przechowuje dla każdego węzła jego zestawy folderów, kontenery z tym, czego trzeba, żeby je odtworzyć, i przebiegi, a przed następną kopią oddaje mu to wszystko, więc węzeł może przywrócić kontener, którego już nie ma. Na nowym serwerze węzeł, który sam trzyma swoje kopie, zaczyna z pustymi repozytoriami. Jego wcześniejsze kopie zostają w tych, które pobrała instancja domowa.
 
-**Zwolnij** puszcza węzeł wolno. Przestaje przyjmować polecenia od instancji domowej i nie robi już żadnych kopii. Jego kopie zostają tam, gdzie są, podobnie jak każda kopia, którą pobrała instancja domowa. Jego login na serwerze odbiorczym znika, a instancja domowa przestaje pilnować jego repozytoriów. Węzeł, którego nie ma, gdy go zwalniasz, zachowuje kartę ze stanem **Trwa zwalnianie**, dopóki się o tym nie dowie. Zwolniony węzeł nie przyjmie już żadnej instancji domowej z tym samym `APP_KEY`. Żeby znów użyć tego serwera, dodaj go jako nowy węzeł i uruchom z nowym plikiem compose i pustym folderem `config`.
+Węzeł dodany plikiem compose wraca z tym samym plikiem: ten sam `APP_KEY` i `NODE_HOME` sprawiają, że to znów ten sam węzeł. Dwa serwery z tym samym `APP_KEY` liczą się jako jeden węzeł, więc nigdy nie uruchamiaj obu.
+
+**Zwolnij** puszcza węzeł wolno. Przestaje przyjmować polecenia od instancji domowej i nie robi już dla niej żadnych kopii. Jego kopie zostają tam, gdzie są, podobnie jak każda kopia, którą pobrała instancja domowa. Jego login na serwerze odbiorczym znika, a instancja domowa przestaje pilnować jego repozytoriów. Węzeł, którego nie ma, gdy go zwalniasz, zachowuje kartę ze stanem **Trwa zwalnianie**, dopóki się o tym nie dowie. Żeby instancja domowa znów go planowała, dodaj go przez **Dodaj** jako nowy węzeł.
 
 ## Bezpieczeństwo {#security}
 
-Jeśli instancja domowa zostanie przejęta, atakujący kontroluje też jej węzły, a węzeł ma w ręku Dockera swojego serwera, czyli tam roota. Chroń instancję domową hasłem i trzymaj ją z dala od internetu. Jeśli przejęty zostanie węzeł, atakujący nie dostaje grupy parowania, twierdzy, innego węzła ani innego repozytorium i nie może usunąć historii na serwerze odbiorczym. Szczegóły są w [Węzły w modelu bezpieczeństwa](configuration.md#nodes).
+Jeśli instancja domowa zostanie przejęta, atakujący kontroluje też jej węzły, a węzeł serwerowy ma w ręku Dockera swojego serwera, czyli tam roota. Chroń instancję domową hasłem i trzymaj ją z dala od internetu. Jeśli przejęty zostanie węzeł, atakujący nie dostaje innego węzła ani repozytorium innego węzła i nie może usunąć historii na serwerze odbiorczym. Szczegóły są w [Węzły w modelu bezpieczeństwa](configuration.md#nodes).
 
-[Zestaw odzyskiwania](offsite-recovery.md#recovery-kit) ma rozdział **Węzły** z `APP_KEY` każdego węzła, jego hasłem restic i jego repozytoriami, więc możesz przywrócić węzeł albo jego kopie zwykłym resticiem.
+[Zestaw odzyskiwania](offsite-recovery.md#recovery-kit) ma rozdział **Węzły** z kluczem każdego węzła, jego hasłem restic i jego repozytoriami, więc możesz przywrócić węzeł albo jego kopie zwykłym resticiem.

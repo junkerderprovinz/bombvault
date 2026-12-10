@@ -1,86 +1,79 @@
 # Knoten
 
-Ein Knoten ist ein BombVault ohne Weboberfläche, etwa auf einem VPS oder auf einem kleinen Server bei einem Freund. Er sichert die Container und Ordner auf seinem eigenen Server. Das BombVault, auf dem du ihn hinzufügst, auf dieser Seite **Heiminstanz** genannt, sagt ihm, wann er sichert und wohin die Sicherungen gehen. Du verwaltest ihn in der Weboberfläche der Heiminstanz, gleich neben deinen eigenen Einträgen.
+Ein Knoten ist ein weiteres BombVault, das deinem mit der Phrase aus zwölf Wörtern beigetreten ist, etwa auf einem VPS, auf einem kleinen Server bei einem Freund oder auf einem Computer mit der [Desktop-App](desktop.md). Das BombVault, dem er beigetreten ist, auf dieser Seite **Heiminstanz** genannt, kann seine Sicherungen planen: was er sichert, wann und wohin die Sicherungen gehen. Du verwaltest ihn in der Weboberfläche der Heiminstanz, gleich neben deinen eigenen Einträgen.
 
-![Die Karte des Knotens vps-falkenstein auf der Seite Instanzen: Verbunden, seine Version, seine Sicherungen auf dem Empfangsserver, wann jeder Bereich sichert, und Ziel ändern, Ersetzen und Freigeben.](assets/screenshots/nodes/card-dark.png#only-dark)
-![Die Karte des Knotens vps-falkenstein auf der Seite Instanzen: Verbunden, seine Version, seine Sicherungen auf dem Empfangsserver, wann jeder Bereich sichert, und Ziel ändern, Ersetzen und Freigeben.](assets/screenshots/nodes/card-light.png#only-light)
+![Die Karte des Knotens vps-falkenstein auf der Seite Instanzen: Verbunden, seine Version, seine Sicherungen auf dem Empfangsserver und wann jeder Bereich sichert.](assets/screenshots/nodes/card-dark.png#only-dark)
+![Die Karte des Knotens vps-falkenstein auf der Seite Instanzen: Verbunden, seine Version, seine Sicherungen auf dem Empfangsserver und wann jeder Bereich sichert.](assets/screenshots/nodes/card-light.png#only-light)
 
 ## So funktioniert es {#how-it-works}
 
-- **Die Heiminstanz hält den Schlüssel des Knotens.** Wenn du einen Knoten hinzufügst, erzeugt die Heiminstanz seinen `APP_KEY`, behält eine versiegelte Kopie und gibt ihn dir ein einziges Mal, in der Compose-Datei des Knotens. Mit dieser Kopie erreicht die Heiminstanz den Knoten und öffnet seine Sicherungen.
-- **Der Knoten braucht keinen offenen Port.** Heiminstanz und Knoten sprechen über das Relay miteinander, über eine eigene private Verbindung, getrennt von deiner Koppelgruppe. Die Heiminstanz beginnt jeden Aufruf und signiert ihn, und der Knoten schickt ihr nichts außer seinem Hallo. Das einzige Ziel, das einen offenen Port braucht, ist [Auf dem Knoten aufbewahren](#keep-on-node).
+- **Der Knoten erzeugt seinen Schlüssel selbst.** Wenn die Heiminstanz ihn aufnimmt, erzeugt der Knoten den Schlüssel, aus dem seine Verbindung und seine Sicherungen abgeleitet werden, und gibt der Heiminstanz über die Gruppe eine Kopie, die nur sie entsiegeln kann. Mit dieser Kopie erreicht die Heiminstanz den Knoten und öffnet seine Sicherungen.
+- **Der Knoten braucht keinen offenen Port.** Heiminstanz und Knoten sprechen über das Relay miteinander, über eine eigene private Verbindung. Die Heiminstanz beginnt jeden Aufruf und signiert ihn, und der Knoten schickt ihr nichts außer seinem Hallo. Das einzige Ziel, das einen offenen Port braucht, ist [Auf dem Knoten aufbewahren](#keep-on-node).
 - **Sicherungen laufen nie über das Relay.** Der Knoten schickt sie direkt an den Ort, den du gewählt hast: den Empfangsserver der Heiminstanz, einen ihrer Speicherorte oder einen rest-server auf dem Knoten selbst.
-- **Der Knoten plant nichts selbst.** Er hat keine eigenen Zeitpläne, schickt keine Benachrichtigungen und tritt keiner Gruppe und keiner Festung bei. Die Heiminstanz startet seine Sicherungen, verfolgt, wie sie laufen, und schickt die Alarme.
-- **Ein Knoten sichert Container und Ordner-Sets.** VMs, der Flash, ZFS-Datasets und das Selbstbackup bleiben vollen Installationen vorbehalten.
+- **Die Heiminstanz plant die Sicherungen des Knotens.** Solange die Heiminstanz einen Knoten plant, startet sie seine Sicherungen, verfolgt, wie sie laufen, und schickt die Alarme. Ist **Von diesem Server planen lassen** aus, bleibt der Knoten Mitglied der Gruppe und sichert nach seinem eigenen Plan.
+- **Ein Server sichert Container und Ordner-Sets, ein Computer sichert Ordner.** VMs, der Flash, ZFS-Datasets und das Selbstbackup bleiben vollen Installationen vorbehalten.
+- **Knoten, die mit einer Compose-Datei hinzugefügt wurden, laufen weiter.** So ein Knoten behält seinen `APP_KEY` und sein `NODE_HOME`, und diese Seite gilt auch für ihn. Neue Knoten treten mit der Phrase bei.
 
 Die Verbindung nutzt das eigene Relay der Heiminstanz, wenn ihre Gruppe eines hat, sonst das Relay des Projekts. Das gilt auch, wenn die Heiminstanz ohne Relay koppelt.
 
 ## Bevor du anfängst {#before-you-start}
 
-- **Ein Login-Passwort auf der Heiminstanz.** Einen Knoten hinzufügen, seine Compose-Datei erneut zeigen und seine Einträge öffnen geht nur mit einer Anmeldung per Passwort, siehe [Login](configuration.md#login).
-- **Docker mit Compose auf dem Server des Knotens.**
+- **Ein Login-Passwort auf der Heiminstanz.** Die zwölf Wörter erscheinen erst, wenn du dich noch einmal mit dem Passwort anmeldest, siehe [Login](configuration.md#login). Einen Knoten freigeben und seine Einträge öffnen geht ebenfalls nur mit einer Anmeldung.
+- **BombVault auf der neuen Instanz.** Auf einem Server installierst du es, wie unter [Erste Schritte](getting-started.md#generic-docker-host) beschrieben. Auf einem Windows- oder Linux-Computer installierst du die [Desktop-App](desktop.md#install).
 - **Ein Ort für die Sicherungen**, einer der drei unter [Wohin die Sicherungen gehen](#placement). Der Empfangsserver ist die sicherste Wahl, weil der Knoten dort nichts löschen kann.
 
 ## Einen Knoten hinzufügen {#add}
 
-1. Öffne auf der Heiminstanz **Instanzen** und wähle unten rechts **Knoten hinzufügen**.
-2. **Name.** Gib ein, wie der Knoten hier heißen soll, zum Beispiel wie der Server, und wähle **Weiter**.
+1. Öffne auf der Heiminstanz **Instanzen** und wähle unten rechts **Hinzufügen**.
+2. **Art.** Wähle **Server mit BombVault** oder **Computer** und dann **Weiter**. Solange der Bereich **ZFS-Datasets** eingeschaltet ist, bietet das Fenster auch **ZFS-Server** an. Darauf läuft kein BombVault, die Heiminstanz erreicht ihn über SSH, siehe [Auf einen ZFS-Server schieben](zfs-datasets.md#replica-push).
+3. **Phrase.** Wähle **Phrase zeigen** und melde dich noch einmal an, wenn die Heiminstanz danach fragt. Die zwölf Wörter erscheinen, und **Kopieren** legt sie in die Zwischenablage. Ist die Heiminstanz noch in keiner Gruppe, wähle stattdessen **Phrase generieren**. Gib die Wörter dann auf der neuen Instanz ein:
 
-    ![Das Fenster Knoten hinzufügen im ersten Schritt, mit dem Namen vps-helsinki.](assets/screenshots/nodes/add-name-dark.png#only-dark)
-    ![Das Fenster Knoten hinzufügen im ersten Schritt, mit dem Namen vps-helsinki.](assets/screenshots/nodes/add-name-light.png#only-light)
+    - **Auf einem Server** öffnest du dort die Weboberfläche von BombVault, gehst zu **Einstellungen, Kopplung**, wählst **Phrase eingeben** und gibst die zwölf Wörter ein.
+    - **Auf einem Computer** wählst du beim ersten Start der Desktop-App **Mit meinem Server verbinden** oder später **Phrase eingeben** unter **Einstellungen, Kopplung**, siehe [Einem Server beitreten](desktop.md#join).
 
-3. **Sicherungen.** Wähle, wohin die Sicherungen gehen, und fülle aus, was dieser Ort braucht. **Sichert täglich um** ist die Zeit, zu der beide Bereiche starten. Die Heiminstanz schlägt eine halbe Stunde nach ihren eigenen Container-Sicherungen vor, damit nicht beide zugleich auf dieselben Platten zugreifen. Auf der Karte kannst du später jedem Bereich einen eigenen Plan geben. Wähle **Weiter**.
+    Das Fenster wartet mit **Wartet, bis der Server beitritt…** und meldet dann **vps-helsinki ist diesem Server beigetreten.** Wähle **Weiter**.
 
-    ![Der zweite Schritt: der Empfangsserver gewählt, Adresse für Knoten mit einer https-Adresse ausgefüllt und Sichert täglich um 03:00.](assets/screenshots/nodes/add-placement-dark.png#only-dark)
-    ![Der zweite Schritt: der Empfangsserver gewählt, Adresse für Knoten mit einer https-Adresse ausgefüllt und Sichert täglich um 03:00.](assets/screenshots/nodes/add-placement-light.png#only-light)
+4. **Planen.** **Von diesem Server planen lassen** ist eingeschaltet. Wähle, wohin die Sicherungen gehen, und fülle aus, was dieser Ort braucht. **Sichert täglich um** ist die Zeit, zu der beide Bereiche starten. Die Heiminstanz schlägt eine halbe Stunde nach ihren eigenen Container-Sicherungen vor, damit nicht beide zugleich auf dieselben Platten zugreifen. Auf der Karte kannst du später jedem Bereich einen eigenen Plan geben.
 
-4. **Starten.** Das Fenster zeigt die Compose-Datei des Knotens, mit `MODE`, `APP_KEY`, `NODE_HOME` und `NODE_NAME` schon ausgefüllt. Kopiere sie und bewahre den `APP_KEY` sicher auf. Auf dem Server des Knotens:
+    ![Der Schritt Planen: der Empfangsserver gewählt, Adresse für Knoten mit einer https-Adresse ausgefüllt und Sichert täglich um 03:00.](assets/screenshots/nodes/add-placement-dark.png#only-dark)
+    ![Der Schritt Planen: der Empfangsserver gewählt, Adresse für Knoten mit einer https-Adresse ausgefüllt und Sichert täglich um 03:00.](assets/screenshots/nodes/add-placement-light.png#only-light)
 
-    ```sh
-    mkdir -p /opt/bombvault-node && cd /opt/bombvault-node
-    nano docker-compose.yml   # paste the file from the window
-    docker compose up -d
-    ```
+5. Wähle **Fertig**. Die Heiminstanz speichert den Plan, sagt dem Knoten, wohin seine Sicherungen gehen, prüft, ob er sie dort erreicht, und meldet **Die Sicherungen gehen an https://backup.tower.example.org.**
 
-    Richte vor dem Start das Volume Host Data auf die Daten, die gesichert werden sollen, und setze `HOST_SOURCE_ROOT` auf denselben Pfad, wie im Beispiel unten.
+Ist **Von diesem Server planen lassen** aus, lässt **Fertig** den Knoten als Mitglied der Gruppe zurück, das nach seinem eigenen Plan weitermacht. Die Karte eines Computers hat denselben Schalter, damit du das Planen später einschalten kannst.
 
-5. Das Fenster wartet auf den Knoten. Sobald er antwortet, sagt die Heiminstanz ihm, wohin seine Sicherungen gehen, und prüft, ob er sie dort erreicht. Das Fenster meldet dann **vps-helsinki ist online und nimmt Aufträge dieser Instanz an.**
-
-    ![Der letzte Schritt: die Compose-Datei, darunter der Knoten online und seine Sicherungen auf dem Empfangsserver.](assets/screenshots/nodes/add-start-dark.png#only-dark)
-    ![Der letzte Schritt: die Compose-Datei, darunter der Knoten online und seine Sicherungen auf dem Empfangsserver.](assets/screenshots/nodes/add-start-light.png#only-light)
-
-Du kannst das Fenster schließen, bevor der Knoten antwortet. Seine Karte sagt dann **Wartet auf den Knoten**, und die Heiminstanz teilt ihm sein Ziel mit, sobald er auftaucht.
+Ein Computer funktioniert genauso, mit zwei Unterschieden: Er sichert nur Ordner, **Sichert täglich um** startet also seine Ordner, und er kann seine Sicherungen nicht selbst aufbewahren. Funktioniert die Adresse des Empfangsservers nur in deinem Heimnetz, sagt der Schritt das. Ein Laptop unterwegs hält seine Sicherungen dann zurück, bis er wieder zu Hause oder über ein VPN verbunden ist.
 
 ### Beispiel: ein VPS, der auf den Empfangsserver sichert {#example-vps}
 
 Die Heiminstanz ist eine Unraid-Box namens `tower`, auf der der [Empfangsserver](offsite-recovery.md#receiving-server) läuft. Ein Reverse Proxy macht ihn als `https://backup.tower.example.org` erreichbar. Auf dem VPS `vps-helsinki` laufen Nextcloud und Caddy, ihre Daten liegen unter `/srv/appdata`.
 
-1. Auf `tower`: **Instanzen**, **Knoten hinzufügen**, Name `vps-helsinki`, **Weiter**.
-2. Wähle **Empfangsserver dieser Instanz** und gib unter **Adresse für Knoten** `https://backup.tower.example.org` ein. Die Container der Heiminstanz sichern um 02:30, also schlägt das Fenster 03:00 vor. Lass es dabei und wähle **Weiter**.
-3. Speichere auf dem VPS die Datei aus dem Fenster, mit den Volumes und `HOST_SOURCE_ROOT` passend zu `/srv/appdata`:
+1. Starte BombVault auf dem VPS mit der generischen Compose-Datei, das Volume Host Data und `HOST_SOURCE_ROOT` auf `/srv/appdata` gesetzt und mit einem eigenen `APP_KEY`, siehe [Die eine erforderliche Einstellung](getting-started.md#the-one-required-setting). Der Port ist an `127.0.0.1` gebunden, damit die Weboberfläche nicht im Internet steht:
 
     ```yaml
     services:
-      bombvault-node:
+      bombvault:
         image: junkerderprovinz/bombvault:latest
         restart: unless-stopped
-        hostname: bombvault-node
-        container_name: bombvault-node
+        hostname: vps-helsinki
+        container_name: bombvault
         volumes:
           - ./config:/config
           - /var/run/docker.sock:/var/run/docker.sock
           - /srv/appdata:/host/user
         environment:
-          MODE: node
-          APP_KEY: "<filled in by home>"
-          NODE_HOME: "<filled in by home>"
-          NODE_NAME: "vps-helsinki"
+          APP_KEY: "<64 hex characters>"
           PLATFORM: generic
           HOST_SOURCE_ROOT: /srv/appdata
+        ports:
+          - "127.0.0.1:3443:3443"
     ```
 
-4. `docker compose up -d`. Ein paar Sekunden später meldet das Fenster auf `tower`, dass der Knoten online ist, und **Die Sicherungen gehen an https://backup.tower.example.org.**
-5. Um 03:00 startet die Heiminstanz die Sicherungen des Knotens. Am nächsten Morgen zeigt die Karte **Knoten** in der Übersicht die letzte Sicherung von `vps-helsinki`, und **Sicherungen** listet seine Container in einem eigenen Abschnitt.
+2. `docker compose up -d`, dann öffne mit `ssh -L 3443:localhost:3443 vps-helsinki` einen Tunnel und auf deinem Computer `https://localhost:3443`.
+3. Auf `tower`: **Instanzen**, **Hinzufügen**, **Server mit BombVault**, **Weiter**, **Phrase zeigen**. Auf dem VPS: **Einstellungen, Kopplung**, **Phrase eingeben**, und gib die zwölf Wörter ein.
+4. Ein paar Sekunden später meldet das Fenster auf `tower` **vps-helsinki ist diesem Server beigetreten.** Wähle **Weiter**.
+5. Wähle **Empfangsserver dieser Instanz** und gib unter **Adresse für Knoten** `https://backup.tower.example.org` ein. Die Container der Heiminstanz sichern um 02:30, also schlägt das Fenster 03:00 vor. Lass es dabei und wähle **Fertig**.
+6. Um 03:00 startet die Heiminstanz die Sicherungen des Knotens. Am nächsten Morgen zeigt die Karte **Knoten** in der Übersicht die letzte Sicherung von `vps-helsinki`, und **Sicherungen** listet seine Container in einem eigenen Abschnitt.
 
 Wie BombVault die Daten eines Containers auf einem schlichten Docker-Host findet, steht unter [Erkennung der Sicherungsquellen](configuration.md#backup-source-detection).
 
@@ -94,7 +87,7 @@ Der Knoten schreibt im Append-only-Modus auf den Empfangsserver der Heiminstanz:
 
 Betreibt die Heiminstanz noch keinen Empfangsserver, sagt der Schritt das und bietet **Empfangsserver einrichten** an. Eine Gruppe braucht die Heiminstanz dafür nicht. Wähl einen Ordner auf einem Share und einen Port, dann **Einrichten und weiter** und **Fertig**, sobald das Fenster den Server zeigt. Danach geht der Schritt mit ihm weiter. Die Einzelheiten stehen unter [Empfangsserver](offsite-recovery.md#receiving-server).
 
-Der Knoten erreicht den Server unter der **Adresse für Knoten**, die du im zweiten Schritt oder im Fenster **Empfangsserver** setzt. Ein Knoten sendet meist aus dem Internet, die Adresse muss also eine von diesen sein:
+Der Knoten erreicht den Server unter der **Adresse für Knoten**, die du im Schritt Planen oder im Fenster **Empfangsserver** setzt. Ein Knoten sendet meist aus dem Internet, die Adresse muss also eine von diesen sein:
 
 - `https://`, etwa hinter einem Reverse Proxy, Pangolin oder einem Tunnel. Zeigt der Server ein eigenes Zertifikat statt eines von einer öffentlichen Stelle, füge es im PEM-Format unter **Zertifikat** ein.
 - `http://` mit einer privaten IP-Adresse, etwa `10.0.0.5` in einer WireGuard-Verbindung oder `100.101.102.103` bei Tailscale.
@@ -109,10 +102,10 @@ Der Knoten meldet sich mit eigenen [gespeicherten Zugangsdaten](offsite-recovery
 
 ### Auf dem Knoten aufbewahren {#keep-on-node}
 
-Der Knoten bewahrt seine Sicherungen selbst auf, hinter einem eigenen rest-server im Append-only-Modus, und die Heiminstanz holt sich von jedem Bereich eine Kopie in ihren eigenen Speicher. Das passt zu einem Knoten, dem die Heiminstanz keinen Platz anbieten kann. Es ist das einzige Ziel, das einen offenen Port braucht.
+Der Knoten bewahrt seine Sicherungen selbst auf, hinter einem eigenen rest-server im Append-only-Modus, und die Heiminstanz holt sich von jedem Bereich eine Kopie in ihren eigenen Speicher. Das passt zu einem Server, dem die Heiminstanz keinen Platz anbieten kann. Es ist das einzige Ziel, das einen offenen Port braucht, und ein Computer bietet es nicht an.
 
-![Der zweite Schritt mit Auf dem Knoten aufbewahren gewählt, der Adresse https://203.0.113.7:8443 und dem Hinweis zum offenen Port.](assets/screenshots/nodes/add-keep-dark.png#only-dark)
-![Der zweite Schritt mit Auf dem Knoten aufbewahren gewählt, der Adresse https://203.0.113.7:8443 und dem Hinweis zum offenen Port.](assets/screenshots/nodes/add-keep-light.png#only-light)
+![Der Schritt Planen mit Auf dem Knoten aufbewahren gewählt, der Adresse https://203.0.113.7:8443 und dem Hinweis zum offenen Port.](assets/screenshots/nodes/add-keep-dark.png#only-dark)
+![Der Schritt Planen mit Auf dem Knoten aufbewahren gewählt, der Adresse https://203.0.113.7:8443 und dem Hinweis zum offenen Port.](assets/screenshots/nodes/add-keep-light.png#only-light)
 
 1. Gib unter **Adresse des Knotens** ein, wo die Heiminstanz den Knoten erreicht: seine öffentliche Adresse und einen freien Port, etwa `https://203.0.113.7:8443`, ohne Ordner dahinter. Nimm `http://` nur mit einer privaten Adresse, wie oben.
 2. Der Knoten startet auf diesem Port den Container `bombvault-node-rest-server`, mit seinen Repositories im Ordner `bombvault-node` unter Host Data. Bei `https://` erstellt er ein Zertifikat für diese Adresse, und die Heiminstanz vertraut danach nur diesem Zertifikat.
@@ -122,7 +115,7 @@ Die Heiminstanz holt einen Bereich, sobald der Knoten ihn gesichert hat, und zur
 
 ### Off-site-Kopien mit denen der Heiminstanz {#copy-onward}
 
-Schalte im Schritt **Sicherungen** oder unter **Ziel ändern** **Mit den Sicherungen dieser Instanz off-site kopieren** ein, dann kopiert die Heiminstanz die Container und Ordner-Sets des Knotens an die Speicherorte, an die sie ihre eigenen Container und Ordner kopiert, nach demselben Plan. Einen eigenen Ordner oder einen eigenen Kopierplan braucht der Knoten dafür nicht.
+Schalte im Schritt Planen oder unter **Ziel ändern** **Mit den Sicherungen dieser Instanz off-site kopieren** ein, dann kopiert die Heiminstanz die Container und Ordner-Sets des Knotens an die Speicherorte, an die sie ihre eigenen Container und Ordner kopiert, nach demselben Plan. Einen eigenen Ordner oder einen eigenen Kopierplan braucht der Knoten dafür nicht.
 
 - Die Kopien liegen in denselben Repositories wie die Kopien der Heiminstanz, unter dem Host des Knotens. Die Regeln der Heiminstanz für den Speicherort lassen sie in Ruhe, und die Heiminstanz behält sie nach der Regel des Knotens, nach der sie auch [seine Sicherungen aufräumt](#schedule).
 - Die Heiminstanz liest die Repositories des Knotens mit ihrem eigenen Schlüssel und schreibt mit ihren eigenen Zugangsdaten für den Speicherort. Der Knoten bekommt keine neuen Zugangsdaten, und der Empfangsserver bleibt Append-only. Bei einem Knoten, der seine Sicherungen selbst aufbewahrt, kopiert die Heiminstanz, was sie geholt hat.
@@ -137,13 +130,14 @@ Schalte im Schritt **Sicherungen** oder unter **Ziel ändern** **Mit den Sicheru
 
 ## Wann Knoten sichern {#schedule}
 
-Die Heiminstanz bestimmt den Zeitplan jedes Knotens. Die Karte zeigt einen Plan pro Bereich, etwa **Container** *Täglich um 2:00* und **Ordner** *Wöchentlich (So) um 4:00*. Ein Klick öffnet denselben Editor wie unter [Zeitpläne](schedules.md#plans), und eine Änderung ist sofort gespeichert.
+Die Heiminstanz bestimmt den Zeitplan jedes Knotens, den sie plant. Die Karte zeigt einen Plan pro Bereich, etwa **Container** *Täglich um 2:00* und **Ordner** *Wöchentlich (So) um 4:00*, und die Karte eines Computers zeigt nur **Ordner**. Ein Klick öffnet denselben Editor wie unter [Zeitpläne](schedules.md#plans), und eine Änderung ist sofort gespeichert.
 
 ![Der Plan für die Container eines Knotens, von seiner Karte aus geöffnet, mit Aus, Täglich, Wöchentlich, Alle N Tage und Cron.](assets/screenshots/nodes/schedule-dark.png#only-dark)
 ![Der Plan für die Container eines Knotens, von seiner Karte aus geöffnet, mit Aus, Täglich, Wöchentlich, Alle N Tage und Cron.](assets/screenshots/nodes/schedule-light.png#only-light)
 
-- **Ein Knoten, der weg war,** holt die verpassten Sicherungen nach, sobald er zurück ist. Die Heiminstanz schaut alle fünf Minuten nach.
+- **Ein Knoten, der weg war,** holt die verpassten Sicherungen nach, sobald er zurück ist. Die Heiminstanz schaut alle fünf Minuten nach. Ein Computer, der aus war oder geschlafen hat, macht es genauso.
 - **Ein Knoten, der gerade beschäftigt ist,** wird fünf Minuten später noch einmal gefragt.
+- **Ein Computer hält eine fällige Sicherung zurück,** solange er auf Akku läuft, in einem getakteten Netz hängt, von jemandem an ihm pausiert wurde oder den Ort seiner Sicherungen nicht erreicht. Seine Karte zeigt dann **Sicherung wartet** mit dem Grund, etwa **Läuft auf Akku**, neben **Letzte Sicherung**.
 - **Während die Heiminstanz die alten Sicherungen eines Knotens aufräumt**, startet der Knoten nichts, bis sie fertig ist. Auf dem Empfangsserver und auf dem Knoten selbst öffnet sich dieses Fenster jeden Sonntag um 03:00 und dauert bis zu sechs Stunden. An einem Speicherort richtet es sich nach dem Plan der Off-site-Kopie, den die Heiminstanz für diesen Ort hat. Die Heiminstanz behält die Sicherungen nach ihrer eigenen Regel für den Bereich unter **Wie lange aufheben**, oder nach der Regel des Speicherorts, wo er eine hat.
 - **In der Liste der Läufe des Knotens** stehen die Sicherungen und Wiederherstellungen, die die Heiminstanz gestartet hat, als von ihr gestartet.
 
@@ -164,7 +158,7 @@ Die Empfänger-Überwachung der Heiminstanz kümmert sich außerdem um jedes Rep
 
 ## Die Einträge eines Knotens {#entries}
 
-Unter **Sicherungen** haben die Listen Container und Ordner unter deinen eigenen Einträgen einen Abschnitt für jeden Knoten. Der eigene Container des Knotens fehlt darin. **Jetzt sichern** im Menü eines Eintrags startet seine Sicherung auf dem Knoten, und **Öffnen** öffnet seine Seite.
+Unter **Sicherungen** haben die Listen Container und Ordner unter deinen eigenen Einträgen einen Abschnitt für jeden Knoten, ein Computer nur in der Liste Ordner. Der eigene Container des Knotens fehlt darin. **Jetzt sichern** im Menü eines Eintrags startet seine Sicherung auf dem Knoten, und **Öffnen** öffnet seine Seite.
 
 Im Abschnitt eines Knotens in der Liste Ordner legst du mit **Ordner-Set hinzufügen** ein Ordner-Set auf dem Knoten an, und mit **Bearbeiten** im Menü eines Sets änderst du es. Beides öffnet dasselbe Fenster wie bei deinen eigenen Sets. Die Ordnerauswahl darin zeigt die Ordner des Knotens, neue Ordner legt sie dort aber nicht an.
 
@@ -178,14 +172,16 @@ Die Seite eines Eintrags auf einem Knoten sagt **Auf** und den Namen des Knotens
 
 Über die Heiminstanz erreichst du eine feste Liste von Routen des Knotens: seine Container, Ordner-Sets, Läufe und Anomalien und das Sichern und Wiederherstellen davon. Einstellungen, Schlüssel und Speicher des Knotens bleiben außer Reichweite, und nichts auf dieser Liste löscht etwas. Siehe [Knoten in der API](api.md#nodes).
 
-## Ersetzen und freigeben {#replace-release}
+## Neu verbinden und freigeben {#replace-release}
 
-**Ersetzen** zeigt die Compose-Datei des Knotens noch einmal, nach einer Anmeldung mit dem Passwort. Damit ziehst du den Knoten auf einen anderen Server um oder baust ihn neu auf: Starte die Datei dort und fahre den alten Server herunter. Derselbe `APP_KEY` und dasselbe `NODE_HOME` machen ihn wieder zu demselben Knoten, mit seinen Sicherungen und seinem Verlauf. Die Heiminstanz bewahrt von jedem Knoten die Ordner-Sets auf, dazu seine Container mit allem, was es zum Neuerstellen braucht, und seine Läufe. Startet der Knoten mit einem leeren Ordner `config`, nimmt die Heiminstanz ihn wieder auf, sagt ihm, wohin seine Sicherungen gehen, und gibt ihm all das vor der nächsten Sicherung zurück. So kann er auch einen Container wiederherstellen, den es nicht mehr gibt. Auf einem neuen Server beginnt ein Knoten, der seine Sicherungen selbst aufbewahrt, mit leeren Repositories. Seine früheren Sicherungen bleiben in den Kopien, die die Heiminstanz geholt hat. Zwei Server mit demselben `APP_KEY` zählen als ein Knoten, lass also nie beide laufen.
+**Neu verbinden** auf der Karte eines Knotens zeigt die zwölf Wörter noch einmal, nach einer Anmeldung mit dem Passwort. Das brauchst du, wenn der Knoten neu aufgesetzt wurde, auf demselben Server oder auf einem anderen: Installiere dort BombVault, gib die Wörter unter **Einstellungen, Kopplung** ein und fahre den alten Server herunter, falls er noch läuft. Der Knoten bekommt seinen Schlüssel über die Verbindung der Gruppe zurück und findet seine Sicherungen. Die Heiminstanz bewahrt von jedem Knoten die Ordner-Sets auf, dazu seine Container mit allem, was es zum Neuerstellen braucht, und seine Läufe, und gibt ihm all das vor der nächsten Sicherung zurück. So kann er auch einen Container wiederherstellen, den es nicht mehr gibt. Auf einem neuen Server beginnt ein Knoten, der seine Sicherungen selbst aufbewahrt, mit leeren Repositories. Seine früheren Sicherungen bleiben in den Kopien, die die Heiminstanz geholt hat.
 
-**Freigeben** lässt einen Knoten gehen. Er nimmt keine Aufträge der Heiminstanz mehr an und sichert nichts mehr. Seine Sicherungen bleiben, wo sie sind, ebenso jede Kopie, die die Heiminstanz geholt hat. Sein Login auf dem Empfangsserver fällt weg, und die Heiminstanz überwacht seine Repositories nicht mehr. Ist ein Knoten beim Freigeben nicht da, behält er seine Karte als **Wird freigegeben**, bis er davon erfährt. Ein freigegebener Knoten nimmt mit demselben `APP_KEY` keine Heiminstanz mehr an. Willst du den Server wieder nutzen, füge ihn als neuen Knoten hinzu und starte ihn mit der neuen Compose-Datei und einem leeren Ordner `config`.
+Ein Knoten, der mit einer Compose-Datei hinzugefügt wurde, kommt mit genau dieser Datei zurück: Derselbe `APP_KEY` und dasselbe `NODE_HOME` machen ihn wieder zu demselben Knoten. Zwei Server mit demselben `APP_KEY` zählen als ein Knoten, lass also nie beide laufen.
+
+**Freigeben** lässt einen Knoten gehen. Er nimmt keine Aufträge der Heiminstanz mehr an und sichert nichts mehr für sie. Seine Sicherungen bleiben, wo sie sind, ebenso jede Kopie, die die Heiminstanz geholt hat. Sein Login auf dem Empfangsserver fällt weg, und die Heiminstanz überwacht seine Repositories nicht mehr. Ist ein Knoten beim Freigeben nicht da, behält er seine Karte als **Wird freigegeben**, bis er davon erfährt. Soll die Heiminstanz ihn wieder planen, füge ihn mit **Hinzufügen** als neuen Knoten hinzu.
 
 ## Sicherheit {#security}
 
-Wird die Heiminstanz übernommen, steuert der Angreifer auch ihre Knoten, und ein Knoten hat Docker auf seinem Server in der Hand, also Root. Schütze die Heiminstanz mit einem Passwort und halte sie vom Internet fern. Wird ein Knoten übernommen, bekommt der Angreifer keine Koppelgruppe, keine Festung, keinen anderen Knoten und kein anderes Repository und kann auf dem Empfangsserver keine bisherigen Sicherungen löschen. Die Einzelheiten stehen unter [Knoten im Sicherheitsmodell](configuration.md#nodes).
+Wird die Heiminstanz übernommen, steuert der Angreifer auch ihre Knoten, und ein Server-Knoten hat Docker auf seinem Server in der Hand, also Root. Schütze die Heiminstanz mit einem Passwort und halte sie vom Internet fern. Wird ein Knoten übernommen, bekommt der Angreifer keinen anderen Knoten und kein Repository eines anderen Knotens und kann auf dem Empfangsserver keine bisherigen Sicherungen löschen. Die Einzelheiten stehen unter [Knoten im Sicherheitsmodell](configuration.md#nodes).
 
-Das [Recovery-Kit](offsite-recovery.md#recovery-kit) hat ein Kapitel **Nodes** mit dem `APP_KEY` jedes Knotens, seinem restic-Passwort und seinen Repositories. Damit holst du einen Knoten zurück oder stellst seine Sicherungen mit schlichtem restic wieder her.
+Das [Recovery-Kit](offsite-recovery.md#recovery-kit) hat ein Kapitel **Nodes** mit dem Schlüssel jedes Knotens, seinem restic-Passwort und seinen Repositories. Damit holst du einen Knoten zurück oder stellst seine Sicherungen mit schlichtem restic wieder her.

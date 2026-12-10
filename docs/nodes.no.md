@@ -1,86 +1,79 @@
 # Noder
 
-En node er en BombVault uten nettgrensesnitt, for eksempel på en VPS eller på en liten server hos en venn. Den tar sikkerhetskopier av containerne og mappene på sin egen server, og den BombVault du legger den til på, som denne siden kaller **hjemmeinstansen**, sier fra når den skal ta sikkerhetskopi og hvor kopiene skal. Du styrer den fra nettgrensesnittet til hjemmeinstansen, ved siden av dine egne elementer.
+En node er en annen BombVault som har blitt med i din med frasen på tolv ord, for eksempel på en VPS, på en liten server hos en venn eller på en datamaskin med [skrivebordsappen](desktop.md). Den BombVault den ble med i, som denne siden kaller **hjemmeinstansen**, kan planlegge sikkerhetskopiene dens: hva den tar sikkerhetskopi av, når, og hvor kopiene skal. Du styrer den fra nettgrensesnittet til hjemmeinstansen, ved siden av dine egne elementer.
 
-![Kortet til noden vps-falkenstein på siden Instanser: Tilkoblet, versjonen, sikkerhetskopiene på mottaksserveren, når hvert område tar sikkerhetskopi, og Endre mål, Erstatt og Frigi.](assets/screenshots/nodes/card-dark.png#only-dark)
-![Kortet til noden vps-falkenstein på siden Instanser: Tilkoblet, versjonen, sikkerhetskopiene på mottaksserveren, når hvert område tar sikkerhetskopi, og Endre mål, Erstatt og Frigi.](assets/screenshots/nodes/card-light.png#only-light)
+![Kortet til noden vps-falkenstein på siden Instanser: Tilkoblet, versjonen, sikkerhetskopiene på mottaksserveren og når hvert område tar sikkerhetskopi.](assets/screenshots/nodes/card-dark.png#only-dark)
+![Kortet til noden vps-falkenstein på siden Instanser: Tilkoblet, versjonen, sikkerhetskopiene på mottaksserveren og når hvert område tar sikkerhetskopi.](assets/screenshots/nodes/card-light.png#only-light)
 
 ## Slik virker det {#how-it-works}
 
-- **Hjemmeinstansen har nøkkelen til noden.** Når du legger til en node, lager hjemmeinstansen dens `APP_KEY`, beholder en forseglet kopi og gir den til deg én gang, i compose-filen til noden. Med den kopien når hjemmeinstansen noden og åpner sikkerhetskopiene dens.
-- **Noden trenger ingen åpen port.** Hjemmeinstansen og noden snakker gjennom relayet over en egen privat forbindelse, atskilt fra paringsgruppen din. Hjemmeinstansen starter hvert kall og signerer det, og noden ber den ikke om noe annet enn sitt hei. Det eneste målet som trenger en åpen port, er [å beholde sikkerhetskopiene på noden](#keep-on-node).
+- **Noden lager sin egen nøkkel.** Når hjemmeinstansen tar den inn, lager noden nøkkelen som forbindelsen og sikkerhetskopiene dens utledes fra, og gir hjemmeinstansen en kopi over gruppen, forseglet slik at bare hjemmeinstansen kan åpne den. Med den kopien når hjemmeinstansen noden og åpner sikkerhetskopiene dens.
+- **Noden trenger ingen åpen port.** Hjemmeinstansen og noden snakker gjennom relayet over en egen privat forbindelse. Hjemmeinstansen starter hvert kall og signerer det, og noden ber den ikke om noe annet enn sitt hei. Det eneste målet som trenger en åpen port, er [å beholde sikkerhetskopiene på noden](#keep-on-node).
 - **Sikkerhetskopier går aldri over relayet.** Noden sender dem rett til stedet du valgte: mottaksserveren til hjemmeinstansen, et av målene dens eller en rest-server på selve noden.
-- **Noden planlegger ingenting selv.** Den har ingen tidsplaner, sender ingen varsler og blir ikke med i noen gruppe eller festning. Hjemmeinstansen starter sikkerhetskopiene dens, følger med på hvordan de går, og sender alarmene.
-- **En node tar sikkerhetskopi av containere og mappesett.** VM-er, flash-stasjonen, ZFS-datasett og auto-sikkerhetskopien blir hos fullstendige installasjoner.
+- **Hjemmeinstansen planlegger sikkerhetskopiene til noden.** Så lenge hjemmeinstansen planlegger en node, starter den sikkerhetskopiene dens, følger med på hvordan de går, og sender alarmene. Med **La denne serveren planlegge** slått av forblir noden medlem av gruppen og tar sikkerhetskopi etter sin egen plan.
+- **En server tar sikkerhetskopi av containere og mappesett, en datamaskin av mapper.** VM-er, flash-stasjonen, ZFS-datasett og auto-sikkerhetskopien blir hos fullstendige installasjoner.
+- **Noder som ble lagt til med en compose-fil, virker fortsatt.** En slik node beholder `APP_KEY` og `NODE_HOME`, og denne siden gjelder også for den. Nye noder blir med ved hjelp av frasen.
 
 Forbindelsen bruker hjemmeinstansens eget relay når gruppen har et, og ellers prosjektets relay, også når hjemmeinstansen parer uten relay.
 
 ## Før du begynner {#before-you-start}
 
-- **Et påloggingspassord på hjemmeinstansen.** Å legge til en node, vise compose-filen dens på nytt og åpne elementene dens krever en pålogging med passordet, se [Pålogging](configuration.md#login).
-- **Docker med Compose på serveren til noden.**
+- **Et påloggingspassord på hjemmeinstansen.** De tolv ordene vises først etter at du har logget inn på nytt med passordet, se [Pålogging](configuration.md#login). Å frigi en node og åpne elementene dens krever også en pålogging.
+- **BombVault på den nye instansen.** På en server installerer du den slik [Kom i gang](getting-started.md#generic-docker-host) beskriver. På en Windows- eller Linux-datamaskin installerer du [skrivebordsappen](desktop.md#install).
 - **Et sted til sikkerhetskopiene**, ett av de tre under [Hvor sikkerhetskopiene går](#placement). Mottaksserveren er det tryggeste valget, fordi noden ikke kan slette noe der.
 
 ## Legge til en node {#add}
 
-1. Åpne **Instanser** på hjemmeinstansen og velg **Legg til node** nede til høyre.
-2. **Navn.** Skriv hva noden skal hete her, for eksempel navnet på serveren, og velg **Neste**.
+1. Åpne **Instanser** på hjemmeinstansen og velg **Legg til** nede til høyre.
+2. **Type.** Velg **Server med BombVault** eller **Datamaskin** og velg **Neste**. Mens området **ZFS-datasett** er slått på, tilbyr vinduet også **ZFS-server**, som ikke kjører BombVault og nås over SSH, se [Send til en ZFS-server](zfs-datasets.md#replica-push).
+3. **Frase.** Velg **Vis frase** og logg inn på nytt hvis hjemmeinstansen ber om det. De tolv ordene vises, og **Kopier** legger dem på utklippstavlen. Er hjemmeinstansen ikke med i noen gruppe ennå, velger du **Generer frase** i stedet. Skriv så inn ordene på den nye instansen:
 
-    ![Vinduet Legg til node i første steg, med navnet vps-helsinki skrevet inn.](assets/screenshots/nodes/add-name-dark.png#only-dark)
-    ![Vinduet Legg til node i første steg, med navnet vps-helsinki skrevet inn.](assets/screenshots/nodes/add-name-light.png#only-light)
+    - **På en server** åpner du nettgrensesnittet til BombVault der, går til **Innstillinger, Paring**, velger **Angi frase** og skriver inn de tolv ordene.
+    - **På en datamaskin** velger du **Koble til serveren min** første gang skrivebordsappen starter, eller **Angi frase** under **Innstillinger, Paring** senere, se [Bli med i en server](desktop.md#join).
 
-3. **Sikkerhetskopier.** Velg hvor sikkerhetskopiene skal, og fyll ut det stedet ber om. **Tar sikkerhetskopi daglig kl.** er tidspunktet begge områdene starter. Hjemmeinstansen foreslår en halvtime etter sine egne containerkopier, så de to ikke bruker de samme diskene samtidig. Senere kan du gi hvert område sin egen plan på kortet. Velg **Neste**.
+    Vinduet venter med **Venter på at serveren blir med…** og sier deretter **vps-helsinki har blitt med i denne serveren.** Velg **Neste**.
 
-    ![Andre steg: mottaksserveren valgt, Adresse for noder fylt ut med en https-adresse og Tar sikkerhetskopi daglig kl. 03:00.](assets/screenshots/nodes/add-placement-dark.png#only-dark)
-    ![Andre steg: mottaksserveren valgt, Adresse for noder fylt ut med en https-adresse og Tar sikkerhetskopi daglig kl. 03:00.](assets/screenshots/nodes/add-placement-light.png#only-light)
+4. **Planlegging.** **La denne serveren planlegge** er slått på. Velg hvor sikkerhetskopiene skal, og fyll ut det stedet ber om. **Tar sikkerhetskopi daglig kl.** er tidspunktet begge områdene starter. Hjemmeinstansen foreslår en halvtime etter sine egne containerkopier, så de to ikke bruker de samme diskene samtidig. Senere kan du gi hvert område sin egen plan på kortet.
 
-4. **Start.** Vinduet viser compose-filen til noden med `MODE`, `APP_KEY`, `NODE_HOME` og `NODE_NAME` allerede fylt ut. Kopier den og ta godt vare på `APP_KEY`. På serveren til noden:
+    ![Steget Planlegging: mottaksserveren valgt, Adresse for noder fylt ut med en https-adresse og Tar sikkerhetskopi daglig kl. 03:00.](assets/screenshots/nodes/add-placement-dark.png#only-dark)
+    ![Steget Planlegging: mottaksserveren valgt, Adresse for noder fylt ut med en https-adresse og Tar sikkerhetskopi daglig kl. 03:00.](assets/screenshots/nodes/add-placement-light.png#only-light)
 
-    ```sh
-    mkdir -p /opt/bombvault-node && cd /opt/bombvault-node
-    nano docker-compose.yml   # paste the file from the window
-    docker compose up -d
-    ```
+5. Velg **Ferdig**. Hjemmeinstansen lagrer planen, sier fra til noden hvor sikkerhetskopiene skal, sjekker at den når dit, og sier **Sikkerhetskopiene går til https://backup.tower.example.org.**
 
-    Før du starter den, pek volumet Host Data mot dataene du vil ta sikkerhetskopi av, og sett `HOST_SOURCE_ROOT` til den samme stien, slik eksempelet nedenfor viser.
+Med **La denne serveren planlegge** slått av lar **Ferdig** noden fortsette som medlem av gruppen, etter sin egen plan. Kortet til en datamaskin har den samme bryteren, så du kan slå på planleggingen senere.
 
-5. Vinduet venter på noden. Så snart noden svarer, sier hjemmeinstansen fra hvor sikkerhetskopiene dens skal, og sjekker at den når dit, og vinduet sier **vps-helsinki er tilkoblet og tar imot oppdrag fra denne instansen.**
-
-    ![Siste steg: compose-filen, deretter noden tilkoblet og sikkerhetskopiene dens på mottaksserveren.](assets/screenshots/nodes/add-start-dark.png#only-dark)
-    ![Siste steg: compose-filen, deretter noden tilkoblet og sikkerhetskopiene dens på mottaksserveren.](assets/screenshots/nodes/add-start-light.png#only-light)
-
-Du kan lukke vinduet før noden svarer. Kortet sier da **Venter på noden**, og hjemmeinstansen sier fra hvor sikkerhetskopiene skal så snart noden dukker opp.
+En datamaskin fungerer på samme måte, med to forskjeller: den tar bare sikkerhetskopi av mapper, så **Tar sikkerhetskopi daglig kl.** starter mappene dens, og den kan ikke beholde sikkerhetskopiene selv. Hvis adressen til mottaksserveren bare virker inne i hjemmenettverket ditt, sier steget fra om det. En bærbar maskin som er hjemmefra, holder da sikkerhetskopiene tilbake til den er hjemme igjen eller koblet til over VPN.
 
 ### Eksempel: en VPS som tar sikkerhetskopi til mottaksserveren {#example-vps}
 
 Hjemmeinstansen er en Unraid-boks som heter `tower` og kjører [mottaksserveren](offsite-recovery.md#receiving-server). En omvendt proxy publiserer den som `https://backup.tower.example.org`. VPS-en `vps-helsinki` kjører Nextcloud og Caddy, med dataene under `/srv/appdata`.
 
-1. På `tower`: **Instanser**, **Legg til node**, navnet `vps-helsinki`, **Neste**.
-2. Velg **Mottaksserveren til denne instansen** og skriv `https://backup.tower.example.org` under **Adresse for noder**. Containerne til hjemmeinstansen tar sikkerhetskopi kl. 02:30, så vinduet foreslår 03:00. Behold det og velg **Neste**.
-3. Lagre filen fra vinduet på VPS-en, med volumene og `HOST_SOURCE_ROOT` endret for `/srv/appdata`:
+1. Start BombVault på VPS-en med den generiske compose-filen, med volumet Host Data og `HOST_SOURCE_ROOT` satt til `/srv/appdata` og en egen `APP_KEY`, se [Den ene påkrevde innstillingen](getting-started.md#the-one-required-setting). Porten er bundet til `127.0.0.1`, så nettgrensesnittet holdes unna internett:
 
     ```yaml
     services:
-      bombvault-node:
+      bombvault:
         image: junkerderprovinz/bombvault:latest
         restart: unless-stopped
-        hostname: bombvault-node
-        container_name: bombvault-node
+        hostname: vps-helsinki
+        container_name: bombvault
         volumes:
           - ./config:/config
           - /var/run/docker.sock:/var/run/docker.sock
           - /srv/appdata:/host/user
         environment:
-          MODE: node
-          APP_KEY: "<filled in by home>"
-          NODE_HOME: "<filled in by home>"
-          NODE_NAME: "vps-helsinki"
+          APP_KEY: "<64 hex characters>"
           PLATFORM: generic
           HOST_SOURCE_ROOT: /srv/appdata
+        ports:
+          - "127.0.0.1:3443:3443"
     ```
 
-4. `docker compose up -d`. Noen sekunder senere sier vinduet på `tower` at noden er tilkoblet, og **Sikkerhetskopiene går til https://backup.tower.example.org.**
-5. Kl. 03:00 starter hjemmeinstansen sikkerhetskopiene til noden. Neste morgen viser kortet **Noder** i oversikten den siste sikkerhetskopien av `vps-helsinki`, og **Sikkerhetskopier** lister containerne dens i et eget område.
+2. `docker compose up -d`, åpne så en tunnel med `ssh -L 3443:localhost:3443 vps-helsinki` og åpne `https://localhost:3443` på din egen maskin.
+3. På `tower`: **Instanser**, **Legg til**, **Server med BombVault**, **Neste**, **Vis frase**. På VPS-en: **Innstillinger, Paring**, **Angi frase**, og skriv inn de tolv ordene.
+4. Noen sekunder senere sier vinduet på `tower` **vps-helsinki har blitt med i denne serveren.** Velg **Neste**.
+5. Velg **Mottaksserveren til denne instansen** og skriv `https://backup.tower.example.org` under **Adresse for noder**. Containerne til hjemmeinstansen tar sikkerhetskopi kl. 02:30, så vinduet foreslår 03:00. Behold det og velg **Ferdig**.
+6. Kl. 03:00 starter hjemmeinstansen sikkerhetskopiene til noden. Neste morgen viser kortet **Noder** i oversikten den siste sikkerhetskopien av `vps-helsinki`, og **Sikkerhetskopier** lister containerne dens i et eget område.
 
 Hvordan BombVault finner dataene til en container på en vanlig Docker-vert, står under [Gjenkjenning av sikkerhetskopiens kilder](configuration.md#backup-source-detection).
 
@@ -94,7 +87,7 @@ Noden skriver til mottaksserveren til hjemmeinstansen i append-only-modus: den k
 
 Kjører hjemmeinstansen ingen mottaksserver ennå, sier trinnet det og tilbyr **Sett opp mottaksserver**. Hjemmeinstansen trenger ingen gruppe til det. Velg en mappe på en deling og en port, velg **Sett opp og fortsett** og deretter **Ferdig** når vinduet viser serveren, så fortsetter trinnet med den. Detaljene står under [Mottaksserver](offsite-recovery.md#receiving-server).
 
-Noden når serveren på **Adresse for noder**, som du setter i andre steg eller i vinduet **Mottaksserver**. En node sender som regel fra internett, så adressen må være en av disse:
+Noden når serveren på **Adresse for noder**, som du setter i steget Planlegging eller i vinduet **Mottaksserver**. En node sender som regel fra internett, så adressen må være en av disse:
 
 - `https://`, for eksempel bak en omvendt proxy, Pangolin eller en tunnel. Viser serveren sitt eget sertifikat i stedet for et fra en offentlig utsteder, lim det inn i PEM-format under **Sertifikat**.
 - `http://` med en privat IP-adresse, som `10.0.0.5` på en WireGuard-forbindelse eller `100.101.102.103` på Tailscale.
@@ -109,10 +102,10 @@ Noden logger på med en [lagret pålogging](offsite-recovery.md#sign-ins) som er
 
 ### Behold dem på noden {#keep-on-node}
 
-Noden beholder sikkerhetskopiene sine selv, bak sin egen rest-server i append-only-modus, og hjemmeinstansen henter en kopi av hvert område inn i sin egen lagring. Det passer for en node som hjemmeinstansen ikke kan tilby plass. Det er det eneste målet som trenger en åpen port.
+Noden beholder sikkerhetskopiene sine selv, bak sin egen rest-server i append-only-modus, og hjemmeinstansen henter en kopi av hvert område inn i sin egen lagring. Det passer for en server som hjemmeinstansen ikke kan tilby plass. Det er det eneste målet som trenger en åpen port, og en datamaskin tilbyr det ikke.
 
-![Andre steg med Behold dem på noden valgt, adressen https://203.0.113.7:8443 og merknaden om den åpne porten.](assets/screenshots/nodes/add-keep-dark.png#only-dark)
-![Andre steg med Behold dem på noden valgt, adressen https://203.0.113.7:8443 og merknaden om den åpne porten.](assets/screenshots/nodes/add-keep-light.png#only-light)
+![Steget Planlegging med Behold dem på noden valgt, adressen https://203.0.113.7:8443 og merknaden om den åpne porten.](assets/screenshots/nodes/add-keep-dark.png#only-dark)
+![Steget Planlegging med Behold dem på noden valgt, adressen https://203.0.113.7:8443 og merknaden om den åpne porten.](assets/screenshots/nodes/add-keep-light.png#only-light)
 
 1. Under **Nodens adresse** skriver du hvor hjemmeinstansen når noden: den offentlige adressen og en ledig port, som `https://203.0.113.7:8443`, uten noen mappe etter. Bruk `http://` bare med en privat adresse, som ovenfor.
 2. Noden starter containeren `bombvault-node-rest-server` på den porten, med repositoryene sine i mappen `bombvault-node` under Host Data. Med `https://` lager den et sertifikat for den adressen, og hjemmeinstansen fester det.
@@ -122,7 +115,7 @@ Hjemmeinstansen henter et område rett etter at nodens sikkerhetskopier av det e
 
 ### Eksterne kopier sammen med hjemmeinstansens {#copy-onward}
 
-Slå på **Kopier eksternt sammen med denne instansens sikkerhetskopier** i trinnet **Sikkerhetskopier** eller under **Endre mål**, så kopierer hjemmeinstansen nodens containere og mappesett til de målene som dens egne Kontainere og Mapper kopieres til, etter samme plan. Noden trenger ingen egen mappe og ingen egen kopieringsplan for dette.
+Slå på **Kopier eksternt sammen med denne instansens sikkerhetskopier** i steget Planlegging eller under **Endre mål**, så kopierer hjemmeinstansen nodens containere og mappesett til de målene som dens egne Kontainere og Mapper kopieres til, etter samme plan. Noden trenger ingen egen mappe og ingen egen kopieringsplan for dette.
 
 - Kopiene ligger i de samme repositoryene som hjemmeinstansens kopier, under nodens vert. Hjemmeinstansens regler på målet lar dem være i fred, og hjemmeinstansen beholder dem etter nodens regel, den samme som den [beskjærer nodens sikkerhetskopier](#schedule) etter.
 - Hjemmeinstansen leser nodens repositoryer med sin egen nøkkel og skriver med sine egne påloggingsopplysninger for målet. Noden får ingen nye påloggingsopplysninger, og mottaksserveren forblir append-only. For en node som beholder sikkerhetskopiene sine selv, kopierer hjemmeinstansen det den har hentet.
@@ -137,13 +130,14 @@ Slå på **Kopier eksternt sammen med denne instansens sikkerhetskopier** i trin
 
 ## Når noder tar sikkerhetskopi {#schedule}
 
-Hjemmeinstansen eier tidsplanen til hver node. Kortet viser en plan per område, som **Kontainere** *Daglig kl. 2:00* og **Mapper** *Ukentlig (søn) kl. 4:00*. Et klikk åpner den samme redigereren som under [Tidsplaner](schedules.md#plans), og en endring lagres med en gang.
+Hjemmeinstansen eier tidsplanen til hver node den planlegger. Kortet viser en plan per område, som **Kontainere** *Daglig kl. 2:00* og **Mapper** *Ukentlig (søn) kl. 4:00*, og kortet til en datamaskin viser bare **Mapper**. Et klikk åpner den samme redigereren som under [Tidsplaner](schedules.md#plans), og en endring lagres med en gang.
 
 ![Planen for containerne til en node, åpnet fra kortet, med Av, Daglig, Ukentlig, Hver N. dag og Cron.](assets/screenshots/nodes/schedule-dark.png#only-dark)
 ![Planen for containerne til en node, åpnet fra kortet, med Av, Daglig, Ukentlig, Hver N. dag og Cron.](assets/screenshots/nodes/schedule-light.png#only-light)
 
-- **En node som var borte,** starter sikkerhetskopiene den gikk glipp av så snart den er tilbake. Hjemmeinstansen ser etter hvert femte minutt.
+- **En node som var borte,** starter sikkerhetskopiene den gikk glipp av så snart den er tilbake. Hjemmeinstansen ser etter hvert femte minutt. En datamaskin som var slått av eller i hvilemodus, gjør det samme.
 - **En node som er opptatt,** blir spurt igjen fem minutter senere.
+- **En datamaskin holder en forfalt sikkerhetskopi tilbake** mens den går på batteri, er på et nettverk med datagrense, er satt på pause av noen som sitter ved den, eller ikke når stedet sikkerhetskopiene skal. Kortet viser da **Sikkerhetskopien venter** med årsaken, for eksempel **På batteri**, ved siden av **Siste sikkerhetskopi**.
 - **Mens hjemmeinstansen beskjærer** de gamle sikkerhetskopiene til en node, starter noden ingenting før den er ferdig. På mottaksserveren og på selve noden åpner dette vinduet hver søndag kl. 03:00 og varer opptil seks timer. På et mål følger det hjemmeinstansens plan for den eksterne kopien til det målet. Hjemmeinstansen beholder sikkerhetskopiene etter sin egen regel for området under **Hvor lenge det beholdes**, eller etter målets regel der målet har en.
 - **I listen over kjøringer på noden** vises sikkerhetskopiene og gjenopprettingene som hjemmeinstansen startet, som startet av hjemmeinstansen.
 
@@ -164,7 +158,7 @@ Mottakerovervåkingen til hjemmeinstansen passer også på hvert repository for 
 
 ## Elementene til en node {#entries}
 
-Under **Sikkerhetskopier** har listene Kontainere og Mapper et område for hver node under dine egne elementer. Nodens egen container er ikke med. **Sikkerhetskopier nå** i menyen til et element starter sikkerhetskopien på noden, og **Åpne** åpner siden til elementet.
+Under **Sikkerhetskopier** har listene Kontainere og Mapper et område for hver node under dine egne elementer, og en datamaskin har bare et i listen Mapper. Nodens egen container er ikke med. **Sikkerhetskopier nå** i menyen til et element starter sikkerhetskopien på noden, og **Åpne** åpner siden til elementet.
 
 I en nodes område i listen Mapper legger **Legg til mappesett** til et mappesett på noden, og **Rediger** i menyen til et sett endrer det. Begge åpner det samme vinduet som for dine egne sett. Mappevelgeren der blar gjennom nodens mapper, men lager ikke nye mapper der.
 
@@ -178,14 +172,16 @@ Siden til et element på en node sier **På** og navnet på noden, og lister sik
 
 Gjennom hjemmeinstansen når du en fast liste over nodens egne ruter: containerne, mappesettene, kjøringene og avvikene, og å ta sikkerhetskopi av og gjenopprette dem. Innstillingene, nøklene og lagringen til noden er utenfor rekkevidde, og ingenting på den listen sletter noe. Se [Noder i API-et](api.md#nodes).
 
-## Erstatte og frigi {#replace-release}
+## Koble til igjen og frigi {#replace-release}
 
-**Erstatt** viser compose-filen til noden på nytt, etter en pålogging med passordet. Bruk det til å flytte noden til en annen server eller bygge den opp igjen: start filen der og slå av den gamle serveren. Samme `APP_KEY` og `NODE_HOME` gjør den til den samme noden igjen, med sikkerhetskopiene og historikken sin. Hjemmeinstansen tar vare på mappesettene til hver node, containerne med det som trengs for å lage dem på nytt, og kjøringene. Når noden starter med en tom mappe `config`, tar hjemmeinstansen den inn igjen, forteller den hvor sikkerhetskopiene skal, og gir den alt dette tilbake før neste sikkerhetskopi, så noden kan gjenopprette en container som er borte. På en ny server starter en node som beholder sikkerhetskopiene sine selv, med tomme repositoryer. De tidligere sikkerhetskopiene blir liggende i kopiene hjemmeinstansen har hentet. To servere med samme `APP_KEY` regnes som én node, så kjør aldri begge.
+**Koble til igjen** på kortet til en node viser de tolv ordene på nytt, etter en pålogging med passordet. Bruk det når noden er satt opp på nytt, på samme server eller på en annen: installer BombVault der, skriv inn ordene under **Innstillinger, Paring**, og slå av den gamle serveren hvis den fortsatt kjører. Noden får nøkkelen sin tilbake over gruppens forbindelse og finner sikkerhetskopiene sine. Hjemmeinstansen tar vare på mappesettene til hver node, containerne med det som trengs for å lage dem på nytt, og kjøringene, og gir den alt dette tilbake før neste sikkerhetskopi, så noden kan gjenopprette en container som er borte. På en ny server starter en node som beholder sikkerhetskopiene sine selv, med tomme repositoryer. De tidligere sikkerhetskopiene blir liggende i kopiene hjemmeinstansen har hentet.
 
-**Frigi** lar en node gå. Den slutter å ta imot oppdrag fra hjemmeinstansen og tar ingen flere sikkerhetskopier. Sikkerhetskopiene dens blir der de er, og det samme gjør hver kopi hjemmeinstansen har hentet. Påloggingen dens på mottaksserveren forsvinner, og hjemmeinstansen slutter å overvåke repositoryene dens. En node som er borte når du frigir den, beholder kortet som **Frigis** til den får vite det. En frigitt node tar ikke imot noen hjemmeinstans igjen med samme `APP_KEY`. For å bruke serveren igjen legger du den til som en ny node og starter den med den nye compose-filen og en tom mappe `config`.
+En node som ble lagt til med en compose-fil, kommer tilbake med den samme filen: samme `APP_KEY` og `NODE_HOME` gjør den til den samme noden igjen. To servere med samme `APP_KEY` regnes som én node, så kjør aldri begge.
+
+**Frigi** lar en node gå. Den slutter å ta imot oppdrag fra hjemmeinstansen og tar ingen flere sikkerhetskopier for den. Sikkerhetskopiene dens blir der de er, og det samme gjør hver kopi hjemmeinstansen har hentet. Påloggingen dens på mottaksserveren forsvinner, og hjemmeinstansen slutter å overvåke repositoryene dens. En node som er borte når du frigir den, beholder kortet som **Frigis** til den får vite det. Skal hjemmeinstansen planlegge den igjen, legger du den til som en ny node med **Legg til**.
 
 ## Sikkerhet {#security}
 
-Blir hjemmeinstansen tatt over, styrer angriperen også nodene dens, og en node har Docker på serveren sin i hendene, noe som er root der. Beskytt hjemmeinstansen med et passord og hold den unna internett. Blir en node tatt over, får angriperen ingen paringsgruppe, ingen festning, ingen annen node og ikke noe annet repository, og kan ikke slette historikk på mottaksserveren. Detaljene står under [Noder i sikkerhetsmodellen](configuration.md#nodes).
+Blir hjemmeinstansen tatt over, styrer angriperen også nodene dens, og en servernode har Docker på serveren sin i hendene, noe som er root der. Beskytt hjemmeinstansen med et passord og hold den unna internett. Blir en node tatt over, får angriperen ingen annen node og ikke noe repository som tilhører en annen node, og kan ikke slette historikk på mottaksserveren. Detaljene står under [Noder i sikkerhetsmodellen](configuration.md#nodes).
 
-[Gjenopprettingssettet](offsite-recovery.md#recovery-kit) har et kapittel **Nodes** med `APP_KEY` til hver node, restic-passordet og repositoryene, så du kan hente tilbake en node eller gjenopprette sikkerhetskopiene dens med bare restic.
+[Gjenopprettingssettet](offsite-recovery.md#recovery-kit) har et kapittel **Nodes** med nøkkelen til hver node, restic-passordet og repositoryene, så du kan hente tilbake en node eller gjenopprette sikkerhetskopiene dens med bare restic.

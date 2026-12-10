@@ -1,86 +1,79 @@
 # Node
 
-Node là một BombVault không có giao diện web, ví dụ trên một VPS hoặc trên một máy chủ nhỏ ở nhà bạn bè. Node sao lưu các container và thư mục trên máy chủ của chính nó, còn BombVault mà bạn dùng để thêm node, trong trang này gọi là **phiên bản chủ**, cho node biết khi nào sao lưu và gửi bản sao lưu đi đâu. Bạn chăm sóc node từ giao diện web của phiên bản chủ, ngay cạnh các mục của chính mình.
+Node là một BombVault khác đã tham gia vào BombVault của bạn bằng cụm từ mười hai từ, ví dụ trên một VPS, trên một máy chủ nhỏ ở nhà bạn bè hoặc trên một máy tính có [ứng dụng desktop](desktop.md). BombVault mà node tham gia, trong trang này gọi là **phiên bản chủ**, có thể lên kế hoạch sao lưu cho node: sao lưu gì, khi nào và gửi bản sao lưu đi đâu. Bạn chăm sóc node từ giao diện web của phiên bản chủ, ngay cạnh các mục của chính mình.
 
-![Thẻ của node vps-falkenstein trên trang Phiên bản: Đã kết nối, phiên bản phần mềm, bản sao lưu trên máy chủ nhận, thời điểm sao lưu của từng phần, cùng Đổi đích, Thay thế và Giải phóng.](assets/screenshots/nodes/card-dark.png#only-dark)
-![Thẻ của node vps-falkenstein trên trang Phiên bản: Đã kết nối, phiên bản phần mềm, bản sao lưu trên máy chủ nhận, thời điểm sao lưu của từng phần, cùng Đổi đích, Thay thế và Giải phóng.](assets/screenshots/nodes/card-light.png#only-light)
+![Thẻ của node vps-falkenstein trên trang Phiên bản: Đã kết nối, phiên bản phần mềm, bản sao lưu trên máy chủ nhận và thời điểm sao lưu của từng phần.](assets/screenshots/nodes/card-dark.png#only-dark)
+![Thẻ của node vps-falkenstein trên trang Phiên bản: Đã kết nối, phiên bản phần mềm, bản sao lưu trên máy chủ nhận và thời điểm sao lưu của từng phần.](assets/screenshots/nodes/card-light.png#only-light)
 
 ## Cách hoạt động {#how-it-works}
 
-- **Phiên bản chủ giữ khóa của node.** Khi bạn thêm một node, phiên bản chủ tạo `APP_KEY` cho nó, giữ một bản niêm phong và trao cho bạn đúng một lần, trong tệp compose của node. Nhờ bản đó, phiên bản chủ kết nối được tới node và mở được các bản sao lưu của nó.
-- **Node không cần mở cổng nào.** Phiên bản chủ và node nói chuyện qua relay bằng một kết nối riêng tư của riêng chúng, tách khỏi nhóm ghép nối của bạn. Phiên bản chủ bắt đầu và ký mọi lệnh gọi, còn node chỉ gửi cho phiên bản chủ lời chào của nó. Đích duy nhất cần mở cổng là [giữ bản sao lưu trên node](#keep-on-node).
+- **Node tự tạo khóa của mình.** Khi phiên bản chủ nhận node, node tạo khóa mà kết nối và các bản sao lưu của nó được dẫn xuất từ đó, rồi trao cho phiên bản chủ một bản qua nhóm, được niêm phong để chỉ phiên bản chủ mở được. Nhờ bản đó, phiên bản chủ kết nối được tới node và mở được các bản sao lưu của nó.
+- **Node không cần mở cổng nào.** Phiên bản chủ và node nói chuyện qua relay bằng một kết nối riêng tư của riêng chúng. Phiên bản chủ bắt đầu và ký mọi lệnh gọi, còn node chỉ gửi cho phiên bản chủ lời chào của nó. Đích duy nhất cần mở cổng là [giữ bản sao lưu trên node](#keep-on-node).
 - **Bản sao lưu không bao giờ đi qua relay.** Node gửi chúng thẳng tới nơi bạn chọn: máy chủ nhận của phiên bản chủ, một trong các đích sao lưu của phiên bản chủ, hoặc một rest-server trên chính node.
-- **Node không tự lên kế hoạch gì.** Nó không chạy lịch, không gửi thông báo và không tham gia nhóm hay pháo đài nào. Phiên bản chủ bắt đầu các bản sao lưu của nó, theo dõi diễn biến và gửi cảnh báo.
-- **Node sao lưu container và bộ thư mục.** VM, ổ flash, tập dữ liệu ZFS và bản tự sao lưu vẫn là việc của bản cài đầy đủ.
+- **Phiên bản chủ lên kế hoạch sao lưu cho node.** Khi phiên bản chủ lên kế hoạch cho một node, nó bắt đầu các bản sao lưu của node, theo dõi diễn biến và gửi cảnh báo. Khi tắt **Để máy chủ này lên kế hoạch**, node vẫn là thành viên của nhóm và sao lưu theo kế hoạch riêng.
+- **Máy chủ sao lưu container và bộ thư mục, máy tính sao lưu thư mục.** VM, ổ flash, tập dữ liệu ZFS và bản tự sao lưu vẫn là việc của bản cài đầy đủ.
+- **Node được thêm bằng tệp compose vẫn chạy tiếp.** Một node như vậy giữ `APP_KEY` và `NODE_HOME` của nó, và trang này cũng áp dụng cho nó. Node mới tham gia bằng cụm từ.
 
 Kết nối dùng relay riêng của phiên bản chủ khi nhóm của phiên bản chủ có relay riêng, nếu không thì dùng relay của dự án, kể cả khi phiên bản chủ ghép nối mà không dùng relay.
 
 ## Trước khi bắt đầu {#before-you-start}
 
-- **Một mật khẩu đăng nhập trên phiên bản chủ.** Thêm node, hiện lại tệp compose của nó và mở các mục của nó đều cần đăng nhập bằng mật khẩu, xem [Đăng nhập](configuration.md#login).
-- **Docker có Compose trên máy chủ của node.**
+- **Một mật khẩu đăng nhập trên phiên bản chủ.** Mười hai từ chỉ hiện ra sau khi bạn đăng nhập lại bằng mật khẩu, xem [Đăng nhập](configuration.md#login). Giải phóng node và mở các mục của nó cũng cần đăng nhập.
+- **BombVault trên phiên bản mới.** Trên máy chủ, hãy cài như [Bắt đầu](getting-started.md#generic-docker-host) hướng dẫn. Trên máy tính Windows hoặc Linux, hãy cài [ứng dụng desktop](desktop.md#install).
 - **Một nơi để chứa bản sao lưu**, một trong ba nơi ở [Bản sao lưu đi đâu](#placement). Máy chủ nhận là lựa chọn an toàn nhất, vì node không xóa được gì ở đó.
 
 ## Thêm một node {#add}
 
-1. Trên phiên bản chủ, mở **Phiên bản** và chọn **Thêm node** ở góc dưới bên phải.
-2. **Tên.** Gõ tên node sẽ hiển thị ở đây, chẳng hạn tên của máy chủ, rồi chọn **Tiếp**.
+1. Trên phiên bản chủ, mở **Phiên bản** và chọn **Thêm** ở góc dưới bên phải.
+2. **Loại.** Chọn **Máy chủ có BombVault** hoặc **Máy tính** rồi chọn **Tiếp**. Khi phần **Tập dữ liệu ZFS** đang bật, cửa sổ còn có **Máy chủ ZFS**, loại không chạy BombVault và được kết nối qua SSH, xem [Đẩy sang máy chủ ZFS](zfs-datasets.md#replica-push).
+3. **Cụm từ.** Chọn **Hiện cụm từ** và đăng nhập lại nếu phiên bản chủ yêu cầu. Mười hai từ hiện ra, và **Sao chép** đưa chúng vào bộ nhớ tạm. Nếu phiên bản chủ chưa ở trong nhóm nào, hãy chọn **Tạo cụm từ** thay vào đó. Sau đó nhập các từ trên phiên bản mới:
 
-    ![Cửa sổ Thêm node ở bước đầu tiên, với tên vps-helsinki đã được gõ vào.](assets/screenshots/nodes/add-name-dark.png#only-dark)
-    ![Cửa sổ Thêm node ở bước đầu tiên, với tên vps-helsinki đã được gõ vào.](assets/screenshots/nodes/add-name-light.png#only-light)
+    - **Trên máy chủ**, mở giao diện web của BombVault ở đó, vào **Cài đặt, Ghép nối**, chọn **Nhập cụm từ** và nhập mười hai từ.
+    - **Trên máy tính**, chọn **Kết nối với máy chủ của tôi** khi ứng dụng desktop khởi động lần đầu, hoặc sau này chọn **Nhập cụm từ** trong **Cài đặt, Ghép nối**, xem [Tham gia một máy chủ](desktop.md#join).
 
-3. **Bản sao lưu.** Chọn nơi gửi bản sao lưu và điền những gì nơi đó cần. **Sao lưu hằng ngày lúc** là giờ cả hai phần bắt đầu. Phiên bản chủ đề xuất nửa giờ sau các bản sao lưu container của chính nó, để hai bên không cùng lúc tranh nhau một ổ đĩa. Sau này bạn có thể đặt kế hoạch riêng cho từng phần trên thẻ. Chọn **Tiếp**.
+    Cửa sổ chờ với **Đang chờ máy chủ tham gia…** rồi hiện **vps-helsinki đã tham gia máy chủ này.** Chọn **Tiếp**.
 
-    ![Bước thứ hai: đã chọn máy chủ nhận, Địa chỉ cho node được điền một địa chỉ https, và Sao lưu hằng ngày lúc 03:00.](assets/screenshots/nodes/add-placement-dark.png#only-dark)
-    ![Bước thứ hai: đã chọn máy chủ nhận, Địa chỉ cho node được điền một địa chỉ https, và Sao lưu hằng ngày lúc 03:00.](assets/screenshots/nodes/add-placement-light.png#only-light)
+4. **Kế hoạch.** **Để máy chủ này lên kế hoạch** đang bật. Chọn nơi gửi bản sao lưu và điền những gì nơi đó cần. **Sao lưu hằng ngày lúc** là giờ cả hai phần bắt đầu. Phiên bản chủ đề xuất nửa giờ sau các bản sao lưu container của chính nó, để hai bên không cùng lúc tranh nhau một ổ đĩa. Sau này bạn có thể đặt kế hoạch riêng cho từng phần trên thẻ.
 
-4. **Khởi động.** Cửa sổ hiện tệp compose của node với `MODE`, `APP_KEY`, `NODE_HOME` và `NODE_NAME` đã được điền. Hãy sao chép nó và cất `APP_KEY` ở nơi an toàn. Trên máy chủ của node:
+    ![Bước kế hoạch: đã chọn máy chủ nhận, Địa chỉ cho node được điền một địa chỉ https, và Sao lưu hằng ngày lúc 03:00.](assets/screenshots/nodes/add-placement-dark.png#only-dark)
+    ![Bước kế hoạch: đã chọn máy chủ nhận, Địa chỉ cho node được điền một địa chỉ https, và Sao lưu hằng ngày lúc 03:00.](assets/screenshots/nodes/add-placement-light.png#only-light)
 
-    ```sh
-    mkdir -p /opt/bombvault-node && cd /opt/bombvault-node
-    nano docker-compose.yml   # paste the file from the window
-    docker compose up -d
-    ```
+5. Chọn **Xong**. Phiên bản chủ lưu kế hoạch, cho node biết gửi bản sao lưu đi đâu, kiểm tra rằng node tới được nơi đó, rồi hiện **Bản sao lưu được gửi tới https://backup.tower.example.org.**
 
-    Trước khi khởi động, hãy trỏ volume Host Data tới dữ liệu bạn muốn sao lưu và đặt `HOST_SOURCE_ROOT` thành cùng đường dẫn đó, như ví dụ bên dưới.
+Khi **Để máy chủ này lên kế hoạch** tắt, **Xong** để node lại là thành viên của nhóm và tiếp tục theo kế hoạch riêng. Thẻ của máy tính có cùng công tắc đó để bật việc lên kế hoạch sau này.
 
-5. Cửa sổ chờ node. Khi node trả lời, phiên bản chủ cho nó biết gửi bản sao lưu đi đâu và kiểm tra rằng nó tới được nơi đó, rồi cửa sổ hiện **vps-helsinki đã trực tuyến và nhận lệnh từ phiên bản này.**
-
-    ![Bước cuối: tệp compose, rồi node đã trực tuyến và bản sao lưu của nó được đặt trên máy chủ nhận.](assets/screenshots/nodes/add-start-dark.png#only-dark)
-    ![Bước cuối: tệp compose, rồi node đã trực tuyến và bản sao lưu của nó được đặt trên máy chủ nhận.](assets/screenshots/nodes/add-start-light.png#only-light)
-
-Bạn có thể đóng cửa sổ trước khi node trả lời. Khi đó thẻ của nó hiện **Đang chờ node**, và phiên bản chủ sẽ cho nó biết gửi bản sao lưu đi đâu khi nó xuất hiện.
+Máy tính hoạt động giống vậy, với hai điểm khác: nó chỉ sao lưu thư mục, nên **Sao lưu hằng ngày lúc** là giờ bắt đầu các thư mục của nó, và nó không tự giữ được bản sao lưu. Nếu địa chỉ của máy chủ nhận chỉ dùng được trong mạng gia đình của bạn, bước này sẽ báo. Khi đó một laptop đang ở ngoài sẽ hoãn sao lưu cho đến khi về nhà hoặc kết nối qua VPN.
 
 ### Ví dụ: một VPS sao lưu tới máy chủ nhận {#example-vps}
 
 Phiên bản chủ là một máy Unraid tên `tower`, chạy [máy chủ nhận](offsite-recovery.md#receiving-server). Một proxy ngược công bố nó thành `https://backup.tower.example.org`. VPS `vps-helsinki` chạy Nextcloud và Caddy, với dữ liệu nằm dưới `/srv/appdata`.
 
-1. Trên `tower`, vào **Phiên bản**, **Thêm node**, đặt tên `vps-helsinki`, rồi **Tiếp**.
-2. Chọn **Máy chủ nhận của phiên bản này** và gõ `https://backup.tower.example.org` vào **Địa chỉ cho node**. Các container của phiên bản chủ sao lưu lúc 02:30, nên cửa sổ đề xuất 03:00. Giữ nguyên và chọn **Tiếp**.
-3. Trên VPS, lưu tệp từ cửa sổ, với các volume và `HOST_SOURCE_ROOT` đổi sang `/srv/appdata`:
+1. Trên VPS, khởi động BombVault bằng tệp compose thông thường, với volume Host Data và `HOST_SOURCE_ROOT` đặt thành `/srv/appdata` cùng một `APP_KEY` riêng, xem [Cài đặt bắt buộc duy nhất](getting-started.md#the-one-required-setting). Cổng được gắn vào `127.0.0.1`, nên giao diện web không lộ ra internet:
 
     ```yaml
     services:
-      bombvault-node:
+      bombvault:
         image: junkerderprovinz/bombvault:latest
         restart: unless-stopped
-        hostname: bombvault-node
-        container_name: bombvault-node
+        hostname: vps-helsinki
+        container_name: bombvault
         volumes:
           - ./config:/config
           - /var/run/docker.sock:/var/run/docker.sock
           - /srv/appdata:/host/user
         environment:
-          MODE: node
-          APP_KEY: "<filled in by home>"
-          NODE_HOME: "<filled in by home>"
-          NODE_NAME: "vps-helsinki"
+          APP_KEY: "<64 hex characters>"
           PLATFORM: generic
           HOST_SOURCE_ROOT: /srv/appdata
+        ports:
+          - "127.0.0.1:3443:3443"
     ```
 
-4. Chạy `docker compose up -d`. Vài giây sau, cửa sổ trên `tower` báo node đã trực tuyến và **Bản sao lưu được gửi tới https://backup.tower.example.org.**
-5. Lúc 03:00 phiên bản chủ bắt đầu sao lưu cho node. Sáng hôm sau, thẻ **Node** trên Tổng quan hiện bản sao lưu gần nhất của `vps-helsinki`, và **Bản sao lưu** liệt kê các container của nó trong một phần riêng.
+2. Chạy `docker compose up -d`, rồi mở một đường hầm bằng `ssh -L 3443:localhost:3443 vps-helsinki` và mở `https://localhost:3443` trên máy tính của bạn.
+3. Trên `tower`, vào **Phiên bản**, **Thêm**, **Máy chủ có BombVault**, **Tiếp**, **Hiện cụm từ**. Trên VPS, vào **Cài đặt, Ghép nối**, **Nhập cụm từ**, rồi nhập mười hai từ.
+4. Vài giây sau, cửa sổ trên `tower` hiện **vps-helsinki đã tham gia máy chủ này.** Chọn **Tiếp**.
+5. Chọn **Máy chủ nhận của phiên bản này** và gõ `https://backup.tower.example.org` vào **Địa chỉ cho node**. Các container của phiên bản chủ sao lưu lúc 02:30, nên cửa sổ đề xuất 03:00. Giữ nguyên và chọn **Xong**.
+6. Lúc 03:00 phiên bản chủ bắt đầu sao lưu cho node. Sáng hôm sau, thẻ **Node** trên Tổng quan hiện bản sao lưu gần nhất của `vps-helsinki`, và **Bản sao lưu** liệt kê các container của nó trong một phần riêng.
 
 Cách tìm dữ liệu của một container trên một host Docker thông thường được mô tả ở [Nhận diện nguồn sao lưu](configuration.md#backup-source-detection).
 
@@ -94,7 +87,7 @@ Node ghi vào máy chủ nhận của phiên bản chủ ở chế độ append-
 
 Nếu phiên bản chủ chưa chạy máy chủ nhận nào, bước này sẽ nói vậy và đưa ra **Thiết lập máy chủ nhận**. Phiên bản chủ không cần nhóm cho việc này. Chọn một thư mục trên một share và một cổng, chọn **Thiết lập và tiếp tục**, rồi **Xong** khi cửa sổ hiện máy chủ, và bước này tiếp tục với nó. Chi tiết nằm ở [Máy chủ nhận](offsite-recovery.md#receiving-server).
 
-Node tới máy chủ qua **Địa chỉ cho node**, mà bạn đặt ở bước thứ hai hoặc trong cửa sổ **Máy chủ nhận**. Node thường gửi từ internet, nên địa chỉ phải là một trong hai dạng sau:
+Node tới máy chủ qua **Địa chỉ cho node**, mà bạn đặt ở bước kế hoạch hoặc trong cửa sổ **Máy chủ nhận**. Node thường gửi từ internet, nên địa chỉ phải là một trong hai dạng sau:
 
 - `https://`, ví dụ sau một proxy ngược, Pangolin hoặc một tunnel. Khi máy chủ đưa ra chứng chỉ riêng thay vì chứng chỉ của một tổ chức cấp phát công khai, hãy dán chứng chỉ đó ở dạng PEM vào **Chứng chỉ**.
 - `http://` với một địa chỉ IP riêng, như `10.0.0.5` trên một liên kết WireGuard hoặc `100.101.102.103` trên Tailscale.
@@ -109,10 +102,10 @@ Node đăng nhập bằng một [thông tin đăng nhập đã lưu](offsite-rec
 
 ### Giữ trên node {#keep-on-node}
 
-Node tự giữ bản sao lưu của nó, sau một rest-server riêng ở chế độ append-only, và phiên bản chủ lấy một bản sao của từng phần về bộ nhớ của mình. Cách này hợp với node mà phiên bản chủ không có chỗ nào để cho. Đây là đích duy nhất cần mở cổng.
+Node tự giữ bản sao lưu của nó, sau một rest-server riêng ở chế độ append-only, và phiên bản chủ lấy một bản sao của từng phần về bộ nhớ của mình. Cách này hợp với máy chủ mà phiên bản chủ không có chỗ nào để cho. Đây là đích duy nhất cần mở cổng, và máy tính không có lựa chọn này.
 
-![Bước thứ hai với Giữ trên node được chọn, địa chỉ https://203.0.113.7:8443 và ghi chú về cổng cần mở.](assets/screenshots/nodes/add-keep-dark.png#only-dark)
-![Bước thứ hai với Giữ trên node được chọn, địa chỉ https://203.0.113.7:8443 và ghi chú về cổng cần mở.](assets/screenshots/nodes/add-keep-light.png#only-light)
+![Bước kế hoạch với Giữ trên node được chọn, địa chỉ https://203.0.113.7:8443 và ghi chú về cổng cần mở.](assets/screenshots/nodes/add-keep-dark.png#only-dark)
+![Bước kế hoạch với Giữ trên node được chọn, địa chỉ https://203.0.113.7:8443 và ghi chú về cổng cần mở.](assets/screenshots/nodes/add-keep-light.png#only-light)
 
 1. Trong **Địa chỉ của node**, gõ nơi phiên bản chủ tới được node: địa chỉ công khai của node và một cổng còn trống, như `https://203.0.113.7:8443`, không có thư mục phía sau. Chỉ dùng `http://` với địa chỉ riêng, như ở trên.
 2. Node khởi động container `bombvault-node-rest-server` trên cổng đó, với các kho nằm trong thư mục `bombvault-node` dưới Host Data. Với `https://`, node tạo một chứng chỉ cho địa chỉ đó, và phiên bản chủ ghim chứng chỉ ấy.
@@ -122,7 +115,7 @@ Phiên bản chủ lấy một phần về ngay khi node sao lưu xong phần đ
 
 ### Bản sao off-site cùng với của phiên bản chủ {#copy-onward}
 
-Bật **Sao chép ra ngoài cùng các bản sao lưu của phiên bản này** ở bước **Bản sao lưu** hoặc dưới **Đổi đích**, và phiên bản chủ sẽ sao chép container và bộ thư mục của node tới các đích sao lưu mà Containers và Thư mục của chính nó sao chép tới, theo cùng kế hoạch. Node không cần thư mục riêng hay kế hoạch sao chép riêng cho việc này.
+Bật **Sao chép ra ngoài cùng các bản sao lưu của phiên bản này** ở bước kế hoạch hoặc dưới **Đổi đích**, và phiên bản chủ sẽ sao chép container và bộ thư mục của node tới các đích sao lưu mà Containers và Thư mục của chính nó sao chép tới, theo cùng kế hoạch. Node không cần thư mục riêng hay kế hoạch sao chép riêng cho việc này.
 
 - Các bản sao nằm trong cùng các kho với bản sao của phiên bản chủ, dưới host của node. Quy tắc của phiên bản chủ ở đích để yên chúng, và phiên bản chủ giữ chúng theo quy tắc của node, cũng là quy tắc nó dùng để [dọn dẹp bản sao lưu của node](#schedule).
 - Phiên bản chủ đọc các kho của node bằng khóa của chính nó và ghi bằng thông tin đăng nhập của chính nó cho đích đó. Node không nhận thông tin đăng nhập mới nào, và máy chủ nhận vẫn là append-only. Với một node tự giữ bản sao lưu, phiên bản chủ sao chép những gì nó đã kéo về.
@@ -137,13 +130,14 @@ Bật **Sao chép ra ngoài cùng các bản sao lưu của phiên bản này** 
 
 ## Khi nào node sao lưu {#schedule}
 
-Phiên bản chủ nắm lịch của mọi node. Thẻ hiện một kế hoạch cho từng phần, như **Containers** *hằng ngày lúc 2:00* và **Thư mục** *hằng tuần (CN) lúc 4:00*. Một cú nhấp mở cùng trình chỉnh sửa như trong [Lịch trình](schedules.md#plans), và thay đổi được lưu ngay.
+Phiên bản chủ nắm lịch của mọi node mà nó lên kế hoạch. Thẻ hiện một kế hoạch cho từng phần, như **Containers** *hằng ngày lúc 2:00* và **Thư mục** *hằng tuần (CN) lúc 4:00*, còn thẻ của máy tính chỉ hiện **Thư mục**. Một cú nhấp mở cùng trình chỉnh sửa như trong [Lịch trình](schedules.md#plans), và thay đổi được lưu ngay.
 
 ![Kế hoạch cho container của một node mở từ thẻ của nó, với Tắt, Hằng ngày, Hằng tuần, Mỗi N ngày và Cron.](assets/screenshots/nodes/schedule-dark.png#only-dark)
 ![Kế hoạch cho container của một node mở từ thẻ của nó, với Tắt, Hằng ngày, Hằng tuần, Mỗi N ngày và Cron.](assets/screenshots/nodes/schedule-light.png#only-light)
 
-- **Một node từng vắng mặt** bắt đầu các bản sao lưu bị lỡ ngay khi quay lại. Phiên bản chủ kiểm tra mỗi năm phút.
+- **Một node từng vắng mặt** bắt đầu các bản sao lưu bị lỡ ngay khi quay lại. Phiên bản chủ kiểm tra mỗi năm phút. Máy tính từng tắt hoặc ngủ cũng làm như vậy.
 - **Một node đang bận** được hỏi lại sau năm phút.
+- **Máy tính hoãn một bản sao lưu đến hạn** khi đang dùng pin, đang ở mạng tính phí theo dung lượng, bị người đang dùng máy tạm dừng, hoặc không tới được nơi nhận bản sao lưu. Khi đó thẻ của nó hiện **Sao lưu đang chờ** kèm lý do, chẳng hạn **Đang dùng pin**, bên cạnh **Bản sao lưu gần nhất**.
 - **Trong lúc phiên bản chủ dọn dẹp** các bản sao lưu cũ của một node, node không bắt đầu gì cho đến khi phiên bản chủ xong. Trên máy chủ nhận và trên chính node, khung giờ này mở mỗi Chủ nhật lúc 03:00 và kéo dài tối đa sáu giờ. Ở một đích sao lưu, nó theo kế hoạch sao chép off-site của phiên bản chủ cho đích đó. Phiên bản chủ giữ bản sao lưu theo quy tắc của chính nó cho phần đó trong **Giữ trong bao lâu**, hoặc theo quy tắc của đích nếu đích có quy tắc riêng.
 - **Trong danh sách lượt chạy của node**, các bản sao lưu và lần khôi phục do phiên bản chủ bắt đầu hiện là do phiên bản chủ bắt đầu.
 
@@ -164,7 +158,7 @@ Việc theo dõi của bộ nhận trên phiên bản chủ cũng trông chừng
 
 ## Các mục của một node {#entries}
 
-Trong **Bản sao lưu**, danh sách Containers và Thư mục có một phần cho mỗi node, nằm dưới các mục của chính bạn. Container của chính node không có trong đó. **Sao lưu ngay** trong menu của một mục bắt đầu sao lưu mục đó trên node, còn **Mở** mở trang của nó.
+Trong **Bản sao lưu**, danh sách Containers và Thư mục có một phần cho mỗi node, nằm dưới các mục của chính bạn, còn máy tính chỉ có phần đó trong danh sách Thư mục. Container của chính node không có trong đó. **Sao lưu ngay** trong menu của một mục bắt đầu sao lưu mục đó trên node, còn **Mở** mở trang của nó.
 
 Trong phần của một node ở danh sách Thư mục, **Thêm bộ thư mục** thêm một bộ thư mục trên node, còn **Chỉnh sửa** trong menu của một bộ sẽ thay đổi bộ đó. Cả hai mở cùng cửa sổ như với các bộ của chính bạn. Trình chọn thư mục trong đó duyệt các thư mục của node, nhưng không tạo thư mục mới ở đó.
 
@@ -178,14 +172,16 @@ Trang của một mục trên node ghi tên node, như **Trên vps-falkenstein**
 
 Qua phiên bản chủ, bạn tới được một danh sách cố định các route riêng của node: container, bộ thư mục, lượt chạy và bất thường của nó, cùng việc sao lưu và khôi phục chúng. Cài đặt, khóa và bộ nhớ của node nằm ngoài tầm với, và không có gì trong danh sách đó xóa được. Xem [Node trong API](api.md#nodes).
 
-## Thay thế và giải phóng {#replace-release}
+## Kết nối lại và giải phóng {#replace-release}
 
-**Thay thế** hiện lại tệp compose của node, sau khi đăng nhập bằng mật khẩu. Dùng nó để chuyển node sang một máy chủ khác hoặc dựng lại node: khởi động tệp ở máy mới và tắt máy chủ cũ. Cùng `APP_KEY` và `NODE_HOME` sẽ khiến nó lại là node cũ, với các bản sao lưu và lịch sử của nó. Phiên bản chủ giữ cho mỗi node các bộ thư mục, các container cùng những gì cần để tạo lại chúng, và các lượt chạy. Khi node khởi động với một thư mục `config` trống, phiên bản chủ nhận nó lại, cho nó biết bản sao lưu đi đâu và trả lại tất cả những thứ đó trước lần sao lưu tiếp theo, nhờ vậy node có thể khôi phục một container không còn nữa. Trên một máy chủ mới, node tự giữ bản sao lưu sẽ bắt đầu với các kho trống. Các bản sao lưu trước đó vẫn nằm trong những bản sao mà phiên bản chủ đã lấy về. Hai máy chủ có cùng `APP_KEY` được tính là một node, nên đừng bao giờ chạy cả hai.
+**Kết nối lại** trên thẻ của node hiện lại mười hai từ, sau khi đăng nhập bằng mật khẩu. Dùng nó khi node được cài lại, trên cùng máy chủ hay trên máy khác: cài BombVault ở đó, nhập các từ trong **Cài đặt, Ghép nối**, và tắt máy chủ cũ nếu nó vẫn chạy. Node lấy lại khóa qua kết nối của nhóm và tìm thấy các bản sao lưu của mình. Phiên bản chủ giữ cho mỗi node các bộ thư mục, các container cùng những gì cần để tạo lại chúng, và các lượt chạy, rồi trả lại tất cả những thứ đó trước lần sao lưu tiếp theo, nhờ vậy node có thể khôi phục một container không còn nữa. Trên một máy chủ mới, node tự giữ bản sao lưu sẽ bắt đầu với các kho trống. Các bản sao lưu trước đó vẫn nằm trong những bản sao mà phiên bản chủ đã lấy về.
 
-**Giải phóng** để node ra đi. Nó thôi nhận lệnh từ phiên bản chủ và không sao lưu gì nữa. Các bản sao lưu của nó vẫn ở nguyên chỗ, và mọi bản sao phiên bản chủ đã lấy về cũng vậy. Thông tin đăng nhập của nó trên máy chủ nhận bị gỡ, và phiên bản chủ thôi theo dõi các kho của nó. Một node đang vắng mặt khi bạn giải phóng sẽ giữ thẻ ở trạng thái **Đang giải phóng** cho đến khi nó nhận được tin. Một node đã giải phóng không nhận phiên bản chủ nào nữa với cùng `APP_KEY`. Để dùng lại máy chủ, hãy thêm nó như một node mới và khởi động bằng tệp compose mới cùng một thư mục `config` trống.
+Node được thêm bằng tệp compose quay lại bằng chính tệp đó: cùng `APP_KEY` và `NODE_HOME` sẽ khiến nó lại là node cũ. Hai máy chủ có cùng `APP_KEY` được tính là một node, nên đừng bao giờ chạy cả hai.
+
+**Giải phóng** để node ra đi. Nó thôi nhận lệnh từ phiên bản chủ và không sao lưu gì cho phiên bản chủ nữa. Các bản sao lưu của nó vẫn ở nguyên chỗ, và mọi bản sao phiên bản chủ đã lấy về cũng vậy. Thông tin đăng nhập của nó trên máy chủ nhận bị gỡ, và phiên bản chủ thôi theo dõi các kho của nó. Một node đang vắng mặt khi bạn giải phóng sẽ giữ thẻ ở trạng thái **Đang giải phóng** cho đến khi nó nhận được tin. Để phiên bản chủ lên kế hoạch cho nó lần nữa, hãy thêm nó như một node mới bằng **Thêm**.
 
 ## Bảo mật {#security}
 
-Nếu phiên bản chủ bị chiếm, kẻ tấn công cũng điều khiển được các node của nó, và một node nắm Docker trên máy chủ của nó, tức là quyền root ở đó. Hãy bảo vệ phiên bản chủ bằng mật khẩu và đừng để nó lộ ra internet. Nếu một node bị chiếm, kẻ tấn công không có được nhóm ghép nối, pháo đài, node khác hay kho khác nào, và không xóa được lịch sử trên máy chủ nhận. Chi tiết nằm ở [Node trong mô hình bảo mật](configuration.md#nodes).
+Nếu phiên bản chủ bị chiếm, kẻ tấn công cũng điều khiển được các node của nó, và một node máy chủ nắm Docker trên máy chủ của nó, tức là quyền root ở đó. Hãy bảo vệ phiên bản chủ bằng mật khẩu và đừng để nó lộ ra internet. Nếu một node bị chiếm, kẻ tấn công không có được node khác hay kho của node khác nào, và không xóa được lịch sử trên máy chủ nhận. Chi tiết nằm ở [Node trong mô hình bảo mật](configuration.md#nodes).
 
-[Bộ khôi phục](offsite-recovery.md#recovery-kit) có một chương **Node** với `APP_KEY`, mật khẩu restic và các kho của từng node, để bạn có thể đưa một node trở lại hoặc khôi phục bản sao lưu của nó bằng restic thuần.
+[Bộ khôi phục](offsite-recovery.md#recovery-kit) có một chương **Node** với khóa, mật khẩu restic và các kho của từng node, để bạn có thể đưa một node trở lại hoặc khôi phục bản sao lưu của nó bằng restic thuần.

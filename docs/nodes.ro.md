@@ -1,86 +1,79 @@
 # Noduri
 
-Un nod este un BombVault fără interfață web, de exemplu pe un VPS sau pe un server mic la un prieten. Face copii de rezervă ale containerelor și folderelor de pe propriul server, iar BombVault-ul pe care îl adaugi, numit pe această pagină **instanța-mamă**, îi spune când să facă copii și unde merg ele. Îl administrezi din interfața web a instanței-mamă, lângă propriile elemente.
+Un nod este un alt BombVault care s-a alăturat celui al tău cu fraza de douăsprezece cuvinte, de exemplu pe un VPS, pe un server mic la un prieten sau pe un computer cu [aplicația desktop](desktop.md). BombVault-ul căruia i s-a alăturat, numit pe această pagină **instanța-mamă**, îi poate planifica copiile: ce copiază, când și unde merg copiile. Îl administrezi din interfața web a instanței-mamă, lângă propriile elemente.
 
-![Cardul nodului vps-falkenstein pe pagina Instanțe: Conectat, versiunea lui, copiile lui pe serverul receptor, când face copii fiecare secțiune, plus Schimbă destinația, Înlocuiește și Eliberează.](assets/screenshots/nodes/card-dark.png#only-dark)
-![Cardul nodului vps-falkenstein pe pagina Instanțe: Conectat, versiunea lui, copiile lui pe serverul receptor, când face copii fiecare secțiune, plus Schimbă destinația, Înlocuiește și Eliberează.](assets/screenshots/nodes/card-light.png#only-light)
+![Cardul nodului vps-falkenstein pe pagina Instanțe: Conectat, versiunea lui, copiile lui pe serverul receptor și când face copii fiecare secțiune.](assets/screenshots/nodes/card-dark.png#only-dark)
+![Cardul nodului vps-falkenstein pe pagina Instanțe: Conectat, versiunea lui, copiile lui pe serverul receptor și când face copii fiecare secțiune.](assets/screenshots/nodes/card-light.png#only-light)
 
 ## Cum funcționează {#how-it-works}
 
-- **Instanța-mamă ține cheia nodului.** Când adaugi un nod, instanța-mamă îi creează `APP_KEY`, păstrează o copie sigilată a lui și ți-l dă o singură dată, în fișierul compose al nodului. Cu această copie, instanța-mamă ajunge la nod și îi deschide copiile de rezervă.
-- **Nodul nu are nevoie de niciun port deschis.** Instanța-mamă și nodul vorbesc prin relay, pe o legătură privată a lor, separată de grupul tău de împerechere. Instanța-mamă pornește fiecare apel și îl semnează, iar nodul nu cere nimic de la ea în afară de salutul lui. Singura destinație care are nevoie de un port deschis este [păstrarea copiilor pe nod](#keep-on-node).
+- **Nodul își face singur cheia.** Când instanța-mamă îl preia, nodul creează cheia din care derivă legătura și copiile lui și îi dă instanței-mamă o copie prin grup, sigilată astfel încât numai ea o poate deschide. Cu această copie, instanța-mamă ajunge la nod și îi deschide copiile de rezervă.
+- **Nodul nu are nevoie de niciun port deschis.** Instanța-mamă și nodul vorbesc prin relay, pe o legătură privată a lor. Instanța-mamă pornește fiecare apel și îl semnează, iar nodul nu cere nimic de la ea în afară de salutul lui. Singura destinație care are nevoie de un port deschis este [păstrarea copiilor pe nod](#keep-on-node).
 - **Copiile de rezervă nu trec niciodată prin relay.** Nodul le trimite direct la locul ales: la serverul receptor al instanței-mamă, la una dintre destinațiile ei sau la un rest-server de pe nodul însuși.
-- **Nodul nu planifică nimic singur.** Nu rulează programări, nu trimite notificări și nu intră în niciun grup și în nicio fortăreață. Instanța-mamă îi pornește copiile, urmărește cum merg și trimite alertele.
-- **Un nod face copii ale containerelor și ale seturilor de foldere.** VM-urile, unitatea flash, seturile de date ZFS și auto-backupul rămân la instalările complete.
+- **Instanța-mamă planifică copiile nodului.** Cât timp instanța-mamă planifică un nod, îi pornește copiile, urmărește cum merg și trimite alertele. Cu **Lasă acest server să planifice** oprit, nodul rămâne membru al grupului și face copii după propriul plan.
+- **Un server face copii ale containerelor și ale seturilor de foldere, un computer face copii ale folderelor.** VM-urile, unitatea flash, seturile de date ZFS și auto-backupul rămân la instalările complete.
+- **Nodurile adăugate cu un fișier compose funcționează în continuare.** Un astfel de nod își păstrează `APP_KEY` și `NODE_HOME`, iar pagina aceasta i se aplică și lui. Nodurile noi se alătură cu fraza.
 
 Legătura folosește relay-ul propriu al instanței-mamă când grupul ei are unul, iar altfel relay-ul proiectului, chiar și când instanța-mamă se împerechează fără relay.
 
 ## Înainte să începi {#before-you-start}
 
-- **O parolă de conectare pe instanța-mamă.** Adăugarea unui nod, afișarea din nou a fișierului lui compose și deschiderea elementelor lui cer o autentificare cu parola, vezi [Autentificare](configuration.md#login).
-- **Docker cu Compose pe serverul nodului.**
+- **O parolă de conectare pe instanța-mamă.** Cele douăsprezece cuvinte apar numai după ce te autentifici din nou cu parola, vezi [Autentificare](configuration.md#login). Eliberarea unui nod și deschiderea elementelor lui cer și ele o autentificare.
+- **BombVault pe noua instanță.** Pe un server, instalează-l cum descrie [Primii pași](getting-started.md#generic-docker-host). Pe un computer cu Windows sau Linux, instalează [aplicația desktop](desktop.md#install).
 - **Un loc pentru copii**, unul dintre cele trei de la [Unde merg copiile](#placement). Serverul receptor este alegerea cea mai sigură, pentru că nodul nu poate șterge nimic acolo.
 
 ## Adăugarea unui nod {#add}
 
-1. Pe instanța-mamă, deschide **Instanțe** și alege **Adaugă nod** jos în dreapta.
-2. **Nume.** Scrie cum apare nodul aici, de exemplu numele serverului, și alege **Înainte**.
+1. Pe instanța-mamă, deschide **Instanțe** și alege **Adaugă** jos în dreapta.
+2. **Tip.** Alege **Server cu BombVault** sau **Computer** și alege **Înainte**. Cât timp secțiunea **Seturi de date ZFS** este pornită, fereastra oferă și **Server ZFS**, care nu rulează BombVault și este accesat prin SSH, vezi [Trimitere către un server ZFS](zfs-datasets.md#replica-push).
+3. **Frază.** Alege **Arată fraza** și autentifică-te din nou dacă instanța-mamă îți cere. Apar cele douăsprezece cuvinte, iar **Copiază** le pune în clipboard. Dacă instanța-mamă nu este încă în niciun grup, alege în schimb **Generează frază**. Apoi introdu cuvintele pe noua instanță:
 
-    ![Fereastra Adaugă nod la primul pas, cu numele vps-helsinki introdus.](assets/screenshots/nodes/add-name-dark.png#only-dark)
-    ![Fereastra Adaugă nod la primul pas, cu numele vps-helsinki introdus.](assets/screenshots/nodes/add-name-light.png#only-light)
+    - **Pe un server**, deschide acolo interfața web a BombVault, mergi la **Setări, Împerechere**, alege **Introdu frază** și introdu cele douăsprezece cuvinte.
+    - **Pe un computer**, alege **Conectează la serverul meu** la prima pornire a aplicației desktop sau, mai târziu, **Introdu frază** la **Setări, Împerechere**, vezi [Alăturarea la un server](desktop.md#join).
 
-3. **Copii de rezervă.** Alege unde merg copiile și completează ce cere locul respectiv. **Face copii zilnic la** este ora la care pornesc ambele secțiuni. Instanța-mamă propune o jumătate de oră după copiile propriilor ei containere, ca să nu ajungă amândouă la aceleași discuri deodată. Mai târziu poți da fiecărei secțiuni propriul plan, pe card. Alege **Înainte**.
+    Fereastra așteaptă cu **Se așteaptă alăturarea serverului…** și apoi spune **vps-helsinki s-a alăturat acestui server.** Alege **Înainte**.
 
-    ![Al doilea pas: serverul receptor ales, Adresă pentru noduri completată cu o adresă https și Face copii zilnic la 03:00.](assets/screenshots/nodes/add-placement-dark.png#only-dark)
-    ![Al doilea pas: serverul receptor ales, Adresă pentru noduri completată cu o adresă https și Face copii zilnic la 03:00.](assets/screenshots/nodes/add-placement-light.png#only-light)
+4. **Planificare.** **Lasă acest server să planifice** este pornit. Alege unde merg copiile și completează ce cere locul respectiv. **Face copii zilnic la** este ora la care pornesc ambele secțiuni. Instanța-mamă propune o jumătate de oră după copiile propriilor ei containere, ca să nu ajungă amândouă la aceleași discuri deodată. Mai târziu poți da fiecărei secțiuni propriul plan, pe card.
 
-4. **Pornire.** Fereastra arată fișierul compose al nodului, cu `MODE`, `APP_KEY`, `NODE_HOME` și `NODE_NAME` completate. Copiază-l și păstrează `APP_KEY` într-un loc sigur. Pe serverul nodului:
+    ![Pasul Planificare: serverul receptor ales, Adresă pentru noduri completată cu o adresă https și Face copii zilnic la 03:00.](assets/screenshots/nodes/add-placement-dark.png#only-dark)
+    ![Pasul Planificare: serverul receptor ales, Adresă pentru noduri completată cu o adresă https și Face copii zilnic la 03:00.](assets/screenshots/nodes/add-placement-light.png#only-light)
 
-    ```sh
-    mkdir -p /opt/bombvault-node && cd /opt/bombvault-node
-    nano docker-compose.yml   # lipește fișierul din fereastră
-    docker compose up -d
-    ```
+5. Alege **Gata**. Instanța-mamă salvează planul, îi spune nodului unde merg copiile lui, verifică dacă ajunge la ele și spune **Copiile de rezervă merg la https://backup.tower.example.org.**
 
-    Înainte să-l pornești, îndreaptă volumul Host Data spre datele pe care vrei să le salvezi și setează `HOST_SOURCE_ROOT` la aceeași cale, cum arată exemplul de mai jos.
+Cu **Lasă acest server să planifice** oprit, după **Gata** nodul rămâne membru al grupului și continuă după propriul plan. Cardul unui computer are același comutator, ca să pornești planificarea mai târziu.
 
-5. Fereastra așteaptă nodul. Când nodul răspunde, instanța-mamă îi spune unde merg copiile lui și verifică dacă ajunge la ele, iar fereastra spune **vps-helsinki e online și primește comenzi de la această instanță.**
-
-    ![Ultimul pas: fișierul compose, apoi nodul online și copiile lui așezate pe serverul receptor.](assets/screenshots/nodes/add-start-dark.png#only-dark)
-    ![Ultimul pas: fișierul compose, apoi nodul online și copiile lui așezate pe serverul receptor.](assets/screenshots/nodes/add-start-light.png#only-light)
-
-Poți închide fereastra înainte să răspundă nodul. Cardul lui arată atunci **Se așteaptă nodul**, iar instanța-mamă îi spune unde merg copiile de îndată ce apare.
+Un computer funcționează la fel, cu două diferențe: face copii doar ale folderelor, așa că **Face copii zilnic la** îi pornește folderele, și nu își poate păstra singur copiile. Dacă adresa serverului receptor funcționează doar în rețeaua ta de acasă, pasul îți spune asta. Un laptop plecat de acasă își amână atunci copiile până ajunge din nou acasă sau se conectează printr-un VPN.
 
 ### Exemplu: un VPS care face copii pe serverul receptor {#example-vps}
 
 Instanța-mamă este o stație Unraid numită `tower`, care rulează [serverul receptor](offsite-recovery.md#receiving-server). Un reverse proxy îl publică drept `https://backup.tower.example.org`. VPS-ul `vps-helsinki` rulează Nextcloud și Caddy, cu datele lor în `/srv/appdata`.
 
-1. Pe `tower`: **Instanțe**, **Adaugă nod**, numele `vps-helsinki`, **Înainte**.
-2. Alege **Serverul receptor al acestei instanțe** și scrie `https://backup.tower.example.org` la **Adresă pentru noduri**. Containerele instanței-mamă fac copii la 02:30, așa că fereastra propune 03:00. Păstrează ora și alege **Înainte**.
-3. Pe VPS, salvează fișierul din fereastră, cu volumele și `HOST_SOURCE_ROOT` schimbate pentru `/srv/appdata`:
+1. Pe VPS, pornește BombVault cu fișierul compose generic, cu volumul Host Data și `HOST_SOURCE_ROOT` setate la `/srv/appdata` și cu un `APP_KEY` propriu, vezi [Singura setare obligatorie](getting-started.md#the-one-required-setting). Portul este legat la `127.0.0.1`, așa că interfața web rămâne departe de internet:
 
     ```yaml
     services:
-      bombvault-node:
+      bombvault:
         image: junkerderprovinz/bombvault:latest
         restart: unless-stopped
-        hostname: bombvault-node
-        container_name: bombvault-node
+        hostname: vps-helsinki
+        container_name: bombvault
         volumes:
           - ./config:/config
           - /var/run/docker.sock:/var/run/docker.sock
           - /srv/appdata:/host/user
         environment:
-          MODE: node
-          APP_KEY: "<filled in by home>"
-          NODE_HOME: "<filled in by home>"
-          NODE_NAME: "vps-helsinki"
+          APP_KEY: "<64 hex characters>"
           PLATFORM: generic
           HOST_SOURCE_ROOT: /srv/appdata
+        ports:
+          - "127.0.0.1:3443:3443"
     ```
 
-4. `docker compose up -d`. Câteva secunde mai târziu, fereastra de pe `tower` spune că nodul e online și **Copiile de rezervă merg la https://backup.tower.example.org.**
-5. La 03:00 instanța-mamă pornește copiile nodului. A doua zi dimineață, cardul **Noduri** din prezentare arată ultima copie a lui `vps-helsinki`, iar **Copii de rezervă** îi listează containerele într-o secțiune proprie.
+2. `docker compose up -d`, apoi deschide un tunel cu `ssh -L 3443:localhost:3443 vps-helsinki` și deschide `https://localhost:3443` pe computerul tău.
+3. Pe `tower`: **Instanțe**, **Adaugă**, **Server cu BombVault**, **Înainte**, **Arată fraza**. Pe VPS: **Setări, Împerechere**, **Introdu frază** și introdu cele douăsprezece cuvinte.
+4. Câteva secunde mai târziu, fereastra de pe `tower` spune **vps-helsinki s-a alăturat acestui server.** Alege **Înainte**.
+5. Alege **Serverul receptor al acestei instanțe** și scrie `https://backup.tower.example.org` la **Adresă pentru noduri**. Containerele instanței-mamă fac copii la 02:30, așa că fereastra propune 03:00. Păstrează ora și alege **Gata**.
+6. La 03:00 instanța-mamă pornește copiile nodului. A doua zi dimineață, cardul **Noduri** din prezentare arată ultima copie a lui `vps-helsinki`, iar **Copii de rezervă** îi listează containerele într-o secțiune proprie.
 
 Cum sunt găsite datele unui container pe o gazdă Docker obișnuită este descris la [Detectarea surselor de backup](configuration.md#backup-source-detection).
 
@@ -94,7 +87,7 @@ Nodul scrie pe serverul receptor al instanței-mamă în mod append-only: poate 
 
 Dacă instanța-mamă nu rulează încă un server receptor, pasul spune asta și oferă **Configurează serverul receptor**. Instanța-mamă nu are nevoie de niciun grup pentru asta. Alege un folder pe o partajare și un port, apasă **Configurează și continuă**, apoi **Gata** când fereastra arată serverul, iar pasul continuă cu el. Detaliile sunt la [Server receptor](offsite-recovery.md#receiving-server).
 
-Nodul ajunge la server la **Adresă pentru noduri**, pe care o setezi la al doilea pas sau în fereastra **Server receptor**. De obicei un nod trimite din internet, așa că adresa trebuie să fie una dintre acestea:
+Nodul ajunge la server la **Adresă pentru noduri**, pe care o setezi la pasul Planificare sau în fereastra **Server receptor**. De obicei un nod trimite din internet, așa că adresa trebuie să fie una dintre acestea:
 
 - `https://`, de exemplu în spatele unui reverse proxy, al lui Pangolin sau al unui tunel. Când serverul arată un certificat propriu în locul unuia de la o autoritate publică, lipește-l în format PEM la **Certificat**.
 - `http://` cu o adresă IP privată, de exemplu `10.0.0.5` pe o legătură WireGuard sau `100.101.102.103` în Tailscale.
@@ -109,10 +102,10 @@ Nodul se conectează cu o [autentificare salvată](offsite-recovery.md#sign-ins)
 
 ### Păstrează-le pe nod {#keep-on-node}
 
-Nodul își păstrează singur copiile, în spatele unui rest-server propriu în mod append-only, iar instanța-mamă preia o copie a fiecărei secțiuni în propria stocare. Se potrivește unui nod căruia instanța-mamă nu îi poate oferi un loc. Este singura destinație care are nevoie de un port deschis.
+Nodul își păstrează singur copiile, în spatele unui rest-server propriu în mod append-only, iar instanța-mamă preia o copie a fiecărei secțiuni în propria stocare. Se potrivește unui server căruia instanța-mamă nu îi poate oferi un loc. Este singura destinație care are nevoie de un port deschis, iar un computer nu o oferă.
 
-![Al doilea pas cu Păstrează-le pe nod ales, adresa https://203.0.113.7:8443 și nota despre portul deschis.](assets/screenshots/nodes/add-keep-dark.png#only-dark)
-![Al doilea pas cu Păstrează-le pe nod ales, adresa https://203.0.113.7:8443 și nota despre portul deschis.](assets/screenshots/nodes/add-keep-light.png#only-light)
+![Pasul Planificare cu Păstrează-le pe nod ales, adresa https://203.0.113.7:8443 și nota despre portul deschis.](assets/screenshots/nodes/add-keep-dark.png#only-dark)
+![Pasul Planificare cu Păstrează-le pe nod ales, adresa https://203.0.113.7:8443 și nota despre portul deschis.](assets/screenshots/nodes/add-keep-light.png#only-light)
 
 1. La **Adresa nodului**, scrie unde ajunge instanța-mamă la nod: adresa lui publică și un port liber, de exemplu `https://203.0.113.7:8443`, fără niciun folder după el. Folosește `http://` doar cu o adresă privată, ca mai sus.
 2. Nodul pornește containerul `bombvault-node-rest-server` pe acel port, cu depozitele în folderul `bombvault-node` din Host Data. Cu `https://`, face un certificat pentru acea adresă, iar instanța-mamă îl fixează.
@@ -122,7 +115,7 @@ Instanța-mamă preia o secțiune imediat după ce se termină copiile ei pe nod
 
 ### Copii off-site împreună cu cele ale instanței-mamă {#copy-onward}
 
-Pornește **Copiază în afara locației împreună cu copiile acestei instanțe** la pasul **Copii de rezervă** sau la **Schimbă destinația**, iar instanța-mamă copiază containerele și seturile de foldere ale nodului la destinațiile la care copiază propriile ei Containere și Foldere, după același plan. Nodul nu are nevoie pentru asta de un folder propriu sau de un plan de copiere propriu.
+Pornește **Copiază în afara locației împreună cu copiile acestei instanțe** la pasul Planificare sau la **Schimbă destinația**, iar instanța-mamă copiază containerele și seturile de foldere ale nodului la destinațiile la care copiază propriile ei Containere și Foldere, după același plan. Nodul nu are nevoie pentru asta de un folder propriu sau de un plan de copiere propriu.
 
 - Copiile stau în aceleași depozite ca și copiile instanței-mamă, sub gazda nodului. Regulile instanței-mamă de la destinație le lasă în pace, iar instanța-mamă le păstrează după regula nodului, aceeași după care [face curățenie în copiile nodului](#schedule).
 - Instanța-mamă citește depozitele nodului cu propria ei cheie și scrie cu propriile ei credențiale pentru destinație. Nodul nu primește credențiale noi, iar serverul receptor rămâne append-only. La un nod care își păstrează singur copiile, instanța-mamă copiază ce a preluat.
@@ -137,13 +130,14 @@ Pornește **Copiază în afara locației împreună cu copiile acestei instanțe
 
 ## Când fac nodurile copii {#schedule}
 
-Programarea fiecărui nod este a instanței-mamă. Cardul arată un plan pentru fiecare secțiune, de exemplu **Containere** *zilnic la 2:00* și **Foldere** *săptămânal (dum.) la 4:00*. Un clic deschide același editor ca la [Programări](schedules.md#plans), iar o schimbare se salvează imediat.
+Programarea fiecărui nod pe care îl planifică este a instanței-mamă. Cardul arată un plan pentru fiecare secțiune, de exemplu **Containere** *zilnic la 2:00* și **Foldere** *săptămânal (dum.) la 4:00*, iar cardul unui computer arată doar **Foldere**. Un clic deschide același editor ca la [Programări](schedules.md#plans), iar o schimbare se salvează imediat.
 
 ![Planul containerelor unui nod, deschis de pe cardul lui, cu Oprit, Zilnic, Săptămânal, La fiecare N zile și Cron.](assets/screenshots/nodes/schedule-dark.png#only-dark)
 ![Planul containerelor unui nod, deschis de pe cardul lui, cu Oprit, Zilnic, Săptămânal, La fiecare N zile și Cron.](assets/screenshots/nodes/schedule-light.png#only-light)
 
-- **Un nod care a lipsit** pornește copiile ratate imediat ce revine. Instanța-mamă verifică la fiecare cinci minute.
+- **Un nod care a lipsit** pornește copiile ratate imediat ce revine. Instanța-mamă verifică la fiecare cinci minute. La fel face un computer care a fost oprit sau în repaus.
 - **Un nod ocupat** este întrebat din nou cinci minute mai târziu.
+- **Un computer amână o copie programată** cât timp merge pe baterie, este într-o rețea cu trafic contorizat, a fost pus pe pauză de cineva de la el sau nu ajunge la locul unde merg copiile lui. Cardul lui arată atunci **Copia de rezervă așteaptă** cu motivul, de exemplu **Pe baterie**, lângă **Ultima copie de rezervă**.
 - **Cât timp instanța-mamă face curățenie** în copiile vechi ale unui nod, nodul nu pornește nimic până nu termină ea. Pe serverul receptor și pe nodul însuși, această fereastră se deschide în fiecare duminică la 03:00 și durează cel mult șase ore. La o destinație, urmează planul de copii off-site al instanței-mamă pentru acea destinație. Instanța-mamă păstrează copiile după propria regulă a secțiunii la **Cât timp se păstrează** sau după regula destinației, acolo unde are una.
 - **În lista de rulări a nodului**, copiile și restaurările pornite de instanța-mamă apar ca pornite de instanța-mamă.
 
@@ -164,7 +158,7 @@ Supravegherea receptorului pe instanța-mamă se ocupă și de fiecare depozit a
 
 ## Elementele unui nod {#entries}
 
-La **Copii de rezervă**, listele Containere și Foldere au câte o secțiune pentru fiecare nod, sub propriile tale elemente. Containerul propriu al nodului este lăsat deoparte. **Copiază acum** din meniul unui element îi pornește copia pe nod, iar **Deschide** îi deschide pagina.
+La **Copii de rezervă**, listele Containere și Foldere au câte o secțiune pentru fiecare nod, sub propriile tale elemente, iar un computer are una doar în lista Foldere. Containerul propriu al nodului este lăsat deoparte. **Copiază acum** din meniul unui element îi pornește copia pe nod, iar **Deschide** îi deschide pagina.
 
 În secțiunea unui nod din lista Foldere, **Adaugă set de foldere** adaugă un set de foldere pe nod, iar **Editează** din meniul unui set îl schimbă. Ambele deschid aceeași fereastră ca pentru propriile tale seturi. Selectorul de foldere din ea răsfoiește folderele nodului, dar nu creează foldere noi acolo.
 
@@ -178,14 +172,16 @@ Pagina unui element de pe nod arată **Pe** și numele nodului și îi listează
 
 Prin instanța-mamă ajungi la o listă fixă de rute proprii ale nodului: containerele, seturile de foldere, rulările și anomaliile lui, plus copierea și restaurarea lor. Setările, cheile și stocarea nodului rămân în afara accesului, iar nimic de pe acea listă nu șterge. Vezi [Noduri în API](api.md#nodes).
 
-## Înlocuire și eliberare {#replace-release}
+## Reconectare și eliberare {#replace-release}
 
-**Înlocuiește** arată din nou fișierul compose al nodului, după o autentificare cu parola. Folosește-l ca să muți nodul pe alt server sau ca să-l refaci: pornește fișierul acolo și oprește serverul vechi. Același `APP_KEY` și același `NODE_HOME` îl fac din nou același nod, cu copiile și istoricul lui. Instanța-mamă păstrează pentru fiecare nod seturile de foldere, containerele cu tot ce trebuie ca să fie refăcute și rulările. Când nodul pornește cu un folder `config` gol, instanța-mamă îl preia din nou, îi spune unde merg copiile lui și îi dă înapoi toate acestea înainte de următoarea copie, așa că nodul poate restaura un container care nu mai există. Pe un server nou, un nod care își păstrează singur copiile pornește cu depozite goale. Copiile lui de dinainte rămân în cele preluate de instanța-mamă. Două servere cu același `APP_KEY` contează ca un singur nod, așa că nu le rula niciodată pe amândouă.
+**Conectează din nou** pe cardul unui nod arată din nou cele douăsprezece cuvinte, după o autentificare cu parola. Folosește-l când nodul a fost instalat din nou, pe același server sau pe altul: instalează acolo BombVault, introdu cuvintele la **Setări, Împerechere** și oprește serverul vechi dacă mai rulează. Nodul își primește înapoi cheia prin legătura grupului și își găsește copiile. Instanța-mamă păstrează pentru fiecare nod seturile de foldere, containerele cu tot ce trebuie ca să fie refăcute și rulările și îi dă înapoi toate acestea înainte de următoarea copie, așa că nodul poate restaura un container care nu mai există. Pe un server nou, un nod care își păstrează singur copiile pornește cu depozite goale. Copiile lui de dinainte rămân în cele preluate de instanța-mamă.
 
-**Eliberează** lasă un nod să plece. Nu mai primește comenzi de la instanța-mamă și nu mai face nicio copie. Copiile lui rămân unde sunt, la fel ca fiecare copie preluată de instanța-mamă. Autentificarea lui pe serverul receptor dispare, iar instanța-mamă nu-i mai urmărește depozitele. Un nod care lipsește când îl eliberezi își păstrează cardul ca **Se eliberează** până află. Un nod eliberat nu mai acceptă nicio instanță-mamă cu același `APP_KEY`. Ca să folosești din nou serverul, adaugă-l ca nod nou și pornește-l cu noul fișier compose și un folder `config` gol.
+Un nod adăugat cu un fișier compose revine cu același fișier: același `APP_KEY` și același `NODE_HOME` îl fac din nou același nod. Două servere cu același `APP_KEY` contează ca un singur nod, așa că nu le rula niciodată pe amândouă.
+
+**Eliberează** lasă un nod să plece. Nu mai primește comenzi de la instanța-mamă și nu mai face nicio copie pentru ea. Copiile lui rămân unde sunt, la fel ca fiecare copie preluată de instanța-mamă. Autentificarea lui pe serverul receptor dispare, iar instanța-mamă nu-i mai urmărește depozitele. Un nod care lipsește când îl eliberezi își păstrează cardul ca **Se eliberează** până află. Ca instanța-mamă să-l planifice din nou, adaugă-l cu **Adaugă** ca nod nou.
 
 ## Securitate {#security}
 
-Dacă instanța-mamă este preluată, atacatorul îi controlează și nodurile, iar un nod ține Docker-ul serverului lui, adică root acolo. Protejează instanța-mamă cu o parolă și ține-o departe de internet. Dacă un nod este preluat, atacatorul nu obține grupul de împerechere, fortăreața, alt nod sau alt depozit și nu poate șterge istoricul de pe serverul receptor. Detaliile sunt la [Noduri în modelul de securitate](configuration.md#nodes).
+Dacă instanța-mamă este preluată, atacatorul îi controlează și nodurile, iar un nod server ține Docker-ul serverului lui, adică root acolo. Protejează instanța-mamă cu o parolă și ține-o departe de internet. Dacă un nod este preluat, atacatorul nu obține alt nod sau depozitul altui nod și nu poate șterge istoricul de pe serverul receptor. Detaliile sunt la [Noduri în modelul de securitate](configuration.md#nodes).
 
-[Kitul de recuperare](offsite-recovery.md#recovery-kit) are un capitol **Noduri** cu `APP_KEY` al fiecărui nod, parola lui restic și depozitele lui, ca să poți readuce un nod sau să-i restaurezi copiile cu restic simplu.
+[Kitul de recuperare](offsite-recovery.md#recovery-kit) are un capitol **Noduri** cu cheia fiecărui nod, parola lui restic și depozitele lui, ca să poți readuce un nod sau să-i restaurezi copiile cu restic simplu.

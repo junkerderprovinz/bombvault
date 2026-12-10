@@ -1,86 +1,79 @@
 # Nœuds
 
-Un nœud est un BombVault sans interface web, par exemple sur un VPS ou sur un petit serveur chez un ami. Il sauvegarde les conteneurs et les dossiers de son propre serveur, et le BombVault sur lequel vous l'ajoutez, appelé **instance d'attache** sur cette page, lui dit quand sauvegarder et où envoyer les sauvegardes. Vous le gérez depuis l'interface web de l'instance d'attache, à côté de vos propres éléments.
+Un nœud est un autre BombVault qui a rejoint le vôtre avec la phrase de douze mots, par exemple sur un VPS, sur un petit serveur chez un ami ou sur un ordinateur équipé de l'[application de bureau](desktop.md). Le BombVault qu'il a rejoint, appelé **instance d'attache** sur cette page, peut planifier ses sauvegardes : ce qu'il sauvegarde, quand, et où vont les sauvegardes. Vous le gérez depuis l'interface web de l'instance d'attache, à côté de vos propres éléments.
 
-![La carte du nœud vps-falkenstein sur la page Instances : Connectée, sa version, ses sauvegardes sur le serveur récepteur, quand chaque section sauvegarde, et Changer la destination, Remplacer et Libérer.](assets/screenshots/nodes/card-dark.png#only-dark)
-![La carte du nœud vps-falkenstein sur la page Instances : Connectée, sa version, ses sauvegardes sur le serveur récepteur, quand chaque section sauvegarde, et Changer la destination, Remplacer et Libérer.](assets/screenshots/nodes/card-light.png#only-light)
+![La carte du nœud vps-falkenstein sur la page Instances : Connectée, sa version, ses sauvegardes sur le serveur récepteur et quand chaque section sauvegarde.](assets/screenshots/nodes/card-dark.png#only-dark)
+![La carte du nœud vps-falkenstein sur la page Instances : Connectée, sa version, ses sauvegardes sur le serveur récepteur et quand chaque section sauvegarde.](assets/screenshots/nodes/card-light.png#only-light)
 
 ## Comment ça marche {#how-it-works}
 
-- **L'instance d'attache détient la clé du nœud.** Quand vous ajoutez un nœud, l'instance d'attache crée son `APP_KEY`, en garde une copie scellée et vous la remet une seule fois, dans le fichier compose du nœud. Avec cette copie, l'instance d'attache joint le nœud et ouvre ses sauvegardes.
-- **Le nœud n'a besoin d'aucun port ouvert.** L'instance d'attache et le nœud se parlent par le relais, sur un lien privé qui leur est propre, à l'écart de votre groupe d'appairage. L'instance d'attache lance chaque appel et le signe, et le nœud ne lui envoie rien d'autre que son bonjour. La seule destination qui demande un port ouvert est [garder les sauvegardes sur le nœud](#keep-on-node).
+- **Le nœud crée sa propre clé.** Quand l'instance d'attache le prend en charge, le nœud crée la clé dont dérivent son lien et ses sauvegardes, et en remet une copie à l'instance d'attache par le groupe, scellée pour elle seule. Avec cette copie, l'instance d'attache joint le nœud et ouvre ses sauvegardes.
+- **Le nœud n'a besoin d'aucun port ouvert.** L'instance d'attache et le nœud se parlent par le relais, sur un lien privé qui leur est propre. L'instance d'attache lance chaque appel et le signe, et le nœud ne lui envoie rien d'autre que son bonjour. La seule destination qui demande un port ouvert est [garder les sauvegardes sur le nœud](#keep-on-node).
 - **Les sauvegardes ne passent jamais par le relais.** Le nœud les envoie directement à l'endroit que vous avez choisi : le serveur récepteur de l'instance d'attache, l'une de ses destinations ou un rest-server sur le nœud lui-même.
-- **Le nœud ne planifie rien lui-même.** Il n'a pas de planning, n'envoie pas de notifications et ne rejoint aucun groupe ni aucune forteresse. L'instance d'attache lance ses sauvegardes, suit leur déroulement et envoie les alertes.
-- **Un nœud sauvegarde des conteneurs et des ensembles de dossiers.** Les VMs, la clé flash, les jeux de données ZFS et l'auto-sauvegarde restent réservés aux installations complètes.
+- **L'instance d'attache planifie les sauvegardes du nœud.** Tant qu'elle planifie un nœud, elle lance ses sauvegardes, suit leur déroulement et envoie les alertes. Avec **Laisser ce serveur planifier** désactivé, le nœud reste membre du groupe et sauvegarde selon son propre planning.
+- **Un serveur sauvegarde des conteneurs et des ensembles de dossiers, un ordinateur sauvegarde des dossiers.** Les VMs, la clé flash, les jeux de données ZFS et l'auto-sauvegarde restent réservés aux installations complètes.
+- **Les nœuds ajoutés avec un fichier compose continuent de fonctionner.** Un tel nœud garde son `APP_KEY` et son `NODE_HOME`, et cette page s'applique aussi à lui. Les nouveaux nœuds rejoignent avec la phrase.
 
 Le lien passe par le relais propre de l'instance d'attache quand son groupe en a un, et sinon par le relais du projet, même quand l'instance d'attache s'appaire sans relais.
 
 ## Avant de commencer {#before-you-start}
 
-- **Un mot de passe de connexion sur l'instance d'attache.** Ajouter un nœud, afficher de nouveau son fichier compose et ouvrir ses éléments demandent une connexion avec le mot de passe, voir [Connexion](configuration.md#login).
-- **Docker avec Compose sur le serveur du nœud.**
+- **Un mot de passe de connexion sur l'instance d'attache.** Les douze mots ne s'affichent qu'après une nouvelle connexion avec le mot de passe, voir [Connexion](configuration.md#login). Libérer un nœud et ouvrir ses éléments demandent aussi une connexion.
+- **BombVault sur la nouvelle instance.** Sur un serveur, installez-le comme le décrit [Premiers pas](getting-started.md#generic-docker-host). Sur un ordinateur Windows ou Linux, installez l'[application de bureau](desktop.md#install).
 - **Un endroit pour les sauvegardes**, l'un des trois décrits sous [Où vont les sauvegardes](#placement). Le serveur récepteur est le choix le plus sûr, car le nœud ne peut rien y supprimer.
 
 ## Ajouter un nœud {#add}
 
-1. Sur l'instance d'attache, ouvrez **Instances** et choisissez **Ajouter un nœud** en bas à droite.
-2. **Nom.** Saisissez le nom sous lequel le nœud apparaît ici, par exemple celui du serveur, et choisissez **Suivant**.
+1. Sur l'instance d'attache, ouvrez **Instances** et choisissez **Ajouter** en bas à droite.
+2. **Type.** Choisissez **Serveur avec BombVault** ou **Ordinateur**, puis **Suivant**. Tant que la section **Jeux de données ZFS** est activée, la fenêtre propose aussi **Serveur ZFS**, qui ne fait pas tourner BombVault et se joint par SSH, voir [Envoyer vers un serveur ZFS](zfs-datasets.md#replica-push).
+3. **Phrase.** Choisissez **Afficher la phrase** et reconnectez-vous si l'instance d'attache le demande. Les douze mots apparaissent, et **Copier** les place dans le presse-papiers. Si l'instance d'attache n'est encore dans aucun groupe, choisissez plutôt **Générer une phrase**. Saisissez ensuite les mots sur la nouvelle instance :
 
-    ![La fenêtre Ajouter un nœud à sa première étape, avec le nom vps-helsinki saisi.](assets/screenshots/nodes/add-name-dark.png#only-dark)
-    ![La fenêtre Ajouter un nœud à sa première étape, avec le nom vps-helsinki saisi.](assets/screenshots/nodes/add-name-light.png#only-light)
+    - **Sur un serveur**, ouvrez l'interface web de BombVault sur ce serveur, allez dans **Paramètres, Appairage**, choisissez **Saisir une phrase** et entrez les douze mots.
+    - **Sur un ordinateur**, choisissez **Se connecter à mon serveur** au premier démarrage de l'application de bureau, ou plus tard **Saisir une phrase** sous **Paramètres, Appairage**, voir [Rejoindre un serveur](desktop.md#join).
 
-3. **Sauvegardes.** Choisissez où vont les sauvegardes et remplissez ce que cet endroit demande. **Sauvegarde chaque jour à** est l'heure à laquelle les deux sections démarrent. L'instance d'attache propose une demi-heure après ses propres sauvegardes de conteneurs, pour que les deux ne sollicitent pas les mêmes disques en même temps. Vous pourrez plus tard donner à chaque section son propre planning sur la carte. Choisissez **Suivant**.
+    La fenêtre attend avec **En attente de l'arrivée du serveur…** puis affiche **vps-helsinki a rejoint ce serveur.** Choisissez **Suivant**.
 
-    ![La deuxième étape : le serveur récepteur choisi, Adresse pour les nœuds remplie avec une adresse https, et Sauvegarde chaque jour à 03:00.](assets/screenshots/nodes/add-placement-dark.png#only-dark)
-    ![La deuxième étape : le serveur récepteur choisi, Adresse pour les nœuds remplie avec une adresse https, et Sauvegarde chaque jour à 03:00.](assets/screenshots/nodes/add-placement-light.png#only-light)
+4. **Planification.** **Laisser ce serveur planifier** est activé. Choisissez où vont les sauvegardes et remplissez ce que cet endroit demande. **Sauvegarde chaque jour à** est l'heure à laquelle les deux sections démarrent. L'instance d'attache propose une demi-heure après ses propres sauvegardes de conteneurs, pour que les deux ne sollicitent pas les mêmes disques en même temps. Vous pourrez plus tard donner à chaque section son propre planning sur la carte.
 
-4. **Démarrage.** La fenêtre montre le fichier compose du nœud avec `MODE`, `APP_KEY`, `NODE_HOME` et `NODE_NAME` déjà remplis. Copiez-le et rangez l'`APP_KEY` en lieu sûr. Sur le serveur du nœud :
+    ![L'étape de planification : le serveur récepteur choisi, Adresse pour les nœuds remplie avec une adresse https, et Sauvegarde chaque jour à 03:00.](assets/screenshots/nodes/add-placement-dark.png#only-dark)
+    ![L'étape de planification : le serveur récepteur choisi, Adresse pour les nœuds remplie avec une adresse https, et Sauvegarde chaque jour à 03:00.](assets/screenshots/nodes/add-placement-light.png#only-light)
 
-    ```sh
-    mkdir -p /opt/bombvault-node && cd /opt/bombvault-node
-    nano docker-compose.yml   # paste the file from the window
-    docker compose up -d
-    ```
+5. Choisissez **Terminé**. L'instance d'attache enregistre le planning, indique au nœud où vont ses sauvegardes, vérifie qu'il les atteint et affiche **Les sauvegardes vont vers https://backup.tower.example.org.**
 
-    Avant de le démarrer, faites pointer le volume Host Data vers les données à sauvegarder et réglez `HOST_SOURCE_ROOT` sur le même chemin, comme le montre l'exemple ci-dessous.
+Avec **Laisser ce serveur planifier** désactivé, **Terminé** laisse le nœud membre du groupe, et il continue selon son propre planning. La carte d'un ordinateur a le même interrupteur pour activer la planification plus tard.
 
-5. La fenêtre attend le nœud. Dès que le nœud répond, l'instance d'attache lui dit où vont ses sauvegardes et vérifie qu'il les atteint, puis la fenêtre affiche **vps-helsinki est en ligne et reçoit ses ordres de cette instance.**
-
-    ![La dernière étape : le fichier compose, puis le nœud en ligne et ses sauvegardes placées sur le serveur récepteur.](assets/screenshots/nodes/add-start-dark.png#only-dark)
-    ![La dernière étape : le fichier compose, puis le nœud en ligne et ses sauvegardes placées sur le serveur récepteur.](assets/screenshots/nodes/add-start-light.png#only-light)
-
-Vous pouvez fermer la fenêtre avant que le nœud réponde. Sa carte affiche alors **En attente du nœud**, et l'instance d'attache lui indique où vont ses sauvegardes dès qu'il se présente.
+Un ordinateur fonctionne de la même façon, à deux différences près : il ne sauvegarde que des dossiers, donc **Sauvegarde chaque jour à** lance ses dossiers, et il ne peut pas garder ses sauvegardes lui-même. Si l'adresse du serveur récepteur ne fonctionne qu'à l'intérieur de votre réseau domestique, l'étape le signale. Un portable loin de chez vous retient alors ses sauvegardes jusqu'à ce qu'il soit de retour ou connecté par un VPN.
 
 ### Exemple : un VPS qui sauvegarde vers le serveur récepteur {#example-vps}
 
 L'instance d'attache est un serveur Unraid appelé `tower` qui fait tourner le [serveur récepteur](offsite-recovery.md#receiving-server). Un reverse proxy le publie sous `https://backup.tower.example.org`. Le VPS `vps-helsinki` fait tourner Nextcloud et Caddy, avec leurs données sous `/srv/appdata`.
 
-1. Sur `tower` : **Instances**, **Ajouter un nœud**, nom `vps-helsinki`, **Suivant**.
-2. Choisissez **Le serveur récepteur de cette instance** et saisissez `https://backup.tower.example.org` sous **Adresse pour les nœuds**. Les conteneurs de l'instance d'attache se sauvegardent à 02:30, la fenêtre propose donc 03:00. Gardez cette heure et choisissez **Suivant**.
-3. Sur le VPS, enregistrez le fichier de la fenêtre, avec les volumes et `HOST_SOURCE_ROOT` adaptés à `/srv/appdata` :
+1. Sur le VPS, démarrez BombVault avec le fichier compose générique, son volume Host Data et `HOST_SOURCE_ROOT` réglés sur `/srv/appdata` et un `APP_KEY` qui lui est propre, voir [Le seul réglage obligatoire](getting-started.md#the-one-required-setting). Le port est lié à `127.0.0.1`, l'interface web reste donc hors d'Internet :
 
     ```yaml
     services:
-      bombvault-node:
+      bombvault:
         image: junkerderprovinz/bombvault:latest
         restart: unless-stopped
-        hostname: bombvault-node
-        container_name: bombvault-node
+        hostname: vps-helsinki
+        container_name: bombvault
         volumes:
           - ./config:/config
           - /var/run/docker.sock:/var/run/docker.sock
           - /srv/appdata:/host/user
         environment:
-          MODE: node
-          APP_KEY: "<filled in by home>"
-          NODE_HOME: "<filled in by home>"
-          NODE_NAME: "vps-helsinki"
+          APP_KEY: "<64 hex characters>"
           PLATFORM: generic
           HOST_SOURCE_ROOT: /srv/appdata
+        ports:
+          - "127.0.0.1:3443:3443"
     ```
 
-4. `docker compose up -d`. Quelques secondes plus tard, la fenêtre sur `tower` indique que le nœud est en ligne et **Les sauvegardes vont vers https://backup.tower.example.org.**
-5. À 03:00, l'instance d'attache lance les sauvegardes du nœud. Le lendemain matin, la carte **Nœuds** de l'aperçu montre la dernière sauvegarde de `vps-helsinki`, et **Sauvegardes** liste ses conteneurs dans une section à part.
+2. `docker compose up -d`, puis ouvrez un tunnel avec `ssh -L 3443:localhost:3443 vps-helsinki` et ouvrez `https://localhost:3443` sur votre ordinateur.
+3. Sur `tower` : **Instances**, **Ajouter**, **Serveur avec BombVault**, **Suivant**, **Afficher la phrase**. Sur le VPS : **Paramètres, Appairage**, **Saisir une phrase**, puis entrez les douze mots.
+4. Quelques secondes plus tard, la fenêtre sur `tower` affiche **vps-helsinki a rejoint ce serveur.** Choisissez **Suivant**.
+5. Choisissez **Le serveur récepteur de cette instance** et saisissez `https://backup.tower.example.org` sous **Adresse pour les nœuds**. Les conteneurs de l'instance d'attache se sauvegardent à 02:30, la fenêtre propose donc 03:00. Gardez cette heure et choisissez **Terminé**.
+6. À 03:00, l'instance d'attache lance les sauvegardes du nœud. Le lendemain matin, la carte **Nœuds** de l'aperçu montre la dernière sauvegarde de `vps-helsinki`, et **Sauvegardes** liste ses conteneurs dans une section à part.
 
 La façon dont BombVault trouve les données d'un conteneur sur un simple hôte Docker est décrite sous [Détection des sources de sauvegarde](configuration.md#backup-source-detection).
 
@@ -94,7 +87,7 @@ Le nœud écrit sur le serveur récepteur de l'instance d'attache en mode ajout 
 
 Si l'instance d'attache n'a pas encore de serveur récepteur, l'étape le dit et propose **Configurer le serveur récepteur**. L'instance d'attache n'a besoin d'aucun groupe pour cela. Choisissez un dossier sur un partage et un port, puis **Configurer et continuer**, et **Terminé** dès que la fenêtre montre le serveur : l'étape continue alors avec lui. Les détails sont sous [Serveur récepteur](offsite-recovery.md#receiving-server).
 
-Le nœud joint le serveur à l'**Adresse pour les nœuds**, que vous réglez à la deuxième étape ou dans la fenêtre **Serveur récepteur**. Un nœud envoie le plus souvent depuis Internet, l'adresse doit donc être l'une de celles-ci :
+Le nœud joint le serveur à l'**Adresse pour les nœuds**, que vous réglez à l'étape de planification ou dans la fenêtre **Serveur récepteur**. Un nœud envoie le plus souvent depuis Internet, l'adresse doit donc être l'une de celles-ci :
 
 - `https://`, par exemple derrière un reverse proxy, Pangolin ou un tunnel. Si le serveur présente son propre certificat au lieu d'un certificat d'une autorité publique, collez-le au format PEM sous **Certificat**.
 - `http://` avec une adresse IP privée, comme `10.0.0.5` sur un lien WireGuard ou `100.101.102.103` sur Tailscale.
@@ -109,10 +102,10 @@ Le nœud se connecte avec des [identifiants enregistrés](offsite-recovery.md#si
 
 ### Les garder sur le nœud {#keep-on-node}
 
-Le nœud garde ses sauvegardes lui-même, derrière son propre rest-server en mode ajout seul, et l'instance d'attache rapatrie une copie de chaque section dans son propre stockage. Cela convient à un nœud auquel l'instance d'attache ne peut offrir aucune place. C'est la seule destination qui demande un port ouvert.
+Le nœud garde ses sauvegardes lui-même, derrière son propre rest-server en mode ajout seul, et l'instance d'attache rapatrie une copie de chaque section dans son propre stockage. Cela convient à un serveur auquel l'instance d'attache ne peut offrir aucune place. C'est la seule destination qui demande un port ouvert, et un ordinateur ne la propose pas.
 
-![La deuxième étape avec Les garder sur le nœud choisi, l'adresse https://203.0.113.7:8443 et la remarque sur le port ouvert.](assets/screenshots/nodes/add-keep-dark.png#only-dark)
-![La deuxième étape avec Les garder sur le nœud choisi, l'adresse https://203.0.113.7:8443 et la remarque sur le port ouvert.](assets/screenshots/nodes/add-keep-light.png#only-light)
+![L'étape de planification avec Les garder sur le nœud choisi, l'adresse https://203.0.113.7:8443 et la remarque sur le port ouvert.](assets/screenshots/nodes/add-keep-dark.png#only-dark)
+![L'étape de planification avec Les garder sur le nœud choisi, l'adresse https://203.0.113.7:8443 et la remarque sur le port ouvert.](assets/screenshots/nodes/add-keep-light.png#only-light)
 
 1. Sous **Adresse du nœud**, saisissez l'adresse à laquelle l'instance d'attache joint le nœud : son adresse publique et un port libre, comme `https://203.0.113.7:8443`, sans dossier derrière. N'utilisez `http://` qu'avec une adresse privée, comme ci-dessus.
 2. Le nœud démarre le conteneur `bombvault-node-rest-server` sur ce port, avec ses dépôts dans le dossier `bombvault-node` sous Host Data. En `https://`, il crée un certificat pour cette adresse, et l'instance d'attache l'épingle.
@@ -122,7 +115,7 @@ L'instance d'attache rapatrie une section juste après la fin des sauvegardes du
 
 ### Copies hors site avec celles de l'instance d'attache {#copy-onward}
 
-Activez **Copier hors site avec les sauvegardes de cette instance** à l'étape **Sauvegardes** ou sous **Changer la destination**, et l'instance d'attache copie les conteneurs et les ensembles de dossiers du nœud vers les destinations où ses propres Conteneurs et Dossiers se copient, selon le même planning. Le nœud n'a besoin pour cela d'aucun dossier ni d'aucun planning de copie à lui.
+Activez **Copier hors site avec les sauvegardes de cette instance** à l'étape de planification ou sous **Changer la destination**, et l'instance d'attache copie les conteneurs et les ensembles de dossiers du nœud vers les destinations où ses propres Conteneurs et Dossiers se copient, selon le même planning. Le nœud n'a besoin pour cela d'aucun dossier ni d'aucun planning de copie à lui.
 
 - Les copies se trouvent dans les mêmes dépôts que les copies de l'instance d'attache, sous l'hôte du nœud. Les règles de l'instance d'attache pour la destination n'y touchent pas, et l'instance d'attache les conserve selon la règle du nœud, celle-là même selon laquelle elle [élague les sauvegardes du nœud](#schedule).
 - L'instance d'attache lit les dépôts du nœud avec sa propre clé et écrit avec ses propres identifiants pour la destination. Le nœud ne reçoit aucun nouvel identifiant, et le serveur récepteur reste en ajout seul. Pour un nœud qui garde ses sauvegardes lui-même, l'instance d'attache copie ce qu'elle a rapatrié.
@@ -137,13 +130,14 @@ Activez **Copier hors site avec les sauvegardes de cette instance** à l'étape 
 
 ## Quand les nœuds sauvegardent {#schedule}
 
-L'instance d'attache tient le planning de chaque nœud. La carte montre un planning par section, comme **Conteneurs** *Tous les jours à 2:00* et **Dossiers** *Hebdomadaire (dim.) à 4:00*. Un clic ouvre le même éditeur que sous [Plannings](schedules.md#plans), et une modification est enregistrée aussitôt.
+L'instance d'attache tient le planning de chaque nœud qu'elle planifie. La carte montre un planning par section, comme **Conteneurs** *Tous les jours à 2:00* et **Dossiers** *Hebdomadaire (dim.) à 4:00*, et la carte d'un ordinateur montre **Dossiers** seulement. Un clic ouvre le même éditeur que sous [Plannings](schedules.md#plans), et une modification est enregistrée aussitôt.
 
 ![Le planning des conteneurs d'un nœud ouvert depuis sa carte, avec Désactivé, Quotidien, Hebdomadaire, Tous les N jours et Cron.](assets/screenshots/nodes/schedule-dark.png#only-dark)
 ![Le planning des conteneurs d'un nœud ouvert depuis sa carte, avec Désactivé, Quotidien, Hebdomadaire, Tous les N jours et Cron.](assets/screenshots/nodes/schedule-light.png#only-light)
 
-- **Un nœud qui était absent** lance les sauvegardes manquées dès son retour. L'instance d'attache vérifie toutes les cinq minutes.
+- **Un nœud qui était absent** lance les sauvegardes manquées dès son retour. L'instance d'attache vérifie toutes les cinq minutes. Un ordinateur qui était éteint ou en veille fait de même.
 - **Un nœud occupé** est sollicité de nouveau cinq minutes plus tard.
+- **Un ordinateur retient une sauvegarde due** tant qu'il fonctionne sur batterie, se trouve sur un réseau facturé à l'usage, a été mis en pause par quelqu'un devant lui ou ne peut pas atteindre l'endroit où vont ses sauvegardes. Sa carte affiche alors **Sauvegarde en attente** avec la raison, comme **Sur batterie**, à côté de **Dernière sauvegarde**.
 - **Pendant que l'instance d'attache élague** les anciennes sauvegardes d'un nœud, le nœud ne lance rien avant qu'elle ait fini. Sur le serveur récepteur et sur le nœud lui-même, cette fenêtre s'ouvre chaque dimanche à 03:00 et dure jusqu'à six heures. Sur une destination, elle suit le planning de copie hors site de l'instance d'attache pour cette destination. L'instance d'attache conserve les sauvegardes selon sa propre règle pour la section sous **Durée de conservation**, ou selon la règle de la destination quand elle en a une.
 - **Dans la liste des exécutions du nœud**, les sauvegardes et les restaurations lancées par l'instance d'attache apparaissent comme lancées par elle.
 
@@ -164,7 +158,7 @@ La surveillance du récepteur de l'instance d'attache s'occupe aussi de chaque d
 
 ## Les éléments d'un nœud {#entries}
 
-Sous **Sauvegardes**, les listes Conteneurs et Dossiers ont une section pour chaque nœud, sous vos propres éléments. Le conteneur du nœud lui-même n'y figure pas. **Sauvegarder maintenant** dans le menu d'un élément lance sa sauvegarde sur le nœud, et **Ouvrir** ouvre sa page.
+Sous **Sauvegardes**, les listes Conteneurs et Dossiers ont une section pour chaque nœud, sous vos propres éléments, et un ordinateur n'en a une que dans la liste Dossiers. Le conteneur du nœud lui-même n'y figure pas. **Sauvegarder maintenant** dans le menu d'un élément lance sa sauvegarde sur le nœud, et **Ouvrir** ouvre sa page.
 
 Dans la section d'un nœud de la liste Dossiers, **Ajouter un jeu de dossiers** ajoute un jeu de dossiers sur le nœud, et **Modifier** dans le menu d'un jeu le change. Les deux ouvrent la même fenêtre que pour vos propres jeux. Le sélecteur de dossiers de cette fenêtre parcourt les dossiers du nœud, mais n'y crée pas de nouveaux dossiers.
 
@@ -178,14 +172,16 @@ La page d'un élément d'un nœud affiche **Sur** suivi du nom du nœud et liste
 
 Par l'instance d'attache, vous atteignez une liste fixe de routes du nœud : ses conteneurs, ses ensembles de dossiers, ses exécutions et ses anomalies, ainsi que leur sauvegarde et leur restauration. Les réglages, les clés et le stockage du nœud restent hors de portée, et rien sur cette liste ne supprime quoi que ce soit. Voir [Les nœuds dans l'API](api.md#nodes).
 
-## Remplacer et libérer {#replace-release}
+## Reconnecter et libérer {#replace-release}
 
-**Remplacer** affiche de nouveau le fichier compose du nœud, après une connexion avec le mot de passe. Servez-vous-en pour déplacer le nœud sur un autre serveur ou pour le reconstruire : démarrez le fichier là-bas et éteignez l'ancien serveur. Le même `APP_KEY` et le même `NODE_HOME` en refont le même nœud, avec ses sauvegardes et son historique. L'instance d'attache conserve de chaque nœud ses ensembles de dossiers, ses conteneurs avec ce qu'il faut pour les recréer et ses exécutions. Quand le nœud démarre avec un dossier `config` vide, l'instance d'attache le reprend, lui indique où vont ses sauvegardes et lui rend tout cela avant la sauvegarde suivante, si bien que le nœud peut restaurer un conteneur qui n'existe plus. Sur un nouveau serveur, un nœud qui garde ses sauvegardes lui-même démarre avec des dépôts vides. Ses sauvegardes antérieures restent dans les copies que l'instance d'attache a rapatriées. Deux serveurs avec le même `APP_KEY` comptent comme un seul nœud, ne les faites donc jamais tourner tous les deux.
+**Reconnecter** sur la carte d'un nœud affiche de nouveau les douze mots, après une connexion avec le mot de passe. Servez-vous-en quand le nœud a été réinstallé, sur le même serveur ou sur un autre : installez-y BombVault, saisissez les mots sous **Paramètres, Appairage** et éteignez l'ancien serveur s'il tourne encore. Le nœud récupère sa clé par le lien du groupe et retrouve ses sauvegardes. L'instance d'attache conserve de chaque nœud ses ensembles de dossiers, ses conteneurs avec ce qu'il faut pour les recréer et ses exécutions, et lui rend tout cela avant la sauvegarde suivante, si bien que le nœud peut restaurer un conteneur qui n'existe plus. Sur un nouveau serveur, un nœud qui garde ses sauvegardes lui-même démarre avec des dépôts vides. Ses sauvegardes antérieures restent dans les copies que l'instance d'attache a rapatriées.
 
-**Libérer** laisse partir un nœud. Il cesse de recevoir des ordres de l'instance d'attache et ne sauvegarde plus rien. Ses sauvegardes restent où elles sont, tout comme chaque copie que l'instance d'attache a rapatriée. Son identifiant sur le serveur récepteur disparaît, et l'instance d'attache cesse de surveiller ses dépôts. Un nœud absent au moment où vous le libérez garde sa carte avec **Libération en cours** jusqu'à ce qu'il l'apprenne. Un nœud libéré n'accepte plus d'instance d'attache avec le même `APP_KEY`. Pour réutiliser le serveur, ajoutez-le comme nouveau nœud et démarrez-le avec le nouveau fichier compose et un dossier `config` vide.
+Un nœud ajouté avec un fichier compose revient avec ce même fichier : le même `APP_KEY` et le même `NODE_HOME` en refont le même nœud. Deux serveurs avec le même `APP_KEY` comptent comme un seul nœud, ne les faites donc jamais tourner tous les deux.
+
+**Libérer** laisse partir un nœud. Il cesse de recevoir des ordres de l'instance d'attache et ne sauvegarde plus rien pour elle. Ses sauvegardes restent où elles sont, tout comme chaque copie que l'instance d'attache a rapatriée. Son identifiant sur le serveur récepteur disparaît, et l'instance d'attache cesse de surveiller ses dépôts. Un nœud absent au moment où vous le libérez garde sa carte avec **Libération en cours** jusqu'à ce qu'il l'apprenne. Pour que l'instance d'attache le planifie de nouveau, ajoutez-le avec **Ajouter** comme nouveau nœud.
 
 ## Sécurité {#security}
 
-Si l'instance d'attache est prise, l'attaquant contrôle aussi ses nœuds, et un nœud tient Docker sur son serveur, ce qui revient à root sur ce serveur. Protégez l'instance d'attache par un mot de passe et gardez-la à l'écart d'Internet. Si un nœud est pris, l'attaquant n'obtient ni groupe d'appairage, ni forteresse, ni autre nœud, ni autre dépôt, et ne peut pas effacer l'historique sur le serveur récepteur. Les détails se trouvent sous [Les nœuds dans le modèle de sécurité](configuration.md#nodes).
+Si l'instance d'attache est prise, l'attaquant contrôle aussi ses nœuds, et un nœud serveur tient Docker sur son serveur, ce qui revient à root sur ce serveur. Protégez l'instance d'attache par un mot de passe et gardez-la à l'écart d'Internet. Si un nœud est pris, l'attaquant n'obtient ni autre nœud, ni dépôt d'un autre nœud, et ne peut pas effacer l'historique sur le serveur récepteur. Les détails se trouvent sous [Les nœuds dans le modèle de sécurité](configuration.md#nodes).
 
-Le [kit de récupération](offsite-recovery.md#recovery-kit) contient un chapitre **Nodes** avec l'`APP_KEY` de chaque nœud, son mot de passe restic et ses dépôts, pour que vous puissiez faire revenir un nœud ou restaurer ses sauvegardes avec restic seul.
+Le [kit de récupération](offsite-recovery.md#recovery-kit) contient un chapitre **Nodes** avec la clé de chaque nœud, son mot de passe restic et ses dépôts, pour que vous puissiez faire revenir un nœud ou restaurer ses sauvegardes avec restic seul.
