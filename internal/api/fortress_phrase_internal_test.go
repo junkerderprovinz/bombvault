@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/junkerderprovinz/parleyport/kit/fortress"
+	kitkeys "github.com/junkerderprovinz/parleyport/kit/keys"
 	"github.com/junkerderprovinz/parleyport/kit/phrase"
 	"github.com/junkerderprovinz/parleyport/kit/relay"
 )
@@ -66,6 +67,16 @@ func (p *plugin) reaches() bool {
 		}
 	}
 	return false
+}
+
+// handsNewKeys reports whether a member answers p on its phrase with want,
+// the keys under the phrase the fortress moved to. Unlike reaches it stays
+// true once p heard of the move, which marks the member away on this phrase.
+func handsNewKeys(p *plugin, want kitkeys.Set) bool {
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	set, err := p.f.NewKeys(ctx)
+	return err == nil && set.Group == want.Group && bytes.Equal(set.Frame, want.Frame)
 }
 
 // fortressOnRelay joins svc to a new fortress on a relay of the test's own
@@ -166,7 +177,7 @@ func TestAPluginFollowsAPhraseChangeForThirtyDays(t *testing.T) {
 	p.close()
 
 	before.open(t)
-	waitLong(t, "BombVault to answer on the old phrase", before.reaches)
+	waitLong(t, "BombVault to hand the new keys on the old phrase", func() bool { return handsNewKeys(before, want) })
 	before.close()
 
 	backdateChange(t, svc, 30*24*time.Hour+time.Hour)
@@ -176,7 +187,7 @@ func TestAPluginFollowsAPhraseChangeForThirtyDays(t *testing.T) {
 	}
 	before.open(t)
 	time.Sleep(3 * time.Second)
-	if before.reaches() {
+	if handsNewKeys(before, want) {
 		t.Error("BombVault answers on the old phrase 30 days after the change")
 	}
 }
