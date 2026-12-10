@@ -23,10 +23,12 @@ import { dirname, join } from "node:path";
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const output = process.platform === "win32" ? "bombvault.exe" : "bombvault";
 
+// The specs drive the desktop app as it ships, with its disk images.
 const web = spawnSync("npm", ["run", "build"], {
   cwd: join(repoRoot, "web"),
   stdio: "inherit",
   shell: process.platform === "win32",
+  env: { ...process.env, VITE_DISK_IMAGES: "on" },
 });
 
 if (web.status !== 0) {
