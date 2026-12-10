@@ -15,6 +15,10 @@ import { SettingsPage } from "../pages/Settings";
 import { Snapshots } from "../pages/Snapshots";
 import { Restore } from "../pages/Restore";
 import { GlyphSheet } from "../pages/Glyphs";
+import { DiskSetPage } from "../pages/DiskSet";
+import { DiskRestore } from "../pages/DiskRestore";
+import { RescueMediaPage } from "../pages/RescueMedia";
+import { Rescue } from "../pages/Rescue";
 import { OAuthConsent } from "../pages/OAuthConsent";
 import { routerBase } from "../lib/base";
 import { ENTRY_KIND, ENTRY_KINDS, ENTRY_LIST_PATH, ENTRY_ROUTE } from "../lib/backupEntry";
@@ -40,6 +44,9 @@ export function AppRouter() {
                 own like the login screen, without the rail, and checks the
                 session itself. */}
             {mcpShipped && <Route path="/oauth/authorize" element={<OAuthConsent />} />}
+            {/* BombVault Rescue fills the screen of the computer it started,
+                without the rail of the app. */}
+            <Route path="/rescue/:screen?" element={<Rescue />} />
             <Route element={<Layout />}>
               {/* The app opens on the welcome page, which passes an install
                   that has a backup straight on to the overview. */}
@@ -66,6 +73,10 @@ export function AppRouter() {
               <Route path="/storage" element={<StoragePage />} />
               <Route path="/storage/:id" element={<StorageLocationPage />} />
               <Route path="/restore" element={<Restore />} />
+              <Route path="/disks" element={<Navigate to="/backups" replace />} />
+              <Route path="/disks/sets/:id" element={<DiskSetPage />} />
+              <Route path="/disks/restore" element={<DiskRestore />} />
+              <Route path="/disks/rescue" element={<RescueMediaPage />} />
               <Route path="/recovery" element={<MovedTo to="/restore" />} />
               {/* Schedules are a Settings page; /jobs stays for existing links. */}
               <Route path="/jobs" element={<Navigate to="/settings/schedules" replace />} />

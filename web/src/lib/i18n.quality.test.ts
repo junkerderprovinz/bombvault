@@ -60,6 +60,14 @@ const SAME_AS_EN_IS_FINE = new Set<string>([
   "placement.homeDirect",
 ]);
 
+/**
+ * The strings of the disk image screens, which every locale shows in English
+ * until their wording is settled together with the screens. They are then
+ * translated in one pass and leave this list.
+ */
+const AWAITING_PREFIXES = ["desk.", "disks.", "rescue."];
+const awaitingTranslation = (key: string) => AWAITING_PREFIXES.some((p) => key.startsWith(p));
+
 /** A value nobody would translate: a unit, a number, a protocol, a symbol. */
 function isUntranslatable(value: string): boolean {
   const v = value.trim();
@@ -81,7 +89,7 @@ describe("translations are actually translated", () => {
     expect(table, `no table for ${code}`).toBeTruthy();
     const leaks: string[] = [];
     for (const [key, value] of Object.entries(en)) {
-      if (SAME_AS_EN_IS_FINE.has(key)) continue;
+      if (SAME_AS_EN_IS_FINE.has(key) || awaitingTranslation(key)) continue;
       if (typeof value !== "string" || typeof table[key] !== "string") continue;
       if (table[key] !== value) continue;
       if (isUntranslatable(value)) continue;

@@ -283,6 +283,8 @@ test("adding opens the folder form straight away, with nothing a server has", as
   await expect(dialog.getByRole("button", { name: new RegExp(`^${t("backups.add.disk")}`) })).toHaveCount(0);
   await expect(dialog).not.toContainText("ZFS");
   await expect(dialog).not.toContainText("/mnt");
+  await dialog.getByRole("button", { name: new RegExp(`^${t("backups.add.disk")}`) }).click();
+  await expect(page).toHaveURL(/\/disks\/sets\/new$/);
 });
 
 test("the first start leads a computer on its own to its first folder", async ({ page }) => {
@@ -295,6 +297,15 @@ test("the first start leads a computer on its own to its first folder", async ({
   await expect(page.getByRole("dialog").locator("[data-location-buttons]")).toBeVisible();
   expect(calls.started).toBe(1);
   expect((await overflow(page)).pan).toBe(0);
+});
+
+test("the first start leads to the whole disk", async ({ page }) => {
+  const calls = await open(page, "/", "first");
+  await page.getByRole("button", { name: new RegExp(`^${t("desk.alone")}`) }).click();
+  await page.getByRole("button", { name: new RegExp(`^${t("desk.pickDisk")}`) }).click();
+  await expect(page).toHaveURL(/\/disks\/sets\/new$/);
+  await expect(page.getByRole("heading", { name: t("desk.startTitle") })).toHaveCount(0);
+  expect(calls.started).toBe(1);
 });
 
 test("the first start can be skipped from every screen", async ({ page }) => {

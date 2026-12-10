@@ -47,12 +47,15 @@ export function Choice({
   title,
   text,
   picture,
+  disabled,
   onPick,
 }: {
   on: boolean;
   title: string;
   text?: string;
   picture?: ReactNode;
+  /** The way exists but this computer cannot take it, and the text says why. */
+  disabled?: boolean;
   onPick: () => void;
 }) {
   return (
@@ -61,9 +64,10 @@ export function Choice({
       role="radio"
       aria-checked={on}
       tabIndex={on ? 0 : -1}
+      disabled={disabled}
       onClick={onPick}
       onKeyDown={pickWithArrows}
-      className={`flex items-center gap-3 rounded-control p-3 text-start transition-colors ${pickSurface(on)}`}
+      className={`flex items-center gap-3 rounded-control p-3 text-start transition-colors ${pickSurface(on)} disabled:cursor-not-allowed disabled:opacity-60`}
     >
       {picture && <span className="flex-none">{picture}</span>}
       <span className="flex min-w-0 flex-col gap-0.5">
