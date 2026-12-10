@@ -39,7 +39,6 @@ export function useLeaveServer(onLeft: () => void) {
 
 function JoinCard({ onJoined, hueIndex }: { onJoined: (group: GroupState) => void; hueIndex: number }) {
   const { t, lang } = useT();
-  const { push } = useToast();
   const id = useId();
   const [entering, setEntering] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -49,8 +48,8 @@ function JoinCard({ onJoined, hueIndex }: { onJoined: (group: GroupState) => voi
     try {
       const res = await joinGroup(phrase);
       if (!res.ok) return refusalText(t, lang, res);
+      setEntering(false);
       onJoined(res);
-      push(t("desktop.joined").replace("{server}", () => res.members[0]?.name ?? ""), "success");
       return null;
     } catch (err) {
       return err instanceof Error ? err.message : t("pairing.actionError");
@@ -107,10 +106,18 @@ function JoinedCard({ server, plans, onLeft, hueIndex }: { server: GroupMember; 
   );
 }
 
+/** How often the card asks for the server a computer joined until it is in
+ *  reach. */
+export const SERVER_POLL_MS = 2000;
+
 /** DesktopServer is the card under the steps of the Pairing page in the
- *  desktop app. */
+ *  desktop app. Right after the join it waits for the server, a member only
+ *  once the two let each other in. */
 export function DesktopServer({ hueIndex }: { hueIndex: number }) {
+  const { t } = useT();
+  const { push } = useToast();
   const [group, setGroup] = useState<GroupState | null>(null);
+  const [joining, setJoining] = useState(false);
 
   const read = useCallback(() => {
     getGroup()
@@ -119,11 +126,37 @@ export function DesktopServer({ hueIndex }: { hueIndex: number }) {
   }, []);
   useEffect(read, [read]);
 
-  if (!group) return null;
   const server = joinedServer(group);
-  return server ? (
-    <JoinedCard server={server} plans={!!group.plannedBy} onLeft={read} hueIndex={hueIndex} />
-  ) : (
-    <JoinCard onJoined={setGroup} hueIndex={hueIndex} />
+  const waiting = joining && !!group?.active && !server;
+  useEffect(() => {
+    if (!waiting) return;
+    const timer = window.setInterval(read, SERVER_POLL_MS);
+    return () => window.clearInterval(timer);
+  }, [waiting, read]);
+
+  useEffect(() => {
+    if (!joining || !server) return;
+    setJoining(false);
+    push(t("desktop.joined").replace("{server}", () => server.name), "success");
+  }, [joining, server, push, t]);
+
+  if (!group) return null;
+  if (server) return <JoinedCard server={server} plans={!!group.plannedBy} onLeft={read} hueIndex={hueIndex} />;
+  if (waiting)
+    return (
+      <Card title={t("pairing.phraseTitle")} hueIndex={hueIndex}>
+        <p role="status" className="text-sm text-stone-textSub">
+          {t("dashboard.checking")}
+        </p>
+      </Card>
+    );
+  return (
+    <JoinCard
+      onJoined={(joined) => {
+        setJoining(true);
+        setGroup(joined);
+      }}
+      hueIndex={hueIndex}
+    />
   );
 }

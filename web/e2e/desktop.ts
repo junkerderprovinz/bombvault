@@ -149,7 +149,8 @@ export async function stageDesktop(page: Page, mode: DesktopMode = "alone", { th
       calls.joined.push(phrase);
       if (phrase !== PHRASE) return json(route, { ok: false, reason: "checksum" });
       now = "member";
-      return json(route, group(now));
+      // The server is a member only once the two let each other in.
+      return json(route, { ...group(now), members: [] });
     },
   );
   return calls;

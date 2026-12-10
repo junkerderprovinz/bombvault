@@ -9,7 +9,7 @@ import { Button } from "../components/Button";
 import { IconDesktop, IconLink } from "../components/glyphs";
 import { IconFolder } from "../components/navGlyphs";
 import { DeskWelcomePicture } from "../components/welcomeArt";
-import { finishDesktopStart, joinGroup, type GroupState } from "../lib/api";
+import { finishDesktopStart, getGroup, joinGroup, type GroupState } from "../lib/api";
 import { DISK_ADD_PATH, DISK_IMAGES, diskFree } from "../lib/backupList";
 import { withinBase } from "../lib/base";
 import { useT } from "../lib/i18n";
@@ -175,15 +175,39 @@ function JoinScreen({ onJoined, onSkip, back }: { onJoined: (group: GroupState) 
   );
 }
 
+/** How often the joined screen asks for the server until it is in reach. */
+export const JOINED_POLL_MS = 2000;
+
 /** Joined is the moment after the words went through: which server the
- *  computer belongs to now, and who plans its backups. */
+ *  computer belongs to now, and who plans its backups. The server is a member
+ *  only once the two let each other in, a moment after the join. */
 function Joined({ group, onDone }: { group: GroupState; onDone: () => void }) {
   const { t } = useT();
-  const home = group.members.find((m) => m.kind !== "android")?.name ?? "";
+  const [now, setNow] = useState(group);
+  const home = now.members.find((m) => m.kind !== "android")?.name ?? "";
+
+  useEffect(() => {
+    if (home) return;
+    const timer = window.setInterval(() => {
+      getGroup()
+        .then(setNow)
+        .catch(() => undefined);
+    }, JOINED_POLL_MS);
+    return () => window.clearInterval(timer);
+  }, [home]);
+
+  if (!home)
+    return (
+      <StartCard title={t("desk.join")} onSkip={onDone}>
+        <p role="status" className="glim-signin-note">
+          {t("dashboard.checking")}
+        </p>
+      </StartCard>
+    );
   return (
     <StartCard title={t("desk.connectedTo").replace("{home}", () => home)}>
       <p role="status" className="glim-signin-note">
-        {t(group.plannedBy ? "desk.joinedPlanned" : "desk.joinedText").replaceAll("{home}", home)}
+        {t(now.plannedBy ? "desk.joinedPlanned" : "desk.joinedText").replaceAll("{home}", home)}
       </p>
       <Button label={t("desk.continue")} labelKey="desk.continue" tone="accent" onClick={onDone} autoFocus />
     </StartCard>
