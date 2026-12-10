@@ -13,17 +13,13 @@ import (
 	"runtime"
 )
 
-// errToolDirShared refuses a folder for the programs that someone other than
-// the user BombVault runs as could change.
-var errToolDirShared = errors.New("someone else on this computer can change this folder")
-
 // UnpackTools puts the restic and rclone programs packed into the app in dir,
 // where they can run, and returns where they lie. BombVault runs whatever
 // lies there, so dir has to be a folder only its user can change, and each
 // program is read back against the packed one on every start.
 func UnpackTools(packed fs.FS, dir string) (Tools, error) {
-	if err := makeToolDir(dir); err != nil {
-		if errors.Is(err, errToolDirShared) {
+	if err := privateDir(dir); err != nil {
+		if errors.Is(err, errFolderShared) {
 			return Tools{}, fmt.Errorf("%s: %w, so BombVault won't run restic or rclone from it. Delete the folder and start BombVault again", dir, err)
 		}
 		return Tools{}, err
@@ -108,7 +104,7 @@ func holds(dst string, want [sha256.Size]byte) (bool, error) {
 	if !fi.Mode().IsRegular() {
 		return false, os.Remove(dst)
 	}
-	if !ownFile(dst, fi) {
+	if !ownedHere(dst, fi) {
 		return false, nil
 	}
 	f, err := os.Open(dst) //nolint:gosec // G304: a program in the app's own folder

@@ -35,7 +35,7 @@ jobs:
         with: { go-version-file: go.mod }
       - run: go build ./...
       - run: go vet ./internal/paths ./internal/hostfs ./internal/nodelink ./internal/restic ./internal/config ./internal/desktop ./internal/boot ./internal/conditions ./internal/keystore ./internal/ipc ./internal/winsvc ./cmd/bombvault-desktop
-      - run: go test ./internal/paths ./internal/hostfs ./internal/nodelink ./internal/restic ./internal/config ./internal/boot ./internal/conditions ./internal/keystore ./internal/ipc ./internal/winsvc ./cmd/bombvault-desktop
+      - run: go test ./internal/paths ./internal/hostfs ./internal/nodelink ./internal/restic ./internal/config ./internal/desktop ./internal/boot ./internal/conditions ./internal/keystore ./internal/ipc ./internal/winsvc ./cmd/bombvault-desktop
       # Windows kills a cancelled restic, and the restic of a killed BombVault,
       # outright and words a file another program holds open in its own
       # language, and only a real restic shows what comes of that. Most other tests that run restic assume a Linux

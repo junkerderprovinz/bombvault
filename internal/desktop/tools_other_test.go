@@ -3,13 +3,12 @@
 package desktop
 
 import (
-	"errors"
 	"os"
 	"path/filepath"
 	"testing"
 )
 
-func TestAToolFolderOtherUsersMayChangeIsRefused(t *testing.T) {
+func TestAToolFolderOfTheUserThatOthersMayChangeIsClosed(t *testing.T) {
 	dir := filepath.Join(t.TempDir(), "bin")
 	if err := os.Mkdir(dir, 0o700); err != nil {
 		t.Fatal(err)
@@ -18,11 +17,11 @@ func TestAToolFolderOtherUsersMayChangeIsRefused(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if _, err := UnpackTools(packedTools(t, "restic", "rclone"), dir); !errors.Is(err, errToolDirShared) {
-		t.Fatalf("UnpackTools = %v, want the folder refused", err)
+	if _, err := UnpackTools(packedTools(t, "restic", "rclone"), dir); err != nil {
+		t.Fatal(err)
 	}
-	if entries, _ := os.ReadDir(dir); len(entries) > 0 {
-		t.Errorf("a refused folder got %s", entries[0].Name())
+	if fi, err := os.Stat(dir); err != nil || fi.Mode().Perm() != 0o700 {
+		t.Errorf("the folder has mode %v, %v, want 0700", fi.Mode().Perm(), err)
 	}
 }
 

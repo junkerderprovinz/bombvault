@@ -1,7 +1,6 @@
 package desktop
 
 import (
-	"errors"
 	"os"
 	"path/filepath"
 	"testing"
@@ -9,9 +8,9 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-// setDACL gives dir the access list the SDDL string sddl describes, with no
+// giveDACL gives dir the access list the SDDL string sddl describes, with no
 // entries inherited from its parent.
-func setDACL(t *testing.T, dir, sddl string) {
+func giveDACL(t *testing.T, dir, sddl string) {
 	t.Helper()
 	sd, err := windows.SecurityDescriptorFromString(sddl)
 	if err != nil {
@@ -51,54 +50,42 @@ func TestTheToolFolderIsMadeForThisUserAlone(t *testing.T) {
 	if control&windows.SE_DACL_PROTECTED == 0 {
 		t.Error("the folder takes entries from its parent")
 	}
-	dacl, _, err := sd.DACL()
-	if err != nil {
-		t.Fatal(err)
-	}
-	allowed := toolOwners(currentUser(t))
-	for i := range uint32(dacl.AceCount) {
-		var ace *windows.ACCESS_ALLOWED_ACE
-		if err := windows.GetAce(dacl, i, &ace); err != nil {
-			t.Fatal(err)
-		}
-		sid := aceSID(ace)
-		if !allowedSID(sid, allowed) {
-			t.Errorf("%s may reach the folder", sid)
-		}
-	}
+	othersMayReach(t, dir)
 }
 
-func TestAToolFolderOtherUsersMayChangeIsRefused(t *testing.T) {
+func TestAToolFolderOfTheUserThatOthersMayChangeIsClosed(t *testing.T) {
 	dir := filepath.Join(t.TempDir(), "bin")
 	if err := os.Mkdir(dir, 0o700); err != nil {
 		t.Fatal(err)
 	}
-	setDACL(t, dir, "D:P(A;OICI;FA;;;"+currentUser(t).String()+")(A;OICI;0x1301bf;;;BU)")
+	giveDACL(t, dir, "D:P(A;OICI;FA;;;"+currentUser(t).String()+")(A;OICI;0x1301bf;;;BU)")
 
-	if _, err := UnpackTools(packedTools(t, "restic", "rclone"), dir); !errors.Is(err, errToolDirShared) {
-		t.Fatalf("UnpackTools = %v, want the folder refused", err)
+	if _, err := UnpackTools(packedTools(t, "restic", "rclone"), dir); err != nil {
+		t.Fatal(err)
 	}
-	if entries, _ := os.ReadDir(dir); len(entries) > 0 {
-		t.Errorf("a refused folder got %s", entries[0].Name())
-	}
+	othersMayReach(t, dir)
 }
 
-func TestAToolFolderOfAnotherOwnerIsRefused(t *testing.T) {
-	user := currentUser(t)
-	for sddl, want := range map[string]error{
-		"O:BUD:P(A;OICI;FA;;;SY)":                       errToolDirShared,
-		"O:" + user.String() + "D:P(A;OICI;FA;;;BA)":    nil,
-		"O:SYD:P(A;OICI;FA;;;" + user.String() + ")":    nil,
-		"O:BAD:P(A;OICI;FA;;;SY)(A;OICI;0x1200a9;;;BU)": nil,
-		"O:BAD:P(A;OICI;FA;;;SY)(A;IO;GA;;;WD)":         errToolDirShared,
-		"O:BA":                                          errToolDirShared,
+func TestAFolderIsJudgedByItsOwnerAndWhoMayOpenIt(t *testing.T) {
+	user := currentUser(t).String()
+	type verdict struct{ owned, closed bool }
+	for sddl, want := range map[string]verdict{
+		"O:BUD:P(A;OICI;FA;;;SY)":                       {false, true},
+		"O:" + user + "D:P(A;OICI;FA;;;BA)":             {true, true},
+		"O:SYD:P(A;OICI;FA;;;" + user + ")":             {true, true},
+		"O:" + user + "D:(A;OICI;FA;;;" + user + ")":    {true, false},
+		"O:BAD:P(A;OICI;FA;;;SY)(A;OICI;0x1200a9;;;BU)": {true, false},
+		"O:BAD:P(A;OICI;FA;;;SY)(A;IO;GA;;;WD)":         {true, false},
+		"O:BAD:P(D;OICI;FA;;;WD)(A;OICI;FA;;;SY)":       {true, true},
+		"O:BA": {true, false},
 	} {
 		sd, err := windows.SecurityDescriptorFromString(sddl)
 		if err != nil {
 			t.Fatal(err)
 		}
-		if err := judgeToolDir(sd, user); !errors.Is(err, want) {
-			t.Errorf("%s: %v, want %v", sddl, err, want)
+		allowed := folderOwners(currentUser(t))
+		if got := (verdict{ownedBy(sd, allowed), closed(sd, allowed)}); got != want {
+			t.Errorf("%s: owned, closed = %v, want %v", sddl, got, want)
 		}
 	}
 }
