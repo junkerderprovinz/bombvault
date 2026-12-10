@@ -20,6 +20,7 @@ import (
 	"github.com/junkerderprovinz/bombvault/internal/backup"
 	"github.com/junkerderprovinz/bombvault/internal/diskimage"
 	"github.com/junkerderprovinz/bombvault/internal/ipc"
+	"golang.org/x/sys/windows"
 )
 
 // TestTheRunningSystemDiskRestoresOntoAnEmptyDisk images the disk Windows
@@ -234,17 +235,43 @@ func (r *dirRepo) Forget(_ context.Context, ids []string) error {
 	return nil
 }
 
+// copyFile copies a staged segment into a sparse file, skipping the runs of
+// zeros most segments of a disk are.
 func copyFile(from, to string) error {
 	in, err := os.Open(from) //nolint:gosec // a staged file of the test
 	if err != nil {
 		return err
 	}
-	defer in.Close() //nolint:errcheck // read only
+	defer in.Close()          //nolint:errcheck // read only
 	out, err := os.Create(to) //nolint:gosec // inside the test's own repository
 	if err != nil {
 		return err
 	}
-	if _, err := io.Copy(out, in); err != nil {
+	var ret uint32
+	if err := windows.DeviceIoControl(windows.Handle(out.Fd()), windows.FSCTL_SET_SPARSE, nil, 0, nil, 0, &ret, nil); err != nil {
+		_ = out.Close()
+		return err
+	}
+	buf := make([]byte, 1<<20)
+	var off int64
+	for {
+		n, err := io.ReadFull(in, buf)
+		if n > 0 && slices.ContainsFunc(buf[:n], func(b byte) bool { return b != 0 }) {
+			if _, werr := out.WriteAt(buf[:n], off); werr != nil {
+				_ = out.Close()
+				return werr
+			}
+		}
+		off += int64(n)
+		if errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF) {
+			break
+		}
+		if err != nil {
+			_ = out.Close()
+			return err
+		}
+	}
+	if err := out.Truncate(off); err != nil {
 		_ = out.Close()
 		return err
 	}
