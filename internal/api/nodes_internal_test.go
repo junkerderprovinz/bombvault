@@ -241,14 +241,17 @@ func TestANodeRefusesAnotherHomeOnceAdopted(t *testing.T) {
 	}
 }
 
-func TestHomeAnswersItsNodesNothingButHello(t *testing.T) {
+func TestHomeAnswersItsNodesNothingButHelloAndTheirWordOfNewRecords(t *testing.T) {
 	home := homeWithRelay(t)
-	routes := home.svc.answersForNodes()
+	routes := home.svc.answersForNode("")
 	w := httptest.NewRecorder()
 	routes.ServeHTTP(w, httptest.NewRequest(http.MethodPost, nodeHelloPath, nil))
 	var hello nodeHello
 	if err := json.Unmarshal(w.Body.Bytes(), &hello); err != nil || w.Code != http.StatusOK || hello.ID != home.id(t) || hello.Name != "home" {
 		t.Errorf("hello = %d %s", w.Code, w.Body)
+	}
+	if code := post(routes, nodeRecordsNewPath, nil); code != http.StatusNoContent {
+		t.Errorf("%s = %d, want 204", nodeRecordsNewPath, code)
 	}
 	for _, path := range []string{nodeAdoptPath, nodeReleasePath, "/api/status"} {
 		if code := post(routes, path, nil); code != http.StatusNotFound {

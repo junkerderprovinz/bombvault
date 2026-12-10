@@ -107,6 +107,7 @@ func (s *Service) openHome(home nodelink.Home, nodeKey, name string) error {
 	if old != nil {
 		_ = old.Close()
 	}
+	go s.tellHomeOfRecords(link)
 	return nil
 }
 

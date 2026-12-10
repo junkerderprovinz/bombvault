@@ -11,6 +11,7 @@ import (
 	"io"
 	"log"
 	"net/http"
+	"time"
 
 	"github.com/junkerderprovinz/bombvault/internal/keydeposit"
 	"github.com/junkerderprovinz/bombvault/internal/nodelink"
@@ -23,6 +24,9 @@ import (
 const (
 	nodeRecordsPath     = "/node/records"
 	nodeRecordsBackPath = "/node/records/back"
+	// nodeRecordsNewPath is where a node tells home that its records
+	// changed, so home asks for them at once.
+	nodeRecordsNewPath = "/node/records/new"
 )
 
 // nodeRecordsRuns is how many of its newest finished runs a node keeps with
@@ -216,4 +220,53 @@ func (s *Service) giveBackRecords(ctx context.Context, id string, link *nodelink
 		}
 	}
 	return s.store.SetNodeAdoptedAgain(id)
+}
+
+// nodeRecordsLookEvery is how often a node looks whether its records
+// changed. A folder set made just before the node is lost still reaches
+// home this way, where home's own round asks only every nodePollEvery.
+const nodeRecordsLookEvery = 10 * time.Second
+
+// tellHomeOfRecords tells home over link whenever this node's records
+// change, until link is no longer the one to home.
+func (s *Service) tellHomeOfRecords(link *nodelink.Link) {
+	stop := s.StopContext()
+	tick := time.NewTicker(nodeRecordsLookEvery)
+	defer tick.Stop()
+	told := ""
+	for {
+		s.nodeMu.Lock()
+		current := s.homeLink == link
+		s.nodeMu.Unlock()
+		if !current {
+			return
+		}
+		if l, err := s.store.GetNodeLink(); err == nil && l.AdoptedAt != 0 && l.ReleasedAt == 0 {
+			if records, err := s.ownRecords(); err == nil && recordsSum(records) != told {
+				ctx, cancel := context.WithTimeout(stop, nodeRecordsLookEvery)
+				if status, _, err := link.Call(ctx, nodeRecordsNewPath, nil); err == nil && status < 300 {
+					told = recordsSum(records)
+				}
+				cancel()
+			}
+		}
+		select {
+		case <-stop.Done():
+			return
+		case <-tick.C:
+		}
+	}
+}
+
+// keepRecordsOf asks node id for its records now, as it said they changed.
+func (s *Service) keepRecordsOf(id string) {
+	n, err := s.store.GetNode(id)
+	if err != nil {
+		return
+	}
+	ctx, cancel := context.WithTimeout(s.StopContext(), nodePollEvery)
+	defer cancel()
+	if err := s.keepNodeRecords(ctx, n); err != nil {
+		log.Printf("nodes: %s: keep the records: %v", n.Name, err)
+	}
 }

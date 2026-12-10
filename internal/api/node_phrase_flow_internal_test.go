@@ -1,10 +1,14 @@
 package api
 
 import (
+	"bytes"
+	"compress/gzip"
 	"context"
+	"encoding/json"
 	"errors"
 	"net/http"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -442,5 +446,46 @@ func TestHomeSendsAComputerOnlyItsFoldersSinceAComputerHasNoContainers(t *testin
 	}
 	if watched, _ := home.st.ListReceivedRepos(); len(watched) != 1 {
 		t.Errorf("home watches %+v, want the folders' repository alone", watched)
+	}
+}
+
+// heldFolderSets are the names of the folder sets home keeps among the
+// records of node id.
+func heldFolderSets(t *testing.T, home *instance, id string) []string {
+	t.Helper()
+	held, err := home.svc.heldNodeRecords(id)
+	if err != nil || len(held) == 0 {
+		return nil
+	}
+	zr, err := gzip.NewReader(bytes.NewReader(held))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var rec store.OwnRecords
+	if err := json.NewDecoder(zr).Decode(&rec); err != nil {
+		t.Fatal(err)
+	}
+	var out []string
+	for _, f := range rec.FileSets {
+		out = append(out, f.Name)
+	}
+	return out
+}
+
+func TestANodeHandsHomeAFolderSetItAddedWithinMomentsSoAReplacementGetsIt(t *testing.T) {
+	home := homeWithRelay(t)
+	server := memberOfHome(t, home, "vps", false)
+	id := adoptMember(t, home, server)
+
+	if _, err := server.st.CreateFileSet(store.FileSet{Name: "invoices", Path: "invoices", Enabled: true}); err != nil {
+		t.Fatal(err)
+	}
+
+	deadline := time.Now().Add(45 * time.Second)
+	for !slices.Contains(heldFolderSets(t, home, id), "invoices") {
+		if time.Now().After(deadline) {
+			t.Fatalf("home holds the folder sets %v, without the one the server added", heldFolderSets(t, home, id))
+		}
+		time.Sleep(100 * time.Millisecond)
 	}
 }

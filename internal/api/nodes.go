@@ -190,7 +190,7 @@ func (s *Service) nodeLink(n store.Node) (*nodelink.Link, error) {
 	if err != nil {
 		return nil, err
 	}
-	link.Serve(s.answersForNodes())
+	link.Serve(s.answersForNode(n.ID))
 	return link, nil
 }
 
@@ -468,11 +468,17 @@ func postNode(ctx context.Context, link *nodelink.Link, path string, body []byte
 	return nil
 }
 
-// answersForNodes answers the calls of this instance's nodes: their hello and
-// nothing else.
-func (s *Service) answersForNodes() http.Handler {
+// answersForNode answers the calls of this instance's node id: its hello,
+// and its word that its records changed.
+func (s *Service) answersForNode(id string) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path != nodeHelloPath {
+		switch r.URL.Path {
+		case nodeRecordsNewPath:
+			go s.keepRecordsOf(id)
+			w.WriteHeader(http.StatusNoContent)
+			return
+		case nodeHelloPath:
+		default:
 			http.NotFound(w, r)
 			return
 		}
