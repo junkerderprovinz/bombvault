@@ -1,9 +1,7 @@
-// Adding a node takes three steps: whether it is a server or a computer, the
-// twelve words it joins this server with, and whether this server plans its
-// backups and where they go. A ZFS server runs no BombVault, so picking it
-// hands over to the window that reaches one over SSH. The words are the group's phrase, so the new
-// instance brings its own name and key, and the window waits until it has
-// joined before it sends it where its backups go.
+// The words are the group's phrase, so the new instance brings its own name
+// and key, and the window waits until it has joined before it sends it where
+// its backups go. A ZFS server runs no BombVault, so picking it hands over to
+// the window that reaches one over SSH.
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { listNodes, placeNode, setNodePlanned, setNodeSchedule, type NodeKind, type NodeView } from "../../lib/api";
