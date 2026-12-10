@@ -1,0 +1,16 @@
+# Domain logfile created by partclone.xfs v0.3.36
+# Source: x.img
+# Offset: 0x00000000
+# current_pos  current_status
+0x12C00000     ?
+#      pos        size  status
+0x00000000  0x00007000  +
+0x00007000  0x00009000  ?
+0x00010000  0x00708000  +
+0x00718000  0x043E8000  ?
+0x04B00000  0x00007000  +
+0x04B07000  0x04AF9000  ?
+0x09600000  0x04007000  +
+0x0D607000  0x00AF9000  ?
+0x0E100000  0x00007000  +
+0x0E107000  0x04AF9000  ?
