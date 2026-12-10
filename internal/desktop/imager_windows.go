@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"net"
 	"os"
 	"path/filepath"
 	"strings"
@@ -32,6 +33,14 @@ var imagerService = winsvc.Service{
 
 // imagerPipe is where the instance reaches imagerService.
 const imagerPipe = `\\.\pipe\bombvault-imager`
+
+func init() {
+	diskSource = func() diskimage.Source {
+		return diskimage.Remote(func(ctx context.Context) (net.Conn, error) {
+			return ipc.Dial(ctx, ipc.At(imagerPipe))
+		})
+	}
+}
 
 func installImager(_ Tools, out io.Writer) int {
 	exe, err := installedExe()
