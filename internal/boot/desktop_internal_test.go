@@ -114,3 +114,20 @@ func TestTheWaitingListNamesTheHeldFolderSet(t *testing.T) {
 		t.Errorf("wait = %+v", w)
 	}
 }
+
+func TestTheOwnScheduleLeavesTheBackupsToTheHomeThatPlansThem(t *testing.T) {
+	var planned atomic.Bool
+	planned.Store(true)
+	var ran []string
+	job := OwnPlanOnly(planned.Load, func(id string) error {
+		ran = append(ran, id)
+		return nil
+	})
+	if err := job("set-1"); err != nil || len(ran) != 0 {
+		t.Fatalf("job while home plans = %v, ran %v", err, ran)
+	}
+	planned.Store(false)
+	if err := job("set-1"); err != nil || len(ran) != 1 {
+		t.Errorf("job on the own plan = %v, ran %v", err, ran)
+	}
+}

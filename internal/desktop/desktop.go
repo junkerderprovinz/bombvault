@@ -231,8 +231,12 @@ func open(paths config.NativePaths, t Tools) (*Instance, error) {
 	scheduler.Start()
 	go catchUp(work, st, scheduler)
 
-	// The group is how this computer joins a server with the twelve words.
+	// The group is how this computer joins a server with the twelve words,
+	// and the server that adopted it there reaches it over their link.
 	svc.StartGroup()
+	if err := svc.OpenNodeHome(); err != nil {
+		log.Printf("node: %v", err)
+	}
 	svc.StartAnomalyEngine(work)
 	svc.EnableFirstProbes()
 	go svc.CollectStatsOnStartup()
@@ -241,11 +245,13 @@ func open(paths config.NativePaths, t Tools) (*Instance, error) {
 	if err := handler.OpenSignIn(); err != nil {
 		endWork()
 		scheduler.Stop()
+		svc.CloseHomeLink()
 		svc.StopGroup()
 		_ = core.Close()
 		return nil, fmt.Errorf("open the sign-in: %w", err)
 	}
 	handler.SetProgress(core.Progress)
+	svc.ServeNodeAPI(handler.Router())
 	pages := api.NewServer(cfg, web.DistFS(), handler.Router(), nil).Handler()
 	return &Instance{Pages: pages, core: core, scheduler: scheduler, endWork: endWork}, nil
 }
@@ -283,6 +289,7 @@ func (in *Instance) Close(endBackups bool) {
 	// to wait for its jobs.
 	in.endWork()
 	in.scheduler.Stop()
+	in.core.Service.CloseHomeLink()
 	in.core.Service.StopGroup()
 	if endBackups {
 		in.core.EndWork()

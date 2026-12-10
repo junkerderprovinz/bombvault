@@ -30,14 +30,14 @@ func FolderScheduler(ctx context.Context, svc *api.Service, st *store.Repo, gate
 			svc.ScheduledNotifyResult(rctx, domain, attempted, failed, failures)
 		},
 	)
-	scheduler.SetFilesJob(heldJob(ctx, gate, "files", func(id string) error {
+	scheduler.SetFilesJob(OwnPlanOnly(svc.PlannedByHome, heldJob(ctx, gate, "files", func(id string) error {
 		bctx := api.WithBulkReplicateSuppressed(notify.WithMessagesSuppressed(notify.WithHealthchecksSuppressed(rounds.Context("files"))))
 		_, err := svc.BackupFileSet(bctx, id)
 		if api.IsBackupCancelled(err) {
 			return nil
 		}
 		return err
-	}), st.ListFileSets)
+	})), st.ListFileSets)
 	scheduler.SetOffsiteJob(func(domain string) error {
 		return svc.ScheduledReplicateOffsite(context.Background(), domain)
 	})
@@ -75,6 +75,17 @@ func FolderScheduler(ctx context.Context, svc *api.Service, st *store.Repo, gate
 		log.Printf("scheduler: initial reload failed: %v", err)
 	}
 	return scheduler
+}
+
+// OwnPlanOnly is a backup on this instance's own schedule, which it skips
+// while a home plans the instance and starts its backups itself.
+func OwnPlanOnly(planned func() bool, backup func(id string) error) func(id string) error {
+	return func(id string) error {
+		if planned() {
+			return nil
+		}
+		return backup(id)
+	}
 }
 
 // heldJob is backup behind gate: it waits while the computer is unfit, and
