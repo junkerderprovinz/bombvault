@@ -3,6 +3,7 @@ package diskimage
 import (
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 
@@ -15,7 +16,10 @@ type DeviceTarget struct {
 	id Identity
 }
 
-var _ Target = (*DeviceTarget)(nil)
+var (
+	_ Target      = (*DeviceTarget)(nil)
+	_ io.ReaderAt = (*DeviceTarget)(nil)
+)
 
 // OpenDeviceTarget opens the disk name of the system under root for a
 // restore of need bytes, once CheckTarget lets it. The kernel refuses the
@@ -33,7 +37,7 @@ func OpenDeviceTarget(root, name string, want Identity, typed string, need int64
 	if err := CheckTarget(dev, want, typed, usage, need); err != nil {
 		return nil, err
 	}
-	f, err := os.OpenFile(filepath.Join(root, "dev", name), os.O_WRONLY|unix.O_EXCL|unix.O_CLOEXEC, 0) //nolint:gosec // G304: the disk the person picked and named
+	f, err := os.OpenFile(filepath.Join(root, "dev", name), os.O_RDWR|unix.O_EXCL|unix.O_CLOEXEC, 0) //nolint:gosec // G304: the disk the person picked and named
 	if errors.Is(err, unix.EBUSY) {
 		return nil, fmt.Errorf("%w: the system holds it", ErrTargetBusy)
 	}
@@ -44,6 +48,9 @@ func OpenDeviceTarget(root, name string, want Identity, typed string, need int64
 }
 
 func (t *DeviceTarget) WriteAt(p []byte, off int64) (int, error) { return t.f.WriteAt(p, off) }
+
+// ReadAt reads the disk, which lets a two-way restore skip what matches.
+func (t *DeviceTarget) ReadAt(p []byte, off int64) (int, error) { return t.f.ReadAt(p, off) }
 
 func (t *DeviceTarget) Identity() Identity { return t.id }
 

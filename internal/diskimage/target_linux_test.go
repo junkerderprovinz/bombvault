@@ -30,6 +30,10 @@ func TestDeviceTargetWritesThePickedDiskOnly(t *testing.T) {
 	if _, err := tgt.WriteAt([]byte("EFI PART"), 512); err != nil {
 		t.Fatal(err)
 	}
+	back := make([]byte, 8)
+	if _, err := tgt.ReadAt(back, 512); err != nil || string(back) != "EFI PART" {
+		t.Errorf("read back %q, %v", back, err)
+	}
 	if err := tgt.Sync(); err != nil {
 		t.Fatalf("sync on a file: %v", err)
 	}
