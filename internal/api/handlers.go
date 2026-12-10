@@ -93,6 +93,9 @@ func failEnvelope(err error) map[string]any {
 	if code := recipientsCode(err); code != "" {
 		return codedFailEnvelope(err, code)
 	}
+	if errors.Is(err, restic.ErrSnapshotDamaged) {
+		return codedFailEnvelope(err, codeSnapshotDamaged)
+	}
 	return map[string]any{"ok": false, "error": scrubError(err)}
 }
 

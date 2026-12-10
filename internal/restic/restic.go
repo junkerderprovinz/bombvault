@@ -2313,8 +2313,30 @@ func stderrError(args []string, stderr string) error {
 	if signInRefused(stderr) {
 		return &signInRefusedErr{msg: msg}
 	}
+	if m := snapshotDamagedRe.FindStringSubmatch(stderr); m != nil {
+		return &SnapshotDamagedError{ID: m[1], msg: msg}
+	}
 	return errors.New(msg)
 }
+
+// snapshotDamagedRe finds the snapshot restic names when it cannot load one,
+// plain or inside the --json exit error.
+var snapshotDamagedRe = regexp.MustCompile(`failed to load snapshot ([0-9a-f]{8,64})\b`)
+
+// ErrSnapshotDamaged marks a run that stopped on a snapshot file restic could
+// not read. From 0.20 on that one file fails every command that lists the
+// repository's snapshots, while the others are still intact.
+var ErrSnapshotDamaged = errors.New("a snapshot in the repository is damaged")
+
+// SnapshotDamagedError names the snapshot that stopped the run, which
+// `restic repair snapshots --forget <id>` removes.
+type SnapshotDamagedError struct {
+	ID  string
+	msg string
+}
+
+func (e *SnapshotDamagedError) Error() string        { return e.msg }
+func (e *SnapshotDamagedError) Is(target error) bool { return target == ErrSnapshotDamaged }
 
 // signInRefusedErr keeps restic's own reason as the message, since rclone's
 // line about the token sits earlier in stderr than the reason restic gives.

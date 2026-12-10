@@ -2,10 +2,14 @@ package api
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
+	"fmt"
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/junkerderprovinz/bombvault/internal/restic"
 )
 
 func rowKeys(rows []timelineRow) []string {
@@ -229,6 +233,35 @@ func TestTimelineNamesARemoteHomeThatCannotBeListed(t *testing.T) {
 	}
 	if p := tl.Places[0]; p.State != "unreadable" || !strings.Contains(p.Error, "connection refused") {
 		t.Fatalf("home = %+v, want unreadable with the reason", p)
+	}
+}
+
+func TestTimelineNamesTheDamagedSnapshotThatKeepsAPlaceUnread(t *testing.T) {
+	f := newPlacementFixture(t)
+	f.container("nginx", "")
+	f.eng.listErr[f.domainPath("containers")] = fmt.Errorf("list: %w", &restic.SnapshotDamagedError{ID: "c54c84f7"})
+
+	tl, err := f.svc.Timeline(context.Background(), "containers", "nginx")
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := tl.Places[0]
+	if p.State != "unreadable" || p.Code != codeSnapshotDamaged || p.SnapshotID != "c54c84f7" {
+		t.Fatalf("home = %+v, want unreadable with the damaged snapshot named", p)
+	}
+	body, err := json.Marshal(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(body), `"code":"snapshot-damaged","snapshotId":"c54c84f7"`) {
+		t.Fatalf("place JSON = %s, want the code and the snapshot id", body)
+	}
+}
+
+func TestAFailureOnADamagedSnapshotIsCoded(t *testing.T) {
+	err := fmt.Errorf("list: %w", &restic.SnapshotDamagedError{ID: "c54c84f7"})
+	if got := failEnvelope(err)["code"]; got != codeSnapshotDamaged {
+		t.Errorf("code = %v, want %q", got, codeSnapshotDamaged)
 	}
 }
 

@@ -35,9 +35,13 @@ func TestMain(m *testing.M) {
 		fmt.Fprintln(os.Stderr, "open /repo/snapshots: permission denied")
 		os.Exit(1)
 	case "snapshot-damaged":
-		fmt.Println(`[{"id":"aa11","time":"2026-11-05T07:16:14Z","paths":["/s"]}]`)
-		fmt.Fprintln(os.Stderr, `Ignoring "00": failed to load snapshot 00: LoadRaw(<snapshot/00>): invalid data returned`)
-		os.Exit(0)
+		// What restic 0.20 does when one snapshot file fails to decrypt.
+		if slices.Contains(os.Args, "--json") {
+			fmt.Fprintln(os.Stderr, `{"message_type":"exit_error","code":1,"message":"failed to load snapshot c54c84f7: LoadRaw(\u003csnapshot/c54c84f7cf\u003e): invalid data returned"}`)
+		} else {
+			fmt.Fprintln(os.Stderr, `failed to load snapshot c54c84f7: LoadRaw(<snapshot/c54c84f7cf>): invalid data returned`)
+		}
+		os.Exit(1)
 	case "restore-unwritten", "restore-owner-only":
 		fakeRestoreAnswer(os.Getenv(fakeResticEnv))
 	case "forget-removes":
@@ -162,12 +166,19 @@ func TestASnapshotListingThatFailedIsAnError(t *testing.T) {
 	}
 }
 
-func TestADamagedSnapshotLeavesTheOthersListed(t *testing.T) {
+func TestADamagedSnapshotFailsTheListingAndNamesTheSnapshot(t *testing.T) {
 	r := Restic{Bin: os.Args[0]}
 	t.Setenv(fakeResticEnv, "snapshot-damaged")
-	snaps, err := r.Snapshots(context.Background(), "/repo", Mode{})
-	if err != nil || len(snaps) != 1 {
-		t.Fatalf("listing = %v, %v, want the one good snapshot", snaps, err)
+	_, listErr := r.Snapshots(context.Background(), "/repo", Mode{})
+	copyErr := r.Copy(context.Background(), "/dest", "/src", nil, Limits{}, Mode{})
+	for name, err := range map[string]error{"snapshots --json": listErr, "copy": copyErr} {
+		if !errors.Is(err, ErrSnapshotDamaged) {
+			t.Fatalf("%s: err = %v, want ErrSnapshotDamaged", name, err)
+		}
+		damaged, ok := errors.AsType[*SnapshotDamagedError](err)
+		if !ok || damaged.ID != "c54c84f7" {
+			t.Fatalf("%s: err = %#v, want the damaged snapshot c54c84f7", name, err)
+		}
 	}
 }
 
