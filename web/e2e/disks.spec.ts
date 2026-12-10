@@ -191,6 +191,8 @@ test("single files come out of an image on the Restore page", async ({ page }) =
   await expect(page).toHaveURL(/\/restore\?image=/);
   const browser = page.locator("[data-image-browser]");
   await expect(browser).toBeVisible();
+  await browser.getByRole("button", { name: "expand" }).first().click();
+  await expect(browser.getByRole("checkbox", { name: "/C: Windows/Users" })).toBeVisible();
   await browser.getByRole("checkbox").first().click();
   await browser.getByRole("textbox").last().fill("C/Users/anna/Downloads");
   await browser.getByRole("button", { name: /Copy/ }).click();

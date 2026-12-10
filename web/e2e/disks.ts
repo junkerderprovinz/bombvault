@@ -137,6 +137,9 @@ const FILES = [
   "EFI/EFI/Microsoft/Boot/BCD",
 ];
 
+// FILES_PAGE is small so the folders of the mock image come in pages too.
+const FILES_PAGE = 3;
+
 function fileList() {
   const out: { path: string; type: "dir" | "file"; size?: number }[] = [];
   const dirs = new Set<string>();
@@ -249,7 +252,13 @@ export async function stageDisks(page: Page, { pace = 0.04, oldStick = true }: {
       calls.extracted.push(body);
       return json(route, { ok: true, count: body.paths.length });
     }
-    return json(route, { ok: true, files: fileList() });
+    const q = new URL(route.request().url()).searchParams;
+    const folder = q.get("path") ?? "";
+    const inFolder = fileList().filter((f) => f.path.slice(0, f.path.lastIndexOf("/")) === folder);
+    const from = inFolder.findIndex((f) => f.path.endsWith("/" + (q.get("after") ?? "")));
+    const page = inFolder.slice(q.get("after") ? from + 1 : 0).slice(0, FILES_PAGE);
+    const more = inFolder.length > (q.get("after") ? from + 1 : 0) + page.length;
+    return json(route, { ok: true, files: page, next: more ? page[page.length - 1].path.split("/").pop() : "" });
   });
   await page.route(at("/api/disks/restore/plan"), (route) => json(route, { ok: true, plan: plan(route.request().postDataJSON()) }));
   await page.route(at("/api/disks/restore"), (route) => {

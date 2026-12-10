@@ -172,12 +172,13 @@ func (h *Handler) handleDiskRestoreJob(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) handleListDiskImageFiles(w http.ResponseWriter, r *http.Request) {
-	files, err := h.svc.ListDiskImageFiles(r.Context(), r.PathValue("id"))
+	q := r.URL.Query()
+	files, next, err := h.svc.ListDiskImageFiles(r.Context(), r.PathValue("id"), q.Get("path"), q.Get("after"))
 	if err != nil {
 		writeJSON(w, http.StatusOK, diskFail(err))
 		return
 	}
-	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"files": files}))
+	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"files": files, "next": next}))
 }
 
 func (h *Handler) handleExtractDiskImageFiles(w http.ResponseWriter, r *http.Request) {

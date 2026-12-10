@@ -32,6 +32,8 @@ type diskState struct {
 	stats   map[string]diskSetStats
 	jobs    map[string]*diskRestoreJob
 	images  map[string]diskImageRef
+	// browsing holds the images the Restore page has open, by snapshot.
+	browsing map[string]*openImage
 	// openRepo turns a repository into what the image core writes through.
 	// Tests put a repository of their own here.
 	openRepo func(eng ResticEngine, repo string, mode restic.Mode) diskimage.Repo

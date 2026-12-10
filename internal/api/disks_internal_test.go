@@ -8,6 +8,7 @@ import (
 	"encoding/binary"
 	"io"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"slices"
@@ -293,15 +294,23 @@ func TestTheFilesOfAnImageAreListedAndCopiedOut(t *testing.T) {
 	image := f.do(http.MethodGet, "/api/disks/images?set="+id, nil)["images"].([]any)[0].(map[string]any)["id"].(string)
 
 	const file = "/Partition 1/Folder A/Folder B/Hello world text document.txt"
-	res = f.do(http.MethodGet, "/api/disks/images/"+image+"/files", nil)
-	files, _ := res["files"].([]any)
-	kinds := map[string]string{}
-	for _, x := range files {
-		e := x.(map[string]any)
-		kinds[e["path"].(string)] = e["type"].(string)
+	list := func(query string) map[string]string {
+		res := f.do(http.MethodGet, "/api/disks/images/"+image+"/files"+query, nil)
+		kinds := map[string]string{}
+		for _, x := range res["files"].([]any) {
+			e := x.(map[string]any)
+			kinds[e["path"].(string)] = e["type"].(string)
+		}
+		return kinds
 	}
-	if kinds[file] != "file" || kinds["/Partition 1/Folder A"] != "dir" || kinds["/Partition 1"] != "dir" {
-		t.Fatalf("files = %v", res)
+	if got := list(""); len(got) != 1 || got["/Partition 1"] != "dir" {
+		t.Fatalf("the image lists %v, want its one volume", got)
+	}
+	if got := list("?path=" + url.QueryEscape("/Partition 1/Folder A")); len(got) != 1 || got["/Partition 1/Folder A/Folder B"] != "dir" {
+		t.Fatalf("Folder A lists %v", got)
+	}
+	if got := list("?path=" + url.QueryEscape("/Partition 1/Folder A/Folder B")); got[file] != "file" {
+		t.Fatalf("Folder B lists %v", got)
 	}
 
 	res = f.do(http.MethodPost, "/api/disks/images/"+image+"/extract", map[string]any{"paths": []string{"/Partition 1/Folder A"}, "target": "restored"})
@@ -316,5 +325,42 @@ func TestTheFilesOfAnImageAreListedAndCopiedOut(t *testing.T) {
 	res = f.do(http.MethodPost, "/api/disks/images/"+image+"/extract", map[string]any{"paths": []string{file}, "target": "../outside"})
 	if res["ok"] == true {
 		t.Errorf("extract above the root = %v", res)
+	}
+}
+
+func TestABigFolderOfAnImageIsListedInPages(t *testing.T) {
+	f := newDiskFixture(t)
+	f.svc.SetDiskSource(writableImages{diskimage.ImageSource{Images: []diskimage.ImageFile{
+		{Path: ntfsDiskImage(t), Identity: diskimage.Identity{Serial: "NTFS1", Model: "Disk N"}},
+	}}})
+	res := f.do(http.MethodPost, "/api/disks/sets", map[string]any{"name": "data", "disks": []string{"NTFS1"}})
+	id := res["set"].(map[string]any)["id"].(string)
+	if _, err := f.svc.BackupDiskSet(context.Background(), id); err != nil {
+		t.Fatal(err)
+	}
+	image := f.do(http.MethodGet, "/api/disks/images?set="+id, nil)["images"].([]any)[0].(map[string]any)["id"].(string)
+	defer func(n int) { imageListCap = n }(imageListCap)
+	imageListCap = 2
+
+	var seen []string
+	query := "?path=" + url.QueryEscape("/Partition 1")
+	for range 3 {
+		res := f.do(http.MethodGet, "/api/disks/images/"+image+"/files"+query, nil)
+		files := res["files"].([]any)
+		if len(files) > imageListCap {
+			t.Fatalf("one page holds %d entries, more than the cap", len(files))
+		}
+		for _, x := range files {
+			seen = append(seen, x.(map[string]any)["path"].(string))
+		}
+		next, _ := res["next"].(string)
+		if next == "" {
+			break
+		}
+		query = "?path=" + url.QueryEscape("/Partition 1") + "&after=" + url.QueryEscape(next)
+	}
+	want := []string{"/Partition 1/Folder A", "/Partition 1/ones.bin", "/Partition 1/System Volume Information"}
+	if !slices.Equal(seen, want) {
+		t.Fatalf("the pages list %v, want %v", seen, want)
 	}
 }
