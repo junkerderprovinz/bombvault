@@ -20,6 +20,7 @@ import (
 //	bombvault-disks.json
 //	<key>/bombvault-disk.json
 //	<key>/layout/head.bin, tail.bin, layout.json
+//	<key>/layout/files/...
 //	<key>/used.bin
 //	<key>/hashes.bin
 //	<key>/seg/NNN/NNNNNNNN
@@ -158,6 +159,19 @@ const (
 	hashesName = "hashes.bin"
 	segDir     = "seg"
 )
+
+// recordsDir holds the records of a disk's layout, by their names.
+const recordsDir = "layout/files"
+
+// recordPath is where the record name goes inside the disk's folder. A
+// name that would leave the records folder is refused.
+func recordPath(name string) (string, error) {
+	clean := path.Clean(name)
+	if name == "" || clean != name || path.IsAbs(clean) || clean == ".." || strings.HasPrefix(clean, "../") {
+		return "", fmt.Errorf("disk image: record name %q", name)
+	}
+	return path.Join(recordsDir, clean), nil
+}
 
 // metaFiles are the files besides the segments every run writes per disk.
 var metaFiles = []string{ManifestName, headName, tailName, layoutName, usedName, hashesName}

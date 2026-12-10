@@ -66,6 +66,31 @@ func (p *Plan) Moves() bool {
 	return false
 }
 
+// ReadRecords returns the records the layout of disk key carried when the
+// snapshot was taken, by name.
+func ReadRecords(ctx context.Context, repo Repo, snapshotID, key string) (map[string][]byte, error) {
+	if !keyRe.MatchString(key) {
+		return nil, fmt.Errorf("bad disk key %q", key)
+	}
+	dir := path.Join("/", key, recordsDir)
+	nodes, err := repo.Files(ctx, snapshotID, dir)
+	if err != nil {
+		return nil, fmt.Errorf("list the records of disk %s: %w", key, err)
+	}
+	out := map[string][]byte{}
+	for _, n := range nodes {
+		if _, err := recordPath(n.Name); err != nil {
+			return nil, err
+		}
+		var buf bytes.Buffer
+		if err := repo.Dump(ctx, snapshotID, path.Join(dir, n.Name), &buf); err != nil {
+			return nil, fmt.Errorf("read record %s of disk %s: %w", n.Name, key, err)
+		}
+		out[n.Name] = buf.Bytes()
+	}
+	return out, nil
+}
+
 // PlanRestore reads disk key of a snapshot and works out how it goes onto a
 // disk like target. An empty key picks the only disk of the snapshot.
 func PlanRestore(ctx context.Context, repo Repo, snapshotID, key string, target Identity, grow string) (*Plan, error) {
