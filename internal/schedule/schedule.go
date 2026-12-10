@@ -1220,8 +1220,9 @@ func (s *Scheduler) SetHealthchecksAggregator(
 	s.hcRunFinish = finishFn
 }
 
-// SetPlannedByHome makes the containers and files rounds skip their fire,
-// pings and all, while planned reports that a home plans this instance.
+// SetPlannedByHome makes the containers and files rounds and their off-site
+// copies skip their fire, pings and all, while planned reports that a home
+// plans this instance.
 func (s *Scheduler) SetPlannedByHome(planned func() bool) {
 	s.plannedByHome = planned
 }
@@ -1507,6 +1508,9 @@ func (s *Scheduler) ReloadWithGates(settings store.Settings, g DueGates) error {
 			skip: func() string {
 				if s.offsiteOff(domain) {
 					return targetsOffReason(domain)
+				}
+				if domain == "containers" || domain == "files" {
+					return s.plannedElsewhere()
 				}
 				return ""
 			},

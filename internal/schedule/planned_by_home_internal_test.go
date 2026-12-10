@@ -55,3 +55,31 @@ func TestAnInstanceAHomePlansSkipsItsOwnContainerAndFolderRoundsWithoutAPing(t *
 		}
 	}
 }
+
+func TestAnInstanceAHomePlansLeavesTheOffSiteCopiesOfItsContainersAndFoldersToThatHome(t *testing.T) {
+	settings := store.Settings{
+		ContainersEnabled: true, ContainersOffsiteSchedule: "daily 05:00",
+		FilesEnabled: true, FilesOffsiteSchedule: "daily 05:30",
+		FlashEnabled: true, FlashOffsiteSchedule: "daily 06:00",
+	}
+	for _, planned := range []bool{false, true} {
+		sc := New(func(string) error { return nil }, func() ([]store.Target, error) { return nil, nil })
+		var copied []string
+		sc.SetOffsiteJob(func(domain string) error {
+			copied = append(copied, domain)
+			return nil
+		})
+		sc.SetPlannedByHome(func() bool { return planned })
+
+		fireJob(t, sc, settings, "offsite")
+
+		slices.Sort(copied)
+		want := []string{"containers", "files", "flash"}
+		if planned {
+			want = []string{"flash"}
+		}
+		if !slices.Equal(copied, want) {
+			t.Errorf("planned %v: off-site copies = %v, want %v", planned, copied, want)
+		}
+	}
+}

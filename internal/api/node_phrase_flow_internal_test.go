@@ -4,12 +4,14 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/junkerderprovinz/bombvault/internal/keydeposit"
 	"github.com/junkerderprovinz/bombvault/internal/platform"
+	"github.com/junkerderprovinz/bombvault/internal/restic"
 	"github.com/junkerderprovinz/bombvault/internal/secret"
 	"github.com/junkerderprovinz/bombvault/internal/store"
 )
@@ -347,5 +349,63 @@ func TestAServerHomeLetGoIsOfferedToItAgainAndAdoptedWithAdd(t *testing.T) {
 	again := adoptMember(t, home, vps)
 	if n := listedNode(t, home, again); n["paired"] != "phrase" {
 		t.Errorf("listed once added again = %v", n)
+	}
+}
+
+// offsiteSpy counts the off-site copies that reached their destination,
+// which it makes unreachable so each one ends there.
+type offsiteSpy struct {
+	*repoStore
+	listed int
+}
+
+func (o *offsiteSpy) Snapshots(context.Context, string, restic.Mode) ([]restic.Snapshot, error) {
+	o.listed++
+	return nil, errOffsiteUnreachable
+}
+
+func (o *offsiteSpy) RepoOpens(context.Context, string, restic.Mode) bool { return false }
+
+func (o *offsiteSpy) RepoOpensErr(context.Context, string, restic.Mode) error {
+	return errOffsiteUnreachable
+}
+
+var errOffsiteUnreachable = errors.New("dial tcp: connection refused")
+
+// copiesOffSite reports whether a backup of in's folders, alone or as a
+// round, goes on to in's own off-site target.
+func copiesOffSite(t *testing.T, in *instance, repo string) bool {
+	t.Helper()
+	settings, err := in.st.MutateSettings(func(s *store.Settings) error {
+		s.FilesOffsite = "s3:https://offsite.example.org/laptop"
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	spy := &offsiteSpy{repoStore: newRepoStore()}
+	in.svc.engine = spy
+	in.svc.replicateOffsite(context.Background(), "files", settings, repo, "Documents")
+	alone := spy.listed > 0
+	spy.listed = 0
+	in.svc.ReplicateOffsiteAfterBulk(context.Background(), "files")
+	if round := spy.listed > 0; round != alone {
+		t.Fatalf("a single backup copies off site %v, a round %v", alone, round)
+	}
+	return alone
+}
+
+func TestAPlannedComputerLeavesTheOffSiteCopyOfItsFoldersToHome(t *testing.T) {
+	home := homeWithRelay(t)
+	pc := memberOfHome(t, home, "laptop", true)
+	id := adoptMember(t, home, pc)
+	repo := filepath.Join(t.TempDir(), "files")
+	if !copiesOffSite(t, pc, repo) {
+		t.Fatal("a computer on its own plan copies nothing off site, so the test proves nothing")
+	}
+
+	setPlanned(t, home, id, true)
+	if copiesOffSite(t, pc, repo) {
+		t.Error("a computer home plans copied its folders to its own off-site target")
 	}
 }

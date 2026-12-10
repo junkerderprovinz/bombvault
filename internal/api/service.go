@@ -5699,6 +5699,13 @@ func runGroupFromContext(ctx context.Context) string {
 	return v
 }
 
+// homeStarts reports whether the home that plans this instance starts its
+// backups of domain, which makes their off-site copy and their schedule that
+// home's business.
+func (s *Service) homeStarts(domain string) bool {
+	return (domain == "containers" || domain == "files") && s.backsUpAsNode()
+}
+
 // ReplicateOffsiteAfterBulk runs one off-site replication for a domain after a
 // scheduled multi-item backup loop, in place of the per-item inline replication
 // the scheduled run suppressed. It does nothing when the domain has no off-site
@@ -5715,6 +5722,9 @@ func (s *Service) ReplicateOffsiteAfterBulk(ctx context.Context, domain string) 
 	settings, err := s.store.GetSettings()
 	if err != nil {
 		log.Printf("api: offsite %s: batched replicate: read settings: %v", domain, err) //nolint:gosec // G706: domain is a fixed literal
+		return
+	}
+	if s.homeStarts(domain) {
 		return
 	}
 	if s.offsiteRepoFor(domain, settings) == "" {
@@ -5755,6 +5765,9 @@ func (s *Service) ReplicateOffsiteAfterBulk(ctx context.Context, domain string) 
 func (s *Service) replicateOffsite(ctx context.Context, domain string, settings store.Settings, localRepo, item string) {
 	if bulkReplicateSuppressed(ctx) {
 		return // scheduled multi-item run: replicated once after the whole loop
+	}
+	if s.homeStarts(domain) {
+		return
 	}
 	if s.offsiteRepoFor(domain, settings) == "" {
 		return
