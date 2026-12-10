@@ -163,8 +163,9 @@ export interface RescueMedia {
 }
 
 export interface RescueJob {
-  phase: "download" | "check" | "write" | "verify" | "done";
+  phase: "download" | "check" | "write" | "verify" | "done" | "failed";
   done: number;
+  error?: string;
 }
 
 /** A way the rescue stick reaches the backups. */

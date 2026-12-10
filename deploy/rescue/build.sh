@@ -18,6 +18,10 @@ work=$(mktemp -d)
 cp -r "$here/config" "$work/"
 install -D -m 0755 "$app" "$work/config/includes.chroot/usr/bin/bombvault-desktop"
 chmod 0755 "$work"/config/hooks/normal/*.hook.chroot
+# The app reads the version of a stick from the ISO's application name on
+# Linux and from this file under the stick's drive letter on Windows.
+mkdir -p "$work/config/includes.binary"
+echo "$version" > "$work/config/includes.binary/bombvault-rescue-version.txt"
 cd "$work"
 
 # The shim and grub Debian signs boot the stick with Secure Boot on. The
@@ -44,7 +48,7 @@ lb config \
   --checksums sha256 \
   --zsync false \
   --image-name bombvault-rescue \
-  --iso-application "BombVault Rescue" \
+  --iso-application "BombVault Rescue $version" \
   --iso-volume "BOMBVAULT_RESCUE" \
   --iso-publisher "BombVault" \
   --bootappend-live "boot=live components quiet hostname=bombvault-rescue username=rescue console=tty0 console=ttyS0,115200"

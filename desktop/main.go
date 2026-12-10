@@ -35,6 +35,11 @@ func main() {
 	if len(os.Args) == 2 && os.Args[1] == "--update" {
 		return
 	}
+	// The copy Windows starts as administrator to write a rescue stick
+	// leaves the tools alone for the same reason.
+	if code, ok := desktop.PlatformCommand(os.Args[1:]); ok {
+		os.Exit(code)
+	}
 	if len(os.Args) > 1 && os.Args[1] == rescueFlag {
 		runRescue(slices.Contains(os.Args[2:], lanFlag))
 		return
@@ -88,6 +93,9 @@ func main() {
 		},
 	})
 	t.attach(app)
+	in.SetSaveDialog(func(name string) (string, error) {
+		return app.Dialog.SaveFile().SetFilename(name).PromptForSingleSelection()
+	})
 	if err := app.Run(); err != nil {
 		log.Fatal(err)
 	}

@@ -5901,6 +5901,7 @@ const lt: Partial<Translations> = {
   "rescue.media.saved": "Saved as {path}.",
   "rescue.media.saveFailed": "The ISO could not be saved.",
   "rescue.media.done": "The stick is ready. Keep it somewhere you find it when the computer does not start.",
+  "rescue.media.failed": "That did not work: {error}",
   "rescue.media.downloadFirst": "Download the medium first.",
   "rescue.media.howTitle": "When you need it",
   "rescue.media.how": "Plug the stick into the computer and switch it on\nPick the stick in the start menu, often behind F12, F8 or Esc\nBombVault Rescue joins the network and finds your backups",

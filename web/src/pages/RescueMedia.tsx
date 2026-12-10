@@ -27,6 +27,7 @@ const PHASE_LABEL: Record<RescueJob["phase"], TranslationKey> = {
   write: "rescue.media.writing",
   verify: "rescue.media.verifying",
   done: "rescue.media.doneShort",
+  failed: "rescue.media.doneShort",
 };
 
 const POLL_MS = 700;
@@ -54,7 +55,7 @@ export function RescueMediaPage() {
   }, []);
 
   useEffect(() => {
-    if (!job || job.phase === "done") return;
+    if (!job || job.phase === "done" || job.phase === "failed") return;
     const timer = setTimeout(() => {
       rescueJob()
         .then((res) => {
@@ -85,7 +86,7 @@ export function RescueMediaPage() {
     push(res?.ok ? t("rescue.media.saved").replace("{path}", res.path) : t("rescue.media.saveFailed"), res?.ok ? "success" : "fail");
   }
 
-  const busy = job !== null && job.phase !== "done";
+  const busy = job !== null && job.phase !== "done" && job.phase !== "failed";
   const writingStick = busy && (job.phase === "write" || job.phase === "verify");
   const fetching = busy && !writingStick;
 
@@ -181,6 +182,7 @@ export function RescueMediaPage() {
               </div>
             )}
             {job?.phase === "done" && <Note>{t("rescue.media.done")}</Note>}
+            {job?.phase === "failed" && <Note tone="fail">{t("rescue.media.failed").replace("{error}", job.error ?? "")}</Note>}
             {!media.downloaded && <p className="text-xs text-stone-textMuted">{t("rescue.media.downloadFirst")}</p>}
           </Card>
 
