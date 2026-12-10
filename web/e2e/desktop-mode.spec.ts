@@ -365,6 +365,7 @@ test("adding a folder offers its storage locations as plain buttons, without lin
   await open(page, "/backups");
   await page.getByRole("button", { name: t("folders.add"), exact: true }).click();
   const dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: new RegExp(`^${t("backups.add.folder")}`) }).click();
   const places = dialog.locator("[data-location-buttons]");
   await expect(places).toBeVisible();
   await expect(places.getByRole("button")).not.toHaveCount(0);
