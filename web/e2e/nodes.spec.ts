@@ -196,6 +196,7 @@ test("a server joins with this server's twelve words and is planned from here on
   await expect(box).toHaveCount(0);
   await expect(page.getByText(t("nodes.placed").replace("{target}", "https://backup.tower.example.org"))).toBeVisible();
   const id = JOINER.server.id;
+  expect(calls.adopted).toEqual([`member-${id}`]);
   expect(calls.planned).toEqual([{ id, planned: true }]);
   expect(calls.addresses).toEqual([{ url: "https://backup.tower.example.org", caPem: "" }]);
   expect(calls.placed).toEqual([{ id, body: { kind: "receiver" } }]);

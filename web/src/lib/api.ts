@@ -6800,8 +6800,8 @@ export interface NodeView {
    *  locations, and their names. */
   copyOnward?: boolean;
   copiesTo?: string[];
-  /** "computer" for a desktop or laptop that runs the node as a service, which
-   *  backs up folders only. Absent on a server. */
+  /** "computer" for a desktop or laptop with the desktop app, which backs up
+   *  folders only, and "server" for any other. */
   kind?: NodeKind;
   /** The system the node runs on as it names itself, such as "Debian 12"
    *  or "Windows 11". */
@@ -6812,6 +6812,9 @@ export interface NodeView {
   /** False for an instance that joined with the phrase and still plans its
    *  own backups. This instance plans it once someone here allows it. */
   planned?: boolean;
+  /** "phrase" for an instance adopted from the group, "compose" for a node
+   *  paired by its compose file. */
+  paired?: "phrase" | "compose";
 }
 
 export type NodeKind = "server" | "computer";
@@ -6840,6 +6843,26 @@ export type NodePlacement = { kind: "receiver" } | { kind: "location"; location:
 
 export function listNodes(): Promise<OkEnvelope & { nodes?: NodeView[] }> {
   return fetchJSON("/api/nodes");
+}
+
+/** An instance of the group and whether this one can plan it: open to it, a
+ *  node of another server or of this one already, or a server with nodes of
+ *  its own. deployment is "desktop" on a computer. */
+export interface NodeCandidate {
+  memberId: string;
+  name: string;
+  deployment: string;
+  state: "open" | "taken" | "yours" | "standalone";
+}
+
+export function listNodeCandidates(): Promise<OkEnvelope & { candidates?: NodeCandidate[] }> {
+  return fetchJSON("/api/nodes/candidates");
+}
+
+/** Adopts an instance of the group as a node. One that runs on its own goes
+ *  on with its own plan until setNodePlanned lets this instance plan it. */
+export function adoptMember(memberId: string): Promise<OkEnvelope & { node?: NodeView }> {
+  return fetchJSON("/api/nodes", { method: "POST", body: JSON.stringify({ memberId }) });
 }
 
 /** Lets this instance plan the backups of an instance that joined with the

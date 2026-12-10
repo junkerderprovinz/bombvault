@@ -1,10 +1,20 @@
 // The words are the group's phrase, so the new instance brings its own name
-// and key, and the window waits until it has joined before it sends it where
-// its backups go. A ZFS server runs no BombVault, so picking it hands over to
-// the window that reaches one over SSH.
+// and key. The window adopts it once it has joined and only then sends it
+// where its backups go. A ZFS server runs no BombVault, so picking it hands
+// over to the window that reaches one over SSH.
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { listNodes, placeNode, setNodePlanned, setNodeSchedule, type NodeKind, type NodeView } from "../../lib/api";
+import {
+  adoptMember,
+  listNodeCandidates,
+  listNodes,
+  placeNode,
+  setNodePlanned,
+  setNodeSchedule,
+  type NodeCandidate,
+  type NodeKind,
+  type NodeView,
+} from "../../lib/api";
 import { useT, type TranslationKey } from "../../lib/i18n";
 import { useToast } from "../../lib/toast";
 import { isComputer } from "../../lib/useNodes";
@@ -41,6 +51,15 @@ export const ADOPT_POLL_MS = 3000;
 
 type AddKind = NodeKind | "zfs";
 
+/** joining is the instance of the group the window adopts: one of the kind
+ *  that is open to this server and joined after the window opened. A computer
+ *  joins only to be planned, so one that joined earlier counts as well. */
+function joining(candidates: NodeCandidate[], before: Set<string>, kind: NodeKind): NodeCandidate | undefined {
+  return candidates.find(
+    (c) => c.state === "open" && (c.deployment === "desktop") === (kind === "computer") && (kind === "computer" || !before.has(c.memberId)),
+  );
+}
+
 const KINDS: Record<AddKind, { title: TranslationKey; text: TranslationKey; glyph: ReactNode }> = {
   computer: { title: "nodes.kindComputer", text: "nodes.kindComputerText", glyph: <IconDesktop /> },
   server: { title: "nodes.kindServerBombVault", text: "nodes.kindServerText", glyph: <IconServer /> },
@@ -58,6 +77,9 @@ export function AddNodeWindow({ onClose, onChanged, onZfs }: { onClose: () => vo
   const computer = kind === "computer";
   // The instances there were when the window opened, so a new one stands out.
   const [known, setKnown] = useState<Set<string> | null>(null);
+  const [members, setMembers] = useState<Set<string> | null>(null);
+  // A member is asked once, so a refusal is not repeated on every poll.
+  const asked = useRef(new Set<string>());
   const [joined, setJoined] = useState<NodeView | null>(null);
   const [plan, setPlan] = useState(true);
   const [choice, setChoice] = useState<PlacementChoice | null>(null);
@@ -74,6 +96,9 @@ export function AddNodeWindow({ onClose, onChanged, onZfs }: { onClose: () => vo
     listNodes()
       .then((res) => setKnown(new Set((res.nodes ?? []).map((n) => n.id))))
       .catch(() => setKnown(new Set()));
+    listNodeCandidates()
+      .then((res) => setMembers(new Set((res.candidates ?? []).map((c) => c.memberId))))
+      .catch(() => setMembers(new Set()));
   }, []);
 
   useEffect(() => {
@@ -84,8 +109,17 @@ export function AddNodeWindow({ onClose, onChanged, onZfs }: { onClose: () => vo
 
   // Nothing but the instance joining tells the window it is there, so it asks.
   useEffect(() => {
-    if (step !== 2 || joined || !known) return;
+    if (step !== 2 || joined || !known || !members) return;
     const timer = window.setInterval(() => {
+      listNodeCandidates()
+        .then(async (res) => {
+          const member = joining(res.candidates ?? [], members, kind);
+          if (!member || asked.current.has(member.memberId)) return;
+          asked.current.add(member.memberId);
+          const adopted = await adoptMember(member.memberId);
+          if (!adopted.ok) setError(adopted.error ?? t("settings.error"));
+        })
+        .catch(() => undefined);
       listNodes()
         .then((res) => {
           const fresh = res.nodes?.find((n) => !known.has(n.id) && n.adoptedAt > 0 && isComputer(n) === computer);
@@ -98,7 +132,7 @@ export function AddNodeWindow({ onClose, onChanged, onZfs }: { onClose: () => vo
         .catch(() => undefined);
     }, ADOPT_POLL_MS);
     return () => window.clearInterval(timer);
-  }, [step, joined, known, computer]);
+  }, [step, joined, known, members, kind, computer, t]);
 
   const placeable = !!sources && !!choice && placementReady(choice, sources);
   const nowhere = !!sources && !sources.receiver && sources.locations.length === 0;

@@ -58,8 +58,8 @@ function ComputerFigures({ node }: { node: NodeView }) {
   );
 }
 
-/** PlanSwitch lets this server plan a computer that joined with the phrase,
- *  or hands its backups back to the computer's own plan. */
+/** PlanSwitch lets this server plan an instance that joined with the phrase,
+ *  or hands its backups back to the instance's own plan. */
 function PlanSwitch({ node, onChanged, onPlanned }: { node: NodeView; onChanged: () => void; onPlanned: () => void }) {
   const { t } = useT();
   const { push } = useToast();
@@ -83,7 +83,7 @@ function PlanSwitch({ node, onChanged, onPlanned }: { node: NodeView; onChanged:
   }
 
   return (
-    <SettingRow label={t("nodes.planHere")} hint={t("nodes.planHereComputerTip").replace("{name}", () => node.name)} narrow>
+    <SettingRow label={t("nodes.planHere")} hint={t(isComputer(node) ? "nodes.planHereComputerTip" : "nodes.planHereTip").replace("{name}", () => node.name)} narrow>
       <span data-plan-switch={planned ? "on" : "off"} className="flex">
         <Toggle label={t("nodes.planHere")} hideLabel checked={planned} disabled={busy || !isAdopted(node)} onChange={(on) => void change(on)} />
       </span>
@@ -160,6 +160,7 @@ export function NodeCards({
         const away = adopted && !node.online;
         const computer = isComputer(node);
         const planned = isPlanned(node);
+        const canPlanItself = computer || node.paired === "phrase";
         return (
           <InstanceCard
             key={node.id}
@@ -242,10 +243,10 @@ export function NodeCards({
             }
             index={firstIndex + i}
           >
-            {!releasing && (computer || planned) && (
+            {!releasing && (canPlanItself || planned) && (
               // The switch and the schedules it brings are one setting, so no line parts them.
               <Rows plain>
-                {computer && <PlanSwitch node={node} onChanged={onChanged} onPlanned={() => setPlacing(node)} />}
+                {canPlanItself && <PlanSwitch node={node} onChanged={onChanged} onPlanned={() => setPlacing(node)} />}
                 {planned && <NodeCardSchedule node={node} onSaved={onChanged} />}
               </Rows>
             )}

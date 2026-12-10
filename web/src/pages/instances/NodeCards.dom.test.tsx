@@ -314,6 +314,22 @@ describe("NodeCards", () => {
     expect(await screen.findByRole("switch", { name: en["nodes.copyOnward"] })).toBeTruthy();
   });
 
+  it("lets this server plan a server that joined with the phrase and plans itself", async () => {
+    await renderCards([{ ...online, id: "s2", name: "vps-helsinki", kind: "server", paired: "phrase", planned: false, placement: undefined, placementTarget: undefined }]);
+    const c = card("s2");
+    expect(within(c).getByText(en["nodes.ownPlan"])).toBeTruthy();
+    expect(c.querySelector("[data-plan-switch]")?.getAttribute("data-plan-switch")).toBe("off");
+    await act(async () => {
+      fireEvent.click(within(c).getByRole("switch", { name: en["nodes.planHere"] }));
+    });
+    expect(planned).toEqual([{ id: "s2", on: true }]);
+  });
+
+  it("keeps the switch off the card of a node paired by its compose file", async () => {
+    await renderCards([{ ...online, kind: "server", paired: "compose", planned: true }]);
+    expect(card("n1").querySelector("[data-plan-switch]")).toBeNull();
+  });
+
   it("asks before this server stops planning a computer", async () => {
     await renderCards([{ ...joined, planned: true, placement: "receiver", placementTarget: "https://backup.example.org" }]);
     fireEvent.click(within(card("c2")).getByRole("switch", { name: en["nodes.planHere"] }));

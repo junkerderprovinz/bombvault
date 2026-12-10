@@ -1,7 +1,8 @@
 // Three nodes for the specs of the node pages: one online that backs up to the
 // receiving server, one away at a storage location, and one that has not
 // answered yet. Once a spec has the phrase shown, an instance of the kind the
-// window asked for joins with it on the second look and plans itself.
+// window asked for joins the group on the second look, and once the window
+// adopts it, it is listed as a node that plans itself.
 import type { Page, Route } from "@playwright/test";
 
 const NOW = Math.floor(Date.now() / 1000);
@@ -242,6 +243,8 @@ const RECEIVER = {
 export interface NodeCalls {
   /** The kind each phrase request named, "" for one from the Pairing page. */
   shown: string[];
+  /** The members of the group the page adopted as nodes. */
+  adopted: string[];
   planned: { id: string; planned: boolean }[];
   restored: { path: string; body: unknown }[];
   placed: { id: string; body: unknown }[];
@@ -252,9 +255,12 @@ export interface NodeCalls {
 
 const json = (route: Route, body: unknown, status = 200) => route.fulfill({ status, json: body });
 
+/** memberOf is the id a staged node goes by in the group. */
+const memberOf = (node: StagedNode) => `member-${node.id}`;
+
 /** stageNodes answers every node route, on top of whatever else the page has staged. */
 export async function stageNodes(page: Page, receiverNodeUrl = ""): Promise<NodeCalls> {
-  const calls: NodeCalls = { shown: [], planned: [], restored: [], placed: [], addresses: [], scheduled: [], sets: [] };
+  const calls: NodeCalls = { shown: [], adopted: [], planned: [], restored: [], placed: [], addresses: [], scheduled: [], sets: [] };
   let joining: StagedNode | null = null;
   let looks = 0;
   const planned = new Map<string, boolean>();
@@ -269,10 +275,29 @@ export async function stageNodes(page: Page, receiverNodeUrl = ""): Promise<Node
     },
   );
   await page.route(
+    (url) => url.pathname === "/api/nodes/candidates",
+    (route) => {
+      if (!joining || ++looks < 2) return json(route, { ok: true, candidates: [] });
+      const memberId = memberOf(joining);
+      const candidate = {
+        memberId,
+        name: joining.name,
+        deployment: joining.kind === "computer" ? "desktop" : "container",
+        state: calls.adopted.includes(memberId) ? "yours" : "open",
+      };
+      return json(route, { ok: true, candidates: [candidate] });
+    },
+  );
+  await page.route(
     (url) => url.pathname === "/api/nodes",
     (route) => {
+      if (route.request().method() === "POST") {
+        const { memberId } = route.request().postDataJSON() as { memberId: string };
+        calls.adopted.push(memberId);
+        return json(route, { ok: true, node: joining });
+      }
       const nodes = [...NODES, ...(extra.get(page)?.() ?? [])];
-      if (joining && ++looks > 1) nodes.push(joining);
+      if (joining && calls.adopted.includes(memberOf(joining))) nodes.push(joining);
       return json(route, { ok: true, nodes: nodes.map((n) => (planned.has(n.id) ? { ...n, planned: planned.get(n.id) } : n)) });
     },
   );
@@ -303,7 +328,7 @@ export async function stageNodes(page: Page, receiverNodeUrl = ""): Promise<Node
     },
   );
   await page.route(
-    (url) => /^\/api\/nodes\/[^/]+$/.test(url.pathname) && url.pathname !== "/api/nodes/routes",
+    (url) => /^\/api\/nodes\/[^/]+$/.test(url.pathname) && url.pathname !== "/api/nodes/routes" && url.pathname !== "/api/nodes/candidates",
     (route) => json(route, { ok: true, told: true }),
   );
   await page.route(

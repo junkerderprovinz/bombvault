@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { I18nProvider, en } from "../../lib/i18n";
 import { ToastProvider } from "../../lib/toast";
-import type { GroupState, NodeKind, NodePlacement, NodeView, ReceiverServer, ReceiverServerInput } from "../../lib/api";
+import type { GroupState, NodeCandidate, NodeKind, NodePlacement, NodeView, ReceiverServer, ReceiverServerInput } from "../../lib/api";
 
 const PHRASE = "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about";
 const GROUP = { ok: true, active: true, passwordSet: true, fortress: false, members: [], away: [] } as unknown as GroupState;
@@ -46,6 +46,8 @@ const SET_UP: ReceiverServer = {
 let receiver: ReceiverServer | null = RECEIVER;
 let group: GroupState = GROUP;
 let nodes: NodeView[] = [];
+let candidates: NodeCandidate[] = [];
+const adopted: string[] = [];
 const setUps: ReceiverServerInput[] = [];
 const shown: (NodeKind | undefined)[] = [];
 const addresses: string[] = [];
@@ -72,6 +74,11 @@ vi.mock("../../lib/api", async (importOriginal) => {
     listDestinations: () => Promise.resolve({ ok: true, destinations: [] }),
     getCloudCredSets: () => Promise.resolve({ ok: true, sets: [] }),
     listNodes: () => Promise.resolve({ ok: true, nodes }),
+    listNodeCandidates: () => Promise.resolve({ ok: true, candidates }),
+    adoptMember: (memberId: string) => {
+      adopted.push(memberId);
+      return Promise.resolve({ ok: true });
+    },
     setReceiverNodeAddress: (url: string) => {
       addresses.push(url);
       return Promise.resolve({ ok: true, nodeUrl: url });
@@ -141,6 +148,8 @@ afterEach(() => {
   vi.useRealTimers();
   group = GROUP;
   nodes = [];
+  candidates = [];
+  adopted.length = 0;
   shown.length = 0;
   addresses.length = 0;
   planned.length = 0;
@@ -222,6 +231,37 @@ describe("AddNodeWindow", () => {
     expect(addresses).toEqual(["https://backup.example.org"]);
     expect(placed).toEqual([["n1", { kind: "receiver" }]]);
     expect(closed).toBe(1);
+  });
+
+  it("adopts the server that joins while it waits, and no instance that was there before or of the other kind", async () => {
+    candidates = [{ memberId: "m0", name: "cellar", deployment: "container", state: "open" }];
+    await renderWindow();
+    candidates = [
+      ...candidates,
+      { memberId: "m1", name: "Arbeitslaptop", deployment: "desktop", state: "open" },
+      { memberId: "m2", name: "attic", deployment: "container", state: "taken" },
+      { memberId: "m3", name: "vps-falkenstein", deployment: "container", state: "open" },
+    ];
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(ADOPT_POLL_MS);
+    });
+    expect(adopted).toEqual(["m3"]);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(ADOPT_POLL_MS);
+    });
+    expect(adopted).toEqual(["m3"]);
+  });
+
+  it("adopts a computer of the group that waits to be planned", async () => {
+    candidates = [
+      { memberId: "m0", name: "cellar", deployment: "container", state: "open" },
+      { memberId: "m1", name: "Arbeitslaptop", deployment: "desktop", state: "open" },
+    ];
+    await renderWindow("nodes.kindComputer");
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(ADOPT_POLL_MS);
+    });
+    expect(adopted).toEqual(["m1"]);
   });
 
   it("names the joined server and lets it keep planning itself", async () => {
