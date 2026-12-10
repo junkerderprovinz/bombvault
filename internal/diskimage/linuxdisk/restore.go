@@ -1,0 +1,523 @@
+package linuxdisk
+
+import (
+	"bufio"
+	"bytes"
+	"crypto/rand"
+	"fmt"
+	"path"
+	"slices"
+	"strconv"
+	"strings"
+)
+
+// Kinds of restore steps.
+const (
+	// StepRun runs Cmd. An argument "@<record>" stands for the record of
+	// that name, written to a file first.
+	StepRun = "run"
+	// StepBlocks writes the image's blocks of Disk onto Target.
+	StepBlocks = "blocks"
+	// StepFiles restores file set Set of the plan into Target.
+	StepFiles = "files"
+	// StepFixup rewrites the old UUIDs of Changed in the system under Root.
+	StepFixup = "fixup"
+)
+
+// Step is one step of a restore.
+type Step struct {
+	Kind   string   `json:"kind"`
+	Do     string   `json:"do"`
+	Cmd    []string `json:"cmd,omitempty"`
+	Stdin  []byte   `json:"-"`
+	Disk   string   `json:"disk,omitempty"`
+	Target string   `json:"target,omitempty"`
+	Set    int      `json:"set,omitempty"`
+	Root   string   `json:"root,omitempty"`
+	// Optional steps may fail without stopping the restore.
+	Optional bool `json:"optional,omitempty"`
+}
+
+// RestorePlan is what a restore does, in order. Cleanup runs after the
+// steps whatever happened, failures and all.
+type RestorePlan struct {
+	Steps   []Step            `json:"steps"`
+	Cleanup []Step            `json:"cleanup"`
+	Changed map[string]string `json:"changed,omitempty"`
+}
+
+// Taken is what other attached disks hold already, which the restored
+// stack must not collide with.
+type Taken struct {
+	UUIDs  []string
+	Groups []string
+	PVs    []string
+}
+
+// RestoreOptions are the choices of one restore.
+type RestoreOptions struct {
+	// Targets maps each disk of the set to the device it is restored onto.
+	Targets map[string]string
+	// Sizes are the sizes of the target devices; a missing one counts as
+	// the original size.
+	Sizes   map[string]int64
+	Records map[string][]byte
+	// Keys holds the passphrase of each LUKS container by UUID, "*" for
+	// any container without its own.
+	Keys map[string][]byte
+	// Mount is the folder the restored system is assembled under.
+	Mount string
+	Taken Taken
+	// NewUUID makes a UUID for a file system whose own is taken; nil uses a
+	// random one.
+	NewUUID func() string
+}
+
+// PartPath is the device name of partition n of disk, the way the kernel
+// names it: a "p" goes between a disk name ending in a digit and n.
+func PartPath(disk string, n int) string {
+	if disk != "" && disk[len(disk)-1] >= '0' && disk[len(disk)-1] <= '9' {
+		return disk + "p" + strconv.Itoa(n)
+	}
+	return disk + strconv.Itoa(n)
+}
+
+type restorer struct {
+	s       Stack
+	p       Plan
+	o       RestoreOptions
+	steps   []Step
+	cleanup []Step
+	changed map[string]string
+	mappers map[string]string
+	made    map[string]bool
+}
+
+// PlanRestore lays out how the disk set s, imaged by plan p, comes back on
+// the targets. A block image only needs its blocks and fresh LVM metadata;
+// file mode rebuilds the stack from the bottom, partitions, physical
+// volumes, volume groups, LUKS and file systems, each with its old UUID, so
+// crypttab, fstab and the boot entries match without edits, and restores the
+// files on top.
+func PlanRestore(s Stack, p Plan, o RestoreOptions) (RestorePlan, error) {
+	r := &restorer{s: s, p: p, o: o, changed: map[string]string{}, mappers: map[string]string{}, made: map[string]bool{}}
+	if r.o.NewUUID == nil {
+		r.o.NewUUID = randomUUID
+	}
+	if err := r.check(); err != nil {
+		return RestorePlan{}, err
+	}
+	for _, d := range s.Disks() {
+		r.run(StepBlocks, "Write the image of "+d.Name, nil)
+		r.steps[len(r.steps)-1].Disk = d.Name
+		r.steps[len(r.steps)-1].Target = o.Targets[d.Name]
+		if d.PTType != "" {
+			if err := r.table(d); err != nil {
+				return RestorePlan{}, err
+			}
+		}
+	}
+	var err error
+	if p.Mode == ModeBlock {
+		err = r.blockGroups()
+	} else {
+		err = r.rebuild()
+	}
+	if err != nil {
+		return RestorePlan{}, err
+	}
+	r.closeAll()
+	out := RestorePlan{Steps: r.steps, Cleanup: r.cleanup}
+	if len(r.changed) > 0 {
+		out.Changed = r.changed
+	}
+	return out, nil
+}
+
+func (r *restorer) run(kind, do string, cmd []string) *Step {
+	r.steps = append(r.steps, Step{Kind: kind, Do: do, Cmd: cmd})
+	return &r.steps[len(r.steps)-1]
+}
+
+func (r *restorer) check() error {
+	for _, d := range r.s.Disks() {
+		t := r.o.Targets[d.Name]
+		if t == "" {
+			return fmt.Errorf("no target disk for %s", d.Name)
+		}
+		if size, ok := r.o.Sizes[d.Name]; ok && size < d.Size {
+			return fmt.Errorf("%s is smaller than %s was; a smaller disk is not supported yet", t, d.Name)
+		}
+	}
+	for _, g := range r.s.Groups {
+		if slices.Contains(r.o.Taken.Groups, g.Name) {
+			return fmt.Errorf("a volume group named %s is attached already; detach that disk before restoring", g.Name)
+		}
+		for _, pv := range g.PVs {
+			if slices.Contains(r.o.Taken.PVs, pv.UUID) {
+				return fmt.Errorf("a physical volume of %s is attached already; detach that disk before restoring", g.Name)
+			}
+		}
+	}
+	return nil
+}
+
+// path is where device name of the old stack appears once restored.
+func (r *restorer) path(name string) string {
+	d, ok := r.s.Device(name)
+	if !ok {
+		return ""
+	}
+	switch d.Kind {
+	case KindDisk:
+		return r.o.Targets[name]
+	case KindPart:
+		if len(d.Parents) == 1 {
+			return PartPath(r.path(d.Parents[0]), d.PartN)
+		}
+	case KindLVM:
+		if lv, g, ok := r.s.volume(name); ok {
+			return "/dev/" + g.Name + "/" + lv.Name
+		}
+	case KindCrypt:
+		if m, ok := r.mappers[name]; ok {
+			return "/dev/mapper/" + m
+		}
+		return "/dev/mapper/" + name
+	}
+	return ""
+}
+
+// table writes the partition table of d from its sfdisk dump, moved to
+// the target: the device names change, and a larger disk ends where the
+// target does.
+func (r *restorer) table(d Device) error {
+	dump, ok := r.o.Records["sfdisk/"+d.Name+".dump"]
+	if !ok {
+		return fmt.Errorf("the image of %s holds no partition table record", d.Name)
+	}
+	target := r.o.Targets[d.Name]
+	larger := r.o.Sizes[d.Name] > d.Size
+	names := map[string]string{}
+	for _, c := range r.s.Children(d.Name) {
+		if c.Kind == KindPart && c.Path != "" {
+			names[c.Path] = PartPath(target, c.PartN)
+		}
+	}
+	var out bytes.Buffer
+	sc := bufio.NewScanner(bytes.NewReader(dump))
+	for sc.Scan() {
+		line := sc.Text()
+		switch {
+		case strings.HasPrefix(line, "device:"):
+			continue
+		case larger && strings.HasPrefix(line, "last-lba:"):
+			continue
+		}
+		if old, rest, ok := strings.Cut(line, " :"); ok {
+			if n, found := names[strings.TrimSpace(old)]; found {
+				line = n + " :" + rest
+			}
+		}
+		out.WriteString(line + "\n")
+	}
+	st := r.run(StepRun, "Write the partition table of "+target, []string{"sfdisk", "--no-reread", "--no-tell-kernel", "--wipe", "never", "--wipe-partitions", "never", target})
+	st.Stdin = out.Bytes()
+	r.run(StepRun, "Read the new partitions of "+target, []string{"blockdev", "--rereadpt", target})
+	r.run(StepRun, "Wait for the partitions to appear", []string{"udevadm", "settle"}).Optional = true
+	return nil
+}
+
+// blockGroups writes fresh metadata into each volume group of a block
+// image, whose blocks still hold the snapshots the backup took.
+func (r *restorer) blockGroups() error {
+	for _, g := range r.s.Groups {
+		rec := "lvm/" + g.Name + ".vg"
+		if _, ok := r.o.Records[rec]; !ok {
+			return fmt.Errorf("the image holds no metadata of volume group %s", g.Name)
+		}
+		r.run(StepRun, "Restore the metadata of "+g.Name, []string{"vgcfgrestore", "--file", "@" + rec, g.Name})
+	}
+	return nil
+}
+
+// rebuild walks the stack in its order, parents first, and recreates each
+// layer that file mode did not keep as blocks.
+func (r *restorer) rebuild() error {
+	pvDone := map[string]int{}
+	for _, d := range r.s.Devices {
+		switch d.FSType {
+		case "LVM2_member":
+			g, ok := r.s.GroupOf(d.Name)
+			if !ok {
+				continue
+			}
+			if err := r.physicalVolume(g, d); err != nil {
+				return err
+			}
+			pvDone[g.Name]++
+			if pvDone[g.Name] == len(g.PVs) {
+				r.run(StepRun, "Restore volume group "+g.Name, []string{"vgcfgrestore", "--file", "@lvm/" + g.Name + ".vg", g.Name})
+				r.run(StepRun, "Switch on the volumes of "+g.Name, []string{"vgchange", "--activate", "y", g.Name})
+				r.cleanup = append(r.cleanup, Step{Kind: StepRun, Do: "Switch off " + g.Name, Cmd: []string{"vgchange", "--activate", "n", g.Name}})
+			}
+		case "crypto_LUKS":
+			if !r.needsOpen(d) {
+				continue
+			}
+			if err := r.luks(d); err != nil {
+				return err
+			}
+		}
+	}
+	for _, f := range r.p.Files {
+		if err := r.fileSystem(f); err != nil {
+			return err
+		}
+	}
+	r.mountAndRestore()
+	return r.fixups()
+}
+
+func (r *restorer) physicalVolume(g VolumeGroup, d Device) error {
+	rec := "lvm/" + g.Name + ".vg"
+	if _, ok := r.o.Records[rec]; !ok {
+		return fmt.Errorf("the image holds no metadata of volume group %s", g.Name)
+	}
+	for _, pv := range g.PVs {
+		if pv.Device == d.Name {
+			r.run(StepRun, "Create physical volume "+r.path(d.Name), []string{"pvcreate", "--force", "--force", "--yes", "--uuid", pv.UUID, "--restorefile", "@" + rec, r.path(d.Name)})
+		}
+	}
+	return nil
+}
+
+// needsOpen tells whether a LUKS container holds a file system file mode
+// restores as files; any other container came back whole with the blocks.
+func (r *restorer) needsOpen(d Device) bool {
+	for _, c := range r.s.Children(d.Name) {
+		if c.Kind == KindCrypt && slices.ContainsFunc(r.p.Files, func(f FileSet) bool { return f.Device == c.Name }) {
+			return true
+		}
+	}
+	return false
+}
+
+func (r *restorer) luks(d Device) error {
+	c, ok := r.s.Crypt(d.Name)
+	if !ok {
+		return fmt.Errorf("no LUKS record of %s", d.Name)
+	}
+	key, ok := r.o.Keys[c.UUID]
+	if !ok {
+		key, ok = r.o.Keys["*"]
+	}
+	if !ok {
+		return fmt.Errorf("the passphrase of the encrypted volume %s is needed", c.UUID)
+	}
+	dev := r.path(d.Name)
+	rec := "luks/" + c.UUID + ".img"
+	if _, ok := r.o.Records[rec]; ok {
+		r.run(StepRun, "Restore the LUKS header of "+dev, []string{"cryptsetup", "luksHeaderRestore", "--batch-mode", dev, "--header-backup-file", "@" + rec})
+	} else {
+		uuid := c.UUID
+		if slices.Contains(r.o.Taken.UUIDs, uuid) {
+			uuid = r.o.NewUUID()
+			r.changed[c.UUID] = uuid
+		}
+		cmd := []string{"cryptsetup", "luksFormat", "--batch-mode", "--type", cmp(c.Type, "luks2"), "--uuid", uuid}
+		if c.Cipher != "" {
+			cmd = append(cmd, "--cipher", c.Cipher)
+		}
+		if c.KeyBits > 0 {
+			cmd = append(cmd, "--key-size", strconv.Itoa(c.KeyBits))
+		}
+		r.run(StepRun, "Encrypt "+dev+" again", append(cmd, dev, "-")).Stdin = key
+	}
+	mapper := c.Mapper
+	for _, e := range r.s.Crypttab {
+		if mapper == "" && strings.Contains(e.Device, c.UUID) {
+			mapper = e.Name
+		}
+	}
+	if mapper == "" {
+		mapper = "luks-" + c.UUID
+	}
+	for _, child := range r.s.Children(d.Name) {
+		if child.Kind == KindCrypt {
+			r.mappers[child.Name] = mapper
+		}
+	}
+	r.run(StepRun, "Unlock "+dev, []string{"cryptsetup", "open", "--key-file", "-", dev, mapper}).Stdin = key
+	r.cleanup = append([]Step{{Kind: StepRun, Do: "Lock " + mapper, Cmd: []string{"cryptsetup", "close", mapper}}}, r.cleanup...)
+	return nil
+}
+
+func cmp(a, b string) string {
+	if a != "" {
+		return a
+	}
+	return b
+}
+
+// fileSystem makes the file system of f again, with its UUID unless another
+// attached disk holds it, and its label.
+func (r *restorer) fileSystem(f FileSet) error {
+	if r.made[f.Device] {
+		return nil
+	}
+	r.made[f.Device] = true
+	dev := r.path(f.Device)
+	uuid := f.UUID
+	if uuid == "" || slices.Contains(r.o.Taken.UUIDs, uuid) {
+		uuid = r.o.NewUUID()
+		if f.UUID != "" {
+			r.changed[f.UUID] = uuid
+		}
+	}
+	var cmd []string
+	switch f.FSType {
+	case "ext2", "ext3", "ext4":
+		cmd = []string{"mkfs." + f.FSType, "-F", "-q", "-U", uuid}
+		if f.Label != "" {
+			cmd = append(cmd, "-L", f.Label)
+		}
+	case "xfs":
+		cmd = []string{"mkfs.xfs", "-f", "-q", "-m", "uuid=" + uuid}
+		if f.Label != "" {
+			cmd = append(cmd, "-L", f.Label)
+		}
+	case "btrfs":
+		cmd = []string{"mkfs.btrfs", "-f", "-q", "-U", uuid}
+		if f.Label != "" {
+			cmd = append(cmd, "-L", f.Label)
+		}
+	case "vfat":
+		cmd = []string{"mkfs.vfat", "-i", strings.ReplaceAll(uuid, "-", "")}
+		if f.Label != "" {
+			cmd = append(cmd, "-n", f.Label)
+		}
+	default:
+		return fmt.Errorf("restoring %s file systems is not supported yet", f.FSType)
+	}
+	r.run(StepRun, "Create the file system on "+dev, append(cmd, dev))
+	if f.FSType != "btrfs" {
+		return nil
+	}
+	var subvols []string
+	for _, o := range r.p.Files {
+		if o.Device == f.Device && o.Root != "" && o.Root != "/" {
+			subvols = append(subvols, o.Root)
+		}
+	}
+	if len(subvols) == 0 {
+		return nil
+	}
+	tmp := strings.TrimSuffix(r.o.Mount, "/") + ".btrfs-" + uuid[:8]
+	r.run(StepRun, "Prepare the subvolumes of "+dev, []string{"mkdir", "-p", tmp})
+	r.run(StepRun, "Mount "+dev, []string{"mount", dev, tmp})
+	for _, sv := range subvols {
+		r.run(StepRun, "Create subvolume "+sv, []string{"btrfs", "subvolume", "create", path.Join(tmp, sv)})
+	}
+	r.run(StepRun, "Unmount "+dev, []string{"umount", tmp})
+	return nil
+}
+
+// mountAndRestore mounts each file set where it was, parents before
+// children, and restores its files right after, so a child file system
+// lands on its own mount point and not in its parent.
+func (r *restorer) mountAndRestore() {
+	idx := make([]int, len(r.p.Files))
+	for i := range idx {
+		idx[i] = i
+	}
+	depth := func(t string) int {
+		return strings.Count(strings.Trim(t, "/"), "/") + min(len(strings.Trim(t, "/")), 1)
+	}
+	slices.SortStableFunc(idx, func(a, b int) int { return depth(r.p.Files[a].Target) - depth(r.p.Files[b].Target) })
+	for _, i := range idx {
+		f := r.p.Files[i]
+		at := path.Join(r.o.Mount, f.Target)
+		r.run(StepRun, "Make the mount point "+at, []string{"mkdir", "-p", at})
+		cmd := []string{"mount"}
+		if f.FSType == "btrfs" && f.Root != "" && f.Root != "/" {
+			cmd = append(cmd, "-o", "subvol="+f.Root)
+		}
+		r.run(StepRun, "Mount "+at, append(cmd, r.path(f.Device), at))
+		st := r.run(StepFiles, "Restore the files of "+f.Target, nil)
+		st.Set, st.Target = i, at
+	}
+	r.cleanup = append([]Step{{Kind: StepRun, Do: "Unmount the restored system", Cmd: []string{"umount", "--recursive", r.o.Mount}}}, r.cleanup...)
+}
+
+// systemRoot is where the restored system's root lies: the file set
+// mounted highest up.
+func (r *restorer) systemRoot() string {
+	best := ""
+	for _, f := range r.p.Files {
+		if best == "" || len(f.Target) < len(best) {
+			best = f.Target
+		}
+	}
+	return best
+}
+
+// fixups rewrites the old UUIDs in the restored system when one could not
+// be kept, and rebuilds the initramfs and the boot loader's menu from it.
+func (r *restorer) fixups() error {
+	if len(r.changed) == 0 {
+		return nil
+	}
+	sys := r.systemRoot()
+	if sys == "" {
+		return nil
+	}
+	root := path.Join(r.o.Mount, sys)
+	r.steps = append(r.steps, Step{Kind: StepFixup, Do: "Point the system at its new UUIDs", Root: root})
+	for _, m := range []struct{ src, dst, typ string }{
+		{"/dev", "dev", ""}, {"/proc", "proc", "proc"}, {"/sys", "sys", "sysfs"}, {"/run", "run", ""},
+	} {
+		at := path.Join(root, m.dst)
+		if m.typ == "" {
+			r.run(StepRun, "Bind "+m.src, []string{"mount", "--bind", m.src, at})
+		} else {
+			r.run(StepRun, "Mount "+m.src, []string{"mount", "-t", m.typ, m.typ, at})
+		}
+	}
+	for _, name := range r.p.Raw {
+		d, _ := r.s.Device(name)
+		for _, m := range d.Mounts {
+			at := path.Join(r.o.Mount, m.Target)
+			r.run(StepRun, "Make the mount point "+at, []string{"mkdir", "-p", at})
+			r.run(StepRun, "Mount the boot partition", []string{"mount", r.path(name), at})
+		}
+	}
+	switch r.s.System["linux.initramfs"] {
+	case "initramfs-tools":
+		r.run(StepRun, "Rebuild the initramfs", []string{"chroot", root, "update-initramfs", "-u", "-k", "all"})
+	case "dracut":
+		r.run(StepRun, "Rebuild the initramfs", []string{"chroot", root, "dracut", "--regenerate-all", "--force"})
+	case "mkinitcpio":
+		r.run(StepRun, "Rebuild the initramfs", []string{"chroot", root, "mkinitcpio", "-P"})
+	}
+	switch r.s.System["linux.bootloader"] {
+	case "grub":
+		r.run(StepRun, "Rebuild the boot menu", []string{"chroot", root, "grub-mkconfig", "-o", "/boot/grub/grub.cfg"})
+	case "grub2":
+		r.run(StepRun, "Rebuild the boot menu", []string{"chroot", root, "grub2-mkconfig", "-o", "/boot/grub2/grub.cfg"})
+	}
+	return nil
+}
+
+func (r *restorer) closeAll() {
+	r.run(StepRun, "Write everything to the disks", []string{"sync"})
+}
+
+// randomUUID makes a version 4 UUID.
+func randomUUID() string {
+	var b [16]byte
+	_, _ = rand.Read(b[:])
+	b[6] = b[6]&0x0f | 0x40
+	b[8] = b[8]&0x3f | 0x80
+	return fmt.Sprintf("%x-%x-%x-%x-%x", b[0:4], b[4:6], b[6:8], b[8:10], b[10:16])
+}

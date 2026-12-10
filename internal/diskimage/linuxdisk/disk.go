@@ -257,7 +257,7 @@ func (d *Disk) content(ctx context.Context, dev Device, r io.ReaderAt, size int6
 	if dev.Kind == KindPart && rawRole(d.stack.Role(dev)) {
 		return whole, nil
 	}
-	if d.inFiles(dev) {
+	if d.inFiles(dev) || d.stack.RandomKey(dev) {
 		return nil, nil
 	}
 	switch dev.FSType {

@@ -297,3 +297,23 @@ func (s *Stack) Mounted(name string) bool {
 	}
 	return false
 }
+
+// RandomKey tells whether crypttab gives the device a fresh key at every
+// boot, so nothing on it outlives a restart.
+func (s *Stack) RandomKey(d Device) bool {
+	for _, e := range s.Crypttab {
+		if !e.RandomKey() {
+			continue
+		}
+		spec := e.Device
+		switch {
+		case spec == d.Path,
+			d.PartUUID != "" && strings.EqualFold(spec, "PARTUUID="+d.PartUUID),
+			d.PartUUID != "" && strings.EqualFold(spec, "/dev/disk/by-partuuid/"+d.PartUUID),
+			d.PartLabel != "" && spec == "PARTLABEL="+d.PartLabel,
+			d.Kind == KindLVM && strings.HasSuffix(spec, "/"+strings.Replace(d.Name, "-", "/", 1)):
+			return true
+		}
+	}
+	return false
+}
