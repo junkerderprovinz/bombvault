@@ -9,7 +9,7 @@ toolchain go1.27.4
 require (
 	github.com/junkerderprovinz/bombvault v0.0.0
 	github.com/wailsapp/wails/v3 v3.1.0
-	golang.org/x/sys v0.50.0
+	golang.org/x/sys v0.51.0
 )
 
 require (
@@ -21,7 +21,7 @@ require (
 	github.com/bits-and-blooms/bitset v1.30.0 // indirect
 	github.com/bits-and-blooms/bloom/v3 v3.7.2 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
-	github.com/coder/websocket v1.8.15 // indirect
+	github.com/coder/websocket v1.8.16 // indirect
 	github.com/containerd/errdefs v1.0.0 // indirect
 	github.com/containerd/errdefs/pkg v0.3.0 // indirect
 	github.com/coreos/go-oidc/v3 v3.22.0 // indirect
@@ -51,7 +51,7 @@ require (
 	github.com/hjson/hjson-go/v4 v4.7.1 // indirect
 	github.com/huin/goupnp v1.3.1 // indirect
 	github.com/junkerderprovinz/ironwood v0.0.0-20261205173028-d719156ed138 // indirect
-	github.com/junkerderprovinz/parleyport v1.4.9 // indirect
+	github.com/junkerderprovinz/parleyport v1.5.0 // indirect
 	github.com/junkerderprovinz/yggdrasil-go v0.5.16-0.20261205173846-3dd8905ccb0d // indirect
 	github.com/junkerderprovinz/yggstack v0.0.0-20261205174214-d93c1f39d1b9 // indirect
 	github.com/klauspost/compress v1.20.5 // indirect
@@ -83,8 +83,8 @@ require (
 	go.opentelemetry.io/otel/trace v1.47.0 // indirect
 	golang.org/x/crypto v0.60.0 // indirect
 	golang.org/x/exp v0.0.0-20260410095643-746e56fc9e2f // indirect
-	golang.org/x/mod v0.43.0 // indirect
-	golang.org/x/net v0.63.0 // indirect
+	golang.org/x/mod v0.44.0 // indirect
+	golang.org/x/net v0.64.0 // indirect
 	golang.org/x/oauth2 v0.38.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/term v0.48.0 // indirect
