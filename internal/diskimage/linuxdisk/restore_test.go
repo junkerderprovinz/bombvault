@@ -16,6 +16,8 @@ func cmdLines(steps []Step) []string {
 			out = append(out, "blocks "+s.Disk+" -> "+s.Target)
 		case StepFiles:
 			out = append(out, "files "+s.Target)
+		case StepFixup:
+			out = append(out, "fixup "+s.Root)
 		}
 	}
 	return out
@@ -231,5 +233,155 @@ func TestRestoreUnmountsWhatItMountedEvenWhenItFails(t *testing.T) {
 		if strings.HasPrefix(l, "umount") {
 			t.Errorf("a mount below the root is unmounted on its own: %s", l)
 		}
+	}
+}
+
+// biosSystem is a system disk set up for both firmwares, the way cloud
+// images come: a BIOS boot partition, an ESP that is not mounted and a root
+// file system.
+func biosSystem() Stack {
+	return Stack{
+		Devices: []Device{
+			{Name: "sda", Kind: KindDisk, PTType: "gpt", Size: 10 * gib},
+			{Name: "sda1", Kind: KindPart, Parents: []string{"sda"}, PartN: 1, Size: mib, PartType: TypeBIOSBoot},
+			{Name: "sda2", Kind: KindPart, Parents: []string{"sda"}, PartN: 2, Size: 100 * mib, PartType: TypeESP, FSType: "vfat", UUID: "ABCD-1234", PartUUID: "esp-part"},
+			{Name: "sda3", Kind: KindPart, Parents: []string{"sda"}, PartN: 3, Size: 9 * gib, FSType: "ext4", UUID: "root-uuid", Mounts: []Mount{{Target: "/", Root: "/"}}},
+		},
+		Fstab:  []FstabEntry{{Spec: "PARTUUID=esp-part", Target: "/boot/efi", Type: "vfat"}},
+		System: map[string]string{"linux.bootloader": "grub", "linux.initramfs": "initramfs-tools"},
+	}
+}
+
+func TestRestoreRepairsTheBootOfASystemWithANewUUID(t *testing.T) {
+	s := biosSystem()
+	rp, err := PlanRestore(s, PlanSet(s), RestoreOptions{
+		Targets: map[string]string{"sda": "/dev/vdc"}, Mount: "/m",
+		Records: map[string][]byte{"sfdisk/sda.dump": []byte("label: gpt\n")},
+		Taken:   Taken{UUIDs: []string{"root-uuid"}},
+		NewUUID: func() string { return "new-uuid" },
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	lines := cmdLines(rp.Steps)
+	order := []string{
+		"mkfs.ext4 -F -q -U new-uuid /dev/vdc3",
+		"files /m",
+		"mount --bind /dev /m/dev",
+		"mount /dev/vdc2 /m/boot/efi",
+		"fixup /m",
+		"chroot /m update-initramfs -u -k all",
+		"chroot /m grub-mkconfig -o /boot/grub/grub.cfg",
+		"chroot /m grub-install --target=i386-pc /dev/vdc",
+	}
+	last := -1
+	for _, want := range order {
+		i := indexOf(t, lines, want)
+		if i <= last {
+			t.Fatalf("%q comes too early in\n%s", want, strings.Join(lines, "\n"))
+		}
+		last = i
+	}
+}
+
+func TestRestoreKeepsTheBootCodeWhenEveryUUIDStays(t *testing.T) {
+	s := biosSystem()
+	rp, err := PlanRestore(s, PlanSet(s), RestoreOptions{
+		Targets: map[string]string{"sda": "/dev/vdc"}, Mount: "/m",
+		Records: map[string][]byte{"sfdisk/sda.dump": []byte("label: gpt\n")},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, l := range cmdLines(rp.Steps) {
+		if strings.Contains(l, "grub-install") || strings.HasPrefix(l, "fixup") {
+			t.Fatalf("boot repaired though nothing changed: %s", l)
+		}
+	}
+}
+
+func restoreZFSLab(t *testing.T, opts RestoreOptions) (RestorePlan, []string) {
+	t.Helper()
+	all := probeZFSLab(t)
+	s, err := all.Select([]string{"loop0", "loop1", "loop2"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	opts.Targets = map[string]string{"loop0": "/dev/vdb", "loop1": "/dev/vdc", "loop2": "/dev/vdd"}
+	opts.Mount = "/m"
+	opts.Records = map[string][]byte{}
+	for _, d := range []string{"loop0", "loop1", "loop2"} {
+		opts.Records["sfdisk/"+d+".dump"] = []byte("label: gpt\n")
+	}
+	rp, err := PlanRestore(s, PlanSet(s), opts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return rp, cmdLines(rp.Steps)
+}
+
+func TestRestoreCreatesThePoolWithItsVdevsAndDatasets(t *testing.T) {
+	rp, lines := restoreZFSLab(t, RestoreOptions{Keys: map[string][]byte{"*": []byte("pw")}})
+	order := []string{
+		"zpool create -f -R /m -o autotrim=on -o comment=lab -O compression=lz4 -O mountpoint=/mnt/z labzfs mirror /dev/vdb1 /dev/vdc1 log /dev/vdd1",
+		"zfs unmount labzfs",
+		"zfs create -u -o compression=zstd labzfs/home",
+		"zfs create -u -o recordsize=16384 labzfs/home/alice",
+		"zfs create -u -o mountpoint=legacy labzfs/legacy",
+		"zfs create -u -o canmount=off labzfs/off",
+		"zfs create -u -o encryption=aes-256-gcm -o keyformat=passphrase -o keylocation=prompt labzfs/secret",
+		"zfs create -V 67108864 -o refreservation=70254592 labzfs/vol",
+		"zfs mount labzfs",
+		"files /m/mnt/z",
+		"mount -t zfs labzfs/legacy /m/mnt/legacy",
+		"files /m/mnt/legacy",
+		"zfs mount labzfs/home",
+		"zfs mount labzfs/home/alice",
+	}
+	last := -1
+	for _, want := range order {
+		i := slices.Index(lines, want)
+		if i < 0 {
+			t.Fatalf("no step %q in\n%s", want, strings.Join(lines, "\n"))
+		}
+		if i <= last {
+			t.Fatalf("%q comes too early in\n%s", want, strings.Join(lines, "\n"))
+		}
+		last = i
+	}
+	for _, s := range rp.Steps {
+		if l := strings.Join(s.Cmd, " "); strings.HasPrefix(l, "zfs create") && strings.HasSuffix(l, "labzfs/secret") && string(s.Stdin) != "pw" {
+			t.Errorf("the encrypted dataset is created without its key")
+		}
+	}
+	clean := cmdLines(rp.Cleanup)
+	unmount := slices.IndexFunc(clean, func(l string) bool { return strings.HasPrefix(l, "umount --recursive /m/mnt/z") })
+	export := slices.Index(clean, "zpool export labzfs")
+	if unmount < 0 || export < unmount {
+		t.Fatalf("cleanup:\n%s", strings.Join(clean, "\n"))
+	}
+}
+
+func TestRestoreNeedsTheKeyOfAnEncryptedDataset(t *testing.T) {
+	all := probeZFSLab(t)
+	s, _ := all.Select([]string{"loop0", "loop1", "loop2"})
+	_, err := PlanRestore(s, PlanSet(s), RestoreOptions{
+		Targets: map[string]string{"loop0": "/dev/vdb", "loop1": "/dev/vdc", "loop2": "/dev/vdd"}, Mount: "/m",
+		Records: map[string][]byte{"sfdisk/loop0.dump": nil, "sfdisk/loop1.dump": nil, "sfdisk/loop2.dump": nil},
+	})
+	if err == nil || !strings.Contains(err.Error(), "labzfs/secret") {
+		t.Fatalf("err = %v", err)
+	}
+}
+
+func TestRestoreRefusesAnImportedPoolOfTheSameName(t *testing.T) {
+	all := probeZFSLab(t)
+	s, _ := all.Select([]string{"loop0", "loop1", "loop2"})
+	_, err := PlanRestore(s, PlanSet(s), RestoreOptions{
+		Targets: map[string]string{"loop0": "/dev/vdb", "loop1": "/dev/vdc", "loop2": "/dev/vdd"}, Mount: "/m",
+		Taken: Taken{Pools: []string{"labzfs"}},
+	})
+	if err == nil || !strings.Contains(err.Error(), "labzfs") {
+		t.Fatalf("err = %v", err)
 	}
 }

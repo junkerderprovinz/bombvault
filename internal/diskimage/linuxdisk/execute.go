@@ -95,6 +95,7 @@ var fixupFiles = []string{
 	"boot/grub/grub.cfg", "boot/grub2/grub.cfg", "etc/mdadm/mdadm.conf",
 	"boot/loader/entries/*.conf", "boot/efi/loader/entries/*.conf", "efi/loader/entries/*.conf",
 	"boot/refind_linux.conf", "etc/initramfs-tools/conf.d/resume",
+	"boot/efi/EFI/*/grub.cfg", "efi/EFI/*/grub.cfg",
 }
 
 // ApplyFixup replaces every old UUID of changed with its new one in the

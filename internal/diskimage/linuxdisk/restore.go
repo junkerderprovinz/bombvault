@@ -52,6 +52,7 @@ type Taken struct {
 	UUIDs  []string
 	Groups []string
 	PVs    []string
+	Pools  []string
 }
 
 // RestoreOptions are the choices of one restore.
@@ -62,8 +63,8 @@ type RestoreOptions struct {
 	// the original size.
 	Sizes   map[string]int64
 	Records map[string][]byte
-	// Keys holds the passphrase of each LUKS container by UUID, "*" for
-	// any container without its own.
+	// Keys holds the passphrase of each LUKS container by UUID and of each
+	// encrypted ZFS dataset by name, "*" for any without its own.
 	Keys map[string][]byte
 	// Mount is the folder the restored system is assembled under.
 	Mount string
@@ -157,6 +158,11 @@ func (r *restorer) check() error {
 			if slices.Contains(r.o.Taken.PVs, pv.UUID) {
 				return fmt.Errorf("a physical volume of %s is attached already; detach that disk before restoring", g.Name)
 			}
+		}
+	}
+	for _, p := range r.s.Pools {
+		if slices.Contains(r.o.Taken.Pools, p.Name) {
+			return fmt.Errorf("a ZFS pool named %s is imported already; export it before restoring", p.Name)
 		}
 	}
 	return nil
@@ -254,8 +260,20 @@ func (r *restorer) blockGroups() error {
 // layer that file mode did not keep as blocks.
 func (r *restorer) rebuild() error {
 	pvDone := map[string]int{}
+	poolDone := map[string]int{}
 	for _, d := range r.s.Devices {
 		switch d.FSType {
+		case "zfs_member":
+			p, ok := r.s.PoolOf(d.Name)
+			if !ok {
+				continue
+			}
+			poolDone[p.Name]++
+			if poolDone[p.Name] == len(p.Members()) {
+				if err := r.pool(p); err != nil {
+					return err
+				}
+			}
 		case "LVM2_member":
 			g, ok := r.s.GroupOf(d.Name)
 			if !ok {
@@ -305,7 +323,10 @@ func (r *restorer) physicalVolume(g VolumeGroup, d Device) error {
 // restores as files; any other container came back whole with the blocks.
 func (r *restorer) needsOpen(d Device) bool {
 	for _, c := range r.s.Children(d.Name) {
-		if c.Kind == KindCrypt && slices.ContainsFunc(r.p.Files, func(f FileSet) bool { return f.Device == c.Name }) {
+		if c.Kind != KindCrypt {
+			continue
+		}
+		if _, inPool := r.s.PoolOf(c.Name); inPool || slices.ContainsFunc(r.p.Files, func(f FileSet) bool { return f.Device == c.Name }) {
 			return true
 		}
 	}
@@ -386,6 +407,8 @@ func (r *restorer) fileSystem(f FileSet) error {
 	}
 	var cmd []string
 	switch f.FSType {
+	case "zfs":
+		return nil
 	case "ext2", "ext3", "ext4":
 		cmd = []string{"mkfs." + f.FSType, "-F", "-q", "-U", uuid}
 		if f.Label != "" {
@@ -432,6 +455,133 @@ func (r *restorer) fileSystem(f FileSet) error {
 	return nil
 }
 
+// pool creates p again under its old name with its vdevs, its pool
+// properties and its datasets, each with the properties set on it. The
+// pool is imported under the restore folder and nothing is mounted until
+// mountAndRestore mounts the datasets in their order.
+func (r *restorer) pool(p Pool) error {
+	if len(p.Datasets) == 0 || p.Datasets[0].Name != p.Name {
+		return fmt.Errorf("the image holds no root dataset of the pool %s", p.Name)
+	}
+	cmd := []string{"zpool", "create", "-f", "-R", r.o.Mount}
+	features := false
+	for _, v := range p.Props {
+		features = features || v == "disabled"
+	}
+	if features {
+		cmd = append(cmd, "-d")
+	}
+	for _, k := range sortedKeys(p.Props) {
+		v := p.Props[k]
+		switch {
+		case strings.HasPrefix(k, "feature@"):
+			if features && v != "disabled" {
+				cmd = append(cmd, "-o", k+"=enabled")
+			}
+		case k == "bootfs", k == "version":
+		default:
+			cmd = append(cmd, "-o", k+"="+v)
+		}
+	}
+	root := p.Datasets[0]
+	opts, key, err := r.datasetOptions(root)
+	if err != nil {
+		return err
+	}
+	for i := 0; i < len(opts); i += 2 {
+		cmd = append(cmd, "-O", opts[i+1])
+	}
+	cmd = append(cmd, p.Name)
+	class := ""
+	for _, v := range p.Vdevs {
+		if v.Class != class {
+			class = v.Class
+			cmd = append(cmd, class)
+		}
+		if v.Type != "" {
+			cmd = append(cmd, v.Type)
+		}
+		for _, dev := range v.Devices {
+			cmd = append(cmd, r.path(dev))
+		}
+	}
+	r.run(StepRun, "Create the ZFS pool "+p.Name, cmd).Stdin = key
+	r.cleanup = append([]Step{{Kind: StepRun, Do: "Export " + p.Name, Cmd: []string{"zpool", "export", p.Name}}}, r.cleanup...)
+	r.run(StepRun, "Unmount "+p.Name+" until its turn", []string{"zfs", "unmount", p.Name}).Optional = true
+	r.keyLocation(root)
+	for _, ds := range p.Datasets[1:] {
+		opts, key, err := r.datasetOptions(ds)
+		if err != nil {
+			return err
+		}
+		cmd := []string{"zfs", "create"}
+		if ds.Type == "volume" {
+			cmd = append(cmd, "-V", strconv.FormatInt(ds.VolSize, 10))
+		} else {
+			cmd = append(cmd, "-u")
+		}
+		r.run(StepRun, "Create the dataset "+ds.Name, append(append(cmd, opts...), ds.Name)).Stdin = key
+		r.keyLocation(ds)
+	}
+	if bootfs := p.Props["bootfs"]; bootfs != "" {
+		r.run(StepRun, "Set the boot file system of "+p.Name, []string{"zpool", "set", "bootfs=" + bootfs, p.Name})
+	}
+	return nil
+}
+
+// datasetOptions are the -o options that create ds with its properties,
+// and the key an encryption root is created with.
+func (r *restorer) datasetOptions(ds Dataset) ([]string, []byte, error) {
+	var opts []string
+	for _, k := range sortedKeys(ds.Props) {
+		switch k {
+		case "volsize", "keylocation", "encryption", "keyformat":
+			continue
+		}
+		opts = append(opts, "-o", k+"="+ds.Props[k])
+	}
+	if ds.Encryption == "" {
+		return opts, nil, nil
+	}
+	key, ok := r.o.Keys[ds.Name]
+	if !ok {
+		key, ok = r.o.Keys["*"]
+	}
+	if !ok {
+		return nil, nil, fmt.Errorf("the passphrase of the encrypted dataset %s is missing", ds.Name)
+	}
+	opts = append(opts, "-o", "encryption="+ds.Encryption, "-o", "keyformat="+cmp(ds.KeyFormat, "passphrase"), "-o", "keylocation=prompt")
+	return opts, key, nil
+}
+
+// keyLocation points an encryption root back at the key file it loaded
+// its key from. The restore itself gave the key on stdin.
+func (r *restorer) keyLocation(ds Dataset) {
+	if loc := ds.Props["keylocation"]; ds.Encryption != "" && loc != "" && loc != "prompt" {
+		r.run(StepRun, "Point "+ds.Name+" at its key", []string{"zfs", "set", "keylocation=" + loc, ds.Name}).Optional = true
+	}
+}
+
+func (r *restorer) dataset(name string) Dataset {
+	for _, p := range r.s.Pools {
+		for _, ds := range p.Datasets {
+			if ds.Name == name {
+				return ds
+			}
+		}
+	}
+	return Dataset{}
+}
+
+func sortedKeys(m map[string]string) []string {
+	keys := make([]string, 0, len(m))
+	for k := range m {
+		keys = append(keys, k)
+	}
+	slices.Sort(keys)
+	return keys
+}
+
 // mountAndRestore mounts each file set where it was, parents before
 // children, and restores its files right after, so a child file system
 // lands on its own mount point and not in its parent.
@@ -453,10 +603,17 @@ func (r *restorer) mountAndRestore() {
 		}
 		r.run(StepRun, "Make the mount point "+at, []string{"mkdir", "-p", at})
 		cmd := []string{"mount"}
-		if f.FSType == "btrfs" && f.Root != "" && f.Root != "/" {
-			cmd = append(cmd, "-o", "subvol="+f.Root)
+		switch {
+		case f.FSType == "zfs" && r.dataset(f.Device).Mountpoint == "legacy":
+			cmd = append(cmd, "-t", "zfs", f.Device, at)
+		case f.FSType == "zfs":
+			cmd = []string{"zfs", "mount", f.Device}
+		case f.FSType == "btrfs" && f.Root != "" && f.Root != "/":
+			cmd = append(cmd, "-o", "subvol="+f.Root, r.path(f.Device), at)
+		default:
+			cmd = append(cmd, r.path(f.Device), at)
 		}
-		r.run(StepRun, "Mount "+at, append(cmd, r.path(f.Device), at))
+		r.run(StepRun, "Mount "+at, cmd)
 		st := r.run(StepFiles, "Restore the files of "+f.Target, nil)
 		st.Set, st.Target = i, at
 	}
@@ -480,7 +637,8 @@ func (r *restorer) systemRoot() string {
 }
 
 // fixups rewrites the old UUIDs in the restored system when one could not
-// be kept, and rebuilds the initramfs and the boot loader's menu from it.
+// be kept, rebuilds the initramfs and the boot loader's menu from it and
+// writes the BIOS boot code again, which has the old UUID built in.
 func (r *restorer) fixups() error {
 	if len(r.changed) == 0 {
 		return nil
@@ -490,7 +648,6 @@ func (r *restorer) fixups() error {
 		return nil
 	}
 	root := path.Join(r.o.Mount, sys)
-	r.steps = append(r.steps, Step{Kind: StepFixup, Do: "Point the system at its new UUIDs", Root: root})
 	for _, m := range []struct{ src, dst, typ string }{
 		{"/dev", "dev", ""}, {"/proc", "proc", "proc"}, {"/sys", "sys", "sysfs"}, {"/run", "run", ""},
 	} {
@@ -503,12 +660,17 @@ func (r *restorer) fixups() error {
 	}
 	for _, name := range r.p.Raw {
 		d, _ := r.s.Device(name)
-		for _, m := range d.Mounts {
-			at := path.Join(r.o.Mount, m.Target)
-			r.run(StepRun, "Make the mount point "+at, []string{"mkdir", "-p", at})
-			r.run(StepRun, "Mount the boot partition", []string{"mount", r.path(name), at})
+		if r.s.Role(d) != "esp" {
+			continue
 		}
+		at := r.bootMount(d, root)
+		if at == "" {
+			continue
+		}
+		r.run(StepRun, "Make the mount point "+at, []string{"mkdir", "-p", at})
+		r.run(StepRun, "Mount the boot partition", []string{"mount", r.path(name), at})
 	}
+	r.steps = append(r.steps, Step{Kind: StepFixup, Do: "Point the system at its new UUIDs", Root: root})
 	switch r.s.System["linux.initramfs"] {
 	case "initramfs-tools":
 		r.run(StepRun, "Rebuild the initramfs", []string{"chroot", root, "update-initramfs", "-u", "-k", "all"})
@@ -517,13 +679,59 @@ func (r *restorer) fixups() error {
 	case "mkinitcpio":
 		r.run(StepRun, "Rebuild the initramfs", []string{"chroot", root, "mkinitcpio", "-P"})
 	}
+	grub := ""
 	switch r.s.System["linux.bootloader"] {
 	case "grub":
+		grub = "grub"
 		r.run(StepRun, "Rebuild the boot menu", []string{"chroot", root, "grub-mkconfig", "-o", "/boot/grub/grub.cfg"})
 	case "grub2":
+		grub = "grub2"
 		r.run(StepRun, "Rebuild the boot menu", []string{"chroot", root, "grub2-mkconfig", "-o", "/boot/grub2/grub.cfg"})
 	}
+	if grub == "" {
+		return nil
+	}
+	for _, disk := range r.s.Disks() {
+		if !slices.ContainsFunc(r.s.Children(disk.Name), func(p Device) bool { return r.s.Role(p) == "biosboot" }) {
+			continue
+		}
+		target := r.o.Targets[disk.Name]
+		r.run(StepRun, "Write the BIOS boot code to "+target, []string{"chroot", root, grub + "-install", "--target=i386-pc", target})
+	}
 	return nil
+}
+
+// bootMount is where the boot partition d belongs in the restored system
+// under root: where it was mounted, or else where the system's fstab puts it.
+func (r *restorer) bootMount(d Device, root string) string {
+	if len(d.Mounts) > 0 {
+		return path.Join(r.o.Mount, d.Mounts[0].Target)
+	}
+	for _, e := range r.s.Fstab {
+		if names(d, e.Spec) {
+			return path.Join(root, e.Target)
+		}
+	}
+	return ""
+}
+
+// names tells whether an fstab or crypttab spec points at d.
+func names(d Device, spec string) bool {
+	key, val, ok := strings.Cut(spec, "=")
+	if !ok {
+		return spec == d.Path
+	}
+	switch strings.ToUpper(key) {
+	case "UUID":
+		return d.UUID != "" && strings.EqualFold(val, d.UUID)
+	case "PARTUUID":
+		return d.PartUUID != "" && strings.EqualFold(val, d.PartUUID)
+	case "LABEL":
+		return d.Label != "" && val == d.Label
+	case "PARTLABEL":
+		return d.PartLabel != "" && val == d.PartLabel
+	}
+	return false
 }
 
 func (r *restorer) closeAll() {
