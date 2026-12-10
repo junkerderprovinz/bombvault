@@ -224,6 +224,9 @@ func open(paths config.NativePaths, t Tools) (*Instance, error) {
 	work, endWork := context.WithCancel(context.Background())
 	gate := conditions.NewGate(conditionPoll, conditions.Power{Dir: conditions.SysPowerSupply}.Reason)
 	boot.HoldOnConditions(svc, st, gate)
+	// A check or prune the schedule starts would refuse to run beside the
+	// lock a killed earlier run left.
+	core.UnlockDeadRuns(work)
 	scheduler := boot.FolderScheduler(work, svc, st, gate)
 	scheduler.Start()
 	go catchUp(work, st, scheduler)

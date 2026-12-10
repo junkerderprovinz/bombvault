@@ -6,6 +6,7 @@ package boot
 
 import (
 	"cmp"
+	"context"
 	"fmt"
 	"log"
 	"os"
@@ -185,6 +186,45 @@ func Native(cfg config.Config, resticBin string) (*Core, error) {
 		return nil, err
 	}
 	return Start(cfg, st, Host{Docker: dockercli.Absent{}, Virsh: virshcli.Absent{}, Platform: platform.Desktop{}, Restic: resticBin}), nil
+}
+
+// remoteUnlockLimit bounds the restic unlock of a remote repository at the
+// start, which may be out of reach then.
+const remoteUnlockLimit = time.Minute
+
+// UnlockDeadRuns removes the locks the restic runs of a killed earlier process
+// left in the repositories this one writes to (see restic.UnlockDeadRuns).
+// The local ones are done when it returns. The remote ones go on under ctx
+// while the instance starts, since restic unlock without --remove-all never
+// removes the lock of a restic that runs.
+func (c *Core) UnlockDeadRuns(ctx context.Context) {
+	repos, err := c.Service.OwnRepos()
+	if err != nil {
+		log.Printf("main: listing the repositories to unlock after a killed run: %v", err)
+	}
+	unlock := func(ctx context.Context, r api.RepoMode) {
+		if err := c.Engine.UnlockDeadRuns(ctx, r.Repo, r.Mode); err != nil {
+			log.Printf("main: restic unlock after a killed run: %v", err)
+		}
+	}
+	var remote []api.RepoMode
+	for _, r := range repos {
+		if restic.IsRemoteRepo(r.Repo) {
+			remote = append(remote, r)
+			continue
+		}
+		unlock(ctx, r)
+	}
+	if len(remote) == 0 {
+		return
+	}
+	go func() {
+		for _, r := range remote {
+			rctx, cancel := context.WithTimeout(ctx, remoteUnlockLimit)
+			unlock(rctx, r)
+			cancel()
+		}
+	}()
 }
 
 // Close closes the database.

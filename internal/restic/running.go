@@ -4,10 +4,15 @@ import (
 	"bytes"
 	"context"
 	"log"
+	"os"
 	"os/exec"
+	"path/filepath"
 	"slices"
+	"strings"
 	"sync"
 	"time"
+
+	"github.com/junkerderprovinz/bombvault/internal/hostfs"
 )
 
 // Processes keeps count of the restic processes a Restic runs, so the server
@@ -107,7 +112,7 @@ func (r Restic) command(ctx context.Context, m Mode, args ...string) (context.Co
 // own, so a run that End stopped gets it too.
 func (r Restic) unlockAfterKill(ctx context.Context, killed *exec.Cmd, args []string, m Mode) {
 	i := slices.Index(args, "-r")
-	if i < 0 || i+1 >= len(args) || m.NoLock || m.Sharing != SharingNone || slices.Contains(args, "--no-lock") {
+	if i < 0 || i+1 >= len(args) || !unlocksDeadRuns(m) || slices.Contains(args, "--no-lock") {
 		return
 	}
 	if sub := subcommand(args); sub == "unlock" || sub == "init" {
@@ -124,6 +129,36 @@ func (r Restic) unlockAfterKill(ctx context.Context, killed *exec.Cmd, args []st
 	if err := runTied(cmd); err != nil {
 		log.Printf("restic unlock after a cancelled %s: %v", subcommand(args), stderrError(unlockArgs, stderr.String()))
 	}
+}
+
+// unlocksDeadRuns reports whether restic unlock may run in a repository opened
+// with m: one this instance reads without a lock is not its to clear, and in a
+// shared one the owner's rules decide (see clearLocks).
+func unlocksDeadRuns(m Mode) bool {
+	return !m.NoLock && m.Sharing == SharingNone
+}
+
+// UnlockDeadRuns removes the locks restic runs of this host left in repo when
+// the BombVault that started them was killed, and keeps the lock of any
+// restic that still runs. Only Windows leaves such a lock: its job ends restic
+// by TerminateProcess, while on Linux dieWithParent sends restic SIGTERM and
+// it removes the lock itself. A local repository without lock files costs no
+// restic run.
+func (r Restic) UnlockDeadRuns(ctx context.Context, repo string, m Mode) error {
+	if !killLeavesLock || !unlocksDeadRuns(m) || !IsRemoteRepo(repo) && !holdsLocks(repo) {
+		return nil
+	}
+	_, err := r.run(ctx, UnlockArgs(repo, false, m), m)
+	return err
+}
+
+// holdsLocks reports whether the local repository repo has a lock file.
+func holdsLocks(repo string) bool {
+	entries, err := os.ReadDir(filepath.Join(hostfs.Native(strings.TrimPrefix(repo, "local:")), "locks"))
+	if err != nil {
+		return false
+	}
+	return slices.ContainsFunc(entries, func(e os.DirEntry) bool { return lockIDRe.MatchString(e.Name()) })
 }
 
 // startTied starts cmd and ties restic to this process, so a BombVault that
