@@ -51,11 +51,17 @@ var ErrLinkEscape = errors.New("paths: a link leads out of the root")
 // ResolveForWrite is Resolve for a folder that is about to be written to. A
 // container that writes into its own share can plant a link there, so the
 // part of the path that exists has to stay inside root once its links are
-// followed.
+// followed. Under the root of a whole computer it stops at a link another
+// user could have made.
 func ResolveForWrite(root, sub string) (string, error) {
 	p, err := Resolve(root, sub)
 	if err != nil {
 		return "", err
+	}
+	if path.Clean(root) == "/" {
+		if err := refuseLinksOnTheWay(p); err != nil {
+			return "", err
+		}
 	}
 	realRoot, err := filepath.EvalSymlinks(hostfs.Native(root))
 	if errors.Is(err, fs.ErrNotExist) {
@@ -87,6 +93,27 @@ func ResolveForWrite(root, sub string) (string, error) {
 		}
 		return p, nil
 	}
+}
+
+// refuseLinksOnTheWay walks the part of p that exists from the top and stops
+// at a link someone else could have planted. Under the root of a whole
+// computer every link stays inside the root, so where it leads proves nothing.
+func refuseLinksOnTheWay(p string) error {
+	at := ""
+	for _, name := range strings.Split(strings.TrimPrefix(p, "/"), "/") {
+		at += "/" + name
+		fi, err := os.Lstat(hostfs.Native(at))
+		if errors.Is(err, fs.ErrNotExist) {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+		if linkToRefuse(fi) {
+			return ErrLinkEscape
+		}
+	}
+	return nil
 }
 
 // CheckStoredPath is ResolveForWrite for an absolute path stored earlier, which
