@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"math/rand/v2"
 	"path"
+	"slices"
 )
 
 // CheckResult is what a check found for one disk of an image.
@@ -15,11 +16,18 @@ type CheckResult struct {
 	Segments int64
 	// Checked is how many segments were read back and matched their hash.
 	Checked int
+	// Boot is set when the disk holds Windows and its ESP has the files
+	// Windows starts from.
+	Boot bool
 }
 
+// windowsBootFiles are what the ESP of a disk with Windows needs to start it.
+var windowsBootFiles = []string{"EFI/Microsoft/Boot/bootmgfw.efi", "EFI/Microsoft/Boot/BCD"}
+
 // Check reads every disk of a snapshot back the way a restore would start:
-// the manifest, the layout and the used ranges, and then up to sample
-// segments that hold data, each compared with its hash.
+// the manifest, the layout and the used ranges, then up to sample segments
+// that hold data, each compared with its hash. A disk with an ESP and an
+// NTFS volume must have the Windows boot files on its ESP.
 func Check(ctx context.Context, repo Repo, snapshotID string, sample int) ([]CheckResult, error) {
 	disks, err := SnapshotDisks(ctx, repo, snapshotID)
 	if err != nil {
@@ -53,6 +61,9 @@ func Check(ctx context.Context, repo Repo, snapshotID string, sample int) ([]Che
 			}
 			res.Checked++
 		}
+		if res.Boot, err = checkWindowsBoot(ctx, repo, snapshotID, d); err != nil {
+			return nil, fmt.Errorf("disk %s: %w", m.Key, err)
+		}
 		out = append(out, res)
 	}
 	return out, nil
@@ -71,4 +82,39 @@ func sampleSegments(hashes []hash, m Manifest, n int) []int64 {
 	}
 	rand.Shuffle(len(used), func(i, j int) { used[i], used[j] = used[j], used[i] }) //nolint:gosec // G404: which segments a check samples needs no secrecy
 	return used[:min(n, len(used))]
+}
+
+// checkWindowsBoot looks for the Windows boot files on the ESP of a disk
+// that also holds an NTFS volume, and reports whether it looked.
+func checkWindowsBoot(ctx context.Context, repo Repo, snapshotID string, d SnapshotDisk) (bool, error) {
+	i := slices.IndexFunc(d.Layout.Partitions, func(p Partition) bool { return p.Role == RoleESP })
+	if i < 0 {
+		return false, nil
+	}
+	rd, err := OpenReader(ctx, repo, snapshotID, d.Manifest.Key, 4)
+	if err != nil {
+		return false, err
+	}
+	windows := slices.ContainsFunc(d.Layout.Partitions, func(p Partition) bool {
+		_, err := OpenVolume(rd, p.Start, p.Size)
+		return p.Role != RoleESP && err == nil
+	})
+	if !windows {
+		return false, nil
+	}
+	esp := d.Layout.Partitions[i]
+	v, err := openFAT(rd, esp.Start, esp.Size)
+	if err != nil {
+		return false, fmt.Errorf("the EFI system partition: %w", err)
+	}
+	for _, f := range windowsBootFiles {
+		ok, err := v.exists(f)
+		if err != nil {
+			return false, fmt.Errorf("the EFI system partition: %w", err)
+		}
+		if !ok {
+			return false, fmt.Errorf("the EFI system partition has no %s, so Windows would not start from this disk", f)
+		}
+	}
+	return true, nil
 }
