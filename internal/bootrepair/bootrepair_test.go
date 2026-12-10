@@ -228,6 +228,25 @@ func TestLinuxWithSystemdBootRunsBootctlAndDracut(t *testing.T) {
 	}
 }
 
+func TestLinuxLooksForTheRootOnPartitionsOfUnknownFileSystem(t *testing.T) {
+	mnt := t.TempDir()
+	linuxRoot(t, mnt, map[string]string{
+		"etc/fstab":             "UUID=1234 / ext4 defaults 0 1\n",
+		"usr/sbin/grub-install": "",
+	})
+	disk := bootrepair.Disk{Path: "/dev/vda", Partitions: []diskimage.Partition{
+		{Index: 1, Role: diskimage.RoleBIOSBoot},
+		{Index: 2, Role: diskimage.RoleData},
+	}}
+	r := &fakeRunner{}
+	if _, err := bootrepair.Linux(context.Background(), r, disk, mnt); err != nil {
+		t.Fatal(err)
+	}
+	if r.ranLike("mount /dev/vda1") || !r.ranLike("mount /dev/vda2 "+mnt) || !r.ranLike("chroot "+mnt+" grub-install --target=i386-pc /dev/vda") {
+		t.Errorf("ran:\n%s", strings.Join(r.ran, "\n"))
+	}
+}
+
 func TestLinuxWithoutARootSaysSo(t *testing.T) {
 	r := &fakeRunner{}
 	if _, err := bootrepair.Linux(context.Background(), r, linuxDisk(), t.TempDir()); !errors.Is(err, bootrepair.ErrNoRoot) {

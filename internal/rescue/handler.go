@@ -140,17 +140,6 @@ func (s *Service) Handler(next http.Handler, lan *LAN, address string, power Pow
 	return mux
 }
 
-func (s *Service) running() bool {
-	s.mu.Lock()
-	j := s.job
-	s.mu.Unlock()
-	if j == nil {
-		return false
-	}
-	phase := j.snapshot().Phase
-	return phase == "write" || phase == "boot"
-}
-
 // planReason is the code a refused plan or start answers with.
 func planReason(err error) string {
 	for _, c := range []struct {

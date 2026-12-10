@@ -65,6 +65,8 @@ type Image struct {
 	At       time.Time
 	// Added is what the image added to the repository.
 	Added int64
+	// Keys name the folder of each disk in the snapshot, Disks their layout.
+	Keys  []string
 	Disks []diskimage.Layout
 	// Stored is the bytes of data each disk holds, 0 where unknown.
 	Stored []int64
@@ -74,9 +76,12 @@ type Image struct {
 // core answers it.
 type Catalog interface {
 	Images(ctx context.Context, repo Repo) ([]Image, error)
-	// Restore writes disk of img onto t. With quick it reads t first and
-	// writes only the segments that differ.
-	Restore(ctx context.Context, img Image, disk int, t diskimage.Target, quick bool, progress func(done, total int64)) error
+	// Plan works out how disk of img goes onto a disk like target, grown
+	// as diskimage.GrowNone or GrowSystem say.
+	Plan(ctx context.Context, img Image, disk int, target diskimage.Identity, grow string) (*diskimage.Plan, error)
+	// Restore writes the disk of plan onto t. With twoWay it reads t first
+	// and writes only the segments that differ. report gets the share done.
+	Restore(ctx context.Context, img Image, plan *diskimage.Plan, t diskimage.Target, twoWay bool, report func(done float64)) error
 }
 
 // Deposit is the key deposit of an install that a member of the group keeps.

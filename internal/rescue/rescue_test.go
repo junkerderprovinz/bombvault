@@ -335,9 +335,7 @@ func TestARestoreWritesTheDiskRepairsTheStartAndSaysWhatToKnow(t *testing.T) {
 		t.Errorf("the disk holds %q, synced %v, closed %v", tgt.data, tgt.synced, tgt.closed)
 	}
 	for _, want := range []string{
-		"sgdisk --move-second-header /dev/nvme0n1",
-		"sfdisk --move-data --no-reread -N 4 /dev/nvme0n1",
-		"sfdisk --no-reread -N 3 /dev/nvme0n1",
+		"partx --update /dev/nvme0n1",
 		"ntfsresize --force /dev/nvme0n1p3",
 		"efibootmgr --create --disk /dev/nvme0n1 --part 1",
 		"hivexregedit --merge --prefix HKEY_LOCAL_MACHINE\\SYSTEM",

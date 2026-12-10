@@ -104,14 +104,43 @@ func (c *fakeCatalog) Images(_ context.Context, repo rescue.Repo) ([]rescue.Imag
 	return out, nil
 }
 
-func (c *fakeCatalog) Restore(_ context.Context, _ rescue.Image, _ int, t diskimage.Target, quick bool, progress func(done, total int64)) error {
-	c.quick = quick
-	progress(0, int64(len(c.written)))
+// Plan leaves every partition where it is, or on a bigger disk with
+// GrowSystem moves the partitions behind the system one to the end and grows
+// it, as the image core does.
+func (c *fakeCatalog) Plan(_ context.Context, img rescue.Image, disk int, target diskimage.Identity, grow string) (*diskimage.Plan, error) {
+	l := img.Disks[disk]
+	if target.Size < l.Identity.Size {
+		return nil, diskimage.ErrTargetTooSmall
+	}
+	p := &diskimage.Plan{Snapshot: img.ID, Source: l.Identity, Target: target, Scheme: l.Scheme, Grow: grow,
+		SameDisk: target.Serial == l.Identity.Serial, Bigger: target.Size > l.Identity.Size}
+	end := (target.Size - 34*512) / (1 << 20) * (1 << 20)
+	sys := -1
+	for i, part := range l.Partitions {
+		p.Partitions = append(p.Partitions, diskimage.PlannedPartition{Partition: part, NewStart: part.Start, NewSize: part.Size})
+		if part.Role == diskimage.RoleSystem {
+			sys = i
+		}
+	}
+	if grow == diskimage.GrowSystem && sys >= 0 {
+		for i := len(p.Partitions) - 1; i > sys; i-- {
+			pp := &p.Partitions[i]
+			pp.NewStart = (end - pp.Size) / (1 << 20) * (1 << 20)
+			end = pp.NewStart
+		}
+		p.Partitions[sys].NewSize = end - p.Partitions[sys].Start
+	}
+	return p, nil
+}
+
+func (c *fakeCatalog) Restore(_ context.Context, _ rescue.Image, _ *diskimage.Plan, t diskimage.Target, twoWay bool, report func(done float64)) error {
+	c.quick = twoWay
+	report(0)
 	if _, err := t.WriteAt(c.written, 0); err != nil {
 		return err
 	}
-	progress(int64(len(c.written)), int64(len(c.written)))
-	return nil
+	report(1)
+	return t.Sync()
 }
 
 // fakeGroup is a group with deposits that a member hands out after asking.

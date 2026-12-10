@@ -18,8 +18,9 @@ import (
 // a boot loader installed in the chroot writes its entry to.
 var efivars = "/sys/firmware/efi/efivars"
 
-// rootFS are the file systems a Linux root is looked for on.
-var rootFS = []string{"ext4", "ext3", "ext2", "xfs", "btrfs"}
+// rootFS are the file systems a Linux root is looked for on. "" stands for
+// a partition the image names no file system for, which mount works out.
+var rootFS = []string{"ext4", "ext3", "ext2", "xfs", "btrfs", ""}
 
 // mounts keeps what a repair mounted, to let go of it in reverse.
 type mounts struct {
@@ -100,7 +101,7 @@ func Linux(ctx context.Context, r Runner, disk Disk, mnt string) (res Result, er
 // mountRoot mounts at mnt the first partition that holds an /etc/fstab.
 func mountRoot(ctx context.Context, m *mounts, disk Disk, mnt string) error {
 	for _, p := range disk.Partitions {
-		if !slices.Contains(rootFS, p.FS) || p.Role == diskimage.RoleESP {
+		if !slices.Contains(rootFS, p.FS) || p.Role != diskimage.RoleSystem && p.Role != diskimage.RoleData {
 			continue
 		}
 		if err := m.mount(ctx, mnt, PartitionDevice(disk.Path, p.Index)); err != nil {
