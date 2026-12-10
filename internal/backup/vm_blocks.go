@@ -5,10 +5,12 @@ import (
 	"encoding/xml"
 	"errors"
 	"fmt"
+	"io"
 	"log"
 	"os"
 	"path/filepath"
 	"slices"
+	"sort"
 	"strings"
 	"time"
 
@@ -812,7 +814,7 @@ func writeSegment(ctx context.Context, bd *blockDisk, path string, idx int64, mt
 				if _, err := bd.reader.ReadAt(chunk, pos); err != nil {
 					return fmt.Errorf("read disk %s at %d: %w", bd.meta.Dev, pos, err)
 				}
-				if err := writeSparse(f, chunk, pos-off); err != nil {
+				if err := WriteSparse(f, chunk, pos-off); err != nil {
 					return err
 				}
 				pos += int64(len(chunk))
@@ -834,18 +836,29 @@ func writeSegment(ctx context.Context, bd *blockDisk, path string, idx int64, mt
 
 const sparseBlock = 64 << 10
 
-// writeSparse writes p at off, skipping blocks of zeros so they stay holes.
-func writeSparse(f *os.File, p []byte, off int64) error {
+// WriteSparse writes p at off, skipping blocks of zeros so they stay holes.
+func WriteSparse(w io.WriterAt, p []byte, off int64) error { return writeBlocks(w, p, off, nil) }
+
+// writeBlocks writes p at off in blocks of sparseBlock and skips the blocks
+// of zeros that touch none of the sorted dense ranges.
+func writeBlocks(w io.WriterAt, p []byte, off int64, dense []Range) error {
 	for i := 0; i < len(p); i += sparseBlock {
 		b := p[i:min(i+sparseBlock, len(p))]
-		if allZero(b) {
+		at := off + int64(i)
+		if allZero(b) && !touches(dense, at, int64(len(b))) {
 			continue
 		}
-		if _, err := f.WriteAt(b, off+int64(i)); err != nil {
+		if _, err := w.WriteAt(b, at); err != nil {
 			return err
 		}
 	}
 	return nil
+}
+
+// touches reports whether any of the sorted ranges overlaps [off, off+n).
+func touches(ranges []Range, off, n int64) bool {
+	i := sort.Search(len(ranges), func(i int) bool { return ranges[i].Off+ranges[i].Len > off })
+	return i < len(ranges) && ranges[i].Off < off+n
 }
 
 func allZero(b []byte) bool {
