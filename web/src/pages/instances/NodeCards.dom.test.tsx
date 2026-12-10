@@ -325,6 +325,13 @@ describe("NodeCards", () => {
     expect(planned).toEqual([{ id: "s2", on: true }]);
   });
 
+  it("shows that a server which took a lost node's place waits to be planned", async () => {
+    await renderCards([{ ...online, id: "s3", name: "vps-new", kind: "server", paired: "phrase", planned: false, waiting: "plan" }]);
+    const c = card("s3");
+    expect(c.querySelector('[data-node-waiting="plan"]')?.textContent).toContain(en["nodes.wait.plan"]);
+    expect(c.querySelector("[data-plan-switch]")?.getAttribute("data-plan-switch")).toBe("off");
+  });
+
   it("keeps the switch off the card of a node paired by its compose file", async () => {
     await renderCards([{ ...online, kind: "server", paired: "compose", planned: true }]);
     expect(card("n1").querySelector("[data-plan-switch]")).toBeNull();

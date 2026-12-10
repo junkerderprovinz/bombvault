@@ -5624,6 +5624,8 @@ const ca: Partial<Translations> = {
   "nodes.waitTip.metered": "{name} és en una connexió d'ús mesurat, com el punt d'accés d'un mòbil. La seva còpia comença tan bon punt sigui en una altra xarxa.",
   "nodes.waitTip.paused": "Algú a {name} ha posat en pausa les seves còpies. Tornen a començar quan s'acaba la pausa.",
   "nodes.waitTip.unreachable": "Des de la xarxa on és, {name} no arriba a la destinació de les seves còpies. La seva còpia comença tan bon punt hi arribi, per exemple a casa.",
+  "nodes.wait.plan": "Esperant la planificació",
+  "nodes.waitTip.plan": "{name} ha substituït un node perdut i de moment segueix amb el seu propi pla. Activa la planificació a sota i les seves còpies aniran on anaven les del node perdut.",
   "nodes.restoreFrom": "Restaura l'estat del {time}",
   "nodes.step.phrase": "Frase",
   "nodes.step.plan": "Planificació",

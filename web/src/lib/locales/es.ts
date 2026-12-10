@@ -5611,6 +5611,8 @@ const es: Partial<Translations> = {
   "nodes.waitTip.metered": "{name} está en una conexión de uso medido, como el punto de acceso de un móvil. Su copia empieza en cuanto esté en otra red.",
   "nodes.waitTip.paused": "Alguien en {name} ha pausado sus copias. Vuelven a empezar cuando termine la pausa.",
   "nodes.waitTip.unreachable": "Desde la red en la que está, {name} no llega al destino de sus copias. Su copia empieza en cuanto pueda, por ejemplo en casa.",
+  "nodes.wait.plan": "Esperando la planificación",
+  "nodes.waitTip.plan": "{name} ha sustituido a un nodo perdido y de momento sigue con su propio plan. Activa la planificación abajo y sus copias irán adonde iban las del nodo perdido.",
   "nodes.restoreFrom": "Restaurar el estado del {time}",
   "nodes.step.phrase": "Frase",
   "nodes.step.plan": "Planificación",

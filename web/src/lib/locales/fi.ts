@@ -5613,6 +5613,8 @@ const fi: Partial<Translations> = {
   "nodes.waitTip.metered": "{name} on käytön mukaan laskutettavassa yhteydessä, kuten puhelimen hotspotissa. Sen varmuuskopio alkaa, kun se on toisessa verkossa.",
   "nodes.waitTip.paused": "Joku keskeytti varmuuskopiot laitteella {name}. Ne jatkuvat, kun tauko päättyy.",
   "nodes.waitTip.unreachable": "Siitä verkosta, jossa {name} nyt on, se ei tavoita paikkaa, johon sen varmuuskopiot menevät. Sen varmuuskopio alkaa, kun se onnistuu, esimerkiksi kotona.",
+  "nodes.wait.plan": "Odottaa suunnittelua",
+  "nodes.waitTip.plan": "{name} korvasi kadonneen solmun ja jatkaa toistaiseksi oman suunnitelmansa mukaan. Ota suunnittelu käyttöön alempana, niin sen varmuuskopiot menevät sinne, minne kadonneen solmun varmuuskopiot menivät.",
   "nodes.restoreFrom": "Palauta tila ajankohdalta {time}",
   "nodes.step.phrase": "Lause",
   "nodes.step.plan": "Suunnittelu",

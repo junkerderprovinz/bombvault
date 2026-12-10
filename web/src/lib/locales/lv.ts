@@ -5623,6 +5623,8 @@ const lv: Partial<Translations> = {
   "nodes.waitTip.metered": "{name} izmanto ierobežotu savienojumu, piemēram, tālruņa tīklāju. Rezerves kopēšana sāksies, tiklīdz tas būs citā tīklā.",
   "nodes.waitTip.paused": "Kāds datorā {name} apturēja rezerves kopēšanu. Tā atsāksies, kad pauze beigsies.",
   "nodes.waitTip.unreachable": "No tīkla, kurā tas pašlaik ir, {name} nesasniedz savu rezerves kopiju mērķi. Rezerves kopēšana sāksies, tiklīdz tas izdosies, piemēram, mājās.",
+  "nodes.wait.plan": "Gaida plānošanu",
+  "nodes.waitTip.plan": "{name} aizstāja pazaudētu mezglu un pagaidām turpina dublēt pēc sava plāna. Ieslēdziet plānošanu zemāk, un tā rezerves kopijas nonāks tur, kur nonāca pazaudētā mezgla kopijas.",
   "nodes.restoreFrom": "Atjaunot stāvokli uz {time}",
   "nodes.step.phrase": "Frāze",
   "nodes.step.plan": "Plānošana",

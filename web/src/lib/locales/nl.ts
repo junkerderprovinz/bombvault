@@ -5613,6 +5613,8 @@ const nl: Partial<Translations> = {
   "nodes.waitTip.metered": "{name} zit op een netwerk met datalimiet, zoals de hotspot van een telefoon. De back-up start zodra hij op een ander netwerk zit.",
   "nodes.waitTip.paused": "Iemand op {name} heeft de back-ups gepauzeerd. Ze starten weer als de pauze afloopt.",
   "nodes.waitTip.unreachable": "Vanaf het netwerk waar {name} nu op zit, kan hij de plek waar zijn back-ups heen gaan niet bereiken. De back-up start zodra dat lukt, bijvoorbeeld thuis.",
+  "nodes.wait.plan": "Wacht op plannen",
+  "nodes.waitTip.plan": "{name} heeft het overgenomen van een verloren node en gaat voorlopig door met zijn eigen plan. Zet hieronder het plannen aan, dan gaan zijn back-ups naar de plek waar die van de verloren node heen gingen.",
   "nodes.restoreFrom": "Stand van {time} herstellen",
   "nodes.step.phrase": "Frase",
   "nodes.step.plan": "Plannen",

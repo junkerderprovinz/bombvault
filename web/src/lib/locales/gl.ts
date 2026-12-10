@@ -5624,6 +5624,8 @@ const gl: Partial<Translations> = {
   "nodes.waitTip.metered": "{name} está nunha rede con consumo medido, como o punto de acceso dun teléfono. A súa copia comeza cando estea noutra rede.",
   "nodes.waitTip.paused": "Alguén en {name} puxo en pausa as súas copias. Volven comezar cando remate a pausa.",
   "nodes.waitTip.unreachable": "Desde a rede na que está, {name} non pode chegar ao lugar onde van as súas copias. A súa copia comeza en canto poida, por exemplo na casa.",
+  "nodes.wait.plan": "Agardando a planificación",
+  "nodes.waitTip.plan": "{name} substituíu un nodo perdido e polo de agora segue co seu propio plan. Activa a planificación aquí abaixo e as súas copias irán onde ían as do nodo perdido.",
   "nodes.restoreFrom": "Restaurar o estado do {time}",
   "nodes.step.phrase": "Frase",
   "nodes.step.plan": "Planificar",

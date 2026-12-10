@@ -5603,6 +5603,8 @@ const vi: Partial<Translations> = {
   "nodes.waitTip.metered": "{name} đang dùng mạng đo lưu lượng, chẳng hạn điểm phát sóng của điện thoại. Việc sao lưu sẽ bắt đầu khi nó chuyển sang mạng khác.",
   "nodes.waitTip.paused": "Có người trên {name} đã tạm dừng sao lưu. Việc sao lưu sẽ chạy lại khi hết tạm dừng.",
   "nodes.waitTip.unreachable": "Từ mạng hiện tại, {name} không tới được nơi chứa bản sao lưu của nó. Việc sao lưu sẽ bắt đầu khi tới được, chẳng hạn lúc ở nhà.",
+  "nodes.wait.plan": "Đang chờ lên kế hoạch",
+  "nodes.waitTip.plan": "{name} đã thay cho một node bị mất và tạm thời vẫn chạy theo kế hoạch riêng. Hãy bật việc lên kế hoạch bên dưới, khi đó bản sao lưu của nó sẽ được gửi tới nơi mà bản sao lưu của node bị mất từng được gửi tới.",
   "nodes.restoreFrom": "Khôi phục từ bản sao lưu lúc {time}",
   "nodes.step.phrase": "Cụm từ",
   "nodes.step.plan": "Kế hoạch",

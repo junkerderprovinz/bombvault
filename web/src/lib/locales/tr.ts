@@ -5612,6 +5612,8 @@ const tr: Partial<Translations> = {
   "nodes.waitTip.metered": "{name}, telefon hotspot'u gibi tarifeli bir bağlantıda. Yedeklemesi, başka bir ağa geçtiğinde başlar.",
   "nodes.waitTip.paused": "{name} başındaki biri yedeklemeleri duraklattı. Duraklatma bitince yeniden başlarlar.",
   "nodes.waitTip.unreachable": "{name}, bulunduğu ağdan yedeklerinin gittiği yere ulaşamıyor. Yedeklemesi, ulaşabildiği anda başlar, örneğin evde.",
+  "nodes.wait.plan": "Planlanmayı bekliyor",
+  "nodes.waitTip.plan": "{name}, kaybolan bir düğümün yerini aldı ve şimdilik kendi planıyla devam ediyor. Aşağıdan planlamayı açarsan yedekleri, kaybolan düğümün yedeklerinin gittiği yere gider.",
   "nodes.restoreFrom": "{time} itibarıyla geri yükle",
   "nodes.step.phrase": "İfade",
   "nodes.step.plan": "Planlama",

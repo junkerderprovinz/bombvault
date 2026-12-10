@@ -5603,6 +5603,8 @@ const ko: Partial<Translations> = {
   "nodes.waitTip.metered": "{name}이(가) 휴대폰 핫스팟 같은 데이터 통신 연결을 사용하고 있습니다. 다른 네트워크에 연결되면 백업이 시작됩니다.",
   "nodes.waitTip.paused": "{name}에서 누군가 백업을 일시 중지했습니다. 일시 중지가 끝나면 다시 시작됩니다.",
   "nodes.waitTip.unreachable": "{name}은(는) 지금 있는 네트워크에서 백업을 보낼 곳에 연결할 수 없습니다. 집에 돌아오는 등 연결할 수 있게 되면 백업이 시작됩니다.",
+  "nodes.wait.plan": "계획 대기 중",
+  "nodes.waitTip.plan": "{name}은(는) 잃어버린 노드를 대신하며, 지금은 자체 계획대로 계속하고 있습니다. 아래에서 계획을 켜면 백업이 잃어버린 노드의 백업이 가던 곳으로 갑니다.",
   "nodes.restoreFrom": "{time} 상태로 복원",
   "nodes.step.phrase": "문구",
   "nodes.step.plan": "계획",

@@ -5611,6 +5611,8 @@ const cs: Partial<Translations> = {
   "nodes.waitTip.metered": "{name} je na měřeném připojení, například na hotspotu telefonu. Záloha se spustí, jakmile bude v jiné síti.",
   "nodes.waitTip.paused": "Někdo na počítači {name} pozastavil zálohy. Spustí se znovu, až pozastavení skončí.",
   "nodes.waitTip.unreachable": "Ze sítě, ve které teď je, se {name} nedostane k cíli svých záloh. Záloha se spustí, jakmile to půjde, třeba doma.",
+  "nodes.wait.plan": "Čeká na plánování",
+  "nodes.waitTip.plan": "{name} nahradil ztracený uzel a zatím pokračuje podle vlastního plánu. Zapni níže plánování a jeho zálohy půjdou tam, kam šly zálohy ztraceného uzlu.",
   "nodes.restoreFrom": "Obnovit stav z {time}",
   "nodes.step.phrase": "Fráze",
   "nodes.step.plan": "Plánování",

@@ -5623,6 +5623,8 @@ const id: Partial<Translations> = {
   "nodes.waitTip.metered": "{name} berada di jaringan terukur, misalnya hotspot ponsel. Pencadangannya dimulai begitu terhubung ke jaringan lain.",
   "nodes.waitTip.paused": "Seseorang di {name} menjeda pencadangannya. Pencadangan berjalan lagi saat jeda berakhir.",
   "nodes.waitTip.unreachable": "Dari jaringan tempatnya berada, {name} tidak bisa menjangkau tujuan cadangannya. Pencadangannya dimulai begitu bisa, misalnya saat di rumah.",
+  "nodes.wait.plan": "Menunggu perencanaan",
+  "nodes.waitTip.plan": "{name} menggantikan node yang hilang dan untuk sementara berjalan dengan rencananya sendiri. Nyalakan perencanaan di bawah, maka cadangannya akan pergi ke tempat yang sama dengan cadangan node yang hilang.",
   "nodes.restoreFrom": "Pulihkan dari cadangan {time}",
   "nodes.step.phrase": "Frasa",
   "nodes.step.plan": "Rencana",

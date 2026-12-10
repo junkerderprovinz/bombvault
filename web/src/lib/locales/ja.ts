@@ -5603,6 +5603,8 @@ const ja: Partial<Translations> = {
   "nodes.waitTip.metered": "{name} はスマートフォンのテザリングなど、従量制課金接続を使っています。別のネットワークに移るとバックアップが始まります。",
   "nodes.waitTip.paused": "{name} で誰かがバックアップを一時停止しました。一時停止が終わると再開します。",
   "nodes.waitTip.unreachable": "{name} は今いるネットワークから、バックアップの送り先に接続できません。自宅に戻るなどして接続できるようになると、バックアップが始まります。",
+  "nodes.wait.plan": "計画待ち",
+  "nodes.waitTip.plan": "{name} は失われたノードの代わりになり、今は自分の計画で続けています。下で計画をオンにすると、バックアップは失われたノードのバックアップと同じ場所に送られます。",
   "nodes.restoreFrom": "{time} の状態に復元",
   "nodes.step.phrase": "フレーズ",
   "nodes.step.plan": "計画",

@@ -6806,7 +6806,7 @@ export interface NodeView {
   /** The system the node runs on as it names itself, such as "Debian 12"
    *  or "Windows 11". */
   os?: string;
-  /** Why a computer holds back a backup that is due, absent while nothing
+  /** Why the node holds back a backup that is due, absent while nothing
    *  stops it. */
   waiting?: NodeWaiting;
   /** False for an instance that joined with the phrase and still plans its
@@ -6819,10 +6819,11 @@ export interface NodeView {
 
 export type NodeKind = "server" | "computer";
 
-/** What keeps a computer from starting a backup: it runs on battery, it is on
- *  a metered network, the person at it paused backups, or the place its
- *  backups go cannot be reached from the network it is on. */
-export type NodeWaiting = "battery" | "metered" | "paused" | "unreachable";
+/** What keeps a node from starting a backup: a computer runs on battery, is
+ *  on a metered network, was paused by the person at it, or cannot reach the
+ *  place its backups go from the network it is on. An instance that took a
+ *  lost node's place waits until this server may plan it. */
+export type NodeWaiting = "battery" | "metered" | "paused" | "unreachable" | "plan";
 
 export type NodePlaceKind = "receiver" | "location" | "node";
 

@@ -5624,6 +5624,8 @@ const hr: Partial<Translations> = {
   "nodes.waitTip.metered": "{name} je na ograničenoj vezi, primjerice na hotspotu telefona. Sigurnosna kopija pokreće se čim bude na drugoj mreži.",
   "nodes.waitTip.paused": "Netko na računalu {name} pauzirao je sigurnosne kopije. Ponovno se pokreću kad pauza završi.",
   "nodes.waitTip.unreachable": "Iz mreže na kojoj se nalazi {name} ne može doći do odredišta svojih sigurnosnih kopija. Sigurnosna kopija pokreće se čim to bude moguće, primjerice kod kuće.",
+  "nodes.wait.plan": "Čeka planiranje",
+  "nodes.waitTip.plan": "{name} je zamijenio izgubljeni čvor i zasad nastavlja po vlastitom planu. Uključite planiranje ispod i njegove će sigurnosne kopije ići tamo kamo su išle kopije izgubljenog čvora.",
   "nodes.restoreFrom": "Vrati stanje od {time}",
   "nodes.step.phrase": "Fraza",
   "nodes.step.plan": "Planiranje",

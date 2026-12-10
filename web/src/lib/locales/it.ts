@@ -5612,6 +5612,8 @@ const it: Partial<Translations> = {
   "nodes.waitTip.metered": "{name} è su una connessione a consumo, come l'hotspot di un telefono. Il backup parte appena è su un'altra rete.",
   "nodes.waitTip.paused": "Qualcuno su {name} ha messo in pausa i suoi backup. Ripartono quando la pausa finisce.",
   "nodes.waitTip.unreachable": "Dalla rete in cui si trova, {name} non raggiunge la destinazione dei suoi backup. Il backup parte appena ci riesce, per esempio a casa.",
+  "nodes.wait.plan": "In attesa di pianificazione",
+  "nodes.waitTip.plan": "{name} ha preso il posto di un nodo perso e per ora continua con il proprio piano. Attiva la pianificazione qui sotto e i suoi backup andranno dove andavano quelli del nodo perso.",
   "nodes.restoreFrom": "Ripristina lo stato del {time}",
   "nodes.step.phrase": "Frase",
   "nodes.step.plan": "Pianificazione",

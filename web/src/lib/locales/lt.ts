@@ -5623,6 +5623,8 @@ const lt: Partial<Translations> = {
   "nodes.waitTip.metered": "{name} naudoja matuojamą ryšį, pavyzdžiui, telefono prieigos tašką. Atsarginė kopija prasidės, kai tik jis bus kitame tinkle.",
   "nodes.waitTip.paused": "Kažkas kompiuteryje {name} pristabdė atsargines kopijas. Jos vėl prasidės, kai pauzė baigsis.",
   "nodes.waitTip.unreachable": "Iš tinklo, kuriame dabar yra, {name} nepasiekia savo atsarginių kopijų paskirties vietos. Atsarginė kopija prasidės, kai tik pasieks, pavyzdžiui, namie.",
+  "nodes.wait.plan": "Laukia planavimo",
+  "nodes.waitTip.plan": "{name} pakeitė prarastą mazgą ir kol kas kopijuoja pagal savo planą. Įjunk planavimą žemiau, ir jo atsarginės kopijos keliaus ten, kur keliavo prarasto mazgo kopijos.",
   "nodes.restoreFrom": "Atkurti būseną iš {time}",
   "nodes.step.phrase": "Frazė",
   "nodes.step.plan": "Planavimas",

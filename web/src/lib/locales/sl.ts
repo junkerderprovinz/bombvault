@@ -5607,6 +5607,8 @@ const sl: Partial<Translations> = {
   "nodes.waitTip.metered": "{name} je na omejeni povezavi, na primer na dostopni točki telefona. Varnostna kopija se začne, ko je v drugem omrežju.",
   "nodes.waitTip.paused": "Nekdo na računalniku {name} je začasno ustavil varnostne kopije. Spet stečejo, ko se premor konča.",
   "nodes.waitTip.unreachable": "Iz omrežja, v katerem je, {name} ne doseže cilja svojih varnostnih kopij. Varnostna kopija se začne, ko bo to mogoče, na primer doma.",
+  "nodes.wait.plan": "Čaka na načrtovanje",
+  "nodes.waitTip.plan": "{name} je nadomestil izgubljeno vozlišče in zaenkrat nadaljuje po lastnem načrtu. Spodaj vklopi načrtovanje, pa bodo njegove varnostne kopije šle tja, kamor so šle kopije izgubljenega vozlišča.",
   "nodes.restoreFrom": "Obnovi stanje z dne {time}",
   "nodes.step.phrase": "Fraza",
   "nodes.step.plan": "Načrtovanje",

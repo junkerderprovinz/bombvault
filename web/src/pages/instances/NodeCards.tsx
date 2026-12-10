@@ -32,29 +32,36 @@ function hostOf(target: string): string {
 }
 
 /** ComputerFigures are what a computer's card adds: when it last backed up,
- *  and what holds back the backup that is due. Only an unreachable target
- *  needs someone to act, so only it is marked. */
+ *  and what holds back the backup that is due. */
 function ComputerFigures({ node }: { node: NodeView }) {
   const { t } = useT();
-  const waiting = node.waiting && WAITING[node.waiting];
   return (
     <>
       <Figure
         value={node.lastBackup ? relativeTime(t, node.lastBackup) : t("containers.never")}
         label={t("nodes.fig.lastBackup")}
       />
-      {waiting && (
-        <Figure
-          value={
-            <span data-node-waiting={node.waiting} className={`inline-flex items-center gap-1 ${node.waiting === "unreachable" ? "text-statusWarn" : ""}`}>
-              {t(waiting.label)}
-              <InfoBubble tip={t(waiting.tip).replace("{name}", () => node.name)} />
-            </span>
-          }
-          label={t("nodes.fig.waiting")}
-        />
-      )}
+      <WaitingFigure node={node} />
     </>
+  );
+}
+
+/** WaitingFigure says what a node waits for before it backs up. Only an
+ *  unreachable target needs someone to act, so only it is marked. */
+function WaitingFigure({ node }: { node: NodeView }) {
+  const { t } = useT();
+  const waiting = node.waiting && WAITING[node.waiting];
+  if (!waiting) return null;
+  return (
+    <Figure
+      value={
+        <span data-node-waiting={node.waiting} className={`inline-flex items-center gap-1 ${node.waiting === "unreachable" ? "text-statusWarn" : ""}`}>
+          {t(waiting.label)}
+          <InfoBubble tip={t(waiting.tip).replace("{name}", () => node.name)} />
+        </span>
+      }
+      label={t("nodes.fig.waiting")}
+    />
   );
 }
 
@@ -217,7 +224,10 @@ export function NodeCards({
                 )}
               </>
               ) : (
-                <Figure value={t("nodes.ownPlan")} label={t("nodes.fig.plan")} />
+                <>
+                  <Figure value={t("nodes.ownPlan")} label={t("nodes.fig.plan")} />
+                  <WaitingFigure node={node} />
+                </>
               )
             }
             actions={

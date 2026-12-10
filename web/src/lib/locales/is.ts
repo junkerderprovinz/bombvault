@@ -5623,6 +5623,8 @@ const is: Partial<Translations> = {
   "nodes.waitTip.metered": "{name} er á mældri tengingu, til dæmis heitum reit síma. Afritunin hefst þegar tækið er komið á annað net.",
   "nodes.waitTip.paused": "Einhver við {name} setti afritunina í hlé. Hún hefst aftur þegar hléinu lýkur.",
   "nodes.waitTip.unreachable": "Af netinu sem {name} er á næst ekki í staðinn sem afritin fara á. Afritunin hefst þegar það tekst, til dæmis heima.",
+  "nodes.wait.plan": "Bíður eftir skipulagningu",
+  "nodes.waitTip.plan": "{name} tók við af hnút sem tapaðist og heldur áfram eftir eigin áætlun í bili. Kveiktu á skipulagningu hér fyrir neðan, þá fara afritin þangað sem afrit týnda hnútsins fóru.",
   "nodes.restoreFrom": "Endurheimta stöðuna frá {time}",
   "nodes.step.phrase": "Setning",
   "nodes.step.plan": "Áætlun",

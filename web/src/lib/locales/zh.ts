@@ -5603,6 +5603,8 @@ const zh: Partial<Translations> = {
   "nodes.waitTip.metered": "{name} 连接的是按流量计费的网络，例如手机热点。换到其他网络后，备份就会开始。",
   "nodes.waitTip.paused": "有人在 {name} 上暂停了备份。暂停结束后，备份会重新开始。",
   "nodes.waitTip.unreachable": "从 {name} 当前所在的网络，无法连接到它的备份存放位置。一旦能够连接，例如回到家中，备份就会开始。",
+  "nodes.wait.plan": "等待规划",
+  "nodes.waitTip.plan": "{name} 接替了一个丢失的节点，目前仍按自己的计划备份。在下方开启规划后，它的备份会存放到丢失节点的备份原来所在的位置。",
   "nodes.restoreFrom": "恢复到 {time} 的状态",
   "nodes.step.phrase": "口令",
   "nodes.step.plan": "规划",

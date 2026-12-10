@@ -5613,6 +5613,8 @@ const hu: Partial<Translations> = {
   "nodes.waitTip.metered": "{name} forgalmi díjas kapcsolaton van, például egy telefon hotspotján. A mentése elindul, amint másik hálózatra kerül.",
   "nodes.waitTip.paused": "{name} gépén valaki szüneteltette a mentéseket. Újra elindulnak, amikor a szünet véget ér.",
   "nodes.waitTip.unreachable": "Abból a hálózatból, amelyen most van, {name} nem éri el a mentései célját. A mentése elindul, amint eléri, például otthon.",
+  "nodes.wait.plan": "Tervezésre vár",
+  "nodes.waitTip.plan": "{name} egy elveszett csomópont helyére lépett, és egyelőre a saját terve szerint ment tovább. Kapcsold be lent a tervezést, és a mentései oda kerülnek, ahová az elveszett csomópontéi.",
   "nodes.restoreFrom": "Visszaállítás erre az állapotra: {time}",
   "nodes.step.phrase": "Jelmondat",
   "nodes.step.plan": "Tervezés",

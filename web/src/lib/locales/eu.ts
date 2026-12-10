@@ -5624,6 +5624,8 @@ const eu: Partial<Translations> = {
   "nodes.waitTip.metered": "{name} neurtutako kontsumoko sare batean dago, telefono baten hotspot batean adibidez. Bere babeskopia beste sare batean dagoenean hasiko da.",
   "nodes.waitTip.paused": "Norbaitek {name} ordenagailuko babeskopiak pausatu ditu. Pausa amaitzean berriro hasiko dira.",
   "nodes.waitTip.unreachable": "Dagoen saretik, {name} ezin da bere babeskopien helmugara iritsi. Bere babeskopia iristen denean hasiko da, etxean adibidez.",
+  "nodes.wait.plan": "Planifikazioaren zain",
+  "nodes.waitTip.plan": "{name} galdutako nodo baten ordezkoa da eta oraingoz bere plan propioarekin jarraitzen du. Piztu planifikazioa behean, eta bere babeskopiak galdutako nodoarenak joaten ziren lekura joango dira.",
   "nodes.restoreFrom": "Berrezarri egoera: {time}",
   "nodes.step.phrase": "Esaldia",
   "nodes.step.plan": "Planifikatu",

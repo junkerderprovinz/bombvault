@@ -5614,6 +5614,8 @@ const ro: Partial<Translations> = {
   "nodes.waitTip.metered": "{name} e într-o rețea contorizată, de exemplu hotspotul unui telefon. Copia de rezervă pornește când ajunge în altă rețea.",
   "nodes.waitTip.paused": "Cineva de la {name} i-a pus copiile de rezervă pe pauză. Pornesc din nou când se termină pauza.",
   "nodes.waitTip.unreachable": "Din rețeaua în care se află, {name} nu poate ajunge la locul unde merg copiile lui de rezervă. Copia pornește când poate, de exemplu acasă.",
+  "nodes.wait.plan": "Așteaptă planificarea",
+  "nodes.waitTip.plan": "{name} a preluat locul unui nod pierdut și deocamdată continuă cu propriul plan. Activează planificarea mai jos, iar copiile lui de rezervă vor merge acolo unde mergeau cele ale nodului pierdut.",
   "nodes.restoreFrom": "Restaurează starea din {time}",
   "nodes.step.phrase": "Frază",
   "nodes.step.plan": "Planificare",

@@ -5613,6 +5613,8 @@ const fr: Partial<Translations> = {
   "nodes.waitTip.metered": "{name} est sur une connexion limitée, comme le partage de connexion d'un téléphone. Sa sauvegarde démarre dès qu'il est sur un autre réseau.",
   "nodes.waitTip.paused": "Quelqu'un sur {name} a mis ses sauvegardes en pause. Elles reprennent à la fin de la pause.",
   "nodes.waitTip.unreachable": "Depuis le réseau où il se trouve, {name} ne peut pas joindre la destination de ses sauvegardes. Sa sauvegarde démarre dès qu'il le peut, à la maison par exemple.",
+  "nodes.wait.plan": "En attente de planification",
+  "nodes.waitTip.plan": "{name} a pris le relais d'un nœud perdu et continue pour l'instant avec son propre plan. Activez la planification ci-dessous, et ses sauvegardes iront là où allaient celles du nœud perdu.",
   "nodes.restoreFrom": "Restaurer l'état du {time}",
   "nodes.step.phrase": "Phrase",
   "nodes.step.plan": "Planification",

@@ -5624,6 +5624,8 @@ const et: Partial<Translations> = {
   "nodes.waitTip.metered": "{name} on mahupõhises võrgus, näiteks telefoni kuumkohas. Varundus algab, kui see on mõnes teises võrgus.",
   "nodes.waitTip.paused": "Keegi peatas seadmes {name} varundused. Need jätkuvad, kui paus lõpeb.",
   "nodes.waitTip.unreachable": "Võrgust, milles {name} praegu on, ei jõua see kohta, kuhu varundused lähevad. Varundus algab, kui see õnnestub, näiteks kodus.",
+  "nodes.wait.plan": "Ootab planeerimist",
+  "nodes.waitTip.plan": "{name} asendas kadunud sõlme ja jätkab praegu oma plaani järgi. Lülita allpool planeerimine sisse, siis lähevad selle varundused sinna, kuhu läksid kadunud sõlme omad.",
   "nodes.restoreFrom": "Taasta seis ajast {time}",
   "nodes.step.phrase": "Fraas",
   "nodes.step.plan": "Plaan",

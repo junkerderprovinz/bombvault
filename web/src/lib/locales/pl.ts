@@ -5611,6 +5611,8 @@ const pl: Partial<Translations> = {
   "nodes.waitTip.metered": "{name} korzysta z połączenia taryfowego, na przykład z hotspotu telefonu. Kopia zapasowa zacznie się, gdy przejdzie do innej sieci.",
   "nodes.waitTip.paused": "Ktoś na komputerze {name} wstrzymał kopie zapasowe. Ruszą ponownie, gdy wstrzymanie się skończy.",
   "nodes.waitTip.unreachable": "Z sieci, w której jest teraz {name}, nie da się dotrzeć do miejsca docelowego jego kopii zapasowych. Kopia zacznie się, gdy będzie to możliwe, na przykład w domu.",
+  "nodes.wait.plan": "Czeka na planowanie",
+  "nodes.waitTip.plan": "{name} zastąpił utracony węzeł i na razie działa według własnego planu. Włącz planowanie poniżej, a jego kopie zapasowe trafią tam, gdzie trafiały kopie utraconego węzła.",
   "nodes.restoreFrom": "Przywróć stan z {time}",
   "nodes.step.phrase": "Fraza",
   "nodes.step.plan": "Planowanie",

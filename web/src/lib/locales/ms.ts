@@ -5624,6 +5624,8 @@ const ms: Partial<Translations> = {
   "nodes.waitTip.metered": "{name} berada pada sambungan bermeter, seperti hotspot telefon. Sandarannya bermula sebaik sahaja ia berada pada rangkaian lain.",
   "nodes.waitTip.paused": "Seseorang di {name} menjeda sandarannya. Sandaran bermula semula apabila jeda tamat.",
   "nodes.waitTip.unreachable": "Dari rangkaian tempat ia berada, {name} tidak dapat mencapai destinasi sandarannya. Sandarannya bermula sebaik sahaja ia dapat, contohnya di rumah.",
+  "nodes.wait.plan": "Menunggu perancangan",
+  "nodes.waitTip.plan": "{name} menggantikan nod yang hilang dan buat masa ini meneruskan rancangannya sendiri. Hidupkan perancangan di bawah, dan sandarannya akan ke tempat yang sama seperti sandaran nod yang hilang.",
   "nodes.restoreFrom": "Pulihkan keadaan pada {time}",
   "nodes.step.phrase": "Frasa",
   "nodes.step.plan": "Perancangan",

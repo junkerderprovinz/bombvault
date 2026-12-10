@@ -5612,6 +5612,8 @@ const sv: Partial<Translations> = {
   "nodes.waitTip.metered": "{name} använder en anslutning med datapriser, till exempel en mobils hotspot. Säkerhetskopieringen startar när den är på ett annat nätverk.",
   "nodes.waitTip.paused": "Någon vid {name} har pausat säkerhetskopieringen. Den startar igen när pausen tar slut.",
   "nodes.waitTip.unreachable": "Från nätverket den är på når {name} inte platsen dit säkerhetskopiorna går. Säkerhetskopieringen startar när den kan, till exempel hemma.",
+  "nodes.wait.plan": "Väntar på planering",
+  "nodes.waitTip.plan": "{name} har tagit över efter en förlorad nod och fortsätter tills vidare med sin egen plan. Slå på planeringen nedan, så går säkerhetskopiorna dit den förlorade nodens gick.",
   "nodes.restoreFrom": "Återställ läget från {time}",
   "nodes.step.phrase": "Fras",
   "nodes.step.plan": "Planering",

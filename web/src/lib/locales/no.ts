@@ -5613,6 +5613,8 @@ const no: Partial<Translations> = {
   "nodes.waitTip.metered": "{name} er på en forbruksmålt tilkobling, for eksempel en mobils hotspot. Sikkerhetskopieringen starter når den er på et annet nett.",
   "nodes.waitTip.paused": "Noen ved {name} har satt sikkerhetskopieringen på pause. Den starter igjen når pausen er over.",
   "nodes.waitTip.unreachable": "Fra nettet den er på, når ikke {name} stedet sikkerhetskopiene går til. Sikkerhetskopieringen starter når den kan, for eksempel hjemme.",
+  "nodes.wait.plan": "Venter på planlegging",
+  "nodes.waitTip.plan": "{name} har tatt over etter en tapt node og fortsetter foreløpig med sin egen plan. Slå på planleggingen nedenfor, så går sikkerhetskopiene dit den tapte nodens gikk.",
   "nodes.restoreFrom": "Gjenopprett tilstanden fra {time}",
   "nodes.step.phrase": "Frase",
   "nodes.step.plan": "Planlegging",
