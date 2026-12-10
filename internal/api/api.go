@@ -156,6 +156,13 @@ func (h *Handler) Handle(pattern string, handler http.Handler) {
 	h.routes[pattern] = handler
 }
 
+// mountHostRoutes registers the routes Handle added.
+func (h *Handler) mountHostRoutes(mux *http.ServeMux) {
+	for pattern, handler := range h.routes {
+		mux.Handle(pattern, handler)
+	}
+}
+
 // Router returns the API mux with Go 1.22 method+path patterns. All routes are
 // under /api/.  The entire mux is wrapped with authGate so that when
 // authentication is enabled every request (other than the public allow-listed
@@ -674,9 +681,7 @@ func (h *Handler) Router() http.Handler {
 	mux.HandleFunc("POST /api/fleet/mesh-offers/{id}/decline", h.handleDeclineMeshOffer)
 	mux.HandleFunc("POST /api/fleet/peers/{id}/mesh-offer", h.handleProposeMeshOffer)
 
-	for pattern, handler := range h.routes {
-		mux.Handle(pattern, handler)
-	}
+	h.mountHostRoutes(mux)
 
 	// csrfGate OUTSIDE authGate: a cross-site write is refused before any auth
 	// decision, which matters most in exactly the case authGate does not cover —
