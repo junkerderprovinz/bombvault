@@ -43,8 +43,8 @@ func killAppMidBackup(t *testing.T, repo string) {
 		t.Fatal(err)
 	}
 	_ = app.Wait()
-	// On Linux restic removes its lock once the SIGTERM from dieWithParent
-	// reaches it; on Windows the lock stays for good.
+	// On Linux restic mostly removes its lock once the SIGTERM from
+	// dieWithParent reaches it. On Windows the lock stays.
 	for i := 0; i < 30 && lockFiles(t, filepath.Join(repo, "locks")) > 0; i++ {
 		time.Sleep(100 * time.Millisecond)
 	}

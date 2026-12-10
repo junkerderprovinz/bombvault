@@ -140,12 +140,12 @@ func unlocksDeadRuns(m Mode) bool {
 
 // UnlockDeadRuns removes the locks restic runs of this host left in repo when
 // the BombVault that started them was killed, and keeps the lock of any
-// restic that still runs. Only Windows leaves such a lock: its job ends restic
-// by TerminateProcess, while on Linux dieWithParent sends restic SIGTERM and
-// it removes the lock itself. A local repository without lock files costs no
-// restic run.
+// restic that still runs. On Windows the job ends such a restic by
+// TerminateProcess. On Linux dieWithParent sends it SIGTERM, and one that gets
+// it while it starts up still leaves its lock. A local repository without lock
+// files costs no restic run.
 func (r Restic) UnlockDeadRuns(ctx context.Context, repo string, m Mode) error {
-	if !killLeavesLock || !unlocksDeadRuns(m) || !IsRemoteRepo(repo) && !holdsLocks(repo) {
+	if !unlocksDeadRuns(m) || !IsRemoteRepo(repo) && !holdsLocks(repo) {
 		return nil
 	}
 	_, err := r.run(ctx, UnlockArgs(repo, false, m), m)
