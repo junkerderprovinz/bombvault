@@ -395,7 +395,7 @@ function LanPin({ onIn }: { onIn: () => void }) {
           <h1 className="glim-signin-name">BombVault Rescue</h1>
         </div>
         <p className="text-sm text-stone-textSub">{t("rescue.pin.text")}</p>
-        {/* bv-convention-exception: setting-row-beside-label -- the PIN card copies the sign-in card, whose one field sits under its name */}
+        {/* bv-convention-exception: setting-row-beside-label: the PIN card copies the sign-in card, whose one field sits under its name */}
         <label className="flex flex-col gap-1.5 text-sm font-medium" htmlFor="rescue-pin">
           {t("rescue.pin.label")}
           <input

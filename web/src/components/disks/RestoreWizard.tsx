@@ -382,7 +382,7 @@ export function RestoreWizard({
           </ul>
           <PlanRows plan={plan} />
           <Note tone="fail">{t(ask?.quick ? "disks.plan.overwriteQuick" : "disks.plan.overwrite").replace("{target}", targetDisk.model)}</Note>
-          {/* bv-convention-exception: setting-row-beside-label -- the name to type is part of the label sentence and has to stay readable above the field */}
+          {/* bv-convention-exception: setting-row-beside-label: the name to type is part of the label sentence and has to stay readable above the field */}
           <label className="flex flex-col gap-1.5" htmlFor="disk-confirm">
             <span className="text-sm text-stone-text">
               {t("disks.typeName")} <span className="font-mono font-semibold select-all">{nameToType(targetDisk)}</span>
