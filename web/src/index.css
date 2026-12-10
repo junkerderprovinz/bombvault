@@ -59,6 +59,7 @@
      pointer, Solid is for dots, bars and other graphics. */
   --color-statusOk: var(--status-ok-text);
   --color-statusOkBg: var(--status-ok-bg);
+  --color-statusOkBgSoft: var(--status-ok-bg-soft);
   --color-statusOkWash: var(--status-ok-wash);
   --color-statusOkWashHover: var(--status-ok-wash-hover);
   --color-statusOkSolid: var(--status-ok-solid);
@@ -985,10 +986,12 @@
   }
   /* The 4px all round are what the focus ring and the hover's nudge reach
      into inside the scroll edge. The margin gives them back, so the first
-     title starts on the column's top line. */
+     title starts on the column's top line. A sticky box never rises above its
+     line, so the list sticks as far above it as the margin reaches and keeps
+     the title on the line while the page scrolls. */
   .glim-settings-nav {
     position: sticky;
-    top: 0;
+    top: calc(-1 * var(--space-2));
     display: flex;
     flex: none;
     flex-direction: column;
@@ -1029,12 +1032,14 @@
     flex: 1 1 auto;
     min-width: 0;
   }
+  /* The badge of a page's first card rises half its height above the card,
+     into the room under the link. */
   .glim-settings-back {
     display: none;
     align-items: center;
     gap: var(--space-2);
     height: 2rem;
-    margin: 0 0 var(--space-2);
+    margin: 0 0 var(--space-8);
     margin-inline-start: calc(-1 * var(--space-3));
     padding-inline: var(--space-3) var(--space-5);
     border: 0;
@@ -1059,11 +1064,12 @@
      the person's order. Each tile is a card, the card's surface with its lift
      and light edge, 48px high, and keeps the tile's hover and its filled
      choice, which keeps the lift. The column keeps 12px inside its scroll
-     edge for the lift's shadow and gives it back in its margin, so the tiles
-     stay where the list's rows stand. While it can be reordered a press holds
-     the tile rather than its words, and a long press on a link opens no
-     menu. */
+     edge for the lift's shadow and gives it back in its margin and its sticky
+     top, so the tiles stay where the list's rows stand. While it can be
+     reordered a press holds the tile rather than its words, and a long press
+     on a link opens no menu. */
   .glim-settings-tiles {
+    top: calc(-1 * var(--space-6));
     gap: var(--space-4);
     width: calc(13.5rem + 2 * (var(--space-6) - var(--space-2)));
     margin: calc(-1 * var(--space-6));
@@ -1119,22 +1125,16 @@
   }
 }
 
-/* GlimStone sticks the settings list at top: 0, and a sticky box never rises
-   above that line, so the negative margin that gives the list room for its
-   focus ring and the tiles' shadow would leave the first tile that inset below
-   the page's top line. The line stands the page's 1rem of top padding below
-   the scroller's edge, so the list sticks that far down less its inset, which
-   keeps the tile on the line at rest and while the page scrolls. */
+/* GlimStone sticks the settings list as far above the scroller's edge as its
+   inset reaches. Here the page's top line stands its 1rem of top padding below
+   that edge, inside the scroller rather than on it, so the list sticks that
+   much further down, which keeps the first tile on the line at rest and while
+   the page scrolls. */
 .glim-settings-nav {
   top: calc(var(--space-8) - var(--space-2));
 }
 .glim-settings-tiles {
   top: calc(var(--space-8) - var(--space-6));
-}
-/* Where the list and the page take turns, the back link stands over the first
-   card, whose badge rises half its height above the card's edge. */
-.glim-settings-back {
-  margin-bottom: var(--space-8);
 }
 
 /* The sidebar's brand name sits under the mark, not beside a glyph, so it
@@ -1431,16 +1431,19 @@
      the ground than its solid, so it reads at 4.5:1 on the hue's own wash. */
   --status-ok-text:           oklch(0.8 0.13 152);
   --status-ok-bg:             color-mix(in srgb, var(--status-ok-solid) 13%, transparent);
+  /* The quiet end of each state's wash, for a notice inside a card, which
+     tells somebody something rather than marking a state. */
+  --status-ok-bg-soft:        color-mix(in srgb, var(--status-ok-solid) 6%, transparent);
   --status-ok-solid:          oklch(0.8 0.13 152);
 
   --status-fail-text:         oklch(0.78 0.12 22);
   --status-fail-bg:           color-mix(in srgb, var(--status-fail-solid) 14%, transparent);
   /* Quieter, for an error banner that explains rather than alarms. */
-  --status-fail-bg-soft:      color-mix(in srgb, var(--status-fail-solid) 7%, transparent);
+  --status-fail-bg-soft:      color-mix(in srgb, var(--status-fail-solid) 6%, transparent);
   --status-fail-solid:        oklch(0.74 0.14 22);
 
   /* Orange, so yellow only ever means "act here" or "chosen". */
-  --status-warn-text:         oklch(0.78 0.14 55);
+  --status-warn-text:         oklch(0.79 0.14 55);
   --status-warn-bg:           color-mix(in srgb, var(--status-warn-solid) 12%, transparent);
   /* Opaque, for a chip on a row that already carries a fill the translucent
      wash would take on (Files). */
@@ -1543,16 +1546,17 @@
 
   /* The light state tones. Text keeps at least 4.5:1 on the card, the page
      and its own wash, solids at least 3:1 as graphics. */
-  --status-ok-text:           oklch(0.46 0.11 152);
+  --status-ok-text:           oklch(0.435 0.11 152);
   --status-ok-bg:             color-mix(in srgb, var(--status-ok-solid) 11%, transparent);
+  --status-ok-bg-soft:        color-mix(in srgb, var(--status-ok-solid) 5%, transparent);
   --status-ok-solid:          oklch(0.5 0.12 152);
 
-  --status-fail-text:         oklch(0.48 0.17 25);
+  --status-fail-text:         oklch(0.46 0.17 25);
   --status-fail-bg:           color-mix(in srgb, var(--status-fail-solid) 8%, transparent);
   --status-fail-bg-soft:      color-mix(in srgb, var(--status-fail-solid) 5%, transparent);
   --status-fail-solid:        oklch(0.53 0.18 25);
 
-  --status-warn-text:         oklch(0.48 0.12 52);
+  --status-warn-text:         oklch(0.46 0.12 52);
   --status-warn-bg:           color-mix(in srgb, var(--status-warn-solid) 8%, transparent);
   /* A pale wash here, since an opaque chip inverts with the theme like every
      other surface. */
@@ -1564,7 +1568,7 @@
      ground, where the dark #78a9ff would be 2.4:1. */
   --status-offsite-text:      #0043ce;  /* blue-70 */
 
-  --status-neutral-text:      #6e6e6e;
+  --status-neutral-text:      #636363;
   --status-neutral-bg:        rgba(0, 0, 0, 0.045);
   --status-neutral-solid:     #8d8d8d;
 
@@ -1815,13 +1819,15 @@
   --accent-raised:     var(--accent-raised-picked, var(--accent));
   /* A state button is a soft wash of its hue under the hue's own text, a
      little deeper under the pointer, so it stays quieter than the one accent
-     fill. */
+     fill. The pointer's wash is deep enough to stand a visible step off the
+     resting one and no deeper, so the hue's words still read at 4.5:1 on it
+     over a well. The dark ramp gets there with less of the hue. */
   --status-ok-wash:         color-mix(in srgb, var(--status-ok-solid) 17%, transparent);
-  --status-ok-wash-hover:   color-mix(in srgb, var(--status-ok-solid) 26%, transparent);
+  --status-ok-wash-hover:   light-dark(color-mix(in srgb, var(--status-ok-solid) 24%, transparent), color-mix(in srgb, var(--status-ok-solid) 22%, transparent));
   --status-fail-wash:       color-mix(in srgb, var(--status-fail-solid) 17%, transparent);
-  --status-fail-wash-hover: color-mix(in srgb, var(--status-fail-solid) 26%, transparent);
+  --status-fail-wash-hover: light-dark(color-mix(in srgb, var(--status-fail-solid) 24%, transparent), color-mix(in srgb, var(--status-fail-solid) 22%, transparent));
   --status-warn-wash:       color-mix(in srgb, var(--status-warn-solid) 17%, transparent);
-  --status-warn-wash-hover: color-mix(in srgb, var(--status-warn-solid) 26%, transparent);
+  --status-warn-wash-hover: light-dark(color-mix(in srgb, var(--status-warn-solid) 24%, transparent), color-mix(in srgb, var(--status-warn-solid) 22%, transparent));
   /* A line-drawn glyph in the accent. Rainbow never colours text, so a hued
      subtree redefines this and leaves --accent-text on the single accent. */
   --accent-glyph:      var(--accent-text);
@@ -2385,24 +2391,22 @@ body {
   box-shadow: var(--elevation-float), var(--hairline);
 }
 
-/* The cross that closes a Notice, drawn like GlimStone's .glim-toast-dismiss.
-   Its box is 26px, past the 24px a finger needs, and the negative margins give
-   back all of it but the glyph across and one line down, so the cross keeps to
-   the notice's padding and sits on the first line of the text. */
+/* The cross that dismisses a notice, GlimStone's toast cross in the full 24px
+   box a target among others in a card needs, centred on the notice's first
+   20px line. */
 .glim-notice-dismiss {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  margin: calc(-1 * var(--space-1)) calc(-1 * var(--space-3));
-  padding: var(--space-3);
+  min-inline-size: 1.5rem;
+  min-block-size: 1.5rem;
+  margin-block: calc(-1 * var(--space-1));
+  margin-inline: calc(-1 * var(--space-2));
+  padding: var(--space-2);
   border-radius: var(--radius-pill);
   color: var(--stone-text-muted);
   opacity: 0.8;
-}
-.glim-notice-dismiss > svg {
-  width: 0.875rem;
-  height: 0.875rem;
 }
 .glim-notice-dismiss:focus-visible {
   opacity: 1;
@@ -2411,6 +2415,28 @@ body {
   .glim-notice-dismiss:hover {
     opacity: 1;
   }
+}
+
+/* A notice never came in on its own, so it folds away in the time content
+   takes to change: it fades while the room it took and the gap after it
+   close, and what stood under it moves up instead of jumping. GlimStone's
+   leaveInPlace keeps an inert copy on the page while it runs, with the height
+   and the gap the fold starts from. */
+@keyframes glim-leave-fold {
+  from { block-size: var(--glim-leave-height, auto); }
+  to {
+    opacity: 0;
+    block-size: 0;
+    padding-block: 0;
+    margin-block: 0 calc(-1 * var(--glim-leave-gap, 0px));
+  }
+}
+.glim-notice[data-leaving] {
+  box-sizing: border-box;
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .glim-notice[data-leaving] { animation: glim-leave-fold var(--motion-content-dur) cubic-bezier(0.4, 0, 1, 1) both; }
 }
 
 /* A window stands on the card's step on the dark ramps, so a sub-card, a well
@@ -3627,8 +3653,11 @@ a.glim-version-license {
     border-radius: var(--radius-nested);
     background-color: var(--stone-surface2);
   }
+  /* The code gives up height first on a short window, so the window fits
+     without scrolling, and keeps enough size for a camera. 37rem is what the
+     rest of the window takes around it. */
   .glim-give-qr {
-    width: 15rem;
+    width: clamp(8rem, 85vh - 37rem, 15rem);
     max-width: 100%;
     height: auto;
     aspect-ratio: 1;
@@ -5543,7 +5572,11 @@ a.glim-version-license {
     display: flex;
     flex-direction: column;
     width: 100%;
-    max-height: 85dvh;
+    /* The backdrop's padding is the room the notch needs above the card, so a
+       card no taller than the backdrop's inside keeps its notch on the screen
+       even where the backdrop is shorter than the viewport, as under the
+       desktop app's window bar. */
+    max-height: min(85dvh, 100%);
     border-radius: var(--radius-card);
     background-color: light-dark(#ffffff, var(--stone-surface));
     box-shadow: var(--elevation-modal), var(--hairline);
@@ -5674,8 +5707,9 @@ a.glim-version-license {
     box-shadow: var(--elevation-control);
   }
   .glim-btn--subtle { background-color: var(--stone-surface2); color: var(--stone-text); }
-  /* A connection row is a well of surface2, where a quiet button would vanish. */
-  .glim-connection .glim-btn--subtle {
+  /* A connection row is a well of surface2, where a quiet button would vanish.
+     A disabled one keeps the wash every disabled button shares. */
+  .glim-connection .glim-btn--subtle:not(:disabled, [aria-disabled="true"]) {
     background-color: var(--stone-surface3);
   }
   .glim-btn--ok { background-color: var(--status-ok-wash); color: var(--status-ok-text); }
@@ -7117,16 +7151,39 @@ a.glim-version-license {
     font-family: ui-monospace, "Cascadia Code", Menlo, Consolas, monospace;
     font-variant-numeric: tabular-nums;
   }
+  /* A notice: a sentence inside a card on the soft wash of a state hue, one
+     button under it at most and the cross that dismisses it at the end of its
+     first line (Notice). UnavailableNotice is the same frame on the warn wash,
+     in place of a control the environment forbids. Everything but the cross
+     keeps to the first column, so the cross never pushes the words aside or
+     down. Under the contrast step the frame draws its edge. */
   .glim-notice {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: var(--space-4);
+    align-items: start;
     padding: var(--space-6) var(--space-8);
     border-radius: var(--radius-card);
     background-color: var(--status-warn-bg-soft);
+    box-shadow: var(--hairline);
   }
+  .glim-notice > * { grid-column: 1; }
+  .glim-notice > .glim-notice-dismiss { grid-area: 1 / 2; }
+  .glim-notice--ok { background-color: var(--status-ok-bg-soft); }
+  .glim-notice--neutral { background-color: var(--status-neutral-bg); }
+  .glim-notice--warn { background-color: var(--status-warn-bg-soft); }
+  .glim-notice--fail { background-color: var(--status-fail-bg-soft); }
+  .glim-notice-text,
   .glim-notice-title,
-    .glim-notice-reason {
+  .glim-notice-reason {
     margin: 0;
     font-size: var(--text-body);
     line-height: 1.25rem;
+  }
+  .glim-notice-text {
+    color: var(--stone-text);
+    text-wrap: pretty;
+    overflow-wrap: break-word;
   }
   .glim-notice-title {
     font-weight: 500;

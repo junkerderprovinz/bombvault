@@ -10,12 +10,16 @@ import { fileURLToPath } from "node:url";
 import type { ReactElement } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, render } from "@testing-library/react";
+import { componentText } from "@glimstone/core";
+import { BackupCard } from "@glimstone/react/BackupCard";
 import { BusyRing } from "@glimstone/react/BusyRing";
 import { ConfirmDialog } from "@glimstone/react/ConfirmDialog";
 import { PasswordField } from "@glimstone/react/PasswordField";
 import { ProgressBar } from "@glimstone/react/ProgressBar";
 import { Select } from "@glimstone/react/Select";
+import { Notice } from "@glimstone/react/Notice";
 import { Selector } from "@glimstone/react/Selector";
+import { UnavailableNotice } from "@glimstone/react/UnavailableNotice";
 
 const RAW = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "index.css"), "utf8");
 const CSS = RAW.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ");
@@ -55,6 +59,17 @@ const PARTS: [string, ReactElement][] = [
   ["the progress bar without a value", <ProgressBar value={undefined} label="Copying" />],
   // The list a strip turns into when its choices do not fit the width.
   ["the list a strip turns into", <Select label="Lifetime" hideLabel wrap width="fill" options={options} value="1" onChange={noop} />],
+  // A warning in a card, such as the API tokens' missing password, with its button and cross.
+  [
+    "the notice",
+    <Notice tone="warn" action={<button type="button">Set a password</button>} onDismiss={noop}>
+      Anyone who reaches the page can create a token.
+    </Notice>,
+  ],
+  // The sign-in tile's passkeys on a browser without them, dismissible.
+  ["the notice in place of a control", <UnavailableNotice title="No passkeys here" reason="This browser cannot make one." onDismiss={noop} />],
+  // The desktop app's settings backup.
+  ["the settings backup", <BackupCard text={componentText("en").backupCard} app="BombVault" onExport={() => Promise.resolve()} onImport={() => Promise.resolve()} />],
 ];
 
 afterEach(cleanup);

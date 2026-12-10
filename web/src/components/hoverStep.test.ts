@@ -32,7 +32,10 @@ describe("hover by a colour step", () => {
     expect(CSS).toMatch(/--accent-hover:\s*var\(--accent-hover-picked, color-mix\(in srgb, var\(--accent\) 85%, var\(--stone-text\)\)\)/);
     for (const tone of ["ok", "fail", "warn"]) {
       expect(CSS).toMatch(new RegExp(`--status-${tone}-wash:\\s*color-mix\\(in srgb, var\\(--status-${tone}-solid\\) 17%, transparent\\)`));
-      expect(CSS).toMatch(new RegExp(`--status-${tone}-wash-hover:\\s*color-mix\\(in srgb, var\\(--status-${tone}-solid\\) 26%, transparent\\)`));
+      // A little less deep on the dark ramp, so the hue's words keep 4.5:1 on it over a well.
+      expect(CSS).toMatch(
+        new RegExp(`--status-${tone}-wash-hover:\\s*light-dark\\(color-mix\\(in srgb, var\\(--status-${tone}-solid\\) 24%, transparent\\), color-mix\\(in srgb, var\\(--status-${tone}-solid\\) 22%, transparent\\)\\)`),
+      );
     }
   });
 
