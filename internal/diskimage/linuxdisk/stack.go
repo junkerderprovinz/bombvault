@@ -51,6 +51,8 @@ type Device struct {
 	UUID      string   `json:"uuid,omitempty"`
 	Label     string   `json:"label,omitempty"`
 	Mounts    []Mount  `json:"mounts,omitempty"`
+	// Swap is set while the device is in use as swap.
+	Swap bool `json:"swap,omitempty"`
 
 	Serial string `json:"serial,omitempty"`
 	Model  string `json:"model,omitempty"`

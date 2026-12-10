@@ -136,7 +136,11 @@ func parseLsblk(b []byte, opts ProbeOptions) ([]Device, error) {
 			d.PartN = *n.PartN
 		}
 		for i, m := range n.Mounts {
-			if m == nil || *m == "" || *m == "[SWAP]" {
+			if m == nil || *m == "" {
+				continue
+			}
+			if *m == "[SWAP]" {
+				d.Swap = true
 				continue
 			}
 			mt := Mount{Target: *m}
