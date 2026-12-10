@@ -176,6 +176,8 @@ Through home you reach a fixed list of the node's own routes: its containers, fo
 
 **Connect again** on a node's card shows the twelve words again, after a sign-in with the password. Use it when the node was set up anew, on the same server or on another one: install BombVault there, enter the words under **Settings, Pairing**, and shut the old server down if it still runs. The node gets its key back over the group's link and finds its backups. Home keeps each node's folder sets, its containers with what it takes to recreate them, and its runs, and hands all of that back before the next backup, so the node can restore a container that is gone. On a new server, a node that keeps its backups itself starts with empty repositories. Its earlier backups stay in the copies home fetched.
 
+A BombVault that ran on its own before it took the node's place goes on with its own plan, and its card says it waits to be planned. Once you turn on **Let this server plan it**, its backups go where the old node's went, and home hands back what it kept.
+
 A node added with a compose file comes back with that same file: the same `APP_KEY` and `NODE_HOME` make it the same node again. Two servers with the same `APP_KEY` count as one node, so never run both.
 
 **Release** lets a node go. It stops taking orders from home and backs nothing up for home any more. Its backups stay where they are, and so does every copy home fetched. Its login on the receiving server goes, and home stops watching its repositories. A node that is away when you release it keeps its card as **Being released** until it hears it. To have home plan it again, add it with **Add** as a new node.
