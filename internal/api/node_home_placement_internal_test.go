@@ -550,3 +550,39 @@ func TestAPlacementFinishesWhenTheBrowserGoesAway(t *testing.T) {
 		t.Errorf("the node keeps %+v %v, want both sections placed", kept, err)
 	}
 }
+
+// wrongKeySpy counts the probes of a repository that is there with a
+// password none of its keys takes, which restic logs.
+type wrongKeySpy struct {
+	*repoStore
+	wrong int
+}
+
+func (w *wrongKeySpy) RepoOpensErr(ctx context.Context, repo string, m restic.Mode) error {
+	w.mu.Lock()
+	_, there := w.keys[w.at(repo)]
+	w.mu.Unlock()
+	err := w.repoStore.RepoOpensErr(ctx, repo, m)
+	if there && err != nil {
+		w.wrong++
+	}
+	return err
+}
+
+func TestHomePreparesANodeRepositoryWithoutTryingAKeyItCannotHoldYet(t *testing.T) {
+	home := newInstance(t, "home", strings.Repeat("a1", 32))
+	spy := &wrongKeySpy{repoStore: newRepoStore()}
+	home.svc.engine = spy
+	repo := "s3:https://s3.example.org/bucket/bombvault-node-files"
+	for range 2 {
+		if err := home.svc.prepareNodeRepo(context.Background(), repo, "node-password", nil); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if spy.wrong != 0 {
+		t.Errorf("preparing tried %d passwords the repository has no key for", spy.wrong)
+	}
+	if !spy.opens(repo, "node-password") || !spy.opens(repo, home.svc.backupPassword()) {
+		t.Errorf("the repository opens with %v, want the node's password and home's", spy.keys[repo])
+	}
+}

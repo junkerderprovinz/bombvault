@@ -364,14 +364,18 @@ func (s *Service) prepareNodeRepo(ctx context.Context, repo, password string, en
 		return err
 	}
 	node := restic.Mode{Encrypted: true, Password: password, Env: env}
+	created := false
 	if s.engine.RepoOpensErr(ctx, repo, node) != nil {
 		if err := s.engine.Init(ctx, repo, node); err != nil {
 			return err
 		}
+		created = true
 	}
 	home := node
 	home.Password = s.backupPassword()
-	if s.engine.RepoOpensErr(ctx, repo, home) == nil {
+	// A repository made just now holds the node's key alone, and asking it
+	// for home's would only log restic's refusal.
+	if !created && s.engine.RepoOpensErr(ctx, repo, home) == nil {
 		return nil
 	}
 	return eng.AddKey(ctx, repo, node, home.Password, s.resticHost(), nodeKeyUser)
