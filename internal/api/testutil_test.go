@@ -212,6 +212,20 @@ func (f *fakeServiceDocker) CreateAndStart(_ context.Context, in model.Inspect, 
 	return f.createErr
 }
 
+func (f *fakeServiceDocker) Namespaces(_ context.Context, ref string) (model.Inspect, error) {
+	f.calls = append(f.calls, "namespaces:"+ref)
+	if f.inspectErr != nil {
+		return model.Inspect{}, f.inspectErr
+	}
+	in, ok := f.inspects[ref]
+	if !ok {
+		in = f.inspect
+	}
+	return model.Inspect{ID: in.ID, Name: in.Name, HostConfig: model.HostConfig{
+		NetworkMode: in.HostConfig.NetworkMode, PidMode: in.HostConfig.PidMode, IpcMode: in.HostConfig.IpcMode,
+	}}, nil
+}
+
 func (f *fakeServiceDocker) InspectName(_ context.Context, name string) (string, error) {
 	f.calls = append(f.calls, "inspectName:"+name)
 	return f.liveName, f.inspNameErr

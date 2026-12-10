@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/junkerderprovinz/bombvault/internal/backup"
+	"github.com/junkerderprovinz/bombvault/internal/dockercli"
 	"github.com/junkerderprovinz/bombvault/internal/model"
 	"github.com/junkerderprovinz/bombvault/internal/notify"
 )
@@ -63,12 +64,16 @@ func (s *Service) withSharers(ctx context.Context, target string, in model.Inspe
 		log.Printf("api: listing the containers that share a namespace of %q: %v", target, err) //nolint:gosec // G706: %q-quoted
 		return deps, nil
 	}
+	namespaces := s.docker.Inspect
+	if r, ok := s.docker.(dockercli.NamespaceReader); ok {
+		namespaces = r.Namespaces
+	}
 	sharers := map[string]model.Inspect{}
 	for _, info := range infos {
 		if info.State != "running" || known[info.Name] {
 			continue
 		}
-		if si, err := s.docker.Inspect(ctx, info.ID); err == nil && len(namespaceOwners(si)) > 0 {
+		if si, err := namespaces(ctx, info.ID); err == nil && len(namespaceOwners(si)) > 0 {
 			sharers[info.Name] = si
 		}
 	}
@@ -85,9 +90,14 @@ func (s *Service) withSharers(ctx context.Context, target string, in model.Inspe
 				cutOff = append(cutOff, self)
 				continue
 			}
+			full, err := s.docker.Inspect(ctx, info.ID)
+			if err != nil {
+				log.Printf("api: inspecting %q, which shares a namespace going down: %v", info.Name, err) //nolint:gosec // G706: %q-quoted
+				continue
+			}
 			found = true
 			down[info.Name] = true
-			sc := stopContainerOf(info.Name, si)
+			sc := stopContainerOf(info.Name, full)
 			sc.Sharer = true
 			deps = append(deps, sc)
 		}

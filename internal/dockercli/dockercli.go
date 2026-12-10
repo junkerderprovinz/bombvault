@@ -189,6 +189,29 @@ func (c *Client) Inspect(ctx context.Context, name string) (model.Inspect, error
 	return out, nil
 }
 
+// NamespaceReader reads the namespaces a container joins without the image,
+// volume and network lookups of a full Inspect, so a scan over every running
+// container stays cheap.
+type NamespaceReader interface {
+	Namespaces(ctx context.Context, ref string) (model.Inspect, error)
+}
+
+// Namespaces returns the ID, name and network, PID and IPC modes of a
+// container, with the modes named as Inspect names them.
+func (c *Client) Namespaces(ctx context.Context, ref string) (model.Inspect, error) {
+	resp, err := c.inspect(ctx, ref)
+	if err != nil {
+		return model.Inspect{}, fmt.Errorf("dockercli: inspect namespaces: %w", err)
+	}
+	out := model.Inspect{ID: resp.ID, Name: resp.Name}
+	if hc := resp.HostConfig; hc != nil {
+		out.HostConfig.NetworkMode = c.namespaceByName(ctx, string(hc.NetworkMode))
+		out.HostConfig.PidMode = c.namespaceByName(ctx, string(hc.PidMode))
+		out.HostConfig.IpcMode = c.namespaceByName(ctx, string(hc.IpcMode))
+	}
+	return out, nil
+}
+
 // FromNewImage returns the definition a container is recreated from when its
 // tag has moved to a newer image: only what the user set carries over, and what
 // came from the image it runs now follows the new one. Without that image the
