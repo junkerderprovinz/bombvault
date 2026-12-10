@@ -292,14 +292,16 @@ func (s *Service) directURL(g store.GroupState) string {
 	if addr := strings.TrimSpace(g.DirectURL); addr != "" {
 		return addr
 	}
+	scheme, port := "https", s.cfg.HTTPSPort
+	if s.cfg.HTTPOnly {
+		scheme, port = "http", s.cfg.Port
+	}
+	// The desktop app listens on loopback alone and has no port here.
 	ip := lan.LocalIPv4()
-	if ip == "" {
+	if ip == "" || port == 0 {
 		return ""
 	}
-	if s.cfg.HTTPOnly {
-		return "http://" + ip + ":" + strconv.Itoa(s.cfg.Port)
-	}
-	return "https://" + ip + ":" + strconv.Itoa(s.cfg.HTTPSPort)
+	return scheme + "://" + ip + ":" + strconv.Itoa(port)
 }
 
 // directSettle is how long the stored direct address has to go unused by a
@@ -545,7 +547,7 @@ func (s *Service) handlePeerStatus(w http.ResponseWriter, _ *http.Request) {
 	}
 	writeJSON(w, http.StatusOK, fleetStatusResponse{
 		OK:           true,
-		InstanceName: instanceDisplayName(settings),
+		InstanceName: s.pairName(),
 		Version:      Version,
 		Domains:      domains,
 		DirectURL:    s.selfDirectURL(),
@@ -569,11 +571,6 @@ func (s *Service) selfDirectURL() string {
 // not know it yet, and where its pages are, for a phone at home.
 // GET /api/group/peer/hello
 func (s *Service) handlePeerHello(w http.ResponseWriter, _ *http.Request) {
-	settings, err := s.store.GetSettings()
-	if err != nil {
-		writeJSON(w, http.StatusOK, failEnvelope(err))
-		return
-	}
 	g, err := s.store.GetGroupState()
 	if err != nil {
 		writeJSON(w, http.StatusOK, failEnvelope(err))
@@ -582,7 +579,7 @@ func (s *Service) handlePeerHello(w http.ResponseWriter, _ *http.Request) {
 	writeJSON(w, http.StatusOK, group.Hello{
 		OK:          true,
 		InstanceID:  g.InstanceID,
-		Name:        instanceDisplayName(settings),
+		Name:        s.pairName(),
 		Version:     Version,
 		DirectURL:   s.directURL(g),
 		ExpectsJoin: s.expectingJoin(),
@@ -678,7 +675,7 @@ func (s *Service) handlePeerPairing(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	repos = slices.DeleteFunc(repos, func(p pairableRepo) bool { return !slices.Contains(grant.sections, p.Domain) })
-	ans := peerPairing{OK: true, InstanceName: instanceDisplayName(settings), Repos: repos, DirectURL: s.selfDirectURL()}
+	ans := peerPairing{OK: true, InstanceName: s.pairName(), Repos: repos, DirectURL: s.selfDirectURL()}
 	if grant.password {
 		ans.ResticPassword = s.resticPassword()
 		ans.KeyLocked = ans.ResticPassword == ""
@@ -801,10 +798,6 @@ func (h *Handler) groupViewNow() (groupView, error) {
 	if err != nil {
 		return groupView{}, err
 	}
-	settings, err := h.store.GetSettings()
-	if err != nil {
-		return groupView{}, err
-	}
 	clients := 0
 	if g.RelayServe {
 		clients = h.svc.relayServer().Len()
@@ -840,7 +833,7 @@ func (h *Handler) groupViewNow() (groupView, error) {
 		Fingerprint: fingerprint,
 		Active:      h.svc.pairing().Active(),
 		InstanceID:  g.InstanceID,
-		Name:        instanceDisplayName(settings),
+		Name:        h.svc.pairName(),
 		PasswordSet: !h.signInOpen(),
 		Members:     members,
 		Away:        away,

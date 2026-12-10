@@ -988,3 +988,21 @@ func TestACallTurnedAwayAtTheMembersDoorReadsAsARefusal(t *testing.T) {
 		}
 	}
 }
+
+func TestAnInstanceWithoutANameGoesByItsHostNameOnItsOwnPairingCard(t *testing.T) {
+	inst := newInstance(t, "", strings.Repeat("c3", 32))
+	inst.svc.hostName = func() (string, error) { return "workbench", nil }
+
+	if code, out := inst.do(t, http.MethodGet, "/api/group", nil); code != http.StatusOK || out["name"] != "workbench" {
+		t.Fatalf("GET /api/group = %d name %v, want workbench: the other members show it under that name", code, out["name"])
+	}
+}
+
+func TestAnInstanceWithoutAPortOfItsOwnOffersNoDirectAddress(t *testing.T) {
+	inst := newInstance(t, "desk", strings.Repeat("c4", 32))
+	inst.svc.cfg.Port, inst.svc.cfg.HTTPSPort = 0, 0
+
+	if addr := inst.svc.directURL(store.GroupState{}); addr != "" {
+		t.Fatalf("direct address %q, want none: nothing answers on port 0", addr)
+	}
+}
