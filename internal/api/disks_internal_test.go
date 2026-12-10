@@ -422,3 +422,46 @@ func TestTheSystemOfAnImageIsNamedTheWayItsSourceRecordsIt(t *testing.T) {
 		}
 	}
 }
+
+func TestAQuickReturnPlansOnlyWhatChangedSinceTheImage(t *testing.T) {
+	f := newDiskFixture(t)
+	dir := t.TempDir()
+	img := make([]byte, 24<<20)
+	for i := range img {
+		img[i] = byte(i / 4096)
+	}
+	src, other := filepath.Join(dir, "q.img"), filepath.Join(dir, "r.img")
+	for _, p := range []string{src, other} {
+		if err := os.WriteFile(p, img, 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	f.svc.SetDiskSource(writableImages{diskimage.ImageSource{Images: []diskimage.ImageFile{
+		{Path: src, Identity: diskimage.Identity{Serial: "Q1", Model: "Disk Q"}},
+		{Path: other, Identity: diskimage.Identity{Serial: "R1", Model: "Disk R"}},
+	}}})
+	res := f.do(http.MethodPost, "/api/disks/sets", map[string]any{"name": "laptop", "disks": []string{"Q1"}})
+	id := res["set"].(map[string]any)["id"].(string)
+	if _, err := f.svc.BackupDiskSet(context.Background(), id); err != nil {
+		t.Fatal(err)
+	}
+	img[20<<20] ^= 0xFF
+	if err := os.WriteFile(src, img, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := f.svc.BackupDiskSet(context.Background(), id); err != nil {
+		t.Fatal(err)
+	}
+	images := f.do(http.MethodGet, "/api/disks/images?set="+id, nil)["images"].([]any)
+	older := images[len(images)-1].(map[string]any)["id"].(string)
+
+	plan := f.do(http.MethodPost, "/api/disks/restore/plan", map[string]any{"image": older, "source": "Q1", "target": "Q1"})["plan"].(map[string]any)
+	quick, _ := plan["quickBytes"].(float64)
+	if quick <= 0 || quick >= plan["writeBytes"].(float64) {
+		t.Errorf("a quick return onto the same disk plans %v of %v bytes", plan["quickBytes"], plan["writeBytes"])
+	}
+	plan = f.do(http.MethodPost, "/api/disks/restore/plan", map[string]any{"image": older, "source": "Q1", "target": "R1"})["plan"].(map[string]any)
+	if _, ok := plan["quickBytes"]; ok {
+		t.Errorf("a restore onto another disk plans a quick return: %v", plan)
+	}
+}

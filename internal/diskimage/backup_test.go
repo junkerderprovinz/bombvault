@@ -165,6 +165,25 @@ func TestSecondRunStoresOnlyTheChangedSegments(t *testing.T) {
 	}
 }
 
+func TestTwoImagesOfADiskDifferByTheSegmentsThatChanged(t *testing.T) {
+	r := newRun(t, 4<<20)
+	r.backup()
+	first, _ := r.repo.Latest()
+	d := r.disks[0]
+	d.data[d.used[1].Off+5*testSegment+100] ^= 0xFF
+	d.save(t)
+	r.backup()
+	second, _ := r.repo.Latest()
+
+	n, err := diskimage.DifferingBytes(context.Background(), r.repo, "SNA", first, second)
+	if err != nil || n != testSegment {
+		t.Fatalf("DifferingBytes = %d, %v, want one segment of %d", n, err, testSegment)
+	}
+	if n, err := diskimage.DifferingBytes(context.Background(), r.repo, "SNA", second, second); err != nil || n != 0 {
+		t.Fatalf("an image differs from itself by %d, %v", n, err)
+	}
+}
+
 func TestSecondRunRebuildsTheHashCacheFromTheSnapshot(t *testing.T) {
 	r := newRun(t, 2<<20)
 	r.backup()

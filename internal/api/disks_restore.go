@@ -159,7 +159,11 @@ type diskRestorePlan struct {
 	Target     diskView       `json:"target"`
 	Steps      []diskPlanStep `json:"steps"`
 	WriteBytes int64          `json:"writeBytes"`
-	Minutes    int64          `json:"minutes"`
+	// QuickBytes is about what a quick return onto the disk the image came
+	// from writes: what differs from the newest image, and what changed
+	// since then by the measure of the newest image's own run.
+	QuickBytes int64 `json:"quickBytes,omitempty"`
+	Minutes    int64 `json:"minutes"`
 }
 
 // restoreWriteRate is the rough rate a restore writes at, for the estimate.
@@ -232,8 +236,35 @@ func (s *Service) planDiskRestore(ctx context.Context, ask diskRestoreAsk) (plan
 		}
 		v.Steps = append(v.Steps, step)
 	}
+	if plan.SameDisk {
+		v.QuickBytes = s.quickReturnBytes(ctx, ref.set, repo, ask.Image, ref.disks[i].Manifest.Key, v.WriteBytes)
+	}
 	v.Minutes = max(1, (v.WriteBytes+restoreWriteRate*60-1)/(restoreWriteRate*60))
 	return plannedRestore{ref: ref, plan: plan, target: target, view: v, repo: repo}, nil
+}
+
+// quickReturnBytes estimates what a quick return of image writes, at most
+// all, or zero when the images cannot tell.
+func (s *Service) quickReturnBytes(ctx context.Context, set store.DiskSet, repo diskimage.Repo, image, key string, all int64) int64 {
+	snaps, err := repo.Snapshots(ctx, diskimage.SetTag(set.ID))
+	snaps = slices.DeleteFunc(snaps, func(sn diskimage.Snapshot) bool { return slices.Contains(sn.Tags, diskimage.PartialTag(set.ID)) })
+	if err != nil || len(snaps) == 0 {
+		return 0
+	}
+	newest := slices.MaxFunc(snaps, func(a, b diskimage.Snapshot) int { return a.Time.Compare(b.Time) })
+	n, err := diskimage.DifferingBytes(ctx, repo, key, image, newest.ID)
+	if err != nil {
+		return 0
+	}
+	runs, err := s.store.ListRunsFiltered(store.RunFilter{TargetIDs: []string{set.ID}, Kinds: []string{diskRunKind}})
+	if err == nil {
+		for _, r := range runs {
+			if r.SnapshotID == newest.ID {
+				n += r.Bytes
+			}
+		}
+	}
+	return min(n, all)
 }
 
 // diskRestoreJob is a restore running in the background.
