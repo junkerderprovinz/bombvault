@@ -6854,6 +6854,8 @@ export interface NodeCandidate {
   name: string;
   deployment: string;
   state: "open" | "taken" | "yours" | "standalone";
+  /** True for an instance this one let go, which it can add again. */
+  released?: boolean;
 }
 
 export function listNodeCandidates(): Promise<OkEnvelope & { candidates?: NodeCandidate[] }> {
@@ -6864,6 +6866,12 @@ export function listNodeCandidates(): Promise<OkEnvelope & { candidates?: NodeCa
  *  on with its own plan until setNodePlanned lets this instance plan it. */
 export function adoptMember(memberId: string): Promise<OkEnvelope & { node?: NodeView }> {
   return fetchJSON("/api/nodes", { method: "POST", body: JSON.stringify({ memberId }) });
+}
+
+/** POST /api/nodes/{id}/replace has the instance of the group under memberId
+ *  take the place of node id, set up anew, with that node's key. */
+export function replaceNode(id: string, memberId: string): Promise<OkEnvelope & { node?: NodeView }> {
+  return fetchJSON(`/api/nodes/${encodeURIComponent(id)}/replace`, { method: "POST", body: JSON.stringify({ memberId }) });
 }
 
 /** Lets this instance plan the backups of an instance that joined with the

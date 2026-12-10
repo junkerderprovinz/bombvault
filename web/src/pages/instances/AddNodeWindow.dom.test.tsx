@@ -252,6 +252,18 @@ describe("AddNodeWindow", () => {
     expect(adopted).toEqual(["m3"]);
   });
 
+  it("adopts a server this one let go that is still in the group", async () => {
+    candidates = [
+      { memberId: "m0", name: "cellar", deployment: "container", state: "open" },
+      { memberId: "m4", name: "vps-helsinki", deployment: "container", state: "open", released: true },
+    ];
+    await renderWindow();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(ADOPT_POLL_MS);
+    });
+    expect(adopted).toEqual(["m4"]);
+  });
+
   it("adopts a computer of the group that waits to be planned", async () => {
     candidates = [
       { memberId: "m0", name: "cellar", deployment: "container", state: "open" },

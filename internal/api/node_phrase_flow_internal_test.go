@@ -329,3 +329,23 @@ func TestTheCardOfANodeThatIsAwayNamesTheSystemHomeLastHeard(t *testing.T) {
 		t.Errorf("listed while away = %v, want os %q", n, heard)
 	}
 }
+
+func TestAServerHomeLetGoIsOfferedToItAgainAndAdoptedWithAdd(t *testing.T) {
+	home := homeWithRelay(t)
+	vps := phraseNode(t, home, "vps", strings.Repeat("c3", 32))
+	if c := candidate(t, home, vps.id(t)); c["released"] == true {
+		t.Fatalf("a member home never planned counts as let go: %v", c)
+	}
+	id := adoptMember(t, home, vps)
+	if code, out := home.do(t, http.MethodDelete, "/api/nodes/"+id, nil); code != http.StatusOK || out["told"] != true {
+		t.Fatalf("release = %d %v", code, out)
+	}
+
+	if c := candidate(t, home, vps.id(t)); c["state"] != nodeOfferOpen || c["released"] != true {
+		t.Fatalf("candidate once let go = %v", c)
+	}
+	again := adoptMember(t, home, vps)
+	if n := listedNode(t, home, again); n["paired"] != "phrase" {
+		t.Errorf("listed once added again = %v", n)
+	}
+}

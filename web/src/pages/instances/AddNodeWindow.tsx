@@ -53,10 +53,14 @@ type AddKind = NodeKind | "zfs";
 
 /** joining is the instance of the group the window adopts: one of the kind
  *  that is open to this server and joined after the window opened. A computer
- *  joins only to be planned, so one that joined earlier counts as well. */
+ *  joins only to be planned, and a server this one let go is added again, so
+ *  either counts when it was there before. */
 function joining(candidates: NodeCandidate[], before: Set<string>, kind: NodeKind): NodeCandidate | undefined {
   return candidates.find(
-    (c) => c.state === "open" && (c.deployment === "desktop") === (kind === "computer") && (kind === "computer" || !before.has(c.memberId)),
+    (c) =>
+      c.state === "open" &&
+      (c.deployment === "desktop") === (kind === "computer") &&
+      (kind === "computer" || c.released || !before.has(c.memberId)),
   );
 }
 

@@ -65,10 +65,12 @@ var (
 )
 
 // nodeOffer is a member's answer whether the asking instance can plan it.
+// Released marks an instance the asking one let go, which it can add again.
 type nodeOffer struct {
 	OK         bool   `json:"ok"`
 	State      string `json:"state"`
 	Deployment string `json:"deployment"`
+	Released   bool   `json:"released,omitempty"`
 }
 
 // nodeJoinAsk is home asking a member to become its node: the relay their
@@ -226,12 +228,12 @@ func (s *Service) handlePeerNodeOffer(w http.ResponseWriter, r *http.Request) {
 		refuseUnnamedPeer(w)
 		return
 	}
-	state, _, err := s.nodeOfferTo(caller)
+	state, l, err := s.nodeOfferTo(caller)
 	if err != nil {
 		writeJSON(w, http.StatusOK, failEnvelope(err))
 		return
 	}
-	writeJSON(w, http.StatusOK, nodeOffer{OK: true, State: state, Deployment: s.deployment()})
+	writeJSON(w, http.StatusOK, nodeOffer{OK: true, State: state, Deployment: s.deployment(), Released: state == nodeOfferOpen && l.HomeID == caller && l.ReleasedAt != 0})
 }
 
 // handlePeerNodeJoin makes this instance the node of the member asking, when
@@ -391,6 +393,7 @@ type NodeCandidate struct {
 	Name       string `json:"name"`
 	Deployment string `json:"deployment"`
 	State      string `json:"state"`
+	Released   bool   `json:"released,omitempty"`
 }
 
 // NodeCandidates asks every instance of the group in reach whether this one
@@ -414,7 +417,7 @@ func (s *Service) NodeCandidates(ctx context.Context) []NodeCandidate {
 				return
 			}
 			mu.Lock()
-			out = append(out, NodeCandidate{MemberID: m.ID, Name: m.Name, Deployment: o.Deployment, State: o.State})
+			out = append(out, NodeCandidate{MemberID: m.ID, Name: m.Name, Deployment: o.Deployment, State: o.State, Released: o.Released})
 			mu.Unlock()
 		})
 	}
