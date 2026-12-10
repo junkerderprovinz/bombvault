@@ -98,7 +98,7 @@ jobs:
 
       # A silent install leaves the autostart choice unticked. status starts
       # the installed program without a window, and it unpacks restic and
-      # rclone into the data folder before it answers.
+      # rclone into the user's local app data before it answers.
       - name: Install, start and uninstall
         if: runner.os == 'Windows'
         shell: pwsh
@@ -115,7 +115,7 @@ jobs:
           $status = Start-Process -FilePath $exe -ArgumentList 'status' -Wait -PassThru -RedirectStandardOutput $out
           Get-Content $out
           if ($status.ExitCode -ne 3) { throw "status exited with code $($status.ExitCode), want 3 for an instance that does not run" }
-          $restic = Join-Path $env:ProgramData 'BombVault Desktop\bin\restic.exe'
+          $restic = Join-Path $env:LOCALAPPDATA 'BombVault Desktop\bin\restic.exe'
           & $restic version
           if ($LASTEXITCODE -ne 0) { throw "$restic version exited with code $LASTEXITCODE" }
 

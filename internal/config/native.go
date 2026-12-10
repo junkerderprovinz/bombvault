@@ -27,6 +27,9 @@ type NativePaths struct {
 	// folder writes unless they pick another.
 	BackupDir  string
 	RestoreDir string
+	// ToolsDir holds the restic and rclone programs the app unpacks. It has
+	// to be a folder only the user the app runs as can change.
+	ToolsDir string
 }
 
 // KeyStore loads and saves the APP_KEY at a path. A nil Load or Save keeps

@@ -20,6 +20,7 @@ func TestADesktopOnWindowsKeepsItsFilesForTheWholeMachine(t *testing.T) {
 		HostMountRoot: "/",
 		BackupDir:     `D:\Users\anna\AppData\Local\BombVault Desktop`,
 		RestoreDir:    `D:\Users\anna\BombVault\Restored`,
+		ToolsDir:      `D:\Users\anna\AppData\Local\BombVault Desktop\bin`,
 	}
 	if p != want {
 		t.Errorf("paths = %+v, want %+v", p, want)

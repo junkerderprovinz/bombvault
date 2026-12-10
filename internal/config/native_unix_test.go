@@ -23,6 +23,7 @@ func TestADesktopOnLinuxKeepsItsFilesWhereXDGSays(t *testing.T) {
 		HostMountRoot: "/",
 		BackupDir:     "/srv/share/bombvault-desktop",
 		RestoreDir:    "/home/anna/BombVault/Restored",
+		ToolsDir:      "/srv/state/bombvault-desktop/bin",
 	}
 	if p != want {
 		t.Errorf("paths = %+v, want %+v", p, want)
@@ -44,6 +45,7 @@ func TestADesktopOnLinuxFallsBackToTheXDGDefaults(t *testing.T) {
 		HostMountRoot: "/",
 		BackupDir:     "/home/anna/.local/share/bombvault-desktop",
 		RestoreDir:    "/home/anna/BombVault/Restored",
+		ToolsDir:      "/home/anna/.local/state/bombvault-desktop/bin",
 	}
 	if p != want {
 		t.Errorf("paths = %+v, want %+v", p, want)
