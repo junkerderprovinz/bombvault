@@ -3,6 +3,7 @@ package api_test
 import (
 	"context"
 	"errors"
+	"fmt"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -275,5 +276,38 @@ func TestABootStartsANetworkOwnerBeforeTheContainersJoiningIt(t *testing.T) {
 	}
 	if left, _ := st.ListContainersStopped(); len(left) != 0 {
 		t.Fatalf("still recorded: %v", left)
+	}
+}
+
+func TestABackupReadsOnlyTheNamespacesOfTheOtherRunningContainers(t *testing.T) {
+	containers := []model.Inspect{sharingContainer("app", "", true)}
+	for i := range 5 {
+		containers = append(containers, sharingContainer(fmt.Sprintf("bystander%d", i), "", true))
+	}
+	d := newSharingDocker(containers...)
+	svc, _ := sharingService(t, d)
+	if _, err := svc.Backup(context.Background(), "app"); err != nil {
+		t.Fatal(err)
+	}
+	for _, call := range d.calls {
+		if strings.HasPrefix(call, "inspect:") && strings.Contains(call, "bystander") {
+			t.Fatalf("a container sharing nothing with the target was inspected in full: %v", d.calls)
+		}
+	}
+}
+
+func TestAContainerJoiningOnlyTheTargetsPIDNamespaceGoesDownWithIt(t *testing.T) {
+	peer := sharingContainer("tracer", "", true)
+	peer.HostConfig.PidMode = "container:app"
+	d := newSharingDocker(sharingContainer("app", "", true), peer, sharingContainer("other", "", true))
+	svc, _ := sharingService(t, d)
+	if _, err := svc.Backup(context.Background(), "app"); err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Contains(d.calls, "stop:id-tracer") || slices.Contains(d.calls, "stop:id-other") {
+		t.Fatalf("only the PID sharer goes down with the target: %v", d.calls)
+	}
+	if !slices.Equal(d.order, []string{"app", "tracer"}) {
+		t.Fatalf("starts = %v, want the target, then its PID sharer", d.order)
 	}
 }

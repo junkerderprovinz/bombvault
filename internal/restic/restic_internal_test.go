@@ -308,13 +308,13 @@ func TestIsMetadataOnlyRestoreFailureJSONForm(t *testing.T) {
 		t.Fatal("a non-permission JSON per-item error must NOT be metadata-only")
 	}
 
-	err := runError([]string{"-r", "/repo", "restore", "--target", "/t", "--", "abc:/p"},
+	err := runError([]string{"-r", "/repo", "restore", "--target", "/t", "--", "abc:/p"}, nil,
 		permLine+"\nFatal: There were 1 errors")
 	if !errors.Is(err, ErrRestoreMetadataOnly) {
 		t.Fatalf("JSON-form metadata-only restore failure must wrap ErrRestoreMetadataOnly, got %v", err)
 	}
 
-	err = runError([]string{"-r", "/repo", "restore", "--target", "/t", "--", "abc:/p"},
+	err = runError([]string{"-r", "/repo", "restore", "--target", "/t", "--", "abc:/p"}, nil,
 		permLine+"\n"+`{"message_type":"exit_error","code":1,"message":"Fatal: There were 1 errors\n"}`)
 	if !errors.Is(err, ErrRestoreMetadataOnly) {
 		t.Fatalf("a tally written as a JSON exit error must still be metadata-only, got %v", err)
@@ -326,7 +326,7 @@ func TestIsMetadataOnlyRestoreFailureJSONForm(t *testing.T) {
 
 func TestARefusedTrustedXattrIsMetadataOnly(t *testing.T) {
 	line := `{"message_type":"error","error":{"message":"xattr.LSet /host/user/user/bombvault/restore/bombvault-drill-containers-1/host/user/user trusted.xfs:autofsck: operation not permitted"},"during":"restore","item":"/host/user/user"}`
-	err := runError([]string{"-r", "/repo", "restore", "--target", "/t", "--", "abc:/"}, line+"\nFatal: There were 1 errors")
+	err := runError([]string{"-r", "/repo", "restore", "--target", "/t", "--", "abc:/"}, nil, line+"\nFatal: There were 1 errors")
 	if !errors.Is(err, ErrRestoreMetadataOnly) {
 		t.Fatalf("a refused trusted.* xattr must count as metadata-only, got %v", err)
 	}
@@ -337,7 +337,7 @@ func TestARefusedTrustedXattrIsMetadataOnly(t *testing.T) {
 // the message, and tags neither real failures nor other subcommands.
 func TestRunErrorTagsMetadataOnlyRestore(t *testing.T) {
 	stderr := "ignoring error for /host/user/restore/docs/a.txt: Lchown: operation not permitted\nFatal: There were 1 errors"
-	err := runError([]string{"-r", "/repo", "restore", "--target", "/t", "--", "abc:/p"}, stderr)
+	err := runError([]string{"-r", "/repo", "restore", "--target", "/t", "--", "abc:/p"}, nil, stderr)
 	if !errors.Is(err, ErrRestoreMetadataOnly) {
 		t.Fatalf("a metadata-only restore failure must wrap ErrRestoreMetadataOnly, got %v", err)
 	}
@@ -348,12 +348,12 @@ func TestRunErrorTagsMetadataOnlyRestore(t *testing.T) {
 		t.Fatalf("host path must be scrubbed, got %q", err.Error())
 	}
 
-	genuine := runError([]string{"-r", "/repo", "restore"}, "Fatal: unable to load snapshot: no matching ID found")
+	genuine := runError([]string{"-r", "/repo", "restore"}, nil, "Fatal: unable to load snapshot: no matching ID found")
 	if errors.Is(genuine, ErrRestoreMetadataOnly) {
 		t.Fatalf("a genuine restore failure must not be tagged metadata-only, got %v", genuine)
 	}
 
-	backup := runError([]string{"-r", "/repo", "backup"}, "ignoring error for /x: operation not permitted\nFatal: There were 1 errors")
+	backup := runError([]string{"-r", "/repo", "backup"}, nil, "ignoring error for /x: operation not permitted\nFatal: There were 1 errors")
 	if errors.Is(backup, ErrRestoreMetadataOnly) {
 		t.Fatalf("only the restore subcommand may be tagged metadata-only, got %v", backup)
 	}
@@ -485,7 +485,7 @@ func TestFailedCommandBackupLogsOnlyResticsOwnLines(t *testing.T) {
 	}
 
 	t.Run("other subcommands", func(t *testing.T) {
-		out := logged(func() { _ = runError([]string{"-r", "/repo", "backup"}, row+"\nFatal: unable to save snapshot") })
+		out := logged(func() { _ = runError([]string{"-r", "/repo", "backup"}, nil, row+"\nFatal: unable to save snapshot") })
 		if !strings.Contains(out, "alice@example.com") {
 			t.Fatalf("a plain backup's log lost part of its stderr:\n%s", out)
 		}
@@ -534,7 +534,7 @@ func TestCommandBackupReasonLeavesOutTheDumpProtocol(t *testing.T) {
 		"signal interrupt received, cleaning up\n" +
 		"subprocess bombvault: bombvault-dbdump-pid 114\n"
 
-	err := commandRunError([]string{"-r", "/repo", "backup"}, stderr)
+	err := commandRunError([]string{"-r", "/repo", "backup"}, nil, stderr)
 	if err == nil {
 		t.Fatal("commandRunError returned no error")
 	}

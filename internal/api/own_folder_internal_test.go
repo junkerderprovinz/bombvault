@@ -4,6 +4,8 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
+	"github.com/junkerderprovinz/bombvault/internal/restic"
 	"os"
 	"path/filepath"
 	"slices"
@@ -646,7 +648,7 @@ func TestAnOwnFolderMoveClearsAStaleLockAtTheNewPlaceForItsCheck(t *testing.T) {
 	vault := f.destination("Vault", vaultRepo)
 	f.hold(f.domainPath("containers"), snap("a1", 100, "container:web"))
 	at := vaultRepo + "/containers"
-	f.eng.checkErr = map[string]error{at: errors.New("unable to create lock in backend: repository is already locked by PID 2498 on BV-950 by root")}
+	f.eng.checkErr = map[string]error{at: fmt.Errorf("unable to create lock in backend: repository is already locked by PID 2498 on BV-950 by root: %w", restic.ErrRepoLocked)}
 	f.eng.onUnlock = func() {
 		f.eng.mu.Lock()
 		delete(f.eng.checkErr, at)

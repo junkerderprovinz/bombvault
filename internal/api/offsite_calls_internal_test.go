@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"errors"
+	"fmt"
 	"io"
 	"maps"
 	"os"
@@ -41,7 +42,7 @@ func (c *countingEngine) count(repo, cmd string) error {
 	}
 	c.calls[key][cmd]++
 	if c.lockedOnce[cmd] && c.calls[key][cmd] == 1 {
-		return errors.New("unable to create lock in backend: repository is already locked by PID 11 on bombvault")
+		return fmt.Errorf("unable to create lock in backend: repository is already locked by PID 11 on bombvault: %w", restic.ErrRepoLocked)
 	}
 	return nil
 }
@@ -88,9 +89,9 @@ func (c *countingEngine) Copy(ctx context.Context, dest, src string, ids []strin
 	return c.ResticEngine.Copy(ctx, dest, src, ids, lim, m)
 }
 
-func (c *countingEngine) ForgetPolicy(ctx context.Context, repo string, p restic.RetentionPolicy, m restic.Mode, tags []string, prune bool) error {
+func (c *countingEngine) ForgetPolicy(ctx context.Context, repo string, p restic.RetentionPolicy, m restic.Mode, tags []string, prune bool) (int, error) {
 	if err := c.count(repo, "forget"); err != nil {
-		return err
+		return 0, err
 	}
 	return c.ResticEngine.ForgetPolicy(ctx, repo, p, m, tags, prune)
 }

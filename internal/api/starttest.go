@@ -298,8 +298,8 @@ func (s *Service) restoreForStartTest(ctx context.Context, settings store.Settin
 	}
 	rctx, cancel := context.WithTimeout(ctx, restoreTimeout)
 	defer cancel()
-	if _, want, sErr := s.engine.StatsRestoreSize(rctx, repo, snapshotID, mode); sErr == nil && want > 0 {
-		if free, fErr := s.diskFreeFn()(sandbox); fErr == nil && free < uint64(want) {
+	if free, fErr := s.diskFreeFn()(sandbox); fErr == nil {
+		if want, sErr := s.restoreOverflow(rctx, repo, []string{snapshotID}, mode, free); sErr == nil && want > 0 {
 			return startTestSetupError{fmt.Errorf("not enough free space in the restore folder: the backup needs %d bytes, %d are free", want, free)}
 		}
 	}

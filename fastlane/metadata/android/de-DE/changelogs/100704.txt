@@ -1,1 +1,0 @@
-BombVault 10.7.4 behebt „Größe nach Ordner“ nach einer Sicherung, das scheiterte, wenn die Aufbewahrung den Snapshot zum Vergleich gerade entfernt hatte.

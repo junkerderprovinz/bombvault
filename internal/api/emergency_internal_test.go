@@ -4,7 +4,8 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
-	"errors"
+	"fmt"
+	"github.com/junkerderprovinz/bombvault/internal/restic"
 	"log"
 	"os"
 	"strings"
@@ -185,7 +186,7 @@ func TestAKeyThatOpensNothingIsNotTakenOver(t *testing.T) {
 	f := newPlacementFixture(t)
 	for _, place := range append([]string{"rest:https://box:8000/vms"}, f.domainPath("containers"), f.domainPath("vms"), f.domainPath("files")) {
 		f.eng.opens[place] = false
-		f.eng.openErr[place] = errors.New("Fatal: wrong password or no key found")
+		f.eng.openErr[place] = fmt.Errorf("Fatal: %w", restic.ErrWrongPassword)
 	}
 
 	res, view := f.emergency("POST", "/api/emergency/read", map[string]any{"kit": kit})

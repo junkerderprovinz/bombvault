@@ -235,6 +235,27 @@ func TestAPhoneEndsWithTheAccountThatLetItIn(t *testing.T) {
 	}
 }
 
+func TestAPhoneSignsOutWhenItsAccountSignsOutEverywhere(t *testing.T) {
+	in := newInstance(t, "attic", strings.Repeat("b2", 32))
+	f := friendOf(t, in)
+	hash, epoch, _ := in.h.phoneSigning()
+	phone := listedPhoneSession(t, in.st, in.appKey, hash, epoch)
+	if err := in.st.SetPhoneAccount(wordsHolderID, f.account); err != nil {
+		t.Fatal(err)
+	}
+	if w := kitRequest(t, in.router, http.MethodDelete, "me/sessions", f.session, nil); w.Code != http.StatusOK {
+		t.Fatalf("sign out everywhere: %d %s", w.Code, w.Body.String())
+	}
+	in.as(phone, func() {
+		if code, _ := in.do(t, http.MethodGet, "/api/status", nil); code != http.StatusUnauthorized {
+			t.Fatalf("the phone after its account signed out everywhere: %d", code)
+		}
+	})
+	if _, ok := in.h.phoneSessionCookie(wordsHolderID, phone); ok {
+		t.Fatal("the phone opened a page over the relay after its account signed out everywhere")
+	}
+}
+
 func TestAFortressTabEndsWithItsAccount(t *testing.T) {
 	in := newInstance(t, "attic", strings.Repeat("b2", 32))
 	f := friendOf(t, in)

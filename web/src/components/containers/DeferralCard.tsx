@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { setDeferral, type ActivityPreset, type AtDeadline, type DeferralPatch, type DeferralPolicy, type DeferredBackup } from "../../lib/api";
 import { deferralSentence } from "../../lib/deferral";
 import { useT } from "../../lib/i18n";
@@ -89,6 +89,8 @@ export function DeferralCard({
   const uid = useId();
   const [policy, setPolicy] = useState(initial);
   const [apiKey, setApiKey] = useState("");
+  const latest = useRef(initial);
+  const oneShot = useRef<Pick<DeferralPatch, "apiKey" | "apiKeyClear">>({});
   // The rate the switch brings back after it was off.
   const [lastKiB, setLastKiB] = useState(initial.netKiB > 0 ? initial.netKiB : NEW_NET_KIB);
 
@@ -106,20 +108,35 @@ export function DeferralCard({
     return false;
   }
 
-  function change(patch: Partial<DeferralPolicy>, extra: Partial<DeferralPatch> = {}) {
+  // The key and its removal go out once, with whichever save fires next, so
+  // an edit right after them does not drop them.
+  function saveSoon(next: DeferralPolicy) {
+    latest.current = next;
+    debouncedSave(() => {
+      const extra = oneShot.current;
+      oneShot.current = {};
+      void save({ ...patchOf(latest.current), ...extra }).then((ok) => {
+        if (ok && extra.apiKey) setPolicy((p) => ({ ...p, apiKeySet: true }));
+      });
+    });
+  }
+
+  function change(patch: Partial<DeferralPolicy>, clearKey = false) {
     const next = { ...policy, ...patch };
     setPolicy(next);
-    debouncedSave(() => void save({ ...patchOf(next), ...extra }));
+    if (clearKey) oneShot.current = { apiKeyClear: true };
+    saveSoon(next);
   }
 
   function changeKey(value: string) {
     setApiKey(value);
-    debouncedSave(() => {
-      if (value.trim() === "") return;
-      void save({ ...patchOf(policy), apiKey: value.trim() }).then((ok) => {
-        if (ok) setPolicy((p) => ({ ...p, apiKeySet: true }));
-      });
-    });
+    const key = value.trim();
+    if (key === "") {
+      delete oneShot.current.apiKey;
+      return;
+    }
+    oneShot.current = { ...oneShot.current, apiKey: key };
+    saveSoon(policy);
   }
 
   const preset = policy.preset;
@@ -143,7 +160,7 @@ export function DeferralCard({
             value={preset}
             onChange={(value) => {
               // Without a server to ask, a stored key has nothing to open.
-              change({ preset: value, apiKeySet: value === "" ? false : policy.apiKeySet }, value === "" ? { apiKeyClear: true } : {});
+              change({ preset: value, apiKeySet: value === "" ? false : policy.apiKeySet }, value === "");
               if (value === "") setApiKey("");
             }}
             options={PRESETS.map((p) => ({ value: p.value, label: p.name ?? t("deferral.presetNone") }))}

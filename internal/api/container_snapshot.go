@@ -39,15 +39,25 @@ type snapNames struct {
 // function that frees it again, which the run calls once its snapshot is
 // destroyed.
 func (n *snapNames) reserve(now time.Time) (string, func()) {
+	return n.reserveAs(zfs.SnapshotName, now)
+}
+
+// reserveReplica is reserve for the snapshot a replica run takes, so nested
+// items replicating in one second do not both try the same name.
+func (n *snapNames) reserveReplica(now time.Time) (string, func()) {
+	return n.reserveAs(zfs.ReplicaSnapshotName, now)
+}
+
+func (n *snapNames) reserveAs(nameAt func(time.Time) string, now time.Time) (string, func()) {
 	n.mu.Lock()
 	defer n.mu.Unlock()
 	if n.inUse == nil {
 		n.inUse = map[string]bool{}
 	}
-	name := zfs.SnapshotName(now)
+	name := nameAt(now)
 	for n.inUse[name] {
 		now = now.Add(time.Second)
-		name = zfs.SnapshotName(now)
+		name = nameAt(now)
 	}
 	n.inUse[name] = true
 	return name, sync.OnceFunc(func() {

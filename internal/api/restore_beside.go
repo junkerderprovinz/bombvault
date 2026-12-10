@@ -193,10 +193,6 @@ func (s *Service) guardBesideRoom(ctx context.Context, ref repoRef, snapshotID s
 	if isPlanOnly(ctx) || len(roots) == 0 {
 		return nil
 	}
-	_, want, err := s.engine.StatsRestoreSize(ctx, ref.repo, snapshotID, ref.mode)
-	if err != nil || want <= 0 {
-		return nil
-	}
 	var at diskStatResult
 	for i, r := range roots {
 		st, err := s.diskStatFn()(nearestExistingDir(r.copy))
@@ -205,7 +201,8 @@ func (s *Service) guardBesideRoom(ctx context.Context, ref repoRef, snapshotID s
 		}
 		at = st
 	}
-	if at.Free < uint64(want) {
+	want, err := s.restoreOverflow(ctx, ref.repo, []string{snapshotID}, ref.mode, at.Free)
+	if err == nil && want > 0 {
 		return destinationRefusal("not enough free space for a copy next to the original: it needs %d bytes and %s has %d free", want, s.toHostPath(path.Dir(roots[0].copy)), at.Free)
 	}
 	return nil

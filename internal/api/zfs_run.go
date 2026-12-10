@@ -363,7 +363,9 @@ func (s *Service) backupZFSToRepo(ctx context.Context, id string) (_ backup.Summ
 	// The root dataset, not the row id: it is the key the progress stream
 	// publishes under, and the only one a Cancel button ever has in hand.
 	key := zfsDomain + ":" + d.Dataset
-	s.registerBackupCancel(ctx, key, cancel)
+	if err := s.registerBackupCancel(ctx, key, cancel); err != nil {
+		return backup.Summary{}, err
+	}
 	defer s.endBackupCancel(key, &retErr)
 
 	if s.zfs == nil {

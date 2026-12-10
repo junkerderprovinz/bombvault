@@ -2,6 +2,8 @@ package api
 
 import (
 	"errors"
+	"fmt"
+	"github.com/junkerderprovinz/bombvault/internal/restic"
 	"reflect"
 	"strings"
 	"testing"
@@ -284,7 +286,7 @@ func TestAnOwnFolderStaysWhereItIsWhenItsKeyDoesNotOpenALeftCopy(t *testing.T) {
 		err  error
 		code string
 	}{
-		"another key":      {errors.New("Fatal: wrong password or no key found"), "repo-wrong-key"},
+		"another key":      {fmt.Errorf("Fatal: %w", restic.ErrWrongPassword), "repo-wrong-key"},
 		"a place far away": {errors.New("dial tcp: no route to host"), "place-unchecked"},
 	} {
 		t.Run(name, func(t *testing.T) {

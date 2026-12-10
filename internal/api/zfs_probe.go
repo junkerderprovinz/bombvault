@@ -370,7 +370,8 @@ func (s *Service) ProbeZFSSnapshotAccess(ctx context.Context, id string) ZFSChec
 		return check
 	}
 
-	snap := zfs.SnapshotName(time.Now().UTC())
+	snap, free := s.snapNames.reserve(time.Now())
+	defer free()
 	sctx, cancel := context.WithTimeout(ctx, zfsSnapshotTimeout)
 	defer cancel()
 	if err := s.zfs.SnapshotRecursive(sctx, d.Dataset, snap); err != nil {

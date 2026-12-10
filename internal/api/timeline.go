@@ -31,7 +31,13 @@ type timelinePlace struct {
 	AppendOnly bool   `json:"appendOnly"`
 	State      string `json:"state"` // "read" | "unchecked" | "unreadable"
 	Error      string `json:"error,omitempty"`
+	Code       string `json:"code,omitempty"`
+	SnapshotID string `json:"snapshotId,omitempty"` // the damaged snapshot, with codeSnapshotDamaged
 }
+
+// codeSnapshotDamaged is a place or a failure that one damaged snapshot keeps
+// from being listed.
+const codeSnapshotDamaged = "snapshot-damaged"
 
 // timelineMark is what one place holds of one backup.
 type timelineMark struct {
@@ -401,6 +407,9 @@ func (s *Service) readPlace(ctx context.Context, it timelineItem, p placeRef) (t
 	own, err := s.ownedAt(ctx, it, p)
 	if err != nil {
 		p.State, p.Error = "unreadable", scrubError(err)
+		if damaged, ok := errors.AsType[*restic.SnapshotDamagedError](err); ok {
+			p.Code, p.SnapshotID = codeSnapshotDamaged, damaged.ID
+		}
 		return p.timelinePlace, []timelineRow{}
 	}
 	p.State = "read"

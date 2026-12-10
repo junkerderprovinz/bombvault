@@ -93,11 +93,21 @@ func TestReplacingASectionKeepsTheOthers(t *testing.T) {
 	if got := replaceRcloneSection(conf, "a", ""); got != "[b]\ntype = webdav\n" {
 		t.Fatalf("removing a = %q", got)
 	}
-	if got := replaceRcloneSection(conf, "B", "[B]\ntype = smb\n"); got != "[a]\ntype = s3\n\n[B]\ntype = smb\n" {
+	if got := replaceRcloneSection(conf, "b", "[b]\ntype = smb\n"); got != "[a]\ntype = s3\n\n[b]\ntype = smb\n" {
 		t.Fatalf("replacing b = %q", got)
 	}
 	if got := freeRemoteName(conf, "a"); got != "a-2" {
 		t.Fatalf("freeRemoteName = %q, want a-2", got)
+	}
+}
+
+func TestSectionNamesDifferingInCaseAreSeparateRemotes(t *testing.T) {
+	conf := "[nas]\ntype = smb\n"
+	if got := replaceRcloneSection(conf, "NAS", "[NAS]\ntype = webdav\n"); got != "[nas]\ntype = smb\n\n[NAS]\ntype = webdav\n" {
+		t.Fatalf("adding NAS = %q", got)
+	}
+	if got := replaceRcloneSection(conf, "NAS", ""); got != conf {
+		t.Fatalf("removing NAS = %q", got)
 	}
 }
 

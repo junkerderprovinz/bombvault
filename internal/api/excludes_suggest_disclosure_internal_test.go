@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"errors"
+	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -130,7 +131,7 @@ func TestLsStreamSelfHealNeverReplaysIntoFedCollectors(t *testing.T) {
 	eng.streamHook = func(onEntry func(restic.FileEntry)) error {
 		onEntry(restic.FileEntry{Path: root + "/Media", Type: "dir"})
 		onEntry(restic.FileEntry{Path: root + "/Media/big.bin", Type: "file", Size: 500 << 20})
-		return errors.New("repository is already locked exclusively by PID 123")
+		return fmt.Errorf("repository is already locked exclusively by PID 123: %w", restic.ErrRepoLocked)
 	}
 
 	res, err := svc.SuggestExcludes(context.Background(), "plex", "")

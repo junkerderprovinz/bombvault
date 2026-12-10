@@ -20,8 +20,16 @@ const shutdownGrace = 10 * time.Second
 // progress key so shutdown and CancelBackupRun can reach it, and the context it
 // cancels, so CancelBackupRun can tell a backup the stall guard already stopped.
 // Pair it with a deferred unregisterBackupCancel.
-func (s *Service) registerBackupCancel(ctx context.Context, key string, cancel context.CancelFunc) {
+//
+// Once BeginShutdown ran it refuses, so a scheduled pass cannot start its next
+// backup in the seconds before Docker kills the process. The check shares the
+// lock with BeginShutdown's sweep, so a backup is either swept or refused.
+func (s *Service) registerBackupCancel(ctx context.Context, key string, cancel context.CancelFunc) error {
 	s.cancelMu.Lock()
+	defer s.cancelMu.Unlock()
+	if s.shuttingDown.Load() {
+		return errShuttingDown
+	}
 	if s.backupCancels == nil {
 		s.backupCancels = map[string]context.CancelFunc{}
 	}
@@ -30,7 +38,7 @@ func (s *Service) registerBackupCancel(ctx context.Context, key string, cancel c
 	}
 	s.backupCancels[key] = cancel
 	s.backupCtxs[key] = ctx
-	s.cancelMu.Unlock()
+	return nil
 }
 
 // bindBackupRun records the run the backup under key writes, so a cancel aimed
@@ -62,23 +70,27 @@ func (s *Service) unregisterBackupCancel(key string) {
 // can only tell from the error itself.
 var errBackupCancelled = errors.New("backup cancelled by the user")
 
+// errShuttingDown refuses a backup that would start after the stop signal. It
+// counts as cancelled, so the pass it belongs to records no failure.
+var errShuttingDown error = cancelledBackupError{errors.New("BombVault is shutting down")}
+
 type cancelledBackupError struct{ err error }
 
 func (e cancelledBackupError) Error() string   { return e.err.Error() }
 func (e cancelledBackupError) Unwrap() []error { return []error{e.err, errBackupCancelled} }
 
 // endBackupCancel is the deferred unregisterBackupCancel of a backup that
-// returns *err. A failure of a backup the user cancelled comes back matching
-// errBackupCancelled.
+// returns *err. A failure of a backup the user cancelled, or one that ends after
+// the stop signal, comes back matching errBackupCancelled, as its run row says.
 func (s *Service) endBackupCancel(key string, err *error) {
-	if *err != nil && s.backupWasCancelled(key) {
+	if *err != nil && (s.backupWasCancelled(key) || s.shuttingDown.Load()) {
 		*err = cancelledBackupError{*err}
 	}
 	s.unregisterBackupCancel(key)
 }
 
-// IsBackupCancelled reports whether err is the failure of a backup the user
-// cancelled, which a round of several items counts as no failure.
+// IsBackupCancelled reports whether err is the failure of a backup the user or
+// the shutdown cancelled, which a round of several items counts as no failure.
 func IsBackupCancelled(err error) bool { return errors.Is(err, errBackupCancelled) }
 
 // backupEnding is the word a log line uses for a backup that returned err.

@@ -2,7 +2,8 @@ package api
 
 import (
 	"context"
-	"errors"
+	"fmt"
+	"github.com/junkerderprovinz/bombvault/internal/restic"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -85,7 +86,7 @@ func TestAnUnreadableDomainPathLeavesTheLocationEmptyAndUnread(t *testing.T) {
 	nas := f.namedRepo("NAS", "nas")
 	f.hold(f.root+"/nas", snap("aaaa0001", 200, "container:nginx"))
 	writeContainerDef(t, f, f.root+"/nas", "nginx")
-	f.eng.listErr = map[string]error{f.domainPath("containers"): errors.New("wrong password or no key found")}
+	f.eng.listErr = map[string]error{f.domainPath("containers"): fmt.Errorf("%w", restic.ErrWrongPassword)}
 	if _, err := f.svc.Discover(context.Background(), false); err == nil {
 		t.Fatal("the unreadable domain path must still reach the caller")
 	}
@@ -363,7 +364,7 @@ func TestAProbeNeverPauses(t *testing.T) {
 // caller never has to branch on ok to read them.
 func TestDiscoverFailureEnvelopeCarriesPausedAndLeftOpen(t *testing.T) {
 	f := newPlacementFixture(t)
-	f.eng.listErr = map[string]error{f.domainPath("containers"): errors.New("wrong password or no key found")}
+	f.eng.listErr = map[string]error{f.domainPath("containers"): fmt.Errorf("%w", restic.ErrWrongPassword)}
 	res := f.do(http.MethodPost, "/api/discover", nil)
 	if res["ok"] != false {
 		t.Fatalf("discover = %v, want a failure envelope", res)

@@ -64,16 +64,11 @@ const TO_CONTAINER_SETTINGS: WayStep[] = ["/backups", "container", { within: "en
 /** Every release that brought something new, newest first. */
 export const RELEASES: Release[] = [
   {
-    version: "10.7.13",
+    version: "10.8.0",
     changes: [
       { id: "borgmatic-import", text: "whatsNew.borgmaticImport" },
       { id: "vorta-import", text: "whatsNew.vortaImport" },
       { id: "import-secrets", text: "whatsNew.importSecrets" },
-    ],
-  },
-  {
-    version: "10.7.7",
-    changes: [
       { id: "yggdrasil-links", text: "whatsNew.yggdrasilLinks" },
       {
         id: "settings-components",
@@ -82,11 +77,6 @@ export const RELEASES: Release[] = [
         way: ["/settings", "/settings/info"],
         text: "whatsNew.componentLibraries",
       },
-    ],
-  },
-  {
-    version: "10.7.3",
-    changes: [
       { id: "host-volumes", text: "whatsNew.hostVolumes" },
       // The choice stands in the window that Restore in the selection bar opens.
       {

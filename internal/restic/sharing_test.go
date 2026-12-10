@@ -128,7 +128,7 @@ func TestAPassOverAWholeSharedRepositoryIsRefused(t *testing.T) {
 	r := restic.Restic{Bin: filepath.Join(t.TempDir(), "no-restic")}
 	m := restic.Mode{Host: ownHost, Sharing: restic.SharingOwner}
 	p := restic.RetentionPolicy{KeepLast: 3}
-	if err := r.ForgetPolicy(context.Background(), "/repo", p, m, nil, true); !errors.Is(err, restic.ErrSharedRepoWide) {
+	if _, err := r.ForgetPolicy(context.Background(), "/repo", p, m, nil, true); !errors.Is(err, restic.ErrSharedRepoWide) {
 		t.Errorf("forget: err = %v, want ErrSharedRepoWide", err)
 	}
 	if _, err := r.ForgetPreview(context.Background(), "/repo", p, m); !errors.Is(err, restic.ErrSharedRepoWide) {
@@ -141,7 +141,7 @@ func TestEachServerKeepsItsOwnHistoryOfAnEntryBothBackUp(t *testing.T) {
 	r, ctx := restic.Restic{Bin: "restic"}, context.Background()
 	owner := restic.Mode{Host: ownHost, Sharing: restic.SharingOwner}
 
-	if err := r.ForgetPolicy(ctx, repo, restic.RetentionPolicy{KeepLast: 1}, owner, []string{"container:plex"}, false); err != nil {
+	if _, err := r.ForgetPolicy(ctx, repo, restic.RetentionPolicy{KeepLast: 1}, owner, []string{"container:plex"}, false); err != nil {
 		t.Fatal(err)
 	}
 	every, err := r.SnapshotsOfEveryHost(ctx, repo, owner)

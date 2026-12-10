@@ -25,6 +25,11 @@ func (s *Service) SetResticCacheDir(dir string) { s.resticCacheDir = dir }
 //     subdirectories are evicted until the total fits. The most recently used
 //     one is always kept, as it most likely belongs to a running operation.
 func (s *Service) TrimResticCache(ctx context.Context) {
+	// The process is about to be killed, and a cleanup started now only logs
+	// its own cancellation.
+	if s.IsShuttingDown() {
+		return
+	}
 	// A second caller is turned away rather than queued. The after-bulk hook
 	// fires for every per-item cron entry, so several trims can start in the
 	// same minute, and each would measure the whole cache and evict on its own.

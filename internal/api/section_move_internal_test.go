@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"slices"
 	"strings"
 	"testing"
@@ -227,7 +228,7 @@ func TestAMoveClearsAStaleLockAtTheNewPlaceForItsCheck(t *testing.T) {
 	_, vms := boxWithVMs(f)
 	vault := f.destination("Vault", vaultRepo)
 	at := vaultRepo + "/vms"
-	f.eng.checkErr = map[string]error{at: errors.New("unable to create lock in backend: repository is already locked by PID 2498 on BV-950 by root")}
+	f.eng.checkErr = map[string]error{at: fmt.Errorf("unable to create lock in backend: repository is already locked by PID 2498 on BV-950 by root: %w", restic.ErrRepoLocked)}
 	f.eng.onUnlock = func() {
 		f.eng.mu.Lock()
 		delete(f.eng.checkErr, at)

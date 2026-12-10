@@ -126,9 +126,9 @@ func (e *retentionListEngine) Snapshots(context.Context, string, restic.Mode) ([
 	return e.snaps, nil
 }
 
-func (e *retentionListEngine) ForgetPolicy(_ context.Context, _ string, _ restic.RetentionPolicy, _ restic.Mode, tags []string, _ bool) error {
+func (e *retentionListEngine) ForgetPolicy(_ context.Context, _ string, _ restic.RetentionPolicy, _ restic.Mode, tags []string, _ bool) (int, error) {
 	e.forgetTags = append(e.forgetTags, tags)
-	return nil
+	return 0, nil
 }
 
 func (e *retentionListEngine) Unlock(context.Context, string, bool, restic.Mode) error { return nil }

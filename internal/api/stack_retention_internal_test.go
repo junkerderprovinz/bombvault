@@ -131,9 +131,9 @@ func (e *stackEngine) Snapshots(context.Context, string, restic.Mode) ([]restic.
 	return e.snaps, nil
 }
 
-func (e *stackEngine) ForgetPolicy(_ context.Context, _ string, _ restic.RetentionPolicy, _ restic.Mode, tags []string, prune bool) error {
+func (e *stackEngine) ForgetPolicy(_ context.Context, _ string, _ restic.RetentionPolicy, _ restic.Mode, tags []string, prune bool) (int, error) {
 	e.forgets = append(e.forgets, stackForget{Tag: strings.Join(tags, ","), Prune: prune})
-	return nil
+	return 0, nil
 }
 
 func (e *stackEngine) Prune(context.Context, string, restic.Mode) error {

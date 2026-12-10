@@ -1,1 +1,0 @@
-BombVault 10.7.3 sichert Docker-Volumes außerhalb von Host Data, holt Bridge-Netzwerke mit ihren Containern zurück und lässt Ordner-Sets große Dateien überspringen.

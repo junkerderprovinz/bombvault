@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -104,6 +105,14 @@ func TestResticTalker(t *testing.T) {
 	case "wrongkey":
 		fmt.Fprintln(os.Stderr, wrongKeyLine)
 		os.Exit(12)
+	case "locked":
+		fmt.Fprintln(os.Stderr, "unable to create lock in backend: repository is already locked exclusively by PID 4711 on tower by root (UID 0, GID 0)")
+		fmt.Fprintln(os.Stderr, "lock was created at 2026-12-09 03:00:12 (2m4s ago)")
+		fmt.Fprintln(os.Stderr, "the `unlock` command can be used to remove stale locks")
+		os.Exit(11)
+	case "lockdenied":
+		fmt.Fprintln(os.Stderr, "Fatal: unable to create lock in backend: open /repo/locks/1a2b: permission denied")
+		os.Exit(1)
 	case "nobucket":
 		fmt.Fprintln(os.Stderr, bucketMissingLine)
 		time.Sleep(30 * time.Second)
@@ -279,5 +288,106 @@ func TestAFileNamedLikeTheAnswerDoesNotStopABackup(t *testing.T) {
 	}
 	if stopped {
 		t.Fatal("a line about a file stopped the run")
+	}
+}
+
+// perFileErrors is the stderr of a restore that cannot set the owner of any
+// file it writes, n lines of it.
+func perFileErrors(n int) []byte {
+	var b bytes.Buffer
+	for i := range n {
+		fmt.Fprintf(&b, "ignoring error for /mnt/user/appdata/app/file%07d: lchown: operation not permitted\n", i)
+	}
+	return b.Bytes()
+}
+
+func TestAStderrFullOfPerFileErrorsDoesNotHoldResticUp(t *testing.T) {
+	w := stderrWatch{stop: func() error { return nil }}
+	out := perFileErrors(250_000)
+	start := time.Now()
+	for chunk := range slices.Chunk(out, 32<<10) {
+		if _, err := w.Write(chunk); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if took := time.Since(start); took > 5*time.Second {
+		t.Fatalf("taking %d MB of stderr took %s", len(out)>>20, took)
+	}
+	if kept := len(w.String()); kept > 2*subprocessStderrCap+1 {
+		t.Fatalf("%d bytes of stderr kept, want at most both ends", kept)
+	}
+}
+
+func TestTheBucketAnswerIsSeenWhenItArrivesInPieces(t *testing.T) {
+	stopped := false
+	w := stderrWatch{stop: func() error { stopped = true; return nil }}
+	line := []byte(bucketMissingLine + "\n")
+	for _, part := range [][]byte{perFileErrors(3), line[:20], line[20:]} {
+		if _, err := w.Write(part); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if !stopped || !w.bucketMissing {
+		t.Fatal("the missing bucket went unnoticed")
+	}
+}
+
+// jsonPermErrors is the --json stderr of a restore that cannot set the owner
+// of n files, with a long path, as restic writes it to /mnt/user.
+func jsonPermErrors(from, n int) string {
+	var b strings.Builder
+	for i := from; i < from+n; i++ {
+		fmt.Fprintf(&b, `{"message_type":"error","error":{"message":"Lchown: lchown /host/user/restore/appdata/app/data/file%07d.bin: operation not permitted"},"during":"restore","item":"/appdata/app/data/file%07d.bin"}`+"\n", i, i)
+	}
+	return b.String()
+}
+
+func restoreThroughWatch(t *testing.T, stderr string) error {
+	t.Helper()
+	w := stderrWatch{stop: func() error { return nil }}
+	for chunk := range slices.Chunk([]byte(stderr), 4<<10) {
+		if _, err := w.Write(chunk); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return stderrError([]string{"-r", "/repo", "restore", "--target", "/t", "--", "abc:/p"}, w.String())
+}
+
+func TestAnOwnershipOnlyRestoreTooLongToKeepStaysMetadataOnly(t *testing.T) {
+	err := restoreThroughWatch(t, jsonPermErrors(0, 20200)+"Fatal: There were 20200 errors\n")
+	if !errors.Is(err, ErrRestoreMetadataOnly) {
+		t.Fatalf("a restore with only ownership errors failed: %v", err)
+	}
+}
+
+func TestARealErrorAmongDroppedOwnershipLinesFailsTheRestore(t *testing.T) {
+	noSpace := `{"message_type":"error","error":{"message":"open /host/user/restore/big.bin: no space left on device"},"during":"restore","item":"/big.bin"}` + "\n"
+	err := restoreThroughWatch(t, jsonPermErrors(0, 10000)+noSpace+jsonPermErrors(10000, 10200)+"Fatal: There were 20201 errors\n")
+	if err == nil || errors.Is(err, ErrRestoreMetadataOnly) {
+		t.Fatalf("a full disk in the middle of the output was taken for ownership errors: %v", err)
+	}
+}
+
+func TestResticsExitCodeNamesALockedRepositoryAndAWrongPassword(t *testing.T) {
+	r := Restic{Bin: os.Args[0]}
+	args := []string{"-test.run=^TestResticTalker$", "--", "snapshots"}
+	counted := progress.WithCountSink(context.Background(), func(progress.CountProgress) {})
+	for talker, want := range map[string]error{"locked": ErrRepoLocked, "wrongkey": ErrWrongPassword} {
+		t.Setenv(resticTalkerEnv, talker)
+		if _, err := r.run(context.Background(), args, Mode{}); !errors.Is(err, want) {
+			t.Errorf("%s: run = %v, want %v", talker, err, want)
+		}
+		if err := r.runCounted(counted, args, Mode{}); !errors.Is(err, want) {
+			t.Errorf("%s: runCounted = %v, want %v", talker, err, want)
+		}
+	}
+}
+
+func TestALockThatCannotBeWrittenIsNoLockConflict(t *testing.T) {
+	r := Restic{Bin: os.Args[0]}
+	t.Setenv(resticTalkerEnv, "lockdenied")
+	_, err := r.run(context.Background(), []string{"-test.run=^TestResticTalker$", "--", "snapshots"}, Mode{})
+	if err == nil || errors.Is(err, ErrRepoLocked) {
+		t.Fatalf("a lock file restic may not write is a failure of its own, got %v", err)
 	}
 }

@@ -3964,6 +3964,10 @@ export interface TimelinePlace {
   appendOnly: boolean;
   state: "read" | "unchecked" | "unreadable";
   error?: string;
+  /** "snapshot-damaged" when one damaged snapshot keeps the place from being listed. */
+  code?: string;
+  /** The damaged snapshot, with that code. */
+  snapshotId?: string;
 }
 
 export interface TimelineMark {

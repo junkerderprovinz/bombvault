@@ -101,6 +101,10 @@ func (e *startTestEngine) Unlock(_ context.Context, _ string, removeAll bool, _ 
 	return nil
 }
 
+func (e *startTestEngine) Snapshot(_ context.Context, _, id string, _ restic.Mode) (restic.Snapshot, error) {
+	return restic.Snapshot{ID: id}, nil
+}
+
 func (e *startTestEngine) StatsRestoreSize(context.Context, string, string, restic.Mode) (int, int64, error) {
 	return 0, 0, nil
 }

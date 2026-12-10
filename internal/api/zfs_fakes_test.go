@@ -317,12 +317,12 @@ func (e *zfsFakeEngine) BackupDir(ctx context.Context, repo, dir string, tags []
 	return sum, nil
 }
 
-func (e *zfsFakeEngine) ForgetPolicy(_ context.Context, _ string, _ restic.RetentionPolicy, _ restic.Mode, tags []string, prune bool) error {
+func (e *zfsFakeEngine) ForgetPolicy(_ context.Context, _ string, _ restic.RetentionPolicy, _ restic.Mode, tags []string, prune bool) (int, error) {
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	e.forgetTags = append(e.forgetTags, tags...)
 	e.forgetPruned = append(e.forgetPruned, prune)
-	return nil
+	return 0, nil
 }
 
 func (e *zfsFakeEngine) Prune(context.Context, string, restic.Mode) error {
@@ -368,6 +368,10 @@ func (e *zfsFakeEngine) RestoreSubtreeTo(_ context.Context, _, snapshotID, subtr
 func (e *zfsFakeEngine) RestoreSubtreeInclude(_ context.Context, _, snapshotID, subtreePath, includePath, target string, _ restic.Mode) error {
 	e.recordRestore("RestoreSubtreeInclude|" + snapshotID + "|" + subtreePath + "|" + includePath + "->" + target)
 	return nil
+}
+
+func (e *zfsFakeEngine) Snapshot(_ context.Context, _, id string, _ restic.Mode) (restic.Snapshot, error) {
+	return restic.Snapshot{ID: id}, nil
 }
 
 func (e *zfsFakeEngine) StatsRestoreSize(context.Context, string, string, restic.Mode) (int, int64, error) {

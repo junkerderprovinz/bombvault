@@ -7,6 +7,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { I18nProvider, en } from "../../lib/i18n";
 import { ToastProvider } from "../../lib/toast";
 import type { DeferralPatch, DeferredBackup } from "../../lib/api";
+import { settle } from "../selectField.testsupport";
 
 const saved: DeferralPatch[] = [];
 
@@ -125,4 +126,48 @@ it("says when a waiting backup is tried again and what happens at its deadline",
   expect(line.textContent).toContain("Plex has 2 active sessions");
   expect(line.textContent).toContain(en["deferral.deadlineBackUp"].split(" {time}")[0]);
   expect(line.textContent).toMatch(/^[^{}]+$/);
+});
+
+it("sends a pasted key with a switch flipped right after it", async () => {
+  await show(<DeferralCard name="jf" initial={{ ...DEFAULT_DEFERRAL, preset: "jellyfin" }} hueIndex={0} />);
+  await act(async () => {
+    fireEvent.change(screen.getByLabelText(en["deferral.apiKey"]), { target: { value: "abc123" } });
+  });
+  await act(async () => {
+    fireEvent.click(screen.getByRole("switch", { name: new RegExp(en["deferral.failOpen"]) }));
+  });
+  await leave();
+  expect(saved).toHaveLength(1);
+  expect(saved[0]).toMatchObject({ apiKey: "abc123", failOpen: false });
+});
+
+it("keeps a field edit when the key typed after it is erased again", async () => {
+  await show(<DeferralCard name="jf" initial={{ ...DEFAULT_DEFERRAL, preset: "jellyfin" }} hueIndex={0} />);
+  const key = screen.getByLabelText(en["deferral.apiKey"]);
+  await act(async () => {
+    fireEvent.change(screen.getByLabelText(en["deferral.retryMin"]), { target: { value: "60" } });
+  });
+  await act(async () => {
+    fireEvent.change(key, { target: { value: "a" } });
+  });
+  await act(async () => {
+    fireEvent.change(key, { target: { value: "" } });
+  });
+  await leave();
+  expect(saved).toHaveLength(1);
+  expect(saved[0].retryMin).toBe(60);
+  expect(saved[0].apiKey).toBeUndefined();
+});
+
+it("drops the stored key even when a field changes right after the check is switched off", async () => {
+  await show(<DeferralCard name="jf" initial={{ ...DEFAULT_DEFERRAL, preset: "jellyfin", apiKeySet: true }} hueIndex={0} />);
+  const preset = screen.getByRole("combobox", { name: en["deferral.preset"] });
+  await settle(() => fireEvent.click(preset));
+  await settle(() => fireEvent.click(screen.getByRole("option", { name: en["deferral.presetNone"] })));
+  await act(async () => {
+    fireEvent.change(screen.getByLabelText(en["deferral.retryMin"]), { target: { value: "60" } });
+  });
+  await leave();
+  expect(saved).toHaveLength(1);
+  expect(saved[0]).toMatchObject({ preset: "", apiKeyClear: true, retryMin: 60 });
 });

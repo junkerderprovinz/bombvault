@@ -141,7 +141,7 @@ func TestStartupSweepRemovesDestroyKilledAtShutdown(t *testing.T) {
 	s, st, host, _ := zfsRunFixture(t, zfsTwoDatasetTree())
 	d := zfsSeedItem(t, st, zfsRoot)
 	host.destroyErr = context.DeadlineExceeded
-	s.shuttingDown.Store(true)
+	host.onTree = func() { s.shuttingDown.Store(true) }
 
 	if _, err := s.BackupZFSDataset(context.Background(), d.ID); err != nil {
 		t.Fatalf("backup: %v", err)
@@ -152,6 +152,7 @@ func TestStartupSweepRemovesDestroyKilledAtShutdown(t *testing.T) {
 	}
 
 	s.shuttingDown.Store(false)
+	host.onTree = nil
 	host.destroyErr = nil
 	host.snaps = []zfs.SnapshotEntry{{Dataset: zfsRoot, Name: stamp[0]}}
 	var logged bytes.Buffer

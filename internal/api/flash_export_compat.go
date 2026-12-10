@@ -46,12 +46,9 @@ func flashZipJunkEntry(name string, uncompressedSize uint64) bool {
 	return false
 }
 
-// recompressFlashZip rewrites the zip from restic's `dump -a zip`, which
-// stores every entry uncompressed, into dst with every entry deflated, and
-// drops junk entries on the way. The Unraid USB Creator fails part-way
-// through extracting an all-stored archive (#136), and restic has no flag to
-// choose the compression method.
-func recompressFlashZip(src io.ReaderAt, size int64, dst io.Writer) error {
+// filterFlashZip copies the zip from restic's `dump -a zip` into dst without
+// its junk entries. The entries go across as restic compressed them.
+func filterFlashZip(src io.ReaderAt, size int64, dst io.Writer) error {
 	zr, err := zip.NewReader(src, size)
 	if err != nil {
 		return fmt.Errorf("open dumped zip: %w", err)
@@ -61,52 +58,20 @@ func recompressFlashZip(src io.ReaderAt, size int64, dst io.Writer) error {
 		if flashZipJunkEntry(f.Name, f.UncompressedSize64) {
 			continue
 		}
-		if err := copyZipEntry(zw, f); err != nil {
-			return fmt.Errorf("recompress %s: %w", f.Name, err)
+		if err := zw.Copy(f); err != nil {
+			return fmt.Errorf("copy %s: %w", f.Name, err)
 		}
 	}
 	return zw.Close()
 }
 
-// copyZipEntry writes one entry of a source zip into zw, deflated. It builds
-// a new header instead of reusing f.FileHeader, because the source's Extra
-// field may hold a Zip64 record that conflicts with the one zip.Writer adds
-// for the new size.
-func copyZipEntry(zw *zip.Writer, f *zip.File) error {
-	hdr := &zip.FileHeader{
-		Name:     f.Name,
-		Modified: f.Modified,
-		Comment:  f.Comment,
-		Method:   zip.Deflate,
-	}
-	if f.FileInfo().IsDir() || f.UncompressedSize64 == 0 {
-		hdr.Method = zip.Store
-	}
-	hdr.SetMode(f.Mode())
-	w, err := zw.CreateHeader(hdr)
-	if err != nil {
-		return err
-	}
-	r, err := f.Open()
-	if err != nil {
-		return err
-	}
-	defer func() { _ = r.Close() }()
-	// Copying exactly the declared size stops a corrupt entry that inflates
-	// past its header (gosec G110) and reports one that falls short.
-	if _, err := io.CopyN(w, r, int64(f.UncompressedSize64)); err != nil { //nolint:gosec // G115: a real zip entry size (flash backups are GBs at most), nowhere near MaxInt64
-		return fmt.Errorf("copy %d declared bytes: %w", f.UncompressedSize64, err)
-	}
-	return nil
-}
-
-// dumpFlashZipCompat runs engine.DumpZip and passes its output through
-// recompressFlashZip on the way to dst. Reading a zip needs random access,
+// dumpFlashZip runs engine.DumpZip and passes its output through
+// filterFlashZip on the way to dst. Reading a zip needs random access,
 // which the HTTP response or an age pipe cannot give, so the dump is staged
 // in a scratch file under DataDir that is removed afterwards. Each call gets
 // a scratch file of its own, since two downloads and the export after a
 // flash backup can all run at once.
-func (s *Service) dumpFlashZipCompat(ctx context.Context, repo, snapshotID, subfolder string, dst io.Writer, mode restic.Mode) error {
+func (s *Service) dumpFlashZip(ctx context.Context, repo, snapshotID, subfolder string, dst io.Writer, mode restic.Mode) error {
 	if err := os.MkdirAll(s.cfg.DataDir, 0o700); err != nil { //nolint:gosec // G301: app-private data dir, not shared
 		return fmt.Errorf("flash zip: create data dir: %w", err)
 	}
@@ -126,8 +91,8 @@ func (s *Service) dumpFlashZipCompat(ctx context.Context, repo, snapshotID, subf
 	if err != nil {
 		return fmt.Errorf("flash zip: stat scratch file: %w", err)
 	}
-	if err := recompressFlashZip(f, fi.Size(), dst); err != nil {
-		return fmt.Errorf("flash zip: recompress: %w", err)
+	if err := filterFlashZip(f, fi.Size(), dst); err != nil {
+		return fmt.Errorf("flash zip: filter: %w", err)
 	}
 	return nil
 }

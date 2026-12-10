@@ -158,9 +158,10 @@ func TestAMemberNeverForgetsOrPrunesASharedRepositoryWithRestic(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	_, policyErr := f.svc.engine.ForgetPolicy(ctx, dest, restic.RetentionPolicy{KeepLast: 1}, member, []string{"container:plex"}, true)
 	for name, err := range map[string]error{
 		"forget": f.svc.engine.Forget(ctx, dest, []string{snaps[0].ID}, true, member),
-		"policy": f.svc.engine.ForgetPolicy(ctx, dest, restic.RetentionPolicy{KeepLast: 1}, member, []string{"container:plex"}, true),
+		"policy": policyErr,
 		"prune":  f.svc.engine.Prune(ctx, dest, member),
 	} {
 		if !errors.Is(err, restic.ErrSharedMemberPrunes) {

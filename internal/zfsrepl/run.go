@@ -37,6 +37,11 @@ func Run(ctx context.Context, source, target End, e Entry) (Result, error) {
 		}
 	}
 	snap := zfs.ReplicaSnapshotName(e.Now())
+	if e.ReserveName != nil {
+		var free func()
+		snap, free = e.ReserveName(e.Now())
+		defer free()
+	}
 	args, err := zfs.ReplicaSnapshotArgs(e.Root, snap)
 	if err != nil {
 		return Result{}, err

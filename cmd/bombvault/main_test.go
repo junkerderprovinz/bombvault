@@ -6,12 +6,14 @@ import (
 	"log"
 	"net/http"
 	"net/http/httptest"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/junkerderprovinz/bombvault/internal/api"
 	"github.com/junkerderprovinz/bombvault/internal/config"
+	"github.com/junkerderprovinz/bombvault/internal/dockercli"
 	"github.com/junkerderprovinz/bombvault/internal/group"
 	"github.com/junkerderprovinz/bombvault/internal/nodelink"
 	"github.com/junkerderprovinz/bombvault/internal/platform"
@@ -242,5 +244,29 @@ func TestANodeRunsWhatHomePassesOnThroughItsOwnRoutes(t *testing.T) {
 	router.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/api/runs", nil))
 	if w.Code != http.StatusOK || !strings.Contains(w.Body.String(), `"ok":true`) {
 		t.Errorf("GET /api/runs on a node = %d %s", w.Code, w.Body)
+	}
+}
+
+func TestWithoutADockerSocketBombVaultRunsWithoutDocker(t *testing.T) {
+	t.Setenv("DOCKER_HOST", "unix://"+filepath.Join(t.TempDir(), "docker.sock"))
+	dc, closeDocker, err := openDocker()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer closeDocker()
+	if _, ok := dc.(dockercli.Absent); !ok {
+		t.Fatalf("openDocker() = %T without a socket, want dockercli.Absent", dc)
+	}
+}
+
+func TestANetworkDockerHostGetsTheDockerClient(t *testing.T) {
+	t.Setenv("DOCKER_HOST", "tcp://192.0.2.1:2375")
+	dc, closeDocker, err := openDocker()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer closeDocker()
+	if _, ok := dc.(*dockercli.Client); !ok {
+		t.Fatalf("openDocker() = %T for a TCP host, want *dockercli.Client", dc)
 	}
 }

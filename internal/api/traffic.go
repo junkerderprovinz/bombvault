@@ -63,7 +63,9 @@ type trafficState struct {
 	streaming string
 	auto      []string
 	autoAt    time.Time
-	steps     map[string]copyStep
+	// listFailed keeps a Docker that does not answer to one line in the log.
+	listFailed bool
+	steps      map[string]copyStep
 }
 
 func (s *Service) trafficState() *trafficState {
@@ -106,7 +108,7 @@ func (s *Service) pollTraffic(ctx context.Context, sr statsReader, now time.Time
 		return
 	}
 	st := s.trafficState()
-	servers := s.mediaServers(ctx, cfg, now)
+	var servers []string
 	watched := s.idleWaitContainers()
 	for _, n := range s.netGateContainers() {
 		if !slices.Contains(watched, n) {
@@ -114,6 +116,7 @@ func (s *Service) pollTraffic(ctx context.Context, sr statsReader, now time.Time
 		}
 	}
 	if cfg.StreamThrottle {
+		servers = s.mediaServers(ctx, cfg, now)
 		for _, n := range servers {
 			if !slices.Contains(watched, n) {
 				watched = append(watched, n)
@@ -189,9 +192,19 @@ func (s *Service) mediaServers(ctx context.Context, cfg store.TrafficSettings, n
 	}
 	st.mu.Unlock()
 	infos, err := s.docker.List(ctx)
+	st.mu.Lock()
+	defer st.mu.Unlock()
+	st.autoAt = now
 	if err != nil {
-		log.Printf("traffic: list containers: %v", err)
+		if !st.listFailed {
+			log.Printf("traffic: list containers: %v", err)
+		}
+		st.auto, st.listFailed = nil, true
 		return nil
+	}
+	if st.listFailed {
+		log.Print("traffic: Docker answers again")
+		st.listFailed = false
 	}
 	var auto []string
 	for _, c := range infos {
@@ -199,9 +212,7 @@ func (s *Service) mediaServers(ctx context.Context, cfg store.TrafficSettings, n
 			auto = append(auto, c.Name)
 		}
 	}
-	st.mu.Lock()
-	st.auto, st.autoAt = auto, now
-	st.mu.Unlock()
+	st.auto = auto
 	return auto
 }
 

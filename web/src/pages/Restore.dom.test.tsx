@@ -128,6 +128,14 @@ async function press(el: HTMLElement) {
   });
 }
 
+// The person switches to another tab and back.
+async function showPage(visible: boolean) {
+  await act(async () => {
+    Object.defineProperty(document, "visibilityState", { value: visible ? "visible" : "hidden", configurable: true });
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+}
+
 const entries = () => within(screen.getByTestId("restore-entries"));
 // While entries are being picked, each one is a checkbox.
 const entry = (name: string) =>
@@ -150,6 +158,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  delete (document as { visibilityState?: unknown }).visibilityState;
   cleanup();
   vi.clearAllMocks();
 });
@@ -352,6 +361,67 @@ describe("the backups of the picked entry", () => {
     await renderPage();
     fireEvent.keyDown(rail(), { key: "Enter" });
     expect(await screen.findByRole("dialog")).toBeTruthy();
+  });
+
+  it("say a container whose backup kept its config alone has only that, before any storage location is read", async () => {
+    serveEntries(mocks, { runs: [backupRun("r0", 0, { snapshotId: "" })] });
+    getTimeline.mockResolvedValue(timelineOf([], [BOX]));
+    await renderPage();
+    expect(await screen.findByText(en["snapshots.configOnlyHint"])).toBeTruthy();
+    expect(screen.queryByText(en["restoreWindow.noBackup"])).toBeNull();
+    expect(mocks.listItemRuns).toHaveBeenCalledWith("container", "immich", expect.any(Number));
+  });
+
+  it("offer to recreate a removed container whose backup kept its config alone", async () => {
+    serveEntries(mocks, { runs: [backupRun("r0", 0, { snapshotId: "", target: "pihole" })] });
+    getTimeline.mockResolvedValue(timelineOf([], [BOX]));
+    await renderPage();
+    await press(entry("pihole"));
+    expect(await screen.findByRole("button", { name: en["snapshots.recreate"] })).toBeTruthy();
+    expect(screen.queryByText(en["restoreWindow.noBackup"])).toBeNull();
+  });
+
+  it("offer to recreate a config-only container removed while the page was hidden once the page shows again", async () => {
+    const runs = [backupRun("r0", 0, { snapshotId: "" })];
+    serveEntries(mocks, { runs });
+    getTimeline.mockResolvedValue(timelineOf([], [BOX]));
+    await renderPage();
+    expect(await screen.findByText(en["snapshots.configOnlyHint"])).toBeTruthy();
+
+    serveEntries(mocks, { runs, items: [{ ...IMMICH, installed: false, state: undefined }] });
+    await showPage(false);
+    await showPage(true);
+
+    expect(await screen.findByRole("button", { name: en["snapshots.recreate"] })).toBeTruthy();
+  });
+
+  it("still say an entry has no backup when its runs saved a snapshot that no location holds", async () => {
+    getTimeline.mockResolvedValue(timelineOf([]));
+    serveEntries(mocks, { runs: RUNS });
+    await renderPage();
+    expect(await screen.findByText(en["restoreWindow.noBackup"])).toBeTruthy();
+    expect(screen.queryByText(en["snapshots.configOnlyHint"])).toBeNull();
+  });
+
+  it("say a storage location could not be read instead of that there is no backup, and name a damaged snapshot", async () => {
+    const damaged = { ...timelineOf([]).places[0], state: "unreadable" as const, code: "snapshot-damaged", snapshotId: "c54c84f7" };
+    getTimeline.mockResolvedValue({ ok: true, places: [damaged], rows: [] });
+    serveEntries(mocks, { runs: RUNS });
+    await renderPage();
+    expect(await screen.findByText(en["restorePage.placeUnreadable"])).toBeTruthy();
+    expect(screen.queryByText(en["restoreWindow.noBackup"])).toBeNull();
+    const want = en["timeline.snapshotDamaged"]
+      .replace("{id}", "c54c84f7")
+      .replace("{command}", "restic repair snapshots --forget c54c84f7");
+    expect(screen.getByText((_, el) => el?.tagName === "P" && el.textContent?.replace(/[\u2066\u2069]/g, "") === want)).toBeTruthy();
+  });
+
+  it("do not say an entry has no backup while a storage location is still to be read", async () => {
+    getTimeline.mockResolvedValue(timelineOf([], [BOX]));
+    serveEntries(mocks, { runs: RUNS });
+    await renderPage();
+    expect(await screen.findByText(en["restorePage.noneReadYet"])).toBeTruthy();
+    expect(screen.queryByText(en["restoreWindow.noBackup"])).toBeNull();
   });
 
   it("lead to the page of the entry", async () => {

@@ -1,6 +1,7 @@
 package bombvault.halleluja.design
 
-import android.util.Base64
+import bombvault.halleluja.design.PageWire.b64
+import bombvault.halleluja.design.PageWire.unb64
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -8,7 +9,6 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -121,6 +121,7 @@ class Relay(
     private val keys: GroupKeys,
     private val member: MemberKey,
     private val name: String,
+    private val callTimeoutMs: Long = CALL_TIMEOUT_MS,
     private val onChange: () -> Unit,
 ) {
     private val url = connectUrl(url)
@@ -131,6 +132,10 @@ class Relay(
     private val members = ConcurrentHashMap<String, Sibling>()
 
     @Volatile private var socket: WebSocket? = null
+
+    // The connection dialed last, which stop() ends even before it said hello.
+    @Volatile private var dialed: WebSocket? = null
+
     @Volatile private var stopped = false
     private var backoff = MIN_BACKOFF_MS
 
@@ -154,7 +159,7 @@ class Relay(
 
     fun stop() {
         stopped = true
-        socket?.close(1000, null)
+        dialed?.close(1000, null)
         scope.cancel()
     }
 
@@ -167,7 +172,8 @@ class Relay(
         pending[rid] = answer
         try {
             ws.send(frame("proxy-request", JSONObject().put("requestId", rid).put("target", target).put("sealed", b64(sealed))))
-            val resp = withTimeout(CALL_TIMEOUT_MS) { answer.await() }
+            // Callers take an IOException as a lost call. The cancellation withTimeout throws would end them instead.
+            val resp = withTimeoutOrNull(callTimeoutMs) { answer.await() } ?: throw IOException("$target did not answer in time")
             // The relay can write the error field itself, so it never counts as an answer.
             if (resp.has("error")) throw IOException("$target did not answer")
             val plain = open(keys.frameKey, "proxy-response\u0000$rid", unb64(resp.optString("sealed")))
@@ -199,7 +205,7 @@ class Relay(
 
     private fun dial() {
         if (stopped) return
-        http.newWebSocket(Request.Builder().url(url).build(), Listener())
+        dialed = http.newWebSocket(Request.Builder().url(url).build(), Listener())
     }
 
     private inner class Listener : WebSocketListener() {
@@ -223,6 +229,11 @@ class Relay(
     }
 
     private fun hello(webSocket: WebSocket, challenge: ByteArray) {
+        // stop() can come between dial() and the assignment of dialed.
+        if (stopped) {
+            webSocket.close(1000, null)
+            return
+        }
         val identity = JSONObject().put("name", name).put("deployment", MemberKey.KIND).put("client", true).put("member", member.id)
         val sealed = seal(keys.frameKey, "announce\u0000${member.id}", identity.toString().toByteArray())
         val proof = JSONObject().put("kind", MemberKey.KIND).put("relay", host).put("key", b64(member.public))
@@ -287,11 +298,6 @@ class Relay(
         private fun frame(type: String, data: JSONObject) = JSONObject().put("type", type).put("data", data).toString()
 
         private fun randomHex(bytes: Int) = ByteArray(bytes).also(random::nextBytes).joinToString("") { "%02x".format(it) }
-
-        // Go encodes a []byte field as padded standard base64.
-        private fun b64(b: ByteArray) = Base64.encodeToString(b, Base64.NO_WRAP)
-
-        private fun unb64(s: String): ByteArray = if (s.isEmpty()) ByteArray(0) else Base64.decode(s, Base64.DEFAULT)
 
         fun seal(key: ByteArray, aad: String, plain: ByteArray): ByteArray {
             val nonce = ByteArray(12).also(random::nextBytes)

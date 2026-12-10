@@ -408,6 +408,39 @@ func TestTakingOverTheFolderOfAnEarlierInstallLetsTheReplicaGoOn(t *testing.T) {
 	}
 }
 
+func TestNestedItemsReplicatingInOneSecondTakeTheirOwnSnapshots(t *testing.T) {
+	r := newReplicaRig(t)
+	nested := zfsSeedItem(t, r.st, "cache/appdata/plex")
+	if err := r.st.SetZFSReplicaTarget(nested.ID, store.ZFSReplicaTargetServer, r.srv.ID); err != nil {
+		t.Fatal(err)
+	}
+	at := time.Date(2026, 10, 9, 3, 0, 0, 0, time.UTC)
+	names := map[string]string{}
+	r.result = func(e zfsrepl.Entry) (zfsrepl.Result, error) {
+		snap, free := e.ReserveName(at)
+		defer free()
+		names[e.Root] = snap
+		// The nested item fires while the outer one still holds its snapshot.
+		if e.Root == r.item.Dataset {
+			if err := r.s.ReplicateZFSDataset(context.Background(), nested.ID); err != nil {
+				t.Errorf("the nested run: %v", err)
+			}
+		}
+		return zfsrepl.Result{Snapshot: snap}, nil
+	}
+
+	if err := r.s.ReplicateZFSDataset(context.Background(), r.item.ID); err != nil {
+		t.Fatal(err)
+	}
+	outer, inner := names[r.item.Dataset], names[nested.Dataset]
+	if outer == "" || inner == "" || outer == inner {
+		t.Fatalf("snapshots %q and %q, want two different names", outer, inner)
+	}
+	if !zfs.IsReplicaSnapshot(outer) || !zfs.IsReplicaSnapshot(inner) {
+		t.Fatalf("snapshots %q and %q are not replica names", outer, inner)
+	}
+}
+
 func TestTakingOverAFolderThatIsOursAlreadyChangesNothing(t *testing.T) {
 	r := newReplicaRig(t)
 	r.server.owners["tank/bombvault-replica/bottich"] = r.s.instanceID()

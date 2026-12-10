@@ -386,7 +386,7 @@ func probeLines(err error, mode restic.Mode) (CheckLine, CheckLine) {
 	}
 	switch {
 	case err == nil:
-	case strings.Contains(err.Error(), "wrong password or no key found"):
+	case errors.Is(err, restic.ErrWrongPassword):
 		key.Status, key.Detail = lineFail, scrubError(err)
 	default:
 		repo.Status, repo.Detail = lineFail, scrubError(err)
@@ -764,8 +764,13 @@ func (s *Service) selfScope(ctx context.Context, req RestoreCheckRequest) (resto
 		return restoreScope{}, err
 	}
 	sc := restoreScope{ref: ref, snapshotID: id, fixedAt: s.cfg.DataDir, fixedNeed: -1}
-	if _, bytes, err := s.engine.StatsRestoreSize(ctx, ref.repo, id, ref.mode); err == nil {
-		sc.fixedNeed = bytes
+	for _, sn := range snaps {
+		if sn.ID == id {
+			if bytes, err := s.snapshotSize(ctx, ref.repo, sn, ref.mode); err == nil {
+				sc.fixedNeed = bytes
+			}
+			break
+		}
 	}
 	return sc, nil
 }

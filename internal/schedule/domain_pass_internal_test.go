@@ -8,7 +8,8 @@ import (
 )
 
 // A scheduled containers pass is recorded for the everyN gate once it backed
-// something up, and not when every container failed.
+// something up, and not when every container failed or still waits for its
+// app.
 func TestDomainPassIsRecordedOnlyWhenItBackedSomethingUp(t *testing.T) {
 	for _, tc := range []struct {
 		name string
@@ -17,6 +18,7 @@ func TestDomainPassIsRecordedOnlyWhenItBackedSomethingUp(t *testing.T) {
 	}{
 		{"backed up", nil, 1},
 		{"all failed", errors.New("repository locked"), 0},
+		{"all waiting for their app", deferredErr{}, 0},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			sc := New(
@@ -47,3 +49,8 @@ func TestDomainPassIsRecordedOnlyWhenItBackedSomethingUp(t *testing.T) {
 		})
 	}
 }
+
+type deferredErr struct{}
+
+func (deferredErr) Error() string  { return "backup deferred: busy" }
+func (deferredErr) Deferred() bool { return true }

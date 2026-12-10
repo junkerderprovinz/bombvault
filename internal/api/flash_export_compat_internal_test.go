@@ -16,16 +16,17 @@ import (
 	"github.com/junkerderprovinz/bombvault/internal/restic"
 )
 
-// buildTestStoredZip builds a zip with every entry stored uncompressed, the
-// way restic's `dump -a zip` writes it. A name ending in "/" becomes a
-// directory entry and its content is ignored.
-func buildTestStoredZip(t *testing.T, files map[string][]byte) []byte {
+// buildTestDumpZip builds a zip the way restic's `dump -a zip` writes it:
+// files deflated, directories stored. A name ending in "/" becomes a directory
+// entry and its content is ignored.
+func buildTestDumpZip(t *testing.T, files map[string][]byte) []byte {
 	t.Helper()
 	var buf bytes.Buffer
 	zw := zip.NewWriter(&buf)
 	for name, content := range files {
-		hdr := &zip.FileHeader{Name: name, Method: zip.Store}
+		hdr := &zip.FileHeader{Name: name, Method: zip.Deflate}
 		if strings.HasSuffix(name, "/") {
+			hdr.Method = zip.Store
 			hdr.SetMode(os.ModeDir | 0o700)
 			content = nil
 		} else {
@@ -79,50 +80,80 @@ func TestFlashZipJunkEntry(t *testing.T) {
 	}
 }
 
-func TestRecompressFlashZipConvertsStoreToDeflate(t *testing.T) {
-	content := bytes.Repeat([]byte("compressible-content-"), 500)
-	raw := buildTestStoredZip(t, map[string][]byte{"bzfirmware": content})
+// appendStoredSymlink rebuilds raw with one more entry, a symlink stored the
+// way restic writes it.
+func appendStoredSymlink(t *testing.T, raw []byte, name, target string) []byte {
+	t.Helper()
+	zr, err := zip.NewReader(bytes.NewReader(raw), int64(len(raw)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var buf bytes.Buffer
+	zw := zip.NewWriter(&buf)
+	for _, f := range zr.File {
+		if err := zw.Copy(f); err != nil {
+			t.Fatal(err)
+		}
+	}
+	hdr := &zip.FileHeader{Name: name, Method: zip.Store}
+	hdr.SetMode(os.ModeSymlink | 0o777)
+	w, err := zw.CreateHeader(hdr)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := w.Write([]byte(target)); err != nil {
+		t.Fatal(err)
+	}
+	if err := zw.Close(); err != nil {
+		t.Fatal(err)
+	}
+	return buf.Bytes()
+}
 
+func TestFilterFlashZipCopiesEachEntryAsResticWroteIt(t *testing.T) {
+	content := bytes.Repeat([]byte("compressible-content-"), 500)
+	raw := buildTestDumpZip(t, map[string][]byte{"bzfirmware": content, "EFI/": nil})
+	raw = appendStoredSymlink(t, raw, "syslinux/menu.cfg", "syslinux.cfg")
 	zrIn, err := zip.NewReader(bytes.NewReader(raw), int64(len(raw)))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if zrIn.File[0].Method != zip.Store {
-		t.Fatalf("fixture precondition failed: input method = %v, want Store", zrIn.File[0].Method)
+	in := map[string]*zip.File{}
+	for _, f := range zrIn.File {
+		in[f.Name] = f
 	}
 
 	var out bytes.Buffer
-	if err := recompressFlashZip(bytes.NewReader(raw), int64(len(raw)), &out); err != nil {
-		t.Fatalf("recompressFlashZip: %v", err)
+	if err := filterFlashZip(bytes.NewReader(raw), int64(len(raw)), &out); err != nil {
+		t.Fatalf("filterFlashZip: %v", err)
 	}
-
 	zrOut, err := zip.NewReader(bytes.NewReader(out.Bytes()), int64(out.Len()))
 	if err != nil {
 		t.Fatalf("output is not a valid zip: %v", err)
 	}
-	if len(zrOut.File) != 1 {
-		t.Fatalf("output entry count = %d, want 1", len(zrOut.File))
+	if len(zrOut.File) != 3 {
+		t.Fatalf("output entry count = %d, want 3", len(zrOut.File))
 	}
-	f := zrOut.File[0]
-	if f.Method != zip.Deflate {
-		t.Fatalf("output method = %v, want Deflate", f.Method)
+	for _, f := range zrOut.File {
+		src := in[f.Name]
+		if f.Method != src.Method || f.CRC32 != src.CRC32 || f.CompressedSize64 != src.CompressedSize64 {
+			t.Errorf("%s: method %d, crc %x, %d bytes; restic wrote method %d, crc %x, %d bytes",
+				f.Name, f.Method, f.CRC32, f.CompressedSize64, src.Method, src.CRC32, src.CompressedSize64)
+		}
 	}
-	rc, err := f.Open()
+	rc, err := zrOut.Open("bzfirmware")
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer func() { _ = rc.Close() }()
 	got, err := io.ReadAll(rc)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !bytes.Equal(got, content) {
-		t.Fatal("recompressed content does not round-trip to the original bytes")
+	if err != nil || !bytes.Equal(got, content) {
+		t.Fatalf("bzfirmware does not read back to its bytes (%v)", err)
 	}
 }
 
-func TestRecompressFlashZipDropsJunkEntries(t *testing.T) {
-	raw := buildTestStoredZip(t, map[string][]byte{
+func TestFilterFlashZipDropsJunkEntries(t *testing.T) {
+	raw := buildTestDumpZip(t, map[string][]byte{
 		"bzfirmware":                 []byte("real boot content"),
 		"EFI/":                       nil,
 		"EFI/boot/bootx64.efi":       []byte("real efi content"),
@@ -139,8 +170,8 @@ func TestRecompressFlashZipDropsJunkEntries(t *testing.T) {
 	})
 
 	var out bytes.Buffer
-	if err := recompressFlashZip(bytes.NewReader(raw), int64(len(raw)), &out); err != nil {
-		t.Fatalf("recompressFlashZip: %v", err)
+	if err := filterFlashZip(bytes.NewReader(raw), int64(len(raw)), &out); err != nil {
+		t.Fatalf("filterFlashZip: %v", err)
 	}
 
 	zrOut, err := zip.NewReader(bytes.NewReader(out.Bytes()), int64(out.Len()))
@@ -162,33 +193,33 @@ func TestRecompressFlashZipDropsJunkEntries(t *testing.T) {
 	}
 }
 
-func TestRecompressFlashZipPreservesNonEmptyBMP(t *testing.T) {
-	raw := buildTestStoredZip(t, map[string][]byte{
+func TestFilterFlashZipPreservesNonEmptyBMP(t *testing.T) {
+	raw := buildTestDumpZip(t, map[string][]byte{
 		"syslinux/splash.bmp": bytes.Repeat([]byte{0x42, 0x4d}, 200),
 	})
 
 	var out bytes.Buffer
-	if err := recompressFlashZip(bytes.NewReader(raw), int64(len(raw)), &out); err != nil {
-		t.Fatalf("recompressFlashZip: %v", err)
+	if err := filterFlashZip(bytes.NewReader(raw), int64(len(raw)), &out); err != nil {
+		t.Fatalf("filterFlashZip: %v", err)
 	}
 	zrOut, err := zip.NewReader(bytes.NewReader(out.Bytes()), int64(out.Len()))
 	if err != nil {
 		t.Fatal(err)
 	}
 	if len(zrOut.File) != 1 || zrOut.File[0].Name != "syslinux/splash.bmp" {
-		t.Fatalf("a non-empty .bmp must survive recompression, got %v", zrOut.File)
+		t.Fatalf("a non-empty .bmp must survive the filter, got %v", zrOut.File)
 	}
 }
 
-func TestRecompressFlashZipPreservesDirectoryEntries(t *testing.T) {
-	raw := buildTestStoredZip(t, map[string][]byte{
+func TestFilterFlashZipPreservesDirectoryEntries(t *testing.T) {
+	raw := buildTestDumpZip(t, map[string][]byte{
 		"EFI/":      nil,
 		"EFI/boot/": nil,
 	})
 
 	var out bytes.Buffer
-	if err := recompressFlashZip(bytes.NewReader(raw), int64(len(raw)), &out); err != nil {
-		t.Fatalf("recompressFlashZip: %v", err)
+	if err := filterFlashZip(bytes.NewReader(raw), int64(len(raw)), &out); err != nil {
+		t.Fatalf("filterFlashZip: %v", err)
 	}
 	zrOut, err := zip.NewReader(bytes.NewReader(out.Bytes()), int64(out.Len()))
 	if err != nil {
@@ -199,21 +230,21 @@ func TestRecompressFlashZipPreservesDirectoryEntries(t *testing.T) {
 	}
 	for _, f := range zrOut.File {
 		if !f.FileInfo().IsDir() {
-			t.Errorf("%s should still be a directory entry after recompression", f.Name)
+			t.Errorf("%s should still be a directory entry after the filter", f.Name)
 		}
 	}
 }
 
-func TestRecompressFlashZipRejectsInvalidInput(t *testing.T) {
+func TestFilterFlashZipRejectsInvalidInput(t *testing.T) {
 	garbage := []byte("not a zip file at all")
 	var out bytes.Buffer
-	if err := recompressFlashZip(bytes.NewReader(garbage), int64(len(garbage)), &out); err == nil {
+	if err := filterFlashZip(bytes.NewReader(garbage), int64(len(garbage)), &out); err == nil {
 		t.Fatal("expected an error for non-zip input")
 	}
 }
 
 // compatFakeEngine implements only DumpZip, the one engine method
-// dumpFlashZipCompat calls.
+// dumpFlashZip calls.
 type compatFakeEngine struct {
 	ResticEngine
 	dumpBytes []byte
@@ -228,8 +259,8 @@ func (f *compatFakeEngine) DumpZip(_ context.Context, _, _, _ string, w io.Write
 	return err
 }
 
-func TestDumpFlashZipCompatRecompressesAndFilters(t *testing.T) {
-	raw := buildTestStoredZip(t, map[string][]byte{
+func TestDumpFlashZipCompatFilters(t *testing.T) {
+	raw := buildTestDumpZip(t, map[string][]byte{
 		"bzfirmware":     bytes.Repeat([]byte("firmware-bytes-"), 100),
 		".gitattributes": []byte("* -text"),
 		".git/config":    []byte("[core]"),
@@ -241,8 +272,8 @@ func TestDumpFlashZipCompatRecompressesAndFilters(t *testing.T) {
 	}
 
 	var out bytes.Buffer
-	if err := svc.dumpFlashZipCompat(context.Background(), "repo", "snap", "/host/boot", &out, restic.Mode{}); err != nil {
-		t.Fatalf("dumpFlashZipCompat: %v", err)
+	if err := svc.dumpFlashZip(context.Background(), "repo", "snap", "/host/boot", &out, restic.Mode{}); err != nil {
+		t.Fatalf("dumpFlashZip: %v", err)
 	}
 
 	zr, err := zip.NewReader(bytes.NewReader(out.Bytes()), int64(out.Len()))
@@ -308,7 +339,7 @@ func TestTwoFlashDownloadsAtOnceEachGetTheirOwnSnapshot(t *testing.T) {
 	}
 	eng := &gatedDumpEngine{dumps: map[string][]byte{}, started: make(chan string, 2), gate: make(chan struct{})}
 	for snap, r := range results {
-		eng.dumps[snap] = buildTestStoredZip(t, map[string][]byte{"config/ident.cfg": r.want})
+		eng.dumps[snap] = buildTestDumpZip(t, map[string][]byte{"config/ident.cfg": r.want})
 	}
 	svc := &Service{cfg: config.Config{DataDir: t.TempDir()}, engine: eng}
 
@@ -317,7 +348,7 @@ func TestTwoFlashDownloadsAtOnceEachGetTheirOwnSnapshot(t *testing.T) {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			r.err = svc.dumpFlashZipCompat(context.Background(), "repo", snap, "/boot", &r.out, restic.Mode{})
+			r.err = svc.dumpFlashZip(context.Background(), "repo", snap, "/boot", &r.out, restic.Mode{})
 		}()
 	}
 	<-eng.started
@@ -353,7 +384,7 @@ func TestDumpFlashZipCompatDumpErrorCleansUpTempFile(t *testing.T) {
 	}
 
 	var out bytes.Buffer
-	err := svc.dumpFlashZipCompat(context.Background(), "repo", "snap", "/host/boot", &out, restic.Mode{})
+	err := svc.dumpFlashZip(context.Background(), "repo", "snap", "/host/boot", &out, restic.Mode{})
 	if err == nil {
 		t.Fatal("expected an error when DumpZip fails")
 	}

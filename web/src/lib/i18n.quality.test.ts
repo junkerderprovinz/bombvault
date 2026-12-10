@@ -151,7 +151,6 @@ const AWAITING_TRANSLATION = new Set<string>([
   "repos.locationNotOnDriveDesktop",
   "repos.locationNetworkShareDesktop",
   "schedule.pausedHintDesktop",
-  "tile.info.autoRefusedContainer",
   "tile.info.autoRefusedDesktop",
 ]);
 const awaitingTranslation = (key: string) => key.startsWith("desk.") || AWAITING_TRANSLATION.has(key);

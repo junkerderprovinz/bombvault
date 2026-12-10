@@ -1,1 +1,0 @@
-BombVault 10.7.11 moves to GlimStone 5.0.5: in the crypto window the coins and networks look like buttons you can press.

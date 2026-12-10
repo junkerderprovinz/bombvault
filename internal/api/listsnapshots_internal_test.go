@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"errors"
+	"fmt"
 	"testing"
 
 	"github.com/junkerderprovinz/bombvault/internal/restic"
@@ -23,7 +24,7 @@ func TestIsRepoUninitialized(t *testing.T) {
 		nil,
 		errors.New("Fatal: unable to open repository at rest:http://host: server response unexpected: 401 Unauthorized"),
 		errors.New("Fatal: unable to open repository: dial tcp: lookup host: no such host"),
-		errors.New("Fatal: wrong password or no key found"),
+		fmt.Errorf("Fatal: %w", restic.ErrWrongPassword),
 	}
 	for _, e := range genuine {
 		if isRepoUninitialized(e) {

@@ -232,7 +232,7 @@ func (s *Service) receiverInventory(ctx context.Context, rr store.ReceivedRepo) 
 	type agg struct {
 		host, item string
 		count      int
-		newestID   string
+		newestSnap restic.Snapshot
 		newest     time.Time
 		newestRaw  string
 	}
@@ -249,9 +249,9 @@ func (s *Service) receiverInventory(ctx context.Context, rr store.ReceivedRepo) 
 		}
 		g.count++
 		when := parseSnapshotTime(snap.Time)
-		if g.newestID == "" || when.After(g.newest) {
+		if g.newestSnap.ID == "" || when.After(g.newest) {
 			g.newest = when
-			g.newestID = snap.ID
+			g.newestSnap = snap
 			g.newestRaw = snap.Time
 		}
 		if overallNewestRaw == "" || when.After(overallNewest) {
@@ -265,8 +265,8 @@ func (s *Service) receiverInventory(ctx context.Context, rr store.ReceivedRepo) 
 		var size int64
 		// A failed stats read leaves the size at 0 instead of failing the
 		// inventory.
-		if g.newestID != "" {
-			if _, bytes, sErr := s.engine.StatsRestoreSize(ctx, repo, g.newestID, mode); sErr == nil {
+		if g.newestSnap.ID != "" {
+			if bytes, sErr := s.snapshotSize(ctx, repo, g.newestSnap, mode); sErr == nil {
 				size = bytes
 			}
 		}

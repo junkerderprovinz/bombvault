@@ -44,8 +44,8 @@ type stallGuard struct {
 	// so a two-hour stall leaves one line in the activity log instead of
 	// hundreds of copies of the same sentence.
 	warned bool
-	// started is false until the first observation, so the guard never measures
-	// silence from a zero-valued baseline it never saw.
+	// started is false until the first command or observation, so the guard
+	// never measures silence from a zero-valued baseline it never saw.
 	started bool
 	// calls counts the restic commands in flight that print status lines, and
 	// idle is true from the end of the last one until the next begins.
@@ -114,8 +114,8 @@ func (g *stallGuard) call(running bool, now time.Time) {
 		return
 	}
 	g.calls++
-	if g.idle {
-		g.idle, g.lastMove, g.warned = false, now, false
+	if g.idle || !g.started {
+		g.idle, g.started, g.lastMove, g.warned = false, true, now, false
 	}
 }
 

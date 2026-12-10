@@ -5735,11 +5735,13 @@ type fakeResticEngine struct {
 	dumpErr         error
 	forgetPolicyErr error
 	pruneErr        error // when set, the manual (no-policy) Prune call fails
-	checkErr        error
-	checkDataRepos  []string // repo of each CheckData (drill) call
-	checkDataPct    []int    // subset percent of each CheckData call
-	checkDataErr    error    // returned by CheckData (drill outcome)
-	unlockErr       error
+	// onPrune runs inside Prune, so a test can stop BombVault while one runs.
+	onPrune        func()
+	checkErr       error
+	checkDataRepos []string // repo of each CheckData (drill) call
+	checkDataPct   []int    // subset percent of each CheckData call
+	checkDataErr   error    // returned by CheckData (drill outcome)
+	unlockErr      error
 	// previewItems is what RestorePreview reports for a step, by its target;
 	// previewSteps records every step it ran and previewHook replaces it.
 	previewItems map[string][]restic.PreviewItem
@@ -5960,6 +5962,17 @@ func (f *fakeResticEngine) SnapshotsMeta(_ context.Context, repo string, _ resti
 	return f.snapsMetaByRepo[repo], nil
 }
 
+func (f *fakeResticEngine) Snapshot(_ context.Context, _, id string, _ restic.Mode) (restic.Snapshot, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	for _, sn := range f.snaps {
+		if sn.ID == id {
+			return sn, nil
+		}
+	}
+	return restic.Snapshot{}, fmt.Errorf("restic snapshots: snapshot %s not found", id)
+}
+
 func (f *fakeResticEngine) SnapshotParent(_ context.Context, _, _ string, _ restic.Mode) (string, error) {
 	return f.snapshotParent, nil
 }
@@ -6041,7 +6054,7 @@ func (f *fakeResticEngine) DumpZip(_ context.Context, repo, snapshotID, subfolde
 		return f.dumpErr
 	}
 	// A real, minimal zip (not just magic bytes): DownloadFlashZip runs the
-	// dump through a recompress step that parses it as an actual zip.
+	// dump through a filter that parses it as an actual zip.
 	zw := zip.NewWriter(w)
 	fw, err := zw.CreateHeader(&zip.FileHeader{Name: "f.txt", Method: zip.Store})
 	if err != nil {
@@ -6105,14 +6118,14 @@ func (f *fakeResticEngine) Forget(_ context.Context, repo string, snapshotIDs []
 	return nil
 }
 
-func (f *fakeResticEngine) ForgetPolicy(_ context.Context, repo string, p restic.RetentionPolicy, _ restic.Mode, tags []string, prune bool) error {
+func (f *fakeResticEngine) ForgetPolicy(_ context.Context, repo string, p restic.RetentionPolicy, _ restic.Mode, tags []string, prune bool) (int, error) {
 	if p.Any() {
 		f.prunedRepos = append(f.prunedRepos, repo)
 		// One entry per call, so the tags of a folded alias count as one group.
 		f.forgetTags = append(f.forgetTags, strings.Join(tags, ","))
 		f.forgetPolicyPruned = append(f.forgetPolicyPruned, prune)
 	}
-	return f.forgetPolicyErr
+	return 0, f.forgetPolicyErr
 }
 
 // ForgetPreview records the read-only retention preview. It keeps its own
@@ -6322,6 +6335,9 @@ func (f *fakeResticEngine) Prune(ctx context.Context, repo string, m restic.Mode
 	f.maintCtxErrs = append(f.maintCtxErrs, ctx.Err())
 	f.manualPruned = append(f.manualPruned, repo)
 	f.prunedModes = append(f.prunedModes, m)
+	if f.onPrune != nil {
+		f.onPrune()
+	}
 	return f.pruneErr
 }
 
@@ -7306,7 +7322,7 @@ func TestRunDRDrillClearsStaleLockBeforeRestore(t *testing.T) {
 // a stale orphan with a plain unlock before its single check, and `restic check`
 // carries --retry-lock for transient cross-process locks.
 func TestCheckDomainDoesNotForceUnlockOrRetryOnLock(t *testing.T) {
-	lockErr := errors.New("repository is already locked exclusively")
+	lockErr := fmt.Errorf("repository is already locked exclusively: %w", restic.ErrRepoLocked)
 	eng := &fakeResticEngine{checkErr: lockErr}
 	svc := initRepoSvc(t, eng)
 
@@ -7744,7 +7760,7 @@ func TestDeleteSnapshotRejectsBadID(t *testing.T) {
 // a stale-unlock + retry, so "Failed to load backups" heals itself.
 func TestSnapshotsSelfHealsStaleLock(t *testing.T) {
 	eng := &fakeResticEngine{
-		snapshotsErr: errors.New("unable to create lock in backend: repository is already locked by PID 877"),
+		snapshotsErr: fmt.Errorf("unable to create lock in backend: repository is already locked by PID 877: %w", restic.ErrRepoLocked),
 		snaps:        []restic.Snapshot{{ID: "aaaa1111", Tags: []string{"container:plex", "p1"}}},
 	}
 	svc := initRepoSvc(t, eng)
@@ -7771,7 +7787,7 @@ func TestListSnapshotFilesSelfHealsStaleLock(t *testing.T) {
 	eng := &fakeResticEngine{
 		snaps:     []restic.Snapshot{{ID: "aaaa1111", Tags: []string{"container:plex"}}},
 		lsEntries: []restic.FileEntry{{Path: "/data/a.txt", Type: "file"}},
-		lsErr:     errors.New("unable to create lock in backend: repository is already locked by PID 877"),
+		lsErr:     fmt.Errorf("unable to create lock in backend: repository is already locked by PID 877: %w", restic.ErrRepoLocked),
 	}
 	svc := initRepoSvc(t, eng)
 
@@ -7796,7 +7812,7 @@ func TestListSnapshotFilesSelfHealsStaleLock(t *testing.T) {
 func TestListSnapshotFilesFileSetSelfHealsStaleLock(t *testing.T) {
 	eng := &fakeResticEngine{
 		lsEntries: []restic.FileEntry{{Path: "/data/docs/a.txt", Type: "file"}},
-		lsErr:     errors.New("unable to create lock in backend: repository is already locked by PID 877"),
+		lsErr:     fmt.Errorf("unable to create lock in backend: repository is already locked by PID 877: %w", restic.ErrRepoLocked),
 	}
 	svc, _, setID, _ := fileSetFilesRestoreService(t, eng)
 
@@ -7909,6 +7925,69 @@ func TestCollectStatsRecordsSample(t *testing.T) {
 	}
 	if got[0].RawSize != 1000 || got[0].RestoreSize != 5000 || got[0].Snapshots != 2 {
 		t.Fatalf("sample = %+v, want rawSize=1000 restoreSize=5000 snapshots=2", got[0])
+	}
+}
+
+func collectStatsRepo(t *testing.T, eng *fakeResticEngine) *api.Service {
+	t.Helper()
+	dir := t.TempDir()
+	cfg := config.Config{AppKey: strings.Repeat("a", 64), DataDir: dir, HostMountRoot: dir}
+	st := newMemStore(t)
+	s := mustSettings(t, st)
+	s.ContainersPath = "backups/containers"
+	if err := st.UpdateSettings(s); err != nil {
+		t.Fatal(err)
+	}
+	repo := filepath.Join(dir, "backups", "containers")
+	if err := os.MkdirAll(repo, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(repo, "config"), []byte("x"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	svc := api.NewService(cfg, st, &fakeServiceDocker{}, fakeVirsh{}, eng)
+	t.Cleanup(svc.WaitForSamples)
+	return svc
+}
+
+func TestCollectStatsSumsTheSnapshotSummariesInsteadOfWalkingTheRepo(t *testing.T) {
+	eng := &fakeResticEngine{snaps: []restic.Snapshot{
+		{ID: "aaaa1111", Summary: &restic.SnapshotSummary{TotalBytesProcessed: 3000}},
+		{ID: "bbbb2222", Summary: &restic.SnapshotSummary{TotalBytesProcessed: 4000}},
+	}}
+	svc := collectStatsRepo(t, eng)
+
+	if err := svc.CollectStats(context.Background(), "containers", "local"); err != nil {
+		t.Fatalf("CollectStats: %v", err)
+	}
+	if contains(eng.statsCalls, "restore-size") {
+		t.Fatalf("every snapshot carries a summary, yet the repo was walked: %v", eng.statsCalls)
+	}
+	got, err := svc.RepoStats("containers", "local", 0)
+	if err != nil || len(got) != 1 {
+		t.Fatalf("RepoStats = %v, %v; want one sample", got, err)
+	}
+	if got[0].RestoreSize != 7000 || got[0].RawSize != 1000 {
+		t.Fatalf("sample = %+v, want restoreSize=7000 rawSize=1000", got[0])
+	}
+}
+
+func TestCollectStatsWalksTheRepoWhenASnapshotPredatesSummaries(t *testing.T) {
+	eng := &fakeResticEngine{snaps: []restic.Snapshot{
+		{ID: "aaaa1111"},
+		{ID: "bbbb2222", Summary: &restic.SnapshotSummary{TotalBytesProcessed: 4000}},
+	}}
+	svc := collectStatsRepo(t, eng)
+
+	if err := svc.CollectStats(context.Background(), "containers", "local"); err != nil {
+		t.Fatalf("CollectStats: %v", err)
+	}
+	got, err := svc.RepoStats("containers", "local", 0)
+	if err != nil || len(got) != 1 {
+		t.Fatalf("RepoStats = %v, %v; want one sample", got, err)
+	}
+	if !contains(eng.statsCalls, "restore-size") || got[0].RestoreSize != 5000 {
+		t.Fatalf("calls %v, sample %+v: want the restore-size walk and its 5000", eng.statsCalls, got[0])
 	}
 }
 

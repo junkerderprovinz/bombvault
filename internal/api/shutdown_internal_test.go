@@ -2,9 +2,12 @@ package api
 
 import (
 	"context"
+	"errors"
 	"sync"
 	"testing"
 	"time"
+
+	"github.com/junkerderprovinz/bombvault/internal/store"
 )
 
 func TestShutdownRelabelsOnlyAFailedRunAndOnlyWhileLeaving(t *testing.T) {
@@ -43,7 +46,7 @@ func TestBeginShutdownCancelsBackupsAndSparesRestores(t *testing.T) {
 	restoreCtx, restoreCancel := context.WithCancel(context.Background())
 	defer restoreCancel()
 
-	s.registerBackupCancel(context.Background(), "container:plex", backupCancel)
+	_ = s.registerBackupCancel(context.Background(), "container:plex", backupCancel)
 	s.registerCancel("container:plex", restoreCancel) // the restore registry
 
 	// Unregister like a real backup does, or BeginShutdown waits out the grace.
@@ -81,7 +84,7 @@ func TestBeginShutdownGivesUpRatherThanHanging(t *testing.T) {
 	s := &Service{}
 	_, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	s.registerBackupCancel(context.Background(), "container:wedged", cancel) // never unregistered
+	_ = s.registerBackupCancel(context.Background(), "container:wedged", cancel) // never unregistered
 
 	start := time.Now()
 	s.BeginShutdown()
@@ -114,5 +117,56 @@ func TestRunsAdapterWithoutAServiceStillWorks(t *testing.T) {
 	var r runsAdapter // zero value: st nil, svc nil
 	if r.svc != nil {
 		t.Fatal("zero-value runsAdapter unexpectedly carries a Service")
+	}
+}
+
+func TestNoBackupStartsOnceShutdownBegan(t *testing.T) {
+	s := &Service{}
+	s.BeginShutdown()
+
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	err := s.registerBackupCancel(ctx, "container:app08", cancel)
+	if err == nil {
+		t.Fatal("a backup started after the stop signal, and the kill cuts it off")
+	}
+	if !IsBackupCancelled(err) {
+		t.Fatalf("a backup refused for the shutdown counts as a failure of its round: %v", err)
+	}
+	if s.inFlightBackups() != 0 {
+		t.Fatal("the refused backup was left registered")
+	}
+}
+
+func TestABackupStoppedByTheShutdownBeforeItsRunIsRecordedAsCancelled(t *testing.T) {
+	st := newTestStore(t)
+	s := &Service{store: st}
+	tg, err := st.UpsertTarget(store.Target{ContainerName: "adminer"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.BeginShutdown()
+
+	s.recordPreflightFailure(context.Background(), "Backup", "adminer", tg.ID, errors.New("init repo: restic init cancelled: context canceled"))
+
+	run, err := st.LastRunForTarget(tg.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if run == nil || run.Status != "cancelled" || run.Error != store.ReasonShutdown {
+		t.Fatalf("run = %+v, want cancelled with the shutdown reason", run)
+	}
+}
+
+func TestABackupThatFailsOnceTheShutdownBeganCountsAsCancelled(t *testing.T) {
+	s := &Service{}
+	if err := s.registerBackupCancel(context.Background(), "container:adminer", func() {}); err != nil {
+		t.Fatal(err)
+	}
+	s.shuttingDown.Store(true)
+	err := errors.New("init repo: restic init cancelled: context canceled")
+	s.endBackupCancel("container:adminer", &err)
+	if !IsBackupCancelled(err) {
+		t.Fatalf("err = %v, want it to count as cancelled so the round logs no failure", err)
 	}
 }

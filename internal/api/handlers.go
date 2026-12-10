@@ -114,6 +114,9 @@ func failEnvelope(err error) map[string]any {
 	if errors.Is(err, ErrNoLocation) {
 		return codedFailEnvelope(err, codeNoLocation)
 	}
+	if errors.Is(err, restic.ErrSnapshotDamaged) {
+		return codedFailEnvelope(err, codeSnapshotDamaged)
+	}
 	return map[string]any{"ok": false, "error": scrubError(err)}
 }
 
@@ -358,8 +361,10 @@ func scrubError(err error) string {
 	}
 	msg := err.Error()
 	// Map restic's password/key mismatch to an actionable hint: the repo was
-	// created with a different APP_KEY or a different encryption setting.
-	if strings.Contains(msg, "wrong password or no key found") {
+	// created with a different APP_KEY or a different encryption setting. The
+	// text still counts because an error wrapped with %v keeps restic's words
+	// and loses its exit code.
+	if errors.Is(err, restic.ErrWrongPassword) || strings.Contains(msg, "wrong password or no key found") {
 		return "backup repository can't be opened: the APP_KEY differs from when this repo was first created (or encryption was toggled). Use the original APP_KEY, or point Settings at a fresh, empty backup path."
 	}
 	if hint := restAuthHint(msg); hint != "" {
@@ -778,7 +783,7 @@ func (h *Handler) handleGetContainer(w http.ResponseWriter, r *http.Request) {
 	}
 	infos, err := h.docker.List(r.Context())
 	answered := err == nil
-	if !answered {
+	if !answered && !errors.Is(err, dockercli.ErrNoDocker) {
 		log.Printf("api: get container: the container list is unavailable: %v", err)
 	}
 	views, err := h.containerViews(r, infos, answered)

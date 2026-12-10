@@ -15,9 +15,10 @@ func TestAMemberNeverForgetsOrPrunesInASharedRepository(t *testing.T) {
 	ctx := context.Background()
 	m := restic.Mode{Host: ownHost, Sharing: restic.SharingMember}
 	p := restic.RetentionPolicy{KeepLast: 3}
+	_, policyErr := r.ForgetPolicy(ctx, "/repo", p, m, []string{"container:plex"}, false)
 	for name, err := range map[string]error{
 		"forget":        r.Forget(ctx, "/repo", []string{"0123abcd"}, false, m),
-		"forget policy": r.ForgetPolicy(ctx, "/repo", p, m, []string{"container:plex"}, false),
+		"forget policy": policyErr,
 		"prune":         r.Prune(ctx, "/repo", m),
 	} {
 		if !errors.Is(err, restic.ErrSharedMemberPrunes) {

@@ -1,6 +1,6 @@
 // i18n: React context, 42 locales and the flag switcher.
 
-import { createContext, useContext, useEffect, useState, useCallback } from "react";
+import { createContext, useContext, useEffect, useRef, useState, useCallback } from "react";
 import { ADOPTED_EVENT, save as saveDisplayPrefs } from "./displayPrefs";
 import type { ReactNode } from "react";
 import { createElement } from "react";
@@ -952,7 +952,7 @@ export const en = {
   "whatsNew.yggdrasilLinks": "Apps on your own relay connect directly over Yggdrasil wherever the routers allow it, so large transfers such as backups can skip the relay.",
   "whatsNew.componentLibraries": "The Components card lists Yggdrasil and age with the version this build carries.",
   "whatsNew.restoreWithoutData": "A container that is gone can come back from its saved config alone. When you restore several at once, pick Without data.",
-  "whatsNew.restoreNetworks": "A restore creates a missing bridge network, such as a Compose project's network, before it brings the container back. This works for backups from 10.7.3 on.",
+  "whatsNew.restoreNetworks": "A restore creates a missing bridge network, such as a Compose project's network, before it brings the container back.",
   "whatsNew.filesSizeLimit": "A folder set can leave out files above a size you choose, such as large videos. Set it under Skip files larger than when you add or edit the set.",
   "whatsNew.phoneZfsReplicas": "The Android app shows your ZFS replicas and their servers, and starts Replicate now and Replicate all now.",
   "whatsNew.phoneRestores": "On the phone you can restore a Compose stack, a flash plugin or a database dump. BombVault backs up what it replaces first.",
@@ -1861,6 +1861,7 @@ export const en = {
   "common.networkError": "Network error",
   "common.backupFailed": "Backup failed",
   "common.restoreFailed": "Restore failed",
+  "common.timedOut": "Did not finish in time",
   "common.compareFailed": "Compare failed",
   "common.loadBackupsFailed": "Failed to load backups",
   "common.deleteBackupsFailed": "Failed to delete backups",
@@ -2839,6 +2840,7 @@ export const en = {
   "timeline.deleteFinal": "This cannot be undone.",
   "timeline.unchecked": "{place}: not checked",
   "timeline.unreadable": "{place}: not readable",
+  "timeline.snapshotDamaged": "Snapshot {id} is damaged and stops restic from listing the backups here. The others are intact. Run {command} to remove the damaged one.",
   "timeline.check": "Check",
   "timeline.showOlder": "Load older",
   "timeline.onlyHere": "only here",
@@ -5263,6 +5265,8 @@ export const en = {
   "restorePage.recommended": "Recommended",
   "restorePage.afterAnomaly": "After the anomaly",
   "restorePage.openEntry": "Open entry",
+  "restorePage.placeUnreadable": "Not every storage location could be read, so the backups of this entry cannot be shown.",
+  "restorePage.noneReadYet": "No snapshot in the storage locations read so far",
   "restorePage.running": "Running now",
   "restorePage.restoring": "Restoring {name}",
   "restorePage.emergency": "Emergency",
@@ -7070,7 +7074,7 @@ export const de: Translations = {
   "whatsNew.yggdrasilLinks": "Apps an deinem eigenen Relay verbinden sich direkt über Yggdrasil, wo die Router es zulassen, damit große Übertragungen wie Sicherungen am Relay vorbeigehen können.",
   "whatsNew.componentLibraries": "Die Karte Komponenten zeigt Yggdrasil und age mit der Version, die dieser Build mitbringt.",
   "whatsNew.restoreWithoutData": "Einen Container, den es nicht mehr gibt, holst du auch ohne seine Daten zurück, nur aus seiner gespeicherten Konfig. Stellst du mehrere auf einmal wieder her, wähl „Ohne Daten“.",
-  "whatsNew.restoreNetworks": "Eine Wiederherstellung legt ein fehlendes Bridge-Netzwerk, etwa das eines Compose-Projekts, wieder an, bevor sie den Container zurückholt. Das klappt mit Sicherungen ab 10.7.3.",
+  "whatsNew.restoreNetworks": "Eine Wiederherstellung legt ein fehlendes Bridge-Netzwerk, etwa das eines Compose-Projekts, wieder an, bevor sie den Container zurückholt.",
   "whatsNew.filesSizeLimit": "Ein Ordner-Set kann Dateien über einer Größe deiner Wahl auslassen, etwa große Videos. Stell das beim Hinzufügen oder Bearbeiten des Sets unter „Dateien überspringen, die größer sind als“ ein.",
   "whatsNew.phoneZfsReplicas": "Die Android-App zeigt deine ZFS-Replikate und ihre Server und startet „Jetzt replizieren“ und „Alle jetzt replizieren“.",
   "whatsNew.phoneRestores": "Am Handy kannst du einen Compose-Stack, ein Flash-Plugin oder einen Datenbank-Dump wiederherstellen. BombVault sichert vorher, was es ersetzt.",
@@ -7898,6 +7902,7 @@ export const de: Translations = {
   "common.networkError": "Netzwerkfehler",
   "common.backupFailed": "Sicherung fehlgeschlagen",
   "common.restoreFailed": "Wiederherstellung fehlgeschlagen",
+  "common.timedOut": "Nicht rechtzeitig abgeschlossen",
   "common.compareFailed": "Vergleich fehlgeschlagen",
   "common.loadBackupsFailed": "Sicherungen konnten nicht geladen werden",
   "common.deleteBackupsFailed": "Sicherungen konnten nicht gelöscht werden",
@@ -8863,6 +8868,7 @@ export const de: Translations = {
   "timeline.deleteFinal": "Kann nicht rückgängig gemacht werden.",
   "timeline.unchecked": "{place}: nicht geprüft",
   "timeline.unreadable": "{place}: nicht lesbar",
+  "timeline.snapshotDamaged": "Snapshot {id} ist beschädigt und hindert restic daran, die Sicherungen hier aufzulisten. Die anderen sind unversehrt. Mit {command} entfernst du den beschädigten.",
   "timeline.check": "Prüfen",
   "timeline.showOlder": "Ältere laden",
   "timeline.onlyHere": "nur hier",
@@ -11271,6 +11277,8 @@ export const de: Translations = {
   "restorePage.recommended": "Empfohlen",
   "restorePage.afterAnomaly": "Nach der Anomalie",
   "restorePage.openEntry": "Eintrag öffnen",
+  "restorePage.placeUnreadable": "Nicht jeder Speicherort ließ sich lesen, daher können die Sicherungen dieses Eintrags nicht angezeigt werden.",
+  "restorePage.noneReadYet": "Kein Snapshot in den bisher gelesenen Speicherorten",
   "restorePage.running": "Läuft gerade",
   "restorePage.restoring": "{name} wird wiederhergestellt",
   "restorePage.emergency": "Notfall",
@@ -12400,6 +12408,8 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     };
   }, [lang]);
 
+  const wanted = useRef(lang);
+
   // Switch the running tree to a language. It does everything setLanguage
   // does except writing it down, because this path also runs when the language
   // is adopted from the server, where writing it back would echo it straight
@@ -12407,11 +12417,16 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   const adopt = useCallback((code: string) => {
     const offered = OFFERED_LANGUAGES.map((l) => l.code);
     if (!offered.includes(code)) return;
-    document.documentElement.setAttribute("lang", code);
-    document.documentElement.setAttribute("dir", isRtl(code) ? "rtl" : "ltr");
+    wanted.current = code;
     // Fetch before the state change where possible, so the switch shows the
-    // new language rather than a beat of English on the way to it.
-    void loadLocale(code).then(() => setLangState(code));
+    // new language rather than a beat of English on the way to it. A slower
+    // chunk from an earlier pick must not land over the later one.
+    void loadLocale(code).then(() => {
+      if (wanted.current !== code) return;
+      document.documentElement.setAttribute("lang", code);
+      document.documentElement.setAttribute("dir", isRtl(code) ? "rtl" : "ltr");
+      setLangState(code);
+    });
   }, []);
 
   const setLanguage = useCallback(

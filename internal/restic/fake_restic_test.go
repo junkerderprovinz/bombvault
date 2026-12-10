@@ -60,11 +60,9 @@ func TestMain(m *testing.M) {
 		_, _ = Restic{Bin: os.Args[0]}.run(context.Background(), []string{"-r", "/repo", "snapshots"}, m)
 		os.Exit(1)
 	case "snapshots-unreadable":
-		// What restic 0.19.1 does with a snapshots folder it cannot read.
-		fmt.Println("[]")
-		fmt.Fprintln(os.Stderr, "List(snapshot) failed: open /repo/snapshots: permission denied")
-		fmt.Fprintln(os.Stderr, "could not load snapshots: open /repo/snapshots: permission denied")
-		os.Exit(0)
+		// What restic 0.20 does with a snapshots folder it cannot read.
+		fmt.Fprintln(os.Stderr, "open /repo/snapshots: permission denied")
+		os.Exit(1)
 	case "snapshots-windows":
 		fmt.Println(`[{"id":"aa11","time":"2026-11-05T07:16:14Z","paths":["C:\\Users\\x\\src","\\\\nas\\share"]}]`)
 		os.Exit(0)
@@ -72,13 +70,24 @@ func TestMain(m *testing.M) {
 		fmt.Println(`{"message_type":"verbose_status","action":"deleted","item":"C:\\x\\old.txt","size":0}`)
 		os.Exit(0)
 	case "snapshot-damaged":
-		fmt.Println(`[{"id":"aa11","time":"2026-11-05T07:16:14Z","paths":["/s"]}]`)
-		fmt.Fprintln(os.Stderr, `Ignoring "00": failed to load snapshot 00: LoadRaw(<snapshot/00>): invalid data returned`)
-		os.Exit(0)
+		// What restic 0.20 does when one snapshot file fails to decrypt.
+		if slices.Contains(os.Args, "--json") {
+			fmt.Fprintln(os.Stderr, `{"message_type":"exit_error","code":1,"message":"failed to load snapshot c54c84f7: LoadRaw(\u003csnapshot/c54c84f7cf\u003e): invalid data returned"}`)
+		} else {
+			fmt.Fprintln(os.Stderr, `failed to load snapshot c54c84f7: LoadRaw(<snapshot/c54c84f7cf>): invalid data returned`)
+		}
+		os.Exit(1)
 	case "restore-unwritten", "restore-owner-only":
 		fakeRestoreAnswer(os.Getenv(fakeResticEnv))
 	case "vss-fails", "vss-then-locked", "vss-volume", "locked":
 		fakeFSSnapshotBackup(os.Getenv(fakeResticEnv))
+	case "forget-removes":
+		// What restic 0.20 prints for forget --json when it removed two snapshots.
+		fmt.Println(`[{"tags":null,"host":"","paths":null,"keep":[{"id":"cc33"}],"remove":[{"id":"aa11"},{"id":"bb22"}],"reasons":[]}]`)
+		os.Exit(0)
+	case "forget-keeps":
+		fmt.Println(`[{"tags":null,"host":"","paths":null,"keep":[{"id":"cc33"}],"remove":null,"reasons":[]}]`)
+		os.Exit(0)
 	case "exit3":
 		fmt.Println(`{"message_type":"summary","snapshot_id":"5e1f","files_new":2}`)
 		fmt.Fprintln(os.Stderr, unreadableLines)
@@ -198,7 +207,7 @@ func TestASnapshotListingThatFailedIsAnError(t *testing.T) {
 	t.Setenv(fakeResticEnv, "snapshots-unreadable")
 	for _, ctx := range []context.Context{context.Background(), progress.WithSink(context.Background(), func(float64) {})} {
 		snaps, err := r.Snapshots(ctx, "/repo", Mode{})
-		if err == nil || !strings.Contains(err.Error(), "could not load snapshots") {
+		if err == nil || !strings.Contains(err.Error(), "permission denied") {
 			t.Fatalf("listing = %v, %v, want the error restic printed", snaps, err)
 		}
 		if _, err := r.SnapshotsMeta(ctx, "/repo", Mode{}); err == nil {
@@ -207,12 +216,19 @@ func TestASnapshotListingThatFailedIsAnError(t *testing.T) {
 	}
 }
 
-func TestADamagedSnapshotLeavesTheOthersListed(t *testing.T) {
+func TestADamagedSnapshotFailsTheListingAndNamesTheSnapshot(t *testing.T) {
 	r := Restic{Bin: os.Args[0]}
 	t.Setenv(fakeResticEnv, "snapshot-damaged")
-	snaps, err := r.Snapshots(context.Background(), "/repo", Mode{})
-	if err != nil || len(snaps) != 1 {
-		t.Fatalf("listing = %v, %v, want the one good snapshot", snaps, err)
+	_, listErr := r.Snapshots(context.Background(), "/repo", Mode{})
+	copyErr := r.Copy(context.Background(), "/dest", "/src", nil, Limits{}, Mode{})
+	for name, err := range map[string]error{"snapshots --json": listErr, "copy": copyErr} {
+		if !errors.Is(err, ErrSnapshotDamaged) {
+			t.Fatalf("%s: err = %v, want ErrSnapshotDamaged", name, err)
+		}
+		damaged, ok := errors.AsType[*SnapshotDamagedError](err)
+		if !ok || damaged.ID != "c54c84f7" {
+			t.Fatalf("%s: err = %#v, want the damaged snapshot c54c84f7", name, err)
+		}
 	}
 }
 
@@ -240,5 +256,16 @@ func TestABackupThatSkippedUnreadableFilesSaysWhich(t *testing.T) {
 	}
 	if sum.SnapshotID != "5e1f" || !strings.Contains(sum.Unreadable, "/data/private/key.pem") || !strings.Contains(sum.Unreadable, "/data/private/db.sqlite") {
 		t.Fatalf("summary = %+v, want the snapshot and the files restic could not read", sum)
+	}
+}
+
+func TestForgetPolicyCountsTheSnapshotsItRemoved(t *testing.T) {
+	r := Restic{Bin: os.Args[0]}
+	for answer, want := range map[string]int{"forget-removes": 2, "forget-keeps": 0} {
+		t.Setenv(fakeResticEnv, answer)
+		removed, err := r.ForgetPolicy(context.Background(), "/repo", RetentionPolicy{KeepLast: 1}, Mode{Encrypted: true}, []string{"container:a"}, false)
+		if err != nil || removed != want {
+			t.Errorf("%s: ForgetPolicy = %d, %v; want %d", answer, removed, err, want)
+		}
 	}
 }

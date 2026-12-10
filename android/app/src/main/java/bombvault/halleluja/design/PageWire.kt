@@ -11,6 +11,7 @@ import java.io.IOException
 import java.nio.ByteBuffer
 import java.security.MessageDigest
 import java.util.Base64
+import java.util.concurrent.atomic.AtomicLong
 import java.util.zip.GZIPInputStream
 
 /**
@@ -85,6 +86,17 @@ object Proof {
     fun fingerprint(key: ByteArray): String = MessageDigest.getInstance("SHA-256").digest(key).joinToString(":") { "%02X".format(it) }
 
     fun u64(n: Long): ByteArray = ByteBuffer.allocate(8).putLong(n).array()
+}
+
+/**
+ * The counter the phone's proofs carry: the time in milliseconds, but never
+ * the same twice. A member takes each proof once, and two alike asks signed
+ * in one millisecond would come out alike.
+ */
+class ProofCounter(private val now: () -> Long = System::currentTimeMillis) {
+    private val last = AtomicLong()
+
+    fun next(): Long = last.updateAndGet { maxOf(now(), it + 1) }
 }
 
 /**

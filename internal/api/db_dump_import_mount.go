@@ -11,10 +11,11 @@ import (
 	"syscall"
 )
 
-// Variables so a test can stand in for a mount table and a disk.
+// Variables so a test can stand in for a mount table, a disk and a failing move.
 var (
 	dataDirIsMount = isMountPoint
 	freeBytesOf    = diskFreeBytes
+	renameEntry    = os.Rename
 )
 
 // isMountPoint reports whether dir is a mount of its own, such as a ZFS
@@ -78,10 +79,20 @@ func setDataDirAside(dir, kept string, info os.FileInfo, chown func(*os.File, in
 		return fmt.Errorf("set the data folder aside: %w", err)
 	}
 	if err := moveContents(dir, kept); err != nil {
+		// Nothing has run on the half-emptied folder, so what reached kept is
+		// old data too and belongs back with the rest.
+		if berr := moveContents(kept, dir); berr != nil {
+			return fmt.Errorf("set the data folder aside: %w; %w: %w", err, errDataDirSplit, berr)
+		}
+		_ = os.Remove(kept)
 		return fmt.Errorf("set the data folder aside: %w", err)
 	}
 	return nil
 }
+
+// errDataDirSplit is a set-aside of a mount point that stopped partway and
+// could not be undone, so the old data lies in both folders.
+var errDataDirSplit = errors.New("part of it could not be moved back")
 
 // putDataDirBack reverses setDataDirAside after a failed import: whatever the
 // fresh server wrote goes to failed, the kept contents return. It leaves the
@@ -119,7 +130,7 @@ func moveContents(src, dst string) error {
 	}
 	for _, e := range entries {
 		from, to := filepath.Join(src, e.Name()), filepath.Join(dst, e.Name())
-		err := os.Rename(from, to)
+		err := renameEntry(from, to)
 		if errors.Is(err, syscall.EXDEV) {
 			if err = cloneTree(from, to); err == nil {
 				err = os.RemoveAll(from)

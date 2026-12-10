@@ -64,7 +64,7 @@ func checkHostSwitch(t *testing.T, repo, tag string, backup func(restic.Mode) re
 	if hosts[restic.LegacyHost] != 1 || hosts[ownHost] != 2 {
 		t.Fatalf("hosts = %v, want one snapshot under %s and two under %s", hosts, restic.LegacyHost, ownHost)
 	}
-	if err := r.ForgetPolicy(ctx, repo, restic.RetentionPolicy{KeepLast: 1}, restic.Mode{}, []string{tag}, false); err != nil {
+	if _, err := r.ForgetPolicy(ctx, repo, restic.RetentionPolicy{KeepLast: 1}, restic.Mode{}, []string{tag}, false); err != nil {
 		t.Fatal(err)
 	}
 	snaps, err = r.Snapshots(ctx, repo, restic.Mode{})

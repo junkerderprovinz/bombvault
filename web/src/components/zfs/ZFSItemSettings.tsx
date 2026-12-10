@@ -49,11 +49,12 @@ export function ZFSItemSettings({
   const [probing, setProbing] = useState(false);
   const [pre, setPre] = useState(item.preSnapshot);
   const [post, setPost] = useState(item.postSnapshot);
+  const [hookContainer, setHookContainer] = useState(item.hookContainer);
   // The button the menu opened from, while it is open.
   const [menuAt, setMenuAt] = useState<HTMLElement | null>(null);
   const [connection, setConnection] = useState(false);
   const addRef = useRef<HTMLButtonElement>(null);
-  const { debouncedSave } = useDebouncedSave();
+  const { debouncedSave, cancel } = useDebouncedSave();
 
   useEffect(() => {
     listContainers()
@@ -99,9 +100,17 @@ export function ZFSItemSettings({
     if (!(await save({ stopContainers: list }))) setStopped(stopped);
   }
 
+  async function pickHookContainer(name: string) {
+    // This save carries the commands as typed, and a pending one would write
+    // the old container back.
+    cancel();
+    setHookContainer(name);
+    if (!(await save({ hookContainer: name, preSnapshot: pre, postSnapshot: post }))) setHookContainer(hookContainer);
+  }
+
   function saveHooks(nextPre: string, nextPost: string) {
     debouncedSave(() => {
-      void save({ hookContainer: item.hookContainer, preSnapshot: nextPre, postSnapshot: nextPost });
+      void save({ hookContainer, preSnapshot: nextPre, postSnapshot: nextPost });
     });
   }
 
@@ -219,9 +228,9 @@ export function ZFSItemSettings({
         <Rows>
           <SettingRow label={t("zfs.hookContainer")} hint={t("zfs.hooksHint")}>
             <SelectField
-              value={item.hookContainer}
+              value={hookContainer}
               label={t("zfs.hookContainer")}
-              onChange={(name) => void save({ hookContainer: name, preSnapshot: pre, postSnapshot: post })}
+              onChange={(name) => void pickHookContainer(name)}
               disabled={busy}
               className="w-80 max-w-full rounded-control bg-stone-surface2 px-3 py-1.5 text-sm text-stone-text glim-field-focus"
               options={[
@@ -239,7 +248,7 @@ export function ZFSItemSettings({
                 setPre(e.target.value);
                 saveHooks(e.target.value, post);
               }}
-              disabled={item.hookContainer === ""}
+              disabled={hookContainer === ""}
               className={`${FIELD} disabled:text-off`}
             />
           </SettingRow>
@@ -252,7 +261,7 @@ export function ZFSItemSettings({
                 setPost(e.target.value);
                 saveHooks(pre, e.target.value);
               }}
-              disabled={item.hookContainer === ""}
+              disabled={hookContainer === ""}
               className={`${FIELD} disabled:text-off`}
             />
           </SettingRow>

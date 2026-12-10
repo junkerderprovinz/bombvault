@@ -79,11 +79,11 @@ export function useLocationEdit(location: StorageLocation, records: LocationReco
     records,
     can: (setting) => settings.has(setting),
     save: (patch, done) =>
-      write(() => saveLocation(location, records, patch), done ?? t("dest.saved").replace("{name}", () => patch.name ?? location.name)),
-    follow: (section, setting) => void write(() => followLocation(location, records, section, [setting]), t("storage.own.resetDone")),
+      write(() => saveLocation(location, patch), done ?? t("dest.saved").replace("{name}", () => patch.name ?? location.name)),
+    follow: (section, setting) => void write(() => followLocation(location, section, [setting]), t("storage.own.resetDone")),
     saveSection: (section, patch) =>
-      write(() => saveSection(location, records, section, patch), t("dest.saved").replace("{name}", () => location.name)),
-    followAll: (section) => void write(() => followLocation(location, records, section, section.own), t("storage.own.resetDone")),
+      write(() => saveSection(location, section, patch), t("dest.saved").replace("{name}", () => location.name)),
+    followAll: (section) => void write(() => followLocation(location, section, section.own), t("storage.own.resetDone")),
     saveConnection: async (change) => {
       const res = await attempt(() => saveConnection(location, change));
       if (res.ok) {

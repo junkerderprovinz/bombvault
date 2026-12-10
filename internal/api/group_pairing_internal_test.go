@@ -51,7 +51,7 @@ func (e *passwordEngine) RepoOpensErr(_ context.Context, _ string, m restic.Mode
 	if m.Encrypted && m.Password == e.want {
 		return nil
 	}
-	return errors.New("Fatal: wrong password or no key found")
+	return fmt.Errorf("Fatal: %w", restic.ErrWrongPassword)
 }
 
 // testPassword is the login password every instance in these tests has,

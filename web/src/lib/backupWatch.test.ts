@@ -16,6 +16,7 @@ vi.mock("./api", async () => {
 
 import { listRuns } from "./api";
 import { fireAndWaitRun, useBackupWatch } from "./backupWatch";
+import { en } from "./i18n";
 
 const mockedListRuns = vi.mocked(listRuns);
 
@@ -231,6 +232,16 @@ describe("useBackupWatch poll chain", () => {
       await vi.advanceTimersByTimeAsync(10_000);
     });
     expect(mockedListRuns.mock.calls.length - settled).toBe(10);
+  });
+
+  it("ends the watch with a translated message once the run outlives its deadline", async () => {
+    mockedListRuns.mockResolvedValue({ ok: true, runs: runningPlex() });
+    const { result } = await renderAndFire();
+    vi.setSystemTime(Date.now() + 14 * 60 * 60 * 1000);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2000);
+    });
+    expect(result.current.state).toEqual({ phase: "error", message: en["common.timedOut"] });
   });
 
   it("never runs a second hop while one is in flight", async () => {

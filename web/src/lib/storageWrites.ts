@@ -5,6 +5,8 @@
 import {
   acceptDeleteRisk,
   getSettings,
+  listDestinations,
+  listOffsiteTargets,
   putSettings,
   renameStorageLocation,
   saveFolderCard,
@@ -111,25 +113,32 @@ function keepColumns(keep: RetentionKeep) {
   };
 }
 
+// The routes below take a record back whole, so a save starts from the stored
+// one: the page reads its records again only after the save before it lands.
+async function storedTarget(id: string | undefined): Promise<OffsiteTarget | undefined> {
+  return (await listOffsiteTargets()).targets?.find((target) => target.id === id);
+}
+
+async function storedDestination(id: string): Promise<Destination | undefined> {
+  return (await listDestinations()).destinations?.find((destination) => destination.id === id);
+}
+
 /** saveLocation writes the patch through the route of the object the location
  *  is read from. */
-export async function saveLocation(
-  location: StorageLocation,
-  records: LocationRecords,
-  patch: LocationPatch
-): Promise<SaveAnswer> {
+export async function saveLocation(location: StorageLocation, patch: LocationPatch): Promise<SaveAnswer> {
   // The acceptance has a route of its own, so no save of the record behind
   // the location can take it back.
   if (patch.riskAccepted !== undefined) return acceptDeleteRisk(location.id, patch.riskAccepted);
   const id = idOf(location);
   switch (location.object) {
     case "destination": {
-      if (!records.destination) return { ok: false };
-      const { name, storageClass, immutable } = records.destination;
+      const destination = await storedDestination(id);
+      if (!destination) return { ok: false };
+      const { name, storageClass, immutable } = destination;
       return updateDestination(id, { name, storageClass, immutable, ...patch });
     }
     case "target": {
-      const target = ownTarget(location, records);
+      const target = await storedTarget(id);
       if (!target) return { ok: false };
       const { retention, ...rest } = patch;
       return updateOffsiteTarget(id, { ...target, ...rest, ...(retention ? keepColumns(retention) : {}) });
@@ -180,14 +189,9 @@ export function sectionSettings(
   return home ? ["retention"] : [];
 }
 
-export async function saveSection(
-  location: StorageLocation,
-  records: LocationRecords,
-  section: StorageLocationSection,
-  patch: SectionPatch
-): Promise<SaveAnswer> {
+export async function saveSection(location: StorageLocation, section: StorageLocationSection, patch: SectionPatch): Promise<SaveAnswer> {
   if (location.object === "destination" && !isOwnFolder(section)) {
-    const target = records.targets.find((t) => t.id === section.targetId);
+    const target = await storedTarget(section.targetId);
     if (!target) return { ok: false };
     const { retention, ...rest } = patch;
     return updateOffsiteTarget(target.id, { ...target, ...rest, ...(retention ? keepColumns(retention) : {}) });
@@ -201,12 +205,11 @@ export async function saveSection(
 /** followLocation gives a section the location's value for each of `settings` back. */
 export async function followLocation(
   location: StorageLocation,
-  records: LocationRecords,
   section: StorageLocationSection,
   settings: FollowedSetting[]
 ): Promise<SaveAnswer> {
   if (location.object === "destination" && !isOwnFolder(section)) {
-    const target = records.targets.find((t) => t.id === section.targetId);
+    const target = await storedTarget(section.targetId);
     if (!target) return { ok: false };
     return updateOffsiteTarget(target.id, target, undefined, settings);
   }

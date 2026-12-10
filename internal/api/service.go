@@ -156,6 +156,8 @@ type ResticEngine interface {
 	// them. It is separate from Snapshots so the listings the SPA receives keep
 	// the keys they have.
 	SnapshotsMeta(ctx context.Context, repo string, mode restic.Mode) ([]restic.SnapshotMeta, error)
+	// Snapshot reads one snapshot by its id.
+	Snapshot(ctx context.Context, repo, snapshotID string, mode restic.Mode) (restic.Snapshot, error)
 	// SnapshotParent returns the snapshot restic based snapshotID on, empty when
 	// it found none.
 	SnapshotParent(ctx context.Context, repo, snapshotID string, mode restic.Mode) (string, error)
@@ -165,8 +167,9 @@ type ResticEngine interface {
 	// single group, so a change of the item's paths or a rename does not leave
 	// its older snapshots in a group that never ages out; empty tags fall back
 	// to the repo-wide paths-grouped pass. prune reclaims freed space in the
-	// same run; batch callers pass false and Prune once at the end.
-	ForgetPolicy(ctx context.Context, repo string, p restic.RetentionPolicy, mode restic.Mode, tags []string, prune bool) error
+	// same run; batch callers pass false and Prune once at the end. removed
+	// counts the snapshots a pass without prune took out.
+	ForgetPolicy(ctx context.Context, repo string, p restic.RetentionPolicy, mode restic.Mode, tags []string, prune bool) (removed int, err error)
 	// ForgetPreview reports what ForgetPolicy would remove for the same policy
 	// and tag, without changing the repository and without taking a lock, so it
 	// can answer while a backup is running. Inert when the policy has no
@@ -593,6 +596,13 @@ type Service struct {
 	// once.
 	statsMu      sync.Mutex
 	statsRunning map[string]bool
+	// statsGaveUp is when a sample of each domain/source last ran out of time.
+	statsGaveUp map[string]time.Time
+
+	// forgotMu guards forgotIn, the repositories a forget without prune took
+	// snapshots out of since their last prune.
+	forgotMu sync.Mutex
+	forgotIn map[string]bool
 
 	// receiverCheckMu guards receiverChecking, the in-flight set of
 	// received-repo integrity checks keyed by repo id. It has the same shape and
@@ -2679,11 +2689,50 @@ func (s *Service) retentionTagsFor(ctx context.Context, repo string, mode restic
 
 // forgetWithLockHeal runs a ForgetPolicy pass. forget needs an exclusive lock,
 // so a single stale non-exclusive lock, which backups work around, would
-// otherwise block every retention pass.
+// otherwise block every retention pass. A pass that removed snapshots without
+// pruning marks the repository for the next batched prune.
 func (s *Service) forgetWithLockHeal(ctx context.Context, repo string, p restic.RetentionPolicy, mode restic.Mode, tags []string, prune bool) error {
 	return s.retryAfterUnlock(ctx, repo, mode, func() error {
-		return s.engine.ForgetPolicy(ctx, repo, p, mode, tags, prune)
+		removed, err := s.engine.ForgetPolicy(ctx, repo, p, mode, tags, prune)
+		if removed > 0 {
+			s.setForgot(repo, true)
+		}
+		return err
 	})
+}
+
+func (s *Service) setForgot(repo string, forgot bool) {
+	s.forgotMu.Lock()
+	defer s.forgotMu.Unlock()
+	if s.forgotIn == nil {
+		s.forgotIn = map[string]bool{}
+	}
+	if forgot {
+		s.forgotIn[repo] = true
+	} else {
+		delete(s.forgotIn, repo)
+	}
+}
+
+// pruneUnforcedAfter is the longest a domain's repositories go without the
+// batched prune when no forget removed anything, so the packs an interrupted
+// backup or prune left behind still go.
+const pruneUnforcedAfter = 7 * 24 * time.Hour
+
+// batchedPruneDue reports whether the prune after a round has work: a forget
+// took snapshots out of one of repos, or the domain last pruned a week ago. A
+// restart forgets the marks, and the weekly prune covers what they held.
+func (s *Service) batchedPruneDue(domain string, repos []domainRepoRef) bool {
+	s.forgotMu.Lock()
+	for _, r := range repos {
+		if s.forgotIn[r.Loc] {
+			s.forgotMu.Unlock()
+			return true
+		}
+	}
+	s.forgotMu.Unlock()
+	last, err := s.store.LastSuccessOfKind(domainRunTargetID(domain), "prune")
+	return err != nil || time.Since(time.Unix(last, 0)) >= pruneUnforcedAfter
 }
 
 // retryAfterUnlock runs op, and once more after clearing stale locks when a
@@ -2836,7 +2885,9 @@ func (s *Service) applyRetentionToTags(ctx context.Context, repo string, p resti
 			errs = append(errs, fmt.Errorf("%s: %w", strings.Join(group, ","), fErr))
 		}
 	}
+	s.setForgot(repo, false)
 	if pErr := s.retryAfterUnlock(ctx, repo, mode, func() error { return s.engine.Prune(ctx, repo, mode) }); pErr != nil {
+		s.setForgot(repo, true)
 		errs = append(errs, pErr)
 	}
 	return paused, errors.Join(errs...)
@@ -4469,9 +4520,9 @@ func (s *Service) BackupHistory(days int) ([]HistoryDay, error) {
 }
 
 // repoStatsMinInterval is the minimum age of the latest sample before a backup
-// re-collects repo stats. Stats (two restic stats passes over the whole repo)
-// are expensive, so about once a day is plenty for a size and dedup trend, and
-// a domain backed up many times an hour samples only once.
+// re-collects repo stats. restic stats over the whole repo is expensive, so
+// about once a day is plenty for a size and dedup trend, and a domain backed up
+// many times an hour samples only once.
 const repoStatsMinInterval = 20 * time.Hour
 
 // CollectStats samples a domain's repository size for source ("local" or
@@ -4500,18 +4551,36 @@ func (s *Service) CollectStats(ctx context.Context, domain, source string) error
 	if err != nil {
 		return err
 	}
-	restoreSize, err := s.engine.Stats(ctx, repo, "restore-size", mode)
-	if err != nil {
-		return err
+	restoreSize, ok := summedRestoreSize(snaps)
+	if !ok {
+		walked, err := s.engine.Stats(ctx, repo, "restore-size", mode)
+		if err != nil {
+			return err
+		}
+		restoreSize = walked.TotalSize
 	}
 	return s.store.AddRepoStat(store.RepoStat{
 		Domain:      domain,
 		Source:      source,
 		At:          time.Now().Unix(),
 		RawSize:     raw.TotalSize,
-		RestoreSize: restoreSize.TotalSize,
+		RestoreSize: restoreSize,
 		Snapshots:   int64(len(snaps)),
 	})
+}
+
+// summedRestoreSize adds up the bytes each snapshot's summary says the backup
+// read. That is the sum restic stats --mode restore-size walks every tree for,
+// apart from hard links, which a summary counts once per path. ok is false when
+// a snapshot written before restic 0.17 has no summary to read.
+func summedRestoreSize(snaps []restic.Snapshot) (total int64, ok bool) {
+	for _, sn := range snaps {
+		if sn.Summary == nil {
+			return 0, false
+		}
+		total += clampToInt64(sn.Summary.TotalBytesProcessed)
+	}
+	return total, true
 }
 
 // claimStatsRun takes the in-flight slot for domain+source, reporting false when
@@ -4555,10 +4624,16 @@ func (s *Service) collectStatsGuarded(ctx context.Context, domain, source string
 }
 
 // statsSampledRecently reports whether domain+source already has a sample
-// younger than repoStatsMinInterval. A read error does not count as a recent
-// sample: sampling is best-effort, and a broken read should not stop it for
-// good.
+// younger than repoStatsMinInterval, or a sample that ran out of time within
+// it. A read error does not count as a recent sample: sampling is best-effort,
+// and a broken read should not stop it for good.
 func (s *Service) statsSampledRecently(domain, source string) bool {
+	s.statsMu.Lock()
+	gaveUp := s.statsGaveUp[domain+"/"+source]
+	s.statsMu.Unlock()
+	if time.Since(gaveUp) < repoStatsMinInterval {
+		return true
+	}
 	latest, found, err := s.store.LatestRepoStat(domain, source)
 	if err != nil || !found {
 		return false
@@ -4641,7 +4716,15 @@ func (s *Service) sampleInBackground(ctx context.Context, domain, source string)
 	case ctx.Err() != nil:
 	case errors.Is(err, ErrNoLocation):
 	case errors.Is(err, context.DeadlineExceeded):
-		log.Printf("api: stats: %s/%s: measuring the repository size took longer than %d minutes and was stopped; the next backup or off-site copy measures it again. Backups are not affected.", domain, source, int(limit.Minutes())) //nolint:gosec // G706: domain/source are fixed-whitelist values
+		// A repository that needs longer than the bound needs it every time, and
+		// each trigger would walk it again for the whole bound.
+		s.statsMu.Lock()
+		if s.statsGaveUp == nil {
+			s.statsGaveUp = map[string]time.Time{}
+		}
+		s.statsGaveUp[domain+"/"+source] = time.Now()
+		s.statsMu.Unlock()
+		log.Printf("api: stats: %s/%s: measuring the repository size took longer than %d minutes and was stopped; it is measured again in %d hours. Backups are not affected.", domain, source, int(limit.Minutes()), int(repoStatsMinInterval.Hours())) //nolint:gosec // G706: domain/source are fixed-whitelist values
 	default:
 		log.Printf("api: stats: %s/%s: collect failed (backups are not affected): %v", domain, source, err) //nolint:gosec // G706: domain/source are fixed-whitelist values
 	}
@@ -5625,6 +5708,10 @@ func runGroupFromContext(ctx context.Context) string {
 // scheduled replication that failed silently would let the off-site copy rot
 // unseen.
 func (s *Service) ReplicateOffsiteAfterBulk(ctx context.Context, domain string) {
+	// The copy would be killed with the process, as the prune before it would.
+	if s.IsShuttingDown() {
+		return
+	}
 	settings, err := s.store.GetSettings()
 	if err != nil {
 		log.Printf("api: offsite %s: batched replicate: read settings: %v", domain, err) //nolint:gosec // G706: domain is a fixed literal
@@ -6043,7 +6130,7 @@ var errRepoUnopened = errors.New("the repository was set up but does not open")
 // isWrongKey reports whether a restic open failure means the repository is
 // there and the password or key does not fit it.
 func isWrongKey(err error) bool {
-	return err != nil && strings.Contains(strings.ToLower(err.Error()), "wrong password or no key found")
+	return errors.Is(err, restic.ErrWrongPassword)
 }
 
 // unreachableMarkers name failures to connect to a remote backend at all.
@@ -7110,19 +7197,27 @@ func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, 
 	// a generous hard cap so a wedged run can't hold the domain lock forever.
 	ctx, cancel := backupHoldCtx(ctx)
 	defer cancel()
-	// Detached from the caller, but reachable by shutdown: a closing browser tab
-	// must not stop a backup, while the process itself going away must, or the
-	// run is killed anyway without anyone recording that it happened.
-	s.registerBackupCancel(ctx, "container:"+name, cancel)
-	defer s.endBackupCancel("container:"+name, &retErr)
 	// Never back up our own container: stopping it mid-run is suicide.
 	if self := s.selfContainerName(ctx); self != "" && name == self {
 		return backup.Summary{}, ErrSelfBackup
 	}
+	steps := &backupSteps{item: name}
+	defer steps.end()
+	steps.enter("waiting for the containers section")
 	defer s.lockDomain("containers")() // serialise per repo; blocks maintenance ops meanwhile
+	// Detached from the caller, but reachable by shutdown: a closing browser tab
+	// must not stop a backup, while the process itself going away must, or the
+	// run is killed anyway without anyone recording that it happened. Taken
+	// under the lock, so a second backup of the item queued behind this one
+	// cannot replace its entry.
+	if err := s.registerBackupCancel(ctx, "container:"+name, cancel); err != nil {
+		return backup.Summary{}, err
+	}
+	defer s.endBackupCancel("container:"+name, &retErr)
 	// Whether this attempt succeeds or not: a backup that failed on a full disk
 	// is the reading the capacity rule most needs.
 	defer s.sampleVolumesFor(ctx, "containers")
+	defer steps.enter("measuring free space")
 
 	// A domain-wide fault that begins mid-batch (repo mount lost, disk full, a
 	// restic repo error) trips one of the pre-flight returns below for every
@@ -7138,13 +7233,18 @@ func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, 
 	orchestrated := false
 	defer func() {
 		if retErr != nil && !orchestrated && !errors.Is(retErr, backup.ErrContainerNotInstalled) && !errors.Is(retErr, ErrNoPlace) {
+			steps.enter("recording the failure")
 			s.recordPreflightFailure(ctx, "Backup", name, targetID, retErr)
 		}
 	}()
 	// A backup that waited for its app ends its wait however it ends, unless
 	// it was deferred once more.
-	defer func() { s.settleDeferral(ctx, targetID, name, out, retErr) }()
+	defer func() {
+		steps.enter("settling its wait for the app")
+		s.settleDeferral(ctx, targetID, name, out, retErr)
+	}()
 
+	steps.enter("preparing the repository")
 	settings, err := s.store.GetSettings()
 	if err != nil {
 		return backup.Summary{}, fmt.Errorf("read settings: %w", err)
@@ -7155,6 +7255,7 @@ func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, 
 		return backup.Summary{}, err
 	}
 
+	steps.enter("inspecting the container")
 	in, err := s.docker.Inspect(ctx, name)
 	if err != nil {
 		// A scheduled target can outlive its container, so it is skipped with a
@@ -7176,6 +7277,7 @@ func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, 
 	// one read: the includes become the positionals and selection feeds the
 	// --exclude tail further down. Two reads would let a save landing between
 	// them pair old positionals with new exclusions.
+	steps.enter("resolving its folders")
 	effective, configured, selection := s.effectiveBackupPathsWithSelection(name, in)
 	if err := s.refuseLinkOutOfMount(effective); err != nil {
 		s.notifyBackup(ctx, "container", name, "", false, backup.Summary{}, err)
@@ -7217,14 +7319,17 @@ func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, 
 	}
 	repo, mode := step.repo, step.mode
 
+	steps.enter("comparing its folders with the last backup")
 	if err := s.refuseEmptiedAppdata(ctx, repo, mode, name, effective); err != nil {
 		s.notifyBackup(ctx, "container", name, "", false, backup.Summary{}, err)
 		return backup.Summary{}, err
 	}
+	steps.enter("fetching the app's own backup")
 	appExported := in.Running && s.storeAppExport(ctx, name, in.ID, repo, mode)
 
 	// Persist the recreate recipe (self-contained: inspect + template + backup
 	// paths) so restore works even after the container has been deleted.
+	steps.enter("recording its definition")
 	xml, _, _ := template.Read(s.cfg.FlashTemplatesDir, name)
 	defBytes, _ := json.Marshal(containerDefinition{Inspect: in, TemplateXML: xml, AppdataPaths: effective, PathMounts: mounted, Volumes: s.volumeSpecs(ctx, in)})
 	defJSON := string(defBytes)
@@ -7265,6 +7370,7 @@ func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, 
 	// container the user had already stopped: inspect each by name and carry
 	// WasRunning, as in.Running does for the target. A dependency that cannot be
 	// inspected (removed, say) is logged and left alone.
+	steps.enter("inspecting the containers it stops with")
 	var deps []backup.StopContainer
 	self := s.selfContainerName(ctx)
 	for _, dep := range tg.StopContainers {
@@ -7308,6 +7414,7 @@ func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, 
 	// A container on ZFS is held down only for a snapshot of its data. Without
 	// a plan it is stopped for the whole backup, and fallback says why when its
 	// data would otherwise have allowed the snapshot.
+	steps.enter("planning the snapshot")
 	plan, fallback := s.planContainerSnapshot(ctx, settings, tg, in, effective, repo)
 	if plan != nil && len(volumes) > 0 {
 		// A snapshot holds what lies under Host Data, and the volumes would be
@@ -7321,6 +7428,8 @@ func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, 
 	// Healthchecks /start ping: deferred to here, past every pre-flight early-return,
 	// so the paired done/fail notifyBackup below always follows (no dangling /start).
 	s.notifyBackupStart(ctx, "container")
+	// The backup itself shows on the activity list.
+	steps.end()
 	bctx, startedAt := s.progBegin(ctx, pkey, "backup")
 	// From here BackupContainer records its own runs, so the pre-flight finisher
 	// above stands down to avoid a double record.
@@ -7413,6 +7522,7 @@ func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, 
 	})
 	s.recordSnapshotRead(runs.id, window, fallback)
 	s.progEnd(pkey, "backup", err == nil, startedAt)
+	steps.enter("sending the result")
 	if reason, deferred := backup.IsDeferred(err); deferred {
 		s.deferBackup(ctx, tg, runs.id, reason, time.Now())
 		return backup.Summary{}, err
@@ -7428,6 +7538,7 @@ func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, 
 	if err != nil {
 		return backup.Summary{}, err
 	}
+	steps.enter("recording the result")
 	s.queueFirstProbe(tg.ID)
 	s.recordBackedUpShape(tg.ID, name, in)
 
@@ -7436,6 +7547,7 @@ func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, 
 	// /config. Best-effort: a write failure must never fail a good backup.
 	// Without its aliases the mirror would lose its link records, so it keeps
 	// what the last write left.
+	steps.enter("mirroring its definition to the storage")
 	if aliasErr != nil {
 		log.Printf("api: backup: WARN the stored definition of %q stays as it was, since its aliases could not be read", name) //nolint:gosec // G706: name is %q-quoted
 	} else if wErr := s.writeDefToStorage(settings, name, repo, defBytes, aliases); wErr != nil {
@@ -7453,6 +7565,7 @@ func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, 
 	// service. It keys on the same flag as the batched off-site replication, so
 	// "part of a round" means one thing.
 	if !bulkReplicateSuppressed(ctx) {
+		steps.enter("backing up its compose stack")
 		// The stack's own retention forgets without pruning: the container's
 		// applyRetention right below prunes once for both, the same repo either
 		// way, instead of two separate prune passes for one manual backup.
@@ -7461,6 +7574,7 @@ func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, 
 			log.Printf("api: backup: %v", err)
 		}
 	}
+	steps.enter("applying retention")
 	// The dumps are their own retention series, forgotten without a prune so
 	// the container's pass below reclaims both at once.
 	if dumpPlan != nil {
@@ -7473,9 +7587,13 @@ func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, 
 	// A renamed container's "keep last N" counts across the rename, as long as
 	// no other machine has used the old name since.
 	s.applyRetention(ctx, repo, settings, mode, s.containerIdentity(name), "containers", anomalyScope{Kind: anomalyScopeItem, ID: tg.ID})
+	steps.enter("making the repository readable")
 	makeRepoReadable(repo, s.cfg.DataDir) // keep the local repo copyable off-box by a non-root user
+	steps.enter("copying off-site")
 	s.replicateOffsite(ctx, "containers", settings, repo, "container:"+name)
+	steps.enter("measuring the repository")
 	s.collectStatsAfterItem(ctx, "containers")
+	steps.enter("checking the remote's budget")
 	s.checkPrimaryRemoteBudget(ctx, "containers", repo, settings)
 	return sum, nil
 }
@@ -9657,11 +9775,6 @@ func (s *Service) executeRestore(ctx context.Context, name string, plan containe
 			}
 		}
 		s.healRestoreDirOwnership(rctx, plan.repo, plan.snapshotID, plan.mode, plan.restoreDirs)
-		// The restored disks carry none of the bitmaps a kept checkpoint
-		// points at.
-		if tg, err := s.store.GetVMTargetByName(name); err == nil {
-			s.blockCheckpointFile(tg.ID).clear()
-		}
 	}
 	s.progEnd(rkey, "restore", rerr == nil, startedAt)
 	return rerr
@@ -13252,11 +13365,12 @@ func (r runsAdapter) Start(targetID, kind string) (string, error) {
 //
 // It only ever downgrades a failed run, and only while shutting down, so a real
 // failure outside a shutdown keeps its status. Errors are not inspected for
-// cancellation: once BeginShutdown has cancelled the context, every failure
-// from that run is downstream of it, and matching on error text would only be a
-// weaker guess at what the flag already knows.
+// cancellation: once the stop has cancelled the context, every failure from
+// that run is downstream of it, and matching on error text would only be a
+// weaker guess at what the flag already knows. The server ends the stop context
+// before BeginShutdown runs, and work bound to it records its run in between.
 func (s *Service) shutdownStatus(status string) (string, string, bool) {
-	if status != "failed" || !s.shuttingDown.Load() {
+	if status != "failed" || (!s.shuttingDown.Load() && s.StopContext().Err() == nil) {
 		return status, "", false
 	}
 	return "cancelled", store.ReasonShutdown, true
@@ -14029,9 +14143,11 @@ func (s *Service) BackupVM(ctx context.Context, name string) (_ backup.Summary, 
 	// the request's cancellation with a generous hard cap.
 	ctx, cancel := backupHoldCtx(ctx)
 	defer cancel()
-	s.registerBackupCancel(ctx, "vm:"+name, cancel)
-	defer s.endBackupCancel("vm:"+name, &retErr)
 	defer s.lockDomain("vms")() // serialise per repo; blocks maintenance ops meanwhile
+	if err := s.registerBackupCancel(ctx, "vm:"+name, cancel); err != nil {
+		return backup.Summary{}, err
+	}
+	defer s.endBackupCancel("vm:"+name, &retErr)
 	// Whether this attempt succeeds or not: a backup that failed on a full disk
 	// is the reading the capacity rule most needs.
 	defer s.sampleVolumesFor(ctx, "vms")
@@ -14914,14 +15030,16 @@ func (s *Service) guardVMRestoreDestination(ctx context.Context, ref repoRef, sn
 	if !s.restoreTargetMounted(destDir) {
 		return destinationRefusal("restore destination %q is not on a mounted pool or share; a VM disk restored there would be written into the host's RAM and crash it. Choose a destination folder on real storage and retry", s.toHostPath(destDir))
 	}
-	_, wantBytes, err := s.engine.StatsRestoreSize(ctx, ref.repo, snapshotID, ref.mode)
+	free, ferr := s.diskFreeFn()(nearestExistingDir(destDir))
+	if ferr != nil {
+		return nil
+	}
+	wantBytes, err := s.restoreOverflow(ctx, ref.repo, []string{snapshotID}, ref.mode, free)
 	if err != nil {
 		return fmt.Errorf("restore preflight: measure restore size: %w", err)
 	}
 	if wantBytes > 0 {
-		if free, ferr := s.diskFreeFn()(nearestExistingDir(destDir)); ferr == nil && free < uint64(wantBytes) {
-			return destinationRefusal("not enough free space to restore this VM: it needs %d bytes but the destination %q has only %d free. Free up space or choose another destination", wantBytes, s.toHostPath(destDir), free)
-		}
+		return destinationRefusal("not enough free space to restore this VM: it needs %d bytes but the destination %q has only %d free. Free up space or choose another destination", wantBytes, s.toHostPath(destDir), free)
 	}
 	return nil
 }
@@ -14967,8 +15085,8 @@ func (s *Service) guardContainerRestoreDestination(ctx context.Context, ref repo
 	// legitimate split restore. A probe error never blocks. Only a proven
 	// shortfall aborts, as in guardVMRestoreDestination.
 	if len(appdataPaths) == 1 {
-		if _, wantBytes, err := s.engine.StatsRestoreSize(ctx, ref.repo, snapshotID, ref.mode); err == nil && wantBytes > 0 {
-			if free, ferr := s.diskFreeFn()(nearestExistingDir(appdataPaths[0])); ferr == nil && free < uint64(wantBytes) {
+		if free, ferr := s.diskFreeFn()(nearestExistingDir(appdataPaths[0])); ferr == nil {
+			if wantBytes, err := s.restoreOverflow(ctx, ref.repo, []string{snapshotID}, ref.mode, free); err == nil && wantBytes > 0 {
 				return destinationRefusal("not enough free space to restore this container's appdata: it needs %d bytes but %q has only %d free. Free up space and retry", wantBytes, s.toHostPath(appdataPaths[0]), free)
 			}
 		}
@@ -15442,9 +15560,11 @@ func (s *Service) BackupFlash(ctx context.Context) (_ backup.Summary, retErr err
 	defer cancel()
 	// Shutdown reaches the run through this entry, so a run cut off by a
 	// container stop still records how it ended.
-	s.registerBackupCancel(ctx, "flash", cancel)
-	defer s.endBackupCancel("flash", &retErr)
 	defer s.lockDomain("flash")() // serialise per repo; blocks maintenance ops meanwhile
+	if err := s.registerBackupCancel(ctx, "flash", cancel); err != nil {
+		return backup.Summary{}, err
+	}
+	defer s.endBackupCancel("flash", &retErr)
 	// Whether this attempt succeeds or not: a backup that failed on a full disk
 	// is the reading the capacity rule most needs.
 	defer s.sampleVolumesFor(ctx, "flash")
@@ -15606,9 +15726,8 @@ func (s *Service) exportFlashZip(ctx context.Context, settings store.Settings, s
 	if err != nil {
 		return fmt.Errorf("flash zip export: create temp: %w", err)
 	}
-	// The same zip the download gives: restic's own stores every entry, which
-	// the Unraid USB Creator cannot extract (#136).
-	dumpErr := s.dumpFlashZipCompat(ctx, repo, snapshotID, s.cfg.FlashDir, f, mode)
+	// The same zip the download gives, without the junk entries.
+	dumpErr := s.dumpFlashZip(ctx, repo, snapshotID, s.cfg.FlashDir, f, mode)
 	closeErr := f.Close()
 	if dumpErr != nil {
 		_ = os.Remove(tmp)
@@ -15717,7 +15836,9 @@ func (s *Service) BackupFileSet(ctx context.Context, id string) (_ backup.Summar
 	// that answers "cancelled: false" and does nothing. The name needs the
 	// loaded set, hence the place below the lookup: the settings read and row
 	// lookup above cannot hang and are not worth cancelling.
-	s.registerBackupCancel(ctx, "files:"+set.Name, cancel)
+	if err := s.registerBackupCancel(ctx, "files:"+set.Name, cancel); err != nil {
+		return backup.Summary{}, err
+	}
 	defer s.endBackupCancel("files:"+set.Name, &retErr)
 	// Everything down to the orchestrator returns before it records a run, so
 	// a failure there is recorded and sent here, as Backup does.
@@ -15915,7 +16036,7 @@ func (s *Service) foldersThatHeldFiles(ctx context.Context, repo string, mode re
 	if len(snaps) == 0 {
 		return nil
 	}
-	id := slices.MaxFunc(snaps, func(a, b restic.Snapshot) int { return strings.Compare(a.Time, b.Time) }).ID
+	id := newestSnapshot(snaps).ID
 	if run, rErr := s.store.LastCompleteBackup(set.ID); rErr == nil && run != nil {
 		if held, ok := heldAs(snaps, run.SnapshotID); ok {
 			id = held
@@ -17215,9 +17336,11 @@ func (s *Service) BackupConfig(ctx context.Context) (_ backup.Summary, retErr er
 	// the request's cancellation with a generous hard cap.
 	ctx, cancel := backupHoldCtx(ctx)
 	defer cancel()
-	s.registerBackupCancel(ctx, "config", cancel)
-	defer s.endBackupCancel("config", &retErr)
 	defer s.lockDomain("config")() // serialise per repo; blocks maintenance ops meanwhile
+	if err := s.registerBackupCancel(ctx, "config", cancel); err != nil {
+		return backup.Summary{}, err
+	}
+	defer s.endBackupCancel("config", &retErr)
 	// Whether this attempt succeeds or not: a backup that failed on a full disk
 	// is the reading the capacity rule most needs.
 	defer s.sampleVolumesFor(ctx, "config")
@@ -17317,8 +17440,7 @@ func resolveFlashSnapshot(snaps []restic.Snapshot, selector string) (string, err
 // DownloadFlashZip streams a flash snapshot to w as a zip. The live /boot is
 // never touched and no file metadata is restored, so the per-file permission
 // errors a restore to disk runs into on /mnt/user cannot happen, and
-// dumpFlashZipCompat writes a zip the Unraid USB creator accepts, which
-// restic's own zip dump does not.
+// dumpFlashZip leaves out the junk a flash stick collects.
 //
 // "latest" or "" picks the newest snapshot, and an explicit id is checked
 // against the repo. onResolved, when set, gets the resolved id before streaming
@@ -17368,7 +17490,7 @@ func (s *Service) DownloadFlashZip(ctx context.Context, snapshotID, source strin
 		}
 		dst = ageW
 	}
-	if derr := s.dumpFlashZipCompat(ctx, repo, id, s.cfg.FlashDir, dst, mode); derr != nil {
+	if derr := s.dumpFlashZip(ctx, repo, id, s.cfg.FlashDir, dst, mode); derr != nil {
 		// A client that disconnects or cancels the download ends in
 		// context.Canceled, which is no failure.
 		status, msg := "failed", derr.Error()
@@ -18521,12 +18643,11 @@ func newestZFSMemberSnapshot(all []restic.Snapshot) (restic.Snapshot, error) {
 	return newestSnapshot(scoped), nil
 }
 
-// newestSnapshot returns the snapshot with the latest Time (RFC3339 sorts
-// chronologically as a string). snaps must be non-empty.
+// newestSnapshot returns the snapshot taken last. snaps must be non-empty.
 func newestSnapshot(snaps []restic.Snapshot) restic.Snapshot {
 	best := snaps[0]
 	for _, sn := range snaps[1:] {
-		if sn.Time > best.Time {
+		if unixOf(sn.Time) > unixOf(best.Time) {
 			best = sn
 		}
 	}
@@ -18614,8 +18735,8 @@ func (s *Service) sandboxRestoreVerify(ctx context.Context, domain string, setti
 	// guardVMRestoreDestination, a stats or probe error (such as the stub in
 	// diskfree_other.go) proves nothing and never blocks the drill. Only a
 	// proven shortfall aborts.
-	if _, wantBytes, statErr := s.engine.StatsRestoreSize(dctx, repo, snapID, mode); statErr == nil && wantBytes > 0 {
-		if free, fErr := s.diskFreeFn()(sandbox); fErr == nil && free < uint64(wantBytes) {
+	if free, fErr := s.diskFreeFn()(sandbox); fErr == nil {
+		if wantBytes, statErr := s.restoreOverflow(dctx, repo, []string{snapID}, mode, free); statErr == nil && wantBytes > 0 {
 			return 0, fmt.Errorf("not enough free space to sandbox-restore: it needs %d bytes but %q has only %d free. Free up space and retry", wantBytes, settings.RestoreFolder, free)
 		}
 	}
@@ -18976,16 +19097,9 @@ func shortRepoName(repo string) string {
 	return "a repository"
 }
 
-// isLockErr reports whether a restic error is a repository-lock conflict. It
-// matches restic's specific lock-conflict phrasing ("unable to create lock" /
-// "already locked") rather than the bare word "locked", so an unrelated error
-// that merely mentions a lock doesn't trigger a needless unlock + retry.
+// isLockErr reports whether restic failed on another process's lock.
 func isLockErr(err error) bool {
-	if err == nil {
-		return false
-	}
-	msg := strings.ToLower(err.Error())
-	return strings.Contains(msg, "unable to create lock") || strings.Contains(msg, "already locked")
+	return errors.Is(err, restic.ErrRepoLocked)
 }
 
 // isRepoUninitialized reports whether a restic error means the backend was
@@ -18999,6 +19113,10 @@ func isRepoUninitialized(err error) bool {
 	if err == nil {
 		return false
 	}
+	if errors.Is(err, restic.ErrRepositoryNotExist) {
+		return true
+	}
+	// An error wrapped with %v keeps restic's words and loses its exit code.
 	msg := strings.ToLower(err.Error())
 	if strings.Contains(msg, "repository does not exist") {
 		return true
@@ -19189,10 +19307,16 @@ const noBackupsToPrune = "no backups to prune yet"
 // domain in the gap after the last item, the space still has to come back.
 // Off-site retention stays in copyToOffsite. It does nothing when no repository
 // of the domain ages by a keep-policy (its own, a named one, or a direct
-// repository under its target's rules), and failures are logged only. While the
-// section's own folder is off, its items write straight to its targets, so
-// those are what the round forgot at and what gets pruned.
+// repository under its target's rules), or when no forget removed a snapshot
+// and the domain pruned within the week (see batchedPruneDue). Failures are
+// logged only. While the section's own folder is off, its items write straight
+// to its targets, so those are what the round forgot at and what gets pruned.
 func (s *Service) PruneAfterBulk(ctx context.Context, domain string) {
+	// A pass the stop signal cut short has nothing left to reclaim before the
+	// kill, and a prune started then only records a failure.
+	if s.IsShuttingDown() {
+		return
+	}
 	settings, err := s.store.GetSettings()
 	if err != nil {
 		log.Printf("api: prune %s: batched prune: read settings: %v", domain, err) //nolint:gosec // G706: domain is a fixed literal
@@ -19306,6 +19430,9 @@ func (s *Service) pruneDomain(ctx context.Context, domain, source string, pick r
 		return nil, err
 	}
 	skipped = append(skipped, missing...)
+	if afterBulk && !s.batchedPruneDue(domain, repos) {
+		return nil, nil
+	}
 	lock := s.tryLockDomainFor
 	if afterBulk {
 		lock = s.waitLockDomainFor
@@ -19342,6 +19469,9 @@ func (s *Service) pruneDomain(ctx context.Context, domain, source string, pick r
 		status, note := "success", retentionPausedNote(paused)
 		if err != nil {
 			status, note = "failed", truncateRunErr(err)
+			if st, m, changed := s.shutdownStatus(status); changed {
+				status, note = st, m
+			}
 		}
 		if fErr := s.store.FinishRun(runID, status, "", 0, note); fErr != nil {
 			log.Printf("api: prune %s: could not finish run record: %v", domain, fErr) //nolint:gosec // G706: domain is a fixed literal
@@ -19394,7 +19524,11 @@ func (s *Service) pruneDomain(ctx context.Context, domain, source string, pick r
 			}
 			continue
 		}
+		// A forget that lands while the prune runs may be missed by it, so the
+		// mark goes before the prune starts and comes back if it fails.
+		s.setForgot(r.Loc, false)
 		if err = s.engine.Prune(ctx, r.Loc, rMode); err != nil {
+			s.setForgot(r.Loc, true)
 			err = fmt.Errorf("pruning %s: %w", s.refName(r), err)
 			return paused, err
 		}
@@ -19483,9 +19617,13 @@ func (s *Service) DeleteSnapshot(ctx context.Context, domain, snapshotID, source
 	if f := s.primaryAppendOnly(domain, repo); !isOffsiteSource(source) && f != appendOnlyNone {
 		return appendOnlyRefusal(f)
 	}
-	return s.retryAfterUnlock(ctx, repo, mode, func() error {
+	err = s.retryAfterUnlock(ctx, repo, mode, func() error {
 		return s.engine.Forget(ctx, repo, []string{snapshotID}, false, mode)
 	})
+	if err == nil {
+		s.setForgot(repo, true)
+	}
+	return err
 }
 
 // repoHoldingSnapshot finds which of a domain's repositories a snapshot id
@@ -20911,7 +21049,11 @@ func (s *Service) recordPreflightFailure(ctx context.Context, kind, name, target
 		log.Printf("api: %s: %q: start failed run: %v", kind, name, err) //nolint:gosec // G706: see above
 		return
 	}
-	if err := s.store.FinishRun(runID, "failed", "", 0, s.runErrText(cause)); err != nil {
+	status, msg := "failed", s.runErrText(cause)
+	if st, m, changed := s.shutdownStatus(status); changed {
+		status, msg = st, m
+	}
+	if err := s.store.FinishRun(runID, status, "", 0, msg); err != nil {
 		log.Printf("api: %s: %q: finish failed run: %v", kind, name, err) //nolint:gosec // G706: see above
 	}
 }

@@ -1,1 +1,0 @@
-BombVault 10.7.2 zieht auf GlimStone 5.0.0 um, mit ruhigeren Steintönen und neuen Einstellungen für Licht, Symbole und Layout.

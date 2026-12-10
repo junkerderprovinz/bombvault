@@ -242,3 +242,31 @@ func TestStopGivesTheContainersOwnLongerTimeout(t *testing.T) {
 		t.Fatalf("the stop must wait the container's own 120 s: %v", e.calls)
 	}
 }
+
+func TestNamespacesNamesTheSharedNamespacesWithOneInspectEach(t *testing.T) {
+	e, c := newEngine(t,
+		running(newGluetun, "gluetun", container.HostConfig{NetworkMode: "bridge"}),
+		running(qbitID, "qbittorrent", container.HostConfig{
+			NetworkMode: "bridge", PidMode: container.PidMode("container:" + newGluetun), IpcMode: container.IpcMode("container:" + oldGluetun),
+		}),
+	)
+	in, err := c.Namespaces(t.Context(), qbitID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if in.ID != qbitID || in.Name != "/qbittorrent" {
+		t.Fatalf("id, name = %q, %q", in.ID, in.Name)
+	}
+	hc := in.HostConfig
+	if hc.NetworkMode != "bridge" || hc.PidMode != "container:gluetun" || hc.IpcMode != "container:"+oldGluetun {
+		t.Fatalf("modes = %q %q %q", hc.NetworkMode, hc.PidMode, hc.IpcMode)
+	}
+	for _, call := range e.calls {
+		if !strings.HasPrefix(call, "GET /containers/") {
+			t.Fatalf("reading the namespaces asked the daemon for more than containers: %v", e.calls)
+		}
+	}
+	if len(e.calls) != 3 {
+		t.Fatalf("calls = %v, want the container and the two owners it names", e.calls)
+	}
+}

@@ -1386,9 +1386,10 @@ func ForgetPolicyArgs(repo string, p RetentionPolicy, m Mode, tags []string, pru
 	}
 	args = append(args, keepFlags(p)...)
 	if prune {
-		args = append(args, "--prune")
+		// restic prints prune's counters only without --json.
+		return append(args, "--prune")
 	}
-	return args
+	return append(args, "--json")
 }
 
 // ForgetPreviewArgs returns the argv for the read-only twin of
@@ -1672,10 +1673,7 @@ func runBuffered(ctx context.Context, cmd *exec.Cmd, args []string) ([]byte, err
 		if ctx.Err() != nil {
 			return nil, stderrError(args, stderr.String())
 		}
-		return nil, runError(args, stderr.String())
-	}
-	if lErr := snapshotsLoadErr(args, stderr.String()); lErr != nil {
-		return nil, lErr
+		return nil, runError(args, err, stderr.String())
 	}
 	if werr := backupPassedOverErr(args, stderr.String()); werr != nil {
 		return stdout.Bytes(), werr
@@ -1699,7 +1697,7 @@ func runWithStdin(cmd *exec.Cmd, args []string, rd io.Reader) ([]byte, error) {
 		if werr := backupExit3Err(args, err, stderr.String()); werr != nil {
 			return stdout.Bytes(), werr
 		}
-		return nil, runError(args, stderr.String())
+		return nil, runError(args, err, stderr.String())
 	}
 	return stdout.Bytes(), nil
 }
@@ -1711,7 +1709,7 @@ func runToWriter(cmd *exec.Cmd, args []string, w io.Writer) error {
 	cmd.Stdout = w
 	cmd.Stderr = &stderr
 	if err := runTied(cmd); err != nil {
-		return runError(args, stderr.String())
+		return runError(args, err, stderr.String())
 	}
 	return nil
 }
@@ -1731,7 +1729,7 @@ func scanLines(cmd *exec.Cmd, args []string, onLine func(line []byte)) ([]byte, 
 		return nil, fmt.Errorf("restic %s: stdout pipe: %w", subcommand(args), err)
 	}
 	if err := startTied(cmd); err != nil {
-		return nil, runError(args, stderr.String())
+		return nil, runError(args, err, stderr.String())
 	}
 
 	out := scanStdout(stdout, args, onLine)
@@ -1742,10 +1740,7 @@ func scanLines(cmd *exec.Cmd, args []string, onLine func(line []byte)) ([]byte, 
 		if werr := backupExit3Err(args, err, stderr.String()); werr != nil {
 			return out, werr
 		}
-		return nil, runError(args, stderr.String())
-	}
-	if lErr := snapshotsLoadErr(args, stderr.String()); lErr != nil {
-		return nil, lErr
+		return nil, runError(args, err, stderr.String())
 	}
 	if werr := backupPassedOverErr(args, stderr.String()); werr != nil {
 		return out, werr
@@ -1765,12 +1760,12 @@ func scanLinesStderr(cmd *exec.Cmd, args []string, onLine func(line []byte)) ([]
 		return nil, "", fmt.Errorf("restic %s: stdout pipe: %w", subcommand(args), err)
 	}
 	if err := startTied(cmd); err != nil {
-		return nil, stderr.String(), commandRunError(args, stderr.String())
+		return nil, stderr.String(), commandRunError(args, err, stderr.String())
 	}
 
 	out := scanStdout(stdout, args, onLine)
 	if err := cmd.Wait(); err != nil {
-		return out, stderr.String(), commandRunError(args, stderr.String())
+		return out, stderr.String(), commandRunError(args, err, stderr.String())
 	}
 	return out, stderr.String(), nil
 }
@@ -1835,11 +1830,26 @@ func (b *headTailBuffer) Write(p []byte) (int, error) {
 	return n, nil
 }
 
-func (b *headTailBuffer) String() string {
+func (b *headTailBuffer) String() string { return b.join("") }
+
+func (b *headTailBuffer) full() bool { return len(b.head) == b.max }
+
+// join puts middle where content was dropped. The partial lines on both sides
+// of the cut go as well, since half a line reads as an error of its own.
+func (b *headTailBuffer) join(middle string) string {
 	if len(b.head)+len(b.tail) == b.written {
 		return string(b.head) + string(b.tail)
 	}
-	return string(b.head) + "\n" + string(b.tail)
+	head, tail := string(b.head), string(b.tail)
+	if i := strings.LastIndexByte(head, '\n'); i >= 0 {
+		head = head[:i+1]
+	} else {
+		head += "\n"
+	}
+	if i := strings.IndexByte(tail, '\n'); i >= 0 {
+		tail = tail[i+1:]
+	}
+	return head + middle + tail
 }
 
 // streamLines is scanLines without the accumulating buffer: it runs cmd with
@@ -1866,7 +1876,7 @@ func streamLines(cmd *exec.Cmd, args []string, onLine func(line []byte)) error {
 		return fmt.Errorf("restic %s: stdout pipe: %w", subcommand(args), err)
 	}
 	if err := startTied(cmd); err != nil {
-		return runError(args, stderr.String())
+		return runError(args, err, stderr.String())
 	}
 	sc := bufio.NewScanner(stdout)
 	// One node object per line; a node embeds its full path, which can be very
@@ -1883,7 +1893,7 @@ func streamLines(cmd *exec.Cmd, args []string, onLine func(line []byte)) error {
 		_, _ = io.Copy(io.Discard, stdout)
 	}
 	if err := cmd.Wait(); err != nil {
-		return runError(args, stderr.String())
+		return runError(args, err, stderr.String())
 	}
 	if scErr != nil {
 		return fmt.Errorf("restic %s: stdout scan: %w", subcommand(args), scErr)
@@ -2095,6 +2105,42 @@ func repoNotExistErrFor(args []string, err error, stderr string) error {
 	return &repoNotExistErr{msg: stderrError(args, stderr).Error()}
 }
 
+// ErrRepoLocked is restic's exit 11: another process holds a lock on the
+// repository that keeps this command out.
+var ErrRepoLocked = errors.New("repository is locked")
+
+// ErrWrongPassword is restic's exit 12: no key of the repository opens with
+// the password.
+var ErrWrongPassword = errors.New("wrong password or no key found")
+
+// exitSentinels are the failures restic names by exit code from 0.17 on.
+var exitSentinels = map[int]error{
+	resticExitNoRepository: ErrRepositoryNotExist,
+	11:                     ErrRepoLocked,
+	12:                     ErrWrongPassword,
+}
+
+// exitCodeErr keeps restic's own message and adds the sentinel its exit code
+// names, so errors.Is finds either.
+type exitCodeErr struct {
+	err      error
+	sentinel error
+}
+
+func (e *exitCodeErr) Error() string   { return e.err.Error() }
+func (e *exitCodeErr) Unwrap() []error { return []error{e.err, e.sentinel} }
+
+func withExitCode(runErr, err error) error {
+	var ee *exec.ExitError
+	if !errors.As(runErr, &ee) {
+		return err
+	}
+	if sentinel, ok := exitSentinels[ee.ExitCode()]; ok {
+		return &exitCodeErr{err: err, sentinel: sentinel}
+	}
+	return err
+}
+
 // ErrBucketMissing is the server's own answer that a repository's bucket does
 // not exist.
 var ErrBucketMissing = errors.New("the server says this bucket does not exist")
@@ -2108,32 +2154,80 @@ var bucketMissingRe = regexp.MustCompile(`(?i)returned error, retrying[^\n]*the 
 // does a server that is down, and no wait brings a bucket back. Anything else
 // stays with restic's retries, since a server can come back. The buffer is a
 // field, as an embedded one would hand io.Copy its ReadFrom and pass Write by.
+//
+// Each line is matched once, as it is completed, and only both ends of the
+// output are kept: a restore that cannot set the owner of any file writes a
+// line per file, and restic waits on a full pipe for as long as this takes.
+// From the dropped middle it keeps the first lines that are not such an
+// ownership error, so a real one there still fails the restore.
 type stderrWatch struct {
-	buf           bytes.Buffer
+	buf           headTailBuffer
+	line          []byte
+	middle        []string
 	stop          func() error
 	bucketMissing bool
 }
 
+// maxMiddleLines bounds the lines kept from the dropped middle of stderr.
+const maxMiddleLines = 20
+
 func (w *stderrWatch) Write(p []byte) (int, error) {
-	n, err := w.buf.Write(p)
-	if !w.bucketMissing && w.stop != nil && bucketMissingRe.Match(w.buf.Bytes()) {
-		w.bucketMissing = true
-		_ = w.stop()
+	if w.buf.max == 0 {
+		w.buf.max = subprocessStderrCap
 	}
+	n, err := w.buf.Write(p)
+	if w.bucketMissing {
+		return n, err
+	}
+	w.line = append(w.line, p...)
+	for {
+		end := bytes.IndexByte(w.line, '\n')
+		if end < 0 {
+			break
+		}
+		if w.stop != nil && bucketMissingRe.Match(w.line[:end]) {
+			w.bucketMissing = true
+			_ = w.stop()
+			w.line = nil
+			return n, err
+		}
+		if w.buf.full() {
+			w.keepFromMiddle(w.line[:end])
+		}
+		w.line = w.line[end+1:]
+	}
+	// A line restic never ends is no retry line, and holding all of it would
+	// bring the rescans back.
+	if len(w.line) > maxStderrLine {
+		w.line = w.line[len(w.line)-maxStderrLine:]
+	}
+	// A fresh copy, so the lines already matched do not stay behind it.
+	w.line = slices.Clone(w.line)
 	return n, err
 }
 
-func (w *stderrWatch) String() string { return w.buf.String() }
+// maxStderrLine is the longest unfinished stderr line kept for the match.
+const maxStderrLine = 64 << 10
 
-// snapshotsLoadErr is the failure restic snapshots reports while exiting 0: it
-// writes "could not load snapshots" to stderr and an empty list to stdout, which
-// would read as a repository with no backups. A single damaged snapshot is
-// another matter: restic names it with "Ignoring" and lists the others.
-func snapshotsLoadErr(args []string, stderr string) error {
-	if subcommand(args) != "snapshots" || !strings.Contains(stderr, "could not load snapshots") {
-		return nil
+func (w *stderrWatch) keepFromMiddle(raw []byte) {
+	if len(w.middle) == maxMiddleLines {
+		return
 	}
-	return runError(args, stderr)
+	line := strings.TrimSpace(string(raw))
+	if line == "" || errorCountRe.MatchString(line) {
+		return
+	}
+	if cause, ok := itemErrorCause(line); ok && isPermCause(cause) {
+		return
+	}
+	w.middle = append(w.middle, line)
+}
+
+func (w *stderrWatch) String() string {
+	if len(w.middle) == 0 {
+		return w.buf.String()
+	}
+	return w.buf.join(strings.Join(w.middle, "\n") + "\n")
 }
 
 // backupExit3Err returns a backupUnreadableErr (success-with-warning) when a BACKUP
@@ -2246,11 +2340,11 @@ func FilesInUse(unreadable string) (inUse []string, rest string) {
 }
 
 // runError logs the full stderr server-side and returns a concise, path-scrubbed
-// reason to the caller so the UI shows WHY restic failed (e.g. "repository is
-// already locked") instead of a generic message.
-func runError(args []string, stderr string) error {
+// reason to the caller so the UI shows why restic failed (e.g. "repository is
+// already locked") instead of a generic message. runErr carries the exit code.
+func runError(args []string, runErr error, stderr string) error {
 	log.Printf("restic %s stderr: %s", subcommand(args), stderr)
-	return stderrError(args, stderr)
+	return withExitCode(runErr, stderrError(args, stderr))
 }
 
 // commandRunError is runError for a backup taken from a command. The lines
@@ -2258,7 +2352,7 @@ func runError(args []string, stderr string) error {
 // up in the diagnostics bundle, so the log keeps restic's own lines only. The
 // protocol lines the helper writes for BombVault are the last thing a killed
 // dump leaves behind, so they are kept out of the reason as well.
-func commandRunError(args []string, stderr string) error {
+func commandRunError(args []string, runErr error, stderr string) error {
 	var own, reason []string
 	left := 0
 	for _, line := range strings.Split(stderr, "\n") {
@@ -2297,8 +2391,30 @@ func stderrError(args []string, stderr string) error {
 	if sub == "backup" && fsSnapshotFailed(stderr) {
 		return &fsSnapshotErr{msg: msg}
 	}
+	if m := snapshotDamagedRe.FindStringSubmatch(stderr); m != nil {
+		return &SnapshotDamagedError{ID: m[1], msg: msg}
+	}
 	return errors.New(msg)
 }
+
+// snapshotDamagedRe finds the snapshot restic names when it cannot load one,
+// plain or inside the --json exit error.
+var snapshotDamagedRe = regexp.MustCompile(`failed to load snapshot ([0-9a-f]{8,64})\b`)
+
+// ErrSnapshotDamaged marks a run that stopped on a snapshot file restic could
+// not read. From 0.20 on that one file fails every command that lists the
+// repository's snapshots, while the others are still intact.
+var ErrSnapshotDamaged = errors.New("a snapshot in the repository is damaged")
+
+// SnapshotDamagedError names the snapshot that stopped the run, which
+// `restic repair snapshots --forget <id>` removes.
+type SnapshotDamagedError struct {
+	ID  string
+	msg string
+}
+
+func (e *SnapshotDamagedError) Error() string        { return e.msg }
+func (e *SnapshotDamagedError) Is(target error) bool { return target == ErrSnapshotDamaged }
 
 // signInRefusedErr keeps restic's own reason as the message, since rclone's
 // line about the token sits earlier in stderr than the reason restic gives.
@@ -3201,6 +3317,18 @@ func (r Restic) snapshots(ctx context.Context, args []string, m Mode) ([]Snapsho
 	return withoutGuests(snaps, m, func(sn Snapshot) string { return sn.Hostname }), nil
 }
 
+// Snapshot reads one snapshot by its id without listing the rest.
+func (r Restic) Snapshot(ctx context.Context, repo, snapshotID string, m Mode) (Snapshot, error) {
+	snaps, err := r.snapshots(ctx, SnapshotArgs(repo, snapshotID, m), m)
+	if err != nil {
+		return Snapshot{}, err
+	}
+	if len(snaps) == 0 {
+		return Snapshot{}, fmt.Errorf("restic snapshots: snapshot %s not found", snapshotID)
+	}
+	return snaps[0], nil
+}
+
 // SnapshotsMeta lists the same snapshots as Snapshots and reads the counters
 // and the parent link each one carries, for the metric backfill.
 func (r Restic) SnapshotsMeta(ctx context.Context, repo string, m Mode) ([]SnapshotMeta, error) {
@@ -3368,19 +3496,32 @@ func (r Restic) CheckData(ctx context.Context, repo string, subsetPercent int, m
 // dimension set) is a no-op, so retention stays off until the user configures
 // it. tags scopes the policy to one item's snapshots as a single group, a
 // renamed item's old and new names included. prune reclaims the freed space
-// in the same run; per-item batch passes skip it and prune once afterwards.
-func (r Restic) ForgetPolicy(ctx context.Context, repo string, p RetentionPolicy, m Mode, tags []string, prune bool) error {
+// in the same run; per-item batch passes skip it and prune once afterwards,
+// which is why only a pass without prune counts the snapshots it removed.
+func (r Restic) ForgetPolicy(ctx context.Context, repo string, p RetentionPolicy, m Mode, tags []string, prune bool) (removed int, err error) {
 	if !p.Any() {
-		return nil
+		return 0, nil
 	}
 	if err := errors.Join(m.refuseMemberPrune(), m.refuseRepoWide(tags)); err != nil {
-		return err
+		return 0, err
 	}
 	m, ours, err := r.selectBesideGuests(ctx, repo, m, tags)
 	if err != nil || !ours {
-		return err
+		return 0, err
 	}
-	return r.runCounted(ctx, ForgetPolicyArgs(repo, p, m, tags, prune), m)
+	args := ForgetPolicyArgs(repo, p, m, tags, prune)
+	if prune {
+		return 0, r.runCounted(ctx, args, m)
+	}
+	out, err := r.run(ctx, args, m)
+	if err != nil {
+		return 0, err
+	}
+	groups, err := parseForgetGroups(out)
+	for _, g := range groups {
+		removed += len(g.Remove)
+	}
+	return removed, err
 }
 
 // ForgetPreview reports what ForgetPolicy WOULD remove for the same policy and
@@ -3430,8 +3571,8 @@ func (r Restic) Prune(ctx context.Context, repo string, m Mode) error {
 
 // runCounted runs a command whose only progress is restic's plain-text counter
 // lines, "[0:12] 45.00%  12 / 30 packs", and hands each one to the count sink
-// in ctx. check and prune have no JSON progress in restic 0.17. Without a sink
-// it behaves like run.
+// in ctx, since restic prints no JSON progress for check and prune. Without a
+// sink it behaves like run.
 func (r Restic) runCounted(ctx context.Context, args []string, m Mode) error {
 	sink := progress.CountSinkFrom(ctx)
 	if sink == nil {

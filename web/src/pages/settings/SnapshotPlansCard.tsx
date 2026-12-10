@@ -109,23 +109,35 @@ function PlanRow({
   const [keep, setKeep] = useState(plan.keep);
   const [running, setRunning] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // The plan as the server last answered for this row. A save that fires
+  // after a pause or waits for the one before it lays its change on this, not
+  // on the plan of the render that scheduled it.
+  const latest = useRef(plan);
+  const saves = useRef(Promise.resolve());
   const label = `${t(KIND_LABEL[plan.kind])}: ${sourceLabel(plan.kind, plan.fs, plan.source, t)}`;
 
-  async function save(next: HostSnapPlan) {
-    try {
-      const res = await updateHostSnapshotPlan(next.id, input(next));
-      if (res.ok && res.plan) onChange(res.plan);
-      else if (!ownLogin.handled(res)) push(t(codeKey(res.code)), "fail");
-    } catch {
-      push(t("common.saveFailed"), "fail");
-    }
+  function show(next: HostSnapPlan) {
+    latest.current = next;
+    onChange(next);
+  }
+
+  function save(patch: Partial<HostSnapPlan>) {
+    saves.current = saves.current.then(async () => {
+      try {
+        const res = await updateHostSnapshotPlan(plan.id, input({ ...latest.current, ...patch }));
+        if (res.ok && res.plan) show(res.plan);
+        else if (!ownLogin.handled(res)) push(t(codeKey(res.code)), "fail");
+      } catch {
+        push(t("common.saveFailed"), "fail");
+      }
+    });
   }
 
   function changeKeep(n: number) {
     setKeep(n);
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => {
-      if (n >= 1 && n <= 1000) void save({ ...plan, keep: n });
+      if (n >= 1 && n <= 1000) save({ keep: n });
     }, KEEP_SAVE_MS);
   }
 
@@ -140,7 +152,8 @@ function PlanRow({
       } else {
         push(t(codeKey(res.result?.code)), res.result?.code === "skipped-asleep" ? "warn" : "fail");
       }
-      onChange({ ...plan, lastRunAt: Math.floor(Date.now() / 1000), lastCode: res.result?.code ?? plan.lastCode, lastDetail: String(res.result?.removed.length ?? 0) });
+      const was = latest.current;
+      show({ ...was, lastRunAt: Math.floor(Date.now() / 1000), lastCode: res.result?.code ?? was.lastCode, lastDetail: String(res.result?.removed.length ?? 0) });
     } catch {
       push(t("hostSnap.code.failed"), "fail");
     } finally {
@@ -168,7 +181,7 @@ function PlanRow({
           hideLabel
           label={t("hostSnap.plans.enabled")}
           checked={plan.enabled}
-          onChange={(v) => void save({ ...plan, enabled: v })}
+          onChange={(v) => save({ enabled: v })}
           className="mt-0.5"
         />
       </div>
@@ -182,7 +195,7 @@ function PlanRow({
               value={plan.cadence}
               modes={ALL_CADENCE_MODES.filter((m) => m !== "off")}
               onChange={(cadence) => {
-                if (cadence !== plan.cadence && cadence !== "off" && cadence !== "") void save({ ...plan, cadence });
+                if (cadence !== plan.cadence && cadence !== "off" && cadence !== "") save({ cadence });
               }}
             />
           </div>
@@ -197,9 +210,9 @@ function PlanRow({
               className={`w-full ${PLAN_FIELD}`}
             />
           </SettingRow>
-          {plan.kind === "zfs" && toggle(t("hostSnap.create.recursive"), plan.recursive, (v) => void save({ ...plan, recursive: v }))}
+          {plan.kind === "zfs" && toggle(t("hostSnap.create.recursive"), plan.recursive, (v) => save({ recursive: v }))}
           {plan.kind !== "vm" &&
-            toggle(t("hostSnap.plans.skipAsleep"), plan.skipAsleep, (v) => void save({ ...plan, skipAsleep: v }), t("hostSnap.plans.skipAsleepHint"))}
+            toggle(t("hostSnap.plans.skipAsleep"), plan.skipAsleep, (v) => save({ skipAsleep: v }), t("hostSnap.plans.skipAsleepHint"))}
         </Rows>
       )}
       <div className="flex flex-wrap items-center justify-end gap-2">

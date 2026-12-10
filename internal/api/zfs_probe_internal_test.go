@@ -7,6 +7,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/junkerderprovinz/bombvault/internal/config"
 	"github.com/junkerderprovinz/bombvault/internal/store"
@@ -492,6 +493,33 @@ func TestProbeZFSSnapshotAccessCreatesVerifiesDestroysTree(t *testing.T) {
 		if m.Dataset == zfsRoot && m.Outcome != "" {
 			t.Errorf("the root came back %q, want it readable", m.Outcome)
 		}
+	}
+}
+
+func TestProbeZFSSnapshotAccessSkipsNamesOtherRunsHold(t *testing.T) {
+	s, st, host, _ := zfsRunFixture(t, zfsTwoDatasetTree())
+	d := zfsSeedItem(t, st, zfsRoot)
+	held := map[string]bool{}
+	start := time.Now()
+	for i := range 30 {
+		name, _ := s.snapNames.reserve(start.Add(time.Duration(i) * time.Second))
+		held[name] = true
+	}
+
+	if check := s.ProbeZFSSnapshotAccess(context.Background(), d.ID); check.Code != "ok" {
+		t.Fatalf("code = %q, want ok (detail %q)", check.Code, check.Detail)
+	}
+	var probe string
+	for _, c := range host.recorded() {
+		if rest, ok := strings.CutPrefix(c, "snapshot -r "); ok {
+			_, probe, _ = strings.Cut(rest, "@")
+		}
+	}
+	if probe == "" || held[probe] {
+		t.Fatalf("the probe took %q, a name another run holds", probe)
+	}
+	if s.snapNames.busy(probe) {
+		t.Fatal("the probe still holds its name after its snapshot is gone")
 	}
 }
 

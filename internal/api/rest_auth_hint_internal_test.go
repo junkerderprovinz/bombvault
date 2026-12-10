@@ -2,6 +2,8 @@ package api
 
 import (
 	"errors"
+	"fmt"
+	"github.com/junkerderprovinz/bombvault/internal/restic"
 	"strings"
 	"testing"
 )
@@ -83,7 +85,7 @@ func TestScrubErrorCarriesTheRestAuthHint(t *testing.T) {
 		t.Fatalf("scrubError dropped the hint: %s", got)
 	}
 	// A key mismatch is not an auth refusal and keeps its own APP_KEY message.
-	keyErr := errors.New("Fatal: wrong password or no key found for rest:http://box:8000/repo")
+	keyErr := fmt.Errorf("Fatal: %w for rest:http://box:8000/repo", restic.ErrWrongPassword)
 	if got := scrubError(keyErr); !strings.Contains(got, "APP_KEY") {
 		t.Fatalf("the APP_KEY mapping lost its precedence: %s", got)
 	}

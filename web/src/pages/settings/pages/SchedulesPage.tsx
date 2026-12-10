@@ -70,6 +70,28 @@ function schedulable(item: BackupItem): boolean {
   return !item.self && item.installed !== false;
 }
 
+/** HealthTimeoutField shows the wait as typed, so a number on its way to 30
+ *  can pass through 3, and keeps to the 5 to 3600 the server takes in what it
+ *  saves and once the field is left. */
+function HealthTimeoutField({ value, label, onChange }: { value: number; label: string; onChange: (n: number) => void }) {
+  const [draft, setDraft] = useState<string | null>(null);
+  return (
+    <NumberField
+      min={5}
+      max={3600}
+      value={draft ?? value}
+      aria-label={label}
+      onChange={(e) => {
+        setDraft(e.target.value);
+        const n = parseInt(e.target.value, 10);
+        if (n > 0) onChange(Math.min(3600, Math.max(5, n)));
+      }}
+      onBlur={() => setDraft(null)}
+      className="w-28 pointer-coarse:w-36 rounded-control bg-stone-surface2 px-3 py-1.5 text-sm text-stone-text glim-field-focus"
+    />
+  );
+}
+
 function HookRow({
   label,
   hint,
@@ -316,16 +338,10 @@ export function SchedulesPage() {
                 {settings.restartHealthWait && (
                   <div className="ps-4">
                     <SettingRow label={t("settings.restartHealthTimeoutLabel")} hint={t("settings.restartHealthTimeoutHint")}>
-                      <NumberField
-                        min={5}
-                        max={3600}
+                      <HealthTimeoutField
                         value={settings.restartHealthTimeoutSec}
-                        aria-label={t("settings.restartHealthTimeoutLabel")}
-                        // The server takes 5 to 3600, so a smaller number never reaches the state.
-                        onChange={(e) =>
-                          scheduleField("restartHealthTimeoutSec", Math.max(5, parseInt(e.target.value, 10) || 0))
-                        }
-                        className="w-28 pointer-coarse:w-36 rounded-control bg-stone-surface2 px-3 py-1.5 text-sm text-stone-text glim-field-focus"
+                        label={t("settings.restartHealthTimeoutLabel")}
+                        onChange={(n) => scheduleField("restartHealthTimeoutSec", n)}
                       />
                     </SettingRow>
                   </div>

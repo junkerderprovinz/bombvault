@@ -93,7 +93,7 @@ func (r Restic) Find(ctx context.Context, repo string, snapshotIDs []string, pat
 		return fmt.Errorf("restic find: stdout pipe: %w", err)
 	}
 	if err := startTied(cmd); err != nil {
-		return runError(args, stderr.String())
+		return runError(args, err, stderr.String())
 	}
 	decodeErr := decodeFind(stdout, pattern, onSnapshot)
 	if decodeErr != nil {
@@ -101,7 +101,7 @@ func (r Restic) Find(ctx context.Context, repo string, snapshotIDs []string, pat
 		_, _ = io.Copy(io.Discard, stdout)
 	}
 	if err := cmd.Wait(); err != nil {
-		return ctxCancelErr(ctx, args, runError(args, stderr.String()))
+		return ctxCancelErr(ctx, args, runError(args, err, stderr.String()))
 	}
 	if decodeErr != nil {
 		return fmt.Errorf("restic find: read result: %w", decodeErr)

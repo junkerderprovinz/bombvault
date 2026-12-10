@@ -2,7 +2,7 @@ package api
 
 import (
 	"context"
-	"errors"
+	"fmt"
 	"slices"
 	"testing"
 
@@ -20,7 +20,7 @@ func (e *tagRecordingBlockEngine) BackupDirFrom(_ context.Context, _, _, _ strin
 	e.tags = append(e.tags, slices.Clone(tags))
 	if e.locked > 0 {
 		e.locked--
-		return restic.Summary{}, errors.New("unable to create lock in backend: repository is already locked by PID 11 on bombvault")
+		return restic.Summary{}, fmt.Errorf("unable to create lock in backend: repository is already locked by PID 11 on bombvault: %w", restic.ErrRepoLocked)
 	}
 	return restic.Summary{}, nil
 }

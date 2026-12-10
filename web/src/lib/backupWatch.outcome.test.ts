@@ -80,6 +80,16 @@ describe("fireAndWaitRun", () => {
     expect(done).toBe(false);
   });
 
+  it("gives up with a translated message once the run outlives its deadline", async () => {
+    runs.mockResolvedValueOnce({ ok: true, runs: [] });
+    runs.mockResolvedValue({ ok: true, runs: [restoreRun("new", "running")] });
+    const { result } = watch();
+    await vi.advanceTimersByTimeAsync(5000);
+    vi.setSystemTime(Date.now() + 50 * 60 * 60 * 1000);
+    await vi.advanceTimersByTimeAsync(2000);
+    await expect(result).resolves.toEqual({ ok: false, error: "common.timedOut" });
+  });
+
   it("ends a run the server did not record once its progress came and went", async () => {
     runs.mockResolvedValue({ ok: true, runs: [] });
     let active = true;

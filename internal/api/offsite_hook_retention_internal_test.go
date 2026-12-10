@@ -65,11 +65,11 @@ func (f *hookFakeEngine) Copy(ctx context.Context, dest, src string, _ []string,
 	return nil
 }
 
-func (f *hookFakeEngine) ForgetPolicy(_ context.Context, repo string, p restic.RetentionPolicy, _ restic.Mode, _ []string, _ bool) error {
+func (f *hookFakeEngine) ForgetPolicy(_ context.Context, repo string, p restic.RetentionPolicy, _ restic.Mode, _ []string, _ bool) (int, error) {
 	if p.Any() {
 		f.forgot = append(f.forgot, repo)
 	}
-	return nil
+	return 0, nil
 }
 
 func (f *hookFakeEngine) Prune(_ context.Context, repo string, _ restic.Mode) error {

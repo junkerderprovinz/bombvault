@@ -361,12 +361,11 @@ func (s *Service) latestStackDir(ctx context.Context, project, source string) (s
 
 // betterToRestore reports whether a stack folder's restore picks a over b: the
 // newer one, where one taken before a restore only counts against another such.
-// Times are RFC3339 from restic, so a string compare orders them.
 func betterToRestore(a, b restic.Snapshot) bool {
 	if before := slices.ContainsFunc(b.Tags, isBeforeRestoreTag); before != slices.ContainsFunc(a.Tags, isBeforeRestoreTag) {
 		return before
 	}
-	return a.Time > b.Time
+	return unixOf(a.Time) > unixOf(b.Time)
 }
 
 // guardStackDir is what the restore of a project's folder refuses on. The

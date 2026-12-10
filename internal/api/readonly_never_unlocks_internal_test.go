@@ -2,7 +2,7 @@ package api
 
 import (
 	"context"
-	"errors"
+	"fmt"
 	"strings"
 	"testing"
 
@@ -23,7 +23,7 @@ type lockOnceEngine struct {
 func (e *lockOnceEngine) Snapshots(_ context.Context, _ string, _ restic.Mode) ([]restic.Snapshot, error) {
 	e.calls++
 	if e.calls == 1 {
-		return nil, errors.New("Fatal: unable to create lock in backend: repository is already locked by PID 4711")
+		return nil, fmt.Errorf("Fatal: unable to create lock in backend: repository is already locked by PID 4711: %w", restic.ErrRepoLocked)
 	}
 	return []restic.Snapshot{{ID: "abc"}}, nil
 }

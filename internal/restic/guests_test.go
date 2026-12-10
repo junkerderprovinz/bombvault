@@ -55,7 +55,7 @@ func TestAKeepPolicyOfAnEntryLeavesTheGuestsCopiesAlone(t *testing.T) {
 	repo, own, guest := guestRepo(t)
 	m := restic.Mode{Host: ownHost, Guests: []string{guestHost}}
 
-	if err := (restic.Restic{Bin: "restic"}).ForgetPolicy(context.Background(), repo, restic.RetentionPolicy{KeepLast: 1}, m, []string{"container:plex"}, false); err != nil {
+	if _, err := (restic.Restic{Bin: "restic"}).ForgetPolicy(context.Background(), repo, restic.RetentionPolicy{KeepLast: 1}, m, []string{"container:plex"}, false); err != nil {
 		t.Fatal(err)
 	}
 	if got, want := everySnapshot(t, repo), sorted(own[1:], guest); !slices.Equal(got, want) {
@@ -67,7 +67,7 @@ func TestAKeepPolicyOverTheWholeRepositoryLeavesTheGuestsCopiesAlone(t *testing.
 	repo, own, guest := guestRepo(t)
 	m := restic.Mode{Host: ownHost, Guests: []string{guestHost}}
 
-	if err := (restic.Restic{Bin: "restic"}).ForgetPolicy(context.Background(), repo, restic.RetentionPolicy{KeepLast: 1}, m, nil, false); err != nil {
+	if _, err := (restic.Restic{Bin: "restic"}).ForgetPolicy(context.Background(), repo, restic.RetentionPolicy{KeepLast: 1}, m, nil, false); err != nil {
 		t.Fatal(err)
 	}
 	if got, want := everySnapshot(t, repo), sorted(own[1:], guest); !slices.Equal(got, want) {
@@ -79,7 +79,7 @@ func TestAKeepPolicyOfAnEntryOnlyAGuestHasForgetsNothing(t *testing.T) {
 	repo, own, guest := guestRepo(t)
 	m := restic.Mode{Host: ownHost, Guests: []string{guestHost}}
 
-	if err := (restic.Restic{Bin: "restic"}).ForgetPolicy(context.Background(), repo, restic.RetentionPolicy{KeepLast: 1}, m, []string{"container:mail"}, false); err != nil {
+	if _, err := (restic.Restic{Bin: "restic"}).ForgetPolicy(context.Background(), repo, restic.RetentionPolicy{KeepLast: 1}, m, []string{"container:mail"}, false); err != nil {
 		t.Fatal(err)
 	}
 	if got, want := everySnapshot(t, repo), sorted(own, guest); !slices.Equal(got, want) {

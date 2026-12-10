@@ -254,6 +254,12 @@ func (f *foreignRecordingEngine) LsPath(_ context.Context, _, _, dirPath string,
 
 // StatsRestoreSize is a READ of the source repo the VM restore's host-brick guard
 // uses to size the restore. statsRestoreBytes lets a test force a specific size.
+func (f *foreignRecordingEngine) Snapshot(_ context.Context, _, id string, m restic.Mode) (restic.Snapshot, error) {
+	f.record("Snapshot")
+	f.recordMode(m)
+	return restic.Snapshot{ID: id}, nil
+}
+
 func (f *foreignRecordingEngine) StatsRestoreSize(_ context.Context, _, _ string, m restic.Mode) (int, int64, error) {
 	f.record("StatsRestoreSize")
 	f.recordMode(m)
@@ -277,9 +283,9 @@ func (f *foreignRecordingEngine) Forget(_ context.Context, _ string, _ []string,
 	return nil
 }
 
-func (f *foreignRecordingEngine) ForgetPolicy(_ context.Context, _ string, _ restic.RetentionPolicy, _ restic.Mode, _ []string, _ bool) error {
+func (f *foreignRecordingEngine) ForgetPolicy(_ context.Context, _ string, _ restic.RetentionPolicy, _ restic.Mode, _ []string, _ bool) (int, error) {
 	f.record("ForgetPolicy")
-	return nil
+	return 0, nil
 }
 
 func (f *foreignRecordingEngine) Prune(_ context.Context, _ string, _ restic.Mode) error {

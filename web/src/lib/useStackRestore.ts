@@ -127,11 +127,14 @@ export function useStackRestore(project: string, names: string[]): StackRestore 
     setStarted(false);
     setFinished(false);
     sawActive.current = false;
-    const before = await listRuns().catch(() => null);
+    // Without the runs from before, every earlier restore of a member would
+    // pass for this one's, so a failed read stops the start.
+    const before = await listRuns();
+    if (!before.ok) return before;
     const res = await restoreStack(project, req.startInOrder, true, req.source, req.stackDirSource);
     if (res.ok) {
       setStarted(true);
-      setWatchFrom(new Set((before?.runs ?? []).map((r) => r.id)));
+      setWatchFrom(new Set((before.runs ?? []).map((r) => r.id)));
     }
     return res;
   }

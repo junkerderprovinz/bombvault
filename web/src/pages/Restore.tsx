@@ -20,6 +20,7 @@ import { PageTitle } from "../components/PageTitle";
 import { ProgressBar } from "../components/ProgressBar";
 import { AppdataWindow } from "../components/restore/AppdataWindow";
 import { BackupRail } from "../components/restore/BackupRail";
+import { DefinitionOnly } from "../components/restore/DefinitionOnly";
 import { EmergencyScene } from "../components/restore/EmergencyScene";
 import { EmergencyWindow } from "../components/restore/EmergencyWindow";
 import { FileSearch } from "../components/restore/FileSearch";
@@ -36,6 +37,7 @@ import { Rows } from "../components/storage/rows";
 import {
   getEmergency,
   getSettings,
+  listItemRuns,
   listItems,
   listPullSources,
   listSharedOthers,
@@ -46,13 +48,15 @@ import {
   type EmergencyState,
   type ForeignInventory,
   type PullSourceView,
+  type Run,
   type Settings,
   type SharedOtherServer,
 } from "../lib/api";
 import { ATTENTION_CHANGED_EVENT } from "../lib/attention";
 import { hueVars } from "../lib/appearance";
 import { ENTRY_KIND, ENTRY_KINDS, type EntryKind } from "../lib/backupEntry";
-import { entriesOf, entryTarget, itemId, itemProgressKey, listedItems, stacksOf } from "../lib/backupList";
+import { entriesOf, entryTarget, isGone, itemId, itemProgressKey, listedItems, stacksOf } from "../lib/backupList";
+import { definitionOnly } from "../lib/entry";
 import { useT, type TranslationKey } from "../lib/i18n";
 import { PAGE_SHELL_RESPONSIVE } from "../lib/pageShell";
 import { anyActive, useProgress, type ProgressState } from "../lib/progress";
@@ -67,6 +71,7 @@ import { leaveLayers } from "../lib/useBackCloses";
 import { useEntry } from "../lib/useEntry";
 import { useDesktopApp } from "../lib/usePlatform";
 import { useTimeline } from "../lib/useTimeline";
+import { usePageReturn } from "../lib/useVisibilityGate";
 import { Card, hueCounter } from "./settings/shared";
 
 // The tiles stand in the order of the Backups page, with the self-backup last.
@@ -188,6 +193,34 @@ function EntryRestore({
   );
 }
 
+// As many runs as the page of an entry reads, so both find the same newest backup.
+const RUN_LIMIT = 120;
+
+/**
+ * useNewestBackup reads the newest backup run of a container whose timeline
+ * came back empty: one that saved the definition alone has no snapshot for a
+ * storage location to list. It is undefined while that is not known yet and
+ * null for an entry it is not asked for or that has no such run.
+ */
+function useNewestBackup(item: BackupItem, emptyTimeline: boolean): Run | null | undefined {
+  const asks = emptyTimeline && item.kind === "container";
+  const [newest, setNewest] = useState<Run | null | undefined>(undefined);
+  useEffect(() => {
+    if (!asks) return;
+    let alive = true;
+    listItemRuns(item.kind, item.key, RUN_LIMIT)
+      .then((res) => res.runs?.find((run) => run.kind === "backup" && run.status === "success") ?? null)
+      .catch(() => null)
+      .then((run) => {
+        if (alive) setNewest(run);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [asks, item.kind, item.key]);
+  return asks ? newest : null;
+}
+
 /** The backups of the picked entry, and the window a restore of one opens. */
 function PickedEntry({
   item,
@@ -207,6 +240,7 @@ function PickedEntry({
   const read = useTimeline(domain, item.key, true);
   const timeline = useMemo(() => ({ ...read, domain }), [read, domain]);
   const { rows, loading, error } = read;
+  const newestBackup = useNewestBackup(item, !loading && error === null && read.places.length > 0 && rows.length === 0);
   const findings = useMemo(() => findingsOf(openFindings, item.kind, item.key), [openFindings, item.kind, item.key]);
   const recommendation = useMemo(() => recommend(rows, findings), [rows, findings]);
   const [pick, setPick] = useState<string | null>(null);
@@ -239,7 +273,17 @@ function PickedEntry({
         {loading && <p className="text-sm text-stone-textMuted">{t("common.loadingBackups")}</p>}
         {error !== null && <p className="text-sm text-statusFail">{error || t("common.loadBackupsFailed")}</p>}
         {!loading && error === null && rows.length === 0 && (
-          <EmptyState nested glyph={<IconTabRecovery />} title={t("restoreWindow.noBackup")} />
+          read.places.some((p) => p.state === "unreadable") ? (
+            <EmptyState nested glyph={<IconTabRecovery />} title={t("restorePage.placeUnreadable")} />
+          ) : newestBackup === undefined ? null : newestBackup !== null && definitionOnly(newestBackup) ? (
+            <DefinitionOnly name={item.key} gone={isGone(item)} newest={newestBackup} t={t} />
+          ) : (
+            <EmptyState
+              nested
+              glyph={<IconTabRecovery />}
+              title={t(read.places.every((p) => p.state === "read") ? "restoreWindow.noBackup" : "restorePage.noneReadYet")}
+            />
+          )
         )}
         {rows.length > 0 && (
           <BackupRail
@@ -605,6 +649,8 @@ function ServerRestore() {
       .catch(() => setFailed(true));
   }, []);
   useEffect(load, [load]);
+  // A container removed in another tab is recreated rather than restored.
+  usePageReturn(load);
 
   // A restore can bring an entry back or add a copy, so the list is read
   // again when one ends.

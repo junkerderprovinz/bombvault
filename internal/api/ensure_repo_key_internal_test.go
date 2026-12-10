@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"errors"
+	"fmt"
 	"slices"
 	"strings"
 	"testing"
@@ -10,13 +11,13 @@ import (
 	"github.com/junkerderprovinz/bombvault/internal/restic"
 )
 
-const wrongKeyMsg = "restic cat failed: Fatal: config or key /repo is damaged: wrong password or no key found"
+const wrongKeyMsg = "restic cat failed: Fatal: config or key /repo is damaged"
 
 func TestEnsureRepoRefusesARepositoryItsKeyDoesNotOpen(t *testing.T) {
 	f := newPlacementFixture(t)
 	loc := "b2:bkt:taken"
 	f.eng.opens[loc] = false
-	f.eng.openErr[loc] = errors.New(wrongKeyMsg)
+	f.eng.openErr[loc] = fmt.Errorf("%s: %w", wrongKeyMsg, restic.ErrWrongPassword)
 	err := f.svc.EnsureRepo(context.Background(), loc, restic.Mode{Encrypted: true, Password: "pw"})
 	if !errors.Is(err, errRepoWrongKey) {
 		t.Fatalf("EnsureRepo = %v, want the wrong-key refusal", err)
@@ -56,7 +57,7 @@ func TestCreatingADirectRepositoryRefusesALocationItsKeyDoesNotOpen(t *testing.T
 	target := f.target("vms", "B2", "b2:bkt:vms")
 	loc := "b2:bkt:vms-direct"
 	f.eng.opens[loc] = false
-	f.eng.openErr[loc] = errors.New(wrongKeyMsg)
+	f.eng.openErr[loc] = fmt.Errorf("%s: %w", wrongKeyMsg, restic.ErrWrongPassword)
 	res := f.do("POST", "/api/repos", map[string]any{"name": "", "repo": loc, "companionOf": target.ID})
 	if res["ok"] != false || res["code"] != "repo-wrong-key" {
 		t.Fatalf("create = %v", res)

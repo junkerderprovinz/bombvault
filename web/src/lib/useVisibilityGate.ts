@@ -31,7 +31,7 @@
 // directions. The opposite default would pause every consumer forever in any
 // document-less context; this default degrades to exactly the pre-gate
 // behavior (consumers stay live), never to a frozen UI.
-import { useSyncExternalStore } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 
 /** Plain visibility read for non-React consumers; backupWatch's poll chain
  *  (lib/backupWatch.ts) schedules its hops from inside a setTimeout closure
@@ -61,4 +61,15 @@ function getVisibilitySnapshot(): boolean {
  *  on hidden is the unsubscribe. */
 export function useVisibilityGate(): boolean {
   return useSyncExternalStore(subscribeVisibility, getVisibilitySnapshot, () => true);
+}
+
+/** usePageReturn calls onReturn each time the page shows again after it was
+ *  hidden, for a list that changes on the host while nobody watches it. */
+export function usePageReturn(onReturn: () => void): void {
+  const visible = useVisibilityGate();
+  const wasVisible = useRef(visible);
+  useEffect(() => {
+    if (visible && !wasVisible.current) onReturn();
+    wasVisible.current = visible;
+  }, [visible, onReturn]);
 }

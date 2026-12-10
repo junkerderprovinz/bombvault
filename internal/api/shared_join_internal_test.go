@@ -70,14 +70,14 @@ func (e *keyringEngine) RepoOpensErr(_ context.Context, _ string, m restic.Mode)
 	if m.Encrypted && e.ring.opens(m.Password) {
 		return nil
 	}
-	return errors.New("Fatal: wrong password or no key found")
+	return fmt.Errorf("Fatal: %w", restic.ErrWrongPassword)
 }
 
 func (e *keyringEngine) AddKey(_ context.Context, _ string, m restic.Mode, password, host, user string) error {
 	e.ring.mu.Lock()
 	defer e.ring.mu.Unlock()
 	if !e.ring.opens(m.Password) {
-		return errors.New("Fatal: wrong password or no key found")
+		return fmt.Errorf("Fatal: %w", restic.ErrWrongPassword)
 	}
 	e.ring.add(password, host, user)
 	return nil
@@ -87,7 +87,7 @@ func (e *keyringEngine) Keys(_ context.Context, _ string, m restic.Mode) ([]rest
 	e.ring.mu.Lock()
 	defer e.ring.mu.Unlock()
 	if !e.ring.opens(m.Password) {
-		return nil, errors.New("Fatal: wrong password or no key found")
+		return nil, fmt.Errorf("Fatal: %w", restic.ErrWrongPassword)
 	}
 	var out []restic.Key
 	for _, k := range e.ring.keys {
@@ -102,7 +102,7 @@ func (e *keyringEngine) RemoveKey(_ context.Context, _ string, m restic.Mode, id
 	e.ring.mu.Lock()
 	defer e.ring.mu.Unlock()
 	if !e.ring.opens(m.Password) {
-		return errors.New("Fatal: wrong password or no key found")
+		return fmt.Errorf("Fatal: %w", restic.ErrWrongPassword)
 	}
 	i := slices.IndexFunc(e.ring.keys, func(k keyringKey) bool { return k.ID == id })
 	if i < 0 {

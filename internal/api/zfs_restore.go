@@ -743,27 +743,20 @@ func (s *Service) guardZFSRestoreFolder(ctx context.Context, plan zfsRestorePlan
 	if !s.destinationMounted(target) {
 		return zfsRefuse("destination-not-mounted", s.toHostPath(target))
 	}
-	if want, measured := s.zfsRestoreSize(ctx, plan); measured && want > 0 {
-		if free, fErr := s.diskFreeFn()(nearestExistingDir(target)); fErr == nil && free < uint64(want) {
-			return zfsRefuse("not-enough-space", fmt.Sprintf("%s needs %d bytes and has %d free", s.toHostPath(target), want, free))
-		}
+	free, fErr := s.diskFreeFn()(nearestExistingDir(target))
+	if fErr != nil {
+		return nil
+	}
+	ids := make([]string, len(plan.steps))
+	for i, step := range plan.steps {
+		ids[i] = step.snapshotID
+	}
+	// A size the repository will not report is no proof of a shortfall and
+	// must not block a restore.
+	if want, err := s.restoreOverflow(ctx, plan.repo, ids, plan.mode, free); err == nil && want > 0 {
+		return zfsRefuse("not-enough-space", fmt.Sprintf("%s needs %d bytes and has %d free", s.toHostPath(target), want, free))
 	}
 	return nil
-}
-
-// zfsRestoreSize sums what the chosen snapshots would write and says whether
-// the number can be trusted: a size the repository will not report is no proof
-// of a shortfall and must not block a restore.
-func (s *Service) zfsRestoreSize(ctx context.Context, plan zfsRestorePlan) (int64, bool) {
-	var want int64
-	for _, step := range plan.steps {
-		_, bytes, err := s.engine.StatsRestoreSize(ctx, plan.repo, step.snapshotID, plan.mode)
-		if err != nil {
-			return 0, false
-		}
-		want += bytes
-	}
-	return want, true
 }
 
 // runRestoreZFS is the restic work of an already validated restore. It holds

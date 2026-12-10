@@ -810,7 +810,7 @@ type keepTagEngine struct {
 	*placementEngine
 }
 
-func (e keepTagEngine) ForgetPolicy(ctx context.Context, repo string, p restic.RetentionPolicy, mode restic.Mode, tags []string, prune bool) error {
+func (e keepTagEngine) ForgetPolicy(ctx context.Context, repo string, p restic.RetentionPolicy, mode restic.Mode, tags []string, prune bool) (int, error) {
 	loc := filepath.ToSlash(repo)
 	var kept []restic.Snapshot
 	if !p.Direct {
@@ -822,8 +822,9 @@ func (e keepTagEngine) ForgetPolicy(ctx context.Context, repo string, p restic.R
 		}
 		e.mu.Unlock()
 	}
-	if err := e.placementEngine.ForgetPolicy(ctx, repo, p, mode, tags, prune); err != nil {
-		return err
+	removed, err := e.placementEngine.ForgetPolicy(ctx, repo, p, mode, tags, prune)
+	if err != nil {
+		return 0, err
 	}
 	e.mu.Lock()
 	defer e.mu.Unlock()
@@ -832,7 +833,7 @@ func (e keepTagEngine) ForgetPolicy(ctx context.Context, repo string, p restic.R
 			e.snaps[loc] = append(e.snaps[loc], sn)
 		}
 	}
-	return nil
+	return removed, nil
 }
 
 func heldIDs(f *placementFixture, loc string) []string {

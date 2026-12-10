@@ -1,0 +1,1 @@
+BombVault 10.8.0 backs up Docker volumes that Host Data does not reach, takes over backup jobs from borgmatic and Vorta and links the apps in your fortress directly over Yggdrasil. In the app the start screen takes GlimStone's new look with fixed accent colours, your own colour and a ground tone, and pairing only trusts a key from the instance it belongs to.

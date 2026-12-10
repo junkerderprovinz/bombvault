@@ -1,6 +1,7 @@
 import type { TimelineDomain, TimelinePlace, ZFSDatasetView } from "../../lib/api";
 import { repoDisplayName } from "../../lib/directRepo";
 import { useT } from "../../lib/i18n";
+import { isolateLtr, withLtrPlaceholder } from "../../lib/ltrFragments";
 import { useLocalName } from "../../lib/useLocalName";
 import type { useTimeline } from "../../lib/useTimeline";
 import { Card } from "../../pages/settings/shared";
@@ -26,6 +27,18 @@ export function usePlaceLabel(places: TimelinePlace[], domain: TimelineDomain): 
   };
 }
 
+/** damagedSnapshotOf is the snapshot that keeps a place from being listed, if one does. */
+export function damagedSnapshotOf(p: TimelinePlace): string | undefined {
+  return p.code === "snapshot-damaged" ? p.snapshotId : undefined;
+}
+
+/** DamagedSnapshot names the snapshot that keeps a place from being listed and
+ *  the restic command that removes it. */
+export function DamagedSnapshot({ id, className }: { id: string; className?: string }) {
+  const { t } = useT();
+  const text = t("timeline.snapshotDamaged").replace("{id}", () => isolateLtr(id));
+  return <p className={className}>{withLtrPlaceholder(text, "{command}", `restic repair snapshots --forget ${id}`)}</p>;
+}
 
 /**
  * BackupPlaces lists the storage locations that hold the entry's backups and
@@ -59,12 +72,20 @@ export function BackupPlaces({
         {shown.map((p) => {
           const count = countAt(p.place);
           const busy = reading.has(p.place);
+          const damaged = p.state === "unreadable" ? damagedSnapshotOf(p) : undefined;
           return (
             <SettingRow
               key={p.place}
               label={labelOf(p.place)}
               glyph={<RowGlyph>{p.remote ? <IconCloud /> : <IconLocal />}</RowGlyph>}
-              note={p.kind === "earlier" ? t("entry.places.earlier") : undefined}
+              note={
+                p.kind === "earlier" || damaged ? (
+                  <>
+                    {p.kind === "earlier" && t("entry.places.earlier")}
+                    {damaged && <DamagedSnapshot id={damaged} />}
+                  </>
+                ) : undefined
+              }
             >
               {busy ? (
                 <Badge tone="active">{t("entry.places.reading")}</Badge>
