@@ -1,48 +1,49 @@
 // BombVault Rescue as it shows on the stick: the computer started from it,
 // with no system of its own to lean on. It joins the network, finds the
-// backups and writes an image back, copies single files off an image, or
-// images a disk while nothing runs from it. When the stick's own screen does
-// not start, its console names an address and a PIN for another device.
+// backups and writes an image back, or copies single files off an image. When
+// the stick's own screen does not start, its console names an address and a
+// PIN for another device.
 import { useCallback, useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
 import { Badge } from "../components/Badge";
 import { Button } from "../components/Button";
-import { DiskRow, FIELD } from "../components/disks/DiskRow";
+import { FIELD } from "../components/disks/DiskRow";
 import { ImageBrowser } from "../components/disks/ImageBrowser";
 import { RestoreWizard } from "../components/disks/RestoreWizard";
 import { Choice, Choices } from "../components/entry/Choice";
 import { Note } from "../components/entry/Note";
 import { IconBack, IconForward, IconKey, IconSearch } from "../components/glyphs";
-import { IconBackupNow, IconCloud, IconFile, IconFlash, IconLocal, IconPower, IconRestore } from "../components/navGlyphs";
-import { ProgressBar } from "../components/ProgressBar";
+import { IconCloud, IconFile, IconFlash, IconLocal, IconPower, IconRestore } from "../components/navGlyphs";
 import { Rows, SettingRow } from "../components/storage/rows";
 import { hueVars } from "../lib/appearance";
 import { withinBase } from "../lib/base";
 import {
-  backUpFromStick,
   findBackups,
   joinWifi,
+  openDeposit,
   rescueDisks,
   rescueLan,
   rescueNetwork,
-  restoreJob,
+  rescuePin,
+  rescuePower,
+  rescueStatus,
   type Disk,
   type FindWay,
   type FoundComputer,
   type RescueNetwork,
-  type RestoreJob,
 } from "../lib/disks";
-import { humanBytes } from "../lib/forecast";
 import { useT, type TranslationKey } from "../lib/i18n";
 import { PHRASE_WORDS, checkPhrase } from "../lib/phraseWords";
 import { Card, hueCounter } from "./settings/shared";
 import { WordSlots } from "./settings/pairing/WordSlots";
 
-const VERSION = "10.8.0";
 const FOUND = "bv-rescue-found";
 
-type Task = "restore" | "files" | "backup";
+// How often the stick asks whether the member that keeps the key allowed it.
+const RELEASE_POLL_MS = 3000;
+
+type Task = "restore" | "files";
 
 const WAYS: { id: FindWay; title: TranslationKey; text: TranslationKey }[] = [
   { id: "phrase", title: "rescue.way.phrase", text: "rescue.way.phraseText" },
@@ -82,6 +83,10 @@ const WAY_FIELDS: Record<FindWay, { id: string; label: TranslationKey; secret?: 
 const REFUSAL: Record<string, TranslationKey> = {
   phrase: "rescue.refuse.phrase",
   code: "rescue.refuse.code",
+  declined: "rescue.refuse.declined",
+  limit: "rescue.refuse.limit",
+  group: "rescue.refuse.group",
+  kit: "rescue.refuse.kit",
 };
 
 function storedFound(): FoundComputer | null {
@@ -92,7 +97,7 @@ function storedFound(): FoundComputer | null {
   }
 }
 
-function Frame({ children, network }: { children: ReactNode; network: RescueNetwork | null }) {
+function Frame({ children, network, version }: { children: ReactNode; network: RescueNetwork | null; version: string }) {
   const { t } = useT();
   return (
     <div className="min-h-dvh bg-stone-bg text-stone-text">
@@ -101,7 +106,7 @@ function Frame({ children, network }: { children: ReactNode; network: RescueNetw
           <img src={withinBase("/logo.svg")} alt="" className="h-10 w-10" draggable={false} />
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="text-title font-semibold sm:text-status">BombVault Rescue</span>
-            <span className="text-xs text-stone-textMuted">{t("rescue.version").replace("{version}", VERSION)}</span>
+            <span className="text-xs text-stone-textMuted">{t("rescue.version").replace("{version}", version)}</span>
           </span>
           {network && (
             <Badge tone={network.connected ? "neutral" : "warn"} size="large" className="max-sm:hidden" title={network.connected ? network.address : undefined}>
@@ -111,7 +116,7 @@ function Frame({ children, network }: { children: ReactNode; network: RescueNetw
                 : t("rescue.net.none")}
             </Badge>
           )}
-          <Button label={t("rescue.powerOff")} labelKey="rescue.powerOff" glyph={<IconPower />} tone="subtle" onClick={() => undefined} />
+          <Button label={t("rescue.powerOff")} labelKey="rescue.powerOff" glyph={<IconPower />} tone="subtle" onClick={() => void rescuePower(false).catch(() => undefined)} />
         </header>
         {children}
       </div>
@@ -173,7 +178,53 @@ function FindCard({ onFound, hueIndex }: { onFound: (c: FoundComputer) => void; 
   const [refusal, setRefusal] = useState<string | null>(null);
   const [computers, setComputers] = useState<FoundComputer[] | null>(null);
   const [pick, setPick] = useState("");
+  // waiting names the member asked for the key while nobody there allowed it
+  // yet, and polls counts the questions so each answer asks again.
+  const [waiting, setWaiting] = useState<string | null>(null);
+  const [polls, setPolls] = useState(0);
   const words = checkPhrase(phrase);
+  const chosen = computers?.find((c) => c.id === pick);
+
+  const refuse = useCallback(
+    (reason: string | undefined) => {
+      setWaiting(null);
+      setRefusal(t(REFUSAL[reason ?? ""] ?? "rescue.refuse.other"));
+      // A wrong code is typed again in the form, beside the words.
+      if (reason === "code") setComputers(null);
+    },
+    [t],
+  );
+
+  const open = useCallback(
+    async (c: FoundComputer, ask: boolean) => {
+      const res = await openDeposit(c.id, fields.code ?? "", ask).catch(() => null);
+      if (!res?.ok) {
+        refuse(res?.reason);
+        return;
+      }
+      if (res.computer) {
+        setWaiting(null);
+        onFound(res.computer);
+        return;
+      }
+      setWaiting(c.member ?? "");
+      setPolls((n) => n + 1);
+    },
+    [fields.code, onFound, refuse],
+  );
+
+  useEffect(() => {
+    if (waiting === null || !chosen) return;
+    const timer = setTimeout(() => void open(chosen, false), RELEASE_POLL_MS);
+    return () => clearTimeout(timer);
+  }, [waiting, polls, chosen, open]);
+
+  function next() {
+    if (!chosen) return;
+    setRefusal(null);
+    if (chosen.locked) void open(chosen, true);
+    else onFound(chosen);
+  }
 
   async function find() {
     setBusy(true);
@@ -191,7 +242,6 @@ function FindCard({ onFound, hueIndex }: { onFound: (c: FoundComputer) => void; 
   const filled = WAY_FIELDS[way].every((f) => (fields[f.id] ?? "").trim() !== "") && (way !== "phrase" || words.complete);
 
   if (computers) {
-    const chosen = computers.find((c) => c.id === pick);
     return (
       <Card
         title={t("rescue.found.title")}
@@ -199,8 +249,17 @@ function FindCard({ onFound, hueIndex }: { onFound: (c: FoundComputer) => void; 
         hueIndex={hueIndex}
         foot={
           <>
-            <Button label={t("common.back")} labelKey="common.back" glyph={<IconBack />} tone="subtle" onClick={() => setComputers(null)} />
-            <Button label={t("disks.next")} labelKey="disks.next" glyph={<IconForward />} tone="accent" onClick={() => chosen && onFound(chosen)} disabled={!chosen} />
+            <Button
+              label={t("common.back")}
+              labelKey="common.back"
+              glyph={<IconBack />}
+              tone="subtle"
+              onClick={() => {
+                setWaiting(null);
+                setComputers(null);
+              }}
+            />
+            <Button label={t("disks.next")} labelKey="disks.next" glyph={<IconForward />} tone="accent" onClick={next} disabled={!chosen || waiting !== null} busy={waiting !== null} />
           </>
         }
       >
@@ -210,11 +269,25 @@ function FindCard({ onFound, hueIndex }: { onFound: (c: FoundComputer) => void; 
               key={c.id}
               on={c.id === pick}
               title={c.name}
-              text={[c.os, c.sets.length > 0 ? t("rescue.found.sets").replace("{names}", c.sets.map((s) => s.name).join(", ")) : t("rescue.found.noImages")].join(" · ")}
-              onPick={() => setPick(c.id)}
+              text={
+                c.locked
+                  ? t("rescue.found.locked").replace("{member}", c.member ?? "")
+                  : [c.os, c.sets.length > 0 ? t("rescue.found.sets").replace("{names}", c.sets.map((s) => s.name).join(", ")) : t("rescue.found.noImages")].join(" · ")
+              }
+              onPick={() => {
+                setPick(c.id);
+                setWaiting(null);
+                setRefusal(null);
+              }}
             />
           ))}
         </Choices>
+        {waiting !== null && <Note>{t("rescue.open.waiting").replace("{member}", waiting)}</Note>}
+        {refusal && (
+          <p role="alert" className="text-sm text-statusFail">
+            {refusal}
+          </p>
+        )}
       </Card>
     );
   }
@@ -299,65 +372,9 @@ function FindCard({ onFound, hueIndex }: { onFound: (c: FoundComputer) => void; 
   );
 }
 
-function BackupFromStick({ found, hueIndex }: { found: FoundComputer; hueIndex: number }) {
-  const { t } = useT();
-  const [disks, setDisks] = useState<Disk[]>([]);
-  const [pick, setPick] = useState("");
-  const [job, setJob] = useState<RestoreJob | null>(null);
-  useEffect(() => {
-    rescueDisks()
-      .then((res) => setDisks(res.disks ?? []))
-      .catch(() => undefined);
-  }, []);
-  useEffect(() => {
-    if (!job || job.phase !== "write") return;
-    const timer = setTimeout(() => {
-      restoreJob(job.id)
-        .then((res) => res.ok && setJob(res.job))
-        .catch(() => undefined);
-    }, 1000);
-    return () => clearTimeout(timer);
-  }, [job]);
-  async function start() {
-    const res = await backUpFromStick(pick, found.id).catch(() => null);
-    if (res?.ok) setJob(res.job);
-  }
-  return (
-    <Card
-      title={t("rescue.backup.title")}
-      hint={t("rescue.backup.hint")}
-      hueIndex={hueIndex}
-      foot={!job ? <Button label={t("rescue.backup.start")} labelKey="rescue.backup.start" glyph={<IconBackupNow />} tone="accent" onClick={() => void start()} disabled={!pick} /> : undefined}
-    >
-      <p className="text-sm text-stone-textSub">{t("rescue.backup.text").replace("{computer}", found.name)}</p>
-      {!job && (
-        <div role="radiogroup" aria-label={t("rescue.backup.title")} className="flex flex-col gap-1">
-          {disks.map((d) => (
-            <DiskRow key={d.id} disk={d} radio picked={pick === d.id} onPick={() => setPick(d.id)} refusal={d.system ? t("disks.refuse.stick") : undefined} />
-          ))}
-        </div>
-      )}
-      {job && (
-        <div className="flex flex-col gap-1.5" data-stick-backup={job.phase}>
-          {job.phase === "write" ? (
-            <>
-              <ProgressBar percent={job.done * 100} active inline accessibleName={t("rescue.backup.title")} />
-              <span className="text-xs tabular-nums text-stone-textSub">
-                {t("disks.written").replace("{done}", humanBytes(job.writtenBytes)).replace("{total}", humanBytes(job.totalBytes))}
-              </span>
-            </>
-          ) : (
-            <Note>{t("rescue.backup.done").replace("{computer}", found.name)}</Note>
-          )}
-        </div>
-      )}
-    </Card>
-  );
-}
-
 /** The console of the stick when its screen does not start: text only, as
  *  the firmware shows it, with what to open on another device. */
-function LanConsole() {
+function LanConsole({ version }: { version: string }) {
   const { t } = useT();
   const [lan, setLan] = useState<{ address: string; pin: string } | null>(null);
   useEffect(() => {
@@ -367,7 +384,7 @@ function LanConsole() {
   }, []);
   return (
     <div className="min-h-dvh bg-black p-6 font-mono text-title leading-relaxed text-[#d8d8d8] md:p-12" data-rescue-console>
-      <p>BombVault Rescue {VERSION}</p>
+      <p>BombVault Rescue {version}</p>
       <p className="mt-4">{t("rescue.lan.noScreen")}</p>
       <p>{t("rescue.lan.open")}</p>
       <p className="mt-4 ps-6 text-white">{lan?.address}</p>
@@ -385,6 +402,12 @@ function LanConsole() {
 function LanPin({ onIn }: { onIn: () => void }) {
   const { t } = useT();
   const [pin, setPin] = useState("");
+  const [wrong, setWrong] = useState(false);
+  async function signIn() {
+    const res = await rescuePin(pin).catch(() => null);
+    if (res?.ok) onIn();
+    else setWrong(true);
+  }
   return (
     <div className="glim-signin">
       <div className="glim-card glim-signin-card">
@@ -401,13 +424,21 @@ function LanPin({ onIn }: { onIn: () => void }) {
           <input
             id="rescue-pin"
             value={pin}
-            onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 6))}
+            onChange={(e) => {
+              setPin(e.target.value.replace(/\D/g, "").slice(0, 6));
+              setWrong(false);
+            }}
             inputMode="numeric"
             autoComplete="one-time-code"
             className={`w-full ${FIELD} text-center font-mono text-status tracking-[.4em]`}
           />
         </label>
-        <Button label={t("rescue.pin.go")} labelKey="rescue.pin.go" glyph={<IconKey />} tone="accent" onClick={onIn} disabled={pin.length !== 6} className="w-full justify-center" />
+        {wrong && (
+          <p role="alert" className="text-sm text-statusFail">
+            {t("rescue.pin.wrong")}
+          </p>
+        )}
+        <Button label={t("rescue.pin.go")} labelKey="rescue.pin.go" glyph={<IconKey />} tone="accent" onClick={() => void signIn()} disabled={pin.length !== 6} className="w-full justify-center" />
       </div>
     </div>
   );
@@ -416,7 +447,6 @@ function LanPin({ onIn }: { onIn: () => void }) {
 const TASKS: { id: Task; title: TranslationKey; text: TranslationKey; glyph: () => React.JSX.Element }[] = [
   { id: "restore", title: "rescue.task.restore", text: "rescue.task.restoreText", glyph: IconRestore },
   { id: "files", title: "rescue.task.files", text: "rescue.task.filesText", glyph: IconFile },
-  { id: "backup", title: "rescue.task.backup", text: "rescue.task.backupText", glyph: IconBackupNow },
 ];
 
 export function Rescue() {
@@ -426,8 +456,18 @@ export function Rescue() {
   const [network, setNetwork] = useState<RescueNetwork | null>(null);
   const [found, setFound] = useState<FoundComputer | null>(storedFound);
   const [disks, setDisks] = useState<Disk[]>([]);
+  const [version, setVersion] = useState("");
   const nextHue = hueCounter();
-  const task = (["restore", "files", "backup"] as Task[]).find((x) => screen === x);
+  const task = (["restore", "files"] as Task[]).find((x) => screen === x);
+
+  useEffect(() => {
+    rescueStatus()
+      .then((res) => {
+        if (res.reason === "pin" && screen !== "pin") navigate("/rescue/pin");
+        else setVersion(res.version ?? "");
+      })
+      .catch(() => undefined);
+  }, [screen, navigate]);
 
   useEffect(() => {
     rescueNetwork()
@@ -445,7 +485,7 @@ export function Rescue() {
     sessionStorage.setItem(FOUND, JSON.stringify(c));
   }
 
-  if (screen === "lan") return <LanConsole />;
+  if (screen === "lan") return <LanConsole version={version} />;
   if (screen === "pin") return <LanPin onIn={() => navigate("/rescue")} />;
 
   const heading = (title: TranslationKey, line: TranslationKey) => (
@@ -459,7 +499,7 @@ export function Rescue() {
   );
 
   return (
-    <Frame network={network}>
+    <Frame network={network} version={version}>
       {!task && (
         <>
           <div className="flex flex-col gap-1">
@@ -467,7 +507,7 @@ export function Rescue() {
             <p className="text-sm text-stone-textSub">{t("rescue.welcomeText")}</p>
           </div>
           {network && <NetworkCard network={network} onChange={setNetwork} hueIndex={nextHue()} />}
-          <div className="grid gap-4 md:grid-cols-3" data-spot="rescue-tasks">
+          <div className="grid gap-4 md:grid-cols-2" data-spot="rescue-tasks">
             {TASKS.map(({ id, title, text, glyph: Glyph }, i) => (
               <button
                 key={id}
@@ -500,7 +540,7 @@ export function Rescue() {
       {task && !found && <FindCard onFound={keep} hueIndex={nextHue()} />}
 
       {task === "restore" && found && (
-        <RestoreWizard place="stick" sets={found.sets.filter((s) => s.lastImage > 0)} loadImages={loadImages} disks={disks} nextHue={nextHue} onFinish={() => navigate("/rescue")} />
+        <RestoreWizard place="stick" sets={found.sets.filter((s) => s.lastImage > 0)} loadImages={loadImages} disks={disks} nextHue={nextHue} onFinish={() => void rescuePower(true).catch(() => undefined)} />
       )}
 
       {task === "files" && found && (
@@ -514,8 +554,6 @@ export function Rescue() {
           </p>
         </Card>
       )}
-
-      {task === "backup" && found && <BackupFromStick found={found} hueIndex={nextHue()} />}
 
       {task && found && (
         <Button

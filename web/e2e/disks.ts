@@ -189,6 +189,8 @@ export interface DiskCalls {
   extracted: { paths: string[]; target: string }[];
   written: string[];
   found: { way: string; fields: Record<string, string> }[];
+  opened: { computer: string; ask: boolean }[];
+  power: boolean[];
 }
 
 const json = (route: Route, body: unknown) => route.fulfill({ json: body });
@@ -200,7 +202,7 @@ const posted = (route: Route) => (route.request().postDataJSON() ?? {}) as Recor
  * watch a restore end in a few polls and a preview in about half a minute.
  */
 export async function stageDisks(page: Page, { pace = 0.04, oldStick = true }: { pace?: number; oldStick?: boolean } = {}): Promise<DiskCalls> {
-  const calls: DiskCalls = { saved: [], started: [], drills: [], extracted: [], written: [], found: [] };
+  const calls: DiskCalls = { saved: [], started: [], drills: [], extracted: [], written: [], found: [], opened: [], power: [] };
   const sets = SETS.map((s) => ({ ...s }));
   let job: { id: string; phase: string; done: number; totalBytes: number; bitlocker: boolean; noTpm: boolean } | null = null;
   let media = { downloaded: false };
@@ -314,24 +316,41 @@ export async function stageDisks(page: Page, { pace = 0.04, oldStick = true }: {
     return json(route, { ok: true, network });
   });
   await page.route(at("/api/rescue/lan"), (route) => json(route, { ok: true, address: "https://192.168.10.57:3443", pin: "482913" }));
-  await page.route(at("/api/rescue/backup"), (route) => {
-    job = { id: "r1", phase: "write", done: 0, totalBytes: 312 * GB, bitlocker: false, noTpm: false };
-    return json(route, { ok: true, job: { ...job, writtenBytes: 0, leftSeconds: 0 } });
+  await page.route(at("/api/rescue/status"), (route) => json(route, { ok: true, version: "10.8.0", lan: false }));
+  await page.route(at("/api/rescue/pin"), (route) => json(route, { ok: posted(route).pin === "482913" }));
+  await page.route(at("/api/rescue/power"), (route) => {
+    calls.power.push(posted(route).reboot);
+    return json(route, { ok: true });
   });
+  const laptop = { id: "c-laptop", name: "Arbeitslaptop", os: "Windows 11", sets, images: sets.flatMap(images) };
+  // The member that keeps the laptop's key allows the request on the second
+  // question after it was asked.
+  let asked = 0;
   await page.route(at("/api/rescue/find"), (route) => {
     const { way, ...fields } = posted(route);
     calls.found.push({ way, fields });
     if (way === "phrase" && fields.phrase !== PHRASE) return json(route, { ok: false, reason: "phrase", computers: [] });
-    if (way === "phrase" && fields.code.replace(/[^A-Z0-9]/gi, "").toUpperCase() !== RECOVERY_CODE.replaceAll("-", "")) {
-      return json(route, { ok: false, reason: "code", computers: [] });
+    if (way === "phrase") {
+      return json(route, {
+        ok: true,
+        computers: [
+          { id: "c-laptop", name: "Arbeitslaptop", os: "", sets: [], images: [], locked: true, member: "Unraid im Keller" },
+          { id: "c-tower", name: "Wohnzimmer-PC", os: "", sets: [], images: [], locked: true, member: "Unraid im Keller" },
+        ],
+      });
     }
-    return json(route, {
-      ok: true,
-      computers: [
-        { id: "c-laptop", name: "Arbeitslaptop", os: "Windows 11", sets, images: sets.flatMap(images) },
-        ...(way === "phrase" ? [{ id: "c-tower", name: "Wohnzimmer-PC", os: "Windows 10", sets: [], images: [] }] : []),
-      ],
-    });
+    return json(route, { ok: true, computers: [laptop] });
+  });
+  await page.route(at("/api/rescue/open"), (route) => {
+    const { computer, code, ask } = posted(route);
+    calls.opened.push({ computer, ask });
+    if (code.replace(/[^A-Z0-9]/gi, "").toUpperCase() !== RECOVERY_CODE.replaceAll("-", "")) {
+      return json(route, { ok: false, reason: "code", release: "" });
+    }
+    if (ask) asked = 0;
+    asked++;
+    if (asked < 3) return json(route, { ok: true, release: "asked" });
+    return json(route, { ok: true, release: "allowed", computer: laptop });
   });
   return calls;
 }

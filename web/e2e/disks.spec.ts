@@ -159,18 +159,22 @@ test("the stick finds the backups with the twelve words and the recovery code", 
   await page.locator("#rescue-phrase").fill(PHRASE);
   await page.locator("#find-code").fill("AAAAA-BBBBB-CCCCC-DDDDD");
   await page.getByRole("button", { name: t("rescue.find.go") }).click();
+  await expect(page.getByText(t("rescue.found.title"))).toBeVisible();
+  await page.getByRole("button", { name: t("disks.next") }).click();
   await expect(page.getByRole("alert")).toHaveText(t("rescue.refuse.code"));
 
   await page.locator("#find-code").fill(RECOVERY_CODE);
   await page.getByRole("button", { name: t("rescue.find.go") }).click();
   await expect(page.getByText(t("rescue.found.title"))).toBeVisible();
   await page.getByRole("button", { name: t("disks.next") }).click();
+  await expect(page.getByText(t("rescue.open.waiting").replace("{member}", "Unraid im Keller"))).toBeVisible();
 
   await expect(page.locator("[data-restore-wizard]")).toBeVisible();
   await page.getByRole("button", { name: t("disks.next") }).click();
   await expect(page.getByRole("radio", { name: "SanDisk Ultra Fit 32GB" })).toBeDisabled();
   await expect(page.getByRole("radio", { name: "Samsung SSD 990 PRO 1TB" })).toBeEnabled();
   expect(calls.found.map((f) => f.way)).toEqual(["phrase", "phrase"]);
+  expect(calls.opened.map((o) => o.ask)).toEqual([true, true, false, false]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
 });
 
