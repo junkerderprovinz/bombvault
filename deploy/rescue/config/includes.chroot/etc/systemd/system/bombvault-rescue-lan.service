@@ -1,0 +1,15 @@
+[Unit]
+Description=BombVault Rescue on the network
+After=NetworkManager.service
+Conflicts=getty@tty1.service bombvault-rescue.service
+
+[Service]
+ExecStart=/usr/bin/bombvault-desktop --rescue --lan
+Restart=on-failure
+RestartSec=2
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+StandardInput=null
+StandardOutput=tty
+StandardError=journal

@@ -6,6 +6,7 @@ import (
 	"errors"
 	"log"
 	"net/http"
+	"sync"
 	"time"
 
 	"github.com/junkerderprovinz/bombvault/internal/diskimage"
@@ -19,7 +20,11 @@ type Power func(ctx context.Context, reboot bool) error
 // are served on the network, nil when they show on the stick's own screen.
 func (s *Service) Handler(next http.Handler, lan *LAN, address string, power Power) http.Handler {
 	mux := http.NewServeMux()
+	// The screens ask for the status first, so the log tells when they came
+	// up, which the boot test of the stick waits for.
+	var up sync.Once
 	mux.HandleFunc("GET /api/rescue/status", func(w http.ResponseWriter, _ *http.Request) {
+		up.Do(func() { log.Printf("rescue: the screens are up") })
 		writeJSON(w, map[string]any{"ok": true, "version": s.Version, "lan": lan != nil})
 	})
 	mux.HandleFunc("GET /api/rescue/lan", func(w http.ResponseWriter, _ *http.Request) {

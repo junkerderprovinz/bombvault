@@ -1,0 +1,6 @@
+# cage needs a logind session for the screen and input devices. Nobody signs
+# in on the stick.
+auth     required pam_permit.so
+account  required pam_permit.so
+session  required pam_unix.so
+session  required pam_systemd.so

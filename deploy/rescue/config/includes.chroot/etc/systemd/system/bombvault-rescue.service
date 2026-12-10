@@ -1,0 +1,29 @@
+[Unit]
+Description=BombVault Rescue on the screen
+After=systemd-user-sessions.service plymouth-quit-wait.service NetworkManager.service
+Conflicts=getty@tty1.service bombvault-rescue-lan.service
+# Without graphics the screens go on the network, where another device opens
+# them with the PIN the console shows.
+OnFailure=bombvault-rescue-lan.service
+StartLimitIntervalSec=120
+StartLimitBurst=3
+
+[Service]
+# The graphics driver can come up after the unit starts.
+ExecStartPre=/bin/sh -c 'for i in $(seq 20); do ls /dev/dri/card* >/dev/null 2>&1 && exit 0; sleep 0.5; done; exit 1'
+ExecStart=/usr/bin/cage -s -- /usr/bin/bombvault-desktop --rescue
+Restart=on-failure
+RestartSec=2
+PAMName=bombvault-rescue
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+TTYVTDisallocate=yes
+StandardInput=tty-fail
+StandardOutput=journal
+StandardError=journal
+UtmpIdentifier=tty1
+UtmpMode=user
+
+[Install]
+WantedBy=multi-user.target

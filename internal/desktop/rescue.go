@@ -138,6 +138,7 @@ func ServeRescueLAN(ctx context.Context, r *Rescue, port int, console io.Writer)
 	if err != nil {
 		return err
 	}
+	log.Printf("rescue: the screens are served at %s", address)
 	tln := tls.NewListener(ln, &tls.Config{Certificates: []tls.Certificate{cert}, MinVersion: tls.VersionTLS12})
 	return serve(ctx, tln, r.Handler(lan, address), r.core.Service.EndDetachedWork)
 }

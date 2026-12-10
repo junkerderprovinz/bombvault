@@ -1,0 +1,85 @@
+#!/bin/bash
+# boot-test.sh starts the rescue ISO in QEMU with OVMF and waits until the
+# stick's screens are up. With "screen" the VM has graphics and the app shows
+# under cage. With "lan" it has none, so the screens go on the network and
+# the test asks for them there.
+#
+#   boot-test.sh <iso> <on|off> <screen|lan> <output folder>
+set -euo pipefail
+
+iso=$1
+secureboot=$2
+mode=$3
+out=$4
+mkdir -p "$out"
+
+if [ "$secureboot" = on ]; then
+  code=/usr/share/OVMF/OVMF_CODE_4M.secboot.fd
+  # The variables with Microsoft's keys enrolled, which sign Debian's shim.
+  cp /usr/share/OVMF/OVMF_VARS_4M.ms.fd "$out/vars.fd"
+  machine=(-machine q35,smm=on -global driver=cfi.pflash01,property=secure,value=on)
+  want_sb="Secure boot enabled"
+else
+  code=/usr/share/OVMF/OVMF_CODE_4M.fd
+  cp /usr/share/OVMF/OVMF_VARS_4M.fd "$out/vars.fd"
+  machine=(-machine q35)
+  want_sb="Secure boot disabled"
+fi
+
+if [ "$mode" = screen ]; then
+  graphics=(-vga none -device virtio-vga)
+  marker="rescue: the screens are up"
+else
+  graphics=(-vga none)
+  marker="rescue: the screens are served at"
+fi
+
+serial="$out/serial.log"
+: > "$serial"
+qemu-system-x86_64 \
+  "${machine[@]}" \
+  -enable-kvm -cpu host -smp 2 -m 4096 \
+  -drive if=pflash,format=raw,unit=0,file="$code",readonly=on \
+  -drive if=pflash,format=raw,unit=1,file="$out/vars.fd" \
+  -drive file="$iso",media=cdrom,readonly=on \
+  -netdev user,id=net0,hostfwd=tcp:127.0.0.1:8443-:443 -device virtio-net-pci,netdev=net0 \
+  "${graphics[@]}" \
+  -display none \
+  -serial file:"$serial" \
+  -monitor unix:"$out/monitor.sock",server,nowait \
+  -daemonize -pidfile "$out/qemu.pid"
+
+stop() {
+  if [ -S "$out/monitor.sock" ]; then
+    echo "screendump $out/screen.ppm" | socat - UNIX-CONNECT:"$out/monitor.sock" > /dev/null || true
+    sleep 1
+    echo quit | socat - UNIX-CONNECT:"$out/monitor.sock" > /dev/null || true
+  fi
+}
+trap stop EXIT
+
+for _ in $(seq 120); do
+  grep -q "$marker" "$serial" && break
+  sleep 5
+done
+if ! grep -q "$marker" "$serial"; then
+  echo "::error::the rescue screens did not come up ($mode, Secure Boot $secureboot)"
+  tail -n 80 "$serial"
+  exit 1
+fi
+if ! grep -q "$want_sb" "$serial"; then
+  echo "::error::the kernel did not report \"$want_sb\""
+  exit 1
+fi
+
+if [ "$mode" = lan ]; then
+  # Without the PIN every route of the stick answers 401.
+  status=$(curl -sk -o "$out/status.json" -w '%{http_code}' https://127.0.0.1:8443/api/rescue/status)
+  cat "$out/status.json"
+  echo
+  if [ "$status" != 401 ] || ! grep -q '"reason":"pin"' "$out/status.json"; then
+    echo "::error::the stick answered $status on the network, want 401 asking for the PIN"
+    exit 1
+  fi
+fi
+grep -E "rescue:|Secure boot" "$serial"
