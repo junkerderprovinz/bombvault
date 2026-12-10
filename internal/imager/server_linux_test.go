@@ -6,10 +6,13 @@ import (
 	"net"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"testing/fstest"
 	"time"
+
+	"github.com/junkerderprovinz/bombvault/internal/diskimage/linuxdisk"
 )
 
 func TestProcStartSkipsSpacesInTheName(t *testing.T) {
@@ -145,5 +148,46 @@ func TestHelperNamesAnUnknownRequest(t *testing.T) {
 	}
 	if _, err := c.Hello(context.Background()); err != nil {
 		t.Fatalf("the session ended after a refusal: %v", err)
+	}
+}
+
+func TestHelperReadsADatasetFromARecursiveSnapshotOfItsPool(t *testing.T) {
+	state := t.TempDir()
+	var calls []string
+	srv := &Server{StateDir: state, Run: func(_ context.Context, name string, args ...string) ([]byte, error) {
+		if name == "findmnt" {
+			return []byte(`{"filesystems":[{"target":"/t","source":"tank"},{"target":"/t/.zfs/snapshot/` + zfsSnapName + `","source":"tank@` + zfsSnapName + `"},{"target":"/o","source":"other@` + zfsSnapName + `"}]}`), nil
+		}
+		calls = append(calls, name+" "+strings.Join(args, " "))
+		return nil, nil
+	}}
+	x := &session{srv: srv}
+	ctx := context.Background()
+	var paths []string
+	for _, ds := range []string{"tank", "tank/home"} {
+		path, err := x.fileSetPath(ctx, linuxdisk.Stack{}, linuxdisk.FileSet{Device: ds, FSType: "zfs", Target: "/t", Via: linuxdisk.ViaZFS})
+		if err != nil {
+			t.Fatal(err)
+		}
+		paths = append(paths, path)
+	}
+	home := filepath.Join(state, "mnt", "tank_home")
+	if paths[1] != home {
+		t.Fatalf("paths = %q", paths)
+	}
+	want := []string{
+		"zfs destroy -r tank@" + zfsSnapName,
+		"zfs snapshot -r tank@" + zfsSnapName,
+		"mount -t zfs -o ro tank@" + zfsSnapName + " " + paths[0],
+		"mount -t zfs -o ro tank/home@" + zfsSnapName + " " + home,
+	}
+	if !slices.Equal(calls, want) {
+		t.Fatalf("calls = %q\nwant one snapshot of the pool, each dataset mounted on its own: %q", calls, want)
+	}
+	calls = nil
+	x.release(ctx)
+	want = []string{"umount " + home, "umount " + paths[0], "umount /t/.zfs/snapshot/" + zfsSnapName, "zfs destroy -r tank@" + zfsSnapName}
+	if !slices.Equal(calls, want) {
+		t.Fatalf("release ran %q, want %q", calls, want)
 	}
 }

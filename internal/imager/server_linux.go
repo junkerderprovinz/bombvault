@@ -35,6 +35,10 @@ const snapPrefix = "bombvault-snap-"
 // of its parent.
 const btrfsSnapName = ".bombvault-snapshot"
 
+// zfsSnapName is the recursive snapshot of each pool a run reads its
+// datasets from.
+const zfsSnapName = "bombvault-image"
+
 // Server answers the requests of one user on the helper's socket.
 type Server struct {
 	// UID is the only user, apart from root, the helper answers.
@@ -213,6 +217,7 @@ type session struct {
 	peer    peer
 	opened  *Opened
 	snaps   map[string]string
+	pools   map[string]bool
 	undo    []func(context.Context) error
 	sources map[string]bool
 }
@@ -450,6 +455,37 @@ func (x *session) fileSetPath(ctx context.Context, st linuxdisk.Stack, f linuxdi
 			return err
 		})
 		return snap, nil
+	case linuxdisk.ViaZFS:
+		pool, _, _ := strings.Cut(f.Device, "/")
+		if !x.pools[pool] {
+			// A snapshot left by a run that died goes first.
+			_, _ = x.srv.Run(ctx, "zfs", "destroy", "-r", pool+"@"+zfsSnapName)
+			if _, err := x.srv.Run(ctx, "zfs", "snapshot", "-r", pool+"@"+zfsSnapName); err != nil {
+				return "", fmt.Errorf("ZFS snapshot of %s: %w", pool, err)
+			}
+			if x.pools == nil {
+				x.pools = map[string]bool{}
+			}
+			x.pools[pool] = true
+			x.undo = append(x.undo, func(ctx context.Context) error {
+				return x.srv.destroyZFSSnapshot(ctx, pool)
+			})
+		}
+		// The snapshot is mounted on its own rather than read through
+		// .zfs/snapshot: automounting one snapshot from several threads at
+		// once, as restic does, can panic the ZFS module.
+		mnt := filepath.Join(x.srv.StateDir, "mnt", mountName(f))
+		if err := os.MkdirAll(mnt, 0o700); err != nil {
+			return "", err
+		}
+		if _, err := x.srv.Run(ctx, "mount", "-t", "zfs", "-o", "ro", f.Device+"@"+zfsSnapName, mnt); err != nil {
+			return "", fmt.Errorf("mount the ZFS snapshot of %s: %w", f.Device, err)
+		}
+		x.undo = append(x.undo, func(ctx context.Context) error {
+			_, err := x.srv.Run(ctx, "umount", mnt)
+			return err
+		})
+		return mnt, nil
 	case linuxdisk.ViaLVM:
 		dev, ok := x.snaps[f.Device]
 		if !ok {
@@ -678,12 +714,13 @@ func (x *session) release(ctx context.Context) {
 	x.undo = nil
 	x.opened = nil
 	x.snaps = nil
+	x.pools = nil
 	x.sources = nil
 }
 
 // Sweep removes what an earlier helper left when it died mid-run: its
-// volume snapshots, the mounts of them and the btrfs snapshots beside the
-// subvolumes.
+// volume snapshots, the mounts of them, the btrfs snapshots beside the
+// subvolumes and the ZFS snapshots of the pools.
 func (s *Server) Sweep(ctx context.Context) {
 	if out, err := s.Run(ctx, "findmnt", "-J", "-o", "TARGET,FSTYPE"); err == nil {
 		var m struct {
@@ -703,6 +740,15 @@ func (s *Server) Sweep(ctx context.Context) {
 			}
 		}
 	}
+	if out, err := s.Run(ctx, "zfs", "list", "-H", "-t", "snapshot", "-o", "name"); err == nil {
+		for _, name := range strings.Fields(string(out)) {
+			if pool, snap, ok := strings.Cut(name, "@"); ok && snap == zfsSnapName && !strings.Contains(pool, "/") {
+				if err := s.destroyZFSSnapshot(ctx, pool); err != nil {
+					log.Printf("imager: remove %s: %v", name, err)
+				}
+			}
+		}
+	}
 	out, err := s.Run(ctx, "lvs", "--noheadings", "--separator", "/", "-o", "vg_name,lv_name")
 	if err != nil {
 		return
@@ -715,6 +761,31 @@ func (s *Server) Sweep(ctx context.Context) {
 			}
 		}
 	}
+}
+
+// destroyZFSSnapshot drops the recursive snapshot of pool. A mounted
+// snapshot is busy, so anything that mounted one under .zfs is unmounted
+// first.
+func (s *Server) destroyZFSSnapshot(ctx context.Context, pool string) error {
+	if out, err := s.Run(ctx, "findmnt", "-J", "-l", "-t", "zfs", "-o", "TARGET,SOURCE"); err == nil {
+		var m struct {
+			Filesystems []struct {
+				Target string `json:"target"`
+				Source string `json:"source"`
+			} `json:"filesystems"`
+		}
+		if json.Unmarshal(out, &m) == nil {
+			for i := len(m.Filesystems) - 1; i >= 0; i-- {
+				f := m.Filesystems[i]
+				ds, snap, _ := strings.Cut(f.Source, "@")
+				if snap == zfsSnapName && (ds == pool || strings.HasPrefix(ds, pool+"/")) {
+					_, _ = s.Run(ctx, "umount", f.Target)
+				}
+			}
+		}
+	}
+	_, err := s.Run(ctx, "zfs", "destroy", "-r", pool+"@"+zfsSnapName)
+	return err
 }
 
 type findmntNode struct {
