@@ -1,1 +1,1 @@
-BombVault 10.8.1 names a damaged snapshot that kept a repository's backups from showing, and the Backups and Restore lists read again when you return to them.
+BombVault 10.8.1 brings the desktop app for Windows and Linux, which backs up a computer's folders and can join your server with the twelve-word phrase. Servers add nodes the same way and name a damaged snapshot that kept a repository's backups from showing.
