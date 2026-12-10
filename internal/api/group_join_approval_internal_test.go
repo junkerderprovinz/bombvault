@@ -123,3 +123,118 @@ func TestASecondInstanceThatJoinsOnTheSameShowingWaitsForApproval(t *testing.T) 
 		t.Error("the second instance let home in, which never let it in")
 	}
 }
+
+// pairedWith starts a group on home that other is an approved member of.
+func pairedWith(t *testing.T, home, other *instance) string {
+	t.Helper()
+	words := newGroupOn(t, home, "")
+	joinWith(t, other, words)
+	approveEachOther(t, home, other)
+	return words
+}
+
+func TestHomeLetsInItsInstanceAlthoughItsApprovalReachesTheOtherMembersToo(t *testing.T) {
+	home := newInstance(t, "home", strings.Repeat("a1", 32))
+	nas := newInstance(t, "nas", strings.Repeat("b2", 32))
+	server := newInstance(t, "vps", strings.Repeat("c3", 32))
+	server.svc.ServeNodeAPI(server.router)
+	t.Cleanup(server.svc.CloseHomeLink)
+	t.Cleanup(home.svc.CloseNodeLinks)
+	onOneRelay(t, home, nas, server)
+	words := pairedWith(t, home, nas)
+	showWordsFor(t, home, "server")
+
+	joinWith(t, server, words)
+
+	waitLong(t, "home to list the server as a candidate", func() bool { return openCandidate(t, home, server) })
+	adoptMember(t, home, server)
+	if home.svc.expectingJoin() {
+		t.Error("home still expects an instance after it adopted the one it showed the words to")
+	}
+}
+
+func TestAnInstanceThatTwoMembersExpectLetsNeitherIn(t *testing.T) {
+	home := newInstance(t, "home", strings.Repeat("a1", 32))
+	nas := newInstance(t, "nas", strings.Repeat("b2", 32))
+	server := newInstance(t, "vps", strings.Repeat("c3", 32))
+	onOneRelay(t, home, nas, server)
+	words := pairedWith(t, home, nas)
+	showWordsFor(t, home, "server")
+	showWordsFor(t, nas, "server")
+
+	joinWith(t, server, words)
+
+	waitLong(t, "both members to let the server in", func() bool {
+		return waitsOn(server, kitIDOf(t, home)) && waitsOn(server, kitIDOf(t, nas))
+	})
+	time.Sleep(letInSettle + 3*time.Second)
+	if !waitsOn(server, kitIDOf(t, home)) || !waitsOn(server, kitIDOf(t, nas)) {
+		t.Error("an instance two members expected let one of them in without its owner")
+	}
+}
+
+func TestAMemberThatApprovesAJoiningInstanceFirstCannotAdoptIt(t *testing.T) {
+	home := newInstance(t, "home", strings.Repeat("a1", 32))
+	// Named to come before home in the joining instance's list of members.
+	attic := newInstance(t, "attic", strings.Repeat("b2", 32))
+	server := newInstance(t, "vps", strings.Repeat("c3", 32))
+	server.svc.ServeNodeAPI(server.router)
+	t.Cleanup(server.svc.CloseHomeLink)
+	t.Cleanup(home.svc.CloseNodeLinks)
+	t.Cleanup(attic.svc.CloseNodeLinks)
+	onOneRelay(t, home, attic, server)
+	words := pairedWith(t, home, attic)
+	showWordsFor(t, home, "server")
+
+	joinWith(t, server, words)
+	approveOn(t, attic, server)
+
+	waitLong(t, "the server to let a member in", func() bool { return isMember(server, home.id(t)) || isMember(server, attic.id(t)) })
+	if isMember(server, attic.id(t)) {
+		t.Error("the server let in the member that raced home to approve it")
+	}
+	if _, out := attic.do(t, http.MethodPost, "/api/nodes", map[string]any{"memberId": server.id(t)}); out["ok"] == true {
+		t.Fatal("a member that raced home to approve the server adopted it")
+	}
+	waitLong(t, "home to list the server as a candidate", func() bool { return openCandidate(t, home, server) })
+	adoptMember(t, home, server)
+}
+
+func TestHomeExpectsNoInstanceOnceTheWindowThatShowedTheWordsCloses(t *testing.T) {
+	home := newInstance(t, "home", strings.Repeat("a1", 32))
+	server := newInstance(t, "vps", strings.Repeat("c3", 32))
+	onOneRelay(t, home, server)
+	words := newGroupOn(t, home, "")
+	showWordsFor(t, home, "server")
+	if !home.svc.expectingJoin() {
+		t.Fatal("home expects no instance while the window shows its words")
+	}
+
+	if code, out := home.do(t, http.MethodDelete, "/api/group/phrase/show", nil); code != http.StatusOK || out["ok"] != true {
+		t.Fatalf("close: %d %v", code, out)
+	}
+	joinWith(t, server, words)
+
+	waitLong(t, "home to list the server as waiting", func() bool { return waitsOn(home, kitIDOf(t, server)) })
+	time.Sleep(3 * time.Second)
+	if !waitsOn(home, kitIDOf(t, server)) {
+		t.Error("home let in an instance after the window that showed the words closed")
+	}
+}
+
+func TestTheFortressWordsExpectAnInstanceOnlyWhenShownToAddOne(t *testing.T) {
+	in := fortressInstance(t)
+	words, _ := newPhrase(t)
+	in.do(t, http.MethodPost, "/api/fortress/join", map[string]any{"phrase": words})
+
+	if _, out := in.do(t, http.MethodPost, "/api/fortress/phrase/show", map[string]any{}); out["phrase"] != words {
+		t.Fatalf("show: %v", out)
+	}
+	if in.svc.expectingJoin() {
+		t.Error("the fortress words shown on the Pairing page made the instance expect one to join")
+	}
+	in.do(t, http.MethodPost, "/api/fortress/phrase/show", map[string]any{"for": "computer"})
+	if !in.svc.expectingJoin() {
+		t.Error("the fortress words shown to add a computer expect none")
+	}
+}

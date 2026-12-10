@@ -180,6 +180,9 @@ func (s *Service) nodeOfferTo(caller string) (string, store.NodeLink, error) {
 	if len(nodes) > 0 {
 		return nodeOfferStandalone, l, nil
 	}
+	if through := s.joinedThrough.Load(); through != nil && *through != caller {
+		return nodeOfferTaken, l, nil
+	}
 	return nodeOfferOpen, l, nil
 }
 
@@ -320,6 +323,7 @@ func (s *Service) joinHome(caller string, ask nodeJoinAsk) (string, error) {
 	if err := s.openHome(home, key, s.pairName()); err != nil {
 		return "", err
 	}
+	s.joinedThrough.Store(nil)
 	log.Printf("node: member %s adopts this node through the group", caller)
 	return key, nil
 }
@@ -603,6 +607,9 @@ func (h *Handler) handleAddNode(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	node, err := h.svc.AdoptMember(r.Context(), body.MemberID, body.Name)
+	if err == nil {
+		h.svc.stopExpecting()
+	}
 	writeNodeAdoption(w, node, err)
 }
 
@@ -616,6 +623,9 @@ func (h *Handler) handleReplaceNode(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	node, err := h.svc.ReplaceNode(r.Context(), r.PathValue("id"), body.MemberID)
+	if err == nil {
+		h.svc.stopExpecting()
+	}
 	writeNodeAdoption(w, node, err)
 }
 

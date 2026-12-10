@@ -88,6 +88,8 @@ type Hello struct {
 	Version    string `json:"version"`
 	// DirectURL is where the instance's pages are, for a phone at home.
 	DirectURL string `json:"directUrl,omitempty"`
+	// ExpectsJoin says the instance shows its words to add one instance.
+	ExpectsJoin bool `json:"expectsJoin,omitempty"`
 }
 
 // Directory keeps each member's key under the id BombVault knows it by.
@@ -550,27 +552,28 @@ func (m *Manager) Waiting() []Waiting {
 	return out
 }
 
-// LetInBy lists the instances that wait for approval here and serve this
-// instance's calls, which they do once they let it in there.
-func (m *Manager) LetInBy(ctx context.Context) []string {
+// ExpectedBy lists, by kit id, the instances that wait for approval here,
+// let this instance in there and say they expect an instance to join.
+func (m *Manager) ExpectedBy(ctx context.Context) map[string]Hello {
 	g, _ := m.group()
 	if g == nil {
 		return nil
 	}
-	var out []string
+	out := map[string]Hello{}
 	for _, km := range g.Members() {
 		if km.Kind != member.KindInstance || km.State != kitgroup.StatePending || !km.Online() {
 			continue
 		}
 		// The answer is signed by km's key, so it counts although km is not
 		// approved here.
-		status, _, err := g.Call(ctx, km.ID, http.MethodGet, ProbePath, nil)
+		status, body, err := g.Call(ctx, km.ID, http.MethodGet, ProbePath, nil)
 		var untrusted *relay.UntrustedAnswer
 		if errors.As(err, &untrusted) {
-			status, err = untrusted.Status, nil
+			status, body, err = untrusted.Status, untrusted.Body, nil
 		}
-		if err == nil && status >= 200 && status < 300 {
-			out = append(out, km.ID)
+		var h Hello
+		if err == nil && status >= 200 && status < 300 && json.Unmarshal(body, &h) == nil && h.ExpectsJoin && h.InstanceID != "" {
+			out[km.ID] = h
 		}
 	}
 	return out

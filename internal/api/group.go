@@ -580,11 +580,12 @@ func (s *Service) handlePeerHello(w http.ResponseWriter, _ *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, group.Hello{
-		OK:         true,
-		InstanceID: g.InstanceID,
-		Name:       instanceDisplayName(settings),
-		Version:    Version,
-		DirectURL:  s.directURL(g),
+		OK:          true,
+		InstanceID:  g.InstanceID,
+		Name:        instanceDisplayName(settings),
+		Version:     Version,
+		DirectURL:   s.directURL(g),
+		ExpectsJoin: s.expectingJoin(),
 	})
 }
 
@@ -961,6 +962,14 @@ func (h *Handler) keepGroupSecret(sec []byte) error {
 func (s *Service) madeHereNow(g store.GroupState) bool {
 	made := s.madeHere.Load()
 	return made != nil && bytes.Equal(*made, g.SecretEnc)
+}
+
+// handleGroupHide tells this instance that the window which showed its words
+// to add an instance closed, so it expects none any more.
+// DELETE /api/group/phrase/show
+func (h *Handler) handleGroupHide(w http.ResponseWriter, _ *http.Request) {
+	h.svc.stopExpecting()
+	writeJSON(w, http.StatusOK, okEnvelope(nil))
 }
 
 // handleGroupShow shows the phrase again, to somebody who signed in moments

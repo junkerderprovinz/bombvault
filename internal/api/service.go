@@ -725,9 +725,16 @@ type Service struct {
 	madeHere atomic.Pointer[[]byte]
 	// hostName reads the host's name, os.Hostname when nil.
 	hostName func() (string, error)
-	// joinTurn counts the times this instance set out to let in the instance
-	// joining, so only the latest goes on.
-	joinTurn       atomic.Uint64
+	// expectTurn counts the waits for an instance to join this one and
+	// joinTurn the waits for the member this one joined, so only the latest
+	// of each goes on. expectUntil ends the wait for an instance to join, in
+	// Unix nanoseconds.
+	expectTurn  atomic.Uint64
+	expectUntil atomic.Int64
+	joinTurn    atomic.Uint64
+	// joinedThrough is the member this instance let in as it joined, the one
+	// member that may adopt it then.
+	joinedThrough  atomic.Pointer[string]
 	fleetSyncMu    sync.Mutex
 	peerMuxOnce    sync.Once
 	peerMuxHandler http.Handler
