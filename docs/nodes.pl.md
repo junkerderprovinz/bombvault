@@ -19,7 +19,7 @@ Węzeł to inny BombVault, który dołączył do Twojego za pomocą frazy z dwun
 ## Zanim zaczniesz {#before-you-start}
 
 - **Hasło logowania na instancji domowej.** Dwanaście słów pojawia się dopiero po ponownym zalogowaniu hasłem, zobacz [Logowanie](configuration.md#login). Zwolnienie węzła i otwieranie jego elementów też wymagają zalogowania.
-- **BombVault na nowej instancji.** Na serwerze zainstaluj go tak, jak opisują [Pierwsze kroki](getting-started.md#generic-docker-host). Na komputerze z Windows albo Linuksem zainstaluj [aplikację desktopową](desktop.md#install).
+- **BombVault na nowej instancji.** Na serwerze zainstaluj go tak, jak opisują [Pierwsze kroki](getting-started.md#generic-docker-host). Na komputerze z Windows albo Linuksem zainstaluj [aplikację desktopową](desktop.md#install). BombVault, który ma własne węzły, nie może sam zostać węzłem.
 - **Miejsce na kopie zapasowe**, jedno z trzech opisanych w [Dokąd trafiają kopie](#placement). Najbezpieczniejszy jest serwer odbiorczy, bo węzeł nie może tam niczego usunąć.
 
 ## Dodawanie węzła {#add}
@@ -40,7 +40,7 @@ Węzeł to inny BombVault, który dołączył do Twojego za pomocą frazy z dwun
 
 5. Wybierz **Gotowe**. Instancja domowa zapisuje plan, mówi węzłowi, dokąd trafiają jego kopie, sprawdza, czy węzeł tam dociera, i pokazuje **Kopie zapasowe trafiają do miejsca https://backup.tower.example.org.**
 
-Gdy **Pozwól temu serwerowi planować** jest wyłączone, po **Gotowe** węzeł zostaje członkiem grupy i dalej działa według własnego planu. Karta komputera ma ten sam przełącznik, żeby włączyć planowanie później.
+Gdy **Pozwól temu serwerowi planować** jest wyłączone, po **Gotowe** węzeł zostaje członkiem grupy i dalej działa według własnego planu. Karta węzła ma ten sam przełącznik, żeby włączyć planowanie później. Dopóki instancja domowa planuje węzeł, własny harmonogram węzła pomija jego kontenery i foldery, a uruchamia je instancja domowa.
 
 Komputer działa tak samo, z dwiema różnicami: kopiuje tylko foldery, więc **Robi kopie codziennie o** uruchamia jego foldery, i nie może sam trzymać swoich kopii. Jeśli adres serwera odbiorczego działa tylko w Twojej sieci domowej, krok o tym mówi. Laptop poza domem wstrzymuje wtedy kopie, dopóki nie wróci do domu albo nie połączy się przez VPN.
 

@@ -19,7 +19,7 @@ Länken använder hemmainstansens eget relä när dess grupp har ett, och annars
 ## Innan du börjar {#before-you-start}
 
 - **Ett inloggningslösenord på hemmainstansen.** De tolv orden visas först när du har loggat in igen med lösenordet, se [Inloggning](configuration.md#login). Att släppa en nod och öppna dess poster kräver också en inloggning.
-- **BombVault på den nya instansen.** På en server installerar du den som [Kom igång](getting-started.md#generic-docker-host) beskriver. På en dator med Windows eller Linux installerar du [skrivbordsappen](desktop.md#install).
+- **BombVault på den nya instansen.** På en server installerar du den som [Kom igång](getting-started.md#generic-docker-host) beskriver. På en dator med Windows eller Linux installerar du [skrivbordsappen](desktop.md#install). En BombVault som har egna noder kan inte själv bli en nod.
 - **En plats för säkerhetskopiorna**, en av de tre under [Vart säkerhetskopiorna går](#placement). Mottagarservern är det säkraste valet, eftersom noden inte kan radera något där.
 
 ## Lägga till en nod {#add}
@@ -40,7 +40,7 @@ Länken använder hemmainstansens eget relä när dess grupp har ett, och annars
 
 5. Välj **Klar**. Hemmainstansen sparar planen, talar om för noden vart dess säkerhetskopior går och kontrollerar att den når dit, och säger **Säkerhetskopiorna går till https://backup.tower.example.org.**
 
-Med **Låt den här servern planera** avslaget lämnar **Klar** noden som medlem i gruppen, och den fortsätter enligt sin egen plan. En dators kort har samma reglage, så att du kan slå på planeringen senare.
+Med **Låt den här servern planera** avslaget lämnar **Klar** noden som medlem i gruppen, och den fortsätter enligt sin egen plan. Nodens kort har samma reglage, så att du kan slå på planeringen senare. Medan hemmainstansen planerar noden hoppar nodens eget schema över dess containrar och mappar, och hemmainstansen startar dem i stället.
 
 En dator fungerar på samma sätt, med två skillnader: den säkerhetskopierar bara mappar, så **Säkerhetskopierar dagligen kl.** startar dess mappar, och den kan inte behålla sina säkerhetskopior själv. Om mottagarserverns adress bara fungerar i ditt hemnätverk säger steget det. En bärbar dator som är hemifrån håller då inne med sina säkerhetskopior tills den är hemma igen eller ansluten via VPN.
 

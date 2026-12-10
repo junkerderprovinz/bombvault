@@ -19,7 +19,7 @@ Il collegamento usa il relay dell'istanza madre quando il suo gruppo ne ha uno, 
 ## Prima di iniziare {#before-you-start}
 
 - **Una password di accesso sull'istanza madre.** Le dodici parole compaiono solo dopo un nuovo accesso con la password, vedi [Accesso](configuration.md#login). Anche rilasciare un nodo e aprire i suoi elementi richiedono un accesso.
-- **BombVault sulla nuova istanza.** Su un server, installalo come descritto in [Primi passi](getting-started.md#generic-docker-host). Su un computer Windows o Linux, installa l'[app desktop](desktop.md#install).
+- **BombVault sulla nuova istanza.** Su un server, installalo come descritto in [Primi passi](getting-started.md#generic-docker-host). Su un computer Windows o Linux, installa l'[app desktop](desktop.md#install). Un BombVault che ha nodi propri non può diventare a sua volta un nodo.
 - **Un posto per i backup**, uno dei tre descritti in [Dove vanno i backup](#placement). Il server ricevente è la scelta più sicura, perché lì il nodo non può eliminare nulla.
 
 ## Aggiungere un nodo {#add}
@@ -40,7 +40,7 @@ Il collegamento usa il relay dell'istanza madre quando il suo gruppo ne ha uno, 
 
 5. Scegli **Fatto**. L'istanza madre salva la pianificazione, comunica al nodo dove vanno i suoi backup, controlla che li raggiunga e dice **I backup vanno a https://backup.tower.example.org.**
 
-Con **Fai pianificare da questo server** disattivato, **Fatto** lascia il nodo come membro del gruppo, che continua con la propria pianificazione. La scheda di un computer ha lo stesso interruttore per attivare la pianificazione in seguito.
+Con **Fai pianificare da questo server** disattivato, **Fatto** lascia il nodo come membro del gruppo, che continua con la propria pianificazione. La sua scheda ha lo stesso interruttore per attivare la pianificazione in seguito. Finché l'istanza madre pianifica il nodo, la pianificazione propria del nodo salta i suoi container e le sue cartelle, e li avvia invece l'istanza madre.
 
 Un computer funziona allo stesso modo, con due differenze: fa il backup solo di cartelle, quindi **Fa il backup ogni giorno alle** avvia le sue cartelle, e non può tenere i backup da sé. Se l'indirizzo del server ricevente funziona solo dentro la tua rete di casa, il passo lo segnala. Un portatile fuori casa trattiene allora i suoi backup finché non è di nuovo a casa o collegato tramite una VPN.
 

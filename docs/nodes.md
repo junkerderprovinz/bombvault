@@ -19,7 +19,7 @@ The link uses home's own relay when its group has one, and the project relay oth
 ## Before you start {#before-you-start}
 
 - **A login password on home.** The twelve words show only after you sign in again with the password, see [Login](configuration.md#login). Releasing a node and opening its entries need a sign-in as well.
-- **BombVault on the new instance.** On a server, install it as [Getting started](getting-started.md#generic-docker-host) describes. On a Windows or Linux computer, install the [desktop app](desktop.md#install).
+- **BombVault on the new instance.** On a server, install it as [Getting started](getting-started.md#generic-docker-host) describes. On a Windows or Linux computer, install the [desktop app](desktop.md#install). A BombVault that has nodes of its own cannot become a node itself.
 - **A place for the backups**, one of the three under [Where the backups go](#placement). The receiving server is the safest choice, because the node cannot delete anything there.
 
 ## Adding a node {#add}
@@ -40,7 +40,7 @@ The link uses home's own relay when its group has one, and the project relay oth
 
 5. Choose **Done**. Home saves the plan, tells the node where its backups go and checks that it reaches them, and says **Backups go to https://backup.tower.example.org.**
 
-With **Let this server plan it** off, **Done** leaves the node a member of the group that goes on with its own plan. A computer's card has the same switch to turn planning on later.
+With **Let this server plan it** off, **Done** leaves the node a member of the group that goes on with its own plan. Its card has the same switch to turn planning on later. While home plans the node, the node's own schedule skips its containers and folders, and home starts them instead.
 
 A computer works the same way with two differences: it backs up folders only, so **Backs up daily at** starts its folders, and it cannot keep its backups itself. If the receiving server's address works only inside your home network, the step says so. A laptop away from home then holds its backups back until it is home again or connected over a VPN.
 

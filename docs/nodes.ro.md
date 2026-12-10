@@ -19,7 +19,7 @@ Legătura folosește relay-ul propriu al instanței-mamă când grupul ei are un
 ## Înainte să începi {#before-you-start}
 
 - **O parolă de conectare pe instanța-mamă.** Cele douăsprezece cuvinte apar numai după ce te autentifici din nou cu parola, vezi [Autentificare](configuration.md#login). Eliberarea unui nod și deschiderea elementelor lui cer și ele o autentificare.
-- **BombVault pe noua instanță.** Pe un server, instalează-l cum descrie [Primii pași](getting-started.md#generic-docker-host). Pe un computer cu Windows sau Linux, instalează [aplicația desktop](desktop.md#install).
+- **BombVault pe noua instanță.** Pe un server, instalează-l cum descrie [Primii pași](getting-started.md#generic-docker-host). Pe un computer cu Windows sau Linux, instalează [aplicația desktop](desktop.md#install). Un BombVault care are propriile noduri nu poate deveni el însuși nod.
 - **Un loc pentru copii**, unul dintre cele trei de la [Unde merg copiile](#placement). Serverul receptor este alegerea cea mai sigură, pentru că nodul nu poate șterge nimic acolo.
 
 ## Adăugarea unui nod {#add}
@@ -40,7 +40,7 @@ Legătura folosește relay-ul propriu al instanței-mamă când grupul ei are un
 
 5. Alege **Gata**. Instanța-mamă salvează planul, îi spune nodului unde merg copiile lui, verifică dacă ajunge la ele și spune **Copiile de rezervă merg la https://backup.tower.example.org.**
 
-Cu **Lasă acest server să planifice** oprit, după **Gata** nodul rămâne membru al grupului și continuă după propriul plan. Cardul unui computer are același comutator, ca să pornești planificarea mai târziu.
+Cu **Lasă acest server să planifice** oprit, după **Gata** nodul rămâne membru al grupului și continuă după propriul plan. Cardul nodului are același comutator, ca să pornești planificarea mai târziu. Cât timp instanța-mamă planifică nodul, programarea proprie a nodului sare peste containerele și folderele lui, iar instanța-mamă le pornește în schimb.
 
 Un computer funcționează la fel, cu două diferențe: face copii doar ale folderelor, așa că **Face copii zilnic la** îi pornește folderele, și nu își poate păstra singur copiile. Dacă adresa serverului receptor funcționează doar în rețeaua ta de acasă, pasul îți spune asta. Un laptop plecat de acasă își amână atunci copiile până ajunge din nou acasă sau se conectează printr-un VPN.
 

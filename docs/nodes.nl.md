@@ -19,7 +19,7 @@ De verbinding gebruikt de eigen relay van de thuisinstantie als haar groep er ee
 ## Voordat je begint {#before-you-start}
 
 - **Een inlogwachtwoord op de thuisinstantie.** De twaalf woorden verschijnen pas nadat je je opnieuw met het wachtwoord hebt aangemeld, zie [Inloggen](configuration.md#login). Een node vrijgeven en zijn items openen vragen ook een aanmelding.
-- **BombVault op de nieuwe instantie.** Installeer het op een server zoals [Aan de slag](getting-started.md#generic-docker-host) beschrijft. Installeer op een Windows- of Linux-computer de [desktop-app](desktop.md#install).
+- **BombVault op de nieuwe instantie.** Installeer het op een server zoals [Aan de slag](getting-started.md#generic-docker-host) beschrijft. Installeer op een Windows- of Linux-computer de [desktop-app](desktop.md#install). Een BombVault met eigen nodes kan zelf geen node worden.
 - **Een plek voor de back-ups**, een van de drie onder [Waar de back-ups heen gaan](#placement). De ontvangserver is de veiligste keuze, omdat de node daar niets kan verwijderen.
 
 ## Een node toevoegen {#add}
@@ -40,7 +40,7 @@ De verbinding gebruikt de eigen relay van de thuisinstantie als haar groep er ee
 
 5. Kies **Klaar**. De thuisinstantie slaat de planning op, vertelt de node waar zijn back-ups heen gaan, controleert of hij die plek bereikt en zegt **Back-ups gaan naar https://backup.tower.example.org.**
 
-Staat **Laat deze server het plannen** uit, dan blijft de node na **Klaar** lid van de groep en gaat hij door met zijn eigen planning. De kaart van een computer heeft dezelfde schakelaar om het plannen later aan te zetten.
+Staat **Laat deze server het plannen** uit, dan blijft de node na **Klaar** lid van de groep en gaat hij door met zijn eigen planning. Zijn kaart heeft dezelfde schakelaar om het plannen later aan te zetten. Zolang de thuisinstantie de node plant, slaat de eigen planning van de node zijn containers en mappen over, en de thuisinstantie start ze in plaats daarvan.
 
 Een computer werkt op dezelfde manier, met twee verschillen: hij maakt alleen back-ups van mappen, dus **Maakt dagelijks back-ups om** start zijn mappen, en hij kan zijn back-ups niet zelf bewaren. Werkt het adres van de ontvangserver alleen binnen je thuisnetwerk, dan meldt de stap dat. Een laptop die niet thuis is, houdt zijn back-ups dan tegen tot hij weer thuis is of via een VPN verbonden is.
 

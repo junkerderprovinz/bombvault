@@ -19,7 +19,7 @@ Spojení používá vlastní přeposílač domovské instance, když ho její sk
 ## Než začneš {#before-you-start}
 
 - **Přihlašovací heslo na domovské instanci.** Dvanáct slov se ukáže, až se znovu přihlásíš heslem, viz [Přihlášení](configuration.md#login). Uvolnění uzlu a otevírání jeho položek přihlášení vyžadují také.
-- **BombVault na nové instanci.** Na server ho nainstaluj tak, jak popisuje [Začínáme](getting-started.md#generic-docker-host). Na počítač s Windows nebo Linuxem nainstaluj [desktopovou aplikaci](desktop.md#install).
+- **BombVault na nové instanci.** Na server ho nainstaluj tak, jak popisuje [Začínáme](getting-started.md#generic-docker-host). Na počítač s Windows nebo Linuxem nainstaluj [desktopovou aplikaci](desktop.md#install). BombVault, který má vlastní uzly, se sám uzlem stát nemůže.
 - **Místo pro zálohy**, jedno ze tří v části [Kam jdou zálohy](#placement). Nejbezpečnější volbou je přijímací server, protože tam uzel nemůže nic smazat.
 
 ## Přidání uzlu {#add}
@@ -40,7 +40,7 @@ Spojení používá vlastní přeposílač domovské instance, když ho její sk
 
 5. Zvol **Hotovo**. Domovská instance uloží plán, řekne uzlu, kam jdou jeho zálohy, ověří, že na ně dosáhne, a napíše **Zálohy jdou sem: https://backup.tower.example.org.**
 
-Když je **Nechat plánovat tento server** vypnuté, **Hotovo** nechá uzel jako člena skupiny, který pokračuje podle vlastního plánu. Karta počítače má stejný přepínač, kterým plánování zapneš později.
+Když je **Nechat plánovat tento server** vypnuté, **Hotovo** nechá uzel jako člena skupiny, který pokračuje podle vlastního plánu. Karta uzlu má stejný přepínač, kterým plánování zapneš později. Dokud uzel plánuje domovská instance, vlastní plán uzlu jeho kontejnery a složky přeskakuje a spouští je místo toho domovská instance.
 
 Počítač funguje stejně, jen se dvěma rozdíly: zálohuje jen složky, takže **Zálohuje denně v** spouští jeho složky, a zálohy si sám držet nemůže. Pokud adresa přijímacího serveru funguje jen v tvé domácí síti, krok to řekne. Notebook mimo domov pak své zálohy zadrží, dokud nebude zase doma nebo připojený přes VPN.
 

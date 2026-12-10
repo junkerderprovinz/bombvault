@@ -19,7 +19,7 @@ Kết nối dùng relay riêng của phiên bản chủ khi nhóm của phiên b
 ## Trước khi bắt đầu {#before-you-start}
 
 - **Một mật khẩu đăng nhập trên phiên bản chủ.** Mười hai từ chỉ hiện ra sau khi bạn đăng nhập lại bằng mật khẩu, xem [Đăng nhập](configuration.md#login). Giải phóng node và mở các mục của nó cũng cần đăng nhập.
-- **BombVault trên phiên bản mới.** Trên máy chủ, hãy cài như [Bắt đầu](getting-started.md#generic-docker-host) hướng dẫn. Trên máy tính Windows hoặc Linux, hãy cài [ứng dụng desktop](desktop.md#install).
+- **BombVault trên phiên bản mới.** Trên máy chủ, hãy cài như [Bắt đầu](getting-started.md#generic-docker-host) hướng dẫn. Trên máy tính Windows hoặc Linux, hãy cài [ứng dụng desktop](desktop.md#install). Một BombVault có node riêng thì không thể tự trở thành node.
 - **Một nơi để chứa bản sao lưu**, một trong ba nơi ở [Bản sao lưu đi đâu](#placement). Máy chủ nhận là lựa chọn an toàn nhất, vì node không xóa được gì ở đó.
 
 ## Thêm một node {#add}
@@ -40,7 +40,7 @@ Kết nối dùng relay riêng của phiên bản chủ khi nhóm của phiên b
 
 5. Chọn **Xong**. Phiên bản chủ lưu kế hoạch, cho node biết gửi bản sao lưu đi đâu, kiểm tra rằng node tới được nơi đó, rồi hiện **Bản sao lưu được gửi tới https://backup.tower.example.org.**
 
-Khi **Để máy chủ này lên kế hoạch** tắt, **Xong** để node lại là thành viên của nhóm và tiếp tục theo kế hoạch riêng. Thẻ của máy tính có cùng công tắc đó để bật việc lên kế hoạch sau này.
+Khi **Để máy chủ này lên kế hoạch** tắt, **Xong** để node lại là thành viên của nhóm và tiếp tục theo kế hoạch riêng. Thẻ của node có cùng công tắc đó để bật việc lên kế hoạch sau này. Trong lúc phiên bản chủ lên kế hoạch cho node, lịch riêng của node bỏ qua container và thư mục của nó, và phiên bản chủ sẽ khởi chạy chúng thay cho node.
 
 Máy tính hoạt động giống vậy, với hai điểm khác: nó chỉ sao lưu thư mục, nên **Sao lưu hằng ngày lúc** là giờ bắt đầu các thư mục của nó, và nó không tự giữ được bản sao lưu. Nếu địa chỉ của máy chủ nhận chỉ dùng được trong mạng gia đình của bạn, bước này sẽ báo. Khi đó một laptop đang ở ngoài sẽ hoãn sao lưu cho đến khi về nhà hoặc kết nối qua VPN.
 

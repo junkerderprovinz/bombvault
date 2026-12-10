@@ -19,7 +19,7 @@ A kapcsolat az anyapéldány saját relayét használja, ha a csoportjának van 
 ## Mielőtt elkezded {#before-you-start}
 
 - **Bejelentkezési jelszó az anyapéldányon.** A tizenkét szó csak akkor jelenik meg, ha újra bejelentkezel a jelszóval, lásd: [Bejelentkezés](configuration.md#login). A csomópont elengedéséhez és az elemei megnyitásához is bejelentkezés kell.
-- **BombVault az új példányon.** Szerverre úgy telepítsd, ahogy a [Kezdő lépések](getting-started.md#generic-docker-host) leírja. Windowsos vagy linuxos számítógépre az [asztali alkalmazást](desktop.md#install) telepítsd.
+- **BombVault az új példányon.** Szerverre úgy telepítsd, ahogy a [Kezdő lépések](getting-started.md#generic-docker-host) leírja. Windowsos vagy linuxos számítógépre az [asztali alkalmazást](desktop.md#install) telepítsd. Az a BombVault, amelynek saját csomópontjai vannak, maga nem lehet csomópont.
 - **Hely a mentéseknek**, a [Hová kerülnek a mentések](#placement) alatti három közül az egyik. A fogadószerver a legbiztonságosabb választás, mert ott a csomópont semmit sem tud törölni.
 
 ## Csomópont hozzáadása {#add}
@@ -40,7 +40,7 @@ A kapcsolat az anyapéldány saját relayét használja, ha a csoportjának van 
 
 5. Válaszd a **Kész** gombot. Az anyapéldány elmenti a tervet, közli a csomóponttal, hová kerülnek a mentései, ellenőrzi, hogy eléri-e azokat, és ezt írja: **A biztonsági mentések ide kerülnek: https://backup.tower.example.org.**
 
-Kikapcsolt **Ez a szerver tervezze** mellett a **Kész** a csomópontot a csoport tagjaként hagyja, és az a saját terve szerint folytatja. A számítógép kártyáján ugyanez a kapcsoló van, hogy később bekapcsolhasd a tervezést.
+Kikapcsolt **Ez a szerver tervezze** mellett a **Kész** a csomópontot a csoport tagjaként hagyja, és az a saját terve szerint folytatja. A kártyáján ugyanez a kapcsoló van, hogy később bekapcsolhasd a tervezést. Amíg az anyapéldány tervezi a csomópontot, a csomópont saját ütemezése kihagyja a konténereit és mappáit, és helyette az anyapéldány indítja el őket.
 
 A számítógép ugyanígy működik, két különbséggel: csak mappákat ment, így a **Naponta ment ekkor:** a mappáit indítja, és a mentéseit nem tudja maga megőrizni. Ha a fogadószerver címe csak az otthoni hálózatodon belül működik, a lépés jelzi ezt. Az otthonától távol lévő laptop ilyenkor visszatartja a mentéseit, amíg újra otthon nem lesz, vagy VPN-en át nem csatlakozik.
 

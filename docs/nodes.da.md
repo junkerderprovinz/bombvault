@@ -19,7 +19,7 @@ Forbindelsen bruger hjemmeinstansens egen videresender, når dens gruppe har en,
 ## Før du går i gang {#before-you-start}
 
 - **En login-adgangskode på hjemmeinstansen.** De tolv ord vises først, når du har logget ind igen med adgangskoden, se [Login](configuration.md#login). At frigive en node og åbne dens poster kræver også et login.
-- **BombVault på den nye instans.** På en server installerer du den som beskrevet under [Kom godt i gang](getting-started.md#generic-docker-host). På en Windows- eller Linux-computer installerer du [skrivebordsappen](desktop.md#install).
+- **BombVault på den nye instans.** På en server installerer du den som beskrevet under [Kom godt i gang](getting-started.md#generic-docker-host). På en Windows- eller Linux-computer installerer du [skrivebordsappen](desktop.md#install). En BombVault, der selv har noder, kan ikke selv blive en node.
 - **Et sted til sikkerhedskopierne**, et af de tre under [Hvor sikkerhedskopierne går hen](#placement). Modtageserveren er det sikreste valg, fordi noden ikke kan slette noget dér.
 
 ## Tilføj en node {#add}
@@ -40,7 +40,7 @@ Forbindelsen bruger hjemmeinstansens egen videresender, når dens gruppe har en,
 
 5. Vælg **Færdig**. Hjemmeinstansen gemmer planen, fortæller noden, hvor dens sikkerhedskopier skal hen, tjekker, at den kan nå dem, og siger **Sikkerhedskopierne går til https://backup.tower.example.org.**
 
-Med **Lad denne server planlægge det** slået fra efterlader **Færdig** noden som medlem af gruppen, og den fortsætter med sin egen plan. En computers kort har den samme kontakt, så du kan slå planlægningen til senere.
+Med **Lad denne server planlægge det** slået fra efterlader **Færdig** noden som medlem af gruppen, og den fortsætter med sin egen plan. Dens kort har den samme kontakt, så du kan slå planlægningen til senere. Mens hjemmeinstansen planlægger noden, springer nodens egen tidsplan dens containere og mapper over, og hjemmeinstansen starter dem i stedet.
 
 En computer fungerer på samme måde, med to forskelle: Den tager kun sikkerhedskopier af mapper, så **Sikkerhedskopierer dagligt kl.** starter dens mapper, og den kan ikke selv beholde sine sikkerhedskopier. Virker modtageserverens adresse kun inden for dit hjemmenetværk, siger trinnet det. En bærbar computer, der er væk hjemmefra, holder så sine sikkerhedskopier tilbage, indtil den er hjemme igen eller forbundet over en VPN.
 

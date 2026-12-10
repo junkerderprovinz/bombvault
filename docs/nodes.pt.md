@@ -19,7 +19,7 @@ A ligação usa o relay próprio da instância base quando o seu grupo tem um, e
 ## Antes de começar {#before-you-start}
 
 - **Uma palavra-passe de início de sessão na instância base.** As doze palavras só aparecem depois de voltares a iniciar sessão com a palavra-passe, vê [Início de sessão](configuration.md#login). Libertar um nó e abrir as suas entradas também exigem um início de sessão.
-- **BombVault na nova instância.** Num servidor, instala-o como descreve a [Introdução](getting-started.md#generic-docker-host). Num computador com Windows ou Linux, instala a [aplicação de ambiente de trabalho](desktop.md#install).
+- **BombVault na nova instância.** Num servidor, instala-o como descreve a [Introdução](getting-started.md#generic-docker-host). Num computador com Windows ou Linux, instala a [aplicação de ambiente de trabalho](desktop.md#install). Um BombVault que tem nós próprios não pode tornar-se ele próprio um nó.
 - **Um sítio para os backups**, um dos três descritos em [Para onde vão os backups](#placement). O servidor recetor é a escolha mais segura, porque lá o nó não consegue apagar nada.
 
 ## Adicionar um nó {#add}
@@ -40,7 +40,7 @@ A ligação usa o relay próprio da instância base quando o seu grupo tem um, e
 
 5. Escolhe **Concluído**. A instância base guarda o plano, diz ao nó para onde vão os seus backups, verifica que ele lá chega e diz **Os backups vão para https://backup.tower.example.org.**
 
-Com **Deixar este servidor planear** desligado, depois de **Concluído** o nó continua membro do grupo e segue com o seu próprio plano. O cartão de um computador tem o mesmo interruptor para ligar o planeamento mais tarde.
+Com **Deixar este servidor planear** desligado, depois de **Concluído** o nó continua membro do grupo e segue com o seu próprio plano. O seu cartão tem o mesmo interruptor para ligar o planeamento mais tarde. Enquanto a instância base planeia o nó, o agendamento próprio do nó salta os seus containers e pastas, e é a instância base que os inicia.
 
 Um computador funciona da mesma maneira, com duas diferenças: só faz backup de pastas, por isso **Faz backup todos os dias às** inicia as suas pastas, e não pode guardar ele próprio os seus backups. Se o endereço do servidor recetor só funcionar dentro da tua rede de casa, o passo avisa. Um portátil fora de casa adia então os backups até voltar a casa ou se ligar por VPN.
 

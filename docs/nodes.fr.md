@@ -19,7 +19,7 @@ Le lien passe par le relais propre de l'instance d'attache quand son groupe en a
 ## Avant de commencer {#before-you-start}
 
 - **Un mot de passe de connexion sur l'instance d'attache.** Les douze mots ne s'affichent qu'après une nouvelle connexion avec le mot de passe, voir [Connexion](configuration.md#login). Libérer un nœud et ouvrir ses éléments demandent aussi une connexion.
-- **BombVault sur la nouvelle instance.** Sur un serveur, installez-le comme le décrit [Premiers pas](getting-started.md#generic-docker-host). Sur un ordinateur Windows ou Linux, installez l'[application de bureau](desktop.md#install).
+- **BombVault sur la nouvelle instance.** Sur un serveur, installez-le comme le décrit [Premiers pas](getting-started.md#generic-docker-host). Sur un ordinateur Windows ou Linux, installez l'[application de bureau](desktop.md#install). Un BombVault qui a ses propres nœuds ne peut pas devenir lui-même un nœud.
 - **Un endroit pour les sauvegardes**, l'un des trois décrits sous [Où vont les sauvegardes](#placement). Le serveur récepteur est le choix le plus sûr, car le nœud ne peut rien y supprimer.
 
 ## Ajouter un nœud {#add}
@@ -40,7 +40,7 @@ Le lien passe par le relais propre de l'instance d'attache quand son groupe en a
 
 5. Choisissez **Terminé**. L'instance d'attache enregistre le planning, indique au nœud où vont ses sauvegardes, vérifie qu'il les atteint et affiche **Les sauvegardes vont vers https://backup.tower.example.org.**
 
-Avec **Laisser ce serveur planifier** désactivé, **Terminé** laisse le nœud membre du groupe, et il continue selon son propre planning. La carte d'un ordinateur a le même interrupteur pour activer la planification plus tard.
+Avec **Laisser ce serveur planifier** désactivé, **Terminé** laisse le nœud membre du groupe, et il continue selon son propre planning. Sa carte a le même interrupteur pour activer la planification plus tard. Tant que l'instance d'attache planifie le nœud, le planning propre du nœud saute ses conteneurs et ses dossiers, et c'est l'instance d'attache qui les démarre.
 
 Un ordinateur fonctionne de la même façon, à deux différences près : il ne sauvegarde que des dossiers, donc **Sauvegarde chaque jour à** lance ses dossiers, et il ne peut pas garder ses sauvegardes lui-même. Si l'adresse du serveur récepteur ne fonctionne qu'à l'intérieur de votre réseau domestique, l'étape le signale. Un portable loin de chez vous retient alors ses sauvegardes jusqu'à ce qu'il soit de retour ou connecté par un VPN.
 

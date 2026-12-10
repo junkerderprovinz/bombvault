@@ -19,7 +19,7 @@ Forbindelsen bruker hjemmeinstansens eget relay når gruppen har et, og ellers p
 ## Før du begynner {#before-you-start}
 
 - **Et påloggingspassord på hjemmeinstansen.** De tolv ordene vises først etter at du har logget inn på nytt med passordet, se [Pålogging](configuration.md#login). Å frigi en node og åpne elementene dens krever også en pålogging.
-- **BombVault på den nye instansen.** På en server installerer du den slik [Kom i gang](getting-started.md#generic-docker-host) beskriver. På en Windows- eller Linux-datamaskin installerer du [skrivebordsappen](desktop.md#install).
+- **BombVault på den nye instansen.** På en server installerer du den slik [Kom i gang](getting-started.md#generic-docker-host) beskriver. På en Windows- eller Linux-datamaskin installerer du [skrivebordsappen](desktop.md#install). En BombVault som har egne noder, kan ikke selv bli en node.
 - **Et sted til sikkerhetskopiene**, ett av de tre under [Hvor sikkerhetskopiene går](#placement). Mottaksserveren er det tryggeste valget, fordi noden ikke kan slette noe der.
 
 ## Legge til en node {#add}
@@ -40,7 +40,7 @@ Forbindelsen bruker hjemmeinstansens eget relay når gruppen har et, og ellers p
 
 5. Velg **Ferdig**. Hjemmeinstansen lagrer planen, sier fra til noden hvor sikkerhetskopiene skal, sjekker at den når dit, og sier **Sikkerhetskopiene går til https://backup.tower.example.org.**
 
-Med **La denne serveren planlegge** slått av lar **Ferdig** noden fortsette som medlem av gruppen, etter sin egen plan. Kortet til en datamaskin har den samme bryteren, så du kan slå på planleggingen senere.
+Med **La denne serveren planlegge** slått av lar **Ferdig** noden fortsette som medlem av gruppen, etter sin egen plan. Kortet til noden har den samme bryteren, så du kan slå på planleggingen senere. Så lenge hjemmeinstansen planlegger noden, hopper nodens egen tidsplan over containerne og mappene dens, og hjemmeinstansen starter dem i stedet.
 
 En datamaskin fungerer på samme måte, med to forskjeller: den tar bare sikkerhetskopi av mapper, så **Tar sikkerhetskopi daglig kl.** starter mappene dens, og den kan ikke beholde sikkerhetskopiene selv. Hvis adressen til mottaksserveren bare virker inne i hjemmenettverket ditt, sier steget fra om det. En bærbar maskin som er hjemmefra, holder da sikkerhetskopiene tilbake til den er hjemme igjen eller koblet til over VPN.
 

@@ -19,7 +19,7 @@ Die Verbindung nutzt das eigene Relay der Heiminstanz, wenn ihre Gruppe eines ha
 ## Bevor du anfängst {#before-you-start}
 
 - **Ein Login-Passwort auf der Heiminstanz.** Die zwölf Wörter erscheinen erst, wenn du dich noch einmal mit dem Passwort anmeldest, siehe [Login](configuration.md#login). Einen Knoten freigeben und seine Einträge öffnen geht ebenfalls nur mit einer Anmeldung.
-- **BombVault auf der neuen Instanz.** Auf einem Server installierst du es, wie unter [Erste Schritte](getting-started.md#generic-docker-host) beschrieben. Auf einem Windows- oder Linux-Computer installierst du die [Desktop-App](desktop.md#install).
+- **BombVault auf der neuen Instanz.** Auf einem Server installierst du es, wie unter [Erste Schritte](getting-started.md#generic-docker-host) beschrieben. Auf einem Windows- oder Linux-Computer installierst du die [Desktop-App](desktop.md#install). Ein BombVault, das selbst Knoten hat, kann kein Knoten werden.
 - **Ein Ort für die Sicherungen**, einer der drei unter [Wohin die Sicherungen gehen](#placement). Der Empfangsserver ist die sicherste Wahl, weil der Knoten dort nichts löschen kann.
 
 ## Einen Knoten hinzufügen {#add}
@@ -40,7 +40,7 @@ Die Verbindung nutzt das eigene Relay der Heiminstanz, wenn ihre Gruppe eines ha
 
 5. Wähle **Fertig**. Die Heiminstanz speichert den Plan, sagt dem Knoten, wohin seine Sicherungen gehen, prüft, ob er sie dort erreicht, und meldet **Die Sicherungen gehen an https://backup.tower.example.org.**
 
-Ist **Von diesem Server planen lassen** aus, lässt **Fertig** den Knoten als Mitglied der Gruppe zurück, das nach seinem eigenen Plan weitermacht. Die Karte eines Computers hat denselben Schalter, damit du das Planen später einschalten kannst.
+Ist **Von diesem Server planen lassen** aus, lässt **Fertig** den Knoten als Mitglied der Gruppe zurück, das nach seinem eigenen Plan weitermacht. Seine Karte hat denselben Schalter, damit du das Planen später einschalten kannst. Solange die Heiminstanz den Knoten plant, überspringt der eigene Zeitplan des Knotens seine Container und Ordner, und die Heiminstanz startet sie.
 
 Ein Computer funktioniert genauso, mit zwei Unterschieden: Er sichert nur Ordner, **Sichert täglich um** startet also seine Ordner, und er kann seine Sicherungen nicht selbst aufbewahren. Funktioniert die Adresse des Empfangsservers nur in deinem Heimnetz, sagt der Schritt das. Ein Laptop unterwegs hält seine Sicherungen dann zurück, bis er wieder zu Hause oder über ein VPN verbunden ist.
 

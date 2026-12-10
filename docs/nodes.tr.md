@@ -19,7 +19,7 @@ Bağlantı, grubunda varsa ana örneğin kendi rölesini, yoksa projenin rölesi
 ## Başlamadan önce {#before-you-start}
 
 - **Ana örnekte bir giriş parolası.** On iki kelime ancak parolayla yeniden oturum açtıktan sonra görünür, bkz. [Giriş](configuration.md#login). Bir düğümü serbest bırakmak ve ögelerini açmak da oturum açmayı gerektirir.
-- **Yeni örnekte BombVault.** Bir sunucuda onu [Başlarken](getting-started.md#generic-docker-host) sayfasında anlatıldığı gibi kur. Windows ya da Linux çalışan bir bilgisayarda [masaüstü uygulamasını](desktop.md#install) kur.
+- **Yeni örnekte BombVault.** Bir sunucuda onu [Başlarken](getting-started.md#generic-docker-host) sayfasında anlatıldığı gibi kur. Windows ya da Linux çalışan bir bilgisayarda [masaüstü uygulamasını](desktop.md#install) kur. Kendi düğümleri olan bir BombVault, kendisi düğüm olamaz.
 - **Yedekler için bir yer**, [Yedekler nereye gider](#placement) altındaki üç seçenekten biri. En güvenli seçim alıcı sunucudur, çünkü düğüm orada hiçbir şey silemez.
 
 ## Düğüm eklemek {#add}
@@ -40,7 +40,7 @@ Bağlantı, grubunda varsa ana örneğin kendi rölesini, yoksa projenin rölesi
 
 5. **Tamam**'ı seç. Ana örnek planı kaydeder, düğüme yedeklerinin nereye gideceğini söyler, oraya ulaşıp ulaşmadığını denetler ve **Yedekler https://backup.tower.example.org hedefine gidiyor.** yazar.
 
-**Bu sunucu planlasın** kapalıyken **Tamam**, düğümü grubun üyesi olarak bırakır ve düğüm kendi planıyla devam eder. Bir bilgisayarın kartında, planlamayı sonradan açmak için aynı anahtar bulunur.
+**Bu sunucu planlasın** kapalıyken **Tamam**, düğümü grubun üyesi olarak bırakır ve düğüm kendi planıyla devam eder. Düğümün kartında, planlamayı sonradan açmak için aynı anahtar bulunur. Ana örnek düğümü planladığı sürece düğümün kendi zamanlaması konteynerlerini ve klasörlerini atlar, onları ana örnek başlatır.
 
 Bir bilgisayar da aynı şekilde çalışır, iki farkla: yalnızca klasörleri yedekler, bu yüzden **Her gün yedekleme saati** onun klasörlerini başlatır, ve yedeklerini kendisi tutamaz. Alıcı sunucunun adresi yalnızca ev ağının içinde çalışıyorsa adım bunu söyler. Evden uzaktaki bir dizüstü bilgisayar o zaman yeniden evde olana ya da bir VPN üzerinden bağlanana kadar yedeklerini bekletir.
 

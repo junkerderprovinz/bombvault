@@ -19,7 +19,7 @@ Yhteys käyttää kotiinstanssin omaa relettä, kun sen ryhmällä on sellainen,
 ## Ennen kuin aloitat {#before-you-start}
 
 - **Kirjautumissalasana kotiinstanssissa.** Kaksitoista sanaa näkyvät vasta, kun olet kirjautunut uudelleen salasanalla, katso [Kirjautuminen](configuration.md#login). Myös solmun vapauttaminen ja sen merkintöjen avaaminen vaativat kirjautumisen.
-- **BombVault uudessa instanssissa.** Asenna se palvelimelle niin kuin [Aloitus](getting-started.md#generic-docker-host) kuvaa. Windows- tai Linux-tietokoneelle asenna [työpöytäsovellus](desktop.md#install).
+- **BombVault uudessa instanssissa.** Asenna se palvelimelle niin kuin [Aloitus](getting-started.md#generic-docker-host) kuvaa. Windows- tai Linux-tietokoneelle asenna [työpöytäsovellus](desktop.md#install). BombVault, jolla on omia solmuja, ei voi itse tulla solmuksi.
 - **Paikka varmuuskopioille**, yksi kolmesta kohdassa [Minne varmuuskopiot menevät](#placement). Vastaanottopalvelin on turvallisin valinta, koska solmu ei voi poistaa sieltä mitään.
 
 ## Solmun lisääminen {#add}
@@ -40,7 +40,7 @@ Yhteys käyttää kotiinstanssin omaa relettä, kun sen ryhmällä on sellainen,
 
 5. Valitse **Valmis**. Kotiinstanssi tallentaa suunnitelman, kertoo solmulle, minne sen varmuuskopiot menevät, tarkistaa, että se tavoittaa ne, ja ilmoittaa **Varmuuskopioiden määränpää on https://backup.tower.example.org.**
 
-Kun **Anna tämän palvelimen suunnitella** on pois päältä, **Valmis** jättää solmun ryhmän jäseneksi, joka jatkaa oman aikataulunsa mukaan. Tietokoneen kortilla on sama kytkin, jolla suunnittelun voi ottaa käyttöön myöhemmin.
+Kun **Anna tämän palvelimen suunnitella** on pois päältä, **Valmis** jättää solmun ryhmän jäseneksi, joka jatkaa oman aikataulunsa mukaan. Sen kortilla on sama kytkin, jolla suunnittelun voi ottaa käyttöön myöhemmin. Niin kauan kuin kotiinstanssi suunnittelee solmua, solmun oma aikataulu ohittaa sen kontit ja kansiot, ja kotiinstanssi käynnistää ne itse.
 
 Tietokone toimii samalla tavalla kahta eroa lukuun ottamatta: se varmuuskopioi vain kansioita, joten **Varmuuskopioi päivittäin klo** käynnistää sen kansiot, eikä se voi säilyttää varmuuskopioitaan itse. Jos vastaanottopalvelimen osoite toimii vain kotiverkossasi, vaihe kertoo sen. Kotoa poissa oleva kannettava pidättää silloin varmuuskopionsa, kunnes se on taas kotona tai yhteydessä VPN:n kautta.
 

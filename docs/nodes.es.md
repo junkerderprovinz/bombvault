@@ -19,7 +19,7 @@ El enlace usa el repetidor propio de la instancia base cuando su grupo tiene uno
 ## Antes de empezar {#before-you-start}
 
 - **Una contraseña de acceso en la instancia base.** Las doce palabras solo aparecen después de volver a iniciar sesión con la contraseña, consulta [Inicio de sesión](configuration.md#login). Liberar un nodo y abrir sus elementos también requieren iniciar sesión.
-- **BombVault en la nueva instancia.** En un servidor, instálalo como se describe en [Primeros pasos](getting-started.md#generic-docker-host). En un equipo con Windows o Linux, instala la [app de escritorio](desktop.md#install).
+- **BombVault en la nueva instancia.** En un servidor, instálalo como se describe en [Primeros pasos](getting-started.md#generic-docker-host). En un equipo con Windows o Linux, instala la [app de escritorio](desktop.md#install). Un BombVault que tiene nodos propios no puede convertirse él mismo en nodo.
 - **Un sitio para las copias**, uno de los tres de [Adónde van las copias](#placement). El servidor receptor es la opción más segura, porque allí el nodo no puede borrar nada.
 
 ## Añadir un nodo {#add}
@@ -40,7 +40,7 @@ El enlace usa el repetidor propio de la instancia base cuando su grupo tiene uno
 
 5. Elige **Listo**. La instancia base guarda el plan, le dice al nodo adónde van sus copias, comprueba que llega a ellas y dice **Las copias van a https://backup.tower.example.org.**
 
-Con **Dejar que este servidor lo planifique** desactivado, **Listo** deja al nodo como miembro del grupo que sigue con su propio plan. La tarjeta de un equipo tiene el mismo interruptor para activar la planificación más adelante.
+Con **Dejar que este servidor lo planifique** desactivado, **Listo** deja al nodo como miembro del grupo que sigue con su propio plan. Su tarjeta tiene el mismo interruptor para activar la planificación más adelante. Mientras la instancia base planifica el nodo, el calendario propio del nodo se salta sus contenedores y carpetas, y la instancia base los inicia en su lugar.
 
 Un equipo funciona igual, con dos diferencias: solo copia carpetas, así que **Hace copias cada día a las** inicia sus carpetas, y no puede guardar sus copias él mismo. Si la dirección del servidor receptor solo funciona dentro de tu red doméstica, el paso lo dice. Un portátil fuera de casa retiene entonces sus copias hasta que vuelve a estar en casa o conectado por una VPN.
 
