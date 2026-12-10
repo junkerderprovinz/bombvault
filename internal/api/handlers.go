@@ -5189,11 +5189,17 @@ func (h *Handler) decryptTOTPSecret(stored string) (string, error) {
 //   - the receive slot routes under /api/zfs/receive/<slot>/  (another
 //     instance streams a ZFS replica through them, each gated on the slot's
 //     bearer token.)
+//   - a request home passed on to this node  (checked against home's signature
+//     and the node's list of routes before it gets here.)
 //
 // A token of the kit opens none of BombVault's own routes: API tokens are
 // BombVault's and reach /api/v1 alone.
 func (h *Handler) authGate(next http.Handler) http.Handler {
 	gate := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if passedOnByHome(r) {
+			next.ServeHTTP(w, r)
+			return
+		}
 		// A page a paired phone opens through the group reaches what the
 		// session of a phone does, with or without a login password, and of
 		// the public paths only the two the shell reads first. Every change
