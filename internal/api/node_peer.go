@@ -114,8 +114,9 @@ func (s *Service) openHome(home nodelink.Home, nodeKey, name string) error {
 // deployment is how this process runs, as the other end of a node link sees
 // it.
 func (s *Service) deployment() string {
-	if s.platformFn().Kind() == platform.KindDesktop {
-		return string(platform.KindDesktop)
+	switch kind := s.platformFn().Kind(); kind {
+	case platform.KindDesktop, platform.KindRescue:
+		return string(kind)
 	}
 	return "container"
 }
