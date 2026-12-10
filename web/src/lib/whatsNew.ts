@@ -64,6 +64,14 @@ const TO_CONTAINER_SETTINGS: WayStep[] = ["/backups", "container", { within: "en
 /** Every release that brought something new, newest first. */
 export const RELEASES: Release[] = [
   {
+    version: "10.8.1",
+    changes: [
+      { id: "desktop-app", text: "whatsNew.desktopApp" },
+      { id: "computer-joins", text: "whatsNew.computerJoins" },
+      { id: "nodes-by-phrase", text: "whatsNew.nodesByPhrase" },
+    ],
+  },
+  {
     version: "10.8.0",
     changes: [
       { id: "borgmatic-import", text: "whatsNew.borgmaticImport" },
