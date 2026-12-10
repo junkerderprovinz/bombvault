@@ -1,86 +1,79 @@
 # Nodes
 
-A node is a BombVault without a web interface, for example on a VPS or on a small server at a friend's place. It backs up the containers and folders on its own server, and the BombVault you add it on, called **home** on this page, tells it when to back up and where the backups go. You look after it from home's web interface, next to your own entries.
+A node is another BombVault that joined yours with the twelve-word phrase, for example on a VPS, on a small server at a friend's place or on a computer with the [desktop app](desktop.md). The BombVault it joined, called **home** on this page, can plan its backups: what it backs up, when, and where the backups go. You look after it from home's web interface, next to your own entries.
 
-![The card of the node vps-falkenstein on the Instances page: Connected, its version, its backups on the receiving server, when each section backs up, and Edit placement, Replace and Release.](assets/screenshots/nodes/card-dark.png#only-dark)
-![The card of the node vps-falkenstein on the Instances page: Connected, its version, its backups on the receiving server, when each section backs up, and Edit placement, Replace and Release.](assets/screenshots/nodes/card-light.png#only-light)
+![The card of the node vps-falkenstein on the Instances page: Connected, its version, its backups on the receiving server and when each section backs up.](assets/screenshots/nodes/card-dark.png#only-dark)
+![The card of the node vps-falkenstein on the Instances page: Connected, its version, its backups on the receiving server and when each section backs up.](assets/screenshots/nodes/card-light.png#only-light)
 
 ## How it works {#how-it-works}
 
-- **Home holds the node's key.** When you add a node, home makes its `APP_KEY`, keeps a sealed copy and hands it to you once, in the node's compose file. With that copy home reaches the node and opens its backups.
-- **The node needs no open port.** Home and the node talk over the relay through a private link of their own, apart from your pairing group. Home starts every call and signs it, and the node asks home for nothing but its hello. The only placement that needs an open port is [keeping the backups on the node](#keep-on-node).
+- **The node makes its own key.** When home takes it on, the node makes the key its link and its backups derive from and hands home a copy over the group, sealed to home alone. With that copy home reaches the node and opens its backups.
+- **The node needs no open port.** Home and the node talk over the relay through a private link of their own. Home starts every call and signs it, and the node asks home for nothing but its hello. The only placement that needs an open port is [keeping the backups on the node](#keep-on-node).
 - **Backups never cross the relay.** The node sends them straight to the place you chose: home's receiving server, one of home's storage locations, or a rest-server on the node itself.
-- **The node plans nothing itself.** It runs no schedules, sends no notifications and joins no group or fortress. Home starts its backups, watches how they go and sends the alerts.
-- **A node backs up containers and folder sets.** VMs, the flash drive, ZFS datasets and the self-backup stay with full installs.
+- **Home plans the node's backups.** While home plans a node, it starts its backups, watches how they go and sends the alerts. With **Let this server plan it** off, the node stays a member of the group and backs up by its own plan.
+- **A server backs up containers and folder sets, a computer backs up folders.** VMs, the flash drive, ZFS datasets and the self-backup stay with full installs.
+- **Nodes added with a compose file keep working.** Such a node keeps its `APP_KEY` and `NODE_HOME`, and this page applies to it as well. New nodes join with the phrase.
 
 The link uses home's own relay when its group has one, and the project relay otherwise, even when home pairs without a relay.
 
 ## Before you start {#before-you-start}
 
-- **A login password on home.** Adding a node, showing its compose file again and opening its entries need a sign-in with the password, see [Login](configuration.md#login).
-- **Docker with Compose on the node's server.**
+- **A login password on home.** The twelve words show only after you sign in again with the password, see [Login](configuration.md#login). Releasing a node and opening its entries need a sign-in as well.
+- **BombVault on the new instance.** On a server, install it as [Getting started](getting-started.md#generic-docker-host) describes. On a Windows or Linux computer, install the [desktop app](desktop.md#install).
 - **A place for the backups**, one of the three under [Where the backups go](#placement). The receiving server is the safest choice, because the node cannot delete anything there.
 
 ## Adding a node {#add}
 
-1. On home, open **Instances** and choose **Add node** at the bottom right.
-2. **Name.** Type how the node shows up here, such as the server's name, and choose **Next**.
+1. On home, open **Instances** and choose **Add** at the bottom right.
+2. **Kind.** Pick **Server with BombVault** or **Computer** and choose **Next**. While the **ZFS datasets** section is on, the window also offers **ZFS server**, which runs no BombVault and is reached over SSH, see [Push to a ZFS server](zfs-datasets.md#replica-push).
+3. **Phrase.** Choose **Show phrase** and sign in again if home asks. The twelve words appear, and **Copy** puts them on the clipboard. If home is in no group yet, choose **Generate phrase** instead. Then enter the words on the new instance:
 
-    ![The Add node window at its first step, with the name vps-helsinki typed in.](assets/screenshots/nodes/add-name-dark.png#only-dark)
-    ![The Add node window at its first step, with the name vps-helsinki typed in.](assets/screenshots/nodes/add-name-light.png#only-light)
+    - **On a server**, open BombVault's web interface there, go to **Settings, Pairing**, choose **Enter phrase** and enter the twelve words.
+    - **On a computer**, choose **Connect to my server** at the desktop app's first start, or **Enter phrase** under **Settings, Pairing** later, see [Joining a server](desktop.md#join).
 
-3. **Backups.** Pick where the backups go and fill in what that place asks for. **Backs up daily at** is when both sections start. Home suggests half an hour after its own container backups, so the two do not reach for the same disks at once. You can give each section its own plan on the card later. Choose **Next**.
+    The window waits with **Waiting for the server to join…** and then says **vps-helsinki has joined this server.** Choose **Next**.
 
-    ![The second step: the receiving server picked, Address for nodes filled in with an https address, and Backs up daily at 03:00.](assets/screenshots/nodes/add-placement-dark.png#only-dark)
-    ![The second step: the receiving server picked, Address for nodes filled in with an https address, and Backs up daily at 03:00.](assets/screenshots/nodes/add-placement-light.png#only-light)
+4. **Plan.** **Let this server plan it** is on. Pick where the backups go and fill in what that place asks for. **Backs up daily at** is when both sections start. Home suggests half an hour after its own container backups, so the two do not reach for the same disks at once. You can give each section its own plan on the card later.
 
-4. **Start.** The window shows the node's compose file with `MODE`, `APP_KEY`, `NODE_HOME` and `NODE_NAME` filled in. Copy it and keep the `APP_KEY` somewhere safe. On the node's server:
+    ![The plan step: the receiving server picked, Address for nodes filled in with an https address, and Backs up daily at 03:00.](assets/screenshots/nodes/add-placement-dark.png#only-dark)
+    ![The plan step: the receiving server picked, Address for nodes filled in with an https address, and Backs up daily at 03:00.](assets/screenshots/nodes/add-placement-light.png#only-light)
 
-    ```sh
-    mkdir -p /opt/bombvault-node && cd /opt/bombvault-node
-    nano docker-compose.yml   # paste the file from the window
-    docker compose up -d
-    ```
+5. Choose **Done**. Home saves the plan, tells the node where its backups go and checks that it reaches them, and says **Backups go to https://backup.tower.example.org.**
 
-    Before you start it, point the Host Data volume at the data you want backed up and set `HOST_SOURCE_ROOT` to the same path, as the example below shows.
+With **Let this server plan it** off, **Done** leaves the node a member of the group that goes on with its own plan. A computer's card has the same switch to turn planning on later.
 
-5. The window waits for the node. Once the node answers, home tells it where its backups go and checks that it reaches them, and the window says **vps-helsinki is online and takes its orders from this instance.**
-
-    ![The last step: the compose file, then the node online and its backups placed on the receiving server.](assets/screenshots/nodes/add-start-dark.png#only-dark)
-    ![The last step: the compose file, then the node online and its backups placed on the receiving server.](assets/screenshots/nodes/add-start-light.png#only-light)
-
-You can close the window before the node answers. Its card then says **Waiting for the node**, and home tells it where its backups go once it shows up.
+A computer works the same way with two differences: it backs up folders only, so **Backs up daily at** starts its folders, and it cannot keep its backups itself. If the receiving server's address works only inside your home network, the step says so. A laptop away from home then holds its backups back until it is home again or connected over a VPN.
 
 ### Example: a VPS that backs up to the receiving server {#example-vps}
 
 Home is an Unraid box called `tower` that runs the [receiving server](offsite-recovery.md#receiving-server). A reverse proxy publishes it as `https://backup.tower.example.org`. The VPS `vps-helsinki` runs Nextcloud and Caddy with their data under `/srv/appdata`.
 
-1. On `tower`, **Instances**, **Add node**, name `vps-helsinki`, **Next**.
-2. Pick **This instance's receiving server** and type `https://backup.tower.example.org` under **Address for nodes**. Home's containers back up at 02:30, so the window offers 03:00. Keep it and choose **Next**.
-3. On the VPS, save the file from the window with the volumes and `HOST_SOURCE_ROOT` changed for `/srv/appdata`:
+1. On the VPS, start BombVault with the generic compose file, its Host Data volume and `HOST_SOURCE_ROOT` set to `/srv/appdata` and an `APP_KEY` of its own, see [The one required setting](getting-started.md#the-one-required-setting). The port is bound to `127.0.0.1`, so the web interface stays off the internet:
 
     ```yaml
     services:
-      bombvault-node:
+      bombvault:
         image: junkerderprovinz/bombvault:latest
         restart: unless-stopped
-        hostname: bombvault-node
-        container_name: bombvault-node
+        hostname: vps-helsinki
+        container_name: bombvault
         volumes:
           - ./config:/config
           - /var/run/docker.sock:/var/run/docker.sock
           - /srv/appdata:/host/user
         environment:
-          MODE: node
-          APP_KEY: "<filled in by home>"
-          NODE_HOME: "<filled in by home>"
-          NODE_NAME: "vps-helsinki"
+          APP_KEY: "<64 hex characters>"
           PLATFORM: generic
           HOST_SOURCE_ROOT: /srv/appdata
+        ports:
+          - "127.0.0.1:3443:3443"
     ```
 
-4. `docker compose up -d`. A few seconds later the window on `tower` says the node is online and **Backups go to https://backup.tower.example.org.**
-5. At 03:00 home starts the node's backups. The next morning the **Nodes** card on the overview shows the last backup of `vps-helsinki`, and **Backups** lists its containers in a section of their own.
+2. `docker compose up -d`, then open a tunnel with `ssh -L 3443:localhost:3443 vps-helsinki` and open `https://localhost:3443` on your computer.
+3. On `tower`, **Instances**, **Add**, **Server with BombVault**, **Next**, **Show phrase**. On the VPS, **Settings, Pairing**, **Enter phrase**, and enter the twelve words.
+4. A few seconds later the window on `tower` says **vps-helsinki has joined this server.** Choose **Next**.
+5. Pick **This instance's receiving server** and type `https://backup.tower.example.org` under **Address for nodes**. Home's containers back up at 02:30, so the window offers 03:00. Keep it and choose **Done**.
+6. At 03:00 home starts the node's backups. The next morning the **Nodes** card on the overview shows the last backup of `vps-helsinki`, and **Backups** lists its containers in a section of their own.
 
 How a container's data is found on a plain Docker host is described under [Backup source detection](configuration.md#backup-source-detection).
 
@@ -94,7 +87,7 @@ The node writes to home's receiving server in append-only mode: it can add backu
 
 If home runs no receiving server yet, the step says so and offers **Set up receiving server**. Home needs no group for it. Pick a folder on a share and a port, choose **Set up and continue**, then **Done** once the window shows the server, and the step goes on with it. The details are under [Receiving server](offsite-recovery.md#receiving-server).
 
-The node reaches the server at **Address for nodes**, which you set in the second step or in the **Receiving server** window. A node usually sends from the internet, so the address has to be one of these:
+The node reaches the server at **Address for nodes**, which you set in the plan step or in the **Receiving server** window. A node usually sends from the internet, so the address has to be one of these:
 
 - `https://`, for example behind a reverse proxy, Pangolin or a tunnel. When the server shows a certificate of its own instead of one from a public authority, paste it under **Certificate** in PEM form.
 - `http://` with a private IP address, such as `10.0.0.5` on a WireGuard link or `100.101.102.103` on Tailscale.
@@ -109,10 +102,10 @@ The node signs in with a [saved sign-in](offsite-recovery.md#sign-ins) made for 
 
 ### Keep them on the node {#keep-on-node}
 
-The node keeps its backups itself, behind a rest-server of its own in append-only mode, and home fetches a copy of each section into its own storage. This suits a node that home cannot offer a place to. It is the one placement that needs an open port.
+The node keeps its backups itself, behind a rest-server of its own in append-only mode, and home fetches a copy of each section into its own storage. This suits a server that home cannot offer a place to. It is the one placement that needs an open port, and a computer does not offer it.
 
-![The second step with Keep them on the node picked, the address https://203.0.113.7:8443 and the note about the open port.](assets/screenshots/nodes/add-keep-dark.png#only-dark)
-![The second step with Keep them on the node picked, the address https://203.0.113.7:8443 and the note about the open port.](assets/screenshots/nodes/add-keep-light.png#only-light)
+![The plan step with Keep them on the node picked, the address https://203.0.113.7:8443 and the note about the open port.](assets/screenshots/nodes/add-keep-dark.png#only-dark)
+![The plan step with Keep them on the node picked, the address https://203.0.113.7:8443 and the note about the open port.](assets/screenshots/nodes/add-keep-light.png#only-light)
 
 1. Under **Address of the node**, type where home reaches the node: its public address and a free port, such as `https://203.0.113.7:8443`, with no folder after it. Use `http://` only with a private address, as above.
 2. The node starts the container `bombvault-node-rest-server` on that port, with its repositories in the folder `bombvault-node` under Host Data. With `https://` it makes a certificate for that address, and home pins it.
@@ -122,7 +115,7 @@ Home fetches a section right after the node's backups of it end, and every hour 
 
 ### Off-site copies with home's {#copy-onward}
 
-Switch on **Copy off site with this instance's backups** in the **Backups** step or under **Edit placement**, and home copies the node's containers and folder sets to the storage locations its own Containers and Folders copy to, on the same plan. The node needs no folder and no copy plan of its own for this.
+Switch on **Copy off site with this instance's backups** in the plan step or under **Edit placement**, and home copies the node's containers and folder sets to the storage locations its own Containers and Folders copy to, on the same plan. The node needs no folder and no copy plan of its own for this.
 
 - The copies lie in the same repositories as home's copies, under the node's host. Home's rules at the location leave them alone, and home keeps them by the node's rule, the same one it [tidies up the node's backups](#schedule) by.
 - Home reads the node's repositories with its own key and writes with its own sign-in for the location. The node gets no new credentials, and the receiving server stays append-only. For a node that keeps its backups itself, home copies what it fetched.
@@ -137,13 +130,14 @@ Switch on **Copy off site with this instance's backups** in the **Backups** step
 
 ## When nodes back up {#schedule}
 
-Home owns every node's schedule. The card shows a plan per section, such as **Containers** *Daily at 2:00* and **Folders** *Weekly (Sun) at 4:00*. A click opens the same editor as under [Schedules](schedules.md#plans), and a change is saved at once.
+Home owns the schedule of every node it plans. The card shows a plan per section, such as **Containers** *Daily at 2:00* and **Folders** *Weekly (Sun) at 4:00*, and a computer's card shows **Folders** alone. A click opens the same editor as under [Schedules](schedules.md#plans), and a change is saved at once.
 
 ![The plan of a node's containers open from its card, with Off, Daily, Weekly, Every N days and Cron.](assets/screenshots/nodes/schedule-dark.png#only-dark)
 ![The plan of a node's containers open from its card, with Off, Daily, Weekly, Every N days and Cron.](assets/screenshots/nodes/schedule-light.png#only-light)
 
-- **A node that was away** starts the backups it missed as soon as it is back. Home looks every five minutes.
+- **A node that was away** starts the backups it missed as soon as it is back. Home looks every five minutes. A computer that was off or asleep does the same.
 - **A node that is busy** gets asked again five minutes later.
+- **A computer holds a due backup back** while it runs on battery, sits on a metered network, was paused by someone at it, or cannot reach the place its backups go. Its card then shows **Backup waits** with the reason, such as **On battery**, beside **Last backup**.
 - **While home tidies up** a node's old backups, the node starts nothing until home is done. On the receiving server and on the node itself this window opens every Sunday at 03:00 and lasts up to six hours. At a storage location it follows home's off-site copy plan for that location. Home keeps the backups by its own rule for the section under **How long to keep**, or by the location's rule where it has one.
 - **In the node's run list**, the backups and restores home started show as started by home.
 
@@ -164,7 +158,7 @@ Home's receiver watch also looks after each repository of a node, with a dead ma
 
 ## A node's entries {#entries}
 
-Under **Backups**, the Containers and Folders lists have a section for each node below your own entries. The node's own container is left out. **Back up now** in an entry's menu starts its backup on the node, and **Open** opens its page.
+Under **Backups**, the Containers and Folders lists have a section for each node below your own entries, and a computer has one in the Folders list only. The node's own container is left out. **Back up now** in an entry's menu starts its backup on the node, and **Open** opens its page.
 
 In a node's section of the Folders list, **Add folder set** adds a folder set on the node, and **Edit** in a set's menu changes one. Both open the same window as for your own sets. Its folder picker browses the node's folders but cannot make new ones there.
 
@@ -178,14 +172,16 @@ The page of a node's entry says **On** and the node's name, and lists its backup
 
 Through home you reach a fixed list of the node's own routes: its containers, folder sets, runs and anomalies, and backing up and restoring them. The node's settings, keys and storage stay out of reach, and nothing on that list deletes. See [Nodes in the API](api.md#nodes).
 
-## Replacing and releasing {#replace-release}
+## Connecting again and releasing {#replace-release}
 
-**Replace** shows the node's compose file again, after a sign-in with the password. Use it to move the node to another server or to rebuild it: start the file there and shut the old server down. The same `APP_KEY` and `NODE_HOME` make it the same node again, with its backups and its history. Home keeps each node's folder sets, its containers with what it takes to recreate them, and its runs. When the node starts with an empty `config` folder, home takes it on again, tells it where its backups go and hands all of that back before the next backup, so the node can restore a container that is gone. On a new server, a node that keeps its backups itself starts with empty repositories. Its earlier backups stay in the copies home fetched. Two servers with the same `APP_KEY` count as one node, so never run both.
+**Connect again** on a node's card shows the twelve words again, after a sign-in with the password. Use it when the node was set up anew, on the same server or on another one: install BombVault there, enter the words under **Settings, Pairing**, and shut the old server down if it still runs. The node gets its key back over the group's link and finds its backups. Home keeps each node's folder sets, its containers with what it takes to recreate them, and its runs, and hands all of that back before the next backup, so the node can restore a container that is gone. On a new server, a node that keeps its backups itself starts with empty repositories. Its earlier backups stay in the copies home fetched.
 
-**Release** lets a node go. It stops taking orders from home and backs nothing up any more. Its backups stay where they are, and so does every copy home fetched. Its login on the receiving server goes, and home stops watching its repositories. A node that is away when you release it keeps its card as **Being released** until it hears it. A released node takes no home again with the same `APP_KEY`. To use the server again, add it as a new node and start it with the new compose file and an empty `config` folder.
+A node added with a compose file comes back with that same file: the same `APP_KEY` and `NODE_HOME` make it the same node again. Two servers with the same `APP_KEY` count as one node, so never run both.
+
+**Release** lets a node go. It stops taking orders from home and backs nothing up for home any more. Its backups stay where they are, and so does every copy home fetched. Its login on the receiving server goes, and home stops watching its repositories. A node that is away when you release it keeps its card as **Being released** until it hears it. To have home plan it again, add it with **Add** as a new node.
 
 ## Security {#security}
 
-If home is taken over, the attacker controls its nodes too, and a node holds Docker on its server, which is root there. Protect home with a password and keep it off the internet. If a node is taken over, the attacker gets no pairing group, no fortress, no other node and no other repository, and cannot delete history on the receiving server. The details are under [Nodes in the security model](configuration.md#nodes).
+If home is taken over, the attacker controls its nodes too, and a server node holds Docker on its server, which is root there. Protect home with a password and keep it off the internet. If a node is taken over, the attacker gets no other node and no other node's repository, and cannot delete history on the receiving server. The details are under [Nodes in the security model](configuration.md#nodes).
 
-The [recovery kit](offsite-recovery.md#recovery-kit) has a chapter **Nodes** with each node's `APP_KEY`, its restic password and its repositories, so you can bring a node back or restore its backups with plain restic.
+The [recovery kit](offsite-recovery.md#recovery-kit) has a chapter **Nodes** with each node's key, its restic password and its repositories, so you can bring a node back or restore its backups with plain restic.

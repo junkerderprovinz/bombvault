@@ -72,11 +72,11 @@ If the computer was lost or set up again, install BombVault, open **Restore** an
 
 A computer can join a BombVault server, so the server lists it under **Instances** and sees whether its backups are current. Your backups stay where they are.
 
-1. On the server, open **Instances**, choose **Add node** and then **Computer**. The server shows its twelve words. They are also under **Settings, Pairing**.
-2. In the desktop app, choose **Connect to my server** on the first start, or open **Settings, Pairing** later, and enter the twelve words.
-3. The computer shows up on the server's **Instances** page.
+1. On the server, open **Instances**, choose **Add**, pick **Computer** and choose **Next**. **Show phrase** shows the server's twelve words after you sign in again. They are also under **Settings, Pairing**.
+2. In the desktop app, choose **Connect to my server** on the first start, or **Enter phrase** under **Settings, Pairing** later, and enter the twelve words.
+3. The server's window says the computer has joined. **Next** leads to the plan, where the server can take over the computer's folders, schedule and storage location, see [Adding a node](nodes.md#add).
 
-The computer keeps its own folders and schedule. To have the server plan its backups, turn on **Let this server plan it** on the computer's card on the server. **Disconnect** under **Settings, Pairing** in the desktop app takes the computer out again, and it goes on with its own plan.
+Without that, the computer keeps its own folders and schedule. To have the server plan its backups later, turn on **Let this server plan it** on the computer's card on the server. **Disconnect** under **Settings, Pairing** or on the server's card under **Instances** in the desktop app takes the computer out again, and it goes on with its own plan.
 
 ## Where the files are {#files}
 
