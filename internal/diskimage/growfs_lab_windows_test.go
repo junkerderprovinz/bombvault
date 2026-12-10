@@ -31,13 +31,17 @@ func powershell(t *testing.T, script string) string {
 
 func diskpart(t *testing.T, dir string, lines ...string) {
 	t.Helper()
-	script := filepath.Join(dir, "diskpart.txt")
-	if err := os.WriteFile(script, []byte(strings.Join(lines, "\n")+"\n"), 0o600); err != nil {
-		t.Fatal(err)
-	}
-	if out, err := exec.Command("diskpart", "/s", script).CombinedOutput(); err != nil { //nolint:gosec // G204: the lab's own script
+	if out, err := runDiskpart(dir, lines...); err != nil {
 		t.Fatalf("diskpart %q\n%s%v", lines, out, err)
 	}
+}
+
+func runDiskpart(dir string, lines ...string) ([]byte, error) {
+	script := filepath.Join(dir, "diskpart.txt")
+	if err := os.WriteFile(script, []byte(strings.Join(lines, "\n")+"\n"), 0o600); err != nil {
+		return nil, err
+	}
+	return exec.Command("diskpart", "/s", script).CombinedOutput() //nolint:gosec // G204: the lab's own script
 }
 
 // rawDisk is an attached VHD as a restore target, written sector by sector
@@ -90,9 +94,23 @@ func TestALabRestoreGrowsTheNTFSVolumeIntoTheBiggerPartition(t *testing.T) {
 	repo := newRepoRun(t, diskimage.ImageFile{Path: src, Identity: diskimage.Identity{Serial: "LAB1", Model: "Lab Disk", Sector: 512}})
 	id, _ := repo.Latest()
 
-	vhd := filepath.Join(dir, "lab.vhd")
+	// The VHD lives outside the test's temporary folder: the runner is thrown
+	// away afterwards, so a disk Windows keeps busy only costs a log line
+	// rather than failing the folder's cleanup.
+	vhdDir, err := os.MkdirTemp("", "fslab-")
+	if err != nil {
+		t.Fatal(err)
+	}
+	vhd := filepath.Join(vhdDir, "lab.vhd")
 	diskpart(t, dir, "create vdisk file="+vhd+" maximum=256 type=fixed", "select vdisk file="+vhd, "attach vdisk")
-	t.Cleanup(func() { diskpart(t, dir, "select vdisk file="+vhd, "detach vdisk") })
+	t.Cleanup(func() {
+		if out, err := runDiskpart(dir, "select vdisk file="+vhd, "detach vdisk"); err != nil {
+			t.Logf("detach %s: %s%v", vhd, out, err)
+		}
+		if err := os.RemoveAll(vhdDir); err != nil {
+			t.Log(err)
+		}
+	})
 	number, err := strconv.Atoi(powershell(t, fmt.Sprintf("(Get-DiskImage -ImagePath '%s' | Get-Disk).Number", vhd)))
 	if err != nil {
 		t.Fatal(err)
