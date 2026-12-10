@@ -33,6 +33,10 @@ func main() {
 	if len(os.Args) == 2 && os.Args[1] == "--update" {
 		return
 	}
+	// The disk reader service runs the program as SYSTEM as well.
+	if len(os.Args) > 1 && os.Args[1] == "serve-imager" {
+		os.Exit(desktop.CLI(os.Args[1:], os.Stdout, os.Stderr, desktop.Tools{}, false))
+	}
 	paths, err := config.DefaultNativePaths()
 	if err != nil {
 		log.Fatal(err)

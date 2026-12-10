@@ -40,7 +40,7 @@ const usage = `usage: bombvault-desktop <command>
   run [--port N] [--restic PATH] [--rclone PATH]
                   serve this computer's backups and their interface
   status          say whether the instance runs and where
-` + unitUsage
+` + unitUsage + imagerUsage
 
 // TrayFlag starts the desktop app with its window closed and only the tray
 // icon showing, as it starts when the user signs in.
@@ -61,6 +61,8 @@ func CLI(args []string, stdout, stderr io.Writer, packed Tools, app bool) int {
 		return 1
 	}
 	switch args[0] {
+	case "serve-imager":
+		return serveImager(args[1:], stderr)
 	case "run":
 		return run(paths, args[1:], stderr, packed)
 	case "status":
@@ -69,6 +71,10 @@ func CLI(args []string, stdout, stderr io.Writer, packed Tools, app bool) int {
 		return installUnit(args[1:], stdout, app)
 	case "uninstall-unit":
 		return uninstallUnit(stdout)
+	case "install-imager":
+		return installImager(packed, stdout)
+	case "uninstall-imager":
+		return uninstallImager(stdout)
 	default:
 		_, _ = fmt.Fprint(stderr, usage)
 		return 2
