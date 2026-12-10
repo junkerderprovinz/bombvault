@@ -4627,6 +4627,7 @@ const cs: Partial<Translations> = {
   "overview.head.needs": "one={n} věc vyžaduje pozornost|few={n} věci vyžadují pozornost|other={n} věcí vyžaduje pozornost",
   "overview.head.partly": "Ještě není chráněno všechno",
   "overview.head.notes": "Zálohováno, s poznámkami",
+  "overview.head.openNotes": "Otevřené poznámky v Anomáliích: {n}",
   "overview.head.allGood": "Vše zálohováno",
   "overview.head.backingUp": "Právě se zálohuje",
   "overview.head.copying": "Probíhá kopie mimo lokalitu",

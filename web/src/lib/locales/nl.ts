@@ -4629,6 +4629,7 @@ const nl: Partial<Translations> = {
   "overview.head.needs": "one={n} ding heeft aandacht nodig|other={n} dingen hebben aandacht nodig",
   "overview.head.partly": "Nog niet alles is beschermd",
   "overview.head.notes": "Back-up gemaakt, met opmerkingen",
+  "overview.head.openNotes": "Open opmerkingen bij Anomalieën: {n}",
   "overview.head.allGood": "Alles is geback-upt",
   "overview.head.backingUp": "Back-up wordt gemaakt",
   "overview.head.copying": "Off-site-kopie loopt",

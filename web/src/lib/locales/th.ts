@@ -4630,6 +4630,7 @@ const th: Partial<Translations> = {
   "overview.head.needs": "ต้องดูแล {n} เรื่อง",
   "overview.head.partly": "ยังป้องกันไม่ครบทุกอย่าง",
   "overview.head.notes": "สำรองข้อมูลแล้ว มีหมายเหตุ",
+  "overview.head.openNotes": "หมายเหตุที่เปิดอยู่ในความผิดปกติ: {n}",
   "overview.head.allGood": "สำรองข้อมูลครบทุกอย่างแล้ว",
   "overview.head.backingUp": "กำลังสำรองข้อมูล",
   "overview.head.copying": "กำลังคัดลอกไปนอกสถานที่",

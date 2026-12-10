@@ -4640,6 +4640,7 @@ const id: Partial<Translations> = {
   "overview.head.needs": "{n} hal perlu perhatian",
   "overview.head.partly": "Belum semuanya terlindungi",
   "overview.head.notes": "Dicadangkan, dengan catatan",
+  "overview.head.openNotes": "Catatan terbuka di Anomali: {n}",
   "overview.head.allGood": "Semuanya sudah dicadangkan",
   "overview.head.backingUp": "Sedang mencadangkan",
   "overview.head.copying": "Salinan off-site sedang berjalan",

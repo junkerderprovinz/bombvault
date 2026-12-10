@@ -4620,6 +4620,7 @@ const ko: Partial<Translations> = {
   "overview.head.needs": "{n}건에 조치가 필요합니다",
   "overview.head.partly": "아직 모든 항목이 보호되는 것은 아닙니다",
   "overview.head.notes": "백업됨, 참고 사항 있음",
+  "overview.head.openNotes": "이상 징후의 열린 참고: {n}건",
   "overview.head.allGood": "모든 항목이 백업됨",
   "overview.head.backingUp": "지금 백업 중",
   "overview.head.copying": "오프사이트 복사 진행 중",

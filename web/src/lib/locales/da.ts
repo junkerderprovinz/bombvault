@@ -4629,6 +4629,7 @@ const da: Partial<Translations> = {
   "overview.head.needs": "one={n} ting kræver opmærksomhed|other={n} ting kræver opmærksomhed",
   "overview.head.partly": "Ikke alt er beskyttet endnu",
   "overview.head.notes": "Sikkerhedskopieret, med bemærkninger",
+  "overview.head.openNotes": "Åbne bemærkninger under Afvigelser: {n}",
   "overview.head.allGood": "Alt er sikkerhedskopieret",
   "overview.head.backingUp": "Tager backup nu",
   "overview.head.copying": "Off-site-kopi kører",

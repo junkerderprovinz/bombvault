@@ -4630,6 +4630,7 @@ const hu: Partial<Translations> = {
   "overview.head.needs": "one={n} dolog figyelmet igényel|other={n} dolog figyelmet igényel",
   "overview.head.partly": "Még nincs minden védve",
   "overview.head.notes": "Mentve, megjegyzésekkel",
+  "overview.head.openNotes": "Nyitott megjegyzések az Anomáliák között: {n}",
   "overview.head.allGood": "Minden mentve van",
   "overview.head.backingUp": "Mentés folyamatban",
   "overview.head.copying": "Telephelyen kívüli másolás folyamatban",

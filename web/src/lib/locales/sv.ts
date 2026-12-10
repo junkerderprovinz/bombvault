@@ -4629,6 +4629,7 @@ const sv: Partial<Translations> = {
   "overview.head.needs": "one={n} sak behöver uppmärksamhet|other={n} saker behöver uppmärksamhet",
   "overview.head.partly": "Allt är inte skyddat ännu",
   "overview.head.notes": "Säkerhetskopierat, med anmärkningar",
+  "overview.head.openNotes": "Öppna noteringar under Avvikelser: {n}",
   "overview.head.allGood": "Allt är säkerhetskopierat",
   "overview.head.backingUp": "Säkerhetskopierar nu",
   "overview.head.copying": "Extern kopiering pågår",

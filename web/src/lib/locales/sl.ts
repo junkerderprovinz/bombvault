@@ -4624,6 +4624,7 @@ const sl: Partial<Translations> = {
   "overview.head.needs": "one={n} stvar zahteva pozornost|two={n} stvari zahtevata pozornost|few={n} stvari zahtevajo pozornost|other={n} stvari zahteva pozornost",
   "overview.head.partly": "Vse še ni zaščiteno",
   "overview.head.notes": "Varnostno kopirano, z opombami",
+  "overview.head.openNotes": "Odprte opombe v Anomalijah: {n}",
   "overview.head.allGood": "Vse je varnostno kopirano",
   "overview.head.backingUp": "Varnostno kopiranje poteka",
   "overview.head.copying": "Kopiranje na zunanjo lokacijo poteka",

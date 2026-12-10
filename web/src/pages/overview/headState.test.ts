@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { ProgressState } from "../../lib/progress";
 import { tallyEntries } from "../../lib/protectionTally";
-import { headlineOf, liveRunOf, passCounted, passOf, passRuns, passShare, stationOf } from "./headState";
+import { firstGapOf, headlineOf, liveRunOf, passCounted, passOf, passRuns, passShare, stationOf } from "./headState";
 import { domain, item, run } from "./overview.testsupport";
 import { sectionsOf } from "./protectionChecks";
 
@@ -46,6 +46,24 @@ describe("headlineOf", () => {
     expect(head({ sections: overdueCopy })).toBe("notes");
     const noOffsite = sectionsOf([domain({ offsiteConfigured: false })], backedUp, {}, null);
     expect(head({ sections: noOffsite })).toBe("notes");
+  });
+});
+
+describe("firstGapOf", () => {
+  it("names a failure in a later section before a warning in an earlier one", () => {
+    const sections = sectionsOf(
+      [domain({ replicationState: "overdue" }), domain({ domain: "vms", status: "overdue" })],
+      [item(), item({ kind: "vm", key: "win" })],
+      {},
+      null
+    );
+    const gap = firstGapOf(sections);
+    expect(gap?.section.kind).toBe("vm");
+    expect(gap?.check.say).toBe("overview.check.localOverdue");
+  });
+
+  it("names nothing while every check is green", () => {
+    expect(firstGapOf(sectionsOf([domain()], [item()], {}, null))).toBeNull();
   });
 });
 

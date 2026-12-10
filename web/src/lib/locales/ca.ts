@@ -4640,6 +4640,7 @@ const ca: Partial<Translations> = {
   "overview.head.needs": "one={n} cosa necessita atenció|other={n} coses necessiten atenció",
   "overview.head.partly": "Encara no tot està protegit",
   "overview.head.notes": "Copiat, amb avisos",
+  "overview.head.openNotes": "Notes obertes a Anomalies: {n}",
   "overview.head.allGood": "Tot copiat",
   "overview.head.backingUp": "Copiant ara",
   "overview.head.copying": "Còpia externa en curs",

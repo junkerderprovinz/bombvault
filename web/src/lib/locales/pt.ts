@@ -4629,6 +4629,7 @@ const pt: Partial<Translations> = {
   "overview.head.needs": "one={n} coisa precisa de atenção|other={n} coisas precisam de atenção",
   "overview.head.partly": "Nem tudo está protegido ainda",
   "overview.head.notes": "Copiado, com avisos",
+  "overview.head.openNotes": "Notas abertas em Anomalias: {n}",
   "overview.head.allGood": "Tudo copiado",
   "overview.head.backingUp": "A fazer backup agora",
   "overview.head.copying": "Cópia externa em curso",

@@ -4629,6 +4629,7 @@ const fi: Partial<Translations> = {
   "overview.head.needs": "one={n} asia vaatii huomiota|other={n} asiaa vaatii huomiota",
   "overview.head.partly": "Kaikki ei ole vielä suojattu",
   "overview.head.notes": "Varmuuskopioitu, huomautuksin",
+  "overview.head.openNotes": "Avoimet huomiot kohdassa Poikkeamat: {n}",
   "overview.head.allGood": "Kaikki on varmuuskopioitu",
   "overview.head.backingUp": "Varmuuskopiointi käynnissä",
   "overview.head.copying": "Etäkopiointi käynnissä",

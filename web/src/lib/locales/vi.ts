@@ -4620,6 +4620,7 @@ const vi: Partial<Translations> = {
   "overview.head.needs": "{n} mục cần chú ý",
   "overview.head.partly": "Chưa phải mọi thứ đều được bảo vệ",
   "overview.head.notes": "Đã sao lưu, có ghi chú",
+  "overview.head.openNotes": "Ghi chú đang mở trong Bất thường: {n}",
   "overview.head.allGood": "Mọi thứ đã được sao lưu",
   "overview.head.backingUp": "Đang sao lưu",
   "overview.head.copying": "Đang sao chép ra ngoài site",

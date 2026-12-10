@@ -4629,6 +4629,7 @@ const fr: Partial<Translations> = {
   "overview.head.needs": "one={n} point demande de l'attention|other={n} points demandent de l'attention",
   "overview.head.partly": "Tout n'est pas encore protégé",
   "overview.head.notes": "Sauvegardé, avec remarques",
+  "overview.head.openNotes": "Remarques ouvertes dans Anomalies : {n}",
   "overview.head.allGood": "Tout est sauvegardé",
   "overview.head.backingUp": "Sauvegarde en cours",
   "overview.head.copying": "Copie hors site en cours",

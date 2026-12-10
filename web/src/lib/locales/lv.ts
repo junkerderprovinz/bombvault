@@ -4640,6 +4640,7 @@ const lv: Partial<Translations> = {
   "overview.head.needs": "Uzmanība nepieciešama: {n}",
   "overview.head.partly": "Vēl nav aizsargāts viss",
   "overview.head.notes": "Dublēts, ar piezīmēm",
+  "overview.head.openNotes": "Atvērtas piezīmes sadaļā Anomālijas: {n}",
   "overview.head.allGood": "Viss ir dublēts",
   "overview.head.backingUp": "Notiek dublēšana",
   "overview.head.copying": "Notiek kopēšana uz attālo vietu",

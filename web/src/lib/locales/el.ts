@@ -4629,6 +4629,7 @@ const el: Partial<Translations> = {
   "overview.head.needs": "one={n} πράγμα χρειάζεται προσοχή|other={n} πράγματα χρειάζονται προσοχή",
   "overview.head.partly": "Δεν έχουν προστατευτεί ακόμη όλα",
   "overview.head.notes": "Αντιγράφηκε, με σημειώσεις",
+  "overview.head.openNotes": "Ανοιχτές σημειώσεις στις Ανωμαλίες: {n}",
   "overview.head.allGood": "Όλα έχουν αντιγραφεί",
   "overview.head.backingUp": "Δημιουργία αντιγράφου τώρα",
   "overview.head.copying": "Σε εξέλιξη αντιγραφή εκτός τόπου",

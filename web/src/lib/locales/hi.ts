@@ -4640,6 +4640,7 @@ const hi: Partial<Translations> = {
   "overview.head.needs": "one={n} चीज़ पर ध्यान देना ज़रूरी है|other={n} चीज़ों पर ध्यान देना ज़रूरी है",
   "overview.head.partly": "अभी सब कुछ सुरक्षित नहीं है",
   "overview.head.notes": "बैकअप हो गया, कुछ टिप्पणियों के साथ",
+  "overview.head.openNotes": "विसंगतियों में खुली टिप्पणियाँ: {n}",
   "overview.head.allGood": "सब कुछ बैकअप हो चुका है",
   "overview.head.backingUp": "अभी बैकअप चल रहा है",
   "overview.head.copying": "ऑफ़-साइट कॉपी चल रही है",

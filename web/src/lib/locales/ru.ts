@@ -4627,6 +4627,7 @@ const ru: Partial<Translations> = {
   "overview.head.needs": "one={n} вещь требует внимания|few={n} вещи требуют внимания|many={n} вещей требуют внимания|other={n} вещи требуют внимания",
   "overview.head.partly": "Защищено ещё не всё",
   "overview.head.notes": "Копии сделаны, есть замечания",
+  "overview.head.openNotes": "Открытые заметки в разделе «Аномалии»: {n}",
   "overview.head.allGood": "Всё скопировано",
   "overview.head.backingUp": "Идёт резервное копирование",
   "overview.head.copying": "Идёт копирование во внешнее место назначения",
