@@ -158,6 +158,7 @@ function FailedRunRow({
       }
       actions={
         <>
+          <MoreMenu className={WRAPPING} label={name} actions={repeatable ? [resolved, viewErrors] : [resolved]} />
           {repeatable ? (
             <Button
               className={WRAPPING}
@@ -177,7 +178,6 @@ function FailedRunRow({
               onClick={onErrors}
             />
           )}
-          <MoreMenu className={WRAPPING} label={name} actions={repeatable ? [resolved, viewErrors] : [resolved]} />
         </>
       }
     >
@@ -238,6 +238,20 @@ function UnprotectedRow({ item, t, onChanged }: { item: BackupItem; t: T; onChan
       }
       actions={
         <>
+          <MoreMenu
+            className={WRAPPING}
+            label={entryName(item, t)}
+            actions={[
+              {
+                id: "decline",
+                label: t("backups.decline"),
+                glyph: <IconClearSelection />,
+                onSelect: () => {
+                  if (!saving && !declining) void decline(item, entryName(item, t));
+                },
+              },
+            ]}
+          />
           {include ? (
             <Button
               className={WRAPPING}
@@ -257,20 +271,6 @@ function UnprotectedRow({ item, t, onChanged }: { item: BackupItem; t: T; onChan
               onClick={() => navigate(entryTarget(item))}
             />
           )}
-          <MoreMenu
-            className={WRAPPING}
-            label={entryName(item, t)}
-            actions={[
-              {
-                id: "decline",
-                label: t("backups.decline"),
-                glyph: <IconClearSelection />,
-                onSelect: () => {
-                  if (!saving && !declining) void decline(item, entryName(item, t));
-                },
-              },
-            ]}
-          />
         </>
       }
     >
@@ -357,14 +357,6 @@ function FailedCopyRow({ need, t, lang }: { need: Need & { is: "failedCopy" }; t
       }
       actions={
         <>
-          <Button
-            className={WRAPPING}
-            label={t("zfs.replica.view")}
-            labelKey="zfs.replica.view"
-            glyph={<IconEye />}
-            onClick={() => navigate(route)}
-            busy={busy !== null}
-          />
           <MoreMenu
             className={WRAPPING}
             label={t("overview.needs.copyFailed")}
@@ -375,6 +367,14 @@ function FailedCopyRow({ need, t, lang }: { need: Need & { is: "failedCopy" }; t
                 ? []
                 : [{ id: "resolve", label: t("errorPanel.resolve"), glyph: <IconConfirm />, onSelect: () => void resolve() }]),
             ]}
+          />
+          <Button
+            className={WRAPPING}
+            label={t("zfs.replica.view")}
+            labelKey="zfs.replica.view"
+            glyph={<IconEye />}
+            onClick={() => navigate(route)}
+            busy={busy !== null}
           />
         </>
       }

@@ -13,6 +13,7 @@ import (
 	"testing"
 
 	"github.com/junkerderprovinz/bombvault/internal/diskimage"
+	"github.com/junkerderprovinz/bombvault/internal/diskimage/diskimagetest"
 )
 
 // These tests make file systems on loop devices and need root on a machine
@@ -34,15 +35,37 @@ func sh(t *testing.T, script string) string {
 	return strings.TrimSpace(string(out))
 }
 
-func attach(t *testing.T, file string) string {
+// attach puts a byte range of file on a loop device of its own. A loop
+// device with partition scanning gets its partition nodes from udev a moment
+// later, which a test cannot wait for reliably.
+func attach(t *testing.T, file string, start, size int64) string {
 	t.Helper()
-	dev := sh(t, "losetup -fP --show "+file+" && udevadm settle")
+	dev := sh(t, fmt.Sprintf("losetup -f --show -o %d --sizelimit %d %s", start, size, file))
 	t.Cleanup(func() { _ = exec.Command("losetup", "-d", dev).Run() }) //nolint:gosec // G204: a loop device the lab attached
 	return dev
 }
 
+// firstPartition answers where partition 1 of a disk image lies, in bytes.
+func firstPartition(t *testing.T, file string) (start, size int64) {
+	t.Helper()
+	f, err := os.Open(file) //nolint:gosec // G304: an image the test made
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close() //nolint:errcheck // read only
+	fi, err := f.Stat()
+	if err != nil {
+		t.Fatal(err)
+	}
+	l, err := diskimage.ReadLayout(f, diskimage.Identity{Size: fi.Size(), Sector: 512})
+	if err != nil || len(l.Partitions) == 0 {
+		t.Fatalf("the partition table of %s: %v", file, err)
+	}
+	return l.Partitions[0].Start, l.Partitions[0].Size
+}
+
 // loopTarget is an image file as a restore target that grows a file system
-// on the loop device of the finished image.
+// on a loop device over the restored partition.
 type loopTarget struct {
 	diskimage.Target
 	file string
@@ -50,9 +73,9 @@ type loopTarget struct {
 }
 
 func (l loopTarget) GrowFileSystem(ctx context.Context, p diskimage.Partition) error {
-	dev := attach(l.t, l.file)
+	dev := attach(l.t, l.file, p.Start, p.Size)
 	defer exec.Command("losetup", "-d", dev).Run() //nolint:errcheck,gosec // the cleanup detaches it as well
-	return diskimage.GrowDeviceFileSystem(ctx, fmt.Sprintf("%sp%d", dev, p.Index), p.FS)
+	return diskimage.GrowDeviceFileSystem(ctx, dev, p.FS)
 }
 
 func TestALabRestoreGrowsTheFileSystemIntoTheBiggerPartition(t *testing.T) {
@@ -66,9 +89,17 @@ func TestALabRestoreGrowsTheFileSystemIntoTheBiggerPartition(t *testing.T) {
 		t.Run(c.fs, func(t *testing.T) {
 			dir := t.TempDir()
 			src, dst, mnt := filepath.Join(dir, "src.img"), filepath.Join(dir, "dst.img"), filepath.Join(dir, "mnt")
-			sh(t, fmt.Sprintf("truncate -s 384M %s && sgdisk -q -n1:2048:0 -t1:8300 %s && mkdir %s", src, src, mnt))
-			dev := attach(t, src)
-			sh(t, fmt.Sprintf("%s %sp1 && mount -t %s %sp1 %s && echo kept > %s/file && umount %s", c.mkfs, dev, c.mount, dev, mnt, mnt, mnt))
+			img := make([]byte, 384<<20)
+			diskimagetest.WriteGPT(img, []diskimagetest.Part{{First: 2048, Last: int64(len(img))/512 - 34, Type: diskimagetest.TypeBasicData, Name: "data"}})
+			if err := os.WriteFile(src, img, 0o600); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.Mkdir(mnt, 0o750); err != nil {
+				t.Fatal(err)
+			}
+			start, size := firstPartition(t, src)
+			dev := attach(t, src, start, size)
+			sh(t, fmt.Sprintf("%s %s && mount -t %s %s %s && echo kept > %s/file && umount %s", c.mkfs, dev, c.mount, dev, mnt, mnt, mnt))
 			sh(t, "losetup -d "+dev)
 
 			repo := newRepoRun(t, diskimage.ImageFile{Path: src, Identity: diskimage.Identity{Serial: "LAB1", Model: "Lab Disk", Sector: 512}})
@@ -93,12 +124,13 @@ func TestALabRestoreGrowsTheFileSystemIntoTheBiggerPartition(t *testing.T) {
 				t.Fatalf("grown = %+v", res.Grown)
 			}
 
-			dev = attach(t, dst)
-			out := sh(t, fmt.Sprintf("mount -t %s %sp1 %s && cat %s/file && df -B1 --output=size %s | tail -1 && umount %s", c.mount, dev, mnt, mnt, mnt, mnt))
+			start, size = firstPartition(t, dst)
+			dev = attach(t, dst, start, size)
+			out := sh(t, fmt.Sprintf("mount -t %s %s %s && cat %s/file && df -B1 --output=size %s | tail -1 && umount %s", c.mount, dev, mnt, mnt, mnt, mnt))
 			lines := strings.Split(out, "\n")
-			size, _ := strconv.ParseInt(strings.TrimSpace(lines[len(lines)-1]), 10, 64)
-			if lines[0] != "kept" || size < 680<<20 {
-				t.Fatalf("the restored file system holds %q and %d bytes, want the file and nearly 768 MiB", lines[0], size)
+			fsSize, _ := strconv.ParseInt(strings.TrimSpace(lines[len(lines)-1]), 10, 64)
+			if lines[0] != "kept" || fsSize < 680<<20 {
+				t.Fatalf("the restored file system holds %q and %d bytes, want the file and nearly 768 MiB", lines[0], fsSize)
 			}
 		})
 	}

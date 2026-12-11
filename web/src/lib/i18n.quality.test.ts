@@ -51,6 +51,9 @@ const SAME_AS_EN_IS_FINE = new Set<string>([
   // Unraid's own name for its app store, which every locale leaves as Unraid
   // itself writes it.
   "launcher.appsUnraidSub",
+  // The rescue system's product name, which the stick itself shows in English.
+  "disks.stick.title",
+  "rescue.media.iso",
 
   // "Containers" is the word el and he use in their own nav entry. Consistency
   // within the language decides, not whether the string looks English.
@@ -59,14 +62,6 @@ const SAME_AS_EN_IS_FINE = new Set<string>([
   // "direct" reads the same in fr, nl and ro as in English.
   "placement.homeDirect",
 ]);
-
-/**
- * The strings of the disk image and rescue screens, which every locale shows
- * in English until their wording is settled together with the screens. They
- * are then translated in one pass and the prefixes leave this list.
- */
-const AWAITING_PREFIXES = ["disks.", "rescue."];
-const awaitingTranslation = (key: string) => AWAITING_PREFIXES.some((p) => key.startsWith(p));
 
 /** A value nobody would translate: a unit, a number, a protocol, a symbol. */
 function isUntranslatable(value: string): boolean {
@@ -89,7 +84,7 @@ describe("translations are actually translated", () => {
     expect(table, `no table for ${code}`).toBeTruthy();
     const leaks: string[] = [];
     for (const [key, value] of Object.entries(en)) {
-      if (SAME_AS_EN_IS_FINE.has(key) || awaitingTranslation(key)) continue;
+      if (SAME_AS_EN_IS_FINE.has(key)) continue;
       if (typeof value !== "string" || typeof table[key] !== "string") continue;
       if (table[key] !== value) continue;
       if (isUntranslatable(value)) continue;

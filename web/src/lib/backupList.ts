@@ -183,9 +183,8 @@ export type RowStatus =
   /** The replica is the only copy so far. */
   | { is: "replicated"; at: number }
   | { is: "anomalies"; count: number }
-  /** The date of the last backup. `quiet` is the protected entry; without it
-   *  the date is all that is left of an entry BombVault has stopped backing up. */
-  | { is: "last"; quiet: boolean }
+  /** The date of the last backup, of a protected entry or of one BombVault has stopped backing up. */
+  | { is: "last" }
   | { is: "notProtected" }
   | { is: "waiting" };
 
@@ -195,14 +194,14 @@ export function rowStatus(item: BackupItem, openAnomalies: number): RowStatus {
   if (!gone && item.lastRunStatus === "failed") return { is: "failed" };
   if (!gone && item.replica?.lastStatus === "failed") return { is: "replicaFailed" };
   if (openAnomalies > 0) return { is: "anomalies", count: openAnomalies };
-  if (gone || item.kindDisabled) return { is: "last", quiet: false };
+  if (gone || item.kindDisabled) return { is: "last" };
   switch (protection(item)) {
     case "none":
       return { is: "notProtected" };
     case "pending":
       return { is: "waiting" };
     default:
-      return replicatedAlone(item) ? { is: "replicated", at: item.replica?.lastAt ?? 0 } : { is: "last", quiet: true };
+      return replicatedAlone(item) ? { is: "replicated", at: item.replica?.lastAt ?? 0 } : { is: "last" };
   }
 }
 

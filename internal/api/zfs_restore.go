@@ -378,7 +378,7 @@ func (s *Service) prepareRestoreZFS(ctx context.Context, id, source string, req 
 func (s *Service) planZFSRestoreToFolder(ctx context.Context, plan *zfsRestorePlan, point ZFSRestorePoint, req ZFSRestoreRequest, sub string) (ZFSRestoreAck, error) {
 	target, err := paths.ResolveForWrite(s.cfg.HostMountRoot, sub)
 	if err != nil {
-		return ZFSRestoreAck{}, errors.New("invalid target folder: must be a relative subpath under the host mount")
+		return ZFSRestoreAck{}, s.folderRefusal(sub, err, "invalid target folder: must be a relative subpath under the host mount")
 	}
 	members, err := zfsRestoreMembers(point, req)
 	if err != nil {

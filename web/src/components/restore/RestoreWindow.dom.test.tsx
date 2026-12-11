@@ -628,6 +628,24 @@ describe("a folder set", () => {
     expect(restoreFileSet).toHaveBeenCalledWith(PHOTOS.key, NEWEST, true, "", "local", { target: "beside" });
   });
 
+  it("names the folder behind a link and where it points in the desktop app", async () => {
+    localStorage.setItem("bv-platform", "desktop");
+    const at = "C:\\Users\\Public\\Photos-restored";
+    restoreFileSet.mockResolvedValue({ ok: false, code: "link-out-of-mount", error: "the server's words", at, suggest: "D:\\Photos-restored" });
+    try {
+      await open(entryOf("files"));
+      await ready(() => named("restoreWindow.besideNamed", "Photos"));
+      await press(named("restoreWindow.besideNamed", "Photos"));
+      const said = en["placementCode.linkOutOfMountDesktop"]
+        .replace("{folder}", `\u2066${at}\u2069`)
+        .replace("{path}", "\u2066D:\\Photos-restored\u2069");
+      expect(await screen.findByText(said)).toBeTruthy();
+      expect(screen.queryByText("the server's words")).toBeNull();
+    } finally {
+      localStorage.removeItem("bv-platform");
+    }
+  });
+
   it("picks no target and checks nothing until the set is read", async () => {
     await open(entryOf("files"), { reading: true });
     const radios = within(dialog()).getAllByRole<HTMLButtonElement>("radio", { name: /./ });

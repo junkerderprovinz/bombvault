@@ -275,6 +275,14 @@ describe("a destination", () => {
     expect(cardTitles()).toEqual(["Own folders", "Connection", "rclone.conf", "Delete protection", "Copy", "How long to keep", "Rules per section"]);
   });
 
+  it("puts More before the connection test in the header, so the action ends the row", async () => {
+    await renderPage("destination:box");
+
+    const test = screen.getByRole("button", { name: "Test connection" });
+    const more = screen.getAllByRole("button", { name: /^More/ }).find((b) => b.closest("[data-new='location-remove']"))!;
+    expect(more.compareDocumentPosition(test) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it("shows its section of the rclone.conf without the secret, and nothing to type into", async () => {
     await renderPage("destination:box");
 

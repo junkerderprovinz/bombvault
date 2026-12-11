@@ -47,7 +47,10 @@ export interface RestoreChoice {
   zfs?: ZFSChoice;
 }
 
-export type StartAnswer = OkEnvelope & { started?: boolean; code?: string; target?: string } & Partial<ZFSRestoreAck>;
+/** StartAnswer is how a restore start answers. A refusal for a folder behind
+ *  a link names the folder in at and, when known, where the link points in
+ *  suggest. */
+export type StartAnswer = OkEnvelope & { started?: boolean; code?: string; target?: string; at?: string; suggest?: string } & Partial<ZFSRestoreAck>;
 
 function options(c: RestoreChoice): RestoreOptions {
   if (c.where === "beside") return { target: "beside" };
