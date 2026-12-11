@@ -1,6 +1,7 @@
 package api
 
 import (
+	"cmp"
 	"context"
 	"net/http"
 )
@@ -13,6 +14,8 @@ func (h *Handler) registerDiskRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("DELETE /api/disks/sets/{id}", h.handleDeleteDiskSet)
 	mux.HandleFunc("POST /api/disks/sets/{id}/backup", h.handleBackupDiskSet)
 	mux.HandleFunc("POST /api/disks/sets/{id}/drill", h.handleDiskDrill)
+	mux.HandleFunc("GET /api/disks/sets/{id}/drill/boot", h.handleDiskBootDrill)
+	mux.HandleFunc("GET /api/disks/sets/{id}/drill/boot/screen", h.handleDiskBootScreen)
 	mux.HandleFunc("GET /api/disks/images", h.handleListDiskImages)
 	mux.HandleFunc("GET /api/disks/images/{id}/files", h.handleListDiskImageFiles)
 	mux.HandleFunc("POST /api/disks/images/{id}/extract", h.handleExtractDiskImageFiles)
@@ -111,6 +114,16 @@ func (h *Handler) handleDiskDrill(w http.ResponseWriter, r *http.Request) {
 		Kind string `json:"kind"`
 	}
 	if !decodeBody(w, r, &body) {
+		return
+	}
+	if body.Kind == diskDrillBoot {
+		if err := h.svc.StartDiskBootDrill(r.Context(), r.PathValue("id")); err != nil {
+			env := diskFail(err)
+			env["reason"] = cmp.Or(diskReason(err), env["error"].(string))
+			writeJSON(w, http.StatusOK, env)
+			return
+		}
+		writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"running": true}))
 		return
 	}
 	d, err := h.svc.RunDiskDrill(r.Context(), r.PathValue("id"), body.Kind)

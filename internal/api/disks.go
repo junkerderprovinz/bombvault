@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"os"
 	"path"
 	"path/filepath"
 	"slices"
@@ -19,6 +20,7 @@ import (
 	"github.com/junkerderprovinz/bombvault/internal/backup"
 	"github.com/junkerderprovinz/bombvault/internal/conditions"
 	"github.com/junkerderprovinz/bombvault/internal/diskimage"
+	"github.com/junkerderprovinz/bombvault/internal/diskimage/bootdrill"
 	"github.com/junkerderprovinz/bombvault/internal/restic"
 	"github.com/junkerderprovinz/bombvault/internal/schedule"
 	"github.com/junkerderprovinz/bombvault/internal/store"
@@ -37,6 +39,19 @@ type diskState struct {
 	// openRepo turns a repository into what the image core writes through.
 	// Tests put a repository of their own here.
 	openRepo func(eng ResticEngine, repo string, mode restic.Mode) diskimage.Repo
+	// boots are the sets whose start test runs, here or on home, and
+	// nodeBoots the start tests home runs for its nodes.
+	boots     map[string]bool
+	nodeBoots map[string]*nodeBoot
+	// bootSlot lets one virtual machine at a time start on this host.
+	bootSlot sync.Mutex
+	// Tests put runners, a watch, home's answers and a node's repository of
+	// their own here.
+	bootHere  func(ctx context.Context) (bootdrill.Runner, string, error)
+	bootWatch bootdrill.Watch
+	bootPoll  time.Duration
+	callHome  func(ctx context.Context, path string, body []byte) (int, []byte, error)
+	nodeRepo  func(ctx context.Context, nodeID string) (diskimage.Repo, error)
 }
 
 type diskSetStats struct {
@@ -208,6 +223,11 @@ type diskDrillView struct {
 	Found   *diskDrillFound `json:"found,omitempty"`
 	Problem string          `json:"problem,omitempty"`
 	Subject string          `json:"subject,omitempty"`
+	// Outcome, Reason and Shot are a start test's: started, loops or
+	// failed, why it failed, and whether its last screen is kept.
+	Outcome string `json:"outcome,omitempty"`
+	Reason  string `json:"reason,omitempty"`
+	Shot    bool   `json:"shot,omitempty"`
 }
 
 func (s *Service) diskSetView(set store.DiskSet) diskSetView {
@@ -225,6 +245,9 @@ func (s *Service) diskSetView(set store.DiskSet) diskSetView {
 	for kind, dst := range map[string]*diskDrillView{"image": &v.Drills.Image, "boot": &v.Drills.Boot} {
 		if d, ok, err := s.store.LatestRestoreDrillKind(store.DisksDomain, set.ID, kind); err == nil && ok {
 			*dst = newDiskDrillView(d)
+			if kind == diskDrillBoot {
+				*dst = s.bootDrillView(d)
+			}
 		}
 	}
 	return v
@@ -341,8 +364,15 @@ func (s *Service) UpdateDiskSet(ctx context.Context, id string, v diskSetView) (
 	return s.diskSetView(set), nil
 }
 
-// DeleteDiskSet removes a disk set. Its images stay where they are.
-func (s *Service) DeleteDiskSet(id string) error { return s.store.DeleteDiskSet(id) }
+// DeleteDiskSet removes a disk set and the last screen of its start test.
+// Its images stay where they are.
+func (s *Service) DeleteDiskSet(id string) error {
+	if err := s.store.DeleteDiskSet(id); err != nil {
+		return err
+	}
+	_ = os.Remove(s.bootScreenPath(id))
+	return nil
+}
 
 // diskHome is the repository a set's images go to: the storage location it
 // names, or the folders' own repository when it names none or that one.

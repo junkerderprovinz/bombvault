@@ -474,5 +474,8 @@ func diskReason(err error) string {
 	case errors.Is(err, errDiskSetBusy):
 		return "busy"
 	}
+	if r := (bootRefusal{}); errors.As(err, &r) {
+		return r.code
+	}
 	return ""
 }

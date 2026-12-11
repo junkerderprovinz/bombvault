@@ -8,6 +8,15 @@ import type { Page, Route } from "@playwright/test";
 import { PHRASE } from "./nodes";
 
 const NOW = Math.floor(Date.now() / 1000);
+
+/** Drill is a check of a set on record, with how a start test went. */
+type Drill = { at: number; ok: boolean; server?: string; outcome?: string; shot?: boolean };
+
+/** SCREEN is the last screen of a start test: a small dark picture. */
+const SCREEN = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAEAAAAAoCAIAAADBrGu+AAAAKElEQVR4nO3PQQ0AAAgEoOufzFi+LeCcgwYkADDUCoHHAQAAAAAArmuh3e8RAi7NfAAAAABJRU5ErkJggg==",
+  "base64",
+);
 const HOUR = 3600;
 const DAY = 86400;
 const MB = 1024 ** 2;
@@ -90,7 +99,7 @@ const SETS = [
     lastOk: true,
     storedBytes: 341 * GB,
     imageCount: 9,
-    drills: { image: { at: NOW - 2 * DAY, ok: true }, boot: { at: NOW - 9 * DAY, ok: true, server: "tower" } },
+    drills: { image: { at: NOW - 2 * DAY, ok: true }, boot: { at: NOW - 9 * DAY, ok: true, server: "tower", outcome: "started", shot: true } as Drill },
   },
   {
     id: LINUX_SET,
@@ -229,13 +238,18 @@ const posted = (route: Route) => (route.request().postDataJSON() ?? {}) as Recor
  * stick. Each poll of a running job moves it on by `pace`, so a spec can
  * watch a restore end in a few polls and a preview in about half a minute.
  */
-export async function stageDisks(page: Page, { pace = 0.04, oldStick = true }: { pace?: number; oldStick?: boolean } = {}): Promise<DiskCalls> {
+export async function stageDisks(
+  page: Page,
+  { pace = 0.04, oldStick = true, bootWhy }: { pace?: number; oldStick?: boolean; bootWhy?: string } = {},
+): Promise<DiskCalls> {
   const calls: DiskCalls = { saved: [], started: [], partitions: [], drills: [], extracted: [], written: [], found: [] };
   const sets = SETS.map((s) => ({ ...s }));
   let job: { id: string; phase: string; done: number; totalBytes: number; bitlocker: boolean; noTpm: boolean; unfilled?: { name: string; why: string }[]; partition?: string } | null = null;
   let media = { downloaded: false };
   let rescue: { phase: string; done: number } | null = null;
   let grown = false;
+  // A start test runs for one look at it, then it is over.
+  const booting = new Set<string>();
   let network = { connected: true, via: "cable", address: "192.168.10.57", wifi: [{ ssid: "Zuhause", strength: 0.9, locked: true }, { ssid: "Nachbar-5G", strength: 0.4, locked: true }] };
 
   const at = (path: string) => (url: URL) => url.pathname === path;
@@ -257,8 +271,19 @@ export async function stageDisks(page: Page, { pace = 0.04, oldStick = true }: {
     const [, , , , id, verb] = url.pathname.split("/");
     const set = sets.find((s) => s.id === id);
     if (!set) return json(route, { ok: false, reason: "unknown" });
+    if (verb === "drill" && route.request().method() === "GET") {
+      if (url.pathname.endsWith("/screen")) return route.fulfill({ contentType: "image/png", body: SCREEN });
+      const running = booting.delete(set.id);
+      if (!running && calls.drills.includes("boot")) set.drills = { ...set.drills, boot: { at: NOW, ok: true, server: "tower", outcome: "started", shot: true } };
+      return json(route, { ok: true, boot: { running, drill: set.drills.boot, ...(bootWhy ? { why: bootWhy } : { where: "server" }) } });
+    }
     if (verb === "drill") {
       const kind = posted(route).kind;
+      if (kind === "boot") {
+        calls.drills.push(kind);
+        booting.add(set.id);
+        return json(route, { ok: true, running: true });
+      }
       calls.drills.push(kind);
       const drill = kind === "boot" ? { at: NOW, ok: true, server: "tower" } : { at: NOW, ok: true, found: { sample: 32, fileTables: 1, registry: true, boot: true } };
       set.drills = { ...set.drills, [kind]: drill };

@@ -56,6 +56,10 @@ export interface DiskDrill {
   /** What a failed check of an image found wrong, and where. */
   problem?: string;
   subject?: string;
+  /** How a start test went, why it failed, and whether its last screen is kept. */
+  outcome?: "started" | "loops" | "failed";
+  reason?: string;
+  shot?: boolean;
 }
 
 export interface DrillFound {
@@ -67,6 +71,15 @@ export interface DrillFound {
   /** fstab entries of a Linux that name a file system of the image. */
   mounts?: number;
   kernel?: string;
+}
+
+/** How the start test of a set stands: whether one runs, the last one on
+ *  record, and why a test cannot run in this setup. */
+export interface DiskBootState {
+  running: boolean;
+  drill: DiskDrill;
+  why?: string;
+  where?: "here" | "server";
 }
 
 export interface DiskSet {
@@ -305,9 +318,18 @@ export function saveDiskSet(set: DiskSet) {
 export const backUpDiskSet = (id: string) => post<{ ok: boolean }>(`/api/disks/sets/${encodeURIComponent(id)}/backup`, {});
 
 /** POST /api/disks/sets/{id}/drill runs "image", the check of the newest image,
- *  or "boot", the start test on the server. */
+ *  or starts "boot", the start test in a virtual machine, which answers with
+ *  running and ends later. */
 export const drillDiskSet = (id: string, kind: "image" | "boot") =>
-  post<{ ok: boolean; drill: DiskDrill; reason?: string }>(`/api/disks/sets/${encodeURIComponent(id)}/drill`, { kind });
+  post<{ ok: boolean; drill?: DiskDrill; running?: boolean; reason?: string }>(`/api/disks/sets/${encodeURIComponent(id)}/drill`, { kind });
+
+/** GET /api/disks/sets/{id}/drill/boot */
+export const getDiskBootDrill = (id: string) =>
+  call<{ ok: boolean; boot?: DiskBootState; reason?: string }>(`/api/disks/sets/${encodeURIComponent(id)}/drill/boot`);
+
+/** The last screen of a set's start test. at keeps a browser from showing an
+ *  older screen it still holds. */
+export const diskBootScreenUrl = (id: string, at: number) => withinBase(`/api/disks/sets/${encodeURIComponent(id)}/drill/boot/screen?at=${at}`);
 
 /** GET /api/disks/images?set= */
 export const listDiskImages = (set: string) => call<{ ok: boolean; images: DiskImage[] }>(`/api/disks/images?set=${encodeURIComponent(set)}`);

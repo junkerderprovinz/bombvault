@@ -217,15 +217,6 @@ func TestARestoreOntoASmallerDiskIsRefusedInThePlan(t *testing.T) {
 	}
 }
 
-func TestABootDrillIsRefusedOnAComputer(t *testing.T) {
-	f := newDiskFixture(t)
-	id := f.createSet()
-	res := f.do(http.MethodPost, "/api/disks/sets/"+id+"/drill", map[string]any{"kind": "boot"})
-	if res["ok"] == true || res["reason"] != errDiskBootDrill.Error() {
-		t.Errorf("boot drill = %v, want the reason to show", res)
-	}
-}
-
 func TestADamagedImageFailsItsCheckWithAReasonToShow(t *testing.T) {
 	f := newDiskFixture(t)
 	id := f.createSet()

@@ -243,6 +243,27 @@ test("the image check runs from the set's verify tab", async ({ page }) => {
   await expect(page.locator('[data-drill="image"]')).toContainText(t("disks.drill.found.registry"));
 });
 
+test("the start test runs on the server and shows the screen it saw", async ({ page }) => {
+  const calls = await open(page, `/disks/sets/${SYSTEM_SET}?tab=verify`);
+  const card = page.locator('[data-drill="boot"]');
+  await expect(card.getByRole("img", { name: t("disks.drill.bootScreenAlt") })).toBeVisible();
+  await card.getByRole("button", { name: t("disks.drill.bootRun") }).click();
+  await expect(card).toContainText(t("disks.drill.bootRunning"));
+  await expect.poll(() => calls.drills).toEqual(["boot"]);
+  await expect(card).not.toContainText(t("disks.drill.bootRunning"), { timeout: 10_000 });
+  await expect(card).toContainText(/Started on tower/);
+  await expect(page.getByText(t("disks.drill.bootDone"))).toBeVisible();
+});
+
+test("the start test says plainly why this setup cannot run it", async ({ page }) => {
+  await stageDesktop(page, "alone");
+  await stageDisks(page, { bootWhy: "no-server" });
+  await page.goto(`/disks/sets/${SYSTEM_SET}?tab=verify`);
+  const card = page.locator('[data-drill="boot"]');
+  await expect(card).toContainText(t("disks.drill.whyNoServer"));
+  await expect(card.getByRole("button", { name: t("disks.drill.bootRun") })).toBeDisabled();
+});
+
 const SHOTS = process.env.DISKS_SHOTS;
 
 test("pictures of the disk screens", async ({ page }, testInfo) => {
