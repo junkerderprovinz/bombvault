@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 )
@@ -27,6 +28,31 @@ func SetSlowBackupStepForTest(d time.Duration) (restore func()) {
 	old := slowBackupStep
 	slowBackupStep = d
 	return func() { slowBackupStep = old }
+}
+
+// CountRepoRelaxForTest counts the passes that make a repository readable, by
+// repository, until restore runs.
+func CountRepoRelaxForTest() (passes func(repo string) int, restore func()) {
+	var mu sync.Mutex
+	n := map[string]int{}
+	old := relaxRepo
+	relaxRepo = func(repo, stampDir string) {
+		mu.Lock()
+		n[filepath.Clean(repo)]++
+		mu.Unlock()
+		old(repo, stampDir)
+	}
+	passes = func(repo string) int {
+		mu.Lock()
+		defer mu.Unlock()
+		return n[filepath.Clean(repo)]
+	}
+	return passes, func() { relaxRepo = old }
+}
+
+// WithBeforeRestoreForTest marks ctx as the backup taken right before a restore.
+func WithBeforeRestoreForTest(ctx context.Context) context.Context {
+	return withBeforeRestore(ctx, "")
 }
 
 func TestDedupPaths(t *testing.T) {
