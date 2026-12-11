@@ -14,6 +14,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/junkerderprovinz/bombvault/internal/diskimage"
 	"github.com/junkerderprovinz/bombvault/internal/paths"
@@ -168,7 +169,7 @@ func (s *Service) openImage(ctx context.Context, id string) (*browse, error) {
 		if dev == "" {
 			break
 		}
-		if _, err := s.Run.Run(ctx, "nbd-client", "-N", export, "-readonly", host, port, dev); err != nil {
+		if err := s.connectNBD(ctx, export, host, port, dev); err != nil {
 			log.Printf("rescue: connecting %s: %v", export, err)
 			continue
 		}
@@ -192,6 +193,25 @@ func (s *Service) openImage(ctx context.Context, id string) (*browse, error) {
 		return nil, ErrNoVolumes
 	}
 	return b, nil
+}
+
+// connectNBD attaches export to dev, trying again for a few seconds: udev
+// holds each device modprobe made or a disconnect freed open while it probes
+// it, and the kernel refuses to connect a device anyone has open.
+func (s *Service) connectNBD(ctx context.Context, export, host, port, dev string) error {
+	_, err := s.Run.Run(ctx, "nbd-client", "-N", export, "-readonly", host, port, dev)
+	for range 10 {
+		if err == nil {
+			return nil
+		}
+		select {
+		case <-ctx.Done():
+			return err
+		case <-time.After(300 * time.Millisecond):
+		}
+		_, err = s.Run.Run(ctx, "nbd-client", "-N", export, "-readonly", host, port, dev)
+	}
+	return err
 }
 
 // freeNBD is the first NBD device no client holds and taken does not name,

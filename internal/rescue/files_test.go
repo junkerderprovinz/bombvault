@@ -3,6 +3,7 @@ package rescue_test
 import (
 	"context"
 	"encoding/binary"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/url"
@@ -142,6 +143,28 @@ func TestTheFilesOfAFoundImageAreMountedReadOnlyAndCopiedOntoAStick(t *testing.T
 	}
 	if !r.ranLike("umount "+mounted) || !r.ranLike("nbd-client -d /dev/nbd2") {
 		t.Errorf("the image was not let go:\n%s", strings.Join(r.ran, "\n"))
+	}
+}
+
+func TestAVolumeMountsWhenItsNBDDeviceIsHeldForAMoment(t *testing.T) {
+	const loc = "rest:https://tower:8000/files"
+	images, disk := linuxImages()
+	// The kernel refuses a device udev still holds open while it probes the
+	// devices modprobe just made.
+	r := &fakeRunner{failOnce: map[string]error{
+		"nbd-client -N d0p1 ": errors.New("nbd-client: exit status 1: Negotiation: ..size = 1MB\nError: Failed to setup device, check dmesg"),
+	}}
+	cat := &fakeCatalog{images: map[string][]rescue.Image{loc: images}, disk: disk}
+	s := newService(t, computer(t), r, cat, nil, fakeProbe{loc: "pw"})
+	if _, err := s.Find(context.Background(), "rest", map[string]string{"url": loc, "password": "pw"}); err != nil {
+		t.Fatal(err)
+	}
+	files, _, err := s.Files(context.Background(), "img-linux", "", "")
+	if err != nil || len(files) != 2 || files[0].Path != "/EFI" || files[1].Path != "/Partition 2" {
+		t.Fatalf("volumes %+v, %v", files, err)
+	}
+	if !r.ranLike("mount -t vfat -o ro /dev/nbd0 ") || !r.ranLike("mount -t ext4 -o ro,noload /dev/nbd1 ") {
+		t.Errorf("ran:\n%s", strings.Join(r.ran, "\n"))
 	}
 }
 
