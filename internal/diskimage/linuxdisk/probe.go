@@ -378,7 +378,7 @@ func tableLines(b []byte) [][]string {
 }
 
 // probeSystem tells what boot repair needs: distribution, boot loader,
-// initramfs tool and firmware.
+// initramfs tool, firmware and the machine.
 func probeSystem(root fs.FS) map[string]string {
 	sys := map[string]string{}
 	exists := func(p string) bool {
@@ -431,5 +431,26 @@ func probeSystem(root fs.FS) map[string]string {
 	} else {
 		sys["firmware"] = "bios"
 	}
+	if id := MachineID(root); id != "" {
+		sys["machine"] = id
+	}
 	return sys
+}
+
+// MachineID is the firmware's UUID of the machine whose /sys lies under
+// root, in lower case, or "" when the firmware tells none.
+func MachineID(root fs.FS) string {
+	b, err := fs.ReadFile(root, "sys/class/dmi/id/product_uuid")
+	if err != nil {
+		return ""
+	}
+	return strings.ToLower(strings.TrimSpace(string(b)))
+}
+
+// OtherHardware tells whether disks imaged as s now boot in the machine
+// with the ID machine, a different one. When either ID is unknown it says
+// no.
+func OtherHardware(s Stack, machine string) bool {
+	was := s.System["machine"]
+	return was != "" && machine != "" && !strings.EqualFold(was, machine)
 }

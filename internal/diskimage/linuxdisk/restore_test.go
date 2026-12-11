@@ -512,3 +512,68 @@ func TestRestoreOfASystemOnZFSRefreshesItsPoolCacheAndBoot(t *testing.T) {
 		t.Fatalf("cleanup:\n%s", strings.Join(clean, "\n"))
 	}
 }
+
+// restoreOnOtherHardware restores s onto /dev/vdc, every UUID kept, for a
+// machine other than the one it was imaged on.
+func restoreOnOtherHardware(t *testing.T, s Stack) (RestorePlan, []string) {
+	t.Helper()
+	rp, err := PlanRestore(s, PlanSet(s), RestoreOptions{
+		Targets: map[string]string{"sda": "/dev/vdc"}, Mount: "/m",
+		Records:       map[string][]byte{"sfdisk/sda.dump": []byte("label: gpt\n")},
+		OtherHardware: true,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return rp, cmdLines(rp.Steps)
+}
+
+func TestRestoreOnOtherHardwareBuildsAnInitramfsWithEveryStorageDriver(t *testing.T) {
+	rp, lines := restoreOnOtherHardware(t, biosSystem())
+	conf := indexOf(t, lines, "chroot /m tee /etc/initramfs-tools/conf.d/zz-bombvault-generic")
+	if got := string(rp.Steps[conf].Stdin); got != "MODULES=most\n" {
+		t.Fatalf("the initramfs is built with %q", got)
+	}
+	if indexOf(t, lines, "chroot /m update-initramfs -u -k all") < conf {
+		t.Fatal("the initramfs is rebuilt before it is told to carry every driver")
+	}
+	if !slices.ContainsFunc(rp.Cleanup, func(s Step) bool {
+		return slices.Equal(s.Cmd, []string{"rm", "-f", "/m/etc/initramfs-tools/conf.d/zz-bombvault-generic"})
+	}) {
+		t.Fatal("the setting stays in the restored system")
+	}
+	if !slices.ContainsFunc(rp.Notes, func(n Note) bool { return n.Code == NoteOtherHardware }) {
+		t.Fatalf("notes = %+v", rp.Notes)
+	}
+
+	s := biosSystem()
+	s.System["linux.initramfs"] = "dracut"
+	_, lines = restoreOnOtherHardware(t, s)
+	indexOf(t, lines, "chroot /m dracut --regenerate-all --force --no-hostonly")
+	s.System["linux.initramfs"] = "mkinitcpio"
+	_, lines = restoreOnOtherHardware(t, s)
+	indexOf(t, lines, "chroot /m mkinitcpio -P -- -S autodetect")
+}
+
+func TestRestoreOnOtherHardwareSaysSoWhenItCannotRebuildTheInitramfs(t *testing.T) {
+	s := biosSystem()
+	s.System["linux.initramfs"] = "booster"
+	rp, _ := restoreOnOtherHardware(t, s)
+	if !slices.ContainsFunc(rp.Notes, func(n Note) bool { return n.Code == NoteInitramfsKept }) {
+		t.Fatalf("notes = %+v", rp.Notes)
+	}
+}
+
+func TestRestoreOnOtherHardwareLeavesADiskWithoutTheSystemAlone(t *testing.T) {
+	s := biosSystem()
+	s.Devices[3].Mounts = []Mount{{Target: "/srv", Root: "/"}}
+	rp, lines := restoreOnOtherHardware(t, s)
+	for _, l := range lines {
+		if strings.HasPrefix(l, "chroot") {
+			t.Fatalf("a data disk gets boot repair: %s", l)
+		}
+	}
+	if len(rp.Notes) != 0 {
+		t.Fatalf("notes = %+v", rp.Notes)
+	}
+}

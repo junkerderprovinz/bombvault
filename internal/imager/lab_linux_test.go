@@ -747,6 +747,7 @@ mount --bind /dev %[1]s/dev && mount -t proc proc %[1]s/proc && mount -t sysfs s
 chroot %[1]s update-initramfs -u -k all >/dev/null
 chroot %[1]s grub-mkconfig -o /boot/grub/grub.cfg 2>/dev/null
 chroot %[1]s grub-install --target=x86_64-efi --efi-directory=/boot/efi --no-nvram 2>&1
+echo MODULES=dep > %[1]s/etc/initramfs-tools/conf.d/dep
 umount %[1]s/dev %[1]s/proc %[1]s/sys %[1]s/run
 umount %[1]s/boot/efi`, m, cache, src))
 	oldGUID := sh(t, "zpool get -H -o value guid rpool")
@@ -771,7 +772,9 @@ umount %[1]s/boot/efi`, m, cache, src))
 	_ = set.Close()
 	sh(t, "zpool export rpool && losetup -d "+src)
 
-	restore(t, st, plan, paths, images, map[string]string{filepath.Base(src): target}, repo, snaps, linuxdisk.RestoreOptions{})
+	// The system builds its initramfs for its own machine alone. Restored
+	// for another one, it has to carry every storage driver.
+	restore(t, st, plan, paths, images, map[string]string{filepath.Base(src): target}, repo, snaps, linuxdisk.RestoreOptions{OtherHardware: true})
 
 	chk := "/mnt/zchk"
 	sh(t, fmt.Sprintf("zpool import -d /dev -N -o readonly=on -R %[1]s rpool && zfs mount rpool/ROOT/debian && zfs mount rpool/home", chk))
@@ -787,6 +790,12 @@ umount %[1]s/boot/efi`, m, cache, src))
 	sh(t, fmt.Sprintf("unmkinitramfs $(ls %s/boot/initrd.img-* | tail -n 1) %s", chk, unpacked))
 	if out := sh(t, fmt.Sprintf("find %s -path '*etc/zfs/zpool.cache' -exec cmp {} %s/etc/zfs/zpool.cache \\; -print", unpacked, chk)); out == "" {
 		t.Error("the initramfs does not carry the new zpool.cache")
+	}
+	if out := sh(t, fmt.Sprintf("find %s -name 'nvme.ko*' -o -name 'ahci.ko*'", unpacked)); strings.Count(out, ".ko") < 2 {
+		t.Errorf("the initramfs lacks the storage drivers of other machines: %q", out)
+	}
+	if _, err := os.Stat(chk + "/etc/initramfs-tools/conf.d/zz-bombvault-generic"); err == nil {
+		t.Error("the setting for the new hardware stayed in the system")
 	}
 	if got := sh(t, "cat "+chk+"/home/alice/hello.txt"); got != "alice" {
 		t.Errorf("home holds %q", got)

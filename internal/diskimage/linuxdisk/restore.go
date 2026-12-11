@@ -55,9 +55,18 @@ type Note struct {
 	Text string `json:"text"`
 }
 
-// NoteFirmwareFallback says the firmware got no boot entry for the
-// restored system and finds it through the fallback path instead.
-const NoteFirmwareFallback = "firmware-fallback"
+// Codes of the notes a restore leaves.
+const (
+	// NoteFirmwareFallback says the firmware got no boot entry for the
+	// restored system and finds it through the fallback path instead.
+	NoteFirmwareFallback = "firmware-fallback"
+	// NoteOtherHardware says the initramfs carries every storage driver for
+	// the new machine, and what it leaves for after the first start.
+	NoteOtherHardware = "other-hardware"
+	// NoteInitramfsKept says the system's initramfs could not be rebuilt for
+	// the new machine and stays as it was.
+	NoteInitramfsKept = "initramfs-kept"
+)
 
 // Taken is what other attached disks hold already, which the restored
 // stack must not collide with.
@@ -89,6 +98,10 @@ type RestoreOptions struct {
 	// firmware of the machine the restore runs on. Set it only when that is
 	// the machine the disks boot in, started with UEFI.
 	FirmwareEntry bool
+	// OtherHardware rebuilds the initramfs of a restored system with every
+	// storage driver, for disks that boot in another machine than the one
+	// they were imaged on.
+	OtherHardware bool
 }
 
 // PartPath is the device name of partition n of disk, the way the kernel
@@ -665,7 +678,8 @@ func (r *restorer) systemRoot() string {
 // initramfs and the boot loader's menu and writes the boot code again,
 // which has the old UUID built in.
 func (r *restorer) fixups() error {
-	if len(r.changed) == 0 && !r.rootOnZFS() {
+	generic := r.o.OtherHardware && r.holdsRoot()
+	if len(r.changed) == 0 && !r.rootOnZFS() && !generic {
 		return nil
 	}
 	sys := r.systemRoot()
@@ -706,14 +720,7 @@ func (r *restorer) fixups() error {
 	if c := r.poolCache(); c != "" {
 		r.run(StepRun, "Put the cache of the new pools in place", []string{"cp", c, path.Join(root, r.s.System["linux.zpool-cache"])})
 	}
-	switch r.s.System["linux.initramfs"] {
-	case "initramfs-tools":
-		r.run(StepRun, "Rebuild the initramfs", []string{"chroot", root, "update-initramfs", "-u", "-k", "all"})
-	case "dracut":
-		r.run(StepRun, "Rebuild the initramfs", []string{"chroot", root, "dracut", "--regenerate-all", "--force"})
-	case "mkinitcpio":
-		r.run(StepRun, "Rebuild the initramfs", []string{"chroot", root, "mkinitcpio", "-P"})
-	}
+	r.initramfs(root, generic)
 	grub := ""
 	switch r.s.System["linux.bootloader"] {
 	case "grub":
@@ -748,6 +755,54 @@ func (r *restorer) fixups() error {
 	return nil
 }
 
+// initramfs rebuilds the initramfs of the system under root, with every
+// storage driver when generic.
+func (r *restorer) initramfs(root string, generic bool) {
+	chroot := func(args ...string) []string { return append([]string{"chroot", root}, args...) }
+	switch r.s.System["linux.initramfs"] {
+	case "initramfs-tools":
+		if generic {
+			// MODULES=most is what Debian and Ubuntu ship. A system set to
+			// MODULES=dep only carries the drivers of the old machine.
+			r.run(StepRun, "Have the initramfs carry every storage driver", chroot("tee", genericConf)).Stdin = []byte("MODULES=most\n")
+			r.cleanup = append([]Step{{Kind: StepRun, Do: "Remove the setting for the new hardware", Cmd: []string{"rm", "-f", path.Join(root, genericConf)}}}, r.cleanup...)
+		}
+		r.run(StepRun, "Rebuild the initramfs", chroot("update-initramfs", "-u", "-k", "all"))
+	case "dracut":
+		cmd := chroot("dracut", "--regenerate-all", "--force")
+		if generic {
+			cmd = append(cmd, "--no-hostonly")
+		}
+		r.run(StepRun, "Rebuild the initramfs", cmd)
+	case "mkinitcpio":
+		cmd := chroot("mkinitcpio", "-P")
+		if generic {
+			// mkinitcpio hands the arguments after the separator on to the
+			// build of every preset.
+			cmd = append(cmd, "--", "-S", "autodetect")
+		}
+		r.run(StepRun, "Rebuild the initramfs", cmd)
+	default:
+		if generic {
+			r.notes = append(r.notes, Note{Code: NoteInitramfsKept, Text: initramfsKeptText})
+		}
+		return
+	}
+	if generic {
+		r.notes = append(r.notes, Note{Code: NoteOtherHardware, Text: otherHardwareText})
+	}
+}
+
+// genericConf is where the restore tells initramfs-tools to take every
+// driver, sorted after the system's own settings.
+const genericConf = "/etc/initramfs-tools/conf.d/zz-bombvault-generic"
+
+const otherHardwareText = "This disk now starts in a different computer from the one it was imaged on, so BombVault rebuilt its initramfs with every storage driver. That way the system finds its disks on the new hardware. " +
+	"Drivers the system loads later stay as they were. After the first start, check the graphics driver if it was made for the old card (NVIDIA's own driver, for example), firmware for a new network or Wi-Fi chip, and network settings tied to the old network card's name."
+
+const initramfsKeptText = "This disk now starts in a different computer from the one it was imaged on. BombVault can't rebuild the initramfs of this system, so it stays as it was and may lack the storage driver the new hardware needs. " +
+	"If the system doesn't find its disks, start it from its own rescue entry and rebuild the initramfs with every storage driver."
+
 const firmwareFallbackText = "The restore ran on another machine or from the rescue stick, so the computer this disk boots in has no firmware entry for it yet. " +
 	"On first start the firmware boots it from the fallback path EFI/BOOT/BOOTX64.EFI, and systems that boot through shim add the entry then."
 
@@ -755,6 +810,12 @@ const firmwareFallbackText = "The restore ran on another machine or from the res
 // comes back with a new GUID, so its boot always needs repair.
 func (r *restorer) rootOnZFS() bool {
 	return slices.ContainsFunc(r.p.Files, func(f FileSet) bool { return f.Target == "/" && f.FSType == "zfs" })
+}
+
+// holdsRoot tells whether the set holds the root file system of the running
+// system, the one whose boot facts the stack records.
+func (r *restorer) holdsRoot() bool {
+	return slices.ContainsFunc(r.p.Files, func(f FileSet) bool { return f.Target == "/" })
 }
 
 // poolCache is the file the restored pools write their configuration to

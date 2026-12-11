@@ -45,14 +45,15 @@ func fakeMachine(t *testing.T, prefix string) (Runner, fs.FS) {
 		return nil, errors.New("unexpected " + name + " " + strings.Join(args, " "))
 	}
 	root := fstest.MapFS{
-		"etc/os-release":      {Data: []byte("PRETTY_NAME=\"Arch Linux\"\nID=arch\n")},
-		"etc/crypttab":        {Data: []byte("# <name> <device> <password> <options>\nhome UUID=8243a694-6cbb-4ff8-afb7-2dedcdbb036e none luks,discard\nswap /dev/labvg/swap /dev/urandom swap,cipher=aes-xts-plain64,size=512\n")},
-		"etc/fstab":           {Data: []byte("UUID=a022c6d3 / ext4 rw,relatime 0 1\n/dev/mapper/swap none swap defaults 0 0\n")},
-		"usr/bin/mkinitcpio":  {},
-		"boot/grub/grub.cfg":  {},
-		"sys/firmware/efi/fw": {},
+		"etc/os-release":                     {Data: []byte("PRETTY_NAME=\"Arch Linux\"\nID=arch\n")},
+		"etc/crypttab":                       {Data: []byte("# <name> <device> <password> <options>\nhome UUID=8243a694-6cbb-4ff8-afb7-2dedcdbb036e none luks,discard\nswap /dev/labvg/swap /dev/urandom swap,cipher=aes-xts-plain64,size=512\n")},
+		"etc/fstab":                          {Data: []byte("UUID=a022c6d3 / ext4 rw,relatime 0 1\n/dev/mapper/swap none swap defaults 0 0\n")},
+		"usr/bin/mkinitcpio":                 {},
+		"boot/grub/grub.cfg":                 {},
+		"sys/firmware/efi/fw":                {},
 		"usr/lib/grub/x86_64-efi/normal.mod": {},
 		"etc/zfs/zpool.cache":                {},
+		"sys/class/dmi/id/product_uuid":      {Data: []byte("4C4C4544-0042-3510-8051-B4C04F4E3732\n")},
 	}
 	return run, root
 }
@@ -141,7 +142,7 @@ func TestProbeKnowsTheSystem(t *testing.T) {
 	want := map[string]string{
 		"linux.distro": "Arch Linux", "linux.id": "arch", "linux.bootloader": "grub",
 		"linux.initramfs": "mkinitcpio", "firmware": "uefi", "linux.grub-efi": "x86_64-efi",
-		"linux.zpool-cache": "etc/zfs/zpool.cache",
+		"linux.zpool-cache": "etc/zfs/zpool.cache", "machine": "4c4c4544-0042-3510-8051-b4c04f4e3732",
 	}
 	for k, v := range want {
 		if s.System[k] != v {
@@ -322,5 +323,24 @@ func TestPoolPropertiesTellTheAltroot(t *testing.T) {
 	}
 	if got := poolAltroot([]byte("altroot\t-\tdefault\n")); got != "" {
 		t.Fatalf("altroot %q without one", got)
+	}
+}
+
+func TestOtherHardwareComparesTheMachinesWhenBothAreKnown(t *testing.T) {
+	s := Stack{System: map[string]string{"machine": "4c4c4544-0042-3510-8051-b4c04f4e3732"}}
+	for _, c := range []struct {
+		machine string
+		want    bool
+	}{
+		{"4C4C4544-0042-3510-8051-B4C04F4E3732", false},
+		{"0d1f6a3e-6f53-4c8e-9a51-2b3c4d5e6f70", true},
+		{"", false},
+	} {
+		if got := OtherHardware(s, c.machine); got != c.want {
+			t.Errorf("OtherHardware(%q) = %v, want %v", c.machine, got, c.want)
+		}
+	}
+	if OtherHardware(Stack{}, "0d1f6a3e-6f53-4c8e-9a51-2b3c4d5e6f70") {
+		t.Error("an image without a machine counts as other hardware")
 	}
 }
