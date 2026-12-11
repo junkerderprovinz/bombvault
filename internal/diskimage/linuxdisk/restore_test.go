@@ -368,6 +368,22 @@ func TestRestoreLeavesTheFirmwareEntryToTheFallbackPathOnAnotherMachine(t *testi
 	if len(rp.Notes) != 1 || rp.Notes[0].Code != NoteFirmwareFallback || !strings.Contains(rp.Notes[0].Text, "BOOTX64.EFI") {
 		t.Fatalf("notes %+v", rp.Notes)
 	}
+	// A grub of its own in the fallback path still looks for the old UUID.
+	if !strings.Contains(rp.Notes[0].Text, "--removable") {
+		t.Fatalf("the note leaves out the old UUID in the fallback path: %s", rp.Notes[0].Text)
+	}
+	s := uefiSystem()
+	kept, err := PlanRestore(s, PlanSet(s), RestoreOptions{
+		Targets: map[string]string{"sda": "/dev/vdc"}, Mount: "/m",
+		Records: map[string][]byte{"sfdisk/sda.dump": []byte("label: gpt\n")}, OtherHardware: true,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	i := slices.IndexFunc(kept.Notes, func(n Note) bool { return n.Code == NoteFirmwareFallback })
+	if i < 0 || strings.Contains(kept.Notes[i].Text, "--removable") {
+		t.Fatalf("with every UUID kept: %+v", kept.Notes)
+	}
 }
 
 func TestRestoreLeavesTheUEFIBootLoaderAloneWithoutGrubsEFIModules(t *testing.T) {

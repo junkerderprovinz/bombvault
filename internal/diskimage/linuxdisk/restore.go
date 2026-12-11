@@ -762,7 +762,11 @@ func (r *restorer) fixups() error {
 		// system the firmware still finds it through the fallback path.
 		r.run(StepRun, "Add the boot entry to the firmware", cmd).Optional = true
 	} else {
-		r.notes = append(r.notes, Note{Code: NoteFirmwareFallback, Text: firmwareFallbackText})
+		text := firmwareFallbackText
+		if len(r.changed) > 0 {
+			text += " " + newUUIDFallbackText
+		}
+		r.notes = append(r.notes, Note{Code: NoteFirmwareFallback, Text: text})
 	}
 	return nil
 }
@@ -817,6 +821,9 @@ const initramfsKeptText = "This disk now starts in a different computer from the
 
 const firmwareFallbackText = "The restore ran on another machine or from the rescue stick, so the computer this disk boots in has no firmware entry for it yet. " +
 	"On first start the firmware boots it from the fallback path EFI/BOOT/BOOTX64.EFI, and systems that boot through shim add the entry then."
+
+const newUUIDFallbackText = "A file system on this disk got a new UUID because the old disk was still attached. On systems like Arch, where grub itself sits in the fallback path, that grub still looks for the old UUID and stops at a grub prompt. " +
+	"If that happens, pick the grubx64.efi the restore wrote into the system's own folder under EFI in the firmware's boot menu, and once the system is up, run grub-install with --removable."
 
 const subvolumesLeftOutText = "These btrfs subvolumes on %s aren't in the image, so they didn't come back: %s. The image leaves out read-only snapshots, such as snapper's, since each would come back as a full copy. " +
 	"It also leaves out a subvolume that holds the swap file in use, because btrfs can't snapshot it, and any subvolume the running system didn't show."
