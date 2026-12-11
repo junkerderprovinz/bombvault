@@ -45,7 +45,7 @@ func Serve(ctx context.Context, ln net.Listener, src Source, admit func(net.Conn
 	srv := &http.Server{Handler: s.routes(), ReadHeaderTimeout: 10 * time.Second}
 	if admit != nil {
 		srv.ConnContext = func(ctx context.Context, c net.Conn) context.Context {
-			return context.WithValue(ctx, refusalKey{}, admit(c))
+			return context.WithValue(ctx, admissionKey{}, &admission{conn: c, admit: admit})
 		}
 		srv.Handler = refuse(srv.Handler)
 	}
@@ -74,12 +74,26 @@ func Serve(ctx context.Context, ln net.Listener, src Source, admit func(net.Conn
 	return err
 }
 
-type refusalKey struct{}
+type admissionKey struct{}
+
+// admission judges a connection once, at its first request: a pipe tells
+// who the client is only after the server has read from it.
+type admission struct {
+	once  sync.Once
+	conn  net.Conn
+	admit func(net.Conn) error
+	err   error
+}
+
+func (a *admission) check() error {
+	a.once.Do(func() { a.err = a.admit(a.conn) })
+	return a.err
+}
 
 // refuse answers a connection admit refused before h sees the request.
 func refuse(h http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if err, _ := r.Context().Value(refusalKey{}).(error); err != nil {
+		if a, _ := r.Context().Value(admissionKey{}).(*admission); a == nil || a.check() != nil {
 			http.Error(w, ErrNotAllowed.Error(), http.StatusForbidden)
 			return
 		}

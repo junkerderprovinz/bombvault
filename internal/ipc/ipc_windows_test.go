@@ -2,13 +2,16 @@ package ipc
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"net"
 	"os"
 	"runtime"
 	"testing"
 	"time"
 	"unsafe"
 
+	"github.com/Microsoft/go-winio"
 	"golang.org/x/sys/windows"
 )
 
@@ -90,6 +93,46 @@ func TestAnAdministratorWhoHasNotElevatedPasses(t *testing.T) {
 	}
 }
 
+// admitOnce listens on a pipe of its own with Admins and judges the first
+// client by ClientIsAdmin once that client has written a byte.
+func admitOnce(t *testing.T) (string, <-chan error) {
+	t.Helper()
+	addr := fmt.Sprintf(`\\.\pipe\bombvault-test-%d-%d`, os.Getpid(), time.Now().UnixNano())
+	l, err := Listen(At(addr), Admins())
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = l.Close() })
+	admitted := make(chan error, 1)
+	go func() {
+		c, err := l.Accept()
+		if err != nil {
+			admitted <- err
+			return
+		}
+		defer c.Close() //nolint:errcheck // test connection
+		if _, err := c.Read(make([]byte, 1)); err != nil {
+			admitted <- err
+			return
+		}
+		err = ClientIsAdmin(c)
+		_, _ = c.Write([]byte{0})
+		admitted <- err
+	}()
+	return addr, admitted
+}
+
+// talk writes a byte to c and waits for the answer, so the server judges the
+// client while it is still connected.
+func talk(c net.Conn) error {
+	defer c.Close() //nolint:errcheck // test connection
+	if _, err := c.Write([]byte{1}); err != nil {
+		return err
+	}
+	_, err := c.Read(make([]byte, 1))
+	return err
+}
+
 func TestAnAdministratorWhoHasNotElevatedOpensTheAdminsPipe(t *testing.T) {
 	tok := filteredToken(t)
 	var imp windows.Token
@@ -97,21 +140,7 @@ func TestAnAdministratorWhoHasNotElevatedOpensTheAdminsPipe(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer imp.Close() //nolint:errcheck // the handle only
-	addr := fmt.Sprintf(`\\.\pipe\bombvault-test-%d`, os.Getpid())
-	l, err := Listen(At(addr), Admins())
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer l.Close() //nolint:errcheck // test listener
-	accepted := make(chan error, 1)
-	go func() {
-		c, err := l.Accept()
-		if err == nil {
-			err = ClientIsAdmin(c)
-			_ = c.Close()
-		}
-		accepted <- err
-	}()
+	addr, admitted := admitOnce(t)
 
 	dialed := make(chan error, 1)
 	go func() {
@@ -126,14 +155,30 @@ func TestAnAdministratorWhoHasNotElevatedOpensTheAdminsPipe(t *testing.T) {
 		defer cancel()
 		c, err := Dial(ctx, At(addr))
 		if err == nil {
-			_ = c.Close()
+			err = talk(c)
 		}
 		dialed <- err
 	}()
 	if err := <-dialed; err != nil {
 		t.Fatalf("the filtered administrator could not open the pipe: %v", err)
 	}
-	if err := <-accepted; err != nil {
+	if err := <-admitted; err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestAClientThatHidesWhoItIsIsRefused(t *testing.T) {
+	addr, admitted := admitOnce(t)
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	c, err := winio.DialPipeAccessImpLevel(ctx, addr, windows.GENERIC_READ|windows.GENERIC_WRITE, winio.PipeImpLevelAnonymous)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := talk(c); err != nil {
+		t.Fatal(err)
+	}
+	if err := <-admitted; !errors.Is(err, ErrNotAdmin) {
+		t.Fatalf("an anonymous client got %v, want %v", err, ErrNotAdmin)
 	}
 }

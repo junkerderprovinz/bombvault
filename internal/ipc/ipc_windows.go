@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"net"
+	"runtime"
 
 	"github.com/Microsoft/go-winio"
 	"golang.org/x/sys/windows"
@@ -41,9 +42,10 @@ func Listen(opts ...Option) (net.Listener, error) {
 	return winio.ListenPipe(address(o), &winio.PipeConfig{SecurityDescriptor: sddl})
 }
 
-// Dial connects to the pipe Listen opened.
+// Dial connects to the pipe Listen opened. It lets the server learn who is
+// calling, which ClientIsAdmin needs, but not act as the caller.
 func Dial(ctx context.Context, opts ...Option) (net.Conn, error) {
-	return winio.DialPipeContext(ctx, address(collect(opts)))
+	return winio.DialPipeAccessImpLevel(ctx, address(collect(opts)), windows.GENERIC_READ|windows.GENERIC_WRITE, winio.PipeImpLevelIdentification)
 }
 
 func address(o options) string {
@@ -67,28 +69,30 @@ func securityDescriptor(owner string) (string, error) {
 // Administrators.
 var ErrNotAdmin = errors.New("ipc: the client is no administrator of this computer")
 
-// ClientIsAdmin says whether the process at the other end of c, a connection
-// a Listen with Admins accepted, runs as a member of the Administrators,
-// elevated or not.
+// ClientIsAdmin says whether the client at the other end of c, a connection
+// a Listen with Admins accepted, is a member of the Administrators, elevated
+// or not. It judges the identity the client connected with, which Windows
+// lets a server see only after it has read from the pipe.
 func ClientIsAdmin(c net.Conn) error {
 	f, ok := c.(interface{ Fd() uintptr })
 	if !ok {
 		return fmt.Errorf("ipc: %T is no pipe", c)
 	}
-	var pid uint32
-	if err := windows.GetNamedPipeClientProcessId(windows.Handle(f.Fd()), &pid); err != nil {
-		return fmt.Errorf("ipc: the client process: %w", err)
+	tok, err := clientToken(windows.Handle(f.Fd()))
+	if errors.Is(err, windows.ERROR_CANT_OPEN_ANONYMOUS) {
+		return ErrNotAdmin
 	}
-	proc, err := windows.OpenProcess(windows.PROCESS_QUERY_LIMITED_INFORMATION, false, pid)
 	if err != nil {
-		return fmt.Errorf("ipc: open client process %d: %w", pid, err)
-	}
-	defer windows.CloseHandle(proc) //nolint:errcheck // the handle only
-	var tok windows.Token
-	if err := windows.OpenProcessToken(proc, windows.TOKEN_QUERY, &tok); err != nil {
-		return fmt.Errorf("ipc: the token of client process %d: %w", pid, err)
+		return err
 	}
 	defer tok.Close() //nolint:errcheck // the handle only
+	user, err := tok.GetTokenUser()
+	if err != nil {
+		return fmt.Errorf("ipc: the user of the client: %w", err)
+	}
+	if user.User.Sid.IsWellKnown(windows.WinAnonymousSid) {
+		return ErrNotAdmin
+	}
 	admin, err := tokenIsAdmin(tok)
 	if err != nil {
 		return err
@@ -98,6 +102,34 @@ func ClientIsAdmin(c net.Conn) error {
 	}
 	return nil
 }
+
+// clientToken takes the token the client connected with. The client's
+// process ID would not do: the process may be gone and its number reused by
+// someone else's while the connection lives on in another process.
+func clientToken(pipe windows.Handle) (windows.Token, error) {
+	runtime.LockOSThread()
+	if r, _, err := procImpersonateNamedPipeClient.Call(uintptr(pipe)); r == 0 {
+		runtime.UnlockOSThread()
+		return 0, fmt.Errorf("ipc: take on the client's identity: %w", err)
+	}
+	var tok windows.Token
+	err := windows.OpenThreadToken(windows.CurrentThread(), windows.TOKEN_QUERY, true, &tok)
+	if rerr := windows.RevertToSelf(); rerr != nil {
+		// The thread stays locked, so the runtime retires it with this
+		// goroutine instead of running other code as the client.
+		if err == nil {
+			_ = tok.Close()
+		}
+		return 0, fmt.Errorf("ipc: drop the client's identity: %w", rerr)
+	}
+	runtime.UnlockOSThread()
+	if err != nil {
+		return 0, fmt.Errorf("ipc: the token of the client: %w", err)
+	}
+	return tok, nil
+}
+
+var procImpersonateNamedPipeClient = windows.NewLazySystemDLL("advapi32.dll").NewProc("ImpersonateNamedPipeClient")
 
 func tokenIsAdmin(tok windows.Token) (bool, error) {
 	groups, err := tok.GetTokenGroups()
