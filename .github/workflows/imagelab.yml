@@ -50,8 +50,10 @@ jobs:
           curl -fsSL -o "$LAB/SHA512SUMS" https://cloud.debian.org/images/cloud/trixie/latest/SHA512SUMS
 
       # The base image takes a while to build, ZFS module and all; it only
-      # changes with vm.sh or a new cloud image.
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      # changes with vm.sh or a new cloud image. It is saved right after it
+      # is built, so a failing test does not throw it away.
+      - id: cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             .lab/*.qcow2
@@ -61,6 +63,13 @@ jobs:
         run: |
           sh scripts/imagelab/vm.sh prepare
           sh scripts/imagelab/vm.sh disks
+
+      - if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            .lab/*.qcow2
+          key: ${{ steps.cache.outputs.cache-primary-key }}
 
       - name: Run the lab tests
         run: |
