@@ -1,0 +1,227 @@
+package linuxdisk
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"slices"
+)
+
+// Records an image of a Linux disk set keeps in the layout of each disk.
+const (
+	RecordStack = "stack.json"
+	RecordPlan  = "plan.json"
+	// RecordFiles lists the snapshot of each file set of a file mode image.
+	RecordFiles = "files.json"
+)
+
+// FileSnapshot is the restic snapshot that holds one file set of a file
+// mode image, and the folder in it the files lie in.
+type FileSnapshot struct {
+	ID   string `json:"id"`
+	Path string `json:"path"`
+	// Bytes is how much the file set held, for the progress of a restore.
+	Bytes int64 `json:"bytes,omitempty"`
+}
+
+// FileRepo is the restic repository the file sets of an image go into:
+// where it lies, the environment restic opens it with as KEY=value, and the
+// host and tags of the snapshots.
+type FileRepo struct {
+	Location string
+	Env      []string
+	Host     string
+	Tags     []string
+}
+
+// Image is what an image of a Linux disk set keeps beside its blocks.
+type Image struct {
+	Stack Stack
+	Plan  Plan
+	// Files holds the snapshot of each file set of Plan, in its order.
+	Files   []FileSnapshot
+	Records map[string][]byte
+}
+
+// ErrNoFiles is a file mode image taken without its file sets, which can
+// never bring them back.
+var ErrNoFiles = errors.New("this image holds the layout of the disk but not the files of its mounted file systems, so a restore can't bring them back. Take a new image of the disk set and restore that one")
+
+// ReadImage reads the records of one disk of an image. ok is false for a
+// disk that holds no Linux disk set, such as one imaged on Windows.
+func ReadImage(records map[string][]byte) (im Image, ok bool, err error) {
+	b, found := records[RecordStack]
+	if !found {
+		return Image{}, false, nil
+	}
+	im.Records = records
+	if err := json.Unmarshal(b, &im.Stack); err != nil {
+		return Image{}, true, fmt.Errorf("the image's record of the disk set: %w", err)
+	}
+	if err := json.Unmarshal(records[RecordPlan], &im.Plan); err != nil {
+		return Image{}, true, fmt.Errorf("the image's record of how it was taken: %w", err)
+	}
+	if im.Plan.Mode != ModeFiles {
+		return im, true, nil
+	}
+	b, found = records[RecordFiles]
+	if !found {
+		return Image{}, true, ErrNoFiles
+	}
+	if err := json.Unmarshal(b, &im.Files); err != nil {
+		return Image{}, true, fmt.Errorf("the image's record of its files: %w", err)
+	}
+	if len(im.Files) != len(im.Plan.Files) {
+		return Image{}, true, ErrNoFiles
+	}
+	return im, true, nil
+}
+
+// Restorable tells whether the image can come back onto one disk with the
+// passphrases in keys, before anything is written.
+func (im Image) Restorable(keys map[string][]byte) error {
+	_, err := ImageRestore{Image: im, Target: "target", Mount: "/restore", Keys: keys}.plan()
+	return err
+}
+
+// ImageRestore is a restore of what a file mode image keeps as files, onto
+// the disk its blocks went to already.
+type ImageRestore struct {
+	Image Image
+	// Target is the name of the disk the blocks went onto, Live the stack
+	// of the machine now, with that disk among it.
+	Target string
+	Live   Stack
+	// Mount is a folder the restored system is put together under.
+	Mount string
+	Keys  map[string][]byte
+	// Machine is the firmware's ID of the machine the restore runs on.
+	Machine string
+	// FirmwareEntry adds the boot entry of the restored system to the
+	// firmware of this machine.
+	FirmwareEntry bool
+	Run           func(ctx context.Context, stdin []byte, name string, args ...string) error
+	// Files restores snap into the folder target and reports the share of
+	// it done.
+	Files func(ctx context.Context, snap FileSnapshot, target string, progress func(done float64)) error
+	// Progress hears how far the restore got: phase "files" while the file
+	// systems come back, "boot" while the system is readied for its start.
+	Progress func(phase string, done float64)
+}
+
+func (o ImageRestore) plan() (RestorePlan, error) {
+	im := o.Image
+	disks := im.Stack.Disks()
+	if len(disks) != 1 {
+		return RestorePlan{}, fmt.Errorf("this image covers %d disks, and BombVault restores one disk at a time, so it can't rebuild what spans them", len(disks))
+	}
+	if len(im.Plan.Volumes) > 0 {
+		return RestorePlan{}, errors.New("this image holds ZFS volumes beside its disk, and BombVault can't restore those onto a single disk yet")
+	}
+	dev, size := "/dev/"+o.Target, int64(0)
+	if d, ok := o.Live.Device(o.Target); ok {
+		if d.Path != "" {
+			dev = d.Path
+		}
+		size = d.Size
+	}
+	return PlanRestore(im.Stack, im.Plan, RestoreOptions{
+		Targets:       map[string]string{disks[0].Name: dev},
+		Sizes:         map[string]int64{disks[0].Name: max(size, disks[0].Size)},
+		Records:       im.Records,
+		Keys:          o.Keys,
+		Mount:         o.Mount,
+		Taken:         o.Live.takenBesides(o.Target),
+		FirmwareEntry: o.FirmwareEntry,
+		OtherHardware: OtherHardware(im.Stack, o.Machine),
+	})
+}
+
+// RestoreImage rebuilds the stack of a file mode image on the disk its
+// blocks went onto, brings the files back and readies the system on it for
+// its start. It returns what the person should know about the result.
+func RestoreImage(ctx context.Context, o ImageRestore) ([]Note, error) {
+	rp, err := o.plan()
+	if err != nil {
+		return nil, err
+	}
+	sets, lastFiles := 0, -1
+	for i, s := range rp.Steps {
+		if s.Kind == StepFiles {
+			sets, lastFiles = sets+1, i
+		}
+	}
+	boot := len(rp.Steps) - lastFiles - 1
+	report := func(phase string, done float64) {
+		if o.Progress != nil {
+			o.Progress(phase, min(max(done, 0), 1))
+		}
+	}
+	filesDone, ran := 0, 0
+	h := Hooks{
+		Run: o.Run,
+		// The blocks are on the target before the restore starts.
+		Blocks: func(context.Context, string, string) error { return nil },
+		Files: func(ctx context.Context, set int, target string) error {
+			if set < 0 || set >= len(o.Image.Files) {
+				return fmt.Errorf("the image holds no snapshot of file set %d", set)
+			}
+			return o.Files(ctx, o.Image.Files[set], target, func(done float64) {
+				report("files", (float64(filesDone)+done)/float64(sets))
+			})
+		},
+		Step: func(s Step, done bool, _ error) {
+			if !done {
+				return
+			}
+			ran++
+			switch {
+			case s.Kind == StepFiles:
+				filesDone++
+				report("files", float64(filesDone)/float64(sets))
+			case ran > lastFiles+1 && ran <= len(rp.Steps) && boot > 0:
+				report("boot", float64(ran-lastFiles-1)/float64(boot))
+			}
+		},
+	}
+	report("files", 0)
+	if err := Execute(ctx, rp, o.Image.Records, h); err != nil {
+		return nil, err
+	}
+	return rp.Notes, nil
+}
+
+// takenBesides is what the disks of s other than disk hold, which a restore
+// onto disk must not take as well.
+func (s *Stack) takenBesides(disk string) Taken {
+	var t Taken
+	elsewhere := func(dev string) bool {
+		on := s.DiskOf(dev)
+		return len(on) > 0 && !slices.Contains(on, disk)
+	}
+	for _, d := range s.Devices {
+		if d.UUID != "" && elsewhere(d.Name) {
+			t.UUIDs = append(t.UUIDs, d.UUID)
+		}
+	}
+	for _, g := range s.Groups {
+		mine := false
+		for _, pv := range g.PVs {
+			if elsewhere(pv.Device) {
+				t.PVs = append(t.PVs, pv.UUID)
+			} else {
+				mine = true
+			}
+		}
+		if !mine {
+			t.Groups = append(t.Groups, g.Name)
+		}
+	}
+	for _, p := range s.Pools {
+		if slices.ContainsFunc(p.Members(), elsewhere) {
+			t.Pools = append(t.Pools, p.Name)
+		}
+	}
+	return t
+}
