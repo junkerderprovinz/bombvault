@@ -704,23 +704,26 @@ func TestLabRunningSystemDiskComesBackThroughTheHelper(t *testing.T) {
 
 // TestLabEncryptedRootInLVMComesBackThroughTheHelper images a disk whose
 // root lies in a LUKS container on a logical volume, mounted as a running
-// system has it, and restores it onto another disk through the helper: the
-// passphrase is tried before anything is written, then opens the restored
-// container.
+// system has it, and restores it onto another disk through the helper. The
+// plain /boot partition puts the image in file mode, so the restore needs
+// the passphrase: it is tried before anything is written, then opens the
+// restored container.
 func TestLabEncryptedRootInLVMComesBackThroughTheHelper(t *testing.T) {
 	labOnly(t)
 	ctx := context.Background()
 	a := loop(t, "a", "900M")
 	m := filepath.Join(t.TempDir(), "sys")
-	sh(t, fmt.Sprintf(`sgdisk -n1:0:+64M -t1:ef00 -n2:0:0 -t2:8e00 %[1]s >/dev/null
+	sh(t, fmt.Sprintf(`sgdisk -n1:0:+64M -t1:ef00 -n2:0:+128M -t2:8300 -n3:0:0 -t3:8e00 %[1]s >/dev/null
 udevadm settle
 mkfs.vfat -n LABESP %[1]sp1 >/dev/null
-pvcreate -q %[1]sp2 && vgcreate -q labcvg %[1]sp2
+mkfs.ext4 -q -L labcboot %[1]sp2
+pvcreate -q %[1]sp3 && vgcreate -q labcvg %[1]sp3
 lvcreate -q -y -L 400M -n root labcvg
 printf '%%s' '%[2]s' | cryptsetup luksFormat -q --type luks2 --pbkdf pbkdf2 --pbkdf-force-iterations 1000 /dev/labcvg/root -
 printf '%%s' '%[2]s' | cryptsetup open --key-file - /dev/labcvg/root labcroot
 mkfs.ext4 -q -L labcroot /dev/mapper/labcroot
 mkdir -p %[3]s && mount /dev/mapper/labcroot %[3]s
+mkdir -p %[3]s/boot && mount %[1]sp2 %[3]s/boot
 mkdir -p %[3]s/boot/efi %[3]s/etc && mount %[1]sp1 %[3]s/boot/efi
 echo 'labcroot /dev/labcvg/root none luks' > %[3]s/etc/crypttab
 echo 'ID=debian' > %[3]s/etc/os-release`, a, labKey, m))
@@ -769,6 +772,7 @@ losetup -d %s`, m, a))
 		t.Fatal(err)
 	}
 	c := loop(t, "c", "900M")
+	sh(t, "sgdisk -o "+c+" >/dev/null")
 	tg, err := src.OpenTarget(ctx, identities(t, src, c)[0])
 	if err != nil {
 		t.Fatal(err)
@@ -850,6 +854,7 @@ echo 'ID=debian' > %[2]s/etc/os-release`, a, m))
 	}
 
 	b := loop(t, "b", "900M")
+	sh(t, "sgdisk -o "+b+" >/dev/null")
 	tg, err := src.OpenTarget(ctx, identities(t, src, b)[0])
 	if err != nil {
 		t.Fatal(err)
@@ -888,6 +893,44 @@ zpool import -d /dev -R %[1]s/pool labrpool_restored`, r))
 	}
 	if got := sh(t, "cat "+r+"/etc/default/grub"); got != `GRUB_CMDLINE_LINUX="rd.lvm.lv=labrvg_restored/root root=ZFS=labrpool_restored/home"` {
 		t.Errorf("grub defaults:\n%s", got)
+	}
+}
+
+// TestLabZFSImageForTheStick images a disk whose system lives on a ZFS pool
+// in file mode into BV_STICK_REPO, for the rescue stick's end-to-end run to
+// restore, and writes the checksums of its files to BV_STICK_SUMS. The pool
+// keeps to the features of OpenZFS 2.1, so the runner can import the pool
+// the stick makes and compare them.
+func TestLabZFSImageForTheStick(t *testing.T) {
+	labOnly(t)
+	repo, sums := os.Getenv("BV_STICK_REPO"), os.Getenv("BV_STICK_SUMS")
+	if repo == "" || sums == "" {
+		t.Skip("BV_STICK_REPO and BV_STICK_SUMS name the repository and the checksum file")
+	}
+	password := os.Getenv("BV_STICK_PASSWORD")
+	ctx := context.Background()
+	a := loop(t, "zstick", "600M")
+	m := filepath.Join(t.TempDir(), "sys")
+	sh(t, fmt.Sprintf(`sgdisk -n1:0:0 -t1:bf01 %[1]s >/dev/null
+udevadm settle
+zpool create -f -o compatibility=openzfs-2.1-linux -O mountpoint=%[2]s labstick %[1]sp1
+zfs create labstick/home
+mkdir -p %[2]s/etc %[2]s/dev %[2]s/proc %[2]s/sys %[2]s/run
+echo 'ID=debian' > %[2]s/etc/os-release`, a, m))
+	t.Cleanup(func() { _ = exec.Command("zpool", "export", "-f", "labstick").Run() })
+	fill(t, m, "root")
+	fill(t, m+"/home", "home")
+	sh(t, fmt.Sprintf("sync && cd %s && sha256sum docs/hello.txt docs/deep/blob.bin home/docs/hello.txt home/docs/deep/blob.bin > %s", m, sums))
+
+	src := labServer(t, m)
+	files := linuxdisk.FileRepo{
+		Location: repo, Env: []string{"RESTIC_PASSWORD=" + password}, Host: "zfs",
+		Tags: []string{diskimage.FilesTag("zfs"), diskimage.RunTag("1")},
+	}
+	r := rescue.Repo{Location: repo, Mode: restic.Mode{Encrypted: true, Password: password}}
+	cat := rescue.ResticCatalog{Restic: restic.Restic{Bin: "restic", CacheDir: t.TempDir()}, Work: t.TempDir()}
+	if _, err := cat.Backup(ctx, r, "zfs", filesSource{src, files}, identities(t, src, a)); err != nil {
+		t.Fatal(err)
 	}
 }
 

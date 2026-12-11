@@ -28,6 +28,15 @@ btrfs-progs
 ntfs-3g
 util-linux
 
+# ZFS pools. dkms builds the module for the stick's kernel while the image
+# is made, which needs the kernel headers and a compiler there.
+zfsutils-linux
+zfs-dkms
+linux-headers-amd64
+gcc
+make
+libc6-dev
+
 # Boot repair.
 efibootmgr
 libhivex-bin

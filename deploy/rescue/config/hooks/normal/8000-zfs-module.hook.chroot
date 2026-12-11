@@ -1,0 +1,11 @@
+#!/bin/sh
+# Restoring a ZFS pool needs the module dkms builds for the stick's kernel,
+# so a kernel left without it fails the build instead of a restore.
+set -e
+for dir in /lib/modules/*/; do
+	kernel=$(basename "$dir")
+	if [ -z "$(find "$dir" -name 'zfs.ko*' -print -quit)" ]; then
+		dkms autoinstall -k "$kernel"
+	fi
+	modinfo -k "$kernel" -F vermagic zfs
+done
