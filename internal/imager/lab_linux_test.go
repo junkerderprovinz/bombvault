@@ -1034,6 +1034,7 @@ func raidPair(t *testing.T, a, b, name, m string) {
 udevadm settle
 mdadm --create /dev/md/%[3]s --run --level=1 --raid-devices=2 --metadata=1.2 --homehost=lab --name=%[3]s %[1]sp1 %[2]sp1
 mkfs.ext4 -q -L %[3]s /dev/md/%[3]s
+udevadm trigger --settle /dev/md/%[3]s
 mkdir -p %[4]s && mount /dev/md/%[3]s %[4]s
 mkdir -p %[4]s/etc && echo 'ID=debian' > %[4]s/etc/os-release`, a, b, name, m))
 	t.Cleanup(func() {
@@ -1426,7 +1427,9 @@ zpool set bootfs=rpool/ROOT/debian rpool`, src, m, cache))
 		_ = exec.Command("umount", "-R", m+"/boot/efi").Run()
 		_ = exec.Command("zpool", "export", "-f", "rpool").Run()
 	})
-	sh(t, fmt.Sprintf(`rsync -aHAX --one-file-system --exclude=/tmp/* --exclude=/var/tmp/* --exclude=/usr/src/* \
+	// Something in the copied system can keep its sysfs busy after the
+	// chroot. The log then shows what before the lazy unmount.
+	t.Log(sh(t, fmt.Sprintf(`rsync -aHAX --one-file-system --exclude=/tmp/* --exclude=/var/tmp/* --exclude=/usr/src/* \
 	--exclude=/var/lib/dkms/* --exclude=/var/cache/apt/* --exclude=/var/lib/apt/lists/* --exclude=/usr/share/doc/* \
 	--exclude=/usr/share/man/* --exclude=/var/log/journal/* --exclude=/home/* --exclude=/root/* --exclude=/mnt/* / %[1]s/
 mkdir -p %[1]s/boot/efi %[1]s/etc/zfs %[1]s/etc/default/grub.d %[1]s/home/alice && echo alice > %[1]s/home/alice/hello.txt
@@ -1439,8 +1442,9 @@ chroot %[1]s update-initramfs -u -k all >/dev/null
 chroot %[1]s grub-mkconfig -o /boot/grub/grub.cfg 2>/dev/null
 chroot %[1]s grub-install --target=x86_64-efi --efi-directory=/boot/efi --no-nvram 2>&1
 echo MODULES=dep > %[1]s/etc/initramfs-tools/conf.d/dep
-umount %[1]s/dev %[1]s/proc %[1]s/sys %[1]s/run
-umount %[1]s/boot/efi`, m, cache, src))
+umount %[1]s/dev %[1]s/proc %[1]s/run
+umount %[1]s/sys || { grep " %[1]s/sys" /proc/self/mountinfo; ls -l /proc/*/root /proc/*/cwd 2>/dev/null | grep %[1]s; umount -R -l %[1]s/sys; }
+umount %[1]s/boot/efi`, m, cache, src)))
 	oldGUID := sh(t, "zpool get -H -o value guid rpool")
 
 	set := openSet(t, labServer(t, m), src)
