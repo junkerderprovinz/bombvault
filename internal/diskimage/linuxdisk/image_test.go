@@ -3,6 +3,8 @@ package linuxdisk
 import (
 	"context"
 	"encoding/json"
+	"errors"
+	"os"
 	"slices"
 	"strings"
 	"testing"
@@ -129,21 +131,65 @@ func TestRestoreImageRefusesAnImageThatSpansDisks(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := im.Restorable(nil); err == nil || !strings.Contains(err.Error(), "disks") {
+	if _, err := im.Secrets(); err == nil || !strings.Contains(err.Error(), "disks") {
 		t.Fatalf("err = %v", err)
 	}
 }
 
-func TestAnEncryptedFileModeImageAsksForItsPassphrase(t *testing.T) {
+// encryptedStack is systemStack with its root inside a LUKS container.
+func encryptedStack() Stack {
 	s := systemStack()
 	s.Devices[2].FSType, s.Devices[2].Mounts = "crypto_LUKS", nil
 	s.Devices = append(s.Devices, Device{Name: "dm-0", Kind: KindCrypt, Parents: []string{"sda2"}, FSType: "ext4", UUID: "9d0e", Mounts: []Mount{{Target: "/", Root: "/"}}})
 	s.Crypts = []Crypt{{Device: "sda2", UUID: "c7a1", Type: "luks2"}}
-	im := Image{Stack: s, Plan: PlanSet(s), Records: map[string][]byte{"sfdisk/sda.dump": nil}}
-	if err := im.Restorable(nil); err == nil || !strings.Contains(err.Error(), "passphrase") {
-		t.Fatalf("err = %v", err)
+	return s
+}
+
+func TestAnEncryptedFileModeImageNamesThePassphrasesItNeeds(t *testing.T) {
+	s := encryptedStack()
+	im := Image{Stack: s, Plan: PlanSet(s), Records: map[string][]byte{"sfdisk/sda.dump": nil, "luks/c7a1.img": []byte("header")}}
+	got, err := im.Secrets()
+	if err != nil {
+		t.Fatal(err)
 	}
-	if err := im.Restorable(map[string][]byte{"*": []byte("pw")}); err != nil {
-		t.Fatalf("with the passphrase: %v", err)
+	if want := []Secret{{Kind: SecretLUKS, ID: "c7a1", Name: "/"}}; !slices.Equal(got, want) {
+		t.Fatalf("secrets %+v, want %+v", got, want)
+	}
+	plain := systemStack()
+	if got, err := (Image{Stack: plain, Plan: PlanSet(plain), Records: map[string][]byte{"sfdisk/sda.dump": nil}}).Secrets(); err != nil || len(got) != 0 {
+		t.Fatalf("an image without encryption asks for %+v: %v", got, err)
+	}
+}
+
+func TestCheckKeysOpensEachLUKSHeaderOfTheImageWithItsPassphrase(t *testing.T) {
+	s := encryptedStack()
+	im := Image{Stack: s, Plan: PlanSet(s), Records: map[string][]byte{"sfdisk/sda.dump": nil, "luks/c7a1.img": []byte("header")}}
+	dir := t.TempDir()
+	var cmds []string
+	right := func(_ context.Context, stdin []byte, name string, args ...string) error {
+		cmds = append(cmds, name+" "+strings.Join(args[:len(args)-1], " "))
+		if b, err := os.ReadFile(args[len(args)-1]); err != nil || string(b) != "header" {
+			t.Errorf("the header handed to %s reads %q: %v", name, b, err)
+		}
+		if string(stdin) != "pw" {
+			return errors.New("exit status 2")
+		}
+		return nil
+	}
+	if err := CheckKeys(context.Background(), im, map[string][]byte{"c7a1": []byte("pw")}, dir, right); err != nil {
+		t.Fatal(err)
+	}
+	if want := []string{"cryptsetup open --test-passphrase --key-file -"}; !slices.Equal(cmds, want) {
+		t.Errorf("ran %q", cmds)
+	}
+	if left, _ := os.ReadDir(dir); len(left) != 0 {
+		t.Errorf("the header stays behind in %s", dir)
+	}
+	err := CheckKeys(context.Background(), im, map[string][]byte{"*": []byte("wrong")}, dir, right)
+	if !errors.As(err, new(PassphraseError)) || !strings.Contains(err.Error(), "holds /") {
+		t.Errorf("a wrong passphrase: %v", err)
+	}
+	if err := CheckKeys(context.Background(), im, nil, dir, right); !errors.As(err, new(PassphraseError)) {
+		t.Errorf("a missing passphrase: %v", err)
 	}
 }

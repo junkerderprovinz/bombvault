@@ -27,7 +27,7 @@ const (
 
 // Protocol is the version of the requests below; the instance refuses a
 // helper that speaks another one and offers to set it up again.
-const Protocol = 3
+const Protocol = 4
 
 // Verbs the helper answers.
 const (
@@ -45,6 +45,9 @@ const (
 	// VerbRestore rebuilds what a file mode image keeps as files on the
 	// disk its blocks went onto.
 	VerbRestore = "restore"
+	// VerbKeys tries the passphrases of a restore on the LUKS headers its
+	// image kept, before anything is written.
+	VerbKeys = "keys"
 	// VerbWrite writes the image passed as the request's descriptor onto
 	// the removable whole disk Device, for the rescue stick.
 	VerbWrite = "write"
@@ -56,6 +59,9 @@ const (
 	CodeBusy    = "busy"
 	CodeInvalid = "invalid"
 	CodeFailed  = "failed"
+	// CodeKey refuses a passphrase that is missing or doesn't open its
+	// volume.
+	CodeKey = "passphrase"
 )
 
 // Request is one request on the socket.
@@ -85,10 +91,13 @@ type BackupRequest struct {
 
 // RestoreRequest asks for the file sets of an image to come back onto the
 // disk Device, which holds the image's blocks already. Records are those of
-// the image's disk, Repo and Env where its snapshots lie.
+// the image's disk, Repo and Env where its snapshots lie. Keys are the
+// passphrases of its encrypted volumes, as linuxdisk.RestoreOptions takes
+// them.
 type RestoreRequest struct {
 	Device  string            `json:"device"`
 	Records map[string][]byte `json:"records"`
+	Keys    map[string][]byte `json:"keys,omitempty"`
 	Repo    string            `json:"repo"`
 	Env     map[string]string `json:"env,omitempty"`
 }

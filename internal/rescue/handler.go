@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/junkerderprovinz/bombvault/internal/diskimage"
+	"github.com/junkerderprovinz/bombvault/internal/diskimage/linuxdisk"
 	"github.com/junkerderprovinz/bombvault/internal/rescuemedia"
 )
 
@@ -224,6 +225,9 @@ func planReason(err error) string {
 		if errors.Is(err, c.err) {
 			return c.code
 		}
+	}
+	if errors.As(err, new(linuxdisk.PassphraseError)) {
+		return "passphrase"
 	}
 	return "other"
 }

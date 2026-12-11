@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"os"
+	"path/filepath"
 	"slices"
 )
 
@@ -78,11 +80,50 @@ func ReadImage(records map[string][]byte) (im Image, ok bool, err error) {
 	return im, true, nil
 }
 
-// Restorable tells whether the image can come back onto one disk with the
-// passphrases in keys, before anything is written.
-func (im Image) Restorable(keys map[string][]byte) error {
-	_, err := ImageRestore{Image: im, Target: "target", Mount: "/restore", Keys: keys}.plan()
-	return err
+// Secrets are the passphrases a restore of the image asks for. It fails
+// when the image can't come back onto one disk.
+func (im Image) Secrets() ([]Secret, error) {
+	rp, err := ImageRestore{Image: im, Target: "target", Mount: "/restore", Keys: map[string][]byte{"*": nil}}.plan()
+	return rp.Secrets, err
+}
+
+// PassphraseError says a passphrase a restore needs is missing or doesn't
+// open its volume.
+type PassphraseError string
+
+func (e PassphraseError) Error() string { return string(e) }
+
+// CheckKeys tries the passphrase in keys of each LUKS container the image
+// asks for on the header it kept of that container, before anything is
+// written. dir holds each header while it is tried.
+func CheckKeys(ctx context.Context, im Image, keys map[string][]byte, dir string, run func(ctx context.Context, stdin []byte, name string, args ...string) error) error {
+	secrets, err := im.Secrets()
+	if err != nil {
+		return err
+	}
+	for _, sec := range secrets {
+		key, ok := keys[sec.ID]
+		if !ok {
+			key, ok = keys["*"]
+		}
+		if !ok {
+			return PassphraseError(fmt.Sprintf("the passphrase for %s is missing", sec.what()))
+		}
+		header, kept := im.Records["luks/"+sec.ID+".img"]
+		if sec.Kind != SecretLUKS || !kept {
+			continue
+		}
+		p := filepath.Join(dir, "luks-"+sec.ID+".img")
+		if err := os.WriteFile(p, header, 0o600); err != nil {
+			return err
+		}
+		err := run(ctx, key, "cryptsetup", "open", "--test-passphrase", "--key-file", "-", p)
+		_ = os.Remove(p)
+		if err != nil {
+			return PassphraseError(fmt.Sprintf("the passphrase given for %s doesn't open it", sec.what()))
+		}
+	}
+	return nil
 }
 
 // ImageRestore is a restore of what a file mode image keeps as files, onto

@@ -269,6 +269,11 @@ func (x *session) do(ctx context.Context, cn conn, req Request, fds []int) error
 			return &Error{Code: CodeInvalid, Msg: "restore without details"}
 		}
 		return x.restore(ctx, cn, *req.Restore)
+	case VerbKeys:
+		if req.Restore == nil {
+			return &Error{Code: CodeInvalid, Msg: "passphrases without an image"}
+		}
+		return x.checkKeys(ctx, cn, *req.Restore)
 	}
 	return &Error{Code: CodeInvalid, Msg: fmt.Sprintf("unknown request %q", req.Verb)}
 }

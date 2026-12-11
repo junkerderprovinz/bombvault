@@ -37,12 +37,26 @@ type fileModeImages struct {
 	// noFiles leaves the record of the file set out, as images taken before
 	// file sets were backed up did.
 	noFiles bool
+	// encrypted puts the root inside a LUKS container whose passphrase is
+	// "pw".
+	encrypted bool
 
 	mu       sync.Mutex
 	mode     string
 	repo     linuxdisk.FileRepo
 	restored map[string][]byte
 	from     linuxdisk.FileRepo
+	keys     map[string][]byte
+}
+
+func (s *fileModeImages) CheckKeys(_ context.Context, records, keys map[string][]byte) error {
+	if records["luks/c7a1.img"] == nil {
+		return errors.New("no header")
+	}
+	if string(keys["c7a1"]) != "pw" {
+		return linuxdisk.PassphraseError("the passphrase given for the encrypted volume that holds / doesn't open it")
+	}
+	return nil
 }
 
 func fileModeStack() linuxdisk.Stack {
@@ -72,6 +86,12 @@ func (s *fileModeImages) OpenFiles(ctx context.Context, ids []diskimage.Identity
 	}
 	st := fileModeStack()
 	records := map[string][]byte{"sfdisk/sda.dump": []byte("label: gpt\n")}
+	if s.encrypted {
+		st.Devices[1].FSType, st.Devices[1].Mounts = "crypto_LUKS", nil
+		st.Devices = append(st.Devices, linuxdisk.Device{Name: "dm-0", Kind: linuxdisk.KindCrypt, Parents: []string{"sda1"}, FSType: "ext4", UUID: "9d0e", Mounts: []linuxdisk.Mount{{Target: "/", Root: "/"}}})
+		st.Crypts = []linuxdisk.Crypt{{Device: "sda1", Mapper: "root", UUID: "c7a1", Type: "luks2"}}
+		records["luks/c7a1.img"] = []byte("header")
+	}
 	for name, v := range map[string]any{
 		linuxdisk.RecordStack: st, linuxdisk.RecordPlan: linuxdisk.PlanSet(st),
 		linuxdisk.RecordFiles: []linuxdisk.FileSnapshot{{ID: files.Summary.SnapshotID, Path: "/"}},
@@ -119,9 +139,9 @@ type filesTargetFake struct {
 	src *fileModeImages
 }
 
-func (t filesTargetFake) RestoreFiles(_ context.Context, records map[string][]byte, r linuxdisk.FileRepo, progress func(string, float64)) ([]linuxdisk.Note, error) {
+func (t filesTargetFake) RestoreFiles(_ context.Context, records, keys map[string][]byte, r linuxdisk.FileRepo, progress func(string, float64)) ([]linuxdisk.Note, error) {
 	t.src.mu.Lock()
-	t.src.restored, t.src.from = records, r
+	t.src.restored, t.src.from, t.src.keys = records, r, keys
 	t.src.mu.Unlock()
 	progress("files", 1)
 	progress("boot", 1)
@@ -305,5 +325,41 @@ func TestTheFileSetsOfAnImageTheKeepRuleLetGoAreForgottenWithIt(t *testing.T) {
 	}
 	if got := left(diskimage.FilesTag("s2")); !slices.Equal(got, []string{otherSet}) {
 		t.Errorf("the file sets of another set went too: %v", got)
+	}
+}
+
+func TestAnEncryptedFileModeImageAsksForItsPassphraseAndTriesItBeforeWriting(t *testing.T) {
+	f, src := newFileModeFixture(t)
+	src.encrypted = true
+	id := f.createSet()
+	if _, err := f.svc.BackupDiskSet(context.Background(), id); err != nil {
+		t.Fatal(err)
+	}
+	image := f.do(http.MethodGet, "/api/disks/images?set="+id, nil)["images"].([]any)[0].(map[string]any)["id"].(string)
+	ask := map[string]any{"image": image, "source": "SRC1", "target": "DST1"}
+	plan, _ := f.do(http.MethodPost, "/api/disks/restore/plan", ask)["plan"].(map[string]any)
+	secrets, _ := plan["secrets"].([]any)
+	if len(secrets) != 1 || secrets[0].(map[string]any)["id"] != "c7a1" || secrets[0].(map[string]any)["name"] != "/" {
+		t.Fatalf("the plan asks for %v", plan["secrets"])
+	}
+	ask["typed"] = "Disk B"
+	for keys, want := range map[string]any{"none": nil, "wrong": map[string]string{"c7a1": "nope"}} {
+		ask["keys"] = want
+		_, res := f.call(http.MethodPost, "/api/disks/restore", ask)
+		if res["ok"] == true || res["reason"] != "passphrase" {
+			t.Fatalf("a restore with %s passphrase = %v", keys, res)
+		}
+	}
+	if src.restored != nil {
+		t.Fatal("the restore went ahead without the passphrase")
+	}
+	ask["keys"] = map[string]string{"c7a1": "pw"}
+	res := f.do(http.MethodPost, "/api/disks/restore", ask)
+	job := f.waitForRestore(res["job"].(map[string]any))
+	if job["phase"] != "done" {
+		t.Fatalf("restore job = %v", job)
+	}
+	if string(src.keys["c7a1"]) != "pw" {
+		t.Errorf("the helper got the passphrases %v", src.keys)
 	}
 }

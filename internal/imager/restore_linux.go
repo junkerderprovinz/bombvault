@@ -138,16 +138,12 @@ func (x *session) restore(ctx context.Context, cn conn, r RestoreRequest) error 
 	if _, err := restoreTarget(st, r.Device, x.srv.Loops); err != nil {
 		return err
 	}
-	run := x.srv.RunStep
-	if run == nil {
-		run = linuxdisk.RunCommand
-	}
 	var sendErr error
 	notes, err := linuxdisk.RestoreImage(ctx, linuxdisk.ImageRestore{
-		Image: im, Target: r.Device, Live: st,
+		Image: im, Target: r.Device, Live: st, Keys: r.Keys,
 		Mount:   filepath.Join(x.srv.StateDir, "restore"),
 		Machine: linuxdisk.MachineID(x.srv.Root),
-		Run:     run,
+		Run:     x.srv.runStep(),
 		Files: func(ctx context.Context, snap linuxdisk.FileSnapshot, target string, progress func(float64)) error {
 			return x.srv.resticRestore(ctx, r, snap, target, progress)
 		},
@@ -166,6 +162,27 @@ func (x *session) restore(ctx context.Context, cn conn, r RestoreRequest) error 
 		return err
 	}
 	return cn.send(Response{Notes: notes}, nil)
+}
+
+// checkKeys tries the passphrases of r on the LUKS headers its image kept.
+func (x *session) checkKeys(ctx context.Context, cn conn, r RestoreRequest) error {
+	im, ok, err := linuxdisk.ReadImage(r.Records)
+	if err != nil || !ok {
+		return &Error{Code: CodeInvalid, Msg: "the image keeps no file systems as files"}
+	}
+	if err := linuxdisk.CheckKeys(ctx, im, r.Keys, x.srv.StateDir, x.srv.runStep()); errors.As(err, new(linuxdisk.PassphraseError)) {
+		return &Error{Code: CodeKey, Msg: err.Error()}
+	} else if err != nil {
+		return err
+	}
+	return cn.send(Response{}, nil)
+}
+
+func (s *Server) runStep() func(ctx context.Context, stdin []byte, name string, args ...string) error {
+	if s.RunStep != nil {
+		return s.RunStep
+	}
+	return linuxdisk.RunCommand
 }
 
 // resticRestore has restic, as root, restore snap into target, so every

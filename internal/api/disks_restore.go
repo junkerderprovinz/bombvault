@@ -148,6 +148,9 @@ type diskRestoreAsk struct {
 	// NewIDs gives the copy disk and partition IDs of its own, for a copy
 	// that stays next to the disk it was imaged from.
 	NewIDs bool `json:"newIds"`
+	// Keys are the passphrases of the encrypted volumes of a file mode
+	// image, by the ID of each secret its plan asks for.
+	Keys map[string]string `json:"keys,omitempty"`
 }
 
 type diskPlanStep struct {
@@ -172,6 +175,9 @@ type diskRestorePlan struct {
 	// SourceAttached says the disk the image was taken from is connected
 	// too, so the copy keeps its IDs only by staying offline.
 	SourceAttached bool `json:"sourceAttached,omitempty"`
+	// Secrets are the passphrases a file mode image asks for before it
+	// comes back.
+	Secrets []linuxdisk.Secret `json:"secrets,omitempty"`
 }
 
 // restoreWriteRate is the rough rate a restore writes at, for the estimate.
@@ -254,7 +260,7 @@ func (s *Service) planDiskRestore(ctx context.Context, ask diskRestoreAsk) (plan
 		return plannedRestore{}, err
 	}
 	ref, disk, target, repo := sides.ref, sides.source, sides.target, sides.repo
-	records, err := s.fileModeImage(ctx, repo, ask.Image, disk)
+	records, secrets, err := s.fileModeImage(ctx, repo, ask.Image, disk)
 	if err != nil {
 		return plannedRestore{}, err
 	}
@@ -280,6 +286,7 @@ func (s *Service) planDiskRestore(ctx context.Context, ask diskRestoreAsk) (plan
 		Target:     newDiskView(target, sides.targetLayout),
 		WriteBytes: plan.Used(),
 		Steps:      []diskPlanStep{},
+		Secrets:    secrets,
 	}
 	v.Image = diskImageView{ID: ask.Image, SetID: ref.set.ID, Disks: []diskView{v.Source}}
 	for k, pp := range plan.Partitions {
@@ -469,6 +476,16 @@ func (s *Service) StartDiskRestore(ctx context.Context, ask diskRestoreAsk, type
 	if pr.view.Target.System {
 		return diskRestoreJobView{}, errDiskTargetSystem
 	}
+	var keys map[string][]byte
+	if len(pr.view.Secrets) > 0 {
+		keys = map[string][]byte{}
+		for id, k := range ask.Keys {
+			keys[id] = []byte(k)
+		}
+		if err := s.checkKeys(ctx, pr.records, keys); err != nil {
+			return diskRestoreJobView{}, err
+		}
+	}
 	view := diskRestoreJobView{
 		TotalBytes: pr.view.WriteBytes, NoTPM: ask.NoTPM,
 		BitLocker: slices.ContainsFunc(pr.view.Source.Partitions, windowsBitLocker),
@@ -498,7 +515,7 @@ func (s *Service) StartDiskRestore(ctx context.Context, ask diskRestoreAsk, type
 			if err != nil {
 				return res, err
 			}
-			return res, restoreFiles(ctx, t, pr.records, pr.files, job, blocks)
+			return res, restoreFiles(ctx, t, pr.records, keys, pr.files, job, blocks)
 		}
 		res, err := diskimage.Restore(ctx, diskimage.RestoreOptions{Repo: pr.repo, Plan: pr.plan, Target: t, TwoWay: ask.Quick && pr.plan.SameDisk})
 		if b, ok := t.(diskimage.BootPreparer); ok && err == nil && pr.view.Source.OS == "windows" {
@@ -589,6 +606,9 @@ func diskReason(err error) string {
 	}
 	if r := (bootRefusal{}); errors.As(err, &r) {
 		return r.code
+	}
+	if errors.As(err, new(linuxdisk.PassphraseError)) {
+		return "passphrase"
 	}
 	return ""
 }

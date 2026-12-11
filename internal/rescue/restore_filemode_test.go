@@ -3,6 +3,7 @@ package rescue_test
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"slices"
 	"strings"
@@ -147,5 +148,74 @@ func TestTheStickRefusesAFileModeImageWithoutItsFilesBeforeWriting(t *testing.T)
 	}
 	if tgt.id.Serial != "" {
 		t.Error("the disk was opened for an image that can't come back")
+	}
+}
+
+// encrypt puts the root of the image in cat inside a LUKS container whose
+// header the image kept.
+func encrypt(t *testing.T, cat *fakeCatalog) {
+	t.Helper()
+	var st linuxdisk.Stack
+	if err := json.Unmarshal(cat.records[linuxdisk.RecordStack], &st); err != nil {
+		t.Fatal(err)
+	}
+	st.Devices[2].FSType, st.Devices[2].Mounts = "crypto_LUKS", nil
+	st.Devices = append(st.Devices, linuxdisk.Device{Name: "dm-0", Kind: linuxdisk.KindCrypt, Parents: []string{"sda2"}, FSType: "ext4", UUID: "9d0e", Mounts: []linuxdisk.Mount{{Target: "/", Root: "/"}}})
+	st.Crypts = []linuxdisk.Crypt{{Device: "sda2", Mapper: "root", UUID: "c7a1", Type: "luks2"}}
+	for name, v := range map[string]any{linuxdisk.RecordStack: st, linuxdisk.RecordPlan: linuxdisk.PlanSet(st)} {
+		b, err := json.Marshal(v)
+		if err != nil {
+			t.Fatal(err)
+		}
+		cat.records[name] = b
+	}
+	cat.records["luks/c7a1.img"] = []byte("header")
+}
+
+func TestTheStickAsksForThePassphraseOfAnEncryptedImageAndTriesItBeforeWriting(t *testing.T) {
+	r := &fakeRunner{}
+	s, cat, tgt := linuxService(t, r, []linuxdisk.FileSnapshot{{ID: "5f2c9d1e", Path: "/", Bytes: 280 << 20}})
+	encrypt(t, cat)
+	ctx := context.Background()
+	ask := rescue.RestoreAsk{Image: "img-linux", Target: "nvme-S7KH", Typed: "samsung ssd 990 evo plus 2tb"}
+	p, err := s.Plan(ctx, ask)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := []linuxdisk.Secret{{Kind: linuxdisk.SecretLUKS, ID: "c7a1", Name: "/"}}; !slices.Equal(p.Secrets, want) {
+		t.Fatalf("the plan asks for %+v", p.Secrets)
+	}
+	if _, err := s.Start(ctx, ask); err == nil || !strings.Contains(err.Error(), "passphrase") {
+		t.Fatalf("a start without the passphrase: %v", err)
+	}
+	r.failOnce = map[string]error{"cryptsetup open --test-passphrase": errors.New("exit status 2")}
+	ask.Keys = map[string]string{"c7a1": "nope"}
+	if _, err := s.Start(ctx, ask); !errors.As(err, new(linuxdisk.PassphraseError)) || !strings.Contains(err.Error(), "doesn't open") {
+		t.Fatalf("a start with a wrong passphrase: %v", err)
+	}
+	if tgt.id.Serial != "" {
+		t.Fatal("the disk was opened before the passphrase was right")
+	}
+	ask.Keys = map[string]string{"c7a1": "pw"}
+	job, err := s.Start(ctx, ask)
+	if err != nil {
+		t.Fatal(err)
+	}
+	deadline := time.Now().Add(5 * time.Second)
+	for job.Phase != "done" && job.Phase != "failed" && time.Now().Before(deadline) {
+		time.Sleep(10 * time.Millisecond)
+		job, _ = s.Job(job.ID)
+	}
+	if job.Phase != "done" {
+		t.Fatalf("the restore ended as %+v", job)
+	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	opened := false
+	for line, in := range r.inputs {
+		opened = opened || strings.HasPrefix(line, "cryptsetup open --key-file - /dev/nvme0n1p2") && in == "pw"
+	}
+	if !opened {
+		t.Errorf("the container was not opened with its passphrase:\n%s", strings.Join(r.ran, "\n"))
 	}
 }

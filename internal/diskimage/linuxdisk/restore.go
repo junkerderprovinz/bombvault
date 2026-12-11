@@ -46,7 +46,31 @@ type RestorePlan struct {
 	Changed map[string]string `json:"changed,omitempty"`
 	// Notes are what the person restoring should know about the result.
 	Notes []Note `json:"notes,omitempty"`
+	// Secrets are the passphrases the restore takes from its Keys.
+	Secrets []Secret `json:"secrets,omitempty"`
 }
+
+// Secret is a passphrase a restore needs: of a LUKS container by its UUID,
+// or of an encrypted ZFS dataset by its name. Name is what the person knows
+// it by, the folder it holds or the dataset.
+type Secret struct {
+	Kind string `json:"kind"`
+	ID   string `json:"id"`
+	Name string `json:"name"`
+}
+
+func (sec Secret) what() string {
+	if sec.Kind == SecretZFS {
+		return "the encrypted dataset " + sec.Name
+	}
+	return "the encrypted volume that holds " + sec.Name
+}
+
+// Kinds of Secret.
+const (
+	SecretLUKS = "luks"
+	SecretZFS  = "zfs"
+)
 
 // Note is one thing to know about a restore, Code for the app to word it
 // and Text in plain English.
@@ -128,6 +152,7 @@ type restorer struct {
 	mappers map[string]string
 	made    map[string]bool
 	notes   []Note
+	secrets []Secret
 }
 
 // PlanRestore lays out how the disk set s, imaged by plan p, comes back on
@@ -167,7 +192,7 @@ func PlanRestore(s Stack, p Plan, o RestoreOptions) (RestorePlan, error) {
 	if c := r.poolCache(); c != "" {
 		r.cleanup = append(r.cleanup, Step{Kind: StepRun, Do: "Remove the pool cache of the restore", Cmd: []string{"rm", "-f", c}})
 	}
-	out := RestorePlan{Steps: r.steps, Cleanup: r.cleanup, Notes: r.notes}
+	out := RestorePlan{Steps: r.steps, Cleanup: r.cleanup, Notes: r.notes, Secrets: r.secrets}
 	if len(r.changed) > 0 {
 		out.Changed = r.changed
 	}
@@ -358,18 +383,47 @@ func (r *restorer) physicalVolume(g VolumeGroup, d Device) error {
 	return nil
 }
 
-// needsOpen tells whether a LUKS container holds a file system file mode
-// restores as files; any other container came back whole with the blocks.
+// needsOpen tells whether a LUKS container holds what file mode rebuilds: a
+// file system it restores as files, a pool or a volume group. Any other
+// container came back whole with the blocks.
 func (r *restorer) needsOpen(d Device) bool {
 	for _, c := range r.s.Children(d.Name) {
 		if c.Kind != KindCrypt {
 			continue
 		}
-		if _, inPool := r.s.PoolOf(c.Name); inPool || slices.ContainsFunc(r.p.Files, func(f FileSet) bool { return f.Device == c.Name }) {
+		if _, inPool := r.s.PoolOf(c.Name); inPool || c.FSType == "LVM2_member" || slices.ContainsFunc(r.p.Files, func(f FileSet) bool { return f.Device == c.Name }) {
 			return true
 		}
 	}
 	return false
+}
+
+// key is the passphrase of secret, its own or the one for all.
+func (r *restorer) key(sec Secret) ([]byte, bool) {
+	r.secrets = append(r.secrets, sec)
+	key, ok := r.o.Keys[sec.ID]
+	if !ok {
+		key, ok = r.o.Keys["*"]
+	}
+	return key, ok
+}
+
+// holds names the folder the first file set on top of device name shows up
+// at, or "" when none lies there.
+func (r *restorer) holds(name string) string {
+	for _, f := range r.p.Files {
+		for cur, depth := f.Device, 0; cur != "" && depth < 16; depth++ {
+			if cur == name {
+				return f.Target
+			}
+			d, ok := r.s.Device(cur)
+			if !ok || len(d.Parents) == 0 {
+				break
+			}
+			cur = d.Parents[0]
+		}
+	}
+	return ""
 }
 
 func (r *restorer) luks(d Device) error {
@@ -377,14 +431,15 @@ func (r *restorer) luks(d Device) error {
 	if !ok {
 		return fmt.Errorf("no LUKS record of %s", d.Name)
 	}
-	key, ok := r.o.Keys[c.UUID]
-	if !ok {
-		key, ok = r.o.Keys["*"]
+	dev := r.path(d.Name)
+	name := r.holds(d.Name)
+	if name == "" {
+		name = dev
 	}
+	key, ok := r.key(Secret{Kind: SecretLUKS, ID: c.UUID, Name: name})
 	if !ok {
 		return fmt.Errorf("the passphrase of the encrypted volume %s is missing", c.UUID)
 	}
-	dev := r.path(d.Name)
 	rec := "luks/" + c.UUID + ".img"
 	if _, ok := r.o.Records[rec]; ok {
 		r.run(StepRun, "Restore the LUKS header of "+dev, []string{"cryptsetup", "luksHeaderRestore", "--batch-mode", dev, "--header-backup-file", "@" + rec})
@@ -604,10 +659,7 @@ func (r *restorer) datasetOptions(ds Dataset) ([]string, []byte, error) {
 	if ds.Encryption == "" {
 		return opts, nil, nil
 	}
-	key, ok := r.o.Keys[ds.Name]
-	if !ok {
-		key, ok = r.o.Keys["*"]
-	}
+	key, ok := r.key(Secret{Kind: SecretZFS, ID: ds.Name, Name: ds.Name})
 	if !ok {
 		return nil, nil, fmt.Errorf("the passphrase of the encrypted dataset %s is missing", ds.Name)
 	}

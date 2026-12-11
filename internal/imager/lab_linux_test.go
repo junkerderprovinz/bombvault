@@ -672,7 +672,7 @@ func TestLabRunningSystemDiskComesBackThroughTheHelper(t *testing.T) {
 		t.Fatal(err)
 	}
 	var phases []string
-	notes, err := tg.(*Target).RestoreFiles(ctx, records, files, func(phase string, _ float64) {
+	notes, err := tg.(*Target).RestoreFiles(ctx, records, nil, files, func(phase string, _ float64) {
 		if len(phases) == 0 || phases[len(phases)-1] != phase {
 			phases = append(phases, phase)
 		}
@@ -700,6 +700,101 @@ func TestLabRunningSystemDiskComesBackThroughTheHelper(t *testing.T) {
 		t.Errorf("fstab still names the old root:\n%s", fstab)
 	}
 	t.Logf("root UUID %s, was %s, notes %+v", got, old, notes)
+}
+
+// TestLabEncryptedRootInLVMComesBackThroughTheHelper images a disk whose
+// root lies in a LUKS container on a logical volume, mounted as a running
+// system has it, and restores it onto another disk through the helper: the
+// passphrase is tried before anything is written, then opens the restored
+// container.
+func TestLabEncryptedRootInLVMComesBackThroughTheHelper(t *testing.T) {
+	labOnly(t)
+	ctx := context.Background()
+	a := loop(t, "a", "900M")
+	m := filepath.Join(t.TempDir(), "sys")
+	sh(t, fmt.Sprintf(`sgdisk -n1:0:+64M -t1:ef00 -n2:0:0 -t2:8e00 %[1]s >/dev/null
+udevadm settle
+mkfs.vfat -n LABESP %[1]sp1 >/dev/null
+pvcreate -q %[1]sp2 && vgcreate -q labcvg %[1]sp2
+lvcreate -q -y -L 400M -n root labcvg
+printf '%%s' '%[2]s' | cryptsetup luksFormat -q --type luks2 --pbkdf pbkdf2 --pbkdf-force-iterations 1000 /dev/labcvg/root -
+printf '%%s' '%[2]s' | cryptsetup open --key-file - /dev/labcvg/root labcroot
+mkfs.ext4 -q -L labcroot /dev/mapper/labcroot
+mkdir -p %[3]s && mount /dev/mapper/labcroot %[3]s
+mkdir -p %[3]s/boot/efi %[3]s/etc && mount %[1]sp1 %[3]s/boot/efi
+echo 'labcroot /dev/labcvg/root none luks' > %[3]s/etc/crypttab
+echo 'ID=debian' > %[3]s/etc/os-release`, a, labKey, m))
+	t.Cleanup(func() {
+		_ = exec.Command("umount", "--recursive", m).Run()
+		_ = exec.Command("cryptsetup", "close", "labcroot").Run()
+		_ = exec.Command("vgchange", "-q", "-an", "labcvg").Run()
+	})
+	fill(t, m, "root")
+	orig := t.TempDir()
+	sh(t, fmt.Sprintf("sync && cp -a %s/docs %s/etc %s/", m, m, orig))
+	luksUUID := blkid(t, "/dev/labcvg/root", "UUID")
+	fsUUID := blkid(t, "/dev/mapper/labcroot", "UUID")
+
+	src := labServer(t, m)
+	here := newRepo(t)
+	files := linuxdisk.FileRepo{
+		Location: here, Env: []string{"RESTIC_PASSWORD=" + labKey}, Host: "lab",
+		Tags: []string{diskimage.FilesTag("lab"), diskimage.RunTag("1")},
+	}
+	repo := rescue.Repo{Location: here, Mode: restic.Mode{Encrypted: true, Password: labKey}}
+	cat := rescue.ResticCatalog{Restic: restic.Restic{Bin: "restic", CacheDir: t.TempDir()}, Work: t.TempDir()}
+	if _, err := cat.Backup(ctx, repo, "lab", filesSource{src, files}, identities(t, src, a)); err != nil {
+		t.Fatal(err)
+	}
+	images, err := cat.Images(ctx, repo)
+	if err != nil || len(images) != 1 {
+		t.Fatalf("images %+v: %v", images, err)
+	}
+	records, err := cat.Records(ctx, images[0], 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sh(t, fmt.Sprintf(`umount --recursive %s
+cryptsetup close labcroot
+vgchange -q -an labcvg
+losetup -d %s`, m, a))
+
+	if err := src.CheckKeys(ctx, records, map[string][]byte{luksUUID: []byte("not it")}); !errors.As(err, new(linuxdisk.PassphraseError)) {
+		t.Fatalf("a wrong passphrase: %v", err)
+	}
+	keys := map[string][]byte{luksUUID: []byte(labKey)}
+	if err := src.CheckKeys(ctx, records, keys); err != nil {
+		t.Fatal(err)
+	}
+	c := loop(t, "c", "900M")
+	tg, err := src.OpenTarget(ctx, identities(t, src, c)[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = tg.Close() }()
+	plan, err := cat.Plan(ctx, images[0], 0, tg.Identity(), diskimage.GrowNone)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := cat.Restore(ctx, images[0], plan, tg, false, func(float64) {}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := tg.(*Target).RestoreFiles(ctx, records, keys, files, nil); err != nil {
+		t.Fatal(err)
+	}
+
+	sh(t, "udevadm settle && vgchange -q -ay labcvg")
+	if got := blkid(t, "/dev/labcvg/root", "UUID"); got != luksUUID {
+		t.Errorf("LUKS UUID %s, want %s", got, luksUUID)
+	}
+	r := t.TempDir()
+	sh(t, fmt.Sprintf("printf '%%s' '%s' | cryptsetup open --key-file - /dev/labcvg/root labcroot && mount -o ro /dev/mapper/labcroot %s", labKey, r))
+	t.Cleanup(func() { _ = exec.Command("umount", r).Run() })
+	if got := blkid(t, "/dev/mapper/labcroot", "UUID"); got != fsUUID {
+		t.Errorf("root UUID %s, want %s", got, fsUUID)
+	}
+	sameTree(t, orig+"/docs", r+"/docs")
+	sameTree(t, orig+"/etc", r+"/etc")
 }
 
 // TestLabZFSPoolComesBackInFileMode backs up a mirrored pool with a log

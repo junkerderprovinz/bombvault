@@ -50,6 +50,21 @@ func (s Source) dial(ctx context.Context) (*Client, error) {
 	return c, nil
 }
 
+// CheckKeys has the helper try keys on the LUKS headers the file mode image
+// of records kept.
+func (s Source) CheckKeys(ctx context.Context, records, keys map[string][]byte) error {
+	c, err := s.dial(ctx)
+	if err != nil {
+		return err
+	}
+	defer c.Close() //nolint:errcheck // nothing was written
+	err = c.CheckKeys(ctx, RestoreRequest{Records: records, Keys: keys})
+	if e := (*Error)(nil); errors.As(err, &e) && e.Code == CodeKey {
+		return linuxdisk.PassphraseError(e.Msg)
+	}
+	return err
+}
+
 // List names every disk of the machine.
 func (s Source) List(ctx context.Context) ([]diskimage.Identity, error) {
 	c, err := s.dial(ctx)
@@ -481,14 +496,14 @@ func (t *Target) Sync() error {
 // RestoreFiles brings back what a file mode image keeps as files once its
 // blocks are on the disk, from the records of the image's disk and the
 // repository r its snapshots lie in.
-func (t *Target) RestoreFiles(ctx context.Context, records map[string][]byte, r linuxdisk.FileRepo, progress func(phase string, done float64)) ([]linuxdisk.Note, error) {
+func (t *Target) RestoreFiles(ctx context.Context, records, keys map[string][]byte, r linuxdisk.FileRepo, progress func(phase string, done float64)) ([]linuxdisk.Note, error) {
 	if t.f != nil {
 		if err := t.f.Close(); err != nil {
 			return nil, err
 		}
 		t.f = nil
 	}
-	return t.c.Restore(ctx, RestoreRequest{Device: t.name, Records: records, Repo: r.Location, Env: envMap(r.Env)}, func(line string) {
+	return t.c.Restore(ctx, RestoreRequest{Device: t.name, Records: records, Keys: keys, Repo: r.Location, Env: envMap(r.Env)}, func(line string) {
 		var ev RestoreEvent
 		if progress != nil && json.Unmarshal([]byte(line), &ev) == nil {
 			progress(ev.Phase, ev.Done)

@@ -24,7 +24,13 @@ type fileModeSource interface {
 // filesTarget is a restore target that brings back what a file mode image
 // keeps as files, once the image's blocks are on it.
 type filesTarget interface {
-	RestoreFiles(ctx context.Context, records map[string][]byte, r linuxdisk.FileRepo, progress func(phase string, done float64)) ([]linuxdisk.Note, error)
+	RestoreFiles(ctx context.Context, records, keys map[string][]byte, r linuxdisk.FileRepo, progress func(phase string, done float64)) ([]linuxdisk.Note, error)
+}
+
+// keyChecker tries the passphrases of a restore of a file mode image on the
+// LUKS headers the image kept, before anything is written.
+type keyChecker interface {
+	CheckKeys(ctx context.Context, records, keys map[string][]byte) error
 }
 
 var (
@@ -150,41 +156,56 @@ func (s *Service) forgetLooseFiles(ctx context.Context, setID string, r diskimag
 }
 
 // fileModeImage reads what a file mode image of a Linux disk set needs for
-// a restore, before anything is written: nil when the disk holds blocks
-// alone.
-func (s *Service) fileModeImage(ctx context.Context, repo diskimage.Repo, image string, disk diskimage.SnapshotDisk) (map[string][]byte, error) {
+// a restore, before anything is written, and the passphrases it asks for:
+// nil when the disk holds blocks alone.
+func (s *Service) fileModeImage(ctx context.Context, repo diskimage.Repo, image string, disk diskimage.SnapshotDisk) (map[string][]byte, []linuxdisk.Secret, error) {
 	if disk.Layout.System["linux.mode"] != linuxdisk.ModeFiles {
-		return nil, nil
+		return nil, nil, nil
 	}
 	src, err := s.diskSource()
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	if _, ok := src.(fileModeSource); !ok {
-		return nil, errDiskFilesNeedHelper
+		return nil, nil, errDiskFilesNeedHelper
 	}
 	records, err := diskimage.ReadRecords(ctx, repo, image, disk.Manifest.Key)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	im, _, err := linuxdisk.ReadImage(records)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
-	if err := im.Restorable(nil); err != nil {
-		return nil, err
+	secrets, err := im.Secrets()
+	if err != nil {
+		return nil, nil, err
 	}
-	return records, nil
+	return records, secrets, nil
+}
+
+// checkKeys tells whether keys open every encrypted volume of the file mode
+// image of records, before anything is written.
+func (s *Service) checkKeys(ctx context.Context, records, keys map[string][]byte) error {
+	src, err := s.diskSource()
+	if err != nil {
+		return err
+	}
+	kc, ok := src.(keyChecker)
+	if !ok {
+		return errDiskFilesNeedHelper
+	}
+	return kc.CheckKeys(ctx, records, keys)
 }
 
 // restoreFiles brings back the files of a file mode image once its blocks
 // are on t, and leaves the notes of the restore on the job.
-func restoreFiles(ctx context.Context, t diskimage.Target, records map[string][]byte, r linuxdisk.FileRepo, job *diskRestoreJob, blocks float64) error {
+func restoreFiles(ctx context.Context, t diskimage.Target, records, keys map[string][]byte, r linuxdisk.FileRepo, job *diskRestoreJob, blocks float64) error {
 	ft, ok := t.(filesTarget)
 	if !ok {
 		return errDiskFilesNeedHelper
 	}
-	notes, err := ft.RestoreFiles(ctx, records, r, func(phase string, done float64) {
+	notes, err := ft.RestoreFiles(ctx, records, keys, r, func(phase string, done float64) {
 		switch phase {
 		case "files":
 			job.progress(100 * (blocks + done*(1-blocks)))

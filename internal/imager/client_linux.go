@@ -189,6 +189,13 @@ func (c *Client) Restore(ctx context.Context, r RestoreRequest, onEvent func(str
 	return resp.Notes, nil
 }
 
+// CheckKeys has the helper try the passphrases r.Keys on the LUKS headers
+// the image of r.Records kept.
+func (c *Client) CheckKeys(ctx context.Context, r RestoreRequest) error {
+	_, _, err := c.call(ctx, Request{Verb: VerbKeys, Restore: &r}, nil, nil)
+	return err
+}
+
 // Release drops the snapshots and mounts of the open disk set.
 func (c *Client) Release(ctx context.Context) error {
 	_, _, err := c.call(ctx, Request{Verb: VerbRelease}, nil, nil)

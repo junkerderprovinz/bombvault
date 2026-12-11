@@ -489,6 +489,52 @@ func TestRestoreNeedsTheKeyOfAnEncryptedDataset(t *testing.T) {
 	}
 }
 
+func TestRestoreNamesTheEncryptedDatasetsItNeedsAKeyFor(t *testing.T) {
+	rp, _ := restoreZFSLab(t, RestoreOptions{Keys: map[string][]byte{"*": []byte("pw")}})
+	if want := []Secret{{Kind: SecretZFS, ID: "labzfs/secret", Name: "labzfs/secret"}}; !slices.Equal(rp.Secrets, want) {
+		t.Fatalf("secrets %+v, want %+v", rp.Secrets, want)
+	}
+}
+
+func TestRestoreOpensALUKSContainerThatHoldsAVolumeGroup(t *testing.T) {
+	s := systemStack()
+	s.Devices[2].FSType, s.Devices[2].Mounts = "crypto_LUKS", nil
+	s.Devices = append(s.Devices,
+		Device{Name: "dm-0", Kind: KindCrypt, Parents: []string{"sda2"}, FSType: "LVM2_member"},
+		Device{Name: "dm-1", Kind: KindLVM, Parents: []string{"dm-0"}, FSType: "ext4", UUID: "9d0e", Mounts: []Mount{{Target: "/", Root: "/"}}},
+	)
+	s.Crypts = []Crypt{{Device: "sda2", Mapper: "dm_crypt-0", UUID: "c7a1", Type: "luks2"}}
+	s.Groups = []VolumeGroup{{Name: "ubuntu-vg", PVs: []PhysicalVolume{{Device: "dm-0", UUID: "pv0"}}, LVs: []LogicalVolume{{Name: "root", Device: "dm-1", Size: 32 * mib}}}}
+	p := PlanSet(s)
+	p.Mode = ModeFiles
+	rp, err := PlanRestore(s, p, RestoreOptions{
+		Targets: map[string]string{"sda": "/dev/vdb"}, Mount: "/m", Keys: map[string][]byte{"c7a1": []byte("pw")},
+		Records: map[string][]byte{"sfdisk/sda.dump": nil, "lvm/ubuntu-vg.vg": nil, "luks/c7a1.img": []byte("header")},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	lines := cmdLines(rp.Steps)
+	order := []string{
+		"cryptsetup luksHeaderRestore --batch-mode /dev/vdb2",
+		"cryptsetup open --key-file - /dev/vdb2 dm_crypt-0",
+		"pvcreate --force --force --yes --uuid pv0 --restorefile @lvm/ubuntu-vg.vg /dev/mapper/dm_crypt-0",
+		"vgcfgrestore --file @lvm/ubuntu-vg.vg ubuntu-vg",
+		"mkfs.ext4",
+	}
+	last := -1
+	for _, want := range order {
+		i := indexOf(t, lines, want)
+		if i <= last {
+			t.Fatalf("%q comes too early in\n%s", want, strings.Join(lines, "\n"))
+		}
+		last = i
+	}
+	if want := []Secret{{Kind: SecretLUKS, ID: "c7a1", Name: "/"}}; !slices.Equal(rp.Secrets, want) {
+		t.Errorf("secrets %+v, want %+v", rp.Secrets, want)
+	}
+}
+
 func TestRestoreRefusesAnImportedPoolOfTheSameName(t *testing.T) {
 	all := probeZFSLab(t)
 	s, _ := all.Select([]string{"loop0", "loop1", "loop2"})
