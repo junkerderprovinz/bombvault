@@ -1006,3 +1006,11 @@ func TestAnInstanceWithoutAPortOfItsOwnOffersNoDirectAddress(t *testing.T) {
 		t.Fatalf("direct address %q, want none: nothing answers on port 0", addr)
 	}
 }
+
+func TestAFreshInstanceOpensNothingOnTheNetwork(t *testing.T) {
+	in := newInstance(t, "desk", strings.Repeat("d4", 32))
+	in.svc.StartGroup()
+	if in.svc.pairing().Listening() {
+		t.Fatal("an instance in no group listens on the local network")
+	}
+}
