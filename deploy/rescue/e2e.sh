@@ -203,7 +203,8 @@ starget=$(echo "$disks" | jq -r '.disks[] | select(.serial == "E2ESPANA") | .id'
 sother=$(echo "$disks" | jq -r '.disks[] | select(.serial == "E2ESPANB") | .id')
 sname=$(echo "$disks" | jq -r '.disks[] | select(.serial == "E2ESPANA") | .model')
 sask="{\"image\":\"$simage\",\"source\":\"$sfirst\",\"target\":\"$starget\",\"others\":[{\"source\":\"$ssecond\",\"target\":\"$sother\"}]}"
-api /api/disks/restore/plan -d "$sask" | jq -e '.plan.others | length == 1'
+splan=$(api /api/disks/restore/plan -d "$sask")
+echo "$splan" | jq -e '.plan.others | length == 1' > /dev/null || { echo "::error::the plan of the spanning image leaves out its second disk: $splan"; exit 1; }
 job=$(api /api/disks/restore -d "${sask%\}},\"typed\":\"$sname\"}")
 echo "$job" | jq -e '.ok' > /dev/null || { echo "::error::the restore of the spanning image did not start: $job"; exit 1; }
 waitjob "$(echo "$job" | jq -r '.job.id')" "the restore of the spanning image"
