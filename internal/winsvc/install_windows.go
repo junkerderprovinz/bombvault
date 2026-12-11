@@ -92,7 +92,12 @@ func (sv Service) Uninstall() error {
 	if err := stopService(sv.Name, s); err != nil {
 		return err
 	}
-	return s.Delete()
+	// Windows removes a deleted service once its last handle closes, so a
+	// second uninstall can find it still listed and already on its way out.
+	if err := s.Delete(); err != nil && !errors.Is(err, windows.ERROR_SERVICE_MARKED_FOR_DELETE) {
+		return err
+	}
+	return nil
 }
 
 // Running reports whether s is installed and running. It asks only for the
