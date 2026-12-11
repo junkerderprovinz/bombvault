@@ -96,8 +96,10 @@ api /api/rescue/pin -d "{\"pin\":\"$pin\"}" | grep -q '"ok":true'
 
 found=$(api /api/rescue/find -d "{\"way\":\"rest\",\"url\":\"rest:http://10.0.2.2:8000/e2e/\",\"password\":\"$password\"}")
 echo "$found" | jq -e '.ok' > /dev/null
-image=$(echo "$found" | jq -r '.computers[0].images[0].id')
-source=$(echo "$found" | jq -r '.computers[0].images[0].disks[0].id')
+# The repository holds the ZFS image too, so the ext4 image is picked by its set.
+ext4='[.computers[].images[] | select(.setId != "zfs")][0]'
+image=$(echo "$found" | jq -r "$ext4.id")
+source=$(echo "$found" | jq -r "$ext4.disks[0].id")
 disks=$(api /api/rescue/disks)
 target=$(echo "$disks" | jq -r '.disks[] | select(.serial == "E2ETARGET") | .id')
 typed=$(echo "$disks" | jq -r '.disks[] | select(.serial == "E2ETARGET") | if .model == "" then "vda" else .model end')
