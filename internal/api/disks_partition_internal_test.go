@@ -117,7 +117,7 @@ func TestThePartitionTargetsSayWhichPartitionCanTakeTheChosenOneAndWhyNot(t *tes
 	}
 	want := map[string]map[string]string{
 		"P1": {"p1": "partition-too-small", "p2": ""},
-		"T1": {"p1": "partition-in-use", "p2": "partition-system", "p3": "", "p4": "partition-in-use"},
+		"T1": {"p1": "partition-in-use", "p2": "partition-system", "p3": "partition-in-use", "p4": "partition-in-use"},
 		"T2": {"p1": "partition-too-small", "p2": "", "p3": "partition-system"},
 	}
 	for disk, parts := range want {
@@ -134,6 +134,7 @@ func TestAPartitionTheRunningSystemUsesOrThatIsTooSmallIsRefused(t *testing.T) {
 	for _, c := range []struct{ target, onto, reason string }{
 		{"T1", "p1", "partition-in-use"},
 		{"T1", "p2", "partition-system"},
+		{"T1", "p3", "partition-in-use"},
 		{"T1", "p4", "partition-in-use"},
 		{"T2", "p1", "partition-too-small"},
 		{"T2", "p3", "partition-system"},

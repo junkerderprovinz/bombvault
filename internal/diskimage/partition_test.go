@@ -233,3 +233,17 @@ func TestAPartitionRestoreRefusesAnotherDiskThanThePlansOne(t *testing.T) {
 		t.Fatal("a partition restore wrote onto another disk than the plan's")
 	}
 }
+
+func TestAPartitionRestoreLeavesAMountedPartitionAloneWhenTheTargetCannotLockIt(t *testing.T) {
+	r := newRun(t, 4<<20)
+	r.backup()
+	d := newOtherDisk(t, r.dir)
+	plan, err := r.planPartition(2, d, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	plan.Onto.Mount = "E:"
+	if _, err := diskimage.RestorePartition(context.Background(), diskimage.PartitionRestoreOptions{Repo: r.repo, Plan: plan, Target: d.open(t)}); !errors.Is(err, diskimage.ErrPartitionMounted) {
+		t.Fatalf("got %v, want the mounted partition refused", err)
+	}
+}

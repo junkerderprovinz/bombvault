@@ -63,16 +63,17 @@ func partitionOf(l diskimage.Layout, id string) (diskimage.Partition, bool) {
 }
 
 // partitionRefusal says why partition p of a disk laid out as l cannot take
-// a partition of need bytes, or nil when it can. A restore cannot write
-// under the running system, so the partition it runs from is refused, and
-// on the disk it starts from the ESP and every mounted volume too.
+// a partition of need bytes, or nil when it can. A target refuses to open
+// the disk the running system starts from, so every partition there is
+// refused. A volume mounted on another disk is left to the target, which
+// takes it from the system before the restore writes.
 func partitionRefusal(l diskimage.Layout, p diskimage.Partition, need int64) error {
 	running := l.System[diskimage.SystemRunning] == "true"
 	mount := strings.TrimRight(strings.ToUpper(p.Mount), `\/`)
 	switch {
 	case p.Mount == "/" || mount == "C:" || running && p.Role == diskimage.RoleSystem:
 		return errPartitionSystem
-	case running && (p.Role == diskimage.RoleESP || p.Mount != ""):
+	case running:
 		return errPartitionInUse
 	case p.Size < need:
 		return diskimage.ErrPartitionTooSmall

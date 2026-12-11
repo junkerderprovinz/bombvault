@@ -13,6 +13,10 @@ import (
 // of the image.
 var ErrPartitionTooSmall = errors.New("the target partition is smaller than the partition in the image")
 
+// ErrPartitionMounted means the target partition is mounted and the target
+// cannot take it from the system.
+var ErrPartitionMounted = errors.New("the target partition is mounted, and this computer can't take it from the system for the restore")
+
 // PartitionPlan is what a restore of one partition of a snapshot onto a
 // partition of a target disk will do. The target's partition table and its
 // other partitions stay as they are.
@@ -103,11 +107,15 @@ func RestorePartition(ctx context.Context, o PartitionRestoreOptions) (RestoreRe
 	}
 
 	unlock := func() error { return nil }
-	if l, ok := o.Target.(PartitionLocker); ok {
+	l, canLock := o.Target.(PartitionLocker)
+	switch {
+	case canLock:
 		var err error
 		if unlock, err = l.LockPartition(ctx, p.Onto); err != nil {
 			return RestoreResult{}, fmt.Errorf("take the target partition from the system: %w", err)
 		}
+	case p.Onto.Mount != "":
+		return RestoreResult{}, ErrPartitionMounted
 	}
 	err := segs.write(ctx, mw, only)
 	if err == nil {

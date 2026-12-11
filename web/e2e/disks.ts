@@ -186,11 +186,11 @@ function plan(ask: { image: string; source: string; target: string; grow: boolea
 
 type Part = { id: string; role: string; mount?: string; label?: string; bytes: number; usedBytes?: number; bitlocker?: boolean };
 
-// The service refuses the partition the running system starts from, and on
-// the disk it runs from the ESP and every mounted volume too.
+// The service refuses the partition the running system starts from and
+// every other partition of the disk the system runs from.
 function partitionRefusal(disk: { id: string; system?: boolean }, p: Part, need: number): string | undefined {
   if (p.mount === "/" || p.mount === "C:" || (disk.system && (p.role === "windows" || p.role === "linux-root"))) return "partition-system";
-  if (disk.system && (p.role === "esp" || p.mount)) return "partition-in-use";
+  if (disk.system) return "partition-in-use";
   if (p.bytes < need) return "partition-too-small";
   return undefined;
 }
