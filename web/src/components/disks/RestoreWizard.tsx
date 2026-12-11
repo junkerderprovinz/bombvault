@@ -201,6 +201,7 @@ export function RestoreWizard({
   const [grow, setGrow] = useState(true);
   const [quick, setQuick] = useState(true);
   const [noTpm, setNoTpm] = useState(set?.noTpm ?? false);
+  const [newIds, setNewIds] = useState(false);
   const [diskPlan, setDiskPlan] = useState<RestorePlan | null>(null);
   const [mode, setMode] = useState<"disk" | "partition">("disk");
   const [part, setPart] = useState("");
@@ -241,9 +242,10 @@ export function RestoreWizard({
             grow: bigger && grow,
             quick: same && quick,
             noTpm: windows && noTpm,
+            newIds,
           }
         : null,
-    [image, source, targetDisk, bigger, grow, same, quick, windows, noTpm],
+    [image, source, targetDisk, bigger, grow, same, quick, windows, noTpm, newIds],
   );
 
   const sourcePart = source?.partitions.find((p) => p.id === part);
@@ -504,6 +506,11 @@ export function RestoreWizard({
                   <ToggleRow label={t("disks.noTpmRestore")} hint={t("disks.noTpmRestoreHint")} checked={noTpm} onChange={setNoTpm} hueIndex={2} />
                 </div>
               )}
+              {plan?.sourceAttached && (
+                <div className="py-3">
+                  <ToggleRow label={t("disks.newIds")} hint={t("disks.newIdsHint")} checked={newIds} onChange={setNewIds} hueIndex={3} />
+                </div>
+              )}
             </Rows>
           </div>
         </Card>
@@ -553,7 +560,10 @@ export function RestoreWizard({
             {plan.steps.some((s) => s.action === "move") && <li>{t("disks.plan.move")}</li>}
             {!ontoPlan && <li>{t("disks.plan.boot")}</li>}
             {!ontoPlan && ask?.noTpm && <li>{t("disks.plan.noTpm")}</li>}
+            {!ontoPlan && windows && place === "app" && <li>{t("disks.plan.drivers")}</li>}
+            {plan.sourceAttached && <li>{t(ask?.newIds ? "disks.plan.newIds" : "disks.plan.offline")}</li>}
           </ul>
+          {!ontoPlan && windows && place === "app" && <Note hint={t("disks.plan.leftOutHint")}>{t("disks.plan.leftOut")}</Note>}
           <PlanRows plan={plan} />
           <Note tone="fail">
             {ontoPlan
@@ -600,7 +610,9 @@ export function RestoreWizard({
                   : t(place === "stick" ? "disks.doneStick" : "disks.doneApp").replace("{target}", targetDisk?.model ?? "")}
               </p>
               {job.bitlocker && <Note tone="warn">{t("disks.doneBitlocker")}</Note>}
-              {job.noTpm && <Note>{t("disks.doneNoTpm")}</Note>}
+              {job.noTpm && job.boot !== "original-attached" && job.boot !== "failed" && <Note>{t("disks.doneNoTpm")}</Note>}
+              {job.boot === "original-attached" && <Note tone="warn">{t("disks.doneOffline")}</Note>}
+              {job.boot === "failed" && <Note tone="warn">{t("disks.doneBootFailed")}</Note>}
               {job.unfilled?.map((u) => (
                 <Note key={u.name} tone="warn">
                   {t(UNFILLED[u.why]).replace("{name}", u.name)}

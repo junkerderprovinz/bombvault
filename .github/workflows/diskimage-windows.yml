@@ -1,0 +1,27 @@
+# Disk images on Windows read real shadow copies of real disks, and no fake
+# shows how VSS, NTFS and the disk stack behave together. The tests make
+# VHDX files with diskpart, image them through VSS, restore them onto a
+# second VHDX and compare, which needs the elevated Windows a runner gives.
+on:
+  push:
+    branches: ["feat/desktop-image*", "integration/**"]
+    paths: ["internal/diskimage/**", "internal/winsvc/**", go.mod, go.sum, .github/workflows/diskimage-windows.yml]
+  pull_request:
+    branches: [main]
+    paths: ["internal/diskimage/**", "internal/winsvc/**", go.mod, go.sum, .github/workflows/diskimage-windows.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  vhd:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with: { go-version-file: go.mod }
+      - run: go vet ./internal/diskimage ./internal/winsvc
+      - uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9
+        with: { version: v2.15.0, args: ./internal/diskimage/... ./internal/winsvc/... }
+      - run: go test -count=1 -v ./internal/diskimage ./internal/winsvc
+        env: { BOMBVAULT_VHD_TESTS: "1" }

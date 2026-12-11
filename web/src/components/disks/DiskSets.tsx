@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 
 import { formatCadence } from "../CadenceBuilder";
 import { Badge } from "../Badge";
+import { Note } from "../entry/Note";
 import { IconDesktop, IconForward } from "../glyphs";
 import { IconFlash } from "../navGlyphs";
 import { RowGlyph } from "../storage/rows";
@@ -58,7 +59,7 @@ function stickState(media: RescueMedia | null): { tone: "ok" | "warn"; label: Tr
  */
 export function DiskSets({ firstHue }: { firstHue: number }) {
   const { t, lang } = useT();
-  const { data } = useDiskData();
+  const { data, refused } = useDiskData();
   const [media, setMedia] = useState<RescueMedia | null>(null);
 
   useEffect(() => {
@@ -74,6 +75,11 @@ export function DiskSets({ firstHue }: { firstHue: number }) {
   return (
     <>
       <Card title={t("disks.sets")} hint={t("disks.setsHint")} hueIndex={firstHue}>
+        {refused === "admins-only" && (
+          <Note tone="warn" hint={t("disks.refuse.adminsOnlyHint")}>
+            {t("disks.refuse.adminsOnly")}
+          </Note>
+        )}
         <ul className="flex flex-col">
           {data.sets.map((set) => {
             const disks = setDisks(set, data.disks);

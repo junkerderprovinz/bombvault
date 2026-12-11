@@ -1,6 +1,9 @@
 package diskimage
 
-import "io"
+import (
+	"io"
+	"time"
+)
 
 // SetMinSegmentForTest lowers the smallest segment size so test images stay
 // small, and returns a function that restores it.
@@ -16,6 +19,14 @@ func SetMinSegmentForTest(n int64) func() {
 	return func() { segmentFor = prev }
 }
 
+// SetRemoteForTest sets how much one remote read carries and how long an
+// idle remote session lives, and returns a function that restores both.
+func SetRemoteForTest(read int, idle time.Duration) func() {
+	prevRead, prevIdle := maxRemoteRead, remoteIdle
+	maxRemoteRead, remoteIdle = read, idle
+	return func() { maxRemoteRead, remoteIdle = prevRead, prevIdle }
+}
+
 // FATHas reports whether the FAT volume in the size bytes at off of r holds
 // a file or folder at p.
 func FATHas(r io.ReaderAt, off, size int64, p string) (bool, error) {
@@ -25,3 +36,6 @@ func FATHas(r io.ReaderAt, off, size int64, p string) (bool, error) {
 	}
 	return v.exists(p)
 }
+
+// GUIDBytesForTest is the on-disk form of the GUID s.
+func GUIDBytesForTest(s string) ([]byte, error) { return guidBytes(s) }

@@ -214,6 +214,10 @@ func TestARestoreGrowsTheFileSystemOfThePartitionItMadeBigger(t *testing.T) {
 	if res, _ = restore(open("plain.img")); len(res.Grown) != 1 || res.Grown[0].Filled || res.Grown[0].Why != diskimage.WhyNotHere {
 		t.Fatalf("result %+v, want a file system this target cannot grow", res.Grown)
 	}
+	g = &growingTarget{Target: open("elsewhere.img"), err: diskimage.ErrGrowNotHere}
+	if res, _ = restore(g); len(res.Grown) != 1 || res.Grown[0].Filled || res.Grown[0].Why != diskimage.WhyNotHere {
+		t.Fatalf("result %+v, want a file system to grow on the computer the disk goes into", res.Grown)
+	}
 }
 
 func TestRestoreGrowsTheSystemPartitionAndMovesTheRecoveryBehindIt(t *testing.T) {

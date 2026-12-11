@@ -27,11 +27,11 @@ const eventBuffer = 16
 // is still at it, so ending a backup is not taken for a hang.
 const stopCheckpoint = 2 * time.Second
 
-// Run runs the program as the service Name until the control manager stops
-// it, which cancels the context run gets. An error from run reports the
-// service as failed, so its recovery actions restart it.
-func Run(run func(ctx context.Context, events <-chan Event) error) error {
-	return svc.Run(Name, &handler{run: run})
+// Run runs the program as the service s until the control manager stops it,
+// which cancels the context run gets. An error from run reports the service
+// as failed, so its recovery actions restart it.
+func (s Service) Run(run func(ctx context.Context, events <-chan Event) error) error {
+	return svc.Run(s.Name, &handler{run: run})
 }
 
 type handler struct {

@@ -117,6 +117,23 @@ func TestTheDiskSectionListsTheAttachedDisks(t *testing.T) {
 	}
 }
 
+// refusingSource is a disk reader that lends its disks to no one, as the
+// imager service answers a user who is no administrator.
+type refusingSource struct{ diskimage.ImageSource }
+
+func (refusingSource) List(context.Context) ([]diskimage.Identity, error) {
+	return nil, diskimage.ErrNotAllowed
+}
+
+func TestADiskReaderThatRefusesTheUserGivesTheAdminsOnlyReason(t *testing.T) {
+	f := newDiskFixture(t)
+	f.svc.SetDiskSource(refusingSource{})
+	res := f.do(http.MethodGet, "/api/disks", nil)
+	if res["ok"] == true || res["reason"] != "admins-only" {
+		t.Errorf("disks = %v, want the admins-only reason", res)
+	}
+}
+
 func TestANewDiskSetGetsAWeeklyImageAMonthlyCheckAndTheBalancedKeepRule(t *testing.T) {
 	f := newDiskFixture(t)
 	id := f.createSet()
@@ -589,5 +606,99 @@ func TestTheFilesOfALinuxImageAreListedAndCopiedOut(t *testing.T) {
 	got, err := os.ReadFile(filepath.Join(filepath.FromSlash(f.root), "restored", "root", "boot", "vmlinuz-6.1.0-lab"))
 	if err != nil || string(got) != "kernel" {
 		t.Errorf("extracted kernel = %q, %v", got, err)
+	}
+}
+
+// preparingImages is windowsImages with targets that record how they were
+// readied for the start.
+type preparingImages struct {
+	windowsImages
+	boot *[]diskimage.BootOptions
+}
+
+func (s preparingImages) OpenTarget(ctx context.Context, id diskimage.Identity) (diskimage.Target, error) {
+	t, err := s.writableImages.OpenTarget(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	return preparingTarget{Target: t, boot: s.boot}, nil
+}
+
+type preparingTarget struct {
+	diskimage.Target
+	boot *[]diskimage.BootOptions
+}
+
+func (p preparingTarget) PrepareBoot(_ context.Context, o diskimage.BootOptions) (diskimage.BootResult, error) {
+	*p.boot = append(*p.boot, o)
+	return diskimage.BootResult{Prepared: true}, nil
+}
+
+func TestAWindowsRestoreFromTheAppReadiesTheCopyAndGivesItFreshIDsWhenAsked(t *testing.T) {
+	f := newDiskFixture(t)
+	dir := t.TempDir()
+	img := make([]byte, 4<<20)
+	diskimagetest.WriteGPT(img, []diskimagetest.Part{{First: 2048, Last: int64(len(img))/512 - 35, Type: diskimagetest.TypeBasicData, Name: "Windows"}})
+	src, dst := filepath.Join(dir, "w1.img"), filepath.Join(dir, "w2.img")
+	if err := os.WriteFile(src, img, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(dst, make([]byte, 4<<20), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	const disk = "04030201-0605-0807-090A-0B0C0D0E0F10"
+	var boot []diskimage.BootOptions
+	f.svc.SetDiskSource(preparingImages{windowsImages{writableImages{diskimage.ImageSource{Images: []diskimage.ImageFile{
+		{Path: src, Identity: diskimage.Identity{Serial: "W1", Model: "Disk W", GUID: disk}},
+		{Path: dst, Identity: diskimage.Identity{Serial: "W2", Model: "Disk X"}},
+	}}}}, &boot})
+	res := f.do(http.MethodPost, "/api/disks/sets", map[string]any{"name": "windows", "disks": []string{"W1"}})
+	id := res["set"].(map[string]any)["id"].(string)
+	if _, err := f.svc.BackupDiskSet(context.Background(), id); err != nil {
+		t.Fatal(err)
+	}
+	image := f.do(http.MethodGet, "/api/disks/images?set="+id, nil)["images"].([]any)[0].(map[string]any)["id"].(string)
+	ask := map[string]any{"image": image, "source": "W1", "target": "W2", "noTpm": true, "newIds": true}
+	plan, _ := f.do(http.MethodPost, "/api/disks/restore/plan", ask)["plan"].(map[string]any)
+	if plan["sourceAttached"] != true {
+		t.Fatalf("plan = %v, want the attached original noticed", plan)
+	}
+
+	ask["typed"] = "Disk X"
+	job, _ := f.do(http.MethodPost, "/api/disks/restore", ask)["job"].(map[string]any)
+	if job == nil {
+		t.Fatal("no restore job")
+	}
+	deadline := time.Now().Add(10 * time.Second)
+	for job["phase"] != "done" && job["phase"] != "failed" && time.Now().Before(deadline) {
+		time.Sleep(20 * time.Millisecond)
+		job = f.do(http.MethodGet, "/api/disks/restore/"+job["id"].(string), nil)["job"].(map[string]any)
+	}
+	if job["phase"] != "done" || job["boot"] != "prepared" {
+		t.Fatalf("job = %v, want the start readied", job)
+	}
+	if len(boot) != 1 || !boot[0].NoTPM || !boot[0].Drivers || boot[0].IDs == nil || boot[0].IDs.OldDisk != disk {
+		t.Fatalf("readied with %+v", boot)
+	}
+	f2, _ := os.Open(dst) //nolint:gosec // G304: the test's own image
+	l, err := diskimage.ReadLayout(f2, diskimage.Identity{Size: 4 << 20, Sector: 512})
+	_ = f2.Close()
+	if err != nil || l.Identity.GUID != boot[0].IDs.NewDisk {
+		t.Fatalf("the copy has disk ID %s, %v; the start was readied for %s", l.Identity.GUID, err, boot[0].IDs.NewDisk)
+	}
+}
+
+func TestOnlyTheWindowsVolumeGetsTheBitLockerNote(t *testing.T) {
+	for _, c := range []struct {
+		p    diskPartitionView
+		want bool
+	}{
+		{diskPartitionView{Role: "windows", BitLocker: true}, true},
+		{diskPartitionView{Role: "data", BitLocker: true, Mount: "D:"}, false},
+		{diskPartitionView{Role: "windows"}, false},
+	} {
+		if got := windowsBitLocker(c.p); got != c.want {
+			t.Errorf("%+v: note %v, want %v", c.p, got, c.want)
+		}
 	}
 }

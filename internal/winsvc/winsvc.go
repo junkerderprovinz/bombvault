@@ -4,8 +4,18 @@
 // build, so code that logs them needs no build tags.
 package winsvc
 
-// Name is the name the service is registered under.
-const Name = "BombVault"
+// Service is a service BombVault registers with Windows.
+type Service struct {
+	Name        string
+	Description string
+}
+
+// Instance is the service that runs this computer's backups.
+var Instance = Service{Name: "BombVault", Description: "Backs up the folders of this computer."}
+
+// Imager reads disks through VSS for the desktop app, which runs as the
+// person signed in and may not.
+var Imager = Service{Name: "BombVault Imager", Description: "Reads whole disks for BombVault's disk images."}
 
 // Event is a notice from Windows the running program may act on.
 type Event int

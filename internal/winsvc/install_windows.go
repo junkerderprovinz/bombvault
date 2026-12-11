@@ -19,10 +19,10 @@ const preshutdownTimeout = 30 * time.Second
 // removeWait bounds how long Uninstall waits for the service to stop.
 const removeWait = 30 * time.Second
 
-func config() mgr.Config {
+func (s Service) config() mgr.Config {
 	return mgr.Config{
-		DisplayName:      Name,
-		Description:      "Backs up the folders of this computer.",
+		DisplayName:      s.Name,
+		Description:      s.Description,
 		StartType:        mgr.StartAutomatic,
 		DelayedAutoStart: true,
 		ErrorControl:     mgr.ErrorNormal,
@@ -39,9 +39,9 @@ func recovery() ([]mgr.RecoveryAction, uint32) {
 	}, uint32((24 * time.Hour).Seconds())
 }
 
-// Install registers exe, with args, as the service Name running as
-// LocalSystem. It needs an elevated process.
-func Install(exe string, args ...string) error {
+// Install registers exe, with args, as the service s running as LocalSystem.
+// It needs an elevated process.
+func (sv Service) Install(exe string, args ...string) error {
 	if !filepath.IsAbs(exe) {
 		return fmt.Errorf("winsvc: %q is not an absolute path", exe)
 	}
@@ -50,52 +50,108 @@ func Install(exe string, args ...string) error {
 		return err
 	}
 	defer m.Disconnect() //nolint:errcheck // nothing left to do with the manager
-	s, err := m.CreateService(Name, exe, config(), args...)
+	s, err := m.CreateService(sv.Name, exe, sv.config(), args...)
 	if err != nil {
-		return fmt.Errorf("winsvc: create %s: %w", Name, err)
+		return fmt.Errorf("winsvc: create %s: %w", sv.Name, err)
 	}
 	defer s.Close() //nolint:errcheck // the handle only
 	actions, reset := recovery()
 	if err := s.SetRecoveryActions(actions, reset); err != nil {
-		return removeAfter(s, err)
+		return removeAfter(sv.Name, s, err)
 	}
 	// Without this a run that ends with an error, rather than a crash, is
 	// not restarted.
 	if err := s.SetRecoveryActionsOnNonCrashFailures(true); err != nil {
-		return removeAfter(s, err)
+		return removeAfter(sv.Name, s, err)
 	}
 	info := struct{ timeout uint32 }{uint32(preshutdownTimeout / time.Millisecond)}
 	if err := windows.ChangeServiceConfig2(s.Handle, windows.SERVICE_CONFIG_PRESHUTDOWN_INFO, (*byte)(unsafe.Pointer(&info))); err != nil { //nolint:gosec // G103: SERVICE_PRESHUTDOWN_INFO as the API takes it
-		return removeAfter(s, err)
+		return removeAfter(sv.Name, s, err)
 	}
 	return nil
 }
 
 // removeAfter deletes a service whose setup failed half way, so a second
 // Install can start clean.
-func removeAfter(s *mgr.Service, err error) error {
-	return errors.Join(fmt.Errorf("winsvc: configure %s: %w", Name, err), s.Delete())
+func removeAfter(name string, s *mgr.Service, err error) error {
+	return errors.Join(fmt.Errorf("winsvc: configure %s: %w", name, err), s.Delete())
 }
 
-// Uninstall stops the service Name if it runs and removes it.
-func Uninstall() error {
+// Uninstall stops the service s if it runs and removes it.
+func (sv Service) Uninstall() error {
 	m, err := mgr.Connect()
 	if err != nil {
 		return err
 	}
 	defer m.Disconnect() //nolint:errcheck // nothing left to do with the manager
-	s, err := m.OpenService(Name)
+	s, err := m.OpenService(sv.Name)
 	if err != nil {
-		return fmt.Errorf("winsvc: open %s: %w", Name, err)
+		return fmt.Errorf("winsvc: open %s: %w", sv.Name, err)
 	}
 	defer s.Close() //nolint:errcheck // the handle only
-	if err := stopService(s); err != nil {
+	if err := stopService(sv.Name, s); err != nil {
 		return err
 	}
 	return s.Delete()
 }
 
-func stopService(s *mgr.Service) error {
+// Start starts the installed service s, which an automatic start would
+// otherwise only do at the next boot.
+func (sv Service) Start() error {
+	m, err := mgr.Connect()
+	if err != nil {
+		return err
+	}
+	defer m.Disconnect() //nolint:errcheck // nothing left to do with the manager
+	s, err := m.OpenService(sv.Name)
+	if err != nil {
+		return fmt.Errorf("winsvc: open %s: %w", sv.Name, err)
+	}
+	defer s.Close() //nolint:errcheck // the handle only
+	if err := s.Start(); err != nil {
+		return fmt.Errorf("winsvc: start %s: %w", sv.Name, err)
+	}
+	return nil
+}
+
+// Hold stops the service if it runs, so its program file can be replaced or
+// removed, and returns a function that starts it again. When the program is
+// gone by then, as after an uninstall, that function removes the service.
+func (sv Service) Hold() (func() error, error) {
+	nothing := func() error { return nil }
+	m, err := mgr.Connect()
+	if err != nil {
+		return nil, err
+	}
+	defer m.Disconnect() //nolint:errcheck // nothing left to do with the manager
+	s, err := m.OpenService(sv.Name)
+	if errors.Is(err, windows.ERROR_SERVICE_DOES_NOT_EXIST) {
+		return nothing, nil
+	}
+	if err != nil {
+		return nil, fmt.Errorf("winsvc: open %s: %w", sv.Name, err)
+	}
+	defer s.Close() //nolint:errcheck // the handle only
+	st, err := s.Query()
+	if err != nil {
+		return nil, err
+	}
+	if st.State == svc.Stopped {
+		return nothing, nil
+	}
+	if err := stopService(sv.Name, s); err != nil {
+		return nil, err
+	}
+	return func() error {
+		err := sv.Start()
+		if errors.Is(err, windows.ERROR_FILE_NOT_FOUND) || errors.Is(err, windows.ERROR_PATH_NOT_FOUND) {
+			return sv.Uninstall()
+		}
+		return err
+	}, nil
+}
+
+func stopService(name string, s *mgr.Service) error {
 	st, err := s.Query()
 	if err != nil {
 		return err
@@ -105,7 +161,7 @@ func stopService(s *mgr.Service) error {
 	}
 	if st.State != svc.StopPending {
 		if _, err := s.Control(svc.Stop); err != nil {
-			return fmt.Errorf("winsvc: stop %s: %w", Name, err)
+			return fmt.Errorf("winsvc: stop %s: %w", name, err)
 		}
 	}
 	deadline := time.Now().Add(removeWait)
@@ -118,5 +174,5 @@ func stopService(s *mgr.Service) error {
 			return nil
 		}
 	}
-	return fmt.Errorf("winsvc: %s did not stop within %s", Name, removeWait)
+	return fmt.Errorf("winsvc: %s did not stop within %s", name, removeWait)
 }

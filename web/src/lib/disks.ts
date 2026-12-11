@@ -139,6 +139,8 @@ export interface RestorePlan {
   quickBytes?: number;
   /** Minutes the restore takes, roughly. */
   minutes: number;
+  /** The disk the image was taken from is connected too. */
+  sourceAttached?: boolean;
 }
 
 /** The choices a restore is planned from. */
@@ -152,6 +154,8 @@ export interface RestoreAsk {
   /** Write only the blocks that differ from the image. */
   quick: boolean;
   noTpm: boolean;
+  /** Give the copy disk and partition IDs of its own, so it can stay next to its original. */
+  newIds: boolean;
 }
 
 /** The choices a restore of one partition of an image onto a partition of a
@@ -190,9 +194,11 @@ export interface RestoreJob {
   totalBytes: number;
   /** Seconds the phase still needs, 0 when unknown. */
   leftSeconds: number;
-  /** The image held a BitLocker volume, which comes back unencrypted. */
+  /** The Windows volume, C: on its next start, was encrypted with BitLocker and comes back without it. */
   bitlocker: boolean;
   noTpm: boolean;
+  /** How readying Windows for its start went, absent where nothing readied it. */
+  boot?: "prepared" | "original-attached" | "no-windows" | "failed";
   error?: string;
   /** The partitions the restore made bigger whose file system kept its old size. */
   unfilled?: { name: string; why: "not-here" | "unsafe" | "failed" }[];
@@ -302,7 +308,7 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
 const post = <T>(path: string, body: unknown) => call<T>(path, { method: "POST", body: JSON.stringify(body) });
 
 /** GET /api/disks */
-export const listDisks = () => call<{ ok: boolean; disks: Disk[] }>("/api/disks");
+export const listDisks = () => call<{ ok: boolean; disks: Disk[]; reason?: string }>("/api/disks");
 
 /** ImagerState is how the helper stands that reads whole disks with
  *  administrator rights: set up, missing, missing while this account is no

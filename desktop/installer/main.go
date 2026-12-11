@@ -5,6 +5,7 @@ package main
 
 import (
 	"embed"
+	"errors"
 	"fmt"
 	"io/fs"
 	"os"
@@ -40,7 +41,11 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	return pommelporter.Run(pommelporter.App{
+	release, err := holdImager()
+	if err != nil {
+		return err
+	}
+	err = pommelporter.Run(pommelporter.App{
 		Name:       "BombVault",
 		ID:         "com.junkerderprovinz.bombvault.desktop",
 		Executable: "BombVault.exe",
@@ -150,4 +155,5 @@ func run() error {
 			"zh": {Item: "你的备份、文件夹和设置", Note: "你的备份、文件夹和设置都还在。"},
 		},
 	})
+	return errors.Join(err, release())
 }

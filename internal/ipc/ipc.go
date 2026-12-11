@@ -7,6 +7,7 @@ package ipc
 type options struct {
 	address string
 	owner   string
+	admins  bool
 }
 
 // Option changes where Listen and Dial meet, or who may connect.
@@ -22,6 +23,12 @@ func At(address string) Option { return func(o *options) { o.address = address }
 // Windows the socket lies in the runtime folder of the user Listen runs as,
 // which no one else can enter, and Owner changes nothing.
 func Owner(sid string) Option { return func(o *options) { o.owner = sid } }
+
+// Admins lets every signed-in user open the pipe and leaves the decision to
+// ClientIsAdmin: an administrator who has not elevated holds the
+// Administrators group only for deny entries, so the pipe's own rules would
+// refuse him. It replaces Owner, and outside Windows it changes nothing.
+func Admins() Option { return func(o *options) { o.admins = true } }
 
 func collect(opts []Option) options {
 	var o options

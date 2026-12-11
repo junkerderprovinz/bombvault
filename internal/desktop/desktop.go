@@ -28,6 +28,7 @@ import (
 	"github.com/junkerderprovinz/bombvault/internal/boot"
 	"github.com/junkerderprovinz/bombvault/internal/conditions"
 	"github.com/junkerderprovinz/bombvault/internal/config"
+	"github.com/junkerderprovinz/bombvault/internal/diskimage"
 	"github.com/junkerderprovinz/bombvault/internal/dockercli"
 	"github.com/junkerderprovinz/bombvault/internal/keystore"
 	"github.com/junkerderprovinz/bombvault/internal/schedule"
@@ -40,7 +41,7 @@ const usage = `usage: bombvault-desktop <command>
   run [--port N] [--restic PATH] [--rclone PATH]
                   serve this computer's backups and their interface
   status          say whether the instance runs and where
-` + unitUsage
+` + unitUsage + imagerUsage
 
 // TrayFlag starts the desktop app with its window closed and only the tray
 // icon showing, as it starts when the user signs in.
@@ -61,6 +62,8 @@ func CLI(args []string, stdout, stderr io.Writer, packed Tools, app bool) int {
 		return 1
 	}
 	switch args[0] {
+	case "serve-imager":
+		return serveImager(args[1:], stderr)
 	case "run":
 		return run(paths, args[1:], stderr, packed)
 	case "status":
@@ -69,6 +72,10 @@ func CLI(args []string, stdout, stderr io.Writer, packed Tools, app bool) int {
 		return installUnit(args[1:], stdout, app)
 	case "uninstall-unit":
 		return uninstallUnit(stdout)
+	case "install-imager":
+		return installImager(packed, stdout)
+	case "uninstall-imager":
+		return uninstallImager(stdout)
 	default:
 		_, _ = fmt.Fprint(stderr, usage)
 		return 2
@@ -137,6 +144,10 @@ const addressFile = "address"
 // conditionPoll is how often a held backup asks whether the computer is fit
 // again.
 const conditionPoll = time.Minute
+
+// diskSource gives the instance what reads whole disks on systems where it
+// needs a helper with more rights than the person signed in has.
+var diskSource func() diskimage.Source
 
 // catchUpDelay is how long after the start the instance looks for a backup
 // it missed while the computer was off, so a disk that mounts at login can
@@ -239,6 +250,9 @@ func open(paths config.NativePaths, t Tools) (*Instance, error) {
 	svc.StartGroup()
 	if err := svc.OpenNodeHome(); err != nil {
 		log.Printf("node: %v", err)
+	}
+	if diskSource != nil {
+		svc.SetDiskSource(diskSource())
 	}
 	svc.StartAnomalyEngine(work)
 	svc.EnableFirstProbes()
