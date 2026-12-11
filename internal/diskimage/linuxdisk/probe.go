@@ -7,7 +7,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"io/fs"
-	"path"
 	"slices"
 	"strconv"
 	"strings"
@@ -39,11 +38,7 @@ func Probe(ctx context.Context, run Runner, root fs.FS, opts ProbeOptions) (Stac
 		if d.FSType != "btrfs" || len(d.Mounts) == 0 {
 			continue
 		}
-		m := d.Mounts[0]
-		if j := slices.IndexFunc(d.Mounts, func(m Mount) bool { return rootOf(m) == "/" }); j >= 0 {
-			m = d.Mounts[j]
-		}
-		if s.Devices[i].Subvolumes, err = probeSubvolumes(ctx, run, m); err != nil {
+		if s.Devices[i].Subvolumes, err = probeSubvolumes(ctx, run, d.Mounts[0].Target); err != nil {
 			return s, err
 		}
 	}
@@ -86,34 +81,29 @@ func Probe(ctx context.Context, run Runner, root fs.FS, opts ProbeOptions) (Stac
 }
 
 // probeSubvolumes lists the subvolumes of the btrfs file system mounted at
-// m.
-func probeSubvolumes(ctx context.Context, run Runner, m Mount) ([]Subvolume, error) {
-	all, err := run(ctx, "btrfs", "subvolume", "list", "-a", m.Target)
+// target. Without -a, btrfs names the ones below a mounted subvolume from
+// there.
+func probeSubvolumes(ctx context.Context, run Runner, target string) ([]Subvolume, error) {
+	all, err := run(ctx, "btrfs", "subvolume", "list", "-a", target)
 	if err != nil {
-		return nil, fmt.Errorf("btrfs subvolume list %s: %w", m.Target, err)
+		return nil, fmt.Errorf("btrfs subvolume list %s: %w", target, err)
 	}
-	ro, err := run(ctx, "btrfs", "subvolume", "list", "-a", "-r", m.Target)
+	ro, err := run(ctx, "btrfs", "subvolume", "list", "-a", "-r", target)
 	if err != nil {
-		return nil, fmt.Errorf("btrfs subvolume list -r %s: %w", m.Target, err)
+		return nil, fmt.Errorf("btrfs subvolume list -r %s: %w", target, err)
 	}
-	return parseSubvolumes(all, ro, rootOf(m)), nil
+	return parseSubvolumes(all, ro), nil
 }
 
 // parseSubvolumes reads the output of btrfs subvolume list -a, all of them
-// and the read-only ones, listed through a mount of subvolume root. It names
-// the subvolumes below root from there and the others from the top level.
-func parseSubvolumes(all, ro []byte, root string) []Subvolume {
+// and the read-only ones.
+func parseSubvolumes(all, ro []byte) []Subvolume {
 	paths := func(b []byte) []string {
 		var out []string
 		for line := range bytes.Lines(b) {
 			_, p, ok := strings.Cut(strings.TrimRight(string(line), "\r\n"), " path ")
-			if !ok {
-				continue
-			}
-			if top, ok := strings.CutPrefix(p, "<FS_TREE>/"); ok {
-				out = append(out, "/"+top)
-			} else {
-				out = append(out, path.Join(root, p))
+			if ok {
+				out = append(out, "/"+strings.TrimPrefix(p, "<FS_TREE>/"))
 			}
 		}
 		return out

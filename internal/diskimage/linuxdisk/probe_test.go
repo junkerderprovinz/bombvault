@@ -189,18 +189,15 @@ func TestProbeKeepsTheEFIGrubOfFedoraAndItsRelatives(t *testing.T) {
 
 func TestParseSubvolumesNamesThemFromTheTopLevel(t *testing.T) {
 	all := []byte(`ID 256 gen 40 top level 5 path <FS_TREE>/@
-ID 257 gen 41 top level 256 path home/alice/my project
-ID 258 gen 42 top level 256 path .snapshots/1/snapshot
+ID 257 gen 41 top level 256 path @/home/alice/my project
+ID 258 gen 42 top level 256 path @/.snapshots/1/snapshot
 ID 259 gen 43 top level 5 path <FS_TREE>/@data
 `)
-	ro := []byte("ID 258 gen 42 top level 256 path .snapshots/1/snapshot\n")
-	got := parseSubvolumes(all, ro, "/@")
+	ro := []byte("ID 258 gen 42 top level 256 path @/.snapshots/1/snapshot\n")
+	got := parseSubvolumes(all, ro)
 	want := []Subvolume{{Path: "/@"}, {Path: "/@/home/alice/my project"}, {Path: "/@/.snapshots/1/snapshot", ReadOnly: true}, {Path: "/@data"}}
 	if !slices.Equal(got, want) {
 		t.Fatalf("subvolumes %+v", got)
-	}
-	if got := parseSubvolumes([]byte("ID 256 gen 9 top level 5 path swap\n"), nil, "/"); !slices.Equal(got, []Subvolume{{Path: "/swap"}}) {
-		t.Fatalf("listed through the top level: %+v", got)
 	}
 }
 
