@@ -95,6 +95,33 @@ func (sv Service) Uninstall() error {
 	return s.Delete()
 }
 
+// Running reports whether s is installed and running. It asks only for the
+// rights to read the service's status, which every account has.
+func (sv Service) Running() (bool, error) {
+	m, err := windows.OpenSCManager(nil, nil, windows.SC_MANAGER_CONNECT)
+	if err != nil {
+		return false, err
+	}
+	defer windows.CloseServiceHandle(m) //nolint:errcheck // the handle only
+	name, err := windows.UTF16PtrFromString(sv.Name)
+	if err != nil {
+		return false, err
+	}
+	h, err := windows.OpenService(m, name, windows.SERVICE_QUERY_STATUS)
+	if errors.Is(err, windows.ERROR_SERVICE_DOES_NOT_EXIST) {
+		return false, nil
+	}
+	if err != nil {
+		return false, err
+	}
+	defer windows.CloseServiceHandle(h) //nolint:errcheck // the handle only
+	var st windows.SERVICE_STATUS
+	if err := windows.QueryServiceStatus(h, &st); err != nil {
+		return false, err
+	}
+	return st.CurrentState == windows.SERVICE_RUNNING, nil
+}
+
 // Start starts the installed service s, which an automatic start would
 // otherwise only do at the next boot.
 func (sv Service) Start() error {

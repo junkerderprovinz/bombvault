@@ -177,3 +177,12 @@ func copyFile(t *testing.T, from, to string) {
 		t.Fatal(err)
 	}
 }
+
+func TestRunningTellsARunningServiceFromAMissingOne(t *testing.T) {
+	if running, err := (Service{Name: "EventLog"}).Running(); err != nil || !running {
+		t.Errorf("EventLog: running %v, %v", running, err)
+	}
+	if running, err := (Service{Name: "BombVault Test Missing"}).Running(); err != nil || running {
+		t.Errorf("a missing service: running %v, %v", running, err)
+	}
+}

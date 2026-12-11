@@ -12,7 +12,9 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/junkerderprovinz/bombvault/internal/api"
 	"github.com/junkerderprovinz/bombvault/internal/diskimage"
+	"github.com/junkerderprovinz/bombvault/internal/elevate"
 	"github.com/junkerderprovinz/bombvault/internal/ipc"
 	"github.com/junkerderprovinz/bombvault/internal/winsvc"
 	"golang.org/x/sys/windows"
@@ -33,6 +35,38 @@ func init() {
 			return ipc.Dial(ctx, ipc.At(imagerPipe))
 		})
 	}
+	imagerSetup = func() api.ImagerSetup { return imagerService{} }
+}
+
+// imagerService sets up winsvc.Imager from the instance, through the UAC
+// prompt.
+type imagerService struct{}
+
+func (imagerService) ImagerState(context.Context) api.ImagerState {
+	if running, err := winsvc.Imager.Running(); err == nil && running {
+		return api.ImagerReady
+	}
+	if !elevate.IsAdmin() {
+		return api.ImagerAdminsOnly
+	}
+	return api.ImagerMissing
+}
+
+// InstallImager runs install-imager of the installed program as an
+// administrator. A portable copy is refused before the prompt, as the
+// service would run it with full rights.
+func (imagerService) InstallImager(ctx context.Context) error {
+	exe, err := installedExe()
+	if err != nil {
+		return err
+	}
+	if err := elevate.Run(ctx, exe, "install-imager"); err != nil {
+		if errors.Is(err, elevate.ErrRefused) {
+			return api.ErrImagerRefused
+		}
+		return err
+	}
+	return nil
 }
 
 func installImager(_ Tools, out io.Writer) int {
