@@ -38,10 +38,11 @@ var ErrNotAllowed = errors.New("only an administrator of this computer can read 
 
 // Serve answers Remote on ln until ctx ends, reading disks through src. It
 // is how a program with the rights to read disks lends them to one without.
-// Writing to disks is not offered. A connection admit refuses gets
-// ErrNotAllowed for every request; a nil admit lets every connection in.
+// When src is a TargetOpener, its disks can be restored onto as well. A
+// connection admit refuses gets ErrNotAllowed for every request; a nil
+// admit lets every connection in.
 func Serve(ctx context.Context, ln net.Listener, src Source, admit func(net.Conn) error) error {
-	s := &server{src: src, sessions: map[string]*remoteSession{}, idle: remoteIdle, maxRead: maxRemoteRead}
+	s := &server{src: src, sessions: map[string]*remoteSession{}, targets: map[string]*remoteTargetSession{}, idle: remoteIdle, maxRead: maxRemoteRead}
 	srv := &http.Server{Handler: s.routes(), ReadHeaderTimeout: 10 * time.Second}
 	if admit != nil {
 		srv.ConnContext = func(ctx context.Context, c net.Conn) context.Context {
@@ -107,11 +108,17 @@ type server struct {
 	maxRead  int
 	mu       sync.Mutex
 	sessions map[string]*remoteSession
+	targets  map[string]*remoteTargetSession
 }
 
 type remoteSession struct {
 	disks []Disk
 	last  time.Time
+}
+
+type remoteTargetSession struct {
+	t    Target
+	last time.Time
 }
 
 func (s *server) routes() http.Handler {
@@ -188,6 +195,7 @@ func (s *server) routes() http.Handler {
 		w.Header().Set("Content-Length", strconv.Itoa(got))
 		_, _ = w.Write(buf[:got])
 	})
+	s.targetRoutes(mux)
 	mux.HandleFunc("DELETE /sessions/{id}", func(w http.ResponseWriter, r *http.Request) {
 		s.mu.Lock()
 		sess := s.sessions[r.PathValue("id")]
@@ -225,19 +233,32 @@ func (s *server) reap(now time.Time) {
 			delete(s.sessions, id)
 		}
 	}
+	var idleTargets []Target
+	for id, ts := range s.targets {
+		if now.Sub(ts.last) > s.idle {
+			idleTargets = append(idleTargets, ts.t)
+			delete(s.targets, id)
+		}
+	}
 	s.mu.Unlock()
 	for _, sess := range idle {
 		_ = closeDisks(sess.disks)
+	}
+	for _, t := range idleTargets {
+		_ = t.Close()
 	}
 }
 
 func (s *server) closeAll() {
 	s.mu.Lock()
-	all := s.sessions
-	s.sessions = map[string]*remoteSession{}
+	all, targets := s.sessions, s.targets
+	s.sessions, s.targets = map[string]*remoteSession{}, map[string]*remoteTargetSession{}
 	s.mu.Unlock()
 	for _, sess := range all {
 		_ = closeDisks(sess.disks)
+	}
+	for _, ts := range targets {
+		_ = ts.t.Close()
 	}
 }
 
@@ -287,28 +308,39 @@ func (c *remote) call(ctx context.Context, method, path string, in, out any) err
 		}
 		body = bytes.NewReader(b)
 	}
-	req, err := http.NewRequestWithContext(ctx, method, "http://disks"+path, body) //nolint:gosec // G704: every connection goes through dial, the host is a placeholder
+	resp, err := c.send(ctx, method, path, body)
 	if err != nil {
 		return err
 	}
-	resp, err := c.http.Do(req) //nolint:gosec // G704: as above
-	if err != nil {
-		return fmt.Errorf("can't reach the disk reader: %w", err)
-	}
 	defer resp.Body.Close() //nolint:errcheck // read to the end below
-	if resp.StatusCode == http.StatusForbidden {
-		_, _ = io.Copy(io.Discard, resp.Body)
-		return ErrNotAllowed
-	}
-	if resp.StatusCode != http.StatusOK {
-		msg, _ := io.ReadAll(io.LimitReader(resp.Body, 4096))
-		return errors.New(string(bytes.TrimSpace(msg)))
-	}
 	if out == nil {
 		_, _ = io.Copy(io.Discard, resp.Body)
 		return nil
 	}
 	return json.NewDecoder(resp.Body).Decode(out)
+}
+
+// send makes one request and returns the response when it says OK.
+func (c *remote) send(ctx context.Context, method, path string, body io.Reader) (*http.Response, error) {
+	req, err := http.NewRequestWithContext(ctx, method, "http://disks"+path, body) //nolint:gosec // G704: every connection goes through dial, the host is a placeholder
+	if err != nil {
+		return nil, err
+	}
+	resp, err := c.http.Do(req) //nolint:gosec // G704: as above
+	if err != nil {
+		return nil, fmt.Errorf("can't reach the disk reader: %w", err)
+	}
+	if resp.StatusCode == http.StatusForbidden {
+		_, _ = io.Copy(io.Discard, resp.Body)
+		_ = resp.Body.Close()
+		return nil, ErrNotAllowed
+	}
+	if resp.StatusCode != http.StatusOK {
+		msg, _ := io.ReadAll(io.LimitReader(resp.Body, 4096))
+		_ = resp.Body.Close()
+		return nil, errors.New(string(bytes.TrimSpace(msg)))
+	}
+	return resp, nil
 }
 
 func (c *remote) List(ctx context.Context) ([]Identity, error) {
