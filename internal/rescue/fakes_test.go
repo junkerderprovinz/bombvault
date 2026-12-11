@@ -27,6 +27,8 @@ type fakeRunner struct {
 	inputs  map[string]string
 	replies map[string]string
 	fail    map[string]error
+	// do runs beside a command with this prefix, for the files it writes.
+	do map[string]func(args []string)
 }
 
 func (f *fakeRunner) Run(ctx context.Context, name string, args ...string) (string, error) {
@@ -52,6 +54,11 @@ func (f *fakeRunner) RunInput(_ context.Context, input, name string, args ...str
 	}
 	if best != "" {
 		return "", f.fail[best]
+	}
+	for prefix, fn := range f.do {
+		if strings.HasPrefix(line, prefix) {
+			fn(args)
+		}
 	}
 	for prefix := range f.replies {
 		if strings.HasPrefix(line, prefix) && len(prefix) > len(best) {
@@ -97,6 +104,12 @@ type fakeCatalog struct {
 	written []byte
 	quick   bool
 	disk    []byte
+
+	backupRepo     rescue.Repo
+	backupSet      string
+	backedUp       []diskimage.Range
+	backedUpBytes  []byte
+	backedUpLayout diskimage.Layout
 }
 
 func (c *fakeCatalog) Images(_ context.Context, repo rescue.Repo) ([]rescue.Image, error) {
@@ -111,6 +124,35 @@ func (c *fakeCatalog) Images(_ context.Context, repo rescue.Repo) ([]rescue.Imag
 		out[i] = img
 	}
 	return out, nil
+}
+
+// Backup reads the used ranges of each disk src opens, the way the image
+// core does, and keeps them with the bytes they hold.
+func (c *fakeCatalog) Backup(ctx context.Context, repo rescue.Repo, set string, src diskimage.Source, disks []diskimage.Identity) (diskimage.BackupResult, error) {
+	c.backupRepo, c.backupSet = repo, set
+	opened, err := src.Open(ctx, disks)
+	if err != nil {
+		return diskimage.BackupResult{}, err
+	}
+	var res diskimage.BackupResult
+	for _, d := range opened {
+		used, err := d.Used(ctx)
+		if err != nil {
+			return diskimage.BackupResult{}, err
+		}
+		c.backedUp = append(c.backedUp, used...)
+		for _, r := range used {
+			buf := make([]byte, r.Len)
+			if _, err := d.ReadAt(buf, r.Off); err != nil {
+				return diskimage.BackupResult{}, err
+			}
+			c.backedUpBytes = append(c.backedUpBytes, buf...)
+		}
+		c.backedUpLayout = d.Layout()
+		res.Disks = append(res.Disks, diskimage.DiskResult{Identity: d.Layout().Identity, Used: int64(len(c.backedUpBytes))})
+		_ = d.Close()
+	}
+	return res, nil
 }
 
 func (c *fakeCatalog) Open(context.Context, rescue.Image, int) (io.ReaderAt, error) {

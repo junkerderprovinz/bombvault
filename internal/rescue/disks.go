@@ -30,8 +30,8 @@ type lsblkDev struct {
 	Children []lsblkDev `json:"children"`
 }
 
-// readPartitions asks lsblk for the partitions of every disk, by disk name.
-func readPartitions(ctx context.Context, r Runner) (map[string][]PartitionView, error) {
+// lsblk lists the disks with their partitions.
+func lsblk(ctx context.Context, r Runner) ([]lsblkDev, error) {
 	out, err := r.Run(ctx, "lsblk", "--json", "--bytes", "--output", "NAME,PARTN,SIZE,FSTYPE,LABEL,PARTTYPE")
 	if err != nil {
 		return nil, err
@@ -42,8 +42,17 @@ func readPartitions(ctx context.Context, r Runner) (map[string][]PartitionView, 
 	if err := json.Unmarshal([]byte(out), &tree); err != nil {
 		return nil, fmt.Errorf("lsblk: %w", err)
 	}
+	return tree.Devices, nil
+}
+
+// readPartitions asks lsblk for the partitions of every disk, by disk name.
+func readPartitions(ctx context.Context, r Runner) (map[string][]PartitionView, error) {
+	devs, err := lsblk(ctx, r)
+	if err != nil {
+		return nil, err
+	}
 	parts := map[string][]PartitionView{}
-	for _, d := range tree.Devices {
+	for _, d := range devs {
 		parts[d.Name] = []PartitionView{}
 		for _, c := range d.Children {
 			if c.PartN == 0 {

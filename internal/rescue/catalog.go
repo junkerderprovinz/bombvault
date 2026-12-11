@@ -6,7 +6,9 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"os"
 	"path"
+	"path/filepath"
 	"strings"
 	"time"
 
@@ -20,6 +22,8 @@ import (
 // writes.
 type ResticCatalog struct {
 	Restic restic.Restic
+	// Work holds the staging and cache folders of a backup.
+	Work string
 }
 
 var _ Catalog = ResticCatalog{}
@@ -63,6 +67,62 @@ func (readRepo) Backup(context.Context, string, string, []string) (backup.BlockB
 }
 
 func (readRepo) Forget(context.Context, []string) error { return errReadOnly }
+
+// writeRepo is a repository the stick backs a disk up into.
+type writeRepo struct {
+	readRepo
+}
+
+func (w writeRepo) Files(ctx context.Context, snap, dir string) ([]backup.BlockNode, error) {
+	nodes, err := w.r.LsTimes(ctx, w.repo.Location, snap, dir, w.repo.Mode)
+	if err != nil {
+		return nil, err
+	}
+	var out []backup.BlockNode
+	for _, n := range nodes {
+		if n.Type == "file" {
+			rel, _ := filepath.Rel(dir, n.Path)
+			out = append(out, backup.BlockNode{Name: filepath.ToSlash(rel), Size: n.Size, Mtime: n.Mtime})
+		}
+	}
+	return out, nil
+}
+
+func (w writeRepo) Backup(ctx context.Context, dir, parent string, tags []string) (backup.BlockBackup, error) {
+	sum, err := w.r.BackupDirFrom(ctx, w.repo.Location, dir, parent, tags, w.repo.Mode)
+	if err != nil {
+		return backup.BlockBackup{}, err
+	}
+	return backup.BlockBackup{New: sum.FilesNew, Changed: sum.FilesChanged, Unmodified: sum.FilesUnmodified}, nil
+}
+
+func (w writeRepo) Forget(ctx context.Context, ids []string) error {
+	return w.r.Forget(ctx, w.repo.Location, ids, false, w.repo.Mode)
+}
+
+// Backup writes an image of disks from src into repo, staged and cached
+// below Work for set.
+func (c ResticCatalog) Backup(ctx context.Context, repo Repo, set string, src diskimage.Source, disks []diskimage.Identity) (diskimage.BackupResult, error) {
+	stage, cache := filepath.Join(c.Work, "backup", set, "stage"), filepath.Join(c.Work, "backup", set, "cache")
+	for _, dir := range []string{stage, cache} {
+		if err := os.MkdirAll(dir, 0o700); err != nil {
+			return diskimage.BackupResult{}, err
+		}
+	}
+	return diskimage.Backup(ctx, diskimage.BackupOptions{
+		SetID:    set,
+		Source:   src,
+		Disks:    disks,
+		Repo:     writeRepo{readRepo{r: c.Restic, repo: repo}},
+		StageDir: stage,
+		CacheDir: cache,
+		Budget:   stageBytes,
+	})
+}
+
+// stageBytes bounds what one restic run of a backup stages. The stick keeps
+// its files in memory.
+const stageBytes = 256 << 20
 
 // readCacheBytes bounds the segments the files of one image keep in memory.
 const readCacheBytes = 128 << 20

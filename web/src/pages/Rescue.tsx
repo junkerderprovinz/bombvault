@@ -14,7 +14,7 @@ import { RestoreWizard } from "../components/disks/RestoreWizard";
 import { Choice, Choices } from "../components/entry/Choice";
 import { Note } from "../components/entry/Note";
 import { IconBack, IconForward, IconKey, IconKeyboard, IconSearch } from "../components/glyphs";
-import { IconCloud, IconFile, IconFlash, IconLocal, IconPower, IconRestore } from "../components/navGlyphs";
+import { IconBackupNow, IconCloud, IconFile, IconFlash, IconLocal, IconPower, IconRestore } from "../components/navGlyphs";
 import { SelectField } from "../components/SelectField";
 import { Rows, SettingRow } from "../components/storage/rows";
 import { hueVars } from "../lib/appearance";
@@ -30,12 +30,16 @@ import {
   rescuePin,
   rescuePower,
   rescueStatus,
+  restoreJob,
   setRescueKeyboard,
+  startRescueBackup,
   type Disk,
   type FindWay,
   type FoundComputer,
   type RescueNetwork,
+  type RestoreJob,
 } from "../lib/disks";
+import { humanBytes } from "../lib/forecast";
 import { useT, type TranslationKey } from "../lib/i18n";
 import { KEYBOARDS } from "../lib/keyboards";
 import { PHRASE_WORDS, checkPhrase } from "../lib/phraseWords";
@@ -47,7 +51,7 @@ const FOUND = "bv-rescue-found";
 // How often the stick asks whether the member that keeps the key allowed it.
 const RELEASE_POLL_MS = 3000;
 
-type Task = "restore" | "files";
+type Task = "restore" | "files" | "backup";
 
 const WAYS: { id: FindWay; title: TranslationKey; text: TranslationKey }[] = [
   { id: "phrase", title: "rescue.way.phrase", text: "rescue.way.phraseText" },
@@ -175,6 +179,49 @@ function NetworkCard({ network, onChange, hueIndex }: { network: RescueNetwork; 
 
 /** KeyboardCard picks the layout of the keyboard at the computer. The stick
  *  starts its screen again with it, so the page goes away for a moment. */
+/** BackupCard backs up a disk of this computer into the backups found, before
+ *  anything changes it. The stick only reads the disk. */
+function BackupCard({ image, disks, hueIndex }: { image: string; disks: Disk[]; hueIndex: number }) {
+  const { t } = useT();
+  const [disk, setDisk] = useState("");
+  const [job, setJob] = useState<RestoreJob | null>(null);
+  const [refused, setRefused] = useState("");
+  const running = job?.phase === "backup";
+
+  useEffect(() => {
+    if (!running || !job) return;
+    const timer = window.setInterval(() => {
+      restoreJob(job.id)
+        .then((res) => res.ok && setJob(res.job))
+        .catch(() => undefined);
+    }, 2000);
+    return () => window.clearInterval(timer);
+  }, [running, job]);
+
+  async function start() {
+    setRefused("");
+    const res = await startRescueBackup(image, disk).catch(() => null);
+    if (res?.ok && res.job) setJob(res.job);
+    else setRefused(res?.reason === "in-use" ? t("rescue.backup.inUse") : t("rescue.backup.failed").replace("{error}", res?.error ?? ""));
+  }
+
+  return (
+    <Card title={t("rescue.task.backup")} hint={t("rescue.backup.hint")} hueIndex={hueIndex}>
+      <Choices label={t("rescue.backup.pick")}>
+        {disks.map((d) => (
+          <Choice key={d.id} on={disk === d.id} title={d.model} text={humanBytes(d.bytes)} disabled={running} onPick={() => setDisk(d.id)} />
+        ))}
+      </Choices>
+      <p className="text-xs text-stone-textMuted">{t("rescue.backup.kinds")}</p>
+      <Button label={t("rescue.backup.go")} labelKey="rescue.backup.go" glyph={<IconBackupNow />} tone="accent" onClick={() => void start()} disabled={!disk || !image || running} busy={running} />
+      {running && <Note tone="neutral">{t("rescue.backup.running")}</Note>}
+      {job?.phase === "done" && <Note tone="neutral">{t("rescue.backup.done").replace("{size}", humanBytes(job.writtenBytes))}</Note>}
+      {job?.phase === "failed" && <Note tone="fail">{t("rescue.backup.failed").replace("{error}", job.error ?? "")}</Note>}
+      {refused && <Note tone="fail">{refused}</Note>}
+    </Card>
+  );
+}
+
 function KeyboardCard({ hueIndex }: { hueIndex: number }) {
   const { t } = useT();
   const [layout, setLayout] = useState("");
@@ -492,6 +539,7 @@ function LanPin({ onIn }: { onIn: () => void }) {
 const TASKS: { id: Task; title: TranslationKey; text: TranslationKey; glyph: () => React.JSX.Element }[] = [
   { id: "restore", title: "rescue.task.restore", text: "rescue.task.restoreText", glyph: IconRestore },
   { id: "files", title: "rescue.task.files", text: "rescue.task.filesText", glyph: IconFile },
+  { id: "backup", title: "rescue.task.backup", text: "rescue.task.backupText", glyph: IconBackupNow },
 ];
 
 export function Rescue() {
@@ -504,7 +552,7 @@ export function Rescue() {
   const [version, setVersion] = useState("");
   const [onLAN, setOnLAN] = useState(true);
   const nextHue = hueCounter();
-  const task = (["restore", "files"] as Task[]).find((x) => screen === x);
+  const task = (["restore", "files", "backup"] as Task[]).find((x) => screen === x);
 
   useEffect(() => {
     rescueStatus()
@@ -605,6 +653,8 @@ export function Rescue() {
           </p>
         </Card>
       )}
+
+      {task === "backup" && found && <BackupCard image={found.images[0]?.id ?? ""} disks={disks.filter((d) => !d.system)} hueIndex={nextHue()} />}
 
       {task && found && (
         <Button

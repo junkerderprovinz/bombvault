@@ -125,7 +125,7 @@ export interface RestoreAsk {
   noTpm: boolean;
 }
 
-export type RestorePhase = "write" | "boot" | "done" | "failed";
+export type RestorePhase = "write" | "boot" | "backup" | "done" | "failed";
 
 export interface RestoreJob {
   id: string;
@@ -344,6 +344,11 @@ export const setRescueKeyboard = (layout: string) => post<{ ok: boolean }>("/api
  *  person there allows it. Without ask it reads where the request stands. */
 export const openDeposit = (computer: string, code: string, ask: boolean) =>
   post<{ ok: boolean; release: string; computer?: FoundComputer; reason?: string }>("/api/rescue/open", { computer, code, ask });
+
+/** POST /api/rescue/backup backs up a disk of this computer, read unmounted,
+ *  into the repository of the found image. Its job reads like a restore's. */
+export const startRescueBackup = (image: string, disk: string) =>
+  post<{ ok: boolean; job?: RestoreJob; reason?: string; error?: string }>("/api/rescue/backup", { image, disk });
 
 /** POST /api/rescue/power switches the computer off, or with reboot starts it
  *  again. */

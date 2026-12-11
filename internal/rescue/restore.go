@@ -232,7 +232,7 @@ func (s *Service) running() bool {
 		return false
 	}
 	phase := j.snapshot().Phase
-	return phase == "write" || phase == "boot"
+	return phase == "write" || phase == "boot" || phase == "backup"
 }
 
 func (s *Service) restore(ctx context.Context, j *job, p *Plan, t diskimage.Target, ask RestoreAsk) {

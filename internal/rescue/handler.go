@@ -118,6 +118,19 @@ func (s *Service) Handler(next http.Handler, lan *LAN, address string, power Pow
 		}
 		writeJSON(w, map[string]any{"ok": true, "job": j})
 	})
+	mux.HandleFunc("POST /api/rescue/backup", func(w http.ResponseWriter, r *http.Request) {
+		var ask BackupAsk
+		if !decode(w, r, &ask) {
+			return
+		}
+		j, err := s.StartBackup(r.Context(), ask)
+		if err != nil {
+			log.Printf("rescue: backup refused: %v", err)
+			writeJSON(w, map[string]any{"ok": false, "reason": planReason(err), "error": err.Error()})
+			return
+		}
+		writeJSON(w, map[string]any{"ok": true, "job": j})
+	})
 	mux.HandleFunc("GET /api/rescue/keyboard", func(w http.ResponseWriter, _ *http.Request) {
 		writeJSON(w, map[string]any{"ok": true, "layout": Keyboard(s.Root), "layouts": rescuemedia.Keyboards})
 	})
@@ -204,7 +217,7 @@ func planReason(err error) string {
 		err  error
 		code string
 	}{
-		{ErrNoImage, "image"}, {ErrNoDisk, "disk"}, {ErrOnStick, "stick"}, {ErrTooSmall, "small"}, {ErrBusy, "busy"},
+		{ErrNoImage, "image"}, {ErrNoDisk, "disk"}, {ErrOnStick, "stick"}, {ErrTooSmall, "small"}, {ErrBusy, "busy"}, {ErrBackupBusy, "in-use"},
 		{diskimage.ErrTargetChanged, "changed"}, {diskimage.ErrTargetName, "name"}, {diskimage.ErrTargetBoot, "stick"},
 		{diskimage.ErrTargetBusy, "in-use"}, {diskimage.ErrTargetSmall, "small"},
 	} {

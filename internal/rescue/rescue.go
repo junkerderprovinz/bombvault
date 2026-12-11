@@ -85,6 +85,8 @@ type Catalog interface {
 	Restore(ctx context.Context, img Image, plan *diskimage.Plan, t diskimage.Target, twoWay bool, report func(done float64)) error
 	// Open reads disk of img as the image stores it, for its files.
 	Open(ctx context.Context, img Image, disk int) (io.ReaderAt, error)
+	// Backup writes an image of disks from src into repo as disk set set.
+	Backup(ctx context.Context, repo Repo, set string, src diskimage.Source, disks []diskimage.Identity) (diskimage.BackupResult, error)
 }
 
 // Deposit is the key deposit of an install that a member of the group keeps.

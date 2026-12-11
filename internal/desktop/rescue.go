@@ -101,7 +101,7 @@ func OpenRescue(dir string, t Tools) (*Rescue, error) {
 		pages: api.NewServer(cfg, web.DistFS(), routes, nil).Handler(),
 		svc: rescue.New(rescue.Options{
 			Run:     rescue.Exec{},
-			Catalog: rescue.ResticCatalog{Restic: *core.Engine},
+			Catalog: rescue.ResticCatalog{Restic: *core.Engine, Work: filepath.Join(dir, "work")},
 			Group:   group,
 			Probe:   prober{core.Engine},
 			Work:    filepath.Join(dir, "work"),
