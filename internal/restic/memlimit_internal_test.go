@@ -21,12 +21,12 @@ func TestAuthEnvCarriesTheMemoryLimit(t *testing.T) {
 	r := Restic{Bin: "restic"}
 
 	SetMemLimitMB(0)
-	if got, _ := memLimitEnv(r.authEnv(Mode{})); got != "GOMEMLIMIT=" {
+	if got, _ := memLimitEnv(r.Env(Mode{})); got != "GOMEMLIMIT=" {
 		t.Fatalf("no limit must export nothing of its own, got %q", got)
 	}
 
 	SetMemLimitMB(512)
-	if got, _ := memLimitEnv(r.authEnv(Mode{})); got != "GOMEMLIMIT=512MiB" {
+	if got, _ := memLimitEnv(r.Env(Mode{})); got != "GOMEMLIMIT=512MiB" {
 		t.Fatalf("the limit must reach the child in MiB, got %q", got)
 	}
 }
@@ -37,12 +37,12 @@ func TestMemoryLimitBeatsTheAmbientEnvironment(t *testing.T) {
 	r := Restic{Bin: "restic"}
 
 	SetMemLimitMB(0)
-	if got, _ := memLimitEnv(r.authEnv(Mode{})); got != "GOMEMLIMIT=64MiB" {
+	if got, _ := memLimitEnv(r.Env(Mode{})); got != "GOMEMLIMIT=64MiB" {
 		t.Fatalf("without a setting the container's own limit stays, got %q", got)
 	}
 
 	SetMemLimitMB(256)
-	if got, _ := memLimitEnv(r.authEnv(Mode{})); got != "GOMEMLIMIT=256MiB" {
+	if got, _ := memLimitEnv(r.Env(Mode{})); got != "GOMEMLIMIT=256MiB" {
 		t.Fatalf("the setting must override the container's limit, got %q", got)
 	}
 }

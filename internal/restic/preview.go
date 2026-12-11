@@ -111,7 +111,7 @@ func (r Restic) unwrittenFiles(ctx context.Context, args []string, target string
 	dry := slices.Insert(slices.Clone(args), at, "--dry-run", "--no-lock", "--verbose=2")
 	ctx, cmd, done := r.command(ctx, m, dry...)
 	defer done()
-	cmd.Env = r.authEnv(m)
+	cmd.Env = r.Env(m)
 	// A restore into a view wrote its target there, so the check has to look
 	// there too.
 	if m.Root != "" {
@@ -148,7 +148,7 @@ func (r Restic) preview(ctx context.Context, repo string, st PreviewStep, m Mode
 	}
 	ctx, cmd, done := r.command(ctx, m, args...)
 	defer done()
-	cmd.Env = r.authEnv(m)
+	cmd.Env = r.Env(m)
 	// restic names a deleted item by its path on disk, and reports what a
 	// deleted directory holds just before the directory itself, deepest first.
 	// Only the directory is passed on, relative to the target like every other

@@ -34,7 +34,7 @@ func TestResticSleeper(t *testing.T) {
 // context.Canceled itself, or every caller would record a user cancel as a
 // failure.
 func TestRunWrapsCancelAsContextCanceled(t *testing.T) {
-	// authEnv passes the helper env on to the child. t.Setenv also rules out
+	// Env passes the helper env on to the child. t.Setenv also rules out
 	// t.Parallel, so TestResticSleeper never sees the env during another test.
 	r := Restic{Bin: os.Args[0]}
 	t.Setenv(resticHelperEnv, "1")

@@ -34,7 +34,7 @@ func (m Mode) ownHosts() []string {
 	if m.Sharing == SharingNone {
 		return m.selected
 	}
-	return []string{m.backupHost()}
+	return []string{m.BackupHost()}
 }
 
 // withoutGuests drops the snapshots of the mode's guests from a listing.

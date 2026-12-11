@@ -19,7 +19,7 @@ var hostSettled sync.Map
 // LegacyHost that restic would pick a backup's parent from: those with all of
 // tags, or with all of paths.
 func ParentCandidatesArgs(repo string, m Mode, tags, paths []string) []string {
-	args := append(SnapshotsArgs(repo, m), "--host", m.backupHost(), "--host", LegacyHost)
+	args := append(SnapshotsArgs(repo, m), "--host", m.BackupHost(), "--host", LegacyHost)
 	if len(tags) > 0 {
 		args = append(args, "--tag", strings.Join(tags, ","))
 	}
@@ -35,7 +35,7 @@ func ParentCandidatesArgs(repo string, m Mode, tags, paths []string) []string {
 // it that run would read every file again. tags or paths select the
 // candidates as restic's own search does for the backup at hand.
 func (r Restic) legacyParent(ctx context.Context, repo string, m Mode, tags, paths []string) string {
-	if m.backupHost() == LegacyHost {
+	if m.BackupHost() == LegacyHost {
 		return ""
 	}
 	key := settledKey(repo, m, tags, paths)
@@ -52,7 +52,7 @@ func (r Restic) legacyParent(ctx context.Context, repo string, m Mode, tags, pat
 		log.Printf("restic: looking for a parent under host %s: parse JSON: %v", LegacyHost, err)
 		return ""
 	}
-	parent, settled := bridgeParent(snaps, m.backupHost())
+	parent, settled := bridgeParent(snaps, m.BackupHost())
 	if settled {
 		hostSettled.Store(key, true)
 	}
@@ -79,13 +79,13 @@ func bridgeParent(snaps []Snapshot, host string) (parent string, settled bool) {
 // settleHost records that the backup the key names has a snapshot under its
 // own host.
 func settleHost(repo string, m Mode, tags, paths []string) {
-	if m.backupHost() != LegacyHost {
+	if m.BackupHost() != LegacyHost {
 		hostSettled.Store(settledKey(repo, m, tags, paths), true)
 	}
 }
 
 func settledKey(repo string, m Mode, tags, paths []string) string {
-	return strings.Join([]string{repo, m.backupHost(), strings.Join(tags, ","), strings.Join(paths, "\x00")}, "\x00\x00")
+	return strings.Join([]string{repo, m.BackupHost(), strings.Join(tags, ","), strings.Join(paths, "\x00")}, "\x00\x00")
 }
 
 // withParent puts --parent in front of the positionals of a backup's argv.
