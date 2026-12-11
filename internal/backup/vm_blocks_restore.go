@@ -117,7 +117,7 @@ func assembleImage(ctx context.Context, dump BlockDumper, repo, snapshotID strin
 		_ = pw.CloseWithError(err)
 		dumped <- err
 	}()
-	werr := writeSegments(ctx, tar.NewReader(pr), f, disk)
+	werr := SegmentSink{W: f, Size: disk.Size, Segment: disk.Segment}.WriteTar(ctx, pr)
 	_ = pr.CloseWithError(werr)
 	if dErr := <-dumped; dErr != nil && werr == nil {
 		werr = fmt.Errorf("restic dump: %w", dErr)
@@ -153,8 +153,26 @@ func CheckBlocksLayout(disk BlocksDisk, segments map[string]int64) error {
 	return nil
 }
 
-func writeSegments(ctx context.Context, tr *tar.Reader, f *os.File, disk BlocksDisk) error {
-	count := (disk.Size + disk.Segment - 1) / disk.Segment
+// SegmentSink writes the segment files of a segment-layout disk back to
+// their offsets on W.
+type SegmentSink struct {
+	W       io.WriterAt
+	Size    int64
+	Segment int64
+	// Dense lists ranges, sorted, where blocks of zeros are written as well.
+	// Elsewhere they are skipped, which suits a target that reads zeros there
+	// already, such as a new sparse file.
+	Dense []Range
+	// Skip, when set, names segments that are left as they are on W.
+	Skip func(idx int64) bool
+}
+
+// WriteTar writes every segment file of a tar stream, found by the name of
+// the file whatever folder it sits in, and fails unless the stream held each
+// segment of the disk exactly once.
+func (s SegmentSink) WriteTar(ctx context.Context, r io.Reader) error {
+	tr := tar.NewReader(r)
+	count := (s.Size + s.Segment - 1) / s.Segment
 	seen := make(map[int64]bool, count)
 	buf := make([]byte, blockIOSize)
 	for {
@@ -172,27 +190,51 @@ func writeSegments(ctx context.Context, tr *tar.Reader, f *os.File, disk BlocksD
 		if !ok || idx >= count || seen[idx] {
 			return fmt.Errorf("unexpected segment %q", hdr.Name)
 		}
-		want := min(disk.Segment, disk.Size-idx*disk.Segment)
-		if hdr.Size != want {
+		if want := s.segmentSize(idx); hdr.Size != want {
 			return fmt.Errorf("segment %q holds %d bytes, want %d", hdr.Name, hdr.Size, want)
 		}
 		seen[idx] = true
-		for pos := int64(0); pos < want; {
-			if err := ctx.Err(); err != nil {
-				return err
-			}
-			n, err := io.ReadFull(tr, buf[:min(int64(len(buf)), want-pos)])
-			if err != nil {
-				return fmt.Errorf("read segment %q: %w", hdr.Name, err)
-			}
-			if err := writeSparse(f, buf[:n], idx*disk.Segment+pos); err != nil {
-				return err
-			}
-			pos += int64(n)
+		if s.Skip != nil && s.Skip(idx) {
+			continue
+		}
+		if err := s.copySegment(ctx, idx, tr, buf); err != nil {
+			return fmt.Errorf("segment %q: %w", hdr.Name, err)
 		}
 	}
 	if int64(len(seen)) != count {
 		return fmt.Errorf("the snapshot holds %d of %d segments", len(seen), count)
+	}
+	return nil
+}
+
+// WriteSegment writes segment idx from r, which holds exactly that segment.
+func (s SegmentSink) WriteSegment(ctx context.Context, idx int64, r io.Reader) error {
+	if idx < 0 || idx*s.Segment >= s.Size {
+		return fmt.Errorf("segment %d is past the end of the disk", idx)
+	}
+	if err := s.copySegment(ctx, idx, r, make([]byte, blockIOSize)); err != nil {
+		return fmt.Errorf("segment %d: %w", idx, err)
+	}
+	return nil
+}
+
+func (s SegmentSink) segmentSize(idx int64) int64 { return min(s.Segment, s.Size-idx*s.Segment) }
+
+func (s SegmentSink) copySegment(ctx context.Context, idx int64, r io.Reader, buf []byte) error {
+	want := s.segmentSize(idx)
+	base := idx * s.Segment
+	for pos := int64(0); pos < want; {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		n, err := io.ReadFull(r, buf[:min(int64(len(buf)), want-pos)])
+		if err != nil {
+			return fmt.Errorf("read: %w", err)
+		}
+		if err := writeBlocks(s.W, buf[:n], base+pos, s.Dense); err != nil {
+			return err
+		}
+		pos += int64(n)
 	}
 	return nil
 }

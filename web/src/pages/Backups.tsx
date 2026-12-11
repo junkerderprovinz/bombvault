@@ -9,6 +9,7 @@ import { EmptyState } from "@glimstone/react/EmptyState";
 import { ActionMenu, type MenuAction, type MenuPlace } from "../components/backups/ActionMenu";
 import { MoreMenu } from "../components/backups/MoreMenu";
 import { AddWindow } from "../components/backups/AddWindow";
+import { DiskSets } from "../components/disks/DiskSets";
 import { BackupRow, LIST_COLUMNS, LIST_SPAN, SelfRow } from "../components/backups/BackupRow";
 import { BarButton, BulkBar } from "../components/backups/BulkBar";
 import { KIND_LABEL, KIND_SCHEDULE_LABEL, entryName, tileLabel } from "../components/backups/kinds";
@@ -481,7 +482,7 @@ export function Backups() {
           ) : (
             <div className="flex flex-col gap-4 md:gap-6">
               <ListBar view={view} onView={changeView} query={query} onQuery={setQuery} t={t} />
-              <Card title={tile === "all" ? t("backups.allEntries") : tileLabel(tile, t)} hueIndex={0}>
+              <Card title={desktopApp ? tileLabel("files", t) : tile === "all" ? t("backups.allEntries") : tileLabel(tile, t)} hueIndex={0}>
                 <div className={`@container glim-content-fade${selection.selecting ? " select-none" : ""}`}>
                   <div className={LIST_COLUMNS}>
                     <ul className={LIST_SPAN}>
@@ -515,6 +516,7 @@ export function Backups() {
             </div>
           )}
           <NodeSections nodes={nodes} kinds={nodeKinds} firstHue={1} />
+          {desktopApp && <DiskSets firstHue={1} />}
         </>
       )}
 

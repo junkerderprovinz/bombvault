@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/junkerderprovinz/bombvault/internal/diskimage"
 	"github.com/junkerderprovinz/bombvault/internal/progress"
 	"github.com/junkerderprovinz/bombvault/internal/restic"
 	"github.com/junkerderprovinz/bombvault/internal/store"
@@ -372,7 +373,7 @@ func (s *Service) leaveOutWhatTheTargetForgets(plan []sourceCopy, dst []restic.S
 			}
 		}
 	}
-	forgotten := s.forgottenByPolicy(after, p)
+	forgotten := s.forgottenByPolicy(after, s.targetAgingRule(target))
 	if len(forgotten) == 0 {
 		return
 	}
@@ -392,11 +393,11 @@ func (s *Service) leaveOutWhatTheTargetForgets(plan []sourceCopy, dst []restic.S
 	}
 }
 
-// forgottenByPolicy predicts the per-item forget ageTarget runs: the ids p
+// forgottenByPolicy predicts the per-item forget ageTarget runs: the ids rule
 // removes from snaps, grouped the way applyRetentionToTags groups them. A held
 // group, and one sharing a snapshot with another group, whose outcome depends
 // on the order the forgets run in, removes nothing here.
-func (s *Service) forgottenByPolicy(snaps []restic.Snapshot, p restic.RetentionPolicy) map[string]bool {
+func (s *Service) forgottenByPolicy(snaps []restic.Snapshot, rule agingRule) map[string]bool {
 	held, err := s.heldIdentityTags()
 	if err != nil {
 		return nil
@@ -404,7 +405,8 @@ func (s *Service) forgottenByPolicy(snaps []restic.Snapshot, p restic.RetentionP
 	groups, members, shared := s.policyGroups(snaps)
 	out := map[string]bool{}
 	for i, g := range groups {
-		if shared[i] || held.holdsAny(g) {
+		p, ages := rule(g)
+		if !ages || shared[i] || held.holdsAny(g) {
 			continue
 		}
 		if removed, ok := p.Forgets(members[i]); ok {
@@ -417,14 +419,15 @@ func (s *Service) forgottenByPolicy(snaps []restic.Snapshot, p restic.RetentionP
 // policyWouldForget reports whether the per-item forget ageTarget runs could
 // remove anything from snaps. A group whose outcome cannot be predicted counts
 // as one that would; a held group is left alone by the forget as well.
-func (s *Service) policyWouldForget(snaps []restic.Snapshot, p restic.RetentionPolicy) bool {
+func (s *Service) policyWouldForget(snaps []restic.Snapshot, rule agingRule) bool {
 	held, err := s.heldIdentityTags()
 	if err != nil {
 		return true
 	}
 	groups, members, shared := s.policyGroups(snaps)
 	for i, g := range groups {
-		if held.holdsAny(g) {
+		p, ages := rule(g)
+		if !ages || held.holdsAny(g) {
 			continue
 		}
 		removed, ok := p.Forgets(members[i])
@@ -433,6 +436,34 @@ func (s *Service) policyWouldForget(snaps []restic.Snapshot, p restic.RetentionP
 		}
 	}
 	return false
+}
+
+// agingRule is the keep-policy one identity group ages by, false for a group
+// that is left alone.
+type agingRule func(group []string) (restic.RetentionPolicy, bool)
+
+func sameRule(p restic.RetentionPolicy) agingRule {
+	return func([]string) (restic.RetentionPolicy, bool) { return p, true }
+}
+
+// targetAgingRule ages what a target holds by its keep-policy, and the images
+// of a disk set by the set's own keep rule, since no section's rules are
+// theirs. The images of a set that is gone stay.
+func (s *Service) targetAgingRule(target store.OffsiteTarget) agingRule {
+	p := targetAgingPolicy(target)
+	keep := map[string]restic.RetentionPolicy{}
+	if sets, err := s.store.ListDiskSets(); err == nil {
+		for _, set := range sets {
+			keep[diskimage.SetTag(set.ID)] = diskKeepPolicy(set)
+		}
+	}
+	return func(group []string) (restic.RetentionPolicy, bool) {
+		if identityDomain(group[0]) != store.DisksDomain {
+			return p, true
+		}
+		k, ok := keep[group[0]]
+		return k, ok && k.Any()
+	}
 }
 
 // policyGroups splits snaps into the identity groups applyRetentionToTags
@@ -598,7 +629,11 @@ func (s *Service) ageTarget(ctx context.Context, domain, scope, dest string, mod
 		if held, err = s.heldIdentityTags(); err != nil {
 			err = fmt.Errorf("read which items are paused: %w", err)
 		} else {
-			paused, err = s.applyRetentionToTags(ctx, dest, op, mode, domainIdentityTags(tags, scope), snaps, held)
+			aged := domainIdentityTags(slices.Clone(tags), scope)
+			if scope == "" || scope == diskOffsiteDomain {
+				aged = append(aged, slices.DeleteFunc(tags, func(t string) bool { return identityDomain(t) != store.DisksDomain })...)
+			}
+			paused, err = s.applyRetentionByRule(ctx, dest, s.targetAgingRule(target), mode, aged, snaps, held)
 		}
 	}
 	if err != nil {

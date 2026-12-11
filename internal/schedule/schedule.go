@@ -754,6 +754,8 @@ type Scheduler struct {
 	sharedUpkeepNext  func(time.Time) (time.Time, bool)
 	nodeFn            func() error
 	nodeNext          func(time.Time) (time.Time, bool)
+	disksFn           func() error
+	disksNext         func(time.Time) (time.Time, bool)
 	fleetFn           func() error
 	everythingFn      func() error
 	// offsiteInUse reports whether a domain has an off-site target to copy to;
@@ -1718,6 +1720,19 @@ func (s *Scheduler) ReloadWithGates(settings store.Settings, g DueGates) error {
 			fn: func() {
 				if err := s.nodeFn(); err != nil {
 					log.Printf("schedule: nodes job: %v", err)
+				}
+			},
+		})
+	}
+
+	if s.disksFn != nil {
+		domains = append(domains, domainSpec{
+			cadence: SweepCadence,
+			name:    "disks",
+			next:    s.disksNext,
+			fn: func() {
+				if err := s.disksFn(); err != nil {
+					log.Printf("schedule: disks job: %v", err)
 				}
 			},
 		})

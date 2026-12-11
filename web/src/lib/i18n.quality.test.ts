@@ -51,6 +51,9 @@ const SAME_AS_EN_IS_FINE = new Set<string>([
   // Unraid's own name for its app store, which every locale leaves as Unraid
   // itself writes it.
   "launcher.appsUnraidSub",
+  // The rescue system's product name, which the stick itself shows in English.
+  "disks.stick.title",
+  "rescue.media.iso",
 
   // "Containers" is the word el and he use in their own nav entry. Consistency
   // within the language decides, not whether the string looks English.

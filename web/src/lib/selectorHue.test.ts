@@ -12,7 +12,7 @@ import { describe, expect, it } from "vitest";
 
 const SRC = join(dirname(fileURLToPath(import.meta.url)), "..");
 
-const TAB_STRIPS = ["pages/BackupEntry.tsx", "components/PaypalDialog.tsx"];
+const TAB_STRIPS = ["pages/BackupEntry.tsx", "pages/DiskSet.tsx", "components/PaypalDialog.tsx"];
 
 function sources(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {

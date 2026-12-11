@@ -40,6 +40,7 @@ import (
 	"github.com/junkerderprovinz/bombvault/internal/ageseal"
 	"github.com/junkerderprovinz/bombvault/internal/backup"
 	"github.com/junkerderprovinz/bombvault/internal/config"
+	"github.com/junkerderprovinz/bombvault/internal/diskimage"
 	"github.com/junkerderprovinz/bombvault/internal/dockercli"
 	"github.com/junkerderprovinz/bombvault/internal/group"
 	"github.com/junkerderprovinz/bombvault/internal/hostfs"
@@ -280,6 +281,7 @@ type HostSSH interface {
 // Service bridges the real adapters to the backup orchestrator's interfaces.
 type Service struct {
 	cfg      config.Config
+	disks    diskState
 	store    *store.Repo
 	docker   dockercli.Docker
 	virsh    virshcli.Virsh
@@ -2797,7 +2799,7 @@ func identityTags(snaps []restic.Snapshot) []string {
 				strings.HasPrefix(t, "container:") || strings.HasPrefix(t, "vm:") ||
 				strings.HasPrefix(t, "fileset:") || strings.HasPrefix(t, "stack:") ||
 				strings.HasPrefix(t, dbDumpIdentityPrefix) || strings.HasPrefix(t, appExportTagPrefix) ||
-				strings.HasPrefix(t, "zfs:")
+				strings.HasPrefix(t, "zfs:") || strings.HasPrefix(t, diskimage.SetTag(""))
 			if isIdentity && !seen[t] {
 				seen[t] = true
 				out = append(out, t)
@@ -2821,16 +2823,19 @@ func identityDomain(tag string) string {
 		return "files"
 	case strings.HasPrefix(tag, "zfs:"):
 		return zfsDomain
+	case strings.HasPrefix(tag, diskimage.SetTag("")):
+		return store.DisksDomain
 	}
 	return ""
 }
 
-// domainIdentityTags keeps the tags of the domain's items, or every tag when
-// domain is empty. A named repository can hold items of several domains, and
-// a domain's keep-policy is not theirs to apply.
+// domainIdentityTags keeps the tags of the domain's items, or every tag but a
+// disk set's when domain is empty: a disk set keeps its images by a rule of
+// its own. A named repository can hold items of several domains, and a
+// domain's keep-policy is not theirs to apply.
 func domainIdentityTags(tags []string, domain string) []string {
 	if domain == "" {
-		return tags
+		return slices.DeleteFunc(tags, func(t string) bool { return identityDomain(t) == store.DisksDomain })
 	}
 	return slices.DeleteFunc(tags, func(t string) bool { return identityDomain(t) != domain })
 }
@@ -2885,12 +2890,21 @@ func (s *Service) applyRetentionPerIdentity(ctx context.Context, repo, domain st
 // from, which is what decides how an alias's old name folds. A group held
 // is left alone and returned.
 func (s *Service) applyRetentionToTags(ctx context.Context, repo string, p restic.RetentionPolicy, mode restic.Mode, tags []string, snaps []restic.Snapshot, held heldIdentityTags) ([]string, error) {
+	return s.applyRetentionByRule(ctx, repo, sameRule(p), mode, tags, snaps, held)
+}
+
+// applyRetentionByRule is applyRetentionToTags with a keep-policy per group.
+func (s *Service) applyRetentionByRule(ctx context.Context, repo string, rule agingRule, mode restic.Mode, tags []string, snaps []restic.Snapshot, held heldIdentityTags) ([]string, error) {
 	groups, _ := s.foldAliasedIdentityTags(tags, snaps) // skipped tags are logged there and kept
 	var paused []string
 	var errs []error
 	for _, group := range groups {
 		if held.holdsAny(group) {
 			paused = append(paused, group...)
+			continue
+		}
+		p, ages := rule(group)
+		if !ages {
 			continue
 		}
 		if fErr := s.forgetWithLockHeal(ctx, repo, p, mode, group, false); fErr != nil {
@@ -5453,7 +5467,7 @@ func (s *Service) copyToOffsiteTarget(ctx context.Context, domain string, settin
 	case target.Immutable:
 		log.Printf("api: offsite %s: retention is enforced far-side (append-only)", domain) //nolint:gosec // G706: domain is a fixed literal
 	case visit.aged && len(out.landed) == 0 && !out.uncertain && dstErr == nil &&
-		!s.policyWouldForget(dstSnaps, targetAgingPolicy(target)):
+		!s.policyWouldForget(dstSnaps, s.targetAgingRule(target)):
 		// Nothing arrived since the target was aged under these rules, and
 		// the listing shows nothing its keep-policy would forget, so a forget
 		// and a prune would only bill the calls.

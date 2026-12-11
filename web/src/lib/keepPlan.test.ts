@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+
+import { IMAGE_KEEP_PRESETS } from "./disks";
 import {
   KEEP_PRESETS,
   keepPlan,
@@ -56,6 +58,13 @@ describe("presets", () => {
     expect(presetOf([0, 7, 4, 3, 0])).toBe("short");
     expect(presetOf([0, 7, 4, 6, 2])).toBe("balanced");
     expect(presetOf([0, 14, 8, 12, 3])).toBe("long");
+  });
+
+  it("names an image set's presets by the image table", () => {
+    expect(presetOf([0, 0, 4, 0, 0], IMAGE_KEEP_PRESETS)).toBe("short");
+    expect(presetOf([0, 0, 4, 6, 0], IMAGE_KEEP_PRESETS)).toBe("balanced");
+    expect(presetOf([0, 0, 8, 12, 2], IMAGE_KEEP_PRESETS)).toBe("long");
+    expect(presetOf([0, 0, 4, 6, 0])).toBe("custom");
   });
 
   it("calls every other set of counts custom", () => {
