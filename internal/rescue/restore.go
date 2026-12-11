@@ -190,6 +190,9 @@ func (s *Service) fileImage(ctx context.Context, img Image, disk int) (*linuxdis
 	if _, err := im.Secrets(); err != nil {
 		return nil, err
 	}
+	if err := linuxdisk.CheckZFS(ctx, im, s.runStep); err != nil {
+		return nil, err
+	}
 	return &im, nil
 }
 

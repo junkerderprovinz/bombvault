@@ -6043,6 +6043,8 @@ const ja: Partial<Translations> = {
   "disks.startRefused.inUse": "このコンピューターでディスクを使っているものがあります。それを閉じてから、もう一度お試しください。",
   "disks.startRefused.busy": "USB メモリはすでにディスクを書き戻しています。終わるまでお待ちください。",
   "disks.startRefused.other": "書き戻しを開始できませんでした: {error}",
+  "disks.refuse.zfs": "このイメージには ZFS プールが含まれていますが、このコンピューターでは ZFS モジュールを読み込めないため、スティックはプールを復元できません。多くの場合、Secure Boot が有効になっていることが原因です。この復元の間はファームウェア設定で Secure Boot をオフにし、終わったらオンに戻してください。",
+  "disks.planRefused.other": "このイメージはここに書き戻せません: {error}",
   "disks.secret.luks": "{name} を含む暗号化ボリュームのパスフレーズ",
   "disks.secret.zfs": "暗号化データセット {name} のパスフレーズ",
   "disks.secrets.note": "このイメージのボリュームは暗号化されています。BombVault はディスクに書き込む前に各パスフレーズを確認します。",

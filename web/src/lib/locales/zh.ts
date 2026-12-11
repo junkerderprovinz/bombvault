@@ -6043,6 +6043,8 @@ const zh: Partial<Translations> = {
   "disks.startRefused.inUse": "这台电脑上有程序正在使用该磁盘。请关闭它，然后重试。",
   "disks.startRefused.busy": "U 盘正在写回一块磁盘。请等它完成。",
   "disks.startRefused.other": "写回没有开始：{error}",
+  "disks.refuse.zfs": "此映像包含一个 ZFS 池，但这台计算机无法加载 ZFS 模块，因此 U 盘无法恢复该池。这通常是因为 Secure Boot 已开启。请在固件设置中为本次恢复关闭 Secure Boot，完成后再重新开启。",
+  "disks.planRefused.other": "无法在此处写回此映像：{error}",
   "disks.secret.luks": "包含 {name} 的加密卷的密码短语",
   "disks.secret.zfs": "加密数据集 {name} 的密码短语",
   "disks.secrets.note": "此映像中的卷已加密。BombVault 会在向磁盘写入任何内容之前检查每个密码短语。",

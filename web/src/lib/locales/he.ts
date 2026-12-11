@@ -6053,6 +6053,8 @@ const he: Partial<Translations> = {
   "disks.startRefused.inUse": "משהו במחשב הזה משתמש בדיסק. יש לסגור אותו ולנסות שוב.",
   "disks.startRefused.busy": "הכונן כבר כותב דיסק בחזרה. כדאי לחכות עד שיסיים.",
   "disks.startRefused.other": "הכתיבה בחזרה לא התחילה: {error}",
+  "disks.refuse.zfs": "התמונה הזו מכילה מאגר ZFS, ומודול ZFS לא נטען במחשב הזה, ולכן הדיסק און קי לא יכול להחזיר את המאגר. בדרך כלל זה קורה כש-Secure Boot פעיל. כבה אותו בהגדרות הקושחה לשחזור הזה, והפעל אותו שוב אחריו.",
+  "disks.planRefused.other": "אי אפשר לכתוב את התמונה הזו בחזרה כאן: {error}",
   "disks.secret.luks": "ביטוי הסיסמה של הכרך המוצפן שמחזיק את {name}",
   "disks.secret.zfs": "ביטוי הסיסמה של מערך הנתונים המוצפן {name}",
   "disks.secrets.note": "הכרכים בתמונה הזו מוצפנים. BombVault בודק כל ביטוי סיסמה לפני שהוא כותב משהו לדיסק.",

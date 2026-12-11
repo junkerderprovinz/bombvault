@@ -6043,6 +6043,8 @@ const ko: Partial<Translations> = {
   "disks.startRefused.inUse": "이 컴퓨터에서 무언가가 디스크를 사용하고 있습니다. 그것을 닫은 뒤 다시 시도하세요.",
   "disks.startRefused.busy": "USB가 이미 디스크에 다시 쓰고 있습니다. 끝날 때까지 기다리세요.",
   "disks.startRefused.other": "다시 쓰기를 시작하지 못했습니다: {error}",
+  "disks.refuse.zfs": "이 이미지에는 ZFS 풀이 있는데 이 컴퓨터에서 ZFS 모듈을 불러올 수 없어 스틱이 풀을 되돌릴 수 없습니다. 보통 Secure Boot가 켜져 있을 때 이런 일이 생깁니다. 이번 복원 동안 펌웨어 설정에서 Secure Boot를 끄고, 끝나면 다시 켜세요.",
+  "disks.planRefused.other": "이 이미지는 여기에 다시 쓸 수 없습니다: {error}",
   "disks.secret.luks": "{name}이(가) 들어 있는 암호화 볼륨의 암호 문구",
   "disks.secret.zfs": "암호화 데이터세트 {name}의 암호 문구",
   "disks.secrets.note": "이 이미지의 볼륨은 암호화되어 있습니다. BombVault는 디스크에 무언가를 쓰기 전에 각 암호 문구를 확인합니다.",

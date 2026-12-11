@@ -392,7 +392,7 @@ export const extractImageFiles = (id: string, paths: string[], target: string) =
   post<{ ok: boolean; count: number; code?: string; error?: string; at?: string; suggest?: string }>(`/api/disks/images/${encodeURIComponent(id)}/extract`, { paths, target });
 
 /** POST /api/disks/restore/plan */
-export const planRestore = (ask: RestoreAsk) => post<{ ok: boolean; plan?: RestorePlan; reason?: string }>("/api/disks/restore/plan", ask);
+export const planRestore = (ask: RestoreAsk) => post<{ ok: boolean; plan?: RestorePlan; reason?: string; error?: string }>("/api/disks/restore/plan", ask);
 
 /** POST /api/disks/restore starts a planned restore once the typed name matches. */
 export const startRestore = (ask: RestoreAsk, typed: string) => post<{ ok: boolean; job?: RestoreJob; reason?: string; error?: string }>("/api/disks/restore", { ...ask, typed });

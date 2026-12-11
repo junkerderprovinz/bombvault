@@ -126,6 +126,21 @@ func CheckKeys(ctx context.Context, im Image, keys map[string][]byte, dir string
 	return nil
 }
 
+// ErrNoZFS is a ZFS pool in an image where the ZFS module doesn't load.
+var ErrNoZFS = errors.New("the ZFS kernel module doesn't load here, so the pools of this image can't be made")
+
+// CheckZFS loads the ZFS module when im holds a pool, so a restore that
+// can't make it stops before anything is written.
+func CheckZFS(ctx context.Context, im Image, run func(ctx context.Context, stdin []byte, name string, args ...string) error) error {
+	if len(im.Stack.Pools) == 0 {
+		return nil
+	}
+	if err := run(ctx, nil, "modprobe", "zfs"); err != nil {
+		return fmt.Errorf("%w: %w", ErrNoZFS, err)
+	}
+	return nil
+}
+
 // ImageRestore is a restore of what a file mode image keeps as files, onto
 // the disk its blocks went to already.
 type ImageRestore struct {
@@ -185,6 +200,9 @@ func (o ImageRestore) plan() (RestorePlan, error) {
 func RestoreImage(ctx context.Context, o ImageRestore) ([]Note, error) {
 	rp, err := o.plan()
 	if err != nil {
+		return nil, err
+	}
+	if err := CheckZFS(ctx, o.Image, o.Run); err != nil {
 		return nil, err
 	}
 	sets, lastFiles := 0, -1

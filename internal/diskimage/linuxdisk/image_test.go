@@ -193,3 +193,20 @@ func TestCheckKeysOpensEachLUKSHeaderOfTheImageWithItsPassphrase(t *testing.T) {
 		t.Errorf("a missing passphrase: %v", err)
 	}
 }
+
+func TestCheckZFSLoadsTheModuleOnlyForAnImageWithAPool(t *testing.T) {
+	var ran []string
+	run := func(_ context.Context, _ []byte, name string, args ...string) error {
+		ran = append(ran, name+" "+strings.Join(args, " "))
+		return errors.New("modprobe: ERROR: could not insert 'zfs': Key was rejected by service")
+	}
+	if err := CheckZFS(context.Background(), Image{Stack: systemStack()}, run); err != nil || len(ran) > 0 {
+		t.Fatalf("an image without a pool: %v, ran %v", err, ran)
+	}
+	s := systemStack()
+	s.Pools = []Pool{{Name: "rpool", Vdevs: []Vdev{{Devices: []string{"sda2"}}}}}
+	err := CheckZFS(context.Background(), Image{Stack: s}, run)
+	if !errors.Is(err, ErrNoZFS) || !strings.Contains(err.Error(), "Key was rejected") || !slices.Equal(ran, []string{"modprobe zfs"}) {
+		t.Fatalf("err = %v, ran %v", err, ran)
+	}
+}

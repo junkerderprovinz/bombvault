@@ -220,7 +220,7 @@ func planReason(err error) string {
 	}{
 		{ErrNoImage, "image"}, {ErrNoDisk, "disk"}, {ErrOnStick, "stick"}, {ErrTooSmall, "small"}, {ErrBusy, "busy"}, {ErrBackupBusy, "in-use"},
 		{diskimage.ErrTargetChanged, "changed"}, {diskimage.ErrTargetName, "name"}, {diskimage.ErrTargetBoot, "stick"},
-		{diskimage.ErrTargetBusy, "in-use"}, {diskimage.ErrTargetSmall, "small"},
+		{diskimage.ErrTargetBusy, "in-use"}, {diskimage.ErrTargetSmall, "small"}, {linuxdisk.ErrNoZFS, "zfs"},
 	} {
 		if errors.Is(err, c.err) {
 			return c.code

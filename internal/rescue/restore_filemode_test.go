@@ -219,3 +219,48 @@ func TestTheStickAsksForThePassphraseOfAnEncryptedImageAndTriesItBeforeWriting(t
 		t.Errorf("the container was not opened with its passphrase:\n%s", strings.Join(r.ran, "\n"))
 	}
 }
+
+// onZFS puts the root of the image in cat on a ZFS pool.
+func onZFS(t *testing.T, cat *fakeCatalog) {
+	t.Helper()
+	var st linuxdisk.Stack
+	if err := json.Unmarshal(cat.records[linuxdisk.RecordStack], &st); err != nil {
+		t.Fatal(err)
+	}
+	st.Devices[2].FSType, st.Devices[2].Mounts = "zfs_member", nil
+	st.Pools = []linuxdisk.Pool{{Name: "rpool", Vdevs: []linuxdisk.Vdev{{Devices: []string{"sda2"}}}, Datasets: []linuxdisk.Dataset{
+		{Name: "rpool", Type: "filesystem", Mountpoint: "/", Target: "/"},
+	}}}
+	for name, v := range map[string]any{linuxdisk.RecordStack: st, linuxdisk.RecordPlan: linuxdisk.PlanSet(st)} {
+		b, err := json.Marshal(v)
+		if err != nil {
+			t.Fatal(err)
+		}
+		cat.records[name] = b
+	}
+}
+
+func TestTheStickRefusesAZFSImageBeforeWritingWhenTheModuleDoesNotLoad(t *testing.T) {
+	r := &fakeRunner{fail: map[string]error{"modprobe zfs": errors.New("modprobe: ERROR: could not insert 'zfs': Key was rejected by service")}}
+	s, cat, tgt := linuxService(t, r, []linuxdisk.FileSnapshot{{ID: "5f2c9d1e", Path: "/", Bytes: 280 << 20}})
+	onZFS(t, cat)
+	ask := rescue.RestoreAsk{Image: "img-linux", Target: "nvme-S7KH", Typed: "samsung ssd 990 evo plus 2tb"}
+	h := s.Handler(http.NotFoundHandler(), nil, "", nil)
+	var res struct {
+		OK     bool
+		Reason string
+		Error  string
+	}
+	post(t, h, "/api/disks/restore", ask, &res)
+	if res.OK || res.Reason != "zfs" || !strings.Contains(res.Error, "Key was rejected") {
+		t.Fatalf("start: %+v", res)
+	}
+	if tgt.id.Serial != "" {
+		t.Fatal("the disk was opened for a pool the stick can't make")
+	}
+
+	delete(r.fail, "modprobe zfs")
+	if _, err := s.Plan(context.Background(), ask); err != nil {
+		t.Fatalf("with the module loaded: %v", err)
+	}
+}

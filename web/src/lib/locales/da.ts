@@ -6015,6 +6015,8 @@ const da: Partial<Translations> = {
   "disks.startRefused.inUse": "Something on this computer is using the disk. Close it, then try again.",
   "disks.startRefused.busy": "The stick is already writing a disk back. Wait until it is done.",
   "disks.startRefused.other": "Writing back did not start: {error}",
+  "disks.refuse.zfs": "This image holds a ZFS pool, and the ZFS module doesn't load on this computer, so the stick can't bring the pool back. That usually means Secure Boot is on. Turn it off in the firmware settings for this restore, and turn it back on afterwards.",
+  "disks.planRefused.other": "This image can't be written back here: {error}",
   "disks.secret.luks": "Passphrase for the encrypted volume that holds {name}",
   "disks.secret.zfs": "Passphrase for the encrypted dataset {name}",
   "disks.secrets.note": "This image keeps its volumes encrypted. BombVault checks each passphrase before it writes anything to the disk.",

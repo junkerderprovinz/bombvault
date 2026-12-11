@@ -151,6 +151,11 @@ const START_REFUSAL: Record<string, TranslationKey> = {
   "in-use": "disks.startRefused.inUse",
   busy: "disks.startRefused.busy",
   passphrase: "disks.startRefused.passphrase",
+  zfs: "disks.refuse.zfs",
+};
+
+const PLAN_REFUSAL: Record<string, TranslationKey> = {
+  zfs: "disks.refuse.zfs",
 };
 
 type Phase = { id: RestoreJob["phase"]; label: TranslationKey };
@@ -250,6 +255,7 @@ export function RestoreWizard({
   const [noTpm, setNoTpm] = useState(set?.noTpm ?? false);
   const [newIds, setNewIds] = useState(false);
   const [diskPlan, setDiskPlan] = useState<RestorePlan | null>(null);
+  const [planRefusal, setPlanRefusal] = useState<{ reason?: string; error?: string } | null>(null);
   const [mode, setMode] = useState<"disk" | "partition">("disk");
   const [part, setPart] = useState("");
   const [onto, setOnto] = useState("");
@@ -313,7 +319,11 @@ export function RestoreWizard({
     if (mode !== "disk" || !ask || step < 3) return;
     let alive = true;
     planRestore(ask)
-      .then((res) => alive && setDiskPlan(res.plan ?? null))
+      .then((res) => {
+        if (!alive) return;
+        setDiskPlan(res.plan ?? null);
+        setPlanRefusal(res.plan ? null : { reason: res.reason, error: res.error });
+      })
       .catch(() => alive && setDiskPlan(null));
     return () => {
       alive = false;
@@ -541,6 +551,11 @@ export function RestoreWizard({
             )}
           </div>
           {plan && <PlanRows plan={plan} />}
+          {!plan && planRefusal?.error && (
+            <Note tone="warn">
+              {PLAN_REFUSAL[planRefusal.reason ?? ""] ? t(PLAN_REFUSAL[planRefusal.reason ?? ""]) : t("disks.planRefused.other").replace("{error}", planRefusal.error)}
+            </Note>
+          )}
           <div data-spot="disks-switches">
             <Rows>
               {bigger && (
