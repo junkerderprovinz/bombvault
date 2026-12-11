@@ -469,13 +469,16 @@ func postNode(ctx context.Context, link *nodelink.Link, path string, body []byte
 }
 
 // answersForNode answers the calls of this instance's node id: its hello,
-// and its word that its records changed.
+// its word that its records changed, and its start tests.
 func (s *Service) answersForNode(id string) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case nodeRecordsNewPath:
 			go s.keepRecordsOf(id)
 			w.WriteHeader(http.StatusNoContent)
+			return
+		case nodeBootCanPath, nodeBootPath, nodeBootStatePath:
+			s.answerNodeBoot(w, r, id)
 			return
 		case nodeHelloPath:
 		default:

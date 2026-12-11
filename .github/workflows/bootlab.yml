@@ -1,0 +1,57 @@
+name: Boot lab
+
+# Starts disk images in virtual machines the way a start test does: a small
+# UEFI disk that comes up and one that restarts for good, each with QEMU on
+# its own and through libvirt. It needs KVM and root on a machine of its own,
+# which a runner is.
+on:
+  push:
+    branches: ["**", "!renovate/**"]
+    paths:
+      - "internal/diskimage/**"
+      - "internal/virshcli/**"
+      - ".github/workflows/bootlab.yml"
+      - "go.mod"
+      - "go.sum"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version-file: go.mod
+      - name: Open KVM to the runner
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends qemu-system-x86 qemu-utils ovmf libvirt-daemon-system libvirt-clients grub-efi-amd64-bin grub-common dosfstools mtools
+      - run: sudo virsh -c qemu:///system domcapabilities --virttype kvm --arch x86_64 --machine q35 | grep -A8 '<loader'
+      - run: go test -c -tags imagelab -o internal/diskimage/bootdrill/bootlab.test ./internal/diskimage/bootdrill
+      - name: Start the lab disks
+        working-directory: internal/diskimage/bootdrill
+        run: |
+          mkdir -p "$RUNNER_TEMP/screens"
+          status=0
+          sudo BV_BOOTLAB=1 BV_BOOTLAB_OUT="$RUNNER_TEMP/screens" ./bootlab.test -test.run Lab -test.v -test.timeout 35m > "$RUNNER_TEMP/screens/lab.log" 2>&1 || status=$?
+          cat "$RUNNER_TEMP/screens/lab.log"
+          exit $status
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: bootlab-screens
+          path: ${{ runner.temp }}/screens
+          if-no-files-found: ignore

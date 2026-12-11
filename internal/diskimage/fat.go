@@ -1,15 +1,18 @@
 package diskimage
 
 import (
+	"cmp"
 	"encoding/binary"
 	"errors"
+	"fmt"
 	"io"
+	"io/fs"
 	"strings"
 	"unicode/utf16"
 )
 
 // fatVolume is a FAT12, FAT16 or FAT32 file system read far enough to find
-// a file by its path, which is what the check of an ESP needs.
+// files by their path, which is what the check of an ESP needs.
 type fatVolume struct {
 	r        io.ReaderAt
 	bits     int
@@ -131,19 +134,34 @@ func (v *fatVolume) folder(c uint32) ([]byte, error) {
 	return out, nil
 }
 
-// lookup finds name in the folder that starts at cluster c, by its long or
-// its short name, case ignored.
-func (v *fatVolume) lookup(c uint32, name string) (uint32, bool, error) {
+type fatEntry struct {
+	short, long string
+	first       uint32
+	size        int64
+	dir         bool
+}
+
+func (e fatEntry) name() string { return cmp.Or(e.long, e.short) }
+
+// is reports whether name is the entry's long or short name, case ignored.
+func (e fatEntry) is(name string) bool {
+	return strings.EqualFold(name, e.short) || (e.long != "" && strings.EqualFold(name, e.long))
+}
+
+// entries reads the files and folders of the folder that starts at cluster
+// c, each with its short and, where it has one, its long name.
+func (v *fatVolume) entries(c uint32) ([]fatEntry, error) {
 	b, err := v.folder(c)
 	if err != nil {
-		return 0, false, err
+		return nil, err
 	}
+	var out []fatEntry
 	var long []uint16
 	for i := 0; i+32 <= len(b); i += 32 {
 		e := b[i : i+32]
 		switch {
 		case e[0] == 0:
-			return 0, false, nil
+			return out, nil
 		case e[0] == 0xE5:
 			long = nil
 			continue
@@ -161,24 +179,45 @@ func (v *fatVolume) lookup(c uint32, name string) (uint32, bool, error) {
 			long = nil
 			continue
 		}
-		short := strings.TrimRight(string(e[:8]), " ")
-		if ext := strings.TrimRight(string(e[8:11]), " "); ext != "" {
-			short += "." + ext
+		base, ext := strings.TrimRight(string(e[:8]), " "), strings.TrimRight(string(e[8:11]), " ")
+		// Windows keeps an all lower-case name as a short one with these flags.
+		if e[12]&0x08 != 0 {
+			base = strings.ToLower(base)
 		}
-		full := ""
+		if e[12]&0x10 != 0 {
+			ext = strings.ToLower(ext)
+		}
+		f := fatEntry{short: base, dir: e[11]&0x10 != 0}
+		if ext != "" {
+			f.short += "." + ext
+		}
 		if long != nil {
 			if end := indexUnit(long); end >= 0 {
 				long = long[:end]
 			}
-			full = string(utf16.Decode(long))
+			f.long = string(utf16.Decode(long))
 		}
 		long = nil
-		if strings.EqualFold(name, short) || (full != "" && strings.EqualFold(name, full)) {
-			first := uint32(binary.LittleEndian.Uint16(e[26:]))
-			if v.bits == 32 {
-				first |= uint32(binary.LittleEndian.Uint16(e[20:])) << 16
-			}
-			return first, true, nil
+		f.first = uint32(binary.LittleEndian.Uint16(e[26:]))
+		f.size = int64(binary.LittleEndian.Uint32(e[28:]))
+		if v.bits == 32 {
+			f.first |= uint32(binary.LittleEndian.Uint16(e[20:])) << 16
+		}
+		out = append(out, f)
+	}
+	return out, nil
+}
+
+// lookup finds name in the folder that starts at cluster c, by its long or
+// its short name, case ignored.
+func (v *fatVolume) lookup(c uint32, name string) (uint32, bool, error) {
+	entries, err := v.entries(c)
+	if err != nil {
+		return 0, false, err
+	}
+	for _, e := range entries {
+		if e.is(name) {
+			return e.first, true, nil
 		}
 	}
 	return 0, false, nil
@@ -205,4 +244,35 @@ func (v *fatVolume) exists(p string) (bool, error) {
 		c = next
 	}
 	return true, nil
+}
+
+// list returns the names in the folder at the slash-separated path p, long
+// names where there are any.
+func (v *fatVolume) list(p string) ([]string, error) {
+	var c uint32
+	for _, name := range strings.Split(strings.Trim(p, "/"), "/") {
+		if name == "" {
+			continue
+		}
+		next, ok, err := v.lookup(c, name)
+		if err != nil {
+			return nil, err
+		}
+		if !ok {
+			return nil, fmt.Errorf("%s: %w", p, fs.ErrNotExist)
+		}
+		c = next
+	}
+	entries, err := v.entries(c)
+	if err != nil {
+		return nil, err
+	}
+	var names []string
+	for _, e := range entries {
+		if e.short == "." || e.short == ".." {
+			continue
+		}
+		names = append(names, e.name())
+	}
+	return names, nil
 }

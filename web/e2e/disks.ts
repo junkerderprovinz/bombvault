@@ -8,6 +8,15 @@ import type { Page, Route } from "@playwright/test";
 import { PHRASE } from "./nodes";
 
 const NOW = Math.floor(Date.now() / 1000);
+
+/** Drill is a check of a set on record, with how a start test went. */
+type Drill = { at: number; ok: boolean; server?: string; outcome?: string; shot?: boolean };
+
+/** SCREEN is the last screen of a start test: a small dark picture. */
+const SCREEN = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAEAAAAAoCAIAAADBrGu+AAAAKElEQVR4nO3PQQ0AAAgEoOufzFi+LeCcgwYkADDUCoHHAQAAAAAArmuh3e8RAi7NfAAAAABJRU5ErkJggg==",
+  "base64",
+);
 const HOUR = 3600;
 const DAY = 86400;
 const MB = 1024 ** 2;
@@ -90,7 +99,7 @@ const SETS = [
     lastOk: true,
     storedBytes: 341 * GB,
     imageCount: 9,
-    drills: { image: { at: NOW - 2 * DAY, ok: true }, boot: { at: NOW - 9 * DAY, ok: true, server: "tower" } },
+    drills: { image: { at: NOW - 2 * DAY, ok: true }, boot: { at: NOW - 9 * DAY, ok: true, server: "tower", outcome: "started", shot: true } as Drill },
   },
   {
     id: LINUX_SET,
@@ -184,10 +193,37 @@ function plan(ask: { image: string; source: string; target: string; grow: boolea
   return { image, source, target, steps, writeBytes, quickBytes, minutes: Math.max(2, Math.round(written / (420 * MB) / 60)) };
 }
 
+type Part = { id: string; role: string; mount?: string; label?: string; bytes: number; usedBytes?: number; bitlocker?: boolean };
+
+// The service refuses the partition the running system starts from and
+// every other partition of the disk the system runs from.
+function partitionRefusal(disk: { id: string; system?: boolean }, p: Part, need: number): string | undefined {
+  if (p.mount === "/" || p.mount === "C:" || (disk.system && (p.role === "windows" || p.role === "linux-root"))) return "partition-system";
+  if (disk.system) return "partition-in-use";
+  if (p.bytes < need) return "partition-too-small";
+  return undefined;
+}
+
+function imagePartition(ask: { image: string; partition: string }) {
+  const set = SETS.find((s) => images(s).some((i) => i.id === ask.image)) ?? SETS[0];
+  const image = images(set).find((i) => i.id === ask.image) ?? images(set)[0];
+  const source = image.disks[0];
+  return { image, source, part: (source.partitions as Part[]).find((p) => p.id === ask.partition) ?? source.partitions[0] };
+}
+
+function partitionPlan(ask: { image: string; partition: string; target: string; onto: string }) {
+  const { image, source, part } = imagePartition(ask);
+  const target = [...DISKS, NEW].find((d) => d.id === ask.target) ?? DATA;
+  const onto = (target.partitions as Part[]).find((p) => p.id === ask.onto) ?? target.partitions[0];
+  const s = step(part, 0, onto.bytes, onto.bytes > part.bytes ? "grow" : "write");
+  return { image, source, target, onto, steps: [s], writeBytes: s.writeBytes, minutes: Math.max(2, Math.round(s.writeBytes / (420 * MB) / 60)) };
+}
+
 /** What the staged laptop received, for a spec to check. */
 export interface DiskCalls {
   saved: Record<string, unknown>[];
   started: { typed: string; target: string; quick: boolean; noTpm: boolean }[];
+  partitions: { typed: string; partition: string; target: string; onto: string }[];
   drills: string[];
   extracted: { paths: string[]; target: string }[];
   written: string[];
@@ -202,13 +238,18 @@ const posted = (route: Route) => (route.request().postDataJSON() ?? {}) as Recor
  * stick. Each poll of a running job moves it on by `pace`, so a spec can
  * watch a restore end in a few polls and a preview in about half a minute.
  */
-export async function stageDisks(page: Page, { pace = 0.04, oldStick = true }: { pace?: number; oldStick?: boolean } = {}): Promise<DiskCalls> {
-  const calls: DiskCalls = { saved: [], started: [], drills: [], extracted: [], written: [], found: [] };
+export async function stageDisks(
+  page: Page,
+  { pace = 0.04, oldStick = true, bootWhy }: { pace?: number; oldStick?: boolean; bootWhy?: string } = {},
+): Promise<DiskCalls> {
+  const calls: DiskCalls = { saved: [], started: [], partitions: [], drills: [], extracted: [], written: [], found: [] };
   const sets = SETS.map((s) => ({ ...s }));
-  let job: { id: string; phase: string; done: number; totalBytes: number; bitlocker: boolean; noTpm: boolean; unfilled?: { name: string; why: string }[] } | null = null;
+  let job: { id: string; phase: string; done: number; totalBytes: number; bitlocker: boolean; noTpm: boolean; unfilled?: { name: string; why: string }[]; partition?: string } | null = null;
   let media = { downloaded: false };
   let rescue: { phase: string; done: number } | null = null;
   let grown = false;
+  // A start test runs for one look at it, then it is over.
+  const booting = new Set<string>();
   let network = { connected: true, via: "cable", address: "192.168.10.57", wifi: [{ ssid: "Zuhause", strength: 0.9, locked: true }, { ssid: "Nachbar-5G", strength: 0.4, locked: true }] };
 
   const at = (path: string) => (url: URL) => url.pathname === path;
@@ -230,10 +271,21 @@ export async function stageDisks(page: Page, { pace = 0.04, oldStick = true }: {
     const [, , , , id, verb] = url.pathname.split("/");
     const set = sets.find((s) => s.id === id);
     if (!set) return json(route, { ok: false, reason: "unknown" });
+    if (verb === "drill" && route.request().method() === "GET") {
+      if (url.pathname.endsWith("/screen")) return route.fulfill({ contentType: "image/png", body: SCREEN });
+      const running = booting.delete(set.id);
+      if (!running && calls.drills.includes("boot")) set.drills = { ...set.drills, boot: { at: NOW, ok: true, server: "tower", outcome: "started", shot: true } };
+      return json(route, { ok: true, boot: { running, drill: set.drills.boot, ...(bootWhy ? { why: bootWhy } : { where: "server" }) } });
+    }
     if (verb === "drill") {
       const kind = posted(route).kind;
+      if (kind === "boot") {
+        calls.drills.push(kind);
+        booting.add(set.id);
+        return json(route, { ok: true, running: true });
+      }
       calls.drills.push(kind);
-      const drill = kind === "boot" ? { at: NOW, ok: true, server: "tower" } : { at: NOW, ok: true };
+      const drill = kind === "boot" ? { at: NOW, ok: true, server: "tower" } : { at: NOW, ok: true, found: { sample: 32, fileTables: 1, registry: true, boot: true } };
       set.drills = { ...set.drills, [kind]: drill };
       return json(route, { ok: true, drill });
     }
@@ -272,11 +324,33 @@ export async function stageDisks(page: Page, { pace = 0.04, oldStick = true }: {
     job = { id: "r1", phase: "write", done: 0, totalBytes: total, bitlocker: p.source.partitions.some((x) => "bitlocker" in x && x.bitlocker), noTpm: ask.noTpm };
     return json(route, { ok: true, job: { ...job, writtenBytes: 0, leftSeconds: 0 } });
   });
+  await page.route(at("/api/disks/restore/partition/targets"), (route) => {
+    const { part } = imagePartition(route.request().postDataJSON());
+    const targets = [...DISKS, NEW].map((d) => ({
+      disk: d.id,
+      partitions: (d.partitions as Part[]).map((p) => ({ id: p.id, refusal: partitionRefusal(d, p, part.bytes) })),
+    }));
+    return json(route, { ok: true, targets });
+  });
+  await page.route(at("/api/disks/restore/partition/plan"), (route) => json(route, { ok: true, plan: partitionPlan(route.request().postDataJSON()) }));
+  await page.route(at("/api/disks/restore/partition"), (route) => {
+    const ask = route.request().postDataJSON() as { typed: string; image: string; source: string; partition: string; target: string; onto: string };
+    calls.partitions.push({ typed: ask.typed, partition: ask.partition, target: ask.target, onto: ask.onto });
+    const p = partitionPlan(ask);
+    if (ask.typed.trim() !== p.target.model) return json(route, { ok: false, reason: "typed-name" });
+    const [s] = p.steps;
+    grown = s.action === "grow";
+    const part = s.partition as Part;
+    job = { id: "r1", phase: "write", done: 0, totalBytes: p.writeBytes, bitlocker: !!part.bitlocker, noTpm: false, partition: [part.mount, part.label].filter(Boolean).join(" ") };
+    return json(route, { ok: true, job: { ...job, writtenBytes: 0, leftSeconds: 0 } });
+  });
   await page.route(under("/api/disks/restore/r"), (route) => {
     if (!job) return json(route, { ok: false });
     if (job.phase === "write") {
       job.done = Math.min(1, job.done + pace);
-      if (job.done >= 1) job = { ...job, phase: "boot", done: 0 };
+      // A partition restore leaves the start of the disk alone, so it has no boot phase.
+      if (job.done >= 1 && job.partition) job = { ...job, phase: "done", done: 1, unfilled: grown ? [{ name: job.partition, why: "not-here" }] : undefined };
+      else if (job.done >= 1) job = { ...job, phase: "boot", done: 0 };
     } else if (job.phase === "boot") {
       job.done = Math.min(1, job.done + pace * 4);
       if (job.done >= 1) job = { ...job, phase: "done", done: 1, unfilled: grown ? [{ name: "C: Windows", why: "not-here" }] : undefined };

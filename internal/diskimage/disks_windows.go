@@ -32,7 +32,7 @@ func listDisks() ([]diskInfo, error) {
 		if err != nil {
 			continue
 		}
-		id, err := identify(n)
+		id, err := identifyDisk(n)
 		if err != nil {
 			continue
 		}
@@ -55,9 +55,9 @@ func deviceNumber(path string) (int, error) {
 	return int(le.Uint32(out[4:8])), nil
 }
 
-// identify reads what tells disk n apart: serial, model, bus, partition
+// identifyDisk reads what tells disk n apart: serial, model, bus, partition
 // table ID, size and sector sizes.
-func identify(n int) (Identity, error) {
+func identifyDisk(n int) (Identity, error) {
 	h, err := openDevice(physicalDrive(n), 0, 0)
 	if err != nil {
 		return Identity{}, err

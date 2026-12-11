@@ -8,7 +8,7 @@ import (
 )
 
 // IdentifyForTest reads the identity of disk number n.
-func IdentifyForTest(n int) (Identity, error) { return identify(n) }
+func IdentifyForTest(n int) (Identity, error) { return identifyDisk(n) }
 
 // OpenTargetDiskForTest opens disk number n for a restore.
 func OpenTargetDiskForTest(n int) (Target, error) { return openTargetDisk(n) }
@@ -79,7 +79,7 @@ func SystemDiskForTest() (Identity, error) {
 	}
 	for _, v := range vols {
 		if strings.EqualFold(v.path, sys) {
-			return identify(v.disk)
+			return identifyDisk(v.disk)
 		}
 	}
 	return Identity{}, errors.New("no disk holds the system volume")

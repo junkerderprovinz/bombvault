@@ -135,6 +135,9 @@ var pairedRoutes = map[string]bool{
 	"POST /api/disks/sets/{id}/backup": true,
 	"POST /api/disks/sets/{id}/drill":  true,
 
+	"GET /api/disks/sets/{id}/drill/boot":        true,
+	"GET /api/disks/sets/{id}/drill/boot/screen": true,
+
 	// Restoring and following a restore. The handlers back up what a restore
 	// in place replaces, or refuse it to a paired session, and restore into a
 	// folder only while it holds nothing.

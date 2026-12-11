@@ -42,7 +42,7 @@ func openTargetDisk(n int) (Target, error) {
 	if err := refuseInUse(n); err != nil {
 		return nil, err
 	}
-	id, err := identify(n)
+	id, err := identifyDisk(n)
 	if err != nil {
 		return nil, err
 	}
