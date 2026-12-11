@@ -152,6 +152,10 @@ const conditionPoll = time.Minute
 // needs a helper with more rights than the person signed in has.
 var diskSource func() diskimage.Source
 
+// imagerSetup gives the instance what sets up the disk reader where one
+// needs setting up.
+var imagerSetup func() api.ImagerSetup
+
 // catchUpDelay is how long after the start the instance looks for a backup
 // it missed while the computer was off, so a disk that mounts at login can
 // show up first.
@@ -257,6 +261,9 @@ func open(paths config.NativePaths, t Tools) (*Instance, error) {
 	}
 	if diskSource != nil {
 		svc.SetDiskSource(diskSource())
+	}
+	if imagerSetup != nil {
+		svc.SetImagerSetup(imagerSetup())
 	}
 	svc.StartAnomalyEngine(work)
 	svc.EnableFirstProbes()
