@@ -526,7 +526,7 @@ func TestAPartitionRestoreTakesAMountedVolumeAndGivesItBackWithTheImagesFiles(t 
 	needVHD(t)
 	ctx := context.Background()
 	dir := t.TempDir()
-	a := newSystemLikeVHD(t, dir, "a", 512)
+	a := newSystemLikeVHD(t, dir, "a", 1024)
 	want := relSums(a.mount, fillFiles(t, a.mount, 5))
 	repo := diskimagetest.NewRepo()
 	src := diskimage.NewSource(filepath.Join(dir, "state"))
@@ -538,7 +538,7 @@ func TestAPartitionRestoreTakesAMountedVolumeAndGivesItBackWithTheImagesFiles(t 
 		t.Fatal(err)
 	}
 
-	c := newSystemLikeVHD(t, dir, "c", 512)
+	c := newSystemLikeVHD(t, dir, "c", 1024)
 	fillFiles(t, c.mount, 6)
 	cid := identity(t, c.disk)
 	l, err := src.(diskimage.Describer).Describe(ctx, cid)
