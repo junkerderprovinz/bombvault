@@ -89,7 +89,14 @@ function serve() {
       if (path === "/api/disks/restore/j1") {
         return Response.json({
           ok: true,
-          job: { id: "j1", phase: "done", done: 1, writtenBytes: 120 * GB, totalBytes: 120 * GB, leftSeconds: 0, bitlocker: false, noTpm: false, unfilled: [{ name: "C: Windows", why: "not-here" }] },
+          job: {
+            id: "j1", phase: "done", done: 1, writtenBytes: 120 * GB, totalBytes: 120 * GB, leftSeconds: 0, bitlocker: false, noTpm: false,
+            unfilled: [{ name: "C: Windows", why: "not-here" }],
+            notes: [
+              { code: "firmware-fallback", text: "Booted through the fallback path." },
+              { code: "some-later-note", text: "A note this screen has no words of its own for." },
+            ],
+          },
         });
       }
       return Response.json({ ok: false });
@@ -140,6 +147,9 @@ it("writes one partition of the image onto the partition picked on another disk"
   const done = en["disks.partition.done"].replace("{onto}", "D: Daten").replace("{target}", DATA.model);
   expect(await screen.findByText(done, {}, { timeout: 3000 })).toBeTruthy();
   expect(screen.getByText(en["disks.unfilled.notHere"].replace("{name}", "C: Windows"))).toBeTruthy();
+  expect(screen.getByText(en["disks.note.firmwareFallback"])).toBeTruthy();
+  expect(screen.getByText("A note this screen has no words of its own for.")).toBeTruthy();
+  expect(screen.queryByText("Booted through the fallback path.")).toBeNull();
   expect(screen.queryByText(en["disks.phase.boot"])).toBeNull();
 });
 
