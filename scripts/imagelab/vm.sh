@@ -148,10 +148,10 @@ power_state: {mode: poweroff, timeout: 2400, condition: true}'
 
 disks() {
 	fetch
-	rm -f subject.raw target.raw target2.raw ztarget.raw
+	rm -f subject.raw target.raw target2.raw target3.raw ztarget.raw
 	qemu-img convert -O raw "$nocloud" subject.raw
 	size=$(stat -c %s subject.raw)
-	truncate -s "$size" target.raw target2.raw
+	truncate -s "$size" target.raw target2.raw target3.raw
 	truncate -s 6G ztarget.raw
 	distros
 	for d in fedora arch; do
