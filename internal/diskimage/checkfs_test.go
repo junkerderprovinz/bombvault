@@ -136,9 +136,18 @@ func TestCheckRefusesAnFstabEntryNoFileSystemOfTheImageAnswers(t *testing.T) {
 }
 
 func TestAnExt4VolumeReadsItsFilesAndFolders(t *testing.T) {
-	v, err := diskimage.OpenExt4(bytes.NewReader(testVolume(t, "ext4-root")), 0, 8<<20)
+	for _, name := range []string{"ext4-root", "ext2-root"} {
+		t.Run(name, func(t *testing.T) { readsRootFiles(t, name) })
+	}
+}
+
+func readsRootFiles(t *testing.T, name string) {
+	v, err := diskimage.OpenExt4(bytes.NewReader(testVolume(t, name)), 0, 8<<20)
 	if err != nil {
 		t.Fatal(err)
+	}
+	if b, err := v.ReadFile("/vmlinuz", 1<<20); err != nil || string(b) != "kernel" {
+		t.Errorf("the link to the kernel reads %q, %v", b, err)
 	}
 	if v.UUID() != "6a1c3d55-0f39-4f9e-9a2b-5b0d6e7c8f10" {
 		t.Errorf("uuid %q", v.UUID())
