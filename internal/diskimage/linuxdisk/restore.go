@@ -53,6 +53,8 @@ type RestorePlan struct {
 type Note struct {
 	Code string `json:"code"`
 	Text string `json:"text"`
+	// Args are what the note names, for the app to fill into its words.
+	Args map[string]string `json:"args,omitempty"`
 }
 
 // Codes of the notes a restore leaves.
@@ -475,7 +477,11 @@ func (r *restorer) fileSystem(f FileSet) error {
 	}
 	if d, ok := r.s.Device(f.Device); ok {
 		if left := r.s.LeftOutSubvolumes(d); len(left) > 0 {
-			r.notes = append(r.notes, Note{Code: NoteSubvolumesLeftOut, Text: fmt.Sprintf(subvolumesLeftOutText, dev, strings.Join(left, ", "))})
+			list := strings.Join(left, ", ")
+			r.notes = append(r.notes, Note{
+				Code: NoteSubvolumesLeftOut, Text: fmt.Sprintf(subvolumesLeftOutText, dev, list),
+				Args: map[string]string{"device": dev, "subvolumes": list},
+			})
 		}
 	}
 	var subvols []string

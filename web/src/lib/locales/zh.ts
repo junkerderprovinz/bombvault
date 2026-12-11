@@ -5917,6 +5917,7 @@ const zh: Partial<Translations> = {
   "disks.note.firmwareFallback": "这台电脑的固件中还没有已还原磁盘的启动项。首次启动时，它会从备用路径 EFI/BOOT/BOOTX64.EFI 启动，通过 shim 启动的系统会在那时添加启动项。",
   "disks.note.otherHardware": "这块磁盘现在在另一台电脑上启动，因此 BombVault 已用全部存储驱动重新生成它的 initramfs，系统可以找到自己的磁盘。之后才加载的驱动保持原样。首次启动后，请检查显卡驱动是否针对旧显卡，新的网络或 Wi-Fi 芯片是否需要固件，以及是否有网络设置绑定了旧网卡的名称。",
   "disks.note.initramfsKept": "这块磁盘现在在另一台电脑上启动。BombVault 无法重新生成该系统的 initramfs，因此它可能缺少新硬件所需的存储驱动。如果系统找不到自己的磁盘，请从启动菜单中的救援启动项启动，并用全部存储驱动重新生成 initramfs。",
+  "disks.note.subvolumesLeftOut": "{device} 上的这些 btrfs 子卷不在映像中，因此没有恢复：{subvolumes}。映像不包含 snapper 之类的只读快照，因为每个快照都会以完整副本的形式恢复。它也不包含存放正在使用的交换文件的子卷，因为 btrfs 无法为其创建快照，同样不包含正在运行的系统没有显示的子卷。",
   "disks.doneNoTpm": "Windows 不需要 TPM 2.0 也能启动。第一次登录后，请重新设置 Windows Hello 和你的 PIN。",
   "disks.newIds": "为副本分配新 ID",
   "disks.newIdsHint": "此映像的来源磁盘已连接。不分配新 ID，副本会在这里保持脱机并沿用原盘的 ID，适合用它替换原盘。分配新 ID 后，两块磁盘可以在这台电脑里同时使用。",

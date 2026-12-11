@@ -321,6 +321,10 @@ func TestRestoreRecreatesNestedBtrfsSubvolumesAndNamesWhatTheImageLacks(t *testi
 		!strings.Contains(rp.Notes[0].Text, "/@/.snapshots/1/snapshot") || !strings.Contains(rp.Notes[0].Text, "/@data") {
 		t.Fatalf("notes %+v", rp.Notes)
 	}
+	// The screens word the note themselves, so it hands them what it names.
+	if args := rp.Notes[0].Args; !strings.HasPrefix(args["device"], "/dev/") || args["subvolumes"] != "/@/.snapshots/1/snapshot, /@data" {
+		t.Fatalf("note args %+v", args)
+	}
 }
 
 func uefiSystem() Stack {

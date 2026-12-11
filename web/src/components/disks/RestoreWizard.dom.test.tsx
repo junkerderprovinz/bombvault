@@ -94,6 +94,7 @@ function serve() {
             unfilled: [{ name: "C: Windows", why: "not-here" }],
             notes: [
               { code: "firmware-fallback", text: "Booted through the fallback path." },
+              { code: "subvolumes-left-out", text: "Left out in English.", args: { device: "/dev/sdb2", subvolumes: "/@/.snapshots/1/snapshot" } },
               { code: "some-later-note", text: "A note this screen has no words of its own for." },
             ],
           },
@@ -148,6 +149,7 @@ it("writes one partition of the image onto the partition picked on another disk"
   expect(await screen.findByText(done, {}, { timeout: 3000 })).toBeTruthy();
   expect(screen.getByText(en["disks.unfilled.notHere"].replace("{name}", "C: Windows"))).toBeTruthy();
   expect(screen.getByText(en["disks.note.firmwareFallback"])).toBeTruthy();
+  expect(screen.getByText(en["disks.note.subvolumesLeftOut"].replace("{device}", "/dev/sdb2").replace("{subvolumes}", "/@/.snapshots/1/snapshot"))).toBeTruthy();
   expect(screen.getByText("A note this screen has no words of its own for.")).toBeTruthy();
   expect(screen.queryByText("Booted through the fallback path.")).toBeNull();
   expect(screen.queryByText(en["disks.phase.boot"])).toBeNull();

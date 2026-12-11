@@ -203,7 +203,7 @@ export interface RestoreJob {
   /** The partitions the restore made bigger whose file system kept its old size. */
   unfilled?: { name: string; why: "not-here" | "unsafe" | "failed" }[];
   /** What to know about the restored system, by code, with the text in English for a code this version has no words for. */
-  notes?: { code: string; text: string }[];
+  notes?: { code: string; text: string; args?: Record<string, string> }[];
 }
 
 export interface RescueStick {

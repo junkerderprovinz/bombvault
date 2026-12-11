@@ -60,7 +60,15 @@ const NOTES: Record<string, TranslationKey> = {
   "firmware-fallback": "disks.note.firmwareFallback",
   "other-hardware": "disks.note.otherHardware",
   "initramfs-kept": "disks.note.initramfsKept",
+  "subvolumes-left-out": "disks.note.subvolumesLeftOut",
 };
+
+/** noteText words a note of the restore in the screen's language, with what
+ *  the note names filled in, or keeps its English text for a code it lacks. */
+function noteText(n: { code: string; text: string; args?: Record<string, string> }, t: (key: TranslationKey) => string): string {
+  if (!(n.code in NOTES)) return n.text;
+  return Object.entries(n.args ?? {}).reduce((text, [k, v]) => text.replaceAll(`{${k}}`, v), t(NOTES[n.code]));
+}
 
 function refusalOf(disk: Disk, source: Disk | undefined, place: WizardPlace, t: (key: TranslationKey) => string): string | undefined {
   if (disk.system) return t(place === "stick" ? "disks.refuse.stick" : "disks.refuse.running");
@@ -653,7 +661,7 @@ export function RestoreWizard({
                 </Note>
               ))}
               {job.notes?.map((n) => (
-                <Note key={n.code}>{n.code in NOTES ? t(NOTES[n.code]) : n.text}</Note>
+                <Note key={n.code}>{noteText(n, t)}</Note>
               ))}
             </div>
           )}
