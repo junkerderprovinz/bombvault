@@ -224,6 +224,11 @@ type Manager struct {
 	pairLAN *lan.Service
 	cfg     Config
 	g       *kitgroup.Group
+	// opening is closed once the group Apply is opening is set, and nil
+	// while Apply opens none. The group announces itself before Open
+	// returns, and a member refused a call leaves this instance alone for
+	// minutes.
+	opening chan struct{}
 	// followed is the pairing of the fortress once the group moved there,
 	// under the relay key it is known by. g stays open on the old phrase as
 	// long as members of it have not followed.
@@ -322,7 +327,15 @@ func (m *Manager) Apply(cfg Config) {
 		return
 	}
 	m.g = nil
+	opened := make(chan struct{})
+	m.opening = opened
 	m.mu.Unlock()
+	defer func() {
+		m.mu.Lock()
+		m.opening = nil
+		m.mu.Unlock()
+		close(opened)
+	}()
 	// Close waits for the calls the group serves, which take m.mu.
 	if old != nil {
 		_ = old.Close()
@@ -718,8 +731,19 @@ func (m *Manager) Call(ctx context.Context, id, method, path string, body []byte
 }
 
 // ServeDirect answers a member's direct call, or like an instance without
-// the feature outside a group.
+// the feature outside a group. A call that comes while a group opens waits
+// for it.
 func (m *Manager) ServeDirect(w http.ResponseWriter, r *http.Request) {
+	m.mu.Lock()
+	opening := m.opening
+	m.mu.Unlock()
+	if opening != nil {
+		select {
+		case <-opening:
+		case <-r.Context().Done():
+			return
+		}
+	}
 	g, _ := m.group()
 	if g == nil {
 		http.NotFound(w, r)
