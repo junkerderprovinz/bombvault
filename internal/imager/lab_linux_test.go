@@ -760,7 +760,9 @@ vgchange -q -an labcvg
 losetup -d %s`, m, a))
 
 	if err := src.CheckKeys(ctx, records, map[string][]byte{luksUUID: []byte("not it")}); !errors.As(err, new(linuxdisk.PassphraseError)) {
-		t.Fatalf("a wrong passphrase: %v", err)
+		im, _, _ := linuxdisk.ReadImage(records)
+		secrets, serr := im.Secrets()
+		t.Fatalf("a wrong passphrase: %v, with records %v and secrets %+v (%v), crypts %+v", err, slices.Sorted(maps.Keys(records)), secrets, serr, im.Stack.Crypts)
 	}
 	keys := map[string][]byte{luksUUID: []byte(labKey)}
 	if err := src.CheckKeys(ctx, records, keys); err != nil {
