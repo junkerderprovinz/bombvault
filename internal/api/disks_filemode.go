@@ -85,31 +85,62 @@ func (s *Service) forgetRun(ctx context.Context, r diskimage.Repo, run string) {
 	}
 }
 
-// forgetLooseFiles drops the file sets whose image the keep rule let go.
-// An image and its file sets share their run's tag.
-func (s *Service) forgetLooseFiles(ctx context.Context, setID string, r diskimage.Repo) {
-	files, err := r.Snapshots(ctx, diskimage.FilesTag(setID))
-	if err != nil || len(files) == 0 {
-		return
-	}
-	images, err := r.Snapshots(ctx, diskimage.SetTag(setID))
-	if err != nil {
-		return
-	}
+// diskSnapshot tells whether sn is a disk image or a file set of one.
+func diskSnapshot(sn restic.Snapshot) bool {
+	return slices.ContainsFunc(sn.Tags, func(t string) bool {
+		return strings.HasPrefix(t, diskimage.SetTag("")) || strings.HasPrefix(t, diskimage.FilesTag(""))
+	})
+}
+
+// looseFiles are the IDs of the file sets among snaps whose image is not
+// among them. An image and its file sets share their run's tag.
+func looseFiles(snaps []restic.Snapshot) []string {
 	kept := map[string]bool{}
-	for _, im := range images {
-		for _, t := range im.Tags {
-			if strings.HasPrefix(t, diskimage.RunTag("")) {
-				kept[t] = true
+	for _, sn := range snaps {
+		if slices.ContainsFunc(sn.Tags, func(t string) bool { return strings.HasPrefix(t, diskimage.SetTag("")) }) {
+			for _, t := range sn.Tags {
+				if strings.HasPrefix(t, diskimage.RunTag("")) {
+					kept[t] = true
+				}
 			}
 		}
 	}
 	var loose []string
-	for _, f := range files {
-		if !slices.ContainsFunc(f.Tags, func(t string) bool { return kept[t] }) {
-			loose = append(loose, f.ID)
+	for _, sn := range snaps {
+		files := slices.ContainsFunc(sn.Tags, func(t string) bool { return strings.HasPrefix(t, diskimage.FilesTag("")) })
+		if files && !slices.ContainsFunc(sn.Tags, func(t string) bool { return kept[t] }) {
+			loose = append(loose, sn.ID)
 		}
 	}
+	return loose
+}
+
+// forgetLooseFilesAt drops the file sets at repo whose image is gone, as the
+// keep rule of a target let it go.
+func (s *Service) forgetLooseFilesAt(ctx context.Context, repo string, mode restic.Mode) error {
+	snaps, err := s.listSnapshots(ctx, repo, mode)
+	if err != nil {
+		return err
+	}
+	if loose := looseFiles(snaps); len(loose) > 0 {
+		return s.engine.Forget(ctx, repo, loose, false, mode)
+	}
+	return nil
+}
+
+// forgetLooseFiles drops the file sets whose image the keep rule let go.
+func (s *Service) forgetLooseFiles(ctx context.Context, setID string, r diskimage.Repo) {
+	var snaps []restic.Snapshot
+	for _, tag := range []string{diskimage.FilesTag(setID), diskimage.SetTag(setID)} {
+		found, err := r.Snapshots(ctx, tag)
+		if err != nil {
+			return
+		}
+		for _, sn := range found {
+			snaps = append(snaps, restic.Snapshot{ID: sn.ID, Tags: sn.Tags})
+		}
+	}
+	loose := looseFiles(snaps)
 	if len(loose) == 0 {
 		return
 	}
