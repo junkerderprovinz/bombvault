@@ -233,7 +233,7 @@ export async function stageDisks(page: Page, { pace = 0.04, oldStick = true }: {
     if (verb === "drill") {
       const kind = posted(route).kind;
       calls.drills.push(kind);
-      const drill = kind === "boot" ? { at: NOW, ok: true, server: "tower" } : { at: NOW, ok: true };
+      const drill = kind === "boot" ? { at: NOW, ok: true, server: "tower" } : { at: NOW, ok: true, found: { sample: 32, fileTables: 1, registry: true, boot: true } };
       set.drills = { ...set.drills, [kind]: drill };
       return json(route, { ok: true, drill });
     }

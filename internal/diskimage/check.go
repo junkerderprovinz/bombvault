@@ -2,9 +2,11 @@ package diskimage
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"crypto/sha256"
 	"fmt"
+	"io"
 	"math/rand/v2"
 	"path"
 	"slices"
@@ -16,9 +18,15 @@ type CheckResult struct {
 	Segments int64
 	// Checked is how many segments were read back and matched their hash.
 	Checked int
-	// Boot is set when the disk holds Windows and its ESP has the files
-	// Windows starts from.
-	Boot bool
+	// FileTables is how many NTFS volumes had their file table read.
+	FileTables int
+	// Registry is set when a Windows on the disk had its system registry
+	// opened, and Boot when its ESP has the files Windows starts from.
+	Registry, Boot bool
+	// Mounts is how many fstab entries of a Linux on the disk named a file
+	// system of the image, and Kernel the version of the kernel it starts.
+	Mounts int
+	Kernel string
 }
 
 // windowsBootFiles are what the ESP of a disk with Windows needs to start it.
@@ -26,14 +34,19 @@ var windowsBootFiles = []string{"EFI/Microsoft/Boot/bootmgfw.efi", "EFI/Microsof
 
 // Check reads every disk of a snapshot back the way a restore would start:
 // the manifest, the layout and the used ranges, then up to sample segments
-// that hold data, each compared with its hash. A disk with an ESP and an
-// NTFS volume must have the Windows boot files on its ESP.
+// that hold data, each compared with its hash. Then it looks for what a
+// start needs: readable NTFS file tables, the registry and boot files of a
+// Windows, and for a Linux the file systems of its fstab and a kernel with
+// its initramfs. A problem there is a *CheckFailure.
 func Check(ctx context.Context, repo Repo, snapshotID string, sample int) ([]CheckResult, error) {
 	disks, err := SnapshotDisks(ctx, repo, snapshotID)
 	if err != nil {
 		return nil, err
 	}
 	var out []CheckResult
+	var ids []fsID
+	var roots []linuxRoot
+	readers := map[string]io.ReaderAt{}
 	for _, d := range disks {
 		m := d.Manifest
 		if _, err := PlanRestore(ctx, repo, snapshotID, m.Key, m.Identity, GrowNone); err != nil {
@@ -57,14 +70,51 @@ func Check(ctx context.Context, repo Repo, snapshotID string, sample int) ([]Che
 			var got hash
 			h.Sum(got[:0])
 			if got != hashes[idx] {
-				return nil, fmt.Errorf("disk %s: segment %d does not match its hash", m.Key, idx)
+				return nil, checkFailure(ProblemDamaged, m.Key, "disk %s: segment %d does not match its hash", m.Key, idx)
 			}
 			res.Checked++
 		}
-		if res.Boot, err = checkWindowsBoot(ctx, repo, snapshotID, d); err != nil {
-			return nil, fmt.Errorf("disk %s: %w", m.Key, err)
+		rd, err := OpenReader(ctx, repo, snapshotID, m.Key, 4)
+		if err != nil {
+			return nil, err
+		}
+		readers[m.Key] = rd
+		var vols []fsID
+		for _, p := range d.Layout.Partitions {
+			id := identify(rd, p)
+			id.disk = m.Key
+			vols = append(vols, id)
+			if id.kind != "ext4" {
+				continue
+			}
+			v, err := OpenExt4(rd, p.Start, p.Size)
+			if err != nil {
+				continue
+			}
+			if fstab, err := v.ReadFile("/etc/fstab", fstabLimit); err == nil {
+				roots = append(roots, linuxRoot{disk: len(out), vol: v, fstab: fstab})
+			}
+		}
+		ids = append(ids, vols...)
+		if res.FileTables, res.Registry, err = checkWindows(rd, vols); err != nil {
+			return nil, err
+		}
+		if res.FileTables > 0 {
+			if res.Boot, err = checkWindowsBoot(rd, d.Layout); err != nil {
+				return nil, err
+			}
 		}
 		out = append(out, res)
+	}
+	open := func(disk string) (io.ReaderAt, error) { return readers[disk], nil }
+	for _, root := range roots {
+		mounts, kernel, err := checkLinux(root, ids, open)
+		if err != nil {
+			return nil, err
+		}
+		res := &out[root.disk]
+		res.Mounts += mounts
+		res.Kernel = cmp.Or(res.Kernel, kernel)
 	}
 	return out, nil
 }
@@ -85,35 +135,25 @@ func sampleSegments(hashes []hash, m Manifest, n int) []int64 {
 }
 
 // checkWindowsBoot looks for the Windows boot files on the ESP of a disk
-// that also holds an NTFS volume, and reports whether it looked.
-func checkWindowsBoot(ctx context.Context, repo Repo, snapshotID string, d SnapshotDisk) (bool, error) {
-	i := slices.IndexFunc(d.Layout.Partitions, func(p Partition) bool { return p.Role == RoleESP })
+// with Windows, and reports whether it found an ESP to look on.
+func checkWindowsBoot(r io.ReaderAt, l Layout) (bool, error) {
+	i := slices.IndexFunc(l.Partitions, func(p Partition) bool { return p.Role == RoleESP })
 	if i < 0 {
 		return false, nil
 	}
-	rd, err := OpenReader(ctx, repo, snapshotID, d.Manifest.Key, 4)
+	esp := l.Partitions[i]
+	subject := fmt.Sprintf("p%d", esp.Index)
+	v, err := openFAT(r, esp.Start, esp.Size)
 	if err != nil {
-		return false, err
-	}
-	windows := slices.ContainsFunc(d.Layout.Partitions, func(p Partition) bool {
-		_, err := OpenVolume(rd, p.Start, p.Size)
-		return p.Role != RoleESP && err == nil
-	})
-	if !windows {
-		return false, nil
-	}
-	esp := d.Layout.Partitions[i]
-	v, err := openFAT(rd, esp.Start, esp.Size)
-	if err != nil {
-		return false, fmt.Errorf("the EFI system partition: %w", err)
+		return false, checkFailure(ProblemBootFiles, subject, "the EFI system partition: %v", err)
 	}
 	for _, f := range windowsBootFiles {
 		ok, err := v.exists(f)
 		if err != nil {
-			return false, fmt.Errorf("the EFI system partition: %w", err)
+			return false, checkFailure(ProblemBootFiles, subject, "the EFI system partition: %v", err)
 		}
 		if !ok {
-			return false, fmt.Errorf("the EFI system partition has no %s, so Windows would not start from this disk", f)
+			return false, checkFailure(ProblemBootFiles, f, "the EFI system partition has no %s, so Windows would not start from this disk", f)
 		}
 	}
 	return true, nil

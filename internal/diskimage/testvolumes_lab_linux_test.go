@@ -32,7 +32,7 @@ func TestLabMakesTheCheckVolumes(t *testing.T) {
 	fstab := fmt.Sprintf("# /etc/fstab\nUUID=%s / ext4 errors=remount-ro 0 1\nUUID=%s-%s /boot/efi vfat umask=0077 0 1\nUUID=%s none swap sw 0 0\ntmpfs /tmp tmpfs defaults 0 0\n",
 		labRootUUID, labESPID[:4], labESPID[4:], labSwapUUID)
 	for name, files := range map[string]map[string]string{
-		"ext4-root": {"etc/fstab": fstab, "boot/vmlinuz-6.1.0-lab": "kernel", "boot/initrd.img-6.1.0-lab": "initramfs", "boot/config-6.1.0-lab": "config"},
+		"ext4-root":     {"etc/fstab": fstab, "boot/vmlinuz-6.1.0-lab": "kernel", "boot/initrd.img-6.1.0-lab": "initramfs", "boot/config-6.1.0-lab": "config"},
 		"ext4-noinitrd": {"etc/fstab": fstab, "boot/vmlinuz-6.1.0-lab": "kernel"},
 	} {
 		tree := filepath.Join(dir, name)
@@ -44,10 +44,13 @@ func TestLabMakesTheCheckVolumes(t *testing.T) {
 		sh(t, fmt.Sprintf("truncate -s 8M %s && mkfs.ext4 -q -F -U %s -L root -d %s %s", img, labRootUUID, tree, img))
 		gzipInto(t, img, filepath.Join(out, name+".img.gz"))
 	}
+	// ext2 maps blocks without extents, which the reader walks another way.
+	tree, img := filepath.Join(dir, "ext4-root"), filepath.Join(dir, "ext2-root.img")
+	sh(t, fmt.Sprintf("truncate -s 8M %s && mkfs.ext2 -q -F -U %s -d %s %s", img, labRootUUID, tree, img))
+	gzipInto(t, img, filepath.Join(out, "ext2-root.img.gz"))
 
 	for name, files := range map[string][]string{
-		"esp-linux":   {"EFI/debian/grubx64.efi", "EFI/debian/shimx64.efi"},
-		"esp-windows": {"EFI/Microsoft/Boot/bootmgfw.efi", "EFI/Microsoft/Boot/BCD"},
+		"esp-linux": {"EFI/debian/grubx64.efi", "EFI/debian/shimx64.efi"},
 	} {
 		tree, img := filepath.Join(dir, name), filepath.Join(dir, name+".img")
 		for _, f := range files {

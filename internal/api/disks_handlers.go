@@ -117,9 +117,10 @@ func (h *Handler) handleDiskDrill(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, env)
 		return
 	}
-	out := map[string]any{"ok": d.OK, "drill": diskDrillView{At: d.At, OK: d.OK}}
+	view := newDiskDrillView(d)
+	out := map[string]any{"ok": d.OK, "drill": view}
 	if !d.OK {
-		out["error"], out["reason"] = d.Detail, errDiskImageDamaged.Error()
+		out["error"], out["reason"] = imageDrillMessage(d.Detail), errDiskImageDamaged.Error()
 	}
 	writeJSON(w, http.StatusOK, out)
 }

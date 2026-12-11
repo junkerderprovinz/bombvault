@@ -206,6 +206,7 @@ test("the image check runs from the set's verify tab", async ({ page }) => {
   await expect(page.locator('[data-drill="boot"]')).toContainText(t("disks.drill.boot"));
   await page.getByRole("button", { name: t("disks.drill.imageRun") }).click();
   await expect.poll(() => calls.drills).toEqual(["image"]);
+  await expect(page.locator('[data-drill="image"]')).toContainText(t("disks.drill.found.registry"));
 });
 
 const SHOTS = process.env.DISKS_SHOTS;

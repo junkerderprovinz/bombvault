@@ -166,8 +166,9 @@ func TestAnImageIsTakenListedCheckedAndRestored(t *testing.T) {
 	if set["lastOk"] != true || set["imageCount"] != float64(1) {
 		t.Errorf("set after an image = %v", set)
 	}
-	if drill := set["drills"].(map[string]any)["image"].(map[string]any); drill["ok"] != true {
-		t.Errorf("image drill = %v", drill)
+	drill := set["drills"].(map[string]any)["image"].(map[string]any)
+	if found, _ := drill["found"].(map[string]any); drill["ok"] != true || found == nil || found["sample"].(float64) < 1 {
+		t.Errorf("image drill = %v, want what it read back", drill)
 	}
 
 	ask := map[string]any{"image": image, "source": "SRC1", "target": "DST1"}
@@ -241,12 +242,12 @@ func TestADamagedImageFailsItsCheckWithAReasonToShow(t *testing.T) {
 	snap.Files["SRC1/seg/000/00000000"] = seg
 
 	res := f.do(http.MethodPost, "/api/disks/sets/"+id+"/drill", map[string]any{"kind": "image"})
-	if res["ok"] == true || res["reason"] != errDiskImageDamaged.Error() {
+	if res["ok"] == true || res["reason"] != errDiskImageDamaged.Error() || res["drill"].(map[string]any)["problem"] != diskimage.ProblemDamaged {
 		t.Errorf("drill = %v", res)
 	}
 	set := f.do(http.MethodGet, "/api/disks/sets", nil)["sets"].([]any)[0].(map[string]any)
-	if drill := set["drills"].(map[string]any)["image"].(map[string]any); drill["ok"] != false || drill["at"] == float64(0) {
-		t.Errorf("image drill = %v, want a failed check on record", drill)
+	if drill := set["drills"].(map[string]any)["image"].(map[string]any); drill["ok"] != false || drill["at"] == float64(0) || drill["problem"] != diskimage.ProblemDamaged || drill["subject"] != "SRC1" {
+		t.Errorf("image drill = %v, want a failed check on record with what it found", drill)
 	}
 }
 

@@ -203,6 +203,11 @@ type diskDrillView struct {
 	At     int64  `json:"at"`
 	OK     bool   `json:"ok"`
 	Server string `json:"server,omitempty"`
+	// Found is what a passed image check read, Problem and Subject what a
+	// failed one found wrong and where.
+	Found   *diskDrillFound `json:"found,omitempty"`
+	Problem string          `json:"problem,omitempty"`
+	Subject string          `json:"subject,omitempty"`
 }
 
 func (s *Service) diskSetView(set store.DiskSet) diskSetView {
@@ -219,7 +224,7 @@ func (s *Service) diskSetView(set store.DiskSet) diskSetView {
 	v.ImageCount, v.StoredBytes = st.count, st.stored
 	for kind, dst := range map[string]*diskDrillView{"image": &v.Drills.Image, "boot": &v.Drills.Boot} {
 		if d, ok, err := s.store.LatestRestoreDrillKind(store.DisksDomain, set.ID, kind); err == nil && ok {
-			*dst = diskDrillView{At: d.At, OK: d.OK, Server: d.Item}
+			*dst = newDiskDrillView(d)
 		}
 	}
 	return v

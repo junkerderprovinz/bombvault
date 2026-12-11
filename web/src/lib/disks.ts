@@ -51,6 +51,22 @@ export interface DiskDrill {
   ok: boolean;
   /** The server that ran a start test. */
   server?: string;
+  /** What a passed check of an image read. */
+  found?: DrillFound;
+  /** What a failed check of an image found wrong, and where. */
+  problem?: string;
+  subject?: string;
+}
+
+export interface DrillFound {
+  /** Segments that matched their checksum. */
+  sample: number;
+  fileTables?: number;
+  registry?: boolean;
+  boot?: boolean;
+  /** fstab entries of a Linux that name a file system of the image. */
+  mounts?: number;
+  kernel?: string;
 }
 
 export interface DiskSet {

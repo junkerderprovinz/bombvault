@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { drillDiskSet, type DiskDrill, type DiskSet } from "../../lib/disks";
+import { drillDiskSet, type DiskDrill, type DiskSet, type DrillFound } from "../../lib/disks";
 import { useT, type TranslationKey } from "../../lib/i18n";
 import { formatRecent } from "../../lib/reltime";
 import { useToast } from "../../lib/toast";
@@ -34,6 +34,40 @@ function Last({ drill, kind }: { drill: DiskDrill; kind: "image" | "boot" }) {
       {drill.ok && <span className="h-[7px] w-[7px] flex-none rounded-full bg-statusOkSolid" />}
       {text}
     </Badge>
+  );
+}
+
+const PROBLEMS: Record<string, TranslationKey> = {
+  damaged: "disks.drill.problem.damaged",
+  "file-table": "disks.drill.problem.file-table",
+  registry: "disks.drill.problem.registry",
+  "boot-files": "disks.drill.problem.boot-files",
+  fstab: "disks.drill.problem.fstab",
+  kernel: "disks.drill.problem.kernel",
+};
+
+function foundLines(found: DrillFound, t: (key: TranslationKey, n?: number) => string): string[] {
+  const lines = [t("disks.drill.found.sample", found.sample)];
+  if (found.fileTables) lines.push(t("disks.drill.found.fileTables", found.fileTables));
+  if (found.registry) lines.push(t("disks.drill.found.registry"));
+  if (found.boot) lines.push(t("disks.drill.found.boot"));
+  if (found.mounts) lines.push(t("disks.drill.found.mounts", found.mounts));
+  if (found.kernel) lines.push(t("disks.drill.found.kernel").replace("{version}", found.kernel));
+  return lines;
+}
+
+/** Findings is what the last check of an image read, or what it found wrong. */
+function Findings({ drill }: { drill: DiskDrill }) {
+  const { t } = useT();
+  const problem = drill.problem ? PROBLEMS[drill.problem] : undefined;
+  if (!drill.ok && problem) return <p className="text-sm text-stone-textSub">{t(problem).replace("{subject}", drill.subject ?? "")}</p>;
+  if (!drill.ok || !drill.found) return null;
+  return (
+    <ul className="flex flex-col gap-1 text-sm text-stone-textSub">
+      {foundLines(drill.found, t).map((line) => (
+        <li key={line}>{line}</li>
+      ))}
+    </ul>
   );
 }
 
@@ -92,6 +126,7 @@ export function DrillCards({ set, onChanged, nextHue }: { set: DiskSet; onChange
             <div>
               <Last drill={set.drills[kind]} kind={kind} />
             </div>
+            {kind === "image" && <Findings drill={set.drills.image} />}
           </Card>
         </div>
       ))}
