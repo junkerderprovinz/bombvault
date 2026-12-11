@@ -142,7 +142,7 @@ func TestHelperBacksUpOnlyAFileSetOfAnOpenSet(t *testing.T) {
 
 func TestHelperNamesAnUnknownRequest(t *testing.T) {
 	c := startServer(t, os.Getuid())
-	_, _, err := c.call(context.Background(), Request{Verb: "format"}, nil)
+	_, _, err := c.call(context.Background(), Request{Verb: "format"}, nil, nil)
 	if err == nil || !strings.Contains(err.Error(), "format") {
 		t.Fatalf("err = %v", err)
 	}

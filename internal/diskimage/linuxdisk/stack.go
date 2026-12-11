@@ -62,6 +62,9 @@ type Device struct {
 	PTUUID string `json:"ptUUID,omitempty"`
 	LogSec int    `json:"logSec,omitempty"`
 	PhySec int    `json:"phySec,omitempty"`
+	// Removable is set for media the kernel lets go of while running, such
+	// as USB sticks and card readers.
+	Removable bool `json:"removable,omitempty"`
 }
 
 // Mount is one place a file system is mounted. Root is the folder of the

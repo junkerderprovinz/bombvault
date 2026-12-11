@@ -155,14 +155,14 @@ func (s *Server) handle(ctx context.Context, c *net.UnixConn) {
 	for {
 		var req Request
 		fds, err := cn.recv(&req)
-		closeAll(fds)
 		if err != nil {
+			closeAll(fds)
 			if !errClosed(err) {
 				log.Printf("imager: %v", err)
 			}
 			return
 		}
-		if err := sess.do(ctx, cn, req); err != nil {
+		if err := sess.do(ctx, cn, req, fds); err != nil {
 			if errClosed(err) {
 				return
 			}
@@ -222,7 +222,16 @@ type session struct {
 	sources map[string]bool
 }
 
-func (x *session) do(ctx context.Context, cn conn, req Request) error {
+// do answers req. Of the descriptors fds that came with it, a write takes
+// the first as its image, and the rest are closed.
+func (x *session) do(ctx context.Context, cn conn, req Request, fds []int) error {
+	var img *os.File
+	if req.Verb == VerbWrite && len(fds) > 0 {
+		img = os.NewFile(uintptr(fds[0]), "image")
+		defer img.Close() //nolint:errcheck // read only
+		fds = fds[1:]
+	}
+	closeAll(fds)
 	switch req.Verb {
 	case VerbHello:
 		return cn.send(Response{Hello: &Hello{Protocol: Protocol, Version: x.srv.Version}}, nil)
@@ -244,6 +253,8 @@ func (x *session) do(ctx context.Context, cn conn, req Request) error {
 	case VerbRelease:
 		x.release(ctx)
 		return cn.send(Response{}, nil)
+	case VerbWrite:
+		return x.writeStick(ctx, cn, req.Device, img)
 	}
 	return &Error{Code: CodeInvalid, Msg: fmt.Sprintf("unknown request %q", req.Verb)}
 }

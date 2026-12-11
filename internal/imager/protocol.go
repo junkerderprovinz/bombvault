@@ -27,7 +27,7 @@ const (
 
 // Protocol is the version of the requests below; the instance refuses a
 // helper that speaks another one and offers to set it up again.
-const Protocol = 1
+const Protocol = 2
 
 // Verbs the helper answers.
 const (
@@ -37,6 +37,9 @@ const (
 	VerbMap     = "map"
 	VerbBackup  = "backup"
 	VerbRelease = "release"
+	// VerbWrite writes the image passed as the request's descriptor onto
+	// the removable whole disk Device, for the rescue stick.
+	VerbWrite = "write"
 )
 
 // Codes a refusal carries, so the instance can tell the person why.

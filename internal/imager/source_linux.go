@@ -3,6 +3,7 @@ package imager
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -13,6 +14,9 @@ import (
 	"github.com/junkerderprovinz/bombvault/internal/diskimage"
 	"github.com/junkerderprovinz/bombvault/internal/diskimage/linuxdisk"
 )
+
+// ErrNoHelper is a call to a helper that isn't set up or not running.
+var ErrNoHelper = errors.New("the disk image helper is not running")
 
 // Source reads Linux disk sets through the helper.
 type Source struct {
@@ -29,7 +33,7 @@ func (s Source) dial(ctx context.Context) (*Client, error) {
 	}
 	c, err := Dial(ctx, path)
 	if err != nil {
-		return nil, fmt.Errorf("the disk image helper is not running: %w", err)
+		return nil, fmt.Errorf("%w: %w", ErrNoHelper, err)
 	}
 	h, err := c.Hello(ctx)
 	if err != nil {

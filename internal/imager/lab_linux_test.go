@@ -827,3 +827,41 @@ func TestLabGrowPartitionFillsTheBiggerPartitionOfADisk(t *testing.T) {
 		t.Fatalf("the file system holds %d bytes of the partition's %d", fs, size)
 	}
 }
+
+// TestLabStickImageGoesOntoALoopDeviceAndNowhereElse writes a stick image
+// through the helper onto a loop device and has the helper refuse the disk
+// the VM runs from and a loop device with a mounted file system.
+func TestLabStickImageGoesOntoALoopDeviceAndNowhereElse(t *testing.T) {
+	labOnly(t)
+	ctx := context.Background()
+	src := labServer(t, "/")
+	iso := filepath.Join(t.TempDir(), "stick.iso")
+	sh(t, "head -c 20M /dev/urandom > "+iso)
+	stick := loop(t, "stick", "64M")
+	var finished []string
+	err := src.WriteStick(ctx, iso, stick, func(phase string, done float64) {
+		if done == 1 {
+			finished = append(finished, phase)
+		}
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Equal(finished, []string{"write", "verify"}) {
+		t.Fatalf("finished %v", finished)
+	}
+	sh(t, fmt.Sprintf("cmp -n $(stat -c %%s %[1]s) %[1]s %[2]s", iso, stick))
+
+	system := sh(t, "lsblk -no PKNAME $(findmnt -no SOURCE /)")
+	if err := src.WriteStick(ctx, iso, system, nil); err == nil {
+		t.Fatalf("the stick went onto %s, the disk the VM runs from", system)
+	} else {
+		t.Logf("%s: %v", system, err)
+	}
+	busy := loop(t, "busy", "64M")
+	sh(t, "mkfs.ext4 -q "+busy+" && mkdir -p /mnt/busy && mount "+busy+" /mnt/busy")
+	t.Cleanup(func() { _ = exec.Command("umount", "/mnt/busy").Run() })
+	if err := src.WriteStick(ctx, iso, busy, nil); err == nil || !strings.Contains(err.Error(), "mounted at /mnt/busy") {
+		t.Fatalf("a mounted loop device: %v", err)
+	}
+}

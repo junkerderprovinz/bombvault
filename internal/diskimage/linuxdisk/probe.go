@@ -87,6 +87,8 @@ type lsblkNode struct {
 	Serial    *string     `json:"serial"`
 	Model     *string     `json:"model"`
 	Tran      *string     `json:"tran"`
+	RM        bool        `json:"rm"`
+	Hotplug   bool        `json:"hotplug"`
 	PTType    *string     `json:"pttype"`
 	PTUUID    *string     `json:"ptuuid"`
 	LogSec    int         `json:"log-sec"`
@@ -126,6 +128,7 @@ func parseLsblk(b []byte, opts ProbeOptions) ([]Device, error) {
 			FSType: str(n.FSType), UUID: str(n.UUID), Label: str(n.Label),
 			Serial: str(n.Serial), Model: str(n.Model), Tran: str(n.Tran),
 			PTType: str(n.PTType), PTUUID: str(n.PTUUID), LogSec: n.LogSec, PhySec: n.PhySec,
+			Removable: n.RM || n.Hotplug,
 		}
 		if parent != "" {
 			d.Parents = []string{parent}

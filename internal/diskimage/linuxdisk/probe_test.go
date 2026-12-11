@@ -344,3 +344,13 @@ func TestOtherHardwareComparesTheMachinesWhenBothAreKnown(t *testing.T) {
 		t.Error("an image without a machine counts as other hardware")
 	}
 }
+
+func TestProbeTellsARemovableDisk(t *testing.T) {
+	devs, err := parseLsblk([]byte(`{"blockdevices":[{"name":"sdb","type":"disk","size":8,"rm":true},{"name":"sdc","type":"disk","size":8,"hotplug":true},{"name":"sda","type":"disk","size":8}]}`), ProbeOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(devs) != 3 || !devs[0].Removable || !devs[1].Removable || devs[2].Removable {
+		t.Fatalf("devices = %+v", devs)
+	}
+}
