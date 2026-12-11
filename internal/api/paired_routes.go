@@ -128,6 +128,7 @@ var pairedRoutes = map[string]bool{
 	// The disks of a computer and its image sets, and taking or checking an
 	// image. Writing an image back onto a disk stays with the computer itself.
 	"GET /api/disks":                   true,
+	"GET /api/disks/imager":            true,
 	"GET /api/disks/sets":              true,
 	"GET /api/disks/images":            true,
 	"GET /api/disks/images/{id}/files": true,

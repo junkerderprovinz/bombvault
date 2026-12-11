@@ -10,6 +10,7 @@ import { Badge } from "../components/Badge";
 import { Button } from "../components/Button";
 import { type CadenceMode } from "../components/CadenceBuilder";
 import { setDisks, useDiskData } from "../components/disks/diskData";
+import { ImagerCard } from "../components/disks/ImagerCard";
 import { DiskRow, FIELD } from "../components/disks/DiskRow";
 import { DrillCards } from "../components/disks/DrillCards";
 import { Note } from "../components/entry/Note";
@@ -401,6 +402,7 @@ export function DiskSetPage() {
         )}
       </div>
 
+      <ImagerCard onReady={reload} />
       {tab === "images" && !creating && <ImagesTab set={draft} nextHue={nextHue} />}
       {tab === "settings" && <SetForm draft={draft} onChange={(next) => void change(next)} disks={data.disks} locations={data.locations} nextHue={nextHue} />}
       {tab === "verify" && !creating && <DrillCards set={draft} onChanged={(next) => setDraft(next)} nextHue={nextHue} />}

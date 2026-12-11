@@ -228,6 +228,7 @@ export interface DiskCalls {
   extracted: { paths: string[]; target: string }[];
   written: string[];
   found: { way: string; fields: Record<string, string> }[];
+  imagerInstalls: number;
 }
 
 const json = (route: Route, body: unknown) => route.fulfill({ json: body });
@@ -240,9 +241,9 @@ const posted = (route: Route) => (route.request().postDataJSON() ?? {}) as Recor
  */
 export async function stageDisks(
   page: Page,
-  { pace = 0.04, oldStick = true, bootWhy }: { pace?: number; oldStick?: boolean; bootWhy?: string } = {},
+  { pace = 0.04, oldStick = true, bootWhy, imager = "ready", installs = [] }: { pace?: number; oldStick?: boolean; bootWhy?: string; imager?: string; installs?: object[] } = {},
 ): Promise<DiskCalls> {
-  const calls: DiskCalls = { saved: [], started: [], partitions: [], drills: [], extracted: [], written: [], found: [] };
+  const calls: DiskCalls = { saved: [], started: [], partitions: [], drills: [], extracted: [], written: [], found: [], imagerInstalls: 0 };
   const sets = SETS.map((s) => ({ ...s }));
   let job: { id: string; phase: string; done: number; totalBytes: number; bitlocker: boolean; noTpm: boolean; unfilled?: { name: string; why: string }[]; partition?: string } | null = null;
   let media = { downloaded: false };
@@ -255,6 +256,14 @@ export async function stageDisks(
   const at = (path: string) => (url: URL) => url.pathname === path;
   const under = (path: string) => (url: URL) => url.pathname.startsWith(path);
 
+  // The helper setup answers with installs in turn, then sets the helper up.
+  await page.route(at("/api/disks/imager"), (route) => json(route, { ok: true, state: imager, os: "windows" }));
+  await page.route(at("/api/disks/imager/install"), (route) => {
+    calls.imagerInstalls++;
+    const answer = installs.shift() ?? { ok: true, state: "ready" };
+    if ((answer as { ok?: boolean }).ok) imager = "ready";
+    return json(route, answer);
+  });
   await page.route(at("/api/disks"), (route) => json(route, { ok: true, disks: [...DISKS, NEW] }));
   await page.route(at("/api/rescue/disks"), (route) => json(route, { ok: true, disks: [{ ...SYSTEM, system: false }, DATA, LINUX, { ...STICK_DISK, system: true }] }));
   await page.route(at("/api/disks/sets"), (route) => {
