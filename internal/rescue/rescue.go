@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/junkerderprovinz/bombvault/internal/diskimage"
+	"github.com/junkerderprovinz/bombvault/internal/diskimage/linuxdisk"
 	"github.com/junkerderprovinz/bombvault/internal/restic"
 )
 
@@ -87,6 +88,10 @@ type Catalog interface {
 	Open(ctx context.Context, img Image, disk int) (io.ReaderAt, error)
 	// Backup writes an image of disks from src into repo as disk set set.
 	Backup(ctx context.Context, repo Repo, set string, src diskimage.Source, disks []diskimage.Identity) (diskimage.BackupResult, error)
+	// Records reads the records disk of img keeps beside its layout.
+	Records(ctx context.Context, img Image, disk int) (map[string][]byte, error)
+	// RestoreFiles restores the file set snap of img into the folder target.
+	RestoreFiles(ctx context.Context, img Image, snap linuxdisk.FileSnapshot, target string, report func(done float64)) error
 }
 
 // Deposit is the key deposit of an install that a member of the group keeps.

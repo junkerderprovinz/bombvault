@@ -14,6 +14,7 @@ import (
 
 	"github.com/junkerderprovinz/bombvault/internal/backup"
 	"github.com/junkerderprovinz/bombvault/internal/diskimage"
+	"github.com/junkerderprovinz/bombvault/internal/diskimage/linuxdisk"
 	"github.com/junkerderprovinz/bombvault/internal/progress"
 	"github.com/junkerderprovinz/bombvault/internal/restic"
 )
@@ -54,8 +55,19 @@ func (rr readRepo) Snapshots(ctx context.Context, tag string) ([]diskimage.Snaps
 	return out, nil
 }
 
-func (readRepo) Files(context.Context, string, string) ([]backup.BlockNode, error) {
-	return nil, errReadOnly
+func (rr readRepo) Files(ctx context.Context, snap, dir string) ([]backup.BlockNode, error) {
+	nodes, err := rr.r.LsTimes(ctx, rr.repo.Location, snap, dir, rr.repo.Mode)
+	if err != nil {
+		return nil, err
+	}
+	var out []backup.BlockNode
+	for _, n := range nodes {
+		if n.Type == "file" {
+			rel, _ := filepath.Rel(dir, n.Path)
+			out = append(out, backup.BlockNode{Name: filepath.ToSlash(rel), Size: n.Size, Mtime: n.Mtime})
+		}
+	}
+	return out, nil
 }
 
 func (rr readRepo) Dump(ctx context.Context, snapshotID, p string, w io.Writer) error {
@@ -71,21 +83,6 @@ func (readRepo) Forget(context.Context, []string) error { return errReadOnly }
 // writeRepo is a repository the stick backs a disk up into.
 type writeRepo struct {
 	readRepo
-}
-
-func (w writeRepo) Files(ctx context.Context, snap, dir string) ([]backup.BlockNode, error) {
-	nodes, err := w.r.LsTimes(ctx, w.repo.Location, snap, dir, w.repo.Mode)
-	if err != nil {
-		return nil, err
-	}
-	var out []backup.BlockNode
-	for _, n := range nodes {
-		if n.Type == "file" {
-			rel, _ := filepath.Rel(dir, n.Path)
-			out = append(out, backup.BlockNode{Name: filepath.ToSlash(rel), Size: n.Size, Mtime: n.Mtime})
-		}
-	}
-	return out, nil
 }
 
 func (w writeRepo) Backup(ctx context.Context, dir, parent string, tags []string) (backup.BlockBackup, error) {
@@ -223,4 +220,19 @@ func (c ResticCatalog) Restore(ctx context.Context, img Image, plan *diskimage.P
 	ctx = progress.WithSink(ctx, func(pct float64) { report(pct / 100) })
 	_, err := diskimage.Restore(ctx, diskimage.RestoreOptions{Repo: readRepo{r: c.Restic, repo: img.Repo}, Plan: plan, Target: t, TwoWay: twoWay})
 	return err
+}
+
+// Records reads the records disk of img keeps beside its layout.
+func (c ResticCatalog) Records(ctx context.Context, img Image, disk int) (map[string][]byte, error) {
+	return diskimage.ReadRecords(ctx, readRepo{r: c.Restic, repo: img.Repo}, img.ID, img.Keys[disk])
+}
+
+// RestoreFiles restores the file set snap of img into the folder target.
+// restic tells no share done of such a restore, so report hears only its end.
+func (c ResticCatalog) RestoreFiles(ctx context.Context, img Image, snap linuxdisk.FileSnapshot, target string, report func(done float64)) error {
+	if err := c.Restic.RestoreSubtreeTo(ctx, img.Repo.Location, snap.ID, snap.Path, target, img.Repo.Mode); err != nil {
+		return err
+	}
+	report(1)
+	return nil
 }

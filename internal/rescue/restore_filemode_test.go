@@ -1,0 +1,151 @@
+package rescue_test
+
+import (
+	"context"
+	"encoding/json"
+	"net/http"
+	"slices"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/junkerderprovinz/bombvault/internal/diskimage"
+	"github.com/junkerderprovinz/bombvault/internal/diskimage/linuxdisk"
+	"github.com/junkerderprovinz/bombvault/internal/rescue"
+)
+
+// linuxImage is an image of a Linux system disk taken while it ran in
+// another machine: the blocks of its ESP, and its ext4 root as the files
+// of a snapshot.
+func linuxImage(t *testing.T, files []linuxdisk.FileSnapshot) (rescue.Image, map[string][]byte) {
+	t.Helper()
+	const mb = int64(1) << 20
+	stack := linuxdisk.Stack{
+		System: map[string]string{"linux.bootloader": "grub", "linux.grub-efi": "x86_64-efi", "linux.initramfs": "initramfs-tools", "machine": "4c4c4544-0042-3510-8051-b4c04f4e3332"},
+		Devices: []linuxdisk.Device{
+			{Name: "sda", Kind: linuxdisk.KindDisk, Size: 64 << 30, PTType: "gpt"},
+			{Name: "sda1", Kind: linuxdisk.KindPart, Parents: []string{"sda"}, PartN: 1, Start: mb, Size: 260 * mb, PartType: "c12a7328-f81f-11d2-ba4b-00a0c93ec93b", FSType: "vfat", UUID: "AB12-CD34", Mounts: []linuxdisk.Mount{{Target: "/boot/efi", Root: "/"}}},
+			{Name: "sda2", Kind: linuxdisk.KindPart, Parents: []string{"sda"}, PartN: 2, Start: 261 * mb, Size: 64<<30 - 262*mb, FSType: "ext4", UUID: "0f3c7d6e-3b8a-4e43-9a4c-2b1f6f0e7a11", Mounts: []linuxdisk.Mount{{Target: "/", Root: "/"}}},
+		},
+	}
+	recs := map[string][]byte{
+		"sfdisk/sda.dump": []byte("label: gpt\ndevice: /dev/sda\n\n/dev/sda1 : start=2048, size=532480, type=C12A7328-F81F-11D2-BA4B-00A0C93EC93B\n/dev/sda2 : start=534528, size=133681152, type=0FC63DAF-8483-4772-8E79-3D69C47D8E44\n"),
+	}
+	for name, v := range map[string]any{linuxdisk.RecordStack: stack, linuxdisk.RecordPlan: linuxdisk.PlanSet(stack), linuxdisk.RecordFiles: files} {
+		b, err := json.Marshal(v)
+		if err != nil {
+			t.Fatal(err)
+		}
+		recs[name] = b
+	}
+	if files == nil {
+		delete(recs, linuxdisk.RecordFiles)
+	}
+	layout := diskimage.Layout{
+		Identity: diskimage.Identity{Serial: "QM00001", Model: "QEMU HARDDISK", Bus: "sata", Size: 64 << 30, Sector: 512},
+		Scheme:   "gpt",
+		Partitions: []diskimage.Partition{
+			{Index: 1, Start: mb, Size: 260 * mb, Role: diskimage.RoleESP, FS: "vfat", Mount: "/boot/efi"},
+			{Index: 2, Start: 261 * mb, Size: 64<<30 - 262*mb, Role: diskimage.RoleSystem, FS: "ext4", Mount: "/"},
+		},
+		System: map[string]string{"linux.mode": linuxdisk.ModeFiles, "linux.name": "Debian GNU/Linux 13 (trixie)"},
+	}
+	img := rescue.Image{ID: "img-linux", Host: "bv-1a2b3c4d5e6f", SetID: "set2", SetName: "Debian", At: time.Unix(1_765_000_000, 0), Disks: []diskimage.Layout{layout}, Stored: []int64{300 << 20}}
+	return img, recs
+}
+
+func linuxService(t *testing.T, r *fakeRunner, files []linuxdisk.FileSnapshot) (*rescue.Service, *fakeCatalog, *memTarget) {
+	t.Helper()
+	img, recs := linuxImage(t, files)
+	cat := &fakeCatalog{images: map[string][]rescue.Image{"rest:https://tower:8000/files": {img}}, records: recs, written: []byte("GPT and the ESP")}
+	root := computer(t)
+	root.file(t, "sys/class/dmi/id/product_uuid", "9b2e61f0-77c4-4d1a-a0de-5e0c3f1b8a27\n")
+	root.file(t, "sys/firmware/efi/fw_platform_size", "64\n")
+	s := newService(t, root, r, cat, nil, fakeProbe{"rest:https://tower:8000/files": "pw"})
+	tgt := &memTarget{}
+	s.OpenTarget = func(dev diskimage.BlockDevice, want diskimage.Identity, typed string, need int64) (diskimage.Target, error) {
+		if err := diskimage.CheckTarget(dev, want, typed, diskimage.Usage{}, need); err != nil {
+			return nil, err
+		}
+		tgt.id = dev.Identity
+		return tgt, nil
+	}
+	if _, err := s.Find(context.Background(), "rest", map[string]string{"url": "https://tower:8000/files", "password": "pw"}); err != nil {
+		t.Fatal(err)
+	}
+	return s, cat, tgt
+}
+
+func TestTheStickRestoresARunningSystemsImageWithItsFilesAndSaysWhatToKnow(t *testing.T) {
+	r := &fakeRunner{}
+	s, cat, tgt := linuxService(t, r, []linuxdisk.FileSnapshot{{ID: "5f2c9d1e", Path: "/", Bytes: 280 << 20}})
+	ctx := context.Background()
+	ask := rescue.RestoreAsk{Image: "img-linux", Target: "nvme-S7KH", Grow: true, Quick: true}
+	p, err := s.Plan(ctx, ask)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if p.QuickBytes != 0 || slices.ContainsFunc(p.Steps, func(st rescue.PlanStep) bool { return st.Action != "write" }) {
+		t.Errorf("a file mode image is planned to grow or go on quickly: %+v", p)
+	}
+
+	h := s.Handler(http.NotFoundHandler(), nil, "", nil)
+	ask.Typed = "samsung ssd 990 evo plus 2tb"
+	var res struct {
+		OK     bool
+		Reason string
+		Job    rescue.JobView
+	}
+	post(t, h, "/api/disks/restore", ask, &res)
+	if !res.OK {
+		t.Fatalf("start: %+v", res)
+	}
+	var job struct {
+		OK  bool
+		Job rescue.JobView
+	}
+	deadline := time.Now().Add(5 * time.Second)
+	for job.Job.Phase != "done" && job.Job.Phase != "failed" && time.Now().Before(deadline) {
+		time.Sleep(10 * time.Millisecond)
+		get(t, h, "/api/disks/restore/"+res.Job.ID, &job)
+	}
+	if job.Job.Phase != "done" {
+		t.Fatalf("the restore ended as %+v", job.Job)
+	}
+	if string(tgt.data) != "GPT and the ESP" || !tgt.closed {
+		t.Errorf("the disk holds %q, closed %v", tgt.data, tgt.closed)
+	}
+	if len(cat.restored) != 1 || !strings.HasPrefix(cat.restored[0], "5f2c9d1e:/ -> ") {
+		t.Errorf("restored files %v", cat.restored)
+	}
+	notes := func(code string) bool {
+		return slices.ContainsFunc(job.Job.Notes, func(n linuxdisk.Note) bool { return n.Code == code })
+	}
+	if !notes(linuxdisk.NoteOtherHardware) || notes(linuxdisk.NoteFirmwareFallback) {
+		t.Errorf("the job tells %+v", job.Job.Notes)
+	}
+	for _, want := range []string{
+		"sfdisk --no-reread --no-tell-kernel --wipe never --wipe-partitions never /dev/nvme0n1",
+		"mkfs.ext4 -F -q -U 0f3c7d6e-3b8a-4e43-9a4c-2b1f6f0e7a11",
+		"mount -t efivarfs efivarfs",
+		"grub-install --target=x86_64-efi",
+	} {
+		if !r.ranLike(want) && !r.ranWith(want) {
+			t.Errorf("did not run %q:\n%s", want, strings.Join(r.ran, "\n"))
+		}
+	}
+	if r.ranLike("efibootmgr --create") {
+		t.Errorf("the Windows boot repair ran on a Linux disk:\n%s", strings.Join(r.ran, "\n"))
+	}
+}
+
+func TestTheStickRefusesAFileModeImageWithoutItsFilesBeforeWriting(t *testing.T) {
+	s, _, tgt := linuxService(t, &fakeRunner{}, nil)
+	_, err := s.Start(context.Background(), rescue.RestoreAsk{Image: "img-linux", Target: "nvme-S7KH", Typed: "samsung ssd 990 evo plus 2tb"})
+	if err == nil || !strings.Contains(err.Error(), "files") {
+		t.Fatalf("err = %v", err)
+	}
+	if tgt.id.Serial != "" {
+		t.Error("the disk was opened for an image that can't come back")
+	}
+}

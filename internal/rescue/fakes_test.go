@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/junkerderprovinz/bombvault/internal/diskimage"
+	"github.com/junkerderprovinz/bombvault/internal/diskimage/linuxdisk"
 	"github.com/junkerderprovinz/bombvault/internal/rescue"
 	"github.com/junkerderprovinz/bombvault/internal/restic"
 )
@@ -113,6 +114,11 @@ type fakeCatalog struct {
 	quick   bool
 	disk    []byte
 
+	// records are the layout records of every image, restored the file
+	// snapshots restored, each as "id:path -> target".
+	records  map[string][]byte
+	restored []string
+
 	backupRepo     rescue.Repo
 	backupSet      string
 	backedUp       []diskimage.Range
@@ -194,6 +200,16 @@ func (c *fakeCatalog) Plan(_ context.Context, img rescue.Image, disk int, target
 		p.Partitions[sys].NewSize = end - p.Partitions[sys].Start
 	}
 	return p, nil
+}
+
+func (c *fakeCatalog) Records(context.Context, rescue.Image, int) (map[string][]byte, error) {
+	return c.records, nil
+}
+
+func (c *fakeCatalog) RestoreFiles(_ context.Context, _ rescue.Image, snap linuxdisk.FileSnapshot, target string, report func(done float64)) error {
+	report(0.5)
+	c.restored = append(c.restored, snap.ID+":"+snap.Path+" -> "+target)
+	return nil
 }
 
 func (c *fakeCatalog) Restore(_ context.Context, _ rescue.Image, _ *diskimage.Plan, t diskimage.Target, twoWay bool, report func(done float64)) error {
