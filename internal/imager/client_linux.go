@@ -110,10 +110,10 @@ func (c *Client) Probe(ctx context.Context) (linuxdisk.Stack, error) {
 	return *resp.Stack, nil
 }
 
-// Open freezes the named disks and returns what the helper made of them,
-// with a file for each descriptor by its name.
-func (c *Client) Open(ctx context.Context, disks []string) (Opened, map[string]*os.File, error) {
-	resp, files, err := c.call(ctx, Request{Verb: VerbOpen, Disks: disks}, nil, nil)
+// Open freezes the named disks as mode asks and returns what the helper made
+// of them, with a file for each descriptor by its name.
+func (c *Client) Open(ctx context.Context, disks []string, mode string) (Opened, map[string]*os.File, error) {
+	resp, files, err := c.call(ctx, Request{Verb: VerbOpen, Disks: disks, Mode: mode}, nil, nil)
 	if err != nil {
 		return Opened{}, nil, err
 	}
@@ -154,6 +154,46 @@ func (c *Client) Backup(ctx context.Context, b BackupRequest, onEvent func(strin
 		return *resp.Exit, fmt.Errorf("restic exited with %d: %s", *resp.Exit, resp.Error)
 	}
 	return 0, nil
+}
+
+// Target opens disk name for a restore and returns it to write through.
+func (c *Client) Target(ctx context.Context, name string) (*os.File, error) {
+	_, files, err := c.call(ctx, Request{Verb: VerbTarget, Device: name}, nil, nil)
+	if err != nil {
+		return nil, err
+	}
+	if len(files) != 1 {
+		for _, f := range files {
+			_ = f.Close()
+		}
+		return nil, errors.New("the helper opened no disk")
+	}
+	return files[0], nil
+}
+
+// Sync flushes disk name, open for a restore, and has the kernel read its
+// new partition table.
+func (c *Client) Sync(ctx context.Context, name string) error {
+	_, _, err := c.call(ctx, Request{Verb: VerbSync, Device: name}, nil, nil)
+	return err
+}
+
+// Restore has the helper bring back what a file mode image keeps as files
+// onto the disks this connection opened with Target. onEvent hears each
+// RestoreEvent as JSON.
+func (c *Client) Restore(ctx context.Context, r RestoreRequest, onEvent func(string)) ([]linuxdisk.Note, error) {
+	resp, _, err := c.call(ctx, Request{Verb: VerbRestore, Restore: &r}, nil, onEvent)
+	if err != nil {
+		return nil, err
+	}
+	return resp.Notes, nil
+}
+
+// CheckKeys has the helper try the passphrases r.Keys on the LUKS headers
+// the image of r.Records kept.
+func (c *Client) CheckKeys(ctx context.Context, r RestoreRequest) error {
+	_, _, err := c.call(ctx, Request{Verb: VerbKeys, Restore: &r}, nil, nil)
+	return err
 }
 
 // Release drops the snapshots and mounts of the open disk set.

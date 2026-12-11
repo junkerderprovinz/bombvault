@@ -178,8 +178,8 @@ type Mode struct {
 	MaxUnused int
 }
 
-// backupHost is the --host a backup under m carries.
-func (m Mode) backupHost() string {
+// BackupHost is the --host a backup under m carries.
+func (m Mode) BackupHost() string {
 	if m.Host == "" {
 		return LegacyHost
 	}
@@ -647,7 +647,7 @@ func backupArgs(repo string, tags []string, m Mode, groupBy string, excludes, po
 		args = append(args, insecureFlag)
 	}
 	args = append(args, "--json")
-	args = append(args, "--host", m.backupHost())
+	args = append(args, "--host", m.BackupHost())
 	if groupBy != "" {
 		args = append(args, "--group-by", groupBy)
 	}
@@ -730,7 +730,7 @@ func BackupStdinArgs(repo, path string, tags []string, m Mode) []string {
 		args = append(args, insecureFlag)
 	}
 	args = append(args, "--json")
-	args = append(args, "--host", m.backupHost())
+	args = append(args, "--host", m.BackupHost())
 	for _, tag := range tags {
 		args = append(args, "--tag", tag)
 	}
@@ -757,7 +757,7 @@ func BackupCommandArgs(repo, stdinPath string, tags []string, m Mode, command []
 		args = append(args, insecureFlag)
 	}
 	args = append(args, "--json")
-	args = append(args, "--host", m.backupHost())
+	args = append(args, "--host", m.BackupHost())
 	for _, tag := range tags {
 		args = append(args, "--tag", tag)
 	}
@@ -1471,7 +1471,7 @@ func PruneArgs(repo string, m Mode) []string {
 // than its --max-age default of 30 days). Unlike every other builder it takes
 // NO repo and no Mode flags: `restic cache` never opens a repository — it
 // operates on the local cache base directory, which restic resolves from the
-// RESTIC_CACHE_DIR environment variable (exported by authEnv when CacheDir is
+// RESTIC_CACHE_DIR environment variable (exported by Env when CacheDir is
 // set) or its platform default. Verified against restic 0.17.3
 // (cmd/restic/cmd_cache.go: flags --cleanup/--max-age/--no-size, no repo open).
 func CacheCleanupArgs() []string {
@@ -1480,7 +1480,7 @@ func CacheCleanupArgs() []string {
 
 // ---- execution helper ------------------------------------------------------
 
-// authEnv returns the process environment plus restic auth + backend credentials
+// Env returns the process environment plus restic's auth and backend credentials
 // for mode m: the repo password (or insecure-no-password), the rclone config when
 // the file exists, and any backend creds (S3 AWS_*, REST RESTIC_REST_*) in m.Env.
 // Credentials travel via env, never argv/logs. Shared by run() and DumpZip.
@@ -1532,7 +1532,9 @@ func SetMemLimitMB(n int) {
 // MemLimitMB reports the current limit in MiB (0 = none).
 func MemLimitMB() int { return int(memLimitMB.Load()) }
 
-func (r Restic) authEnv(m Mode) []string {
+// Env is the environment restic runs in under m, with its password and the
+// credentials of its storage among it.
+func (r Restic) Env(m Mode) []string {
 	env := os.Environ()
 	if m.Encrypted {
 		env = append(env, "RESTIC_PASSWORD="+m.Password)
@@ -1596,7 +1598,7 @@ func (r Restic) runIn(ctx context.Context, dir string, args []string, m Mode) (o
 	}
 	ctx, cmd, done := r.command(ctx, m, args...)
 	defer done()
-	env := r.authEnv(m)
+	env := r.Env(m)
 	if m.Root != "" {
 		// The working directory is resolved inside the new root, where the
 		// one this process has may not exist.
@@ -1921,7 +1923,7 @@ func (r Restic) LsStream(ctx context.Context, repo, snapshotID string, m Mode, o
 	}
 	ctx, cmd, done := r.command(ctx, m, args...)
 	defer done()
-	cmd.Env = r.authEnv(m)
+	cmd.Env = r.Env(m)
 	err := streamLines(cmd, args, func(line []byte) {
 		line = bytes.TrimSpace(line)
 		if len(line) == 0 {
@@ -3049,7 +3051,7 @@ func (r Restic) dumpArchive(ctx context.Context, args []string, w io.Writer, m M
 	}
 	ctx, cmd, done := r.command(ctx, m, args...)
 	defer done()
-	cmd.Env = r.authEnv(m)
+	cmd.Env = r.Env(m)
 	// A client disconnect / user cancel of the download cancels ctx and kills the
 	// child; re-wrap so DownloadFlashZip's errors.Is(err, context.Canceled) holds
 	// and records "cancelled" instead of "failed" (same root cause as run()).
@@ -3073,7 +3075,7 @@ func (r Restic) BackupStdin(ctx context.Context, repo string, rd io.Reader, path
 	r.unlockLeft(ctx, args, m)
 	ctx, cmd, done := r.command(ctx, m, args...)
 	defer done()
-	cmd.Env = r.authEnv(m)
+	cmd.Env = r.Env(m)
 	start := time.Now()
 	left := watchRepo(args)
 	out, err := runWithStdin(cmd, args, rd)
@@ -3135,7 +3137,7 @@ func (r Restic) BackupFromCommand(ctx context.Context, repo, stdinPath string, t
 	defer done()
 	// restic emits periodic --json status only to a TTY or with this set, and
 	// the stall guard needs those lines to see a dump that stopped moving.
-	cmd.Env = append(r.authEnv(m), "RESTIC_PROGRESS_FPS=3")
+	cmd.Env = append(r.Env(m), "RESTIC_PROGRESS_FPS=3")
 
 	start := time.Now()
 	watch := WatcherFrom(ctx)
@@ -3188,13 +3190,13 @@ func (r Restic) DumpRaw(ctx context.Context, repo, snapshotID, path string, w io
 	}
 	ctx, cmd, done := r.command(ctx, m, args...)
 	defer done()
-	cmd.Env = r.authEnv(m)
+	cmd.Env = r.Env(m)
 	return ctxCancelErr(ctx, args, runToWriter(cmd, args, w))
 }
 
 // Copy replicates snapshots from srcRepo into destRepo (restic copy) for off-site
 // backup. When encrypted both repos share the APP_KEY-derived password: the dest
-// via RESTIC_PASSWORD (authEnv), the source via RESTIC_FROM_PASSWORD — never argv.
+// via RESTIC_PASSWORD (Env), the source via RESTIC_FROM_PASSWORD, never through argv.
 // destRepo must already exist (the caller EnsureRepo's it first). lim caps the
 // transfer bandwidth (zero = unlimited) so replication doesn't saturate the WAN.
 //
@@ -3236,8 +3238,8 @@ func (r Restic) Copy(ctx context.Context, destRepo, srcRepo string, snapshotIDs 
 	}
 	ctx, cmd, done := r.command(ctx, m, args...)
 	defer done()
-	env := r.authEnv(m)
-	// authEnv has already put the DESTINATION's password in RESTIC_PASSWORD.
+	env := r.Env(m)
+	// Env has already put the destination's password in RESTIC_PASSWORD.
 	// This is the source's, and it is a different secret whenever the source is
 	// another instance's repository. See Mode.From for what goes wrong silently
 	// when the two are conflated.
@@ -3586,7 +3588,7 @@ func (r Restic) runCounted(ctx context.Context, args []string, m Mode) error {
 	ctx, cmd, done := r.command(ctx, m, args...)
 	defer done()
 	// restic prints its counters on a pipe only when told how often to.
-	cmd.Env = append(r.authEnv(m), "RESTIC_PROGRESS_FPS=1")
+	cmd.Env = append(r.Env(m), "RESTIC_PROGRESS_FPS=1")
 	_, err := scanLines(cmd, args, func(line []byte) {
 		if c, ok := parseCounter(line); ok {
 			sink(c)
@@ -3626,7 +3628,7 @@ func parseCounter(line []byte) (progress.CountProgress, bool) {
 
 // CacheCleanup removes old per-repo cache directories (`restic cache --cleanup`).
 // It opens no repository — restic operates on the cache base dir it resolves
-// from RESTIC_CACHE_DIR (which authEnv exports for r.CacheDir), so a zero Mode
+// from RESTIC_CACHE_DIR (which Env exports for r.CacheDir), so a zero Mode
 // is passed: the password/insecure env it injects is simply unused.
 func (r Restic) CacheCleanup(ctx context.Context) error {
 	_, err := r.run(ctx, CacheCleanupArgs(), Mode{})

@@ -43,8 +43,8 @@ func TestAStickGoesOnlyOntoAnIdleRemovableDisk(t *testing.T) {
 		{"mmcblk0", 1 << 30, false, "swap"},
 		{"sdb", 9 << 30, false, "too small"},
 		{"loop3", 1 << 20, false, "isn't a removable disk"},
-		{"sdb1", 1 << 20, false, "no disk"},
-		{"../sda", 1 << 20, false, "no disk"},
+		{"sdb1", 1 << 20, false, "isn't a disk"},
+		{"../sda", 1 << 20, false, "isn't a disk"},
 	} {
 		_, err := stickTarget(st, c.name, c.size, c.loops)
 		var e *Error

@@ -67,6 +67,8 @@ type BackupOptions struct {
 	CacheDir string
 	Budget   int64
 	Now      func() time.Time
+	// Tags go onto the snapshot of the image beside the set's own.
+	Tags []string
 }
 
 // DiskResult says how one disk was read.
@@ -499,7 +501,7 @@ func stageAndBackup(ctx context.Context, o BackupOptions, disks []*imgDisk, pare
 	for _, d := range disks {
 		written += len(d.layout.Files)
 	}
-	tags := []string{SetTag(o.SetID), backup.BlocksTag}
+	tags := append([]string{SetTag(o.SetID), backup.BlocksTag}, o.Tags...)
 	stager := newStager()
 	var bytesAdded int64
 	var final backup.Summary

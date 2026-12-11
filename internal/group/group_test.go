@@ -16,6 +16,8 @@ import (
 	"time"
 
 	"github.com/coder/websocket"
+	"github.com/junkerderprovinz/bombvault/internal/firewall"
+	"github.com/junkerderprovinz/parleyport/kit/fortress"
 	kitgroup "github.com/junkerderprovinz/parleyport/kit/group"
 	"github.com/junkerderprovinz/parleyport/kit/member"
 	"github.com/junkerderprovinz/parleyport/kit/relay"
@@ -538,6 +540,39 @@ func TestTwoInstancesOfAGroupFindEachOtherOnTheNetwork(t *testing.T) {
 	})
 }
 
+func TestAMemberCalledWhileItsGroupOpensIsStillFoundOnTheNetwork(t *testing.T) {
+	a := newNode(t, "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", 1)
+	b := newNode(t, "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", 2)
+	onTestNetwork(t, freeGroup(t), a, b)
+	srvA := httptest.NewServer(http.HandlerFunc(a.m.ServeDirect))
+	t.Cleanup(srvA.Close)
+	a.m.Start()
+	a.applyOnNetwork(srvA.URL, formerOf(a, b))
+
+	// b announces itself as its group opens, and takes the members it knew
+	// before only after that, so a's first call arrives while b is not done.
+	called := make(chan struct{})
+	var once sync.Once
+	srvB := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		once.Do(func() { close(called) })
+		b.m.ServeDirect(w, r)
+	}))
+	t.Cleanup(srvB.Close)
+	b.m.Start()
+	b.applyOnNetwork(srvB.URL, func() (kitgroup.Roster, error) {
+		select {
+		case <-called:
+		case <-time.After(10 * time.Second):
+			t.Error("a never called b while b's group opened")
+		}
+		return formerOf(a, b)()
+	})
+
+	eventually(t, "both list each other as on this network", func() bool {
+		return direct(a.m, b.id) && direct(b.m, a.id)
+	})
+}
+
 func direct(m *Manager, id string) bool {
 	for _, mem := range m.Members() {
 		if mem.ID == id && mem.Direct {
@@ -545,4 +580,13 @@ func direct(m *Manager, id string) bool {
 		}
 	}
 	return false
+}
+
+func TestTheInstallersFirewallRuleOpensThePortsGroupsAndFortressesAnnounceOn(t *testing.T) {
+	if firewall.GroupPort != Multicast.Port() {
+		t.Errorf("the rule opens UDP %d for groups, they announce on %d", firewall.GroupPort, Multicast.Port())
+	}
+	if firewall.FortressPort != fortress.Multicast.Port() {
+		t.Errorf("the rule opens UDP %d for fortresses, they announce on %d", firewall.FortressPort, fortress.Multicast.Port())
+	}
 }

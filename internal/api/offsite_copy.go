@@ -533,13 +533,14 @@ func pendingSnapshots(src, held []restic.Snapshot) []restic.Snapshot {
 	return out
 }
 
-// ofDomain keeps the snapshots carrying one of the domain's tag prefixes; a
-// named repository may hold other domains' snapshots too.
+// ofDomain keeps the snapshots carrying one of the domain's tag prefixes,
+// and in the section whose copy carries the disk images, those images and
+// their file sets. A named repository may hold other domains' snapshots too.
 func ofDomain(snaps []restic.Snapshot, domain string) []restic.Snapshot {
 	prefixes := domainTagPrefixes(domain)
 	var out []restic.Snapshot
 	for _, sn := range snaps {
-		if snapshotInDomain(sn, prefixes) {
+		if snapshotInDomain(sn, prefixes) || domain == diskOffsiteDomain && diskSnapshot(sn) {
 			out = append(out, sn)
 		}
 	}
@@ -635,6 +636,9 @@ func (s *Service) ageTarget(ctx context.Context, domain, scope, dest string, mod
 			}
 			paused, err = s.applyRetentionByRule(ctx, dest, s.targetAgingRule(target), mode, aged, snaps, held)
 		}
+	}
+	if err == nil && (scope == "" || scope == diskOffsiteDomain) && slices.ContainsFunc(snaps, diskSnapshot) {
+		err = s.forgetLooseFilesAt(ctx, dest, mode)
 	}
 	if err != nil {
 		log.Printf("api: offsite %s: retention prune failed (replica is safe): %v", domain, err) //nolint:gosec // G706: domain is a fixed literal

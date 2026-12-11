@@ -133,6 +133,14 @@ it("shows a refusal to start with the reason the page knows", async () => {
   await vi.waitFor(() => expect(toasts).toEqual([en["disks.drill.whyBusy"]]));
 });
 
+it("says why the start test leaves an image that keeps a Linux system as files alone", async () => {
+  serve([{ running: false, drill: never, where: "here" }], { ok: false, reason: "files" });
+  render(<DrillCards set={set} onChanged={() => {}} nextHue={() => 0} />);
+  await vi.waitFor(() => expect(bootButton()).toHaveProperty("disabled", false));
+  fireEvent.click(bootButton());
+  await vi.waitFor(() => expect(toasts).toEqual([en["disks.drill.whyFiles"]]));
+});
+
 const withImage = (image: DiskDrill): DiskSet => ({ ...set, drills: { image, boot: never } });
 
 it("lists what a passed check of the image read", () => {
@@ -148,6 +156,18 @@ it("names what a failed check of the image found wrong", () => {
   serve([{ running: false, drill: never }]);
   render(<DrillCards set={withImage({ at: 1, ok: false, problem: "fstab", subject: "UUID=0b7e" })} onChanged={() => {}} nextHue={() => 0} />);
   screen.getByText("At startup Linux looks for UUID=0b7e, and no file system in the image has it.");
+});
+
+it("lists the file systems a check read back from the files of the image", () => {
+  serve([{ running: false, drill: never }]);
+  render(<DrillCards set={withImage({ at: 1, ok: true, found: { sample: 8, mounts: 2, kernel: "6.1.0", fileSets: 2, files: 64 } })} onChanged={() => {}} nextHue={() => 0} />);
+  screen.getByText(en["disks.drill.found.fileSets"].split("|")[1].replace("other=", "").replace("{n}", "2"));
+});
+
+it("names a file system whose files a check couldn't read back", () => {
+  serve([{ running: false, drill: never }]);
+  render(<DrillCards set={withImage({ at: 1, ok: false, problem: "file-set", subject: "/home" })} onChanged={() => {}} nextHue={() => 0} />);
+  screen.getByText(en["disks.drill.problem.file-set"].replace("{subject}", "/home"));
 });
 
 it("shows what a check of the image just found", async () => {

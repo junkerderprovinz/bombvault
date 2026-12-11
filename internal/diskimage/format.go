@@ -34,6 +34,8 @@ const (
 	ManifestName     = "bombvault-disk.json"
 	tagPrefix        = "disk:"
 	partialTagPrefix = "disk-partial:"
+	filesTagPrefix   = "disk-files:"
+	runTagPrefix     = "disk-run:"
 
 	manifestVersion = 1
 	segmentsPerDir  = 256
@@ -46,6 +48,14 @@ func SetTag(setID string) string { return tagPrefix + setID }
 
 // PartialTag marks the intermediate snapshots of one run of the disk set.
 func PartialTag(setID string) string { return partialTagPrefix + setID }
+
+// FilesTag is the tag of the snapshots that hold the file sets of the disk
+// set's file mode images.
+func FilesTag(setID string) string { return filesTagPrefix + setID }
+
+// RunTag ties the snapshots of one run together: the image and the file
+// sets it keeps beside its blocks.
+func RunTag(run string) string { return runTagPrefix + run }
 
 // SegmentSize is the segment size for a disk of size bytes: 8 MiB, doubled
 // until the disk needs no more than 65536 segments.

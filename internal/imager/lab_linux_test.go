@@ -4,7 +4,6 @@ package imager
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -21,6 +20,8 @@ import (
 
 	"github.com/junkerderprovinz/bombvault/internal/diskimage"
 	"github.com/junkerderprovinz/bombvault/internal/diskimage/linuxdisk"
+	"github.com/junkerderprovinz/bombvault/internal/rescue"
+	"github.com/junkerderprovinz/bombvault/internal/restic"
 )
 
 // These tests build real disk stacks on loop devices and need root and a
@@ -95,8 +96,9 @@ func labServer(t *testing.T, root string) Source {
 	return Source{Socket: path}
 }
 
-// openSet opens the disks with the given device paths.
-func openSet(t *testing.T, src Source, devs ...string) *Set {
+// identities are the identities the helper's probe gives the disks with the
+// given device paths.
+func identities(t *testing.T, src Source, devs ...string) []diskimage.Identity {
 	t.Helper()
 	ctx := context.Background()
 	c, err := src.dial(ctx)
@@ -116,7 +118,13 @@ func openSet(t *testing.T, src Source, devs ...string) *Set {
 		}
 		ids = append(ids, identity(d))
 	}
-	set, err := src.OpenSet(ctx, ids)
+	return ids
+}
+
+// openSet opens the disks with the given device paths.
+func openSet(t *testing.T, src Source, devs ...string) *Set {
+	t.Helper()
+	set, err := src.OpenSet(context.Background(), identities(t, src, devs...))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -180,23 +188,11 @@ func backupFiles(t *testing.T, set *Set, repo string) []string {
 	t.Helper()
 	var snaps []string
 	for i := range set.Plan().Files {
-		var id string
-		err := set.Backup(context.Background(), i, BackupRequest{Repo: repo, Env: map[string]string{"RESTIC_PASSWORD": labKey}}, func(line string) {
-			var ev struct {
-				MessageType string `json:"message_type"`
-				SnapshotID  string `json:"snapshot_id"`
-			}
-			if json.Unmarshal([]byte(line), &ev) == nil && ev.MessageType == "summary" {
-				id = ev.SnapshotID
-			}
-		})
+		snap, err := set.Backup(context.Background(), i, BackupRequest{Repo: repo, Env: map[string]string{"RESTIC_PASSWORD": labKey}}, nil)
 		if err != nil {
 			t.Fatal(err)
 		}
-		if id == "" {
-			t.Fatalf("restic named no snapshot for file set %d", i)
-		}
-		snaps = append(snaps, id)
+		snaps = append(snaps, snap.ID)
 	}
 	return snaps
 }
@@ -605,6 +601,429 @@ func restoreSystem(t *testing.T, target string, newUUID bool) {
 		t.Errorf("no firmware entry for the ESP %s:\n%s", esp, entries)
 	}
 	t.Logf("firmware entries:\n%s", entries)
+}
+
+// filesSource opens disk sets the way the app does for a set in file mode,
+// with the file sets backed up into r.
+type filesSource struct {
+	Source
+	r linuxdisk.FileRepo
+}
+
+func (s filesSource) Open(ctx context.Context, ids []diskimage.Identity) ([]diskimage.Disk, error) {
+	return s.OpenFiles(ctx, ids, linuxdisk.ModeFiles, s.r)
+}
+
+// TestLabRunningSystemDiskComesBackThroughTheHelper images the system disk
+// attached as BV_LAB_SUBJECT the way the app images a running system, its
+// root mounted and its files in snapshots beside the blocks. It restores the
+// image from a copy of its repository onto BV_LAB_TARGET3 through the
+// helper. The subject stays attached, so the root comes back with a new
+// UUID. The lab then boots the target with BIOS and UEFI.
+func TestLabRunningSystemDiskComesBackThroughTheHelper(t *testing.T) {
+	labOnly(t)
+	subject, target := os.Getenv("BV_LAB_SUBJECT"), os.Getenv("BV_LAB_TARGET3")
+	if subject == "" || target == "" {
+		t.Skip("no system disk attached")
+	}
+	ctx := context.Background()
+	m := filepath.Join(t.TempDir(), "sys")
+	root := linuxdisk.PartPath(subject, 1)
+	sh(t, fmt.Sprintf("mkdir -p %[2]s && mount %[1]s %[2]s", root, m))
+	t.Cleanup(func() { _ = exec.Command("umount", m).Run() })
+	src := labServer(t, m)
+
+	// The image goes into one repository and comes back from a copy of it
+	// in another, as from an off-site copy.
+	mode := restic.Mode{Encrypted: true, Password: labKey}
+	here, offsite := newRepo(t), newRepo(t)
+	files := linuxdisk.FileRepo{
+		Location: here, Env: []string{"RESTIC_PASSWORD=" + labKey}, Host: "lab",
+		Tags: []string{diskimage.FilesTag("lab"), diskimage.RunTag("1")},
+	}
+	cat := rescue.ResticCatalog{Restic: restic.Restic{Bin: "restic", CacheDir: t.TempDir()}, Work: t.TempDir()}
+	res, err := cat.Backup(ctx, rescue.Repo{Location: here, Mode: mode}, "lab", filesSource{src, files}, identities(t, src, subject))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("imaged %d bytes beside the files", res.Disks[0].Used)
+	sh(t, fmt.Sprintf("RESTIC_PASSWORD='%[1]s' RESTIC_FROM_PASSWORD='%[1]s' restic copy --quiet --repo %[2]s --from-repo %[3]s", labKey, offsite, here))
+	images, err := cat.Images(ctx, rescue.Repo{Location: offsite, Mode: mode})
+	if err != nil || len(images) != 1 {
+		t.Fatalf("the copy holds images %+v: %v", images, err)
+	}
+	img := images[0]
+	records, err := cat.Records(ctx, img, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	files.Location = offsite
+
+	tg, err := src.OpenTarget(ctx, identities(t, src, target)[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = tg.Close() }()
+	plan, err := cat.Plan(ctx, img, 0, tg.Identity(), diskimage.GrowNone)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := cat.Restore(ctx, img, plan, tg, false, func(float64) {}); err != nil {
+		t.Fatal(err)
+	}
+	var phases []string
+	notes, err := tg.(*Target).RestoreFiles(ctx, records, nil, files, func(phase string, _ float64) {
+		if len(phases) == 0 || phases[len(phases)-1] != phase {
+			phases = append(phases, phase)
+		}
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Equal(phases, []string{"files", "boot"}) {
+		t.Errorf("phases %v", phases)
+	}
+	if !slices.ContainsFunc(notes, func(n linuxdisk.Note) bool { return n.Code == linuxdisk.NoteFirmwareFallback }) {
+		t.Errorf("notes %+v", notes)
+	}
+
+	old, got := blkid(t, root, "UUID"), blkid(t, linuxdisk.PartPath(target, 1), "UUID")
+	if got == old {
+		t.Errorf("root UUID %s kept though the subject holds it", got)
+	}
+	check := t.TempDir()
+	sh(t, fmt.Sprintf("mount -o ro %s %s", linuxdisk.PartPath(target, 1), check))
+	defer func() { _ = exec.Command("umount", check).Run() }()
+	sameTree(t, m+"/usr/bin", check+"/usr/bin")
+	sameTree(t, m+"/etc/apt", check+"/etc/apt")
+	if fstab := sh(t, "cat "+check+"/etc/fstab"); strings.Contains(fstab, old) {
+		t.Errorf("fstab still names the old root:\n%s", fstab)
+	}
+	t.Logf("root UUID %s, was %s, notes %+v", got, old, notes)
+}
+
+// TestLabEncryptedRootInLVMComesBackThroughTheHelper images a disk whose
+// root lies in a LUKS container on a logical volume, mounted as a running
+// system has it, and restores it onto another disk through the helper. The
+// plain /boot partition puts the image in file mode, so the restore needs
+// the passphrase: it is tried before anything is written, then opens the
+// restored container.
+func TestLabEncryptedRootInLVMComesBackThroughTheHelper(t *testing.T) {
+	labOnly(t)
+	ctx := context.Background()
+	a := loop(t, "a", "900M")
+	m := filepath.Join(t.TempDir(), "sys")
+	sh(t, fmt.Sprintf(`sgdisk -n1:0:+64M -t1:ef00 -n2:0:+128M -t2:8300 -n3:0:0 -t3:8e00 %[1]s >/dev/null
+udevadm settle
+mkfs.vfat -n LABESP %[1]sp1 >/dev/null
+mkfs.ext4 -q -L labcboot %[1]sp2
+pvcreate -q %[1]sp3 && vgcreate -q labcvg %[1]sp3
+lvcreate -q -y -L 400M -n root labcvg
+printf '%%s' '%[2]s' | cryptsetup luksFormat -q --type luks2 --pbkdf pbkdf2 --pbkdf-force-iterations 1000 /dev/labcvg/root -
+printf '%%s' '%[2]s' | cryptsetup open --key-file - /dev/labcvg/root labcroot
+mkfs.ext4 -q -L labcroot /dev/mapper/labcroot
+mkdir -p %[3]s && mount /dev/mapper/labcroot %[3]s
+mkdir -p %[3]s/boot && mount %[1]sp2 %[3]s/boot
+mkdir -p %[3]s/boot/efi %[3]s/etc && mount %[1]sp1 %[3]s/boot/efi
+echo 'labcroot /dev/labcvg/root none luks' > %[3]s/etc/crypttab
+echo 'ID=debian' > %[3]s/etc/os-release`, a, labKey, m))
+	t.Cleanup(func() {
+		_ = exec.Command("umount", "--recursive", m).Run()
+		_ = exec.Command("cryptsetup", "close", "labcroot").Run()
+		_ = exec.Command("vgchange", "-q", "-an", "labcvg").Run()
+	})
+	fill(t, m, "root")
+	orig := t.TempDir()
+	sh(t, fmt.Sprintf("sync && cp -a %s/docs %s/etc %s/", m, m, orig))
+	luksUUID := blkid(t, "/dev/labcvg/root", "UUID")
+	fsUUID := blkid(t, "/dev/mapper/labcroot", "UUID")
+
+	src := labServer(t, m)
+	here := newRepo(t)
+	files := linuxdisk.FileRepo{
+		Location: here, Env: []string{"RESTIC_PASSWORD=" + labKey}, Host: "lab",
+		Tags: []string{diskimage.FilesTag("lab"), diskimage.RunTag("1")},
+	}
+	repo := rescue.Repo{Location: here, Mode: restic.Mode{Encrypted: true, Password: labKey}}
+	cat := rescue.ResticCatalog{Restic: restic.Restic{Bin: "restic", CacheDir: t.TempDir()}, Work: t.TempDir()}
+	if _, err := cat.Backup(ctx, repo, "lab", filesSource{src, files}, identities(t, src, a)); err != nil {
+		t.Fatal(err)
+	}
+	images, err := cat.Images(ctx, repo)
+	if err != nil || len(images) != 1 {
+		t.Fatalf("images %+v: %v", images, err)
+	}
+	records, err := cat.Records(ctx, images[0], 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sh(t, fmt.Sprintf(`umount --recursive %s
+cryptsetup close labcroot
+vgchange -q -an labcvg
+losetup -d %s`, m, a))
+
+	if err := src.CheckKeys(ctx, records, map[string][]byte{luksUUID: []byte("not it")}); !errors.As(err, new(linuxdisk.PassphraseError)) {
+		im, _, _ := linuxdisk.ReadImage(records)
+		secrets, serr := im.Secrets()
+		t.Fatalf("a wrong passphrase: %v, with records %v and secrets %+v (%v), crypts %+v", err, slices.Sorted(maps.Keys(records)), secrets, serr, im.Stack.Crypts)
+	}
+	keys := map[string][]byte{luksUUID: []byte(labKey)}
+	if err := src.CheckKeys(ctx, records, keys); err != nil {
+		t.Fatal(err)
+	}
+	c := loop(t, "c", "900M")
+	sh(t, "sgdisk -o "+c+" >/dev/null")
+	tg, err := src.OpenTarget(ctx, identities(t, src, c)[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = tg.Close() }()
+	plan, err := cat.Plan(ctx, images[0], 0, tg.Identity(), diskimage.GrowNone)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := cat.Restore(ctx, images[0], plan, tg, false, func(float64) {}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := tg.(*Target).RestoreFiles(ctx, records, keys, files, nil); err != nil {
+		t.Fatal(err)
+	}
+
+	sh(t, "udevadm settle && vgchange -q -ay labcvg")
+	if got := blkid(t, "/dev/labcvg/root", "UUID"); got != luksUUID {
+		t.Errorf("LUKS UUID %s, want %s", got, luksUUID)
+	}
+	r := t.TempDir()
+	sh(t, fmt.Sprintf("printf '%%s' '%s' | cryptsetup open --key-file - /dev/labcvg/root labcroot && mount -o ro /dev/mapper/labcroot %s", labKey, r))
+	t.Cleanup(func() { _ = exec.Command("umount", r).Run() })
+	if got := blkid(t, "/dev/mapper/labcroot", "UUID"); got != fsUUID {
+		t.Errorf("root UUID %s, want %s", got, fsUUID)
+	}
+	sameTree(t, orig+"/docs", r+"/docs")
+	sameTree(t, orig+"/etc", r+"/etc")
+}
+
+// TestLabGroupAndPoolInUseComeBackUnderNewNames images a disk with a
+// volume group and a pool and restores it through the helper while both are
+// still in use on the machine. They come back under new names, and the
+// restored system's fstab and boot settings follow them.
+func TestLabGroupAndPoolInUseComeBackUnderNewNames(t *testing.T) {
+	labOnly(t)
+	ctx := context.Background()
+	a := loop(t, "a", "900M")
+	m := filepath.Join(t.TempDir(), "sys")
+	sh(t, fmt.Sprintf(`sgdisk -n1:0:+400M -t1:8e00 -n2:0:0 -t2:bf01 %[1]s >/dev/null
+udevadm settle
+pvcreate -q %[1]sp1 && vgcreate -q labrvg %[1]sp1
+lvcreate -q -y -L 300M -n root labrvg
+mkfs.ext4 -q /dev/labrvg/root
+mkdir -p %[2]s && mount /dev/labrvg/root %[2]s
+zpool create -f -O mountpoint=%[2]s/data labrpool %[1]sp2
+zfs create labrpool/home
+mkdir -p %[2]s/etc/default %[2]s/dev %[2]s/proc %[2]s/sys %[2]s/run
+printf '/dev/mapper/labrvg-root / ext4 defaults 0 1\nlabrpool/home /home zfs defaults 0 0\n' > %[2]s/etc/fstab
+printf 'GRUB_CMDLINE_LINUX="rd.lvm.lv=labrvg/root root=ZFS=labrpool/home"\n' > %[2]s/etc/default/grub
+echo 'ID=debian' > %[2]s/etc/os-release`, a, m))
+	t.Cleanup(func() {
+		_ = exec.Command("zpool", "export", "-f", "labrpool").Run()
+		_ = exec.Command("umount", "--recursive", m).Run()
+		_ = exec.Command("vgchange", "-q", "-an", "labrvg").Run()
+	})
+	fill(t, m, "root")
+	fill(t, m+"/data/home", "home")
+	sh(t, "sync")
+
+	src := labServer(t, m)
+	here := newRepo(t)
+	files := linuxdisk.FileRepo{
+		Location: here, Env: []string{"RESTIC_PASSWORD=" + labKey}, Host: "lab",
+		Tags: []string{diskimage.FilesTag("lab"), diskimage.RunTag("1")},
+	}
+	repo := rescue.Repo{Location: here, Mode: restic.Mode{Encrypted: true, Password: labKey}}
+	cat := rescue.ResticCatalog{Restic: restic.Restic{Bin: "restic", CacheDir: t.TempDir()}, Work: t.TempDir()}
+	if _, err := cat.Backup(ctx, repo, "lab", filesSource{src, files}, identities(t, src, a)); err != nil {
+		t.Fatal(err)
+	}
+	images, err := cat.Images(ctx, repo)
+	if err != nil || len(images) != 1 {
+		t.Fatalf("images %+v: %v", images, err)
+	}
+	records, err := cat.Records(ctx, images[0], 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	b := loop(t, "b", "900M")
+	sh(t, "sgdisk -o "+b+" >/dev/null")
+	tg, err := src.OpenTarget(ctx, identities(t, src, b)[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = tg.Close() }()
+	plan, err := cat.Plan(ctx, images[0], 0, tg.Identity(), diskimage.GrowNone)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := cat.Restore(ctx, images[0], plan, tg, false, func(float64) {}); err != nil {
+		t.Fatal(err)
+	}
+	notes, err := tg.(*Target).RestoreFiles(ctx, records, nil, files, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, code := range []string{linuxdisk.NoteGroupRenamed, linuxdisk.NotePoolRenamed} {
+		if !slices.ContainsFunc(notes, func(n linuxdisk.Note) bool { return n.Code == code }) {
+			t.Errorf("no %s note among %+v", code, notes)
+		}
+	}
+
+	r, pool := t.TempDir(), t.TempDir()
+	sh(t, fmt.Sprintf(`udevadm settle && vgchange -q -ay labrvg_restored
+mount -o ro /dev/labrvg_restored/root %s
+zpool import -d /dev -R %s labrpool_restored`, r, pool))
+	t.Cleanup(func() {
+		_ = exec.Command("zpool", "export", "-f", "labrpool_restored").Run()
+		_ = exec.Command("umount", "--recursive", r).Run()
+		_ = exec.Command("vgchange", "-q", "-an", "labrvg_restored").Run()
+	})
+	sameTree(t, m+"/docs", r+"/docs")
+	sameTree(t, m+"/data/home/docs", pool+m+"/data/home/docs")
+	if got := sh(t, "cat "+r+"/etc/fstab"); got != "/dev/mapper/labrvg_restored-root / ext4 defaults 0 1\nlabrpool_restored/home /home zfs defaults 0 0" {
+		t.Errorf("fstab:\n%s", got)
+	}
+	if got := sh(t, "cat "+r+"/etc/default/grub"); got != `GRUB_CMDLINE_LINUX="rd.lvm.lv=labrvg_restored/root root=ZFS=labrpool_restored/home"` {
+		t.Errorf("grub defaults:\n%s", got)
+	}
+}
+
+// TestLabGroupOverTwoDisksComesBackOntoTwoTargets images a system whose root
+// lies on a volume group over a partition of each of two disks, in file mode
+// for its plain /boot, and restores it onto two other disks that one session
+// of the helper opened.
+func TestLabGroupOverTwoDisksComesBackOntoTwoTargets(t *testing.T) {
+	labOnly(t)
+	ctx := context.Background()
+	a, b := loop(t, "a", "500M"), loop(t, "b", "500M")
+	m := filepath.Join(t.TempDir(), "sys")
+	sh(t, fmt.Sprintf(`sgdisk -n1:0:+100M -t1:8300 -n2:0:0 -t2:8e00 %[1]s >/dev/null
+sgdisk -n1:0:0 -t1:8e00 %[2]s >/dev/null
+udevadm settle
+mkfs.ext4 -q -L labsboot %[1]sp1
+pvcreate -q %[1]sp2 %[2]sp1 && vgcreate -q labsvg %[1]sp2 %[2]sp1
+lvcreate -q -y -l 100%%FREE -n root labsvg
+mkfs.ext4 -q /dev/labsvg/root
+mkdir -p %[3]s && mount /dev/labsvg/root %[3]s
+mkdir -p %[3]s/boot %[3]s/etc && mount %[1]sp1 %[3]s/boot
+printf '/dev/mapper/labsvg-root / ext4 defaults 0 1\n' > %[3]s/etc/fstab
+echo 'ID=debian' > %[3]s/etc/os-release`, a, b, m))
+	t.Cleanup(func() {
+		_ = exec.Command("umount", "--recursive", m).Run()
+		_ = exec.Command("vgchange", "-q", "-an", "labsvg").Run()
+	})
+	fill(t, m, "root")
+	orig := t.TempDir()
+	sh(t, fmt.Sprintf("sync && cp -a %s/docs %s/", m, orig))
+
+	src := labServer(t, m)
+	here := newRepo(t)
+	files := linuxdisk.FileRepo{
+		Location: here, Env: []string{"RESTIC_PASSWORD=" + labKey}, Host: "lab",
+		Tags: []string{diskimage.FilesTag("lab"), diskimage.RunTag("1")},
+	}
+	repo := rescue.Repo{Location: here, Mode: restic.Mode{Encrypted: true, Password: labKey}}
+	cat := rescue.ResticCatalog{Restic: restic.Restic{Bin: "restic", CacheDir: t.TempDir()}, Work: t.TempDir()}
+	if _, err := cat.Backup(ctx, repo, "lab", filesSource{src, files}, identities(t, src, a, b)); err != nil {
+		t.Fatal(err)
+	}
+	images, err := cat.Images(ctx, repo)
+	if err != nil || len(images) != 1 || len(images[0].Disks) != 2 {
+		t.Fatalf("images %+v: %v", images, err)
+	}
+	records := map[string][]byte{}
+	for i := range images[0].Disks {
+		recs, err := cat.Records(ctx, images[0], i)
+		if err != nil {
+			t.Fatal(err)
+		}
+		maps.Copy(records, recs)
+	}
+	sh(t, fmt.Sprintf(`umount --recursive %s
+vgchange -q -an labsvg
+losetup -d %s %s`, m, a, b))
+
+	c, d := loop(t, "c", "500M"), loop(t, "d", "500M")
+	sh(t, "sgdisk -o "+c+" >/dev/null && sgdisk -o "+d+" >/dev/null")
+	ts, err := src.OpenTargets(ctx, identities(t, src, c, d))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() {
+		for _, tg := range ts {
+			_ = tg.Close()
+		}
+	}()
+	for i, tg := range ts {
+		plan, err := cat.Plan(ctx, images[0], i, tg.Identity(), diskimage.GrowNone)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := cat.Restore(ctx, images[0], plan, tg, false, func(float64) {}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	targets := map[string]*Target{filepath.Base(a): ts[0], filepath.Base(b): ts[1]}
+	if _, err := RestoreFiles(ctx, targets, records, nil, files, nil); err != nil {
+		t.Fatal(err)
+	}
+
+	r := t.TempDir()
+	sh(t, fmt.Sprintf("udevadm settle && vgchange -q -ay labsvg && mount -o ro /dev/labsvg/root %s", r))
+	t.Cleanup(func() {
+		_ = exec.Command("umount", r).Run()
+		_ = exec.Command("vgchange", "-q", "-an", "labsvg").Run()
+	})
+	if got := sh(t, "pvs --noheadings -o pv_name -S vg_name=labsvg | sort"); !strings.Contains(got, filepath.Base(c)) || !strings.Contains(got, filepath.Base(d)) {
+		t.Errorf("labsvg lies on %q, want %s and %s", got, c, d)
+	}
+	sameTree(t, orig+"/docs", r+"/docs")
+}
+
+// TestLabZFSImageForTheStick images a disk whose system lives on a ZFS pool
+// in file mode into BV_STICK_REPO, for the rescue stick's end-to-end run to
+// restore, and writes the checksums of its files to BV_STICK_SUMS. The pool
+// keeps to the features of OpenZFS 2.1, so the runner can import the pool
+// the stick makes and compare them.
+func TestLabZFSImageForTheStick(t *testing.T) {
+	labOnly(t)
+	repo, sums := os.Getenv("BV_STICK_REPO"), os.Getenv("BV_STICK_SUMS")
+	if repo == "" || sums == "" {
+		t.Skip("BV_STICK_REPO and BV_STICK_SUMS name the repository and the checksum file")
+	}
+	password := os.Getenv("BV_STICK_PASSWORD")
+	ctx := context.Background()
+	a := loop(t, "zstick", "600M")
+	m := filepath.Join(t.TempDir(), "sys")
+	sh(t, fmt.Sprintf(`sgdisk -n1:0:0 -t1:bf01 %[1]s >/dev/null
+udevadm settle
+zpool create -f -o compatibility=openzfs-2.1-linux -O mountpoint=%[2]s labstick %[1]sp1
+zfs create labstick/home
+mkdir -p %[2]s/etc %[2]s/dev %[2]s/proc %[2]s/sys %[2]s/run
+echo 'ID=debian' > %[2]s/etc/os-release`, a, m))
+	t.Cleanup(func() { _ = exec.Command("zpool", "export", "-f", "labstick").Run() })
+	fill(t, m, "root")
+	fill(t, m+"/home", "home")
+	sh(t, fmt.Sprintf("sync && cd %s && sha256sum docs/hello.txt docs/deep/blob.bin home/docs/hello.txt home/docs/deep/blob.bin > %s", m, sums))
+
+	src := labServer(t, m)
+	files := linuxdisk.FileRepo{
+		Location: repo, Env: []string{"RESTIC_PASSWORD=" + password, "RESTIC_CACHE_DIR=" + t.TempDir()}, Host: "zfs",
+		Tags: []string{diskimage.FilesTag("zfs"), diskimage.RunTag("1")},
+	}
+	r := rescue.Repo{Location: repo, Mode: restic.Mode{Encrypted: true, Password: password}}
+	cat := rescue.ResticCatalog{Restic: restic.Restic{Bin: "restic", CacheDir: t.TempDir()}, Work: t.TempDir()}
+	if _, err := cat.Backup(ctx, r, "zfs", filesSource{src, files}, identities(t, src, a)); err != nil {
+		t.Fatal(err)
+	}
 }
 
 // TestLabZFSPoolComesBackInFileMode backs up a mirrored pool with a log

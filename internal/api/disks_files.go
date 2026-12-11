@@ -9,6 +9,7 @@ import (
 	"log"
 	"os"
 	"path"
+	"path/filepath"
 	"slices"
 	"strings"
 	"sync"
@@ -31,6 +32,15 @@ type imageFileView struct {
 type imageVolume struct {
 	name string
 	vol  diskimage.FileSystem
+	// files and repo are set for a file system the image keeps as files.
+	files *diskimage.SnapshotFiles
+	repo  diskimage.Repo
+}
+
+// folderRestorer is a repository that writes a folder of a snapshot out in
+// one go rather than file by file.
+type folderRestorer interface {
+	RestoreFolder(ctx context.Context, snapshotID, root, rel, target string) error
 }
 
 // imageCacheBytes bounds the segments one open image keeps in memory.
@@ -100,8 +110,9 @@ func (s *Service) browseImage(ctx context.Context, snapID string) (*openImage, e
 	return img, nil
 }
 
-// imageVolumes opens every NTFS volume of an image. A volume is named after
-// its label, with the disk's model in front when the image holds several.
+// imageVolumes opens every file system of an image it can read. A volume
+// is named after its label, with the disk's model in front when the image
+// holds several. One kept as files is named after where it was mounted.
 func (s *Service) imageVolumes(ctx context.Context, snapID string) ([]imageVolume, error) {
 	ref, err := s.findDiskImage(ctx, snapID)
 	if err != nil {
@@ -114,6 +125,18 @@ func (s *Service) imageVolumes(ctx context.Context, snapID string) ([]imageVolum
 	repo := s.diskRepo(eng, repoPath, mode)
 	var out []imageVolume
 	taken := map[string]bool{}
+	add := func(d diskimage.SnapshotDisk, name string, v imageVolume) {
+		if len(ref.disks) > 1 {
+			name = cmp.Or(d.Manifest.Identity.Model, d.Manifest.Key) + " " + name
+		}
+		name = strings.NewReplacer("/", "-", "\\", "-").Replace(name)
+		for base, i := name, 2; taken[name]; i++ {
+			name = fmt.Sprintf("%s (%d)", base, i)
+		}
+		taken[name] = true
+		v.name = name
+		out = append(out, v)
+	}
 	for _, d := range ref.disks {
 		// The reader outlives this request, so it fetches under the service's
 		// own context rather than the request's.
@@ -122,6 +145,9 @@ func (s *Service) imageVolumes(ctx context.Context, snapID string) ([]imageVolum
 			return nil, err
 		}
 		for _, p := range d.Layout.Partitions {
+			if keptAsFiles(d.Layout, p) {
+				continue
+			}
 			vol, err := diskimage.OpenFileSystem(rd, p.Start, p.Size)
 			if err != nil {
 				if !errors.Is(err, diskimage.ErrNoFileSystem) {
@@ -129,16 +155,14 @@ func (s *Service) imageVolumes(ctx context.Context, snapID string) ([]imageVolum
 				}
 				continue
 			}
-			name := cmp.Or(p.Label, p.Name, fmt.Sprintf("Partition %d", p.Index))
-			if len(ref.disks) > 1 {
-				name = cmp.Or(d.Manifest.Identity.Model, d.Manifest.Key) + " " + name
-			}
-			name = strings.NewReplacer("/", "-", "\\", "-").Replace(name)
-			for base, i := name, 2; taken[name]; i++ {
-				name = fmt.Sprintf("%s (%d)", base, i)
-			}
-			taken[name] = true
-			out = append(out, imageVolume{name: name, vol: vol})
+			add(d, cmp.Or(p.Label, p.Name, fmt.Sprintf("Partition %d", p.Index)), imageVolume{vol: vol})
+		}
+		roots, err := imageFileRoots(s.StopContext(), repo, snapID, d)
+		if err != nil {
+			return nil, err
+		}
+		for _, r := range roots {
+			add(d, mountName(r.Mount), imageVolume{vol: r.Files, files: r.Files, repo: repo})
 		}
 	}
 	if len(out) == 0 {
@@ -247,6 +271,14 @@ func (s *Service) ExtractDiskImageFiles(ctx context.Context, snapID string, pick
 		if len(folders) == 0 {
 			continue
 		}
+		if fr, ok := v.repo.(folderRestorer); ok && v.files != nil {
+			n, err := copyFolders(ctx, fr, v.files, folders, filepath.Join(hostfs.Native(dir), v.name))
+			count += n
+			if err != nil {
+				return count, err
+			}
+			continue
+		}
 		err := v.vol.Walk(func(e diskimage.Entry) error {
 			if err := ctx.Err(); err != nil {
 				return err
@@ -293,6 +325,9 @@ func copyImageFile(root *os.Root, vol diskimage.FileSystem, src, dst string) err
 	if err != nil {
 		return err
 	}
+	if c, ok := r.(io.Closer); ok {
+		defer c.Close() //nolint:errcheck // closing stops a fetch the copy no longer needs
+	}
 	f, err := root.OpenFile(dst, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0o644)
 	if err != nil {
 		return err
@@ -302,4 +337,39 @@ func copyImageFile(root *os.Root, vol diskimage.FileSystem, src, dst string) err
 		return fmt.Errorf("copy %s: %w", src, err)
 	}
 	return f.Close()
+}
+
+// copyFolders writes the picked folders of a file system kept as files
+// into target through the repository, and returns how many files they hold.
+func copyFolders(ctx context.Context, fr folderRestorer, files *diskimage.SnapshotFiles, folders []string, target string) (int, error) {
+	all, err := files.Files()
+	if err != nil {
+		return 0, err
+	}
+	count := 0
+	for _, p := range folders {
+		n := 0
+		for _, e := range all {
+			if under(e.Path, []string{p}) {
+				n++
+			}
+		}
+		if n == 0 {
+			continue
+		}
+		if err := fr.RestoreFolder(ctx, files.ID, files.Root, p, target); err != nil {
+			return count, fmt.Errorf("copy %s: %w", p, err)
+		}
+		count += n
+	}
+	return count, nil
+}
+
+// mountName names a file system after where it was mounted: root for /,
+// and the path with dashes for the rest.
+func mountName(mount string) string {
+	if m := strings.Trim(mount, "/"); m != "" {
+		return strings.ReplaceAll(m, "/", "-")
+	}
+	return "root"
 }

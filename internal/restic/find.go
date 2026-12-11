@@ -85,7 +85,7 @@ func (r Restic) Find(ctx context.Context, repo string, snapshotIDs []string, pat
 	}
 	ctx, cmd, done := r.command(ctx, m, args...)
 	defer done()
-	cmd.Env = r.authEnv(m)
+	cmd.Env = r.Env(m)
 	var stderr bytes.Buffer
 	cmd.Stderr = &stderr
 	stdout, err := cmd.StdoutPipe()

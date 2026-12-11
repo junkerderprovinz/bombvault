@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/junkerderprovinz/bombvault/internal/diskimage"
+	"github.com/junkerderprovinz/bombvault/internal/diskimage/linuxdisk"
 	"github.com/junkerderprovinz/bombvault/internal/rescuemedia"
 )
 
@@ -219,11 +220,14 @@ func planReason(err error) string {
 	}{
 		{ErrNoImage, "image"}, {ErrNoDisk, "disk"}, {ErrOnStick, "stick"}, {ErrTooSmall, "small"}, {ErrBusy, "busy"}, {ErrBackupBusy, "in-use"},
 		{diskimage.ErrTargetChanged, "changed"}, {diskimage.ErrTargetName, "name"}, {diskimage.ErrTargetBoot, "stick"},
-		{diskimage.ErrTargetBusy, "in-use"}, {diskimage.ErrTargetSmall, "small"},
+		{diskimage.ErrTargetBusy, "in-use"}, {diskimage.ErrTargetSmall, "small"}, {linuxdisk.ErrNoZFS, "zfs"},
 	} {
 		if errors.Is(err, c.err) {
 			return c.code
 		}
+	}
+	if errors.As(err, new(linuxdisk.PassphraseError)) {
+		return "passphrase"
 	}
 	return "other"
 }

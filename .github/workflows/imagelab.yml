@@ -4,7 +4,8 @@ name: Image lab
 # VM of scripts/imagelab: real disk stacks on loop devices, backed up and
 # restored onto empty disks, then the restored systems booted with BIOS and
 # UEFI: a Debian disk with its UUIDs kept, one with a new root UUID, also
-# through the firmware entry the restore wrote, a Debian system on ZFS
+# through the firmware entry the restore wrote, one imaged and restored
+# through the helper the way the app does, a Debian system on ZFS
 # whose pool came back with a new GUID, and the Fedora and Arch cloud
 # systems restored for other hardware.
 on:
@@ -80,11 +81,11 @@ jobs:
           mkdir -p "$LAB/payload"
           CGO_ENABLED=0 go test -c -tags imagelab -o "$LAB/payload/imager.test" ./internal/imager
           cp scripts/imagelab/payload.sh "$LAB/payload/run.sh"
-          sh scripts/imagelab/vm.sh run payload subject.raw target.raw target2.raw ztarget.raw fedora.raw fedora-target.raw arch.raw arch-target.raw
+          sh scripts/imagelab/vm.sh run payload subject.raw target.raw target2.raw ztarget.raw fedora.raw fedora-target.raw arch.raw arch-target.raw target3.raw
 
       - name: Boot the restored system disks
         run: |
-          for disk in target.raw target2.raw ztarget.raw fedora-target.raw arch-target.raw; do
+          for disk in target.raw target2.raw target3.raw ztarget.raw fedora-target.raw arch-target.raw; do
             sh scripts/imagelab/vm.sh boot "$disk"
             sh scripts/imagelab/vm.sh boot --uefi "$disk"
           done

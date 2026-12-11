@@ -906,7 +906,7 @@ func TestCopyArgsLimits(t *testing.T) {
 // TestCacheCleanupArgs pins the persistent-cache janitor argv: `restic cache
 // --cleanup` takes NO repo flag and no mode flags — the cache command never
 // opens a repository, it operates on the cache base dir restic resolves from
-// RESTIC_CACHE_DIR (exported by authEnv) or its platform default.
+// RESTIC_CACHE_DIR (exported by Env) or its platform default.
 func TestCacheCleanupArgs(t *testing.T) {
 	got := CacheCleanupArgs()
 	want := []string{"cache", "--cleanup"}

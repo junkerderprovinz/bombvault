@@ -3,8 +3,8 @@
 # rescue ISO in QEMU with an empty disk and a USB stick, restores the image
 # onto the disk through the stick's screens on the network, copies a file of
 # the image's ext4 root onto the USB stick, backs up an unmounted ext4 disk
-# from the stick and restores it onto a third disk, and boots the restored
-# disk.
+# from the stick and restores it onto a third disk, restores a disk whose
+# system lives on a ZFS pool onto a fourth, and boots the restored disk.
 #
 #   e2e.sh <iso> <work folder>
 set -euo pipefail
@@ -22,6 +22,14 @@ size=$(stat -c %s source.raw)
 
 (cd "$repo" && BV_E2E_IMAGE="$work/source.raw" BV_E2E_REPO="$work/repos/e2e" BV_E2E_PASSWORD=$password \
   go test -tags rescuee2e -run TestBackUpTheImageTheStickRestores -count=1 -v ./internal/rescue/)
+
+# A disk whose system lives on a ZFS pool, imaged in file mode the way the
+# app images a running system. The stick makes the pool again with the
+# module it built for its kernel.
+(cd "$repo" && CGO_ENABLED=0 go test -c -tags imagelab -o "$work/imager.test" ./internal/imager)
+sudo env "PATH=$PATH" BV_IMAGELAB=1 BV_STICK_REPO="$work/repos/e2e" BV_STICK_PASSWORD=$password BV_STICK_SUMS="$work/zfs.sums" \
+  "$work/imager.test" -test.run TestLabZFSImageForTheStick -test.count=1 -test.v
+truncate -s 600M zfs-target.raw
 
 docker run -d --name bv-e2e-rest -p 127.0.0.1:8000:8000 -v "$work/repos:/data" -e DISABLE_AUTHENTICATION=1 restic/rest-server
 truncate -s $((size + 1024 * 1024 * 1024)) target.raw
@@ -50,6 +58,7 @@ qemu-system-x86_64 -machine q35 -enable-kvm -cpu host -smp 2 -m 4096 \
   -device qemu-xhci -drive file=stick.raw,if=none,format=raw,id=stick -device usb-storage,drive=stick,serial=E2ESTICK \
   -drive file=old.raw,if=none,format=raw,id=old -device virtio-blk-pci,drive=old,serial=E2EOLD \
   -drive file=copy.raw,if=none,format=raw,id=copy -device virtio-blk-pci,drive=copy,serial=E2ECOPY \
+  -drive file=zfs-target.raw,if=none,format=raw,id=zfs -device virtio-blk-pci,drive=zfs,serial=E2EZFS \
   -netdev user,id=net0,hostfwd=tcp:127.0.0.1:8443-:443 -device virtio-net-pci,netdev=net0 \
   -vga none -display none -serial file:rescue.log &
 echo $! > rescue.pid
@@ -62,6 +71,8 @@ cleanup() {
   fi
   [ -f rescue.pid ] && kill "$(cat rescue.pid)" 2> /dev/null || true
   [ -f restored.pid ] && kill "$(cat restored.pid)" 2> /dev/null || true
+  sudo zpool export -f labstick > /dev/null 2>&1 || true
+  [ -f zfs.loop ] && sudo losetup -d "$(cat zfs.loop)" || true
   docker rm -f bv-e2e-rest > /dev/null 2>&1 || true
 }
 trap cleanup EXIT
@@ -85,8 +96,10 @@ api /api/rescue/pin -d "{\"pin\":\"$pin\"}" | grep -q '"ok":true'
 
 found=$(api /api/rescue/find -d "{\"way\":\"rest\",\"url\":\"rest:http://10.0.2.2:8000/e2e/\",\"password\":\"$password\"}")
 echo "$found" | jq -e '.ok' > /dev/null
-image=$(echo "$found" | jq -r '.computers[0].images[0].id')
-source=$(echo "$found" | jq -r '.computers[0].images[0].disks[0].id')
+# The repository holds the ZFS image too, so the ext4 image is picked by its set.
+ext4='[.computers[].images[] | select(.setId != "zfs")][0]'
+image=$(echo "$found" | jq -r "$ext4.id")
+source=$(echo "$found" | jq -r "$ext4.disks[0].id")
 disks=$(api /api/rescue/disks)
 target=$(echo "$disks" | jq -r '.disks[] | select(.serial == "E2ETARGET") | .id')
 typed=$(echo "$disks" | jq -r '.disks[] | select(.serial == "E2ETARGET") | if .model == "" then "vda" else .model end')
@@ -159,6 +172,17 @@ job=$(api /api/disks/restore -d "{\"image\":\"$copied_image\",\"source\":\"$sour
 echo "$job" | jq -e '.ok' > /dev/null || { echo "::error::the restore of the stick's backup did not start: $job"; exit 1; }
 waitjob "$(echo "$job" | jq -r '.job.id')" "the restore of the stick's backup"
 
+zimage=$(echo "$found" | jq -r '[.computers[].images[] | select(.setId == "zfs")][0].id')
+[ "$zimage" != null ] || { echo "::error::the stick does not find the ZFS image: $found"; exit 1; }
+zsource=$(echo "$found" | jq -r --arg i "$zimage" '[.computers[].images[] | select(.id == $i)][0].disks[0].id')
+ztarget=$(echo "$disks" | jq -r '.disks[] | select(.serial == "E2EZFS") | .id')
+zname=$(echo "$disks" | jq -r '.disks[] | select(.serial == "E2EZFS") | .model')
+zask="{\"image\":\"$zimage\",\"source\":\"$zsource\",\"target\":\"$ztarget\"}"
+api /api/disks/restore/plan -d "$zask" | jq .
+job=$(api /api/disks/restore -d "${zask%\}},\"typed\":\"$zname\"}")
+echo "$job" | jq -e '.ok' > /dev/null || { echo "::error::the restore of the ZFS image did not start: $job"; exit 1; }
+waitjob "$(echo "$job" | jq -r '.job.id')" "the restore of the ZFS image"
+
 grep -a "rescue:" rescue.log | tail -20
 # Switching off unmounts the USB stick, so the copy is on it.
 api /api/rescue/power -d '{"reboot":false}' > /dev/null
@@ -182,6 +206,16 @@ for f in big.bin note.txt; do
   debugfs -R "cat /$f" copy-part.img 2> /dev/null | cmp - "old/$f" || { echo "::error::$f differs after the backup from the stick"; exit 1; }
 done
 echo "the old disk came back from the stick's backup"
+
+# The pool the stick made holds the files of the ZFS image.
+sudo losetup -fP --show zfs-target.raw > zfs.loop
+sudo zpool import -f -d "$(cat zfs.loop)p1" -R "$work/zr" labstick
+zroot=$(sudo zfs get -H -o value mountpoint labstick)
+sudo sh -c "cd '$zroot' && sha256sum -c '$work/zfs.sums'"
+sudo zpool export labstick
+sudo losetup -d "$(cat zfs.loop)"
+rm zfs.loop
+echo "the ZFS pool came back from the stick"
 
 # The restored disk starts on a computer of its own, without the stick.
 cp /usr/share/OVMF/OVMF_VARS_4M.fd restored-vars.fd

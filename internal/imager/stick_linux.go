@@ -24,35 +24,19 @@ const stickBlock = 4 << 20
 func stickTarget(st linuxdisk.Stack, name string, size int64, loops bool) (string, error) {
 	d, ok := st.Device(name)
 	if !ok || d.Kind != linuxdisk.KindDisk || d.Path == "" {
-		return "", &Error{Code: CodeInvalid, Msg: fmt.Sprintf("%s is no disk of this computer", name)}
+		return "", &Error{Code: CodeInvalid, Msg: fmt.Sprintf("%s isn't a disk of this computer", name)}
 	}
 	loop := strings.HasPrefix(name, "loop")
 	if loop && !loops || !loop && !d.Removable && d.Tran != "usb" {
 		return "", &Error{Code: CodeDenied, Msg: fmt.Sprintf("%s isn't a removable disk, so BombVault won't write the rescue stick onto it", name)}
 	}
-	var used error
-	var walk func(name string)
-	walk = func(name string) {
-		dev, _ := st.Device(name)
-		for _, m := range dev.Mounts {
-			if m.Target == "/" {
-				used = &Error{Code: CodeDenied, Msg: fmt.Sprintf("%s is the disk this computer runs from, so BombVault won't write the rescue stick onto it", d.Name)}
-				return
-			}
-			if used == nil {
-				used = &Error{Code: CodeBusy, Msg: fmt.Sprintf("%s is mounted at %s. Unmount it, then try again", d.Name, m.Target)}
-			}
-		}
-		if dev.Swap && used == nil {
-			used = &Error{Code: CodeBusy, Msg: fmt.Sprintf("%s is in use as swap. Switch that off, then try again", d.Name)}
-		}
-		for _, c := range st.Children(name) {
-			walk(c.Name)
-		}
-	}
-	walk(name)
-	if used != nil {
-		return "", used
+	switch system, mounted, swap := diskInUse(st, name); {
+	case system:
+		return "", &Error{Code: CodeDenied, Msg: fmt.Sprintf("%s is the disk this computer runs from, so BombVault won't write the rescue stick onto it", d.Name)}
+	case mounted != "":
+		return "", &Error{Code: CodeBusy, Msg: fmt.Sprintf("%s is mounted at %s. Unmount it, then try again", d.Name, mounted)}
+	case swap:
+		return "", &Error{Code: CodeBusy, Msg: fmt.Sprintf("%s is in use as swap. Switch that off, then try again", d.Name)}
 	}
 	if size > d.Size {
 		return "", &Error{Code: CodeInvalid, Msg: fmt.Sprintf("%s is too small: the rescue stick needs %d MB, and it holds %d MB", d.Name, size>>20, d.Size>>20)}

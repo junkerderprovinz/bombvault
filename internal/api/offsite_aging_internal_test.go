@@ -5,8 +5,10 @@ import (
 	"fmt"
 	"os"
 	"slices"
+	"strings"
 	"testing"
 
+	"github.com/junkerderprovinz/bombvault/internal/backup"
 	"github.com/junkerderprovinz/bombvault/internal/diskimage"
 	"github.com/junkerderprovinz/bombvault/internal/restic"
 	"github.com/junkerderprovinz/bombvault/internal/store"
@@ -372,5 +374,73 @@ func TestAnotherSectionsTargetLeavesTheImagesToTheSetsRule(t *testing.T) {
 	}
 	if images != 3 || nginx != 1 {
 		t.Fatalf("B2 holds %d images and %d nginx copies, want the 3 the set keeps and the 1 B2 keeps", images, nginx)
+	}
+}
+
+// fileModeRuns holds two runs of a file mode image of set at loc: the image
+// and the file set each run backed up beside it.
+func fileModeRuns(f *placementFixture, setID, loc string) {
+	img, files := diskimage.SetTag(setID), diskimage.FilesTag(setID)
+	f.hold(loc,
+		snap("f0", 990, files, diskimage.RunTag("r0")), snap("i0", 1000, img, backup.BlocksTag, diskimage.RunTag("r0")),
+		snap("f1", 1990, files, diskimage.RunTag("r1")), snap("i1", 2000, img, backup.BlocksTag, diskimage.RunTag("r1")),
+	)
+}
+
+// offsiteRunsAt names the runs the disk snapshots held at loc belong to.
+func offsiteRunsAt(t *testing.T, f *placementFixture, loc, tag string) []string {
+	t.Helper()
+	var runs []string
+	for _, sn := range heldAt(t, f, loc) {
+		if !slices.Contains(sn.Tags, tag) {
+			continue
+		}
+		for _, tg := range sn.Tags {
+			if run, ok := strings.CutPrefix(tg, diskimage.RunTag("")); ok {
+				runs = append(runs, run)
+			}
+		}
+	}
+	slices.Sort(runs)
+	return runs
+}
+
+func TestAnOffsiteCopyOfAFileModeImageCarriesItsFileSetsAndAgesThemWithIt(t *testing.T) {
+	f := newPlacementFixture(t)
+	keepLast(t, f, f.target("files", "B2", "b2:bucket:files"), 7)
+	set, err := f.st.CreateDiskSet(store.DiskSet{Name: "Laptop", Keep: [5]int{1, 0, 0, 0, 0}, Schedule: "off", Enabled: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	fileModeRuns(f, set.ID, f.domainPath("files"))
+
+	if err := f.svc.ReplicateOffsite(context.Background(), "files"); err != nil {
+		t.Fatal(err)
+	}
+	if got := offsiteRunsAt(t, f, "b2:bucket:files", diskimage.SetTag(set.ID)); !slices.Equal(got, []string{"r1"}) {
+		t.Errorf("B2 holds the images of runs %v, want r1 alone by the set's keep rule", got)
+	}
+	if got := offsiteRunsAt(t, f, "b2:bucket:files", diskimage.FilesTag(set.ID)); !slices.Equal(got, []string{"r1"}) {
+		t.Errorf("B2 holds the file sets of runs %v, want those of the image it kept", got)
+	}
+}
+
+func TestTheImagesOfASetOnANamedRepositoryGoOffsiteWithTheirFileSets(t *testing.T) {
+	f := newPlacementFixture(t)
+	f.target("files", "B2", "b2:bucket:files")
+	nas := f.namedRepo("NAS", "nas")
+	set, err := f.st.CreateDiskSet(store.DiskSet{Name: "Laptop", Keep: [5]int{5, 0, 0, 0, 0}, Schedule: "off", Enabled: true, Target: locationRepo + ":" + nas.ID})
+	if err != nil {
+		t.Fatal(err)
+	}
+	fileModeRuns(f, set.ID, f.root+"/nas")
+
+	if err := f.svc.ReplicateOffsite(context.Background(), "files"); err != nil {
+		t.Fatal(err)
+	}
+	for _, tag := range []string{diskimage.SetTag(set.ID), diskimage.FilesTag(set.ID)} {
+		if got := offsiteRunsAt(t, f, "b2:bucket:files", tag); !slices.Equal(got, []string{"r0", "r1"}) {
+			t.Errorf("B2 holds %s of runs %v, want both runs", tag, got)
+		}
 	}
 }

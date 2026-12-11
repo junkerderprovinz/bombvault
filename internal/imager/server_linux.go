@@ -51,6 +51,8 @@ type Server struct {
 	Root   fs.FS
 	// Restic and Rclone are the root-owned programs a backup runs.
 	Restic, Rclone string
+	// RunStep runs a step of a restore, or the program itself when nil.
+	RunStep func(ctx context.Context, stdin []byte, name string, args ...string) error
 	// PartcloneDir holds partclone.<fs>; empty looks on PATH.
 	PartcloneDir string
 	// WorkDir holds the copies of boot partitions, StateDir the records
@@ -220,6 +222,10 @@ type session struct {
 	pools   map[string]bool
 	undo    []func(context.Context) error
 	sources map[string]bool
+	// targets are the disks open for a restore, by their names, and
+	// written those this session opened for one.
+	targets map[string]*os.File
+	written map[string]bool
 }
 
 // do answers req. Of the descriptors fds that came with it, a write takes
@@ -242,7 +248,7 @@ func (x *session) do(ctx context.Context, cn conn, req Request, fds []int) error
 		}
 		return cn.send(Response{Stack: &st}, nil)
 	case VerbOpen:
-		return x.open(ctx, cn, req.Disks)
+		return x.open(ctx, cn, req.Disks, req.Mode)
 	case VerbMap:
 		return x.mapUsed(ctx, cn, req.Device, req.FSType)
 	case VerbBackup:
@@ -255,6 +261,20 @@ func (x *session) do(ctx context.Context, cn conn, req Request, fds []int) error
 		return cn.send(Response{}, nil)
 	case VerbWrite:
 		return x.writeStick(ctx, cn, req.Device, img)
+	case VerbTarget:
+		return x.openTarget(ctx, cn, req.Device)
+	case VerbSync:
+		return x.syncTarget(cn, req.Device)
+	case VerbRestore:
+		if req.Restore == nil {
+			return &Error{Code: CodeInvalid, Msg: "restore without details"}
+		}
+		return x.restore(ctx, cn, *req.Restore)
+	case VerbKeys:
+		if req.Restore == nil {
+			return &Error{Code: CodeInvalid, Msg: "passphrases without an image"}
+		}
+		return x.checkKeys(ctx, cn, *req.Restore)
 	}
 	return &Error{Code: CodeInvalid, Msg: fmt.Sprintf("unknown request %q", req.Verb)}
 }
@@ -265,8 +285,9 @@ func (s *Server) probe(ctx context.Context) (linuxdisk.Stack, error) {
 
 // open freezes the disk set: records first, while the volume groups hold
 // no snapshot of ours, then the snapshots, the mounts of file sets and the
-// boot partition copies, and hands over a descriptor for each.
-func (x *session) open(ctx context.Context, cn conn, disks []string) error {
+// boot partition copies, and hands over a descriptor for each. A set that
+// asks for block mode and can't have it is refused.
+func (x *session) open(ctx context.Context, cn conn, disks []string, mode string) error {
 	if x.opened != nil {
 		return &Error{Code: CodeInvalid, Msg: "a disk set is open already"}
 	}
@@ -279,6 +300,9 @@ func (x *session) open(ctx context.Context, cn conn, disks []string) error {
 		return &Error{Code: CodeInvalid, Msg: err.Error()}
 	}
 	plan := linuxdisk.PlanSet(st)
+	if err := blockRefusal(plan, mode); err != nil {
+		return err
+	}
 	if plan.Mode == linuxdisk.ModeFiles {
 		for _, f := range plan.Files {
 			if f.Via == linuxdisk.ViaLive {
@@ -366,6 +390,22 @@ func (x *session) open(ctx context.Context, cn conn, disks []string) error {
 	x.opened = opened
 	done = true
 	return cn.send(Response{Open: opened, FDs: names}, fds)
+}
+
+// blockRefusal says why a disk set that asks for block images can't have
+// one while the system runs.
+func blockRefusal(p linuxdisk.Plan, mode string) error {
+	if mode != linuxdisk.ModeBlock || p.Mode == linuxdisk.ModeBlock {
+		return nil
+	}
+	why := "A file system of this disk set is mounted and isn't on LVM"
+	switch p.Reason {
+	case linuxdisk.ReasonNoFreeExtents:
+		why = "The volume group of this disk set has no free room for a snapshot"
+	case linuxdisk.ReasonZFS:
+		why = "This disk set holds a ZFS pool"
+	}
+	return &Error{Code: CodeInvalid, Msg: why + ", so BombVault can't take a block image while the system runs. Switch the set to layout and files, or take the image from the rescue stick"}
 }
 
 type record struct {
@@ -766,6 +806,8 @@ func (x *session) release(ctx context.Context) {
 			log.Printf("imager: cleanup: %v", err)
 		}
 	}
+	x.closeTargets()
+	x.written = nil
 	x.undo = nil
 	x.opened = nil
 	x.snaps = nil

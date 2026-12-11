@@ -492,17 +492,30 @@ func (s *Service) takeImages(ctx context.Context, set store.DiskSet, key string)
 	for i, d := range set.Disks {
 		ids[i] = diskimage.Identity{Serial: d.Serial, GUID: d.GUID, Model: d.Model, Size: d.Size}
 	}
+	run := newRunID()
+	if fs, ok := src.(fileModeSource); ok {
+		files, err := fileRepo(eng, repo, mode, diskimage.FilesTag(set.ID), diskimage.RunTag(run))
+		if err != nil {
+			return diskimage.BackupResult{}, "", restic.Mode{}, err
+		}
+		src = filesFirst{Source: src, open: func(ctx context.Context, ids []diskimage.Identity) ([]diskimage.Disk, error) {
+			return fs.OpenFiles(ctx, ids, set.Mode, files)
+		}}
+	}
+	r := s.diskRepo(eng, repo, mode)
 	pctx, startedAt := s.progBegin(ctx, key, "backup")
 	res, err := diskimage.Backup(pctx, diskimage.BackupOptions{
 		SetID:    set.ID,
 		Source:   src,
 		Disks:    ids,
-		Repo:     s.diskRepo(eng, repo, mode),
+		Repo:     r,
 		StageDir: filepath.Join(s.cfg.DataDir, "disk-stage", set.ID),
 		CacheDir: filepath.Join(s.cfg.DataDir, "disk-hashes", set.ID),
+		Tags:     []string{diskimage.RunTag(run)},
 	})
 	s.progEnd(key, "backup", err == nil, startedAt)
 	if err != nil {
+		s.forgetRun(context.WithoutCancel(ctx), r, run)
 		return diskimage.BackupResult{}, "", restic.Mode{}, err
 	}
 	return res, repo, mode, nil
@@ -528,6 +541,7 @@ func (s *Service) keepDiskImages(ctx context.Context, set store.DiskSet, repo st
 			log.Printf("api: disks: keep rule of %q: %v", set.Name, scrubError(err)) //nolint:gosec // G706: the set's name is %q-quoted
 		}
 	}
+	s.forgetLooseFiles(ctx, set.ID, s.diskRepo(s.engine, repo, mode))
 	s.refreshDiskStats(ctx, set.ID, repo, mode)
 }
 
@@ -695,6 +709,21 @@ func (r *resticDiskRepo) Files(ctx context.Context, snapshotID, dir string) ([]b
 
 func (r *resticDiskRepo) Dump(ctx context.Context, snapshotID, p string, w io.Writer) error {
 	return r.engine.DumpRaw(ctx, r.repo, snapshotID, p, w, r.mode)
+}
+
+// RestoreFolder writes the folder rel below root of a snapshot into target,
+// keeping its path below root. An empty rel is all of root.
+func (r *resticDiskRepo) RestoreFolder(ctx context.Context, snapshotID, root, rel, target string) error {
+	top := strings.Trim(root, "/") == ""
+	switch {
+	case rel == "" && top:
+		return r.engine.RestoreAll(ctx, r.repo, snapshotID, target, r.mode)
+	case rel == "":
+		return r.engine.RestoreSubtreeTo(ctx, r.repo, snapshotID, root, target, r.mode)
+	case top:
+		return r.engine.RestoreInclude(ctx, r.repo, snapshotID, "/"+restic.EscapeGlob(rel), target, r.mode)
+	}
+	return r.engine.RestoreSubtreeInclude(ctx, r.repo, snapshotID, root, "/"+restic.EscapeGlob(rel), target, r.mode)
 }
 
 func (r *resticDiskRepo) Backup(ctx context.Context, dir, parent string, tags []string) (backup.BlockBackup, error) {

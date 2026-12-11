@@ -2,7 +2,7 @@
 
 The desktop app backs up folders on a Windows or Linux computer. BombVault runs inside the app with its own schedule and its own storage locations, and its interface opens in the app's window. Nobody else on the network can reach it. The computer can also join your BombVault server with the server's twelve-word phrase and show up there next to your other instances.
 
-The whole disk and the system are not backed up, only the folders you pick.
+It backs up the folders you pick and, if you like, images of whole disks, see [Whole-disk images](#images).
 
 ## Installing {#install}
 
@@ -68,6 +68,35 @@ Open **Restore**. **Your backups** lists every folder with its newest backup. Op
 
 If the computer was lost or set up again, install BombVault, open **Restore** and follow **Computer lost or set up again? Bring it back with your recovery kit**. The recovery kit opens the backups in your storage locations without the old computer.
 
+## Whole-disk images {#images}
+
+Besides folders, the desktop app takes images of whole disks under **Backup, Images**: every partition of the disks you pick, on a schedule and keep rule of their own. After the first image, only the blocks that changed are stored. A run waits while the computer is on battery. The portable Windows program can't take images, only the installed Windows app and the AppImage can.
+
+### The disk helper {#imager}
+
+Reading a whole disk needs administrator rights, so the first time the **Images** card offers to set up a small helper:
+
+- **Windows:** the helper is a service that reads the disks with full rights. **Set it up** shows the Windows administrator prompt once. The service only answers members of the Administrators group, so on an account that isn't an administrator the card says who can set it up. It can only be set up from BombVault installed in `C:\Program Files\BombVault`.
+- **Linux:** **Set it up** asks for the administrator password once, through pkexec. BombVault copies the helper into a folder only root can write to and starts it through a systemd socket that only your user can open.
+
+If you turn the prompt down, nothing changes and the card offers it again. In a terminal, `install-imager` and `uninstall-imager` do the same. The Windows uninstaller removes the service along with the app.
+
+### Writing an image back {#write-back}
+
+**Write back** on an image leads through the image, the target disk, its partitions and a plan to read before anything is written. You start it by typing the disk's name. The target can be the original disk, a new one or a bigger one, where the system partition grows. A quick return onto the original writes only the blocks that differ. Afterwards BombVault repairs the start, so the computer finds its system on the disk.
+
+The same wizard writes one partition of an image onto a partition of another disk.
+
+When you start, BombVault checks the target once more. It turns down a disk or partition the running system starts from or is using, a partition smaller than the one in the image and a disk that changed since the plan, and says why. The disk the system runs from can be written back from the rescue stick.
+
+### Checking an image {#check}
+
+**Check image** reads the newest image back and checks its partition table, a sample of blocks and the system's boot files. **Start test** has your server write the image into a throwaway virtual machine and start it, and keeps a picture of the screen once the system is up.
+
+### The rescue stick {#rescue}
+
+**Rescue media** downloads BombVault Rescue for your version, checks its signature and writes it onto a USB stick, or saves the ISO. The stick starts with Secure Boot on. A computer started from it joins the network, finds your backups with the twelve words and the recovery code, an emergency kit file, a local disk, an SMB share, a rest-server or S3, and writes an image back onto the disk you name, the system disk included. The stick also copies single files out of an image and backs up a disk while nothing runs from it.
+
 ## Joining a server {#join}
 
 A computer can join a BombVault server, so the server lists it under **Instances** and sees whether its backups are current. Your backups stay where they are.
@@ -91,6 +120,6 @@ Without that, the computer keeps its own folders and schedule. To have the serve
 
 **Windows installer:** uninstall BombVault under **Settings, Apps**. The uninstaller also removes the sign-in start.
 
-**Windows portable and Linux:** run the program with `uninstall-unit` once to remove the sign-in start, quit it from the tray and delete the file.
+**Windows portable and Linux:** run the program with `uninstall-unit` once to remove the sign-in start, on Linux also with `uninstall-imager` if you set up the disk helper, quit it from the tray and delete the file.
 
 Uninstalling leaves your backups, the database and the APP_KEY where they are, so a new install picks up where the old one left off. To remove everything, delete the folders in the table above as well. Delete the backups only if you need nothing in them any more.

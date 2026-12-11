@@ -37,12 +37,9 @@ func main() {
 	if len(os.Args) == 2 && os.Args[1] == "--update" {
 		return
 	}
-	// The disk reader service runs the program as SYSTEM as well.
-	if len(os.Args) > 1 && os.Args[1] == "serve-imager" {
-		os.Exit(desktop.CLI(os.Args[1:], os.Stdout, os.Stderr, desktop.Tools{}, false))
-	}
-	// The copy Windows starts as administrator to write a rescue stick
-	// leaves the tools alone for the same reason.
+	// The disk reader service runs the program as SYSTEM as well, and the
+	// copy Windows starts as administrator to write a rescue stick leaves the
+	// tools alone for the same reason.
 	if code, ok := desktop.PlatformCommand(os.Args[1:]); ok {
 		os.Exit(code)
 	}

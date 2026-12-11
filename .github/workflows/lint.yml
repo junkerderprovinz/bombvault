@@ -34,8 +34,11 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with: { go-version-file: go.mod }
       - run: go build ./...
-      - run: go vet ./internal/paths ./internal/hostfs ./internal/nodelink ./internal/restic ./internal/config ./internal/desktop ./internal/boot ./internal/conditions ./internal/keystore ./internal/ipc ./internal/winsvc ./cmd/bombvault-desktop
-      - run: go test ./internal/paths ./internal/hostfs ./internal/nodelink ./internal/restic ./internal/config ./internal/desktop ./internal/boot ./internal/conditions ./internal/keystore ./internal/ipc ./internal/winsvc ./cmd/bombvault-desktop
+      - run: go vet ./internal/paths ./internal/hostfs ./internal/nodelink ./internal/restic ./internal/config ./internal/desktop ./internal/boot ./internal/conditions ./internal/keystore ./internal/ipc ./internal/winsvc ./internal/firewall ./internal/autorun ./cmd/bombvault-desktop
+      # The runner is a throwaway machine, so the firewall rule test may
+      # change its firewall.
+      - run: go test ./internal/paths ./internal/hostfs ./internal/nodelink ./internal/restic ./internal/config ./internal/desktop ./internal/boot ./internal/conditions ./internal/keystore ./internal/ipc ./internal/winsvc ./internal/firewall ./internal/autorun ./cmd/bombvault-desktop
+        env: { BOMBVAULT_FIREWALL_TESTS: "1" }
       # Windows kills a cancelled restic, and the restic of a killed BombVault,
       # outright and words a file another program holds open in its own
       # language, and only a real restic shows what comes of that. Most other tests that run restic assume a Linux

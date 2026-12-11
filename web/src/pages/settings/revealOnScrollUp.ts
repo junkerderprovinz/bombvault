@@ -65,18 +65,25 @@ export function useRevealOnScrollUp(resetKey: string, pinned: boolean) {
     };
   }, [pinned, resetKey]);
 
-  // The bar enters the flow above the cards and would push them down
-  // mid-gesture, so its height is added to scrollTop before the browser
-  // paints. Nothing is owed at the top of the page.
+  // The bar enters the flow above the cards and would push them down under a
+  // finger already on its way to a button, so the room it takes with its gap
+  // goes onto scrollTop before the browser paints. Scroll anchoring is held
+  // off meanwhile, since where it runs it would pay the same debt twice.
+  // Nothing is owed at the top of the page.
   useLayoutEffect(() => {
     if (!revealed || !owed.current) return;
     owed.current = false;
     const main = document.getElementById("bv-main");
-    const h = barRef.current?.offsetHeight ?? 0;
-    if (main && h > 0 && main.scrollTop > 0) {
-      main.scrollTop += h;
+    const bar = barRef.current;
+    if (!main || !bar) return;
+    main.style.overflowAnchor = "none";
+    const next = bar.nextElementSibling;
+    const room = next ? next.getBoundingClientRect().top - bar.getBoundingClientRect().top : bar.offsetHeight;
+    if (room > 0 && main.scrollTop > 0) {
+      main.scrollTop += room;
       lastTop.current = main.scrollTop;
     }
+    main.style.overflowAnchor = "";
   }, [revealed]);
 
   return {
