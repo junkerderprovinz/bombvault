@@ -4,6 +4,7 @@ package diskimage_test
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"os"
 	"os/exec"
@@ -47,10 +48,16 @@ func attach(t *testing.T, file string, start, size int64) string {
 // firstPartition answers where partition 1 of a disk image lies, in bytes.
 func firstPartition(t *testing.T, file string) (start, size int64) {
 	t.Helper()
-	f := strings.Fields(sh(t, "partx -g -o START,SECTORS -n 1 "+file))
-	start, _ = strconv.ParseInt(f[0], 10, 64)
-	size, _ = strconv.ParseInt(f[1], 10, 64)
-	return start * 512, size * 512
+	var dump struct {
+		Table struct {
+			Partitions []struct{ Start, Size int64 }
+		} `json:"partitiontable"`
+	}
+	if err := json.Unmarshal([]byte(sh(t, "sfdisk -J "+file)), &dump); err != nil || len(dump.Table.Partitions) == 0 {
+		t.Fatalf("the partition table of %s: %v", file, err)
+	}
+	p := dump.Table.Partitions[0]
+	return p.Start * 512, p.Size * 512
 }
 
 // loopTarget is an image file as a restore target that grows a file system
