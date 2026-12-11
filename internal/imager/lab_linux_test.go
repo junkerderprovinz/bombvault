@@ -229,8 +229,13 @@ func restore(t *testing.T, st linuxdisk.Stack, plan linuxdisk.Plan, paths []stri
 			return images[disk].writeTo(target)
 		},
 		Files: func(ctx context.Context, set int, target string) error {
-			return linuxdisk.RunCommand(ctx, nil, "env", "RESTIC_PASSWORD="+labKey, "restic", "restore", "--quiet",
-				"--repo", repo, snaps[set]+":"+paths[set], "--target", target)
+			out, err := exec.CommandContext(ctx, "env", "RESTIC_PASSWORD="+labKey, "restic", "restore", "--quiet", //nolint:gosec // G204: the lab's own restic
+				"--repo", repo, snaps[set]+":"+paths[set], "--target", target).CombinedOutput()
+			if err != nil {
+				df, _ := exec.Command("df", "-h", target).CombinedOutput() //nolint:gosec // G204: a folder of the restore
+				return fmt.Errorf("restic restore: %w\n%s%s", err, out, df)
+			}
+			return nil
 		},
 		Step: func(s linuxdisk.Step, done bool, err error) {
 			if done {
