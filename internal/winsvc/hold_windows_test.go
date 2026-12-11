@@ -153,6 +153,42 @@ func TestReleasingAServiceWhoseProgramWentRemovesIt(t *testing.T) {
 	}
 }
 
+func TestReleasingAStoppedServiceWhoseProgramWentRemovesIt(t *testing.T) {
+	self, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	exe := filepath.Join(t.TempDir(), "service.exe")
+	copyFile(t, self, exe)
+	s := installTestServiceFrom(t, exe)
+
+	release, err := s.Hold()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Remove(exe); err != nil {
+		t.Fatal(err)
+	}
+	if err := release(); err != nil {
+		t.Fatal(err)
+	}
+	if !gone(t, s) {
+		t.Fatal("the stopped service is still installed without its program")
+	}
+}
+
+func TestTheProgramIsReadFromTheServicesCommandLine(t *testing.T) {
+	for line, want := range map[string]string{
+		`"C:\Program Files\BombVault\BombVault.exe" serve-imager`: `C:\Program Files\BombVault\BombVault.exe`,
+		`C:\BombVault\BombVault.exe serve-imager`:                 `C:\BombVault\BombVault.exe`,
+		`C:\BombVault\BombVault.exe`:                              `C:\BombVault\BombVault.exe`,
+	} {
+		if got := program(line); got != want {
+			t.Errorf("program(%s) = %s, want %s", line, got, want)
+		}
+	}
+}
+
 // gone waits for Windows to remove s after a delete, which it does once the
 // last handle to the service is closed.
 func gone(t *testing.T, s Service) bool {

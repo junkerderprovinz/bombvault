@@ -3,7 +3,10 @@ package winsvc
 import (
 	"errors"
 	"fmt"
+	"io/fs"
+	"os"
 	"path/filepath"
+	"strings"
 	"time"
 	"unsafe"
 
@@ -148,7 +151,8 @@ func (sv Service) Start() error {
 
 // Hold stops the service if it runs, so its program file can be replaced or
 // removed, and returns a function that starts it again. When the program is
-// gone by then, as after an uninstall, that function removes the service.
+// gone by then, as after an uninstall, that function removes the service,
+// stopped or not, so nothing is left that points at a missing file.
 func (sv Service) Hold() (func() error, error) {
 	nothing := func() error { return nil }
 	m, err := mgr.Connect()
@@ -164,23 +168,41 @@ func (sv Service) Hold() (func() error, error) {
 		return nil, fmt.Errorf("winsvc: open %s: %w", sv.Name, err)
 	}
 	defer s.Close() //nolint:errcheck // the handle only
+	cfg, err := s.Config()
+	if err != nil {
+		return nil, err
+	}
+	exe := program(cfg.BinaryPathName)
 	st, err := s.Query()
 	if err != nil {
 		return nil, err
 	}
-	if st.State == svc.Stopped {
-		return nothing, nil
-	}
-	if err := stopService(sv.Name, s); err != nil {
-		return nil, err
+	running := st.State != svc.Stopped
+	if running {
+		if err := stopService(sv.Name, s); err != nil {
+			return nil, err
+		}
 	}
 	return func() error {
-		err := sv.Start()
-		if errors.Is(err, windows.ERROR_FILE_NOT_FOUND) || errors.Is(err, windows.ERROR_PATH_NOT_FOUND) {
+		if _, err := os.Stat(exe); errors.Is(err, fs.ErrNotExist) {
 			return sv.Uninstall()
 		}
-		return err
+		if !running {
+			return nil
+		}
+		return sv.Start()
 	}, nil
+}
+
+// program is the file a service's command line starts, which CreateService
+// quotes when its path holds a space.
+func program(cmdline string) string {
+	if rest, ok := strings.CutPrefix(cmdline, `"`); ok {
+		exe, _, _ := strings.Cut(rest, `"`)
+		return exe
+	}
+	exe, _, _ := strings.Cut(cmdline, " ")
+	return exe
 }
 
 func stopService(name string, s *mgr.Service) error {
