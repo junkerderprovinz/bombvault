@@ -13,7 +13,8 @@ ExecStartPre=/bin/sh -c 'for i in $(seq 20); do ls /dev/dri/card* >/dev/null 2>&
 # WebKit draws a blank page under cage in a virtual machine when it hands
 # frames over as DMA buffers.
 Environment=WEBKIT_DISABLE_DMABUF_RENDERER=1
-ExecStart=/usr/bin/cage -s -- /usr/bin/bombvault-desktop --rescue
+# Starts cage with the stick's keyboard layout, and the screens inside it.
+ExecStart=/usr/bin/bombvault-desktop --rescue --screen
 PAMName=bombvault-rescue
 TTYPath=/dev/tty1
 TTYReset=yes

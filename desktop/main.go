@@ -41,6 +41,9 @@ func main() {
 		os.Exit(code)
 	}
 	if len(os.Args) > 1 && os.Args[1] == rescueFlag {
+		if slices.Contains(os.Args[2:], screenFlag) {
+			os.Exit(runScreen())
+		}
 		runRescue(slices.Contains(os.Args[2:], lanFlag))
 		return
 	}

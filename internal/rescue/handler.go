@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/junkerderprovinz/bombvault/internal/diskimage"
+	"github.com/junkerderprovinz/bombvault/internal/rescuemedia"
 )
 
 // Power switches the computer off or starts it again.
@@ -117,13 +118,30 @@ func (s *Service) Handler(next http.Handler, lan *LAN, address string, power Pow
 		}
 		writeJSON(w, map[string]any{"ok": true, "job": j})
 	})
+	mux.HandleFunc("GET /api/rescue/keyboard", func(w http.ResponseWriter, _ *http.Request) {
+		writeJSON(w, map[string]any{"ok": true, "layout": Keyboard(s.Root), "layouts": rescuemedia.Keyboards})
+	})
+	mux.HandleFunc("POST /api/rescue/keyboard", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Layout string `json:"layout"`
+		}
+		if !decode(w, r, &body) {
+			return
+		}
+		if err := s.SetKeyboard(body.Layout); err != nil {
+			writeJSON(w, map[string]any{"ok": false, "error": err.Error()})
+			return
+		}
+		writeJSON(w, map[string]any{"ok": true})
+	})
 	mux.HandleFunc("GET /api/disks/images/{id}/files", func(w http.ResponseWriter, r *http.Request) {
-		files, err := s.Files(r.Context(), r.PathValue("id"))
+		q := r.URL.Query()
+		files, next, err := s.Files(r.Context(), r.PathValue("id"), q.Get("path"), q.Get("after"))
 		if err != nil {
 			writeJSON(w, map[string]any{"ok": false, "error": err.Error(), "files": []FileView{}})
 			return
 		}
-		writeJSON(w, map[string]any{"ok": true, "files": files})
+		writeJSON(w, map[string]any{"ok": true, "files": files, "next": next})
 	})
 	mux.HandleFunc("POST /api/disks/images/{id}/extract", func(w http.ResponseWriter, r *http.Request) {
 		var body struct {

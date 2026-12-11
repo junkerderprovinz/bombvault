@@ -28,13 +28,14 @@ func (m *Media) Handler(next http.Handler) http.Handler {
 	})
 	mux.HandleFunc("POST /api/disks/rescue-media/write", func(w http.ResponseWriter, r *http.Request) {
 		var body struct {
-			Stick string `json:"stick"`
+			Stick    string `json:"stick"`
+			Keyboard string `json:"keyboard"`
 		}
 		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096)).Decode(&body); err != nil {
 			reply(w, err, nil)
 			return
 		}
-		err := m.StartWrite(r.Context(), body.Stick)
+		err := m.StartWrite(r.Context(), body.Stick, Settings{Keyboard: body.Keyboard})
 		reply(w, err, map[string]any{"job": m.Job()})
 	})
 	mux.HandleFunc("GET /api/disks/rescue-media/job", func(w http.ResponseWriter, _ *http.Request) {

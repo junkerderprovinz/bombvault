@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -434,5 +435,46 @@ func post(t *testing.T, h http.Handler, path string, body, v any) {
 	h.ServeHTTP(w, httptest.NewRequest(http.MethodPost, path, strings.NewReader(string(b))))
 	if err := json.Unmarshal(w.Body.Bytes(), v); err != nil {
 		t.Fatalf("POST %s: %d %s", path, w.Code, w.Body)
+	}
+}
+
+func TestTheKeyboardComesFromTheStickUntilOneIsPickedOnIt(t *testing.T) {
+	root := computer(t)
+	if got := rescue.Keyboard(string(root)); got != "us" {
+		t.Errorf("a stick without settings starts with %q", got)
+	}
+	root.file(t, "run/live/medium/bombvault-rescue.conf", "# BombVault Rescue settings\nkeyboard=de\n\n\n")
+	if got := rescue.Keyboard(string(root)); got != "de" {
+		t.Errorf("the stick's settings gave %q", got)
+	}
+
+	var restarted atomic.Int32
+	s := newService(t, root, &fakeRunner{}, nil, nil, nil)
+	s.Screen = func(context.Context) error { restarted.Add(1); return nil }
+	h := s.Handler(http.NotFoundHandler(), nil, "", nil)
+	var got struct {
+		OK      bool
+		Layout  string
+		Layouts []string
+	}
+	get(t, h, "/api/rescue/keyboard", &got)
+	if !got.OK || got.Layout != "de" || len(got.Layouts) < 10 {
+		t.Fatalf("keyboard %+v", got)
+	}
+	var res struct{ OK bool }
+	post(t, h, "/api/rescue/keyboard", map[string]string{"layout": "$(reboot)"}, &res)
+	if res.OK || rescue.Keyboard(string(root)) != "de" {
+		t.Error("took a layout the stick does not offer")
+	}
+	post(t, h, "/api/rescue/keyboard", map[string]string{"layout": "fr"}, &res)
+	if !res.OK || rescue.Keyboard(string(root)) != "fr" {
+		t.Errorf("picked fr, the stick starts with %q", rescue.Keyboard(string(root)))
+	}
+	deadline := time.Now().Add(5 * time.Second)
+	for restarted.Load() == 0 && time.Now().Before(deadline) {
+		time.Sleep(20 * time.Millisecond)
+	}
+	if restarted.Load() != 1 {
+		t.Errorf("the screen started again %d times", restarted.Load())
 	}
 }

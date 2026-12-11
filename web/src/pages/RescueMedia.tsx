@@ -8,15 +8,18 @@ import { Badge } from "../components/Badge";
 import { Button } from "../components/Button";
 import { Choice, Choices } from "../components/entry/Choice";
 import { Note } from "../components/entry/Note";
+import { IconKeyboard } from "../components/glyphs";
 import { IconDownload, IconDisc, IconFlash } from "../components/navGlyphs";
 import { PageTitle } from "../components/PageTitle";
 import { ProgressBar } from "../components/ProgressBar";
+import { SelectField } from "../components/SelectField";
 import { Rows, SettingRow } from "../components/storage/rows";
 import { useConfirm } from "../lib/useConfirm";
 import { hueVars } from "../lib/appearance";
 import { downloadRescue, rescueJob, rescueMedia, saveRescueIso, writeRescue, type RescueJob, type RescueMedia } from "../lib/disks";
 import { humanBytes } from "../lib/forecast";
 import { useT, type TranslationKey } from "../lib/i18n";
+import { KEYBOARDS, keyboardFor } from "../lib/keyboards";
 import { PAGE_SHELL_RESPONSIVE } from "../lib/pageShell";
 import { useToast } from "../lib/toast";
 import { Card, hueCounter } from "./settings/shared";
@@ -33,9 +36,10 @@ const PHASE_LABEL: Record<RescueJob["phase"], TranslationKey> = {
 const POLL_MS = 700;
 
 export function RescueMediaPage() {
-  const { t } = useT();
+  const { t, lang } = useT();
   const { push } = useToast();
   const { confirm, confirmDialog } = useConfirm();
+  const [keyboard, setKeyboard] = useState(() => keyboardFor(lang));
   const [media, setMedia] = useState<RescueMedia | null>(null);
   const [job, setJob] = useState<RescueJob | null>(null);
   const [stick, setStick] = useState("");
@@ -77,7 +81,7 @@ export function RescueMediaPage() {
     if (!chosen) return;
     const ok = await confirm(t("rescue.media.writeAsk").replace("{stick}", `${chosen.model} (${chosen.where})`), { confirmKey: "rescue.media.write" });
     if (!ok) return;
-    const res = await writeRescue(chosen.id).catch(() => null);
+    const res = await writeRescue(chosen.id, keyboard).catch(() => null);
     if (res?.ok) setJob(res.job);
   }
 
@@ -175,6 +179,18 @@ export function RescueMediaPage() {
                 ))}
               </Choices>
             )}
+            <Rows>
+              <SettingRow label={t("rescue.media.keyboard")} note={t("rescue.media.keyboardNote")} glyph={<IconKeyboard />}>
+                <SelectField
+                  value={keyboard}
+                  onChange={setKeyboard}
+                  options={KEYBOARDS.map((k) => ({ value: k.id, label: k.label }))}
+                  label={t("rescue.media.keyboard")}
+                  disabled={busy}
+                  className="h-[var(--btn-h)] w-56 rounded-control bg-stone-surface2 px-3 text-sm text-stone-text transition-colors hover:bg-hover"
+                />
+              </SettingRow>
+            </Rows>
             {writingStick && (
               <div className="flex flex-col gap-1.5" data-rescue-job={job.phase}>
                 <ProgressBar percent={job.done * 100} active inline accessibleName={t(PHASE_LABEL[job.phase])} />
@@ -182,7 +198,7 @@ export function RescueMediaPage() {
               </div>
             )}
             {job?.phase === "done" && <Note>{t("rescue.media.done")}</Note>}
-            {job?.phase === "failed" && <Note tone="fail">{t("rescue.media.failed").replace("{error}", job.error ?? "")}</Note>}
+            {job?.phase === "failed" && <Note tone="fail">{job.code === "needsRoot" ? t("rescue.media.needsRoot") : t("rescue.media.failed").replace("{error}", job.error ?? "")}</Note>}
             {!media.downloaded && <p className="text-xs text-stone-textMuted">{t("rescue.media.downloadFirst")}</p>}
           </Card>
 

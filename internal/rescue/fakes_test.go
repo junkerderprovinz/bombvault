@@ -67,6 +67,12 @@ func (f *fakeRunner) ranLike(prefix string) bool {
 	return slices.ContainsFunc(f.ran, func(l string) bool { return strings.HasPrefix(l, prefix) })
 }
 
+func (f *fakeRunner) ranWith(part string) bool {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return slices.ContainsFunc(f.ran, func(l string) bool { return strings.Contains(l, part) })
+}
+
 // fakeProbe opens the repositories listed with the password they take.
 type fakeProbe map[string]string
 

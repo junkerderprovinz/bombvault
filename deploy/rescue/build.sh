@@ -22,6 +22,11 @@ chmod 0755 "$work"/config/hooks/normal/*.hook.*
 # Linux and from this file under the stick's drive letter on Windows.
 mkdir -p "$work/config/includes.binary"
 echo "$version" > "$work/config/includes.binary/bombvault-rescue-version.txt"
+# The settings take one whole sector, which the app that writes the stick
+# fills in with the keyboard layout as it writes.
+settings="$work/config/includes.binary/bombvault-rescue.conf"
+printf '# BombVault Rescue settings\n' > "$settings"
+printf '%*s' $((2048 - $(wc -c < "$settings"))) '' | tr ' ' '\n' >> "$settings"
 cd "$work"
 
 # The shim and grub Debian signs boot the stick with Secure Boot on. The

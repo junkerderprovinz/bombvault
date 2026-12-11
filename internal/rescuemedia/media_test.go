@@ -119,24 +119,43 @@ func TestWritingNeedsTheISOAndAStickThatIsPluggedIn(t *testing.T) {
 	srv, key := release(t, []byte("iso"), false)
 	m := media(t, srv, key)
 	var wrote []string
-	m.Write = func(_ context.Context, iso string, s Stick, report func(string, float64)) error {
-		wrote = append(wrote, filepath.Base(iso)+" "+s.Where)
+	m.Write = func(_ context.Context, iso string, s Stick, settings Settings, report func(string, float64)) error {
+		wrote = append(wrote, filepath.Base(iso)+" "+s.Where+" "+settings.Keyboard)
 		report("verify", 0.5)
 		return nil
 	}
-	if err := m.StartWrite(context.Background(), "usb-1"); !errors.Is(err, ErrNoISO) {
+	if err := m.StartWrite(context.Background(), "usb-1", Settings{}); !errors.Is(err, ErrNoISO) {
 		t.Fatalf("before the download: %v", err)
 	}
 	_ = m.StartDownload()
 	wait(t, m)
-	if err := m.StartWrite(context.Background(), "usb-2"); !errors.Is(err, ErrNoStick) {
+	if err := m.StartWrite(context.Background(), "usb-2", Settings{}); !errors.Is(err, ErrNoStick) {
 		t.Fatalf("a stick that is not there: %v", err)
 	}
-	if err := m.StartWrite(context.Background(), "usb-1"); err != nil {
+	if err := m.StartWrite(context.Background(), "usb-1", Settings{Keyboard: "xx"}); !errors.Is(err, ErrKeyboard) {
+		t.Fatalf("a layout the stick does not offer: %v", err)
+	}
+	if err := m.StartWrite(context.Background(), "usb-1", Settings{Keyboard: "de"}); err != nil {
 		t.Fatal(err)
 	}
-	if j := wait(t, m); j.Phase != "done" || len(wrote) != 1 || wrote[0] != ISOName("10.8.1")+" F:" {
+	if j := wait(t, m); j.Phase != "done" || len(wrote) != 1 || wrote[0] != ISOName("10.8.1")+" F: de" {
 		t.Errorf("job %+v, wrote %v", j, wrote)
+	}
+}
+
+func TestAWriteWithoutRightsTellsThePageWhy(t *testing.T) {
+	srv, key := release(t, []byte("iso"), false)
+	m := media(t, srv, key)
+	m.Write = func(context.Context, string, Stick, Settings, func(string, float64)) error {
+		return ErrNeedsRoot
+	}
+	_ = m.StartDownload()
+	wait(t, m)
+	if err := m.StartWrite(context.Background(), "usb-1", Settings{}); err != nil {
+		t.Fatal(err)
+	}
+	if j := wait(t, m); j.Phase != "failed" || j.Code != "needsRoot" {
+		t.Errorf("job %+v", j)
 	}
 }
 

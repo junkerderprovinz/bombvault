@@ -106,6 +106,7 @@ func OpenRescue(dir string, t Tools) (*Rescue, error) {
 			Probe:   prober{core.Engine},
 			Work:    filepath.Join(dir, "work"),
 			Version: api.Version,
+			Screen:  restartScreen,
 		}),
 		endWork: endWork,
 	}
@@ -196,6 +197,13 @@ func powerOff(ctx context.Context, reboot bool) error {
 		verb = "reboot"
 	}
 	_, err := rescue.Exec{}.Run(ctx, "systemctl", verb)
+	return err
+}
+
+// restartScreen starts the screen unit again, which runs cage with the
+// keyboard layout picked last.
+func restartScreen(ctx context.Context) error {
+	_, err := rescue.Exec{}.Run(ctx, "systemctl", "restart", "bombvault-rescue.service")
 	return err
 }
 

@@ -79,12 +79,13 @@ const WriteCommand = "write-stick"
 // Elevated puts iso onto s through a copy of the program started as
 // administrator, which Windows asks the person to allow first. exe is the
 // program and dir a folder for the copy to report through.
-func Elevated(exe, dir string) func(context.Context, string, Stick, func(string, float64)) error {
-	return func(ctx context.Context, iso string, s Stick, report func(string, float64)) error {
+func Elevated(exe, dir string) func(context.Context, string, Stick, Settings, func(string, float64)) error {
+	return func(ctx context.Context, iso string, s Stick, settings Settings, report func(string, float64)) error {
 		status := filepath.Join(dir, "write-stick.json")
 		_ = os.Remove(status)
 		args := syscall.EscapeArg(WriteCommand) + " " + strings.Join([]string{
 			"-iso", syscall.EscapeArg(iso), "-stick", syscall.EscapeArg(s.ID), "-status", syscall.EscapeArg(status),
+			"-keyboard", syscall.EscapeArg(settings.Keyboard),
 		}, " ")
 		verb, _ := windows.UTF16PtrFromString("runas")
 		file, _ := windows.UTF16PtrFromString(exe)
@@ -139,6 +140,7 @@ func RunWriteCommand(args []string) int {
 	iso := fs.String("iso", "", "")
 	id := fs.String("stick", "", "")
 	status := fs.String("status", "", "")
+	keyboard := fs.String("keyboard", "", "")
 	if fs.Parse(args) != nil || *iso == "" || *id == "" || *status == "" {
 		return 2
 	}
@@ -149,7 +151,7 @@ func RunWriteCommand(args []string) int {
 			_ = os.Rename(tmp, *status)
 		}
 	}
-	err := writeStick(*iso, *id, func(phase string, done float64) { tell(Job{Phase: phase, Done: done}) })
+	err := writeStick(*iso, *id, Settings{Keyboard: *keyboard}, func(phase string, done float64) { tell(Job{Phase: phase, Done: done}) })
 	if err != nil {
 		tell(Job{Phase: "failed", Error: err.Error()})
 		return 1
@@ -158,7 +160,7 @@ func RunWriteCommand(args []string) int {
 	return 0
 }
 
-func writeStick(iso, id string, report func(string, float64)) error {
+func writeStick(iso, id string, settings Settings, report func(string, float64)) error {
 	disks, err := usbDisks(context.Background())
 	if err != nil {
 		return err
@@ -194,7 +196,7 @@ func writeStick(iso, id string, report func(string, float64)) error {
 	}
 	f := os.NewFile(uintptr(h), `\\.\PhysicalDrive`+strconv.Itoa(disk.Number))
 	defer f.Close() //nolint:errcheck // the write is flushed by Copy
-	if err := Copy(context.Background(), iso, f, report); err != nil {
+	if err := Copy(context.Background(), iso, f, settings.Block(), report); err != nil {
 		return err
 	}
 	var n uint32

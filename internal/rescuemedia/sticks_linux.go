@@ -10,10 +10,6 @@ import (
 	"golang.org/x/sys/unix"
 )
 
-// ErrNeedsRoot is a write the app cannot do as the person signed in: the
-// stick's device belongs to root.
-var ErrNeedsRoot = errors.New("writing a stick needs the BombVault helper, which runs as root")
-
 // Sticks lists the USB sticks of the system under root, leaving out the disk
 // the system runs from.
 func Sticks(root string) func(context.Context) ([]Stick, error) {
@@ -47,7 +43,7 @@ func Sticks(root string) func(context.Context) ([]Stick, error) {
 
 // WriteAsRoot puts iso onto s when the app runs as root, as on the rescue
 // stick itself.
-func WriteAsRoot(ctx context.Context, iso string, s Stick, report func(string, float64)) error {
+func WriteAsRoot(ctx context.Context, iso string, s Stick, settings Settings, report func(string, float64)) error {
 	if os.Geteuid() != 0 {
 		return ErrNeedsRoot
 	}
@@ -58,7 +54,7 @@ func WriteAsRoot(ctx context.Context, iso string, s Stick, report func(string, f
 	if err != nil {
 		return err
 	}
-	if err := Copy(ctx, iso, f, report); err != nil {
+	if err := Copy(ctx, iso, f, settings.Block(), report); err != nil {
 		_ = f.Close()
 		return err
 	}

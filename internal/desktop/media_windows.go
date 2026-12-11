@@ -11,13 +11,13 @@ var usbSticks = rescuemedia.Sticks
 
 // writeStick writes through a copy of this program that Windows starts as
 // administrator once the person allows it.
-func writeStick(dataDir string) func(context.Context, string, rescuemedia.Stick, func(string, float64)) error {
-	return func(ctx context.Context, iso string, s rescuemedia.Stick, report func(string, float64)) error {
+func writeStick(dataDir string) func(context.Context, string, rescuemedia.Stick, rescuemedia.Settings, func(string, float64)) error {
+	return func(ctx context.Context, iso string, s rescuemedia.Stick, settings rescuemedia.Settings, report func(string, float64)) error {
 		exe, err := os.Executable()
 		if err != nil {
 			return err
 		}
-		return rescuemedia.Elevated(exe, dataDir)(ctx, iso, s, report)
+		return rescuemedia.Elevated(exe, dataDir)(ctx, iso, s, settings, report)
 	}
 }
 

@@ -13,8 +13,9 @@ import { ImageBrowser } from "../components/disks/ImageBrowser";
 import { RestoreWizard } from "../components/disks/RestoreWizard";
 import { Choice, Choices } from "../components/entry/Choice";
 import { Note } from "../components/entry/Note";
-import { IconBack, IconForward, IconKey, IconSearch } from "../components/glyphs";
+import { IconBack, IconForward, IconKey, IconKeyboard, IconSearch } from "../components/glyphs";
 import { IconCloud, IconFile, IconFlash, IconLocal, IconPower, IconRestore } from "../components/navGlyphs";
+import { SelectField } from "../components/SelectField";
 import { Rows, SettingRow } from "../components/storage/rows";
 import { hueVars } from "../lib/appearance";
 import { withinBase } from "../lib/base";
@@ -23,17 +24,20 @@ import {
   joinWifi,
   openDeposit,
   rescueDisks,
+  rescueKeyboard,
   rescueLan,
   rescueNetwork,
   rescuePin,
   rescuePower,
   rescueStatus,
+  setRescueKeyboard,
   type Disk,
   type FindWay,
   type FoundComputer,
   type RescueNetwork,
 } from "../lib/disks";
 import { useT, type TranslationKey } from "../lib/i18n";
+import { KEYBOARDS } from "../lib/keyboards";
 import { PHRASE_WORDS, checkPhrase } from "../lib/phraseWords";
 import { Card, hueCounter } from "./settings/shared";
 import { WordSlots } from "./settings/pairing/WordSlots";
@@ -165,6 +169,47 @@ function NetworkCard({ network, onChange, hueIndex }: { network: RescueNetwork; 
           )}
         </div>
       )}
+    </Card>
+  );
+}
+
+/** KeyboardCard picks the layout of the keyboard at the computer. The stick
+ *  starts its screen again with it, so the page goes away for a moment. */
+function KeyboardCard({ hueIndex }: { hueIndex: number }) {
+  const { t } = useT();
+  const [layout, setLayout] = useState("");
+  const [layouts, setLayouts] = useState<string[]>([]);
+  const [restarting, setRestarting] = useState(false);
+  useEffect(() => {
+    rescueKeyboard()
+      .then((res) => {
+        if (!res.ok) return;
+        setLayout(res.layout);
+        setLayouts(res.layouts);
+      })
+      .catch(() => undefined);
+  }, []);
+  async function pick(next: string) {
+    setLayout(next);
+    setRestarting(true);
+    // The screen goes away before the answer may arrive.
+    await setRescueKeyboard(next).catch(() => undefined);
+  }
+  if (!layout) return null;
+  return (
+    <Card title={t("rescue.keyboard.title")} hint={t("rescue.keyboard.hint")} hueIndex={hueIndex}>
+      <Rows>
+        <SettingRow label={t("rescue.keyboard.label")} note={restarting ? t("rescue.keyboard.restarting") : undefined} glyph={<IconKeyboard />}>
+          <SelectField
+            value={layout}
+            onChange={(next) => void pick(next)}
+            options={KEYBOARDS.filter((k) => layouts.includes(k.id)).map((k) => ({ value: k.id, label: k.label }))}
+            label={t("rescue.keyboard.label")}
+            disabled={restarting}
+            className="h-[var(--btn-h)] w-56 rounded-control bg-stone-surface2 px-3 text-sm text-stone-text transition-colors hover:bg-hover"
+          />
+        </SettingRow>
+      </Rows>
     </Card>
   );
 }
@@ -457,6 +502,7 @@ export function Rescue() {
   const [found, setFound] = useState<FoundComputer | null>(storedFound);
   const [disks, setDisks] = useState<Disk[]>([]);
   const [version, setVersion] = useState("");
+  const [onLAN, setOnLAN] = useState(true);
   const nextHue = hueCounter();
   const task = (["restore", "files"] as Task[]).find((x) => screen === x);
 
@@ -464,7 +510,10 @@ export function Rescue() {
     rescueStatus()
       .then((res) => {
         if (res.reason === "pin" && screen !== "pin") navigate("/rescue/pin");
-        else setVersion(res.version ?? "");
+        else {
+          setVersion(res.version ?? "");
+          setOnLAN(res.lan === true);
+        }
       })
       .catch(() => undefined);
   }, [screen, navigate]);
@@ -507,6 +556,7 @@ export function Rescue() {
             <p className="text-sm text-stone-textSub">{t("rescue.welcomeText")}</p>
           </div>
           {network && <NetworkCard network={network} onChange={setNetwork} hueIndex={nextHue()} />}
+          {!onLAN && <KeyboardCard hueIndex={nextHue()} />}
           <div className="grid gap-4 md:grid-cols-2" data-spot="rescue-tasks">
             {TASKS.map(({ id, title, text, glyph: Glyph }, i) => (
               <button
@@ -546,6 +596,7 @@ export function Rescue() {
       {task === "files" && found && (
         <Card title={t("rescue.task.files")} hint={t("rescue.files.hint")} hueIndex={nextHue()}>
           <ImageBrowser images={found.images} hostMountRoot="" startFolder="media" />
+          <p className="text-xs text-stone-textMuted">{t("rescue.files.kinds")}</p>
           <p className="flex items-center gap-2 text-xs text-stone-textMuted">
             <span className="flex [&_svg]:h-3.5 [&_svg]:w-3.5">
               <IconFlash />

@@ -46,6 +46,7 @@ ACTION = [
     "IconClearSelection",
     "IconKey",
     "IconKeyRevoke",
+    "IconKeyboard",
     "IconForgotPassword",
     "IconLink",
     "IconUnlink",

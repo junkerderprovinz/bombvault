@@ -168,6 +168,7 @@ export interface RescueJob {
   phase: "download" | "check" | "write" | "verify" | "done" | "failed";
   done: number;
   error?: string;
+  code?: "needsRoot";
 }
 
 /** A way the rescue stick reaches the backups. */
@@ -306,8 +307,9 @@ export const rescueMedia = () => call<{ ok: boolean; media: RescueMedia }>("/api
 /** POST /api/disks/rescue-media/download */
 export const downloadRescue = () => post<{ ok: boolean; job: RescueJob }>("/api/disks/rescue-media/download", {});
 
-/** POST /api/disks/rescue-media/write */
-export const writeRescue = (stick: string) => post<{ ok: boolean; job: RescueJob }>("/api/disks/rescue-media/write", { stick });
+/** POST /api/disks/rescue-media/write writes the stick, starting with the
+ *  keyboard layout given. */
+export const writeRescue = (stick: string, keyboard: string) => post<{ ok: boolean; job: RescueJob }>("/api/disks/rescue-media/write", { stick, keyboard });
 
 /** GET /api/disks/rescue-media/job */
 export const rescueJob = () => call<{ ok: boolean; job: RescueJob | null }>("/api/disks/rescue-media/job");
@@ -329,7 +331,13 @@ export const findBackups = (way: FindWay, fields: Record<string, string>) => pos
 export const rescueDisks = () => call<{ ok: boolean; disks: Disk[] }>("/api/rescue/disks");
 
 /** GET /api/rescue/status names the version of the stick. */
-export const rescueStatus = () => call<{ ok: boolean; version?: string; reason?: string }>("/api/rescue/status");
+export const rescueStatus = () => call<{ ok: boolean; version?: string; reason?: string; lan?: boolean }>("/api/rescue/status");
+
+/** GET /api/rescue/keyboard is the layout the stick's screen runs with. */
+export const rescueKeyboard = () => call<{ ok: boolean; layout: string; layouts: string[] }>("/api/rescue/keyboard");
+
+/** POST /api/rescue/keyboard starts the stick's screen again with layout. */
+export const setRescueKeyboard = (layout: string) => post<{ ok: boolean }>("/api/rescue/keyboard", { layout });
 
 /** POST /api/rescue/open asks the member that keeps the key of a computer the
  *  twelve words found for it, and opens it with the recovery code once a

@@ -45,7 +45,7 @@ func TestCopyWritesTheISOFromTheFirstByteAndReadsItBack(t *testing.T) {
 	data := bytes.Repeat([]byte{1, 2, 3, 4, 5, 6, 7}, 1_000_003)
 	dev := stick(t)
 	var phases []string
-	err := Copy(context.Background(), isoFile(t, data), dev, func(phase string, done float64) {
+	err := Copy(context.Background(), isoFile(t, data), dev, nil, func(phase string, done float64) {
 		if len(phases) == 0 || phases[len(phases)-1] != phase {
 			phases = append(phases, phase)
 		}
@@ -63,7 +63,7 @@ func TestCopyWritesTheISOFromTheFirstByteAndReadsItBack(t *testing.T) {
 }
 
 func TestCopyNamesAStickThatReadsBackWrong(t *testing.T) {
-	err := Copy(context.Background(), isoFile(t, []byte("rescue")), flaky{stick(t)}, func(string, float64) {})
+	err := Copy(context.Background(), isoFile(t, []byte("rescue")), flaky{stick(t)}, nil, func(string, float64) {})
 	if !errors.Is(err, ErrVerify) {
 		t.Errorf("got %v", err)
 	}

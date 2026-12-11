@@ -23,9 +23,10 @@ const block = 4096
 // ErrVerify is a stick that does not read back what was written onto it.
 var ErrVerify = errors.New("the stick does not read back what was written onto it, so it may be failing")
 
-// Copy writes iso onto dev from its first byte and reads it back, telling
-// report the phase and the share done.
-func Copy(ctx context.Context, iso string, dev Device, report func(phase string, done float64)) error {
+// Copy writes iso onto dev from its first byte, with settings in place of
+// the settings sector unless they are nil, and reads it back, telling report
+// the phase and the share done.
+func Copy(ctx context.Context, iso string, dev Device, settings []byte, report func(phase string, done float64)) error {
 	f, err := os.Open(iso) //nolint:gosec // G304: the app's own ISO
 	if err != nil {
 		return err
@@ -45,6 +46,7 @@ func Copy(ctx context.Context, iso string, dev Device, report func(phase string,
 		if err != nil && !errors.Is(err, io.ErrUnexpectedEOF) {
 			return err
 		}
+		patchSettings(buf[:n], settings)
 		padded := (n + block - 1) / block * block
 		clear(buf[n:padded])
 		if _, err := dev.WriteAt(buf[:padded], off); err != nil {
@@ -62,6 +64,7 @@ func Copy(ctx context.Context, iso string, dev Device, report func(phase string,
 		if err != nil && !errors.Is(err, io.EOF) {
 			return err
 		}
+		patchSettings(buf[:n], settings)
 		padded := (n + block - 1) / block * block
 		if _, err := dev.ReadAt(back[:padded], off); err != nil && !errors.Is(err, io.EOF) {
 			return err

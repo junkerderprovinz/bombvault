@@ -129,6 +129,8 @@ type Options struct {
 	// OpenTarget opens a disk for a restore through every safety check of
 	// diskimage.OpenDeviceTarget, which it stands in for in tests.
 	OpenTarget func(dev diskimage.BlockDevice, want diskimage.Identity, typed string, need int64) (diskimage.Target, error)
+	// Screen starts the stick's screen again, for a new keyboard layout.
+	Screen func(ctx context.Context) error
 }
 
 // Service is the rescue as the screens drive it.
@@ -145,7 +147,11 @@ type Service struct {
 	// them it mounted writable, by partition name.
 	mounts []string
 	rw     map[string]bool
-	job    *job
+	// browsing is the image whose files the kernel has mounted, guarded by
+	// imageMu for as long as a request reads it.
+	browsing *browse
+	imageMu  sync.Mutex
+	job      *job
 }
 
 // New builds the rescue.
@@ -159,11 +165,14 @@ func New(o Options) *Service {
 // Close leaves the group the stick joined, so no member keeps it, and lets
 // go of the partitions it looked into.
 func (s *Service) Close(ctx context.Context) error {
+	s.imageMu.Lock()
+	imageErr := s.closeImage(ctx)
+	s.imageMu.Unlock()
 	s.mu.Lock()
 	joined, mounts := s.joined, s.mounts
 	s.joined, s.mounts, s.rw = false, nil, map[string]bool{}
 	s.mu.Unlock()
-	var errs []error
+	errs := []error{imageErr}
 	for _, at := range slices.Backward(mounts) {
 		if _, err := s.Run.Run(ctx, "umount", at); err != nil {
 			errs = append(errs, err)

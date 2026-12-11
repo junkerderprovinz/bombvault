@@ -16,6 +16,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 )
@@ -45,6 +46,10 @@ var (
 	ErrBusy      = errors.New("the stick is being made already")
 	ErrNoISO     = errors.New("the ISO is not downloaded yet")
 	ErrNoStick   = errors.New("that stick is not plugged in")
+	ErrKeyboard  = errors.New("the stick does not offer that keyboard layout")
+	// ErrNeedsRoot is a write the app cannot do as the person signed in,
+	// because the stick's device belongs to root.
+	ErrNeedsRoot = errors.New("writing a stick on Linux needs administrator rights, which the app doesn't have. You can save the ISO and write it with GNOME Disks (Restore Disk Image) or a similar tool")
 )
 
 // Stick is a USB stick the ISO can go onto.
@@ -64,6 +69,8 @@ type Job struct {
 	Phase string  `json:"phase"`
 	Done  float64 `json:"done"`
 	Error string  `json:"error,omitempty"`
+	// Code names a failure the page explains in its own language.
+	Code string `json:"code,omitempty"`
 }
 
 // Media is the rescue stick page of the app.
@@ -76,9 +83,9 @@ type Media struct {
 	Key     ed25519.PublicKey
 	// Sticks lists the USB sticks plugged in.
 	Sticks func(ctx context.Context) ([]Stick, error)
-	// Write puts the ISO onto s and reads it back, telling report the phase
-	// ("write" or "verify") and the share done.
-	Write func(ctx context.Context, iso string, s Stick, report func(phase string, done float64)) error
+	// Write puts the ISO onto s with settings and reads it back, telling
+	// report the phase ("write" or "verify") and the share done.
+	Write func(ctx context.Context, iso string, s Stick, settings Settings, report func(phase string, done float64)) error
 	// Save asks the person where to keep a copy of the ISO, "" when they
 	// cancel.
 	Save func(ctx context.Context, name string) (string, error)
@@ -152,6 +159,9 @@ func (m *Media) finish(err error) {
 	defer m.mu.Unlock()
 	if err != nil {
 		m.job.Phase, m.job.Error = "failed", err.Error()
+		if errors.Is(err, ErrNeedsRoot) {
+			m.job.Code = "needsRoot"
+		}
 		return
 	}
 	m.job.Phase, m.job.Done = "done", 1
@@ -253,7 +263,10 @@ func checksumOf(sums []byte, name string) (string, error) {
 }
 
 // StartWrite puts the downloaded ISO onto the stick id in the background.
-func (m *Media) StartWrite(ctx context.Context, id string) error {
+func (m *Media) StartWrite(ctx context.Context, id string, settings Settings) error {
+	if settings.Keyboard != "" && !slices.Contains(Keyboards, settings.Keyboard) {
+		return ErrKeyboard
+	}
 	if _, err := os.Stat(m.iso()); err != nil {
 		return ErrNoISO
 	}
@@ -274,7 +287,7 @@ func (m *Media) StartWrite(ctx context.Context, id string) error {
 		return err
 	}
 	// The write outlasts the request that started it.
-	go func() { m.finish(m.Write(context.WithoutCancel(ctx), m.iso(), *stick, m.set)) }()
+	go func() { m.finish(m.Write(context.WithoutCancel(ctx), m.iso(), *stick, settings, m.set)) }()
 	return nil
 }
 

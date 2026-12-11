@@ -2,22 +2,27 @@ package main
 
 import (
 	"context"
+	"errors"
 	"log"
 	"os"
+	"os/exec"
 	"os/signal"
 	"path/filepath"
 	"syscall"
 
 	"github.com/junkerderprovinz/bombvault/internal/desktop"
+	"github.com/junkerderprovinz/bombvault/internal/rescue"
 	"github.com/wailsapp/wails/v3/pkg/application"
 )
 
 // rescueFlag starts the app as the screens of the rescue stick, which cage
 // shows full screen. With lanFlag besides it serves them on the network for
-// a computer whose graphics do not come up.
+// a computer whose graphics do not come up. With screenFlag it starts cage
+// with the stick's keyboard layout, and cage starts the screens.
 const (
 	rescueFlag = "--rescue"
 	lanFlag    = "--lan"
+	screenFlag = "--screen"
 )
 
 // lanPort is where a browser on another device finds the rescue screens.
@@ -26,6 +31,29 @@ const lanPort = 443
 // rescueBin holds restic and rclone. The initramfs mounts /run noexec, and
 // the stick's root lives in memory as well.
 const rescueBin = "/var/lib/bombvault/bin"
+
+// runScreen runs cage with the stick's keyboard layout around the rescue
+// screens and returns cage's exit code.
+func runScreen() int {
+	layout := rescue.Keyboard("/")
+	log.Printf("rescue: keyboard %s", layout)
+	self, err := os.Executable()
+	if err != nil {
+		log.Print(err)
+		return 1
+	}
+	cmd := exec.Command("cage", "-s", "--", self, rescueFlag) //nolint:gosec // G204: this program inside cage
+	cmd.Env = append(os.Environ(), "XKB_DEFAULT_LAYOUT="+layout)
+	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr
+	if err := cmd.Run(); err != nil {
+		if exit, ok := errors.AsType[*exec.ExitError](err); ok {
+			return exit.ExitCode()
+		}
+		log.Print(err)
+		return 1
+	}
+	return 0
+}
 
 func runRescue(onLAN bool) {
 	tools, err := unpackTools(bundledTools, rescueBin)

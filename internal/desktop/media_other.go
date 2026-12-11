@@ -10,7 +10,7 @@ import (
 
 var usbSticks = rescuemedia.Sticks("/")
 
-func writeStick(string) func(ctx context.Context, iso string, s rescuemedia.Stick, report func(string, float64)) error {
+func writeStick(string) func(ctx context.Context, iso string, s rescuemedia.Stick, settings rescuemedia.Settings, report func(string, float64)) error {
 	return rescuemedia.WriteAsRoot
 }
 
