@@ -111,3 +111,11 @@ type Target interface {
 type FileSystemGrower interface {
 	GrowFileSystem(ctx context.Context, p Partition) error
 }
+
+// PartitionLocker is a Target that takes a partition away from the running
+// system before a restore writes into it, so nothing else writes there or
+// keeps stale data cached. The restore calls unlock once it has synced,
+// whether the writing worked or not.
+type PartitionLocker interface {
+	LockPartition(ctx context.Context, p Partition) (unlock func() error, err error)
+}
