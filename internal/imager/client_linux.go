@@ -41,6 +41,13 @@ func (c *Client) call(ctx context.Context, req Request, fds []int, onEvent func(
 	stop := context.AfterFunc(ctx, func() { _ = c.c.Close() })
 	defer stop()
 	if err := c.cn.send(req, fds); err != nil {
+		// The helper turns a peer away without reading its request, so its
+		// answer can be waiting behind a write that failed on the closed end.
+		var resp Response
+		if fds, rerr := c.cn.recv(&resp); rerr == nil && resp.Error != "" {
+			closeAll(fds)
+			return resp, nil, &Error{Code: resp.Code, Msg: resp.Error}
+		}
 		return Response{}, nil, ctxErr(ctx, err)
 	}
 	for {
