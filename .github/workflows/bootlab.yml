@@ -41,8 +41,14 @@ jobs:
           sudo apt-get install -y -q --no-install-recommends qemu-system-x86 qemu-utils ovmf libvirt-daemon-system libvirt-clients grub-efi-amd64-bin grub-common dosfstools mtools
       - run: sudo virsh -c qemu:///system domcapabilities --virttype kvm --arch x86_64 --machine q35 | grep -A8 '<loader'
       - run: go test -c -tags imagelab -o internal/diskimage/bootdrill/bootlab.test ./internal/diskimage/bootdrill
-      - run: mkdir -p "$RUNNER_TEMP/screens" && sudo BV_BOOTLAB=1 BV_BOOTLAB_OUT="$RUNNER_TEMP/screens" ./bootlab.test -test.run Lab -test.v -test.timeout 35m
+      - name: Start the lab disks
         working-directory: internal/diskimage/bootdrill
+        run: |
+          mkdir -p "$RUNNER_TEMP/screens"
+          status=0
+          sudo BV_BOOTLAB=1 BV_BOOTLAB_OUT="$RUNNER_TEMP/screens" ./bootlab.test -test.run Lab -test.v -test.timeout 35m > "$RUNNER_TEMP/screens/lab.log" 2>&1 || status=$?
+          cat "$RUNNER_TEMP/screens/lab.log"
+          exit $status
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:

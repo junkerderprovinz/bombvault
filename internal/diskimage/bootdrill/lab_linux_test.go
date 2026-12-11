@@ -92,7 +92,7 @@ func assertNoMachineLeft(t *testing.T, work string) {
 	if out := sh(t, "ls /var/lib/libvirt/qemu/nvram/ 2>/dev/null || true"); strings.Contains(out, "bombvault-boot-") {
 		t.Errorf("an NVRAM is left: %s", out)
 	}
-	if out := sh(t, "pgrep -af bombvault-boot- || true"); out != "" {
+	if out, _ := exec.Command("pgrep", "-af", "bombvault-boot-").Output(); len(out) > 0 {
 		t.Errorf("a machine still runs: %s", out)
 	}
 }
