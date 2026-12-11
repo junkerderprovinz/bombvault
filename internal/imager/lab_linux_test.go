@@ -19,8 +19,9 @@ import (
 	"time"
 
 	"github.com/junkerderprovinz/bombvault/internal/diskimage"
-	"github.com/junkerderprovinz/bombvault/internal/diskimage/diskimagetest"
 	"github.com/junkerderprovinz/bombvault/internal/diskimage/linuxdisk"
+	"github.com/junkerderprovinz/bombvault/internal/rescue"
+	"github.com/junkerderprovinz/bombvault/internal/restic"
 )
 
 // These tests build real disk stacks on loop devices and need root and a
@@ -615,10 +616,10 @@ func (s filesSource) Open(ctx context.Context, ids []diskimage.Identity) ([]disk
 
 // TestLabRunningSystemDiskComesBackThroughTheHelper images the system disk
 // attached as BV_LAB_SUBJECT the way the app images a running system, its
-// root mounted and its files in snapshots beside the blocks, and restores
-// it onto BV_LAB_TARGET3 through the helper as the app does. The subject
-// stays attached, so the root comes back with a new UUID. The lab then
-// boots the target with BIOS and UEFI.
+// root mounted and its files in snapshots beside the blocks. It restores the
+// image from a copy of its repository onto BV_LAB_TARGET3 through the
+// helper. The subject stays attached, so the root comes back with a new
+// UUID. The lab then boots the target with BIOS and UEFI.
 func TestLabRunningSystemDiskComesBackThroughTheHelper(t *testing.T) {
 	labOnly(t)
 	subject, target := os.Getenv("BV_LAB_SUBJECT"), os.Getenv("BV_LAB_TARGET3")
@@ -632,35 +633,42 @@ func TestLabRunningSystemDiskComesBackThroughTheHelper(t *testing.T) {
 	t.Cleanup(func() { _ = exec.Command("umount", m).Run() })
 	src := labServer(t, m)
 
+	// The image goes into one repository and comes back from a copy of it
+	// in another, as from an off-site copy.
+	mode := restic.Mode{Encrypted: true, Password: labKey}
+	here, offsite := newRepo(t), newRepo(t)
 	files := linuxdisk.FileRepo{
-		Location: newRepo(t), Env: []string{"RESTIC_PASSWORD=" + labKey}, Host: "lab",
+		Location: here, Env: []string{"RESTIC_PASSWORD=" + labKey}, Host: "lab",
 		Tags: []string{diskimage.FilesTag("lab"), diskimage.RunTag("1")},
 	}
-	store := diskimagetest.NewRepo()
-	res, err := diskimage.Backup(ctx, diskimage.BackupOptions{
-		SetID: "lab", Source: filesSource{src, files}, Disks: identities(t, src, subject), Repo: store,
-		StageDir: t.TempDir(), CacheDir: t.TempDir(), Budget: 256 << 20, Tags: []string{diskimage.RunTag("1")},
-	})
+	cat := rescue.ResticCatalog{Restic: restic.Restic{Bin: "restic", CacheDir: t.TempDir()}, Work: t.TempDir()}
+	res, err := cat.Backup(ctx, rescue.Repo{Location: here, Mode: mode}, "lab", filesSource{src, files}, identities(t, src, subject))
 	if err != nil {
 		t.Fatal(err)
 	}
-	snap, key := res.Summary.SnapshotID, res.Disks[0].Key
 	t.Logf("imaged %d bytes beside the files", res.Disks[0].Used)
+	sh(t, fmt.Sprintf("RESTIC_PASSWORD='%[1]s' RESTIC_FROM_PASSWORD='%[1]s' restic copy --quiet --repo %[2]s --from-repo %[3]s", labKey, offsite, here))
+	images, err := cat.Images(ctx, rescue.Repo{Location: offsite, Mode: mode})
+	if err != nil || len(images) != 1 {
+		t.Fatalf("the copy holds images %+v: %v", images, err)
+	}
+	img := images[0]
+	records, err := cat.Records(ctx, img, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	files.Location = offsite
 
 	tg, err := src.OpenTarget(ctx, identities(t, src, target)[0])
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer func() { _ = tg.Close() }()
-	plan, err := diskimage.PlanRestore(ctx, store, snap, key, tg.Identity(), diskimage.GrowNone)
+	plan, err := cat.Plan(ctx, img, 0, tg.Identity(), diskimage.GrowNone)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := diskimage.Restore(ctx, diskimage.RestoreOptions{Repo: store, Plan: plan, Target: tg}); err != nil {
-		t.Fatal(err)
-	}
-	records, err := diskimage.ReadRecords(ctx, store, snap, key)
-	if err != nil {
+	if err := cat.Restore(ctx, img, plan, tg, false, func(float64) {}); err != nil {
 		t.Fatal(err)
 	}
 	var phases []string
