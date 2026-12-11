@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/coder/websocket"
+	"github.com/junkerderprovinz/bombvault/internal/firewall"
 	kitgroup "github.com/junkerderprovinz/parleyport/kit/group"
 	"github.com/junkerderprovinz/parleyport/kit/member"
 	"github.com/junkerderprovinz/parleyport/kit/relay"
@@ -545,4 +546,10 @@ func direct(m *Manager, id string) bool {
 		}
 	}
 	return false
+}
+
+func TestTheInstallersFirewallRuleOpensThePortTheGroupsAnnounceOn(t *testing.T) {
+	if firewall.Port != Multicast.Port() {
+		t.Fatalf("the rule opens UDP %d, the groups announce on %d", firewall.Port, Multicast.Port())
+	}
 }

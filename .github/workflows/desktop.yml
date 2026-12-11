@@ -111,6 +111,14 @@ jobs:
           $exe = Join-Path $entry.InstallLocation 'BombVault.exe'
           if (-not (Test-Path $exe)) { throw "$exe is missing" }
 
+          # An update over the copy just installed has to leave one rule.
+          $again = Start-Process -FilePath dist/bombvault-windows-installer.exe -ArgumentList '/S' -Wait -PassThru
+          if ($again.ExitCode -ne 0) { throw "the update exited with code $($again.ExitCode)" }
+          $rules = @(Get-NetFirewallRule -DisplayName 'BombVault local network' -ErrorAction SilentlyContinue)
+          if ($rules.Count -ne 1) { throw "the installer left $($rules.Count) firewall rules, want one" }
+          $app = $rules[0] | Get-NetFirewallApplicationFilter
+          if ($app.Program -ne $exe) { throw "the firewall rule is for $($app.Program), want $exe" }
+
           $out = Join-Path $env:RUNNER_TEMP 'status.txt'
           $status = Start-Process -FilePath $exe -ArgumentList 'status' -Wait -PassThru -RedirectStandardOutput $out
           Get-Content $out
@@ -122,6 +130,7 @@ jobs:
           Start-Process -FilePath cmd.exe -ArgumentList '/c', $entry.QuietUninstallString -Wait
           if (Test-Path $key) { throw "the uninstaller left its entry behind" }
           if (Test-Path $exe) { throw "the uninstaller left $exe behind" }
+          if (Get-NetFirewallRule -DisplayName 'BombVault local network' -ErrorAction SilentlyContinue) { throw "the uninstaller left the firewall rule behind" }
 
       # The runner has no FUSE for the AppImage to mount itself with.
       - name: Unpack and start the AppImage

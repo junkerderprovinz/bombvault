@@ -7,6 +7,7 @@ go 1.26.10
 require (
 	github.com/junkerderprovinz/bombvault v0.0.0
 	github.com/junkerderprovinz/pommelporter v1.3.2
+	golang.org/x/sys v0.51.0
 )
 
 require (
@@ -15,7 +16,6 @@ require (
 	github.com/go-ole/go-ole v1.3.0 // indirect
 	github.com/godbus/dbus/v5 v5.2.2 // indirect
 	github.com/wailsapp/wails/v3 v3.1.0 // indirect
-	golang.org/x/sys v0.51.0 // indirect
 	golang.org/x/term v0.46.0 // indirect
 )
 
