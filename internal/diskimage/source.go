@@ -89,7 +89,10 @@ type Disk interface {
 }
 
 // Source opens the disks of a disk set for one run. Every Disk it returns
-// shows the same moment; closing them all releases that moment.
+// shows the same moment; closing them all releases that moment. Open returns
+// one Disk for each identity, in order, and after them any disk that lives
+// inside those, such as a ZFS volume of a pool on them; each of those is
+// imaged under a key made from its own identity.
 type Source interface {
 	List(ctx context.Context) ([]Identity, error)
 	Open(ctx context.Context, disks []Identity) ([]Disk, error)
