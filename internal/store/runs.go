@@ -982,7 +982,7 @@ func (r *Repo) ListRuns(limit int) ([]Run, error) {
 	rows, err := r.db.Query(`
 		SELECT `+runCols+`
 		FROM runs
-		ORDER BY started_at DESC
+		ORDER BY started_at DESC, rowid DESC
 		LIMIT ?`, limit)
 	if err != nil {
 		return nil, fmt.Errorf("ListRuns: %w", err)

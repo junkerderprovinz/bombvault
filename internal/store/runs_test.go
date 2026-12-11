@@ -101,6 +101,33 @@ func TestListRunsWithRunningRun(t *testing.T) {
 	}
 }
 
+func TestListRunsPutsTheLaterOfTwoRunsInOneSecondFirst(t *testing.T) {
+	db := store.OpenMem(t)
+	if err := store.Migrate(db); err != nil {
+		t.Fatal(err)
+	}
+	r := store.New(db)
+	tg, err := r.UpsertTarget(store.Target{ContainerName: "files"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	insertRun(t, db, "old", tg.ID, "offsite", "success", 100, "", "")
+	insertRun(t, db, "tie-a", tg.ID, "offsite", "failed", 200, "", "gone")
+	insertRun(t, db, "tie-b", tg.ID, "offsite", "success", 200, "", "")
+
+	runs, err := r.ListRuns(10)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var ids []string
+	for _, run := range runs {
+		ids = append(ids, run.ID)
+	}
+	if want := []string{"tie-b", "tie-a", "old"}; !reflect.DeepEqual(ids, want) {
+		t.Fatalf("ListRuns = %v, want %v", ids, want)
+	}
+}
+
 // TestFailRunningRunScopedToTarget checks that FailRunningRun fails the named
 // target's running run and leaves another target's in-flight run alone, so
 // panic recovery cannot fail an unrelated backup.
