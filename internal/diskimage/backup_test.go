@@ -116,6 +116,33 @@ func TestFirstRunStoresTheUsedBlocksAndTheLayout(t *testing.T) {
 	}
 }
 
+func TestEachPartitionRecordsTheBytesItHoldsInUse(t *testing.T) {
+	r := newRun(t, 4<<20)
+	r.backup()
+	_, snap := r.repo.Latest()
+	var layout diskimage.Layout
+	if err := json.Unmarshal(snap.Files["SNA/layout/layout.json"].Data, &layout); err != nil {
+		t.Fatal(err)
+	}
+	inUse := make([]bool, len(r.disks[0].data)/512)
+	for _, u := range r.disks[0].used {
+		for s := u.Off / 512; s < (u.Off+u.Len)/512; s++ {
+			inUse[s] = true
+		}
+	}
+	for _, p := range layout.Partitions {
+		var want int64
+		for s := p.Start / 512; s < (p.Start+p.Size)/512; s++ {
+			if inUse[s] {
+				want += 512
+			}
+		}
+		if want == 0 || p.Used != want {
+			t.Errorf("partition %d records %d bytes in use, want %d", p.Index, p.Used, want)
+		}
+	}
+}
+
 func TestSecondRunStoresOnlyTheChangedSegments(t *testing.T) {
 	r := newRun(t, 4<<20)
 	first := r.backup()
@@ -135,6 +162,25 @@ func TestSecondRunStoresOnlyTheChangedSegments(t *testing.T) {
 	_, snap := r.repo.Latest()
 	if got := segments(t, snap, "SNA", len(d.data)); !bytes.Equal(got, d.view()) {
 		t.Fatal("the second snapshot does not hold the disk as it is now")
+	}
+}
+
+func TestTwoImagesOfADiskDifferByTheSegmentsThatChanged(t *testing.T) {
+	r := newRun(t, 4<<20)
+	r.backup()
+	first, _ := r.repo.Latest()
+	d := r.disks[0]
+	d.data[d.used[1].Off+5*testSegment+100] ^= 0xFF
+	d.save(t)
+	r.backup()
+	second, _ := r.repo.Latest()
+
+	n, err := diskimage.DifferingBytes(context.Background(), r.repo, "SNA", first, second)
+	if err != nil || n != testSegment {
+		t.Fatalf("DifferingBytes = %d, %v, want one segment of %d", n, err, testSegment)
+	}
+	if n, err := diskimage.DifferingBytes(context.Background(), r.repo, "SNA", second, second); err != nil || n != 0 {
+		t.Fatalf("an image differs from itself by %d, %v", n, err)
 	}
 }
 

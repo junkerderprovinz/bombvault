@@ -88,15 +88,17 @@ function TreeRow({
   root,
   selected,
   onToggle,
+  lazy,
 }: {
   node: TreeNode;
   depth: number;
   root: string;
   selected: Set<string>;
   onToggle: (p: string) => void;
+  lazy?: LazyFolders;
 }) {
   const above = !pickableIn(root, node.path);
-  const [expanded, setExpanded] = useState(depth === 0 || (above && root.startsWith(node.path + "/")));
+  const [expanded, setExpanded] = useState(!lazy && (depth === 0 || (above && root.startsWith(node.path + "/"))));
   const isDir = node.type === "dir";
   const kids = isDir ? Array.from(node.children.values()).sort(sortNodes) : [];
 
@@ -110,7 +112,10 @@ function TreeRow({
       >
         {isDir ? (
           <button
-            onClick={() => setExpanded((e) => !e)}
+            onClick={() => {
+              if (!expanded) lazy?.onOpen(node.path);
+              setExpanded(!expanded);
+            }}
             className="w-4 shrink-0 text-stone-textMuted hover:text-stone-text"
             aria-label={expanded ? "collapse" : "expand"}
           >
@@ -132,10 +137,34 @@ function TreeRow({
         </span>
       </div>
       {isDir && expanded && kids.map((c) => (
-        <TreeRow key={c.path} node={c} depth={depth + 1} root={root} selected={selected} onToggle={onToggle} />
+        <TreeRow key={c.path} node={c} depth={depth + 1} root={root} selected={selected} onToggle={onToggle} lazy={lazy} />
       ))}
+      {isDir && expanded && lazy?.loading.has(node.path) && (
+        <p className="py-0.5 text-xs text-stone-textMuted" style={{ paddingInlineStart: (depth + 1) * 14 + 16 }}>…</p>
+      )}
+      {isDir && expanded && lazy?.more.has(node.path) && !lazy.loading.has(node.path) && (
+        <button
+          type="button"
+          onClick={() => lazy.onMore(node.path)}
+          className="py-0.5 text-xs text-stone-textSub hover:text-stone-text underline glim-field-focus"
+          style={{ marginInlineStart: (depth + 1) * 14 + 16 }}
+        >
+          {lazy.moreLabel}
+        </button>
+      )}
     </div>
   );
+}
+
+/** LazyFolders lets a tree load each folder as it opens and the rest of a big
+ *  folder on request. */
+export interface LazyFolders {
+  onOpen: (path: string) => void;
+  onMore: (path: string) => void;
+  /** The folders that hold more than they list so far. */
+  more: ReadonlySet<string>;
+  loading: ReadonlySet<string>;
+  moreLabel: string;
 }
 
 // SnapshotFileTree is the file picker shared by the container file restore and
@@ -150,6 +179,7 @@ export function SnapshotFileTree({
   selected,
   onToggle,
   root = "",
+  lazy,
   t,
 }: {
   files: FileEntry[];
@@ -161,6 +191,7 @@ export function SnapshotFileTree({
   onToggle: (p: string) => void;
   /** The folder every pick has to lie in, as the listing names it. */
   root?: string;
+  lazy?: LazyFolders;
   t: T;
 }) {
   const q = filter.trim().toLowerCase();
@@ -197,7 +228,7 @@ export function SnapshotFileTree({
       {!loading && !q && topLevel.length > 0 && (
         <div className="max-h-64 overflow-y-auto">
           {topLevel.map((n) => (
-            <TreeRow key={n.path} node={n} depth={0} root={root} selected={selected} onToggle={onToggle} />
+            <TreeRow key={n.path} node={n} depth={0} root={root} selected={selected} onToggle={onToggle} lazy={lazy} />
           ))}
         </div>
       )}

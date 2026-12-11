@@ -138,6 +138,7 @@ test("writing an image back refuses the running disk and asks for the target's n
 
   await expect(page.locator('[data-spot="disks-done"]')).toContainText(t("disks.doneApp").replace("{target}", "Samsung SSD 990 EVO Plus 2TB"), { timeout: 15_000 });
   await expect(page.locator('[data-spot="disks-done"]')).toContainText(t("disks.doneBitlocker"));
+  await expect(page.locator('[data-spot="disks-done"]')).toContainText(t("disks.unfilled.notHere").replace("{name}", "C: Windows"));
   expect(calls.started).toEqual([{ typed: "Samsung SSD 990 EVO Plus 2TB", target: NEW_DISK, quick: false, noTpm: true }]);
 });
 
@@ -191,6 +192,8 @@ test("single files come out of an image on the Restore page", async ({ page }) =
   await expect(page).toHaveURL(/\/restore\?image=/);
   const browser = page.locator("[data-image-browser]");
   await expect(browser).toBeVisible();
+  await browser.getByRole("button", { name: "expand" }).first().click();
+  await expect(browser.getByRole("checkbox", { name: "/C: Windows/Users" })).toBeVisible();
   await browser.getByRole("checkbox").first().click();
   await browser.getByRole("textbox").last().fill("C/Users/anna/Downloads");
   await browser.getByRole("button", { name: /Copy/ }).click();

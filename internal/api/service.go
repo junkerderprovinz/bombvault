@@ -2890,12 +2890,21 @@ func (s *Service) applyRetentionPerIdentity(ctx context.Context, repo, domain st
 // from, which is what decides how an alias's old name folds. A group held
 // is left alone and returned.
 func (s *Service) applyRetentionToTags(ctx context.Context, repo string, p restic.RetentionPolicy, mode restic.Mode, tags []string, snaps []restic.Snapshot, held heldIdentityTags) ([]string, error) {
+	return s.applyRetentionByRule(ctx, repo, sameRule(p), mode, tags, snaps, held)
+}
+
+// applyRetentionByRule is applyRetentionToTags with a keep-policy per group.
+func (s *Service) applyRetentionByRule(ctx context.Context, repo string, rule agingRule, mode restic.Mode, tags []string, snaps []restic.Snapshot, held heldIdentityTags) ([]string, error) {
 	groups, _ := s.foldAliasedIdentityTags(tags, snaps) // skipped tags are logged there and kept
 	var paused []string
 	var errs []error
 	for _, group := range groups {
 		if held.holdsAny(group) {
 			paused = append(paused, group...)
+			continue
+		}
+		p, ages := rule(group)
+		if !ages {
 			continue
 		}
 		if fErr := s.forgetWithLockHeal(ctx, repo, p, mode, group, false); fErr != nil {
@@ -5458,7 +5467,7 @@ func (s *Service) copyToOffsiteTarget(ctx context.Context, domain string, settin
 	case target.Immutable:
 		log.Printf("api: offsite %s: retention is enforced far-side (append-only)", domain) //nolint:gosec // G706: domain is a fixed literal
 	case visit.aged && len(out.landed) == 0 && !out.uncertain && dstErr == nil &&
-		!s.policyWouldForget(dstSnaps, targetAgingPolicy(target)):
+		!s.policyWouldForget(dstSnaps, s.targetAgingRule(target)):
 		// Nothing arrived since the target was aged under these rules, and
 		// the listing shows nothing its keep-policy would forget, so a forget
 		// and a prune would only bill the calls.

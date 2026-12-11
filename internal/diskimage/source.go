@@ -26,7 +26,9 @@ type Identity struct {
 
 // Partition is one entry of a disk's partition table. Role is one of the
 // Role constants, FS the file system as the source detected it ("ntfs",
-// "vfat", "ext4", "luks", "lvm", "" when unknown).
+// "vfat", "ext4", "luks", "lvm", "" when unknown). Mount is where the running
+// system has it, such as "C:" or "/home", and Used the bytes it holds in use;
+// a backup fills Used from the used ranges when the source leaves it zero.
 type Partition struct {
 	Index     int    `json:"index"`
 	Start     int64  `json:"start"`
@@ -40,6 +42,8 @@ type Partition struct {
 	Label     string `json:"label"`
 	Role      string `json:"role"`
 	BitLocker bool   `json:"bitlocker"`
+	Mount     string `json:"mount,omitempty"`
+	Used      int64  `json:"used,omitempty"`
 }
 
 // Partition roles a restore treats differently.
@@ -98,4 +102,12 @@ type Target interface {
 	Identity() Identity
 	Sync() error
 	Close() error
+}
+
+// FileSystemGrower is a Target that can make the file system of a partition
+// fill it. A restore calls it after Sync for each partition it made bigger,
+// with the partition where it lies now. ErrGrowUnsafe in the error says the
+// file system was left alone on purpose, such as an encrypted one.
+type FileSystemGrower interface {
+	GrowFileSystem(ctx context.Context, p Partition) error
 }

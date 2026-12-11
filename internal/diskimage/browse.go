@@ -1,10 +1,12 @@
 package diskimage
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
 	"io"
 	"path"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -61,6 +63,47 @@ func recoverAs(err *error) {
 	}
 }
 
+// List returns at most limit of the files and folders directly in the folder
+// at dir, by name and starting after the name after, and whether more follow.
+func (v *Volume) List(dir, after string, limit int) (_ []Entry, more bool, err error) {
+	defer recoverAs(&err)
+	folder, err := v.fs.GetMFT(5)
+	if err != nil {
+		return nil, false, err
+	}
+	if dir != "" {
+		if folder, err = folder.Open(v.fs, dir); err != nil {
+			return nil, false, fmt.Errorf("%s: %w", dir, err)
+		}
+		if !slices.ContainsFunc(ntfs.Stat(v.fs, folder), func(i *ntfs.FileInfo) bool { return i.IsDir }) {
+			return nil, false, fmt.Errorf("%s is not a folder", dir)
+		}
+	}
+	var out []Entry
+	for _, info := range ntfs.ListDir(v.fs, folder) {
+		if listed(info, dir) && byName(info.Name, after) > 0 {
+			out = append(out, Entry{Path: path.Join(dir, info.Name), Dir: info.IsDir, Size: info.Size})
+		}
+	}
+	slices.SortFunc(out, func(a, b Entry) int { return byName(path.Base(a.Path), path.Base(b.Path)) })
+	out = slices.CompactFunc(out, func(a, b Entry) bool { return a.Path == b.Path })
+	if len(out) > limit {
+		return out[:limit], true, nil
+	}
+	return out, false, nil
+}
+
+// byName orders names the way Explorer shows them, case aside.
+func byName(a, b string) int {
+	return cmp.Or(strings.Compare(strings.ToLower(a), strings.ToLower(b)), strings.Compare(a, b))
+}
+
+// listed leaves out the files NTFS keeps for itself at the root, the folder's
+// own entry and alternate data streams.
+func listed(info *ntfs.FileInfo, dir string) bool {
+	return info.Name != "" && info.Name != "." && !strings.Contains(info.Name, ":") && (dir != "" || !strings.HasPrefix(info.Name, "$"))
+}
+
 // Walk calls fn for every file and folder of the volume, each folder before
 // what it holds. The files NTFS keeps for itself and alternate data streams
 // are left out.
@@ -74,7 +117,7 @@ func (v *Volume) Walk(fn func(Entry) error) (err error) {
 	var walk func(dir *ntfs.MFT_ENTRY, prefix string) error
 	walk = func(dir *ntfs.MFT_ENTRY, prefix string) error {
 		for _, info := range ntfs.ListDir(v.fs, dir) {
-			if info.Name == "" || info.Name == "." || strings.Contains(info.Name, ":") || (prefix == "" && strings.HasPrefix(info.Name, "$")) {
+			if !listed(info, prefix) {
 				continue
 			}
 			p := path.Join(prefix, info.Name)

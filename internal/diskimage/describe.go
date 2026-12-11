@@ -24,6 +24,12 @@ const (
 	SystemRunning = "running"
 	// SystemOS is "windows" or "linux" for a disk that holds a system.
 	SystemOS = "os"
+	// SystemWindowsProduct and SystemWindowsRelease name a Windows, such as
+	// "Windows 11 Pro" and "24H2".
+	SystemWindowsProduct = "windows.product"
+	SystemWindowsRelease = "windows.release"
+	// SystemLinuxDistro is the PRETTY_NAME of the distribution's os-release.
+	SystemLinuxDistro = "linux.distro"
 )
 
 // Describe reads the partition table of the image with id's serial and GUID.

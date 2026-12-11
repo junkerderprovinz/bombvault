@@ -139,3 +139,22 @@ func TestADesktopRefusalNamesTheFolderAndWhereTheLinkLeads(t *testing.T) {
 		}
 	}
 }
+
+func TestADesktopCopyOutOfAnImageNamesTheFolderAndWhereTheLinkLeads(t *testing.T) {
+	data, outside, links := plantedLinks(t)
+	f := newDiskFixture(t)
+	image := f.diskImageOf(t)
+	f.svc.cfg.HostMountRoot, f.svc.cfg.HostSourceRoot = "/", "/"
+
+	for _, link := range links {
+		folder := filepath.Join(data, link, "Restored")
+		target := strings.TrimPrefix(hostfs.Virtual(folder), "/")
+		res := f.do("POST", "/api/disks/images/"+image+"/extract", map[string]any{"paths": []string{"/Partition 1/Folder A"}, "target": target})
+		if res["ok"] == true || res["code"] != "link-out-of-mount" || res["at"] != folder || res["suggest"] != filepath.Join(outside, "Restored") {
+			t.Errorf("%s: extract = %v, want the code with %s and where the link leads", link, res, folder)
+		}
+	}
+	if entries, _ := os.ReadDir(outside); len(entries) > 0 {
+		t.Errorf("%s got %s through the link", outside, entries[0].Name())
+	}
+}

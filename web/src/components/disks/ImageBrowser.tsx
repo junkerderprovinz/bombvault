@@ -3,13 +3,14 @@ import { useEffect, useState } from "react";
 import type { FileEntry } from "../../lib/api";
 import { extractImageFiles, listImageFiles, type DiskImage } from "../../lib/disks";
 import { useT } from "../../lib/i18n";
+import { placementErrorText } from "../../lib/placementCodes";
 import { formatRecent } from "../../lib/reltime";
 import { useToast } from "../../lib/toast";
 import { Button } from "../Button";
 import { FolderBrowser } from "../FolderBrowser";
 import { IconDownload } from "../navGlyphs";
 import { Selector } from "../Selector";
-import { SnapshotFileTree } from "../SnapshotFileTree";
+import { SnapshotFileTree, type LazyFolders } from "../SnapshotFileTree";
 
 /**
  * ImageBrowser opens an image as a tree, one folder per partition, and copies
@@ -26,12 +27,19 @@ export function ImageBrowser({ images, startImage, hostMountRoot }: { images: Di
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [target, setTarget] = useState("");
   const [busy, setBusy] = useState(false);
+  // next is where each big folder's following page starts; opened keeps a
+  // folder from being asked for twice.
+  const [next, setNext] = useState<Map<string, string>>(new Map());
+  const [opened, setOpened] = useState<Set<string>>(new Set());
+  const [inFlight, setInFlight] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     if (!imageId) return;
     let alive = true;
     setLoading(true);
     setPicked(new Set());
+    setNext(new Map());
+    setOpened(new Set());
     listImageFiles(imageId)
       .then((res) => {
         if (!alive) return;
@@ -45,6 +53,39 @@ export function ImageBrowser({ images, startImage, hostMountRoot }: { images: Di
     };
   }, [imageId, t]);
 
+  async function load(folder: string, after: string) {
+    setInFlight((s) => new Set(s).add(folder));
+    const res = await listImageFiles(imageId, folder, after).catch(() => null);
+    setInFlight((s) => {
+      const out = new Set(s);
+      out.delete(folder);
+      return out;
+    });
+    if (!res?.ok) {
+      push(t("disks.browseFailed"), "fail");
+      return;
+    }
+    setFiles((fs) => [...fs, ...res.files.map((f) => ({ path: f.path, type: f.type, size: f.size ?? 0 }))]);
+    setNext((m) => {
+      const out = new Map(m);
+      if (res.next) out.set(folder, res.next);
+      else out.delete(folder);
+      return out;
+    });
+  }
+
+  const lazy: LazyFolders = {
+    onOpen: (folder) => {
+      if (opened.has(folder)) return;
+      setOpened((s) => new Set(s).add(folder));
+      void load(folder, "");
+    },
+    onMore: (folder) => void load(folder, next.get(folder) ?? ""),
+    more: new Set(next.keys()),
+    loading: inFlight,
+    moreLabel: t("common.loadMore"),
+  };
+
   async function extract() {
     setBusy(true);
     const res = await extractImageFiles(imageId, [...picked], target).catch(() => null);
@@ -52,7 +93,7 @@ export function ImageBrowser({ images, startImage, hostMountRoot }: { images: Di
     if (res?.ok) {
       push(t("disks.extracted", res.count).replace("{target}", target), "success");
       setPicked(new Set());
-    } else push(t("disks.extractFailed"), "fail");
+    } else push(res?.code ? placementErrorText(t, lang, res, "disks.extractFailed") : t("disks.extractFailed"), "fail");
   }
 
   return (
@@ -73,6 +114,7 @@ export function ImageBrowser({ images, startImage, hostMountRoot }: { images: Di
           error={failed}
           filter={filter}
           onFilterChange={setFilter}
+          lazy={lazy}
           selected={picked}
           onToggle={(path) => {
             const next = new Set(picked);
