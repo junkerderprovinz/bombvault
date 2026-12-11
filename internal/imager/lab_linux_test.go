@@ -780,8 +780,8 @@ umount %[1]s/boot/efi`, m, cache, src))
 	if newGUID == oldGUID {
 		t.Fatalf("the pool kept its GUID %s", oldGUID)
 	}
-	if out := sh(t, "zdb -C -U "+chk+"/etc/zfs/zpool.cache rpool | awk '$1 == \"pool_guid:\" {print $2}'"); out != newGUID {
-		t.Errorf("the restored zpool.cache names pool %s, the pool is %s", out, newGUID)
+	if out := sh(t, "zdb -C -U "+chk+"/etc/zfs/zpool.cache | awk '$1 == \"pool_guid:\" {print $2}'"); out != newGUID {
+		t.Errorf("the restored zpool.cache names pool %q, the pool is %s", out, newGUID)
 	}
 	unpacked := t.TempDir()
 	sh(t, fmt.Sprintf("unmkinitramfs $(ls %s/boot/initrd.img-* | tail -n 1) %s", chk, unpacked))
