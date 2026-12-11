@@ -27,7 +27,7 @@ const (
 
 // Protocol is the version of the requests below; the instance refuses a
 // helper that speaks another one and offers to set it up again.
-const Protocol = 2
+const Protocol = 3
 
 // Verbs the helper answers.
 const (
@@ -37,6 +37,14 @@ const (
 	VerbMap     = "map"
 	VerbBackup  = "backup"
 	VerbRelease = "release"
+	// VerbTarget opens the whole disk Device for a restore and hands over a
+	// descriptor to write it through, VerbSync flushes it and has the
+	// kernel read its new partition table.
+	VerbTarget = "target"
+	VerbSync   = "sync"
+	// VerbRestore rebuilds what a file mode image keeps as files on the
+	// disk its blocks went onto.
+	VerbRestore = "restore"
 	// VerbWrite writes the image passed as the request's descriptor onto
 	// the removable whole disk Device, for the rescue stick.
 	VerbWrite = "write"
@@ -52,11 +60,15 @@ const (
 
 // Request is one request on the socket.
 type Request struct {
-	Verb   string         `json:"verb"`
-	Disks  []string       `json:"disks,omitempty"`
-	Device string         `json:"device,omitempty"`
-	FSType string         `json:"fstype,omitempty"`
-	Backup *BackupRequest `json:"backup,omitempty"`
+	Verb  string   `json:"verb"`
+	Disks []string `json:"disks,omitempty"`
+	// Mode is how the disk set asks to be read, linuxdisk.ModeFiles or
+	// ModeBlock. A set that can't be read in block mode is refused then.
+	Mode    string          `json:"mode,omitempty"`
+	Device  string          `json:"device,omitempty"`
+	FSType  string          `json:"fstype,omitempty"`
+	Backup  *BackupRequest  `json:"backup,omitempty"`
+	Restore *RestoreRequest `json:"restore,omitempty"`
 }
 
 // BackupRequest asks for restic to back up one file set of the open
@@ -69,6 +81,22 @@ type BackupRequest struct {
 	Host     string            `json:"host,omitempty"`
 	Parent   string            `json:"parent,omitempty"`
 	Excludes []string          `json:"excludes,omitempty"`
+}
+
+// RestoreRequest asks for the file sets of an image to come back onto the
+// disk Device, which holds the image's blocks already. Records are those of
+// the image's disk, Repo and Env where its snapshots lie.
+type RestoreRequest struct {
+	Device  string            `json:"device"`
+	Records map[string][]byte `json:"records"`
+	Repo    string            `json:"repo"`
+	Env     map[string]string `json:"env,omitempty"`
+}
+
+// RestoreEvent is how far a restore got, as linuxdisk.ImageRestore tells it.
+type RestoreEvent struct {
+	Phase string  `json:"phase"`
+	Done  float64 `json:"done"`
 }
 
 // Response is one message back. A backup sends an Event for each line
@@ -84,6 +112,7 @@ type Response struct {
 	Open   *Opened           `json:"open,omitempty"`
 	Ranges []linuxdisk.Range `json:"ranges,omitempty"`
 	Exit   *int              `json:"exit,omitempty"`
+	Notes  []linuxdisk.Note  `json:"notes,omitempty"`
 }
 
 // Hello tells the instance which helper it talks to.
@@ -130,7 +159,7 @@ func ResticArgs(b BackupRequest, path string, rclone bool) ([]string, error) {
 		args = append(args, "--host="+b.Host)
 	}
 	if b.Parent != "" {
-		if !regexp.MustCompile(`^[0-9a-f]{8,64}$`).MatchString(b.Parent) {
+		if !snapshotID.MatchString(b.Parent) {
 			return nil, fmt.Errorf("parent %q is no snapshot ID", b.Parent)
 		}
 		args = append(args, "--parent="+b.Parent)
@@ -149,6 +178,27 @@ func ResticArgs(b BackupRequest, path string, rclone bool) ([]string, error) {
 	}
 	return append(args, "--", path), nil
 }
+
+// ResticRestoreArgs builds the restic command line that restores snap into
+// target for a restore run by root, which leaves the user's cache alone.
+func ResticRestoreArgs(r RestoreRequest, snap linuxdisk.FileSnapshot, target string, rclone bool) ([]string, error) {
+	if r.Repo == "" {
+		return nil, fmt.Errorf("no repository")
+	}
+	if !snapshotID.MatchString(snap.ID) {
+		return nil, fmt.Errorf("%q is no snapshot ID", snap.ID)
+	}
+	if !strings.HasPrefix(snap.Path, "/") || strings.ContainsAny(snap.Path, "\n\x00") {
+		return nil, fmt.Errorf("path %q", snap.Path)
+	}
+	args := []string{"restore", "--json", "--sparse", "--no-cache", "--repo=" + r.Repo}
+	if rclone {
+		args = append(args, "--option=rclone.program="+Rclone)
+	}
+	return append(args, "--target="+target, "--", snap.ID+":"+snap.Path), nil
+}
+
+var snapshotID = regexp.MustCompile(`^[0-9a-f]{8,64}$`)
 
 // ResticEnv keeps the allowed variables of env, sorted, with a fixed PATH.
 func ResticEnv(env map[string]string) []string {

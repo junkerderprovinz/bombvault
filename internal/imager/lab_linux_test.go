@@ -4,7 +4,6 @@ package imager
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -20,6 +19,7 @@ import (
 	"time"
 
 	"github.com/junkerderprovinz/bombvault/internal/diskimage"
+	"github.com/junkerderprovinz/bombvault/internal/diskimage/diskimagetest"
 	"github.com/junkerderprovinz/bombvault/internal/diskimage/linuxdisk"
 )
 
@@ -95,8 +95,9 @@ func labServer(t *testing.T, root string) Source {
 	return Source{Socket: path}
 }
 
-// openSet opens the disks with the given device paths.
-func openSet(t *testing.T, src Source, devs ...string) *Set {
+// identities are the identities the helper's probe gives the disks with the
+// given device paths.
+func identities(t *testing.T, src Source, devs ...string) []diskimage.Identity {
 	t.Helper()
 	ctx := context.Background()
 	c, err := src.dial(ctx)
@@ -116,7 +117,13 @@ func openSet(t *testing.T, src Source, devs ...string) *Set {
 		}
 		ids = append(ids, identity(d))
 	}
-	set, err := src.OpenSet(ctx, ids)
+	return ids
+}
+
+// openSet opens the disks with the given device paths.
+func openSet(t *testing.T, src Source, devs ...string) *Set {
+	t.Helper()
+	set, err := src.OpenSet(context.Background(), identities(t, src, devs...))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -180,23 +187,11 @@ func backupFiles(t *testing.T, set *Set, repo string) []string {
 	t.Helper()
 	var snaps []string
 	for i := range set.Plan().Files {
-		var id string
-		err := set.Backup(context.Background(), i, BackupRequest{Repo: repo, Env: map[string]string{"RESTIC_PASSWORD": labKey}}, func(line string) {
-			var ev struct {
-				MessageType string `json:"message_type"`
-				SnapshotID  string `json:"snapshot_id"`
-			}
-			if json.Unmarshal([]byte(line), &ev) == nil && ev.MessageType == "summary" {
-				id = ev.SnapshotID
-			}
-		})
+		snap, err := set.Backup(context.Background(), i, BackupRequest{Repo: repo, Env: map[string]string{"RESTIC_PASSWORD": labKey}}, nil)
 		if err != nil {
 			t.Fatal(err)
 		}
-		if id == "" {
-			t.Fatalf("restic named no snapshot for file set %d", i)
-		}
-		snaps = append(snaps, id)
+		snaps = append(snaps, snap.ID)
 	}
 	return snaps
 }
@@ -605,6 +600,98 @@ func restoreSystem(t *testing.T, target string, newUUID bool) {
 		t.Errorf("no firmware entry for the ESP %s:\n%s", esp, entries)
 	}
 	t.Logf("firmware entries:\n%s", entries)
+}
+
+// filesSource opens disk sets the way the app does for a set in file mode,
+// with the file sets backed up into r.
+type filesSource struct {
+	Source
+	r linuxdisk.FileRepo
+}
+
+func (s filesSource) Open(ctx context.Context, ids []diskimage.Identity) ([]diskimage.Disk, error) {
+	return s.OpenFiles(ctx, ids, linuxdisk.ModeFiles, s.r)
+}
+
+// TestLabRunningSystemDiskComesBackThroughTheHelper images the system disk
+// attached as BV_LAB_SUBJECT the way the app images a running system, its
+// root mounted and its files in snapshots beside the blocks, and restores
+// it onto BV_LAB_TARGET3 through the helper as the app does. The subject
+// stays attached, so the root comes back with a new UUID. The lab then
+// boots the target with BIOS and UEFI.
+func TestLabRunningSystemDiskComesBackThroughTheHelper(t *testing.T) {
+	labOnly(t)
+	subject, target := os.Getenv("BV_LAB_SUBJECT"), os.Getenv("BV_LAB_TARGET3")
+	if subject == "" || target == "" {
+		t.Skip("no system disk attached")
+	}
+	ctx := context.Background()
+	m := filepath.Join(t.TempDir(), "sys")
+	root := linuxdisk.PartPath(subject, 1)
+	sh(t, fmt.Sprintf("mkdir -p %[2]s && mount %[1]s %[2]s", root, m))
+	t.Cleanup(func() { _ = exec.Command("umount", m).Run() })
+	src := labServer(t, m)
+
+	files := linuxdisk.FileRepo{
+		Location: newRepo(t), Env: []string{"RESTIC_PASSWORD=" + labKey}, Host: "lab",
+		Tags: []string{diskimage.FilesTag("lab"), diskimage.RunTag("1")},
+	}
+	store := diskimagetest.NewRepo()
+	res, err := diskimage.Backup(ctx, diskimage.BackupOptions{
+		SetID: "lab", Source: filesSource{src, files}, Disks: identities(t, src, subject), Repo: store,
+		StageDir: t.TempDir(), CacheDir: t.TempDir(), Budget: 256 << 20, Tags: []string{diskimage.RunTag("1")},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	snap, key := res.Summary.SnapshotID, res.Disks[0].Key
+	t.Logf("imaged %d bytes beside the files", res.Disks[0].Used)
+
+	tg, err := src.OpenTarget(ctx, identities(t, src, target)[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = tg.Close() }()
+	plan, err := diskimage.PlanRestore(ctx, store, snap, key, tg.Identity(), diskimage.GrowNone)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := diskimage.Restore(ctx, diskimage.RestoreOptions{Repo: store, Plan: plan, Target: tg}); err != nil {
+		t.Fatal(err)
+	}
+	records, err := diskimage.ReadRecords(ctx, store, snap, key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var phases []string
+	notes, err := tg.(*Target).RestoreFiles(ctx, records, files, func(phase string, _ float64) {
+		if len(phases) == 0 || phases[len(phases)-1] != phase {
+			phases = append(phases, phase)
+		}
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Equal(phases, []string{"files", "boot"}) {
+		t.Errorf("phases %v", phases)
+	}
+	if !slices.ContainsFunc(notes, func(n linuxdisk.Note) bool { return n.Code == linuxdisk.NoteFirmwareFallback }) {
+		t.Errorf("notes %+v", notes)
+	}
+
+	old, got := blkid(t, root, "UUID"), blkid(t, linuxdisk.PartPath(target, 1), "UUID")
+	if got == old {
+		t.Errorf("root UUID %s kept though the subject holds it", got)
+	}
+	check := t.TempDir()
+	sh(t, fmt.Sprintf("mount -o ro %s %s", linuxdisk.PartPath(target, 1), check))
+	defer func() { _ = exec.Command("umount", check).Run() }()
+	sameTree(t, m+"/usr/bin", check+"/usr/bin")
+	sameTree(t, m+"/etc/apt", check+"/etc/apt")
+	if fstab := sh(t, "cat "+check+"/etc/fstab"); strings.Contains(fstab, old) {
+		t.Errorf("fstab still names the old root:\n%s", fstab)
+	}
+	t.Logf("root UUID %s, was %s, notes %+v", got, old, notes)
 }
 
 // TestLabZFSPoolComesBackInFileMode backs up a mirrored pool with a log

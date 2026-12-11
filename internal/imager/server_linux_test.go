@@ -147,7 +147,7 @@ func TestClientReadsADenialSentBeforeItsRequest(t *testing.T) {
 
 func TestHelperRefusesDisksItDoesNotHave(t *testing.T) {
 	c := startServer(t, os.Getuid())
-	_, _, err := c.Open(context.Background(), []string{"sdz"})
+	_, _, err := c.Open(context.Background(), []string{"sdz"}, "")
 	var e *Error
 	if !errors.As(err, &e) || e.Code != CodeInvalid {
 		t.Fatalf("err = %v", err)

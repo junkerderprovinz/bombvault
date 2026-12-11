@@ -1,11 +1,13 @@
 package imager
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
+	"log"
 	"os"
 	"slices"
 	"strings"
@@ -13,6 +15,7 @@ import (
 
 	"github.com/junkerderprovinz/bombvault/internal/diskimage"
 	"github.com/junkerderprovinz/bombvault/internal/diskimage/linuxdisk"
+	"github.com/junkerderprovinz/bombvault/internal/progress"
 )
 
 // ErrNoHelper is a call to a helper that isn't set up or not running.
@@ -97,6 +100,23 @@ func (s Source) Open(ctx context.Context, disks []diskimage.Identity) ([]diskima
 	return set.Disks(), nil
 }
 
+// OpenFiles freezes the disks like Open, as mode asks. In file mode it backs
+// each file set up into r and records the snapshots in the layout of every
+// disk, and a file set that can't be backed up whole fails the call.
+func (s Source) OpenFiles(ctx context.Context, ids []diskimage.Identity, mode string, r linuxdisk.FileRepo) ([]diskimage.Disk, error) {
+	set, err := s.openSet(ctx, ids, mode)
+	if err != nil {
+		return nil, err
+	}
+	if set.Plan().Mode == linuxdisk.ModeFiles {
+		if err := set.backupFiles(ctx, r); err != nil {
+			set.release()
+			return nil, err
+		}
+	}
+	return set.Disks(), nil
+}
+
 // Set is an open Linux disk set: its disks for the block part of the image
 // and, in file mode, the file systems restic backs up beside them.
 type Set struct {
@@ -105,13 +125,19 @@ type Set struct {
 	opened Opened
 	files  map[string]*os.File
 	disks  []diskimage.Disk
-	mu     sync.Mutex
-	open   int
-	once   sync.Once
+	// records are the records of each disk, which the layouts share.
+	records []map[string][]byte
+	mu      sync.Mutex
+	open    int
+	once    sync.Once
 }
 
 // OpenSet freezes the disks through the helper.
 func (s Source) OpenSet(ctx context.Context, ids []diskimage.Identity) (*Set, error) {
+	return s.openSet(ctx, ids, "")
+}
+
+func (s Source) openSet(ctx context.Context, ids []diskimage.Identity, mode string) (*Set, error) {
 	c, err := s.dial(ctx)
 	if err != nil {
 		return nil, err
@@ -130,7 +156,7 @@ func (s Source) OpenSet(ctx context.Context, ids []diskimage.Identity) (*Set, er
 		}
 		names = append(names, name)
 	}
-	opened, files, err := c.Open(ctx, names)
+	opened, files, err := c.Open(ctx, names, mode)
 	if err != nil {
 		_ = c.Close()
 		return nil, err
@@ -183,10 +209,11 @@ func (set *Set) build(names []string) error {
 		if err != nil {
 			return err
 		}
-		files["stack.json"] = stackJSON
-		files["plan.json"] = planJSON
+		files[linuxdisk.RecordStack] = stackJSON
+		files[linuxdisk.RecordPlan] = planJSON
 		d.SetFiles(files)
 		set.disks = append(set.disks, d)
+		set.records = append(set.records, files)
 	}
 	for _, name := range plan.Volumes {
 		f, ok := set.files["zvol:"+name]
@@ -260,11 +287,114 @@ func (set *Set) Plan() linuxdisk.Plan { return set.opened.Plan }
 // Stack is the stack of the set as it stood before any snapshot.
 func (set *Set) Stack() linuxdisk.Stack { return set.opened.Stack }
 
-// Backup has restic back up file set i of the plan.
-func (set *Set) Backup(ctx context.Context, i int, b BackupRequest, onEvent func(string)) error {
+// Backup has restic back up file set i of the plan, telling onEvent each
+// JSON line it prints. A file restic could not read fails the run, unless
+// it went away from the live file system, where it would be missing anyway.
+func (set *Set) Backup(ctx context.Context, i int, b BackupRequest, onEvent func(string)) (linuxdisk.FileSnapshot, error) {
 	b.Set = i
-	_, err := set.c.Backup(ctx, b, onEvent)
-	return err
+	var out backupOutcome
+	code, err := set.c.Backup(ctx, b, func(line string) {
+		out.read(line)
+		if onEvent != nil {
+			onEvent(line)
+		}
+	})
+	return out.snapshot(set.Plan().Files[i].Target, set.Paths()[i], code, err)
+}
+
+// backupFiles backs every file set up into r and records the snapshots in
+// the layout of each disk.
+func (set *Set) backupFiles(ctx context.Context, r linuxdisk.FileRepo) error {
+	env := envMap(r.Env)
+	sink := progress.SinkFrom(ctx)
+	n := len(set.Paths())
+	snaps := make([]linuxdisk.FileSnapshot, 0, n)
+	for i := range n {
+		snap, err := set.Backup(ctx, i, BackupRequest{Repo: r.Location, Env: env, Tags: r.Tags, Host: r.Host}, func(line string) {
+			var st struct {
+				Type string  `json:"message_type"`
+				Done float64 `json:"percent_done"`
+			}
+			if sink != nil && json.Unmarshal([]byte(line), &st) == nil && st.Type == "status" {
+				sink((float64(i) + st.Done) / float64(n) * 100)
+			}
+		})
+		if err != nil {
+			return err
+		}
+		snaps = append(snaps, snap)
+	}
+	b, err := json.Marshal(snaps)
+	if err != nil {
+		return err
+	}
+	for _, recs := range set.records {
+		recs[linuxdisk.RecordFiles] = b
+	}
+	return nil
+}
+
+// envMap turns KEY=value pairs into the map a request carries.
+func envMap(env []string) map[string]string {
+	out := map[string]string{}
+	for _, kv := range env {
+		if k, v, ok := strings.Cut(kv, "="); ok {
+			out[k] = v
+		}
+	}
+	return out
+}
+
+// backupOutcome is what restic's JSON lines tell of one backup: the
+// snapshot, how much it held, and the files it could not read, apart from
+// those that were gone by the time it got to them.
+type backupOutcome struct {
+	id     string
+	bytes  int64
+	unread []string
+	gone   int
+}
+
+// snapshot is the file set at path, mounted at target, once restic ended
+// with code and err.
+func (o backupOutcome) snapshot(target, path string, code int, err error) (linuxdisk.FileSnapshot, error) {
+	switch {
+	case len(o.unread) > 0:
+		return linuxdisk.FileSnapshot{}, fmt.Errorf("restic couldn't read %d files of %s, %s for one, so the image would be missing them", len(o.unread), target, o.unread[0])
+	case err != nil && code != 3:
+		return linuxdisk.FileSnapshot{}, fmt.Errorf("back up the files of %s: %w", target, err)
+	case o.id == "":
+		return linuxdisk.FileSnapshot{}, fmt.Errorf("restic made no snapshot of the files of %s", target)
+	}
+	if o.gone > 0 {
+		log.Printf("imager: %d files of %s went away while restic read them", o.gone, target)
+	}
+	return linuxdisk.FileSnapshot{ID: o.id, Path: path, Bytes: o.bytes}, nil
+}
+
+func (o *backupOutcome) read(line string) {
+	var m struct {
+		Type  string `json:"message_type"`
+		ID    string `json:"snapshot_id"`
+		Bytes int64  `json:"total_bytes_processed"`
+		Error struct {
+			Message string `json:"message"`
+		} `json:"error"`
+		Item string `json:"item"`
+	}
+	if json.Unmarshal([]byte(line), &m) != nil {
+		return
+	}
+	switch m.Type {
+	case "summary":
+		o.id, o.bytes = m.ID, m.Bytes
+	case "error":
+		if strings.Contains(m.Error.Message, "no such file or directory") {
+			o.gone++
+			return
+		}
+		o.unread = append(o.unread, cmp.Or(m.Item, m.Error.Message))
+	}
 }
 
 // Close releases the set at once, for a run that never hands its disks on.
@@ -293,4 +423,86 @@ func (set *Set) release() {
 		_ = set.c.Release(context.Background())
 		_ = set.c.Close()
 	})
+}
+
+// OpenTarget opens the disk id names for a restore through the helper.
+func (s Source) OpenTarget(ctx context.Context, id diskimage.Identity) (diskimage.Target, error) {
+	c, err := s.dial(ctx)
+	if err != nil {
+		return nil, err
+	}
+	st, err := c.Probe(ctx)
+	if err != nil {
+		_ = c.Close()
+		return nil, err
+	}
+	name, ok := matchDisk(st, id)
+	if !ok {
+		_ = c.Close()
+		return nil, fmt.Errorf("the disk %s %s is not attached", id.Model, id.Serial)
+	}
+	d, _ := st.Device(name)
+	f, err := c.Target(ctx, name)
+	if err != nil {
+		_ = c.Close()
+		return nil, err
+	}
+	return &Target{c: c, f: f, name: name, id: identity(d)}, nil
+}
+
+// Target is a disk the helper opened for a restore. Its connection stays
+// open until Close, so the restore of a file mode image goes onto the very
+// disk that took its blocks.
+type Target struct {
+	c    *Client
+	f    *os.File
+	name string
+	id   diskimage.Identity
+}
+
+var _ diskimage.Target = (*Target)(nil)
+
+func (t *Target) WriteAt(p []byte, off int64) (int, error) { return t.f.WriteAt(p, off) }
+
+// ReadAt reads the disk, which lets a two-way restore skip what matches.
+func (t *Target) ReadAt(p []byte, off int64) (int, error) { return t.f.ReadAt(p, off) }
+
+func (t *Target) Identity() diskimage.Identity { return t.id }
+
+// Sync flushes the disk and has the helper make the kernel read the
+// partition table the image wrote.
+func (t *Target) Sync() error {
+	if err := t.f.Sync(); err != nil {
+		return err
+	}
+	return t.c.Sync(context.Background())
+}
+
+// RestoreFiles brings back what a file mode image keeps as files once its
+// blocks are on the disk, from the records of the image's disk and the
+// repository r its snapshots lie in.
+func (t *Target) RestoreFiles(ctx context.Context, records map[string][]byte, r linuxdisk.FileRepo, progress func(phase string, done float64)) ([]linuxdisk.Note, error) {
+	if t.f != nil {
+		if err := t.f.Close(); err != nil {
+			return nil, err
+		}
+		t.f = nil
+	}
+	return t.c.Restore(ctx, RestoreRequest{Device: t.name, Records: records, Repo: r.Location, Env: envMap(r.Env)}, func(line string) {
+		var ev RestoreEvent
+		if progress != nil && json.Unmarshal([]byte(line), &ev) == nil {
+			progress(ev.Phase, ev.Done)
+		}
+	})
+}
+
+func (t *Target) Close() error {
+	var err error
+	if t.f != nil {
+		err = t.f.Close()
+	}
+	if cErr := t.c.Close(); err == nil {
+		err = cErr
+	}
+	return err
 }
