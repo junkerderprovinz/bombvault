@@ -62,8 +62,6 @@ func CLI(args []string, stdout, stderr io.Writer, packed Tools, app bool) int {
 		return 1
 	}
 	switch args[0] {
-	case "serve-imager":
-		return serveImager(args[1:], stderr)
 	case "run":
 		return run(paths, args[1:], stderr, packed)
 	case "status":
