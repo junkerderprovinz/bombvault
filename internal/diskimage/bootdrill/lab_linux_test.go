@@ -142,7 +142,7 @@ func TestALabStartTestSeesAGoodStartAndALoop(t *testing.T) {
 				img := images[c.disk]
 				start := time.Now()
 				res, err := Run(ctx, Options{Repo: img.repo, Snapshot: img.snap, Dir: work, Runner: r, MemoryMiB: 512, Watch: watch})
-				t.Logf("%s after %s: %+v, %d bytes of screen", r.Name(), time.Since(start).Round(time.Second), res, len(res.Screenshot))
+				t.Logf("%s after %s: %s %s, %d resets, %d bytes of screen", r.Name(), time.Since(start).Round(time.Second), res.Outcome, res.Reason, res.Resets, len(res.Screenshot))
 				if out != "" && len(res.Screenshot) > 0 {
 					_ = os.WriteFile(filepath.Join(out, r.Name()+"-"+strings.ToLower(c.disk)+".png"), res.Screenshot, 0o644) //nolint:gosec // G306: a CI artifact
 				}
