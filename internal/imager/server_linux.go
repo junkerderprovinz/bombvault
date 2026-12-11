@@ -222,9 +222,10 @@ type session struct {
 	pools   map[string]bool
 	undo    []func(context.Context) error
 	sources map[string]bool
-	// target is the disk open for a restore, by its name.
-	target     *os.File
-	targetName string
+	// targets are the disks open for a restore, by their names, and
+	// written those this session opened for one.
+	targets map[string]*os.File
+	written map[string]bool
 }
 
 // do answers req. Of the descriptors fds that came with it, a write takes
@@ -263,7 +264,7 @@ func (x *session) do(ctx context.Context, cn conn, req Request, fds []int) error
 	case VerbTarget:
 		return x.openTarget(ctx, cn, req.Device)
 	case VerbSync:
-		return x.syncTarget(cn)
+		return x.syncTarget(cn, req.Device)
 	case VerbRestore:
 		if req.Restore == nil {
 			return &Error{Code: CodeInvalid, Msg: "restore without details"}
@@ -805,8 +806,8 @@ func (x *session) release(ctx context.Context) {
 			log.Printf("imager: cleanup: %v", err)
 		}
 	}
-	x.closeTarget()
-	x.targetName = ""
+	x.closeTargets()
+	x.written = nil
 	x.undo = nil
 	x.opened = nil
 	x.snaps = nil

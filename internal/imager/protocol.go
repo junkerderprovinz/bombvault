@@ -27,7 +27,7 @@ const (
 
 // Protocol is the version of the requests below; the instance refuses a
 // helper that speaks another one and offers to set it up again.
-const Protocol = 4
+const Protocol = 5
 
 // Verbs the helper answers.
 const (
@@ -90,12 +90,12 @@ type BackupRequest struct {
 }
 
 // RestoreRequest asks for the file sets of an image to come back onto the
-// disk Device, which holds the image's blocks already. Records are those of
-// the image's disk, Repo and Env where its snapshots lie. Keys are the
-// passphrases of its encrypted volumes, as linuxdisk.RestoreOptions takes
-// them.
+// disks Devices names for each disk of the image, which hold the image's
+// blocks already. Records are those of the image's disks, Repo and Env where
+// its snapshots lie. Keys are the passphrases of its encrypted volumes, as
+// linuxdisk.RestoreOptions takes them.
 type RestoreRequest struct {
-	Device  string            `json:"device"`
+	Devices map[string]string `json:"devices"`
 	Records map[string][]byte `json:"records"`
 	Keys    map[string][]byte `json:"keys,omitempty"`
 	Repo    string            `json:"repo"`

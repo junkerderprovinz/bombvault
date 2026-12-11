@@ -896,6 +896,98 @@ zpool import -d /dev -R %[1]s/pool labrpool_restored`, r))
 	}
 }
 
+// TestLabGroupOverTwoDisksComesBackOntoTwoTargets images a system whose root
+// lies on a volume group over a partition of each of two disks, in file mode
+// for its plain /boot, and restores it onto two other disks that one session
+// of the helper opened.
+func TestLabGroupOverTwoDisksComesBackOntoTwoTargets(t *testing.T) {
+	labOnly(t)
+	ctx := context.Background()
+	a, b := loop(t, "a", "500M"), loop(t, "b", "500M")
+	m := filepath.Join(t.TempDir(), "sys")
+	sh(t, fmt.Sprintf(`sgdisk -n1:0:+100M -t1:8300 -n2:0:0 -t2:8e00 %[1]s >/dev/null
+sgdisk -n1:0:0 -t1:8e00 %[2]s >/dev/null
+udevadm settle
+mkfs.ext4 -q -L labsboot %[1]sp1
+pvcreate -q %[1]sp2 %[2]sp1 && vgcreate -q labsvg %[1]sp2 %[2]sp1
+lvcreate -q -y -l 100%%FREE -n root labsvg
+mkfs.ext4 -q /dev/labsvg/root
+mkdir -p %[3]s && mount /dev/labsvg/root %[3]s
+mkdir -p %[3]s/boot %[3]s/etc && mount %[1]sp1 %[3]s/boot
+printf '/dev/mapper/labsvg-root / ext4 defaults 0 1\n' > %[3]s/etc/fstab
+echo 'ID=debian' > %[3]s/etc/os-release`, a, b, m))
+	t.Cleanup(func() {
+		_ = exec.Command("umount", "--recursive", m).Run()
+		_ = exec.Command("vgchange", "-q", "-an", "labsvg").Run()
+	})
+	fill(t, m, "root")
+	orig := t.TempDir()
+	sh(t, fmt.Sprintf("sync && cp -a %s/docs %s/", m, orig))
+
+	src := labServer(t, m)
+	here := newRepo(t)
+	files := linuxdisk.FileRepo{
+		Location: here, Env: []string{"RESTIC_PASSWORD=" + labKey}, Host: "lab",
+		Tags: []string{diskimage.FilesTag("lab"), diskimage.RunTag("1")},
+	}
+	repo := rescue.Repo{Location: here, Mode: restic.Mode{Encrypted: true, Password: labKey}}
+	cat := rescue.ResticCatalog{Restic: restic.Restic{Bin: "restic", CacheDir: t.TempDir()}, Work: t.TempDir()}
+	if _, err := cat.Backup(ctx, repo, "lab", filesSource{src, files}, identities(t, src, a, b)); err != nil {
+		t.Fatal(err)
+	}
+	images, err := cat.Images(ctx, repo)
+	if err != nil || len(images) != 1 || len(images[0].Disks) != 2 {
+		t.Fatalf("images %+v: %v", images, err)
+	}
+	records := map[string][]byte{}
+	for i := range images[0].Disks {
+		recs, err := cat.Records(ctx, images[0], i)
+		if err != nil {
+			t.Fatal(err)
+		}
+		maps.Copy(records, recs)
+	}
+	sh(t, fmt.Sprintf(`umount --recursive %s
+vgchange -q -an labsvg
+losetup -d %s %s`, m, a, b))
+
+	c, d := loop(t, "c", "500M"), loop(t, "d", "500M")
+	sh(t, "sgdisk -o "+c+" >/dev/null && sgdisk -o "+d+" >/dev/null")
+	ts, err := src.OpenTargets(ctx, identities(t, src, c, d))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() {
+		for _, tg := range ts {
+			_ = tg.Close()
+		}
+	}()
+	for i, tg := range ts {
+		plan, err := cat.Plan(ctx, images[0], i, tg.Identity(), diskimage.GrowNone)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := cat.Restore(ctx, images[0], plan, tg, false, func(float64) {}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	targets := map[string]*Target{filepath.Base(a): ts[0], filepath.Base(b): ts[1]}
+	if _, err := RestoreFiles(ctx, targets, records, nil, files, nil); err != nil {
+		t.Fatal(err)
+	}
+
+	r := t.TempDir()
+	sh(t, fmt.Sprintf("udevadm settle && vgchange -q -ay labsvg && mount -o ro /dev/labsvg/root %s", r))
+	t.Cleanup(func() {
+		_ = exec.Command("umount", r).Run()
+		_ = exec.Command("vgchange", "-q", "-an", "labsvg").Run()
+	})
+	if got := sh(t, "pvs --noheadings -o pv_name -S vg_name=labsvg | sort"); !strings.Contains(got, filepath.Base(c)) || !strings.Contains(got, filepath.Base(d)) {
+		t.Errorf("labsvg lies on %q, want %s and %s", got, c, d)
+	}
+	sameTree(t, orig+"/docs", r+"/docs")
+}
+
 // TestLabZFSImageForTheStick images a disk whose system lives on a ZFS pool
 // in file mode into BV_STICK_REPO, for the rescue stick's end-to-end run to
 // restore, and writes the checksums of its files to BV_STICK_SUMS. The pool

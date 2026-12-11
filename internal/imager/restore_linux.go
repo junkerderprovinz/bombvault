@@ -58,10 +58,11 @@ func restoreTarget(st linuxdisk.Stack, name string, loops bool) (string, error) 
 
 // openTarget opens disk name for a restore and hands the instance a
 // descriptor to write the image's blocks through. The session keeps the
-// disk open until the restore of its files or the end of the session.
+// disk open until the restore of its files or the end of the session, and
+// takes more disks for an image that spans them.
 func (x *session) openTarget(ctx context.Context, cn conn, name string) error {
-	if x.targetName != "" {
-		return &Error{Code: CodeInvalid, Msg: "a disk is open for a restore already"}
+	if x.written[name] {
+		return &Error{Code: CodeInvalid, Msg: fmt.Sprintf("%s is open for this restore already", name)}
 	}
 	st, err := x.srv.probe(ctx)
 	if err != nil {
@@ -86,44 +87,53 @@ func (x *session) openTarget(ctx context.Context, cn conn, name string) error {
 		return err
 	}
 	defer closeAll([]int{fd})
-	x.target, x.targetName = f, name
+	if x.targets == nil {
+		x.targets, x.written = map[string]*os.File{}, map[string]bool{}
+	}
+	x.targets[name], x.written[name] = f, true
 	return cn.send(Response{FDs: []string{"target:" + name}}, []int{fd})
 }
 
-// syncTarget flushes the open target and has the kernel read the partition
-// table the image wrote, which takes rights the instance lacks.
-func (x *session) syncTarget(cn conn) error {
-	if x.target == nil {
-		return &Error{Code: CodeInvalid, Msg: "no disk is open for a restore"}
+// syncTarget flushes the open target name and has the kernel read the
+// partition table the image wrote, which takes rights the instance lacks.
+func (x *session) syncTarget(cn conn, name string) error {
+	f := x.targets[name]
+	if f == nil {
+		return &Error{Code: CodeInvalid, Msg: fmt.Sprintf("%s is not open for a restore", name)}
 	}
-	if err := x.target.Sync(); err != nil {
+	if err := f.Sync(); err != nil {
 		return err
 	}
-	err := unix.IoctlSetInt(int(x.target.Fd()), unix.BLKRRPART, 0) //nolint:gosec // G115: a file descriptor fits an int
+	err := unix.IoctlSetInt(int(f.Fd()), unix.BLKRRPART, 0) //nolint:gosec // G115: a file descriptor fits an int
 	if err != nil && !errors.Is(err, unix.ENOTTY) && !errors.Is(err, unix.EINVAL) {
 		return fmt.Errorf("re-read the partition table: %w", err)
 	}
 	return cn.send(Response{}, nil)
 }
 
-func (x *session) closeTarget() {
-	if x.target != nil {
-		_ = x.target.Close()
-		x.target = nil
+func (x *session) closeTargets() {
+	for name, f := range x.targets {
+		_ = f.Close()
+		delete(x.targets, name)
 	}
 }
 
-// restore rebuilds the stack of a file mode image on the disk its blocks
+// restore rebuilds the stack of a file mode image on the disks its blocks
 // went onto, restores its files from the repository and readies the system
-// on it for its start, sending how far it got as events. Only the disk this
-// session opened for the image's blocks takes it.
+// on them for its start, sending how far it got as events. Only disks this
+// session opened for the image's blocks take it.
 func (x *session) restore(ctx context.Context, cn conn, r RestoreRequest) error {
-	if x.targetName == "" || r.Device != x.targetName {
-		return &Error{Code: CodeInvalid, Msg: fmt.Sprintf("%s is not the disk this restore wrote the image onto", r.Device)}
+	if len(r.Devices) == 0 {
+		return &Error{Code: CodeInvalid, Msg: "the restore names no disk"}
 	}
-	// The steps claim the partitions of the disk, which its open whole
+	for _, name := range r.Devices {
+		if !x.written[name] {
+			return &Error{Code: CodeInvalid, Msg: fmt.Sprintf("%s is not a disk this restore wrote the image onto", name)}
+		}
+	}
+	// The steps claim the partitions of the disks, which their open wholes
 	// would refuse them.
-	x.closeTarget()
+	x.closeTargets()
 	im, ok, err := linuxdisk.ReadImage(r.Records)
 	if err != nil {
 		return &Error{Code: CodeInvalid, Msg: err.Error()}
@@ -135,12 +145,14 @@ func (x *session) restore(ctx context.Context, cn conn, r RestoreRequest) error 
 	if err != nil {
 		return err
 	}
-	if _, err := restoreTarget(st, r.Device, x.srv.Loops); err != nil {
-		return err
+	for _, name := range r.Devices {
+		if _, err := restoreTarget(st, name, x.srv.Loops); err != nil {
+			return err
+		}
 	}
 	var sendErr error
 	notes, err := linuxdisk.RestoreImage(ctx, linuxdisk.ImageRestore{
-		Image: im, Target: r.Device, Live: st, Keys: r.Keys,
+		Image: im, Targets: r.Devices, Live: st, Keys: r.Keys,
 		Mount:   filepath.Join(x.srv.StateDir, "restore"),
 		Machine: linuxdisk.MachineID(x.srv.Root),
 		Run:     x.srv.runStep(),

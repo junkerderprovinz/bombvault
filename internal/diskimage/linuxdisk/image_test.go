@@ -81,7 +81,7 @@ func TestRestoreImageRebuildsTheDiskAndBringsEveryFileSetBack(t *testing.T) {
 	var restored []string
 	var phases []string
 	notes, err := RestoreImage(context.Background(), ImageRestore{
-		Image: im, Target: "vdb", Live: live, Mount: "/run/restore",
+		Image: im, Targets: map[string]string{"sda": "vdb"}, Live: live, Mount: "/run/restore",
 		Run: func(_ context.Context, _ []byte, name string, args ...string) error {
 			ran = append(ran, name+" "+strings.Join(args, " "))
 			return nil
@@ -124,15 +124,54 @@ func TestRestoreImageRebuildsTheDiskAndBringsEveryFileSetBack(t *testing.T) {
 	}
 }
 
-func TestRestoreImageRefusesAnImageThatSpansDisks(t *testing.T) {
-	s := systemStack()
-	s.Devices = append(s.Devices, Device{Name: "sdb", Kind: KindDisk, Size: 100 * mib, PTType: "gpt"})
-	im, _, err := ReadImage(imageRecords(t, s, []FileSnapshot{{ID: "5f2c9d1e", Path: "/"}}))
+// spanningStack is a system whose root lies on a volume group over a
+// partition of each of two disks.
+func spanningStack() Stack {
+	return Stack{
+		System: map[string]string{"linux.bootloader": "grub", "linux.grub-efi": "x86_64-efi", "linux.initramfs": "initramfs-tools"},
+		Devices: []Device{
+			{Name: "sda", Kind: KindDisk, Size: 200 * mib, PTType: "gpt"},
+			{Name: "sda1", Kind: KindPart, Parents: []string{"sda"}, PartN: 1, Start: mib, Size: 199 * mib, FSType: "LVM2_member"},
+			{Name: "sdb", Kind: KindDisk, Size: 100 * mib, PTType: "gpt"},
+			{Name: "sdb1", Kind: KindPart, Parents: []string{"sdb"}, PartN: 1, Start: mib, Size: 99 * mib, FSType: "LVM2_member"},
+			{Name: "dm-0", Kind: KindLVM, Parents: []string{"sda1", "sdb1"}, FSType: "ext4", UUID: "0f3c7d6e", Mounts: []Mount{{Target: "/", Root: "/"}}},
+		},
+		Groups: []VolumeGroup{{Name: "vg0", UUID: "g1", PVs: []PhysicalVolume{{Device: "sda1", UUID: "p1"}, {Device: "sdb1", UUID: "p2"}}, LVs: []LogicalVolume{{Name: "root", Device: "dm-0"}}}},
+	}
+}
+
+func TestRestoreImageRebuildsAGroupThatSpansTwoDisksOntoTheirTargets(t *testing.T) {
+	s := spanningStack()
+	recs := imageRecords(t, s, []FileSnapshot{{ID: "5f2c9d1e", Path: "/", Bytes: 4 << 20}})
+	recs["sfdisk/sdb.dump"] = []byte("label: gpt\ndevice: /dev/sdb\n\n/dev/sdb1 : start=2048, size=202752, type=E6D6D379-F507-44C2-A23C-238F2A3DF928\n")
+	recs["lvm/vg0.vg"] = []byte("vg0 {\n}\n")
+	im, _, err := ReadImage(recs)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := im.Secrets(); err == nil || !strings.Contains(err.Error(), "disks") {
-		t.Fatalf("err = %v", err)
+	if _, err := im.Secrets(); err != nil {
+		t.Fatalf("an image over two disks: %v", err)
+	}
+	live := Stack{Devices: []Device{{Name: "vdb", Kind: KindDisk, Size: 400 * mib}, {Name: "vdc", Kind: KindDisk, Size: 200 * mib}}}
+	var ran []string
+	run := func(_ context.Context, _ []byte, name string, args ...string) error {
+		ran = append(ran, name+" "+strings.Join(args, " "))
+		return nil
+	}
+	files := func(context.Context, FileSnapshot, string, func(float64)) error { return nil }
+	o := ImageRestore{Image: im, Targets: map[string]string{"sda": "vdb"}, Live: live, Mount: "/run/restore", Run: run, Files: files}
+	if _, err := RestoreImage(context.Background(), o); err == nil || !strings.Contains(err.Error(), "sdb") {
+		t.Fatalf("a restore without a disk for sdb: %v", err)
+	}
+	o.Targets["sdb"] = "vdc"
+	if _, err := RestoreImage(context.Background(), o); err != nil {
+		t.Fatal(err)
+	}
+	joined := strings.Join(ran, "\n")
+	for _, want := range []string{"/dev/vdb", "/dev/vdc", "vgcfgrestore"} {
+		if !strings.Contains(joined, want) {
+			t.Errorf("no %s among:\n%s", want, joined)
+		}
 	}
 }
 

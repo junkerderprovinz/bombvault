@@ -442,6 +442,17 @@ func (set *Set) release() {
 
 // OpenTarget opens the disk id names for a restore through the helper.
 func (s Source) OpenTarget(ctx context.Context, id diskimage.Identity) (diskimage.Target, error) {
+	ts, err := s.OpenTargets(ctx, []diskimage.Identity{id})
+	if err != nil {
+		return nil, err
+	}
+	return ts[0], nil
+}
+
+// OpenTargets opens the disks ids name for the restore of an image that
+// spans them, all in one session of the helper, so the restore of its files
+// can rebuild what lies across them.
+func (s Source) OpenTargets(ctx context.Context, ids []diskimage.Identity) ([]*Target, error) {
 	c, err := s.dial(ctx)
 	if err != nil {
 		return nil, err
@@ -451,28 +462,46 @@ func (s Source) OpenTarget(ctx context.Context, id diskimage.Identity) (diskimag
 		_ = c.Close()
 		return nil, err
 	}
-	name, ok := matchDisk(st, id)
-	if !ok {
-		_ = c.Close()
-		return nil, fmt.Errorf("the disk %s %s is not attached", id.Model, id.Serial)
-	}
-	d, _ := st.Device(name)
-	f, err := c.Target(ctx, name)
-	if err != nil {
+	g := &targetGroup{}
+	var out []*Target
+	fail := func(err error) ([]*Target, error) {
+		for _, t := range out {
+			_ = t.f.Close()
+		}
 		_ = c.Close()
 		return nil, err
 	}
-	return &Target{c: c, f: f, name: name, id: identity(d)}, nil
+	for _, id := range ids {
+		name, ok := matchDisk(st, id)
+		if !ok {
+			return fail(fmt.Errorf("the disk %s %s is not attached", id.Model, id.Serial))
+		}
+		d, _ := st.Device(name)
+		f, err := c.Target(ctx, name)
+		if err != nil {
+			return fail(err)
+		}
+		out = append(out, &Target{c: c, f: f, name: name, id: identity(d), group: g})
+	}
+	g.open = len(out)
+	return out, nil
 }
 
-// Target is a disk the helper opened for a restore. Its connection stays
-// open until Close, so the restore of a file mode image goes onto the very
-// disk that took its blocks.
+// targetGroup counts the disks of one session of the helper still open for
+// a restore. The session ends with the last of them.
+type targetGroup struct {
+	open int
+}
+
+// Target is a disk the helper opened for a restore. Its session stays open
+// until Close, so the restore of a file mode image goes onto the very disks
+// that took its blocks.
 type Target struct {
-	c    *Client
-	f    *os.File
-	name string
-	id   diskimage.Identity
+	c     *Client
+	f     *os.File
+	name  string
+	id    diskimage.Identity
+	group *targetGroup
 }
 
 var _ diskimage.Target = (*Target)(nil)
@@ -490,20 +519,46 @@ func (t *Target) Sync() error {
 	if err := t.f.Sync(); err != nil {
 		return err
 	}
-	return t.c.Sync(context.Background())
+	return t.c.Sync(context.Background(), t.name)
+}
+
+// RestoreFiles brings back what a file mode image of one disk keeps as
+// files once its blocks are on the disk, from the records of the image and
+// the repository r its snapshots lie in.
+func (t *Target) RestoreFiles(ctx context.Context, records, keys map[string][]byte, r linuxdisk.FileRepo, progress func(phase string, done float64)) ([]linuxdisk.Note, error) {
+	im, ok, err := linuxdisk.ReadImage(records)
+	if err != nil {
+		return nil, err
+	}
+	if !ok || len(im.Stack.Disks()) != 1 {
+		return nil, errors.New("the records are not those of an image of one disk")
+	}
+	return RestoreFiles(ctx, map[string]*Target{im.Stack.Disks()[0].Name: t}, records, keys, r, progress)
 }
 
 // RestoreFiles brings back what a file mode image keeps as files once its
-// blocks are on the disk, from the records of the image's disk and the
-// repository r its snapshots lie in.
-func (t *Target) RestoreFiles(ctx context.Context, records, keys map[string][]byte, r linuxdisk.FileRepo, progress func(phase string, done float64)) ([]linuxdisk.Note, error) {
-	if t.f != nil {
-		if err := t.f.Close(); err != nil {
-			return nil, err
+// blocks are on targets, which name the disk each disk of the image went
+// onto. The targets come from one OpenTargets.
+func RestoreFiles(ctx context.Context, targets map[string]*Target, records, keys map[string][]byte, r linuxdisk.FileRepo, progress func(phase string, done float64)) ([]linuxdisk.Note, error) {
+	var c *Client
+	devices := map[string]string{}
+	for disk, t := range targets {
+		if c != nil && t.c != c {
+			return nil, errors.New("the disks of a restore were opened in different sessions")
 		}
-		t.f = nil
+		c = t.c
+		devices[disk] = t.name
+		if t.f != nil {
+			if err := t.f.Close(); err != nil {
+				return nil, err
+			}
+			t.f = nil
+		}
 	}
-	return t.c.Restore(ctx, RestoreRequest{Device: t.name, Records: records, Keys: keys, Repo: r.Location, Env: envMap(r.Env)}, func(line string) {
+	if c == nil {
+		return nil, errors.New("the restore names no disk")
+	}
+	return c.Restore(ctx, RestoreRequest{Devices: devices, Records: records, Keys: keys, Repo: r.Location, Env: envMap(r.Env)}, func(line string) {
 		var ev RestoreEvent
 		if progress != nil && json.Unmarshal([]byte(line), &ev) == nil {
 			progress(ev.Phase, ev.Done)
@@ -515,6 +570,15 @@ func (t *Target) Close() error {
 	var err error
 	if t.f != nil {
 		err = t.f.Close()
+		t.f = nil
+	}
+	g := t.group
+	if g == nil {
+		return err
+	}
+	t.group = nil
+	if g.open--; g.open > 0 {
+		return err
 	}
 	if cErr := t.c.Close(); err == nil {
 		err = cErr

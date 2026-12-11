@@ -190,6 +190,9 @@ func (s *Service) fileImage(ctx context.Context, img Image, disk int) (*linuxdis
 	if _, err := im.Secrets(); err != nil {
 		return nil, err
 	}
+	if n := len(im.Stack.Disks()); n > 1 {
+		return nil, fmt.Errorf("this image spans %d disks, and the stick can only restore an image of one disk", n)
+	}
 	if err := linuxdisk.CheckZFS(ctx, im, s.runStep); err != nil {
 		return nil, err
 	}
@@ -368,7 +371,7 @@ func (s *Service) restoreFiles(ctx context.Context, j *job, p *Plan) ([]linuxdis
 	// The disk boots in this machine, so a UEFI start gets its entry here.
 	_, uefi := os.Stat(filepath.Join(s.Root, "sys", "firmware", "efi"))
 	return linuxdisk.RestoreImage(ctx, linuxdisk.ImageRestore{
-		Image: *p.files, Target: p.dev.Name, Live: live, Keys: p.keys,
+		Image: *p.files, Targets: map[string]string{p.files.Stack.Disks()[0].Name: p.dev.Name}, Live: live, Keys: p.keys,
 		Mount:         filepath.Join(s.Work, "files"),
 		Machine:       linuxdisk.MachineID(root),
 		FirmwareEntry: uefi == nil,

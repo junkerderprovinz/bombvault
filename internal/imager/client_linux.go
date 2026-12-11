@@ -171,15 +171,15 @@ func (c *Client) Target(ctx context.Context, name string) (*os.File, error) {
 	return files[0], nil
 }
 
-// Sync flushes the disk open for a restore and has the kernel read its new
-// partition table.
-func (c *Client) Sync(ctx context.Context) error {
-	_, _, err := c.call(ctx, Request{Verb: VerbSync}, nil, nil)
+// Sync flushes disk name, open for a restore, and has the kernel read its
+// new partition table.
+func (c *Client) Sync(ctx context.Context, name string) error {
+	_, _, err := c.call(ctx, Request{Verb: VerbSync, Device: name}, nil, nil)
 	return err
 }
 
 // Restore has the helper bring back what a file mode image keeps as files
-// onto the disk this connection opened with Target. onEvent hears each
+// onto the disks this connection opened with Target. onEvent hears each
 // RestoreEvent as JSON.
 func (c *Client) Restore(ctx context.Context, r RestoreRequest, onEvent func(string)) ([]linuxdisk.Note, error) {
 	resp, _, err := c.call(ctx, Request{Verb: VerbRestore, Restore: &r}, nil, onEvent)

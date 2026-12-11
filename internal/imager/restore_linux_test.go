@@ -199,8 +199,8 @@ func recordsOf(t *testing.T, st linuxdisk.Stack) map[string][]byte {
 func TestTheHelperRestoresTheFilesOfAnImageOntoTheDiskItOpenedForIt(t *testing.T) {
 	c, disk, ran, out := restoreServer(t)
 	ctx := context.Background()
-	req := RestoreRequest{Device: "vdb", Records: fileModeRecords(t), Repo: "/srv/repo", Env: map[string]string{"RESTIC_PASSWORD": "pw", "RESTIC_TEST_OUT": out}}
-	if _, err := c.Restore(ctx, req, nil); err == nil || !strings.Contains(err.Error(), "not the disk") {
+	req := RestoreRequest{Devices: map[string]string{"sda": "vdb"}, Records: fileModeRecords(t), Repo: "/srv/repo", Env: map[string]string{"RESTIC_PASSWORD": "pw", "RESTIC_TEST_OUT": out}}
+	if _, err := c.Restore(ctx, req, nil); err == nil || !strings.Contains(err.Error(), "not a disk this restore wrote") {
 		t.Fatalf("a restore onto a disk the session did not open: %v", err)
 	}
 	f, err := c.Target(ctx, "vdb")
@@ -210,7 +210,7 @@ func TestTheHelperRestoresTheFilesOfAnImageOntoTheDiskItOpenedForIt(t *testing.T
 	if _, err := f.WriteAt([]byte("blocks"), 512); err != nil {
 		t.Fatal(err)
 	}
-	if err := c.Sync(ctx); err != nil {
+	if err := c.Sync(ctx, "vdb"); err != nil {
 		t.Fatal(err)
 	}
 	_ = f.Close()
@@ -264,7 +264,7 @@ func TestTheHelperTriesThePassphraseOfAnEncryptedImageAndRestoresWithIt(t *testi
 	if _, err := c.Target(ctx, "vdb"); err != nil {
 		t.Fatal(err)
 	}
-	req := RestoreRequest{Device: "vdb", Records: recs, Keys: map[string][]byte{"c7a1": []byte("pw")}, Repo: "/srv/repo", Env: map[string]string{"RESTIC_PASSWORD": "pw", "RESTIC_TEST_OUT": out}}
+	req := RestoreRequest{Devices: map[string]string{"sda": "vdb"}, Records: recs, Keys: map[string][]byte{"c7a1": []byte("pw")}, Repo: "/srv/repo", Env: map[string]string{"RESTIC_PASSWORD": "pw", "RESTIC_TEST_OUT": out}}
 	if _, err := c.Restore(ctx, req, nil); err != nil {
 		t.Fatal(err)
 	}
