@@ -47,7 +47,7 @@ func LockPartition(ctx context.Context, disk string, p diskimage.Partition) (unl
 	var done []mountPoint
 	for _, m := range points {
 		if err := RunCommand(ctx, nil, "umount", m.target); err != nil {
-			return nil, errors.Join(fmt.Errorf("%s is in use at %s. Close what holds it, then try again: %w", dev, m.target, err), remount(ctx, dev, done))
+			return nil, errors.Join(fmt.Errorf("%s is in use at %s. Close what holds it, then try again: %w", dev, m.target, err), remount(ctx, dev, m.target, done))
 		}
 		done = append(done, m)
 	}
@@ -55,10 +55,10 @@ func LockPartition(ctx context.Context, disk string, p diskimage.Partition) (unl
 	// still holds the partition.
 	f, err := os.OpenFile(dev, os.O_RDONLY|unix.O_EXCL|unix.O_CLOEXEC, 0) //nolint:gosec // G304: a partition of the target disk
 	if err != nil {
-		return nil, errors.Join(fmt.Errorf("%s is still in use. Close what holds it, then try again: %w", dev, err), remount(ctx, dev, done))
+		return nil, errors.Join(fmt.Errorf("%s is still in use. Close what holds it, then try again: %w", dev, err), remount(ctx, dev, "", done))
 	}
 	_ = f.Close()
-	return func() error { return remount(ctx, dev, done) }, nil
+	return func() error { return remount(ctx, dev, "", done) }, nil
 }
 
 // mountPoint is one place a device is mounted: the directory, the path
@@ -68,17 +68,18 @@ type mountPoint struct {
 }
 
 // remount mounts dev again at the places in done, which came off deepest
-// first. The others bind the first, so they share one file system as before,
-// each with its own flags. The old type and options stay out, since the
-// restore may have put another file system there.
-func remount(ctx context.Context, dev string, done []mountPoint) error {
+// first. They bind from, where dev is still mounted, or else the first of
+// them, so they share one file system as before, each with its own flags.
+// The old type and options stay out, since the restore may have put another
+// file system there.
+func remount(ctx context.Context, dev, from string, done []mountPoint) error {
 	ctx = context.WithoutCancel(ctx)
 	ro := true
 	for _, m := range done {
 		ro = ro && slices.Contains(strings.Split(m.opts, ","), "ro")
 	}
 	var errs []error
-	first := ""
+	first := from
 	for _, m := range slices.Backward(done) {
 		var err error
 		switch {
