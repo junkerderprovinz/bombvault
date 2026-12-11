@@ -676,7 +676,9 @@ func TestRestoreRenamesAVolumeGroupWhoseNameIsTakenAndGivesItNewIDs(t *testing.T
 		NewUUID: counter(),
 	})
 	newPV := "000000-0200-0040-0080-0000-0000-000002"
-	indexOf(t, lines, "pvcreate --force --force --yes --uuid "+newPV+" --restorefile @lvm/labvg_restored.vg /dev/vdb3")
+	if wipe, create := indexOf(t, lines, "wipefs --all --quiet /dev/vdb3"), indexOf(t, lines, "pvcreate --force --force --yes --uuid "+newPV+" --restorefile @lvm/labvg_restored.vg /dev/vdb3"); wipe > create {
+		t.Error("the old label, a duplicate of the attached group's, stays until after pvcreate")
+	}
 	indexOf(t, lines, "vgcfgrestore --file @lvm/labvg_restored.vg labvg_restored")
 	indexOf(t, lines, "vgchange --activate y labvg_restored")
 	indexOf(t, lines, "cryptsetup luksHeaderRestore --batch-mode /dev/labvg_restored/root")

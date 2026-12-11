@@ -408,6 +408,9 @@ func (r *restorer) physicalVolume(g VolumeGroup, d Device) error {
 		id := pv.UUID
 		if ng, ok := r.groups[g.Name]; ok {
 			id = ng.pvs[pv.UUID]
+			// The blocks brought the old label along, which LVM refuses to
+			// touch while the group it duplicates is attached.
+			r.run(StepRun, "Clear the old label of "+r.path(d.Name), []string{"wipefs", "--all", "--quiet", r.path(d.Name)})
 		}
 		r.run(StepRun, "Create physical volume "+r.path(d.Name), []string{"pvcreate", "--force", "--force", "--yes", "--uuid", id, "--restorefile", "@" + rec, r.path(d.Name)})
 	}
