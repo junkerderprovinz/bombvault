@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"errors"
+	"fmt"
 	"log"
 	"slices"
 	"strings"
@@ -176,6 +177,9 @@ func (s *Service) fileModeImage(ctx context.Context, repo diskimage.Repo, image 
 	im, _, err := linuxdisk.ReadImage(records)
 	if err != nil {
 		return nil, nil, err
+	}
+	if n := len(im.Stack.Disks()); n > 1 {
+		return nil, nil, fmt.Errorf("this image spans %d disks, and the app can only restore an image of one disk", n)
 	}
 	secrets, err := im.Secrets()
 	if err != nil {

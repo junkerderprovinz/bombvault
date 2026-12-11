@@ -41,6 +41,7 @@ type fileModeImages struct {
 	// noFiles leaves the record of the file set out, as images taken before
 	// file sets were backed up did.
 	noFiles bool
+	spans   bool
 	// encrypted puts the root inside a LUKS container whose passphrase is
 	// "pw".
 	encrypted bool
@@ -95,6 +96,10 @@ func (s *fileModeImages) OpenFiles(ctx context.Context, ids []diskimage.Identity
 		st.Devices = append(st.Devices, linuxdisk.Device{Name: "dm-0", Kind: linuxdisk.KindCrypt, Parents: []string{"sda1"}, FSType: "ext4", UUID: "9d0e", Mounts: []linuxdisk.Mount{{Target: "/", Root: "/"}}})
 		st.Crypts = []linuxdisk.Crypt{{Device: "sda1", Mapper: "root", UUID: "c7a1", Type: "luks2"}}
 		records["luks/c7a1.img"] = []byte("header")
+	}
+	if s.spans {
+		st.Devices = append(st.Devices, linuxdisk.Device{Name: "sdb", Kind: linuxdisk.KindDisk, Size: 1 << 20, PTType: "gpt"})
+		records["sfdisk/sdb.dump"] = []byte("label: gpt\n")
 	}
 	for name, v := range map[string]any{
 		linuxdisk.RecordStack: st, linuxdisk.RecordPlan: linuxdisk.PlanSet(st),
@@ -264,6 +269,20 @@ func TestAFileModeImageWithoutItsFilesIsRefusedBeforeAnythingIsWritten(t *testin
 	image := f.do(http.MethodGet, "/api/disks/images?set="+id, nil)["images"].([]any)[0].(map[string]any)["id"].(string)
 	_, res := f.call(http.MethodPost, "/api/disks/restore/plan", map[string]any{"image": image, "source": "SRC1", "target": "DST1"})
 	if res["ok"] == true || !strings.Contains(res["error"].(string), "files") {
+		t.Fatalf("plan = %v", res)
+	}
+}
+
+func TestAFileModeImageThatSpansDisksIsRefusedBeforeAnythingIsWritten(t *testing.T) {
+	f, src := newFileModeFixture(t)
+	src.spans = true
+	id := f.createSet()
+	if _, err := f.svc.BackupDiskSet(context.Background(), id); err != nil {
+		t.Fatal(err)
+	}
+	image := f.do(http.MethodGet, "/api/disks/images?set="+id, nil)["images"].([]any)[0].(map[string]any)["id"].(string)
+	_, res := f.call(http.MethodPost, "/api/disks/restore/plan", map[string]any{"image": image, "source": "SRC1", "target": "DST1"})
+	if res["ok"] == true || !strings.Contains(res["error"].(string), "spans 2 disks") {
 		t.Fatalf("plan = %v", res)
 	}
 }
