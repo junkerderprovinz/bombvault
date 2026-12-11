@@ -81,9 +81,15 @@ func (t *diskTarget) windowsVolume(ctx context.Context) (string, []volume, error
 }
 
 var (
-	procRegLoadKeyW   = windows.NewLazySystemDLL("advapi32.dll").NewProc("RegLoadKeyW")
-	procRegUnLoadKeyW = windows.NewLazySystemDLL("advapi32.dll").NewProc("RegUnLoadKeyW")
+	procRegLoadKeyW     = windows.NewLazySystemDLL("advapi32.dll").NewProc("RegLoadKeyW")
+	procRegUnLoadKeyW   = windows.NewLazySystemDLL("advapi32.dll").NewProc("RegUnLoadKeyW")
+	procRegCreateKeyExW = windows.NewLazySystemDLL("advapi32.dll").NewProc("RegCreateKeyExW")
 )
+
+// regOptionBackupRestore opens a key with the access the backup and restore
+// privileges give, whatever its ACL says: the keys of a BCD store keep
+// administrators from writing.
+const regOptionBackupRestore = 4
 
 // withHive loads the hive file at path under HKEY_LOCAL_MACHINE for the
 // length of fn.
@@ -122,8 +128,20 @@ func (h regHive) path(key string) string {
 	return h.root + `\` + key
 }
 
+func (h regHive) open(key string) (registry.Key, error) {
+	p, err := windows.UTF16PtrFromString(h.path(key))
+	if err != nil {
+		return 0, err
+	}
+	var k windows.Handle
+	if err := windows.RegOpenKeyEx(windows.HKEY_LOCAL_MACHINE, p, regOptionBackupRestore, 0, &k); err != nil {
+		return 0, err
+	}
+	return registry.Key(k), nil
+}
+
 func (h regHive) DWord(key, name string) (uint32, bool, error) {
-	k, err := registry.OpenKey(registry.LOCAL_MACHINE, h.path(key), registry.QUERY_VALUE)
+	k, err := h.open(key)
 	if errors.Is(err, registry.ErrNotExist) {
 		return 0, false, nil
 	}
@@ -139,8 +157,15 @@ func (h regHive) DWord(key, name string) (uint32, bool, error) {
 }
 
 func (h regHive) create(key string) (registry.Key, error) {
-	k, _, err := registry.CreateKey(registry.LOCAL_MACHINE, h.path(key), registry.SET_VALUE)
-	return k, err
+	p, err := windows.UTF16PtrFromString(h.path(key))
+	if err != nil {
+		return 0, err
+	}
+	var k windows.Handle
+	if r, _, _ := procRegCreateKeyExW.Call(uintptr(windows.HKEY_LOCAL_MACHINE), uintptr(unsafe.Pointer(p)), 0, 0, regOptionBackupRestore, 0, 0, uintptr(unsafe.Pointer(&k)), 0); r != 0 { //nolint:gosec // G103: RegCreateKeyExW takes pointers
+		return 0, syscall.Errno(r)
+	}
+	return registry.Key(k), nil
 }
 
 func (h regHive) SetDWord(key, name string, v uint32) error {
@@ -171,7 +196,7 @@ func (h regHive) SetBinary(key, name string, v []byte) error {
 }
 
 func (h regHive) HasKey(key string) (bool, error) {
-	k, err := registry.OpenKey(registry.LOCAL_MACHINE, h.path(key), registry.QUERY_VALUE)
+	k, err := h.open(key)
 	if errors.Is(err, registry.ErrNotExist) {
 		return false, nil
 	}
@@ -186,7 +211,7 @@ func (h regHive) DeleteKey(key string) error {
 }
 
 func (h regHive) SubKeys(key string) ([]string, error) {
-	k, err := registry.OpenKey(registry.LOCAL_MACHINE, h.path(key), registry.ENUMERATE_SUB_KEYS)
+	k, err := h.open(key)
 	if errors.Is(err, registry.ErrNotExist) {
 		return nil, nil
 	}
@@ -198,7 +223,7 @@ func (h regHive) SubKeys(key string) ([]string, error) {
 }
 
 func (h regHive) Binaries(key string) (map[string][]byte, error) {
-	k, err := registry.OpenKey(registry.LOCAL_MACHINE, h.path(key), registry.QUERY_VALUE)
+	k, err := h.open(key)
 	if errors.Is(err, registry.ErrNotExist) {
 		return nil, nil
 	}
@@ -218,4 +243,3 @@ func (h regHive) Binaries(key string) (map[string][]byte, error) {
 	}
 	return out, nil
 }
-

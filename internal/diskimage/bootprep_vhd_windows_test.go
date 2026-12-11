@@ -40,8 +40,7 @@ func ps(t *testing.T, script string) string {
 func accessPath(t *testing.T, disk, part int, folder string) string {
 	t.Helper()
 	if folder == "" {
-		ps(t, fmt.Sprintf("Add-PartitionAccessPath -DiskNumber %d -PartitionNumber %d -AssignDriveLetter", disk, part))
-		letter := ps(t, fmt.Sprintf("(Get-Partition -DiskNumber %d -PartitionNumber %d).DriveLetter", disk, part))
+		letter := ps(t, fmt.Sprintf("$p = Get-Partition -DiskNumber %[1]d -PartitionNumber %[2]d; if (-not [char]::IsLetter($p.DriveLetter)) { Add-PartitionAccessPath -DiskNumber %[1]d -PartitionNumber %[2]d -AssignDriveLetter; $p = Get-Partition -DiskNumber %[1]d -PartitionNumber %[2]d }; $p.DriveLetter", disk, part))
 		path := letter + `:\`
 		t.Cleanup(func() {
 			_ = exec.Command("powershell", "-NoProfile", "-Command", fmt.Sprintf("Remove-PartitionAccessPath -DiskNumber %d -PartitionNumber %d -AccessPath '%s'", disk, part, path)).Run() //nolint:gosec // G204: as above
