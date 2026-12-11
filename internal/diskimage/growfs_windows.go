@@ -43,7 +43,7 @@ func diskpart(ctx context.Context, lines ...string) error {
 	}
 	defer os.RemoveAll(dir) //nolint:errcheck // a folder of our own
 	file := filepath.Join(dir, "grow.txt")
-	if err := os.WriteFile(file, []byte(strings.Join(lines, "\n")+"\n"), 0o600); err != nil {
+	if err := os.WriteFile(file, []byte(strings.Join(lines, "\n")+"\n"), 0o600); err != nil { //nolint:gosec // G703: a file in a folder of our own
 		return err
 	}
 	sys, err := windows.GetSystemDirectory()
