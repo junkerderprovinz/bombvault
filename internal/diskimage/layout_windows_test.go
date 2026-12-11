@@ -137,3 +137,21 @@ func TestTheProductNameOfWindows11SaysEleven(t *testing.T) {
 		t.Errorf("build 19045: %q", got)
 	}
 }
+
+func TestAPartitionIsNamedByWhereItIsMounted(t *testing.T) {
+	for _, c := range []struct {
+		mounts []string
+		want   string
+	}{
+		{[]string{`C:\`}, "C:"},
+		{[]string{`D:\Games\`, `E:\`}, "E:"},
+		{[]string{`D:\Games\`}, `D:\Games`},
+		{nil, ""},
+	} {
+		p := part{vol: &volume{fs: "ntfs", mounts: c.mounts}}
+		classify(&p, "")
+		if p.Mount != c.want {
+			t.Errorf("%q: got %q, want %q", c.mounts, p.Mount, c.want)
+		}
+	}
+}

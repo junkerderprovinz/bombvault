@@ -8,6 +8,8 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
+
+	"golang.org/x/sys/windows"
 )
 
 // GrowNTFSVolume makes the NTFS volume on partition number part of disk
@@ -44,7 +46,11 @@ func diskpart(ctx context.Context, lines ...string) error {
 	if err := os.WriteFile(file, []byte(strings.Join(lines, "\n")+"\n"), 0o600); err != nil {
 		return err
 	}
-	out, err := exec.CommandContext(ctx, "diskpart", "/s", file).CombinedOutput() //nolint:gosec // G204: diskpart with a script of our own
+	sys, err := windows.GetSystemDirectory()
+	if err != nil {
+		return err
+	}
+	out, err := exec.CommandContext(ctx, filepath.Join(sys, "diskpart.exe"), "/s", file).CombinedOutput() //nolint:gosec // G204: diskpart with a script of our own
 	if err != nil {
 		last := strings.Split(strings.TrimSpace(string(out)), "\n")
 		return fmt.Errorf("diskpart: %s: %w", strings.TrimSpace(last[len(last)-1]), err)

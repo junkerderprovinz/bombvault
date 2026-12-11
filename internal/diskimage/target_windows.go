@@ -21,6 +21,7 @@ type diskTarget struct {
 	f      *os.File
 	sector int64
 	locked []windows.Handle
+	online bool
 }
 
 // OpenTarget opens the connected disk that matches id for a restore.
@@ -169,17 +170,54 @@ func (t *diskTarget) ReadAt(p []byte, off int64) (int, error) {
 
 func (t *diskTarget) Sync() error { return t.f.Sync() }
 
-// Close flushes the disk, brings it back online and has Windows read the
-// partition table that is on it now. A copy of a disk that is still
-// connected stays offline: online, Windows would give it new disk and
+// GrowFileSystem makes the NTFS volume of p fill its partition. Windows
+// grows a volume only on a disk that is online, which a copy next to the
+// disk it was imaged from can't be.
+func (t *diskTarget) GrowFileSystem(ctx context.Context, p Partition) error {
+	boot := make([]byte, t.sector)
+	if _, err := t.ReadAt(boot, p.Start); err != nil {
+		return err
+	}
+	switch fs, _, locked := bootSectorFS(boot); {
+	case locked:
+		return fmt.Errorf("%w: the volume is encrypted with BitLocker", ErrGrowUnsafe)
+	case fs != "ntfs":
+		return fmt.Errorf("%w: Windows grows only NTFS here", ErrGrowNotHere)
+	}
+	if t.hasTwin() {
+		return fmt.Errorf("%w: the disk it was imaged from is connected", ErrGrowNotHere)
+	}
+	if err := t.bringOnline(); err != nil {
+		return err
+	}
+	return GrowNTFSVolume(ctx, t.number, p.Index)
+}
+
+// bringOnline lets go of the old volumes and has Windows read the partition
+// table that is on the disk now and mount what it finds.
+func (t *diskTarget) bringOnline() error {
+	if t.online {
+		return nil
+	}
+	h := windows.Handle(t.f.Fd())
+	if err := errors.Join(t.f.Sync(), t.unlock(), setOffline(h, false)); err != nil {
+		return err
+	}
+	var k uint32
+	if err := windows.DeviceIoControl(h, ioctlDiskUpdateProperties, nil, 0, nil, 0, &k, nil); err != nil {
+		return err
+	}
+	t.online = true
+	return nil
+}
+
+// Close flushes the disk and brings it online. A copy of a disk that is
+// still connected stays offline: online, Windows would give it new disk and
 // partition IDs, and the boot entries of a system disk name the old ones.
 func (t *diskTarget) Close() error {
 	errs := []error{t.f.Sync()}
-	h := windows.Handle(t.f.Fd())
 	if !t.hasTwin() {
-		errs = append(errs, setOffline(h, false))
-		var k uint32
-		errs = append(errs, windows.DeviceIoControl(h, ioctlDiskUpdateProperties, nil, 0, nil, 0, &k, nil))
+		errs = append(errs, t.bringOnline())
 	}
 	errs = append(errs, t.f.Close(), t.unlock())
 	return errors.Join(errs...)

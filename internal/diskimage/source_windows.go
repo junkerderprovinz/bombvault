@@ -200,6 +200,7 @@ func classify(p *part, sysVol string) {
 			p.FS = p.vol.fs
 		}
 		p.Label = p.vol.label
+		p.Mount = mountName(p.vol.mounts)
 		if strings.EqualFold(p.vol.path, sysVol) {
 			p.Role = RoleSystem
 		}
@@ -215,6 +216,17 @@ func classify(p *part, sysVol string) {
 	default:
 		p.kind = fromLive
 	}
+}
+
+// mountName is the drive letter of a volume, or its folder when it has none.
+func mountName(mounts []string) string {
+	if i := slices.IndexFunc(mounts, func(m string) bool { return len(m) == 3 }); i >= 0 {
+		return mounts[i][:2]
+	}
+	if len(mounts) > 0 {
+		return strings.TrimSuffix(mounts[0], `\`)
+	}
+	return ""
 }
 
 type winDisk struct {

@@ -321,6 +321,10 @@ const (
 // data or is not known to work for it.
 var ErrGrowUnsafe = errors.New("growing this file system is not safe")
 
+// ErrGrowNotHere means the target cannot grow this file system where it is,
+// so the person grows it later on the computer the disk goes into.
+var ErrGrowNotHere = errors.New("this file system can't be grown here")
+
 // twoWayDumpLimit is how many differing segments a two-way restore fetches
 // one by one before it streams the whole disk and skips the equal ones.
 const twoWayDumpLimit = 64
@@ -431,6 +435,8 @@ func growFileSystems(ctx context.Context, p *Plan, t Target) []GrownPartition {
 				res.Filled, res.Why = true, ""
 			case errors.Is(err, ErrGrowUnsafe):
 				res.Why = WhyUnsafe
+			case errors.Is(err, ErrGrowNotHere):
+				res.Why = WhyNotHere
 			default:
 				res.Why = err.Error()
 			}

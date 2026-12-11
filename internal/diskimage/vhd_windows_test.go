@@ -449,3 +449,74 @@ while ((Get-BitLockerVolume -MountPoint '%[1]s').VolumeStatus -ne 'FullyEncrypte
 		}
 	}
 }
+
+func restoreGrowing(t *testing.T, repo diskimage.Repo, snap, key string, disk int) diskimage.RestoreResult {
+	t.Helper()
+	ctx := context.Background()
+	plan, err := diskimage.PlanRestore(ctx, repo, snap, key, identity(t, disk), diskimage.GrowLast)
+	if err != nil {
+		t.Fatal(err)
+	}
+	tgt, err := diskimage.OpenTargetDiskForTest(disk)
+	if err != nil {
+		t.Fatal(err)
+	}
+	res, err := diskimage.Restore(ctx, diskimage.RestoreOptions{Repo: repo, Plan: plan, Target: tgt})
+	if cerr := tgt.Close(); err == nil {
+		err = cerr
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(res.Grown) != 1 {
+		t.Fatalf("grown partitions %+v, want the data partition", res.Grown)
+	}
+	return res
+}
+
+func TestARestoreOntoABiggerDiskGrowsTheNTFSVolumeOnceTheOriginalIsGone(t *testing.T) {
+	needVHD(t)
+	ctx := context.Background()
+	dir := t.TempDir()
+	a := newSystemLikeVHD(t, dir, "a", 512)
+	want := relSums(a.mount, fillFiles(t, a.mount, 4))
+	repo := diskimagetest.NewRepo()
+	res, err := diskimage.Backup(ctx, diskimage.BackupOptions{
+		SetID: "grow", Source: diskimage.NewSource(filepath.Join(dir, "state")), Disks: []diskimage.Identity{identity(t, a.disk)}, Repo: repo,
+		StageDir: filepath.Join(dir, "stage"), CacheDir: filepath.Join(dir, "cache"),
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	snap, key := res.Summary.SnapshotID, res.Disks[0].Key
+	b := newBlankVHD(t, dir, "b", 1024)
+
+	// Online next to the original, the copy would get new IDs, so its volume
+	// keeps the old size and the disk stays offline.
+	if g := restoreGrowing(t, repo, snap, key, b.disk).Grown[0]; g.Filled || g.Why != diskimage.WhyNotHere {
+		t.Fatalf("with the original attached: %+v", g)
+	}
+	if !diskOffline(t, b.disk) {
+		t.Fatal("the copy came online next to the original")
+	}
+
+	a.detach(t)
+	if g := restoreGrowing(t, repo, snap, key, b.disk).Grown[0]; !g.Filled {
+		t.Fatalf("without the original: %+v", g)
+	}
+	b.detach(t)
+	b.reattach(t, filepath.Join(dir, "b-mnt"))
+	out, err := exec.Command("powershell", "-NoProfile", "-Command", fmt.Sprintf("(Get-Partition -DiskNumber %d -PartitionNumber 3 | Get-Volume).Size", b.disk)).Output() //nolint:gosec // G204: a disk number the test made
+	if err != nil {
+		t.Fatal(err)
+	}
+	if size, _ := strconv.ParseInt(strings.TrimSpace(string(out)), 10, 64); size < 900<<20 {
+		t.Fatalf("the NTFS volume holds %d bytes after the restore, want it to fill the bigger disk", size)
+	}
+	got := treeSums(t, b.mount)
+	for name, sum := range want {
+		if got[name] != sum {
+			t.Errorf("%s differs after the restore", name)
+		}
+	}
+}
