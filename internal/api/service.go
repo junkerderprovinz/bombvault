@@ -511,6 +511,9 @@ type Service struct {
 	ownAddrMu    sync.Mutex
 	ownAddr      bool
 	ownAddrKnown bool
+	// roundRelax holds the repositories a round's items wrote to, for the
+	// round's end to make readable.
+	roundRelax relaxQueue
 
 	// batchActive is the shared single-flight guard for every server-side
 	// backup and restore starter (single, batch, VM, flash, restore-in-place,
@@ -7668,7 +7671,7 @@ func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, 
 	// no other machine has used the old name since.
 	s.applyRetention(ctx, repo, settings, mode, s.containerIdentity(name), "containers", anomalyScope{Kind: anomalyScopeItem, ID: tg.ID})
 	steps.enter("making the repository readable")
-	makeRepoReadable(repo, s.cfg.DataDir) // keep the local repo copyable off-box by a non-root user
+	s.relaxAfterBackup(ctx, "containers", repo)
 	steps.enter("copying off-site")
 	s.replicateOffsite(ctx, "containers", settings, repo, "container:"+name)
 	steps.enter("measuring the repository")
@@ -8594,11 +8597,11 @@ func writeDef(dir, fn string, enc []byte) error {
 // off-box (a second drive over SMB, say) as a non-root user. restic runs as
 // root and writes the repo 0700 and 0600, which locks a non-root sync tool out
 // of the whole folder. The repo is encrypted, so adding group and other read
-// (and directory traverse) exposes nothing. It runs after every container
-// backup, the one choke point every code path passes, rather than once per
-// batch. Best-effort: a walk or chmod error never fails a good backup, and a
-// non-local repo path (an off-site rclone remote) yields a walk error and is
-// skipped.
+// (and directory traverse) exposes nothing. It runs after every backup that
+// writes to the repository, and once at the end of a round for all of the
+// round's items (relaxAfterBackup). Best-effort: a walk or chmod error never
+// fails a good backup, and a non-local repo path (an off-site rclone remote)
+// yields a walk error and is skipped.
 //
 // A full walk costs one lstat per entry, which Unraid's shfs makes slow: about
 // 600 ms on a 123 GB repository of 8119 entries, a third of a median backup,
@@ -8610,9 +8613,11 @@ func writeDef(dir, fn string, enc []byte) error {
 // leaves data's alone.
 //
 // The stamp advances only after a pass with no errors, so a pass that failed
-// halfway repeats in full. A stamp older than fullSweepAfter is ignored, which
-// catches the one case mtimes cannot show: something outside BombVault making
-// a file restrictive without touching its directory.
+// halfway repeats in full. An entry that vanished mid-walk is no error: restic
+// drops its locks and a prune deletes packs while a pass may be running. A
+// stamp older than fullSweepAfter is ignored, which catches the one case
+// mtimes cannot show: something outside BombVault making a file restrictive
+// without touching its directory.
 func makeRepoReadable(repo, stampDir string) {
 	// Without a data directory there is nowhere to keep a stamp, and a relative
 	// one would land in the working directory, so every pass walks everything.
@@ -8639,6 +8644,12 @@ func makeRepoReadable(repo, stampDir string) {
 	}
 }
 
+// relaxRepo is makeRepoReadable, swapped by the tests that count passes.
+var relaxRepo = makeRepoReadable
+
+// readDir is os.ReadDir, swapped by the tests that remove entries mid-walk.
+var readDir = os.ReadDir
+
 // stampBackdate is how far the stamp is set behind the moment the pass began.
 //
 // A directory's mtime is less precise than time.Now(). tmpfs and several
@@ -8650,19 +8661,24 @@ func makeRepoReadable(repo, stampDir string) {
 // nothing.
 const stampBackdate = 5 * time.Second
 
-// relaxTree relaxes one directory and recurses. `cutoff` is the start of the
-// last clean pass, or the zero time to stat everything.
-func relaxTree(dir string, cutoff time.Time, clean *bool) {
-	di, err := os.Stat(dir)
+// relaxTree relaxes a repository's tree. `cutoff` is the start of the last
+// clean pass, or the zero time to stat everything.
+func relaxTree(repo string, cutoff time.Time, clean *bool) {
+	di, err := os.Stat(repo)
 	if err != nil || !di.IsDir() {
 		*clean = false
 		return
 	}
+	relaxDir(repo, di, cutoff, clean)
+}
+
+// relaxDir relaxes one directory and recurses.
+func relaxDir(dir string, di fs.FileInfo, cutoff time.Time, clean *bool) {
 	relaxPerm(dir, di, true)
 
-	entries, err := os.ReadDir(dir)
+	entries, err := readDir(dir)
 	if err != nil {
-		*clean = false
+		noteWalkErr(err, clean)
 		return
 	}
 	// An unchanged directory cannot hold a file the last clean pass did not
@@ -8670,20 +8686,28 @@ func relaxTree(dir string, cutoff time.Time, clean *bool) {
 	statFiles := cutoff.IsZero() || !di.ModTime().Before(cutoff)
 
 	for _, e := range entries {
-		p := filepath.Join(dir, e.Name())
-		if e.IsDir() {
-			relaxTree(p, cutoff, clean)
-			continue
-		}
-		if !statFiles {
+		if !e.IsDir() && !statFiles {
 			continue
 		}
 		info, ierr := e.Info()
 		if ierr != nil {
-			*clean = false
+			noteWalkErr(ierr, clean)
+			continue
+		}
+		p := filepath.Join(dir, e.Name())
+		if e.IsDir() {
+			relaxDir(p, info, cutoff, clean)
 			continue
 		}
 		relaxPerm(p, info, false)
+	}
+}
+
+// noteWalkErr marks the pass unclean unless the entry is simply gone, which
+// leaves nothing to relax.
+func noteWalkErr(err error, clean *bool) {
+	if !errors.Is(err, fs.ErrNotExist) {
+		*clean = false
 	}
 }
 
@@ -8750,7 +8774,7 @@ func makeLocalRepoReadable(repo, stampDir string) {
 	if restic.IsRemoteRepo(repo) {
 		return
 	}
-	makeRepoReadable(repo, stampDir)
+	relaxRepo(repo, stampDir)
 }
 
 // readStoredDef reads an encrypted definition, preferring the new in-repo location
@@ -14609,7 +14633,7 @@ func (s *Service) BackupVM(ctx context.Context, name string) (_ backup.Summary, 
 		}
 		s.applyRetention(ctx, repo, settings, mode, tagIdentity("vm:"+name+":zvol:"+bd.Dev), "vms", anomalyScope{Kind: anomalyScopeItem, ID: tg.ID})
 	}
-	makeRepoReadable(repo, s.cfg.DataDir) // keep the local repo copyable off-box by a non-root user
+	s.relaxAfterBackup(ctx, "vms", repo)
 	s.replicateOffsite(ctx, "vms", settings, repo, "vm:"+name)
 	s.collectStatsAfterItem(ctx, "vms")
 	s.checkPrimaryRemoteBudget(ctx, "vms", repo, settings)
@@ -16069,7 +16093,7 @@ func (s *Service) BackupFileSet(ctx context.Context, id string) (_ backup.Summar
 	}
 	s.queueFirstProbe(set.ID)
 	s.applyRetention(ctx, repo, settings, mode, tagIdentity("fileset:"+set.Name), "files", anomalyScope{Kind: anomalyScopeItem, ID: set.ID})
-	makeRepoReadable(repo, s.cfg.DataDir) // keep the local repo copyable off-box by a non-root user
+	s.relaxAfterBackup(ctx, "files", repo)
 	s.replicateOffsite(ctx, "files", settings, repo, "fileset:"+set.Name)
 	s.collectStatsAfterItem(ctx, "files")
 	s.checkPrimaryRemoteBudget(ctx, "files", repo, settings)
@@ -19408,6 +19432,8 @@ func (s *Service) PruneAfterBulk(ctx context.Context, domain string) {
 	if s.IsShuttingDown() {
 		return
 	}
+	// Last, so a repository the prune rewrites is walked once, by the prune.
+	defer s.relaxRoundRepos(domain)
 	settings, err := s.store.GetSettings()
 	if err != nil {
 		log.Printf("api: prune %s: batched prune: read settings: %v", domain, err) //nolint:gosec // G706: domain is a fixed literal
@@ -19568,10 +19594,12 @@ func (s *Service) pruneDomain(ctx context.Context, domain, source string, pick r
 			log.Printf("api: prune %s: could not finish run record: %v", domain, fErr) //nolint:gosec // G706: domain is a fixed literal
 		}
 	}()
-	// The prune writes its new packs and indexes after every item's own relax
-	// pass has run. Deferred, so a prune that fails half-way is covered too.
+	// The prune writes its new packs and indexes after the items' relax pass
+	// has run. Deferred, so a prune that fails half-way is covered too, and it
+	// stands in for the pass the round queued for the same repository.
 	defer func() {
 		for _, r := range repos {
+			s.roundRelax.drop(domain, r.Loc)
 			makeLocalRepoReadable(r.Loc, s.cfg.DataDir)
 		}
 	}()
