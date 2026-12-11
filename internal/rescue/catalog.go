@@ -58,7 +58,7 @@ func (rr readRepo) Snapshots(ctx context.Context, tag string) ([]diskimage.Snaps
 }
 
 func (rr readRepo) Files(ctx context.Context, snap, dir string) ([]backup.BlockNode, error) {
-	nodes, err := rr.r.LsTimes(ctx, rr.repo.Location, snap, dir, rr.repo.Mode)
+	nodes, err := rr.r.LsTreeTimes(ctx, rr.repo.Location, snap, dir, rr.repo.Mode)
 	if err != nil {
 		return nil, err
 	}
