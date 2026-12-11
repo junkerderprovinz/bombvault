@@ -133,11 +133,19 @@ jobs:
           & $restic version
           if ($LASTEXITCODE -ne 0) { throw "$restic version exited with code $LASTEXITCODE" }
 
+          # Another account's sign-in entry, as if someone else had installed it.
+          $other = 'Registry::HKEY_USERS\.DEFAULT\Software\Microsoft\Windows\CurrentVersion\Run'
+          if (-not (Test-Path $other)) { New-Item -Path $other | Out-Null }
+          New-ItemProperty -Path $other -Name BombVault -Value "`"$exe`" --tray" -Force | Out-Null
+
           Start-Process -FilePath cmd.exe -ArgumentList '/c', $entry.QuietUninstallString -Wait
           if (Test-Path $key) { throw "the uninstaller left its entry behind" }
           if (Test-Path $exe) { throw "the uninstaller left $exe behind" }
           if (Get-NetFirewallRule -DisplayName 'BombVault local network' -ErrorAction SilentlyContinue) { throw "the uninstaller left the firewall rule behind" }
           if (Get-Service 'BombVault Imager' -ErrorAction SilentlyContinue) { throw "the uninstaller left the disk reader's service behind" }
+          foreach ($run in 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run', $other) {
+            if (Get-ItemProperty -Path $run -Name BombVault -ErrorAction SilentlyContinue) { throw "the uninstaller left the sign-in entry in $run" }
+          }
 
       # The runner has no FUSE for the AppImage to mount itself with.
       - name: Unpack and start the AppImage

@@ -7,6 +7,8 @@ import (
 	"os"
 
 	"golang.org/x/sys/windows/registry"
+
+	"github.com/junkerderprovinz/bombvault/internal/autorun"
 )
 
 const unitUsage = `  install-unit    start BombVault in the tray when you sign in to Windows
@@ -15,10 +17,9 @@ const unitUsage = `  install-unit    start BombVault in the tray when you sign i
 
 // runKey is where Windows looks up the programs it starts when the user signs
 // in, below HKEY_CURRENT_USER.
-var runKey = `Software\Microsoft\Windows\CurrentVersion\Run`
+var runKey = autorun.Key
 
-// runValue names BombVault's entry there.
-const runValue = "BombVault"
+const runValue = autorun.Value
 
 // installUnit has Windows start this program in the tray when the user signs
 // in. It has to be the app, which backs up from the tray: a command such as
