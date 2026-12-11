@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"errors"
+	"io/fs"
 	"log"
 	"os"
 	"os/exec"
@@ -56,7 +57,11 @@ func runScreen() int {
 }
 
 func runRescue(onLAN bool) {
-	tools, err := desktop.UnpackTools(bundledTools, rescueBin)
+	packed, err := fs.Sub(bundledTools, "build/tools")
+	if err != nil {
+		log.Fatal(err)
+	}
+	tools, err := desktop.UnpackTools(packed, rescueBin)
 	if err != nil {
 		log.Fatalf("unpacking restic and rclone: %v", err)
 	}

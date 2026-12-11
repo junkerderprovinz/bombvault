@@ -93,7 +93,10 @@ func (w writeRepo) Backup(ctx context.Context, dir, parent string, tags []string
 	if err != nil {
 		return backup.BlockBackup{}, err
 	}
-	return backup.BlockBackup{New: sum.FilesNew, Changed: sum.FilesChanged, Unmodified: sum.FilesUnmodified}, nil
+	return backup.BlockBackup{
+		Summary: backup.Summary{SnapshotID: sum.SnapshotID, Bytes: int64(sum.BytesAdded)},
+		New:     sum.FilesNew, Changed: sum.FilesChanged, Unmodified: sum.FilesUnmodified,
+	}, nil
 }
 
 func (w writeRepo) Forget(ctx context.Context, ids []string) error {
