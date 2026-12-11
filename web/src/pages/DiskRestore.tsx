@@ -6,6 +6,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 
 import { BackButton } from "../components/BackButton";
 import { useDiskData } from "../components/disks/diskData";
+import { ImagerCard } from "../components/disks/ImagerCard";
 import { RestoreWizard } from "../components/disks/RestoreWizard";
 import { IconRestore } from "../components/navGlyphs";
 import { PageTitle } from "../components/PageTitle";
@@ -19,7 +20,7 @@ export function DiskRestore() {
   const { t } = useT();
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const { data } = useDiskData();
+  const { data, reload } = useDiskData();
   const nextHue = hueCounter();
   // The Restore page lists the images too, so the way back leads where the
   // person came from.
@@ -42,6 +43,7 @@ export function DiskRestore() {
           <span className="text-sm text-stone-textMuted">{t("disks.restoreLine")}</span>
         </div>
       </div>
+      <ImagerCard onReady={reload} />
       {!data ? (
         <p className="text-sm text-stone-textSub">{t("dashboard.checking")}</p>
       ) : (

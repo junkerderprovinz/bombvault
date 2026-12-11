@@ -8,6 +8,8 @@ import (
 
 func (h *Handler) registerDiskRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/disks", h.handleListDisks)
+	mux.HandleFunc("GET /api/disks/imager", h.handleImagerState)
+	mux.HandleFunc("POST /api/disks/imager/install", h.handleInstallImager)
 	mux.HandleFunc("GET /api/disks/sets", h.handleListDiskSets)
 	mux.HandleFunc("POST /api/disks/sets", h.handleCreateDiskSet)
 	mux.HandleFunc("PUT /api/disks/sets/{id}", h.handleUpdateDiskSet)

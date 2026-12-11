@@ -30,6 +30,7 @@ import (
 type diskState struct {
 	mu      sync.Mutex
 	source  diskimage.Source
+	imager  ImagerSetup
 	running map[string]bool
 	stats   map[string]diskSetStats
 	jobs    map[string]*diskRestoreJob

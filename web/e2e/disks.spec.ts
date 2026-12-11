@@ -264,6 +264,30 @@ test("the start test says plainly why this setup cannot run it", async ({ page }
   await expect(card.getByRole("button", { name: t("disks.drill.bootRun") })).toBeDisabled();
 });
 
+test("the app sets up the disk helper once and takes a no for an answer", async ({ page }) => {
+  await stageDesktop(page, "alone");
+  const calls = await stageDisks(page, { imager: "missing", installs: [{ ok: false, reason: "refused", error: "turned down" }] });
+  await page.goto(`/disks/sets/${SYSTEM_SET}`);
+  const card = page.locator("[data-imager]");
+  await expect(card).toContainText(t("disks.imager.why"));
+  await expect(card).toContainText(t("disks.imager.promptWindows"));
+  await card.getByRole("button", { name: t("disks.imager.install") }).click();
+  await expect(card).toContainText(t("disks.imager.refused"));
+  await card.getByRole("button", { name: t("disks.imager.retry") }).click();
+  await expect(page.getByText(t("disks.imager.ready"))).toBeVisible();
+  await expect(card).toHaveCount(0);
+  expect(calls.imagerInstalls).toBe(2);
+});
+
+test("an account that is no administrator learns who can set the helper up", async ({ page }) => {
+  await stageDesktop(page, "alone");
+  await stageDisks(page, { imager: "admins-only" });
+  await page.goto("/disks/restore");
+  const card = page.locator("[data-imager]");
+  await expect(card).toContainText(t("disks.imager.adminsOnly"));
+  await expect(card.getByRole("button")).toHaveCount(0);
+});
+
 const SHOTS = process.env.DISKS_SHOTS;
 
 test("pictures of the disk screens", async ({ page }, testInfo) => {

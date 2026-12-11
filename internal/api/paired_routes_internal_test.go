@@ -498,6 +498,7 @@ var pairedRefused = []string{
 	// planning or starting a restore that writes a whole disk or a partition.
 	"DELETE /api/disks/sets/{id}",
 	"POST /api/disks/images/{id}/extract",
+	"POST /api/disks/imager/install",
 	"POST /api/disks/restore",
 	"POST /api/disks/restore/partition",
 	"POST /api/disks/restore/partition/plan",
