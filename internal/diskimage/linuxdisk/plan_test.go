@@ -99,7 +99,7 @@ func TestPlanBacksUpPlainPartitionsAsFiles(t *testing.T) {
 func TestPlanSnapshotsEveryMountedBtrfsSubvolume(t *testing.T) {
 	s := Stack{Devices: []Device{
 		{Name: "sda", Kind: KindDisk, PTType: "gpt"},
-		{Name: "sda1", Kind: KindPart, Parents: []string{"sda"}, FSType: "btrfs", UUID: "b",
+		{Name: "sda1", Kind: KindPart, Parents: []string{"sda"}, FSType: "btrfs", UUID: "6f1c2e9a-77d4-4c1b-9a1e-0c5d2b8e4f10",
 			Mounts: []Mount{{Target: "/", Root: "/@"}, {Target: "/home", Root: "/@home"}, {Target: "/srv/again", Root: "/@home"}}},
 	}}
 	p := PlanSet(s)
@@ -108,6 +108,71 @@ func TestPlanSnapshotsEveryMountedBtrfsSubvolume(t *testing.T) {
 	}
 	if p.Files[0].Root != "/@" || p.Files[1].Root != "/@home" || p.Files[1].Target != "/home" || p.Files[0].Via != ViaBtrfs {
 		t.Fatalf("files = %+v", p.Files)
+	}
+}
+
+// nestedBtrfs is a btrfs disk whose root and home subvolumes are mounted,
+// with subvolumes inside them that are not, a read-only snapshot and one
+// subvolume no mount reaches.
+func nestedBtrfs() Stack {
+	return Stack{Devices: []Device{
+		{Name: "sda", Kind: KindDisk, PTType: "gpt", Size: 10 * gib},
+		{Name: "sda1", Kind: KindPart, Parents: []string{"sda"}, PartN: 1, Size: 9 * gib, FSType: "btrfs", UUID: "6f1c2e9a-77d4-4c1b-9a1e-0c5d2b8e4f10",
+			Mounts: []Mount{{Target: "/", Root: "/@"}, {Target: "/home", Root: "/@home"}},
+			Subvolumes: []Subvolume{
+				{Path: "/@"}, {Path: "/@home"}, {Path: "/@/swap"}, {Path: "/@home/alice/project"}, {Path: "/@/.snapshots"},
+				{Path: "/@/.snapshots/1/snapshot", ReadOnly: true}, {Path: "/@data"},
+			}},
+	}}
+}
+
+func TestPlanBacksUpNestedBtrfsSubvolumesOnTheirOwn(t *testing.T) {
+	s := nestedBtrfs()
+	p := PlanSet(s)
+	got := map[string]string{}
+	for _, f := range p.Files {
+		if f.Via != ViaBtrfs || f.Device != "sda1" {
+			t.Errorf("file set %+v", f)
+		}
+		got[f.Target] = f.Root
+	}
+	want := map[string]string{"/": "/@", "/home": "/@home", "/swap": "/@/swap", "/home/alice/project": "/@home/alice/project", "/.snapshots": "/@/.snapshots"}
+	if len(got) != len(want) {
+		t.Fatalf("files %+v", p.Files)
+	}
+	for k, v := range want {
+		if got[k] != v {
+			t.Errorf("%s holds %q, want %q", k, got[k], v)
+		}
+	}
+	if left := s.LeftOutSubvolumes(s.Devices[1]); !slices.Equal(left, []string{"/@/.snapshots/1/snapshot", "/@data"}) {
+		t.Fatalf("left out %q", left)
+	}
+
+	// btrfs refuses to snapshot a subvolume with a swap file in use.
+	swap := nestedBtrfs()
+	swap.SwapFiles = []string{"/swap/swapfile"}
+	if p := PlanSet(swap); slices.ContainsFunc(p.Files, func(f FileSet) bool { return f.Root == "/@/swap" }) {
+		t.Fatalf("the swap subvolume is backed up: %+v", p.Files)
+	}
+	if left := swap.LeftOutSubvolumes(swap.Devices[1]); !slices.Contains(left, "/@/swap") {
+		t.Fatalf("left out %q", left)
+	}
+
+	// With a disk of its own mounted at /srv, the subvolume under it is out
+	// of sight.
+	s.Devices[1].Subvolumes = append(s.Devices[1].Subvolumes, Subvolume{Path: "/@/srv/www"})
+	s.Devices = append(s.Devices, Device{Name: "sdb1", Kind: KindPart, FSType: "ext4", Mounts: []Mount{{Target: "/srv", Root: "/"}}})
+	if p := PlanSet(s); slices.ContainsFunc(p.Files, func(f FileSet) bool { return f.Root == "/@/srv/www" }) {
+		t.Fatalf("a covered subvolume is backed up: %+v", p.Files)
+	}
+	if left := s.LeftOutSubvolumes(s.Devices[1]); !slices.Contains(left, "/@/srv/www") {
+		t.Fatalf("left out %q", left)
+	}
+
+	top := Stack{Devices: []Device{{Name: "vda3", Kind: KindPart, FSType: "btrfs", Mounts: []Mount{{Target: "/", Root: "/"}}, Subvolumes: []Subvolume{{Path: "/swap"}}}}}
+	if p := PlanSet(top); len(p.Files) != 2 || p.Files[1].Target != "/swap" || p.Files[1].Root != "/swap" {
+		t.Fatalf("a subvolume in the top level: %+v", p.Files)
 	}
 }
 
@@ -123,9 +188,12 @@ func TestPlanReadsLUKSStackedOnVolumesLiveAndTheBtrfsDiskBySnapshot(t *testing.T
 	}
 	got := map[string]string{}
 	for _, f := range p.Files {
-		got[f.Device] = f.Via + " " + f.Target
+		got[f.Target] = f.Via + " " + f.Device
 	}
-	want := map[string]string{"labroot": ViaLive + " /mnt/r", "labvar": ViaLive + " /mnt/r/var", "labhome": ViaBtrfs + " /mnt/r/home"}
+	want := map[string]string{
+		"/mnt/r": ViaLive + " labroot", "/mnt/r/var": ViaLive + " labvar",
+		"/mnt/r/home": ViaBtrfs + " labhome", "/mnt/r/home/projects": ViaBtrfs + " labhome",
+	}
 	for k, v := range want {
 		if got[k] != v {
 			t.Errorf("%s = %q, want %q", k, got[k], v)

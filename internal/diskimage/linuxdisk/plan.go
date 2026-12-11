@@ -1,6 +1,7 @@
 package linuxdisk
 
 import (
+	"path"
 	"slices"
 	"strings"
 )
@@ -191,6 +192,10 @@ func PlanSet(s Stack) Plan {
 			}
 			p.Files = append(p.Files, f)
 		}
+		sets, _ := s.subvolumes(d)
+		for _, m := range sets {
+			p.Files = append(p.Files, FileSet{Device: d.Name, FSType: d.FSType, UUID: d.UUID, Label: d.Label, Target: m.Target, Root: m.Root, Via: ViaBtrfs})
+		}
 	}
 	for _, pool := range s.Pools {
 		for _, ds := range pool.Datasets {
@@ -224,6 +229,86 @@ func fileMounts(d Device) []Mount {
 		}
 	}
 	return out[:1]
+}
+
+// subvolumes sorts the unmounted subvolumes of d into those a file mode
+// image backs up on their own, each where it shows up, and those it leaves
+// out: read-only ones such as snapper's snapshots, which would come back as
+// full copies, ones holding a swap file in use, which btrfs refuses to
+// snapshot, and ones no mount shows. A snapshot of the mounted subvolume
+// around them holds them as empty folders.
+func (s *Stack) subvolumes(d Device) (sets []Mount, left []string) {
+	for _, sv := range d.Subvolumes {
+		if slices.ContainsFunc(d.Mounts, func(m Mount) bool { return rootOf(m) == sv.Path }) {
+			continue
+		}
+		if m, ok := s.reach(d, sv); ok && !sv.ReadOnly {
+			sets = append(sets, m)
+		} else {
+			left = append(left, sv.Path)
+		}
+	}
+	// A swap file belongs to the deepest subvolume around it.
+	for _, f := range s.SwapFiles {
+		best := -1
+		for i, m := range sets {
+			if within(f, m.Target) && (best < 0 || len(m.Target) > len(sets[best].Target)) {
+				best = i
+			}
+		}
+		if best >= 0 {
+			left = append(left, sets[best].Root)
+			sets = slices.Delete(sets, best, best+1)
+		}
+	}
+	return sets, left
+}
+
+// LeftOutSubvolumes are the subvolumes of d a file mode image holds no copy
+// of.
+func (s *Stack) LeftOutSubvolumes(d Device) []string {
+	_, left := s.subvolumes(d)
+	return left
+}
+
+// reach is where the unmounted subvolume sv of d shows up: inside the mount
+// of d whose subvolume holds it deepest, unless another mount covers it.
+func (s *Stack) reach(d Device, sv Subvolume) (Mount, bool) {
+	var holder Mount
+	found := false
+	for _, m := range d.Mounts {
+		root := rootOf(m)
+		if root == sv.Path {
+			return Mount{}, false
+		}
+		if within(sv.Path, root) && (!found || len(root) > len(holder.Root)) {
+			holder, found = Mount{Target: m.Target, Root: root}, true
+		}
+	}
+	if !found {
+		return Mount{}, false
+	}
+	target := path.Join(holder.Target, strings.TrimPrefix(sv.Path, strings.TrimSuffix(holder.Root, "/")))
+	for _, o := range s.Devices {
+		for _, m := range o.Mounts {
+			if m.Target != holder.Target && within(m.Target, holder.Target) && within(target, m.Target) {
+				return Mount{}, false
+			}
+		}
+	}
+	return Mount{Target: target, Root: sv.Path}, true
+}
+
+func rootOf(m Mount) string {
+	if m.Root == "" {
+		return "/"
+	}
+	return m.Root
+}
+
+// within tells whether p is dir or lies below it.
+func within(p, dir string) bool {
+	return dir == "/" || p == dir || strings.HasPrefix(p, dir+"/")
 }
 
 // volumeUnder follows d down to the logical volume it lies on. direct tells

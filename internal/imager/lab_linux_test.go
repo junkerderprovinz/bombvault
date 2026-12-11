@@ -229,8 +229,14 @@ func restore(t *testing.T, st linuxdisk.Stack, plan linuxdisk.Plan, paths []stri
 			return images[disk].writeTo(target)
 		},
 		Files: func(ctx context.Context, set int, target string) error {
-			return linuxdisk.RunCommand(ctx, nil, "env", "RESTIC_PASSWORD="+labKey, "restic", "restore", "--quiet",
-				"--repo", repo, snaps[set]+":"+paths[set], "--target", target)
+			// The app's restores keep runs of zeros as holes too.
+			out, err := exec.CommandContext(ctx, "env", "RESTIC_PASSWORD="+labKey, "restic", "restore", "--quiet", "--sparse", //nolint:gosec // G204: the lab's own restic
+				"--repo", repo, snaps[set]+":"+paths[set], "--target", target).CombinedOutput()
+			if err != nil {
+				df, _ := exec.Command("df", "-h", target).CombinedOutput() //nolint:gosec // G204: a folder of the restore
+				return fmt.Errorf("restic restore: %w\n%s%s", err, out, df)
+			}
+			return nil
 		},
 		Step: func(s linuxdisk.Step, done bool, err error) {
 			if done {
@@ -804,6 +810,73 @@ umount %[1]s/boot/efi`, m, cache, src))
 		t.Errorf("home holds %q", got)
 	}
 	t.Logf("pool GUID %s, was %s", newGUID, oldGUID)
+}
+
+// TestLabNestedBtrfsSubvolumesComeBack backs up a btrfs disk in file mode
+// whose mounted subvolume holds subvolumes without a mount of their own, a
+// snapper style snapshot among them, and restores it onto an empty disk.
+func TestLabNestedBtrfsSubvolumesComeBack(t *testing.T) {
+	labOnly(t)
+	src := loop(t, "nested", "1G")
+	sh(t, "sgdisk -n1:0:0 "+src+" >/dev/null")
+	partitions(t, src, 1)
+	part := linuxdisk.PartPath(src, 1)
+	top := filepath.Join(t.TempDir(), "top")
+	m := filepath.Join(t.TempDir(), "b")
+	sh(t, fmt.Sprintf(`mkfs.btrfs -q %[1]s && mkdir -p %[2]s %[3]s && mount %[1]s %[2]s
+btrfs subvolume create %[2]s/@ >/dev/null
+mkdir -p %[2]s/@/home/alice
+btrfs subvolume create %[2]s/@/home/alice/project >/dev/null
+echo nested > %[2]s/@/home/alice/project/hello.txt
+btrfs subvolume create %[2]s/@/home/alice/project/build >/dev/null
+echo deeper > %[2]s/@/home/alice/project/build/out.txt
+echo root > %[2]s/@/root.txt
+btrfs subvolume create %[2]s/@/.snapshots >/dev/null
+mkdir %[2]s/@/.snapshots/1 && echo '<snapshot/>' > %[2]s/@/.snapshots/1/info.xml
+btrfs subvolume snapshot -r %[2]s/@ %[2]s/@/.snapshots/1/snapshot >/dev/null
+btrfs subvolume create %[2]s/@data >/dev/null
+umount %[2]s && mount -o subvol=@ %[1]s %[3]s`, part, top, m))
+	t.Cleanup(func() { _ = exec.Command("umount", m).Run() })
+
+	set := openSet(t, labServer(t, "/"), src)
+	st, plan, paths := set.Stack(), set.Plan(), set.Paths()
+	got := map[string]string{}
+	for _, f := range plan.Files {
+		got[strings.TrimPrefix(f.Target, m)] = f.Root
+	}
+	want := map[string]string{"": "/@", "/home/alice/project": "/@/home/alice/project", "/home/alice/project/build": "/@/home/alice/project/build", "/.snapshots": "/@/.snapshots"}
+	if plan.Mode != linuxdisk.ModeFiles || !maps.Equal(got, want) {
+		t.Fatalf("plan %+v", plan)
+	}
+	repo := newRepo(t)
+	snaps := backupFiles(t, set, repo)
+	im := takeImage(t, set.Disks()[0])
+	_ = set.Close()
+	d, _ := st.Device(filepath.Base(part))
+	if left := st.LeftOutSubvolumes(d); !slices.Equal(left, []string{"/@/.snapshots/1/snapshot", "/@data"}) {
+		t.Errorf("left out %q", left)
+	}
+	// mkfs.btrfs refuses a UUID that another disk still carries.
+	sh(t, "umount "+m+" && losetup -d "+src+" && btrfs device scan --forget")
+	target := loop(t, "nested-target", "1G")
+
+	name := filepath.Base(src)
+	restore(t, st, plan, paths, map[string]image{name: im}, map[string]string{name: target}, repo, snaps, linuxdisk.RestoreOptions{})
+	chk := filepath.Join(t.TempDir(), "chk")
+	sh(t, fmt.Sprintf("mkdir -p %[2]s && mount -o ro,subvol=@ %[1]s %[2]s", linuxdisk.PartPath(target, 1), chk))
+	t.Cleanup(func() { _ = exec.Command("umount", chk).Run() })
+	for file, content := range map[string]string{"root.txt": "root", "home/alice/project/hello.txt": "nested", "home/alice/project/build/out.txt": "deeper", ".snapshots/1/info.xml": "<snapshot/>"} {
+		if b, err := os.ReadFile(filepath.Join(chk, file)); err != nil || strings.TrimSpace(string(b)) != content {
+			t.Errorf("%s: %q, %v", file, b, err)
+		}
+	}
+	// The root folder of a subvolume is inode 256.
+	for _, sv := range []string{"home/alice/project", "home/alice/project/build", ".snapshots"} {
+		if ino := sh(t, "stat -c %i "+filepath.Join(chk, sv)); ino != "256" {
+			t.Errorf("%s came back as a plain folder, inode %s", sv, ino)
+		}
+	}
+	t.Logf("subvolumes:\n%s", sh(t, "btrfs subvolume list "+chk))
 }
 
 // TestLabFedoraBootsOnOtherHardware restores the Fedora cloud system on

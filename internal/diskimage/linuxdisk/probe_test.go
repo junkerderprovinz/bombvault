@@ -34,6 +34,11 @@ func fakeMachine(t *testing.T, prefix string) (Runner, fs.FS) {
 			if len(args) > 0 && args[0] == "luksDump" {
 				return read("luks2-dump.json"), nil
 			}
+		case "btrfs":
+			if slices.Contains(args, "-r") {
+				return nil, nil
+			}
+			return []byte("ID 256 gen 9 top level 5 path projects\n"), nil
 		case "findmnt":
 			return read(prefix + "-findmnt.json"), nil
 		case "zpool", "zfs":
@@ -46,6 +51,7 @@ func fakeMachine(t *testing.T, prefix string) (Runner, fs.FS) {
 	}
 	root := fstest.MapFS{
 		"etc/os-release":                     {Data: []byte("PRETTY_NAME=\"Arch Linux\"\nID=arch\n")},
+		"proc/swaps":                         {Data: []byte("Filename\t\t\t\tType\t\tSize\t\tUsed\t\tPriority\n/dev/dm-3                               partition\t1048572\t\t0\t\t-2\n/mnt/r/home/my\\040swap/file              file\t\t524284\t\t0\t\t-3\n")},
 		"etc/crypttab":                       {Data: []byte("# <name> <device> <password> <options>\nhome UUID=8243a694-6cbb-4ff8-afb7-2dedcdbb036e none luks,discard\nswap /dev/labvg/swap /dev/urandom swap,cipher=aes-xts-plain64,size=512\n")},
 		"etc/fstab":                          {Data: []byte("UUID=a022c6d3 / ext4 rw,relatime 0 1\n/dev/mapper/swap none swap defaults 0 0\n")},
 		"usr/bin/mkinitcpio":                 {},
@@ -82,7 +88,10 @@ func TestProbeFollowsLUKSInsideLogicalVolumesAndOnAPartition(t *testing.T) {
 		t.Fatalf("labvg-root = %+v", lv)
 	}
 	home, _ := s.Device("labhome")
-	if home.FSType != "btrfs" || !slices.Equal(s.DiskOf("labhome"), []string{"loop1"}) {
+	if !slices.Equal(s.SwapFiles, []string{"/mnt/r/home/my swap/file"}) {
+		t.Fatalf("swap files %q", s.SwapFiles)
+	}
+	if home.FSType != "btrfs" || !slices.Equal(s.DiskOf("labhome"), []string{"loop1"}) || !slices.Equal(home.Subvolumes, []Subvolume{{Path: "/projects"}}) {
 		t.Fatalf("labhome = %+v on %v", home, s.DiskOf("labhome"))
 	}
 	if got := s.DiskOf("labroot"); !slices.Equal(got, []string{"loop0"}) {
@@ -175,6 +184,20 @@ func TestProbeKeepsTheEFIGrubOfFedoraAndItsRelatives(t *testing.T) {
 	sys := probeSystem(fstest.MapFS{"etc/os-release": {Data: []byte("ID=arch\n")}, "usr/lib/grub/x86_64-efi/kernel.img": {}})
 	if sys["linux.grub-efi"] != "x86_64-efi" {
 		t.Errorf("arch: %v", sys)
+	}
+}
+
+func TestParseSubvolumesNamesThemFromTheTopLevel(t *testing.T) {
+	all := []byte(`ID 256 gen 40 top level 5 path <FS_TREE>/@
+ID 257 gen 41 top level 256 path @/home/alice/my project
+ID 258 gen 42 top level 256 path @/.snapshots/1/snapshot
+ID 259 gen 43 top level 5 path <FS_TREE>/@data
+`)
+	ro := []byte("ID 258 gen 42 top level 256 path @/.snapshots/1/snapshot\n")
+	got := parseSubvolumes(all, ro)
+	want := []Subvolume{{Path: "/@"}, {Path: "/@/home/alice/my project"}, {Path: "/@/.snapshots/1/snapshot", ReadOnly: true}, {Path: "/@data"}}
+	if !slices.Equal(got, want) {
+		t.Fatalf("subvolumes %+v", got)
 	}
 }
 
