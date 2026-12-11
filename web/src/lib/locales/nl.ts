@@ -5846,7 +5846,7 @@ const nl: Partial<Translations> = {
   "disks.drill.whyHereKvm": "Deze server kan geen virtuele machines draaien, omdat KVM ontbreekt.",
   "disks.drill.whyHereVm": "Deze server heeft geen libvirt of QEMU om virtuele machines mee te starten.",
   "disks.drill.whyHereFirmware": "Deze server mist OVMF, de UEFI-firmware waarmee virtuele machines starten.",
-  "disks.drill.whyFiles": "The start test can't run this image yet. It keeps the file systems of a Linux system as files, and the test can only start an image that holds the whole disk block by block.",
+  "disks.drill.whyFiles": "This image keeps the file systems of a Linux system as files. The start test can put them back only in the BombVault app on Linux, through its helper and with KVM, so it can't run this image here.",
   "disks.restoreTitle": "Een image terugzetten",
   "disks.restoreLine": "Op een nieuwe of tweede schijf. De schijf waar Windows van draait, zet je terug vanaf de reddingsstick.",
   "disks.next": "Volgende",

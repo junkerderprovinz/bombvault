@@ -1026,6 +1026,84 @@ echo 'ID=debian' > %[2]s/etc/os-release`, a, m))
 	}
 }
 
+// TestLabFileModeImageComesBackIntoAnImageFile images a disk with its root
+// mounted in file mode and restores it into a plain image file, as the
+// start test does: the blocks go in without the helper, the files through a
+// loop device the helper puts over the file.
+func TestLabFileModeImageComesBackIntoAnImageFile(t *testing.T) {
+	labOnly(t)
+	ctx := context.Background()
+	a := loop(t, "fa", "300M")
+	m := filepath.Join(t.TempDir(), "sys")
+	sh(t, fmt.Sprintf(`sgdisk -n1:0:0 -t1:8300 %[1]s >/dev/null
+udevadm settle
+mkfs.ext4 -q -L labfile %[1]sp1
+mkdir -p %[2]s && mount %[1]sp1 %[2]s
+mkdir -p %[2]s/etc && echo 'ID=debian' > %[2]s/etc/os-release`, a, m))
+	t.Cleanup(func() { _ = exec.Command("umount", m).Run() })
+	fill(t, m, "root")
+	orig := t.TempDir()
+	sh(t, fmt.Sprintf("sync && cp -a %s/docs %s/", m, orig))
+
+	src := labServer(t, m)
+	here := newRepo(t)
+	files := linuxdisk.FileRepo{
+		Location: here, Env: []string{"RESTIC_PASSWORD=" + labKey}, Host: "lab",
+		Tags: []string{diskimage.FilesTag("lab"), diskimage.RunTag("1")},
+	}
+	repo := rescue.Repo{Location: here, Mode: restic.Mode{Encrypted: true, Password: labKey}}
+	cat := rescue.ResticCatalog{Restic: restic.Restic{Bin: "restic", CacheDir: t.TempDir()}, Work: t.TempDir()}
+	ids := identities(t, src, a)
+	if _, err := cat.Backup(ctx, repo, "lab", filesSource{src, files}, ids); err != nil {
+		t.Fatal(err)
+	}
+	images, err := cat.Images(ctx, repo)
+	if err != nil || len(images) != 1 {
+		t.Fatalf("images %+v: %v", images, err)
+	}
+	records, err := cat.Records(ctx, images[0], 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	file := filepath.Join(t.TempDir(), "disk.img")
+	it, err := diskimage.CreateImageTarget(file, ids[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	plan, err := cat.Plan(ctx, images[0], 0, it.Identity(), diskimage.GrowNone)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := cat.Restore(ctx, images[0], plan, it, false, func(float64) {}); err != nil {
+		t.Fatal(err)
+	}
+	if err := it.Close(); err != nil {
+		t.Fatal(err)
+	}
+	ts, err := src.AttachImages(ctx, []string{file}, ids)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := src.RestoreFiles(ctx, map[string]diskimage.Target{filepath.Base(a): ts[0]}, records, nil, files, nil); err != nil {
+		t.Fatal(err)
+	}
+	if err := ts[0].Close(); err != nil {
+		t.Fatal(err)
+	}
+	// The helper lets go of the loop device once it sees the session end.
+	if left := sh(t, fmt.Sprintf(`for i in $(seq 50); do [ -z "$(losetup -j %[1]s)" ] && exit 0; sleep 0.1; done; losetup -j %[1]s`, file)); left != "" {
+		t.Errorf("the helper left the image file attached: %s", left)
+	}
+
+	dev := sh(t, "losetup -fP --show "+file)
+	t.Cleanup(func() { _ = exec.Command("losetup", "-d", dev).Run() })
+	r := t.TempDir()
+	sh(t, fmt.Sprintf("udevadm settle && mount -o ro %sp1 %s", dev, r))
+	t.Cleanup(func() { _ = exec.Command("umount", r).Run() })
+	sameTree(t, orig+"/docs", r+"/docs")
+}
+
 // TestLabSpanningImageForTheStick images a system whose root lies on a
 // volume group over a partition of each of two disks, in file mode into
 // BV_STICK_REPO, for the rescue stick's end-to-end run to restore onto two

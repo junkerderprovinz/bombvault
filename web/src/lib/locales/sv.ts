@@ -5809,7 +5809,7 @@ const sv: Partial<Translations> = {
   "disks.drill.whyHereKvm": "Den här servern kan inte köra virtuella maskiner eftersom den saknar KVM.",
   "disks.drill.whyHereVm": "Den här servern har varken libvirt eller QEMU att starta virtuella maskiner med.",
   "disks.drill.whyHereFirmware": "Den här servern saknar OVMF, den UEFI-firmware som virtuella maskiner startar med.",
-  "disks.drill.whyFiles": "The start test can't run this image yet. It keeps the file systems of a Linux system as files, and the test can only start an image that holds the whole disk block by block.",
+  "disks.drill.whyFiles": "This image keeps the file systems of a Linux system as files. The start test can put them back only in the BombVault app on Linux, through its helper and with KVM, so it can't run this image here.",
   "disks.restoreTitle": "Skriv tillbaka en avbild",
   "disks.restoreLine": "Till en ny eller en andra disk. Disken som Windows körs från skrivs tillbaka från räddningsstickan.",
   "disks.next": "Nästa",

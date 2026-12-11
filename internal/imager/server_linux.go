@@ -226,13 +226,15 @@ type session struct {
 	// written those this session opened for one.
 	targets map[string]*os.File
 	written map[string]bool
+	// attached are the loop devices over image files of the instance.
+	attached map[string]bool
 }
 
 // do answers req. Of the descriptors fds that came with it, a write takes
 // the first as its image, and the rest are closed.
 func (x *session) do(ctx context.Context, cn conn, req Request, fds []int) error {
 	var img *os.File
-	if req.Verb == VerbWrite && len(fds) > 0 {
+	if (req.Verb == VerbWrite || req.Verb == VerbAttach) && len(fds) > 0 {
 		img = os.NewFile(uintptr(fds[0]), "image")
 		defer img.Close() //nolint:errcheck // read only
 		fds = fds[1:]
@@ -261,6 +263,8 @@ func (x *session) do(ctx context.Context, cn conn, req Request, fds []int) error
 		return cn.send(Response{}, nil)
 	case VerbWrite:
 		return x.writeStick(ctx, cn, req.Device, img)
+	case VerbAttach:
+		return x.attach(cn, img)
 	case VerbTarget:
 		return x.openTarget(ctx, cn, req.Device)
 	case VerbSync:
@@ -808,6 +812,7 @@ func (x *session) release(ctx context.Context) {
 	}
 	x.closeTargets()
 	x.written = nil
+	x.attached = nil
 	x.undo = nil
 	x.opened = nil
 	x.snaps = nil

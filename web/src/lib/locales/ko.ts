@@ -5838,7 +5838,7 @@ const ko: Partial<Translations> = {
   "disks.drill.whyHereKvm": "이 서버에는 KVM이 없어서 가상 머신을 실행할 수 없습니다.",
   "disks.drill.whyHereVm": "이 서버에는 가상 머신을 시작할 libvirt나 QEMU가 없습니다.",
   "disks.drill.whyHereFirmware": "이 서버에는 가상 머신이 시작할 때 쓰는 UEFI 펌웨어인 OVMF가 없습니다.",
-  "disks.drill.whyFiles": "시작 테스트는 아직 이 이미지를 실행할 수 없습니다. 이 이미지는 Linux 시스템의 파일 시스템을 파일로 보관하며, 테스트는 디스크 전체를 블록 단위로 담은 이미지만 시작할 수 있습니다.",
+  "disks.drill.whyFiles": "이 이미지는 Linux 시스템의 파일 시스템을 파일로 보관합니다. 시작 테스트는 Linux용 BombVault 앱에서 헬퍼와 KVM을 통해서만 이를 되돌릴 수 있으므로, 여기서는 이 이미지를 실행할 수 없습니다.",
   "disks.restoreTitle": "이미지 다시 쓰기",
   "disks.restoreLine": "새 디스크나 두 번째 디스크에 씁니다. Windows가 실행 중인 디스크는 복구용 USB에서 다시 씁니다.",
   "disks.next": "다음",

@@ -5809,7 +5809,7 @@ const tr: Partial<Translations> = {
   "disks.drill.whyHereKvm": "Bu sunucu sanal makine çalıştıramıyor, çünkü KVM yok.",
   "disks.drill.whyHereVm": "Bu sunucuda sanal makineleri başlatacak libvirt ya da QEMU yok.",
   "disks.drill.whyHereFirmware": "Bu sunucuda, sanal makinelerin açılırken kullandığı UEFI aygıt yazılımı OVMF eksik.",
-  "disks.drill.whyFiles": "The start test can't run this image yet. It keeps the file systems of a Linux system as files, and the test can only start an image that holds the whole disk block by block.",
+  "disks.drill.whyFiles": "This image keeps the file systems of a Linux system as files. The start test can put them back only in the BombVault app on Linux, through its helper and with KVM, so it can't run this image here.",
   "disks.restoreTitle": "Bir imajı geri yaz",
   "disks.restoreLine": "Yeni ya da ikinci bir diske. Windows'un çalıştığı disk ise kurtarma belleğinden geri yazılır.",
   "disks.next": "İleri",

@@ -19,6 +19,8 @@ type Runner func(ctx context.Context, name string, args ...string) ([]byte, erro
 type ProbeOptions struct {
 	// Loops lists loop devices as disks, for tests on image files.
 	Loops bool
+	// Images are loop devices over image files to list as disks.
+	Images []string
 }
 
 // Probe reads the stack of every disk of the machine: lsblk for the
@@ -242,7 +244,7 @@ func parseLsblk(b []byte, opts ProbeOptions) ([]Device, error) {
 		// ZFS volumes show up as disks but live inside a pool.
 		case n.Type == "rom", strings.HasPrefix(n.Name, "zram"), strings.HasPrefix(n.Name, "zd"):
 			continue
-		case n.Type == "loop" && !opts.Loops:
+		case n.Type == "loop" && !opts.Loops && !slices.Contains(opts.Images, n.Name):
 			continue
 		}
 		walk(n, "")

@@ -5848,7 +5848,7 @@ const hu: Partial<Translations> = {
   "disks.drill.whyHereKvm": "Ez a szerver nem tud virtuális gépeket futtatni, mert nincs rajta KVM.",
   "disks.drill.whyHereVm": "Ezen a szerveren nincs libvirt vagy QEMU a virtuális gépek indításához.",
   "disks.drill.whyHereFirmware": "Erről a szerverről hiányzik az OVMF, az UEFI-firmware, amellyel a virtuális gépek indulnak.",
-  "disks.drill.whyFiles": "The start test can't run this image yet. It keeps the file systems of a Linux system as files, and the test can only start an image that holds the whole disk block by block.",
+  "disks.drill.whyFiles": "This image keeps the file systems of a Linux system as files. The start test can put them back only in the BombVault app on Linux, through its helper and with KVM, so it can't run this image here.",
   "disks.restoreTitle": "Lemezkép visszaírása",
   "disks.restoreLine": "Új vagy második lemezre. Azt a lemezt, amelyről a Windows fut, a helyreállító pendrive-ról lehet visszaírni.",
   "disks.next": "Tovább",

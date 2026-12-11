@@ -5846,7 +5846,7 @@ const es: Partial<Translations> = {
   "disks.drill.whyHereKvm": "Este servidor no puede ejecutar máquinas virtuales porque le falta KVM.",
   "disks.drill.whyHereVm": "Este servidor no tiene libvirt ni QEMU para iniciar máquinas virtuales.",
   "disks.drill.whyHereFirmware": "A este servidor le falta OVMF, el firmware UEFI con el que arrancan las máquinas virtuales.",
-  "disks.drill.whyFiles": "The start test can't run this image yet. It keeps the file systems of a Linux system as files, and the test can only start an image that holds the whole disk block by block.",
+  "disks.drill.whyFiles": "This image keeps the file systems of a Linux system as files. The start test can put them back only in the BombVault app on Linux, through its helper and with KVM, so it can't run this image here.",
   "disks.restoreTitle": "Restaurar una imagen",
   "disks.restoreLine": "En un disco nuevo o en un segundo disco. El disco desde el que funciona Windows se restaura desde el USB de rescate.",
   "disks.next": "Siguiente",

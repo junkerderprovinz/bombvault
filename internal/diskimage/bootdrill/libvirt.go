@@ -60,11 +60,13 @@ var domainTemplate = template.Must(template.New("domain").Funcs(template.FuncMap
   <on_reboot>restart</on_reboot>
   <on_crash>destroy</on_crash>
   <devices>
+{{- range $i, $d := .Disks}}
     <disk type='file' device='disk'>
       <driver name='qemu' type='raw'/>
-      <source file='{{x .Disk}}'/>
-      <target dev='sda' bus='sata'/>
+      <source file='{{x $d}}'/>
+      <target dev='sd{{index $.Letters $i}}' bus='sata'/>
     </disk>
+{{- end}}
     <video><model type='vga'/></video>
   </devices>
 </domain>
@@ -78,14 +80,18 @@ func xmlText(s string) (string, error) {
 
 // Start defines the domain of s and starts it.
 func (l *Libvirt) Start(ctx context.Context, s Spec) (_ Machine, err error) {
-	disk, err := l.HostPath(s.Disk)
-	if err != nil {
-		return nil, fmt.Errorf("find the disk file on the libvirt host: %w", err)
+	var disks []string
+	for _, f := range append([]string{s.Disk}, s.Extra...) {
+		disk, err := l.HostPath(f)
+		if err != nil {
+			return nil, fmt.Errorf("find the disk file on the libvirt host: %w", err)
+		}
+		disks = append(disks, disk)
 	}
 	var doc bytes.Buffer
 	err = domainTemplate.Execute(&doc, map[string]any{
 		"Name": s.Name, "MemoryMiB": s.MemoryMiB, "CPUs": max(s.CPUs, 1),
-		"Code": l.Firmware.Code, "Vars": l.Firmware.Vars, "Disk": disk,
+		"Code": l.Firmware.Code, "Vars": l.Firmware.Vars, "Disks": disks, "Letters": []string{"a", "b", "c", "d", "e", "f"},
 	})
 	if err != nil {
 		return nil, err

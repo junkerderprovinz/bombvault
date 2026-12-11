@@ -57,7 +57,31 @@ type fileModeImages struct {
 	// image's name for it, once a restore of an image that spans disks
 	// brought its files back.
 	across map[string]diskimage.Identity
+	// attached are the image files a start test put behind loop devices.
+	attached []string
 }
+
+func (s *fileModeImages) AttachImages(_ context.Context, paths []string, ids []diskimage.Identity) ([]diskimage.Target, error) {
+	var out []diskimage.Target
+	for i, p := range paths {
+		if _, err := os.Stat(p); err != nil {
+			return nil, err
+		}
+		out = append(out, attachedImage{id: ids[i]})
+	}
+	s.mu.Lock()
+	s.attached = paths
+	s.mu.Unlock()
+	return out, nil
+}
+
+// attachedImage is an image file of a start test behind a loop device.
+type attachedImage struct{ id diskimage.Identity }
+
+func (attachedImage) WriteAt(p []byte, _ int64) (int, error) { return len(p), nil }
+func (a attachedImage) Identity() diskimage.Identity         { return a.id }
+func (attachedImage) Sync() error                            { return nil }
+func (attachedImage) Close() error                           { return nil }
 
 func (s *fileModeImages) CheckKeys(_ context.Context, records, keys map[string][]byte) error {
 	if records["luks/c7a1.img"] == nil {
@@ -587,13 +611,45 @@ func TestTheCheckOfAFileModeImageReadsItsFileSets(t *testing.T) {
 	}
 }
 
-func TestTheStartTestRefusesAFileModeImageAndSaysWhy(t *testing.T) {
-	f, _ := newFileModeFixture(t)
+func TestTheStartTestBringsTheFilesOfAFileModeImageBackThroughTheHelper(t *testing.T) {
+	f, src := newFileModeFixture(t)
 	f.canBootHere(false)
 	id := f.createSet()
 	if _, err := f.svc.BackupDiskSet(context.Background(), id); err != nil {
 		t.Fatal(err)
 	}
+	res := f.do(http.MethodPost, "/api/disks/sets/"+id+"/drill", map[string]any{"kind": "boot"})
+	if res["ok"] != true {
+		t.Fatalf("start = %v", res)
+	}
+	if drill := f.bootState(id)["drill"].(map[string]any); drill["ok"] != true || drill["outcome"] != "started" {
+		t.Errorf("drill = %v", drill)
+	}
+	src.mu.Lock()
+	defer src.mu.Unlock()
+	if len(src.attached) != 1 || src.restored == nil || src.from.Location == "" || len(src.across) != 1 {
+		t.Errorf("attached %v, restored %d records from %+v onto %v", src.attached, len(src.restored), src.from, src.across)
+	}
+	if _, ok := src.across["sda"]; !ok {
+		t.Errorf("the files went onto %v, want the image's sda", src.across)
+	}
+}
+
+// filesWithoutLoops is the helper of a computer that can't put image files
+// behind loop devices.
+type filesWithoutLoops struct {
+	diskimage.Source
+	fileModeSource
+}
+
+func TestTheStartTestRefusesAFileModeImageWhereNoHelperCanTakeItsFiles(t *testing.T) {
+	f, src := newFileModeFixture(t)
+	f.canBootHere(false)
+	id := f.createSet()
+	if _, err := f.svc.BackupDiskSet(context.Background(), id); err != nil {
+		t.Fatal(err)
+	}
+	f.svc.SetDiskSource(filesWithoutLoops{src, src})
 	_, res := f.call(http.MethodPost, "/api/disks/sets/"+id+"/drill", map[string]any{"kind": "boot"})
 	if res["ok"] == true || res["reason"] != "files" {
 		t.Fatalf("start = %v", res)

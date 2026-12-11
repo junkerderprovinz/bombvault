@@ -5859,7 +5859,7 @@ const et: Partial<Translations> = {
   "disks.drill.whyHereKvm": "See server ei saa virtuaalmasinaid käitada, sest tal puudub KVM.",
   "disks.drill.whyHereVm": "Selles serveris pole libvirti ega QEMU-t, millega virtuaalmasinaid käivitada.",
   "disks.drill.whyHereFirmware": "Sellest serverist puudub OVMF, UEFI püsivara, millega virtuaalmasinad käivituvad.",
-  "disks.drill.whyFiles": "The start test can't run this image yet. It keeps the file systems of a Linux system as files, and the test can only start an image that holds the whole disk block by block.",
+  "disks.drill.whyFiles": "This image keeps the file systems of a Linux system as files. The start test can put them back only in the BombVault app on Linux, through its helper and with KVM, so it can't run this image here.",
   "disks.restoreTitle": "Kirjuta tõmmis tagasi",
   "disks.restoreLine": "Uuele või teisele kettale. Ketas, millelt Windows töötab, kirjutatakse tagasi päästepulgalt.",
   "disks.next": "Edasi",

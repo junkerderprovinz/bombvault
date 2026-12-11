@@ -5838,7 +5838,7 @@ const zh: Partial<Translations> = {
   "disks.drill.whyHereKvm": "这台服务器没有 KVM，所以无法运行虚拟机。",
   "disks.drill.whyHereVm": "这台服务器上没有用来启动虚拟机的 libvirt 或 QEMU。",
   "disks.drill.whyHereFirmware": "这台服务器缺少 OVMF，也就是虚拟机启动时使用的 UEFI 固件。",
-  "disks.drill.whyFiles": "启动测试暂时无法运行此映像。它以文件形式保存 Linux 系统的文件系统，而启动测试只能启动按块保存整个磁盘的映像。",
+  "disks.drill.whyFiles": "此映像以文件形式保存 Linux 系统的文件系统。只有在 Linux 上的 BombVault 应用中，借助其助手和 KVM，启动测试才能把它们放回去，所以这里无法运行此映像。",
   "disks.restoreTitle": "写回镜像",
   "disks.restoreLine": "写到新磁盘或第二块磁盘上。Windows 正在运行的磁盘要从救援 U 盘写回。",
   "disks.next": "下一步",

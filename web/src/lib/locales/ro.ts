@@ -5809,7 +5809,7 @@ const ro: Partial<Translations> = {
   "disks.drill.whyHereKvm": "Acest server nu poate rula mașini virtuale, pentru că nu are KVM.",
   "disks.drill.whyHereVm": "Pe acest server nu există nici libvirt, nici QEMU pentru a porni mașini virtuale.",
   "disks.drill.whyHereFirmware": "Acestui server îi lipsește OVMF, firmware-ul UEFI cu care pornesc mașinile virtuale.",
-  "disks.drill.whyFiles": "The start test can't run this image yet. It keeps the file systems of a Linux system as files, and the test can only start an image that holds the whole disk block by block.",
+  "disks.drill.whyFiles": "This image keeps the file systems of a Linux system as files. The start test can put them back only in the BombVault app on Linux, through its helper and with KVM, so it can't run this image here.",
   "disks.restoreTitle": "Scrie înapoi o imagine",
   "disks.restoreLine": "Pe un disc nou sau pe un al doilea disc. Discul de pe care rulează Windows se scrie înapoi de pe stickul de salvare.",
   "disks.next": "Înainte",

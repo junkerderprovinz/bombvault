@@ -13,6 +13,7 @@ import (
 
 	"github.com/junkerderprovinz/bombvault/internal/diskimage"
 	"github.com/junkerderprovinz/bombvault/internal/diskimage/diskimagetest"
+	"github.com/junkerderprovinz/bombvault/internal/diskimage/linuxdisk"
 )
 
 // ppm draws a 64 by 48 screen, with text on it unless the text is empty.
@@ -206,6 +207,30 @@ func (r *fakeRunner) Start(_ context.Context, s Spec) (Machine, error) {
 // with an ESP, which a start has to pick.
 func testRepo(t *testing.T) (*diskimagetest.Repo, string) {
 	t.Helper()
+	return testRepoFrom(t, func(s diskimage.ImageSource) diskimage.Source { return s })
+}
+
+// filesSource reads its disks as those of a file mode image.
+type filesSource struct{ diskimage.ImageSource }
+
+func (s filesSource) Open(ctx context.Context, ids []diskimage.Identity) ([]diskimage.Disk, error) {
+	disks, err := s.ImageSource.Open(ctx, ids)
+	for i, d := range disks {
+		disks[i] = filesDisk{d}
+	}
+	return disks, err
+}
+
+type filesDisk struct{ diskimage.Disk }
+
+func (d filesDisk) Layout() diskimage.Layout {
+	l := d.Disk.Layout()
+	l.System = map[string]string{"linux.mode": linuxdisk.ModeFiles}
+	return l
+}
+
+func testRepoFrom(t *testing.T, source func(diskimage.ImageSource) diskimage.Source) (*diskimagetest.Repo, string) {
+	t.Helper()
 	dir := t.TempDir()
 	var imgs []diskimage.ImageFile
 	for _, d := range []struct {
@@ -221,7 +246,7 @@ func testRepo(t *testing.T) (*diskimagetest.Repo, string) {
 		}
 		imgs = append(imgs, diskimage.ImageFile{Path: p, Identity: diskimage.Identity{Serial: d.serial, Bus: "nvme", Sector: 512}})
 	}
-	src := diskimage.ImageSource{Images: imgs}
+	src := source(diskimage.ImageSource{Images: imgs})
 	ids, err := src.List(context.Background())
 	if err != nil {
 		t.Fatal(err)
@@ -289,6 +314,45 @@ func TestRunWritesTheImageIntoTheDisk(t *testing.T) {
 	}
 	if !bytes.HasPrefix(got[2048*512:], []byte("BOOT ME BOOT")) {
 		t.Error("the machine's disk does not hold the disk with the ESP")
+	}
+}
+
+func TestRunRestoresTheFilesOfAFileModeImageIntoEveryDiskBeforeTheStart(t *testing.T) {
+	repo, snap := testRepoFrom(t, func(s diskimage.ImageSource) diskimage.Source { return filesSource{s} })
+	var filled []string
+	files := func(_ context.Context, disks []diskimage.SnapshotDisk, paths []string) error {
+		if len(disks) != 2 || len(paths) != 2 {
+			t.Fatalf("files of %d disks into %d paths, want both disks", len(disks), len(paths))
+		}
+		for i, p := range paths {
+			b, err := os.ReadFile(p) //nolint:gosec // G304: a disk file of the test
+			if err != nil || !bytes.HasPrefix(b[2048*512:], []byte("BOOT ME "+disks[i].Manifest.Identity.Serial)) {
+				t.Errorf("%s does not hold the blocks of %s before its files: %v", p, disks[i].Manifest.Identity.Serial, err)
+			}
+		}
+		filled = paths
+		return nil
+	}
+	i := 0
+	m := &fakeMachine{steps: func(int) step { return step{screen: ppm("up")} }, i: &i}
+	r := &fakeRunner{t: t, machine: m}
+	dir := t.TempDir()
+	res, err := Run(context.Background(), Options{Repo: repo, Snapshot: snap, Dir: dir, Runner: r, Watch: testWatch, Files: files, clock: fakeClock(&i)})
+	if err != nil || !res.OK() {
+		t.Fatalf("got %+v, %v", res, err)
+	}
+	if len(filled) != 2 || r.spec.Disk != filled[1] || len(r.spec.Extra) != 1 || r.spec.Extra[0] != filled[0] {
+		t.Errorf("started %s with %v, want the disk with the ESP first and the other one beside it, of %v", r.spec.Disk, r.spec.Extra, filled)
+	}
+	assertNothingLeft(t, dir)
+}
+
+func TestRunRefusesAFileModeImageWithoutAWayToRestoreItsFiles(t *testing.T) {
+	repo, snap := testRepoFrom(t, func(s diskimage.ImageSource) diskimage.Source { return filesSource{s} })
+	r := &fakeRunner{t: t}
+	_, err := Run(context.Background(), Options{Repo: repo, Snapshot: snap, Dir: t.TempDir(), Runner: r, Watch: testWatch})
+	if !errors.Is(err, ErrFiles) {
+		t.Fatalf("got %v, want ErrFiles", err)
 	}
 }
 
@@ -505,5 +569,36 @@ func TestQEMUArgsFollowTheDisk(t *testing.T) {
 	}
 	if args := strings.Join(q.args(Spec{Disk: "/d.img"}, "/v.fd", "/s"), " "); !strings.Contains(args, "ide-hd,drive=disk0") {
 		t.Errorf("a SATA disk: %s", args)
+	}
+}
+
+func TestTheOtherDisksOfASystemSitBesideTheStartDisk(t *testing.T) {
+	q := &QEMU{Bin: "qemu", Firmware: firmwares[0]}
+	args := strings.Join(q.args(Spec{Disk: "/d.img", Extra: []string{"/e.img"}}, "/v.fd", "/s"), " ")
+	for _, want := range []string{"id=disk0,format=raw,file=/d.img", "id=disk1,format=raw,file=/e.img", "ide-hd,drive=disk0,bus=ide.0", "ide-hd,drive=disk1,bus=ide.1"} {
+		if !strings.Contains(args, want) {
+			t.Errorf("args lack %q: %s", want, args)
+		}
+	}
+	args = strings.Join(q.args(Spec{Disk: "/d.img", Extra: []string{"/e.img"}, NVMe: true}, "/v.fd", "/s"), " ")
+	if !strings.Contains(args, "nvme,drive=disk1,serial=bombvault1") {
+		t.Errorf("a second NVMe disk: %s", args)
+	}
+
+	v := &fakeVirsh{caps: ubuntuCaps}
+	l, err := NewLibvirt(context.Background(), v, func(p string) (string, error) { return "/host" + filepath.ToSlash(p), nil })
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := t.TempDir()
+	m, err := l.Start(context.Background(), Spec{Name: "n", Disk: "/d.img", Extra: []string{"/e.img"}, Dir: dir})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer m.Close(context.Background()) //nolint:errcheck // a fake
+	for _, want := range []string{"<source file='/host/e.img'/>", "<target dev='sdb' bus='sata'/>"} {
+		if !strings.Contains(v.xml, want) {
+			t.Errorf("the domain lacks %q:\n%s", want, v.xml)
+		}
 	}
 }

@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"maps"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -42,8 +43,9 @@ const (
 	bootWhyNoRepo   = "no-repo"
 	bootWhyNoImage  = "no-image"
 	bootWhyLost     = "lost"
-	// The start test boots an image from its blocks, which a file mode
-	// image keeps only part of.
+	// A file mode image needs the disk image helper to bring its files
+	// back into the machine's disks, which home and a computer without the
+	// helper lack.
 	bootWhyFiles = "files"
 )
 
@@ -254,12 +256,18 @@ func (s *Service) StartDiskBootDrill(ctx context.Context, setID string) error {
 	if err != nil {
 		return err
 	}
-	if slices.ContainsFunc(disks, func(d diskimage.SnapshotDisk) bool { return d.Layout.System["linux.mode"] == linuxdisk.ModeFiles }) {
-		return bootRefusal{bootWhyFiles}
+	var files func(context.Context, []diskimage.SnapshotDisk, []string) error
+	if slices.ContainsFunc(disks, inFiles) {
+		if files, err = s.bootFiles(ctx, set, repo, snap); err != nil {
+			return err
+		}
 	}
 	place, err := s.bootPlaceFor(ctx, set)
 	if err != nil {
 		return err
+	}
+	if files != nil && place.runner == nil {
+		return bootRefusal{bootWhyFiles}
 	}
 	s.disks.mu.Lock()
 	if s.disks.boots[set.ID] {
@@ -286,7 +294,7 @@ func (s *Service) StartDiskBootDrill(ctx context.Context, setID string) error {
 		)
 		if place.runner != nil {
 			defer s.disks.bootSlot.Unlock()
-			res, err = bootdrill.Run(bctx, bootdrill.Options{Repo: repo, Snapshot: snap, Dir: place.dir, Runner: place.runner, Watch: s.disks.bootWatch})
+			res, err = bootdrill.Run(bctx, bootdrill.Options{Repo: repo, Snapshot: snap, Dir: place.dir, Runner: place.runner, Watch: s.disks.bootWatch, Files: files})
 			server = s.pairName()
 		} else {
 			res, server, err = s.bootOnHome(bctx, set.ID, snap)
@@ -296,6 +304,80 @@ func (s *Service) StartDiskBootDrill(ctx context.Context, setID string) error {
 		}
 	}()
 	return nil
+}
+
+func inFiles(d diskimage.SnapshotDisk) bool {
+	return d.Layout.System["linux.mode"] == linuxdisk.ModeFiles
+}
+
+// imageAttacher puts the disk files of a start test behind loop devices of
+// the helper, where the files of a file mode image can come back.
+type imageAttacher interface {
+	AttachImages(ctx context.Context, paths []string, ids []diskimage.Identity) ([]diskimage.Target, error)
+	spanSource
+}
+
+// bootFiles is how a start test here brings back the files of the file mode
+// image snap of set, once the blocks of its disks are in the machine's disk
+// files.
+func (s *Service) bootFiles(ctx context.Context, set store.DiskSet, repo diskimage.Repo, snap string) (func(context.Context, []diskimage.SnapshotDisk, []string) error, error) {
+	src, err := s.diskSource()
+	if err != nil {
+		return nil, err
+	}
+	att, ok := src.(imageAttacher)
+	if !ok {
+		return nil, bootRefusal{bootWhyFiles}
+	}
+	home, mode, eng, err := s.diskHome(ctx, set)
+	if err != nil {
+		return nil, err
+	}
+	r, err := fileRepo(eng, home, mode)
+	if err != nil {
+		return nil, err
+	}
+	return func(ctx context.Context, disks []diskimage.SnapshotDisk, paths []string) error {
+		records := map[string][]byte{}
+		ids := make([]diskimage.Identity, len(disks))
+		for i, d := range disks {
+			ids[i] = d.Manifest.Identity
+			if !inFiles(d) {
+				continue
+			}
+			recs, err := diskimage.ReadRecords(ctx, repo, snap, d.Manifest.Key)
+			if err != nil {
+				return err
+			}
+			maps.Copy(records, recs)
+		}
+		im, _, err := linuxdisk.ReadImage(records)
+		if err != nil {
+			return err
+		}
+		ts, err := att.AttachImages(ctx, paths, ids)
+		if err != nil {
+			return err
+		}
+		defer func() {
+			for _, t := range ts {
+				_ = t.Close()
+			}
+		}()
+		onto := map[string]diskimage.Target{}
+		for i, d := range disks {
+			if !inFiles(d) {
+				continue
+			}
+			name, err := imageDiskName(im, ids[i])
+			if err != nil {
+				return err
+			}
+			onto[name] = ts[i]
+		}
+		_, err = att.RestoreFiles(ctx, onto, records, nil, r, func(string, float64) {})
+		return err
+	}, nil
 }
 
 func (s *Service) endBoot(setID string) {

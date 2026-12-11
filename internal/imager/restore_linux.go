@@ -68,7 +68,7 @@ func (x *session) openTarget(ctx context.Context, cn conn, name string) error {
 	if err != nil {
 		return err
 	}
-	path, err := restoreTarget(st, name, x.srv.Loops)
+	path, err := restoreTarget(st, name, x.srv.Loops || x.attached[name])
 	if err != nil {
 		return err
 	}
@@ -141,12 +141,12 @@ func (x *session) restore(ctx context.Context, cn conn, r RestoreRequest) error 
 	if !ok || im.Plan.Mode != linuxdisk.ModeFiles {
 		return &Error{Code: CodeInvalid, Msg: "the image keeps no file systems as files"}
 	}
-	st, err := x.srv.probe(ctx)
+	st, err := x.probe(ctx)
 	if err != nil {
 		return err
 	}
 	for _, name := range r.Devices {
-		if _, err := restoreTarget(st, name, x.srv.Loops); err != nil {
+		if _, err := restoreTarget(st, name, x.srv.Loops || x.attached[name]); err != nil {
 			return err
 		}
 	}

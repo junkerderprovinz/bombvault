@@ -5858,7 +5858,7 @@ const is: Partial<Translations> = {
   "disks.drill.whyHereKvm": "Þessi þjónn getur ekki keyrt sýndarvélar því að hann vantar KVM.",
   "disks.drill.whyHereVm": "Á þessum þjóni er hvorki libvirt né QEMU til að ræsa sýndarvélar.",
   "disks.drill.whyHereFirmware": "Þennan þjón vantar OVMF, UEFI-fastbúnaðinn sem sýndarvélar ræsast með.",
-  "disks.drill.whyFiles": "The start test can't run this image yet. It keeps the file systems of a Linux system as files, and the test can only start an image that holds the whole disk block by block.",
+  "disks.drill.whyFiles": "This image keeps the file systems of a Linux system as files. The start test can put them back only in the BombVault app on Linux, through its helper and with KVM, so it can't run this image here.",
   "disks.restoreTitle": "Skrifa diskmynd aftur á disk",
   "disks.restoreLine": "Á nýjan disk eða annan disk. Diskurinn sem Windows keyrir af er skrifaður aftur af björgunarlyklinum.",
   "disks.next": "Áfram",

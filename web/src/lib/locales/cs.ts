@@ -5808,7 +5808,7 @@ const cs: Partial<Translations> = {
   "disks.drill.whyHereKvm": "Tento server neumí spouštět virtuální počítače, protože nemá KVM.",
   "disks.drill.whyHereVm": "Na tomto serveru není libvirt ani QEMU, aby mohl spouštět virtuální počítače.",
   "disks.drill.whyHereFirmware": "Tomuto serveru chybí OVMF, firmware UEFI, se kterým virtuální počítače startují.",
-  "disks.drill.whyFiles": "The start test can't run this image yet. It keeps the file systems of a Linux system as files, and the test can only start an image that holds the whole disk block by block.",
+  "disks.drill.whyFiles": "This image keeps the file systems of a Linux system as files. The start test can put them back only in the BombVault app on Linux, through its helper and with KVM, so it can't run this image here.",
   "disks.restoreTitle": "Zapsat obraz zpět",
   "disks.restoreLine": "Na nový nebo druhý disk. Disk, ze kterého běží Windows, se zapisuje zpět ze záchranného flash disku.",
   "disks.next": "Další",

@@ -5858,7 +5858,7 @@ const lv: Partial<Translations> = {
   "disks.drill.whyHereKvm": "Šis serveris nevar darbināt virtuālās mašīnas, jo tam nav KVM.",
   "disks.drill.whyHereVm": "Šajā serverī nav ne libvirt, ne QEMU, ar ko startēt virtuālās mašīnas.",
   "disks.drill.whyHereFirmware": "Šim serverim trūkst OVMF, UEFI aparātprogrammatūras, ar kuru startē virtuālās mašīnas.",
-  "disks.drill.whyFiles": "The start test can't run this image yet. It keeps the file systems of a Linux system as files, and the test can only start an image that holds the whole disk block by block.",
+  "disks.drill.whyFiles": "This image keeps the file systems of a Linux system as files. The start test can put them back only in the BombVault app on Linux, through its helper and with KVM, so it can't run this image here.",
   "disks.restoreTitle": "Ierakstīt attēlu atpakaļ",
   "disks.restoreLine": "Jaunā vai otrā diskā. Disku, no kura darbojas Windows, ieraksta atpakaļ no glābšanas zibatmiņas.",
   "disks.next": "Tālāk",

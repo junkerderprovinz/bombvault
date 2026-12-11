@@ -5804,7 +5804,7 @@ const sl: Partial<Translations> = {
   "disks.drill.whyHereKvm": "Ta strežnik ne more poganjati navideznih računalnikov, ker nima KVM.",
   "disks.drill.whyHereVm": "Ta strežnik nima ne libvirt ne QEMU za zagon navideznih računalnikov.",
   "disks.drill.whyHereFirmware": "Temu strežniku manjka OVMF, vdelana programska oprema UEFI, s katero se zaganjajo navidezni računalniki.",
-  "disks.drill.whyFiles": "The start test can't run this image yet. It keeps the file systems of a Linux system as files, and the test can only start an image that holds the whole disk block by block.",
+  "disks.drill.whyFiles": "This image keeps the file systems of a Linux system as files. The start test can put them back only in the BombVault app on Linux, through its helper and with KVM, so it can't run this image here.",
   "disks.restoreTitle": "Zapiši sliko nazaj",
   "disks.restoreLine": "Na nov ali drugi disk. Disk, s katerega teče Windows, zapišeš nazaj z reševalnega USB-ključka.",
   "disks.next": "Naprej",

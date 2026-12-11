@@ -5848,7 +5848,7 @@ const fi: Partial<Translations> = {
   "disks.drill.whyHereKvm": "Tämä palvelin ei voi ajaa virtuaalikoneita, koska siitä puuttuu KVM.",
   "disks.drill.whyHereVm": "Tältä palvelimelta puuttuvat libvirt ja QEMU, joilla virtuaalikoneet käynnistetään.",
   "disks.drill.whyHereFirmware": "Tältä palvelimelta puuttuu OVMF, UEFI-laiteohjelmisto, jolla virtuaalikoneet käynnistyvät.",
-  "disks.drill.whyFiles": "The start test can't run this image yet. It keeps the file systems of a Linux system as files, and the test can only start an image that holds the whole disk block by block.",
+  "disks.drill.whyFiles": "This image keeps the file systems of a Linux system as files. The start test can put them back only in the BombVault app on Linux, through its helper and with KVM, so it can't run this image here.",
   "disks.restoreTitle": "Kirjoita levykuva takaisin",
   "disks.restoreLine": "Uudelle tai toiselle levylle. Levy, jolta Windows toimii, kirjoitetaan takaisin pelastustikulta.",
   "disks.next": "Seuraava",
