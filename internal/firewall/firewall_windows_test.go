@@ -10,12 +10,14 @@ import (
 )
 
 // rules describes the rules named name the way Get-NetFirewallRule sees them,
-// one line each.
+// one line each. Finding none fails the script, which the exit at its end
+// turns into an empty list.
 func rules(t *testing.T, name string) []string {
 	t.Helper()
 	script := fmt.Sprintf(`Get-NetFirewallRule -DisplayName '%s' -ErrorAction SilentlyContinue | ForEach-Object {
 		$p = $_ | Get-NetFirewallPortFilter; $a = $_ | Get-NetFirewallAddressFilter; $f = $_ | Get-NetFirewallApplicationFilter
-		'{0}|{1}|{2}|{3}|{4}|{5}|{6}|{7}' -f $_.Direction, $_.Action, $_.Profile, $_.Enabled, $p.Protocol, $p.LocalPort, ($a.RemoteAddress -join ','), $f.Program }`, name)
+		'{0}|{1}|{2}|{3}|{4}|{5}|{6}|{7}' -f $_.Direction, $_.Action, $_.Profile, $_.Enabled, $p.Protocol, $p.LocalPort, ($a.RemoteAddress -join ','), $f.Program }
+	exit 0`, name)
 	out, err := exec.Command("powershell", "-NoProfile", "-NonInteractive", "-Command", script).CombinedOutput() //nolint:gosec // G204: the test's own script
 	if err != nil {
 		t.Fatalf("Get-NetFirewallRule: %v\n%s", err, out)
