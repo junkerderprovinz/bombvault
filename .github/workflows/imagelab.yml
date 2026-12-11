@@ -90,6 +90,15 @@ jobs:
           sh scripts/imagelab/vm.sh boot --vars "$LAB/run-vars.fd" target2.raw | tee "$LAB/entry.log"
           grep -q 'starting Boot[0-9A-F]* "debian"' "$LAB/entry.log"
 
+      # The lab disks are sparse files, so their allocated size is what
+      # counts against the runner's disk.
+      - name: Show what the lab takes of the runner's disk
+        if: always()
+        run: |
+          df -h / "$LAB"
+          du -sh "$LAB"
+          ls -lsh "$LAB"
+
       - name: Keep the logs
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
