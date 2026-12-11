@@ -1032,7 +1032,7 @@ func raidPair(t *testing.T, a, b, name, m string) {
 	t.Helper()
 	sh(t, fmt.Sprintf(`for d in %[1]s %[2]s; do sgdisk -n1:0:0 -t1:fd00 $d >/dev/null; done
 udevadm settle
-mdadm --create /dev/md/%[3]s --run --level=1 --raid-devices=2 --metadata=1.2 --name=lab:%[3]s %[1]sp1 %[2]sp1
+mdadm --create /dev/md/%[3]s --run --level=1 --raid-devices=2 --metadata=1.2 --homehost=lab --name=%[3]s %[1]sp1 %[2]sp1
 mkfs.ext4 -q -L %[3]s /dev/md/%[3]s
 mkdir -p %[4]s && mount /dev/md/%[3]s %[4]s
 mkdir -p %[4]s/etc && echo 'ID=debian' > %[4]s/etc/os-release`, a, b, name, m))
@@ -1181,7 +1181,7 @@ func TestLabFileModeImageComesBackIntoAnImageFile(t *testing.T) {
 udevadm settle
 mkfs.ext4 -q -L labfile %[1]sp1
 mkdir -p %[2]s && mount %[1]sp1 %[2]s
-mkdir -p %[2]s/etc && echo 'ID=debian' > %[2]s/etc/os-release`, a, m))
+mkdir -p %[2]s/etc %[2]s/dev %[2]s/proc %[2]s/sys %[2]s/run && echo 'ID=debian' > %[2]s/etc/os-release`, a, m))
 	t.Cleanup(func() { _ = exec.Command("umount", m).Run() })
 	fill(t, m, "root")
 	orig := t.TempDir()
@@ -1227,6 +1227,7 @@ mkdir -p %[2]s/etc && echo 'ID=debian' > %[2]s/etc/os-release`, a, m))
 	if err != nil {
 		t.Fatal(err)
 	}
+	t.Cleanup(func() { _ = ts[0].Close() })
 	if _, err := src.RestoreFiles(ctx, map[string]diskimage.Target{filepath.Base(a): ts[0]}, records, nil, files, nil); err != nil {
 		t.Fatal(err)
 	}

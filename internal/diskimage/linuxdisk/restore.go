@@ -412,7 +412,10 @@ func (r *restorer) rebuild() error {
 func (r *restorer) array(a Array) {
 	path := r.path(a.Device)
 	cmd := []string{"mdadm", "--create", path, "--run", "--level=" + a.Level, "--raid-devices=" + strconv.Itoa(a.Devices), "--metadata=" + a.Metadata, "--uuid=" + a.UUID}
-	if a.Name != "" {
+	// mdadm reports the name as host:name but refuses it that way.
+	if host, name, ok := strings.Cut(a.Name, ":"); ok {
+		cmd = append(cmd, "--homehost="+host, "--name="+name)
+	} else if a.Name != "" {
 		cmd = append(cmd, "--name="+a.Name)
 	}
 	if spares := len(a.Members) - a.Devices; spares > 0 {

@@ -767,7 +767,7 @@ func TestRestoreCreatesAnArrayOverItsMembersBeforeItsFileSystem(t *testing.T) {
 		t.Fatal(err)
 	}
 	lines := cmdLines(rp.Steps)
-	create := indexOf(t, lines, "mdadm --create /dev/md/md127 --run --level=raid1 --raid-devices=2 --metadata=1.2 --uuid=5d9a0b8e:3c1f2a77:9e410c2b:7a1d6f30 --name=lab:0 /dev/sdc1 /dev/sdd1")
+	create := indexOf(t, lines, "mdadm --create /dev/md/md127 --run --level=raid1 --raid-devices=2 --metadata=1.2 --uuid=5d9a0b8e:3c1f2a77:9e410c2b:7a1d6f30 --homehost=lab --name=0 /dev/sdc1 /dev/sdd1")
 	mkfs := indexOf(t, lines, "mkfs.ext4 -F -q -U c0ffee00-1111-4222-8333-444455556666 -L labmd /dev/md/md127")
 	if create > mkfs || create < indexOf(t, lines, "sfdisk --no-reread --no-tell-kernel --wipe never --wipe-partitions never /dev/sdd") {
 		t.Fatalf("order:\n%s", strings.Join(lines, "\n"))
