@@ -223,13 +223,14 @@ The closest counterpart is [**Vault**](https://github.com/ruaan-deysel/vault) by
 | Home Assistant integration | ✅ over MQTT | ✅ | ❌ | ⚠️ third party | ⚠️ third party | ⚠️ third party | ⚠️ third party |
 | Announces itself on the network (mDNS) | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Takes over backups or jobs from other tools | ✅ Appdata.Backup, Duplicati, Duplicacy, borgmatic, Vorta | ⚠️ Appdata.Backup only | ❌ | ❌ | ❌ | ❌ | ❌ |
-| Backs up desktops and laptops | ✅ folders, Windows and Linux app | ❌ | ❌ | ✅ | ✅ | ✅ | ⚠️ Windows experimental |
+| Backs up desktops and laptops | ✅ folders and whole disks, Windows and Linux app | ❌ | ❌ | ✅ | ✅ | ✅ | ⚠️ Windows experimental |
+| Whole-disk images written back from a rescue stick | ✅ Windows and Linux | ❌ | ❌ | ❌ | ❌ | ❌ | ⚠️ raw devices with `--read-special`, no rescue medium |
 | Runs outside Unraid | ✅ | ⚠️ replica only | ❌ | ✅ | ✅ | ✅ | ✅ |
 | In Unraid Community Applications | ✅ | ✅ | ✅ | ✅ community template | ✅ community template | ✅ community template | ✅ community template |
 | Android app | ✅ APK, F-Droid, Google Play | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Track record | ⚠️ since 2026, one maintainer | ⚠️ since 2026, one maintainer | ⚠️ since 2023, feature-frozen | ✅ since 2008 | ✅ since 2016 | ✅ since 2019 | ✅ since 2015 |
 
-✅ yes · ⚠️ partly · ❌ no. The other tools were checked against their code and docs on 25 September 2026, the start-test row and Vault's cells for idle waiting, mDNS, Home Assistant and changed-block VM backups again on 28 September 2026, the rows for placement, 3-2-1 and the Android app on 4 October 2026, every Vault cell on 20 October 2026, the Duplicacy column and the rows for deduplication across servers and for taking over backups from other tools on 10 November 2026, every Vault cell again on 21 November 2026 against Vault 2026.11.03, and the row for taking over backups from other tools again on 6 December 2026. Duplicacy's command line is free for personal use, and its Web Edition needs a licence to make backups.
+✅ yes · ⚠️ partly · ❌ no. The other tools were checked against their code and docs on 25 September 2026, the start-test row and Vault's cells for idle waiting, mDNS, Home Assistant and changed-block VM backups again on 28 September 2026, the rows for placement, 3-2-1 and the Android app on 4 October 2026, every Vault cell on 20 October 2026, the Duplicacy column and the rows for deduplication across servers and for taking over backups from other tools on 10 November 2026, every Vault cell again on 21 November 2026 against Vault 2026.11.03, the row for taking over backups from other tools again on 6 December 2026, and the row for whole-disk images on 11 December 2026. Duplicacy's command line is free for personal use, and its Web Edition needs a licence to make backups.
 
 <br>
 
@@ -294,9 +295,9 @@ Every release has the app as `bombvault-android.apk`. On any server, open **Sett
 </p>
 <!-- /desktop-buttons -->
 
-The desktop app backs up folders on a Windows or Linux computer, with BombVault running inside it on its own schedule and to its own storage locations. It stays in the tray while the window is closed. Its interface is open to this computer only. With your server's twelve words, under **Instances, Add, Computer** or **Settings, Pairing**, the computer joins the server and shows up on its Instances page. It does not make disk images of the whole computer.
+The desktop app backs up folders on a Windows or Linux computer, with BombVault running inside it on its own schedule and to its own storage locations. It stays in the tray while the window is closed. Its interface is open to this computer only. With your server's twelve words, under **Instances, Add, Computer** or **Settings, Pairing**, the computer joins the server and shows up on its Instances page. It also takes images of whole disks, writes a disk back from its image or from the BombVault Rescue stick, and checks that an image starts. Images need the installed Windows app or the AppImage, and the first one asks once for administrator rights.
 
-Every release has the Windows installer as `bombvault-windows-installer.exe`, the portable Windows program as `bombvault-windows-portable.exe` and the AppImage for x86-64 Linux as `bombvault-linux-x86_64.AppImage`. restic and rclone are built in. The [desktop app](https://junkerderprovinz.github.io/bombvault/desktop/) page covers installing, the first start, storage locations, restoring, joining a server and uninstalling.
+Every release has the Windows installer as `bombvault-windows-installer.exe`, the portable Windows program as `bombvault-windows-portable.exe` and the AppImage for x86-64 Linux as `bombvault-linux-x86_64.AppImage`, with the rescue stick as `bombvault-rescue-<version>-amd64.iso` next to them. restic and rclone are built in. The [desktop app](https://junkerderprovinz.github.io/bombvault/desktop/) page covers installing, the first start, storage locations, restoring, joining a server and uninstalling.
 
 <br>
 
