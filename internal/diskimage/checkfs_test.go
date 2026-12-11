@@ -156,7 +156,7 @@ func readsRootFiles(t *testing.T, name string) {
 	if err != nil || len(b) == 0 || string(b[:12]) != "# /etc/fstab" {
 		t.Fatalf("fstab %q, %v", b, err)
 	}
-	names, err := v.List("/boot")
+	names, err := v.Names("/boot")
 	if err != nil || len(names) != 3 {
 		t.Fatalf("boot holds %v, %v", names, err)
 	}

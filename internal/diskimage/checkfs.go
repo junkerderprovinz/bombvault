@@ -245,7 +245,7 @@ func checkLinux(root linuxRoot, ids []fsID, open func(disk string) (io.ReaderAt,
 			boot = &id
 		}
 	}
-	names, err := root.vol.List("/boot")
+	names, err := root.vol.Names("/boot")
 	if boot != nil {
 		names, err = bootNames(*boot, open)
 		if errors.Is(err, errUnreadableBoot) {
@@ -276,7 +276,7 @@ func bootNames(id fsID, open func(disk string) (io.ReaderAt, error)) ([]string, 
 		if err != nil {
 			return nil, err
 		}
-		return v.List("/")
+		return v.Names("/")
 	case "vfat":
 		v, err := openFAT(r, id.part.Start, id.part.Size)
 		if err != nil {

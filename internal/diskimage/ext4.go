@@ -106,8 +106,8 @@ func (v *Ext4) ReadFile(p string, limit int64) ([]byte, error) {
 	return v.read(in, limit)
 }
 
-// List returns the names in the folder at p.
-func (v *Ext4) List(p string) ([]string, error) {
+// Names returns the names in the folder at p, links included.
+func (v *Ext4) Names(p string) ([]string, error) {
 	in, err := v.lookup(p, true)
 	if err != nil {
 		return nil, err

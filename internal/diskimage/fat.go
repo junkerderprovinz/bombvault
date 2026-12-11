@@ -137,7 +137,15 @@ func (v *fatVolume) folder(c uint32) ([]byte, error) {
 type fatEntry struct {
 	short, long string
 	first       uint32
+	size        int64
 	dir         bool
+}
+
+func (e fatEntry) name() string { return cmp.Or(e.long, e.short) }
+
+// is reports whether name is the entry's long or short name, case ignored.
+func (e fatEntry) is(name string) bool {
+	return strings.EqualFold(name, e.short) || (e.long != "" && strings.EqualFold(name, e.long))
 }
 
 // entries reads the files and folders of the folder that starts at cluster
@@ -171,8 +179,16 @@ func (v *fatVolume) entries(c uint32) ([]fatEntry, error) {
 			long = nil
 			continue
 		}
-		f := fatEntry{short: strings.TrimRight(string(e[:8]), " "), dir: e[11]&0x10 != 0}
-		if ext := strings.TrimRight(string(e[8:11]), " "); ext != "" {
+		base, ext := strings.TrimRight(string(e[:8]), " "), strings.TrimRight(string(e[8:11]), " ")
+		// Windows keeps an all lower-case name as a short one with these flags.
+		if e[12]&0x08 != 0 {
+			base = strings.ToLower(base)
+		}
+		if e[12]&0x10 != 0 {
+			ext = strings.ToLower(ext)
+		}
+		f := fatEntry{short: base, dir: e[11]&0x10 != 0}
+		if ext != "" {
 			f.short += "." + ext
 		}
 		if long != nil {
@@ -183,6 +199,7 @@ func (v *fatVolume) entries(c uint32) ([]fatEntry, error) {
 		}
 		long = nil
 		f.first = uint32(binary.LittleEndian.Uint16(e[26:]))
+		f.size = int64(binary.LittleEndian.Uint32(e[28:]))
 		if v.bits == 32 {
 			f.first |= uint32(binary.LittleEndian.Uint16(e[20:])) << 16
 		}
@@ -199,7 +216,7 @@ func (v *fatVolume) lookup(c uint32, name string) (uint32, bool, error) {
 		return 0, false, err
 	}
 	for _, e := range entries {
-		if strings.EqualFold(name, e.short) || (e.long != "" && strings.EqualFold(name, e.long)) {
+		if e.is(name) {
 			return e.first, true, nil
 		}
 	}
@@ -255,7 +272,7 @@ func (v *fatVolume) list(p string) ([]string, error) {
 		if e.short == "." || e.short == ".." {
 			continue
 		}
-		names = append(names, cmp.Or(e.long, e.short))
+		names = append(names, e.name())
 	}
 	return names, nil
 }

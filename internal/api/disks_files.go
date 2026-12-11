@@ -30,7 +30,7 @@ type imageFileView struct {
 // way its paths begin.
 type imageVolume struct {
 	name string
-	vol  *diskimage.Volume
+	vol  diskimage.FileSystem
 }
 
 // imageCacheBytes bounds the segments one open image keeps in memory.
@@ -56,7 +56,7 @@ var (
 
 // openImage is an image whose volumes stay open between requests.
 type openImage struct {
-	mu   sync.Mutex // the NTFS parser keeps state that two requests must not share
+	mu   sync.Mutex // the NTFS parser and the readers' caches keep state that two requests must not share
 	vols []imageVolume
 	used time.Time
 }
@@ -122,7 +122,7 @@ func (s *Service) imageVolumes(ctx context.Context, snapID string) ([]imageVolum
 			return nil, err
 		}
 		for _, p := range d.Layout.Partitions {
-			vol, err := diskimage.OpenVolume(rd, p.Start, p.Size)
+			vol, err := diskimage.OpenFileSystem(rd, p.Start, p.Size)
 			if err != nil {
 				if !errors.Is(err, diskimage.ErrNoFileSystem) {
 					log.Printf("api: disks: partition %d of %s: %v", p.Index, d.Manifest.Key, err) //nolint:gosec // G706: a disk key from the image
@@ -285,7 +285,7 @@ func under(p string, picks []string) bool {
 	return false
 }
 
-func copyImageFile(root *os.Root, vol *diskimage.Volume, src, dst string) error {
+func copyImageFile(root *os.Root, vol diskimage.FileSystem, src, dst string) error {
 	if err := root.MkdirAll(path.Dir(dst), 0o755); err != nil {
 		return err
 	}
