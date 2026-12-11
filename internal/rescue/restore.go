@@ -279,8 +279,11 @@ func (s *Service) Start(ctx context.Context, ask RestoreAsk) (JobView, error) {
 	s.mu.Lock()
 	s.job = j
 	s.mu.Unlock()
+	// The answer describes the start, which a fast target leaves behind
+	// before the handler gets to read it.
+	v := j.snapshot()
 	go s.restore(context.WithoutCancel(ctx), j, p, t, ask)
-	return j.snapshot(), nil
+	return v, nil
 }
 
 // openTarget opens the disk for writing through every safety check.
