@@ -742,7 +742,7 @@ mkdir -p %[1]s/boot/efi %[1]s/etc/zfs %[1]s/etc/default/grub.d %[1]s/home/alice 
 cp %[2]s %[1]s/etc/zfs/zpool.cache
 mount %[3]sp2 %[1]s/boot/efi && cp -r /boot/efi/EFI %[1]s/boot/efi/
 printf 'UUID=%%s /boot/efi vfat umask=0077 0 1\n' "$(blkid -s UUID -o value %[3]sp2)" > %[1]s/etc/fstab
-echo 'GRUB_CMDLINE_LINUX="root=ZFS=rpool/ROOT/debian"' > %[1]s/etc/default/grub.d/90-zfs.cfg
+echo 'GRUB_CMDLINE_LINUX="$GRUB_CMDLINE_LINUX root=ZFS=rpool/ROOT/debian"' > %[1]s/etc/default/grub.d/90-zfs.cfg
 mount --bind /dev %[1]s/dev && mount -t proc proc %[1]s/proc && mount -t sysfs sysfs %[1]s/sys && mount --bind /run %[1]s/run
 chroot %[1]s update-initramfs -u -k all >/dev/null
 chroot %[1]s grub-mkconfig -o /boot/grub/grub.cfg 2>/dev/null
