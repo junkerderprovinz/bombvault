@@ -15,6 +15,7 @@ import (
 
 	"github.com/junkerderprovinz/bombvault/internal/bootrepair"
 	"github.com/junkerderprovinz/bombvault/internal/diskimage"
+	"github.com/junkerderprovinz/bombvault/internal/diskimage/linuxdisk"
 )
 
 // RestoreAsk is what a restore is planned from, as the screens send it.
@@ -155,6 +156,8 @@ type JobView struct {
 	BitLocker    bool    `json:"bitlocker"`
 	NoTPM        bool    `json:"noTpm"`
 	Error        string  `json:"error,omitempty"`
+	// Notes are what the person should know about the restored system.
+	Notes []linuxdisk.Note `json:"notes,omitempty"`
 }
 
 type job struct {
