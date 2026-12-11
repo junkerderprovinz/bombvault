@@ -12,14 +12,14 @@ import (
 // ruleName is what the rule goes by in the firewall's list.
 var ruleName = "BombVault local network"
 
-// Open lets exe, which has to exist, take in UDP on the groups' port from
-// the local network, on private networks only. A rule left by an earlier
-// install goes first, so an update leaves exactly one.
+// Open lets exe, which has to exist, take in UDP on the ports of groups and
+// fortresses from the local network, on private networks only. A rule left
+// by an earlier install goes first, so an update leaves exactly one.
 func Open(exe string) error {
 	if err := Close(); err != nil {
 		return err
 	}
-	return netsh(fmt.Sprintf(`add rule name="%s" dir=in action=allow program="%s" protocol=UDP localport=%d remoteip=localsubnet profile=private enable=yes`, ruleName, exe, Port))
+	return netsh(fmt.Sprintf(`add rule name="%s" dir=in action=allow program="%s" protocol=UDP localport=%d,%d remoteip=localsubnet profile=private enable=yes`, ruleName, exe, GroupPort, FortressPort))
 }
 
 // Close removes the rule, and is fine with none there.
