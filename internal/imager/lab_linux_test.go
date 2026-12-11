@@ -877,17 +877,17 @@ echo 'ID=debian' > %[2]s/etc/os-release`, a, m))
 		}
 	}
 
-	r := t.TempDir()
+	r, pool := t.TempDir(), t.TempDir()
 	sh(t, fmt.Sprintf(`udevadm settle && vgchange -q -ay labrvg_restored
-mount -o ro /dev/labrvg_restored/root %[1]s
-zpool import -d /dev -R %[1]s/pool labrpool_restored`, r))
+mount -o ro /dev/labrvg_restored/root %s
+zpool import -d /dev -R %s labrpool_restored`, r, pool))
 	t.Cleanup(func() {
 		_ = exec.Command("zpool", "export", "-f", "labrpool_restored").Run()
 		_ = exec.Command("umount", "--recursive", r).Run()
 		_ = exec.Command("vgchange", "-q", "-an", "labrvg_restored").Run()
 	})
 	sameTree(t, m+"/docs", r+"/docs")
-	sameTree(t, m+"/data/home/docs", r+"/pool"+m+"/data/home/docs")
+	sameTree(t, m+"/data/home/docs", pool+m+"/data/home/docs")
 	if got := sh(t, "cat "+r+"/etc/fstab"); got != "/dev/mapper/labrvg_restored-root / ext4 defaults 0 1\nlabrpool_restored/home /home zfs defaults 0 0" {
 		t.Errorf("fstab:\n%s", got)
 	}
@@ -1016,7 +1016,7 @@ echo 'ID=debian' > %[2]s/etc/os-release`, a, m))
 
 	src := labServer(t, m)
 	files := linuxdisk.FileRepo{
-		Location: repo, Env: []string{"RESTIC_PASSWORD=" + password}, Host: "zfs",
+		Location: repo, Env: []string{"RESTIC_PASSWORD=" + password, "RESTIC_CACHE_DIR=" + t.TempDir()}, Host: "zfs",
 		Tags: []string{diskimage.FilesTag("zfs"), diskimage.RunTag("1")},
 	}
 	r := rescue.Repo{Location: repo, Mode: restic.Mode{Encrypted: true, Password: password}}
