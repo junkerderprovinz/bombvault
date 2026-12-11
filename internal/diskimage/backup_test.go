@@ -270,7 +270,7 @@ func TestADiskThatChangedSizeIsReadWhole(t *testing.T) {
 // inside them, the way a ZFS pool carries its volumes.
 type innerSource struct {
 	diskimage.Source
-	inner *rawDisk
+	inner *innerDisk
 }
 
 func (s innerSource) Open(ctx context.Context, ids []diskimage.Identity) ([]diskimage.Disk, error) {
@@ -278,25 +278,25 @@ func (s innerSource) Open(ctx context.Context, ids []diskimage.Identity) ([]disk
 	return append(disks, s.inner), err
 }
 
-type rawDisk struct {
+type innerDisk struct {
 	*bytes.Reader
 	id diskimage.Identity
 }
 
-func (d *rawDisk) Layout() diskimage.Layout {
+func (d *innerDisk) Layout() diskimage.Layout {
 	return diskimage.Layout{Identity: d.id, Scheme: diskimage.SchemeRaw}
 }
 
-func (d *rawDisk) Used(context.Context) ([]diskimage.Range, error) {
+func (d *innerDisk) Used(context.Context) ([]diskimage.Range, error) {
 	return []diskimage.Range{{Off: 0, Len: d.id.Size}}, nil
 }
 
-func (d *rawDisk) Close() error { return nil }
+func (d *innerDisk) Close() error { return nil }
 
 func TestADiskInsideTheSetIsImagedUnderAKeyOfItsOwn(t *testing.T) {
 	r := newRun(t, 4<<20)
 	data := bytes.Repeat([]byte("zvol"), 1<<18)
-	vol := &rawDisk{Reader: bytes.NewReader(data), id: diskimage.Identity{Serial: "zvol-tank-vol", Model: "ZFS volume", Size: int64(len(data))}}
+	vol := &innerDisk{Reader: bytes.NewReader(data), id: diskimage.Identity{Serial: "zvol-tank-vol", Model: "ZFS volume", Size: int64(len(data))}}
 	r.opts.Source = innerSource{Source: r.opts.Source, inner: vol}
 	res := r.backup()
 	if len(res.Disks) != 2 || res.Disks[1].Key != "zvol-tank-vol" {
