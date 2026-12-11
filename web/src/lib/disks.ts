@@ -284,7 +284,7 @@ export function listImageFiles(id: string, path = "", after = "") {
 
 /** POST /api/disks/images/{id}/extract */
 export const extractImageFiles = (id: string, paths: string[], target: string) =>
-  post<{ ok: boolean; count: number }>(`/api/disks/images/${encodeURIComponent(id)}/extract`, { paths, target });
+  post<{ ok: boolean; count: number; code?: string; error?: string; at?: string; suggest?: string }>(`/api/disks/images/${encodeURIComponent(id)}/extract`, { paths, target });
 
 /** POST /api/disks/restore/plan */
 export const planRestore = (ask: RestoreAsk) => post<{ ok: boolean; plan?: RestorePlan; reason?: string }>("/api/disks/restore/plan", ask);

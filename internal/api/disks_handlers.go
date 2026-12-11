@@ -190,6 +190,10 @@ func (h *Handler) handleExtractDiskImageFiles(w http.ResponseWriter, r *http.Req
 		return
 	}
 	n, err := h.svc.ExtractDiskImageFiles(r.Context(), r.PathValue("id"), body.Paths, body.Target)
+	if err != nil && placementCode(err) != "" {
+		placementFail(w, err, nil)
+		return
+	}
 	if err != nil {
 		writeJSON(w, http.StatusOK, diskFail(err))
 		return

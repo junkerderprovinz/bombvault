@@ -197,9 +197,14 @@ func (s *Service) ExtractDiskImageFiles(ctx context.Context, snapID string, pick
 	if len(picked) == 0 {
 		return 0, errImageNoFiles
 	}
-	dir, err := paths.ResolveForWrite(s.cfg.HostMountRoot, strings.TrimSpace(target))
-	if err != nil || strings.TrimSpace(target) == "" {
-		return 0, errors.New("invalid target folder: must be a relative subpath under the host mount")
+	const refused = "invalid target folder: must be a relative subpath under the host mount"
+	target = strings.TrimSpace(target)
+	if target == "" {
+		return 0, errors.New(refused)
+	}
+	dir, err := paths.ResolveForWrite(s.cfg.HostMountRoot, target)
+	if err != nil {
+		return 0, s.folderRefusal(target, err, refused)
 	}
 	if err := s.guardRestoreFolder(dir); err != nil {
 		return 0, err
