@@ -38,10 +38,7 @@ func TestTheRunningSystemDiskRestoresOntoAnEmptyDisk(t *testing.T) {
 	}
 	ctx := context.Background()
 	local := diskimage.NewSource(filepath.Join(work, "vss"))
-	src := local
-	if pipe := os.Getenv("BOMBVAULT_LIVE_PIPE"); pipe != "" {
-		src = diskimage.Remote(func(ctx context.Context) (net.Conn, error) { return ipc.Dial(ctx, ipc.At(pipe)) })
-	}
+	src := liveSource(filepath.Join(work, "vss"))
 	sys, err := diskimage.SystemDiskForTest()
 	if err != nil {
 		t.Fatal(err)
@@ -78,10 +75,7 @@ func TestTheRunningSystemDiskRestoresOntoAnEmptyDisk(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	opener := local.(interface {
-		OpenTarget(context.Context, diskimage.Identity) (diskimage.Target, error)
-	})
-	tgt, err := opener.OpenTarget(ctx, tid)
+	tgt, err := local.(targetOpener).OpenTarget(ctx, tid)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -114,6 +108,19 @@ func TestTheRunningSystemDiskRestoresOntoAnEmptyDisk(t *testing.T) {
 			t.Errorf("partition %d of the copy lost its ID %s", p.Index, p.GUID)
 		}
 	}
+}
+
+// liveSource reads through the imager service at BOMBVAULT_LIVE_PIPE when it
+// is set, so a test run in a test VM takes the way the app takes.
+func liveSource(state string) diskimage.Source {
+	if pipe := os.Getenv("BOMBVAULT_LIVE_PIPE"); pipe != "" {
+		return diskimage.Remote(func(ctx context.Context) (net.Conn, error) { return ipc.Dial(ctx, ipc.At(pipe)) })
+	}
+	return diskimage.NewSource(state)
+}
+
+type targetOpener interface {
+	OpenTarget(context.Context, diskimage.Identity) (diskimage.Target, error)
 }
 
 // dirRepo keeps each snapshot as a folder with a copy of the staged files.
