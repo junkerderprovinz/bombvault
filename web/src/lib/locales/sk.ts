@@ -5821,6 +5821,7 @@ const sk: Partial<Translations> = {
   "disks.drill.whyHereKvm": "Tento server nevie spúšťať virtuálne počítače, pretože nemá KVM.",
   "disks.drill.whyHereVm": "Na tomto serveri nie je libvirt ani QEMU, ktorými by sa spúšťali virtuálne počítače.",
   "disks.drill.whyHereFirmware": "Tomuto serveru chýba OVMF, firmvér UEFI, s ktorým virtuálne počítače štartujú.",
+  "disks.drill.whyFiles": "The start test can't run this image yet. It keeps the file systems of a Linux system as files, and the test can only start an image that holds the whole disk block by block.",
   "disks.restoreTitle": "Zapísať obraz späť",
   "disks.restoreLine": "Na nový alebo druhý disk. Disk, z ktorého beží Windows, sa zapisuje späť zo záchranného flash disku.",
   "disks.next": "Ďalej",

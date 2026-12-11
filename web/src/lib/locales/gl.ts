@@ -5859,6 +5859,7 @@ const gl: Partial<Translations> = {
   "disks.drill.whyHereKvm": "Este servidor non pode executar máquinas virtuais porque non ten KVM.",
   "disks.drill.whyHereVm": "Este servidor non ten nin libvirt nin QEMU para arrancar máquinas virtuais.",
   "disks.drill.whyHereFirmware": "A este servidor fáltalle OVMF, o firmware UEFI co que arrancan as máquinas virtuais.",
+  "disks.drill.whyFiles": "The start test can't run this image yet. It keeps the file systems of a Linux system as files, and the test can only start an image that holds the whole disk block by block.",
   "disks.restoreTitle": "Escribir unha imaxe nun disco",
   "disks.restoreLine": "Nun disco novo ou nun segundo disco. O disco desde o que funciona Windows restáurase desde o lapis de rescate.",
   "disks.next": "Seguinte",

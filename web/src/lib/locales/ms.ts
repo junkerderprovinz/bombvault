@@ -5819,6 +5819,7 @@ const ms: Partial<Translations> = {
   "disks.drill.whyHereKvm": "Pelayan ini tidak dapat menjalankan mesin maya kerana ia tiada KVM.",
   "disks.drill.whyHereVm": "Pelayan ini tiada libvirt atau QEMU untuk memulakan mesin maya.",
   "disks.drill.whyHereFirmware": "Pelayan ini tiada OVMF, perisian tegar UEFI yang digunakan untuk memulakan mesin maya.",
+  "disks.drill.whyFiles": "The start test can't run this image yet. It keeps the file systems of a Linux system as files, and the test can only start an image that holds the whole disk block by block.",
   "disks.restoreTitle": "Tulis kembali imej",
   "disks.restoreLine": "Ke cakera baharu atau cakera kedua. Cakera tempat Windows berjalan ditulis kembali daripada pemacu penyelamat.",
   "disks.next": "Seterusnya",

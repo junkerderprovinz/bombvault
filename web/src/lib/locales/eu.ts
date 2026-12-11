@@ -5859,6 +5859,7 @@ const eu: Partial<Translations> = {
   "disks.drill.whyHereKvm": "Zerbitzari honek ezin ditu makina birtualak exekutatu, KVMrik ez duelako.",
   "disks.drill.whyHereVm": "Zerbitzari honek ez du ez libvirt ez QEMU makina birtualak abiarazteko.",
   "disks.drill.whyHereFirmware": "Zerbitzari honi OVMF falta zaio, makina birtualak abiarazteko UEFI firmwarea.",
+  "disks.drill.whyFiles": "The start test can't run this image yet. It keeps the file systems of a Linux system as files, and the test can only start an image that holds the whole disk block by block.",
   "disks.restoreTitle": "Idatzi irudi bat disko batean",
   "disks.restoreLine": "Disko berri batean edo bigarren disko batean. Windows exekutatzen den diskoa erreskate-USBtik idazten da berriro.",
   "disks.next": "Hurrengoa",

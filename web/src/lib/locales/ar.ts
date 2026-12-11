@@ -5849,6 +5849,7 @@ const ar: Partial<Translations> = {
   "disks.drill.whyHereKvm": "لا يستطيع هذا الخادم تشغيل أجهزة ظاهرية لأن KVM غير موجود فيه.",
   "disks.drill.whyHereVm": "لا يوجد على هذا الخادم libvirt ولا QEMU لتشغيل الأجهزة الظاهرية.",
   "disks.drill.whyHereFirmware": "ينقص هذا الخادم OVMF، وهو برنامج UEFI الثابت الذي تقلع به الأجهزة الظاهرية.",
+  "disks.drill.whyFiles": "لا يستطيع اختبار التشغيل تشغيل هذه الصورة بعد. فهي تحفظ أنظمة ملفات نظام Linux كملفات، والاختبار يشغّل فقط الصور التي تضم القرص كله كتلةً كتلة.",
   "disks.restoreTitle": "إعادة كتابة صورة",
   "disks.restoreLine": "على قرص جديد أو ثانٍ. أما القرص الذي يعمل منه Windows فتُعاد كتابته من ذاكرة الإنقاذ.",
   "disks.next": "التالي",

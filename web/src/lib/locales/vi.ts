@@ -5838,6 +5838,7 @@ const vi: Partial<Translations> = {
   "disks.drill.whyHereKvm": "Máy chủ này không chạy được máy ảo vì không có KVM.",
   "disks.drill.whyHereVm": "Máy chủ này không có libvirt hay QEMU để khởi động máy ảo.",
   "disks.drill.whyHereFirmware": "Máy chủ này thiếu OVMF, phần sụn UEFI mà máy ảo dùng để khởi động.",
+  "disks.drill.whyFiles": "The start test can't run this image yet. It keeps the file systems of a Linux system as files, and the test can only start an image that holds the whole disk block by block.",
   "disks.restoreTitle": "Ghi một ảnh đĩa trở lại",
   "disks.restoreLine": "Lên một ổ đĩa mới hoặc ổ thứ hai. Ổ đĩa mà Windows đang chạy thì được ghi trở lại từ USB cứu hộ.",
   "disks.next": "Tiếp",

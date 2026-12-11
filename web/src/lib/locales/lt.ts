@@ -5858,6 +5858,7 @@ const lt: Partial<Translations> = {
   "disks.drill.whyHereKvm": "Šis serveris negali paleisti virtualių mašinų, nes jame nėra KVM.",
   "disks.drill.whyHereVm": "Šiame serveryje nėra nei libvirt, nei QEMU virtualioms mašinoms paleisti.",
   "disks.drill.whyHereFirmware": "Šiame serveryje trūksta OVMF, UEFI programinės aparatinės įrangos, su kuria pasileidžia virtualios mašinos.",
+  "disks.drill.whyFiles": "The start test can't run this image yet. It keeps the file systems of a Linux system as files, and the test can only start an image that holds the whole disk block by block.",
   "disks.restoreTitle": "Įrašyti atvaizdą atgal",
   "disks.restoreLine": "Į naują arba antrą diską. Diską, iš kurio veikia Windows, įrašai atgal iš gelbėjimo atmintuko.",
   "disks.next": "Toliau",

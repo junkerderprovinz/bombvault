@@ -5838,6 +5838,7 @@ const ja: Partial<Translations> = {
   "disks.drill.whyHereKvm": "このサーバーには KVM がないため、仮想マシンを動かせません。",
   "disks.drill.whyHereVm": "このサーバーには、仮想マシンを起動するための libvirt も QEMU もありません。",
   "disks.drill.whyHereFirmware": "このサーバーには OVMF がありません。仮想マシンの起動に使う UEFI ファームウェアです。",
+  "disks.drill.whyFiles": "起動テストはまだこのイメージを実行できません。このイメージは Linux システムのファイルシステムをファイルとして保存しており、起動テストはディスク全体をブロック単位で保存したイメージしか起動できません。",
   "disks.restoreTitle": "イメージを書き戻す",
   "disks.restoreLine": "新しいディスクか 2 台目のディスクに書き戻します。Windows が動いているディスクは、レスキュー USB メモリから書き戻します。",
   "disks.next": "次へ",

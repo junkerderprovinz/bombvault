@@ -5848,6 +5848,7 @@ const he: Partial<Translations> = {
   "disks.drill.whyHereKvm": "השרת הזה לא יכול להריץ מכונות וירטואליות כי אין בו KVM.",
   "disks.drill.whyHereVm": "בשרת הזה אין libvirt או QEMU להפעלת מכונות וירטואליות.",
   "disks.drill.whyHereFirmware": "בשרת הזה חסר OVMF, קושחת ה-UEFI שאיתה מכונות וירטואליות עולות.",
+  "disks.drill.whyFiles": "בדיקת האתחול עדיין לא יכולה להריץ את התמונה הזו. היא שומרת את מערכות הקבצים של מערכת Linux כקבצים, והבדיקה מפעילה רק תמונות שמכילות את כל הדיסק בלוק אחר בלוק.",
   "disks.restoreTitle": "כתיבת תמונת דיסק בחזרה",
   "disks.restoreLine": "על דיסק חדש או שני. את הדיסק ש-Windows רץ ממנו כותבים בחזרה מכונן ההצלה.",
   "disks.next": "הבא",

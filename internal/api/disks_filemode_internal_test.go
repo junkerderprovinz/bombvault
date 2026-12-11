@@ -515,3 +515,16 @@ func TestTheCheckOfAFileModeImageReadsItsFileSets(t *testing.T) {
 		t.Errorf("a check without the file set = %+v, %q", v, d.Detail)
 	}
 }
+
+func TestTheStartTestRefusesAFileModeImageAndSaysWhy(t *testing.T) {
+	f, _ := newFileModeFixture(t)
+	f.canBootHere(false)
+	id := f.createSet()
+	if _, err := f.svc.BackupDiskSet(context.Background(), id); err != nil {
+		t.Fatal(err)
+	}
+	_, res := f.call(http.MethodPost, "/api/disks/sets/"+id+"/drill", map[string]any{"kind": "boot"})
+	if res["ok"] == true || res["reason"] != "files" {
+		t.Fatalf("start = %v", res)
+	}
+}

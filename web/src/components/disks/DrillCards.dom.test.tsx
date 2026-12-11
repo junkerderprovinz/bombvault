@@ -133,6 +133,14 @@ it("shows a refusal to start with the reason the page knows", async () => {
   await vi.waitFor(() => expect(toasts).toEqual([en["disks.drill.whyBusy"]]));
 });
 
+it("says why the start test leaves an image that keeps a Linux system as files alone", async () => {
+  serve([{ running: false, drill: never, where: "here" }], { ok: false, reason: "files" });
+  render(<DrillCards set={set} onChanged={() => {}} nextHue={() => 0} />);
+  await vi.waitFor(() => expect(bootButton()).toHaveProperty("disabled", false));
+  fireEvent.click(bootButton());
+  await vi.waitFor(() => expect(toasts).toEqual([en["disks.drill.whyFiles"]]));
+});
+
 const withImage = (image: DiskDrill): DiskSet => ({ ...set, drills: { image, boot: never } });
 
 it("lists what a passed check of the image read", () => {

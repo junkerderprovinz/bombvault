@@ -17,6 +17,7 @@ import (
 
 	"github.com/junkerderprovinz/bombvault/internal/diskimage"
 	"github.com/junkerderprovinz/bombvault/internal/diskimage/bootdrill"
+	"github.com/junkerderprovinz/bombvault/internal/diskimage/linuxdisk"
 	"github.com/junkerderprovinz/bombvault/internal/platform"
 	"github.com/junkerderprovinz/bombvault/internal/restic"
 	"github.com/junkerderprovinz/bombvault/internal/store"
@@ -41,6 +42,9 @@ const (
 	bootWhyNoRepo   = "no-repo"
 	bootWhyNoImage  = "no-image"
 	bootWhyLost     = "lost"
+	// The start test boots an image from its blocks, which a file mode
+	// image keeps only part of.
+	bootWhyFiles = "files"
 )
 
 // bootRefusal is why a start test cannot run, as a code the page explains.
@@ -245,6 +249,13 @@ func (s *Service) StartDiskBootDrill(ctx context.Context, setID string) error {
 	repo, snap, err := s.newestDiskImage(ctx, set)
 	if err != nil {
 		return err
+	}
+	disks, err := diskimage.SnapshotDisks(ctx, repo, snap)
+	if err != nil {
+		return err
+	}
+	if slices.ContainsFunc(disks, func(d diskimage.SnapshotDisk) bool { return d.Layout.System["linux.mode"] == linuxdisk.ModeFiles }) {
+		return bootRefusal{bootWhyFiles}
 	}
 	place, err := s.bootPlaceFor(ctx, set)
 	if err != nil {

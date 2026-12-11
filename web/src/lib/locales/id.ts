@@ -5816,6 +5816,7 @@ const id: Partial<Translations> = {
   "disks.drill.whyHereKvm": "Server ini tidak bisa menjalankan mesin virtual karena tidak punya KVM.",
   "disks.drill.whyHereVm": "Server ini tidak punya libvirt atau QEMU untuk menyalakan mesin virtual.",
   "disks.drill.whyHereFirmware": "Server ini tidak punya OVMF, firmware UEFI yang dipakai mesin virtual untuk menyala.",
+  "disks.drill.whyFiles": "The start test can't run this image yet. It keeps the file systems of a Linux system as files, and the test can only start an image that holds the whole disk block by block.",
   "disks.restoreTitle": "Tulis kembali sebuah image",
   "disks.restoreLine": "Ke disk baru atau disk kedua. Disk tempat Windows berjalan ditulis kembali dari flashdisk penyelamat.",
   "disks.next": "Lanjut",

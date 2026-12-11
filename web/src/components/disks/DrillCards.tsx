@@ -33,6 +33,7 @@ const WHY: Record<string, TranslationKey> = {
   "no-qemu": "disks.drill.whyHereVm",
   "not-linux": "disks.drill.whyHereVm",
   "no-firmware": "disks.drill.whyHereFirmware",
+  files: "disks.drill.whyFiles",
 };
 
 /** Why a start failed once the machine ran. Any other reason is the
