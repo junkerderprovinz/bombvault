@@ -743,11 +743,11 @@ cp %[2]s %[1]s/etc/zfs/zpool.cache
 mount %[3]sp2 %[1]s/boot/efi && cp -r /boot/efi/EFI %[1]s/boot/efi/
 printf 'UUID=%%s /boot/efi vfat umask=0077 0 1\n' "$(blkid -s UUID -o value %[3]sp2)" > %[1]s/etc/fstab
 echo 'GRUB_CMDLINE_LINUX="root=ZFS=rpool/ROOT/debian"' > %[1]s/etc/default/grub.d/90-zfs.cfg
-for d in dev proc sys run; do mount --rbind /$d %[1]s/$d; done
+mount --bind /dev %[1]s/dev && mount -t proc proc %[1]s/proc && mount -t sysfs sysfs %[1]s/sys && mount --bind /run %[1]s/run
 chroot %[1]s update-initramfs -u -k all >/dev/null
 chroot %[1]s grub-mkconfig -o /boot/grub/grub.cfg 2>/dev/null
 chroot %[1]s grub-install --target=x86_64-efi --efi-directory=/boot/efi --no-nvram 2>&1
-for d in dev proc sys run; do umount -R %[1]s/$d; done
+umount %[1]s/dev %[1]s/proc %[1]s/sys %[1]s/run
 umount %[1]s/boot/efi`, m, cache, src))
 	oldGUID := sh(t, "zpool get -H -o value guid rpool")
 
