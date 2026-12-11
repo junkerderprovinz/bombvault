@@ -283,15 +283,7 @@ func ntfsDiskImage(t *testing.T) string {
 
 func TestTheFilesOfAnImageAreListedAndCopiedOut(t *testing.T) {
 	f := newDiskFixture(t)
-	f.svc.SetDiskSource(writableImages{diskimage.ImageSource{Images: []diskimage.ImageFile{
-		{Path: ntfsDiskImage(t), Identity: diskimage.Identity{Serial: "NTFS1", Model: "Disk N"}},
-	}}})
-	res := f.do(http.MethodPost, "/api/disks/sets", map[string]any{"name": "data", "disks": []string{"NTFS1"}})
-	id := res["set"].(map[string]any)["id"].(string)
-	if _, err := f.svc.BackupDiskSet(context.Background(), id); err != nil {
-		t.Fatal(err)
-	}
-	image := f.do(http.MethodGet, "/api/disks/images?set="+id, nil)["images"].([]any)[0].(map[string]any)["id"].(string)
+	image := f.diskImageOf(t)
 
 	const file = "/Partition 1/Folder A/Folder B/Hello world text document.txt"
 	list := func(query string) map[string]string {
@@ -313,7 +305,7 @@ func TestTheFilesOfAnImageAreListedAndCopiedOut(t *testing.T) {
 		t.Fatalf("Folder B lists %v", got)
 	}
 
-	res = f.do(http.MethodPost, "/api/disks/images/"+image+"/extract", map[string]any{"paths": []string{"/Partition 1/Folder A"}, "target": "restored"})
+	res := f.do(http.MethodPost, "/api/disks/images/"+image+"/extract", map[string]any{"paths": []string{"/Partition 1/Folder A"}, "target": "restored"})
 	if res["ok"] != true || res["count"].(float64) < 1 {
 		t.Fatalf("extract = %v", res)
 	}
@@ -328,8 +320,9 @@ func TestTheFilesOfAnImageAreListedAndCopiedOut(t *testing.T) {
 	}
 }
 
-func TestABigFolderOfAnImageIsListedInPages(t *testing.T) {
-	f := newDiskFixture(t)
+// diskImageOf backs up the NTFS test image and answers its snapshot id.
+func (f diskFixture) diskImageOf(t *testing.T) string {
+	t.Helper()
 	f.svc.SetDiskSource(writableImages{diskimage.ImageSource{Images: []diskimage.ImageFile{
 		{Path: ntfsDiskImage(t), Identity: diskimage.Identity{Serial: "NTFS1", Model: "Disk N"}},
 	}}})
@@ -338,7 +331,29 @@ func TestABigFolderOfAnImageIsListedInPages(t *testing.T) {
 	if _, err := f.svc.BackupDiskSet(context.Background(), id); err != nil {
 		t.Fatal(err)
 	}
-	image := f.do(http.MethodGet, "/api/disks/images?set="+id, nil)["images"].([]any)[0].(map[string]any)["id"].(string)
+	return f.do(http.MethodGet, "/api/disks/images?set="+id, nil)["images"].([]any)[0].(map[string]any)["id"].(string)
+}
+
+func TestCopyingFilesOutOfAnImageStopsAtALinkOutOfTheMount(t *testing.T) {
+	f := newDiskFixture(t)
+	outside := t.TempDir()
+	if err := os.Symlink(outside, filepath.Join(filepath.FromSlash(f.root), "linked")); err != nil {
+		t.Skipf("this account cannot make links: %v", err)
+	}
+	image := f.diskImageOf(t)
+
+	res := f.do(http.MethodPost, "/api/disks/images/"+image+"/extract", map[string]any{"paths": []string{"/Partition 1/Folder A"}, "target": "linked/restored"})
+	if res["ok"] == true || res["code"] != "link-out-of-mount" {
+		t.Fatalf("extract behind a link = %v, want the link refused with its code", res)
+	}
+	if entries, _ := os.ReadDir(outside); len(entries) > 0 {
+		t.Errorf("%s got %s through the link", outside, entries[0].Name())
+	}
+}
+
+func TestABigFolderOfAnImageIsListedInPages(t *testing.T) {
+	f := newDiskFixture(t)
+	image := f.diskImageOf(t)
 	defer func(n int) { imageListCap = n }(imageListCap)
 	imageListCap = 2
 

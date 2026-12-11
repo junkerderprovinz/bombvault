@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import type { FileEntry } from "../../lib/api";
 import { extractImageFiles, listImageFiles, type DiskImage } from "../../lib/disks";
 import { useT } from "../../lib/i18n";
+import { placementErrorText } from "../../lib/placementCodes";
 import { formatRecent } from "../../lib/reltime";
 import { useToast } from "../../lib/toast";
 import { Button } from "../Button";
@@ -94,7 +95,7 @@ export function ImageBrowser({ images, startImage, hostMountRoot, startFolder = 
     if (res?.ok) {
       push(t("disks.extracted", res.count).replace("{target}", target), "success");
       setPicked(new Set());
-    } else push(t("disks.extractFailed"), "fail");
+    } else push(res?.code ? placementErrorText(t, lang, res, "disks.extractFailed") : t("disks.extractFailed"), "fail");
   }
 
   return (

@@ -9,7 +9,9 @@ package main
 import (
 	"embed"
 	"errors"
+	"fmt"
 	"io"
+	"io/fs"
 	"log"
 	"os"
 	"path/filepath"
@@ -51,9 +53,17 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	tools, err := unpackTools(bundledTools, filepath.Join(paths.DataDir, "bin"))
+	// Before anything lands in the data folder, the log included.
+	if err := desktop.PrepareFolders(paths); err != nil {
+		failStart(err)
+	}
+	packed, err := fs.Sub(bundledTools, "build/tools")
 	if err != nil {
-		log.Fatalf("unpacking restic and rclone: %v", err)
+		log.Fatal(err)
+	}
+	tools, err := desktop.UnpackTools(packed, paths.ToolsDir)
+	if err != nil {
+		failStart(fmt.Errorf("unpacking restic and rclone: %w", err))
 	}
 	inTray := len(os.Args) == 2 && os.Args[1] == desktop.TrayFlag
 	if len(os.Args) > 1 && !inTray {

@@ -283,6 +283,22 @@ func TestACopyThatNeverCameIsNoGreenProtection(t *testing.T) {
 	}
 }
 
+func TestACopyThatFailsAfterEarlierCopiesIsNotCurrent(t *testing.T) {
+	now := time.Now().Unix()
+	in := protInputs{enabled: true, offsiteConfigured: true, lastBackupAt: now - 60, backupPeriod: 86400, lastReplicationAt: now - 120}
+	if got := replicationState(now, in); got != "ok" {
+		t.Fatalf("a copy right after its backup reads %q", got)
+	}
+	in.copyFailed = true
+	if got := replicationState(now, in); got != "overdue" {
+		t.Fatalf("a newest copy that failed reads %q", got)
+	}
+	in.offsitePeriod = 86400
+	if got := replicationState(now, in); got != "overdue" {
+		t.Fatalf("a failed copy on its own schedule reads %q", got)
+	}
+}
+
 func TestHomeAssistantReadsEveryEntryOfASection(t *testing.T) {
 	s, st, db := statusFixture(t, func(*store.Settings) {})
 	h := &Handler{svc: s, store: st}

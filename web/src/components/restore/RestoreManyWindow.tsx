@@ -35,6 +35,7 @@ import {
 } from "../../lib/restoreMany";
 import { findingsOf, recommendationWhy, snapshotIds } from "../../lib/restorePlan";
 import { isRuntimeRefusal, RunReasonText } from "../../lib/runReason";
+import { linkRefusalText } from "../../lib/placementCodes";
 import { flashZipRefusal, secretsSentence } from "../../lib/secretsRefusal";
 import { mergePlaceRows } from "../../lib/timeline";
 import { useToast } from "../../lib/toast";
@@ -466,7 +467,7 @@ export function RestoreManyWindow({ items, onClose }: { items: BackupItem[]; onC
       progressKey: itemProgressKey(item),
       start: async () => {
         const answer = await startRestore(choice);
-        const refusal = secretsSentence(t, answer.code);
+        const refusal = secretsSentence(t, answer.code) ?? linkRefusalText(t, answer);
         return refusal && !answer.ok ? { ...answer, error: refusal } : answer;
       },
       t,

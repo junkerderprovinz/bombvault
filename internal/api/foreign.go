@@ -771,7 +771,7 @@ func (s *Service) prepareForeignZFSRestore(ctx context.Context, sess foreignSess
 	}
 	target, err := paths.ResolveForWrite(s.cfg.HostMountRoot, targetSubPath)
 	if err != nil {
-		return zfsRestorePlan{}, errors.New("invalid target folder: must be a relative subpath under the host mount")
+		return zfsRestorePlan{}, s.folderRefusal(targetSubPath, err, "invalid target folder: must be a relative subpath under the host mount")
 	}
 	pick, tree, err := s.foreignZFSPick(ctx, sess, item, snapshotID)
 	if err != nil {
@@ -1036,7 +1036,7 @@ func (s *Service) prepareForeignFileSetRestore(ctx context.Context, sess foreign
 	}
 	target, err := paths.ResolveForWrite(s.cfg.HostMountRoot, sub)
 	if err != nil {
-		return fileSetRestorePlan{}, errors.New("invalid target folder: must be a relative subpath under the host mount")
+		return fileSetRestorePlan{}, s.folderRefusal(sub, err, "invalid target folder: must be a relative subpath under the host mount")
 	}
 	if err := s.guardRestoreFolder(target); err != nil {
 		return fileSetRestorePlan{}, err

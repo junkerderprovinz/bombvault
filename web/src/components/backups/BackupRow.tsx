@@ -305,7 +305,6 @@ export function BackupRow({
   } else if (status.is === "replicated") {
     cell = (
       <Status tone="neutral">
-        <span className="h-[7px] w-[7px] flex-none rounded-full bg-statusOkSolid" />
         <span className="tabular-nums">{t("zfs.replica.state.ok").replace("{when}", () => relativeTime(t, status.at))}</span>
       </Status>
     );
@@ -331,7 +330,6 @@ export function BackupRow({
   } else {
     cell = (
       <Status tone="neutral">
-        {status.is === "last" && status.quiet && <span className="h-[7px] w-[7px] flex-none rounded-full bg-statusOkSolid" />}
         <span className="tabular-nums">
           {item.lastBackup > 0 ? formatRecent(item.lastBackup, lang) : t("containers.never")}
         </span>

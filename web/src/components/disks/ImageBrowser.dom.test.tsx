@@ -6,9 +6,14 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { en } from "../../lib/i18n";
 import { ImageBrowser } from "./ImageBrowser";
 
+const toasts = vi.hoisted(() => [] as string[]);
+vi.mock("../../lib/toast", () => ({ useToast: () => ({ push: (text: string) => toasts.push(text) }) }));
+
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  toasts.length = 0;
+  localStorage.removeItem("bv-platform");
 });
 
 const pages: Record<string, { files: { path: string; type: "dir" | "file"; size?: number }[]; next: string }> = {
@@ -41,4 +46,25 @@ it("lists a folder when it opens and the rest of a big folder on request", async
   await screen.findByRole("checkbox", { name: "/C/b.txt" });
   await waitFor(() => expect(screen.queryByRole("button", { name: en["common.loadMore"] })).toBeNull());
   expect(asked).toEqual(["", "/C", "/C|a.txt"]);
+});
+
+it("names the folder behind a link and where it points when the copy is refused", async () => {
+  localStorage.setItem("bv-platform", "desktop");
+  const at = "C:\\Users\\Public\\Restored";
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string, init?: RequestInit) => {
+      if (init?.method === "POST")
+        return new Response(JSON.stringify({ ok: false, code: "link-out-of-mount", error: "the server's words", at, suggest: "D:\\Restored" }));
+      return new Response(JSON.stringify({ ok: true, files: [{ path: "/C", type: "dir" }], next: "" }));
+    }),
+  );
+  render(<ImageBrowser images={[{ id: "img1", at: 1 } as never]} hostMountRoot="" />);
+
+  fireEvent.click(await screen.findByRole("checkbox", { name: "/C" }));
+  fireEvent.change(screen.getByPlaceholderText(en["disks.extractPlaceholder"]), { target: { value: "C/Users/Public/Restored" } });
+  fireEvent.click(screen.getByRole("button", { name: en["disks.extractCount"].split("|")[0].replace("one=", "").replace("{n}", "1") }));
+
+  const said = en["placementCode.linkOutOfMountDesktop"].replace("{folder}", `\u2066${at}\u2069`).replace("{path}", "\u2066D:\\Restored\u2069");
+  await waitFor(() => expect(toasts).toEqual([said]));
 });

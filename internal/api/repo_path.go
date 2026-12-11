@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/junkerderprovinz/bombvault/internal/hostfs"
 	"github.com/junkerderprovinz/bombvault/internal/paths"
 	"github.com/junkerderprovinz/bombvault/internal/store"
 )
@@ -193,10 +194,48 @@ func (s *Service) refuseLinkOutOfMount(stored []string) error {
 	for _, p := range stored {
 		if err := paths.CheckStoredPath(s.cfg.HostMountRoot, p); err != nil {
 			if errors.Is(err, paths.ErrLinkEscape) {
-				return fmt.Errorf("%s: %w", s.toHostPath(p), errLinkOutOfMount)
+				return s.linkRefusal(p, err)
 			}
 			return err
 		}
 	}
 	return nil
 }
+
+// linkRefusal is errLinkOutOfMount for folder, which err found behind a link.
+// The desktop has no mount to speak of, so it names where the link leads.
+func (s *Service) linkRefusal(folder string, err error) error {
+	if linkErr, ok := errors.AsType[*paths.LinkError](err); ok && s.onDesktop() {
+		return &linkOnTheWayErr{folder: hostfs.Native(folder), real: hostfs.Native(linkErr.Behind(folder))}
+	}
+	return fmt.Errorf("%s: %w", s.toHostPath(folder), errLinkOutOfMount)
+}
+
+// folderRefusal is the refusal of sub, a folder ResolveForWrite turned down
+// with err. Anything but a link gets the generic words, which name no host
+// path.
+func (s *Service) folderRefusal(sub string, err error, generic string) error {
+	if !errors.Is(err, paths.ErrLinkEscape) {
+		return errors.New(generic)
+	}
+	folder, rErr := paths.Resolve(s.cfg.HostMountRoot, sub)
+	if rErr != nil {
+		return errors.New(generic)
+	}
+	return s.linkRefusal(folder, err)
+}
+
+// linkOnTheWayErr is errLinkOutOfMount on a desktop: the folder behind a link
+// and, when the link can be read, where that folder really lies.
+type linkOnTheWayErr struct {
+	folder, real string
+}
+
+func (e *linkOnTheWayErr) Error() string {
+	if e.real == "" {
+		return fmt.Sprintf("%s is behind a link, and BombVault doesn't read or write through links. Choose the folder the link points to instead", e.folder)
+	}
+	return fmt.Sprintf("%s is behind a link, and BombVault doesn't read or write through links. The link points to %s. Choose that folder instead", e.folder, e.real)
+}
+
+func (e *linkOnTheWayErr) Unwrap() error { return errLinkOutOfMount }
