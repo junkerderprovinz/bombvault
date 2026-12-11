@@ -324,8 +324,11 @@ type diskRestoreJobView struct {
 	WrittenBytes int64   `json:"writtenBytes"`
 	TotalBytes   int64   `json:"totalBytes"`
 	LeftSeconds  int64   `json:"leftSeconds"`
-	BitLocker    bool    `json:"bitlocker"`
-	NoTPM        bool    `json:"noTpm"`
+	// BitLocker says the Windows volume, C: once the copy starts, comes
+	// back unencrypted. A data volume gets no note, as C: would name the
+	// wrong drive.
+	BitLocker bool `json:"bitlocker"`
+	NoTPM     bool `json:"noTpm"`
 	// Boot says how readying Windows for its start went: "prepared",
 	// diskimage.SkipTwin, diskimage.SkipNoWindows or "failed".
 	Boot  string `json:"boot,omitempty"`
@@ -384,6 +387,10 @@ func prepareBoot(ctx context.Context, b diskimage.BootPreparer, o diskimage.Boot
 	return "prepared"
 }
 
+// windowsBitLocker says whether p is a Windows volume BitLocker encrypted
+// in the image.
+func windowsBitLocker(p diskPartitionView) bool { return p.BitLocker && p.Role == "windows" }
+
 // movedRecovery says whether the plan puts a recovery partition somewhere
 // else than the image had it.
 func movedRecovery(p *diskimage.Plan) bool {
@@ -441,7 +448,7 @@ func (s *Service) StartDiskRestore(ctx context.Context, ask diskRestoreAsk, type
 	}
 	view := diskRestoreJobView{
 		TotalBytes: pr.view.WriteBytes, NoTPM: ask.NoTPM,
-		BitLocker: slices.ContainsFunc(pr.view.Source.Partitions, func(p diskPartitionView) bool { return p.BitLocker }),
+		BitLocker: slices.ContainsFunc(pr.view.Source.Partitions, windowsBitLocker),
 	}
 	var ids *diskimage.IDChange
 	if ask.NewIDs && pr.view.SourceAttached {

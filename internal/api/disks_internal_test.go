@@ -687,3 +687,18 @@ func TestAWindowsRestoreFromTheAppReadiesTheCopyAndGivesItFreshIDsWhenAsked(t *t
 		t.Fatalf("the copy has disk ID %s, %v; the start was readied for %s", l.Identity.GUID, err, boot[0].IDs.NewDisk)
 	}
 }
+
+func TestOnlyTheWindowsVolumeGetsTheBitLockerNote(t *testing.T) {
+	for _, c := range []struct {
+		p    diskPartitionView
+		want bool
+	}{
+		{diskPartitionView{Role: "windows", BitLocker: true}, true},
+		{diskPartitionView{Role: "data", BitLocker: true, Mount: "D:"}, false},
+		{diskPartitionView{Role: "windows"}, false},
+	} {
+		if got := windowsBitLocker(c.p); got != c.want {
+			t.Errorf("%+v: note %v, want %v", c.p, got, c.want)
+		}
+	}
+}

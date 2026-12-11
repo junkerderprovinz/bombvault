@@ -194,7 +194,7 @@ export interface RestoreJob {
   totalBytes: number;
   /** Seconds the phase still needs, 0 when unknown. */
   leftSeconds: number;
-  /** The image held a BitLocker volume, which comes back unencrypted. */
+  /** The Windows volume, C: on its next start, was encrypted with BitLocker and comes back without it. */
   bitlocker: boolean;
   noTpm: boolean;
   /** How readying Windows for its start went, absent where nothing readied it. */

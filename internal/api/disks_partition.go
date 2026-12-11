@@ -174,7 +174,7 @@ func (s *Service) StartPartitionRestore(ctx context.Context, ask diskPartitionAs
 		return diskRestoreJobView{}, errDiskTypedName
 	}
 	step := pr.view.Steps[0]
-	view := diskRestoreJobView{TotalBytes: pr.view.WriteBytes, BitLocker: step.Partition.BitLocker}
+	view := diskRestoreJobView{TotalBytes: pr.view.WriteBytes, BitLocker: windowsBitLocker(step.Partition)}
 	// The result names a grown partition by where it lies on the target,
 	// and what lies there is the partition of the image.
 	named := step.Partition
