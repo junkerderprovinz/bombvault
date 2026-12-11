@@ -1,7 +1,8 @@
 #!/bin/bash
 # e2e.sh backs up a Debian cloud image as the desktop app does, starts the
-# rescue ISO in QEMU with an empty disk, restores the image onto it through
-# the stick's screens on the network, and boots the restored disk.
+# rescue ISO in QEMU with an empty disk and a USB stick, restores the image
+# onto the disk through the stick's screens on the network, copies a file of
+# the image's ext4 root onto the USB stick, and boots the restored disk.
 #
 #   e2e.sh <iso> <work folder>
 set -euo pipefail
@@ -22,6 +23,10 @@ size=$(stat -c %s source.raw)
 
 docker run -d --name bv-e2e-rest -p 127.0.0.1:8000:8000 -v "$work/repos:/data" -e DISABLE_AUTHENTICATION=1 restic/rest-server
 truncate -s $((size + 1024 * 1024 * 1024)) target.raw
+# A FAT stick with one partition, to copy files from the image onto.
+truncate -s 64M stick.raw
+echo 'start=2048, type=c' | sfdisk -q stick.raw
+mkfs.vfat -n RESCUE --offset 2048 stick.raw 64512 > /dev/null
 
 cp /usr/share/OVMF/OVMF_VARS_4M.fd rescue-vars.fd
 : > rescue.log
@@ -30,6 +35,7 @@ qemu-system-x86_64 -machine q35 -enable-kvm -cpu host -smp 2 -m 4096 \
   -drive if=pflash,format=raw,unit=1,file=rescue-vars.fd \
   -drive file="$iso",media=cdrom,readonly=on \
   -drive file=target.raw,if=none,format=raw,id=target -device virtio-blk-pci,drive=target,serial=E2ETARGET \
+  -device qemu-xhci -drive file=stick.raw,if=none,format=raw,id=stick -device usb-storage,drive=stick,serial=E2ESTICK \
   -netdev user,id=net0,hostfwd=tcp:127.0.0.1:8443-:443 -device virtio-net-pci,netdev=net0 \
   -vga none -display none -serial file:rescue.log &
 echo $! > rescue.pid
@@ -87,10 +93,37 @@ for _ in $(seq 360); do
   sleep 5
 done
 [ "$phase" = done ] || { echo "::error::the restore did not finish"; exit 1; }
+
+# The image's root, the volume with an etc folder, goes through NBD into the
+# stick's kernel, and one file of it onto the USB stick.
+uri() { jq -rn --arg v "$1" '$v|@uri'; }
+files="/api/disks/images/$(uri "$image")/files"
+root=""
+while read -r vol; do
+  if api "$files?path=$(uri "$vol")" | jq -e --arg p "$vol/etc" '.files[] | select(.path == $p)' > /dev/null; then
+    root=$vol
+  fi
+done < <(api "$files" | jq -r '.files[].path')
+[ -n "$root" ] || { echo "::error::the stick shows no root of the image"; api "$files"; exit 1; }
+stick=$(api "/api/browse?path=media" | jq -r '.dirs[0].path')
+[ "$stick" != null ] || { echo "::error::the USB stick did not show up"; exit 1; }
+copied=$(api "/api/disks/images/$(uri "$image")/extract" -d "$(jq -n --arg f "$root/etc/debian_version" --arg t "$stick/rescued" '{paths: [$f], target: $t}')")
+echo "$copied" | jq -e '.ok and .count == 1' > /dev/null || { echo "::error::copying from the image failed: $copied"; exit 1; }
 grep -a "rescue:" rescue.log | tail -20
-kill "$(cat rescue.pid)"
+# Switching off unmounts the USB stick, so the copy is on it.
+api /api/rescue/power -d '{"reboot":false}' > /dev/null
+for _ in $(seq 60); do
+  kill -0 "$(cat rescue.pid)" 2> /dev/null || break
+  sleep 1
+done
+kill "$(cat rescue.pid)" 2> /dev/null || true
 rm rescue.pid
 sleep 2
+
+# The copy on the USB stick is Debian's version file.
+got=$(mtype -i stick.raw@@1M "::rescued/${root#/}/etc/debian_version")
+echo "copied debian_version: $got"
+[[ "$got" =~ ^[0-9]+ ]] || { echo "::error::the USB stick holds no copy of the image's file"; exit 1; }
 
 # The restored disk starts on a computer of its own, without the stick.
 cp /usr/share/OVMF/OVMF_VARS_4M.fd restored-vars.fd

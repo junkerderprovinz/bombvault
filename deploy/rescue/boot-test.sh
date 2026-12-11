@@ -6,14 +6,28 @@
 # boot entry for the network through its hotkey, so the screens go on the
 # network all the same.
 #
-#   boot-test.sh <iso> <on|off> <screen|lan|entry> <output folder>
+# With a keyboard layout it first writes the layout into the ISO's settings
+# sector, as the app does when it writes a stick, and checks that the screen
+# starts with it.
+#
+#   boot-test.sh <iso> <on|off> <screen|lan|entry> <output folder> [layout]
 set -euo pipefail
 
 iso=$1
 secureboot=$2
 mode=$3
 out=$4
+keyboard=${5:-}
 mkdir -p "$out"
+
+if [ -n "$keyboard" ]; then
+  header="# BombVault Rescue settings"
+  at=$(grep -obUa "$header" "$iso" | awk -F: '$1 % 2048 == 0 { print $1; exit }') || true
+  [ -n "$at" ] || { echo "::error::the ISO has no settings sector"; exit 1; }
+  printf '%s\nkeyboard=%s\n' "$header" "$keyboard" > "$out/settings"
+  printf '%*s' $((2048 - $(wc -c < "$out/settings"))) '' | tr ' ' '\n' >> "$out/settings"
+  dd if="$out/settings" of="$iso" bs=2048 seek=$((at / 2048)) conv=notrunc status=none
+fi
 
 if [ "$secureboot" = on ]; then
   code=/usr/share/OVMF/OVMF_CODE_4M.secboot.fd
@@ -85,6 +99,11 @@ if ! grep -q "$marker" "$serial"; then
 fi
 if ! grep -q "$want_sb" "$serial"; then
   echo "::error::the stick did not report \"$want_sb\""
+  exit 1
+fi
+
+if [ "$mode" = screen ] && ! grep -q "rescue: keyboard ${keyboard:-us}" "$serial"; then
+  echo "::error::the screen did not start with the keyboard layout ${keyboard:-us}"
   exit 1
 fi
 
