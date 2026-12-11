@@ -37,6 +37,17 @@ func Probe(ctx context.Context, run Runner, root fs.FS, opts ProbeOptions) (Stac
 	if s.Devices, err = parseLsblk(out, opts); err != nil {
 		return s, err
 	}
+	// lsblk takes the type from udev, which may not have read a file system
+	// made a moment ago. The kernel already lists where it is mounted.
+	for i, d := range s.Devices {
+		if d.FSType != "" || len(d.Mounts) == 0 {
+			continue
+		}
+		// blkid fails when it recognizes nothing, which leaves the type unknown.
+		if out, err := run(ctx, "blkid", "-p", "-o", "export", d.Path); err == nil {
+			blkidInto(&s.Devices[i], out)
+		}
+	}
 	for i, d := range s.Devices {
 		if d.FSType != "btrfs" || len(d.Mounts) == 0 {
 			continue
@@ -91,6 +102,22 @@ func Probe(ctx context.Context, run Runner, root fs.FS, opts ProbeOptions) (Stac
 	}
 	s.System = probeSystem(root)
 	return s, nil
+}
+
+// blkidInto fills in the type, UUID and label of d that blkid -o export
+// reports and lsblk left empty.
+func blkidInto(d *Device, b []byte) {
+	for line := range strings.Lines(string(b)) {
+		k, v, _ := strings.Cut(strings.TrimSpace(line), "=")
+		switch {
+		case k == "TYPE" && d.FSType == "":
+			d.FSType = v
+		case k == "UUID" && d.UUID == "":
+			d.UUID = v
+		case k == "LABEL" && d.Label == "":
+			d.Label = v
+		}
+	}
 }
 
 // parseArray reads what mdadm --detail --export says about the array d.

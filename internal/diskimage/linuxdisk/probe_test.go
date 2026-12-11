@@ -1,6 +1,7 @@
 package linuxdisk
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"io/fs"
@@ -399,6 +400,33 @@ func TestProbeTellsARemovableDisk(t *testing.T) {
 	}
 	if len(devs) != 3 || !devs[0].Removable || !devs[1].Removable || devs[2].Removable {
 		t.Fatalf("devices = %+v", devs)
+	}
+}
+
+func TestProbeAsksBlkidAboutAMountedDeviceUdevHasNotRead(t *testing.T) {
+	machine, root := fakeMachine(t, "md")
+	var asked []string
+	run := func(ctx context.Context, name string, args ...string) ([]byte, error) {
+		switch name {
+		case "lsblk":
+			b, err := machine(ctx, name, args...)
+			return bytes.ReplaceAll(b, []byte(`"fstype": "ext4", "uuid": "c0ffee00-1111-4222-8333-444455556666", "label": "labmd"`), []byte(`"fstype": null, "uuid": null, "label": null`)), err
+		case "blkid":
+			asked = append(asked, strings.Join(args, " "))
+			return []byte("DEVNAME=/dev/md127\nUUID=c0ffee00-1111-4222-8333-444455556666\nLABEL=labmd\nTYPE=ext4\n"), nil
+		}
+		return machine(ctx, name, args...)
+	}
+	s, err := Probe(context.Background(), run, root, ProbeOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, _ := s.Device("md127")
+	if md.FSType != "ext4" || md.UUID != "c0ffee00-1111-4222-8333-444455556666" || md.Label != "labmd" {
+		t.Errorf("md127 = %+v", md)
+	}
+	if !slices.Equal(asked, []string{"-p -o export /dev/md127"}) {
+		t.Errorf("blkid was asked %q, want only about the mounted device without a type", asked)
 	}
 }
 

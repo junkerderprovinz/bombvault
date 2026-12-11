@@ -1034,7 +1034,6 @@ func raidPair(t *testing.T, a, b, name, m string) {
 udevadm settle
 mdadm --create /dev/md/%[3]s --run --level=1 --raid-devices=2 --metadata=1.2 --homehost=lab --name=%[3]s %[1]sp1 %[2]sp1
 mkfs.ext4 -q -L %[3]s /dev/md/%[3]s
-udevadm trigger --settle /dev/md/%[3]s
 mkdir -p %[4]s && mount /dev/md/%[3]s %[4]s
 mkdir -p %[4]s/etc && echo 'ID=debian' > %[4]s/etc/os-release`, a, b, name, m))
 	t.Cleanup(func() {
