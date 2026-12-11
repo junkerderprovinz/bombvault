@@ -9,3 +9,7 @@ for dir in /lib/modules/*/; do
 	fi
 	modinfo -k "$kernel" -F vermagic zfs
 done
+
+# dkms signs the module with a key it makes on the spot. Nobody enrolls it,
+# and a private key on a stick anyone can copy would make enrolling it unsafe.
+rm -f /var/lib/dkms/mok.key

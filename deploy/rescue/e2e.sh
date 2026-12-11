@@ -27,7 +27,7 @@ size=$(stat -c %s source.raw)
 # app images a running system. The stick makes the pool again with the
 # module it built for its kernel.
 (cd "$repo" && CGO_ENABLED=0 go test -c -tags imagelab -o "$work/imager.test" ./internal/imager)
-sudo env "PATH=$PATH" BV_IMAGELAB=1 BV_STICK_REPO="$work/repos/e2e" BV_STICK_PASSWORD=$password BV_STICK_SUMS="$work/zfs.sums" \
+sudo env "PATH=$PATH" XDG_CACHE_HOME="$work/cache" BV_IMAGELAB=1 BV_STICK_REPO="$work/repos/e2e" BV_STICK_PASSWORD=$password BV_STICK_SUMS="$work/zfs.sums" \
   "$work/imager.test" -test.run TestLabZFSImageForTheStick -test.count=1 -test.v
 truncate -s 600M zfs-target.raw
 
