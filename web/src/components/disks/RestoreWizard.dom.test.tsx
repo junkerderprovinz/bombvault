@@ -58,7 +58,7 @@ const TARGETS = [
   { disk: DATA.id, partitions: [{ id: "p1", refusal: "partition-too-small" }, { id: "p2" }] },
 ];
 
-function serve() {
+function serve(start?: object) {
   const posts: Record<string, unknown>[] = [];
   vi.stubGlobal(
     "fetch",
@@ -84,6 +84,7 @@ function serve() {
       }
       if (path === "/api/disks/restore/partition") {
         posts.push(body);
+        if (start) return Response.json(start);
         return Response.json({ ok: true, job: { id: "j1", phase: "write", done: 0, writtenBytes: 0, totalBytes: 120 * GB, leftSeconds: 0, bitlocker: false, noTpm: false } });
       }
       if (path === "/api/disks/restore/j1") {
@@ -175,4 +176,26 @@ it("on the rescue stick names the stick as what holds a refused partition", asyn
 
   const esp = await findRadio("EFI");
   expect(esp.textContent).toContain(en["disks.partition.refuse.stick"]);
+});
+
+it.each([
+  ["typed-name", en["disks.startRefused.name"]],
+  ["partition-too-small", en["disks.startRefused.partitionSmall"]],
+  ["partition-system", en["disks.partition.refuse.system"]],
+  ["partition-in-use", en["disks.partition.refuse.inUse"]],
+  ["not-found", en["disks.startRefused.notFound"]],
+  ["needs-rescue", en["disks.startRefused.needsRescue"]],
+  ["admins-only", en["disks.refuse.adminsOnly"]],
+])("says in words why writing a partition back did not start (%s)", async (reason, text) => {
+  serve({ ok: false, reason, error: "a refusal in the server's words" });
+  wizard();
+  await toPartitionsOf(DATA.model);
+  fireEvent.click(await findRadio("D: Daten"));
+  await waitFor(() => expect(screen.getByRole<HTMLButtonElement>("button", { name: en["disks.next"] }).disabled).toBe(false));
+  next();
+  await screen.findByRole("button", { name: en["disks.partition.start"] });
+  fireEvent.change(screen.getByLabelText(en["disks.typeName"], { exact: false }), { target: { value: DATA.model } });
+  fireEvent.click(screen.getByRole("button", { name: en["disks.partition.start"] }));
+  expect(await screen.findByText(text)).toBeTruthy();
+  expect(screen.queryByText(/a refusal in the server's words/)).toBeNull();
 });

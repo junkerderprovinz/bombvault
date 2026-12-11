@@ -117,6 +117,13 @@ const START_REFUSAL: Record<string, TranslationKey> = {
   changed: "disks.startRefused.changed",
   "in-use": "disks.startRefused.inUse",
   busy: "disks.startRefused.busy",
+  "typed-name": "disks.startRefused.name",
+  "partition-too-small": "disks.startRefused.partitionSmall",
+  "partition-system": "disks.partition.refuse.system",
+  "partition-in-use": "disks.partition.refuse.inUse",
+  "not-found": "disks.startRefused.notFound",
+  "needs-rescue": "disks.startRefused.needsRescue",
+  "admins-only": "disks.refuse.adminsOnly",
 };
 
 type Phase = { id: RestoreJob["phase"]; label: TranslationKey };
