@@ -3,9 +3,11 @@ package desktop
 import (
 	"cmp"
 	"context"
+	"errors"
 	"fmt"
 	"io"
 
+	"github.com/junkerderprovinz/bombvault/internal/api"
 	"github.com/junkerderprovinz/bombvault/internal/imager"
 )
 
@@ -15,13 +17,18 @@ const imagerUsage = `  install-imager  allow whole-disk backups: set up the help
                   undo install-imager
 `
 
-func installImager(packed Tools, out io.Writer) int {
-	from := imager.From{
+// helperFrom names the programs a helper setup copies: the ones the app
+// unpacked, else the ones beside it.
+func helperFrom(packed Tools) imager.From {
+	return imager.From{
 		Imager: cmp.Or(packed.Imager, bundled("bombvault-imager")),
 		Restic: cmp.Or(packed.Restic, bundled("restic")),
 		Rclone: cmp.Or(packed.Rclone, bundled("rclone")),
 	}
-	if err := imager.Install(context.Background(), from); err != nil {
+}
+
+func installImager(packed Tools, out io.Writer) int {
+	if err := imager.Install(context.Background(), helperFrom(packed)); err != nil {
 		_, _ = fmt.Fprintln(out, err)
 		return 1
 	}
@@ -35,4 +42,33 @@ func uninstallImager(out io.Writer) int {
 		return 1
 	}
 	return 0
+}
+
+// wireDisks lets the service read whole disks through the helper and offer
+// to set it up.
+func wireDisks(svc *api.Service, packed Tools) {
+	svc.SetDiskSource(imager.Source{})
+	svc.SetImagerSetup(imagerSetup{from: helperFrom(packed), install: imager.Install})
+}
+
+// imagerSetup sets the helper up from inside the app, through the same
+// administrator prompt as install-imager.
+type imagerSetup struct {
+	from    imager.From
+	install func(ctx context.Context, from imager.From) error
+}
+
+func (s imagerSetup) ImagerState(context.Context) api.ImagerState {
+	if imager.Installed() {
+		return api.ImagerReady
+	}
+	return api.ImagerMissing
+}
+
+func (s imagerSetup) InstallImager(ctx context.Context) error {
+	err := s.install(ctx, s.from)
+	if errors.Is(err, imager.ErrRefused) {
+		return fmt.Errorf("%w: %w", api.ErrImagerRefused, err)
+	}
+	return err
 }

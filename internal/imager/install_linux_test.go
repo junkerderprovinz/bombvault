@@ -1,7 +1,9 @@
 package imager
 
 import (
+	"errors"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -71,5 +73,16 @@ func TestInstallScriptRunsOnlyTheRootOwnedCopy(t *testing.T) {
 		if strings.Contains(line, `"$1"`) && !strings.HasPrefix(line, "install ") {
 			t.Fatalf("the app's copy is used for more than copying: %q", line)
 		}
+	}
+}
+
+func TestATurnedDownPromptIsARefusal(t *testing.T) {
+	for _, code := range []string{"126", "127"} {
+		if err := pkexec(exec.Command("sh", "-c", "exit "+code)); !errors.Is(err, ErrRefused) { //nolint:gosec // G204: a fixed exit code
+			t.Errorf("exit %s: %v", code, err)
+		}
+	}
+	if err := pkexec(exec.Command("sh", "-c", "echo broken >&2; exit 1")); err == nil || errors.Is(err, ErrRefused) || !strings.Contains(err.Error(), "broken") {
+		t.Errorf("exit 1: %v", err)
 	}
 }

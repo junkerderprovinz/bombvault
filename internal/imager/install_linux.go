@@ -64,6 +64,9 @@ func Uninstall(ctx context.Context) error {
 	return pkexec(exec.CommandContext(ctx, "pkexec", Binary, "remove"))
 }
 
+// ErrRefused is a setup the person turned down at the administrator prompt.
+var ErrRefused = errors.New("no administrator password was entered, so whole-disk backups stay off")
+
 // pkexec runs cmd and explains the exit codes pkexec gives when nobody
 // signed in as an administrator.
 func pkexec(cmd *exec.Cmd) error {
@@ -73,7 +76,7 @@ func pkexec(cmd *exec.Cmd) error {
 	case err == nil:
 		return nil
 	case errors.As(err, &ee) && (ee.ExitCode() == 126 || ee.ExitCode() == 127):
-		return errors.New("no administrator password was entered, so whole-disk backups stay off")
+		return ErrRefused
 	case errors.Is(err, exec.ErrNotFound):
 		return errors.New("pkexec is missing. Install polkit to turn on whole-disk backups")
 	}
