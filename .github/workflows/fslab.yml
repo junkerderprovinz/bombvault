@@ -30,7 +30,7 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
           go-version-file: go.mod
-      - run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends xfsprogs btrfs-progs ntfs-3g gdisk fdisk
+      - run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends xfsprogs btrfs-progs ntfs-3g
       - run: go test -c -tags imagelab -o internal/diskimage/fslab.test ./internal/diskimage
       - run: sudo BV_IMAGELAB=1 ./fslab.test -test.run Lab -test.v
         working-directory: internal/diskimage

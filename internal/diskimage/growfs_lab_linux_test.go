@@ -13,6 +13,7 @@ import (
 	"testing"
 
 	"github.com/junkerderprovinz/bombvault/internal/diskimage"
+	"github.com/junkerderprovinz/bombvault/internal/diskimage/diskimagetest"
 )
 
 // These tests make file systems on loop devices and need root on a machine
@@ -58,7 +59,7 @@ func firstPartition(t *testing.T, file string) (start, size int64) {
 	}
 	l, err := diskimage.ReadLayout(f, diskimage.Identity{Size: fi.Size(), Sector: 512})
 	if err != nil || len(l.Partitions) == 0 {
-		t.Fatalf("the partition table of %s: %v\n%s", file, err, sh(t, "sgdisk -p "+file+" || true"))
+		t.Fatalf("the partition table of %s: %v", file, err)
 	}
 	return l.Partitions[0].Start, l.Partitions[0].Size
 }
@@ -88,7 +89,14 @@ func TestALabRestoreGrowsTheFileSystemIntoTheBiggerPartition(t *testing.T) {
 		t.Run(c.fs, func(t *testing.T) {
 			dir := t.TempDir()
 			src, dst, mnt := filepath.Join(dir, "src.img"), filepath.Join(dir, "dst.img"), filepath.Join(dir, "mnt")
-			sh(t, fmt.Sprintf("truncate -s 384M %s && sgdisk -q -n1:2048:0 -t1:8300 %s && mkdir %s", src, src, mnt))
+			img := make([]byte, 384<<20)
+			diskimagetest.WriteGPT(img, []diskimagetest.Part{{First: 2048, Last: int64(len(img))/512 - 34, Type: diskimagetest.TypeBasicData, Name: "data"}})
+			if err := os.WriteFile(src, img, 0o600); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.Mkdir(mnt, 0o750); err != nil {
+				t.Fatal(err)
+			}
 			start, size := firstPartition(t, src)
 			dev := attach(t, src, start, size)
 			sh(t, fmt.Sprintf("%s %s && mount -t %s %s %s && echo kept > %s/file && umount %s", c.mkfs, dev, c.mount, dev, mnt, mnt, mnt))
