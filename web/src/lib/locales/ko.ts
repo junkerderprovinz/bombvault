@@ -5802,7 +5802,6 @@ const ko: Partial<Translations> = {
   "disks.sourceDisk": "original disk",
   "disks.refuse.running": "Windows runs from this disk right now. Write it back from the rescue stick.",
   "disks.refuse.stick": "BombVault Rescue runs from this stick right now.",
-  "disks.refuse.small": "Smaller than the disk in the image ({size}). Writing onto a smaller disk comes in a later version.",
   "disks.refuse.adminsOnly": "이 컴퓨터의 디스크 이미지는 관리자만 만들 수 있습니다.",
   "disks.refuse.adminsOnlyHint": "관리자 계정으로 로그인하거나, 이 컴퓨터를 관리하는 사람에게 내 계정을 관리자로 바꿔 달라고 요청하세요.",
   "disks.systemFromStick": "To write back the disk Windows runs from, start the computer from the rescue stick.",

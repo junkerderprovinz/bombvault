@@ -5773,7 +5773,6 @@ const tr: Partial<Translations> = {
   "disks.sourceDisk": "original disk",
   "disks.refuse.running": "Windows runs from this disk right now. Write it back from the rescue stick.",
   "disks.refuse.stick": "BombVault Rescue runs from this stick right now.",
-  "disks.refuse.small": "Smaller than the disk in the image ({size}). Writing onto a smaller disk comes in a later version.",
   "disks.refuse.adminsOnly": "Bu bilgisayarın disklerinin görüntüsünü yalnızca yöneticisi alabilir.",
   "disks.refuse.adminsOnlyHint": "Bir yönetici hesabıyla oturum açın ya da bilgisayarla ilgilenen kişiden hesabınızı yönetici yapmasını isteyin.",
   "disks.systemFromStick": "To write back the disk Windows runs from, start the computer from the rescue stick.",

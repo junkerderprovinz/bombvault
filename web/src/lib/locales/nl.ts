@@ -5812,7 +5812,6 @@ const nl: Partial<Translations> = {
   "disks.sourceDisk": "original disk",
   "disks.refuse.running": "Windows runs from this disk right now. Write it back from the rescue stick.",
   "disks.refuse.stick": "BombVault Rescue runs from this stick right now.",
-  "disks.refuse.small": "Smaller than the disk in the image ({size}). Writing onto a smaller disk comes in a later version.",
   "disks.refuse.adminsOnly": "Alleen een beheerder van deze computer kan images van de schijven maken.",
   "disks.refuse.adminsOnlyHint": "Meld je aan met een beheerdersaccount, of vraag degene die deze computer beheert om van jouw account een beheerdersaccount te maken.",
   "disks.systemFromStick": "To write back the disk Windows runs from, start the computer from the rescue stick.",

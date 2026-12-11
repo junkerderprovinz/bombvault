@@ -5812,7 +5812,6 @@ const fr: Partial<Translations> = {
   "disks.sourceDisk": "original disk",
   "disks.refuse.running": "Windows runs from this disk right now. Write it back from the rescue stick.",
   "disks.refuse.stick": "BombVault Rescue runs from this stick right now.",
-  "disks.refuse.small": "Smaller than the disk in the image ({size}). Writing onto a smaller disk comes in a later version.",
   "disks.refuse.adminsOnly": "Seul un administrateur de cet ordinateur peut créer des images de ses disques.",
   "disks.refuse.adminsOnlyHint": "Connectez-vous avec un compte administrateur ou demandez à la personne qui gère cet ordinateur de rendre le vôtre administrateur.",
   "disks.systemFromStick": "To write back the disk Windows runs from, start the computer from the rescue stick.",

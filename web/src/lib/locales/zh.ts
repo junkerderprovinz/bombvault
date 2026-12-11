@@ -5802,7 +5802,6 @@ const zh: Partial<Translations> = {
   "disks.sourceDisk": "original disk",
   "disks.refuse.running": "Windows runs from this disk right now. Write it back from the rescue stick.",
   "disks.refuse.stick": "BombVault Rescue runs from this stick right now.",
-  "disks.refuse.small": "Smaller than the disk in the image ({size}). Writing onto a smaller disk comes in a later version.",
   "disks.refuse.adminsOnly": "只有这台电脑的管理员才能为其磁盘创建映像。",
   "disks.refuse.adminsOnlyHint": "请使用管理员账户登录，或请管理这台电脑的人把你的账户设为管理员。",
   "disks.systemFromStick": "To write back the disk Windows runs from, start the computer from the rescue stick.",
