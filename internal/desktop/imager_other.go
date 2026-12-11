@@ -5,6 +5,8 @@ package desktop
 import (
 	"fmt"
 	"io"
+
+	"github.com/junkerderprovinz/bombvault/internal/api"
 )
 
 const imagerUsage = ""
@@ -16,3 +18,5 @@ func installImager(_ Tools, out io.Writer) int {
 }
 
 func uninstallImager(io.Writer) int { return 0 }
+
+func wireDisks(*api.Service, Tools) {}

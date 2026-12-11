@@ -28,7 +28,6 @@ import (
 	"github.com/junkerderprovinz/bombvault/internal/boot"
 	"github.com/junkerderprovinz/bombvault/internal/conditions"
 	"github.com/junkerderprovinz/bombvault/internal/config"
-	"github.com/junkerderprovinz/bombvault/internal/diskimage"
 	"github.com/junkerderprovinz/bombvault/internal/dockercli"
 	"github.com/junkerderprovinz/bombvault/internal/keystore"
 	"github.com/junkerderprovinz/bombvault/internal/rescuemedia"
@@ -148,14 +147,6 @@ const addressFile = "address"
 // again.
 const conditionPoll = time.Minute
 
-// diskSource gives the instance what reads whole disks on systems where it
-// needs a helper with more rights than the person signed in has.
-var diskSource func() diskimage.Source
-
-// imagerSetup gives the instance what sets up the disk reader where one
-// needs setting up.
-var imagerSetup func() api.ImagerSetup
-
 // catchUpDelay is how long after the start the instance looks for a backup
 // it missed while the computer was off, so a disk that mounts at login can
 // show up first.
@@ -259,12 +250,7 @@ func open(paths config.NativePaths, t Tools) (*Instance, error) {
 	if err := svc.OpenNodeHome(); err != nil {
 		log.Printf("node: %v", err)
 	}
-	if diskSource != nil {
-		svc.SetDiskSource(diskSource())
-	}
-	if imagerSetup != nil {
-		svc.SetImagerSetup(imagerSetup())
-	}
+	wireDisks(svc, t)
 	svc.StartAnomalyEngine(work)
 	svc.EnableFirstProbes()
 	go svc.CollectStatsOnStartup()

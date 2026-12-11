@@ -29,13 +29,13 @@ const imagerUsage = `  install-imager  allow whole-disk backups: set up the serv
 // imagerPipe is where the instance reaches winsvc.Imager.
 const imagerPipe = `\\.\pipe\bombvault-imager`
 
-func init() {
-	diskSource = func() diskimage.Source {
-		return diskimage.Remote(func(ctx context.Context) (net.Conn, error) {
-			return ipc.Dial(ctx, ipc.At(imagerPipe))
-		})
-	}
-	imagerSetup = func() api.ImagerSetup { return imagerService{} }
+// wireDisks lets the service read whole disks through winsvc.Imager and
+// offer to set it up.
+func wireDisks(svc *api.Service, _ Tools) {
+	svc.SetDiskSource(diskimage.Remote(func(ctx context.Context) (net.Conn, error) {
+		return ipc.Dial(ctx, ipc.At(imagerPipe))
+	}))
+	svc.SetImagerSetup(imagerService{})
 }
 
 // imagerService sets up winsvc.Imager from the instance, through the UAC

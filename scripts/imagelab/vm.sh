@@ -62,7 +62,9 @@ seed() {
 }
 
 # start runs the VM in the background for at most $1 seconds; further
-# arguments are more drives.
+# arguments are more drives. $vm is the timeout around QEMU: a plain kill
+# reaches QEMU through it, while kill -9 would leave QEMU running without
+# its limit.
 start() {
 	secs=$1
 	disk=$2
@@ -84,7 +86,7 @@ stop() {
 		i=$((i + 1))
 		sleep 1
 	done
-	kill -9 "$vm" 2>/dev/null || true
+	kill "$vm" 2>/dev/null || true
 	wait "$vm" 2>/dev/null || true
 }
 
@@ -152,7 +154,7 @@ run() {
 	# shellcheck disable=SC2086 # extra is a list of QEMU arguments
 	start "$limit" run.qcow2 $extra \
 		-drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd -drive if=pflash,format=raw,file=run-vars.fd
-	trap 'kill -9 "$vm" 2>/dev/null || true; rm -f run.qcow2' EXIT
+	trap 'kill "$vm" 2>/dev/null || true; rm -f run.qcow2' EXIT
 	trap 'exit 143' INT TERM
 	wait_ssh
 	scp -q -r $scp_opts "$payload" lab@127.0.0.1:/tmp/payload
@@ -180,9 +182,9 @@ boot() {
 	# shellcheck disable=SC2086 # firmware is a list of QEMU arguments
 	timeout -s KILL 300 qemu-system-x86_64 -enable-kvm -cpu host -m 1024 -smp 2 -display none \
 		-serial file:"$lab/console.log" -monitor none -snapshot $firmware \
-		-drive file="$1",if=virtio,format=raw -nic none &
+		-drive file="$1",if=virtio,format=raw -nic none >/dev/null &
 	vm=$!
-	trap 'kill -9 "$vm" 2>/dev/null || true; rm -f vars.fd' EXIT
+	trap 'kill "$vm" 2>/dev/null; wait "$vm" 2>/dev/null; rm -f vars.fd' EXIT
 	trap 'exit 143' INT TERM
 	i=0
 	until grep -q 'login:' console.log 2>/dev/null; do
