@@ -2,8 +2,10 @@ name: Image lab
 
 # Runs the Linux disk image tests of internal/imager in the throwaway QEMU
 # VM of scripts/imagelab: real disk stacks on loop devices, backed up and
-# restored onto empty disks, and a restored Debian system disk booted with
-# BIOS and UEFI, once with its UUIDs kept and once with a new root UUID.
+# restored onto empty disks, then the restored systems booted with BIOS and
+# UEFI: a Debian disk with its UUIDs kept, one with a new root UUID, also
+# through the firmware entry the restore wrote, and a Debian system on ZFS
+# whose pool came back with a new GUID.
 on:
   push:
     branches: ["**", "!renovate/**"]
@@ -65,14 +67,16 @@ jobs:
           mkdir -p "$LAB/payload"
           CGO_ENABLED=0 go test -c -tags imagelab -o "$LAB/payload/imager.test" ./internal/imager
           cp scripts/imagelab/payload.sh "$LAB/payload/run.sh"
-          sh scripts/imagelab/vm.sh run payload subject.raw target.raw target2.raw
+          sh scripts/imagelab/vm.sh run payload subject.raw target.raw target2.raw ztarget.raw
 
       - name: Boot the restored system disks
         run: |
-          for disk in target.raw target2.raw; do
+          for disk in target.raw target2.raw ztarget.raw; do
             sh scripts/imagelab/vm.sh boot "$disk"
             sh scripts/imagelab/vm.sh boot --uefi "$disk"
           done
+          sh scripts/imagelab/vm.sh boot --vars "$LAB/run-vars.fd" target2.raw | tee "$LAB/entry.log"
+          grep -q 'starting Boot[0-9A-F]* "debian"' "$LAB/entry.log"
 
       - name: Keep the logs
         if: failure()
