@@ -7,6 +7,7 @@ import (
 	"net"
 	"os"
 	"path/filepath"
+	"reflect"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -20,6 +21,7 @@ type targetSource struct {
 	diskimage.ImageSource
 	dir     string
 	grow    error
+	boot    []diskimage.BootOptions
 	opened  atomic.Int32
 	closed  atomic.Int32
 	targets []*diskimage.ImageTarget
@@ -41,6 +43,11 @@ type growingImage struct {
 }
 
 func (g *growingImage) GrowFileSystem(context.Context, diskimage.Partition) error { return g.src.grow }
+
+func (g *growingImage) PrepareBoot(_ context.Context, o diskimage.BootOptions) (diskimage.BootResult, error) {
+	g.src.boot = append(g.src.boot, o)
+	return diskimage.BootResult{Prepared: true}, nil
+}
 
 func (g *growingImage) Close() error {
 	g.src.closed.Add(1)
@@ -121,6 +128,25 @@ func TestARestoreThroughARemoteTargetWritesWhatALocalOneDoes(t *testing.T) {
 		if len(res.Grown) != 1 || res.Grown[0].Filled || res.Grown[0].Why != c.why {
 			t.Fatalf("grown %+v, want why %s", res.Grown, c.why)
 		}
+	}
+}
+
+func TestARemoteTargetPassesTheBootOptionsToTheServer(t *testing.T) {
+	src := &targetSource{dir: t.TempDir()}
+	remote := serveRemote(t, src)
+	ctx := context.Background()
+	tgt, err := remote.(diskimage.TargetOpener).OpenTarget(ctx, diskimage.Identity{Serial: "BIG", Size: 1 << 20})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer tgt.Close() //nolint:errcheck // test target
+	want := diskimage.BootOptions{NoTPM: true, Drivers: true, IDs: &diskimage.IDChange{Scheme: diskimage.SchemeMBR, OldDisk: "1234ABCD", NewDisk: "CAFEBABE"}}
+	res, err := tgt.(diskimage.BootPreparer).PrepareBoot(ctx, want)
+	if err != nil || !res.Prepared {
+		t.Fatalf("prepare gave %+v, %v", res, err)
+	}
+	if len(src.boot) != 1 || !reflect.DeepEqual(src.boot[0], want) {
+		t.Fatalf("the server got %+v, want %+v", src.boot, want)
 	}
 }
 

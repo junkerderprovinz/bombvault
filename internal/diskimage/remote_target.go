@@ -120,6 +120,24 @@ func (s *server) targetRoutes(mux *http.ServeMux) {
 		}
 		reply(w, a, nil)
 	})
+	mux.HandleFunc("POST /targets/{id}/boot", func(w http.ResponseWriter, r *http.Request) {
+		t, ok := s.target(w, r)
+		if !ok {
+			return
+		}
+		var o BootOptions
+		if err := json.NewDecoder(r.Body).Decode(&o); err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+		b, ok := t.(BootPreparer)
+		if !ok {
+			http.Error(w, "this disk can't be readied for its start", http.StatusNotImplemented)
+			return
+		}
+		res, err := b.PrepareBoot(r.Context(), o)
+		reply(w, res, err)
+	})
 	mux.HandleFunc("DELETE /targets/{id}", func(w http.ResponseWriter, r *http.Request) {
 		s.mu.Lock()
 		ts := s.targets[r.PathValue("id")]
@@ -222,6 +240,11 @@ func (t *remoteTarget) GrowFileSystem(ctx context.Context, p Partition) error {
 		return errors.New(a.Error)
 	}
 	return nil
+}
+
+func (t *remoteTarget) PrepareBoot(ctx context.Context, o BootOptions) (BootResult, error) {
+	var res BootResult
+	return res, t.c.call(ctx, http.MethodPost, "/targets/"+t.id+"/boot", o, &res)
 }
 
 func (t *remoteTarget) Close() error {

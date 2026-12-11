@@ -4,29 +4,12 @@ import (
 	"encoding/binary"
 	"errors"
 	"testing"
-
-	"golang.org/x/sys/windows"
 )
-
-// guidBytes is the on-disk form of a GUID written as text.
-func guidBytes(t *testing.T, s string) []byte {
-	t.Helper()
-	g, err := windows.GUIDFromString("{" + s + "}")
-	if err != nil {
-		t.Fatal(err)
-	}
-	b := make([]byte, 16)
-	binary.LittleEndian.PutUint32(b[0:], g.Data1)
-	binary.LittleEndian.PutUint16(b[4:], g.Data2)
-	binary.LittleEndian.PutUint16(b[6:], g.Data3)
-	copy(b[8:], g.Data4[:])
-	return b
-}
 
 func TestLayoutGUIDReadsTheDiskGUIDOrTheMBRSignature(t *testing.T) {
 	gpt := make([]byte, 48)
 	binary.LittleEndian.PutUint32(gpt[0:], 1)
-	copy(gpt[8:], guidBytes(t, "11111111-2222-3333-4444-555555555555"))
+	copy(gpt[8:], mustGUID(t, "11111111-2222-3333-4444-555555555555"))
 	if got := layoutGUID(gpt); got != "11111111-2222-3333-4444-555555555555" {
 		t.Fatalf("gpt: %s", got)
 	}

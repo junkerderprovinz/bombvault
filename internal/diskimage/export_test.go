@@ -36,3 +36,6 @@ func FATHas(r io.ReaderAt, off, size int64, p string) (bool, error) {
 	}
 	return v.exists(p)
 }
+
+// GUIDBytesForTest is the on-disk form of the GUID s.
+func GUIDBytesForTest(s string) ([]byte, error) { return guidBytes(s) }
