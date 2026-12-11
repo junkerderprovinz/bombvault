@@ -28,6 +28,9 @@ type diskImageView struct {
 	AddedBytes int64      `json:"addedBytes"`
 	Disks      []diskView `json:"disks"`
 	System     string     `json:"system,omitempty"`
+	// Together says the disks come back only all at once, as those of a
+	// Linux system kept as files do.
+	Together bool `json:"together,omitempty"`
 }
 
 // diskImageRef is where an image lies, kept once the page listed it.
@@ -67,6 +70,7 @@ func (s *Service) ListDiskImages(ctx context.Context, setID string) ([]diskImage
 	}
 	var disks []diskView
 	var system string
+	var together bool
 	out := make([]diskImageView, 0, len(snaps))
 	for i, sn := range snaps {
 		if i == 0 {
@@ -77,9 +81,10 @@ func (s *Service) ListDiskImages(ctx context.Context, setID string) ([]diskImage
 			for _, d := range ref.disks {
 				disks = append(disks, newDiskView(d.Manifest.Identity, d.Layout))
 				system = cmp.Or(system, imageSystemName(d.Layout.System))
+				together = together || len(ref.disks) > 1 && d.Layout.System["linux.mode"] == linuxdisk.ModeFiles
 			}
 		}
-		out = append(out, diskImageView{ID: sn.ID, SetID: set.ID, At: parseSnapshotTime(sn.Time).Unix(), AddedBytes: added[sn.ID], Disks: disks, System: system})
+		out = append(out, diskImageView{ID: sn.ID, SetID: set.ID, At: parseSnapshotTime(sn.Time).Unix(), AddedBytes: added[sn.ID], Disks: disks, System: system, Together: together})
 	}
 	return out, nil
 }
@@ -151,6 +156,15 @@ type diskRestoreAsk struct {
 	// Keys are the passphrases of the encrypted volumes of a file mode
 	// image, by the ID of each secret its plan asks for.
 	Keys map[string]string `json:"keys,omitempty"`
+	// Others are the further disks of an image that spans several, each
+	// with the disk it goes onto.
+	Others []diskPair `json:"others,omitempty"`
+}
+
+// diskPair is a disk of an image and the disk of this computer it goes onto.
+type diskPair struct {
+	Source string `json:"source"`
+	Target string `json:"target"`
 }
 
 type diskPlanStep struct {
@@ -178,6 +192,17 @@ type diskRestorePlan struct {
 	// Secrets are the passphrases a file mode image asks for before it
 	// comes back.
 	Secrets []linuxdisk.Secret `json:"secrets,omitempty"`
+	// Others are the further disks of an image that spans several.
+	Others []diskOtherPlan `json:"others,omitempty"`
+}
+
+// diskOtherPlan is what a restore writes onto the disk a further disk of
+// the image goes onto.
+type diskOtherPlan struct {
+	Source     diskView       `json:"source"`
+	Target     diskView       `json:"target"`
+	Steps      []diskPlanStep `json:"steps"`
+	WriteBytes int64          `json:"writeBytes"`
 }
 
 // restoreWriteRate is the rough rate a restore writes at, for the estimate.
@@ -193,6 +218,18 @@ type plannedRestore struct {
 	// the blocks from files.
 	records map[string][]byte
 	files   linuxdisk.FileRepo
+	// others are the further disks of an image that spans several. names
+	// holds the image's name for each disk of a file mode image, the first
+	// disk's at 0.
+	others []plannedDisk
+	names  []string
+}
+
+// plannedDisk is a further disk of an image planned onto a disk of this
+// computer.
+type plannedDisk struct {
+	plan   *diskimage.Plan
+	target diskimage.Identity
 }
 
 // restoreSides is the disk of an image and the disk of this computer a
@@ -260,9 +297,15 @@ func (s *Service) planDiskRestore(ctx context.Context, ask diskRestoreAsk) (plan
 		return plannedRestore{}, err
 	}
 	ref, disk, target, repo := sides.ref, sides.source, sides.target, sides.repo
-	records, secrets, err := s.fileModeImage(ctx, repo, ask.Image, disk)
+	records, im, filesMode, err := s.fileModeImage(ctx, repo, ask.Image, ref, disk)
 	if err != nil {
 		return plannedRestore{}, err
+	}
+	var secrets []linuxdisk.Secret
+	if filesMode {
+		if secrets, err = im.Secrets(); err != nil {
+			return plannedRestore{}, err
+		}
 	}
 	var files linuxdisk.FileRepo
 	if records != nil {
@@ -285,28 +328,88 @@ func (s *Service) planDiskRestore(ctx context.Context, ask diskRestoreAsk) (plan
 		Source:     newDiskView(plan.Source, disk.Layout),
 		Target:     newDiskView(target, sides.targetLayout),
 		WriteBytes: plan.Used(),
-		Steps:      []diskPlanStep{},
 		Secrets:    secrets,
 	}
 	v.Image = diskImageView{ID: ask.Image, SetID: ref.set.ID, Disks: []diskView{v.Source}}
-	for k, pp := range plan.Partitions {
-		step := diskPlanStep{Partition: v.Source.Partitions[k], Start: pp.NewStart, Bytes: pp.NewSize, Action: "write", WriteBytes: plan.UsedIn(pp.Start, pp.Size)}
-		switch {
-		case pp.NewStart != pp.Start:
-			step.Action = "move"
-		case pp.NewSize > pp.Size:
-			step.Action = "grow"
+	v.Steps = planSteps(plan, v.Source)
+	pr := plannedRestore{ref: ref, plan: plan, target: target, repo: repo, records: records, files: files}
+	taken, onto := map[string]bool{ask.Source: true}, map[string]bool{ask.Target: true}
+	for _, o := range ask.Others {
+		i := slices.IndexFunc(ref.disks, func(d diskimage.SnapshotDisk) bool { return diskID(d.Manifest.Identity) == o.Source })
+		if i < 0 || taken[o.Source] {
+			return plannedRestore{}, errDiskNotInImage
 		}
-		v.Steps = append(v.Steps, step)
+		if onto[o.Target] {
+			return plannedRestore{}, errDiskTwice
+		}
+		j := slices.IndexFunc(sides.listed, func(id diskimage.Identity) bool { return diskID(id) == o.Target })
+		if j < 0 {
+			return plannedRestore{}, errDiskTargetGone
+		}
+		taken[o.Source], onto[o.Target] = true, true
+		other, err := diskimage.PlanRestore(ctx, repo, ask.Image, ref.disks[i].Manifest.Key, sides.listed[j], diskimage.GrowNone)
+		if err != nil {
+			return plannedRestore{}, err
+		}
+		var layout diskimage.Layout
+		if src, err := s.diskSource(); err == nil {
+			if desc, ok := src.(diskimage.Describer); ok {
+				layout, _ = desc.Describe(ctx, sides.listed[j])
+			}
+		}
+		ov := diskOtherPlan{Source: newDiskView(other.Source, ref.disks[i].Layout), Target: newDiskView(sides.listed[j], layout), WriteBytes: other.Used()}
+		ov.Steps = planSteps(other, ov.Source)
+		v.Others = append(v.Others, ov)
+		v.WriteBytes += ov.WriteBytes
+		pr.others = append(pr.others, plannedDisk{plan: other, target: sides.listed[j]})
 	}
-	if plan.SameDisk && records == nil {
+	if filesMode {
+		for _, id := range append([]diskimage.Identity{disk.Manifest.Identity}, ownIdentities(pr.others)...) {
+			name, err := imageDiskName(im, id)
+			if err != nil {
+				return plannedRestore{}, err
+			}
+			pr.names = append(pr.names, name)
+		}
+		if n := len(im.Stack.Disks()); n > len(pr.names) {
+			return plannedRestore{}, fmt.Errorf("this image spans %d disks, so each of them needs a disk to go onto", n)
+		}
+	}
+	if plan.SameDisk && records == nil && len(ask.Others) == 0 {
 		v.QuickBytes = s.quickReturnBytes(ctx, ref.set, repo, ask.Image, disk.Manifest.Key, v.WriteBytes)
 	}
 	v.Minutes = restoreMinutes(v.WriteBytes)
 	v.SourceAttached = plan.Source.GUID != "" && slices.ContainsFunc(sides.listed, func(id diskimage.Identity) bool {
 		return diskID(id) != ask.Target && strings.EqualFold(id.GUID, plan.Source.GUID)
 	})
-	return plannedRestore{ref: ref, plan: plan, target: target, view: v, repo: repo, records: records, files: files}, nil
+	pr.view = v
+	return pr, nil
+}
+
+// planSteps are what plan does with each partition of the image's disk src.
+func planSteps(plan *diskimage.Plan, src diskView) []diskPlanStep {
+	steps := []diskPlanStep{}
+	for k, pp := range plan.Partitions {
+		step := diskPlanStep{Partition: src.Partitions[k], Start: pp.NewStart, Bytes: pp.NewSize, Action: "write", WriteBytes: plan.UsedIn(pp.Start, pp.Size)}
+		switch {
+		case pp.NewStart != pp.Start:
+			step.Action = "move"
+		case pp.NewSize > pp.Size:
+			step.Action = "grow"
+		}
+		steps = append(steps, step)
+	}
+	return steps
+}
+
+// ownIdentities are the image's own disks the further disks of a restore
+// were imaged from.
+func ownIdentities(others []plannedDisk) []diskimage.Identity {
+	out := make([]diskimage.Identity, len(others))
+	for i, o := range others {
+		out[i] = o.plan.Source
+	}
+	return out
 }
 
 // restoreMinutes is about how long writing n bytes takes, at least a minute.
@@ -473,7 +576,7 @@ func (s *Service) StartDiskRestore(ctx context.Context, ask diskRestoreAsk, type
 	if !strings.EqualFold(strings.TrimSpace(typed), strings.TrimSpace(pr.target.Model)) {
 		return diskRestoreJobView{}, errDiskTypedName
 	}
-	if pr.view.Target.System {
+	if pr.view.Target.System || slices.ContainsFunc(pr.view.Others, func(o diskOtherPlan) bool { return o.Target.System }) {
 		return diskRestoreJobView{}, errDiskTargetSystem
 	}
 	var keys map[string][]byte
@@ -498,26 +601,46 @@ func (s *Service) StartDiskRestore(ctx context.Context, ask diskRestoreAsk, type
 		}
 		ids = &c
 	}
-	return s.startRestoreJob(ctx, pr.target, view, pr.view.Source, func(ctx context.Context, t diskimage.Target, job *diskRestoreJob) (diskimage.RestoreResult, error) {
+	disks := []diskimage.Identity{pr.target}
+	for _, o := range pr.others {
+		disks = append(disks, o.target)
+	}
+	return s.startRestoreJob(ctx, disks, view, pr.view.Source, func(ctx context.Context, ts []diskimage.Target, job *diskRestoreJob) (diskimage.RestoreResult, error) {
+		t := ts[0]
 		if pr.records != nil {
-			if _, ok := t.(filesTarget); !ok {
-				return diskimage.RestoreResult{}, errDiskFilesNeedHelper
-			}
 			// The blocks of a file mode image are its layout and boot
 			// partitions, a small part of what comes back.
 			const blocks = 0.05
 			outer := progress.SinkFrom(ctx)
-			res, err := diskimage.Restore(progress.WithSink(ctx, func(p float64) {
-				if outer != nil {
-					outer(p * blocks)
-				}
-			}), diskimage.RestoreOptions{Repo: pr.repo, Plan: pr.plan, Target: t})
-			if err != nil {
-				return res, err
+			var res diskimage.RestoreResult
+			plans := []*diskimage.Plan{pr.plan}
+			for _, o := range pr.others {
+				plans = append(plans, o.plan)
 			}
-			return res, restoreFiles(ctx, t, pr.records, keys, pr.files, job, blocks)
+			onto := map[string]diskimage.Target{}
+			for i, plan := range plans {
+				r, err := diskimage.Restore(progress.WithSink(ctx, func(p float64) {
+					if outer != nil {
+						outer((float64(i)*100 + p) / float64(len(plans)) * blocks)
+					}
+				}), diskimage.RestoreOptions{Repo: pr.repo, Plan: plan, Target: ts[i]})
+				if err != nil {
+					return r, err
+				}
+				if i == 0 {
+					res = r
+				}
+				onto[pr.names[i]] = ts[i]
+			}
+			return res, s.restoreFiles(ctx, onto, pr.records, keys, pr.files, job, blocks)
 		}
-		res, err := diskimage.Restore(ctx, diskimage.RestoreOptions{Repo: pr.repo, Plan: pr.plan, Target: t, TwoWay: ask.Quick && pr.plan.SameDisk})
+		res, err := diskimage.Restore(ctx, diskimage.RestoreOptions{Repo: pr.repo, Plan: pr.plan, Target: t, TwoWay: ask.Quick && pr.plan.SameDisk && len(pr.others) == 0})
+		for i, o := range pr.others {
+			if err != nil {
+				break
+			}
+			_, err = diskimage.Restore(ctx, diskimage.RestoreOptions{Repo: pr.repo, Plan: o.plan, Target: ts[i+1]})
+		}
 		if b, ok := t.(diskimage.BootPreparer); ok && err == nil && pr.view.Source.OS == "windows" {
 			job.setPhase("boot")
 			job.setBoot(prepareBoot(ctx, b, diskimage.BootOptions{NoTPM: ask.NoTPM, Drivers: true, MovedRecovery: movedRecovery(pr.plan), IDs: ids}))
@@ -526,19 +649,11 @@ func (s *Service) StartDiskRestore(ctx context.Context, ask diskRestoreAsk, type
 	})
 }
 
-// startRestoreJob opens disk id as a target and runs restore on it in the
-// background, behind a job the page follows. src names the partitions the
-// result reports.
-func (s *Service) startRestoreJob(ctx context.Context, id diskimage.Identity, view diskRestoreJobView, src diskView, restore func(context.Context, diskimage.Target, *diskRestoreJob) (diskimage.RestoreResult, error)) (diskRestoreJobView, error) {
-	source, err := s.diskSource()
-	if err != nil {
-		return diskRestoreJobView{}, err
-	}
-	opener, ok := source.(diskimage.TargetOpener)
-	if !ok {
-		return diskRestoreJobView{}, errDiskNoTargets
-	}
-	target, err := opener.OpenTarget(ctx, id)
+// startRestoreJob opens the disks ids name as targets and runs restore on
+// them in the background, behind a job the page follows. src names the
+// partitions the result reports.
+func (s *Service) startRestoreJob(ctx context.Context, ids []diskimage.Identity, view diskRestoreJobView, src diskView, restore func(context.Context, []diskimage.Target, *diskRestoreJob) (diskimage.RestoreResult, error)) (diskRestoreJobView, error) {
+	targets, err := s.openTargets(ctx, ids)
 	if err != nil {
 		return diskRestoreJobView{}, err
 	}
@@ -554,16 +669,43 @@ func (s *Service) startRestoreJob(ctx context.Context, id diskimage.Identity, vi
 	s.disks.mu.Unlock()
 
 	go func() {
-		res, err := restore(progress.WithSink(s.StopContext(), job.progress), target, job)
-		if cErr := target.Close(); err == nil {
-			err = cErr
+		res, err := restore(progress.WithSink(s.StopContext(), job.progress), targets, job)
+		for _, t := range targets {
+			if cErr := t.Close(); err == nil {
+				err = cErr
+			}
 		}
 		if err != nil {
-			log.Printf("api: disks: restore onto %s: %v", diskID(id), scrubError(err)) //nolint:gosec // G706: a disk serial from the system
+			log.Printf("api: disks: restore onto %s: %v", diskID(ids[0]), scrubError(err)) //nolint:gosec // G706: a disk serial from the system
 		}
 		job.finish(err, unfilledPartitions(res.Grown, src))
 	}()
 	return job.snapshot(), nil
+}
+
+// openTargets opens the disks ids name for a restore: one disk on its own,
+// several in one session of the helper.
+func (s *Service) openTargets(ctx context.Context, ids []diskimage.Identity) ([]diskimage.Target, error) {
+	source, err := s.diskSource()
+	if err != nil {
+		return nil, err
+	}
+	if len(ids) > 1 {
+		span, ok := source.(spanSource)
+		if !ok {
+			return nil, errDiskFilesNeedHelper
+		}
+		return span.OpenTargets(ctx, ids)
+	}
+	opener, ok := source.(diskimage.TargetOpener)
+	if !ok {
+		return nil, errDiskNoTargets
+	}
+	t, err := opener.OpenTarget(ctx, ids[0])
+	if err != nil {
+		return nil, err
+	}
+	return []diskimage.Target{t}, nil
 }
 
 // DiskRestoreJob returns the state of a restore started earlier.
@@ -601,6 +743,8 @@ func diskReason(err error) string {
 		return "not-found"
 	case errors.Is(err, errDiskSetBusy):
 		return "busy"
+	case errors.Is(err, errDiskTwice):
+		return "twice"
 	case errors.Is(err, diskimage.ErrNotAllowed):
 		return "admins-only"
 	}

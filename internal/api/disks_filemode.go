@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"maps"
 	"slices"
 	"strings"
 
@@ -28,6 +29,14 @@ type filesTarget interface {
 	RestoreFiles(ctx context.Context, records, keys map[string][]byte, r linuxdisk.FileRepo, progress func(phase string, done float64)) ([]linuxdisk.Note, error)
 }
 
+// spanSource opens the disks of an image that spans several in one session
+// of the helper, and brings the image's files back across them, each target
+// by the image's name for its disk.
+type spanSource interface {
+	OpenTargets(ctx context.Context, ids []diskimage.Identity) ([]diskimage.Target, error)
+	RestoreFiles(ctx context.Context, targets map[string]diskimage.Target, records, keys map[string][]byte, r linuxdisk.FileRepo, progress func(phase string, done float64)) ([]linuxdisk.Note, error)
+}
+
 // keyChecker tries the passphrases of a restore of a file mode image on the
 // LUKS headers the image kept, before anything is written.
 type keyChecker interface {
@@ -37,6 +46,7 @@ type keyChecker interface {
 var (
 	errDiskFilesNeedHelper = errors.New("this image keeps the files of its Linux system apart from the blocks, and only BombVault on Linux or the rescue stick can put them back. Start the rescue stick to restore it here")
 	errPartitionInFiles    = errors.New("this image keeps the files of this partition apart from its blocks, so it comes back only with a restore of the whole disk")
+	errDiskTwice           = errors.New("one disk can take only one disk of the image")
 )
 
 // filesFirst opens the disks of a set through open instead of Open.
@@ -157,35 +167,47 @@ func (s *Service) forgetLooseFiles(ctx context.Context, setID string, r diskimag
 }
 
 // fileModeImage reads what a file mode image of a Linux disk set needs for
-// a restore, before anything is written, and the passphrases it asks for:
-// nil when the disk holds blocks alone.
-func (s *Service) fileModeImage(ctx context.Context, repo diskimage.Repo, image string, disk diskimage.SnapshotDisk) (map[string][]byte, []linuxdisk.Secret, error) {
+// a restore, before anything is written: the records of all its disks
+// together and the image they describe. ok is false when disk holds blocks
+// alone.
+func (s *Service) fileModeImage(ctx context.Context, repo diskimage.Repo, image string, ref diskImageRef, disk diskimage.SnapshotDisk) (records map[string][]byte, im linuxdisk.Image, ok bool, err error) {
 	if disk.Layout.System["linux.mode"] != linuxdisk.ModeFiles {
-		return nil, nil, nil
+		return nil, linuxdisk.Image{}, false, nil
 	}
 	src, err := s.diskSource()
 	if err != nil {
-		return nil, nil, err
+		return nil, linuxdisk.Image{}, false, err
 	}
 	if _, ok := src.(fileModeSource); !ok {
-		return nil, nil, errDiskFilesNeedHelper
+		return nil, linuxdisk.Image{}, false, errDiskFilesNeedHelper
 	}
-	records, err := diskimage.ReadRecords(ctx, repo, image, disk.Manifest.Key)
-	if err != nil {
-		return nil, nil, err
+	records = map[string][]byte{}
+	for _, d := range ref.disks {
+		if d.Layout.System["linux.mode"] != linuxdisk.ModeFiles {
+			continue
+		}
+		recs, err := diskimage.ReadRecords(ctx, repo, image, d.Manifest.Key)
+		if err != nil {
+			return nil, linuxdisk.Image{}, false, err
+		}
+		maps.Copy(records, recs)
 	}
-	im, _, err := linuxdisk.ReadImage(records)
-	if err != nil {
-		return nil, nil, err
+	if im, _, err = linuxdisk.ReadImage(records); err != nil {
+		return nil, linuxdisk.Image{}, false, err
 	}
-	if n := len(im.Stack.Disks()); n > 1 {
-		return nil, nil, fmt.Errorf("this image spans %d disks, and the app can only restore an image of one disk", n)
+	return records, im, true, nil
+}
+
+// imageDiskName is the image's name for the disk id, as its record of the
+// disk set has it.
+func imageDiskName(im linuxdisk.Image, id diskimage.Identity) (string, error) {
+	if name, ok := im.Stack.DiskFor(id); ok {
+		return name, nil
 	}
-	secrets, err := im.Secrets()
-	if err != nil {
-		return nil, nil, err
+	if disks := im.Stack.Disks(); len(disks) == 1 {
+		return disks[0].Name, nil
 	}
-	return records, secrets, nil
+	return "", fmt.Errorf("the image's record of the disk set doesn't name the disk %s", diskID(id))
 }
 
 // checkKeys tells whether keys open every encrypted volume of the file mode
@@ -203,13 +225,10 @@ func (s *Service) checkKeys(ctx context.Context, records, keys map[string][]byte
 }
 
 // restoreFiles brings back the files of a file mode image once its blocks
-// are on t, and leaves the notes of the restore on the job.
-func restoreFiles(ctx context.Context, t diskimage.Target, records, keys map[string][]byte, r linuxdisk.FileRepo, job *diskRestoreJob, blocks float64) error {
-	ft, ok := t.(filesTarget)
-	if !ok {
-		return errDiskFilesNeedHelper
-	}
-	notes, err := ft.RestoreFiles(ctx, records, keys, r, func(phase string, done float64) {
+// are on ts, the targets by the image's name for each disk, and leaves the
+// notes of the restore on the job.
+func (s *Service) restoreFiles(ctx context.Context, ts map[string]diskimage.Target, records, keys map[string][]byte, r linuxdisk.FileRepo, job *diskRestoreJob, blocks float64) error {
+	progress := func(phase string, done float64) {
 		switch phase {
 		case "files":
 			job.progress(100 * (blocks + done*(1-blocks)))
@@ -219,7 +238,25 @@ func restoreFiles(ctx context.Context, t diskimage.Target, records, keys map[str
 			}
 			job.progress(100 * done)
 		}
-	})
+	}
+	var notes []linuxdisk.Note
+	var err error
+	if len(ts) == 1 {
+		for _, t := range ts {
+			ft, ok := t.(filesTarget)
+			if !ok {
+				return errDiskFilesNeedHelper
+			}
+			notes, err = ft.RestoreFiles(ctx, records, keys, r, progress)
+		}
+	} else {
+		src, serr := s.diskSource()
+		span, ok := src.(spanSource)
+		if serr != nil || !ok {
+			return errDiskFilesNeedHelper
+		}
+		notes, err = span.RestoreFiles(ctx, ts, records, keys, r, progress)
+	}
 	if err != nil {
 		return err
 	}

@@ -971,8 +971,8 @@ losetup -d %s %s`, m, a, b))
 			t.Fatal(err)
 		}
 	}
-	targets := map[string]*Target{filepath.Base(a): ts[0], filepath.Base(b): ts[1]}
-	if _, err := RestoreFiles(ctx, targets, records, nil, files, nil); err != nil {
+	targets := map[string]diskimage.Target{filepath.Base(a): ts[0], filepath.Base(b): ts[1]}
+	if _, err := src.RestoreFiles(ctx, targets, records, nil, files, nil); err != nil {
 		t.Fatal(err)
 	}
 
