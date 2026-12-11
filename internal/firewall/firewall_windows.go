@@ -9,9 +9,12 @@ import (
 	"syscall"
 )
 
-// Open lets exe take in UDP on the groups' port from the local network, on
-// private networks only. A rule left by an earlier install goes first, so an
-// update leaves exactly one.
+// ruleName is what the rule goes by in the firewall's list.
+var ruleName = "BombVault local network"
+
+// Open lets exe, which has to exist, take in UDP on the groups' port from
+// the local network, on private networks only. A rule left by an earlier
+// install goes first, so an update leaves exactly one.
 func Open(exe string) error {
 	if err := Close(); err != nil {
 		return err

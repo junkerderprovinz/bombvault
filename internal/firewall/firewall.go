@@ -6,6 +6,3 @@ package firewall
 // The installer takes this package in, and the group package with its
 // dependencies would be a lot to carry for one number.
 const Port = 8751
-
-// ruleName is what the rule goes by in the firewall's list.
-var ruleName = "BombVault local network"

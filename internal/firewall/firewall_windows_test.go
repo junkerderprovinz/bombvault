@@ -35,6 +35,9 @@ func TestTheRuleLetsOneProgramHearItsOwnNetworkAndGoesAway(t *testing.T) {
 	}
 	ruleName = fmt.Sprintf("BombVault test %d", os.Getpid())
 	exe := filepath.Join(t.TempDir(), "BombVault.exe")
+	if err := os.WriteFile(exe, nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
 	t.Cleanup(func() { _ = Close() })
 
 	for range 2 {
