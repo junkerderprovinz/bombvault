@@ -1,0 +1,5 @@
+#!/bin/sh
+set -e
+systemctl enable bombvault-rescue.service
+# The screens take the first console. The others keep a shell.
+systemctl mask getty@tty1.service

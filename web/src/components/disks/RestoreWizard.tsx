@@ -106,6 +106,13 @@ function PlanRows({ plan }: { plan: RestorePlan }) {
   );
 }
 
+const START_REFUSAL: Record<string, TranslationKey> = {
+  name: "disks.startRefused.name",
+  changed: "disks.startRefused.changed",
+  "in-use": "disks.startRefused.inUse",
+  busy: "disks.startRefused.busy",
+};
+
 type Phase = { id: RestoreJob["phase"]; label: TranslationKey };
 
 const PHASES: Phase[] = [
@@ -209,7 +216,7 @@ export function RestoreWizard({
   const [fits, setFits] = useState<{ ask: object; targets: PartitionTarget[] } | null>(null);
   const [partAnswer, setPartAnswer] = useState<{ ask: PartitionAsk; plan?: PartitionPlan; reason?: string } | null>(null);
   const [typed, setTyped] = useState("");
-  const [refused, setRefused] = useState(false);
+  const [refused, setRefused] = useState<string | null>(null);
   const [job, setJob] = useState<RestoreJob | null>(null);
 
   useEffect(() => {
@@ -325,7 +332,8 @@ export function RestoreWizard({
     if (!call) return;
     const res = await call.catch(() => null);
     if (!res?.ok || !res.job) {
-      setRefused(true);
+      const key = START_REFUSAL[res?.reason ?? ""];
+      setRefused(key ? t(key) : t("disks.startRefused.other").replace("{error}", res?.error ?? ""));
       return;
     }
     setJob(res.job);
@@ -531,7 +539,7 @@ export function RestoreWizard({
                 tone="danger"
                 onClick={() => void start()}
                 disabled={!matches}
-                className={refused ? "glim-shake" : ""}
+                className={refused !== null ? "glim-shake" : ""}
               />
             </>
           }
@@ -580,7 +588,7 @@ export function RestoreWizard({
               value={typed}
               onChange={(e) => {
                 setTyped(e.target.value);
-                setRefused(false);
+                setRefused(null);
               }}
               autoComplete="off"
               spellCheck={false}
@@ -588,6 +596,11 @@ export function RestoreWizard({
               className={`w-full max-w-md ${FIELD} font-mono`}
             />
           </label>
+          {refused && (
+            <p role="alert" className="text-sm text-statusFail">
+              {refused}
+            </p>
+          )}
         </Card>
       )}
 
@@ -598,10 +611,25 @@ export function RestoreWizard({
           foot={
             job.phase === "done" ? (
               <Button label={t(place === "stick" ? "rescue.restart" : "common.done")} labelKey={null} glyph={<IconCheck />} tone="accent" onClick={onFinish} />
+            ) : job.phase === "failed" ? (
+              <Button
+                label={t("common.back")}
+                labelKey="common.back"
+                glyph={<IconBack />}
+                tone="subtle"
+                onClick={() => {
+                  setJob(null);
+                  go(4);
+                }}
+              />
             ) : undefined
           }
         >
-          <Progress job={job} phases={mode === "partition" ? PARTITION_PHASES : PHASES} />
+          {job.phase === "failed" ? (
+            <Note tone="fail">{t("disks.failed").replace("{error}", job.error ?? "")}</Note>
+          ) : (
+            <Progress job={job} phases={mode === "partition" ? PARTITION_PHASES : PHASES} />
+          )}
           {job.phase === "done" && (
             <div className="flex flex-col gap-2" data-spot="disks-done">
               <p className="text-sm text-stone-text">
@@ -620,7 +648,7 @@ export function RestoreWizard({
               ))}
             </div>
           )}
-          {job.phase !== "done" && <p className="text-xs text-stone-textMuted">{t(place === "stick" ? "disks.keepStick" : "disks.keepApp")}</p>}
+          {job.phase !== "done" && job.phase !== "failed" && <p className="text-xs text-stone-textMuted">{t(place === "stick" ? "disks.keepStick" : "disks.keepApp")}</p>}
         </Card>
       )}
     </div>

@@ -32,6 +32,10 @@ func TestALinkSaysDesktopOnlyOnADesktop(t *testing.T) {
 	if got := s.deployment(); got != "desktop" {
 		t.Errorf("deployment on a desktop = %q", got)
 	}
+	s.SetPlatform(platform.Rescue{})
+	if got := s.deployment(); got != "rescue" {
+		t.Errorf("deployment on the rescue stick = %q", got)
+	}
 }
 
 // plannedHere makes in an instance that runs on its own and that home, which

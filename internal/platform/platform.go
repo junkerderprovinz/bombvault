@@ -16,6 +16,9 @@ const (
 	// KindDesktop is a node installed on a computer. Detect never returns
 	// it: a container is no desktop, whatever PLATFORM says.
 	KindDesktop Kind = "desktop"
+	// KindRescue is BombVault Rescue, started from its stick. Detect never
+	// returns it either.
+	KindRescue Kind = "rescue"
 )
 
 // SSHRunner runs one command on the host and returns its trimmed stdout. It is

@@ -255,3 +255,16 @@ func TestDetectNeverPicksDesktopForAContainer(t *testing.T) {
 		t.Errorf("Detect(PLATFORM=desktop) = %q, want generic", got)
 	}
 }
+
+func TestRescueIsADesktopThatSaysSo(t *testing.T) {
+	p := platform.Rescue{}
+	if got := p.Kind(); got != platform.KindRescue {
+		t.Errorf("Kind() = %q, want %q", got, platform.KindRescue)
+	}
+	if got := p.ForeignVMDestBase("/"); got != "/" {
+		t.Errorf("ForeignVMDestBase = %q", got)
+	}
+	if got := platform.Detect(context.Background(), "rescue", t.TempDir()); got != platform.KindGeneric {
+		t.Errorf("Detect(PLATFORM=rescue) = %q, want generic", got)
+	}
+}

@@ -29,6 +29,8 @@ type Handler struct {
 	scheduler *schedule.Scheduler
 	probes    []spike.Probe
 	progress  *progress.Store // optional; nil = SSE progress endpoint streams nothing
+	// routes are the ones the host adds, behind the same gates as the rest.
+	routes map[string]http.Handler
 	// containersLastRun / vmsLastRun drive the everyN due-gates in
 	// ReloadWithDueChecks for their respective domains.
 	containersLastRun schedule.LastRunFunc
@@ -144,6 +146,22 @@ func NewHandler(
 // same store the service publishes backup/restore percentages to). Called from
 // main; must be set before Router() so the route reflects it.
 func (h *Handler) SetProgress(p *progress.Store) { h.progress = p }
+
+// Handle adds a route of the host, such as the desktop app's rescue stick
+// page, before Router builds the mux.
+func (h *Handler) Handle(pattern string, handler http.Handler) {
+	if h.routes == nil {
+		h.routes = map[string]http.Handler{}
+	}
+	h.routes[pattern] = handler
+}
+
+// mountHostRoutes registers the routes Handle added.
+func (h *Handler) mountHostRoutes(mux *http.ServeMux) {
+	for pattern, handler := range h.routes {
+		mux.Handle(pattern, handler)
+	}
+}
 
 // Router returns the API mux with Go 1.22 method+path patterns. All routes are
 // under /api/.  The entire mux is wrapped with authGate so that when
@@ -663,6 +681,8 @@ func (h *Handler) Router() http.Handler {
 	mux.HandleFunc("POST /api/fleet/mesh-offers/{id}/accept", h.handleAcceptMeshOffer)
 	mux.HandleFunc("POST /api/fleet/mesh-offers/{id}/decline", h.handleDeclineMeshOffer)
 	mux.HandleFunc("POST /api/fleet/peers/{id}/mesh-offer", h.handleProposeMeshOffer)
+
+	h.mountHostRoutes(mux)
 
 	// csrfGate OUTSIDE authGate: a cross-site write is refused before any auth
 	// decision, which matters most in exactly the case authGate does not cover —

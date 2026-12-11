@@ -181,11 +181,21 @@ func Start(cfg config.Config, st *store.Repo, h Host) *Core {
 // PATH). It has no Docker, no libvirt and no SSH to a host, which also leaves
 // ~/.ssh as it is.
 func Native(cfg config.Config, resticBin string) (*Core, error) {
+	return native(cfg, resticBin, platform.Desktop{})
+}
+
+// Rescue opens the core of BombVault Rescue, which a computer starts from a
+// stick to read its backups back.
+func Rescue(cfg config.Config, resticBin string) (*Core, error) {
+	return native(cfg, resticBin, platform.Rescue{})
+}
+
+func native(cfg config.Config, resticBin string, p platform.Platform) (*Core, error) {
 	st, err := OpenStore(cfg)
 	if err != nil {
 		return nil, err
 	}
-	return Start(cfg, st, Host{Docker: dockercli.Absent{}, Virsh: virshcli.Absent{}, Platform: platform.Desktop{}, Restic: resticBin}), nil
+	return Start(cfg, st, Host{Docker: dockercli.Absent{}, Virsh: virshcli.Absent{}, Platform: p, Restic: resticBin}), nil
 }
 
 // remoteUnlockLimit bounds the restic unlock of a remote repository at the

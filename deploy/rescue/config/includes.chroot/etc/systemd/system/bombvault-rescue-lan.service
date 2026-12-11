@@ -1,0 +1,12 @@
+[Unit]
+Description=BombVault Rescue on the network
+After=NetworkManager.service
+Conflicts=getty@tty1.service bombvault-rescue.service
+
+[Service]
+ExecStart=/usr/bin/bombvault-desktop --rescue --lan
+Restart=on-failure
+RestartSec=2
+# The address and the PIN show on the screen, which is the console.
+StandardOutput=journal+console
+StandardError=journal

@@ -1,0 +1,212 @@
+name: Rescue
+
+# Builds the BombVault Rescue ISO with live-build and starts it in QEMU with
+# OVMF, with Secure Boot on and off, until the stick's screens come up. A
+# version tag also attaches the ISO and its signed checksum to the release.
+on:
+  push:
+    branches: [main, integration/desktop, "feat/desktop-*"]
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
+jobs:
+  iso:
+    # The program links against the oldest glibc the desktop app supports,
+    # which Debian 13 on the stick has a newer one of.
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: |
+            go.sum
+            desktop/go.sum
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Build deps
+        run: |
+          sudo apt-get -o Acquire::Retries=5 update
+          sudo apt-get -o Acquire::Retries=5 install -y libgtk-3-dev libwebkit2gtk-4.1-dev
+          npm ci --prefix web
+          npm install --global @resvg/resvg-js@2.6.2
+
+      - name: Version
+        id: version
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ]; then v=${GITHUB_REF_NAME#v}; else v=0.0.0-${GITHUB_SHA::7}; fi
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+
+      - name: Build the app
+        env:
+          BV_VERSION: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+        run: node desktop/build.mjs
+
+      - name: Build the ISO
+        run: |
+          docker run --rm --privileged -v "$PWD:/src" debian:trixie \
+            bash /src/deploy/rescue/build.sh "${{ steps.version.outputs.version }}" /src/desktop/build/bin/bombvault-desktop /src/dist
+          sudo chown -R "$(id -u):$(id -g)" dist
+
+      # The app checks a downloaded ISO against this checksum and the
+      # checksum against the signature, with the public key it carries.
+      - name: Checksum and signature
+        env:
+          SIGNING_KEY: ${{ secrets.RESCUE_SIGNING_KEY }}
+        working-directory: dist
+        run: |
+          set -eu
+          iso=$(ls bombvault-rescue-*.iso)
+          sha256sum "$iso" > "$iso.sha256"
+          cat "$iso.sha256"
+          if [ -n "$SIGNING_KEY" ]; then
+            printf '%s\n' "$SIGNING_KEY" > "$RUNNER_TEMP/key.pem"
+            openssl pkeyutl -sign -rawin -inkey "$RUNNER_TEMP/key.pem" -in "$iso.sha256" -out "$iso.sha256.sig"
+            rm "$RUNNER_TEMP/key.pem"
+          elif [ "$GITHUB_REF_TYPE" = tag ]; then
+            echo "::error::a release needs the RESCUE_SIGNING_KEY secret"
+            exit 1
+          fi
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: bombvault-rescue
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 14
+
+  boot:
+    needs: iso
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - secureboot: "on"
+            mode: screen
+            keyboard: de
+          - secureboot: "off"
+            mode: screen
+          - secureboot: "on"
+            mode: lan
+          - secureboot: "on"
+            mode: entry
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: bombvault-rescue
+          path: dist
+
+      - name: KVM and QEMU
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          sudo apt-get -o Acquire::Retries=5 update
+          sudo apt-get -o Acquire::Retries=5 install -y qemu-system-x86 ovmf socat netpbm
+
+      - name: Boot
+        run: bash deploy/rescue/boot-test.sh dist/bombvault-rescue-*.iso "${{ matrix.secureboot }}" "${{ matrix.mode }}" boot "${{ matrix.keyboard }}"
+
+      - name: Screenshot
+        if: always()
+        run: |
+          if [ -f boot/screen.ppm ]; then pnmtopng boot/screen.ppm > boot/screen.png; fi
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: boot-${{ matrix.mode }}-secureboot-${{ matrix.secureboot }}
+          path: |
+            boot/serial.log
+            boot/screen.png
+            boot/status.json
+          if-no-files-found: ignore
+          retention-days: 14
+
+  # A Debian cloud image is backed up, restored onto an empty disk from the
+  # stick, and the restored disk has to boot.
+  e2e:
+    needs: iso
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version-file: go.mod
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: bombvault-rescue
+          path: dist
+
+      - name: KVM, QEMU and restic
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          sudo apt-get -o Acquire::Retries=5 update
+          sudo apt-get -o Acquire::Retries=5 install -y qemu-system-x86 qemu-utils ovmf jq dosfstools mtools
+          version=$(sed -n 's/^ARG RESTIC_VERSION=//p' Dockerfile)
+          sh scripts/fetch-tool.sh restic "$version" amd64 "$RUNNER_TEMP/bin" linux
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
+      - name: Back up, restore from the stick, boot
+        run: bash deploy/rescue/e2e.sh dist/bombvault-rescue-*.iso "$RUNNER_TEMP/e2e"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: e2e-logs
+          path: |
+            ${{ runner.temp }}/e2e/rescue.log
+            ${{ runner.temp }}/e2e/restored.log
+          if-no-files-found: ignore
+          retention-days: 14
+
+  release:
+    needs: [boot, e2e]
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: bombvault-rescue
+          path: dist
+
+      # The release is written by hand after the tag is pushed.
+      - name: Wait for the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          until gh release view "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" > /dev/null 2>&1; do
+            echo "no release for $GITHUB_REF_NAME yet"
+            sleep 60
+          done
+
+      - name: Attach to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$GITHUB_REF_NAME" dist/* -R "$GITHUB_REPOSITORY" --clobber

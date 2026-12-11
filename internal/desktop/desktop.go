@@ -31,6 +31,7 @@ import (
 	"github.com/junkerderprovinz/bombvault/internal/diskimage"
 	"github.com/junkerderprovinz/bombvault/internal/dockercli"
 	"github.com/junkerderprovinz/bombvault/internal/keystore"
+	"github.com/junkerderprovinz/bombvault/internal/rescuemedia"
 	"github.com/junkerderprovinz/bombvault/internal/schedule"
 	"github.com/junkerderprovinz/bombvault/internal/store"
 	web "github.com/junkerderprovinz/bombvault/web"
@@ -167,6 +168,7 @@ const lockName = "instance.lock"
 // Instance is a running instance, whose interface Pages serves.
 type Instance struct {
 	Pages     http.Handler
+	media     *rescuemedia.Media
 	core      *boot.Core
 	scheduler *schedule.Scheduler
 	endWork   context.CancelFunc
@@ -270,9 +272,35 @@ func open(paths config.NativePaths, t Tools) (*Instance, error) {
 		return nil, fmt.Errorf("open the sign-in: %w", err)
 	}
 	handler.SetProgress(core.Progress)
+	media := rescueMedia(paths.DataDir)
+	routes := media.Handler(http.NotFoundHandler())
+	for _, p := range rescuemedia.Patterns {
+		handler.Handle(p, routes)
+	}
 	svc.ServeNodeAPI(handler.Router())
 	pages := api.NewServer(cfg, web.DistFS(), handler.Router(), nil).Handler()
-	return &Instance{Pages: pages, core: core, scheduler: scheduler, endWork: endWork}, nil
+	return &Instance{Pages: pages, media: media, core: core, scheduler: scheduler, endWork: endWork}, nil
+}
+
+// rescueMedia is the rescue stick page, which keeps the ISO below dataDir.
+func rescueMedia(dataDir string) *rescuemedia.Media {
+	return &rescuemedia.Media{
+		Version: api.Version,
+		Dir:     filepath.Join(dataDir, "rescue"),
+		BaseURL: rescuemedia.ReleaseURL,
+		Client:  &http.Client{},
+		Key:     rescuemedia.PublicKey,
+		Sticks:  usbSticks,
+		Write:   writeStick(dataDir),
+		Save:    func(context.Context, string) (string, error) { return "", errNoSaveDialog },
+	}
+}
+
+var errNoSaveDialog = errors.New("this instance has no window to ask where the ISO goes")
+
+// SetSaveDialog lets the window ask where a copy of the rescue ISO goes.
+func (in *Instance) SetSaveDialog(ask func(name string) (string, error)) {
+	in.media.Save = func(_ context.Context, name string) (string, error) { return ask(name) }
 }
 
 // EndRequests ends the work an open request of the interface waits on, so

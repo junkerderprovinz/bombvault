@@ -1,0 +1,8 @@
+#!/bin/sh
+# The stick starts on its own: nobody may be at the keyboard of a computer
+# whose screen does not come up.
+set -e
+for cfg in boot/grub/*.cfg; do
+  sed -i '/^[[:space:]]*set timeout=/d' "$cfg"
+done
+echo 'set timeout=3' >> boot/grub/grub.cfg

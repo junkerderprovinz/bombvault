@@ -2,7 +2,8 @@
 // computer's folders runs inside it, and its window shows the instance's
 // interface without a port anybody else could reach. Started with --tray it
 // keeps the window closed until the tray icon opens it. Started with a command
-// such as run or status it works as bombvault-desktop does.
+// such as run or status it works as bombvault-desktop does, and with --rescue
+// it shows the screens of the rescue stick.
 package main
 
 import (
@@ -14,6 +15,7 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	"slices"
 
 	"github.com/junkerderprovinz/bombvault/internal/config"
 	"github.com/junkerderprovinz/bombvault/internal/desktop"
@@ -38,6 +40,18 @@ func main() {
 	// The disk reader service runs the program as SYSTEM as well.
 	if len(os.Args) > 1 && os.Args[1] == "serve-imager" {
 		os.Exit(desktop.CLI(os.Args[1:], os.Stdout, os.Stderr, desktop.Tools{}, false))
+	}
+	// The copy Windows starts as administrator to write a rescue stick
+	// leaves the tools alone for the same reason.
+	if code, ok := desktop.PlatformCommand(os.Args[1:]); ok {
+		os.Exit(code)
+	}
+	if len(os.Args) > 1 && os.Args[1] == rescueFlag {
+		if slices.Contains(os.Args[2:], screenFlag) {
+			os.Exit(runScreen())
+		}
+		runRescue(slices.Contains(os.Args[2:], lanFlag))
+		return
 	}
 	paths, err := config.DefaultNativePaths()
 	if err != nil {
@@ -96,6 +110,9 @@ func main() {
 		},
 	})
 	t.attach(app)
+	in.SetSaveDialog(func(name string) (string, error) {
+		return app.Dialog.SaveFile().SetFilename(name).PromptForSingleSelection()
+	})
 	if err := app.Run(); err != nil {
 		log.Fatal(err)
 	}

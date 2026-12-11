@@ -1,0 +1,41 @@
+#!/bin/sh
+# A second boot entry starts the stick straight on the network, for a
+# computer whose screen shows something but nothing usable. systemd reads
+# the two options from the kernel line: the screen unit stays masked and the
+# network unit is started instead.
+set -e
+lan="systemd.mask=bombvault-rescue.service systemd.wants=bombvault-rescue-lan.service"
+
+awk -v lan="$lan" '
+  !done && /^menuentry / {
+    sub(/^menuentry "[^"]*"/, "menuentry \"BombVault Rescue\"")
+    copying = 1
+  }
+  { print }
+  copying {
+    line = $0
+    if (line ~ /^menuentry /) line = "menuentry \"BombVault Rescue on the network\" --hotkey=n {"
+    if (line ~ /^[[:space:]]*linux[[:space:]]/) line = line " " lan
+    copy = copy line "\n"
+    if ($0 ~ /^}/) { copying = 0; done = 1; printf "%s", copy }
+  }
+' boot/grub/grub.cfg > grub.cfg.new
+mv grub.cfg.new boot/grub/grub.cfg
+
+if [ -f isolinux/live.cfg ]; then
+  awk -v lan="$lan" '
+    !done && /^label / { copying = 1 }
+    copying && /^$/ { copying = 0; done = 1; print; printf "%s\n", copy; next }
+    copying && /menu label/ { sub(/menu label .*/, "menu label ^BombVault Rescue") }
+    { print }
+    copying {
+      line = $0
+      if (line ~ /^label /) line = line "-lan"
+      if (line ~ /menu label/) line = "\tmenu label BombVault Rescue on the ^network"
+      if (line ~ /menu default/) next
+      if (line ~ /^[[:space:]]*append[[:space:]]/) line = line " " lan
+      copy = copy line "\n"
+    }
+  ' isolinux/live.cfg > live.cfg.new
+  mv live.cfg.new isolinux/live.cfg
+fi

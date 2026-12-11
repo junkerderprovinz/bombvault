@@ -183,7 +183,7 @@ export interface PartitionPlan extends RestorePlan {
   onto: DiskPartition;
 }
 
-export type RestorePhase = "write" | "boot" | "done" | "failed";
+export type RestorePhase = "write" | "boot" | "backup" | "done" | "failed";
 
 export interface RestoreJob {
   id: string;
@@ -225,8 +225,10 @@ export interface RescueMedia {
 }
 
 export interface RescueJob {
-  phase: "download" | "check" | "write" | "verify" | "done";
+  phase: "download" | "check" | "write" | "verify" | "done" | "failed";
   done: number;
+  error?: string;
+  code?: "needsRoot";
 }
 
 /** A way the rescue stick reaches the backups. */
@@ -247,6 +249,10 @@ export interface FoundComputer {
   os: string;
   sets: DiskSet[];
   images: DiskImage[];
+  /** The twelve words found it, and its recovery code still has to open the
+   *  key that member keeps. */
+  locked?: boolean;
+  member?: string;
 }
 
 export interface RescueFound {
@@ -372,7 +378,7 @@ export const extractImageFiles = (id: string, paths: string[], target: string) =
 export const planRestore = (ask: RestoreAsk) => post<{ ok: boolean; plan?: RestorePlan; reason?: string }>("/api/disks/restore/plan", ask);
 
 /** POST /api/disks/restore starts a planned restore once the typed name matches. */
-export const startRestore = (ask: RestoreAsk, typed: string) => post<{ ok: boolean; job?: RestoreJob; reason?: string }>("/api/disks/restore", { ...ask, typed });
+export const startRestore = (ask: RestoreAsk, typed: string) => post<{ ok: boolean; job?: RestoreJob; reason?: string; error?: string }>("/api/disks/restore", { ...ask, typed });
 
 /** POST /api/disks/restore/partition/targets */
 export const partitionTargets = (ask: Pick<PartitionAsk, "image" | "source" | "partition">) =>
@@ -383,7 +389,7 @@ export const planPartitionRestore = (ask: PartitionAsk) => post<{ ok: boolean; p
 
 /** POST /api/disks/restore/partition starts a planned partition restore once the typed name matches. */
 export const startPartitionRestore = (ask: PartitionAsk, typed: string) =>
-  post<{ ok: boolean; job?: RestoreJob; reason?: string }>("/api/disks/restore/partition", { ...ask, typed });
+  post<{ ok: boolean; job?: RestoreJob; reason?: string; error?: string }>("/api/disks/restore/partition", { ...ask, typed });
 
 /** GET /api/disks/restore/{id} */
 export const restoreJob = (id: string) => call<{ ok: boolean; job: RestoreJob }>(`/api/disks/restore/${encodeURIComponent(id)}`);
@@ -394,8 +400,9 @@ export const rescueMedia = () => call<{ ok: boolean; media: RescueMedia }>("/api
 /** POST /api/disks/rescue-media/download */
 export const downloadRescue = () => post<{ ok: boolean; job: RescueJob }>("/api/disks/rescue-media/download", {});
 
-/** POST /api/disks/rescue-media/write */
-export const writeRescue = (stick: string) => post<{ ok: boolean; job: RescueJob }>("/api/disks/rescue-media/write", { stick });
+/** POST /api/disks/rescue-media/write writes the stick, starting with the
+ *  keyboard layout given. */
+export const writeRescue = (stick: string, keyboard: string) => post<{ ok: boolean; job: RescueJob }>("/api/disks/rescue-media/write", { stick, keyboard });
 
 /** GET /api/disks/rescue-media/job */
 export const rescueJob = () => call<{ ok: boolean; job: RescueJob | null }>("/api/disks/rescue-media/job");
@@ -416,8 +423,32 @@ export const findBackups = (way: FindWay, fields: Record<string, string>) => pos
 /** GET /api/rescue/disks lists the disks of the computer the stick started. */
 export const rescueDisks = () => call<{ ok: boolean; disks: Disk[] }>("/api/rescue/disks");
 
-/** POST /api/rescue/backup starts an image of a disk from the stick. */
-export const backUpFromStick = (disk: string, target: string) => post<{ ok: boolean; job: RestoreJob }>("/api/rescue/backup", { disk, target });
+/** GET /api/rescue/status names the version of the stick. */
+export const rescueStatus = () => call<{ ok: boolean; version?: string; reason?: string; lan?: boolean }>("/api/rescue/status");
+
+/** GET /api/rescue/keyboard is the layout the stick's screen runs with. */
+export const rescueKeyboard = () => call<{ ok: boolean; layout: string; layouts: string[] }>("/api/rescue/keyboard");
+
+/** POST /api/rescue/keyboard starts the stick's screen again with layout. */
+export const setRescueKeyboard = (layout: string) => post<{ ok: boolean }>("/api/rescue/keyboard", { layout });
+
+/** POST /api/rescue/open asks the member that keeps the key of a computer the
+ *  twelve words found for it, and opens it with the recovery code once a
+ *  person there allows it. Without ask it reads where the request stands. */
+export const openDeposit = (computer: string, code: string, ask: boolean) =>
+  post<{ ok: boolean; release: string; computer?: FoundComputer; reason?: string }>("/api/rescue/open", { computer, code, ask });
+
+/** POST /api/rescue/backup backs up a disk of this computer, read unmounted,
+ *  into the repository of the found image. Its job reads like a restore's. */
+export const startRescueBackup = (image: string, disk: string) =>
+  post<{ ok: boolean; job?: RestoreJob; reason?: string; error?: string }>("/api/rescue/backup", { image, disk });
+
+/** POST /api/rescue/power switches the computer off, or with reboot starts it
+ *  again. */
+export const rescuePower = (reboot: boolean) => post<{ ok: boolean }>("/api/rescue/power", { reboot });
+
+/** POST /api/rescue/pin lets in the device whose PIN matches the console's. */
+export const rescuePin = (pin: string) => post<{ ok: boolean; reason?: string }>("/api/rescue/pin", { pin });
 
 /** GET /api/rescue/lan is the address and PIN the console shows when the
  *  stick's own screen does not start. */

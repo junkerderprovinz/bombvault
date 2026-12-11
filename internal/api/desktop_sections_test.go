@@ -227,3 +227,20 @@ func TestADesktopListsItsItemsWithoutAskingForContainersOrVMs(t *testing.T) {
 		t.Errorf("unlisted = %v, want none on a computer", got)
 	}
 }
+
+func TestARouteOfTheHostIsServed(t *testing.T) {
+	dir := t.TempDir()
+	cfg := config.Config{AppKey: strings.Repeat("a", 64), DataDir: dir, HostMountRoot: dir, HostSourceRoot: dir}
+	st := newMemStore(t)
+	svc := api.NewService(cfg, st, dockercli.Absent{}, virshcli.Absent{}, &restic.Restic{})
+	svc.SetPlatform(platform.Desktop{})
+	t.Cleanup(svc.WaitForSamples)
+	h := api.NewHandler(cfg, st, dockercli.Absent{}, svc, schedule.New(nil, st.ListTargetsScheduleOrder), nil)
+	h.Handle("GET /api/disks/rescue-media", http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte(`{"ok":true}`))
+	}))
+	w, m := doJSON(t, h.Router(), http.MethodGet, "/api/disks/rescue-media", "")
+	if w.Code != http.StatusOK || m["ok"] != true {
+		t.Errorf("%d %s", w.Code, w.Body)
+	}
+}

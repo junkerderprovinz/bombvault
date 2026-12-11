@@ -1,0 +1,30 @@
+[Unit]
+Description=BombVault Rescue on the screen
+After=systemd-user-sessions.service plymouth-quit-wait.service NetworkManager.service
+Conflicts=getty@tty1.service bombvault-rescue-lan.service
+# Without graphics the screens go on the network, where another device opens
+# them with the PIN the console shows. The unit does not restart, since its
+# restart would stop the screens on the network again.
+OnFailure=bombvault-rescue-lan.service
+
+[Service]
+# The graphics driver can come up after the unit starts.
+ExecStartPre=/bin/sh -c 'for i in $(seq 20); do ls /dev/dri/card* >/dev/null 2>&1 && exit 0; sleep 0.5; done; exit 1'
+# WebKit draws a blank page under cage in a virtual machine when it hands
+# frames over as DMA buffers.
+Environment=WEBKIT_DISABLE_DMABUF_RENDERER=1
+# Starts cage with the stick's keyboard layout, and the screens inside it.
+ExecStart=/usr/bin/bombvault-desktop --rescue --screen
+PAMName=bombvault-rescue
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+TTYVTDisallocate=yes
+StandardInput=tty-fail
+StandardOutput=journal
+StandardError=journal
+UtmpIdentifier=tty1
+UtmpMode=user
+
+[Install]
+WantedBy=multi-user.target

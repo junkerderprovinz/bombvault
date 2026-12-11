@@ -81,16 +81,25 @@ func (v *Volume) List(dir, after string, limit int) (_ []Entry, more bool, err e
 	}
 	var out []Entry
 	for _, info := range ntfs.ListDir(v.fs, folder) {
-		if listed(info, dir) && byName(info.Name, after) > 0 {
+		if listed(info, dir) {
 			out = append(out, Entry{Path: path.Join(dir, info.Name), Dir: info.IsDir, Size: info.Size})
 		}
 	}
-	slices.SortFunc(out, func(a, b Entry) int { return byName(path.Base(a.Path), path.Base(b.Path)) })
-	out = slices.CompactFunc(out, func(a, b Entry) bool { return a.Path == b.Path })
-	if len(out) > limit {
-		return out[:limit], true, nil
+	page, more := Page(out, after, limit)
+	return page, more, nil
+}
+
+// Page orders the entries of one folder by name the way Explorer shows them
+// and returns at most limit of those after the name after, and whether more
+// follow.
+func Page(entries []Entry, after string, limit int) ([]Entry, bool) {
+	entries = slices.DeleteFunc(entries, func(e Entry) bool { return byName(path.Base(e.Path), after) <= 0 })
+	slices.SortFunc(entries, func(a, b Entry) int { return byName(path.Base(a.Path), path.Base(b.Path)) })
+	entries = slices.CompactFunc(entries, func(a, b Entry) bool { return a.Path == b.Path })
+	if len(entries) > limit {
+		return entries[:limit], true
 	}
-	return out, false, nil
+	return entries, false
 }
 
 // byName orders names the way Explorer shows them, case aside.

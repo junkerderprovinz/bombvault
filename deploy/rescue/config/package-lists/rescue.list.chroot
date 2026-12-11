@@ -1,0 +1,44 @@
+# The screens: cage shows the app full screen, WebKitGTK draws it.
+cage
+libgtk-3-0t64
+libwebkit2gtk-4.1-0
+libgl1-mesa-dri
+libegl1
+fonts-dejavu-core
+
+# Reaching the backups.
+network-manager
+wpasupplicant
+iw
+ca-certificates
+nbd-client
+
+# Disks and file systems.
+mdadm
+cryptsetup
+lvm2
+partclone
+gdisk
+fdisk
+parted
+dosfstools
+e2fsprogs
+xfsprogs
+btrfs-progs
+ntfs-3g
+util-linux
+
+# Boot repair.
+efibootmgr
+libhivex-bin
+
+# Firmware for wireless cards and graphics.
+firmware-linux
+firmware-misc-nonfree
+firmware-iwlwifi
+firmware-realtek
+firmware-atheros
+firmware-brcm80211
+firmware-libertas
+intel-microcode
+amd64-microcode

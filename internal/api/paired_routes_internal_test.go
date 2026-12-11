@@ -24,8 +24,9 @@ import (
 // constant of another package: the public API and the fortress status, which
 // gate themselves on their own tokens, and the routes members call over the
 // group channel and the router of a node, which never pass authGate, and the
-// kit's sign-in, which decides itself who may call what.
-var routeBuilders = []string{"mountAPIV1", "registerFortress", "peerMux", "NodeRouter", "mountSignIn"}
+// kit's sign-in, which decides itself who may call what, and the routes of
+// the host, which a paired session never reaches.
+var routeBuilders = []string{"mountAPIV1", "registerFortress", "peerMux", "NodeRouter", "mountSignIn", "mountHostRoutes"}
 
 // registeredRoutes reads every pattern the package registers on a mux from
 // its source.
