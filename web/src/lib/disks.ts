@@ -141,6 +141,31 @@ export interface RestoreAsk {
   noTpm: boolean;
 }
 
+/** The choices a restore of one partition of an image onto a partition of a
+ *  disk is planned from. Partitions go by their ids, such as p2. */
+export interface PartitionAsk {
+  image: string;
+  source: string;
+  partition: string;
+  target: string;
+  onto: string;
+}
+
+/** Why a partition cannot take the partition of the image. */
+export type PartitionRefusal = "partition-too-small" | "partition-system" | "partition-in-use";
+
+/** A disk with whether each of its partitions can take the partition of the image. */
+export interface PartitionTarget {
+  disk: string;
+  partitions: { id: string; refusal?: PartitionRefusal }[];
+}
+
+/** A restore plan with the one step of the partition and the partition of
+ *  the target it goes onto. */
+export interface PartitionPlan extends RestorePlan {
+  onto: DiskPartition;
+}
+
 export type RestorePhase = "write" | "boot" | "done" | "failed";
 
 export interface RestoreJob {
@@ -307,6 +332,17 @@ export const planRestore = (ask: RestoreAsk) => post<{ ok: boolean; plan?: Resto
 
 /** POST /api/disks/restore starts a planned restore once the typed name matches. */
 export const startRestore = (ask: RestoreAsk, typed: string) => post<{ ok: boolean; job?: RestoreJob; reason?: string }>("/api/disks/restore", { ...ask, typed });
+
+/** POST /api/disks/restore/partition/targets */
+export const partitionTargets = (ask: Pick<PartitionAsk, "image" | "source" | "partition">) =>
+  post<{ ok: boolean; targets?: PartitionTarget[]; reason?: string }>("/api/disks/restore/partition/targets", ask);
+
+/** POST /api/disks/restore/partition/plan */
+export const planPartitionRestore = (ask: PartitionAsk) => post<{ ok: boolean; plan?: PartitionPlan; reason?: string }>("/api/disks/restore/partition/plan", ask);
+
+/** POST /api/disks/restore/partition starts a planned partition restore once the typed name matches. */
+export const startPartitionRestore = (ask: PartitionAsk, typed: string) =>
+  post<{ ok: boolean; job?: RestoreJob; reason?: string }>("/api/disks/restore/partition", { ...ask, typed });
 
 /** GET /api/disks/restore/{id} */
 export const restoreJob = (id: string) => call<{ ok: boolean; job: RestoreJob }>(`/api/disks/restore/${encodeURIComponent(id)}`);

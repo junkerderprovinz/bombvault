@@ -1,7 +1,7 @@
 // Whole disks and the system: the desktop app images Anna's disks, writes an
-// image back onto a new disk, makes the rescue stick, and opens an image for
-// single files on the Restore page. The rescue stick's own screens find the
-// backups again with the twelve words and the recovery code.
+// image or one of its partitions back, makes the rescue stick, and opens an
+// image for single files on the Restore page. The rescue stick's own screens
+// find the backups again with the twelve words and the recovery code.
 //
 // DISKS_SHOTS=<folder> also writes a picture of each screen:
 //
@@ -12,7 +12,7 @@ import { join } from "node:path";
 
 import { words } from "./demo";
 import { stageDesktop } from "./desktop";
-import { NEW_DISK, RECOVERY_CODE, SYSTEM_DISK, SYSTEM_SET, stageDisks } from "./disks";
+import { DATA_DISK, NEW_DISK, RECOVERY_CODE, SYSTEM_DISK, SYSTEM_SET, stageDisks } from "./disks";
 import { settle } from "./entries";
 import { PHRASE } from "./nodes";
 
@@ -140,6 +140,40 @@ test("writing an image back refuses the running disk and asks for the target's n
   await expect(page.locator('[data-spot="disks-done"]')).toContainText(t("disks.doneBitlocker"));
   await expect(page.locator('[data-spot="disks-done"]')).toContainText(t("disks.unfilled.notHere").replace("{name}", "C: Windows"));
   expect(calls.started).toEqual([{ typed: "Samsung SSD 990 EVO Plus 2TB", target: NEW_DISK, quick: false, noTpm: true }]);
+});
+
+test("one partition of an image goes back onto a partition of another disk", async ({ page }) => {
+  const calls = await open(page, `/disks/restore?set=${SYSTEM_SET}`, 0.5);
+  await page.getByRole("radio", { name: t("disks.partition.one") }).click();
+  await page.getByRole("radio", { name: /C: Windows/ }).click();
+  await page.getByRole("button", { name: t("disks.next") }).click();
+
+  await page.getByRole("radio", { name: "Samsung SSD 990 PRO 1TB" }).click();
+  await page.getByRole("button", { name: t("disks.next") }).click();
+  const onto = page.locator('[data-spot="disks-onto"]');
+  await expect(onto.getByRole("radio", { name: /C: Windows/ })).toBeDisabled();
+  await expect(onto).toContainText(t("disks.partition.refuse.system"));
+  await expect(onto.getByRole("radio", { name: /EFI/ })).toBeDisabled();
+  await expect(onto).toContainText(t("disks.partition.refuse.inUse"));
+  await page.getByRole("button", { name: t("common.back"), exact: true }).click();
+
+  await page.getByRole("radio", { name: "WD Blue SN580 2TB" }).click();
+  await page.getByRole("button", { name: t("disks.next") }).click();
+  await expect(onto.getByRole("radio", { name: /D: Daten/ })).toContainText(t("disks.partition.fits"));
+  await onto.getByRole("radio", { name: /D: Daten/ }).click();
+  await page.getByRole("button", { name: t("disks.next") }).click();
+
+  await expect(page.locator('[data-spot="disks-dry-run"]')).toContainText(t("disks.partition.plan.grow").replace("{onto}", "D: Daten"));
+  await expect(page.getByText(t("disks.partition.plan.overwrite").replace("{onto}", "D: Daten").replace("{target}", "WD Blue SN580 2TB"))).toBeVisible();
+  const start = page.getByRole("button", { name: t("disks.partition.start") });
+  await expect(start).toBeDisabled();
+  await page.locator("#disk-confirm").fill("WD Blue SN580 2TB");
+  await start.click();
+
+  const done = page.locator('[data-spot="disks-done"]');
+  await expect(done).toContainText(t("disks.partition.done").replace("{onto}", "D: Daten").replace("{target}", "WD Blue SN580 2TB"), { timeout: 15_000 });
+  await expect(done).toContainText(t("disks.unfilled.notHere").replace("{name}", "C: Windows"));
+  expect(calls.partitions).toEqual([{ typed: "WD Blue SN580 2TB", partition: "p3", target: DATA_DISK, onto: "p2" }]);
 });
 
 test("the rescue stick page warns about an old stick and writes a new one", async ({ page }) => {
