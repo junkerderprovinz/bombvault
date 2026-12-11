@@ -113,6 +113,36 @@ func TestHelperTurnsAwayAnotherUser(t *testing.T) {
 	}
 }
 
+func TestClientReadsADenialSentBeforeItsRequest(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "s")
+	ln, err := net.ListenUnix("unix", &net.UnixAddr{Name: path, Net: "unix"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer ln.Close() //nolint:errcheck // test listener
+	closed := make(chan struct{})
+	go func() {
+		defer close(closed)
+		c, err := ln.AcceptUnix()
+		if err != nil {
+			return
+		}
+		_ = conn{c: c}.send(Response{Error: "not allowed", Code: CodeDenied}, nil)
+		_ = c.Close()
+	}()
+	c, err := Dial(context.Background(), path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer c.Close() //nolint:errcheck // test client
+	<-closed
+	_, err = c.Hello(context.Background())
+	var e *Error
+	if !errors.As(err, &e) || e.Code != CodeDenied {
+		t.Fatalf("err = %v, want a denial", err)
+	}
+}
+
 func TestHelperRefusesDisksItDoesNotHave(t *testing.T) {
 	c := startServer(t, os.Getuid())
 	_, _, err := c.Open(context.Background(), []string{"sdz"})
