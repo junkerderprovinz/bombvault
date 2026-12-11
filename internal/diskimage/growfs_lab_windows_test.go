@@ -29,7 +29,7 @@ func powershell(t *testing.T, script string) string {
 	return strings.TrimSpace(string(out))
 }
 
-func diskpart(t *testing.T, dir string, lines ...string) {
+func diskpartLines(t *testing.T, dir string, lines ...string) {
 	t.Helper()
 	if out, err := runDiskpart(dir, lines...); err != nil {
 		t.Fatalf("diskpart %q\n%s%v", lines, out, err)
@@ -102,7 +102,7 @@ func TestALabRestoreGrowsTheNTFSVolumeIntoTheBiggerPartition(t *testing.T) {
 		t.Fatal(err)
 	}
 	vhd := filepath.Join(vhdDir, "lab.vhd")
-	diskpart(t, dir, "create vdisk file="+vhd+" maximum=256 type=fixed", "select vdisk file="+vhd, "attach vdisk")
+	diskpartLines(t, dir, "create vdisk file="+vhd+" maximum=256 type=fixed", "select vdisk file="+vhd, "attach vdisk")
 	t.Cleanup(func() {
 		if out, err := runDiskpart(dir, "select vdisk file="+vhd, "detach vdisk"); err != nil {
 			t.Logf("detach %s: %s%v", vhd, out, err)
@@ -121,7 +121,7 @@ func TestALabRestoreGrowsTheNTFSVolumeIntoTheBiggerPartition(t *testing.T) {
 	}
 	// An offline disk takes raw writes; Windows would otherwise mount the
 	// partition the moment its table lands and refuse the rest.
-	diskpart(t, dir, fmt.Sprintf("select disk %d", number), "offline disk noerr", "attributes disk clear readonly noerr")
+	diskpartLines(t, dir, fmt.Sprintf("select disk %d", number), "offline disk noerr", "attributes disk clear readonly noerr")
 
 	f, err := os.OpenFile(fmt.Sprintf(`\\.\PhysicalDrive%d`, number), os.O_RDWR, 0)
 	if err != nil {
