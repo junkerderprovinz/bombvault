@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+
+	"github.com/junkerderprovinz/bombvault/internal/diskimage"
 )
 
 // StackVersion is the version of the stack record a backup writes.
@@ -253,6 +255,22 @@ func (s *Stack) Disks() []Device {
 		}
 	}
 	return out
+}
+
+// DiskFor finds the disk of s that id names: by serial and size, or by the
+// partition table's GUID when the disk has no serial.
+func (s *Stack) DiskFor(id diskimage.Identity) (string, bool) {
+	for _, d := range s.Disks() {
+		if id.Serial != "" && d.Serial == id.Serial && d.Size == id.Size {
+			return d.Name, true
+		}
+	}
+	for _, d := range s.Disks() {
+		if id.Serial == "" && id.GUID != "" && strings.EqualFold(d.PTUUID, id.GUID) {
+			return d.Name, true
+		}
+	}
+	return "", false
 }
 
 // DiskOf names the disks a device lies on, following its parents down.

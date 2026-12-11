@@ -90,22 +90,6 @@ func identity(d linuxdisk.Device) diskimage.Identity {
 	}
 }
 
-// matchDisk finds the disk of st that id names: by serial and size, or by
-// the partition table's GUID when the device has no serial.
-func matchDisk(st linuxdisk.Stack, id diskimage.Identity) (string, bool) {
-	for _, d := range st.Disks() {
-		if id.Serial != "" && d.Serial == id.Serial && d.Size == id.Size {
-			return d.Name, true
-		}
-	}
-	for _, d := range st.Disks() {
-		if id.Serial == "" && id.GUID != "" && strings.EqualFold(d.PTUUID, id.GUID) {
-			return d.Name, true
-		}
-	}
-	return "", false
-}
-
 // Open freezes the disks and returns one Disk for each.
 func (s Source) Open(ctx context.Context, disks []diskimage.Identity) ([]diskimage.Disk, error) {
 	set, err := s.OpenSet(ctx, disks)
@@ -164,7 +148,7 @@ func (s Source) openSet(ctx context.Context, ids []diskimage.Identity, mode stri
 	}
 	var names []string
 	for _, id := range ids {
-		name, ok := matchDisk(st, id)
+		name, ok := st.DiskFor(id)
 		if !ok {
 			_ = c.Close()
 			return nil, fmt.Errorf("the disk %s %s (%s) is not attached", id.Model, id.Serial, id.GUID)
@@ -472,7 +456,7 @@ func (s Source) OpenTargets(ctx context.Context, ids []diskimage.Identity) ([]*T
 		return nil, err
 	}
 	for _, id := range ids {
-		name, ok := matchDisk(st, id)
+		name, ok := st.DiskFor(id)
 		if !ok {
 			return fail(fmt.Errorf("the disk %s %s is not attached", id.Model, id.Serial))
 		}
