@@ -5035,7 +5035,7 @@ const fi: Partial<Translations> = {
   "whatsNew.diskReading": "Windows-levyt luetaan yhden varjokopion kautta. Linux-levy säilyttää rakenteensa ja tiedostonsa, tai LVM:n kanssa lohkokuvan, ja ZFS-poolit tulevat mukaan datasetteineen.",
   "whatsNew.diskHelper": "Ensimmäinen levykuva pyytää kerran järjestelmänvalvojan oikeuksia levyapurin käyttöönottoon. Jos sanot ei, mikään ei muutu, ja voit ottaa sen käyttöön myöhemmin.",
   "whatsNew.diskWriteBack": "”Kirjoita takaisin” vie levykuvan alkuperäiselle levylle, uudelle tai isommalle. Nopea paluu alkuperäiselle kirjoittaa vain sen, mikä muuttui.",
-  "whatsNew.diskStarts": "Kun levy on kirjoitettu takaisin, BombVault korjaa sen käynnistyksen, ja kopiolle voi antaa omat IDs, jotta se käynnistyy myös muulla laitteistolla.",
+  "whatsNew.diskStarts": "Kun levy on kirjoitettu takaisin, BombVault korjaa sen käynnistyksen, ja kopiolle voi antaa omat tunnisteet, jotta se käynnistyy myös muulla laitteistolla.",
   "whatsNew.partitionBack": "Sama ohjattu toiminto kirjoittaa levykuvan yksittäisen osion toisen levyn osiolle.",
   "whatsNew.noTpm": "Levykuvan voi viedä tietokoneelle, jossa ei ole TPM 2.0:aa, ja Windows käynnistyy siellä laitteen salaus pois päältä.",
   "whatsNew.imageFiles": "”Katso sisään” Palautus-sivulla avaa levykuvan kuin kansion, joten yksittäiset tiedostot saa takaisin kirjoittamatta levyä.",

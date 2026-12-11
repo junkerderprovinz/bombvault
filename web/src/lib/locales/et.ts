@@ -5046,7 +5046,7 @@ const et: Partial<Translations> = {
   "whatsNew.diskReading": "Windowsi kettaid loetakse ühe varikoopia kaudu. Linuxi ketas säilitab oma ülesehituse ja failid või LVM-iga plokitõmmise, ja ZFS-i kogumid tulevad koos oma andmekogumitega.",
   "whatsNew.diskHelper": "Esimene tõmmis küsib ühe korra administraatoriõigusi, et kettaabiline seadistada. Kui ütled ei, ei muutu midagi ja saad selle hiljem seadistada.",
   "whatsNew.diskWriteBack": "„Kirjuta tagasi“ paneb tõmmise algsele kettale, uuele või suuremale. Kiire tagasipöördumine algsele kettale kirjutab ainult muutunud osa.",
-  "whatsNew.diskStarts": "Pärast ketta tagasikirjutamist parandab BombVault selle käivituse, ja koopia võib saada oma IDs, et see käivituks ka teisel riistvaral.",
+  "whatsNew.diskStarts": "Pärast ketta tagasikirjutamist parandab BombVault selle käivituse ja koopia võib saada oma ID-d, et see käivituks ka teisel riistvaral.",
   "whatsNew.partitionBack": "Sama viisard kirjutab tõmmise ühe partitsiooni teise ketta partitsioonile.",
   "whatsNew.noTpm": "Tõmmise saab panna ka arvutisse, kus pole TPM 2.0-t, ja Windows käivitub seal ilma seadme krüptimiseta.",
   "whatsNew.imageFiles": "„Vaata sisse“ lehel Taastamine avab tõmmise nagu kausta, nii saad üksikud failid tagasi ilma ketast kirjutamata.",

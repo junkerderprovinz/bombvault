@@ -5046,7 +5046,7 @@ const is: Partial<Translations> = {
   "whatsNew.diskReading": "Windows-diskar eru lesnir í gegnum eitt skuggaafrit. Linux-diskur heldur uppsetningu sinni og skrám, eða blokkamynd með LVM, og ZFS-pool koma með gagnasöfnum sínum.",
   "whatsNew.diskHelper": "Fyrsta diskmyndin biður einu sinni um stjórnandaréttindi til að setja upp diskhjálparann. Ef þú segir nei breytist ekkert og þú getur sett hann upp seinna.",
   "whatsNew.diskWriteBack": "„Skrifa aftur á disk“ setur diskmynd á upprunalega diskinn, nýjan disk eða stærri disk. Fljótleg endurkoma á upprunalega diskinn skrifar aðeins það sem breyttist.",
-  "whatsNew.diskStarts": "Eftir að diskur er skrifaður aftur lagar BombVault ræsingu hans, og afrit getur fengið eigin IDs svo það ræsist líka á öðrum vélbúnaði.",
+  "whatsNew.diskStarts": "Eftir að diskur er skrifaður aftur lagar BombVault ræsingu hans, og afrit getur fengið eigin auðkenni svo það ræsist líka á öðrum vélbúnaði.",
   "whatsNew.partitionBack": "Sami leiðarvísir skrifar staka disksneið úr diskmynd á disksneið á öðrum diski.",
   "whatsNew.noTpm": "Diskmynd getur farið á tölvu án TPM 2.0, og Windows ræsist þar með slökkt á dulritun tækis.",
   "whatsNew.imageFiles": "„Skoða inn í“ á síðunni Endurheimt opnar diskmynd eins og möppu, svo stakar skrár koma til baka án þess að skrifa disk.",

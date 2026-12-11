@@ -5036,7 +5036,7 @@ const hu: Partial<Translations> = {
   "whatsNew.diskReading": "A windowsos lemezeket egyetlen árnyékmásolaton át olvassa be. Egy linuxos lemez megőrzi felépítését és fájljait, vagy LVM-mel blokkszintű lemezkép készül róla, a ZFS-poolok pedig adatkészleteikkel együtt érkeznek.",
   "whatsNew.diskHelper": "Az első lemezkép egyszer rendszergazdai jogokat kér a lemezsegéd beállításához. Ha nemet mondasz, semmi sem változik, és később is beállíthatod.",
   "whatsNew.diskWriteBack": "A „Visszaírás” egy lemezképet az eredeti, egy új vagy egy nagyobb lemezre tesz. Az eredetire való gyors visszatérés csak a változásokat írja.",
-  "whatsNew.diskStarts": "A lemez visszaírása után a BombVault megjavítja az indulását, és egy másolat saját IDs-t kaphat, hogy más hardveren is elinduljon.",
+  "whatsNew.diskStarts": "A lemez visszaírása után a BombVault megjavítja az indulását, és egy másolat saját azonosítókat kaphat, hogy más hardveren is elinduljon.",
   "whatsNew.partitionBack": "Ugyanez a varázsló egy lemezkép egyetlen partícióját egy másik lemez partíciójára írja.",
   "whatsNew.noTpm": "Lemezképet TPM 2.0 nélküli számítógépre is tehetsz, és ott a Windows kikapcsolt eszköztitkosítással indul.",
   "whatsNew.imageFiles": "A Visszaállítás oldalon a „Belenézés” mappaként nyit meg egy lemezképet, így egyes fájlokat lemezírás nélkül kaphatsz vissza.",

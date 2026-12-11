@@ -5046,7 +5046,7 @@ const ca: Partial<Translations> = {
   "whatsNew.diskReading": "Els discs de Windows es llegeixen a través d'una sola instantània de volum. Un disc Linux conserva la seva estructura i els fitxers, o amb LVM una imatge de blocs, i els pools ZFS hi van amb els seus datasets.",
   "whatsNew.diskHelper": "La primera imatge et demana una vegada permisos d'administrador per configurar l'ajudant de discs. Si dius que no, no canvia res i el pots configurar més tard.",
   "whatsNew.diskWriteBack": "«Escriu al disc» posa una imatge al disc original, en un de nou o en un de més gran. Un retorn ràpid al disc original només escriu el que ha canviat.",
-  "whatsNew.diskStarts": "Després d'escriure un disc, BombVault n'arregla l'arrencada, i una còpia pot rebre els seus propis IDs perquè també arrenqui en un altre maquinari.",
+  "whatsNew.diskStarts": "Després de tornar a escriure un disc, BombVault en repara l'arrencada, i una còpia pot rebre identificadors propis perquè també arrenqui en un altre maquinari.",
   "whatsNew.partitionBack": "El mateix assistent escriu una sola partició d'una imatge en una partició d'un altre disc.",
   "whatsNew.noTpm": "Una imatge pot anar a un ordinador sense TPM 2.0, i Windows hi arrenca amb el xifratge del dispositiu desactivat.",
   "whatsNew.imageFiles": "«Mira-hi dins» a la pàgina Restauració obre una imatge com una carpeta, així recuperes fitxers solts sense escriure cap disc.",

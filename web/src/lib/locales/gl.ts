@@ -5046,7 +5046,7 @@ const gl: Partial<Translations> = {
   "whatsNew.diskReading": "Os discos de Windows lense a través dunha única instantánea de volume. Un disco Linux conserva a súa estrutura e os seus ficheiros, ou con LVM unha imaxe de bloques, e os pools de ZFS veñen cos seus datasets.",
   "whatsNew.diskHelper": "A primeira imaxe pídeche unha vez permisos de administrador para configurar o axudante de discos. Se dis que non, non cambia nada e podes configuralo máis tarde.",
   "whatsNew.diskWriteBack": "«Escribir no disco» pon unha imaxe no disco orixinal, nun novo ou nun máis grande. Unha volta rápida ao orixinal só escribe o que cambiou.",
-  "whatsNew.diskStarts": "Despois de escribir un disco, BombVault arranxa o seu arranque, e unha copia pode recibir os seus propios IDs para que tamén arranque noutro hardware.",
+  "whatsNew.diskStarts": "Despois de volver escribir un disco, BombVault arranxa o seu arranque, e unha copia pode recibir identificadores propios para que tamén arranque noutro hardware.",
   "whatsNew.partitionBack": "O mesmo asistente escribe unha soa partición dunha imaxe nunha partición doutro disco.",
   "whatsNew.noTpm": "Unha imaxe pode ir a un ordenador sen TPM 2.0, e Windows arranca alí co cifrado do dispositivo desactivado.",
   "whatsNew.imageFiles": "«Mirar dentro» na páxina Restauración abre unha imaxe coma un cartafol, así recuperas ficheiros soltos sen escribir ningún disco.",

@@ -5026,7 +5026,7 @@ const vi: Partial<Translations> = {
   "whatsNew.diskReading": "Ổ đĩa Windows được đọc qua một bản sao bóng duy nhất. Ổ đĩa Linux giữ nguyên bố cục và tệp, hoặc với LVM là một ảnh khối, còn các pool ZFS đi kèm dataset của chúng.",
   "whatsNew.diskHelper": "Ảnh đĩa đầu tiên sẽ hỏi quyền quản trị viên một lần để thiết lập trình trợ giúp ổ đĩa. Nếu bạn từ chối, không có gì thay đổi và bạn có thể thiết lập sau.",
   "whatsNew.diskWriteBack": "“Ghi trở lại” đưa ảnh đĩa lên ổ đĩa gốc, một ổ mới hoặc một ổ lớn hơn. Khi quay về nhanh ổ đĩa gốc, chỉ phần đã thay đổi được ghi.",
-  "whatsNew.diskStarts": "Sau khi ghi ổ đĩa trở lại, BombVault sửa phần khởi động của nó, và một bản sao có thể nhận IDs riêng để cũng khởi động được trên phần cứng khác.",
+  "whatsNew.diskStarts": "Sau khi ghi ổ đĩa trở lại, BombVault sửa phần khởi động của nó, và một bản sao có thể nhận ID riêng để cũng khởi động được trên phần cứng khác.",
   "whatsNew.partitionBack": "Cùng trình hướng dẫn đó ghi một phân vùng của ảnh đĩa lên một phân vùng của ổ đĩa khác.",
   "whatsNew.noTpm": "Ảnh đĩa có thể được ghi lên máy tính không có TPM 2.0, và Windows khởi động ở đó với mã hóa thiết bị đã tắt.",
   "whatsNew.imageFiles": "“Xem bên trong” trên trang Khôi phục mở ảnh đĩa như một thư mục, để bạn lấy lại từng tệp mà không cần ghi ổ đĩa.",

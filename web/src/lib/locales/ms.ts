@@ -5046,7 +5046,7 @@ const ms: Partial<Translations> = {
   "whatsNew.diskReading": "Cakera Windows dibaca melalui satu salinan bayangan. Cakera Linux mengekalkan susun atur dan failnya, atau imej blok dengan LVM, dan pool ZFS dibawa bersama dataset-nya.",
   "whatsNew.diskHelper": "Imej pertama meminta hak pentadbir sekali sahaja untuk menyediakan pembantu cakera. Jika anda menolak, tiada apa yang berubah dan anda boleh menyediakannya kemudian.",
   "whatsNew.diskWriteBack": "“Tulis kembali” meletakkan imej pada cakera asal, cakera baharu atau cakera yang lebih besar. Pemulangan pantas ke cakera asal hanya menulis apa yang berubah.",
-  "whatsNew.diskStarts": "Selepas cakera ditulis kembali, BombVault membaiki proses butnya, dan salinan boleh mendapat IDs sendiri supaya ia juga boleh but pada perkakasan lain.",
+  "whatsNew.diskStarts": "Selepas cakera ditulis kembali, BombVault membaiki proses butnya, dan salinan boleh mendapat ID sendiri supaya ia juga boleh but pada perkakasan lain.",
   "whatsNew.partitionBack": "Wizard yang sama menulis satu partisi daripada imej ke partisi pada cakera lain.",
   "whatsNew.noTpm": "Imej boleh dipasang pada komputer tanpa TPM 2.0, dan Windows but di sana dengan penyulitan peranti dimatikan.",
   "whatsNew.imageFiles": "“Lihat ke dalam” di halaman Pemulihan membuka imej seperti folder, jadi fail satu demi satu boleh dipulihkan tanpa menulis cakera.",

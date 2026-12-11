@@ -5035,7 +5035,7 @@ const sv: Partial<Translations> = {
   "whatsNew.diskReading": "Windows-diskar läses via en enda skuggkopia. En Linuxdisk behåller sin struktur och sina filer, eller med LVM en blockavbild, och ZFS-pooler följer med sina dataset.",
   "whatsNew.diskHelper": "Den första avbilden ber en gång om administratörsrättigheter för att ställa in diskhjälparen. Säger du nej ändras ingenting, och du kan ställa in den senare.",
   "whatsNew.diskWriteBack": "”Skriv tillbaka” lägger en avbild på den ursprungliga disken, en ny eller en större. En snabb återgång till den ursprungliga skriver bara det som ändrats.",
-  "whatsNew.diskStarts": "När en disk har skrivits tillbaka reparerar BombVault dess start, och en kopia kan få egna IDs så att den också startar på annan hårdvara.",
+  "whatsNew.diskStarts": "När en disk har skrivits tillbaka reparerar BombVault dess start, och en kopia kan få egna ID:n så att den också startar på annan hårdvara.",
   "whatsNew.partitionBack": "Samma guide skriver en enskild partition från en avbild till en partition på en annan disk.",
   "whatsNew.noTpm": "En avbild kan hamna på en dator utan TPM 2.0, och Windows startar där med enhetskrypteringen avstängd.",
   "whatsNew.imageFiles": "”Titta in” på sidan Återställning öppnar en avbild som en mapp, så att enskilda filer kommer tillbaka utan att någon disk skrivs.",

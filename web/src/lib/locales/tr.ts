@@ -5035,7 +5035,7 @@ const tr: Partial<Translations> = {
   "whatsNew.diskReading": "Windows diskleri tek bir gölge kopya üzerinden okunur. Bir Linux diski düzenini ve dosyalarını korur ya da LVM varsa blok imajı olarak alınır, ZFS havuzları da veri kümeleriyle birlikte gelir.",
   "whatsNew.diskHelper": "İlk imaj, disk yardımcısını kurmak için bir kez yönetici hakları ister. Hayır dersen hiçbir şey değişmez ve onu daha sonra kurabilirsin.",
   "whatsNew.diskWriteBack": "“Geri yaz”, bir imajı özgün diske, yeni bir diske ya da daha büyük bir diske koyar. Özgün diske hızlı dönüş yalnızca değişenleri yazar.",
-  "whatsNew.diskStarts": "Bir disk geri yazıldıktan sonra BombVault açılışını onarır ve bir kopya kendine ait IDs alabilir, böylece başka donanımda da açılır.",
+  "whatsNew.diskStarts": "Bir disk geri yazıldıktan sonra BombVault açılışını onarır ve kopya kendi kimliklerini alabilir, böylece başka donanımda da açılır.",
   "whatsNew.partitionBack": "Aynı sihirbaz, bir imajın tek bir bölümünü başka bir diskin bölümüne yazar.",
   "whatsNew.noTpm": "Bir imaj TPM 2.0 olmayan bir bilgisayara da gidebilir ve Windows orada cihaz şifrelemesi kapalı olarak açılır.",
   "whatsNew.imageFiles": "Geri yükleme sayfasındaki “İçine bak”, bir imajı klasör gibi açar, böylece tek tek dosyalar disk yazmadan geri gelir.",

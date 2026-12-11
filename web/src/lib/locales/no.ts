@@ -5035,7 +5035,7 @@ const no: Partial<Translations> = {
   "whatsNew.diskReading": "Windows-disker leses gjennom én skyggekopi. En Linux-disk beholder oppsettet og filene sine, eller med LVM et blokkbilde, og ZFS-pooler blir med sammen med datasettene sine.",
   "whatsNew.diskHelper": "Det første diskbildet ber én gang om administratorrettigheter for å sette opp diskhjelperen. Sier du nei, endres ingenting, og du kan sette den opp senere.",
   "whatsNew.diskWriteBack": "«Skriv tilbake» legger et diskbilde på den opprinnelige disken, en ny eller en større. En rask retur til den opprinnelige skriver bare det som er endret.",
-  "whatsNew.diskStarts": "Etter at en disk er skrevet tilbake, reparerer BombVault oppstarten, og en kopi kan få egne IDs slik at den også starter på annen maskinvare.",
+  "whatsNew.diskStarts": "Etter at en disk er skrevet tilbake, reparerer BombVault oppstarten, og en kopi kan få egne ID-er slik at den også starter på annen maskinvare.",
   "whatsNew.partitionBack": "Den samme veiviseren skriver én enkelt partisjon fra et diskbilde til en partisjon på en annen disk.",
   "whatsNew.noTpm": "Et diskbilde kan gå over på en datamaskin uten TPM 2.0, og Windows starter der med enhetskryptering slått av.",
   "whatsNew.imageFiles": "«Se inni» på siden Gjenoppretting åpner et diskbilde som en mappe, så enkeltfiler kommer tilbake uten at en disk skrives.",

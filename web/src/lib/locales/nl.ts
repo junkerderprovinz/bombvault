@@ -5035,7 +5035,7 @@ const nl: Partial<Translations> = {
   "whatsNew.diskReading": "Windows-schijven worden via één schaduwkopie gelezen. Een Linux-schijf houdt zijn indeling en bestanden, of met LVM een blokimage, en ZFS-pools komen mee met hun datasets.",
   "whatsNew.diskHelper": "De eerste image vraagt één keer om beheerdersrechten om de schijfhelper in te stellen. Zeg je nee, dan verandert er niets en kun je hem later instellen.",
   "whatsNew.diskWriteBack": "„Terugzetten” zet een image op de oorspronkelijke schijf, een nieuwe of een grotere. Een snelle terugkeer naar de oorspronkelijke schrijft alleen wat er veranderd is.",
-  "whatsNew.diskStarts": "Na het terugzetten van een schijf herstelt BombVault het opstarten, en een kopie kan eigen IDs krijgen zodat hij ook op andere hardware opstart.",
+  "whatsNew.diskStarts": "Na het terugzetten van een schijf herstelt BombVault het opstarten, en een kopie kan eigen ID's krijgen zodat hij ook op andere hardware opstart.",
   "whatsNew.partitionBack": "Dezelfde wizard schrijft één partitie van een image naar een partitie van een andere schijf.",
   "whatsNew.noTpm": "Een image kan naar een computer zonder TPM 2.0, en Windows start daar op met apparaatversleuteling uit.",
   "whatsNew.imageFiles": "„Erin kijken” op de pagina Herstel opent een image als een map, zodat losse bestanden terugkomen zonder dat er een schijf wordt geschreven.",

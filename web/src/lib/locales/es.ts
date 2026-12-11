@@ -5033,7 +5033,7 @@ const es: Partial<Translations> = {
   "whatsNew.diskReading": "Los discos de Windows se leen a través de una sola instantánea de volumen. Un disco Linux conserva su estructura y sus archivos, o con LVM una imagen de bloques, y los pools de ZFS vienen con sus datasets.",
   "whatsNew.diskHelper": "La primera imagen te pide una vez permisos de administrador para configurar el ayudante de discos. Si dices que no, no cambia nada y puedes configurarlo más tarde.",
   "whatsNew.diskWriteBack": "«Restaurar» pone una imagen en el disco original, en uno nuevo o en uno más grande. Una vuelta rápida al original solo escribe lo que ha cambiado.",
-  "whatsNew.diskStarts": "Después de restaurar un disco, BombVault repara su arranque, y una copia puede recibir sus propios IDs para que también arranque en otro hardware.",
+  "whatsNew.diskStarts": "Después de restaurar un disco, BombVault repara su arranque, y una copia puede recibir sus propios ID para que también arranque en otro hardware.",
   "whatsNew.partitionBack": "El mismo asistente escribe una sola partición de una imagen en una partición de otro disco.",
   "whatsNew.noTpm": "Una imagen puede ir a un ordenador sin TPM 2.0, y Windows arranca allí con el cifrado de dispositivo desactivado.",
   "whatsNew.imageFiles": "«Ver contenido» en la página Restauración abre una imagen como una carpeta, así recuperas archivos sueltos sin escribir ningún disco.",

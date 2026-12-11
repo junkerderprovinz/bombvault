@@ -5046,7 +5046,7 @@ const eu: Partial<Translations> = {
   "whatsNew.diskReading": "Windows diskoak itzal-kopia bakar baten bidez irakurtzen dira. Linux disko batek bere egitura eta fitxategiak gordetzen ditu, edo LVMrekin bloke-irudi bat, eta ZFS pool-ak beren datasetekin datoz.",
   "whatsNew.diskHelper": "Lehen irudiak behin eskatzen ditu administratzaile-baimenak disko-laguntzailea konfiguratzeko. Ezetz esaten baduzu, ez da ezer aldatzen, eta geroago konfigura dezakezu.",
   "whatsNew.diskWriteBack": "«Idatzi diskoan» aukerak irudi bat jatorrizko diskoan, disko berri batean edo handiago batean jartzen du. Jatorrizkora itzulera azkar batek aldatu dena bakarrik idazten du.",
-  "whatsNew.diskStarts": "Disko bat berriro idatzi ondoren, BombVault-ek haren abioa konpontzen du, eta kopia batek bere IDs propioak jaso ditzake beste hardware batean ere abiarazteko.",
+  "whatsNew.diskStarts": "Disko bat berriro idatzi ondoren, BombVault-ek haren abioa konpontzen du, eta kopia batek identifikatzaile propioak jaso ditzake beste hardware batean ere abiarazteko.",
   "whatsNew.partitionBack": "Morroi berak irudi bateko partizio bakar bat beste disko bateko partizio batean idazten du.",
   "whatsNew.noTpm": "Irudi bat TPM 2.0 gabeko ordenagailu batera eraman daiteke, eta Windows bertan abiarazten da gailuaren zifratzea desaktibatuta.",
   "whatsNew.imageFiles": "Berrezarpena orriko «Begiratu barrura» aukerak irudi bat karpeta bat bezala irekitzen du, eta horrela fitxategi bakanak berreskuratzen dituzu diskorik idatzi gabe.",

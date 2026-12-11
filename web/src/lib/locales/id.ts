@@ -5046,7 +5046,7 @@ const id: Partial<Translations> = {
   "whatsNew.diskReading": "Disk Windows dibaca melalui satu shadow copy. Disk Linux mempertahankan tata letak dan filenya, atau dengan LVM berupa image blok, dan pool ZFS ikut beserta dataset-nya.",
   "whatsNew.diskHelper": "Image pertama meminta hak administrator satu kali untuk menyiapkan pembantu disk. Jika Anda menolak, tidak ada yang berubah dan Anda bisa menyiapkannya nanti.",
   "whatsNew.diskWriteBack": "“Tulis kembali” menaruh image ke disk asli, disk baru, atau disk yang lebih besar. Kembali cepat ke disk asli hanya menulis bagian yang berubah.",
-  "whatsNew.diskStarts": "Setelah disk ditulis kembali, BombVault memperbaiki proses menyalanya, dan salinan bisa mendapat IDs sendiri agar juga menyala di perangkat keras lain.",
+  "whatsNew.diskStarts": "Setelah disk ditulis kembali, BombVault memperbaiki proses menyalanya, dan salinan bisa mendapat ID sendiri agar juga menyala di perangkat keras lain.",
   "whatsNew.partitionBack": "Wizard yang sama menulis satu partisi dari image ke partisi di disk lain.",
   "whatsNew.noTpm": "Image bisa dipasang ke komputer tanpa TPM 2.0, dan Windows menyala di sana dengan enkripsi perangkat nonaktif.",
   "whatsNew.imageFiles": "“Lihat isi” di halaman Pemulihan membuka image seperti folder, sehingga file satu per satu bisa kembali tanpa menulis disk.",

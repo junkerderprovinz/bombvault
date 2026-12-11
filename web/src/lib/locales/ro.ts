@@ -5036,7 +5036,7 @@ const ro: Partial<Translations> = {
   "whatsNew.diskReading": "Discurile Windows sunt citite printr-o singură copie umbră. Un disc Linux își păstrează structura și fișierele sau, cu LVM, o imagine pe blocuri, iar pool-urile ZFS vin împreună cu dataseturile lor.",
   "whatsNew.diskHelper": "Prima imagine îți cere o singură dată drepturi de administrator ca să configureze ajutorul pentru discuri. Dacă refuzi, nu se schimbă nimic și îl poți configura mai târziu.",
   "whatsNew.diskWriteBack": "„Scrie înapoi” pune o imagine pe discul original, pe unul nou sau pe unul mai mare. O întoarcere rapidă pe discul original scrie doar ce s-a schimbat.",
-  "whatsNew.diskStarts": "După ce un disc e scris înapoi, BombVault îi repară pornirea, iar o copie poate primi propriile IDs ca să pornească și pe alt hardware.",
+  "whatsNew.diskStarts": "După ce un disc e scris înapoi, BombVault îi repară pornirea, iar o copie poate primi propriile ID-uri ca să pornească și pe alt hardware.",
   "whatsNew.partitionBack": "Același asistent scrie o singură partiție dintr-o imagine pe o partiție a altui disc.",
   "whatsNew.noTpm": "O imagine poate ajunge pe un computer fără TPM 2.0, iar Windows pornește acolo cu criptarea dispozitivului oprită.",
   "whatsNew.imageFiles": "„Uită-te înăuntru” de pe pagina Restaurare deschide o imagine ca pe un dosar, așa că fișierele individuale se întorc fără să scrii un disc.",
