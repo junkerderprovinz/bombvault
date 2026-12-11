@@ -13,7 +13,8 @@
 #
 # disks makes the system disk the boot tests restore, subject.raw, from the
 # nocloud image, empty targets of the same size and ztarget.raw for the
-# system the lab builds on ZFS.
+# system the lab builds on ZFS. fedora.raw and arch.raw come from the cloud
+# images of Fedora and Arch, each with an empty target of its size.
 #
 # Every QEMU runs under a hard limit and is killed when it is over, so a
 # VM that hangs, in the kernel or at shutdown, ends on its own: LAB_TIMEOUT
@@ -26,6 +27,9 @@ limit=${LAB_TIMEOUT:-2400}
 images=https://cloud.debian.org/images/cloud/trixie/latest
 cloud=debian-13-genericcloud-amd64.qcow2
 nocloud=debian-13-nocloud-amd64.qcow2
+fedora=https://dl.fedoraproject.org/pub/fedora/linux/releases/45/Cloud/x86_64/images/Fedora-Cloud-Base-Generic-45-1.4.x86_64.qcow2
+fedora_sum=50bdc5e70f6a24f540932d15411c1c6ae9fcfa40fb990d876d83c5cc823b2ad0
+arch=https://geo.mirror.pkgbuild.com/images/latest/Arch-Linux-x86_64-cloudimg.qcow2
 cd "$lab"
 
 opts="-i $lab/id_lab -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ConnectTimeout=5 -o ServerAliveInterval=15 -o ServerAliveCountMax=4"
@@ -44,6 +48,20 @@ fetch() {
 		fi
 		grep " $img\$" SHA512SUMS | sha512sum -c --quiet -
 	done
+}
+
+# distros downloads the Fedora and Arch cloud images. Fedora is pinned by
+# its sum. Arch keeps only recent builds, so the lab takes the latest one
+# and the sum published beside it.
+distros() {
+	[ -f fedora.qcow2 ] || curl -fsSL --retry 3 -o fedora.qcow2 "$fedora"
+	echo "$fedora_sum  fedora.qcow2" | sha256sum -c --quiet -
+	sum=$(curl -fsSL --retry 3 "$arch.SHA256" | cut -d' ' -f1)
+	if [ -f arch.qcow2 ] && ! echo "$sum  arch.qcow2" | sha256sum -c --quiet - 2>/dev/null; then
+		rm arch.qcow2
+	fi
+	[ -f arch.qcow2 ] || curl -fsSL --retry 3 -o arch.qcow2 "$arch"
+	echo "$sum  arch.qcow2" | sha256sum -c --quiet -
 }
 
 seed() {
@@ -135,6 +153,12 @@ disks() {
 	size=$(stat -c %s subject.raw)
 	truncate -s "$size" target.raw target2.raw
 	truncate -s 6G ztarget.raw
+	distros
+	for d in fedora arch; do
+		rm -f "$d.raw" "$d-target.raw"
+		qemu-img convert -O raw "$d.qcow2" "$d.raw"
+		truncate -s "$(stat -c %s "$d.raw")" "$d-target.raw"
+	done
 }
 
 run() {

@@ -806,6 +806,137 @@ umount %[1]s/boot/efi`, m, cache, src))
 	t.Logf("pool GUID %s, was %s", newGUID, oldGUID)
 }
 
+// TestLabFedoraBootsOnOtherHardware restores the Fedora cloud system on
+// BV_LAB_FEDORA, set to build its initramfs with dracut for its own machine
+// alone, for other hardware onto BV_LAB_FEDORA_TARGET. The lab then boots
+// the target with BIOS and UEFI.
+func TestLabFedoraBootsOnOtherHardware(t *testing.T) {
+	restoreForOtherHardware(t, os.Getenv("BV_LAB_FEDORA"), os.Getenv("BV_LAB_FEDORA_TARGET"), distro{
+		name: "fedora", initramfs: "dracut",
+		mount: `mount -o subvol=root,compress=zstd:1 {root} {m}
+mount -o subvol=boot {root} {m}/boot
+mount -o subvol=home {root} {m}/home
+mount -o subvol=var {root} {m}/var
+mount {esp} {m}/boot/efi`,
+		ownMachine: `echo 'hostonly="yes"' > {m}/etc/dracut.conf.d/90-lab-own-machine.conf`,
+		check:      `mount -o ro,subvol=root {root} {m} && mount -o ro,subvol=boot {root} {m}/boot`,
+		image:      "boot/initramfs-*.img",
+	})
+}
+
+// TestLabArchBootsOnOtherHardware restores the Arch cloud system on
+// BV_LAB_ARCH, set to build its initramfs with mkinitcpio's autodetect, for
+// other hardware onto BV_LAB_ARCH_TARGET. The lab then boots the target with
+// BIOS and UEFI.
+func TestLabArchBootsOnOtherHardware(t *testing.T) {
+	restoreForOtherHardware(t, os.Getenv("BV_LAB_ARCH"), os.Getenv("BV_LAB_ARCH_TARGET"), distro{
+		name: "arch", initramfs: "mkinitcpio",
+		mount: `mount -o compress=zstd:1 {root} {m} && mount {esp} {m}/efi`,
+		// A cloud image may leave autodetect out to start anywhere, so the lab
+		// puts it back.
+		ownMachine: `f={m}/etc/mkinitcpio.conf
+grep -q '^HOOKS=.*autodetect' $f || sed -i -E 's/^HOOKS=\((base( udev| systemd)?)/HOOKS=(\1 autodetect/' $f
+grep '^HOOKS=.*autodetect' $f`,
+		check: `mount -o ro {root} {m}`,
+		image: "boot/initramfs-linux.img",
+	})
+}
+
+// distro is how the lab handles a cloud image whose ESP is partition 2 and
+// whose btrfs root is partition 3. The shell snippets get {root}, {esp} and
+// {m}, the folder the system goes to.
+type distro struct {
+	name, initramfs          string
+	mount, ownMachine, check string
+	// image is the initramfs to look into, as a glob under the root.
+	image string
+}
+
+func restoreForOtherHardware(t *testing.T, subject, target string, d distro) {
+	labOnly(t)
+	if subject == "" || target == "" {
+		t.Skip("no " + d.name + " disk attached")
+	}
+	at := func(disk, m string) *strings.Replacer {
+		return strings.NewReplacer("{root}", linuxdisk.PartPath(disk, 3), "{esp}", linuxdisk.PartPath(disk, 2), "{m}", m)
+	}
+	m := "/mnt/" + d.name
+	sh(t, "mkdir -p "+m+"\n"+at(subject, m).Replace(d.mount))
+	t.Cleanup(func() { _ = exec.Command("umount", "-R", m).Run() })
+	// The first start on the new machine must not stop at a prompt.
+	sh(t, at(subject, m).Replace(d.ownMachine+"\nln -sf /dev/null {m}/etc/systemd/system/systemd-firstboot.service"))
+
+	set := openSet(t, labServer(t, m), subject)
+	st, plan, paths := set.Stack(), set.Plan(), set.Paths()
+	if plan.Mode != linuxdisk.ModeFiles || st.System["linux.initramfs"] != d.initramfs {
+		t.Fatalf("plan %+v, system %v", plan, st.System)
+	}
+	repo := newRepo(t)
+	snaps := backupFiles(t, set, repo)
+	im := takeImage(t, set.Disks()[0])
+	_ = set.Close()
+	st, plan = asRoot(st, plan, m)
+	t.Logf("files %+v, system %v", plan.Files, st.System)
+	// The new machine lacks the old disk, and mkfs.btrfs refuses a UUID
+	// that another disk still carries.
+	sh(t, "umount -R "+m+" && wipefs -qa "+subject+"?* && btrfs device scan --forget")
+
+	name := filepath.Base(subject)
+	restore(t, st, plan, paths, map[string]image{name: im}, map[string]string{name: target}, repo, snaps, linuxdisk.RestoreOptions{OtherHardware: true})
+
+	chk := m + "-check"
+	sh(t, "mkdir -p "+chk+"\n"+at(target, chk).Replace(d.check))
+	t.Cleanup(func() { _ = exec.Command("umount", "-R", chk).Run() })
+	unpacked := t.TempDir()
+	sh(t, fmt.Sprintf("unmkinitramfs $(ls %s/%s | tail -n 1) %s", chk, d.image, unpacked))
+	names := func(dir string) []string {
+		return strings.Fields(sh(t, "find "+dir+" -name '*.ko*' | sed 's#.*/##; s#\\.ko.*##' | sort -u"))
+	}
+	system, carried := names(chk+"/usr/lib/modules"), names(unpacked)
+	// The lab VM has none of these, so a build for it alone leaves them out.
+	var want []string
+	for _, mod := range []string{"nvme", "mpt3sas", "megaraid_sas", "vmw_pvscsi", "hv_storvsc", "xen-blkfront", "smartpqi", "aacraid"} {
+		if slices.Contains(system, mod) {
+			want = append(want, mod)
+		}
+	}
+	if len(want) == 0 {
+		t.Fatal("the system has none of the storage drivers the check looks for")
+	}
+	for _, mod := range want {
+		if !slices.Contains(carried, mod) {
+			t.Errorf("the initramfs lacks %s", mod)
+		}
+	}
+	t.Logf("the initramfs carries %d modules, among them %v", len(carried), want)
+}
+
+// asRoot has the plan and stack of a system mounted at m read as if the
+// helper had run inside that system, where m is /.
+func asRoot(st linuxdisk.Stack, plan linuxdisk.Plan, m string) (linuxdisk.Stack, linuxdisk.Plan) {
+	trim := func(p string) string {
+		if p == m {
+			return "/"
+		}
+		if rest, ok := strings.CutPrefix(p, m+"/"); ok {
+			return "/" + rest
+		}
+		return p
+	}
+	plan.Files = slices.Clone(plan.Files)
+	for i := range plan.Files {
+		plan.Files[i].Target = trim(plan.Files[i].Target)
+	}
+	st.Devices = slices.Clone(st.Devices)
+	for i := range st.Devices {
+		st.Devices[i].Mounts = slices.Clone(st.Devices[i].Mounts)
+		for j := range st.Devices[i].Mounts {
+			st.Devices[i].Mounts[j].Target = trim(st.Devices[i].Mounts[j].Target)
+		}
+	}
+	return st, plan
+}
+
 // TestLabGrowPartitionFillsTheBiggerPartitionOfADisk grows ext4 into its
 // partition on a loop device once the table makes the partition bigger, as
 // a restore target on a Linux disk does after the core wrote the new table.
