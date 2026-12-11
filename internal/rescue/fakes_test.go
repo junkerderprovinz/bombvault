@@ -27,6 +27,8 @@ type fakeRunner struct {
 	inputs  map[string]string
 	replies map[string]string
 	fail    map[string]error
+	// failOnce fails only the first command with this prefix.
+	failOnce map[string]error
 	// do runs beside a command with this prefix, for the files it writes.
 	do map[string]func(args []string)
 }
@@ -45,6 +47,12 @@ func (f *fakeRunner) RunInput(_ context.Context, input, name string, args ...str
 			f.inputs = map[string]string{}
 		}
 		f.inputs[line] = input
+	}
+	for prefix, err := range f.failOnce {
+		if strings.HasPrefix(line, prefix) {
+			delete(f.failOnce, prefix)
+			return "", err
+		}
 	}
 	best := ""
 	for prefix := range f.fail {
