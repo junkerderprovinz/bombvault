@@ -729,7 +729,7 @@ func (r *Repo) LastRunForTarget(targetID string) (*Run, error) {
 		SELECT `+runCols+`
 		FROM runs
 		WHERE target_id = ? AND kind = 'backup'
-		ORDER BY started_at DESC
+		ORDER BY started_at DESC, rowid DESC
 		LIMIT 1`, targetID)
 	run, err := scanRun(row)
 	if errors.Is(err, sql.ErrNoRows) {
@@ -1161,7 +1161,7 @@ func (r *Repo) RunsSince(since int64) ([]Run, error) {
 		SELECT `+runCols+`
 		FROM runs
 		WHERE started_at >= ?
-		ORDER BY started_at DESC`, since)
+		ORDER BY started_at DESC, rowid DESC`, since)
 	if err != nil {
 		return nil, fmt.Errorf("RunsSince: %w", err)
 	}

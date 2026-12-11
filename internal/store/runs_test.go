@@ -293,6 +293,55 @@ func TestRunsSince(t *testing.T) {
 	}
 }
 
+func TestRunsSincePutsTheLaterOfTwoRunsInOneSecondFirst(t *testing.T) {
+	db := store.OpenMem(t)
+	if err := store.Migrate(db); err != nil {
+		t.Fatal(err)
+	}
+	r := store.New(db)
+	tg, err := r.UpsertTarget(store.Target{ContainerName: "sonarr"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	insertRun(t, db, "old", tg.ID, "backup", "success", 100, "s1", "")
+	insertRun(t, db, "tie-a", tg.ID, "backup", "failed", 200, "", "boom")
+	insertRun(t, db, "tie-b", tg.ID, "backup", "success", 200, "s2", "")
+
+	runs, err := r.RunsSince(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var ids []string
+	for _, run := range runs {
+		ids = append(ids, run.ID)
+	}
+	if want := []string{"tie-b", "tie-a", "old"}; !reflect.DeepEqual(ids, want) {
+		t.Fatalf("RunsSince = %v, want %v", ids, want)
+	}
+}
+
+func TestLastRunForTargetTakesTheLaterOfTwoRunsInOneSecond(t *testing.T) {
+	db := store.OpenMem(t)
+	if err := store.Migrate(db); err != nil {
+		t.Fatal(err)
+	}
+	r := store.New(db)
+	tg, err := r.UpsertTarget(store.Target{ContainerName: "sonarr"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	insertRun(t, db, "tie-a", tg.ID, "backup", "skipped", 200, "", "")
+	insertRun(t, db, "tie-b", tg.ID, "backup", "success", 200, "s2", "")
+
+	run, err := r.LastRunForTarget(tg.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if run == nil || run.ID != "tie-b" {
+		t.Fatalf("LastRunForTarget = %+v, want tie-b", run)
+	}
+}
+
 // TestLastRunForTarget expects the newest backup run of the target whatever its
 // status, ignoring other kinds and other targets, and nil when there are no
 // runs.
