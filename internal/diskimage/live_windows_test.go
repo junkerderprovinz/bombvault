@@ -46,6 +46,12 @@ func TestTheRunningSystemDiskRestoresOntoAnEmptyDisk(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// Once the copy carries the same IDs, the original can no longer be
+	// found by them.
+	want, err := local.(diskimage.Describer).Describe(ctx, sys)
+	if err != nil {
+		t.Fatal(err)
+	}
 	repo := &dirRepo{root: filepath.Join(work, "repo")}
 	start := time.Now()
 	res, err := diskimage.Backup(ctx, diskimage.BackupOptions{
@@ -91,10 +97,6 @@ func TestTheRunningSystemDiskRestoresOntoAnEmptyDisk(t *testing.T) {
 
 	// The boot entries find Windows by these IDs, so the copy has to keep
 	// them even with the original still attached.
-	want, err := local.(diskimage.Describer).Describe(ctx, sys)
-	if err != nil {
-		t.Fatal(err)
-	}
 	f, err := os.Open(fmt.Sprintf(`\\.\PhysicalDrive%d`, n))
 	if err != nil {
 		t.Fatal(err)
