@@ -48,3 +48,35 @@ func TestDeviceTargetWritesThePickedDiskOnly(t *testing.T) {
 		t.Errorf("disk holds %q", got)
 	}
 }
+
+func TestSharedDeviceTargetOpensADiskWhileOneOfItsPartitionsIsMounted(t *testing.T) {
+	root := fakeRoot(t.TempDir())
+	root.disk(t, "vdb", "253:16", "2048", "", "vdb1")
+	root.disk(t, "sda", "8:0", "2048", "", "sda1")
+	root.file(t, "sys/block/vdb/serial", "target\n")
+	root.file(t, "dev/vdb", "")
+	root.file(t, "dev/sda", "")
+	root.file(t, "proc/self/mountinfo",
+		"22 1 0:21 / /run/live/medium ro - iso9660 /dev/sda1 ro\n"+
+			"23 1 0:22 / /home rw - ext4 /dev/vdb1 rw\n")
+	want := diskimage.Identity{Serial: "target", Bus: "virtio", Size: 2048 * 512, Sector: 512, PhysSector: 4096}
+
+	if _, err := diskimage.OpenDeviceTarget(string(root), "vdb", want, "vdb", 1); !errors.Is(err, diskimage.ErrTargetBusy) {
+		t.Fatalf("the whole-disk open let a mounted disk through: %v", err)
+	}
+	if _, err := diskimage.OpenSharedDeviceTarget(string(root), "vdb", want, "sda"); !errors.Is(err, diskimage.ErrTargetName) {
+		t.Fatalf("a wrong name opened the disk: %v", err)
+	}
+	boot := diskimage.Identity{Bus: "", Size: 2048 * 512, Sector: 512, PhysSector: 4096}
+	if _, err := diskimage.OpenSharedDeviceTarget(string(root), "sda", boot, "sda"); !errors.Is(err, diskimage.ErrTargetBoot) {
+		t.Fatalf("the disk the computer runs from opened: %v", err)
+	}
+	tgt, err := diskimage.OpenSharedDeviceTarget(string(root), "vdb", want, "vdb")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = tgt.Close() }()
+	if tgt.Name() != filepath.Join(string(root), "dev", "vdb") {
+		t.Errorf("name %s", tgt.Name())
+	}
+}

@@ -26,6 +26,18 @@ var (
 // exclusive open while anything mounts or holds the disk, which also covers
 // what changed since the usage was read.
 func OpenDeviceTarget(root, name string, want Identity, typed string, need int64) (*DeviceTarget, error) {
+	return openDevice(root, name, want, typed, need, true)
+}
+
+// OpenSharedDeviceTarget opens the disk name for a restore into one of its
+// partitions while the system keeps using the others. The disk is not opened
+// exclusively, so the caller takes each partition from the system before it
+// writes there.
+func OpenSharedDeviceTarget(root, name string, want Identity, typed string) (*DeviceTarget, error) {
+	return openDevice(root, name, want, typed, 0, false)
+}
+
+func openDevice(root, name string, want Identity, typed string, need int64, exclusive bool) (*DeviceTarget, error) {
 	dev, err := ReadBlockDevice(root, name)
 	if err != nil {
 		return nil, err
@@ -34,10 +46,16 @@ func OpenDeviceTarget(root, name string, want Identity, typed string, need int64
 	if err != nil {
 		return nil, err
 	}
+	flags := os.O_RDWR | unix.O_CLOEXEC
+	if exclusive {
+		flags |= unix.O_EXCL
+	} else {
+		usage = Usage{BootDisk: usage.BootDisk}
+	}
 	if err := CheckTarget(dev, want, typed, usage, need); err != nil {
 		return nil, err
 	}
-	f, err := os.OpenFile(filepath.Join(root, "dev", name), os.O_RDWR|unix.O_EXCL|unix.O_CLOEXEC, 0) //nolint:gosec // G304: the disk the person picked and named
+	f, err := os.OpenFile(filepath.Join(root, "dev", name), flags, 0) //nolint:gosec // G304: the disk the person picked and named
 	if errors.Is(err, unix.EBUSY) {
 		return nil, fmt.Errorf("%w: the system holds it", ErrTargetBusy)
 	}
@@ -46,6 +64,9 @@ func OpenDeviceTarget(root, name string, want Identity, typed string, need int64
 	}
 	return &DeviceTarget{f: f, id: dev.Identity}, nil
 }
+
+// Name is the path of the disk's device.
+func (t *DeviceTarget) Name() string { return t.f.Name() }
 
 func (t *DeviceTarget) WriteAt(p []byte, off int64) (int, error) { return t.f.WriteAt(p, off) }
 
