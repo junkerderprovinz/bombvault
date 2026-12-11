@@ -3,6 +3,7 @@ package diskimage_test
 import (
 	"bytes"
 	"context"
+	"encoding/binary"
 	"encoding/hex"
 	"fmt"
 	"os"
@@ -11,6 +12,7 @@ import (
 	"regexp"
 	"strings"
 	"testing"
+	"unicode/utf16"
 
 	"golang.org/x/sys/windows/registry"
 
@@ -232,6 +234,9 @@ func freshIDsBoot(t *testing.T, style string) {
 	patched := osDevice(t, bboot+bcdRel, id)
 	scratch := filepath.Join(dir, "scratch", "BCD")
 	fresh := osDevice(t, scratch, bootEntry(t, scratch, accessPath(t, b.disk, winPart, "")))
+	// A partition on a VHD is named together with the VHD's file, which is
+	// the one thing the two entries may differ in.
+	patched = bytes.ReplaceAll(patched, utf16Bytes(`\`+filepath.Base(a.path)), utf16Bytes(`\`+filepath.Base(b.path)))
 	if !bytes.Equal(patched, fresh) {
 		t.Fatalf("the copy's boot entry names\n%x\nwhere bcdedit writes\n%x", patched, fresh)
 	}
@@ -247,6 +252,14 @@ func mountedDevice(t *testing.T, disk, part int) string {
 		return hex.EncodeToString([]byte("DMIO:ID:")) + hex.EncodeToString(mustGUIDBytes(t, out))
 	}
 	return out
+}
+
+func utf16Bytes(s string) []byte {
+	var b []byte
+	for _, r := range utf16.Encode([]rune(s)) {
+		b = binary.LittleEndian.AppendUint16(b, r)
+	}
+	return b
 }
 
 func mustGUIDBytes(t *testing.T, s string) []byte {

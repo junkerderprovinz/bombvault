@@ -182,7 +182,7 @@ func mbrDevice(offset int64, sig uint32) []byte {
 	binary.LittleEndian.PutUint32(b[0x10:], 6)
 	binary.LittleEndian.PutUint32(b[0x18:], 0x48)
 	binary.LittleEndian.PutUint64(b[0x20:], uint64(offset)) //nolint:gosec // G115: a test offset
-	binary.LittleEndian.PutUint32(b[0x30:], 1)
+	binary.LittleEndian.PutUint32(b[0x34:], 1)
 	binary.LittleEndian.PutUint32(b[0x38:], sig)
 	return b
 }

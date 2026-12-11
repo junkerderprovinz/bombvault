@@ -198,9 +198,9 @@ func patchIDs(v []byte, c IDChange, form idForm) ([]byte, bool) {
 			break
 		}
 		// A partition device names an MBR disk by the signature at 0x38 and
-		// says so at 0x30; a device inside a file device sits further in.
+		// says so at 0x34. A device inside a file device sits further in.
 		for i := 0; i+0x48 <= len(out); i += 4 {
-			if binary.LittleEndian.Uint32(out[i+0x10:]) == 6 && binary.LittleEndian.Uint32(out[i+0x30:]) == 1 && binary.LittleEndian.Uint32(out[i+0x38:]) == uint32(old) {
+			if binary.LittleEndian.Uint32(out[i+0x10:]) == 6 && binary.LittleEndian.Uint32(out[i+0x34:]) == 1 && binary.LittleEndian.Uint32(out[i+0x38:]) == uint32(old) {
 				binary.LittleEndian.PutUint32(out[i+0x38:], uint32(sig))
 			}
 		}
