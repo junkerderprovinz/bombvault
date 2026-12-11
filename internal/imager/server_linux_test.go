@@ -55,6 +55,8 @@ func startServer(t *testing.T, uid int) *Client {
 			return fixture(t, "luks2-dump.json"), nil
 		case "findmnt":
 			return []byte(`{"filesystems":[]}`), nil
+		case "btrfs":
+			return nil, nil
 		}
 		return nil, errors.New("not in this test: " + name + " " + strings.Join(args, " "))
 	}

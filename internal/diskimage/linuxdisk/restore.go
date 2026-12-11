@@ -66,6 +66,9 @@ const (
 	// NoteInitramfsKept says the system's initramfs could not be rebuilt for
 	// the new machine and stays as it was.
 	NoteInitramfsKept = "initramfs-kept"
+	// NoteSubvolumesLeftOut names the btrfs subvolumes the image holds no
+	// copy of.
+	NoteSubvolumesLeftOut = "subvolumes-left-out"
 )
 
 // Taken is what other attached disks hold already, which the restored
@@ -470,6 +473,11 @@ func (r *restorer) fileSystem(f FileSet) error {
 	if f.FSType != "btrfs" {
 		return nil
 	}
+	if d, ok := r.s.Device(f.Device); ok {
+		if left := r.s.LeftOutSubvolumes(d); len(left) > 0 {
+			r.notes = append(r.notes, Note{Code: NoteSubvolumesLeftOut, Text: fmt.Sprintf(subvolumesLeftOutText, dev, strings.Join(left, ", "))})
+		}
+	}
 	var subvols []string
 	for _, o := range r.p.Files {
 		if o.Device == f.Device && o.Root != "" && o.Root != "/" {
@@ -483,7 +491,11 @@ func (r *restorer) fileSystem(f FileSet) error {
 	r.run(StepRun, "Prepare the subvolumes of "+dev, []string{"mkdir", "-p", tmp})
 	r.run(StepRun, "Mount "+dev, []string{"mount", dev, tmp})
 	for _, sv := range subvols {
-		r.run(StepRun, "Create subvolume "+sv, []string{"btrfs", "subvolume", "create", path.Join(tmp, sv)})
+		at := path.Join(tmp, sv)
+		if dir := path.Dir(at); dir != tmp {
+			r.run(StepRun, "Make the folder of subvolume "+sv, []string{"mkdir", "-p", dir})
+		}
+		r.run(StepRun, "Create subvolume "+sv, []string{"btrfs", "subvolume", "create", at})
 	}
 	r.run(StepRun, "Unmount "+dev, []string{"umount", tmp})
 	return nil
@@ -805,6 +817,9 @@ const initramfsKeptText = "This disk now starts in a different computer from the
 
 const firmwareFallbackText = "The restore ran on another machine or from the rescue stick, so the computer this disk boots in has no firmware entry for it yet. " +
 	"On first start the firmware boots it from the fallback path EFI/BOOT/BOOTX64.EFI, and systems that boot through shim add the entry then."
+
+const subvolumesLeftOutText = "These btrfs subvolumes on %s aren't in the image, so they didn't come back: %s. The image leaves out read-only snapshots, such as snapper's, since each would come back as a full copy. " +
+	"It also leaves out a subvolume that holds the swap file in use, because btrfs can't snapshot it, and any subvolume the running system didn't show."
 
 // rootOnZFS tells whether the root file system is a ZFS dataset. Its pool
 // comes back with a new GUID, so its boot always needs repair.
