@@ -265,3 +265,72 @@ func TestADiskThatChangedSizeIsReadWhole(t *testing.T) {
 		t.Fatal("the grown disk does not match")
 	}
 }
+
+// innerSource opens the disks it is asked for and one more that lives
+// inside them, the way a ZFS pool carries its volumes.
+type innerSource struct {
+	diskimage.Source
+	inner *rawDisk
+}
+
+func (s innerSource) Open(ctx context.Context, ids []diskimage.Identity) ([]diskimage.Disk, error) {
+	disks, err := s.Source.Open(ctx, ids)
+	return append(disks, s.inner), err
+}
+
+type rawDisk struct {
+	*bytes.Reader
+	id diskimage.Identity
+}
+
+func (d *rawDisk) Layout() diskimage.Layout {
+	return diskimage.Layout{Identity: d.id, Scheme: diskimage.SchemeRaw}
+}
+
+func (d *rawDisk) Used(context.Context) ([]diskimage.Range, error) {
+	return []diskimage.Range{{Off: 0, Len: d.id.Size}}, nil
+}
+
+func (d *rawDisk) Close() error { return nil }
+
+func TestADiskInsideTheSetIsImagedUnderAKeyOfItsOwn(t *testing.T) {
+	r := newRun(t, 4<<20)
+	data := bytes.Repeat([]byte("zvol"), 1<<18)
+	vol := &rawDisk{Reader: bytes.NewReader(data), id: diskimage.Identity{Serial: "zvol-tank-vol", Model: "ZFS volume", Size: int64(len(data))}}
+	r.opts.Source = innerSource{Source: r.opts.Source, inner: vol}
+	res := r.backup()
+	if len(res.Disks) != 2 || res.Disks[1].Key != "zvol-tank-vol" {
+		t.Fatalf("disks %+v", res.Disks)
+	}
+	id, snap := r.repo.Latest()
+	var set diskimage.SetManifest
+	if err := json.Unmarshal(snap.Files[diskimage.SetManifestName].Data, &set); err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Equal(set.Disks, []string{"SNA", "zvol-tank-vol"}) {
+		t.Fatalf("set manifest lists %v", set.Disks)
+	}
+	target := diskimage.Identity{Serial: "NEWVOL", Size: int64(len(data))}
+	plan, err := diskimage.PlanRestore(context.Background(), r.repo, id, "zvol-tank-vol", target, diskimage.GrowNone)
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := filepath.Join(r.dir, "vol.img")
+	tgt, err := diskimage.CreateImageTarget(p, target)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := diskimage.Restore(context.Background(), diskimage.RestoreOptions{Repo: r.repo, Plan: plan, Target: tgt}); err != nil {
+		t.Fatal(err)
+	}
+	if err := tgt.Close(); err != nil {
+		t.Fatal(err)
+	}
+	got, err := os.ReadFile(p) //nolint:gosec // a temp file of the test
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(got, data) {
+		t.Fatal("the volume came back different")
+	}
+}
