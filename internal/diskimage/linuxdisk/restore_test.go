@@ -331,6 +331,8 @@ func TestRestoreCreatesThePoolWithItsVdevsAndDatasets(t *testing.T) {
 		"zfs create -u -o canmount=off labzfs/off",
 		"zfs create -u -o encryption=aes-256-gcm -o keyformat=passphrase -o keylocation=prompt labzfs/secret",
 		"zfs create -V 67108864 -o refreservation=70254592 labzfs/vol",
+		"udevadm wait --settle --timeout=60 /dev/zvol/labzfs/vol",
+		"blocks labzfs/vol -> /dev/zvol/labzfs/vol",
 		"zfs mount labzfs",
 		"files /m/mnt/z",
 		"mount -t zfs labzfs/legacy /m/mnt/legacy",

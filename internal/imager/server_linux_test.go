@@ -191,3 +191,39 @@ func TestHelperReadsADatasetFromARecursiveSnapshotOfItsPool(t *testing.T) {
 		t.Fatalf("release ran %q, want %q", calls, want)
 	}
 }
+
+func TestHelperReadsAZFSVolumeThroughAReadOnlyCloneOfItsSnapshot(t *testing.T) {
+	var calls []string
+	srv := &Server{StateDir: t.TempDir(), Run: func(_ context.Context, name string, args ...string) ([]byte, error) {
+		if name == "findmnt" {
+			return []byte(`{"filesystems":[]}`), nil
+		}
+		calls = append(calls, name+" "+strings.Join(args, " "))
+		return nil, nil
+	}}
+	x := &session{srv: srv}
+	ctx := context.Background()
+	dev, err := x.volumePath(ctx, "tank/vm/disk0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	clone := "tank/vm/disk0-" + zfsSnapName
+	if dev != "/dev/zvol/"+clone {
+		t.Fatalf("device %q", dev)
+	}
+	want := []string{
+		"zfs destroy -r tank@" + zfsSnapName,
+		"zfs snapshot -r tank@" + zfsSnapName,
+		"zfs clone -o readonly=on -o volmode=dev tank/vm/disk0@" + zfsSnapName + " " + clone,
+		"udevadm wait --settle --timeout=60 " + dev,
+	}
+	if !slices.Equal(calls, want) {
+		t.Fatalf("calls = %q\nwant %q", calls, want)
+	}
+	calls = nil
+	x.release(ctx)
+	want = []string{"zfs destroy " + clone, "zfs destroy -r tank@" + zfsSnapName}
+	if !slices.Equal(calls, want) {
+		t.Fatalf("release ran %q, want %q", calls, want)
+	}
+}

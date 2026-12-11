@@ -272,6 +272,18 @@ func (s *Stack) PoolOf(device string) (Pool, bool) {
 	return Pool{}, false
 }
 
+// Dataset finds a ZFS dataset by name.
+func (s *Stack) Dataset(name string) (Dataset, bool) {
+	for _, p := range s.Pools {
+		for _, ds := range p.Datasets {
+			if ds.Name == name {
+				return ds, true
+			}
+		}
+	}
+	return Dataset{}, false
+}
+
 // Members lists every device of the pool.
 func (p Pool) Members() []string {
 	var out []string

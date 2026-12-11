@@ -184,6 +184,15 @@ func (set *Set) build(names []string) error {
 		d.SetFiles(files)
 		set.disks = append(set.disks, d)
 	}
+	for _, name := range plan.Volumes {
+		f, ok := set.files["zvol:"+name]
+		ds, found := st.Dataset(name)
+		if !ok || !found {
+			return fmt.Errorf("the helper did not open the ZFS volume %s", name)
+		}
+		set.disks = append(set.disks, linuxdisk.NewVolume(ds, f, set.closeOne))
+		set.names = append(set.names, name)
+	}
 	set.open = len(set.disks)
 	return nil
 }
@@ -234,7 +243,8 @@ func (set *Set) recordsFor(name string) (map[string][]byte, error) {
 // Disks returns the disks of the set.
 func (set *Set) Disks() []diskimage.Disk { return set.disks }
 
-// Names are the device names of the disks, in the order of Disks.
+// Names are the device names of the disks, then the dataset names of the
+// ZFS volumes, in the order of Disks.
 func (set *Set) Names() []string { return set.names }
 
 // Paths are where the helper shows each file set of the plan.

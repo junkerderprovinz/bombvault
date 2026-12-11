@@ -178,6 +178,9 @@ func TestPlanBacksUpEveryMountedDatasetThroughZFS(t *testing.T) {
 	if !slices.Equal(got, want) {
 		t.Fatalf("file sets %v, want %v", got, want)
 	}
+	if !slices.Equal(p.Volumes, []string{"labzfs/vol"}) {
+		t.Fatalf("volumes %v, want labzfs/vol imaged as blocks", p.Volumes)
+	}
 }
 
 func TestSelectRefusesHalfAPool(t *testing.T) {

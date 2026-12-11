@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"io"
+	"slices"
 	"testing"
 
 	"github.com/junkerderprovinz/bombvault/internal/diskimage"
@@ -281,5 +282,29 @@ func TestDiskUsedLeavesAnImportedPoolToRestic(t *testing.T) {
 	}
 	if overlapsAny(used, part.Start, part.Size) {
 		t.Fatalf("the pool member is read as blocks: %v", used)
+	}
+}
+
+func TestAZFSVolumeIsImagedWholeAsADiskOfItsOwn(t *testing.T) {
+	data := bytes.Repeat([]byte{7}, 4096)
+	closed := false
+	d := NewVolume(Dataset{Name: "tank/vm/disk0", Type: "volume", VolSize: int64(len(data))}, bytes.NewReader(data), func() error {
+		closed = true
+		return nil
+	})
+	l := d.Layout()
+	if l.Scheme != diskimage.SchemeRaw || l.Identity.Size != 4096 || l.Identity.Serial != "zvol-tank-vm-disk0" || l.Identity.Model != "ZFS volume" {
+		t.Fatalf("layout %+v", l)
+	}
+	used, err := d.Used(context.Background())
+	if err != nil || !slices.Equal(used, []Range{{Off: 0, Len: 4096}}) {
+		t.Fatalf("used %v, %v", used, err)
+	}
+	b := make([]byte, 16)
+	if _, err := d.ReadAt(b, 100); err != nil || b[0] != 7 {
+		t.Fatalf("read %v, %v", b, err)
+	}
+	if err := d.Close(); err != nil || !closed {
+		t.Fatal("closing the volume did not release it")
 	}
 }

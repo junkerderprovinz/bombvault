@@ -522,6 +522,12 @@ func (r *restorer) pool(p Pool) error {
 		}
 		r.run(StepRun, "Create the dataset "+ds.Name, append(append(cmd, opts...), ds.Name)).Stdin = key
 		r.keyLocation(ds)
+		if slices.Contains(r.p.Volumes, ds.Name) {
+			dev := "/dev/zvol/" + ds.Name
+			r.run(StepRun, "Wait for "+dev, []string{"udevadm", "wait", "--settle", "--timeout=60", dev})
+			s := r.run(StepBlocks, "Write the image of "+ds.Name, nil)
+			s.Disk, s.Target = ds.Name, dev
+		}
 	}
 	if bootfs := p.Props["bootfs"]; bootfs != "" {
 		r.run(StepRun, "Set the boot file system of "+p.Name, []string{"zpool", "set", "bootfs=" + bootfs, p.Name})
@@ -562,15 +568,9 @@ func (r *restorer) keyLocation(ds Dataset) {
 	}
 }
 
-func (r *restorer) dataset(name string) Dataset {
-	for _, p := range r.s.Pools {
-		for _, ds := range p.Datasets {
-			if ds.Name == name {
-				return ds
-			}
-		}
-	}
-	return Dataset{}
+func (r *restorer) legacy(name string) bool {
+	ds, _ := r.s.Dataset(name)
+	return ds.Mountpoint == "legacy"
 }
 
 func sortedKeys(m map[string]string) []string {
@@ -604,7 +604,7 @@ func (r *restorer) mountAndRestore() {
 		r.run(StepRun, "Make the mount point "+at, []string{"mkdir", "-p", at})
 		cmd := []string{"mount"}
 		switch {
-		case f.FSType == "zfs" && r.dataset(f.Device).Mountpoint == "legacy":
+		case f.FSType == "zfs" && r.legacy(f.Device):
 			cmd = append(cmd, "-t", "zfs", f.Device, at)
 		case f.FSType == "zfs":
 			cmd = []string{"zfs", "mount", f.Device}

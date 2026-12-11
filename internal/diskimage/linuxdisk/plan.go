@@ -57,6 +57,9 @@ type Plan struct {
 	// Raw names the boot partitions copied from the live disk, checked to
 	// read the same twice.
 	Raw []string `json:"raw,omitempty"`
+	// Volumes are the ZFS volumes imaged block for block beside the disks,
+	// by dataset name.
+	Volumes []string `json:"volumes,omitempty"`
 }
 
 // SnapshotLV is a snapshot of one logical volume.
@@ -191,8 +194,11 @@ func PlanSet(s Stack) Plan {
 	}
 	for _, pool := range s.Pools {
 		for _, ds := range pool.Datasets {
-			if ds.Type == "filesystem" && ds.Target != "" {
+			switch {
+			case ds.Type == "filesystem" && ds.Target != "":
 				p.Files = append(p.Files, FileSet{Device: ds.Name, FSType: "zfs", Target: ds.Target, Via: ViaZFS})
+			case ds.Type == "volume":
+				p.Volumes = append(p.Volumes, ds.Name)
 			}
 		}
 	}

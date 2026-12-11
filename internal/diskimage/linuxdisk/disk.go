@@ -7,6 +7,7 @@ import (
 	"io"
 	"maps"
 	"slices"
+	"strings"
 
 	"github.com/junkerderprovinz/bombvault/internal/diskimage"
 )
@@ -363,3 +364,26 @@ func (v *volumeReader) ReadAt(p []byte, off int64) (int, error) {
 	}
 	return n, nil
 }
+
+// NewVolume is the ZFS volume ds read through r, imaged whole as a disk of
+// its own beside the disks of its pool. closeFn releases r.
+func NewVolume(ds Dataset, r io.ReaderAt, closeFn func() error) diskimage.Disk {
+	return &zvol{ReaderAt: r, ds: ds, close: closeFn}
+}
+
+type zvol struct {
+	io.ReaderAt
+	ds    Dataset
+	close func() error
+}
+
+func (v *zvol) Layout() diskimage.Layout {
+	id := diskimage.Identity{Serial: "zvol-" + strings.ReplaceAll(v.ds.Name, "/", "-"), Model: "ZFS volume", Size: v.ds.VolSize}
+	return diskimage.Layout{Identity: id, Scheme: diskimage.SchemeRaw}
+}
+
+func (v *zvol) Used(context.Context) ([]Range, error) {
+	return []Range{{Off: 0, Len: v.ds.VolSize}}, nil
+}
+
+func (v *zvol) Close() error { return v.close() }

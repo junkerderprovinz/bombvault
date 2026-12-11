@@ -320,6 +320,17 @@ func (x *session) open(ctx context.Context, cn conn, disks []string) error {
 		}
 		opened.Paths = append(opened.Paths, path)
 	}
+	for _, ds := range plan.Volumes {
+		dev, err := x.volumePath(ctx, ds)
+		if err != nil {
+			return err
+		}
+		fd, err := unix.Open(dev, unix.O_RDONLY|unix.O_CLOEXEC, 0)
+		if err != nil {
+			return err
+		}
+		add("zvol:"+ds, fd)
+	}
 	for _, name := range plan.Raw {
 		d, _ := st.Device(name)
 		if len(d.Mounts) == 0 {
@@ -456,20 +467,8 @@ func (x *session) fileSetPath(ctx context.Context, st linuxdisk.Stack, f linuxdi
 		})
 		return snap, nil
 	case linuxdisk.ViaZFS:
-		pool, _, _ := strings.Cut(f.Device, "/")
-		if !x.pools[pool] {
-			// A snapshot left by a run that died goes first.
-			_, _ = x.srv.Run(ctx, "zfs", "destroy", "-r", pool+"@"+zfsSnapName)
-			if _, err := x.srv.Run(ctx, "zfs", "snapshot", "-r", pool+"@"+zfsSnapName); err != nil {
-				return "", fmt.Errorf("ZFS snapshot of %s: %w", pool, err)
-			}
-			if x.pools == nil {
-				x.pools = map[string]bool{}
-			}
-			x.pools[pool] = true
-			x.undo = append(x.undo, func(ctx context.Context) error {
-				return x.srv.destroyZFSSnapshot(ctx, pool)
-			})
+		if err := x.snapshotPool(ctx, f.Device); err != nil {
+			return "", err
 		}
 		// The snapshot is mounted on its own rather than read through
 		// .zfs/snapshot: automounting one snapshot from several threads at
@@ -512,6 +511,51 @@ func (x *session) fileSetPath(ctx context.Context, st linuxdisk.Stack, f linuxdi
 		return mnt, nil
 	}
 	return f.Target, nil
+}
+
+// snapshotPool takes the recursive snapshot of the pool dataset ds lies
+// in, once per session.
+func (x *session) snapshotPool(ctx context.Context, ds string) error {
+	pool, _, _ := strings.Cut(ds, "/")
+	if x.pools[pool] {
+		return nil
+	}
+	// A snapshot left by a run that died goes first.
+	_, _ = x.srv.Run(ctx, "zfs", "destroy", "-r", pool+"@"+zfsSnapName)
+	if _, err := x.srv.Run(ctx, "zfs", "snapshot", "-r", pool+"@"+zfsSnapName); err != nil {
+		return fmt.Errorf("ZFS snapshot of %s: %w", pool, err)
+	}
+	if x.pools == nil {
+		x.pools = map[string]bool{}
+	}
+	x.pools[pool] = true
+	x.undo = append(x.undo, func(ctx context.Context) error {
+		return x.srv.destroyZFSSnapshot(ctx, pool)
+	})
+	return nil
+}
+
+// volumePath clones the snapshot of the ZFS volume ds and returns the
+// clone's device. A snapshot has no device of its own unless snapdev is
+// set on the volume, and volmode=dev keeps the kernel from reading a
+// partition table inside it.
+func (x *session) volumePath(ctx context.Context, ds string) (string, error) {
+	if err := x.snapshotPool(ctx, ds); err != nil {
+		return "", err
+	}
+	clone := ds + "-" + zfsSnapName
+	if _, err := x.srv.Run(ctx, "zfs", "clone", "-o", "readonly=on", "-o", "volmode=dev", ds+"@"+zfsSnapName, clone); err != nil {
+		return "", fmt.Errorf("clone the ZFS snapshot of %s: %w", ds, err)
+	}
+	x.undo = append(x.undo, func(ctx context.Context) error {
+		_, err := x.srv.Run(ctx, "zfs", "destroy", clone)
+		return err
+	})
+	dev := "/dev/zvol/" + clone
+	if _, err := x.srv.Run(ctx, "udevadm", "wait", "--settle", "--timeout=60", dev); err != nil {
+		return "", fmt.Errorf("the device of %s did not show up: %w", ds, err)
+	}
+	return dev, nil
 }
 
 // mountName is a folder name for a file set that stays the same from run
@@ -720,7 +764,7 @@ func (x *session) release(ctx context.Context) {
 
 // Sweep removes what an earlier helper left when it died mid-run: its
 // volume snapshots, the mounts of them, the btrfs snapshots beside the
-// subvolumes and the ZFS snapshots of the pools.
+// subvolumes, the clones of ZFS volumes and the ZFS snapshots of the pools.
 func (s *Server) Sweep(ctx context.Context) {
 	if out, err := s.Run(ctx, "findmnt", "-J", "-o", "TARGET,FSTYPE"); err == nil {
 		var m struct {
@@ -736,6 +780,16 @@ func (s *Server) Sweep(ctx context.Context) {
 					if _, err := os.Stat(snap); err == nil {
 						_, _ = s.Run(ctx, "btrfs", "subvolume", "delete", snap)
 					}
+				}
+			}
+		}
+	}
+	if out, err := s.Run(ctx, "zfs", "list", "-H", "-t", "volume", "-o", "name,origin"); err == nil {
+		for _, line := range strings.Split(string(out), "\n") {
+			name, origin, _ := strings.Cut(line, "\t")
+			if vol, snap, ok := strings.Cut(origin, "@"); ok && snap == zfsSnapName && name == vol+"-"+zfsSnapName {
+				if _, err := s.Run(ctx, "zfs", "destroy", name); err != nil {
+					log.Printf("imager: remove %s: %v", name, err)
 				}
 			}
 		}
