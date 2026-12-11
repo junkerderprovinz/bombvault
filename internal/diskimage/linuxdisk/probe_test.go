@@ -157,6 +157,27 @@ func TestProbeKnowsTheSystem(t *testing.T) {
 	}
 }
 
+// Fedora and the RHEL family boot UEFI machines through the signed grub in
+// the ESP, so the restore leaves it alone even with the EFI modules there.
+func TestProbeKeepsTheEFIGrubOfFedoraAndItsRelatives(t *testing.T) {
+	for _, release := range []string{"ID=fedora\n", "ID=\"rocky\"\nID_LIKE=\"rhel centos fedora\"\n"} {
+		root := fstest.MapFS{
+			"etc/os-release":                     {Data: []byte(release)},
+			"boot/grub2/grub.cfg":                {},
+			"usr/bin/dracut":                     {},
+			"usr/lib/grub/x86_64-efi/kernel.img": {},
+		}
+		sys := probeSystem(root)
+		if sys["linux.bootloader"] != "grub2" || sys["linux.grub-efi"] != "" {
+			t.Errorf("%q: %v", release, sys)
+		}
+	}
+	sys := probeSystem(fstest.MapFS{"etc/os-release": {Data: []byte("ID=arch\n")}, "usr/lib/grub/x86_64-efi/kernel.img": {}})
+	if sys["linux.grub-efi"] != "x86_64-efi" {
+		t.Errorf("arch: %v", sys)
+	}
+}
+
 func TestProbeLeavesLoopDevicesOutUnlessAsked(t *testing.T) {
 	run, root := fakeMachine(t, "stack577")
 	s, err := Probe(context.Background(), run, root, ProbeOptions{})

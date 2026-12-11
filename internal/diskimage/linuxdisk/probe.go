@@ -392,6 +392,7 @@ func probeSystem(root fs.FS) map[string]string {
 	if err != nil {
 		b, err = fs.ReadFile(root, "usr/lib/os-release")
 	}
+	var like []string
 	if err == nil {
 		for _, f := range tableLines(b) {
 			k, v, _ := strings.Cut(strings.Join(f, " "), "=")
@@ -401,6 +402,8 @@ func probeSystem(root fs.FS) map[string]string {
 				sys["linux.distro"] = v
 			case "ID":
 				sys["linux.id"] = v
+			case "ID_LIKE":
+				like = strings.Fields(v)
 			}
 		}
 	}
@@ -426,7 +429,10 @@ func probeSystem(root fs.FS) map[string]string {
 	if exists("etc/zfs/zpool.cache") {
 		sys["linux.zpool-cache"] = "etc/zfs/zpool.cache"
 	}
-	if exists("usr/lib/grub/x86_64-efi") {
+	// Fedora and its relatives boot UEFI machines through the signed grub in
+	// the ESP, and their grub2-install refuses EFI targets.
+	fedora := sys["linux.id"] == "fedora" || slices.Contains(like, "fedora")
+	if exists("usr/lib/grub/x86_64-efi") && !fedora {
 		sys["linux.grub-efi"] = "x86_64-efi"
 	}
 	if exists("sys/firmware/efi") {
