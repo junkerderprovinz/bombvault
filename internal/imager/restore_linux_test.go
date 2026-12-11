@@ -8,6 +8,7 @@ import (
 	"net"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"testing/fstest"
@@ -132,8 +133,11 @@ func restoreServer(t *testing.T) (c *Client, disk string, steps *[]string, resti
 			}
 			return nil, errors.New("not in this test")
 		},
-		RunStep: func(_ context.Context, _ []byte, name string, args ...string) error {
+		RunStep: func(_ context.Context, stdin []byte, name string, args ...string) error {
 			ran = append(ran, name+" "+strings.Join(args, " "))
+			if name == "cryptsetup" && slices.Contains(args, "-") && string(stdin) != "pw" {
+				return errors.New("exit status 2")
+			}
 			return nil
 		},
 	}
@@ -161,7 +165,12 @@ func restoreServer(t *testing.T) (c *Client, disk string, steps *[]string, resti
 
 func fileModeRecords(t *testing.T) map[string][]byte {
 	t.Helper()
-	st := linuxdisk.Stack{
+	return recordsOf(t, systemDisk())
+}
+
+// systemDisk is a disk with an ESP and the root file system.
+func systemDisk() linuxdisk.Stack {
+	return linuxdisk.Stack{
 		System: map[string]string{"linux.bootloader": "grub", "linux.grub-efi": "x86_64-efi"},
 		Devices: []linuxdisk.Device{
 			{Name: "sda", Kind: linuxdisk.KindDisk, Size: 200 << 20, PTType: "gpt"},
@@ -169,6 +178,10 @@ func fileModeRecords(t *testing.T) map[string][]byte {
 			{Name: "sda2", Kind: linuxdisk.KindPart, Parents: []string{"sda"}, PartN: 2, Size: 64 << 20, FSType: "ext4", UUID: "0f3c7d6e-3b8a-4e43-9a4c-2b1f6f0e7a11", Mounts: []linuxdisk.Mount{{Target: "/", Root: "/"}}},
 		},
 	}
+}
+
+func recordsOf(t *testing.T, st linuxdisk.Stack) map[string][]byte {
+	t.Helper()
 	recs := map[string][]byte{"sfdisk/sda.dump": []byte("label: gpt\ndevice: /dev/sda\n\n/dev/sda2 : start=4096, size=131072\n")}
 	for name, v := range map[string]any{
 		linuxdisk.RecordStack: st, linuxdisk.RecordPlan: linuxdisk.PlanSet(st),
@@ -186,8 +199,8 @@ func fileModeRecords(t *testing.T) map[string][]byte {
 func TestTheHelperRestoresTheFilesOfAnImageOntoTheDiskItOpenedForIt(t *testing.T) {
 	c, disk, ran, out := restoreServer(t)
 	ctx := context.Background()
-	req := RestoreRequest{Device: "vdb", Records: fileModeRecords(t), Repo: "/srv/repo", Env: map[string]string{"RESTIC_PASSWORD": "pw", "RESTIC_TEST_OUT": out}}
-	if _, err := c.Restore(ctx, req, nil); err == nil || !strings.Contains(err.Error(), "not the disk") {
+	req := RestoreRequest{Devices: map[string]string{"sda": "vdb"}, Records: fileModeRecords(t), Repo: "/srv/repo", Env: map[string]string{"RESTIC_PASSWORD": "pw", "RESTIC_TEST_OUT": out}}
+	if _, err := c.Restore(ctx, req, nil); err == nil || !strings.Contains(err.Error(), "not a disk this restore wrote") {
 		t.Fatalf("a restore onto a disk the session did not open: %v", err)
 	}
 	f, err := c.Target(ctx, "vdb")
@@ -197,7 +210,7 @@ func TestTheHelperRestoresTheFilesOfAnImageOntoTheDiskItOpenedForIt(t *testing.T
 	if _, err := f.WriteAt([]byte("blocks"), 512); err != nil {
 		t.Fatal(err)
 	}
-	if err := c.Sync(ctx); err != nil {
+	if err := c.Sync(ctx, "vdb"); err != nil {
 		t.Fatal(err)
 	}
 	_ = f.Close()
@@ -228,5 +241,34 @@ func TestTheHelperRestoresTheFilesOfAnImageOntoTheDiskItOpenedForIt(t *testing.T
 	}
 	if len(notes) == 0 || notes[0].Code != linuxdisk.NoteFirmwareFallback {
 		t.Errorf("notes %+v", notes)
+	}
+}
+
+func TestTheHelperTriesThePassphraseOfAnEncryptedImageAndRestoresWithIt(t *testing.T) {
+	c, _, ran, out := restoreServer(t)
+	ctx := context.Background()
+	st := systemDisk()
+	st.Devices[2].FSType, st.Devices[2].Mounts = "crypto_LUKS", nil
+	st.Devices = append(st.Devices, linuxdisk.Device{Name: "dm-0", Kind: linuxdisk.KindCrypt, Parents: []string{"sda2"}, FSType: "ext4", UUID: "9d0e", Mounts: []linuxdisk.Mount{{Target: "/", Root: "/"}}})
+	st.Crypts = []linuxdisk.Crypt{{Device: "sda2", Mapper: "root", UUID: "c7a1", Type: "luks2"}}
+	recs := recordsOf(t, st)
+	recs["luks/c7a1.img"] = []byte("header")
+
+	err := c.CheckKeys(ctx, RestoreRequest{Records: recs, Keys: map[string][]byte{"c7a1": []byte("wrong")}})
+	if e := (*Error)(nil); !errors.As(err, &e) || e.Code != CodeKey || !strings.Contains(err.Error(), "doesn't open") {
+		t.Fatalf("a wrong passphrase: %v", err)
+	}
+	if err := c.CheckKeys(ctx, RestoreRequest{Records: recs, Keys: map[string][]byte{"c7a1": []byte("pw")}}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := c.Target(ctx, "vdb"); err != nil {
+		t.Fatal(err)
+	}
+	req := RestoreRequest{Devices: map[string]string{"sda": "vdb"}, Records: recs, Keys: map[string][]byte{"c7a1": []byte("pw")}, Repo: "/srv/repo", Env: map[string]string{"RESTIC_PASSWORD": "pw", "RESTIC_TEST_OUT": out}}
+	if _, err := c.Restore(ctx, req, nil); err != nil {
+		t.Fatal(err)
+	}
+	if steps := strings.Join(*ran, "\n"); !strings.Contains(steps, "cryptsetup open --key-file - ") {
+		t.Errorf("steps:\n%s", steps)
 	}
 }

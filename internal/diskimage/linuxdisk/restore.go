@@ -46,13 +46,44 @@ type RestorePlan struct {
 	Changed map[string]string `json:"changed,omitempty"`
 	// Notes are what the person restoring should know about the result.
 	Notes []Note `json:"notes,omitempty"`
+	// Secrets are the passphrases the restore takes from its Keys.
+	Secrets []Secret `json:"secrets,omitempty"`
+	// Renamed are the groups and pools that come back under a new name,
+	// and Records the records the plan wrote for them, which go before the
+	// image's own.
+	Renamed []Rename          `json:"renamed,omitempty"`
+	Records map[string][]byte `json:"records,omitempty"`
 }
+
+// Secret is a passphrase a restore needs: of a LUKS container by its UUID,
+// or of an encrypted ZFS dataset by its name. Name is what the person knows
+// it by, the folder it holds or the dataset.
+type Secret struct {
+	Kind string `json:"kind"`
+	ID   string `json:"id"`
+	Name string `json:"name"`
+}
+
+func (sec Secret) what() string {
+	if sec.Kind == SecretZFS {
+		return "the encrypted dataset " + sec.Name
+	}
+	return "the encrypted volume that holds " + sec.Name
+}
+
+// Kinds of Secret.
+const (
+	SecretLUKS = "luks"
+	SecretZFS  = "zfs"
+)
 
 // Note is one thing to know about a restore, Code for the app to word it
 // and Text in plain English.
 type Note struct {
 	Code string `json:"code"`
 	Text string `json:"text"`
+	// Args are what the note names, for the app to fill into its words.
+	Args map[string]string `json:"args,omitempty"`
 }
 
 // Codes of the notes a restore leaves.
@@ -69,6 +100,10 @@ const (
 	// NoteSubvolumesLeftOut names the btrfs subvolumes the image holds no
 	// copy of.
 	NoteSubvolumesLeftOut = "subvolumes-left-out"
+	// NoteGroupRenamed and NotePoolRenamed name a volume group or pool that
+	// came back under a new name.
+	NoteGroupRenamed = "group-renamed"
+	NotePoolRenamed  = "pool-renamed"
 )
 
 // Taken is what other attached disks hold already, which the restored
@@ -126,6 +161,11 @@ type restorer struct {
 	mappers map[string]string
 	made    map[string]bool
 	notes   []Note
+	secrets []Secret
+	groups  map[string]newGroup
+	pools   map[string]string
+	renamed []Rename
+	records map[string][]byte
 }
 
 // PlanRestore lays out how the disk set s, imaged by plan p, comes back on
@@ -135,7 +175,10 @@ type restorer struct {
 // crypttab, fstab and the boot entries match without edits, and restores the
 // files on top.
 func PlanRestore(s Stack, p Plan, o RestoreOptions) (RestorePlan, error) {
-	r := &restorer{s: s, p: p, o: o, changed: map[string]string{}, mappers: map[string]string{}, made: map[string]bool{}}
+	r := &restorer{
+		s: s, p: p, o: o, changed: map[string]string{}, mappers: map[string]string{}, made: map[string]bool{},
+		groups: map[string]newGroup{}, pools: map[string]string{}, records: map[string][]byte{},
+	}
 	if r.o.NewUUID == nil {
 		r.o.NewUUID = randomUUID
 	}
@@ -165,9 +208,12 @@ func PlanRestore(s Stack, p Plan, o RestoreOptions) (RestorePlan, error) {
 	if c := r.poolCache(); c != "" {
 		r.cleanup = append(r.cleanup, Step{Kind: StepRun, Do: "Remove the pool cache of the restore", Cmd: []string{"rm", "-f", c}})
 	}
-	out := RestorePlan{Steps: r.steps, Cleanup: r.cleanup, Notes: r.notes}
+	out := RestorePlan{Steps: r.steps, Cleanup: r.cleanup, Notes: r.notes, Secrets: r.secrets, Renamed: r.renamed}
 	if len(r.changed) > 0 {
 		out.Changed = r.changed
+	}
+	if len(r.records) > 0 {
+		out.Records = r.records
 	}
 	return out, nil
 }
@@ -188,18 +234,24 @@ func (r *restorer) check() error {
 		}
 	}
 	for _, g := range r.s.Groups {
-		if slices.Contains(r.o.Taken.Groups, g.Name) {
-			return fmt.Errorf("a volume group named %s is attached already; detach that disk before restoring", g.Name)
-		}
-		for _, pv := range g.PVs {
-			if slices.Contains(r.o.Taken.PVs, pv.UUID) {
-				return fmt.Errorf("a physical volume of %s is attached already; detach that disk before restoring", g.Name)
+		named := slices.Contains(r.o.Taken.Groups, g.Name)
+		pvs := slices.ContainsFunc(g.PVs, func(pv PhysicalVolume) bool { return slices.Contains(r.o.Taken.PVs, pv.UUID) })
+		switch {
+		case !named && !pvs:
+			continue
+		case r.p.Mode != ModeBlock:
+			if err := r.renameGroup(g, named); err != nil {
+				return err
 			}
+		case named:
+			return fmt.Errorf("a volume group named %s is attached already, so detach that disk before restoring", g.Name)
+		default:
+			return fmt.Errorf("a physical volume of %s is attached already, so detach that disk before restoring", g.Name)
 		}
 	}
 	for _, p := range r.s.Pools {
 		if slices.Contains(r.o.Taken.Pools, p.Name) {
-			return fmt.Errorf("a ZFS pool named %s is imported already; export it before restoring", p.Name)
+			r.renamePool(p)
 		}
 	}
 	return nil
@@ -220,7 +272,7 @@ func (r *restorer) path(name string) string {
 		}
 	case KindLVM:
 		if lv, g, ok := r.s.volume(name); ok {
-			return "/dev/" + g.Name + "/" + lv.Name
+			return "/dev/" + r.groupName(g.Name) + "/" + lv.Name
 		}
 	case KindCrypt:
 		if m, ok := r.mappers[name]; ok {
@@ -321,9 +373,10 @@ func (r *restorer) rebuild() error {
 			}
 			pvDone[g.Name]++
 			if pvDone[g.Name] == len(g.PVs) {
-				r.run(StepRun, "Restore volume group "+g.Name, []string{"vgcfgrestore", "--file", "@lvm/" + g.Name + ".vg", g.Name})
-				r.run(StepRun, "Switch on the volumes of "+g.Name, []string{"vgchange", "--activate", "y", g.Name})
-				r.cleanup = append(r.cleanup, Step{Kind: StepRun, Do: "Switch off " + g.Name, Cmd: []string{"vgchange", "--activate", "n", g.Name}})
+				name := r.groupName(g.Name)
+				r.run(StepRun, "Restore volume group "+name, []string{"vgcfgrestore", "--file", "@lvm/" + name + ".vg", name})
+				r.run(StepRun, "Switch on the volumes of "+name, []string{"vgchange", "--activate", "y", name})
+				r.cleanup = append(r.cleanup, Step{Kind: StepRun, Do: "Switch off " + name, Cmd: []string{"vgchange", "--activate", "n", name}})
 			}
 		case "crypto_LUKS":
 			if !r.needsOpen(d) {
@@ -344,30 +397,67 @@ func (r *restorer) rebuild() error {
 }
 
 func (r *restorer) physicalVolume(g VolumeGroup, d Device) error {
-	rec := "lvm/" + g.Name + ".vg"
-	if _, ok := r.o.Records[rec]; !ok {
+	rec := "lvm/" + r.groupName(g.Name) + ".vg"
+	if !r.hasRecord(rec) {
 		return fmt.Errorf("the image holds no metadata of volume group %s", g.Name)
 	}
 	for _, pv := range g.PVs {
-		if pv.Device == d.Name {
-			r.run(StepRun, "Create physical volume "+r.path(d.Name), []string{"pvcreate", "--force", "--force", "--yes", "--uuid", pv.UUID, "--restorefile", "@" + rec, r.path(d.Name)})
+		if pv.Device != d.Name {
+			continue
 		}
+		id := pv.UUID
+		if ng, ok := r.groups[g.Name]; ok {
+			id = ng.pvs[pv.UUID]
+			// The blocks brought the old label along, which LVM refuses to
+			// touch while the group it duplicates is attached.
+			r.run(StepRun, "Clear the old label of "+r.path(d.Name), []string{"wipefs", "--all", "--quiet", r.path(d.Name)})
+		}
+		r.run(StepRun, "Create physical volume "+r.path(d.Name), []string{"pvcreate", "--force", "--force", "--yes", "--uuid", id, "--restorefile", "@" + rec, r.path(d.Name)})
 	}
 	return nil
 }
 
-// needsOpen tells whether a LUKS container holds a file system file mode
-// restores as files; any other container came back whole with the blocks.
+// needsOpen tells whether a LUKS container holds what file mode rebuilds: a
+// file system it restores as files, a pool or a volume group. Any other
+// container came back whole with the blocks.
 func (r *restorer) needsOpen(d Device) bool {
 	for _, c := range r.s.Children(d.Name) {
 		if c.Kind != KindCrypt {
 			continue
 		}
-		if _, inPool := r.s.PoolOf(c.Name); inPool || slices.ContainsFunc(r.p.Files, func(f FileSet) bool { return f.Device == c.Name }) {
+		if _, inPool := r.s.PoolOf(c.Name); inPool || c.FSType == "LVM2_member" || slices.ContainsFunc(r.p.Files, func(f FileSet) bool { return f.Device == c.Name }) {
 			return true
 		}
 	}
 	return false
+}
+
+// key is the passphrase of secret, its own or the one for all.
+func (r *restorer) key(sec Secret) ([]byte, bool) {
+	r.secrets = append(r.secrets, sec)
+	key, ok := r.o.Keys[sec.ID]
+	if !ok {
+		key, ok = r.o.Keys["*"]
+	}
+	return key, ok
+}
+
+// holds names the folder the first file set on top of device name shows up
+// at, or "" when none lies there.
+func (r *restorer) holds(name string) string {
+	for _, f := range r.p.Files {
+		for cur, depth := f.Device, 0; cur != "" && depth < 16; depth++ {
+			if cur == name {
+				return f.Target
+			}
+			d, ok := r.s.Device(cur)
+			if !ok || len(d.Parents) == 0 {
+				break
+			}
+			cur = d.Parents[0]
+		}
+	}
+	return ""
 }
 
 func (r *restorer) luks(d Device) error {
@@ -375,14 +465,15 @@ func (r *restorer) luks(d Device) error {
 	if !ok {
 		return fmt.Errorf("no LUKS record of %s", d.Name)
 	}
-	key, ok := r.o.Keys[c.UUID]
-	if !ok {
-		key, ok = r.o.Keys["*"]
+	dev := r.path(d.Name)
+	name := r.holds(d.Name)
+	if name == "" {
+		name = dev
 	}
+	key, ok := r.key(Secret{Kind: SecretLUKS, ID: c.UUID, Name: name})
 	if !ok {
 		return fmt.Errorf("the passphrase of the encrypted volume %s is missing", c.UUID)
 	}
-	dev := r.path(d.Name)
 	rec := "luks/" + c.UUID + ".img"
 	if _, ok := r.o.Records[rec]; ok {
 		r.run(StepRun, "Restore the LUKS header of "+dev, []string{"cryptsetup", "luksHeaderRestore", "--batch-mode", dev, "--header-backup-file", "@" + rec})
@@ -475,7 +566,11 @@ func (r *restorer) fileSystem(f FileSet) error {
 	}
 	if d, ok := r.s.Device(f.Device); ok {
 		if left := r.s.LeftOutSubvolumes(d); len(left) > 0 {
-			r.notes = append(r.notes, Note{Code: NoteSubvolumesLeftOut, Text: fmt.Sprintf(subvolumesLeftOutText, dev, strings.Join(left, ", "))})
+			list := strings.Join(left, ", ")
+			r.notes = append(r.notes, Note{
+				Code: NoteSubvolumesLeftOut, Text: fmt.Sprintf(subvolumesLeftOutText, dev, list),
+				Args: map[string]string{"device": dev, "subvolumes": list},
+			})
 		}
 	}
 	var subvols []string
@@ -540,7 +635,8 @@ func (r *restorer) pool(p Pool) error {
 	for i := 0; i < len(opts); i += 2 {
 		cmd = append(cmd, "-O", opts[i+1])
 	}
-	cmd = append(cmd, p.Name)
+	name := r.dataset(p.Name)
+	cmd = append(cmd, name)
 	class := ""
 	for _, v := range p.Vdevs {
 		if v.Class != class {
@@ -554,9 +650,9 @@ func (r *restorer) pool(p Pool) error {
 			cmd = append(cmd, r.path(dev))
 		}
 	}
-	r.run(StepRun, "Create the ZFS pool "+p.Name, cmd).Stdin = key
-	r.cleanup = append([]Step{{Kind: StepRun, Do: "Export " + p.Name, Cmd: []string{"zpool", "export", p.Name}}}, r.cleanup...)
-	r.run(StepRun, "Unmount "+p.Name+" until its turn", []string{"zfs", "unmount", p.Name}).Optional = true
+	r.run(StepRun, "Create the ZFS pool "+name, cmd).Stdin = key
+	r.cleanup = append([]Step{{Kind: StepRun, Do: "Export " + name, Cmd: []string{"zpool", "export", name}}}, r.cleanup...)
+	r.run(StepRun, "Unmount "+name+" until its turn", []string{"zfs", "unmount", name}).Optional = true
 	r.keyLocation(root)
 	for _, ds := range p.Datasets[1:] {
 		opts, key, err := r.datasetOptions(ds)
@@ -569,17 +665,17 @@ func (r *restorer) pool(p Pool) error {
 		} else {
 			cmd = append(cmd, "-u")
 		}
-		r.run(StepRun, "Create the dataset "+ds.Name, append(append(cmd, opts...), ds.Name)).Stdin = key
+		r.run(StepRun, "Create the dataset "+r.dataset(ds.Name), append(append(cmd, opts...), r.dataset(ds.Name))).Stdin = key
 		r.keyLocation(ds)
 		if slices.Contains(r.p.Volumes, ds.Name) {
-			dev := "/dev/zvol/" + ds.Name
+			dev := "/dev/zvol/" + r.dataset(ds.Name)
 			r.run(StepRun, "Wait for "+dev, []string{"udevadm", "wait", "--settle", "--timeout=60", dev})
 			s := r.run(StepBlocks, "Write the image of "+ds.Name, nil)
 			s.Disk, s.Target = ds.Name, dev
 		}
 	}
 	if bootfs := p.Props["bootfs"]; bootfs != "" {
-		r.run(StepRun, "Set the boot file system of "+p.Name, []string{"zpool", "set", "bootfs=" + bootfs, p.Name})
+		r.run(StepRun, "Set the boot file system of "+name, []string{"zpool", "set", "bootfs=" + r.dataset(bootfs), name})
 	}
 	return nil
 }
@@ -598,10 +694,7 @@ func (r *restorer) datasetOptions(ds Dataset) ([]string, []byte, error) {
 	if ds.Encryption == "" {
 		return opts, nil, nil
 	}
-	key, ok := r.o.Keys[ds.Name]
-	if !ok {
-		key, ok = r.o.Keys["*"]
-	}
+	key, ok := r.key(Secret{Kind: SecretZFS, ID: ds.Name, Name: ds.Name})
 	if !ok {
 		return nil, nil, fmt.Errorf("the passphrase of the encrypted dataset %s is missing", ds.Name)
 	}
@@ -613,7 +706,7 @@ func (r *restorer) datasetOptions(ds Dataset) ([]string, []byte, error) {
 // its key from. The restore itself gave the key on stdin.
 func (r *restorer) keyLocation(ds Dataset) {
 	if loc := ds.Props["keylocation"]; ds.Encryption != "" && loc != "" && loc != "prompt" {
-		r.run(StepRun, "Point "+ds.Name+" at its key", []string{"zfs", "set", "keylocation=" + loc, ds.Name}).Optional = true
+		r.run(StepRun, "Point "+r.dataset(ds.Name)+" at its key", []string{"zfs", "set", "keylocation=" + loc, r.dataset(ds.Name)}).Optional = true
 	}
 }
 
@@ -654,9 +747,9 @@ func (r *restorer) mountAndRestore() {
 		cmd := []string{"mount"}
 		switch {
 		case f.FSType == "zfs" && r.legacy(f.Device):
-			cmd = append(cmd, "-t", "zfs", f.Device, at)
+			cmd = append(cmd, "-t", "zfs", r.dataset(f.Device), at)
 		case f.FSType == "zfs":
-			cmd = []string{"zfs", "mount", f.Device}
+			cmd = []string{"zfs", "mount", r.dataset(f.Device)}
 		case f.FSType == "btrfs" && f.Root != "" && f.Root != "/":
 			cmd = append(cmd, "-o", "subvol="+f.Root, r.path(f.Device), at)
 		default:
@@ -691,7 +784,7 @@ func (r *restorer) systemRoot() string {
 // which has the old UUID built in.
 func (r *restorer) fixups() error {
 	generic := r.o.OtherHardware && r.holdsRoot()
-	if len(r.changed) == 0 && !r.rootOnZFS() && !generic {
+	if len(r.changed) == 0 && len(r.renamed) == 0 && !r.rootOnZFS() && !generic {
 		return nil
 	}
 	sys := r.systemRoot()

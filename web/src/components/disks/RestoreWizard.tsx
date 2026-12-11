@@ -19,10 +19,12 @@ import {
   type RestoreAsk,
   type RestoreJob,
   type RestorePlan,
+  type RestoreSecret,
 } from "../../lib/disks";
 import { humanBytes } from "../../lib/forecast";
 import { useT, type TranslationKey } from "../../lib/i18n";
 import { formatDuration, formatRecent } from "../../lib/reltime";
+import { useReveal } from "../../lib/useReveal";
 import { Card, ToggleRow } from "../../pages/settings/shared";
 import { Badge } from "../Badge";
 import { Button } from "../Button";
@@ -31,8 +33,9 @@ import { Note } from "../entry/Note";
 import { IconBack, IconForward } from "../glyphs";
 import { IconCheck, IconRestore } from "../navGlyphs";
 import { ProgressBar } from "../ProgressBar";
+import { RevealInput } from "../RevealInput";
 import { StepBar } from "../restore/StepBar";
-import { Rows } from "../storage/rows";
+import { Rows, SettingRow } from "../storage/rows";
 import { DiskRow, FIELD } from "./DiskRow";
 import { PartitionBar, partitionName } from "./PartitionBar";
 
@@ -60,7 +63,17 @@ const NOTES: Record<string, TranslationKey> = {
   "firmware-fallback": "disks.note.firmwareFallback",
   "other-hardware": "disks.note.otherHardware",
   "initramfs-kept": "disks.note.initramfsKept",
+  "subvolumes-left-out": "disks.note.subvolumesLeftOut",
+  "group-renamed": "disks.note.groupRenamed",
+  "pool-renamed": "disks.note.poolRenamed",
 };
+
+/** noteText words a note of the restore in the screen's language, with what
+ *  the note names filled in, or keeps its English text for a code it lacks. */
+function noteText(n: { code: string; text: string; args?: Record<string, string> }, t: (key: TranslationKey) => string): string {
+  if (!(n.code in NOTES)) return n.text;
+  return Object.entries(n.args ?? {}).reduce((text, [k, v]) => text.replaceAll(`{${k}}`, v), t(NOTES[n.code]));
+}
 
 function refusalOf(disk: Disk, source: Disk | undefined, place: WizardPlace, t: (key: TranslationKey) => string): string | undefined {
   if (disk.system) return t(place === "stick" ? "disks.refuse.stick" : "disks.refuse.running");
@@ -90,6 +103,26 @@ function Foot({ back, next, nextDisabled }: { back?: () => void; next?: () => vo
       {back && <Button label={t("common.back")} labelKey="common.back" glyph={<IconBack />} tone="subtle" onClick={back} />}
       {next && <Button label={t("disks.next")} labelKey="disks.next" glyph={<IconForward />} tone="accent" onClick={next} disabled={nextDisabled} />}
     </>
+  );
+}
+
+function SecretField({ secret, value, onChange }: { secret: RestoreSecret; value: string; onChange: (v: string) => void }) {
+  const { t } = useT();
+  const reveal = useReveal();
+  const id = `disk-key-${secret.id}`;
+  return (
+    <SettingRow label={t(secret.kind === "zfs" ? "disks.secret.zfs" : "disks.secret.luks").replace("{name}", secret.name)} htmlFor={id}>
+      <RevealInput
+        {...reveal}
+        id={id}
+        value={value}
+        spellCheck={false}
+        autoComplete="off"
+        onChange={(e) => onChange(e.target.value)}
+        wrapperClassName="w-72 max-w-full"
+        className={FIELD}
+      />
+    </SettingRow>
   );
 }
 
@@ -124,6 +157,12 @@ const START_REFUSAL: Record<string, TranslationKey> = {
   "not-found": "disks.startRefused.notFound",
   "needs-rescue": "disks.startRefused.needsRescue",
   "admins-only": "disks.refuse.adminsOnly",
+  passphrase: "disks.startRefused.passphrase",
+  zfs: "disks.refuse.zfs",
+};
+
+const PLAN_REFUSAL: Record<string, TranslationKey> = {
+  zfs: "disks.refuse.zfs",
 };
 
 type Phase = { id: RestoreJob["phase"]; label: TranslationKey };
@@ -223,12 +262,14 @@ export function RestoreWizard({
   const [noTpm, setNoTpm] = useState(set?.noTpm ?? false);
   const [newIds, setNewIds] = useState(false);
   const [diskPlan, setDiskPlan] = useState<RestorePlan | null>(null);
+  const [planRefusal, setPlanRefusal] = useState<{ reason?: string; error?: string } | null>(null);
   const [mode, setMode] = useState<"disk" | "partition">("disk");
   const [part, setPart] = useState("");
   const [onto, setOnto] = useState("");
   const [fits, setFits] = useState<{ ask: object; targets: PartitionTarget[] } | null>(null);
   const [partAnswer, setPartAnswer] = useState<{ ask: PartitionAsk; plan?: PartitionPlan; reason?: string } | null>(null);
   const [typed, setTyped] = useState("");
+  const [keys, setKeys] = useState<Record<string, string>>({});
   const [refused, setRefused] = useState<string | null>(null);
   const [job, setJob] = useState<RestoreJob | null>(null);
 
@@ -285,7 +326,11 @@ export function RestoreWizard({
     if (mode !== "disk" || !ask || step < 3) return;
     let alive = true;
     planRestore(ask)
-      .then((res) => alive && setDiskPlan(res.plan ?? null))
+      .then((res) => {
+        if (!alive) return;
+        setDiskPlan(res.plan ?? null);
+        setPlanRefusal(res.plan ? null : { reason: res.reason, error: res.error });
+      })
       .catch(() => alive && setDiskPlan(null));
     return () => {
       alive = false;
@@ -317,6 +362,8 @@ export function RestoreWizard({
   const partitionAnswer = mode === "partition" && partAnswer && partAnswer.ask === pask ? partAnswer : null;
   const ontoPlan = partitionAnswer?.plan;
   const plan: RestorePlan | null = mode === "disk" ? diskPlan : (ontoPlan ?? null);
+  const secrets = mode === "disk" ? (diskPlan?.secrets ?? []) : [];
+  const keysGiven = secrets.every((s) => (keys[s.id] ?? "") !== "");
 
   useEffect(() => {
     if (!job || job.phase === "done" || job.phase === "failed") return;
@@ -341,7 +388,8 @@ export function RestoreWizard({
   }
 
   async function start() {
-    const call = mode === "partition" ? pask && startPartitionRestore(pask, typed) : ask && startRestore(ask, typed);
+    const withKeys = ask && secrets.length > 0 ? { ...ask, keys: Object.fromEntries(secrets.map((s) => [s.id, keys[s.id] ?? ""])) } : ask;
+    const call = mode === "partition" ? pask && startPartitionRestore(pask, typed) : withKeys && startRestore(withKeys, typed);
     if (!call) return;
     const res = await call.catch(() => null);
     if (!res?.ok || !res.job) {
@@ -510,6 +558,11 @@ export function RestoreWizard({
             )}
           </div>
           {plan && <PlanRows plan={plan} />}
+          {!plan && planRefusal?.error && (
+            <Note tone="warn">
+              {PLAN_REFUSAL[planRefusal.reason ?? ""] ? t(PLAN_REFUSAL[planRefusal.reason ?? ""]) : t("disks.planRefused.other").replace("{error}", planRefusal.error)}
+            </Note>
+          )}
           <div data-spot="disks-switches">
             <Rows>
               {bigger && (
@@ -551,7 +604,7 @@ export function RestoreWizard({
                 glyph={<IconRestore />}
                 tone="danger"
                 onClick={() => void start()}
-                disabled={!matches}
+                disabled={!matches || !keysGiven}
                 className={refused !== null ? "glim-shake" : ""}
               />
             </>
@@ -591,6 +644,24 @@ export function RestoreWizard({
               ? t("disks.partition.plan.overwrite").replace("{onto}", partitionName(ontoPlan.onto, t)).replace("{target}", targetDisk.model)
               : t(ask?.quick ? "disks.plan.overwriteQuick" : "disks.plan.overwrite").replace("{target}", targetDisk.model)}
           </Note>
+          {secrets.length > 0 && (
+            <div className="flex flex-col gap-2" data-spot="disks-secrets">
+              <Note>{t("disks.secrets.note")}</Note>
+              <Rows plain>
+                {secrets.map((s) => (
+                  <SecretField
+                    key={s.id}
+                    secret={s}
+                    value={keys[s.id] ?? ""}
+                    onChange={(v) => {
+                      setKeys((k) => ({ ...k, [s.id]: v }));
+                      setRefused(null);
+                    }}
+                  />
+                ))}
+              </Rows>
+            </div>
+          )}
           {/* bv-convention-exception: setting-row-beside-label: the name to type is part of the label sentence and has to stay readable above the field */}
           <label className="flex flex-col gap-1.5" htmlFor="disk-confirm">
             <span className="text-sm text-stone-text">
@@ -660,7 +731,7 @@ export function RestoreWizard({
                 </Note>
               ))}
               {job.notes?.map((n) => (
-                <Note key={n.code}>{n.code in NOTES ? t(NOTES[n.code]) : n.text}</Note>
+                <Note key={n.code}>{noteText(n, t)}</Note>
               ))}
             </div>
           )}

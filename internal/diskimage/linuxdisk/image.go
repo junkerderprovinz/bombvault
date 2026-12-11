@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"os"
+	"path/filepath"
 	"slices"
 )
 
@@ -78,21 +80,80 @@ func ReadImage(records map[string][]byte) (im Image, ok bool, err error) {
 	return im, true, nil
 }
 
-// Restorable tells whether the image can come back onto one disk with the
-// passphrases in keys, before anything is written.
-func (im Image) Restorable(keys map[string][]byte) error {
-	_, err := ImageRestore{Image: im, Target: "target", Mount: "/restore", Keys: keys}.plan()
-	return err
+// Secrets are the passphrases a restore of the image asks for. It fails
+// when the image can't come back onto one disk.
+func (im Image) Secrets() ([]Secret, error) {
+	targets := map[string]string{}
+	for _, d := range im.Stack.Disks() {
+		targets[d.Name] = d.Name
+	}
+	rp, err := ImageRestore{Image: im, Targets: targets, Mount: "/restore", Keys: map[string][]byte{"*": nil}}.plan()
+	return rp.Secrets, err
+}
+
+// PassphraseError says a passphrase a restore needs is missing or doesn't
+// open its volume.
+type PassphraseError string
+
+func (e PassphraseError) Error() string { return string(e) }
+
+// CheckKeys tries the passphrase in keys of each LUKS container the image
+// asks for on the header it kept of that container, before anything is
+// written. dir holds each header while it is tried.
+func CheckKeys(ctx context.Context, im Image, keys map[string][]byte, dir string, run func(ctx context.Context, stdin []byte, name string, args ...string) error) error {
+	secrets, err := im.Secrets()
+	if err != nil {
+		return err
+	}
+	for _, sec := range secrets {
+		key, ok := keys[sec.ID]
+		if !ok {
+			key, ok = keys["*"]
+		}
+		if !ok {
+			return PassphraseError(fmt.Sprintf("the passphrase for %s is missing", sec.what()))
+		}
+		header, kept := im.Records["luks/"+sec.ID+".img"]
+		if sec.Kind != SecretLUKS || !kept {
+			continue
+		}
+		p := filepath.Join(dir, "luks-"+sec.ID+".img")
+		if err := os.WriteFile(p, header, 0o600); err != nil {
+			return err
+		}
+		err := run(ctx, key, "cryptsetup", "open", "--test-passphrase", "--key-file", "-", p)
+		_ = os.Remove(p)
+		if err != nil {
+			return PassphraseError(fmt.Sprintf("the passphrase given for %s doesn't open it", sec.what()))
+		}
+	}
+	return nil
+}
+
+// ErrNoZFS is a ZFS pool in an image where the ZFS module doesn't load.
+var ErrNoZFS = errors.New("the ZFS kernel module doesn't load here, so the pools of this image can't be made")
+
+// CheckZFS loads the ZFS module when im holds a pool, so a restore that
+// can't make it stops before anything is written.
+func CheckZFS(ctx context.Context, im Image, run func(ctx context.Context, stdin []byte, name string, args ...string) error) error {
+	if len(im.Stack.Pools) == 0 {
+		return nil
+	}
+	if err := run(ctx, nil, "modprobe", "zfs"); err != nil {
+		return fmt.Errorf("%w: %w", ErrNoZFS, err)
+	}
+	return nil
 }
 
 // ImageRestore is a restore of what a file mode image keeps as files, onto
 // the disk its blocks went to already.
 type ImageRestore struct {
 	Image Image
-	// Target is the name of the disk the blocks went onto, Live the stack
-	// of the machine now, with that disk among it.
-	Target string
-	Live   Stack
+	// Targets names the disk the blocks of each disk of the image went
+	// onto, by the image's name of it. Live is the stack of the machine now,
+	// with those disks among it.
+	Targets map[string]string
+	Live    Stack
 	// Mount is a folder the restored system is put together under.
 	Mount string
 	Keys  map[string][]byte
@@ -112,27 +173,33 @@ type ImageRestore struct {
 
 func (o ImageRestore) plan() (RestorePlan, error) {
 	im := o.Image
-	disks := im.Stack.Disks()
-	if len(disks) != 1 {
-		return RestorePlan{}, fmt.Errorf("this image covers %d disks, and BombVault restores one disk at a time, so it can't rebuild what spans them", len(disks))
-	}
 	if len(im.Plan.Volumes) > 0 {
-		return RestorePlan{}, errors.New("this image holds ZFS volumes beside its disk, and BombVault can't restore those onto a single disk yet")
+		return RestorePlan{}, errors.New("this image holds ZFS volumes beside its disks, and BombVault can't restore those yet")
 	}
-	dev, size := "/dev/"+o.Target, int64(0)
-	if d, ok := o.Live.Device(o.Target); ok {
-		if d.Path != "" {
-			dev = d.Path
+	targets, sizes := map[string]string{}, map[string]int64{}
+	var onto []string
+	for _, d := range im.Stack.Disks() {
+		name, ok := o.Targets[d.Name]
+		if !ok {
+			return RestorePlan{}, fmt.Errorf("this image spans %d disks, and the restore names no disk for %s of them", len(im.Stack.Disks()), d.Name)
 		}
-		size = d.Size
+		dev, size := "/dev/"+name, int64(0)
+		if l, ok := o.Live.Device(name); ok {
+			if l.Path != "" {
+				dev = l.Path
+			}
+			size = l.Size
+		}
+		targets[d.Name], sizes[d.Name] = dev, max(size, d.Size)
+		onto = append(onto, name)
 	}
 	return PlanRestore(im.Stack, im.Plan, RestoreOptions{
-		Targets:       map[string]string{disks[0].Name: dev},
-		Sizes:         map[string]int64{disks[0].Name: max(size, disks[0].Size)},
+		Targets:       targets,
+		Sizes:         sizes,
 		Records:       im.Records,
 		Keys:          o.Keys,
 		Mount:         o.Mount,
-		Taken:         o.Live.takenBesides(o.Target),
+		Taken:         o.Live.takenBesides(onto...),
 		FirmwareEntry: o.FirmwareEntry,
 		OtherHardware: OtherHardware(im.Stack, o.Machine),
 	})
@@ -144,6 +211,9 @@ func (o ImageRestore) plan() (RestorePlan, error) {
 func RestoreImage(ctx context.Context, o ImageRestore) ([]Note, error) {
 	rp, err := o.plan()
 	if err != nil {
+		return nil, err
+	}
+	if err := CheckZFS(ctx, o.Image, o.Run); err != nil {
 		return nil, err
 	}
 	sets, lastFiles := 0, -1
@@ -192,13 +262,13 @@ func RestoreImage(ctx context.Context, o ImageRestore) ([]Note, error) {
 	return rp.Notes, nil
 }
 
-// takenBesides is what the disks of s other than disk hold, which a restore
-// onto disk must not take as well.
-func (s *Stack) takenBesides(disk string) Taken {
+// takenBesides is what the disks of s other than disks hold, which a
+// restore onto disks must not take as well.
+func (s *Stack) takenBesides(disks ...string) Taken {
 	var t Taken
 	elsewhere := func(dev string) bool {
 		on := s.DiskOf(dev)
-		return len(on) > 0 && !slices.Contains(on, disk)
+		return len(on) > 0 && !slices.ContainsFunc(on, func(d string) bool { return slices.Contains(disks, d) })
 	}
 	for _, d := range s.Devices {
 		if d.UUID != "" && elsewhere(d.Name) {

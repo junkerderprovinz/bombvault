@@ -71,6 +71,9 @@ export interface DrillFound {
   /** fstab entries of a Linux that name a file system of the image. */
   mounts?: number;
   kernel?: string;
+  /** File systems kept as files that were listed, and files read back from them. */
+  fileSets?: number;
+  files?: number;
 }
 
 /** How the start test of a set stands: whether one runs, the last one on
@@ -141,6 +144,16 @@ export interface RestorePlan {
   minutes: number;
   /** The disk the image was taken from is connected too. */
   sourceAttached?: boolean;
+  /** The passphrases an image that keeps its Linux volumes encrypted asks for. */
+  secrets?: RestoreSecret[];
+}
+
+/** A passphrase a restore asks for: of a LUKS volume by its UUID, named by
+ *  the folder it holds, or of an encrypted ZFS dataset by its name. */
+export interface RestoreSecret {
+  kind: "luks" | "zfs";
+  id: string;
+  name: string;
 }
 
 /** The choices a restore is planned from. */
@@ -156,6 +169,8 @@ export interface RestoreAsk {
   noTpm: boolean;
   /** Give the copy disk and partition IDs of its own, so it can stay next to its original. */
   newIds: boolean;
+  /** The passphrase of each secret the plan asks for, by its id. */
+  keys?: Record<string, string>;
 }
 
 /** The choices a restore of one partition of an image onto a partition of a
@@ -203,7 +218,7 @@ export interface RestoreJob {
   /** The partitions the restore made bigger whose file system kept its old size. */
   unfilled?: { name: string; why: "not-here" | "unsafe" | "failed" }[];
   /** What to know about the restored system, by code, with the text in English for a code this version has no words for. */
-  notes?: { code: string; text: string }[];
+  notes?: { code: string; text: string; args?: Record<string, string> }[];
 }
 
 export interface RescueStick {
@@ -377,7 +392,7 @@ export const extractImageFiles = (id: string, paths: string[], target: string) =
   post<{ ok: boolean; count: number; code?: string; error?: string; at?: string; suggest?: string }>(`/api/disks/images/${encodeURIComponent(id)}/extract`, { paths, target });
 
 /** POST /api/disks/restore/plan */
-export const planRestore = (ask: RestoreAsk) => post<{ ok: boolean; plan?: RestorePlan; reason?: string }>("/api/disks/restore/plan", ask);
+export const planRestore = (ask: RestoreAsk) => post<{ ok: boolean; plan?: RestorePlan; reason?: string; error?: string }>("/api/disks/restore/plan", ask);
 
 /** POST /api/disks/restore starts a planned restore once the typed name matches. */
 export const startRestore = (ask: RestoreAsk, typed: string) => post<{ ok: boolean; job?: RestoreJob; reason?: string; error?: string }>("/api/disks/restore", { ...ask, typed });

@@ -159,7 +159,7 @@ jobs:
           name: bombvault-rescue
           path: dist
 
-      - name: KVM, QEMU and restic
+      - name: KVM, QEMU, restic and ZFS
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
           sudo udevadm control --reload-rules
@@ -169,6 +169,11 @@ jobs:
           version=$(sed -n 's/^ARG RESTIC_VERSION=//p' Dockerfile)
           sh scripts/fetch-tool.sh restic "$version" amd64 "$RUNNER_TEMP/bin" linux
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+          # The ZFS image is made on the runner, through the helper, which
+          # runs restic from where a package puts it.
+          sudo ln -sf "$RUNNER_TEMP/bin/restic" /usr/bin/restic
+          sudo apt-get -o Acquire::Retries=5 install -y zfsutils-linux gdisk attr
+          sudo modprobe zfs || { sudo apt-get -o Acquire::Retries=5 install -y "linux-modules-extra-$(uname -r)" && sudo modprobe zfs; }
 
       - name: Back up, restore from the stick, boot
         run: bash deploy/rescue/e2e.sh dist/bombvault-rescue-*.iso "$RUNNER_TEMP/e2e"

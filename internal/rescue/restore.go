@@ -28,6 +28,9 @@ type RestoreAsk struct {
 	NoTPM  bool   `json:"noTpm"`
 	// Typed is the name of the target the person typed to start it.
 	Typed string `json:"typed"`
+	// Keys are the passphrases of the encrypted volumes of a file mode
+	// image, by the ID of each secret its plan asks for.
+	Keys map[string]string `json:"keys,omitempty"`
 }
 
 // PlanStep is what a restore does with one partition.
@@ -49,6 +52,9 @@ type Plan struct {
 	WriteBytes int64      `json:"writeBytes"`
 	QuickBytes int64      `json:"quickBytes,omitempty"`
 	Minutes    int        `json:"minutes"`
+	// Secrets are the passphrases a file mode image asks for before it
+	// comes back.
+	Secrets []linuxdisk.Secret `json:"secrets,omitempty"`
 
 	img    Image
 	layout diskimage.Layout
@@ -59,6 +65,7 @@ type Plan struct {
 	// the share of the restore its blocks make up.
 	files  *linuxdisk.Image
 	blocks float64
+	keys   map[string][]byte
 }
 
 // The refusals of a plan.
@@ -148,6 +155,9 @@ func (s *Service) Plan(ctx context.Context, ask RestoreAsk) (*Plan, error) {
 	}
 	p.WriteBytes = stored
 	if files != nil {
+		if p.Secrets, err = files.Secrets(); err != nil {
+			return nil, err
+		}
 		for _, f := range files.Files {
 			p.WriteBytes += f.Bytes
 		}
@@ -177,10 +187,31 @@ func (s *Service) fileImage(ctx context.Context, img Image, disk int) (*linuxdis
 	if !ok {
 		return nil, linuxdisk.ErrNoFiles
 	}
-	if err := im.Restorable(nil); err != nil {
+	if _, err := im.Secrets(); err != nil {
+		return nil, err
+	}
+	if n := len(im.Stack.Disks()); n > 1 {
+		return nil, fmt.Errorf("this image spans %d disks, and the stick can only restore an image of one disk", n)
+	}
+	if err := linuxdisk.CheckZFS(ctx, im, s.runStep); err != nil {
 		return nil, err
 	}
 	return &im, nil
+}
+
+// checkKeys tells whether the passphrases of ask open every encrypted volume
+// of the file mode image p restores, before anything is written.
+func (s *Service) checkKeys(ctx context.Context, p *Plan, ask RestoreAsk) error {
+	p.keys = map[string][]byte{}
+	for id, k := range ask.Keys {
+		p.keys[id] = []byte(k)
+	}
+	return linuxdisk.CheckKeys(ctx, *p.files, p.keys, s.Work, s.runStep)
+}
+
+func (s *Service) runStep(ctx context.Context, stdin []byte, name string, args ...string) error {
+	_, err := s.Run.RunInput(ctx, string(stdin), name, args...)
+	return err
 }
 
 // JobView is a restore while it runs, in the shape of the interface's
@@ -229,6 +260,11 @@ func (s *Service) Start(ctx context.Context, ask RestoreAsk) (JobView, error) {
 	p, err := s.Plan(ctx, ask)
 	if err != nil {
 		return JobView{}, err
+	}
+	if p.files != nil && len(p.Secrets) > 0 {
+		if err := s.checkKeys(ctx, p, ask); err != nil {
+			return JobView{}, err
+		}
 	}
 	t, err := s.openTarget(p.dev, p.dev.Identity, ask.Typed, p.layout.Identity.Size)
 	if err != nil {
@@ -335,14 +371,11 @@ func (s *Service) restoreFiles(ctx context.Context, j *job, p *Plan) ([]linuxdis
 	// The disk boots in this machine, so a UEFI start gets its entry here.
 	_, uefi := os.Stat(filepath.Join(s.Root, "sys", "firmware", "efi"))
 	return linuxdisk.RestoreImage(ctx, linuxdisk.ImageRestore{
-		Image: *p.files, Target: p.dev.Name, Live: live,
+		Image: *p.files, Targets: map[string]string{p.files.Stack.Disks()[0].Name: p.dev.Name}, Live: live, Keys: p.keys,
 		Mount:         filepath.Join(s.Work, "files"),
 		Machine:       linuxdisk.MachineID(root),
 		FirmwareEntry: uefi == nil,
-		Run: func(ctx context.Context, stdin []byte, name string, args ...string) error {
-			_, err := s.Run.RunInput(ctx, string(stdin), name, args...)
-			return err
-		},
+		Run:           s.runStep,
 		Files: func(ctx context.Context, snap linuxdisk.FileSnapshot, target string, report func(float64)) error {
 			return s.Catalog.RestoreFiles(ctx, p.img, snap, target, report)
 		},

@@ -20,6 +20,7 @@ const (
 	ProblemBootFiles = "boot-files"
 	ProblemFstab     = "fstab"
 	ProblemKernel    = "kernel"
+	ProblemFileSet   = "file-set"
 )
 
 // CheckFailure is a problem a check found in an image, with the partition,
@@ -47,6 +48,8 @@ type fsID struct {
 	kind, uuid, label string
 	part              Partition
 	disk              string
+	// files holds the file system when the image keeps it as files.
+	files *SnapshotFiles
 }
 
 // identify reads the kind, UUID and label of the file system in a
@@ -158,8 +161,10 @@ func validHive(b []byte) bool {
 
 // linuxRoot is an ext4 volume of an image that holds an fstab.
 type linuxRoot struct {
-	disk  int
-	vol   *Ext4
+	disk int
+	vol  interface {
+		Names(p string) ([]string, error)
+	}
 	fstab []byte
 }
 
@@ -266,6 +271,9 @@ var errUnreadableBoot = errors.New("the boot partition has a file system the che
 
 // bootNames lists the root folder of a separate boot partition.
 func bootNames(id fsID, open func(disk string) (io.ReaderAt, error)) ([]string, error) {
+	if id.files != nil {
+		return id.files.Names("/")
+	}
 	r, err := open(id.disk)
 	if err != nil {
 		return nil, err

@@ -10300,6 +10300,16 @@ func (s *Service) domainReposInUse(settings store.Settings, domain string) ([]do
 				ids[id] = true
 			}
 		}
+		// The disk images travel with this section's copy.
+		disks, dErr := s.store.ListDiskSets()
+		if dErr != nil {
+			return out, []repoSkip{{Name: "this domain's items", Reason: "their list could not be read", Unreachable: true}}, nil //nolint:nilerr // see above
+		}
+		for _, d := range disks {
+			if id, ok := strings.CutPrefix(d.Target, locationRepo+":"); ok && id != "" {
+				ids[id] = true
+			}
+		}
 	case zfsDomain:
 		datasets, dErr := s.store.ListZFSDatasets()
 		if dErr != nil {

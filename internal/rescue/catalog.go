@@ -5,10 +5,12 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"os"
 	"path"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 
@@ -56,7 +58,7 @@ func (rr readRepo) Snapshots(ctx context.Context, tag string) ([]diskimage.Snaps
 }
 
 func (rr readRepo) Files(ctx context.Context, snap, dir string) ([]backup.BlockNode, error) {
-	nodes, err := rr.r.LsTimes(ctx, rr.repo.Location, snap, dir, rr.repo.Mode)
+	nodes, err := rr.r.LsTreeTimes(ctx, rr.repo.Location, snap, dir, rr.repo.Mode)
 	if err != nil {
 		return nil, err
 	}
@@ -222,9 +224,48 @@ func (c ResticCatalog) Restore(ctx context.Context, img Image, plan *diskimage.P
 	return err
 }
 
-// Records reads the records disk of img keeps beside its layout.
+// Records reads the records disk of img keeps beside its layout, with the
+// file sets they name as img's repository holds them: a copy into another
+// repository gives every snapshot a new ID.
 func (c ResticCatalog) Records(ctx context.Context, img Image, disk int) (map[string][]byte, error) {
-	return diskimage.ReadRecords(ctx, readRepo{r: c.Restic, repo: img.Repo}, img.ID, img.Keys[disk])
+	recs, err := diskimage.ReadRecords(ctx, readRepo{r: c.Restic, repo: img.Repo}, img.ID, img.Keys[disk])
+	if err != nil {
+		return nil, err
+	}
+	if _, ok := recs[linuxdisk.RecordFiles]; !ok {
+		return recs, nil
+	}
+	snaps, err := c.Restic.Snapshots(ctx, img.Repo.Location, img.Repo.Mode)
+	if err != nil {
+		return nil, err
+	}
+	return recs, fileSetsHere(recs, snaps)
+}
+
+// fileSetsHere points the file sets the records name at the snapshots in
+// snaps that hold them, the snapshots themselves or their copies.
+func fileSetsHere(recs map[string][]byte, snaps []restic.Snapshot) error {
+	b, ok := recs[linuxdisk.RecordFiles]
+	if !ok {
+		return nil
+	}
+	var files []linuxdisk.FileSnapshot
+	if err := json.Unmarshal(b, &files); err != nil {
+		return err
+	}
+	for i, f := range files {
+		j := slices.IndexFunc(snaps, func(s restic.Snapshot) bool { return s.ID == f.ID })
+		if j < 0 {
+			j = slices.IndexFunc(snaps, func(s restic.Snapshot) bool { return restic.Identity(s) == f.ID })
+		}
+		if j < 0 {
+			return fmt.Errorf("the files of %s aren't in this repository, so this image can't come back from here. Restore it from the repository it was taken into", f.Path)
+		}
+		files[i].ID = snaps[j].ID
+	}
+	b, err := json.Marshal(files)
+	recs[linuxdisk.RecordFiles] = b
+	return err
 }
 
 // RestoreFiles restores the file set snap of img into the folder target.
