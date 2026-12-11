@@ -13,8 +13,8 @@ import (
 	"github.com/junkerderprovinz/bombvault/internal/store"
 )
 
-// Drill kinds of a disk set: a check of the newest image here, and a start
-// test of it on a server.
+// Drill kinds of a disk set: a check of the newest image, and a start test
+// of it in a virtual machine.
 const (
 	diskDrillImage = "image"
 	diskDrillBoot  = "boot"
@@ -25,15 +25,12 @@ const diskDrillSample = 32
 
 var (
 	errDiskNoImage      = errors.New("this set has no image to check yet")
-	errDiskBootDrill    = errors.New("start tests run on a BombVault server, and this computer can't send its images to one for that yet")
 	errDiskImageDamaged = errors.New("the newest image didn't read back the way it was written, so take a fresh one soon")
 )
 
 // RunDiskDrill checks the newest image of a set and records what it found.
+// A start test goes through StartDiskBootDrill, as it takes minutes.
 func (s *Service) RunDiskDrill(ctx context.Context, setID, kind string) (store.RestoreDrill, error) {
-	if kind == diskDrillBoot {
-		return store.RestoreDrill{}, errDiskBootDrill
-	}
 	if kind != diskDrillImage {
 		return store.RestoreDrill{}, fmt.Errorf("unknown check %q", kind)
 	}
