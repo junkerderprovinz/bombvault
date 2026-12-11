@@ -6,6 +6,7 @@ import (
 	"errors"
 	"io"
 	"os"
+	"path/filepath"
 	"strings"
 )
 
@@ -97,4 +98,23 @@ func VersionOn(r io.ReaderAt) string {
 		return ""
 	}
 	return app[len(appPrefix):]
+}
+
+// WriteThrough puts iso with settings onto s through write, which copies a
+// whole image onto a disk, such as the Linux disk helper. The settings go
+// into a copy of iso beside it, which is removed again.
+func WriteThrough(ctx context.Context, iso string, s Stick, settings Settings, report func(string, float64), write func(ctx context.Context, iso, dev string, report func(string, float64)) error) error {
+	f, err := os.CreateTemp(filepath.Dir(iso), "stick-*.iso")
+	if err != nil {
+		return err
+	}
+	defer os.Remove(f.Name()) //nolint:errcheck // a leftover copy only takes room
+	err = Copy(ctx, iso, f, settings.Block(), func(string, float64) {})
+	if cErr := f.Close(); err == nil {
+		err = cErr
+	}
+	if err != nil {
+		return err
+	}
+	return write(ctx, f.Name(), s.Where, report)
 }

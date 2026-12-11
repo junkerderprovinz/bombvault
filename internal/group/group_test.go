@@ -5,8 +5,10 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"net"
 	"net/http"
 	"net/http/httptest"
+	"net/netip"
 	"slices"
 	"strings"
 	"sync"
@@ -460,4 +462,87 @@ func TestTheSweepTriesEachNeighbourOnlyWithTheSchemeItsPortAnswers(t *testing.T)
 			}
 		}
 	}
+}
+
+// onTestNetwork points the nodes' discovery at group, and skips on a host
+// that cannot join a multicast group.
+func onTestNetwork(t *testing.T, group netip.AddrPort, nodes ...*node) {
+	t.Helper()
+	c, err := net.ListenMulticastUDP("udp4", nil, net.UDPAddrFromAddrPort(group))
+	if err != nil {
+		t.Skipf("this host cannot join a multicast group: %v", err)
+	}
+	_ = c.Close()
+	for _, n := range nodes {
+		n.m.lanCfg.Group = group
+	}
+}
+
+// freeGroup is a multicast group no instance uses, on a port free right now.
+func freeGroup(t *testing.T) netip.AddrPort {
+	t.Helper()
+	c, err := net.ListenPacket("udp4", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer c.Close() //nolint:errcheck // only its port was wanted
+	return netip.AddrPortFrom(netip.MustParseAddr("239.255.77.252"), c.LocalAddr().(*net.UDPAddr).AddrPort().Port())
+}
+
+func (n *node) applyOnNetwork(url string, former func() (kitgroup.Roster, error)) {
+	n.m.Apply(Config{Secret: secret, Seed: n.seed, InstanceID: n.id, Name: n.id, DirectURL: url, Mode: ModeOff, Store: n.store, Former: former})
+}
+
+func TestAManagerInNoGroupOpensNothingOnTheNetwork(t *testing.T) {
+	a := newNode(t, "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", 1)
+	a.m.Start()
+	if a.m.Listening() {
+		t.Fatal("a manager in no group listens on the local network")
+	}
+}
+
+func TestTheNetworkOpensWithTheGroupAndClosesWhenItIsLeft(t *testing.T) {
+	a := newNode(t, "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", 1)
+	onTestNetwork(t, freeGroup(t), a)
+	a.m.Start()
+	a.applyOnNetwork("", nil)
+	if !a.m.Listening() {
+		t.Fatal("a manager in a group does not listen on the local network")
+	}
+	a.m.Apply(Config{})
+	if a.m.Listening() {
+		t.Fatal("a manager that left its group still listens on the local network")
+	}
+	a.applyOnNetwork("", nil)
+	if !a.m.Listening() {
+		t.Fatal("a manager back in a group does not listen again")
+	}
+	a.m.Close()
+	if a.m.Listening() {
+		t.Fatal("a closed manager still listens")
+	}
+}
+
+func TestTwoInstancesOfAGroupFindEachOtherOnTheNetwork(t *testing.T) {
+	a := newNode(t, "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", 1)
+	b := newNode(t, "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", 2)
+	onTestNetwork(t, freeGroup(t), a, b)
+	for _, n := range []*node{a, b} {
+		srv := httptest.NewServer(http.HandlerFunc(n.m.ServeDirect))
+		t.Cleanup(srv.Close)
+		n.m.Start()
+		n.applyOnNetwork(srv.URL, formerOf(a, b))
+	}
+	eventually(t, "both list each other as on this network", func() bool {
+		return direct(a.m, b.id) && direct(b.m, a.id)
+	})
+}
+
+func direct(m *Manager, id string) bool {
+	for _, mem := range m.Members() {
+		if mem.ID == id && mem.Direct {
+			return true
+		}
+	}
+	return false
 }

@@ -56,6 +56,12 @@ const UNFILLED: Record<NonNullable<RestoreJob["unfilled"]>[number]["why"], Trans
   failed: "disks.unfilled.failed",
 };
 
+const NOTES: Record<string, TranslationKey> = {
+  "firmware-fallback": "disks.note.firmwareFallback",
+  "other-hardware": "disks.note.otherHardware",
+  "initramfs-kept": "disks.note.initramfsKept",
+};
+
 function refusalOf(disk: Disk, source: Disk | undefined, place: WizardPlace, t: (key: TranslationKey) => string): string | undefined {
   if (disk.system) return t(place === "stick" ? "disks.refuse.stick" : "disks.refuse.running");
   if (source && !fitsOn(source, disk)) return t("disks.refuse.small").replace("{size}", humanBytes(source.bytes));
@@ -645,6 +651,9 @@ export function RestoreWizard({
                 <Note key={u.name} tone="warn">
                   {t(UNFILLED[u.why]).replace("{name}", u.name)}
                 </Note>
+              ))}
+              {job.notes?.map((n) => (
+                <Note key={n.code}>{n.code in NOTES ? t(NOTES[n.code]) : n.text}</Note>
               ))}
             </div>
           )}

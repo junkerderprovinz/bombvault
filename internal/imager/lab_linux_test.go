@@ -229,8 +229,14 @@ func restore(t *testing.T, st linuxdisk.Stack, plan linuxdisk.Plan, paths []stri
 			return images[disk].writeTo(target)
 		},
 		Files: func(ctx context.Context, set int, target string) error {
-			return linuxdisk.RunCommand(ctx, nil, "env", "RESTIC_PASSWORD="+labKey, "restic", "restore", "--quiet",
-				"--repo", repo, snaps[set]+":"+paths[set], "--target", target)
+			// The app's restores keep runs of zeros as holes too.
+			out, err := exec.CommandContext(ctx, "env", "RESTIC_PASSWORD="+labKey, "restic", "restore", "--quiet", "--sparse", //nolint:gosec // G204: the lab's own restic
+				"--repo", repo, snaps[set]+":"+paths[set], "--target", target).CombinedOutput()
+			if err != nil {
+				df, _ := exec.Command("df", "-h", target).CombinedOutput() //nolint:gosec // G204: a folder of the restore
+				return fmt.Errorf("restic restore: %w\n%s%s", err, out, df)
+			}
+			return nil
 		},
 		Step: func(s linuxdisk.Step, done bool, err error) {
 			if done {
@@ -806,6 +812,204 @@ umount %[1]s/boot/efi`, m, cache, src))
 	t.Logf("pool GUID %s, was %s", newGUID, oldGUID)
 }
 
+// TestLabNestedBtrfsSubvolumesComeBack backs up a btrfs disk in file mode
+// whose mounted subvolume holds subvolumes without a mount of their own, a
+// snapper style snapshot among them, and restores it onto an empty disk.
+func TestLabNestedBtrfsSubvolumesComeBack(t *testing.T) {
+	labOnly(t)
+	src := loop(t, "nested", "1G")
+	sh(t, "sgdisk -n1:0:0 "+src+" >/dev/null")
+	partitions(t, src, 1)
+	part := linuxdisk.PartPath(src, 1)
+	top := filepath.Join(t.TempDir(), "top")
+	m := filepath.Join(t.TempDir(), "b")
+	sh(t, fmt.Sprintf(`mkfs.btrfs -q %[1]s && mkdir -p %[2]s %[3]s && mount %[1]s %[2]s
+btrfs subvolume create %[2]s/@ >/dev/null
+mkdir -p %[2]s/@/home/alice
+btrfs subvolume create %[2]s/@/home/alice/project >/dev/null
+echo nested > %[2]s/@/home/alice/project/hello.txt
+btrfs subvolume create %[2]s/@/home/alice/project/build >/dev/null
+echo deeper > %[2]s/@/home/alice/project/build/out.txt
+echo root > %[2]s/@/root.txt
+btrfs subvolume create %[2]s/@/.snapshots >/dev/null
+mkdir %[2]s/@/.snapshots/1 && echo '<snapshot/>' > %[2]s/@/.snapshots/1/info.xml
+btrfs subvolume snapshot -r %[2]s/@ %[2]s/@/.snapshots/1/snapshot >/dev/null
+btrfs subvolume create %[2]s/@data >/dev/null
+umount %[2]s && mount -o subvol=@ %[1]s %[3]s`, part, top, m))
+	t.Cleanup(func() { _ = exec.Command("umount", m).Run() })
+
+	set := openSet(t, labServer(t, "/"), src)
+	st, plan, paths := set.Stack(), set.Plan(), set.Paths()
+	got := map[string]string{}
+	for _, f := range plan.Files {
+		got[strings.TrimPrefix(f.Target, m)] = f.Root
+	}
+	want := map[string]string{"": "/@", "/home/alice/project": "/@/home/alice/project", "/home/alice/project/build": "/@/home/alice/project/build", "/.snapshots": "/@/.snapshots"}
+	if plan.Mode != linuxdisk.ModeFiles || !maps.Equal(got, want) {
+		t.Fatalf("plan %+v", plan)
+	}
+	repo := newRepo(t)
+	snaps := backupFiles(t, set, repo)
+	im := takeImage(t, set.Disks()[0])
+	_ = set.Close()
+	d, _ := st.Device(filepath.Base(part))
+	if left := st.LeftOutSubvolumes(d); !slices.Equal(left, []string{"/@/.snapshots/1/snapshot", "/@data"}) {
+		t.Errorf("left out %q", left)
+	}
+	// mkfs.btrfs refuses a UUID that another disk still carries.
+	sh(t, "umount "+m+" && losetup -d "+src+" && btrfs device scan --forget")
+	target := loop(t, "nested-target", "1G")
+
+	name := filepath.Base(src)
+	restore(t, st, plan, paths, map[string]image{name: im}, map[string]string{name: target}, repo, snaps, linuxdisk.RestoreOptions{})
+	chk := filepath.Join(t.TempDir(), "chk")
+	sh(t, fmt.Sprintf("mkdir -p %[2]s && mount -o ro,subvol=@ %[1]s %[2]s", linuxdisk.PartPath(target, 1), chk))
+	t.Cleanup(func() { _ = exec.Command("umount", chk).Run() })
+	for file, content := range map[string]string{"root.txt": "root", "home/alice/project/hello.txt": "nested", "home/alice/project/build/out.txt": "deeper", ".snapshots/1/info.xml": "<snapshot/>"} {
+		if b, err := os.ReadFile(filepath.Join(chk, file)); err != nil || strings.TrimSpace(string(b)) != content {
+			t.Errorf("%s: %q, %v", file, b, err)
+		}
+	}
+	// The root folder of a subvolume is inode 256.
+	for _, sv := range []string{"home/alice/project", "home/alice/project/build", ".snapshots"} {
+		if ino := sh(t, "stat -c %i "+filepath.Join(chk, sv)); ino != "256" {
+			t.Errorf("%s came back as a plain folder, inode %s", sv, ino)
+		}
+	}
+	t.Logf("subvolumes:\n%s", sh(t, "btrfs subvolume list "+chk))
+}
+
+// TestLabFedoraBootsOnOtherHardware restores the Fedora cloud system on
+// BV_LAB_FEDORA, set to build its initramfs with dracut for its own machine
+// alone, for other hardware onto BV_LAB_FEDORA_TARGET. The lab then boots
+// the target with BIOS and UEFI.
+func TestLabFedoraBootsOnOtherHardware(t *testing.T) {
+	restoreForOtherHardware(t, os.Getenv("BV_LAB_FEDORA"), os.Getenv("BV_LAB_FEDORA_TARGET"), distro{
+		name: "fedora", initramfs: "dracut",
+		mount: `mount -o subvol=root,compress=zstd:1 {root} {m}
+mount -o subvol=boot {root} {m}/boot
+mount -o subvol=home {root} {m}/home
+mount -o subvol=var {root} {m}/var
+mount {esp} {m}/boot/efi`,
+		ownMachine: `echo 'hostonly="yes"' > {m}/etc/dracut.conf.d/90-lab-own-machine.conf`,
+		check:      `mount -o ro,subvol=root {root} {m} && mount -o ro,subvol=boot {root} {m}/boot`,
+		image:      "boot/initramfs-*.img",
+	})
+}
+
+// TestLabArchBootsOnOtherHardware restores the Arch cloud system on
+// BV_LAB_ARCH, set to build its initramfs with mkinitcpio's autodetect, for
+// other hardware onto BV_LAB_ARCH_TARGET. The lab then boots the target with
+// BIOS and UEFI.
+func TestLabArchBootsOnOtherHardware(t *testing.T) {
+	restoreForOtherHardware(t, os.Getenv("BV_LAB_ARCH"), os.Getenv("BV_LAB_ARCH_TARGET"), distro{
+		name: "arch", initramfs: "mkinitcpio",
+		mount: `mount -o compress=zstd:1 {root} {m} && mount {esp} {m}/efi`,
+		// A cloud image may leave autodetect out to start anywhere, so the lab
+		// puts it back.
+		ownMachine: `f={m}/etc/mkinitcpio.conf
+grep -q '^HOOKS=.*autodetect' $f || sed -i -E 's/^HOOKS=\((base( udev| systemd)?)/HOOKS=(\1 autodetect/' $f
+grep '^HOOKS=.*autodetect' $f`,
+		check: `mount -o ro {root} {m}`,
+		image: "boot/initramfs-linux.img",
+	})
+}
+
+// distro is how the lab handles a cloud image whose ESP is partition 2 and
+// whose btrfs root is partition 3. The shell snippets get {root}, {esp} and
+// {m}, the folder the system goes to.
+type distro struct {
+	name, initramfs          string
+	mount, ownMachine, check string
+	// image is the initramfs to look into, as a glob under the root.
+	image string
+}
+
+func restoreForOtherHardware(t *testing.T, subject, target string, d distro) {
+	labOnly(t)
+	if subject == "" || target == "" {
+		t.Skip("no " + d.name + " disk attached")
+	}
+	at := func(disk, m string) *strings.Replacer {
+		return strings.NewReplacer("{root}", linuxdisk.PartPath(disk, 3), "{esp}", linuxdisk.PartPath(disk, 2), "{m}", m)
+	}
+	m := "/mnt/" + d.name
+	sh(t, "mkdir -p "+m+"\n"+at(subject, m).Replace(d.mount))
+	t.Cleanup(func() { _ = exec.Command("umount", "-R", m).Run() })
+	// The first start on the new machine must not stop at a prompt.
+	sh(t, at(subject, m).Replace(d.ownMachine+"\nln -sf /dev/null {m}/etc/systemd/system/systemd-firstboot.service"))
+
+	set := openSet(t, labServer(t, m), subject)
+	st, plan, paths := set.Stack(), set.Plan(), set.Paths()
+	if plan.Mode != linuxdisk.ModeFiles || st.System["linux.initramfs"] != d.initramfs {
+		t.Fatalf("plan %+v, system %v", plan, st.System)
+	}
+	repo := newRepo(t)
+	snaps := backupFiles(t, set, repo)
+	im := takeImage(t, set.Disks()[0])
+	_ = set.Close()
+	st, plan = asRoot(st, plan, m)
+	t.Logf("files %+v, system %v", plan.Files, st.System)
+	// The new machine lacks the old disk, and mkfs.btrfs refuses a UUID
+	// that another disk still carries.
+	sh(t, "umount -R "+m+" && wipefs -qa "+subject+"?* && btrfs device scan --forget")
+
+	name := filepath.Base(subject)
+	restore(t, st, plan, paths, map[string]image{name: im}, map[string]string{name: target}, repo, snaps, linuxdisk.RestoreOptions{OtherHardware: true})
+
+	chk := m + "-check"
+	sh(t, "mkdir -p "+chk+"\n"+at(target, chk).Replace(d.check))
+	t.Cleanup(func() { _ = exec.Command("umount", "-R", chk).Run() })
+	unpacked := t.TempDir()
+	sh(t, fmt.Sprintf("unmkinitramfs $(ls %s/%s | tail -n 1) %s", chk, d.image, unpacked))
+	names := func(dir string) []string {
+		return strings.Fields(sh(t, "find "+dir+" -name '*.ko*' | sed 's#.*/##; s#\\.ko.*##' | sort -u"))
+	}
+	system, carried := names(chk+"/usr/lib/modules"), names(unpacked)
+	// The lab VM has none of these, so a build for it alone leaves them out.
+	var want []string
+	for _, mod := range []string{"nvme", "mpt3sas", "megaraid_sas", "vmw_pvscsi", "hv_storvsc", "xen-blkfront", "smartpqi", "aacraid"} {
+		if slices.Contains(system, mod) {
+			want = append(want, mod)
+		}
+	}
+	if len(want) == 0 {
+		t.Fatal("the system has none of the storage drivers the check looks for")
+	}
+	for _, mod := range want {
+		if !slices.Contains(carried, mod) {
+			t.Errorf("the initramfs lacks %s", mod)
+		}
+	}
+	t.Logf("the initramfs carries %d modules, among them %v", len(carried), want)
+}
+
+// asRoot has the plan and stack of a system mounted at m read as if the
+// helper had run inside that system, where m is /.
+func asRoot(st linuxdisk.Stack, plan linuxdisk.Plan, m string) (linuxdisk.Stack, linuxdisk.Plan) {
+	trim := func(p string) string {
+		if p == m {
+			return "/"
+		}
+		if rest, ok := strings.CutPrefix(p, m+"/"); ok {
+			return "/" + rest
+		}
+		return p
+	}
+	plan.Files = slices.Clone(plan.Files)
+	for i := range plan.Files {
+		plan.Files[i].Target = trim(plan.Files[i].Target)
+	}
+	st.Devices = slices.Clone(st.Devices)
+	for i := range st.Devices {
+		st.Devices[i].Mounts = slices.Clone(st.Devices[i].Mounts)
+		for j := range st.Devices[i].Mounts {
+			st.Devices[i].Mounts[j].Target = trim(st.Devices[i].Mounts[j].Target)
+		}
+	}
+	return st, plan
+}
+
 // TestLabGrowPartitionFillsTheBiggerPartitionOfADisk grows ext4 into its
 // partition on a loop device once the table makes the partition bigger, as
 // a restore target on a Linux disk does after the core wrote the new table.
@@ -867,8 +1071,9 @@ func TestLabStickImageGoesOntoALoopDeviceAndNowhereElse(t *testing.T) {
 }
 
 // TestLabLockPartitionUnmountsAPartitionAndRefusesABusyOne takes a mounted
-// partition of a loop device, bind mount and all, from the system and gives
-// it back, and leaves one alone while a process works inside it.
+// partition of a loop device, read-only bind mount and all, from the system
+// and gives it back with the same flags. It leaves the partition alone while
+// a process works inside it or while a mount shows only a directory of it.
 func TestLabLockPartitionUnmountsAPartitionAndRefusesABusyOne(t *testing.T) {
 	labOnly(t)
 	ctx := context.Background()
@@ -876,7 +1081,7 @@ func TestLabLockPartitionUnmountsAPartitionAndRefusesABusyOne(t *testing.T) {
 	sh(t, "sgdisk -n1:2048:0 "+dev+" >/dev/null")
 	partitions(t, dev, 1)
 	part := linuxdisk.PartPath(dev, 1)
-	sh(t, "mkfs.ext4 -q "+part+" && mkdir -p /mnt/lock /mnt/lockbind && mount "+part+" /mnt/lock && mount --bind /mnt/lock /mnt/lockbind")
+	sh(t, "mkfs.ext4 -q "+part+" && mkdir -p /mnt/lock /mnt/lockbind && mount "+part+" /mnt/lock && mount --bind /mnt/lock /mnt/lockbind && mount -o remount,bind,ro /mnt/lockbind")
 	t.Cleanup(func() { _ = exec.Command("umount", "/mnt/lockbind", "/mnt/lock").Run() })
 	p := diskimage.Partition{Index: 1, Mount: "/mnt/lock"}
 
@@ -893,6 +1098,12 @@ func TestLabLockPartitionUnmountsAPartitionAndRefusesABusyOne(t *testing.T) {
 	if got := sh(t, "findmnt -rn -o TARGET -S "+part+" | sort | tr '\\n' ' '"); got != "/mnt/lock /mnt/lockbind" {
 		t.Fatalf("mounted again at %q", got)
 	}
+	if got := sh(t, "findmnt -rn -o OPTIONS /mnt/lockbind"); !strings.HasPrefix(got, "ro,") {
+		t.Fatalf("the read-only bind mount came back with %q", got)
+	}
+	if got := sh(t, "findmnt -rn -o OPTIONS /mnt/lock"); !strings.HasPrefix(got, "rw,") {
+		t.Fatalf("the partition came back with %q", got)
+	}
 
 	busy := exec.Command("sleep", "60")
 	busy.Dir = "/mnt/lock"
@@ -905,5 +1116,14 @@ func TestLabLockPartitionUnmountsAPartitionAndRefusesABusyOne(t *testing.T) {
 	}
 	if got := sh(t, "findmnt -rn -o TARGET -S "+part+" | sort | tr '\\n' ' '"); got != "/mnt/lock /mnt/lockbind" {
 		t.Fatalf("after the refusal it is mounted at %q", got)
+	}
+
+	sh(t, "mkdir -p /mnt/lock/sub /mnt/locksub && mount --bind /mnt/lock/sub /mnt/locksub")
+	t.Cleanup(func() { _ = exec.Command("umount", "/mnt/locksub").Run() })
+	if _, err := linuxdisk.LockPartition(ctx, dev, p); err == nil || !strings.Contains(err.Error(), "shows only /sub") {
+		t.Fatalf("a partition bound from a directory: %v", err)
+	}
+	if got := sh(t, "findmnt -rn -o TARGET | grep '^/mnt/lock' | sort | tr '\\n' ' '"); got != "/mnt/lock /mnt/lockbind /mnt/locksub" {
+		t.Fatalf("after refusing the directory it is mounted at %q", got)
 	}
 }

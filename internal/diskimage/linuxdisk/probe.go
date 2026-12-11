@@ -34,6 +34,14 @@ func Probe(ctx context.Context, run Runner, root fs.FS, opts ProbeOptions) (Stac
 	if s.Devices, err = parseLsblk(out, opts); err != nil {
 		return s, err
 	}
+	for i, d := range s.Devices {
+		if d.FSType != "btrfs" || len(d.Mounts) == 0 {
+			continue
+		}
+		if s.Devices[i].Subvolumes, err = probeSubvolumes(ctx, run, d.Mounts[0].Target); err != nil {
+			return s, err
+		}
+	}
 	if slices.ContainsFunc(s.Devices, func(d Device) bool { return d.FSType == "LVM2_member" }) {
 		if s.Groups, err = probeLVM(ctx, run, s.Devices); err != nil {
 			return s, err
@@ -65,8 +73,75 @@ func Probe(ctx context.Context, run Runner, root fs.FS, opts ProbeOptions) (Stac
 	if b, err := fs.ReadFile(root, "etc/fstab"); err == nil {
 		s.Fstab = ParseFstab(b)
 	}
+	if b, err := fs.ReadFile(root, "proc/swaps"); err == nil {
+		s.SwapFiles = parseSwaps(b)
+	}
 	s.System = probeSystem(root)
 	return s, nil
+}
+
+// probeSubvolumes lists the subvolumes of the btrfs file system mounted at
+// target. Without -a, btrfs names the ones below a mounted subvolume from
+// there.
+func probeSubvolumes(ctx context.Context, run Runner, target string) ([]Subvolume, error) {
+	all, err := run(ctx, "btrfs", "subvolume", "list", "-a", target)
+	if err != nil {
+		return nil, fmt.Errorf("btrfs subvolume list %s: %w", target, err)
+	}
+	ro, err := run(ctx, "btrfs", "subvolume", "list", "-a", "-r", target)
+	if err != nil {
+		return nil, fmt.Errorf("btrfs subvolume list -r %s: %w", target, err)
+	}
+	return parseSubvolumes(all, ro), nil
+}
+
+// parseSubvolumes reads the output of btrfs subvolume list -a, all of them
+// and the read-only ones.
+func parseSubvolumes(all, ro []byte) []Subvolume {
+	paths := func(b []byte) []string {
+		var out []string
+		for line := range bytes.Lines(b) {
+			_, p, ok := strings.Cut(strings.TrimRight(string(line), "\r\n"), " path ")
+			if ok {
+				out = append(out, "/"+strings.TrimPrefix(p, "<FS_TREE>/"))
+			}
+		}
+		return out
+	}
+	readOnly := paths(ro)
+	var out []Subvolume
+	for _, p := range paths(all) {
+		out = append(out, Subvolume{Path: p, ReadOnly: slices.Contains(readOnly, p)})
+	}
+	return out
+}
+
+// parseSwaps reads the swap files out of /proc/swaps.
+func parseSwaps(b []byte) []string {
+	var out []string
+	for line := range bytes.Lines(b) {
+		if f := strings.Fields(string(line)); len(f) > 1 && f[1] == "file" {
+			out = append(out, unescapeMount(f[0]))
+		}
+	}
+	return out
+}
+
+// unescapeMount turns the octal escapes mountinfo writes for spaces, tabs,
+// newlines and backslashes back into the characters.
+func unescapeMount(s string) string {
+	var b strings.Builder
+	for i := 0; i < len(s); i++ {
+		if s[i] == '\\' && i+4 <= len(s) {
+			if n, err := strconv.ParseUint(s[i+1:i+4], 8, 8); err == nil {
+				b.WriteByte(byte(n))
+				i += 3
+				continue
+			}
+		}
+		b.WriteByte(s[i])
+	}
+	return b.String()
 }
 
 type lsblkNode struct {
@@ -392,6 +467,7 @@ func probeSystem(root fs.FS) map[string]string {
 	if err != nil {
 		b, err = fs.ReadFile(root, "usr/lib/os-release")
 	}
+	var like []string
 	if err == nil {
 		for _, f := range tableLines(b) {
 			k, v, _ := strings.Cut(strings.Join(f, " "), "=")
@@ -401,6 +477,8 @@ func probeSystem(root fs.FS) map[string]string {
 				sys["linux.distro"] = v
 			case "ID":
 				sys["linux.id"] = v
+			case "ID_LIKE":
+				like = strings.Fields(v)
 			}
 		}
 	}
@@ -426,7 +504,10 @@ func probeSystem(root fs.FS) map[string]string {
 	if exists("etc/zfs/zpool.cache") {
 		sys["linux.zpool-cache"] = "etc/zfs/zpool.cache"
 	}
-	if exists("usr/lib/grub/x86_64-efi") {
+	// Fedora and its relatives boot UEFI machines through the signed grub in
+	// the ESP, and their grub2-install refuses EFI targets.
+	fedora := sys["linux.id"] == "fedora" || slices.Contains(like, "fedora")
+	if exists("usr/lib/grub/x86_64-efi") && !fedora {
 		sys["linux.grub-efi"] = "x86_64-efi"
 	}
 	if exists("sys/firmware/efi") {

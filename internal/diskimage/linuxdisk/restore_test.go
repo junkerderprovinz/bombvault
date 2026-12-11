@@ -290,6 +290,39 @@ func TestRestoreRepairsTheBootOfASystemWithANewUUID(t *testing.T) {
 	}
 }
 
+func TestRestoreRecreatesNestedBtrfsSubvolumesAndNamesWhatTheImageLacks(t *testing.T) {
+	s := nestedBtrfs()
+	rp, err := PlanRestore(s, PlanSet(s), RestoreOptions{
+		Targets: map[string]string{"sda": "/dev/vdc"}, Mount: "/m",
+		Records: map[string][]byte{"sfdisk/sda.dump": []byte("label: gpt\n")},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	lines := cmdLines(rp.Steps)
+	order := []string{
+		"btrfs subvolume create /m.btrfs-6f1c2e9a/@",
+		"btrfs subvolume create /m.btrfs-6f1c2e9a/@home",
+		"mkdir -p /m.btrfs-6f1c2e9a/@home/alice",
+		"btrfs subvolume create /m.btrfs-6f1c2e9a/@home/alice/project",
+		"files /m",
+		"mount -o subvol=/@home/alice/project /dev/vdc1 /m/home/alice/project",
+		"files /m/home/alice/project",
+	}
+	last := -1
+	for _, want := range order {
+		i := slices.Index(lines, want)
+		if i <= last {
+			t.Fatalf("%q missing or too early in\n%s", want, strings.Join(lines, "\n"))
+		}
+		last = i
+	}
+	if len(rp.Notes) != 1 || rp.Notes[0].Code != NoteSubvolumesLeftOut ||
+		!strings.Contains(rp.Notes[0].Text, "/@/.snapshots/1/snapshot") || !strings.Contains(rp.Notes[0].Text, "/@data") {
+		t.Fatalf("notes %+v", rp.Notes)
+	}
+}
+
 func uefiSystem() Stack {
 	s := biosSystem()
 	s.System["linux.grub-efi"] = "x86_64-efi"
@@ -334,6 +367,22 @@ func TestRestoreLeavesTheFirmwareEntryToTheFallbackPathOnAnotherMachine(t *testi
 	}
 	if len(rp.Notes) != 1 || rp.Notes[0].Code != NoteFirmwareFallback || !strings.Contains(rp.Notes[0].Text, "BOOTX64.EFI") {
 		t.Fatalf("notes %+v", rp.Notes)
+	}
+	// A grub of its own in the fallback path still looks for the old UUID.
+	if !strings.Contains(rp.Notes[0].Text, "--removable") {
+		t.Fatalf("the note leaves out the old UUID in the fallback path: %s", rp.Notes[0].Text)
+	}
+	s := uefiSystem()
+	kept, err := PlanRestore(s, PlanSet(s), RestoreOptions{
+		Targets: map[string]string{"sda": "/dev/vdc"}, Mount: "/m",
+		Records: map[string][]byte{"sfdisk/sda.dump": []byte("label: gpt\n")}, OtherHardware: true,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	i := slices.IndexFunc(kept.Notes, func(n Note) bool { return n.Code == NoteFirmwareFallback })
+	if i < 0 || strings.Contains(kept.Notes[i].Text, "--removable") {
+		t.Fatalf("with every UUID kept: %+v", kept.Notes)
 	}
 }
 

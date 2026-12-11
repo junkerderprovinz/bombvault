@@ -21,6 +21,8 @@ type Stack struct {
 	Pools    []Pool          `json:"pools,omitempty"`
 	Crypttab []CrypttabEntry `json:"crypttab,omitempty"`
 	Fstab    []FstabEntry    `json:"fstab,omitempty"`
+	// SwapFiles are the files the system uses as swap.
+	SwapFiles []string `json:"swapFiles,omitempty"`
 	// System holds "linux.distro", "linux.id", "linux.bootloader",
 	// "linux.initramfs", "firmware" and "machine".
 	System map[string]string `json:"system,omitempty"`
@@ -52,6 +54,8 @@ type Device struct {
 	UUID      string   `json:"uuid,omitempty"`
 	Label     string   `json:"label,omitempty"`
 	Mounts    []Mount  `json:"mounts,omitempty"`
+	// Subvolumes are the btrfs subvolumes of a mounted file system.
+	Subvolumes []Subvolume `json:"subvolumes,omitempty"`
 	// Swap is set while the device is in use as swap.
 	Swap bool `json:"swap,omitempty"`
 
@@ -65,6 +69,13 @@ type Device struct {
 	// Removable is set for media the kernel lets go of while running, such
 	// as USB sticks and card readers.
 	Removable bool `json:"removable,omitempty"`
+}
+
+// Subvolume is a btrfs subvolume, by its path from the top level as a mount
+// root names it.
+type Subvolume struct {
+	Path     string `json:"path"`
+	ReadOnly bool   `json:"readOnly,omitempty"`
 }
 
 // Mount is one place a file system is mounted. Root is the folder of the
