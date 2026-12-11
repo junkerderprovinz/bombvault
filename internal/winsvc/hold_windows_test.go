@@ -148,15 +148,30 @@ func TestReleasingAServiceWhoseProgramWentRemovesIt(t *testing.T) {
 	if err := release(); err != nil {
 		t.Fatal(err)
 	}
+	if !gone(t, s) {
+		t.Fatal("the service is still installed without its program")
+	}
+}
+
+// gone waits for Windows to remove s after a delete, which it does once the
+// last handle to the service is closed.
+func gone(t *testing.T, s Service) bool {
+	t.Helper()
 	m, err := mgr.Connect()
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer m.Disconnect() //nolint:errcheck // nothing left to do with the manager
-	if h, err := m.OpenService(s.Name); err == nil {
-		h.Close() //nolint:errcheck,gosec // the handle only
-		t.Fatal("the service is still installed without its program")
+	for deadline := time.Now().Add(10 * time.Second); time.Now().Before(deadline); time.Sleep(200 * time.Millisecond) {
+		h, err := m.OpenService(s.Name)
+		if errors.Is(err, windows.ERROR_SERVICE_DOES_NOT_EXIST) {
+			return true
+		}
+		if err == nil {
+			h.Close() //nolint:errcheck,gosec // the handle only
+		}
 	}
+	return false
 }
 
 func copyFile(t *testing.T, from, to string) {
@@ -165,7 +180,7 @@ func copyFile(t *testing.T, from, to string) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer in.Close() //nolint:errcheck // read-only
+	defer in.Close()          //nolint:errcheck // read-only
 	out, err := os.Create(to) //nolint:gosec // G304: under the test's temp folder
 	if err != nil {
 		t.Fatal(err)
