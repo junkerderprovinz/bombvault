@@ -5826,6 +5826,8 @@ const et: Partial<Translations> = {
   "disks.drill.found.boot": "Windows: käivituspartitsioonil on alglaadur olemas",
   "disks.drill.found.mounts": "one=Linux: {n} failisüsteem fstab-ist on tõmmises olemas|other=Linux: {n} failisüsteemi fstab-ist on tõmmises olemas",
   "disks.drill.found.kernel": "Linux: kernelil {version} on oma initramfs",
+  "disks.drill.found.fileSets": "one=Linux: {n} file system saved as files reads back fine|other=Linux: {n} file systems saved as files read back fine",
+  "disks.drill.problem.file-set": "The files of {subject} can't be read back from the repository, so a restore couldn't bring them back. It's a good idea to take a fresh image soon.",
   "disks.drill.problem.damaged": "Osa tõmmisest ei vasta enam sellele, mis kirjutati. Tasuks peagi uus tõmmis teha.",
   "disks.drill.problem.file-table": "Tõmmises oleva NTFS-köite failitabelit ei saa lugeda.",
   "disks.drill.problem.registry": "Windowsi register on tõmmisest puudu või kahjustatud, seega Windows sellest ei käivituks.",

@@ -5805,6 +5805,8 @@ const ja: Partial<Translations> = {
   "disks.drill.found.boot": "Windows：起動パーティションにブートマネージャーがある",
   "disks.drill.found.mounts": "Linux：fstab のファイルシステム {n} 個がイメージ内にある",
   "disks.drill.found.kernel": "Linux：カーネル {version} に対応する initramfs がある",
+  "disks.drill.found.fileSets": "Linux: ファイルとして保存したファイルシステム {n} 個を問題なく読める",
+  "disks.drill.problem.file-set": "{subject} のファイルをリポジトリから読み戻せないため、復元してもこれらのファイルは戻りません。早めに新しいイメージを作成することをおすすめします。",
   "disks.drill.problem.damaged": "イメージの一部が、書き込んだ内容と一致しなくなっています。早めに新しいイメージを作成することをおすすめします。",
   "disks.drill.problem.file-table": "イメージ内の NTFS ボリュームのファイルテーブルを読み取れません。",
   "disks.drill.problem.registry": "イメージ内の Windows のレジストリが見つからないか壊れているため、Windows はここから起動できません。",

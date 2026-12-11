@@ -4,7 +4,11 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"io"
 	"net/http"
+	"net/url"
+	"os"
+	"path"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -361,5 +365,134 @@ func TestAnEncryptedFileModeImageAsksForItsPassphraseAndTriesItBeforeWriting(t *
 	}
 	if string(src.keys["c7a1"]) != "pw" {
 		t.Errorf("the helper got the passphrases %v", src.keys)
+	}
+}
+
+// writeFiles puts files into dir, the file set the helper backs up.
+func writeFiles(t *testing.T, dir string, files map[string]string) {
+	t.Helper()
+	for name, content := range files {
+		p := filepath.Join(dir, filepath.FromSlash(name))
+		if err := os.MkdirAll(filepath.Dir(p), 0o750); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte(content), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+var linuxRootFiles = map[string]string{
+	"etc/fstab":                 "UUID=0f3c7d6e-3b8a-4e43-9a4c-2b1f6f0e7a11 / ext4 defaults 0 1\n",
+	"boot/vmlinuz-6.1.0-lab":    "kernel",
+	"boot/initrd.img-6.1.0-lab": "initrd",
+	"home/jo/notes.txt":         "hello",
+	"home/jo/projects/plan.txt": "plan",
+}
+
+// fileModeImage takes a file mode image of the fixture's set and returns
+// the set and the image.
+func fileModeImage(t *testing.T, f diskFixture, src *fileModeImages) (string, string) {
+	t.Helper()
+	writeFiles(t, src.dir, linuxRootFiles)
+	id := f.createSet()
+	if _, err := f.svc.BackupDiskSet(context.Background(), id); err != nil {
+		t.Fatal(err)
+	}
+	return id, f.do(http.MethodGet, "/api/disks/images?set="+id, nil)["images"].([]any)[0].(map[string]any)["id"].(string)
+}
+
+func TestTheFilesOfAFileModeImageAreBrowsedAndCopiedOut(t *testing.T) {
+	f, src := newFileModeFixture(t)
+	_, image := fileModeImage(t, f, src)
+	list := func(dir string) map[string]any {
+		res := f.do(http.MethodGet, "/api/disks/images/"+image+"/files?path="+url.QueryEscape(dir), nil)
+		got := map[string]any{}
+		files, _ := res["files"].([]any)
+		for _, x := range files {
+			e := x.(map[string]any)
+			got[e["path"].(string)] = e["type"]
+			if e["type"] == "file" {
+				got[e["path"].(string)] = e["size"]
+			}
+		}
+		return got
+	}
+	if got := list(""); got["/root"] != "dir" || len(got) != 1 {
+		t.Fatalf("the image lists %v, want the root file system", got)
+	}
+	if got := list("/root"); got["/root/etc"] != "dir" || got["/root/home"] != "dir" || got["/root/boot"] != "dir" {
+		t.Fatalf("the root lists %v", got)
+	}
+	if got := list("/root/home/jo"); got["/root/home/jo/notes.txt"] != float64(5) || got["/root/home/jo/projects"] != "dir" {
+		t.Fatalf("a home folder lists %v", got)
+	}
+	res := f.do(http.MethodPost, "/api/disks/images/"+image+"/extract", map[string]any{"paths": []string{"/root/home/jo"}, "target": "restored"})
+	if res["ok"] != true || res["count"] != float64(2) {
+		t.Fatalf("extract = %v", res)
+	}
+	got, err := os.ReadFile(filepath.Join(filepath.FromSlash(f.root), "restored", "root", "home", "jo", "projects", "plan.txt"))
+	if err != nil || string(got) != "plan" {
+		t.Errorf("extracted file = %q, %v", got, err)
+	}
+}
+
+// folderRepo is a repository that writes a folder of a snapshot out in one
+// go, as restic does.
+type folderRepo struct {
+	diskimage.Repo
+	calls *[]string
+}
+
+func (r folderRepo) RestoreFolder(ctx context.Context, snapshotID, root, rel, target string) error {
+	*r.calls = append(*r.calls, root+" "+rel+" "+filepath.Base(target))
+	return r.Dump(ctx, snapshotID, path.Join(root, rel, "notes.txt"), io.Discard)
+}
+
+func TestAFolderOfAFileModeImageIsCopiedOutInOneGoWhereTheRepositoryCan(t *testing.T) {
+	f, src := newFileModeFixture(t)
+	_, image := fileModeImage(t, f, src)
+	var calls []string
+	open := f.svc.disks.openRepo
+	f.svc.disks.openRepo = func(eng ResticEngine, at string, m restic.Mode) diskimage.Repo {
+		return folderRepo{Repo: open(eng, at, m), calls: &calls}
+	}
+	res := f.do(http.MethodPost, "/api/disks/images/"+image+"/extract", map[string]any{"paths": []string{"/root/home/jo", "/root/etc/fstab"}, "target": "restored"})
+	if res["ok"] != true || res["count"] != float64(3) {
+		t.Fatalf("extract = %v", res)
+	}
+	if !slices.Equal(calls, []string{"/ home/jo root"}) {
+		t.Errorf("the repository was asked for %v, want the folder in one go", calls)
+	}
+	if got, err := os.ReadFile(filepath.Join(filepath.FromSlash(f.root), "restored", "root", "etc", "fstab")); err != nil || string(got) != linuxRootFiles["etc/fstab"] {
+		t.Errorf("the picked file = %q, %v", got, err)
+	}
+}
+
+func TestTheCheckOfAFileModeImageReadsItsFileSets(t *testing.T) {
+	f, src := newFileModeFixture(t)
+	id, _ := fileModeImage(t, f, src)
+	d, err := f.svc.RunDiskDrill(context.Background(), id, diskDrillImage)
+	if err != nil {
+		t.Fatal(err)
+	}
+	v := newDiskDrillView(d)
+	if !d.OK || v.Found == nil || v.Found.FileSets != 1 || v.Found.Files == 0 || v.Found.Mounts != 1 || v.Found.Kernel != "6.1.0-lab" {
+		t.Fatalf("the check found %+v in %q", v.Found, d.Detail)
+	}
+
+	snaps, err := f.repo.Snapshots(context.Background(), diskimage.FilesTag(id))
+	if err != nil || len(snaps) != 1 {
+		t.Fatal(snaps, err)
+	}
+	if err := f.repo.Forget(context.Background(), []string{snaps[0].ID}); err != nil {
+		t.Fatal(err)
+	}
+	d, err = f.svc.RunDiskDrill(context.Background(), id, diskDrillImage)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v := newDiskDrillView(d); d.OK || v.Problem != diskimage.ProblemFileSet || v.Subject != "/" {
+		t.Errorf("a check without the file set = %+v, %q", v, d.Detail)
 	}
 }

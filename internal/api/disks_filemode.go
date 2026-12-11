@@ -224,3 +224,28 @@ func restoreFiles(ctx context.Context, t diskimage.Target, records, keys map[str
 	job.mu.Unlock()
 	return nil
 }
+
+// imageFileRoots returns the file systems a disk of a file mode image keeps
+// as files, read through repo under ctx, or nil when it keeps blocks alone.
+func imageFileRoots(ctx context.Context, repo diskimage.Repo, image string, disk diskimage.SnapshotDisk) ([]diskimage.FileRoot, error) {
+	if disk.Layout.System["linux.mode"] != linuxdisk.ModeFiles {
+		return nil, nil
+	}
+	records, err := diskimage.ReadRecords(ctx, repo, image, disk.Manifest.Key)
+	if err != nil {
+		return nil, err
+	}
+	im, _, err := linuxdisk.ReadImage(records)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]diskimage.FileRoot, len(im.Files))
+	for i, snap := range im.Files {
+		set := im.Plan.Files[i]
+		out[i] = diskimage.FileRoot{
+			Mount: set.Target, Kind: set.FSType, UUID: set.UUID, Label: set.Label,
+			Files: diskimage.OpenSnapshotFiles(ctx, repo, snap.ID, snap.Path),
+		}
+	}
+	return out, nil
+}

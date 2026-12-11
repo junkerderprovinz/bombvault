@@ -5826,6 +5826,8 @@ const gl: Partial<Translations> = {
   "disks.drill.found.boot": "Windows: a partición de arranque ten o xestor de arranque",
   "disks.drill.found.mounts": "one=Linux: {n} sistema de ficheiros da fstab está na imaxe|other=Linux: {n} sistemas de ficheiros da fstab están na imaxe",
   "disks.drill.found.kernel": "Linux: o núcleo {version} ten o seu initramfs",
+  "disks.drill.found.fileSets": "one=Linux: {n} file system saved as files reads back fine|other=Linux: {n} file systems saved as files read back fine",
+  "disks.drill.problem.file-set": "The files of {subject} can't be read back from the repository, so a restore couldn't bring them back. It's a good idea to take a fresh image soon.",
   "disks.drill.problem.damaged": "Unha parte da imaxe xa non coincide co que se escribiu. O mellor é facer axiña unha imaxe nova.",
   "disks.drill.problem.file-table": "A táboa de ficheiros dun volume NTFS da imaxe non se pode ler.",
   "disks.drill.problem.registry": "O rexistro de Windows da imaxe falta ou está danado, así que Windows non arrancaría desde ela.",

@@ -5788,6 +5788,8 @@ const sk: Partial<Translations> = {
   "disks.drill.found.boot": "Windows: spúšťací oddiel obsahuje správcu spúšťania",
   "disks.drill.found.mounts": "one=Linux: {n} súborový systém z fstab je v obraze|few=Linux: {n} súborové systémy z fstab sú v obraze|other=Linux: {n} súborových systémov z fstab je v obraze",
   "disks.drill.found.kernel": "Linux: jadro {version} má svoj initramfs",
+  "disks.drill.found.fileSets": "one=Linux: {n} file system saved as files reads back fine|other=Linux: {n} file systems saved as files read back fine",
+  "disks.drill.problem.file-set": "The files of {subject} can't be read back from the repository, so a restore couldn't bring them back. It's a good idea to take a fresh image soon.",
   "disks.drill.problem.damaged": "Časť obrazu už nesedí s tým, čo sa zapísalo. Najlepšie bude čoskoro urobiť nový obraz.",
   "disks.drill.problem.file-table": "Tabuľku súborov jedného zväzku NTFS v obraze sa nedá prečítať.",
   "disks.drill.problem.registry": "Register Windows v obraze chýba alebo je poškodený, takže by sa z neho Windows nespustil.",

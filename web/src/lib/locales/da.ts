@@ -5775,6 +5775,8 @@ const da: Partial<Translations> = {
   "disks.drill.found.boot": "Windows: Startpartitionen har opstartsstyringen",
   "disks.drill.found.mounts": "one=Linux: {n} filsystem fra fstab findes i imaget|other=Linux: {n} filsystemer fra fstab findes i imaget",
   "disks.drill.found.kernel": "Linux: Kerne {version} har sin initramfs",
+  "disks.drill.found.fileSets": "one=Linux: {n} file system saved as files reads back fine|other=Linux: {n} file systems saved as files read back fine",
+  "disks.drill.problem.file-set": "The files of {subject} can't be read back from the repository, so a restore couldn't bring them back. It's a good idea to take a fresh image soon.",
   "disks.drill.problem.damaged": "En del af imaget passer ikke længere med det, der blev skrevet. Det er en god idé snart at tage et nyt image.",
   "disks.drill.problem.file-table": "Filtabellen på en NTFS-diskenhed i imaget kan ikke læses.",
   "disks.drill.problem.registry": "Windows-registreringsdatabasen i imaget mangler eller er beskadiget, så Windows ville ikke starte fra det.",

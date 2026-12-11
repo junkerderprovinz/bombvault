@@ -5826,6 +5826,8 @@ const fa: Partial<Translations> = {
   "disks.drill.found.boot": "Windows: پارتیشن راه‌اندازی مدیر راه‌اندازی را دارد",
   "disks.drill.found.mounts": "one=Linux: {n} سیستم فایل از fstab در ایمیج پیدا شد|other=Linux: {n} سیستم فایل از fstab در ایمیج پیدا شد",
   "disks.drill.found.kernel": "Linux: کرنل {version} initramfs خودش را دارد",
+  "disks.drill.found.fileSets": "one=Linux: {n} سیستم فایلِ ذخیره‌شده به‌صورت فایل بی‌مشکل خوانده می‌شود|other=Linux: {n} سیستم فایلِ ذخیره‌شده به‌صورت فایل بی‌مشکل خوانده می‌شوند",
+  "disks.drill.problem.file-set": "فایل‌های {subject} از مخزن خوانده نمی‌شوند، پس بازگردانی نمی‌تواند آن‌ها را برگرداند. بهتر است به‌زودی یک ایمیج تازه بگیری.",
   "disks.drill.problem.damaged": "بخشی از ایمیج دیگر با چیزی که نوشته شده بود جور درنمی‌آید. بهتر است به‌زودی یک ایمیج تازه بگیری.",
   "disks.drill.problem.file-table": "جدول فایل یکی از درایوهای NTFS در ایمیج خوانده نمی‌شود.",
   "disks.drill.problem.registry": "رجیستری Windows در ایمیج نیست یا آسیب دیده، پس Windows از آن راه‌اندازی نمی‌شود.",

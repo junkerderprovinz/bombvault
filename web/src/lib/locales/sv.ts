@@ -5776,6 +5776,8 @@ const sv: Partial<Translations> = {
   "disks.drill.found.boot": "Windows: startpartitionen har starthanteraren",
   "disks.drill.found.mounts": "one=Linux: {n} filsystem från fstab finns i avbilden|other=Linux: {n} filsystem från fstab finns i avbilden",
   "disks.drill.found.kernel": "Linux: kärna {version} har sin initramfs",
+  "disks.drill.found.fileSets": "one=Linux: {n} file system saved as files reads back fine|other=Linux: {n} file systems saved as files read back fine",
+  "disks.drill.problem.file-set": "The files of {subject} can't be read back from the repository, so a restore couldn't bring them back. It's a good idea to take a fresh image soon.",
   "disks.drill.problem.damaged": "En del av avbilden stämmer inte längre med det som skrevs. Det är en god idé att ta en ny avbild snart.",
   "disks.drill.problem.file-table": "Filtabellen på en NTFS-volym i avbilden går inte att läsa.",
   "disks.drill.problem.registry": "Windows-registret i avbilden saknas eller är skadat, så Windows skulle inte starta från den.",

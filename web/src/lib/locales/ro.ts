@@ -5776,6 +5776,8 @@ const ro: Partial<Translations> = {
   "disks.drill.found.boot": "Windows: partiția de pornire are managerul de pornire",
   "disks.drill.found.mounts": "one=Linux: {n} sistem de fișiere din fstab se află în imagine|few=Linux: {n} sisteme de fișiere din fstab se află în imagine|other=Linux: {n} de sisteme de fișiere din fstab se află în imagine",
   "disks.drill.found.kernel": "Linux: kernelul {version} are initramfs-ul lui",
+  "disks.drill.found.fileSets": "one=Linux: {n} file system saved as files reads back fine|other=Linux: {n} file systems saved as files read back fine",
+  "disks.drill.problem.file-set": "The files of {subject} can't be read back from the repository, so a restore couldn't bring them back. It's a good idea to take a fresh image soon.",
   "disks.drill.problem.damaged": "O parte din imagine nu mai corespunde cu ce s-a scris. Ar fi bine să faci curând o imagine nouă.",
   "disks.drill.problem.file-table": "Tabela de fișiere a unui volum NTFS din imagine nu poate fi citită.",
   "disks.drill.problem.registry": "Registrul Windows din imagine lipsește sau e deteriorat, așa că Windows n-ar porni de pe ea.",

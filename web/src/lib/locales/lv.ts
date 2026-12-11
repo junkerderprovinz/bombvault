@@ -5825,6 +5825,8 @@ const lv: Partial<Translations> = {
   "disks.drill.found.boot": "Windows: startēšanas nodalījumā ir sāknēšanas pārvaldnieks",
   "disks.drill.found.mounts": "zero=Linux: attēlā atrastas {n} failu sistēmas no fstab|one=Linux: attēlā atrasta {n} failu sistēma no fstab|other=Linux: attēlā atrastas {n} failu sistēmas no fstab",
   "disks.drill.found.kernel": "Linux: kodolam {version} ir savs initramfs",
+  "disks.drill.found.fileSets": "one=Linux: {n} file system saved as files reads back fine|other=Linux: {n} file systems saved as files read back fine",
+  "disks.drill.problem.file-set": "The files of {subject} can't be read back from the repository, so a restore couldn't bring them back. It's a good idea to take a fresh image soon.",
   "disks.drill.problem.damaged": "Daļa attēla vairs nesakrīt ar to, kas tika ierakstīts. Ieteicams drīzumā izveidot jaunu attēlu.",
   "disks.drill.problem.file-table": "Attēlā esoša NTFS sējuma failu tabulu nevar nolasīt.",
   "disks.drill.problem.registry": "Windows reģistra attēlā nav vai tas ir bojāts, tāpēc Windows no tā nestartētos.",

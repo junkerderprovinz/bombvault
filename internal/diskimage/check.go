@@ -27,6 +27,24 @@ type CheckResult struct {
 	// system of the image, and Kernel the version of the kernel it starts.
 	Mounts int
 	Kernel string
+	// FileSets is how many file systems kept as files were listed, and
+	// Files how many of their files were read back.
+	FileSets, Files int
+}
+
+// FileRoot is a file system an image keeps as files rather than blocks:
+// where it is mounted, what fstab knows it by, and its files.
+type FileRoot struct {
+	Mount             string
+	Kind, UUID, Label string
+	Files             *SnapshotFiles
+}
+
+// CheckOptions is how far a check reads: Sample segments of each disk and
+// files of each file set, and the file sets Files returns for a disk.
+type CheckOptions struct {
+	Sample int
+	Files  func(ctx context.Context, d SnapshotDisk) ([]FileRoot, error)
 }
 
 // windowsBootFiles are what the ESP of a disk with Windows needs to start it.
@@ -39,6 +57,13 @@ var windowsBootFiles = []string{"EFI/Microsoft/Boot/bootmgfw.efi", "EFI/Microsof
 // Windows, and for a Linux the file systems of its fstab and a kernel with
 // its initramfs. A problem there is a *CheckFailure.
 func Check(ctx context.Context, repo Repo, snapshotID string, sample int) ([]CheckResult, error) {
+	return CheckWith(ctx, repo, snapshotID, CheckOptions{Sample: sample})
+}
+
+// CheckWith is Check that also reads the file systems an image keeps as
+// files, the way it reads those in its blocks.
+func CheckWith(ctx context.Context, repo Repo, snapshotID string, opts CheckOptions) ([]CheckResult, error) {
+	sample := opts.Sample
 	disks, err := SnapshotDisks(ctx, repo, snapshotID)
 	if err != nil {
 		return nil, err
@@ -93,6 +118,27 @@ func Check(ctx context.Context, repo Repo, snapshotID string, sample int) ([]Che
 			}
 			if fstab, err := v.ReadFile("/etc/fstab", fstabLimit); err == nil {
 				roots = append(roots, linuxRoot{disk: len(out), vol: v, fstab: fstab})
+			}
+		}
+		if opts.Files != nil {
+			files, err := opts.Files(ctx, d)
+			if err != nil {
+				return nil, fmt.Errorf("disk %s: %w", m.Key, err)
+			}
+			for _, f := range files {
+				n, err := checkFiles(ctx, f, sample)
+				if err != nil {
+					return nil, err
+				}
+				res.FileSets++
+				res.Files += n
+				vols = append(vols, fsID{kind: f.Kind, uuid: f.UUID, label: f.Label, disk: m.Key, files: f.Files})
+				if f.Mount != "/" {
+					continue
+				}
+				if fstab, err := readAll(f.Files, "etc/fstab", fstabLimit); err == nil {
+					roots = append(roots, linuxRoot{disk: len(out), vol: f.Files, fstab: fstab})
+				}
 			}
 		}
 		ids = append(ids, vols...)
@@ -197,4 +243,44 @@ func DifferingBytes(ctx context.Context, repo Repo, key, a, b string) (int64, er
 		}
 	}
 	return n, nil
+}
+
+// checkFiles lists a file system kept as files and reads up to sample of
+// its files back, spread over the whole list. It returns how many it read.
+func checkFiles(ctx context.Context, f FileRoot, sample int) (int, error) {
+	files, err := f.Files.Files()
+	if err != nil {
+		return 0, checkFailure(ProblemFileSet, f.Mount, "the files of %s can't be listed: %v", f.Mount, err)
+	}
+	n := min(sample, len(files))
+	for i := range n {
+		e := files[i*len(files)/n]
+		if err := ctx.Err(); err != nil {
+			return 0, err
+		}
+		r, _, err := f.Files.Open(e.Path)
+		if err == nil {
+			var got int64
+			got, err = io.Copy(io.Discard, r)
+			if err == nil && got != e.Size {
+				err = fmt.Errorf("it reads back %d of its %d bytes", got, e.Size)
+			}
+		}
+		if err != nil {
+			return 0, checkFailure(ProblemFileSet, f.Mount, "%s of the files of %s: %v", e.Path, f.Mount, err)
+		}
+	}
+	return n, nil
+}
+
+// readAll reads the file at p of v, up to limit bytes.
+func readAll(v FileSystem, p string, limit int64) ([]byte, error) {
+	r, _, err := v.Open(p)
+	if err != nil {
+		return nil, err
+	}
+	if c, ok := r.(io.Closer); ok {
+		defer c.Close() //nolint:errcheck // a read that stops early has nothing to report
+	}
+	return io.ReadAll(io.LimitReader(r, limit))
 }

@@ -5826,6 +5826,8 @@ const ca: Partial<Translations> = {
   "disks.drill.found.boot": "Windows: la partició d'arrencada conté el gestor d'arrencada",
   "disks.drill.found.mounts": "one=Linux: {n} sistema de fitxers de fstab és a la imatge|other=Linux: {n} sistemes de fitxers de fstab són a la imatge",
   "disks.drill.found.kernel": "Linux: el nucli {version} té el seu initramfs",
+  "disks.drill.found.fileSets": "one=Linux: {n} file system saved as files reads back fine|other=Linux: {n} file systems saved as files read back fine",
+  "disks.drill.problem.file-set": "The files of {subject} can't be read back from the repository, so a restore couldn't bring them back. It's a good idea to take a fresh image soon.",
   "disks.drill.problem.damaged": "Una part de la imatge ja no coincideix amb el que s'hi va escriure. El millor és fer aviat una imatge nova.",
   "disks.drill.problem.file-table": "La taula de fitxers d'un volum NTFS de la imatge no es pot llegir.",
   "disks.drill.problem.registry": "El registre de Windows de la imatge falta o està malmès, així que Windows no hi arrencaria.",

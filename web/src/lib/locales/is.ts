@@ -5825,6 +5825,8 @@ const is: Partial<Translations> = {
   "disks.drill.found.boot": "Windows: ræsisneiðin geymir ræsistjórann",
   "disks.drill.found.mounts": "one=Linux: {n} skráakerfi úr fstab fannst í diskmyndinni|other=Linux: {n} skráakerfi úr fstab fundust í diskmyndinni",
   "disks.drill.found.kernel": "Linux: kjarni {version} er með sitt initramfs",
+  "disks.drill.found.fileSets": "one=Linux: {n} file system saved as files reads back fine|other=Linux: {n} file systems saved as files read back fine",
+  "disks.drill.problem.file-set": "The files of {subject} can't be read back from the repository, so a restore couldn't bring them back. It's a good idea to take a fresh image soon.",
   "disks.drill.problem.damaged": "Hluti diskmyndarinnar passar ekki lengur við það sem var skrifað. Það er góð hugmynd að taka nýja diskmynd fljótlega.",
   "disks.drill.problem.file-table": "Ekki er hægt að lesa skráatöflu NTFS-drifs í diskmyndinni.",
   "disks.drill.problem.registry": "Windows-kerfisskrána vantar í diskmyndina eða hún er skemmd, svo Windows myndi ekki ræsast af henni.",

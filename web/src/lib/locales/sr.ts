@@ -5809,6 +5809,8 @@ const sr: Partial<Translations> = {
   "disks.drill.found.boot": "Windows: партиција за покретање садржи менаџер покретања",
   "disks.drill.found.mounts": "one=Linux: {n} систем датотека из fstab-а је пронађен у слици|few=Linux: {n} система датотека из fstab-а су пронађена у слици|other=Linux: {n} система датотека из fstab-а је пронађено у слици",
   "disks.drill.found.kernel": "Linux: језгро {version} има свој initramfs",
+  "disks.drill.found.fileSets": "one=Linux: {n} систем датотека сачуван као датотеке чита се без грешке|few=Linux: {n} система датотека сачувана као датотеке читају се без грешке|other=Linux: {n} система датотека сачуваних као датотеке чита се без грешке",
+  "disks.drill.problem.file-set": "Датотеке са {subject} не могу да се прочитају из спремишта, па их враћање не би вратило. Добро је да ускоро направиш нову слику.",
   "disks.drill.problem.damaged": "Део слике више не одговара ономе што је уписано. Најбоље је да ускоро направиш нову слику.",
   "disks.drill.problem.file-table": "Табела датотека једног NTFS волумена у слици не може да се прочита.",
   "disks.drill.problem.registry": "Windows регистар у слици недостаје или је оштећен, па се Windows из ње не би покренуо.",

@@ -5825,6 +5825,8 @@ const lt: Partial<Translations> = {
   "disks.drill.found.boot": "Windows: paleidimo skaidinyje yra paleidimo tvarkytuvė",
   "disks.drill.found.mounts": "one=Linux: atvaizde rasta {n} failų sistema iš fstab|few=Linux: atvaizde rastos {n} failų sistemos iš fstab|many=Linux: atvaizde rasta {n} failų sistemos iš fstab|other=Linux: atvaizde rasta {n} failų sistemų iš fstab",
   "disks.drill.found.kernel": "Linux: branduolys {version} turi savo initramfs",
+  "disks.drill.found.fileSets": "one=Linux: {n} file system saved as files reads back fine|other=Linux: {n} file systems saved as files read back fine",
+  "disks.drill.problem.file-set": "The files of {subject} can't be read back from the repository, so a restore couldn't bring them back. It's a good idea to take a fresh image soon.",
   "disks.drill.problem.damaged": "Dalis atvaizdo nebeatitinka to, kas buvo įrašyta. Verta netrukus padaryti naują atvaizdą.",
   "disks.drill.problem.file-table": "Vieno atvaizde esančio NTFS tomo failų lentelės nepavyksta nuskaityti.",
   "disks.drill.problem.registry": "Windows registro atvaizde nėra arba jis sugadintas, todėl Windows iš jo nepasileistų.",

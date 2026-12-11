@@ -5773,6 +5773,8 @@ const pl: Partial<Translations> = {
   "disks.drill.found.boot": "Windows: partycja rozruchowa ma swój menedżer rozruchu",
   "disks.drill.found.mounts": "one=Linux: w obrazie jest {n} system plików z fstab|few=Linux: w obrazie są {n} systemy plików z fstab|many=Linux: w obrazie jest {n} systemów plików z fstab|other=Linux: w obrazie jest {n} systemu plików z fstab",
   "disks.drill.found.kernel": "Linux: jądro {version} ma swój initramfs",
+  "disks.drill.found.fileSets": "one=Linux: {n} file system saved as files reads back fine|other=Linux: {n} file systems saved as files read back fine",
+  "disks.drill.problem.file-set": "The files of {subject} can't be read back from the repository, so a restore couldn't bring them back. It's a good idea to take a fresh image soon.",
   "disks.drill.problem.damaged": "Część obrazu nie zgadza się już z tym, co zostało zapisane. Najlepiej zrób wkrótce nowy obraz.",
   "disks.drill.problem.file-table": "Nie da się odczytać tablicy plików jednego z woluminów NTFS w obrazie.",
   "disks.drill.problem.registry": "W obrazie brakuje rejestru Windows albo jest on uszkodzony, więc Windows by się z niego nie uruchomił.",

@@ -5805,6 +5805,8 @@ const zh: Partial<Translations> = {
   "disks.drill.found.boot": "Windows：启动分区里有启动管理器",
   "disks.drill.found.mounts": "Linux：在镜像中找到了 fstab 里的 {n} 个文件系统",
   "disks.drill.found.kernel": "Linux：内核 {version} 有对应的 initramfs",
+  "disks.drill.found.fileSets": "Linux：{n} 个以文件形式保存的文件系统都能正常读取",
+  "disks.drill.problem.file-set": "无法从存储库读回 {subject} 的文件，因此恢复无法找回它们。建议尽快重新创建映像。",
   "disks.drill.problem.damaged": "镜像的一部分已经和写入时不一致了。建议你尽快创建一个新镜像。",
   "disks.drill.problem.file-table": "镜像中有一个 NTFS 卷的文件表无法读取。",
   "disks.drill.problem.registry": "镜像中的 Windows 注册表缺失或已损坏，Windows 无法从它启动。",

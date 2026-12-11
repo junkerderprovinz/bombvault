@@ -5812,6 +5812,8 @@ const uk: Partial<Translations> = {
   "disks.drill.found.boot": "Windows: у розділі завантаження є диспетчер завантаження",
   "disks.drill.found.mounts": "one=Linux: {n} файлову систему з fstab знайдено в образі|few=Linux: {n} файлові системи з fstab знайдено в образі|many=Linux: {n} файлових систем з fstab знайдено в образі|other=Linux: {n} файлової системи з fstab знайдено в образі",
   "disks.drill.found.kernel": "Linux: ядро {version} має свій initramfs",
+  "disks.drill.found.fileSets": "one=Linux: {n} файлова система, збережена як файли, читається без помилок|few=Linux: {n} файлові системи, збережені як файли, читаються без помилок|many=Linux: {n} файлових систем, збережених як файли, читаються без помилок|other=Linux: {n} файлової системи, збереженої як файли, читаються без помилок",
+  "disks.drill.problem.file-set": "Файли {subject} не читаються з репозиторію, тому відновлення не змогло б їх повернути. Краще найближчим часом зробити новий образ.",
   "disks.drill.problem.damaged": "Частина образу вже не збігається з тим, що було записано. Варто незабаром зробити новий образ.",
   "disks.drill.problem.file-table": "Таблицю файлів одного з томів NTFS в образі не вдається прочитати.",
   "disks.drill.problem.registry": "Реєстр Windows в образі відсутній або пошкоджений, тому Windows з нього не завантажиться.",

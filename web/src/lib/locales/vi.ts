@@ -5805,6 +5805,8 @@ const vi: Partial<Translations> = {
   "disks.drill.found.boot": "Windows: phân vùng khởi động có trình quản lý khởi động",
   "disks.drill.found.mounts": "Linux: tìm thấy {n} hệ thống tệp từ fstab trong ảnh đĩa",
   "disks.drill.found.kernel": "Linux: kernel {version} có initramfs đi kèm",
+  "disks.drill.found.fileSets": "Linux: {n} hệ thống tệp được lưu dưới dạng tệp đọc được bình thường",
+  "disks.drill.problem.file-set": "Không đọc lại được các tệp của {subject} từ kho lưu trữ, nên việc khôi phục sẽ không thể đưa chúng trở lại. Bạn nên sớm tạo một ảnh đĩa mới.",
   "disks.drill.problem.damaged": "Một phần của ảnh đĩa không còn khớp với những gì đã ghi. Bạn nên sớm tạo một ảnh đĩa mới.",
   "disks.drill.problem.file-table": "Không đọc được bảng tệp của một phân vùng NTFS trong ảnh đĩa.",
   "disks.drill.problem.registry": "Registry của Windows trong ảnh đĩa bị thiếu hoặc hỏng, nên Windows sẽ không khởi động được từ đó.",

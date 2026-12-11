@@ -5813,6 +5813,8 @@ const fr: Partial<Translations> = {
   "disks.drill.found.boot": "Windows : la partition de démarrage contient le gestionnaire de démarrage",
   "disks.drill.found.mounts": "one=Linux : {n} système de fichiers de fstab est présent dans l'image|other=Linux : {n} systèmes de fichiers de fstab sont présents dans l'image",
   "disks.drill.found.kernel": "Linux : le noyau {version} a son initramfs",
+  "disks.drill.found.fileSets": "one=Linux: {n} file system saved as files reads back fine|other=Linux: {n} file systems saved as files read back fine",
+  "disks.drill.problem.file-set": "The files of {subject} can't be read back from the repository, so a restore couldn't bring them back. It's a good idea to take a fresh image soon.",
   "disks.drill.problem.damaged": "Une partie de l'image ne correspond plus à ce qui a été écrit. Mieux vaut faire bientôt une nouvelle image.",
   "disks.drill.problem.file-table": "La table des fichiers d'un volume NTFS de l'image ne peut pas être lue.",
   "disks.drill.problem.registry": "Le registre Windows de l'image est absent ou endommagé, donc Windows ne démarrerait pas à partir de celle-ci.",

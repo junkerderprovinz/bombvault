@@ -5815,6 +5815,8 @@ const th: Partial<Translations> = {
   "disks.drill.found.boot": "Windows: พาร์ติชันบูตมีตัวจัดการบูตอยู่",
   "disks.drill.found.mounts": "Linux: เจอระบบไฟล์จาก fstab ในอิมเมจ {n} ระบบ",
   "disks.drill.found.kernel": "Linux: เคอร์เนล {version} มี initramfs คู่กัน",
+  "disks.drill.found.fileSets": "Linux: อ่านระบบไฟล์ที่บันทึกเป็นไฟล์ได้ปกติ {n} ระบบ",
+  "disks.drill.problem.file-set": "อ่านไฟล์ของ {subject} จากที่เก็บไม่ได้ การกู้คืนจึงนำไฟล์เหล่านี้กลับมาไม่ได้ ควรสร้างอิมเมจใหม่เร็ว ๆ นี้",
   "disks.drill.problem.damaged": "อิมเมจบางส่วนไม่ตรงกับข้อมูลที่เขียนไว้แล้ว แนะนำให้สร้างอิมเมจใหม่เร็ว ๆ นี้",
   "disks.drill.problem.file-table": "อ่านตารางไฟล์ของวอลุ่ม NTFS วอลุ่มหนึ่งในอิมเมจไม่ได้",
   "disks.drill.problem.registry": "รีจิสทรีของ Windows ในอิมเมจหายไปหรือเสียหาย Windows จึงบูตจากอิมเมจนี้ไม่ได้",

@@ -5788,6 +5788,8 @@ const hr: Partial<Translations> = {
   "disks.drill.found.boot": "Windows: particija za pokretanje sadrži upravitelj pokretanja",
   "disks.drill.found.mounts": "one=Linux: {n} datotečni sustav iz fstab-a pronađen je u slici|few=Linux: {n} datotečna sustava iz fstab-a pronađena su u slici|other=Linux: {n} datotečnih sustava iz fstab-a pronađeno je u slici",
   "disks.drill.found.kernel": "Linux: kernel {version} ima svoj initramfs",
+  "disks.drill.found.fileSets": "one=Linux: {n} file system saved as files reads back fine|other=Linux: {n} file systems saved as files read back fine",
+  "disks.drill.problem.file-set": "The files of {subject} can't be read back from the repository, so a restore couldn't bring them back. It's a good idea to take a fresh image soon.",
   "disks.drill.problem.damaged": "Dio slike više ne odgovara onome što je zapisano. Najbolje je uskoro napraviti novu sliku.",
   "disks.drill.problem.file-table": "Tablica datoteka jednog NTFS volumena u slici ne može se pročitati.",
   "disks.drill.problem.registry": "Windows registar u slici nedostaje ili je oštećen, pa se Windows iz nje ne bi pokrenuo.",

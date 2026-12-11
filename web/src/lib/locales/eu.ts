@@ -5826,6 +5826,8 @@ const eu: Partial<Translations> = {
   "disks.drill.found.boot": "Windows: abio-partizioak abio-kudeatzailea du",
   "disks.drill.found.mounts": "one=Linux: fstab-eko fitxategi-sistema {n} aurkitu da irudian|other=Linux: fstab-eko {n} fitxategi-sistema aurkitu dira irudian",
   "disks.drill.found.kernel": "Linux: {version} kernelak bere initramfs du",
+  "disks.drill.found.fileSets": "one=Linux: {n} file system saved as files reads back fine|other=Linux: {n} file systems saved as files read back fine",
+  "disks.drill.problem.file-set": "The files of {subject} can't be read back from the repository, so a restore couldn't bring them back. It's a good idea to take a fresh image soon.",
   "disks.drill.problem.damaged": "Irudiaren zati bat ez dator bat idatzi zenarekin. Komeni da laster irudi berri bat egitea.",
   "disks.drill.problem.file-table": "Irudiko NTFS bolumen baten fitxategi-taula ezin da irakurri.",
   "disks.drill.problem.registry": "Irudiko Windows erregistroa falta da edo hondatuta dago, beraz Windows ez litzateke handik abiaraziko.",

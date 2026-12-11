@@ -5805,6 +5805,8 @@ const ko: Partial<Translations> = {
   "disks.drill.found.boot": "Windows: 부팅 파티션에 부팅 관리자가 있습니다",
   "disks.drill.found.mounts": "Linux: fstab의 파일 시스템 {n}개가 이미지에 있습니다",
   "disks.drill.found.kernel": "Linux: 커널 {version}에 맞는 initramfs가 있습니다",
+  "disks.drill.found.fileSets": "Linux: 파일로 저장한 파일 시스템 {n}개를 문제없이 읽을 수 있습니다",
+  "disks.drill.problem.file-set": "{subject}의 파일을 저장소에서 다시 읽을 수 없어 복원해도 되돌릴 수 없습니다. 곧 새 이미지를 만드는 것이 좋습니다.",
   "disks.drill.problem.damaged": "이미지 일부가 기록했던 내용과 더 이상 일치하지 않습니다. 곧 새 이미지를 만들어 두는 것이 좋습니다.",
   "disks.drill.problem.file-table": "이미지에 있는 NTFS 볼륨 하나의 파일 테이블을 읽을 수 없습니다.",
   "disks.drill.problem.registry": "이미지의 Windows 레지스트리가 없거나 손상되어 Windows가 이 이미지로 부팅되지 않습니다.",

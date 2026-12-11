@@ -5813,6 +5813,8 @@ const nl: Partial<Translations> = {
   "disks.drill.found.boot": "Windows: de opstartpartitie bevat het opstartbeheer",
   "disks.drill.found.mounts": "one=Linux: {n} bestandssysteem uit fstab staat in de image|other=Linux: {n} bestandssystemen uit fstab staan in de image",
   "disks.drill.found.kernel": "Linux: kernel {version} heeft zijn initramfs",
+  "disks.drill.found.fileSets": "one=Linux: {n} file system saved as files reads back fine|other=Linux: {n} file systems saved as files read back fine",
+  "disks.drill.problem.file-set": "The files of {subject} can't be read back from the repository, so a restore couldn't bring them back. It's a good idea to take a fresh image soon.",
   "disks.drill.problem.damaged": "Een deel van de image klopt niet meer met wat er is geschreven. Maak het liefst binnenkort een nieuwe image.",
   "disks.drill.problem.file-table": "De bestandstabel van een NTFS-volume in de image kan niet worden gelezen.",
   "disks.drill.problem.registry": "Het Windows-register in de image ontbreekt of is beschadigd, dus Windows zou er niet van opstarten.",

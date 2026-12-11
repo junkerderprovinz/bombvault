@@ -5786,6 +5786,8 @@ const ms: Partial<Translations> = {
   "disks.drill.found.boot": "Windows: partisi but mengandungi pengurus but",
   "disks.drill.found.mounts": "Linux: {n} sistem fail daripada fstab ditemui dalam imej",
   "disks.drill.found.kernel": "Linux: kernel {version} ada initramfs yang sepadan",
+  "disks.drill.found.fileSets": "Linux: {n} sistem fail yang disimpan sebagai fail boleh dibaca dengan baik",
+  "disks.drill.problem.file-set": "Fail {subject} tidak boleh dibaca daripada repositori, jadi pemulihan tidak dapat mengembalikannya. Eloklah anda buat imej baharu tidak lama lagi.",
   "disks.drill.problem.damaged": "Sebahagian imej tidak lagi sepadan dengan apa yang ditulis. Eloklah anda buat imej baharu tidak lama lagi.",
   "disks.drill.problem.file-table": "Jadual fail satu volum NTFS dalam imej tidak dapat dibaca.",
   "disks.drill.problem.registry": "Pendaftaran Windows dalam imej hilang atau rosak, jadi Windows tidak akan but daripadanya.",

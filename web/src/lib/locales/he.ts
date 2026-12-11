@@ -5815,6 +5815,8 @@ const he: Partial<Translations> = {
   "disks.drill.found.boot": "Windows: במחיצת האתחול נמצא מנהל האתחול",
   "disks.drill.found.mounts": "one=Linux: נמצאה בתמונת הדיסק {n} מערכת קבצים מ-fstab|two=Linux: נמצאו בתמונת הדיסק {n} מערכות קבצים מ-fstab|other=Linux: נמצאו בתמונת הדיסק {n} מערכות קבצים מ-fstab",
   "disks.drill.found.kernel": "Linux: לליבה {version} יש initramfs משלה",
+  "disks.drill.found.fileSets": "one=Linux: מערכת קבצים {n} שנשמרה כקבצים נקראת בלי בעיה|two=Linux: {n} מערכות קבצים שנשמרו כקבצים נקראות בלי בעיה|other=Linux: {n} מערכות קבצים שנשמרו כקבצים נקראות בלי בעיה",
+  "disks.drill.problem.file-set": "אי אפשר לקרוא את הקבצים של {subject} מהמאגר, ולכן שחזור לא היה מחזיר אותם. כדאי לצלם תמונה חדשה בקרוב.",
   "disks.drill.problem.damaged": "חלק מתמונת הדיסק כבר לא תואם למה שנכתב. כדאי ליצור תמונת דיסק חדשה בקרוב.",
   "disks.drill.problem.file-table": "אי אפשר לקרוא את טבלת הקבצים של אחד מאמצעי האחסון מסוג NTFS בתמונת הדיסק.",
   "disks.drill.problem.registry": "רישום Windows בתמונת הדיסק חסר או פגום, ולכן Windows לא יאתחל ממנה.",

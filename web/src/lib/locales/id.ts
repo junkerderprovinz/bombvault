@@ -5783,6 +5783,8 @@ const id: Partial<Translations> = {
   "disks.drill.found.boot": "Windows: partisi boot berisi boot manager-nya",
   "disks.drill.found.mounts": "Linux: {n} sistem file dari fstab ditemukan di image",
   "disks.drill.found.kernel": "Linux: kernel {version} punya initramfs-nya",
+  "disks.drill.found.fileSets": "Linux: {n} sistem file yang disimpan sebagai file terbaca dengan baik",
+  "disks.drill.problem.file-set": "File dari {subject} tidak bisa dibaca dari repositori, jadi pemulihan tidak akan bisa mengembalikannya. Sebaiknya Anda segera membuat image baru.",
   "disks.drill.problem.damaged": "Sebagian image sudah tidak cocok lagi dengan yang ditulis. Sebaiknya Anda segera membuat image baru.",
   "disks.drill.problem.file-table": "Tabel file dari sebuah volume NTFS di dalam image tidak bisa dibaca.",
   "disks.drill.problem.registry": "Registry Windows di dalam image hilang atau rusak, jadi Windows tidak akan bisa menyala dari image ini.",

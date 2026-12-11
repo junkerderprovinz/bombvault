@@ -5775,6 +5775,8 @@ const cs: Partial<Translations> = {
   "disks.drill.found.boot": "Windows: spouštěcí oddíl obsahuje správce spouštění",
   "disks.drill.found.mounts": "one=Linux: {n} souborový systém z fstab je v obrazu|few=Linux: {n} souborové systémy z fstab jsou v obrazu|other=Linux: {n} souborových systémů z fstab je v obrazu",
   "disks.drill.found.kernel": "Linux: jádro {version} má svůj initramfs",
+  "disks.drill.found.fileSets": "one=Linux: {n} file system saved as files reads back fine|other=Linux: {n} file systems saved as files read back fine",
+  "disks.drill.problem.file-set": "The files of {subject} can't be read back from the repository, so a restore couldn't bring them back. It's a good idea to take a fresh image soon.",
   "disks.drill.problem.damaged": "Část obrazu už neodpovídá tomu, co se zapsalo. Nejlepší bude brzy udělat nový obraz.",
   "disks.drill.problem.file-table": "Tabulku souborů jednoho svazku NTFS v obrazu nejde přečíst.",
   "disks.drill.problem.registry": "Registr Windows v obrazu chybí nebo je poškozený, takže by z něj Windows nenastartovaly.",

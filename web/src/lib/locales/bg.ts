@@ -5826,6 +5826,8 @@ const bg: Partial<Translations> = {
   "disks.drill.found.boot": "Windows: дялът за зареждане съдържа диспечера за зареждане",
   "disks.drill.found.mounts": "one=Linux: {n} файлова система от fstab е намерена в образа|other=Linux: {n} файлови системи от fstab са намерени в образа",
   "disks.drill.found.kernel": "Linux: ядрото {version} има своя initramfs",
+  "disks.drill.found.fileSets": "one=Linux: {n} файлова система, запазена като файлове, се чете без проблем|other=Linux: {n} файлови системи, запазени като файлове, се четат без проблем",
+  "disks.drill.problem.file-set": "Файловете на {subject} не могат да се прочетат от хранилището, затова възстановяване не би ги върнало. Добре е скоро да направиш нов образ.",
   "disks.drill.problem.damaged": "Част от образа вече не съвпада с това, което е записано. Добре е скоро да направиш нов образ.",
   "disks.drill.problem.file-table": "Файловата таблица на един NTFS том в образа не може да се прочете.",
   "disks.drill.problem.registry": "Регистърът на Windows в образа липсва или е повреден, така че Windows не би се заредил от него.",

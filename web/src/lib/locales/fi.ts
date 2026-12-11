@@ -5815,6 +5815,8 @@ const fi: Partial<Translations> = {
   "disks.drill.found.boot": "Windows: käynnistysosiolla on käynnistyksenhallinta",
   "disks.drill.found.mounts": "one=Linux: levykuvasta löytyi {n} fstabin tiedostojärjestelmä|other=Linux: levykuvasta löytyi {n} fstabin tiedostojärjestelmää",
   "disks.drill.found.kernel": "Linux: ytimellä {version} on oma initramfs",
+  "disks.drill.found.fileSets": "one=Linux: {n} file system saved as files reads back fine|other=Linux: {n} file systems saved as files read back fine",
+  "disks.drill.problem.file-set": "The files of {subject} can't be read back from the repository, so a restore couldn't bring them back. It's a good idea to take a fresh image soon.",
   "disks.drill.problem.damaged": "Osa levykuvasta ei enää vastaa sitä, mitä kirjoitettiin. Kannattaa ottaa pian uusi levykuva.",
   "disks.drill.problem.file-table": "Levykuvassa olevan NTFS-aseman tiedostotaulua ei voi lukea.",
   "disks.drill.problem.registry": "Windowsin rekisteri puuttuu levykuvasta tai on vioittunut, joten Windows ei käynnistyisi siitä.",

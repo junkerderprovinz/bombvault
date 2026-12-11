@@ -5776,6 +5776,8 @@ const tr: Partial<Translations> = {
   "disks.drill.found.boot": "Windows: açılış bölümünde önyükleme yöneticisi var",
   "disks.drill.found.mounts": "one=Linux: fstab'daki {n} dosya sistemi imajda bulundu|other=Linux: fstab'daki {n} dosya sistemi imajda bulundu",
   "disks.drill.found.kernel": "Linux: {version} çekirdeği için initramfs mevcut",
+  "disks.drill.found.fileSets": "one=Linux: {n} file system saved as files reads back fine|other=Linux: {n} file systems saved as files read back fine",
+  "disks.drill.problem.file-set": "The files of {subject} can't be read back from the repository, so a restore couldn't bring them back. It's a good idea to take a fresh image soon.",
   "disks.drill.problem.damaged": "İmajın bir kısmı artık yazılan veriyle eşleşmiyor. Yakında yeni bir imaj alman iyi olur.",
   "disks.drill.problem.file-table": "İmajdaki bir NTFS biriminin dosya tablosu okunamıyor.",
   "disks.drill.problem.registry": "İmajdaki Windows kayıt defteri eksik ya da bozuk, bu yüzden Windows bu imajdan açılmaz.",

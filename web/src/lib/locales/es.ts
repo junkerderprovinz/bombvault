@@ -5813,6 +5813,8 @@ const es: Partial<Translations> = {
   "disks.drill.found.boot": "Windows: la partición de arranque contiene el gestor de arranque",
   "disks.drill.found.mounts": "one=Linux: {n} sistema de archivos de fstab está en la imagen|other=Linux: {n} sistemas de archivos de fstab están en la imagen",
   "disks.drill.found.kernel": "Linux: el kernel {version} tiene su initramfs",
+  "disks.drill.found.fileSets": "one=Linux: {n} file system saved as files reads back fine|other=Linux: {n} file systems saved as files read back fine",
+  "disks.drill.problem.file-set": "The files of {subject} can't be read back from the repository, so a restore couldn't bring them back. It's a good idea to take a fresh image soon.",
   "disks.drill.problem.damaged": "Una parte de la imagen ya no coincide con lo que se escribió. Lo mejor es hacer pronto una imagen nueva.",
   "disks.drill.problem.file-table": "La tabla de archivos de un volumen NTFS de la imagen no se puede leer.",
   "disks.drill.problem.registry": "El registro de Windows de la imagen falta o está dañado, así que Windows no arrancaría desde ella.",

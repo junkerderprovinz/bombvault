@@ -22,7 +22,8 @@ const (
 	diskDrillBoot  = "boot"
 )
 
-// diskDrillSample is how many segments a check of an image reads back.
+// diskDrillSample is how many segments of each disk, and files of each file
+// set, a check of an image reads back.
 const diskDrillSample = 32
 
 var (
@@ -50,7 +51,13 @@ func (s *Service) RunDiskDrill(ctx context.Context, setID, kind string) (store.R
 	}
 	newest := slices.MaxFunc(snaps, func(a, b restic.Snapshot) int { return strings.Compare(a.Time, b.Time) })
 	d := store.RestoreDrill{Domain: store.DisksDomain, Source: set.ID, Kind: diskDrillImage, At: time.Now().Unix(), SnapshotID: shortID(newest.ID)}
-	res, cErr := diskimage.Check(ctx, s.diskRepo(eng, repo, mode), newest.ID, diskDrillSample)
+	r := s.diskRepo(eng, repo, mode)
+	res, cErr := diskimage.CheckWith(ctx, r, newest.ID, diskimage.CheckOptions{
+		Sample: diskDrillSample,
+		Files: func(ctx context.Context, d diskimage.SnapshotDisk) ([]diskimage.FileRoot, error) {
+			return imageFileRoots(ctx, r, newest.ID, d)
+		},
+	})
 	d.OK = cErr == nil
 	d.Detail = imageDrillDetail(res, cErr)
 	if err := s.store.AddRestoreDrill(d); err != nil {
@@ -81,6 +88,8 @@ type diskDrillFound struct {
 	Boot       bool   `json:"boot,omitempty"`
 	Mounts     int    `json:"mounts,omitempty"`
 	Kernel     string `json:"kernel,omitempty"`
+	FileSets   int    `json:"fileSets,omitempty"`
+	Files      int    `json:"files,omitempty"`
 }
 
 // imageDrillDetail is the detail a check of an image keeps: what it found
@@ -102,6 +111,8 @@ func imageDrillDetail(res []diskimage.CheckResult, err error) string {
 		found.Boot = found.Boot || r.Boot
 		found.Mounts += r.Mounts
 		found.Kernel = cmp.Or(found.Kernel, r.Kernel)
+		found.FileSets += r.FileSets
+		found.Files += r.Files
 	}
 	b, _ := json.Marshal(found)
 	return "found\t" + string(b)

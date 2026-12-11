@@ -71,6 +71,9 @@ export interface DrillFound {
   /** fstab entries of a Linux that name a file system of the image. */
   mounts?: number;
   kernel?: string;
+  /** File systems kept as files that were listed, and files read back from them. */
+  fileSets?: number;
+  files?: number;
 }
 
 /** How the start test of a set stands: whether one runs, the last one on

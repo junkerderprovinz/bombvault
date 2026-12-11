@@ -5815,6 +5815,8 @@ const hu: Partial<Translations> = {
   "disks.drill.found.boot": "Windows: a rendszerindító partíción ott a rendszertöltő",
   "disks.drill.found.mounts": "one=Linux: az fstab {n} fájlrendszere megvan a lemezképben|other=Linux: az fstab {n} fájlrendszere megvan a lemezképben",
   "disks.drill.found.kernel": "Linux: a kernel {version} verziójához megvan az initramfs",
+  "disks.drill.found.fileSets": "one=Linux: {n} file system saved as files reads back fine|other=Linux: {n} file systems saved as files read back fine",
+  "disks.drill.problem.file-set": "The files of {subject} can't be read back from the repository, so a restore couldn't bring them back. It's a good idea to take a fresh image soon.",
   "disks.drill.problem.damaged": "A lemezkép egy része már nem egyezik a kiírt adatokkal. Érdemes hamarosan új lemezképet készíteni.",
   "disks.drill.problem.file-table": "A lemezkép egyik NTFS-kötetének fájltáblája nem olvasható.",
   "disks.drill.problem.registry": "A Windows rendszerleíró adatbázisa hiányzik a lemezképből vagy sérült, így a Windows nem indulna el róla.",

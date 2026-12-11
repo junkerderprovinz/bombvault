@@ -5816,6 +5816,8 @@ const ar: Partial<Translations> = {
   "disks.drill.found.boot": "Windows: قسم الإقلاع يحوي مدير الإقلاع",
   "disks.drill.found.mounts": "zero=Linux: عُثر في الصورة على {n} نظام ملفات من fstab|one=Linux: عُثر في الصورة على {n} نظام ملفات من fstab|two=Linux: عُثر في الصورة على {n} نظامي ملفات من fstab|few=Linux: عُثر في الصورة على {n} أنظمة ملفات من fstab|many=Linux: عُثر في الصورة على {n} نظام ملفات من fstab|other=Linux: عُثر في الصورة على {n} نظام ملفات من fstab",
   "disks.drill.found.kernel": "Linux: النواة {version} لديها initramfs الخاص بها",
+  "disks.drill.found.fileSets": "zero=Linux: تُقرأ {n} أنظمة ملفات محفوظة كملفات بلا مشكلة|one=Linux: يُقرأ {n} نظام ملفات محفوظ كملفات بلا مشكلة|two=Linux: يُقرأ {n} نظاما ملفات محفوظان كملفات بلا مشكلة|few=Linux: تُقرأ {n} أنظمة ملفات محفوظة كملفات بلا مشكلة|many=Linux: يُقرأ {n} نظام ملفات محفوظ كملفات بلا مشكلة|other=Linux: يُقرأ {n} نظام ملفات محفوظ كملفات بلا مشكلة",
+  "disks.drill.problem.file-set": "لا يمكن قراءة ملفات {subject} من المستودع، لذلك لن تستطيع الاستعادة إرجاعها. من الأفضل أن تأخذ صورة جديدة قريبًا.",
   "disks.drill.problem.damaged": "جزء من الصورة لم يعد يطابق ما كُتب. من الأفضل إنشاء صورة جديدة قريبًا.",
   "disks.drill.problem.file-table": "تعذّرت قراءة جدول الملفات في إحدى وحدات تخزين NTFS في الصورة.",
   "disks.drill.problem.registry": "سجل Windows في الصورة مفقود أو تالف، لذلك لن يقلع Windows منها.",

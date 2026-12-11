@@ -5792,6 +5792,8 @@ const it: Partial<Translations> = {
   "disks.drill.found.boot": "Windows: la partizione di avvio contiene il boot manager",
   "disks.drill.found.mounts": "one=Linux: {n} file system di fstab è presente nell'immagine|other=Linux: {n} file system di fstab sono presenti nell'immagine",
   "disks.drill.found.kernel": "Linux: il kernel {version} ha il suo initramfs",
+  "disks.drill.found.fileSets": "one=Linux: {n} file system saved as files reads back fine|other=Linux: {n} file systems saved as files read back fine",
+  "disks.drill.problem.file-set": "The files of {subject} can't be read back from the repository, so a restore couldn't bring them back. It's a good idea to take a fresh image soon.",
   "disks.drill.problem.damaged": "Una parte dell'immagine non corrisponde più a ciò che era stato scritto. Conviene fare presto una nuova immagine.",
   "disks.drill.problem.file-table": "La tabella dei file di un volume NTFS nell'immagine non si può leggere.",
   "disks.drill.problem.registry": "Il registro di Windows nell'immagine manca o è danneggiato, quindi Windows non si avvierebbe da qui.",

@@ -711,6 +711,21 @@ func (r *resticDiskRepo) Dump(ctx context.Context, snapshotID, p string, w io.Wr
 	return r.engine.DumpRaw(ctx, r.repo, snapshotID, p, w, r.mode)
 }
 
+// RestoreFolder writes the folder rel below root of a snapshot into target,
+// keeping its path below root. An empty rel is all of root.
+func (r *resticDiskRepo) RestoreFolder(ctx context.Context, snapshotID, root, rel, target string) error {
+	top := strings.Trim(root, "/") == ""
+	switch {
+	case rel == "" && top:
+		return r.engine.RestoreAll(ctx, r.repo, snapshotID, target, r.mode)
+	case rel == "":
+		return r.engine.RestoreSubtreeTo(ctx, r.repo, snapshotID, root, target, r.mode)
+	case top:
+		return r.engine.RestoreInclude(ctx, r.repo, snapshotID, "/"+restic.EscapeGlob(rel), target, r.mode)
+	}
+	return r.engine.RestoreSubtreeInclude(ctx, r.repo, snapshotID, root, "/"+restic.EscapeGlob(rel), target, r.mode)
+}
+
 func (r *resticDiskRepo) Backup(ctx context.Context, dir, parent string, tags []string) (backup.BlockBackup, error) {
 	eng, ok := engineAs[diskEngine](r.engine)
 	if !ok {

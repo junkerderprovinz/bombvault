@@ -76,6 +76,7 @@ const PROBLEMS: Record<string, TranslationKey> = {
   "boot-files": "disks.drill.problem.boot-files",
   fstab: "disks.drill.problem.fstab",
   kernel: "disks.drill.problem.kernel",
+  "file-set": "disks.drill.problem.file-set",
 };
 
 function foundLines(found: DrillFound, t: (key: TranslationKey, n?: number) => string): string[] {
@@ -85,6 +86,7 @@ function foundLines(found: DrillFound, t: (key: TranslationKey, n?: number) => s
   if (found.boot) lines.push(t("disks.drill.found.boot"));
   if (found.mounts) lines.push(t("disks.drill.found.mounts", found.mounts));
   if (found.kernel) lines.push(t("disks.drill.found.kernel").replace("{version}", found.kernel));
+  if (found.fileSets) lines.push(t("disks.drill.found.fileSets", found.fileSets));
   return lines;
 }
 

@@ -5815,6 +5815,8 @@ const el: Partial<Translations> = {
   "disks.drill.found.boot": "Windows: το διαμέρισμα εκκίνησης έχει τη διαχείριση εκκίνησης",
   "disks.drill.found.mounts": "one=Linux: βρέθηκε στο είδωλο {n} σύστημα αρχείων από το fstab|other=Linux: βρέθηκαν στο είδωλο {n} συστήματα αρχείων από το fstab",
   "disks.drill.found.kernel": "Linux: ο πυρήνας {version} έχει το initramfs του",
+  "disks.drill.found.fileSets": "one=Linux: {n} σύστημα αρχείων αποθηκευμένο ως αρχεία διαβάζεται κανονικά|other=Linux: {n} συστήματα αρχείων αποθηκευμένα ως αρχεία διαβάζονται κανονικά",
+  "disks.drill.problem.file-set": "Τα αρχεία του {subject} δεν διαβάζονται από το αποθετήριο, οπότε μια επαναφορά δεν θα τα έφερνε πίσω. Καλό είναι να πάρεις σύντομα μια νέα εικόνα.",
   "disks.drill.problem.damaged": "Ένα μέρος του ειδώλου δεν ταιριάζει πια με ό,τι γράφτηκε. Καλό θα ήταν να πάρετε σύντομα ένα νέο είδωλο.",
   "disks.drill.problem.file-table": "Ο πίνακας αρχείων ενός τόμου NTFS στο είδωλο δεν διαβάζεται.",
   "disks.drill.problem.registry": "Το μητρώο των Windows στο είδωλο λείπει ή έχει χαλάσει, οπότε τα Windows δεν θα ξεκινούσαν από αυτό.",

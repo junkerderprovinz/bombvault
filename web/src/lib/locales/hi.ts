@@ -5826,6 +5826,8 @@ const hi: Partial<Translations> = {
   "disks.drill.found.boot": "Windows: बूट पार्टीशन में बूट मैनेजर है",
   "disks.drill.found.mounts": "one=Linux: fstab का {n} फ़ाइल सिस्टम इमेज में मिला|other=Linux: fstab के {n} फ़ाइल सिस्टम इमेज में मिले",
   "disks.drill.found.kernel": "Linux: कर्नेल {version} के साथ उसका initramfs है",
+  "disks.drill.found.fileSets": "one=Linux: फ़ाइलों के रूप में सहेजा गया {n} फ़ाइल सिस्टम ठीक से पढ़ा जाता है|other=Linux: फ़ाइलों के रूप में सहेजे गए {n} फ़ाइल सिस्टम ठीक से पढ़े जाते हैं",
+  "disks.drill.problem.file-set": "{subject} की फ़ाइलें रिपॉज़िटरी से पढ़ी नहीं जा सकतीं, इसलिए रिस्टोर उन्हें वापस नहीं ला पाएगा। जल्द ही नई इमेज लेना अच्छा रहेगा।",
   "disks.drill.problem.damaged": "इमेज का एक हिस्सा अब उससे मेल नहीं खाता जो लिखा गया था। अच्छा रहेगा कि आप जल्द ही नई इमेज बना लें।",
   "disks.drill.problem.file-table": "इमेज में एक NTFS वॉल्यूम की फ़ाइल टेबल पढ़ी नहीं जा सकती।",
   "disks.drill.problem.registry": "इमेज में Windows रजिस्ट्री नहीं है या खराब हो गई है, इसलिए Windows इससे चालू नहीं होगा।",

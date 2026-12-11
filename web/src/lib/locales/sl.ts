@@ -5771,6 +5771,8 @@ const sl: Partial<Translations> = {
   "disks.drill.found.boot": "Windows: zagonski razdelek vsebuje upravitelja zagona",
   "disks.drill.found.mounts": "one=Linux: {n} datotečni sistem iz fstab je v sliki|two=Linux: {n} datotečna sistema iz fstab sta v sliki|few=Linux: {n} datotečni sistemi iz fstab so v sliki|other=Linux: {n} datotečnih sistemov iz fstab je v sliki",
   "disks.drill.found.kernel": "Linux: jedro {version} ima svoj initramfs",
+  "disks.drill.found.fileSets": "one=Linux: {n} file system saved as files reads back fine|other=Linux: {n} file systems saved as files read back fine",
+  "disks.drill.problem.file-set": "The files of {subject} can't be read back from the repository, so a restore couldn't bring them back. It's a good idea to take a fresh image soon.",
   "disks.drill.problem.damaged": "Del slike se ne ujema več s tem, kar je bilo zapisano. Najbolje, da kmalu narediš novo sliko.",
   "disks.drill.problem.file-table": "Tabele datotek enega od nosilcev NTFS v sliki ni mogoče prebrati.",
   "disks.drill.problem.registry": "Register sistema Windows v sliki manjka ali je poškodovan, zato se Windows iz nje ne bi zagnal.",
