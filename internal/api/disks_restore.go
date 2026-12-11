@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/junkerderprovinz/bombvault/internal/diskimage"
+	"github.com/junkerderprovinz/bombvault/internal/diskimage/linuxdisk"
 	"github.com/junkerderprovinz/bombvault/internal/progress"
 	"github.com/junkerderprovinz/bombvault/internal/restic"
 	"github.com/junkerderprovinz/bombvault/internal/store"
@@ -182,6 +183,10 @@ type plannedRestore struct {
 	target diskimage.Identity
 	view   diskRestorePlan
 	repo   diskimage.Repo
+	// records are those of a file mode image, whose files come back after
+	// the blocks from files.
+	records map[string][]byte
+	files   linuxdisk.FileRepo
 }
 
 // restoreSides is the disk of an image and the disk of this computer a
@@ -194,6 +199,8 @@ type restoreSides struct {
 	repo         diskimage.Repo
 	// listed are all the disks of this computer, the target among them.
 	listed []diskimage.Identity
+	// files is where the helper's restic finds the repository.
+	files func() (linuxdisk.FileRepo, error)
 }
 
 // imageDisk finds disk source of an image.
@@ -235,6 +242,7 @@ func (s *Service) restoreSides(ctx context.Context, image, source, target string
 		return restoreSides{}, err
 	}
 	sides.repo = s.diskRepo(eng, repoPath, mode)
+	sides.files = func() (linuxdisk.FileRepo, error) { return fileRepo(eng, repoPath, mode) }
 	return sides, nil
 }
 
@@ -246,6 +254,19 @@ func (s *Service) planDiskRestore(ctx context.Context, ask diskRestoreAsk) (plan
 		return plannedRestore{}, err
 	}
 	ref, disk, target, repo := sides.ref, sides.source, sides.target, sides.repo
+	records, err := s.fileModeImage(ctx, repo, ask.Image, disk)
+	if err != nil {
+		return plannedRestore{}, err
+	}
+	var files linuxdisk.FileRepo
+	if records != nil {
+		if files, err = sides.files(); err != nil {
+			return plannedRestore{}, err
+		}
+		// The restore lays the partitions out again from the image's table
+		// and fills every file system anew.
+		ask.Grow, ask.Quick = false, false
+	}
 	grow := diskimage.GrowNone
 	if ask.Grow && target.Size > disk.Manifest.Size {
 		grow = diskimage.GrowSystem
@@ -271,14 +292,14 @@ func (s *Service) planDiskRestore(ctx context.Context, ask diskRestoreAsk) (plan
 		}
 		v.Steps = append(v.Steps, step)
 	}
-	if plan.SameDisk {
+	if plan.SameDisk && records == nil {
 		v.QuickBytes = s.quickReturnBytes(ctx, ref.set, repo, ask.Image, disk.Manifest.Key, v.WriteBytes)
 	}
 	v.Minutes = restoreMinutes(v.WriteBytes)
 	v.SourceAttached = plan.Source.GUID != "" && slices.ContainsFunc(sides.listed, func(id diskimage.Identity) bool {
 		return diskID(id) != ask.Target && strings.EqualFold(id.GUID, plan.Source.GUID)
 	})
-	return plannedRestore{ref: ref, plan: plan, target: target, view: v, repo: repo}, nil
+	return plannedRestore{ref: ref, plan: plan, target: target, view: v, repo: repo, records: records, files: files}, nil
 }
 
 // restoreMinutes is about how long writing n bytes takes, at least a minute.
@@ -336,6 +357,8 @@ type diskRestoreJobView struct {
 	// Unfilled are the partitions the restore made bigger whose file system
 	// still has its old size.
 	Unfilled []diskUnfilled `json:"unfilled,omitempty"`
+	// Notes are what the person should know about the restored system.
+	Notes []linuxdisk.Note `json:"notes,omitempty"`
 }
 
 // diskUnfilled is a grown partition whose file system kept its old size.
@@ -459,6 +482,24 @@ func (s *Service) StartDiskRestore(ctx context.Context, ask diskRestoreAsk, type
 		ids = &c
 	}
 	return s.startRestoreJob(ctx, pr.target, view, pr.view.Source, func(ctx context.Context, t diskimage.Target, job *diskRestoreJob) (diskimage.RestoreResult, error) {
+		if pr.records != nil {
+			if _, ok := t.(filesTarget); !ok {
+				return diskimage.RestoreResult{}, errDiskFilesNeedHelper
+			}
+			// The blocks of a file mode image are its layout and boot
+			// partitions, a small part of what comes back.
+			const blocks = 0.05
+			outer := progress.SinkFrom(ctx)
+			res, err := diskimage.Restore(progress.WithSink(ctx, func(p float64) {
+				if outer != nil {
+					outer(p * blocks)
+				}
+			}), diskimage.RestoreOptions{Repo: pr.repo, Plan: pr.plan, Target: t})
+			if err != nil {
+				return res, err
+			}
+			return res, restoreFiles(ctx, t, pr.records, pr.files, job, blocks)
+		}
 		res, err := diskimage.Restore(ctx, diskimage.RestoreOptions{Repo: pr.repo, Plan: pr.plan, Target: t, TwoWay: ask.Quick && pr.plan.SameDisk})
 		if b, ok := t.(diskimage.BootPreparer); ok && err == nil && pr.view.Source.OS == "windows" {
 			job.setPhase("boot")
@@ -528,8 +569,10 @@ func diskReason(err error) string {
 		return "typed-name"
 	case errors.Is(err, errDiskTargetSystem):
 		return "target-system"
-	case errors.Is(err, errDiskNoTargets), errors.Is(err, errNoDiskSource):
+	case errors.Is(err, errDiskNoTargets), errors.Is(err, errNoDiskSource), errors.Is(err, errDiskFilesNeedHelper):
 		return "needs-rescue"
+	case errors.Is(err, errPartitionInFiles):
+		return "partition-files"
 	case errors.Is(err, diskimage.ErrPartitionTooSmall):
 		return "partition-too-small"
 	case errors.Is(err, errPartitionSystem):

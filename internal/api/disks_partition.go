@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/junkerderprovinz/bombvault/internal/diskimage"
+	"github.com/junkerderprovinz/bombvault/internal/diskimage/linuxdisk"
 )
 
 var (
@@ -129,6 +130,9 @@ func (s *Service) planPartitionRestore(ctx context.Context, ask diskPartitionAsk
 	if !ok {
 		return plannedPartitionRestore{}, errPartitionNotInImage
 	}
+	if keptAsFiles(sides.source.Layout, part) {
+		return plannedPartitionRestore{}, errPartitionInFiles
+	}
 	onto, ok := partitionOf(sides.targetLayout, ask.Onto)
 	if !ok {
 		return plannedPartitionRestore{}, errPartitionGone
@@ -182,4 +186,18 @@ func (s *Service) StartPartitionRestore(ctx context.Context, ask diskPartitionAs
 	return s.startRestoreJob(ctx, pr.target, view, diskView{Partitions: []diskPartitionView{named}}, func(ctx context.Context, t diskimage.Target, _ *diskRestoreJob) (diskimage.RestoreResult, error) {
 		return diskimage.RestorePartition(ctx, diskimage.PartitionRestoreOptions{Repo: pr.repo, Plan: pr.plan, Target: t})
 	})
+}
+
+// keptAsFiles tells whether a file mode image holds the file system of p as
+// files rather than blocks: one the running system had mounted, apart from
+// the boot partitions.
+func keptAsFiles(l diskimage.Layout, p diskimage.Partition) bool {
+	if l.System["linux.mode"] != linuxdisk.ModeFiles {
+		return false
+	}
+	switch p.Role {
+	case diskimage.RoleESP, diskimage.RoleBIOSBoot, diskimage.RoleMSR:
+		return false
+	}
+	return p.Mount != ""
 }
