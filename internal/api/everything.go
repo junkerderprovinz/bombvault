@@ -159,6 +159,12 @@ func (s *Service) backupEverythingHoldingGuard(ctx context.Context) (EverythingS
 	for _, step := range steps {
 		results = append(results, step.run())
 	}
+	// A copy over a slow link can take longer than a section's backup, so the
+	// copies wait for every local backup instead of holding up the next
+	// section. Plain ctx, see everythingRunCtx.
+	for _, domain := range pass.offsite {
+		s.ReplicateOffsiteAfterBulk(ctx, domain)
+	}
 	if len(results) == 0 {
 		// Not an error, but a "Backup Everything" schedule with every domain off
 		// looks like protection on the dashboard, so it gets logged.
@@ -258,6 +264,7 @@ type everythingPass struct {
 	planned   map[string]int
 	done      int
 	total     int
+	offsite   []string // domains whose batched off-site copy waits for the end of the pass
 }
 
 // beginEverythingPass counts what the steps would back up right now and
@@ -385,13 +392,15 @@ func (s *Service) everythingZFSItems(ctx context.Context, settings store.Setting
 // everythingRunCtx is the context the multi-item steps pass to each item's
 // backup: stamped with runID, and with inline off-site replication and
 // per-item Healthchecks and message notifications suppressed, as in main.go's
-// scheduled closures. The step then sends one aggregate ping and runs one
-// batched replication itself.
+// scheduled closures. The step then sends one aggregate ping and prunes once,
+// and the pass runs one batched replication per domain after the last step.
 //
 // PruneAfterBulk and ReplicateOffsiteAfterBulk get the plain ctx, as main.go's
 // pruneAfterBulkFn and replicateAfterBulkFn do, so a failed batched
 // replication still notifies. Flash and config only need WithRunGroup, like
-// SetFlashJob and SetConfigJob.
+// SetFlashJob and SetConfigJob, and so copy inline: the bulk flag would also
+// hold back their prune and their size sample, which the pass has no batched
+// step for.
 func everythingRunCtx(ctx context.Context, runID string) context.Context {
 	return WithRunGroup(
 		WithBulkReplicateSuppressed(notify.WithMessagesSuppressed(notify.WithHealthchecksSuppressed(ctx))),
@@ -455,7 +464,7 @@ func (s *Service) everythingRunContainers(ctx context.Context, pass *everythingP
 	// Pruning first leaves fewer snapshots to copy. Plain ctx, see
 	// everythingRunCtx.
 	s.PruneAfterBulk(ctx, domain)
-	s.ReplicateOffsiteAfterBulk(ctx, domain)
+	pass.offsite = append(pass.offsite, domain)
 
 	return EverythingDomainResult{Domain: domain, Attempted: attempted, Failed: failed, Failures: failures}
 }
@@ -496,7 +505,7 @@ func (s *Service) everythingRunVMs(ctx context.Context, pass *everythingPass, se
 	s.ScheduledHealthchecksResult(ctx, domain, attempted, failed)
 	s.ScheduledNotifyResult(ctx, domain, attempted, failed, failures)
 	s.PruneAfterBulk(ctx, domain)
-	s.ReplicateOffsiteAfterBulk(ctx, domain)
+	pass.offsite = append(pass.offsite, domain)
 
 	return EverythingDomainResult{Domain: domain, Attempted: attempted, Failed: failed, Failures: failures}
 }
@@ -538,7 +547,7 @@ func (s *Service) everythingRunFiles(ctx context.Context, pass *everythingPass, 
 	s.ScheduledHealthchecksResult(ctx, domain, attempted, failed)
 	s.ScheduledNotifyResult(ctx, domain, attempted, failed, failures)
 	s.PruneAfterBulk(ctx, domain)
-	s.ReplicateOffsiteAfterBulk(ctx, domain)
+	pass.offsite = append(pass.offsite, domain)
 
 	return EverythingDomainResult{Domain: domain, Attempted: attempted, Failed: failed, Failures: failures}
 }
@@ -578,7 +587,7 @@ func (s *Service) everythingRunZFS(ctx context.Context, pass *everythingPass, se
 	s.ScheduledHealthchecksResult(ctx, zfsDomain, attempted, failed)
 	s.ScheduledNotifyResult(ctx, zfsDomain, attempted, failed, failures)
 	s.PruneAfterBulk(ctx, zfsDomain)
-	s.ReplicateOffsiteAfterBulk(ctx, zfsDomain)
+	pass.offsite = append(pass.offsite, zfsDomain)
 
 	return EverythingDomainResult{Domain: zfsDomain, Attempted: attempted, Failed: failed, Failures: failures}
 }

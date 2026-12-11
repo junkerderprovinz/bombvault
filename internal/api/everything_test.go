@@ -47,6 +47,21 @@ func (e *orderedEngine) Backup(ctx context.Context, repo string, paths, tags []s
 	return e.fakeResticEngine.Backup(ctx, repo, paths, tags, mode, excludes...)
 }
 
+// Copy logs an off-site copy as "copy:" and the domain of its source repo.
+func (e *orderedEngine) Copy(ctx context.Context, destRepo, srcRepo string, snapshotIDs []string, limits restic.Limits, m restic.Mode) error {
+	switch {
+	case strings.Contains(srcRepo, "containers"):
+		e.log.add("copy:containers")
+	case strings.Contains(srcRepo, "flash"):
+		e.log.add("copy:flash")
+	case strings.Contains(srcRepo, "config"):
+		e.log.add("copy:config")
+	default:
+		e.log.add("copy:" + srcRepo)
+	}
+	return e.fakeResticEngine.Copy(ctx, destRepo, srcRepo, snapshotIDs, limits, m)
+}
+
 // everythingFakeHostShell records every command it runs and, with a log set,
 // adds a "hook:<cmd>" entry to it.
 type everythingFakeHostShell struct {
@@ -182,6 +197,35 @@ func TestBackupEverythingOrder(t *testing.T) {
 		if log.entries[i] != w {
 			t.Fatalf("order log[%d] = %q, want %q (full log: %v)", i, log.entries[i], w, log.entries)
 		}
+	}
+}
+
+// A slow off-site copy of one section would hold up the local backups of every
+// section after it, so the copies wait until every local backup is done.
+func TestBackupEverythingCopiesOffSiteAfterEveryLocalBackup(t *testing.T) {
+	log := &everythingOrderLog{}
+	oe := &orderedEngine{fakeResticEngine: &fakeResticEngine{}, log: log}
+	svc, st, _, _ := everythingTestService(t, oe)
+
+	s := mustSettings(t, st)
+	s.ContainersOffsite = "rest:http://192.168.1.2:8000/containers"
+	s.ContainersOffsiteSchedule = ""
+	if err := st.UpdateSettings(s); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := st.UpsertOffsiteTarget(store.OffsiteTarget{
+		Domain: "containers", Name: "Primary", Repo: s.ContainersOffsite, Enabled: true,
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	if _, err := svc.BackupEverything(context.Background()); err != nil {
+		t.Fatalf("BackupEverything: %v", err)
+	}
+
+	want := []string{"containers", "flash", "config", "copy:containers"}
+	if strings.Join(log.entries, " ") != strings.Join(want, " ") {
+		t.Fatalf("order log = %v, want %v", log.entries, want)
 	}
 }
 
