@@ -1,6 +1,7 @@
 package api
 
 import (
+	"cmp"
 	"context"
 	"net/http"
 )
@@ -13,11 +14,16 @@ func (h *Handler) registerDiskRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("DELETE /api/disks/sets/{id}", h.handleDeleteDiskSet)
 	mux.HandleFunc("POST /api/disks/sets/{id}/backup", h.handleBackupDiskSet)
 	mux.HandleFunc("POST /api/disks/sets/{id}/drill", h.handleDiskDrill)
+	mux.HandleFunc("GET /api/disks/sets/{id}/drill/boot", h.handleDiskBootDrill)
+	mux.HandleFunc("GET /api/disks/sets/{id}/drill/boot/screen", h.handleDiskBootScreen)
 	mux.HandleFunc("GET /api/disks/images", h.handleListDiskImages)
 	mux.HandleFunc("GET /api/disks/images/{id}/files", h.handleListDiskImageFiles)
 	mux.HandleFunc("POST /api/disks/images/{id}/extract", h.handleExtractDiskImageFiles)
 	mux.HandleFunc("POST /api/disks/restore/plan", h.handlePlanDiskRestore)
 	mux.HandleFunc("POST /api/disks/restore", h.handleStartDiskRestore)
+	mux.HandleFunc("POST /api/disks/restore/partition/targets", h.handlePartitionTargets)
+	mux.HandleFunc("POST /api/disks/restore/partition/plan", h.handlePlanPartitionRestore)
+	mux.HandleFunc("POST /api/disks/restore/partition", h.handleStartPartitionRestore)
 	mux.HandleFunc("GET /api/disks/restore/{id}", h.handleDiskRestoreJob)
 }
 
@@ -110,6 +116,16 @@ func (h *Handler) handleDiskDrill(w http.ResponseWriter, r *http.Request) {
 	if !decodeBody(w, r, &body) {
 		return
 	}
+	if body.Kind == diskDrillBoot {
+		if err := h.svc.StartDiskBootDrill(r.Context(), r.PathValue("id")); err != nil {
+			env := diskFail(err)
+			env["reason"] = cmp.Or(diskReason(err), env["error"].(string))
+			writeJSON(w, http.StatusOK, env)
+			return
+		}
+		writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"running": true}))
+		return
+	}
 	d, err := h.svc.RunDiskDrill(r.Context(), r.PathValue("id"), body.Kind)
 	if err != nil {
 		env := diskFail(err)
@@ -117,9 +133,10 @@ func (h *Handler) handleDiskDrill(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, env)
 		return
 	}
-	out := map[string]any{"ok": d.OK, "drill": diskDrillView{At: d.At, OK: d.OK}}
+	view := newDiskDrillView(d)
+	out := map[string]any{"ok": d.OK, "drill": view}
 	if !d.OK {
-		out["error"], out["reason"] = d.Detail, errDiskImageDamaged.Error()
+		out["error"], out["reason"] = imageDrillMessage(d.Detail), errDiskImageDamaged.Error()
 	}
 	writeJSON(w, http.StatusOK, out)
 }
@@ -155,6 +172,48 @@ func (h *Handler) handleStartDiskRestore(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	job, err := h.svc.StartDiskRestore(r.Context(), body.diskRestoreAsk, body.Typed)
+	if err != nil {
+		writeJSON(w, http.StatusOK, diskFail(err))
+		return
+	}
+	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"job": job}))
+}
+
+func (h *Handler) handlePartitionTargets(w http.ResponseWriter, r *http.Request) {
+	var ask diskPartitionAsk
+	if !decodeBody(w, r, &ask) {
+		return
+	}
+	targets, err := h.svc.partitionTargets(r.Context(), ask)
+	if err != nil {
+		writeJSON(w, http.StatusOK, diskFail(err))
+		return
+	}
+	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"targets": targets}))
+}
+
+func (h *Handler) handlePlanPartitionRestore(w http.ResponseWriter, r *http.Request) {
+	var ask diskPartitionAsk
+	if !decodeBody(w, r, &ask) {
+		return
+	}
+	pr, err := h.svc.planPartitionRestore(r.Context(), ask)
+	if err != nil {
+		writeJSON(w, http.StatusOK, diskFail(err))
+		return
+	}
+	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"plan": pr.view}))
+}
+
+func (h *Handler) handleStartPartitionRestore(w http.ResponseWriter, r *http.Request) {
+	var body struct {
+		diskPartitionAsk
+		Typed string `json:"typed"`
+	}
+	if !decodeBody(w, r, &body) {
+		return
+	}
+	job, err := h.svc.StartPartitionRestore(r.Context(), body.diskPartitionAsk, body.Typed)
 	if err != nil {
 		writeJSON(w, http.StatusOK, diskFail(err))
 		return

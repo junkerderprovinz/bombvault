@@ -324,9 +324,9 @@ const (
 // data or is not known to work for it.
 var ErrGrowUnsafe = errors.New("growing this file system is not safe")
 
-// twoWayDumpLimit is how many differing segments a two-way restore fetches
-// one by one before it streams the whole disk and skips the equal ones.
-const twoWayDumpLimit = 64
+// segmentDumpLimit is how many segments a restore fetches one by one before
+// it streams the whole disk and skips the ones it does not need.
+const segmentDumpLimit = 64
 
 // Restore writes the disk of a plan onto the target: the partition table at
 // both ends first, then the segments with their zeros inside used ranges and
@@ -385,43 +385,65 @@ func Restore(ctx context.Context, o RestoreOptions) (RestoreResult, error) {
 	if outer != nil {
 		mw.done = func(off int64) { outer(float64(off) / float64(p.man.Size) * 100) }
 	}
-	sink := backup.SegmentSink{W: mw, Size: p.man.Size, Segment: p.man.Segment, Dense: p.used}
-	segPath := func(idx int64) string { return path.Join("/", p.Key, segmentPath(idx)) }
+	stored := storedSegments{repo: o.Repo, snapshot: p.Snapshot, key: p.Key, man: p.man, used: p.used}
+	var err error
 	switch {
-	case o.TwoWay && len(differ) <= twoWayDumpLimit:
-		for _, idx := range differ {
-			err := pipeDump(ctx, o.Repo, p.Snapshot, segPath(idx), func(r io.Reader) error { return sink.WriteSegment(ctx, idx, r) })
-			if err != nil {
-				return res, err
-			}
-		}
-	default:
-		if o.TwoWay {
-			want := map[int64]bool{}
-			for _, idx := range differ {
-				want[idx] = true
-			}
-			sink.Skip = func(idx int64) bool { return !want[idx] }
-		}
-		err := pipeDump(ctx, o.Repo, p.Snapshot, path.Join("/", p.Key, segDir), func(r io.Reader) error { return sink.WriteTar(ctx, r) })
-		if err != nil {
-			return res, err
-		}
+	case !o.TwoWay:
+		err = stored.write(ctx, mw, nil)
+	case len(differ) > 0:
+		err = stored.write(ctx, mw, differ)
+	}
+	if err != nil {
+		return res, err
 	}
 	res.Written = count - res.Equal
 	if err := o.Target.Sync(); err != nil {
 		return res, fmt.Errorf("flush the target disk: %w", err)
 	}
-	res.Grown = growFileSystems(ctx, p, o.Target)
+	res.Grown = growFileSystems(ctx, o.Target, p.Partitions)
 	return res, nil
 }
 
+// storedSegments are the segments of one disk of a snapshot.
+type storedSegments struct {
+	repo     Repo
+	snapshot string
+	key      string
+	man      Manifest
+	used     []Range
+}
+
+// write writes the segments named in only, or every segment when only is
+// nil, onto w at their disk offsets. A few are fetched one by one; for more
+// the whole disk is streamed and the others skipped, which costs restic
+// less than one dump per segment.
+func (s storedSegments) write(ctx context.Context, w io.WriterAt, only []int64) error {
+	sink := backup.SegmentSink{W: w, Size: s.man.Size, Segment: s.man.Segment, Dense: s.used}
+	if only != nil && len(only) <= segmentDumpLimit {
+		for _, idx := range only {
+			p := path.Join("/", s.key, segmentPath(idx))
+			if err := pipeDump(ctx, s.repo, s.snapshot, p, func(r io.Reader) error { return sink.WriteSegment(ctx, idx, r) }); err != nil {
+				return err
+			}
+		}
+		return nil
+	}
+	if only != nil {
+		want := make(map[int64]bool, len(only))
+		for _, idx := range only {
+			want[idx] = true
+		}
+		sink.Skip = func(idx int64) bool { return !want[idx] }
+	}
+	return pipeDump(ctx, s.repo, s.snapshot, path.Join("/", s.key, segDir), func(r io.Reader) error { return sink.WriteTar(ctx, r) })
+}
+
 // growFileSystems lets the target make the file system of every partition
-// the plan grew fill it.
-func growFileSystems(ctx context.Context, p *Plan, t Target) []GrownPartition {
+// that got bigger fill it.
+func growFileSystems(ctx context.Context, t Target, parts []PlannedPartition) []GrownPartition {
 	var out []GrownPartition
 	g, canGrow := t.(FileSystemGrower)
-	for _, pp := range p.Partitions {
+	for _, pp := range parts {
 		if pp.NewSize <= pp.Size {
 			continue
 		}

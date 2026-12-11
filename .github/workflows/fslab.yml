@@ -30,10 +30,15 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
           go-version-file: go.mod
-      - run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends xfsprogs btrfs-progs ntfs-3g
+      - run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends xfsprogs btrfs-progs ntfs-3g dosfstools mtools
       - run: go test -c -tags imagelab -o internal/diskimage/fslab.test ./internal/diskimage
-      - run: sudo BV_IMAGELAB=1 ./fslab.test -test.run Lab -test.v
+      - run: mkdir -p "$RUNNER_TEMP/testdata" && sudo BV_IMAGELAB=1 BV_TESTDATA_OUT="$RUNNER_TEMP/testdata" ./fslab.test -test.run Lab -test.v
         working-directory: internal/diskimage
+      # The volumes the image check reads in its tests, for testdata.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: check-volumes
+          path: ${{ runner.temp }}/testdata
 
   windows:
     runs-on: windows-latest

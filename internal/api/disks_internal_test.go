@@ -166,8 +166,9 @@ func TestAnImageIsTakenListedCheckedAndRestored(t *testing.T) {
 	if set["lastOk"] != true || set["imageCount"] != float64(1) {
 		t.Errorf("set after an image = %v", set)
 	}
-	if drill := set["drills"].(map[string]any)["image"].(map[string]any); drill["ok"] != true {
-		t.Errorf("image drill = %v", drill)
+	drill := set["drills"].(map[string]any)["image"].(map[string]any)
+	if found, _ := drill["found"].(map[string]any); drill["ok"] != true || found == nil || found["sample"].(float64) < 1 {
+		t.Errorf("image drill = %v, want what it read back", drill)
 	}
 
 	ask := map[string]any{"image": image, "source": "SRC1", "target": "DST1"}
@@ -216,15 +217,6 @@ func TestARestoreOntoASmallerDiskIsRefusedInThePlan(t *testing.T) {
 	}
 }
 
-func TestABootDrillIsRefusedOnAComputer(t *testing.T) {
-	f := newDiskFixture(t)
-	id := f.createSet()
-	res := f.do(http.MethodPost, "/api/disks/sets/"+id+"/drill", map[string]any{"kind": "boot"})
-	if res["ok"] == true || res["reason"] != errDiskBootDrill.Error() {
-		t.Errorf("boot drill = %v, want the reason to show", res)
-	}
-}
-
 func TestADamagedImageFailsItsCheckWithAReasonToShow(t *testing.T) {
 	f := newDiskFixture(t)
 	id := f.createSet()
@@ -241,12 +233,12 @@ func TestADamagedImageFailsItsCheckWithAReasonToShow(t *testing.T) {
 	snap.Files["SRC1/seg/000/00000000"] = seg
 
 	res := f.do(http.MethodPost, "/api/disks/sets/"+id+"/drill", map[string]any{"kind": "image"})
-	if res["ok"] == true || res["reason"] != errDiskImageDamaged.Error() {
+	if res["ok"] == true || res["reason"] != errDiskImageDamaged.Error() || res["drill"].(map[string]any)["problem"] != diskimage.ProblemDamaged {
 		t.Errorf("drill = %v", res)
 	}
 	set := f.do(http.MethodGet, "/api/disks/sets", nil)["sets"].([]any)[0].(map[string]any)
-	if drill := set["drills"].(map[string]any)["image"].(map[string]any); drill["ok"] != false || drill["at"] == float64(0) {
-		t.Errorf("image drill = %v, want a failed check on record", drill)
+	if drill := set["drills"].(map[string]any)["image"].(map[string]any); drill["ok"] != false || drill["at"] == float64(0) || drill["problem"] != diskimage.ProblemDamaged || drill["subject"] != "SRC1" {
+		t.Errorf("image drill = %v, want a failed check on record with what it found", drill)
 	}
 }
 
@@ -520,5 +512,82 @@ func TestARestoreSaysWhichGrownPartitionKeptTheOldSizeOfItsFileSystem(t *testing
 	}
 	if u := unfilled[0].(map[string]any); u["name"] != "Daten" || u["why"] != diskimage.WhyNotHere {
 		t.Errorf("unfilled = %v", u)
+	}
+}
+
+// linuxDiskImage writes a GPT disk with the ESP and the ext4 root the file
+// system lab made for the image check.
+func linuxDiskImage(t *testing.T) string {
+	t.Helper()
+	vol := func(name string) []byte {
+		f, err := os.Open(filepath.Join("..", "diskimage", "testdata", name+".img.gz")) //nolint:gosec // G304: a volume of testdata
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer f.Close() //nolint:errcheck // opened for reading only
+		zr, err := gzip.NewReader(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		b, err := io.ReadAll(zr)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return b
+	}
+	esp, root := vol("esp-linux"), vol("ext4-root")
+	img := make([]byte, 16<<20)
+	espFirst, rootFirst := int64(2048), int64(2048+len(esp)/512)
+	diskimagetest.WriteGPT(img, []diskimagetest.Part{
+		{First: espFirst, Last: rootFirst - 1, Type: diskimagetest.TypeESP, Name: "EFI"},
+		{First: rootFirst, Last: rootFirst + int64(len(root))/512 - 1, Type: diskimagetest.TypeLinux, Name: "root"},
+	})
+	copy(img[espFirst*512:], esp)
+	copy(img[rootFirst*512:], root)
+	path := filepath.Join(t.TempDir(), "linux.img")
+	if err := os.WriteFile(path, img, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	return path
+}
+
+func TestTheFilesOfALinuxImageAreListedAndCopiedOut(t *testing.T) {
+	f := newDiskFixture(t)
+	f.svc.SetDiskSource(writableImages{diskimage.ImageSource{Images: []diskimage.ImageFile{
+		{Path: linuxDiskImage(t), Identity: diskimage.Identity{Serial: "LNX1", Model: "Disk L"}},
+	}}})
+	res := f.do(http.MethodPost, "/api/disks/sets", map[string]any{"name": "linux", "disks": []string{"LNX1"}})
+	id := res["set"].(map[string]any)["id"].(string)
+	if _, err := f.svc.BackupDiskSet(context.Background(), id); err != nil {
+		t.Fatal(err)
+	}
+	image := f.do(http.MethodGet, "/api/disks/images?set="+id, nil)["images"].([]any)[0].(map[string]any)["id"].(string)
+
+	list := func(dir string) map[string]string {
+		res := f.do(http.MethodGet, "/api/disks/images/"+image+"/files?path="+url.QueryEscape(dir), nil)
+		kinds := map[string]string{}
+		files, _ := res["files"].([]any)
+		for _, x := range files {
+			e := x.(map[string]any)
+			kinds[e["path"].(string)] = e["type"].(string)
+		}
+		return kinds
+	}
+	if got := list(""); got["/EFI"] != "dir" || got["/root"] != "dir" {
+		t.Fatalf("the image lists %v, want the ESP and the root", got)
+	}
+	if got := list("/root/etc"); got["/root/etc/fstab"] != "file" {
+		t.Fatalf("etc lists %v", got)
+	}
+	if got := list("/EFI/EFI/debian"); got["/EFI/EFI/debian/grubx64.efi"] != "file" {
+		t.Fatalf("the ESP lists %v", got)
+	}
+	res = f.do(http.MethodPost, "/api/disks/images/"+image+"/extract", map[string]any{"paths": []string{"/root/boot"}, "target": "restored"})
+	if res["ok"] != true || res["count"] != float64(3) {
+		t.Fatalf("extract = %v", res)
+	}
+	got, err := os.ReadFile(filepath.Join(filepath.FromSlash(f.root), "restored", "root", "boot", "vmlinuz-6.1.0-lab"))
+	if err != nil || string(got) != "kernel" {
+		t.Errorf("extracted kernel = %q, %v", got, err)
 	}
 }

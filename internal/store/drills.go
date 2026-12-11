@@ -12,9 +12,11 @@ import (
 type RestoreDrill struct {
 	Domain string `json:"domain"`
 	Source string `json:"source"`
-	At     int64  `json:"at"`     // unix seconds the drill ran
-	OK     bool   `json:"ok"`     // true when the checked data was intact
-	Detail string `json:"detail"` // short scrubbed reason on failure; empty on success
+	At     int64  `json:"at"` // unix seconds the drill ran
+	OK     bool   `json:"ok"` // true when the checked data was intact
+	// Detail is a short scrubbed reason on failure and empty on success,
+	// except that a check of a disk image keeps what it found here either way.
+	Detail string `json:"detail"`
 	// Kind is the drill flavour: "subset" (the default; `restic check
 	// --read-data-subset`) or "dr" (a real sandbox restore from off-site).
 	Kind string `json:"kind"`
