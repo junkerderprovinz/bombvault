@@ -171,6 +171,7 @@ export function RestoreWizard({
   const [grow, setGrow] = useState(true);
   const [quick, setQuick] = useState(true);
   const [noTpm, setNoTpm] = useState(set?.noTpm ?? false);
+  const [newIds, setNewIds] = useState(false);
   const [plan, setPlan] = useState<RestorePlan | null>(null);
   const [typed, setTyped] = useState("");
   const [refused, setRefused] = useState(false);
@@ -206,9 +207,10 @@ export function RestoreWizard({
             grow: bigger && grow,
             quick: same && quick,
             noTpm: windows && noTpm,
+            newIds,
           }
         : null,
-    [image, source, targetDisk, bigger, grow, same, quick, windows, noTpm],
+    [image, source, targetDisk, bigger, grow, same, quick, windows, noTpm, newIds],
   );
 
   useEffect(() => {
@@ -348,6 +350,11 @@ export function RestoreWizard({
                   <ToggleRow label={t("disks.noTpmRestore")} hint={t("disks.noTpmRestoreHint")} checked={noTpm} onChange={setNoTpm} hueIndex={2} />
                 </div>
               )}
+              {plan?.sourceAttached && (
+                <div className="py-3">
+                  <ToggleRow label={t("disks.newIds")} hint={t("disks.newIdsHint")} checked={newIds} onChange={setNewIds} hueIndex={3} />
+                </div>
+              )}
             </Rows>
           </div>
         </Card>
@@ -385,7 +392,10 @@ export function RestoreWizard({
             {plan.steps.some((s) => s.action === "move") && <li>{t("disks.plan.move")}</li>}
             <li>{t("disks.plan.boot")}</li>
             {ask?.noTpm && <li>{t("disks.plan.noTpm")}</li>}
+            {windows && place === "app" && <li>{t("disks.plan.drivers")}</li>}
+            {plan.sourceAttached && <li>{t(ask?.newIds ? "disks.plan.newIds" : "disks.plan.offline")}</li>}
           </ul>
+          {windows && place === "app" && <Note hint={t("disks.plan.leftOutHint")}>{t("disks.plan.leftOut")}</Note>}
           <PlanRows plan={plan} />
           <Note tone="fail">{t(ask?.quick ? "disks.plan.overwriteQuick" : "disks.plan.overwrite").replace("{target}", targetDisk.model)}</Note>
           {/* bv-convention-exception: setting-row-beside-label: the name to type is part of the label sentence and has to stay readable above the field */}
@@ -424,7 +434,9 @@ export function RestoreWizard({
             <div className="flex flex-col gap-2" data-spot="disks-done">
               <p className="text-sm text-stone-text">{t(place === "stick" ? "disks.doneStick" : "disks.doneApp").replace("{target}", targetDisk?.model ?? "")}</p>
               {job.bitlocker && <Note tone="warn">{t("disks.doneBitlocker")}</Note>}
-              {job.noTpm && <Note>{t("disks.doneNoTpm")}</Note>}
+              {job.noTpm && job.boot !== "original-attached" && job.boot !== "failed" && <Note>{t("disks.doneNoTpm")}</Note>}
+              {job.boot === "original-attached" && <Note tone="warn">{t("disks.doneOffline")}</Note>}
+              {job.boot === "failed" && <Note tone="warn">{t("disks.doneBootFailed")}</Note>}
               {job.unfilled?.map((u) => (
                 <Note key={u.name} tone="warn">
                   {t(UNFILLED[u.why]).replace("{name}", u.name)}

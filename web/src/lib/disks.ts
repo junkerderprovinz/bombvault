@@ -110,6 +110,8 @@ export interface RestorePlan {
   quickBytes?: number;
   /** Minutes the restore takes, roughly. */
   minutes: number;
+  /** The disk the image was taken from is connected too. */
+  sourceAttached?: boolean;
 }
 
 /** The choices a restore is planned from. */
@@ -123,6 +125,8 @@ export interface RestoreAsk {
   /** Write only the blocks that differ from the image. */
   quick: boolean;
   noTpm: boolean;
+  /** Give the copy disk and partition IDs of its own, so it can stay next to its original. */
+  newIds: boolean;
 }
 
 export type RestorePhase = "write" | "boot" | "done" | "failed";
@@ -139,6 +143,8 @@ export interface RestoreJob {
   /** The image held a BitLocker volume, which comes back unencrypted. */
   bitlocker: boolean;
   noTpm: boolean;
+  /** How readying Windows for its start went, absent where nothing readied it. */
+  boot?: "prepared" | "original-attached" | "no-windows" | "failed";
   error?: string;
   /** The partitions the restore made bigger whose file system kept its old size. */
   unfilled?: { name: string; why: "not-here" | "unsafe" | "failed" }[];

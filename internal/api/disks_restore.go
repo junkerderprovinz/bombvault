@@ -144,6 +144,9 @@ type diskRestoreAsk struct {
 	Grow   bool   `json:"grow"`
 	Quick  bool   `json:"quick"`
 	NoTPM  bool   `json:"noTpm"`
+	// NewIDs gives the copy disk and partition IDs of its own, for a copy
+	// that stays next to the disk it was imaged from.
+	NewIDs bool `json:"newIds"`
 }
 
 type diskPlanStep struct {
@@ -165,6 +168,9 @@ type diskRestorePlan struct {
 	// since then by the measure of the newest image's own run.
 	QuickBytes int64 `json:"quickBytes,omitempty"`
 	Minutes    int64 `json:"minutes"`
+	// SourceAttached says the disk the image was taken from is connected
+	// too, so the copy keeps its IDs only by staying offline.
+	SourceAttached bool `json:"sourceAttached,omitempty"`
 }
 
 // restoreWriteRate is the rough rate a restore writes at, for the estimate.
@@ -241,6 +247,9 @@ func (s *Service) planDiskRestore(ctx context.Context, ask diskRestoreAsk) (plan
 		v.QuickBytes = s.quickReturnBytes(ctx, ref.set, repo, ask.Image, ref.disks[i].Manifest.Key, v.WriteBytes)
 	}
 	v.Minutes = max(1, (v.WriteBytes+restoreWriteRate*60-1)/(restoreWriteRate*60))
+	v.SourceAttached = plan.Source.GUID != "" && slices.ContainsFunc(ids, func(id diskimage.Identity) bool {
+		return diskID(id) != ask.Target && strings.EqualFold(id.GUID, plan.Source.GUID)
+	})
 	return plannedRestore{ref: ref, plan: plan, target: target, view: v, repo: repo}, nil
 }
 
@@ -284,7 +293,10 @@ type diskRestoreJobView struct {
 	LeftSeconds  int64   `json:"leftSeconds"`
 	BitLocker    bool    `json:"bitlocker"`
 	NoTPM        bool    `json:"noTpm"`
-	Error        string  `json:"error,omitempty"`
+	// Boot says how readying Windows for its start went: "prepared",
+	// diskimage.SkipTwin, diskimage.SkipNoWindows or "failed".
+	Boot  string `json:"boot,omitempty"`
+	Error string `json:"error,omitempty"`
 	// Unfilled are the partitions the restore made bigger whose file system
 	// still has its old size.
 	Unfilled []diskUnfilled `json:"unfilled,omitempty"`
@@ -311,6 +323,40 @@ func (j *diskRestoreJob) progress(pct float64) {
 	if elapsed := time.Since(j.start).Seconds(); j.view.Done > 0.01 {
 		j.view.LeftSeconds = int64(elapsed / j.view.Done * (1 - j.view.Done))
 	}
+}
+
+func (j *diskRestoreJob) setPhase(phase string) {
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	j.view.Phase, j.view.Done = phase, 0
+}
+
+func (j *diskRestoreJob) setBoot(boot string) {
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	j.view.Boot = boot
+}
+
+// prepareBoot readies the restored Windows for its start. The disk holds
+// the image either way, so a failure here is reported and not fatal.
+func prepareBoot(ctx context.Context, b diskimage.BootPreparer, o diskimage.BootOptions) string {
+	res, err := b.PrepareBoot(ctx, o)
+	switch {
+	case err != nil:
+		log.Printf("api: disks: ready the restored Windows for its start: %v", scrubError(err)) //nolint:gosec // G706: an error of the disk reader
+		return "failed"
+	case res.Skipped != "":
+		return res.Skipped
+	}
+	return "prepared"
+}
+
+// movedRecovery says whether the plan puts a recovery partition somewhere
+// else than the image had it.
+func movedRecovery(p *diskimage.Plan) bool {
+	return slices.ContainsFunc(p.Partitions, func(pp diskimage.PlannedPartition) bool {
+		return pp.Role == diskimage.RoleRecovery && pp.NewStart != pp.Start
+	})
 }
 
 func (j *diskRestoreJob) finish(err error, unfilled []diskUnfilled) {
@@ -368,6 +414,14 @@ func (s *Service) StartDiskRestore(ctx context.Context, ask diskRestoreAsk, type
 	if !ok {
 		return diskRestoreJobView{}, errDiskNoTargets
 	}
+	var ids *diskimage.IDChange
+	if ask.NewIDs && pr.view.SourceAttached {
+		c, err := pr.plan.FreshIDs()
+		if err != nil {
+			return diskRestoreJobView{}, err
+		}
+		ids = &c
+	}
 	target, err := opener.OpenTarget(ctx, pr.target)
 	if err != nil {
 		return diskRestoreJobView{}, err
@@ -388,6 +442,10 @@ func (s *Service) StartDiskRestore(ctx context.Context, ask diskRestoreAsk, type
 	go func() {
 		rctx := progress.WithSink(s.StopContext(), job.progress)
 		res, err := diskimage.Restore(rctx, diskimage.RestoreOptions{Repo: pr.repo, Plan: pr.plan, Target: target, TwoWay: ask.Quick && pr.plan.SameDisk})
+		if b, ok := target.(diskimage.BootPreparer); ok && err == nil && pr.view.Source.OS == "windows" {
+			job.setPhase("boot")
+			job.setBoot(prepareBoot(rctx, b, diskimage.BootOptions{NoTPM: ask.NoTPM, Drivers: true, MovedRecovery: movedRecovery(pr.plan), IDs: ids}))
+		}
 		if cErr := target.Close(); err == nil {
 			err = cErr
 		}
