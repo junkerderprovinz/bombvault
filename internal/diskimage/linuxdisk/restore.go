@@ -274,6 +274,8 @@ func (r *restorer) path(name string) string {
 		if lv, g, ok := r.s.volume(name); ok {
 			return "/dev/" + r.groupName(g.Name) + "/" + lv.Name
 		}
+	case KindRaid:
+		return "/dev/md/" + name
 	case KindCrypt:
 		if m, ok := r.mappers[name]; ok {
 			return "/dev/mapper/" + m
@@ -350,8 +352,17 @@ func (r *restorer) blockGroups() error {
 func (r *restorer) rebuild() error {
 	pvDone := map[string]int{}
 	poolDone := map[string]int{}
+	memberDone := map[string]int{}
 	for _, d := range r.s.Devices {
 		switch d.FSType {
+		case "linux_raid_member":
+			a, ok := r.s.ArrayOf(d.Name)
+			if !ok {
+				continue
+			}
+			if memberDone[a.Device]++; memberDone[a.Device] == len(a.Members) {
+				r.array(a)
+			}
 		case "zfs_member":
 			p, ok := r.s.PoolOf(d.Name)
 			if !ok {
@@ -394,6 +405,24 @@ func (r *restorer) rebuild() error {
 	}
 	r.mountAndRestore()
 	return r.fixups()
+}
+
+// array creates a with its level, metadata, UUID and name over its members,
+// so the system's mdadm.conf and boot find it as before.
+func (r *restorer) array(a Array) {
+	path := r.path(a.Device)
+	cmd := []string{"mdadm", "--create", path, "--run", "--level=" + a.Level, "--raid-devices=" + strconv.Itoa(a.Devices), "--metadata=" + a.Metadata, "--uuid=" + a.UUID}
+	if a.Name != "" {
+		cmd = append(cmd, "--name="+a.Name)
+	}
+	if spares := len(a.Members) - a.Devices; spares > 0 {
+		cmd = append(cmd, "--spare-devices="+strconv.Itoa(spares))
+	}
+	for _, m := range a.Members {
+		cmd = append(cmd, r.path(m))
+	}
+	r.run(StepRun, "Create the RAID array "+path, cmd)
+	r.cleanup = append(r.cleanup, Step{Kind: StepRun, Do: "Stop " + path, Cmd: []string{"mdadm", "--stop", path}})
 }
 
 func (r *restorer) physicalVolume(g VolumeGroup, d Device) error {

@@ -20,6 +20,7 @@ type Stack struct {
 	Devices  []Device        `json:"devices"`
 	Groups   []VolumeGroup   `json:"groups,omitempty"`
 	Crypts   []Crypt         `json:"crypts,omitempty"`
+	Arrays   []Array         `json:"arrays,omitempty"`
 	Pools    []Pool          `json:"pools,omitempty"`
 	Crypttab []CrypttabEntry `json:"crypttab,omitempty"`
 	Fstab    []FstabEntry    `json:"fstab,omitempty"`
@@ -36,6 +37,7 @@ const (
 	KindPart  = "part"
 	KindLVM   = "lvm"
 	KindCrypt = "crypt"
+	KindRaid  = "raid"
 )
 
 // Device is one block device of the stack. Parents name the devices it lies
@@ -138,6 +140,19 @@ type Crypt struct {
 	SectorSize int    `json:"sectorSize,omitempty"`
 	Cipher     string `json:"cipher,omitempty"`
 	KeyBits    int    `json:"keyBits,omitempty"`
+}
+
+// Array is an assembled Linux software RAID. Members are its devices in
+// the order of their roles, spares after the Devices active ones, Name and
+// UUID as mdadm reports them.
+type Array struct {
+	Device   string   `json:"device"`
+	Name     string   `json:"name,omitempty"`
+	UUID     string   `json:"uuid"`
+	Level    string   `json:"level"`
+	Metadata string   `json:"metadata"`
+	Devices  int      `json:"devices"`
+	Members  []string `json:"members"`
 }
 
 // Pool is an imported ZFS pool. Props are the pool properties set on it,
@@ -322,6 +337,16 @@ func (s *Stack) GroupOf(device string) (VolumeGroup, bool) {
 	return VolumeGroup{}, false
 }
 
+// ArrayOf returns the array that device is a member of.
+func (s *Stack) ArrayOf(device string) (Array, bool) {
+	for _, a := range s.Arrays {
+		if slices.Contains(a.Members, device) {
+			return a, true
+		}
+	}
+	return Array{}, false
+}
+
 // PoolOf returns the pool that device belongs to.
 func (s *Stack) PoolOf(device string) (Pool, bool) {
 	for _, p := range s.Pools {
@@ -423,6 +448,11 @@ func (s *Stack) Select(disks []string) (Stack, error) {
 	for _, c := range s.Crypts {
 		if keep[c.Device] {
 			out.Crypts = append(out.Crypts, c)
+		}
+	}
+	for _, a := range s.Arrays {
+		if keep[a.Device] {
+			out.Arrays = append(out.Arrays, a)
 		}
 	}
 	out.Pools = pools

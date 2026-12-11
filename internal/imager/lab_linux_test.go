@@ -1026,6 +1026,148 @@ echo 'ID=debian' > %[2]s/etc/os-release`, a, m))
 	}
 }
 
+// raidPair makes a RAID1 array of a partition on each of two loop devices
+// with a file system on it, mounted at m.
+func raidPair(t *testing.T, a, b, name, m string) {
+	t.Helper()
+	sh(t, fmt.Sprintf(`for d in %[1]s %[2]s; do sgdisk -n1:0:0 -t1:fd00 $d >/dev/null; done
+udevadm settle
+mdadm --create /dev/md/%[3]s --run --level=1 --raid-devices=2 --metadata=1.2 --name=lab:%[3]s %[1]sp1 %[2]sp1
+mkfs.ext4 -q -L %[3]s /dev/md/%[3]s
+mkdir -p %[4]s && mount /dev/md/%[3]s %[4]s
+mkdir -p %[4]s/etc && echo 'ID=debian' > %[4]s/etc/os-release`, a, b, name, m))
+	t.Cleanup(func() {
+		_ = exec.Command("umount", m).Run()
+		_ = exec.Command("mdadm", "--stop", "/dev/md/"+name).Run()
+	})
+	fill(t, m, name)
+}
+
+// assembled assembles the array on the first partitions of disks under a
+// name of its own, mounts it and returns where, with its UUID. udev may have
+// assembled the restored members on its own, so that array stops first.
+func assembled(t *testing.T, name string, disks ...string) (string, string) {
+	t.Helper()
+	var members string
+	for _, d := range disks {
+		members += " " + linuxdisk.PartPath(d, 1)
+	}
+	r := t.TempDir()
+	sh(t, fmt.Sprintf(`udevadm settle
+for p in %[2]s; do
+	for h in /sys/class/block/${p#/dev/}/holders/*; do [ -e "$h" ] && mdadm --stop /dev/${h##*/}; done
+done
+mdadm --assemble /dev/md/%[1]s%[2]s && mount -o ro /dev/md/%[1]s %[3]s`, name, members, r))
+	t.Cleanup(func() {
+		_ = exec.Command("umount", r).Run()
+		_ = exec.Command("mdadm", "--stop", "/dev/md/"+name).Run()
+	})
+	return r, sh(t, "mdadm --detail --export /dev/md/"+name+" | sed -n 's/^MD_UUID=//p'")
+}
+
+// TestLabUnmountedArrayComesBackBlockForBlock images both disks of a RAID1
+// array that nothing mounts and writes them onto two other disks, where the
+// array assembles again with its UUID and files.
+func TestLabUnmountedArrayComesBackBlockForBlock(t *testing.T) {
+	labOnly(t)
+	a, b := loop(t, "ma", "300M"), loop(t, "mb", "300M")
+	m := filepath.Join(t.TempDir(), "md")
+	raidPair(t, a, b, "labmdb", m)
+	orig := t.TempDir()
+	sh(t, fmt.Sprintf("cp -a %s/docs %s/ && umount %s", m, orig, m))
+	uuid := sh(t, "mdadm --detail --export /dev/md/labmdb | sed -n 's/^MD_UUID=//p'")
+
+	set := openSet(t, labServer(t, "/"), a, b)
+	if set.Plan().Mode != linuxdisk.ModeBlock || len(set.Stack().Arrays) != 1 {
+		t.Fatalf("plan %+v, arrays %+v", set.Plan(), set.Stack().Arrays)
+	}
+	st, plan := set.Stack(), set.Plan()
+	images := map[string]image{filepath.Base(a): takeImage(t, set.Disks()[0]), filepath.Base(b): takeImage(t, set.Disks()[1])}
+	_ = set.Close()
+	sh(t, fmt.Sprintf("mdadm --stop /dev/md/labmdb && losetup -d %s %s", a, b))
+
+	c, d := loop(t, "mc", "300M"), loop(t, "md", "300M")
+	restore(t, st, plan, nil, images, map[string]string{filepath.Base(a): c, filepath.Base(b): d}, "", nil, linuxdisk.RestoreOptions{})
+	r, got := assembled(t, "labmdbr", c, d)
+	if got != uuid {
+		t.Errorf("array UUID %s, want %s", got, uuid)
+	}
+	sameTree(t, orig+"/docs", r+"/docs")
+}
+
+// TestLabMountedArrayComesBackInFileMode images a mounted RAID1 array in
+// file mode and restores it onto two other disks through the helper, which
+// creates the array again with its UUID before the files go back.
+func TestLabMountedArrayComesBackInFileMode(t *testing.T) {
+	labOnly(t)
+	ctx := context.Background()
+	a, b := loop(t, "fa1", "300M"), loop(t, "fb1", "300M")
+	m := filepath.Join(t.TempDir(), "md")
+	raidPair(t, a, b, "labmdf", m)
+	orig := t.TempDir()
+	sh(t, fmt.Sprintf("sync && cp -a %s/docs %s/", m, orig))
+	uuid := sh(t, "mdadm --detail --export /dev/md/labmdf | sed -n 's/^MD_UUID=//p'")
+
+	src := labServer(t, m)
+	here := newRepo(t)
+	files := linuxdisk.FileRepo{
+		Location: here, Env: []string{"RESTIC_PASSWORD=" + labKey}, Host: "lab",
+		Tags: []string{diskimage.FilesTag("lab"), diskimage.RunTag("1")},
+	}
+	repo := rescue.Repo{Location: here, Mode: restic.Mode{Encrypted: true, Password: labKey}}
+	cat := rescue.ResticCatalog{Restic: restic.Restic{Bin: "restic", CacheDir: t.TempDir()}, Work: t.TempDir()}
+	if _, err := cat.Backup(ctx, repo, "lab", filesSource{src, files}, identities(t, src, a, b)); err != nil {
+		t.Fatal(err)
+	}
+	images, err := cat.Images(ctx, repo)
+	if err != nil || len(images) != 1 || len(images[0].Disks) != 2 {
+		t.Fatalf("images %+v: %v", images, err)
+	}
+	records := map[string][]byte{}
+	for i := range images[0].Disks {
+		recs, err := cat.Records(ctx, images[0], i)
+		if err != nil {
+			t.Fatal(err)
+		}
+		maps.Copy(records, recs)
+	}
+	sh(t, fmt.Sprintf("umount %s && mdadm --stop /dev/md/labmdf && losetup -d %s %s", m, a, b))
+
+	c, d := loop(t, "fc1", "300M"), loop(t, "fd1", "300M")
+	sh(t, "sgdisk -o "+c+" >/dev/null && sgdisk -o "+d+" >/dev/null")
+	ts, err := src.OpenTargets(ctx, identities(t, src, c, d))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() {
+		for _, tg := range ts {
+			_ = tg.Close()
+		}
+	}()
+	for i, tg := range ts {
+		plan, err := cat.Plan(ctx, images[0], i, tg.Identity(), diskimage.GrowNone)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := cat.Restore(ctx, images[0], plan, tg, false, func(float64) {}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	targets := map[string]diskimage.Target{filepath.Base(a): ts[0], filepath.Base(b): ts[1]}
+	if _, err := src.RestoreFiles(ctx, targets, records, nil, files, nil); err != nil {
+		t.Fatal(err)
+	}
+	for _, tg := range ts {
+		_ = tg.Close()
+	}
+
+	r, got := assembled(t, "labmdfr", c, d)
+	if got != uuid {
+		t.Errorf("array UUID %s, want %s", got, uuid)
+	}
+	sameTree(t, orig+"/docs", r+"/docs")
+}
+
 // TestLabFileModeImageComesBackIntoAnImageFile images a disk with its root
 // mounted in file mode and restores it into a plain image file, as the
 // start test does: the blocks go in without the helper, the files through a

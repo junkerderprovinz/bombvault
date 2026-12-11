@@ -748,3 +748,34 @@ func TestABlockImageStillRefusesAVolumeGroupWhoseNameIsTaken(t *testing.T) {
 		t.Fatalf("err = %v", err)
 	}
 }
+
+func TestRestoreCreatesAnArrayOverItsMembersBeforeItsFileSystem(t *testing.T) {
+	run, root := fakeMachine(t, "md")
+	s, err := Probe(t.Context(), run, root, ProbeOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	rp, err := PlanRestore(s, PlanSet(s), RestoreOptions{
+		Mount:   "/mnt/restore",
+		Targets: map[string]string{"vda": "/dev/sdc", "vdb": "/dev/sdd"},
+		Records: map[string][]byte{
+			"sfdisk/vda.dump": []byte("label: gpt\n\n/dev/vda1 : start=2048, size=4192256, type=A19D880F-05FC-4D3B-A006-743F0F84911E\n"),
+			"sfdisk/vdb.dump": []byte("label: gpt\n\n/dev/vdb1 : start=2048, size=4192256, type=A19D880F-05FC-4D3B-A006-743F0F84911E\n"),
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	lines := cmdLines(rp.Steps)
+	create := indexOf(t, lines, "mdadm --create /dev/md/md127 --run --level=raid1 --raid-devices=2 --metadata=1.2 --uuid=5d9a0b8e:3c1f2a77:9e410c2b:7a1d6f30 --name=lab:0 /dev/sdc1 /dev/sdd1")
+	mkfs := indexOf(t, lines, "mkfs.ext4 -F -q -U c0ffee00-1111-4222-8333-444455556666 -L labmd /dev/md/md127")
+	if create > mkfs || create < indexOf(t, lines, "sfdisk --no-reread --no-tell-kernel --wipe never --wipe-partitions never /dev/sdd") {
+		t.Fatalf("order:\n%s", strings.Join(lines, "\n"))
+	}
+	if strings.Count(strings.Join(lines, "\n"), "mdadm --create") != 1 {
+		t.Errorf("the array is made more than once:\n%s", strings.Join(lines, "\n"))
+	}
+	if !slices.ContainsFunc(cmdLines(rp.Cleanup), func(l string) bool { return l == "mdadm --stop /dev/md/md127" }) {
+		t.Errorf("cleanup %v", cmdLines(rp.Cleanup))
+	}
+}
