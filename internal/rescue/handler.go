@@ -152,6 +152,10 @@ func (s *Service) Handler(next http.Handler, lan *LAN, address string, power Pow
 			return
 		}
 		n, err := s.Extract(r.Context(), r.PathValue("id"), body.Paths, body.Target)
+		if link, ok := errors.AsType[*LinkError](err); ok {
+			writeJSON(w, map[string]any{"ok": false, "error": err.Error(), "code": "link-out-of-mount", "at": link.Folder})
+			return
+		}
 		if err != nil {
 			log.Printf("rescue: copying files out: %v", err)
 			writeJSON(w, map[string]any{"ok": false, "error": err.Error()})

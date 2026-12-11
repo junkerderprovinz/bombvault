@@ -14,6 +14,9 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+
+	"github.com/junkerderprovinz/bombvault/internal/diskimage"
+	"github.com/junkerderprovinz/bombvault/internal/paths"
 )
 
 // FileView is a file or folder of an image as the files page lists it.
@@ -267,28 +270,29 @@ func (s *Service) Files(ctx context.Context, id, dir, after string) (files []Fil
 	if err != nil {
 		return nil, "", ErrNoFolder
 	}
+	var all []diskimage.Entry
 	for _, e := range entries {
-		if after != "" && e.Name() <= after {
-			continue
-		}
-		f := FileView{Path: path.Join("/", name, rel, e.Name()), Type: "dir"}
 		switch {
 		case e.IsDir():
+			all = append(all, diskimage.Entry{Path: path.Join("/", name, rel, e.Name()), Dir: true})
 		case e.Type().IsRegular():
-			info, err := e.Info()
-			if err != nil {
-				continue
+			if info, err := e.Info(); err == nil {
+				all = append(all, diskimage.Entry{Path: path.Join("/", name, rel, e.Name()), Size: info.Size()})
 			}
-			f.Type, f.Size = "file", info.Size()
-		default:
-			continue
 		}
-		if len(files) == listCap {
-			return files, path.Base(files[len(files)-1].Path), nil
+	}
+	page, more := diskimage.Page(all, after, listCap)
+	for _, e := range page {
+		f := FileView{Path: e.Path, Type: "file", Size: e.Size}
+		if e.Dir {
+			f.Type = "dir"
 		}
 		files = append(files, f)
 	}
-	return files, "", nil
+	if more {
+		next = path.Base(page[len(page)-1].Path)
+	}
+	return files, next, nil
 }
 
 // Extract copies the picked files and folders of the found image id into
@@ -356,12 +360,27 @@ func (s *Service) Extract(ctx context.Context, id string, picked []string, targe
 	return count, nil
 }
 
+// LinkError refuses a target behind a link that leads off the stick, in the
+// words a restore uses for the same case.
+type LinkError struct {
+	Folder string
+}
+
+func (e *LinkError) Error() string {
+	return fmt.Sprintf("%s is behind a link, and BombVault doesn't read or write through links. Choose the folder the link points to instead", e.Folder)
+}
+
 // stickFolder opens target, creating it, once it lies inside a partition
 // the stick mounted writable.
 func (s *Service) stickFolder(target string) (*os.Root, error) {
 	rel, ok := strings.CutPrefix(path.Clean("/"+filepath.ToSlash(target)), "/media/")
 	part, _, _ := strings.Cut(rel, "/")
 	if !ok || !s.writable(part) {
+		return nil, ErrNotStick
+	}
+	if _, err := paths.ResolveForWrite(s.media(), rel); errors.Is(err, paths.ErrLinkEscape) {
+		return nil, &LinkError{Folder: "/media/" + rel}
+	} else if err != nil {
 		return nil, ErrNotStick
 	}
 	media, err := os.OpenRoot(s.media())

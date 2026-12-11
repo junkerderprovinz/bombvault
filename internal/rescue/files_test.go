@@ -8,6 +8,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -66,6 +67,8 @@ func TestTheFilesOfAFoundImageAreMountedReadOnlyAndCopiedOntoAStick(t *testing.T
 	for i := range 1005 {
 		write(t, filepath.Join(mounted, "var", "log", fmt.Sprintf("%04d.log", i)), "")
 	}
+	write(t, filepath.Join(mounted, "var", "log", "Readme"), "")
+	write(t, filepath.Join(mounted, "var", "log", "apple"), "")
 	h := s.Handler(http.NotFoundHandler(), nil, "", nil)
 
 	var listed struct {
@@ -87,8 +90,8 @@ func TestTheFilesOfAFoundImageAreMountedReadOnlyAndCopiedOntoAStick(t *testing.T
 		t.Fatalf("first page: %d files, next %q", len(listed.Files), listed.Next)
 	}
 	get(t, h, "/api/disks/images/img-linux/files?path="+url.QueryEscape("/Partition 2/var/log")+"&after="+listed.Next, &listed)
-	if !listed.OK || len(listed.Files) != 5 || listed.Next != "" {
-		t.Fatalf("second page: %d files, next %q", len(listed.Files), listed.Next)
+	if !listed.OK || len(listed.Files) != 7 || listed.Next != "" || listed.Files[5].Path != "/Partition 2/var/log/apple" {
+		t.Fatalf("second page: %+v, next %q", listed.Files, listed.Next)
 	}
 
 	var copied struct {
@@ -111,6 +114,26 @@ func TestTheFilesOfAFoundImageAreMountedReadOnlyAndCopiedOntoAStick(t *testing.T
 		post(t, h, "/api/disks/images/img-linux/extract", map[string]any{"paths": []string{"/Partition 2/etc"}, "target": target}, &copied)
 		if copied.OK {
 			t.Errorf("copied onto %s", target)
+		}
+	}
+
+	// The stick runs on Linux, where the folder browser's paths are the real ones.
+	outside := t.TempDir()
+	if runtime.GOOS == "linux" {
+		if err := os.Symlink(outside, filepath.Join(string(root), "media", "sdb1", "elsewhere")); err != nil {
+			t.Fatal(err)
+		}
+		var refused struct {
+			OK   bool
+			Code string
+			At   string
+		}
+		post(t, h, "/api/disks/images/img-linux/extract", map[string]any{"paths": []string{"/Partition 2/etc"}, "target": "media/sdb1/elsewhere/rescued"}, &refused)
+		if refused.OK || refused.Code != "link-out-of-mount" || refused.At != "/media/sdb1/elsewhere/rescued" {
+			t.Errorf("a target behind a link: %+v", refused)
+		}
+		if entries, _ := os.ReadDir(outside); len(entries) != 0 {
+			t.Errorf("wrote through the link: %v", entries)
 		}
 	}
 

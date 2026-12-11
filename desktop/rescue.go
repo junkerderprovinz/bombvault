@@ -56,7 +56,7 @@ func runScreen() int {
 }
 
 func runRescue(onLAN bool) {
-	tools, err := unpackTools(bundledTools, rescueBin)
+	tools, err := desktop.UnpackTools(bundledTools, rescueBin)
 	if err != nil {
 		log.Fatalf("unpacking restic and rclone: %v", err)
 	}
