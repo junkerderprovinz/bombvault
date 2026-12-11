@@ -178,8 +178,9 @@ func freshIDsBoot(t *testing.T, style string) {
 	id := bootEntry(t, boot+bcdRel, accessPath(t, a.disk, winPart, ""))
 
 	repo := diskimagetest.NewRepo()
+	src := liveSource(filepath.Join(dir, "state"))
 	res, err := diskimage.Backup(ctx, diskimage.BackupOptions{
-		SetID: "boot", Source: diskimage.NewSource(filepath.Join(dir, "state")), Disks: []diskimage.Identity{identity(t, a.disk)}, Repo: repo,
+		SetID: "boot", Source: src, Disks: []diskimage.Identity{identity(t, a.disk)}, Repo: repo,
 		StageDir: filepath.Join(dir, "stage"), CacheDir: filepath.Join(dir, "cache"),
 	})
 	if err != nil {
@@ -194,7 +195,7 @@ func freshIDsBoot(t *testing.T, style string) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	tgt, err := diskimage.OpenTargetDiskForTest(b.disk)
+	tgt, err := src.(targetOpener).OpenTarget(ctx, identity(t, b.disk))
 	if err != nil {
 		t.Fatal(err)
 	}

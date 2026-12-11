@@ -205,16 +205,23 @@ type asking struct {
 
 // Manager keeps this instance's side of the group running.
 type Manager struct {
-	serve http.Handler
-	dir   Directory
-	lan   *lan.Service
-	// pairLAN is where the pairing in a fortress announces this instance.
-	// A lan.Service announces one group, and the group on the old phrase
-	// stays open beside the pairing until every member followed.
-	pairLAN *lan.Service
+	serve  http.Handler
+	dir    Directory
+	lanCfg lan.Config
 
 	applyMu sync.Mutex
 	mu      sync.Mutex
+	// listen is set from Start to Close. Even then a socket opens only for
+	// a group or a pairing, as an instance in neither has nobody to meet and
+	// Windows asks its user to let a listening program through.
+	listen bool
+	// lan announces the group, and is nil outside one.
+	lan *lan.Service
+	// pairLAN is where the pairing in a fortress announces this instance,
+	// nil until a pairing asks for it. A lan.Service announces one group,
+	// and the group on the old phrase stays open beside the pairing until
+	// every member followed.
+	pairLAN *lan.Service
 	cfg     Config
 	g       *kitgroup.Group
 	// followed is the pairing of the fortress once the group moved there,
@@ -242,30 +249,58 @@ func NewManager(serve http.Handler, dir Directory, plain bool) *Manager {
 	return &Manager{
 		serve:    serve,
 		dir:      dir,
-		lan:      lan.New(lan.Config{Group: Multicast, Ports: sweep}),
-		pairLAN:  lan.New(lan.Config{Group: Multicast, Ports: sweep}),
+		lanCfg:   lan.Config{Group: Multicast, Ports: sweep},
 		asked:    map[string]asking{},
 		departed: map[string]time.Time{},
 	}
 }
 
-// Start begins listening for members on the local network.
+// Start lets the Manager listen for members on the local network while it
+// is in a group or a pairing.
 func (m *Manager) Start() {
-	m.lan.Start()
-	m.pairLAN.Start()
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.listen = true
+	for _, l := range []*lan.Service{m.lan, m.pairLAN} {
+		if l != nil {
+			l.Start()
+		}
+	}
+}
+
+// Listening reports whether the Manager has a socket open on the local
+// network.
+func (m *Manager) Listening() bool {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return m.listen && (m.lan != nil || m.pairLAN != nil)
+}
+
+// newLANLocked returns a service for the local network, started when the
+// Manager listens.
+func (m *Manager) newLANLocked() *lan.Service {
+	l := lan.New(m.lanCfg)
+	if m.listen {
+		l.Start()
+	}
+	return l
 }
 
 // Close leaves the group and the network.
 func (m *Manager) Close() {
 	m.mu.Lock()
-	g := m.g
-	m.g = nil
+	g, l, pl := m.g, m.lan, m.pairLAN
+	m.g, m.lan, m.pairLAN = nil, nil, nil
+	m.listen = false
 	m.mu.Unlock()
 	if g != nil {
 		_ = g.Close()
 	}
-	_ = m.lan.Close()
-	_ = m.pairLAN.Close()
+	for _, s := range []*lan.Service{l, pl} {
+		if s != nil {
+			_ = s.Close()
+		}
+	}
 }
 
 // Apply switches the Manager to cfg. A change the relay and the keys do not
@@ -292,17 +327,29 @@ func (m *Manager) Apply(cfg Config) {
 	if old != nil {
 		_ = old.Close()
 	}
+	m.mu.Lock()
+	l := m.lan
 	if len(cfg.Secret) == 0 {
+		m.lan = nil
+	} else if l == nil {
+		m.lan = m.newLANLocked()
+	}
+	nearby := m.lan
+	m.mu.Unlock()
+	if len(cfg.Secret) == 0 {
+		if l != nil {
+			_ = l.Close()
+		}
 		return
 	}
-	if g := m.open(cfg, self); g != nil {
+	if g := m.open(cfg, self, nearby); g != nil {
 		m.mu.Lock()
 		m.g = g
 		m.mu.Unlock()
 	}
 }
 
-func (m *Manager) open(cfg Config, self kitgroup.Self) *kitgroup.Group {
+func (m *Manager) open(cfg Config, self kitgroup.Self, nearby *lan.Service) *kitgroup.Group {
 	id, err := member.FromSeed(member.KindInstance, cfg.Seed)
 	if err != nil {
 		log.Printf("group: the member key does not open: %v", err)
@@ -327,7 +374,7 @@ func (m *Manager) open(cfg Config, self kitgroup.Self) *kitgroup.Group {
 		Self:           self,
 		Relay:          kitgroup.RelayMode(cfg.Mode),
 		RelayURL:       strings.TrimSpace(cfg.RelayURL),
-		LAN:            m.lan,
+		LAN:            nearby,
 		Store:          cfg.Store,
 		Kinds:          Kinds,
 		Ports:          Ports,
@@ -373,7 +420,14 @@ func (m *Manager) Handler() http.Handler { return http.HandlerFunc(m.serveMember
 
 // LAN is where the members of the pairing in a fortress announce themselves,
 // apart from the group's own.
-func (m *Manager) LAN() *lan.Service { return m.pairLAN }
+func (m *Manager) LAN() *lan.Service {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.pairLAN == nil {
+		m.pairLAN = m.newLANLocked()
+	}
+	return m.pairLAN
+}
 
 // Follow makes g, the pairing of the fortress the group moved into, the group
 // members are reached in, known on the relay by relayKey. The group's own
