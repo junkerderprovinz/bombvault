@@ -865,3 +865,45 @@ func TestLabStickImageGoesOntoALoopDeviceAndNowhereElse(t *testing.T) {
 		t.Fatalf("a mounted loop device: %v", err)
 	}
 }
+
+// TestLabLockPartitionUnmountsAPartitionAndRefusesABusyOne takes a mounted
+// partition of a loop device, bind mount and all, from the system and gives
+// it back, and leaves one alone while a process works inside it.
+func TestLabLockPartitionUnmountsAPartitionAndRefusesABusyOne(t *testing.T) {
+	labOnly(t)
+	ctx := context.Background()
+	dev := loop(t, "lock", "64M")
+	sh(t, "sgdisk -n1:2048:0 "+dev+" >/dev/null")
+	partitions(t, dev, 1)
+	part := linuxdisk.PartPath(dev, 1)
+	sh(t, "mkfs.ext4 -q "+part+" && mkdir -p /mnt/lock /mnt/lockbind && mount "+part+" /mnt/lock && mount --bind /mnt/lock /mnt/lockbind")
+	t.Cleanup(func() { _ = exec.Command("umount", "/mnt/lockbind", "/mnt/lock").Run() })
+	p := diskimage.Partition{Index: 1, Mount: "/mnt/lock"}
+
+	unlock, err := linuxdisk.LockPartition(ctx, dev, p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if out, _ := exec.Command("findmnt", "-rn", "-S", part).Output(); len(out) != 0 {
+		t.Fatalf("still mounted:\n%s", out)
+	}
+	if err := unlock(); err != nil {
+		t.Fatal(err)
+	}
+	if got := sh(t, "findmnt -rn -o TARGET -S "+part+" | sort | tr '\\n' ' '"); got != "/mnt/lock /mnt/lockbind" {
+		t.Fatalf("mounted again at %q", got)
+	}
+
+	busy := exec.Command("sleep", "60")
+	busy.Dir = "/mnt/lock"
+	if err := busy.Start(); err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = busy.Process.Kill(); _ = busy.Wait() }()
+	if _, err := linuxdisk.LockPartition(ctx, dev, p); err == nil || !strings.Contains(err.Error(), "in use") {
+		t.Fatalf("a busy partition: %v", err)
+	}
+	if got := sh(t, "findmnt -rn -o TARGET -S "+part+" | sort | tr '\\n' ' '"); got != "/mnt/lock /mnt/lockbind" {
+		t.Fatalf("after the refusal it is mounted at %q", got)
+	}
+}
