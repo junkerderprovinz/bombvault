@@ -379,6 +379,9 @@ func (r *restorer) rebuild() error {
 			if !ok {
 				continue
 			}
+			if pvDone[g.Name] == 0 {
+				r.clearLabels(g)
+			}
 			if err := r.physicalVolume(g, d); err != nil {
 				return err
 			}
@@ -428,6 +431,19 @@ func (r *restorer) array(a Array) {
 	r.cleanup = append(r.cleanup, Step{Kind: StepRun, Do: "Stop " + path, Cmd: []string{"mdadm", "--stop", path}})
 }
 
+// clearLabels takes the labels the blocks brought along off the physical
+// volumes of g, which LVM won't touch while a group they duplicate is
+// attached. Once every disk is written, udev may also have switched g on from
+// them and holds its volumes open.
+func (r *restorer) clearLabels(g VolumeGroup) {
+	if _, renamed := r.groups[g.Name]; !renamed {
+		r.run(StepRun, "Switch off "+g.Name+" if udev switched it on", []string{"vgchange", "--activate", "n", g.Name}).Optional = true
+	}
+	for _, pv := range g.PVs {
+		r.run(StepRun, "Clear the old label of "+r.path(pv.Device), []string{"wipefs", "--all", "--quiet", r.path(pv.Device)})
+	}
+}
+
 func (r *restorer) physicalVolume(g VolumeGroup, d Device) error {
 	rec := "lvm/" + r.groupName(g.Name) + ".vg"
 	if !r.hasRecord(rec) {
@@ -440,9 +456,6 @@ func (r *restorer) physicalVolume(g VolumeGroup, d Device) error {
 		id := pv.UUID
 		if ng, ok := r.groups[g.Name]; ok {
 			id = ng.pvs[pv.UUID]
-			// The blocks brought the old label along, which LVM refuses to
-			// touch while the group it duplicates is attached.
-			r.run(StepRun, "Clear the old label of "+r.path(d.Name), []string{"wipefs", "--all", "--quiet", r.path(d.Name)})
 		}
 		r.run(StepRun, "Create physical volume "+r.path(d.Name), []string{"pvcreate", "--force", "--force", "--yes", "--uuid", id, "--restorefile", "@" + rec, r.path(d.Name)})
 	}

@@ -702,6 +702,19 @@ func TestRestoreRenamesAVolumeGroupWhoseNameIsTakenAndGivesItNewIDs(t *testing.T
 	}
 }
 
+func TestRestoreSwitchesOffAGroupTheCopiedLabelsCompletedBeforeItsVolumesComeBack(t *testing.T) {
+	rp, lines := restore577(t, RestoreOptions{Mount: "/mnt/restore", Keys: map[string][]byte{"*": []byte("pw")}})
+	off := indexOf(t, lines, "vgchange --activate n labvg")
+	wipe := indexOf(t, lines, "wipefs --all --quiet /dev/vdb3")
+	create := indexOf(t, lines, "pvcreate ")
+	if off > wipe || wipe > create {
+		t.Errorf("the group goes off at %d and its labels go at %d, both before pvcreate at %d", off, wipe, create)
+	}
+	if !slices.ContainsFunc(rp.Steps, func(s Step) bool { return strings.Join(s.Cmd, " ") == "vgchange --activate n labvg" && s.Optional }) {
+		t.Error("a group that udev left off fails the restore")
+	}
+}
+
 func TestRestoreRenamesAPoolWhoseNameIsTaken(t *testing.T) {
 	s := zfsRootSystem()
 	s.Pools[0].Props["bootfs"] = "rpool/ROOT/debian"
