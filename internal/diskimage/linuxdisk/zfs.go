@@ -59,7 +59,7 @@ func probeZFS(ctx context.Context, run Runner, devs []Device) ([]Pool, error) {
 		if err != nil {
 			return nil, fmt.Errorf("zfs get %s: %w", name, err)
 		}
-		p.Datasets = parseDatasets(list, local, mounts)
+		p.Datasets = parseDatasets(list, local, mounts, poolAltroot(props))
 		pools = append(pools, p)
 	}
 	return pools, nil
@@ -135,7 +135,32 @@ func parsePoolProps(b []byte) (string, map[string]string) {
 	return guid, props
 }
 
-func parseDatasets(list, local []byte, mounts map[string]string) []Dataset {
+// poolAltroot is the folder a pool is imported under, empty for none.
+func poolAltroot(props []byte) string {
+	for _, f := range tabLines(props) {
+		if len(f) >= 2 && f[0] == "altroot" && strings.HasPrefix(f[1], "/") {
+			return f[1]
+		}
+	}
+	return ""
+}
+
+// parseDatasets reads the datasets of a pool. ZFS shows every mount point
+// below the pool's altroot, so that is taken off again: the restored pool
+// gets the mount points the system itself uses.
+func parseDatasets(list, local []byte, mounts map[string]string, altroot string) []Dataset {
+	inPool := func(p string) string {
+		if altroot == "" || altroot == "/" {
+			return p
+		}
+		if p == altroot {
+			return "/"
+		}
+		if rest, ok := strings.CutPrefix(p, altroot+"/"); ok {
+			return "/" + rest
+		}
+		return p
+	}
 	props := map[string]map[string]string{}
 	for _, f := range tabLines(local) {
 		if len(f) < 3 {
@@ -144,6 +169,9 @@ func parseDatasets(list, local []byte, mounts map[string]string) []Dataset {
 		if props[f[0]] == nil {
 			props[f[0]] = map[string]string{}
 		}
+		if f[1] == "mountpoint" {
+			f[2] = inPool(f[2])
+		}
 		props[f[0]][f[1]] = f[2]
 	}
 	var out []Dataset
@@ -151,9 +179,12 @@ func parseDatasets(list, local []byte, mounts map[string]string) []Dataset {
 		if len(f) < 7 {
 			continue
 		}
-		ds := Dataset{Name: f[0], Type: f[1], Target: mounts[f[0]], Props: props[f[0]]}
+		ds := Dataset{Name: f[0], Type: f[1], Props: props[f[0]]}
+		if t, ok := mounts[f[0]]; ok {
+			ds.Target = inPool(t)
+		}
 		if ds.Type == "filesystem" {
-			ds.Mountpoint = f[2]
+			ds.Mountpoint = inPool(f[2])
 		} else {
 			ds.VolSize = num(f[6])
 		}

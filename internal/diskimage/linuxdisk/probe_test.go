@@ -51,6 +51,8 @@ func fakeMachine(t *testing.T, prefix string) (Runner, fs.FS) {
 		"usr/bin/mkinitcpio":  {},
 		"boot/grub/grub.cfg":  {},
 		"sys/firmware/efi/fw": {},
+		"usr/lib/grub/x86_64-efi/normal.mod": {},
+		"etc/zfs/zpool.cache":                {},
 	}
 	return run, root
 }
@@ -138,7 +140,8 @@ func TestProbeKnowsTheSystem(t *testing.T) {
 	s := probe577(t)
 	want := map[string]string{
 		"linux.distro": "Arch Linux", "linux.id": "arch", "linux.bootloader": "grub",
-		"linux.initramfs": "mkinitcpio", "firmware": "uefi",
+		"linux.initramfs": "mkinitcpio", "firmware": "uefi", "linux.grub-efi": "x86_64-efi",
+		"linux.zpool-cache": "etc/zfs/zpool.cache",
 	}
 	for k, v := range want {
 		if s.System[k] != v {
@@ -278,5 +281,46 @@ func TestProbeLeavesZFSVolumesOutOfTheDisks(t *testing.T) {
 		if strings.HasPrefix(d.Name, "zd") {
 			t.Errorf("%s listed as a disk", d.Name)
 		}
+	}
+}
+
+func TestDatasetsOfAPoolUnderAnAltrootKeepTheirOwnMountpoints(t *testing.T) {
+	list := []byte("rpool\tfilesystem\t/mnt/zsrc\t-\toff\tnone\t-\n" +
+		"rpool/ROOT/debian\tfilesystem\t/mnt/zsrc\t-\toff\tnone\t-\n" +
+		"rpool/home\tfilesystem\t/mnt/zsrc/home\t-\toff\tnone\t-\n" +
+		"rpool/legacy\tfilesystem\tlegacy\t-\toff\tnone\t-\n")
+	local := []byte("rpool/ROOT/debian\tmountpoint\t/mnt/zsrc\nrpool/home\tmountpoint\t/mnt/zsrc/home\nrpool\tcanmount\toff\n")
+	mounts := map[string]string{"rpool/ROOT/debian": "/mnt/zsrc", "rpool/home": "/mnt/zsrc/home", "rpool/legacy": "/srv/legacy"}
+	got := map[string]Dataset{}
+	for _, ds := range parseDatasets(list, local, mounts, "/mnt/zsrc") {
+		got[ds.Name] = ds
+	}
+	for name, want := range map[string][2]string{
+		"rpool/ROOT/debian": {"/", "/"}, "rpool/home": {"/home", "/home"}, "rpool/legacy": {"legacy", "/srv/legacy"},
+	} {
+		ds := got[name]
+		if ds.Mountpoint != want[0] || ds.Target != want[1] {
+			t.Errorf("%s: mountpoint %q at %q, want %q at %q", name, ds.Mountpoint, ds.Target, want[0], want[1])
+		}
+	}
+	if p := got["rpool/home"].Props["mountpoint"]; p != "/home" {
+		t.Errorf("rpool/home is created with mountpoint=%s", p)
+	}
+	if got["rpool"].Target != "" || got["rpool"].Props["canmount"] != "off" {
+		t.Errorf("rpool = %+v", got["rpool"])
+	}
+}
+
+func TestPoolPropertiesTellTheAltroot(t *testing.T) {
+	b := []byte("altroot\t/mnt/zsrc\tlocal\nguid\t42\t-\ncomment\tx\tlocal\n")
+	guid, props := parsePoolProps(b)
+	if guid != "42" || props["comment"] != "x" || props["altroot"] != "" {
+		t.Fatalf("guid %s, props %v", guid, props)
+	}
+	if got := poolAltroot(b); got != "/mnt/zsrc" {
+		t.Fatalf("altroot %q", got)
+	}
+	if got := poolAltroot([]byte("altroot\t-\tdefault\n")); got != "" {
+		t.Fatalf("altroot %q without one", got)
 	}
 }

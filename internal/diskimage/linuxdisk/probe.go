@@ -420,6 +420,12 @@ func probeSystem(root fs.FS) map[string]string {
 		{"usr/sbin/dracut", "dracut"}, {"usr/bin/mkinitcpio", "mkinitcpio"},
 		{"usr/bin/booster", "booster"},
 	})
+	if exists("etc/zfs/zpool.cache") {
+		sys["linux.zpool-cache"] = "etc/zfs/zpool.cache"
+	}
+	if exists("usr/lib/grub/x86_64-efi") {
+		sys["linux.grub-efi"] = "x86_64-efi"
+	}
 	if exists("sys/firmware/efi") {
 		sys["firmware"] = "uefi"
 	} else {

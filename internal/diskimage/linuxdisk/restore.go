@@ -44,7 +44,20 @@ type RestorePlan struct {
 	Steps   []Step            `json:"steps"`
 	Cleanup []Step            `json:"cleanup"`
 	Changed map[string]string `json:"changed,omitempty"`
+	// Notes are what the person restoring should know about the result.
+	Notes []Note `json:"notes,omitempty"`
 }
+
+// Note is one thing to know about a restore, Code for the app to word it
+// and Text in plain English.
+type Note struct {
+	Code string `json:"code"`
+	Text string `json:"text"`
+}
+
+// NoteFirmwareFallback says the firmware got no boot entry for the
+// restored system and finds it through the fallback path instead.
+const NoteFirmwareFallback = "firmware-fallback"
 
 // Taken is what other attached disks hold already, which the restored
 // stack must not collide with.
@@ -72,6 +85,10 @@ type RestoreOptions struct {
 	// NewUUID makes a UUID for a file system whose own is taken; nil uses a
 	// random one.
 	NewUUID func() string
+	// FirmwareEntry writes the UEFI boot entry of a repaired system into the
+	// firmware of the machine the restore runs on. Set it only when that is
+	// the machine the disks boot in, started with UEFI.
+	FirmwareEntry bool
 }
 
 // PartPath is the device name of partition n of disk, the way the kernel
@@ -92,6 +109,7 @@ type restorer struct {
 	changed map[string]string
 	mappers map[string]string
 	made    map[string]bool
+	notes   []Note
 }
 
 // PlanRestore lays out how the disk set s, imaged by plan p, comes back on
@@ -128,7 +146,10 @@ func PlanRestore(s Stack, p Plan, o RestoreOptions) (RestorePlan, error) {
 		return RestorePlan{}, err
 	}
 	r.closeAll()
-	out := RestorePlan{Steps: r.steps, Cleanup: r.cleanup}
+	if c := r.poolCache(); c != "" {
+		r.cleanup = append(r.cleanup, Step{Kind: StepRun, Do: "Remove the pool cache of the restore", Cmd: []string{"rm", "-f", c}})
+	}
+	out := RestorePlan{Steps: r.steps, Cleanup: r.cleanup, Notes: r.notes}
 	if len(r.changed) > 0 {
 		out.Changed = r.changed
 	}
@@ -464,6 +485,9 @@ func (r *restorer) pool(p Pool) error {
 		return fmt.Errorf("the image holds no root dataset of the pool %s", p.Name)
 	}
 	cmd := []string{"zpool", "create", "-f", "-R", r.o.Mount}
+	if c := r.poolCache(); c != "" {
+		cmd = append(cmd, "-o", "cachefile="+c)
+	}
 	features := false
 	for _, v := range p.Props {
 		features = features || v == "disabled"
@@ -636,11 +660,12 @@ func (r *restorer) systemRoot() string {
 	return best
 }
 
-// fixups rewrites the old UUIDs in the restored system when one could not
-// be kept, rebuilds the initramfs and the boot loader's menu from it and
-// writes the BIOS boot code again, which has the old UUID built in.
+// fixups repairs the boot of the restored system when a UUID could not be
+// kept or its root pool is new: it rewrites the old UUIDs, rebuilds the
+// initramfs and the boot loader's menu and writes the boot code again,
+// which has the old UUID built in.
 func (r *restorer) fixups() error {
-	if len(r.changed) == 0 {
+	if len(r.changed) == 0 && !r.rootOnZFS() {
 		return nil
 	}
 	sys := r.systemRoot()
@@ -658,6 +683,7 @@ func (r *restorer) fixups() error {
 			r.run(StepRun, "Mount "+m.src, []string{"mount", "-t", m.typ, m.typ, at})
 		}
 	}
+	efi := ""
 	for _, name := range r.p.Raw {
 		d, _ := r.s.Device(name)
 		if r.s.Role(d) != "esp" {
@@ -669,8 +695,17 @@ func (r *restorer) fixups() error {
 		}
 		r.run(StepRun, "Make the mount point "+at, []string{"mkdir", "-p", at})
 		r.run(StepRun, "Mount the boot partition", []string{"mount", r.path(name), at})
+		if efi == "" && r.s.System["linux.grub-efi"] != "" {
+			efi = strings.TrimPrefix(at, root)
+		}
+	}
+	if efi != "" && r.o.FirmwareEntry {
+		r.run(StepRun, "Mount the firmware variables", []string{"mount", "-t", "efivarfs", "efivarfs", path.Join(root, "sys/firmware/efi/efivars")})
 	}
 	r.steps = append(r.steps, Step{Kind: StepFixup, Do: "Point the system at its new UUIDs", Root: root})
+	if c := r.poolCache(); c != "" {
+		r.run(StepRun, "Put the cache of the new pools in place", []string{"cp", c, path.Join(root, r.s.System["linux.zpool-cache"])})
+	}
 	switch r.s.System["linux.initramfs"] {
 	case "initramfs-tools":
 		r.run(StepRun, "Rebuild the initramfs", []string{"chroot", root, "update-initramfs", "-u", "-k", "all"})
@@ -698,7 +733,38 @@ func (r *restorer) fixups() error {
 		target := r.o.Targets[disk.Name]
 		r.run(StepRun, "Write the BIOS boot code to "+target, []string{"chroot", root, grub + "-install", "--target=i386-pc", target})
 	}
+	if efi == "" {
+		return nil
+	}
+	cmd := []string{"chroot", root, grub + "-install", "--target=" + r.s.System["linux.grub-efi"], "--efi-directory=" + efi}
+	r.run(StepRun, "Write the UEFI boot loader", append(slices.Clone(cmd), "--no-nvram"))
+	if r.o.FirmwareEntry {
+		// The boot loader is in place already. Without efibootmgr in the
+		// system the firmware still finds it through the fallback path.
+		r.run(StepRun, "Add the boot entry to the firmware", cmd).Optional = true
+	} else {
+		r.notes = append(r.notes, Note{Code: NoteFirmwareFallback, Text: firmwareFallbackText})
+	}
 	return nil
+}
+
+const firmwareFallbackText = "The restore ran on another machine or from the rescue stick, so the computer this disk boots in has no firmware entry for it yet. " +
+	"On first start the firmware boots it from the fallback path EFI/BOOT/BOOTX64.EFI, and systems that boot through shim add the entry then."
+
+// rootOnZFS tells whether the root file system is a ZFS dataset. Its pool
+// comes back with a new GUID, so its boot always needs repair.
+func (r *restorer) rootOnZFS() bool {
+	return slices.ContainsFunc(r.p.Files, func(f FileSet) bool { return f.Target == "/" && f.FSType == "zfs" })
+}
+
+// poolCache is the file the restored pools write their configuration to
+// when the system boots from ZFS and keeps a zpool.cache. Pool creation
+// writes it at once, and boot repair copies it into the system.
+func (r *restorer) poolCache() string {
+	if !r.rootOnZFS() || r.s.System["linux.zpool-cache"] == "" {
+		return ""
+	}
+	return r.o.Mount + ".zpool.cache"
 }
 
 // bootMount is where the boot partition d belongs in the restored system

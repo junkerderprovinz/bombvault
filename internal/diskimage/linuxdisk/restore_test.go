@@ -252,18 +252,24 @@ func biosSystem() Stack {
 	}
 }
 
-func TestRestoreRepairsTheBootOfASystemWithANewUUID(t *testing.T) {
-	s := biosSystem()
+// restoreWithNewUUID restores s onto /dev/vdc while its root UUID is taken.
+func restoreWithNewUUID(t *testing.T, s Stack, firmwareEntry bool) (RestorePlan, []string) {
+	t.Helper()
 	rp, err := PlanRestore(s, PlanSet(s), RestoreOptions{
 		Targets: map[string]string{"sda": "/dev/vdc"}, Mount: "/m",
-		Records: map[string][]byte{"sfdisk/sda.dump": []byte("label: gpt\n")},
-		Taken:   Taken{UUIDs: []string{"root-uuid"}},
-		NewUUID: func() string { return "new-uuid" },
+		Records:       map[string][]byte{"sfdisk/sda.dump": []byte("label: gpt\n")},
+		Taken:         Taken{UUIDs: []string{"root-uuid"}},
+		NewUUID:       func() string { return "new-uuid" },
+		FirmwareEntry: firmwareEntry,
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
-	lines := cmdLines(rp.Steps)
+	return rp, cmdLines(rp.Steps)
+}
+
+func TestRestoreRepairsTheBootOfASystemWithANewUUID(t *testing.T) {
+	_, lines := restoreWithNewUUID(t, biosSystem(), false)
 	order := []string{
 		"mkfs.ext4 -F -q -U new-uuid /dev/vdc3",
 		"files /m",
@@ -281,6 +287,60 @@ func TestRestoreRepairsTheBootOfASystemWithANewUUID(t *testing.T) {
 			t.Fatalf("%q comes too early in\n%s", want, strings.Join(lines, "\n"))
 		}
 		last = i
+	}
+}
+
+func uefiSystem() Stack {
+	s := biosSystem()
+	s.System["linux.grub-efi"] = "x86_64-efi"
+	return s
+}
+
+func TestRestoreWritesTheUEFIBootLoaderAndItsFirmwareEntryOnTheMachineItself(t *testing.T) {
+	rp, lines := restoreWithNewUUID(t, uefiSystem(), true)
+	order := []string{
+		"mount -t sysfs sysfs /m/sys",
+		"mount /dev/vdc2 /m/boot/efi",
+		"mount -t efivarfs efivarfs /m/sys/firmware/efi/efivars",
+		"fixup /m",
+		"chroot /m grub-mkconfig -o /boot/grub/grub.cfg",
+		"chroot /m grub-install --target=i386-pc /dev/vdc",
+		"chroot /m grub-install --target=x86_64-efi --efi-directory=/boot/efi --no-nvram",
+		"chroot /m grub-install --target=x86_64-efi --efi-directory=/boot/efi",
+	}
+	last := -1
+	for _, want := range order {
+		i := slices.Index(lines, want)
+		if i <= last {
+			t.Fatalf("%q missing or too early in\n%s", want, strings.Join(lines, "\n"))
+		}
+		last = i
+	}
+	if entry := rp.Steps[len(rp.Steps)-2]; !entry.Optional || !slices.Contains(entry.Cmd, "--efi-directory=/boot/efi") || slices.Contains(entry.Cmd, "--no-nvram") {
+		t.Fatalf("the firmware entry is not an optional step of its own: %+v", entry)
+	}
+	if len(rp.Notes) != 0 {
+		t.Fatalf("notes %+v", rp.Notes)
+	}
+}
+
+func TestRestoreLeavesTheFirmwareEntryToTheFallbackPathOnAnotherMachine(t *testing.T) {
+	rp, lines := restoreWithNewUUID(t, uefiSystem(), false)
+	if !slices.Contains(lines, "chroot /m grub-install --target=x86_64-efi --efi-directory=/boot/efi --no-nvram") {
+		t.Fatalf("no UEFI boot loader written without touching the firmware in\n%s", strings.Join(lines, "\n"))
+	}
+	if slices.ContainsFunc(lines, func(l string) bool { return strings.Contains(l, "efivarfs") }) {
+		t.Fatal("the firmware variables of this machine were mounted")
+	}
+	if len(rp.Notes) != 1 || rp.Notes[0].Code != NoteFirmwareFallback || !strings.Contains(rp.Notes[0].Text, "BOOTX64.EFI") {
+		t.Fatalf("notes %+v", rp.Notes)
+	}
+}
+
+func TestRestoreLeavesTheUEFIBootLoaderAloneWithoutGrubsEFIModules(t *testing.T) {
+	_, lines := restoreWithNewUUID(t, biosSystem(), true)
+	if slices.ContainsFunc(lines, func(l string) bool { return strings.Contains(l, "x86_64-efi") || strings.Contains(l, "efivarfs") }) {
+		t.Fatalf("UEFI boot loader written for a system that cannot build one:\n%s", strings.Join(lines, "\n"))
 	}
 }
 
@@ -385,5 +445,70 @@ func TestRestoreRefusesAnImportedPoolOfTheSameName(t *testing.T) {
 	})
 	if err == nil || !strings.Contains(err.Error(), "labzfs") {
 		t.Fatalf("err = %v", err)
+	}
+}
+
+// zfsRootSystem boots from a pool: grub and the kernels on an ext4 /boot,
+// the root file system a dataset of rpool.
+func zfsRootSystem() Stack {
+	return Stack{
+		Devices: []Device{
+			{Name: "sda", Kind: KindDisk, PTType: "gpt", Size: 10 * gib},
+			{Name: "sda1", Kind: KindPart, Parents: []string{"sda"}, PartN: 1, Size: mib, PartType: TypeBIOSBoot},
+			{Name: "sda2", Kind: KindPart, Parents: []string{"sda"}, PartN: 2, Size: 100 * mib, PartType: TypeESP, FSType: "vfat", UUID: "ABCD-1234", PartUUID: "esp-part"},
+			{Name: "sda3", Kind: KindPart, Parents: []string{"sda"}, PartN: 3, Size: gib, FSType: "ext4", UUID: "boot-uuid", Mounts: []Mount{{Target: "/boot", Root: "/"}}},
+			{Name: "sda4", Kind: KindPart, Parents: []string{"sda"}, PartN: 4, Size: 8 * gib, FSType: "zfs_member", Label: "rpool"},
+		},
+		Pools: []Pool{{Name: "rpool", Vdevs: []Vdev{{Devices: []string{"sda4"}}}, Props: map[string]string{"ashift": "12"}, Datasets: []Dataset{
+			{Name: "rpool", Type: "filesystem", Mountpoint: "/", Props: map[string]string{"canmount": "off", "mountpoint": "/"}},
+			{Name: "rpool/ROOT", Type: "filesystem", Mountpoint: "none", Props: map[string]string{"canmount": "off", "mountpoint": "none"}},
+			{Name: "rpool/ROOT/debian", Type: "filesystem", Mountpoint: "/", Target: "/", Props: map[string]string{"canmount": "noauto", "mountpoint": "/"}},
+			{Name: "rpool/home", Type: "filesystem", Mountpoint: "/home", Target: "/home"},
+		}}},
+		Fstab: []FstabEntry{{Spec: "UUID=boot-uuid", Target: "/boot", Type: "ext4"}, {Spec: "PARTUUID=esp-part", Target: "/boot/efi", Type: "vfat"}},
+		System: map[string]string{
+			"linux.bootloader": "grub", "linux.initramfs": "initramfs-tools", "linux.grub-efi": "x86_64-efi",
+			"linux.zpool-cache": "etc/zfs/zpool.cache",
+		},
+	}
+}
+
+func TestRestoreOfASystemOnZFSRefreshesItsPoolCacheAndBoot(t *testing.T) {
+	s := zfsRootSystem()
+	rp, err := PlanRestore(s, PlanSet(s), RestoreOptions{
+		Targets: map[string]string{"sda": "/dev/vdc"}, Mount: "/m",
+		Records: map[string][]byte{"sfdisk/sda.dump": []byte("label: gpt\n")},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	lines := cmdLines(rp.Steps)
+	order := []string{
+		"zpool create -f -R /m -o cachefile=/m.zpool.cache -o ashift=12 -O canmount=off -O mountpoint=/ rpool /dev/vdc4",
+		"zfs mount rpool/ROOT/debian",
+		"files /m",
+		"mount /dev/vdc3 /m/boot",
+		"files /m/boot",
+		"zfs mount rpool/home",
+		"mount --bind /dev /m/dev",
+		"mount /dev/vdc2 /m/boot/efi",
+		"cp /m.zpool.cache /m/etc/zfs/zpool.cache",
+		"chroot /m update-initramfs -u -k all",
+		"chroot /m grub-mkconfig -o /boot/grub/grub.cfg",
+		"chroot /m grub-install --target=i386-pc /dev/vdc",
+		"chroot /m grub-install --target=x86_64-efi --efi-directory=/boot/efi --no-nvram",
+	}
+	last := -1
+	for _, want := range order {
+		i := slices.Index(lines, want)
+		if i <= last {
+			t.Fatalf("%q missing or too early in\n%s", want, strings.Join(lines, "\n"))
+		}
+		last = i
+	}
+	clean := cmdLines(rp.Cleanup)
+	export, rm := slices.Index(clean, "zpool export rpool"), slices.Index(clean, "rm -f /m.zpool.cache")
+	if export < 0 || rm < export {
+		t.Fatalf("cleanup:\n%s", strings.Join(clean, "\n"))
 	}
 }
