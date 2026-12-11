@@ -7,21 +7,27 @@ import (
 	"os"
 	"slices"
 	"strings"
+	"sync"
 
 	"golang.org/x/sys/windows"
 	"golang.org/x/sys/windows/registry"
 )
 
-// diskTarget writes a restore onto a whole disk that holds neither the
-// running Windows nor a page file. Its volumes stay locked and dismounted
-// until Close, so nothing writes to them in between.
+// diskTarget writes a restore onto a connected disk. A restore of the whole
+// disk claims it at its first read or write: the disk must hold neither the
+// running Windows nor a page file, and its volumes stay locked and
+// dismounted until Close. A restore of one partition locks only the volume
+// it writes into.
 type diskTarget struct {
 	number int
 	id     Identity
 	f      *os.File
 	sector int64
-	locked []windows.Handle
-	online bool
+
+	mu      sync.Mutex
+	claimed bool
+	locked  []windows.Handle
+	online  bool
 }
 
 // OpenTarget opens the connected disk that matches id for a restore.
@@ -39,45 +45,102 @@ func (s *vssSource) OpenTarget(_ context.Context, id Identity) (Target, error) {
 
 // openTargetDisk opens disk number n for a restore.
 func openTargetDisk(n int) (Target, error) {
-	if err := refuseInUse(n); err != nil {
-		return nil, err
-	}
 	id, err := identifyDisk(n)
 	if err != nil {
 		return nil, err
 	}
-	vols, err := volumesOn(map[int]bool{n: true})
+	h, err := openDevice(physicalDrive(n), windows.GENERIC_READ|windows.GENERIC_WRITE, windows.FILE_FLAG_NO_BUFFERING|windows.FILE_FLAG_WRITE_THROUGH)
 	if err != nil {
 		return nil, err
 	}
-	t := &diskTarget{number: n, id: id, sector: int64(max(id.Sector, 512))}
+	return &diskTarget{number: n, id: id, sector: int64(max(id.Sector, 512)), f: os.NewFile(uintptr(h), physicalDrive(n))}, nil
+}
+
+// claim takes the whole disk from Windows for a restore of all of it.
+func (t *diskTarget) claim() error {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	if t.claimed {
+		return nil
+	}
+	if err := refuseInUse(t.number); err != nil {
+		return err
+	}
+	vols, err := volumesOn(map[int]bool{t.number: true})
+	if err != nil {
+		return err
+	}
 	for _, v := range vols {
-		h, err := openDevice(v.device(), windows.GENERIC_READ|windows.GENERIC_WRITE, 0)
+		h, err := dismountVolume(v)
 		if err != nil {
-			return nil, errors.Join(err, t.unlock())
-		}
-		var k uint32
-		if err := windows.DeviceIoControl(h, fsctlLockVolume, nil, 0, nil, 0, &k, nil); err != nil {
-			_ = windows.CloseHandle(h)
-			return nil, errors.Join(fmt.Errorf("%s is in use; close the programs that have files open on it and try again: %w", v.name(), err), t.unlock())
+			return errors.Join(err, t.unlock())
 		}
 		t.locked = append(t.locked, h)
-		if err := windows.DeviceIoControl(h, fsctlDismountVolume, nil, 0, nil, 0, &k, nil); err != nil {
-			return nil, errors.Join(fmt.Errorf("dismount %s: %w", v.name(), err), t.unlock())
-		}
 	}
-	h, err := openDevice(physicalDrive(n), windows.GENERIC_READ|windows.GENERIC_WRITE, windows.FILE_FLAG_NO_BUFFERING|windows.FILE_FLAG_WRITE_THROUGH)
-	if err != nil {
-		return nil, errors.Join(err, t.unlock())
-	}
-	t.f = os.NewFile(uintptr(h), physicalDrive(n))
 	// Writing the partition table makes Windows read it again and mount the
 	// new volumes, after which writes under them fail. An offline disk gets
 	// no volumes until Close brings it back.
-	if err := setOffline(h, true); err != nil {
-		return nil, errors.Join(fmt.Errorf("take the disk offline: %w", err), t.f.Close(), t.unlock())
+	if err := setOffline(windows.Handle(t.f.Fd()), true); err != nil {
+		return errors.Join(fmt.Errorf("take the disk offline: %w", err), t.unlock())
 	}
-	return t, nil
+	t.claimed = true
+	return nil
+}
+
+// LockPartition locks and dismounts the volume in p, if Windows mounted
+// one, and leaves the rest of the disk to Windows.
+func (t *diskTarget) LockPartition(_ context.Context, p Partition) (func() error, error) {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	if t.claimed {
+		return func() error { return nil }, nil
+	}
+	vols, err := volumesOn(map[int]bool{t.number: true})
+	if err != nil {
+		return nil, err
+	}
+	i := slices.IndexFunc(vols, func(v volume) bool { return v.start == p.Start })
+	if i < 0 {
+		t.claimed, t.online = true, true
+		return func() error { return nil }, nil
+	}
+	inUse, err := inUseVolumes()
+	if err != nil {
+		return nil, err
+	}
+	if slices.ContainsFunc(inUse, func(path string) bool { return strings.EqualFold(path, vols[i].path) }) {
+		return nil, errors.New("this partition holds the running Windows or its page file, so BombVault can't write a restore into it while Windows runs from it")
+	}
+	h, err := dismountVolume(vols[i])
+	if err != nil {
+		return nil, err
+	}
+	t.claimed, t.online = true, true
+	return func() error {
+		var k uint32
+		_ = windows.DeviceIoControl(h, fsctlUnlockVolume, nil, 0, nil, 0, &k, nil)
+		return windows.CloseHandle(h)
+	}, nil
+}
+
+// dismountVolume locks v against every other user and dismounts it, so writes
+// under it reach the disk and nothing cached of it stays.
+func dismountVolume(v volume) (windows.Handle, error) {
+	h, err := openDevice(v.device(), windows.GENERIC_READ|windows.GENERIC_WRITE, 0)
+	if err != nil {
+		return 0, err
+	}
+	var k uint32
+	if err := windows.DeviceIoControl(h, fsctlLockVolume, nil, 0, nil, 0, &k, nil); err != nil {
+		_ = windows.CloseHandle(h)
+		return 0, fmt.Errorf("%s is in use; close the programs that have files open on it and try again: %w", v.name(), err)
+	}
+	if err := windows.DeviceIoControl(h, fsctlDismountVolume, nil, 0, nil, 0, &k, nil); err != nil {
+		_ = windows.DeviceIoControl(h, fsctlUnlockVolume, nil, 0, nil, 0, &k, nil)
+		_ = windows.CloseHandle(h)
+		return 0, fmt.Errorf("dismount %s: %w", v.name(), err)
+	}
+	return h, nil
 }
 
 // setOffline takes a disk offline or back online until the next boot.
@@ -97,22 +160,9 @@ func setOffline(h windows.Handle, offline bool) error {
 // file on it: their volumes can't be locked, and writing under them would
 // wreck the running system.
 func refuseInUse(n int) error {
-	sys, err := systemVolume()
+	paths, err := inUseVolumes()
 	if err != nil {
 		return err
-	}
-	paths := []string{sys}
-	if k, err := registry.OpenKey(registry.LOCAL_MACHINE, `SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management`, registry.QUERY_VALUE); err == nil {
-		files, _, _ := k.GetStringsValue("ExistingPageFiles")
-		_ = k.Close()
-		for _, f := range files {
-			f = strings.TrimPrefix(f, `\??\`)
-			if len(f) >= 2 && f[1] == ':' {
-				if v, err := volumeOfPath(f[:2] + `\`); err == nil {
-					paths = append(paths, v)
-				}
-			}
-		}
 	}
 	for _, p := range paths {
 		ext, err := describeVolume(p)
@@ -128,6 +178,29 @@ func refuseInUse(n int) error {
 	return nil
 }
 
+// inUseVolumes are the volume paths of the running Windows and its page
+// files.
+func inUseVolumes() ([]string, error) {
+	sys, err := systemVolume()
+	if err != nil {
+		return nil, err
+	}
+	paths := []string{sys}
+	if k, err := registry.OpenKey(registry.LOCAL_MACHINE, `SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management`, registry.QUERY_VALUE); err == nil {
+		files, _, _ := k.GetStringsValue("ExistingPageFiles")
+		_ = k.Close()
+		for _, f := range files {
+			f = strings.TrimPrefix(f, `\??\`)
+			if len(f) >= 2 && f[1] == ':' {
+				if v, err := volumeOfPath(f[:2] + `\`); err == nil {
+					paths = append(paths, v)
+				}
+			}
+		}
+	}
+	return paths, nil
+}
+
 func (t *diskTarget) Identity() Identity { return t.id }
 
 // WriteAt writes through whole aligned sectors; a write that starts or ends
@@ -135,6 +208,9 @@ func (t *diskTarget) Identity() Identity { return t.id }
 func (t *diskTarget) WriteAt(p []byte, off int64) (int, error) {
 	if off < 0 || off+int64(len(p)) > t.id.Size {
 		return 0, fmt.Errorf("write at %d of %d bytes runs past the end of the disk", off, len(p))
+	}
+	if err := t.claim(); err != nil {
+		return 0, err
 	}
 	bp := bufPool.Get().(*[]byte)
 	defer bufPool.Put(bp)
@@ -164,6 +240,9 @@ func (t *diskTarget) WriteAt(p []byte, off int64) (int, error) {
 // ReadAt reads the disk back, which a two-way restore needs to find the
 // segments it can leave alone.
 func (t *diskTarget) ReadAt(p []byte, off int64) (int, error) {
+	if err := t.claim(); err != nil {
+		return 0, err
+	}
 	r := sectorReader{f: t.f, sector: t.sector, size: t.id.Size}
 	return r.ReadAt(p, off)
 }
@@ -215,6 +294,9 @@ func (t *diskTarget) bringOnline() error {
 // still connected stays offline: online, Windows would give it new disk and
 // partition IDs, and the boot entries of a system disk name the old ones.
 func (t *diskTarget) Close() error {
+	if !t.claimed {
+		return t.f.Close()
+	}
 	errs := []error{t.f.Sync()}
 	if !t.hasTwin() {
 		errs = append(errs, t.bringOnline())

@@ -12,6 +12,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -514,6 +515,62 @@ func TestARestoreOntoABiggerDiskGrowsTheNTFSVolumeOnceTheOriginalIsGone(t *testi
 		t.Fatalf("the NTFS volume holds %d bytes after the restore, want it to fill the bigger disk", size)
 	}
 	got := treeSums(t, b.mount)
+	for name, sum := range want {
+		if got[name] != sum {
+			t.Errorf("%s differs after the restore", name)
+		}
+	}
+}
+
+func TestAPartitionRestoreTakesAMountedVolumeAndGivesItBackWithTheImagesFiles(t *testing.T) {
+	needVHD(t)
+	ctx := context.Background()
+	dir := t.TempDir()
+	a := newSystemLikeVHD(t, dir, "a", 512)
+	want := relSums(a.mount, fillFiles(t, a.mount, 5))
+	repo := diskimagetest.NewRepo()
+	src := diskimage.NewSource(filepath.Join(dir, "state"))
+	res, err := diskimage.Backup(ctx, diskimage.BackupOptions{
+		SetID: "part", Source: src, Disks: []diskimage.Identity{identity(t, a.disk)}, Repo: repo,
+		StageDir: filepath.Join(dir, "stage"), CacheDir: filepath.Join(dir, "cache"),
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	c := newSystemLikeVHD(t, dir, "c", 512)
+	fillFiles(t, c.mount, 6)
+	cid := identity(t, c.disk)
+	l, err := src.(diskimage.Describer).Describe(ctx, cid)
+	if err != nil {
+		t.Fatal(err)
+	}
+	i := slices.IndexFunc(l.Partitions, func(p diskimage.Partition) bool { return p.Index == 3 })
+	if i < 0 || l.Partitions[i].Mount == "" {
+		t.Fatalf("the data partition of the target is not mounted: %+v", l.Partitions)
+	}
+	plan, err := diskimage.PlanPartitionRestore(ctx, repo, res.Summary.SnapshotID, res.Disks[0].Key, 3, cid, l.Partitions[i])
+	if err != nil {
+		t.Fatal(err)
+	}
+	tgt, err := diskimage.OpenTargetDiskForTest(c.disk)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = diskimage.RestorePartition(ctx, diskimage.PartitionRestoreOptions{Repo: repo, Plan: plan, Target: tgt})
+	if cerr := tgt.Close(); err == nil {
+		err = cerr
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	if diskOffline(t, c.disk) {
+		t.Fatal("the disk went offline for a restore of one partition")
+	}
+	got := treeSums(t, c.mount)
+	if len(got) != len(want) {
+		t.Errorf("the volume holds %d files after the restore, the image %d", len(got), len(want))
+	}
 	for name, sum := range want {
 		if got[name] != sum {
 			t.Errorf("%s differs after the restore", name)

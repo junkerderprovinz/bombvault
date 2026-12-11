@@ -19,6 +19,12 @@ type growAnswer struct {
 	Error string `json:"error,omitempty"`
 }
 
+// lockAnswer says whether the server's target took the partition from its
+// system. A target that can't is told apart from one that failed to.
+type lockAnswer struct {
+	Locked bool `json:"locked"`
+}
+
 func (s *server) targetRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /targets", func(w http.ResponseWriter, r *http.Request) {
 		o, ok := s.src.(TargetOpener)
@@ -138,6 +144,51 @@ func (s *server) targetRoutes(mux *http.ServeMux) {
 		res, err := b.PrepareBoot(r.Context(), o)
 		reply(w, res, err)
 	})
+	mux.HandleFunc("POST /targets/{id}/lock", func(w http.ResponseWriter, r *http.Request) {
+		t, ok := s.target(w, r)
+		if !ok {
+			return
+		}
+		var p Partition
+		if err := json.NewDecoder(r.Body).Decode(&p); err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+		l, ok := t.(PartitionLocker)
+		if !ok {
+			reply(w, lockAnswer{}, nil)
+			return
+		}
+		unlock, err := l.LockPartition(r.Context(), p)
+		if err != nil {
+			reply(w, nil, err)
+			return
+		}
+		s.mu.Lock()
+		if ts := s.targets[r.PathValue("id")]; ts != nil {
+			ts.unlock = unlock
+		}
+		s.mu.Unlock()
+		reply(w, lockAnswer{Locked: true}, nil)
+	})
+	mux.HandleFunc("POST /targets/{id}/unlock", func(w http.ResponseWriter, r *http.Request) {
+		s.mu.Lock()
+		ts := s.targets[r.PathValue("id")]
+		var unlock func() error
+		if ts != nil {
+			unlock, ts.unlock = ts.unlock, nil
+		}
+		s.mu.Unlock()
+		if ts == nil {
+			http.Error(w, "no such target", http.StatusNotFound)
+			return
+		}
+		var err error
+		if unlock != nil {
+			err = unlock()
+		}
+		reply(w, nil, err)
+	})
 	mux.HandleFunc("DELETE /targets/{id}", func(w http.ResponseWriter, r *http.Request) {
 		s.mu.Lock()
 		ts := s.targets[r.PathValue("id")]
@@ -147,7 +198,7 @@ func (s *server) targetRoutes(mux *http.ServeMux) {
 			http.Error(w, "no such target", http.StatusNotFound)
 			return
 		}
-		reply(w, nil, ts.t.Close())
+		reply(w, nil, ts.close())
 	})
 }
 
@@ -245,6 +296,24 @@ func (t *remoteTarget) GrowFileSystem(ctx context.Context, p Partition) error {
 func (t *remoteTarget) PrepareBoot(ctx context.Context, o BootOptions) (BootResult, error) {
 	var res BootResult
 	return res, t.c.call(ctx, http.MethodPost, "/targets/"+t.id+"/boot", o, &res)
+}
+
+// LockPartition has the server take p from its system. A server whose
+// target can't leaves a mounted partition refused, as a local one would.
+func (t *remoteTarget) LockPartition(ctx context.Context, p Partition) (func() error, error) {
+	var a lockAnswer
+	if err := t.c.call(ctx, http.MethodPost, "/targets/"+t.id+"/lock", p, &a); err != nil {
+		return nil, err
+	}
+	if !a.Locked {
+		if p.Mount != "" {
+			return nil, ErrPartitionMounted
+		}
+		return func() error { return nil }, nil
+	}
+	return func() error {
+		return t.c.call(context.Background(), http.MethodPost, "/targets/"+t.id+"/unlock", nil, nil)
+	}, nil
 }
 
 func (t *remoteTarget) Close() error {

@@ -161,3 +161,83 @@ func TestARemoteTargetTheServerRefusesIsNeverOpened(t *testing.T) {
 		t.Fatalf("the server opened %d targets for a refused client", n)
 	}
 }
+
+// lockingSource opens the other disk as a target that records the
+// partitions taken from its system, or one that can't take any.
+type lockingSource struct {
+	diskimage.ImageSource
+	disk     *otherDisk
+	canLock  bool
+	locked   []int
+	unlocked int
+}
+
+func (s *lockingSource) OpenTarget(_ context.Context, id diskimage.Identity) (diskimage.Target, error) {
+	t, err := diskimage.CreateImageTarget(s.disk.path, id)
+	if err != nil || !s.canLock {
+		return t, err
+	}
+	return &lockingImage{ImageTarget: t, src: s}, nil
+}
+
+type lockingImage struct {
+	*diskimage.ImageTarget
+	src *lockingSource
+}
+
+func (l *lockingImage) LockPartition(_ context.Context, p diskimage.Partition) (func() error, error) {
+	l.src.locked = append(l.src.locked, p.Index)
+	return func() error { l.src.unlocked++; return nil }, nil
+}
+
+func TestAPartitionRestoreThroughARemoteTargetHasTheServerLockThePartition(t *testing.T) {
+	r := newRun(t, 4<<20)
+	r.backup()
+	d := newOtherDisk(t, r.dir)
+	d.parts[1].Mount = "E:"
+	src := &lockingSource{disk: d, canLock: true}
+	tgt, err := serveRemote(t, src).(diskimage.TargetOpener).OpenTarget(context.Background(), d.id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	plan, err := r.planPartition(2, d, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = diskimage.RestorePartition(context.Background(), diskimage.PartitionRestoreOptions{Repo: r.repo, Plan: plan, Target: tgt})
+	if cerr := tgt.Close(); err == nil {
+		err = cerr
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(src.locked, []int{d.parts[1].Index}) || src.unlocked != 1 {
+		t.Errorf("locked %v and unlocked %d times, want partition %d once", src.locked, src.unlocked, d.parts[1].Index)
+	}
+	got, view := d.read(t), r.disks[0].view()
+	for _, u := range r.disks[0].used[1:] {
+		at := plan.Onto.Start + u.Off - plan.Partition.Start
+		if !bytes.Equal(got[at:at+u.Len], view[u.Off:u.Off+u.Len]) {
+			t.Fatalf("the used range at %d of the image is not at %d of the target", u.Off, at)
+		}
+	}
+}
+
+func TestAMountedPartitionIsRefusedWhenTheRemoteTargetCantLockIt(t *testing.T) {
+	r := newRun(t, 4<<20)
+	r.backup()
+	d := newOtherDisk(t, r.dir)
+	d.parts[1].Mount = "E:"
+	tgt, err := serveRemote(t, &lockingSource{disk: d}).(diskimage.TargetOpener).OpenTarget(context.Background(), d.id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer tgt.Close() //nolint:errcheck // nothing was written
+	plan, err := r.planPartition(2, d, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := diskimage.RestorePartition(context.Background(), diskimage.PartitionRestoreOptions{Repo: r.repo, Plan: plan, Target: tgt}); !errors.Is(err, diskimage.ErrPartitionMounted) {
+		t.Fatalf("restore gave %v, want the mounted partition refused", err)
+	}
+}

@@ -119,6 +119,18 @@ type remoteSession struct {
 type remoteTargetSession struct {
 	t    Target
 	last time.Time
+	// unlock gives back a partition the client locked and has not
+	// unlocked yet.
+	unlock func() error
+}
+
+// close gives back a partition still locked and closes the target.
+func (ts *remoteTargetSession) close() error {
+	var err error
+	if ts.unlock != nil {
+		err = ts.unlock()
+	}
+	return errors.Join(err, ts.t.Close())
 }
 
 func (s *server) routes() http.Handler {
@@ -233,10 +245,10 @@ func (s *server) reap(now time.Time) {
 			delete(s.sessions, id)
 		}
 	}
-	var idleTargets []Target
+	var idleTargets []*remoteTargetSession
 	for id, ts := range s.targets {
 		if now.Sub(ts.last) > s.idle {
-			idleTargets = append(idleTargets, ts.t)
+			idleTargets = append(idleTargets, ts)
 			delete(s.targets, id)
 		}
 	}
@@ -244,8 +256,8 @@ func (s *server) reap(now time.Time) {
 	for _, sess := range idle {
 		_ = closeDisks(sess.disks)
 	}
-	for _, t := range idleTargets {
-		_ = t.Close()
+	for _, ts := range idleTargets {
+		_ = ts.close()
 	}
 }
 
@@ -258,7 +270,7 @@ func (s *server) closeAll() {
 		_ = closeDisks(sess.disks)
 	}
 	for _, ts := range targets {
-		_ = ts.t.Close()
+		_ = ts.close()
 	}
 }
 
