@@ -867,8 +867,9 @@ func TestLabStickImageGoesOntoALoopDeviceAndNowhereElse(t *testing.T) {
 }
 
 // TestLabLockPartitionUnmountsAPartitionAndRefusesABusyOne takes a mounted
-// partition of a loop device, bind mount and all, from the system and gives
-// it back, and leaves one alone while a process works inside it.
+// partition of a loop device, read-only bind mount and all, from the system
+// and gives it back with the same flags. It leaves the partition alone while
+// a process works inside it or while a mount shows only a directory of it.
 func TestLabLockPartitionUnmountsAPartitionAndRefusesABusyOne(t *testing.T) {
 	labOnly(t)
 	ctx := context.Background()
@@ -876,7 +877,7 @@ func TestLabLockPartitionUnmountsAPartitionAndRefusesABusyOne(t *testing.T) {
 	sh(t, "sgdisk -n1:2048:0 "+dev+" >/dev/null")
 	partitions(t, dev, 1)
 	part := linuxdisk.PartPath(dev, 1)
-	sh(t, "mkfs.ext4 -q "+part+" && mkdir -p /mnt/lock /mnt/lockbind && mount "+part+" /mnt/lock && mount --bind /mnt/lock /mnt/lockbind")
+	sh(t, "mkfs.ext4 -q "+part+" && mkdir -p /mnt/lock /mnt/lockbind && mount "+part+" /mnt/lock && mount --bind /mnt/lock /mnt/lockbind && mount -o remount,bind,ro /mnt/lockbind")
 	t.Cleanup(func() { _ = exec.Command("umount", "/mnt/lockbind", "/mnt/lock").Run() })
 	p := diskimage.Partition{Index: 1, Mount: "/mnt/lock"}
 
@@ -893,6 +894,12 @@ func TestLabLockPartitionUnmountsAPartitionAndRefusesABusyOne(t *testing.T) {
 	if got := sh(t, "findmnt -rn -o TARGET -S "+part+" | sort | tr '\\n' ' '"); got != "/mnt/lock /mnt/lockbind" {
 		t.Fatalf("mounted again at %q", got)
 	}
+	if got := sh(t, "findmnt -rn -o OPTIONS /mnt/lockbind"); !strings.HasPrefix(got, "ro,") {
+		t.Fatalf("the read-only bind mount came back with %q", got)
+	}
+	if got := sh(t, "findmnt -rn -o OPTIONS /mnt/lock"); !strings.HasPrefix(got, "rw,") {
+		t.Fatalf("the partition came back with %q", got)
+	}
 
 	busy := exec.Command("sleep", "60")
 	busy.Dir = "/mnt/lock"
@@ -905,5 +912,14 @@ func TestLabLockPartitionUnmountsAPartitionAndRefusesABusyOne(t *testing.T) {
 	}
 	if got := sh(t, "findmnt -rn -o TARGET -S "+part+" | sort | tr '\\n' ' '"); got != "/mnt/lock /mnt/lockbind" {
 		t.Fatalf("after the refusal it is mounted at %q", got)
+	}
+
+	sh(t, "mkdir -p /mnt/lock/sub /mnt/locksub && mount --bind /mnt/lock/sub /mnt/locksub")
+	t.Cleanup(func() { _ = exec.Command("umount", "/mnt/locksub").Run() })
+	if _, err := linuxdisk.LockPartition(ctx, dev, p); err == nil || !strings.Contains(err.Error(), "shows only /sub") {
+		t.Fatalf("a partition bound from a directory: %v", err)
+	}
+	if got := sh(t, "findmnt -rn -o TARGET | grep '^/mnt/lock' | sort | tr '\\n' ' '"); got != "/mnt/lock /mnt/lockbind /mnt/locksub" {
+		t.Fatalf("after refusing the directory it is mounted at %q", got)
 	}
 }
