@@ -1,16 +1,19 @@
 #!/bin/sh
-# Usage: vm.sh run PAYLOAD [DISK...] | vm.sh boot [--uefi] IMAGE | vm.sh disks | vm.sh prepare
+# Usage: vm.sh run PAYLOAD [DISK...] | vm.sh boot [--uefi | --vars FILE] IMAGE | vm.sh disks | vm.sh prepare
 #
-# run boots a throwaway Debian VM from the cloud image in $LAB, attaches each
-# DISK as an extra virtio disk, copies the PAYLOAD folder in, runs its run.sh
-# as root and copies the folder's out/ back to $LAB/out. Loop devices, LVM,
+# run boots a throwaway Debian VM from the cloud image in $LAB with OVMF,
+# attaches each DISK as an extra virtio disk, copies the PAYLOAD folder in,
+# runs its run.sh as root and copies the folder's out/ back to $LAB/out. The
+# VM's firmware variables stay behind in run-vars.fd. Loop devices, LVM,
 # dm-crypt and ZFS all live in the VM's own kernel, never in the host's.
 #
-# boot starts IMAGE, a raw disk, on its own, with SeaBIOS or with OVMF, and
-# waits for a login prompt on the serial console.
+# boot starts IMAGE, a raw disk, on its own, with SeaBIOS, with OVMF, or
+# with OVMF and a copy of the firmware variables in FILE, and waits for a
+# login prompt on the serial console.
 #
 # disks makes the system disk the boot tests restore, subject.raw, from the
-# nocloud image, and empty targets of the same size.
+# nocloud image, empty targets of the same size and ztarget.raw for the
+# system the lab builds on ZFS.
 #
 # Every QEMU runs under a hard limit and is killed when it is over, so a
 # VM that hangs, in the kernel or at shutdown, ends on its own: LAB_TIMEOUT
@@ -109,7 +112,7 @@ prepare() {
   - sed -i "/^Components:/{/contrib/!s/\$/ contrib/}" /etc/apt/sources.list.d/debian.sources
 package_update: true
 package_upgrade: true
-packages: [lvm2, cryptsetup, btrfs-progs, xfsprogs, dosfstools, gdisk, fdisk, parted, partclone, restic, e2fsprogs, rsync, kpartx, attr, linux-image-cloud-amd64, linux-headers-cloud-amd64, zfs-dkms, zfsutils-linux]
+packages: [lvm2, cryptsetup, btrfs-progs, xfsprogs, dosfstools, gdisk, fdisk, parted, partclone, restic, e2fsprogs, rsync, kpartx, attr, efibootmgr, linux-image-cloud-amd64, linux-headers-cloud-amd64, zfs-dkms, zfsutils-linux, zfs-initramfs]
 power_state: {mode: poweroff, timeout: 2400, condition: true}'
 	start $((limit * 2)) prep.qcow2
 	wait "$vm" || true
@@ -125,10 +128,11 @@ power_state: {mode: poweroff, timeout: 2400, condition: true}'
 
 disks() {
 	fetch
-	rm -f subject.raw target.raw target2.raw
+	rm -f subject.raw target.raw target2.raw ztarget.raw
 	qemu-img convert -O raw "$nocloud" subject.raw
 	size=$(stat -c %s subject.raw)
 	truncate -s "$size" target.raw target2.raw
+	truncate -s 6G ztarget.raw
 }
 
 run() {
@@ -144,8 +148,10 @@ run() {
 		extra="$extra -drive file=$d,if=none,format=raw,id=lab$n -device virtio-blk-pci,drive=lab$n,serial=labdisk$n"
 	done
 	seed ''
+	cp /usr/share/OVMF/OVMF_VARS_4M.fd run-vars.fd
 	# shellcheck disable=SC2086 # extra is a list of QEMU arguments
-	start "$limit" run.qcow2 $extra
+	start "$limit" run.qcow2 $extra \
+		-drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd -drive if=pflash,format=raw,file=run-vars.fd
 	trap 'kill -9 "$vm" 2>/dev/null || true; rm -f run.qcow2' EXIT
 	trap 'exit 143' INT TERM
 	wait_ssh
@@ -161,12 +167,15 @@ run() {
 
 boot() {
 	firmware=
-	if [ "$1" = --uefi ]; then
+	case $1 in
+	--uefi | --vars)
+		vars=/usr/share/OVMF/OVMF_VARS_4M.fd
+		[ "$1" = --vars ] && vars=$2 && shift
 		shift
-		code=/usr/share/OVMF/OVMF_CODE_4M.fd
-		cp /usr/share/OVMF/OVMF_VARS_4M.fd vars.fd
-		firmware="-drive if=pflash,format=raw,readonly=on,file=$code -drive if=pflash,format=raw,file=vars.fd"
-	fi
+		cp "$vars" vars.fd
+		firmware="-drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd -drive if=pflash,format=raw,file=vars.fd"
+		;;
+	esac
 	rm -f console.log
 	# shellcheck disable=SC2086 # firmware is a list of QEMU arguments
 	timeout -s KILL 300 qemu-system-x86_64 -enable-kvm -cpu host -m 1024 -smp 2 -display none \
@@ -186,6 +195,7 @@ boot() {
 		sleep 1
 	done
 	echo "booted to a login prompt after ${i}s"
+	grep -a 'BdsDxe: starting' console.log | head -n 1 || true
 }
 
 cmd=$1
@@ -196,7 +206,7 @@ boot) boot "$@" ;;
 disks) disks ;;
 prepare) prepare ;;
 *)
-	echo "usage: vm.sh run PAYLOAD [DISK...] | vm.sh boot [--uefi] IMAGE | vm.sh disks | vm.sh prepare" >&2
+	echo "usage: vm.sh run PAYLOAD [DISK...] | vm.sh boot [--uefi | --vars FILE] IMAGE | vm.sh disks | vm.sh prepare" >&2
 	exit 2
 	;;
 esac

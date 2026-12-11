@@ -13,6 +13,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -207,18 +208,17 @@ func newRepo(t *testing.T) string {
 }
 
 // restore puts the imaged disks back onto the targets through the lab's
-// hooks. taken is what the restore has to treat as attached already.
-func restore(t *testing.T, st linuxdisk.Stack, plan linuxdisk.Plan, paths []string, images map[string]image, targets map[string]string, repo string, snaps []string, taken linuxdisk.Taken) string {
+// hooks. o carries the choices beyond the targets, such as what is taken.
+func restore(t *testing.T, st linuxdisk.Stack, plan linuxdisk.Plan, paths []string, images map[string]image, targets map[string]string, repo string, snaps []string, o linuxdisk.RestoreOptions) string {
 	t.Helper()
 	records := map[string][]byte{}
 	for _, im := range images {
 		maps.Copy(records, im.layout.Files)
 	}
 	mount := filepath.Join(t.TempDir(), "restore")
-	rp, err := linuxdisk.PlanRestore(st, plan, linuxdisk.RestoreOptions{
-		Targets: targets, Records: records, Mount: mount,
-		Keys: map[string][]byte{"*": []byte(labKey)}, Taken: taken,
-	})
+	o.Targets, o.Records, o.Mount = targets, records, mount
+	o.Keys = map[string][]byte{"*": []byte(labKey)}
+	rp, err := linuxdisk.PlanRestore(st, plan, o)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -311,7 +311,7 @@ mount %[1]sp1 %[2]s/a && mount %[1]sp2 %[2]s/b`, src, m))
 	dst := loop(t, "dst", "700M")
 	name := filepath.Base(src)
 	sh(t, "losetup -d "+src)
-	restore(t, st, plan, nil, map[string]image{name: im}, map[string]string{name: dst}, "", nil, linuxdisk.Taken{})
+	restore(t, st, plan, nil, map[string]image{name: im}, map[string]string{name: dst}, "", nil, linuxdisk.RestoreOptions{})
 
 	sh(t, "udevadm settle")
 	got := []string{blkid(t, dst+"p1", "UUID"), blkid(t, dst+"p2", "UUID")}
@@ -371,7 +371,7 @@ mkdir -p %[2]s && mount /dev/labsnap/root %[2]s`, src, m))
 	name := filepath.Base(src)
 	sh(t, fmt.Sprintf("umount %s && vgchange -q -an labsnap && losetup -d %s", m, src))
 	dst := loop(t, "dst", "1G")
-	restore(t, st, plan, nil, map[string]image{name: im}, map[string]string{name: dst}, "", nil, linuxdisk.Taken{})
+	restore(t, st, plan, nil, map[string]image{name: im}, map[string]string{name: dst}, "", nil, linuxdisk.RestoreOptions{})
 
 	r := t.TempDir()
 	sh(t, "vgchange -q -ay labsnap && mount -o ro /dev/labsnap/root "+r)
@@ -473,7 +473,7 @@ losetup -d %[2]s; losetup -d %[3]s`, m, a, b))
 	c := loop(t, "c", "1500M")
 	d := loop(t, "d", "700M")
 	targets := map[string]string{filepath.Base(a): c, filepath.Base(b): d}
-	mount := restore(t, st, plan, paths, images, targets, repo, snaps, linuxdisk.Taken{})
+	mount := restore(t, st, plan, paths, images, targets, repo, snaps, linuxdisk.RestoreOptions{})
 
 	sh(t, "udevadm settle && vgchange -q -ay labvg")
 	got := map[string]string{
@@ -559,12 +559,17 @@ func restoreSystem(t *testing.T, target string, newUUID bool) {
 	sh(t, "umount "+m)
 
 	old := blkid(t, root, "UUID")
-	var taken linuxdisk.Taken
+	var o linuxdisk.RestoreOptions
 	if newUUID {
-		taken.UUIDs = []string{old}
+		if _, err := os.Stat("/sys/firmware/efi/efivars"); err != nil {
+			t.Fatal("the lab VM runs without UEFI, so the firmware entry cannot be tested")
+		}
+		o.Taken.UUIDs = []string{old}
+		o.FirmwareEntry = true
+		sh(t, `for b in $(efibootmgr | sed -n 's/^Boot\([0-9A-F]\{4\}\)\*\{0,1\} debian.*/\1/p'); do efibootmgr -q -b "$b" -B; done`)
 	}
 	name := filepath.Base(subject)
-	restore(t, st, plan, paths, map[string]image{name: im}, map[string]string{name: target}, repo, snaps, taken)
+	restore(t, st, plan, paths, map[string]image{name: im}, map[string]string{name: target}, repo, snaps, o)
 	got := blkid(t, linuxdisk.PartPath(target, 1), "UUID")
 	switch {
 	case newUUID && got == old:
@@ -585,6 +590,14 @@ func restoreSystem(t *testing.T, target string, newUUID bool) {
 			t.Errorf("%s does not point at the new UUID:\n%s", cfg, out)
 		}
 	}
+	esp := strings.ToLower(blkid(t, linuxdisk.PartPath(target, 15), "PART_ENTRY_UUID"))
+	entries := sh(t, "efibootmgr -v")
+	if !slices.ContainsFunc(strings.Split(entries, "\n"), func(l string) bool {
+		return strings.Contains(l, " debian") && strings.Contains(strings.ToLower(l), esp)
+	}) {
+		t.Errorf("no firmware entry for the ESP %s:\n%s", esp, entries)
+	}
+	t.Logf("firmware entries:\n%s", entries)
 }
 
 // TestLabZFSPoolComesBackInFileMode backs up a mirrored pool with a log
@@ -608,7 +621,10 @@ zfs create -o mountpoint=legacy labzfs/legacy
 mkdir -p %[5]s && mount -t zfs labzfs/legacy %[5]s
 printf '%%s' '%[6]s' | zfs create -o encryption=aes-256-gcm -o keyformat=passphrase -o keylocation=prompt labzfs/secret
 zfs create -o canmount=off labzfs/off
-zfs create -V 64M labzfs/vol`, m, disks[0]+"p1", disks[1]+"p1", disks[2]+"p1", legacy, labKey))
+zfs create -V 64M labzfs/vol
+udevadm wait --settle --timeout=60 /dev/zvol/labzfs/vol
+head -c 40M /dev/urandom > /dev/zvol/labzfs/vol`, m, disks[0]+"p1", disks[1]+"p1", disks[2]+"p1", legacy, labKey))
+	volSum := sh(t, "sync && sha256sum /dev/zvol/labzfs/vol | cut -d' ' -f1")
 	t.Cleanup(func() {
 		_ = exec.Command("umount", legacy).Run()
 		_ = exec.Command("zpool", "export", "-f", "labzfs").Run()
@@ -622,13 +638,13 @@ zfs create -V 64M labzfs/vol`, m, disks[0]+"p1", disks[1]+"p1", disks[2]+"p1", l
 
 	set := openSet(t, labServer(t, "/"), disks...)
 	st, plan, paths := set.Stack(), set.Plan(), set.Paths()
-	if plan.Mode != linuxdisk.ModeFiles || plan.Reason != linuxdisk.ReasonZFS || len(plan.Files) != 5 {
+	if plan.Mode != linuxdisk.ModeFiles || plan.Reason != linuxdisk.ReasonZFS || len(plan.Files) != 5 || !slices.Equal(plan.Volumes, []string{"labzfs/vol"}) {
 		t.Fatalf("plan %+v", plan)
 	}
 	if !strings.Contains(sh(t, "zfs list -H -t snapshot -o name"), "labzfs/home/alice@"+zfsSnapName) {
 		t.Fatal("the open set has no recursive snapshot")
 	}
-	sh(t, "echo after > "+m+"/home/alice/after.txt")
+	sh(t, "echo after > "+m+"/home/alice/after.txt && printf after | dd of=/dev/zvol/labzfs/vol conv=notrunc status=none")
 	repo := newRepo(t)
 	snaps := backupFiles(t, set, repo)
 	images := map[string]image{}
@@ -639,11 +655,11 @@ zfs create -V 64M labzfs/vol`, m, disks[0]+"p1", disks[1]+"p1", disks[2]+"p1", l
 	for _, d := range set.Disks() {
 		_ = d.Close()
 	}
-	if out := sh(t, "zfs list -H -t snapshot -o name"); strings.Contains(out, zfsSnapName) {
-		t.Fatalf("the snapshot outlived the set:\n%s", out)
+	if out := sh(t, "zfs list -H -t snapshot,volume -o name"); strings.Contains(out, zfsSnapName) {
+		t.Fatalf("the snapshot or the clone outlived the set:\n%s", out)
 	}
 	for name, im := range images {
-		if im.size() > 1<<20 {
+		if im.size() > 1<<20 && !slices.Contains(plan.Volumes, name) {
 			t.Errorf("%s: %d bytes imaged, the pool belongs to restic", name, im.size())
 		}
 	}
@@ -654,7 +670,7 @@ zfs create -V 64M labzfs/vol`, m, disks[0]+"p1", disks[1]+"p1", disks[2]+"p1", l
 		sh(t, "losetup -d "+d)
 		targets[filepath.Base(d)] = loop(t, fmt.Sprintf("t%d", i), "500M")
 	}
-	restore(t, st, plan, paths, images, targets, repo, snaps, linuxdisk.Taken{})
+	restore(t, st, plan, paths, images, targets, repo, snaps, linuxdisk.RestoreOptions{})
 
 	r := t.TempDir()
 	sh(t, fmt.Sprintf(`zpool import -d /dev -R %[1]s labzfs
@@ -669,6 +685,9 @@ mkdir -p %[1]s/legacy-check && mount -t zfs labzfs/legacy %[1]s/legacy-check`, r
 		t.Error("the backup holds a file written after the snapshot")
 	}
 	sameTree(t, orig+"/z", filepath.Join(r, m))
+	if got := sh(t, "udevadm wait --settle --timeout=60 /dev/zvol/labzfs/vol && sha256sum /dev/zvol/labzfs/vol | cut -d' ' -f1"); got != volSum {
+		t.Errorf("the volume came back with sum %s, want %s", got, volSum)
+	}
 	sameTree(t, orig+"/legacy", r+"/legacy-check")
 	props := sh(t, `zfs get -H -o name,property,value compression,recordsize,encryption,canmount,volsize,mountpoint labzfs/home labzfs/home/alice labzfs/secret labzfs/off labzfs/vol labzfs/legacy | awk '$3 != "-"'`)
 	for _, want := range []string{
@@ -686,4 +705,91 @@ mkdir -p %[1]s/legacy-check && mount -t zfs labzfs/legacy %[1]s/legacy-check`, r
 	if got := sh(t, "zpool get -H -o value autotrim,comment labzfs"); got != "on\nlab" {
 		t.Errorf("pool properties %q", got)
 	}
+}
+
+// TestLabSystemOnZFSBootsFromItsNewPool builds a Debian system that boots
+// from a ZFS pool out of the lab VM's own root, images it and restores it
+// onto BV_LAB_ZTARGET, where the pool comes back with a new GUID. The lab
+// then boots the target with BIOS and UEFI.
+func TestLabSystemOnZFSBootsFromItsNewPool(t *testing.T) {
+	labOnly(t)
+	target := os.Getenv("BV_LAB_ZTARGET")
+	if target == "" {
+		t.Skip("no disk for the system on ZFS attached")
+	}
+	src := loop(t, "zsys", "6G")
+	sh(t, "sgdisk -n1:0:+1M -t1:ef02 -n2:0:+128M -t2:ef00 -n3:0:0 -t3:bf00 "+src+" >/dev/null")
+	partitions(t, src, 3)
+	m := "/mnt/zsys"
+	cache := filepath.Join(t.TempDir(), "zpool.cache")
+	// The pool keeps to the features grub reads, since /boot lives on it.
+	sh(t, fmt.Sprintf(`mkfs.vfat -F 32 -n EFI %[1]sp2 >/dev/null
+zpool create -f -o ashift=12 -o compatibility=grub2 -o cachefile=%[3]s -R %[2]s \
+	-O canmount=off -O mountpoint=/ -O compression=lz4 -O acltype=posixacl -O xattr=sa rpool %[1]sp3
+zfs create -o canmount=off -o mountpoint=none rpool/ROOT
+zfs create -o canmount=noauto -o mountpoint=/ rpool/ROOT/debian
+zfs mount rpool/ROOT/debian
+zfs create -o mountpoint=/home rpool/home
+zpool set bootfs=rpool/ROOT/debian rpool`, src, m, cache))
+	t.Cleanup(func() {
+		_ = exec.Command("umount", "-R", m+"/boot/efi").Run()
+		_ = exec.Command("zpool", "export", "-f", "rpool").Run()
+	})
+	sh(t, fmt.Sprintf(`rsync -aHAX --one-file-system --exclude=/tmp/* --exclude=/var/tmp/* --exclude=/usr/src/* \
+	--exclude=/var/lib/dkms/* --exclude=/var/cache/apt/* --exclude=/var/lib/apt/lists/* --exclude=/usr/share/doc/* \
+	--exclude=/usr/share/man/* --exclude=/var/log/journal/* --exclude=/home/* --exclude=/root/* --exclude=/mnt/* / %[1]s/
+mkdir -p %[1]s/boot/efi %[1]s/etc/zfs %[1]s/etc/default/grub.d %[1]s/home/alice && echo alice > %[1]s/home/alice/hello.txt
+cp %[2]s %[1]s/etc/zfs/zpool.cache
+mount %[3]sp2 %[1]s/boot/efi && cp -r /boot/efi/EFI %[1]s/boot/efi/
+printf 'UUID=%%s /boot/efi vfat umask=0077 0 1\n' "$(blkid -s UUID -o value %[3]sp2)" > %[1]s/etc/fstab
+echo 'GRUB_CMDLINE_LINUX="root=ZFS=rpool/ROOT/debian"' > %[1]s/etc/default/grub.d/90-zfs.cfg
+for d in dev proc sys run; do mount --rbind /$d %[1]s/$d; done
+chroot %[1]s update-initramfs -u -k all >/dev/null
+chroot %[1]s grub-mkconfig -o /boot/grub/grub.cfg 2>/dev/null
+chroot %[1]s grub-install --target=x86_64-efi --efi-directory=/boot/efi --no-nvram 2>&1
+for d in dev proc sys run; do umount -R %[1]s/$d; done
+umount %[1]s/boot/efi`, m, cache, src))
+	oldGUID := sh(t, "zpool get -H -o value guid rpool")
+
+	set := openSet(t, labServer(t, m), src)
+	st, plan, paths := set.Stack(), set.Plan(), set.Paths()
+	if plan.Mode != linuxdisk.ModeFiles || plan.Reason != linuxdisk.ReasonZFS {
+		t.Fatalf("plan %+v", plan)
+	}
+	if ds, _ := st.Dataset("rpool/ROOT/debian"); ds.Target != "/" || ds.Props["mountpoint"] != "/" {
+		t.Fatalf("the root dataset reads as %+v", ds)
+	}
+	if st.System["linux.zpool-cache"] == "" {
+		t.Fatalf("the system's zpool.cache went unseen: %v", st.System)
+	}
+	repo := newRepo(t)
+	snaps := backupFiles(t, set, repo)
+	images := map[string]image{}
+	for i, d := range set.Disks() {
+		images[set.Names()[i]] = takeImage(t, d)
+	}
+	_ = set.Close()
+	sh(t, "zpool export rpool && losetup -d "+src)
+
+	restore(t, st, plan, paths, images, map[string]string{filepath.Base(src): target}, repo, snaps, linuxdisk.RestoreOptions{})
+
+	chk := "/mnt/zchk"
+	sh(t, fmt.Sprintf("zpool import -d /dev -N -o readonly=on -R %[1]s rpool && zfs mount rpool/ROOT/debian && zfs mount rpool/home", chk))
+	t.Cleanup(func() { _ = exec.Command("zpool", "export", "-f", "rpool").Run() })
+	newGUID := sh(t, "zpool get -H -o value guid rpool")
+	if newGUID == oldGUID {
+		t.Fatalf("the pool kept its GUID %s", oldGUID)
+	}
+	if out := sh(t, "zdb -C -U "+chk+"/etc/zfs/zpool.cache rpool | awk '$1 == \"pool_guid:\" {print $2}'"); out != newGUID {
+		t.Errorf("the restored zpool.cache names pool %s, the pool is %s", out, newGUID)
+	}
+	unpacked := t.TempDir()
+	sh(t, fmt.Sprintf("unmkinitramfs $(ls %s/boot/initrd.img-* | tail -n 1) %s", chk, unpacked))
+	if out := sh(t, fmt.Sprintf("find %s -path '*etc/zfs/zpool.cache' -exec cmp {} %s/etc/zfs/zpool.cache \\; -print", unpacked, chk)); out == "" {
+		t.Error("the initramfs does not carry the new zpool.cache")
+	}
+	if got := sh(t, "cat "+chk+"/home/alice/hello.txt"); got != "alice" {
+		t.Errorf("home holds %q", got)
+	}
+	t.Logf("pool GUID %s, was %s", newGUID, oldGUID)
 }
