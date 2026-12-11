@@ -3607,6 +3607,8 @@ const is: Partial<Translations> = {
   "placementCode.locationPasswordHidden": "Lykilorð þessarar staðsetningar er falið og fylgir netþjóni hennar. Til að nota annan netþjón skaltu slá inn alla staðsetninguna með lykilorðinu.",
   "placementCode.locationDash": "Hýsill eða rclone-fjartenging geymslustaðar getur ekki byrjað á bandstriki. Sláðu inn rétta nafnið.",
   "placementCode.linkOutOfMount": "Tengill fyrir ofan þennan slóða liggur út úr Host Data, svo ekkert er lesið eða skrifað í gegnum hann. Fjarlægðu tengilinn eða veldu annan slóða.",
+  "placementCode.linkOutOfMountDesktop": "{folder} er á bak við tengil og BombVault les hvorki né skrifar í gegnum tengla. Tengillinn vísar á {path}. Veldu frekar þá möppu.",
+  "placementCode.linkOutOfMountDesktopUnknown": "{folder} er á bak við tengil og BombVault les hvorki né skrifar í gegnum tengla. Veldu frekar möppuna sem tengillinn vísar á.",
   "placementCode.pathAbsoluteTo": "Þetta er fullur slóði á hýslinum. Slóðar hér byrja í Host Data, svo sláðu inn {path} í staðinn eða notaðu restic-fjartengingu eins og rest:, s3: eða rclone:.",
   "placementCode.pathAbsoluteToDesktop": "Þetta er fullur slóði. Sláðu inn {path} í staðinn eða notaðu restic-fjartengingu eins og rest:, s3: eða rclone:.",
 

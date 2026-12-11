@@ -144,6 +144,12 @@ func placementFail(w http.ResponseWriter, err error, extra map[string]any) {
 	if pathErr, ok := errors.AsType[*repoPathErr](err); ok && pathErr.suggest != "" {
 		env["suggest"] = pathErr.suggest
 	}
+	if linkErr, ok := errors.AsType[*linkOnTheWayErr](err); ok {
+		env["at"] = linkErr.folder
+		if linkErr.real != "" {
+			env["suggest"] = linkErr.real
+		}
+	}
 	if busy, ok := errors.AsType[*sectionBusyErr](err); ok {
 		env["domain"], env["busyWith"] = busy.domain, busyKind(busy.op)
 	}

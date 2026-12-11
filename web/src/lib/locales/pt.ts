@@ -3596,6 +3596,8 @@ const pt: Partial<Translations> = {
   "placementCode.locationPasswordHidden": "A palavra-passe deste local está oculta e fica com o seu servidor. Para usar outro servidor, escreve o local completo com a palavra-passe.",
   "placementCode.locationDash": "O anfitrião ou o remoto rclone de um local de armazenamento não pode começar por um hífen. Indica o nome real.",
   "placementCode.linkOutOfMount": "Uma ligação acima deste caminho sai de Host Data, por isso nada é lido nem escrito através dela. Remove a ligação ou escolhe outro caminho.",
+  "placementCode.linkOutOfMountDesktop": "{folder} está atrás de um link, e o BombVault não lê nem escreve através de links. O link aponta para {path}. Escolha essa pasta.",
+  "placementCode.linkOutOfMountDesktopUnknown": "{folder} está atrás de um link, e o BombVault não lê nem escreve através de links. Escolha a pasta para a qual o link aponta.",
   "placementCode.pathAbsoluteTo": "Este é um caminho completo no anfitrião. Aqui os caminhos começam em Host Data, por isso escreve {path} em vez disso, ou usa um remoto restic como rest:, s3: ou rclone:.",
   "placementCode.pathAbsoluteToDesktop": "Este é um caminho completo. Escreve {path} em vez disso, ou usa um remoto restic como rest:, s3: ou rclone:.",
 

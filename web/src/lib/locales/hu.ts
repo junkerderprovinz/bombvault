@@ -3597,6 +3597,8 @@ const hu: Partial<Translations> = {
   "placementCode.locationPasswordHidden": "Ennek a helynek a jelszava rejtett, és a szerverénél marad. Másik szerverhez írd be a teljes helyet a jelszóval együtt.",
   "placementCode.locationDash": "Egy tárolóhely gazdagépe vagy rclone távoli helye nem kezdődhet kötőjellel. Add meg a valódi nevét.",
   "placementCode.linkOutOfMount": "Az útvonal feletti hivatkozás kivezet a Host Datából, ezért rajta keresztül semmit nem olvasunk és nem írunk. Töröld a hivatkozást, vagy válassz másik útvonalat.",
+  "placementCode.linkOutOfMountDesktop": "A(z) {folder} egy hivatkozás mögött van, a BombVault pedig nem olvas és nem ír hivatkozásokon át. A hivatkozás ide mutat: {path}. Inkább ezt a mappát válaszd.",
+  "placementCode.linkOutOfMountDesktopUnknown": "A(z) {folder} egy hivatkozás mögött van, a BombVault pedig nem olvas és nem ír hivatkozásokon át. Inkább azt a mappát válaszd, amelyre a hivatkozás mutat.",
   "placementCode.pathAbsoluteTo": "Ez egy teljes útvonal a gépen. Az útvonalak itt a Host Datától indulnak, ezért írd be helyette ezt: {path}, vagy használj restic távoli helyet, például rest:, s3: vagy rclone:.",
   "placementCode.pathAbsoluteToDesktop": "Ez egy teljes útvonal. Írd be helyette ezt: {path}, vagy használj restic távoli helyet, például rest:, s3: vagy rclone:.",
 

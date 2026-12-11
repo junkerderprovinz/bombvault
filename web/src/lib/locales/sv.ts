@@ -3596,6 +3596,8 @@ const sv: Partial<Translations> = {
   "placementCode.locationPasswordHidden": "Lösenordet för den här platsen är dolt och stannar hos sin server. Skriv hela platsen med lösenordet för att använda en annan server.",
   "placementCode.locationDash": "Värden eller rclone-fjärrplatsen för en lagringsplats kan inte börja med ett bindestreck. Ange det riktiga namnet.",
   "placementCode.linkOutOfMount": "En länk ovanför den här sökvägen leder ut ur Host Data, så inget läses eller skrivs genom den. Ta bort länken eller välj en annan sökväg.",
+  "placementCode.linkOutOfMountDesktop": "{folder} ligger bakom en länk, och BombVault läser och skriver inte genom länkar. Länken pekar på {path}. Välj den mappen i stället.",
+  "placementCode.linkOutOfMountDesktopUnknown": "{folder} ligger bakom en länk, och BombVault läser och skriver inte genom länkar. Välj i stället mappen som länken pekar på.",
   "placementCode.pathAbsoluteTo": "Det här är en fullständig sökväg på värden. Sökvägar här börjar vid Host Data, så skriv {path} i stället, eller använd en restic-fjärrplats som rest:, s3: eller rclone:.",
   "placementCode.pathAbsoluteToDesktop": "Det här är en fullständig sökväg. Skriv {path} i stället, eller använd en restic-fjärrplats som rest:, s3: eller rclone:.",
 

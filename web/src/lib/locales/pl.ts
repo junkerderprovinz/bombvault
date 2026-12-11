@@ -3594,6 +3594,8 @@ const pl: Partial<Translations> = {
   "placementCode.locationPasswordHidden": "Hasło tej lokalizacji jest ukryte i zostaje przy jej serwerze. Aby użyć innego serwera, wpisz całą lokalizację z hasłem.",
   "placementCode.locationDash": "Host lub zdalne miejsce rclone lokalizacji nie może zaczynać się od myślnika. Podaj prawdziwą nazwę.",
   "placementCode.linkOutOfMount": "Dowiązanie nad tą ścieżką wychodzi poza Host Data, więc nic nie jest przez nie odczytywane ani zapisywane. Usuń dowiązanie albo wybierz inną ścieżkę.",
+  "placementCode.linkOutOfMountDesktop": "{folder} znajduje się za dowiązaniem, a BombVault nie czyta ani nie zapisuje przez dowiązania. Dowiązanie prowadzi do {path}. Wybierz raczej ten folder.",
+  "placementCode.linkOutOfMountDesktopUnknown": "{folder} znajduje się za dowiązaniem, a BombVault nie czyta ani nie zapisuje przez dowiązania. Wybierz raczej folder, do którego prowadzi dowiązanie.",
   "placementCode.pathAbsoluteTo": "To pełna ścieżka na hoście. Ścieżki zaczynają się tu od Host Data, więc zamiast niej wpisz {path} albo użyj zdalnego miejsca restic, takiego jak rest:, s3: lub rclone:.",
   "placementCode.pathAbsoluteToDesktop": "To pełna ścieżka. Zamiast niej wpisz {path} albo użyj zdalnego miejsca restic, takiego jak rest:, s3: lub rclone:.",
 

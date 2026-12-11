@@ -175,6 +175,9 @@ type Instance struct {
 // pairing group. It answers ErrRunning while another instance uses the data
 // folder.
 func Open(paths config.NativePaths, t Tools) (*Instance, error) {
+	if err := PrepareFolders(paths); err != nil {
+		return nil, err
+	}
 	lock, err := holdDataDir(paths.DataDir)
 	if err != nil {
 		return nil, err

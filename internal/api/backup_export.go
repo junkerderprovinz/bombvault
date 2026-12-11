@@ -120,7 +120,7 @@ func (s *Service) planExport(ctx context.Context, domain, key, source string, re
 	if req.Folder == "" {
 		plan.dir, err = s.exportDir(settings)
 	} else if plan.dir, err = paths.ResolveForWrite(s.cfg.HostMountRoot, req.Folder); err != nil {
-		err = errors.New("invalid export folder: must be a relative subpath under the host mount")
+		err = s.folderRefusal(req.Folder, err, "invalid export folder: must be a relative subpath under the host mount")
 	}
 	if err != nil {
 		return exportPlan{}, err

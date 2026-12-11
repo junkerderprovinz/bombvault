@@ -34,7 +34,7 @@ func TestTheAppIDFollowsTheDataFolder(t *testing.T) {
 // On Linux the id is a D-Bus name, whose elements may not start with a digit.
 func TestTheAppIDIsAValidBusName(t *testing.T) {
 	element := regexp.MustCompile(`^[A-Za-z_-][A-Za-z0-9_-]*$`)
-	for _, dir := range []string{t.TempDir(), "/home/x/.local/state/bombvault-desktop", `C:\ProgramData\BombVault Desktop`} {
+	for _, dir := range []string{t.TempDir(), "/home/x/.local/state/bombvault-desktop", `C:\Users\anna\AppData\Local\BombVault Desktop\Data`} {
 		for _, e := range strings.Split(config.AppID(dir), ".") {
 			if !element.MatchString(e) {
 				t.Errorf("AppID(%s) has the element %q", dir, e)

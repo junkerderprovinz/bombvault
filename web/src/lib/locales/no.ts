@@ -3596,6 +3596,8 @@ const no: Partial<Translations> = {
   "placementCode.locationPasswordHidden": "Passordet til denne plasseringen er skjult og blir værende hos serveren sin. For å bruke en annen server, skriv hele plasseringen med passordet.",
   "placementCode.locationDash": "Verten eller rclone-fjernlageret til en lagringsplassering kan ikke starte med bindestrek. Oppgi det virkelige navnet.",
   "placementCode.linkOutOfMount": "En lenke over denne stien fører ut av Host Data, så ingenting leses eller skrives gjennom den. Fjern lenken eller velg en annen sti.",
+  "placementCode.linkOutOfMountDesktop": "{folder} ligger bak en lenke, og BombVault leser og skriver ikke gjennom lenker. Lenken peker til {path}. Velg den mappen i stedet.",
+  "placementCode.linkOutOfMountDesktopUnknown": "{folder} ligger bak en lenke, og BombVault leser og skriver ikke gjennom lenker. Velg heller mappen lenken peker til.",
   "placementCode.pathAbsoluteTo": "Dette er en full sti på verten. Stier her starter i Host Data, så skriv {path} i stedet, eller bruk et restic-fjernlager som rest:, s3: eller rclone:.",
   "placementCode.pathAbsoluteToDesktop": "Dette er en full sti. Skriv {path} i stedet, eller bruk et restic-fjernlager som rest:, s3: eller rclone:.",
 

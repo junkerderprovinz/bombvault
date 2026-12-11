@@ -3607,6 +3607,8 @@ const id: Partial<Translations> = {
   "placementCode.locationPasswordHidden": "Kata sandi lokasi ini disembunyikan dan tetap bersama servernya. Untuk memakai server lain, ketik seluruh lokasi beserta kata sandinya.",
   "placementCode.locationDash": "Host atau remote rclone dari lokasi penyimpanan tidak boleh diawali tanda hubung. Masukkan nama aslinya.",
   "placementCode.linkOutOfMount": "Tautan di atas path ini keluar dari Host Data, jadi tidak ada yang dibaca atau ditulis melaluinya. Hapus tautan itu atau pilih path lain.",
+  "placementCode.linkOutOfMountDesktop": "{folder} berada di balik tautan, dan BombVault tidak membaca atau menulis melalui tautan. Tautan itu mengarah ke {path}. Pilih folder itu saja.",
+  "placementCode.linkOutOfMountDesktopUnknown": "{folder} berada di balik tautan, dan BombVault tidak membaca atau menulis melalui tautan. Pilih folder yang dituju tautan itu.",
   "placementCode.pathAbsoluteTo": "Ini path lengkap di host. Path di sini dimulai dari Host Data, jadi masukkan {path} sebagai gantinya, atau gunakan remote restic seperti rest:, s3: atau rclone:.",
   "placementCode.pathAbsoluteToDesktop": "Ini path lengkap. Masukkan {path} sebagai gantinya, atau gunakan remote restic seperti rest:, s3: atau rclone:.",
 

@@ -3607,6 +3607,8 @@ const ca: Partial<Translations> = {
   "placementCode.locationPasswordHidden": "La contrasenya d'aquesta ubicació està amagada i es queda amb el seu servidor. Per fer servir un altre servidor, escriu tota la ubicació amb la contrasenya.",
   "placementCode.locationDash": "L'amfitrió o el remot de rclone d'una ubicació d'emmagatzematge no pot començar amb un guió. Escriu-ne el nom real.",
   "placementCode.linkOutOfMount": "Un enllaç per sobre d'aquest camí surt de Host Data, així que no s'hi llegeix ni s'hi escriu res a través. Treu l'enllaç o tria un altre camí.",
+  "placementCode.linkOutOfMountDesktop": "{folder} és darrere d'un enllaç, i BombVault no llegeix ni escriu a través d'enllaços. L'enllaç apunta a {path}. Tria aquesta carpeta.",
+  "placementCode.linkOutOfMountDesktopUnknown": "{folder} és darrere d'un enllaç, i BombVault no llegeix ni escriu a través d'enllaços. Tria la carpeta a la qual apunta l'enllaç.",
   "placementCode.pathAbsoluteTo": "Això és un camí complet de l'amfitrió. Aquí els camins comencen a Host Data, així que escriu {path}, o fes servir un remot de restic com rest:, s3: o rclone:.",
   "placementCode.pathAbsoluteToDesktop": "Això és un camí complet. Escriu {path} en lloc seu, o fes servir un remot de restic com rest:, s3: o rclone:.",
 

@@ -3597,6 +3597,8 @@ const th: Partial<Translations> = {
   "placementCode.locationPasswordHidden": "รหัสผ่านของตำแหน่งนี้ถูกซ่อนและอยู่กับเซิร์ฟเวอร์ของมัน หากต้องการใช้เซิร์ฟเวอร์อื่น ให้พิมพ์ตำแหน่งทั้งหมดพร้อมรหัสผ่าน",
   "placementCode.locationDash": "โฮสต์หรือรีโมต rclone ของตำแหน่งจัดเก็บขึ้นต้นด้วยขีดกลางไม่ได้ ให้ใส่ชื่อจริง",
   "placementCode.linkOutOfMount": "ลิงก์เหนือพาธนี้ออกไปนอก Host Data จึงไม่มีการอ่านหรือเขียนผ่านลิงก์นั้น ให้ลบลิงก์หรือเลือกพาธอื่น",
+  "placementCode.linkOutOfMountDesktop": "{folder} อยู่หลังลิงก์ และ BombVault ไม่อ่านหรือเขียนผ่านลิงก์ ลิงก์ชี้ไปที่ {path} ให้เลือกโฟลเดอร์นั้นแทน",
+  "placementCode.linkOutOfMountDesktopUnknown": "{folder} อยู่หลังลิงก์ และ BombVault ไม่อ่านหรือเขียนผ่านลิงก์ ให้เลือกโฟลเดอร์ที่ลิงก์ชี้ไปแทน",
   "placementCode.pathAbsoluteTo": "นี่คือพาธเต็มบนโฮสต์ พาธที่นี่เริ่มที่ Host Data จึงให้ใส่ {path} แทน หรือใช้รีโมตของ restic เช่น rest:, s3: หรือ rclone:",
   "placementCode.pathAbsoluteToDesktop": "นี่คือพาธเต็ม ให้ใส่ {path} แทน หรือใช้รีโมตของ restic เช่น rest:, s3: หรือ rclone:",
 

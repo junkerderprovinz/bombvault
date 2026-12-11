@@ -3607,6 +3607,8 @@ const eu: Partial<Translations> = {
   "placementCode.locationPasswordHidden": "Kokapen honen pasahitza ezkutatuta dago eta bere zerbitzariarekin geratzen da. Beste zerbitzari bat erabiltzeko, idatzi kokapen osoa pasahitzarekin.",
   "placementCode.locationDash": "Biltegiratze-kokapen baten ostalaria edo rclone urrunekoa ezin da marratxo batekin hasi. Idatzi benetako izena.",
   "placementCode.linkOutOfMount": "Bide honen gaineko esteka batek Host Data-tik kanpora darama, beraz ez da ezer irakurtzen edo idazten haren bidez. Kendu esteka edo aukeratu beste bide bat.",
+  "placementCode.linkOutOfMountDesktop": "{folder} esteka baten atzean dago, eta BombVault-ek ez du estekaren bidez irakurtzen edo idazten. Estekak {path} karpetara darama. Aukeratu karpeta hori.",
+  "placementCode.linkOutOfMountDesktopUnknown": "{folder} esteka baten atzean dago, eta BombVault-ek ez du estekaren bidez irakurtzen edo idazten. Aukeratu estekak daraman karpeta.",
   "placementCode.pathAbsoluteTo": "Hau ostalariko bide oso bat da. Hemen bideak Host Data-n hasten dira, beraz idatzi {path} haren ordez, edo erabili restic urruneko bat, rest:, s3: edo rclone: bezalakoa.",
   "placementCode.pathAbsoluteToDesktop": "Hau bide oso bat da. Idatzi {path} haren ordez, edo erabili restic urruneko bat, rest:, s3: edo rclone: bezalakoa.",
 

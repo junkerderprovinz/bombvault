@@ -42,7 +42,7 @@ func (s *Service) prepareForeignExtract(ctx context.Context, sess foreignSession
 	}
 	target, err := paths.ResolveForWrite(s.cfg.HostMountRoot, sub)
 	if err != nil {
-		return fileSetRestorePlan{}, errors.New("invalid target folder: must be a relative subpath under the host mount")
+		return fileSetRestorePlan{}, s.folderRefusal(sub, err, "invalid target folder: must be a relative subpath under the host mount")
 	}
 	if err := s.guardRestoreFolder(target); err != nil {
 		return fileSetRestorePlan{}, err

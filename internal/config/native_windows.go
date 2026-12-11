@@ -6,11 +6,11 @@ import (
 )
 
 // DefaultNativePaths are where the desktop instance keeps its files on
-// Windows: its own in ProgramData, the user's backups in their local app
-// data and what they restore in their profile. Its paths are virtual POSIX
-// paths, so "/" holds every drive.
+// Windows: its own, the programs it runs and the user's backups in their local
+// app data, and what they restore in their profile. The data folder is closed
+// to everybody but the user, so each Windows account needs one of its own. Its
+// paths are virtual POSIX paths, so "/" holds every drive.
 func DefaultNativePaths() (NativePaths, error) {
-	dir := filepath.Join(stringOr(os.Getenv("ProgramData"), `C:\ProgramData`), "BombVault Desktop")
 	local, err := os.UserCacheDir()
 	if err != nil {
 		return NativePaths{}, err
@@ -19,11 +19,14 @@ func DefaultNativePaths() (NativePaths, error) {
 	if err != nil {
 		return NativePaths{}, err
 	}
+	app := filepath.Join(local, "BombVault Desktop")
+	data := filepath.Join(app, "Data")
 	return NativePaths{
-		DataDir:       dir,
-		KeyFile:       filepath.Join(dir, "app.key"),
+		DataDir:       data,
+		KeyFile:       filepath.Join(data, "app.key"),
 		HostMountRoot: "/",
-		BackupDir:     filepath.Join(local, "BombVault Desktop"),
+		BackupDir:     filepath.Join(app, "Backups"),
 		RestoreDir:    filepath.Join(home, "BombVault", "Restored"),
+		ToolsDir:      filepath.Join(data, "bin"),
 	}, nil
 }

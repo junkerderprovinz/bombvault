@@ -3607,6 +3607,8 @@ const et: Partial<Translations> = {
   "placementCode.locationPasswordHidden": "Selle asukoha parool on peidetud ja jääb oma serveri juurde. Teise serveri kasutamiseks sisesta kogu asukoht koos parooliga.",
   "placementCode.locationDash": "Salvestuskoha host või rclone-kaugkoht ei saa alata sidekriipsuga. Sisesta selle päris nimi.",
   "placementCode.linkOutOfMount": "Link selle tee kohal viib Host Data'st välja, seega ei loeta ega kirjutata selle kaudu midagi. Eemalda link või vali teine tee.",
+  "placementCode.linkOutOfMountDesktop": "{folder} asub lingi taga ja BombVault ei loe ega kirjuta linkide kaudu. Link viitab kohta {path}. Vali selle asemel see kaust.",
+  "placementCode.linkOutOfMountDesktopUnknown": "{folder} asub lingi taga ja BombVault ei loe ega kirjuta linkide kaudu. Vali selle asemel kaust, millele link viitab.",
   "placementCode.pathAbsoluteTo": "See on täielik tee hostis. Teed algavad siin Host Data juurest, nii et sisesta {path} või kasuta restic-kaugkohta nagu rest:, s3: või rclone:.",
   "placementCode.pathAbsoluteToDesktop": "See on täielik tee. Sisesta selle asemel {path} või kasuta restic-kaugkohta nagu rest:, s3: või rclone:.",
 

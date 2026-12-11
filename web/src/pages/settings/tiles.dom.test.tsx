@@ -5,6 +5,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { ComponentType } from "react";
+import { componentText } from "@glimstone/core";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { I18nProvider, en } from "../../lib/i18n";
 import { ToastProvider } from "../../lib/toast";
@@ -457,32 +458,33 @@ describe("the System tile", () => {
 
     async function renderRecipients(recipients: string) {
       await renderTile(SystemPage, settings({ exportEncryptEnabled: true, exportAgeRecipients: recipients }));
-      return within(card(en["settingsIO.title"]));
+      return card(en["settingsIO.title"]);
     }
+    const notice = (box: HTMLElement) => box.querySelector<HTMLElement>('[data-glim="Notice"]');
 
     it("suggests a post-quantum key while every recipient is a classic one", async () => {
-      const data = await renderRecipients(`# laptop\n${classic}\n${classic.replace("ql3", "qx9")}`);
-      expect(data.getByRole("note").textContent).toContain("age-keygen -pq -o key.txt");
+      const box = await renderRecipients(`# laptop\n${classic}\n${classic.replace("ql3", "qx9")}`);
+      expect(notice(box)!.textContent).toContain("age-keygen -pq -o key.txt");
     });
 
     it("stays away once a post-quantum key is in the list", async () => {
-      const data = await renderRecipients(`${classic}\n${postQuantum}`);
-      expect(data.queryByRole("note")).toBeNull();
+      const box = await renderRecipients(`${classic}\n${postQuantum}`);
+      expect(notice(box)).toBeNull();
     });
 
     it("stays away while the list is empty", async () => {
-      const data = await renderRecipients("  \n# nothing yet\n");
-      expect(data.queryByRole("note")).toBeNull();
+      const box = await renderRecipients("  \n# nothing yet\n");
+      expect(notice(box)).toBeNull();
     });
 
     it("closes with its cross and stays closed in this browser", async () => {
-      let data = await renderRecipients(classic);
-      fireEvent.click(within(data.getByRole("note")).getByRole("button", { name: en["common.close"] }));
-      expect(data.queryByRole("note")).toBeNull();
+      let box = await renderRecipients(classic);
+      fireEvent.click(within(notice(box)!).getByRole("button", { name: componentText("en").notice.dismiss }));
+      expect(notice(box)).toBeNull();
 
       cleanup();
-      data = await renderRecipients(classic);
-      expect(data.queryByRole("note")).toBeNull();
+      box = await renderRecipients(classic);
+      expect(notice(box)).toBeNull();
       expect(dismissedNoticeCount()).toBe(1);
     });
   });

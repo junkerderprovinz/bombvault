@@ -226,6 +226,7 @@ func (s *Service) locationClash(settings store.Settings, loc string, self locati
 	for _, d := range offsiteConfigDomains {
 		own, oErr := s.repoFor(settings, d, "local")
 		switch {
+		case errors.Is(oErr, ErrNoLocation):
 		case oErr != nil:
 			log.Printf("api: location check: the %s domain's own repository does not resolve, so this location was not held against it: %v", d, oErr) //nolint:gosec // G706: the domain is a fixed literal
 		case d == self.field && sameRepoLocation(own, loc):

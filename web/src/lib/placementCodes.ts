@@ -130,9 +130,24 @@ export function placementErrorText(t: T, lang: string, res: PlacementRefusal, fa
       isolateLtr(suggest)
     );
   }
+  const link = linkRefusalText(t, res);
+  if (link) return link;
   const key = res.code ? CODE_KEYS[res.code] : undefined;
   if (key) return tLtr(t, key);
   return res.error ?? t(fallback);
+}
+
+/** linkRefusalText is the desktop app's sentence for a folder behind a link:
+ *  the folder and, when the link could be read, where it points. A server
+ *  speaks of its Host Data mount instead, so it gets undefined. */
+export function linkRefusalText(t: T, res: Pick<PlacementRefusal, "code" | "at" | "suggest">): string | undefined {
+  const at = res.at;
+  if (res.code !== "link-out-of-mount" || !at || !isDesktopApp()) return undefined;
+  const target = res.suggest;
+  if (!target) return t("placementCode.linkOutOfMountDesktopUnknown").replace("{folder}", () => isolateLtr(at));
+  return t("placementCode.linkOutOfMountDesktop")
+    .replace("{folder}", () => isolateLtr(at))
+    .replace("{path}", () => isolateLtr(target));
 }
 
 /** saveWarningText is the message for one warning a save answered with. */
