@@ -14,6 +14,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -801,4 +802,26 @@ umount %[1]s/boot/efi`, m, cache, src))
 		t.Errorf("home holds %q", got)
 	}
 	t.Logf("pool GUID %s, was %s", newGUID, oldGUID)
+}
+
+// TestLabGrowPartitionFillsTheBiggerPartitionOfADisk grows ext4 into its
+// partition on a loop device once the table makes the partition bigger, as
+// a restore target on a Linux disk does after the core wrote the new table.
+func TestLabGrowPartitionFillsTheBiggerPartitionOfADisk(t *testing.T) {
+	labOnly(t)
+	dev := loop(t, "grow", "256M")
+	part := linuxdisk.PartPath(dev, 1)
+	sh(t, "sgdisk -n1:2048:+64M "+dev+" >/dev/null")
+	partitions(t, dev, 1)
+	sh(t, "mkfs.ext4 -q "+part)
+	sh(t, "sgdisk -d1 -n1:2048:0 "+dev+" >/dev/null")
+	partitions(t, dev, 1)
+	if err := linuxdisk.GrowPartition(context.Background(), dev, diskimage.Partition{Index: 1, FS: "ext4"}); err != nil {
+		t.Fatal(err)
+	}
+	fs, _ := strconv.ParseInt(sh(t, "dumpe2fs -h "+part+" 2>/dev/null | awk -F: '/^Block count/ {c = $2} /^Block size/ {s = $2} END {printf \"%d\", c * s}'"), 10, 64)
+	size, _ := strconv.ParseInt(sh(t, "blockdev --getsize64 "+part), 10, 64)
+	if fs > size || fs <= size-4096 {
+		t.Fatalf("the file system holds %d bytes of the partition's %d", fs, size)
+	}
 }
