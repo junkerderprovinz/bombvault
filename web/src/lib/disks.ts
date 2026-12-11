@@ -310,6 +310,19 @@ const post = <T>(path: string, body: unknown) => call<T>(path, { method: "POST",
 /** GET /api/disks */
 export const listDisks = () => call<{ ok: boolean; disks: Disk[]; reason?: string }>("/api/disks");
 
+/** ImagerState is how the helper stands that reads whole disks with
+ *  administrator rights: set up, missing, missing while this account is no
+ *  administrator, or not needed on this system. */
+export type ImagerState = "ready" | "missing" | "admins-only" | "unsupported";
+
+/** GET /api/disks/imager */
+export const getImager = () => call<{ ok: boolean; state: ImagerState; os: string }>("/api/disks/imager");
+
+/** POST /api/disks/imager/install sets the helper up after the system's
+ *  administrator prompt. reason is "refused", "failed" or "admins-only". */
+export const installImager = () =>
+  post<{ ok: boolean; state?: ImagerState; reason?: "refused" | "failed" | "admins-only"; error?: string }>("/api/disks/imager/install", {});
+
 /** GET /api/disks/sets */
 export const listDiskSets = () => call<{ ok: boolean; sets: DiskSet[] }>("/api/disks/sets");
 
