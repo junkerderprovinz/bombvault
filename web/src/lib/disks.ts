@@ -141,6 +141,16 @@ export interface RestorePlan {
   minutes: number;
   /** The disk the image was taken from is connected too. */
   sourceAttached?: boolean;
+  /** The passphrases an image that keeps its Linux volumes encrypted asks for. */
+  secrets?: RestoreSecret[];
+}
+
+/** A passphrase a restore asks for: of a LUKS volume by its UUID, named by
+ *  the folder it holds, or of an encrypted ZFS dataset by its name. */
+export interface RestoreSecret {
+  kind: "luks" | "zfs";
+  id: string;
+  name: string;
 }
 
 /** The choices a restore is planned from. */
@@ -156,6 +166,8 @@ export interface RestoreAsk {
   noTpm: boolean;
   /** Give the copy disk and partition IDs of its own, so it can stay next to its original. */
   newIds: boolean;
+  /** The passphrase of each secret the plan asks for, by its id. */
+  keys?: Record<string, string>;
 }
 
 /** The choices a restore of one partition of an image onto a partition of a
