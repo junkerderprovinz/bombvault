@@ -1026,6 +1026,50 @@ echo 'ID=debian' > %[2]s/etc/os-release`, a, m))
 	}
 }
 
+// TestLabSpanningImageForTheStick images a system whose root lies on a
+// volume group over a partition of each of two disks, in file mode into
+// BV_STICK_REPO, for the rescue stick's end-to-end run to restore onto two
+// disks, and writes the checksums of its files to BV_STICK_SUMS.
+func TestLabSpanningImageForTheStick(t *testing.T) {
+	labOnly(t)
+	repo, sums := os.Getenv("BV_STICK_REPO"), os.Getenv("BV_STICK_SUMS")
+	if repo == "" || sums == "" {
+		t.Skip("BV_STICK_REPO and BV_STICK_SUMS name the repository and the checksum file")
+	}
+	password := os.Getenv("BV_STICK_PASSWORD")
+	ctx := context.Background()
+	a, b := loop(t, "sa", "400M"), loop(t, "sb", "400M")
+	m := filepath.Join(t.TempDir(), "sys")
+	sh(t, fmt.Sprintf(`sgdisk -n1:0:+100M -t1:8300 -n2:0:0 -t2:8e00 %[1]s >/dev/null
+sgdisk -n1:0:0 -t1:8e00 %[2]s >/dev/null
+udevadm settle
+mkfs.ext4 -q -L labspanboot %[1]sp1
+pvcreate -q %[1]sp2 %[2]sp1 && vgcreate -q labspan %[1]sp2 %[2]sp1
+lvcreate -q -y -l 100%%FREE -n root labspan
+mkfs.ext4 -q /dev/labspan/root
+mkdir -p %[3]s && mount /dev/labspan/root %[3]s
+mkdir -p %[3]s/boot %[3]s/etc %[3]s/dev %[3]s/proc %[3]s/sys %[3]s/run && mount %[1]sp1 %[3]s/boot
+printf '/dev/mapper/labspan-root / ext4 defaults 0 1\n' > %[3]s/etc/fstab
+echo 'ID=debian' > %[3]s/etc/os-release`, a, b, m))
+	t.Cleanup(func() {
+		_ = exec.Command("umount", "--recursive", m).Run()
+		_ = exec.Command("vgchange", "-q", "-an", "labspan").Run()
+	})
+	fill(t, m, "root")
+	sh(t, fmt.Sprintf("sync && cd %s && sha256sum docs/hello.txt docs/deep/blob.bin > %s", m, sums))
+
+	src := labServer(t, m)
+	files := linuxdisk.FileRepo{
+		Location: repo, Env: []string{"RESTIC_PASSWORD=" + password, "RESTIC_CACHE_DIR=" + t.TempDir()}, Host: "span",
+		Tags: []string{diskimage.FilesTag("span"), diskimage.RunTag("1")},
+	}
+	r := rescue.Repo{Location: repo, Mode: restic.Mode{Encrypted: true, Password: password}}
+	cat := rescue.ResticCatalog{Restic: restic.Restic{Bin: "restic", CacheDir: t.TempDir()}, Work: t.TempDir()}
+	if _, err := cat.Backup(ctx, r, "span", filesSource{src, files}, identities(t, src, a, b)); err != nil {
+		t.Fatal(err)
+	}
+}
+
 // TestLabZFSPoolComesBackInFileMode backs up a mirrored pool with a log
 // device, nested datasets, a legacy mount, an encrypted dataset and a
 // volume through a recursive snapshot, and creates it again on empty disks.

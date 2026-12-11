@@ -4,7 +4,8 @@
 # onto the disk through the stick's screens on the network, copies a file of
 # the image's ext4 root onto the USB stick, backs up an unmounted ext4 disk
 # from the stick and restores it onto a third disk, restores a disk whose
-# system lives on a ZFS pool onto a fourth, and boots the restored disk.
+# system lives on a ZFS pool onto a fourth, restores a system whose volume
+# group spans two disks onto two more, and boots the restored disk.
 #
 #   e2e.sh <iso> <work folder>
 set -euo pipefail
@@ -30,6 +31,10 @@ size=$(stat -c %s source.raw)
 sudo env "PATH=$PATH" BV_IMAGELAB=1 BV_STICK_REPO="$work/repos/e2e" BV_STICK_PASSWORD=$password BV_STICK_SUMS="$work/zfs.sums" \
   "$work/imager.test" -test.run TestLabZFSImageForTheStick -test.count=1 -test.v
 truncate -s 600M zfs-target.raw
+# A system whose volume group spans two disks, imaged in file mode too.
+sudo env "PATH=$PATH" BV_IMAGELAB=1 BV_STICK_REPO="$work/repos/e2e" BV_STICK_PASSWORD=$password BV_STICK_SUMS="$work/span.sums" \
+  "$work/imager.test" -test.run TestLabSpanningImageForTheStick -test.count=1 -test.v
+truncate -s 500M span-a.raw span-b.raw
 
 docker run -d --name bv-e2e-rest -p 127.0.0.1:8000:8000 -v "$work/repos:/data" -e DISABLE_AUTHENTICATION=1 restic/rest-server
 truncate -s $((size + 1024 * 1024 * 1024)) target.raw
@@ -59,6 +64,8 @@ qemu-system-x86_64 -machine q35 -enable-kvm -cpu host -smp 2 -m 4096 \
   -drive file=old.raw,if=none,format=raw,id=old -device virtio-blk-pci,drive=old,serial=E2EOLD \
   -drive file=copy.raw,if=none,format=raw,id=copy -device virtio-blk-pci,drive=copy,serial=E2ECOPY \
   -drive file=zfs-target.raw,if=none,format=raw,id=zfs -device virtio-blk-pci,drive=zfs,serial=E2EZFS \
+  -drive file=span-a.raw,if=none,format=raw,id=spana -device virtio-blk-pci,drive=spana,serial=E2ESPANA \
+  -drive file=span-b.raw,if=none,format=raw,id=spanb -device virtio-blk-pci,drive=spanb,serial=E2ESPANB \
   -netdev user,id=net0,hostfwd=tcp:127.0.0.1:8443-:443 -device virtio-net-pci,netdev=net0 \
   -vga none -display none -serial file:rescue.log &
 echo $! > rescue.pid
@@ -73,6 +80,9 @@ cleanup() {
   [ -f restored.pid ] && kill "$(cat restored.pid)" 2> /dev/null || true
   sudo zpool export -f labstick > /dev/null 2>&1 || true
   [ -f zfs.loop ] && sudo losetup -d "$(cat zfs.loop)" || true
+  sudo umount "$work/sr" > /dev/null 2>&1 || true
+  sudo vgchange -q -an labspan > /dev/null 2>&1 || true
+  [ -f span.loops ] && sudo losetup -d $(cat span.loops) || true
   docker rm -f bv-e2e-rest > /dev/null 2>&1 || true
 }
 trap cleanup EXIT
@@ -96,8 +106,9 @@ api /api/rescue/pin -d "{\"pin\":\"$pin\"}" | grep -q '"ok":true'
 
 found=$(api /api/rescue/find -d "{\"way\":\"rest\",\"url\":\"rest:http://10.0.2.2:8000/e2e/\",\"password\":\"$password\"}")
 echo "$found" | jq -e '.ok' > /dev/null
-# The repository holds the ZFS image too, so the ext4 image is picked by its set.
-ext4='[.computers[].images[] | select(.setId != "zfs")][0]'
+# The repository holds the ZFS and the spanning image too, so the ext4 image
+# is picked by its set.
+ext4='[.computers[].images[] | select(.setId != "zfs" and .setId != "span")][0]'
 image=$(echo "$found" | jq -r "$ext4.id")
 source=$(echo "$found" | jq -r "$ext4.disks[0].id")
 disks=$(api /api/rescue/disks)
@@ -183,6 +194,20 @@ job=$(api /api/disks/restore -d "${zask%\}},\"typed\":\"$zname\"}")
 echo "$job" | jq -e '.ok' > /dev/null || { echo "::error::the restore of the ZFS image did not start: $job"; exit 1; }
 waitjob "$(echo "$job" | jq -r '.job.id')" "the restore of the ZFS image"
 
+span='[.computers[].images[] | select(.setId == "span")][0]'
+[ "$(echo "$found" | jq -r "$span.together")" = true ] || { echo "::error::the spanning image does not come back together: $found"; exit 1; }
+simage=$(echo "$found" | jq -r "$span.id")
+sfirst=$(echo "$found" | jq -r "$span.disks[0].id")
+ssecond=$(echo "$found" | jq -r "$span.disks[1].id")
+starget=$(echo "$disks" | jq -r '.disks[] | select(.serial == "E2ESPANA") | .id')
+sother=$(echo "$disks" | jq -r '.disks[] | select(.serial == "E2ESPANB") | .id')
+sname=$(echo "$disks" | jq -r '.disks[] | select(.serial == "E2ESPANA") | .model')
+sask="{\"image\":\"$simage\",\"source\":\"$sfirst\",\"target\":\"$starget\",\"others\":[{\"source\":\"$ssecond\",\"target\":\"$sother\"}]}"
+api /api/disks/restore/plan -d "$sask" | jq -e '.plan.others | length == 1'
+job=$(api /api/disks/restore -d "${sask%\}},\"typed\":\"$sname\"}")
+echo "$job" | jq -e '.ok' > /dev/null || { echo "::error::the restore of the spanning image did not start: $job"; exit 1; }
+waitjob "$(echo "$job" | jq -r '.job.id')" "the restore of the spanning image"
+
 grep -a "rescue:" rescue.log | tail -20
 # Switching off unmounts the USB stick, so the copy is on it.
 api /api/rescue/power -d '{"reboot":false}' > /dev/null
@@ -216,6 +241,24 @@ sudo zpool export labstick
 sudo losetup -d "$(cat zfs.loop)"
 rm zfs.loop
 echo "the ZFS pool came back from the stick"
+
+# The volume group the stick made lies on both disks and holds the files of
+# the spanning image.
+for f in span-a.raw span-b.raw; do sudo losetup -fP --show "$f"; done > span.loops
+sudo udevadm settle
+sudo vgchange -q -ay labspan
+pvs=$(sudo pvs --noheadings -o pv_name -S vg_name=labspan)
+for l in $(cat span.loops); do
+  grep -q "$l" <<< "$pvs" || { echo "::error::labspan does not lie on $l: $pvs"; exit 1; }
+done
+mkdir -p "$work/sr"
+sudo mount -o ro /dev/labspan/root "$work/sr"
+sudo sh -c "cd '$work/sr' && sha256sum -c '$work/span.sums'"
+sudo umount "$work/sr"
+sudo vgchange -q -an labspan
+sudo losetup -d $(cat span.loops)
+rm span.loops
+echo "the volume group over two disks came back from the stick"
 
 # The restored disk starts on a computer of its own, without the stick.
 cp /usr/share/OVMF/OVMF_VARS_4M.fd restored-vars.fd
