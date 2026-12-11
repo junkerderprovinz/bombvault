@@ -34,8 +34,22 @@ func TestTheRuleLetsOneProgramHearItsOwnNetworkAndGoesAway(t *testing.T) {
 		t.Skip("set BOMBVAULT_FIREWALL_TESTS on an elevated Windows that may change its firewall")
 	}
 	ruleName = fmt.Sprintf("BombVault test %d", os.Getpid())
-	exe := filepath.Join(t.TempDir(), "BombVault.exe")
-	if err := os.WriteFile(exe, nil, 0o600); err != nil {
+	// netsh wants a real program under its long path, and the runners' TEMP
+	// is an 8.3 one.
+	dir, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	self, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, err := os.ReadFile(self)
+	if err != nil {
+		t.Fatal(err)
+	}
+	exe := filepath.Join(dir, "BombVault.exe")
+	if err := os.WriteFile(exe, body, 0o600); err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = Close() })
