@@ -55,7 +55,7 @@ Each folder you add on the **Backup** page is backed up on its own. Pick it in t
 
 Until you pick another place, backups go to a folder on this computer:
 
-- Windows: `%LOCALAPPDATA%\BombVault Desktop`
+- Windows: `%LOCALAPPDATA%\BombVault Desktop\Backups`
 - Linux: `~/.local/share/bombvault-desktop`
 
 Under **Storage locations** you can add others: a folder on another drive, such as a USB disk, or a remote that restic or rclone reaches, such as `rest:`, `s3:` or `rclone:`. With more than one location, BombVault copies each backup to the others right after it is made. **Copies on their own plan** gives the copies a schedule of their own instead.
@@ -82,9 +82,9 @@ Without that, the computer keeps its own folders and schedule. To have the serve
 
 | | Windows | Linux |
 | --- | --- | --- |
-| Database, logs, restic and rclone | `C:\ProgramData\BombVault Desktop` | `~/.local/state/bombvault-desktop` |
-| APP_KEY | `C:\ProgramData\BombVault Desktop\app.key` | `~/.config/bombvault-desktop/app.key` |
-| Backups, until you pick another place | `%LOCALAPPDATA%\BombVault Desktop` | `~/.local/share/bombvault-desktop` |
+| Database, logs, restic and rclone | `%LOCALAPPDATA%\BombVault Desktop\Data` | `~/.local/state/bombvault-desktop` |
+| APP_KEY | `%LOCALAPPDATA%\BombVault Desktop\Data\app.key` | `~/.config/bombvault-desktop/app.key` |
+| Backups, until you pick another place | `%LOCALAPPDATA%\BombVault Desktop\Backups` | `~/.local/share/bombvault-desktop` |
 | Restored files | `%USERPROFILE%\BombVault\Restored` | `~/BombVault/Restored` |
 
 ## Uninstalling {#uninstall}

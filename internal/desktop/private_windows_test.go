@@ -61,6 +61,29 @@ func TestTheDataFolderAndTheKeyAreTheUsersAloneUnderProgramData(t *testing.T) {
 	othersMayReach(t, paths.KeyFile)
 }
 
+func TestTheToolFolderInsideTheDataFolderPassesEveryStart(t *testing.T) {
+	data := filepath.Join(t.TempDir(), "Data")
+	paths := config.NativePaths{DataDir: data, KeyFile: filepath.Join(data, "app.key")}
+	bin := filepath.Join(data, "bin")
+	packed := packedTools(t, "restic", "rclone")
+
+	// Unpacking first closes the tool folder before the data folder around it.
+	if _, err := UnpackTools(packed, bin); err != nil {
+		t.Fatal(err)
+	}
+	for range 2 {
+		if err := PrepareFolders(paths); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := UnpackTools(packed, bin); err != nil {
+			t.Fatal(err)
+		}
+	}
+	othersMayReach(t, data)
+	othersMayReach(t, bin)
+	othersMayReach(t, filepath.Join(bin, exeName("restic")))
+}
+
 func TestADataFolderOfTheUserIsClosedInPlaceWithItsFiles(t *testing.T) {
 	paths := dataPaths(t)
 	db := filepath.Join(paths.DataDir, "bombvault.sqlite")

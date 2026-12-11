@@ -30,8 +30,8 @@ var bundledTools embed.FS
 
 func main() {
 	// The installer's daily update task starts the program with --update, as
-	// SYSTEM. The app does not replace itself, and unpacking the tools as
-	// SYSTEM would leave files in the data folder the user cannot replace.
+	// SYSTEM. The app does not replace itself, and as SYSTEM it would set up
+	// a data folder of its own in the system profile.
 	if len(os.Args) == 2 && os.Args[1] == "--update" {
 		return
 	}
