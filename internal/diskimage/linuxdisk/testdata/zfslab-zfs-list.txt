@@ -1,0 +1,7 @@
+labzfs	filesystem	/mnt/z	-	off	none	-
+labzfs/home	filesystem	/mnt/z/home	-	off	none	-
+labzfs/home/alice	filesystem	/mnt/z/home/alice	-	off	none	-
+labzfs/legacy	filesystem	legacy	-	off	none	-
+labzfs/off	filesystem	/mnt/z/off	-	off	none	-
+labzfs/secret	filesystem	/mnt/z/secret	labzfs/secret	aes-256-gcm	passphrase	-
+labzfs/vol	volume	-	-	off	none	67108864

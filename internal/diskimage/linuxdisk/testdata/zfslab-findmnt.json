@@ -1,0 +1,20 @@
+{
+   "filesystems": [
+      {
+         "target": "/mnt/z",
+         "source": "labzfs"
+      },{
+         "target": "/mnt/z/home",
+         "source": "labzfs/home"
+      },{
+         "target": "/mnt/z/home/alice",
+         "source": "labzfs/home/alice"
+      },{
+         "target": "/mnt/legacy",
+         "source": "labzfs/legacy"
+      },{
+         "target": "/mnt/z/secret",
+         "source": "labzfs/secret"
+      }
+   ]
+}

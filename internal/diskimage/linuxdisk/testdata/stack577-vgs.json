@@ -1,0 +1,15 @@
+{
+  "report": [
+    {
+      "vg": [
+        {
+          "vg_name": "labvg",
+          "vg_uuid": "fBH5cY-fMwT-aqbH-QBWK-jwq0-2gjw-2nVyV4",
+          "vg_extent_size": "4194304",
+          "vg_free": "645922816"
+        }
+      ]
+    }
+  ],
+  "log": []
+}

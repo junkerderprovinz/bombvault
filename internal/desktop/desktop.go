@@ -87,6 +87,8 @@ func CLI(args []string, stdout, stderr io.Writer, packed Tools, app bool) int {
 type Tools struct {
 	Restic string
 	Rclone string
+	// Imager is the root helper for whole-disk images, on Linux only.
+	Imager string
 }
 
 func run(paths config.NativePaths, args []string, stderr io.Writer, packed Tools) int {

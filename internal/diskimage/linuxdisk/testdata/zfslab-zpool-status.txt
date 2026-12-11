@@ -1,0 +1,13 @@
+  pool: labzfs
+ state: ONLINE
+config:
+
+	NAME              STATE     READ WRITE CKSUM
+	labzfs            ONLINE       0     0     0
+	  mirror-0        ONLINE       0     0     0
+	    /dev/loop0p1  ONLINE       0     0     0
+	    /dev/loop1p1  ONLINE       0     0     0
+	logs	
+	  /dev/loop2p1    ONLINE       0     0     0
+
+errors: No known data errors

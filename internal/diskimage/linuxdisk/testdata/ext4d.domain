@@ -1,0 +1,12 @@
+# Domain logfile created by partclone.ext4 v0.3.36
+# Source: ext4d.img
+# Offset: 0x00000000
+# current_pos  current_status
+0x04000000     ?
+#      pos        size  status
+0x00000000  0x00891000  +
+0x00891000  0x001A1000  ?
+0x00A32000  0x00054000  +
+0x00A86000  0x001AC000  ?
+0x00C32000  0x00496000  +
+0x010C8000  0x02F38000  ?

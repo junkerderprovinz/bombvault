@@ -117,3 +117,26 @@ func TestALinkAtAProgramsPlaceGivesWayToTheProgram(t *testing.T) {
 		t.Errorf("restic is %v, want a file of its own", fi.Mode())
 	}
 }
+
+func TestTheDiskImageHelperIsUnpackedOnLinuxWhenPacked(t *testing.T) {
+	packed := packedTools(t, "restic", "rclone")
+	packed["bombvault-imager.gz"] = &fstest.MapFile{Data: gz(t, "imager")}
+	tools, err := UnpackTools(packed, filepath.Join(t.TempDir(), "bin"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if runtime.GOOS != "linux" {
+		if tools.Imager != "" {
+			t.Fatalf("imager unpacked off Linux: %+v", tools)
+		}
+		return
+	}
+	if got, _ := os.ReadFile(tools.Imager); string(got) != "imager" {
+		t.Fatalf("imager holds %q", got)
+	}
+	delete(packed, "bombvault-imager.gz")
+	tools, err = UnpackTools(packed, filepath.Join(t.TempDir(), "bin"))
+	if err != nil || tools.Imager != "" {
+		t.Fatalf("without a packed helper: %+v, %v", tools, err)
+	}
+}

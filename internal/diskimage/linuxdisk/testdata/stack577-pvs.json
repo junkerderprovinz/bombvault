@@ -1,0 +1,15 @@
+{
+  "report": [
+    {
+      "pv": [
+        {
+          "pv_name": "/dev/loop0p3",
+          "pv_uuid": "aF07dN-Tgox-3KYH-HwgW-9Uqr-kfDo-TriJcA",
+          "vg_name": "labvg",
+          "pe_start": "1048576"
+        }
+      ]
+    }
+  ],
+  "log": []
+}

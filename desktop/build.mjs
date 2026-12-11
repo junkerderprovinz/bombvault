@@ -9,7 +9,8 @@
 // It builds the interface into web/dist, which the instance embeds, draws the
 // icons from .github/assets/icon.svg, packs the restic and rclone the
 // container ships (versions from the Dockerfile, checked by
-// scripts/fetch-tool.sh) into the program, and links it with the Wails CLI of
+// scripts/fetch-tool.sh) into the program, on Linux with the disk image
+// helper from cmd/bombvault-imager, and links it with the Wails CLI of
 // the version go.mod names. Windows links without cgo, Linux against GTK 3
 // and WebKitGTK 4.1. Needs web/node_modules and @resvg/resvg-js installed
 // globally. BV_VERSION sets the version the program reports.
@@ -75,6 +76,13 @@ for (const tool of ['restic', 'rclone']) {
     process.exit(1)
   }
   run('sh', [join(root, 'scripts', 'fetch-tool.sh'), tool, pinned, goarch, fetched, windows ? 'windows' : 'linux'])
+}
+// The disk image helper runs as root once the person allows whole-disk
+// backups, copied out of the app to a root-owned place, so it is linked
+// static and small.
+if (!windows) {
+  run('go', ['build', '-trimpath', '-buildvcs=false', '-ldflags', `-s -w -X main.version=${version}`, '-o', join(fetched, 'bombvault-imager'), './cmd/bombvault-imager'],
+    root, { CGO_ENABLED: '0' })
 }
 for (const file of readdirSync(fetched)) {
   writeFileSync(join(build, 'tools', `${file}.gz`), gzipSync(readFileSync(join(fetched, file)), { level: 9 }))

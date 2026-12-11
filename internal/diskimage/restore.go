@@ -236,6 +236,9 @@ type region struct {
 
 // paint lays r over the sorted regions that cover the disk.
 func paint(rs []region, r region) []region {
+	if r.len <= 0 {
+		return rs
+	}
 	var out []region
 	for _, x := range rs {
 		if x.off+x.len <= r.off || x.off >= r.off+r.len {

@@ -13,10 +13,11 @@ import (
 	"runtime"
 )
 
-// UnpackTools puts the restic and rclone programs packed into the app in dir,
-// where they can run, and returns where they lie. BombVault runs whatever
-// lies there, so dir has to be a folder only its user can change, and each
-// program is read back against the packed one on every start.
+// UnpackTools puts the restic and rclone programs packed into the app, and on
+// Linux the disk image helper, in dir, where they can run, and returns where
+// they lie. BombVault runs whatever lies there, so dir has to be a folder only
+// its user can change, and each program is read back against the packed one
+// on every start.
 func UnpackTools(packed fs.FS, dir string) (Tools, error) {
 	if err := privateDir(dir); err != nil {
 		if errors.Is(err, errFolderShared) {
@@ -38,6 +39,17 @@ func UnpackTools(packed fs.FS, dir string) (Tools, error) {
 			t.Restic = dst
 		} else {
 			t.Rclone = dst
+		}
+	}
+	// The disk image helper is packed on Linux only, and a build without it
+	// still runs everything else.
+	if runtime.GOOS == "linux" {
+		if _, err := fs.Stat(packed, "bombvault-imager.gz"); err == nil {
+			dst := filepath.Join(dir, "bombvault-imager")
+			if err := unpack(packed, "bombvault-imager.gz", dst); err != nil {
+				return Tools{}, fmt.Errorf("bombvault-imager: %w", err)
+			}
+			t.Imager = dst
 		}
 	}
 	return t, nil

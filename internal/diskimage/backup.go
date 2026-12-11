@@ -127,7 +127,14 @@ func Backup(ctx context.Context, o BackupOptions) (BackupResult, error) {
 			_ = d.Close()
 		}
 	}()
-	keys := diskKeys(o.Disks)
+	if len(opened) < len(o.Disks) {
+		return BackupResult{}, fmt.Errorf("disk image: the source opened %d of %d disks", len(opened), len(o.Disks))
+	}
+	ids := slices.Clone(o.Disks)
+	for _, d := range opened[len(o.Disks):] {
+		ids = append(ids, d.Layout().Identity)
+	}
+	keys := diskKeys(ids)
 	disks := make([]*imgDisk, len(opened))
 	for i, d := range opened {
 		if disks[i], err = openDisk(ctx, keys[i], d); err != nil {
