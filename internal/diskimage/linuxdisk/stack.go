@@ -22,7 +22,7 @@ type Stack struct {
 	Crypttab []CrypttabEntry `json:"crypttab,omitempty"`
 	Fstab    []FstabEntry    `json:"fstab,omitempty"`
 	// System holds "linux.distro", "linux.id", "linux.bootloader",
-	// "linux.initramfs" and "firmware".
+	// "linux.initramfs", "firmware" and "machine".
 	System map[string]string `json:"system,omitempty"`
 }
 
@@ -198,6 +198,36 @@ func (s *Stack) Children(name string) []Device {
 		}
 	}
 	return out
+}
+
+// MountOf is where the running system has the file system on device name,
+// or one that lies on top of it, the shortest such path; "" when none is
+// mounted.
+func (s *Stack) MountOf(name string) string {
+	best := ""
+	keep := func(target string) {
+		if target != "" && (best == "" || len(target) < len(best)) {
+			best = target
+		}
+	}
+	var walk func(name string)
+	walk = func(name string) {
+		if d, ok := s.Device(name); ok {
+			for _, m := range d.Mounts {
+				keep(m.Target)
+			}
+		}
+		if p, ok := s.PoolOf(name); ok {
+			for _, ds := range p.Datasets {
+				keep(ds.Target)
+			}
+		}
+		for _, c := range s.Children(name) {
+			walk(c.Name)
+		}
+	}
+	walk(name)
+	return best
 }
 
 // Disks lists the whole disks of the stack.

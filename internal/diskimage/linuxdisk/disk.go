@@ -189,7 +189,7 @@ func (d *Disk) buildLayout() (diskimage.Layout, error) {
 		l.Partitions = append(l.Partitions, diskimage.Partition{
 			Index: part.PartN, Start: part.Start, Size: part.Size, Type: part.PartType,
 			GUID: part.PartUUID, Name: part.PartLabel, FS: fs, FSUUID: part.UUID,
-			Label: part.Label, Role: d.stack.Role(part),
+			Label: part.Label, Role: d.stack.Role(part), Mount: d.stack.MountOf(part.Name),
 		})
 	}
 	return l, nil

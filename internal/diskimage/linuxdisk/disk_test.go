@@ -308,3 +308,26 @@ func TestAZFSVolumeIsImagedWholeAsADiskOfItsOwn(t *testing.T) {
 		t.Fatal("closing the volume did not release it")
 	}
 }
+
+func TestDiskLayoutTellsWhereEachPartitionIsMounted(t *testing.T) {
+	s := plainStack(true)
+	d, err := NewDisk(s, PlanSet(s), "sda", Views{Disk: bytes.NewReader(memDisk(200*mib, 0))})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := d.Layout().Partitions; got[1].Mount != "/" || got[0].Mount != "" {
+		t.Fatalf("partitions = %+v", got)
+	}
+	lvm := lvmDisk(true)
+	if got := lvm.MountOf("sda2"); got != "/" {
+		t.Fatalf("the physical volume under root reads as mounted at %q", got)
+	}
+	pool := Stack{
+		Devices: []Device{{Name: "sdb1", Kind: KindPart, FSType: "zfs_member"}},
+		Pools: []Pool{{Name: "tank", Vdevs: []Vdev{{Devices: []string{"sdb1"}}},
+			Datasets: []Dataset{{Name: "tank/data", Target: "/srv/data"}, {Name: "tank", Target: "/srv"}}}},
+	}
+	if got := pool.MountOf("sdb1"); got != "/srv" {
+		t.Fatalf("the pool member reads as mounted at %q", got)
+	}
+}
