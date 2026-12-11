@@ -64,6 +64,8 @@ const NOTES: Record<string, TranslationKey> = {
   "other-hardware": "disks.note.otherHardware",
   "initramfs-kept": "disks.note.initramfsKept",
   "subvolumes-left-out": "disks.note.subvolumesLeftOut",
+  "group-renamed": "disks.note.groupRenamed",
+  "pool-renamed": "disks.note.poolRenamed",
 };
 
 /** noteText words a note of the restore in the screen's language, with what

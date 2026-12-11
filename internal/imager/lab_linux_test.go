@@ -799,6 +799,98 @@ losetup -d %s`, m, a))
 	sameTree(t, orig+"/etc", r+"/etc")
 }
 
+// TestLabGroupAndPoolInUseComeBackUnderNewNames images a disk with a
+// volume group and a pool and restores it through the helper while both are
+// still in use on the machine. They come back under new names, and the
+// restored system's fstab and boot settings follow them.
+func TestLabGroupAndPoolInUseComeBackUnderNewNames(t *testing.T) {
+	labOnly(t)
+	ctx := context.Background()
+	a := loop(t, "a", "900M")
+	m := filepath.Join(t.TempDir(), "sys")
+	sh(t, fmt.Sprintf(`sgdisk -n1:0:+400M -t1:8e00 -n2:0:0 -t2:bf01 %[1]s >/dev/null
+udevadm settle
+pvcreate -q %[1]sp1 && vgcreate -q labrvg %[1]sp1
+lvcreate -q -y -L 300M -n root labrvg
+mkfs.ext4 -q /dev/labrvg/root
+mkdir -p %[2]s && mount /dev/labrvg/root %[2]s
+zpool create -f -O mountpoint=%[2]s/data labrpool %[1]sp2
+zfs create labrpool/home
+mkdir -p %[2]s/etc/default %[2]s/dev %[2]s/proc %[2]s/sys %[2]s/run
+printf '/dev/mapper/labrvg-root / ext4 defaults 0 1\nlabrpool/home /home zfs defaults 0 0\n' > %[2]s/etc/fstab
+printf 'GRUB_CMDLINE_LINUX="rd.lvm.lv=labrvg/root root=ZFS=labrpool/home"\n' > %[2]s/etc/default/grub
+echo 'ID=debian' > %[2]s/etc/os-release`, a, m))
+	t.Cleanup(func() {
+		_ = exec.Command("zpool", "export", "-f", "labrpool").Run()
+		_ = exec.Command("umount", "--recursive", m).Run()
+		_ = exec.Command("vgchange", "-q", "-an", "labrvg").Run()
+	})
+	fill(t, m, "root")
+	fill(t, m+"/data/home", "home")
+	sh(t, "sync")
+
+	src := labServer(t, m)
+	here := newRepo(t)
+	files := linuxdisk.FileRepo{
+		Location: here, Env: []string{"RESTIC_PASSWORD=" + labKey}, Host: "lab",
+		Tags: []string{diskimage.FilesTag("lab"), diskimage.RunTag("1")},
+	}
+	repo := rescue.Repo{Location: here, Mode: restic.Mode{Encrypted: true, Password: labKey}}
+	cat := rescue.ResticCatalog{Restic: restic.Restic{Bin: "restic", CacheDir: t.TempDir()}, Work: t.TempDir()}
+	if _, err := cat.Backup(ctx, repo, "lab", filesSource{src, files}, identities(t, src, a)); err != nil {
+		t.Fatal(err)
+	}
+	images, err := cat.Images(ctx, repo)
+	if err != nil || len(images) != 1 {
+		t.Fatalf("images %+v: %v", images, err)
+	}
+	records, err := cat.Records(ctx, images[0], 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	b := loop(t, "b", "900M")
+	tg, err := src.OpenTarget(ctx, identities(t, src, b)[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = tg.Close() }()
+	plan, err := cat.Plan(ctx, images[0], 0, tg.Identity(), diskimage.GrowNone)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := cat.Restore(ctx, images[0], plan, tg, false, func(float64) {}); err != nil {
+		t.Fatal(err)
+	}
+	notes, err := tg.(*Target).RestoreFiles(ctx, records, nil, files, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, code := range []string{linuxdisk.NoteGroupRenamed, linuxdisk.NotePoolRenamed} {
+		if !slices.ContainsFunc(notes, func(n linuxdisk.Note) bool { return n.Code == code }) {
+			t.Errorf("no %s note among %+v", code, notes)
+		}
+	}
+
+	r := t.TempDir()
+	sh(t, fmt.Sprintf(`udevadm settle && vgchange -q -ay labrvg_restored
+mount -o ro /dev/labrvg_restored/root %[1]s
+zpool import -d /dev -R %[1]s/pool labrpool_restored`, r))
+	t.Cleanup(func() {
+		_ = exec.Command("zpool", "export", "-f", "labrpool_restored").Run()
+		_ = exec.Command("umount", "--recursive", r).Run()
+		_ = exec.Command("vgchange", "-q", "-an", "labrvg_restored").Run()
+	})
+	sameTree(t, m+"/docs", r+"/docs")
+	sameTree(t, m+"/data/home/docs", r+"/pool"+m+"/data/home/docs")
+	if got := sh(t, "cat "+r+"/etc/fstab"); got != "/dev/mapper/labrvg_restored-root / ext4 defaults 0 1\nlabrpool_restored/home /home zfs defaults 0 0" {
+		t.Errorf("fstab:\n%s", got)
+	}
+	if got := sh(t, "cat "+r+"/etc/default/grub"); got != `GRUB_CMDLINE_LINUX="rd.lvm.lv=labrvg_restored/root root=ZFS=labrpool_restored/home"` {
+		t.Errorf("grub defaults:\n%s", got)
+	}
+}
+
 // TestLabZFSPoolComesBackInFileMode backs up a mirrored pool with a log
 // device, nested datasets, a legacy mount, an encrypted dataset and a
 // volume through a recursive snapshot, and creates it again on empty disks.

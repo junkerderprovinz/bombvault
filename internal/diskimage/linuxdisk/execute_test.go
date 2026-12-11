@@ -25,7 +25,7 @@ func TestApplyFixupPointsTheSystemAtTheNewUUIDs(t *testing.T) {
 	write("etc/crypttab", "root UUID=BBBB-2222 none luks\n")
 	write("boot/loader/entries/arch.conf", "options cryptdevice=UUID=bbbb-2222:root root=UUID=aaaa-1111 rw\n")
 	write("etc/hostname", "aaaa-1111\n")
-	err := ApplyFixup(root, map[string]string{"aaaa-1111": "cccc-3333", "bbbb-2222": "dddd-4444"})
+	err := ApplyFixup(root, map[string]string{"aaaa-1111": "cccc-3333", "bbbb-2222": "dddd-4444"}, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -44,6 +44,44 @@ func TestApplyFixupPointsTheSystemAtTheNewUUIDs(t *testing.T) {
 	}
 	if got := read("etc/hostname"); got != "aaaa-1111\n" {
 		t.Errorf("a file that names no disk changed: %q", got)
+	}
+}
+
+func TestApplyFixupPointsTheSystemAtARenamedGroupAndPool(t *testing.T) {
+	root := t.TempDir()
+	files := map[string]string{
+		"etc/fstab":                    "/dev/mapper/labvg-root / ext4 defaults 0 1\n/dev/labvg/home /home ext4 defaults 0 2\n/dev/mapper/labvg--old-data /data ext4 defaults 0 2\nrpool/var /var zfs defaults 0 0\n",
+		"etc/default/grub":             "GRUB_CMDLINE_LINUX=\"rd.lvm.lv=labvg/root rd.lvm.vg=labvg resume=/dev/mapper/labvg-swap root=ZFS=rpool/ROOT/debian\"\n",
+		"etc/zfs/zfs-list.cache/rpool": "rpool\t/\trpool/home\t/home\nrpoolx/a\t/a\n",
+	}
+	for rel, body := range files {
+		p := filepath.Join(root, filepath.FromSlash(rel))
+		if err := os.MkdirAll(filepath.Dir(p), 0o750); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte(body), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	err := ApplyFixup(root, nil, []Rename{{Kind: RenameGroup, From: "labvg", To: "labvg_restored"}, {Kind: RenamePool, From: "rpool", To: "rpool_restored"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	read := func(rel string) string {
+		b, _ := os.ReadFile(filepath.Join(root, filepath.FromSlash(rel))) //nolint:gosec // G304: under the test's own root
+		return string(b)
+	}
+	if got := read("etc/fstab"); got != "/dev/mapper/labvg_restored-root / ext4 defaults 0 1\n/dev/labvg_restored/home /home ext4 defaults 0 2\n/dev/mapper/labvg--old-data /data ext4 defaults 0 2\nrpool_restored/var /var zfs defaults 0 0\n" {
+		t.Errorf("fstab:\n%s", got)
+	}
+	if got := read("etc/default/grub"); got != "GRUB_CMDLINE_LINUX=\"rd.lvm.lv=labvg_restored/root rd.lvm.vg=labvg_restored resume=/dev/mapper/labvg_restored-swap root=ZFS=rpool_restored/ROOT/debian\"\n" {
+		t.Errorf("grub defaults:\n%s", got)
+	}
+	if got := read("etc/zfs/zfs-list.cache/rpool_restored"); got != "rpool_restored\t/\trpool_restored/home\t/home\nrpoolx/a\t/a\n" {
+		t.Errorf("the pool's mount cache: %q", got)
+	}
+	if _, err := os.Stat(filepath.Join(root, "etc/zfs/zfs-list.cache/rpool")); !errors.Is(err, os.ErrNotExist) {
+		t.Errorf("the cache under the old name stays: %v", err)
 	}
 }
 

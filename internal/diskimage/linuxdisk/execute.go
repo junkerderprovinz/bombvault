@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -30,7 +31,9 @@ func Execute(ctx context.Context, rp RestorePlan, records map[string][]byte, h H
 	}
 	defer os.RemoveAll(dir) //nolint:errcheck // a temporary folder
 	paths := map[string]string{}
-	for name, b := range records {
+	all := maps.Clone(records)
+	maps.Copy(all, rp.Records)
+	for name, b := range all {
 		p := filepath.Join(dir, strings.ReplaceAll(name, "/", "_"))
 		if err := os.WriteFile(p, b, 0o600); err != nil {
 			return err
@@ -84,7 +87,7 @@ func do(ctx context.Context, s Step, rp RestorePlan, paths map[string]string, h 
 	case StepFiles:
 		return h.Files(ctx, s.Set, s.Target)
 	case StepFixup:
-		return ApplyFixup(s.Root, rp.Changed)
+		return ApplyFixup(s.Root, rp.Changed, rp.Renamed)
 	}
 	return fmt.Errorf("unknown step %q", s.Kind)
 }
@@ -95,27 +98,43 @@ var fixupFiles = []string{
 	"boot/grub/grub.cfg", "boot/grub2/grub.cfg", "etc/mdadm/mdadm.conf",
 	"boot/loader/entries/*.conf", "boot/efi/loader/entries/*.conf", "efi/loader/entries/*.conf",
 	"boot/refind_linux.conf", "etc/initramfs-tools/conf.d/resume",
-	"boot/efi/EFI/*/grub.cfg", "efi/EFI/*/grub.cfg",
+	"boot/efi/EFI/*/grub.cfg", "efi/EFI/*/grub.cfg", "etc/zfs/zfs-list.cache/*",
 }
 
-// ApplyFixup replaces every old UUID of changed with its new one in the
-// files under root that name disks, so the restored system finds them.
-func ApplyFixup(root string, changed map[string]string) error {
-	if len(changed) == 0 {
-		return nil
+// ApplyFixup replaces every old UUID of changed with its new one, and the
+// old name of each renamed group and pool with its new one, in the files
+// under root that name disks, so the restored system finds them.
+func ApplyFixup(root string, changed map[string]string, renamed []Rename) error {
+	if len(changed) > 0 {
+		var olds []string
+		for old := range changed {
+			olds = append(olds, regexp.QuoteMeta(old))
+		}
+		re := regexp.MustCompile(`(?i)` + strings.Join(olds, "|"))
+		err := eachFixupFile(root, func(p string) error {
+			return rewriteFile(p, func(b []byte) []byte { return newUUIDs(b, re, changed) })
+		})
+		if err != nil {
+			return err
+		}
 	}
-	var olds []string
-	for old := range changed {
-		olds = append(olds, regexp.QuoteMeta(old))
+	for _, rn := range renamed {
+		if err := applyRename(root, rn); err != nil {
+			return err
+		}
 	}
-	re := regexp.MustCompile(`(?i)` + strings.Join(olds, "|"))
+	return nil
+}
+
+// eachFixupFile calls fn for each file under root that names disks.
+func eachFixupFile(root string, fn func(p string) error) error {
 	for _, pattern := range fixupFiles {
 		matches, err := filepath.Glob(filepath.Join(root, filepath.FromSlash(pattern)))
 		if err != nil {
 			return err
 		}
 		for _, p := range matches {
-			if err := rewrite(p, re, changed); err != nil {
+			if err := fn(p); err != nil {
 				return err
 			}
 		}
@@ -123,7 +142,23 @@ func ApplyFixup(root string, changed map[string]string) error {
 	return nil
 }
 
-func rewrite(p string, re *regexp.Regexp, changed map[string]string) error {
+func newUUIDs(b []byte, re *regexp.Regexp, changed map[string]string) []byte {
+	return re.ReplaceAllFunc(b, func(m []byte) []byte {
+		for old, nw := range changed {
+			if strings.EqualFold(old, string(m)) {
+				if string(m) == strings.ToUpper(string(m)) {
+					return []byte(strings.ToUpper(nw))
+				}
+				return []byte(nw)
+			}
+		}
+		return m
+	})
+}
+
+// rewriteFile writes the regular file p again with what edit makes of it,
+// when that differs.
+func rewriteFile(p string, edit func([]byte) []byte) error {
 	fi, err := os.Lstat(p)
 	if err != nil {
 		if errors.Is(err, os.ErrNotExist) {
@@ -138,17 +173,7 @@ func rewrite(p string, re *regexp.Regexp, changed map[string]string) error {
 	if err != nil {
 		return err
 	}
-	out := re.ReplaceAllFunc(b, func(m []byte) []byte {
-		for old, nw := range changed {
-			if strings.EqualFold(old, string(m)) {
-				if string(m) == strings.ToUpper(string(m)) {
-					return []byte(strings.ToUpper(nw))
-				}
-				return []byte(nw)
-			}
-		}
-		return m
-	})
+	out := edit(b)
 	if string(out) == string(b) {
 		return nil
 	}

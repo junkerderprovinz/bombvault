@@ -5920,6 +5920,8 @@ const ko: Partial<Translations> = {
   "disks.note.otherHardware": "디스크가 이제 다른 컴퓨터에서 시작되므로 BombVault가 모든 저장 장치 드라이버를 넣어 initramfs를 다시 만들었고, 시스템은 디스크를 찾을 수 있습니다. 나중에 로드되는 드라이버는 그대로입니다. 처음 시작한 뒤에는 그래픽 드라이버가 예전 그래픽 카드용이었는지, 새 네트워크 칩이나 Wi-Fi 칩에 필요한 펌웨어가 있는지, 예전 네트워크 카드 이름에 묶인 네트워크 설정이 있는지 확인하세요.",
   "disks.note.initramfsKept": "디스크가 이제 다른 컴퓨터에서 시작됩니다. BombVault가 이 시스템의 initramfs를 다시 만들지 못해서 새 하드웨어에 필요한 저장 장치 드라이버가 없을 수 있습니다. 시스템이 디스크를 찾지 못하면 부팅 메뉴의 복구 항목으로 시작한 뒤 모든 저장 장치 드라이버를 넣어 initramfs를 다시 만드세요.",
   "disks.note.subvolumesLeftOut": "{device}의 다음 btrfs 서브볼륨은 이미지에 없어서 복원되지 않았습니다: {subvolumes}. 이미지는 snapper의 스냅샷 같은 읽기 전용 스냅샷을 제외합니다. 각각이 전체 복사본으로 돌아오기 때문입니다. 사용 중인 스왑 파일이 있는 서브볼륨도 btrfs가 스냅샷을 만들 수 없어 제외하며, 실행 중인 시스템이 보여 주지 않은 서브볼륨도 제외합니다.",
+  "disks.note.groupRenamed": "이 컴퓨터는 이미 {from}라는 볼륨 그룹을 사용하고 있어 복원한 그룹의 이름은 {to}입니다. BombVault가 복원한 시스템이 새 이름을 쓰도록 설정했습니다.",
+  "disks.note.poolRenamed": "이 컴퓨터에는 이미 {from}라는 ZFS 풀을 가져와 두었기 때문에 복원한 풀의 이름은 {to}입니다. BombVault가 복원한 시스템이 새 이름을 쓰도록 설정했습니다.",
   "disks.doneNoTpm": "Windows는 TPM 2.0 없이 부팅됩니다. 처음 로그인한 뒤 Windows Hello와 PIN을 다시 설정하세요.",
   "disks.newIds": "사본에 새 ID 부여",
   "disks.newIdsHint": "이 이미지의 원본 디스크가 연결되어 있습니다. 새 ID가 없으면 사본은 여기서 오프라인 상태로 남고 원본의 ID를 유지합니다. 원본을 대체할 디스크라면 이것이 맞습니다. 새 ID를 주면 두 디스크를 이 컴퓨터에서 나란히 쓸 수 있습니다.",

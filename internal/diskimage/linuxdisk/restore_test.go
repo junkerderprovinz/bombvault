@@ -1,6 +1,7 @@
 package linuxdisk
 
 import (
+	"fmt"
 	"slices"
 	"strings"
 	"testing"
@@ -149,19 +150,6 @@ func TestRestoreFormatsLUKSAfreshWithoutAHeader(t *testing.T) {
 	f := lines[indexOf(t, lines, "cryptsetup luksFormat")]
 	if !strings.Contains(f, "--uuid "+sel.Crypts[0].UUID) || !strings.Contains(f, "--type luks2") || !strings.HasSuffix(f, "/dev/sdc1 -") {
 		t.Fatalf("luksFormat: %s", f)
-	}
-}
-
-func TestRestoreRefusesAnAttachedVolumeGroupOfTheSameName(t *testing.T) {
-	s := probe577(t)
-	sel, _ := s.Select([]string{"loop0", "loop1"})
-	_, err := PlanRestore(sel, PlanSet(sel), RestoreOptions{
-		Targets: map[string]string{"loop0": "/dev/vdb", "loop1": "/dev/vdc"}, Mount: "/m",
-		Keys:  map[string][]byte{"*": []byte("pw")},
-		Taken: Taken{Groups: []string{"labvg"}},
-	})
-	if err == nil || !strings.Contains(err.Error(), "labvg") {
-		t.Fatalf("err = %v", err)
 	}
 }
 
@@ -535,18 +523,6 @@ func TestRestoreOpensALUKSContainerThatHoldsAVolumeGroup(t *testing.T) {
 	}
 }
 
-func TestRestoreRefusesAnImportedPoolOfTheSameName(t *testing.T) {
-	all := probeZFSLab(t)
-	s, _ := all.Select([]string{"loop0", "loop1", "loop2"})
-	_, err := PlanRestore(s, PlanSet(s), RestoreOptions{
-		Targets: map[string]string{"loop0": "/dev/vdb", "loop1": "/dev/vdc", "loop2": "/dev/vdd"}, Mount: "/m",
-		Taken: Taken{Pools: []string{"labzfs"}},
-	})
-	if err == nil || !strings.Contains(err.Error(), "labzfs") {
-		t.Fatalf("err = %v", err)
-	}
-}
-
 // zfsRootSystem boots from a pool: grub and the kernels on an ext4 /boot,
 // the root file system a dataset of rpool.
 func zfsRootSystem() Stack {
@@ -674,5 +650,99 @@ func TestRestoreOnOtherHardwareLeavesADiskWithoutTheSystemAlone(t *testing.T) {
 	}
 	if len(rp.Notes) != 0 {
 		t.Fatalf("notes = %+v", rp.Notes)
+	}
+}
+
+// counter hands out UUIDs that count up, so a test can name each one.
+func counter() func() string {
+	n := 0
+	return func() string {
+		n++
+		return fmt.Sprintf("%08x-0000-4000-8000-%012x", n, n)
+	}
+}
+
+func TestRestoreRenamesAVolumeGroupWhoseNameIsTakenAndGivesItNewIDs(t *testing.T) {
+	meta := "contents = \"Text Format Volume Group\"\n\nlabvg {\n\tid = \"fBH5cY-fMwT-aqbH-QBWK-jwq0-2gjw-2nVyV4\"\n\tphysical_volumes {\n\t\tpv0 {\n\t\t\tid = \"aF07dN-Tgox-3KYH-HwgW-9Uqr-kfDo-TriJcA\"\n\t\t}\n\t}\n}\n"
+	records := map[string][]byte{"sfdisk/loop0.dump": []byte("label: gpt\n"), "sfdisk/loop1.dump": []byte("label: gpt\n"), "lvm/labvg.vg": []byte(meta)}
+	s := probe577(t)
+	sel, _ := s.Select([]string{"loop0", "loop1"})
+	for _, c := range sel.Crypts {
+		records["luks/"+c.UUID+".img"] = []byte("header")
+	}
+	rp, lines := restore577(t, RestoreOptions{
+		Mount: "/mnt/restore", Keys: map[string][]byte{"*": []byte("pw")}, Records: records,
+		Taken:   Taken{Groups: []string{"labvg"}, PVs: []string{"aF07dN-Tgox-3KYH-HwgW-9Uqr-kfDo-TriJcA"}},
+		NewUUID: counter(),
+	})
+	newPV := "000000-0200-0040-0080-0000-0000-000002"
+	indexOf(t, lines, "pvcreate --force --force --yes --uuid "+newPV+" --restorefile @lvm/labvg_restored.vg /dev/vdb3")
+	indexOf(t, lines, "vgcfgrestore --file @lvm/labvg_restored.vg labvg_restored")
+	indexOf(t, lines, "vgchange --activate y labvg_restored")
+	indexOf(t, lines, "cryptsetup luksHeaderRestore --batch-mode /dev/labvg_restored/root")
+	got := string(rp.Records["lvm/labvg_restored.vg"])
+	if !strings.Contains(got, "\nlabvg_restored {\n") || !strings.Contains(got, `id = "`+newPV+`"`) || strings.Contains(got, "fBH5cY") || strings.Contains(got, "aF07dN") {
+		t.Errorf("the metadata of the renamed group:\n%s", got)
+	}
+	if !slices.Contains(rp.Renamed, Rename{Kind: RenameGroup, From: "labvg", To: "labvg_restored"}) {
+		t.Errorf("renamed = %+v", rp.Renamed)
+	}
+	if !slices.ContainsFunc(rp.Notes, func(n Note) bool {
+		return n.Code == NoteGroupRenamed && n.Args["from"] == "labvg" && n.Args["to"] == "labvg_restored"
+	}) {
+		t.Errorf("notes = %+v", rp.Notes)
+	}
+	if !slices.ContainsFunc(rp.Steps, func(s Step) bool { return s.Kind == StepFixup }) {
+		t.Error("the system isn't pointed at the new name")
+	}
+	if clean := cmdLines(rp.Cleanup); !slices.Contains(clean, "vgchange --activate n labvg_restored") {
+		t.Errorf("cleanup:\n%s", strings.Join(clean, "\n"))
+	}
+}
+
+func TestRestoreRenamesAPoolWhoseNameIsTaken(t *testing.T) {
+	s := zfsRootSystem()
+	s.Pools[0].Props["bootfs"] = "rpool/ROOT/debian"
+	rp, err := PlanRestore(s, PlanSet(s), RestoreOptions{
+		Targets: map[string]string{"sda": "/dev/vdc"}, Mount: "/m",
+		Records: map[string][]byte{"sfdisk/sda.dump": []byte("label: gpt\n")},
+		Taken:   Taken{Pools: []string{"rpool", "rpool_restored"}},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	lines := cmdLines(rp.Steps)
+	for _, want := range []string{
+		"zpool create -f -R /m -o cachefile=/m.zpool.cache -o ashift=12 -O canmount=off -O mountpoint=/ rpool_restored2 /dev/vdc4",
+		"zfs create -u -o canmount=noauto -o mountpoint=/ rpool_restored2/ROOT/debian",
+		"zpool set bootfs=rpool_restored2/ROOT/debian rpool_restored2",
+		"zfs mount rpool_restored2/ROOT/debian",
+		"zfs mount rpool_restored2/home",
+	} {
+		indexOf(t, lines, want)
+	}
+	if !slices.Contains(rp.Renamed, Rename{Kind: RenamePool, From: "rpool", To: "rpool_restored2"}) {
+		t.Errorf("renamed = %+v", rp.Renamed)
+	}
+	if !slices.ContainsFunc(rp.Notes, func(n Note) bool { return n.Code == NotePoolRenamed && n.Args["to"] == "rpool_restored2" }) {
+		t.Errorf("notes = %+v", rp.Notes)
+	}
+	if clean := cmdLines(rp.Cleanup); !slices.Contains(clean, "zpool export rpool_restored2") {
+		t.Errorf("cleanup:\n%s", strings.Join(clean, "\n"))
+	}
+}
+
+func TestABlockImageStillRefusesAVolumeGroupWhoseNameIsTaken(t *testing.T) {
+	s := probe577(t)
+	sel, _ := s.Select([]string{"loop0", "loop1"})
+	p := PlanSet(sel)
+	p.Mode = ModeBlock
+	_, err := PlanRestore(sel, p, RestoreOptions{
+		Targets: map[string]string{"loop0": "/dev/vdb", "loop1": "/dev/vdc"}, Mount: "/m",
+		Records: map[string][]byte{"lvm/labvg.vg": []byte("labvg {\n}\n")},
+		Taken:   Taken{Groups: []string{"labvg"}},
+	})
+	if err == nil || !strings.Contains(err.Error(), "labvg") {
+		t.Fatalf("err = %v", err)
 	}
 }
