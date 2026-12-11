@@ -294,7 +294,7 @@ export function DiskSetPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const { push } = useToast();
-  const { data, reload } = useDiskData();
+  const { data, refused, reload } = useDiskData();
   const stored = data?.sets.find((s) => s.id === id);
   const creating = id === "new";
   const [draft, setDraft] = useState<DiskSet | null>(null);
@@ -380,6 +380,11 @@ export function DiskSetPage() {
             </Badge>
           )}
         </div>
+        {refused === "admins-only" && (
+          <Note tone="warn" hint={t("disks.refuse.adminsOnlyHint")}>
+            {t("disks.refuse.adminsOnly")}
+          </Note>
+        )}
         {missing && <Note tone="warn">{t("disks.diskMissing")}</Note>}
         {!creating && (
           <div data-spot="disks-tabs" className="mt-2 max-w-xl">

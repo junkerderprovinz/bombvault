@@ -246,7 +246,7 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
 const post = <T>(path: string, body: unknown) => call<T>(path, { method: "POST", body: JSON.stringify(body) });
 
 /** GET /api/disks */
-export const listDisks = () => call<{ ok: boolean; disks: Disk[] }>("/api/disks");
+export const listDisks = () => call<{ ok: boolean; disks: Disk[]; reason?: string }>("/api/disks");
 
 /** GET /api/disks/sets */
 export const listDiskSets = () => call<{ ok: boolean; sets: DiskSet[] }>("/api/disks/sets");

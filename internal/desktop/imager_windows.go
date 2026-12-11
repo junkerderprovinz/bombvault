@@ -38,10 +38,7 @@ func init() {
 func installImager(_ Tools, out io.Writer) int {
 	exe, err := installedExe()
 	if err == nil {
-		var sid string
-		if sid, err = currentUserSID(); err == nil {
-			err = winsvc.Imager.Install(exe, "serve-imager", "--owner", sid)
-		}
+		err = winsvc.Imager.Install(exe, "serve-imager")
 	}
 	if err == nil {
 		err = winsvc.Imager.Start()
@@ -79,20 +76,11 @@ func installedExe() (string, error) {
 	return exe, nil
 }
 
-func currentUserSID() (string, error) {
-	u, err := windows.GetCurrentProcessToken().GetTokenUser()
-	if err != nil {
-		return "", err
-	}
-	return u.User.Sid.String(), nil
-}
-
-// serveImager runs as winsvc.Imager and serves the disks to the owner the
-// install named, over imagerPipe.
+// serveImager runs as winsvc.Imager and serves the disks over imagerPipe to
+// the members of the Administrators, elevated or not.
 func serveImager(args []string, stderr io.Writer) int {
 	fs := flag.NewFlagSet("serve-imager", flag.ContinueOnError)
 	fs.SetOutput(stderr)
-	owner := fs.String("owner", "", "SID of the user whose instance may read the disks")
 	if fs.Parse(args) != nil {
 		return 2
 	}
@@ -109,17 +97,25 @@ func serveImager(args []string, stderr io.Writer) int {
 		defer f.Close() //nolint:errcheck // a log file
 	}
 	err = winsvc.Imager.Run(func(ctx context.Context, _ <-chan winsvc.Event) error {
-		ln, err := ipc.Listen(ipc.At(imagerPipe), ipc.Owner(*owner))
+		ln, err := ipc.Listen(ipc.At(imagerPipe), ipc.Admins())
 		if err != nil {
 			return err
 		}
-		return diskimage.Serve(ctx, ln, diskimage.NewSource(dir))
+		return diskimage.Serve(ctx, ln, diskimage.NewSource(dir), admitAdmins)
 	})
 	if err != nil {
 		log.Printf("fatal: %v", err)
 		return 1
 	}
 	return 0
+}
+
+func admitAdmins(c net.Conn) error {
+	err := ipc.ClientIsAdmin(c)
+	if err != nil {
+		log.Printf("refused a client: %v", err)
+	}
+	return err
 }
 
 func openLog(path string) (*os.File, error) {

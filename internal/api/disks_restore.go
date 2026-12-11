@@ -356,6 +356,8 @@ func diskReason(err error) string {
 		return "not-found"
 	case errors.Is(err, errDiskSetBusy):
 		return "busy"
+	case errors.Is(err, diskimage.ErrNotAllowed):
+		return "admins-only"
 	}
 	return ""
 }

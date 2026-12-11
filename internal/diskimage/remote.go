@@ -33,12 +33,22 @@ type wireLayout struct {
 func toWire(l Layout) wireLayout    { return wireLayout{Layout: l, Head: l.Head, Tail: l.Tail} }
 func (w wireLayout) layout() Layout { l := w.Layout; l.Head, l.Tail = w.Head, w.Tail; return l }
 
+// ErrNotAllowed is the answer to a client the server does not lend its disks.
+var ErrNotAllowed = errors.New("only an administrator of this computer can read its disks")
+
 // Serve answers Remote on ln until ctx ends, reading disks through src. It
 // is how a program with the rights to read disks lends them to one without.
-// Writing to disks is not offered.
-func Serve(ctx context.Context, ln net.Listener, src Source) error {
+// Writing to disks is not offered. A connection admit refuses gets
+// ErrNotAllowed for every request; a nil admit lets every connection in.
+func Serve(ctx context.Context, ln net.Listener, src Source, admit func(net.Conn) error) error {
 	s := &server{src: src, sessions: map[string]*remoteSession{}, idle: remoteIdle, maxRead: maxRemoteRead}
 	srv := &http.Server{Handler: s.routes(), ReadHeaderTimeout: 10 * time.Second}
+	if admit != nil {
+		srv.ConnContext = func(ctx context.Context, c net.Conn) context.Context {
+			return context.WithValue(ctx, refusalKey{}, admit(c))
+		}
+		srv.Handler = refuse(srv.Handler)
+	}
 	stop := make(chan struct{})
 	go func() {
 		t := time.NewTicker(min(time.Minute, s.idle/2))
@@ -62,6 +72,19 @@ func Serve(ctx context.Context, ln net.Listener, src Source) error {
 		return nil
 	}
 	return err
+}
+
+type refusalKey struct{}
+
+// refuse answers a connection admit refused before h sees the request.
+func refuse(h http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if err, _ := r.Context().Value(refusalKey{}).(error); err != nil {
+			http.Error(w, ErrNotAllowed.Error(), http.StatusForbidden)
+			return
+		}
+		h.ServeHTTP(w, r)
+	})
 }
 
 type server struct {
@@ -259,6 +282,10 @@ func (c *remote) call(ctx context.Context, method, path string, in, out any) err
 		return fmt.Errorf("can't reach the disk reader: %w", err)
 	}
 	defer resp.Body.Close() //nolint:errcheck // read to the end below
+	if resp.StatusCode == http.StatusForbidden {
+		_, _ = io.Copy(io.Discard, resp.Body)
+		return ErrNotAllowed
+	}
 	if resp.StatusCode != http.StatusOK {
 		msg, _ := io.ReadAll(io.LimitReader(resp.Body, 4096))
 		return errors.New(string(bytes.TrimSpace(msg)))

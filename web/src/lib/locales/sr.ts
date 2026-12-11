@@ -5805,6 +5805,8 @@ const sr: Partial<Translations> = {
   "disks.refuse.running": "Windows runs from this disk right now. Write it back from the rescue stick.",
   "disks.refuse.stick": "BombVault Rescue runs from this stick right now.",
   "disks.refuse.small": "Smaller than the disk in the image ({size}). Writing onto a smaller disk comes in a later version.",
+  "disks.refuse.adminsOnly": "Слике дискова овог рачунара може да прави само његов администратор.",
+  "disks.refuse.adminsOnlyHint": "Пријавите се администраторским налогом или замолите особу која се стара о рачунару да ваш налог учини администраторским.",
   "disks.systemFromStick": "To write back the disk Windows runs from, start the computer from the rescue stick.",
   "disks.systemFromStickHint": "Windows keeps its own disk busy while it runs. The stick starts the computer without it.",
   "disks.step.layout": "Partitions",

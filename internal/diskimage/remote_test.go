@@ -15,10 +15,11 @@ import (
 	"github.com/junkerderprovinz/bombvault/internal/diskimage"
 )
 
-// countingSource is an ImageSource that can describe a disk and counts how
-// many of the disks it opened were closed.
+// countingSource is an ImageSource that can describe a disk and counts the
+// calls to Open and how many of the disks it opened were closed.
 type countingSource struct {
 	diskimage.ImageSource
+	opened atomic.Int32
 	closed atomic.Int32
 }
 
@@ -37,6 +38,7 @@ func (s *countingSource) Describe(_ context.Context, id diskimage.Identity) (dis
 }
 
 func (s *countingSource) Open(ctx context.Context, ids []diskimage.Identity) ([]diskimage.Disk, error) {
+	s.opened.Add(1)
 	disks, err := s.ImageSource.Open(ctx, ids)
 	for i, d := range disks {
 		disks[i] = countedDisk{Disk: d, closed: &s.closed}
@@ -57,13 +59,18 @@ func (d countedDisk) Close() error {
 // serveRemote serves src on a loopback port and returns a Remote for it.
 func serveRemote(t *testing.T, src diskimage.Source) diskimage.Source {
 	t.Helper()
+	return serveRemoteAdmitting(t, src, nil)
+}
+
+func serveRemoteAdmitting(t *testing.T, src diskimage.Source, admit func(net.Conn) error) diskimage.Source {
+	t.Helper()
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
 		t.Fatal(err)
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	done := make(chan error, 1)
-	go func() { done <- diskimage.Serve(ctx, ln, src) }()
+	go func() { done <- diskimage.Serve(ctx, ln, src, admit) }()
 	t.Cleanup(func() {
 		cancel()
 		if err := <-done; err != nil {
@@ -195,5 +202,21 @@ func TestABackupThroughARemoteSourceStoresTheUsedBlocks(t *testing.T) {
 	d := r.disks[0]
 	if got := segments(t, snap, "SNA", len(d.data)); !bytes.Equal(got, d.view()) {
 		t.Fatal("the segments do not hold the used blocks with zeros elsewhere")
+	}
+}
+
+func TestARemoteSourceTheServerRefusesOpensNoDisk(t *testing.T) {
+	src, _ := twoDisks(t)
+	remote := serveRemoteAdmitting(t, src, func(net.Conn) error { return errors.New("not this one") })
+	ctx := context.Background()
+	if _, err := remote.List(ctx); !errors.Is(err, diskimage.ErrNotAllowed) {
+		t.Fatalf("List gave %v, want ErrNotAllowed", err)
+	}
+	ids := []diskimage.Identity{src.Images[0].Identity}
+	if _, err := remote.Open(ctx, ids); !errors.Is(err, diskimage.ErrNotAllowed) {
+		t.Fatalf("Open gave %v, want ErrNotAllowed", err)
+	}
+	if n := src.opened.Load(); n != 0 {
+		t.Fatalf("the server opened disks %d times for a refused client", n)
 	}
 }

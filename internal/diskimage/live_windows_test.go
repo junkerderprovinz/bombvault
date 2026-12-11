@@ -301,3 +301,30 @@ func copyFile(from, to string) error {
 	}
 	return out.Close()
 }
+
+// TestTheImagerAnswersOnlyAdministrators asks the imager service at
+// BOMBVAULT_LIVE_PIPE for the disks and expects what BOMBVAULT_LIVE_EXPECT
+// says the user running the test gets: "disks" or "refused". It belongs in a
+// test VM, run once as a standard user and once as an administrator who has
+// not elevated.
+func TestTheImagerAnswersOnlyAdministrators(t *testing.T) {
+	pipe, expect := os.Getenv("BOMBVAULT_LIVE_PIPE"), os.Getenv("BOMBVAULT_LIVE_EXPECT")
+	if pipe == "" || expect == "" {
+		t.Skip("set BOMBVAULT_LIVE_PIPE and BOMBVAULT_LIVE_EXPECT inside a test VM")
+	}
+	src := diskimage.Remote(func(ctx context.Context) (net.Conn, error) { return ipc.Dial(ctx, ipc.At(pipe)) })
+	ids, err := src.List(context.Background())
+	switch expect {
+	case "refused":
+		if !errors.Is(err, diskimage.ErrNotAllowed) {
+			t.Fatalf("got %d disks and %v, want ErrNotAllowed", len(ids), err)
+		}
+	case "disks":
+		if err != nil || len(ids) == 0 {
+			t.Fatalf("got %d disks and %v", len(ids), err)
+		}
+	default:
+		t.Fatalf("BOMBVAULT_LIVE_EXPECT %q is neither disks nor refused", expect)
+	}
+	t.Logf("%s: %d disks, %v", expect, len(ids), err)
+}

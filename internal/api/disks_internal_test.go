@@ -116,6 +116,23 @@ func TestTheDiskSectionListsTheAttachedDisks(t *testing.T) {
 	}
 }
 
+// refusingSource is a disk reader that lends its disks to no one, as the
+// imager service answers a user who is no administrator.
+type refusingSource struct{ diskimage.ImageSource }
+
+func (refusingSource) List(context.Context) ([]diskimage.Identity, error) {
+	return nil, diskimage.ErrNotAllowed
+}
+
+func TestADiskReaderThatRefusesTheUserGivesTheAdminsOnlyReason(t *testing.T) {
+	f := newDiskFixture(t)
+	f.svc.SetDiskSource(refusingSource{})
+	res := f.do(http.MethodGet, "/api/disks", nil)
+	if res["ok"] == true || res["reason"] != "admins-only" {
+		t.Errorf("disks = %v, want the admins-only reason", res)
+	}
+}
+
 func TestANewDiskSetGetsAWeeklyImageAMonthlyCheckAndTheBalancedKeepRule(t *testing.T) {
 	f := newDiskFixture(t)
 	id := f.createSet()
