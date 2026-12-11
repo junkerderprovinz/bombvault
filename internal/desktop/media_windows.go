@@ -24,8 +24,14 @@ func writeStick(dataDir string) func(context.Context, string, rescuemedia.Stick,
 // PlatformCommand runs the commands only Windows has, and reports whether
 // args named one.
 func PlatformCommand(args []string) (int, bool) {
-	if len(args) > 0 && args[0] == rescuemedia.WriteCommand {
+	if len(args) == 0 {
+		return 0, false
+	}
+	switch args[0] {
+	case rescuemedia.WriteCommand:
 		return rescuemedia.RunWriteCommand(args[1:]), true
+	case "serve-imager":
+		return serveImager(args[1:], os.Stderr), true
 	}
 	return 0, false
 }

@@ -51,3 +51,10 @@ func TestTheImagerStateFollowsTheServiceAndTheAccount(t *testing.T) {
 		t.Errorf("state = %s, want %s", got, want)
 	}
 }
+
+func TestTheImagerServiceStartsAsAPlatformCommand(t *testing.T) {
+	code, ok := PlatformCommand([]string{"serve-imager", "--no-such-flag"})
+	if !ok || code != 2 {
+		t.Fatalf("PlatformCommand(serve-imager) = %d, %v", code, ok)
+	}
+}
