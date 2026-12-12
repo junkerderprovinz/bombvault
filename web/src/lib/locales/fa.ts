@@ -1987,7 +1987,7 @@ const fa: Partial<Translations> = {
   "relay.lead": "تا برنامه‌هایت بیرون از خانه هم به هم برسند.",
   "relay.offNote": "آن‌وقت باز کردن از بیرون و گوشی بیرون از وای‌فای کار نمی‌کند.",
   "relay.noGroup": "هنوز گروهی نیست",
-  "relay.project": "رلهٔ پروژه",
+  "relay.project": "ParleyPort",
   "relay.own": "رلهٔ شخصی",
   "relay.off": "شبکهٔ خانه",
   "relay.projectSentence": "پروژه ParleyPort را روی {host} به‌صورت رایگان اجرا می‌کند.",

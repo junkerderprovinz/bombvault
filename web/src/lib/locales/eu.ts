@@ -1987,7 +1987,7 @@ const eu: Partial<Translations> = {
   "relay.lead": "Zure aplikazioak etxetik kanpo ere elkarren artean iristeko.",
   "relay.offNote": "Orduan ez dabil kanpotik irekitzea, ezta mugikorra wifitik kanpo ere.",
   "relay.noGroup": "Oraindik talderik ez",
-  "relay.project": "Proiektuaren bitartekaria",
+  "relay.project": "ParleyPort",
   "relay.own": "Norberaren bitartekaria",
   "relay.off": "Etxeko sarea",
   "relay.projectSentence": "Proiektuak ParleyPort {host} helbidean darabil, doan.",

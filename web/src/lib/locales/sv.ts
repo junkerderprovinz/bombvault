@@ -3225,7 +3225,7 @@ const sv: Partial<Translations> = {
   "relay.lead": "Så att dina appar når varandra även när du är borta.",
   "relay.offNote": "Då fungerar inte öppning utifrån och mobilen utanför wifi.",
   "relay.noGroup": "Ingen grupp än",
-  "relay.project": "Projektrelä",
+  "relay.project": "ParleyPort",
   "relay.own": "Eget relä",
   "relay.off": "Hemnätverk",
   "relay.projectSentence": "Projektet driver ParleyPort på {host}, kostnadsfritt.",

@@ -1987,7 +1987,7 @@ const is: Partial<Translations> = {
   "relay.lead": "Svo forritin þín nái saman líka þegar þú ert ekki heima.",
   "relay.offNote": "Þá virkar hvorki að opna að heiman né síminn utan Wi-Fi.",
   "relay.noGroup": "Enn enginn hópur",
-  "relay.project": "Verkefnis-relay",
+  "relay.project": "ParleyPort",
   "relay.own": "Eigið relay",
   "relay.off": "Heimanet",
   "relay.projectSentence": "Verkefnið keyrir ParleyPort á {host}, án endurgjalds.",

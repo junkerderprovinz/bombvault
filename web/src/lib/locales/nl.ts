@@ -3225,7 +3225,7 @@ const nl: Partial<Translations> = {
   "relay.lead": "Zodat je apps elkaar ook onderweg vinden.",
   "relay.offNote": "Openen van buitenaf en de telefoon buiten je wifi werken dan niet.",
   "relay.noGroup": "Nog geen groep",
-  "relay.project": "Projectrelay",
+  "relay.project": "ParleyPort",
   "relay.own": "Eigen relay",
   "relay.off": "Thuisnetwerk",
   "relay.projectSentence": "Het project draait ParleyPort op {host}, gratis.",

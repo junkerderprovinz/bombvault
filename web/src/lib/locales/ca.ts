@@ -1987,7 +1987,7 @@ const ca: Partial<Translations> = {
   "relay.lead": "Perquè les teves apps s'arribin també quan ets fora de casa.",
   "relay.offNote": "Llavors no funcionen ni obrir des de fora ni el mòbil fora de la wifi.",
   "relay.noGroup": "Encara sense grup",
-  "relay.project": "Repetidor del projecte",
+  "relay.project": "ParleyPort",
   "relay.own": "Repetidor propi",
   "relay.off": "Xarxa de casa",
   "relay.projectSentence": "El projecte fa funcionar ParleyPort a {host}, gratuïtament.",

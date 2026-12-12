@@ -1987,7 +1987,7 @@ const bg: Partial<Translations> = {
   "relay.lead": "За да се достигат приложенията ти и извън дома.",
   "relay.offNote": "Тогава отварянето отвън и телефонът извън Wi-Fi не работят.",
   "relay.noGroup": "Все още без група",
-  "relay.project": "Препредавател на проекта",
+  "relay.project": "ParleyPort",
   "relay.own": "Собствен препредавател",
   "relay.off": "Домашна мрежа",
   "relay.projectSentence": "Проектът поддържа ParleyPort на {host}, безплатно.",

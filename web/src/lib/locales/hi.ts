@@ -1987,7 +1987,7 @@ const hi: Partial<Translations> = {
   "relay.lead": "ताकि आपके ऐप्स घर से बाहर भी एक-दूसरे तक पहुँचें।",
   "relay.offNote": "तब बाहर से खोलना और Wi-Fi के बाहर फ़ोन काम नहीं करते।",
   "relay.noGroup": "अभी तक कोई समूह नहीं",
-  "relay.project": "प्रोजेक्ट रिले",
+  "relay.project": "ParleyPort",
   "relay.own": "अपना रिले",
   "relay.off": "घर का नेटवर्क",
   "relay.projectSentence": "प्रोजेक्ट {host} पर ParleyPort मुफ़्त में चलाता है।",

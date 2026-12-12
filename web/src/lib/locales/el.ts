@@ -3225,7 +3225,7 @@ const el: Partial<Translations> = {
   "relay.lead": "Για να βρίσκονται οι εφαρμογές σας μεταξύ τους και όταν είστε έξω.",
   "relay.offNote": "Τότε δεν λειτουργούν το άνοιγμα από έξω και το κινητό εκτός Wi-Fi.",
   "relay.noGroup": "Ακόμη χωρίς ομάδα",
-  "relay.project": "Αναμεταδότης του έργου",
+  "relay.project": "ParleyPort",
   "relay.own": "Δικός σας αναμεταδότης",
   "relay.off": "Οικιακό δίκτυο",
   "relay.projectSentence": "Το έργο λειτουργεί το ParleyPort στο {host}, δωρεάν.",

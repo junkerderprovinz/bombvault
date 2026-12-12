@@ -3226,7 +3226,7 @@ const th: Partial<Translations> = {
   "relay.lead": "เพื่อให้แอปของคุณติดต่อกันได้แม้อยู่นอกบ้าน",
   "relay.offNote": "เมื่อนั้นการเปิดจากนอกบ้านและมือถือนอก Wi-Fi จะใช้ไม่ได้",
   "relay.noGroup": "ยังไม่มีกลุ่ม",
-  "relay.project": "รีเลย์ของโครงการ",
+  "relay.project": "ParleyPort",
   "relay.own": "รีเลย์ของตัวเอง",
   "relay.off": "เครือข่ายบ้าน",
   "relay.projectSentence": "โครงการเปิด ParleyPort ไว้ที่ {host} ให้ใช้ฟรี",

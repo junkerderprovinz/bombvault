@@ -3226,7 +3226,7 @@ const ro: Partial<Translations> = {
   "relay.lead": "Ca aplicațiile tale să se găsească și când nu ești acasă.",
   "relay.offNote": "Atunci nu merg deschiderea din afara casei și telefonul în afara Wi-Fi.",
   "relay.noGroup": "Încă niciun grup",
-  "relay.project": "Relay de proiect",
+  "relay.project": "ParleyPort",
   "relay.own": "Relay propriu",
   "relay.off": "Rețeaua de acasă",
   "relay.projectSentence": "Proiectul rulează ParleyPort la {host}, gratuit.",

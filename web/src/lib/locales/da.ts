@@ -3225,7 +3225,7 @@ const da: Partial<Translations> = {
   "relay.lead": "Så dine apps kan nå hinanden, også når du er ude.",
   "relay.offNote": "Så virker åbning udefra og telefonen uden for dit wifi ikke.",
   "relay.noGroup": "Ingen gruppe endnu",
-  "relay.project": "Projektets videresender",
+  "relay.project": "ParleyPort",
   "relay.own": "Egen videresender",
   "relay.off": "Hjemmenetværk",
   "relay.projectSentence": "Projektet driver ParleyPort på {host} gratis.",

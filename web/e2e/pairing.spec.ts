@@ -169,11 +169,11 @@ async function stage(page: Page, f: Instance): Promise<void> {
 // The settings search bar comes and goes with the direction the page scrolls
 // and moves the cards as it does. A radio is scrolled into view and left a
 // moment for that before it is pressed, so the press does not scroll again.
-const RELAY_ROUTES = ["Projekt-Relay", "Eigenes Relay", "Heimnetz"];
+const RELAY_ROUTES = ["ParleyPort", "Eigenes Relay", "Heimnetz"];
 
 /** The relay route picker: its radios, or on a phone the list they fold into. */
 function relayList(page: Page): Locator {
-  return page.locator("[data-listed]").filter({ hasText: "Projekt-Relay" }).getByRole("combobox");
+  return page.locator("[data-listed]").filter({ hasText: "ParleyPort" }).getByRole("combobox");
 }
 
 async function pickRelay(page: Page, name: string): Promise<void> {

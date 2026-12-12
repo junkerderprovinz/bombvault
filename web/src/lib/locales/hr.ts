@@ -1987,7 +1987,7 @@ const hr: Partial<Translations> = {
   "relay.lead": "Da se vaše aplikacije dosegnu i kad niste kod kuće.",
   "relay.offNote": "Tada ne rade otvaranje izvana ni telefon izvan Wi-Fi mreže.",
   "relay.noGroup": "Još nema skupine",
-  "relay.project": "Relej projekta",
+  "relay.project": "ParleyPort",
   "relay.own": "Vlastiti relej",
   "relay.off": "Kućna mreža",
   "relay.projectSentence": "Projekt pokreće ParleyPort na {host}, besplatno.",

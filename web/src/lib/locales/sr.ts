@@ -1981,7 +1981,7 @@ const sr: Partial<Translations> = {
   "relay.lead": "Да би се твоје апликације налазиле и ван куће.",
   "relay.offNote": "Тада не раде отварање ван куће ни телефон ван Wi-Fi мреже.",
   "relay.noGroup": "Још нема групе",
-  "relay.project": "Пројектни релеј",
+  "relay.project": "ParleyPort",
   "relay.own": "Сопствени релеј",
   "relay.off": "Кућна мрежа",
   "relay.projectSentence": "Пројекат бесплатно води ParleyPort на {host}.",

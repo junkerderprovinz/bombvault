@@ -1987,7 +1987,7 @@ const lv: Partial<Translations> = {
   "relay.lead": "Lai jūsu lietotnes sasniegtu cita citu arī ārpus mājām.",
   "relay.offNote": "Tad nedarbojas atvēršana no citurienes un telefons ārpus Wi-Fi.",
   "relay.noGroup": "Vēl nav grupas",
-  "relay.project": "Projekta relay",
+  "relay.project": "ParleyPort",
   "relay.own": "Savs relay",
   "relay.off": "Mājas tīkls",
   "relay.projectSentence": "Projekts bez maksas uztur ParleyPort adresē {host}.",

@@ -3223,7 +3223,7 @@ const cs: Partial<Translations> = {
   "relay.lead": "Aby se tvé aplikace zastihly i na cestách.",
   "relay.offNote": "Otevírání na cestách a telefon mimo Wi-Fi pak nefungují.",
   "relay.noGroup": "Zatím žádná skupina",
-  "relay.project": "Přeposílač projektu",
+  "relay.project": "ParleyPort",
   "relay.own": "Vlastní přeposílač",
   "relay.off": "Domácí síť",
   "relay.projectSentence": "Projekt provozuje ParleyPort na {host} zdarma.",

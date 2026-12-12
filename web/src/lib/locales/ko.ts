@@ -3216,7 +3216,7 @@ const ko: Partial<Translations> = {
   "relay.lead": "밖에서도 앱끼리 서로 닿을 수 있게 해 줍니다.",
   "relay.offNote": "그러면 밖에서 열기와 Wi-Fi 밖의 휴대폰은 안 됩니다.",
   "relay.noGroup": "아직 그룹 없음",
-  "relay.project": "프로젝트 릴레이",
+  "relay.project": "ParleyPort",
   "relay.own": "자체 릴레이",
   "relay.off": "집 네트워크",
   "relay.projectSentence": "프로젝트가 {host}에서 무료로 ParleyPort를 운영합니다.",

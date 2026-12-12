@@ -1987,7 +1987,7 @@ const gl: Partial<Translations> = {
   "relay.lead": "Para que as túas apps se atopen tamén cando estás fóra da casa.",
   "relay.offNote": "Entón non funcionan nin abrir desde fóra nin o móbil fóra da wifi.",
   "relay.noGroup": "Aínda sen grupo",
-  "relay.project": "Relé do proxecto",
+  "relay.project": "ParleyPort",
   "relay.own": "Relé propio",
   "relay.off": "Rede da casa",
   "relay.projectSentence": "O proxecto executa ParleyPort en {host}, de balde.",

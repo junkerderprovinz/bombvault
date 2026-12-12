@@ -1987,7 +1987,7 @@ const ms: Partial<Translations> = {
   "relay.lead": "Supaya apl anda boleh berhubung walaupun di luar rumah.",
   "relay.offNote": "Membuka dari luar dan telefon di luar Wi-Fi tidak akan berfungsi.",
   "relay.noGroup": "Belum ada kumpulan",
-  "relay.project": "Relay projek",
+  "relay.project": "ParleyPort",
   "relay.own": "Relay sendiri",
   "relay.off": "Rangkaian rumah",
   "relay.projectSentence": "Projek ini menjalankan ParleyPort di {host}, secara percuma.",

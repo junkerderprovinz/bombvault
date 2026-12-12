@@ -3216,7 +3216,7 @@ const ja: Partial<Translations> = {
   "relay.lead": "外出先でもアプリ同士がつながるようにします。",
   "relay.offNote": "その場合、外出先から開くことと Wi-Fi 外のスマホは使えません。",
   "relay.noGroup": "まだグループなし",
-  "relay.project": "プロジェクトのリレー",
+  "relay.project": "ParleyPort",
   "relay.own": "自分のリレー",
   "relay.off": "家のネットワーク",
   "relay.projectSentence": "プロジェクトが{host}で ParleyPort を無料で運用しています。",

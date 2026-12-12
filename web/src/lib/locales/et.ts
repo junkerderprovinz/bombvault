@@ -1987,7 +1987,7 @@ const et: Partial<Translations> = {
   "relay.lead": "Et su rakendused leiaksid teineteist ka kodust eemal.",
   "relay.offNote": "Siis ei tööta avamine väljastpoolt ega telefon väljaspool Wi-Fi-t.",
   "relay.noGroup": "Veel grupita",
-  "relay.project": "Projekti edastaja",
+  "relay.project": "ParleyPort",
   "relay.own": "Oma edastaja",
   "relay.off": "Koduvõrk",
   "relay.projectSentence": "Projekt haldab ParleyPorti aadressil {host} tasuta.",

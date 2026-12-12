@@ -3225,7 +3225,7 @@ const tr: Partial<Translations> = {
   "relay.lead": "Uygulamaların evden uzaktayken de birbirine ulaşsın diye.",
   "relay.offNote": "O zaman dışarıdan açmak ve Wi-Fi dışında telefon çalışmaz.",
   "relay.noGroup": "Henüz grup yok",
-  "relay.project": "Proje rölesi",
+  "relay.project": "ParleyPort",
   "relay.own": "Kendi rölen",
   "relay.off": "Ev ağı",
   "relay.projectSentence": "Proje, ParleyPort'u {host} adresinde ücretsiz olarak işletir.",

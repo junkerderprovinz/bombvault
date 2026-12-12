@@ -3225,7 +3225,7 @@ const fi: Partial<Translations> = {
   "relay.lead": "Jotta sovelluksesi tavoittavat toisensa myös kodin ulkopuolelta.",
   "relay.offNote": "Silloin avaaminen kodin ulkopuolelta ja puhelin Wi-Fin ulkopuolella eivät toimi.",
   "relay.noGroup": "Ei vielä ryhmää",
-  "relay.project": "Projektin rele",
+  "relay.project": "ParleyPort",
   "relay.own": "Oma rele",
   "relay.off": "Kotiverkko",
   "relay.projectSentence": "Projekti ylläpitää ParleyPortia osoitteessa {host}, maksutta.",

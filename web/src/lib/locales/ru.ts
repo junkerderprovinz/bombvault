@@ -3223,7 +3223,7 @@ const ru: Partial<Translations> = {
   "relay.lead": "Чтобы ваши приложения находили друг друга и вне дома.",
   "relay.offNote": "Тогда не работают открытие вне дома и телефон вне Wi-Fi.",
   "relay.noGroup": "Группы пока нет",
-  "relay.project": "Relay проекта",
+  "relay.project": "ParleyPort",
   "relay.own": "Собственный Relay",
   "relay.off": "Домашняя сеть",
   "relay.projectSentence": "Проект бесплатно предоставляет ParleyPort по адресу {host}.",

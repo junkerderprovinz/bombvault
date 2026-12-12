@@ -3226,7 +3226,7 @@ const ar: Partial<Translations> = {
   "relay.lead": "لكي تصل تطبيقاتك إلى بعضها من أي مكان، لا في المنزل فقط.",
   "relay.offNote": "عندها لا يعمل الفتح من خارج المنزل ولا الهاتف خارج شبكة Wi-Fi.",
   "relay.noGroup": "بلا مجموعة بعد",
-  "relay.project": "مُرحِّل المشروع",
+  "relay.project": "ParleyPort",
   "relay.own": "مُرحِّل خاص",
   "relay.off": "الشبكة المنزلية",
   "relay.projectSentence": "يشغّل المشروع ParleyPort على {host} مجانًا.",

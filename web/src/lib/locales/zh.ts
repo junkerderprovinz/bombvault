@@ -3216,7 +3216,7 @@ const zh: Partial<Translations> = {
   "relay.lead": "让你的应用在外面也能互相找到。",
   "relay.offNote": "这样从外面打开和离开 Wi-Fi 的手机都用不了。",
   "relay.noGroup": "还没有组",
-  "relay.project": "项目中继",
+  "relay.project": "ParleyPort",
   "relay.own": "自建中继",
   "relay.off": "家庭网络",
   "relay.projectSentence": "项目在 {host} 免费提供 ParleyPort。",

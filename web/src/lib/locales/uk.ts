@@ -3223,7 +3223,7 @@ const uk: Partial<Translations> = {
   "relay.lead": "Щоб ваші застосунки знаходили одне одного й поза домом.",
   "relay.offNote": "Тоді не працюють відкриття поза домом і телефон поза Wi-Fi.",
   "relay.noGroup": "Ще немає групи",
-  "relay.project": "Реле проєкту",
+  "relay.project": "ParleyPort",
   "relay.own": "Власне реле",
   "relay.off": "Домашня мережа",
   "relay.projectSentence": "Проєкт безкоштовно надає ParleyPort за адресою {host}.",

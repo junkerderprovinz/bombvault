@@ -1987,7 +1987,7 @@ const lt: Partial<Translations> = {
   "relay.lead": "Kad tavo programos pasiektų viena kitą ir ne namie.",
   "relay.offNote": "Tada neveiks atidarymas iš kitur ir telefonas už Wi-Fi ribų.",
   "relay.noGroup": "Dar nėra grupės",
-  "relay.project": "Projekto relay",
+  "relay.project": "ParleyPort",
   "relay.own": "Savas relay",
   "relay.off": "Namų tinklas",
   "relay.projectSentence": "Projektas nemokamai valdo ParleyPort adresu {host}.",
