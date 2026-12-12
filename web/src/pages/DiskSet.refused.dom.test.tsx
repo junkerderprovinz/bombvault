@@ -3,7 +3,7 @@
  * A person who is no administrator of the computer gets no disks from the
  * disk reader, and the image set says why instead of an empty list.
  */
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 
@@ -27,7 +27,16 @@ vi.mock("../lib/disks", async (importOriginal) => {
 
 const { DiskSetPage } = await import("./DiskSet");
 
-afterEach(cleanup);
+class NoopEventSource {
+  onmessage: ((ev: MessageEvent<string>) => void) | null = null;
+  close() {}
+}
+
+beforeEach(() => vi.stubGlobal("EventSource", NoopEventSource));
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 describe("an image set the disk reader refuses", () => {
   it("says that only an administrator can read the disks", async () => {

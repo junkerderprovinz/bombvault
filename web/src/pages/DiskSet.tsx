@@ -1,7 +1,7 @@
 // One image set: which disks it images, when and where to, how long it keeps
 // its images, and the checks that show an image would start again. Under
 // "new" the same form sets up a set, and the tabs come once it exists.
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { EmptyState } from "@glimstone/react/EmptyState";
 
@@ -30,6 +30,7 @@ import { IMAGE_KEEP_PRESETS, backUpDiskSet, hasBitLocker, type Disk, hasLinux, h
 import { humanBytes } from "../lib/forecast";
 import { useT, type TranslationKey } from "../lib/i18n";
 import { presetOf, type KeepCounts, type KeepPreset } from "../lib/keepPlan";
+import { useProgress } from "../lib/progress";
 import { PAGE_SHELL_RESPONSIVE } from "../lib/pageShell";
 import { formatRecent } from "../lib/reltime";
 import { useToast } from "../lib/toast";
@@ -87,15 +88,20 @@ function keepSentence(t: (key: TranslationKey) => string, keep: KeepCounts): str
   return parts.length === 0 ? t("disks.keep.all") : t("disks.keep.summary").replace("{list}", parts.join(", "));
 }
 
-function ImagesTab({ set, nextHue }: { set: DiskSet; nextHue: () => number }) {
+// Listing the images counts them on the server too, so onListed lets the page
+// read the set's counts again. version lists them anew after an image run.
+function ImagesTab({ set, version, onListed, nextHue }: { set: DiskSet; version: number; onListed: () => void; nextHue: () => number }) {
   const { t, lang } = useT();
   const navigate = useNavigate();
   const [images, setImages] = useState<DiskImage[] | null>(null);
   useEffect(() => {
     listDiskImages(set.id)
-      .then((res) => setImages(res.images ?? []))
+      .then((res) => {
+        setImages(res.images ?? []);
+        onListed();
+      })
       .catch(() => setImages([]));
-  }, [set.id]);
+  }, [set.id, version, onListed]);
   return (
     <Card title={t("disks.tab.images")} hint={t("disks.imagesHint")} hueIndex={nextHue()}>
       {!images ? (
@@ -296,9 +302,20 @@ export function DiskSetPage() {
   const location = useLocation();
   const { push } = useToast();
   const { data, refused, reload } = useDiskData();
+  const progress = useProgress();
   const stored = data?.sets.find((s) => s.id === id);
   const creating = id === "new";
   const [draft, setDraft] = useState<DiskSet | null>(null);
+  const running = !!stored && progress[`disks:${stored.name}`]?.active === true;
+  const [imagesVersion, setImagesVersion] = useState(0);
+  const wasRunning = useRef(false);
+  useEffect(() => {
+    if (wasRunning.current && !running) {
+      reload();
+      setImagesVersion((v) => v + 1);
+    }
+    wasRunning.current = running;
+  }, [running, reload]);
   const tab = (new URLSearchParams(location.search).get("tab") as Tab | null) ?? (creating ? "settings" : "images");
   const nextHue = hueCounter();
 
@@ -348,12 +365,14 @@ export function DiskSetPage() {
   }
 
   const disks = setDisks(draft, data.disks);
+  // The draft holds what the form edits, the stored set what the runs did.
+  const done = stored ?? draft;
   const line = creating
     ? t("disks.newLine")
     : [
-        draft.lastImage > 0 ? t("disks.lastImage").replace("{when}", formatRecent(draft.lastImage, lang)) : t("disks.noImageYet"),
-        t("disks.imageCount", draft.imageCount),
-        draft.storedBytes > 0 ? t("disks.stored").replace("{size}", humanBytes(draft.storedBytes)) : undefined,
+        done.lastImage > 0 ? t("disks.lastImage").replace("{when}", formatRecent(done.lastImage, lang)) : t("disks.noImageYet"),
+        t("disks.imageCount", done.imageCount),
+        done.storedBytes > 0 ? t("disks.stored").replace("{size}", humanBytes(done.storedBytes)) : undefined,
       ]
         .filter(Boolean)
         .join(" · ");
@@ -376,8 +395,8 @@ export function DiskSetPage() {
             <span className="text-sm text-stone-textMuted">{line}</span>
           </div>
           {!creating && (
-            <Badge tone={draft.lastImage === 0 ? "warn" : draft.lastOk ? "ok" : "fail"}>
-              {draft.lastImage === 0 ? t("backups.status.notProtected") : draft.lastOk ? t("ransomware.protGreen") : t("run.statusFailed")}
+            <Badge tone={done.lastImage === 0 ? "warn" : done.lastOk ? "ok" : "fail"}>
+              {done.lastImage === 0 ? t("backups.status.notProtected") : done.lastOk ? t("ransomware.protGreen") : t("run.statusFailed")}
             </Badge>
           )}
         </div>
@@ -408,7 +427,7 @@ export function DiskSetPage() {
       </div>
 
       <ImagerCard onReady={reload} />
-      {tab === "images" && !creating && <ImagesTab set={draft} nextHue={nextHue} />}
+      {tab === "images" && !creating && <ImagesTab set={draft} version={imagesVersion} onListed={reload} nextHue={nextHue} />}
       {tab === "settings" && <SetForm draft={draft} onChange={(next) => void change(next)} disks={data.disks} locations={data.locations} nextHue={nextHue} />}
       {tab === "verify" && !creating && <DrillCards set={draft} onChanged={(next) => setDraft(next)} nextHue={nextHue} />}
 
@@ -421,9 +440,9 @@ export function DiskSetPage() {
               label={t("disks.restoreThis")}
               glyph={<IconRestore />}
               onClick={() => navigate(`/disks/restore?set=${encodeURIComponent(draft.id)}`)}
-              disabled={draft.lastImage === 0}
+              disabled={done.lastImage === 0}
             />
-            <PageAction primary label={t("containers.backupNow")} glyph={<IconBackupNow />} onClick={() => void backUp()} />
+            <PageAction primary label={t("containers.backupNow")} glyph={<IconBackupNow />} onClick={() => void backUp()} busy={running} disabled={running} />
           </>
         )}
       </PageActions>
