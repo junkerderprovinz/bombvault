@@ -21,7 +21,7 @@ jobs:
       - run: go build ./...
       - run: go vet ./...
       - uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9
-        with: { version: v2.15.0 }
+        with: { version: v2.16.0 }
   windows:
     # Path handling, the restic and node link clients and the start of a node
     # installed on a computer have to work on a Windows host too. The other
