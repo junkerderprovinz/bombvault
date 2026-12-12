@@ -273,10 +273,12 @@ func open(paths config.NativePaths, t Tools) (*Instance, error) {
 	return &Instance{Pages: pages, media: media, core: core, scheduler: scheduler, endWork: endWork}, nil
 }
 
-// rescueMedia is the rescue stick page, which keeps the ISO below dataDir.
+// rescueMedia is the rescue stick page, which keeps the ISO below dataDir. The
+// app is built with the tag, v included, while the ISO and the version file on
+// a stick name the bare number.
 func rescueMedia(dataDir string) *rescuemedia.Media {
 	return &rescuemedia.Media{
-		Version: api.Version,
+		Version: strings.TrimPrefix(api.Version, "v"),
 		Dir:     filepath.Join(dataDir, "rescue"),
 		BaseURL: rescuemedia.ReleaseURL,
 		Client:  &http.Client{},

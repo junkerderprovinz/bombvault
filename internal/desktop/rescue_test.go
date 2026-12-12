@@ -10,7 +10,9 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/junkerderprovinz/bombvault/internal/api"
 	"github.com/junkerderprovinz/bombvault/internal/rescue"
+	"github.com/junkerderprovinz/bombvault/internal/rescuemedia"
 )
 
 func openRescue(t *testing.T) *Rescue {
@@ -88,5 +90,19 @@ func TestTheRescueReadsSecureBootFromTheFirmwareVariable(t *testing.T) {
 		if got := secureBoot(dir); got != want {
 			t.Errorf("variable %d: Secure Boot %v, want %v", value, got, want)
 		}
+	}
+}
+
+func TestATaggedAppWantsTheRescueISOOfItsRelease(t *testing.T) {
+	was := api.Version
+	t.Cleanup(func() { api.Version = was })
+	api.Version = "v10.8.1"
+
+	m := rescueMedia(t.TempDir())
+	if m.Version != "10.8.1" {
+		t.Fatalf("version = %q, want 10.8.1 as the ISO and the stick name it", m.Version)
+	}
+	if got := rescuemedia.ISOName(m.Version); got != "bombvault-rescue-10.8.1-amd64.iso" {
+		t.Fatalf("ISO = %q", got)
 	}
 }
