@@ -63,7 +63,8 @@ lb build
 
 iso=bombvault-rescue-amd64.hybrid.iso
 esp=$(sfdisk --dump "$iso" | awk '/type=ef/ { sub(/,/, "", $4); print $4 }')
-echo "boot partition version: $(mtype -i "$iso@@$((esp * 512))" ::bombvault-rescue-version.txt)"
+onboot=$(mtype -i "$iso@@$((esp * 512))" ::bombvault-rescue-version.txt)
+[ "$(echo "$onboot" | tr -d '\r\n')" = "$version" ] || { echo "the boot partition says version '$onboot'" >&2; exit 1; }
 
 mkdir -p "$out"
 mv "$iso" "$out/bombvault-rescue-$version-amd64.iso"
