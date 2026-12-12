@@ -131,7 +131,7 @@ jobs:
           exit-code: "0"
       - name: Upload Trivy results to the Security tab
         if: ${{ github.event_name != 'pull_request' }}
-        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4
+        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4
         # A code-scanning outage on GitHub must not stop the image.
         continue-on-error: true
         with:
