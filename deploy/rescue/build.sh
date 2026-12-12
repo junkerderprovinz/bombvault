@@ -12,14 +12,15 @@ out=$3
 here=$(cd "$(dirname "$0")" && pwd)
 
 apt-get -o Acquire::Retries=5 update
-apt-get -o Acquire::Retries=5 install -y --no-install-recommends live-build ca-certificates cpio
+apt-get -o Acquire::Retries=5 install -y --no-install-recommends live-build ca-certificates cpio mtools fdisk
 
 work=$(mktemp -d)
 cp -r "$here/config" "$work/"
 install -D -m 0755 "$app" "$work/config/includes.chroot/usr/bin/bombvault-desktop"
 chmod 0755 "$work"/config/hooks/normal/*.hook.*
 # The app reads the version of a stick from the ISO's application name on
-# Linux and from this file under the stick's drive letter on Windows.
+# Linux and from this file on Windows, which mounts only the boot partition,
+# so a hook copies it there as well.
 mkdir -p "$work/config/includes.binary"
 echo "$version" > "$work/config/includes.binary/bombvault-rescue-version.txt"
 # The settings take one whole sector, which the app that writes the stick
@@ -60,6 +61,10 @@ lb config \
 
 lb build
 
+iso=bombvault-rescue-amd64.hybrid.iso
+esp=$(sfdisk --dump "$iso" | awk '/type=ef/ { sub(/,/, "", $4); print $4 }')
+echo "boot partition version: $(mtype -i "$iso@@$((esp * 512))" ::bombvault-rescue-version.txt)"
+
 mkdir -p "$out"
-mv bombvault-rescue-amd64.hybrid.iso "$out/bombvault-rescue-$version-amd64.iso"
+mv "$iso" "$out/bombvault-rescue-$version-amd64.iso"
 ls -l "$out"

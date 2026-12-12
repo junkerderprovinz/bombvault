@@ -47,8 +47,8 @@ func usbDisks(ctx context.Context) ([]usbDisk, error) {
 	return disks, nil
 }
 
-// versionFile names the rescue version in the root of the ISO, which
-// Windows shows under the stick's drive letter.
+// versionFile names the rescue version in the root of the stick's boot
+// partition, the only one Windows gives a drive letter.
 const versionFile = "bombvault-rescue-version.txt"
 
 // Sticks lists the USB sticks plugged in.

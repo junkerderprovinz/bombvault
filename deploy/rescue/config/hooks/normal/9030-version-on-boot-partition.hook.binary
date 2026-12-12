@@ -1,0 +1,5 @@
+#!/bin/sh
+# Windows mounts only the boot partition of a written stick, so the app reads
+# the stick's version from there.
+set -e
+mcopy -i boot/grub/efi.img bombvault-rescue-version.txt ::bombvault-rescue-version.txt
