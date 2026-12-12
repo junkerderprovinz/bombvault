@@ -87,6 +87,8 @@ If you turn the prompt down, nothing changes and the card offers it again. In a 
 
 The same wizard writes one partition of an image onto a partition of another disk.
 
+An image of a Linux system whose volume group or software RAID array spans several disks comes back onto one disk for each, and the wizard asks for a target for every disk of the image. RAID arrays are created again with their UUID and name. Writing back LUKS volumes asks for their passphrases, and a volume group or pool whose name is already taken on the computer comes back under a free name, with fstab, crypttab and the kernel command line following it.
+
 When you start, BombVault checks the target once more. It turns down a disk or partition the running system starts from or is using, a partition smaller than the one in the image and a disk that changed since the plan, and says why. The disk the system runs from can be written back from the rescue stick.
 
 ### Checking an image {#check}
@@ -120,7 +122,7 @@ Without that, the computer keeps its own folders and schedule. To have the serve
 
 ## Uninstalling {#uninstall}
 
-**Windows installer:** uninstall BombVault under **Settings, Apps**. The uninstaller also removes the sign-in start.
+**Windows installer:** uninstall BombVault under **Settings, Apps**. The uninstaller also removes the sign-in start of every account, the disk helper and the firewall rule the installer added for UDP 8751 and 8753, so your server can find the computer on a private network.
 
 **Windows portable and Linux:** run the program with `uninstall-unit` once to remove the sign-in start, on Linux also with `uninstall-imager` if you set up the disk helper, quit it from the tray and delete the file.
 
