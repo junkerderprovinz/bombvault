@@ -5689,6 +5689,7 @@ const da: Partial<Translations> = {
   "disks.sets": "Images",
   "disks.setsHint": "Et image rummer en hel disk med alle dens partitioner, også Windows eller Linux, så computeren kan starte fra den igen.",
   "disks.noImageYet": "Intet image endnu",
+  "disks.imagesFailed": "Kunne ikke læse images: {error}",
   "disks.imager.title": "Tillad images af hele diske",
   "disks.imager.why": "BombVault har brug for en lille hjælper med administratorrettigheder for at læse en hel disk. Du sætter den op én gang, og derefter kører dine images af sig selv.",
   "disks.imager.promptWindows": "Windows beder dig bekræfte én gang.",

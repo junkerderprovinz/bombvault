@@ -5727,6 +5727,7 @@ const fi: Partial<Translations> = {
   "disks.sets": "Levykuvat",
   "disks.setsHint": "Levykuva sisältää koko levyn osioineen, myös Windowsin tai Linuxin, joten tietokone voi käynnistyä siitä uudelleen.",
   "disks.noImageYet": "Ei vielä levykuvaa",
+  "disks.imagesFailed": "Levykuvia ei voitu lukea: {error}",
   "disks.imager.title": "Salli kokonaisten levyjen levykuvat",
   "disks.imager.why": "Kokonaisen levyn lukemiseen BombVault tarvitsee pienen apuohjelman, jolla on järjestelmänvalvojan oikeudet. Otat sen käyttöön kerran, ja sen jälkeen levykuvasi hoituvat itsestään.",
   "disks.imager.promptWindows": "Windows pyytää sinua vahvistamaan kerran.",

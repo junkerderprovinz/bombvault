@@ -5717,6 +5717,7 @@ const ko: Partial<Translations> = {
   "disks.sets": "이미지",
   "disks.setsHint": "이미지에는 디스크 전체가 파티션과 함께 담깁니다. Windows나 Linux도 들어 있어서 컴퓨터가 다시 그 이미지로 부팅할 수 있습니다.",
   "disks.noImageYet": "아직 이미지가 없습니다",
+  "disks.imagesFailed": "이미지를 읽을 수 없습니다: {error}",
   "disks.imager.title": "디스크 전체 이미지 허용",
   "disks.imager.why": "디스크 전체를 읽으려면 BombVault에 관리자 권한이 있는 작은 도우미가 필요합니다. 한 번만 설정하면 그다음부터는 이미지가 알아서 만들어집니다.",
   "disks.imager.promptWindows": "Windows에서 한 번 확인을 요청합니다.",

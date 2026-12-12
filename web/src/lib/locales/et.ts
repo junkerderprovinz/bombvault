@@ -5738,6 +5738,7 @@ const et: Partial<Translations> = {
   "disks.sets": "Kettatõmmised",
   "disks.setsHint": "Kettatõmmis hoiab tervet ketast koos partitsioonidega, ka Windowsi või Linuxiga, nii et arvuti saab sellest uuesti käivituda.",
   "disks.noImageYet": "Tõmmist veel pole",
+  "disks.imagesFailed": "Tõmmiseid ei õnnestunud lugeda: {error}",
   "disks.imager.title": "Luba terve ketta tõmmised",
   "disks.imager.why": "Terve ketta lugemiseks vajab BombVault väikest administraatoriõigustega abilist. Seadistad selle ühe korra ja edasi käivad sinu tõmmised ise.",
   "disks.imager.promptWindows": "Windows palub sul ühe korra kinnitada.",

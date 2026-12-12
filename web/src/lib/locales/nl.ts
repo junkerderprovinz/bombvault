@@ -5727,6 +5727,7 @@ const nl: Partial<Translations> = {
   "disks.sets": "Images",
   "disks.setsHint": "Een image bevat een hele schijf met al zijn partities, Windows of Linux inbegrepen, zodat de computer er weer van kan opstarten.",
   "disks.noImageYet": "Nog geen image",
+  "disks.imagesFailed": "De images konden niet worden gelezen: {error}",
   "disks.imager.title": "Images van hele schijven toestaan",
   "disks.imager.why": "Om een hele schijf te lezen heeft BombVault een kleine helper met beheerdersrechten nodig. Je stelt hem één keer in, en daarna lopen je images vanzelf.",
   "disks.imager.promptWindows": "Windows vraagt je één keer om te bevestigen.",

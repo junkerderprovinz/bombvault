@@ -392,7 +392,7 @@ export const getDiskBootDrill = (id: string) =>
 export const diskBootScreenUrl = (id: string, at: number) => withinBase(`/api/disks/sets/${encodeURIComponent(id)}/drill/boot/screen?at=${at}`);
 
 /** GET /api/disks/images?set= */
-export const listDiskImages = (set: string) => call<{ ok: boolean; images: DiskImage[] }>(`/api/disks/images?set=${encodeURIComponent(set)}`);
+export const listDiskImages = (set: string) => call<{ ok: boolean; images: DiskImage[]; error?: string }>(`/api/disks/images?set=${encodeURIComponent(set)}`);
 
 /** GET /api/disks/images/{id}/files lists one folder of an image, or its
  *  volumes without a path. A big folder comes in pages: next names the entry

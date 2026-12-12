@@ -94,18 +94,28 @@ function ImagesTab({ set, version, onListed, nextHue }: { set: DiskSet; version:
   const { t, lang } = useT();
   const navigate = useNavigate();
   const [images, setImages] = useState<DiskImage[] | null>(null);
+  // A list that fails keeps the images shown before, since a set whose
+  // storage is away has not lost them.
+  const [failed, setFailed] = useState<string | null>(null);
   useEffect(() => {
     listDiskImages(set.id)
       .then((res) => {
+        if (!res.ok) throw new Error(res.error);
         setImages(res.images ?? []);
+        setFailed(null);
         onListed();
       })
-      .catch(() => setImages([]));
+      .catch((err: unknown) => setFailed(err instanceof Error ? err.message : String(err)));
   }, [set.id, version, onListed]);
   return (
     <Card title={t("disks.tab.images")} hint={t("disks.imagesHint")} hueIndex={nextHue()}>
+      {failed !== null && (
+        <p role="alert" className="mb-2 text-sm text-statusFail">
+          {t("disks.imagesFailed").replace("{error}", failed)}
+        </p>
+      )}
       {!images ? (
-        <p className="text-sm text-stone-textSub">{t("dashboard.checking")}</p>
+        failed === null && <p className="text-sm text-stone-textSub">{t("dashboard.checking")}</p>
       ) : images.length === 0 ? (
         <EmptyState nested glyph={<IconDesktop />} title={t("disks.noImageYet")} hint={t("disks.noImageHint")} />
       ) : (

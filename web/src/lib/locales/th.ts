@@ -5727,6 +5727,7 @@ const th: Partial<Translations> = {
   "disks.sets": "อิมเมจ",
   "disks.setsHint": "อิมเมจเก็บดิสก์ทั้งลูกพร้อมทุกพาร์ติชัน รวมถึง Windows หรือ Linux เพื่อให้คอมพิวเตอร์บูตจากอิมเมจนั้นได้อีกครั้ง",
   "disks.noImageYet": "ยังไม่มีอิมเมจ",
+  "disks.imagesFailed": "อ่านอิมเมจไม่ได้: {error}",
   "disks.imager.title": "อนุญาตอิมเมจทั้งดิสก์",
   "disks.imager.why": "BombVault ต้องใช้ตัวช่วยเล็ก ๆ ที่มีสิทธิ์ผู้ดูแลระบบเพื่ออ่านดิสก์ทั้งลูก คุณตั้งค่าแค่ครั้งเดียว หลังจากนั้นอิมเมจของคุณจะทำงานได้เอง",
   "disks.imager.promptWindows": "Windows จะขอให้คุณยืนยันหนึ่งครั้ง",

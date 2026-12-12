@@ -5738,6 +5738,7 @@ const hi: Partial<Translations> = {
   "disks.sets": "इमेज",
   "disks.setsHint": "इमेज में एक पूरी डिस्क अपने सभी पार्टीशन के साथ रहती है, Windows या Linux समेत, ताकि कंप्यूटर उससे फिर से चालू हो सके।",
   "disks.noImageYet": "अभी कोई इमेज नहीं",
+  "disks.imagesFailed": "इमेज नहीं पढ़ी जा सकीं: {error}",
   "disks.imager.title": "पूरी डिस्क की इमेज की अनुमति दें",
   "disks.imager.why": "पूरी डिस्क पढ़ने के लिए BombVault को व्यवस्थापक अधिकारों वाला एक छोटा सहायक चाहिए। आप इसे एक बार सेट अप करते हैं, उसके बाद आपकी इमेज अपने आप बनती रहती हैं।",
   "disks.imager.promptWindows": "Windows आपसे एक बार पुष्टि करने को कहेगा।",

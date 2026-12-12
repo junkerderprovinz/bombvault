@@ -5737,6 +5737,7 @@ const lv: Partial<Translations> = {
   "disks.sets": "Attēli",
   "disks.setsHint": "Attēls glabā visu disku ar visiem nodalījumiem, ieskaitot Windows vai Linux, lai dators no tā atkal varētu startēt.",
   "disks.noImageYet": "Attēla vēl nav",
+  "disks.imagesFailed": "Attēlus neizdevās nolasīt: {error}",
   "disks.imager.title": "Atļaut visa diska attēlus",
   "disks.imager.why": "Lai nolasītu visu disku, BombVault vajag nelielu palīgu ar administratora tiesībām. Jūs to iestatāt vienreiz, un pēc tam jūsu attēli tiek veidoti paši.",
   "disks.imager.promptWindows": "Windows vienreiz lūgs jums apstiprināt.",

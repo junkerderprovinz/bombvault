@@ -5697,6 +5697,7 @@ const id: Partial<Translations> = {
   "disks.sets": "Image disk",
   "disks.setsHint": "Image disk menyimpan seluruh disk beserta partisinya, termasuk Windows atau Linux, sehingga komputer bisa menyala lagi darinya.",
   "disks.noImageYet": "Belum ada image",
+  "disks.imagesFailed": "Image tidak dapat dibaca: {error}",
   "disks.imager.title": "Izinkan image disk utuh",
   "disks.imager.why": "Untuk membaca seluruh disk, BombVault memerlukan pembantu kecil dengan hak administrator. Anda cukup menyiapkannya sekali, setelah itu image Anda berjalan sendiri.",
   "disks.imager.promptWindows": "Windows akan meminta Anda mengonfirmasi sekali.",

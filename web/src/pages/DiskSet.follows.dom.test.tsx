@@ -37,7 +37,7 @@ const base: DiskSet = {
 };
 const image = (id: string, at: number): DiskImage => ({ id, setId: "s1", at, addedBytes: 1024, disks: [] });
 
-const server = { set: base, images: [] as DiskImage[], setAfterImages: null as DiskSet | null };
+const server = { set: base, images: [] as DiskImage[], setAfterImages: null as DiskSet | null, fail: "" };
 
 vi.mock("../lib/progress", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../lib/progress")>();
@@ -66,6 +66,7 @@ vi.mock("../lib/disks", async (importOriginal) => {
     listDisks: vi.fn(async () => ({ ok: true, disks: [] })),
     listDiskSets: vi.fn(async () => ({ ok: true, sets: [server.set] })),
     listDiskImages: vi.fn(async () => {
+      if (server.fail) return { ok: false, error: server.fail, images: [] };
       if (server.setAfterImages) server.set = server.setAfterImages;
       return { ok: true, images: server.images };
     }),
@@ -95,6 +96,7 @@ beforeEach(() => {
   server.set = base;
   server.images = [];
   server.setAfterImages = null;
+  server.fail = "";
 });
 afterEach(cleanup);
 
@@ -116,5 +118,19 @@ describe("an image set's page", () => {
     act(() => setProgress({}));
     expect(await screen.findByText(/· 1 image$/)).toBeTruthy();
     expect(await screen.findByText(/^Look inside$/)).toBeTruthy();
+  });
+
+  it("keeps the images it showed and says the list failed when a new one cannot be read", async () => {
+    server.set = { ...base, imageCount: 1, lastImage: 1_700_000_000, lastOk: true };
+    server.images = [image("a", 1_700_000_000)];
+    show();
+    expect(await screen.findByText(/^Look inside$/)).toBeTruthy();
+    const run = { phase: "backup" as const, percent: 10, active: true, lastSeen: Date.now() };
+    act(() => setProgress({ "disks:system": run }));
+    server.fail = "repository is unreachable";
+    act(() => setProgress({}));
+    expect((await screen.findByRole("alert")).textContent).toMatch(/Couldn't read the images.*repository is unreachable/);
+    expect(screen.getByText(/^Look inside$/)).toBeTruthy();
+    expect(screen.queryByText("No image yet")).toBeNull();
   });
 });

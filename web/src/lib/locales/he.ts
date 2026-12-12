@@ -5727,6 +5727,7 @@ const he: Partial<Translations> = {
   "disks.sets": "תמונות דיסק",
   "disks.setsHint": "תמונת דיסק שומרת דיסק שלם עם המחיצות שלו, כולל Windows או Linux, כדי שהמחשב יוכל לעלות ממנה שוב.",
   "disks.noImageYet": "עדיין אין תמונת דיסק",
+  "disks.imagesFailed": "לא ניתן היה לקרוא את תמונות הדיסק: {error}",
   "disks.imager.title": "לאפשר תמונות של דיסקים שלמים",
   "disks.imager.why": "כדי לקרוא דיסק שלם, BombVault צריך עוזר קטן עם הרשאות מנהל. מגדירים אותו פעם אחת, ומאז תמונות הדיסק נוצרות מעצמן.",
   "disks.imager.promptWindows": "Windows יבקש אישור פעם אחת.",

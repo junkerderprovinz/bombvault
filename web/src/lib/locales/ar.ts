@@ -5728,6 +5728,7 @@ const ar: Partial<Translations> = {
   "disks.sets": "صور الأقراص",
   "disks.setsHint": "تحفظ صورة القرص قرصًا كاملًا بأقسامه، بما فيها Windows أو Linux، ليتمكن الكمبيوتر من الإقلاع منها من جديد.",
   "disks.noImageYet": "لا توجد صورة بعد",
+  "disks.imagesFailed": "تعذّرت قراءة الصور: {error}",
   "disks.imager.title": "السماح بصور الأقراص الكاملة",
   "disks.imager.why": "يحتاج BombVault إلى أداة مساعدة صغيرة بصلاحيات المسؤول ليقرأ قرصًا كاملًا. يكفي إعدادها مرة واحدة، وبعدها تعمل صور الأقراص من تلقاء نفسها.",
   "disks.imager.promptWindows": "سيطلب Windows تأكيدًا مرة واحدة فقط.",

@@ -5688,6 +5688,7 @@ const tr: Partial<Translations> = {
   "disks.sets": "İmajlar",
   "disks.setsHint": "Bir imaj, Windows ya da Linux dahil bütün bir diski bölümleriyle birlikte tutar. Böylece bilgisayar ondan yeniden açılabilir.",
   "disks.noImageYet": "Henüz imaj yok",
+  "disks.imagesFailed": "İmajlar okunamadı: {error}",
   "disks.imager.title": "Tam disk imajlarına izin ver",
   "disks.imager.why": "BombVault'un bütün bir diski okuyabilmesi için yönetici haklarına sahip küçük bir yardımcıya ihtiyacı var. Bir kez kurarsın, sonra imajların kendiliğinden alınır.",
   "disks.imager.promptWindows": "Windows bir kez onaylamanı isteyecek.",

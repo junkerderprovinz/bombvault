@@ -5738,6 +5738,7 @@ const ca: Partial<Translations> = {
   "disks.sets": "Imatges",
   "disks.setsHint": "Una imatge conté un disc sencer amb les seves particions, Windows o Linux inclosos, perquè l'ordinador hi pugui tornar a arrencar.",
   "disks.noImageYet": "Encara no hi ha cap imatge",
+  "disks.imagesFailed": "No s'han pogut llegir les imatges: {error}",
   "disks.imager.title": "Permet imatges de discos sencers",
   "disks.imager.why": "Per llegir un disc sencer, BombVault necessita un petit ajudant amb permisos d'administrador. El configures una vegada i després les teves imatges funcionen soles.",
   "disks.imager.promptWindows": "Windows et demanarà que ho confirmis una vegada.",

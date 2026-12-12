@@ -5689,6 +5689,7 @@ const no: Partial<Translations> = {
   "disks.sets": "Diskbilder",
   "disks.setsHint": "Et diskbilde rommer en hel disk med alle partisjonene, Windows eller Linux inkludert, så datamaskinen kan starte fra den igjen.",
   "disks.noImageYet": "Ikke noe diskbilde ennå",
+  "disks.imagesFailed": "Kunne ikke lese diskbildene: {error}",
   "disks.imager.title": "Tillat diskbilder av hele disker",
   "disks.imager.why": "For å lese en hel disk trenger BombVault en liten hjelper med administratorrettigheter. Du setter den opp én gang, og deretter går diskbildene dine av seg selv.",
   "disks.imager.promptWindows": "Windows ber deg bekrefte én gang.",

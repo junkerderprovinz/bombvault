@@ -5738,6 +5738,7 @@ const eu: Partial<Translations> = {
   "disks.sets": "Irudiak",
   "disks.setsHint": "Irudi batek disko oso bat gordetzen du bere partizioekin, Windows edo Linux barne, ordenagailua handik berriro abiarazi ahal izateko.",
   "disks.noImageYet": "Oraindik ez dago irudirik",
+  "disks.imagesFailed": "Ezin izan dira irudiak irakurri: {error}",
   "disks.imager.title": "Baimendu disko osoen irudiak",
   "disks.imager.why": "Disko oso bat irakurtzeko, BombVault-ek administratzaile-baimenak dituen laguntzaile txiki bat behar du. Behin konfiguratzen duzu, eta handik aurrera zure irudiak beren kabuz egiten dira.",
   "disks.imager.promptWindows": "Windowsek behin eskatuko dizu berresteko.",

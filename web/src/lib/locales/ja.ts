@@ -5717,6 +5717,7 @@ const ja: Partial<Translations> = {
   "disks.sets": "イメージ",
   "disks.setsHint": "イメージには、ディスク全体がパーティションごと入っています。Windows や Linux も含まれるので、コンピューターをそこからもう一度起動できます。",
   "disks.noImageYet": "まだイメージはありません",
+  "disks.imagesFailed": "イメージを読み込めませんでした: {error}",
   "disks.imager.title": "ディスク全体のイメージを許可",
   "disks.imager.why": "ディスク全体を読み取るには、管理者権限を持つ小さなヘルパーが BombVault に必要です。一度セットアップすれば、あとはイメージが自動で作られます。",
   "disks.imager.promptWindows": "Windows から一度だけ確認を求められます。",

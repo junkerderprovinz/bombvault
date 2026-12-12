@@ -5704,6 +5704,7 @@ const it: Partial<Translations> = {
   "disks.sets": "Immagini",
   "disks.setsHint": "Un'immagine contiene un intero disco con le sue partizioni, Windows o Linux compreso, così il computer può di nuovo avviarsi da lì.",
   "disks.noImageYet": "Ancora nessuna immagine",
+  "disks.imagesFailed": "Impossibile leggere le immagini: {error}",
   "disks.imager.title": "Consenti le immagini di dischi interi",
   "disks.imager.why": "Per leggere un disco intero, BombVault ha bisogno di un piccolo assistente con i diritti di amministratore. Lo configuri una volta e poi le tue immagini vanno da sole.",
   "disks.imager.promptWindows": "Windows ti chiederà una conferma una volta sola.",

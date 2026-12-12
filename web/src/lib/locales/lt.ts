@@ -5737,6 +5737,7 @@ const lt: Partial<Translations> = {
   "disks.sets": "Disko atvaizdai",
   "disks.setsHint": "Atvaizde yra visas diskas su visais skaidiniais, kartu su Windows ar Linux, kad kompiuteris vėl galėtų iš jo pasileisti.",
   "disks.noImageYet": "Atvaizdo dar nėra",
+  "disks.imagesFailed": "Nepavyko perskaityti atvaizdų: {error}",
   "disks.imager.title": "Leisti viso disko atvaizdus",
   "disks.imager.why": "Kad galėtų perskaityti visą diską, BombVault reikia mažo pagalbininko su administratoriaus teisėmis. Nustatai jį vieną kartą, o paskui tavo atvaizdai daromi patys.",
   "disks.imager.promptWindows": "Windows vieną kartą paprašys tave patvirtinti.",

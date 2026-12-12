@@ -5737,6 +5737,7 @@ const is: Partial<Translations> = {
   "disks.sets": "Diskmyndir",
   "disks.setsHint": "Diskmynd geymir heilan disk með öllum disksneiðum hans, Windows eða Linux meðtöldu, svo tölvan geti ræst af henni aftur.",
   "disks.noImageYet": "Engin diskmynd enn",
+  "disks.imagesFailed": "Ekki tókst að lesa diskmyndirnar: {error}",
   "disks.imager.title": "Leyfa diskmyndir af heilum diskum",
   "disks.imager.why": "Til að lesa heilan disk þarf BombVault lítið hjálparforrit með stjórnandaréttindi. Þú setur það upp einu sinni og eftir það sjá diskmyndirnar þínar um sig sjálfar.",
   "disks.imager.promptWindows": "Windows biður þig einu sinni um að staðfesta.",

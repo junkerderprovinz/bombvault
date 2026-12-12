@@ -5687,6 +5687,7 @@ const cs: Partial<Translations> = {
   "disks.sets": "Obrazy disků",
   "disks.setsHint": "Obraz obsahuje celý disk se všemi oddíly včetně Windows nebo Linuxu, takže z něj počítač může znovu nastartovat.",
   "disks.noImageYet": "Zatím žádný obraz",
+  "disks.imagesFailed": "Obrazy se nepodařilo přečíst: {error}",
   "disks.imager.title": "Povolit obrazy celých disků",
   "disks.imager.why": "Ke čtení celého disku potřebuje BombVault malého pomocníka s právy správce. Nastavíš ho jednou a pak už tvoje obrazy poběží samy.",
   "disks.imager.promptWindows": "Windows tě jednou požádají o potvrzení.",

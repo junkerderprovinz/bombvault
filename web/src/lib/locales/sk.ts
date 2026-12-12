@@ -5700,6 +5700,7 @@ const sk: Partial<Translations> = {
   "disks.sets": "Obrazy diskov",
   "disks.setsHint": "Obraz obsahuje celý disk so všetkými oddielmi vrátane Windows alebo Linuxu, takže z neho počítač môže znova naštartovať.",
   "disks.noImageYet": "Zatiaľ žiadny obraz",
+  "disks.imagesFailed": "Obrazy sa nepodarilo prečítať: {error}",
   "disks.imager.title": "Povoliť obrazy celých diskov",
   "disks.imager.why": "Na čítanie celého disku potrebuje BombVault malého pomocníka s právami správcu. Nastavíš ho raz a potom už tvoje obrazy pobežia samy.",
   "disks.imager.promptWindows": "Windows ťa raz požiada o potvrdenie.",

@@ -5738,6 +5738,7 @@ const gl: Partial<Translations> = {
   "disks.sets": "Imaxes",
   "disks.setsHint": "Unha imaxe garda un disco enteiro coas súas particións, Windows ou Linux incluídos, para que o ordenador poida arrancar de novo desde ela.",
   "disks.noImageYet": "Aínda non hai ningunha imaxe",
+  "disks.imagesFailed": "Non se puideron ler as imaxes: {error}",
   "disks.imager.title": "Permitir imaxes de discos enteiros",
   "disks.imager.why": "Para ler un disco enteiro, BombVault precisa dun pequeno axudante con permisos de administrador. Configúralo unha vez e despois as túas imaxes funcionan soas.",
   "disks.imager.promptWindows": "Windows pedirache que o confirmes unha vez.",

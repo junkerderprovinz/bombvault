@@ -5717,6 +5717,7 @@ const zh: Partial<Translations> = {
   "disks.sets": "镜像",
   "disks.setsHint": "镜像保存一整块磁盘及其所有分区，包括 Windows 或 Linux，这样电脑就能再次从它启动。",
   "disks.noImageYet": "还没有镜像",
+  "disks.imagesFailed": "无法读取镜像：{error}",
   "disks.imager.title": "允许整盘镜像",
   "disks.imager.why": "要读取整块磁盘，BombVault 需要一个带管理员权限的小助手。只需设置一次，之后你的镜像就会自动进行。",
   "disks.imager.promptWindows": "Windows 会请你确认一次。",

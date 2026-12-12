@@ -5685,6 +5685,7 @@ const pl: Partial<Translations> = {
   "disks.sets": "Obrazy dysków",
   "disks.setsHint": "Obraz zawiera cały dysk ze wszystkimi partycjami, razem z Windows albo Linuksem, więc komputer może się z niego znowu uruchomić.",
   "disks.noImageYet": "Jeszcze nie ma obrazu",
+  "disks.imagesFailed": "Nie udało się odczytać obrazów: {error}",
   "disks.imager.title": "Zezwól na obrazy całych dysków",
   "disks.imager.why": "Do odczytu całego dysku BombVault potrzebuje małego pomocnika z uprawnieniami administratora. Konfigurujesz go raz, a potem twoje obrazy tworzą się same.",
   "disks.imager.promptWindows": "Windows raz poprosi cię o potwierdzenie.",

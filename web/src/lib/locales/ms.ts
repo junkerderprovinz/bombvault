@@ -5698,6 +5698,7 @@ const ms: Partial<Translations> = {
   "disks.sets": "Imej",
   "disks.setsHint": "Imej menyimpan seluruh cakera bersama partisinya, termasuk Windows atau Linux, supaya komputer boleh but daripadanya semula.",
   "disks.noImageYet": "Belum ada imej",
+  "disks.imagesFailed": "Imej tidak dapat dibaca: {error}",
   "disks.imager.title": "Benarkan imej seluruh cakera",
   "disks.imager.why": "Untuk membaca seluruh cakera, BombVault memerlukan pembantu kecil dengan hak pentadbir. Anda sediakannya sekali sahaja, dan selepas itu imej anda berjalan sendiri.",
   "disks.imager.promptWindows": "Windows akan meminta anda mengesahkan sekali.",

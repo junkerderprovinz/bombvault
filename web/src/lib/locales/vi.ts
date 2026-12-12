@@ -5717,6 +5717,7 @@ const vi: Partial<Translations> = {
   "disks.sets": "Ảnh đĩa",
   "disks.setsHint": "Một ảnh đĩa chứa trọn một ổ đĩa cùng các phân vùng của nó, kể cả Windows hoặc Linux, để máy tính có thể khởi động lại từ đó.",
   "disks.noImageYet": "Chưa có ảnh đĩa",
+  "disks.imagesFailed": "Không đọc được các ảnh đĩa: {error}",
   "disks.imager.title": "Cho phép tạo ảnh của toàn bộ ổ đĩa",
   "disks.imager.why": "Để đọc toàn bộ một ổ đĩa, BombVault cần một trình trợ giúp nhỏ có quyền quản trị viên. Bạn chỉ cần thiết lập một lần, sau đó các ảnh đĩa của bạn sẽ tự chạy.",
   "disks.imager.promptWindows": "Windows sẽ yêu cầu bạn xác nhận một lần.",

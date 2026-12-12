@@ -5683,6 +5683,7 @@ const sl: Partial<Translations> = {
   "disks.sets": "Slike diskov",
   "disks.setsHint": "Slika vsebuje cel disk z vsemi razdelki, skupaj z Windows ali Linuxom, da se lahko računalnik spet zažene z njega.",
   "disks.noImageYet": "Še ni slike",
+  "disks.imagesFailed": "Slik ni bilo mogoče prebrati: {error}",
   "disks.imager.title": "Dovoli slike celih diskov",
   "disks.imager.why": "Za branje celega diska BombVault potrebuje majhnega pomočnika s skrbniškimi pravicami. Nastaviš ga enkrat, potem pa tvoje slike tečejo same od sebe.",
   "disks.imager.promptWindows": "Windows te bo enkrat prosil za potrditev.",

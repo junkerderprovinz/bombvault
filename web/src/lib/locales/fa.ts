@@ -5738,6 +5738,7 @@ const fa: Partial<Translations> = {
   "disks.sets": "ایمیج‌ها",
   "disks.setsHint": "ایمیج یک دیسک کامل را با همهٔ پارتیشن‌هایش نگه می‌دارد، همراه با Windows یا Linux، تا رایانه بتواند دوباره از آن بالا بیاید.",
   "disks.noImageYet": "هنوز ایمیجی نیست",
+  "disks.imagesFailed": "خواندن ایمیج‌ها ممکن نشد: {error}",
   "disks.imager.title": "اجازهٔ گرفتن ایمیج از کل دیسک",
   "disks.imager.why": "BombVault برای خواندن کل یک دیسک به یک کمک‌کار کوچک با دسترسی مدیر نیاز دارد. یک بار راهش می‌اندازی و بعد از آن ایمیج‌هایت خودشان گرفته می‌شوند.",
   "disks.imager.promptWindows": "Windows یک بار از تو می‌خواهد تأیید کنی.",

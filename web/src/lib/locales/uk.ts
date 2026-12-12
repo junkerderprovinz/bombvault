@@ -5724,6 +5724,7 @@ const uk: Partial<Translations> = {
   "disks.sets": "Образи",
   "disks.setsHint": "Образ зберігає весь диск з усіма розділами, разом із Windows або Linux, щоб комп'ютер знову міг із нього завантажитися.",
   "disks.noImageYet": "Образу ще немає",
+  "disks.imagesFailed": "Не вдалося прочитати образи: {error}",
   "disks.imager.title": "Дозволити образи цілих дисків",
   "disks.imager.why": "Щоб читати весь диск, BombVault потрібен невеликий помічник із правами адміністратора. Ви налаштовуєте його один раз, а далі образи створюються самі.",
   "disks.imager.promptWindows": "Windows один раз попросить вас підтвердити.",

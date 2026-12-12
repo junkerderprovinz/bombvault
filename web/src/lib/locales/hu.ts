@@ -5727,6 +5727,7 @@ const hu: Partial<Translations> = {
   "disks.sets": "Lemezképek",
   "disks.setsHint": "Egy lemezkép egy teljes lemezt őriz meg az összes partíciójával, a Windowst vagy a Linuxot is beleértve, így a számítógép újra el tud indulni róla.",
   "disks.noImageYet": "Még nincs lemezkép",
+  "disks.imagesFailed": "A lemezképek nem olvashatók: {error}",
   "disks.imager.title": "Teljes lemezképek engedélyezése",
   "disks.imager.why": "Egy teljes lemez olvasásához a BombVaultnak kell egy kis segéd rendszergazdai jogokkal. Egyszer beállítod, és utána a lemezképeid maguktól készülnek.",
   "disks.imager.promptWindows": "A Windows egyszer megerősítést kér tőled.",

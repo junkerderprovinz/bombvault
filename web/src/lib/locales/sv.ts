@@ -5688,6 +5688,7 @@ const sv: Partial<Translations> = {
   "disks.sets": "Avbilder",
   "disks.setsHint": "En avbild rymmer en hel disk med alla dess partitioner, Windows eller Linux inräknat, så att datorn kan starta från den igen.",
   "disks.noImageYet": "Ingen avbild än",
+  "disks.imagesFailed": "Avbilderna kunde inte läsas: {error}",
   "disks.imager.title": "Tillåt avbilder av hela diskar",
   "disks.imager.why": "För att läsa en hel disk behöver BombVault en liten hjälpare med administratörsrättigheter. Du ställer in den en gång, och sedan sköter sig dina avbilder själva.",
   "disks.imager.promptWindows": "Windows ber dig bekräfta en gång.",

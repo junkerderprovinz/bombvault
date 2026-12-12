@@ -5725,6 +5725,7 @@ const ru: Partial<Translations> = {
   "disks.sets": "Образы",
   "disks.setsHint": "Образ хранит весь диск со всеми разделами, вместе с Windows или Linux, чтобы компьютер снова мог с него загрузиться.",
   "disks.noImageYet": "Образа пока нет",
+  "disks.imagesFailed": "Не удалось прочитать образы: {error}",
   "disks.imager.title": "Разрешить образы целых дисков",
   "disks.imager.why": "Чтобы читать весь диск, BombVault нужен небольшой помощник с правами администратора. Вы настраиваете его один раз, а дальше образы создаются сами.",
   "disks.imager.promptWindows": "Windows один раз попросит вас подтвердить.",

@@ -5688,6 +5688,7 @@ const ro: Partial<Translations> = {
   "disks.sets": "Imagini",
   "disks.setsHint": "O imagine conține un disc întreg cu partițiile lui, inclusiv Windows sau Linux, ca computerul să poată porni din nou de pe ea.",
   "disks.noImageYet": "Nicio imagine încă",
+  "disks.imagesFailed": "Imaginile nu au putut fi citite: {error}",
   "disks.imager.title": "Permite imagini ale discurilor întregi",
   "disks.imager.why": "Ca să citească un disc întreg, BombVault are nevoie de un mic program ajutător cu drepturi de administrator. Îl configurezi o singură dată, iar apoi imaginile tale merg singure.",
   "disks.imager.promptWindows": "Windows îți va cere o singură dată să confirmi.",
