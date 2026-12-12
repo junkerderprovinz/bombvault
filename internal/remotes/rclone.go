@@ -16,6 +16,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/junkerderprovinz/bombvault/internal/nowindow"
 )
 
 // Timeout bounds one call to a remote, so a dead backend answers in the form
@@ -61,6 +63,7 @@ func (r *Rclone) command(ctx context.Context, env []string, args ...string) *exe
 	}
 	cmd := exec.CommandContext(ctx, bin, args...) //nolint:gosec // G204: fixed subcommands; secrets travel in the environment or on stdin, except a login token rclone's setup uses up at once
 	cmd.Env = append(append(os.Environ(), "RCLONE_CONFIG="+r.Config), env...)
+	nowindow.Hide(cmd)
 	return cmd
 }
 

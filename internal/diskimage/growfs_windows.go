@@ -10,6 +10,8 @@ import (
 	"time"
 
 	"golang.org/x/sys/windows"
+
+	"github.com/junkerderprovinz/bombvault/internal/nowindow"
 )
 
 // GrowNTFSVolume makes the NTFS volume on partition number part of disk
@@ -50,7 +52,9 @@ func diskpart(ctx context.Context, lines ...string) error {
 	if err != nil {
 		return err
 	}
-	out, err := exec.CommandContext(ctx, filepath.Join(sys, "diskpart.exe"), "/s", file).CombinedOutput() //nolint:gosec // G204: diskpart with a script of our own
+	cmd := exec.CommandContext(ctx, filepath.Join(sys, "diskpart.exe"), "/s", file) //nolint:gosec // G204: diskpart with a script of our own
+	nowindow.Hide(cmd)
+	out, err := cmd.CombinedOutput()
 	if err != nil {
 		last := strings.Split(strings.TrimSpace(string(out)), "\n")
 		return fmt.Errorf("diskpart: %s: %w", strings.TrimSpace(last[len(last)-1]), err)

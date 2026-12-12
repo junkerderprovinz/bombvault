@@ -11,6 +11,8 @@ import (
 	"unsafe"
 
 	"golang.org/x/sys/windows"
+
+	"github.com/junkerderprovinz/bombvault/internal/nowindow"
 )
 
 // resticWaitDelay bounds how long cmd.Wait blocks after ctx cancel before Go
@@ -21,11 +23,12 @@ const resticWaitDelay = 10 * time.Second
 // which gives it no chance to remove its lock.
 const killLeavesLock = true
 
-// configureProcGroup only bounds the post-cancel Wait on Windows. Process groups
-// are POSIX-only (see proc_unix.go), so exec.CommandContext's default cancel,
-// which kills the child, stays in effect.
+// configureProcGroup bounds the post-cancel Wait on Windows and keeps restic's
+// console window away. Process groups are POSIX-only (see proc_unix.go), so
+// exec.CommandContext's default cancel, which kills the child, stays in effect.
 func configureProcGroup(cmd *exec.Cmd) {
 	cmd.WaitDelay = resticWaitDelay
+	nowindow.Hide(cmd)
 }
 
 // childJob is a job that ends every process in it once its last handle

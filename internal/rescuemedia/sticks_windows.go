@@ -15,6 +15,8 @@ import (
 	"time"
 
 	"golang.org/x/sys/windows"
+
+	"github.com/junkerderprovinz/bombvault/internal/nowindow"
 )
 
 // listScript lists the USB disks Windows does not start from, with the drive
@@ -35,7 +37,7 @@ type usbDisk struct {
 
 func usbDisks(ctx context.Context) ([]usbDisk, error) {
 	cmd := exec.CommandContext(ctx, "powershell.exe", "-NoProfile", "-NonInteractive", "-Command", listScript) //nolint:gosec // G702: the script is a constant
-	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true}
+	nowindow.Hide(cmd)
 	out, err := cmd.Output()
 	if err != nil {
 		return nil, fmt.Errorf("list the USB sticks: %w", err)

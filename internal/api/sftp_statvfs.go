@@ -13,6 +13,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/junkerderprovinz/bombvault/internal/nowindow"
 	"github.com/junkerderprovinz/bombvault/internal/restic"
 )
 
@@ -128,6 +129,7 @@ func sftpCapacity(ctx context.Context, repo string) (aboutResult, error) {
 	defer cancel()
 
 	cmd := exec.CommandContext(ctx, "ssh", sftpSSHArgs(loc)...) //nolint:gosec // G204: host, user and port come from a stored repository location and cannot start an option
+	nowindow.Hide(cmd)
 	stdin, err := cmd.StdinPipe()
 	if err != nil {
 		return aboutResult{}, err

@@ -10,6 +10,8 @@ import (
 	"time"
 
 	"github.com/junkerderprovinz/parleyport/kit/components"
+
+	"github.com/junkerderprovinz/bombvault/internal/nowindow"
 )
 
 // ComponentVersions are the versions the Info page lists: BombVault's own, the
@@ -38,7 +40,9 @@ var (
 type versionCommand func(ctx context.Context, tool string) ([]byte, error)
 
 func runVersionCommand(ctx context.Context, tool string) ([]byte, error) {
-	return exec.CommandContext(ctx, tool, "version").Output() //nolint:gosec // G204: tool is one of two fixed binary names
+	cmd := exec.CommandContext(ctx, tool, "version") //nolint:gosec // G204: tool is one of two fixed binary names
+	nowindow.Hide(cmd)
+	return cmd.Output()
 }
 
 // toolVersions reads the versions of restic and rclone once and keeps them:

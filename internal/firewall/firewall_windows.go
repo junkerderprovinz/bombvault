@@ -7,6 +7,8 @@ import (
 	"path/filepath"
 	"strings"
 	"syscall"
+
+	"github.com/junkerderprovinz/bombvault/internal/nowindow"
 )
 
 // ruleName is what the rule goes by in the firewall's list.
@@ -36,7 +38,8 @@ func Close() error {
 func netsh(args string) error {
 	exe := filepath.Join(os.Getenv("SystemRoot"), "System32", "netsh.exe")
 	cmd := exec.Command(exe) //nolint:gosec // G204: netsh from System32
-	cmd.SysProcAttr = &syscall.SysProcAttr{CmdLine: `netsh advfirewall firewall ` + args, HideWindow: true}
+	cmd.SysProcAttr = &syscall.SysProcAttr{CmdLine: `netsh advfirewall firewall ` + args}
+	nowindow.Hide(cmd)
 	out, err := cmd.CombinedOutput()
 	if err != nil {
 		return fmt.Errorf("firewall: netsh %s: %w: %s", strings.Fields(args)[0], err, strings.TrimSpace(string(out)))

@@ -10,6 +10,8 @@ import (
 	"regexp"
 	"strings"
 	"time"
+
+	"github.com/junkerderprovinz/bombvault/internal/nowindow"
 )
 
 // rcloneAboutTimeout bounds the one API call the probe makes. A remote that is
@@ -41,6 +43,7 @@ func rcloneAbout(ctx context.Context, configPath, remote string) (aboutResult, e
 
 	cmd := exec.CommandContext(ctx, "rclone", rcloneAboutArgs(remote)...) //nolint:gosec // G204: the remote comes from a stored repository location
 	cmd.Env = append(os.Environ(), "RCLONE_CONFIG="+configPath)
+	nowindow.Hide(cmd)
 	out, err := cmd.Output()
 	if err != nil {
 		var exit *exec.ExitError
