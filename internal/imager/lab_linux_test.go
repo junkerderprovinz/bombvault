@@ -1045,9 +1045,8 @@ mkdir -p %[4]s/etc && echo 'ID=debian' > %[4]s/etc/os-release`, a, b, name, m))
 
 // assembled assembles the array on the first partitions of disks under a
 // name of its own, mounts it and returns where, with its UUID. udev may have
-// assembled the restored members on its own, so that array stops first, and
-// since udev can take a member again right after the stop, the assembly is
-// tried a few times.
+// assembled the restored members on its own, so that array stops first. A
+// failed assembly shows what each member says about the array.
 func assembled(t *testing.T, name string, disks ...string) (string, string) {
 	t.Helper()
 	var members string
@@ -1055,15 +1054,11 @@ func assembled(t *testing.T, name string, disks ...string) (string, string) {
 		members += " " + linuxdisk.PartPath(d, 1)
 	}
 	r := t.TempDir()
-	sh(t, fmt.Sprintf(`for try in 1 2 3 4 5; do
-	udevadm settle
-	for p in %[2]s; do
-		for h in /sys/class/block/${p#/dev/}/holders/*; do [ -e "$h" ] && mdadm --stop /dev/${h##*/}; done
-	done
-	mdadm --assemble /dev/md/%[1]s%[2]s && break
-	[ $try = 5 ] && exit 1
-	sleep 1
+	sh(t, fmt.Sprintf(`udevadm settle
+for p in %[2]s; do
+	for h in /sys/class/block/${p#/dev/}/holders/*; do [ -e "$h" ] && mdadm --stop /dev/${h##*/}; done
 done
+mdadm --assemble /dev/md/%[1]s%[2]s || { mdadm --version; cat /proc/mdstat; mdadm --examine%[2]s; exit 1; }
 mount -o ro /dev/md/%[1]s %[3]s`, name, members, r))
 	t.Cleanup(func() {
 		_ = exec.Command("umount", r).Run()
