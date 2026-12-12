@@ -1294,7 +1294,7 @@ func (s *Service) ensureSaveFolder(target string) error {
 	if len(missing) == 0 {
 		return nil
 	}
-	if err := os.MkdirAll(target, dbDumpDirMode); err != nil {
+	if err := os.MkdirAll(target, dbDumpDirMode); err != nil { //nolint:gosec // G301: share users manage the folder, see dbDumpDirMode
 		return err
 	}
 	for _, dir := range missing {
