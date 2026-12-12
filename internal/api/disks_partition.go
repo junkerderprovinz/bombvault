@@ -183,7 +183,8 @@ func (s *Service) StartPartitionRestore(ctx context.Context, ask diskPartitionAs
 	// and what lies there is the partition of the image.
 	named := step.Partition
 	named.ID = pr.view.Onto.ID
-	return s.startRestoreJob(ctx, pr.target, view, diskView{Partitions: []diskPartitionView{named}}, func(ctx context.Context, t diskimage.Target, _ *diskRestoreJob) (diskimage.RestoreResult, error) {
+	return s.startRestoreJob(ctx, []diskimage.Identity{pr.target}, view, diskView{Partitions: []diskPartitionView{named}}, func(ctx context.Context, ts []diskimage.Target, _ *diskRestoreJob) (diskimage.RestoreResult, error) {
+		t := ts[0]
 		return diskimage.RestorePartition(ctx, diskimage.PartitionRestoreOptions{Repo: pr.repo, Plan: pr.plan, Target: t})
 	})
 }

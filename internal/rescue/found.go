@@ -4,6 +4,8 @@ import (
 	"cmp"
 	"slices"
 	"strings"
+
+	"github.com/junkerderprovinz/bombvault/internal/diskimage/linuxdisk"
 )
 
 // FoundComputer is a computer whose images a search found, in the shape of
@@ -56,6 +58,9 @@ type ImageView struct {
 	AddedBytes int64      `json:"addedBytes"`
 	Disks      []DiskView `json:"disks"`
 	System     string     `json:"system,omitempty"`
+	// Together says the disks come back only all at once, as those of a
+	// Linux system kept as files do.
+	Together bool `json:"together,omitempty"`
 }
 
 func imageView(img Image) ImageView {
@@ -65,6 +70,7 @@ func imageView(img Image) ImageView {
 		if v.System == "" {
 			v.System = l.System["windows.name"]
 		}
+		v.Together = v.Together || len(img.Disks) > 1 && l.System["linux.mode"] == linuxdisk.ModeFiles
 	}
 	return v
 }

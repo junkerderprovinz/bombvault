@@ -971,8 +971,8 @@ losetup -d %s %s`, m, a, b))
 			t.Fatal(err)
 		}
 	}
-	targets := map[string]*Target{filepath.Base(a): ts[0], filepath.Base(b): ts[1]}
-	if _, err := RestoreFiles(ctx, targets, records, nil, files, nil); err != nil {
+	targets := map[string]diskimage.Target{filepath.Base(a): ts[0], filepath.Base(b): ts[1]}
+	if _, err := src.RestoreFiles(ctx, targets, records, nil, files, nil); err != nil {
 		t.Fatal(err)
 	}
 
@@ -1022,6 +1022,271 @@ echo 'ID=debian' > %[2]s/etc/os-release`, a, m))
 	r := rescue.Repo{Location: repo, Mode: restic.Mode{Encrypted: true, Password: password}}
 	cat := rescue.ResticCatalog{Restic: restic.Restic{Bin: "restic", CacheDir: t.TempDir()}, Work: t.TempDir()}
 	if _, err := cat.Backup(ctx, r, "zfs", filesSource{src, files}, identities(t, src, a)); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// raidPair makes a RAID1 array of a partition on each of two loop devices
+// with a file system on it, mounted at m.
+func raidPair(t *testing.T, a, b, name, m string) {
+	t.Helper()
+	sh(t, fmt.Sprintf(`for d in %[1]s %[2]s; do sgdisk -n1:0:0 -t1:fd00 $d >/dev/null; done
+udevadm settle
+mdadm --create /dev/md/%[3]s --run --level=1 --raid-devices=2 --metadata=1.2 --homehost=lab --name=%[3]s %[1]sp1 %[2]sp1
+mkfs.ext4 -q -L %[3]s /dev/md/%[3]s
+mkdir -p %[4]s && mount /dev/md/%[3]s %[4]s
+mkdir -p %[4]s/etc && echo 'ID=debian' > %[4]s/etc/os-release`, a, b, name, m))
+	t.Cleanup(func() {
+		_ = exec.Command("umount", m).Run()
+		_ = exec.Command("mdadm", "--stop", "/dev/md/"+name).Run()
+	})
+	fill(t, m, name)
+}
+
+// assembled assembles the array on the first partitions of disks under a
+// name of its own, mounts it and returns where, with its UUID. udev may have
+// assembled the restored members on its own, so that array stops first.
+func assembled(t *testing.T, name string, disks ...string) (string, string) {
+	t.Helper()
+	var members string
+	for _, d := range disks {
+		members += " " + linuxdisk.PartPath(d, 1)
+	}
+	r := t.TempDir()
+	sh(t, fmt.Sprintf(`udevadm settle
+for p in %[2]s; do
+	for h in /sys/class/block/${p#/dev/}/holders/*; do [ -e "$h" ] && mdadm --stop /dev/${h##*/}; done
+done
+mdadm --assemble /dev/md/%[1]s%[2]s && mount -o ro /dev/md/%[1]s %[3]s`, name, members, r))
+	t.Cleanup(func() {
+		_ = exec.Command("umount", r).Run()
+		_ = exec.Command("mdadm", "--stop", "/dev/md/"+name).Run()
+	})
+	return r, sh(t, "mdadm --detail --export /dev/md/"+name+" | sed -n 's/^MD_UUID=//p'")
+}
+
+// TestLabUnmountedArrayComesBackBlockForBlock images both disks of a RAID1
+// array that nothing mounts and writes them onto two other disks, where the
+// array assembles again with its UUID and files.
+func TestLabUnmountedArrayComesBackBlockForBlock(t *testing.T) {
+	labOnly(t)
+	a, b := loop(t, "ma", "300M"), loop(t, "mb", "300M")
+	m := filepath.Join(t.TempDir(), "md")
+	raidPair(t, a, b, "labmdb", m)
+	orig := t.TempDir()
+	sh(t, fmt.Sprintf("cp -a %s/docs %s/ && umount %s", m, orig, m))
+	uuid := sh(t, "mdadm --detail --export /dev/md/labmdb | sed -n 's/^MD_UUID=//p'")
+
+	set := openSet(t, labServer(t, "/"), a, b)
+	if set.Plan().Mode != linuxdisk.ModeBlock || len(set.Stack().Arrays) != 1 {
+		t.Fatalf("plan %+v, arrays %+v", set.Plan(), set.Stack().Arrays)
+	}
+	st, plan := set.Stack(), set.Plan()
+	images := map[string]image{filepath.Base(a): takeImage(t, set.Disks()[0]), filepath.Base(b): takeImage(t, set.Disks()[1])}
+	_ = set.Close()
+	sh(t, fmt.Sprintf("mdadm --stop /dev/md/labmdb && losetup -d %s %s", a, b))
+
+	c, d := loop(t, "mc", "300M"), loop(t, "md", "300M")
+	restore(t, st, plan, nil, images, map[string]string{filepath.Base(a): c, filepath.Base(b): d}, "", nil, linuxdisk.RestoreOptions{})
+	r, got := assembled(t, "labmdbr", c, d)
+	if got != uuid {
+		t.Errorf("array UUID %s, want %s", got, uuid)
+	}
+	sameTree(t, orig+"/docs", r+"/docs")
+}
+
+// TestLabMountedArrayComesBackInFileMode images a mounted RAID1 array in
+// file mode and restores it onto two other disks through the helper, which
+// creates the array again with its UUID before the files go back.
+func TestLabMountedArrayComesBackInFileMode(t *testing.T) {
+	labOnly(t)
+	ctx := context.Background()
+	a, b := loop(t, "fa1", "300M"), loop(t, "fb1", "300M")
+	m := filepath.Join(t.TempDir(), "md")
+	raidPair(t, a, b, "labmdf", m)
+	orig := t.TempDir()
+	sh(t, fmt.Sprintf("sync && cp -a %s/docs %s/", m, orig))
+	uuid := sh(t, "mdadm --detail --export /dev/md/labmdf | sed -n 's/^MD_UUID=//p'")
+
+	src := labServer(t, m)
+	here := newRepo(t)
+	files := linuxdisk.FileRepo{
+		Location: here, Env: []string{"RESTIC_PASSWORD=" + labKey}, Host: "lab",
+		Tags: []string{diskimage.FilesTag("lab"), diskimage.RunTag("1")},
+	}
+	repo := rescue.Repo{Location: here, Mode: restic.Mode{Encrypted: true, Password: labKey}}
+	cat := rescue.ResticCatalog{Restic: restic.Restic{Bin: "restic", CacheDir: t.TempDir()}, Work: t.TempDir()}
+	if _, err := cat.Backup(ctx, repo, "lab", filesSource{src, files}, identities(t, src, a, b)); err != nil {
+		t.Fatal(err)
+	}
+	images, err := cat.Images(ctx, repo)
+	if err != nil || len(images) != 1 || len(images[0].Disks) != 2 {
+		t.Fatalf("images %+v: %v", images, err)
+	}
+	records := map[string][]byte{}
+	for i := range images[0].Disks {
+		recs, err := cat.Records(ctx, images[0], i)
+		if err != nil {
+			t.Fatal(err)
+		}
+		maps.Copy(records, recs)
+	}
+	sh(t, fmt.Sprintf("umount %s && mdadm --stop /dev/md/labmdf && losetup -d %s %s", m, a, b))
+
+	c, d := loop(t, "fc1", "300M"), loop(t, "fd1", "300M")
+	sh(t, "sgdisk -o "+c+" >/dev/null && sgdisk -o "+d+" >/dev/null")
+	ts, err := src.OpenTargets(ctx, identities(t, src, c, d))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() {
+		for _, tg := range ts {
+			_ = tg.Close()
+		}
+	}()
+	for i, tg := range ts {
+		plan, err := cat.Plan(ctx, images[0], i, tg.Identity(), diskimage.GrowNone)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := cat.Restore(ctx, images[0], plan, tg, false, func(float64) {}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	targets := map[string]diskimage.Target{filepath.Base(a): ts[0], filepath.Base(b): ts[1]}
+	if _, err := src.RestoreFiles(ctx, targets, records, nil, files, nil); err != nil {
+		t.Fatal(err)
+	}
+	for _, tg := range ts {
+		_ = tg.Close()
+	}
+
+	r, got := assembled(t, "labmdfr", c, d)
+	if got != uuid {
+		t.Errorf("array UUID %s, want %s", got, uuid)
+	}
+	sameTree(t, orig+"/docs", r+"/docs")
+}
+
+// TestLabFileModeImageComesBackIntoAnImageFile images a disk with its root
+// mounted in file mode and restores it into a plain image file, as the
+// start test does: the blocks go in without the helper, the files through a
+// loop device the helper puts over the file.
+func TestLabFileModeImageComesBackIntoAnImageFile(t *testing.T) {
+	labOnly(t)
+	ctx := context.Background()
+	a := loop(t, "fa", "300M")
+	m := filepath.Join(t.TempDir(), "sys")
+	sh(t, fmt.Sprintf(`sgdisk -n1:0:0 -t1:8300 %[1]s >/dev/null
+udevadm settle
+mkfs.ext4 -q -L labfile %[1]sp1
+mkdir -p %[2]s && mount %[1]sp1 %[2]s
+mkdir -p %[2]s/etc %[2]s/dev %[2]s/proc %[2]s/sys %[2]s/run && echo 'ID=debian' > %[2]s/etc/os-release`, a, m))
+	t.Cleanup(func() { _ = exec.Command("umount", m).Run() })
+	fill(t, m, "root")
+	orig := t.TempDir()
+	sh(t, fmt.Sprintf("sync && cp -a %s/docs %s/", m, orig))
+
+	src := labServer(t, m)
+	here := newRepo(t)
+	files := linuxdisk.FileRepo{
+		Location: here, Env: []string{"RESTIC_PASSWORD=" + labKey}, Host: "lab",
+		Tags: []string{diskimage.FilesTag("lab"), diskimage.RunTag("1")},
+	}
+	repo := rescue.Repo{Location: here, Mode: restic.Mode{Encrypted: true, Password: labKey}}
+	cat := rescue.ResticCatalog{Restic: restic.Restic{Bin: "restic", CacheDir: t.TempDir()}, Work: t.TempDir()}
+	ids := identities(t, src, a)
+	if _, err := cat.Backup(ctx, repo, "lab", filesSource{src, files}, ids); err != nil {
+		t.Fatal(err)
+	}
+	images, err := cat.Images(ctx, repo)
+	if err != nil || len(images) != 1 {
+		t.Fatalf("images %+v: %v", images, err)
+	}
+	records, err := cat.Records(ctx, images[0], 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	file := filepath.Join(t.TempDir(), "disk.img")
+	it, err := diskimage.CreateImageTarget(file, ids[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	plan, err := cat.Plan(ctx, images[0], 0, it.Identity(), diskimage.GrowNone)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := cat.Restore(ctx, images[0], plan, it, false, func(float64) {}); err != nil {
+		t.Fatal(err)
+	}
+	if err := it.Close(); err != nil {
+		t.Fatal(err)
+	}
+	ts, err := src.AttachImages(ctx, []string{file}, ids)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = ts[0].Close() })
+	if _, err := src.RestoreFiles(ctx, map[string]diskimage.Target{filepath.Base(a): ts[0]}, records, nil, files, nil); err != nil {
+		t.Fatal(err)
+	}
+	if err := ts[0].Close(); err != nil {
+		t.Fatal(err)
+	}
+	// The helper lets go of the loop device once it sees the session end.
+	if left := sh(t, fmt.Sprintf(`for i in $(seq 50); do [ -z "$(losetup -j %[1]s)" ] && exit 0; sleep 0.1; done; losetup -j %[1]s`, file)); left != "" {
+		t.Errorf("the helper left the image file attached: %s", left)
+	}
+
+	dev := sh(t, "losetup -fP --show "+file)
+	t.Cleanup(func() { _ = exec.Command("losetup", "-d", dev).Run() })
+	r := t.TempDir()
+	sh(t, fmt.Sprintf("udevadm settle && mount -o ro %sp1 %s", dev, r))
+	t.Cleanup(func() { _ = exec.Command("umount", r).Run() })
+	sameTree(t, orig+"/docs", r+"/docs")
+}
+
+// TestLabSpanningImageForTheStick images a system whose root lies on a
+// volume group over a partition of each of two disks, in file mode into
+// BV_STICK_REPO, for the rescue stick's end-to-end run to restore onto two
+// disks, and writes the checksums of its files to BV_STICK_SUMS.
+func TestLabSpanningImageForTheStick(t *testing.T) {
+	labOnly(t)
+	repo, sums := os.Getenv("BV_STICK_REPO"), os.Getenv("BV_STICK_SUMS")
+	if repo == "" || sums == "" {
+		t.Skip("BV_STICK_REPO and BV_STICK_SUMS name the repository and the checksum file")
+	}
+	password := os.Getenv("BV_STICK_PASSWORD")
+	ctx := context.Background()
+	a, b := loop(t, "sa", "400M"), loop(t, "sb", "400M")
+	m := filepath.Join(t.TempDir(), "sys")
+	sh(t, fmt.Sprintf(`sgdisk -n1:0:+100M -t1:8300 -n2:0:0 -t2:8e00 %[1]s >/dev/null
+sgdisk -n1:0:0 -t1:8e00 %[2]s >/dev/null
+udevadm settle
+mkfs.ext4 -q -L labspanboot %[1]sp1
+pvcreate -q %[1]sp2 %[2]sp1 && vgcreate -q labspan %[1]sp2 %[2]sp1
+lvcreate -q -y -l 100%%FREE -n root labspan
+mkfs.ext4 -q /dev/labspan/root
+mkdir -p %[3]s && mount /dev/labspan/root %[3]s
+mkdir -p %[3]s/boot %[3]s/etc %[3]s/dev %[3]s/proc %[3]s/sys %[3]s/run && mount %[1]sp1 %[3]s/boot
+printf '/dev/mapper/labspan-root / ext4 defaults 0 1\n' > %[3]s/etc/fstab
+echo 'ID=debian' > %[3]s/etc/os-release`, a, b, m))
+	t.Cleanup(func() {
+		_ = exec.Command("umount", "--recursive", m).Run()
+		_ = exec.Command("vgchange", "-q", "-an", "labspan").Run()
+	})
+	fill(t, m, "root")
+	sh(t, fmt.Sprintf("sync && cd %s && sha256sum docs/hello.txt docs/deep/blob.bin > %s", m, sums))
+
+	src := labServer(t, m)
+	files := linuxdisk.FileRepo{
+		Location: repo, Env: []string{"RESTIC_PASSWORD=" + password, "RESTIC_CACHE_DIR=" + t.TempDir()}, Host: "span",
+		Tags: []string{diskimage.FilesTag("span"), diskimage.RunTag("1")},
+	}
+	r := rescue.Repo{Location: repo, Mode: restic.Mode{Encrypted: true, Password: password}}
+	cat := rescue.ResticCatalog{Restic: restic.Restic{Bin: "restic", CacheDir: t.TempDir()}, Work: t.TempDir()}
+	if _, err := cat.Backup(ctx, r, "span", filesSource{src, files}, identities(t, src, a, b)); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -1161,6 +1426,8 @@ zpool set bootfs=rpool/ROOT/debian rpool`, src, m, cache))
 		_ = exec.Command("umount", "-R", m+"/boot/efi").Run()
 		_ = exec.Command("zpool", "export", "-f", "rpool").Run()
 	})
+	// efivarfs can end up mounted under the chroot's sysfs, so sys goes
+	// recursively.
 	sh(t, fmt.Sprintf(`rsync -aHAX --one-file-system --exclude=/tmp/* --exclude=/var/tmp/* --exclude=/usr/src/* \
 	--exclude=/var/lib/dkms/* --exclude=/var/cache/apt/* --exclude=/var/lib/apt/lists/* --exclude=/usr/share/doc/* \
 	--exclude=/usr/share/man/* --exclude=/var/log/journal/* --exclude=/home/* --exclude=/root/* --exclude=/mnt/* / %[1]s/
@@ -1174,7 +1441,8 @@ chroot %[1]s update-initramfs -u -k all >/dev/null
 chroot %[1]s grub-mkconfig -o /boot/grub/grub.cfg 2>/dev/null
 chroot %[1]s grub-install --target=x86_64-efi --efi-directory=/boot/efi --no-nvram 2>&1
 echo MODULES=dep > %[1]s/etc/initramfs-tools/conf.d/dep
-umount %[1]s/dev %[1]s/proc %[1]s/sys %[1]s/run
+umount %[1]s/dev %[1]s/proc %[1]s/run
+umount -R %[1]s/sys
 umount %[1]s/boot/efi`, m, cache, src))
 	oldGUID := sh(t, "zpool get -H -o value guid rpool")
 

@@ -126,11 +126,11 @@ function SecretField({ secret, value, onChange }: { secret: RestoreSecret; value
   );
 }
 
-function PlanRows({ plan }: { plan: RestorePlan }) {
+function PlanRows({ steps }: { steps: PlanStep[] }) {
   const { t } = useT();
   return (
     <ul className="flex flex-col" data-plan>
-      {plan.steps.map((s) => (
+      {steps.map((s) => (
         <li key={s.partition.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 border-t border-stone-border py-2 first:border-t-0 sm:grid-cols-[minmax(0,1fr)_auto_11rem]">
           <span className="min-w-0 text-sm font-medium text-stone-text">{partitionName(s.partition, t)}</span>
           <Badge tone={s.action === "write" ? "neutral" : "active"} size="small">
@@ -159,10 +159,12 @@ const START_REFUSAL: Record<string, TranslationKey> = {
   "admins-only": "disks.refuse.adminsOnly",
   passphrase: "disks.startRefused.passphrase",
   zfs: "disks.refuse.zfs",
+  twice: "disks.startRefused.twice",
 };
 
 const PLAN_REFUSAL: Record<string, TranslationKey> = {
   zfs: "disks.refuse.zfs",
+  twice: "disks.startRefused.twice",
 };
 
 type Phase = { id: RestoreJob["phase"]; label: TranslationKey };
@@ -256,6 +258,7 @@ export function RestoreWizard({
   const [images, setImages] = useState<DiskImage[]>([]);
   const [imageId, setImageId] = useState(startImage ?? "");
   const [target, setTarget] = useState("");
+  const [more, setMore] = useState<Record<string, string>>({});
   const set = sets.find((s) => s.id === setId);
   const [grow, setGrow] = useState(true);
   const [quick, setQuick] = useState(true);
@@ -263,7 +266,7 @@ export function RestoreWizard({
   const [newIds, setNewIds] = useState(false);
   const [diskPlan, setDiskPlan] = useState<RestorePlan | null>(null);
   const [planRefusal, setPlanRefusal] = useState<{ reason?: string; error?: string } | null>(null);
-  const [mode, setMode] = useState<"disk" | "partition">("disk");
+  const [modePick, setMode] = useState<"disk" | "partition">("disk");
   const [part, setPart] = useState("");
   const [onto, setOnto] = useState("");
   const [fits, setFits] = useState<{ ask: object; targets: PartitionTarget[] } | null>(null);
@@ -289,6 +292,8 @@ export function RestoreWizard({
 
   const image = images.find((i) => i.id === imageId);
   const source = image?.disks[0];
+  const together = !!image?.together && image.disks.length > 1;
+  const mode = together ? "disk" : modePick;
   const targetDisk = disks.find((d) => d.id === target);
   const same = !!targetDisk && !!source && targetDisk.serial === source.serial;
   const bigger = !!targetDisk && !!source && targetDisk.bytes > source.bytes * 1.02;
@@ -301,12 +306,13 @@ export function RestoreWizard({
             source: source.id,
             target: targetDisk.id,
             grow: bigger && grow,
-            quick: same && quick,
+            quick: same && quick && !together,
             noTpm: windows && noTpm,
             newIds,
+            ...(together && { others: image.disks.slice(1).map((d) => ({ source: d.id, target: more[d.id] ?? "" })) }),
           }
         : null,
-    [image, source, targetDisk, bigger, grow, same, quick, windows, noTpm, newIds],
+    [image, source, targetDisk, bigger, grow, same, quick, together, more, windows, noTpm, newIds],
   );
 
   const sourcePart = source?.partitions.find((p) => p.id === part);
@@ -380,6 +386,16 @@ export function RestoreWizard({
     setReach((r) => Math.max(r, next));
   }
 
+  /** pickOf is the disk an image disk goes onto when the image's disks come back together. */
+  function pickOf(from: Disk): string {
+    return from.id === source?.id ? target : (more[from.id] ?? "");
+  }
+
+  function spanRefusal(d: Disk, from: Disk): string | undefined {
+    const taken = image?.disks.find((o) => o.id !== from.id && pickOf(o) === d.id);
+    return refusalOf(d, from, place, t) ?? (taken && t("disks.refuse.taken").replace("{model}", taken.model));
+  }
+
   function diskRefusal(d: Disk): string | undefined {
     if (mode === "disk") return refusalOf(d, source, place, t);
     if (place === "stick" && d.system) return t("disks.refuse.stick");
@@ -401,6 +417,13 @@ export function RestoreWizard({
     go(5);
   }
 
+  const spanReady =
+    !!image &&
+    image.disks.every((from) => {
+      const onto = disks.find((d) => d.id === pickOf(from));
+      return !!onto && !spanRefusal(onto, from);
+    });
+  const otherPlans = plan?.others ?? [];
   const matches = !!targetDisk && typed.trim() === nameToType(targetDisk);
   const writing = job !== null;
   const hue = nextHue();
@@ -439,13 +462,17 @@ export function RestoreWizard({
               ))}
             </Choices>
           </div>
-          <div className="flex flex-col gap-2">
-            <h3 className="text-xs font-semibold uppercase tracking-[.14em] text-stone-textSub">{t("disks.partition.what")}</h3>
-            <Choices label={t("disks.partition.what")}>
-              <Choice on={mode === "disk"} title={t("disks.partition.wholeDisk")} text={t("disks.partition.wholeDiskText")} onPick={() => setMode("disk")} />
-              <Choice on={mode === "partition"} title={t("disks.partition.one")} text={t("disks.partition.oneText")} onPick={() => setMode("partition")} />
-            </Choices>
-          </div>
+          {together ? (
+            <Note>{t("disks.together").replace("{n}", String(image.disks.length))}</Note>
+          ) : (
+            <div className="flex flex-col gap-2">
+              <h3 className="text-xs font-semibold uppercase tracking-[.14em] text-stone-textSub">{t("disks.partition.what")}</h3>
+              <Choices label={t("disks.partition.what")}>
+                <Choice on={mode === "disk"} title={t("disks.partition.wholeDisk")} text={t("disks.partition.wholeDiskText")} onPick={() => setMode("disk")} />
+                <Choice on={mode === "partition"} title={t("disks.partition.one")} text={t("disks.partition.oneText")} onPick={() => setMode("partition")} />
+              </Choices>
+            </div>
+          )}
           {mode === "partition" && source && (
             <div className="flex flex-col gap-2">
               <h3 className="text-xs font-semibold uppercase tracking-[.14em] text-stone-textSub">{t("disks.partition.pick")}</h3>
@@ -473,33 +500,56 @@ export function RestoreWizard({
           title={t("disks.step.target")}
           hint={t(mode === "partition" ? "disks.partition.targetHint" : "disks.step.targetHint")}
           hueIndex={hue}
-          foot={<Foot back={() => go(1)} next={() => go(3)} nextDisabled={!targetDisk || !!diskRefusal(targetDisk)} />}
+          foot={<Foot back={() => go(1)} next={() => go(3)} nextDisabled={together ? !spanReady : !targetDisk || !!diskRefusal(targetDisk)} />}
         >
-          <div role="radiogroup" aria-label={t("disks.step.target")} className="flex flex-col gap-1" data-spot="disks-target">
-            {disks.map((d) => {
-              const refusal = diskRefusal(d);
+          {together &&
+            image.disks.map((from) => {
+              const label = t("disks.diskFor").replace("{model}", from.model).replace("{size}", humanBytes(from.bytes));
               return (
-                <DiskRow
-                  key={d.id}
-                  disk={d}
-                  radio
-                  picked={target === d.id}
-                  refusal={refusal}
-                  onPick={() => {
-                    setTarget(d.id);
-                    setOnto("");
-                  }}
-                  badges={
-                    source && d.serial === source.serial ? (
-                      <Badge tone="active" size="small">
-                        {t("disks.sourceDisk")}
-                      </Badge>
-                    ) : undefined
-                  }
-                />
+                <div key={from.id} className="flex flex-col gap-2">
+                  <h3 className="text-xs font-semibold uppercase tracking-[.14em] text-stone-textSub">{label}</h3>
+                  <div role="radiogroup" aria-label={label} className="flex flex-col gap-1">
+                    {disks.map((d) => (
+                      <DiskRow
+                        key={d.id}
+                        disk={d}
+                        radio
+                        picked={pickOf(from) === d.id}
+                        refusal={spanRefusal(d, from)}
+                        onPick={() => (from.id === source?.id ? setTarget(d.id) : setMore((m) => ({ ...m, [from.id]: d.id })))}
+                      />
+                    ))}
+                  </div>
+                </div>
               );
             })}
-          </div>
+          {!together && (
+            <div role="radiogroup" aria-label={t("disks.step.target")} className="flex flex-col gap-1" data-spot="disks-target">
+              {disks.map((d) => {
+                const refusal = diskRefusal(d);
+                return (
+                  <DiskRow
+                    key={d.id}
+                    disk={d}
+                    radio
+                    picked={target === d.id}
+                    refusal={refusal}
+                    onPick={() => {
+                      setTarget(d.id);
+                      setOnto("");
+                    }}
+                    badges={
+                      source && d.serial === source.serial ? (
+                        <Badge tone="active" size="small">
+                          {t("disks.sourceDisk")}
+                        </Badge>
+                      ) : undefined
+                    }
+                  />
+                );
+              })}
+            </div>
+          )}
           {place === "app" && mode === "disk" && <Note hint={t("disks.systemFromStickHint")}>{t("disks.systemFromStick")}</Note>}
         </Card>
       )}
@@ -557,7 +607,16 @@ export function RestoreWizard({
               />
             )}
           </div>
-          {plan && <PlanRows plan={plan} />}
+          {plan && <PlanRows steps={plan.steps} />}
+          {otherPlans.map((o) => (
+            <div key={o.source.id} className="flex flex-col gap-2">
+              <span className="text-xs font-semibold uppercase tracking-[.14em] text-stone-textSub">{t("disks.inImage").replace("{model}", o.source.model)}</span>
+              <PartitionBar disk={o.source} />
+              <span className="mt-2 text-xs font-semibold uppercase tracking-[.14em] text-stone-textSub">{t("disks.onTarget").replace("{model}", o.target.model)}</span>
+              <PartitionBar disk={{ bytes: o.target.bytes, partitions: o.steps.map((s) => ({ ...s.partition, bytes: s.bytes })) }} />
+              <PlanRows steps={o.steps} />
+            </div>
+          ))}
           {!plan && planRefusal?.error && (
             <Note tone="warn">
               {PLAN_REFUSAL[planRefusal.reason ?? ""] ? t(PLAN_REFUSAL[planRefusal.reason ?? ""]) : t("disks.planRefused.other").replace("{error}", planRefusal.error)}
@@ -622,6 +681,9 @@ export function RestoreWizard({
             ) : (
               <li>{t("disks.plan.image").replace("{when}", formatRecent(plan.image.at, lang)).replace("{target}", targetDisk.model)}</li>
             )}
+            {otherPlans.map((o) => (
+              <li key={o.source.id}>{t("disks.plan.other").replace("{source}", o.source.model).replace("{target}", o.target.model)}</li>
+            ))}
             <li>
               {ask?.quick && plan.quickBytes
                 ? t("disks.plan.quick").replace("{size}", humanBytes(plan.quickBytes))
@@ -638,12 +700,20 @@ export function RestoreWizard({
             {plan.sourceAttached && <li>{t(ask?.newIds ? "disks.plan.newIds" : "disks.plan.offline")}</li>}
           </ul>
           {!ontoPlan && windows && place === "app" && <Note hint={t("disks.plan.leftOutHint")}>{t("disks.plan.leftOut")}</Note>}
-          <PlanRows plan={plan} />
+          <PlanRows steps={plan.steps} />
+          {otherPlans.map((o) => (
+            <PlanRows key={o.source.id} steps={o.steps} />
+          ))}
           <Note tone="fail">
             {ontoPlan
               ? t("disks.partition.plan.overwrite").replace("{onto}", partitionName(ontoPlan.onto, t)).replace("{target}", targetDisk.model)
               : t(ask?.quick ? "disks.plan.overwriteQuick" : "disks.plan.overwrite").replace("{target}", targetDisk.model)}
           </Note>
+          {otherPlans.map((o) => (
+            <Note key={o.source.id} tone="fail">
+              {t("disks.plan.overwrite").replace("{target}", o.target.model)}
+            </Note>
+          ))}
           {secrets.length > 0 && (
             <div className="flex flex-col gap-2" data-spot="disks-secrets">
               <Note>{t("disks.secrets.note")}</Note>

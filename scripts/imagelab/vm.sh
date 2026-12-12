@@ -132,7 +132,7 @@ prepare() {
   - sed -i "/^Components:/{/contrib/!s/\$/ contrib/}" /etc/apt/sources.list.d/debian.sources
 package_update: true
 package_upgrade: true
-packages: [lvm2, cryptsetup, btrfs-progs, xfsprogs, dosfstools, gdisk, fdisk, parted, partclone, restic, e2fsprogs, rsync, kpartx, attr, efibootmgr, linux-image-cloud-amd64, linux-headers-cloud-amd64, zfs-dkms, zfsutils-linux, zfs-initramfs]
+packages: [lvm2, mdadm, cryptsetup, btrfs-progs, xfsprogs, dosfstools, gdisk, fdisk, parted, partclone, restic, e2fsprogs, rsync, kpartx, attr, efibootmgr, linux-image-cloud-amd64, linux-headers-cloud-amd64, zfs-dkms, zfsutils-linux, zfs-initramfs]
 power_state: {mode: poweroff, timeout: 2400, condition: true}'
 	start $((limit * 2)) prep.qcow2
 	wait "$vm" || true

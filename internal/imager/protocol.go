@@ -27,7 +27,7 @@ const (
 
 // Protocol is the version of the requests below; the instance refuses a
 // helper that speaks another one and offers to set it up again.
-const Protocol = 5
+const Protocol = 6
 
 // Verbs the helper answers.
 const (
@@ -51,6 +51,10 @@ const (
 	// VerbWrite writes the image passed as the request's descriptor onto
 	// the removable whole disk Device, for the rescue stick.
 	VerbWrite = "write"
+	// VerbAttach puts the image file passed as the request's descriptor
+	// behind a loop device for the rest of the session, where a restore of
+	// its files can go, for the start test of a file mode image.
+	VerbAttach = "attach"
 )
 
 // Codes a refusal carries, so the instance can tell the person why.
@@ -122,6 +126,8 @@ type Response struct {
 	Ranges []linuxdisk.Range `json:"ranges,omitempty"`
 	Exit   *int              `json:"exit,omitempty"`
 	Notes  []linuxdisk.Note  `json:"notes,omitempty"`
+	// Device is the loop device an attach set up.
+	Device string `json:"device,omitempty"`
 }
 
 // Hello tells the instance which helper it talks to.

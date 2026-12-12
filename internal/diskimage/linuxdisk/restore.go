@@ -274,6 +274,8 @@ func (r *restorer) path(name string) string {
 		if lv, g, ok := r.s.volume(name); ok {
 			return "/dev/" + r.groupName(g.Name) + "/" + lv.Name
 		}
+	case KindRaid:
+		return "/dev/md/" + name
 	case KindCrypt:
 		if m, ok := r.mappers[name]; ok {
 			return "/dev/mapper/" + m
@@ -350,8 +352,17 @@ func (r *restorer) blockGroups() error {
 func (r *restorer) rebuild() error {
 	pvDone := map[string]int{}
 	poolDone := map[string]int{}
+	memberDone := map[string]int{}
 	for _, d := range r.s.Devices {
 		switch d.FSType {
+		case "linux_raid_member":
+			a, ok := r.s.ArrayOf(d.Name)
+			if !ok {
+				continue
+			}
+			if memberDone[a.Device]++; memberDone[a.Device] == len(a.Members) {
+				r.array(a)
+			}
 		case "zfs_member":
 			p, ok := r.s.PoolOf(d.Name)
 			if !ok {
@@ -367,6 +378,9 @@ func (r *restorer) rebuild() error {
 			g, ok := r.s.GroupOf(d.Name)
 			if !ok {
 				continue
+			}
+			if pvDone[g.Name] == 0 {
+				r.clearLabels(g)
 			}
 			if err := r.physicalVolume(g, d); err != nil {
 				return err
@@ -396,6 +410,40 @@ func (r *restorer) rebuild() error {
 	return r.fixups()
 }
 
+// array creates a with its level, metadata, UUID and name over its members,
+// so the system's mdadm.conf and boot find it as before.
+func (r *restorer) array(a Array) {
+	path := r.path(a.Device)
+	cmd := []string{"mdadm", "--create", path, "--run", "--level=" + a.Level, "--raid-devices=" + strconv.Itoa(a.Devices), "--metadata=" + a.Metadata, "--uuid=" + a.UUID}
+	// mdadm reports the name as host:name but refuses it that way.
+	if host, name, ok := strings.Cut(a.Name, ":"); ok {
+		cmd = append(cmd, "--homehost="+host, "--name="+name)
+	} else if a.Name != "" {
+		cmd = append(cmd, "--name="+a.Name)
+	}
+	if spares := len(a.Members) - a.Devices; spares > 0 {
+		cmd = append(cmd, "--spare-devices="+strconv.Itoa(spares))
+	}
+	for _, m := range a.Members {
+		cmd = append(cmd, r.path(m))
+	}
+	r.run(StepRun, "Create the RAID array "+path, cmd)
+	r.cleanup = append(r.cleanup, Step{Kind: StepRun, Do: "Stop " + path, Cmd: []string{"mdadm", "--stop", path}})
+}
+
+// clearLabels takes the labels the blocks brought along off the physical
+// volumes of g, which LVM won't touch while a group they duplicate is
+// attached. Once every disk is written, udev may also have switched g on from
+// them and holds its volumes open.
+func (r *restorer) clearLabels(g VolumeGroup) {
+	if _, renamed := r.groups[g.Name]; !renamed {
+		r.run(StepRun, "Switch off "+g.Name+" if udev switched it on", []string{"vgchange", "--activate", "n", g.Name}).Optional = true
+	}
+	for _, pv := range g.PVs {
+		r.run(StepRun, "Clear the old label of "+r.path(pv.Device), []string{"wipefs", "--all", "--quiet", r.path(pv.Device)})
+	}
+}
+
 func (r *restorer) physicalVolume(g VolumeGroup, d Device) error {
 	rec := "lvm/" + r.groupName(g.Name) + ".vg"
 	if !r.hasRecord(rec) {
@@ -408,9 +456,6 @@ func (r *restorer) physicalVolume(g VolumeGroup, d Device) error {
 		id := pv.UUID
 		if ng, ok := r.groups[g.Name]; ok {
 			id = ng.pvs[pv.UUID]
-			// The blocks brought the old label along, which LVM refuses to
-			// touch while the group it duplicates is attached.
-			r.run(StepRun, "Clear the old label of "+r.path(d.Name), []string{"wipefs", "--all", "--quiet", r.path(d.Name)})
 		}
 		r.run(StepRun, "Create physical volume "+r.path(d.Name), []string{"pvcreate", "--force", "--force", "--yes", "--uuid", id, "--restorefile", "@" + rec, r.path(d.Name)})
 	}

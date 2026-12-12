@@ -247,7 +247,7 @@ func (d *Disk) inFiles(dev Device) bool {
 		return true
 	}
 	for _, c := range d.stack.Children(dev.Name) {
-		if c.Kind == KindCrypt && d.inFiles(c) {
+		if (c.Kind == KindCrypt || c.Kind == KindRaid) && d.inFiles(c) {
 			return true
 		}
 	}

@@ -264,3 +264,114 @@ func TestTheStickRefusesAZFSImageBeforeWritingWhenTheModuleDoesNotLoad(t *testin
 		t.Fatalf("with the module loaded: %v", err)
 	}
 }
+
+// spanningImage is an image of a system whose root lies in a volume group
+// over two disks, sda and sdb.
+func spanningImage(t *testing.T) (rescue.Image, map[string][]byte) {
+	t.Helper()
+	const mb = int64(1) << 20
+	stack := linuxdisk.Stack{
+		System: map[string]string{"linux.bootloader": "grub", "linux.grub-efi": "x86_64-efi", "linux.initramfs": "initramfs-tools"},
+		Devices: []linuxdisk.Device{
+			{Name: "sda", Kind: linuxdisk.KindDisk, Size: 64 << 30, PTType: "gpt", Serial: "QM00001"},
+			{Name: "sda1", Kind: linuxdisk.KindPart, Parents: []string{"sda"}, PartN: 1, Start: mb, Size: 260 * mb, PartType: "c12a7328-f81f-11d2-ba4b-00a0c93ec93b", FSType: "vfat", UUID: "AB12-CD34", Mounts: []linuxdisk.Mount{{Target: "/boot/efi", Root: "/"}}},
+			{Name: "sda2", Kind: linuxdisk.KindPart, Parents: []string{"sda"}, PartN: 2, Start: 261 * mb, Size: 64<<30 - 262*mb, FSType: "LVM2_member"},
+			{Name: "sdb", Kind: linuxdisk.KindDisk, Size: 32 << 30, PTType: "gpt", Serial: "QM00002"},
+			{Name: "sdb1", Kind: linuxdisk.KindPart, Parents: []string{"sdb"}, PartN: 1, Start: mb, Size: 32<<30 - 2*mb, FSType: "LVM2_member"},
+			{Name: "dm-0", Kind: linuxdisk.KindLVM, Parents: []string{"sda2", "sdb1"}, FSType: "ext4", UUID: "0f3c7d6e", Mounts: []linuxdisk.Mount{{Target: "/", Root: "/"}}},
+		},
+		Groups: []linuxdisk.VolumeGroup{{Name: "vg0", UUID: "g1", PVs: []linuxdisk.PhysicalVolume{{Device: "sda2", UUID: "p1"}, {Device: "sdb1", UUID: "p2"}}, LVs: []linuxdisk.LogicalVolume{{Name: "root", Device: "dm-0"}}}},
+	}
+	recs := map[string][]byte{
+		"sfdisk/sda.dump": []byte("label: gpt\ndevice: /dev/sda\n\n/dev/sda1 : start=2048, size=532480, type=C12A7328-F81F-11D2-BA4B-00A0C93EC93B\n/dev/sda2 : start=534528, size=133681152, type=E6D6D379-F507-44C2-A23C-238F2A3DF928\n"),
+		"sfdisk/sdb.dump": []byte("label: gpt\ndevice: /dev/sdb\n\n/dev/sdb1 : start=2048, size=67102720, type=E6D6D379-F507-44C2-A23C-238F2A3DF928\n"),
+		"lvm/vg0.vg":      []byte("vg0 {\n}\n"),
+	}
+	for name, v := range map[string]any{linuxdisk.RecordStack: stack, linuxdisk.RecordPlan: linuxdisk.PlanSet(stack), linuxdisk.RecordFiles: []linuxdisk.FileSnapshot{{ID: "5f2c9d1e", Path: "/", Bytes: 280 << 20}}} {
+		b, err := json.Marshal(v)
+		if err != nil {
+			t.Fatal(err)
+		}
+		recs[name] = b
+	}
+	files := map[string]string{"linux.mode": linuxdisk.ModeFiles, "linux.name": "Debian GNU/Linux 13 (trixie)"}
+	img := rescue.Image{ID: "img-span", Host: "bv-1a2b3c4d5e6f", SetID: "set3", SetName: "Debian", At: time.Unix(1_765_000_000, 0), Stored: []int64{300 << 20, 100 << 20}, Disks: []diskimage.Layout{
+		{Identity: diskimage.Identity{Serial: "QM00001", Model: "QEMU HARDDISK", Bus: "sata", Size: 64 << 30, Sector: 512}, Scheme: "gpt", System: files, Partitions: []diskimage.Partition{
+			{Index: 1, Start: mb, Size: 260 * mb, Role: diskimage.RoleESP, FS: "vfat", Mount: "/boot/efi"},
+			{Index: 2, Start: 261 * mb, Size: 64<<30 - 262*mb, Role: diskimage.RoleData, FS: "lvm"},
+		}},
+		{Identity: diskimage.Identity{Serial: "QM00002", Model: "QEMU HARDDISK", Bus: "sata", Size: 32 << 30, Sector: 512}, Scheme: "gpt", System: files, Partitions: []diskimage.Partition{
+			{Index: 1, Start: mb, Size: 32<<30 - 2*mb, Role: diskimage.RoleData, FS: "lvm"},
+		}},
+	}}
+	return img, recs
+}
+
+func TestTheStickRestoresAnImageThatSpansTwoDisksOntoADiskForEach(t *testing.T) {
+	img, recs := spanningImage(t)
+	cat := &fakeCatalog{images: map[string][]rescue.Image{"rest:https://tower:8000/files": {img}}, records: recs, written: []byte("GPT")}
+	root := computer(t)
+	root.file(t, "sys/firmware/efi/fw_platform_size", "64\n")
+	r := &fakeRunner{}
+	s := newService(t, root, r, cat, nil, fakeProbe{"rest:https://tower:8000/files": "pw"})
+	targets := map[string]*memTarget{}
+	s.OpenTarget = func(dev diskimage.BlockDevice, want diskimage.Identity, typed string, need int64) (diskimage.Target, error) {
+		if err := diskimage.CheckTarget(dev, want, typed, diskimage.Usage{}, need); err != nil {
+			return nil, err
+		}
+		targets[dev.Name] = &memTarget{id: dev.Identity}
+		return targets[dev.Name], nil
+	}
+	ctx := context.Background()
+	if _, err := s.Find(ctx, "rest", map[string]string{"url": "https://tower:8000/files", "password": "pw"}); err != nil {
+		t.Fatal(err)
+	}
+
+	ask := rescue.RestoreAsk{Image: "img-span", Source: "sata-QM00001", Target: "nvme-S7KH"}
+	if _, err := s.Plan(ctx, ask); err == nil || !strings.Contains(err.Error(), "2 disks") {
+		t.Fatalf("a plan without a disk for sdb: %v", err)
+	}
+	for _, other := range []string{"nvme-S7KH", "0408"} {
+		ask.Others = []rescue.DiskPair{{Source: "sata-QM00002", Target: other}}
+		if _, err := s.Plan(ctx, ask); err == nil {
+			t.Errorf("sdb planned onto %s", other)
+		}
+	}
+	ask.Others = []rescue.DiskPair{{Source: "sata-QM00002", Target: "WD01"}}
+	p, err := s.Plan(ctx, ask)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !p.Image.Together {
+		t.Error("the image's disks are not marked to come back together")
+	}
+	if len(p.Others) != 1 || p.Others[0].Source.ID != "sata-QM00002" || p.Others[0].Target.ID != "WD01" || len(p.Others[0].Steps) != 1 {
+		t.Fatalf("the other disk is planned as %+v", p.Others)
+	}
+
+	ask.Typed = "samsung ssd 990 evo plus 2tb"
+	job, err := s.Start(ctx, ask)
+	if err != nil {
+		t.Fatal(err)
+	}
+	h := s.Handler(http.NotFoundHandler(), nil, "", nil)
+	var got struct{ Job rescue.JobView }
+	deadline := time.Now().Add(5 * time.Second)
+	for got.Job.Phase != "done" && got.Job.Phase != "failed" && time.Now().Before(deadline) {
+		time.Sleep(10 * time.Millisecond)
+		get(t, h, "/api/disks/restore/"+job.ID, &got)
+	}
+	if got.Job.Phase != "done" {
+		t.Fatalf("the restore ended as %+v", got.Job)
+	}
+	for _, dev := range []string{"nvme0n1", "sdb"} {
+		if tg := targets[dev]; tg == nil || string(tg.data) != "GPT" || !tg.closed {
+			t.Errorf("%s holds %+v", dev, tg)
+		}
+	}
+	for _, want := range []string{"/dev/nvme0n1", "/dev/sdb", "vgcfgrestore"} {
+		if !r.ranWith(want) {
+			t.Errorf("did not run %q:\n%s", want, strings.Join(r.ran, "\n"))
+		}
+	}
+}

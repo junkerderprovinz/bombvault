@@ -118,6 +118,8 @@ export interface DiskImage {
   disks: Disk[];
   /** The Windows it holds, such as "Windows 11 Pro 24H2". */
   system?: string;
+  /** Its disks hold one Linux system between them, so they come back together. */
+  together?: boolean;
 }
 
 /** What a restore does with one partition of the image. */
@@ -146,6 +148,15 @@ export interface RestorePlan {
   sourceAttached?: boolean;
   /** The passphrases an image that keeps its Linux volumes encrypted asks for. */
   secrets?: RestoreSecret[];
+  /** The further disks of an image whose disks come back together. */
+  others?: OtherDiskPlan[];
+}
+
+export interface OtherDiskPlan {
+  source: Disk;
+  target: Disk;
+  steps: PlanStep[];
+  writeBytes: number;
 }
 
 /** A passphrase a restore asks for: of a LUKS volume by its UUID, named by
@@ -171,6 +182,13 @@ export interface RestoreAsk {
   newIds: boolean;
   /** The passphrase of each secret the plan asks for, by its id. */
   keys?: Record<string, string>;
+  /** Where each further disk of the image goes, by disk id. */
+  others?: DiskPair[];
+}
+
+export interface DiskPair {
+  source: string;
+  target: string;
 }
 
 /** The choices a restore of one partition of an image onto a partition of a
