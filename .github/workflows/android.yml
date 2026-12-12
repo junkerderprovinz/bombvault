@@ -29,7 +29,7 @@ jobs:
   # Only a published release has to carry the newest GlimStone.
   glimstone:
     if: github.event_name == 'release'
-    uses: junkerderprovinz/junkerderprovinz/.github/workflows/glimstone-current.yml@6ccdb3be1ee9d7f406081a4d768baeca4c06e639 # main
+    uses: junkerderprovinz/junkerderprovinz/.github/workflows/glimstone-current.yml@d5d63f9c441ac99ea63ada2d54a378716ab8303f # main
 
   apk:
     needs: glimstone
