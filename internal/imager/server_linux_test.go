@@ -288,3 +288,82 @@ func TestHelperReadsAZFSVolumeThroughAReadOnlyCloneOfItsSnapshot(t *testing.T) {
 		t.Fatalf("release ran %q, want %q", calls, want)
 	}
 }
+
+func arrayStack() linuxdisk.Stack {
+	return linuxdisk.Stack{
+		Devices: []linuxdisk.Device{{Name: "md127", Kind: linuxdisk.KindRaid, Path: "/dev/md127"}},
+		Arrays:  []linuxdisk.Array{{Device: "md127"}},
+	}
+}
+
+func TestHelperHoldsAnArrayReadOnlyWhileItsDisksAreRead(t *testing.T) {
+	var calls []string
+	srv := &Server{Run: func(_ context.Context, name string, args ...string) ([]byte, error) {
+		calls = append(calls, name+" "+strings.Join(args, " "))
+		return nil, nil
+	}}
+	x := &session{srv: srv}
+	ctx := context.Background()
+	if err := x.holdArrays(ctx, arrayStack()); err != nil {
+		t.Fatal(err)
+	}
+	if want := []string{"mdadm --readonly /dev/md127"}; !slices.Equal(calls, want) {
+		t.Fatalf("calls = %q, want %q", calls, want)
+	}
+	calls = nil
+	x.release(ctx)
+	if want := []string{"mdadm --readwrite /dev/md127"}; !slices.Equal(calls, want) {
+		t.Fatalf("release ran %q, want %q", calls, want)
+	}
+}
+
+func TestHelperFreezesAnArrayInUseUntilItIsClean(t *testing.T) {
+	var calls []string
+	states := []string{"active", "clean, resyncing (PENDING)"}
+	srv := &Server{Run: func(_ context.Context, name string, args ...string) ([]byte, error) {
+		call := name + " " + strings.Join(args, " ")
+		calls = append(calls, call)
+		switch call {
+		case "mdadm --readonly /dev/md127":
+			return nil, errors.New("mdadm: failed to set readonly for /dev/md127: Device or resource busy")
+		case "mdadm --detail /dev/md127":
+			s := states[0]
+			states = states[1:]
+			return []byte("/dev/md127:\n           Version : 1.2\n             State : " + s + "\n"), nil
+		}
+		return nil, nil
+	}}
+	x := &session{srv: srv}
+	ctx := context.Background()
+	if err := x.holdArrays(ctx, arrayStack()); err != nil {
+		t.Fatal(err)
+	}
+	want := []string{"mdadm --readonly /dev/md127", "mdadm --action=frozen /dev/md127", "mdadm --detail /dev/md127", "mdadm --detail /dev/md127"}
+	if !slices.Equal(calls, want) {
+		t.Fatalf("calls = %q, want %q", calls, want)
+	}
+	calls = nil
+	x.release(ctx)
+	if want := []string{"mdadm --action=idle /dev/md127"}; !slices.Equal(calls, want) {
+		t.Fatalf("release ran %q, want %q", calls, want)
+	}
+}
+
+func TestHelperRefusesAnArrayThatKeepsWriting(t *testing.T) {
+	defer func(d time.Duration) { arrayCalm = d }(arrayCalm)
+	arrayCalm = 50 * time.Millisecond
+	srv := &Server{Run: func(_ context.Context, name string, args ...string) ([]byte, error) {
+		switch strings.Join(args, " ") {
+		case "--readonly /dev/md127":
+			return nil, errors.New("busy")
+		case "--detail /dev/md127":
+			return []byte("             State : active\n"), nil
+		}
+		return nil, nil
+	}}
+	x := &session{srv: srv}
+	err := x.holdArrays(context.Background(), arrayStack())
+	if err == nil || !strings.Contains(err.Error(), "md127") {
+		t.Fatalf("err = %v, want a refusal naming the array", err)
+	}
+}

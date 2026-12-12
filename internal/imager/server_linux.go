@@ -351,6 +351,11 @@ func (x *session) open(ctx context.Context, cn conn, disks []string, mode string
 		}
 		add("snapshot:"+sn.Device, fd)
 	}
+	if plan.Mode == linuxdisk.ModeBlock {
+		if err := x.holdArrays(ctx, st); err != nil {
+			return err
+		}
+	}
 	opened := &Opened{Stack: st, Plan: plan}
 	for _, f := range plan.Files {
 		path, err := x.fileSetPath(ctx, st, f)
@@ -408,6 +413,8 @@ func blockRefusal(p linuxdisk.Plan, mode string) error {
 		why = "The volume group of this disk set has no free room for a snapshot"
 	case linuxdisk.ReasonZFS:
 		why = "This disk set holds a ZFS pool"
+	case linuxdisk.ReasonStackedGroup:
+		why = "A mounted logical volume of this disk set lies on a RAID array or a LUKS container"
 	}
 	return &Error{Code: CodeInvalid, Msg: why + ", so BombVault can't take a block image while the system runs. Switch the set to layout and files, or take the image from the rescue stick"}
 }
@@ -503,6 +510,73 @@ func (x *session) snapshot(ctx context.Context, sn linuxdisk.SnapshotLV) (string
 		return err
 	})
 	return "/dev/" + lv, nil
+}
+
+// arrayCalm is how long an array in use may take to settle clean once its
+// resync is frozen.
+var arrayCalm = 10 * time.Second
+
+// holdArrays keeps every array of st from writing while its member disks
+// are read one after another, so their superblocks agree in the image. An
+// array nothing holds open goes read-only; one under a volume group still
+// takes writes, so its resync is frozen and it has to settle clean.
+func (x *session) holdArrays(ctx context.Context, st linuxdisk.Stack) error {
+	for _, a := range st.Arrays {
+		d, _ := st.Device(a.Device)
+		path := d.Path
+		if _, err := x.srv.Run(ctx, "mdadm", "--readonly", path); err == nil {
+			x.undo = append(x.undo, func(ctx context.Context) error {
+				_, err := x.srv.Run(ctx, "mdadm", "--readwrite", path)
+				return err
+			})
+			continue
+		}
+		if _, err := x.srv.Run(ctx, "mdadm", "--action=frozen", path); err != nil {
+			return fmt.Errorf("freezing %s: %w", path, err)
+		}
+		x.undo = append(x.undo, func(ctx context.Context) error {
+			_, err := x.srv.Run(ctx, "mdadm", "--action=idle", path)
+			return err
+		})
+		if err := x.waitClean(ctx, path); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// waitClean waits until mdadm reports the array at path clean.
+func (x *session) waitClean(ctx context.Context, path string) error {
+	until := time.Now().Add(arrayCalm)
+	for {
+		out, err := x.srv.Run(ctx, "mdadm", "--detail", path)
+		if err != nil {
+			return err
+		}
+		if arrayState(out) == "clean" {
+			return nil
+		}
+		if time.Now().After(until) {
+			return &Error{Code: CodeBusy, Msg: "The RAID array " + path + " keeps taking writes, so its disks can't be read as one image. Stop what writes to it, or take the image from the rescue stick"}
+		}
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(arrayCalm / 50):
+		}
+	}
+}
+
+// arrayState is the first word of the State line of mdadm --detail.
+func arrayState(detail []byte) string {
+	for line := range strings.Lines(string(detail)) {
+		k, v, ok := strings.Cut(line, ":")
+		if ok && strings.TrimSpace(k) == "State" {
+			first, _, _ := strings.Cut(v, ",")
+			return strings.TrimSpace(first)
+		}
+	}
+	return ""
 }
 
 // fileSetPath makes the file set f readable as files and says where.

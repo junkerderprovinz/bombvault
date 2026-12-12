@@ -23,6 +23,9 @@ const (
 	// ReasonZFS is an imported pool, whose disks change under any reader
 	// but ZFS itself.
 	ReasonZFS = "zfs"
+	// ReasonStackedGroup is a mounted volume of a group that lies on an
+	// array or a LUKS container, whose disks don't show its snapshot.
+	ReasonStackedGroup = "stacked_group"
 )
 
 // Ways a file set is read.
@@ -160,6 +163,11 @@ func PlanSet(s Stack) Plan {
 	}
 	if len(s.Pools) > 0 {
 		p.Mode, p.Reason = ModeFiles, ReasonZFS
+	}
+	for lv := range busy {
+		if p.Mode == ModeBlock && !s.groupOnDisks(lv) {
+			p.Mode, p.Reason = ModeFiles, ReasonStackedGroup
+		}
 	}
 	if p.Mode == ModeBlock {
 		snaps, ok := s.planSnapshots(busy)
@@ -329,6 +337,23 @@ func (s *Stack) volumeUnder(d Device) (string, bool) {
 		cur = next
 	}
 	return "", false
+}
+
+// groupOnDisks tells whether every physical volume of the group of the
+// volume lv lies right on a disk or a partition, where the image can lay
+// the volume's snapshot over the disk.
+func (s *Stack) groupOnDisks(lv string) bool {
+	_, g, ok := s.volume(lv)
+	if !ok {
+		return false
+	}
+	for _, pv := range g.PVs {
+		d, ok := s.Device(pv.Device)
+		if !ok || (d.Kind != KindDisk && d.Kind != KindPart) {
+			return false
+		}
+	}
+	return true
 }
 
 // planSnapshots sizes a snapshot for each volume named in want, sharing the

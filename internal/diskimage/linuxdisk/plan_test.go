@@ -50,6 +50,31 @@ func TestPlanTakesABlockImageWhenEveryMountedVolumeCanBeSnapshotted(t *testing.T
 	}
 }
 
+// A snapshot holds a volume as it stood, but the image reads the disks
+// under the array or the LUKS container, which only show it live.
+func TestPlanBacksUpAVolumeAboveAnArrayAsFiles(t *testing.T) {
+	s := lvmStack("ext4", 10*gib)
+	s.Devices = append(s.Devices,
+		Device{Name: "sdb", Kind: KindDisk, Size: 100 * gib, PTType: "gpt"},
+		Device{Name: "sdb2", Kind: KindPart, Parents: []string{"sdb"}, Start: 513 * mib, Size: 99 * gib, FSType: "linux_raid_member"},
+		Device{Name: "md0", Kind: KindRaid, Parents: []string{"sda2", "sdb2"}, Size: 99 * gib, FSType: "LVM2_member"})
+	s.Devices[2].FSType = "linux_raid_member"
+	s.Devices[3].Parents = []string{"md0"}
+	s.Devices[4].Parents = []string{"md0"}
+	g := &s.Groups[0]
+	g.PVs[0].Device = "md0"
+	for i := range g.LVs {
+		g.LVs[i].Segments[0].PV = "md0"
+	}
+	p := PlanSet(s)
+	if p.Mode != ModeFiles || p.Reason != ReasonStackedGroup {
+		t.Fatalf("mode = %s (%s)", p.Mode, p.Reason)
+	}
+	if len(p.Files) != 1 || p.Files[0].Device != "vg-root" || p.Files[0].Via != ViaLVM {
+		t.Fatalf("files = %+v", p.Files)
+	}
+}
+
 func TestPlanFallsBackToFilesWithoutFreeExtents(t *testing.T) {
 	p := PlanSet(lvmStack("ext4", 0))
 	if p.Mode != ModeFiles {
