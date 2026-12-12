@@ -43,8 +43,13 @@ function SetRow({ set, line, bars }: { set: DiskSet; line: string; bars: React.R
   );
 }
 
-/** stickState is how the rescue stick stands, for its line below the images. */
-function stickState(media: RescueMedia | null): { tone: "ok" | "warn"; label: TranslationKey; line: TranslationKey } | null {
+/** stickState is how the rescue stick stands, for its line below the images.
+ *  media is undefined while the computer looks for sticks, which takes Windows
+ *  several seconds, and null where the app makes none. */
+function stickState(
+  media: RescueMedia | null | undefined,
+): { tone: "ok" | "warn" | "neutral"; label: TranslationKey; line?: TranslationKey } | null {
+  if (media === undefined) return { tone: "neutral", label: "dashboard.checking" };
   if (!media) return null;
   const stick = media.sticks.find((s) => s.version);
   if (!stick) return { tone: "warn", label: "disks.stick.none", line: "disks.stick.noneLine" };
@@ -60,12 +65,12 @@ function stickState(media: RescueMedia | null): { tone: "ok" | "warn"; label: Tr
 export function DiskSets({ firstHue }: { firstHue: number }) {
   const { t, lang } = useT();
   const { data, refused } = useDiskData();
-  const [media, setMedia] = useState<RescueMedia | null>(null);
+  const [media, setMedia] = useState<RescueMedia | null>();
 
   useEffect(() => {
     rescueMedia()
-      .then((res) => res.ok && setMedia(res.media))
-      .catch(() => undefined);
+      .then((res) => setMedia(res.ok ? res.media : null))
+      .catch(() => setMedia(null));
   }, []);
 
   if (!data || data.sets.length === 0) return null;
@@ -123,12 +128,14 @@ export function DiskSets({ firstHue }: { firstHue: number }) {
                   {t(stick.label)}
                 </Badge>
               </span>
-              <span className="text-xs text-stone-textMuted">
-                {t(stick.line)
-                  .replace("{where}", oldStick?.where ?? "")
-                  .replace("{old}", oldStick?.version ?? "")
-                  .replace("{version}", media?.version ?? "")}
-              </span>
+              {stick.line && (
+                <span className="text-xs text-stone-textMuted">
+                  {t(stick.line)
+                    .replace("{where}", oldStick?.where ?? "")
+                    .replace("{old}", oldStick?.version ?? "")
+                    .replace("{version}", media?.version ?? "")}
+                </span>
+              )}
             </span>
             <span className="flex text-stone-textMuted [&_svg]:h-4 [&_svg]:w-4">
               <IconForward />
