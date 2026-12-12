@@ -767,7 +767,7 @@ func TestBackupCommandArgs(t *testing.T) {
 // against a real restic binary in TestBackupStdinRoundtrip.
 func TestDumpRawArgs(t *testing.T) {
 	got := DumpRawArgs("/repo", "abc123", "/vm-disks/tank/vm-disk1@snap", Mode{Encrypted: true})
-	want := []string{"-r", "/repo", "dump", "--", "abc123", "/vm-disks/tank/vm-disk1@snap"}
+	want := []string{"-r", "/repo", "--retry-lock", "5m", "dump", "--", "abc123", "/vm-disks/tank/vm-disk1@snap"}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("got %v want %v", got, want)
 	}
@@ -775,7 +775,7 @@ func TestDumpRawArgs(t *testing.T) {
 
 func TestDumpRawArgsUnencrypted(t *testing.T) {
 	got := DumpRawArgs("/repo", "abc123", "/vm-disks/tank/vm-disk1@snap", Mode{Encrypted: false})
-	want := []string{"-r", "/repo", "dump", "--insecure-no-password", "--", "abc123", "/vm-disks/tank/vm-disk1@snap"}
+	want := []string{"-r", "/repo", "--retry-lock", "5m", "dump", "--insecure-no-password", "--", "abc123", "/vm-disks/tank/vm-disk1@snap"}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("got %v want %v", got, want)
 	}
@@ -1400,5 +1400,18 @@ func TestLsTreeArgsListsEveryDepthBelowTheFolder(t *testing.T) {
 	}
 	if !slices.Equal(got[sep+1:], []string{"abc", "/disk"}) {
 		t.Fatalf("got %v, want the snapshot and folder after --", got)
+	}
+}
+
+// A dump waits for a prune that holds the repository, as the other locking
+// reads do, rather than failing at once.
+func TestDumpRawWaitsForTheRepositoryLock(t *testing.T) {
+	got := DumpRawArgs("/repo", "abc", "/disk/manifest.json", Mode{Encrypted: true})
+	want := []string{"-r", "/repo", "--retry-lock", "5m", "dump", "--", "abc", "/disk/manifest.json"}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("got %v want %v", got, want)
+	}
+	if got := DumpRawArgs("/repo", "abc", "/f", Mode{Encrypted: true, NoLock: true}); argsContain(got, "--retry-lock") {
+		t.Fatalf("a dump without a lock waits for none, got %v", got)
 	}
 }

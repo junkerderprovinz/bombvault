@@ -776,6 +776,9 @@ func BackupCommandArgs(repo, stdinPath string, tags []string, m Mode, command []
 // after -- (arg-injection guard); callers validate the id as hex.
 func DumpRawArgs(repo, snapshotID, path string, m Mode) []string {
 	args := repoFlag(repo, m)
+	if !m.NoLock {
+		args = append(args, retryLockFlags()...)
+	}
 	args = append(args, "dump")
 	if !m.Encrypted {
 		args = append(args, insecureFlag)
