@@ -1,0 +1,10 @@
+MD_LEVEL=raid1
+MD_DEVICES=2
+MD_METADATA=1.2
+MD_UUID=5d9a0b8e:3c1f2a77:9e410c2b:7a1d6f30
+MD_DEVNAME=lab:0
+MD_NAME=lab:0
+MD_DEVICE_dev_vdb1_ROLE=1
+MD_DEVICE_dev_vdb1_DEV=/dev/vdb1
+MD_DEVICE_dev_vda1_ROLE=0
+MD_DEVICE_dev_vda1_DEV=/dev/vda1

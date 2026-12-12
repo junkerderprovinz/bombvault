@@ -67,11 +67,18 @@ func (q *QEMU) Start(ctx context.Context, s Spec) (_ Machine, err error) {
 }
 
 func (q *QEMU) args(s Spec, vars, sock string) []string {
-	disk := "ide-hd,drive=disk0,bus=ide.0"
-	if s.NVMe {
-		disk = "nvme,drive=disk0,serial=bombvault"
+	var disks []string
+	for i, f := range append([]string{s.Disk}, s.Extra...) {
+		dev := fmt.Sprintf("ide-hd,drive=disk%d,bus=ide.%d", i, i)
+		if s.NVMe {
+			dev = fmt.Sprintf("nvme,drive=disk%d,serial=bombvault", i)
+			if i > 0 {
+				dev += strconv.Itoa(i)
+			}
+		}
+		disks = append(disks, "-drive", fmt.Sprintf("if=none,id=disk%d,format=raw,file=%s", i, f), "-device", dev)
 	}
-	return []string{
+	args := []string{
 		"-name", s.Name,
 		"-nodefaults", "-no-user-config",
 		"-machine", "q35,accel=kvm",
@@ -80,15 +87,16 @@ func (q *QEMU) args(s Spec, vars, sock string) []string {
 		"-smp", strconv.Itoa(max(s.CPUs, 1)),
 		"-drive", "if=pflash,format=raw,unit=0,readonly=on,file=" + q.Firmware.Code,
 		"-drive", "if=pflash,format=raw,unit=1,file=" + vars,
-		"-drive", "if=none,id=disk0,format=raw,file=" + s.Disk,
-		"-device", disk,
+	}
+	args = append(args, disks...)
+	return append(args,
 		"-vga", "std",
 		"-display", "none",
 		"-nic", "none",
 		"-serial", "null",
 		"-monitor", "none",
-		"-qmp", "unix:" + sock + ",server=on,wait=off",
-	}
+		"-qmp", "unix:"+sock+",server=on,wait=off",
+	)
 }
 
 type qmpMessage struct {

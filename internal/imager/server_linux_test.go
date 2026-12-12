@@ -172,6 +172,35 @@ func TestHelperBacksUpOnlyAFileSetOfAnOpenSet(t *testing.T) {
 	}
 }
 
+func TestHelperAttachesOnlyAnImageFileOpenForWriting(t *testing.T) {
+	c := startServer(t, os.Getuid())
+	file := filepath.Join(t.TempDir(), "disk.img")
+	if err := os.WriteFile(file, make([]byte, 1<<20), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	readOnly, err := os.Open(file) //nolint:gosec // G304: the test's own image file
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer readOnly.Close() //nolint:errcheck // read only
+	dir, err := os.Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer dir.Close() //nolint:errcheck // read only
+	for _, f := range []*os.File{readOnly, dir} {
+		_, err := c.Attach(context.Background(), f)
+		var e *Error
+		if !errors.As(err, &e) || e.Code != CodeDenied {
+			t.Errorf("%s: err = %v, want a denial", f.Name(), err)
+		}
+	}
+	_, _, err = c.call(context.Background(), Request{Verb: VerbAttach}, nil, nil)
+	if err == nil || !strings.Contains(err.Error(), "without an image") {
+		t.Errorf("an attach without a file: %v", err)
+	}
+}
+
 func TestHelperNamesAnUnknownRequest(t *testing.T) {
 	c := startServer(t, os.Getuid())
 	_, _, err := c.call(context.Background(), Request{Verb: "format"}, nil, nil)

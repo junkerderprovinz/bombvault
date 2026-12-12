@@ -1,11 +1,13 @@
 package linuxdisk
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"io/fs"
 	"os"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -41,6 +43,8 @@ func fakeMachine(t *testing.T, prefix string) (Runner, fs.FS) {
 			return []byte("ID 256 gen 9 top level 5 path projects\n"), nil
 		case "findmnt":
 			return read(prefix + "-findmnt.json"), nil
+		case "mdadm":
+			return read(prefix + "-mdadm.txt"), nil
 		case "zpool", "zfs":
 			if name == "zpool" && args[0] == "list" {
 				return []byte("labzfs\n"), nil
@@ -396,5 +400,65 @@ func TestProbeTellsARemovableDisk(t *testing.T) {
 	}
 	if len(devs) != 3 || !devs[0].Removable || !devs[1].Removable || devs[2].Removable {
 		t.Fatalf("devices = %+v", devs)
+	}
+}
+
+func TestProbeAsksBlkidAboutAMountedDeviceUdevHasNotRead(t *testing.T) {
+	machine, root := fakeMachine(t, "md")
+	var asked []string
+	run := func(ctx context.Context, name string, args ...string) ([]byte, error) {
+		switch name {
+		case "lsblk":
+			b, err := machine(ctx, name, args...)
+			return bytes.ReplaceAll(b, []byte(`"fstype": "ext4", "uuid": "c0ffee00-1111-4222-8333-444455556666", "label": "labmd"`), []byte(`"fstype": null, "uuid": null, "label": null`)), err
+		case "blkid":
+			asked = append(asked, strings.Join(args, " "))
+			return []byte("DEVNAME=/dev/md127\nUUID=c0ffee00-1111-4222-8333-444455556666\nLABEL=labmd\nTYPE=ext4\n"), nil
+		}
+		return machine(ctx, name, args...)
+	}
+	s, err := Probe(context.Background(), run, root, ProbeOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, _ := s.Device("md127")
+	if md.FSType != "ext4" || md.UUID != "c0ffee00-1111-4222-8333-444455556666" || md.Label != "labmd" {
+		t.Errorf("md127 = %+v", md)
+	}
+	if !slices.Equal(asked, []string{"-p -o export /dev/md127"}) {
+		t.Errorf("blkid was asked %q, want only about the mounted device without a type", asked)
+	}
+}
+
+func TestProbeReadsAnArrayWithItsMembersInTheirRoles(t *testing.T) {
+	run, root := fakeMachine(t, "md")
+	s, err := Probe(context.Background(), run, root, ProbeOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, ok := s.Device("md127")
+	if !ok || md.Kind != KindRaid || !slices.Equal(md.Parents, []string{"vda1", "vdb1"}) {
+		t.Fatalf("md127 = %+v", md)
+	}
+	want := Array{Device: "md127", Name: "lab:0", UUID: "5d9a0b8e:3c1f2a77:9e410c2b:7a1d6f30", Level: "raid1", Metadata: "1.2", Devices: 2, Members: []string{"vda1", "vdb1"}}
+	if len(s.Arrays) != 1 || !reflect.DeepEqual(s.Arrays[0], want) {
+		t.Fatalf("arrays = %+v", s.Arrays)
+	}
+	if a, ok := s.ArrayOf("vdb1"); !ok || a.Device != "md127" {
+		t.Errorf("vdb1 belongs to %+v", a)
+	}
+	p := PlanSet(s)
+	if p.Mode != ModeFiles || len(p.Files) != 1 || p.Files[0].Device != "md127" {
+		t.Errorf("plan = %+v", p)
+	}
+	if sel, err := s.Select([]string{"vda", "vdb"}); err != nil || len(sel.Arrays) != 1 {
+		t.Errorf("the set of both disks keeps arrays %+v: %v", sel.Arrays, err)
+	}
+	if _, err := s.Select([]string{"vda"}); err == nil {
+		t.Error("a set of one disk of the array is let through")
+	}
+	d := &Disk{stack: s, plan: p}
+	if member, _ := s.Device("vda1"); !d.inFiles(member) {
+		t.Error("file mode keeps the blocks of a member whose array it backs up as files")
 	}
 }

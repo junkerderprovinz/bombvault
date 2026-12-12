@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io/fs"
+	"math"
 	"slices"
 	"strconv"
 	"strings"
@@ -19,6 +20,8 @@ type Runner func(ctx context.Context, name string, args ...string) ([]byte, erro
 type ProbeOptions struct {
 	// Loops lists loop devices as disks, for tests on image files.
 	Loops bool
+	// Images are loop devices over image files to list as disks.
+	Images []string
 }
 
 // Probe reads the stack of every disk of the machine: lsblk for the
@@ -33,6 +36,17 @@ func Probe(ctx context.Context, run Runner, root fs.FS, opts ProbeOptions) (Stac
 	}
 	if s.Devices, err = parseLsblk(out, opts); err != nil {
 		return s, err
+	}
+	// lsblk takes the type from udev, which may not have read a file system
+	// made a moment ago. The kernel already lists where it is mounted.
+	for i, d := range s.Devices {
+		if d.FSType != "" || len(d.Mounts) == 0 {
+			continue
+		}
+		// blkid fails when it recognizes nothing, which leaves the type unknown.
+		if out, err := run(ctx, "blkid", "-p", "-o", "export", d.Path); err == nil {
+			blkidInto(&s.Devices[i], out)
+		}
 	}
 	for i, d := range s.Devices {
 		if d.FSType != "btrfs" || len(d.Mounts) == 0 {
@@ -62,6 +76,16 @@ func Probe(ctx context.Context, run Runner, root fs.FS, opts ProbeOptions) (Stac
 		}
 		s.Crypts = append(s.Crypts, c)
 	}
+	for _, d := range s.Devices {
+		if d.Kind != KindRaid {
+			continue
+		}
+		out, err := run(ctx, "mdadm", "--detail", "--export", d.Path)
+		if err != nil {
+			return s, fmt.Errorf("mdadm: %w", err)
+		}
+		s.Arrays = append(s.Arrays, parseArray(d, out))
+	}
 	if slices.ContainsFunc(s.Devices, func(d Device) bool { return d.FSType == "zfs_member" }) {
 		if s.Pools, err = probeZFS(ctx, run, s.Devices); err != nil {
 			return s, err
@@ -78,6 +102,57 @@ func Probe(ctx context.Context, run Runner, root fs.FS, opts ProbeOptions) (Stac
 	}
 	s.System = probeSystem(root)
 	return s, nil
+}
+
+// blkidInto fills in the type, UUID and label of d that blkid -o export
+// reports and lsblk left empty.
+func blkidInto(d *Device, b []byte) {
+	for line := range strings.Lines(string(b)) {
+		k, v, _ := strings.Cut(strings.TrimSpace(line), "=")
+		switch {
+		case k == "TYPE" && d.FSType == "":
+			d.FSType = v
+		case k == "UUID" && d.UUID == "":
+			d.UUID = v
+		case k == "LABEL" && d.Label == "":
+			d.Label = v
+		}
+	}
+}
+
+// parseArray reads what mdadm --detail --export says about the array d.
+func parseArray(d Device, b []byte) Array {
+	a := Array{Device: d.Name}
+	roles := map[string]int{}
+	for line := range strings.Lines(string(b)) {
+		k, v, ok := strings.Cut(strings.TrimSpace(line), "=")
+		if !ok {
+			continue
+		}
+		switch k {
+		case "MD_LEVEL":
+			a.Level = v
+		case "MD_METADATA":
+			a.Metadata = v
+		case "MD_DEVICES":
+			a.Devices, _ = strconv.Atoi(v)
+		case "MD_UUID":
+			a.UUID = v
+		case "MD_NAME":
+			a.Name = v
+		}
+		if dev, ok := strings.CutSuffix(k, "_ROLE"); ok && strings.HasPrefix(dev, "MD_DEVICE_dev_") {
+			// A spare has no number and goes last.
+			n, err := strconv.Atoi(v)
+			if err != nil {
+				n = math.MaxInt
+			}
+			roles[strings.TrimPrefix(dev, "MD_DEVICE_dev_")] = n
+		}
+	}
+	a.Members = slices.Clone(d.Parents)
+	slices.SortStableFunc(a.Members, func(x, y string) int { return roles[x] - roles[y] })
+	return a
 }
 
 // probeSubvolumes lists the subvolumes of the btrfs file system mounted at
@@ -208,8 +283,11 @@ func parseLsblk(b []byte, opts ProbeOptions) ([]Device, error) {
 		if parent != "" {
 			d.Parents = []string{parent}
 		}
-		if d.Kind == "loop" {
+		switch {
+		case d.Kind == "loop":
 			d.Kind = KindDisk
+		case d.Kind == "md" || strings.HasPrefix(d.Kind, "raid"):
+			d.Kind = KindRaid
 		}
 		if n.Start != nil {
 			d.Start = *n.Start * 512
@@ -242,7 +320,7 @@ func parseLsblk(b []byte, opts ProbeOptions) ([]Device, error) {
 		// ZFS volumes show up as disks but live inside a pool.
 		case n.Type == "rom", strings.HasPrefix(n.Name, "zram"), strings.HasPrefix(n.Name, "zd"):
 			continue
-		case n.Type == "loop" && !opts.Loops:
+		case n.Type == "loop" && !opts.Loops && !slices.Contains(opts.Images, n.Name):
 			continue
 		}
 		walk(n, "")

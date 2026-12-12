@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
 	"net/url"
@@ -52,7 +53,35 @@ type fileModeImages struct {
 	restored map[string][]byte
 	from     linuxdisk.FileRepo
 	keys     map[string][]byte
+	// across names the target each disk of the image went onto, by the
+	// image's name for it, once a restore of an image that spans disks
+	// brought its files back.
+	across map[string]diskimage.Identity
+	// attached are the image files a start test put behind loop devices.
+	attached []string
 }
+
+func (s *fileModeImages) AttachImages(_ context.Context, paths []string, ids []diskimage.Identity) ([]diskimage.Target, error) {
+	var out []diskimage.Target
+	for i, p := range paths {
+		if _, err := os.Stat(p); err != nil {
+			return nil, err
+		}
+		out = append(out, attachedImage{id: ids[i]})
+	}
+	s.mu.Lock()
+	s.attached = paths
+	s.mu.Unlock()
+	return out, nil
+}
+
+// attachedImage is an image file of a start test behind a loop device.
+type attachedImage struct{ id diskimage.Identity }
+
+func (attachedImage) WriteAt(p []byte, _ int64) (int, error) { return len(p), nil }
+func (a attachedImage) Identity() diskimage.Identity         { return a.id }
+func (attachedImage) Sync() error                            { return nil }
+func (attachedImage) Close() error                           { return nil }
 
 func (s *fileModeImages) CheckKeys(_ context.Context, records, keys map[string][]byte) error {
 	if records["luks/c7a1.img"] == nil {
@@ -98,7 +127,8 @@ func (s *fileModeImages) OpenFiles(ctx context.Context, ids []diskimage.Identity
 		records["luks/c7a1.img"] = []byte("header")
 	}
 	if s.spans {
-		st.Devices = append(st.Devices, linuxdisk.Device{Name: "sdb", Kind: linuxdisk.KindDisk, Size: 1 << 20, PTType: "gpt"})
+		st.Devices[0].Serial = "SRC1"
+		st.Devices = append(st.Devices, linuxdisk.Device{Name: "sdb", Kind: linuxdisk.KindDisk, Size: 1 << 20, PTType: "gpt", Serial: "SRC2"})
 		records["sfdisk/sdb.dump"] = []byte("label: gpt\n")
 	}
 	for name, v := range map[string]any{
@@ -126,6 +156,29 @@ func (s *fileModeImages) OpenTarget(ctx context.Context, id diskimage.Identity) 
 		return nil, err
 	}
 	return filesTargetFake{Target: t, src: s}, nil
+}
+
+func (s *fileModeImages) OpenTargets(ctx context.Context, ids []diskimage.Identity) ([]diskimage.Target, error) {
+	var out []diskimage.Target
+	for _, id := range ids {
+		t, err := s.OpenTarget(ctx, id)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, t)
+	}
+	return out, nil
+}
+
+func (s *fileModeImages) RestoreFiles(_ context.Context, targets map[string]diskimage.Target, records, keys map[string][]byte, r linuxdisk.FileRepo, progress func(string, float64)) ([]linuxdisk.Note, error) {
+	s.mu.Lock()
+	s.restored, s.from, s.keys, s.across = records, r, keys, map[string]diskimage.Identity{}
+	for name, t := range targets {
+		s.across[name] = t.Identity()
+	}
+	s.mu.Unlock()
+	progress("files", 1)
+	return nil, nil
 }
 
 // recordedDisk is a disk whose layout carries the records of a file mode
@@ -273,17 +326,59 @@ func TestAFileModeImageWithoutItsFilesIsRefusedBeforeAnythingIsWritten(t *testin
 	}
 }
 
-func TestAFileModeImageThatSpansDisksIsRefusedBeforeAnythingIsWritten(t *testing.T) {
+func TestAFileModeImageThatSpansDisksComesBackOntoADiskForEach(t *testing.T) {
 	f, src := newFileModeFixture(t)
 	src.spans = true
-	id := f.createSet()
+	dir := t.TempDir()
+	for name, size := range map[string]int{"src2.img": 1 << 20, "dst2.img": 1 << 20} {
+		if err := os.WriteFile(filepath.Join(dir, name), make([]byte, size), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	src.Images = append(src.Images,
+		diskimage.ImageFile{Path: filepath.Join(dir, "src2.img"), Identity: diskimage.Identity{Serial: "SRC2", Model: "Disk D"}},
+		diskimage.ImageFile{Path: filepath.Join(dir, "dst2.img"), Identity: diskimage.Identity{Serial: "DST2", Model: "Disk E"}})
+	res := f.do(http.MethodPost, "/api/disks/sets", map[string]any{"name": "system", "disks": []string{"SRC1", "SRC2"}})
+	set, _ := res["set"].(map[string]any)
+	if set == nil {
+		t.Fatalf("create set = %v", res)
+	}
+	id := set["id"].(string)
 	if _, err := f.svc.BackupDiskSet(context.Background(), id); err != nil {
 		t.Fatal(err)
 	}
-	image := f.do(http.MethodGet, "/api/disks/images?set="+id, nil)["images"].([]any)[0].(map[string]any)["id"].(string)
-	_, res := f.call(http.MethodPost, "/api/disks/restore/plan", map[string]any{"image": image, "source": "SRC1", "target": "DST1"})
-	if res["ok"] == true || !strings.Contains(res["error"].(string), "spans 2 disks") {
-		t.Fatalf("plan = %v", res)
+	listed := f.do(http.MethodGet, "/api/disks/images?set="+id, nil)["images"].([]any)[0].(map[string]any)
+	if listed["together"] != true {
+		t.Errorf("the image's disks are not marked to come back together: %v", listed)
+	}
+	image := listed["id"].(string)
+
+	ask := map[string]any{"image": image, "source": "SRC1", "target": "DST1"}
+	if _, res := f.call(http.MethodPost, "/api/disks/restore/plan", ask); res["ok"] == true || !strings.Contains(fmt.Sprint(res["error"]), "spans 2 disks") {
+		t.Fatalf("a plan without a disk for SRC2 = %v", res)
+	}
+	ask["others"] = []map[string]any{{"source": "SRC2", "target": "DST1"}}
+	if _, res := f.call(http.MethodPost, "/api/disks/restore/plan", ask); res["ok"] == true {
+		t.Fatalf("both disks planned onto DST1: %v", res)
+	}
+	ask["others"] = []map[string]any{{"source": "SRC2", "target": "DST2"}}
+	plan, _ := f.do(http.MethodPost, "/api/disks/restore/plan", ask)["plan"].(map[string]any)
+	others, _ := plan["others"].([]any)
+	if len(others) != 1 || others[0].(map[string]any)["target"].(map[string]any)["id"] != "DST2" {
+		t.Fatalf("the other disk is planned as %v", plan["others"])
+	}
+
+	ask["typed"] = "Disk B"
+	start := f.do(http.MethodPost, "/api/disks/restore", ask)
+	job, _ := start["job"].(map[string]any)
+	if start["ok"] != true || job == nil {
+		t.Fatalf("restore = %v", start)
+	}
+	if job = f.waitForRestore(job); job["phase"] != "done" {
+		t.Fatalf("restore job = %v", job)
+	}
+	if src.across["sda"].Serial != "DST1" || src.across["sdb"].Serial != "DST2" {
+		t.Errorf("the files came back across %v", src.across)
 	}
 }
 
@@ -516,13 +611,45 @@ func TestTheCheckOfAFileModeImageReadsItsFileSets(t *testing.T) {
 	}
 }
 
-func TestTheStartTestRefusesAFileModeImageAndSaysWhy(t *testing.T) {
-	f, _ := newFileModeFixture(t)
+func TestTheStartTestBringsTheFilesOfAFileModeImageBackThroughTheHelper(t *testing.T) {
+	f, src := newFileModeFixture(t)
 	f.canBootHere(false)
 	id := f.createSet()
 	if _, err := f.svc.BackupDiskSet(context.Background(), id); err != nil {
 		t.Fatal(err)
 	}
+	res := f.do(http.MethodPost, "/api/disks/sets/"+id+"/drill", map[string]any{"kind": "boot"})
+	if res["ok"] != true {
+		t.Fatalf("start = %v", res)
+	}
+	if drill := f.bootState(id)["drill"].(map[string]any); drill["ok"] != true || drill["outcome"] != "started" {
+		t.Errorf("drill = %v", drill)
+	}
+	src.mu.Lock()
+	defer src.mu.Unlock()
+	if len(src.attached) != 1 || src.restored == nil || src.from.Location == "" || len(src.across) != 1 {
+		t.Errorf("attached %v, restored %d records from %+v onto %v", src.attached, len(src.restored), src.from, src.across)
+	}
+	if _, ok := src.across["sda"]; !ok {
+		t.Errorf("the files went onto %v, want the image's sda", src.across)
+	}
+}
+
+// filesWithoutLoops is the helper of a computer that can't put image files
+// behind loop devices.
+type filesWithoutLoops struct {
+	diskimage.Source
+	fileModeSource
+}
+
+func TestTheStartTestRefusesAFileModeImageWhereNoHelperCanTakeItsFiles(t *testing.T) {
+	f, src := newFileModeFixture(t)
+	f.canBootHere(false)
+	id := f.createSet()
+	if _, err := f.svc.BackupDiskSet(context.Background(), id); err != nil {
+		t.Fatal(err)
+	}
+	f.svc.SetDiskSource(filesWithoutLoops{src, src})
 	_, res := f.call(http.MethodPost, "/api/disks/sets/"+id+"/drill", map[string]any{"kind": "boot"})
 	if res["ok"] == true || res["reason"] != "files" {
 		t.Fatalf("start = %v", res)

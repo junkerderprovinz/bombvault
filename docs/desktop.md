@@ -97,6 +97,8 @@ When you start, BombVault checks the target once more. It turns down a disk or p
 
 **Rescue media** downloads BombVault Rescue for your version, checks its signature and writes it onto a USB stick, or saves the ISO. The stick starts with Secure Boot on. A computer started from it joins the network, finds your backups with the twelve words and the recovery code, an emergency kit file, a local disk, an SMB share, a rest-server or S3, and writes an image back onto the disk you name, the system disk included. The stick also copies single files out of an image and backs up a disk while nothing runs from it.
 
+Restoring a ZFS pool needs the stick's ZFS module, which no key in the firmware signs, so Secure Boot keeps it from loading. For such a restore, turn Secure Boot off once in the firmware settings and on again afterwards. The stick tells you before it writes anything.
+
 ## Joining a server {#join}
 
 A computer can join a BombVault server, so the server lists it under **Instances** and sees whether its backups are current. Your backups stay where they are.

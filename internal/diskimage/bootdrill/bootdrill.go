@@ -17,6 +17,7 @@ import (
 	"time"
 
 	"github.com/junkerderprovinz/bombvault/internal/diskimage"
+	"github.com/junkerderprovinz/bombvault/internal/diskimage/linuxdisk"
 )
 
 // Outcomes of a start test.
@@ -38,8 +39,9 @@ const (
 type Spec struct {
 	Name string
 	// Disk is the raw image the machine starts from, as this process sees
-	// it.
-	Disk string
+	// it, and Extra the other disks of a system that spans them.
+	Disk  string
+	Extra []string
 	// NVMe attaches the disk as an NVMe drive instead of a SATA one, for a
 	// system that was installed on NVMe and may lack the SATA driver at
 	// start.
@@ -96,9 +98,16 @@ type Options struct {
 	Runner    Runner
 	MemoryMiB int
 	Watch     Watch
+	// Files restores what a file mode image keeps as files into the disk
+	// files paths, which hold the blocks of disks by then.
+	Files func(ctx context.Context, disks []diskimage.SnapshotDisk, paths []string) error
 
 	clock clock
 }
+
+// ErrFiles refuses a file mode image when the start test has no Files to
+// restore what it keeps as files.
+var ErrFiles = errors.New("the image keeps its file systems as files")
 
 // Result is what a start test saw.
 type Result struct {
@@ -155,9 +164,14 @@ func Run(ctx context.Context, o Options) (Result, error) {
 	if err != nil {
 		return Result{}, err
 	}
-	disk, ok := startDisk(disks)
+	start, ok := startDisk(disks)
 	if !ok {
 		return Result{}, errors.New("the image holds no disk")
+	}
+	disk := disks[start]
+	files := slices.ContainsFunc(disks, func(d diskimage.SnapshotDisk) bool { return d.Layout.System["linux.mode"] == linuxdisk.ModeFiles })
+	if files && o.Files == nil {
+		return Result{}, ErrFiles
 	}
 	res := Result{Runner: o.Runner.Name(), Disk: disk.Manifest.Key}
 
@@ -171,14 +185,28 @@ func Run(ctx context.Context, o Options) (Result, error) {
 	if err := os.Chmod(dir, 0o711); err != nil { //nolint:gosec // G302: traverse only
 		return res, err
 	}
-	file := filepath.Join(dir, "disk.img")
-	if err := restore(ctx, o, disk, file); err != nil {
-		return res, fmt.Errorf("write the image into the machine's disk: %w", err)
+	// The files of a file mode image may lie on any disk of the set, so
+	// every disk comes back.
+	if !files {
+		disks, start = disks[start:start+1], 0
+	}
+	paths := make([]string, len(disks))
+	for i, d := range disks {
+		paths[i] = filepath.Join(dir, fmt.Sprintf("disk%d.img", i))
+		if err := restore(ctx, o, d, paths[i]); err != nil {
+			return res, fmt.Errorf("write the image into the machine's disk: %w", err)
+		}
+	}
+	if files {
+		if err := o.Files(ctx, disks, paths); err != nil {
+			return res, fmt.Errorf("restore the files of the image: %w", err)
+		}
 	}
 
 	m, err := o.Runner.Start(ctx, Spec{
 		Name:      "bombvault-boot-" + randomHex(4),
-		Disk:      file,
+		Disk:      paths[start],
+		Extra:     slices.Delete(slices.Clone(paths), start, start+1),
 		NVMe:      strings.EqualFold(disk.Manifest.Identity.Bus, "nvme"),
 		MemoryMiB: cmp.Or(o.MemoryMiB, 4096),
 		CPUs:      2,
@@ -199,14 +227,14 @@ func Run(ctx context.Context, o Options) (Result, error) {
 
 // startDisk picks the disk the firmware would start from: the first one
 // with an EFI system partition, else the first one.
-func startDisk(disks []diskimage.SnapshotDisk) (diskimage.SnapshotDisk, bool) {
+func startDisk(disks []diskimage.SnapshotDisk) (int, bool) {
 	if len(disks) == 0 {
-		return diskimage.SnapshotDisk{}, false
+		return 0, false
 	}
 	i := slices.IndexFunc(disks, func(d diskimage.SnapshotDisk) bool {
 		return slices.ContainsFunc(d.Layout.Partitions, func(p diskimage.Partition) bool { return p.Role == diskimage.RoleESP })
 	})
-	return disks[max(i, 0)], true
+	return max(i, 0), true
 }
 
 func restore(ctx context.Context, o Options, d diskimage.SnapshotDisk, file string) error {

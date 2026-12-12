@@ -1,0 +1,22 @@
+{
+   "blockdevices": [
+      {"name": "vda", "path": "/dev/vda", "type": "disk", "size": 2147483648, "serial": "MDA", "pttype": "gpt", "ptuuid": "a1a1a1a1-0000-4000-8000-000000000001", "log-sec": 512, "phy-sec": 512,
+         "children": [
+            {"name": "vda1", "path": "/dev/vda1", "type": "part", "size": 2146435072, "start": 2048, "partn": 1, "parttype": "a19d880f-05fc-4d3b-a006-743f0f84911e", "fstype": "linux_raid_member", "uuid": "5d9a0b8e-3c1f-2a77-9e41-0c2b7a1d6f30", "label": "lab:0",
+               "children": [
+                  {"name": "md127", "path": "/dev/md127", "type": "raid1", "size": 2145386496, "fstype": "ext4", "uuid": "c0ffee00-1111-4222-8333-444455556666", "label": "labmd", "mountpoints": ["/srv"], "fsroots": ["/"]}
+               ]
+            }
+         ]
+      },
+      {"name": "vdb", "path": "/dev/vdb", "type": "disk", "size": 2147483648, "serial": "MDB", "pttype": "gpt", "ptuuid": "a1a1a1a1-0000-4000-8000-000000000002", "log-sec": 512, "phy-sec": 512,
+         "children": [
+            {"name": "vdb1", "path": "/dev/vdb1", "type": "part", "size": 2146435072, "start": 2048, "partn": 1, "parttype": "a19d880f-05fc-4d3b-a006-743f0f84911e", "fstype": "linux_raid_member", "uuid": "5d9a0b8e-3c1f-2a77-9e41-0c2b7a1d6f30", "label": "lab:0",
+               "children": [
+                  {"name": "md127", "path": "/dev/md127", "type": "raid1", "size": 2145386496, "fstype": "ext4", "uuid": "c0ffee00-1111-4222-8333-444455556666", "label": "labmd", "mountpoints": ["/srv"], "fsroots": ["/"]}
+               ]
+            }
+         ]
+      }
+   ]
+}

@@ -702,6 +702,19 @@ func TestRestoreRenamesAVolumeGroupWhoseNameIsTakenAndGivesItNewIDs(t *testing.T
 	}
 }
 
+func TestRestoreSwitchesOffAGroupTheCopiedLabelsCompletedBeforeItsVolumesComeBack(t *testing.T) {
+	rp, lines := restore577(t, RestoreOptions{Mount: "/mnt/restore", Keys: map[string][]byte{"*": []byte("pw")}})
+	off := indexOf(t, lines, "vgchange --activate n labvg")
+	wipe := indexOf(t, lines, "wipefs --all --quiet /dev/vdb3")
+	create := indexOf(t, lines, "pvcreate ")
+	if off > wipe || wipe > create {
+		t.Errorf("the group goes off at %d and its labels go at %d, both before pvcreate at %d", off, wipe, create)
+	}
+	if !slices.ContainsFunc(rp.Steps, func(s Step) bool { return strings.Join(s.Cmd, " ") == "vgchange --activate n labvg" && s.Optional }) {
+		t.Error("a group that udev left off fails the restore")
+	}
+}
+
 func TestRestoreRenamesAPoolWhoseNameIsTaken(t *testing.T) {
 	s := zfsRootSystem()
 	s.Pools[0].Props["bootfs"] = "rpool/ROOT/debian"
@@ -746,5 +759,36 @@ func TestABlockImageStillRefusesAVolumeGroupWhoseNameIsTaken(t *testing.T) {
 	})
 	if err == nil || !strings.Contains(err.Error(), "labvg") {
 		t.Fatalf("err = %v", err)
+	}
+}
+
+func TestRestoreCreatesAnArrayOverItsMembersBeforeItsFileSystem(t *testing.T) {
+	run, root := fakeMachine(t, "md")
+	s, err := Probe(t.Context(), run, root, ProbeOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	rp, err := PlanRestore(s, PlanSet(s), RestoreOptions{
+		Mount:   "/mnt/restore",
+		Targets: map[string]string{"vda": "/dev/sdc", "vdb": "/dev/sdd"},
+		Records: map[string][]byte{
+			"sfdisk/vda.dump": []byte("label: gpt\n\n/dev/vda1 : start=2048, size=4192256, type=A19D880F-05FC-4D3B-A006-743F0F84911E\n"),
+			"sfdisk/vdb.dump": []byte("label: gpt\n\n/dev/vdb1 : start=2048, size=4192256, type=A19D880F-05FC-4D3B-A006-743F0F84911E\n"),
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	lines := cmdLines(rp.Steps)
+	create := indexOf(t, lines, "mdadm --create /dev/md/md127 --run --level=raid1 --raid-devices=2 --metadata=1.2 --uuid=5d9a0b8e:3c1f2a77:9e410c2b:7a1d6f30 --homehost=lab --name=0 /dev/sdc1 /dev/sdd1")
+	mkfs := indexOf(t, lines, "mkfs.ext4 -F -q -U c0ffee00-1111-4222-8333-444455556666 -L labmd /dev/md/md127")
+	if create > mkfs || create < indexOf(t, lines, "sfdisk --no-reread --no-tell-kernel --wipe never --wipe-partitions never /dev/sdd") {
+		t.Fatalf("order:\n%s", strings.Join(lines, "\n"))
+	}
+	if strings.Count(strings.Join(lines, "\n"), "mdadm --create") != 1 {
+		t.Errorf("the array is made more than once:\n%s", strings.Join(lines, "\n"))
+	}
+	if !slices.ContainsFunc(cmdLines(rp.Cleanup), func(l string) bool { return l == "mdadm --stop /dev/md/md127" }) {
+		t.Errorf("cleanup %v", cmdLines(rp.Cleanup))
 	}
 }

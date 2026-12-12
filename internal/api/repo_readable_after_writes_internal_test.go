@@ -80,7 +80,7 @@ func unreadableByOthers(t *testing.T, repo string) []string {
 }
 
 // filesBulkRun backs up one file set as an item of a bulk run, which forgets
-// without pruning and relaxes the repository before the prune comes.
+// without pruning and leaves the repository relaxed before the prune comes.
 func filesBulkRun(t *testing.T) (*placementFixture, context.Context, string) {
 	t.Helper()
 	f := newPlacementFixture(t)
@@ -96,6 +96,9 @@ func filesBulkRun(t *testing.T) (*placementFixture, context.Context, string) {
 	if _, err := f.svc.BackupFileSet(ctx, set.ID); err != nil {
 		t.Fatal(err)
 	}
+	// The item leaves the walk to the round's end. Walking here stands in for
+	// an earlier pass, so the prune's own pass is a scoped one.
+	makeRepoReadable(filepath.FromSlash(repo), f.svc.cfg.DataDir)
 	if got := unreadableByOthers(t, repo); len(got) > 0 {
 		t.Fatalf("the backup left %v unreadable", got)
 	}

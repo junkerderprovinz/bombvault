@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+
+	"github.com/junkerderprovinz/bombvault/internal/diskimage"
 )
 
 // StackVersion is the version of the stack record a backup writes.
@@ -18,6 +20,7 @@ type Stack struct {
 	Devices  []Device        `json:"devices"`
 	Groups   []VolumeGroup   `json:"groups,omitempty"`
 	Crypts   []Crypt         `json:"crypts,omitempty"`
+	Arrays   []Array         `json:"arrays,omitempty"`
 	Pools    []Pool          `json:"pools,omitempty"`
 	Crypttab []CrypttabEntry `json:"crypttab,omitempty"`
 	Fstab    []FstabEntry    `json:"fstab,omitempty"`
@@ -34,6 +37,7 @@ const (
 	KindPart  = "part"
 	KindLVM   = "lvm"
 	KindCrypt = "crypt"
+	KindRaid  = "raid"
 )
 
 // Device is one block device of the stack. Parents name the devices it lies
@@ -136,6 +140,19 @@ type Crypt struct {
 	SectorSize int    `json:"sectorSize,omitempty"`
 	Cipher     string `json:"cipher,omitempty"`
 	KeyBits    int    `json:"keyBits,omitempty"`
+}
+
+// Array is an assembled Linux software RAID. Members are its devices in
+// the order of their roles, spares after the Devices active ones, Name and
+// UUID as mdadm reports them.
+type Array struct {
+	Device   string   `json:"device"`
+	Name     string   `json:"name,omitempty"`
+	UUID     string   `json:"uuid"`
+	Level    string   `json:"level"`
+	Metadata string   `json:"metadata"`
+	Devices  int      `json:"devices"`
+	Members  []string `json:"members"`
 }
 
 // Pool is an imported ZFS pool. Props are the pool properties set on it,
@@ -255,6 +272,22 @@ func (s *Stack) Disks() []Device {
 	return out
 }
 
+// DiskFor finds the disk of s that id names: by serial and size, or by the
+// partition table's GUID when the disk has no serial.
+func (s *Stack) DiskFor(id diskimage.Identity) (string, bool) {
+	for _, d := range s.Disks() {
+		if id.Serial != "" && d.Serial == id.Serial && d.Size == id.Size {
+			return d.Name, true
+		}
+	}
+	for _, d := range s.Disks() {
+		if id.Serial == "" && id.GUID != "" && strings.EqualFold(d.PTUUID, id.GUID) {
+			return d.Name, true
+		}
+	}
+	return "", false
+}
+
 // DiskOf names the disks a device lies on, following its parents down.
 func (s *Stack) DiskOf(name string) []string {
 	var out []string
@@ -302,6 +335,16 @@ func (s *Stack) GroupOf(device string) (VolumeGroup, bool) {
 		}
 	}
 	return VolumeGroup{}, false
+}
+
+// ArrayOf returns the array that device is a member of.
+func (s *Stack) ArrayOf(device string) (Array, bool) {
+	for _, a := range s.Arrays {
+		if slices.Contains(a.Members, device) {
+			return a, true
+		}
+	}
+	return Array{}, false
 }
 
 // PoolOf returns the pool that device belongs to.
@@ -405,6 +448,11 @@ func (s *Stack) Select(disks []string) (Stack, error) {
 	for _, c := range s.Crypts {
 		if keep[c.Device] {
 			out.Crypts = append(out.Crypts, c)
+		}
+	}
+	for _, a := range s.Arrays {
+		if keep[a.Device] {
+			out.Arrays = append(out.Arrays, a)
 		}
 	}
 	out.Pools = pools

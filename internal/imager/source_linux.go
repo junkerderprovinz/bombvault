@@ -90,22 +90,6 @@ func identity(d linuxdisk.Device) diskimage.Identity {
 	}
 }
 
-// matchDisk finds the disk of st that id names: by serial and size, or by
-// the partition table's GUID when the device has no serial.
-func matchDisk(st linuxdisk.Stack, id diskimage.Identity) (string, bool) {
-	for _, d := range st.Disks() {
-		if id.Serial != "" && d.Serial == id.Serial && d.Size == id.Size {
-			return d.Name, true
-		}
-	}
-	for _, d := range st.Disks() {
-		if id.Serial == "" && id.GUID != "" && strings.EqualFold(d.PTUUID, id.GUID) {
-			return d.Name, true
-		}
-	}
-	return "", false
-}
-
 // Open freezes the disks and returns one Disk for each.
 func (s Source) Open(ctx context.Context, disks []diskimage.Identity) ([]diskimage.Disk, error) {
 	set, err := s.OpenSet(ctx, disks)
@@ -164,7 +148,7 @@ func (s Source) openSet(ctx context.Context, ids []diskimage.Identity, mode stri
 	}
 	var names []string
 	for _, id := range ids {
-		name, ok := matchDisk(st, id)
+		name, ok := st.DiskFor(id)
 		if !ok {
 			_ = c.Close()
 			return nil, fmt.Errorf("the disk %s %s (%s) is not attached", id.Model, id.Serial, id.GUID)
@@ -452,7 +436,7 @@ func (s Source) OpenTarget(ctx context.Context, id diskimage.Identity) (diskimag
 // OpenTargets opens the disks ids name for the restore of an image that
 // spans them, all in one session of the helper, so the restore of its files
 // can rebuild what lies across them.
-func (s Source) OpenTargets(ctx context.Context, ids []diskimage.Identity) ([]*Target, error) {
+func (s Source) OpenTargets(ctx context.Context, ids []diskimage.Identity) ([]diskimage.Target, error) {
 	c, err := s.dial(ctx)
 	if err != nil {
 		return nil, err
@@ -463,16 +447,16 @@ func (s Source) OpenTargets(ctx context.Context, ids []diskimage.Identity) ([]*T
 		return nil, err
 	}
 	g := &targetGroup{}
-	var out []*Target
-	fail := func(err error) ([]*Target, error) {
+	var out []diskimage.Target
+	fail := func(err error) ([]diskimage.Target, error) {
 		for _, t := range out {
-			_ = t.f.Close()
+			_ = t.(*Target).f.Close()
 		}
 		_ = c.Close()
 		return nil, err
 	}
 	for _, id := range ids {
-		name, ok := matchDisk(st, id)
+		name, ok := st.DiskFor(id)
 		if !ok {
 			return fail(fmt.Errorf("the disk %s %s is not attached", id.Model, id.Serial))
 		}
@@ -533,13 +517,25 @@ func (t *Target) RestoreFiles(ctx context.Context, records, keys map[string][]by
 	if !ok || len(im.Stack.Disks()) != 1 {
 		return nil, errors.New("the records are not those of an image of one disk")
 	}
-	return RestoreFiles(ctx, map[string]*Target{im.Stack.Disks()[0].Name: t}, records, keys, r, progress)
+	return restoreFiles(ctx, map[string]*Target{im.Stack.Disks()[0].Name: t}, records, keys, r, progress)
 }
 
 // RestoreFiles brings back what a file mode image keeps as files once its
 // blocks are on targets, which name the disk each disk of the image went
 // onto. The targets come from one OpenTargets.
-func RestoreFiles(ctx context.Context, targets map[string]*Target, records, keys map[string][]byte, r linuxdisk.FileRepo, progress func(phase string, done float64)) ([]linuxdisk.Note, error) {
+func (Source) RestoreFiles(ctx context.Context, targets map[string]diskimage.Target, records, keys map[string][]byte, r linuxdisk.FileRepo, progress func(phase string, done float64)) ([]linuxdisk.Note, error) {
+	own := map[string]*Target{}
+	for disk, t := range targets {
+		ht, ok := t.(*Target)
+		if !ok {
+			return nil, errors.New("a disk of the restore was not opened by the helper")
+		}
+		own[disk] = ht
+	}
+	return restoreFiles(ctx, own, records, keys, r, progress)
+}
+
+func restoreFiles(ctx context.Context, targets map[string]*Target, records, keys map[string][]byte, r linuxdisk.FileRepo, progress func(phase string, done float64)) ([]linuxdisk.Note, error) {
 	var c *Client
 	devices := map[string]string{}
 	for disk, t := range targets {

@@ -172,7 +172,7 @@ jobs:
           # The ZFS image is made on the runner, through the helper, which
           # runs restic from where a package puts it.
           sudo ln -sf "$RUNNER_TEMP/bin/restic" /usr/bin/restic
-          sudo apt-get -o Acquire::Retries=5 install -y zfsutils-linux gdisk attr
+          sudo apt-get -o Acquire::Retries=5 install -y zfsutils-linux gdisk attr lvm2
           sudo modprobe zfs || { sudo apt-get -o Acquire::Retries=5 install -y "linux-modules-extra-$(uname -r)" && sudo modprobe zfs; }
 
       - name: Back up, restore from the stick, boot
