@@ -4498,6 +4498,11 @@ func (h *Handler) runTargetMaps() (name, domain map[string]string) {
 			domain[d.ID] = "zfs"
 		}
 	}
+	if sets, lErr := h.store.ListDiskSets(); lErr == nil {
+		for _, set := range sets {
+			name[set.ID] = set.Name
+		}
+	}
 	return name, domain
 }
 

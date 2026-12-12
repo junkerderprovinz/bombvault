@@ -9,6 +9,8 @@ import (
 	"path/filepath"
 	"slices"
 	"time"
+
+	"github.com/junkerderprovinz/bombvault/internal/hostfs"
 )
 
 // BackupDirFromArgs is BackupDirArgs with an explicit parent and without the
@@ -35,7 +37,7 @@ func (r Restic) BackupDirFrom(ctx context.Context, repo, dir, parent string, tag
 	if !filepath.IsAbs(dir) {
 		return Summary{}, fmt.Errorf("restic backup directory %q is not absolute", dir)
 	}
-	if !IsRemoteRepo(repo) && !filepath.IsAbs(repo) {
+	if !IsRemoteRepo(repo) && !filepath.IsAbs(hostfs.Native(repo)) {
 		return Summary{}, fmt.Errorf("restic repository %q is not absolute", repo)
 	}
 	m = snapshotDirMode(m)

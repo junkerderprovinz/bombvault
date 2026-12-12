@@ -18946,7 +18946,14 @@ func cleanupDrillSandbox(sandbox string) error {
 	if _, err := os.Stat(filepath.Join(sandbox, drillMarkerName)); err != nil { //nolint:gosec // G703: sandbox is resolved strictly under the host mount root by paths.Resolve; this stat is the marker interlock itself
 		return fmt.Errorf("drill sandbox %q lacks the %s marker; refusing to delete", filepath.Base(sandbox), drillMarkerName)
 	}
-	return os.RemoveAll(sandbox) //nolint:gosec // G703: sandbox is under the host mount root (paths.Resolve) and carries the .bombvault-drill marker checked above
+	err := os.RemoveAll(sandbox) //nolint:gosec // G703: sandbox is under the host mount root (paths.Resolve) and carries the .bombvault-drill marker checked above
+	if err == nil {
+		return nil
+	}
+	if lErr := loosenSandbox(sandbox); lErr != nil {
+		return errors.Join(err, lErr)
+	}
+	return os.RemoveAll(sandbox) //nolint:gosec // G703: as above
 }
 
 // LatestDrill returns the most recent restore-verification drill for a domain +

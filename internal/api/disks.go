@@ -237,7 +237,10 @@ func (s *Service) diskSetView(set store.DiskSet) diskSetView {
 		v.Disks = append(v.Disks, d.ID)
 	}
 	if run, err := s.store.LastRunOfKind(set.ID, diskRunKind); err == nil && run != nil && run.FinishedAt != nil {
-		v.LastImage, v.LastOK = run.StartedAt, run.Status == runSucceeded
+		v.LastOK = run.Status == runSucceeded
+	}
+	if at, err := s.store.LastSuccessOfKind(set.ID, diskRunKind); err == nil {
+		v.LastImage = at
 	}
 	s.disks.mu.Lock()
 	st := s.disks.stats[set.ID]

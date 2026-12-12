@@ -2481,8 +2481,13 @@ func isMetadataOnlyRestoreFailure(stderr string) bool {
 // "Lchown: operation not permitted" causes restoring onto /mnt/user).
 func isPermCause(cause string) bool {
 	low := strings.ToLower(cause)
-	return strings.Contains(low, "operation not permitted") ||
-		strings.Contains(low, "permission denied")
+	if strings.Contains(low, "operation not permitted") || strings.Contains(low, "permission denied") {
+		return true
+	}
+	// Windows says "Access is denied" for a file it could not write as well, so
+	// only the steps that set a folder's or file's metadata count here.
+	return strings.Contains(low, "access is denied") &&
+		(strings.Contains(low, "restore timestamp") || strings.Contains(low, "security descriptor") || strings.Contains(low, "attributes"))
 }
 
 // statusPercent extracts the 0..100 completion percentage from a restic --json
@@ -2959,7 +2964,7 @@ func (r Restic) BackupDir(ctx context.Context, repo, dir string, tags []string, 
 	if !filepath.IsAbs(dir) {
 		return Summary{}, fmt.Errorf("restic backup directory %q is not absolute", dir)
 	}
-	if !IsRemoteRepo(repo) && !filepath.IsAbs(repo) {
+	if !IsRemoteRepo(repo) && !filepath.IsAbs(hostfs.Native(repo)) {
 		return Summary{}, fmt.Errorf("restic repository %q is not absolute", repo)
 	}
 	m = snapshotDirMode(m)
@@ -2990,7 +2995,7 @@ func (r Restic) ImportDir(ctx context.Context, repo, dir string, tags []string, 
 	if !filepath.IsAbs(dir) {
 		return Summary{}, fmt.Errorf("restic import directory %q is not absolute", dir)
 	}
-	if !IsRemoteRepo(repo) && !filepath.IsAbs(repo) {
+	if !IsRemoteRepo(repo) && !filepath.IsAbs(hostfs.Native(repo)) {
 		return Summary{}, fmt.Errorf("restic repository %q is not absolute", repo)
 	}
 	start := time.Now()
