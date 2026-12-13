@@ -50,12 +50,16 @@ jobs:
       tag: ${{ steps.newest.outputs.tag }}
       sha: ${{ steps.newest.outputs.sha }}
     steps:
+      # The newest tag, not the newest published release: a release kept as a
+      # draft still has its tag build in latest, and rebuilding the release
+      # before it would move latest, the major and the minor tag back.
       - name: Find the newest release
         id: newest
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag=$(gh release view -R "$GITHUB_REPOSITORY" --json tagName --jq .tagName)
+          set -euo pipefail
+          tag=$(gh api --paginate "repos/$GITHUB_REPOSITORY/tags" --jq '.[].name' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
           echo "rebuilding $tag"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/$tag" --jq .sha)" >> "$GITHUB_OUTPUT"
