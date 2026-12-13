@@ -184,6 +184,7 @@ export function ErasureDetails({
             ))}
           </ul>
           <ToggleRow label={t("storage.remove.lastCopiesToo")} checked={lastToo} onChange={onLastToo} />
+          {!lastToo && <p className="text-xs text-statusWarn">{t("storage.remove.lastCopiesNeeded")}</p>}
         </div>
       )}
       {erasable(erasure) && (

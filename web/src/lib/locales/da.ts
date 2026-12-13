@@ -4583,6 +4583,7 @@ const da: Partial<Translations> = {
   "storage.remove.keptUnreadable": "Bliver: det kunne ikke læses.",
   "storage.remove.lastCopies": "Disse elementer mister deres eneste sikkerhedskopi:",
   "storage.remove.lastCopiesToo": "Slet også disse",
+  "storage.remove.lastCopiesNeeded": "Knappen forbliver slukket, indtil denne kontakt er slået til.",
   "storage.remove.confirmName": "Skriv {name} for at bekræfte",
   "storage.remove.erasing": "Sikkerhedskopierne i {name} slettes i baggrunden. Destinationen fjernes, når de er væk.",
   "storage.remove.erasingNow": "Sikkerhedskopier slettes",

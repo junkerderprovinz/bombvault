@@ -4574,6 +4574,7 @@ const ko: Partial<Translations> = {
   "storage.remove.keptUnreadable": "유지됨: 읽을 수 없었습니다.",
   "storage.remove.lastCopies": "다음 항목은 유일한 백업을 잃습니다:",
   "storage.remove.lastCopiesToo": "이것들도 삭제",
+  "storage.remove.lastCopiesNeeded": "이 스위치를 켜기 전까지 버튼은 비활성 상태로 유지됩니다.",
   "storage.remove.confirmName": "확인하려면 {name}을(를) 입력하세요",
   "storage.remove.erasing": "{name}의 백업을 백그라운드에서 삭제하는 중입니다. 모두 삭제되면 저장 위치가 제거됩니다.",
   "storage.remove.erasingNow": "백업 삭제 중",

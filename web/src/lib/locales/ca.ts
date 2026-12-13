@@ -4594,6 +4594,7 @@ const ca: Partial<Translations> = {
   "storage.remove.keptUnreadable": "Es queda: no s'ha pogut llegir.",
   "storage.remove.lastCopies": "Aquests elements perden la seva única còpia de seguretat:",
   "storage.remove.lastCopiesToo": "Esborra també aquestes",
+  "storage.remove.lastCopiesNeeded": "El botó queda desactivat fins que aquest interruptor estigui activat.",
   "storage.remove.confirmName": "Escriu {name} per confirmar",
   "storage.remove.erasing": "Les còpies de seguretat de {name} s'estan esborrant en segon pla. La destinació s'elimina quan hagin desaparegut.",
   "storage.remove.erasingNow": "S'estan esborrant les còpies de seguretat",

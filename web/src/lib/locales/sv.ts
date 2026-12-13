@@ -4583,6 +4583,7 @@ const sv: Partial<Translations> = {
   "storage.remove.keptUnreadable": "Blir kvar: det gick inte att läsa.",
   "storage.remove.lastCopies": "De här posterna förlorar sin enda säkerhetskopia:",
   "storage.remove.lastCopiesToo": "Radera dessa också",
+  "storage.remove.lastCopiesNeeded": "Knappen förblir avstängd tills den här omkopplaren är påslagen.",
   "storage.remove.confirmName": "Skriv {name} för att bekräfta",
   "storage.remove.erasing": "Säkerhetskopiorna i {name} raderas i bakgrunden. Målet tas bort när de är borta.",
   "storage.remove.erasingNow": "Säkerhetskopior raderas",

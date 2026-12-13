@@ -4584,6 +4584,7 @@ const th: Partial<Translations> = {
   "storage.remove.keptUnreadable": "ยังอยู่: อ่านไม่ได้",
   "storage.remove.lastCopies": "รายการเหล่านี้จะสูญเสียข้อมูลสำรองชุดเดียวของตน:",
   "storage.remove.lastCopiesToo": "ลบรายการเหล่านี้ด้วย",
+  "storage.remove.lastCopiesNeeded": "ปุ่มจะยังใช้งานไม่ได้จนกว่าจะเปิดสวิตช์นี้",
   "storage.remove.confirmName": "พิมพ์ {name} เพื่อยืนยัน",
   "storage.remove.erasing": "กำลังลบข้อมูลสำรองใน {name} เบื้องหลัง เมื่อลบหมดแล้วจะนำตำแหน่งจัดเก็บออก",
   "storage.remove.erasingNow": "กำลังลบข้อมูลสำรอง",

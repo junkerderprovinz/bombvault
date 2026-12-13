@@ -4583,6 +4583,7 @@ const pt: Partial<Translations> = {
   "storage.remove.keptUnreadable": "Fica: não foi possível lê-lo.",
   "storage.remove.lastCopies": "Estas entradas perdem o seu único backup:",
   "storage.remove.lastCopiesToo": "Excluir também estas",
+  "storage.remove.lastCopiesNeeded": "O botão fica desativado até que este interruptor esteja ligado.",
   "storage.remove.confirmName": "Escreve {name} para confirmar",
   "storage.remove.erasing": "Os backups em {name} estão a ser excluídos em segundo plano. O destino é removido quando tiverem desaparecido.",
   "storage.remove.erasingNow": "A excluir backups",

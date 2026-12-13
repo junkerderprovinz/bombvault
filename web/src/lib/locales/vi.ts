@@ -4574,6 +4574,7 @@ const vi: Partial<Translations> = {
   "storage.remove.keptUnreadable": "Giữ lại: không đọc được.",
   "storage.remove.lastCopies": "Các mục này mất bản sao lưu duy nhất:",
   "storage.remove.lastCopiesToo": "Xóa cả những mục này",
+  "storage.remove.lastCopiesNeeded": "Nút vẫn bị tắt cho đến khi công tắc này được bật.",
   "storage.remove.confirmName": "Nhập {name} để xác nhận",
   "storage.remove.erasing": "Các bản sao lưu trong {name} đang được xóa ở chế độ nền. Đích sao lưu sẽ được gỡ khi chúng biến mất.",
   "storage.remove.erasingNow": "Đang xóa các bản sao lưu",

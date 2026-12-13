@@ -4594,6 +4594,7 @@ const lt: Partial<Translations> = {
   "storage.remove.keptUnreadable": "Lieka: nepavyko jos perskaityti.",
   "storage.remove.lastCopies": "Šie įrašai praranda vienintelę atsarginę kopiją:",
   "storage.remove.lastCopiesToo": "Ištrinti ir šiuos",
+  "storage.remove.lastCopiesNeeded": "Mygtukas lieka išjungtas, kol šis jungiklis neįjungtas.",
   "storage.remove.confirmName": "Patvirtink įvesdamas {name}",
   "storage.remove.erasing": "Atsarginės kopijos vietoje {name} trinamos fone. Paskirties vieta pašalinama, kai jų nebelieka.",
   "storage.remove.erasingNow": "Atsarginės kopijos trinamos",

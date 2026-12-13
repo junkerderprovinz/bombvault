@@ -4583,6 +4583,7 @@ const tr: Partial<Translations> = {
   "storage.remove.keptUnreadable": "Kalır: okunamadı.",
   "storage.remove.lastCopies": "Bu ögeler tek yedeklerini kaybediyor:",
   "storage.remove.lastCopiesToo": "Bunları da sil",
+  "storage.remove.lastCopiesNeeded": "Bu anahtar açılana kadar düğme devre dışı kalır.",
   "storage.remove.confirmName": "Onaylamak için {name} yaz",
   "storage.remove.erasing": "{name} içindeki yedekler arka planda siliniyor. Hedef, yedekler gidince kaldırılır.",
   "storage.remove.erasingNow": "Yedekler siliniyor",

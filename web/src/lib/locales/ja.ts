@@ -4574,6 +4574,7 @@ const ja: Partial<Translations> = {
   "storage.remove.keptUnreadable": "残ります: 読み取れませんでした。",
   "storage.remove.lastCopies": "次の項目は唯一のバックアップを失います:",
   "storage.remove.lastCopiesToo": "これらも削除する",
+  "storage.remove.lastCopiesNeeded": "このスイッチをオンにするまで、ボタンは無効のままです。",
   "storage.remove.confirmName": "確認のため {name} と入力してください",
   "storage.remove.erasing": "{name} のバックアップをバックグラウンドで削除しています。完了すると保存先が削除されます。",
   "storage.remove.erasingNow": "バックアップを削除中",

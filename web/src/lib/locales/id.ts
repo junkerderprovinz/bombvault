@@ -4594,6 +4594,7 @@ const id: Partial<Translations> = {
   "storage.remove.keptUnreadable": "Tetap ada: tidak bisa dibaca.",
   "storage.remove.lastCopies": "Entri ini kehilangan satu-satunya cadangannya:",
   "storage.remove.lastCopiesToo": "Hapus juga yang ini",
+  "storage.remove.lastCopiesNeeded": "Tombol tetap nonaktif sampai sakelar ini diaktifkan.",
   "storage.remove.confirmName": "Ketik {name} untuk mengonfirmasi",
   "storage.remove.erasing": "Cadangan di {name} sedang dihapus di latar belakang. Tujuan dihapus setelah semuanya hilang.",
   "storage.remove.erasingNow": "Cadangan sedang dihapus",

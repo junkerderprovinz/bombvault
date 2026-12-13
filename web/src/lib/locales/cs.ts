@@ -4581,6 +4581,7 @@ const cs: Partial<Translations> = {
   "storage.remove.keptUnreadable": "Zůstává: nepodařilo se ho přečíst.",
   "storage.remove.lastCopies": "Tyto položky přijdou o svou jedinou zálohu:",
   "storage.remove.lastCopiesToo": "Smazat i tyto",
+  "storage.remove.lastCopiesNeeded": "Tlačítko zůstane vypnuté, dokud tento přepínač nezapnete.",
   "storage.remove.confirmName": "Pro potvrzení napiš {name}",
   "storage.remove.erasing": "Zálohy v {name} se mažou na pozadí. Cíl se odebere, až zmizí.",
   "storage.remove.erasingNow": "Zálohy se mažou",

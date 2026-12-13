@@ -4583,6 +4583,7 @@ const fr: Partial<Translations> = {
   "storage.remove.keptUnreadable": "Reste : il n'a pas pu être lu.",
   "storage.remove.lastCopies": "Ces éléments perdent leur seule sauvegarde :",
   "storage.remove.lastCopiesToo": "Effacer aussi celles-ci",
+  "storage.remove.lastCopiesNeeded": "Le bouton reste inactif tant que ce commutateur n'est pas activé.",
   "storage.remove.confirmName": "Saisissez {name} pour confirmer",
   "storage.remove.erasing": "Les sauvegardes de {name} sont effacées en arrière-plan. La destination est retirée une fois qu'elles ont disparu.",
   "storage.remove.erasingNow": "Sauvegardes en cours d'effacement",

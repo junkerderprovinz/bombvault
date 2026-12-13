@@ -4581,6 +4581,7 @@ const pl: Partial<Translations> = {
   "storage.remove.keptUnreadable": "Zostaje: nie udało się go odczytać.",
   "storage.remove.lastCopies": "Te wpisy tracą swoją jedyną kopię zapasową:",
   "storage.remove.lastCopiesToo": "Skasuj też te",
+  "storage.remove.lastCopiesNeeded": "Przycisk pozostaje wyłączony, dopóki ten przełącznik nie zostanie włączony.",
   "storage.remove.confirmName": "Aby potwierdzić, wpisz {name}",
   "storage.remove.erasing": "Kopie zapasowe w {name} są kasowane w tle. Miejsce docelowe zostanie usunięte, gdy znikną.",
   "storage.remove.erasingNow": "Kopie zapasowe są kasowane",

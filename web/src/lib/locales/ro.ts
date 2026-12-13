@@ -4584,6 +4584,7 @@ const ro: Partial<Translations> = {
   "storage.remove.keptUnreadable": "Rămâne: nu a putut fi citit.",
   "storage.remove.lastCopies": "Aceste elemente își pierd singura copie de rezervă:",
   "storage.remove.lastCopiesToo": "Șterge și acestea",
+  "storage.remove.lastCopiesNeeded": "Butonul rămâne dezactivat până când acest comutator este pornit.",
   "storage.remove.confirmName": "Tastează {name} pentru confirmare",
   "storage.remove.erasing": "Copiile din {name} sunt șterse în fundal. Destinația este eliminată când dispar.",
   "storage.remove.erasingNow": "Copiile se șterg",

@@ -4578,6 +4578,7 @@ const sr: Partial<Translations> = {
   "storage.remove.keptUnreadable": "Остаје: није могао да се прочита.",
   "storage.remove.lastCopies": "Ове ставке губе своју једину резервну копију:",
   "storage.remove.lastCopiesToo": "Избриши и ове",
+  "storage.remove.lastCopiesNeeded": "Dugme ostaje isključeno dok se ovaj prekidač ne uključi.",
   "storage.remove.confirmName": "За потврду унеси {name}",
   "storage.remove.erasing": "Резервне копије у {name} се бришу у позадини. Одредиште се уклања када нестану.",
   "storage.remove.erasingNow": "Резервне копије се бришу",

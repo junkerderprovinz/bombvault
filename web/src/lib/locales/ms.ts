@@ -4594,6 +4594,7 @@ const ms: Partial<Translations> = {
   "storage.remove.keptUnreadable": "Kekal: ia tidak dapat dibaca.",
   "storage.remove.lastCopies": "Entri ini kehilangan satu-satunya sandaran:",
   "storage.remove.lastCopiesToo": "Padam yang ini juga",
+  "storage.remove.lastCopiesNeeded": "Butang kekal dinyahaktifkan sehingga suis ini dihidupkan.",
   "storage.remove.confirmName": "Taip {name} untuk mengesahkan",
   "storage.remove.erasing": "Sandaran dalam {name} sedang dipadam di latar belakang. Destinasi dialih keluar setelah semuanya hilang.",
   "storage.remove.erasingNow": "Sandaran sedang dipadam",

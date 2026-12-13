@@ -4594,6 +4594,7 @@ const bg: Partial<Translations> = {
   "storage.remove.keptUnreadable": "Остава: не можа да се прочете.",
   "storage.remove.lastCopies": "Тези записи губят единствения си архив:",
   "storage.remove.lastCopiesToo": "Изтрий и тези",
+  "storage.remove.lastCopiesNeeded": "Бутонът остава изключен, докато този превключвател не бъде включен.",
   "storage.remove.confirmName": "Въведи {name} за потвърждение",
   "storage.remove.erasing": "Архивите в {name} се изтриват на заден план. Дестинацията се премахва, когато изчезнат.",
   "storage.remove.erasingNow": "Архивите се изтриват",

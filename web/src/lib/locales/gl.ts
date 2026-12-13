@@ -4594,6 +4594,7 @@ const gl: Partial<Translations> = {
   "storage.remove.keptUnreadable": "Queda: non se puido ler.",
   "storage.remove.lastCopies": "Estes elementos perden a súa única copia de seguranza:",
   "storage.remove.lastCopiesToo": "Borrar tamén estas",
+  "storage.remove.lastCopiesNeeded": "O botón segue desactivado ata que este interruptor estea activado.",
   "storage.remove.confirmName": "Escribe {name} para confirmar",
   "storage.remove.erasing": "As copias de seguranza de {name} bórranse en segundo plano. O destino elimínase cando desaparezan.",
   "storage.remove.erasingNow": "Bórranse as copias de seguranza",

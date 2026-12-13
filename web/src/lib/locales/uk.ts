@@ -4581,6 +4581,7 @@ const uk: Partial<Translations> = {
   "storage.remove.keptUnreadable": "Лишається: прочитати його не вдалося.",
   "storage.remove.lastCopies": "Ці записи втрачають єдину резервну копію:",
   "storage.remove.lastCopiesToo": "Стерти й ці",
+  "storage.remove.lastCopiesNeeded": "Кнопка залишається неактивною, доки цей перемикач не ввімкнено.",
   "storage.remove.confirmName": "Для підтвердження введіть {name}",
   "storage.remove.erasing": "Резервні копії в {name} стираються у фоні. Місце призначення буде видалено, коли вони зникнуть.",
   "storage.remove.erasingNow": "Резервні копії стираються",

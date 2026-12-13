@@ -4594,6 +4594,7 @@ const is: Partial<Translations> = {
   "storage.remove.keptUnreadable": "Helst: ekki tókst að lesa hana.",
   "storage.remove.lastCopies": "Þessar færslur missa eina afritið sitt:",
   "storage.remove.lastCopiesToo": "Eyða þessum líka",
+  "storage.remove.lastCopiesNeeded": "Hnappurinn helst óvirkur þar til kveikt er á þessum rofa.",
   "storage.remove.confirmName": "Skrifaðu {name} til að staðfesta",
   "storage.remove.erasing": "Afritunum í {name} er eytt í bakgrunni. Áfangastaðurinn er fjarlægður þegar þau eru farin.",
   "storage.remove.erasingNow": "Afritum er eytt",
