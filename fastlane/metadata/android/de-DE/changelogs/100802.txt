@@ -1,1 +1,1 @@
-BombVault 10.8.2 öffnet eine Datenbank wieder, die 10.8.1 schon benutzt hat, und lässt den wöchentlichen Neuaufbau des Images nicht mehr auf eine ältere Version zurückfallen.
+BombVault 10.8.2 öffnet eine Datenbank wieder, die 10.8.1 schon benutzt hat, lässt den wöchentlichen Neuaufbau des Images nicht mehr auf eine ältere Version zurückfallen, hängt auf langsamen Freigaben nicht mehr nach jedem Container und sagt beim Entfernen eines Speicherorts, worauf der Löschknopf wartet.
