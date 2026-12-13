@@ -4169,6 +4169,55 @@ CREATE TABLE IF NOT EXISTS phone_accounts (
 		alreadySatisfied: columnPresent("file_sets", "max_file_size"),
 		sql:              `ALTER TABLE file_sets ADD COLUMN max_file_size INTEGER NOT NULL DEFAULT 0;`,
 	},
+	{
+		// Home adopts a member of its group as a node, and the node keeps the
+		// key home holds a copy of along with what it needs to reach home
+		// after a restart. A node paired by compose keeps its rows as they are.
+		version:          nodePhraseMigration,
+		name:             "node_phrase_pairing",
+		alreadySatisfied: columnPresent("node_link", "planner_id"),
+		sql: `ALTER TABLE nodes ADD COLUMN member_id TEXT NOT NULL DEFAULT '';
+ALTER TABLE node_link ADD COLUMN key_enc BLOB NOT NULL DEFAULT x'';
+ALTER TABLE node_link ADD COLUMN home_key BLOB NOT NULL DEFAULT x'';
+ALTER TABLE node_link ADD COLUMN relay_mode TEXT NOT NULL DEFAULT '';
+ALTER TABLE node_link ADD COLUMN relay_url TEXT NOT NULL DEFAULT '';
+ALTER TABLE node_link ADD COLUMN planner_id TEXT NOT NULL DEFAULT '';`,
+	},
+	{
+		// The defaults make every node paired by compose a server that home
+		// plans.
+		version:          nodeKindMigration,
+		name:             "nodes_kind_own_plan",
+		alreadySatisfied: columnPresent("nodes", "own_plan"),
+		sql: `ALTER TABLE nodes ADD COLUMN kind TEXT NOT NULL DEFAULT '';
+ALTER TABLE nodes ADD COLUMN own_plan INTEGER NOT NULL DEFAULT 0;`,
+	},
+	{
+		version:          nodeOSMigration,
+		name:             "nodes_os",
+		alreadySatisfied: columnPresent("nodes", "os"),
+		sql:              `ALTER TABLE nodes ADD COLUMN os TEXT NOT NULL DEFAULT '';`,
+	},
+	{
+		// A desktop backs up whole disks as images in sets of their own,
+		// with their own schedule and keep rule.
+		version:          diskSetsMigration,
+		name:             "disk_sets",
+		alreadySatisfied: tablePresent("disk_sets"),
+		sql: `CREATE TABLE IF NOT EXISTS disk_sets (
+  id         TEXT    PRIMARY KEY,
+  name       TEXT    NOT NULL UNIQUE,
+  disks      TEXT    NOT NULL DEFAULT '[]',
+  mode       TEXT    NOT NULL DEFAULT '',
+  target     TEXT    NOT NULL DEFAULT '',
+  keep       TEXT    NOT NULL DEFAULT '[0,0,0,0,0]',
+  schedule   TEXT    NOT NULL DEFAULT '',
+  no_tpm     INTEGER NOT NULL DEFAULT 0,
+  drill_days INTEGER NOT NULL DEFAULT 0,
+  enabled    INTEGER NOT NULL DEFAULT 1,
+  created_at INTEGER NOT NULL
+);`,
+	},
 }
 
 // hiddenZeroRuleRows are the sections with an all-zero own keep rule whose own
@@ -4912,6 +4961,18 @@ const anomalyHoldKeptMigration = 1001
 // fileSetSizeLimitMigration numbers the size above which a folder set leaves
 // files out.
 const fileSetSizeLimitMigration = 1002
+
+// nodePhraseMigration numbers the adoption of nodes through the group.
+const nodePhraseMigration = 1003
+
+// nodeKindMigration numbers a node's kind and whether it plans itself.
+const nodeKindMigration = 1004
+
+// nodeOSMigration numbers the system home last heard a node name.
+const nodeOSMigration = 1005
+
+// diskSetsMigration numbers the sets of whole disks a desktop images.
+const diskSetsMigration = 1006
 
 // oneLineColumns are the names and locations the recovery kit prints.
 var oneLineColumns = []struct {
