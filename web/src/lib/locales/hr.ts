@@ -4608,6 +4608,7 @@ const hr: Partial<Translations> = {
   "storage.remove.keptUnreadable": "Ostaje: nije se mogao pročitati.",
   "storage.remove.lastCopies": "Ove stavke gube svoju jedinu sigurnosnu kopiju:",
   "storage.remove.lastCopiesToo": "Izbriši i ove",
+  "storage.remove.lastCopiesNeeded": "Gumb ostaje isključen dok se ovaj prekidač ne uključi.",
   "storage.remove.confirmName": "Za potvrdu upiši {name}",
   "storage.remove.erasing": "Sigurnosne kopije u {name} brišu se u pozadini. Odredište se uklanja kad nestanu.",
   "storage.remove.erasingNow": "Sigurnosne kopije se brišu",

@@ -4598,6 +4598,7 @@ const ar: Partial<Translations> = {
   "storage.remove.keptUnreadable": "يبقى: تعذّرت قراءته.",
   "storage.remove.lastCopies": "هذه العناصر تفقد نسختها الاحتياطية الوحيدة:",
   "storage.remove.lastCopiesToo": "حذف هذه أيضًا",
+  "storage.remove.lastCopiesNeeded": "يبقى الزر معطلاً حتى يتم تشغيل هذا المفتاح.",
   "storage.remove.confirmName": "كتابة {name} للتأكيد",
   "storage.remove.erasing": "تُحذف النسخ الاحتياطية في {name} في الخلفية. تُزال الوجهة بعد أن تختفي.",
   "storage.remove.erasingNow": "جارٍ حذف النسخ الاحتياطية",

@@ -4608,6 +4608,7 @@ const hi: Partial<Translations> = {
   "storage.remove.keptUnreadable": "बनी रहती है: इसे पढ़ा नहीं जा सका।",
   "storage.remove.lastCopies": "इन प्रविष्टियों का इकलौता बैकअप चला जाएगा:",
   "storage.remove.lastCopiesToo": "इन्हें भी मिटाएँ",
+  "storage.remove.lastCopiesNeeded": "जब तक यह स्विच चालू नहीं होता, बटन बंद रहेगा।",
   "storage.remove.confirmName": "पुष्टि के लिए {name} टाइप करें",
   "storage.remove.erasing": "{name} में बैकअप बैकग्राउंड में मिटाए जा रहे हैं। उनके हटते ही गंतव्य हटा दिया जाएगा।",
   "storage.remove.erasingNow": "बैकअप मिटाए जा रहे हैं",

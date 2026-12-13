@@ -4597,6 +4597,7 @@ const no: Partial<Translations> = {
   "storage.remove.keptUnreadable": "Blir: det kunne ikke leses.",
   "storage.remove.lastCopies": "Disse elementene mister sin eneste sikkerhetskopi:",
   "storage.remove.lastCopiesToo": "Slett disse også",
+  "storage.remove.lastCopiesNeeded": "Knappen forblir av til denne bryteren er slått på.",
   "storage.remove.confirmName": "Skriv {name} for å bekrefte",
   "storage.remove.erasing": "Sikkerhetskopiene i {name} slettes i bakgrunnen. Målet fjernes når de er borte.",
   "storage.remove.erasingNow": "Sikkerhetskopier slettes",

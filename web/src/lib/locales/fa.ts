@@ -4608,6 +4608,7 @@ const fa: Partial<Translations> = {
   "storage.remove.keptUnreadable": "می‌ماند: خوانده نشد.",
   "storage.remove.lastCopies": "این موردها تنها پشتیبان خود را از دست می‌دهند:",
   "storage.remove.lastCopiesToo": "این‌ها را هم پاک کن",
+  "storage.remove.lastCopiesNeeded": "تا زمانی که این کلید روشن نشود، دکمه غیرفعال می‌ماند.",
   "storage.remove.confirmName": "برای تأیید {name} را تایپ کن",
   "storage.remove.erasing": "پشتیبان‌های {name} در پس‌زمینه پاک می‌شوند. مقصد پس از ناپدید شدن آن‌ها حذف می‌شود.",
   "storage.remove.erasingNow": "پشتیبان‌ها در حال پاک شدن‌اند",

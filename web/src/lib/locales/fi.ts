@@ -4597,6 +4597,7 @@ const fi: Partial<Translations> = {
   "storage.remove.keptUnreadable": "Jää: sitä ei voitu lukea.",
   "storage.remove.lastCopies": "Näiden merkintöjen ainoa varmuuskopio katoaa:",
   "storage.remove.lastCopiesToo": "Poista nämäkin",
+  "storage.remove.lastCopiesNeeded": "Painike pysyy pois päältä, kunnes tämä kytkin on päällä.",
   "storage.remove.confirmName": "Vahvista kirjoittamalla {name}",
   "storage.remove.erasing": "Kohteen {name} varmuuskopioita poistetaan taustalla. Kohde poistetaan, kun ne ovat poissa.",
   "storage.remove.erasingNow": "Varmuuskopioita poistetaan",

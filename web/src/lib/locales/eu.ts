@@ -4608,6 +4608,7 @@ const eu: Partial<Translations> = {
   "storage.remove.keptUnreadable": "Geratzen da: ezin izan da irakurri.",
   "storage.remove.lastCopies": "Elementu hauek beren babeskopia bakarra galtzen dute:",
   "storage.remove.lastCopiesToo": "Ezabatu hauek ere",
+  "storage.remove.lastCopiesNeeded": "Botoia desaktibatuta egongo da etengailu hau aktibatu arte.",
   "storage.remove.confirmName": "Berresteko, idatzi {name}",
   "storage.remove.erasing": "{name} helmugako babeskopiak atzeko planoan ezabatzen ari dira. Helmuga kendu egingo da haiek desagertzean.",
   "storage.remove.erasingNow": "Babeskopiak ezabatzen ari dira",

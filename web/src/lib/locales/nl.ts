@@ -4597,6 +4597,7 @@ const nl: Partial<Translations> = {
   "storage.remove.keptUnreadable": "Blijft: het kon niet worden gelezen.",
   "storage.remove.lastCopies": "Deze items verliezen hun enige back-up:",
   "storage.remove.lastCopiesToo": "Wis deze ook",
+  "storage.remove.lastCopiesNeeded": "De knop blijft uit totdat deze schakelaar aan staat.",
   "storage.remove.confirmName": "Typ {name} om te bevestigen",
   "storage.remove.erasing": "De back-ups in {name} worden op de achtergrond gewist. De bestemming wordt verwijderd zodra ze weg zijn.",
   "storage.remove.erasingNow": "Back-ups worden gewist",

@@ -4608,6 +4608,7 @@ const et: Partial<Translations> = {
   "storage.remove.keptUnreadable": "Jääb alles: seda ei õnnestunud lugeda.",
   "storage.remove.lastCopies": "Need kirjed kaotavad oma ainsa varunduse:",
   "storage.remove.lastCopiesToo": "Kustuta needki",
+  "storage.remove.lastCopiesNeeded": "Nupp jääb välja lülitatuks, kuni see lüliti on sisse lülitatud.",
   "storage.remove.confirmName": "Kinnitamiseks trüki {name}",
   "storage.remove.erasing": "Sihtkoha {name} varundusi kustutatakse taustal. Sihtkoht eemaldatakse, kui need on kadunud.",
   "storage.remove.erasingNow": "Varundusi kustutatakse",

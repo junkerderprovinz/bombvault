@@ -4597,6 +4597,7 @@ const el: Partial<Translations> = {
   "storage.remove.keptUnreadable": "Παραμένει: δεν μπόρεσε να διαβαστεί.",
   "storage.remove.lastCopies": "Αυτά τα στοιχεία χάνουν το μοναδικό τους αντίγραφο:",
   "storage.remove.lastCopiesToo": "Διαγραφή και αυτών",
+  "storage.remove.lastCopiesNeeded": "Το κουμπί μένει απενεργοποιημένο μέχρι να ενεργοποιηθεί αυτός ο διακόπτης.",
   "storage.remove.confirmName": "Πληκτρολογήστε {name} για επιβεβαίωση",
   "storage.remove.erasing": "Τα αντίγραφα στο {name} διαγράφονται στο παρασκήνιο. Ο προορισμός αφαιρείται μόλις φύγουν.",
   "storage.remove.erasingNow": "Τα αντίγραφα διαγράφονται",

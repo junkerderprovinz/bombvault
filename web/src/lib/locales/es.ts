@@ -4595,6 +4595,7 @@ const es: Partial<Translations> = {
   "storage.remove.keptUnreadable": "Se queda: no se pudo leer.",
   "storage.remove.lastCopies": "Estos elementos pierden su única copia de seguridad:",
   "storage.remove.lastCopiesToo": "Borrar también estas",
+  "storage.remove.lastCopiesNeeded": "El botón sigue desactivado hasta que este interruptor esté activado.",
   "storage.remove.confirmName": "Escribe {name} para confirmar",
   "storage.remove.erasing": "Las copias de seguridad de {name} se están borrando en segundo plano. El destino se elimina cuando hayan desaparecido.",
   "storage.remove.erasingNow": "Se están borrando las copias de seguridad",

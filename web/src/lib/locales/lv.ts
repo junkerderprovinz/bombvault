@@ -4608,6 +4608,7 @@ const lv: Partial<Translations> = {
   "storage.remove.keptUnreadable": "Paliek: to nevarēja nolasīt.",
   "storage.remove.lastCopies": "Šie ieraksti zaudē savu vienīgo dublējumu:",
   "storage.remove.lastCopiesToo": "Izdzēst arī šos",
+  "storage.remove.lastCopiesNeeded": "Poga paliek izslēgta, kamēr šis slēdzis nav ieslēgts.",
   "storage.remove.confirmName": "Lai apstiprinātu, ievadiet {name}",
   "storage.remove.erasing": "Dublējumi mērķī {name} tiek dzēsti fonā. Mērķis tiek noņemts, kad tie ir pazuduši.",
   "storage.remove.erasingNow": "Dublējumi tiek dzēsti",

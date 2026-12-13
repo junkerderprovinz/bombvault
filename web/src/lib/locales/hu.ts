@@ -4598,6 +4598,7 @@ const hu: Partial<Translations> = {
   "storage.remove.keptUnreadable": "Marad: nem sikerült elolvasni.",
   "storage.remove.lastCopies": "Ezek az elemek elveszítik az egyetlen mentésüket:",
   "storage.remove.lastCopiesToo": "Ezeket is töröld",
+  "storage.remove.lastCopiesNeeded": "A gomb addig marad inaktív, amíg ez a kapcsoló nincs bekapcsolva.",
   "storage.remove.confirmName": "A megerősítéshez írd be: {name}",
   "storage.remove.erasing": "A(z) {name} mentései a háttérben törlődnek. A cél eltávolítása a törlés végén történik.",
   "storage.remove.erasingNow": "A mentések törlődnek",

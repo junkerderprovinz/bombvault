@@ -4588,6 +4588,7 @@ const zh: Partial<Translations> = {
   "storage.remove.keptUnreadable": "保留：无法读取。",
   "storage.remove.lastCopies": "这些条目将失去唯一的备份：",
   "storage.remove.lastCopiesToo": "同时删除这些",
+  "storage.remove.lastCopiesNeeded": "在打开此开关之前，按钮会保持禁用。",
   "storage.remove.confirmName": "输入 {name} 以确认",
   "storage.remove.erasing": "{name} 中的备份正在后台删除。删除完成后会移除该存储位置。",
   "storage.remove.erasingNow": "正在删除备份",

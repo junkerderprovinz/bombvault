@@ -4595,6 +4595,7 @@ const ru: Partial<Translations> = {
   "storage.remove.keptUnreadable": "Остаётся: прочитать его не удалось.",
   "storage.remove.lastCopies": "Эти записи теряют единственную резервную копию:",
   "storage.remove.lastCopiesToo": "Стереть и эти",
+  "storage.remove.lastCopiesNeeded": "Кнопка остаётся неактивной, пока этот переключатель не включён.",
   "storage.remove.confirmName": "Для подтверждения введите {name}",
   "storage.remove.erasing": "Резервные копии в {name} стираются в фоне. Место назначения будет удалено, когда они исчезнут.",
   "storage.remove.erasingNow": "Резервные копии стираются",

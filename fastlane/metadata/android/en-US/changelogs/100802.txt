@@ -1,0 +1,1 @@
+BombVault 10.8.2 opens a database that 10.8.1 already used again, keeps the weekly image rebuild from falling back to an older version, no longer stalls after each container backup on a slow share, and says what the delete button waits for when you remove a storage location.

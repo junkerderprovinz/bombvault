@@ -4597,6 +4597,7 @@ const he: Partial<Translations> = {
   "storage.remove.keptUnreadable": "נשאר: לא ניתן היה לקרוא אותו.",
   "storage.remove.lastCopies": "הפריטים האלה מאבדים את הגיבוי היחיד שלהם:",
   "storage.remove.lastCopiesToo": "מחיקה גם שלהם",
+  "storage.remove.lastCopiesNeeded": "הכפתור יישאר כבוי עד שהמתג הזה יופעל.",
   "storage.remove.confirmName": "הקלדת {name} לאישור",
   "storage.remove.erasing": "הגיבויים ב-{name} נמחקים ברקע. היעד יוסר ברגע שיעלמו.",
   "storage.remove.erasingNow": "הגיבויים נמחקים",
