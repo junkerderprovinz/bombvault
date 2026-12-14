@@ -46,12 +46,12 @@ func TestTheRuleLetsOneProgramHearItsOwnNetworkAndGoesAway(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	body, err := os.ReadFile(self)
+	body, err := os.ReadFile(self) //nolint:gosec // G304: the test binary itself
 	if err != nil {
 		t.Fatal(err)
 	}
 	exe := filepath.Join(dir, "BombVault.exe")
-	if err := os.WriteFile(exe, body, 0o600); err != nil {
+	if err := os.WriteFile(exe, body, 0o600); err != nil { //nolint:gosec // G703: a file in the test's own temp folder
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = Close() })
