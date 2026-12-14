@@ -1,13 +1,14 @@
 #!/bin/sh
 # Usage: fetch-tool.sh restic|rclone VERSION ARCH DEST [OS]
 #
-# Installs the upstream OS/ARCH build of restic or rclone as DEST/<tool>, or
+# Installs the OS/ARCH build of restic or rclone as DEST/<tool>, or
 # DEST/<tool>.exe for windows. OS is linux unless given, and darwin for macOS.
-# restic publishes no windows arm64 build, so that one is compiled from the
-# tagged source, which the Go module proxy checks against its checksum
-# database.
-# The archive has to match upstream's SHA256SUMS, and those have to carry a
-# signature by one of the keys in keys/<tool>.asc, so a new version needs no
+# restic is compiled from the tagged source with the Go on the PATH, which the
+# Go module proxy checks against its checksum database. Upstream's binaries
+# carry the Go version they were released with, and a patched standard
+# library only reaches them with the next restic release.
+# rclone's archive has to match upstream's SHA256SUMS, and those have to carry
+# a signature by one of the keys in keys/rclone.asc, so a new version needs no
 # new hashes in this repository.
 set -eu
 
@@ -22,29 +23,23 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 cd "$work"
 
-if [ "$tool-$os-$arch" = restic-windows-arm64 ]; then
+if [ "$tool" = restic ]; then
 	mods=$(go env GOMODCACHE)
-	GOPATH=$work/gopath GOMODCACHE=$mods GOOS=windows GOARCH=arm64 CGO_ENABLED=0 \
-		go install -trimpath -ldflags "-s -w" "github.com/restic/restic/cmd/restic@v$version"
+	# main.version is what restic's own build.go sets, so that restic version
+	# reports the release.
+	GOPATH=$work/gopath GOMODCACHE=$mods GOOS=$os GOARCH=$arch CGO_ENABLED=0 \
+		go install -trimpath -ldflags "-s -w -X main.version=$version" "github.com/restic/restic/cmd/restic@v$version"
 	# go install leaves a cross-compiled binary in a subfolder named after
-	# the target, and a native one on an arm64 runner directly in bin.
-	bin=$work/gopath/bin/windows_arm64/restic.exe
-	[ -f "$bin" ] || bin=$work/gopath/bin/restic.exe
-	install -m 0755 "$bin" "$dest/restic.exe"
+	# the target, and a native one directly in bin.
+	bin=$work/gopath/bin/${os}_$arch/restic$ext
+	[ -f "$bin" ] || bin=$work/gopath/bin/restic$ext
+	install -m 0755 "$bin" "$dest/restic$ext"
 	exit 0
 fi
 
 gpg --dearmor <"$keys/$tool.asc" >keyring.gpg
 
 case $tool in
-restic)
-	url=https://github.com/restic/restic/releases/download/v$version
-	file=restic_${version}_${os}_$arch.bz2
-	[ "$os" = windows ] && file=restic_${version}_${os}_$arch.zip
-	curl -fsSL -o SHA256SUMS "$url/SHA256SUMS" -o SHA256SUMS.asc "$url/SHA256SUMS.asc" -o "$file" "$url/$file"
-	gpgv --keyring ./keyring.gpg SHA256SUMS.asc SHA256SUMS
-	mv SHA256SUMS sums
-	;;
 rclone)
 	url=https://downloads.rclone.org/v$version
 	# rclone calls macOS osx.
@@ -84,9 +79,5 @@ unzip_p() {
 	fi
 }
 
-case $tool$ext in
-restic) bunzip2 -c "$file" >bin ;;
-restic.exe) unzip_p "$file" "restic_${version}_${os}_$arch.exe" >bin ;;
-rclone*) unzip_p "$file" "rclone-v$version-$rcloneos-$arch/rclone$ext" >bin ;;
-esac
+unzip_p "$file" "rclone-v$version-$rcloneos-$arch/rclone$ext" >bin
 install -m 0755 bin "$dest/$tool$ext"
