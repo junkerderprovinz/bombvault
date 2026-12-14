@@ -6,4 +6,8 @@
     <string name="no_app">Jokia programa šiame telefone neatidaro šios nuorodos.</string>
     <string name="relay_no_download">Failų išsaugojimas veikia tik paties serverio adresu, o ne per relay.</string>
     <string name="page_crashed">Puslapis užstrigo, todėl programa jį uždarė. Atidaryk serverį iš naujo.</string>
+    <string name="lock_title">Programa užrakinta</string>
+    <string name="lock_hint">Norėdami tęsti, atrakinkite ekrano užraktu.</string>
+    <string name="lock_unlock">Atrakinti</string>
+    <string name="lock_enable">Įjungti programos užraktą</string>
 </resources>

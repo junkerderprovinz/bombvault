@@ -156,3 +156,33 @@ func TestGoogleDriveDeletesPrunedPacksOutright(t *testing.T) {
 		t.Fatalf("use_trash = %q, want pruned packs kept out of the trash", saved["use_trash"])
 	}
 }
+
+func TestInternxtSignsInOnceAndSavesTheTokenAndMnemonicItGot(t *testing.T) {
+	svc := newDraftSvc(t)
+	req := draftRequest{Provider: "internxt", Settings: map[string]string{"email": "me@example.com", "pass": "pw", "2fa": "123456"}}
+
+	if got, err := svc.CheckDraft(context.Background(), req); err != nil || !got.Reachable {
+		t.Fatalf("check = %+v, %v; want it reached", got, err)
+	}
+
+	saved := savedRemote(t, svc, req)
+	if saved["token"] != `{"access_token":"for-me@example.com-code-123456"}` || saved["mnemonic"] != "obscured-mnemonic-of-me@example.com" {
+		t.Fatalf("remote = %v, want the token and mnemonic the setup wrote", saved)
+	}
+	for _, k := range []string{"2fa", "config_2fa"} {
+		if _, kept := saved[k]; kept {
+			t.Errorf("%s was saved as a setting", k)
+		}
+	}
+}
+
+func TestInternxtIsNotSavedBeforeItsSignInIsSetUp(t *testing.T) {
+	svc := newDraftSvc(t)
+
+	_, err := svc.SaveNewDestination(context.Background(), draftRequest{
+		Provider: "internxt", Dir: "bv", Settings: map[string]string{"email": "me@example.com", "pass": "pw"},
+	})
+	if err == nil || !strings.Contains(err.Error(), "not set up") {
+		t.Fatalf("err = %v, want the refusal to keep a remote without a token", err)
+	}
+}

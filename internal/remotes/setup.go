@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
 	"sort"
@@ -52,6 +53,13 @@ var setupSteps = map[string]setupStep{
 			"config_refresh_token": "false", "config_type": "onedrive", "config_drive_ok": "true",
 		},
 	},
+	// Internxt keeps the token and the mnemonic its sign-in makes, and a
+	// remote without them cannot connect. An account with two-factor sign-in
+	// answers the setup's question with the code of the form.
+	"internxt": {
+		due:   func(s map[string]string) bool { return !hasToken(s) },
+		asked: map[string]string{"config_2fa": "2fa"},
+	},
 	// Zoho WorkDrive needs the workspace to work in.
 	"zoho": {
 		due:     func(s map[string]string) bool { return hasToken(s) && s["root_folder_id"] == "" },
@@ -63,7 +71,7 @@ var setupSteps = map[string]setupStep{
 // before the remote can be reached.
 func SetupDue(d Draft) bool {
 	step, ok := setupSteps[d.Backend]
-	return ok && step.due(d.Settings)
+	return ok && step.due(known(d))
 }
 
 // configOut is what `rclone config --non-interactive` prints: the next
@@ -84,7 +92,7 @@ type configOut struct {
 // with more than one way to go comes back as a question.
 func (r *Rclone) Setup(ctx context.Context, d *Draft, picked map[string]string) (*Question, error) {
 	step, ok := setupSteps[d.Backend]
-	if !ok || !step.due(d.Settings) {
+	if !ok || !step.due(known(*d)) {
 		return nil, nil
 	}
 	settings, err := r.Settings(ctx, *d)
@@ -218,4 +226,19 @@ func UnpackAuthorize(settings map[string]string) {
 			settings[k] = v
 		}
 	}
+}
+
+// known is what a draft holds for a remote: the form's settings over the
+// ones a saved remote keeps.
+func known(d Draft) map[string]string {
+	out := maps.Clone(d.Stored)
+	if out == nil {
+		out = map[string]string{}
+	}
+	for k, v := range d.Settings {
+		if strings.TrimSpace(v) != "" {
+			out[k] = v
+		}
+	}
+	return out
 }

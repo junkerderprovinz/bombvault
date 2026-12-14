@@ -988,7 +988,7 @@ describe("learning progress", () => {
     serve([finding({ targetId: "tg-3", name: "radarr" })]);
     await renderPage();
 
-    for (const name of ["plex", "sonarr", "radarr"]) expect(ring(name).querySelectorAll("circle")).toHaveLength(10);
+    for (const name of ["plex", "sonarr", "radarr"]) expect(ring(name).querySelectorAll("circle[data-lit]")).toHaveLength(10);
     expect(lit("plex")).toHaveLength(10);
     expect(lit("sonarr")).toHaveLength(4);
     expect(lit("radarr")).toHaveLength(0);

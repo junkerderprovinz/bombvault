@@ -52,6 +52,10 @@ func TestOnlyTheBackendsWhoseSetupAFormCannotSkipWaitForIt(t *testing.T) {
 		{Draft{Backend: "onedrive", Settings: map[string]string{"token": `{}`}}, true},
 		{Draft{Backend: "onedrive", Settings: map[string]string{"token": `{}`, "drive_id": "d", "drive_type": "personal"}}, false},
 		{Draft{Backend: "zoho", Settings: map[string]string{"token": `{}`, "root_folder_id": "w"}}, false},
+		{Draft{Backend: "internxt", Settings: map[string]string{"email": "a@example.com", "pass": "x"}}, true},
+		{Draft{Backend: "internxt", Settings: map[string]string{"email": "a@example.com", "pass": "x", "token": `{}`}}, false},
+		{Draft{Backend: "internxt", Settings: map[string]string{"pass": "x"}, Stored: map[string]string{"token": `{}`}}, false},
+		{Draft{Backend: "filen", Settings: map[string]string{"email": "a@example.com", "password": "x", "api_key": "k"}}, false},
 		{Draft{Backend: "box", Settings: map[string]string{"token": `{}`}}, false},
 	}
 	for _, c := range cases {
@@ -59,4 +63,16 @@ func TestOnlyTheBackendsWhoseSetupAFormCannotSkipWaitForIt(t *testing.T) {
 			t.Errorf("%s %v: due = %v, want %v", c.draft.Backend, c.draft.Settings, got, c.due)
 		}
 	}
+}
+
+func TestTheInternxtFormOffersTheTwoFactorCode(t *testing.T) {
+	for _, o := range fixture(t)["internxt"].Options {
+		if o.Name == "2fa" {
+			if o.Advanced || o.Required || o.Secret {
+				t.Errorf("2fa = %+v, want an optional field shown with the others", o)
+			}
+			return
+		}
+	}
+	t.Error("the Internxt form has no 2fa field")
 }

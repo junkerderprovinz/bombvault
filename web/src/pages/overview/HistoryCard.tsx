@@ -4,7 +4,6 @@ import { EmptyState } from "@glimstone/react/EmptyState";
 import { ActivityLog } from "../../components/ActivityLog";
 import { Badge } from "../../components/Badge";
 import { RunAnomalyBadge } from "../../components/RunAnomalyBadge";
-import { IconDashboard } from "../../components/navGlyphs";
 import { SelectField } from "../../components/SelectField";
 import { CopyWaitsLink } from "../../components/storage/CopyDecision";
 import { Selector } from "../../components/Selector";
@@ -19,6 +18,7 @@ import { replicaRunSentence, zfsRollbackTargets } from "../../lib/zfsCodes";
 import { RollbackLine } from "../../components/zfs/replica/RollbackLine";
 import { Card } from "./Card";
 import { dateLocale } from "../../lib/dateLocale";
+import { EmptyArt } from "../../components/emptyArt";
 
 type T = ReturnType<typeof useT>["t"];
 
@@ -153,7 +153,7 @@ function RunList({
   if (loading) return <p className="text-sm text-stone-textMuted">{t("dashboard.checking")}</p>;
   // A list that never arrived must not read as an empty history.
   if (failed && runs.length === 0) return <p className="text-sm text-statusFail">{t("dashboard.loadRunsFailed")}</p>;
-  if (runs.length === 0) return <EmptyState nested glyph={<IconDashboard />} title={t("dashboard.noRuns")} />;
+  if (runs.length === 0) return <EmptyState nested glyph={<EmptyArt name="runs" />} title={t("dashboard.noRuns")} />;
   return (
     <div className="flex flex-col gap-2 glim-content-fade">
       <ul className="flex max-h-[26rem] flex-col overflow-y-auto pe-1 [[data-sized]_&]:max-h-none">

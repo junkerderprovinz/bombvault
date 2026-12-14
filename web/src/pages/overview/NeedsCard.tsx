@@ -11,7 +11,7 @@ import { Badge } from "../../components/Badge";
 import { Button } from "../../components/Button";
 import { useScheduleSentence } from "../../components/EffectiveScheduleLine";
 import { IconClearSelection, IconConfirm, IconEye, IconRetry } from "../../components/glyphs";
-import { IconBackupNow, IconDashboard, IconDownload, IconRecovery } from "../../components/navGlyphs";
+import { IconBackupNow, IconDownload, IconRecovery } from "../../components/navGlyphs";
 import { anomalyEntryName, anomalySentence } from "../../lib/anomalies";
 import {
   ApiError,
@@ -44,6 +44,7 @@ import { useIsDesktop } from "../../lib/useMediaQuery";
 import { useDeclineBackup } from "../../lib/useDeclineBackup";
 import { replicaRunSentence } from "../../lib/zfsCodes";
 import { Card } from "./Card";
+import { EmptyArt } from "../../components/emptyArt";
 
 type T = ReturnType<typeof useT>["t"];
 
@@ -542,7 +543,7 @@ export function NeedsCard({
   return (
     <Card title={t("overview.needs.title")} hueIndex={hueIndex}>
       {needs.length === 0 ? (
-        <EmptyState nested glyph={<IconDashboard />} title={t("overview.needs.none")} />
+        <EmptyState nested glyph={<EmptyArt name="clear" />} title={t("overview.needs.none")} />
       ) : (
         <ul className="flex flex-col">
           {needs.map((need) => {

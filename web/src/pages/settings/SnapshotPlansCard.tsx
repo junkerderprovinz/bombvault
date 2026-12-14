@@ -9,7 +9,6 @@ import { NumberField } from "../../components/NumberField";
 import { cadenceLabel } from "../../components/ScheduleBadge";
 import { SelectField } from "../../components/SelectField";
 import { IconAdd, IconBackupNow, IconTrash } from "../../components/Sidebar";
-import { IconFileImage } from "../../components/navGlyphs";
 import { Rows, SettingRow } from "../../components/storage/rows";
 import { Toggle } from "../../components/Toggle";
 import {
@@ -32,6 +31,7 @@ import { useConfirm } from "../../lib/useConfirm";
 import { useOwnLogin } from "../../lib/useOwnLogin";
 import { InstanceWindow } from "../instances/InstanceWindow";
 import { Card } from "./shared";
+import { EmptyArt } from "../../components/emptyArt";
 
 const KEEP_SAVE_MS = 600;
 
@@ -365,7 +365,7 @@ export function SnapshotPlansCard({ hueIndex }: { hueIndex: number }) {
 
   return (
     <Card title={t("hostSnap.plans.title")} hint={t("hostSnap.plans.hint")} hueIndex={hueIndex} newId="settings-snapshots">
-      {plans !== null && plans.length === 0 && <EmptyState nested glyph={<IconFileImage />} title={t("hostSnap.plans.none")} />}
+      {plans !== null && plans.length === 0 && <EmptyState nested glyph={<EmptyArt name="calendar" />} title={t("hostSnap.plans.none")} />}
       {plans !== null && plans.length > 0 && (
         <ul aria-label={t("hostSnap.plans.title")} className="m-0 flex list-none flex-col gap-4 p-0">
           {plans.map((p) => (

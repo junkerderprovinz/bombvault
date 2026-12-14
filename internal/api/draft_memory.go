@@ -106,12 +106,12 @@ func setupAnswers(settings map[string]string) map[string]string {
 	return out
 }
 
-// oneTimeCode is the field Mega and Proton Drive take a two-factor code in,
+// oneTimeCode is the field Mega, Proton Drive and Internxt take a two-factor code in,
 // and sessionKey the setting that holds the session it opened. Seafile has a
 // field of the same name that only says two-factor sign-in is on.
 const oneTimeCode = "2fa"
 
-var sessionKey = map[string]string{"mega": "session_id", "protondrive": "client_uid"}
+var sessionKey = map[string]string{"mega": "session_id", "protondrive": "client_uid", "internxt": "token"}
 
 // finishDraft readies a draft the wizard checked to be saved. One whose
 // sign-in would not outlast its first run is refused.

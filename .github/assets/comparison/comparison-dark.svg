@@ -109,7 +109,7 @@
   <use href="#partly" x="437.38" y="505"/>
   <use href="#yes" x="502.31" y="505"/>
   <use href="#partly" x="567.23" y="505"/>
-  <use href="#partly" x="632.15" y="505"/>
+  <use href="#no" x="632.15" y="505"/>
   <use href="#yes" x="697.07" y="505"/>
   <use href="#yes" x="762" y="505"/>
   <text transform="translate(10 553.4)" font-size="15" fill="#ffffff">Append-only or immutable off-site copy</text>
@@ -117,7 +117,7 @@
   <use href="#no" x="437.38" y="549"/>
   <use href="#no" x="502.31" y="549"/>
   <use href="#yes" x="567.23" y="549"/>
-  <use href="#partly" x="632.15" y="549"/>
+  <use href="#no" x="632.15" y="549"/>
   <use href="#yes" x="697.07" y="549"/>
   <use href="#yes" x="762" y="549"/>
   <text transform="translate(10 587.4)" font-size="15" fill="#ffffff">Scheduled backup waits until the app is idle</text>
@@ -206,7 +206,7 @@
   <use href="#partly" x="502.31" y="1039"/>
   <use href="#yes" x="567.23" y="1039"/>
   <use href="#partly" x="632.15" y="1039"/>
-  <use href="#partly" x="697.07" y="1039"/>
+  <use href="#yes" x="697.07" y="1039"/>
   <use href="#partly" x="762" y="1039"/>
   <text transform="translate(10 1087.4)" font-size="15" fill="#ffffff">Notifications</text>
   <use href="#yes-on" x="372.46" y="1083"/>

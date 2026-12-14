@@ -114,7 +114,7 @@ test("a set's storage locations stand side by side as buttons with their marks",
   if (b) expect(Math.abs(a!.y - b.y)).toBeLessThan(4);
 });
 
-test("writing an image back refuses the running disk and asks for the target's name", async ({ page }) => {
+test("writing an image back refuses the running disk and overwrites the target on the second click", async ({ page }) => {
   const calls = await open(page, `/disks/restore?set=${SYSTEM_SET}`, 0.5);
   await page.getByRole("button", { name: t("disks.next") }).click();
 
@@ -130,11 +130,11 @@ test("writing an image back refuses the running disk and asks for the target's n
 
   await expect(page.locator('[data-spot="disks-dry-run"]')).toContainText(t("disks.plan.grow"));
   const start = page.getByRole("button", { name: t("disks.startRestore") });
-  await expect(start).toBeDisabled();
-  await page.locator("#disk-confirm").fill("Samsung SSD 990 PRO 1TB");
-  await expect(start).toBeDisabled();
-  await page.locator("#disk-confirm").fill("Samsung SSD 990 EVO Plus 2TB");
+  await expect(page.locator("#disk-confirm")).toHaveCount(0);
   await start.click();
+  await expect(page.getByRole("button", { name: t("confirmButton.overwrite") })).toBeVisible();
+  expect(calls.started).toEqual([]);
+  await page.getByRole("button", { name: t("confirmButton.overwrite") }).click();
 
   await expect(page.locator('[data-spot="disks-done"]')).toContainText(t("disks.doneApp").replace("{target}", "Samsung SSD 990 EVO Plus 2TB"), { timeout: 15_000 });
   await expect(page.locator('[data-spot="disks-done"]')).toContainText(t("disks.doneBitlocker"));
@@ -166,9 +166,11 @@ test("one partition of an image goes back onto a partition of another disk", asy
   await expect(page.locator('[data-spot="disks-dry-run"]')).toContainText(t("disks.partition.plan.grow").replace("{onto}", "D: Daten"));
   await expect(page.getByText(t("disks.partition.plan.overwrite").replace("{onto}", "D: Daten").replace("{target}", "WD Blue SN580 2TB"))).toBeVisible();
   const start = page.getByRole("button", { name: t("disks.partition.start") });
-  await expect(start).toBeDisabled();
-  await page.locator("#disk-confirm").fill("WD Blue SN580 2TB");
+  await expect(page.locator("#disk-confirm")).toHaveCount(0);
   await start.click();
+  await expect(page.getByRole("button", { name: t("confirmButton.overwrite") })).toBeVisible();
+  expect(calls.partitions).toEqual([]);
+  await page.getByRole("button", { name: t("confirmButton.overwrite") }).click();
 
   const done = page.locator('[data-spot="disks-done"]');
   await expect(done).toContainText(t("disks.partition.done").replace("{onto}", "D: Daten").replace("{target}", "WD Blue SN580 2TB"), { timeout: 15_000 });

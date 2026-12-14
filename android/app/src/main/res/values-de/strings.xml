@@ -6,4 +6,8 @@
     <string name="no_app">Keine App auf diesem Handy öffnet diesen Link.</string>
     <string name="relay_no_download">Dateien speichern geht nur unter der eigenen Adresse des Servers, nicht über das Relay.</string>
     <string name="page_crashed">Die Seite ist abgestürzt, deshalb hat die App sie geschlossen. Öffne den Server noch einmal.</string>
+    <string name="lock_title">App gesperrt</string>
+    <string name="lock_hint">Entsperre sie mit deiner Bildschirmsperre, um fortzufahren.</string>
+    <string name="lock_unlock">Entsperren</string>
+    <string name="lock_enable">App-Sperre einschalten</string>
 </resources>

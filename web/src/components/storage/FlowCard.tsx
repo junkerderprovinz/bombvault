@@ -84,7 +84,7 @@ function FlowSwitches({
 }) {
   const { t } = useT();
   return (
-    <div className="flex flex-col divide-y divide-stone-border/60">
+    <div className="flex flex-col">
       {rows.map((row, i) => {
         const label = t(DOMAIN_LABEL[row.domain]);
         return (

@@ -194,9 +194,9 @@ On Unraid, backups usually run through [**Appdata.Backup**](https://github.com/C
 The closest counterpart is [**Vault**](https://github.com/ruaan-deysel/vault) by [@ruaan-deysel](https://github.com/ruaan-deysel), a native Unraid plugin built on the same idea: it recreates containers and re-defines VMs on restore, and it has a good deal of what BombVault has, down to changed-block VM backups and Home Assistant. BombVault is ahead on getting data back: restic reads its backups without BombVault, the off-site copy can be append-only, and restores are tested for real, up to starting a restored container in isolation. Worth a look.
 
 <!-- comparison-table: written by .github/assets/gen-comparison-table.mjs -->
-<p><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/comparison/comparison-dark.svg"><img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/comparison/comparison.svg" alt="BombVault compared with six other Unraid backup tools on 34 points. It has 33 of them and one with a catch. Vault comes closest with 19, then Duplicati and Kopia with 11 each. The same table follows as text." width="100%"></picture></p>
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/comparison/comparison-dark.svg"><img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/comparison/comparison.svg" alt="BombVault compared with six other Unraid backup tools on 34 points. It has 33 of them and one with a catch. Vault comes closest with 19, then Kopia with 12 and Duplicati with 11. The same table follows as text." width="100%"></picture></p>
 
-The other tools were checked against their code and docs on 25 September 2026, the start-test row and Vault's cells for idle waiting, mDNS, Home Assistant and changed-block VM backups again on 28 September 2026, the rows for placement, 3-2-1 and the Android app on 4 October 2026, every Vault cell on 20 October 2026, the Duplicacy column and the rows for deduplication across servers and for taking over backups from other tools on 10 November 2026, every Vault cell again on 21 November 2026 against Vault 2026.11.03, the row for taking over backups from other tools again on 6 December 2026, and the row for whole-disk images on 11 December 2026. Duplicacy's command line is free for personal use, and its Web Edition needs a licence to make backups.
+The other tools were checked against their code and docs on 25 September 2026, the start-test row and Vault's cells for idle waiting, mDNS, Home Assistant and changed-block VM backups again on 28 September 2026, the rows for placement, 3-2-1 and the Android app on 4 October 2026, every Vault cell on 20 October 2026, the Duplicacy column and the rows for deduplication across servers and for taking over backups from other tools on 10 November 2026, every Vault cell again on 21 November 2026 against Vault 2026.11.03, the row for taking over backups from other tools again on 6 December 2026, the row for whole-disk images on 11 December 2026, and the Duplicacy and Kopia cells for open-source tooling, immutability and live progress on 14 December 2026. Duplicacy's command line is free for personal use, and its Web Edition needs a licence to make backups.
 
 <details>
 <summary>The table as text</summary>
@@ -212,8 +212,8 @@ The other tools were checked against their code and docs on 25 September 2026, t
 | Deduplication | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ |
 | Deduplication across several servers | ✅ | ❌ | ❌ | ❌ | ✅ | ✅ | ⚠️ shared repository possible, not recommended |
 | Client-side encryption | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ |
-| Backups readable with a standard open-source CLI | ✅ | ⚠️ classic archives only, not the dedup repository | ✅ | ⚠️ AES Crypt files, restore needs its tools | ⚠️ source-available, paid commercial licence | ✅ | ✅ |
-| Append-only or immutable off-site copy | ✅ | ❌ | ❌ | ✅ | ⚠️ no object lock, split keys only | ✅ | ✅ |
+| Backups readable with a standard open-source CLI | ✅ | ⚠️ classic archives only, not the dedup repository | ✅ | ⚠️ AES Crypt files, restore needs its tools | ❌ | ✅ | ✅ |
+| Append-only or immutable off-site copy | ✅ | ❌ | ❌ | ✅ | ❌ | ✅ | ✅ |
 | Scheduled backup waits until the app is idle | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Scheduled test restores, not only a checksum read | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ⚠️ Borgmatic dry-run extract check only |
 | Start test: a restored container is started in isolation and checked | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
@@ -223,7 +223,7 @@ The other tools were checked against their code and docs on 25 September 2026, t
 | Each item chooses local only, local and off-site, or off-site only | ✅ | ⚠️ one destination per job | ❌ | ⚠️ first target main, rest synced per job | ⚠️ separate jobs per storage | ❌ | ⚠️ one Borgmatic config per destination |
 | Shows how many sites hold each item and whether 3-2-1 is met | ✅ | ⚠️ dashboard widget, not per item | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Pre/post-backup hooks | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ⚠️ through Borgmatic |
-| Live progress and cancel, backup and restore | ✅ | ✅ | ⚠️ live log and abort, no progress bar | ✅ | ⚠️ | ⚠️ | ⚠️ command line progress only |
+| Live progress and cancel, backup and restore | ✅ | ✅ | ⚠️ live log and abort, no progress bar | ✅ | ⚠️ | ✅ | ⚠️ command line progress only |
 | Notifications | ✅ | ✅ | ✅ | ✅ | ⚠️ email only, set per schedule | ✅ | ⚠️ through Borgmatic |
 | Anomaly detection (size, duration, shrink) | ✅ | ✅ | ❌ | ⚠️ Console only, paid plans | ❌ | ❌ | ❌ |
 | AI assistant access (MCP) | ✅ | ✅ | ❌ | ⚠️ experimental, off by default | ⚠️ third party only | ❌ | ❌ |
@@ -248,7 +248,7 @@ If you only want to back up a Windows or Linux computer, these are the desktop p
 <!-- comparison-table desktop: written by .github/assets/gen-comparison-table.mjs -->
 <p><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/comparison/comparison-desktop-dark.svg"><img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/comparison/comparison-desktop.svg" alt="The BombVault desktop app compared with six other desktop backup programs on 22 points. It has 12 of them and six with a catch. Acronis True Image comes closest with 16, then Macrium Reflect Home with 13. The same table follows as text." width="100%"></picture></p>
 
-The other programs were checked against their documentation and pricing pages on 13 December 2026.
+The other programs were checked against their documentation and pricing pages on 13 December 2026, and Clonezilla's image check again on 14 December 2026.
 
 <details>
 <summary>The table as text</summary>
@@ -263,7 +263,7 @@ The other programs were checked against their documentation and pricing pages on
 | Restore to a bigger disk | ✅ | ✅ | ✅ | ✅ | ⚠️ needs -k1 and -r options by hand | ❌ | ❌ |
 | Restore onto different hardware | ⚠️ boot repair only, no driver injection | ✅ | ✅ | ⚠️ drivers loaded by hand at restore | ⚠️ | ❌ | ❌ |
 | Restore a single partition | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ |
-| Image check or start test | ⚠️ start test needs your server | ✅ | ✅ | ❌ | ⚠️ restorability check only | ❌ | ❌ |
+| Image check or start test | ⚠️ start test needs your server | ✅ | ✅ | ❌ | ✅ | ❌ | ❌ |
 | Client-side encryption | ✅ | ✅ | ✅ | ✅ | ⚠️ optional, through ecryptfs | ✅ | ✅ |
 | Deduplication | ✅ | ⚠️ | ⚠️ | ⚠️ | ❌ | ✅ | ✅ |
 | Backups readable with an open-source command line tool | ⚠️ folders via restic, images need BombVault | ❌ | ⚠️ | ❌ | ✅ | ⚠️ AES Crypt files, restore needs its tools | ✅ |

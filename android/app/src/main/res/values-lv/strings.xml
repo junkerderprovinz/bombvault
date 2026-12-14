@@ -6,4 +6,8 @@
     <string name="no_app">Neviena lietotne šajā tālrunī neatver šo saiti.</string>
     <string name="relay_no_download">Failu saglabāšana darbojas tikai paša servera adresē, nevis caur relay.</string>
     <string name="page_crashed">Lapa avarēja, tāpēc lietotne to aizvēra. Atveriet serveri vēlreiz.</string>
+    <string name="lock_title">Lietotne ir bloķēta</string>
+    <string name="lock_hint">Lai turpinātu, atbloķējiet ar ekrāna bloķēšanu.</string>
+    <string name="lock_unlock">Atbloķēt</string>
+    <string name="lock_enable">Ieslēgt lietotnes bloķēšanu</string>
 </resources>

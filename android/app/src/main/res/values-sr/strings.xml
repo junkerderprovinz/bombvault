@@ -6,4 +6,8 @@
     <string name="no_app">Ниједна апликација на овом телефону не отвара ову везу.</string>
     <string name="relay_no_download">Чување датотека ради само на сопственој адреси сервера, а не преко релеја.</string>
     <string name="page_crashed">Страница се срушила, па ју је апликација затворила. Поново отвори сервер.</string>
+    <string name="lock_title">Апликација је закључана</string>
+    <string name="lock_hint">Да бисте наставили, откључајте закључавањем екрана.</string>
+    <string name="lock_unlock">Откључај</string>
+    <string name="lock_enable">Укључи закључавање апликације</string>
 </resources>

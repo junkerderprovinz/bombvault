@@ -86,6 +86,11 @@ function median(values: number[]): number {
   return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
 }
 
+// A date label is about 32 units wide, so closer ticks would print over each other.
+const MIN_TICK_GAP = 40;
+
+const sameDay = (a: number, b: number) => new Date(a * 1000).toDateString() === new Date(b * 1000).toDateString();
+
 const round = (n: number) => Math.round(n * 10) / 10;
 
 export function curveLayout(
@@ -137,10 +142,16 @@ export function curveLayout(
     else crosses.push([round((line[after - 1][0] + line[after][0]) / 2), round((line[after - 1][1] + line[after][1]) / 2)]);
   }
 
-  const ticks: CurveLayout["ticks"] = [{ x: left, anchor: "start", at: points[0].at }];
+  const wanted: CurveLayout["ticks"] = [{ x: left, anchor: "start", at: points[0].at }];
+  if (last > 0) wanted.push({ x: line[last][0], anchor: remaining > 0 ? "middle" : "end", at: points[last].at });
   const middle = last >> 1;
-  if (!q.learning && middle > 0 && middle < last) ticks.push({ x: line[middle][0], anchor: "middle", at: points[middle].at });
-  if (last > 0) ticks.push({ x: line[last][0], anchor: remaining > 0 ? "middle" : "end", at: points[last].at });
+  if (!q.learning && middle > 0 && middle < last) wanted.push({ x: line[middle][0], anchor: "middle", at: points[middle].at });
+  const ticks: CurveLayout["ticks"] = [];
+  for (const tick of wanted) {
+    const clear = ticks.every((kept) => Math.abs(kept.x - tick.x) >= MIN_TICK_GAP && !sameDay(kept.at, tick.at));
+    if (clear) ticks.push(tick);
+  }
+  ticks.sort((a, b) => a.x - b.x);
 
   return {
     line,

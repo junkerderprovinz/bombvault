@@ -14,8 +14,10 @@ import { RestoreWizard } from "../components/disks/RestoreWizard";
 import { Choice, Choices } from "../components/entry/Choice";
 import { Note } from "../components/entry/Note";
 import { IconBack, IconForward, IconKey, IconKeyboard, IconSearch } from "../components/glyphs";
-import { IconBackupNow, IconCloud, IconFile, IconFlash, IconLocal, IconPower, IconRestore } from "../components/navGlyphs";
+import { IconBackupNow, IconCloud, IconFlash, IconLocal, IconPower } from "../components/navGlyphs";
 import { SelectField } from "../components/SelectField";
+import { BackupArt, FilesArt, RestoreArt } from "../components/rescue/RescueArt";
+import { CableGlyph, WifiSignal } from "../components/rescue/WifiGlyphs";
 import { Rows, SettingRow } from "../components/storage/rows";
 import { hueVars } from "../lib/appearance";
 import { withinBase } from "../lib/base";
@@ -118,7 +120,7 @@ function Frame({ children, network, version }: { children: ReactNode; network: R
           </span>
           {network && (
             <Badge tone={network.connected ? "neutral" : "warn"} size="large" className="max-sm:hidden" title={network.connected ? network.address : undefined}>
-              {network.connected && <span className="h-[7px] w-[7px] flex-none rounded-full bg-statusOkSolid" />}
+              {network.connected && <ConnectionGlyph network={network} size={16} />}
               {network.connected
                 ? t(network.via === "cable" ? "rescue.net.cable" : "rescue.net.wifi").replace("{name}", network.via)
                 : t("rescue.net.none")}
@@ -130,6 +132,13 @@ function Frame({ children, network, version }: { children: ReactNode; network: R
       </div>
     </div>
   );
+}
+
+function ConnectionGlyph({ network, size }: { network: RescueNetwork; size: number }) {
+  const { t } = useT();
+  if (network.via === "cable") return <CableGlyph label={t("rescue.net.cable").replace("{name}", network.via)} size={size} />;
+  const strength = network.wifi.find((w) => w.ssid === network.via)?.strength ?? 1;
+  return <WifiSignal strength={strength} size={size} label={t("rescue.net.strength").replace("{n}", String(Math.round(strength * 100)))} />;
 }
 
 function NetworkCard({ network, onChange, hueIndex }: { network: RescueNetwork; onChange: (n: RescueNetwork) => void; hueIndex: number }) {
@@ -150,6 +159,7 @@ function NetworkCard({ network, onChange, hueIndex }: { network: RescueNetwork; 
         <SettingRow
           label={network.connected ? t(network.via === "cable" ? "rescue.net.cable" : "rescue.net.wifi").replace("{name}", network.via) : t("rescue.net.none")}
           note={network.connected ? t("rescue.net.address").replace("{address}", network.address) : t("rescue.net.noneText")}
+          glyph={network.connected ? <ConnectionGlyph network={network} size={22} /> : undefined}
         >
           <Button label={t("rescue.net.pickWifi")} labelKey="rescue.net.pickWifi" glyph={<IconCloud />} tone="neutral" onClick={() => setOpen(!open)} />
         </SettingRow>
@@ -158,7 +168,14 @@ function NetworkCard({ network, onChange, hueIndex }: { network: RescueNetwork; 
         <div className="flex flex-col gap-3" data-wifi>
           <Choices label={t("rescue.net.pickWifi")}>
             {network.wifi.map((w) => (
-              <Choice key={w.ssid} on={ssid === w.ssid} title={w.ssid} text={t("rescue.net.strength").replace("{n}", String(Math.round(w.strength * 100)))} onPick={() => setSsid(w.ssid)} />
+              <Choice
+                key={w.ssid}
+                on={ssid === w.ssid}
+                title={w.ssid}
+                text={t("rescue.net.strength").replace("{n}", String(Math.round(w.strength * 100)))}
+                picture={<WifiSignal strength={w.strength} label={t("rescue.net.strength").replace("{n}", String(Math.round(w.strength * 100)))} />}
+                onPick={() => setSsid(w.ssid)}
+              />
             ))}
           </Choices>
           {ssid && (
@@ -536,10 +553,10 @@ function LanPin({ onIn }: { onIn: () => void }) {
   );
 }
 
-const TASKS: { id: Task; title: TranslationKey; text: TranslationKey; glyph: () => React.JSX.Element }[] = [
-  { id: "restore", title: "rescue.task.restore", text: "rescue.task.restoreText", glyph: IconRestore },
-  { id: "files", title: "rescue.task.files", text: "rescue.task.filesText", glyph: IconFile },
-  { id: "backup", title: "rescue.task.backup", text: "rescue.task.backupText", glyph: IconBackupNow },
+const TASKS: { id: Task; title: TranslationKey; text: TranslationKey; art: (p: { label: string }) => React.JSX.Element }[] = [
+  { id: "restore", title: "rescue.task.restore", text: "rescue.task.restoreText", art: RestoreArt },
+  { id: "files", title: "rescue.task.files", text: "rescue.task.filesText", art: FilesArt },
+  { id: "backup", title: "rescue.task.backup", text: "rescue.task.backupText", art: BackupArt },
 ];
 
 export function Rescue() {
@@ -606,7 +623,7 @@ export function Rescue() {
           {network && <NetworkCard network={network} onChange={setNetwork} hueIndex={nextHue()} />}
           {!onLAN && <KeyboardCard hueIndex={nextHue()} />}
           <div className="grid gap-4 md:grid-cols-2" data-spot="rescue-tasks">
-            {TASKS.map(({ id, title, text, glyph: Glyph }, i) => (
+            {TASKS.map(({ id, title, text, art: Art }, i) => (
               <button
                 key={id}
                 type="button"
@@ -616,11 +633,11 @@ export function Rescue() {
                 className="glim-card glim-hue flex flex-col items-start gap-3 p-5 text-start transition-colors hover:bg-hover disabled:opacity-60"
                 style={hueVars(i) as CSSProperties}
               >
-                <span className="glim-row-glyph flex h-11 w-11 items-center justify-center rounded-control bg-stone-surface2 text-accentText [&_svg]:h-6 [&_svg]:w-6">
-                  <Glyph />
+                <Art label={t(title)} />
+                <span className="flex flex-col gap-0.5">
+                  <span className="text-base font-semibold">{t(title)}</span>
+                  <span className="text-sm text-stone-textSub">{t(text)}</span>
                 </span>
-                <span className="text-base font-semibold">{t(title)}</span>
-                <span className="text-sm text-stone-textSub">{t(text)}</span>
               </button>
             ))}
           </div>

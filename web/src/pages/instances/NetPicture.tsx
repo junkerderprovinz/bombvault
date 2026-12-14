@@ -1,7 +1,8 @@
 import { useState, type CSSProperties, type FocusEvent, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 
+import { ART, Kit, Part, TOP_LAYER } from "../../components/art";
 import { InfoBubble } from "../../components/InfoBubble";
-import { IconFleet, IconZFS } from "../../components/navGlyphs";
+import { IconFleet } from "../../components/navGlyphs";
 import { hueVars } from "../../lib/appearance";
 import { useT } from "../../lib/i18n";
 import { LogoImage, PHONE_PATH } from "./InstanceCard";
@@ -83,16 +84,17 @@ function KindGlyph({ kind }: { kind: "peer" | "phone" }) {
 
 /**
  * Logo is the BombVault mark a node wears when it runs BombVault, this
- * server, another instance or the app on a phone, with what it is in a round
- * badge at the mark's lower end corner.
+ * server, another instance or the app on a phone, standing on its seat, with
+ * what it is in a round badge at the mark's lower end corner.
  */
 function Logo({ kind, x, y, size }: { kind: "peer" | "phone"; x: number; y: number; size: number }) {
   const r = size * 0.19;
   const bx = x + size * 0.32;
-  const by = y + size * 0.32;
+  const middle = y - size * 0.11;
+  const by = middle + size * 0.32;
   return (
     <>
-      <LogoImage x={x - size / 2} y={y - size / 2} size={size} />
+      <LogoImage x={x - size / 2} y={middle - size / 2} size={size} />
       <circle className="glim-net-kind" cx={bx.toFixed(1)} cy={by.toFixed(1)} r={r.toFixed(1)} />
       <g className="glim-net-kind-glyph" transform={`translate(${(bx - r * 0.62).toFixed(1)} ${(by - r * 0.62).toFixed(1)}) scale(${((r * 1.24) / 16).toFixed(3)})`}>
         <KindGlyph kind={kind} />
@@ -104,12 +106,9 @@ function Logo({ kind, x, y, size }: { kind: "peer" | "phone"; x: number; y: numb
 function Shape({ node, x, y }: { node: Pick<NetNode, "kind">; x: number; y: number }) {
   if (node.kind !== "zfs") return <Logo kind={node.kind} x={x} y={y} size={50} />;
   return (
-    <>
-      <rect className="glim-net-tile glim-net-tile-zfs" x={x - 20} y={y - 20} width="40" height="40" rx="8" />
-      <g className="glim-net-tile-ink glim-net-tile-zfs-ink" transform={`translate(${x - 11} ${y - 11}) scale(1.375)`}>
-        <IconZFS />
-      </g>
-    </>
+    <g className="glim-net-tile-zfs">
+      <Kit name="zfs" x={x} y={y} width={50} />
+    </g>
   );
 }
 
@@ -155,7 +154,7 @@ function NetSvg({
 
   return (
     <svg
-      className={`glim-net-svg glim-net-${kind}${hot && hot !== "self" ? " glim-net-has" : ""}`}
+      className={`glim-net-svg glim-net-${kind} ${ART}${hot && hot !== "self" ? " glim-net-has" : ""}`}
       viewBox={`0 0 ${layout.width} ${Math.round(layout.height)}`}
       role="group"
       aria-label={t("instances.net.alt")}
@@ -165,25 +164,37 @@ function NetSvg({
         const r = NODE_RADIUS[node.kind];
         const { link, lanes } = netLanes(layout.hub, { x: p.x, y: p.y, r }, node.flows, j);
         return (
-          <g
-            key={node.key}
-            data-net={node.key}
-            className={`glim-net-spoke${node.dim ? " glim-net-dim" : ""}${hot === node.key ? " glim-net-hot" : ""}`}
-            style={{ "--spoke-i": j } as CSSProperties}
-          >
-            <path className="glim-net-link" pathLength={1} d={`M${at(link[0])} L${at(link[1])}`} />
-            {lanes.map((lane) => (
-              <Lane key={`${lane.dir}:${lane.role}:${lane.waiting}`} lane={lane} title={laneTitle(lane, node.name)} />
-            ))}
-            {button(node.key, node.name, p.x, p.y, r, <Shape node={node} x={p.x} y={p.y} />)}
-            <Label label={p.label} name={node.name} sub={node.sub} />
-          </g>
+          <Part key={node.key} name={`node-${j + 1}`} layer={Math.min(2 + j, TOP_LAYER)}>
+            <g
+              data-net={node.key}
+              className={`glim-net-spoke${node.dim ? " glim-net-dim" : ""}${hot === node.key ? " glim-net-hot" : ""}`}
+              style={{ "--spoke-i": j } as CSSProperties}
+            >
+              <path className="glim-net-link" pathLength={1} d={`M${at(link[0])} L${at(link[1])}`} />
+              {lanes.map((lane) => (
+                <Lane key={`${lane.dir}:${lane.role}:${lane.waiting}`} lane={lane} title={laneTitle(lane, node.name)} />
+              ))}
+              {button(node.key, node.name, p.x, p.y, r, <Shape node={node} x={p.x} y={p.y} />)}
+              <Label label={p.label} name={node.name} sub={node.sub} />
+            </g>
+          </Part>
         );
       })}
-      <g data-net="self" className={`glim-net-spoke glim-net-hub${hot === "self" ? " glim-net-hot" : ""}`}>
-        {button("self", selfName, layout.hub.x, layout.hub.y, layout.hub.r, <Logo kind="peer" x={layout.hub.x} y={layout.hub.y} size={64} />)}
-        <Label label={layout.hub.label} name={selfName} sub={t("instances.thisInstance")} />
-      </g>
+      <Part name="this-server" layer={1}>
+        <g data-net="self" className={`glim-net-spoke glim-net-hub${hot === "self" ? " glim-net-hot" : ""}`}>
+          {button(
+            "self",
+            selfName,
+            layout.hub.x,
+            layout.hub.y,
+            layout.hub.r,
+            <g className="glim-art-pop">
+              <Logo kind="peer" x={layout.hub.x} y={layout.hub.y} size={64} />
+            </g>,
+          )}
+          <Label label={layout.hub.label} name={selfName} sub={t("instances.thisInstance")} />
+        </g>
+      </Part>
     </svg>
   );
 }

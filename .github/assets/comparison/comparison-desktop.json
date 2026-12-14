@@ -2,7 +2,7 @@
   "repo": "junkerderprovinz/bombvault",
   "accent": "#FCC419",
   "alt": "The BombVault desktop app compared with six other desktop backup programs on 22 points. It has 12 of them and six with a catch. Acronis True Image comes closest with 16, then Macrium Reflect Home with 13. The same table follows as text.",
-  "note": "The other programs were checked against their documentation and pricing pages on 13 December 2026.",
+  "note": "The other programs were checked against their documentation and pricing pages on 13 December 2026, and Clonezilla's image check again on 14 December 2026.",
   "legend": {
     "yes": "yes",
     "partly": "with a catch: one platform missing, a manual step, a paid plan, only in part or not documented",
@@ -171,10 +171,7 @@
         "yes",
         "yes",
         "no",
-        {
-          "mark": "partly",
-          "note": "restorability check only"
-        },
+        "yes",
         "no",
         "no"
       ]

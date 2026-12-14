@@ -102,10 +102,7 @@ func (c *Client) Allocations(ctx context.Context) ([]model.Allocation, error) {
 	}
 	out := make([]model.Allocation, 0, len(list.Items))
 	for _, s := range list.Items {
-		name := ""
-		if len(s.Names) > 0 {
-			name = normalizeName(s.Names[0])
-		}
+		name := containerName(s.Names)
 		ip := firstIP(s.NetworkSettings)
 		var ports []string
 		seen := map[string]bool{}
@@ -852,10 +849,7 @@ func IsNotFound(err error) bool { return err != nil && isNoSuchContainer(err) }
 // volumes are left out of Mounts: rename matching compares host paths, and a
 // volume's source is Docker's own storage rather than the container's appdata.
 func mapContainerSummary(s container.Summary) ContainerInfo {
-	name := ""
-	if len(s.Names) > 0 {
-		name = normalizeName(s.Names[0])
-	}
+	name := containerName(s.Names)
 	ip := firstIP(s.NetworkSettings)
 	mounts := make([]MountPoint, 0, len(s.Mounts))
 	for _, m := range s.Mounts {

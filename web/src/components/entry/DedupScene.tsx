@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { humanBytes } from "../../lib/forecast";
 import { useT } from "../../lib/i18n";
+import { ART, Lit, Panel, Part } from "../art";
 
 const SIZE = 24;
 const SLOTS = 12;
@@ -10,7 +11,7 @@ const NEW = new Set([2, 7, 10]);
 const ORDER = [8, 6, 10, 11, 7, 9, 1, 4, 0, 2, 5, 3];
 // A linked block is drawn in one of three strengths, so the row reads as
 // different content and not as one bar.
-const LINKED = ["opacity-50", "opacity-70", "opacity-90"];
+const LINKED = ["opacity-60", "opacity-80", "opacity-100"];
 
 function slotAt(k: number): [number, number] {
   return [58 + (k % 6) * 32, 72 + Math.floor(k / 6) * 32];
@@ -54,62 +55,50 @@ export function DedupScene({ id, read, added }: { id: string; read: number; adde
         viewBox="0 0 300 146"
         role="img"
         aria-label={t("entry.dedup.label")}
-        className={`w-full max-w-[19rem] ${playing ? "glim-dedup-play" : ""}`}
+        className={`w-full max-w-[24rem] ${ART} ${playing ? "glim-dedup-play" : ""}`}
       >
-        <rect
-          x="40"
-          y="62"
-          width="220"
-          height="76"
-          rx="12"
-          strokeDasharray="3 5"
-          className="fill-stone-surface2 stroke-stone-textMuted/40"
-        />
-        <text x="256" y="56" textAnchor="end" fontSize="9" className="fill-stone-textSub">
-          {t("entry.settings.repository")}
-        </text>
-        {Array.from({ length: SLOTS }, (_, k) => {
-          const [x, y] = slotAt(k);
-          const turn = { "--block-i": ORDER.indexOf(k) } as CSSProperties;
-          return (
-            <g key={k}>
-              {NEW.has(k) ? (
-                <>
-                  <rect
-                    x={x + 1}
-                    y={y + 1}
-                    width={SIZE - 2}
-                    height={SIZE - 2}
-                    rx="4"
-                    strokeDasharray="3 3"
-                    className="fill-none stroke-stone-textMuted/60"
-                  />
-                  <rect x={x} y={y} width={SIZE} height={SIZE} rx="5" style={turn} className="glim-block-land fill-accent" />
-                </>
-              ) : (
+        <Part name="repository" layer={1}>
+          <Panel x={40} y={62} width={220} height={76} />
+          <text x="256" y="56" textAnchor="end" fontSize="9" className="fill-stone-textSub">
+            {t("entry.settings.repository")}
+          </text>
+        </Part>
+        <Part name="places" layer={2}>
+          <g className="glim-art-pop">
+            {[...NEW].map((k) => {
+              const [x, y] = slotAt(k);
+              return (
                 <rect
-                  x={x}
-                  y={y}
-                  width={SIZE}
-                  height={SIZE}
-                  rx="5"
-                  style={turn}
-                  className={`glim-block-swell fill-stone-textMuted ${LINKED[k % LINKED.length]}`}
+                  key={k}
+                  x={x + 1}
+                  y={y + 1}
+                  width={SIZE - 2}
+                  height={SIZE - 2}
+                  rx="4"
+                  className="fill-stone-textMuted/20"
                 />
-              )}
-              <rect
-                x={x}
-                y={y}
-                width={SIZE}
-                height={SIZE}
-                rx="5"
-                opacity="0"
-                style={turn}
-                className={`glim-block-fall ${NEW.has(k) ? "fill-accent" : "fill-stone-textMuted"}`}
-              />
-            </g>
-          );
-        })}
+              );
+            })}
+          </g>
+        </Part>
+        <Part name="blocks" layer={3}>
+          {Array.from({ length: SLOTS }, (_, k) => {
+            const [x, y] = slotAt(k);
+            const turn = { "--block-i": ORDER.indexOf(k) } as CSSProperties;
+            const block = { x, y, width: SIZE, height: SIZE, rx: 5 };
+            const tone = NEW.has(k) ? "accent" : "stone";
+            return (
+              <g key={k}>
+                <g style={turn} className={NEW.has(k) ? "glim-block-land" : `glim-block-swell ${LINKED[k % LINKED.length]}`}>
+                  <Lit tone={tone} shape={block} />
+                </g>
+                <g opacity="0" style={turn} className="glim-block-fall">
+                  <Lit tone={tone} shape={block} />
+                </g>
+              </g>
+            );
+          })}
+        </Part>
       </svg>
       <div className="flex flex-col items-center gap-1 text-center">
         <b className="text-sm font-semibold tabular-nums text-stone-text">
@@ -117,7 +106,7 @@ export function DedupScene({ id, read, added }: { id: string; read: number; adde
         </b>
         <span className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-stone-textMuted">
           <span className="inline-flex items-center gap-1.5">
-            <i aria-hidden="true" className="inline-block h-2 w-2 rounded-xs bg-stone-textMuted opacity-70" />
+            <i aria-hidden="true" className="inline-block h-2 w-2 rounded-xs bg-stone-surface3" />
             {t("entry.dedup.linked")}
           </span>
           <span className="inline-flex items-center gap-1.5">

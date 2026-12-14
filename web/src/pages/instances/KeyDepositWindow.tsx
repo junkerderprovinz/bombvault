@@ -7,7 +7,6 @@ import { EmptyState } from "@glimstone/react/EmptyState";
 import { Badge, type BadgeTone } from "../../components/Badge";
 import { Button } from "../../components/Button";
 import { IconKey, IconUpload } from "../../components/glyphs";
-import { IconFleet } from "../../components/navGlyphs";
 import { unixOf } from "../../components/zfs/replica/replicaModel";
 import { askKeeper, newDepositCode, renewDeposits } from "../../lib/api";
 import type { DepositState, Deposits } from "../../lib/api";
@@ -24,6 +23,7 @@ import { RecoveryCodeDialog } from "./KeeperDialogs";
 import { depositStateLabel } from "./RoleTile";
 import type { InstancesState } from "./useInstances";
 import { dateLocale } from "../../lib/dateLocale";
+import { EmptyArt } from "../../components/emptyArt";
 
 type Sent = Deposits["sent"][number];
 
@@ -112,7 +112,7 @@ export function KeyDepositWindow({ state, onClose }: { state: InstancesState; on
     >
       <WindowCard title={t("keeper.own.title")} hueIndex={nextHue()}>
         {codeSince === "" ? (
-          <EmptyState nested glyph={<IconFleet />} title={t("keeper.own.none")} />
+          <EmptyState nested glyph={<EmptyArt name="keys" />} title={t("keeper.own.none")} />
         ) : (
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
             <span data-testid="code-since" className="text-sm text-stone-text">
@@ -159,7 +159,7 @@ export function KeyDepositWindow({ state, onClose }: { state: InstancesState; on
       </WindowCard>
 
       <WindowCard title={t("keeper.kept.title")} hueIndex={nextHue()}>
-        {kept.length === 0 && !waiting && <EmptyState nested glyph={<IconFleet />} title={t("keeper.kept.none")} />}
+        {kept.length === 0 && !waiting && <EmptyState nested glyph={<EmptyArt name="keys" />} title={t("keeper.kept.none")} />}
         <ReleaseRequests releases={releases} state={state} />
         <KeptDeposits kept={kept} state={state} />
       </WindowCard>

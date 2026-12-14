@@ -106,7 +106,7 @@ export function ItemChecksLine({
         : t("checks.restoreFailed");
 
   return (
-    <div className="flex flex-col divide-y divide-stone-border/60 [&>*]:py-3 [&>*:first-child]:pt-0 [&>*:last-child]:pb-0">
+    <div className="flex flex-col [&>*]:py-3 [&>*:first-child]:pt-0 [&>*:last-child]:pb-0">
       <CheckRow
         label={t("overview.check.drill")}
         tip={t("checks.probeHint")}
@@ -139,6 +139,7 @@ const BLOCKED_KEYS: Record<StartTestBlocked, TranslationKey> = {
   devices: "checks.blocked.devices",
   "host-namespace": "checks.blocked.hostNamespace",
   "depends-on": "checks.blocked.dependsOn",
+  "left-out": "checks.blocked.leftOut",
   "no-definition": "checks.blocked.noDefinition",
 };
 

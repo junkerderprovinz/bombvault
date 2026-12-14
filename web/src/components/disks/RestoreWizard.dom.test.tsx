@@ -143,9 +143,10 @@ it("writes one partition of the image onto the partition picked on another disk"
   await screen.findByText(en["disks.partition.plan.overwrite"].replace("{onto}", "D: Daten").replace("{target}", DATA.model));
   expect(screen.getByText(en["disks.partition.plan.grow"].replace("{onto}", "D: Daten"))).toBeTruthy();
   const start = screen.getByRole<HTMLButtonElement>("button", { name: en["disks.partition.start"] });
-  expect(start.disabled).toBe(true);
-  fireEvent.change(screen.getByLabelText(en["disks.typeName"], { exact: false }), { target: { value: DATA.model } });
+  expect(start.disabled).toBe(false);
   fireEvent.click(start);
+  expect(posts).toEqual([]);
+  fireEvent.click(screen.getByRole("button", { name: en["confirmButton.overwrite"] }));
 
   await waitFor(() => expect(posts).toEqual([{ image: IMAGE.id, source: SYSTEM.id, partition: "p3", target: DATA.id, onto: "p2", typed: DATA.model }]));
   const done = en["disks.partition.done"].replace("{onto}", "D: Daten").replace("{target}", DATA.model);
@@ -200,8 +201,8 @@ it.each([
   await waitFor(() => expect(screen.getByRole<HTMLButtonElement>("button", { name: en["disks.next"] }).disabled).toBe(false));
   next();
   await screen.findByRole("button", { name: en["disks.partition.start"] });
-  fireEvent.change(screen.getByLabelText(en["disks.typeName"], { exact: false }), { target: { value: DATA.model } });
   fireEvent.click(screen.getByRole("button", { name: en["disks.partition.start"] }));
+  fireEvent.click(screen.getByRole("button", { name: en["confirmButton.overwrite"] }));
   expect(await screen.findByText(text)).toBeTruthy();
   expect(screen.queryByText(/a refusal in the server's words/)).toBeNull();
 });

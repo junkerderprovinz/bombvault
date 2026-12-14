@@ -92,6 +92,8 @@ export interface Container {
    *  image), "lookalike" (looks like one) or "label" (switched on by label). */
   dbTier: "" | "curated" | "lookalike" | "label";
   dbDumpOff: boolean;
+  /** The entry's own choice to stay out of start tests. */
+  startTestOff?: boolean;
   /** The engine a lookalike was confirmed as; "" means the dump is off. */
   dbDumpEngine: DbEngine;
   /** The bombvault.dbdump=false label, which wins over the toggle. */
@@ -1964,6 +1966,14 @@ export function setIdleWait(name: string, idleWaitHours: number): Promise<OkEnve
   });
 }
 
+/** PATCH /api/containers/{name}: leave the container out of start tests, or put it back in. */
+export function setStartTestOff(name: string, off: boolean): Promise<OkEnvelope> {
+  return fetchJSON(`/api/containers/${encodeURIComponent(name)}`, {
+    method: "PATCH",
+    body: JSON.stringify({ startTestOff: off }),
+  });
+}
+
 /** PATCH /api/containers/{name}: switch the database dump off or back on. */
 export function setDbDumpOff(name: string, off: boolean): Promise<OkEnvelope> {
   return fetchJSON(`/api/containers/${encodeURIComponent(name)}`, {
@@ -2790,7 +2800,7 @@ export interface StartTest {
 }
 
 /** Why a container cannot be start-tested. */
-export type StartTestBlocked = "host-network" | "privileged" | "devices" | "host-namespace" | "depends-on" | "no-definition";
+export type StartTestBlocked = "host-network" | "privileged" | "devices" | "host-namespace" | "depends-on" | "left-out" | "no-definition";
 
 /** What the item cards show about the checks of one item. `domain` and `name`
  *  are the ones the anomaly list uses. */

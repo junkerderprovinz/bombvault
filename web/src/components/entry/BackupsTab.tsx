@@ -9,7 +9,6 @@ import type { RestoreRequest } from "../../lib/restoreRequest";
 import { restoreFolderFor, snapshotIds } from "../../lib/restorePlan";
 import { useOpenAnomalies } from "../../lib/useAnomalies";
 import { Card } from "../../pages/settings/shared";
-import { IconArchive } from "../glyphs";
 import { DatabaseDumpList } from "../restore/DatabaseDumpList";
 import { DefinitionOnly } from "../restore/DefinitionOnly";
 import { MissingRestorePoint } from "../restore/MissingRestorePoint";
@@ -25,6 +24,7 @@ import { DeleteBackupWindow } from "./DeleteBackupWindow";
 import { ExportWindow } from "./ExportWindow";
 import { GiveBackWindow } from "./GiveBackWindow";
 import { TagWindow } from "./TagWindow";
+import { EmptyArt } from "../emptyArt";
 
 type View = "backups" | "dumps";
 
@@ -176,7 +176,7 @@ export function BackupsTab({
             (container && (isGone(item) || item.lastBackup > 0) ? (
               <DefinitionOnly name={container.name} gone={isGone(item)} newest={newestBackup} t={t} />
             ) : (
-              <EmptyState nested glyph={<IconArchive />} title={t("entry.list.empty")} />
+              <EmptyState nested glyph={<EmptyArt name="backups" />} title={t("entry.list.empty")} />
             ))}
           {container && isGone(item) && rows.length > 0 && (
             <div className="flex flex-col">

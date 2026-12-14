@@ -26,6 +26,7 @@ import { offsiteTargetsChanged } from "../../lib/useOffsiteTargets";
 import { storageLocationsChanged } from "../../lib/useStorageLocations";
 import { InstanceWindow } from "../../pages/instances/InstanceWindow";
 import { Button } from "../Button";
+import { ConfirmButton } from "../ConfirmButton";
 import { FolderBrowser } from "../FolderBrowser";
 import { pickSub, pickSurface, pickWithArrows } from "../entry/Choice";
 import { IconClose, IconTrash } from "../navGlyphs";
@@ -118,8 +119,6 @@ export function RemovalWindow({
   const [readings, setReadings] = useState(0);
   const [home, setHome] = useState("");
   const [mountRoot, setMountRoot] = useState("");
-  const [typed, setTyped] = useState("");
-  const [lastToo, setLastToo] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -214,12 +213,11 @@ export function RemovalWindow({
   async function erase() {
     if (!erasure) return;
     setBusy(true);
-    const named = lastToo ? erasure.lastCopies.map((entry) => entry.identity) : [];
+    const named = erasure.lastCopies.map((entry) => entry.identity);
     const res = await eraseLocation(id, erasure.removal, named, sentHome).catch(failed);
     setBusy(false);
     if (!res.ok) {
       setProblem(secretsSentence(t, res.code) ?? removalBusySentence(t, res) ?? placementErrorText(t, lang, res, "settings.error"));
-      setLastToo(false);
       if (res.erasure) setErasure(res.erasure);
       else if (res.removal || res.code === "stale") {
         // The sections changed, so what would be deleted has to be read again.
@@ -232,7 +230,7 @@ export function RemovalWindow({
   }
 
   const deleting = how === "delete";
-  const confirmed = erasure !== null && erasable(erasure) && typed === location.name && (erasure.lastCopies.length === 0 || lastToo);
+  const confirmed = erasure !== null && erasable(erasure);
 
   return (
     <InstanceWindow
@@ -243,14 +241,14 @@ export function RemovalWindow({
         <>
           <Button label={t("common.cancel")} labelKey="common.cancel" glyph={<IconClose />} tone="neutral" onClick={onClose} />
           {deleting ? (
-            <Button
+            <ConfirmButton
               label={t("storage.remove.deleteAction")}
               labelKey="storage.remove.deleteAction"
               glyph={<IconTrash />}
-              tone="accent"
+              question={erasure && erasure.lastCopies.length > 0 ? t("storage.remove.confirmLastCopies") : undefined}
               busy={busy}
               disabled={busy || !confirmed || !homeReady || ownHere.length > 0}
-              onClick={() => void erase()}
+              onConfirm={() => void erase()}
             />
           ) : (
             <Button
@@ -293,7 +291,7 @@ export function RemovalWindow({
           </Way>
           <Way title={t("storage.remove.delete")} text={t("storage.remove.deleteText")} picked={deleting} onPick={() => pick("delete")}>
             {erasure ? (
-              <ErasureDetails erasure={erasure} name={location.name} typed={typed} onType={setTyped} lastToo={lastToo} onLastToo={setLastToo} />
+              <ErasureDetails erasure={erasure} />
             ) : (
               !problem && <p className="text-sm text-stone-textSub">{t("storage.remove.reading")}</p>
             )}

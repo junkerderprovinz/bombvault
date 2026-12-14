@@ -50,7 +50,7 @@ export function DesktopPlanRows({ stored, ownPlan, hueIndex, onChanged }: { stor
   const ownCopies = settings.filesOffsiteSchedule.trim() !== "";
 
   return (
-    <div data-desktop-plans className="flex flex-col gap-4 border-t border-stone-border/60 pt-3">
+    <div data-desktop-plans className="flex flex-col gap-4 pt-3">
       {!ownPlan && (
         <SettingRow label={t("desktop.folderPlan")} hint={t("desktop.folderPlanHint")}>
           <PlanButton

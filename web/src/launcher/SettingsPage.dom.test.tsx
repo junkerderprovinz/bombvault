@@ -15,10 +15,15 @@ import { notesOf } from "./WhatsNewWindow";
 
 const APP = { version: "10.6.0", versionCode: 100600, android: "36", model: "Pixel 8", deviceName: "" };
 
-function Harness({ app = APP }: { app?: typeof APP & { installer?: string } }) {
+interface Lock {
+  on: boolean;
+  available: boolean;
+}
+
+function Harness({ app = APP, lock, onLock = () => {} }: { app?: typeof APP & { installer?: string }; lock?: Lock; onLock?: (on: boolean) => void }) {
   const { t } = useT();
   return (
-    <SettingsPage t={t} app={app} onBack={() => {}} onLanguage={() => {}} onRename={() => {}} onFollow={() => {}} onRemoveAll={() => {}} />
+    <SettingsPage t={t} app={app} lock={lock} onBack={() => {}} onLanguage={() => {}} onRename={() => {}} onLock={onLock} onFollow={() => {}} onRemoveAll={() => {}} />
   );
 }
 
@@ -192,6 +197,34 @@ describe("what the web's look settings offer per device", () => {
     fireEvent.click(screen.getByRole("switch", { name: "Quiet notifications" }));
     expect(localStorage.getItem("bombvault.quietToasts")).toBe("1");
     expect(following()).toBe(true);
+  });
+
+  it("asks the app to switch the lock on", () => {
+    const onLock = vi.fn();
+    render(
+      <I18nProvider>
+        <Harness lock={{ on: false, available: true }} onLock={onLock} />
+      </I18nProvider>,
+    );
+    fireEvent.click(screen.getByRole("switch", { name: "App lock" }));
+    expect(onLock).toHaveBeenCalledWith(true);
+  });
+
+  it("says why the lock cannot be switched on without a screen lock", () => {
+    const onLock = vi.fn();
+    render(
+      <I18nProvider>
+        <Harness lock={{ on: false, available: false }} onLock={onLock} />
+      </I18nProvider>,
+    );
+    fireEvent.click(screen.getByRole("switch", { name: "App lock" }));
+    expect(onLock).not.toHaveBeenCalled();
+    expect(screen.getAllByText(en["settings.appLockUnavailable"]).length).toBeGreaterThan(0);
+  });
+
+  it("shows no lock row in an app that has none", () => {
+    renderPage();
+    expect(screen.queryByRole("switch", { name: "App lock" })).toBeNull();
   });
 
   it("opens the manual", () => {

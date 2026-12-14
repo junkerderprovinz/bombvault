@@ -49,7 +49,7 @@ describe("motion tokens", () => {
     expect(lively.size).toBeGreaterThanOrEqual(20);
   });
 
-  it("gives the window, the reactive label, the confirm swell, the wiggle and the drag lift a dial each", () => {
+  it("gives the window, the reactive label, the confirm swell and drain, the wiggle and the drag lift a dial each", () => {
     for (const dial of [
       "--motion-control-dur",
       "--motion-modal-dur",
@@ -60,6 +60,7 @@ describe("motion tokens", () => {
       "--motion-label-squash",
       "--motion-confirm-dur",
       "--motion-confirm-scale",
+      "--motion-confirm-drain-dur",
       "--motion-wiggle-dur",
       "--motion-wiggle-angle",
       "--motion-row-wiggle-dur",

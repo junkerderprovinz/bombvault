@@ -6,4 +6,8 @@
     <string name="no_app">Ни одно приложение на этом телефоне не открывает эту ссылку.</string>
     <string name="relay_no_download">Сохранение файлов работает только по собственному адресу сервера, но не через relay.</string>
     <string name="page_crashed">Страница аварийно завершилась, поэтому приложение закрыло её. Откройте сервер снова.</string>
+    <string name="lock_title">Приложение заблокировано</string>
+    <string name="lock_hint">Чтобы продолжить, разблокируйте его блокировкой экрана.</string>
+    <string name="lock_unlock">Разблокировать</string>
+    <string name="lock_enable">Включить блокировку приложения</string>
 </resources>

@@ -176,17 +176,22 @@ function SwatchReset({ label, onClick }: { label: string; onClick: () => void })
 export function SettingsPage({
   t,
   app,
+  lock,
   onBack,
   onLanguage,
   onRename,
+  onLock,
   onFollow,
   onRemoveAll,
 }: {
   t: T;
   app: AppInfo;
+  /** Absent in an app too old to have the lock. */
+  lock?: { on: boolean; available: boolean };
   onBack: () => void;
   onLanguage: () => void;
   onRename: (name: string) => void;
+  onLock: (on: boolean) => void;
   /** Asks the first server for its look, after following was switched on. */
   onFollow: () => void;
   onRemoveAll: () => void;
@@ -494,6 +499,17 @@ export function SettingsPage({
             hue={6}
           />
         </Row>
+        {lock ? (
+          <Row label={t("settings.appLock")} info={t("settings.appLockHint")}>
+            <Switch
+              label={t("settings.appLock")}
+              checked={lock.on}
+              onChange={onLock}
+              hue={3}
+              refused={lock.available ? undefined : t("settings.appLockUnavailable")}
+            />
+          </Row>
+        ) : null}
       </Section>
 
       {/* Only the buttons' labels, since these screens have no rail, tabs or

@@ -6,4 +6,8 @@
     <string name="no_app">لا يوجد تطبيق على هذا الهاتف يفتح هذا الرابط.</string>
     <string name="relay_no_download">حفظ الملفات لا يعمل إلا عبر عنوان الخادم الخاص، وليس عبر المُرحِّل.</string>
     <string name="page_crashed">تعطلت الصفحة، لذلك أغلقها التطبيق. يلزم فتح الخادم مرة أخرى.</string>
+    <string name="lock_title">التطبيق مقفل</string>
+    <string name="lock_hint">افتح القفل بقفل الشاشة للمتابعة.</string>
+    <string name="lock_unlock">فتح القفل</string>
+    <string name="lock_enable">تشغيل قفل التطبيق</string>
 </resources>

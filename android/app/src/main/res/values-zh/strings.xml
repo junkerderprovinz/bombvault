@@ -6,4 +6,8 @@
     <string name="no_app">此手机上没有应用能打开此链接。</string>
     <string name="relay_no_download">保存文件只能在服务器自己的地址上进行，不能通过中继。</string>
     <string name="page_crashed">页面崩溃了，因此应用已将其关闭。请重新打开服务器。</string>
+    <string name="lock_title">应用已锁定</string>
+    <string name="lock_hint">请使用屏幕锁解锁后继续。</string>
+    <string name="lock_unlock">解锁</string>
+    <string name="lock_enable">开启应用锁</string>
 </resources>

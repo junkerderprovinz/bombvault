@@ -7,7 +7,7 @@ import { InfoBubble } from "../components/InfoBubble";
 import { BottomSheet } from "../components/mobile/BottomSheet";
 import { MobileSectionLabel } from "../components/mobile/MobileSectionLabel";
 import { Selector } from "../components/Selector";
-import { IconAdd, IconClose, IconFleet, IconGear } from "../components/navGlyphs";
+import { IconAdd, IconClose, IconGear } from "../components/navGlyphs";
 import { buildLogLines, domainLabel, type LogLine, type ResolveName } from "../lib/activityLog";
 import type { Run, ScheduleNext } from "../lib/api";
 import { reachOf, serverBadge, type Reach } from "../lib/appServers";
@@ -28,6 +28,7 @@ import { adopt, following } from "./look";
 import { PairPage } from "./PairPage";
 import { PageTop } from "./PageTop";
 import { LanguagePage, SettingsPage } from "./SettingsPage";
+import { EmptyArt } from "../components/emptyArt";
 
 type T = ReturnType<typeof useT>["t"];
 
@@ -243,9 +244,11 @@ export function Launcher({ bridge }: { bridge: Bridge }) {
       <SettingsPage
         t={t}
         app={state.app}
+        lock={state.lock}
         onBack={back}
         onLanguage={() => show("language")}
         onRename={(name) => bridge.send({ op: "deviceName", name })}
+        onLock={(on) => bridge.send({ op: "lock", on })}
         onFollow={() => followFirst(state.servers[0]?.id)}
         onRemoveAll={() => {
           bridge.send({ op: "removeAll" });
@@ -285,7 +288,7 @@ export function Launcher({ bridge }: { bridge: Bridge }) {
       )}
 
       {state.servers.length === 0 ? (
-        <EmptyState glyph={<IconFleet />} title={t("launcher.empty")} />
+        <EmptyState glyph={<EmptyArt name="server" />} title={t("launcher.empty")} />
       ) : (
         <>
           <ActivityCard t={t} lines={logged.slice(-LOG_LINES)} onOpen={() => show("activity")} />

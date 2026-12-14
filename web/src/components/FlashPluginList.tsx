@@ -9,8 +9,8 @@ import { useToast } from "../lib/toast";
 import { useConfirm } from "../lib/useConfirm";
 import { Button } from "./Button";
 import { InfoBubble } from "./InfoBubble";
-import { IconFlash } from "./navGlyphs";
 import { Rows, SettingRow } from "./storage/rows";
+import { EmptyArt } from "./emptyArt";
 
 type T = ReturnType<typeof useT>["t"];
 
@@ -104,7 +104,7 @@ export function FlashPluginList({ snapshotId, source, t }: { snapshotId: string;
       </p>
       {error && <p className="text-xs text-statusFail">{error}</p>}
       {!error && plugins === null && <p className="text-xs text-stone-textMuted">{t("dashboard.checking")}</p>}
-      {!error && plugins?.length === 0 && <EmptyState nested glyph={<IconFlash />} title={t("flash.pluginsNone")} />}
+      {!error && plugins?.length === 0 && <EmptyState nested glyph={<EmptyArt name="plugins" />} title={t("flash.pluginsNone")} />}
       {plugins && plugins.length > 0 && (
         <Rows>
           {plugins.map((p) => (

@@ -15,8 +15,9 @@ import { Button } from "../Button";
 import { ProviderMark, storageEntry } from "../destinations/providers";
 import { IconForward } from "../glyphs";
 import { InfoBubble } from "../InfoBubble";
-import { IconCloud, IconLocal, IconTabStorage } from "../navGlyphs";
+import { IconCloud, IconLocal } from "../navGlyphs";
 import { fillTip, forecastText } from "./Vessel";
+import { EmptyArt } from "../emptyArt";
 
 /** The tile a location wears: its provider's mark on the brand's colour, or
  *  a glyph on the accent for a folder on this host and an address typed in. */
@@ -113,7 +114,7 @@ export function LocationList({ list }: { list: StorageLocationList }) {
     );
   }
   if (!loaded) return <p className="text-sm text-stone-textSub">{t("dashboard.checking")}</p>;
-  if (locations.length === 0) return <EmptyState nested glyph={<IconTabStorage />} title={t("storage.empty")} />;
+  if (locations.length === 0) return <EmptyState nested glyph={<EmptyArt name="shelf" />} title={t("storage.empty")} />;
   return (
     <ul className="flex flex-col gap-2">
       {locations.map((location) => (

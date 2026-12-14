@@ -6,4 +6,8 @@
     <string name="no_app">Tiada aplikasi pada telefon ini membuka pautan ini.</string>
     <string name="relay_no_download">Menyimpan fail hanya berfungsi pada alamat pelayan itu sendiri, bukan melalui relay.</string>
     <string name="page_crashed">Halaman ranap, jadi aplikasi menutupnya. Buka pelayan sekali lagi.</string>
+    <string name="lock_title">Aplikasi dikunci</string>
+    <string name="lock_hint">Buka kunci dengan kunci skrin anda untuk meneruskan.</string>
+    <string name="lock_unlock">Buka kunci</string>
+    <string name="lock_enable">Hidupkan kunci aplikasi</string>
 </resources>

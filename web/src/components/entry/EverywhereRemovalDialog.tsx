@@ -41,7 +41,7 @@ function Places({ places, domain }: { places: PlaceOfItem[]; domain: string }) {
 
 /** EverywhereRemovalDialog deletes an item's backups at its home and at every
  *  off-site target in one go. It lists each place with its count, says which
- *  ones keep theirs, and stays locked until the item's name is typed. */
+ *  ones keep theirs, and asks twice before it deletes. */
 export function EverywhereRemovalDialog({
   item,
   name,
@@ -90,8 +90,7 @@ export function EverywhereRemovalDialog({
           confirmLabelKey: "removeEverywhere.go",
           confirmTone: "neutral",
           extra: <Places places={preview.places} domain={item.domain} />,
-          requireText: preview.name,
-          requirePrompt: t("offsiteRemoval.typeName").replace("{name}", () => preview.name),
+          twoClick: true,
         });
         if (!live) return;
         if (!yes) {

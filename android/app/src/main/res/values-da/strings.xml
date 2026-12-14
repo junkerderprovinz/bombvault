@@ -6,4 +6,8 @@
     <string name="no_app">Ingen app på denne telefon åbner dette link.</string>
     <string name="relay_no_download">Det virker kun at gemme filer på serverens egen adresse, ikke via videresenderen.</string>
     <string name="page_crashed">Siden gik ned, så appen lukkede den. Åbn serveren igen.</string>
+    <string name="lock_title">Appen er låst</string>
+    <string name="lock_hint">Lås op med din skærmlås for at fortsætte.</string>
+    <string name="lock_unlock">Lås op</string>
+    <string name="lock_enable">Slå applås til</string>
 </resources>

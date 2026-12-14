@@ -7,8 +7,8 @@ import { useT } from "../../lib/i18n";
 import { useToast } from "../../lib/toast";
 import { Button } from "../Button";
 import { IconGrip } from "../glyphs";
-import { IconSchedules } from "../navGlyphs";
 import { IconTipButton } from "../IconTipButton";
+import { EmptyArt } from "../emptyArt";
 
 type T = ReturnType<typeof useT>["t"];
 
@@ -133,7 +133,7 @@ export function VMBackupOrderPanel({
     <section className="flex flex-col gap-3">
       <h3 className="text-sm font-medium text-stone-text">{heading}</h3>
       {names.length === 0 ? (
-          <EmptyState nested glyph={<IconSchedules />} title={t("vmBackupOrder.empty")} />
+          <EmptyState nested glyph={<EmptyArt name="screens" />} title={t("vmBackupOrder.empty")} />
         ) : (
           <>
             {/* The list is the rows' offsetParent, the layout a drag measures

@@ -238,17 +238,27 @@ func (s *Service) scheduledRunOpen(domain string) bool {
 // holds the domain as a follow-up, which stop ends when somebody asks for the
 // domain.
 func (s *Service) waitProbeLock(domain string, stop func()) (func(), bool) {
+	return s.waitFollowUpLock(context.Background(), domain, "verify", probeLockPoll, stop)
+}
+
+// waitFollowUpLock is waitProbeLock for any follow-up, labelled reason, asking
+// every poll. It stops waiting when ctx ends.
+func (s *Service) waitFollowUpLock(ctx context.Context, domain, reason string, poll time.Duration, stop func()) (func(), bool) {
 	deadline := time.Now().Add(drillLockWait)
 	for {
 		if !s.batchActive.Load() && !s.everythingActive.Load() && !s.scheduledRunOpen(domain) {
-			if unlock, ok := s.tryLockFollowUp(domain, "verify", stop); ok {
+			if unlock, ok := s.tryLockFollowUp(domain, reason, stop); ok {
 				return unlock, true
 			}
 		}
 		if time.Now().After(deadline) {
 			return nil, false
 		}
-		time.Sleep(probeLockPoll)
+		select {
+		case <-ctx.Done():
+			return nil, false
+		case <-time.After(poll):
+		}
 	}
 }
 

@@ -6,4 +6,8 @@
     <string name="no_app">Nessuna app su questo telefono apre questo link.</string>
     <string name="relay_no_download">Il salvataggio dei file funziona solo all\'indirizzo del server stesso, non tramite il relay.</string>
     <string name="page_crashed">La pagina è andata in crash, quindi l\'app l\'ha chiusa. Riapri il server.</string>
+    <string name="lock_title">App bloccata</string>
+    <string name="lock_hint">Sblocca con il blocco schermo per continuare.</string>
+    <string name="lock_unlock">Sblocca</string>
+    <string name="lock_enable">Attiva il blocco dell\'app</string>
 </resources>

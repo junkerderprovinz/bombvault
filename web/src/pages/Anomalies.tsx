@@ -48,6 +48,7 @@ import { namedLocal } from "../lib/storageLocations";
 import { useToast } from "../lib/toast";
 import { useAnomalyItems, useAnomalySummary } from "../lib/useAnomalies";
 import { useConfirm } from "../lib/useConfirm";
+import { EmptyArt } from "../components/emptyArt";
 
 type T = ReturnType<typeof useT>["t"];
 type View = "open" | "closed";
@@ -311,7 +312,7 @@ export function Anomalies() {
           ) : !current.loaded ? (
             <p className="text-sm text-stone-textSub">{t("dashboard.checking")}</p>
           ) : shown.length === 0 ? (
-            <EmptyState nested glyph={<IconAnomalies />} title={t(empty)} />
+            <EmptyState nested glyph={<EmptyArt name={empty === "anomaly.emptyClosed" ? "calendar" : "clear"} />} title={t(empty)} />
           ) : (
             <Rows as="ul">
               {shown.map((a, i) => {

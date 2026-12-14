@@ -1,14 +1,11 @@
 // What the two ways to remove a storage location show before anything is
 // removed: the sections that are detached, and the backups that are deleted.
-import { useId } from "react";
 import type { ErasureSection, LocationErasure, LocationRemoval, RemovalSection } from "../../lib/api";
 import { useT, type TranslationKey } from "../../lib/i18n";
 import { DOMAIN_LABEL } from "../../lib/storageLocations";
-import { ToggleRow } from "../../pages/settings/shared";
-import { FIELD } from "../destinations/steps";
 import { InfoBubble } from "../InfoBubble";
 import { itemName } from "../placement/NewTargetQuestion";
-import { DomainGlyph, SettingRow } from "./rows";
+import { DomainGlyph } from "./rows";
 
 const HEADING = "text-xs font-semibold uppercase tracking-widest text-stone-textSub";
 const ROWS = "flex flex-col divide-y divide-stone-border/60";
@@ -110,27 +107,11 @@ export function erasable(erasure: LocationErasure): boolean {
 /**
  * ErasureDetails lists every repository at a storage location with what is
  * deleted from it or why it stays, names the entries that lose their only
- * backup, and asks for the two things the deletion waits for: the switch that
- * includes those entries, and the location's name typed out.
+ * backup. The window's delete button asks twice and names those entries in
+ * its question.
  */
-export function ErasureDetails({
-  erasure,
-  name,
-  typed,
-  onType,
-  lastToo,
-  onLastToo,
-}: {
-  erasure: LocationErasure;
-  /** The location's name, which has to be typed to confirm. */
-  name: string;
-  typed: string;
-  onType: (text: string) => void;
-  lastToo: boolean;
-  onLastToo: (on: boolean) => void;
-}) {
+export function ErasureDetails({ erasure }: { erasure: LocationErasure }) {
   const { t } = useT();
-  const typedId = useId();
   return (
     <>
       <div className="flex flex-col gap-2">
@@ -183,21 +164,7 @@ export function ErasureDetails({
               </li>
             ))}
           </ul>
-          <ToggleRow label={t("storage.remove.lastCopiesToo")} checked={lastToo} onChange={onLastToo} />
-          {!lastToo && <p className="text-xs text-statusWarn">{t("storage.remove.lastCopiesNeeded")}</p>}
         </div>
-      )}
-      {erasable(erasure) && (
-        <SettingRow label={t("storage.remove.confirmName").replace("{name}", () => name)} htmlFor={typedId}>
-          <input
-            id={typedId}
-            value={typed}
-            onChange={(e) => onType(e.target.value)}
-            autoComplete="off"
-            spellCheck={false}
-            className={`w-72 max-w-full ${FIELD}`}
-          />
-        </SettingRow>
       )}
     </>
   );

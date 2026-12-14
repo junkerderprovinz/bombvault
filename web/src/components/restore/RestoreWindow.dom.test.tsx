@@ -208,14 +208,13 @@ async function ready(button: () => HTMLButtonElement) {
   await waitFor(() => expect(button().disabled).toBe(false), { timeout: 3000 });
 }
 
-/** Types the name the confirmation asks for and confirms. */
-async function typeAndConfirm(name: string) {
+/** Answers the confirmation with its two clicks. */
+async function askAndConfirm(name: string) {
   expect(screen.getAllByRole("dialog")).toHaveLength(2);
   const ask = question();
-  const confirmButton = within(ask).getByRole("button", { name: en["restoreWindow.replaceNamed"].replace("{name}", name) });
-  expect((confirmButton as HTMLButtonElement).disabled).toBe(true);
-  fireEvent.change(within(ask).getByRole("textbox"), { target: { value: name } });
-  await press(confirmButton);
+  expect(within(ask).queryByRole("textbox")).toBeNull();
+  await press(within(ask).getByRole("button", { name: en["restoreWindow.replaceNamed"].replace("{name}", name) }));
+  await press(within(ask).getByRole("button", { name: en["confirmButton.overwrite"] }));
 }
 
 beforeEach(() => {
@@ -274,7 +273,7 @@ describe("a container", () => {
     expect(lastCheck()).toEqual({ kind: "container", name: "immich", snapshotId: NEWEST, source: "local", target: "beside" });
   });
 
-  it("replaces the original only once its name is typed, and backs it up first", async () => {
+  it("replaces the original on the second click, and backs it up first", async () => {
     await open(entryOf("container"));
     await press(target("replace")!);
     await ready(() => named("restoreWindow.replaceNamed", "immich"));
@@ -283,7 +282,7 @@ describe("a container", () => {
 
     await press(named("restoreWindow.replaceNamed", "immich"));
     expect(restore).not.toHaveBeenCalled();
-    await typeAndConfirm("immich");
+    await askAndConfirm("immich");
     expect(restore).toHaveBeenCalledWith("immich", NEWEST, true, "local", false, false, { backupFirst: true });
   });
 
@@ -295,7 +294,7 @@ describe("a container", () => {
     await press(screen.getByRole("switch", { name: en["restore.withoutRuntime"] }));
     await ready(() => named("restoreWindow.replaceNamed", "immich"));
     await press(named("restoreWindow.replaceNamed", "immich"));
-    await typeAndConfirm("immich");
+    await askAndConfirm("immich");
     expect(restore).toHaveBeenCalledWith("immich", NEWEST, true, "local", true, true, {});
   });
 
@@ -615,7 +614,7 @@ describe("a VM", () => {
     await press(screen.getByRole("switch", { name: en["restoreWindow.leaveStopped"] }));
     await ready(() => named("restoreWindow.replaceNamed", "Windows 11"));
     await press(named("restoreWindow.replaceNamed", "Windows 11"));
-    await typeAndConfirm("Windows 11");
+    await askAndConfirm("Windows 11");
     expect(restoreVM).toHaveBeenCalledWith("win11", NEWEST, true, "local", true, { backupFirst: true });
   });
 });
@@ -741,7 +740,7 @@ describe("a ZFS entry", () => {
     await press(inPlace());
     await ready(() => named("restoreWindow.replaceNamed", "tank/appdata"));
     await press(named("restoreWindow.replaceNamed", "tank/appdata"));
-    await typeAndConfirm("tank/appdata");
+    await askAndConfirm("tank/appdata");
     expect(restoreZFS).toHaveBeenCalledWith(
       TANK.key,
       expect.objectContaining({ stamp: NEWEST, dataset: "tank/appdata", targetPath: "", safetySnapshot: true, confirm: true }),
@@ -757,7 +756,7 @@ describe("a ZFS entry", () => {
     await press(inPlace());
     await ready(() => named("restoreWindow.replaceNamed", "tank/appdata"));
     await press(named("restoreWindow.replaceNamed", "tank/appdata"));
-    await typeAndConfirm("tank/appdata");
+    await askAndConfirm("tank/appdata");
     const said = await screen.findByText(/dataset is busy/);
     expect(said.textContent).toContain(en["zfs.code.safety-snapshot-failed"]);
     await press(screen.getByRole("button", { name: en["common.back"] }));
@@ -787,7 +786,7 @@ describe("a ZFS entry", () => {
   async function replaceTree() {
     await ready(() => named("restoreWindow.replaceNamed", "tank/appdata"));
     await press(named("restoreWindow.replaceNamed", "tank/appdata"));
-    await typeAndConfirm("tank/appdata");
+    await askAndConfirm("tank/appdata");
   }
 
   it("restores the whole tree into a folder only, without calling the dataset missing", async () => {

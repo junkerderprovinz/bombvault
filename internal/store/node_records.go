@@ -90,12 +90,12 @@ func restoreTarget(tx *sql.Tx, t Target) error {
 	}
 	_, err := tx.Exec(`INSERT INTO targets (id, container_name, appdata_paths, include_in_schedule, created_at, definition, pre_hook, post_hook,
 		selected_paths, stop_containers, excludes, exclude_caches, update_after_backup, update_after_backup_own, last_update_check, last_update_result,
-		backup_order, schedule_cadence, repo, repo_chosen, db_dump_off, db_dump_engine, zfs_snapshot, zfs_snapshot_own)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING`,
+		backup_order, schedule_cadence, repo, repo_chosen, db_dump_off, db_dump_engine, zfs_snapshot, zfs_snapshot_own, start_test_off)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING`,
 		t.ID, t.ContainerName, string(lists[0]), boolInt(t.IncludeInSchedule), t.CreatedAt, t.Definition, t.PreHook, t.PostHook,
 		string(lists[1]), string(lists[2]), string(lists[3]), string(lists[4]), boolInt(t.UpdateAfterBackup), boolInt(t.UpdateAfterBackupOwn),
 		t.LastUpdateCheck, t.LastUpdateResult, t.BackupOrder, t.ScheduleCadence, t.Repo, t.RepoChosen, boolInt(t.DBDumpOff), t.DBDumpEngine,
-		boolInt(t.ZFSSnapshot), boolInt(t.ZFSSnapshotOwn))
+		boolInt(t.ZFSSnapshot), boolInt(t.ZFSSnapshotOwn), boolInt(t.StartTestOff))
 	return err
 }
 

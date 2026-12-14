@@ -6,4 +6,8 @@
     <string name="no_app">이 휴대폰에는 이 링크를 여는 앱이 없습니다.</string>
     <string name="relay_no_download">파일 저장은 릴레이가 아니라 서버의 고유 주소에서만 됩니다.</string>
     <string name="page_crashed">페이지가 중단되어 앱이 닫았습니다. 서버를 다시 여세요.</string>
+    <string name="lock_title">앱이 잠겨 있습니다</string>
+    <string name="lock_hint">계속하려면 화면 잠금으로 잠금을 해제하세요.</string>
+    <string name="lock_unlock">잠금 해제</string>
+    <string name="lock_enable">앱 잠금 켜기</string>
 </resources>

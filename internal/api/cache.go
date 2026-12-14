@@ -89,15 +89,15 @@ func trimCacheDirLRU(dir string, limitBytes int64) {
 	sort.Slice(subs, func(i, j int) bool { return subs[i].lastUsed.Before(subs[j].lastUsed) })
 	for i := 0; i < len(subs)-1 && total > limitBytes; i++ {
 		if err := os.RemoveAll(subs[i].path); err != nil {
-			log.Printf("api: cache trim: evict %s: %v", filepath.Base(subs[i].path), err)
+			log.Printf("api: cache trim: evict %s: %v", filepath.Base(subs[i].path), err) //nolint:gosec // G706: a cache folder name BombVault created
 			continue
 		}
 		total -= subs[i].size
-		log.Printf("api: cache trim: evicted repo cache %s (%d MB, last used %s) because the cache was over the limit",
+		log.Printf("api: cache trim: evicted repo cache %s (%d MB, last used %s) because the cache was over the limit", //nolint:gosec // G706: a cache folder name BombVault created
 			filepath.Base(subs[i].path), subs[i].size/(1024*1024), subs[i].lastUsed.Format("2006-01-02"))
 	}
 	if total > limitBytes {
-		log.Printf("api: cache trim: still %d MB over the limit; only the most recently used repo cache remains, and it is never evicted",
+		log.Printf("api: cache trim: still %d MB over the limit; only the most recently used repo cache remains, and it is never evicted", //nolint:gosec // G706: only numbers
 			(total-limitBytes)/(1024*1024)+1)
 	}
 }

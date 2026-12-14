@@ -11,13 +11,13 @@ import { snapshotFallbackText, snapshotWindowText } from "../../lib/snapshotRead
 import { useOpenAnomalies } from "../../lib/useAnomalies";
 import { AnomalyWindow } from "../anomalies/AnomalyWindow";
 import { Badge } from "../Badge";
-import { IconArchive } from "../glyphs";
 import { RunDetailSheet } from "../mobile/RunDetailSheet";
 import { statusDotClass } from "../RecentRunsList";
 import { RunAnomalyBadge } from "../RunAnomalyBadge";
 import { CopyWaitsLink } from "../storage/CopyDecision";
 import { Rows } from "../storage/rows";
 import { ZFSRunDetailView } from "../zfs/ZFSDatasetRow";
+import { EmptyArt } from "../emptyArt";
 
 const SHOWN = 8;
 
@@ -56,7 +56,7 @@ export function EntryRuns({
   const listed = runs.filter((run) => LISTED.has(run.kind)).slice(0, SHOWN);
   const open = listed.find((run) => run.id === openId);
 
-  if (listed.length === 0) return <EmptyState nested glyph={<IconArchive />} title={t("dashboard.noRuns")} />;
+  if (listed.length === 0) return <EmptyState nested glyph={<EmptyArt name="runs" />} title={t("dashboard.noRuns")} />;
 
   return (
     <>
