@@ -17,8 +17,6 @@ import (
 	"path/filepath"
 	"strconv"
 	"time"
-
-	restserver "github.com/restic/rest-server"
 )
 
 // Port is where the service listens, on the loopback only. It sits below the
@@ -36,9 +34,10 @@ func Address() string {
 }
 
 // Handler is the append-only rest-server over dir. Anybody who reaches it can
-// add objects, and a delete is refused whatever its path.
+// add objects, and a delete is refused whatever its path, unless an
+// administrator has opened a window for it.
 func Handler(dir string) (http.Handler, error) {
-	return restserver.NewHandler(&restserver.Server{Path: dir, NoAuth: true, AppendOnly: true})
+	return newHandler(dir)
 }
 
 // Serve prepares dir, which only the service may open, and serves it on ln

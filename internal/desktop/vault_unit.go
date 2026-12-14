@@ -31,3 +31,6 @@ WantedBy=multi-user.target
 
 // vaultStartTimeout is how long installing waits for the service to answer.
 const vaultStartTimeout = 30 * time.Second
+
+// windowCap is the longest a maintenance window stays open.
+const windowCap = 30 * time.Minute

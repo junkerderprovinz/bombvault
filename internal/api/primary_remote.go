@@ -260,6 +260,9 @@ func appendOnlyRefusal(f appendOnlyFlag) error {
 
 // primaryAppendOnly is primaryIsImmutable with the reason kept.
 func (s *Service) primaryAppendOnly(domain, repo string) appendOnlyFlag {
+	if s.vaultWindowCovers(repo) {
+		return appendOnlyNone
+	}
 	// A read failure counts as append-only. This gates forget and prune, and a
 	// prune that waits a night is cheaper than history that does not come back.
 	if _, err := s.store.ListNamedRepos(); err != nil {

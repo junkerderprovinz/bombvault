@@ -4,10 +4,12 @@ import { useT } from "../../lib/i18n";
 import { useToast } from "../../lib/toast";
 import { storageLocationsChanged } from "../../lib/useStorageLocations";
 import { useTestVerdict, type Verdict } from "../../lib/useTestVerdict";
-import { getVault, installVault, testVault, type VaultInfo } from "../../lib/vault";
+import { humanBytes } from "../../lib/forecast";
+import { useConfirm } from "../../lib/useConfirm";
+import { freeVault, getVault, installVault, testVault, type VaultInfo } from "../../lib/vault";
 import { Card } from "../../pages/settings/shared";
 import { Button } from "../Button";
-import { IconShieldOn } from "../glyphs";
+import { IconPrune, IconShieldOn } from "../glyphs";
 import { TestButton, VerdictLine } from "../TestButton";
 import { Rows, SettingRow } from "./rows";
 
@@ -25,6 +27,9 @@ export function RansomwareGuide({ hueIndex }: { hueIndex: number }) {
   const [inside, setInside] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
+  const [freeing, setFreeing] = useState(false);
+  const [freedNote, setFreedNote] = useState("");
+  const { confirm, confirmDialog } = useConfirm();
   const tamper = useTestVerdict(inside, t("offsite.tamperError"));
 
   async function load() {
@@ -83,6 +88,27 @@ export function RansomwareGuide({ hueIndex }: { hueIndex: number }) {
     }
   }
 
+  async function freeUp() {
+    if (!(await confirm(t("ransom.freeConfirm"), { confirmKey: "ransom.free" }))) return;
+    setFreeing(true);
+    setProblem("");
+    setFreedNote("");
+    try {
+      const res = await freeVault();
+      if (!res.ok) {
+        if (res.reason === "refused") setProblem(t("ransom.refused"));
+        else setProblem(t("ransom.freeFailed").replace("{reason}", () => res.error ?? ""));
+        return;
+      }
+      const freed = res.freed ?? 0;
+      setFreedNote(freed > 0 ? t("ransom.freed").replace("{size}", () => humanBytes(freed)) : t("ransom.freedNone"));
+    } catch (e) {
+      setProblem(t("ransom.freeFailed").replace("{reason}", () => (e instanceof Error ? e.message : "")));
+    } finally {
+      setFreeing(false);
+    }
+  }
+
   async function test(): Promise<Verdict> {
     const folder = await testVault();
     if (!folder.ok) return { ok: false, reason: folder.error ?? t("offsite.tamperError") };
@@ -110,7 +136,9 @@ export function RansomwareGuide({ hueIndex }: { hueIndex: number }) {
           </SettingRow>
         )}
         {stopped && (
-          <SettingRow label={t("ransom.stopped")}>{turnOnButton}</SettingRow>
+          <SettingRow label={t("ransom.stopped")} note={vault.reason ? t("ransom.stoppedWhy").replace("{reason}", () => vault.reason ?? "") : undefined}>
+            {turnOnButton}
+          </SettingRow>
         )}
         {inside && !stopped && !occupied && (
           <SettingRow label={t("ransom.on")} note={t("ransom.onHint")}>
@@ -127,6 +155,14 @@ export function RansomwareGuide({ hueIndex }: { hueIndex: number }) {
             </div>
           </SettingRow>
         )}
+        {inside && !stopped && !occupied && (
+          <SettingRow label={t("ransom.free")} hint={t("ransom.freeHint")}>
+            <div className="flex flex-col items-end gap-1.5">
+              {freedNote && <p className="text-xs text-statusOk">{freedNote}</p>}
+              <Button label={t("ransom.free")} labelKey="ransom.free" glyph={<IconPrune />} busy={freeing} disabled={freeing} onClick={() => void freeUp()} hueIndex={hueIndex} />
+            </div>
+          </SettingRow>
+        )}
         {occupied && <SettingRow label={t("ransom.occupied")}>{turnOnButton}</SettingRow>}
       </Rows>
       {problem && (
@@ -135,6 +171,7 @@ export function RansomwareGuide({ hueIndex }: { hueIndex: number }) {
         </p>
       )}
       <p className="text-xs leading-relaxed text-stone-textMuted">{t("ransom.other")}</p>
+      {confirmDialog}
     </Card>
   );
 }

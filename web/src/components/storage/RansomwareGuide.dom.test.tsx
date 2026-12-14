@@ -7,7 +7,7 @@ import { I18nProvider, en } from "../../lib/i18n";
 
 const ADDRESS = "http://127.0.0.1:24731";
 
-const vault = { state: "missing" as "ready" | "missing" | "unsupported" | "occupied", installs: 0, installAnswer: { ok: true, state: "ready" } as Record<string, unknown> };
+const vault = { state: "missing" as "ready" | "missing" | "unsupported" | "occupied", reason: "", free: { ok: true, freed: 0 } as Record<string, unknown>, installs: 0, installAnswer: { ok: true, state: "ready" } as Record<string, unknown> };
 const calls: string[] = [];
 let filesPath = "";
 let folder: Record<string, unknown> = { ok: true, protected: true };
@@ -15,7 +15,11 @@ let server: Record<string, unknown> = { ok: true, testable: true, protected: tru
 let existing: { id: string; repo: string }[] = [];
 
 vi.mock("../../lib/vault", () => ({
-  getVault: () => Promise.resolve({ ok: true, state: vault.state, address: ADDRESS }),
+  getVault: () => Promise.resolve({ ok: true, state: vault.state, address: ADDRESS, reason: vault.reason || undefined }),
+  freeVault: () => {
+    calls.push("free");
+    return Promise.resolve(vault.free);
+  },
   installVault: () => {
     calls.push("install");
     vault.installs++;
@@ -70,6 +74,8 @@ function press(name: string) {
 
 beforeEach(() => {
   vault.state = "missing";
+  vault.reason = "";
+  vault.free = { ok: true, freed: 0 };
   vault.installs = 0;
   vault.installAnswer = { ok: true, state: "ready" };
   filesPath = "";
@@ -161,4 +167,68 @@ it("says the same when the install finds the port held", async () => {
   await press(en["ransom.turnOn"]);
   await screen.findByText(en["ransom.occupied"]);
   expect(calls).toEqual(["install"]);
+});
+
+it("says why a stopped folder stopped", async () => {
+  vault.state = "missing";
+  vault.reason = "listen tcp 127.0.0.1:24731: bind: forbidden";
+  filesPath = `rest:${ADDRESS}/files`;
+  await show();
+  expect(screen.getByText(en["ransom.stoppedWhy"].replace("{reason}", vault.reason))).toBeTruthy();
+});
+
+it("keeps quiet about a reason it does not have", async () => {
+  vault.state = "missing";
+  filesPath = `rest:${ADDRESS}/files`;
+  await show();
+  expect(screen.queryByText(/Why it stopped/)).toBeNull();
+});
+
+async function freeUp() {
+  await press(en["ransom.free"]);
+  const buttons = screen.getAllByRole("button", { name: en["ransom.free"] });
+  await act(async () => {
+    fireEvent.click(buttons[buttons.length - 1]);
+  });
+}
+
+it("offers to free up space only while protection is on", async () => {
+  vault.state = "ready";
+  await show();
+  expect(screen.queryByRole("button", { name: en["ransom.free"] })).toBeNull();
+});
+
+it("frees up space after a second confirmation and says how much", async () => {
+  vault.state = "ready";
+  filesPath = `rest:${ADDRESS}/files`;
+  vault.free = { ok: true, freed: 3 * 1024 * 1024 };
+  await show();
+  await press(en["ransom.free"]);
+  expect(calls).not.toContain("free");
+  const buttons = screen.getAllByRole("button", { name: en["ransom.free"] });
+  await act(async () => {
+    fireEvent.click(buttons[buttons.length - 1]);
+  });
+  await waitFor(() => expect(calls).toContain("free"));
+  await waitFor(() => expect(screen.getByText(/^Freed 3/)).toBeTruthy());
+});
+
+it("says so when there was nothing to free", async () => {
+  vault.state = "ready";
+  filesPath = `rest:${ADDRESS}/files`;
+  await show();
+  await freeUp();
+  await waitFor(() => expect(screen.getByText(en["ransom.freedNone"])).toBeTruthy());
+});
+
+it("reports a turned down administrator prompt and a failed run", async () => {
+  vault.state = "ready";
+  filesPath = `rest:${ADDRESS}/files`;
+  vault.free = { ok: false, reason: "refused", error: "no" };
+  await show();
+  await freeUp();
+  await waitFor(() => expect(screen.getByText(en["ransom.refused"])).toBeTruthy());
+  vault.free = { ok: false, reason: "failed", error: "restic failed" };
+  await freeUp();
+  await waitFor(() => expect(screen.getByText(en["ransom.freeFailed"].replace("{reason}", "restic failed"))).toBeTruthy());
 });

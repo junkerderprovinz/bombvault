@@ -505,6 +505,7 @@ var pairedRefused = []string{
 	"GET /api/desktop/vault",
 	"POST /api/desktop/vault/install",
 	"POST /api/desktop/vault/test",
+	"POST /api/desktop/vault/free",
 	"POST /api/disks/restore",
 	"POST /api/disks/restore/partition",
 	"POST /api/disks/restore/partition/plan",

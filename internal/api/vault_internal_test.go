@@ -126,3 +126,7 @@ func TestAnOccupiedVaultPortIsNeitherInstalledOverNorTested(t *testing.T) {
 		t.Error("the service was installed while another program held its port")
 	}
 }
+
+func (f *fakeVault) StopReason(context.Context) string { return "" }
+
+func (f *fakeVault) OpenWindow(context.Context) (func(), error) { return func() {}, nil }

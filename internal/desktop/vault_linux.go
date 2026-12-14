@@ -27,7 +27,7 @@ exec ` + vaultProgram + ` install-vault
 
 // wireVault lets the instance offer the protected folder and set it up.
 func wireVault(svc *api.Service) {
-	svc.SetVaultSetup(newVaultSetup(installVaultFromApp))
+	svc.SetVaultSetup(newVaultSetup(installVaultFromApp, runWindowFromApp, latestVaultError))
 }
 
 // installVaultFromApp asks for an administrator's password once and sets the
@@ -50,12 +50,39 @@ func installVaultFromApp(ctx context.Context) error {
 	return fmt.Errorf("%w: %s", err, strings.TrimSpace(string(out)))
 }
 
+// runWindowFromApp runs vault-window of the root-owned copy through pkexec.
+func runWindowFromApp(ctx context.Context, done string) error {
+	out, err := exec.CommandContext(ctx, "pkexec", vaultProgram, "vault-window", done).CombinedOutput() //nolint:gosec // G204: the root-owned copy, with the file to wait for
+	var ee *exec.ExitError
+	switch {
+	case err == nil:
+		return nil
+	case errors.As(err, &ee) && (ee.ExitCode() == 126 || ee.ExitCode() == 127):
+		return api.ErrVaultRefused
+	case errors.Is(err, exec.ErrNotFound):
+		return errors.New("pkexec is missing. Install polkit to free up space in the protected folder")
+	}
+	return fmt.Errorf("%w: %s", err, strings.TrimSpace(string(out)))
+}
+
+// latestVaultError is the newest error the unit logged. A person who may not
+// read the system journal gets no reason.
+func latestVaultError(ctx context.Context) string {
+	out, err := exec.CommandContext(ctx, "journalctl", "-u", "bombvault-vault.service", "-p", "err", "-n", "1", "--no-pager", "-o", "cat").Output()
+	if err != nil {
+		return ""
+	}
+	return reasonText(string(out))
+}
+
 // vaultCommand runs the commands of the protected folder's service, and
 // reports whether args named one.
 func vaultCommand(args []string) (int, bool) {
 	switch args[0] {
 	case "install-vault":
 		return installVault(os.Stdout), true
+	case "vault-window":
+		return holdWindow(args[1:]), true
 	case "vault-install-script":
 		_, _ = fmt.Print(vaultInstallScript)
 		return 0, true
@@ -86,6 +113,18 @@ func installVault(out io.Writer) int {
 		return 1
 	}
 	_, _ = fmt.Fprintln(out, "the protected folder is set up")
+	return 0
+}
+
+// holdWindow runs as root and opens the window until the file in args appears.
+func holdWindow(args []string) int {
+	if len(args) != 1 || os.Geteuid() != 0 {
+		return 2
+	}
+	if err := vault.HoldWindow(context.Background(), vault.Dir(), args[0], windowCap); err != nil {
+		_, _ = fmt.Fprintln(os.Stderr, err)
+		return 1
+	}
 	return 0
 }
 

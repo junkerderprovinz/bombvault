@@ -9,6 +9,8 @@ export interface VaultInfo {
   state: VaultState;
   /** The rest-server address of the folder's service. */
   address?: string;
+  /** Why a stopped service stopped, when it said so. */
+  reason?: string;
 }
 
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
@@ -33,3 +35,8 @@ export const installVault = () =>
  *  person signed in. Without a verdict, error says why. */
 export const testVault = () =>
   call<{ ok: boolean; protected?: boolean; detail?: string; error?: string }>("/api/desktop/vault/test", { method: "POST", body: "{}" });
+
+/** POST /api/desktop/vault/free prunes the folder under the retention rules
+ *  after an administrator prompt, and says how many bytes that gave back. */
+export const freeVault = () =>
+  call<{ ok: boolean; freed?: number; reason?: "refused" | "failed"; error?: string }>("/api/desktop/vault/free", { method: "POST", body: "{}" });
