@@ -2818,7 +2818,8 @@ export type StartTestBlocked =
   | "depends-on"
   | "companion-no-backup"
   | "left-out"
-  | "no-definition";
+  | "no-definition"
+  | "no-host-data";
 
 /** What the item cards show about the checks of one item. `domain` and `name`
  *  are the ones the anomaly list uses. */

@@ -4041,6 +4041,7 @@ const ru: Partial<Translations> = {
   "checks.blocked.companionNoBackup": "нужен другой контейнер, у которого нет резервной копии",
   "checks.blocked.leftOut": "отключён для этой записи",
   "checks.blocked.noDefinition": "нет сохранённого описания контейнера",
+  "checks.blocked.noHostData": "требуется, чтобы Host Data был привязан к папке на хосте, тогда восстановленные данные дойдут до приложения",
   "activityLog.lineStartTestRunning": "Идёт тест запуска: {name} …",
   "dashboard.startTestOk": "Тест запуска пройден: {name}",
   "dashboard.startTestFailed": "Тест запуска не пройден: {name}",

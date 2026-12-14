@@ -4054,6 +4054,7 @@ const ms: Partial<Translations> = {
   "checks.blocked.companionNoBackup": "memerlukan bekas lain yang tiada sandaran",
   "checks.blocked.leftOut": "dimatikan untuk entri ini",
   "checks.blocked.noDefinition": "tiada definisi bekas yang disimpan",
+  "checks.blocked.noHostData": "memerlukan Host Data yang diikat kepada folder pada hos supaya data yang dipulihkan sampai ke aplikasi",
   "activityLog.lineStartTestRunning": "Ujian mula sedang berjalan: {name} …",
   "dashboard.startTestOk": "Ujian mula lulus: {name}",
   "dashboard.startTestFailed": "Ujian mula gagal: {name}",

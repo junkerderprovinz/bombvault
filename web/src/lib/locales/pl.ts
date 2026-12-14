@@ -4041,6 +4041,7 @@ const pl: Partial<Translations> = {
   "checks.blocked.companionNoBackup": "potrzebuje innego kontenera, który nie ma kopii zapasowej",
   "checks.blocked.leftOut": "wyłączony dla tego wpisu",
   "checks.blocked.noDefinition": "brak zapisanej definicji kontenera",
+  "checks.blocked.noHostData": "wymaga, aby Host Data było powiązane z folderem na hoście, tak by przywrócone dane trafiły do aplikacji",
   "activityLog.lineStartTestRunning": "Trwa test uruchomienia: {name} …",
   "dashboard.startTestOk": "Test uruchomienia zaliczony: {name}",
   "dashboard.startTestFailed": "Test uruchomienia nieudany: {name}",

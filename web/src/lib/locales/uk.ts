@@ -4041,6 +4041,7 @@ const uk: Partial<Translations> = {
   "checks.blocked.companionNoBackup": "потрібен інший контейнер, у якого немає резервної копії",
   "checks.blocked.leftOut": "вимкнено для цього запису",
   "checks.blocked.noDefinition": "немає збереженого опису контейнера",
+  "checks.blocked.noHostData": "потрібно, щоб Host Data був прив'язаний до теки на хості, щоб відновлені дані дійшли до застосунку",
   "activityLog.lineStartTestRunning": "Триває тест запуску: {name} …",
   "dashboard.startTestOk": "Тест запуску пройдено: {name}",
   "dashboard.startTestFailed": "Тест запуску не пройдено: {name}",

@@ -4054,6 +4054,7 @@ const hr: Partial<Translations> = {
   "checks.blocked.companionNoBackup": "treba drugi spremnik koji nema sigurnosnu kopiju",
   "checks.blocked.leftOut": "isključen za ovaj unos",
   "checks.blocked.noDefinition": "nema spremljene definicije kontejnera",
+  "checks.blocked.noHostData": "treba Host Data povezan s mapom na hostu kako bi vraćeni podaci stigli do aplikacije",
   "activityLog.lineStartTestRunning": "Test pokretanja u tijeku: {name} …",
   "dashboard.startTestOk": "Test pokretanja prošao: {name}",
   "dashboard.startTestFailed": "Test pokretanja nije uspio: {name}",

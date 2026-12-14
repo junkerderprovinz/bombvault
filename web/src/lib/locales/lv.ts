@@ -4054,6 +4054,7 @@ const lv: Partial<Translations> = {
   "checks.blocked.companionNoBackup": "vajag citu konteineru, kam nav rezerves kopijas",
   "checks.blocked.leftOut": "šim ierakstam izslēgts",
   "checks.blocked.noDefinition": "nav saglabātas konteinera definīcijas",
+  "checks.blocked.noHostData": "nepieciešams, lai Host Data būtu piesaistīts mapei resursdatorā, lai atjaunotie dati nonāktu līdz lietotnei",
   "activityLog.lineStartTestRunning": "Notiek palaišanas tests: {name} …",
   "dashboard.startTestOk": "Palaišanas tests izdevās: {name}",
   "dashboard.startTestFailed": "Palaišanas tests neizdevās: {name}",

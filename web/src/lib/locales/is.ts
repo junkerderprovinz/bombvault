@@ -4054,6 +4054,7 @@ const is: Partial<Translations> = {
   "checks.blocked.companionNoBackup": "þarf annan gám sem á ekkert afrit",
   "checks.blocked.leftOut": "slökkt fyrir þessa færslu",
   "checks.blocked.noDefinition": "engin vistuð skilgreining á gámi",
+  "checks.blocked.noHostData": "þarf að Host Data sé tengt við möppu á hýsli svo endurheimtu gögnin komist til forritsins",
   "activityLog.lineStartTestRunning": "Ræsingarprófun í gangi: {name} …",
   "dashboard.startTestOk": "Ræsingarprófun stóðst: {name}",
   "dashboard.startTestFailed": "Ræsingarprófun mistókst: {name}",

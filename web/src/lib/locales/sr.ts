@@ -4038,6 +4038,7 @@ const sr: Partial<Translations> = {
   "checks.blocked.companionNoBackup": "потребан је други контејнер који нема резервну копију",
   "checks.blocked.leftOut": "искључен за овај унос",
   "checks.blocked.noDefinition": "нема сачуване дефиниције контејнера",
+  "checks.blocked.noHostData": "потребно је да Host Data буде повезан са фасциклом на хосту да би враћени подаци стигли до апликације",
   "activityLog.lineStartTestRunning": "Тест покретања у току: {name} …",
   "dashboard.startTestOk": "Тест покретања успео: {name}",
   "dashboard.startTestFailed": "Тест покретања није успео: {name}",

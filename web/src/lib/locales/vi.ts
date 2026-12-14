@@ -4034,6 +4034,7 @@ const vi: Partial<Translations> = {
   "checks.blocked.companionNoBackup": "cần một container khác chưa có bản sao lưu",
   "checks.blocked.leftOut": "đã tắt cho mục này",
   "checks.blocked.noDefinition": "không có định nghĩa container đã lưu",
+  "checks.blocked.noHostData": "cần Host Data được gắn với một thư mục trên máy chủ để dữ liệu đã khôi phục đến được ứng dụng",
   "activityLog.lineStartTestRunning": "Đang kiểm tra khởi động: {name} …",
   "dashboard.startTestOk": "Kiểm tra khởi động đạt: {name}",
   "dashboard.startTestFailed": "Kiểm tra khởi động thất bại: {name}",

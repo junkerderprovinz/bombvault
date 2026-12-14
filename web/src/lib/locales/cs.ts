@@ -4041,6 +4041,7 @@ const cs: Partial<Translations> = {
   "checks.blocked.companionNoBackup": "potřebuje jiný kontejner, který nemá zálohu",
   "checks.blocked.leftOut": "pro tuto položku vypnut",
   "checks.blocked.noDefinition": "chybí uložená definice kontejneru",
+  "checks.blocked.noHostData": "potřebuje Host Data připojený ke složce na hostiteli, aby se obnovená data dostala do aplikace",
   "activityLog.lineStartTestRunning": "Probíhá test spuštění: {name} …",
   "dashboard.startTestOk": "Test spuštění prošel: {name}",
   "dashboard.startTestFailed": "Test spuštění selhal: {name}",

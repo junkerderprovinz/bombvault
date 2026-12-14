@@ -4038,6 +4038,7 @@ const sl: Partial<Translations> = {
   "checks.blocked.companionNoBackup": "potrebuje drug vsebnik, ki nima varnostne kopije",
   "checks.blocked.leftOut": "izklopljen za ta vnos",
   "checks.blocked.noDefinition": "ni shranjene definicije vsebnika",
+  "checks.blocked.noHostData": "potrebuje Host Data, vezan na mapo na gostitelju, da obnovljeni podatki pridejo do aplikacije",
   "activityLog.lineStartTestRunning": "Preizkus zagona teče: {name} …",
   "dashboard.startTestOk": "Preizkus zagona uspel: {name}",
   "dashboard.startTestFailed": "Preizkus zagona ni uspel: {name}",

@@ -142,6 +142,7 @@ const BLOCKED_KEYS: Record<StartTestBlocked, TranslationKey> = {
   "companion-no-backup": "checks.blocked.companionNoBackup",
   "left-out": "checks.blocked.leftOut",
   "no-definition": "checks.blocked.noDefinition",
+  "no-host-data": "checks.blocked.noHostData",
 };
 
 /** The key that names how a start test judged its copy. */

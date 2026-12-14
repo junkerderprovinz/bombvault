@@ -4054,6 +4054,7 @@ const id: Partial<Translations> = {
   "checks.blocked.companionNoBackup": "membutuhkan kontainer lain yang belum punya cadangan",
   "checks.blocked.leftOut": "dimatikan untuk entri ini",
   "checks.blocked.noDefinition": "tidak ada definisi kontainer tersimpan",
+  "checks.blocked.noHostData": "memerlukan Host Data yang terikat ke folder di host agar data yang dipulihkan sampai ke aplikasi",
   "activityLog.lineStartTestRunning": "Uji mulai berjalan: {name} …",
   "dashboard.startTestOk": "Uji mulai berhasil: {name}",
   "dashboard.startTestFailed": "Uji mulai gagal: {name}",

@@ -4054,6 +4054,7 @@ const et: Partial<Translations> = {
   "checks.blocked.companionNoBackup": "vajab teist konteinerit, millel pole varukoopiat",
   "checks.blocked.leftOut": "selle kirje jaoks välja lülitatud",
   "checks.blocked.noDefinition": "salvestatud konteineri definitsioon puudub",
+  "checks.blocked.noHostData": "vajab, et Host Data oleks seotud hosti kaustaga, et taastatud andmed jõuaksid rakenduseni",
   "activityLog.lineStartTestRunning": "Käivitustest töötab: {name} …",
   "dashboard.startTestOk": "Käivitustest õnnestus: {name}",
   "dashboard.startTestFailed": "Käivitustest ebaõnnestus: {name}",

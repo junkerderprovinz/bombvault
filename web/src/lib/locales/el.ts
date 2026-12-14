@@ -4043,6 +4043,7 @@ const el: Partial<Translations> = {
   "checks.blocked.companionNoBackup": "χρειάζεται άλλο container που δεν έχει αντίγραφο ασφαλείας",
   "checks.blocked.leftOut": "απενεργοποιημένη για αυτήν την καταχώριση",
   "checks.blocked.noDefinition": "δεν υπάρχει αποθηκευμένος ορισμός κοντέινερ",
+  "checks.blocked.noHostData": "χρειάζεται το Host Data συνδεδεμένο με φάκελο στον υπολογιστή υποδοχής, ώστε τα επαναφερμένα δεδομένα να φτάνουν στην εφαρμογή",
   "activityLog.lineStartTestRunning": "Δοκιμή εκκίνησης σε εξέλιξη: {name} …",
   "dashboard.startTestOk": "Η δοκιμή εκκίνησης πέρασε: {name}",
   "dashboard.startTestFailed": "Η δοκιμή εκκίνησης απέτυχε: {name}",

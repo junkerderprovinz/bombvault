@@ -4043,6 +4043,7 @@ const it: Partial<Translations> = {
   "checks.blocked.companionNoBackup": "ha bisogno di un altro container che non ha un backup",
   "checks.blocked.leftOut": "disattivato per questa voce",
   "checks.blocked.noDefinition": "nessuna definizione del container salvata",
+  "checks.blocked.noHostData": "richiede che Host Data sia collegato a una cartella dell'host, così i dati ripristinati arrivano all'app",
   "activityLog.lineStartTestRunning": "Test di avvio in corso: {name} …",
   "dashboard.startTestOk": "Test di avvio superato: {name}",
   "dashboard.startTestFailed": "Test di avvio non riuscito: {name}",

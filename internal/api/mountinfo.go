@@ -140,6 +140,29 @@ func (s *Service) guardRestoreFolder(target string) error {
 	return destinationRefusal("%s is not on a mounted pool or share, so a restore there would be written into the host's memory. Pick a folder on real storage", s.toHostPath(target))
 }
 
+// guardDrillFolder is guardRestoreFolder for a throwaway sandbox that is
+// deleted again. Without a Host Data bind on a plain container host the folder
+// is scratch space in the container's own storage, which is disk and not RAM,
+// and nothing outside the container needs to reach it.
+func (s *Service) guardDrillFolder(target string) error {
+	err := s.guardRestoreFolder(target)
+	if err != nil && s.withoutHostData() {
+		return nil
+	}
+	return err
+}
+
+// withoutHostData reports whether this is a plain container host whose mount
+// table shows no Host Data bind, as in a rootless Podman container started
+// without one.
+func (s *Service) withoutHostData() bool {
+	if s.platformFn().Kind() != platform.KindGeneric {
+		return false
+	}
+	_, readable := mountTable()
+	return readable && !s.hostDataMounted()
+}
+
 // hostDataMounted reports whether the Host Data bind at HostMountRoot is in
 // the mount table.
 func (s *Service) hostDataMounted() bool {

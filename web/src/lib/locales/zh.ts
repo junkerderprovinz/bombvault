@@ -4034,6 +4034,7 @@ const zh: Partial<Translations> = {
   "checks.blocked.companionNoBackup": "需要另一个还没有备份的容器",
   "checks.blocked.leftOut": "已对此条目关闭",
   "checks.blocked.noDefinition": "没有保存的容器定义",
+  "checks.blocked.noHostData": "需要将 Host Data 绑定到主机上的文件夹，这样恢复的数据才能到达应用",
   "activityLog.lineStartTestRunning": "启动测试进行中：{name} …",
   "dashboard.startTestOk": "启动测试通过：{name}",
   "dashboard.startTestFailed": "启动测试失败：{name}",

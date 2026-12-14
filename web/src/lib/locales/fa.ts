@@ -4054,6 +4054,7 @@ const fa: Partial<Translations> = {
   "checks.blocked.companionNoBackup": "به کانتینر دیگری نیاز دارد که پشتیبان ندارد",
   "checks.blocked.leftOut": "برای این مورد خاموش است",
   "checks.blocked.noDefinition": "تعریف ذخیره‌شده‌ای از کانتینر وجود ندارد",
+  "checks.blocked.noHostData": "نیاز دارد که Host Data به یک پوشه روی میزبان متصل باشد تا داده‌های بازیابی‌شده به برنامه برسند",
   "activityLog.lineStartTestRunning": "آزمون راه‌اندازی در حال اجراست: {name} …",
   "dashboard.startTestOk": "آزمون راه‌اندازی موفق بود: {name}",
   "dashboard.startTestFailed": "آزمون راه‌اندازی ناموفق بود: {name}",

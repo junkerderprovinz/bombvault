@@ -243,6 +243,18 @@ func inStartOrder(copies []startTestCopy) []startTestCopy {
 	return out
 }
 
+// startTestPlan is plan plus the one thing only this host can lack: the
+// copies' data is bound into the test containers by its host path, which a
+// folder in BombVault's own storage does not have. Without the Host Data bind
+// the test would start on empty data and could pass wrongly.
+func (s *Service) startTestPlan(sc startTestScope, tg store.Target) (startTestCopy, []startTestCopy, string) {
+	app, companions, blocked := sc.plan(tg)
+	if blocked == "" && s.withoutHostData() {
+		blocked = "no-host-data"
+	}
+	return app, companions, blocked
+}
+
 // RunStartTest runs a start test of one container now. The result is on the
 // screen of whoever asked, so it sends nothing.
 func (s *Service) RunStartTest(ctx context.Context, targetID string) (store.StartTest, error) {
@@ -272,7 +284,7 @@ func (s *Service) runScheduledStartTest(ctx context.Context) error {
 		if tg.ContainerName == self {
 			continue
 		}
-		if _, _, blocked := sc.plan(tg); blocked != "" {
+		if _, _, blocked := s.startTestPlan(sc, tg); blocked != "" {
 			continue
 		}
 		run, rErr := s.store.LastSuccessfulBackup(tg.ID)
@@ -306,7 +318,7 @@ func (s *Service) startTest(ctx context.Context, tg store.Target, trigger string
 	if err != nil {
 		return store.StartTest{}, err
 	}
-	app, companions, blocked := sc.plan(tg)
+	app, companions, blocked := s.startTestPlan(sc, tg)
 	if blocked != "" {
 		return store.StartTest{}, startTestBlocked{Code: blocked}
 	}

@@ -4044,6 +4044,7 @@ const hu: Partial<Translations> = {
   "checks.blocked.companionNoBackup": "egy másik konténerre van szüksége, amelynek nincs biztonsági mentése",
   "checks.blocked.leftOut": "ennél a bejegyzésnél ki van kapcsolva",
   "checks.blocked.noDefinition": "nincs mentett konténerdefiníció",
+  "checks.blocked.noHostData": "azt igényli, hogy a Host Data a gazdagép egy mappájához legyen kötve, hogy a visszaállított adatok eljussanak az alkalmazáshoz",
   "activityLog.lineStartTestRunning": "Indítási teszt fut: {name} …",
   "dashboard.startTestOk": "Indítási teszt sikeres: {name}",
   "dashboard.startTestFailed": "Indítási teszt sikertelen: {name}",

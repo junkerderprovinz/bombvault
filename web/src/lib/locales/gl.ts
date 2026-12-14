@@ -4054,6 +4054,7 @@ const gl: Partial<Translations> = {
   "checks.blocked.companionNoBackup": "precisa doutro contedor que non ten copia de seguranza",
   "checks.blocked.leftOut": "desactivada para esta entrada",
   "checks.blocked.noDefinition": "non hai definición do contedor gardada",
+  "checks.blocked.noHostData": "precisa que Host Data estea ligado a un cartafol do host para que os datos restaurados cheguen á aplicación",
   "activityLog.lineStartTestRunning": "Proba de arranque en curso: {name} …",
   "dashboard.startTestOk": "Proba de arranque superada: {name}",
   "dashboard.startTestFailed": "A proba de arranque fallou: {name}",

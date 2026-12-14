@@ -4044,6 +4044,7 @@ const ro: Partial<Translations> = {
   "checks.blocked.companionNoBackup": "are nevoie de un alt container care nu are copie de rezervă",
   "checks.blocked.leftOut": "dezactivat pentru această intrare",
   "checks.blocked.noDefinition": "nu există o definiție salvată a containerului",
+  "checks.blocked.noHostData": "are nevoie ca Host Data să fie legat de un dosar de pe gazdă, ca datele restaurate să ajungă la aplicație",
   "activityLog.lineStartTestRunning": "Test de pornire în curs: {name} …",
   "dashboard.startTestOk": "Test de pornire reușit: {name}",
   "dashboard.startTestFailed": "Testul de pornire a eșuat: {name}",

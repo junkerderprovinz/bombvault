@@ -4044,6 +4044,7 @@ const th: Partial<Translations> = {
   "checks.blocked.companionNoBackup": "ต้องใช้คอนเทนเนอร์อื่นที่ยังไม่มีข้อมูลสำรอง",
   "checks.blocked.leftOut": "ปิดไว้สำหรับรายการนี้",
   "checks.blocked.noDefinition": "ไม่มีข้อกำหนดคอนเทนเนอร์ที่บันทึกไว้",
+  "checks.blocked.noHostData": "ต้องผูก Host Data กับโฟลเดอร์บนโฮสต์ เพื่อให้ข้อมูลที่กู้คืนไปถึงแอป",
   "activityLog.lineStartTestRunning": "กำลังทดสอบการเริ่ม {name} …",
   "dashboard.startTestOk": "ทดสอบการเริ่มผ่าน: {name}",
   "dashboard.startTestFailed": "ทดสอบการเริ่มล้มเหลว: {name}",

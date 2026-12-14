@@ -4054,6 +4054,7 @@ const eu: Partial<Translations> = {
   "checks.blocked.companionNoBackup": "babeskopiarik ez duen beste edukiontzi bat behar du",
   "checks.blocked.leftOut": "sarrera honetarako desaktibatuta",
   "checks.blocked.noDefinition": "ez dago edukiontziaren definizio gordetakorik",
+  "checks.blocked.noHostData": "Host Data ostalariko karpeta batera lotuta egon behar du, berreskuratutako datuak aplikaziora irits daitezen",
   "activityLog.lineStartTestRunning": "Abiarazte-proba exekutatzen: {name} …",
   "dashboard.startTestOk": "Abiarazte-proba gainditua: {name}",
   "dashboard.startTestFailed": "Abiarazte-probak huts egin du: {name}",

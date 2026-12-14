@@ -4054,6 +4054,7 @@ const sk: Partial<Translations> = {
   "checks.blocked.companionNoBackup": "potrebuje iný kontajner, ktorý nemá zálohu",
   "checks.blocked.leftOut": "pre túto položku vypnutý",
   "checks.blocked.noDefinition": "chýba uložená definícia kontajnera",
+  "checks.blocked.noHostData": "vyžaduje, aby bol Host Data pripojený k priečinku na hostiteľovi, aby sa obnovené dáta dostali do aplikácie",
   "activityLog.lineStartTestRunning": "Prebieha test spustenia: {name} …",
   "dashboard.startTestOk": "Test spustenia prešiel: {name}",
   "dashboard.startTestFailed": "Test spustenia zlyhal: {name}",

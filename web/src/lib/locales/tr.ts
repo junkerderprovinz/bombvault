@@ -4043,6 +4043,7 @@ const tr: Partial<Translations> = {
   "checks.blocked.companionNoBackup": "yedeği olmayan başka bir kapsayıcıya ihtiyaç duyuyor",
   "checks.blocked.leftOut": "bu kayıt için kapalı",
   "checks.blocked.noDefinition": "kayıtlı kapsayıcı tanımı yok",
+  "checks.blocked.noHostData": "geri yüklenen verilerin uygulamaya ulaşması için Host Data'nın ana makinedeki bir klasöre bağlanmasını gerektirir",
   "activityLog.lineStartTestRunning": "Başlatma testi çalışıyor: {name} …",
   "dashboard.startTestOk": "Başlatma testi geçti: {name}",
   "dashboard.startTestFailed": "Başlatma testi başarısız: {name}",

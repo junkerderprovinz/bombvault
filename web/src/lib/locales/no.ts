@@ -4043,6 +4043,7 @@ const no: Partial<Translations> = {
   "checks.blocked.companionNoBackup": "trenger en annen container som ikke har sikkerhetskopi",
   "checks.blocked.leftOut": "slått av for denne oppføringen",
   "checks.blocked.noDefinition": "ingen lagret containerdefinisjon",
+  "checks.blocked.noHostData": "krever at Host Data er bundet til en mappe på verten, slik at de gjenopprettede dataene når appen",
   "activityLog.lineStartTestRunning": "Starttest kjører: {name} …",
   "dashboard.startTestOk": "Starttest bestått: {name}",
   "dashboard.startTestFailed": "Starttest mislyktes: {name}",

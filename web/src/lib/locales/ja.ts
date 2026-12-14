@@ -4034,6 +4034,7 @@ const ja: Partial<Translations> = {
   "checks.blocked.companionNoBackup": "バックアップのない別のコンテナーが必要です",
   "checks.blocked.leftOut": "この項目では無効です",
   "checks.blocked.noDefinition": "保存されたコンテナー定義がありません",
+  "checks.blocked.noHostData": "復元したデータがアプリに届くよう、Host Data をホスト上のフォルダに結び付ける必要があります",
   "activityLog.lineStartTestRunning": "起動テスト実行中：{name} …",
   "dashboard.startTestOk": "起動テスト合格：{name}",
   "dashboard.startTestFailed": "起動テスト失敗：{name}",

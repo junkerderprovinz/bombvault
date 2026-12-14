@@ -4043,6 +4043,7 @@ const fi: Partial<Translations> = {
   "checks.blocked.companionNoBackup": "tarvitsee toisen kontin, jolla ei ole varmuuskopiota",
   "checks.blocked.leftOut": "pois päältä tälle kohteelle",
   "checks.blocked.noDefinition": "tallennettua konttimäärittelyä ei ole",
+  "checks.blocked.noHostData": "vaatii, että Host Data on sidottu isännän kansioon, jotta palautetut tiedot pääsevät sovellukselle",
   "activityLog.lineStartTestRunning": "Käynnistystesti käynnissä: {name} …",
   "dashboard.startTestOk": "Käynnistystesti läpäisty: {name}",
   "dashboard.startTestFailed": "Käynnistystesti epäonnistui: {name}",

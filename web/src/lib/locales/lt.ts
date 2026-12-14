@@ -4054,6 +4054,7 @@ const lt: Partial<Translations> = {
   "checks.blocked.companionNoBackup": "reikia kito konteinerio, kuris neturi atsarginės kopijos",
   "checks.blocked.leftOut": "šiam įrašui išjungtas",
   "checks.blocked.noDefinition": "nėra išsaugoto konteinerio aprašo",
+  "checks.blocked.noHostData": "reikia, kad Host Data būtų susietas su aplanku pagrindiniame kompiuteryje, kad atkurti duomenys pasiektų programą",
   "activityLog.lineStartTestRunning": "Vyksta paleidimo testas: {name} …",
   "dashboard.startTestOk": "Paleidimo testas pavyko: {name}",
   "dashboard.startTestFailed": "Paleidimo testas nepavyko: {name}",
