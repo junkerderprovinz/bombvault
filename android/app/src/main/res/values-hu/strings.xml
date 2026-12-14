@@ -6,4 +6,8 @@
     <string name="no_app">Ezen a telefonon egyetlen app sem nyitja meg ezt a linket.</string>
     <string name="relay_no_download">A fájlok mentése csak a szerver saját címén működik, a relayen keresztül nem.</string>
     <string name="page_crashed">Az oldal összeomlott, ezért az app bezárta. Nyisd meg újra a szervert.</string>
+    <string name="lock_title">Az alkalmazás zárolva van</string>
+    <string name="lock_hint">A folytatáshoz oldd fel a képernyőzárral.</string>
+    <string name="lock_unlock">Feloldás</string>
+    <string name="lock_enable">Alkalmazászár bekapcsolása</string>
 </resources>

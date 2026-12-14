@@ -7,4 +7,8 @@
     <string name="no_app">No app on this phone opens this link.</string>
     <string name="relay_no_download">Saving files works only at the server\'s own address, not over the relay.</string>
     <string name="page_crashed">The page crashed, so the app closed it. Open the server again.</string>
+    <string name="lock_title">App locked</string>
+    <string name="lock_hint">Unlock with your screen lock to continue.</string>
+    <string name="lock_unlock">Unlock</string>
+    <string name="lock_enable">Turn on app lock</string>
 </resources>

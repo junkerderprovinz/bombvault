@@ -6,4 +6,8 @@
     <string name="no_app">Ingen app på telefonen öppnar den här länken.</string>
     <string name="relay_no_download">Att spara filer fungerar bara på serverns egen adress, inte via reläet.</string>
     <string name="page_crashed">Sidan kraschade, så appen stängde den. Öppna servern igen.</string>
+    <string name="lock_title">Appen är låst</string>
+    <string name="lock_hint">Lås upp med skärmlåset för att fortsätta.</string>
+    <string name="lock_unlock">Lås upp</string>
+    <string name="lock_enable">Slå på applås</string>
 </resources>

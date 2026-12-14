@@ -6,4 +6,8 @@
     <string name="no_app">Žiadna aplikácia v telefóne tento odkaz neotvorí.</string>
     <string name="relay_no_download">Ukladanie súborov funguje len na vlastnej adrese servera, nie cez relay.</string>
     <string name="page_crashed">Stránka spadla, preto ju aplikácia zavrela. Otvor server znova.</string>
+    <string name="lock_title">Aplikácia je zamknutá</string>
+    <string name="lock_hint">Pokračujte odomknutím zámkom obrazovky.</string>
+    <string name="lock_unlock">Odomknúť</string>
+    <string name="lock_enable">Zapnúť zámok aplikácie</string>
 </resources>

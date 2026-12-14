@@ -6,4 +6,8 @@
     <string name="no_app">Tidak ada aplikasi di ponsel ini yang membuka tautan ini.</string>
     <string name="relay_no_download">Menyimpan file hanya berfungsi di alamat server itu sendiri, tidak melalui relay.</string>
     <string name="page_crashed">Halaman mengalami crash, jadi aplikasi menutupnya. Buka server lagi.</string>
+    <string name="lock_title">Aplikasi terkunci</string>
+    <string name="lock_hint">Buka kunci dengan kunci layar Anda untuk melanjutkan.</string>
+    <string name="lock_unlock">Buka kunci</string>
+    <string name="lock_enable">Aktifkan kunci aplikasi</string>
 </resources>

@@ -6,4 +6,8 @@
     <string name="no_app">Không có ứng dụng nào trên điện thoại này mở được liên kết này.</string>
     <string name="relay_no_download">Lưu tệp chỉ hoạt động ở địa chỉ riêng của máy chủ, không qua relay.</string>
     <string name="page_crashed">Trang đã bị treo nên ứng dụng đã đóng nó. Mở lại máy chủ.</string>
+    <string name="lock_title">Ứng dụng đã khóa</string>
+    <string name="lock_hint">Hãy mở khóa bằng khóa màn hình để tiếp tục.</string>
+    <string name="lock_unlock">Mở khóa</string>
+    <string name="lock_enable">Bật khóa ứng dụng</string>
 </resources>

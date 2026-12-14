@@ -6,4 +6,8 @@
     <string name="no_app">Ninguna app de este teléfono abre este enlace.</string>
     <string name="relay_no_download">Guardar archivos solo funciona en la dirección propia del servidor, no a través del repetidor.</string>
     <string name="page_crashed">La página se ha bloqueado, así que la app la ha cerrado. Vuelve a abrir el servidor.</string>
+    <string name="lock_title">Aplicación bloqueada</string>
+    <string name="lock_hint">Desbloquea con el bloqueo de pantalla para continuar.</string>
+    <string name="lock_unlock">Desbloquear</string>
+    <string name="lock_enable">Activar el bloqueo de la aplicación</string>
 </resources>

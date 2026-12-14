@@ -25,6 +25,7 @@ export function previewBridge(): Bridge {
     addressGone: ["Office NAS"],
     group: { paired: false, connected: false },
     camera: true,
+    lock: { on: false, available: true },
     app: { version: "0.0.3", versionCode: 3, android: "36", model: "Pixel 8", deviceName: "", installer: "com.android.vending" },
   };
 
@@ -89,6 +90,9 @@ export function previewBridge(): Bridge {
         return;
       case "camera":
         emit({ camera: true });
+        return;
+      case "lock":
+        emit({ lock: { on: req.on, available: true } });
         return;
       case "paste":
         post({ op: "pasted", ticket: req.ticket, text: "" });

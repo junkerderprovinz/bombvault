@@ -6,4 +6,8 @@
     <string name="no_app">Ekkert forrit á þessum síma opnar þennan hlekk.</string>
     <string name="relay_no_download">Vistun skráa virkar aðeins á eigin heimilisfangi netþjónsins, ekki í gegnum relay.</string>
     <string name="page_crashed">Síðan hrundi og því lokaði forritið henni. Opnaðu netþjóninn aftur.</string>
+    <string name="lock_title">Forritið er læst</string>
+    <string name="lock_hint">Opnaðu með skjálásnum til að halda áfram.</string>
+    <string name="lock_unlock">Opna</string>
+    <string name="lock_enable">Kveikja á forritalás</string>
 </resources>

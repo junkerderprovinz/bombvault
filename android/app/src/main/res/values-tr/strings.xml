@@ -6,4 +6,8 @@
     <string name="no_app">Bu telefonda bu bağlantıyı açan bir uygulama yok.</string>
     <string name="relay_no_download">Dosya kaydetme yalnızca sunucunun kendi adresinde çalışır, röle üzerinden çalışmaz.</string>
     <string name="page_crashed">Sayfa çöktü, bu yüzden uygulama onu kapattı. Sunucuyu tekrar aç.</string>
+    <string name="lock_title">Uygulama kilitli</string>
+    <string name="lock_hint">Devam etmek için ekran kilidinizle açın.</string>
+    <string name="lock_unlock">Kilidi aç</string>
+    <string name="lock_enable">Uygulama kilidini aç</string>
 </resources>

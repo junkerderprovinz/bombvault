@@ -243,9 +243,11 @@ export function Launcher({ bridge }: { bridge: Bridge }) {
       <SettingsPage
         t={t}
         app={state.app}
+        lock={state.lock}
         onBack={back}
         onLanguage={() => show("language")}
         onRename={(name) => bridge.send({ op: "deviceName", name })}
+        onLock={(on) => bridge.send({ op: "lock", on })}
         onFollow={() => followFirst(state.servers[0]?.id)}
         onRemoveAll={() => {
           bridge.send({ op: "removeAll" });

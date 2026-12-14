@@ -6,4 +6,8 @@
     <string name="no_app">Geen enkele app op deze telefoon opent deze link.</string>
     <string name="relay_no_download">Bestanden opslaan werkt alleen op het eigen adres van de server, niet via de relay.</string>
     <string name="page_crashed">De pagina is gecrasht, dus de app heeft hem gesloten. Open de server opnieuw.</string>
+    <string name="lock_title">App vergrendeld</string>
+    <string name="lock_hint">Ontgrendel met je schermvergrendeling om verder te gaan.</string>
+    <string name="lock_unlock">Ontgrendelen</string>
+    <string name="lock_enable">App-vergrendeling inschakelen</string>
 </resources>
