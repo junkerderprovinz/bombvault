@@ -70,6 +70,10 @@ func installVault(out io.Writer) int {
 		_, _ = fmt.Fprintln(out, err)
 		return 1
 	}
+	if err := vault.WaitReady(context.Background(), vaultStartTimeout); err != nil {
+		_, _ = fmt.Fprintln(out, err)
+		return 1
+	}
 	_, _ = fmt.Fprintln(out, "the protected folder is set up")
 	return 0
 }

@@ -1,5 +1,7 @@
 package desktop
 
+import "time"
+
 // vaultProgram is the root-owned copy of the app the vault's unit runs. The
 // copy in the user's folder could be swapped by the very programs the vault
 // guards against.
@@ -26,3 +28,6 @@ ProtectSystem=strict
 WantedBy=multi-user.target
 `
 }
+
+// vaultStartTimeout is how long installing waits for the service to answer.
+const vaultStartTimeout = 30 * time.Second

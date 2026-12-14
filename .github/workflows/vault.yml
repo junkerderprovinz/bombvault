@@ -76,6 +76,8 @@ jobs:
           $dir = 'C:\Program Files\BombVault'
           New-Item -ItemType Directory -Force $dir | Out-Null
           Copy-Item C:\bvlab\bombvault-desktop.exe $dir
+          # TEMPORARY diagnostics, removed before merge
+          try {
           $p = Start-Process -FilePath "$dir\bombvault-desktop.exe" -ArgumentList 'install-vault' -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "install-vault exited with code $($p.ExitCode)" }
           $ok = $false
@@ -83,6 +85,14 @@ jobs:
             try { Invoke-WebRequest -UseBasicParsing http://127.0.0.1:49731/healthz | Out-Null; $ok = $true; break } catch { Start-Sleep 1 }
           }
           if (-not $ok) { throw 'the service does not answer' }
+          } catch {
+            sc.exe query "BombVault Vault"
+            sc.exe qc "BombVault Vault"
+            Get-WinEvent -FilterHashtable @{LogName='System'; ProviderName='Service Control Manager'} -MaxEvents 15 | Format-List TimeCreated, Id, Message
+            Get-NetTCPConnection -LocalPort 49731 -ErrorAction SilentlyContinue | Format-Table
+            icacls "$env:ProgramData\BombVault\Vault"
+            throw
+          }
       - name: Back up, then try to destroy the backup, as a standard user
         shell: pwsh
         run: |
