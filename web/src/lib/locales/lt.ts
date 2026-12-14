@@ -4641,6 +4641,8 @@ const lt: Partial<Translations> = {
   "storage.remove.defaultHere": "Srities numatytoji reikšmė rodo čia",
   "storage.remove.home": "Naujas aplankas sritims",
   "storage.remove.homeTip": "Kiekviena sritis po juo išlaiko savo aplanko pavadinimą.",
+  "storage.remove.homeNeeded": "Pirmiausia pasirinkite naują aplanką sritims.",
+  "storage.remove.homeSame": "Pasirinkite kitą aplanką nei tas, kuris šalinamas.",
   "storage.remove.now": "Dabar",
   "storage.remove.then": "Paskui",
   "storage.move.action": "Perkelti",

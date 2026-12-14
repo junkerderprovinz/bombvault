@@ -4621,6 +4621,8 @@ const ja: Partial<Translations> = {
   "storage.remove.defaultHere": "セクションの既定値がここを指しています",
   "storage.remove.home": "セクション用の新しいフォルダー",
   "storage.remove.homeTip": "各セクションは、その下に自分のフォルダー名を保ちます。",
+  "storage.remove.homeNeeded": "先にセクション用の新しいフォルダーを選んでください。",
+  "storage.remove.homeSame": "削除するフォルダーとは別のフォルダーを選んでください。",
   "storage.remove.now": "現在",
   "storage.remove.then": "変更後",
   "storage.move.action": "移動",

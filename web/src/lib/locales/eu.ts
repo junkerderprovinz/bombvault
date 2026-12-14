@@ -4641,6 +4641,8 @@ const eu: Partial<Translations> = {
   "storage.remove.defaultHere": "Atalaren lehenetsiak hona seinalatzen du",
   "storage.remove.home": "Karpeta berria atalentzat",
   "storage.remove.homeTip": "Atal bakoitzak bere karpetaren izena gordetzen du haren azpian.",
+  "storage.remove.homeNeeded": "Aukeratu lehenik atalentzako karpeta berria.",
+  "storage.remove.homeSame": "Aukeratu kentzen ari zaren karpetatik desberdina den karpeta bat.",
   "storage.remove.now": "Orain",
   "storage.remove.then": "Gero",
   "storage.move.action": "Mugitu",

@@ -4621,6 +4621,8 @@ const vi: Partial<Translations> = {
   "storage.remove.defaultHere": "Mặc định của phần trỏ tới đây",
   "storage.remove.home": "Thư mục mới cho các phần",
   "storage.remove.homeTip": "Mỗi phần giữ tên thư mục riêng của nó bên dưới thư mục này.",
+  "storage.remove.homeNeeded": "Hãy chọn trước thư mục mới cho các phần.",
+  "storage.remove.homeSame": "Hãy chọn thư mục khác với thư mục đang bị gỡ.",
   "storage.remove.now": "Hiện tại",
   "storage.remove.then": "Sau đó",
   "storage.move.action": "Di chuyển",

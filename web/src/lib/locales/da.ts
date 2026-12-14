@@ -4630,6 +4630,8 @@ const da: Partial<Translations> = {
   "storage.remove.defaultHere": "Områdets standard peger hertil",
   "storage.remove.home": "Ny mappe til områderne",
   "storage.remove.homeTip": "Hvert område beholder navnet på sin egen mappe under den.",
+  "storage.remove.homeNeeded": "Vælg først den nye mappe til områderne.",
+  "storage.remove.homeSame": "Vælg en anden mappe end den, der fjernes.",
   "storage.remove.now": "Nu",
   "storage.remove.then": "Derefter",
   "storage.move.action": "Flyt",

@@ -4641,6 +4641,8 @@ const hi: Partial<Translations> = {
   "storage.remove.defaultHere": "सेक्शन का डिफ़ॉल्ट यहाँ की ओर है",
   "storage.remove.home": "सेक्शन के लिए नया फ़ोल्डर",
   "storage.remove.homeTip": "हर सेक्शन इसके नीचे अपने फ़ोल्डर का नाम रखता है।",
+  "storage.remove.homeNeeded": "पहले सेक्शन के लिए नया फ़ोल्डर चुनें।",
+  "storage.remove.homeSame": "जिस फ़ोल्डर को हटाया जा रहा है, उससे अलग फ़ोल्डर चुनें।",
   "storage.remove.now": "अभी",
   "storage.remove.then": "इसके बाद",
   "storage.move.action": "स्थानांतरित करें",

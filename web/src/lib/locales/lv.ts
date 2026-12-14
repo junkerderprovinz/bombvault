@@ -4641,6 +4641,8 @@ const lv: Partial<Translations> = {
   "storage.remove.defaultHere": "Sadaļas noklusējums norāda šeit",
   "storage.remove.home": "Jauna mape sadaļām",
   "storage.remove.homeTip": "Katra sadaļa zem tās saglabā savas mapes nosaukumu.",
+  "storage.remove.homeNeeded": "Vispirms izvēlieties jauno mapi sadaļām.",
+  "storage.remove.homeSame": "Izvēlieties citu mapi nekā tā, kas tiek noņemta.",
   "storage.remove.now": "Tagad",
   "storage.remove.then": "Pēc tam",
   "storage.move.action": "Pārvietot",

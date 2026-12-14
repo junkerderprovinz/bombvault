@@ -4631,6 +4631,8 @@ const hu: Partial<Translations> = {
   "storage.remove.defaultHere": "A szakasz alapértelmezése ide mutat",
   "storage.remove.home": "Új mappa a szakaszoknak",
   "storage.remove.homeTip": "Minden szakasz megtartja alatta a saját mappája nevét.",
+  "storage.remove.homeNeeded": "Először válassza ki a szakaszok új mappáját.",
+  "storage.remove.homeSame": "Az eltávolított mappától eltérő mappát válasszon.",
   "storage.remove.now": "Most",
   "storage.remove.then": "Utána",
   "storage.move.action": "Költöztetés",

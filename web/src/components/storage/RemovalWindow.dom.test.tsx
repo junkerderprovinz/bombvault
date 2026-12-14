@@ -167,3 +167,43 @@ it("asks twice, naming the entries that lose their only backup, before it delete
   expect(api.eraseLocation).not.toHaveBeenCalled();
   expect(screen.getByRole("button", { name: "Really delete, last copies included?" })).toBeTruthy();
 });
+
+const LOCAL: StorageLocation = {
+  id: "path:local", object: "path", kind: "local", backend: "local", name: "Local", where: "user/backups",
+  enabled: true, offPremises: false, sections: [], protection: { immutable: false, testable: false }, capacity: {},
+};
+
+async function renderHome() {
+  vi.mocked(api.previewLocationRemoval).mockResolvedValue({ ok: true, removal: { sections: [] } });
+  await act(async () => {
+    render(
+      <I18nProvider>
+        <ToastProvider>
+          <RemovalWindow location={LOCAL} onClose={() => {}} onRemoved={() => {}} />
+        </ToastProvider>
+      </I18nProvider>
+    );
+  });
+}
+
+it("asks for the new folder while a folder location has none to move its sections to", async () => {
+  await renderHome();
+
+  expect(screen.getByText("Pick the new folder for the sections first.")).toBeTruthy();
+  expect((screen.getByRole("button", { name: "Remove storage location" }) as HTMLButtonElement).disabled).toBe(true);
+
+  fireEvent.change(screen.getByPlaceholderText("user/appdata"), { target: { value: "user/vault" } });
+
+  expect(screen.queryByText("Pick the new folder for the sections first.")).toBeNull();
+  expect((screen.getByRole("button", { name: "Remove storage location" }) as HTMLButtonElement).disabled).toBe(false);
+});
+
+it("asks for a different folder when the sections would stay in the folder being removed", async () => {
+  await renderHome();
+
+  fireEvent.change(screen.getByPlaceholderText("user/appdata"), { target: { value: "user/backups/" } });
+
+  expect(screen.getByText("Pick a different folder than the one being removed.")).toBeTruthy();
+  expect(screen.queryByText("Pick the new folder for the sections first.")).toBeNull();
+  expect((screen.getByRole("button", { name: "Remove storage location" }) as HTMLButtonElement).disabled).toBe(true);
+});

@@ -4630,6 +4630,8 @@ const fi: Partial<Translations> = {
   "storage.remove.defaultHere": "Osion oletus osoittaa tänne",
   "storage.remove.home": "Uusi kansio osioille",
   "storage.remove.homeTip": "Jokainen osio pitää sen alla oman kansionsa nimen.",
+  "storage.remove.homeNeeded": "Valitse ensin osioille uusi kansio.",
+  "storage.remove.homeSame": "Valitse eri kansio kuin se, joka poistetaan.",
   "storage.remove.now": "Nyt",
   "storage.remove.then": "Sen jälkeen",
   "storage.move.action": "Siirrä",

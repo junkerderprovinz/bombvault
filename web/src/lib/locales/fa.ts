@@ -4641,6 +4641,8 @@ const fa: Partial<Translations> = {
   "storage.remove.defaultHere": "پیش‌فرض حوزه به اینجا اشاره می‌کند",
   "storage.remove.home": "پوشهٔ جدید برای حوزه‌ها",
   "storage.remove.homeTip": "هر حوزه نام پوشهٔ خودش را زیر آن نگه می‌دارد.",
+  "storage.remove.homeNeeded": "ابتدا پوشهٔ جدید برای حوزه‌ها را انتخاب کنید.",
+  "storage.remove.homeSame": "پوشه‌ای متفاوت از پوشه‌ای که حذف می‌شود انتخاب کنید.",
   "storage.remove.now": "اکنون",
   "storage.remove.then": "پس از آن",
   "storage.move.action": "جابه‌جایی",

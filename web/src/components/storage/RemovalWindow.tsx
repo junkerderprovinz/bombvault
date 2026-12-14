@@ -265,14 +265,19 @@ export function RemovalWindow({
       }
     >
       {homes && (
-        <FolderBrowser
-          label={t("storage.remove.home")}
-          hint={t("storage.remove.homeTip")}
-          value={home}
-          hostMountRoot={mountRoot}
-          onChange={setHome}
-          inDialog
-        />
+        <div className="flex flex-col gap-1">
+          <FolderBrowser
+            label={t("storage.remove.home")}
+            hint={t("storage.remove.homeTip")}
+            value={home}
+            hostMountRoot={mountRoot}
+            onChange={setHome}
+            inDialog
+          />
+          {!homeReady && (
+            <p className="text-xs text-statusWarn">{t(newHome === "" ? "storage.remove.homeNeeded" : "storage.remove.homeSame")}</p>
+          )}
+        </div>
       )}
       {ownHere.length > 0 ? (
         <div role="alert" className="flex flex-col gap-1 rounded-card bg-statusWarnBg px-3 py-2 text-sm leading-relaxed text-statusWarn wrap-break-word">

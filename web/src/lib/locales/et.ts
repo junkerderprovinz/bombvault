@@ -4641,6 +4641,8 @@ const et: Partial<Translations> = {
   "storage.remove.defaultHere": "Valdkonna vaikeväärtus osutab siia",
   "storage.remove.home": "Uus kaust valdkondadele",
   "storage.remove.homeTip": "Iga valdkond hoiab selle all oma kausta nime.",
+  "storage.remove.homeNeeded": "Vali kõigepealt valdkondadele uus kaust.",
+  "storage.remove.homeSame": "Vali eemaldatavast kaustast erinev kaust.",
   "storage.remove.now": "Praegu",
   "storage.remove.then": "Pärast",
   "storage.move.action": "Teisalda",

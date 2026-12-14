@@ -4641,6 +4641,8 @@ const is: Partial<Translations> = {
   "storage.remove.defaultHere": "Sjálfgildi svæðisins vísar hingað",
   "storage.remove.home": "Ný mappa fyrir svæðin",
   "storage.remove.homeTip": "Hvert svæði heldur nafni sinnar eigin möppu undir henni.",
+  "storage.remove.homeNeeded": "Veldu fyrst nýja möppu fyrir svæðin.",
+  "storage.remove.homeSame": "Veldu aðra möppu en þá sem er fjarlægð.",
   "storage.remove.now": "Núna",
   "storage.remove.then": "Síðan",
   "storage.move.action": "Flytja",

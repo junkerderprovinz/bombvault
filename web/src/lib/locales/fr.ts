@@ -4630,6 +4630,8 @@ const fr: Partial<Translations> = {
   "storage.remove.defaultHere": "La valeur par défaut de la section pointe ici",
   "storage.remove.home": "Nouveau dossier pour les sections",
   "storage.remove.homeTip": "Chaque section y garde le nom de son propre dossier.",
+  "storage.remove.homeNeeded": "Choisissez d'abord le nouveau dossier pour les sections.",
+  "storage.remove.homeSame": "Choisissez un dossier différent de celui qui est retiré.",
   "storage.remove.now": "Maintenant",
   "storage.remove.then": "Ensuite",
   "storage.move.action": "Déplacer",
