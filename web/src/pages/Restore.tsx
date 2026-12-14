@@ -56,7 +56,7 @@ import {
 import { ATTENTION_CHANGED_EVENT } from "../lib/attention";
 import { hueVars } from "../lib/appearance";
 import { ENTRY_KIND, ENTRY_KINDS, type EntryKind } from "../lib/backupEntry";
-import { entriesOf, entryTarget, isGone, itemId, itemProgressKey, listedItems, stacksOf } from "../lib/backupList";
+import { DISK_IMAGES, entriesOf, entryTarget, isGone, itemId, itemProgressKey, listedItems, stacksOf } from "../lib/backupList";
 import { definitionOnly } from "../lib/entry";
 import { useT, type TranslationKey } from "../lib/i18n";
 import { PAGE_SHELL_RESPONSIVE } from "../lib/pageShell";
@@ -429,9 +429,11 @@ function DesktopRestore() {
   const [diskSets, setDiskSets] = useState<DiskSet[]>([]);
 
   useEffect(() => {
-    listDiskSets()
-      .then((res) => setDiskSets((res.sets ?? []).filter((s) => s.lastImage > 0)))
-      .catch(() => undefined);
+    if (DISK_IMAGES) {
+      listDiskSets()
+        .then((res) => setDiskSets((res.sets ?? []).filter((s) => s.lastImage > 0)))
+        .catch(() => undefined);
+    }
     getSettings()
       .then((res) => {
         if (res.ok && res.hostMountRoot !== undefined) setHostMountRoot(res.hostMountRoot);
@@ -527,7 +529,7 @@ function DesktopRestore() {
               </Rows>
             </div>
           </Card>
-          {params.has("image") && <ImageFilesCard hueIndex={nextHue()} />}
+          {DISK_IMAGES && params.has("image") && <ImageFilesCard hueIndex={nextHue()} />}
         </>
       )}
 

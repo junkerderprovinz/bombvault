@@ -18,6 +18,7 @@ import { GlyphSheet } from "../pages/Glyphs";
 import { DiskSetPage } from "../pages/DiskSet";
 import { DiskRestore } from "../pages/DiskRestore";
 import { RescueMediaPage } from "../pages/RescueMedia";
+import { DISK_IMAGES } from "../lib/backupList";
 import { Rescue } from "../pages/Rescue";
 import { OAuthConsent } from "../pages/OAuthConsent";
 import { routerBase } from "../lib/base";
@@ -74,9 +75,13 @@ export function AppRouter() {
               <Route path="/storage/:id" element={<StorageLocationPage />} />
               <Route path="/restore" element={<Restore />} />
               <Route path="/disks" element={<Navigate to="/backups" replace />} />
-              <Route path="/disks/sets/:id" element={<DiskSetPage />} />
-              <Route path="/disks/restore" element={<DiskRestore />} />
-              <Route path="/disks/rescue" element={<RescueMediaPage />} />
+              {DISK_IMAGES && (
+                <>
+                  <Route path="/disks/sets/:id" element={<DiskSetPage />} />
+                  <Route path="/disks/restore" element={<DiskRestore />} />
+                  <Route path="/disks/rescue" element={<RescueMediaPage />} />
+                </>
+              )}
               <Route path="/recovery" element={<MovedTo to="/restore" />} />
               {/* Schedules are a Settings page; /jobs stays for existing links. */}
               <Route path="/jobs" element={<Navigate to="/settings/schedules" replace />} />

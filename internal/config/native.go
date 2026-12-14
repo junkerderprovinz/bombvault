@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
+	"path"
 	"path/filepath"
 	"strings"
 
@@ -27,6 +28,8 @@ type NativePaths struct {
 	// folder writes unless they pick another.
 	BackupDir  string
 	RestoreDir string
+	// CacheDir holds restic's cache. Empty keeps it below DataDir.
+	CacheDir string
 	// ToolsDir holds the restic and rclone programs the app unpacks. It has
 	// to be a folder only the user the app runs as can change.
 	ToolsDir string
@@ -65,8 +68,9 @@ func LoadNative(p NativePaths, ks KeyStore) (Config, error) {
 		return Config{}, err
 	}
 	return Config{
-		AppKey:  key,
-		DataDir: p.DataDir,
+		AppKey:   key,
+		DataDir:  p.DataDir,
+		CacheDir: p.CacheDir,
 		// What the instance backs up lies at the same path for it and for
 		// the computer, so nothing is translated.
 		HostMountRoot:    p.HostMountRoot,
@@ -82,6 +86,22 @@ func LoadNative(p NativePaths, ks KeyStore) (Config, error) {
 		Mode:     ModeFull,
 		DBPath:   filepath.Join(p.DataDir, "bombvault.sqlite"),
 	}, nil
+}
+
+// macPaths are where a desktop instance on macOS keeps its files, in the
+// folders Mac apps use below home.
+func macPaths(home string) NativePaths {
+	app := path.Join(home, "Library", "Application Support", "BombVault")
+	data := path.Join(app, "Data")
+	return NativePaths{
+		DataDir:       data,
+		KeyFile:       path.Join(app, "Config", "app.key"),
+		HostMountRoot: "/",
+		BackupDir:     path.Join(app, "Backups"),
+		RestoreDir:    path.Join(home, "BombVault", "Restored"),
+		CacheDir:      path.Join(home, "Library", "Caches", "BombVault"),
+		ToolsDir:      path.Join(data, "bin"),
+	}
 }
 
 // belowRoot is the folder dir as a path relative to root, the form the

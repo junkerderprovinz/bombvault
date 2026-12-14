@@ -73,6 +73,7 @@ Until you pick another place, backups go to a folder on this computer:
 
 - Windows: `%LOCALAPPDATA%\BombVault Desktop\Backups`
 - Linux: `~/.local/share/bombvault-desktop`
+- macOS: `~/Library/Application Support/BombVault/Backups`
 
 Under **Storage locations** you can add others: a folder on another drive, such as a USB disk, or a remote that restic or rclone reaches, such as `rest:`, `s3:` or `rclone:`. With more than one location, BombVault copies each backup to the others right after it is made. **Copies on their own plan** gives the copies a schedule of their own instead.
 
@@ -129,12 +130,13 @@ Without that, the computer keeps its own folders and schedule. To have the serve
 
 ## Where the files are {#files}
 
-| | Windows | Linux and macOS |
-| --- | --- | --- |
-| Database, logs, restic and rclone | `%LOCALAPPDATA%\BombVault Desktop\Data` | `~/.local/state/bombvault-desktop` |
-| APP_KEY | `%LOCALAPPDATA%\BombVault Desktop\Data\app.key` | `~/.config/bombvault-desktop/app.key` |
-| Backups, until you pick another place | `%LOCALAPPDATA%\BombVault Desktop\Backups` | `~/.local/share/bombvault-desktop` |
-| Restored files | `%USERPROFILE%\BombVault\Restored` | `~/BombVault/Restored` |
+| | Windows | Linux | macOS |
+| --- | --- | --- | --- |
+| Database, logs, restic and rclone | `%LOCALAPPDATA%\BombVault Desktop\Data` | `~/.local/state/bombvault-desktop` | `~/Library/Application Support/BombVault/Data` |
+| APP_KEY | `%LOCALAPPDATA%\BombVault Desktop\Data\app.key` | `~/.config/bombvault-desktop/app.key` | `~/Library/Application Support/BombVault/Config/app.key` |
+| Backups, until you pick another place | `%LOCALAPPDATA%\BombVault Desktop\Backups` | `~/.local/share/bombvault-desktop` | `~/Library/Application Support/BombVault/Backups` |
+| restic's cache | in the data folder | in the data folder | `~/Library/Caches/BombVault` |
+| Restored files | `%USERPROFILE%\BombVault\Restored` | `~/BombVault/Restored` | `~/BombVault/Restored` |
 
 ## Uninstalling {#uninstall}
 

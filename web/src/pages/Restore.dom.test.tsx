@@ -47,6 +47,17 @@ vi.mock("../lib/api", async (importOriginal) => {
   };
 });
 
+vi.mock("../lib/disks", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../lib/disks")>()),
+  listDiskSets: vi.fn(async () => ({ ok: true, sets: [{ id: "d1", name: "Whole laptop", lastImage: 1_700_000_000 }] })),
+}));
+
+let asDesktop = false;
+vi.mock("../lib/usePlatform", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../lib/usePlatform")>()),
+  useDesktopApp: () => asDesktop,
+}));
+
 vi.mock("../lib/toast", () => ({ useToast: () => ({ push: () => {} }) }));
 
 vi.mock("../components/restore/StackWindow", async (importOriginal) => ({
@@ -147,6 +158,7 @@ const rail = () => screen.getByRole("listbox", { name: en["restoreWindow.backup"
 
 beforeEach(() => {
   openFindings = [];
+  asDesktop = false;
   progress = {};
   serveEntries(mocks);
   vi.mocked(api.listRuns).mockResolvedValue({ ok: true, runs: [] });
@@ -767,5 +779,14 @@ describe("restoring several entries", () => {
     await waitFor(() => expect(lines()[1].dataset.outcome).toBe("skipped"));
     expect(api.restore).toHaveBeenCalledWith("immich", RUNS[2].snapshotId, true, "local", false, false, { target: "beside" });
     expect(api.restoreVM).not.toHaveBeenCalled();
+  });
+
+  it("lists no disk images in a build that has none", async () => {
+    const { listDiskSets } = await import("../lib/disks");
+    asDesktop = true;
+    await renderPage();
+    await waitFor(() => expect(mocks.listItems).toHaveBeenCalled());
+    expect(listDiskSets).not.toHaveBeenCalled();
+    expect(screen.queryByText("Whole laptop")).toBeNull();
   });
 });
