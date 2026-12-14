@@ -136,29 +136,29 @@ export function BackupArt({ label }: { label: string }) {
   );
 }
 
-/** One disk is copied onto a second one, packet by packet. */
+/** One hard disk is copied onto a second one, packet by packet. */
 export function CloneArt({ label }: { label: string }) {
   return (
     <Scene label={label}>
       <Part name="source" layer={1}>
         <g className="glim-art-pop glim-art-idle">
-          <Kit name="cylinder" x={76} y={104} width={104} />
+          <Kit name="drive" x={76} y={104} width={120} />
         </g>
       </Part>
       <Part name="target" layer={3}>
         <g className="rescue-receive">
-          <Kit name="cylinder" x={248} y={104} width={104} />
+          <Kit name="drive" x={248} y={104} width={120} />
         </g>
       </Part>
       <Part name="packets" layer={4}>
-        {[0, 1, 2, 3].map((i) => (
-          <Flow key={i} from={[120, 104]} to={[204, 104]} beat={i}>
+        {[0, 1, 2].map((i) => (
+          <Flow key={i} from={[142, 104]} to={[182, 104]} beat={i}>
             <Packet />
           </Flow>
         ))}
       </Part>
       <Part name="glints" layer={6}>
-        <Glint x={290} y={46} size={16} />
+        <Glint x={300} y={42} size={16} />
       </Part>
     </Scene>
   );
