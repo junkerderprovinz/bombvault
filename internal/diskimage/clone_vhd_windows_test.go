@@ -37,7 +37,7 @@ attach vdisk
 convert gpt
 create partition efi size=100
 format quick fs=fat32 label="SYSTEM"
-create partition primary size=300
+create partition primary size=700
 format quick fs=ntfs label="Data"
 assign mount="%s"
 create partition primary size=100
@@ -107,9 +107,9 @@ func cloneVHD(t *testing.T, src diskimage.Source, from, to *vhd, grow string) (d
 func TestCloningAWindowsDiskOntoAnEqualDiskKeepsEveryPartitionsData(t *testing.T) {
 	needClone(t)
 	dir := t.TempDir()
-	a := newRecoveryVHD(t, dir, "a", 600)
+	a := newRecoveryVHD(t, dir, "a", 1024)
 	fillFiles(t, a.mount, 11)
-	b := newBlankVHD(t, dir, "b", 600)
+	b := newBlankVHD(t, dir, "b", 1024)
 
 	disk, used, got, back := cloneVHD(t, diskimage.NewSource(filepath.Join(dir, "state")), a, b, diskimage.GrowNone)
 	want := disk.Layout().Partitions
@@ -133,9 +133,9 @@ func TestCloningAWindowsDiskOntoAnEqualDiskKeepsEveryPartitionsData(t *testing.T
 func TestCloningAWindowsDiskOntoABiggerOneGrowsTheLastPartitionAndKeepsTheData(t *testing.T) {
 	needClone(t)
 	dir := t.TempDir()
-	a := newRecoveryVHD(t, dir, "a", 600)
+	a := newRecoveryVHD(t, dir, "a", 1024)
 	fillFiles(t, a.mount, 12)
-	b := newBlankVHD(t, dir, "b", 1200)
+	b := newBlankVHD(t, dir, "b", 1536)
 
 	disk, used, got, back := cloneVHD(t, diskimage.NewSource(filepath.Join(dir, "state")), a, b, diskimage.GrowLast)
 	want := disk.Layout().Partitions
