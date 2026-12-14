@@ -8,10 +8,16 @@
  * column, and the text version keeps the table searchable.
  *
  * Everything comes from .github/assets/comparison/comparison.json: the repo,
- * the accent of the app's column, the alt text, the legend, the note under the
- * picture, the programs in column order (the app itself with "self": true) and
- * the rows, each value one of yes, partly, no or unknown. The ink of each theme
- * is the band generator's, from .github/assets/section-headers.json.
+ * the alt text, the legend, the note under the picture, the programs in column
+ * order (the app itself with "self": true) and the rows, each value one of yes,
+ * partly, no or unknown. The ink of each theme is the band generator's, from
+ * .github/assets/section-headers.json.
+ *
+ * The picture carries as little text as it can. A value may be
+ * {"mark": "partly", "note": "paid"}, whose note only the text table shows, or
+ * {"text": "opt-in"} where no mark fits, drawn small and grey. Either may carry
+ * "md", the markdown the text table shows instead. A row without a single mark
+ * stays out of the picture, and {"section": "..."} starts a group of rows.
  *
  * A README with a second table keeps it in comparison-<name>.json, drawn to
  * comparison-<name>.svg and comparison-<name>-dark.svg, between the markers
@@ -101,16 +107,16 @@ function wrap(s, size, max) {
 
 // One unit is one pixel when GitHub shows the picture at width="100%" in its
 // 830px column, so the sizes below are what a reader sees on a desktop.
-const W = 830, LABEL = 15, LEAD = 20, NAME = 14, LEGEND = 14;
+const W = 830, LABEL = 15, LEAD = 20, NAME = 14, LEGEND = 14, CELL = 13, CELL_LEAD = 16;
 const LABEL_W = 340, INSET = 10, ROW_PAD = 14, TILT = Math.PI / 4;
 
 const THEMES = {
   "": {
-    ink: config.light, ground: "#ffffff", zebra: "#f6f8fa", accentFill: 0.18, accentEdge: 0.9,
+    ink: config.light, quiet: "#59636e", ground: "#ffffff", zebra: "#f6f8fa", plinth: "#cfd6de",
     yes: "#1a7f37", partly: "#bf8700", no: "#cf222e", unknown: "#59636e",
   },
   "-dark": {
-    ink: config.dark, ground: "#0d1117", zebra: "#151b23", accentFill: 0.13, accentEdge: 0.7,
+    ink: config.dark, quiet: "#9198a1", ground: "#0d1117", zebra: "#151b23", plinth: "#1c222b",
     yes: "#3fb950", partly: "#d29922", no: "#f85149", unknown: "#9198a1",
   },
 };
@@ -125,12 +131,34 @@ const marks = (t) => ({
 });
 const VALUES = Object.keys(marks(THEMES[""]));
 
-function mark(value, cx, cy, s = 1) {
+function mark(value, cx, cy, s = 1, set = "") {
   if (!VALUES.includes(value)) throw new Error(`unknown value ${value}`);
   return s === 1
-    ? `<use href="#${value}" x="${r(cx)}" y="${r(cy)}"/>`
-    : `<use href="#${value}" transform="translate(${r(cx)} ${r(cy)}) scale(${s})"/>`;
+    ? `<use href="#${value}${set}" x="${r(cx)}" y="${r(cy)}"/>`
+    : `<use href="#${value}${set}" transform="translate(${r(cx)} ${r(cy)}) scale(${s})"/>`;
 }
+
+// The app's own column stands as a yellow pillar in the house picture style:
+// lit in the upper left, a diagonal shade below, a stone plinth set off behind.
+// It looks the same in both themes, so the marks on it keep their light colours.
+const YELLOW = "#FFE600", YELLOW_SHADE = "#E9CF00", YELLOW_DETAIL = "#8a7a00";
+const onPillar = { ...THEMES[""], ground: YELLOW };
+
+function pillar(t, x, y, w, h) {
+  const cx = x + w / 2, cy = y + h / 2, d = h + w;
+  return [
+    `<clipPath id="pillar-lit"><polygon points="${r(cx - d)},${r(cy - d)} ${r(cx + d)},${r(cy - d)} ${r(cx - d)},${r(cy + d)}"/></clipPath>`,
+    `<rect x="${r(x + 4)}" y="${r(y + 5)}" width="${r(w)}" height="${r(h)}" rx="14" fill="${t.plinth}"/>`,
+    `<rect x="${r(x)}" y="${r(y)}" width="${r(w)}" height="${r(h)}" rx="14" fill="${YELLOW_SHADE}"/>`,
+    `<rect x="${r(x)}" y="${r(y)}" width="${r(w)}" height="${r(h)}" rx="14" fill="${YELLOW}" clip-path="url(#pillar-lit)"/>`,
+    ...[-1, 0, 1].map((k) => `<circle cx="${r(cx + k * 10)}" cy="${r(y + h - 7)}" r="2.2" fill="${YELLOW_DETAIL}"/>`),
+  ].join("\n  ");
+}
+
+const cellOf = (v) => (typeof v === "string" ? { mark: v } : v);
+
+const centred = (s, x, y, size, fill) =>
+  `<text x="${r(x)}" y="${r(y)}" text-anchor="middle" font-size="${size}" fill="${fill}">${escape(s)}</text>`;
 
 // "comparison.json" is the README's first table, "comparison-<name>.json" any
 // further one.
@@ -160,13 +188,26 @@ function build(name) {
   const headH = Math.ceil(Math.max(...nameW) * Math.sin(TILT) + 22);
 
   for (const row of data.rows) {
+    if (row.section) continue;
     if (row.values.length !== cols) throw new Error(`${row.label}: ${row.values.length} values for ${cols} programs`);
+    for (const c of row.values.map(cellOf)) {
+      if (c.mark && !VALUES.includes(c.mark)) throw new Error(`${row.label}: unknown value ${c.mark}`);
+      if (!c.mark && !c.text) throw new Error(`${row.label}: a value needs a mark or a text`);
+    }
   }
-  const rows = data.rows.map((row) => ({ ...row, lines: wrap(row.label, LABEL, LABEL_W - INSET * 2) }));
+  const rows = data.rows
+    .filter((row) => row.section || row.values.some((v) => cellOf(v).mark))
+    .map((row) => {
+      if (row.section) return { ...row };
+      const cells = row.values.map(cellOf).map((c) => ({ ...c, lines: c.mark ? [] : wrap(c.text, CELL, colW - 10) }));
+      return { ...row, cells, lines: wrap(row.label, LABEL, LABEL_W - INSET * 2) };
+    });
   let y = headH + 8;
   for (const row of rows) {
     row.y = y;
-    row.h = row.lines.length * LEAD + ROW_PAD;
+    row.h = row.section
+      ? 40
+      : Math.max(row.lines.length * LEAD, ...row.cells.map((c) => c.lines.length * CELL_LEAD)) + ROW_PAD;
     y += row.h;
   }
   const bodyEnd = y;
@@ -194,23 +235,36 @@ function build(name) {
 
   function table(t) {
     const parts = [];
-    rows.forEach((row, i) => {
-      if (i % 2 === 0) parts.push(`<rect x="0" y="${r(row.y)}" width="${r(tableW)}" height="${r(row.h)}" rx="6" fill="${t.zebra}"/>`);
+    // The stripes start over under each section heading.
+    let n = 0;
+    rows.forEach((row) => {
+      if (row.section) n = 0;
+      else if (n++ % 2 === 0) parts.push(`<rect x="0" y="${r(row.y)}" width="${r(tableW)}" height="${r(row.h)}" rx="6" fill="${t.zebra}"/>`);
     });
-    if (self >= 0) {
-      parts.push(`<rect x="${r(colX(self) + 1.5)}" y="${headH - 4}" width="${r(colW - 3)}" height="${r(bodyEnd - headH + 10)}" rx="8" fill="${data.accent}" fill-opacity="${t.accentFill}" stroke="${data.accent}" stroke-opacity="${t.accentEdge}" stroke-width="1.5"/>`);
-    }
+    if (self >= 0) parts.push(pillar(t, colX(self) + 3, headH - 6, colW - 6, bodyEnd - headH + 20));
     names.forEach((n, i) => {
       parts.push(text(n, colX(i) + colW / 2 + 2, headH - 12, NAME, t.ink, { weight: i === self ? 600 : 400, angle: -45 }));
     });
     parts.push(`<rect x="0" y="${headH + 2}" width="${r(tableW)}" height="2" rx="1" fill="${t.ink}"/>`);
     for (const row of rows) {
+      if (row.section) {
+        parts.push(text(row.section, INSET, row.y + 28, LABEL, t.ink, { weight: 600 }));
+        continue;
+      }
       const first = row.y + (row.h - row.lines.length * LEAD) / 2 + LEAD * 0.72;
       row.lines.forEach((l, k) => parts.push(text(l, INSET, first + k * LEAD, LABEL, t.ink)));
-      row.values.forEach((v, i) => parts.push(mark(v, colX(i) + colW / 2, row.y + row.h / 2)));
+      row.cells.forEach((c, i) => {
+        const cx = colX(i) + colW / 2;
+        if (c.mark) return parts.push(mark(c.mark, cx, row.y + row.h / 2, 1, i === self ? "-on" : ""));
+        const top = row.y + (row.h - c.lines.length * CELL_LEAD) / 2 + CELL_LEAD * 0.78;
+        c.lines.forEach((l, k) => parts.push(centred(l, cx, top + k * CELL_LEAD, CELL, t.quiet)));
+      });
     }
     const key = legend(t, bodyEnd + 34);
-    const shapes = Object.entries(marks(t)).map(([v, d]) => `<g id="${v}">${d}</g>`).join("");
+    const shapes = [
+      ...Object.entries(marks(t)).map(([v, d]) => `<g id="${v}">${d}</g>`),
+      ...(self >= 0 ? Object.entries(marks(onPillar)).map(([v, d]) => `<g id="${v}-on">${d}</g>`) : []),
+    ].join("");
     const H = Math.ceil(key.bottom + 8);
     return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="${STACK}">
   <defs>${shapes}</defs>
@@ -227,6 +281,11 @@ function build(name) {
 
   const tag = name && ` ${name.slice(1)}`;
   const EMOJI = { yes: "✅", partly: "⚠️", no: "❌", unknown: "❓" };
+  const cellText = (c) => {
+    const words = c.md ?? c.note ?? c.text;
+    if (!c.mark) return words;
+    return words ? `${EMOJI[c.mark]} ${words}` : EMOJI[c.mark];
+  };
   const RAW = `https://raw.githubusercontent.com/${data.repo}/main/.github/assets/comparison`;
   const head = data.programs.map((p) => (p.self ? `**${p.name}**` : p.name));
   const block = [
@@ -240,7 +299,11 @@ function build(name) {
     "",
     `| | ${head.join(" | ")} |`,
     `|---|${":---:|".repeat(cols)}`,
-    ...data.rows.map((row) => `| ${row.label} | ${row.values.map((v) => EMOJI[v]).join(" | ")} |`),
+    ...data.rows.map((row) =>
+      row.section
+        ? `| **${row.section}** |${" |".repeat(cols)}`
+        : `| ${row.label} | ${row.values.map((v) => cellText(cellOf(v))).join(" | ")} |`,
+    ),
     "",
     legendItems.map(({ v, label }) => `${EMOJI[v]} ${label}`).join(" · ") + ".",
     "",
