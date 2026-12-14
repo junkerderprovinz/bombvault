@@ -1571,6 +1571,8 @@ const ko: Partial<Translations> = {
   "dest.keyInstall.err.hostKey": "서버가 전과 다른 호스트 키를 보여 줍니다. 새로 설치했다면 /config/ssh/known_hosts에서 해당 줄을 지우세요. 그렇지 않다면 여기서 멈추세요.",
   "dest.keyInstall.err.noWayIn": "서버에 키를 추가할 SFTP도 셸도 없습니다. 키를 직접 두세요.",
   "dest.appPassword.tip": "2단계 인증 로그인이 켜져 있으면 일반 비밀번호는 통하지 않습니다. 계정의 보안 설정에서 앱 비밀번호를 만드세요.",
+  "dest.twoFactor.tip": "계정에서 2단계 인증 로그인을 사용하는 경우에만 필요합니다. 코드는 로그인을 설정할 때 한 번만 사용됩니다.",
+  "dest.filenKey.tip": "키는 Filen CLI 명령 filen export-api-key로 받을 수 있습니다. 2단계 인증을 사용하는 계정에서도 작동합니다.",
   "dest.example.ifUnsure": "확실하지 않으면 이것을 사용하세요.",
   "dest.example.v4Fails": "v4 서명이 작동하지 않을 때만 사용하세요.",
   "dest.example.defaultEndpoint": "기본 엔드포인트입니다. 확실하지 않으면 이것을 고르세요.",

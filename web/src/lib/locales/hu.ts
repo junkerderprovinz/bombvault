@@ -1581,6 +1581,8 @@ const hu: Partial<Translations> = {
   "dest.keyInstall.err.hostKey": "A szerver más gazdagépkulcsot mutat, mint korábban. Ha újratelepítették, töröld a sorát a /config/ssh/known_hosts fájlban. Ha nem, itt állj meg.",
   "dest.keyInstall.err.noWayIn": "A szerver sem SFTP-t, sem parancsértelmezőt nem kínál a kulcs hozzáadásához. Tedd fel a kulcsot kézzel.",
   "dest.appPassword.tip": "Kétlépcsős bejelentkezés mellett a szokásos jelszó nem működik. Hozz létre alkalmazásjelszót a fiókod biztonsági beállításaiban.",
+  "dest.twoFactor.tip": "Csak akkor kell, ha a fiókod kétlépcsős bejelentkezést használ. A kódot egyszer használjuk, a bejelentkezés beállításakor.",
+  "dest.filenKey.tip": "A kulcsot a Filen CLI filen export-api-key parancsával kapod meg. Kétlépcsős bejelentkezéssel védett fiókokkal is működik.",
   "dest.example.ifUnsure": "Ezt használd, ha bizonytalan vagy.",
   "dest.example.v4Fails": "Csak akkor használd, ha a v4-aláírás nem működik.",
   "dest.example.defaultEndpoint": "Az alapértelmezett végpont, jó választás, ha bizonytalan vagy.",

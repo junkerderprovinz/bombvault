@@ -1571,6 +1571,8 @@ const ja: Partial<Translations> = {
   "dest.keyInstall.err.hostKey": "サーバーが以前と違うホスト鍵を示しています。再セットアップしたのなら、/config/ssh/known_hosts からその行を削除してください。そうでなければ、ここで止めてください。",
   "dest.keyInstall.err.noWayIn": "サーバーには鍵を追加するための SFTP もシェルもありません。鍵を手動で置いてください。",
   "dest.appPassword.tip": "2 要素認証のログインが有効だと通常のパスワードは使えません。アカウントのセキュリティ設定でアプリパスワードを作成してください。",
+  "dest.twoFactor.tip": "アカウントで 2 要素認証のサインインを使っている場合のみ必要です。コードはサインインの設定時に 1 回だけ使われます。",
+  "dest.filenKey.tip": "キーは Filen CLI のコマンド filen export-api-key で取得できます。2 要素認証を使っているアカウントでも利用できます。",
   "dest.example.ifUnsure": "迷ったらこちらを使います。",
   "dest.example.v4Fails": "v4 署名が使えない場合だけこちらを使います。",
   "dest.example.defaultEndpoint": "既定のエンドポイント。迷ったらこれで十分です。",

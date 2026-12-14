@@ -1576,6 +1576,8 @@ const nl: Partial<Translations> = {
   "dest.keyInstall.err.hostKey": "De server toont een andere hostsleutel dan eerder. Is hij opnieuw ingericht, verwijder dan zijn regel in /config/ssh/known_hosts. Zo niet, stop dan hier.",
   "dest.keyInstall.err.noWayIn": "De server biedt geen SFTP en geen shell om de sleutel mee toe te voegen. Zet de sleutel met de hand erop.",
   "dest.appPassword.tip": "Staat tweestapsverificatie aan voor het inloggen, dan werkt het gewone wachtwoord niet. Maak een app-wachtwoord aan in de beveiligingsinstellingen van je account.",
+  "dest.twoFactor.tip": "Alleen nodig als je account tweestapsinloggen gebruikt. De code wordt één keer gebruikt, terwijl het inloggen wordt ingesteld.",
+  "dest.filenKey.tip": "Haal de sleutel op met het Filen CLI-commando filen export-api-key. Het werkt ook voor accounts met tweestapsinloggen.",
   "dest.example.ifUnsure": "Gebruik deze bij twijfel.",
   "dest.example.v4Fails": "Gebruik deze alleen als v4-handtekeningen niet werken.",
   "dest.example.defaultEndpoint": "Het standaard-endpoint, een goede keuze bij twijfel.",

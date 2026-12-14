@@ -494,6 +494,8 @@ const ms: Partial<Translations> = {
   "dest.keyInstall.err.hostKey": "Pelayan menunjukkan kunci hos yang berbeza daripada sebelum ini. Jika ia dipasang semula, padamkan barisnya dalam /config/ssh/known_hosts. Jika tidak, berhenti di sini.",
   "dest.keyInstall.err.noWayIn": "Pelayan tidak menawarkan SFTP mahupun shell untuk menambah kunci. Letakkan kunci secara manual.",
   "dest.appPassword.tip": "Apabila log masuk dua faktor dihidupkan, kata laluan biasa tidak berfungsi. Cipta kata laluan aplikasi dalam tetapan keselamatan akaun anda.",
+  "dest.twoFactor.tip": "Hanya diperlukan jika akaun anda menggunakan log masuk dua faktor. Kod digunakan sekali, semasa log masuk disediakan.",
+  "dest.filenKey.tip": "Dapatkan kunci dengan arahan Filen CLI filen export-api-key. Ia juga berfungsi untuk akaun dengan log masuk dua faktor.",
   "dest.example.ifUnsure": "Guna ini jika tidak pasti.",
   "dest.example.v4Fails": "Guna ini hanya jika tandatangan v4 tidak berfungsi.",
   "dest.example.defaultEndpoint": "Titik akhir lalai, pilihan baik jika tidak pasti.",

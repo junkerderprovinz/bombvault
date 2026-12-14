@@ -494,6 +494,8 @@ const eu: Partial<Translations> = {
   "dest.keyInstall.err.hostKey": "Zerbitzariak lehen baino ostalari-gako desberdina erakusten du. Berriro konfiguratu bada, ezabatu bere lerroa /config/ssh/known_hosts fitxategian. Bestela, gelditu hemen.",
   "dest.keyInstall.err.noWayIn": "Zerbitzariak ez du ez SFTP ez shellik eskaintzen gakoa gehitzeko. Jarri gakoa eskuz.",
   "dest.appPassword.tip": "Saio-hasieran bi faktoreko autentifikazioa aktibatuta dagoenean, pasahitz normalak ez du balio. Sortu aplikazio-pasahitz bat zure kontuaren segurtasun-ezarpenetan.",
+  "dest.twoFactor.tip": "Zure kontuak bi urratseko saio-hasiera erabiltzen badu bakarrik behar da. Kodea behin erabiltzen da, saio-hasiera konfiguratzean.",
+  "dest.filenKey.tip": "Lortu gakoa Filen CLI komandoarekin: filen export-api-key. Bi urratseko saio-hasiera duten kontuekin ere funtzionatzen du.",
   "dest.example.ifUnsure": "Erabili hau zalantzarik baduzu.",
   "dest.example.v4Fails": "Erabili hau v4 sinadurek funtzionatzen ez badute bakarrik.",
   "dest.example.defaultEndpoint": "Amaiera-puntu lehenetsia, aukera ona zalantzarik baduzu.",

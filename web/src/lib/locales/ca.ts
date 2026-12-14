@@ -494,6 +494,8 @@ const ca: Partial<Translations> = {
   "dest.keyInstall.err.hostKey": "El servidor mostra una clau d'amfitrió diferent de la d'abans. Si s'ha configurat de nou, esborra'n la línia a /config/ssh/known_hosts. Si no, atura't aquí.",
   "dest.keyInstall.err.noWayIn": "El servidor no ofereix ni SFTP ni un intèrpret d'ordres per afegir la clau. Posa la clau a mà.",
   "dest.appPassword.tip": "Amb l'autenticació de dos factors activada a l'inici de sessió, la contrasenya normal no funciona. Crea una contrasenya d'aplicació a la configuració de seguretat del teu compte.",
+  "dest.twoFactor.tip": "Només cal si el vostre compte utilitza l'inici de sessió amb dos factors. El codi s'utilitza una sola vegada, mentre es configura l'inici de sessió.",
+  "dest.filenKey.tip": "Obteniu la clau amb l'ordre de Filen CLI filen export-api-key. També funciona amb comptes que tenen l'inici de sessió amb dos factors.",
   "dest.example.ifUnsure": "Fes servir aquesta si no n'estàs segur.",
   "dest.example.v4Fails": "Fes servir aquesta només si les signatures v4 no funcionen.",
   "dest.example.defaultEndpoint": "El punt final per defecte, una bona tria si no n'estàs segur.",

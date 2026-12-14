@@ -1576,6 +1576,8 @@ const no: Partial<Translations> = {
   "dest.keyInstall.err.hostKey": "Serveren viser en annen vertsnøkkel enn før. Hvis den er satt opp på nytt, slett linjen dens i /config/ssh/known_hosts. Hvis ikke, stopp her.",
   "dest.keyInstall.err.noWayIn": "Serveren tilbyr verken SFTP eller et skall å legge til nøkkelen med. Legg nøkkelen på for hånd.",
   "dest.appPassword.tip": "Med tofaktorpålogging på fungerer ikke det vanlige passordet. Opprett et app-passord i sikkerhetsinnstillingene til kontoen din.",
+  "dest.twoFactor.tip": "Trengs bare hvis kontoen din bruker tofaktorinnlogging. Koden brukes én gang, mens innloggingen settes opp.",
+  "dest.filenKey.tip": "Hent nøkkelen med Filen CLI-kommandoen filen export-api-key. Den fungerer også for kontoer med tofaktorinnlogging.",
   "dest.example.ifUnsure": "Bruk denne hvis du er usikker.",
   "dest.example.v4Fails": "Bruk denne bare hvis v4-signaturer ikke fungerer.",
   "dest.example.defaultEndpoint": "Standardendepunktet, et godt valg hvis du er usikker.",

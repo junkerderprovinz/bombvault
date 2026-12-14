@@ -1588,6 +1588,8 @@ const fi: Partial<Translations> = {
   "dest.keyInstall.err.hostKey": "Palvelin näyttää eri isäntäavaimen kuin ennen. Jos se on asennettu uudelleen, poista sen rivi tiedostosta /config/ssh/known_hosts. Jos ei, älä jatka.",
   "dest.keyInstall.err.noWayIn": "Palvelin ei tarjoa SFTP:tä eikä komentotulkkia avaimen lisäämiseen. Vie avain käsin.",
   "dest.appPassword.tip": "Kun kaksivaiheinen kirjautuminen on käytössä, tavallinen salasana ei toimi. Luo sovelluskohtainen salasana tilisi suojausasetuksissa.",
+  "dest.twoFactor.tip": "Tarvitaan vain, jos tilisi käyttää kaksivaiheista tunnistautumista. Koodia käytetään kerran, kun kirjautumista otetaan käyttöön.",
+  "dest.filenKey.tip": "Hae avain Filen CLI -komennolla filen export-api-key. Se toimii myös tileillä, joilla on kaksivaiheinen tunnistautuminen.",
   "dest.example.ifUnsure": "Käytä tätä, jos et ole varma.",
   "dest.example.v4Fails": "Käytä tätä vain, jos v4-allekirjoitukset eivät toimi.",
   "dest.example.defaultEndpoint": "Oletuspäätepiste, hyvä valinta, jos et ole varma.",

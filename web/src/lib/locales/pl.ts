@@ -1574,6 +1574,8 @@ const pl: Partial<Translations> = {
   "dest.keyInstall.err.hostKey": "Serwer pokazuje inny klucz hosta niż wcześniej. Jeśli został skonfigurowany od nowa, usuń jego wiersz w /config/ssh/known_hosts. Jeśli nie, zatrzymaj się tutaj.",
   "dest.keyInstall.err.noWayIn": "Serwer nie oferuje ani SFTP, ani powłoki do dodania klucza. Umieść klucz ręcznie.",
   "dest.appPassword.tip": "Przy włączonym logowaniu dwuskładnikowym zwykłe hasło nie działa. Utwórz hasło aplikacji w ustawieniach zabezpieczeń konta.",
+  "dest.twoFactor.tip": "Potrzebny tylko wtedy, gdy Twoje konto korzysta z logowania dwuskładnikowego. Kod jest używany raz, podczas konfiguracji logowania.",
+  "dest.filenKey.tip": "Klucz uzyskasz poleceniem Filen CLI filen export-api-key. Działa też dla kont z logowaniem dwuskładnikowym.",
   "dest.example.ifUnsure": "Użyj tego, jeśli nie masz pewności.",
   "dest.example.v4Fails": "Użyj tego tylko wtedy, gdy podpisy v4 nie działają.",
   "dest.example.defaultEndpoint": "Domyślny punkt końcowy, dobry wybór, jeśli nie masz pewności.",

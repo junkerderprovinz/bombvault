@@ -1579,6 +1579,8 @@ const vi: Partial<Translations> = {
   "dest.keyInstall.err.hostKey": "Máy chủ hiển thị khóa máy chủ khác với trước đây. Nếu nó được cài lại, hãy xóa dòng của nó trong /config/ssh/known_hosts. Nếu không, hãy dừng lại ở đây.",
   "dest.keyInstall.err.noWayIn": "Máy chủ không có SFTP lẫn shell để thêm khóa. Hãy đặt khóa thủ công.",
   "dest.appPassword.tip": "Khi bật đăng nhập hai bước, mật khẩu thông thường không dùng được. Hãy tạo mật khẩu ứng dụng trong phần cài đặt bảo mật của tài khoản.",
+  "dest.twoFactor.tip": "Chỉ cần khi tài khoản của bạn dùng đăng nhập hai bước. Mã chỉ được dùng một lần, trong lúc thiết lập đăng nhập.",
+  "dest.filenKey.tip": "Lấy khóa bằng lệnh Filen CLI filen export-api-key. Lệnh này cũng dùng được cho tài khoản có đăng nhập hai bước.",
   "dest.example.ifUnsure": "Dùng mục này nếu không chắc.",
   "dest.example.v4Fails": "Chỉ dùng mục này khi chữ ký v4 không hoạt động.",
   "dest.example.defaultEndpoint": "Điểm cuối mặc định, lựa chọn tốt nếu không chắc.",

@@ -1588,6 +1588,8 @@ const tr: Partial<Translations> = {
   "dest.keyInstall.err.hostKey": "Sunucu öncekinden farklı bir ana bilgisayar anahtarı gösteriyor. Yeniden kurulduysa /config/ssh/known_hosts içindeki satırını sil. Kurulmadıysa burada dur.",
   "dest.keyInstall.err.noWayIn": "Sunucu anahtarı eklemek için ne SFTP ne de kabuk sunuyor. Anahtarı elle koy.",
   "dest.appPassword.tip": "Oturum açmada iki faktörlü kimlik doğrulama açıkken normal parola çalışmaz. Hesabının güvenlik ayarlarında bir uygulama parolası oluştur.",
+  "dest.twoFactor.tip": "Yalnızca hesabınız iki adımlı doğrulamayla giriş kullanıyorsa gerekir. Kod, girişin kurulumu sırasında bir kez kullanılır.",
+  "dest.filenKey.tip": "Anahtarı Filen CLI komutuyla alabilirsiniz: filen export-api-key. İki adımlı doğrulaması olan hesaplarda da çalışır.",
   "dest.example.ifUnsure": "Emin değilsen bunu kullan.",
   "dest.example.v4Fails": "Bunu yalnızca v4 imzaları çalışmazsa kullan.",
   "dest.example.defaultEndpoint": "Varsayılan uç nokta, emin değilsen iyi bir seçim.",

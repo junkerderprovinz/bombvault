@@ -1586,6 +1586,8 @@ const cs: Partial<Translations> = {
   "dest.keyInstall.err.hostKey": "Server ukazuje jiný klíč hostitele než dřív. Pokud byl nastaven znovu, smaž jeho řádek v /config/ssh/known_hosts. Pokud ne, dál nepokračuj.",
   "dest.keyInstall.err.noWayIn": "Server nenabízí SFTP ani shell, kterým by šlo klíč přidat. Ulož klíč ručně.",
   "dest.appPassword.tip": "Při zapnutém dvoufázovém přihlášení běžné heslo nefunguje. Vytvoř heslo aplikace v nastavení zabezpečení svého účtu.",
+  "dest.twoFactor.tip": "Potřeba jen tehdy, když váš účet používá dvoufázové přihlášení. Kód se použije jednou, při nastavení přihlášení.",
+  "dest.filenKey.tip": "Klíč získáte příkazem Filen CLI filen export-api-key. Funguje i u účtů s dvoufázovým přihlášením.",
   "dest.example.ifUnsure": "Použij, pokud si nejsi jistý.",
   "dest.example.v4Fails": "Použij, jen pokud nefungují podpisy v4.",
   "dest.example.defaultEndpoint": "Výchozí koncový bod, dobrá volba, pokud si nejsi jistý.",

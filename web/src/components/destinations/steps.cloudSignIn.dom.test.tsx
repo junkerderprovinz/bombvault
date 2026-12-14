@@ -10,7 +10,7 @@ vi.mock("../../lib/useCloudCredSets", async (importOriginal) => ({
   useCloudCredSets: () => [],
 }));
 
-const { SignInBody } = await import("./steps");
+const { SignInBody, DraftField } = await import("./steps");
 
 const cloud = (id: string, backend: string, auth: Provider["auth"]): Provider =>
   ({ id, name: id, backend, route: "rclone", group: "cloud", auth }) as Provider;
@@ -76,4 +76,23 @@ it("lets the drive rclone's setup asks about be picked", async () => {
     fireEvent.click(screen.getByRole("option", { name: "Team (business)" }));
   });
   expect(setSetting).toHaveBeenCalledWith("config_driveid", "b");
+});
+
+it("tells where the Filen API key comes from and when Internxt needs a code", async () => {
+  const option = (name: string) => ({ name, help: "rclone's own help", required: false, secret: true, password: false, advanced: false, essential: true, type: "string", default: "" });
+  const field = (picked: Provider, name: string) => (
+    <I18nProvider>
+      <DraftField draft={draft(picked)} option={option(name)} />
+    </I18nProvider>
+  );
+  await act(async () => {
+    render(field(cloud("filen", "filen", "login"), "api_key"));
+  });
+  expect(screen.getByLabelText(/filen export-api-key/)).toBeTruthy();
+
+  cleanup();
+  await act(async () => {
+    render(field(cloud("internxt", "internxt", "login"), "2fa"));
+  });
+  expect(screen.getByLabelText(/Only needed if your account uses two-factor sign-in/)).toBeTruthy();
 });

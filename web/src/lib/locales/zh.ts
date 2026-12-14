@@ -1579,6 +1579,8 @@ const zh: Partial<Translations> = {
   "dest.keyInstall.err.hostKey": "服务器显示的主机密钥与之前不同。如果它是重新安装的，请删除 /config/ssh/known_hosts 中它的那一行。如果不是，请就此停下。",
   "dest.keyInstall.err.noWayIn": "服务器既不提供 SFTP，也不提供可以添加密钥的 shell。请手动放置密钥。",
   "dest.appPassword.tip": "开启两步验证登录后，普通密码无法使用。请在账户的安全设置中创建应用专用密码。",
+  "dest.twoFactor.tip": "仅当你的账户使用两步验证登录时才需要。该验证码只在设置登录时使用一次。",
+  "dest.filenKey.tip": "用 Filen CLI 命令 filen export-api-key 获取密钥。它也适用于启用了两步验证的账户。",
   "dest.example.ifUnsure": "不确定时用这个。",
   "dest.example.v4Fails": "仅在 v4 签名不可用时使用。",
   "dest.example.defaultEndpoint": "默认端点，不确定时选它即可。",

@@ -1577,6 +1577,8 @@ const ro: Partial<Translations> = {
   "dest.keyInstall.err.hostKey": "Serverul arată o altă cheie de gazdă decât înainte. Dacă a fost configurat din nou, șterge-i rândul din /config/ssh/known_hosts. Dacă nu, oprește-te aici.",
   "dest.keyInstall.err.noWayIn": "Serverul nu oferă nici SFTP, nici un shell prin care să se adauge cheia. Pune cheia de mână.",
   "dest.appPassword.tip": "Cu conectarea cu doi factori activă, parola obișnuită nu funcționează. Creează o parolă de aplicație în setările de securitate ale contului.",
+  "dest.twoFactor.tip": "Este necesar doar dacă contul tău folosește autentificarea cu doi factori. Codul se folosește o singură dată, la configurarea autentificării.",
+  "dest.filenKey.tip": "Obține cheia cu comanda Filen CLI filen export-api-key. Funcționează și pentru conturile cu autentificare cu doi factori.",
   "dest.example.ifUnsure": "Folosește asta dacă nu ești sigur.",
   "dest.example.v4Fails": "Folosește asta doar dacă semnăturile v4 nu merg.",
   "dest.example.defaultEndpoint": "Endpoint-ul implicit, o alegere bună dacă nu ești sigur.",

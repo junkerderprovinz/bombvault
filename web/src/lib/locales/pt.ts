@@ -1576,6 +1576,8 @@ const pt: Partial<Translations> = {
   "dest.keyInstall.err.hostKey": "O servidor mostra uma chave de anfitrião diferente da de antes. Se foi configurado de novo, apaga a linha dele em /config/ssh/known_hosts. Se não, para aqui.",
   "dest.keyInstall.err.noWayIn": "O servidor não oferece nem SFTP nem uma shell para adicionar a chave. Coloca a chave à mão.",
   "dest.appPassword.tip": "Com a autenticação de dois fatores ativa no início de sessão, a palavra-passe normal não funciona. Cria uma palavra-passe de aplicação nas definições de segurança da tua conta.",
+  "dest.twoFactor.tip": "Só é preciso se a sua conta usar o início de sessão com dois fatores. O código é usado uma vez, enquanto o início de sessão é configurado.",
+  "dest.filenKey.tip": "Obtenha a chave com o comando do Filen CLI filen export-api-key. Funciona também em contas com início de sessão com dois fatores.",
   "dest.example.ifUnsure": "Use esta em caso de dúvida.",
   "dest.example.v4Fails": "Use esta só se as assinaturas v4 não funcionarem.",
   "dest.example.defaultEndpoint": "O endpoint padrão, boa escolha em caso de dúvida.",

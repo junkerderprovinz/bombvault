@@ -494,6 +494,8 @@ const lt: Partial<Translations> = {
   "dest.keyInstall.err.hostKey": "Serveris rodo kitokį pagrindinio kompiuterio raktą nei anksčiau. Jei jis buvo įdiegtas iš naujo, ištrink jo eilutę faile /config/ssh/known_hosts. Jei ne, čia sustok.",
   "dest.keyInstall.err.noWayIn": "Serveris nesiūlo nei SFTP, nei apvalkalo raktui pridėti. Padėk raktą rankiniu būdu.",
   "dest.appPassword.tip": "Įjungus dviejų veiksnių prisijungimą, įprastas slaptažodis neveikia. Sukurk programos slaptažodį savo paskyros saugumo nustatymuose.",
+  "dest.twoFactor.tip": "Reikalingas tik tada, kai jūsų paskyra naudoja dviejų veiksnių prisijungimą. Kodas naudojamas vieną kartą, kai nustatomas prisijungimas.",
+  "dest.filenKey.tip": "Raktą gausite Filen CLI komanda filen export-api-key. Ji veikia ir paskyroms su dviejų veiksnių prisijungimu.",
   "dest.example.ifUnsure": "Naudok, jei abejoji.",
   "dest.example.v4Fails": "Naudok tik tada, kai v4 parašai neveikia.",
   "dest.example.defaultEndpoint": "Numatytasis galinis taškas, geras pasirinkimas, jei abejoji.",

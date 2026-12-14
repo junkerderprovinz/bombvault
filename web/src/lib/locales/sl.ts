@@ -494,6 +494,8 @@ const sl: Partial<Translations> = {
   "dest.keyInstall.err.hostKey": "Strežnik kaže drug ključ gostitelja kot prej. Če je bil na novo nameščen, izbriši njegovo vrstico v /config/ssh/known_hosts. Če ne, se ustavi tukaj.",
   "dest.keyInstall.err.noWayIn": "Strežnik ne ponuja ne SFTP ne lupine, s katero bi dodali ključ. Postavi ključ ročno.",
   "dest.appPassword.tip": "Z vklopljeno dvostopenjsko prijavo navadno geslo ne deluje. Ustvari geslo aplikacije v varnostnih nastavitvah svojega računa.",
+  "dest.twoFactor.tip": "Potrebna je le, če vaš račun uporablja dvostopenjsko prijavo. Koda se uporabi enkrat, med nastavitvijo prijave.",
+  "dest.filenKey.tip": "Ključ dobite z ukazom Filen CLI filen export-api-key. Deluje tudi za račune z dvostopenjsko prijavo.",
   "dest.example.ifUnsure": "Uporabi to, če nisi prepričan.",
   "dest.example.v4Fails": "Uporabi to samo, če podpisi v4 ne delujejo.",
   "dest.example.defaultEndpoint": "Privzeta končna točka, dobra izbira, če nisi prepričan.",

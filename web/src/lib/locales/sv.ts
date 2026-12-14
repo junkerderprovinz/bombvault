@@ -1588,6 +1588,8 @@ const sv: Partial<Translations> = {
   "dest.keyInstall.err.hostKey": "Servern visar en annan värdnyckel än tidigare. Om den har satts upp på nytt, ta bort dess rad i /config/ssh/known_hosts. Om inte, stanna här.",
   "dest.keyInstall.err.noWayIn": "Servern erbjuder varken SFTP eller ett skal att lägga till nyckeln med. Lägg på nyckeln för hand.",
   "dest.appPassword.tip": "Är tvåstegsverifiering påslagen för inloggningen fungerar det vanliga lösenordet inte. Skapa ett applösenord i kontots säkerhetsinställningar.",
+  "dest.twoFactor.tip": "Behövs bara om ditt konto använder tvåstegsinloggning. Koden används en gång, medan inloggningen ställs in.",
+  "dest.filenKey.tip": "Hämta nyckeln med Filen CLI-kommandot filen export-api-key. Det fungerar även för konton med tvåstegsinloggning.",
   "dest.example.ifUnsure": "Använd den här om du är osäker.",
   "dest.example.v4Fails": "Använd den här bara om v4-signaturer inte fungerar.",
   "dest.example.defaultEndpoint": "Standardslutpunkten, ett bra val om du är osäker.",

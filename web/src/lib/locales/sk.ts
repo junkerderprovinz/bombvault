@@ -494,6 +494,8 @@ const sk: Partial<Translations> = {
   "dest.keyInstall.err.hostKey": "Server ukazuje iný kľúč hostiteľa ako predtým. Ak bol nastavený nanovo, zmaž jeho riadok v /config/ssh/known_hosts. Ak nie, ďalej nepokračuj.",
   "dest.keyInstall.err.noWayIn": "Server neponúka SFTP ani shell, ktorým by sa dal kľúč pridať. Ulož kľúč ručne.",
   "dest.appPassword.tip": "So zapnutým dvojfaktorovým prihlásením bežné heslo nefunguje. Vytvor heslo aplikácie v nastaveniach zabezpečenia svojho účtu.",
+  "dest.twoFactor.tip": "Potrebný len vtedy, ak váš účet používa dvojfaktorové prihlásenie. Kód sa použije raz, pri nastavovaní prihlásenia.",
+  "dest.filenKey.tip": "Kľúč získate príkazom Filen CLI filen export-api-key. Funguje aj pre účty s dvojfaktorovým prihlásením.",
   "dest.example.ifUnsure": "Použi, ak si nie si istý.",
   "dest.example.v4Fails": "Použi, len ak nefungujú podpisy v4.",
   "dest.example.defaultEndpoint": "Predvolený koncový bod, dobrá voľba, ak si nie si istý.",

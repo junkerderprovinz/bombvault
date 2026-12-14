@@ -494,6 +494,8 @@ const is: Partial<Translations> = {
   "dest.keyInstall.err.hostKey": "Þjónninn sýnir annan hýsillykil en áður. Ef hann var settur upp að nýju skaltu eyða línu hans í /config/ssh/known_hosts. Ef ekki, stoppaðu hér.",
   "dest.keyInstall.err.noWayIn": "Þjónninn býður hvorki SFTP né skel til að bæta lyklinum við. Settu lykilinn á handvirkt.",
   "dest.appPassword.tip": "Ef tveggja þátta auðkenning er virk við innskráningu virkar venjulega lykilorðið ekki. Búðu til forritslykilorð í öryggisstillingum aðgangsins þíns.",
+  "dest.twoFactor.tip": "Aðeins nauðsynlegur ef reikningurinn þinn notar tveggja þátta innskráningu. Kóðinn er notaður einu sinni, þegar innskráningin er sett upp.",
+  "dest.filenKey.tip": "Fáðu lykilinn með Filen CLI skipuninni filen export-api-key. Hún virkar líka fyrir reikninga með tveggja þátta innskráningu.",
   "dest.example.ifUnsure": "Notaðu þetta ef þú ert óviss.",
   "dest.example.v4Fails": "Notaðu þetta aðeins ef v4-undirskriftir virka ekki.",
   "dest.example.defaultEndpoint": "Sjálfgefinn endapunktur, góður kostur ef þú ert óviss.",

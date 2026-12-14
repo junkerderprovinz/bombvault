@@ -61,7 +61,7 @@ var essential = map[string]map[string]bool{
 	"iclouddrive":          {"apple_id": true, "password": true, "trust_token": true, "cookies": true},
 	"mailru":               {"user": true, "pass": true},
 	"filen":                {"email": true, "password": true, "api_key": true},
-	"internxt":             {"email": true, "pass": true},
+	"internxt":             {"email": true, "pass": true, "2fa": true},
 	"pikpak":               {"user": true, "pass": true},
 	"azureblob":            {"account": true, "key": true},
 	"azurefiles":           {"account": true, "key": true, "share_name": true},
@@ -106,6 +106,12 @@ var offered = map[string]map[string]bool{
 	"sharefile": {"endpoint": true},
 }
 
+// added lists, per backend, settings the form takes that rclone has no option
+// for, because its own setup asks for them in a question.
+var added = map[string][]rcloneOption{
+	"internxt": {{Name: "2fa", Help: "Two-factor authentication code of the account"}},
+}
+
 // rcloneOption is one option as `rclone config providers` prints it.
 type rcloneOption struct {
 	Name       string
@@ -147,7 +153,7 @@ func ParseBackends(raw []byte) (map[string]Backend, error) {
 			continue
 		}
 		be := Backend{Name: b.Name, Description: b.Description, Options: []Option{}}
-		for _, o := range b.Options {
+		for _, o := range append(b.Options, added[b.Name]...) {
 			be.Options = append(be.Options, toOption(b.Name, o))
 		}
 		sort.SliceStable(be.Options, func(i, j int) bool {

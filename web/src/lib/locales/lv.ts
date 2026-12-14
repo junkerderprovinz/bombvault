@@ -494,6 +494,8 @@ const lv: Partial<Translations> = {
   "dest.keyInstall.err.hostKey": "Serveris rāda citu resursdatora atslēgu nekā iepriekš. Ja tas iestatīts no jauna, izdzēsiet tā rindu failā /config/ssh/known_hosts. Ja nē, apstājieties šeit.",
   "dest.keyInstall.err.noWayIn": "Serveris nepiedāvā ne SFTP, ne čaulu atslēgas pievienošanai. Nolieciet atslēgu ar roku.",
   "dest.appPassword.tip": "Ja ieslēgta divfaktoru pierakstīšanās, parastā parole nedarbojas. Izveidojiet lietotnes paroli sava konta drošības iestatījumos.",
+  "dest.twoFactor.tip": "Vajadzīgs tikai tad, ja jūsu kontam ir divfaktoru pieteikšanās. Kodu izmanto vienreiz, kamēr tiek iestatīta pieteikšanās.",
+  "dest.filenKey.tip": "Atslēgu iegūst ar Filen CLI komandu filen export-api-key. Tā darbojas arī kontiem ar divfaktoru pieteikšanos.",
   "dest.example.ifUnsure": "Izmanto šo, ja neesi pārliecināts.",
   "dest.example.v4Fails": "Izmanto šo tikai tad, ja v4 paraksti nedarbojas.",
   "dest.example.defaultEndpoint": "Noklusējuma galapunkts, laba izvēle, ja neesi pārliecināts.",

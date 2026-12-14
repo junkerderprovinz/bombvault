@@ -494,6 +494,8 @@ const gl: Partial<Translations> = {
   "dest.keyInstall.err.hostKey": "O servidor amosa unha chave de host distinta da de antes. Se se configurou de novo, borra a súa liña en /config/ssh/known_hosts. Se non, detente aquí.",
   "dest.keyInstall.err.noWayIn": "O servidor non ofrece nin SFTP nin un shell para engadir a chave. Pon a chave a man.",
   "dest.appPassword.tip": "Co inicio de sesión con autenticación de dous factores activado, o contrasinal normal non funciona. Crea un contrasinal de aplicación na configuración de seguranza da túa conta.",
+  "dest.twoFactor.tip": "Só fai falta se a túa conta usa o inicio de sesión de dous factores. O código úsase unha vez, mentres se configura o inicio de sesión.",
+  "dest.filenKey.tip": "Obtén a chave coa orde de Filen CLI filen export-api-key. Tamén funciona con contas que usan o inicio de sesión de dous factores.",
   "dest.example.ifUnsure": "Usa esta se non estás seguro.",
   "dest.example.v4Fails": "Usa esta só se as sinaturas v4 non funcionan.",
   "dest.example.defaultEndpoint": "O endpoint predeterminado, boa opción se non estás seguro.",

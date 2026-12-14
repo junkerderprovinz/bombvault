@@ -1580,6 +1580,8 @@ const fr: Partial<Translations> = {
   "dest.keyInstall.err.hostKey": "Le serveur présente une autre clé d'hôte qu'avant. S'il a été réinstallé, supprimez sa ligne dans /config/ssh/known_hosts. Sinon, arrêtez-vous ici.",
   "dest.keyInstall.err.noWayIn": "Le serveur n'offre ni SFTP ni shell pour ajouter la clé. Déposez la clé à la main.",
   "dest.appPassword.tip": "Avec la connexion à deux facteurs, le mot de passe habituel ne fonctionne pas. Créez un mot de passe d'application dans les paramètres de sécurité de votre compte.",
+  "dest.twoFactor.tip": "Nécessaire seulement si votre compte utilise la connexion à deux facteurs. Le code sert une seule fois, pendant la configuration de la connexion.",
+  "dest.filenKey.tip": "Obtenez la clé avec la commande Filen CLI filen export-api-key. Elle fonctionne aussi pour les comptes avec connexion à deux facteurs.",
   "dest.example.ifUnsure": "À utiliser en cas de doute.",
   "dest.example.v4Fails": "À utiliser seulement si les signatures v4 ne marchent pas.",
   "dest.example.defaultEndpoint": "Le point de terminaison par défaut, un bon choix en cas de doute.",
