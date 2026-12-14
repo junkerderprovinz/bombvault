@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
 
 import type { FileEntry } from "../../lib/api";
-import { extractImageFiles, listImageFiles, type DiskImage } from "../../lib/disks";
+import { extractImageFiles, getImageMounts, imageDownloadURL, listImageFiles, mountImage, unmountImage, type DiskImage, type ImageMount } from "../../lib/disks";
 import { useT } from "../../lib/i18n";
 import { placementErrorText } from "../../lib/placementCodes";
 import { formatRecent } from "../../lib/reltime";
 import { useToast } from "../../lib/toast";
 import { Button } from "../Button";
 import { FolderBrowser } from "../FolderBrowser";
+import { IconLink, IconUnlink } from "../glyphs";
 import { IconDownload } from "../navGlyphs";
 import { Selector } from "../Selector";
 import { SnapshotFileTree, type LazyFolders } from "../SnapshotFileTree";
@@ -34,6 +35,10 @@ export function ImageBrowser({ images, startImage, hostMountRoot, startFolder = 
   const [next, setNext] = useState<Map<string, string>>(new Map());
   const [opened, setOpened] = useState<Set<string>>(new Set());
   const [inFlight, setInFlight] = useState<Set<string>>(new Set());
+  const [supported, setSupported] = useState(false);
+  const [mounts, setMounts] = useState<ImageMount[]>([]);
+  const [canMount, setCanMount] = useState<{ ok: boolean; missing: string }>({ ok: true, missing: "" });
+  const [mounting, setMounting] = useState(false);
 
   useEffect(() => {
     if (!imageId) return;
@@ -54,6 +59,16 @@ export function ImageBrowser({ images, startImage, hostMountRoot, startFolder = 
       alive = false;
     };
   }, [imageId, t]);
+
+  useEffect(() => {
+    getImageMounts()
+      .then((res) => {
+        setSupported(res.supported);
+        setMounts(res.mounts ?? []);
+        setCanMount({ ok: res.available, missing: res.reason });
+      })
+      .catch(() => undefined);
+  }, []);
 
   async function load(folder: string, after: string) {
     setInFlight((s) => new Set(s).add(folder));
@@ -98,6 +113,35 @@ export function ImageBrowser({ images, startImage, hostMountRoot, startFolder = 
     } else push(res?.code ? placementErrorText(t, lang, res, "disks.extractFailed") : t("disks.extractFailed"), "fail");
   }
 
+  const [onlyPick] = picked.size === 1 ? picked : [];
+  const pickedFile = onlyPick !== undefined && files.some((f) => f.path === onlyPick && f.type === "file");
+
+  function download() {
+    const a = document.createElement("a");
+    a.href = imageDownloadURL(imageId, onlyPick);
+    a.download = "";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+
+  const mounted = mounts.find((m) => m.image === imageId);
+
+  async function toggleMount() {
+    if (!mounted && !canMount.ok) {
+      push(t("disks.mountNeeds").replace("{what}", canMount.missing), "fail");
+      return;
+    }
+    setMounting(true);
+    const res = mounted ? await unmountImage(imageId).catch(() => null) : await mountImage(imageId).catch(() => null);
+    setMounting(false);
+    if (!res?.ok) {
+      push(t("disks.mountFailed"), "fail");
+      return;
+    }
+    setMounts((all) => (mounted ? all.filter((m) => m.image !== imageId) : [...all, { image: imageId, point: (res as { point?: string }).point ?? "" }]));
+  }
+
   return (
     <div className="flex flex-col gap-4" data-image-browser>
       <Selector
@@ -131,6 +175,7 @@ export function ImageBrowser({ images, startImage, hostMountRoot, startFolder = 
         <div className="min-w-0 flex-1 basis-72">
           <FolderBrowser label={t("disks.extractTo")} value={target} hostMountRoot={hostMountRoot} onChange={setTarget} placeholder={t("disks.extractPlaceholder")} />
         </div>
+        <Button label={t("disks.download")} labelKey="disks.download" glyph={<IconDownload />} onClick={download} disabled={!pickedFile} />
         <Button
           label={picked.size > 0 ? t("disks.extractCount", picked.size) : t("disks.extract")}
           labelKey="disks.extract"
@@ -141,6 +186,12 @@ export function ImageBrowser({ images, startImage, hostMountRoot, startFolder = 
           busy={busy}
         />
       </div>
+      {supported && (
+        <div className="flex flex-wrap items-center gap-3">
+          <Button label={mounted ? t("disks.unmount") : t("disks.mount")} labelKey={null} glyph={mounted ? <IconUnlink /> : <IconLink />} onClick={() => void toggleMount()} busy={mounting} />
+          {mounted && <span className="text-xs text-stone-textSub">{t("disks.mounted").replace("{point}", mounted.point)}</span>}
+        </div>
+      )}
     </div>
   );
 }

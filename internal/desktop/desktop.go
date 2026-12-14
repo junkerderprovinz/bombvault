@@ -249,6 +249,7 @@ func open(paths config.NativePaths, t Tools) (*Instance, error) {
 		log.Printf("node: %v", err)
 	}
 	wireDisks(svc, t)
+	wireMounts(svc)
 	svc.StartAnomalyEngine(work)
 	svc.EnableFirstProbes()
 	go svc.CollectStatsOnStartup()
@@ -328,6 +329,7 @@ func (in *Instance) Close(endBackups bool) {
 	// A held backup waits on work, so it ends before the scheduler is asked
 	// to wait for its jobs.
 	in.endWork()
+	in.core.Service.UnmountImages()
 	in.scheduler.Stop()
 	in.core.Service.CloseHomeLink()
 	in.core.Service.StopGroup()

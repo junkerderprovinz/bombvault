@@ -28,6 +28,7 @@ it("lists a folder when it opens and the rest of a big folder on request", async
     "fetch",
     vi.fn(async (url: string) => {
       const q = new URL(url, "http://x").searchParams;
+      if (url.endsWith("/mounts")) return new Response(JSON.stringify({ ok: true, supported: false, available: false, reason: "", mounts: [] }));
       const key = (q.get("path") ?? "") + (q.get("after") ? "|" + q.get("after") : "");
       asked.push(key);
       return new Response(JSON.stringify({ ok: true, ...pages[key] }));
@@ -67,4 +68,65 @@ it("names the folder behind a link and where it points when the copy is refused"
 
   const said = en["placementCode.linkOutOfMountDesktop"].replace("{folder}", `\u2066${at}\u2069`).replace("{path}", "\u2066D:\\Restored\u2069");
   await waitFor(() => expect(toasts).toEqual([said]));
+});
+
+it("offers a download only while exactly one file is picked", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => new Response(JSON.stringify({ ok: true, files: [{ path: "/C", type: "dir" }, { path: "/a.txt", type: "file", size: 1 }, { path: "/b.txt", type: "file", size: 1 }], next: "" }))),
+  );
+  const clicked: string[] = [];
+  vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
+    clicked.push(this.getAttribute("href") ?? "");
+  });
+  render(<ImageBrowser images={[{ id: "img 1", at: 1 } as never]} hostMountRoot="" />);
+
+  const download = await screen.findByRole("button", { name: en["disks.download"] });
+  expect((download as HTMLButtonElement).disabled).toBe(true);
+  fireEvent.click(await screen.findByRole("checkbox", { name: "/C" }));
+  expect((download as HTMLButtonElement).disabled).toBe(true);
+  fireEvent.click(screen.getByRole("checkbox", { name: "/C" }));
+  fireEvent.click(screen.getByRole("checkbox", { name: "/a.txt" }));
+  expect((download as HTMLButtonElement).disabled).toBe(false);
+  fireEvent.click(screen.getByRole("checkbox", { name: "/b.txt" }));
+  expect((download as HTMLButtonElement).disabled).toBe(true);
+  fireEvent.click(screen.getByRole("checkbox", { name: "/b.txt" }));
+  fireEvent.click(download);
+  expect(clicked).toEqual(["/api/disks/images/img%201/download?path=%2Fa.txt"]);
+});
+
+it("mounts the image in the desktop app and lets it go again", async () => {
+  const calls: string[] = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string, init?: RequestInit) => {
+      calls.push(`${init?.method ?? "GET"} ${url}`);
+      if (url.endsWith("/api/disks/mounts")) return new Response(JSON.stringify({ ok: true, supported: true, available: true, reason: "", mounts: [] }));
+      if (url.endsWith("/mount")) return new Response(JSON.stringify({ ok: true, point: "Z:" }));
+      if (init?.method === "DELETE") return new Response(JSON.stringify({ ok: true }));
+      return new Response(JSON.stringify({ ok: true, files: [], next: "" }));
+    }),
+  );
+  render(<ImageBrowser images={[{ id: "img1", at: 1 } as never]} hostMountRoot="" />);
+
+  fireEvent.click(await screen.findByRole("button", { name: en["disks.mount"] }));
+  await screen.findByText(en["disks.mounted"].replace("{point}", "Z:"));
+  fireEvent.click(screen.getByRole("button", { name: en["disks.unmount"] }));
+  await screen.findByRole("button", { name: en["disks.mount"] });
+  expect(calls).toContain("POST /api/disks/images/img1/mount");
+  expect(calls).toContain("DELETE /api/disks/mounts/img1");
+});
+
+it("says what to install when this computer cannot mount", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string) => {
+      if (url.endsWith("/api/disks/mounts")) return new Response(JSON.stringify({ ok: true, supported: true, available: false, reason: "WinFsp", mounts: [] }));
+      return new Response(JSON.stringify({ ok: true, files: [], next: "" }));
+    }),
+  );
+  render(<ImageBrowser images={[{ id: "img1", at: 1 } as never]} hostMountRoot="" />);
+
+  fireEvent.click(await screen.findByRole("button", { name: en["disks.mount"] }));
+  await waitFor(() => expect(toasts).toEqual([en["disks.mountNeeds"].replace("{what}", "WinFsp")]));
 });

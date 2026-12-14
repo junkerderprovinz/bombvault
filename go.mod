@@ -9,6 +9,7 @@ require (
 	github.com/Microsoft/go-winio v0.6.4
 	github.com/coder/websocket v1.8.16
 	github.com/containerd/errdefs v1.0.0
+	github.com/hanwen/go-fuse/v2 v2.12.1
 	github.com/junkerderprovinz/parleyport v1.5.2
 	github.com/klauspost/compress v1.20.5
 	github.com/moby/moby/api v1.57.1
@@ -17,6 +18,7 @@ require (
 	github.com/modelcontextprotocol/go-sdk v1.9.1
 	github.com/pkg/sftp v1.13.13
 	github.com/robfig/cron/v3 v3.0.1
+	github.com/winfsp/cgofuse v1.6.0
 	golang.org/x/crypto v0.61.0
 	golang.org/x/mod v0.44.0
 	golang.org/x/net v0.65.0
