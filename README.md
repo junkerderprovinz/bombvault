@@ -243,10 +243,10 @@ The other tools were checked against their code and docs on 25 September 2026, t
 </details>
 <!-- /comparison-table -->
 
-If you only want to back up a Windows or Linux computer, these are the desktop programs next to the BombVault desktop app.
+If you only want to back up a Windows, Linux or macOS computer, these are the desktop programs next to the BombVault desktop app.
 
 <!-- comparison-table desktop: written by .github/assets/gen-comparison-table.mjs -->
-<p><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/comparison/comparison-desktop-dark.svg"><img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/comparison/comparison-desktop.svg" alt="The BombVault desktop app compared with six other desktop backup programs on 22 points. It has 12 of them and six with a catch. Acronis True Image comes closest with 16, then Macrium Reflect Home with 13. The same table follows as text." width="100%"></picture></p>
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/comparison/comparison-desktop-dark.svg"><img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/comparison/comparison-desktop.svg" alt="The BombVault desktop app compared with six other desktop backup programs on 22 points. It has 17 of them and three with a catch. Acronis True Image comes next with 16, then Macrium Reflect Home with 13. The same table follows as text." width="100%"></picture></p>
 
 The other programs were checked against their documentation and pricing pages on 13 December 2026, and Clonezilla's image check again on 14 December 2026.
 
@@ -255,7 +255,7 @@ The other programs were checked against their documentation and pricing pages on
 
 | | **BombVault** | Acronis True Image | Macrium Reflect Home | Veeam Agent (Free) | Clonezilla | Duplicati | Kopia |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| Platforms | ⚠️ Windows and Linux, no macOS | ⚠️ Windows and macOS only | ⚠️ Windows only | ✅ | ✅ | ✅ | ✅ |
+| Platforms | ✅ | ⚠️ Windows and macOS only | ⚠️ Windows only | ✅ | ✅ | ✅ | ✅ |
 | Folder backups on a schedule | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ |
 | Whole-disk and system images | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ |
 | Incremental images | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
@@ -266,13 +266,13 @@ The other programs were checked against their documentation and pricing pages on
 | Image check or start test | ⚠️ start test needs your server | ✅ | ✅ | ❌ | ✅ | ❌ | ❌ |
 | Client-side encryption | ✅ | ✅ | ✅ | ✅ | ⚠️ optional, through ecryptfs | ✅ | ✅ |
 | Deduplication | ✅ | ⚠️ | ⚠️ | ⚠️ | ❌ | ✅ | ✅ |
-| Backups readable with an open-source command line tool | ⚠️ folders via restic, images need BombVault | ❌ | ⚠️ | ❌ | ✅ | ⚠️ AES Crypt files, restore needs its tools | ✅ |
+| Backups readable with an open-source command line tool | ✅ | ❌ | ⚠️ | ❌ | ✅ | ⚠️ AES Crypt files, restore needs its tools | ✅ |
 | Remote and cloud targets | ✅ | ✅ | ⚠️ | ⚠️ no object storage in the free edition | ⚠️ SSH, SMB, NFS and WebDAV only | ✅ | ✅ |
 | Central management by a server you run | ✅ | ❌ | ❌ | ⚠️ needs Community Edition server | ❌ | ⚠️ hosted console, self-hosting not free | ⚠️ |
-| Clone a disk straight to another disk | ❌ | ✅ | ✅ | ❌ | ✅ | ❌ | ❌ |
-| Mount an image or snapshot to browse it | ❌ | ✅ | ✅ | ⚠️ | ❌ | ❌ | ✅ |
+| Clone a disk straight to another disk | ✅ | ✅ | ✅ | ❌ | ✅ | ❌ | ❌ |
+| Mount an image or snapshot to browse it | ✅ | ✅ | ✅ | ⚠️ | ❌ | ❌ | ✅ |
 | Back up phones | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| Protects backups from ransomware | ⚠️ needs rest-server append-only | ✅ | ✅ | ⚠️ immutability needs object storage, not in Free | ❌ | ⚠️ needs lock-capable backend | ⚠️ needs object lock bucket |
+| Protects backups from ransomware | ✅ | ✅ | ✅ | ⚠️ immutability needs object storage, not in Free | ❌ | ⚠️ needs lock-capable backend | ⚠️ needs object lock bucket |
 | Continuous backup | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Open source | ✅ | ❌ | ❌ | ❌ | ✅ | ✅ | ✅ |
 | Price | ✅ | ⚠️ yearly subscription only | ⚠️ yearly plan, restore-only after lapse | ✅ | ✅ | ✅ | ✅ |
@@ -346,7 +346,7 @@ Every release has the app as `bombvault-android.apk`. On any server, open **Sett
 </p>
 <!-- /desktop-buttons -->
 
-The desktop app backs up folders on a Windows, Linux or macOS computer, with BombVault running inside it on its own schedule and to its own storage locations. It stays in the tray while the window is closed. Its interface is open to this computer only. With your server's twelve words, under **Instances, Add, Computer** or **Settings, Pairing**, the computer joins the server and shows up on its Instances page. It also takes images of whole disks, writes a disk back from its image or from the BombVault Rescue stick, and checks that an image starts. Images need the installed Windows app or the AppImage, and the first one asks once for administrator rights. The macOS app backs up folders only.
+The desktop app backs up folders on a Windows, Linux or macOS computer, with BombVault running inside it on its own schedule and to its own storage locations. It stays in the tray while the window is closed. Its interface is open to this computer only. With your server's twelve words, under **Instances, Add, Computer** or **Settings, Pairing**, the computer joins the server and shows up on its Instances page. It also takes images of whole disks, copies a disk onto a new one, mounts an image as a drive or folder, writes a disk back from its image or from the BombVault Rescue stick, and checks that an image starts. A protected folder keeps its backups out of ransomware's reach. Images need the installed Windows app or the AppImage, and the first one asks once for administrator rights. The macOS app backs up folders only.
 
 Every release has the Windows installer as `bombvault-windows-installer.exe`, the portable Windows program as `bombvault-windows-portable.exe` and the AppImage for x86-64 Linux as `bombvault-linux-x86_64.AppImage`, with the rescue stick as `bombvault-rescue-<version>-amd64.iso` next to them. The ARM64 builds carry `arm64` or `aarch64` in their names, and macOS comes as `bombvault-macos-arm64.dmg` and `bombvault-macos-x86_64.dmg`, not signed with an Apple developer certificate. restic and rclone are built in. The [desktop app](https://junkerderprovinz.github.io/bombvault/desktop/) page covers installing, the first start, storage locations, restoring, joining a server and uninstalling.
 

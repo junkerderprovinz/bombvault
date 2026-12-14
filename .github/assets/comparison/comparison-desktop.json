@@ -1,7 +1,7 @@
 {
   "repo": "junkerderprovinz/bombvault",
   "accent": "#FCC419",
-  "alt": "The BombVault desktop app compared with six other desktop backup programs on 22 points. It has 12 of them and six with a catch. Acronis True Image comes closest with 16, then Macrium Reflect Home with 13. The same table follows as text.",
+  "alt": "The BombVault desktop app compared with six other desktop backup programs on 22 points. It has 17 of them and three with a catch. Acronis True Image comes next with 16, then Macrium Reflect Home with 13. The same table follows as text.",
   "note": "The other programs were checked against their documentation and pricing pages on 13 December 2026, and Clonezilla's image check again on 14 December 2026.",
   "legend": {
     "yes": "yes",
@@ -50,10 +50,7 @@
     {
       "label": "Platforms",
       "values": [
-        {
-          "mark": "partly",
-          "note": "Windows and Linux, no macOS"
-        },
+        "yes",
         {
           "mark": "partly",
           "note": "Windows and macOS only"
@@ -206,10 +203,7 @@
     {
       "label": "Backups readable with an open-source command line tool",
       "values": [
-        {
-          "mark": "partly",
-          "note": "folders via restic, images need BombVault"
-        },
+        "yes",
         "no",
         "partly",
         "no",
@@ -260,7 +254,7 @@
     {
       "label": "Clone a disk straight to another disk",
       "values": [
-        "no",
+        "yes",
         "yes",
         "yes",
         "no",
@@ -272,7 +266,7 @@
     {
       "label": "Mount an image or snapshot to browse it",
       "values": [
-        "no",
+        "yes",
         "yes",
         "yes",
         "partly",
@@ -296,10 +290,7 @@
     {
       "label": "Protects backups from ransomware",
       "values": [
-        {
-          "mark": "partly",
-          "note": "needs rest-server append-only"
-        },
+        "yes",
         "yes",
         "yes",
         {

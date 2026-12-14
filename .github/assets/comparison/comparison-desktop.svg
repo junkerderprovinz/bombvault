@@ -24,7 +24,7 @@
   <text transform="translate(795.63 137) rotate(-45)" font-size="14" fill="#1f2328">Kopia</text>
   <rect x="0" y="151" width="828.53" height="2" rx="1" fill="#1f2328"/>
   <text transform="translate(10 178.4)" font-size="15" fill="#1f2328">Platforms</text>
-  <use href="#partly-on" x="374.89" y="174"/>
+  <use href="#yes-on" x="374.89" y="174"/>
   <use href="#partly" x="444.68" y="174"/>
   <use href="#partly" x="514.47" y="174"/>
   <use href="#yes" x="584.26" y="174"/>
@@ -113,7 +113,7 @@
   <use href="#yes" x="793.63" y="514"/>
   <text transform="translate(10 552.4)" font-size="15" fill="#1f2328">Backups readable with an</text>
   <text transform="translate(10 572.4)" font-size="15" fill="#1f2328">open-source command line tool</text>
-  <use href="#partly-on" x="374.89" y="558"/>
+  <use href="#yes-on" x="374.89" y="558"/>
   <use href="#no" x="444.68" y="558"/>
   <use href="#partly" x="514.47" y="558"/>
   <use href="#no" x="584.26" y="558"/>
@@ -137,7 +137,7 @@
   <use href="#partly" x="723.84" y="636"/>
   <use href="#partly" x="793.63" y="636"/>
   <text transform="translate(10 674.4)" font-size="15" fill="#1f2328">Clone a disk straight to another disk</text>
-  <use href="#no-on" x="374.89" y="670"/>
+  <use href="#yes-on" x="374.89" y="670"/>
   <use href="#yes" x="444.68" y="670"/>
   <use href="#yes" x="514.47" y="670"/>
   <use href="#no" x="584.26" y="670"/>
@@ -145,7 +145,7 @@
   <use href="#no" x="723.84" y="670"/>
   <use href="#no" x="793.63" y="670"/>
   <text transform="translate(10 708.4)" font-size="15" fill="#1f2328">Mount an image or snapshot to browse it</text>
-  <use href="#no-on" x="374.89" y="704"/>
+  <use href="#yes-on" x="374.89" y="704"/>
   <use href="#yes" x="444.68" y="704"/>
   <use href="#yes" x="514.47" y="704"/>
   <use href="#partly" x="584.26" y="704"/>
@@ -161,7 +161,7 @@
   <use href="#no" x="723.84" y="738"/>
   <use href="#no" x="793.63" y="738"/>
   <text transform="translate(10 776.4)" font-size="15" fill="#1f2328">Protects backups from ransomware</text>
-  <use href="#partly-on" x="374.89" y="772"/>
+  <use href="#yes-on" x="374.89" y="772"/>
   <use href="#yes" x="444.68" y="772"/>
   <use href="#yes" x="514.47" y="772"/>
   <use href="#partly" x="584.26" y="772"/>
