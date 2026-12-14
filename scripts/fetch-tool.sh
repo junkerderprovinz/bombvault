@@ -26,7 +26,11 @@ if [ "$tool-$os-$arch" = restic-windows-arm64 ]; then
 	mods=$(go env GOMODCACHE)
 	GOPATH=$work/gopath GOMODCACHE=$mods GOOS=windows GOARCH=arm64 CGO_ENABLED=0 \
 		go install -trimpath -ldflags "-s -w" "github.com/restic/restic/cmd/restic@v$version"
-	install -m 0755 "$work/gopath/bin/windows_arm64/restic.exe" "$dest/restic.exe"
+	# go install leaves a cross-compiled binary in a subfolder named after
+	# the target, and a native one on an arm64 runner directly in bin.
+	bin=$work/gopath/bin/windows_arm64/restic.exe
+	[ -f "$bin" ] || bin=$work/gopath/bin/restic.exe
+	install -m 0755 "$bin" "$dest/restic.exe"
 	exit 0
 fi
 
@@ -51,6 +55,7 @@ rclone)
 	# The sums are clearsigned. Lines outside the signed block still pass
 	# gpgv, so only what it writes out is trusted.
 	gpgv --keyring ./keyring.gpg --output sums SHA256SUMS
+	if [ ! -f sums ]; then gpgv --version >&2; ls -la >&2; fi
 	;;
 *)
 	echo "unknown tool: $tool" >&2
