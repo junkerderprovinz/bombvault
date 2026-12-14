@@ -63,12 +63,14 @@ func (e startTestBlocked) Error() string {
 	return "this container cannot be started in isolation (" + e.Code + ")"
 }
 
-// startTestBlocker returns why a container's recipe cannot run in an isolated
-// copy, or "" when it can. The copy would need the host itself or another
-// container, so it is listed as not testable instead of being tried.
-func startTestBlocker(in model.Inspect) string {
+// startTestBlocker returns why a container cannot run in an isolated copy, or
+// "" when it can. The copy would need the host itself or another container, or
+// the owner left it out, so it is listed as not testable instead of being tried.
+func startTestBlocker(tg store.Target, in model.Inspect) string {
 	hc := in.HostConfig
 	switch {
+	case tg.StartTestOff:
+		return "left-out"
 	case hc.NetworkMode == "host":
 		return "host-network"
 	case hc.Privileged:
@@ -77,7 +79,8 @@ func startTestBlocker(in model.Inspect) string {
 		return "devices"
 	case hc.PidMode == "host" || hc.IpcMode == "host" || hc.UsernsMode == "host":
 		return "host-namespace"
-	case strings.HasPrefix(hc.NetworkMode, "container:"),
+	case len(tg.StopContainers) > 0, len(hc.Links) > 0,
+		strings.HasPrefix(hc.NetworkMode, "container:"),
 		strings.HasPrefix(hc.PidMode, "container:"),
 		strings.HasPrefix(hc.IpcMode, "container:"),
 		strings.TrimSpace(in.Config.Labels["com.docker.compose.depends_on"]) != "":
@@ -90,10 +93,13 @@ func startTestBlocker(in model.Inspect) string {
 // and why it cannot be tested when it cannot.
 func startTestRecipe(tg store.Target) (containerDefinition, string) {
 	var def containerDefinition
+	if tg.StartTestOff {
+		return def, "left-out"
+	}
 	if tg.Definition == "" || json.Unmarshal([]byte(tg.Definition), &def) != nil || def.Inspect.Config.Image == "" {
 		return def, "no-definition"
 	}
-	return def, startTestBlocker(def.Inspect)
+	return def, startTestBlocker(tg, def.Inspect)
 }
 
 // RunStartTest runs a start test of one container now. The result is on the

@@ -406,3 +406,21 @@ func TestMigrationOffsiteRetentionOverridesSatisfiedWhenColumnExists(t *testing.
 		t.Fatalf("version rows for offsite_retention_overrides = %d, want 1", n)
 	}
 }
+
+func TestStartTestOffColumnDefaultsToTakingPart(t *testing.T) {
+	db := store.OpenMem(t)
+	if err := store.Migrate(db); err != nil {
+		t.Fatalf("migrate: %v", err)
+	}
+	if _, err := db.Exec(`INSERT INTO targets (id, container_name, appdata_paths, include_in_schedule, created_at)
+		VALUES ('t1', 'app', '[]', 0, 1)`); err != nil {
+		t.Fatalf("insert target: %v", err)
+	}
+	var off int
+	if err := db.QueryRow(`SELECT start_test_off FROM targets WHERE id = 't1'`).Scan(&off); err != nil {
+		t.Fatalf("read column: %v", err)
+	}
+	if off != 0 {
+		t.Fatalf("start_test_off default = %d, want 0", off)
+	}
+}

@@ -90,6 +90,10 @@ type Target struct {
 	// decides. Owned by SetZFSSnapshot (never reset by Upsert).
 	ZFSSnapshot    bool
 	ZFSSnapshotOwn bool
+	// StartTestOff leaves this entry out of start tests, scheduled and manual.
+	// The polarity is "off" so a new entry takes part by default. Owned by
+	// SetStartTestOff (never reset by Upsert).
+	StartTestOff bool
 }
 
 // ContainerOrder pairs a container name with its explicit backup order (#119).
@@ -186,7 +190,7 @@ func (r *Repo) UpsertTarget(t Target) (Target, error) {
 // GetTargetByContainer returns the target for the named container.
 func (r *Repo) GetTargetByContainer(name string) (Target, error) {
 	row := r.db.QueryRow(`
-		SELECT id, container_name, appdata_paths, include_in_schedule, created_at, definition, pre_hook, post_hook, selected_paths, stop_containers, excludes, exclude_caches, update_after_backup, update_after_backup_own, last_update_check, last_update_result, backup_order, schedule_cadence, repo, repo_chosen, db_dump_off, db_dump_engine, zfs_snapshot, zfs_snapshot_own
+		SELECT id, container_name, appdata_paths, include_in_schedule, created_at, definition, pre_hook, post_hook, selected_paths, stop_containers, excludes, exclude_caches, update_after_backup, update_after_backup_own, last_update_check, last_update_result, backup_order, schedule_cadence, repo, repo_chosen, db_dump_off, db_dump_engine, zfs_snapshot, zfs_snapshot_own, start_test_off
 		FROM targets WHERE container_name = ?`, name)
 	return scanTarget(row)
 }
@@ -195,7 +199,7 @@ func (r *Repo) GetTargetByContainer(name string) (Target, error) {
 // alias's target_id resolves to the entry's current name.
 func (r *Repo) GetTargetByID(id string) (Target, error) {
 	row := r.db.QueryRow(`
-		SELECT id, container_name, appdata_paths, include_in_schedule, created_at, definition, pre_hook, post_hook, selected_paths, stop_containers, excludes, exclude_caches, update_after_backup, update_after_backup_own, last_update_check, last_update_result, backup_order, schedule_cadence, repo, repo_chosen, db_dump_off, db_dump_engine, zfs_snapshot, zfs_snapshot_own
+		SELECT id, container_name, appdata_paths, include_in_schedule, created_at, definition, pre_hook, post_hook, selected_paths, stop_containers, excludes, exclude_caches, update_after_backup, update_after_backup_own, last_update_check, last_update_result, backup_order, schedule_cadence, repo, repo_chosen, db_dump_off, db_dump_engine, zfs_snapshot, zfs_snapshot_own, start_test_off
 		FROM targets WHERE id = ?`, id)
 	return scanTarget(row)
 }
@@ -203,7 +207,7 @@ func (r *Repo) GetTargetByID(id string) (Target, error) {
 // ListTargets returns all known targets.
 func (r *Repo) ListTargets() ([]Target, error) {
 	rows, err := r.db.Query(`
-		SELECT id, container_name, appdata_paths, include_in_schedule, created_at, definition, pre_hook, post_hook, selected_paths, stop_containers, excludes, exclude_caches, update_after_backup, update_after_backup_own, last_update_check, last_update_result, backup_order, schedule_cadence, repo, repo_chosen, db_dump_off, db_dump_engine, zfs_snapshot, zfs_snapshot_own
+		SELECT id, container_name, appdata_paths, include_in_schedule, created_at, definition, pre_hook, post_hook, selected_paths, stop_containers, excludes, exclude_caches, update_after_backup, update_after_backup_own, last_update_check, last_update_result, backup_order, schedule_cadence, repo, repo_chosen, db_dump_off, db_dump_engine, zfs_snapshot, zfs_snapshot_own, start_test_off
 		FROM targets ORDER BY container_name`)
 	if err != nil {
 		return nil, fmt.Errorf("ListTargets: %w", err)
@@ -245,7 +249,7 @@ func (r *Repo) ListTargetsScheduleOrder() ([]Target, error) {
 	// there is and drifts to the end of the queue for good — quietly, since the
 	// ordering is a preference rather than an error.
 	rows, err := r.db.Query(`
-		SELECT t.id, t.container_name, t.appdata_paths, t.include_in_schedule, t.created_at, t.definition, t.pre_hook, t.post_hook, t.selected_paths, t.stop_containers, t.excludes, t.exclude_caches, t.update_after_backup, t.update_after_backup_own, t.last_update_check, t.last_update_result, t.backup_order, t.schedule_cadence, t.repo, t.repo_chosen, t.db_dump_off, t.db_dump_engine, t.zfs_snapshot, t.zfs_snapshot_own
+		SELECT t.id, t.container_name, t.appdata_paths, t.include_in_schedule, t.created_at, t.definition, t.pre_hook, t.post_hook, t.selected_paths, t.stop_containers, t.excludes, t.exclude_caches, t.update_after_backup, t.update_after_backup_own, t.last_update_check, t.last_update_result, t.backup_order, t.schedule_cadence, t.repo, t.repo_chosen, t.db_dump_off, t.db_dump_engine, t.zfs_snapshot, t.zfs_snapshot_own, t.start_test_off
 		FROM targets t
 		LEFT JOIN (
 			SELECT target_id, MAX(finished_at) AS last_ok
@@ -732,11 +736,21 @@ type scanner interface {
 	Scan(dest ...any) error
 }
 
+// SetStartTestOff leaves a container out of start tests, or puts it back in,
+// creating the target row if it does not exist yet. Never reset by
+// UpsertTarget.
+func (r *Repo) SetStartTestOff(containerName string, off bool) error {
+	if err := r.setOnTarget(containerName, `start_test_off = ?`, boolInt(off)); err != nil {
+		return fmt.Errorf("SetStartTestOff: %w", err)
+	}
+	return nil
+}
+
 func scanTarget(s scanner) (Target, error) {
 	var t Target
 	var pathsJSON, selJSON, stopJSON, exJSON, ecJSON string
-	var include, updateAfter, updateAfterOwn, dbDumpOff, zfsSnapshot, zfsSnapshotOwn int
-	err := s.Scan(&t.ID, &t.ContainerName, &pathsJSON, &include, &t.CreatedAt, &t.Definition, &t.PreHook, &t.PostHook, &selJSON, &stopJSON, &exJSON, &ecJSON, &updateAfter, &updateAfterOwn, &t.LastUpdateCheck, &t.LastUpdateResult, &t.BackupOrder, &t.ScheduleCadence, &t.Repo, &t.RepoChosen, &dbDumpOff, &t.DBDumpEngine, &zfsSnapshot, &zfsSnapshotOwn)
+	var include, updateAfter, updateAfterOwn, dbDumpOff, zfsSnapshot, zfsSnapshotOwn, startTestOff int
+	err := s.Scan(&t.ID, &t.ContainerName, &pathsJSON, &include, &t.CreatedAt, &t.Definition, &t.PreHook, &t.PostHook, &selJSON, &stopJSON, &exJSON, &ecJSON, &updateAfter, &updateAfterOwn, &t.LastUpdateCheck, &t.LastUpdateResult, &t.BackupOrder, &t.ScheduleCadence, &t.Repo, &t.RepoChosen, &dbDumpOff, &t.DBDumpEngine, &zfsSnapshot, &zfsSnapshotOwn, &startTestOff)
 	if err != nil {
 		return Target{}, fmt.Errorf("scanTarget: %w", err)
 	}
@@ -763,6 +777,7 @@ func scanTarget(s scanner) (Target, error) {
 	t.DBDumpOff = dbDumpOff != 0
 	t.ZFSSnapshot = zfsSnapshot != 0
 	t.ZFSSnapshotOwn = zfsSnapshotOwn != 0
+	t.StartTestOff = startTestOff != 0
 	return t, nil
 }
 

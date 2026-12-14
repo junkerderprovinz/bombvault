@@ -300,6 +300,11 @@ func (s *Service) folderSetPaths() []string {
 	return out
 }
 
+// SetStartTestOff leaves a container out of start tests, or puts it back in.
+func (s *Service) SetStartTestOff(_ context.Context, name string, off bool) error {
+	return s.store.SetStartTestOff(name, off)
+}
+
 // SetDBDumpOff opts a container out of the automatic database dump, or back in.
 func (s *Service) SetDBDumpOff(_ context.Context, name string, off bool) error {
 	return s.store.SetDBDumpOff(name, off)
