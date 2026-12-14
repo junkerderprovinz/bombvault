@@ -600,3 +600,14 @@ func TestFromNewImageKeepsTheCommandNextToAnOwnEntrypoint(t *testing.T) {
 		t.Fatalf("Cmd = %v", cfg.Cmd)
 	}
 }
+
+func TestContainerSummaryUsesTheOwnNameOverLinkAliases(t *testing.T) {
+	info := mapContainerSummary(container.Summary{
+		ID:              "abc123def456",
+		Names:           []string{"/demo-app/db", "/demo-db"},
+		NetworkSettings: &container.NetworkSettingsSummary{},
+	})
+	if info.Name != "demo-db" {
+		t.Fatalf("name = %q, want demo-db", info.Name)
+	}
+}

@@ -3,6 +3,7 @@ package dockercli
 import (
 	"context"
 	"io"
+	"strings"
 	"time"
 
 	"github.com/junkerderprovinz/bombvault/internal/model"
@@ -134,4 +135,19 @@ func normalizeName(name string) string {
 		return name[1:]
 	}
 	return name
+}
+
+// containerName picks the container's own name from a list entry. Docker also
+// reports the aliases other containers reach it by through legacy links, such
+// as "/web/db", and those contain a second slash.
+func containerName(names []string) string {
+	for _, n := range names {
+		if !strings.Contains(strings.TrimPrefix(n, "/"), "/") {
+			return normalizeName(n)
+		}
+	}
+	if len(names) > 0 {
+		return normalizeName(names[0])
+	}
+	return ""
 }
