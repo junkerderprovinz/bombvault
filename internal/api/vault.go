@@ -167,7 +167,7 @@ func (s *Service) vaultWindowCovers(repo string) bool {
 }
 
 // FreeVaultSpace applies the retention rules to the protected folder and
-// returns the bytes that gave back. The service refuses deletes, so an
+// returns how many bytes it freed. The service refuses deletes, so an
 // administrator opens a window for the prune and closes it again.
 func (s *Service) FreeVaultSpace(ctx context.Context) (int64, error) {
 	v := s.vaultSetup()
