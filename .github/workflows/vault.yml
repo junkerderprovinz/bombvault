@@ -92,18 +92,14 @@ jobs:
           Add-LocalGroupMember -Group Users -Member vaultlab
           if (Get-LocalGroupMember -Group Administrators | Where-Object Name -like '*\vaultlab') { throw 'vaultlab is an administrator' }
           icacls C:\bvlab /grant 'Users:(OI)(CI)M' | Out-Null
-          $cmd = 'set BOMBVAULT_VAULT_TESTS=1&& set RESTIC=C:\bvlab\restic.exe&& C:\bvlab\vault.test.exe -test.v -test.count=1 -test.run TestProtectedFolderHoldsAgainstTheUser > C:\bvlab\out.txt 2>&1'
-          $action = New-ScheduledTaskAction -Execute 'cmd.exe' -Argument "/c $cmd" -WorkingDirectory C:\bvlab
-          Register-ScheduledTask -TaskName VaultLab -Action $action -User "$env:COMPUTERNAME\vaultlab" -Password $pw -RunLevel Limited | Out-Null
-          Start-ScheduledTask -TaskName VaultLab
-          do { Start-Sleep 2 } while ((Get-ScheduledTask -TaskName VaultLab).State -eq 'Running' -or (Get-ScheduledTask -TaskName VaultLab).State -eq 'Queued')
-          Get-Content C:\bvlab\out.txt
-          $result = (Get-ScheduledTaskInfo -TaskName VaultLab).LastTaskResult
-          if ($result -ne 0) { throw "the test exited with $result" }
+          $cred = New-Object System.Management.Automation.PSCredential("$env:COMPUTERNAME\vaultlab", $secure)
+          $cmd = 'set BOMBVAULT_VAULT_TESTS=1&& set RESTIC=C:\bvlab\restic.exe&& C:\bvlab\vault.test.exe -test.v -test.count=1 -test.run TestProtectedFolderHoldsAgainstTheUser'
+          $p = Start-Process cmd.exe -ArgumentList "/c $cmd" -Credential $cred -WorkingDirectory C:\bvlab -LoadUserProfile -NoNewWindow -Wait -PassThru -RedirectStandardOutput C:\bvlab\out.txt -RedirectStandardError C:\bvlab\err.txt
+          Get-Content C:\bvlab\out.txt, C:\bvlab\err.txt
+          if ($p.ExitCode -ne 0) { throw "the test exited with $($p.ExitCode)" }
       - name: Remove the service and the user
         if: always()
         shell: pwsh
         run: |
           & 'C:\Program Files\BombVault\bombvault-desktop.exe' uninstall-vault
-          Unregister-ScheduledTask -TaskName VaultLab -Confirm:$false -ErrorAction SilentlyContinue
           Remove-LocalUser -Name vaultlab -ErrorAction SilentlyContinue
