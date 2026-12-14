@@ -91,6 +91,9 @@ jobs:
             Get-WinEvent -FilterHashtable @{LogName='System'; ProviderName='Service Control Manager'} -MaxEvents 15 | Format-List TimeCreated, Id, Message
             Get-NetTCPConnection -LocalPort 49731 -ErrorAction SilentlyContinue | Format-Table
             icacls "$env:ProgramData\BombVault\Vault"
+            netsh int ipv4 show excludedportrange protocol=tcp
+            netsh int ipv4 show dynamicport tcp
+            Get-WinEvent -FilterHashtable @{LogName='Application'; ProviderName='BombVault Vault'} -MaxEvents 5 -ErrorAction SilentlyContinue | Format-List TimeCreated, Message
             throw
           }
       - name: Back up, then try to destroy the backup, as a standard user

@@ -55,6 +55,9 @@ func vaultCommand(args []string) (int, bool) {
 func installVault(out io.Writer) int {
 	exe, err := installedExe()
 	if err == nil {
+		err = winsvc.Vault.RegisterEvents()
+	}
+	if err == nil {
 		err = winsvc.Vault.Install(exe, "serve-vault")
 		if errors.Is(err, windows.ERROR_SERVICE_EXISTS) {
 			err = nil
@@ -81,6 +84,7 @@ func installVault(out io.Writer) int {
 // uninstallVault removes the service and leaves the folder, which holds the
 // backups.
 func uninstallVault(out io.Writer) int {
+	_ = winsvc.Vault.RemoveEvents()
 	if err := winsvc.Vault.Uninstall(); err != nil {
 		_, _ = fmt.Fprintln(out, err)
 		return 1
@@ -92,10 +96,13 @@ func uninstallVault(out io.Writer) int {
 func serveVault() int {
 	err := winsvc.Vault.Run(func(ctx context.Context, _ <-chan winsvc.Event) error {
 		ln, err := net.Listen("tcp", net.JoinHostPort("127.0.0.1", strconv.Itoa(vault.Port)))
-		if err != nil {
-			return err
+		if err == nil {
+			err = vault.Serve(ctx, vault.Dir(), ln)
 		}
-		return vault.Serve(ctx, vault.Dir(), ln)
+		if err != nil && !errors.Is(err, context.Canceled) {
+			winsvc.Vault.ReportError(err)
+		}
+		return err
 	})
 	if err != nil {
 		log.Printf("fatal: %v", err)
