@@ -92,7 +92,7 @@
   <use href="#yes" x="444.68" y="446"/>
   <use href="#yes" x="514.47" y="446"/>
   <use href="#no" x="584.26" y="446"/>
-  <use href="#partly" x="654.05" y="446"/>
+  <use href="#yes" x="654.05" y="446"/>
   <use href="#no" x="723.84" y="446"/>
   <use href="#no" x="793.63" y="446"/>
   <text transform="translate(10 484.4)" font-size="15" fill="#1f2328">Client-side encryption</text>
