@@ -402,7 +402,10 @@ const KIT_SESSION = {
   kit: { server: "tower", writtenAt: NOW - 2 * DAY },
   encrypted: true,
   places: KIT_PLACES,
-  expiresAt: NOW + 1800,
+  // Read when the page asks, so the half hour does not run down while the worker runs other tests.
+  get expiresAt() {
+    return Math.floor(Date.now() / 1000) + 1800;
+  },
   cloudSignIn: true,
   rcloneConfig: true,
   replaces: { cloudSignIn: false, rcloneConfig: false },
