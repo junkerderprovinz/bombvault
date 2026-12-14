@@ -626,7 +626,7 @@ func (s *Service) newDrillSandbox(settings store.Settings, prefix string) (strin
 	if err != nil {
 		return "", nil, s.folderRefusal(settings.RestoreFolder, err, "invalid restore folder: must be a relative subpath under the host mount")
 	}
-	if err := s.guardRestoreFolder(sandbox); err != nil {
+	if err := s.guardDrillFolder(sandbox); err != nil {
 		return "", nil, err
 	}
 	sandbox = hostfs.Native(sandbox)
