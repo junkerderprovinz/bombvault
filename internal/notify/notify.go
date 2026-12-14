@@ -309,8 +309,8 @@ func Send(ctx context.Context, c Config, domain string, ev Event) bool {
 	e := kit.Event{
 		Kind:     ev.kind(key),
 		Severity: ev.severity(),
-		Title:    redact.Credentials(ev.Title),
-		Body:     redact.Credentials(ev.Message),
+		Title:    redact.MaskCredentials(ev.Title),
+		Body:     redact.MaskCredentials(ev.Message),
 		Key:      key,
 	}
 	if !folded && c.hub != nil {
@@ -331,7 +331,7 @@ func Send(ctx context.Context, c Config, domain string, ev Event) bool {
 		case !ev.OK:
 			ping = kit.PingFail
 		case ev.CheckHeld != "":
-			ping, body = kit.PingFail, redact.Credentials(ev.CheckHeld)
+			ping, body = kit.PingFail, redact.MaskCredentials(ev.CheckHeld)
 		}
 		c.ping(ctx, kit.Event{Key: key, Ping: ping, Body: body})
 	}
@@ -390,7 +390,7 @@ func PingDomainResult(ctx context.Context, c Config, domain string, ok bool, sum
 	if !ok {
 		ping = kit.PingFail
 	}
-	c.ping(ctx, kit.Event{Key: checkKey(domain), Ping: ping, Body: redact.Credentials(summary)})
+	c.ping(ctx, kit.Event{Key: checkKey(domain), Ping: ping, Body: redact.MaskCredentials(summary)})
 }
 
 func (c Config) ping(ctx context.Context, e kit.Event) {

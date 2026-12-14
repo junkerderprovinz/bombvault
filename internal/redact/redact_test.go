@@ -2,7 +2,7 @@ package redact
 
 import "testing"
 
-func TestCredentialsKeepsTheSchemeOfAShortSFTPLocation(t *testing.T) {
+func TestMaskCredentialsKeepsTheSchemeOfAShortSFTPLocation(t *testing.T) {
 	for in, want := range map[string]string{
 		"sftp:backup@box:/srv/repo":             "sftp:backup@box:/srv/repo",
 		"sftp:backup:invented@box:/srv/repo":    "sftp:[redacted]@box:/srv/repo",
@@ -11,8 +11,8 @@ func TestCredentialsKeepsTheSchemeOfAShortSFTPLocation(t *testing.T) {
 		"s3:https://key:invented@box/bucket":    "s3:https://[redacted]@box/bucket",
 		"opening sftp:backup@box:/srv/r failed": "opening sftp:backup@box:/srv/r failed",
 	} {
-		if got := Credentials(in); got != want {
-			t.Errorf("Credentials(%q) = %q, want %q", in, got, want)
+		if got := MaskCredentials(in); got != want {
+			t.Errorf("MaskCredentials(%q) = %q, want %q", in, got, want)
 		}
 	}
 }

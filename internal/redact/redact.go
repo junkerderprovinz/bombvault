@@ -21,10 +21,10 @@ var userinfoRe = regexp.MustCompile(`[\w.+%-]*:[^\s/@]+@`)
 // that holds a comma or a colon is quoted, a quote inside it doubled.
 var rcloneParamRe = regexp.MustCompile(`,([\w-]+)=("(?:[^"]|"")*"|'(?:[^']|'')*'|[^,:]*)`)
 
-// Credentials replaces the user:password@ of every URL in s and the value of
+// MaskCredentials replaces the user:password@ of every URL in s and the value of
 // every parameter of an rclone connection string with Marker, and leaves
 // scheme, host, bucket and path.
-func Credentials(s string) string {
+func MaskCredentials(s string) string {
 	return RcloneParams(userinfoRe.ReplaceAllStringFunc(s, maskUserinfo))
 }
 
@@ -47,13 +47,13 @@ func RcloneParams(s string) string {
 	return rcloneParamRe.ReplaceAllString(s, ",${1}="+Marker)
 }
 
-// Restore turns edited, a location Credentials masked and somebody then
+// Restore turns edited, a location MaskCredentials masked and somebody then
 // changed, back into one that holds the credentials of stored. It reports false
 // when edited names another place than those credentials belong to: a path may
 // change under a hidden password, but the password must not follow a new host to
 // a server nobody typed it for.
 func Restore(edited, stored string) (string, bool) {
-	masked := Credentials(stored)
+	masked := MaskCredentials(stored)
 	if edited == masked {
 		return stored, true
 	}
