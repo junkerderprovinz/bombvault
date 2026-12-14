@@ -64,7 +64,7 @@ const TO_CONTAINER_SETTINGS: WayStep[] = ["/backups", "container", { within: "en
 /** Every release that brought something new, newest first. */
 export const RELEASES: Release[] = [
   {
-    version: "10.8.1",
+    version: "10.8.3",
     changes: [
       { id: "desktop-app", text: "whatsNew.desktopApp" },
       { id: "disk-images", text: "whatsNew.diskImages" },
@@ -84,6 +84,13 @@ export const RELEASES: Release[] = [
       { id: "rescue-tools", text: "whatsNew.rescueTools" },
       { id: "computer-joins", text: "whatsNew.computerJoins" },
       { id: "nodes-by-phrase", text: "whatsNew.nodesByPhrase" },
+      { id: "disk-clone", text: "whatsNew.diskClone" },
+      { id: "image-mount", text: "whatsNew.imageMount" },
+      { id: "ransomware-folder", text: "whatsNew.ransomwareFolder" },
+      { id: "start-test-companions", text: "whatsNew.startTestCompanions" },
+      { id: "cloud-two-factor", text: "whatsNew.cloudTwoFactor" },
+      { id: "app-lock", text: "whatsNew.appLock" },
+      { id: "restic-guide", text: "whatsNew.resticGuide" },
     ],
   },
   {
