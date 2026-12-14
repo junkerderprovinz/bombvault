@@ -4,6 +4,18 @@
     "local>junkerderprovinz/junkerderprovinz//renovate/base",
     "local>junkerderprovinz/junkerderprovinz//renovate/components"
   ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "WinFsp's version in desktop/winfsp.pin. The build number and checksum of its MSI change by hand with it, and the desktop build fails until they do.",
+      "managerFilePatterns": [
+        "/^desktop/winfsp\\.pin$/"
+      ],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\s*\\n\\s*WINFSP_VERSION=(?<currentValue>\\S+)"
+      ]
+    }
+  ],
   "packageRules": [
     {
       "description": "MCP SDK: its own PR, never grouped or merged by itself. A bump moves the protocol surface and the SDK's security defaults, so it goes in only after the MCP interop tests and the hardware checklist have run again.",

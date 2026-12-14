@@ -1,0 +1,7 @@
+# The WinFsp installer the Windows installer carries unmodified. build.mjs
+# downloads it and refuses it when the checksum differs. A new release needs
+# the build number and the checksum of its MSI as well.
+# renovate: datasource=github-releases depName=winfsp/winfsp
+WINFSP_VERSION=2.2
+WINFSP_BUILD=2.2.26323
+WINFSP_SHA256=36ce01f9eedbbe6842b7fb4bedc79d7d4f71983e8aceb6877b46a07b331c7e19

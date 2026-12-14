@@ -119,6 +119,17 @@ func run() error {
 			Platforms: []string{"linux"},
 			Do:        []string{"install-imager"},
 			Undo:      []string{"uninstall-imager"},
+		}, {
+			// Other programs may use WinFsp, so an uninstall leaves it. The
+			// second sentence is the notice its licence asks for.
+			ID: "winfsp",
+			Label: map[string]string{
+				"en": "Install WinFsp if it is missing, to open disk images as drives. WinFsp - Windows File System Proxy, Copyright (C) Bill Zissimopoulos, github.com/winfsp/winfsp",
+				"de": "WinFsp installieren, falls es fehlt, damit sich Datenträger-Abbilder als Laufwerke öffnen lassen. WinFsp - Windows File System Proxy, Copyright (C) Bill Zissimopoulos, github.com/winfsp/winfsp",
+			},
+			Platforms: []string{"windows"},
+			Default:   true,
+			Do:        []string{"install-winfsp"},
 		}},
 		// The data folder and the storage locations are outside the install
 		// folder and stay.

@@ -16,6 +16,7 @@
 // globally. BV_VERSION sets the version the program reports.
 
 import { execSync, spawnSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
@@ -157,6 +158,28 @@ writeFileSync(join(build, 'tray.png'), render(64).asPng())
 writeFileSync(join(build, 'windows', 'icon.ico'), ico([16, 20, 24, 32, 40, 48, 64, 256]))
 writeFileSync(join(build, 'appicon.png'), render(256).asPng())
 
+// The installer carries WinFsp's own MSI, which it runs only on a computer
+// without WinFsp. The MSI has the x64, x86 and arm64 libraries in it.
+async function bundleWinFsp(payload) {
+  const pin = Object.fromEntries(
+    readFileSync(join(here, 'winfsp.pin'), 'utf8').split('\n').filter((l) => /^\w+=/.test(l)).map((l) => l.split('=')),
+  )
+  const url = `https://github.com/winfsp/winfsp/releases/download/v${pin.WINFSP_VERSION}/winfsp-${pin.WINFSP_BUILD}.msi`
+  const res = await fetch(url)
+  if (!res.ok) {
+    console.error(`${url}: ${res.status}`)
+    process.exit(1)
+  }
+  const msi = Buffer.from(await res.arrayBuffer())
+  const sum = createHash('sha256').update(msi).digest('hex')
+  if (sum !== pin.WINFSP_SHA256) {
+    console.error(`${url}: checksum ${sum}, want ${pin.WINFSP_SHA256}`)
+    process.exit(1)
+  }
+  writeFileSync(join(payload, 'winfsp.msi'), msi)
+  cpSync(join(here, 'installer', 'LICENSE-winfsp.txt'), join(payload, 'LICENSE-winfsp.txt'))
+}
+
 if (windows) {
   wails3('update', 'build-assets', '-silent', '-name', 'BombVault', '-binaryname', 'BombVault', '-config', 'config.yml', '-dir', 'build', '-productversion', numbers)
   // Wails writes its version resource under language 0000, which Windows does
@@ -182,6 +205,7 @@ if (windows) {
     rmSync(work, { recursive: true, force: true })
     mkdirSync(join(work, 'payload'), { recursive: true })
     cpSync(join(bin, 'BombVault.exe'), join(work, 'payload', 'BombVault.exe'))
+    await bundleWinFsp(join(work, 'payload'))
     cpSync(join(root, '.github', 'assets', 'icon.svg'), join(work, 'logo.svg'))
     const syso = join(dir, 'installer_windows_amd64.syso')
     wails3('generate', 'syso', '-arch', 'amd64', '-icon', 'build/windows/icon.ico', '-manifest', 'installer/installer.manifest', '-info', 'build/windows/info.json', '-out', syso)
