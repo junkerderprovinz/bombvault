@@ -4650,6 +4650,8 @@ const sr: Partial<Translations> = {
   "storage.remove.defaultHere": "Подразумевана вредност одељка показује овде",
   "storage.remove.home": "Нова фасцикла за одељке",
   "storage.remove.homeTip": "Сваки одељак испод ње задржава име своје фасцикле.",
+  "storage.remove.homeNeeded": "Прво изаберите нову фасциклу за одељке.",
+  "storage.remove.homeSame": "Изаберите другу фасциклу од оне која се уклања.",
   "storage.remove.now": "Сада",
   "storage.remove.then": "Затим",
   "storage.move.action": "Премести",

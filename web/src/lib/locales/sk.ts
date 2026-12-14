@@ -4666,6 +4666,8 @@ const sk: Partial<Translations> = {
   "storage.remove.defaultHere": "Predvolená hodnota sekcie ukazuje sem",
   "storage.remove.home": "Nový priečinok pre sekcie",
   "storage.remove.homeTip": "Každá sekcia si pod ním ponechá názov svojho priečinka.",
+  "storage.remove.homeNeeded": "Najprv vyberte nový priečinok pre sekcie.",
+  "storage.remove.homeSame": "Vyberte iný priečinok, než ten, ktorý sa odstraňuje.",
   "storage.remove.now": "Teraz",
   "storage.remove.then": "Potom",
   "storage.move.action": "Presunúť",

@@ -4650,6 +4650,8 @@ const sl: Partial<Translations> = {
   "storage.remove.defaultHere": "Privzeta vrednost razdelka kaže sem",
   "storage.remove.home": "Nova mapa za razdelke",
   "storage.remove.homeTip": "Vsak razdelek pod njo obdrži ime svoje mape.",
+  "storage.remove.homeNeeded": "Najprej izberite novo mapo za razdelke.",
+  "storage.remove.homeSame": "Izberite drugo mapo, kot je tista, ki se odstranjuje.",
   "storage.remove.now": "Zdaj",
   "storage.remove.then": "Potem",
   "storage.move.action": "Premakni",

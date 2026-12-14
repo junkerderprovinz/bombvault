@@ -4666,6 +4666,8 @@ const hr: Partial<Translations> = {
   "storage.remove.defaultHere": "Zadana vrijednost odjeljka pokazuje ovamo",
   "storage.remove.home": "Nova mapa za odjeljke",
   "storage.remove.homeTip": "Svaki odjeljak pod njom zadržava naziv svoje mape.",
+  "storage.remove.homeNeeded": "Najprije odaberite novu mapu za odjeljke.",
+  "storage.remove.homeSame": "Odaberite drugu mapu od one koja se uklanja.",
   "storage.remove.now": "Sada",
   "storage.remove.then": "Zatim",
   "storage.move.action": "Premjesti",

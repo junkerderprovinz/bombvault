@@ -4655,6 +4655,8 @@ const el: Partial<Translations> = {
   "storage.remove.defaultHere": "Η προεπιλογή του τομέα δείχνει εδώ",
   "storage.remove.home": "Νέος φάκελος για τους τομείς",
   "storage.remove.homeTip": "Κάθε τομέας κρατά κάτω από αυτόν το όνομα του δικού του φακέλου.",
+  "storage.remove.homeNeeded": "Επιλέξτε πρώτα τον νέο φάκελο για τους τομείς.",
+  "storage.remove.homeSame": "Επιλέξτε διαφορετικό φάκελο από αυτόν που αφαιρείται.",
   "storage.remove.now": "Τώρα",
   "storage.remove.then": "Μετά",
   "storage.move.action": "Μετακίνηση",

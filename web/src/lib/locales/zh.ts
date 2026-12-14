@@ -4646,6 +4646,8 @@ const zh: Partial<Translations> = {
   "storage.remove.defaultHere": "该分区的默认值指向这里",
   "storage.remove.home": "分区的新文件夹",
   "storage.remove.homeTip": "每个分区在其下保留自己的文件夹名。",
+  "storage.remove.homeNeeded": "请先选择分区的新文件夹。",
+  "storage.remove.homeSame": "请选择与要移除的文件夹不同的文件夹。",
   "storage.remove.now": "当前",
   "storage.remove.then": "之后",
   "storage.move.action": "移动",

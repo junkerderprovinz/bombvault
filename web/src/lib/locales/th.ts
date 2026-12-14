@@ -4656,6 +4656,8 @@ const th: Partial<Translations> = {
   "storage.remove.defaultHere": "ค่าเริ่มต้นของส่วนชี้มาที่นี่",
   "storage.remove.home": "โฟลเดอร์ใหม่สำหรับส่วนต่างๆ",
   "storage.remove.homeTip": "แต่ละส่วนจะใช้ชื่อโฟลเดอร์เดิมของตัวเองภายใต้โฟลเดอร์นี้",
+  "storage.remove.homeNeeded": "เลือกโฟลเดอร์ใหม่สำหรับส่วนต่างๆ ก่อน",
+  "storage.remove.homeSame": "เลือกโฟลเดอร์ที่ต่างจากโฟลเดอร์ที่กำลังจะลบ",
   "storage.remove.now": "ตอนนี้",
   "storage.remove.then": "หลังจากนั้น",
   "storage.move.action": "ย้าย",

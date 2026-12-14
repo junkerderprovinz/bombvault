@@ -4655,6 +4655,8 @@ const nl: Partial<Translations> = {
   "storage.remove.defaultHere": "De standaard van het onderdeel wijst hierheen",
   "storage.remove.home": "Nieuwe map voor de onderdelen",
   "storage.remove.homeTip": "Elk onderdeel houdt daaronder de naam van zijn eigen map.",
+  "storage.remove.homeNeeded": "Kies eerst de nieuwe map voor de onderdelen.",
+  "storage.remove.homeSame": "Kies een andere map dan die wordt verwijderd.",
   "storage.remove.now": "Nu",
   "storage.remove.then": "Daarna",
   "storage.move.action": "Verplaatsen",

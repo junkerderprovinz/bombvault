@@ -4653,6 +4653,8 @@ const pl: Partial<Translations> = {
   "storage.remove.defaultHere": "Ustawienie domyślne sekcji wskazuje tutaj",
   "storage.remove.home": "Nowy folder dla sekcji",
   "storage.remove.homeTip": "Każda sekcja zachowuje pod nim nazwę swojego folderu.",
+  "storage.remove.homeNeeded": "Najpierw wybierz nowy folder dla sekcji.",
+  "storage.remove.homeSame": "Wybierz inny folder niż ten, który jest usuwany.",
   "storage.remove.now": "Teraz",
   "storage.remove.then": "Potem",
   "storage.move.action": "Przenieś",

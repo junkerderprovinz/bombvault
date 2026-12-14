@@ -4666,6 +4666,8 @@ const bg: Partial<Translations> = {
   "storage.remove.defaultHere": "Стойността по подразбиране на раздела сочи тук",
   "storage.remove.home": "Нова папка за разделите",
   "storage.remove.homeTip": "Всеки раздел запазва под нея името на своята папка.",
+  "storage.remove.homeNeeded": "Първо изберете новата папка за разделите.",
+  "storage.remove.homeSame": "Изберете папка, различна от тази, която се премахва.",
   "storage.remove.now": "Сега",
   "storage.remove.then": "След това",
   "storage.move.action": "Премести",

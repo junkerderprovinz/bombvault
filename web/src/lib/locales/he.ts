@@ -4655,6 +4655,8 @@ const he: Partial<Translations> = {
   "storage.remove.defaultHere": "ברירת המחדל של התחום מצביעה לכאן",
   "storage.remove.home": "תיקייה חדשה לתחומים",
   "storage.remove.homeTip": "כל תחום שומר מתחתיה את שם התיקייה שלו.",
+  "storage.remove.homeNeeded": "בחרו קודם את התיקייה החדשה לתחומים.",
+  "storage.remove.homeSame": "בחרו תיקייה שונה מזו שמוסרת.",
   "storage.remove.now": "עכשיו",
   "storage.remove.then": "אחר כך",
   "storage.move.action": "העברה",

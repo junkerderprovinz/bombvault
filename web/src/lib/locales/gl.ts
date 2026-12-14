@@ -4666,6 +4666,8 @@ const gl: Partial<Translations> = {
   "storage.remove.defaultHere": "O valor predeterminado da sección apunta aquí",
   "storage.remove.home": "Cartafol novo para as seccións",
   "storage.remove.homeTip": "Cada sección conserva debaixo o nome do seu propio cartafol.",
+  "storage.remove.homeNeeded": "Escolle primeiro o cartafol novo para as seccións.",
+  "storage.remove.homeSame": "Escolle un cartafol distinto do que se retira.",
   "storage.remove.now": "Agora",
   "storage.remove.then": "Despois",
   "storage.move.action": "Mover",

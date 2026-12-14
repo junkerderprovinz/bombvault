@@ -4656,6 +4656,8 @@ const ro: Partial<Translations> = {
   "storage.remove.defaultHere": "Valoarea implicită a secțiunii arată aici",
   "storage.remove.home": "Folder nou pentru secțiuni",
   "storage.remove.homeTip": "Fiecare secțiune își păstrează sub el numele propriului folder.",
+  "storage.remove.homeNeeded": "Alege mai întâi folderul nou pentru secțiuni.",
+  "storage.remove.homeSame": "Alege un folder diferit de cel care este eliminat.",
   "storage.remove.now": "Acum",
   "storage.remove.then": "Apoi",
   "storage.move.action": "Mută",

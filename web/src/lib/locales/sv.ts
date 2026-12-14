@@ -4655,6 +4655,8 @@ const sv: Partial<Translations> = {
   "storage.remove.defaultHere": "Avsnittets standard pekar hit",
   "storage.remove.home": "Ny mapp för avsnitten",
   "storage.remove.homeTip": "Varje avsnitt behåller namnet på sin egen mapp under den.",
+  "storage.remove.homeNeeded": "Välj först den nya mappen för avsnitten.",
+  "storage.remove.homeSame": "Välj en annan mapp än den som tas bort.",
   "storage.remove.now": "Nu",
   "storage.remove.then": "Sedan",
   "storage.move.action": "Flytta",

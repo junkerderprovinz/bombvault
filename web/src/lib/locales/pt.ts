@@ -4655,6 +4655,8 @@ const pt: Partial<Translations> = {
   "storage.remove.defaultHere": "O valor predefinido da secção aponta para aqui",
   "storage.remove.home": "Pasta nova para as secções",
   "storage.remove.homeTip": "Cada secção mantém por baixo dela o nome da sua própria pasta.",
+  "storage.remove.homeNeeded": "Escolha primeiro a pasta nova para as secções.",
+  "storage.remove.homeSame": "Escolha uma pasta diferente da que está a ser removida.",
   "storage.remove.now": "Agora",
   "storage.remove.then": "Depois",
   "storage.move.action": "Mover",

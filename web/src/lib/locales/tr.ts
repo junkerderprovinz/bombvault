@@ -4655,6 +4655,8 @@ const tr: Partial<Translations> = {
   "storage.remove.defaultHere": "Bölümün varsayılanı burayı gösteriyor",
   "storage.remove.home": "Bölümler için yeni klasör",
   "storage.remove.homeTip": "Her bölüm altında kendi klasörünün adını korur.",
+  "storage.remove.homeNeeded": "Önce bölümler için yeni klasörü seçin.",
+  "storage.remove.homeSame": "Kaldırılan klasörden farklı bir klasör seçin.",
   "storage.remove.now": "Şimdi",
   "storage.remove.then": "Sonra",
   "storage.move.action": "Taşı",

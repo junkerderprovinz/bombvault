@@ -4653,6 +4653,8 @@ const ru: Partial<Translations> = {
   "storage.remove.defaultHere": "Значение раздела по умолчанию указывает сюда",
   "storage.remove.home": "Новая папка для разделов",
   "storage.remove.homeTip": "Каждый раздел сохраняет в ней имя своей папки.",
+  "storage.remove.homeNeeded": "Сначала выберите новую папку для разделов.",
+  "storage.remove.homeSame": "Выберите папку, отличную от той, которая удаляется.",
   "storage.remove.now": "Сейчас",
   "storage.remove.then": "Потом",
   "storage.move.action": "Переместить",

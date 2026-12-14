@@ -4656,6 +4656,8 @@ const ar: Partial<Translations> = {
   "storage.remove.defaultHere": "الإعداد الافتراضي للقسم يشير إلى هنا",
   "storage.remove.home": "مجلد جديد للأقسام",
   "storage.remove.homeTip": "يحتفظ كل قسم باسم مجلده الخاص داخله.",
+  "storage.remove.homeNeeded": "اختر أولاً المجلد الجديد للأقسام.",
+  "storage.remove.homeSame": "اختر مجلداً مختلفاً عن المجلد الذي تتم إزالته.",
   "storage.remove.now": "حاليًا",
   "storage.remove.then": "بعد ذلك",
   "storage.move.action": "نقل",

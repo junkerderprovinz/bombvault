@@ -4653,6 +4653,8 @@ const uk: Partial<Translations> = {
   "storage.remove.defaultHere": "Типове значення розділу вказує сюди",
   "storage.remove.home": "Нова тека для розділів",
   "storage.remove.homeTip": "Кожен розділ зберігає в ній назву своєї теки.",
+  "storage.remove.homeNeeded": "Спочатку виберіть нову теку для розділів.",
+  "storage.remove.homeSame": "Виберіть теку, відмінну від тієї, що видаляється.",
   "storage.remove.now": "Зараз",
   "storage.remove.then": "Потім",
   "storage.move.action": "Перемістити",

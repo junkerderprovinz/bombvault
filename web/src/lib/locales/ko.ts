@@ -4646,6 +4646,8 @@ const ko: Partial<Translations> = {
   "storage.remove.defaultHere": "섹션 기본값이 여기를 가리킵니다",
   "storage.remove.home": "섹션용 새 폴더",
   "storage.remove.homeTip": "각 섹션은 그 아래에 자기 폴더 이름을 유지합니다.",
+  "storage.remove.homeNeeded": "먼저 섹션용 새 폴더를 선택하세요.",
+  "storage.remove.homeSame": "제거하는 폴더와 다른 폴더를 선택하세요.",
   "storage.remove.now": "현재",
   "storage.remove.then": "변경 후",
   "storage.move.action": "이동",

@@ -4653,6 +4653,8 @@ const cs: Partial<Translations> = {
   "storage.remove.defaultHere": "Výchozí hodnota sekce ukazuje sem",
   "storage.remove.home": "Nová složka pro sekce",
   "storage.remove.homeTip": "Každá sekce si pod ní ponechá název své složky.",
+  "storage.remove.homeNeeded": "Nejdřív vyberte novou složku pro sekce.",
+  "storage.remove.homeSame": "Vyberte jinou složku než tu, která se odebírá.",
   "storage.remove.now": "Teď",
   "storage.remove.then": "Potom",
   "storage.move.action": "Přesunout",

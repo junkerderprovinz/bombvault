@@ -4666,6 +4666,8 @@ const id: Partial<Translations> = {
   "storage.remove.defaultHere": "Bawaan bagian menunjuk ke sini",
   "storage.remove.home": "Folder baru untuk bagian",
   "storage.remove.homeTip": "Setiap bagian menyimpan nama foldernya sendiri di bawahnya.",
+  "storage.remove.homeNeeded": "Pilih dulu folder baru untuk bagian.",
+  "storage.remove.homeSame": "Pilih folder yang berbeda dari folder yang dihapus.",
   "storage.remove.now": "Sekarang",
   "storage.remove.then": "Sesudahnya",
   "storage.move.action": "Pindahkan",
