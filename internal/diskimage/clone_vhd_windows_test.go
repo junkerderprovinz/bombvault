@@ -7,6 +7,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 
 	"github.com/junkerderprovinz/bombvault/internal/diskimage"
@@ -146,8 +147,14 @@ func TestCloningAWindowsDiskOntoABiggerOneGrowsTheLastPartitionAndKeepsTheData(t
 	if last.Size <= want[len(want)-1].Size {
 		t.Errorf("the last partition holds %d bytes, want it bigger than the source's %d", last.Size, want[len(want)-1].Size)
 	}
+	// The grown partition reaches over the end of the source disk, which
+	// counts as used, so each partition is compared in the source's size.
+	kept := slices.Clone(got.Partitions)
+	for i := range kept {
+		kept[i].Size = want[i].Size
+	}
 	src := usedSums(t, disk, want, used)
-	dst := usedSums(t, back, got.Partitions[:len(want)], used)
+	dst := usedSums(t, back, kept, used)
 	for i := range src {
 		if src[i] != dst[i] {
 			t.Errorf("partition %d differs between the source and the clone", i+1)
