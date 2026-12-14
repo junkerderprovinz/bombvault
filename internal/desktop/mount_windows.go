@@ -14,14 +14,11 @@ import (
 	"os"
 	"os/exec"
 	"path"
-	"path/filepath"
-	"runtime"
 	"sync"
 	"time"
 
 	"github.com/winfsp/cgofuse/fuse"
 	"golang.org/x/sys/windows"
-	"golang.org/x/sys/windows/registry"
 
 	"github.com/junkerderprovinz/bombvault/internal/api"
 	"github.com/junkerderprovinz/bombvault/internal/diskimage"
@@ -34,30 +31,8 @@ func wireMounts(svc *api.Service) { svc.SetImageMounter(winfspMounter{}) }
 // installs next to the app.
 type winfspMounter struct{}
 
-// winfspDLL is the file cgofuse loads, named for the processor.
-func winfspDLL() string {
-	switch runtime.GOARCH {
-	case "arm64":
-		return "winfsp-a64.dll"
-	case "386":
-		return "winfsp-x86.dll"
-	}
-	return "winfsp-x64.dll"
-}
-
 func (winfspMounter) Available() (bool, string) {
-	// cgofuse panics when it cannot load WinFsp, so the install is looked up
-	// the way it does.
-	k, err := registry.OpenKey(registry.LOCAL_MACHINE, `SOFTWARE\WOW6432Node\WinFsp`, registry.QUERY_VALUE|registry.WOW64_32KEY)
-	if err != nil {
-		return false, "WinFsp"
-	}
-	defer k.Close() //nolint:errcheck // a key opened for reading
-	dir, _, err := k.GetStringValue("InstallDir")
-	if err != nil {
-		return false, "WinFsp"
-	}
-	if _, err := os.Stat(filepath.Join(dir, "bin", winfspDLL())); err != nil {
+	if !winfspInstalled() {
 		return false, "WinFsp"
 	}
 	return true, ""
