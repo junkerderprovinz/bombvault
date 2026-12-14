@@ -139,6 +139,7 @@ const BLOCKED_KEYS: Record<StartTestBlocked, TranslationKey> = {
   devices: "checks.blocked.devices",
   "host-namespace": "checks.blocked.hostNamespace",
   "depends-on": "checks.blocked.dependsOn",
+  "companion-no-backup": "checks.blocked.companionNoBackup",
   "left-out": "checks.blocked.leftOut",
   "no-definition": "checks.blocked.noDefinition",
 };

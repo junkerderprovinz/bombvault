@@ -94,6 +94,8 @@ export interface Container {
   dbDumpOff: boolean;
   /** The entry's own choice to stay out of start tests. */
   startTestOff?: boolean;
+  /** The containers a start test starts beside this one. */
+  startWith?: string[];
   /** The engine a lookalike was confirmed as; "" means the dump is off. */
   dbDumpEngine: DbEngine;
   /** The bombvault.dbdump=false label, which wins over the toggle. */
@@ -1974,6 +1976,14 @@ export function setStartTestOff(name: string, off: boolean): Promise<OkEnvelope>
   });
 }
 
+/** PATCH /api/containers/{name}: the containers a start test starts beside this one. */
+export function setStartWith(name: string, names: string[]): Promise<OkEnvelope> {
+  return fetchJSON(`/api/containers/${encodeURIComponent(name)}`, {
+    method: "PATCH",
+    body: JSON.stringify({ startWith: names }),
+  });
+}
+
 /** PATCH /api/containers/{name}: switch the database dump off or back on. */
 export function setDbDumpOff(name: string, off: boolean): Promise<OkEnvelope> {
   return fetchJSON(`/api/containers/${encodeURIComponent(name)}`, {
@@ -2800,7 +2810,15 @@ export interface StartTest {
 }
 
 /** Why a container cannot be start-tested. */
-export type StartTestBlocked = "host-network" | "privileged" | "devices" | "host-namespace" | "depends-on" | "left-out" | "no-definition";
+export type StartTestBlocked =
+  | "host-network"
+  | "privileged"
+  | "devices"
+  | "host-namespace"
+  | "depends-on"
+  | "companion-no-backup"
+  | "left-out"
+  | "no-definition";
 
 /** What the item cards show about the checks of one item. `domain` and `name`
  *  are the ones the anomaly list uses. */

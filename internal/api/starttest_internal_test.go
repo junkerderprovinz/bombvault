@@ -7,6 +7,7 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strings"
 	"sync"
@@ -37,6 +38,8 @@ type startTestDocker struct {
 	leftoverN []string
 	netOwners []string
 	askedFor  string
+	events    []string
+	onState   func()
 }
 
 func (d *startTestDocker) Inspect(context.Context, string) (model.Inspect, error) {
@@ -56,12 +59,17 @@ func (d *startTestDocker) RemoveTestNetwork(_ context.Context, name string) erro
 
 func (d *startTestDocker) StartIsolated(_ context.Context, spec dockercli.IsolatedSpec) error {
 	d.started = append(d.started, spec)
+	d.events = append(d.events, "start "+spec.Name)
 	return nil
 }
 
-func (d *startTestDocker) IsolatedState(context.Context, string) (dockercli.IsolatedState, error) {
+func (d *startTestDocker) IsolatedState(_ context.Context, name string) (dockercli.IsolatedState, error) {
 	d.mu.Lock()
 	defer d.mu.Unlock()
+	d.events = append(d.events, "state "+name)
+	if d.onState != nil {
+		d.onState()
+	}
 	st := d.states[0]
 	if len(d.states) > 1 {
 		d.states = d.states[1:]
@@ -179,24 +187,239 @@ func TestStartTestBlockerNamesWhatCannotRunInIsolation(t *testing.T) {
 			t.Errorf("blocker = %q, want %q for %+v", got, want, in.HostConfig)
 		}
 	}
-	compose := model.Inspect{Config: model.Config{Labels: map[string]string{"com.docker.compose.depends_on": "db:service_started:false"}}}
-	if got := startTestBlocker(store.Target{}, compose); got != "depends-on" {
-		t.Errorf("compose dependency: blocker = %q", got)
-	}
 }
 
-func TestStartTestBlockerCountsAStopListAsADependency(t *testing.T) {
-	tg := store.Target{StopContainers: []string{"postgres"}}
-	if got := startTestBlocker(tg, whoamiRecipe()); got != "depends-on" {
-		t.Fatalf("blocker = %q, want depends-on", got)
+// targetWith is a stored entry with a recipe, for the start test plans.
+func targetWith(t *testing.T, name string, in model.Inspect, tg store.Target) store.Target {
+	t.Helper()
+	def, err := json.Marshal(containerDefinition{Inspect: in})
+	if err != nil {
+		t.Fatal(err)
 	}
+	tg.ID = "id-" + name
+	tg.ContainerName = name
+	tg.Definition = string(def)
+	return tg
 }
 
-func TestStartTestBlockerCountsLegacyLinksAsADependency(t *testing.T) {
+func composeRecipe(project, service string, dependsOn string) model.Inspect {
+	in := model.Inspect{Config: model.Config{Image: "example/" + service, Labels: map[string]string{
+		"com.docker.compose.project": project,
+		"com.docker.compose.service": service,
+	}}}
+	if dependsOn != "" {
+		in.Config.Labels["com.docker.compose.depends_on"] = dependsOn
+	}
+	return in
+}
+
+func stampsOf(targets ...store.Target) map[string]store.BackupStamp {
+	out := map[string]store.BackupStamp{}
+	for _, tg := range targets {
+		out[tg.ID] = store.BackupStamp{LastSuccessAt: 100}
+	}
+	return out
+}
+
+func TestStartTestNeedsComeFromLinksComposeTheStopListAndTheOwnersChoice(t *testing.T) {
 	in := whoamiRecipe()
-	in.HostConfig.Links = []string{"/db:/whoami/db"}
-	if got := startTestBlocker(store.Target{}, in); got != "depends-on" {
-		t.Fatalf("blocker = %q, want depends-on", got)
+	in.HostConfig.Links = []string{"/pg:/whoami/database"}
+	in.Config.Labels = map[string]string{
+		"com.docker.compose.project":    "demo",
+		"com.docker.compose.depends_on": "cache:service_started:false",
+	}
+	cache := targetWith(t, "demo-cache-1", composeRecipe("demo", "cache", ""), store.Target{})
+	tg := store.Target{ContainerName: "whoami", StopContainers: []string{"pg", "mail"}, StartWith: []string{"search", "whoami"}}
+	got := startTestNeeds(tg, in, []store.Target{cache})
+	want := []startTestNeed{
+		{name: "pg", aliases: []string{"database"}},
+		{name: "demo-cache-1", aliases: []string{"cache"}},
+		{name: "mail"},
+		{name: "search"},
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("needs = %+v, want %+v", got, want)
+	}
+}
+
+func TestStartTestPlanSkipsAnEntryWhoseCompanionHasNoBackup(t *testing.T) {
+	app := targetWith(t, "whoami", whoamiRecipe(), store.Target{StopContainers: []string{"postgres"}})
+	pg := targetWith(t, "postgres", model.Inspect{Config: model.Config{Image: "postgres:16"}}, store.Target{})
+	for name, sc := range map[string]startTestScope{
+		"not backed up": {targets: []store.Target{app, pg}, backups: stampsOf(app)},
+		"unknown":       {targets: []store.Target{app}, backups: stampsOf(app)},
+	} {
+		if _, _, blocked := sc.plan(app); blocked != "companion-no-backup" {
+			t.Errorf("%s: blocked = %q, want companion-no-backup", name, blocked)
+		}
+	}
+}
+
+func TestStartTestPlanReachesACompanionByTheNamesTheAppUses(t *testing.T) {
+	in := whoamiRecipe()
+	in.HostConfig.Links = []string{"/postgres:/whoami/db"}
+	app := targetWith(t, "whoami", in, store.Target{})
+	pgRecipe := model.Inspect{Config: model.Config{Image: "postgres:16"}, Network: model.NetworkEndpoint{Name: "apps", Aliases: []string{"pg"}}}
+	pg := targetWith(t, "postgres", pgRecipe, store.Target{})
+	sc := startTestScope{targets: []store.Target{app, pg}, backups: stampsOf(app, pg)}
+	got, companions, blocked := sc.plan(app)
+	if blocked != "" {
+		t.Fatalf("blocked = %q, want a test with its companion", blocked)
+	}
+	if got.target.ContainerName != "whoami" || !slices.Contains(got.aliases, "whoami") {
+		t.Fatalf("app = %+v", got)
+	}
+	if len(companions) != 1 || companions[0].target.ContainerName != "postgres" {
+		t.Fatalf("companions = %+v", companions)
+	}
+	if want := []string{"postgres", "pg", "db"}; !slices.Equal(companions[0].aliases, want) {
+		t.Fatalf("aliases = %v, want %v", companions[0].aliases, want)
+	}
+}
+
+func TestStartTestPlanStartsCompanionsInTheirOwnDependencyOrder(t *testing.T) {
+	app := targetWith(t, "whoami", whoamiRecipe(), store.Target{StartWith: []string{"web", "db"}})
+	web := targetWith(t, "web", composeRecipe("p", "web", "db:service_healthy:false"), store.Target{})
+	db := targetWith(t, "db", composeRecipe("p", "db", ""), store.Target{})
+	sc := startTestScope{targets: []store.Target{app, web, db}, backups: stampsOf(app, web, db)}
+	_, companions, blocked := sc.plan(app)
+	if blocked != "" || len(companions) != 2 {
+		t.Fatalf("blocked = %q, companions = %+v", blocked, companions)
+	}
+	if companions[0].target.ContainerName != "db" || companions[1].target.ContainerName != "web" {
+		t.Fatalf("order = %s, %s, want db before web", companions[0].target.ContainerName, companions[1].target.ContainerName)
+	}
+}
+
+func TestStartTestPlanStillRefusesAnAppInAnotherContainersNetwork(t *testing.T) {
+	in := whoamiRecipe()
+	in.HostConfig.NetworkMode = "container:vpn"
+	app := targetWith(t, "whoami", in, store.Target{})
+	sc := startTestScope{targets: []store.Target{app}, backups: stampsOf(app)}
+	if _, _, blocked := sc.plan(app); blocked != "depends-on" {
+		t.Fatalf("blocked = %q, want depends-on", blocked)
+	}
+}
+
+// withCompanion stores postgres as the app's companion, backed up.
+func withCompanion(t *testing.T, s *Service) {
+	t.Helper()
+	def, err := json.Marshal(containerDefinition{
+		Inspect:      model.Inspect{Name: "/postgres", Config: model.Config{Image: "postgres:16"}},
+		AppdataPaths: []string{path.Clean(s.cfg.HostMountRoot) + "/appdata/postgres"},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	pg, err := s.store.UpsertTarget(store.Target{ContainerName: "postgres", Definition: string(def)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	recordBackup(t, s.store, pg.ID, "pg000001")
+	if err := s.SetStartWith(context.Background(), "whoami", []string{"postgres"}); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestStartTestRunsTheCompanionFirstAndRemovesEverything(t *testing.T) {
+	d := &startTestDocker{states: []dockercli.IsolatedState{{Running: true}, {Running: true, Health: "healthy"}}}
+	s, tg, eng := newStartTestService(t, d, whoamiRecipe())
+	withCompanion(t, s)
+
+	rec, err := s.RunStartTest(context.Background(), tg.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !rec.OK || rec.Method != "health" {
+		t.Fatalf("start test = %+v, want a pass", rec)
+	}
+	if len(eng.restored) != 2 || !strings.HasPrefix(eng.restored[1], "pg000001->") {
+		t.Fatalf("restores = %v, want the app's and the companion's backup", eng.restored)
+	}
+	if len(d.started) != 2 {
+		t.Fatalf("started %d copies, want 2", len(d.started))
+	}
+	pg, app := d.started[0], d.started[1]
+	if !strings.Contains(pg.Name, "postgres") || !slices.Contains(pg.Aliases, "postgres") {
+		t.Fatalf("companion %q with aliases %v", pg.Name, pg.Aliases)
+	}
+	if pg.Network != app.Network || pg.NanoCPUs == 0 || pg.MemoryBytes == 0 {
+		t.Fatalf("companion %+v, app on %q", pg, app.Network)
+	}
+	if len(pg.Binds) != 0 && strings.Contains(pg.Binds[0], "/appdata/whoami") {
+		t.Fatalf("companion binds %v hold the app's data", pg.Binds)
+	}
+	if want := []string{"start " + pg.Name, "state " + pg.Name, "start " + app.Name}; !slices.Equal(d.events[:3], want) {
+		t.Fatalf("events = %v, want the companion running before the app starts", d.events)
+	}
+	if !slices.Equal(d.removedC, []string{app.Name, pg.Name}) || !slices.Equal(d.removedN, []string{app.Network}) {
+		t.Fatalf("removed containers %v networks %v", d.removedC, d.removedN)
+	}
+}
+
+func TestStartTestRecordsACompanionThatDoesNotComeUp(t *testing.T) {
+	d := &startTestDocker{states: []dockercli.IsolatedState{{Running: false, ExitCode: 1}}}
+	s, tg, _ := newStartTestService(t, d, whoamiRecipe())
+	withCompanion(t, s)
+
+	rec, err := s.RunStartTest(context.Background(), tg.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rec.OK || !strings.Contains(rec.Detail, "postgres") || !strings.Contains(rec.Detail, "exit code 1") {
+		t.Fatalf("start test = %+v, want a failure naming the companion", rec)
+	}
+	if len(d.started) != 1 {
+		t.Fatalf("started %d copies, want only the companion", len(d.started))
+	}
+	if !slices.Contains(d.removedC, d.started[0].Name) || len(d.removedN) != 1 {
+		t.Fatalf("removed containers %v networks %v", d.removedC, d.removedN)
+	}
+}
+
+func TestStartTestRemovesEveryCopyWhenItIsCutShort(t *testing.T) {
+	d := &startTestDocker{states: []dockercli.IsolatedState{{Running: true}, {Running: true, Health: "starting"}}}
+	s, tg, _ := newStartTestService(t, d, whoamiRecipe())
+	withCompanion(t, s)
+	tg, err := s.store.GetTargetByID(tg.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	reads := 0
+	d.onState = func() {
+		if reads++; reads == 3 {
+			cancel()
+		}
+	}
+
+	rec, err := s.startTest(ctx, tg, "schedule")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rec.OK {
+		t.Fatalf("start test = %+v, want a failure", rec)
+	}
+	if len(d.started) != 2 || len(d.removedC) != 2 || len(d.removedN) != 1 {
+		t.Fatalf("started %d, removed containers %v networks %v", len(d.started), d.removedC, d.removedN)
+	}
+}
+
+func TestSetStartWithDropsTheEntryItselfAndRefusesBombVault(t *testing.T) {
+	s, _, _ := newStartTestService(t, &startTestDocker{}, whoamiRecipe())
+	if err := s.SetStartWith(context.Background(), "whoami", []string{" postgres ", "whoami", "postgres", ""}); err != nil {
+		t.Fatal(err)
+	}
+	tg, err := s.store.GetTargetByContainer("whoami")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Equal(tg.StartWith, []string{"postgres"}) {
+		t.Fatalf("start with = %v", tg.StartWith)
+	}
+	if err := s.SetStartWith(context.Background(), "whoami", []string{"BombVault"}); err == nil {
+		t.Fatal("BombVault's own container cannot be a companion")
 	}
 }
 

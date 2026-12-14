@@ -3,6 +3,7 @@ package store_test
 import (
 	"encoding/json"
 	"reflect"
+	"slices"
 	"testing"
 
 	"github.com/junkerderprovinz/bombvault/internal/store"
@@ -454,6 +455,10 @@ func TestSetterKeepsARowAnotherWriterCreatedFirst(t *testing.T) {
 			func(r *store.Repo) error { return r.SetStartTestOff("plex", true) },
 			func(tg store.Target) bool { return tg.StartTestOff },
 		},
+		"start with": {
+			func(r *store.Repo) error { return r.SetStartWith("plex", []string{"postgres"}) },
+			func(tg store.Target) bool { return slices.Equal(tg.StartWith, []string{"postgres"}) },
+		},
 		"db dump off": {
 			func(r *store.Repo) error { return r.SetDBDumpOff("plex", true) },
 			func(tg store.Target) bool { return tg.DBDumpOff },
@@ -545,5 +550,33 @@ func TestStartTestOffSurvivesAnUpsertAndDefaultsToOn(t *testing.T) {
 	}
 	if !got.StartTestOff {
 		t.Fatal("a backup reset the choice")
+	}
+}
+
+func TestStartWithSurvivesAnUpsertAndStartsEmpty(t *testing.T) {
+	db := store.OpenMem(t)
+	if err := store.Migrate(db); err != nil {
+		t.Fatal(err)
+	}
+	r := store.New(db)
+	tg, err := r.UpsertTarget(store.Target{ContainerName: "app", Definition: "{}"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(tg.StartWith) != 0 {
+		t.Fatalf("a new entry starts with %v, want nothing", tg.StartWith)
+	}
+	if err := r.SetStartWith("app", []string{"postgres", "redis"}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := r.UpsertTarget(store.Target{ContainerName: "app", Definition: "{}"}); err != nil {
+		t.Fatal(err)
+	}
+	got, err := r.GetTargetByContainer("app")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Equal(got.StartWith, []string{"postgres", "redis"}) {
+		t.Fatalf("start with = %v after a backup", got.StartWith)
 	}
 }

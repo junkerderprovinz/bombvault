@@ -239,3 +239,15 @@ func TestIsolatedConfigLeavesOutVolumesFromAnotherContainer(t *testing.T) {
 		t.Fatalf("a start test must not reach the other container's data: %v", hc.VolumesFrom)
 	}
 }
+
+func TestIsolatedNetworkingGivesTheCopyItsAliases(t *testing.T) {
+	spec := IsolatedSpec{Network: StartTestPrefix + "net-1", Aliases: []string{"postgres", "db"}}
+	got := isolatedNetworking(spec)
+	ep := got.EndpointsConfig[spec.Network]
+	if len(got.EndpointsConfig) != 1 || ep == nil || !slices.Equal(ep.Aliases, spec.Aliases) {
+		t.Fatalf("networking = %+v, want the aliases on the test network alone", got.EndpointsConfig)
+	}
+	if isolatedNetworking(IsolatedSpec{Network: spec.Network}) != nil {
+		t.Fatal("a copy without aliases attaches as usual")
+	}
+}

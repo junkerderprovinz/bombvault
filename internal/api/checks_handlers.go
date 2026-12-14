@@ -37,13 +37,13 @@ func (s *Service) ItemChecks() ([]itemChecks, error) {
 	if err != nil {
 		return nil, err
 	}
-	targets, err := s.store.ListTargets()
+	sc, err := loadStartTestScope(s.store)
 	if err != nil {
 		return nil, err
 	}
-	blocked := make(map[string]string, len(targets))
-	for _, tg := range targets {
-		_, blocked[tg.ID] = startTestRecipe(tg)
+	blocked := make(map[string]string, len(sc.targets))
+	for _, tg := range sc.targets {
+		_, _, blocked[tg.ID] = sc.plan(tg)
 	}
 	out := []itemChecks{}
 	for id, ref := range refs {

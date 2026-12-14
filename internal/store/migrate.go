@@ -4226,6 +4226,14 @@ ALTER TABLE nodes ADD COLUMN own_plan INTEGER NOT NULL DEFAULT 0;`,
 		alreadySatisfied: columnPresent("targets", "start_test_off"),
 		sql:              `ALTER TABLE targets ADD COLUMN start_test_off INTEGER NOT NULL DEFAULT 0;`,
 	},
+	{
+		// The containers a start test starts beside an entry, such as its
+		// database.
+		version:          startWithMigration,
+		name:             "targets_start_with",
+		alreadySatisfied: columnPresent("targets", "start_with"),
+		sql:              `ALTER TABLE targets ADD COLUMN start_with TEXT NOT NULL DEFAULT '[]';`,
+	},
 }
 
 // hiddenZeroRuleRows are the sections with an all-zero own keep rule whose own
@@ -4985,6 +4993,10 @@ const diskSetsMigration = 1006
 // startTestOffMigration numbers the per-entry switch that leaves an entry out
 // of start tests.
 const startTestOffMigration = 1007
+
+// startWithMigration numbers the per-entry list of containers a start test
+// starts beside it.
+const startWithMigration = 1008
 
 // oneLineColumns are the names and locations the recovery kit prints.
 var oneLineColumns = []struct {

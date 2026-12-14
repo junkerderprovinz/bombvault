@@ -47,6 +47,9 @@ type IsolatedSpec struct {
 	MemoryBytes int64
 	PidsLimit   int64
 	Labels      map[string]string
+	// Aliases are the names the other copies in the network reach this one
+	// by, such as the name the app has for its database.
+	Aliases []string
 	// Instance is the id of the BombVault instance running the test.
 	Instance string
 }
@@ -141,7 +144,7 @@ func (c *Client) StartIsolated(ctx context.Context, spec IsolatedSpec) error {
 	if err != nil {
 		return fmt.Errorf("dockercli: create isolated copy: %w", err)
 	}
-	create := client.ContainerCreateOptions{Config: cfg, HostConfig: hostCfg, Name: spec.Name}
+	create := client.ContainerCreateOptions{Config: cfg, HostConfig: hostCfg, NetworkingConfig: isolatedNetworking(spec), Name: spec.Name}
 	_, err = c.createContainer(ctx, create)
 	if err != nil && isNotFoundErr(err) && cfg.Image != "" {
 		if pErr := c.Pull(ctx, cfg.Image); pErr != nil {
@@ -232,14 +235,26 @@ func isolatedConfig(spec IsolatedSpec) (*container.Config, *container.HostConfig
 	hostCfg.BlkioDeviceWriteBps = nil
 	hostCfg.BlkioDeviceReadIOps = nil
 	hostCfg.BlkioDeviceWriteIOps = nil
-	// A link names a container the test network does not have, and a storage
-	// option is the driver's to refuse; neither says whether the app starts.
+	// A link names the original container, while the copies find each other
+	// by their aliases. A storage option is the driver's to refuse and says
+	// nothing about whether the app starts.
 	hostCfg.Links = nil
 	hostCfg.StorageOpt = nil
 	// The original's log driver would ship the copy's output to wherever the
 	// original's goes.
 	hostCfg.LogConfig = container.LogConfig{}
 	return cfg, hostCfg, nil
+}
+
+// isolatedNetworking attaches the copy to the test network under its aliases,
+// or is nil when it has none.
+func isolatedNetworking(spec IsolatedSpec) *network.NetworkingConfig {
+	if len(spec.Aliases) == 0 {
+		return nil
+	}
+	return &network.NetworkingConfig{
+		EndpointsConfig: map[string]*network.EndpointSettings{spec.Network: {Aliases: spec.Aliases}},
+	}
 }
 
 // restrictingSecurityOpts keeps only no-new-privileges, the one security

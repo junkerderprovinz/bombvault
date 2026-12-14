@@ -667,6 +667,8 @@ type containerView struct {
 	Excludes          []string `json:"excludes"`
 	// StartTestOff is the entry's own choice to stay out of start tests.
 	StartTestOff bool `json:"startTestOff"`
+	// StartWith are the containers a start test starts beside this one.
+	StartWith []string `json:"startWith"`
 	// UpdateAfterBackup is whether the post-backup update runs for this
 	// container, and UpdateAfterBackupOwn whether that is its own choice
 	// rather than the switch for every container.
@@ -1021,6 +1023,7 @@ func (v *containerView) takeStored(t store.Target, settings store.Settings, idle
 	v.StopContainers = t.StopContainers
 	v.Excludes = t.Excludes
 	v.StartTestOff = t.StartTestOff
+	v.StartWith = t.StartWith
 	v.UpdateAfterBackup = t.UpdatesAfterBackup(settings.UpdateContainersAfterBackup)
 	v.UpdateAfterBackupOwn = t.UpdateAfterBackupOwn
 	v.ZFSSnapshot = t.SnapshotsOnZFS(settings.ContainerSnapshots)
@@ -2084,6 +2087,8 @@ func (h *Handler) handlePatchContainer(w http.ResponseWriter, r *http.Request) {
 		DBDumpEngine *string `json:"dbDumpEngine"`
 		// StartTestOff leaves the container out of start tests.
 		StartTestOff *bool `json:"startTestOff"`
+		// StartWith are the containers a start test starts beside this one.
+		StartWith *[]string `json:"startWith"`
 		// IdleWaitHours is how long a scheduled backup waits at most for the
 		// app to be idle; 0 switches the wait off.
 		IdleWaitHours *int `json:"idleWaitHours"`
@@ -2200,6 +2205,12 @@ func (h *Handler) handlePatchContainer(w http.ResponseWriter, r *http.Request) {
 	}
 	if body.StartTestOff != nil {
 		if err := h.svc.SetStartTestOff(r.Context(), name, *body.StartTestOff); err != nil {
+			writeJSON(w, http.StatusOK, failEnvelope(err))
+			return
+		}
+	}
+	if body.StartWith != nil {
+		if err := h.svc.SetStartWith(r.Context(), name, *body.StartWith); err != nil {
 			writeJSON(w, http.StatusOK, failEnvelope(err))
 			return
 		}

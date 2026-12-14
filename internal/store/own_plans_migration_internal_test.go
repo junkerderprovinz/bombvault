@@ -17,8 +17,10 @@ func plansBeforeTheUpgrade(t *testing.T, on bool) *sql.DB {
 	bootAs(t, db, ownPlansCountMigration-1)
 	// The helpers below read targets with today's column list, which is newer
 	// than this version.
-	if _, err := db.Exec(`ALTER TABLE targets ADD COLUMN start_test_off INTEGER NOT NULL DEFAULT 0`); err != nil {
-		t.Fatal(err)
+	for _, col := range []string{"start_test_off INTEGER NOT NULL DEFAULT 0", "start_with TEXT NOT NULL DEFAULT '[]'"} {
+		if _, err := db.Exec(`ALTER TABLE targets ADD COLUMN ` + col); err != nil {
+			t.Fatal(err)
+		}
 	}
 	if _, err := db.Exec(`UPDATE settings SET per_item_schedules = ?`, boolInt(on)); err != nil {
 		t.Fatal(err)

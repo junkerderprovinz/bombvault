@@ -305,6 +305,25 @@ func (s *Service) SetStartTestOff(_ context.Context, name string, off bool) erro
 	return s.store.SetStartTestOff(name, off)
 }
 
+// SetStartWith sets the other containers a start test starts beside this one.
+// Blanks, repeats and the container itself are dropped, and BombVault's own
+// container is refused.
+func (s *Service) SetStartWith(ctx context.Context, name string, names []string) error {
+	clean := []string{}
+	self := s.selfContainerName(ctx)
+	for _, c := range names {
+		c = strings.TrimSpace(c)
+		if c == "" || c == name || slices.Contains(clean, c) {
+			continue
+		}
+		if c == self {
+			return fmt.Errorf("%q is BombVault's own container, which a start test never copies", c)
+		}
+		clean = append(clean, c)
+	}
+	return s.store.SetStartWith(name, clean)
+}
+
 // SetDBDumpOff opts a container out of the automatic database dump, or back in.
 func (s *Service) SetDBDumpOff(_ context.Context, name string, off bool) error {
 	return s.store.SetDBDumpOff(name, off)

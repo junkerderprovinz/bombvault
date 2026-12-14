@@ -1218,12 +1218,12 @@ func (h *Handler) mcpStartTests(rows []mcpItemView) error {
 	if err != nil {
 		return err
 	}
-	targets, err := h.store.ListTargets()
+	sc, err := loadStartTestScope(h.store)
 	if err != nil {
 		return err
 	}
-	byID := make(map[string]store.Target, len(targets))
-	for _, tg := range targets {
+	byID := make(map[string]store.Target, len(sc.targets))
+	for _, tg := range sc.targets {
 		byID[tg.ID] = tg
 	}
 	for i := range rows {
@@ -1233,7 +1233,7 @@ func (h *Handler) mcpStartTests(rows []mcpItemView) error {
 			}
 			continue
 		}
-		if _, blocked := startTestRecipe(byID[rows[i].ID]); blocked != "" && blocked != "no-definition" {
+		if _, _, blocked := sc.plan(byID[rows[i].ID]); blocked != "" && blocked != "no-definition" {
 			rows[i].StartTest = &mcpStartTest{NotTestable: blocked}
 		}
 	}

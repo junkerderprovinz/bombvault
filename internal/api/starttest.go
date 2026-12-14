@@ -16,6 +16,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/junkerderprovinz/bombvault/internal/compose"
 	"github.com/junkerderprovinz/bombvault/internal/dockercli"
 	"github.com/junkerderprovinz/bombvault/internal/model"
 	"github.com/junkerderprovinz/bombvault/internal/notify"
@@ -24,8 +25,8 @@ import (
 	"github.com/junkerderprovinz/bombvault/internal/store"
 )
 
-// The limits of a start test's copy. They are fixed, so a test can never take
-// more of the host than this.
+// The limits of each copy a start test runs. They are fixed, so a copy can
+// never take more of the host than this.
 const (
 	startTestCPUs   = 1_000_000_000
 	startTestMemory = 2 << 30
@@ -64,8 +65,9 @@ func (e startTestBlocked) Error() string {
 }
 
 // startTestBlocker returns why a container cannot run in an isolated copy, or
-// "" when it can. The copy would need the host itself or another container, or
-// the owner left it out, so it is listed as not testable instead of being tried.
+// "" when it can. The copy would need the host itself or another container's
+// namespace, or the owner left it out, so it is listed as not testable instead
+// of being tried.
 func startTestBlocker(tg store.Target, in model.Inspect) string {
 	hc := in.HostConfig
 	switch {
@@ -79,27 +81,166 @@ func startTestBlocker(tg store.Target, in model.Inspect) string {
 		return "devices"
 	case hc.PidMode == "host" || hc.IpcMode == "host" || hc.UsernsMode == "host":
 		return "host-namespace"
-	case len(tg.StopContainers) > 0, len(hc.Links) > 0,
-		strings.HasPrefix(hc.NetworkMode, "container:"),
+	case strings.HasPrefix(hc.NetworkMode, "container:"),
 		strings.HasPrefix(hc.PidMode, "container:"),
-		strings.HasPrefix(hc.IpcMode, "container:"),
-		strings.TrimSpace(in.Config.Labels["com.docker.compose.depends_on"]) != "":
+		strings.HasPrefix(hc.IpcMode, "container:"):
 		return "depends-on"
 	}
 	return ""
 }
 
-// startTestRecipe reads the recipe a restore would create a container from,
-// and why it cannot be tested when it cannot.
-func startTestRecipe(tg store.Target) (containerDefinition, string) {
-	var def containerDefinition
+// startTestCopy is one container a start test restores and runs: the app or
+// a companion it needs, reachable in the test network under its aliases.
+type startTestCopy struct {
+	target     store.Target
+	def        containerDefinition
+	snapshotID string
+	aliases    []string
+}
+
+// startTestNeed is another container an app needs running beside it, and the
+// names besides its own that the app reaches it by.
+type startTestNeed struct {
+	name    string
+	aliases []string
+}
+
+// startTestNeeds lists the containers an app needs beside it: its legacy
+// links, its Compose dependencies, its stop list and the ones its owner chose.
+// A Compose service is looked up among targets by project and service label.
+func startTestNeeds(tg store.Target, in model.Inspect, targets []store.Target) []startTestNeed {
+	var out []startTestNeed
+	add := func(name, alias string) {
+		if name == "" || name == tg.ContainerName {
+			return
+		}
+		i := slices.IndexFunc(out, func(n startTestNeed) bool { return n.name == name })
+		if i < 0 {
+			out = append(out, startTestNeed{name: name})
+			i = len(out) - 1
+		}
+		if alias != "" && alias != name && !slices.Contains(out[i].aliases, alias) {
+			out[i].aliases = append(out[i].aliases, alias)
+		}
+	}
+	for _, l := range in.HostConfig.Links {
+		target, alias, _ := strings.Cut(l, ":")
+		add(strings.TrimPrefix(target, "/"), path.Base(alias))
+	}
+	if services := compose.ParseDependsOn(in.Config.Labels); len(services) > 0 {
+		project := compose.Project(in.Config.Labels)
+		for _, svc := range services {
+			add(composeContainer(targets, project, svc), svc)
+		}
+	}
+	for _, name := range tg.StopContainers {
+		add(name, "")
+	}
+	for _, name := range tg.StartWith {
+		add(name, "")
+	}
+	return out
+}
+
+// composeContainer is the entry of a Compose service, or the service name
+// itself when no entry carries its labels.
+func composeContainer(targets []store.Target, project, service string) string {
+	for _, t := range targets {
+		var def containerDefinition
+		if json.Unmarshal([]byte(t.Definition), &def) != nil {
+			continue
+		}
+		labels := def.Inspect.Config.Labels
+		if compose.Project(labels) == project && compose.Service(labels) == service {
+			return t.ContainerName
+		}
+	}
+	return service
+}
+
+// startTestScope is what planning a start test looks up: every entry and
+// which of them have a backup.
+type startTestScope struct {
+	targets []store.Target
+	backups map[string]store.BackupStamp
+}
+
+func loadStartTestScope(st *store.Repo) (startTestScope, error) {
+	targets, err := st.ListTargets()
+	if err != nil {
+		return startTestScope{}, err
+	}
+	backups, err := st.LatestBackupsByTarget()
+	if err != nil {
+		return startTestScope{}, err
+	}
+	return startTestScope{targets: targets, backups: backups}, nil
+}
+
+// plan reads the recipes of a container and of the companions it needs, the
+// companions in the order they start, and why it cannot be tested when it
+// cannot.
+func (sc startTestScope) plan(tg store.Target) (startTestCopy, []startTestCopy, string) {
+	app, ok := readStartTestCopy(tg)
 	if tg.StartTestOff {
-		return def, "left-out"
+		return app, nil, "left-out"
 	}
-	if tg.Definition == "" || json.Unmarshal([]byte(tg.Definition), &def) != nil || def.Inspect.Config.Image == "" {
-		return def, "no-definition"
+	if !ok {
+		return app, nil, "no-definition"
 	}
-	return def, startTestBlocker(tg, def.Inspect)
+	if blocked := startTestBlocker(tg, app.def.Inspect); blocked != "" {
+		return app, nil, blocked
+	}
+	var companions []startTestCopy
+	for _, need := range startTestNeeds(tg, app.def.Inspect, sc.targets) {
+		i := slices.IndexFunc(sc.targets, func(t store.Target) bool { return t.ContainerName == need.name })
+		if i < 0 || sc.backups[sc.targets[i].ID].LastSuccessAt == 0 {
+			return app, nil, "companion-no-backup"
+		}
+		c, ok := readStartTestCopy(sc.targets[i])
+		if !ok {
+			return app, nil, "companion-no-backup"
+		}
+		for _, a := range need.aliases {
+			if !slices.Contains(c.aliases, a) {
+				c.aliases = append(c.aliases, a)
+			}
+		}
+		companions = append(companions, c)
+	}
+	return app, inStartOrder(companions), ""
+}
+
+// readStartTestCopy reads the recipe a restore would create a container from.
+// The copy answers to the container's name and to the aliases it had on its
+// own network, where Compose puts the service name.
+func readStartTestCopy(tg store.Target) (startTestCopy, bool) {
+	c := startTestCopy{target: tg, aliases: []string{tg.ContainerName}}
+	if tg.Definition == "" || json.Unmarshal([]byte(tg.Definition), &c.def) != nil || c.def.Inspect.Config.Image == "" {
+		return c, false
+	}
+	for _, a := range c.def.Inspect.Network.Aliases {
+		if a != "" && !slices.Contains(c.aliases, a) {
+			c.aliases = append(c.aliases, a)
+		}
+	}
+	return c, true
+}
+
+// inStartOrder puts companions that depend on each other in Compose's start
+// order and leaves the rest as they came.
+func inStartOrder(copies []startTestCopy) []startTestCopy {
+	services := make([]string, len(copies))
+	deps := make([][]string, len(copies))
+	for i, c := range copies {
+		services[i] = compose.Service(c.def.Inspect.Config.Labels)
+		deps[i] = compose.ParseDependsOn(c.def.Inspect.Config.Labels)
+	}
+	out := make([]startTestCopy, 0, len(copies))
+	for _, i := range compose.StartOrder(services, deps) {
+		out = append(out, copies[i])
+	}
+	return out
 }
 
 // RunStartTest runs a start test of one container now. The result is on the
@@ -115,10 +256,11 @@ func (s *Service) RunStartTest(ctx context.Context, targetID string) (store.Star
 // runScheduledStartTest tests the container whose last start test is oldest,
 // never-tested ones first, and notifies when it fails.
 func (s *Service) runScheduledStartTest(ctx context.Context) error {
-	targets, err := s.store.ListTargets()
+	sc, err := loadStartTestScope(s.store)
 	if err != nil {
 		return err
 	}
+	targets := sc.targets
 	latest, err := s.store.LatestStartTests()
 	if err != nil {
 		return err
@@ -130,7 +272,7 @@ func (s *Service) runScheduledStartTest(ctx context.Context) error {
 		if tg.ContainerName == self {
 			continue
 		}
-		if _, blocked := startTestRecipe(tg); blocked != "" {
+		if _, _, blocked := sc.plan(tg); blocked != "" {
 			continue
 		}
 		run, rErr := s.store.LastSuccessfulBackup(tg.ID)
@@ -160,7 +302,11 @@ func (s *Service) startTest(ctx context.Context, tg store.Target, trigger string
 	if !ok {
 		return store.StartTest{}, errStartTestNoDocker
 	}
-	def, blocked := startTestRecipe(tg)
+	sc, err := loadStartTestScope(s.store)
+	if err != nil {
+		return store.StartTest{}, err
+	}
+	app, companions, blocked := sc.plan(tg)
 	if blocked != "" {
 		return store.StartTest{}, startTestBlocked{Code: blocked}
 	}
@@ -171,6 +317,17 @@ func (s *Service) startTest(ctx context.Context, tg store.Target, trigger string
 	if run == nil {
 		return store.StartTest{}, errors.New("this container has no backup yet")
 	}
+	app.snapshotID = run.SnapshotID
+	for i := range companions {
+		run, err := s.store.LastSuccessfulBackup(companions[i].target.ID)
+		if err != nil {
+			return store.StartTest{}, err
+		}
+		if run == nil {
+			return store.StartTest{}, startTestBlocked{Code: "companion-no-backup"}
+		}
+		companions[i].snapshotID = run.SnapshotID
+	}
 	settings, err := s.store.GetSettings()
 	if err != nil {
 		return store.StartTest{}, fmt.Errorf("read settings: %w", err)
@@ -179,7 +336,7 @@ func (s *Service) startTest(ctx context.Context, tg store.Target, trigger string
 	key := "starttest:" + tg.ContainerName
 	_, progStarted := s.progBegin(ctx, key, "maintenance")
 	started := time.Now()
-	method, testErr := s.runStartTestCopy(ctx, host, settings, tg, def, run.SnapshotID, trigger)
+	method, testErr := s.runStartTestCopies(ctx, host, settings, app, companions, trigger)
 	s.progEnd(key, "maintenance", testErr == nil, progStarted)
 	if errors.Is(testErr, errDomainBusy) {
 		return store.StartTest{}, testErr
@@ -209,20 +366,23 @@ type startTestSetupError struct{ err error }
 
 func (e startTestSetupError) Error() string { return e.err.Error() }
 
-// runStartTestCopy does the work of one start test and returns how the copy
-// was judged. Everything it creates is removed before it returns, whatever
-// happened, on a context of its own so a cancelled test still cleans up.
-func (s *Service) runStartTestCopy(ctx context.Context, host dockercli.StartTestHost, settings store.Settings, tg store.Target, def containerDefinition, snapshotID, trigger string) (string, error) {
-	sandbox, cleanupSandbox, err := s.newDrillSandbox(settings, startTestSandboxPrefix+"-"+sanitizeName(tg.ContainerName))
-	if err != nil {
-		return "", startTestSetupError{err}
-	}
-	defer cleanupSandbox()
-
-	if snapshotID != "" {
-		if err := s.restoreForStartTest(ctx, settings, tg, sandbox, snapshotID, trigger); err != nil {
-			return "", err
+// runStartTestCopies runs one start test and returns how the app was judged.
+// Companions start first, each running before the next. Everything it creates
+// is removed before it returns, on a context of its own so a cancelled test
+// still cleans up.
+func (s *Service) runStartTestCopies(ctx context.Context, host dockercli.StartTestHost, settings store.Settings, app startTestCopy, companions []startTestCopy, trigger string) (string, error) {
+	copies := append([]startTestCopy{app}, companions...)
+	sandboxes := make([]string, len(copies))
+	for i, c := range copies {
+		sandbox, cleanupSandbox, err := s.newDrillSandbox(settings, startTestSandboxPrefix+"-"+sanitizeName(c.target.ContainerName))
+		if err != nil {
+			return "", startTestSetupError{err}
 		}
+		defer cleanupSandbox()
+		sandboxes[i] = sandbox
+	}
+	if err := s.restoreForStartTest(ctx, settings, copies, sandboxes, trigger); err != nil {
+		return "", err
 	}
 
 	instance := s.instanceID()
@@ -232,37 +392,81 @@ func (s *Service) runStartTestCopy(ctx context.Context, host dockercli.StartTest
 	suffix := randomSuffix()
 	prefix := startTestNamePrefix(instance)
 	netName := prefix + "net-" + suffix
-	name := prefix + truncateName(sanitizeName(tg.ContainerName), 40) + "-" + suffix
+	names := make([]string, len(copies))
+	for i, c := range copies {
+		names[i] = prefix + truncateName(sanitizeName(c.target.ContainerName), 40) + "-" + suffix
+	}
 	defer func() {
 		cctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), startTestCleanup)
 		defer cancel()
-		if err := host.RemoveTestContainer(cctx, name); err != nil {
-			log.Printf("api: start test %q: remove copy: %v", tg.ContainerName, err) //nolint:gosec // G706: %q-quoted
+		for _, name := range names {
+			if err := host.RemoveTestContainer(cctx, name); err != nil {
+				log.Printf("api: start test %q: remove copy %s: %v", app.target.ContainerName, name, err) //nolint:gosec // G706: %q-quoted
+			}
 		}
 		if err := host.RemoveTestNetwork(cctx, netName); err != nil {
-			log.Printf("api: start test %q: remove network: %v", tg.ContainerName, err) //nolint:gosec // G706: %q-quoted
+			log.Printf("api: start test %q: remove network: %v", app.target.ContainerName, err) //nolint:gosec // G706: %q-quoted
 		}
 	}()
 
 	if err := host.CreateTestNetwork(ctx, netName, instance); err != nil {
 		return "", startTestSetupError{err}
 	}
-	spec := dockercli.IsolatedSpec{
-		Name:        name,
-		Network:     netName,
-		From:        def.Inspect,
-		Binds:       s.startTestBinds(def, sandbox),
-		NanoCPUs:    startTestCPUs,
-		MemoryBytes: startTestMemory,
-		PidsLimit:   startTestPids,
-		Labels:      map[string]string{dockercli.StartTestLabel + ".of": tg.ContainerName},
-		Instance:    instance,
+	spec := func(i int) dockercli.IsolatedSpec {
+		return dockercli.IsolatedSpec{
+			Name:        names[i],
+			Network:     netName,
+			From:        copies[i].def.Inspect,
+			Binds:       s.startTestBinds(copies[i].def, sandboxes[i]),
+			NanoCPUs:    startTestCPUs,
+			MemoryBytes: startTestMemory,
+			PidsLimit:   startTestPids,
+			Labels:      map[string]string{dockercli.StartTestLabel + ".of": app.target.ContainerName},
+			Aliases:     copies[i].aliases,
+			Instance:    instance,
+		}
 	}
-	if err := host.StartIsolated(ctx, spec); err != nil {
-		return "", withoutPrivileges(fmt.Errorf("the copy did not start: %w", err), def.Inspect)
+	for i := 1; i < len(copies); i++ {
+		c := copies[i]
+		err := host.StartIsolated(ctx, spec(i))
+		if err == nil {
+			err = awaitCompanion(ctx, host, names[i])
+		}
+		if err != nil {
+			return "", withoutPrivileges(fmt.Errorf("its companion %s did not come up: %w", c.target.ContainerName, err), c.def.Inspect)
+		}
 	}
-	method, err := s.judgeStartTest(ctx, host, name, netName, prefix+"probe-"+suffix, instance)
-	return method, withoutPrivileges(err, def.Inspect)
+	if err := host.StartIsolated(ctx, spec(0)); err != nil {
+		return "", withoutPrivileges(fmt.Errorf("the copy did not start: %w", err), app.def.Inspect)
+	}
+	method, err := s.judgeStartTest(ctx, host, names[0], netName, prefix+"probe-"+suffix, instance)
+	return method, withoutPrivileges(err, app.def.Inspect)
+}
+
+// awaitCompanion waits until a companion runs, and is healthy when it has a
+// healthcheck, so the app does not start against a database still on its way
+// up.
+func awaitCompanion(ctx context.Context, host dockercli.StartTestHost, name string) error {
+	deadline := time.Now().Add(startTestHealthWait)
+	for {
+		st, err := host.IsolatedState(ctx, name)
+		if err != nil {
+			return err
+		}
+		switch {
+		case !st.Running:
+			return exitReason(st)
+		case st.Health == "" || st.Health == "healthy":
+			return nil
+		case st.Health == "unhealthy":
+			return errors.New("its healthcheck reported unhealthy")
+		case time.Now().After(deadline):
+			return fmt.Errorf("its healthcheck did not report healthy within %s", startTestHealthWait)
+		}
+		if err := sleepCtx(ctx, startTestPoll); err != nil {
+			return err
+		}
+	}
 }
 
 // withoutPrivileges adds to a failed start test what the copy ran without,
@@ -275,9 +479,9 @@ func withoutPrivileges(err error, in model.Inspect) error {
 	return fmt.Errorf("%w; the copy ran without what the original is granted: %s", err, strings.Join(granted, "; "))
 }
 
-// restoreForStartTest restores the backup's data into the sandbox under the
-// domain lock, which is released again before the copy starts.
-func (s *Service) restoreForStartTest(ctx context.Context, settings store.Settings, tg store.Target, sandbox, snapshotID, trigger string) error {
+// restoreForStartTest restores each copy's backup into its sandbox under the
+// domain lock, which is released again before the copies start.
+func (s *Service) restoreForStartTest(ctx context.Context, settings store.Settings, copies []startTestCopy, sandboxes []string, trigger string) error {
 	var unlock func()
 	if trigger == "schedule" {
 		u, ok := s.waitLockDomainFor("containers", "verify")
@@ -294,7 +498,19 @@ func (s *Service) restoreForStartTest(ctx context.Context, settings store.Settin
 	}
 	defer unlock()
 
-	repo, err := s.containerRepoPath(settings, tg)
+	for i, c := range copies {
+		if c.snapshotID == "" {
+			continue
+		}
+		if err := s.restoreStartTestCopy(ctx, settings, c, sandboxes[i]); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (s *Service) restoreStartTestCopy(ctx context.Context, settings store.Settings, c startTestCopy, sandbox string) error {
+	repo, err := s.containerRepoPath(settings, c.target)
 	if err != nil {
 		return startTestSetupError{err}
 	}
@@ -305,13 +521,13 @@ func (s *Service) restoreForStartTest(ctx context.Context, settings store.Settin
 	rctx, cancel := context.WithTimeout(ctx, restoreTimeout)
 	defer cancel()
 	if free, fErr := s.diskFreeFn()(sandbox); fErr == nil {
-		if want, sErr := s.restoreOverflow(rctx, repo, []string{snapshotID}, mode, free); sErr == nil && want > 0 {
-			return startTestSetupError{fmt.Errorf("not enough free space in the restore folder: the backup needs %d bytes, %d are free", want, free)}
+		if want, sErr := s.restoreOverflow(rctx, repo, []string{c.snapshotID}, mode, free); sErr == nil && want > 0 {
+			return startTestSetupError{fmt.Errorf("not enough free space in the restore folder: the backup of %s needs %d bytes, %d are free", c.target.ContainerName, want, free)}
 		}
 	}
-	restore := func() error { return s.engine.RestoreAll(rctx, repo, snapshotID, sandbox, mode) }
+	restore := func() error { return s.engine.RestoreAll(rctx, repo, c.snapshotID, sandbox, mode) }
 	if err := s.retryAfterUnlock(rctx, repo, mode, restore); err != nil && !errors.Is(err, restic.ErrRestoreMetadataOnly) {
-		return fmt.Errorf("restore the backup: %w", err)
+		return fmt.Errorf("restore the backup of %s: %w", c.target.ContainerName, err)
 	}
 	return nil
 }

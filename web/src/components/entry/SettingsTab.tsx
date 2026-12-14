@@ -41,6 +41,7 @@ import { HooksEditor } from "../containers/HooksEditor";
 import { StopContainersEditor } from "../containers/StopContainersEditor";
 import { UpdateAfterBackupRow } from "../containers/UpdateAfterBackupRow";
 import { StartTestOffRow } from "../containers/StartTestOffRow";
+import { StartWithRow } from "../containers/StartWithRow";
 import { ZFSSnapshotRow } from "../containers/ZFSSnapshotRow";
 import { DatabaseDumpRow } from "../DatabaseDumpRow";
 import { EffectiveScheduleLine } from "../EffectiveScheduleLine";
@@ -314,6 +315,7 @@ function ContainerCards({
             t={t}
           />
           <StartTestOffRow name={container.name} initial={container.startTestOff ?? false} onSaved={onChanged} t={t} />
+          <StartWithRow name={container.name} initial={container.startWith ?? []} containers={installed} t={t} />
           <IdleWaitRow name={container.name} initial={container.idleWaitHours ?? 0} onSaved={onChanged} />
         </div>
         <IdleWaitLine name={container.name} />
