@@ -4053,7 +4053,7 @@ const hi: Partial<Translations> = {
   "checks.blocked.dependsOn": "किसी और कंटेनर की ज़रूरत है, जैसे उसका डेटाबेस, और उसे अभी अकेले टेस्ट नहीं किया जा सकता",
   "checks.blocked.leftOut": "इस एंट्री के लिए बंद है",
   "checks.blocked.noDefinition": "कोई सहेजी गई कंटेनर परिभाषा नहीं",
-  "checks.blocked.noHostData": "Host Data असली स्टोरेज से जुड़ा नहीं है",
+  "checks.blocked.noHostData": "के लिए Host Data का होस्ट के किसी फ़ोल्डर से जुड़ा होना ज़रूरी है, ताकि बहाल किया गया डेटा ऐप तक पहुँच सके",
   "activityLog.lineStartTestRunning": "स्टार्ट टेस्ट चल रहा है: {name} …",
   "dashboard.startTestOk": "स्टार्ट टेस्ट सफल: {name}",
   "dashboard.startTestFailed": "स्टार्ट टेस्ट विफल: {name}",

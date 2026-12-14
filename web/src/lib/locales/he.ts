@@ -4042,7 +4042,7 @@ const he: Partial<Translations> = {
   "checks.blocked.dependsOn": "זקוק לקונטיינר אחר, למשל מסד הנתונים שלו, ועדיין אי אפשר לבדוק אותו לבד",
   "checks.blocked.leftOut": "כבויה עבור הרשומה הזו",
   "checks.blocked.noDefinition": "אין הגדרת קונטיינר שמורה",
-  "checks.blocked.noHostData": "Host Data אינו מחובר לאחסון אמיתי",
+  "checks.blocked.noHostData": "דורש שהגדרת Host Data תהיה מקושרת לתיקייה במארח, כדי שהנתונים ששוחזרו יגיעו לאפליקציה",
   "activityLog.lineStartTestRunning": "בדיקת הפעלה פועלת: {name} …",
   "dashboard.startTestOk": "בדיקת ההפעלה עברה: {name}",
   "dashboard.startTestFailed": "בדיקת ההפעלה נכשלה: {name}",

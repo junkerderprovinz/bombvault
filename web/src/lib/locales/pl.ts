@@ -4040,7 +4040,7 @@ const pl: Partial<Translations> = {
   "checks.blocked.dependsOn": "wymaga innego kontenera, na przykład swojej bazy danych, i na razie nie da się go przetestować osobno",
   "checks.blocked.leftOut": "wyłączony dla tego wpisu",
   "checks.blocked.noDefinition": "brak zapisanej definicji kontenera",
-  "checks.blocked.noHostData": "Host Data nie jest powiązany z prawdziwym magazynem",
+  "checks.blocked.noHostData": "wymaga, aby Host Data było powiązane z folderem na hoście, tak by przywrócone dane trafiły do aplikacji",
   "activityLog.lineStartTestRunning": "Trwa test uruchomienia: {name} …",
   "dashboard.startTestOk": "Test uruchomienia zaliczony: {name}",
   "dashboard.startTestFailed": "Test uruchomienia nieudany: {name}",

@@ -4042,7 +4042,7 @@ const fr: Partial<Translations> = {
   "checks.blocked.dependsOn": "a besoin d'un autre conteneur, par exemple sa base de données, et ne peut pas encore être testé seul",
   "checks.blocked.leftOut": "désactivé pour cette entrée",
   "checks.blocked.noDefinition": "aucune définition de conteneur enregistrée",
-  "checks.blocked.noHostData": "Host Data n'est pas lié à un vrai stockage",
+  "checks.blocked.noHostData": "a besoin que Host Data soit lié à un dossier de l'hôte, pour que les données restaurées parviennent à l'application",
   "activityLog.lineStartTestRunning": "Test de démarrage en cours : {name} …",
   "dashboard.startTestOk": "Test de démarrage réussi : {name}",
   "dashboard.startTestFailed": "Échec du test de démarrage : {name}",

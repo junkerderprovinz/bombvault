@@ -4042,7 +4042,7 @@ const da: Partial<Translations> = {
   "checks.blocked.dependsOn": "har brug for en anden container, for eksempel sin database, og kan endnu ikke testes alene",
   "checks.blocked.leftOut": "slået fra for dette punkt",
   "checks.blocked.noDefinition": "ingen gemt containerdefinition",
-  "checks.blocked.noHostData": "Host Data er ikke bundet til rigtig lagring",
+  "checks.blocked.noHostData": "kræver, at Host Data er bundet til en mappe på værten, så de gendannede data kan nå appen",
   "activityLog.lineStartTestRunning": "Starttest kører: {name} …",
   "dashboard.startTestOk": "Starttest bestået: {name}",
   "dashboard.startTestFailed": "Starttest mislykkedes: {name}",

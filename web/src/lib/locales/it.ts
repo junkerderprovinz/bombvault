@@ -4042,7 +4042,7 @@ const it: Partial<Translations> = {
   "checks.blocked.dependsOn": "ha bisogno di un altro container, per esempio il suo database, e non può ancora essere testato da solo",
   "checks.blocked.leftOut": "disattivato per questa voce",
   "checks.blocked.noDefinition": "nessuna definizione del container salvata",
-  "checks.blocked.noHostData": "Host Data non è collegato a uno storage reale",
+  "checks.blocked.noHostData": "richiede che Host Data sia collegato a una cartella dell'host, così i dati ripristinati arrivano all'app",
   "activityLog.lineStartTestRunning": "Test di avvio in corso: {name} …",
   "dashboard.startTestOk": "Test di avvio superato: {name}",
   "dashboard.startTestFailed": "Test di avvio non riuscito: {name}",

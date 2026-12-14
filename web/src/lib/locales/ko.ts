@@ -4033,7 +4033,7 @@ const ko: Partial<Translations> = {
   "checks.blocked.dependsOn": "데이터베이스 같은 다른 컨테이너가 필요해서 아직 단독으로 테스트할 수 없음",
   "checks.blocked.leftOut": "이 항목에서는 꺼져 있음",
   "checks.blocked.noDefinition": "저장된 컨테이너 정의가 없음",
-  "checks.blocked.noHostData": "Host Data가 실제 스토리지에 연결되어 있지 않음",
+  "checks.blocked.noHostData": "복원된 데이터가 앱에 전달되도록 Host Data를 호스트의 폴더에 연결해야 함",
   "activityLog.lineStartTestRunning": "시작 테스트 실행 중: {name} …",
   "dashboard.startTestOk": "시작 테스트 통과: {name}",
   "dashboard.startTestFailed": "시작 테스트 실패: {name}",

@@ -4053,7 +4053,7 @@ const id: Partial<Translations> = {
   "checks.blocked.dependsOn": "memerlukan kontainer lain, misalnya basis datanya, dan belum bisa diuji sendiri",
   "checks.blocked.leftOut": "dimatikan untuk entri ini",
   "checks.blocked.noDefinition": "tidak ada definisi kontainer tersimpan",
-  "checks.blocked.noHostData": "Host Data tidak terhubung ke penyimpanan sungguhan",
+  "checks.blocked.noHostData": "memerlukan Host Data yang terikat ke folder di host agar data yang dipulihkan sampai ke aplikasi",
   "activityLog.lineStartTestRunning": "Uji mulai berjalan: {name} …",
   "dashboard.startTestOk": "Uji mulai berhasil: {name}",
   "dashboard.startTestFailed": "Uji mulai gagal: {name}",

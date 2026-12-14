@@ -4040,7 +4040,7 @@ const ru: Partial<Translations> = {
   "checks.blocked.dependsOn": "зависит от другого контейнера, например от своей базы данных, и пока не может тестироваться отдельно",
   "checks.blocked.leftOut": "отключён для этой записи",
   "checks.blocked.noDefinition": "нет сохранённого описания контейнера",
-  "checks.blocked.noHostData": "Host Data не привязан к реальному хранилищу",
+  "checks.blocked.noHostData": "требуется, чтобы Host Data был привязан к папке на хосте, тогда восстановленные данные дойдут до приложения",
   "activityLog.lineStartTestRunning": "Идёт тест запуска: {name} …",
   "dashboard.startTestOk": "Тест запуска пройден: {name}",
   "dashboard.startTestFailed": "Тест запуска не пройден: {name}",

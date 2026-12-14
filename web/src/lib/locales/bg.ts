@@ -4053,7 +4053,7 @@ const bg: Partial<Translations> = {
   "checks.blocked.dependsOn": "нуждае се от друг контейнер, например от своята база данни, и засега не може да се тества сам",
   "checks.blocked.leftOut": "изключен за този запис",
   "checks.blocked.noDefinition": "няма запазена дефиниция на контейнера",
-  "checks.blocked.noHostData": "Host Data не е свързан с реално хранилище",
+  "checks.blocked.noHostData": "изисква Host Data да е свързан с папка на хоста, за да стигнат възстановените данни до приложението",
   "activityLog.lineStartTestRunning": "Тест за стартиране: {name} …",
   "dashboard.startTestOk": "Тестът за стартиране е успешен: {name}",
   "dashboard.startTestFailed": "Тестът за стартиране е неуспешен: {name}",

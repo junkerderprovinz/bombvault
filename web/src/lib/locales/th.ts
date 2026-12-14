@@ -4043,7 +4043,7 @@ const th: Partial<Translations> = {
   "checks.blocked.dependsOn": "ต้องใช้คอนเทนเนอร์อื่น เช่น ฐานข้อมูลของตัวเอง และยังทดสอบแยกเดี่ยวไม่ได้",
   "checks.blocked.leftOut": "ปิดไว้สำหรับรายการนี้",
   "checks.blocked.noDefinition": "ไม่มีข้อกำหนดคอนเทนเนอร์ที่บันทึกไว้",
-  "checks.blocked.noHostData": "Host Data ไม่ได้ผูกกับที่เก็บข้อมูลจริง",
+  "checks.blocked.noHostData": "ต้องผูก Host Data กับโฟลเดอร์บนโฮสต์ เพื่อให้ข้อมูลที่กู้คืนไปถึงแอป",
   "activityLog.lineStartTestRunning": "กำลังทดสอบการเริ่ม {name} …",
   "dashboard.startTestOk": "ทดสอบการเริ่มผ่าน: {name}",
   "dashboard.startTestFailed": "ทดสอบการเริ่มล้มเหลว: {name}",

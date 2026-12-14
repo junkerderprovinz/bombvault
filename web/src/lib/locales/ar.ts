@@ -4043,7 +4043,7 @@ const ar: Partial<Translations> = {
   "checks.blocked.dependsOn": "يحتاج إلى حاوٍ آخر، مثل قاعدة بياناته، ولا يمكن اختباره بمفرده بعد",
   "checks.blocked.leftOut": "معطّل لهذا العنصر",
   "checks.blocked.noDefinition": "لا يوجد تعريف محفوظ للحاوي",
-  "checks.blocked.noHostData": "Host Data غير مرتبط بتخزين فعلي",
+  "checks.blocked.noHostData": "يحتاج إلى ربط Host Data بمجلد على المضيف حتى تصل البيانات المستعادة إلى التطبيق",
   "activityLog.lineStartTestRunning": "اختبار التشغيل قيد التنفيذ: {name} …",
   "dashboard.startTestOk": "نجح اختبار التشغيل: {name}",
   "dashboard.startTestFailed": "فشل اختبار التشغيل: {name}",
