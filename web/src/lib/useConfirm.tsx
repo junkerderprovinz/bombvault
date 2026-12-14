@@ -42,7 +42,7 @@ export interface ConfirmOptions {
   /** Why the action cannot go ahead; disables Confirm. */
   confirmBlocked?: string;
   /** Makes the confirm button ask once more before it answers, for an action
-   *  that cannot be undone. Nobody types a name to confirm. */
+   *  that cannot be undone. */
   twoClick?: boolean;
   /** The question the second click asks; the delete question when left out. */
   verb?: ConfirmVerb;

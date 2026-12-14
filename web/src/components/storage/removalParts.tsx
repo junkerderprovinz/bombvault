@@ -107,8 +107,8 @@ export function erasable(erasure: LocationErasure): boolean {
 /**
  * ErasureDetails lists every repository at a storage location with what is
  * deleted from it or why it stays, names the entries that lose their only
- * backup. The window's delete button asks twice, and names those entries in
- * its question, so nothing here waits for a switch or a typed name.
+ * backup. The window's delete button asks twice and names those entries in
+ * its question.
  */
 export function ErasureDetails({ erasure }: { erasure: LocationErasure }) {
   const { t } = useT();

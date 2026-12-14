@@ -1,6 +1,6 @@
 // A button for an action that cannot be undone asks by itself: the first press
 // turns its words into the question, such as "Really delete?", and the second
-// one does it. Nobody types a name to confirm.
+// one does it.
 
 export interface ConfirmButtonText {
   delete: string;
