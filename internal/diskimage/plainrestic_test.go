@@ -28,7 +28,7 @@ func (r resticRepo) Backup(ctx context.Context, dir, parent string, tags []strin
 	for _, tag := range tags {
 		args = append(args, "--tag", tag)
 	}
-	cmd := exec.CommandContext(ctx, "restic", append(args, ".")...)
+	cmd := exec.CommandContext(ctx, "restic", append(args, ".")...) //nolint:gosec // G204: the repository and tags come from the test
 	cmd.Dir = dir
 	out, err := cmd.Output()
 	if err != nil {
@@ -96,7 +96,7 @@ restic dump "$snap" "/$disk/seg" | tar -xO | dd of="$TARGET" bs=4M conv=notrunc 
 		t.Fatalf("recovery commands: %v\n%s", err, out)
 	}
 
-	got, err := os.ReadFile(target)
+	got, err := os.ReadFile(target) //nolint:gosec // G304: a file in the test's own temp folder
 	if err != nil {
 		t.Fatal(err)
 	}
