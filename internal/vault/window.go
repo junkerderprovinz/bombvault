@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 
 	restserver "github.com/restic/rest-server"
@@ -13,6 +14,9 @@ import (
 // windowName is the file an administrator leaves in the folder while old
 // backups may be deleted. Only an administrator can create it there.
 const windowName = ".bombvault-window"
+
+// reservedPrefix starts every name the service keeps in the folder for itself.
+const reservedPrefix = ".bombvault-"
 
 // maxWindow is how long a window counts, so one that was left behind closes
 // by itself.
@@ -41,6 +45,10 @@ func newHandler(dir string) (http.Handler, error) {
 }
 
 func (h windowed) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	if reserved(r.URL.Path) {
+		http.Error(w, "forbidden", http.StatusForbidden)
+		return
+	}
 	if windowOpen(h.dir) {
 		w.Header().Set(WindowHeader, "open")
 		h.open.ServeHTTP(w, r)
@@ -49,9 +57,19 @@ func (h windowed) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	h.appendOnly.ServeHTTP(w, r)
 }
 
+// reserved reports whether the first segment of path is a name the service
+// keeps for itself. The match ignores case, since the folder may sit on a
+// file system that does.
+func reserved(path string) bool {
+	first, _, _ := strings.Cut(strings.TrimLeft(path, "/"), "/")
+	return strings.HasPrefix(strings.ToLower(first), reservedPrefix)
+}
+
+// windowOpen counts only a regular file under the marker's name. rest-server can
+// create a folder of that name for anybody, which must not open anything.
 func windowOpen(dir string) bool {
-	fi, err := os.Stat(filepath.Join(dir, windowName))
-	return err == nil && time.Since(fi.ModTime()) < maxWindow
+	fi, err := os.Lstat(filepath.Join(dir, windowName))
+	return err == nil && fi.Mode().IsRegular() && time.Since(fi.ModTime()) < maxWindow
 }
 
 // HoldWindow lets deletes through in the folder at dir until the file at done
