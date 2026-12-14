@@ -2,7 +2,7 @@
   "repo": "junkerderprovinz/bombvault",
   "accent": "#FCC419",
   "alt": "The BombVault desktop app compared with six other desktop backup programs on 22 points. It has 12 of them and six with a catch. Acronis True Image comes closest with 16, then Macrium Reflect Home with 13. The same table follows as text.",
-  "note": "The other programs were checked against their documentation and pricing pages on 13 December 2026.",
+  "note": "The other programs were checked against their documentation and pricing pages on 13 December 2026, and Clonezilla's image check again on 14 December 2026.",
   "legend": {
     "yes": "yes",
     "partly": "with a catch: one platform missing, a manual step, a paid plan, only in part or not documented",
@@ -50,9 +50,18 @@
     {
       "label": "Platforms",
       "values": [
-        "partly",
-        "partly",
-        "partly",
+        {
+          "mark": "partly",
+          "note": "Windows and Linux, no macOS"
+        },
+        {
+          "mark": "partly",
+          "note": "Windows and macOS only"
+        },
+        {
+          "mark": "partly",
+          "note": "Windows only"
+        },
         "yes",
         "yes",
         "yes",
@@ -114,7 +123,10 @@
         "yes",
         "yes",
         "yes",
-        "partly",
+        {
+          "mark": "partly",
+          "note": "needs -k1 and -r options by hand"
+        },
         "no",
         "no"
       ]
@@ -122,10 +134,16 @@
     {
       "label": "Restore onto different hardware",
       "values": [
-        "partly",
+        {
+          "mark": "partly",
+          "note": "boot repair only, no driver injection"
+        },
         "yes",
         "yes",
-        "partly",
+        {
+          "mark": "partly",
+          "note": "drivers loaded by hand at restore"
+        },
         "partly",
         "no",
         "no"
@@ -146,11 +164,14 @@
     {
       "label": "Image check or start test",
       "values": [
-        "partly",
+        {
+          "mark": "partly",
+          "note": "start test needs your server"
+        },
         "yes",
         "yes",
         "no",
-        "partly",
+        "yes",
         "no",
         "no"
       ]
@@ -162,7 +183,10 @@
         "yes",
         "yes",
         "yes",
-        "partly",
+        {
+          "mark": "partly",
+          "note": "optional, through ecryptfs"
+        },
         "yes",
         "yes"
       ]
@@ -182,12 +206,18 @@
     {
       "label": "Backups readable with an open-source command line tool",
       "values": [
-        "partly",
+        {
+          "mark": "partly",
+          "note": "folders via restic, images need BombVault"
+        },
         "no",
         "partly",
         "no",
         "yes",
-        "partly",
+        {
+          "mark": "partly",
+          "note": "AES Crypt files, restore needs its tools"
+        },
         "yes"
       ]
     },
@@ -197,8 +227,14 @@
         "yes",
         "yes",
         "partly",
-        "partly",
-        "partly",
+        {
+          "mark": "partly",
+          "note": "no object storage in the free edition"
+        },
+        {
+          "mark": "partly",
+          "note": "SSH, SMB, NFS and WebDAV only"
+        },
         "yes",
         "yes"
       ]
@@ -209,9 +245,15 @@
         "yes",
         "no",
         "no",
-        "partly",
+        {
+          "mark": "partly",
+          "note": "needs Community Edition server"
+        },
         "no",
-        "partly",
+        {
+          "mark": "partly",
+          "note": "hosted console, self-hosting not free"
+        },
         "partly"
       ]
     },
@@ -254,13 +296,25 @@
     {
       "label": "Protects backups from ransomware",
       "values": [
-        "partly",
+        {
+          "mark": "partly",
+          "note": "needs rest-server append-only"
+        },
         "yes",
         "yes",
-        "partly",
+        {
+          "mark": "partly",
+          "note": "immutability needs object storage, not in Free"
+        },
         "no",
-        "partly",
-        "partly"
+        {
+          "mark": "partly",
+          "note": "needs lock-capable backend"
+        },
+        {
+          "mark": "partly",
+          "note": "needs object lock bucket"
+        }
       ]
     },
     {
@@ -291,8 +345,14 @@
       "label": "Price",
       "values": [
         "yes",
-        "partly",
-        "partly",
+        {
+          "mark": "partly",
+          "note": "yearly subscription only"
+        },
+        {
+          "mark": "partly",
+          "note": "yearly plan, restore-only after lapse"
+        },
         "yes",
         "yes",
         "yes",
@@ -302,7 +362,10 @@
     {
       "label": "Track record",
       "values": [
-        "partly",
+        {
+          "mark": "partly",
+          "note": "first release June 2026"
+        },
         "yes",
         "yes",
         "yes",

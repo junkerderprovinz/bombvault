@@ -138,20 +138,24 @@ function mark(value, cx, cy, s = 1, set = "") {
     : `<use href="#${value}${set}" transform="translate(${r(cx)} ${r(cy)}) scale(${s})"/>`;
 }
 
-// The app's own column stands as a yellow pillar in the house picture style:
-// lit in the upper left, a diagonal shade below, a stone plinth set off behind.
-// It looks the same in both themes, so the marks on it keep their light colours.
-const YELLOW = "#FFE600", YELLOW_SHADE = "#E9CF00", YELLOW_DETAIL = "#8a7a00";
-const onPillar = { ...THEMES[""], ground: YELLOW };
+// The app's own column stands as a pale yellow pillar in the house picture
+// style: lit in the upper left, a diagonal shade below, a stone plinth set off
+// behind. The house yellow is mixed into each theme's ground, so the pillar
+// marks the column without drowning the marks on it.
+const STRENGTH = 0.4;
+const rgb = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+const mix = (c, ground) =>
+  "#" + rgb(c).map((v, i) => Math.round(v * STRENGTH + rgb(ground)[i] * (1 - STRENGTH)).toString(16).padStart(2, "0")).join("");
+const lit = (t) => mix("#FFE600", t.ground);
+const onPillar = (t) => ({ ...t, ground: lit(t) });
 
 function pillar(t, x, y, w, h) {
   const cx = x + w / 2, cy = y + h / 2, d = h + w;
   return [
     `<clipPath id="pillar-lit"><polygon points="${r(cx - d)},${r(cy - d)} ${r(cx + d)},${r(cy - d)} ${r(cx - d)},${r(cy + d)}"/></clipPath>`,
     `<rect x="${r(x + 4)}" y="${r(y + 5)}" width="${r(w)}" height="${r(h)}" rx="14" fill="${t.plinth}"/>`,
-    `<rect x="${r(x)}" y="${r(y)}" width="${r(w)}" height="${r(h)}" rx="14" fill="${YELLOW_SHADE}"/>`,
-    `<rect x="${r(x)}" y="${r(y)}" width="${r(w)}" height="${r(h)}" rx="14" fill="${YELLOW}" clip-path="url(#pillar-lit)"/>`,
-    ...[-1, 0, 1].map((k) => `<circle cx="${r(cx + k * 10)}" cy="${r(y + h - 7)}" r="2.2" fill="${YELLOW_DETAIL}"/>`),
+    `<rect x="${r(x)}" y="${r(y)}" width="${r(w)}" height="${r(h)}" rx="14" fill="${mix("#E9CF00", t.ground)}"/>`,
+    `<rect x="${r(x)}" y="${r(y)}" width="${r(w)}" height="${r(h)}" rx="14" fill="${lit(t)}" clip-path="url(#pillar-lit)"/>`,
   ].join("\n  ");
 }
 
@@ -241,7 +245,7 @@ function build(name) {
       if (row.section) n = 0;
       else if (n++ % 2 === 0) parts.push(`<rect x="0" y="${r(row.y)}" width="${r(tableW)}" height="${r(row.h)}" rx="6" fill="${t.zebra}"/>`);
     });
-    if (self >= 0) parts.push(pillar(t, colX(self) + 3, headH - 6, colW - 6, bodyEnd - headH + 20));
+    if (self >= 0) parts.push(pillar(t, colX(self) + 3, headH - 6, colW - 6, bodyEnd - headH + 12));
     names.forEach((n, i) => {
       parts.push(text(n, colX(i) + colW / 2 + 2, headH - 12, NAME, t.ink, { weight: i === self ? 600 : 400, angle: -45 }));
     });
@@ -263,7 +267,7 @@ function build(name) {
     const key = legend(t, bodyEnd + 34);
     const shapes = [
       ...Object.entries(marks(t)).map(([v, d]) => `<g id="${v}">${d}</g>`),
-      ...(self >= 0 ? Object.entries(marks(onPillar)).map(([v, d]) => `<g id="${v}-on">${d}</g>`) : []),
+      ...(self >= 0 ? Object.entries(marks(onPillar(t))).map(([v, d]) => `<g id="${v}-on">${d}</g>`) : []),
     ].join("");
     const H = Math.ceil(key.bottom + 8);
     return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="${STACK}">
