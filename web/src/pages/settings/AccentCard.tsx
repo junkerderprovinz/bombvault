@@ -105,44 +105,51 @@ export function AccentCard({
   );
 }
 
-/** ToneRows are the ground tone under the accent and its strength: the stone
- *  follows the accent until a colour of its own is picked. */
-export function ToneRows() {
+/** ToneRow is the ground tone under the accent: the stone follows the accent
+ *  until a colour of its own is picked. */
+export function ToneRow() {
   const { lang } = useT();
   const words = useMemo(() => componentText(lang), [lang]);
   const [tone, setToneLocal] = useState(getTone);
-  const [strength, setStrengthLocal] = useState(getToneStrength);
   return (
-    <>
-      <div className="flex items-center gap-3 flex-wrap">
-        <span className="text-sm text-stone-text">{words.tone.label}</span>
-        <InfoBubble tip={words.tone.hint} />
-        <div className="ms-auto">
-          <ToneChoice
-            label={words.tone.label}
-            text={words.toneChoice}
-            value={tone}
-            onChange={(next) => {
-              setTone(next);
-              setToneLocal(next);
-            }}
-          />
-        </div>
-      </div>
-      <SettingRow label={words.tone.strength}>
-        <Selector
-          items={TONE_STRENGTHS.map((s) => ({ id: s, label: words.tone[s], icon: TONE_GLYPHS[s] }))}
-          label={words.tone.strength}
-          select="one"
-          active={strength}
-          onChange={(id) => {
-            const next = id as ToneStrength;
-            setToneStrength(next);
-            setStrengthLocal(next);
+    <div className="flex items-center gap-3 flex-wrap">
+      <span className="text-sm text-stone-text">{words.tone.label}</span>
+      <div className="ms-auto">
+        <ToneChoice
+          label={words.tone.label}
+          text={words.toneChoice}
+          value={tone}
+          onChange={(next) => {
+            setTone(next);
+            setToneLocal(next);
           }}
         />
-      </SettingRow>
-    </>
+      </div>
+    </div>
+  );
+}
+
+/** ToneStrengthRow sets how much of the ground tone the stone takes. It stands
+ *  beside the design in the first card, since it tints every surface. */
+export function ToneStrengthRow() {
+  const { lang } = useT();
+  const words = useMemo(() => componentText(lang), [lang]);
+  const [strength, setStrengthLocal] = useState(getToneStrength);
+  return (
+    <SettingRow label={words.tone.label} hint={words.tone.hint}>
+      <Selector
+        items={TONE_STRENGTHS.map((s) => ({ id: s, label: words.tone[s], icon: TONE_GLYPHS[s] }))}
+        label={words.tone.strength}
+        select="one"
+        active={strength}
+        onChange={(id) => {
+          const next = id as ToneStrength;
+          setToneStrength(next);
+          setStrengthLocal(next);
+        }}
+        inline
+      />
+    </SettingRow>
   );
 }
 

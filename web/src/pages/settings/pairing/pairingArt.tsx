@@ -4,12 +4,13 @@
 // theme's own tokens and take the hue of the card they sit in.
 import { useId, type CSSProperties, type ReactNode } from "react";
 import { InfoBubble } from "../../../components/InfoBubble";
-import { IconCheck, IconCopy } from "../../../components/navGlyphs";
+import { IconCheck } from "../../../components/navGlyphs";
 import type { RelayMode } from "../../../lib/api";
 import type { useT } from "../../../lib/i18n";
 import { LogoImage } from "../../instances/InstanceCard";
 import type { RelayForm } from "./relayForm";
 import { withinBase } from "../../../lib/base";
+import { ART, Kit, Part } from "../../../components/art";
 
 type T = ReturnType<typeof useT>["t"];
 
@@ -117,77 +118,109 @@ export function RouteDiagram({ form, t, tip }: { form: RelayForm; t: T; tip?: st
   if (form === "off") {
     body = (
       <>
-        <Area x={8} width={232} label={here} />
-        <Area x={268} width={84} label={there} />
-        <path className="glim-scene-flow" d="M98 70 L158 70" />
-        <path className="glim-route-blocked" d="M218 70 H280" />
-        <path className="glim-route-cross" d="M249 64l10 12M259 64l-10 12" />
-        <Vault x={68} />
-        <Vault x={188} />
-        <Vault x={310} faded />
-        <Travel path="M98 70 L158 70" leg="direct" />
-        <Travel path="M158 70 L98 70" leg="direct" back />
-        <At x={232} y={70}>
-          <g className="glim-letter-refused">
-            <Letter />
-          </g>
-        </At>
-        <At x={254} y={70}>
-          <circle className="glim-route-refusal" r="6" />
-        </At>
-        <Parked x={128} y={70} />
+        <Part name="networks">
+          <Area x={8} width={232} label={here} />
+          <Area x={268} width={84} label={there} />
+        </Part>
+        <Part name="way" layer={1}>
+          <path className="glim-scene-flow" d="M98 70 L158 70" />
+          <path className="glim-route-blocked" d="M218 70 H280" />
+          <path className="glim-route-cross" d="M249 64l10 12M259 64l-10 12" />
+        </Part>
+        <Part name="here" layer={2}>
+          <Vault x={68} />
+          <Vault x={188} />
+        </Part>
+        <Part name="there" layer={2}>
+          <Vault x={310} faded />
+        </Part>
+        <Part name="letters" layer={4}>
+          <Travel path="M98 70 L158 70" leg="direct" />
+          <Travel path="M158 70 L98 70" leg="direct" back />
+          <At x={232} y={70}>
+            <g className="glim-letter-refused">
+              <Letter />
+            </g>
+          </At>
+          <At x={254} y={70}>
+            <circle className="glim-route-refusal" r="6" />
+          </At>
+          <Parked x={128} y={70} />
+        </Part>
       </>
     );
   } else if (form === "instance") {
     body = (
       <>
-        <Area x={8} width={104} label={here} />
-        <Area x={248} width={104} label={there} />
-        <path className="glim-scene-flow" d="M90 70 Q180 46 270 70" />
-        <At x={60} y={70}>
-          <circle className="glim-scene-ring glim-relay-ring glim-relay-home" r="34" />
-        </At>
-        <g className="glim-relay-hop glim-relay-home">
-          <Vault x={60} />
-        </g>
-        <Pill x={60} y={114} width={44} label={t("relay.diagramRelay")} />
-        <Vault x={300} />
-        <Travel path="M90 70 Q180 46 270 70" leg="arc" />
-        <Travel path="M270 70 Q180 46 90 70" leg="arc" back />
-        <Parked x={180} y={58} />
+        <Part name="networks">
+          <Area x={8} width={104} label={here} />
+          <Area x={248} width={104} label={there} />
+        </Part>
+        <Part name="way" layer={1}>
+          <path className="glim-scene-flow" d="M90 70 Q180 46 270 70" />
+          <At x={60} y={70}>
+            <circle className="glim-scene-ring glim-relay-ring glim-relay-home" r="34" />
+          </At>
+        </Part>
+        <Part name="here" layer={3}>
+          <g className="glim-relay-hop glim-relay-home">
+            <Vault x={60} />
+          </g>
+          <Pill x={60} y={114} width={44} label={t("relay.diagramRelay")} />
+        </Part>
+        <Part name="there" layer={2}>
+          <Vault x={300} />
+        </Part>
+        <Part name="letters" layer={4}>
+          <Travel path="M90 70 Q180 46 270 70" leg="arc" />
+          <Travel path="M270 70 Q180 46 90 70" leg="arc" back />
+          <Parked x={180} y={58} />
+        </Part>
       </>
     );
   } else {
     body = (
       <>
-        <Area x={8} width={104} label={here} />
-        <Area x={248} width={104} label={there} />
-        <path className="glim-scene-flow" d="M90 70 Q120 58 148 70 M212 70 Q240 82 270 70" />
-        <At x={180} y={70}>
-          <circle className="glim-scene-ring glim-relay-ring" r="30" />
-        </At>
-        <g className="glim-relay-hop">
-          <image href={withinBase("/parleyport.svg")} x="148" y="38" width="64" height="62" className="glim-logo-image" />
-        </g>
-        <text className="glim-route-name" x="180" y="138" textAnchor="middle">
-          {t("relay.containerName")}
-        </text>
-        {form === "own" && <Pill x={180} y={155} width={84} label={t("relay.pic.selfHosted")} />}
-        <Vault x={60} />
-        <Vault x={300} />
-        <Travel path="M90 70 Q120 58 150 70 L180 70" leg="in" />
-        <Travel path="M180 70 L210 70 Q240 82 270 70" leg="out" />
-        <Travel path="M270 70 Q240 82 210 70 L180 70" leg="in" back />
-        <Travel path="M180 70 L150 70 Q120 58 90 70" leg="out" back />
-        <Parked x={120} y={64} />
-        <Parked x={240} y={76} />
+        <Part name="networks">
+          <Area x={8} width={104} label={here} />
+          <Area x={248} width={104} label={there} />
+        </Part>
+        <Part name="way" layer={1}>
+          <path className="glim-scene-flow" d="M90 70 Q120 58 148 70 M212 70 Q240 82 270 70" />
+          <At x={180} y={70}>
+            <circle className="glim-scene-ring glim-relay-ring" r="30" />
+          </At>
+        </Part>
+        <Part name="here" layer={2}>
+          <Vault x={60} />
+        </Part>
+        <Part name="there" layer={2}>
+          <Vault x={300} />
+        </Part>
+        <Part name="relay" layer={3}>
+          <g className="glim-relay-hop">
+            <image href={withinBase("/parleyport.svg")} x="148" y="38" width="64" height="62" className="glim-route-relay-mark" />
+          </g>
+          <text className="glim-route-name" x="180" y="138" textAnchor="middle">
+            {t("relay.containerName")}
+          </text>
+          {form === "own" && <Pill x={180} y={155} width={84} label={t("relay.pic.selfHosted")} />}
+        </Part>
+        <Part name="letters" layer={4}>
+          <Travel path="M90 70 Q120 58 150 70 L180 70" leg="in" />
+          <Travel path="M180 70 L210 70 Q240 82 270 70" leg="out" />
+          <Travel path="M270 70 Q240 82 210 70 L180 70" leg="in" back />
+          <Travel path="M180 70 L150 70 Q120 58 90 70" leg="out" back />
+          <Parked x={120} y={64} />
+          <Parked x={240} y={76} />
+        </Part>
       </>
     );
   }
   const at = RELAY_NAME_AT[form];
   return (
     <div className="glim-pic glim-scene glim-route relative" data-form={form}>
-      <svg viewBox="0 0 360 166" role="img" aria-label={t(ROUTE_ALT[form])}>
+      <svg viewBox="0 0 360 166" role="img" aria-label={t(ROUTE_ALT[form])} className={ART}>
         {body}
       </svg>
       {tip && at && (
@@ -202,86 +235,84 @@ export function RouteDiagram({ form, t, tip }: { form: RelayForm; t: T; tip?: st
   );
 }
 
-/** The twelve words the step pictures show. They belong to no real group. */
-const SAMPLE_WORDS = ["anchor", "breeze", "candy", "dove", "ember", "fjord", "granite", "harbor", "island", "jade", "kiwi", "lunar"];
+/** PhrasePicture is the picture on a phrase choice: a computer showing the
+ *  twelve words it made, with the key they are, or a field taking the words
+ *  of the first instance, with the lock they open. */
+export function PhrasePicture({ kind }: { kind: "create" | "enter" }) {
+  return (
+    <svg viewBox="0 0 120 100" aria-hidden="true" className={ART}>
+      <Part name="computer" layer={1}>
+        <Kit name="computer" x={58} y={50} width={92} />
+      </Part>
+      {kind === "create" ? (
+        <Part name="words" layer={2}>
+          {[0, 1, 2].flatMap((row) =>
+            [0, 1, 2].map((col) => (
+              <rect key={`${row}${col}`} className="glim-art-fill-accent" x={24 + col * 24} y={19 + row * 13} width="20" height="8" rx="4" />
+            )),
+          )}
+        </Part>
+      ) : (
+        <Part name="field" layer={2}>
+          <rect className="glim-art-fill-stone-shade" x="24" y="18" width="68" height="38" rx="5" />
+          {[0, 1].flatMap((row) =>
+            [0, 1, 2].map((col) =>
+              row === 1 && col === 2 ? null : (
+                <rect key={`${row}${col}`} className="glim-art-fill-accent" x={29 + col * 20} y={25 + row * 13} width="17" height="8" rx="4" />
+              ),
+            ),
+          )}
+          <rect className="glim-art-fill-cut" x="70" y="37" width="2.5" height="11" rx="1.25" />
+        </Part>
+      )}
+      <Part name={kind === "create" ? "key" : "lock"} layer={kind === "create" ? 3 : 4}>
+        <g className="glim-art-pop glim-art-idle">
+          {kind === "create" ? <Kit name="key" x={92} y={80} width={34} /> : <Kit name="padlock" x={94} y={74} width={24} />}
+        </g>
+      </Part>
+    </svg>
+  );
+}
 
 /** When something on a step card happens, as a share of the scene's loop. */
 function at(share: number): CSSProperties {
   return { "--step-at": share } as CSSProperties;
 }
 
-function Press({ x, y, width, height, rx, when }: { x: number; y: number; width: number; height: number; rx: number; when: number }) {
-  return <rect className="glim-step-press" x={x} y={y} width={width} height={height} rx={rx} style={at(when)} />;
-}
-
-/** The choice the phrase card shows, drawn small: its glyph tile and title. */
-function ChoiceTile({ glyph, title, when }: { glyph: "create" | "enter"; title: string; when: number }) {
-  return (
-    <>
-      <rect className="glim-step-tile" x="8" y="8" width="224" height="38" rx="9" />
-      <rect className="glim-scene-seal glim-step-corner" x="14" y="14" width="26" height="26" rx="7" />
-      <g transform="translate(17 17)" className="glim-step-cut">
-        <PhraseGlyph kind={glyph} size={20} />
-      </g>
-      <text className="glim-step-title" x="48" y="30.5">
-        {title}
-      </text>
-      <Press x={8} y={8} width={224} height={38} rx={9} when={when} />
-    </>
-  );
-}
-
-function WordGrid({
+/** The phrase as twelve word bars, three to a row, each showing at its own
+ *  moment. */
+function WordBars({
   x0,
   y0,
   width,
-  gap,
   from,
   step,
   span,
-  ground,
 }: {
   x0: number;
   y0: number;
   width: number;
-  gap: number;
   /** When the first word shows, and how long after it each next one does. */
   from: number;
   step: number;
   span: "early" | "mid";
-  ground: "tile" | "field";
 }) {
+  const gap = width * 0.1;
+  const bar = (width - 2 * gap) / 3;
   return (
     <>
-      {SAMPLE_WORDS.map((word, k) => {
-        const x = x0 + (k % 4) * (width + gap);
-        const y = y0 + Math.floor(k / 4) * 15;
-        return (
-          <g key={word} className={`glim-step-show-${span}`} style={at(from + k * step)}>
-            <rect className={`glim-step-word glim-step-word-${ground}`} x={x} y={y} width={width} height="12" rx="6" />
-            <text className="glim-step-word-text" x={x + width / 2} y={y + 8.5} textAnchor="middle">
-              {word}
-            </text>
-          </g>
-        );
-      })}
-    </>
-  );
-}
-
-function PictureButton({ label, done, when }: { label: string; done?: string; when: number }) {
-  const face = (text: string, glyph: ReactNode, className: string) => (
-    <g className={className}>
-      <g transform="translate(160 109) scale(.625)">{glyph}</g>
-      <text x="174" y="117.5">{text}</text>
-    </g>
-  );
-  return (
-    <>
-      <rect className="glim-step-button" x="152" y="104" width="80" height="20" rx="10" />
-      {face(label, <IconCopy />, done ? "glim-step-face glim-step-face-plain" : "glim-step-face")}
-      {done && face(done, <IconCheck />, "glim-step-face glim-step-face-done")}
-      <Press x={152} y={104} width={80} height={20} rx={10} when={when} />
+      {Array.from({ length: 12 }, (_, k) => (
+        <rect
+          key={k}
+          className={`glim-art-fill-accent glim-step-show-${span}`}
+          style={at(from + k * step)}
+          x={x0 + (k % 3) * (bar + gap)}
+          y={y0 + Math.floor(k / 3) * 15}
+          width={bar}
+          height={8}
+          rx={4}
+        />
+      ))}
     </>
   );
 }
@@ -298,74 +329,96 @@ const CONFETTI = Array.from({ length: 28 }, (_, k) => {
 });
 
 /** StepPicture is the drawing on step card 1, 2 or 3. The three play one
- *  scene: a phrase is generated and copied on the first instance, pasted on
- *  the next, and the two are paired. */
+ *  scene: the first instance writes out the twelve words with the key they
+ *  are, the next takes them in with the lock they open, and the two are
+ *  paired. */
 export function StepPicture({ step, t }: { step: 1 | 2 | 3; t: T }) {
   let body: ReactNode;
   if (step === 1) {
     body = (
       <>
-        <ChoiceTile glyph="create" title={t("pairing.create")} when={0.09} />
-        <WordGrid x0={8} y0={56} width={50} gap={8.67} from={0.11} step={0.006} span="early" ground="tile" />
-        <PictureButton label={t("common.copy")} done={t("common.copied")} when={0.21} />
+        <Part name="sheet" layer={1}>
+          <Kit name="sheet" x={98} y={78} width={100} only={["sheet-body"]} />
+        </Part>
+        <Part name="words" layer={2}>
+          <WordBars x0={62} y0={50} width={72} from={0.11} step={0.006} span="early" />
+        </Part>
+        <Part name="key" layer={3}>
+          <g className="glim-art-pop glim-art-idle">
+            <Kit name="key" x={184} y={118} width={62} />
+          </g>
+        </Part>
       </>
     );
   } else if (step === 2) {
     body = (
       <>
-        <ChoiceTile glyph="enter" title={t("pairing.enter")} when={0.43} />
-        <rect className="glim-step-field" x="8" y="52" width="224" height="48" rx="9" />
-        <rect className="glim-step-focus" x="8" y="52" width="224" height="48" rx="9" />
-        <text className="glim-step-hint" x="120" y="80" textAnchor="middle">
-          {t("pairing.pic.pasteWords")}
-        </text>
-        <WordGrid x0={14} y0={56} width={48} gap={6} from={0.525} step={0.005} span="mid" ground="field" />
-        <PictureButton label={t("pairing.paste")} when={0.51} />
+        <Part name="computer" layer={1}>
+          <Kit name="computer" x={104} y={78} width={150} />
+        </Part>
+        <Part name="words" layer={2}>
+          <WordBars x0={54} y0={34} width={100} from={0.525} step={0.005} span="mid" />
+        </Part>
+        <Part name="lock" layer={3}>
+          <g className="glim-art-pop glim-art-idle">
+            <Kit name="padlock" x={204} y={110} width={40} />
+          </g>
+        </Part>
       </>
     );
   } else {
     body = (
       <>
-        <path className="glim-route-blocked" d="M88 80 H152" />
-        <path className="glim-step-link" d="M88 80 H152" />
-        <LogoImage x={28} y={52} size={56} />
-        <LogoImage x={156} y={52} size={56} />
-        <At x={120} y={80}>
-          <g className="glim-step-lock">
-            <circle className="glim-scene-seal" r="9" />
-            <rect className="glim-scene-cut" x="-4" y="-1.2" width="8" height="6.4" rx="1.4" />
-            <path className="glim-scene-cut-line" d="M-2.4 -1.2v-1.9a2.4 2.4 0 0 1 4.8 0v1.9" />
-          </g>
-        </At>
-        <At x={92} y={80}>
-          <g className="glim-step-mail">
-            <Letter />
-          </g>
-        </At>
-        <At x={120} y={22}>
-          <circle className="glim-step-ring" r="14" />
-          <g className="glim-step-badge">
-            <g className="glim-step-badge-pop">
-              <rect className="glim-step-badge-ground" x="-50" y="-13" width="100" height="26" rx="13" />
-              <g transform="translate(-38 -6) scale(.75)" className="glim-step-badge-ink">
-                <IconCheck />
+        <Part name="way" layer={1}>
+          <path className="glim-route-blocked" d="M86 94 H154" />
+          <path className="glim-step-link" d="M86 94 H154" />
+        </Part>
+        <Part name="instances" layer={2}>
+          <Kit name="vault" x={52} y={96} width={48} />
+          <Kit name="vault" x={188} y={96} width={48} />
+        </Part>
+        <Part name="lock" layer={3}>
+          <At x={120} y={94}>
+            <g className="glim-art-pop">
+              <g className="glim-step-lock">
+                <Kit name="padlock" x={0} y={0} width={24} />
               </g>
-              <text className="glim-step-badge-text" x="7" y="4.5" textAnchor="middle">
-                {t("pairing.paired")}
-              </text>
             </g>
-          </g>
-          {CONFETTI.map((flight, k) => (
-            <g key={k} className="glim-step-confetti" style={flight}>
-              <rect className={`glim-step-confetti-${k % 4}`} x="-2" y="-3.5" width="4" height="7" rx="1" />
+          </At>
+        </Part>
+        <Part name="letter" layer={4}>
+          <At x={92} y={94}>
+            <g className="glim-step-mail">
+              <Kit name="letter" x={0} y={0} width={26} />
             </g>
-          ))}
-        </At>
+          </At>
+        </Part>
+        <Part name="paired" layer={5}>
+          <At x={120} y={28}>
+            <circle className="glim-step-ring" r="14" />
+            <g className="glim-step-badge">
+              <g className="glim-step-badge-pop">
+                <rect className="glim-step-badge-ground" x="-50" y="-13" width="100" height="26" rx="13" />
+                <g transform="translate(-38 -6) scale(.75)" className="glim-step-badge-ink">
+                  <IconCheck />
+                </g>
+                <text className="glim-step-badge-text" x="7" y="4.5" textAnchor="middle">
+                  {t("pairing.paired")}
+                </text>
+              </g>
+            </g>
+            {CONFETTI.map((flight, k) => (
+              <g key={k} className="glim-step-confetti" style={flight}>
+                <rect className={`glim-step-confetti-${k % 4}`} x="-2" y="-3.5" width="4" height="7" rx="1" />
+              </g>
+            ))}
+          </At>
+        </Part>
       </>
     );
   }
   return (
-    <svg viewBox="0 0 240 130" aria-hidden="true" data-step={step} className="glim-step-pic">
+    <svg viewBox="0 0 240 150" aria-hidden="true" data-step={step} className={`glim-step-pic ${ART}`}>
       {body}
     </svg>
   );

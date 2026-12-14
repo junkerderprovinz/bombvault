@@ -5,7 +5,6 @@ import { EmptyState } from "@glimstone/react/EmptyState";
 import { Badge } from "../../components/Badge";
 import { Button } from "../../components/Button";
 import { InfoBubble } from "../../components/InfoBubble";
-import { IconDashboard } from "../../components/navGlyphs";
 import { LocationMark } from "../../components/storage/LocationMark";
 import { Vessel } from "../../components/storage/Vessel";
 import type { StorageLocation } from "../../lib/api";
@@ -14,6 +13,7 @@ import type { useT } from "../../lib/i18n";
 import { fillOf, locationRoute } from "../../lib/storageLocations";
 import type { StorageLocationList } from "../../lib/useStorageLocations";
 import { Card } from "./Card";
+import { EmptyArt } from "../../components/emptyArt";
 
 type T = ReturnType<typeof useT>["t"];
 
@@ -105,7 +105,7 @@ export function TargetsCard({ t, list, hueIndex }: { t: T; list: StorageLocation
       ) : !loaded ? (
         <p className="text-sm text-stone-textSub">{t("dashboard.checking")}</p>
       ) : locations.length === 0 ? (
-        <EmptyState nested glyph={<IconDashboard />} title={t("storage.empty")} />
+        <EmptyState nested glyph={<EmptyArt name="shelf" />} title={t("storage.empty")} />
       ) : (
         <ul className="flex flex-col glim-content-fade">
           {locations.map((location) => (

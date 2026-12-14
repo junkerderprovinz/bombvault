@@ -10,9 +10,9 @@ import { useT } from "../../lib/i18n";
 import { formatRecent } from "../../lib/reltime";
 import { Button } from "../Button";
 import { IconBack, IconKey, IconLink, IconRetry } from "../glyphs";
-import { IconTabRecovery } from "../navGlyphs";
 import { Rows, SettingRow } from "../storage/rows";
 import { EMERGENCY_FIELD, Note, Section } from "./EmergencyParts";
+import { EmptyArt } from "../emptyArt";
 
 /** A request this server sent for a deposit. It waits on the instance that
  *  keeps the deposit, also while this window is closed. */
@@ -197,7 +197,7 @@ export function EmergencyGroup({
       <Section title={t("emergency.group.deposits")}>
         {loading && <p className="text-sm text-stone-textMuted">{t("emergency.group.asking")}</p>}
         {loadError && <Note tone="fail">{loadError}</Note>}
-        {deposits !== null && !loading && deposits.length === 0 && <EmptyState nested glyph={<IconTabRecovery />} title={t("emergency.group.none")} />}
+        {deposits !== null && !loading && deposits.length === 0 && <EmptyState nested glyph={<EmptyArt name="keys" />} title={t("emergency.group.none")} />}
         {deposits !== null && deposits.length > 0 && (
           <Rows>
             {deposits.map((d) => (

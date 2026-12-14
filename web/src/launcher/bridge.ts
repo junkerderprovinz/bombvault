@@ -96,6 +96,8 @@ export interface LauncherState {
   };
   /** Whether the app may use the camera, for the scanner. */
   camera: boolean;
+  /** The app lock: whether it is on, and whether the phone has a screen lock to use for it. Older apps send none. */
+  lock?: { on: boolean; available: boolean };
   app: AppInfo;
   problem?: Problem;
   pairError?: PairError;
@@ -126,6 +128,7 @@ export type Request =
   | { op: "cancelJoin" }
   | { op: "leave" }
   | { op: "camera" }
+  | { op: "lock"; on: boolean }
   | { op: "paste"; ticket: number };
 
 type Reply =

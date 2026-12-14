@@ -6,4 +6,8 @@
     <string name="no_app">Ningunha app deste teléfono abre esta ligazón.</string>
     <string name="relay_no_download">Gardar ficheiros só funciona no enderezo propio do servidor, non a través do relé.</string>
     <string name="page_crashed">A páxina bloqueouse, así que a app pechouna. Volve abrir o servidor.</string>
+    <string name="lock_title">Aplicación bloqueada</string>
+    <string name="lock_hint">Desbloquea co bloqueo de pantalla para continuar.</string>
+    <string name="lock_unlock">Desbloquear</string>
+    <string name="lock_enable">Activar o bloqueo da aplicación</string>
 </resources>

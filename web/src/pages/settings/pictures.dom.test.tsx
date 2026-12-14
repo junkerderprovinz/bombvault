@@ -182,7 +182,7 @@ describe("the pictures", () => {
 
   it("draws a backup as a hundred packs and marks as many as the sample says", () => {
     show(<PackGrid percent={5} />);
-    expect(document.querySelectorAll("rect.glim-pack:not(.glim-scene-seal)")).toHaveLength(100);
+    expect(document.querySelectorAll("[data-pack]")).toHaveLength(100);
     expect(document.querySelectorAll(".glim-pack-hit")).toHaveLength(5);
     expect(screen.getByText("5 of 100 data packs")).toBeTruthy();
     expect(screen.getByRole("img", { name: en["tile.verify.packsAlt"] })).toBeTruthy();
@@ -190,7 +190,7 @@ describe("the pictures", () => {
 
   it("adds marks for a larger sample and keeps the ones it had", () => {
     const marked = () =>
-      [...document.querySelectorAll(".glim-pack-hit rect")].map((r) => `${r.getAttribute("x")}:${r.getAttribute("y")}`);
+      [...document.querySelectorAll(".glim-pack-hit rect:first-child")].map((r) => `${r.getAttribute("x")}:${r.getAttribute("y")}`);
     show(<PackGrid percent={5} />);
     const five = marked();
     cleanup();
@@ -226,7 +226,7 @@ describe("the pictures", () => {
     expect(scene.textContent).toContain(en["tile.crypt.atHome"]);
     expect(scene.textContent).toContain(en["tile.crypt.location"]);
     expect(scene.textContent).toContain(en["recovery.title"]);
-    expect(scene.querySelector(".glim-crypt-key")).not.toBeNull();
+    expect(scene.querySelector('[data-kit="recovery-key"]')).not.toBeNull();
     expect(scene.closest(".glim-crypt-open")).toBeNull();
   });
 

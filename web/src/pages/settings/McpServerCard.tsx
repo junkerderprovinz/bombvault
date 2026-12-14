@@ -11,7 +11,7 @@ import { Notice } from "../../components/Notice";
 import { IconInfo, IconKeyRevoke, IconLink, IconLog, IconRetry } from "../../components/glyphs";
 import { InfoBubble } from "../../components/InfoBubble";
 import { RevealInput } from "../../components/RevealInput";
-import { IconAdd, IconDownload, IconLive, IconPencil, IconTrash } from "../../components/navGlyphs";
+import { IconAdd, IconDownload, IconPencil, IconTrash } from "../../components/navGlyphs";
 import { Rows, SettingRow } from "../../components/storage/rows";
 import { Toggle } from "../../components/Toggle";
 import {
@@ -54,6 +54,7 @@ import { CopyField } from "./CopyField";
 import { McpKeyLog } from "./McpKeyLog";
 import { McpOAuthSettings } from "./McpOAuthSettings";
 import { Card, SubCard, useOpenPasswordField } from "./shared";
+import { EmptyArt } from "../../components/emptyArt";
 
 // McpServerCard is where an MCP key comes from, and the only place it is ever
 // visible: the server keeps a hash, so a key that is not copied out of the
@@ -504,7 +505,7 @@ export function McpServerCard({ hueIndex, passwordSet }: { hueIndex?: number; pa
           <div className="flex flex-col gap-1">
             <h3 className="text-xs font-semibold text-stone-textSub">{t("mcp.keysTitle")}</h3>
             {keys.length === 0 ? (
-              <EmptyState nested glyph={<IconLive />} title={t("mcp.keysEmpty")} />
+              <EmptyState nested glyph={<EmptyArt name="key" />} title={t("mcp.keysEmpty")} />
             ) : (
               <Rows as="ul">
                 {keys.map((k) => (

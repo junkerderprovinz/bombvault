@@ -34,7 +34,7 @@ func useFakeRclone(t *testing.T, s *Service) {
 // handed. A remote whose host is "down" refuses the listing. Like rclone it
 // writes back what a listing refreshes: a token that starts with "rotate-" is
 // replaced by a new one, and a Mega sign-in without a session opens one.
-// `config update` plays the setup of OneDrive, Jottacloud and Zoho.
+// `config update` plays the setup of OneDrive, Jottacloud, Zoho and Internxt.
 func runFakeRclone(args []string) int {
 	draft := "RCLONE_CONFIG_" + remotes.DraftName + "_"
 	switch {
@@ -156,6 +156,11 @@ func fakeRcloneSetup(remote string, args []string) int {
 		}
 		fakeRcloneSets(remote, map[string]string{
 			"token": `{"access_token":"for-` + answers["config_login_token"] + `"}`, "configVersion": "1", "client_id": "jottacli",
+		})
+	case "internxt":
+		fakeRcloneSets(remote, map[string]string{
+			"mnemonic": "obscured-mnemonic-of-" + options["email"],
+			"token":    `{"access_token":"for-` + options["email"] + `-code-` + answers["config_2fa"] + `"}`,
 		})
 	case "zoho":
 		if answers["config_workspace"] == "" {

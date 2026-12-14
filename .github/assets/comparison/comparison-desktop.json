@@ -1,0 +1,378 @@
+{
+  "repo": "junkerderprovinz/bombvault",
+  "accent": "#FCC419",
+  "alt": "The BombVault desktop app compared with six other desktop backup programs on 22 points. It has 12 of them and six with a catch. Acronis True Image comes closest with 16, then Macrium Reflect Home with 13. The same table follows as text.",
+  "note": "The other programs were checked against their documentation and pricing pages on 13 December 2026, and Clonezilla's image check again on 14 December 2026.",
+  "legend": {
+    "yes": "yes",
+    "partly": "with a catch: one platform missing, a manual step, a paid plan, only in part or not documented",
+    "no": "no",
+    "unknown": "undocumented"
+  },
+  "programs": [
+    {
+      "name": "BombVault",
+      "self": true,
+      "title": "BombVault (desktop app)"
+    },
+    {
+      "name": "Acronis True Image",
+      "title": "Acronis True Image",
+      "url": "https://www.acronis.com/products/true-image/"
+    },
+    {
+      "name": "Macrium Reflect Home",
+      "title": "Macrium Reflect Home",
+      "url": "https://www.macrium.com/reflectfree"
+    },
+    {
+      "name": "Veeam Agent (Free)",
+      "title": "Veeam Agent (Free)",
+      "url": "https://www.veeam.com/products/free/backup-recovery.html"
+    },
+    {
+      "name": "Clonezilla",
+      "title": "Clonezilla",
+      "url": "https://clonezilla.org"
+    },
+    {
+      "name": "Duplicati",
+      "title": "Duplicati",
+      "url": "https://duplicati.com"
+    },
+    {
+      "name": "Kopia",
+      "title": "Kopia",
+      "url": "https://kopia.io"
+    }
+  ],
+  "rows": [
+    {
+      "label": "Platforms",
+      "values": [
+        {
+          "mark": "partly",
+          "note": "Windows and Linux, no macOS"
+        },
+        {
+          "mark": "partly",
+          "note": "Windows and macOS only"
+        },
+        {
+          "mark": "partly",
+          "note": "Windows only"
+        },
+        "yes",
+        "yes",
+        "yes",
+        "yes"
+      ]
+    },
+    {
+      "label": "Folder backups on a schedule",
+      "values": [
+        "yes",
+        "yes",
+        "yes",
+        "yes",
+        "no",
+        "yes",
+        "yes"
+      ]
+    },
+    {
+      "label": "Whole-disk and system images",
+      "values": [
+        "yes",
+        "yes",
+        "yes",
+        "yes",
+        "yes",
+        "no",
+        "no"
+      ]
+    },
+    {
+      "label": "Incremental images",
+      "values": [
+        "yes",
+        "yes",
+        "yes",
+        "yes",
+        "no",
+        "no",
+        "no"
+      ]
+    },
+    {
+      "label": "Restore from a rescue stick",
+      "values": [
+        "yes",
+        "yes",
+        "yes",
+        "yes",
+        "yes",
+        "no",
+        "no"
+      ]
+    },
+    {
+      "label": "Restore to a bigger disk",
+      "values": [
+        "yes",
+        "yes",
+        "yes",
+        "yes",
+        {
+          "mark": "partly",
+          "note": "needs -k1 and -r options by hand"
+        },
+        "no",
+        "no"
+      ]
+    },
+    {
+      "label": "Restore onto different hardware",
+      "values": [
+        {
+          "mark": "partly",
+          "note": "boot repair only, no driver injection"
+        },
+        "yes",
+        "yes",
+        {
+          "mark": "partly",
+          "note": "drivers loaded by hand at restore"
+        },
+        "partly",
+        "no",
+        "no"
+      ]
+    },
+    {
+      "label": "Restore a single partition",
+      "values": [
+        "yes",
+        "yes",
+        "yes",
+        "yes",
+        "yes",
+        "no",
+        "no"
+      ]
+    },
+    {
+      "label": "Image check or start test",
+      "values": [
+        {
+          "mark": "partly",
+          "note": "start test needs your server"
+        },
+        "yes",
+        "yes",
+        "no",
+        "yes",
+        "no",
+        "no"
+      ]
+    },
+    {
+      "label": "Client-side encryption",
+      "values": [
+        "yes",
+        "yes",
+        "yes",
+        "yes",
+        {
+          "mark": "partly",
+          "note": "optional, through ecryptfs"
+        },
+        "yes",
+        "yes"
+      ]
+    },
+    {
+      "label": "Deduplication",
+      "values": [
+        "yes",
+        "partly",
+        "partly",
+        "partly",
+        "no",
+        "yes",
+        "yes"
+      ]
+    },
+    {
+      "label": "Backups readable with an open-source command line tool",
+      "values": [
+        {
+          "mark": "partly",
+          "note": "folders via restic, images need BombVault"
+        },
+        "no",
+        "partly",
+        "no",
+        "yes",
+        {
+          "mark": "partly",
+          "note": "AES Crypt files, restore needs its tools"
+        },
+        "yes"
+      ]
+    },
+    {
+      "label": "Remote and cloud targets",
+      "values": [
+        "yes",
+        "yes",
+        "partly",
+        {
+          "mark": "partly",
+          "note": "no object storage in the free edition"
+        },
+        {
+          "mark": "partly",
+          "note": "SSH, SMB, NFS and WebDAV only"
+        },
+        "yes",
+        "yes"
+      ]
+    },
+    {
+      "label": "Central management by a server you run",
+      "values": [
+        "yes",
+        "no",
+        "no",
+        {
+          "mark": "partly",
+          "note": "needs Community Edition server"
+        },
+        "no",
+        {
+          "mark": "partly",
+          "note": "hosted console, self-hosting not free"
+        },
+        "partly"
+      ]
+    },
+    {
+      "label": "Clone a disk straight to another disk",
+      "values": [
+        "no",
+        "yes",
+        "yes",
+        "no",
+        "yes",
+        "no",
+        "no"
+      ]
+    },
+    {
+      "label": "Mount an image or snapshot to browse it",
+      "values": [
+        "no",
+        "yes",
+        "yes",
+        "partly",
+        "no",
+        "no",
+        "yes"
+      ]
+    },
+    {
+      "label": "Back up phones",
+      "values": [
+        "no",
+        "yes",
+        "no",
+        "no",
+        "no",
+        "no",
+        "no"
+      ]
+    },
+    {
+      "label": "Protects backups from ransomware",
+      "values": [
+        {
+          "mark": "partly",
+          "note": "needs rest-server append-only"
+        },
+        "yes",
+        "yes",
+        {
+          "mark": "partly",
+          "note": "immutability needs object storage, not in Free"
+        },
+        "no",
+        {
+          "mark": "partly",
+          "note": "needs lock-capable backend"
+        },
+        {
+          "mark": "partly",
+          "note": "needs object lock bucket"
+        }
+      ]
+    },
+    {
+      "label": "Continuous backup",
+      "values": [
+        "no",
+        "yes",
+        "no",
+        "no",
+        "no",
+        "no",
+        "no"
+      ]
+    },
+    {
+      "label": "Open source",
+      "values": [
+        "yes",
+        "no",
+        "no",
+        "no",
+        "yes",
+        "yes",
+        "yes"
+      ]
+    },
+    {
+      "label": "Price",
+      "values": [
+        "yes",
+        {
+          "mark": "partly",
+          "note": "yearly subscription only"
+        },
+        {
+          "mark": "partly",
+          "note": "yearly plan, restore-only after lapse"
+        },
+        "yes",
+        "yes",
+        "yes",
+        "yes"
+      ]
+    },
+    {
+      "label": "Track record",
+      "values": [
+        {
+          "mark": "partly",
+          "note": "first release June 2026"
+        },
+        "yes",
+        "yes",
+        "yes",
+        "yes",
+        "yes",
+        "yes"
+      ]
+    }
+  ]
+}

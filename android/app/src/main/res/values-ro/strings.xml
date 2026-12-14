@@ -6,4 +6,8 @@
     <string name="no_app">Nicio aplicație de pe acest telefon nu deschide acest link.</string>
     <string name="relay_no_download">Salvarea fișierelor funcționează doar la adresa proprie a serverului, nu prin relay.</string>
     <string name="page_crashed">Pagina s-a blocat, așa că aplicația a închis-o. Deschide din nou serverul.</string>
+    <string name="lock_title">Aplicația este blocată</string>
+    <string name="lock_hint">Deblochează cu blocarea ecranului pentru a continua.</string>
+    <string name="lock_unlock">Deblochează</string>
+    <string name="lock_enable">Activează blocarea aplicației</string>
 </resources>

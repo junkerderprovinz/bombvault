@@ -27,13 +27,14 @@ import { useConfirm } from "../../lib/useConfirm";
 import { Badge } from "../Badge";
 import { stopAcknowledged } from "../BackupButton";
 import { Button } from "../Button";
-import { IconArchive, IconEye, IconEyeOff } from "../glyphs";
+import { IconEye, IconEyeOff } from "../glyphs";
 import { IconAdd, IconBackupNow, IconPencil } from "../navGlyphs";
 import { FileSetDialog } from "../files/FileSetDialog";
 import { Card } from "../../pages/settings/shared";
 import { ActionMenu, type MenuPlace } from "./ActionMenu";
 import { BackupRow, LIST_COLUMNS, LIST_SPAN } from "./BackupRow";
 import { entryName } from "./kinds";
+import { EmptyArt } from "../emptyArt";
 
 // Whether a section is open is kept per browser, so a node someone never
 // looks at stays shut and is not asked.
@@ -166,7 +167,7 @@ function NodeSection({ node, kinds, hueIndex }: { node: NodeView; kinds: NodeEnt
           <div id={`bv-node-entries-${node.id}`} className="@container glim-content-fade">
             {error && <p className="px-1.5 py-2 text-sm text-statusWarn wrap-break-word">{error}</p>}
             {!error && !items && <p className="px-1.5 py-2 text-sm text-stone-textMuted">{t("dashboard.checking")}</p>}
-            {!error && items && shown.length === 0 && <EmptyState nested glyph={<IconArchive />} title={t("nodes.sectionEmpty")} />}
+            {!error && items && shown.length === 0 && <EmptyState nested glyph={<EmptyArt name="backups" />} title={t("nodes.sectionEmpty")} />}
             {!error && shown.length > 0 && (
               <div className={LIST_COLUMNS}>
                 <ul className={LIST_SPAN}>

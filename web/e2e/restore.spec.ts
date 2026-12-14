@@ -629,7 +629,7 @@ test("a backup is picked with the keys and by dragging the handle", async ({ pag
   expect(Math.abs(rested.y + rested.height / 2 - (row.y + row.height / 2))).toBeLessThan(2);
 });
 
-test("the restore window starts on the copy next to the original and asks for the name before it replaces", async ({ page }, testInfo) => {
+test("the restore window starts on the copy next to the original and replaces it on the second click", async ({ page }, testInfo) => {
   test.skip(MOBILE_PROJECTS.has(testInfo.project.name), "the desktop layout");
   await stage(page);
   await openPage(page);
@@ -649,15 +649,20 @@ test("the restore window starts on the copy next to the original and asks for th
   const replace = win.getByRole("button", { name: "immich ersetzen" });
   await expect(replace).toBeEnabled();
   expect(checks[checks.length - 1]).toMatchObject({ backupFirst: true });
+  const restored: Record<string, unknown>[] = [];
+  await page.route("**/api/containers/immich/restore", (route) => {
+    restored.push(route.request().postDataJSON() as Record<string, unknown>);
+    return route.fulfill({ json: { ok: true, started: true } });
+  });
   await replace.click();
   const ask = page.getByRole("dialog").last();
-  await expect(ask.getByRole("button", { name: "immich ersetzen" })).toBeDisabled();
-  await ask.getByRole("textbox").fill("immich");
-  await expect(ask.getByRole("button", { name: "immich ersetzen" })).toBeEnabled();
-  await ask.getByRole("button", { name: "Abbrechen" }).click();
-
-  await win.getByRole("button", { name: "Abbrechen" }).click();
-  await expect(win).toBeHidden();
+  await expect(ask.getByRole("textbox")).toHaveCount(0);
+  await ask.getByRole("button", { name: "immich ersetzen" }).click();
+  await expect(ask.getByRole("button", { name: "Wirklich überschreiben?" })).toBeVisible();
+  expect(restored).toEqual([]);
+  await ask.getByRole("button", { name: "Wirklich überschreiben?" }).click();
+  await expect.poll(() => restored.length).toBe(1);
+  expect(restored[0]).toMatchObject({ backupFirst: true });
 });
 
 test("several entries are picked like rows of the list and restored one after the other next to their originals", async ({ page }, testInfo) => {

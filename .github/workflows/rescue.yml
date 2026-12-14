@@ -20,7 +20,7 @@ jobs:
   iso:
     # The program links against the oldest glibc the desktop app supports,
     # which Debian 13 on the stick has a newer one of.
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -91,7 +91,7 @@ jobs:
 
   boot:
     needs: iso
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 30
     strategy:
       fail-fast: false
@@ -145,7 +145,7 @@ jobs:
   # stick, and the restored disk has to boot.
   e2e:
     needs: iso
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7

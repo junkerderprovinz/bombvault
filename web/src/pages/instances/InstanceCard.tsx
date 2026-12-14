@@ -25,7 +25,7 @@ export function LogoMark({ src }: { src: string }) {
 
 /** LogoImage is the same logo inside a picture, in user units. */
 export function LogoImage({ x, y, size }: { x: number; y: number; size: number }) {
-  return <image href={withinBase("/logo.svg")} x={x.toFixed(1)} y={y.toFixed(1)} width={size} height={size} className="glim-logo-image" />;
+  return <image href={withinBase("/logo.svg")} x={x.toFixed(1)} y={y.toFixed(1)} width={size} height={size} />;
 }
 
 /** The outline of a phone on a 16 unit grid, with its screen and button cut out. */

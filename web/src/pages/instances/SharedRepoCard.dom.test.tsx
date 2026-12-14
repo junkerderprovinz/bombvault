@@ -246,7 +246,7 @@ describe("SharedRepoCard", () => {
     expect(screen.queryByRole("button", { name: en["shared.remove"] })).toBeNull();
   });
 
-  it("forgets what a server that left still has there only once its name is typed", async () => {
+  it("forgets what a server that left still has there on the second click", async () => {
     initial = { ...server, former: [{ host: "bv-attic", name: "attic", leftAt: Math.floor(Date.now() / 1000) - 3600, snapshots: 12, forgetting: false }] };
     await renderCard();
     expect(screen.getByText(en["shared.former"])).toBeTruthy();
@@ -256,10 +256,11 @@ describe("SharedRepoCard", () => {
       fireEvent.click(screen.getByRole("button", { name: en["shared.former.forget"] }));
     });
     const go = screen.getAllByRole("button", { name: en["shared.former.forget"] }).at(-1)!;
-    expect((go as HTMLButtonElement).disabled).toBe(true);
-    fireEvent.change(screen.getByLabelText(en["offsiteRemoval.typeName"].replace("{name}", "attic")), { target: { value: "attic" } });
+    expect((go as HTMLButtonElement).disabled).toBe(false);
+    fireEvent.click(go);
+    expect(forgotten).toEqual([]);
     await act(async () => {
-      fireEvent.click(go);
+      fireEvent.click(screen.getByRole("button", { name: en["confirmButton.delete"] }));
     });
     expect(forgotten).toEqual([["sr-1", "bv-attic", "attic"]]);
     expect(await screen.findByText(named("shared.former.started", "attic"))).toBeTruthy();

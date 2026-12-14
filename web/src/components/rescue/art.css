@@ -1,0 +1,195 @@
+/* The raised step's shadow alone, for a card that holds a picture: no edge and
+   no contact ring draw a line round it. */
+:root,
+[data-theme] {
+  --elevation-bare: 0 1px 2px light-dark(rgb(0 0 0 / 0.05), rgb(0 0 0 / 0.4)), 0 6px 20px -8px light-dark(rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.7));
+}
+:root[data-light="off"],
+:root[data-light="off"] [data-theme] {
+  --elevation-bare: 0 1px 2px light-dark(rgba(0, 0, 0, .06), rgba(0, 0, 0, .40)), 0 18px 40px -24px light-dark(rgba(0, 0, 0, .35), rgba(0, 0, 0, .85));
+}
+:where(:root:not([data-layout="flat"])) .glim-card:has(.rescue-card-art) { box-shadow: var(--elevation-bare); }
+
+/* A picture's colours are the theme's: the accent and its shade, the stone for
+   bodies, the ground for an opening, the muted text for small details, the text
+   colour for its brightest marks, and the settled green. The accent and green
+   shades are their colour mixed toward black. The stone shade sinks toward the
+   ground, since black on the light ramp turns a stripe into a heavy band. */
+.glim-art {
+  --art-accent: color-mix(in oklab, var(--accent), var(--accent-ink));
+  --art-accent-shade: color-mix(in oklab, var(--art-accent) 76%, black);
+  --art-stone: var(--stone-surface3);
+  --art-stone-shade: color-mix(in oklab, var(--art-stone) 55%, var(--art-deep));
+  --art-deep: var(--stone-ground);
+  --art-detail: var(--stone-text-muted);
+  --art-cut: var(--stone-text);
+  --art-ok: var(--status-ok-solid);
+  --art-ok-shade: color-mix(in oklab, var(--status-ok-solid) 78%, black);
+}
+.glim-art-fill-accent { fill: var(--art-accent); }
+.glim-art-fill-accent-shade { fill: var(--art-accent-shade); }
+.glim-art-fill-stone { fill: var(--art-stone); }
+.glim-art-fill-stone-shade { fill: var(--art-stone-shade); }
+.glim-art-fill-deep { fill: var(--art-deep); }
+.glim-art-fill-detail { fill: var(--art-detail); }
+.glim-art-fill-cut { fill: var(--art-cut); }
+.glim-art-fill-ok { fill: var(--art-ok); }
+.glim-art-fill-ok-shade { fill: var(--art-ok-shade); }
+
+/* Each part comes in from its own depth, the nearer the further, so the picture
+   assembles with parallax while the scene tilts back flat. Then a round part
+   pops from its middle. A moving part leans a degree off square: Firefox snaps
+   a translation or scale to whole pixels unless the transform is clearly
+   rotated. */
+@keyframes glim-art-depth {
+  from {
+    opacity: 0;
+    translate: calc(var(--layer, 0) * var(--motion-art-depth, 0) * -100%) calc(var(--layer, 0) * var(--motion-art-depth, 0) * 70%);
+    rotate: 1deg;
+  }
+  40%  { opacity: 1; }
+  to   { translate: none; rotate: none; }
+}
+@keyframes glim-art-tilt {
+  from { transform: perspective(60em) rotateX(var(--motion-art-tilt, 0deg)) rotateY(calc(var(--motion-art-tilt, 0deg) * -1.25)) scale(calc(1 - var(--motion-art-depth, 0) * 3)); }
+  to   { transform: none; }
+}
+@keyframes glim-art-pop {
+  from { transform: scale(.4); rotate: 1deg; }
+  to   { transform: none; rotate: none; }
+}
+@keyframes glim-art-twinkle {
+  0%, 55%, 100% { scale: 1; }
+  70% { scale: calc(1 + .6 * var(--motion-art-idle, 0)); }
+  85% { scale: calc(1 - .3 * var(--motion-art-idle, 0)); }
+}
+@keyframes glim-art-idle-y {
+  50% { translate: 0 calc(var(--art-idle-y, -10px) * var(--motion-art-idle, 0)); }
+}
+@keyframes glim-art-idle-x {
+  from { transform: translateX(0); animation-timing-function: cubic-bezier(.33, 1, .68, 1); }
+  25%  { transform: translateX(calc(var(--art-idle-x, 8px) * var(--motion-art-idle, 0))); animation-timing-function: cubic-bezier(.37, 0, .63, 1); }
+  75%  { transform: translateX(calc(var(--art-idle-x, 8px) * var(--motion-art-idle, 0) * -1)); animation-timing-function: cubic-bezier(.32, 0, .67, 0); }
+  to   { transform: translateX(0); }
+}
+
+.glim-art [data-part] { transform-box: view-box; }
+.glim-art .glim-art-pop {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.glim-art [data-part]:nth-child(2) > .glim-art-twinkle { --art-twinkle-beat: calc(var(--motion-art-dur) * 1.1); }
+.glim-art [data-part]:nth-child(3) > .glim-art-twinkle { --art-twinkle-beat: calc(var(--motion-art-dur) * 3.1); }
+.glim-art-l1 { --layer: 1; }
+.glim-art-l2 { --layer: 2; }
+.glim-art-l3 { --layer: 3; }
+.glim-art-l4 { --layer: 4; }
+.glim-art-l5 { --layer: 5; }
+.glim-art-l6 { --layer: 6; }
+.glim-art-l7 { --layer: 7; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* A part's own motion waits until the picture has mostly landed, then follows
+     its --layer order. Its fade never rides the spring. */
+  .glim-art-scene {
+    animation: glim-art-tilt calc(var(--motion-art-dur) * 2.4) cubic-bezier(.16, 1, .3, 1) backwards;
+  }
+  .glim-art [data-part] {
+    animation: glim-art-depth calc(var(--motion-art-dur) * 2) cubic-bezier(.16, 1, .3, 1) backwards;
+  }
+  .glim-art .glim-art-pop {
+    animation:
+      glim-art-pop var(--motion-art-dur) var(--motion-spring) backwards,
+      glim-fade-in calc(var(--motion-art-dur) / 3) ease-out backwards;
+    animation-delay: calc(var(--motion-art-dur) * .6 + var(--layer, 0) * var(--motion-art-step));
+  }
+  /* An idling part drifts on from the moment its pop ends and circles a small
+     ellipse, its sideways swing a quarter turn ahead of its rise, so it never
+     comes to a stop. Each layer takes its own round, so parts never bob in
+     step. */
+  :root:not([data-motion="off"]) .glim-art .glim-art-pop.glim-art-idle {
+    --art-idle-round: calc(var(--motion-art-dur) * (8 + var(--layer, 0) * 1.5));
+    --art-idle-from: calc(var(--motion-art-dur) * 1.6 + var(--layer, 0) * var(--motion-art-step));
+    rotate: 1deg;
+    animation:
+      glim-art-pop var(--motion-art-dur) var(--motion-spring) backwards,
+      glim-fade-in calc(var(--motion-art-dur) / 3) ease-out backwards,
+      glim-art-idle-y var(--art-idle-round) cubic-bezier(.37, 0, .63, 1) infinite,
+      glim-art-idle-x var(--art-idle-round) linear infinite;
+    animation-delay:
+      calc(var(--motion-art-dur) * .6 + var(--layer, 0) * var(--motion-art-step)),
+      calc(var(--motion-art-dur) * .6 + var(--layer, 0) * var(--motion-art-step)),
+      var(--art-idle-from),
+      var(--art-idle-from);
+  }
+  /* A glint swells and settles once a beat after its pop, each glint of a
+     picture on a beat of its own. */
+  :root:not([data-motion="off"]) .glim-art .glim-art-pop.glim-art-twinkle {
+    animation:
+      glim-art-pop var(--motion-art-dur) var(--motion-spring) backwards,
+      glim-fade-in calc(var(--motion-art-dur) / 3) ease-out backwards,
+      glim-art-twinkle calc(var(--motion-art-dur) * 4) ease-in-out infinite;
+    animation-delay:
+      calc(var(--motion-art-dur) * .6 + var(--layer, 0) * var(--motion-art-step)),
+      calc(var(--motion-art-dur) * .6 + var(--layer, 0) * var(--motion-art-step)),
+      calc(var(--motion-art-dur) * 1.6 + var(--layer, 0) * var(--motion-art-step) + var(--art-twinkle-beat, 0s));
+  }
+}
+
+/* The pictures on the action cards of the rescue stick. */
+.rescue-card-art { display: block; width: 100%; }
+.rescue-card-art > svg { display: block; width: 100%; height: auto; max-height: 11rem; overflow: visible; }
+
+/* What each picture shows once it has landed: packets run from one part to the
+   next, the receiving part answers, the tick breathes out a halo. Nothing here
+   is visible until its animation runs, so a still picture stays clean. */
+.rescue-flow, .rescue-halo { opacity: 0; transform-box: fill-box; transform-origin: center; }
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes rescue-art-flow {
+    0%   { opacity: 0; translate: 0 0; scale: .5; }
+    18%  { opacity: 1; scale: calc(.85 + var(--motion-art-burst, 0) * .15); }
+    82%  { opacity: 1; }
+    100% { opacity: 0; translate: var(--fx) var(--fy); scale: .6; }
+  }
+  @keyframes rescue-art-receive {
+    0%, 70%, 100% { translate: 0 0; }
+    80% { translate: 0 calc(var(--motion-art-idle, 0) * 5px); }
+    90% { translate: 0 calc(var(--motion-art-idle, 0) * -3px); }
+  }
+  @keyframes rescue-art-halo {
+    0%, 60% { opacity: 0; scale: 1; }
+    62%     { opacity: .45; scale: 1; }
+    100%    { opacity: 0; scale: calc(1 + var(--motion-art-burst, 0) * .6); }
+  }
+  @keyframes rescue-art-beat {
+    0%, 60%, 100% { scale: 1; }
+    70% { scale: calc(1 + var(--motion-art-idle, 0) * .1); }
+    80% { scale: 1; }
+  }
+  :root:not([data-motion="off"]) .rescue-card-art {
+    --rescue-loop: calc(var(--motion-art-dur) * 3.6);
+    --rescue-from: calc(var(--motion-art-dur) * 2.2);
+  }
+  :root:not([data-motion="off"]) .rescue-flow {
+    animation: rescue-art-flow var(--rescue-loop) cubic-bezier(.45, 0, .25, 1) infinite;
+    animation-delay: calc(var(--rescue-from) + var(--beat, 0) * var(--rescue-loop) / 4);
+  }
+  :root:not([data-motion="off"]) .rescue-receive {
+    animation: rescue-art-receive var(--rescue-loop) ease-in-out infinite;
+    animation-delay: var(--rescue-from);
+  }
+  :root:not([data-motion="off"]) .rescue-halo {
+    animation: rescue-art-halo var(--rescue-loop) ease-out infinite;
+    animation-delay: var(--rescue-from);
+  }
+  :root:not([data-motion="off"]) .rescue-beat {
+    animation:
+      glim-art-pop var(--motion-art-dur) var(--motion-spring) backwards,
+      glim-fade-in calc(var(--motion-art-dur) / 3) ease-out backwards,
+      rescue-art-beat var(--rescue-loop) ease-in-out infinite;
+    animation-delay:
+      calc(var(--motion-art-dur) * .6 + var(--layer, 0) * var(--motion-art-step)),
+      calc(var(--motion-art-dur) * .6 + var(--layer, 0) * var(--motion-art-step)),
+      var(--rescue-from);
+  }
+}

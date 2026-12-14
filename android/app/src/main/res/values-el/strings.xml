@@ -6,4 +6,8 @@
     <string name="no_app">Καμία εφαρμογή σε αυτό το τηλέφωνο δεν ανοίγει αυτόν τον σύνδεσμο.</string>
     <string name="relay_no_download">Η αποθήκευση αρχείων λειτουργεί μόνο στη διεύθυνση του ίδιου του διακομιστή, όχι μέσω του αναμεταδότη.</string>
     <string name="page_crashed">Η σελίδα κατέρρευσε, οπότε η εφαρμογή την έκλεισε. Ανοίξτε ξανά τον διακομιστή.</string>
+    <string name="lock_title">Η εφαρμογή είναι κλειδωμένη</string>
+    <string name="lock_hint">Ξεκλειδώστε με το κλείδωμα οθόνης για να συνεχίσετε.</string>
+    <string name="lock_unlock">Ξεκλείδωμα</string>
+    <string name="lock_enable">Ενεργοποίηση κλειδώματος εφαρμογής</string>
 </resources>

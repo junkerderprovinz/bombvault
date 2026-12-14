@@ -5,13 +5,14 @@ import { KIND_LABEL } from "../../components/backups/kinds";
 import { formatCadence } from "../../components/CadenceBuilder";
 import { IconForward, IconSearch } from "../../components/glyphs";
 import { InfoBubble } from "../../components/InfoBubble";
-import { IconCloud, IconDashboard, IconLocal, IconRestore } from "../../components/navGlyphs";
+import { IconCloud, IconLocal, IconRestore } from "../../components/navGlyphs";
 import type { useT } from "../../lib/i18n";
 import { formatRecent, formatTs } from "../../lib/reltime";
 import { useTipBubble } from "../../lib/useTipBubble";
 import { FactGlyph } from "../settings/pairing/pairingArt";
 import { Card } from "./Card";
 import { CHECK_KEYS, CHECK_LABEL, type Check, type CheckKey, type CheckTone, type Section } from "./protectionChecks";
+import { EmptyArt } from "../../components/emptyArt";
 
 type T = ReturnType<typeof useT>["t"];
 
@@ -144,7 +145,7 @@ export function ProtectionCard({
       ) : failed ? (
         <p className="text-sm text-statusWarn">{t("dashboard.statusLoadFailed")}</p>
       ) : sections.length === 0 ? (
-        <EmptyState nested glyph={<IconDashboard />} title={t("overview.protection.none")} />
+        <EmptyState nested glyph={<EmptyArt name="switch" />} title={t("overview.protection.none")} />
       ) : (
         <div className="@container glim-content-fade">
           <div aria-hidden="true" className={`px-1.5 pb-2 text-meta font-medium text-stone-textMuted ${COLUMNS}`}>

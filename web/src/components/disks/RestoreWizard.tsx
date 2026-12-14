@@ -28,6 +28,7 @@ import { useReveal } from "../../lib/useReveal";
 import { Card, ToggleRow } from "../../pages/settings/shared";
 import { Badge } from "../Badge";
 import { Button } from "../Button";
+import { ConfirmButton } from "../ConfirmButton";
 import { Choice, Choices } from "../entry/Choice";
 import { Note } from "../entry/Note";
 import { IconBack, IconForward } from "../glyphs";
@@ -227,9 +228,9 @@ function Progress({ job, phases }: { job: RestoreJob; phases: Phase[] }) {
 /**
  * RestoreWizard writes an image back onto a disk in five steps: the image and
  * its state, the target disk, how the partitions land on it, a plan to check
- * with the disk's name typed in, and the writing with the boot repair. One
+ * that starts with a second click, and the writing with the boot repair. One
  * partition of the image can go back instead, onto a partition of the target
- * picked in the third step. Nothing touches a disk before the name matches.
+ * picked in the third step. Nothing touches a disk before that second click.
  */
 export function RestoreWizard({
   place,
@@ -271,7 +272,6 @@ export function RestoreWizard({
   const [onto, setOnto] = useState("");
   const [fits, setFits] = useState<{ ask: object; targets: PartitionTarget[] } | null>(null);
   const [partAnswer, setPartAnswer] = useState<{ ask: PartitionAsk; plan?: PartitionPlan; reason?: string } | null>(null);
-  const [typed, setTyped] = useState("");
   const [keys, setKeys] = useState<Record<string, string>>({});
   const [refused, setRefused] = useState<string | null>(null);
   const [job, setJob] = useState<RestoreJob | null>(null);
@@ -405,6 +405,8 @@ export function RestoreWizard({
 
   async function start() {
     const withKeys = ask && secrets.length > 0 ? { ...ask, keys: Object.fromEntries(secrets.map((s) => [s.id, keys[s.id] ?? ""])) } : ask;
+    if (!targetDisk) return;
+    const typed = nameToType(targetDisk);
     const call = mode === "partition" ? pask && startPartitionRestore(pask, typed) : withKeys && startRestore(withKeys, typed);
     if (!call) return;
     const res = await call.catch(() => null);
@@ -424,7 +426,6 @@ export function RestoreWizard({
       return !!onto && !spanRefusal(onto, from);
     });
   const otherPlans = plan?.others ?? [];
-  const matches = !!targetDisk && typed.trim() === nameToType(targetDisk);
   const writing = job !== null;
   const hue = nextHue();
 
@@ -657,13 +658,13 @@ export function RestoreWizard({
           foot={
             <>
               <Button label={t("common.back")} labelKey="common.back" glyph={<IconBack />} tone="subtle" onClick={() => go(3)} />
-              <Button
+              <ConfirmButton
                 label={t(ontoPlan ? "disks.partition.start" : "disks.startRestore")}
                 labelKey={ontoPlan ? "disks.partition.start" : "disks.startRestore"}
                 glyph={<IconRestore />}
-                tone="danger"
-                onClick={() => void start()}
-                disabled={!matches || !keysGiven}
+                verb="overwrite"
+                onConfirm={() => void start()}
+                disabled={!keysGiven}
                 className={refused !== null ? "glim-shake" : ""}
               />
             </>
@@ -732,24 +733,6 @@ export function RestoreWizard({
               </Rows>
             </div>
           )}
-          {/* bv-convention-exception: setting-row-beside-label: the name to type is part of the label sentence and has to stay readable above the field */}
-          <label className="flex flex-col gap-1.5" htmlFor="disk-confirm">
-            <span className="text-sm text-stone-text">
-              {t("disks.typeName")} <span className="font-mono font-semibold select-all">{nameToType(targetDisk)}</span>
-            </span>
-            <input
-              id="disk-confirm"
-              value={typed}
-              onChange={(e) => {
-                setTyped(e.target.value);
-                setRefused(null);
-              }}
-              autoComplete="off"
-              spellCheck={false}
-              aria-invalid={typed !== "" && !matches ? true : undefined}
-              className={`w-full max-w-md ${FIELD} font-mono`}
-            />
-          </label>
           {refused && (
             <p role="alert" className="text-sm text-statusFail">
               {refused}

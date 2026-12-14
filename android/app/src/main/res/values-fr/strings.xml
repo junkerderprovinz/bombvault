@@ -6,4 +6,8 @@
     <string name="no_app">Aucune app sur ce téléphone n\'ouvre ce lien.</string>
     <string name="relay_no_download">L\'enregistrement de fichiers ne fonctionne qu\'à l\'adresse propre du serveur, pas via le relais.</string>
     <string name="page_crashed">La page a planté, l\'app l\'a donc fermée. Rouvrez le serveur.</string>
+    <string name="lock_title">Application verrouillée</string>
+    <string name="lock_hint">Déverrouillez avec le verrouillage d\'écran pour continuer.</string>
+    <string name="lock_unlock">Déverrouiller</string>
+    <string name="lock_enable">Activer le verrouillage de l\'application</string>
 </resources>

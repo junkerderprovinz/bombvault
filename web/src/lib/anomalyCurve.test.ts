@@ -156,6 +156,19 @@ describe("curveLayout", () => {
     expect(line).toHaveLength(1);
     expect(ticks).toHaveLength(1);
   });
+
+  it("dates a day once when several runs fall on it", () => {
+    const sameDay = quantity({}, [10, 11, 12]);
+    sameDay.points.forEach((p, i) => (p.at = 1_700_000_000 + i * 60));
+    const { ticks } = curveLayout(sameDay, []);
+    expect(ticks).toHaveLength(1);
+    expect(ticks[0].anchor).toBe("start");
+  });
+
+  it("keeps the date labels apart where the runs stand close together", () => {
+    const { ticks } = curveLayout(quantity({}, [10, 11, 12]), []);
+    for (let i = 1; i < ticks.length; i++) expect(ticks[i].x - ticks[i - 1].x).toBeGreaterThanOrEqual(40);
+  });
 });
 
 describe("curvePath", () => {

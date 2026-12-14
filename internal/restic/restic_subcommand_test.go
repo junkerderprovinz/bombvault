@@ -15,6 +15,16 @@ func TestSubcommand(t *testing.T) {
 			t.Fatalf("got %q want %q", got, "restore")
 		}
 	})
+	t.Run("unlock after -r repo", func(t *testing.T) {
+		if got := subcommand([]string{"-r", "/repo", "unlock"}); got != "unlock" {
+			t.Fatalf("got %q want %q", got, "unlock")
+		}
+	})
+	t.Run("a word restic does not know is unknown", func(t *testing.T) {
+		if got := subcommand([]string{"rest:https://u:secret@h/r", "backup"}); got != "unknown" {
+			t.Fatalf("got %q want %q", got, "unknown")
+		}
+	})
 	t.Run("all flags no positional falls back to unknown", func(t *testing.T) {
 		got := subcommand([]string{"-r", "/repo", "--json", "--insecure-no-password"})
 		if got != "unknown" {

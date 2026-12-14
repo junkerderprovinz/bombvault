@@ -2,6 +2,9 @@
 // The group as a network: this server in the middle, a node for everything
 // paired or connected, an arrow per role in the role's glyph, and a legend.
 // The picture holds a wide and a narrow arrangement of the same nodes.
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 
@@ -46,6 +49,8 @@ function draw(nodes: NetNode[] = NODES) {
   );
 }
 
+const CSS = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "..", "index.css"), "utf8");
+
 const wide = () => document.querySelector(".glim-net-wide") as SVGSVGElement;
 const narrow = () => document.querySelector(".glim-net-narrow") as SVGSVGElement;
 const spoke = (svg: SVGSVGElement, key: string) => svg.querySelector(`[data-net="${key}"]`) as SVGGElement;
@@ -87,6 +92,26 @@ describe("the net picture", () => {
     expect(phone).not.toBe(instance);
     expect(spoke(wide(), "zfs:nas").querySelector(".glim-net-tile-zfs")).toBeTruthy();
     expect(spoke(wide(), "zfs:nas").querySelector("image")).toBeNull();
+  });
+
+  it("lets every logo stand free, with no plinth or seat under it", () => {
+    draw();
+    for (const svg of [wide(), narrow()]) {
+      for (const key of ["self", "m1", "m3"]) {
+        const node = spoke(svg, key).querySelector(".glim-net-node")!;
+        expect(node.querySelector("image"), key).toBeTruthy();
+        expect(node.querySelector(".glim-art-plinth, [data-kit]"), key).toBeNull();
+      }
+    }
+  });
+
+  it("hides the arrangement that does not fit without taking it out of the page, so a change of width never starts the picture over", () => {
+    const rules = [...CSS.matchAll(/([^{}]*\.glim-net-(?:wide|narrow)\b[^{}]*)\{([^}]*)\}/g)];
+    expect(rules.length).toBeGreaterThan(0);
+    for (const [, selector, body] of rules) expect(body, selector.trim()).not.toMatch(/display:\s*none/);
+    const hidden = rules.filter(([, , body]) => /visibility:\s*hidden/.test(body)).map(([, selector]) => selector.trim());
+    expect(hidden.some((s) => s.endsWith(".glim-net-wide"))).toBe(true);
+    expect(hidden.some((s) => s.endsWith(".glim-net-narrow"))).toBe(true);
   });
 
   it("lets a long name wrap in both arrangements rather than cutting it short", () => {

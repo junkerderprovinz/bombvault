@@ -2,6 +2,7 @@ package bombvault.halleluja.design
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.app.KeyguardManager
 import android.content.ClipboardManager
 import android.content.ActivityNotFoundException
 import android.content.Intent
@@ -12,8 +13,11 @@ import android.net.Uri
 import android.net.http.SslError
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import android.provider.Settings
+import android.view.Gravity
 import android.view.View
+import android.view.WindowManager
 import android.view.ViewGroup
 import android.webkit.CookieManager
 import android.webkit.PermissionRequest
@@ -26,8 +30,10 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
@@ -85,7 +91,22 @@ class MainActivity : ComponentActivity() {
     /** Why the last pairing code was refused, shown once by the launcher. */
     private var pairError: JSONObject? = null
 
+    /** Covers the page while the phone's lock has not been given. */
+    private lateinit var cover: LinearLayout
+
+    /** Set while another screen is in front on the app's own errand, so leaving for it is no return trip. */
+    private var handedOff = false
+
+    private var afterConfirm: (() -> Unit)? = null
+
+    private val confirmLock = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        handedOff = false
+        if (result.resultCode == RESULT_OK) afterConfirm?.invoke()
+        afterConfirm = null
+    }
+
     private val pickFiles = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        handedOff = false
         chooser?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result.resultCode, result.data))
         chooser = null
     }
@@ -122,6 +143,13 @@ class MainActivity : ComponentActivity() {
         get() = look.getBoolean("quiet", false)
         set(on) = look.edit().putBoolean("quiet", on).apply()
 
+    /** The lock in the app's settings, off until the person asks for it. */
+    private var lockOn: Boolean
+        get() = look.getBoolean("lock", false)
+        set(on) = look.edit().putBoolean("lock", on).apply()
+
+    private fun deviceSecure() = getSystemService(KeyguardManager::class.java)?.isDeviceSecure ?: false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         servers = Servers(this)
@@ -153,6 +181,8 @@ class MainActivity : ComponentActivity() {
                 addView(web, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
             },
         )
+        cover = newCover()
+        root.addView(cover, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
         setContentView(root)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         // The bars take the page's colour, with icons chosen to read on it, so
@@ -271,11 +301,13 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         pairing.start()
+        checkLock()
     }
 
     override fun onStop() {
         super.onStop()
         pairing.stop()
+        if (!isChangingConfigurations && !handedOff) lock.left(SystemClock.elapsedRealtime())
         // The phone may be on another network when it comes back.
         routes.forget()
     }
@@ -298,6 +330,74 @@ class MainActivity : ComponentActivity() {
     override fun onPause() {
         super.onPause()
         CookieManager.getInstance().flush()
+    }
+
+    private fun newCover() = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        gravity = Gravity.CENTER
+        setBackgroundColor(ground())
+        isClickable = true
+        visibility = View.GONE
+        val ink = if (night()) Color.WHITE else Color.BLACK
+        val pad = (24 * resources.displayMetrics.density).toInt()
+        setPadding(pad, pad, pad, pad)
+        addView(TextView(context).apply {
+            text = getString(R.string.lock_title)
+            textSize = 22f
+            gravity = Gravity.CENTER
+            setTextColor(ink)
+        })
+        addView(TextView(context).apply {
+            text = getString(R.string.lock_hint)
+            gravity = Gravity.CENTER
+            setTextColor(ink)
+            setPadding(0, pad / 2, 0, pad)
+        })
+        addView(Button(context).apply {
+            text = getString(R.string.lock_unlock)
+            isAllCaps = false
+            setOnClickListener { askUnlock() }
+        })
+    }
+
+    /** Covers the page when the lock calls for it, and asks for the phone's lock right away. */
+    private fun checkLock() {
+        val secure = deviceSecure()
+        val locked = lock.entered(lockOn, secure, SystemClock.elapsedRealtime())
+        cover.visibility = if (locked) View.VISIBLE else View.GONE
+        web.importantForAccessibility =
+            if (locked) View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS else View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+        // Recents snapshots the page before the lock closes over it.
+        if (lockOn && secure) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE) else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        if (locked && !handedOff) askUnlock()
+    }
+
+    private fun askUnlock() = confirm(R.string.lock_title) {
+        lock.unlocked()
+        checkLock()
+    }
+
+    /** Asks for the phone's own lock, fingerprint included where it is set up, and runs [then] once it is given. */
+    private fun confirm(title: Int, then: () -> Unit) {
+        val intent = getSystemService(KeyguardManager::class.java)
+            ?.createConfirmDeviceCredentialIntent(getString(title), getString(R.string.lock_hint)) ?: return
+        handedOff = true
+        afterConfirm = then
+        confirmLock.launch(intent)
+    }
+
+    private fun setLock(on: Boolean) {
+        when {
+            !on -> {
+                lockOn = false
+                checkLock()
+            }
+            deviceSecure() -> confirm(R.string.lock_enable) {
+                lockOn = true
+                checkLock()
+            }
+        }
+        pushState()
     }
 
     /** Looks at the group of a scanned or typed code, or tells the launcher why not. */
@@ -451,6 +551,7 @@ class MainActivity : ComponentActivity() {
                     )
                 }
             }
+            "lock" -> setLock(msg.optBoolean("on"))
             "deviceName" -> {
                 pairing.rename(msg.getString("name").trim())
                 pushState()
@@ -505,6 +606,7 @@ class MainActivity : ComponentActivity() {
             .put("addressGone", JSONArray(servers.addressGone()))
             .put("group", group())
             .put("camera", cameraAllowed())
+            .put("lock", JSONObject().put("on", lockOn).put("available", deviceSecure()))
             .put("app", appInfo())
         problem?.let { state.put("problem", it) }
         pairError?.let { state.put("pairError", it) }
@@ -710,8 +812,10 @@ class MainActivity : ComponentActivity() {
             chooser?.onReceiveValue(null)
             chooser = callback
             try {
+                handedOff = true
                 pickFiles.launch(params.createIntent())
             } catch (_: ActivityNotFoundException) {
+                handedOff = false
                 chooser = null
                 return false
             }
@@ -725,6 +829,9 @@ class MainActivity : ComponentActivity() {
     }
 
     companion object {
+        // Shared by every instance so that recreating the activity in front does not lock again.
+        private val lock = AppLock()
+
         private const val LAUNCHER_ORIGIN = "https://${WebViewAssetLoader.DEFAULT_DOMAIN}"
         private const val LAUNCHER_URL = "$LAUNCHER_ORIGIN/launcher.html"
 

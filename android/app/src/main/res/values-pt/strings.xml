@@ -6,4 +6,8 @@
     <string name="no_app">Nenhuma app neste telemóvel abre esta ligação.</string>
     <string name="relay_no_download">Guardar ficheiros só funciona no endereço próprio do servidor, não através do relay.</string>
     <string name="page_crashed">A página falhou, por isso a app fechou-a. Abre o servidor novamente.</string>
+    <string name="lock_title">Aplicação bloqueada</string>
+    <string name="lock_hint">Desbloqueia com o bloqueio de ecrã para continuar.</string>
+    <string name="lock_unlock">Desbloquear</string>
+    <string name="lock_enable">Ativar o bloqueio da aplicação</string>
 </resources>

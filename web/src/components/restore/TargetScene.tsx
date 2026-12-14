@@ -4,17 +4,21 @@
 import type { CSSProperties, ReactNode } from "react";
 import { useT } from "../../lib/i18n";
 import type { RestoreWhere } from "../../lib/restorePlan";
-import { LogoImage } from "../../pages/instances/InstanceCard";
+import { ART, Kit, Lit, Part } from "../art";
 
 /** What the server puts behind the name of a copy next to the original. */
 export const COPY_SUFFIX = "-restored";
 
-const VAULT = { x: 19, y: 30 };
+const VAULT = { x: 24, y: 30 };
 
 function Box({ word, fresh = false }: { word: string; fresh?: boolean }) {
   return (
     <>
-      <rect className={`glim-target-box${fresh ? " glim-target-box-fresh" : ""}`} x="-41" y="-11" width="82" height="22" rx="5" />
+      {fresh ? (
+        <rect className="glim-target-box glim-target-box-fresh" x="-41" y="-11" width="82" height="22" rx="5" />
+      ) : (
+        <Lit tone="stone" shape={{ x: -41, y: -11, width: 82, height: 22, rx: 6 }} />
+      )}
       <text className={`glim-target-word${fresh ? " glim-target-word-fresh" : ""}`} y="3.4">
         {word}
       </text>
@@ -57,91 +61,97 @@ export function TargetScene({
   if (where === "beside" || where === "newDataset") {
     body = (
       <>
-        <g transform="translate(97 15)">
-          <Box word={original} />
-        </g>
-        <g transform="translate(97 45)">
-          <g className="glim-clock-show" style={{ "--at": 0.12 } as CSSProperties}>
-            <g className="glim-clock-fly glim-clock-grow" style={fromVault(97, 45, 0.12, 0.5)}>
-              <Box word={COPY_SUFFIX} fresh />
+        <Part name="original" layer={2}>
+          <g transform="translate(97 15)">
+            <Box word={original} />
+          </g>
+        </Part>
+        <Part name="copy" layer={3}>
+          <g transform="translate(97 45)">
+            <g className="glim-clock-show" style={{ "--at": 0.12 } as CSSProperties}>
+              <g className="glim-clock-fly glim-clock-grow" style={fromVault(97, 45, 0.12, 0.5)}>
+                <Box word={COPY_SUFFIX} fresh />
+              </g>
             </g>
           </g>
-        </g>
+        </Part>
       </>
     );
   } else if (where === "replace") {
     body = (
       <>
-        <g transform="translate(97 30)">
-          <g className="glim-clock-fly glim-clock-fold" style={span(0.46, 0.56)}>
-            <Box word={original} />
+        <Part name="original" layer={2}>
+          <g transform="translate(97 30)">
+            <g className="glim-clock-fly glim-clock-fold" style={span(0.46, 0.56)}>
+              <Box word={original} />
+            </g>
+            <g className="glim-clock-fly glim-clock-unfold" style={span(0.56, 0.66)}>
+              <Box word={original} fresh />
+            </g>
           </g>
-          <g className="glim-clock-fly glim-clock-unfold" style={span(0.56, 0.66)}>
-            <Box word={original} fresh />
-          </g>
-        </g>
+        </Part>
         {kept && (
-          <>
-            <g transform="translate(19 26)">
+          <Part name="kept" layer={3}>
+            <g transform={`translate(${VAULT.x} 26)`}>
               <g className="glim-clock-show" style={{ "--at": 0.06, "--until": 0.36 } as CSSProperties}>
                 <circle
                   className="glim-target-dot glim-clock-fly"
                   r="4"
-                  style={{ "--from-x": "37px", "--from-y": "4px", "--at": 0.06, "--land": 0.34 } as CSSProperties}
+                  style={{ "--from-x": `${97 - VAULT.x - 41}px`, "--from-y": "4px", "--at": 0.06, "--land": 0.34 } as CSSProperties}
                 />
               </g>
             </g>
-            <g transform="translate(19 30)">
-              <circle className="glim-scene-ring glim-clock-ring" r="17" style={span(0.34, 0.48)} />
+            <g transform={`translate(${VAULT.x} ${VAULT.y})`}>
+              <circle className="glim-scene-ring glim-clock-ring" r="23" style={span(0.34, 0.48)} />
             </g>
-            <g transform="translate(34 15)" className="glim-clock-show" style={{ "--at": 0.35 } as CSSProperties}>
+            <g transform={`translate(${VAULT.x + 19} 9)`} className="glim-clock-show" style={{ "--at": 0.35 } as CSSProperties}>
               <circle className="glim-target-kept" r="6" />
               <path className="glim-target-tick" d="M-2.8 .2l1.9 1.9 3.6-3.8" />
             </g>
-          </>
+          </Part>
         )}
       </>
     );
   } else if (where === "folder") {
     body = (
       <>
-        <path
-          className="glim-target-folder glim-target-folder-back"
-          d="M95 21.5a2.5 2.5 0 0 1 2.5-2.5h8l3.5 3.5h21.5a2.5 2.5 0 0 1 2.5 2.5V53H95z"
-        />
-        {FILE_TURNS.map((turn, k) => {
-          const x = 102 + k * 8;
-          const y = k % 3 ? 24 : 26;
-          const at = 0.1 + k * 0.09;
-          return (
-            <g key={turn} transform={`translate(${x} ${y})`}>
-              <g className="glim-clock-show" style={{ "--at": at } as CSSProperties}>
-                <g className="glim-clock-fly" style={fromVault(x, y, at, at + 0.28, turn)}>
-                  <rect className="glim-target-file" x="-6" y="-8" width="12" height="15" rx="1.5" />
-                  <path className="glim-target-file-line" d="M-3 -4h6M-3 -1h6M-3 2h4" />
+        <Part name="folder-back" layer={2}>
+          <Kit name="folder" x={114} y={34} width={56} only={["folder-back"]} />
+        </Part>
+        <Part name="files" layer={3}>
+          {FILE_TURNS.map((turn, k) => {
+            const x = 102 + k * 8;
+            const y = k % 3 ? 24 : 26;
+            const at = 0.1 + k * 0.09;
+            return (
+              <g key={turn} transform={`translate(${x} ${y})`}>
+                <g className="glim-clock-show" style={{ "--at": at } as CSSProperties}>
+                  <g className="glim-clock-fly" style={fromVault(x, y, at, at + 0.28, turn)}>
+                    <Kit name="sheet" x={0} y={0} width={13} />
+                  </g>
                 </g>
               </g>
-            </g>
-          );
-        })}
-        <path className="glim-target-folder" d="M95 33.5a2 2 0 0 1 2-2h34a2 2 0 0 1 2 2V51a2 2 0 0 1-2 2H97a2 2 0 0 1-2-2z" />
+            );
+          })}
+        </Part>
+        <Part name="folder" layer={4}>
+          <Kit name="folder" x={114} y={34} width={56} only={["folder-front"]} />
+        </Part>
       </>
     );
   } else {
-    body = (
-      <>
+    // The archive and its zip fly out together, each from its own depth.
+    body = (["zip-body", "zip-gold"] as const).map((piece, k) => (
+      <Part key={piece} name={piece} layer={k + 2}>
         <g transform="translate(115 34)">
           <g className="glim-clock-show" style={{ "--at": 0.1 } as CSSProperties}>
             <g className="glim-clock-fly" style={fromVault(115, 34, 0.1, 0.55)}>
-              <rect className="glim-target-file" x="-9" y="-12" width="18" height="22" rx="2" />
-              <path className="glim-target-zip" d="M0 -12v2.5h2v2.5h-2v2.5h2v2.5h-2" />
-              <rect className="glim-target-dot" x="-2" y="1" width="4" height="4" rx="1" />
+              <Kit name="zip" x={0} y={0} width={28} only={[piece]} />
             </g>
           </g>
         </g>
-        <path className="glim-target-tray" d="M96 40v9h38v-9" />
-      </>
-    );
+      </Part>
+    ));
   }
 
   return (
@@ -149,11 +159,15 @@ export function TargetScene({
       viewBox="0 0 140 60"
       aria-hidden="true"
       data-testid={`target-scene-${where}`}
-      className={`glim-pic h-[60px] w-[140px] flex-none overflow-visible max-md:h-[52px] max-md:w-[120px] ${
+      className={`glim-pic ${ART} h-[60px] w-[140px] flex-none overflow-visible max-md:h-[52px] max-md:w-[120px] ${
         playing ? "glim-clock glim-clock-quick" : "opacity-45"
       }`}
     >
-      <LogoImage x={2} y={13} size={34} />
+      <Part name="vault" layer={1}>
+        <g className="glim-art-pop">
+          <Kit name="vault" x={VAULT.x} y={VAULT.y} width={44} />
+        </g>
+      </Part>
       {body}
     </svg>
   );

@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from "react";
-import { AccentCard, IconResetArrow, ToneRows } from "../AccentCard";
+import { AccentCard, IconResetArrow, ToneRow, ToneStrengthRow } from "../AccentCard";
 import { OledRow, ThemePicker } from "../ThemeCard";
 import { LanguagePicker } from "../LanguageCard";
 import { Button } from "../../../components/Button";
@@ -211,6 +211,7 @@ export function LookPage() {
           <div className="py-3">
             <OledRow t={t} />
           </div>
+          <ToneStrengthRow />
           <SettingRow label={t("settings.shape")} hint={t("settings.shapeHint")}>
             <Selector
               items={[...SHAPES, ...(leafFound || shape === "leaf" ? (["leaf"] as const) : [])].map((s) => ({
@@ -402,7 +403,7 @@ export function LookPage() {
       return (
       <Card title={t("settings.colors")} hueIndex={hueIdx}>
         <AccentCard t={t} rainbowOn={rainbow.on} />
-        <ToneRows />
+        <ToneRow />
         <div className="flex flex-col gap-3">
           {/* Three toggles rendered together are a list, so each takes a
               rainbow position of its own, counted locally like the Domains

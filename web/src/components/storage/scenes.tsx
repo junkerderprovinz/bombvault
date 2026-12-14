@@ -4,9 +4,11 @@
 // stylesheet, so it stands still wherever motion is off.
 import type { CSSProperties, ReactNode } from "react";
 import type { StorageLocation } from "../../lib/api";
+import { ART, Crate, Kit, Panel, Part } from "../art";
 import { Badge } from "../Badge";
-import { IconTrash } from "../navGlyphs";
 import { useT } from "../../lib/i18n";
+import { ProviderMark } from "../destinations/providers";
+import { brandOf, brandStyle } from "./brand";
 import { LocationMark } from "./LocationMark";
 
 type Marked = Pick<StorageLocation, "provider" | "kind" | "name">;
@@ -22,16 +24,31 @@ function Head({ x, width, place }: { x: number; width: number; place: Marked }) 
   );
 }
 
-function Pack({ kind, size = 16 }: { kind: "old" | "new" | "slot"; size?: number }) {
+/** The cloud a place lies in, centred on x, y: in its provider's colour with
+ *  the provider's logo on it where the provider has a brand. */
+function PlaceCloud({ place, x, y, width }: { place: Marked; x: number; y: number; width: number }) {
+  const brand = brandOf(place);
+  if (!brand) return <Kit name="cloud" x={x} y={y} width={width} />;
+  const size = width * 0.3;
   return (
-    <rect
-      className={`glim-scene-pack glim-scene-pack-${kind}`}
-      x={-size / 2}
-      y={-size / 2}
-      width={size}
-      height={size}
-      rx={size / 4}
-    />
+    <g className="glim-art-brand" style={brandStyle(brand)}>
+      <Kit name="cloud" x={x} y={y} width={width} only={["cloud-body"]} />
+      <foreignObject x={x - size / 2} y={y + width * 0.08 - size / 2} width={size} height={size}>
+        <span className="glim-scene-brand">
+          <ProviderMark id={place.provider} />
+        </span>
+      </foreignObject>
+    </g>
+  );
+}
+
+function Pack({ kind, size = 16 }: { kind: "old" | "new" | "slot"; size?: number }) {
+  const box = { x: -size / 2, y: -size / 2, width: size, height: size, rx: size / 4 };
+  if (kind === "slot") return <rect className="glim-scene-pack glim-scene-pack-slot" data-pack="slot" {...box} />;
+  return (
+    <g data-pack={kind}>
+      <Crate tone={kind === "new" ? "accent" : "stone"} x={0} y={0} size={size * 0.86} />
+    </g>
   );
 }
 
@@ -42,8 +59,8 @@ function At({ x, y, children }: { x: number; y: number; children: ReactNode }) {
 const PACKS = Array.from({ length: 15 }, (_, k) => k);
 // The packs the last backup added, one in each row.
 const FRESH = [3, 7, 11];
-const SOURCE_X = 10;
-const TARGET_X = 226;
+const SOURCE_X = 62;
+const TARGET_X = 274;
 
 function packAt(box: number, k: number): [number, number] {
   return [box + 18 + (k % 5) * 22, 48 + Math.floor(k / 5) * 22];
@@ -58,50 +75,64 @@ export function CopyScene({ target }: { target: Marked }) {
   const source: Marked = { provider: "", kind: "local", name: t("source.local") };
   return (
     <div className="glim-pic glim-scene flex flex-col items-center gap-2">
-      <svg viewBox="0 0 360 118" role="img" aria-label={t("storage.copy.sceneAlt")} className="max-w-[440px]">
-        <rect className="glim-scene-box" x={SOURCE_X} y="30" width="124" height="80" rx="12" />
-        <rect className="glim-scene-box" x={TARGET_X} y="30" width="124" height="80" rx="12" />
-        <Head x={SOURCE_X} width={124} place={source} />
-        <Head x={TARGET_X} width={124} place={target} />
-        <path className="glim-scene-flow" d="M144 70H212" />
-        <path className="glim-scene-arrow" d="M207 64l7 6-7 6" />
-        {PACKS.map((k) => {
-          const [x, y] = packAt(SOURCE_X, k);
-          return (
-            <At key={k} x={x} y={y}>
-              <Pack kind={FRESH.includes(k) ? "new" : "old"} />
-            </At>
-          );
-        })}
-        {PACKS.map((k) => {
-          const [x, y] = packAt(TARGET_X, k);
-          const turn = FRESH.indexOf(k);
-          if (turn < 0) {
+      <svg viewBox="0 0 486 118" role="img" aria-label={t("storage.copy.sceneAlt")} className={`w-full max-w-[592px] ${ART}`}>
+        <Part name="places" layer={1}>
+          <Panel x={SOURCE_X} y={30} width={124} height={80} />
+          <Panel x={TARGET_X} y={30} width={124} height={80} />
+          <Kit name="server" x={SOURCE_X - 30} y={76} width={44} />
+          <PlaceCloud place={target} x={TARGET_X + 167} y={84.4} width={70} />
+        </Part>
+        <Part name="names" layer={2}>
+          <Head x={SOURCE_X} width={124} place={source} />
+          <Head x={TARGET_X} width={124} place={target} />
+        </Part>
+        <Part name="way" layer={2}>
+          <path className="glim-scene-flow" d="M196 70H264" />
+          <g className="glim-art-pop">
+            <path className="glim-scene-arrow" d="M259 64l7 6-7 6" />
+          </g>
+        </Part>
+        <Part name="packs" layer={3}>
+          {PACKS.map((k) => {
+            const [x, y] = packAt(SOURCE_X, k);
             return (
               <At key={k} x={x} y={y}>
-                <Pack kind="old" />
+                <Pack kind={FRESH.includes(k) ? "new" : "old"} />
               </At>
             );
-          }
-          const flight = {
-            "--parcel-from": `${SOURCE_X - TARGET_X}px`,
-            "--parcel-turn": turn,
-            "--parcel-hop": 1 + turn * 0.35,
-          } as CSSProperties;
-          return (
-            <At key={k} x={x} y={y}>
-              <Pack kind="slot" />
-              <g style={flight}>
-                <g className="glim-parcel-fly">
-                  <g className="glim-parcel-hop">
-                    <Pack kind="new" />
+          })}
+        </Part>
+        <Part name="copied" layer={4}>
+          {PACKS.map((k) => {
+            const [x, y] = packAt(TARGET_X, k);
+            const turn = FRESH.indexOf(k);
+            if (turn < 0) {
+              return (
+                <At key={k} x={x} y={y}>
+                  <Pack kind="old" />
+                </At>
+              );
+            }
+            const flight = {
+              "--parcel-from": `${SOURCE_X - TARGET_X}px`,
+              "--parcel-turn": turn,
+              "--parcel-hop": 1 + turn * 0.35,
+            } as CSSProperties;
+            return (
+              <At key={k} x={x} y={y}>
+                <Pack kind="slot" />
+                <g style={flight}>
+                  <g className="glim-parcel-fly">
+                    <g className="glim-parcel-hop">
+                      <Pack kind="new" />
+                    </g>
                   </g>
+                  <circle className="glim-scene-ring glim-parcel-ring" r="8" />
                 </g>
-                <circle className="glim-scene-ring glim-parcel-ring" r="8" />
-              </g>
-            </At>
-          );
-        })}
+              </At>
+            );
+          })}
+        </Part>
       </svg>
       <div className="flex flex-col items-center gap-1.5 text-center">
         <b className="text-sm font-semibold text-stone-text">{t("storage.copy.sceneLine")}</b>
@@ -148,63 +179,60 @@ export function LockScene({ place, locked }: { place: Marked; locked: boolean })
   return (
     <div className="glim-pic glim-scene flex flex-col items-center gap-2">
       <svg
-        viewBox="0 0 300 104"
+        viewBox="-4 0 260 104"
         role="img"
         aria-label={t(locked ? "storage.lock.sceneRefused" : "storage.lock.sceneDeleted")}
-        className="max-w-[360px]"
+        className={`w-full max-w-[528px] ${ART}`}
       >
-        <rect
-          className={`glim-scene-box${locked ? " glim-scene-box-locked" : ""}`}
-          x="62"
-          y="30"
-          width="176"
-          height="56"
-          rx="12"
-        />
-        <Head x={62} width={176} place={place} />
-        {[0, 1, 3, 4].map((k) => (
-          <At key={k} x={slotX(k)} y={SLOT_Y}>
-            <Pack kind="old" size={22} />
-          </At>
-        ))}
-        <At x={slotX(HIT)} y={SLOT_Y}>
-          {locked ? (
-            <g className="glim-lock-shake">
+        <Part name="place" layer={1}>
+          <Panel x={62} y={30} width={176} height={56} />
+          <PlaceCloud place={place} x={28} y={66} width={56} />
+          <Head x={62} width={176} place={place} />
+        </Part>
+        <Part name="packs" layer={2}>
+          {[0, 1, 3, 4].map((k) => (
+            <At key={k} x={slotX(k)} y={SLOT_Y}>
               <Pack kind="old" size={22} />
-              <g className="glim-lock-badge">
-                <g className="glim-lock-badge-pop">
-                  <g transform="scale(.8)">
-                    <circle className="glim-scene-seal" r="9" />
-                    <rect className="glim-scene-cut" x="-4" y="-1.2" width="8" height="6.4" rx="1.4" />
-                    <path className="glim-scene-cut-line" d="M-2.4 -1.2v-1.9a2.4 2.4 0 0 1 4.8 0v1.9" />
+            </At>
+          ))}
+        </Part>
+        <Part name="backup" layer={3}>
+          <At x={slotX(HIT)} y={SLOT_Y}>
+            <g className="glim-art-pop">
+              {locked ? (
+                <g className="glim-lock-shake">
+                  <Pack kind="old" size={22} />
+                  <g className="glim-lock-badge">
+                    <g className="glim-lock-badge-pop">
+                      <g data-lock="held">
+                        <Kit name="padlock" x={0} y={-2} width={15} />
+                      </g>
+                    </g>
                   </g>
+                  <circle className="glim-scene-ring glim-lock-ring" r="9" />
                 </g>
-              </g>
-              <circle className="glim-scene-ring glim-lock-ring" r="9" />
+              ) : (
+                <>
+                  <Pack kind="slot" size={22} />
+                  <g className="glim-lock-gone">
+                    <Pack kind="old" size={22} />
+                  </g>
+                  <circle className="glim-scene-ring glim-scene-ring-gone glim-lock-ring" r="9" />
+                </>
+              )}
             </g>
-          ) : (
-            <>
-              <Pack kind="slot" size={22} />
-              <g className="glim-lock-gone">
-                <Pack kind="old" size={22} />
-              </g>
-              <circle className="glim-scene-ring glim-scene-ring-gone glim-lock-ring" r="9" />
-            </>
-          )}
-        </At>
-        <At x={rest[0]} y={rest[1]}>
-          <g className="glim-lock-hand" style={hand}>
-            <g className="glim-lock-press">
-              <path className="glim-scene-pointer" d="M0 0v16l4.2-4 3 7 2.8-1.2-3-6.8H13z" />
-              <g transform="translate(15 19)">
-                <circle className="glim-scene-bin" r="8.5" />
-                <g transform="translate(-5 -5) scale(.625)" className="text-stone-text">
-                  <IconTrash />
-                </g>
+          </At>
+        </Part>
+        <Part name="pointer" layer={5}>
+          <At x={rest[0]} y={rest[1]}>
+            <g className="glim-lock-hand" style={hand}>
+              <g className="glim-lock-press">
+                <Kit name="pointer" x={5} y={9} width={13} />
+                <Kit name="bin" x={18} y={22} width={18} />
               </g>
             </g>
-          </g>
-        </At>
+          </At>
+        </Part>
       </svg>
       <div className="flex flex-wrap items-center justify-center gap-2 text-center text-sm text-stone-textSub">
         <Badge tone={locked ? "ok" : "warn"}>{t(locked ? "storage.lock.refused" : "storage.lock.deleted")}</Badge>

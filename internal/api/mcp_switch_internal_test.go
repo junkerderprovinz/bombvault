@@ -28,6 +28,9 @@ func TestMain(m *testing.M) {
 	bucketRegion = func(string, string) string { return "" }
 	fortressLAN = false
 	followEvery = 200 * time.Millisecond
+	// A sample started inside a backup waits for the backup's domain lock, and
+	// every test that backs up waits for its samples when it ends.
+	statsLockPoll = 10 * time.Millisecond
 	store.ReuseMigrations()
 	// The sign-in of every finished test keeps ticking on its closed store,
 	// which would fill the log the tests read.

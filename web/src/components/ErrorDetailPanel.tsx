@@ -27,8 +27,8 @@ import { InfoBubble } from "./InfoBubble";
 import { Badge } from "./Badge";
 import { Button } from "./Button";
 import { IconClose } from "./Sidebar";
-import { IconDashboard } from "./navGlyphs";
 import { Rows } from "./storage/rows";
+import { EmptyArt } from "./emptyArt";
 
 // The domain filter uses the Activity Log's plural values (containers, vms),
 // while a Run carries the singular tag (container, vm). flash, config, files
@@ -225,7 +225,7 @@ export function ErrorDetailPanel({ onClose }: { onClose: () => void }) {
         <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
           {loading && <p className="text-sm text-stone-textMuted">{t("dashboard.checking")}</p>}
           {!loading && groups.length === 0 && (
-            <EmptyState nested glyph={<IconDashboard />} title={t("errorPanel.empty")} />
+            <EmptyState nested glyph={<EmptyArt name="clear" />} title={t("errorPanel.empty")} />
           )}
           {!loading && groups.length > 0 && (
             <Rows>

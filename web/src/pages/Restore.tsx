@@ -14,7 +14,7 @@ import { Button } from "../components/Button";
 import { IconArchive, IconDesktop, IconForward, IconSearch, IconSelectAll } from "../components/glyphs";
 import { InfoBubble } from "../components/InfoBubble";
 import { InstanceWindow } from "./instances/InstanceWindow";
-import { IconCheck, IconContainers, IconDownload, IconFleet, IconFolder, IconRecovery, IconRestore, IconTabRecovery } from "../components/navGlyphs";
+import { IconCheck, IconContainers, IconDownload, IconFleet, IconFolder, IconRecovery, IconRestore } from "../components/navGlyphs";
 import { PageAction, PageActions } from "../components/PageActions";
 import { PageTitle } from "../components/PageTitle";
 import { ProgressBar } from "../components/ProgressBar";
@@ -75,6 +75,7 @@ import { useDesktopApp } from "../lib/usePlatform";
 import { useTimeline } from "../lib/useTimeline";
 import { usePageReturn } from "../lib/useVisibilityGate";
 import { Card, hueCounter } from "./settings/shared";
+import { EmptyArt } from "../components/emptyArt";
 
 // The tiles stand in the order of the Backups page, with the self-backup last.
 const TILE_ORDER: EntryKind[] = ["container", "vm", "flash", "files", "zfs", "config"];
@@ -276,13 +277,13 @@ function PickedEntry({
         {error !== null && <p className="text-sm text-statusFail">{error || t("common.loadBackupsFailed")}</p>}
         {!loading && error === null && rows.length === 0 && (
           read.places.some((p) => p.state === "unreadable") ? (
-            <EmptyState nested glyph={<IconTabRecovery />} title={t("restorePage.placeUnreadable")} />
+            <EmptyState nested glyph={<EmptyArt name="unreadable" />} title={t("restorePage.placeUnreadable")} />
           ) : newestBackup === undefined ? null : newestBackup !== null && definitionOnly(newestBackup) ? (
             <DefinitionOnly name={item.key} gone={isGone(item)} newest={newestBackup} t={t} />
           ) : (
             <EmptyState
               nested
-              glyph={<IconTabRecovery />}
+              glyph={<EmptyArt name="backups" />}
               title={t(read.places.every((p) => p.state === "read") ? "restoreWindow.noBackup" : "restorePage.noneReadYet")}
             />
           )
@@ -498,7 +499,7 @@ function DesktopRestore() {
       ) : !items ? (
         <p className="text-sm text-stone-textSub">{t("dashboard.checking")}</p>
       ) : restorable.length === 0 && diskSets.length === 0 ? (
-        <EmptyState glyph={<IconTabRecovery />} title={t("desktop.restoreEmpty")} />
+        <EmptyState glyph={<EmptyArt name="backups" />} title={t("desktop.restoreEmpty")} />
       ) : (
         <>
           {running.length > 0 && <RunningCard running={running} nameOf={runningName} hueIndex={nextHue()} />}
@@ -806,7 +807,7 @@ function ServerRestore() {
           {running.length > 0 && <RunningCard running={running} nameOf={runningName} hueIndex={nextHue()} />}
 
           {entries.length === 0 ? (
-            <EmptyState glyph={<IconTabRecovery />} title={t("backups.empty")} />
+            <EmptyState glyph={<EmptyArt name="backups" />} title={t("backups.empty")} />
           ) : (
             <>
               <TileRow label={t("restorePage.tiles")} newId="restore-tiles" chips={false}>
@@ -903,7 +904,7 @@ function ServerRestore() {
                     );
                   })}
                 </ul>
-                {shown.length === 0 && <EmptyState nested glyph={<IconTabRecovery />} title={t("restorePage.noMatch")} />}
+                {shown.length === 0 && <EmptyState nested glyph={<EmptyArt name="search" />} title={t("restorePage.noMatch")} />}
               </div>
 
               {picked && !selection.selecting && (

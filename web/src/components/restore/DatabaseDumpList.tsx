@@ -40,6 +40,7 @@ import { MissingRestorePoint, restorePointOf } from "./MissingRestorePoint";
 import { RestoreCheckPanel } from "./RestoreCheckPanel";
 import { RestoreProgress } from "./RestoreProgress";
 import { dateLocale } from "../../lib/dateLocale";
+import { EmptyArt } from "../emptyArt";
 
 type T = ReturnType<typeof useT>["t"];
 
@@ -563,7 +564,7 @@ export function DatabaseDumpList({
         />
       )}
       {!failed && dumps.length === 0 && (
-        <EmptyState nested glyph={<IconDatabase />} title={t("dbdump.none")} />
+        <EmptyState nested glyph={<EmptyArt name="dumps" />} title={t("dbdump.none")} />
       )}
       {dumps.map((dump) => (
         <DumpRow

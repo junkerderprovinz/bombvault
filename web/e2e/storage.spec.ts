@@ -95,10 +95,14 @@ for (const width of [320, 390]) {
     const window = page.getByRole("dialog", { name: `${STORAGE_BOX.name} entfernen?` });
     await sheetUp(window);
     await window.getByRole("radio", { name: /Sicherungen dort löschen/ }).click();
-    await expect(window.getByLabel(`Zum Bestätigen ${STORAGE_BOX.name} eintippen`)).toBeVisible();
+    await expect(window.getByRole("textbox")).toHaveCount(0);
     await settle(page);
+    // The armed question is the longest the window shows, and the button
+    // falls back after a few seconds, so it is measured right after the press.
+    await window.getByRole("button", { name: "Entfernen und löschen" }).click();
+    const sure = window.getByRole("button", { name: "Wirklich löschen, letzte Sicherungen eingeschlossen?" });
+    await expect(sure).toBeInViewport();
     expect(await pastTheEdge(window), "runs past the edge of the window").toEqual([]);
-    await expect(window.getByRole("button", { name: "Entfernen und löschen" })).toBeInViewport();
   });
 
   test(`moving a section's copy @ ${width}px: the window fits`, async ({ page }, testInfo) => {
@@ -455,7 +459,7 @@ test.describe("on the desktop", () => {
     expect(staged.writes).toEqual([{ method: "POST", path: "/api/storage/locations/destination%3Abox/removal", body: { expect: REMOVAL } }]);
   });
 
-  test("a destination is removed with its backups after the window named what is deleted, kept and lost", async ({ page }) => {
+  test("a destination is removed with its backups on the second click after the window named what is deleted, kept and lost", async ({ page }) => {
     const staged = await stageStorage(page, 1280);
     await page.goto(locationUrl(STORAGE_BOX.id));
     await page.getByRole("button", { name: "Mehr" }).click();
@@ -469,14 +473,13 @@ test.describe("on the desktop", () => {
     await expect(window.getByText("Diese Einträge verlieren ihre einzige Sicherung:")).toBeVisible();
     await expect(window.getByText("paperless", { exact: true })).toBeVisible();
 
-    const erase = window.getByRole("button", { name: "Entfernen und löschen" });
-    await expect(erase).toBeDisabled();
-    await window.getByLabel(`Zum Bestätigen ${STORAGE_BOX.name} eintippen`).fill(STORAGE_BOX.name);
-    await expect(erase).toBeDisabled();
-    await window.getByRole("switch", { name: "Auch diese löschen" }).click();
+    await expect(window.getByRole("textbox")).toHaveCount(0);
+    await window.getByRole("button", { name: "Entfernen und löschen" }).click();
+    const sure = window.getByRole("button", { name: "Wirklich löschen, letzte Sicherungen eingeschlossen?" });
+    await expect(sure).toBeVisible();
     expect(staged.writes).toEqual([]);
 
-    await erase.click();
+    await sure.click();
     await expect(page).toHaveURL(/\/storage$/);
     await expect(page.getByText(`Die Sicherungen in ${STORAGE_BOX.name} werden im Hintergrund gelöscht.`, { exact: false })).toBeVisible();
     expect(staged.writes).toEqual([

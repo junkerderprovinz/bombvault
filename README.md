@@ -193,44 +193,95 @@ On Unraid, backups usually run through [**Appdata.Backup**](https://github.com/C
 
 The closest counterpart is [**Vault**](https://github.com/ruaan-deysel/vault) by [@ruaan-deysel](https://github.com/ruaan-deysel), a native Unraid plugin built on the same idea: it recreates containers and re-defines VMs on restore, and it has a good deal of what BombVault has, down to changed-block VM backups and Home Assistant. BombVault is ahead on getting data back: restic reads its backups without BombVault, the off-site copy can be append-only, and restores are tested for real, up to starting a restored container in isolation. Worth a look.
 
+<!-- comparison-table: written by .github/assets/gen-comparison-table.mjs -->
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/comparison/comparison-dark.svg"><img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/comparison/comparison.svg" alt="BombVault compared with six other Unraid backup tools on 34 points. It has 33 of them and one with a catch. Vault comes closest with 19, then Kopia with 12 and Duplicati with 11. The same table follows as text." width="100%"></picture></p>
+
+The other tools were checked against their code and docs on 25 September 2026, the start-test row and Vault's cells for idle waiting, mDNS, Home Assistant and changed-block VM backups again on 28 September 2026, the rows for placement, 3-2-1 and the Android app on 4 October 2026, every Vault cell on 20 October 2026, the Duplicacy column and the rows for deduplication across servers and for taking over backups from other tools on 10 November 2026, every Vault cell again on 21 November 2026 against Vault 2026.11.03, the row for taking over backups from other tools again on 6 December 2026, the row for whole-disk images on 11 December 2026, and the Duplicacy and Kopia cells for open-source tooling, immutability and live progress on 14 December 2026. Duplicacy's command line is free for personal use, and its Web Edition needs a licence to make backups.
+
+<details>
+<summary>The table as text</summary>
+
 | | **BombVault** | Vault (plugin) | Appdata.Backup (CA) | Duplicati | Duplicacy | Kopia | BorgBackup |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| Restore brings a container back whole (image, env, ports, labels) | ✅ | ✅ | ⚠️ files and XML | ❌ | ❌ | ❌ | ❌ |
-| Restore re-defines a VM, not only its disks | ✅ | ✅ | ⚠️ XML only | ❌ | ❌ | ❌ | ❌ |
-| VM backups read only changed blocks | ✅ qcow2 | ✅ qcow2 | ❌ | ❌ | ❌ | ❌ | ❌ |
-| Database dumps for recognised database containers | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ⚠️ via Borgmatic |
-| Installed Unraid plugins | ✅ one by one from the flash backup | ✅ | ⚠️ in flash backup | ❌ | ❌ | ❌ | ❌ |
-| ZFS datasets as a source | ✅ | ✅ | ❌ | ❌ | ❌ | ⚠️ via action scripts | ⚠️ via Borgmatic |
-| Deduplication | ✅ | ✅ opt-in | ❌ | ✅ fixed blocks | ✅ | ✅ | ✅ |
-| Deduplication across several servers | ✅ shared repository | ❌ | ❌ | ❌ | ✅ | ✅ | ⚠️ [possible, not recommended](https://borgbackup.readthedocs.io/en/stable/faq.html#can-i-backup-from-multiple-servers-into-a-single-repository) |
-| Client-side encryption | ✅ on by default | ✅ opt-in | ❌ | ✅ | ✅ opt-in | ✅ | ✅ |
-| Backups readable with a standard open-source CLI | ✅ restic | ⚠️ not with dedup, own recover tool | ✅ tar | ⚠️ Python script | ⚠️ duplicacy, own licence | ✅ kopia | ✅ borg |
-| Append-only or immutable off-site copy | ✅ | ❌ | ❌ | ✅ | ⚠️ a key without delete rights, [no Object Lock](https://forum.duplicacy.com/t/is-s3-object-lock-supported/6367) | ✅ | ✅ |
+| Restore brings a container back whole (image, env, ports, labels) | ✅ | ✅ | ⚠️ templates only, containers re-added by hand | ❌ | ❌ | ❌ | ❌ |
+| Restore re-defines a VM, not only its disks | ✅ | ✅ | ⚠️ | ❌ | ❌ | ❌ | ❌ |
+| VM backups read only changed blocks | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Database dumps for recognised database containers | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ⚠️ through Borgmatic |
+| Installed Unraid plugins | ✅ | ✅ | ⚠️ only inside the flash zip backup | ❌ | ❌ | ❌ | ❌ |
+| ZFS datasets as a source | ✅ | ✅ | ❌ | ❌ | ❌ | ⚠️ only through before/after scripts | ⚠️ through Borgmatic |
+| Deduplication | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ |
+| Deduplication across several servers | ✅ | ❌ | ❌ | ❌ | ✅ | ✅ | ⚠️ shared repository possible, not recommended |
+| Client-side encryption | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ |
+| Backups readable with a standard open-source CLI | ✅ | ⚠️ classic archives only, not the dedup repository | ✅ | ⚠️ AES Crypt files, restore needs its tools | ❌ | ✅ | ✅ |
+| Append-only or immutable off-site copy | ✅ | ❌ | ❌ | ✅ | ❌ | ✅ | ✅ |
 | Scheduled backup waits until the app is idle | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| Scheduled test restores, not only a checksum read | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ⚠️ via Borgmatic |
+| Scheduled test restores, not only a checksum read | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ⚠️ Borgmatic dry-run extract check only |
 | Start test: a restored container is started in isolation and checked | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| Off-site upload slows down while a media server streams | ✅ | ✅ any outside traffic | ❌ | ❌ | ❌ | ❌ | ❌ |
-| Several off-site targets, each with its own credentials | ✅ | ⚠️ one per job | ❌ | ✅ | ✅ | ⚠️ CLI sync | ⚠️ via Borgmatic |
-| Each item chooses which off-site targets get a copy | ✅ | ⚠️ a second job per target | ❌ | ⚠️ a job per destination | ⚠️ a backup or copy job per storage | ❌ | ⚠️ via Borgmatic |
-| Each item chooses local only, local and off-site, or off-site only | ✅ | ⚠️ by the jobs it is in | ❌ | ⚠️ a job per destination | ⚠️ a job per storage | ❌ | ⚠️ via Borgmatic |
-| Shows how many sites hold each item and whether 3-2-1 is met | ✅ | ⚠️ for the whole server, not per item | ❌ | ❌ | ❌ | ❌ | ❌ |
-| Pre/post-backup hooks | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ⚠️ via Borgmatic |
-| Live progress and cancel, backup and restore | ✅ | ✅ | ⚠️ log, no percentage | ✅ | ⚠️ no restore cancel in the web UI | ⚠️ [no restore percentage](https://github.com/kopia/kopia/issues/3609) | ⚠️ CLI or Vorta |
-| Notifications | ✅ SMTP, Matrix, Apprise, more | ✅ Discord, Unraid | ✅ Unraid's agents | ✅ email, Telegram, HTTP | ⚠️ email, HTTP, Web Edition only | ✅ email, Pushover, webhook | ⚠️ via Borgmatic |
-| Anomaly detection (size, duration, shrink) | ✅ | ✅ | ❌ | ⚠️ paid Console | ❌ | ❌ | ❌ |
-| AI assistant access (MCP) | ✅ | ✅ | ❌ | ⚠️ third party | ⚠️ third party | ❌ | ❌ |
-| Documented HTTP API for scripts, with its own tokens | ✅ | ✅ | ❌ | ⚠️ undocumented | ⚠️ undocumented, Web Edition | ⚠️ undocumented | ❌ |
-| Home Assistant integration | ✅ over MQTT | ✅ | ❌ | ⚠️ third party | ⚠️ third party | ⚠️ third party | ⚠️ third party |
+| Off-site upload slows down while a media server streams | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Several off-site targets, each with its own credentials | ✅ | ⚠️ one destination per job | ❌ | ✅ | ✅ | ⚠️ one sync-to run per target | ⚠️ through Borgmatic |
+| Each item chooses which off-site targets get a copy | ✅ | ⚠️ set per job, not per item | ❌ | ⚠️ set per job, not per item | ⚠️ copy jobs per backup ID, not per item | ❌ | ⚠️ one Borgmatic config per destination |
+| Each item chooses local only, local and off-site, or off-site only | ✅ | ⚠️ one destination per job | ❌ | ⚠️ first target main, rest synced per job | ⚠️ separate jobs per storage | ❌ | ⚠️ one Borgmatic config per destination |
+| Shows how many sites hold each item and whether 3-2-1 is met | ✅ | ⚠️ dashboard widget, not per item | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Pre/post-backup hooks | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ⚠️ through Borgmatic |
+| Live progress and cancel, backup and restore | ✅ | ✅ | ⚠️ live log and abort, no progress bar | ✅ | ⚠️ | ✅ | ⚠️ command line progress only |
+| Notifications | ✅ | ✅ | ✅ | ✅ | ⚠️ email only, set per schedule | ✅ | ⚠️ through Borgmatic |
+| Anomaly detection (size, duration, shrink) | ✅ | ✅ | ❌ | ⚠️ Console only, paid plans | ❌ | ❌ | ❌ |
+| AI assistant access (MCP) | ✅ | ✅ | ❌ | ⚠️ experimental, off by default | ⚠️ third party only | ❌ | ❌ |
+| Documented HTTP API for scripts, with its own tokens | ✅ | ✅ | ❌ | ⚠️ documented API is hosted Console only | ⚠️ web API unofficial, no tokens | ⚠️ API undocumented, basic auth only | ❌ |
+| Home Assistant integration | ✅ | ✅ | ❌ | ⚠️ third party only | ⚠️ third party only | ⚠️ third party only | ⚠️ third party only |
 | Announces itself on the network (mDNS) | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| Takes over backups or jobs from other tools | ✅ Appdata.Backup, Duplicati, Duplicacy, borgmatic, Vorta | ⚠️ Appdata.Backup only | ❌ | ❌ | ❌ | ❌ | ❌ |
-| Backs up desktops and laptops | ✅ folders and whole disks, Windows and Linux app | ❌ | ❌ | ✅ | ✅ | ✅ | ⚠️ Windows experimental |
-| Whole-disk images written back from a rescue stick | ✅ Windows and Linux | ❌ | ❌ | ❌ | ❌ | ❌ | ⚠️ raw devices with `--read-special`, no rescue medium |
-| Runs outside Unraid | ✅ | ⚠️ replica only | ❌ | ✅ | ✅ | ✅ | ✅ |
-| In Unraid Community Applications | ✅ | ✅ | ✅ | ✅ community template | ✅ community template | ✅ community template | ✅ community template |
-| Android app | ✅ APK, F-Droid, Google Play | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| Track record | ⚠️ since 2026, one maintainer | ⚠️ since 2026, one maintainer | ⚠️ since 2023, feature-frozen | ✅ since 2008 | ✅ since 2016 | ✅ since 2019 | ✅ since 2015 |
+| Takes over backups or jobs from other tools | ✅ | ⚠️ Appdata.Backup history only | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Backs up desktops and laptops | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ | ⚠️ no native Windows, GUI is third party |
+| Whole-disk images written back from a rescue stick | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ⚠️ by hand with dd and --read-special |
+| Runs outside Unraid | ✅ | ⚠️ replica container and recover CLI only | ❌ | ✅ | ✅ | ✅ | ✅ |
+| In Unraid Community Applications | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Android app | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Track record | ⚠️ first release June 2026 | ⚠️ first release March 2026 | ⚠️ since 2023, 67 stars | ✅ | ✅ | ✅ | ✅ |
 
-✅ yes · ⚠️ partly · ❌ no. The other tools were checked against their code and docs on 25 September 2026, the start-test row and Vault's cells for idle waiting, mDNS, Home Assistant and changed-block VM backups again on 28 September 2026, the rows for placement, 3-2-1 and the Android app on 4 October 2026, every Vault cell on 20 October 2026, the Duplicacy column and the rows for deduplication across servers and for taking over backups from other tools on 10 November 2026, every Vault cell again on 21 November 2026 against Vault 2026.11.03, the row for taking over backups from other tools again on 6 December 2026, and the row for whole-disk images on 11 December 2026. Duplicacy's command line is free for personal use, and its Web Edition needs a licence to make backups.
+✅ yes · ⚠️ with a catch: files or XML only, through Borgmatic, a third party, a paid edition, one per job or not recommended · ❌ no · ❓ undocumented.
+
+</details>
+<!-- /comparison-table -->
+
+If you only want to back up a Windows or Linux computer, these are the desktop programs next to the BombVault desktop app.
+
+<!-- comparison-table desktop: written by .github/assets/gen-comparison-table.mjs -->
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/comparison/comparison-desktop-dark.svg"><img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/comparison/comparison-desktop.svg" alt="The BombVault desktop app compared with six other desktop backup programs on 22 points. It has 12 of them and six with a catch. Acronis True Image comes closest with 16, then Macrium Reflect Home with 13. The same table follows as text." width="100%"></picture></p>
+
+The other programs were checked against their documentation and pricing pages on 13 December 2026, and Clonezilla's image check again on 14 December 2026.
+
+<details>
+<summary>The table as text</summary>
+
+| | **BombVault** | Acronis True Image | Macrium Reflect Home | Veeam Agent (Free) | Clonezilla | Duplicati | Kopia |
+|---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| Platforms | ⚠️ Windows and Linux, no macOS | ⚠️ Windows and macOS only | ⚠️ Windows only | ✅ | ✅ | ✅ | ✅ |
+| Folder backups on a schedule | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ |
+| Whole-disk and system images | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ |
+| Incremental images | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
+| Restore from a rescue stick | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ |
+| Restore to a bigger disk | ✅ | ✅ | ✅ | ✅ | ⚠️ needs -k1 and -r options by hand | ❌ | ❌ |
+| Restore onto different hardware | ⚠️ boot repair only, no driver injection | ✅ | ✅ | ⚠️ drivers loaded by hand at restore | ⚠️ | ❌ | ❌ |
+| Restore a single partition | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ |
+| Image check or start test | ⚠️ start test needs your server | ✅ | ✅ | ❌ | ✅ | ❌ | ❌ |
+| Client-side encryption | ✅ | ✅ | ✅ | ✅ | ⚠️ optional, through ecryptfs | ✅ | ✅ |
+| Deduplication | ✅ | ⚠️ | ⚠️ | ⚠️ | ❌ | ✅ | ✅ |
+| Backups readable with an open-source command line tool | ⚠️ folders via restic, images need BombVault | ❌ | ⚠️ | ❌ | ✅ | ⚠️ AES Crypt files, restore needs its tools | ✅ |
+| Remote and cloud targets | ✅ | ✅ | ⚠️ | ⚠️ no object storage in the free edition | ⚠️ SSH, SMB, NFS and WebDAV only | ✅ | ✅ |
+| Central management by a server you run | ✅ | ❌ | ❌ | ⚠️ needs Community Edition server | ❌ | ⚠️ hosted console, self-hosting not free | ⚠️ |
+| Clone a disk straight to another disk | ❌ | ✅ | ✅ | ❌ | ✅ | ❌ | ❌ |
+| Mount an image or snapshot to browse it | ❌ | ✅ | ✅ | ⚠️ | ❌ | ❌ | ✅ |
+| Back up phones | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Protects backups from ransomware | ⚠️ needs rest-server append-only | ✅ | ✅ | ⚠️ immutability needs object storage, not in Free | ❌ | ⚠️ needs lock-capable backend | ⚠️ needs object lock bucket |
+| Continuous backup | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Open source | ✅ | ❌ | ❌ | ❌ | ✅ | ✅ | ✅ |
+| Price | ✅ | ⚠️ yearly subscription only | ⚠️ yearly plan, restore-only after lapse | ✅ | ✅ | ✅ | ✅ |
+| Track record | ⚠️ first release June 2026 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+
+✅ yes · ⚠️ with a catch: one platform missing, a manual step, a paid plan, only in part or not documented · ❌ no · ❓ undocumented.
+
+</details>
+<!-- /comparison-table desktop -->
 
 <br>
 

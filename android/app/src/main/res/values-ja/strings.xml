@@ -6,4 +6,8 @@
     <string name="no_app">この端末にはこのリンクを開けるアプリがありません。</string>
     <string name="relay_no_download">ファイルの保存は、リレー経由ではなくサーバー自体のアドレスでのみ使えます。</string>
     <string name="page_crashed">ページがクラッシュしたため、アプリが閉じました。サーバーをもう一度開いてください。</string>
+    <string name="lock_title">アプリはロックされています</string>
+    <string name="lock_hint">続けるには、画面ロックで解除してください。</string>
+    <string name="lock_unlock">ロック解除</string>
+    <string name="lock_enable">アプリロックをオンにする</string>
 </resources>

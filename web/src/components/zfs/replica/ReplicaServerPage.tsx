@@ -25,6 +25,7 @@ import { AddReplicaServerDialog } from "./AddReplicaServerDialog";
 import { ReplicaStatePill } from "./ReplicaStatePill";
 import { examplePath, isRunning, rootMember, serverFree, targetName, testFailure } from "./replicaModel";
 import { useGroup, useReplica, useReplicaServers } from "./replicaStore";
+import { EmptyArt } from "../../emptyArt";
 
 function EntryRow({ itemId, dataset }: { itemId: string; dataset: string }) {
   const { replica, progressActive } = useReplica(itemId);
@@ -245,7 +246,7 @@ export function ReplicaServerPage({ serverId, onBack }: { serverId: string; onBa
 
       <SubCard title={t("zfs.replica.server.entries")}>
         {users.length === 0 ? (
-          <EmptyState nested glyph={<IconZFS />} title={t("zfs.replica.server.entriesEmpty")} />
+          <EmptyState nested glyph={<EmptyArt name="replica" />} title={t("zfs.replica.server.entriesEmpty")} />
         ) : (
           <Rows as="ul" label={t("zfs.replica.server.entries")}>
             {users.map((u) => (

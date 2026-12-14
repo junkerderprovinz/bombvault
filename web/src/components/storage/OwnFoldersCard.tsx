@@ -9,9 +9,10 @@ import { useStorageLocations } from "../../lib/useStorageLocations";
 import { Card } from "../../pages/settings/shared";
 import { Button } from "../Button";
 import { IconMove } from "../glyphs";
-import { IconPencil, IconTabStorage } from "../navGlyphs";
+import { IconPencil } from "../navGlyphs";
 import { OwnFolderWindow } from "./OwnFolderWindow";
 import { DomainGlyph, Rows, SettingRow } from "./rows";
+import { EmptyArt } from "../emptyArt";
 
 /** The sections whose own folder is a home of the location: neither a named
  *  repository nor a target's direct one. */
@@ -94,7 +95,7 @@ export function OwnFoldersCard({ location, hueIndex }: { location: StorageLocati
           })}
         </Rows>
       ) : (
-        <EmptyState nested glyph={<IconTabStorage />} title={t("own.cardNone")} />
+        <EmptyState nested glyph={<EmptyArt name="shelf" />} title={t("own.cardNone")} />
       )}
       {moving && <OwnFolderWindow domains={moving.domains} target={moving.target} onClose={() => setMoving(null)} />}
     </Card>

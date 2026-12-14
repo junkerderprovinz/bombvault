@@ -11,10 +11,10 @@ import { InfoBubble } from "../InfoBubble";
 import { IconConfig, IconContainers, IconFiles, IconFlash, IconVM, IconZFS } from "../navGlyphs";
 
 /**
- * Rows is how every list in the app looks: its rows parted by a hairline, with
- * no filled block behind them. A list of things rather than settings is a `ul`
- * of SettingRows `as="li"`. The fields of a form that are filled in together
- * stand `plain`, parted by their room alone.
+ * Rows is how every list in the app looks, with no filled block behind it.
+ * Settings stand apart by their room alone, as in a GlimStone card. A list of
+ * things rather than settings is a `ul` of SettingRows `as="li"`, parted by a
+ * hairline unless it stands `plain`.
  */
 export function Rows({
   children,
@@ -28,7 +28,7 @@ export function Rows({
   plain?: boolean;
 }) {
   return (
-    <Tag aria-label={label} className={plain ? "flex flex-col" : "flex flex-col divide-y divide-stone-border/60"}>
+    <Tag aria-label={label} className={Tag === "ul" && !plain ? "flex flex-col divide-y divide-stone-border/60" : "flex flex-col"}>
       {children}
     </Tag>
   );
@@ -93,9 +93,10 @@ export function SettingRow({
         {note && <div className="flex flex-col gap-1 text-xs text-stone-textMuted wrap-break-word">{note}</div>}
       </div>
       {/* A selector wraps by the room this box has, so on a phone the box takes
-          all the row leaves it, beside the label or under it. */}
+          all the row leaves it, beside the label or under it. In the box a
+          selector is as tall as a field (index.css). */}
       {children && (
-        <div className="flex min-w-0 max-w-full flex-wrap items-center justify-end gap-2 max-md:has-[[aria-orientation=horizontal]]:grow">
+        <div data-row-control className="flex min-w-0 max-w-full flex-wrap items-center justify-end gap-2 max-md:has-[[aria-orientation=horizontal]]:grow">
           {children}
         </div>
       )}

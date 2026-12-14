@@ -6,4 +6,8 @@
     <string name="no_app">इस फ़ोन पर कोई भी ऐप यह लिंक नहीं खोलता।</string>
     <string name="relay_no_download">फ़ाइलें सहेजना सिर्फ़ सर्वर के अपने पते पर काम करता है, रिले के ज़रिए नहीं।</string>
     <string name="page_crashed">पेज क्रैश हो गया, इसलिए ऐप ने उसे बंद कर दिया। सर्वर को फिर से खोलें।</string>
+    <string name="lock_title">ऐप लॉक है</string>
+    <string name="lock_hint">जारी रखने के लिए अपने स्क्रीन लॉक से अनलॉक करें।</string>
+    <string name="lock_unlock">अनलॉक करें</string>
+    <string name="lock_enable">ऐप लॉक चालू करें</string>
 </resources>

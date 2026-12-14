@@ -2865,9 +2865,19 @@ var subcommandValueFlags = map[string]bool{
 	"-o":               true, // storageClassFlags and connectionFlags
 }
 
-// subcommand extracts the subcommand name from an args slice for use in error
-// messages (first arg that is not a flag or the value of a preceding
-// value-taking global flag — see subcommandValueFlags).
+// resticCommands are the restic subcommands subcommand may name. Anything else
+// comes back as "unknown", so an argument such as a repository URL with a
+// password in it never reaches a log line.
+var resticCommands = []string{
+	"backup", "cache", "cat", "check", "copy", "diff", "dump", "features",
+	"find", "forget", "generate", "help", "init", "key", "list", "ls",
+	"migrate", "mount", "options", "prune", "recover", "repair", "restore",
+	"rewrite", "self-update", "snapshots", "stats", "tag", "unlock", "version",
+}
+
+// subcommand names the restic subcommand in args for error messages: the
+// first argument that is not a flag or the value of one in
+// subcommandValueFlags.
 func subcommand(args []string) string {
 	skip := false
 	for _, a := range args {
@@ -2880,7 +2890,10 @@ func subcommand(args []string) string {
 			continue
 		}
 		if len(a) > 0 && a[0] != '-' {
-			return a
+			if i := slices.Index(resticCommands, a); i >= 0 {
+				return resticCommands[i]
+			}
+			return "unknown"
 		}
 	}
 	return "unknown"

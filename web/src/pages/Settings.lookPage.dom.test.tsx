@@ -8,6 +8,7 @@ import { I18nProvider, en } from "../lib/i18n";
 import { ToastProvider } from "../lib/toast";
 import type { Settings } from "../lib/api";
 import { LABEL_MODES } from "../lib/controls";
+import { componentText } from "@glimstone/core";
 
 function baseSettings(over: Partial<Settings> = {}): Settings {
   return {
@@ -26,6 +27,17 @@ function baseSettings(over: Partial<Settings> = {}): Settings {
     flashSchedule: "off",
     filesSchedule: "off",
     configSchedule: "off",
+    zfsSchedule: "off",
+    containersOffsiteSchedule: "",
+    vmsOffsiteSchedule: "",
+    flashOffsiteSchedule: "",
+    configOffsiteSchedule: "",
+    filesOffsiteSchedule: "",
+    zfsOffsiteSchedule: "",
+    everythingSchedule: "daily 03:00",
+    everythingPreHook: "",
+    everythingPostHook: "",
+    catchUpMissed: true,
     retentionKeepLast: 5,
     retentionKeepDaily: 7,
     retentionKeepWeekly: 4,
@@ -214,5 +226,38 @@ it("offers the stone only after five more clicks on a chosen glow", async () => 
     expect(within(strip).getByRole("tab", { name: en["settings.light.stone"] })).toBeTruthy();
   } finally {
     localStorage.removeItem("bv-light");
+  }
+});
+
+const TONE = componentText("en").tone;
+
+it("sets the ground tone's strength in the Appearance card, beside the design it tints", async () => {
+  await renderAt("/settings/look");
+  const card = (el: HTMLElement) => el.closest("[data-search-card]");
+  const strength = await screen.findByRole("tablist", { name: TONE.strength });
+  expect(card(strength)).toBe(card(screen.getByRole("tablist", { name: en["settings.theme"] })));
+});
+
+it("keeps the ground tone's colours in the Colors card, under the accent", async () => {
+  await renderAt("/settings/look");
+  const card = (el: HTMLElement) => el.closest("[data-search-card]");
+  const tone = await screen.findByRole("radiogroup", { name: TONE.label });
+  expect(card(tone)?.getAttribute("data-search-card")).toBe(en["settings.colors"]);
+});
+
+// A settings card parts its rows by room alone, as GlimStone's card does.
+// Lists of things keep their hairlines, so a `ul` is left out.
+const LINE = /(^|[\s:])(divide-y|border-t)(\s|$)/;
+
+it.each(["look", "general", "schedules", "system"])("draws no line between the rows of a card on the %s page", async (page) => {
+  await renderAt(`/settings/${page}`);
+  await screen.findAllByRole("heading", { level: 2 });
+  const cards = document.querySelectorAll<HTMLElement>("[data-search-card]");
+  expect(cards.length).toBeGreaterThan(0);
+  for (const card of cards) {
+    for (const el of [card, ...card.querySelectorAll<HTMLElement>("*")]) {
+      if (el.closest("ul")) continue;
+      expect(LINE.test(el.getAttribute("class") ?? ""), `${card.dataset.searchCard}: ${el.className}`).toBe(false);
+    }
   }
 });

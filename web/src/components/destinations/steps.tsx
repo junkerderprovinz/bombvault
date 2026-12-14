@@ -58,6 +58,8 @@ const FIELD_LABELS: Record<string, TranslationKey> = {
 const OWN_TIPS: Record<string, TranslationKey> = {
   "garage:region": "dest.region.garage",
   "idrivee2:endpoint": "dest.endpoint.idrive",
+  "internxt:2fa": "dest.twoFactor.tip",
+  "filen:api_key": "dest.filenKey.tip",
 };
 
 /** The sentences that name the thing being set up, which the card calls a
