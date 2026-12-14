@@ -5,7 +5,7 @@ import { EmptyState } from "@glimstone/react/EmptyState";
 import { Button } from "../../components/Button";
 import { IconKey, IconStar } from "../../components/glyphs";
 import { InfoBubble } from "../../components/InfoBubble";
-import { IconCheck, IconTabStorage } from "../../components/navGlyphs";
+import { IconCheck } from "../../components/navGlyphs";
 import { SignInWindow } from "../../components/storage/SignInWindow";
 import {
   dismissSignInsNote,
@@ -22,6 +22,7 @@ import { DOMAIN_LABEL } from "../../lib/storageLocations";
 import { useToast } from "../../lib/toast";
 import { credSetLabel, credSetsChanged, useCloudCredSets } from "../../lib/useCloudCredSets";
 import { Card } from "./shared";
+import { EmptyArt } from "../../components/emptyArt";
 
 /** The note on what the shared cloud credentials became, as one paragraph. */
 function noteText(t: ReturnType<typeof useT>["t"], lang: string, note: SignInsNote): string {
@@ -113,7 +114,7 @@ export function SignInsCard({ hueIndex }: { hueIndex?: number }) {
         </div>
       )}
 
-      {sets.length === 0 && <EmptyState nested glyph={<IconTabStorage />} title={t("signIns.none")} />}
+      {sets.length === 0 && <EmptyState nested glyph={<EmptyArt name="signin" />} title={t("signIns.none")} />}
 
       {sets.length > 0 && (
         <ul className="flex flex-col gap-2">

@@ -31,7 +31,7 @@ import { Badge } from "../../components/Badge";
 import { Button } from "../../components/Button";
 import { FolderBrowser } from "../../components/FolderBrowser";
 import { IconConfirm, IconLink } from "../../components/glyphs";
-import { IconFleet, IconTabStorage } from "../../components/navGlyphs";
+import { IconTabStorage } from "../../components/navGlyphs";
 import { InfoBubble } from "../../components/InfoBubble";
 import { NumberField } from "../../components/NumberField";
 import { Rows, SettingRow } from "../../components/storage/rows";
@@ -39,6 +39,7 @@ import { Card, CardFoot } from "../settings/shared";
 import { InstanceWindow } from "./InstanceWindow";
 import { checkBadge } from "./ReceiverServerWindow";
 import type { SharedRepoState } from "./useSharedRepo";
+import { EmptyArt } from "../../components/emptyArt";
 
 type T = ReturnType<typeof useT>["t"];
 
@@ -340,7 +341,7 @@ export function SharedRepoCard({ shared, hueIndex }: { shared: SharedRepoState; 
               {t("shared.members")}
               <InfoBubble tip={t("shared.membersTip")} />
             </span>
-            {server.members.length === 0 && <EmptyState nested glyph={<IconFleet />} title={t("shared.noMembers")} />}
+            {server.members.length === 0 && <EmptyState nested glyph={<EmptyArt name="connections" />} title={t("shared.noMembers")} />}
             {server.members.length > 0 && (
               <Rows as="ul">
                 {server.members.map((m) => (

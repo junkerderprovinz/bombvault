@@ -11,7 +11,7 @@ import { Note } from "../components/entry/Note";
 import { BusyWindow, CreateWindow, HostSnapDetail, RenameWindow } from "../components/hostsnap/HostSnapWindows";
 import { PageAction, PageActions } from "../components/PageActions";
 import { PageTitle } from "../components/PageTitle";
-import { IconAdd, IconFileImage, IconPencil, IconTrash } from "../components/navGlyphs";
+import { IconAdd, IconPencil, IconTrash } from "../components/navGlyphs";
 import { IconForward, IconRefresh, IconShieldOff, IconShieldOn } from "../components/glyphs";
 import { Rows } from "../components/storage/rows";
 import {
@@ -48,6 +48,7 @@ import { useToast } from "../lib/toast";
 import { useConfirm } from "../lib/useConfirm";
 import { useOwnLogin } from "../lib/useOwnLogin";
 import { Card, hueCounter } from "./settings/shared";
+import { EmptyArt } from "../components/emptyArt";
 
 type T = ReturnType<typeof useT>["t"];
 
@@ -335,7 +336,7 @@ export function Snapshots() {
         </Card>
       )}
 
-      {list && groups.length === 0 && !states.noHost && <EmptyState glyph={<IconFileImage />} title={t("hostSnap.empty")} />}
+      {list && groups.length === 0 && !states.noHost && <EmptyState glyph={<EmptyArt name="snapshots" />} title={t("hostSnap.empty")} />}
 
       {groups.map((g) => {
         const title = `${t(KIND_LABEL[g.kind])}: ${sourceLabel(g.kind, g.fs, g.source, t)}`;

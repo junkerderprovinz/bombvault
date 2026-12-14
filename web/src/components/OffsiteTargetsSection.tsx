@@ -26,7 +26,6 @@ import { Badge, type BadgeSize } from "./Badge";
 import { CardFoot } from "../pages/settings/shared";
 import { Button } from "./Button";
 import { IconAdd } from "./Sidebar";
-import { IconTabOffsite } from "./navGlyphs";
 import { withLtrFragments, REPO_LOCAL_HINT_LTR_FRAGMENTS } from "../lib/ltrFragments";
 import { useToast } from "../lib/toast";
 import { useConfirm } from "../lib/useConfirm";
@@ -40,6 +39,7 @@ import { useNewTargetQuestion } from "./placement/NewTargetQuestion";
 import { offsiteVerdict } from "../lib/offsiteVerdict";
 import { useTestVerdict } from "../lib/useTestVerdict";
 import { TestButton, VerdictLine } from "./TestButton";
+import { EmptyArt } from "./emptyArt";
 
 // The storage-class and immutable tags on a target row. Medium is the app's
 // usual chip size.
@@ -404,7 +404,7 @@ export function OffsiteTargetsSection({
       {loadErr && <span className="text-xs text-statusFail wrap-break-word">{loadErr}</span>}
 
       {loaded && targets.length === 0 && !draft && (
-        <EmptyState nested glyph={<IconTabOffsite />} title={t("offsite.targets.none")} />
+        <EmptyState nested glyph={<EmptyArt name="shelf" />} title={t("offsite.targets.none")} />
       )}
 
       {targets.length > 0 && (

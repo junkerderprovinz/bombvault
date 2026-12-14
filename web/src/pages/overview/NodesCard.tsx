@@ -1,5 +1,4 @@
 import { EmptyState } from "@glimstone/react/EmptyState";
-import { IconDashboard } from "../../components/navGlyphs";
 import type { NodeView } from "../../lib/api";
 import type { useT } from "../../lib/i18n";
 import { relativeTime } from "../../lib/reltime";
@@ -7,6 +6,7 @@ import { isAdopted } from "../../lib/useNodes";
 import { Figure } from "../instances/InstanceCard";
 import { NodeBadge } from "../instances/NodeCards";
 import { Card } from "./Card";
+import { EmptyArt } from "../../components/emptyArt";
 
 type T = ReturnType<typeof useT>["t"];
 
@@ -16,7 +16,7 @@ export function NodesCard({ t, hueIndex, nodes }: { t: T; hueIndex?: number; nod
   return (
     <Card title={t("overview.nodes.title")} hint={t("overview.nodes.hint")} hueIndex={hueIndex}>
       {nodes.length === 0 ? (
-        <EmptyState nested glyph={<IconDashboard />} title={t("overview.nodes.none")} />
+        <EmptyState nested glyph={<EmptyArt name="connections" />} title={t("overview.nodes.none")} />
       ) : (
         <ul data-testid="overview-nodes" data-new="overview-nodes" className="flex flex-col divide-y divide-stone-border/60">
           {nodes.map((node) => {

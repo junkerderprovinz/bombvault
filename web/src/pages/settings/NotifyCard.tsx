@@ -19,7 +19,7 @@ import { Toggle } from "../../components/Toggle";
 import { SettingRow } from "../../components/storage/rows";
 import { KIND_LABEL as SECTION_LABEL, KindGlyph } from "../../components/backups/kinds";
 import { IconLink, IconMail } from "../../components/glyphs";
-import { IconAdd, IconNotifications, IconTrash } from "../../components/navGlyphs";
+import { IconAdd, IconTrash } from "../../components/navGlyphs";
 import {
   REDACTED,
   getNotify,
@@ -54,6 +54,7 @@ import {
 } from "./notifyChannels";
 import { PageSentence } from "./SidebarTile";
 import { Card, ToggleRow, type SaveState } from "./shared";
+import { EmptyArt } from "../../components/emptyArt";
 
 type T = ReturnType<typeof useT>["t"];
 
@@ -293,7 +294,7 @@ export function NotifyCard({
         }
       >
         {cfg.channels.length === 0 ? (
-          <EmptyState nested glyph={<IconNotifications />} title={t("notify.empty")} />
+          <EmptyState nested glyph={<EmptyArt name="bell" />} title={t("notify.empty")} />
         ) : (
           <ul className="flex flex-col gap-2">
             {cfg.channels.map((c) => (

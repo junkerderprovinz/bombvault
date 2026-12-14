@@ -7,8 +7,8 @@ import { ANOMALY_CHANGED_EVENT, sortOpenAnomalies } from "../../lib/anomalies";
 import type { useT } from "../../lib/i18n";
 import { useAnomalySummary, useOpenAnomalies } from "../../lib/useAnomalies";
 import { AnomalyRow, type AnomalyAction } from "../../components/AnomalyRow";
-import { IconDashboard } from "../../components/navGlyphs";
 import { Card } from "./Card";
+import { EmptyArt } from "../../components/emptyArt";
 
 /**
  * What the backup history says is out of the ordinary.
@@ -66,7 +66,7 @@ export function AnomaliesCard({
         </div>
       ) : criticals.length === 0 && warnings.length === 0 ? (
         <>
-          <EmptyState nested glyph={<IconDashboard />} title={t("anomaly.allClear")} />
+          <EmptyState nested glyph={<EmptyArt name="clear" />} title={t("anomaly.allClear")} />
           {summary.evalErrors > 0 && (
             <p className="text-xs text-statusWarn">{t("anomaly.evalErrors", summary.evalErrors)}</p>
           )}

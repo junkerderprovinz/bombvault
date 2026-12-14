@@ -35,6 +35,7 @@ import { PAGE_SHELL_RESPONSIVE } from "../lib/pageShell";
 import { formatRecent } from "../lib/reltime";
 import { useToast } from "../lib/toast";
 import { Card, hueCounter, ToggleRow } from "./settings/shared";
+import { EmptyArt } from "../components/emptyArt";
 
 type Tab = "images" | "settings" | "verify";
 
@@ -117,7 +118,7 @@ function ImagesTab({ set, version, onListed, nextHue }: { set: DiskSet; version:
       {!images ? (
         failed === null && <p className="text-sm text-stone-textSub">{t("dashboard.checking")}</p>
       ) : images.length === 0 ? (
-        <EmptyState nested glyph={<IconDesktop />} title={t("disks.noImageYet")} hint={t("disks.noImageHint")} />
+        <EmptyState nested glyph={<EmptyArt name="disk" />} title={t("disks.noImageYet")} />
       ) : (
         <ul className="flex flex-col">
           {images.map((image, i) => (

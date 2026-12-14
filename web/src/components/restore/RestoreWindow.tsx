@@ -70,7 +70,7 @@ import { FlashPluginList } from "../FlashPluginList";
 import { FolderBrowser } from "../FolderBrowser";
 import { IconApply, IconCompare, IconConfirm } from "../glyphs";
 import { InfoBubble } from "../InfoBubble";
-import { IconCopy, IconDownload, IconRecovery, IconRestore, IconTabRecovery, IconTrash } from "../navGlyphs";
+import { IconCopy, IconDownload, IconRecovery, IconRestore, IconTrash } from "../navGlyphs";
 import { Selector } from "../Selector";
 import { SelectField } from "../SelectField";
 import { SnapshotFileTree } from "../SnapshotFileTree";
@@ -85,6 +85,7 @@ import { checkRequest, startRestore, type RestoreChoice } from "./restoreJob";
 import { RestoreProgress } from "./RestoreProgress";
 import { WhereOption } from "./WhereOption";
 import { WhatHappens } from "./WhatHappens";
+import { EmptyArt } from "../emptyArt";
 
 /** What a link or a click asks the window to open on. */
 export interface RestoreAsk {
@@ -813,7 +814,7 @@ function RestoreForm({
       {timeline.error !== null && <p className="text-sm text-statusFail">{timeline.error || t("common.loadBackupsFailed")}</p>}
       {!timeline.loading && timeline.error === null && !row && (
         <>
-          <EmptyState nested glyph={<IconTabRecovery />} title={t("restoreWindow.noBackup")} />
+          <EmptyState nested glyph={<EmptyArt name="backups" />} title={t("restoreWindow.noBackup")} />
           <PlaceChecks timeline={timeline} />
         </>
       )}

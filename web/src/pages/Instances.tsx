@@ -14,7 +14,7 @@ import { InfoBubble } from "../components/InfoBubble";
 import { PageAction, PageActions } from "../components/PageActions";
 import { PageTitle } from "../components/PageTitle";
 import { IconEye, IconInfo, IconKey, IconLink } from "../components/glyphs";
-import { IconAdd, IconFleet, IconReceiver } from "../components/navGlyphs";
+import { IconAdd, IconReceiver } from "../components/navGlyphs";
 import { AddReplicaServerDialog } from "../components/zfs/replica/AddReplicaServerDialog";
 import { useReplicaServers } from "../components/zfs/replica/replicaStore";
 import { getSettings } from "../lib/api";
@@ -46,6 +46,7 @@ import { groupNodes } from "./instances/netModel";
 import { useInstances, type InstancesState, type Modules, type Self } from "./instances/useInstances";
 import { useNodes } from "../lib/useNodes";
 import { useSharedRepo } from "./instances/useSharedRepo";
+import { EmptyArt } from "../components/emptyArt";
 
 /** The figures under an instance's name. Only this server knows its open
  *  anomalies; a scorecard from another instance does not carry them. */
@@ -447,7 +448,7 @@ export function Instances() {
               />
             )}
             {servers.map((inst, i) => peerCard(inst, i + 1))}
-            {shown.length === 0 && ownNodes.length === 0 && <EmptyState glyph={<IconFleet />} title={t("instances.emptyTitle")} />}
+            {shown.length === 0 && ownNodes.length === 0 && <EmptyState glyph={<EmptyArt name="connections" />} title={t("instances.emptyTitle")} />}
             {modules.zfs && <ZFSServerCards replicas={state.data.replicas} firstIndex={servers.length + 1} hot={hot} />}
             <NodeCards nodes={ownNodes} firstIndex={nodeIndex} onChanged={() => void reloadNodes()} />
             {phones.map((inst, i) => peerCard(inst, nodeIndex + ownNodes.length + i))}

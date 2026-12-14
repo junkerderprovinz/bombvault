@@ -10,7 +10,7 @@ import { Window, type WindowAction } from "@glimstone/react/Window";
 import { EmptyState } from "@glimstone/react/EmptyState";
 import { Button } from "../../components/Button";
 import { IconSave } from "../../components/glyphs";
-import { IconAdd, IconDatabase, IconTabRecovery } from "../../components/navGlyphs";
+import { IconAdd, IconDatabase } from "../../components/navGlyphs";
 import { RevealInput } from "../../components/RevealInput";
 import { Rows, SettingRow } from "../../components/storage/rows";
 import type { RegistryAuthEntry } from "../../lib/api";
@@ -19,6 +19,7 @@ import { REGISTRY_KINDS, registryKind, type RegistryKind } from "../../lib/regis
 import { useReveal } from "../../lib/useReveal";
 import { Card, type SaveState } from "./shared";
 import { useSettings } from "./settingsStore";
+import { EmptyArt } from "../../components/emptyArt";
 
 // The tile that takes any address. Its entries are stored without a kind.
 const OTHER = "other";
@@ -259,7 +260,7 @@ export function RegistriesCard({ hueIndex }: { hueIndex: number }) {
       }
     >
       {entries.length === 0 ? (
-        <EmptyState nested glyph={<IconTabRecovery />} title={t("settings.registriesEmpty")} />
+        <EmptyState nested glyph={<EmptyArt name="registry" />} title={t("settings.registriesEmpty")} />
       ) : (
         <ul className="flex flex-col gap-2">
           {entries.map((entry, i) => {

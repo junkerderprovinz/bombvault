@@ -2,12 +2,34 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import type { OffsiteDomain, StorageLocation } from "../../lib/api";
 import { hueVars } from "../../lib/appearance";
 import { farPath, flowLayout, flowMeasures, nearPath, stubPath, type FlowPath } from "../../lib/flowGeometry";
+import { ART, Kit, Lit, Part, type KitName } from "../art";
 import { useT } from "../../lib/i18n";
 import type { FlowLine, FlowRow } from "../../lib/storageFlow";
 import { DOMAIN_LABEL } from "../../lib/storageLocations";
 import { BusyRing } from "../BusyRing";
-import { LocationMark } from "./LocationMark";
-import { DomainGlyph } from "./rows";
+import { ProviderMark } from "../destinations/providers";
+import { brandOf, brandStyle } from "./brand";
+
+/** The thing of the kit each section is drawn as, and how wide, so the
+ *  flat ones and the tall ones take about the same room. */
+const SECTION_THING: Record<OffsiteDomain, [KitName, number]> = {
+  containers: ["container", 34],
+  vms: ["vm", 30],
+  flash: ["flash", 34],
+  config: ["sheet", 20],
+  files: ["folder", 30],
+  zfs: ["zfs", 32],
+};
+
+/** Thing draws a piece of the kit in a line of text, centred in its own
+ *  small picture. */
+function Thing({ name, width }: { name: KitName; width: number }) {
+  return (
+    <svg viewBox="-20 -16 40 32" aria-hidden="true" className="glim-art glim-flow-thing">
+      <Kit name={name} x={0} y={0} width={width} />
+    </svg>
+  );
+}
 
 function hueStyle(index: number, extra: Record<string, string | number> = {}): CSSProperties {
   return { ...hueVars(index), ...extra } as CSSProperties;
@@ -139,134 +161,151 @@ export function FlowPicture({
         role="group"
         aria-label={t("storage.flow.alt")}
         aria-busy={busy}
-        className={`[direction:ltr] ${m.narrow ? "glim-flow-narrow" : ""}`}
+        className={`[direction:ltr] ${ART} ${m.narrow ? "glim-flow-narrow" : ""}`}
       >
-        {bands.map((location, k) => (
-          <g key={location.id} className={location.enabled ? undefined : "glim-flow-off"}>
-            <rect
-              className="glim-flow-band"
-              x={layout.bandLeft(k)}
-              y={layout.rowsTop + 2}
-              width={m.bandWidth}
-              height={layout.rowsHeight - 4}
-              rx="14"
-            />
-            <foreignObject
-              x={layout.bandCentre(k) - layout.headWidth / 2}
-              y={layout.rowsTop - m.top}
-              width={layout.headWidth}
-              height={m.top - 6}
-            >
-              <div className="glim-flow-head">
-                <LocationMark location={location} size="scene" bare />
-                {/* Several bands in the small picture leave room for the mark alone. */}
-                <span className={m.narrow && bands.length > 1 ? "sr-only" : undefined}>{name(location)}</span>
-              </div>
-            </foreignObject>
-          </g>
-        ))}
-        {nodes.map((location, j) => (
-          <g key={location.id} className={location.enabled ? undefined : "glim-flow-off"}>
-            <rect className="glim-flow-node" x={m.nodeX} y={layout.nodeTop(j)} width={m.nodeWidth} height={layout.nodeHeight} rx="12" />
-            <foreignObject x={m.nodeX + 8} y={layout.nodeTop(j)} width={m.nodeWidth - 12} height={layout.nodeHeight}>
-              <div className="glim-flow-name">
-                <LocationMark location={location} size="scene" bare />
-                <span>{name(location)}</span>
-              </div>
-            </foreignObject>
-          </g>
-        ))}
-
-        {ordered.map(({ line, row, path, near, end }) => {
-          const label = t("storage.flow.line")
-            .replace("{domain}", () => t(DOMAIN_LABEL[line.domain]))
-            .replace("{name}", () => line.location.name);
-          return (
-            <g
-              key={line.key}
-              data-line={line.key}
-              data-row={line.domain}
-              aria-label={label}
-              className={`glim-flow-line glim-pic glim-hue${line.on ? " glim-flow-on" : ""}${near ? " glim-flow-near" : ""}`}
-              style={hueStyle(row)}
-              role="switch"
-              aria-checked={line.on}
-              aria-busy={line.key === pending || undefined}
-              tabIndex={0}
-              onClick={() => toggle(line)}
-              onKeyDown={(e) => onSwitchKey(e, () => toggle(line))}
-            >
-              <path className="glim-flow-hit" d={path.d} />
-              <path className="glim-flow-stroke" d={path.d} />
-              {near && (
-                <>
-                  <circle className="glim-flow-ring" cx={end[0]} cy={end[1]} r="11" />
-                  <circle className="glim-flow-port" cx={end[0]} cy={end[1]} r="6" />
-                  <circle className="glim-flow-reach" cx={end[0]} cy={end[1]} r={m.reach} />
-                </>
-              )}
-              {!near && line.on && <circle className="glim-flow-dock" cx={end[0]} cy={end[1]} r="3.5" />}
-              {line.key === pending && (
-                <foreignObject x={end[0] - 12} y={end[1] - 12} width="24" height="24" className="glim-flow-busy">
-                  <BusyRing />
-                </foreignObject>
-              )}
-            </g>
-          );
-        })}
-
-        {rows.map((row, i) => {
-          const y = layout.rowY(i);
-          const far = row.lines.filter((line) => line.on && nodes.includes(line.location));
-          const stub = far.length === 0 ? stubPath(layout, i, origins[i]) : null;
-          return (
-            <g key={row.domain}>
-              {stub && (
-                <>
-                  <g className="glim-flow-stub">
-                    <path d={stub.d} />
-                    <path d={stub.cross} />
-                  </g>
-                  {/* A row with nowhere to go says so under the picture, where the
-                      words have room at every width. */}
-                  {!row.nowhere && (
-                    <foreignObject x={stub.labelX} y={y - 17} width={m.stubLabel} height="34">
-                      <div className="glim-flow-stub-label">
-                        <span>{t("dashboard.noOffsite")}</span>
-                      </div>
-                    </foreignObject>
-                  )}
-                </>
-              )}
-              <foreignObject x="0" y={y - 17} width={m.label - 8} height="34">
-                <div className="glim-flow-section glim-hue" data-row={row.domain} style={hueStyle(i)}>
-                  <DomainGlyph domain={row.domain} />
-                  <span>{t(DOMAIN_LABEL[row.domain])}</span>
+        <Part name="here" layer={1}>
+          {bands.map((location, k) => (
+            <g key={location.id} className={location.enabled ? undefined : "glim-flow-off"}>
+              <Lit tone="stone" shape={{ x: layout.bandLeft(k), y: layout.rowsTop + 2, width: m.bandWidth, height: layout.rowsHeight - 4, rx: 14 }} />
+              <foreignObject
+                x={layout.bandCentre(k) - layout.headWidth / 2}
+                y={layout.rowsTop - m.top}
+                width={layout.headWidth}
+                height={m.top - 6}
+              >
+                <div className="glim-flow-head">
+                  <Thing name="server" width={18} />
+                  {/* Several bands in the small picture leave room for the mark alone. */}
+                  <span className={m.narrow && bands.length > 1 ? "sr-only" : undefined}>{name(location)}</span>
                 </div>
               </foreignObject>
             </g>
-          );
-        })}
-
-        <g pointerEvents="none" aria-hidden="true">
-          {drawn
-            .filter(({ line }) => line.on && line.location.enabled)
-            .map(({ line, row, path, near, end, relay }) => (
-              <g key={line.key} className="glim-pic glim-hue" style={hueStyle(row, { "--flow-turn": row })}>
-                <circle
-                  r="4.5"
-                  className={`glim-flow-parcel ${near ? "glim-flow-parcel-near" : relay ? "glim-flow-parcel-far" : "glim-flow-parcel-through"}`}
-                  style={{ offsetPath: `path("${path.d}")` }}
-                />
-                <circle
-                  r="5"
-                  cx={end[0]}
-                  cy={end[1]}
-                  className={`glim-flow-pulse ${near ? "glim-flow-pulse-near" : "glim-flow-pulse-far"}`}
-                />
+          ))}
+        </Part>
+        <Part name="away" layer={2}>
+          {nodes.map((location, j) => {
+            const brand = brandOf(location);
+            return (
+              <g key={location.id} className={location.enabled ? undefined : "glim-flow-off"}>
+                <g className={brand ? "glim-art-brand" : undefined} style={brandStyle(brand)}>
+                  <Lit tone="stone" shape={{ x: m.nodeX, y: layout.nodeTop(j), width: m.nodeWidth, height: layout.nodeHeight, rx: 12 }} />
+                </g>
+                <foreignObject x={m.nodeX + 8} y={layout.nodeTop(j)} width={m.nodeWidth - 12} height={layout.nodeHeight}>
+                  <div className="glim-flow-name" style={brandStyle(brand)}>
+                    {brand ? (
+                      <span className="glim-flow-brand">
+                        <ProviderMark id={location.provider} />
+                      </span>
+                    ) : (
+                      <Thing name="cloud" width={34} />
+                    )}
+                    <span>{name(location)}</span>
+                  </div>
+                </foreignObject>
               </g>
-            ))}
-        </g>
+            );
+          })}
+        </Part>
+
+        <Part name="lines" layer={3}>
+          {ordered.map(({ line, row, path, near, end }) => {
+            const label = t("storage.flow.line")
+              .replace("{domain}", () => t(DOMAIN_LABEL[line.domain]))
+              .replace("{name}", () => line.location.name);
+            return (
+              <g
+                key={line.key}
+                data-line={line.key}
+                data-row={line.domain}
+                aria-label={label}
+                className={`glim-flow-line glim-pic glim-hue${line.on ? " glim-flow-on" : ""}${near ? " glim-flow-near" : ""}`}
+                style={hueStyle(row)}
+                role="switch"
+                aria-checked={line.on}
+                aria-busy={line.key === pending || undefined}
+                tabIndex={0}
+                onClick={() => toggle(line)}
+                onKeyDown={(e) => onSwitchKey(e, () => toggle(line))}
+              >
+                <path className="glim-flow-hit" d={path.d} />
+                {line.on && <path className="glim-flow-track" d={path.d} />}
+                <path className="glim-flow-stroke" d={path.d} />
+                {near && (
+                  <>
+                    <circle className="glim-flow-ring" cx={end[0]} cy={end[1]} r="11" />
+                    <g className="glim-art-pop">
+                      <circle className="glim-flow-port" cx={end[0]} cy={end[1]} r="6" />
+                    </g>
+                    <circle className="glim-flow-reach" cx={end[0]} cy={end[1]} r={m.reach} />
+                  </>
+                )}
+                {!near && line.on && <circle className="glim-flow-dock" cx={end[0]} cy={end[1]} r="3.5" />}
+                {line.key === pending && (
+                  <foreignObject x={end[0] - 12} y={end[1] - 12} width="24" height="24" className="glim-flow-busy">
+                    <BusyRing />
+                  </foreignObject>
+                )}
+              </g>
+            );
+          })}
+        </Part>
+
+        <Part name="sections" layer={4}>
+          {rows.map((row, i) => {
+            const y = layout.rowY(i);
+            const far = row.lines.filter((line) => line.on && nodes.includes(line.location));
+            const stub = far.length === 0 ? stubPath(layout, i, origins[i]) : null;
+            return (
+              <g key={row.domain}>
+                {stub && (
+                  <>
+                    <g className="glim-flow-stub">
+                      <path d={stub.d} />
+                      <path d={stub.cross} />
+                    </g>
+                    {/* A row with nowhere to go says so under the picture, where the
+                        words have room at every width. */}
+                    {!row.nowhere && (
+                      <foreignObject x={stub.labelX} y={y - 17} width={m.stubLabel} height="34">
+                        <div className="glim-flow-stub-label">
+                          <span>{t("dashboard.noOffsite")}</span>
+                        </div>
+                      </foreignObject>
+                    )}
+                  </>
+                )}
+                <foreignObject x="0" y={y - 17} width={m.label - 8} height="34">
+                  <div className="glim-flow-section glim-hue" data-row={row.domain} style={hueStyle(i)}>
+                    <Thing name={SECTION_THING[row.domain][0]} width={SECTION_THING[row.domain][1]} />
+                    <span>{t(DOMAIN_LABEL[row.domain])}</span>
+                  </div>
+                </foreignObject>
+              </g>
+            );
+          })}
+        </Part>
+
+        <Part name="parcels" layer={5}>
+          <g pointerEvents="none" aria-hidden="true">
+            {drawn
+              .filter(({ line }) => line.on && line.location.enabled)
+              .map(({ line, row, path, near, end, relay }) => (
+                <g key={line.key} className="glim-pic glim-hue" style={hueStyle(row, { "--flow-turn": row })}>
+                  <circle
+                    r="4.5"
+                    className={`glim-flow-parcel ${near ? "glim-flow-parcel-near" : relay ? "glim-flow-parcel-far" : "glim-flow-parcel-through"}`}
+                    style={{ offsetPath: `path("${path.d}")` }}
+                  />
+                  <circle
+                    r="5"
+                    cx={end[0]}
+                    cy={end[1]}
+                    className={`glim-flow-pulse ${near ? "glim-flow-pulse-near" : "glim-flow-pulse-far"}`}
+                  />
+                </g>
+              ))}
+          </g>
+        </Part>
       </svg>
     </div>
   );

@@ -225,16 +225,20 @@ describe("step cards", () => {
     expect(screen.getByText(en["pairing.enter"], { selector: "strong" })).not.toBeNull();
   });
 
-  it("draw one scene over the three cards: generate and copy, enter and paste, paired", async () => {
+  it("draw one scene over the three cards: the words and the key, the words taken in with the lock, paired", async () => {
     await renderTab();
     const pictures = [...document.querySelectorAll<SVGSVGElement>("svg[data-step]")];
     expect(pictures.map((svg) => svg.getAttribute("data-step"))).toEqual(["1", "2", "3"]);
     const texts = pictures.map((svg) => [...svg.querySelectorAll("text")].map((node) => node.textContent));
-    expect(texts[0]).toEqual(expect.arrayContaining([en["pairing.create"], en["common.copy"], en["common.copied"], "anchor", "lunar"]));
-    expect(texts[1]).toEqual(expect.arrayContaining([en["pairing.enter"], en["pairing.pic.pasteWords"], en["pairing.paste"], "anchor", "lunar"]));
+    expect(texts[0]).toEqual([]);
+    expect(texts[1]).toEqual([]);
     expect(texts[2]).toEqual([en["pairing.paired"]]);
-    // Each instance in the third picture is the app's own logo.
-    expect(pictures[2].querySelectorAll('image[href="/logo.svg"]')).toHaveLength(2);
+    expect(pictures[0].querySelectorAll(".glim-step-show-early")).toHaveLength(12);
+    expect(pictures[0].querySelector('[data-kit="key-body"]')).not.toBeNull();
+    expect(pictures[1].querySelectorAll(".glim-step-show-mid")).toHaveLength(12);
+    expect(pictures[1].querySelector('[data-kit="padlock-body"]')).not.toBeNull();
+    // Each instance in the third picture is a vault of the kit.
+    expect(pictures[2].querySelectorAll('[data-kit="vault-door"]')).toHaveLength(2);
   });
 
   it("show every word of the phrase in the frame the pictures rest on", async () => {

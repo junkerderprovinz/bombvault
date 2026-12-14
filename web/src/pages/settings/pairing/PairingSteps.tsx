@@ -21,14 +21,14 @@ export function emphasize(text: string, token: string, what: string): ReactNode 
 }
 
 /** The spots the pointer visits, as the card and a place in its picture's
- *  own 240 by 130 units. */
+ *  own 240 by 150 units. */
 const STOPS: Record<string, [card: number, x: number, y: number]> = {
-  gen: [0, 120, 26],
-  copy: [0, 192, 114],
-  enter: [1, 120, 26],
-  paste: [1, 192, 114],
-  hold: [2, 120, 80],
-  done: [2, 168, 30],
+  gen: [0, 98, 58],
+  copy: [0, 176, 118],
+  enter: [1, 104, 44],
+  paste: [1, 104, 74],
+  hold: [2, 120, 94],
+  done: [2, 168, 34],
 };
 
 /** useSceneStops measures the pointer's stops in the grid's own pixels and

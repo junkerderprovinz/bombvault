@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { EmptyState } from "@glimstone/react/EmptyState";
 import { Card } from "./shared";
 import { Button } from "../../components/Button";
-import { IconTabStorage } from "../../components/navGlyphs";
 import { LocationRow } from "../../components/storage/LocationList";
 import { Rows, SettingRow } from "../../components/storage/rows";
 import { useToast } from "../../lib/toast";
@@ -12,6 +11,7 @@ import { keptText } from "../../lib/directRepo";
 import { placementErrorText } from "../../lib/placementCodes";
 import { reposChanged } from "../../lib/useNamedRepos";
 import { storageLocationsChanged, useStorageLocationsOnDemand } from "../../lib/useStorageLocations";
+import { EmptyArt } from "../../components/emptyArt";
 
 // ReposCard is where the named repositories of #204 are written down: a
 // location written once and picked per item, instead of the same bucket path
@@ -95,7 +95,7 @@ export function ReposCard({ hueIndex }: { hueIndex?: number }) {
       }
     >
       <div className="flex flex-col gap-3">
-        {loaded && rows.length === 0 && <EmptyState nested glyph={<IconTabStorage />} title={t("repos.empty")} />}
+        {loaded && rows.length === 0 && <EmptyState nested glyph={<EmptyArt name="shelf" />} title={t("repos.empty")} />}
 
         {rows.length > 0 && (
           <ul className="flex flex-col divide-y divide-stone-border/60">

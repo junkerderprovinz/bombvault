@@ -4,6 +4,7 @@
 
 import { useState, type ComponentType, type CSSProperties } from "react";
 
+import { Lit } from "../art";
 import { IconConfig, IconContainers, IconFiles, IconFlash, IconVM, IconZFS } from "../navGlyphs";
 import { anomalyDomainsLabel, type TranslateAnomaly } from "../../lib/anomalies";
 import type { AnomalyItem } from "../../lib/api";
@@ -54,10 +55,15 @@ function Ring({ item, t, onOpen }: { item: AnomalyItem; t: TranslateAnomaly; onO
         }`}
       >
         <span
-          className={`relative flex h-[54px] w-[54px] items-center justify-center [&>svg:last-child]:h-5 [&>svg:last-child]:w-5 ${
+          className={`relative flex h-[72px] w-[72px] items-center justify-center [&>svg:last-child]:relative [&>svg:last-child]:h-6 [&>svg:last-child]:w-6 ${
             item.scheduled ? "text-stone-textSub" : "text-stone-textMuted"
           }`}
         >
+          <svg viewBox="0 0 54 54" aria-hidden="true" className="glim-art absolute inset-0 h-full w-full overflow-visible">
+            <g className="glim-art-pop">
+              <Lit tone="stone" shape={{ cx: 27, cy: 27, r: 20 }} />
+            </g>
+          </svg>
           {/* A circle's stroke starts at three o'clock; the turn puts the first
               part at the top. */}
           <svg
@@ -104,7 +110,7 @@ export function LearningRings({
 }) {
   return (
     <>
-      <ul className="grid grid-cols-[repeat(auto-fill,minmax(76px,1fr))] gap-1 sm:grid-cols-[repeat(auto-fill,minmax(92px,1fr))]">
+      <ul className="grid grid-cols-[repeat(auto-fill,minmax(92px,1fr))] gap-1 sm:grid-cols-[repeat(auto-fill,minmax(108px,1fr))]">
         {items.map((item) => (
           <Ring key={item.targetId} item={item} t={t} onOpen={() => onOpen(item)} />
         ))}

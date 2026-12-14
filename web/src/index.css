@@ -4984,9 +4984,13 @@ a.glim-version-license {
   }
 
   /* The pictures of a storage location. Their markup is the last frame, so
-     without these rules each one stands still and still says what it shows. */
-  :root:not([data-motion="off"]) .glim-vessel-rise {
-    animation: glim-vessel-rise var(--motion-fill-dur, 1100ms) var(--motion-page-ease, ease-out) both;
+     without these rules each one stands still and still says what it shows.
+     Here and in every picture below, a part that moves leans a degree off
+     square: Firefox snaps a translation or scale to whole pixels unless it is
+     rotated, and the pictures are drawn smaller than their units. A part that
+     only travels turns about its own middle, so the lean cannot shift it. */
+  :root:not([data-motion="off"]) .glim-bucket-rise {
+    animation: glim-bucket-rise var(--motion-fill-dur, 1100ms) var(--motion-page-ease, ease-out) both;
   }
   :root:not([data-motion="off"]) .glim-slosh {
     animation: glim-slosh-tilt var(--motion-slosh-dur) ease-in-out infinite;
@@ -5005,6 +5009,7 @@ a.glim-version-license {
     animation: glim-slosh-hump var(--motion-slosh-dur) ease-in-out infinite;
   }
   :root:not([data-motion="off"]) .glim-slosh-bubble {
+    rotate: 1deg;
     animation: glim-slosh-bubble 2s linear infinite;
   }
   :root:not([data-motion="off"]) .glim-slosh-bubble:nth-child(1) {
@@ -5025,15 +5030,19 @@ a.glim-version-license {
     animation-delay: calc(var(--liquid-depth, 10) * .722 * var(--motion-slosh-bubble-pace) * -.6);
   }
   :root:not([data-motion="off"]) .glim-slosh-pop {
+    rotate: 1deg;
     animation: glim-slosh-pop var(--pop-dur, 4s) linear var(--pop-delay, 0s) infinite;
   }
   :root:not([data-motion="off"]) .glim-slosh-pop-bubble {
+    rotate: 1deg;
     animation: glim-slosh-pop-bubble var(--pop-dur, 4s) linear var(--pop-delay, 0s) infinite;
   }
   :root:not([data-motion="off"]) .glim-slosh-pop-ring {
+    rotate: 1deg;
     animation: glim-slosh-pop-ring var(--pop-dur, 4s) linear var(--pop-delay, 0s) infinite;
   }
   :root:not([data-motion="off"]) .glim-slosh-pop-drop {
+    rotate: 1deg;
     animation: glim-slosh-pop-drop var(--pop-dur, 4s) linear var(--pop-delay, 0s) infinite;
   }
   /* The timing of a pop sits on its group and reaches the bubble, the ring
@@ -5082,16 +5091,23 @@ a.glim-version-license {
     animation: glim-scene-stream calc(var(--motion-scene-dur, 6s) / 4) linear infinite;
   }
   :root:not([data-motion="off"]) .glim-parcel-fly {
+    transform-box: fill-box;
+    transform-origin: center;
+    rotate: 1deg;
     animation:
       glim-parcel-fly var(--motion-scene-dur, 6s) linear infinite,
       glim-parcel-show var(--motion-scene-dur, 6s) linear infinite;
     animation-delay: calc(var(--motion-scene-dur, 6s) * var(--parcel-turn, 0) * .13);
   }
   :root:not([data-motion="off"]) .glim-parcel-hop {
+    transform-box: fill-box;
+    transform-origin: center;
+    rotate: 1deg;
     animation: glim-parcel-hop var(--motion-scene-dur, 6s) linear infinite;
     animation-delay: calc(var(--motion-scene-dur, 6s) * var(--parcel-turn, 0) * .13);
   }
   :root:not([data-motion="off"]) .glim-parcel-ring {
+    rotate: 1deg;
     animation: glim-parcel-ring var(--motion-scene-dur, 6s) linear infinite;
     animation-delay: calc(var(--motion-scene-dur, 6s) * var(--parcel-turn, 0) * .13);
   }
@@ -5102,23 +5118,30 @@ a.glim-version-license {
       transform var(--motion-block-dur, 420ms) cubic-bezier(.3, 0, .4, 1.5);
   }
   :root:not([data-motion="off"]) .glim-lock-hand {
+    transform-box: fill-box;
+    transform-origin: center;
+    rotate: 1deg;
     animation:
       glim-lock-hand var(--motion-scene-dur, 6s) linear infinite,
       glim-lock-hand-show var(--motion-scene-dur, 6s) linear infinite;
   }
   :root:not([data-motion="off"]) .glim-lock-press {
+    rotate: 1deg;
     animation: glim-lock-press var(--motion-scene-dur, 6s) linear infinite;
   }
   :root:not([data-motion="off"]) .glim-lock-shake {
+    rotate: 1deg;
     animation: glim-lock-shake var(--motion-scene-dur, 6s) linear infinite;
   }
   :root:not([data-motion="off"]) .glim-lock-badge {
     animation: glim-lock-badge var(--motion-scene-dur, 6s) linear infinite;
   }
   :root:not([data-motion="off"]) .glim-lock-badge-pop {
+    rotate: 1deg;
     animation: glim-lock-badge-pop var(--motion-scene-dur, 6s) linear infinite;
   }
   :root:not([data-motion="off"]) .glim-lock-ring {
+    rotate: 1deg;
     animation: glim-lock-ring var(--motion-scene-dur, 6s) linear infinite;
   }
   /* The welcome page plays one scene over its three step cards in one pass
@@ -5131,6 +5154,8 @@ a.glim-version-license {
     animation: glim-welcome-logo var(--motion-scene-dur, 6s) linear infinite;
   }
   :root:not([data-motion="off"]) .glim-welcome-switch {
+    transform-origin: 6px 0;
+    rotate: 1deg;
     animation: glim-welcome-switch var(--motion-scene-dur, 6s) linear infinite;
     animation-delay: calc(var(--motion-scene-dur, 6s) * var(--turn, 0) * .06);
   }
@@ -5139,6 +5164,7 @@ a.glim-version-license {
     animation-delay: calc(var(--motion-scene-dur, 6s) * var(--turn, 0) * .06);
   }
   :root:not([data-motion="off"]) .glim-welcome-parcel {
+    rotate: 1deg;
     animation: glim-welcome-parcel var(--motion-scene-dur, 6s) linear infinite;
     animation-delay: calc(var(--motion-scene-dur, 6s) * var(--turn, 0) * .06);
   }
@@ -5152,14 +5178,17 @@ a.glim-version-license {
     animation: glim-welcome-seal var(--motion-scene-dur, 6s) linear infinite;
   }
   :root:not([data-motion="off"]) .glim-welcome-ring {
+    rotate: 1deg;
     animation: glim-welcome-ring var(--motion-scene-dur, 6s) linear infinite;
   }
   :root:not([data-motion="off"]) .glim-welcome-confetti {
+    rotate: 1deg;
     animation: glim-welcome-confetti var(--motion-scene-dur, 6s) linear infinite;
   }
   /* The desktop app's welcome plays the same scene in one picture: the
      computer's files hop into the vault beside it while its bar fills. */
   :root:not([data-motion="off"]) .glim-start-parcel {
+    rotate: 1deg;
     animation: glim-welcome-parcel var(--motion-scene-dur, 6s) linear infinite;
     animation-delay: calc(var(--motion-scene-dur, 6s) * var(--turn, 0) * .06);
   }
@@ -5167,6 +5196,7 @@ a.glim-version-license {
     animation: glim-start-progress var(--motion-scene-dur, 6s) linear infinite;
   }
   :root:not([data-motion="off"]) .glim-lock-gone {
+    rotate: 1deg;
     animation: glim-lock-gone var(--motion-scene-dur, 6s) linear infinite;
   }
 
@@ -5182,6 +5212,13 @@ a.glim-version-license {
   :root:not([data-motion="off"]) .glim-clock-quick {
     animation-duration: calc(var(--motion-scene-dur, 6s) * .5);
   }
+  /* A part on its way leans up to a degree and lands square. */
+  :root:not([data-motion="off"]) .glim-clock-fly {
+    rotate: calc(var(--turn, 0deg) * var(--fly) + min(1deg, var(--fly) * (1 - var(--fly)) * 12deg));
+  }
+  :root:not([data-motion="off"]) :is(.glim-clock-pop, .glim-clock-ring) {
+    rotate: 1deg;
+  }
   :root:not([data-motion="off"]) .glim-rail-handle {
     transition: top var(--motion-tab-dur, 220ms) ease-out;
   }
@@ -5189,6 +5226,7 @@ a.glim-version-license {
     transition: none;
   }
   :root:not([data-motion="off"]) .glim-rail-pulse::after {
+    rotate: 1deg;
     animation: glim-rail-pulse calc(var(--motion-ring-dur, 500ms) * 3) ease-out var(--motion-ring-dur, 500ms) 1;
   }
 
@@ -5199,16 +5237,24 @@ a.glim-version-license {
     animation-delay: calc(var(--motion-scene-dur, 6s) * var(--pack-at, 0) * .7);
   }
   :root:not([data-motion="off"]) .glim-pack-scan {
+    transform-box: fill-box;
+    transform-origin: center;
+    rotate: 1deg;
     animation: glim-pack-scan var(--motion-scene-dur, 6s) linear infinite;
   }
   :root:not([data-motion="off"]) .glim-sandbox-file {
+    transform-box: fill-box;
+    transform-origin: center;
+    rotate: 1deg;
     animation: glim-sandbox-drop var(--motion-scene-dur, 6s) linear infinite backwards;
     animation-delay: calc(var(--motion-scene-dur, 6s) * var(--file-turn, 0) * .08);
   }
   :root:not([data-motion="off"]) .glim-sandbox-pulse {
+    rotate: 1deg;
     animation: glim-sandbox-pulse var(--motion-scene-dur, 6s) linear infinite;
   }
   :root:not([data-motion="off"]) .glim-week-now::before {
+    rotate: 1deg;
     animation: glim-week-now calc(var(--motion-scene-dur, 6s) / 2.5) ease-in-out infinite;
   }
 
@@ -5216,6 +5262,8 @@ a.glim-version-license {
      block's place in the order they fall in, and a block lands after four
      fifths of its fall. */
   :root:not([data-motion="off"]) .glim-dedup-play .glim-block-fall {
+    transform-box: fill-box;
+    transform-origin: center;
     animation: glim-block-fall var(--motion-block-dur, 420ms) cubic-bezier(.55, 0, 1, 1) backwards;
     animation-delay: calc(var(--block-i, 0) * var(--motion-block-step, 170ms));
   }
@@ -5243,20 +5291,24 @@ a.glim-version-license {
     animation: glim-dump-badge var(--dump-dur) linear infinite;
   }
   :root:not([data-motion="off"]) .glim-dump-ring {
+    rotate: 1deg;
     animation: glim-dump-ring var(--dump-dur) linear infinite;
   }
   :root:not([data-motion="off"]) .glim-dump-sheet {
+    rotate: 1deg;
     animation:
       glim-dump-sheet-go var(--dump-dur) linear infinite,
       glim-dump-sheet-show var(--dump-dur) linear infinite;
   }
   :root:not([data-motion="off"]) .glim-dump-sheet-grow {
+    rotate: 1deg;
     animation: glim-dump-sheet-grow var(--dump-dur) linear infinite;
   }
   :root:not([data-motion="off"]) .glim-dump-name {
     animation: glim-dump-name var(--dump-dur) linear infinite;
   }
   :root:not([data-motion="off"]) .glim-dump-pack {
+    rotate: 1deg;
     animation:
       glim-dump-pack-go var(--dump-dur) linear infinite,
       glim-dump-pack-show var(--dump-dur) linear infinite;
@@ -5287,6 +5339,9 @@ a.glim-version-license {
     animation: glim-fade-in var(--motion-ring-dur, 500ms) ease-out backwards;
   }
   :root:not([data-motion="off"]) .glim-net-dot {
+    transform-box: fill-box;
+    transform-origin: center;
+    rotate: 1deg;
     animation: glim-net-travel calc(var(--motion-scene-dur, 6s) / 2) cubic-bezier(.4, 0, .6, 1) infinite;
     animation-delay: calc(var(--motion-scene-dur, 6s) / -14 * var(--lane-turn, 0));
   }
@@ -5295,6 +5350,7 @@ a.glim-version-license {
      to the ones that travel. */
   :root:not([data-motion="off"]) .glim-letter-parked { display: none; }
   :root:not([data-motion="off"]) .glim-letter {
+    rotate: 1deg;
     --letter-loop: var(--motion-scene-dur, 6s);
     offset-rotate: 0deg;
     animation: glim-letter-arc var(--letter-loop) linear infinite backwards;
@@ -5306,9 +5362,11 @@ a.glim-version-license {
   :root:not([data-motion="off"]) .glim-letter-in { animation-name: glim-letter-in; }
   :root:not([data-motion="off"]) .glim-letter-out { animation-name: glim-letter-out; }
   :root:not([data-motion="off"]) .glim-letter-in .glim-letter-size {
+    rotate: 1deg;
     animation: glim-letter-shrink var(--letter-loop) linear infinite backwards;
   }
   :root:not([data-motion="off"]) .glim-letter-out .glim-letter-size {
+    rotate: 1deg;
     animation: glim-letter-grow var(--letter-loop) linear infinite backwards;
   }
   /* The way back starts when the way there is over. */
@@ -5317,15 +5375,22 @@ a.glim-version-license {
     animation-delay: calc(var(--letter-loop) / 2);
   }
   :root:not([data-motion="off"]) .glim-letter-refused {
+    transform-box: fill-box;
+    transform-origin: center;
+    rotate: 1deg;
     animation: glim-letter-refused calc(var(--motion-scene-dur, 6s) / 2) linear infinite;
   }
   :root:not([data-motion="off"]) .glim-route-refusal {
+    rotate: 1deg;
     animation: glim-route-refusal calc(var(--motion-scene-dur, 6s) / 2) linear infinite;
   }
   :root:not([data-motion="off"]) .glim-relay-ring {
+    rotate: 1deg;
     animation: glim-relay-ring calc(var(--motion-scene-dur, 6s) / 2) linear infinite backwards;
   }
   :root:not([data-motion="off"]) .glim-relay-hop {
+    transform-box: fill-box;
+    transform-origin: center;
     animation: glim-relay-hop calc(var(--motion-scene-dur, 6s) / 2) linear infinite backwards;
   }
   /* An instance that serves as the relay takes one letter per pass, the one
@@ -5343,7 +5408,7 @@ a.glim-version-license {
   :root:not([data-motion="off"]) .glim-place-on .glim-place-parked { display: none; }
 
   /* The three step cards play one scene over two passes. --step-at is the
-     share of the loop at which a word shows or a button is pressed. */
+     share of the loop at which a word shows. */
   :root:not([data-motion="off"]) :is(.glim-step-pic, .glim-step-pointer) {
     --step-loop: calc(var(--motion-scene-dur, 6s) * 2);
   }
@@ -5355,22 +5420,28 @@ a.glim-version-license {
     animation: glim-step-show-mid var(--step-loop) linear infinite backwards;
     animation-delay: calc(var(--step-loop) * var(--step-at, 0));
   }
-  :root:not([data-motion="off"]) .glim-step-press {
-    animation: glim-step-press var(--step-loop) linear infinite backwards;
-    animation-delay: calc(var(--step-loop) * var(--step-at, 0));
-  }
-  :root:not([data-motion="off"]) .glim-step-face-plain { animation: glim-step-face-plain var(--step-loop) linear infinite; }
-  :root:not([data-motion="off"]) .glim-step-face-done { animation: glim-step-face-done var(--step-loop) linear infinite; }
-  :root:not([data-motion="off"]) .glim-step-focus { animation: glim-step-focus var(--step-loop) linear infinite; }
-  :root:not([data-motion="off"]) .glim-step-hint { animation: glim-step-hint var(--step-loop) linear infinite; }
   :root:not([data-motion="off"]) .glim-step-link { animation: glim-step-link var(--step-loop) linear infinite; }
   :root:not([data-motion="off"]) .glim-step-lock { animation: glim-step-lock var(--step-loop) linear infinite; }
-  :root:not([data-motion="off"]) .glim-step-mail { animation: glim-step-mail var(--step-loop) linear infinite; }
-  :root:not([data-motion="off"]) .glim-step-ring { animation: glim-step-ring var(--step-loop) linear infinite; }
+  :root:not([data-motion="off"]) .glim-step-mail {
+    transform-box: fill-box;
+    transform-origin: center;
+    rotate: 1deg;
+    animation: glim-step-mail var(--step-loop) linear infinite;
+  }
+  :root:not([data-motion="off"]) .glim-step-ring {
+    rotate: 1deg;
+    animation: glim-step-ring var(--step-loop) linear infinite;
+  }
   :root:not([data-motion="off"]) .glim-step-badge { animation: glim-step-badge var(--step-loop) linear infinite; }
   :root:not([data-motion="off"]) .glim-step-badge-pop { animation: glim-step-badge-pop var(--step-loop) linear infinite; }
-  :root:not([data-motion="off"]) .glim-step-confetti { animation: glim-step-confetti var(--step-loop) linear infinite; }
-  :root:not([data-motion="off"]) .glim-step-pointer { animation: glim-step-pointer var(--step-loop) ease-in-out infinite; }
+  :root:not([data-motion="off"]) .glim-step-confetti {
+    rotate: 1deg;
+    animation: glim-step-confetti var(--step-loop) linear infinite;
+  }
+  :root:not([data-motion="off"]) .glim-step-pointer {
+    rotate: 1deg;
+    animation: glim-step-pointer var(--step-loop) ease-in-out infinite;
+  }
   :root:not([data-motion="off"]) .glim-flow-stroke {
     transition:
       stroke-opacity var(--motion-control-dur, 150ms) ease,
@@ -5383,22 +5454,27 @@ a.glim-version-license {
     transition: opacity var(--motion-control-dur, 150ms) ease;
   }
   :root:not([data-motion="off"]) .glim-flow-parcel-near {
+    rotate: 1deg;
     animation: glim-flow-near var(--motion-scene-dur, 6s) linear infinite;
     animation-delay: calc(var(--motion-scene-dur, 6s) * var(--flow-turn, 0) * .026);
   }
   :root:not([data-motion="off"]) .glim-flow-parcel-far {
+    rotate: 1deg;
     animation: glim-flow-far var(--motion-scene-dur, 6s) linear infinite;
     animation-delay: calc(var(--motion-scene-dur, 6s) * var(--flow-turn, 0) * .026);
   }
   :root:not([data-motion="off"]) .glim-flow-parcel-through {
+    rotate: 1deg;
     animation: glim-flow-through var(--motion-scene-dur, 6s) linear infinite;
     animation-delay: calc(var(--motion-scene-dur, 6s) * var(--flow-turn, 0) * .026);
   }
   :root:not([data-motion="off"]) .glim-flow-pulse-near {
+    rotate: 1deg;
     animation: glim-flow-pulse-near var(--motion-scene-dur, 6s) linear infinite;
     animation-delay: calc(var(--motion-scene-dur, 6s) * var(--flow-turn, 0) * .026);
   }
   :root:not([data-motion="off"]) .glim-flow-pulse-far {
+    rotate: 1deg;
     animation: glim-flow-pulse-far var(--motion-scene-dur, 6s) linear infinite;
     animation-delay: calc(var(--motion-scene-dur, 6s) * var(--flow-turn, 0) * .026);
   }
@@ -7675,40 +7751,54 @@ a.glim-version-license {
 .glim-active .glim-pic .glim-scene-cut { fill: var(--accent); }
 .glim-active .glim-pic .glim-scene-cut-line { stroke: var(--accent); }
 
-.glim-vessel-shape { rx: min(calc(var(--radius-control) / 2), 6px); }
-.glim-vessel-back { fill: var(--stone-surface2); }
-.glim-vessel { --liquid: var(--pic); }
-.glim-vessel-warn { --liquid: var(--status-warn-solid); }
-.glim-vessel-liquid { fill: var(--liquid); }
-.glim-vessel-liquid-back { fill-opacity: .45; }
-.glim-vessel-glass {
-  fill: none;
-  stroke: var(--stone-text-muted);
-  stroke-width: 1.6;
+/* The bucket draws in the stone like GlimStone's pictures: the half of the
+   body below its diagonal sinks toward the ground, and the contents' half
+   toward black as the accent's shade does. The rim's front edge and the far
+   wall inside take the stone's shade. A full bucket shows it by its rim in the
+   warning colour, so the contents keep theirs. */
+.glim-bucket {
+  --liquid: var(--pic, var(--accent));
+  --bucket-stone: var(--stone-surface3);
+  --bucket-rim: var(--bucket-stone);
 }
-.glim-vessel-glass-open { stroke-dasharray: 2 3; }
-.glim-vessel-full {
-  stroke: var(--stone-text-sub);
-  stroke-width: 1.2;
-  stroke-dasharray: 2.5 2.5;
+.glim-bucket-warn { --liquid: var(--status-warn-solid); }
+.glim-bucket-full {
+  --liquid: var(--pic, var(--accent));
+  --bucket-rim: var(--status-warn-solid);
 }
-@keyframes glim-vessel-rise {
-  from { transform: translateY(var(--vessel-rise, 0px)); }
+.glim-bucket-body { fill: var(--bucket-stone); }
+.glim-bucket-shade {
+  fill: var(--stone-ground);
+  fill-opacity: .45;
+}
+.glim-bucket-rim { fill: var(--bucket-rim); }
+.glim-bucket-lip { fill: color-mix(in oklab, var(--bucket-rim) 55%, var(--stone-ground)); }
+.glim-bucket-inner { fill: color-mix(in oklab, var(--bucket-stone) 55%, var(--stone-ground)); }
+.glim-bucket-opening { fill: var(--stone-ground); }
+.glim-bucket-handle { fill: var(--stone-text-muted); }
+.glim-bucket-liquid { fill: var(--liquid); }
+.glim-bucket-liquid-back { fill-opacity: .45; }
+.glim-bucket-liquid-shade {
+  fill: #000;
+  fill-opacity: .24;
+}
+@keyframes glim-bucket-rise {
+  from { transform: translateY(var(--bucket-rise, 0px)); }
   to   { transform: none; }
 }
 
 /* The liquid sloshes from wall to wall. Its body tilts about the middle of
-   the vessel (x 17), and at the wall it moves toward it runs up in a crest
+   the bucket (x 17), and at the wall it moves toward it runs up in a crest
    that peaks just after the tilt and drains as it swings back, while a small
    hump crosses the middle and a paler back layer lags a little. Crests and
    hump rest at zero height, so a still frame shows a flat surface.
 
    Bubbles start from different depths and fade just below the surface. The
-   vessel sets --liquid-depth on its svg, the floor's distance below the
+   bucket sets --liquid-depth on its svg, the floor's distance below the
    surface as a plain number, so they rise at one speed at any level. Every
    second one goes on through the surface, floats a moment above it, swells
    and bursts into a thin ring and three drops in the liquid's colour, which
-   shows on the empty glass in every theme. */
+   shows on the stone in every theme. */
 .glim-slosh,
 .glim-slosh-back {
   transform-origin: 17px 0;
@@ -7896,15 +7986,6 @@ a.glim-version-license {
 .glim-scene-box {
   rx: var(--radius-control);
   fill: var(--stone-surface2);
-  stroke: var(--stone-text-muted);
-  stroke-opacity: .35;
-  stroke-dasharray: 3 5;
-}
-.glim-scene-box-locked {
-  stroke: var(--pic);
-  stroke-opacity: .8;
-  stroke-width: 1.5;
-  stroke-dasharray: none;
 }
 .glim-scene-pack { rx: calc(var(--radius-control) / 3); }
 .glim-scene-pack-old {
@@ -7913,10 +7994,8 @@ a.glim-version-license {
 }
 .glim-scene-pack-new { fill: var(--pic); }
 .glim-scene-pack-slot {
-  fill: none;
-  stroke: var(--stone-text-muted);
-  stroke-opacity: .7;
-  stroke-dasharray: 3 3;
+  fill: var(--stone-text-muted);
+  fill-opacity: .25;
 }
 .glim-scene-flow,
 .glim-scene-arrow {
@@ -7954,13 +8033,6 @@ a.glim-version-license {
   height: auto;
   overflow: visible;
 }
-.glim-welcome-floor {
-  stroke: var(--stone-text-muted);
-  stroke-opacity: .35;
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-dasharray: 2 6;
-}
 .glim-welcome-body {
   rx: var(--radius-control);
   fill: var(--stone-surface2);
@@ -7995,18 +8067,76 @@ a.glim-version-license {
   margin: calc(var(--fly-size, 31px) / -2) 0 0 calc(var(--fly-size, 31px) / -2);
   pointer-events: none;
   opacity: 0;
-  filter: drop-shadow(0 2px 3px rgb(0 0 0 / .35));
 }
 .glim-welcome-parcel > svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.glim-welcome-opening { transform-origin: 88px 74px; }
+.glim-welcome-opening { transform-origin: 92.3px 79.3px; }
+.glim-welcome-dial { transform-origin: 120px 79.3px; }
 .glim-welcome-logo { transform-origin: 50% 100%; }
 .glim-welcome-tile {
   rx: var(--radius-control);
-  fill: var(--stone-surface2);
-  stroke: var(--pic);
-  stroke-width: 1.5;
+  fill: color-mix(in oklab, var(--pic) 24%, var(--stone-surface2));
 }
 .glim-welcome-track { rx: 7px; fill: var(--pic); }
+/* The pictures of empty lists. A faint flat shape stands for what is not
+   there yet. */
+/* At the small size of the slot the things need more weight: their stone
+   takes some of the muted text so it does not fade into the card, and on a
+   dark card their shade sinks less far. */
+.glim-empty-own {
+  --art-stone: light-dark(
+    color-mix(in oklab, var(--stone-surface3) 80%, var(--stone-text-muted)),
+    color-mix(in oklab, var(--stone-surface3) 70%, var(--stone-text-muted))
+  );
+  --art-stone-shade: light-dark(
+    color-mix(in oklab, var(--art-stone) 72%, var(--stone-text-muted)),
+    color-mix(in oklab, var(--art-stone) 78%, var(--art-deep))
+  );
+}
+.glim-empty-ghost { fill: color-mix(in oklab, var(--art-detail, var(--stone-text-muted)) 45%, transparent); }
+.glim-empty-wave {
+  fill: none;
+  stroke: var(--art-detail, var(--stone-text-muted));
+  stroke-width: 4px;
+  stroke-linecap: round;
+}
+.glim-empty-way {
+  fill: none;
+  stroke: var(--art-detail, var(--stone-text-muted));
+  stroke-width: 4px;
+  stroke-dasharray: 6 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.glim-empty-hand,
+.glim-empty-handle {
+  fill: none;
+  stroke: var(--art-accent, var(--accent));
+  stroke-width: 6px;
+  stroke-linecap: round;
+}
+.glim-empty-handle { stroke-width: 13px; }
+.glim-empty-lens { fill: color-mix(in oklab, var(--art-deep, var(--stone-ground)) 70%, transparent); }
+.glim-empty-check {
+  fill: none;
+  stroke: var(--art-cut, var(--stone-text));
+  stroke-width: 11px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.glim-empty-warn { fill: var(--status-warn-solid); }
+.glim-empty-sort {
+  fill: none;
+  stroke: var(--art-accent, var(--accent));
+  stroke-width: 7px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* A provider's body in a picture takes the colour of its logo's tile, with
+   the shade band mixed toward black like the accent's. */
+.glim-art-brand {
+  --art-stone: var(--brand);
+  --art-stone-shade: color-mix(in oklab, var(--brand) 76%, black);
+}
 .glim-welcome-knob { fill: var(--stone-surface); }
 .glim-welcome-door-face {
   rx: calc(var(--radius-control) * 2 / 3);
@@ -8048,7 +8178,6 @@ a.glim-version-license {
   opacity: 0;
   transform-box: fill-box;
   transform-origin: center;
-  filter: drop-shadow(0 2px 3px rgb(0 0 0 / .35));
 }
 .glim-welcome-line {
   fill: none;
@@ -8098,9 +8227,15 @@ a.glim-version-license {
     calc(var(--from-y, 0px) * (1 - var(--fly)) - var(--motion-scene-hop, 0px) * var(--fly) * (1 - var(--fly)));
   rotate: calc(var(--turn, 0deg) * var(--fly));
 }
+/* An eased part starts and lands softly instead of moving at one speed. */
+.glim-clock-fly.glim-clock-ease {
+  --run: clamp(0, (var(--glim-t) - var(--at, 0)) / (var(--land, 1) - var(--at, 0)), 1);
+  --fly: calc(var(--run) * var(--run) * (3 - 2 * var(--run)));
+}
 .glim-clock-grow { scale: calc(.3 + .7 * var(--fly)); }
 .glim-clock-fold { scale: 1 calc(1 - var(--fly)); }
 .glim-clock-unfold { scale: 1 var(--fly); }
+.glim-clock-swing { scale: calc(1 - var(--fly) * .86) 1; }
 .glim-clock-ring {
   --fly: clamp(0, (var(--glim-t) - var(--at, 0)) / (var(--land, 1) - var(--at, 0)), 1);
   scale: calc(1 + var(--fly) / 2);
@@ -8112,11 +8247,7 @@ a.glim-version-license {
   rx: calc(var(--radius-control) / 2);
   fill: var(--stone-surface3);
 }
-.glim-target-box-fresh {
-  fill: var(--accent-soft);
-  stroke: var(--pic);
-  stroke-width: 1.5;
-}
+.glim-target-box-fresh { fill: var(--accent-soft); }
 .glim-target-word {
   fill: var(--stone-text);
   font-size: 9.5px;
@@ -8135,13 +8266,6 @@ a.glim-version-license {
 }
 .glim-target-folder { fill: var(--pic); }
 .glim-target-folder-back { opacity: .5; }
-.glim-target-tray {
-  fill: none;
-  stroke: var(--stone-text-sub);
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
 .glim-target-zip {
   fill: none;
   stroke: var(--pic);
@@ -8161,9 +8285,8 @@ a.glim-version-license {
    it will do, and the words under the picture follow its clock. */
 .glim-rescue-station { fill: var(--stone-surface2); }
 .glim-rescue-ring {
-  fill: none;
-  stroke: var(--pic);
-  stroke-width: 2;
+  fill: var(--pic);
+  fill-opacity: .3;
 }
 .glim-rescue-track {
   fill: none;
@@ -8193,13 +8316,16 @@ a.glim-version-license {
   stroke-width: 3;
   stroke-linecap: round;
 }
+/* The emergency key is grey, so it shows on the yellow lock it opens, and it
+   turns over in the keyhole. */
+.glim-rescue-key {
+  --art-accent: var(--stone-text-muted);
+  --art-accent-shade: color-mix(in oklab, var(--stone-text-muted) 60%, var(--stone-ground));
+}
+.glim-rescue-key-turn { scale: 1 calc(1 - 2 * var(--fly)); }
 .glim-rescue-glyph { color: var(--accent-text); }
 .glim-rescue-glyph-wait { color: var(--stone-text-muted); }
-.glim-rescue-ok {
-  fill: var(--status-ok-solid);
-  stroke: var(--stone-surface);
-  stroke-width: 2;
-}
+.glim-rescue-ok { fill: var(--status-ok-solid); }
 .glim-rescue-tick {
   fill: none;
   stroke: var(--stone-ground);
@@ -8505,14 +8631,14 @@ a.glim-version-license {
 /* A block falls into its slot and is gone once it has landed: what stays is
    the block in the slot, which is the picture's markup. */
 @keyframes glim-block-fall {
-  from { opacity: 0; transform: translateY(calc(var(--motion-block-fall, 0px) * -1)); }
+  from { opacity: 0; transform: translateY(calc(var(--motion-block-fall, 0px) * -1)); rotate: 1deg; }
   12% { opacity: 1; }
-  80% { opacity: 1; transform: none; }
+  80% { opacity: 1; transform: none; rotate: none; }
   to { opacity: 0; transform: none; }
 }
 @keyframes glim-block-swell {
-  40% { transform: scale(var(--motion-block-swell, 1)); }
-  to { transform: none; }
+  40% { transform: scale(var(--motion-block-swell, 1)); rotate: 1deg; }
+  to { transform: none; rotate: none; }
 }
 /* The container's state chip gives way to "paused" for the middle of the
    pass, while its files are read. */
@@ -8527,9 +8653,9 @@ a.glim-version-license {
   58%, 100% { opacity: 0; }
 }
 @keyframes glim-dump-badge {
-  0%, 5%    { transform: none; }
-  7%        { transform: scale(1.25); }
-  9%, 100%  { transform: none; }
+  0%, 5%    { transform: none; rotate: none; }
+  7%        { transform: scale(1.25); rotate: 1deg; }
+  9%, 100%  { transform: none; rotate: none; }
 }
 @keyframes glim-dump-ring {
   0%, 4.9%  { opacity: 0; transform: none; }
@@ -8583,8 +8709,8 @@ a.glim-version-license {
   55.5%, 100% { opacity: 0; }
 }
 @keyframes glim-mark-drop {
-  from { opacity: 0; transform: translateY(calc(var(--motion-block-fall, 0px) * -.3)); }
-  to { transform: none; }
+  from { opacity: 0; transform: translateY(calc(var(--motion-block-fall, 0px) * -.3)); rotate: 1deg; }
+  to { transform: none; rotate: none; }
 }
 @keyframes glim-parcel-hop {
   0%, 10%   { transform: none; animation-timing-function: ease-out; }
@@ -8621,9 +8747,9 @@ a.glim-version-license {
   31%, 100% { opacity: 0; transform: none; }
 }
 @keyframes glim-welcome-opening {
-  0%, 20%   { transform: none; }
-  27%, 44%  { transform: scaleX(.14); animation-timing-function: cubic-bezier(.3, 0, .4, 1.3); }
-  50%, 100% { transform: none; }
+  0%, 20%   { transform: none; rotate: none; }
+  27%, 44%  { transform: scaleX(.14); rotate: 1deg; animation-timing-function: cubic-bezier(.3, 0, .4, 1.3); }
+  50%, 100% { transform: none; rotate: none; }
 }
 @keyframes glim-welcome-dial {
   0%        { transform: none; }
@@ -8631,10 +8757,10 @@ a.glim-version-license {
   62%, 100% { transform: none; }
 }
 @keyframes glim-welcome-seal {
-  0%        { opacity: 1; transform: none; }
-  2%, 62%   { opacity: 0; transform: scale(.4); }
-  66%       { opacity: 1; transform: scale(1.12); }
-  69%, 100% { opacity: 1; transform: none; }
+  0%        { opacity: 1; transform: none; rotate: none; }
+  2%, 62%   { opacity: 0; transform: scale(.4); rotate: 1deg; }
+  66%       { opacity: 1; transform: scale(1.12); rotate: 1deg; }
+  69%, 100% { opacity: 1; transform: none; rotate: none; }
 }
 @keyframes glim-welcome-ring {
   0%, 64%     { opacity: 0; transform: none; }
@@ -8725,6 +8851,7 @@ a.glim-version-license {
 /* The legend stays beside the picture while the narrow one fits there. */
 .glim-net-pics {
   container: glim-net-pics / inline-size;
+  position: relative;
   flex: 1 1 20rem;
   min-width: 0;
   max-width: 760px;
@@ -8736,16 +8863,29 @@ a.glim-version-license {
   overflow: visible;
   direction: ltr;
 }
+/* The arrangement that does not fit stays drawn, hidden over the other: one
+   taken out with display would start its entrance over each time the width
+   crosses the line. */
 .glim-net-narrow {
-  display: none;
+  position: absolute;
+  inset: 0 0 auto;
+  visibility: hidden;
   max-width: 400px;
   margin-inline: auto;
 }
 @container glim-net-pics (max-width: 559px) {
-  .glim-net-wide { display: none; }
-  .glim-net-narrow { display: block; }
+  .glim-net-wide {
+    position: absolute;
+    inset: 0 0 auto;
+    visibility: hidden;
+  }
+  .glim-net-narrow {
+    position: static;
+    visibility: visible;
+  }
 }
-.glim-logo-image { filter: drop-shadow(0 3px 3px rgb(0 0 0 / .28)); }
+/* ParleyPort's flag is near white and would melt into a light card. */
+.glim-route-relay-mark { filter: drop-shadow(0 0 .6px light-dark(rgb(0 0 0 / .5), transparent)); }
 .glim-net-link {
   fill: none;
   stroke: var(--stone-text-muted);
@@ -8809,12 +8949,8 @@ a.glim-version-license {
    its row may reach past it. */
 .glim-net-svg foreignObject { overflow: visible; }
 /* What a node is, in a badge on its logo, drawn like the glyphs on the
-   arrows. The ring of the ground parts it from the logo. */
-.glim-net-kind {
-  fill: var(--pic);
-  stroke: var(--net-ground, var(--stone-surface2));
-  stroke-width: 2;
-}
+   arrows. */
+.glim-net-kind { fill: var(--pic); }
 .glim-net-kind-glyph { color: var(--net-ground, var(--stone-surface2)); }
 .glim-net-reach {
   fill: none;
@@ -8841,12 +8977,8 @@ a.glim-version-license {
 .glim-net-badge { fill: var(--pic); }
 .glim-net-dot { opacity: 0; }
 .glim-net-badge-glyph { color: var(--net-ground, var(--stone-surface2)); }
-/* A role that still waits keeps its glyph and loses its fill. */
-.glim-net-wait .glim-net-badge {
-  fill: var(--net-ground, var(--stone-surface2));
-  stroke: var(--pic);
-  stroke-width: 1.5;
-}
+/* A role that still waits keeps its glyph on a faint fill. */
+.glim-net-wait .glim-net-badge { fill: color-mix(in oklab, var(--pic) 28%, var(--net-ground, var(--stone-surface2))); }
 .glim-net-wait .glim-net-badge-glyph { color: var(--pic); }
 .glim-net-key {
   display: flex;
@@ -9004,32 +9136,21 @@ a.glim-version-license {
   62%, 100% { opacity: 0; transform: scale(1.6); }
 }
 @keyframes glim-relay-hop {
-  0%, 44%   { transform: none; animation-timing-function: ease-out; }
-  50%       { transform: translateY(calc(var(--motion-scene-hop, 0px) * -.25)); animation-timing-function: ease-in; }
-  57%, 100% { transform: none; }
+  0%, 44%   { transform: none; rotate: none; animation-timing-function: ease-out; }
+  50%       { transform: translateY(calc(var(--motion-scene-hop, 0px) * -.25)); rotate: 1deg; animation-timing-function: ease-in; }
+  57%, 100% { transform: none; rotate: none; }
 }
 
-/* The pictures in the choices of where a node's backups go. A mark on a
-   corner stands apart from what it marks by a ring of the tile's ground. */
+/* The pictures in the choices of where a node's backups go. */
 .glim-place > svg { direction: ltr; }
 .glim-place-tile { rx: min(calc(var(--radius-control) * .7), 8px); }
 .glim-place-ground { fill: var(--stone-surface3); }
 .glim-place-ink { color: var(--pic); }
-.glim-place-badge {
-  fill: var(--pic);
-  stroke: var(--stone-surface2);
-  stroke-width: 2;
-}
+.glim-place-badge { fill: var(--pic); }
 .glim-place-badge-ink { color: var(--stone-surface); }
-.glim-place-kept {
-  stroke: var(--stone-surface2);
-  stroke-width: 2;
-  paint-order: stroke;
-}
 .glim-active .glim-place-ground { fill: var(--accent-contrast); }
 .glim-active .glim-place-ink,
 .glim-active .glim-place-badge-ink { color: var(--accent); }
-.glim-active :is(.glim-place-badge, .glim-place-kept) { stroke: var(--accent); }
 
 /* The pictures on the three step cards of the pairing page. Corners follow
    the shape engine, and what sits on a filled shape is cut out of it in the
@@ -9041,60 +9162,21 @@ a.glim-version-license {
   overflow: visible;
   direction: ltr;
 }
-.glim-step-tile,
-.glim-step-button { fill: var(--stone-surface3); }
-.glim-step-tile,
-.glim-step-field,
-.glim-step-focus { rx: var(--radius-control); }
-.glim-step-corner { rx: calc(var(--radius-control) * .8); }
-.glim-step-button,
-.glim-step-word,
 .glim-step-badge-ground { rx: var(--radius-pill); }
-.glim-step-cut { color: var(--stone-surface); }
-.glim-step-title {
-  font-size: 11px;
-  font-weight: 600;
-  fill: var(--stone-text);
+/* A choice tile's picture, as GlimStone's .glim-choice-art draws it: it
+   rises a little as the tile lights. */
+.glim-choice-art {
+  display: flex;
+  width: 4.5rem;
+  transition: translate var(--motion-control-dur) var(--motion-ease);
 }
-.glim-step-word-tile { fill: var(--stone-surface3); }
-.glim-step-word-field { fill: var(--stone-surface2); }
-.glim-step-word-text {
-  font-size: 6.8px;
-  font-weight: 600;
-  fill: var(--stone-text);
+.glim-choice-art > svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
 }
-.glim-step-face { color: var(--stone-text-sub); }
-.glim-step-face text {
-  font-size: 8.5px;
-  font-weight: 600;
-  fill: var(--stone-text);
-}
-.glim-step-face-done {
-  color: var(--status-ok-text);
-  opacity: 0;
-}
-.glim-step-face-done text { fill: var(--status-ok-text); }
-.glim-step-press {
-  fill: #000;
-  opacity: 0;
-}
-.glim-step-field {
-  fill: var(--stone-surface3);
-  stroke: var(--stone-text-muted);
-  stroke-opacity: .5;
-  stroke-dasharray: 3 4;
-}
-.glim-step-focus {
-  fill: none;
-  stroke: var(--pic);
-  stroke-width: 1.5;
-  opacity: 0;
-}
-.glim-step-hint {
-  font-size: 8px;
-  fill: var(--stone-text-muted);
-  opacity: 0;
-}
+[data-choice]:is(:hover, :focus-visible):not(:disabled) .glim-choice-art { translate: 0 -2px; }
+[data-choice]:disabled .glim-choice-art { opacity: .45; }
 .glim-step-link {
   fill: none;
   stroke: var(--pic);
@@ -9130,7 +9212,6 @@ a.glim-version-license {
   pointer-events: none;
   opacity: 0;
   transform-origin: 0 0;
-  filter: drop-shadow(0 2px 3px rgb(0 0 0 / .35));
 }
 .glim-step-pointer > svg { display: block; }
 
@@ -9146,31 +9227,6 @@ a.glim-version-license {
   0%           { opacity: 0; }
   1.2%, 40%    { opacity: 1; }
   41.2%, 100%  { opacity: 0; }
-}
-@keyframes glim-step-press {
-  0%       { opacity: 0; }
-  .8%      { opacity: .28; }
-  3%, 100% { opacity: 0; }
-}
-/* Copy answers the press with Copied for a while. */
-@keyframes glim-step-face-plain {
-  0%, 21.6%   { opacity: 1; }
-  21.8%, 36%  { opacity: 0; }
-  36.2%, 100% { opacity: 1; }
-}
-@keyframes glim-step-face-done {
-  0%, 21.8%   { opacity: 0; }
-  22%, 36%    { opacity: 1; }
-  36.2%, 100% { opacity: 0; }
-}
-@keyframes glim-step-focus {
-  0%, 44%    { opacity: 0; }
-  45.2%, 97% { opacity: 1; }
-  99%, 100%  { opacity: 0; }
-}
-@keyframes glim-step-hint {
-  0%, 52%   { opacity: 1; }
-  53%, 100% { opacity: 0; }
 }
 @keyframes glim-step-link {
   0%, 70%    { opacity: 0; }
@@ -9199,9 +9255,9 @@ a.glim-version-license {
   99%, 100%  { opacity: 0; }
 }
 @keyframes glim-step-badge-pop {
-  0%, 79%   { transform: scale(.4); }
-  81%       { transform: scale(1.18); }
-  83%, 100% { transform: none; }
+  0%, 79%   { transform: scale(.4); rotate: 1deg; }
+  81%       { transform: scale(1.18); rotate: 1deg; }
+  83%, 100% { transform: none; rotate: none; }
 }
 /* A burst from the badge that rises, spins and falls over the card. */
 @keyframes glim-step-confetti {
@@ -9211,8 +9267,9 @@ a.glim-version-license {
   89%       { opacity: 1; }
   93%, 100% { opacity: 0; transform: translate(var(--fall-x, 0px), var(--fall-y, 0px)) rotate(var(--spin, 0deg)); }
 }
-/* The pointer generates and copies the phrase on the first card, enters and
-   pastes it on the second, and waits on the third for the pair. */
+/* The pointer goes to the words and then to the key on the first card, to
+   the second card's screen as the words come in, and waits on the third for
+   the pair. */
 @keyframes glim-step-pointer {
   0%         { opacity: 0; transform: translate(calc(var(--at-gen-x, 0px) - 60px), calc(var(--at-gen-y, 0px) + 40px)) scale(1); }
   2%         { opacity: 1; transform: translate(calc(var(--at-gen-x, 0px) - 60px), calc(var(--at-gen-y, 0px) + 40px)) scale(1); }
@@ -9261,12 +9318,32 @@ a.glim-version-license {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.glim-flow-band,
-.glim-flow-node {
-  rx: var(--radius-control);
-  fill: var(--stone-surface2);
+.glim-flow-thing {
+  flex: none;
+  width: 40px;
+  height: 32px;
+  overflow: visible;
 }
 .glim-flow-off { opacity: .5; }
+.glim-scene-brand {
+  display: flex;
+  width: 100%;
+  height: 100%;
+}
+.glim-scene-brand svg {
+  width: 100%;
+  height: 100%;
+}
+.glim-flow-brand {
+  display: inline-flex;
+  flex: none;
+  width: 40px;
+  justify-content: center;
+}
+.glim-flow-brand svg {
+  width: 22px;
+  height: 22px;
+}
 .glim-flow-line {
   cursor: pointer;
   outline: none;
@@ -9278,6 +9355,15 @@ a.glim-version-license {
   stroke: transparent;
   stroke-width: 14;
   pointer-events: stroke;
+}
+/* An on line runs on a flat lead in the stone's shade, as GlimStone's relay
+   picture lays its ways. */
+.glim-flow-track {
+  fill: none;
+  stroke: var(--art-stone-shade);
+  stroke-width: 8;
+  stroke-linecap: round;
+  pointer-events: none;
 }
 .glim-flow-stroke {
   fill: none;
@@ -9303,18 +9389,8 @@ a.glim-version-license {
   stroke-dasharray: none;
   filter: drop-shadow(0 0 3px var(--pic));
 }
-.glim-flow-port {
-  fill: var(--stone-surface);
-  stroke: var(--stone-text-muted);
-  stroke-width: 1.5;
-  stroke-dasharray: 2 3;
-}
-.glim-flow-on .glim-flow-port {
-  fill: var(--pic);
-  stroke: var(--stone-surface2);
-  stroke-width: 2;
-  stroke-dasharray: none;
-}
+.glim-flow-port { fill: color-mix(in oklab, var(--stone-text-muted) 40%, var(--stone-surface2)); }
+.glim-flow-on .glim-flow-port { fill: var(--pic); }
 .glim-flow-ring {
   fill: none;
   stroke: var(--pic);

@@ -13,7 +13,7 @@ import { useToast } from "../../../lib/toast";
 import { useConfirm } from "../../../lib/useConfirm";
 import { Card } from "../shared";
 import { Choice, JoinWindow, refusalText } from "./PhraseCard";
-import { PhraseGlyph } from "./pairingArt";
+import { PhrasePicture } from "./pairingArt";
 
 /** joinedServer is the server a computer's group holds, if it joined one. */
 export function joinedServer(group: GroupState | null): GroupMember | undefined {
@@ -61,7 +61,7 @@ function JoinCard({ onJoined, hueIndex }: { onJoined: (group: GroupState) => voi
   return (
     <Card title={t("pairing.phraseTitle")} hint={t("desktop.joinIntro")} hueIndex={hueIndex}>
       <div data-server="join" className="grid grid-cols-1 gap-3 md:grid-cols-2">
-        <Choice glyph={<PhraseGlyph kind="enter" size={22} />} title={t("pairing.enter")} sub={t("desk.enterSub")} onClick={() => setEntering(true)} />
+        <Choice picture={<PhrasePicture kind="enter" />} title={t("pairing.enter")} sub={t("desk.enterSub")} onClick={() => setEntering(true)} />
       </div>
       {entering && (
         <JoinWindow

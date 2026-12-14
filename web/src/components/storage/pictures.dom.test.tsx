@@ -113,7 +113,7 @@ describe("the scenes", () => {
         <LockScene place={place} locked />
       </I18nProvider>
     );
-    expect(locked.container.querySelector(".glim-scene-seal")).not.toBeNull();
+    expect(locked.container.querySelector("[data-lock]")).not.toBeNull();
     expect(locked.container.querySelector(".glim-lock-gone")).toBeNull();
     locked.unmount();
 
@@ -122,7 +122,7 @@ describe("the scenes", () => {
         <LockScene place={place} locked={false} />
       </I18nProvider>
     );
-    expect(open.container.querySelector(".glim-scene-seal")).toBeNull();
+    expect(open.container.querySelector("[data-lock]")).toBeNull();
     expect(open.container.querySelector(".glim-lock-gone")).not.toBeNull();
   });
 
@@ -133,8 +133,8 @@ describe("the scenes", () => {
       </I18nProvider>
     );
     expect(screen.getByRole("img", { name: /Twelve of fifteen data packs/ })).toBeTruthy();
-    expect(container.querySelectorAll(".glim-scene-pack-old")).toHaveLength(24);
-    expect(container.querySelectorAll(".glim-scene-pack-new")).toHaveLength(6);
+    expect(container.querySelectorAll('[data-pack="old"]')).toHaveLength(24);
+    expect(container.querySelectorAll('[data-pack="new"]')).toHaveLength(6);
     expect(container.querySelectorAll(".glim-parcel-fly")).toHaveLength(3);
   });
 });
@@ -150,8 +150,19 @@ describe("the vessel", () => {
 
   it("tells its bubbles how deep the liquid is, so they rise at one speed at any level", () => {
     const { container } = vessel(35);
-    expect(container.querySelector("svg")?.style.getPropertyValue("--liquid-depth")).toBe("9.63");
-    expect(container.querySelector('[transform="translate(0 25.875)"]')).not.toBeNull();
+    expect(container.querySelector("svg")?.style.getPropertyValue("--liquid-depth")).toBe("8.30");
+    expect(container.querySelector('[transform="translate(0 27.7)"]')).not.toBeNull();
+  });
+
+  it("stands flat, with no gradient or sheen on the bucket", () => {
+    const { container } = vessel(50);
+    expect(container.querySelector("linearGradient, radialGradient, filter")).toBeNull();
+  });
+
+  it("marks a full location by its rim instead of a line", () => {
+    expect(vessel(50).container.querySelector(".glim-bucket-full")).toBeNull();
+    expect(vessel(100).container.querySelector(".glim-bucket-full")).not.toBeNull();
+    expect(vessel(100).container.querySelector("line, [stroke]")).toBeNull();
   });
 
   it("rests flat, with every crest, bubble and burst in the markup for the stylesheet to move", () => {
@@ -174,7 +185,7 @@ describe("the vessel", () => {
 
 describe("how the pictures are drawn", () => {
   const css = readFileSync(join(HERE, "..", "..", "index.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, " "));
-  const PICTURE = /\.glim-(vessel-|keep-|scene-|parcel-|lock-|slosh\b)/;
+  const PICTURE = /\.glim-(bucket-|keep-|scene-|parcel-|lock-|slosh\b)/;
 
   /** Every rule that names a picture class and sets `property`, with where it
    *  stands in the stylesheet. */
@@ -233,7 +244,7 @@ describe("how the pictures are drawn", () => {
     const pictures = css.slice(css.indexOf(".glim-pic {")).replace(/^\.glim-active [^{\n]*\{[^}\n]*\}$/gm, "");
     expect(pictures.length).toBeGreaterThan(1000);
     expect(pictures).not.toMatch(/accent-contrast/);
-    for (const file of ["scenes.tsx", "Vessel.tsx", "KeepTimeline.tsx"]) {
+    for (const file of ["scenes.tsx", "Bucket.tsx", "KeepTimeline.tsx"]) {
       expect(readFileSync(join(HERE, file), "utf8"), file).not.toMatch(/accent-contrast|accentContrast/);
     }
   });

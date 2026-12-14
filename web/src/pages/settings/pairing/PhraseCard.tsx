@@ -21,7 +21,7 @@ import { FortressBlock, RemovedHere, type Others } from "./FortressSection";
 import { PairingWindow } from "./PairingWindow";
 import { usePhraseEntry } from "./PhraseInput";
 import { WordSlots } from "./WordSlots";
-import { PhraseGlyph } from "./pairingArt";
+import { PhraseGlyph, PhrasePicture } from "./pairingArt";
 import type { PairStage } from "./pairStage";
 
 type T = ReturnType<typeof useT>["t"];
@@ -384,14 +384,14 @@ export function PhraseCard({
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             <Choice
               key={`create-${shake}`}
-              glyph={<PhraseGlyph kind="create" size={22} />}
+              picture={<PhrasePicture kind="create" />}
               title={t("pairing.create")}
               sub={t("pairing.createSub")}
               disabled={busy}
               shaking={shake > 0}
               onClick={() => void create()}
             />
-            <Choice glyph={<PhraseGlyph kind="enter" size={22} />} title={t("pairing.enter")} sub={t("pairing.enterSub")} onClick={() => setShown("enter")} />
+            <Choice picture={<PhrasePicture kind="enter" />} title={t("pairing.enter")} sub={t("pairing.enterSub")} onClick={() => setShown("enter")} />
           </div>
         </div>
         {windows}
@@ -429,7 +429,7 @@ export function PhraseCard({
                 {t("pairing.aloneLead")} {t("pairing.notYetBody")}
               </p>
               <Choice
-                glyph={<PhraseGlyph kind="enter" size={22} />}
+                picture={<PhrasePicture kind="enter" />}
                 title={t("pairing.twoTitle")}
                 sub={t("pairing.twoBody")}
                 onClick={() => setShown("join")}
@@ -467,16 +467,18 @@ export function PhraseCard({
 }
 
 /** Choice is one of two ways forward, as a tile large enough to say what
- *  happens after it. */
+ *  happens after it, with a picture of it or a glyph at its start. */
 export function Choice({
   glyph,
+  picture,
   title,
   sub,
   disabled = false,
   shaking = false,
   onClick,
 }: {
-  glyph: ReactNode;
+  glyph?: ReactNode;
+  picture?: ReactNode;
   title: string;
   sub: string;
   disabled?: boolean;
@@ -489,13 +491,17 @@ export function Choice({
       data-choice
       disabled={disabled}
       onClick={onClick}
-      className={`group grid grid-cols-[44px_minmax(0,1fr)] items-center gap-3.5 rounded-control bg-stone-surface2 p-4 text-start transition-colors enabled:hover:bg-hover disabled:cursor-not-allowed disabled:bg-off disabled:text-off glim-field-focus ${
+      className={`group grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3.5 rounded-control bg-stone-surface2 p-4 text-start transition-colors enabled:hover:bg-hover disabled:cursor-not-allowed disabled:bg-off disabled:text-off glim-field-focus ${
         shaking ? "glim-shake" : ""
       }`}
     >
-      <span className="grid h-11 w-11 place-items-center rounded-control bg-accent text-accentContrast [&>svg]:h-5.5 [&>svg]:w-5.5">
-        {glyph}
-      </span>
+      {picture ? (
+        <span className="glim-choice-art">{picture}</span>
+      ) : (
+        <span className="grid h-11 w-11 place-items-center rounded-control bg-accent text-accentContrast [&>svg]:h-5.5 [&>svg]:w-5.5">
+          {glyph}
+        </span>
+      )}
       <span>
         <span className="block text-title font-semibold leading-snug text-stone-text">{title}</span>
         <span className="mt-0.5 block text-subline leading-snug text-stone-textSub">{sub}</span>

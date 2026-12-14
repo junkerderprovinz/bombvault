@@ -116,7 +116,8 @@ describe("the motion dials", () => {
     }
     expect(keyframes("glim-welcome-parcel")).toMatch(/var\(--motion-scene-hop/);
     // Firefox places a fill-box origin on a group elsewhere, so the door hangs on a point in the picture's units.
-    expect(CSS).toMatch(/\.glim-welcome-opening \{ transform-origin: 88px 74px; \}/);
+    expect(CSS).toMatch(/\.glim-welcome-opening \{ transform-origin: [\d.]+px [\d.]+px; \}/);
+    expect(CSS).toMatch(/\.glim-welcome-dial \{ transform-origin: [\d.]+px [\d.]+px; \}/);
     expect(CSS).not.toMatch(/\.glim-welcome-[a-z]+[^{]*\{[^}]*transform-box: fill-box/);
   });
 });
