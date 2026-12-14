@@ -24,16 +24,18 @@ trap 'rm -rf "$work"' EXIT
 cd "$work"
 
 if [ "$tool" = restic ]; then
-	mods=$(go env GOMODCACHE)
+	# restic's go.mod pins an x/net with open advisories (GO-2026-7051 and
+	# GO-2026-7052), and go install would use exactly that one.
+	xnet=v0.64.0
+	go mod download "github.com/restic/restic@v$version"
+	cp -R "$(go list -m -f '{{.Dir}}' "github.com/restic/restic@v$version")" src
+	chmod -R u+w src
+	cd src
+	go get "golang.org/x/net@$xnet"
 	# main.version is what restic's own build.go sets, so that restic version
 	# reports the release.
-	GOPATH=$work/gopath GOMODCACHE=$mods GOOS=$os GOARCH=$arch CGO_ENABLED=0 \
-		go install -trimpath -ldflags "-s -w -X main.version=$version" "github.com/restic/restic/cmd/restic@v$version"
-	# go install leaves a cross-compiled binary in a subfolder named after
-	# the target, and a native one directly in bin.
-	bin=$work/gopath/bin/${os}_$arch/restic$ext
-	[ -f "$bin" ] || bin=$work/gopath/bin/restic$ext
-	install -m 0755 "$bin" "$dest/restic$ext"
+	CGO_ENABLED=0 GOOS=$os GOARCH=$arch \
+		go build -trimpath -ldflags "-s -w -X main.version=$version" -o "$dest/restic$ext" ./cmd/restic
 	exit 0
 fi
 
