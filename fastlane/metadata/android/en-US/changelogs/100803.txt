@@ -1,0 +1,1 @@
+BombVault 10.8.3 brings the desktop app for Windows, Linux and macOS with disk images, disk copy and ransomware protection, starts a container's database along with it in a start test, adds an app lock to this app and signs in to Internxt and Filen with two-factor codes.

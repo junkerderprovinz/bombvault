@@ -1,1 +1,0 @@
-BombVault 10.8.1 bringt die Desktop-App für Windows und Linux: Sie sichert die Ordner eines Computers und kann mit den zwölf Wörtern deinem Server beitreten. Auf dem Server nennt BombVault jetzt einen beschädigten Snapshot, der die Sicherungen eines Repositorys verdeckt hat.
