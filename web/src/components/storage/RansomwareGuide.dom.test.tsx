@@ -5,7 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { I18nProvider, en } from "../../lib/i18n";
 
-const ADDRESS = "http://127.0.0.1:49731";
+const ADDRESS = "http://127.0.0.1:24731";
 
 const vault = { state: "missing" as "ready" | "missing" | "unsupported" | "occupied", installs: 0, installAnswer: { ok: true, state: "ready" } as Record<string, unknown> };
 const calls: string[] = [];

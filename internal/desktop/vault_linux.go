@@ -5,10 +5,8 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"net"
 	"os"
 	"os/exec"
-	"strconv"
 	"strings"
 
 	"github.com/junkerderprovinz/bombvault/internal/api"
@@ -92,7 +90,7 @@ func installVault(out io.Writer) int {
 }
 
 func serveVault() int {
-	ln, err := net.Listen("tcp", net.JoinHostPort("127.0.0.1", strconv.Itoa(vault.Port)))
+	ln, err := vault.Listen()
 	if err == nil {
 		err = vault.Serve(context.Background(), vault.Dir(), ln)
 	}

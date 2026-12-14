@@ -21,9 +21,10 @@ import (
 	restserver "github.com/restic/rest-server"
 )
 
-// Port is where the service listens, on the loopback only. It sits outside the
-// range rest-server and the usual development servers take.
-const Port = 49731
+// Port is where the service listens, on the loopback only. It sits below the
+// ranges the systems hand to outgoing connections (32768 and up on Linux, 49152
+// and up on Windows, where blocks of it are reserved for Hyper-V and WSL).
+const Port = 24731
 
 // canaryName is the file the service keeps in the folder for the delete test.
 const canaryName = ".bombvault-canary"
@@ -88,3 +89,13 @@ func RemoveProbe(path string) (protected bool, err error) {
 // Canary is the path of the file RemoveProbe tries to delete in the folder at
 // dir.
 func Canary(dir string) string { return filepath.Join(dir, canaryName) }
+
+// Listen opens the loopback port of the service.
+func Listen() (net.Listener, error) {
+	addr := net.JoinHostPort("127.0.0.1", strconv.Itoa(Port))
+	ln, err := net.Listen("tcp", addr)
+	if err != nil {
+		return nil, fmt.Errorf("the protected folder cannot listen on %s, another program may hold the port: %w", addr, err)
+	}
+	return ln, nil
+}

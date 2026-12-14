@@ -39,10 +39,10 @@ jobs:
           set -eu
           sudo sh -c "$(/tmp/bv/bombvault-desktop vault-install-script)" sh /tmp/bv/bombvault-desktop
           for _ in $(seq 30); do
-            curl -fs http://127.0.0.1:49731/healthz && break
+            curl -fs http://127.0.0.1:24731/healthz && break
             sleep 1
           done
-          curl -fs http://127.0.0.1:49731/healthz
+          curl -fs http://127.0.0.1:24731/healthz
       - name: Back up, then try to destroy the backup, as an unprivileged user
         run: |
           set -eu
@@ -82,14 +82,14 @@ jobs:
           if ($p.ExitCode -ne 0) { throw "install-vault exited with code $($p.ExitCode)" }
           $ok = $false
           foreach ($i in 1..30) {
-            try { Invoke-WebRequest -UseBasicParsing http://127.0.0.1:49731/healthz | Out-Null; $ok = $true; break } catch { Start-Sleep 1 }
+            try { Invoke-WebRequest -UseBasicParsing http://127.0.0.1:24731/healthz | Out-Null; $ok = $true; break } catch { Start-Sleep 1 }
           }
           if (-not $ok) { throw 'the service does not answer' }
           } catch {
             sc.exe query "BombVault Vault"
             sc.exe qc "BombVault Vault"
             Get-WinEvent -FilterHashtable @{LogName='System'; ProviderName='Service Control Manager'} -MaxEvents 15 | Format-List TimeCreated, Id, Message
-            Get-NetTCPConnection -LocalPort 49731 -ErrorAction SilentlyContinue | Format-Table
+            Get-NetTCPConnection -LocalPort 24731 -ErrorAction SilentlyContinue | Format-Table
             icacls "$env:ProgramData\BombVault\Vault"
             netsh int ipv4 show excludedportrange protocol=tcp
             netsh int ipv4 show dynamicport tcp

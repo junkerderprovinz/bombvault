@@ -6,9 +6,7 @@ import (
 	"fmt"
 	"io"
 	"log"
-	"net"
 	"os"
-	"strconv"
 
 	"github.com/junkerderprovinz/bombvault/internal/api"
 	"github.com/junkerderprovinz/bombvault/internal/elevate"
@@ -95,7 +93,7 @@ func uninstallVault(out io.Writer) int {
 // serveVault runs as winsvc.Vault.
 func serveVault() int {
 	err := winsvc.Vault.Run(func(ctx context.Context, _ <-chan winsvc.Event) error {
-		ln, err := net.Listen("tcp", net.JoinHostPort("127.0.0.1", strconv.Itoa(vault.Port)))
+		ln, err := vault.Listen()
 		if err == nil {
 			err = vault.Serve(ctx, vault.Dir(), ln)
 		}

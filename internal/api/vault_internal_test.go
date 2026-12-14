@@ -17,7 +17,7 @@ type fakeVault struct {
 }
 
 func (f *fakeVault) VaultState(context.Context) VaultState { return f.state }
-func (f *fakeVault) VaultAddress() string                  { return "http://127.0.0.1:49731" }
+func (f *fakeVault) VaultAddress() string                  { return "http://127.0.0.1:24731" }
 
 func (f *fakeVault) InstallVault(context.Context) error {
 	f.installs++
@@ -36,7 +36,7 @@ func TestTheVaultStateFollowsItsSetup(t *testing.T) {
 	}
 	f.svc.SetVaultSetup(&fakeVault{state: VaultMissing})
 	res := f.do(http.MethodGet, "/api/desktop/vault", nil)
-	if res["state"] != string(VaultMissing) || res["address"] != "http://127.0.0.1:49731" {
+	if res["state"] != string(VaultMissing) || res["address"] != "http://127.0.0.1:24731" {
 		t.Errorf("with a setup = %v, want its state and address", res)
 	}
 }
@@ -90,7 +90,7 @@ func TestTheVaultTestReportsTheVerdict(t *testing.T) {
 
 func TestABackupIntoTheVaultIsRefusedWhileAnotherProgramHoldsItsPort(t *testing.T) {
 	f := newPlacementFixture(t)
-	into := store.Settings{FilesPath: "rest:http://127.0.0.1:49731/files"}
+	into := store.Settings{FilesPath: "rest:http://127.0.0.1:24731/files"}
 	elsewhere := store.Settings{FilesPath: "rest:http://nas:8000/files"}
 
 	f.svc.SetVaultSetup(&fakeVault{state: VaultOccupied})
