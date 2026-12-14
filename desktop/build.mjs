@@ -1,22 +1,24 @@
-// Builds BombVault's desktop app for the system it runs on into
-// desktop/build/bin: BombVault.exe on Windows, the bare program on Linux, or
-// with --appimage a BombVault AppImage in its place. With --installer,
+// Builds BombVault's desktop app for the system and processor it runs on
+// into desktop/build/bin: BombVault.exe on Windows, the bare program on
+// Linux, or with --appimage a BombVault AppImage in its place, and
+// BombVault.app on macOS, with --dmg also BombVault.dmg. With --installer,
 // Windows also gets desktop/build/installer/BombVault-installer.exe, built
 // from desktop/installer with PommelPorter.
 //
-//     node desktop/build.mjs [--appimage] [--installer]
+//     node desktop/build.mjs [--appimage] [--installer] [--dmg]
 //
 // It builds the interface into web/dist, which the instance embeds, draws the
 // icons from .github/assets/icon.svg, packs the restic and rclone the
 // container ships (versions from the Dockerfile, checked by
 // scripts/fetch-tool.sh) into the program, on Linux with the disk image
-// helper from cmd/bombvault-imager, and links it with the Wails CLI of
-// the version go.mod names. Windows links without cgo, Linux against GTK 3
-// and WebKitGTK 4.1. Needs web/node_modules and @resvg/resvg-js installed
+// helper from cmd/bombvault-imager (macOS has no disk images and no helper),
+// and links it with the Wails CLI of the version go.mod names. Windows links
+// without cgo, Linux against GTK 3 and WebKitGTK 4.1, macOS against the
+// system's WebKit. Needs web/node_modules and @resvg/resvg-js installed
 // globally. BV_VERSION sets the version the program reports.
 
 import { execSync, spawnSync } from 'node:child_process'
-import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -27,8 +29,12 @@ const root = dirname(here)
 const build = join(here, 'build')
 const bin = join(build, 'bin')
 const windows = process.platform === 'win32'
+const macos = process.platform === 'darwin'
+const goos = windows ? 'windows' : macos ? 'darwin' : 'linux'
+const goarch = process.arch === 'arm64' ? 'arm64' : 'amd64'
 const appimage = process.argv.includes('--appimage')
 const installer = process.argv.includes('--installer')
+const dmg = process.argv.includes('--dmg')
 
 function run(command, args, cwd = here, env = {}) {
   // npm is a batch file on Windows, which only a shell starts.
@@ -62,12 +68,11 @@ mkdirSync(join(build, 'tools'), { recursive: true })
 // Vite keeps what earlier builds left in web/dist, and the program would
 // carry all of it.
 rmSync(join(root, 'web', 'dist', 'assets'), { recursive: true, force: true })
-run('npm', ['run', 'build'], join(root, 'web'), { VITE_DISK_IMAGES: 'on' })
+run('npm', ['run', 'build'], join(root, 'web'), { VITE_DISK_IMAGES: macos ? 'off' : 'on' })
 
 // The same restic and rclone as the container, by the versions its
 // Dockerfile pins.
 const dockerfile = readFileSync(join(root, 'Dockerfile'), 'utf8')
-const goarch = process.arch === 'arm64' ? 'arm64' : 'amd64'
 const fetched = join(build, 'fetched')
 for (const tool of ['restic', 'rclone']) {
   const pinned = dockerfile.match(new RegExp(`ARG ${tool.toUpperCase()}_VERSION=(\\S+)`))?.[1]
@@ -75,12 +80,12 @@ for (const tool of ['restic', 'rclone']) {
     console.error(`the Dockerfile pins no ${tool} version`)
     process.exit(1)
   }
-  run('sh', [join(root, 'scripts', 'fetch-tool.sh'), tool, pinned, goarch, fetched, windows ? 'windows' : 'linux'])
+  run('sh', [join(root, 'scripts', 'fetch-tool.sh'), tool, pinned, goarch, fetched, goos])
 }
 // The disk image helper runs as root once the person allows whole-disk
 // backups, copied out of the app to a root-owned place, so it is linked
 // static and small.
-if (!windows) {
+if (goos === 'linux') {
   run('go', ['build', '-trimpath', '-buildvcs=false', '-ldflags', `-s -w -X main.version=${version}`, '-o', join(fetched, 'bombvault-imager'), './cmd/bombvault-imager'],
     root, { CGO_ENABLED: '0' })
 }
@@ -165,11 +170,11 @@ if (windows) {
     fixed: { file_version: `${numbers}.0`, product_version: `${numbers}.0` },
     info: { '0409': { ProductVersion: version, CompanyName: 'junkerderprovinz', FileDescription: 'BombVault', ProductName: 'BombVault', Comments: "Backups of this computer's folders" } },
   }, null, '\t'))
-  const syso = join(here, 'wails_windows_amd64.syso')
-  wails3('generate', 'syso', '-arch', 'amd64', '-icon', 'build/windows/icon.ico', '-manifest', 'build/windows/wails.exe.manifest', '-info', 'build/windows/info.json', '-out', syso)
+  const syso = join(here, `wails_windows_${goarch}.syso`)
+  wails3('generate', 'syso', '-arch', goarch, '-icon', 'build/windows/icon.ico', '-manifest', 'build/windows/wails.exe.manifest', '-info', 'build/windows/info.json', '-out', syso)
   try {
     run('go', ['build', '-tags', 'production', '-trimpath', '-buildvcs=false', '-ldflags', `${ldflags} -H windowsgui`, '-o', join(bin, 'BombVault.exe'), '.'],
-      here, { GOOS: 'windows', GOARCH: 'amd64', CGO_ENABLED: '0' })
+      here, { GOOS: 'windows', GOARCH: goarch, CGO_ENABLED: '0' })
   } finally {
     // Go links every .syso in the package, so none may be left lying around.
     rmSync(syso, { force: true })
@@ -183,18 +188,80 @@ if (windows) {
     mkdirSync(join(work, 'payload'), { recursive: true })
     cpSync(join(bin, 'BombVault.exe'), join(work, 'payload', 'BombVault.exe'))
     cpSync(join(root, '.github', 'assets', 'icon.svg'), join(work, 'logo.svg'))
-    const syso = join(dir, 'installer_windows_amd64.syso')
-    wails3('generate', 'syso', '-arch', 'amd64', '-icon', 'build/windows/icon.ico', '-manifest', 'installer/installer.manifest', '-info', 'build/windows/info.json', '-out', syso)
+    const syso = join(dir, `installer_windows_${goarch}.syso`)
+    wails3('generate', 'syso', '-arch', goarch, '-icon', 'build/windows/icon.ico', '-manifest', 'installer/installer.manifest', '-info', 'build/windows/info.json', '-out', syso)
     const out = join(build, 'installer', 'BombVault-installer.exe')
     try {
       run('go', ['build', '-trimpath', '-buildvcs=false', '-ldflags', `-s -w -H windowsgui -X main.version=${numbers}`, '-o', out, '.'],
-        dir, { GOOS: 'windows', GOARCH: 'amd64', CGO_ENABLED: '0' })
+        dir, { GOOS: 'windows', GOARCH: goarch, CGO_ENABLED: '0' })
     } finally {
       rmSync(syso, { force: true })
       rmSync(work, { recursive: true, force: true })
     }
     console.log(`built ${out}`)
   }
+} else if (macos) {
+  const app = join(bin, 'BombVault.app')
+  const contents = join(app, 'Contents')
+  mkdirSync(join(contents, 'MacOS'), { recursive: true })
+  mkdirSync(join(contents, 'Resources'), { recursive: true })
+  const floor = '11.0'
+  run('go', ['build', '-tags', 'production', '-trimpath', '-buildvcs=false', '-ldflags', ldflags, '-o', join(contents, 'MacOS', 'BombVault'), '.'],
+    here, { CGO_ENABLED: '1', CGO_CFLAGS: `-mmacosx-version-min=${floor}`, CGO_LDFLAGS: `-mmacosx-version-min=${floor}` })
+
+  const iconset = join(build, 'AppIcon.iconset')
+  mkdirSync(iconset, { recursive: true })
+  for (const size of [16, 32, 128, 256, 512]) {
+    writeFileSync(join(iconset, `icon_${size}x${size}.png`), render(size).asPng())
+    writeFileSync(join(iconset, `icon_${size}x${size}@2x.png`), render(size * 2).asPng())
+  }
+  run('iconutil', ['-c', 'icns', iconset, '-o', join(contents, 'Resources', 'BombVault.icns')])
+  rmSync(iconset, { recursive: true, force: true })
+
+  writeFileSync(join(contents, 'Info.plist'), `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleExecutable</key>
+	<string>BombVault</string>
+	<key>CFBundleIconFile</key>
+	<string>BombVault</string>
+	<key>CFBundleIdentifier</key>
+	<string>com.junkerderprovinz.bombvault.desktop</string>
+	<key>CFBundleName</key>
+	<string>BombVault</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>${numbers}</string>
+	<key>CFBundleVersion</key>
+	<string>${numbers}</string>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.utilities</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>${floor}</string>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSHumanReadableCopyright</key>
+	<string>junkerderprovinz</string>
+</dict>
+</plist>
+`)
+  // Apple silicon refuses code without a signature. The ad-hoc one proves
+  // the bundle is whole, it does not name a developer.
+  run('codesign', ['--force', '--deep', '--sign', '-', app])
+
+  if (dmg) {
+    const stage = join(build, 'dmg')
+    mkdirSync(stage, { recursive: true })
+    cpSync(app, join(stage, 'BombVault.app'), { recursive: true, verbatimSymlinks: true })
+    symlinkSync('/Applications', join(stage, 'Applications'))
+    run('hdiutil', ['create', '-volname', 'BombVault', '-srcfolder', stage, '-format', 'UDZO', '-ov', join(bin, 'BombVault.dmg')])
+    rmSync(stage, { recursive: true, force: true })
+  }
+  console.log(`built ${bin}`)
 } else {
   const exe = join(bin, 'bombvault-desktop')
   run('go', ['build', '-tags', 'production,gtk3', '-trimpath', '-buildvcs=false', '-ldflags', ldflags, '-o', exe, '.'], here, { CGO_ENABLED: '1' })

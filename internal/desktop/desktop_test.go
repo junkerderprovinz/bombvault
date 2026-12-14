@@ -276,3 +276,23 @@ func TestASecondInstanceOnTheSameDataFolderIsRefused(t *testing.T) {
 	}
 	again.Close(false)
 }
+
+func TestTheLaunchAgentStartsTheAppInTheTray(t *testing.T) {
+	plist := launchAgent("/Applications/BombVault.app/Contents/MacOS/BombVault", []string{TrayFlag})
+	for _, want := range []string{
+		"<key>Label</key>\n\t<string>" + launchAgentLabel + "</string>",
+		"<string>/Applications/BombVault.app/Contents/MacOS/BombVault</string>\n\t\t<string>--tray</string>",
+		"<key>RunAtLoad</key>\n\t<true/>",
+	} {
+		if !strings.Contains(plist, want) {
+			t.Errorf("plist lacks %q:\n%s", want, plist)
+		}
+	}
+}
+
+func TestTheLaunchAgentEscapesMarkupInThePath(t *testing.T) {
+	plist := launchAgent("/Users/a&b/<BombVault>", nil)
+	if !strings.Contains(plist, "<string>/Users/a&amp;b/&lt;BombVault&gt;</string>") {
+		t.Errorf("path is not escaped:\n%s", plist)
+	}
+}

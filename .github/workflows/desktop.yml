@@ -1,9 +1,10 @@
 name: Desktop
 
-# Builds the desktop app for Windows and Linux with desktop/build.mjs. A push
-# or pull request checks that it builds, installs and starts; a version tag
-# also attaches the installer, the portable program, the AppImage and
-# SHA256SUMS to the release of that tag.
+# Builds the desktop app for Windows, Linux and macOS with desktop/build.mjs,
+# each on a runner of its own processor. A push or pull request checks that it
+# builds, installs and starts; a version tag also attaches the installers, the
+# portable programs, the AppImages, the disk images of macOS and SHA256SUMS to
+# the release of that tag.
 on:
   push:
     branches: [main, integration/desktop, "feat/desktop-*"]
@@ -38,11 +39,29 @@ jobs:
           - os: windows-latest
             slug: windows
             args: --installer
+            name: windows
+          - os: windows-11-arm
+            slug: windows-arm64
+            args: --installer
+            name: windows-arm64
           # The AppImage carries GTK and WebKitGTK but takes glibc from the
           # system, so it is linked on the oldest Ubuntu it is meant to run on.
           - os: ubuntu-22.04
             slug: linux
             args: --appimage
+            name: linux-x86_64
+          - os: ubuntu-22.04-arm
+            slug: linux-arm64
+            args: --appimage
+            name: linux-aarch64
+          - os: macos-latest
+            slug: macos-arm64
+            args: --dmg
+            name: macos-arm64
+          - os: macos-15-intel
+            slug: macos-x86_64
+            args: --dmg
+            name: macos-x86_64
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     defaults:
@@ -87,13 +106,20 @@ jobs:
         run: |
           set -eu
           mkdir -p dist
-          if [ "$RUNNER_OS" = Windows ]; then
-            cp desktop/build/bin/BombVault.exe dist/bombvault-windows-portable.exe
-            cp desktop/build/installer/BombVault-installer.exe dist/bombvault-windows-installer.exe
-          else
-            cp desktop/build/bin/*.AppImage dist/bombvault-linux-x86_64.AppImage
-            chmod +x dist/bombvault-linux-x86_64.AppImage
-          fi
+          name=bombvault-${{ matrix.name }}
+          case "$RUNNER_OS" in
+          Windows)
+            cp desktop/build/bin/BombVault.exe "dist/$name-portable.exe"
+            cp desktop/build/installer/BombVault-installer.exe "dist/$name-installer.exe"
+            ;;
+          macOS)
+            cp desktop/build/bin/BombVault.dmg "dist/$name.dmg"
+            ;;
+          *)
+            cp desktop/build/bin/*.AppImage "dist/$name.AppImage"
+            chmod +x "dist/$name.AppImage"
+            ;;
+          esac
           ls -l dist
 
       # A silent install leaves the autostart choice unticked. status starts
@@ -103,7 +129,7 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          $setup = Start-Process -FilePath dist/bombvault-windows-installer.exe -ArgumentList '/S' -Wait -PassThru
+          $setup = Start-Process -FilePath dist/bombvault-${{ matrix.name }}-installer.exe -ArgumentList '/S' -Wait -PassThru
           if ($setup.ExitCode -ne 0) { throw "the installer exited with code $($setup.ExitCode)" }
           $key = 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\BombVault'
           $entry = Get-ItemProperty $key -ErrorAction SilentlyContinue
@@ -115,7 +141,7 @@ jobs:
 
           # An update over the copy just installed has to leave one rule and
           # the disk reader running.
-          $again = Start-Process -FilePath dist/bombvault-windows-installer.exe -ArgumentList '/S' -Wait -PassThru
+          $again = Start-Process -FilePath dist/bombvault-${{ matrix.name }}-installer.exe -ArgumentList '/S' -Wait -PassThru
           if ($again.ExitCode -ne 0) { throw "the update exited with code $($again.ExitCode)" }
           $rules = @(Get-NetFirewallRule -DisplayName 'BombVault local network' -ErrorAction SilentlyContinue)
           if ($rules.Count -ne 1) { throw "the installer left $($rules.Count) firewall rules, want one" }
@@ -153,7 +179,7 @@ jobs:
         working-directory: ${{ runner.temp }}
         run: |
           set -eu
-          "$GITHUB_WORKSPACE/dist/bombvault-linux-x86_64.AppImage" --appimage-extract > /dev/null
+          "$GITHUB_WORKSPACE/dist/bombvault-${{ matrix.name }}.AppImage" --appimage-extract > /dev/null
           code=0
           squashfs-root/AppRun status || code=$?
           if [ "$code" -ne 3 ]; then
@@ -162,6 +188,27 @@ jobs:
           fi
           ~/.local/state/bombvault-desktop/bin/restic version
           ~/.local/state/bombvault-desktop/bin/rclone version | head -1
+
+      # The disk image is opened as a person would, then the bundle's own
+      # program unpacks restic and rclone before it answers.
+      - name: Open the disk image and start the app
+        if: runner.os == 'macOS'
+        run: |
+          set -eu
+          mnt=$(mktemp -d)
+          hdiutil attach "dist/bombvault-${{ matrix.name }}.dmg" -mountpoint "$mnt" -nobrowse -quiet
+          trap 'hdiutil detach "$mnt" -quiet' EXIT
+          app="$mnt/BombVault.app"
+          codesign --verify --deep --strict "$app"
+          lipo -archs "$app/Contents/MacOS/BombVault"
+          code=0
+          "$app/Contents/MacOS/BombVault" status || code=$?
+          if [ "$code" -ne 3 ]; then
+            echo "::error::status exited with code $code, want 3 for an instance that does not run"
+            exit 1
+          fi
+          ~/Library/Application\ Support/BombVault/Data/bin/restic version
+          ~/Library/Application\ Support/BombVault/Data/bin/rclone version | head -1
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:

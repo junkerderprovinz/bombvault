@@ -18,8 +18,10 @@ var appKeyRe = regexp.MustCompile(`^[0-9a-f]{64}$`)
 
 // Config holds all process-level configuration for bombvault.
 type Config struct {
-	AppKey         string
-	DataDir        string
+	AppKey  string
+	DataDir string
+	// CacheDir holds restic's cache. Empty keeps it below DataDir.
+	CacheDir       string
 	HostMountRoot  string
 	HostSourceRoot string
 	// SectionRoot is the folder, relative to HostMountRoot, that a section

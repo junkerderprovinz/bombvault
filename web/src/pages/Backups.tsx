@@ -47,6 +47,7 @@ import {
 } from "../lib/api";
 import { ENTRY_KIND, type EntryKind } from "../lib/backupEntry";
 import {
+  DISK_IMAGES,
   NOT_INSTALLED,
   TILE_KINDS,
   addStart,
@@ -518,8 +519,8 @@ export function Backups() {
             </div>
           )}
           <NodeSections nodes={nodes} kinds={nodeKinds} firstHue={1} />
-          {desktopApp && <DiskSets firstHue={1} />}
-          {desktopApp && <CloneCard hueIndex={3} />}
+          {desktopApp && DISK_IMAGES && <DiskSets firstHue={1} />}
+          {desktopApp && DISK_IMAGES && <CloneCard hueIndex={3} />}
         </>
       )}
 

@@ -1,8 +1,8 @@
 # Desktop app
 
-The desktop app backs up folders on a Windows or Linux computer. BombVault runs inside the app with its own schedule and its own storage locations, and its interface opens in the app's window. Nobody else on the network can reach it. The computer can also join your BombVault server with the server's twelve-word phrase and show up there next to your other instances.
+The desktop app backs up folders on a Windows, Linux or macOS computer. BombVault runs inside the app with its own schedule and its own storage locations, and its interface opens in the app's window. Nobody else on the network can reach it. The computer can also join your BombVault server with the server's twelve-word phrase and show up there next to your other instances.
 
-It backs up the folders you pick and, if you like, images of whole disks, see [Whole-disk images](#images).
+It backs up the folders you pick and, on Windows and Linux, if you like, images of whole disks, see [Whole-disk images](#images).
 
 ## Installing {#install}
 
@@ -12,8 +12,13 @@ Every release has the desktop app on its [release page](https://github.com/junke
 | --- | --- |
 | [`bombvault-windows-installer.exe`](https://github.com/junkerderprovinz/bombvault/releases/latest/download/bombvault-windows-installer.exe) | Windows 10 and 11, installed for everyone on the computer |
 | [`bombvault-windows-portable.exe`](https://github.com/junkerderprovinz/bombvault/releases/latest/download/bombvault-windows-portable.exe) | Windows, the program alone without an installer |
+| [`bombvault-windows-arm64-installer.exe`](https://github.com/junkerderprovinz/bombvault/releases/latest/download/bombvault-windows-arm64-installer.exe) | Windows 11 on ARM, installed for everyone on the computer |
+| [`bombvault-windows-arm64-portable.exe`](https://github.com/junkerderprovinz/bombvault/releases/latest/download/bombvault-windows-arm64-portable.exe) | Windows 11 on ARM, the program alone without an installer |
 | [`bombvault-linux-x86_64.AppImage`](https://github.com/junkerderprovinz/bombvault/releases/latest/download/bombvault-linux-x86_64.AppImage) | Linux on x86-64 with GTK 3 and WebKitGTK 4.1 |
-| [`SHA256SUMS`](https://github.com/junkerderprovinz/bombvault/releases/latest/download/SHA256SUMS) | The checksums of the three files |
+| [`bombvault-linux-aarch64.AppImage`](https://github.com/junkerderprovinz/bombvault/releases/latest/download/bombvault-linux-aarch64.AppImage) | Linux on ARM64 with GTK 3 and WebKitGTK 4.1 |
+| [`bombvault-macos-arm64.dmg`](https://github.com/junkerderprovinz/bombvault/releases/latest/download/bombvault-macos-arm64.dmg) | macOS 11 or newer on Apple silicon |
+| [`bombvault-macos-x86_64.dmg`](https://github.com/junkerderprovinz/bombvault/releases/latest/download/bombvault-macos-x86_64.dmg) | macOS 11 or newer on an Intel Mac |
+| [`SHA256SUMS`](https://github.com/junkerderprovinz/bombvault/releases/latest/download/SHA256SUMS) | The checksums of all the files |
 
 restic and rclone are built into the program, so nothing else needs to be installed.
 
@@ -28,9 +33,20 @@ chmod +x bombvault-linux-x86_64.AppImage
 ./bombvault-linux-x86_64.AppImage
 ```
 
-To have it start in the tray when you sign in, run `./bombvault-linux-x86_64.AppImage install-unit` once. If you move the AppImage later, run it again from the new place.
+To have it start in the tray when you sign in, run `./bombvault-linux-x86_64.AppImage install-unit` once. If you move the AppImage later, run it again from the new place. On an ARM64 computer, use `bombvault-linux-aarch64.AppImage` the same way.
 
-The desktop app doesn't update itself. **Settings, Info** says when a new release is out, and you install it over the old one the same way.
+**Windows on ARM:** use the files with `arm64` in their names. The installer refuses to install on a computer of the other kind, so you can't pick the wrong one by accident.
+
+**macOS:** open the disk image and drag BombVault to **Applications**. The app isn't signed with an Apple developer certificate and isn't notarized, so macOS blocks it the first time:
+
+1. Open BombVault from **Applications**. macOS says it can't check the app for malicious software.
+2. Open **System Settings, Privacy & Security**, scroll to the message about BombVault and choose **Open Anyway**. Confirm with your password.
+
+On macOS 10.15 and 11 to 14, a right click on the app and **Open** does the same. You only do this once. If you prefer a terminal, `xattr -dr com.apple.quarantine /Applications/BombVault.app` lifts the block. To have BombVault start in the tray when you sign in, run `/Applications/BombVault.app/Contents/MacOS/BombVault install-unit` once.
+
+On a Mac the app backs up folders only. It has no whole-disk images and doesn't write the rescue stick. It asks for access to folders such as Documents or Desktop the first time it reads them, and a backup of folders macOS protects needs **Full Disk Access** for BombVault under **System Settings, Privacy & Security**.
+
+The desktop app doesn't update itself. **Settings, Info** says when a new release is out, and you install it over the old one the same way, with the file for your system and processor.
 
 ## First start {#first-start}
 
@@ -57,6 +73,7 @@ Until you pick another place, backups go to a folder on this computer:
 
 - Windows: `%LOCALAPPDATA%\BombVault Desktop\Backups`
 - Linux: `~/.local/share/bombvault-desktop`
+- macOS: `~/Library/Application Support/BombVault/Backups`
 
 Under **Storage locations** you can add others: a folder on another drive, such as a USB disk, or a remote that restic or rclone reaches, such as `rest:`, `s3:` or `rclone:`. With more than one location, BombVault copies each backup to the others right after it is made. **Copies on their own plan** gives the copies a schedule of their own instead.
 
@@ -70,7 +87,7 @@ If the computer was lost or set up again, install BombVault, open **Restore** an
 
 ## Whole-disk images {#images}
 
-Besides folders, the desktop app takes images of whole disks under **Backup, Images**: every partition of the disks you pick, on a schedule and keep rule of their own. After the first image, only the blocks that changed are stored. A run waits while the computer is on battery. The portable Windows program can't take images, only the installed Windows app and the AppImage can.
+Besides folders, the desktop app takes images of whole disks under **Backup, Images**: every partition of the disks you pick, on a schedule and keep rule of their own. After the first image, only the blocks that changed are stored. A run waits while the computer is on battery. The portable Windows program can't take images, only the installed Windows app and the AppImage can. The macOS app takes no images.
 
 ### The disk helper {#imager}
 
@@ -115,17 +132,20 @@ Without that, the computer keeps its own folders and schedule. To have the serve
 
 ## Where the files are {#files}
 
-| | Windows | Linux |
-| --- | --- | --- |
-| Database, logs, restic and rclone | `%LOCALAPPDATA%\BombVault Desktop\Data` | `~/.local/state/bombvault-desktop` |
-| APP_KEY | `%LOCALAPPDATA%\BombVault Desktop\Data\app.key` | `~/.config/bombvault-desktop/app.key` |
-| Backups, until you pick another place | `%LOCALAPPDATA%\BombVault Desktop\Backups` | `~/.local/share/bombvault-desktop` |
-| Restored files | `%USERPROFILE%\BombVault\Restored` | `~/BombVault/Restored` |
+| | Windows | Linux | macOS |
+| --- | --- | --- | --- |
+| Database, logs, restic and rclone | `%LOCALAPPDATA%\BombVault Desktop\Data` | `~/.local/state/bombvault-desktop` | `~/Library/Application Support/BombVault/Data` |
+| APP_KEY | `%LOCALAPPDATA%\BombVault Desktop\Data\app.key` | `~/.config/bombvault-desktop/app.key` | `~/Library/Application Support/BombVault/Config/app.key` |
+| Backups, until you pick another place | `%LOCALAPPDATA%\BombVault Desktop\Backups` | `~/.local/share/bombvault-desktop` | `~/Library/Application Support/BombVault/Backups` |
+| restic's cache | in the data folder | in the data folder | `~/Library/Caches/BombVault` |
+| Restored files | `%USERPROFILE%\BombVault\Restored` | `~/BombVault/Restored` | `~/BombVault/Restored` |
 
 ## Uninstalling {#uninstall}
 
 **Windows installer:** uninstall BombVault under **Settings, Apps**. The uninstaller also removes the sign-in start of every account, the disk helper and the firewall rule the installer added for UDP 8751 and 8753, so your server can find the computer on a private network.
 
 **Windows portable and Linux:** run the program with `uninstall-unit` once to remove the sign-in start, on Linux also with `uninstall-imager` if you set up the disk helper, quit it from the tray and delete the file.
+
+**macOS:** run `/Applications/BombVault.app/Contents/MacOS/BombVault uninstall-unit` once to remove the sign-in start, quit BombVault from the menu bar icon and drag the app to the Bin.
 
 Uninstalling leaves your backups, the database and the APP_KEY where they are, so a new install picks up where the old one left off. To remove everything, delete the folders in the table above as well. Delete the backups only if you need nothing in them any more.

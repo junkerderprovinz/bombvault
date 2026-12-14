@@ -123,7 +123,7 @@ func Start(cfg config.Config, st *store.Repo, h Host) *Core {
 	// Under the data folder restic's cache survives a restart. Without it every
 	// run after one downloads the repository index again, which off-site is
 	// ruinous (#95).
-	cacheDir := filepath.Join(cfg.DataDir, "cache", "restic")
+	cacheDir := filepath.Join(cmp.Or(cfg.CacheDir, filepath.Join(cfg.DataDir, "cache")), "restic")
 	if err := os.MkdirAll(cacheDir, 0o750); err != nil {
 		log.Printf("main: could not create restic cache dir %s: %v (falling back to restic default)", cacheDir, err)
 		cacheDir = ""
