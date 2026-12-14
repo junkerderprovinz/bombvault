@@ -53,9 +53,9 @@ rclone)
 	file=rclone-v$version-$rcloneos-$arch.zip
 	curl -fsSL -o SHA256SUMS "$url/SHA256SUMS" -o "$file" "$url/$file"
 	# The sums are clearsigned. Lines outside the signed block still pass
-	# gpgv, so only what it writes out is trusted.
-	gpgv --keyring ./keyring.gpg --output sums SHA256SUMS
-	if [ ! -f sums ]; then gpgv --version >&2; ls -la >&2; fi
+	# gpgv, so only what it writes out is trusted. It writes to stdout
+	# because gpgv 2.5 on macOS leaves --output files as sums.part.
+	gpgv --keyring ./keyring.gpg --output - SHA256SUMS >sums
 	;;
 *)
 	echo "unknown tool: $tool" >&2
