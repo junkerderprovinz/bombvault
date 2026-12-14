@@ -125,13 +125,26 @@ func startMount(point string, opts []string, tree *diskimage.Tree) (*mountedFS, 
 			close(failed)
 		}
 	}()
+	deadline := time.After(mountReady)
 	select {
 	case <-fsys.ready:
-		return m, nil
 	case <-failed:
 		return nil, fmt.Errorf("could not mount the image at %s", point)
-	case <-time.After(mountReady):
+	case <-deadline:
 		return nil, fmt.Errorf("mounting the image at %s took too long", point)
+	}
+	// The file system starts before WinFsp gives it the drive letter.
+	for {
+		if _, err := os.Stat(point + `\`); err == nil {
+			return m, nil
+		}
+		select {
+		case <-failed:
+			return nil, fmt.Errorf("could not mount the image at %s", point)
+		case <-deadline:
+			return nil, fmt.Errorf("the drive %s did not show up", point)
+		case <-time.After(50 * time.Millisecond):
+		}
 	}
 }
 
