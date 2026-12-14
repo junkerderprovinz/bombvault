@@ -4681,16 +4681,34 @@ func (s *Service) releaseStatsRun(key string) {
 // domain+source. The throttle is read again once the slot is taken: a caller
 // that checked it while another sample was still running, and claims the slot
 // after that sample wrote its row, would otherwise measure the repo again.
+//
+// restic stats reads without a lock, so a prune or forget of the domain would
+// delete packs under the walk (#583). The sample holds the domain as a
+// follow-up instead, which gives way to whatever asks for the domain, and its
+// time bound starts once it holds it. A sample that gave way is no failure.
 func (s *Service) collectStatsGuarded(ctx context.Context, domain, source string) error {
 	key := domain + "/" + source
 	if !s.claimStatsRun(key) {
 		return nil
 	}
 	defer s.releaseStatsRun(key)
+	ctx, giveWay := context.WithCancel(ctx)
+	defer giveWay()
+	unlock, ok := s.waitFollowUpLock(ctx, domain, "maintenance", statsLockPoll, giveWay)
+	if !ok {
+		return nil
+	}
+	defer unlock()
 	if s.statsSampledRecently(domain, source) {
 		return nil
 	}
-	return s.CollectStats(ctx, domain, source)
+	cctx, cancel := context.WithTimeout(ctx, s.statsTimeout(domain, source))
+	defer cancel()
+	err := s.CollectStats(cctx, domain, source)
+	if ctx.Err() != nil {
+		return nil
+	}
+	return err
 }
 
 // statsSampledRecently reports whether domain+source already has a sample
@@ -4752,11 +4770,16 @@ func (s *Service) WaitForSamples() {
 // statsLocalTimeout and statsRemoteTimeout bound one background size sample,
 // so a wedged restic cannot leak a goroutine. Walking every snapshot across a
 // network fetches the trees over that link, which takes far longer than on a
-// local disk, and the walk takes no lock, so the longer bound holds up nothing.
+// local disk, and the walk gives way to anything that asks for its domain, so
+// the longer bound holds up nothing.
 var (
 	statsLocalTimeout  = 5 * time.Minute
 	statsRemoteTimeout = time.Hour
 )
+
+// statsLockPoll is how often a waiting sample asks for its domain again. A
+// sample after a single backup starts while that backup still holds it.
+var statsLockPoll = 15 * time.Second
 
 // statsTimeout is the bound for sampling domain+source: the remote one for an
 // off-site copy and for a primary that lives on a remote backend.
@@ -4770,20 +4793,16 @@ func (s *Service) statsTimeout(domain, source string) time.Duration {
 	return statsLocalTimeout
 }
 
-// sampleInBackground takes one guarded sample under its own bound, for callers
-// that do not wait for it. A sample that runs out of time says nothing about
-// the backups and nothing reads a missing sample as a fault, so it is logged as
-// what happens next. One that BombVault stopping ends is not logged at all, nor
-// one of a section without a storage location, which the pages show. Any other
-// error is a failure.
+// sampleInBackground takes one guarded sample, for callers that do not wait
+// for it. A sample that runs out of time says nothing about the backups and
+// nothing reads a missing sample as a fault, so it is logged as what happens
+// next. One that BombVault stopping ends is not logged at all, nor one of a
+// section without a storage location, which the pages show. Any other error is
+// a failure.
 func (s *Service) sampleInBackground(ctx context.Context, domain, source string) {
-	limit := s.statsTimeout(domain, source)
-	cctx, cancel := context.WithTimeout(ctx, limit)
-	defer cancel()
-	err := s.collectStatsGuarded(cctx, domain, source)
+	err := s.collectStatsGuarded(ctx, domain, source)
 	switch {
 	case err == nil:
-	case ctx.Err() != nil:
 	case errors.Is(err, ErrNoLocation):
 	case errors.Is(err, context.DeadlineExceeded):
 		// A repository that needs longer than the bound needs it every time, and
@@ -4794,6 +4813,7 @@ func (s *Service) sampleInBackground(ctx context.Context, domain, source string)
 		}
 		s.statsGaveUp[domain+"/"+source] = time.Now()
 		s.statsMu.Unlock()
+		limit := s.statsTimeout(domain, source)
 		log.Printf("api: stats: %s/%s: measuring the repository size took longer than %d minutes and was stopped; it is measured again in %d hours. Backups are not affected.", domain, source, int(limit.Minutes()), int(repoStatsMinInterval.Hours())) //nolint:gosec // G706: domain/source are fixed-whitelist values
 	default:
 		log.Printf("api: stats: %s/%s: collect failed (backups are not affected): %v", domain, source, err) //nolint:gosec // G706: domain/source are fixed-whitelist values
