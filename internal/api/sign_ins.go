@@ -219,7 +219,7 @@ func (s *Service) signInFromSaved(req *draftRequest) error {
 		req.Settings = map[string]string{}
 	}
 	if p.Route == remotes.RouteRest {
-		req.Settings["user"], req.Settings["pass"] = c.RESTUser, c.RESTPassword
+		req.Settings["user"], req.savedRestPassword = c.RESTUser, c.RESTPassword
 		return nil
 	}
 	req.Settings["access_key_id"], req.Settings["secret_access_key"] = c.S3KeyID, c.S3Secret

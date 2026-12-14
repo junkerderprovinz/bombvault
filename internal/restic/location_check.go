@@ -34,7 +34,7 @@ func CheckLocation(loc string) error {
 		refused = strings.HasPrefix(strings.TrimPrefix(loc, "rclone:"), "-")
 	}
 	if refused {
-		return fmt.Errorf("%w: %s", ErrLocationReadsAsOption, redact.Credentials(loc))
+		return fmt.Errorf("%w: %s", ErrLocationReadsAsOption, redact.MaskCredentials(loc))
 	}
 	return nil
 }

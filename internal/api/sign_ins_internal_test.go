@@ -323,7 +323,7 @@ func TestAWizardSignsInWithASavedSignInItNames(t *testing.T) {
 	if err := s.signInFromSaved(&req); err != nil {
 		t.Fatal(err)
 	}
-	if req.Settings["user"] != "u" || req.Settings["pass"] != "p" {
+	if req.Settings["user"] != "u" || req.restPassword() != "p" {
 		t.Fatalf("draft settings = %v", req.Settings)
 	}
 	d, err := s.SaveNewDestination(t.Context(), req)
@@ -613,5 +613,29 @@ func TestAPullSourceWhoseSignInIsGoneDoesNotBorrowTheDefault(t *testing.T) {
 		if slices.Contains(env, "RESTIC_REST_PASSWORD=our secret") {
 			t.Fatal("the pull source was opened with this instance's default sign-in")
 		}
+	}
+}
+
+func TestASavedRestSignInKeepsItsPasswordOutOfTheDraftSettings(t *testing.T) {
+	s := unraidNotifyService(t, nil)
+	if err := s.SetCloudCredSets([]CloudCredSet{{ID: "nas", Name: "NAS", CloudCreds: CloudCreds{RESTUser: "u", RESTPassword: "p"}}}); err != nil {
+		t.Fatal(err)
+	}
+	req := draftRequest{Provider: "rest", CredsRef: "nas", Settings: map[string]string{"url": "http://nas:8000/bv"}}
+	if err := s.signInFromSaved(&req); err != nil {
+		t.Fatal(err)
+	}
+	if _, held := req.Settings["pass"]; held {
+		t.Fatalf("draft settings = %v, want the password kept apart from the address", req.Settings)
+	}
+	if req.restPassword() != "p" {
+		t.Fatalf("restPassword = %q, want the saved one", req.restPassword())
+	}
+}
+
+func TestATypedRestPasswordIsTheDraftsPassword(t *testing.T) {
+	req := draftRequest{Settings: map[string]string{"pass": "typed"}}
+	if got := req.restPassword(); got != "typed" {
+		t.Fatalf("restPassword = %q, want the typed one", got)
 	}
 }

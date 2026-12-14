@@ -107,12 +107,12 @@ func (r *Ring) Tee(w io.Writer) io.Writer {
 	return scrubbed{io.MultiWriter(w, r)}
 }
 
-// scrubbed passes each write through redact.Credentials. The standard logger
+// scrubbed passes each write through redact.MaskCredentials. The standard logger
 // writes one whole line per call, so a credential never spans two writes.
 type scrubbed struct{ w io.Writer }
 
 func (s scrubbed) Write(p []byte) (int, error) {
-	if _, err := io.WriteString(s.w, redact.Credentials(string(p))); err != nil {
+	if _, err := io.WriteString(s.w, redact.MaskCredentials(string(p))); err != nil {
 		return 0, err
 	}
 	return len(p), nil

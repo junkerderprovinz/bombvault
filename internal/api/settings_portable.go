@@ -162,7 +162,7 @@ const redactedValue = redact.Marker
 // out of a name somebody typed one into, and leaves scheme, host, bucket and
 // path. scrubSecrets would not do: it takes a location for a path and leaves
 // nothing of it.
-func scrubRepoLocation(loc string) string { return redact.Credentials(loc) }
+func scrubRepoLocation(loc string) string { return redact.MaskCredentials(loc) }
 
 // locationRedacted reports whether a repo location reached the import with its
 // embedded credential already stripped by a plain export.

@@ -211,6 +211,15 @@ type draftRequest struct {
 	// A folder walk then reaches its stored remote with the form laid over it,
 	// since the page is never shown the secrets, hosts and user names in it.
 	Destination string `json:"destination"`
+	// savedRestPassword is the password of a saved rest-server sign-in. It
+	// stays out of Settings so the address and the password never share a map.
+	savedRestPassword string
+}
+
+// restPassword is the rest-server password of the draft: the saved sign-in's,
+// or the one typed into the form.
+func (r draftRequest) restPassword() string {
+	return cmp.Or(r.savedRestPassword, r.Settings["pass"])
 }
 
 var errNotThroughRclone = errors.New("this kind of destination is not reached through rclone")
@@ -335,15 +344,15 @@ func (s *Service) CheckDraft(ctx context.Context, req draftRequest) (DraftCheck,
 		if err != nil {
 			return DraftCheck{}, err
 		}
-		mode, err := s.draftRestMode(req.Settings)
+		mode, err := s.draftRestMode(req)
 		if err != nil {
 			return DraftCheck{}, err
 		}
-		if err := s.checkRestDepth(ctx, addr, req.Settings["user"], req.Settings["pass"]); err != nil {
+		if err := s.checkRestDepth(ctx, addr, req.Settings["user"], req.restPassword()); err != nil {
 			return DraftCheck{}, err
 		}
 		reachable, initialized, err := s.probeOffsiteRepo(ctx, "rest:"+addr, mode)
-		return DraftCheck{Reachable: reachable, Initialized: initialized}, draftRestLoginErr(err, req.Settings)
+		return DraftCheck{Reachable: reachable, Initialized: initialized}, draftRestLoginErr(err, req)
 	case remotes.RoutePath:
 		dir, err := s.resolveRepo(strings.TrimSpace(req.Settings["path"]))
 		if err != nil {
@@ -392,24 +401,24 @@ func (e *draftRestLoginError) Is(target error) bool { return target == errDraftR
 // draftRestLoginErr names the likely cause of a 401 on the form: a typo in the
 // user name or password, or none given. A mismatch between the user and the
 // first folder of the address is named by restPathUserMismatch already.
-func draftRestLoginErr(err error, settings map[string]string) error {
+func draftRestLoginErr(err error, req draftRequest) error {
 	if err == nil || errors.Is(err, errRestPathUser) || !isAuthRefusal(strings.ToLower(err.Error())) {
 		return err
 	}
-	if strings.TrimSpace(settings["user"]) == "" && settings["pass"] == "" {
+	if strings.TrimSpace(req.Settings["user"]) == "" && req.restPassword() == "" {
 		return &draftRestLoginError{msg: "the rest-server asks for a user name and password (401). Fill in both, as the htpasswd file on the server has them."}
 	}
 	return &draftRestLoginError{msg: "the rest-server refused this user name and password (401). Check both for typos. " +
 		"If the server runs with --private-repos, the address has to go on with the user name, as in https://host:8000/USER/."}
 }
 
-func (s *Service) draftRestMode(settings map[string]string) (restic.Mode, error) {
+func (s *Service) draftRestMode(req draftRequest) (restic.Mode, error) {
 	stored, err := s.store.GetSettings()
 	if err != nil {
 		return restic.Mode{}, err
 	}
 	mode := s.ModeFor(stored)
-	mode.Env = cloudEnv(CloudCreds{RESTUser: settings["user"], RESTPassword: settings["pass"]})
+	mode.Env = cloudEnv(CloudCreds{RESTUser: req.Settings["user"], RESTPassword: req.restPassword()})
 	return mode, nil
 }
 
@@ -784,7 +793,7 @@ func (s *Service) SaveNewDestination(ctx context.Context, req draftRequest) (sto
 			d.CredsRef = req.CredsRef
 			break
 		}
-		if d.CredsRef, err = s.addCredSet(name, CloudCreds{RESTUser: strings.TrimSpace(req.Settings["user"]), RESTPassword: req.Settings["pass"]}); err != nil {
+		if d.CredsRef, err = s.addCredSet(name, CloudCreds{RESTUser: strings.TrimSpace(req.Settings["user"]), RESTPassword: req.restPassword()}); err != nil {
 			return store.OffsiteTarget{}, err
 		}
 		ref := d.CredsRef
