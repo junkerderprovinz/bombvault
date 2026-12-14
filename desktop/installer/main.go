@@ -120,15 +120,25 @@ func run() error {
 			Do:        []string{"install-imager"},
 			Undo:      []string{"uninstall-imager"},
 		}, {
-			// Other programs may use WinFsp, so an uninstall leaves it. The
-			// second sentence is the notice its licence asks for.
+			// Other programs may use WinFsp, so an uninstall leaves it. Its
+			// driver needs an administrator, and the hint carries the notice
+			// its licence asks for.
 			ID: "winfsp",
 			Label: map[string]string{
-				"en": "Install WinFsp if it is missing, to open disk images as drives. WinFsp - Windows File System Proxy, Copyright (C) Bill Zissimopoulos, github.com/winfsp/winfsp",
-				"de": "WinFsp installieren, falls es fehlt, damit sich Datenträger-Abbilder als Laufwerke öffnen lassen. WinFsp - Windows File System Proxy, Copyright (C) Bill Zissimopoulos, github.com/winfsp/winfsp",
+				"en": "Install as administrator (important)",
+				"de": "Als Administrator installieren (wichtig)",
+			},
+			Hint: map[string]string{
+				"en": "Installs WinFsp if it is missing, so BombVault can open disk images as drives. WinFsp has to be installed as administrator so everything works: it brings a file system driver, and Windows only installs drivers with administrator rights. The installer already runs as administrator, so it sets up WinFsp along with BombVault. WinFsp - Windows File System Proxy, Copyright (C) Bill Zissimopoulos, github.com/winfsp/winfsp",
+				"de": "Installiert WinFsp, falls es fehlt. Damit öffnet BombVault Datenträger-Abbilder als Laufwerke. WinFsp muss als Administrator installiert werden, damit alles funktioniert: Es bringt einen Dateisystemtreiber mit, und Windows installiert Treiber nur mit Administratorrechten. Der Installer läuft schon als Administrator und richtet WinFsp deshalb gleich mit ein. WinFsp - Windows File System Proxy, Copyright (C) Bill Zissimopoulos, github.com/winfsp/winfsp",
+			},
+			Failed: map[string]string{
+				"en": "WinFsp could not be installed. BombVault runs, but it only opens disk images as drives once WinFsp is installed. You can get it from winfsp.dev.",
+				"de": "WinFsp ließ sich nicht installieren. BombVault läuft, öffnet Datenträger-Abbilder aber erst als Laufwerke, wenn WinFsp installiert ist. Du bekommst es unter winfsp.dev.",
 			},
 			Platforms: []string{"windows"},
 			Default:   true,
+			Admin:     true,
 			Do:        []string{"install-winfsp"},
 		}},
 		// The data folder and the storage locations are outside the install
