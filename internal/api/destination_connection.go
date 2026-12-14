@@ -111,7 +111,8 @@ func (s *Service) editSignInConnection(ctx context.Context, d store.OffsiteTarge
 			}
 			repo = "rest:" + addr
 		}
-		draft.Settings = map[string]string{"url": strings.TrimPrefix(repo, "rest:"), "user": creds.RESTUser, "pass": creds.RESTPassword}
+		draft.Settings = map[string]string{"url": strings.TrimPrefix(repo, "rest:"), "user": creds.RESTUser}
+		draft.savedRestPassword = creds.RESTPassword
 	} else {
 		creds.S3KeyID = patched(e.Settings, "access_key_id", creds.S3KeyID)
 		creds.S3Secret = cmp.Or(e.Settings["secret_access_key"], creds.S3Secret)
