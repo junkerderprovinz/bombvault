@@ -4055,6 +4055,13 @@ a.glim-version-license {
   --motion-scene-dur: 6s;
   --motion-scene-hop: 21px;
 
+  --motion-art-dur: 760ms;
+  --motion-art-step: 160ms;
+  --motion-art-tilt: 16deg;
+  --motion-art-depth: .032;
+  --motion-art-burst: 1;
+  --motion-art-idle: 1;
+
   --motion-fill-dur: 1100ms;
   --motion-slosh-dur: 3.6s;
   --motion-slosh-tilt: 5deg;
@@ -4167,6 +4174,13 @@ a.glim-version-license {
   --motion-scene-dur: 4s;
   --motion-scene-hop: 32px;
 
+  --motion-art-dur: 1100ms;
+  --motion-art-step: 230ms;
+  --motion-art-tilt: 26deg;
+  --motion-art-depth: .05;
+  --motion-art-burst: 1.6;
+  --motion-art-idle: 1.5;
+
   --motion-fill-dur: 1700ms;
   --motion-slosh-dur: 2.6s;
   --motion-slosh-tilt: 7.5deg;
@@ -4264,6 +4278,13 @@ a.glim-version-license {
 
   --motion-scene-dur: 9s;
   --motion-scene-hop: 8px;
+
+  --motion-art-dur: 520ms;
+  --motion-art-step: 110ms;
+  --motion-art-tilt: 8deg;
+  --motion-art-depth: .018;
+  --motion-art-burst: .6;
+  --motion-art-idle: .6;
 
   --motion-fill-dur: 500ms;
   --motion-slosh-dur: 5s;
@@ -4378,6 +4399,13 @@ a.glim-version-license {
      picture would hold its last frame with. */
   --motion-scene-dur: 12s;
   --motion-scene-hop: 0px;
+
+  --motion-art-dur: 0s;
+  --motion-art-step: 0s;
+  --motion-art-tilt: 0deg;
+  --motion-art-depth: 0;
+  --motion-art-burst: 0;
+  --motion-art-idle: 0;
 
   --motion-fill-dur: 0ms;
   --motion-slosh-dur: 60s;
