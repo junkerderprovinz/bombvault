@@ -1,0 +1,458 @@
+{
+  "repo": "junkerderprovinz/bombvault",
+  "accent": "#FCC419",
+  "alt": "BombVault compared with six other Unraid backup tools on 34 points. It has 33 of them and one with a catch. Vault comes closest with 19, then Duplicati and Kopia with 11 each. The same table follows as text.",
+  "note": "The other tools were checked against their code and docs on 25 September 2026, the start-test row and Vault's cells for idle waiting, mDNS, Home Assistant and changed-block VM backups again on 28 September 2026, the rows for placement, 3-2-1 and the Android app on 4 October 2026, every Vault cell on 20 October 2026, the Duplicacy column and the rows for deduplication across servers and for taking over backups from other tools on 10 November 2026, every Vault cell again on 21 November 2026 against Vault 2026.11.03, the row for taking over backups from other tools again on 6 December 2026, and the row for whole-disk images on 11 December 2026. Duplicacy's command line is free for personal use, and its Web Edition needs a licence to make backups.",
+  "legend": {
+    "yes": "yes",
+    "partly": "with a catch: files or XML only, through Borgmatic, a third party, a paid edition, one per job or not recommended",
+    "no": "no",
+    "unknown": "undocumented"
+  },
+  "programs": [
+    {
+      "name": "BombVault",
+      "self": true
+    },
+    {
+      "name": "Vault (plugin)",
+      "title": "Vault (plugin)",
+      "url": "https://github.com/ruaan-deysel/vault"
+    },
+    {
+      "name": "Appdata.Backup (CA)",
+      "title": "Appdata.Backup (CA)",
+      "url": "https://github.com/Commifreak/unraid-appdata.backup"
+    },
+    {
+      "name": "Duplicati",
+      "title": "Duplicati",
+      "url": "https://duplicati.com"
+    },
+    {
+      "name": "Duplicacy",
+      "title": "Duplicacy",
+      "url": "https://duplicacy.com"
+    },
+    {
+      "name": "Kopia",
+      "title": "Kopia",
+      "url": "https://kopia.io"
+    },
+    {
+      "name": "BorgBackup",
+      "title": "BorgBackup",
+      "url": "https://borgbackup.readthedocs.io"
+    }
+  ],
+  "rows": [
+    {
+      "label": "Restore brings a container back whole (image, env, ports, labels)",
+      "values": [
+        "yes",
+        "yes",
+        "partly",
+        "no",
+        "no",
+        "no",
+        "no"
+      ]
+    },
+    {
+      "label": "Restore re-defines a VM, not only its disks",
+      "values": [
+        "yes",
+        "yes",
+        "partly",
+        "no",
+        "no",
+        "no",
+        "no"
+      ]
+    },
+    {
+      "label": "VM backups read only changed blocks",
+      "values": [
+        "yes",
+        "yes",
+        "no",
+        "no",
+        "no",
+        "no",
+        "no"
+      ]
+    },
+    {
+      "label": "Database dumps for recognised database containers",
+      "values": [
+        "yes",
+        "yes",
+        "no",
+        "no",
+        "no",
+        "no",
+        "partly"
+      ]
+    },
+    {
+      "label": "Installed Unraid plugins",
+      "values": [
+        "yes",
+        "yes",
+        "partly",
+        "no",
+        "no",
+        "no",
+        "no"
+      ]
+    },
+    {
+      "label": "ZFS datasets as a source",
+      "values": [
+        "yes",
+        "yes",
+        "no",
+        "no",
+        "no",
+        "partly",
+        "partly"
+      ]
+    },
+    {
+      "label": "Deduplication",
+      "values": [
+        "yes",
+        "yes",
+        "no",
+        "yes",
+        "yes",
+        "yes",
+        "yes"
+      ]
+    },
+    {
+      "label": "Deduplication across several servers",
+      "values": [
+        "yes",
+        "no",
+        "no",
+        "no",
+        "yes",
+        "yes",
+        "partly"
+      ]
+    },
+    {
+      "label": "Client-side encryption",
+      "values": [
+        "yes",
+        "yes",
+        "no",
+        "yes",
+        "yes",
+        "yes",
+        "yes"
+      ]
+    },
+    {
+      "label": "Backups readable with a standard open-source CLI",
+      "values": [
+        "yes",
+        "partly",
+        "yes",
+        "partly",
+        "partly",
+        "yes",
+        "yes"
+      ]
+    },
+    {
+      "label": "Append-only or immutable off-site copy",
+      "values": [
+        "yes",
+        "no",
+        "no",
+        "yes",
+        "partly",
+        "yes",
+        "yes"
+      ]
+    },
+    {
+      "label": "Scheduled backup waits until the app is idle",
+      "values": [
+        "yes",
+        "yes",
+        "no",
+        "no",
+        "no",
+        "no",
+        "no"
+      ]
+    },
+    {
+      "label": "Scheduled test restores, not only a checksum read",
+      "values": [
+        "yes",
+        "no",
+        "no",
+        "no",
+        "no",
+        "no",
+        "partly"
+      ]
+    },
+    {
+      "label": "Start test: a restored container is started in isolation and checked",
+      "values": [
+        "yes",
+        "no",
+        "no",
+        "no",
+        "no",
+        "no",
+        "no"
+      ]
+    },
+    {
+      "label": "Off-site upload slows down while a media server streams",
+      "values": [
+        "yes",
+        "yes",
+        "no",
+        "no",
+        "no",
+        "no",
+        "no"
+      ]
+    },
+    {
+      "label": "Several off-site targets, each with its own credentials",
+      "values": [
+        "yes",
+        "partly",
+        "no",
+        "yes",
+        "yes",
+        "partly",
+        "partly"
+      ]
+    },
+    {
+      "label": "Each item chooses which off-site targets get a copy",
+      "values": [
+        "yes",
+        "partly",
+        "no",
+        "partly",
+        "partly",
+        "no",
+        "partly"
+      ]
+    },
+    {
+      "label": "Each item chooses local only, local and off-site, or off-site only",
+      "values": [
+        "yes",
+        "partly",
+        "no",
+        "partly",
+        "partly",
+        "no",
+        "partly"
+      ]
+    },
+    {
+      "label": "Shows how many sites hold each item and whether 3-2-1 is met",
+      "values": [
+        "yes",
+        "partly",
+        "no",
+        "no",
+        "no",
+        "no",
+        "no"
+      ]
+    },
+    {
+      "label": "Pre/post-backup hooks",
+      "values": [
+        "yes",
+        "yes",
+        "yes",
+        "yes",
+        "yes",
+        "yes",
+        "partly"
+      ]
+    },
+    {
+      "label": "Live progress and cancel, backup and restore",
+      "values": [
+        "yes",
+        "yes",
+        "partly",
+        "yes",
+        "partly",
+        "partly",
+        "partly"
+      ]
+    },
+    {
+      "label": "Notifications",
+      "values": [
+        "yes",
+        "yes",
+        "yes",
+        "yes",
+        "partly",
+        "yes",
+        "partly"
+      ]
+    },
+    {
+      "label": "Anomaly detection (size, duration, shrink)",
+      "values": [
+        "yes",
+        "yes",
+        "no",
+        "partly",
+        "no",
+        "no",
+        "no"
+      ]
+    },
+    {
+      "label": "AI assistant access (MCP)",
+      "values": [
+        "yes",
+        "yes",
+        "no",
+        "partly",
+        "partly",
+        "no",
+        "no"
+      ]
+    },
+    {
+      "label": "Documented HTTP API for scripts, with its own tokens",
+      "values": [
+        "yes",
+        "yes",
+        "no",
+        "partly",
+        "partly",
+        "partly",
+        "no"
+      ]
+    },
+    {
+      "label": "Home Assistant integration",
+      "values": [
+        "yes",
+        "yes",
+        "no",
+        "partly",
+        "partly",
+        "partly",
+        "partly"
+      ]
+    },
+    {
+      "label": "Announces itself on the network (mDNS)",
+      "values": [
+        "yes",
+        "yes",
+        "no",
+        "no",
+        "no",
+        "no",
+        "no"
+      ]
+    },
+    {
+      "label": "Takes over backups or jobs from other tools",
+      "values": [
+        "yes",
+        "partly",
+        "no",
+        "no",
+        "no",
+        "no",
+        "no"
+      ]
+    },
+    {
+      "label": "Backs up desktops and laptops",
+      "values": [
+        "yes",
+        "no",
+        "no",
+        "yes",
+        "yes",
+        "yes",
+        "partly"
+      ]
+    },
+    {
+      "label": "Whole-disk images written back from a rescue stick",
+      "values": [
+        "yes",
+        "no",
+        "no",
+        "no",
+        "no",
+        "no",
+        "partly"
+      ]
+    },
+    {
+      "label": "Runs outside Unraid",
+      "values": [
+        "yes",
+        "partly",
+        "no",
+        "yes",
+        "yes",
+        "yes",
+        "yes"
+      ]
+    },
+    {
+      "label": "In Unraid Community Applications",
+      "values": [
+        "yes",
+        "yes",
+        "yes",
+        "yes",
+        "yes",
+        "yes",
+        "yes"
+      ]
+    },
+    {
+      "label": "Android app",
+      "values": [
+        "yes",
+        "no",
+        "no",
+        "no",
+        "no",
+        "no",
+        "no"
+      ]
+    },
+    {
+      "label": "Track record",
+      "values": [
+        "partly",
+        "partly",
+        "partly",
+        "yes",
+        "yes",
+        "yes",
+        "yes"
+      ]
+    }
+  ]
+}

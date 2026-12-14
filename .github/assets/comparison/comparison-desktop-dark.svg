@@ -1,0 +1,208 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="830" height="993" viewBox="0 0 830 993" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+  <defs><g id="yes"><path d="M-6.5 0.5l4.2 4.2 8.8-9" fill="none" stroke="#3fb950" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g><g id="partly"><path d="M0-7.4L7.8 6.2H-7.8Z" fill="#d29922" stroke="#d29922" stroke-width="2.2" stroke-linejoin="round"/><rect x="-1.1" y="-3.2" width="2.2" height="5.2" rx="1.1" fill="#0d1117"/><circle cy="4.1" r="1.25" fill="#0d1117"/></g><g id="no"><path d="M-5.2-5.2L5.2 5.2M5.2-5.2L-5.2 5.2" stroke="#f85149" stroke-width="2.6" stroke-linecap="round"/></g><g id="unknown"><circle r="7.6" fill="none" stroke="#9198a1" stroke-width="1.6"/><path d="M-2.5-2.2a2.6 2.6 0 1 1 3.6 2.4c-.8.35-1.1.85-1.1 1.6v.3" fill="none" stroke="#9198a1" stroke-width="1.7" stroke-linecap="round"/><circle cy="4" r="1.1" fill="#9198a1"/></g></defs>
+  <rect x="0" y="157" width="828.53" height="34" rx="6" fill="#151b23"/>
+  <rect x="0" y="225" width="828.53" height="34" rx="6" fill="#151b23"/>
+  <rect x="0" y="293" width="828.53" height="34" rx="6" fill="#151b23"/>
+  <rect x="0" y="361" width="828.53" height="34" rx="6" fill="#151b23"/>
+  <rect x="0" y="429" width="828.53" height="34" rx="6" fill="#151b23"/>
+  <rect x="0" y="497" width="828.53" height="34" rx="6" fill="#151b23"/>
+  <rect x="0" y="585" width="828.53" height="34" rx="6" fill="#151b23"/>
+  <rect x="0" y="653" width="828.53" height="34" rx="6" fill="#151b23"/>
+  <rect x="0" y="721" width="828.53" height="34" rx="6" fill="#151b23"/>
+  <rect x="0" y="789" width="828.53" height="34" rx="6" fill="#151b23"/>
+  <rect x="0" y="857" width="828.53" height="34" rx="6" fill="#151b23"/>
+  <rect x="341.5" y="145" width="66.79" height="786" rx="8" fill="#FCC419" fill-opacity="0.13" stroke="#FCC419" stroke-opacity="0.7" stroke-width="1.5"/>
+  <text transform="translate(376.89 137) rotate(-45)" font-size="14" font-weight="600" fill="#ffffff">BombVault (desktop app)</text>
+  <text transform="translate(446.68 137) rotate(-45)" font-size="14" fill="#ffffff">Acronis True Image</text>
+  <text transform="translate(516.47 137) rotate(-45)" font-size="14" fill="#ffffff">Macrium Reflect Home</text>
+  <text transform="translate(586.26 137) rotate(-45)" font-size="14" fill="#ffffff">Veeam Agent (Free)</text>
+  <text transform="translate(656.05 137) rotate(-45)" font-size="14" fill="#ffffff">Clonezilla</text>
+  <text transform="translate(725.84 137) rotate(-45)" font-size="14" fill="#ffffff">Duplicati</text>
+  <text transform="translate(795.63 137) rotate(-45)" font-size="14" fill="#ffffff">Kopia</text>
+  <rect x="0" y="151" width="828.53" height="2" rx="1" fill="#ffffff"/>
+  <text transform="translate(10 178.4)" font-size="15" fill="#ffffff">Platforms</text>
+  <use href="#partly" x="374.89" y="174"/>
+  <use href="#partly" x="444.68" y="174"/>
+  <use href="#partly" x="514.47" y="174"/>
+  <use href="#yes" x="584.26" y="174"/>
+  <use href="#yes" x="654.05" y="174"/>
+  <use href="#yes" x="723.84" y="174"/>
+  <use href="#yes" x="793.63" y="174"/>
+  <text transform="translate(10 212.4)" font-size="15" fill="#ffffff">Folder backups on a schedule</text>
+  <use href="#yes" x="374.89" y="208"/>
+  <use href="#yes" x="444.68" y="208"/>
+  <use href="#yes" x="514.47" y="208"/>
+  <use href="#yes" x="584.26" y="208"/>
+  <use href="#no" x="654.05" y="208"/>
+  <use href="#yes" x="723.84" y="208"/>
+  <use href="#yes" x="793.63" y="208"/>
+  <text transform="translate(10 246.4)" font-size="15" fill="#ffffff">Whole-disk and system images</text>
+  <use href="#yes" x="374.89" y="242"/>
+  <use href="#yes" x="444.68" y="242"/>
+  <use href="#yes" x="514.47" y="242"/>
+  <use href="#yes" x="584.26" y="242"/>
+  <use href="#yes" x="654.05" y="242"/>
+  <use href="#no" x="723.84" y="242"/>
+  <use href="#no" x="793.63" y="242"/>
+  <text transform="translate(10 280.4)" font-size="15" fill="#ffffff">Incremental images</text>
+  <use href="#yes" x="374.89" y="276"/>
+  <use href="#yes" x="444.68" y="276"/>
+  <use href="#yes" x="514.47" y="276"/>
+  <use href="#yes" x="584.26" y="276"/>
+  <use href="#no" x="654.05" y="276"/>
+  <use href="#no" x="723.84" y="276"/>
+  <use href="#no" x="793.63" y="276"/>
+  <text transform="translate(10 314.4)" font-size="15" fill="#ffffff">Restore from a rescue stick</text>
+  <use href="#yes" x="374.89" y="310"/>
+  <use href="#yes" x="444.68" y="310"/>
+  <use href="#yes" x="514.47" y="310"/>
+  <use href="#yes" x="584.26" y="310"/>
+  <use href="#yes" x="654.05" y="310"/>
+  <use href="#no" x="723.84" y="310"/>
+  <use href="#no" x="793.63" y="310"/>
+  <text transform="translate(10 348.4)" font-size="15" fill="#ffffff">Restore to a bigger disk</text>
+  <use href="#yes" x="374.89" y="344"/>
+  <use href="#yes" x="444.68" y="344"/>
+  <use href="#yes" x="514.47" y="344"/>
+  <use href="#yes" x="584.26" y="344"/>
+  <use href="#partly" x="654.05" y="344"/>
+  <use href="#no" x="723.84" y="344"/>
+  <use href="#no" x="793.63" y="344"/>
+  <text transform="translate(10 382.4)" font-size="15" fill="#ffffff">Restore onto different hardware</text>
+  <use href="#partly" x="374.89" y="378"/>
+  <use href="#yes" x="444.68" y="378"/>
+  <use href="#yes" x="514.47" y="378"/>
+  <use href="#partly" x="584.26" y="378"/>
+  <use href="#partly" x="654.05" y="378"/>
+  <use href="#no" x="723.84" y="378"/>
+  <use href="#no" x="793.63" y="378"/>
+  <text transform="translate(10 416.4)" font-size="15" fill="#ffffff">Restore a single partition</text>
+  <use href="#yes" x="374.89" y="412"/>
+  <use href="#yes" x="444.68" y="412"/>
+  <use href="#yes" x="514.47" y="412"/>
+  <use href="#yes" x="584.26" y="412"/>
+  <use href="#yes" x="654.05" y="412"/>
+  <use href="#no" x="723.84" y="412"/>
+  <use href="#no" x="793.63" y="412"/>
+  <text transform="translate(10 450.4)" font-size="15" fill="#ffffff">Image check or start test</text>
+  <use href="#partly" x="374.89" y="446"/>
+  <use href="#yes" x="444.68" y="446"/>
+  <use href="#yes" x="514.47" y="446"/>
+  <use href="#no" x="584.26" y="446"/>
+  <use href="#partly" x="654.05" y="446"/>
+  <use href="#no" x="723.84" y="446"/>
+  <use href="#no" x="793.63" y="446"/>
+  <text transform="translate(10 484.4)" font-size="15" fill="#ffffff">Client-side encryption</text>
+  <use href="#yes" x="374.89" y="480"/>
+  <use href="#yes" x="444.68" y="480"/>
+  <use href="#yes" x="514.47" y="480"/>
+  <use href="#yes" x="584.26" y="480"/>
+  <use href="#partly" x="654.05" y="480"/>
+  <use href="#yes" x="723.84" y="480"/>
+  <use href="#yes" x="793.63" y="480"/>
+  <text transform="translate(10 518.4)" font-size="15" fill="#ffffff">Deduplication</text>
+  <use href="#yes" x="374.89" y="514"/>
+  <use href="#partly" x="444.68" y="514"/>
+  <use href="#partly" x="514.47" y="514"/>
+  <use href="#partly" x="584.26" y="514"/>
+  <use href="#no" x="654.05" y="514"/>
+  <use href="#yes" x="723.84" y="514"/>
+  <use href="#yes" x="793.63" y="514"/>
+  <text transform="translate(10 552.4)" font-size="15" fill="#ffffff">Backups readable with an</text>
+  <text transform="translate(10 572.4)" font-size="15" fill="#ffffff">open-source command line tool</text>
+  <use href="#partly" x="374.89" y="558"/>
+  <use href="#no" x="444.68" y="558"/>
+  <use href="#partly" x="514.47" y="558"/>
+  <use href="#no" x="584.26" y="558"/>
+  <use href="#yes" x="654.05" y="558"/>
+  <use href="#partly" x="723.84" y="558"/>
+  <use href="#yes" x="793.63" y="558"/>
+  <text transform="translate(10 606.4)" font-size="15" fill="#ffffff">Remote and cloud targets</text>
+  <use href="#yes" x="374.89" y="602"/>
+  <use href="#yes" x="444.68" y="602"/>
+  <use href="#partly" x="514.47" y="602"/>
+  <use href="#partly" x="584.26" y="602"/>
+  <use href="#partly" x="654.05" y="602"/>
+  <use href="#yes" x="723.84" y="602"/>
+  <use href="#yes" x="793.63" y="602"/>
+  <text transform="translate(10 640.4)" font-size="15" fill="#ffffff">Central management by a server you run</text>
+  <use href="#yes" x="374.89" y="636"/>
+  <use href="#no" x="444.68" y="636"/>
+  <use href="#no" x="514.47" y="636"/>
+  <use href="#partly" x="584.26" y="636"/>
+  <use href="#no" x="654.05" y="636"/>
+  <use href="#partly" x="723.84" y="636"/>
+  <use href="#partly" x="793.63" y="636"/>
+  <text transform="translate(10 674.4)" font-size="15" fill="#ffffff">Clone a disk straight to another disk</text>
+  <use href="#no" x="374.89" y="670"/>
+  <use href="#yes" x="444.68" y="670"/>
+  <use href="#yes" x="514.47" y="670"/>
+  <use href="#no" x="584.26" y="670"/>
+  <use href="#yes" x="654.05" y="670"/>
+  <use href="#no" x="723.84" y="670"/>
+  <use href="#no" x="793.63" y="670"/>
+  <text transform="translate(10 708.4)" font-size="15" fill="#ffffff">Mount an image or snapshot to browse it</text>
+  <use href="#no" x="374.89" y="704"/>
+  <use href="#yes" x="444.68" y="704"/>
+  <use href="#yes" x="514.47" y="704"/>
+  <use href="#partly" x="584.26" y="704"/>
+  <use href="#no" x="654.05" y="704"/>
+  <use href="#no" x="723.84" y="704"/>
+  <use href="#yes" x="793.63" y="704"/>
+  <text transform="translate(10 742.4)" font-size="15" fill="#ffffff">Back up phones</text>
+  <use href="#no" x="374.89" y="738"/>
+  <use href="#yes" x="444.68" y="738"/>
+  <use href="#no" x="514.47" y="738"/>
+  <use href="#no" x="584.26" y="738"/>
+  <use href="#no" x="654.05" y="738"/>
+  <use href="#no" x="723.84" y="738"/>
+  <use href="#no" x="793.63" y="738"/>
+  <text transform="translate(10 776.4)" font-size="15" fill="#ffffff">Protects backups from ransomware</text>
+  <use href="#partly" x="374.89" y="772"/>
+  <use href="#yes" x="444.68" y="772"/>
+  <use href="#yes" x="514.47" y="772"/>
+  <use href="#partly" x="584.26" y="772"/>
+  <use href="#no" x="654.05" y="772"/>
+  <use href="#partly" x="723.84" y="772"/>
+  <use href="#partly" x="793.63" y="772"/>
+  <text transform="translate(10 810.4)" font-size="15" fill="#ffffff">Continuous backup</text>
+  <use href="#no" x="374.89" y="806"/>
+  <use href="#yes" x="444.68" y="806"/>
+  <use href="#no" x="514.47" y="806"/>
+  <use href="#no" x="584.26" y="806"/>
+  <use href="#no" x="654.05" y="806"/>
+  <use href="#no" x="723.84" y="806"/>
+  <use href="#no" x="793.63" y="806"/>
+  <text transform="translate(10 844.4)" font-size="15" fill="#ffffff">Open source</text>
+  <use href="#yes" x="374.89" y="840"/>
+  <use href="#no" x="444.68" y="840"/>
+  <use href="#no" x="514.47" y="840"/>
+  <use href="#no" x="584.26" y="840"/>
+  <use href="#yes" x="654.05" y="840"/>
+  <use href="#yes" x="723.84" y="840"/>
+  <use href="#yes" x="793.63" y="840"/>
+  <text transform="translate(10 878.4)" font-size="15" fill="#ffffff">Price</text>
+  <use href="#yes" x="374.89" y="874"/>
+  <use href="#partly" x="444.68" y="874"/>
+  <use href="#partly" x="514.47" y="874"/>
+  <use href="#yes" x="584.26" y="874"/>
+  <use href="#yes" x="654.05" y="874"/>
+  <use href="#yes" x="723.84" y="874"/>
+  <use href="#yes" x="793.63" y="874"/>
+  <text transform="translate(10 912.4)" font-size="15" fill="#ffffff">Track record</text>
+  <use href="#partly" x="374.89" y="908"/>
+  <use href="#yes" x="444.68" y="908"/>
+  <use href="#yes" x="514.47" y="908"/>
+  <use href="#yes" x="584.26" y="908"/>
+  <use href="#yes" x="654.05" y="908"/>
+  <use href="#yes" x="723.84" y="908"/>
+  <use href="#yes" x="793.63" y="908"/>
+  <use href="#yes" transform="translate(18 954) scale(0.85)"/>
+  <text transform="translate(32 959)" font-size="14" fill="#ffffff">yes</text>
+  <use href="#no" transform="translate(86.61 954) scale(0.85)"/>
+  <text transform="translate(100.61 959)" font-size="14" fill="#ffffff">no</text>
+  <use href="#unknown" transform="translate(150.42 954) scale(0.85)"/>
+  <text transform="translate(164.42 959)" font-size="14" fill="#ffffff">undocumented</text>
+  <use href="#partly" transform="translate(18 980) scale(0.85)"/>
+  <text transform="translate(32 985)" font-size="14" fill="#ffffff">with a catch: one platform missing, a manual step, a paid plan, only in part or not documented</text>
+</svg>
