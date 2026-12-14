@@ -26,9 +26,9 @@ function open(shown?: { item: ItemRef; name: string }) {
   return { onDone, onClose };
 }
 
-async function typeAndDelete(name = "vaultwarden") {
-  fireEvent.change(await screen.findByLabelText(`Type ${name} to confirm`), { target: { value: name } });
-  fireEvent.click(screen.getByRole("button", { name: "Delete everywhere" }));
+async function askAndDelete() {
+  fireEvent.click(await screen.findByRole("button", { name: "Delete everywhere" }));
+  fireEvent.click(screen.getByRole("button", { name: "Really delete?" }));
 }
 
 describe("EverywhereRemovalDialog", () => {
@@ -42,24 +42,22 @@ describe("EverywhereRemovalDialog", () => {
     expect(screen.getByText("B2: 12")).toBeTruthy();
   });
 
-  it("keeps the delete locked until the name is typed", async () => {
+  it("deletes only on the second click and shows no field to type into", async () => {
     const { onDone } = open();
-    const button = (await screen.findByRole("button", { name: "Delete everywhere" })) as HTMLButtonElement;
-    expect(button.disabled).toBe(true);
-    expect(button.className).not.toContain("bg-accent");
-    fireEvent.change(screen.getByLabelText("Type vaultwarden to confirm"), { target: { value: "vault" } });
-    expect(button.disabled).toBe(true);
-    await typeAndDelete();
+    fireEvent.click(await screen.findByRole("button", { name: "Delete everywhere" }));
+    expect(screen.queryByRole("textbox")).toBeNull();
+    expect(fake.callsTo("deleteEverywhere")).toEqual([]);
+    fireEvent.click(screen.getByRole("button", { name: "Really delete?" }));
     await waitFor(() => expect(onDone).toHaveBeenCalled());
     expect(fake.callsTo("deleteEverywhere")).toEqual([[item, "vaultwarden", ["local", "offsite:t-b2"]]]);
     expect(await screen.findByText("Backups of vaultwarden deleted: 26")).toBeTruthy();
   });
 
-  it("asks for the name the server compares, not the one on the card", async () => {
+  it("sends the name the server compares, not the one on the card", async () => {
     const vm: ItemRef = { domain: "vms", key: "win10-gaming" };
     fake.reply("getEverywhereRemoval", { ok: true, ...everywhereRemoval({ name: "win10-gaming" }) });
     const { onDone } = open({ item: vm, name: "Windows 10" });
-    await typeAndDelete("win10-gaming");
+    await askAndDelete();
     await waitFor(() => expect(onDone).toHaveBeenCalled());
     expect(fake.callsTo("deleteEverywhere")[0]).toEqual([vm, "win10-gaming", ["local", "offsite:t-b2"]]);
   });
@@ -74,7 +72,7 @@ describe("EverywhereRemovalDialog", () => {
     fake.reply("deleteEverywhere", { ok: true, results: [{ place: "offsite:t-b2", label: "B2", deleted: 0, kept: "append-only" }] });
     open();
     expect(await screen.findByText("B2: 12, stays because it is append-only")).toBeTruthy();
-    await typeAndDelete();
+    await askAndDelete();
     expect(await screen.findByText("B2 is append-only and kept its backups.")).toBeTruthy();
   });
 
@@ -97,9 +95,9 @@ describe("EverywhereRemovalDialog", () => {
     });
     fake.reply("deleteEverywhere", { ok: false, code: "places-changed", error: "changed", preview: grown }, { ok: true, results: [] });
     const { onDone } = open();
-    await typeAndDelete();
+    await askAndDelete();
     expect(await screen.findByText("Hetzner: 5")).toBeTruthy();
-    await typeAndDelete();
+    await askAndDelete();
     await waitFor(() => expect(onDone).toHaveBeenCalled());
     expect(fake.callsTo("deleteEverywhere")[1]).toEqual([item, "vaultwarden", ["local", "offsite:t-b2", "offsite:t-hz"]]);
   });
@@ -114,7 +112,7 @@ describe("EverywhereRemovalDialog", () => {
   it("closes with the server's own words when it refuses the delete", async () => {
     fake.reply("deleteEverywhere", { ok: false, error: "B2 could not be reached" });
     const { onClose } = open();
-    await typeAndDelete();
+    await askAndDelete();
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect(await screen.findByText("B2 could not be reached")).toBeTruthy();
   });

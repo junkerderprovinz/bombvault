@@ -10,7 +10,9 @@
 // left the dialog.
 import type { ReactNode, Ref } from "react";
 import { Badge } from "./Badge";
+import type { ConfirmAsk } from "../lib/confirmButton";
 import { Button, type ButtonTone } from "./Button";
+import { ConfirmButton } from "./ConfirmButton";
 import { IconClose } from "./navGlyphs";
 
 export interface ConfirmDialogProps {
@@ -34,6 +36,9 @@ export interface ConfirmDialogProps {
   confirmBlocked?: string;
   /** Keeps the confirm button locked while the question still wants an answer. */
   confirmDisabled?: boolean;
+  /** Makes Confirm a button that asks once more before it answers, for an
+   *  action that cannot be undone. */
+  confirmAsk?: ConfirmAsk;
   /** Surfaces of the two buttons, for a view that keeps one accent action. */
   confirmTone?: ButtonTone;
   cancelTone?: ButtonTone;
@@ -49,6 +54,7 @@ export function ConfirmDialog({
   confirmLabelKey,
   cancelLabel,
   confirmGlyph,
+  confirmAsk,
   extra,
   confirmBlocked,
   confirmDisabled,
@@ -104,17 +110,30 @@ export function ConfirmDialog({
           />
           {/* Confirm looks like Cancel. The question states the stakes, and a
               red button on every delete teaches people to read past it. */}
-          <Button
-            label={confirmLabel}
-            // The meaning changes with the action confirmed (delete, prune,
-            // overwrite), so there is no fixed key.
-            labelKey={confirmLabelKey ?? null}
-            glyph={confirmGlyph}
-            tone={confirmTone}
-            disabled={confirmDisabled || confirmBlocked !== undefined}
-            onClick={onConfirm}
-            hint={confirmBlocked}
-          />
+          {confirmAsk ? (
+            <ConfirmButton
+              label={confirmLabel}
+              labelKey={confirmLabelKey ?? null}
+              glyph={confirmGlyph}
+              verb={confirmAsk.verb}
+              question={confirmAsk.question}
+              disabled={confirmDisabled || confirmBlocked !== undefined}
+              onConfirm={onConfirm}
+              hint={confirmBlocked}
+            />
+          ) : (
+            <Button
+              label={confirmLabel}
+              // The meaning changes with the action confirmed (delete, prune,
+              // overwrite), so there is no fixed key.
+              labelKey={confirmLabelKey ?? null}
+              glyph={confirmGlyph}
+              tone={confirmTone}
+              disabled={confirmDisabled || confirmBlocked !== undefined}
+              onClick={onConfirm}
+              hint={confirmBlocked}
+            />
+          )}
         </div>
       </div>
     </div>

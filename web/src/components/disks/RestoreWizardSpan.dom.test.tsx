@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { nameToType, type Disk, type DiskImage, type DiskSet, type RestorePlan } from "../../lib/disks";
+import { type Disk, type DiskImage, type DiskSet, type RestorePlan } from "../../lib/disks";
 import { humanBytes } from "../../lib/forecast";
 import { en } from "../../lib/i18n";
 import { RestoreWizard } from "./RestoreWizard";
@@ -82,8 +82,8 @@ it("puts each disk of an image that keeps a Linux system across disks onto a dis
 
   expect(screen.getByText(en["disks.plan.other"].replace("{source}", SECOND.model).replace("{target}", SMALL.model))).toBeTruthy();
   expect(screen.getByText(en["disks.plan.overwrite"].replace("{target}", SMALL.model))).toBeTruthy();
-  fireEvent.change(screen.getByLabelText(new RegExp(en["disks.typeName"])), { target: { value: nameToType(BIG) } });
   fireEvent.click(screen.getByRole("button", { name: en["disks.startRestore"] }));
+  fireEvent.click(screen.getByRole("button", { name: en["confirmButton.overwrite"] }));
   await waitFor(() => expect(asked.some((a) => a.path === "/api/disks/restore")).toBe(true));
   expect(asked.find((a) => a.path === "/api/disks/restore")?.body.others).toEqual([{ source: SECOND.id, target: SMALL.id }]);
 });

@@ -1,5 +1,7 @@
 import { useId, type ReactNode } from "react";
+import type { ConfirmAsk } from "../../lib/confirmButton";
 import { Button, type ButtonTone } from "../Button";
+import { ConfirmButton } from "../ConfirmButton";
 import { IconClose } from "../navGlyphs";
 import { BottomSheet } from "./BottomSheet";
 
@@ -41,6 +43,8 @@ export interface ConfirmSheetProps {
   /** Why the action cannot go ahead, as on ConfirmDialog: it disables
    *  Confirm and becomes the (i) in the button. */
   confirmBlocked?: string;
+  /** The same second click ConfirmDialog takes. */
+  confirmAsk?: ConfirmAsk;
   /** The same lock and surfaces ConfirmDialog takes. */
   confirmDisabled?: boolean;
   confirmTone?: ButtonTone;
@@ -55,6 +59,7 @@ export function ConfirmSheet({
   confirmLabel,
   confirmLabelKey,
   cancelLabel,
+  confirmAsk,
   extra,
   confirmBlocked,
   confirmDisabled,
@@ -83,19 +88,32 @@ export function ConfirmSheet({
             onClick={onCancel}
             className="glim-btn-key w-full"
           />
-          <Button
-            label={confirmLabel}
-            // The meaning changes with the action confirmed (delete, prune,
-            // overwrite), so the key comes from the caller. The fallback is
-            // the one useConfirm falls back to for the label, so word and
-            // glyph stay the same answer.
-            labelKey={confirmLabelKey ?? "common.confirm"}
-            tone={confirmTone}
-            disabled={confirmDisabled || confirmBlocked !== undefined}
-            onClick={onConfirm}
-            hint={confirmBlocked}
-            className="glim-btn-key w-full"
-          />
+          {confirmAsk ? (
+            <ConfirmButton
+              label={confirmLabel}
+              labelKey={confirmLabelKey ?? "common.confirm"}
+              verb={confirmAsk.verb}
+              question={confirmAsk.question}
+              disabled={confirmDisabled || confirmBlocked !== undefined}
+              onConfirm={onConfirm}
+              hint={confirmBlocked}
+              className="glim-btn-key w-full"
+            />
+          ) : (
+            <Button
+              label={confirmLabel}
+              // The meaning changes with the action confirmed (delete, prune,
+              // overwrite), so the key comes from the caller. The fallback is
+              // the one useConfirm falls back to for the label, so word and
+              // glyph stay the same answer.
+              labelKey={confirmLabelKey ?? "common.confirm"}
+              tone={confirmTone}
+              disabled={confirmDisabled || confirmBlocked !== undefined}
+              onClick={onConfirm}
+              hint={confirmBlocked}
+              className="glim-btn-key w-full"
+            />
+          )}
         </div>
       }
     >

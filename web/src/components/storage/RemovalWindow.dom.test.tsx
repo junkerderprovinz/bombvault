@@ -10,6 +10,7 @@ vi.mock("../../lib/api", async (importOriginal) => ({
   previewLocationRemoval: vi.fn(),
   previewLocationErasure: vi.fn(),
   removeLocation: vi.fn(),
+  eraseLocation: vi.fn(),
 }));
 
 const api = await import("../../lib/api");
@@ -130,7 +131,7 @@ it("says a backup holds the section when the refusal names it", async () => {
   expect(screen.getByText("VMs is being backed up right now. Try again when the backup has finished.")).toBeTruthy();
 });
 
-it("tells which switch the delete button waits for once the name is typed", async () => {
+it("asks twice, naming the entries that lose their only backup, before it deletes", async () => {
   const removal: LocationRemoval = { sections: [] };
   vi.mocked(api.previewLocationRemoval).mockResolvedValue({ ok: true, removal });
   vi.mocked(api.previewLocationErasure).mockResolvedValue({
@@ -158,13 +159,11 @@ it("tells which switch the delete button waits for once the name is typed", asyn
   await act(async () => {
     fireEvent.click(screen.getByText("Remove storage location and delete the backups there"));
   });
-  fireEvent.change(screen.getByLabelText("Type Vault to confirm"), { target: { value: "Vault" } });
 
-  const action = screen.getByRole("button", { name: "Remove and delete" }) as HTMLButtonElement;
-  expect(action.disabled).toBe(true);
-  expect(screen.getByText("The button stays off until this switch is on.")).toBeTruthy();
-
-  fireEvent.click(screen.getByRole("switch", { name: "Delete these as well" }));
-  expect(action.disabled).toBe(false);
-  expect(screen.queryByText("The button stays off until this switch is on.")).toBeNull();
+  expect(screen.queryByRole("switch")).toBeNull();
+  expect(screen.queryByRole("textbox")).toBeNull();
+  expect(screen.getByText("container:flash".replace("container:", ""))).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Remove and delete" }));
+  expect(api.eraseLocation).not.toHaveBeenCalled();
+  expect(screen.getByRole("button", { name: "Really delete, last copies included?" })).toBeTruthy();
 });

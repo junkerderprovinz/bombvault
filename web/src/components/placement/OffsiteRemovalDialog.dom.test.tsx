@@ -56,7 +56,7 @@ describe("OffsiteRemovalDialog", () => {
     expect(fake.callsTo("deleteAtTarget")).toEqual([[item, "t-b2", [], ""]]);
   });
 
-  it("keeps the button locked until the name is typed for snapshots found only there", async () => {
+  it("asks a second time for snapshots found only there", async () => {
     fake.reply("getOffsiteRemoval", {
       ok: true,
       ...removalPreview({ onlyThere: [{ id: "b9aa", time: "2026-09-01T03:00:00Z" }] }),
@@ -64,17 +64,15 @@ describe("OffsiteRemovalDialog", () => {
     const { onDone } = open();
     const button = (await screen.findByRole("button", { name: "Delete in B2" })) as HTMLButtonElement;
     expect(screen.getByText(at("2026-09-01T03:00:00Z"))).toBeTruthy();
-    expect(button.disabled).toBe(true);
-    const field = screen.getByLabelText("Type vaultwarden to confirm");
-    fireEvent.change(field, { target: { value: "vault" } });
-    expect(button.disabled).toBe(true);
-    fireEvent.change(field, { target: { value: "vaultwarden" } });
+    expect(screen.queryByRole("textbox")).toBeNull();
     fireEvent.click(button);
+    expect(fake.callsTo("deleteAtTarget")).toEqual([]);
+    fireEvent.click(screen.getByRole("button", { name: "Really delete?" }));
     await waitFor(() => expect(onDone).toHaveBeenCalled());
     expect(fake.callsTo("deleteAtTarget")).toEqual([[item, "t-b2", ["b9aa"], "vaultwarden"]]);
   });
 
-  it("asks for the name the server compares, not the one on the card", async () => {
+  it("sends the name the server compares, not the one on the card", async () => {
     const vm: ItemRef = { domain: "vms", key: "win10-gaming" };
     fake.reply("getOffsiteRemoval", {
       ok: true,
@@ -82,8 +80,8 @@ describe("OffsiteRemovalDialog", () => {
     });
     const { onDone } = open({ item: vm, name: "Windows 10" });
     expect(await screen.findByText("Delete every copy of Windows 10 in B2? Copies: 14.")).toBeTruthy();
-    fireEvent.change(screen.getByLabelText("Type win10-gaming to confirm"), { target: { value: "win10-gaming" } });
     fireEvent.click(screen.getByRole("button", { name: "Delete in B2" }));
+    fireEvent.click(screen.getByRole("button", { name: "Really delete?" }));
     await waitFor(() => expect(onDone).toHaveBeenCalled());
     expect(fake.callsTo("deleteAtTarget")).toEqual([[vm, "t-b2", ["b9aa"], "win10-gaming"]]);
   });
@@ -116,11 +114,11 @@ describe("OffsiteRemovalDialog", () => {
       { ok: true, deleted: 15 }
     );
     const { onDone } = open();
-    fireEvent.change(await screen.findByLabelText("Type vaultwarden to confirm"), { target: { value: "vaultwarden" } });
-    fireEvent.click(screen.getByRole("button", { name: "Delete in B2" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Delete in B2" }));
+    fireEvent.click(screen.getByRole("button", { name: "Really delete?" }));
     expect(await screen.findByText(at("2026-09-02T03:00:00Z"))).toBeTruthy();
-    fireEvent.change(screen.getByLabelText("Type vaultwarden to confirm"), { target: { value: "vaultwarden" } });
     fireEvent.click(screen.getByRole("button", { name: "Delete in B2" }));
+    fireEvent.click(screen.getByRole("button", { name: "Really delete?" }));
     await waitFor(() => expect(onDone).toHaveBeenCalledWith(15));
     expect(fake.callsTo("deleteAtTarget")[1]).toEqual([item, "t-b2", ["b9aa", "c7bb"], "vaultwarden"]);
   });

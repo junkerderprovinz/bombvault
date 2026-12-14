@@ -1,10 +1,10 @@
-import { useCallback, useId, useRef, useState, type ReactNode } from "react";
+import { useCallback, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import type { ButtonTone } from "../components/Button";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { ConfirmSheet } from "../components/mobile/ConfirmSheet";
-import { SettingRow } from "../components/storage/rows";
 import { useDialogKeys } from "../components/useConfirm";
+import type { ConfirmVerb } from "./confirmButton";
 import { useT, type TranslationKey } from "./i18n";
 import { useBackCloses } from "./useBackCloses";
 import { useIsDesktop } from "./useMediaQuery";
@@ -19,7 +19,7 @@ import { useIsDesktop } from "./useMediaQuery";
 //
 // GlimStone's hook in components/useConfirm.tsx draws the desktop card alone
 // and takes its title once per page. The app calls this one, which adds the
-// phone sheet, a title, tones and a typed answer per question, and Back
+// phone sheet, a title, tones and a second click per question, and Back
 // closing the dialog; Escape and the Tab trap come from GlimStone's
 // useDialogKeys.
 //
@@ -41,10 +41,11 @@ export interface ConfirmOptions {
   extra?: ReactNode;
   /** Why the action cannot go ahead; disables Confirm. */
   confirmBlocked?: string;
-  /** The confirm button stays locked until exactly this has been typed. */
-  requireText?: string;
-  /** Label of the field requireText is typed into. */
-  requirePrompt?: string;
+  /** Makes the confirm button ask once more before it answers, for an action
+   *  that cannot be undone. Nobody types a name to confirm. */
+  twoClick?: boolean;
+  /** The question the second click asks; the delete question when left out. */
+  verb?: ConfirmVerb;
   /** Surface of the confirm button; a delete that leaves Cancel the one accent passes "neutral". */
   confirmTone?: ButtonTone;
   /** Surface of Cancel; a question whose answer is the one accent passes "neutral". */
@@ -72,8 +73,6 @@ export function useConfirm() {
   // settle paths, same translated strings, zero per-call-site changes.
   const isDesktop = useIsDesktop();
   const [pending, setPending] = useState<PendingConfirm | null>(null);
-  const [typed, setTyped] = useState("");
-  const typedId = useId();
   const resolveRef = useRef<((value: boolean) => void) | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
@@ -82,7 +81,6 @@ export function useConfirm() {
     // Read before setPending: the re-render moves focus into the dialog.
     const active = document.activeElement;
     triggerRef.current = active instanceof HTMLElement && active !== document.body ? active : null;
-    setTyped("");
     return new Promise<boolean>((resolve) => {
       resolveRef.current = resolve;
       setPending({ message, ...options });
@@ -111,31 +109,6 @@ export function useConfirm() {
   // The sheet answers Back itself.
   useBackCloses(pending !== null && isDesktop, dismiss);
 
-  // Locked while a required text is still unmatched; undefined for every
-  // caller that never asked for one, so the ordinary dialog stays unaffected.
-  const locked = pending?.requireText !== undefined && typed !== pending.requireText;
-  const extra =
-    pending?.requireText === undefined ? (
-      pending?.extra
-    ) : (
-      <>
-        {pending.extra}
-        <div className="mt-3">
-          <SettingRow label={pending.requirePrompt ?? ""} htmlFor={typedId}>
-            <input
-              id={typedId}
-              type="text"
-              value={typed}
-              onChange={(e) => setTyped(e.target.value)}
-              autoComplete="off"
-              spellCheck={false}
-              className="w-72 max-w-full rounded-control bg-stone-surface2 text-stone-text text-sm px-3 py-1.5 glim-field-focus"
-            />
-          </SettingRow>
-        </div>
-      </>
-    );
-
   // An ancestor with a CSS transform (e.g. .glim-page-enter) would confine a
   // position: fixed backdrop to its own box, so the dialog goes to <body>. The
   // sheet gets no dialogRef because BottomSheet traps Tab itself; Escape
@@ -146,11 +119,11 @@ export function useConfirm() {
     confirmLabel: pending.confirmLabel ?? t(pending.confirmKey ?? "common.confirm"),
     confirmLabelKey: pending.confirmLabelKey ?? pending.confirmKey ?? "common.confirm",
     cancelLabel: pending.cancelLabel ?? t("common.cancel"),
-    extra,
-    confirmDisabled: locked,
+    confirmAsk: pending.twoClick ? { verb: pending.verb } : undefined,
+    extra: pending.extra,
     confirmBlocked: pending.confirmBlocked,
     confirmTone: pending.confirmTone,
-    cancelTone: pending.cancelTone,
+    cancelTone: pending.cancelTone ?? (pending.twoClick ? "neutral" : undefined),
     onConfirm: () => settle(true),
     onCancel: () => settle(false),
   };

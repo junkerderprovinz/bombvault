@@ -217,8 +217,9 @@ export function Button({
     // Caps the reveal width; see `.glim-label-reactive` in index.css.
     ...(reactive ? ({ "--reactive-chars": labelWidth(label) } as CSSProperties) : {}),
     // An explicit stage promises that two buttons match, so it sets a real
-    // width. A derived stage is only a floor that a long label may overhang.
-    ...(stageOverride && stage ? ({ width: `var(--btn-w-${stageOverride})` } as CSSProperties) : {}),
+    // width, unless the caller brings a width class of its own, which wins.
+    // A derived stage is only a floor that a long label may overhang.
+    ...(stageOverride && stage && !/(^|\s)w-/.test(className) ? ({ width: `var(--btn-w-${stageOverride})` } as CSSProperties) : {}),
   };
 
   const button = (

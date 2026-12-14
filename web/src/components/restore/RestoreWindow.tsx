@@ -602,13 +602,13 @@ function RestoreForm({
       if (!(await confirm(question, { confirmKey: "snapshots.restore" }))) return;
     }
     if (replaces) {
-      const typed = await confirm(says, {
-        requireText: name,
-        requirePrompt: t("restoreWindow.confirmType").replace("{name}", () => name),
+      const replaced = await confirm(says, {
+        twoClick: true,
+        verb: "overwrite",
         confirmLabel: t("restoreWindow.replaceNamed").replace("{name}", () => name),
         confirmLabelKey: "snapshots.restore",
       });
-      if (!typed) return;
+      if (!replaced) return;
     }
     fired.current = choice;
     setRan(choice);

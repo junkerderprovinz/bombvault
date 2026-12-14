@@ -449,6 +449,49 @@
   box-shadow: var(--elevation-accent), var(--light-halo);
 }
 
+/* A confirm button (components/ConfirmButton.tsx) rests in the accent like
+   every button. Armed by its first press it takes the solid danger colour, so
+   the next press plainly does it, and a deeper fill drains over the time it
+   waits before it falls back. The deeper fill moves away from the words, darker
+   under light ones and lighter under dark ones, so they keep their contrast on
+   it. Its wrapper draws no box. */
+.glim-confirm-button-wrap {
+  display: contents;
+}
+.glim-confirm-button {
+  --confirm-button-drain: light-dark(
+    color-mix(in oklab, var(--status-fail-solid), black 22%),
+    color-mix(in oklab, var(--status-fail-solid), white 30%)
+  );
+}
+/* More specific than the accent rule above, which paints the sheen and the halo on
+   every accent button, so the armed one gives them up for the plain danger fill. */
+.glim-confirm-button-wrap > .glim-confirm-button.glim-confirm-button--armed.bg-accent:not(:disabled) {
+  background-color: var(--status-fail-solid);
+  background-image: none;
+  box-shadow: var(--elevation-accent);
+  color: var(--stone-surface);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .glim-confirm-button-wrap > .glim-confirm-button.glim-confirm-button--armed.bg-accent:not(:disabled) {
+    background-image: linear-gradient(var(--confirm-button-drain), var(--confirm-button-drain));
+    background-repeat: no-repeat;
+    background-position: left center;
+    animation: glim-confirm-button-drain var(--motion-confirm-drain-dur) linear forwards;
+  }
+  [dir="rtl"] .glim-confirm-button-wrap > .glim-confirm-button.glim-confirm-button--armed.bg-accent:not(:disabled) {
+    background-position: right center;
+  }
+}
+@keyframes glim-confirm-button-drain {
+  from {
+    background-size: 100% 100%;
+  }
+  to {
+    background-size: 0% 100%;
+  }
+}
+
 /* The checkbox (components/Checkbox.tsx), the one place a box stands instead
    of a switch (rule 39). Drawn rather than the system's, at the control radius
    held small enough to stay a box, and when ticked the accent with the tick in
@@ -3952,6 +3995,10 @@ a.glim-version-license {
   --motion-button-sheen-dur: 800ms;
   /* One breath of a dot that waits for something live, such as a first call. */
   --motion-breathe-dur: 1400ms;
+  /* The fill that drains from an armed confirm button as its time runs out. It lasts
+     as long as the button waits, which is behaviour and the same at every level, so
+     only off differs: no sweep, the armed button just stands in the danger colour. */
+  --motion-confirm-drain-dur: 4000ms;
 
   /* Every level sets these; a quiet level is a smaller number, never a missing
      animation.
@@ -4002,7 +4049,8 @@ a.glim-version-license {
      modal    a window's entrance, its duration and how far it rises
      label    the reactive label's reveal: duration, curve, slide and squash
      shape    the radius morph when data-shape changes
-     confirm  glow and scale of the success swell
+     confirm  glow and scale of the success swell, and the drain of a confirm
+              button waiting for its second press
      stagger  per-row entrance delay, its cap, and the row's own duration
      wipe     page-wide colour transition when data-rainbow changes
      check    stroke draw of a checkmark
@@ -4112,6 +4160,7 @@ a.glim-version-license {
   --motion-sheen-dur: 900ms;
   --motion-button-sheen-dur: 560ms;
   --motion-breathe-dur: 900ms;
+  --motion-confirm-drain-dur: 4000ms;
   --motion-press-scale: .94;
   --motion-lift-dist: 4px;
   --motion-spin-dur: 560ms;
@@ -4224,6 +4273,7 @@ a.glim-version-license {
   --motion-sheen-dur: 2400ms;
   --motion-button-sheen-dur: 1200ms;
   --motion-breathe-dur: 2200ms;
+  --motion-confirm-drain-dur: 4000ms;
   --motion-press-scale: .99;
   --motion-lift-dist: 1px;
   --motion-spin-dur: 1000ms;
@@ -4334,6 +4384,7 @@ a.glim-version-license {
   --motion-sheen-dur: 0ms;
   --motion-button-sheen-dur: 1600ms;
   --motion-breathe-dur: 2800ms;
+  --motion-confirm-drain-dur: 0ms;
   /* 1 and 0 rather than no rule: the same declarations resolve to no
      movement. */
   --motion-press-scale: 1;

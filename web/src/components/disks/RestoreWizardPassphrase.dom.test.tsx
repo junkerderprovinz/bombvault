@@ -85,7 +85,6 @@ it("asks for the passphrase of every encrypted volume and sends them with the st
   const luks = await screen.findByLabelText(en["disks.secret.luks"].replace("{name}", "/"));
   const zfs = screen.getByLabelText(en["disks.secret.zfs"].replace("{name}", "rpool/home"));
   expect(luks.getAttribute("type")).toBe("password");
-  fireEvent.change(screen.getByLabelText(en["disks.typeName"], { exact: false }), { target: { value: DATA.model } });
   const start = screen.getByRole<HTMLButtonElement>("button", { name: en["disks.startRestore"] });
   expect(start.disabled).toBe(true);
   fireEvent.change(luks, { target: { value: "nope" } });
@@ -93,8 +92,10 @@ it("asks for the passphrase of every encrypted volume and sends them with the st
   expect(start.disabled).toBe(false);
 
   fireEvent.click(start);
+  fireEvent.click(start);
   expect(await screen.findByText(en["disks.startRefused.passphrase"])).toBeTruthy();
   fireEvent.change(luks, { target: { value: "pw" } });
+  fireEvent.click(start);
   fireEvent.click(start);
   await waitFor(() => expect(starts).toHaveLength(2));
   expect(starts[1].keys).toEqual({ c7a1: "pw", "rpool/home": "home-pw" });

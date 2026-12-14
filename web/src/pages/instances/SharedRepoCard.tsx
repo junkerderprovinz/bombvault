@@ -169,8 +169,7 @@ export function SharedRepoCard({ shared, hueIndex }: { shared: SharedRepoState; 
       confirmLabel: t("shared.former.forget"),
       confirmLabelKey: "shared.former.forget",
       confirmTone: "neutral",
-      requireText: f.name,
-      requirePrompt: named("offsiteRemoval.typeName", f.name),
+      twoClick: true,
     });
     if (!yes) return;
     setBusy(`${f.host}:forget`);
