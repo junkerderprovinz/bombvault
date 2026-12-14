@@ -1,0 +1,109 @@
+name: Vault
+
+# The protected folder of the desktop app has to hold against an account that
+# is no administrator. Each job installs the service the way the app does,
+# then runs a real restic backup into it as an unprivileged user and tries to
+# delete, forget and overwrite what it holds.
+on:
+  push:
+    branches: ["feat/desktop-*", "integration/**"]
+    paths: [internal/vault/**, internal/desktop/**, internal/winsvc/**, cmd/bombvault-desktop/**, go.mod, go.sum, .github/workflows/vault.yml]
+  pull_request:
+    branches: [main]
+    paths: [internal/vault/**, internal/desktop/**, internal/winsvc/**, cmd/bombvault-desktop/**, go.mod, go.sum, .github/workflows/vault.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with: { go-version-file: go.mod }
+      - run: go test -count=1 ./internal/vault
+      - name: Build
+        run: |
+          set -eu
+          mkdir -p /tmp/bv
+          go build -o /tmp/bv/bombvault-desktop ./cmd/bombvault-desktop
+          go test -c -o /tmp/bv/vault.test ./internal/vault
+          version=$(sed -n 's/^ARG RESTIC_VERSION=//p' Dockerfile)
+          sh scripts/fetch-tool.sh restic "$version" amd64 /tmp/bv linux
+          chmod -R a+rX /tmp/bv
+      - name: Install the service as root
+        run: |
+          set -eu
+          sudo sh -c "$(/tmp/bv/bombvault-desktop vault-install-script)" sh /tmp/bv/bombvault-desktop
+          for _ in $(seq 30); do
+            curl -fs http://127.0.0.1:49731/healthz && break
+            sleep 1
+          done
+          curl -fs http://127.0.0.1:49731/healthz
+      - name: Back up, then try to destroy the backup, as an unprivileged user
+        run: |
+          set -eu
+          sudo useradd --create-home vaultlab
+          sudo -u vaultlab env BOMBVAULT_VAULT_TESTS=1 RESTIC=/tmp/bv/restic \
+            /tmp/bv/vault.test -test.v -test.count=1 -test.run TestProtectedFolderHoldsAgainstTheUser
+      - name: Service log
+        if: failure()
+        run: sudo journalctl -u bombvault-vault --no-pager | tail -50
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with: { go-version-file: go.mod }
+      - run: go test -count=1 ./internal/vault ./internal/winsvc
+      - name: Build
+        shell: bash
+        run: |
+          set -eu
+          mkdir -p /c/bvlab
+          go build -o /c/bvlab/bombvault-desktop.exe ./cmd/bombvault-desktop
+          go test -c -o /c/bvlab/vault.test.exe ./internal/vault
+          version=$(sed -n 's/^ARG RESTIC_VERSION=//p' Dockerfile)
+          sh scripts/fetch-tool.sh restic "$version" amd64 /c/bvlab windows
+      - name: Install the service from Program Files
+        shell: pwsh
+        run: |
+          $dir = 'C:\Program Files\BombVault'
+          New-Item -ItemType Directory -Force $dir | Out-Null
+          Copy-Item C:\bvlab\bombvault-desktop.exe $dir
+          $p = Start-Process -FilePath "$dir\bombvault-desktop.exe" -ArgumentList 'install-vault' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "install-vault exited with code $($p.ExitCode)" }
+          $ok = $false
+          foreach ($i in 1..30) {
+            try { Invoke-WebRequest -UseBasicParsing http://127.0.0.1:49731/healthz | Out-Null; $ok = $true; break } catch { Start-Sleep 1 }
+          }
+          if (-not $ok) { throw 'the service does not answer' }
+      - name: Back up, then try to destroy the backup, as a standard user
+        shell: pwsh
+        run: |
+          $pw = 'Vault-Lab-1-x9'
+          $secure = ConvertTo-SecureString $pw -AsPlainText -Force
+          New-LocalUser -Name vaultlab -Password $secure -PasswordNeverExpires | Out-Null
+          Add-LocalGroupMember -Group Users -Member vaultlab
+          if (Get-LocalGroupMember -Group Administrators | Where-Object Name -like '*\vaultlab') { throw 'vaultlab is an administrator' }
+          icacls C:\bvlab /grant 'Users:(OI)(CI)M' | Out-Null
+          $cmd = 'set BOMBVAULT_VAULT_TESTS=1&& set RESTIC=C:\bvlab\restic.exe&& C:\bvlab\vault.test.exe -test.v -test.count=1 -test.run TestProtectedFolderHoldsAgainstTheUser > C:\bvlab\out.txt 2>&1'
+          $action = New-ScheduledTaskAction -Execute 'cmd.exe' -Argument "/c $cmd" -WorkingDirectory C:\bvlab
+          Register-ScheduledTask -TaskName VaultLab -Action $action -User "$env:COMPUTERNAME\vaultlab" -Password $pw -RunLevel Limited | Out-Null
+          Start-ScheduledTask -TaskName VaultLab
+          do { Start-Sleep 2 } while ((Get-ScheduledTask -TaskName VaultLab).State -eq 'Running' -or (Get-ScheduledTask -TaskName VaultLab).State -eq 'Queued')
+          Get-Content C:\bvlab\out.txt
+          $result = (Get-ScheduledTaskInfo -TaskName VaultLab).LastTaskResult
+          if ($result -ne 0) { throw "the test exited with $result" }
+      - name: Remove the service and the user
+        if: always()
+        shell: pwsh
+        run: |
+          & 'C:\Program Files\BombVault\bombvault-desktop.exe' uninstall-vault
+          Unregister-ScheduledTask -TaskName VaultLab -Confirm:$false -ErrorAction SilentlyContinue
+          Remove-LocalUser -Name vaultlab -ErrorAction SilentlyContinue
