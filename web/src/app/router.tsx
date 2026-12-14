@@ -16,6 +16,7 @@ import { Snapshots } from "../pages/Snapshots";
 import { Restore } from "../pages/Restore";
 import { GlyphSheet } from "../pages/Glyphs";
 import { DiskSetPage } from "../pages/DiskSet";
+import { DiskClone } from "../pages/DiskClone";
 import { DiskRestore } from "../pages/DiskRestore";
 import { RescueMediaPage } from "../pages/RescueMedia";
 import { Rescue } from "../pages/Rescue";
@@ -76,6 +77,7 @@ export function AppRouter() {
               <Route path="/disks" element={<Navigate to="/backups" replace />} />
               <Route path="/disks/sets/:id" element={<DiskSetPage />} />
               <Route path="/disks/restore" element={<DiskRestore />} />
+              <Route path="/disks/clone" element={<DiskClone />} />
               <Route path="/disks/rescue" element={<RescueMediaPage />} />
               <Route path="/recovery" element={<MovedTo to="/restore" />} />
               {/* Schedules are a Settings page; /jobs stays for existing links. */}

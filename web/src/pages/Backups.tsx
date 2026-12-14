@@ -9,6 +9,7 @@ import { EmptyState } from "@glimstone/react/EmptyState";
 import { ActionMenu, type MenuAction, type MenuPlace } from "../components/backups/ActionMenu";
 import { MoreMenu } from "../components/backups/MoreMenu";
 import { AddWindow } from "../components/backups/AddWindow";
+import { CloneCard } from "../components/disks/CloneCard";
 import { DiskSets } from "../components/disks/DiskSets";
 import { BackupRow, LIST_COLUMNS, LIST_SPAN, SelfRow } from "../components/backups/BackupRow";
 import { BarButton, BulkBar } from "../components/backups/BulkBar";
@@ -518,6 +519,7 @@ export function Backups() {
           )}
           <NodeSections nodes={nodes} kinds={nodeKinds} firstHue={1} />
           {desktopApp && <DiskSets firstHue={1} />}
+          {desktopApp && <CloneCard hueIndex={3} />}
         </>
       )}
 

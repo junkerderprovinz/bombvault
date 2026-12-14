@@ -54,7 +54,7 @@ const ACTION_LABEL: Record<PlanStep["action"], TranslationKey> = {
 
 const POLL_MS = 1000;
 
-const UNFILLED: Record<NonNullable<RestoreJob["unfilled"]>[number]["why"], TranslationKey> = {
+export const UNFILLED: Record<NonNullable<RestoreJob["unfilled"]>[number]["why"], TranslationKey> = {
   "not-here": "disks.unfilled.notHere",
   unsafe: "disks.unfilled.unsafe",
   failed: "disks.unfilled.failed",
@@ -127,7 +127,7 @@ function SecretField({ secret, value, onChange }: { secret: RestoreSecret; value
   );
 }
 
-function PlanRows({ steps }: { steps: PlanStep[] }) {
+export function PlanRows({ steps }: { steps: PlanStep[] }) {
   const { t } = useT();
   return (
     <ul className="flex flex-col" data-plan>
@@ -168,7 +168,7 @@ const PLAN_REFUSAL: Record<string, TranslationKey> = {
   twice: "disks.startRefused.twice",
 };
 
-type Phase = { id: RestoreJob["phase"]; label: TranslationKey };
+export type Phase = { id: RestoreJob["phase"]; label: TranslationKey };
 
 const PHASES: Phase[] = [
   { id: "write", label: "disks.phase.write" },
@@ -182,7 +182,7 @@ const PARTITION_PHASES: Phase[] = [
   { id: "done", label: "disks.phase.done" },
 ];
 
-function Progress({ job, phases }: { job: RestoreJob; phases: Phase[] }) {
+export function Progress({ job, phases }: { job: RestoreJob; phases: Phase[] }) {
   const { t } = useT();
   const at = phases.findIndex((p) => p.id === job.phase);
   return (

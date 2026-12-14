@@ -216,7 +216,7 @@ export interface PartitionPlan extends RestorePlan {
   onto: DiskPartition;
 }
 
-export type RestorePhase = "write" | "boot" | "backup" | "done" | "failed";
+export type RestorePhase = "write" | "boot" | "backup" | "done" | "failed" | "cancelled";
 
 export interface RestoreJob {
   id: string;
@@ -429,6 +429,34 @@ export const startPartitionRestore = (ask: PartitionAsk, typed: string) =>
 
 /** GET /api/disks/restore/{id} */
 export const restoreJob = (id: string) => call<{ ok: boolean; job: RestoreJob }>(`/api/disks/restore/${encodeURIComponent(id)}`);
+
+/** A disk copied straight onto another, with no image in between. */
+export interface CloneAsk {
+  source: string;
+  target: string;
+  /** Let the system partition fill the room of a bigger target. */
+  grow: boolean;
+}
+
+export interface ClonePlan {
+  source: Disk;
+  target: Disk;
+  steps: PlanStep[];
+  writeBytes: number;
+  minutes: number;
+}
+
+/** POST /api/disks/clone/plan */
+export const planClone = (ask: CloneAsk) => post<{ ok: boolean; plan?: ClonePlan; reason?: string; error?: string }>("/api/disks/clone/plan", ask);
+
+/** POST /api/disks/clone: the target is erased, so call it only once the person confirmed. */
+export const startClone = (ask: CloneAsk) => post<{ ok: boolean; job?: RestoreJob; reason?: string; error?: string }>("/api/disks/clone", ask);
+
+/** GET /api/disks/clone/{id} */
+export const cloneJob = (id: string) => call<{ ok: boolean; job: RestoreJob }>(`/api/disks/clone/${encodeURIComponent(id)}`);
+
+/** POST /api/disks/clone/{id}/cancel */
+export const cancelClone = (id: string) => post<{ ok: boolean }>(`/api/disks/clone/${encodeURIComponent(id)}/cancel`, {});
 
 /** GET /api/disks/rescue-media */
 export const rescueMedia = () => call<{ ok: boolean; media: RescueMedia }>("/api/disks/rescue-media");
