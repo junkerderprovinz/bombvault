@@ -195,7 +195,7 @@ export function FolderAddForm({
         className={
           desktopApp
             ? "flex flex-col gap-5"
-            : "flex flex-col divide-y divide-stone-border/60 [&>*]:py-3 [&>*:first-child]:pt-0 [&>*:last-child]:pb-0"
+            : "flex flex-col [&>*]:py-3 [&>*:first-child]:pt-0 [&>*:last-child]:pb-0"
         }
       >
         <label className="flex flex-wrap items-center justify-between gap-3">

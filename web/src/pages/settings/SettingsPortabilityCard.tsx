@@ -182,7 +182,7 @@ export function SettingsPortabilityCard({
 
   return (
     <Card title={t("settingsIO.title")} hint={t("settingsIO.desc")} hueIndex={hueIndex}>
-      <div className="flex flex-col gap-3 border-t border-stone-border pt-4">
+      <div className="flex flex-col gap-3 pt-4">
         <h3 className="text-xs font-semibold text-stone-textSub uppercase tracking-widest">
           {t("settingsIO.exportHeading")}
         </h3>
@@ -215,7 +215,7 @@ export function SettingsPortabilityCard({
 
       {children}
 
-      <div className="flex flex-col gap-3 border-t border-stone-border pt-4">
+      <div className="flex flex-col gap-3 pt-4">
         <h3 className="flex items-center gap-1.5 text-xs font-semibold text-stone-textSub uppercase tracking-widest">
           {t("settingsIO.importHeading")}
           <InfoBubble tip={t("settingsIO.importHint")} />

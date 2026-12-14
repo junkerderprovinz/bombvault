@@ -618,6 +618,7 @@ export function Selector(props: SelectorProps) {
       aria-label={listed ? undefined : label}
       aria-orientation={listed ? undefined : "horizontal"}
       data-new={newId}
+      data-sel={variant}
       data-listed={listed ? "" : undefined}
       onKeyDown={onKeyDown}
       // The "well" groove is surface3 to stand out from both parents it sits

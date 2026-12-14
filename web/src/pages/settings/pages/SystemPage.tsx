@@ -49,7 +49,7 @@ export function SystemPage() {
 
   const nextHue = hueCounter();
   const exportEncryption = (
-    <div className="flex flex-col gap-3 border-t border-stone-border pt-4">
+    <div className="flex flex-col gap-3 pt-4">
       <ToggleRow
         label={t("export.encrypt.enable")}
         hint={`${t("export.encrypt.hint")} ${t("export.encrypt.ageInfo")} ${t("export.encrypt.enableHint")} ${t("export.encrypt.kitSealed")}`}

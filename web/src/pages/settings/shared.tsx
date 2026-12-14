@@ -26,10 +26,9 @@ export function hueCounter(): () => number {
   return () => next++;
 }
 
-// Rows that follow each other in a card are parted by a hairline, 12px above
-// and below it, the rhythm of the storage cards' Rows.
-const ROW_RULES =
-  "[&>[data-search-row]+[data-search-row]]:-mt-1 [&>[data-search-row]+[data-search-row]]:border-t [&>[data-search-row]+[data-search-row]]:border-stone-border/60 [&>[data-search-row]+[data-search-row]]:pt-3";
+// Rows that follow each other in a card keep 12px of room above them, the
+// rhythm of the storage cards' Rows.
+const ROW_RULES = "[&>[data-search-row]+[data-search-row]]:-mt-1 [&>[data-search-row]+[data-search-row]]:pt-3";
 
 export function Card({
   title,

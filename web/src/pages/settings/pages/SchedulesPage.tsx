@@ -197,7 +197,7 @@ export function SchedulesPage() {
               hueIndex={fullHue}
             />
           </SettingRow>
-          <div className="border-t border-stone-border/60 pt-3">
+          <div className="pt-3">
             <ToggleRow
               label={t("settings.catchUpMissed")}
               hint={t("settings.catchUpMissedHint")}

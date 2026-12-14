@@ -175,7 +175,7 @@ export function ZFSItemSettings({
         ))}
       </section>
 
-      <div className="flex flex-col divide-y divide-stone-border/60 border-t border-stone-border/60 pt-3">
+      <div className="flex flex-col pt-3">
         <SettingRow
           label={t("zfs.stopContainers")}
           hint={t("zfs.stopContainersHint")}

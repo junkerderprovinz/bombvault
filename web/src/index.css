@@ -651,6 +651,18 @@
   box-sizing: border-box;
 }
 
+/* A selector in a settings row is as tall as the fields beside it. A well
+   keeps its 0.2rem groove around the segments, so the groove comes off their
+   height. Under a coarse pointer the segments' min-height still lifts them to
+   a finger's size. */
+[data-row-control] [data-sel-id] {
+  height: var(--btn-h);
+  padding-block: 0;
+}
+[data-row-control] [data-sel="well"] [data-sel-id] {
+  height: calc(var(--btn-h) - 0.4rem);
+}
+
 /* Behind a strip's dropdown its segments go. The display above is unlayered
    and would otherwise outrank the Selector's hiding utility. */
 [data-listed] > .glim-seg,
