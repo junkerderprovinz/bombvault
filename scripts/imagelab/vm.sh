@@ -208,7 +208,7 @@ boot() {
 		-serial file:"$lab/console.log" -monitor none -snapshot $firmware \
 		-drive file="$1",if=virtio,format=raw -nic none >/dev/null &
 	vm=$!
-	trap 'kill "$vm" 2>/dev/null; wait "$vm" 2>/dev/null; rm -f vars.fd' EXIT
+	trap 'kill "$vm" 2>/dev/null || true; wait "$vm" 2>/dev/null || true; rm -f vars.fd' EXIT
 	trap 'exit 143' INT TERM
 	i=0
 	until grep -q 'login:' console.log 2>/dev/null; do
