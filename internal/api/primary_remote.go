@@ -107,8 +107,12 @@ func (e locationOffErr) Error() string {
 }
 
 // refuseOwnFolderOff refuses a write into a section's own folder while the
-// storage location it lies in is switched off.
+// storage location it lies in is switched off, or while it is the protected
+// folder and something other than its service holds the port.
 func (s *Service) refuseOwnFolderOff(settings store.Settings, domain string) error {
+	if err := s.refuseVaultNotReady(settings, domain); err != nil {
+		return err
+	}
 	row, ok, err := s.store.PrimaryRemoteTarget(domain)
 	if err != nil {
 		return err
@@ -256,6 +260,9 @@ func appendOnlyRefusal(f appendOnlyFlag) error {
 
 // primaryAppendOnly is primaryIsImmutable with the reason kept.
 func (s *Service) primaryAppendOnly(domain, repo string) appendOnlyFlag {
+	if s.vaultWindowCovers(repo) {
+		return appendOnlyNone
+	}
 	// A read failure counts as append-only. This gates forget and prune, and a
 	// prune that waits a night is cheaper than history that does not come back.
 	if _, err := s.store.ListNamedRepos(); err != nil {

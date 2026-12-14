@@ -1,8 +1,23 @@
 package main
 
-import "github.com/junkerderprovinz/bombvault/internal/winsvc"
+import (
+	"errors"
 
-// holdImager stops the disk reader while its program is replaced, since the
-// installer moves a running program aside and the service would go on
+	"github.com/junkerderprovinz/bombvault/internal/winsvc"
+)
+
+// holdServices stops the services that run the program while it is replaced,
+// since the installer moves a running program aside and a service would go on
 // running the old one.
-func holdImager() (func() error, error) { return winsvc.Imager.Hold() }
+func holdServices() (func() error, error) {
+	imager, err := winsvc.Imager.Hold()
+	if err != nil {
+		return nil, err
+	}
+	vault, err := winsvc.Vault.Hold()
+	if err != nil {
+		_ = imager()
+		return nil, err
+	}
+	return func() error { return errors.Join(imager(), vault()) }, nil
+}

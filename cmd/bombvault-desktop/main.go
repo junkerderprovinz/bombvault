@@ -9,5 +9,8 @@ import (
 )
 
 func main() {
+	if code, ok := desktop.PlatformCommand(os.Args[1:]); ok {
+		os.Exit(code)
+	}
 	os.Exit(desktop.CLI(os.Args[1:], os.Stdout, os.Stderr, desktop.Tools{}, false))
 }

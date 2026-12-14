@@ -230,3 +230,31 @@ func stopService(name string, s *mgr.Service) error {
 	}
 	return fmt.Errorf("winsvc: %s did not stop within %s", name, removeWait)
 }
+
+// Pid is the process id of the running service s. It asks only for the
+// rights to read the service's status, which every account has.
+func (sv Service) Pid() (uint32, error) {
+	m, err := windows.OpenSCManager(nil, nil, windows.SC_MANAGER_CONNECT)
+	if err != nil {
+		return 0, err
+	}
+	defer windows.CloseServiceHandle(m) //nolint:errcheck // the handle only
+	name, err := windows.UTF16PtrFromString(sv.Name)
+	if err != nil {
+		return 0, err
+	}
+	h, err := windows.OpenService(m, name, windows.SERVICE_QUERY_STATUS)
+	if err != nil {
+		return 0, err
+	}
+	defer windows.CloseServiceHandle(h) //nolint:errcheck // the handle only
+	var st windows.SERVICE_STATUS_PROCESS
+	var needed uint32
+	if err := windows.QueryServiceStatusEx(h, windows.SC_STATUS_PROCESS_INFO, (*byte)(unsafe.Pointer(&st)), uint32(unsafe.Sizeof(st)), &needed); err != nil { //nolint:gosec // G103: the struct the call fills in
+		return 0, err
+	}
+	if st.CurrentState != windows.SERVICE_RUNNING {
+		return 0, fmt.Errorf("winsvc: %s is not running", sv.Name)
+	}
+	return st.ProcessId, nil
+}

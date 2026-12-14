@@ -280,14 +280,21 @@ type HostSSH interface {
 
 // Service bridges the real adapters to the backup orchestrator's interfaces.
 type Service struct {
-	cfg      config.Config
-	disks    diskState
-	store    *store.Repo
-	docker   dockercli.Docker
-	virsh    virshcli.Virsh
-	engine   ResticEngine
-	ssh      HostSSH         // optional; nil = no SSH (VM NVRAM transfer skipped)
-	progress *progress.Store // optional; nil = progress reporting disabled
+	cfg   config.Config
+	disks diskState
+	// vault is what sets up the protected folder, on the desktop only.
+	vaultMu sync.Mutex
+	// vaultWindowOpen is set while an administrator holds a window in the
+	// protected folder, which is the only time its repository may be pruned.
+	vaultWindowOpen atomic.Bool
+	vaultFree       vaultFreeHooks
+	vault           VaultSetup
+	store           *store.Repo
+	docker          dockercli.Docker
+	virsh           virshcli.Virsh
+	engine          ResticEngine
+	ssh             HostSSH         // optional; nil = no SSH (VM NVRAM transfer skipped)
+	progress        *progress.Store // optional; nil = progress reporting disabled
 	// zfs owns the pools the ZFS domain snapshots. Optional; nil refuses every
 	// entry point of that domain with ssh-missing rather than skipping silently.
 	zfs zfs.Host

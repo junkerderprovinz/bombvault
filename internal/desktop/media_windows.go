@@ -21,7 +21,7 @@ func writeStick(dataDir string) func(context.Context, string, rescuemedia.Stick,
 	}
 }
 
-// PlatformCommand runs the commands only Windows has, and reports whether
+// PlatformCommand runs the commands of the services the app sets up, and reports whether
 // args named one.
 func PlatformCommand(args []string) (int, bool) {
 	if len(args) == 0 {
@@ -33,5 +33,5 @@ func PlatformCommand(args []string) (int, bool) {
 	case "serve-imager":
 		return serveImager(args[1:], os.Stderr), true
 	}
-	return 0, false
+	return vaultCommand(args)
 }
