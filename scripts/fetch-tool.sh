@@ -2,7 +2,10 @@
 # Usage: fetch-tool.sh restic|rclone VERSION ARCH DEST [OS]
 #
 # Installs the upstream OS/ARCH build of restic or rclone as DEST/<tool>, or
-# DEST/<tool>.exe for windows. OS is linux unless given.
+# DEST/<tool>.exe for windows. OS is linux unless given, and darwin for macOS.
+# restic publishes no windows arm64 build, so that one is compiled from the
+# tagged source, which the Go module proxy checks against its checksum
+# database.
 # The archive has to match upstream's SHA256SUMS, and those have to carry a
 # signature by one of the keys in keys/<tool>.asc, so a new version needs no
 # new hashes in this repository.
@@ -18,6 +21,15 @@ dest=$(cd "$dest" && pwd)
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 cd "$work"
+
+if [ "$tool-$os-$arch" = restic-windows-arm64 ]; then
+	mods=$(go env GOMODCACHE)
+	GOPATH=$work/gopath GOMODCACHE=$mods GOOS=windows GOARCH=arm64 CGO_ENABLED=0 \
+		go install -trimpath -ldflags "-s -w" "github.com/restic/restic/cmd/restic@v$version"
+	install -m 0755 "$work/gopath/bin/windows_arm64/restic.exe" "$dest/restic.exe"
+	exit 0
+fi
+
 gpg --dearmor <"$keys/$tool.asc" >keyring.gpg
 
 case $tool in
@@ -31,7 +43,10 @@ restic)
 	;;
 rclone)
 	url=https://downloads.rclone.org/v$version
-	file=rclone-v$version-$os-$arch.zip
+	# rclone calls macOS osx.
+	rcloneos=$os
+	[ "$os" = darwin ] && rcloneos=osx
+	file=rclone-v$version-$rcloneos-$arch.zip
 	curl -fsSL -o SHA256SUMS "$url/SHA256SUMS" -o "$file" "$url/$file"
 	# The sums are clearsigned. Lines outside the signed block still pass
 	# gpgv, so only what it writes out is trusted.
@@ -48,7 +63,11 @@ if [ "$(wc -l <want)" -ne 1 ]; then
 	echo "$file: not listed once in the signed SHA256SUMS" >&2
 	exit 1
 fi
-sha256sum -c want
+if command -v sha256sum >/dev/null; then
+	sha256sum -c want
+else
+	shasum -a 256 -c want
+fi
 
 # Git for Windows does not always come with unzip, while the tar of Windows
 # reads zip files.
@@ -63,6 +82,6 @@ unzip_p() {
 case $tool$ext in
 restic) bunzip2 -c "$file" >bin ;;
 restic.exe) unzip_p "$file" "restic_${version}_${os}_$arch.exe" >bin ;;
-rclone*) unzip_p "$file" "rclone-v$version-$os-$arch/rclone$ext" >bin ;;
+rclone*) unzip_p "$file" "rclone-v$version-$rcloneos-$arch/rclone$ext" >bin ;;
 esac
 install -m 0755 bin "$dest/$tool$ext"

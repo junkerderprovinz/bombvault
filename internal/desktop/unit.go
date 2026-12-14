@@ -1,6 +1,7 @@
 package desktop
 
 import (
+	"encoding/xml"
 	"strconv"
 	"strings"
 )
@@ -67,4 +68,32 @@ func execWord(s string) string {
 		b.WriteRune(r)
 	}
 	return `"` + strings.ReplaceAll(b.String(), `\`, `\\`) + `"`
+}
+
+// launchAgentLabel names the launchd agent that starts BombVault at login.
+const launchAgentLabel = "com.junkerderprovinz.bombvault.desktop"
+
+// launchAgent is the property list that has launchd start exe with args when
+// the user signs in.
+func launchAgent(exe string, args []string) string {
+	var b strings.Builder
+	for _, w := range append([]string{exe}, args...) {
+		b.WriteString("\t\t<string>")
+		_ = xml.EscapeText(&b, []byte(w))
+		b.WriteString("</string>\n")
+	}
+	return `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>` + launchAgentLabel + `</string>
+	<key>ProgramArguments</key>
+	<array>
+` + b.String() + `	</array>
+	<key>RunAtLoad</key>
+	<true/>
+</dict>
+</plist>
+`
 }
