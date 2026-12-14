@@ -17,7 +17,9 @@ const testSegment = 64 << 10
 
 func TestMain(m *testing.M) {
 	restore := diskimage.SetMinSegmentForTest(testSegment)
+	restoreChunk := diskimage.SetCloneChunkForTest(256 << 10)
 	code := m.Run()
+	restoreChunk()
 	restore()
 	os.Exit(code)
 }

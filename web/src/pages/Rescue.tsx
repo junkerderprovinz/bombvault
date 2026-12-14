@@ -9,6 +9,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { Badge } from "../components/Badge";
 import { Button } from "../components/Button";
 import { FIELD } from "../components/disks/DiskRow";
+import { CloneWizard } from "../components/disks/CloneWizard";
 import { ImageBrowser } from "../components/disks/ImageBrowser";
 import { RestoreWizard } from "../components/disks/RestoreWizard";
 import { Choice, Choices } from "../components/entry/Choice";
@@ -16,7 +17,7 @@ import { Note } from "../components/entry/Note";
 import { IconBack, IconForward, IconKey, IconKeyboard, IconSearch } from "../components/glyphs";
 import { IconBackupNow, IconCloud, IconFlash, IconLocal, IconPower } from "../components/navGlyphs";
 import { SelectField } from "../components/SelectField";
-import { BackupArt, FilesArt, RestoreArt } from "../components/rescue/RescueArt";
+import { BackupArt, CloneArt, FilesArt, RestoreArt } from "../components/rescue/RescueArt";
 import { CableGlyph, WifiSignal } from "../components/rescue/WifiGlyphs";
 import { Rows, SettingRow } from "../components/storage/rows";
 import { hueVars } from "../lib/appearance";
@@ -53,7 +54,7 @@ const FOUND = "bv-rescue-found";
 // How often the stick asks whether the member that keeps the key allowed it.
 const RELEASE_POLL_MS = 3000;
 
-type Task = "restore" | "files" | "backup";
+type Task = "restore" | "files" | "backup" | "clone";
 
 const WAYS: { id: FindWay; title: TranslationKey; text: TranslationKey }[] = [
   { id: "phrase", title: "rescue.way.phrase", text: "rescue.way.phraseText" },
@@ -557,6 +558,7 @@ const TASKS: { id: Task; title: TranslationKey; text: TranslationKey; art: (p: {
   { id: "restore", title: "rescue.task.restore", text: "rescue.task.restoreText", art: RestoreArt },
   { id: "files", title: "rescue.task.files", text: "rescue.task.filesText", art: FilesArt },
   { id: "backup", title: "rescue.task.backup", text: "rescue.task.backupText", art: BackupArt },
+  { id: "clone", title: "rescue.task.clone", text: "rescue.task.cloneText", art: CloneArt },
 ];
 
 export function Rescue() {
@@ -569,7 +571,7 @@ export function Rescue() {
   const [version, setVersion] = useState("");
   const [onLAN, setOnLAN] = useState(true);
   const nextHue = hueCounter();
-  const task = (["restore", "files", "backup"] as Task[]).find((x) => screen === x);
+  const task = (["restore", "files", "backup", "clone"] as Task[]).find((x) => screen === x);
 
   useEffect(() => {
     rescueStatus()
@@ -629,7 +631,7 @@ export function Rescue() {
                 type="button"
                 data-task={id}
                 onClick={() => navigate(`/rescue/${id}`)}
-                disabled={!network?.connected && id !== "files"}
+                disabled={!network?.connected && id !== "files" && id !== "clone"}
                 className="glim-card glim-hue flex flex-col items-start gap-3 p-5 text-start transition-colors hover:bg-hover disabled:opacity-60"
                 style={hueVars(i) as CSSProperties}
               >
@@ -650,9 +652,11 @@ export function Rescue() {
         </>
       )}
 
-      {task && heading(TASKS.find((x) => x.id === task)!.title, found ? "rescue.forComputer" : "rescue.findFirst")}
+      {task && heading(TASKS.find((x) => x.id === task)!.title, task === "clone" ? "rescue.clone.line" : found ? "rescue.forComputer" : "rescue.findFirst")}
 
-      {task && !found && <FindCard onFound={keep} hueIndex={nextHue()} />}
+      {task && task !== "clone" && !found && <FindCard onFound={keep} hueIndex={nextHue()} />}
+
+      {task === "clone" && <CloneWizard place="stick" disks={disks} nextHue={nextHue} onFinish={() => void rescuePower(true).catch(() => undefined)} />}
 
       {task === "restore" && found && (
         <RestoreWizard place="stick" sets={found.sets.filter((s) => s.lastImage > 0)} loadImages={loadImages} disks={disks} nextHue={nextHue} onFinish={() => void rescuePower(true).catch(() => undefined)} />
@@ -673,7 +677,7 @@ export function Rescue() {
 
       {task === "backup" && found && <BackupCard image={found.images[0]?.id ?? ""} disks={disks.filter((d) => !d.system)} hueIndex={nextHue()} />}
 
-      {task && found && (
+      {task && task !== "clone" && found && (
         <Button
           label={t("rescue.otherBackups")}
           labelKey="rescue.otherBackups"

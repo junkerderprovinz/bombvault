@@ -443,9 +443,13 @@ func (s *Service) quickReturnBytes(ctx context.Context, set store.DiskSet, repo 
 
 // diskRestoreJob is a restore running in the background.
 type diskRestoreJob struct {
-	mu    sync.Mutex
-	view  diskRestoreJobView
-	start time.Time
+	mu     sync.Mutex
+	view   diskRestoreJobView
+	start  time.Time
+	cancel context.CancelFunc
+	// stopped says the person asked to cancel, as opposed to the service
+	// shutting down.
+	stopped bool
 }
 
 type diskRestoreJobView struct {
@@ -535,6 +539,10 @@ func movedRecovery(p *diskimage.Plan) bool {
 func (j *diskRestoreJob) finish(err error, unfilled []diskUnfilled) {
 	j.mu.Lock()
 	defer j.mu.Unlock()
+	if j.stopped && errors.Is(err, context.Canceled) {
+		j.view.Phase = "cancelled"
+		return
+	}
 	if err != nil {
 		j.view.Phase, j.view.Error = "failed", scrubError(err)
 		return
@@ -660,7 +668,8 @@ func (s *Service) startRestoreJob(ctx context.Context, ids []diskimage.Identity,
 	idb := make([]byte, 8)
 	_, _ = rand.Read(idb)
 	view.ID, view.Phase = hex.EncodeToString(idb), "write"
-	job := &diskRestoreJob{start: time.Now(), view: view}
+	runCtx, cancel := context.WithCancel(s.StopContext())
+	job := &diskRestoreJob{start: time.Now(), view: view, cancel: cancel}
 	s.disks.mu.Lock()
 	if s.disks.jobs == nil {
 		s.disks.jobs = map[string]*diskRestoreJob{}
@@ -669,7 +678,8 @@ func (s *Service) startRestoreJob(ctx context.Context, ids []diskimage.Identity,
 	s.disks.mu.Unlock()
 
 	go func() {
-		res, err := restore(progress.WithSink(s.StopContext(), job.progress), targets, job)
+		defer cancel()
+		res, err := restore(progress.WithSink(runCtx, job.progress), targets, job)
 		for _, t := range targets {
 			if cErr := t.Close(); err == nil {
 				err = cErr
@@ -724,6 +734,10 @@ func diskReason(err error) string {
 	switch {
 	case errors.Is(err, diskimage.ErrTargetTooSmall):
 		return "target-too-small"
+	case errors.Is(err, errCloneSame), errors.Is(err, diskimage.ErrCloneSameDisk):
+		return "clone-same"
+	case errors.Is(err, errCloneSourceGone):
+		return "not-found"
 	case errors.Is(err, errDiskTypedName):
 		return "typed-name"
 	case errors.Is(err, errDiskTargetSystem):

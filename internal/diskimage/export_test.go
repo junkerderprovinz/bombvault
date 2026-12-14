@@ -39,3 +39,12 @@ func FATHas(r io.ReaderAt, off, size int64, p string) (bool, error) {
 
 // GUIDBytesForTest is the on-disk form of the GUID s.
 func GUIDBytesForTest(s string) ([]byte, error) { return guidBytes(s) }
+
+// SetCloneChunkForTest lowers how much of a used range a clone copies at
+// once, so a test disk takes several steps, and returns a function that
+// restores it.
+func SetCloneChunkForTest(n int) func() {
+	prev := cloneChunk
+	cloneChunk = n
+	return func() { cloneChunk = prev }
+}

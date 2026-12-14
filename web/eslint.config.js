@@ -123,6 +123,7 @@ export default [
             "StorageLocation.tsx": "PAGE_SHELL_RESPONSIVE",
             "DiskSet.tsx": "PAGE_SHELL_RESPONSIVE",
             "DiskRestore.tsx": "PAGE_SHELL_RESPONSIVE",
+            "DiskClone.tsx": "PAGE_SHELL_RESPONSIVE",
             "RescueMedia.tsx": "PAGE_SHELL_RESPONSIVE",
             // Not a routed page: Layout renders it in place of the app shell
             // while auth is blocked.

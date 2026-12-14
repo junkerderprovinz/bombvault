@@ -98,6 +98,11 @@ func PlanRestore(ctx context.Context, repo Repo, snapshotID, key string, target 
 	if err != nil {
 		return nil, err
 	}
+	return planOnto(d, snapshotID, target, grow)
+}
+
+// planOnto works out how a stored or live disk goes onto a disk like target.
+func planOnto(d storedDisk, snapshotID string, target Identity, grow string) (*Plan, error) {
 	m, l := d.man, d.layout
 	p := &Plan{Snapshot: snapshotID, Key: d.key, Source: m.Identity, Target: target, Scheme: l.Scheme, Grow: grow, man: m, used: d.used, head: d.head, tail: d.tail}
 	if target.Size < m.Size {
@@ -111,6 +116,7 @@ func PlanRestore(ctx context.Context, repo Repo, snapshotID, key string, target 
 	for _, part := range l.Partitions {
 		p.Partitions = append(p.Partitions, PlannedPartition{Partition: part, NewStart: part.Start, NewSize: part.Size})
 	}
+	var err error
 	switch {
 	case p.Bigger && l.Scheme == SchemeGPT:
 		err = p.planGPT(l)
@@ -340,8 +346,8 @@ func Restore(ctx context.Context, o RestoreOptions) (RestoreResult, error) {
 	if p == nil {
 		return RestoreResult{}, errors.New("restore without a plan")
 	}
-	if id := o.Target.Identity(); id.Size != p.Target.Size || id.Serial != p.Target.Serial {
-		return RestoreResult{}, errors.New("the target disk is not the one the plan was made for")
+	if err := p.checkTarget(o.Target); err != nil {
+		return RestoreResult{}, err
 	}
 	count := p.man.Count()
 	var res RestoreResult
@@ -375,13 +381,8 @@ func Restore(ctx context.Context, o RestoreOptions) (RestoreResult, error) {
 		res.Equal = count - int64(len(differ))
 	}
 
-	if _, err := o.Target.WriteAt(p.head, 0); err != nil {
-		return res, fmt.Errorf("write the partition table: %w", err)
-	}
-	if len(p.tail) > 0 {
-		if _, err := o.Target.WriteAt(p.tail, p.Target.Size-int64(len(p.tail))); err != nil {
-			return res, fmt.Errorf("write the backup partition table: %w", err)
-		}
+	if err := p.writeTables(o.Target); err != nil {
+		return res, err
 	}
 
 	outer := progress.SinkFrom(ctx)
@@ -406,6 +407,27 @@ func Restore(ctx context.Context, o RestoreOptions) (RestoreResult, error) {
 	}
 	res.Grown = growFileSystems(ctx, o.Target, p.Partitions)
 	return res, nil
+}
+
+// checkTarget refuses a target that is not the disk the plan was made for.
+func (p *Plan) checkTarget(t Target) error {
+	if id := t.Identity(); id.Size != p.Target.Size || id.Serial != p.Target.Serial {
+		return errors.New("the target disk is not the one the plan was made for")
+	}
+	return nil
+}
+
+// writeTables writes the partition table at both ends of the target.
+func (p *Plan) writeTables(t Target) error {
+	if _, err := t.WriteAt(p.head, 0); err != nil {
+		return fmt.Errorf("write the partition table: %w", err)
+	}
+	if len(p.tail) > 0 {
+		if _, err := t.WriteAt(p.tail, p.Target.Size-int64(len(p.tail))); err != nil {
+			return fmt.Errorf("write the backup partition table: %w", err)
+		}
+	}
+	return nil
 }
 
 // storedSegments are the segments of one disk of a snapshot.
