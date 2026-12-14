@@ -51,7 +51,10 @@
       "values": [
         "yes",
         "yes",
-        "partly",
+        {
+          "mark": "partly",
+          "note": "templates only, containers re-added by hand"
+        },
         "no",
         "no",
         "no",
@@ -91,7 +94,10 @@
         "no",
         "no",
         "no",
-        "partly"
+        {
+          "mark": "partly",
+          "note": "through Borgmatic"
+        }
       ]
     },
     {
@@ -99,7 +105,10 @@
       "values": [
         "yes",
         "yes",
-        "partly",
+        {
+          "mark": "partly",
+          "note": "only inside the flash zip backup"
+        },
         "no",
         "no",
         "no",
@@ -114,8 +123,14 @@
         "no",
         "no",
         "no",
-        "partly",
-        "partly"
+        {
+          "mark": "partly",
+          "note": "only through before/after scripts"
+        },
+        {
+          "mark": "partly",
+          "note": "through Borgmatic"
+        }
       ]
     },
     {
@@ -139,7 +154,10 @@
         "no",
         "yes",
         "yes",
-        "partly"
+        {
+          "mark": "partly",
+          "note": "shared repository possible, not recommended"
+        }
       ]
     },
     {
@@ -158,10 +176,19 @@
       "label": "Backups readable with a standard open-source CLI",
       "values": [
         "yes",
-        "partly",
+        {
+          "mark": "partly",
+          "note": "classic archives only, not the dedup repository"
+        },
         "yes",
-        "partly",
-        "partly",
+        {
+          "mark": "partly",
+          "note": "AES Crypt files, restore needs its tools"
+        },
+        {
+          "mark": "partly",
+          "note": "source-available, paid commercial licence"
+        },
         "yes",
         "yes"
       ]
@@ -173,7 +200,10 @@
         "no",
         "no",
         "yes",
-        "partly",
+        {
+          "mark": "partly",
+          "note": "no object lock, split keys only"
+        },
         "yes",
         "yes"
       ]
@@ -199,7 +229,10 @@
         "no",
         "no",
         "no",
-        "partly"
+        {
+          "mark": "partly",
+          "note": "Borgmatic dry-run extract check only"
+        }
       ]
     },
     {
@@ -230,43 +263,79 @@
       "label": "Several off-site targets, each with its own credentials",
       "values": [
         "yes",
-        "partly",
+        {
+          "mark": "partly",
+          "note": "one destination per job"
+        },
         "no",
         "yes",
         "yes",
-        "partly",
-        "partly"
+        {
+          "mark": "partly",
+          "note": "one sync-to run per target"
+        },
+        {
+          "mark": "partly",
+          "note": "through Borgmatic"
+        }
       ]
     },
     {
       "label": "Each item chooses which off-site targets get a copy",
       "values": [
         "yes",
-        "partly",
+        {
+          "mark": "partly",
+          "note": "set per job, not per item"
+        },
         "no",
-        "partly",
-        "partly",
+        {
+          "mark": "partly",
+          "note": "set per job, not per item"
+        },
+        {
+          "mark": "partly",
+          "note": "copy jobs per backup ID, not per item"
+        },
         "no",
-        "partly"
+        {
+          "mark": "partly",
+          "note": "one Borgmatic config per destination"
+        }
       ]
     },
     {
       "label": "Each item chooses local only, local and off-site, or off-site only",
       "values": [
         "yes",
-        "partly",
+        {
+          "mark": "partly",
+          "note": "one destination per job"
+        },
         "no",
-        "partly",
-        "partly",
+        {
+          "mark": "partly",
+          "note": "first target main, rest synced per job"
+        },
+        {
+          "mark": "partly",
+          "note": "separate jobs per storage"
+        },
         "no",
-        "partly"
+        {
+          "mark": "partly",
+          "note": "one Borgmatic config per destination"
+        }
       ]
     },
     {
       "label": "Shows how many sites hold each item and whether 3-2-1 is met",
       "values": [
         "yes",
-        "partly",
+        {
+          "mark": "partly",
+          "note": "dashboard widget, not per item"
+        },
         "no",
         "no",
         "no",
@@ -283,7 +352,10 @@
         "yes",
         "yes",
         "yes",
-        "partly"
+        {
+          "mark": "partly",
+          "note": "through Borgmatic"
+        }
       ]
     },
     {
@@ -291,11 +363,17 @@
       "values": [
         "yes",
         "yes",
-        "partly",
+        {
+          "mark": "partly",
+          "note": "live log and abort, no progress bar"
+        },
         "yes",
         "partly",
         "partly",
-        "partly"
+        {
+          "mark": "partly",
+          "note": "command line progress only"
+        }
       ]
     },
     {
@@ -305,9 +383,15 @@
         "yes",
         "yes",
         "yes",
-        "partly",
+        {
+          "mark": "partly",
+          "note": "email only, set per schedule"
+        },
         "yes",
-        "partly"
+        {
+          "mark": "partly",
+          "note": "through Borgmatic"
+        }
       ]
     },
     {
@@ -316,7 +400,10 @@
         "yes",
         "yes",
         "no",
-        "partly",
+        {
+          "mark": "partly",
+          "note": "Console only, paid plans"
+        },
         "no",
         "no",
         "no"
@@ -328,8 +415,14 @@
         "yes",
         "yes",
         "no",
-        "partly",
-        "partly",
+        {
+          "mark": "partly",
+          "note": "experimental, off by default"
+        },
+        {
+          "mark": "partly",
+          "note": "third party only"
+        },
         "no",
         "no"
       ]
@@ -340,9 +433,18 @@
         "yes",
         "yes",
         "no",
-        "partly",
-        "partly",
-        "partly",
+        {
+          "mark": "partly",
+          "note": "documented API is hosted Console only"
+        },
+        {
+          "mark": "partly",
+          "note": "web API unofficial, no tokens"
+        },
+        {
+          "mark": "partly",
+          "note": "API undocumented, basic auth only"
+        },
         "no"
       ]
     },
@@ -352,10 +454,22 @@
         "yes",
         "yes",
         "no",
-        "partly",
-        "partly",
-        "partly",
-        "partly"
+        {
+          "mark": "partly",
+          "note": "third party only"
+        },
+        {
+          "mark": "partly",
+          "note": "third party only"
+        },
+        {
+          "mark": "partly",
+          "note": "third party only"
+        },
+        {
+          "mark": "partly",
+          "note": "third party only"
+        }
       ]
     },
     {
@@ -374,7 +488,10 @@
       "label": "Takes over backups or jobs from other tools",
       "values": [
         "yes",
-        "partly",
+        {
+          "mark": "partly",
+          "note": "Appdata.Backup history only"
+        },
         "no",
         "no",
         "no",
@@ -391,7 +508,10 @@
         "yes",
         "yes",
         "yes",
-        "partly"
+        {
+          "mark": "partly",
+          "note": "no native Windows, GUI is third party"
+        }
       ]
     },
     {
@@ -403,14 +523,20 @@
         "no",
         "no",
         "no",
-        "partly"
+        {
+          "mark": "partly",
+          "note": "by hand with dd and --read-special"
+        }
       ]
     },
     {
       "label": "Runs outside Unraid",
       "values": [
         "yes",
-        "partly",
+        {
+          "mark": "partly",
+          "note": "replica container and recover CLI only"
+        },
         "no",
         "yes",
         "yes",
@@ -445,9 +571,18 @@
     {
       "label": "Track record",
       "values": [
-        "partly",
-        "partly",
-        "partly",
+        {
+          "mark": "partly",
+          "note": "first release June 2026"
+        },
+        {
+          "mark": "partly",
+          "note": "first release March 2026"
+        },
+        {
+          "mark": "partly",
+          "note": "since 2023, 67 stars"
+        },
         "yes",
         "yes",
         "yes",

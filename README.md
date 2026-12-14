@@ -203,40 +203,40 @@ The other tools were checked against their code and docs on 25 September 2026, t
 
 | | **BombVault** | Vault (plugin) | Appdata.Backup (CA) | Duplicati | Duplicacy | Kopia | BorgBackup |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| Restore brings a container back whole (image, env, ports, labels) | ✅ | ✅ | ⚠️ | ❌ | ❌ | ❌ | ❌ |
+| Restore brings a container back whole (image, env, ports, labels) | ✅ | ✅ | ⚠️ templates only, containers re-added by hand | ❌ | ❌ | ❌ | ❌ |
 | Restore re-defines a VM, not only its disks | ✅ | ✅ | ⚠️ | ❌ | ❌ | ❌ | ❌ |
 | VM backups read only changed blocks | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| Database dumps for recognised database containers | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ⚠️ |
-| Installed Unraid plugins | ✅ | ✅ | ⚠️ | ❌ | ❌ | ❌ | ❌ |
-| ZFS datasets as a source | ✅ | ✅ | ❌ | ❌ | ❌ | ⚠️ | ⚠️ |
+| Database dumps for recognised database containers | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ⚠️ through Borgmatic |
+| Installed Unraid plugins | ✅ | ✅ | ⚠️ only inside the flash zip backup | ❌ | ❌ | ❌ | ❌ |
+| ZFS datasets as a source | ✅ | ✅ | ❌ | ❌ | ❌ | ⚠️ only through before/after scripts | ⚠️ through Borgmatic |
 | Deduplication | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ |
-| Deduplication across several servers | ✅ | ❌ | ❌ | ❌ | ✅ | ✅ | ⚠️ |
+| Deduplication across several servers | ✅ | ❌ | ❌ | ❌ | ✅ | ✅ | ⚠️ shared repository possible, not recommended |
 | Client-side encryption | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ |
-| Backups readable with a standard open-source CLI | ✅ | ⚠️ | ✅ | ⚠️ | ⚠️ | ✅ | ✅ |
-| Append-only or immutable off-site copy | ✅ | ❌ | ❌ | ✅ | ⚠️ | ✅ | ✅ |
+| Backups readable with a standard open-source CLI | ✅ | ⚠️ classic archives only, not the dedup repository | ✅ | ⚠️ AES Crypt files, restore needs its tools | ⚠️ source-available, paid commercial licence | ✅ | ✅ |
+| Append-only or immutable off-site copy | ✅ | ❌ | ❌ | ✅ | ⚠️ no object lock, split keys only | ✅ | ✅ |
 | Scheduled backup waits until the app is idle | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| Scheduled test restores, not only a checksum read | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ⚠️ |
+| Scheduled test restores, not only a checksum read | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ⚠️ Borgmatic dry-run extract check only |
 | Start test: a restored container is started in isolation and checked | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Off-site upload slows down while a media server streams | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| Several off-site targets, each with its own credentials | ✅ | ⚠️ | ❌ | ✅ | ✅ | ⚠️ | ⚠️ |
-| Each item chooses which off-site targets get a copy | ✅ | ⚠️ | ❌ | ⚠️ | ⚠️ | ❌ | ⚠️ |
-| Each item chooses local only, local and off-site, or off-site only | ✅ | ⚠️ | ❌ | ⚠️ | ⚠️ | ❌ | ⚠️ |
-| Shows how many sites hold each item and whether 3-2-1 is met | ✅ | ⚠️ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| Pre/post-backup hooks | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ⚠️ |
-| Live progress and cancel, backup and restore | ✅ | ✅ | ⚠️ | ✅ | ⚠️ | ⚠️ | ⚠️ |
-| Notifications | ✅ | ✅ | ✅ | ✅ | ⚠️ | ✅ | ⚠️ |
-| Anomaly detection (size, duration, shrink) | ✅ | ✅ | ❌ | ⚠️ | ❌ | ❌ | ❌ |
-| AI assistant access (MCP) | ✅ | ✅ | ❌ | ⚠️ | ⚠️ | ❌ | ❌ |
-| Documented HTTP API for scripts, with its own tokens | ✅ | ✅ | ❌ | ⚠️ | ⚠️ | ⚠️ | ❌ |
-| Home Assistant integration | ✅ | ✅ | ❌ | ⚠️ | ⚠️ | ⚠️ | ⚠️ |
+| Several off-site targets, each with its own credentials | ✅ | ⚠️ one destination per job | ❌ | ✅ | ✅ | ⚠️ one sync-to run per target | ⚠️ through Borgmatic |
+| Each item chooses which off-site targets get a copy | ✅ | ⚠️ set per job, not per item | ❌ | ⚠️ set per job, not per item | ⚠️ copy jobs per backup ID, not per item | ❌ | ⚠️ one Borgmatic config per destination |
+| Each item chooses local only, local and off-site, or off-site only | ✅ | ⚠️ one destination per job | ❌ | ⚠️ first target main, rest synced per job | ⚠️ separate jobs per storage | ❌ | ⚠️ one Borgmatic config per destination |
+| Shows how many sites hold each item and whether 3-2-1 is met | ✅ | ⚠️ dashboard widget, not per item | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Pre/post-backup hooks | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ⚠️ through Borgmatic |
+| Live progress and cancel, backup and restore | ✅ | ✅ | ⚠️ live log and abort, no progress bar | ✅ | ⚠️ | ⚠️ | ⚠️ command line progress only |
+| Notifications | ✅ | ✅ | ✅ | ✅ | ⚠️ email only, set per schedule | ✅ | ⚠️ through Borgmatic |
+| Anomaly detection (size, duration, shrink) | ✅ | ✅ | ❌ | ⚠️ Console only, paid plans | ❌ | ❌ | ❌ |
+| AI assistant access (MCP) | ✅ | ✅ | ❌ | ⚠️ experimental, off by default | ⚠️ third party only | ❌ | ❌ |
+| Documented HTTP API for scripts, with its own tokens | ✅ | ✅ | ❌ | ⚠️ documented API is hosted Console only | ⚠️ web API unofficial, no tokens | ⚠️ API undocumented, basic auth only | ❌ |
+| Home Assistant integration | ✅ | ✅ | ❌ | ⚠️ third party only | ⚠️ third party only | ⚠️ third party only | ⚠️ third party only |
 | Announces itself on the network (mDNS) | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| Takes over backups or jobs from other tools | ✅ | ⚠️ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| Backs up desktops and laptops | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ | ⚠️ |
-| Whole-disk images written back from a rescue stick | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ⚠️ |
-| Runs outside Unraid | ✅ | ⚠️ | ❌ | ✅ | ✅ | ✅ | ✅ |
+| Takes over backups or jobs from other tools | ✅ | ⚠️ Appdata.Backup history only | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Backs up desktops and laptops | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ | ⚠️ no native Windows, GUI is third party |
+| Whole-disk images written back from a rescue stick | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ⚠️ by hand with dd and --read-special |
+| Runs outside Unraid | ✅ | ⚠️ replica container and recover CLI only | ❌ | ✅ | ✅ | ✅ | ✅ |
 | In Unraid Community Applications | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Android app | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| Track record | ⚠️ | ⚠️ | ⚠️ | ✅ | ✅ | ✅ | ✅ |
+| Track record | ⚠️ first release June 2026 | ⚠️ first release March 2026 | ⚠️ since 2023, 67 stars | ✅ | ✅ | ✅ | ✅ |
 
 ✅ yes · ⚠️ with a catch: files or XML only, through Borgmatic, a third party, a paid edition, one per job or not recommended · ❌ no · ❓ undocumented.
 
@@ -255,28 +255,28 @@ The other programs were checked against their documentation and pricing pages on
 
 | | **BombVault** | Acronis True Image | Macrium Reflect Home | Veeam Agent (Free) | Clonezilla | Duplicati | Kopia |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| Platforms | ⚠️ | ⚠️ | ⚠️ | ✅ | ✅ | ✅ | ✅ |
+| Platforms | ⚠️ Windows and Linux, no macOS | ⚠️ Windows and macOS only | ⚠️ Windows only | ✅ | ✅ | ✅ | ✅ |
 | Folder backups on a schedule | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ |
 | Whole-disk and system images | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ |
 | Incremental images | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
 | Restore from a rescue stick | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ |
-| Restore to a bigger disk | ✅ | ✅ | ✅ | ✅ | ⚠️ | ❌ | ❌ |
-| Restore onto different hardware | ⚠️ | ✅ | ✅ | ⚠️ | ⚠️ | ❌ | ❌ |
+| Restore to a bigger disk | ✅ | ✅ | ✅ | ✅ | ⚠️ needs -k1 and -r options by hand | ❌ | ❌ |
+| Restore onto different hardware | ⚠️ boot repair only, no driver injection | ✅ | ✅ | ⚠️ drivers loaded by hand at restore | ⚠️ | ❌ | ❌ |
 | Restore a single partition | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ |
-| Image check or start test | ⚠️ | ✅ | ✅ | ❌ | ⚠️ | ❌ | ❌ |
-| Client-side encryption | ✅ | ✅ | ✅ | ✅ | ⚠️ | ✅ | ✅ |
+| Image check or start test | ⚠️ start test needs your server | ✅ | ✅ | ❌ | ⚠️ restorability check only | ❌ | ❌ |
+| Client-side encryption | ✅ | ✅ | ✅ | ✅ | ⚠️ optional, through ecryptfs | ✅ | ✅ |
 | Deduplication | ✅ | ⚠️ | ⚠️ | ⚠️ | ❌ | ✅ | ✅ |
-| Backups readable with an open-source command line tool | ⚠️ | ❌ | ⚠️ | ❌ | ✅ | ⚠️ | ✅ |
-| Remote and cloud targets | ✅ | ✅ | ⚠️ | ⚠️ | ⚠️ | ✅ | ✅ |
-| Central management by a server you run | ✅ | ❌ | ❌ | ⚠️ | ❌ | ⚠️ | ⚠️ |
+| Backups readable with an open-source command line tool | ⚠️ folders via restic, images need BombVault | ❌ | ⚠️ | ❌ | ✅ | ⚠️ AES Crypt files, restore needs its tools | ✅ |
+| Remote and cloud targets | ✅ | ✅ | ⚠️ | ⚠️ no object storage in the free edition | ⚠️ SSH, SMB, NFS and WebDAV only | ✅ | ✅ |
+| Central management by a server you run | ✅ | ❌ | ❌ | ⚠️ needs Community Edition server | ❌ | ⚠️ hosted console, self-hosting not free | ⚠️ |
 | Clone a disk straight to another disk | ❌ | ✅ | ✅ | ❌ | ✅ | ❌ | ❌ |
 | Mount an image or snapshot to browse it | ❌ | ✅ | ✅ | ⚠️ | ❌ | ❌ | ✅ |
 | Back up phones | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| Protects backups from ransomware | ⚠️ | ✅ | ✅ | ⚠️ | ❌ | ⚠️ | ⚠️ |
+| Protects backups from ransomware | ⚠️ needs rest-server append-only | ✅ | ✅ | ⚠️ immutability needs object storage, not in Free | ❌ | ⚠️ needs lock-capable backend | ⚠️ needs object lock bucket |
 | Continuous backup | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Open source | ✅ | ❌ | ❌ | ❌ | ✅ | ✅ | ✅ |
-| Price | ✅ | ⚠️ | ⚠️ | ✅ | ✅ | ✅ | ✅ |
-| Track record | ⚠️ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Price | ✅ | ⚠️ yearly subscription only | ⚠️ yearly plan, restore-only after lapse | ✅ | ✅ | ✅ | ✅ |
+| Track record | ⚠️ first release June 2026 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 
 ✅ yes · ⚠️ with a catch: one platform missing, a manual step, a paid plan, only in part or not documented · ❌ no · ❓ undocumented.
 
