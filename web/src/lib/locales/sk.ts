@@ -5948,6 +5948,7 @@ const sk: Partial<Translations> = {
   "disks.extracted": "one={n} súbor skopírovaný do {target}.|few={n} súbory skopírované do {target}.|other={n} súborov skopírovaných do {target}.",
   "disks.extractFailed": "Súbory sa nepodarilo skopírovať.",
   "disks.download": "Stiahnuť",
+  "disks.downloadFailed": "Súbor sa nepodarilo stiahnuť.",
   "disks.mount": "Pripojiť obraz",
   "disks.unmount": "Odpojiť",
   "disks.mounted": "Obraz je pripojený ako {point}.",

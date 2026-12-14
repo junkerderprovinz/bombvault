@@ -492,6 +492,11 @@ export const rescueLan = () => call<{ ok: boolean; address: string; pin: string 
 /** The URL that saves one file of an image through the browser. */
 export const imageDownloadURL = (id: string, path: string) => withinBase(`/api/disks/images/${encodeURIComponent(id)}/download?path=${encodeURIComponent(path)}`);
 
+/** GET .../download?check=1 asks whether the file would download, without
+ *  sending it. */
+export const checkImageDownload = (id: string, path: string) =>
+  call<{ ok: boolean; error?: string }>(`/api/disks/images/${encodeURIComponent(id)}/download?check=1&path=${encodeURIComponent(path)}`);
+
 export interface ImageMount {
   image: string;
   point: string;

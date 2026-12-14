@@ -5936,6 +5936,7 @@ const sv: Partial<Translations> = {
   "disks.extracted": "one={n} fil har kopierats till {target}.|other={n} filer har kopierats till {target}.",
   "disks.extractFailed": "Filerna kunde inte kopieras.",
   "disks.download": "Ladda ned",
+  "disks.downloadFailed": "Filen kunde inte laddas ned.",
   "disks.mount": "Montera avbilden",
   "disks.unmount": "Avmontera",
   "disks.mounted": "Avbilden är monterad på {point}.",

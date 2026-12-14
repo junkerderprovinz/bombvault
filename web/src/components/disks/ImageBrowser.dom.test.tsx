@@ -92,7 +92,42 @@ it("offers a download only while exactly one file is picked", async () => {
   expect((download as HTMLButtonElement).disabled).toBe(true);
   fireEvent.click(screen.getByRole("checkbox", { name: "/b.txt" }));
   fireEvent.click(download);
-  expect(clicked).toEqual(["/api/disks/images/img%201/download?path=%2Fa.txt"]);
+  await waitFor(() => expect(clicked).toEqual(["/api/disks/images/img%201/download?path=%2Fa.txt"]));
+});
+
+it("saves nothing and shows the server's words when a download is refused", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string) => {
+      if (url.includes("/download?check=1")) return new Response(JSON.stringify({ ok: false, error: "the image can't be read" }), { status: 409 });
+      return new Response(JSON.stringify({ ok: true, files: [{ path: "/a.txt", type: "file", size: 1 }], next: "" }));
+    }),
+  );
+  const clicked: string[] = [];
+  vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
+    clicked.push(this.getAttribute("href") ?? "");
+  });
+  render(<ImageBrowser images={[{ id: "img1", at: 1 } as never]} hostMountRoot="" />);
+
+  fireEvent.click(await screen.findByRole("checkbox", { name: "/a.txt" }));
+  fireEvent.click(screen.getByRole("button", { name: en["disks.download"] }));
+  await waitFor(() => expect(toasts).toEqual(["the image can't be read"]));
+  expect(clicked).toEqual([]);
+});
+
+it("says the file could not be downloaded when the server does not answer", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string) => {
+      if (url.includes("/download?check=1")) throw new Error("offline");
+      return new Response(JSON.stringify({ ok: true, files: [{ path: "/a.txt", type: "file", size: 1 }], next: "" }));
+    }),
+  );
+  render(<ImageBrowser images={[{ id: "img1", at: 1 } as never]} hostMountRoot="" />);
+
+  fireEvent.click(await screen.findByRole("checkbox", { name: "/a.txt" }));
+  fireEvent.click(screen.getByRole("button", { name: en["disks.download"] }));
+  await waitFor(() => expect(toasts).toEqual([en["disks.downloadFailed"]]));
 });
 
 it("mounts the image in the desktop app and lets it go again", async () => {

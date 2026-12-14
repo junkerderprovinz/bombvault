@@ -5965,6 +5965,7 @@ const ko: Partial<Translations> = {
   "disks.extracted": "파일 {n}개를 {target}에 복사했습니다.",
   "disks.extractFailed": "파일을 복사하지 못했습니다.",
   "disks.download": "다운로드",
+  "disks.downloadFailed": "파일을 다운로드하지 못했습니다.",
   "disks.mount": "이미지 마운트",
   "disks.unmount": "마운트 해제",
   "disks.mounted": "이미지가 {point}에 마운트되었습니다.",

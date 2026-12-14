@@ -5973,6 +5973,7 @@ const ru: Partial<Translations> = {
   "disks.extracted": "one={n} файл скопирован в {target}.|few={n} файла скопированы в {target}.|many={n} файлов скопировано в {target}.|other={n} файла скопировано в {target}.",
   "disks.extractFailed": "Не удалось скопировать файлы.",
   "disks.download": "Скачать",
+  "disks.downloadFailed": "Не удалось скачать файл.",
   "disks.mount": "Подключить образ",
   "disks.unmount": "Отключить",
   "disks.mounted": "Образ подключён как {point}.",

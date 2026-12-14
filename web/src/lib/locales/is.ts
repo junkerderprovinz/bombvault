@@ -5985,6 +5985,7 @@ const is: Partial<Translations> = {
   "disks.extracted": "one={n} skrá afrituð í {target}.|other={n} skrár afritaðar í {target}.",
   "disks.extractFailed": "Ekki tókst að afrita skrárnar.",
   "disks.download": "Sækja",
+  "disks.downloadFailed": "Ekki tókst að sækja skrána.",
   "disks.mount": "Tengja diskmynd",
   "disks.unmount": "Aftengja",
   "disks.mounted": "Diskmyndin er tengd við {point}.",

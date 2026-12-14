@@ -5986,6 +5986,7 @@ const gl: Partial<Translations> = {
   "disks.extracted": "one=Copiouse {n} ficheiro en {target}.|other=Copiáronse {n} ficheiros en {target}.",
   "disks.extractFailed": "Non se puideron copiar os ficheiros.",
   "disks.download": "Descargar",
+  "disks.downloadFailed": "Non se puido descargar o ficheiro.",
   "disks.mount": "Montar a imaxe",
   "disks.unmount": "Desmontar",
   "disks.mounted": "A imaxe está montada en {point}.",

@@ -5933,6 +5933,7 @@ const pl: Partial<Translations> = {
   "disks.extracted": "one=Skopiowano {n} plik do {target}.|few=Skopiowano {n} pliki do {target}.|many=Skopiowano {n} plików do {target}.|other=Skopiowano {n} pliku do {target}.",
   "disks.extractFailed": "Nie udało się skopiować plików.",
   "disks.download": "Pobierz",
+  "disks.downloadFailed": "Nie udało się pobrać pliku.",
   "disks.mount": "Zamontuj obraz",
   "disks.unmount": "Odmontuj",
   "disks.mounted": "Obraz jest zamontowany w {point}.",

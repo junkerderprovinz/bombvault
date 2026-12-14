@@ -5975,6 +5975,7 @@ const nl: Partial<Translations> = {
   "disks.extracted": "one={n} bestand gekopieerd naar {target}.|other={n} bestanden gekopieerd naar {target}.",
   "disks.extractFailed": "De bestanden konden niet worden gekopieerd.",
   "disks.download": "Downloaden",
+  "disks.downloadFailed": "Het bestand kon niet worden gedownload.",
   "disks.mount": "Image koppelen",
   "disks.unmount": "Loskoppelen",
   "disks.mounted": "De image is gekoppeld op {point}.",

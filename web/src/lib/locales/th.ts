@@ -5975,6 +5975,7 @@ const th: Partial<Translations> = {
   "disks.extracted": "คัดลอก {n} ไฟล์ไปที่ {target} แล้ว",
   "disks.extractFailed": "คัดลอกไฟล์ไม่ได้",
   "disks.download": "ดาวน์โหลด",
+  "disks.downloadFailed": "ดาวน์โหลดไฟล์ไม่สำเร็จ",
   "disks.mount": "เมานต์อิมเมจ",
   "disks.unmount": "เลิกเมานต์",
   "disks.mounted": "อิมเมจเมานต์อยู่ที่ {point}",

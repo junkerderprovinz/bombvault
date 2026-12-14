@@ -5973,6 +5973,7 @@ const es: Partial<Translations> = {
   "disks.extracted": "one={n} archivo copiado en {target}.|other={n} archivos copiados en {target}.",
   "disks.extractFailed": "No se pudieron copiar los archivos.",
   "disks.download": "Descargar",
+  "disks.downloadFailed": "No se pudo descargar el archivo.",
   "disks.mount": "Montar la imagen",
   "disks.unmount": "Desmontar",
   "disks.mounted": "La imagen está montada en {point}.",

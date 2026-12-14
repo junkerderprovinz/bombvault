@@ -5936,6 +5936,7 @@ const tr: Partial<Translations> = {
   "disks.extracted": "one={n} dosya {target} konumuna kopyalandı.|other={n} dosya {target} konumuna kopyalandı.",
   "disks.extractFailed": "Dosyalar kopyalanamadı.",
   "disks.download": "İndir",
+  "disks.downloadFailed": "Dosya indirilemedi.",
   "disks.mount": "İmajı bağla",
   "disks.unmount": "Bağlantıyı kes",
   "disks.mounted": "İmaj {point} konumuna bağlandı.",

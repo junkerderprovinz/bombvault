@@ -5986,6 +5986,7 @@ const bg: Partial<Translations> = {
   "disks.extracted": "one={n} файл е копиран в {target}.|other={n} файла са копирани в {target}.",
   "disks.extractFailed": "Файловете не можаха да бъдат копирани.",
   "disks.download": "Изтегляне",
+  "disks.downloadFailed": "Файлът не можа да се изтегли.",
   "disks.mount": "Монтиране на образа",
   "disks.unmount": "Демонтиране",
   "disks.mounted": "Образът е монтиран в {point}.",

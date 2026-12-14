@@ -5,6 +5,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/junkerderprovinz/bombvault/internal/diskimage"
@@ -131,5 +132,18 @@ func TestAMountIsRefusedWhereNothingCanMount(t *testing.T) {
 	code, res := f.call(http.MethodPost, "/api/disks/images/"+image+"/mount", nil)
 	if code == http.StatusOK || res["ok"] == true {
 		t.Errorf("mount = %d %v", code, res)
+	}
+}
+
+func TestACheckBeforeADownloadAnswersWithoutTheFile(t *testing.T) {
+	f, image := linuxImageFixture(t)
+	base := "/api/disks/images/" + image + "/download?check=1&path="
+	rec := f.raw(http.MethodGet, base+"%2Froot%2Fboot%2Fvmlinuz-6.1.0-lab")
+	if rec.Code != http.StatusOK || rec.Header().Get("Content-Disposition") != "" || !strings.Contains(rec.Body.String(), `"ok":true`) {
+		t.Errorf("check of a file = %d %q", rec.Code, rec.Body.String())
+	}
+	rec = f.raw(http.MethodGet, base+"%2Froot%2Fboot")
+	if rec.Code != http.StatusConflict || !strings.Contains(rec.Body.String(), "not a file") {
+		t.Errorf("check of a folder = %d %q", rec.Code, rec.Body.String())
 	}
 }

@@ -5965,6 +5965,7 @@ const zh: Partial<Translations> = {
   "disks.extracted": "已将 {n} 个文件复制到 {target}。",
   "disks.extractFailed": "无法复制文件。",
   "disks.download": "下载",
+  "disks.downloadFailed": "无法下载文件。",
   "disks.mount": "挂载镜像",
   "disks.unmount": "卸载",
   "disks.mounted": "镜像已挂载到 {point}。",

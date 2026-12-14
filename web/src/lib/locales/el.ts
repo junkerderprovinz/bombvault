@@ -5975,6 +5975,7 @@ const el: Partial<Translations> = {
   "disks.extracted": "one={n} αρχείο αντιγράφηκε στο {target}.|other={n} αρχεία αντιγράφηκαν στο {target}.",
   "disks.extractFailed": "Δεν ήταν δυνατή η αντιγραφή των αρχείων.",
   "disks.download": "Λήψη",
+  "disks.downloadFailed": "Το αρχείο δεν ήταν δυνατό να ληφθεί.",
   "disks.mount": "Προσάρτηση εικόνας",
   "disks.unmount": "Αποπροσάρτηση",
   "disks.mounted": "Η εικόνα είναι προσαρτημένη στο {point}.",

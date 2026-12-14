@@ -5945,6 +5945,7 @@ const id: Partial<Translations> = {
   "disks.extracted": "{n} file disalin ke {target}.",
   "disks.extractFailed": "File tidak dapat disalin.",
   "disks.download": "Unduh",
+  "disks.downloadFailed": "Berkas tidak dapat diunduh.",
   "disks.mount": "Pasang citra",
   "disks.unmount": "Lepas",
   "disks.mounted": "Citra terpasang di {point}.",

@@ -5935,6 +5935,7 @@ const cs: Partial<Translations> = {
   "disks.extracted": "one={n} soubor zkopírován do {target}.|few={n} soubory zkopírovány do {target}.|other={n} souborů zkopírováno do {target}.",
   "disks.extractFailed": "Soubory se nepodařilo zkopírovat.",
   "disks.download": "Stáhnout",
+  "disks.downloadFailed": "Soubor se nepodařilo stáhnout.",
   "disks.mount": "Připojit obraz",
   "disks.unmount": "Odpojit",
   "disks.mounted": "Obraz je připojen jako {point}.",

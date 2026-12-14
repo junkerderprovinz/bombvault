@@ -5946,6 +5946,7 @@ const ms: Partial<Translations> = {
   "disks.extracted": "{n} fail disalin ke {target}.",
   "disks.extractFailed": "Fail tidak dapat disalin.",
   "disks.download": "Muat turun",
+  "disks.downloadFailed": "Fail tidak dapat dimuat turun.",
   "disks.mount": "Lekap imej",
   "disks.unmount": "Nyahlekap",
   "disks.mounted": "Imej dilekapkan pada {point}.",

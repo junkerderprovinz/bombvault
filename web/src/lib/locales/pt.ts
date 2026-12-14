@@ -5953,6 +5953,7 @@ const pt: Partial<Translations> = {
   "disks.extracted": "one={n} ficheiro copiado para {target}.|other={n} ficheiros copiados para {target}.",
   "disks.extractFailed": "Não foi possível copiar os ficheiros.",
   "disks.download": "Transferir",
+  "disks.downloadFailed": "Não foi possível transferir o ficheiro.",
   "disks.mount": "Montar a imagem",
   "disks.unmount": "Desmontar",
   "disks.mounted": "A imagem está montada em {point}.",

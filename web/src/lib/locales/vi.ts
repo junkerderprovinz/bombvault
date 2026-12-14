@@ -5965,6 +5965,7 @@ const vi: Partial<Translations> = {
   "disks.extracted": "Đã sao chép {n} tệp đến {target}.",
   "disks.extractFailed": "Không sao chép được các tệp.",
   "disks.download": "Tải xuống",
+  "disks.downloadFailed": "Không thể tải tệp xuống.",
   "disks.mount": "Gắn ảnh đĩa",
   "disks.unmount": "Gỡ",
   "disks.mounted": "Ảnh đĩa đã được gắn tại {point}.",

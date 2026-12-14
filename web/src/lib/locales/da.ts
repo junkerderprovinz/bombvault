@@ -5937,6 +5937,7 @@ const da: Partial<Translations> = {
   "disks.extracted": "one={n} fil er kopieret til {target}.|other={n} filer er kopieret til {target}.",
   "disks.extractFailed": "Filerne kunne ikke kopieres.",
   "disks.download": "Download",
+  "disks.downloadFailed": "Filen kunne ikke downloades.",
   "disks.mount": "Montér aftryk",
   "disks.unmount": "Afmontér",
   "disks.mounted": "Aftrykket er monteret på {point}.",

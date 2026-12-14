@@ -5986,6 +5986,7 @@ const hi: Partial<Translations> = {
   "disks.extracted": "one={n} फ़ाइल {target} में कॉपी हुई।|other={n} फ़ाइलें {target} में कॉपी हुईं।",
   "disks.extractFailed": "फ़ाइलें कॉपी नहीं की जा सकीं।",
   "disks.download": "डाउनलोड करें",
+  "disks.downloadFailed": "फ़ाइल डाउनलोड नहीं हो सकी।",
   "disks.mount": "इमेज माउंट करें",
   "disks.unmount": "अनमाउंट करें",
   "disks.mounted": "इमेज {point} पर माउंट है।",

@@ -5986,6 +5986,7 @@ const eu: Partial<Translations> = {
   "disks.extracted": "one=Fitxategi {n} kopiatu da hona: {target}.|other={n} fitxategi kopiatu dira hona: {target}.",
   "disks.extractFailed": "Ezin izan dira fitxategiak kopiatu.",
   "disks.download": "Deskargatu",
+  "disks.downloadFailed": "Ezin izan da fitxategia deskargatu.",
   "disks.mount": "Muntatu irudia",
   "disks.unmount": "Desmuntatu",
   "disks.mounted": "Irudia {point} kokapenean dago muntatuta.",

@@ -5936,6 +5936,7 @@ const ro: Partial<Translations> = {
   "disks.extracted": "one={n} fișier copiat în {target}.|few={n} fișiere copiate în {target}.|other={n} de fișiere copiate în {target}.",
   "disks.extractFailed": "Fișierele nu au putut fi copiate.",
   "disks.download": "Descarcă",
+  "disks.downloadFailed": "Fișierul nu a putut fi descărcat.",
   "disks.mount": "Montează imaginea",
   "disks.unmount": "Demontează",
   "disks.mounted": "Imaginea este montată la {point}.",

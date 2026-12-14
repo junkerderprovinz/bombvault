@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import type { FileEntry } from "../../lib/api";
-import { extractImageFiles, getImageMounts, imageDownloadURL, listImageFiles, mountImage, unmountImage, type DiskImage, type ImageMount } from "../../lib/disks";
+import { checkImageDownload, extractImageFiles, getImageMounts, imageDownloadURL, listImageFiles, mountImage, unmountImage, type DiskImage, type ImageMount } from "../../lib/disks";
 import { useT } from "../../lib/i18n";
 import { placementErrorText } from "../../lib/placementCodes";
 import { formatRecent } from "../../lib/reltime";
@@ -116,7 +116,14 @@ export function ImageBrowser({ images, startImage, hostMountRoot, startFolder = 
   const [onlyPick] = picked.size === 1 ? picked : [];
   const pickedFile = onlyPick !== undefined && files.some((f) => f.path === onlyPick && f.type === "file");
 
-  function download() {
+  // The server is asked first, so a refusal reads as a message and no error
+  // page gets saved as the file.
+  async function download() {
+    const res = await checkImageDownload(imageId, onlyPick).catch(() => null);
+    if (!res?.ok) {
+      push(res?.error || t("disks.downloadFailed"), "fail");
+      return;
+    }
     const a = document.createElement("a");
     a.href = imageDownloadURL(imageId, onlyPick);
     a.download = "";
@@ -175,7 +182,7 @@ export function ImageBrowser({ images, startImage, hostMountRoot, startFolder = 
         <div className="min-w-0 flex-1 basis-72">
           <FolderBrowser label={t("disks.extractTo")} value={target} hostMountRoot={hostMountRoot} onChange={setTarget} placeholder={t("disks.extractPlaceholder")} />
         </div>
-        <Button label={t("disks.download")} labelKey="disks.download" glyph={<IconDownload />} onClick={download} disabled={!pickedFile} />
+        <Button label={t("disks.download")} labelKey="disks.download" glyph={<IconDownload />} onClick={() => void download()} disabled={!pickedFile} />
         <Button
           label={picked.size > 0 ? t("disks.extractCount", picked.size) : t("disks.extract")}
           labelKey="disks.extract"

@@ -5975,6 +5975,7 @@ const he: Partial<Translations> = {
   "disks.extracted": "one=קובץ אחד הועתק אל {target}.|two=שני קבצים הועתקו אל {target}.|other={n} קבצים הועתקו אל {target}.",
   "disks.extractFailed": "לא ניתן היה להעתיק את הקבצים.",
   "disks.download": "הורדה",
+  "disks.downloadFailed": "לא ניתן היה להוריד את הקובץ.",
   "disks.mount": "עיגון התמונה",
   "disks.unmount": "ניתוק",
   "disks.mounted": "התמונה מעוגנת ב-{point}.",

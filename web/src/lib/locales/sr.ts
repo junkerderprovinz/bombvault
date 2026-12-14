@@ -5969,6 +5969,7 @@ const sr: Partial<Translations> = {
   "disks.extracted": "one={n} датотека је копирана у {target}.|few={n} датотеке су копиране у {target}.|other={n} датотека је копирано у {target}.",
   "disks.extractFailed": "Датотеке нису могле да се копирају.",
   "disks.download": "Преузми",
+  "disks.downloadFailed": "Датотеку није било могуће преузети.",
   "disks.mount": "Монтирај слику",
   "disks.unmount": "Демонтирај",
   "disks.mounted": "Слика је монтирана на {point}.",

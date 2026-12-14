@@ -5965,6 +5965,7 @@ const ja: Partial<Translations> = {
   "disks.extracted": "{n} 個のファイルを {target} にコピーしました。",
   "disks.extractFailed": "ファイルをコピーできませんでした。",
   "disks.download": "ダウンロード",
+  "disks.downloadFailed": "ファイルをダウンロードできませんでした。",
   "disks.mount": "イメージをマウント",
   "disks.unmount": "マウント解除",
   "disks.mounted": "イメージは {point} にマウントされています。",

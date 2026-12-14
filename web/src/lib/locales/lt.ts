@@ -5985,6 +5985,7 @@ const lt: Partial<Translations> = {
   "disks.extracted": "one={n} failas nukopijuotas į {target}.|few={n} failai nukopijuoti į {target}.|many={n} failo nukopijuota į {target}.|other={n} failų nukopijuota į {target}.",
   "disks.extractFailed": "Nepavyko nukopijuoti failų.",
   "disks.download": "Atsisiųsti",
+  "disks.downloadFailed": "Failo atsisiųsti nepavyko.",
   "disks.mount": "Prijungti vaizdą",
   "disks.unmount": "Atjungti",
   "disks.mounted": "Vaizdas prijungtas prie {point}.",

@@ -36,7 +36,7 @@ type MountedImage interface {
 var (
 	errMountUnavailable = errors.New("this computer has nothing to mount an image with")
 	errNotMounted       = errors.New("this image is not mounted")
-	errImageIsFolder    = errors.New("this is a folder, pick a file")
+	errImageNoFile      = errors.New("this is not a file of the image, so there is nothing to download")
 )
 
 // SetImageMounter gives the service what mounts an image on this computer.
@@ -133,8 +133,9 @@ func (s *Service) UnmountImages() {
 }
 
 // DownloadDiskImageFile copies the file at p of an image to w, once the
-// header callback has been told its name and size.
-func (s *Service) DownloadDiskImageFile(ctx context.Context, snapID, p string, header func(name string, size int64), w io.Writer) error {
+// header callback has been told its name and size. With check it stops
+// there, which tells a download would work without sending the file.
+func (s *Service) DownloadDiskImageFile(ctx context.Context, snapID, p string, check bool, header func(name string, size int64), w io.Writer) error {
 	img, err := s.browseImage(ctx, snapID)
 	if err != nil {
 		return err
@@ -142,29 +143,33 @@ func (s *Service) DownloadDiskImageFile(ctx context.Context, snapID, p string, h
 	name, rel, _ := strings.Cut(strings.Trim(path.Clean("/"+p), "/"), "/")
 	i := slices.IndexFunc(img.vols, func(v imageVolume) bool { return v.name == name })
 	if i < 0 || rel == "" {
-		return errImageNoFolder
+		return errImageNoFile
 	}
 	img.mu.Lock()
 	defer img.mu.Unlock()
 	r, size, err := img.vols[i].vol.Open(rel)
 	if err != nil {
-		if strings.HasSuffix(err.Error(), "is a folder") {
-			return errImageIsFolder
-		}
 		log.Printf("api: disks: open %q of %s: %v", p, snapID, err) //nolint:gosec // G706: the path is %q-quoted
-		return errImageNoFolder
+		return errImageNoFile
 	}
 	if c, ok := r.(io.Closer); ok {
 		defer c.Close() //nolint:errcheck // a read-only stream
 	}
 	header(path.Base(rel), size)
+	if check {
+		return nil
+	}
 	_, err = io.Copy(w, r)
 	return err
 }
 
 func (h *Handler) handleDownloadDiskImageFile(w http.ResponseWriter, r *http.Request) {
+	check := r.URL.Query().Get("check") == "1"
 	started := false
-	err := h.svc.DownloadDiskImageFile(r.Context(), r.PathValue("id"), r.URL.Query().Get("path"), func(name string, size int64) {
+	err := h.svc.DownloadDiskImageFile(r.Context(), r.PathValue("id"), r.URL.Query().Get("path"), check, func(name string, size int64) {
+		if check {
+			return
+		}
 		started = true
 		w.Header().Set("Content-Type", "application/octet-stream")
 		w.Header().Set("Content-Disposition", mime.FormatMediaType("attachment", map[string]string{"filename": name}))
@@ -173,6 +178,8 @@ func (h *Handler) handleDownloadDiskImageFile(w http.ResponseWriter, r *http.Req
 		w.Header().Set("Cache-Control", "no-store")
 	}, w)
 	switch {
+	case err == nil && check:
+		writeJSON(w, http.StatusOK, okEnvelope(nil))
 	case err == nil:
 	case !started:
 		writeJSON(w, http.StatusConflict, diskFail(err))

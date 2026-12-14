@@ -5986,6 +5986,7 @@ const ca: Partial<Translations> = {
   "disks.extracted": "one=S'ha copiat {n} fitxer a {target}.|other=S'han copiat {n} fitxers a {target}.",
   "disks.extractFailed": "No s'han pogut copiar els fitxers.",
   "disks.download": "Baixa",
+  "disks.downloadFailed": "No s'ha pogut baixar el fitxer.",
   "disks.mount": "Munta la imatge",
   "disks.unmount": "Desmunta",
   "disks.mounted": "La imatge està muntada a {point}.",

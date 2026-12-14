@@ -14,6 +14,10 @@ import (
 	"github.com/junkerderprovinz/bombvault/internal/diskimage/diskimagetest"
 )
 
+// mountTests is set where the mount tests have to run, as they do in CI. A
+// computer without WinFsp skips them otherwise.
+func mountTests() bool { return os.Getenv("BOMBVAULT_MOUNT_TESTS") != "" }
+
 func newTreeFS(t *testing.T) *treeFS {
 	t.Helper()
 	dir := t.TempDir()
@@ -67,5 +71,47 @@ func TestAMountedTreeAnswersAsAReadOnlyFileSystem(t *testing.T) {
 	}
 	if rc, _ := f.Open("/root/etc/fstab", fuse.O_RDWR); rc != -fuse.EROFS {
 		t.Errorf("a write open gives %d", rc)
+	}
+}
+
+func TestAnImageMountsAsADriveThroughWinFsp(t *testing.T) {
+	if !mountTests() {
+		t.Skip("set BOMBVAULT_MOUNT_TESTS on a computer with WinFsp to mount a drive")
+	}
+	if ok, missing := (winfspMounter{}).Available(); !ok {
+		t.Fatalf("%s is not installed", missing)
+	}
+	point, err := freeDrive()
+	if err != nil {
+		t.Fatal(err)
+	}
+	m, err := startMount(point, []string{"-o", "volname=BombVault test"}, newTreeFS(t).tree)
+	if err != nil {
+		t.Fatal(err)
+	}
+	unmounted := false
+	defer func() {
+		if !unmounted {
+			_ = m.Unmount()
+		}
+	}()
+
+	got, err := os.ReadFile(filepath.Join(point+`\`, "root", "etc", "fstab")) //nolint:gosec // G304: a file of the drive this test mounted
+	if err != nil || string(got) != "fstab" {
+		t.Fatalf("fstab reads %q, %v", got, err)
+	}
+	entries, err := os.ReadDir(filepath.Join(point+`\`, "root", "etc"))
+	if err != nil || len(entries) != 1 {
+		t.Errorf("etc lists %v, %v", entries, err)
+	}
+	if err := os.WriteFile(filepath.Join(point+`\`, "root", "new"), []byte("x"), 0o600); err == nil {
+		t.Error("the drive accepts a write")
+	}
+	if err := m.Unmount(); err != nil {
+		t.Fatal(err)
+	}
+	unmounted = true
+	if _, err := os.Stat(point + `\`); err == nil {
+		t.Errorf("%s is still there after the unmount", point)
 	}
 }

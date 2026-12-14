@@ -5975,6 +5975,7 @@ const fi: Partial<Translations> = {
   "disks.extracted": "one={n} tiedosto kopioitu kansioon {target}.|other={n} tiedostoa kopioitu kansioon {target}.",
   "disks.extractFailed": "Tiedostoja ei voitu kopioida.",
   "disks.download": "Lataa",
+  "disks.downloadFailed": "Tiedostoa ei voitu ladata.",
   "disks.mount": "Liitä levykuva",
   "disks.unmount": "Irrota",
   "disks.mounted": "Levykuva on liitetty kohteeseen {point}.",

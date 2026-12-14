@@ -5986,6 +5986,7 @@ const fa: Partial<Translations> = {
   "disks.extracted": "one={n} فایل در {target} کپی شد.|other={n} فایل در {target} کپی شد.",
   "disks.extractFailed": "فایل‌ها کپی نشدند.",
   "disks.download": "دانلود",
+  "disks.downloadFailed": "فایل دانلود نشد.",
   "disks.mount": "سوار کردن تصویر",
   "disks.unmount": "جدا کردن",
   "disks.mounted": "تصویر در {point} سوار شده است.",

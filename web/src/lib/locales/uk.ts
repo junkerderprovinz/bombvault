@@ -5972,6 +5972,7 @@ const uk: Partial<Translations> = {
   "disks.extracted": "one={n} файл скопійовано до {target}.|few={n} файли скопійовано до {target}.|many={n} файлів скопійовано до {target}.|other={n} файлу скопійовано до {target}.",
   "disks.extractFailed": "Не вдалося скопіювати файли.",
   "disks.download": "Завантажити",
+  "disks.downloadFailed": "Не вдалося завантажити файл.",
   "disks.mount": "Підключити образ",
   "disks.unmount": "Відключити",
   "disks.mounted": "Образ підключено як {point}.",

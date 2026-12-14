@@ -1,0 +1,43 @@
+# A mounted image has to work through the real FUSE and WinFsp, since the
+# tests of the file system code alone cannot tell whether a drive or a folder
+# opens. The tests fail rather than skip here when the driver is missing.
+on:
+  push:
+    branches: ["feat/desktop-*", "integration/**"]
+    paths: ["internal/desktop/mount_*", "internal/diskimage/tree*.go", go.mod, go.sum, .github/workflows/mount.yml]
+  pull_request:
+    branches: [main]
+    paths: ["internal/desktop/mount_*", "internal/diskimage/tree*.go", go.mod, go.sum, .github/workflows/mount.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  BOMBVAULT_MOUNT_TESTS: "1"
+jobs:
+  fuse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with: { go-version-file: go.mod }
+      - run: sudo apt-get -o Acquire::Retries=5 install -y fuse3
+      - run: CGO_ENABLED=0 go test -count=1 -v -run 'TestAMountedImageReadsLikeAFolder' ./internal/desktop
+  winfsp:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with: { go-version-file: go.mod }
+      # The release MSI, pinned by its checksum.
+      - name: install WinFsp
+        shell: pwsh
+        run: |
+          $msi = Join-Path $env:RUNNER_TEMP 'winfsp.msi'
+          Invoke-WebRequest -Uri 'https://github.com/winfsp/winfsp/releases/download/v2.2/winfsp-2.2.26323.msi' -OutFile $msi
+          $sum = (Get-FileHash $msi -Algorithm SHA256).Hash
+          if ($sum -ne '36CE01F9EEDBBE6842B7FB4BEDC79D7D4F71983E8ACEB6877B46A07B331C7E19') { throw "unexpected checksum $sum" }
+          Start-Process msiexec.exe -ArgumentList '/i', $msi, '/qn', '/norestart' -Wait
+      - run: go test -count=1 -v -run 'TestAnImageMountsAsADriveThroughWinFsp|TestAMountedTree' ./internal/desktop
+        env: { CGO_ENABLED: "0" }

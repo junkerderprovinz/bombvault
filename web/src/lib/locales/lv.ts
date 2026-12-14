@@ -5985,6 +5985,7 @@ const lv: Partial<Translations> = {
   "disks.extracted": "zero={n} faili nokopēti uz {target}.|one={n} fails nokopēts uz {target}.|other={n} faili nokopēti uz {target}.",
   "disks.extractFailed": "Failus neizdevās nokopēt.",
   "disks.download": "Lejupielādēt",
+  "disks.downloadFailed": "Failu neizdevās lejupielādēt.",
   "disks.mount": "Pievienot attēlu",
   "disks.unmount": "Atvienot",
   "disks.mounted": "Attēls ir pievienots kā {point}.",

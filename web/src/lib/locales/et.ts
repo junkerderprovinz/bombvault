@@ -5986,6 +5986,7 @@ const et: Partial<Translations> = {
   "disks.extracted": "one={n} fail kopeeriti asukohta {target}.|other={n} faili kopeeriti asukohta {target}.",
   "disks.extractFailed": "Faile ei õnnestunud kopeerida.",
   "disks.download": "Laadi alla",
+  "disks.downloadFailed": "Faili ei saanud alla laadida.",
   "disks.mount": "Haagi pilt külge",
   "disks.unmount": "Eemalda ühendus",
   "disks.mounted": "Pilt on ühendatud asukohta {point}.",

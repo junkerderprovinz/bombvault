@@ -5975,6 +5975,7 @@ const hu: Partial<Translations> = {
   "disks.extracted": "one={n} fájl átmásolva ide: {target}.|other={n} fájl átmásolva ide: {target}.",
   "disks.extractFailed": "A fájlokat nem sikerült átmásolni.",
   "disks.download": "Letöltés",
+  "disks.downloadFailed": "A fájlt nem sikerült letölteni.",
   "disks.mount": "Lemezkép csatolása",
   "disks.unmount": "Leválasztás",
   "disks.mounted": "A lemezkép itt van csatolva: {point}.",

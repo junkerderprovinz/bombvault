@@ -5976,6 +5976,7 @@ const ar: Partial<Translations> = {
   "disks.extracted": "zero=لم يُنسخ أي ملف إلى {target}.|one=نُسخ ملف واحد إلى {target}.|two=نُسخ ملفان إلى {target}.|few=نُسخت {n} ملفات إلى {target}.|many=نُسخ {n} ملفًا إلى {target}.|other=نُسخ {n} ملف إلى {target}.",
   "disks.extractFailed": "تعذّر نسخ الملفات.",
   "disks.download": "تنزيل",
+  "disks.downloadFailed": "تعذّر تنزيل الملف.",
   "disks.mount": "تركيب الصورة",
   "disks.unmount": "إلغاء التركيب",
   "disks.mounted": "الصورة مركّبة في {point}.",

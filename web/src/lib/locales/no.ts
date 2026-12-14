@@ -5937,6 +5937,7 @@ const no: Partial<Translations> = {
   "disks.extracted": "one={n} fil er kopiert til {target}.|other={n} filer er kopiert til {target}.",
   "disks.extractFailed": "Filene kunne ikke kopieres.",
   "disks.download": "Last ned",
+  "disks.downloadFailed": "Filen kunne ikke lastes ned.",
   "disks.mount": "Monter avbildet",
   "disks.unmount": "Avmonter",
   "disks.mounted": "Avbildet er montert på {point}.",

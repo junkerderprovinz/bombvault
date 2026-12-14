@@ -10,8 +10,15 @@ import (
 	"github.com/junkerderprovinz/bombvault/internal/diskimage/diskimagetest"
 )
 
+// mountTests is set where the mount tests have to run, as they do in CI. A
+// computer without FUSE or WinFsp skips them otherwise.
+func mountTests() bool { return os.Getenv("BOMBVAULT_MOUNT_TESTS") != "" }
+
 func TestAMountedImageReadsLikeAFolder(t *testing.T) {
-	if ok, _ := (fuseMounter{}).Available(); !ok {
+	if ok, missing := (fuseMounter{}).Available(); !ok {
+		if mountTests() {
+			t.Fatalf("%s is not set up here", missing)
+		}
 		t.Skip("FUSE is not set up here")
 	}
 	t.Setenv("HOME", t.TempDir())
@@ -32,6 +39,9 @@ func TestAMountedImageReadsLikeAFolder(t *testing.T) {
 
 	m, err := fuseMounter{}.Mount("BombVault image", tree)
 	if err != nil {
+		if mountTests() {
+			t.Fatal(err)
+		}
 		t.Skipf("this system does not let the test mount: %v", err)
 	}
 	defer m.Unmount() //nolint:errcheck // a test mount that is let go of anyway
