@@ -360,6 +360,9 @@ type job struct {
 	mu      sync.Mutex
 	view    JobView
 	started time.Time
+	cancel  context.CancelFunc
+	// stopped says the person asked to cancel.
+	stopped bool
 }
 
 func (j *job) snapshot() JobView {

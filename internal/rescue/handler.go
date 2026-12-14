@@ -119,6 +119,46 @@ func (s *Service) Handler(next http.Handler, lan *LAN, address string, power Pow
 		}
 		writeJSON(w, map[string]any{"ok": true, "job": j})
 	})
+	mux.HandleFunc("POST /api/disks/clone/plan", func(w http.ResponseWriter, r *http.Request) {
+		var ask CloneAsk
+		if !decode(w, r, &ask) {
+			return
+		}
+		p, err := s.PlanClone(r.Context(), ask)
+		if err != nil {
+			writeJSON(w, map[string]any{"ok": false, "reason": planReason(err), "error": err.Error()})
+			return
+		}
+		writeJSON(w, map[string]any{"ok": true, "plan": p})
+	})
+	mux.HandleFunc("POST /api/disks/clone", func(w http.ResponseWriter, r *http.Request) {
+		var ask CloneAsk
+		if !decode(w, r, &ask) {
+			return
+		}
+		j, err := s.StartClone(r.Context(), ask)
+		if err != nil {
+			log.Printf("rescue: clone refused: %v", err)
+			writeJSON(w, map[string]any{"ok": false, "reason": planReason(err), "error": err.Error()})
+			return
+		}
+		writeJSON(w, map[string]any{"ok": true, "job": j})
+	})
+	mux.HandleFunc("GET /api/disks/clone/{id}", func(w http.ResponseWriter, r *http.Request) {
+		j, ok := s.Job(r.PathValue("id"))
+		if !ok {
+			writeStatus(w, http.StatusNotFound, map[string]any{"ok": false, "error": "no such copy"})
+			return
+		}
+		writeJSON(w, map[string]any{"ok": true, "job": j})
+	})
+	mux.HandleFunc("POST /api/disks/clone/{id}/cancel", func(w http.ResponseWriter, r *http.Request) {
+		if !s.CancelJob(r.PathValue("id")) {
+			writeStatus(w, http.StatusNotFound, map[string]any{"ok": false, "error": "no such copy"})
+			return
+		}
+		writeJSON(w, map[string]any{"ok": true})
+	})
 	mux.HandleFunc("POST /api/rescue/backup", func(w http.ResponseWriter, r *http.Request) {
 		var ask BackupAsk
 		if !decode(w, r, &ask) {
@@ -220,7 +260,7 @@ func planReason(err error) string {
 	}{
 		{ErrNoImage, "image"}, {ErrNoDisk, "disk"}, {ErrOnStick, "stick"}, {ErrTooSmall, "small"}, {ErrBusy, "busy"}, {ErrBackupBusy, "in-use"},
 		{diskimage.ErrTargetChanged, "changed"}, {diskimage.ErrTargetName, "name"}, {diskimage.ErrTargetBoot, "stick"},
-		{diskimage.ErrTargetBusy, "in-use"}, {diskimage.ErrTargetSmall, "small"}, {linuxdisk.ErrNoZFS, "zfs"}, {ErrTwice, "twice"},
+		{diskimage.ErrTargetBusy, "in-use"}, {diskimage.ErrCloneSameDisk, "clone-same"}, {diskimage.ErrTargetSmall, "small"}, {linuxdisk.ErrNoZFS, "zfs"}, {ErrTwice, "twice"},
 	} {
 		if errors.Is(err, c.err) {
 			return c.code

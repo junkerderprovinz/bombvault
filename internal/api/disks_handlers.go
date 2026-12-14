@@ -27,6 +27,10 @@ func (h *Handler) registerDiskRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/disks/restore/partition/plan", h.handlePlanPartitionRestore)
 	mux.HandleFunc("POST /api/disks/restore/partition", h.handleStartPartitionRestore)
 	mux.HandleFunc("GET /api/disks/restore/{id}", h.handleDiskRestoreJob)
+	mux.HandleFunc("POST /api/disks/clone/plan", h.handlePlanDiskClone)
+	mux.HandleFunc("POST /api/disks/clone", h.handleStartDiskClone)
+	mux.HandleFunc("GET /api/disks/clone/{id}", h.handleDiskRestoreJob)
+	mux.HandleFunc("POST /api/disks/clone/{id}/cancel", h.handleCancelDiskClone)
 }
 
 func diskFail(err error) map[string]any {
@@ -230,6 +234,41 @@ func (h *Handler) handleDiskRestoreJob(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"job": job}))
+}
+
+func (h *Handler) handlePlanDiskClone(w http.ResponseWriter, r *http.Request) {
+	var ask diskCloneAsk
+	if !decodeBody(w, r, &ask) {
+		return
+	}
+	pc, err := h.svc.planDiskClone(r.Context(), ask)
+	if err != nil {
+		writeJSON(w, http.StatusOK, diskFail(err))
+		return
+	}
+	pc.close()
+	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"plan": pc.view}))
+}
+
+func (h *Handler) handleStartDiskClone(w http.ResponseWriter, r *http.Request) {
+	var ask diskCloneAsk
+	if !decodeBody(w, r, &ask) {
+		return
+	}
+	job, err := h.svc.StartDiskClone(r.Context(), ask)
+	if err != nil {
+		writeJSON(w, http.StatusOK, diskFail(err))
+		return
+	}
+	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"job": job}))
+}
+
+func (h *Handler) handleCancelDiskClone(w http.ResponseWriter, r *http.Request) {
+	if !h.svc.CancelDiskJob(r.PathValue("id")) {
+		writeJSON(w, http.StatusNotFound, map[string]any{"ok": false, "error": "no such copy"})
+		return
+	}
+	writeJSON(w, http.StatusOK, okEnvelope(nil))
 }
 
 func (h *Handler) handleListDiskImageFiles(w http.ResponseWriter, r *http.Request) {
