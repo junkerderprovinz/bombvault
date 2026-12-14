@@ -92,11 +92,6 @@ jobs:
           sudo apt-get -o Acquire::Retries=5 update
           sudo apt-get -o Acquire::Retries=5 install -y libgtk-3-dev libwebkit2gtk-4.1-dev
 
-      # rclone's signatures are checked with gpgv.
-      - name: macOS signature tools
-        if: runner.os == 'macOS'
-        run: command -v gpgv > /dev/null || brew install gnupg
-
       - name: Interface and icon deps
         run: |
           npm ci --prefix web

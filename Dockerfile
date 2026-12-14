@@ -32,30 +32,20 @@ ARG VERSION=dev
 RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} \
     go build -ldflags "-s -w -X github.com/junkerderprovinz/bombvault/internal/api.Version=${VERSION}" -o /out/bombvault ./cmd/bombvault
 
-# Upstream's restic binaries carry the Go they were released with, so restic
-# is built here with the Go of the build stage above.
-FROM --platform=$BUILDPLATFORM golang:1.27.5-bookworm@sha256:d4287285014a0f2664e06158c254c19ac707abbdc2120e66cf6a5b6b6d29ed8f AS restic
+# Debian's restic is older than 0.17, which --insecure-no-password needs, and
+# its rclone 1.60 breaks some backends (Jottacloud fails restic init). The
+# upstream binaries carry the Go they were released with, so both are built
+# here with the Go of the build stage above.
+FROM --platform=$BUILDPLATFORM golang:1.27.5-bookworm@sha256:d4287285014a0f2664e06158c254c19ac707abbdc2120e66cf6a5b6b6d29ed8f AS tools
 # renovate: datasource=github-releases depName=restic/restic
 ARG RESTIC_VERSION=0.20.0
+# renovate: datasource=github-releases depName=rclone/rclone
+ARG RCLONE_VERSION=1.76.1
 ARG TARGETOS
 ARG TARGETARCH
 COPY scripts/fetch-tool.sh /fetch/
-COPY scripts/keys /fetch/keys
-RUN sh /fetch/fetch-tool.sh restic "${RESTIC_VERSION}" "${TARGETARCH}" /out "${TARGETOS}"
-
-FROM --platform=$BUILDPLATFORM debian:stable-slim@sha256:a64d9dbf633e2a2503afac76be521dc25d9b5765150b30d31a3914d4ae969cab AS tools
-# Debian's rclone 1.60 breaks some backends (Jottacloud fails restic init), so
-# it comes from upstream. fetch-tool.sh checks it against upstream's signed
-# SHA256SUMS, which is why a version bump is all an update takes.
-# renovate: datasource=github-releases depName=rclone/rclone
-ARG RCLONE_VERSION=1.76.1
-ARG TARGETARCH
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends ca-certificates curl gpg gpgv unzip \
-    && rm -rf /var/lib/apt/lists/*
-COPY scripts/fetch-tool.sh /fetch/
-COPY scripts/keys /fetch/keys
-RUN sh /fetch/fetch-tool.sh rclone "${RCLONE_VERSION}" "${TARGETARCH}" /out
+RUN sh /fetch/fetch-tool.sh restic "${RESTIC_VERSION}" "${TARGETARCH}" /out "${TARGETOS}" \
+    && sh /fetch/fetch-tool.sh rclone "${RCLONE_VERSION}" "${TARGETARCH}" /out "${TARGETOS}"
 
 FROM debian:stable-slim@sha256:a64d9dbf633e2a2503afac76be521dc25d9b5765150b30d31a3914d4ae969cab AS runtime
 
@@ -82,8 +72,7 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends ca-certificates libvirt-clients qemu-utils openssh-client tini curl \
     && rm -rf /var/lib/apt/lists/*
 
-COPY --from=restic /out/restic /usr/local/bin/
-COPY --from=tools /out/rclone /usr/local/bin/
+COPY --from=tools /out/restic /out/rclone /usr/local/bin/
 RUN restic version && rclone version
 
 COPY --from=build /out/bombvault /usr/local/bin/bombvault
