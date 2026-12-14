@@ -14,6 +14,11 @@ func writeStick(string) func(ctx context.Context, iso string, s rescuemedia.Stic
 	return rescuemedia.WriteAsRoot
 }
 
-// PlatformCommand runs the commands only Windows has, and reports whether
+// PlatformCommand runs the commands of the services the app sets up, and reports whether
 // args named one.
-func PlatformCommand([]string) (int, bool) { return 0, false }
+func PlatformCommand(args []string) (int, bool) {
+	if len(args) == 0 {
+		return 0, false
+	}
+	return vaultCommand(args)
+}

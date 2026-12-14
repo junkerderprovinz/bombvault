@@ -17,6 +17,10 @@ var Instance = Service{Name: "BombVault", Description: "Backs up the folders of 
 // person signed in and may not.
 var Imager = Service{Name: "BombVault Imager", Description: "Reads whole disks for BombVault's disk images."}
 
+// Vault keeps the protected folder of the desktop app: an append-only
+// rest-server over a folder only this service may open.
+var Vault = Service{Name: "BombVault Vault", Description: "Keeps the protected backup folder of BombVault, which only adds backups and never deletes them."}
+
 // Event is a notice from Windows the running program may act on.
 type Event int
 

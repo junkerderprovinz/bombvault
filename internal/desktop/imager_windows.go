@@ -105,7 +105,7 @@ func installedExe() (string, error) {
 		return "", err
 	}
 	if rel, err := filepath.Rel(root, exe); err != nil || strings.HasPrefix(rel, "..") {
-		return "", errors.New("the disk reader runs with full rights, so it can only be set up from BombVault installed in Program Files")
+		return "", errors.New("a service of BombVault runs with full rights, so it can only be set up from BombVault installed in Program Files")
 	}
 	return exe, nil
 }

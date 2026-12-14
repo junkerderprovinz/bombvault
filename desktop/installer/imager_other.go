@@ -2,4 +2,4 @@
 
 package main
 
-func holdImager() (func() error, error) { return func() error { return nil }, nil }
+func holdServices() (func() error, error) { return func() error { return nil }, nil }

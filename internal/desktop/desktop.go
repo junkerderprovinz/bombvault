@@ -249,6 +249,7 @@ func open(paths config.NativePaths, t Tools) (*Instance, error) {
 		log.Printf("node: %v", err)
 	}
 	wireDisks(svc, t)
+	wireVault(svc)
 	svc.StartAnomalyEngine(work)
 	svc.EnableFirstProbes()
 	go svc.CollectStatsOnStartup()

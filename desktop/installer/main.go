@@ -42,7 +42,7 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	release, err := holdImager()
+	release, err := holdServices()
 	if err != nil {
 		return err
 	}

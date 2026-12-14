@@ -500,6 +500,11 @@ var pairedRefused = []string{
 	"DELETE /api/disks/sets/{id}",
 	"POST /api/disks/images/{id}/extract",
 	"POST /api/disks/imager/install",
+	// The protected folder of the desktop app: its state, its setup after the
+	// administrator prompt and its delete test belong to the computer itself.
+	"GET /api/desktop/vault",
+	"POST /api/desktop/vault/install",
+	"POST /api/desktop/vault/test",
 	"POST /api/disks/restore",
 	"POST /api/disks/restore/partition",
 	"POST /api/disks/restore/partition/plan",
