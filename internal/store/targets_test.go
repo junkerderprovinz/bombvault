@@ -450,6 +450,10 @@ func TestSetterKeepsARowAnotherWriterCreatedFirst(t *testing.T) {
 			func(r *store.Repo) error { return r.SetZFSSnapshot("plex", false) },
 			func(tg store.Target) bool { return !tg.ZFSSnapshot && tg.ZFSSnapshotOwn },
 		},
+		"start test off": {
+			func(r *store.Repo) error { return r.SetStartTestOff("plex", true) },
+			func(tg store.Target) bool { return tg.StartTestOff },
+		},
 		"db dump off": {
 			func(r *store.Repo) error { return r.SetDBDumpOff("plex", true) },
 			func(tg store.Target) bool { return tg.DBDumpOff },
@@ -513,5 +517,33 @@ func TestSetterKeepsARowAnotherWriterCreatedFirst(t *testing.T) {
 				t.Errorf("setting not stored: %+v", got)
 			}
 		})
+	}
+}
+
+func TestStartTestOffSurvivesAnUpsertAndDefaultsToOn(t *testing.T) {
+	db := store.OpenMem(t)
+	if err := store.Migrate(db); err != nil {
+		t.Fatal(err)
+	}
+	r := store.New(db)
+	tg, err := r.UpsertTarget(store.Target{ContainerName: "app", Definition: "{}"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if tg.StartTestOff {
+		t.Fatal("a new entry must take part in start tests")
+	}
+	if err := r.SetStartTestOff("app", true); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := r.UpsertTarget(store.Target{ContainerName: "app", Definition: "{}"}); err != nil {
+		t.Fatal(err)
+	}
+	got, err := r.GetTargetByContainer("app")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !got.StartTestOff {
+		t.Fatal("a backup reset the choice")
 	}
 }

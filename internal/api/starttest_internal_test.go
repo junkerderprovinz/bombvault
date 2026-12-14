@@ -175,13 +175,90 @@ func TestStartTestBlockerNamesWhatCannotRunInIsolation(t *testing.T) {
 		"":               {HostConfig: model.HostConfig{NetworkMode: "br0.20"}},
 	}
 	for want, in := range cases {
-		if got := startTestBlocker(in); got != want {
+		if got := startTestBlocker(store.Target{}, in); got != want {
 			t.Errorf("blocker = %q, want %q for %+v", got, want, in.HostConfig)
 		}
 	}
 	compose := model.Inspect{Config: model.Config{Labels: map[string]string{"com.docker.compose.depends_on": "db:service_started:false"}}}
-	if got := startTestBlocker(compose); got != "depends-on" {
+	if got := startTestBlocker(store.Target{}, compose); got != "depends-on" {
 		t.Errorf("compose dependency: blocker = %q", got)
+	}
+}
+
+func TestStartTestBlockerCountsAStopListAsADependency(t *testing.T) {
+	tg := store.Target{StopContainers: []string{"postgres"}}
+	if got := startTestBlocker(tg, whoamiRecipe()); got != "depends-on" {
+		t.Fatalf("blocker = %q, want depends-on", got)
+	}
+}
+
+func TestStartTestBlockerCountsLegacyLinksAsADependency(t *testing.T) {
+	in := whoamiRecipe()
+	in.HostConfig.Links = []string{"/db:/whoami/db"}
+	if got := startTestBlocker(store.Target{}, in); got != "depends-on" {
+		t.Fatalf("blocker = %q, want depends-on", got)
+	}
+}
+
+func TestStartTestBlockerHonoursTheLeaveOutSwitch(t *testing.T) {
+	tg := store.Target{StartTestOff: true, StopContainers: []string{"postgres"}}
+	if got := startTestBlocker(tg, whoamiRecipe()); got != "left-out" {
+		t.Fatalf("blocker = %q, want left-out", got)
+	}
+}
+
+func TestStartTestRefusesAnEntryLeftOutOfStartTests(t *testing.T) {
+	d := &startTestDocker{}
+	s, tg, _ := newStartTestService(t, d, whoamiRecipe())
+	if err := s.store.SetStartTestOff(tg.ContainerName, true); err != nil {
+		t.Fatal(err)
+	}
+	_, err := s.RunStartTest(context.Background(), tg.ID)
+	var blocked startTestBlocked
+	if !errors.As(err, &blocked) || blocked.Code != "left-out" {
+		t.Fatalf("err = %v, want the left-out refusal", err)
+	}
+	if len(d.networks)+len(d.started) != 0 {
+		t.Fatal("nothing may be created for an entry that is left out")
+	}
+}
+
+func TestScheduledStartTestSkipsEntriesThatNeedAnotherContainer(t *testing.T) {
+	d := &startTestDocker{states: []dockercli.IsolatedState{{Running: true, Health: "healthy"}}}
+	s, needy, _ := newStartTestService(t, d, whoamiRecipe())
+	if err := s.store.SetStopContainers(needy.ContainerName, []string{"postgres"}); err != nil {
+		t.Fatal(err)
+	}
+	def, _ := json.Marshal(containerDefinition{Inspect: whoamiRecipe()})
+	left, err := s.store.UpsertTarget(store.Target{ContainerName: "alpha", Definition: string(def)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	recordBackup(t, s.store, left.ID, "aa000001")
+	if err := s.store.SetStartTestOff("alpha", true); err != nil {
+		t.Fatal(err)
+	}
+	free, err := s.store.UpsertTarget(store.Target{ContainerName: "zeta", Definition: string(def)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	recordBackup(t, s.store, free.ID, "bb000002")
+	if err := s.store.AddStartTest(store.StartTest{TargetID: free.ID, Container: "zeta", At: 100, OK: true}); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := s.runScheduledStartTest(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	latest, _ := s.store.LatestStartTests()
+	if _, ok := latest[needy.ID]; ok {
+		t.Fatal("an entry with a stop list must not be picked")
+	}
+	if _, ok := latest[left.ID]; ok {
+		t.Fatal("an entry that is left out must not be picked")
+	}
+	if latest[free.ID].Trigger != "schedule" {
+		t.Fatalf("the testable entry must be picked, got %+v", latest)
 	}
 }
 

@@ -4218,6 +4218,14 @@ ALTER TABLE nodes ADD COLUMN own_plan INTEGER NOT NULL DEFAULT 0;`,
   created_at INTEGER NOT NULL
 );`,
 	},
+	{
+		// An entry can be left out of start tests. Polarity "off" so existing
+		// entries keep taking part.
+		version:          startTestOffMigration,
+		name:             "targets_start_test_off",
+		alreadySatisfied: columnPresent("targets", "start_test_off"),
+		sql:              `ALTER TABLE targets ADD COLUMN start_test_off INTEGER NOT NULL DEFAULT 0;`,
+	},
 }
 
 // hiddenZeroRuleRows are the sections with an all-zero own keep rule whose own
@@ -4973,6 +4981,10 @@ const nodeOSMigration = 1005
 
 // diskSetsMigration numbers the sets of whole disks a desktop images.
 const diskSetsMigration = 1006
+
+// startTestOffMigration numbers the per-entry switch that leaves an entry out
+// of start tests.
+const startTestOffMigration = 1007
 
 // oneLineColumns are the names and locations the recovery kit prints.
 var oneLineColumns = []struct {
