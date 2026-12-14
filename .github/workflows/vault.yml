@@ -93,7 +93,10 @@ jobs:
           if (Get-LocalGroupMember -Group Administrators | Where-Object Name -like '*\vaultlab') { throw 'vaultlab is an administrator' }
           icacls C:\bvlab /grant 'Users:(OI)(CI)M' | Out-Null
           $cred = New-Object System.Management.Automation.PSCredential("$env:COMPUTERNAME\vaultlab", $secure)
-          $cmd = 'set BOMBVAULT_VAULT_TESTS=1&& set RESTIC=C:\bvlab\restic.exe&& C:\bvlab\vault.test.exe -test.v -test.count=1 -test.run TestProtectedFolderHoldsAgainstTheUser'
+          # Start-Process -Credential passes on this account's TEMP, which the
+          # standard user cannot write to.
+          New-Item -ItemType Directory -Force C:\bvlab\tmp | Out-Null
+          $cmd = 'set TEMP=C:\bvlab\tmp&& set TMP=C:\bvlab\tmp&& set BOMBVAULT_VAULT_TESTS=1&& set RESTIC=C:\bvlab\restic.exe&& C:\bvlab\vault.test.exe -test.v -test.count=1 -test.run TestProtectedFolderHoldsAgainstTheUser'
           $p = Start-Process cmd.exe -ArgumentList "/c $cmd" -Credential $cred -WorkingDirectory C:\bvlab -LoadUserProfile -NoNewWindow -Wait -PassThru -RedirectStandardOutput C:\bvlab\out.txt -RedirectStandardError C:\bvlab\err.txt
           Get-Content C:\bvlab\out.txt, C:\bvlab\err.txt
           if ($p.ExitCode -ne 0) { throw "the test exited with $($p.ExitCode)" }
