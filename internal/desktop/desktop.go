@@ -41,7 +41,7 @@ const usage = `usage: bombvault-desktop <command>
   run [--port N] [--restic PATH] [--rclone PATH]
                   serve this computer's backups and their interface
   status          say whether the instance runs and where
-` + unitUsage + imagerUsage
+` + unitUsage + imagerUsage + winfspUsage
 
 // TrayFlag starts the desktop app with its window closed and only the tray
 // icon showing, as it starts when the user signs in.
@@ -74,6 +74,8 @@ func CLI(args []string, stdout, stderr io.Writer, packed Tools, app bool) int {
 		return installImager(packed, stdout)
 	case "uninstall-imager":
 		return uninstallImager(stdout)
+	case "install-winfsp":
+		return installWinFsp(stdout, stderr)
 	default:
 		_, _ = fmt.Fprint(stderr, usage)
 		return 2
@@ -249,6 +251,7 @@ func open(paths config.NativePaths, t Tools) (*Instance, error) {
 		log.Printf("node: %v", err)
 	}
 	wireDisks(svc, t)
+	wireMounts(svc)
 	svc.StartAnomalyEngine(work)
 	svc.EnableFirstProbes()
 	go svc.CollectStatsOnStartup()
@@ -328,6 +331,7 @@ func (in *Instance) Close(endBackups bool) {
 	// A held backup waits on work, so it ends before the scheduler is asked
 	// to wait for its jobs.
 	in.endWork()
+	in.core.Service.UnmountImages()
 	in.scheduler.Stop()
 	in.core.Service.CloseHomeLink()
 	in.core.Service.StopGroup()

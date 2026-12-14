@@ -530,7 +530,7 @@ function DesktopRestore() {
               </Rows>
             </div>
           </Card>
-          {DISK_IMAGES && params.has("image") && <ImageFilesCard hueIndex={nextHue()} />}
+          {DISK_IMAGES && <ImageFilesCard hueIndex={nextHue()} />}
         </>
       )}
 

@@ -136,6 +136,17 @@ jobs:
           if (-not $entry) { throw "the installer left no uninstall entry" }
           $exe = Join-Path $entry.InstallLocation 'BombVault.exe'
           if (-not (Test-Path $exe)) { throw "$exe is missing" }
+          # The install brings WinFsp along when the computer has none, and
+          # asking again leaves it as it is.
+          $fsp = (Get-ItemProperty 'HKLM:\SOFTWARE\WOW6432Node\WinFsp' -ErrorAction SilentlyContinue).InstallDir
+          if (-not $fsp) { throw "the installer left no WinFsp behind" }
+          foreach ($dll in 'winfsp-x64.dll', 'winfsp-a64.dll', 'winfsp-x86.dll') {
+            if (-not (Test-Path (Join-Path $fsp "bin\$dll"))) { throw "WinFsp has no $dll" }
+          }
+          if (-not (Test-Path (Join-Path $entry.InstallLocation 'LICENSE-winfsp.txt'))) { throw "the WinFsp licence is missing" }
+          $fspAgain = Start-Process -FilePath $exe -ArgumentList 'install-winfsp' -Wait -PassThru
+          if ($fspAgain.ExitCode -ne 0) { throw "install-winfsp exited with code $($fspAgain.ExitCode)" }
+
           $imager = Start-Process -FilePath $exe -ArgumentList 'install-imager' -Wait -PassThru
           if ($imager.ExitCode -ne 0) { throw "install-imager exited with code $($imager.ExitCode)" }
 
@@ -169,6 +180,7 @@ jobs:
           if (Test-Path $exe) { throw "the uninstaller left $exe behind" }
           if (Get-NetFirewallRule -DisplayName 'BombVault local network' -ErrorAction SilentlyContinue) { throw "the uninstaller left the firewall rule behind" }
           if (Get-Service 'BombVault Imager' -ErrorAction SilentlyContinue) { throw "the uninstaller left the disk reader's service behind" }
+          if (-not (Test-Path (Join-Path $fsp 'bin\winfsp-x64.dll'))) { throw "the uninstaller removed WinFsp" }
           foreach ($run in 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run', $other) {
             if (Get-ItemProperty -Path $run -Name BombVault -ErrorAction SilentlyContinue) { throw "the uninstaller left the sign-in entry in $run" }
           }

@@ -517,3 +517,26 @@ export const rescuePin = (pin: string) => post<{ ok: boolean; reason?: string }>
 /** GET /api/rescue/lan is the address and PIN the console shows when the
  *  stick's own screen does not start. */
 export const rescueLan = () => call<{ ok: boolean; address: string; pin: string }>("/api/rescue/lan");
+
+/** The URL that saves one file of an image through the browser. */
+export const imageDownloadURL = (id: string, path: string) => withinBase(`/api/disks/images/${encodeURIComponent(id)}/download?path=${encodeURIComponent(path)}`);
+
+/** GET .../download?check=1 asks whether the file would download, without
+ *  sending it. */
+export const checkImageDownload = (id: string, path: string) =>
+  call<{ ok: boolean; error?: string }>(`/api/disks/images/${encodeURIComponent(id)}/download?check=1&path=${encodeURIComponent(path)}`);
+
+export interface ImageMount {
+  image: string;
+  point: string;
+}
+
+/** GET /api/disks/mounts tells whether this computer can mount images at all,
+ *  whether it can right now and what is missing when not, and which images are mounted. */
+export const getImageMounts = () => call<{ ok: boolean; supported: boolean; available: boolean; reason: string; mounts: ImageMount[] }>("/api/disks/mounts");
+
+/** POST /api/disks/images/{id}/mount */
+export const mountImage = (id: string) => post<{ ok: boolean; point?: string; error?: string }>(`/api/disks/images/${encodeURIComponent(id)}/mount`, {});
+
+/** DELETE /api/disks/mounts/{id} */
+export const unmountImage = (id: string) => call<{ ok: boolean; error?: string }>(`/api/disks/mounts/${encodeURIComponent(id)}`, { method: "DELETE" });

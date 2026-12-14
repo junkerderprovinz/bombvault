@@ -22,6 +22,8 @@ Every release has the desktop app on its [release page](https://github.com/junke
 
 restic and rclone are built into the program, so nothing else needs to be installed.
 
+The Windows installer also brings [WinFsp](https://github.com/winfsp/winfsp), which opens a disk image as a drive, and installs it only on a computer that has none. Untick it on the options page to skip it, and an uninstall leaves it in place for other programs. WinFsp - Windows File System Proxy, Copyright (C) Bill Zissimopoulos. It is GPLv3 with an exception for free and open source software, and its licence text goes into the install folder as `LICENSE-winfsp.txt`.
+
 **Windows installer:** run it and confirm the administrator prompt. It installs BombVault to `C:\Program Files\BombVault` and adds an entry under **Apps**, plus a Start menu entry and a desktop shortcut if you want them. Tick **Start BombVault in the tray when I sign in** to have it start with Windows. For a silent install, run it with `/S`.
 
 **Windows portable:** put `bombvault-windows-portable.exe` in a folder of your choice and start it. To have it start in the tray when you sign in, run `bombvault-windows-portable.exe install-unit` once.

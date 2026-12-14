@@ -37,6 +37,10 @@ type diskState struct {
 	images  map[string]diskImageRef
 	// browsing holds the images the Restore page has open, by snapshot.
 	browsing map[string]*openImage
+	// mounter shows an image as a drive or a folder, and mounts holds the
+	// images it shows now, by snapshot.
+	mounter ImageMounter
+	mounts  map[string]MountedImage
 	// openRepo turns a repository into what the image core writes through.
 	// Tests put a repository of their own here.
 	openRepo func(eng ResticEngine, repo string, mode restic.Mode) diskimage.Repo
