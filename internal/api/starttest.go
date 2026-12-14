@@ -102,6 +102,18 @@ func startTestRecipe(tg store.Target) (containerDefinition, string) {
 	return def, startTestBlocker(tg, def.Inspect)
 }
 
+// startTestBlock is startTestRecipe plus the one thing only this host can lack:
+// the copy's data is bound into the test container by its host path, which a
+// folder in BombVault's own storage does not have. Without the Host Data bind
+// the test would start on empty data and could pass wrongly.
+func (s *Service) startTestBlock(tg store.Target) (containerDefinition, string) {
+	def, blocked := startTestRecipe(tg)
+	if blocked == "" && s.withoutHostData() {
+		blocked = "no-host-data"
+	}
+	return def, blocked
+}
+
 // RunStartTest runs a start test of one container now. The result is on the
 // screen of whoever asked, so it sends nothing.
 func (s *Service) RunStartTest(ctx context.Context, targetID string) (store.StartTest, error) {
@@ -130,7 +142,7 @@ func (s *Service) runScheduledStartTest(ctx context.Context) error {
 		if tg.ContainerName == self {
 			continue
 		}
-		if _, blocked := startTestRecipe(tg); blocked != "" {
+		if _, blocked := s.startTestBlock(tg); blocked != "" {
 			continue
 		}
 		run, rErr := s.store.LastSuccessfulBackup(tg.ID)
@@ -160,7 +172,7 @@ func (s *Service) startTest(ctx context.Context, tg store.Target, trigger string
 	if !ok {
 		return store.StartTest{}, errStartTestNoDocker
 	}
-	def, blocked := startTestRecipe(tg)
+	def, blocked := s.startTestBlock(tg)
 	if blocked != "" {
 		return store.StartTest{}, startTestBlocked{Code: blocked}
 	}

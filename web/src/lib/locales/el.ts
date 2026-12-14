@@ -4042,6 +4042,7 @@ const el: Partial<Translations> = {
   "checks.blocked.dependsOn": "χρειάζεται άλλο κοντέινερ, όπως τη βάση δεδομένων του, και δεν μπορεί ακόμη να δοκιμαστεί μόνο του",
   "checks.blocked.leftOut": "απενεργοποιημένη για αυτήν την καταχώριση",
   "checks.blocked.noDefinition": "δεν υπάρχει αποθηκευμένος ορισμός κοντέινερ",
+  "checks.blocked.noHostData": "το Host Data δεν είναι συνδεδεμένο με πραγματικό αποθηκευτικό χώρο",
   "activityLog.lineStartTestRunning": "Δοκιμή εκκίνησης σε εξέλιξη: {name} …",
   "dashboard.startTestOk": "Η δοκιμή εκκίνησης πέρασε: {name}",
   "dashboard.startTestFailed": "Η δοκιμή εκκίνησης απέτυχε: {name}",

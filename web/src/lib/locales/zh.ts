@@ -4033,6 +4033,7 @@ const zh: Partial<Translations> = {
   "checks.blocked.dependsOn": "需要另一个容器，例如它的数据库，目前还不能单独测试",
   "checks.blocked.leftOut": "已对此条目关闭",
   "checks.blocked.noDefinition": "没有保存的容器定义",
+  "checks.blocked.noHostData": "Host Data 未绑定到真实存储",
   "activityLog.lineStartTestRunning": "启动测试进行中：{name} …",
   "dashboard.startTestOk": "启动测试通过：{name}",
   "dashboard.startTestFailed": "启动测试失败：{name}",

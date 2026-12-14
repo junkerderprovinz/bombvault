@@ -4040,6 +4040,7 @@ const uk: Partial<Translations> = {
   "checks.blocked.dependsOn": "залежить від іншого контейнера, наприклад від своєї бази даних, і поки не може тестуватися окремо",
   "checks.blocked.leftOut": "вимкнено для цього запису",
   "checks.blocked.noDefinition": "немає збереженого опису контейнера",
+  "checks.blocked.noHostData": "Host Data не прив'язаний до реального сховища",
   "activityLog.lineStartTestRunning": "Триває тест запуску: {name} …",
   "dashboard.startTestOk": "Тест запуску пройдено: {name}",
   "dashboard.startTestFailed": "Тест запуску не пройдено: {name}",

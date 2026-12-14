@@ -1,6 +1,8 @@
 package api
 
 import (
+	"context"
+	"errors"
 	"os"
 	"path/filepath"
 	"testing"
@@ -51,5 +53,21 @@ func TestDrillSandboxStillRefusesAnUnmountedFolderOnUnraid(t *testing.T) {
 
 	if _, _, err := s.newDrillSandbox(store.Settings{RestoreFolder: store.ServerRestoreFolder}, "bombvault-probe"); !isDestinationRefusal(err) {
 		t.Fatalf("got %v; want a destination refusal", err)
+	}
+}
+
+func TestStartTestIsBlockedWithoutAHostDataBindOnAPlainContainerHost(t *testing.T) {
+	rootlessPodmanMounts(t)
+	d := &startTestDocker{}
+	s, tg, _ := newStartTestService(t, d, whoamiRecipe())
+	s.SetPlatform(platform.Generic{})
+
+	_, err := s.RunStartTest(context.Background(), tg.ID)
+	var blocked startTestBlocked
+	if !errors.As(err, &blocked) || blocked.Code != "no-host-data" {
+		t.Fatalf("err = %v, want the no-host-data refusal", err)
+	}
+	if len(d.networks)+len(d.started) != 0 {
+		t.Fatal("nothing may be created without a Host Data bind")
 	}
 }

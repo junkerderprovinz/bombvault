@@ -4043,6 +4043,7 @@ const hu: Partial<Translations> = {
   "checks.blocked.dependsOn": "egy másik konténerre van szüksége, például az adatbázisára, és egyelőre nem tesztelhető önállóan",
   "checks.blocked.leftOut": "ennél a bejegyzésnél ki van kapcsolva",
   "checks.blocked.noDefinition": "nincs mentett konténerdefiníció",
+  "checks.blocked.noHostData": "a Host Data nincs valódi tárhelyhez kötve",
   "activityLog.lineStartTestRunning": "Indítási teszt fut: {name} …",
   "dashboard.startTestOk": "Indítási teszt sikeres: {name}",
   "dashboard.startTestFailed": "Indítási teszt sikertelen: {name}",

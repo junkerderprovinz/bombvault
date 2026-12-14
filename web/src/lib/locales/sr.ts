@@ -4037,6 +4037,7 @@ const sr: Partial<Translations> = {
   "checks.blocked.dependsOn": "потребан му је други контејнер, на пример његова база података, и још се не може тестирати сам",
   "checks.blocked.leftOut": "искључен за овај унос",
   "checks.blocked.noDefinition": "нема сачуване дефиниције контејнера",
+  "checks.blocked.noHostData": "Host Data није повезан са правим складиштем",
   "activityLog.lineStartTestRunning": "Тест покретања у току: {name} …",
   "dashboard.startTestOk": "Тест покретања успео: {name}",
   "dashboard.startTestFailed": "Тест покретања није успео: {name}",

@@ -2800,7 +2800,7 @@ export interface StartTest {
 }
 
 /** Why a container cannot be start-tested. */
-export type StartTestBlocked = "host-network" | "privileged" | "devices" | "host-namespace" | "depends-on" | "left-out" | "no-definition";
+export type StartTestBlocked = "host-network" | "privileged" | "devices" | "host-namespace" | "depends-on" | "left-out" | "no-definition" | "no-host-data";
 
 /** What the item cards show about the checks of one item. `domain` and `name`
  *  are the ones the anomaly list uses. */

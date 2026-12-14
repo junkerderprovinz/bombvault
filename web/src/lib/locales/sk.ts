@@ -4053,6 +4053,7 @@ const sk: Partial<Translations> = {
   "checks.blocked.dependsOn": "potrebuje iný kontajner, napríklad svoju databázu, a zatiaľ sa nedá otestovať samostatne",
   "checks.blocked.leftOut": "pre túto položku vypnutý",
   "checks.blocked.noDefinition": "chýba uložená definícia kontajnera",
+  "checks.blocked.noHostData": "Host Data nie je pripojený ku skutočnému úložisku",
   "activityLog.lineStartTestRunning": "Prebieha test spustenia: {name} …",
   "dashboard.startTestOk": "Test spustenia prešiel: {name}",
   "dashboard.startTestFailed": "Test spustenia zlyhal: {name}",

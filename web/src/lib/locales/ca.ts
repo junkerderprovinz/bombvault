@@ -4053,6 +4053,7 @@ const ca: Partial<Translations> = {
   "checks.blocked.dependsOn": "necessita un altre contenidor, com ara la seva base de dades, i encara no es pot provar sol",
   "checks.blocked.leftOut": "desactivada per a aquesta entrada",
   "checks.blocked.noDefinition": "no hi ha cap definició desada del contenidor",
+  "checks.blocked.noHostData": "Host Data no està enllaçat a un emmagatzematge real",
   "activityLog.lineStartTestRunning": "S'està fent la prova d'arrencada: {name} …",
   "dashboard.startTestOk": "Prova d'arrencada superada: {name}",
   "dashboard.startTestFailed": "La prova d'arrencada ha fallat: {name}",

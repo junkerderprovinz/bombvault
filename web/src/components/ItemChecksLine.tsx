@@ -141,6 +141,7 @@ const BLOCKED_KEYS: Record<StartTestBlocked, TranslationKey> = {
   "depends-on": "checks.blocked.dependsOn",
   "left-out": "checks.blocked.leftOut",
   "no-definition": "checks.blocked.noDefinition",
+  "no-host-data": "checks.blocked.noHostData",
 };
 
 /** The key that names how a start test judged its copy. */

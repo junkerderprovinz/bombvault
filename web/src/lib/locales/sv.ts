@@ -4042,6 +4042,7 @@ const sv: Partial<Translations> = {
   "checks.blocked.dependsOn": "behöver en annan container, till exempel sin databas, och kan ännu inte testas ensam",
   "checks.blocked.leftOut": "avstängd för den här posten",
   "checks.blocked.noDefinition": "ingen sparad containerdefinition",
+  "checks.blocked.noHostData": "Host Data är inte bundet till riktig lagring",
   "activityLog.lineStartTestRunning": "Starttest pågår: {name} …",
   "dashboard.startTestOk": "Starttest godkänt: {name}",
   "dashboard.startTestFailed": "Starttest misslyckades: {name}",

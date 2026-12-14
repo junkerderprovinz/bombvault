@@ -4037,6 +4037,7 @@ const sl: Partial<Translations> = {
   "checks.blocked.dependsOn": "potrebuje drug vsebnik, na primer svojo zbirko podatkov, in ga zaenkrat ni mogoče preizkusiti samega",
   "checks.blocked.leftOut": "izklopljen za ta vnos",
   "checks.blocked.noDefinition": "ni shranjene definicije vsebnika",
+  "checks.blocked.noHostData": "Host Data ni vezan na pravo shrambo",
   "activityLog.lineStartTestRunning": "Preizkus zagona teče: {name} …",
   "dashboard.startTestOk": "Preizkus zagona uspel: {name}",
   "dashboard.startTestFailed": "Preizkus zagona ni uspel: {name}",

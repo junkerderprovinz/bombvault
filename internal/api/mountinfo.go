@@ -146,13 +146,21 @@ func (s *Service) guardRestoreFolder(target string) error {
 // and nothing outside the container needs to reach it.
 func (s *Service) guardDrillFolder(target string) error {
 	err := s.guardRestoreFolder(target)
-	if err == nil || s.platformFn().Kind() != platform.KindGeneric {
-		return err
-	}
-	if _, readable := mountTable(); readable && !s.hostDataMounted() {
+	if err != nil && s.withoutHostData() {
 		return nil
 	}
 	return err
+}
+
+// withoutHostData reports whether this is a plain container host whose mount
+// table shows no Host Data bind, as in a rootless Podman container started
+// without one.
+func (s *Service) withoutHostData() bool {
+	if s.platformFn().Kind() != platform.KindGeneric {
+		return false
+	}
+	_, readable := mountTable()
+	return readable && !s.hostDataMounted()
 }
 
 // hostDataMounted reports whether the Host Data bind at HostMountRoot is in

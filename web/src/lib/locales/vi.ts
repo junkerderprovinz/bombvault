@@ -4033,6 +4033,7 @@ const vi: Partial<Translations> = {
   "checks.blocked.dependsOn": "cần một container khác, ví dụ cơ sở dữ liệu của nó, và chưa thể kiểm tra riêng lẻ",
   "checks.blocked.leftOut": "đã tắt cho mục này",
   "checks.blocked.noDefinition": "không có định nghĩa container đã lưu",
+  "checks.blocked.noHostData": "Host Data chưa được gắn với bộ nhớ thật",
   "activityLog.lineStartTestRunning": "Đang kiểm tra khởi động: {name} …",
   "dashboard.startTestOk": "Kiểm tra khởi động đạt: {name}",
   "dashboard.startTestFailed": "Kiểm tra khởi động thất bại: {name}",

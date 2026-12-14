@@ -4042,6 +4042,7 @@ const nl: Partial<Translations> = {
   "checks.blocked.dependsOn": "heeft een andere container nodig, bijvoorbeeld zijn database, en kan nog niet los worden getest",
   "checks.blocked.leftOut": "uitgeschakeld voor dit item",
   "checks.blocked.noDefinition": "geen opgeslagen containerdefinitie",
+  "checks.blocked.noHostData": "Host Data is niet gekoppeld aan echte opslag",
   "activityLog.lineStartTestRunning": "Starttest loopt: {name} …",
   "dashboard.startTestOk": "Starttest geslaagd: {name}",
   "dashboard.startTestFailed": "Starttest mislukt: {name}",

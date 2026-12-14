@@ -4042,6 +4042,7 @@ const fi: Partial<Translations> = {
   "checks.blocked.dependsOn": "tarvitsee toisen kontin, esimerkiksi tietokantansa, eikä sitä voi vielä testata yksinään",
   "checks.blocked.leftOut": "pois päältä tälle kohteelle",
   "checks.blocked.noDefinition": "tallennettua konttimäärittelyä ei ole",
+  "checks.blocked.noHostData": "Host Data ei ole sidottu todelliseen tallennustilaan",
   "activityLog.lineStartTestRunning": "Käynnistystesti käynnissä: {name} …",
   "dashboard.startTestOk": "Käynnistystesti läpäisty: {name}",
   "dashboard.startTestFailed": "Käynnistystesti epäonnistui: {name}",

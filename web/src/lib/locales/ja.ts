@@ -4033,6 +4033,7 @@ const ja: Partial<Translations> = {
   "checks.blocked.dependsOn": "別のコンテナー（たとえばデータベース）が必要で、まだ単独ではテストできません",
   "checks.blocked.leftOut": "この項目では無効です",
   "checks.blocked.noDefinition": "保存されたコンテナー定義がありません",
+  "checks.blocked.noHostData": "Host Data が実際のストレージに結び付けられていません",
   "activityLog.lineStartTestRunning": "起動テスト実行中：{name} …",
   "dashboard.startTestOk": "起動テスト合格：{name}",
   "dashboard.startTestFailed": "起動テスト失敗：{name}",

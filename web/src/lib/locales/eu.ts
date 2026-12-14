@@ -4053,6 +4053,7 @@ const eu: Partial<Translations> = {
   "checks.blocked.dependsOn": "beste edukiontzi bat behar du, adibidez bere datu-basea, eta oraindik ezin da bakarrik probatu",
   "checks.blocked.leftOut": "sarrera honetarako desaktibatuta",
   "checks.blocked.noDefinition": "ez dago edukiontziaren definizio gordetakorik",
+  "checks.blocked.noHostData": "Host Data ez dago benetako biltegiratzera lotuta",
   "activityLog.lineStartTestRunning": "Abiarazte-proba exekutatzen: {name} …",
   "dashboard.startTestOk": "Abiarazte-proba gainditua: {name}",
   "dashboard.startTestFailed": "Abiarazte-probak huts egin du: {name}",

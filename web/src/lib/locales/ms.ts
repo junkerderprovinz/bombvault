@@ -4053,6 +4053,7 @@ const ms: Partial<Translations> = {
   "checks.blocked.dependsOn": "memerlukan bekas lain, contohnya pangkalan datanya, dan belum boleh diuji bersendirian",
   "checks.blocked.leftOut": "dimatikan untuk entri ini",
   "checks.blocked.noDefinition": "tiada definisi bekas yang disimpan",
+  "checks.blocked.noHostData": "Host Data tidak diikat kepada storan sebenar",
   "activityLog.lineStartTestRunning": "Ujian mula sedang berjalan: {name} …",
   "dashboard.startTestOk": "Ujian mula lulus: {name}",
   "dashboard.startTestFailed": "Ujian mula gagal: {name}",

@@ -4040,6 +4040,7 @@ const cs: Partial<Translations> = {
   "checks.blocked.dependsOn": "potřebuje jiný kontejner, například svou databázi, a zatím ho nelze otestovat samostatně",
   "checks.blocked.leftOut": "pro tuto položku vypnut",
   "checks.blocked.noDefinition": "chybí uložená definice kontejneru",
+  "checks.blocked.noHostData": "Host Data není připojen ke skutečnému úložišti",
   "activityLog.lineStartTestRunning": "Probíhá test spuštění: {name} …",
   "dashboard.startTestOk": "Test spuštění prošel: {name}",
   "dashboard.startTestFailed": "Test spuštění selhal: {name}",

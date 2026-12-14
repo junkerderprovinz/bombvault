@@ -4053,6 +4053,7 @@ const fa: Partial<Translations> = {
   "checks.blocked.dependsOn": "به کانتینر دیگری مثل پایگاه داده‌اش نیاز دارد و هنوز به‌تنهایی قابل آزمون نیست",
   "checks.blocked.leftOut": "برای این مورد خاموش است",
   "checks.blocked.noDefinition": "تعریف ذخیره‌شده‌ای از کانتینر وجود ندارد",
+  "checks.blocked.noHostData": "Host Data به فضای ذخیره‌سازی واقعی متصل نیست",
   "activityLog.lineStartTestRunning": "آزمون راه‌اندازی در حال اجراست: {name} …",
   "dashboard.startTestOk": "آزمون راه‌اندازی موفق بود: {name}",
   "dashboard.startTestFailed": "آزمون راه‌اندازی ناموفق بود: {name}",

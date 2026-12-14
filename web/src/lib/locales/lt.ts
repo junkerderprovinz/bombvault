@@ -4053,6 +4053,7 @@ const lt: Partial<Translations> = {
   "checks.blocked.dependsOn": "reikia kito konteinerio, pavyzdžiui, savo duomenų bazės, ir kol kas jo negalima išbandyti atskirai",
   "checks.blocked.leftOut": "šiam įrašui išjungtas",
   "checks.blocked.noDefinition": "nėra išsaugoto konteinerio aprašo",
+  "checks.blocked.noHostData": "Host Data nėra susietas su tikra saugykla",
   "activityLog.lineStartTestRunning": "Vyksta paleidimo testas: {name} …",
   "dashboard.startTestOk": "Paleidimo testas pavyko: {name}",
   "dashboard.startTestFailed": "Paleidimo testas nepavyko: {name}",

@@ -4053,6 +4053,7 @@ const is: Partial<Translations> = {
   "checks.blocked.dependsOn": "þarf annan gám, til dæmis gagnagrunninn sinn, og er ekki enn hægt að prófa einan og sér",
   "checks.blocked.leftOut": "slökkt fyrir þessa færslu",
   "checks.blocked.noDefinition": "engin vistuð skilgreining á gámi",
+  "checks.blocked.noHostData": "Host Data er ekki tengt við raunverulega geymslu",
   "activityLog.lineStartTestRunning": "Ræsingarprófun í gangi: {name} …",
   "dashboard.startTestOk": "Ræsingarprófun stóðst: {name}",
   "dashboard.startTestFailed": "Ræsingarprófun mistókst: {name}",

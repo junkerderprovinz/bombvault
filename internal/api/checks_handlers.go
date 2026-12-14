@@ -43,7 +43,7 @@ func (s *Service) ItemChecks() ([]itemChecks, error) {
 	}
 	blocked := make(map[string]string, len(targets))
 	for _, tg := range targets {
-		_, blocked[tg.ID] = startTestRecipe(tg)
+		_, blocked[tg.ID] = s.startTestBlock(tg)
 	}
 	out := []itemChecks{}
 	for id, ref := range refs {

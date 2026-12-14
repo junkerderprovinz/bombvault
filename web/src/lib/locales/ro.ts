@@ -4043,6 +4043,7 @@ const ro: Partial<Translations> = {
   "checks.blocked.dependsOn": "are nevoie de alt container, de exemplu baza lui de date, și încă nu poate fi testat singur",
   "checks.blocked.leftOut": "dezactivat pentru această intrare",
   "checks.blocked.noDefinition": "nu există o definiție salvată a containerului",
+  "checks.blocked.noHostData": "Host Data nu este legat de un stocaj real",
   "activityLog.lineStartTestRunning": "Test de pornire în curs: {name} …",
   "dashboard.startTestOk": "Test de pornire reușit: {name}",
   "dashboard.startTestFailed": "Testul de pornire a eșuat: {name}",

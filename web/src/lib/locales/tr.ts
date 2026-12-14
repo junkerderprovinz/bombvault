@@ -4042,6 +4042,7 @@ const tr: Partial<Translations> = {
   "checks.blocked.dependsOn": "başka bir kapsayıcıya, örneğin veritabanına, ihtiyaç duyuyor ve henüz tek başına test edilemiyor",
   "checks.blocked.leftOut": "bu kayıt için kapalı",
   "checks.blocked.noDefinition": "kayıtlı kapsayıcı tanımı yok",
+  "checks.blocked.noHostData": "Host Data gerçek depolamaya bağlı değil",
   "activityLog.lineStartTestRunning": "Başlatma testi çalışıyor: {name} …",
   "dashboard.startTestOk": "Başlatma testi geçti: {name}",
   "dashboard.startTestFailed": "Başlatma testi başarısız: {name}",
