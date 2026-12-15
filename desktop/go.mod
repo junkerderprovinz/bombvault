@@ -4,7 +4,7 @@ module github.com/junkerderprovinz/bombvault/desktop
 
 go 1.26.10
 
-toolchain go1.27.4
+toolchain go1.27.5
 
 require (
 	github.com/junkerderprovinz/bombvault v0.0.0
