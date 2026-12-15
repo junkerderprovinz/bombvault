@@ -90,9 +90,24 @@ func ResolveForWrite(root, sub string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	for existing := p; ; existing = path.Dir(existing) {
+	hops := 0
+	for existing := p; ; {
 		real, err := filepath.EvalSymlinks(hostfs.Native(existing))
 		if errors.Is(err, fs.ErrNotExist) {
+			// A link whose target is missing has no real path to check, so the
+			// check goes on at the place the link leads to.
+			next, dangling, lErr := danglingLinkTarget(existing)
+			if lErr != nil {
+				return "", lErr
+			}
+			if dangling {
+				if hops++; hops > maxLinkHops {
+					return "", ErrLinkEscape
+				}
+				existing = next
+				continue
+			}
+			existing = path.Dir(existing)
 			continue
 		}
 		if err != nil {
@@ -113,6 +128,32 @@ func ResolveForWrite(root, sub string) (string, error) {
 		}
 		return p, nil
 	}
+}
+
+// maxLinkHops bounds how many missing-target links one path may run through,
+// which ends a loop of them.
+const maxLinkHops = 40
+
+// danglingLinkTarget reports whether p is a link and, if so, where it leads.
+// A target on no drive is out of reach of every root.
+func danglingLinkTarget(p string) (string, bool, error) {
+	native := hostfs.Native(p)
+	fi, err := os.Lstat(native)
+	if err != nil || fi.Mode()&fs.ModeSymlink == 0 {
+		return "", false, nil
+	}
+	target, err := os.Readlink(native)
+	if err != nil {
+		return "", false, err
+	}
+	if !filepath.IsAbs(target) {
+		target = filepath.Join(filepath.Dir(native), target)
+	}
+	next := hostfs.Virtual(filepath.Clean(target))
+	if next == "" {
+		return "", true, ErrLinkEscape
+	}
+	return next, true, nil
 }
 
 // refuseLinksOnTheWay walks the part of p that exists from the top and stops
