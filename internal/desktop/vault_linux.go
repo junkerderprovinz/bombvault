@@ -10,17 +10,19 @@ import (
 	"strings"
 
 	"github.com/junkerderprovinz/bombvault/internal/api"
+	"github.com/junkerderprovinz/bombvault/internal/stage"
 	"github.com/junkerderprovinz/bombvault/internal/vault"
 )
 
 const vaultUnitPath = "/etc/systemd/system/bombvault-vault.service"
 
-// vaultInstallScript runs as root through pkexec. It copies the app into a
-// root-owned place and hands over to that copy, so nothing it runs comes from
-// a folder the user can write to.
+// vaultInstallScript runs as root through pkexec. It copies the staged app
+// ($1, with its SHA-256 in $2) into a root-owned place and hands over to that
+// copy, so nothing it runs comes from a folder the user can write to.
 const vaultInstallScript = `set -eu
 install -d -m 0755 -o root -g root /usr/lib/bombvault-vault
 install -m 0755 -o root -g root "$1" ` + vaultProgram + `.new
+echo "$2  ` + vaultProgram + `.new" | sha256sum -c --status - || { rm -f ` + vaultProgram + `.new; echo "the copy of the app does not match" >&2; exit 1; }
 mv -f ` + vaultProgram + `.new ` + vaultProgram + `
 exec ` + vaultProgram + ` install-vault
 `
@@ -37,7 +39,26 @@ func installVaultFromApp(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	out, err := exec.CommandContext(ctx, "pkexec", "/bin/sh", "-c", vaultInstallScript, "sh", exe).CombinedOutput() //nolint:gosec // G204: a fixed script, the app's own path is its argument
+	return installVaultFrom(ctx, exe, runPkexec)
+}
+
+func runPkexec(ctx context.Context, args ...string) ([]byte, error) {
+	return exec.CommandContext(ctx, "pkexec", args...).CombinedOutput() //nolint:gosec // G204: a fixed script, the staged copy and its hash are its arguments
+}
+
+// installVaultFrom stages exe where root can read it. Inside an AppImage exe
+// lies in a FUSE mount that refuses every other user, root included.
+func installVaultFrom(ctx context.Context, exe string, pkexec func(ctx context.Context, args ...string) ([]byte, error)) error {
+	dir, cleanup, err := stage.Dir()
+	if err != nil {
+		return err
+	}
+	defer cleanup()
+	staged, sum, err := stage.Program(dir, exe)
+	if err != nil {
+		return err
+	}
+	out, err := pkexec(ctx, "/bin/sh", "-c", vaultInstallScript, "sh", staged, sum)
 	var ee *exec.ExitError
 	switch {
 	case err == nil:

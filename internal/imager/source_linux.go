@@ -38,9 +38,14 @@ func (s Source) dial(ctx context.Context) (*Client, error) {
 	if err != nil {
 		return nil, fmt.Errorf("%w: %w", ErrNoHelper, err)
 	}
-	h, err := c.Hello(ctx)
+	hctx, cancel := context.WithTimeout(ctx, helloTimeout)
+	defer cancel()
+	h, err := c.Hello(hctx)
 	if err != nil {
 		_ = c.Close()
+		if hctx.Err() != nil && ctx.Err() == nil {
+			return nil, fmt.Errorf("%w: it did not answer within %s", ErrNoHelper, helloTimeout)
+		}
 		return nil, err
 	}
 	if h.Protocol != Protocol {

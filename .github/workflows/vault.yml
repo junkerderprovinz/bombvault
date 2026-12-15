@@ -37,7 +37,8 @@ jobs:
       - name: Install the service as root
         run: |
           set -eu
-          sudo sh -c "$(/tmp/bv/bombvault-desktop vault-install-script)" sh /tmp/bv/bombvault-desktop
+          sum=$(sha256sum /tmp/bv/bombvault-desktop | cut -d' ' -f1)
+          sudo sh -c "$(/tmp/bv/bombvault-desktop vault-install-script)" sh /tmp/bv/bombvault-desktop "$sum"
           for _ in $(seq 30); do
             curl -fs http://127.0.0.1:24731/healthz && break
             sleep 1
