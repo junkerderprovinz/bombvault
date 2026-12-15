@@ -514,6 +514,15 @@ func (s *Service) restoreForStartTest(ctx context.Context, settings store.Settin
 		if c.snapshotID == "" {
 			continue
 		}
+		// A backup that ran while this waited may have aged the one picked
+		// before, so the newest is read again under the lock.
+		run, err := s.store.LastSuccessfulBackup(c.target.ID)
+		if err != nil {
+			return err
+		}
+		if run != nil {
+			c.snapshotID = run.SnapshotID
+		}
 		if err := s.restoreStartTestCopy(ctx, settings, c, sandboxes[i]); err != nil {
 			return err
 		}

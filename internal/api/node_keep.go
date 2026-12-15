@@ -634,6 +634,7 @@ func (s *Service) pruneKeptRepo(ctx context.Context, domain string, keep restic.
 	if !placed || !p.Kept {
 		return fmt.Errorf("home has not placed the %s on this node itself", domain)
 	}
+	defer s.lockDomainFor(domain, "prune")()
 	repo, mode := s.placedRepo(p), s.placedMode(p)
 	if err := s.engine.RepoOpensErr(ctx, repo, mode); err != nil {
 		return err

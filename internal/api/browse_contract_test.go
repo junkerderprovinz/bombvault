@@ -261,3 +261,38 @@ func TestBrowseCap(t *testing.T) {
 		t.Fatalf("expected truncated:false for exactly 500 entries, got %v", m2)
 	}
 }
+
+// TestBrowseRefusesLinksWithoutATargetAndLinkLoops: a link that leads out of
+// the mount root through a place that does not exist, and one that loops, are
+// refused like any other unreadable folder.
+func TestBrowseRefusesLinksWithoutATargetAndLinkLoops(t *testing.T) {
+	base := t.TempDir()
+	root := filepath.Join(base, "mount")
+	if err := os.MkdirAll(filepath.Join(root, "appdata"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	links := map[string]string{
+		"dangling": filepath.Join(base, "outside", "not-yet"),
+		"relative": filepath.Join("..", "..", "outside", "not-yet"),
+		"loop":     filepath.Join(root, "appdata", "loop"),
+	}
+	for name, target := range links {
+		if err := os.Symlink(target, filepath.Join(root, "appdata", name)); err != nil {
+			t.Skipf("no symlinks here: %v", err)
+		}
+	}
+
+	h := newBrowseRouter(t, root)
+	for name := range links {
+		for _, p := range []string{"appdata/" + name, "appdata/" + name + "/deeper"} {
+			_, m := doJSON(t, h, http.MethodGet, "/api/browse?path="+p, "")
+			if m["ok"] != false || m["error"] != "could not read directory" {
+				t.Errorf("browse %s = %v, want it refused", p, m)
+			}
+		}
+	}
+	_, m := doJSON(t, h, http.MethodGet, "/api/browse?path=appdata", "")
+	if names := browseNames(m); len(names) != 0 {
+		t.Errorf("the folder lists %v, want none of the links", names)
+	}
+}
