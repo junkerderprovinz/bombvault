@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { confirmLabel, confirmPress, watchArmed, type ConfirmButtonText, type ConfirmVerb } from "../lib/confirmButton";
+import { confirmLabel, confirmPress, watchArmed, type ConfirmButtonText, type ConfirmVerb } from "@glimstone/core";
 import { groupStage } from "../lib/controls";
 import { useT } from "../lib/i18n";
 import { Button } from "./Button";

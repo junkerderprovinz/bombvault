@@ -4,7 +4,7 @@ import type { ButtonTone } from "../components/Button";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { ConfirmSheet } from "../components/mobile/ConfirmSheet";
 import { useDialogKeys } from "../components/useConfirm";
-import type { ConfirmVerb } from "./confirmButton";
+import type { ConfirmVerb } from "@glimstone/core";
 import { useT, type TranslationKey } from "./i18n";
 import { useBackCloses } from "./useBackCloses";
 import { useIsDesktop } from "./useMediaQuery";
