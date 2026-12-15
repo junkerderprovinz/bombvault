@@ -74,7 +74,10 @@ type mcpCaller struct {
 	Label           string
 	Hint            string
 	CanStartBackups bool
-	ClientAddr      string
+	// CanRequestRestores lets the key ask for a restore. The restore itself
+	// waits for a person in the web interface.
+	CanRequestRestores bool
+	ClientAddr         string
 }
 
 type mcpCallerKey struct{}
@@ -309,11 +312,12 @@ func (h *Handler) serveMCP(w http.ResponseWriter, r *http.Request) {
 	h.touchMCPKey(k, addr, now)
 	h.countMCPRequest("ok")
 	ctx := withMCPCaller(r.Context(), mcpCaller{
-		KeyID:           k.ID,
-		Label:           k.Label,
-		Hint:            k.Hint,
-		CanStartBackups: k.CanStartBackups,
-		ClientAddr:      addr,
+		KeyID:              k.ID,
+		Label:              k.Label,
+		Hint:               k.Hint,
+		CanStartBackups:    k.CanStartBackups,
+		CanRequestRestores: k.CanRequestRestores,
+		ClientAddr:         addr,
 	})
 	h.mcp.http.ServeHTTP(w, r.WithContext(ctx))
 }

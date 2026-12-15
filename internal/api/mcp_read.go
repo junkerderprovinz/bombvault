@@ -65,6 +65,7 @@ func (h *Handler) toolGetHealth(ctx context.Context, _ *mcp.CallToolRequest) (*m
 		"key": map[string]any{
 			"label":              caller.Label,
 			"canStartBackups":    caller.CanStartBackups,
+			"canRequestRestores": caller.CanRequestRestores,
 			"startsLeftThisHour": h.mcp.starts.remaining(caller.KeyID, h.mcp.now()),
 		},
 	}), nil

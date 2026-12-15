@@ -56,7 +56,9 @@ func beforeRestoreTags(ctx context.Context) []string {
 // restore does not wait for an upload.
 func (s *Service) backupBeforeRestore(ctx context.Context, key, targetID, snapshotID string, save func(context.Context) error) error {
 	stop := context.AfterFunc(ctx, func() { s.CancelBackupRun(key, "") })
-	err := save(WithBulkReplicateSuppressed(withBeforeRestore(ctx, snapshotID)))
+	// The backup of the current state is the restore's own doing, so it carries no
+	// origin: a key that asked for the restore did not start a backup.
+	err := save(WithBulkReplicateSuppressed(withBeforeRestore(WithRunOrigin(ctx, RunOrigin{}), snapshotID)))
 	stop()
 	switch {
 	case ctx.Err() != nil:
@@ -68,7 +70,7 @@ func (s *Service) backupBeforeRestore(ctx context.Context, key, targetID, snapsh
 	default:
 		return nil
 	}
-	s.finishRestoreRun(s.beginRestoreRunForTarget(targetID), "", err)
+	s.finishRestoreRun(s.beginRestoreRunAs(ctx, targetID), "", err)
 	s.progEnd(key, "restore", false, time.Now().Unix())
 	return err
 }

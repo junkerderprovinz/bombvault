@@ -11591,7 +11591,13 @@ func (s *Service) beginRestoreRun(name string) string {
 func (s *Service) beginRestoreRunForTarget(targetID string) string {
 	// A restore run is never part of a "Backup Everything" pass's group-stamped
 	// children (see runGroupKey), so context.Background() loses nothing here.
-	runID, err := runsAdapter{st: s.store, ctx: context.Background()}.Start(targetID, "restore")
+	return s.beginRestoreRunAs(context.Background(), targetID)
+}
+
+// beginRestoreRunAs is beginRestoreRunForTarget for a restore somebody else
+// asked for, whose run records the origin ctx carries.
+func (s *Service) beginRestoreRunAs(ctx context.Context, targetID string) string {
+	runID, err := runsAdapter{st: s.store, ctx: ctx}.Start(targetID, "restore")
 	if err != nil {
 		log.Printf("api: restore: record run start for target %q failed: %v", targetID, err) //nolint:gosec // G706: targetID is %q-quoted
 		return ""
@@ -17059,7 +17065,7 @@ func (s *Service) StartRestoreFileSet(ctx context.Context, id, snapshotID, sourc
 				return
 			}
 		}
-		runID = s.beginRestoreRunForTarget(plan.setID)
+		runID = s.beginRestoreRunAs(bctx, plan.setID)
 		pctx, startedAt := s.progBegin(rctx, rkey, "restore")
 		undo := func() {}
 		var rerr error

@@ -23,21 +23,22 @@ import (
 // mcpKeyView is one key as the settings card sees it. The key itself is handed
 // out once at creation and is not in here; the hint is what tells two apart.
 type mcpKeyView struct {
-	ID              string `json:"id"`
-	ViaOAuth        bool   `json:"viaOAuth"`
-	Label           string `json:"label"`
-	Client          string `json:"client"`
-	Hint            string `json:"hint"`
-	CanStartBackups bool   `json:"canStartBackups"`
-	CreatedAt       int64  `json:"createdAt"`
-	RotatedAt       int64  `json:"rotatedAt"`
-	LastUsedAt      int64  `json:"lastUsedAt"`
-	LastUsedFrom    string `json:"lastUsedFrom"`
-	RevokedAt       int64  `json:"revokedAt"`
-	RevokedReason   string `json:"revokedReason"`
-	InUse           bool   `json:"inUse"`
-	Unusable        string `json:"unusable"`
-	CallsToday      int    `json:"callsToday"`
+	ID                 string `json:"id"`
+	ViaOAuth           bool   `json:"viaOAuth"`
+	Label              string `json:"label"`
+	Client             string `json:"client"`
+	Hint               string `json:"hint"`
+	CanStartBackups    bool   `json:"canStartBackups"`
+	CanRequestRestores bool   `json:"canRequestRestores"`
+	CreatedAt          int64  `json:"createdAt"`
+	RotatedAt          int64  `json:"rotatedAt"`
+	LastUsedAt         int64  `json:"lastUsedAt"`
+	LastUsedFrom       string `json:"lastUsedFrom"`
+	RevokedAt          int64  `json:"revokedAt"`
+	RevokedReason      string `json:"revokedReason"`
+	InUse              bool   `json:"inUse"`
+	Unusable           string `json:"unusable"`
+	CallsToday         int    `json:"callsToday"`
 }
 
 var (
@@ -130,21 +131,22 @@ func servedOwnCertificate(r *http.Request) bool {
 
 func (h *Handler) mcpKeyViewOf(k store.MCPKey, inUse bool, callsToday int) mcpKeyView {
 	return mcpKeyView{
-		ID:              k.ID,
-		ViaOAuth:        k.Kind == store.MCPKindOAuth,
-		Label:           k.Label,
-		Client:          k.Client,
-		Hint:            k.Hint,
-		CanStartBackups: k.CanStartBackups,
-		CreatedAt:       k.CreatedAt,
-		RotatedAt:       k.RotatedAt,
-		LastUsedAt:      k.LastUsedAt,
-		LastUsedFrom:    k.LastUsedFrom,
-		RevokedAt:       k.RevokedAt,
-		RevokedReason:   k.RevokedReason,
-		InUse:           inUse,
-		Unusable:        h.mcpKeyUnusable(k),
-		CallsToday:      callsToday,
+		ID:                 k.ID,
+		ViaOAuth:           k.Kind == store.MCPKindOAuth,
+		Label:              k.Label,
+		Client:             k.Client,
+		Hint:               k.Hint,
+		CanStartBackups:    k.CanStartBackups,
+		CanRequestRestores: k.CanRequestRestores,
+		CreatedAt:          k.CreatedAt,
+		RotatedAt:          k.RotatedAt,
+		LastUsedAt:         k.LastUsedAt,
+		LastUsedFrom:       k.LastUsedFrom,
+		RevokedAt:          k.RevokedAt,
+		RevokedReason:      k.RevokedReason,
+		InUse:              inUse,
+		Unusable:           h.mcpKeyUnusable(k),
+		CallsToday:         callsToday,
 	}
 }
 
@@ -244,9 +246,10 @@ func (h *Handler) handleListMCPKeys(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handler) handleCreateMCPKey(w http.ResponseWriter, r *http.Request) {
 	var body struct {
-		Label           string `json:"label"`
-		Client          string `json:"client"`
-		CanStartBackups *bool  `json:"canStartBackups"`
+		Label              string `json:"label"`
+		Client             string `json:"client"`
+		CanStartBackups    *bool  `json:"canStartBackups"`
+		CanRequestRestores bool   `json:"canRequestRestores"`
 	}
 	if !decodeBody(w, r, &body) {
 		return
@@ -273,6 +276,10 @@ func (h *Handler) handleCreateMCPKey(w http.ResponseWriter, r *http.Request) {
 		row, err = h.store.CreateMCPKey(id, creator(r), label, body.Client,
 			secret.HashMCPKey(h.cfg.AppKey, key), secret.MCPKeyHint(key), secret.MCPKeyCheck(h.cfg.AppKey, id),
 			canStart, time.Now().Unix())
+		if err == nil && body.CanRequestRestores {
+			err = h.store.SetMCPKeyCanRequestRestores(id, true)
+			row.CanRequestRestores = err == nil
+		}
 		return err
 	})
 	if !done {
@@ -293,8 +300,9 @@ func (h *Handler) handleUpdateMCPKey(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var body struct {
-		Label           *string `json:"label"`
-		CanStartBackups *bool   `json:"canStartBackups"`
+		Label              *string `json:"label"`
+		CanStartBackups    *bool   `json:"canStartBackups"`
+		CanRequestRestores *bool   `json:"canRequestRestores"`
 	}
 	if !decodeBody(w, r, &body) {
 		return
@@ -309,6 +317,10 @@ func (h *Handler) handleUpdateMCPKey(w http.ResponseWriter, r *http.Request) {
 		label = &clean
 	}
 	row, err := h.store.UpdateMCPKey(id, label, body.CanStartBackups)
+	if err == nil && body.CanRequestRestores != nil {
+		err = h.store.SetMCPKeyCanRequestRestores(id, *body.CanRequestRestores)
+		row.CanRequestRestores = *body.CanRequestRestores
+	}
 	if err != nil {
 		writeMCPError(w, err)
 		return
@@ -318,6 +330,12 @@ func (h *Handler) handleUpdateMCPKey(w http.ResponseWriter, r *http.Request) {
 		event = "set to read only"
 		if *body.CanStartBackups {
 			event = "allowed to start backups"
+		}
+	}
+	if event == "" && body.CanRequestRestores != nil {
+		event = "set to not request restores"
+		if *body.CanRequestRestores {
+			event = "allowed to request restores"
 		}
 	}
 	h.recordMCPKeyChange(r, row, "updated", event)

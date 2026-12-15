@@ -69,6 +69,7 @@ function key(over: Partial<McpKeyView> = {}): McpKeyView {
     label: "office laptop",
     hint: "f3a9",
     canStartBackups: true,
+    canRequestRestores: false,
     createdAt: 1_700_000_000,
     rotatedAt: 0,
     lastUsedAt: 0,
@@ -760,6 +761,19 @@ describe("a key list", () => {
     await waitFor(() => expect(pushed.map((p) => p.message)).toContain(en["common.saveFailed"]));
     expect(toggle().getAttribute("aria-checked")).toBe("false");
     expect(toggle().parentElement?.className).toContain("glim-shake");
+  });
+
+  it("keeps restore requests off until the switch is turned on", async () => {
+    await renderCard(payload({ keys: [key()] }));
+    updateMcpKey.mockResolvedValue({ ok: true, item: key({ canRequestRestores: true }) });
+
+    await openDetails("office laptop");
+    const toggle = () => screen.getByRole("switch", { name: en["mcp.allowRestoreRequests"] });
+    expect(toggle().getAttribute("aria-checked")).toBe("false");
+    fireEvent.click(toggle());
+
+    await waitFor(() => expect(updateMcpKey).toHaveBeenCalledWith("k1", { canRequestRestores: true }));
+    await waitFor(() => expect(toggle().getAttribute("aria-checked")).toBe("true"));
   });
 
   it("rotates and revokes from the key's window through confirm dialogs", async () => {

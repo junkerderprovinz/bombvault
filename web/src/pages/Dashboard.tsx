@@ -34,6 +34,7 @@ import { AnomaliesBlock } from "./overview/AnomaliesCard";
 import { OVERVIEW_CARDS, OVERVIEW_MIGRATION, PHONE_ORDER } from "./overview/cards";
 import { CoverageCard } from "./overview/CoverageCard";
 import { EverythingAction } from "./overview/EverythingAction";
+import { RestoreRequests } from "../components/restore/RestoreRequests";
 import { FirstStepsCard } from "./overview/FirstStepsCard";
 import { HealthHeatmapCard } from "./overview/HealthHeatmapCard";
 import { HistoryCard, type HistoryView } from "./overview/HistoryCard";
@@ -523,6 +524,8 @@ export function Dashboard() {
           </div>
         )}
       </div>
+
+      <RestoreRequests t={t} />
 
       {fresh && <FirstStepsCard tally={tally} t={t} lang={lang} hueIndex={0} />}
 

@@ -26,12 +26,15 @@ type MCPKey struct {
 	Hint            string
 	Check           string
 	CanStartBackups bool
-	CreatedAt       int64
-	RotatedAt       int64
-	LastUsedAt      int64
-	LastUsedFrom    string
-	RevokedAt       int64
-	RevokedReason   string
+	// CanRequestRestores lets the key ask for a restore, which still waits for
+	// a person to approve it.
+	CanRequestRestores bool
+	CreatedAt          int64
+	RotatedAt          int64
+	LastUsedAt         int64
+	LastUsedFrom       string
+	RevokedAt          int64
+	RevokedReason      string
 	// Account made the key or let the grant in, or replaced the key last.
 	// Empty is the owner.
 	Account string
@@ -60,11 +63,11 @@ var (
 	ErrMCPKeyActive     = errors.New("mcp key is still active")
 )
 
-const mcpKeyCols = `id, kind, oauth_client, resource, label, client, key_digest, key_hint, key_check, can_start_backups, created_at, rotated_at, last_used_at, last_used_from, revoked_at, revoked_reason, account` //nolint:gosec // G101: a SQL column list; the digest column holds an HMAC, not a key
+const mcpKeyCols = `id, kind, oauth_client, resource, label, client, key_digest, key_hint, key_check, can_start_backups, can_request_restores, created_at, rotated_at, last_used_at, last_used_from, revoked_at, revoked_reason, account` //nolint:gosec // G101: a SQL column list; the digest column holds an HMAC, not a key
 
 func scanMCPKey(s scanner) (MCPKey, error) {
 	var k MCPKey
-	err := s.Scan(&k.ID, &k.Kind, &k.OAuthClient, &k.Resource, &k.Label, &k.Client, &k.Digest, &k.Hint, &k.Check, &k.CanStartBackups,
+	err := s.Scan(&k.ID, &k.Kind, &k.OAuthClient, &k.Resource, &k.Label, &k.Client, &k.Digest, &k.Hint, &k.Check, &k.CanStartBackups, &k.CanRequestRestores,
 		&k.CreatedAt, &k.RotatedAt, &k.LastUsedAt, &k.LastUsedFrom, &k.RevokedAt, &k.RevokedReason, &k.Account)
 	if err != nil {
 		return MCPKey{}, err
@@ -274,6 +277,18 @@ func (r *Repo) UpdateMCPKey(id string, label *string, canStart *bool) (MCPKey, e
 		return MCPKey{}, fmt.Errorf("UpdateMCPKey commit: %w", err)
 	}
 	return r.GetMCPKey(id)
+}
+
+// SetMCPKeyCanRequestRestores switches a key's permission to ask for restores.
+func (r *Repo) SetMCPKeyCanRequestRestores(id string, on bool) error {
+	res, err := r.db.Exec(`UPDATE mcp_keys SET can_request_restores = ? WHERE id = ? AND revoked_at = 0`, on, id)
+	if err != nil {
+		return fmt.Errorf("SetMCPKeyCanRequestRestores: %w", err)
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return ErrMCPKeyNotFound
+	}
+	return nil
 }
 
 // RevokeMCPKey empties a key's digest and keeps the row, so the Activity log can

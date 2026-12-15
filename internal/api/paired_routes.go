@@ -144,6 +144,10 @@ var pairedRoutes = map[string]bool{
 	// folder only while it holds nothing.
 	"POST /api/restore/check":                     true,
 	"POST /api/restore/cancel":                    true,
+	"GET /api/mcp/restore-requests":               true,
+	"GET /api/mcp/restore-requests/{id}":          true,
+	"POST /api/mcp/restore-requests/{id}/approve": true,
+	"POST /api/mcp/restore-requests/{id}/decline": true,
 	"POST /api/containers/{name}/restore":         true,
 	"POST /api/containers/{name}/restore-files":   true,
 	"POST /api/containers/{name}/restore-to":      true,

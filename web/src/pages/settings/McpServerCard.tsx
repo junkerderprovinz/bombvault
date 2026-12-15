@@ -303,20 +303,20 @@ export function McpServerCard({ hueIndex, passwordSet }: { hueIndex?: number; pa
     await act(`rename:${item.id}`, () => updateMcpKey(item.id, { label: next }), t("mcp.renamed"));
   }
 
-  async function setCanStart(item: McpKeyView, on: boolean) {
+  async function setPermission(item: McpKeyView, field: "canStartBackups" | "canRequestRestores", on: boolean) {
     // The row follows the switch at once and the answer decides whether it
     // stays there, so what the operator sees is the state the server holds.
     const show = (v: boolean) =>
       setData((prev) =>
         prev
-          ? { ...prev, keys: prev.keys.map((k) => (k.id === item.id ? { ...k, canStartBackups: v } : k)) }
+          ? { ...prev, keys: prev.keys.map((k) => (k.id === item.id ? { ...k, [field]: v } : k)) }
           : prev
       );
     setBusy(true);
     show(on);
     let refused: string | undefined;
     try {
-      const res = await updateMcpKey(item.id, { canStartBackups: on });
+      const res = await updateMcpKey(item.id, { [field]: on });
       if (res.ok) {
         push(t("mcp.permissionSaved"), "success");
         return;
@@ -329,7 +329,7 @@ export function McpServerCard({ hueIndex, passwordSet }: { hueIndex?: number; pa
       setBusy(false);
     }
     show(!on);
-    bumpShake(`start:${item.id}`);
+    bumpShake(`${field}:${item.id}`);
     push(refused ?? t("common.saveFailed"), "fail");
   }
 
@@ -666,13 +666,24 @@ export function McpServerCard({ hueIndex, passwordSet }: { hueIndex?: number; pa
             )}
             <SettingRow label={t("mcp.allowStart")} hint={allowStartHint}>
               <Toggle
-                key={shake[`start:${open.id}`] ?? 0}
+                key={shake[`canStartBackups:${open.id}`] ?? 0}
                 label={t("mcp.allowStart")}
                 hideLabel
                 checked={open.canStartBackups}
-                onChange={(v) => void setCanStart(open, v)}
+                onChange={(v) => void setPermission(open, "canStartBackups", v)}
                 disabled={busy}
-                className={shake[`start:${open.id}`] ? "glim-shake" : ""}
+                className={shake[`canStartBackups:${open.id}`] ? "glim-shake" : ""}
+              />
+            </SettingRow>
+            <SettingRow label={t("mcp.allowRestoreRequests")} hint={t("mcp.allowRestoreRequestsHint")}>
+              <Toggle
+                key={shake[`canRequestRestores:${open.id}`] ?? 0}
+                label={t("mcp.allowRestoreRequests")}
+                hideLabel
+                checked={open.canRequestRestores}
+                onChange={(v) => void setPermission(open, "canRequestRestores", v)}
+                disabled={busy}
+                className={shake[`canRequestRestores:${open.id}`] ? "glim-shake" : ""}
               />
             </SettingRow>
             {open.lastUsedAt > 0 && (

@@ -4234,6 +4234,40 @@ ALTER TABLE nodes ADD COLUMN own_plan INTEGER NOT NULL DEFAULT 0;`,
 		alreadySatisfied: columnPresent("targets", "start_with"),
 		sql:              `ALTER TABLE targets ADD COLUMN start_with TEXT NOT NULL DEFAULT '[]';`,
 	},
+	{
+		// A restore an assistant asked for over MCP. Nothing runs until a
+		// signed-in person approves it; expiry is read from expires_at, so a
+		// request nobody answered needs no sweep to stop being approvable.
+		version:          restoreRequestMigration,
+		name:             "mcp_restore_requests",
+		alreadySatisfied: tablePresent("mcp_restore_requests"),
+		sql: `CREATE TABLE IF NOT EXISTS mcp_restore_requests (
+  id           TEXT    PRIMARY KEY,
+  key_id       TEXT    NOT NULL,
+  key_label    TEXT    NOT NULL DEFAULT '',
+  domain       TEXT    NOT NULL,
+  item_id      TEXT    NOT NULL DEFAULT '',
+  item_name    TEXT    NOT NULL,
+  snapshot_id  TEXT    NOT NULL DEFAULT '',
+  target       TEXT    NOT NULL DEFAULT 'replace',
+  backup_first INTEGER NOT NULL DEFAULT 1,
+  state        TEXT    NOT NULL DEFAULT 'pending',
+  created_at   INTEGER NOT NULL,
+  expires_at   INTEGER NOT NULL,
+  decided_at   INTEGER NOT NULL DEFAULT 0,
+  decided_by   TEXT    NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS idx_mcp_restore_requests_state ON mcp_restore_requests(state, expires_at);
+CREATE INDEX IF NOT EXISTS idx_mcp_restore_requests_key ON mcp_restore_requests(key_id, created_at);`,
+	},
+	{
+		// Off by default: a key that may start backups is not thereby one that
+		// may ask for restores.
+		version:          restoreRequestMigration + 1,
+		name:             "mcp_keys_can_request_restores",
+		alreadySatisfied: columnPresent("mcp_keys", "can_request_restores"),
+		sql:              `ALTER TABLE mcp_keys ADD COLUMN can_request_restores INTEGER NOT NULL DEFAULT 0;`,
+	},
 }
 
 // hiddenZeroRuleRows are the sections with an all-zero own keep rule whose own
@@ -4997,6 +5031,10 @@ const startTestOffMigration = 1007
 // startWithMigration numbers the per-entry list of containers a start test
 // starts beside it.
 const startWithMigration = 1008
+
+// restoreRequestMigration numbers the restores an assistant asks for over MCP
+// and the key permission to ask, 1009 and 1010.
+const restoreRequestMigration = 1009
 
 // oneLineColumns are the names and locations the recovery kit prints.
 var oneLineColumns = []struct {
