@@ -76,16 +76,30 @@ func sealOrRename(tmpPath, plainFinal string, recipients []age.Recipient) (strin
 // writeExportFile writes data to path, or encrypted to path+".age" when
 // recipients is set, and returns the path written.
 func writeExportFile(path string, data []byte, recipients []age.Recipient) (string, error) {
-	if len(recipients) == 0 {
-		if err := os.WriteFile(path, data, 0o600); err != nil { //nolint:gosec // G306: 0600 export file
-			return "", err
-		}
-		return path, nil
+	final := path
+	if len(recipients) > 0 {
+		final = path + ".age"
 	}
-	final := path + ".age"
-	f, err := os.OpenFile(final, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o600) //nolint:gosec // G304: under the operator-configured export dir
+	// An old file is removed rather than truncated, which would write
+	// through a link planted under its name.
+	if err := os.Remove(final); err != nil && !errors.Is(err, fs.ErrNotExist) { //nolint:gosec // G703: under the operator-configured export dir
+		return "", err
+	}
+	f, err := os.OpenFile(final, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600) //nolint:gosec // G304: under the operator-configured export dir
 	if err != nil {
 		return "", err
+	}
+	if len(recipients) == 0 {
+		if _, err := f.Write(data); err != nil {
+			_ = f.Close()
+			_ = os.Remove(final)
+			return "", err
+		}
+		if err := f.Close(); err != nil {
+			_ = os.Remove(final)
+			return "", err
+		}
+		return final, nil
 	}
 	w, err := ageseal.WrapWriter(f, recipients)
 	if err != nil {
