@@ -8,7 +8,7 @@ the generator scale marks of different widths to one optical size.
 ## Source and licence
 
 **Font Awesome Free 6.7.2**, from <https://fontawesome.com>: Docker, Android,
-Google Play, Windows and Linux (Tux) from the `brands` set, and the ZIP
+Google Play, Windows, Apple and Linux (Tux) from the `brands` set, and the ZIP
 (`file-zipper`) and the book (`book`) from the `solid` set. The icons are
 **CC BY 4.0**, which asks for attribution and nothing else. Copyright 2024 Fonticons, Inc.
 

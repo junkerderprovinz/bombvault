@@ -22,8 +22,13 @@ BUTTONS = {
     "ugreen": "#ugreen",
     "docs": "https://junkerderprovinz.github.io/bombvault/",
     "windows": RELEASE + "bombvault-windows-installer.exe",
+    "windows-arm": RELEASE + "bombvault-windows-arm64-installer.exe",
     "windows-portable": RELEASE + "bombvault-windows-portable.exe",
+    "windows-portable-arm": RELEASE + "bombvault-windows-arm64-portable.exe",
+    # Apple silicon and Intel are two files, and the release page offers both.
+    "macos-split": "https://github.com/junkerderprovinz/bombvault/releases/latest",
     "appimage": RELEASE + "bombvault-linux-x86_64.AppImage",
+    "appimage-arm": RELEASE + "bombvault-linux-aarch64.AppImage",
     "google-play": "https://play.google.com/store/apps/details?id=bombvault.halleluja.design",
     "f-droid": "https://f-droid.org/packages/bombvault.halleluja.design/",
     "apk": RELEASE + "bombvault-android.apk",
