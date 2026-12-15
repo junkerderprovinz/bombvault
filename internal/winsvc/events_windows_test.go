@@ -7,6 +7,7 @@ import (
 	"os/exec"
 	"strings"
 	"testing"
+	"time"
 
 	"golang.org/x/sys/windows"
 )
@@ -23,11 +24,21 @@ func TestAServiceErrorReachesTheEventLog(t *testing.T) {
 
 	s.ReportError(errors.New("the port is taken"))
 
+	// The event log takes a moment to make a new entry visible to a query,
+	// longer on a busy runner, so the test asks until it shows up.
 	script := fmt.Sprintf("Get-WinEvent -FilterHashtable @{LogName='Application'; ProviderName='%s'} -MaxEvents 1 | ForEach-Object Message", s.Name)
-	out, err := exec.Command("powershell", "-NoProfile", "-Command", script).CombinedOutput() //nolint:gosec // G204: a query built from the test's own source name
-	if err != nil || !strings.Contains(string(out), "the port is taken") {
-		t.Errorf("event log = %q, %v, want the reported error", out, err)
+	var out []byte
+	var err error
+	for deadline := time.Now().Add(20 * time.Second); ; time.Sleep(500 * time.Millisecond) {
+		out, err = exec.Command("powershell", "-NoProfile", "-Command", script).CombinedOutput() //nolint:gosec // G204: a query built from the test's own source name
+		if err == nil && strings.Contains(string(out), "the port is taken") {
+			return
+		}
+		if time.Now().After(deadline) {
+			break
+		}
 	}
+	t.Errorf("event log = %q, %v, want the reported error", out, err)
 }
 
 func TestRemovingEventsTwiceIsFine(t *testing.T) {
