@@ -189,9 +189,11 @@ func TestAMemberThatApprovesAJoiningInstanceFirstCannotAdoptIt(t *testing.T) {
 	joinWith(t, server, words)
 	approveOn(t, attic, server)
 
-	waitLong(t, "the server to let a member in", func() bool { return isMember(server, home.id(t)) || isMember(server, attic.id(t)) })
-	if isMember(server, attic.id(t)) {
-		t.Error("the server let in the member that raced home to approve it")
+	// Once home is in, the server learns attic from home's roster, so the
+	// member list says nothing about which member the server let in itself.
+	waitLong(t, "the server to let a member in", func() bool { return server.svc.joinedThrough.Load() != nil })
+	if through := *server.svc.joinedThrough.Load(); through != home.id(t) {
+		t.Errorf("the server let in %s, the member that raced home to approve it", through)
 	}
 	if _, out := attic.do(t, http.MethodPost, "/api/nodes", map[string]any{"memberId": server.id(t)}); out["ok"] == true {
 		t.Fatal("a member that raced home to approve the server adopted it")
