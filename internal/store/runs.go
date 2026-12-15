@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"strings"
 	"time"
+
+	"github.com/junkerderprovinz/bombvault/internal/errcode"
 )
 
 // Run represents a single backup or restore operation.
@@ -21,6 +23,9 @@ type Run struct {
 	// SourceBytes is how much restic read, nil for a run that measured nothing.
 	SourceBytes *int64 `json:"sourceBytes"`
 	Error       string `json:"error"`
+	// ErrorCode names the kind of a failed run's error, empty for any other
+	// run and for an error nobody has classified.
+	ErrorCode string `json:"errorCode,omitempty"`
 	// Acknowledged is set once the user dismisses this failed run from the
 	// dashboard error panel, which takes it out of the failure badge.
 	Acknowledged bool `json:"acknowledged"`
@@ -1289,6 +1294,9 @@ func scanRun(s scanner) (Run, error) {
 	}
 	if errCol.Valid {
 		run.Error = errCol.String
+	}
+	if run.Status == "failed" {
+		run.ErrorCode = errcode.Classify(run.Error)
 	}
 	return run, nil
 }

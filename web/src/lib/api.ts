@@ -18,6 +18,9 @@ export interface OkEnvelope {
    *  PATCH is refused because it would empty the selection. Absent on
    *  success and on plain uncoded failures. */
   code?: string;
+  /** The kind of failure behind `error` when the server recognises it, the key
+   *  of the explanation the page shows in its place. */
+  errorCode?: string;
 }
 
 /** A container row from GET /api/containers */
@@ -542,6 +545,8 @@ export interface Run {
   /** What restic read during the run, null when the run measured nothing. */
   sourceBytes?: number | null;
   error: string;
+  /** The kind of a failed run's error, when the server knows it. */
+  errorCode?: string;
   acknowledged: boolean; // true once dismissed from the dashboard error panel (#126)
   /** The parent run of the "back up everything" pass this run belongs to, ""
    *  outside one. */
@@ -4345,6 +4350,8 @@ export interface BackupItem {
   lastRunStatus: string;
   /** Why that backup failed, as its run recorded it. Absent unless it did. */
   lastRunError?: string;
+  /** The kind of that failure, when the server knows it. */
+  lastRunErrorCode?: string;
   /** What the newest measured backup read, null before the first. */
   sourceBytes: number | null;
   /** Containers and VMs: what Docker or libvirt reports. Absent when the host

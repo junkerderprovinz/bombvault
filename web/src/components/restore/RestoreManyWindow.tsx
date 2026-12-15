@@ -34,7 +34,8 @@ import {
   type ManyWhere,
 } from "../../lib/restoreMany";
 import { findingsOf, recommendationWhy, snapshotIds } from "../../lib/restorePlan";
-import { isRuntimeRefusal, RunReasonText } from "../../lib/runReason";
+import { isRuntimeRefusal } from "../../lib/runReason";
+import { ErrorExplanation } from "../ErrorExplanation";
 import { linkRefusalText } from "../../lib/placementCodes";
 import { flashZipRefusal, secretsSentence } from "../../lib/secretsRefusal";
 import { mergePlaceRows } from "../../lib/timeline";
@@ -72,7 +73,7 @@ type Outcome =
   | { is: "waiting" }
   | { is: "running" }
   | { is: "done" }
-  | { is: "failed"; error: string }
+  | { is: "failed"; error: string; code?: string }
   | { is: "cancelled" }
   | { is: "skipped" };
 
@@ -273,7 +274,7 @@ function EntryLine({
         )}
         {outcome?.is === "failed" && (
           <span className="text-xs text-statusFail wrap-break-word">
-            <RunReasonText reason={outcome.error} t={t} />
+            <ErrorExplanation reason={outcome.error} code={outcome.code} />
           </span>
         )}
         {flash && plan && zipRefused && <span className="text-xs text-stone-textMuted">{zipRefused}</span>}
@@ -476,7 +477,7 @@ export function RestoreManyWindow({ items, onClose }: { items: BackupItem[]; onC
     if (res.cancelled || cancelAsked.current) {
       mark(item, { is: "cancelled" });
       stopping.current = true;
-    } else mark(item, res.ok ? { is: "done" } : { is: "failed", error: res.error ?? "" });
+    } else mark(item, res.ok ? { is: "done" } : { is: "failed", error: res.error ?? "", code: res.errorCode });
     return true;
   }
 

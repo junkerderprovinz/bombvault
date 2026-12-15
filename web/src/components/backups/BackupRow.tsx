@@ -19,6 +19,7 @@ import type { TranslationKey } from "../../lib/i18n";
 import type { ProgressState } from "../../lib/progress";
 import { formatClockTime, formatRecent, relativeTime } from "../../lib/reltime";
 import { runReason } from "../../lib/runReason";
+import { isErrorCode } from "../../lib/errorCode";
 import { useLongPress } from "../../lib/useLongPress";
 import { useTipBubble } from "../../lib/useTipBubble";
 import { zfsReplicaFailure } from "../../lib/zfsCodes";
@@ -168,7 +169,12 @@ function rowFacts({
   if (failed && item.lastBackup > 0) {
     facts.push(`${t("backups.fact.lastGood").replace("{when}", formatRecent(item.lastBackup, lang))}.`);
   }
-  if (failed && item.lastRunError) facts.push(runReason(item.lastRunError, t));
+  if (failed && item.lastRunError) {
+    // The row has room for one sentence, so a known failure reads as what went
+    // wrong and the raw text stays on the entry page.
+    const code = item.lastRunErrorCode;
+    facts.push(isErrorCode(code) ? t(`errorCode.${code}.what` as TranslationKey) : runReason(item.lastRunError, t));
+  }
   const replicaFailure = item.replica?.lastStatus === "failed" ? zfsReplicaFailure(t, item.replica.code) : null;
   if (replicaFailure) facts.push(replicaFailure);
   if (failed && loudAnomalies(anomaly) > 0) facts.push(t("backups.fact.anomalyOpen"));

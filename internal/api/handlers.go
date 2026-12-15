@@ -34,6 +34,7 @@ import (
 	"github.com/junkerderprovinz/bombvault/internal/backup"
 	"github.com/junkerderprovinz/bombvault/internal/dbdump"
 	"github.com/junkerderprovinz/bombvault/internal/dockercli"
+	"github.com/junkerderprovinz/bombvault/internal/errcode"
 	"github.com/junkerderprovinz/bombvault/internal/hostfs"
 	"github.com/junkerderprovinz/bombvault/internal/hostload"
 	"github.com/junkerderprovinz/bombvault/internal/hostos"
@@ -117,7 +118,30 @@ func failEnvelope(err error) map[string]any {
 	if errors.Is(err, restic.ErrSnapshotDamaged) {
 		return codedFailEnvelope(err, codeSnapshotDamaged)
 	}
-	return map[string]any{"ok": false, "error": scrubError(err)}
+	env := map[string]any{"ok": false, "error": scrubError(err)}
+	if code := errcode.ClassifyError(err); code != "" {
+		env["errorCode"] = code
+	}
+	return env
+}
+
+// explainFailure is an error as a notification says it: what it means and what
+// to do first, then the raw text.
+func explainFailure(err error) string {
+	raw := scrubError(err)
+	code := errcode.ClassifyError(err)
+	if code == "" {
+		return raw
+	}
+	return errcode.Plain(code) + " Details: " + raw
+}
+
+// failureCode is the errcode of a run's error, empty unless the run failed.
+func failureCode(status, msg string) string {
+	if status != "failed" {
+		return ""
+	}
+	return errcode.Classify(msg)
 }
 
 // codedFailEnvelope is failEnvelope plus a machine-routable code. The code lets

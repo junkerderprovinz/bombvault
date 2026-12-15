@@ -37,7 +37,7 @@ import { formatRecent } from "../../lib/reltime";
 import { emergencyPath } from "../../lib/restorePlan";
 import { runTargetText } from "../../lib/runDisplay";
 import { runKindLabel } from "../../lib/runKind";
-import { isOwnReason, RunReasonText } from "../../lib/runReason";
+import { ErrorExplanation } from "../../components/ErrorExplanation";
 import { DOMAIN_LABEL, locationRoute } from "../../lib/storageLocations";
 import { useToast } from "../../lib/toast";
 import { useIsDesktop } from "../../lib/useMediaQuery";
@@ -184,10 +184,10 @@ function FailedRunRow({
     >
       {replicaSentence ? (
         <p className={SUB}>{replicaSentence}</p>
+      ) : run.error ? (
+        <ErrorExplanation reason={run.error} code={run.errorCode} className={`${SUB} text-start`} as="p" />
       ) : (
-        <p dir={isOwnReason(run.error) ? undefined : "ltr"} className={`${SUB} text-start`}>
-          {run.error ? <RunReasonText reason={run.error} t={t} /> : t("run.statusFailed")}
-        </p>
+        <p className={`${SUB} text-start`}>{t("run.statusFailed")}</p>
       )}
     </Row>
   );

@@ -42,6 +42,7 @@ import (
 	"github.com/junkerderprovinz/bombvault/internal/config"
 	"github.com/junkerderprovinz/bombvault/internal/diskimage"
 	"github.com/junkerderprovinz/bombvault/internal/dockercli"
+	"github.com/junkerderprovinz/bombvault/internal/errcode"
 	"github.com/junkerderprovinz/bombvault/internal/group"
 	"github.com/junkerderprovinz/bombvault/internal/hostfs"
 	"github.com/junkerderprovinz/bombvault/internal/hostload"
@@ -19007,7 +19008,7 @@ func (s *Service) notifyDrillFailure(ctx context.Context, domain, source, detail
 	if domain != "flash" {
 		target = domain
 	}
-	msg := fmt.Sprintf("Restore verification of %s (%s) FAILED, so the backup may not be restorable: %s", target, source, detail)
+	msg := fmt.Sprintf("Restore verification of %s (%s) FAILED, so the backup may not be restorable: %s", target, source, errcode.Explain(detail))
 	notify.Send(ctx, c, domain, notify.Event{Title: "BombVault: restore verification FAILED", Message: msg})
 }
 
@@ -21093,7 +21094,7 @@ func (s *Service) notifyBackup(ctx context.Context, domain, name, cancelKey stri
 	case isStall:
 		msg = fmt.Sprintf("Backup of %s FAILED: %s", target, stalled)
 	default:
-		msg = fmt.Sprintf("Backup of %s FAILED: %s", target, scrubError(backupErr))
+		msg = fmt.Sprintf("Backup of %s FAILED: %s", target, explainFailure(backupErr))
 	}
 	if o := runOriginFromContext(ctx); o.Via != "" {
 		msg += " " + s.originSentence(o)
