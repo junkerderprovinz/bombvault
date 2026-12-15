@@ -3338,6 +3338,8 @@ const ms: Partial<Translations> = {
   "mcp.rotateConfirm": "{name} mendapat kunci baharu dan yang lama terhenti serta-merta. Kemas kini setiap klien yang menggunakannya.",
   "mcp.rotated": "Kunci diganti",
   "mcp.revoke": "Batalkan",
+  "mcp.revokeAsk": "Pasti?",
+  "mcp.restoreRequestsOn": "Permintaan pemulihan dibenarkan",
   "mcp.revokeTitle": "Batalkan kunci ini?",
   "mcp.revokeConfirm": "{name} terhenti serta-merta dan tidak boleh dihidupkan semula. Larian yang dimulakannya mengekalkan namanya dalam sejarah.",
   "mcp.revoked": "Kunci dibatalkan",

@@ -2751,6 +2751,8 @@ const cs: Partial<Translations> = {
   "mcp.rotateConfirm": "{name} dostane nový klíč a ten starý okamžitě přestane platit. Uprav každého klienta, který ho používá.",
   "mcp.rotated": "Klíč nahrazen",
   "mcp.revoke": "Zneplatnit",
+  "mcp.revokeAsk": "Opravdu?",
+  "mcp.restoreRequestsOn": "Žádosti o obnovení povoleny",
   "mcp.revokeTitle": "Zneplatnit tento klíč?",
   "mcp.revokeConfirm": "{name} okamžitě přestane platit a zpět zapnout ho nelze. Běhy, které spustil, si jeho jméno v historii nechají.",
   "mcp.revoked": "Klíč zneplatněn",

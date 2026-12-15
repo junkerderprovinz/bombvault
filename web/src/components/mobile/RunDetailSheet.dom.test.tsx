@@ -73,7 +73,7 @@ const apiControl = vi.hoisted(() => {
   };
 });
 
-const session = vi.hoisted(() => ({ phone: false }));
+const session = vi.hoisted(() => ({ phone: false, batch: null as unknown }));
 
 vi.mock("../../lib/api", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../../lib/api")>();
@@ -88,6 +88,7 @@ vi.mock("../../lib/api", async (importOriginal) => {
     restoreContainerFiles: (...args: unknown[]) => apiControl.deferred("restore-container", args),
     restoreFileSetFiles: (...args: unknown[]) => apiControl.deferred("restore-files", args),
     openedAsPairedPhone: () => session.phone,
+    getRestoreBatchForRun: () => Promise.resolve(session.batch ?? { ok: false }),
     getSettings: () =>
       Promise.resolve({ ok: true, settings: { restoreFolder: "user/restore", restoreFolders: { files: "user/restore/files" } } }),
   };
@@ -203,28 +204,12 @@ describe("RunDetailSheet", () => {
     expect(screen.getByText("1h 0m").className).toContain("tabular-nums");
     expect(screen.getByText("0f1e2d3c").className).toContain("tabular-nums");
     expect(screen.getByText("0f1e2d3c").className).toContain("font-mono");
-    // Stat values take the heading role at weight 600 (text-heading
-    // font-semibold), never the old text-sm font-medium pair. Pinned as class tokens, the documented jsdom
-    // exception (no computed geometry here).
-    for (const value of ["4.7 GB", "1h 0m", "0f1e2d3c"]) {
-      expect(screen.getByText(value).className).toContain("text-heading");
-      expect(screen.getByText(value).className).toContain("font-semibold");
-      expect(screen.getByText(value).className).not.toContain("font-medium");
-    }
-    // The activity log reuses the ActivityLog mono pattern verbatim. Queried
-    // on document.body; the sheet portals there (BottomSheet primitive), so
-    // the render container itself stays empty.
-    expect(document.body.querySelector("div.font-mono.text-xs")).not.toBeNull();
   });
 
-  it("renders the run's history line through the real buildLogLines pipeline", () => {
+  it("states the facts of a finished run once, in the standard rows", () => {
     renderSheet(DONE_RUN);
-    // buildLogLines' en sentence for a finished backup: "{name} backed up:
-    // {bytes} in {duration}"; the same text the dashboard's activity log
-    // renders for this run.
-    expect(screen.getByText(/plex backed up: 4\.7 GB in 1h 0m/)).toBeTruthy();
-    // The glyph carries the shared aria-label vocabulary.
-    expect(screen.getByLabelText(en["activityLog.glyphSuccess"])).toBeTruthy();
+    expect(screen.getAllByRole("listitem")).toHaveLength(3);
+    expect(screen.queryByText(/plex backed up/)).toBeNull();
   });
 
   it("shows the status chip from the shared statusLabel/statusTone pair", () => {
@@ -354,13 +339,12 @@ describe("RunDetailSheet", () => {
         bytes: 0,
       })
     );
-    // Exactly two placeholder marks: volume + snapshot. The duration tile
-    // still shows the real duration (finishedAt is present).
-    const placeholders = screen.getAllByText(NO_VALUE);
-    expect(placeholders.length).toBe(2);
-    for (const p of placeholders) {
-      expect(p.className).toContain("text-stone-textMuted");
-    }
+    // Volume and snapshot are left out, no dash stands in for them. The
+    // duration still shows, since finishedAt is present.
+    expect(screen.queryByText(NO_VALUE)).toBeNull();
+    expect(screen.queryByText(en["run.statVolume"])).toBeNull();
+    expect(screen.queryByText(en["run.statSnapshot"])).toBeNull();
+    expect(screen.getByText(en["dashboard.duration"])).toBeTruthy();
     // humanBytes(0) would have claimed a measured "0 B"; the mono slice
     // would have rendered a blank tile.
     expect(screen.queryByText("0 B")).toBeNull();
@@ -409,12 +393,9 @@ describe("RunDetailSheet", () => {
     });
     const bar = screen.getByRole("progressbar");
     expect(bar.getAttribute("aria-valuenow")).toBeNull(); // indeterminate at 0%
-    // The duration tile degrades to the muted absent-data mark; never blank.
-    // (The completion-time span carries the same mark for a null finishedAt;
-    // what matters here is that the duration tile's mark is the muted one.)
-    const marks = screen.getAllByText(NO_VALUE);
-    expect(marks.length).toBeGreaterThanOrEqual(2);
-    expect(marks.every((m) => m.className.includes("text-stone-textMuted"))).toBe(true);
+    // A run still going has no duration and no end time yet, and shows no dash for them.
+    expect(screen.queryByText(NO_VALUE)).toBeNull();
+    expect(screen.queryByText(en["dashboard.duration"])).toBeNull();
   });
 
   it("live frame percent drives the bar's aria-valuenow", () => {
@@ -533,10 +514,10 @@ describe("RunDetailSheet", () => {
         <RunDetailSheet run={DONE_RUN} open onClose={() => {}} />
       </I18nProvider>
     );
-    // Terminal content: the history line through the real builder, and the
-    // live machinery is gone again; the terminal record unmounted the
-    // resubscribed consumer (instances[1] closed; nothing else ever opened).
-    expect(screen.getByText(/plex backed up: 4\.7 GB in 1h 0m/)).toBeTruthy();
+    // Terminal content: the facts of the finished run, and the live machinery
+    // is gone again; the terminal record unmounted the resubscribed consumer
+    // (instances[1] closed; nothing else ever opened).
+    expect(screen.getByText("4.7 GB")).toBeTruthy();
     expect(screen.queryByRole("progressbar")).toBeNull();
     expect(instances.length).toBe(2);
     expect(instances[1].closed).toBe(true);
@@ -832,7 +813,7 @@ describe("RunDetailSheet", () => {
   // --- the slot wrappers own no horizontal padding (bug B11, round 3) --------
 
   it("body and footer slots carry no px of their own; the BottomSheet clamp owns the insets", () => {
-    renderSheet(DONE_RUN);
+    renderSheet(makeRun({ status: "failed", error: "restic: repository is locked" }));
     // This sheet's own wrappers, not the primitive's: the primitive never had
     // a px-4, so asserting on its scroll container and footer slot would hold
     // whatever this file does. The body wrapper is the scroll container's one
@@ -845,10 +826,34 @@ describe("RunDetailSheet", () => {
       .closest("div.py-3") as HTMLElement;
     expect(footerSlot).not.toBeNull();
     expect(footerSlot.className).not.toContain("px-4");
-    // The inner rounded cards keep their own px-4: they inset from the slot,
-    // not from the screen.
-    const logCard = document.body.querySelector("div.font-mono.text-xs") as HTMLElement;
-    expect(logCard.className).toContain("px-4");
+    // The notes keep their own px-4: they inset from the slot, not from the screen.
+    const note = screen.getByText("restic: repository is locked").closest("div.rounded-card") as HTMLElement;
+    expect(note.className).toContain("px-4");
+  });
+
+  it("keeps the restore button at the size of the other buttons", () => {
+    renderSheet(DONE_RUN);
+    const restore = screen.getByRole("button", { name: en["snapshots.restore"] });
+    expect(restore.className).not.toContain("w-full");
+    expect(restore.className).toContain("self-start");
+  });
+
+  it("puts the retry of a failed restore among the footer actions and names what it retries", async () => {
+    session.batch = {
+      ok: true,
+      batch: {
+        id: "b1",
+        createdAt: 0,
+        retryOf: "",
+        items: [{ idx: 0, label: "paperless-db-1", choice: "{}", outcome: "failed", error: "", runId: "r1" }],
+      },
+    };
+    renderSheet(makeRun({ kind: "restore", status: "failed", error: "restic: repository is locked", snapshotId: "", bytes: 0 }));
+    const retry = await screen.findByRole("button", { name: "Retry failed (1)" });
+    const close = screen.getByRole("button", { name: en["common.close"] });
+    expect(retry.closest("div.py-3")).toBe(close.closest("div.py-3"));
+    expect(screen.queryByText(NO_VALUE)).toBeNull();
+    session.batch = null;
   });
 
   it("leads to the restore of the backup a run wrote, where the host can open it", () => {

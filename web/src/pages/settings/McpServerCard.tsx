@@ -2,9 +2,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { catalogPicker } from "@glimstone/core";
 import { MCP_PROVIDERS } from "@glimstone/core/mcpProviders";
 import { PickerWindow } from "@glimstone/react/PickerWindow";
+import { ConnectionRow } from "@glimstone/react/ConnectionRow";
 import { EmptyState } from "@glimstone/react/EmptyState";
 import { Badge } from "../../components/Badge";
 import { Button } from "../../components/Button";
+import { ConfirmButton } from "../../components/ConfirmButton";
 import { ConfirmPrompt } from "../../components/ConfirmPrompt";
 import { Note } from "../../components/entry/Note";
 import { Notice } from "../../components/Notice";
@@ -49,7 +51,7 @@ import { useToast } from "../../lib/toast";
 import { useOwnLogin } from "../../lib/useOwnLogin";
 import { InstanceWindow } from "../instances/InstanceWindow";
 import { McpClientDialog, type FreshKey } from "./McpClientDialog";
-import { ClientMark, catalogGlyph } from "./McpClientMark";
+import { catalogGlyph, keyTileMark } from "./McpClientMark";
 import { CopyField } from "./CopyField";
 import { McpKeyLog } from "./McpKeyLog";
 import { McpOAuthSettings } from "./McpOAuthSettings";
@@ -370,24 +372,33 @@ export function McpServerCard({ hueIndex, passwordSet }: { hueIndex?: number; pa
         .replace("{perDay}", String(data.itemStartsPerDay))
     : "";
 
-  function facts(k: McpKeyView): string {
+  function who(k: McpKeyView): string {
     const client = clientById(k.client);
-    const parts = [
-      client && client !== OTHER_CLIENT ? client.name : "",
+    return [
+      client && client !== OTHER_CLIENT && client.name !== k.label ? client.name : "",
+      k.viaOAuth ? "" : t("mcp.keyHint").replace("{hint}", k.hint),
+    ]
+      .filter(Boolean)
+      .join(" · ");
+  }
+
+  function history(k: McpKeyView): string {
+    return [
       k.viaOAuth
         ? t("mcp.grantCreated").replace("{date}", formatTs(k.createdAt))
-        : `${t("mcp.keyHint").replace("{hint}", k.hint)} · ${
-            k.rotatedAt > 0
-              ? t("mcp.keyRotated").replace("{date}", formatTs(k.rotatedAt))
-              : t("mcp.keyCreated").replace("{date}", formatTs(k.createdAt))
-          }`,
+        : k.rotatedAt > 0
+          ? t("mcp.keyRotated").replace("{date}", formatTs(k.rotatedAt))
+          : t("mcp.keyCreated").replace("{date}", formatTs(k.createdAt)),
       k.unusable === "app-key-changed"
         ? t("mcp.keyUnusable")
         : k.lastUsedAt === 0
           ? t("mcp.keyNeverUsed")
           : t("mcp.keyLastUsedNoAddr").replace("{when}", relativeTime(t, k.lastUsedAt)),
-    ];
-    return parts.filter(Boolean).join(" · ");
+    ].join(" · ");
+  }
+
+  function facts(k: McpKeyView): string {
+    return [who(k), history(k)].filter(Boolean).join(" · ");
   }
 
   function openDetails(k: McpKeyView) {
@@ -507,32 +518,67 @@ export function McpServerCard({ hueIndex, passwordSet }: { hueIndex?: number; pa
             {keys.length === 0 ? (
               <EmptyState nested glyph={<EmptyArt name="key" />} title={t("mcp.keysEmpty")} />
             ) : (
-              <Rows as="ul">
+              <ul className="glim-key-tiles flex flex-col gap-2">
                 {keys.map((k) => (
-                  <SettingRow
-                    key={k.id}
-                    as="li"
-                    label={k.label}
-                    glyph={
-                      <span className="glim-client-mark" aria-hidden="true">
-                        <ClientMark client={clientById(k.client)} forKey />
+                  <li key={k.id}>
+                    <ConnectionRow
+                      name={k.label}
+                      mark={keyTileMark(clientById(k.client))}
+                      status={who(k) || undefined}
+                      badges={
+                        <>
+                          {k.unusable === "app-key-changed" ? (
+                            <Badge tone="fail" size="small">
+                              {t("mcp.invalid")}
+                            </Badge>
+                          ) : (
+                            !k.canStartBackups && (
+                              <Badge tone="neutral" size="small">
+                                {t("mcp.readOnly")}
+                              </Badge>
+                            )
+                          )}
+                          {k.canRequestRestores && (
+                            <Badge tone="ok" size="small">
+                              {t("mcp.restoreRequestsOn")}
+                            </Badge>
+                          )}
+                        </>
+                      }
+                      actions={[
+                        {
+                          id: "details",
+                          label: t("mcp.details"),
+                          labelKey: "mcp.details",
+                          glyph: <IconInfo />,
+                          onClick: () => openDetails(k),
+                        },
+                      ]}
+                      text={{ test: "", edit: "", remove: "" }}
+                    >
+                      <span>{history(k)}</span>
+                      <span className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
+                        <Toggle
+                          key={shake[`canStartBackups:${k.id}`] ?? 0}
+                          label={t("mcp.allowStart")}
+                          checked={k.canStartBackups}
+                          onChange={(v) => void setPermission(k, "canStartBackups", v)}
+                          disabled={busy}
+                          className={shake[`canStartBackups:${k.id}`] ? "glim-shake" : ""}
+                        />
+                        <ConfirmButton
+                          label={t("mcp.revoke")}
+                          labelKey="mcp.revoke"
+                          glyph={<IconKeyRevoke />}
+                          question={t("mcp.revokeAsk")}
+                          disabled={busy}
+                          onConfirm={() => void act(`revoke:${k.id}`, () => revokeMcpKey(k.id), t("mcp.revoked"))}
+                        />
                       </span>
-                    }
-                    note={facts(k)}
-                  >
-                    {k.unusable === "app-key-changed" ? (
-                      <Badge tone="fail" size="small">
-                        {t("mcp.invalid")}
-                      </Badge>
-                    ) : (
-                      <Badge tone="neutral" size="small">
-                        {k.canStartBackups ? t("mcp.canStart") : t("mcp.readOnly")}
-                      </Badge>
-                    )}
-                    <Button label={t("mcp.details")} labelKey="mcp.details" glyph={<IconInfo />} onClick={() => openDetails(k)} />
-                  </SettingRow>
+                    </ConnectionRow>
+                  </li>
                 ))}
-              </Rows>
+              </ul>
             )}
           </div>
 

@@ -3441,7 +3441,8 @@ a.glim-version-license {
 }
 /* A person's passkeys and devices often start alike, "iPhone von ...", so
    their names wrap rather than end in an ellipsis. */
-.glim-signin-tile-rows .glim-connection-name {
+.glim-signin-tile-rows .glim-connection-name,
+.glim-key-tiles .glim-connection-name {
   white-space: normal;
   overflow-wrap: anywhere;
 }

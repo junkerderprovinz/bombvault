@@ -3338,6 +3338,8 @@ const ca: Partial<Translations> = {
   "mcp.rotateConfirm": "{name} rep una clau nova i la vella deixa de funcionar immediatament. Actualitza tots els clients que la facin servir.",
   "mcp.rotated": "Clau substituïda",
   "mcp.revoke": "Revoca",
+  "mcp.revokeAsk": "Segur?",
+  "mcp.restoreRequestsOn": "Sol·licituds de restauració permeses",
   "mcp.revokeTitle": "Vols revocar aquesta clau?",
   "mcp.revokeConfirm": "{name} deixa de funcionar immediatament i no es pot tornar a activar. Les execucions que ha iniciat conserven el seu nom a l'historial.",
   "mcp.revoked": "Clau revocada",

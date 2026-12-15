@@ -3338,6 +3338,8 @@ const id: Partial<Translations> = {
   "mcp.rotateConfirm": "{name} mendapat kunci baru dan yang lama langsung berhenti berlaku. Perbarui setiap klien yang memakainya.",
   "mcp.rotated": "Kunci diganti",
   "mcp.revoke": "Cabut",
+  "mcp.revokeAsk": "Yakin?",
+  "mcp.restoreRequestsOn": "Permintaan pemulihan diizinkan",
   "mcp.revokeTitle": "Cabut kunci ini?",
   "mcp.revokeConfirm": "{name} langsung berhenti berlaku dan tidak bisa dihidupkan lagi. Proses yang ia mulai tetap menyimpan namanya di riwayat.",
   "mcp.revoked": "Kunci dicabut",

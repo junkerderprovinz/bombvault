@@ -2744,6 +2744,8 @@ const zh: Partial<Translations> = {
   "mcp.rotateConfirm": "{name} 会获得新密钥，旧密钥立即失效。请更新所有使用它的客户端。",
   "mcp.rotated": "密钥已更换",
   "mcp.revoke": "吊销",
+  "mcp.revokeAsk": "确定吗？",
+  "mcp.restoreRequestsOn": "已允许恢复请求",
   "mcp.revokeTitle": "吊销这个密钥？",
   "mcp.revokeConfirm": "{name} 会立即失效，并且无法重新启用。它启动过的运行在历史里仍保留它的名称。",
   "mcp.revoked": "密钥已吊销",

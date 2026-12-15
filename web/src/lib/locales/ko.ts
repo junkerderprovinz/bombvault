@@ -2744,6 +2744,8 @@ const ko: Partial<Translations> = {
   "mcp.rotateConfirm": "{name}에 새 키가 발급되고 기존 키는 즉시 멈춥니다. 이 키를 쓰는 모든 클라이언트를 갱신하세요.",
   "mcp.rotated": "키를 교체했습니다",
   "mcp.revoke": "취소",
+  "mcp.revokeAsk": "정말요?",
+  "mcp.restoreRequestsOn": "복원 요청 허용됨",
   "mcp.revokeTitle": "이 키를 취소할까요?",
   "mcp.revokeConfirm": "{name}은(는) 즉시 멈추고 다시 켤 수 없습니다. 이 키가 시작한 실행은 기록에 이름을 남깁니다.",
   "mcp.revoked": "키를 취소했습니다",

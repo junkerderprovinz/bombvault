@@ -2753,6 +2753,8 @@ const nl: Partial<Translations> = {
   "mcp.rotateConfirm": "{name} krijgt een nieuwe sleutel en de oude stopt meteen. Werk elke client bij die hem gebruikt.",
   "mcp.rotated": "Sleutel vervangen",
   "mcp.revoke": "Intrekken",
+  "mcp.revokeAsk": "Echt?",
+  "mcp.restoreRequestsOn": "Herstelverzoeken toegestaan",
   "mcp.revokeTitle": "Deze sleutel intrekken?",
   "mcp.revokeConfirm": "{name} stopt meteen en kan niet worden teruggezet. Uitvoeringen die hij gestart heeft houden zijn naam in de geschiedenis.",
   "mcp.revoked": "Sleutel ingetrokken",

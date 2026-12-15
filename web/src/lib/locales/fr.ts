@@ -2753,6 +2753,8 @@ const fr: Partial<Translations> = {
   "mcp.rotateConfirm": "{name} reçoit une nouvelle clé et l'ancienne cesse aussitôt de fonctionner. Mettez à jour tous les clients qui l'utilisent.",
   "mcp.rotated": "Clé remplacée",
   "mcp.revoke": "Révoquer",
+  "mcp.revokeAsk": "Vraiment ?",
+  "mcp.restoreRequestsOn": "Demandes de restauration autorisées",
   "mcp.revokeTitle": "Révoquer cette clé ?",
   "mcp.revokeConfirm": "{name} cesse aussitôt de fonctionner et ne peut pas être réactivée. Les exécutions qu'elle a lancées gardent son nom dans l'historique.",
   "mcp.revoked": "Clé révoquée",

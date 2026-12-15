@@ -112,7 +112,7 @@ describe("the runs of the history card", () => {
 
     const window = screen.getByRole("dialog");
     expect(within(window).getByText(en["run.statSnapshot"])).toBeTruthy();
-    expect(within(window).getAllByText(/immich/).length).toBeGreaterThan(0);
+    expect(within(window).getByText(en["run.statVolume"])).toBeTruthy();
   });
 
   it("narrows the list to one day", async () => {

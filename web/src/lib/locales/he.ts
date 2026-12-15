@@ -2753,6 +2753,8 @@ const he: Partial<Translations> = {
   "mcp.rotateConfirm": "{name} מקבל מפתח חדש והישן מפסיק לעבוד מיד. יש לעדכן כל לקוח שמשתמש בו.",
   "mcp.rotated": "המפתח הוחלף",
   "mcp.revoke": "ביטול",
+  "mcp.revokeAsk": "בטוח?",
+  "mcp.restoreRequestsOn": "בקשות שחזור מותרות",
   "mcp.revokeTitle": "לבטל את המפתח הזה?",
   "mcp.revokeConfirm": "{name} מפסיק לעבוד מיד ואי אפשר להפעיל אותו שוב. הרצות שהוא התחיל שומרות את שמו בהיסטוריה.",
   "mcp.revoked": "המפתח בוטל",

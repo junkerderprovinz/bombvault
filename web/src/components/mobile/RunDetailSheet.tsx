@@ -1,4 +1,4 @@
-import { RetryFailedForRun } from "../restore/RetryFailed";
+import { useRetryForRun } from "../restore/RetryFailed";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import {
   answerLost,
@@ -14,7 +14,7 @@ import type { FileEntry, Run } from "../../lib/api";
 import { useT } from "../../lib/i18n";
 import type { TranslationKey } from "../../lib/i18n";
 import { humanBytes } from "../../lib/forecast";
-import { NO_VALUE, formatClockTime, formatDuration, formatTs } from "../../lib/reltime";
+import { formatClockTime, formatDuration, formatTs } from "../../lib/reltime";
 import { isWarningNote } from "../../lib/runReason";
 import { ErrorExplanation } from "../ErrorExplanation";
 import { runTargetText, statusLabel, statusTone } from "../../lib/runDisplay";
@@ -37,6 +37,7 @@ import { colorFor, glyphFor, glyphLabelKey } from "../ActivityLog";
 import { ProgressBar } from "../ProgressBar";
 import { IconClose } from "../navGlyphs";
 import { SnapshotFileTree } from "../SnapshotFileTree";
+import { Rows, SettingRow } from "../storage/rows";
 import { CopyWaitsLink } from "../storage/CopyDecision";
 import { BottomSheet, type BottomSheetProps } from "./BottomSheet";
 import { SheetFoot } from "./SheetFoot";
@@ -327,16 +328,15 @@ function LiveRunSection({ run, progressKey }: { run: Run; progressKey: string | 
   );
 }
 
-// A finished (or failed/cancelled) run renders its history line from the same
-// builder; an empty progress map and no schedule input, so buildLogLines
-// reduces to exactly this run's completed line and nothing else.
-function HistoryLogSection({ run }: { run: Run }) {
-  const { t } = useT();
-  const resolveName = makeResolver(t);
-  // Same unmemoized reasoning as LiveRunSection: one run in, linear builder,
-  // and Date.now() is only the ordering anchor for a finished line.
-  const lines = buildLogLines([run], {}, [], resolveName, Date.now()).filter((l) => !l.idle);
-  return <LogList lines={lines} />;
+const NOTE_TONE = {
+  fail: "bg-statusFailBgSoft text-statusFail",
+  warn: "bg-statusWarnBgSoft text-statusWarn",
+  plain: "bg-stone-surface2 text-stone-textSub",
+} as const;
+
+/** RunNote is the one block a run window puts a sentence about the run in. */
+function RunNote({ tone, children }: { tone: keyof typeof NOTE_TONE; children: ReactNode }) {
+  return <div className={`rounded-card px-4 py-3 text-sm leading-relaxed wrap-break-word ${NOTE_TONE[tone]}`}>{children}</div>;
 }
 
 /** phoneFolder is where a paired phone puts the files it restores from run:
@@ -358,6 +358,7 @@ export function RunDetailSheet({ run, open, onClose, windowed = false, onRestore
   // sheet's terminal content is a pure view over the `run` record and needs
   // no live connection.
   const visible = useVisibilityGate();
+  const retry = useRetryForRun(run.kind === "restore" && !inFlight ? run.id : null);
 
   // --- browse section (the SnapshotFileTree mount + its fetch state) --------
   const [browseOpen, setBrowseOpen] = useState(false);
@@ -588,29 +589,23 @@ export function RunDetailSheet({ run, open, onClose, windowed = false, onRestore
 
   if (!open) return null;
 
-  // Stat tiles; the Run-record substitutes only (see the header note).
-  // Duration falls back to the same muted absent-data mark formatTs uses
-  // for a missing timestamp rather than a blank tile, so the absence reads
-  // as intentional.
-  const durationSecs = run.finishedAt != null ? run.finishedAt - run.startedAt : null;
-  const durationText = durationSecs == null ? NO_VALUE : formatDuration(durationSecs) || NO_VALUE;
-  const durationMissing = durationText === NO_VALUE;
-  // Runs with no snapshot (the Backup Everything parent, prune, verify) have
-  // no volume and no snapshot id to show. humanBytes(0) would claim a
-  // measured "0 B" and an empty mono slice would render a blank tile; both
-  // read as data, not as absence. The placeholder is the same muted mark
-  // the duration tile uses. A real zero-byte backup that has a snapshot
-  // keeps its honest "0 B": the snapshot exists, the number is true.
+  // A fact without a value is left out rather than shown as a dash. A run
+  // that wrote no snapshot has no volume and no id, and a run still going has
+  // no duration yet. A real zero-byte backup keeps its "0 B".
   const hasSnapshot = run.snapshotId !== "";
-  const volumeText = hasSnapshot ? humanBytes(run.bytes) : NO_VALUE;
-  const volumeMissing = !hasSnapshot;
+  const duration = run.finishedAt != null ? formatDuration(run.finishedAt - run.startedAt) : "";
+  const facts = [
+    hasSnapshot && { key: "volume", label: t("run.statVolume"), value: humanBytes(run.bytes) },
+    duration !== "" && { key: "duration", label: t("dashboard.duration"), value: duration },
+    hasSnapshot && { key: "snapshot", label: t("run.statSnapshot"), value: run.snapshotId.slice(0, 8), mono: true, title: run.snapshotId },
+  ].filter((f) => f !== false);
 
   // The body wrapper and the footer row take no horizontal padding, since the
   // BottomSheet slots already inset every side to max(1rem, safe-area). The
   // inner cards keep their px-4, which insets them from the slot.
   const restorable = onRestore !== undefined && runRestorePath(run) !== null;
   const actions =
-    browseSupported || verifyDomain || restorable ? (
+    browseSupported || verifyDomain || restorable || retry.button ? (
       <>
         {browseSupported && (
           <Button
@@ -645,6 +640,7 @@ export function RunDetailSheet({ run, open, onClose, windowed = false, onRestore
             className={TOUCH}
           />
         )}
+        {retry.button && <span className={TOUCH}>{retry.button}</span>}
       </>
     ) : undefined;
 
@@ -662,14 +658,14 @@ export function RunDetailSheet({ run, open, onClose, windowed = false, onRestore
       actions={actions}
     >
       <div className="flex flex-col gap-4 py-4">
-        {/* Status headline: the shared status chip + completion time. The
-            drawn check appears only on a fresh running→success transition
-            observed while open (see the gate above). */}
+        {/* One header line: the state and when the run ended. The drawn check
+            appears only on a fresh running to success transition observed
+            while open (see the gate above). */}
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <Badge tone={statusTone(run.status)}>{statusLabel(run.status, t)}</Badge>
-          <span className="flex items-center gap-2 text-xs text-stone-textMuted tabular-nums">
+          <span className="flex items-center gap-2 text-sm text-stone-textSub tabular-nums">
             {run.status === "success" && freshOk && <CheckDraw />}
-            {formatTs(run.finishedAt)}
+            {run.finishedAt != null && formatTs(run.finishedAt)}
           </span>
         </div>
 
@@ -677,60 +673,36 @@ export function RunDetailSheet({ run, open, onClose, windowed = false, onRestore
             skipped, or what a successful one has to add. Untranslated restic
             text stays dir="ltr" on any page language. */}
         {run.error !== "" && (
-          <div
-            className={`rounded-card px-4 py-2 text-xs leading-relaxed wrap-break-word ${
-              run.status === "failed"
-                ? "bg-statusFailBgSoft text-statusFail"
-                : run.status === "success" && isWarningNote(run.error)
-                  ? "bg-statusWarnBgSoft text-statusWarn"
-                  : "bg-stone-surface2 text-stone-textMuted"
-            }`}
+          <RunNote
+            tone={run.status === "failed" ? "fail" : run.status === "success" && isWarningNote(run.error) ? "warn" : "plain"}
           >
             <ErrorExplanation reason={run.error} code={run.status === "failed" ? run.errorCode : undefined} />
-          </div>
+          </RunNote>
         )}
 
-        {run.kind === "restore" && !inFlight && <RetryFailedForRun runId={run.id} />}
+        {retry.isRetry && <RunNote tone="plain">{t("restoreRetry.of")}</RunNote>}
+        {retry.refused && <RunNote tone="fail">{retry.refused}</RunNote>}
 
         {run.copyWaits && (
-          <p className="flex flex-wrap items-baseline gap-x-2 rounded-card bg-statusWarnBgSoft px-4 py-2 text-xs leading-relaxed text-statusWarn">
-            {t("copyDecision.runNote")}
-            <CopyWaitsLink run={run} />
-          </p>
+          <RunNote tone="warn">
+            <span className="flex flex-wrap items-baseline gap-x-2">
+              {t("copyDecision.runNote")}
+              <CopyWaitsLink run={run} />
+            </span>
+          </RunNote>
         )}
 
-        {/* Stat triad: stat values take the heading role at weight 600
-            (text-heading font-semibold) with tabular numerals so values
-            don't shimmer while a rerender moves digits; the snapshot tile is mono with the full id as its title
-            (BackupButton toast precedent). Weight law: 400/600 only; the
-            house weight discipline. */}
-        <div className="grid grid-cols-3 gap-2">
-          <div className="flex min-w-0 flex-col gap-1 rounded-card bg-stone-ground px-2 py-2">
-            <span className="text-xs text-stone-textMuted">{t("run.statVolume")}</span>
-            <span
-              className={`truncate text-heading font-semibold tabular-nums ${volumeMissing ? "text-stone-textMuted" : ""}`}
-            >
-              {volumeText}
-            </span>
-          </div>
-          <div className="flex min-w-0 flex-col gap-1 rounded-card bg-stone-ground px-2 py-2">
-            <span className="text-xs text-stone-textMuted">{t("dashboard.duration")}</span>
-            <span
-              className={`truncate text-heading font-semibold tabular-nums ${durationMissing ? "text-stone-textMuted" : ""}`}
-            >
-              {durationText}
-            </span>
-          </div>
-          <div className="flex min-w-0 flex-col gap-1 rounded-card bg-stone-ground px-2 py-2">
-            <span className="text-xs text-stone-textMuted">{t("run.statSnapshot")}</span>
-            <span
-              className={`truncate font-mono text-heading font-semibold tabular-nums ${hasSnapshot ? "" : "text-stone-textMuted"}`}
-              title={hasSnapshot ? run.snapshotId : undefined}
-            >
-              {hasSnapshot ? run.snapshotId.slice(0, 8) : NO_VALUE}
-            </span>
-          </div>
-        </div>
+        {facts.length > 0 && (
+          <Rows as="ul">
+            {facts.map((f) => (
+              <SettingRow key={f.key} as="li" label={f.label}>
+                <span className={`text-sm text-stone-text tabular-nums ${f.mono ? "font-mono" : ""}`} title={f.title}>
+                  {f.value}
+                </span>
+              </SettingRow>
+            ))}
+          </Rows>
+        )}
 
         {/* Live section; in-flight runs get the progress bar + live log tail,
             conditionally on the visibility gate: hiding the
@@ -741,32 +713,22 @@ export function RunDetailSheet({ run, open, onClose, windowed = false, onRestore
             (an in-flight run has no history line to fall back to, and nobody
             is watching). A run that finished while hidden arrives as a
             refetched `run` record from the consumer; the terminal flip is
-            server state, never extrapolated here. Terminal runs get the same
-            builder's history line. Both render through LogList, so the sheet
-            can never grow a second log style. */}
-        {inFlight ? (
-          visible ? (
-            <LiveRunSection run={run} progressKey={pKey} />
-          ) : null
-        ) : (
-          <HistoryLogSection run={run} />
-        )}
+            server state, never extrapolated here. A finished run has its state
+            and time in the header and its numbers in the facts, so it adds no
+            log line of its own. */}
+        {inFlight && visible && <LiveRunSection run={run} progressKey={pKey} />}
 
         {/* The verify check's result, in the vocabulary IntegrityCard renders
             after a check (CheckDraw + integrity.ok / the scrubbed server
             reason over verify.failed). */}
         {verifyState === "ok" && (
-          <p className="flex items-center gap-2 text-xs text-statusOk">
+          <p className="flex items-center gap-2 text-sm text-statusOk">
             <CheckDraw />
             {t("integrity.ok")}
           </p>
         )}
-        {verifyState === "away" && <p className="text-xs text-stone-textSub leading-relaxed">{t("integrity.answerLost")}</p>}
-        {verifyState === "fail" && verifyError != null && (
-          <p className="rounded-card bg-statusFailBgSoft px-4 py-2 text-xs text-statusFail leading-relaxed wrap-break-word">
-            {verifyError}
-          </p>
-        )}
+        {verifyState === "away" && <RunNote tone="plain">{t("integrity.answerLost")}</RunNote>}
+        {verifyState === "fail" && verifyError != null && <RunNote tone="fail">{verifyError}</RunNote>}
 
         {/* Browse section; the SnapshotFileTree mount (a purely
             presentational tree, the parent
@@ -804,7 +766,7 @@ export function RunDetailSheet({ run, open, onClose, windowed = false, onRestore
             hueIndex={2}
             onClick={() => void restoreSelection()}
             disabled={restoring}
-            className={`w-full ${TOUCH}`}
+            className={`self-start ${TOUCH}`}
           />
         )}
         {/* The restore's own line, adjacent to its control; the same shape as
@@ -813,7 +775,7 @@ export function RunDetailSheet({ run, open, onClose, windowed = false, onRestore
             live section above and the run list behind the sheet both carry. */}
         {restoreResult != null && (
           <p
-            className={`text-xs leading-relaxed wrap-break-word ${
+            className={`text-sm leading-relaxed wrap-break-word ${
               restoreResult.started ? "text-stone-textSub" : "text-statusFail"
             }`}
           >
@@ -823,6 +785,7 @@ export function RunDetailSheet({ run, open, onClose, windowed = false, onRestore
         {/* The restore confirm renders through its own portal; nested here
             so the sheet's JSX owns its lifecycle (the sheet-stack keyboard
             contract makes a confirm over a sheet safe). */}
+        {retry.retryWindow}
         {confirmDialog}
       </div>
     </RunFrame>

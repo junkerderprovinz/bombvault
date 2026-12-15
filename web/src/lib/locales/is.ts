@@ -3338,6 +3338,8 @@ const is: Partial<Translations> = {
   "mcp.rotateConfirm": "{name} fær nýjan lykil og sá gamli hættir strax að virka. Uppfærðu hvern þann biðlara sem notar hann.",
   "mcp.rotated": "Lykli skipt út",
   "mcp.revoke": "Afturkalla",
+  "mcp.revokeAsk": "Viss?",
+  "mcp.restoreRequestsOn": "Beiðnir um endurheimt leyfðar",
   "mcp.revokeTitle": "Afturkalla þennan lykil?",
   "mcp.revokeConfirm": "{name} hættir strax að virka og ekki er hægt að kveikja á honum aftur. Keyrslur sem hann ræsti halda nafni hans í ferlinum.",
   "mcp.revoked": "Lykill afturkallaður",

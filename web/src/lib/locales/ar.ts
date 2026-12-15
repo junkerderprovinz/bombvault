@@ -2754,6 +2754,8 @@ const ar: Partial<Translations> = {
   "mcp.rotateConfirm": "يحصل {name} على مفتاح جديد ويتوقف القديم فورًا. يجب تحديث كل عميل يستخدمه.",
   "mcp.rotated": "استُبدل المفتاح",
   "mcp.revoke": "إبطال",
+  "mcp.revokeAsk": "حقاً؟",
+  "mcp.restoreRequestsOn": "طلبات الاستعادة مسموحة",
   "mcp.revokeTitle": "إبطال هذا المفتاح؟",
   "mcp.revokeConfirm": "يتوقف {name} فورًا ولا يمكن إعادة تشغيله. وتحتفظ الجولات التي بدأها باسمه في السجل.",
   "mcp.revoked": "أُبطل المفتاح",

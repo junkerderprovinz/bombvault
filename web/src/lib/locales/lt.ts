@@ -3338,6 +3338,8 @@ const lt: Partial<Translations> = {
   "mcp.rotateConfirm": "{name} gauna naują raktą, o senasis iškart nustoja veikti. Atnaujink kiekvieną klientą, kuris jį naudoja.",
   "mcp.rotated": "Raktas pakeistas",
   "mcp.revoke": "Panaikinti",
+  "mcp.revokeAsk": "Tikrai?",
+  "mcp.restoreRequestsOn": "Atkūrimo užklausos leidžiamos",
   "mcp.revokeTitle": "Panaikinti šį raktą?",
   "mcp.revokeConfirm": "{name} iškart nustoja veikti ir įjungti atgal nebegalima. Jo paleisti vykdymai istorijoje išlaiko jo pavadinimą.",
   "mcp.revoked": "Raktas panaikintas",

@@ -2753,6 +2753,8 @@ const tr: Partial<Translations> = {
   "mcp.rotateConfirm": "{name} yeni bir anahtar alır ve eskisi hemen çalışmaz olur. Onu kullanan her istemciyi güncelle.",
   "mcp.rotated": "Anahtar değiştirildi",
   "mcp.revoke": "İptal et",
+  "mcp.revokeAsk": "Emin misin?",
+  "mcp.restoreRequestsOn": "Geri yükleme isteklerine izin var",
   "mcp.revokeTitle": "Bu anahtar iptal edilsin mi?",
   "mcp.revokeConfirm": "{name} hemen çalışmaz olur ve geri açılamaz. Başlattığı çalışmalar geçmişte onun adını taşımaya devam eder.",
   "mcp.revoked": "Anahtar iptal edildi",

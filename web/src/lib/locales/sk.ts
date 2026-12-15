@@ -3338,6 +3338,8 @@ const sk: Partial<Translations> = {
   "mcp.rotateConfirm": "{name} dostane nový kľúč a ten starý okamžite prestane platiť. Uprav každého klienta, ktorý ho používa.",
   "mcp.rotated": "Kľúč vymenený",
   "mcp.revoke": "Zrušiť",
+  "mcp.revokeAsk": "Naozaj?",
+  "mcp.restoreRequestsOn": "Žiadosti o obnovenie povolené",
   "mcp.revokeTitle": "Zrušiť tento kľúč?",
   "mcp.revokeConfirm": "{name} okamžite prestane platiť a späť zapnúť sa nedá. Behy, ktoré spustil, si jeho meno v histórii nechajú.",
   "mcp.revoked": "Kľúč zrušený",

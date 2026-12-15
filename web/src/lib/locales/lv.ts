@@ -3338,6 +3338,8 @@ const lv: Partial<Translations> = {
   "mcp.rotateConfirm": "{name} saņem jaunu atslēgu, un vecā uzreiz pārstāj darboties. Atjauniniet katru klientu, kas to lieto.",
   "mcp.rotated": "Atslēga nomainīta",
   "mcp.revoke": "Atsaukt",
+  "mcp.revokeAsk": "Tiešām?",
+  "mcp.restoreRequestsOn": "Atjaunošanas pieprasījumi atļauti",
   "mcp.revokeTitle": "Atsaukt šo atslēgu?",
   "mcp.revokeConfirm": "{name} uzreiz pārstāj darboties, un ieslēgt atpakaļ to nevar. Izpildes, ko tā sākusi, vēsturē patur tās nosaukumu.",
   "mcp.revoked": "Atslēga atsaukta",

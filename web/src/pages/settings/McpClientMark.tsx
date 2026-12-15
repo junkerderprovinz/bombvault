@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from "react";
+import type { TileMark } from "@glimstone/core";
 import { IconKey, IconLink } from "../../components/glyphs";
 import { IconFileProgram, IconTabApps } from "../../components/navGlyphs";
 import { OTHER_CLIENT, clientEntry, type McpClient } from "../../lib/mcpClients";
@@ -36,4 +37,12 @@ export function ClientMark({ client, forKey = false }: { client: McpClient | und
   const hover = entry.mark.hover && withOwnIds(entry.mark.hover, suffix);
   const html = hover ? rest.replace("<svg ", '<svg class="glim-mark-rest" ') + hover.replace("<svg ", '<svg class="glim-mark-hover" ') : rest;
   return <span className="contents" dangerouslySetInnerHTML={{ __html: html }} />;
+}
+
+/** What a key's tile shows: the client's brand mark on its own colour, or one
+ *  of our glyphs for a client without a mark and for a key made for none. */
+export function keyTileMark(client: McpClient | undefined): TileMark | ReactNode {
+  if (!client || client === OTHER_CLIENT) return <IconKey />;
+  const entry = clientEntry(client);
+  return entry?.mark ?? catalogGlyph(entry?.glyph);
 }

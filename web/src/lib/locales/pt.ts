@@ -2753,6 +2753,8 @@ const pt: Partial<Translations> = {
   "mcp.rotateConfirm": "{name} recebe uma chave nova e a antiga deixa de funcionar de imediato. Atualiza todos os clientes que a usam.",
   "mcp.rotated": "Chave substituída",
   "mcp.revoke": "Revogar",
+  "mcp.revokeAsk": "Mesmo?",
+  "mcp.restoreRequestsOn": "Pedidos de restauro permitidos",
   "mcp.revokeTitle": "Revogar esta chave?",
   "mcp.revokeConfirm": "{name} deixa de funcionar de imediato e não pode ser reativada. As execuções que iniciou mantêm o seu nome no histórico.",
   "mcp.revoked": "Chave revogada",

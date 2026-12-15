@@ -2751,6 +2751,8 @@ const pl: Partial<Translations> = {
   "mcp.rotateConfirm": "{name} dostaje nowy klucz, a stary od razu przestaje działać. Zaktualizuj każdego klienta, który go używa.",
   "mcp.rotated": "Klucz wymieniony",
   "mcp.revoke": "Unieważnij",
+  "mcp.revokeAsk": "Na pewno?",
+  "mcp.restoreRequestsOn": "Prośby o przywrócenie dozwolone",
   "mcp.revokeTitle": "Unieważnić ten klucz?",
   "mcp.revokeConfirm": "{name} od razu przestaje działać i nie da się go włączyć z powrotem. Przebiegi, które uruchomił, zachowują jego nazwę w historii.",
   "mcp.revoked": "Klucz unieważniony",

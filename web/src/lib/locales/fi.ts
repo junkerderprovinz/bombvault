@@ -2753,6 +2753,8 @@ const fi: Partial<Translations> = {
   "mcp.rotateConfirm": "{name} saa uuden avaimen ja vanha lakkaa toimimasta heti. Päivitä jokainen asiakasohjelma, joka käyttää sitä.",
   "mcp.rotated": "Avain vaihdettu",
   "mcp.revoke": "Mitätöi",
+  "mcp.revokeAsk": "Varmasti?",
+  "mcp.restoreRequestsOn": "Palautuspyynnöt sallittu",
   "mcp.revokeTitle": "Mitätöidäänkö tämä avain?",
   "mcp.revokeConfirm": "{name} lakkaa toimimasta heti eikä sitä voi kytkeä takaisin. Sen käynnistämät ajot säilyttävät sen nimen historiassa.",
   "mcp.revoked": "Avain mitätöity",

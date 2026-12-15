@@ -747,8 +747,8 @@ describe("a key list", () => {
     await renderCard(payload({ keys: [key()] }));
     updateMcpKey.mockResolvedValue({ ok: true, item: key({ canStartBackups: false }) });
 
-    await openDetails("office laptop");
-    const toggle = () => screen.getByRole("switch", { name: en["mcp.allowStart"] });
+    const details = await openDetails("office laptop");
+    const toggle = () => within(details).getByRole("switch", { name: en["mcp.allowStart"] });
     expect(toggle().getAttribute("aria-checked")).toBe("true");
     fireEvent.click(toggle());
 
@@ -880,7 +880,7 @@ describe("a key's row and window", () => {
     );
     await screen.findByText("laptop");
 
-    const mark = (label: string) => rowOf(label).querySelector(".glim-client-mark")!;
+    const mark = (label: string) => rowOf(label).querySelector(".glim-connection-tile")!;
     const cursorPath = / d="([^"]+)"/.exec(MCP_MARKS.cursor.svg)![1];
     expect(mark("laptop").querySelector("path")?.getAttribute("d")).toBe(cursorPath);
     expect(mark("nightly report").innerHTML).not.toContain(cursorPath);
@@ -899,16 +899,52 @@ describe("a key's row and window", () => {
     );
 
     await screen.findByText("laptop");
-    expect(within(rowOf("laptop")).getByText(en["mcp.canStart"])).toBeTruthy();
+    expect(within(rowOf("laptop")).queryByText(en["mcp.readOnly"])).toBeNull();
     expect(rowOf("laptop").textContent).toContain("Cursor · ");
     const desktop = rowOf("desktop");
     expect(within(desktop).getByText(en["mcp.readOnly"])).toBeTruthy();
     expect(desktop.textContent).toContain(en["mcp.keyHint"].replace("{hint}", "77aa"));
-    expect(within(desktop).queryByRole("button", { name: en["mcp.revoke"] })).toBeNull();
+    expect(within(desktop).getByRole("button", { name: en["mcp.revoke"] })).toBeTruthy();
     const details = await openDetails("desktop");
     expect(within(details).getByText(countText(en["mcp.callsToday"], "en", 1))).toBeTruthy();
     expect(within(details).getByRole("button", { name: en["mcp.revoke"] })).toBeTruthy();
     expect(within(details).getByRole("button", { name: en["mcp.rotate"] })).toBeTruthy();
+  });
+
+  it("shows when a key allows restore requests and whether it starts backups", async () => {
+    await renderCard(
+      payload({
+        keys: [
+          key({ id: "k1", label: "asker", canRequestRestores: true }),
+          key({ id: "k2", label: "reader", canStartBackups: false }),
+        ],
+      })
+    );
+    await screen.findByText("asker");
+    expect(within(rowOf("asker")).getByText(en["mcp.restoreRequestsOn"])).toBeTruthy();
+    expect(within(rowOf("asker")).queryByText(en["mcp.readOnly"])).toBeNull();
+    expect(within(rowOf("reader")).queryByText(en["mcp.restoreRequestsOn"])).toBeNull();
+    expect(within(rowOf("reader")).getByText(en["mcp.readOnly"])).toBeTruthy();
+  });
+
+  it("switches the start permission from the row", async () => {
+    await renderCard(payload({ keys: [key()] }));
+    updateMcpKey.mockResolvedValue({ ok: true, item: key({ canStartBackups: false }) });
+    await screen.findByText("office laptop");
+    const toggle = within(rowOf("office laptop")).getByRole("switch", { name: en["mcp.allowStart"] });
+    fireEvent.click(toggle);
+    await waitFor(() => expect(updateMcpKey).toHaveBeenCalledWith("k1", { canStartBackups: false }));
+  });
+
+  it("revokes from the row only on the second press", async () => {
+    await renderCard(payload({ keys: [key()] }), payload({ keys: [] }));
+    revokeMcpKey.mockResolvedValue({ ok: true });
+    await screen.findByText("office laptop");
+    const revoke = () => within(rowOf("office laptop")).getByRole("button", { name: en["mcp.revoke"] });
+    fireEvent.click(revoke());
+    expect(revokeMcpKey).not.toHaveBeenCalled();
+    fireEvent.click(within(rowOf("office laptop")).getByRole("button", { name: en["mcp.revokeAsk"] }));
+    await waitFor(() => expect(revokeMcpKey).toHaveBeenCalledWith("k1"));
   });
 
   it("shows the key's log with its runs, calls and refusals in its window", async () => {
@@ -1140,7 +1176,7 @@ describe("sign-in through OAuth on the card", () => {
     getMcpKeyActivity.mockResolvedValue({ ok: true, runs: [], events: [] });
     const row = await screen.findByRole("listitem");
     expect(row.textContent).toContain(en["mcp.grantCreated"].split("{date}")[0]);
-    expect(row.querySelector(".glim-client-mark svg")).not.toBeNull();
+    expect(row.querySelector(".glim-connection-tile svg")).not.toBeNull();
     const details = await openDetails("ChatGPT");
     expect(within(details).getByRole("button", { name: en["mcp.revoke"] })).toBeTruthy();
     expect(within(details).queryByRole("button", { name: en["mcp.rotate"] })).toBeNull();
@@ -1170,8 +1206,7 @@ describe("the MCP card at phone width", () => {
   it("lets a key's name wrap instead of cutting it", async () => {
     await renderCard(payload({ keys: [key({ label: "Claude Code on the workstation" })] }));
     const name = await screen.findByText("Claude Code on the workstation");
-    expect(name.className).toContain("wrap-break-word");
-    expect(name.className).not.toContain("truncate");
+    expect(name.closest(".glim-key-tiles")).not.toBeNull();
   });
 
   it("keeps the certificate button inside its warning", async () => {

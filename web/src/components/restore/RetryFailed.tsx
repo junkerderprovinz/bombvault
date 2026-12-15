@@ -21,17 +21,16 @@ import { startRestore } from "./restoreJob";
 import { readStored } from "./restoreRetry";
 
 /**
- * RetryFailed offers to restore the entries of a restore of several that
- * failed or were cancelled, with the choices they were started with. It names
- * them first, and says why when the server refuses.
+ * useRetryFailed holds what retrying the failed or cancelled entries of a
+ * restore of several needs: the button, the server's refusal and the window of
+ * the retry. They are returned apart so a host can put the button among its
+ * own actions.
  */
-export function RetryFailed({ batchId, labels }: { batchId: string; labels: string[] }) {
+export function useRetryFailed(batchId: string, labels: string[]) {
   const { t } = useT();
   const [busy, setBusy] = useState(false);
   const [refusal, setRefusal] = useState<{ error: string; missing: RetryMissing[] } | null>(null);
   const [next, setNext] = useState<RestoreBatch | null>(null);
-
-  if (labels.length === 0) return null;
 
   async function retry() {
     setBusy(true);
@@ -47,40 +46,59 @@ export function RetryFailed({ batchId, labels }: { batchId: string; labels: stri
     }
   }
 
+  const button =
+    labels.length === 0 ? null : (
+      <Button
+        label={t("restoreRetry.button").replace("{n}", String(labels.length))}
+        labelKey={null}
+        glyph={<IconRestore />}
+        tone="accent"
+        disabled={busy}
+        hint={labels.join(", ")}
+        onClick={() => void retry()}
+      />
+    );
+  const refused = refusal && (
+    <div role="alert" className="flex flex-col gap-1 wrap-break-word">
+      <span>{refusal.error}</span>
+      {refusal.missing.map((m) => (
+        <span key={m.idx}>{`${m.label}: ${m.error}`}</span>
+      ))}
+    </div>
+  );
+  const retryWindow = next && <RetryRestoreWindow batch={next} onClose={() => setNext(null)} />;
+  return { button, refused, retryWindow, will: labels.length === 0 ? "" : t("restoreRetry.will").replace("{names}", labels.join(", ")) };
+}
+
+/**
+ * RetryFailed offers to restore the entries of a restore of several that
+ * failed or were cancelled, with the choices they were started with. It names
+ * them first, and says why when the server refuses.
+ */
+export function RetryFailed({ batchId, labels }: { batchId: string; labels: string[] }) {
+  const { button, refused, retryWindow, will } = useRetryFailed(batchId, labels);
+  if (!button) return null;
   return (
     <div data-testid="restore-retry" className="flex flex-col gap-2 rounded-card bg-stone-surface2 px-4 py-3">
-      <p className="text-xs text-stone-textMuted wrap-break-word">{t("restoreRetry.will").replace("{names}", labels.join(", "))}</p>
-      <div>
-        <Button
-          label={t("restoreRetry.button").replace("{n}", String(labels.length))}
-          labelKey={null}
-          glyph={<IconRestore />}
-          tone="accent"
-          disabled={busy}
-          onClick={() => void retry()}
-        />
-      </div>
-      {refusal && (
-        <div role="alert" className="flex flex-col gap-1 text-xs text-statusFail wrap-break-word">
-          <span>{refusal.error}</span>
-          {refusal.missing.map((m) => (
-            <span key={m.idx}>{`${m.label}: ${m.error}`}</span>
-          ))}
-        </div>
-      )}
-      {next && <RetryRestoreWindow batch={next} onClose={() => setNext(null)} />}
+      <p className="text-xs text-stone-textMuted wrap-break-word">{will}</p>
+      <div>{button}</div>
+      {refused && <div className="text-xs text-statusFail">{refused}</div>}
+      {retryWindow}
     </div>
   );
 }
 
-/** RetryFailedForRun shows the offer on a run that was part of a restore of
- *  several, and nothing on any other run. */
-export function RetryFailedForRun({ runId }: { runId: string }) {
-  const { t } = useT();
+/**
+ * useRetryForRun reads the restore of several a run belonged to and returns
+ * the retry of its failed entries, or nothing for a run of any other kind of
+ * restore. Pass null to skip the lookup.
+ */
+export function useRetryForRun(runId: string | null) {
   const [batch, setBatch] = useState<RestoreBatch | null>(null);
   useEffect(() => {
     let live = true;
     setBatch(null);
+    if (runId === null) return;
     getRestoreBatchForRun(runId)
       .then((res) => {
         if (live && res.ok && res.batch) setBatch(res.batch);
@@ -90,14 +108,9 @@ export function RetryFailedForRun({ runId }: { runId: string }) {
       live = false;
     };
   }, [runId]);
-  if (!batch) return null;
-  const labels = batch.items.filter((item) => item.outcome === "failed" || item.outcome === "cancelled").map((item) => item.label);
-  return (
-    <>
-      {batch.retryOf !== "" && <p className="text-xs text-stone-textMuted">{t("restoreRetry.of")}</p>}
-      <RetryFailed batchId={batch.id} labels={labels} />
-    </>
-  );
+  const labels = batch ? batch.items.filter((item) => item.outcome === "failed" || item.outcome === "cancelled").map((item) => item.label) : [];
+  const retry = useRetryFailed(batch?.id ?? "", labels);
+  return { ...retry, isRetry: batch !== null && batch.retryOf !== "" };
 }
 
 function Line({ label, outcome, progressKey, inPlace, cancelledRef }: {

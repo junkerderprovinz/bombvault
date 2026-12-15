@@ -2754,6 +2754,8 @@ const hu: Partial<Translations> = {
   "mcp.rotateConfirm": "{name} új kulcsot kap, a régi azonnal érvényét veszti. Frissítsd minden klienst, amely használja.",
   "mcp.rotated": "Kulcs lecserélve",
   "mcp.revoke": "Visszavonás",
+  "mcp.revokeAsk": "Biztosan?",
+  "mcp.restoreRequestsOn": "Visszaállítási kérések engedélyezve",
   "mcp.revokeTitle": "Visszavonod ezt a kulcsot?",
   "mcp.revokeConfirm": "{name} azonnal érvényét veszti, és nem kapcsolható vissza. Az általa indított futások megtartják a nevét az előzményekben.",
   "mcp.revoked": "Kulcs visszavonva",

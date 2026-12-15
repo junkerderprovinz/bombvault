@@ -2754,6 +2754,8 @@ const th: Partial<Translations> = {
   "mcp.rotateConfirm": "{name} จะได้คีย์ใหม่ และคีย์เดิมจะหยุดทำงานทันที อัปเดตไคลเอนต์ทุกตัวที่ใช้คีย์นี้",
   "mcp.rotated": "เปลี่ยนคีย์แล้ว",
   "mcp.revoke": "เพิกถอน",
+  "mcp.revokeAsk": "แน่ใจไหม",
+  "mcp.restoreRequestsOn": "อนุญาตคำขอกู้คืนแล้ว",
   "mcp.revokeTitle": "เพิกถอนคีย์นี้หรือไม่",
   "mcp.revokeConfirm": "{name} จะหยุดทำงานทันทีและเปิดกลับมาไม่ได้ งานที่คีย์นี้เริ่มไว้ยังคงชื่อของมันไว้ในประวัติ",
   "mcp.revoked": "เพิกถอนคีย์แล้ว",

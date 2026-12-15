@@ -3338,6 +3338,8 @@ const hr: Partial<Translations> = {
   "mcp.rotateConfirm": "{name} dobiva novi ključ, a stari odmah prestaje vrijediti. Ažurirajte svakog klijenta koji ga koristi.",
   "mcp.rotated": "Ključ zamijenjen",
   "mcp.revoke": "Opozovi",
+  "mcp.revokeAsk": "Sigurno?",
+  "mcp.restoreRequestsOn": "Zahtjevi za vraćanje dopušteni",
   "mcp.revokeTitle": "Opozvati ovaj ključ?",
   "mcp.revokeConfirm": "{name} odmah prestaje raditi i ne može se ponovno uključiti. Izvođenja koja je pokrenuo zadržavaju njegov naziv u povijesti.",
   "mcp.revoked": "Ključ opozvan",

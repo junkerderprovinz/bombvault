@@ -2754,6 +2754,8 @@ const ro: Partial<Translations> = {
   "mcp.rotateConfirm": "{name} primește o cheie nouă, iar cea veche se oprește imediat. Actualizează fiecare client care o folosește.",
   "mcp.rotated": "Cheie înlocuită",
   "mcp.revoke": "Revocă",
+  "mcp.revokeAsk": "Sigur?",
+  "mcp.restoreRequestsOn": "Cereri de restaurare permise",
   "mcp.revokeTitle": "Revoci această cheie?",
   "mcp.revokeConfirm": "{name} se oprește imediat și nu mai poate fi pornită. Rulările pe care le-a pornit își păstrează numele în istoric.",
   "mcp.revoked": "Cheie revocată",

@@ -2744,6 +2744,8 @@ const ja: Partial<Translations> = {
   "mcp.rotateConfirm": "{name} に新しいキーが発行され、古いキーはすぐに使えなくなります。使っているクライアントをすべて更新してください。",
   "mcp.rotated": "キーを交換しました",
   "mcp.revoke": "失効",
+  "mcp.revokeAsk": "本当に？",
+  "mcp.restoreRequestsOn": "復元リクエストを許可済み",
   "mcp.revokeTitle": "このキーを失効させますか？",
   "mcp.revokeConfirm": "{name} はすぐに使えなくなり、元に戻せません。これが開始した実行は履歴に名前を残します。",
   "mcp.revoked": "キーを失効させました",

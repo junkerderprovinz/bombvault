@@ -32,7 +32,19 @@ const getRestoreBatchForRun = vi.mocked(api.getRestoreBatchForRun);
 const restore = vi.mocked(api.restore);
 const listRuns = vi.mocked(api.listRuns);
 
-const { RetryFailed, RetryFailedForRun } = await import("./RetryFailed");
+const { RetryFailed, useRetryForRun } = await import("./RetryFailed");
+
+/** Stands in for a host that puts the retry among its own actions. */
+function RetryFailedForRun({ runId }: { runId: string }) {
+  const { button, isRetry, retryWindow } = useRetryForRun(runId);
+  return (
+    <>
+      {isRetry && <p>{en["restoreRetry.of"]}</p>}
+      {button}
+      {retryWindow}
+    </>
+  );
+}
 
 window.matchMedia = ((query: string) => ({
   matches: true,
@@ -177,14 +189,14 @@ describe("the offer on a run", () => {
     getRestoreBatchForRun.mockResolvedValue({ ok: false, error: "no such restore" });
     show(<RetryFailedForRun runId="r9" />);
     await waitFor(() => expect(getRestoreBatchForRun).toHaveBeenCalled());
-    expect(screen.queryByTestId("restore-retry")).toBeNull();
+    expect(screen.queryByRole("button")).toBeNull();
   });
 
   it("shows nothing once every entry was restored", async () => {
     getRestoreBatchForRun.mockResolvedValue({ ok: true, batch: batchWith(["done", "done"]), retryable: 0 });
     show(<RetryFailedForRun runId="r1" />);
     await waitFor(() => expect(getRestoreBatchForRun).toHaveBeenCalled());
-    expect(screen.queryByTestId("restore-retry")).toBeNull();
+    expect(screen.queryByRole("button")).toBeNull();
   });
 
   it("says that the restore retried an earlier one", async () => {

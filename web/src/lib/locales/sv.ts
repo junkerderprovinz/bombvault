@@ -2753,6 +2753,8 @@ const sv: Partial<Translations> = {
   "mcp.rotateConfirm": "{name} får en ny nyckel och den gamla slutar fungera direkt. Uppdatera varje klient som använder den.",
   "mcp.rotated": "Nyckel utbytt",
   "mcp.revoke": "Återkalla",
+  "mcp.revokeAsk": "Säkert?",
+  "mcp.restoreRequestsOn": "Återställningsförfrågningar tillåtna",
   "mcp.revokeTitle": "Återkalla den här nyckeln?",
   "mcp.revokeConfirm": "{name} slutar fungera direkt och kan inte slås på igen. Körningar den startat behåller dess namn i historiken.",
   "mcp.revoked": "Nyckel återkallad",

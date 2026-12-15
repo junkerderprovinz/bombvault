@@ -2753,6 +2753,8 @@ const da: Partial<Translations> = {
   "mcp.rotateConfirm": "{name} får en ny nøgle, og den gamle holder op med at virke med det samme. Opdater alle klienter, der bruger den.",
   "mcp.rotated": "Nøgle udskiftet",
   "mcp.revoke": "Tilbagekald",
+  "mcp.revokeAsk": "Virkelig?",
+  "mcp.restoreRequestsOn": "Anmodninger om gendannelse tilladt",
   "mcp.revokeTitle": "Tilbagekald denne nøgle?",
   "mcp.revokeConfirm": "{name} holder op med at virke med det samme og kan ikke slås til igen. Kørsler, den har startet, beholder dens navn i historikken.",
   "mcp.revoked": "Nøgle tilbagekaldt",

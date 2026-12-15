@@ -2744,6 +2744,8 @@ const vi: Partial<Translations> = {
   "mcp.rotateConfirm": "{name} nhận một khóa mới và khóa cũ ngừng hoạt động ngay. Hãy cập nhật mọi máy khách đang dùng nó.",
   "mcp.rotated": "Đã thay khóa",
   "mcp.revoke": "Thu hồi",
+  "mcp.revokeAsk": "Chắc chưa?",
+  "mcp.restoreRequestsOn": "Cho phép yêu cầu khôi phục",
   "mcp.revokeTitle": "Thu hồi khóa này?",
   "mcp.revokeConfirm": "{name} ngừng hoạt động ngay và không bật lại được. Những lần chạy do nó bắt đầu vẫn giữ tên nó trong lịch sử.",
   "mcp.revoked": "Đã thu hồi khóa",

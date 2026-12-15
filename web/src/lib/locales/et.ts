@@ -3338,6 +3338,8 @@ const et: Partial<Translations> = {
   "mcp.rotateConfirm": "{name} saab uue võtme ja vana lakkab kohe töötamast. Uuenda iga klient, kes seda kasutab.",
   "mcp.rotated": "Võti asendatud",
   "mcp.revoke": "Tühista",
+  "mcp.revokeAsk": "Kindlasti?",
+  "mcp.restoreRequestsOn": "Taastamistaotlused lubatud",
   "mcp.revokeTitle": "Kas tühistada see võti?",
   "mcp.revokeConfirm": "{name} lakkab kohe töötamast ja seda ei saa tagasi sisse lülitada. Käitused, mille ta käivitas, hoiavad tema nime ajaloos alles.",
   "mcp.revoked": "Võti tühistatud",

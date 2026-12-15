@@ -3338,6 +3338,8 @@ const eu: Partial<Translations> = {
   "mcp.rotateConfirm": "{name} gako berri bat jasotzen du eta zaharrak berehala uzten dio balio izateari. Eguneratu erabiltzen duen bezero oro.",
   "mcp.rotated": "Gakoa ordeztuta",
   "mcp.revoke": "Baliogabetu",
+  "mcp.revokeAsk": "Ziur?",
+  "mcp.restoreRequestsOn": "Leheneratze-eskaerak baimenduta",
   "mcp.revokeTitle": "Gako hau baliogabetu?",
   "mcp.revokeConfirm": "{name} berehala gelditzen da eta ezin da berriro piztu. Hark abiarazitako exekuzioek bere izena gordetzen dute historian.",
   "mcp.revoked": "Gakoa baliogabetuta",

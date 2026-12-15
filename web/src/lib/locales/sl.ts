@@ -3322,6 +3322,8 @@ const sl: Partial<Translations> = {
   "mcp.rotateConfirm": "{name} dobi nov ključ, stari pa takoj preneha delovati. Posodobi vsakega odjemalca, ki ga uporablja.",
   "mcp.rotated": "Ključ zamenjan",
   "mcp.revoke": "Prekliči",
+  "mcp.revokeAsk": "Res?",
+  "mcp.restoreRequestsOn": "Zahteve za obnovitev dovoljene",
   "mcp.revokeTitle": "Prekličem ta ključ?",
   "mcp.revokeConfirm": "{name} takoj preneha delovati in ga ni mogoče znova vklopiti. Izvajanja, ki jih je zagnal, v zgodovini obdržijo njegovo ime.",
   "mcp.revoked": "Ključ preklican",
