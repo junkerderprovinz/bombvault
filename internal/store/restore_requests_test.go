@@ -122,14 +122,56 @@ func TestMCPKeyMayRequestRestoresOnlyWhenSet(t *testing.T) {
 	if key.CanRequestRestores {
 		t.Fatal("a new key may request restores")
 	}
-	if err := r.SetMCPKeyCanRequestRestores("k1", true); err != nil {
+	if err := r.SetMCPKeyCanRequestRestores("k1", true, 100); err != nil {
 		t.Fatal(err)
 	}
 	got, err := r.GetMCPKey("k1")
 	if err != nil || !got.CanRequestRestores {
 		t.Fatalf("after set = %+v, %v", got, err)
 	}
-	if err := r.SetMCPKeyCanRequestRestores("missing", true); !errors.Is(err, store.ErrMCPKeyNotFound) {
+	if err := r.SetMCPKeyCanRequestRestores("missing", true, 100); !errors.Is(err, store.ErrMCPKeyNotFound) {
 		t.Fatalf("unknown key gave %v", err)
+	}
+}
+
+func TestTurningTheSwitchOffWithdrawsPendingRequests(t *testing.T) {
+	r := newMCPRepo(t)
+	addMCPKey(t, r, "k1", "Laptop", true, 1000)
+	addMCPKey(t, r, "k2", "Desktop", true, 1000)
+	if err := r.SetMCPKeyCanRequestRestores("k1", true, 1001); err != nil {
+		t.Fatal(err)
+	}
+	mine := newRestoreRequest(t, r, "k1", 1002)
+	other := newRestoreRequest(t, r, "k2", 1002)
+
+	if err := r.SetMCPKeyCanRequestRestores("k1", false, 1003); err != nil {
+		t.Fatal(err)
+	}
+	got, err := r.GetRestoreRequest(mine.ID)
+	if err != nil || got.State != store.RestoreRequestWithdrawn {
+		t.Fatalf("request of the key = %+v, %v, want withdrawn", got, err)
+	}
+	if _, err := r.DecideRestoreRequest(mine.ID, store.RestoreRequestApproved, "me", 1004); !errors.Is(err, store.ErrRestoreRequestSettled) {
+		t.Fatalf("approving a withdrawn request gave %v", err)
+	}
+	if got, _ := r.GetRestoreRequest(other.ID); got.State != store.RestoreRequestPending {
+		t.Fatalf("another key's request = %q, want pending", got.State)
+	}
+}
+
+func TestRevokingAKeyWithdrawsPendingRequests(t *testing.T) {
+	r := newMCPRepo(t)
+	addMCPKey(t, r, "k1", "Laptop", true, 1000)
+	q := newRestoreRequest(t, r, "k1", 1002)
+
+	if err := r.RevokeMCPKey("k1", "user", 1003); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := r.GetRestoreRequest(q.ID); got.State != store.RestoreRequestWithdrawn {
+		t.Fatalf("request of a revoked key = %q, want withdrawn", got.State)
+	}
+	pending, err := r.PendingRestoreRequests(1004)
+	if err != nil || len(pending) != 0 {
+		t.Fatalf("pending = %v, %v, want none", pending, err)
 	}
 }

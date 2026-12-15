@@ -22,10 +22,18 @@ BombVault má vestavěný server pro Model Context Protocol (MCP), protokol, kte
 | `start_domain_backup` | Zazálohuje každou chráněnou položku jedné sekce | spuštění |
 | `start_backup_everything` | Spustí Zálohu všeho | spuštění |
 | `cancel_backup` | Zruší běžící zálohu, kterou spustil tento klíč | zrušení |
+| `request_restore` | Žádá o obnovení kontejneru, virtuálního počítače nebo sady složek z bodu obnovení a čeká na tvé schválení. Vyžaduje **Povolit žádosti o obnovení** | spuštění |
+| `get_restore_request` | Ukazuje, jak na tom žádost tohoto klíče je: čeká, schválena, zamítnuta, stažena, vypršela, hotová nebo selhala | čtení |
 
 Ve webovém rozhraní zůstává: obnova jakéhokoli druhu (včetně stažení, uložení nebo importu databázového dumpu), mazání záloh, prune, unlock, kontroly a cvičení, replikace off-site, nastavení, přihlašovací údaje a klíče MCP a také zrušení zálohy, kterou spustil plán, webové rozhraní nebo jiný klíč. Totéž platí pro potvrzení anomálie nebo její označení jako očekávané, což se dělá na stránce **Anomálie**. Důvod: odpovědi nástrojů obsahují názvy a chybové zprávy z tvého serveru a kterákoli z nich může nést text napsaný tak, aby asistenta ovládl. Asistent, který na takový text naletí, může nanejvýš spustit zálohu v mezích uvedených níže nebo zrušit zálohu, kterou sám spustil.
 
 Pokud je primární repozitář položky vzdálený (S3, REST, SFTP, rclone), `list_restore_points` se k němu připojí a volání může chvíli trvat. Kopie off-site přes MCP vypsat nelze. `search_files` čte vzdálené repozitáře, mezi nimi i kopie off-site, jen když o to asistent požádá, protože to trvá déle a někteří poskytovatelé si účtují stažená data. Hledání může trvat i minuty, proto ho první volání spustí na pozadí a výsledek si vyzvedne pozdější volání. Na co se kontroly anomálií dívají, popisuje stránka [Anomálie](anomalies.md), a jak položka ZFS drží jeden snímek pro každou datovou sadu, stránka [Datové sady ZFS](zfs-datasets.md#contents).
+
+## Žádosti o obnovení {#restore-requests}
+
+Asistent může o obnovení požádat, ale nemůže ho spustit. Zapni **Povolit žádosti o obnovení** v **Podrobnostech** klíče. U každého nového klíče je vypnuto. Asistent pak zavolá `request_restore` s položkou, bodem obnovení a volitelně cílem: vedle originálu, nebo místo něj. BombVault provede stejnou kontrolu jako dialog obnovení a odmítne, co by tam nebylo dovoleno.
+
+Žádost čeká na stránce **Přehled** a v **Obnova**, s položkou, bodem obnovení, cílem, tím, co by se přepsalo, klíčem, který o ni požádal, a časem. Odpovědět může jen přihlášený člověk. **Schválit a obnovit** žádá o druhé kliknutí a pak spustí běžné obnovení jako ty, a běh je označen jako pocházející z žádosti MCP. **Zamítnout** stačí jedno kliknutí. Nezodpovězená žádost vyprší po 24 hodinách a klíč může mít 5 otevřených. Když je klíč odvolán nebo se **Povolit žádosti o obnovení** vypne, jeho otevřené žádosti se stáhnou a už je nelze schválit. `get_restore_request` ukazuje stav a po tvém schválení běh.
 
 ## Co spuštěná záloha dělá {#starting-backups}
 
@@ -262,6 +270,9 @@ Vše, co asistent přečte, odchází k poskytovateli umělé inteligence za ní
 | `retention_guard` | Další záloha přes MCP by v okně "ponechat posledních N" nechala jen body obnovy z MCP, nebo položka už za posledních 24 hodin dostala 4 zálohy přes MCP, včetně neúspěšných a zrušených. V prvním případě udělá místo další naplánovaná záloha, ve druhém je položka znovu volná 24 hodin po nejstarší z těchto záloh. Ve webovém rozhraní ji můžeš spustit kdykoli. |
 | `rate_limited` | Klíč vyčerpal svých 12 spuštění pro tuto hodinu. |
 | `not_permitted` při spuštění | Klíč smí jen číst. Zapni v kartě **Povolit spouštění záloh**. Nové připojení není potřeba. U zrušení to znamená, že běh nespustil tento klíč. |
+| `not_permitted` u žádosti o obnovení | Klíč nesmí žádat o obnovení. Zapni **Povolit žádosti o obnovení** na kartě. |
+| `not_restorable` | Kontrola obnovení našla problém. Dialog obnovení ve webovém rozhraní ukáže jaký. |
+| `too_many` | Klíč už má 5 žádostí o obnovení ve frontě. Odpověz na ně, nebo je nech vypršet. |
 | `domain_off` | Tato sekce je vypnutá v **Nastavení, Obecné**. |
 | `not_found` | BombVault tuto položku nechrání. Nejdřív ji přidej ve webovém rozhraní. MCP nikdy nevytváří konfiguraci. |
 | Klient nenajde autorizační server | Přihlášení přes OAuth je vypnuté, není nastavené přihlašovací heslo, nebo proxy nepouští `/.well-known/` k BombVault. |

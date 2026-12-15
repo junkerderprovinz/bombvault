@@ -22,10 +22,18 @@ BombVault tiene un servidor integrado para el Model Context Protocol (MCP), el p
 | `start_domain_backup` | Copia todos los elementos protegidos de una sección | inicio |
 | `start_backup_everything` | Ejecuta la pasada de Copiar todo ahora | inicio |
 | `cancel_backup` | Cancela una copia en curso que inició esta clave | cancelación |
+| `request_restore` | Pide restaurar un contenedor, una VM o un conjunto de carpetas desde un punto de restauración y espera tu aprobación. Requiere **Permitir solicitudes de restauración** | inicio |
+| `get_restore_request` | Indica en qué punto está una solicitud de esta clave: pendiente, aprobada, rechazada, retirada, caducada, terminada o fallida | lectura |
 
 Esto se queda en la interfaz web: las restauraciones de cualquier tipo (incluidos descargar, guardar o importar un volcado de base de datos), borrar copias, la poda, el desbloqueo, las comprobaciones y los simulacros, la replicación a copias externas, los ajustes, las credenciales y las claves de MCP, y cancelar una copia que inició el calendario, la interfaz web u otra clave. Lo mismo vale para confirmar una anomalía o marcarla como esperada, algo que se hace en la página **Anomalías**. El motivo es que la salida de las herramientas contiene nombres y mensajes de error de tu servidor, y cualquiera de ellos podría llevar texto escrito para manipular al asistente. Un asistente que cae en ese texto puede, como mucho, iniciar una copia dentro de los límites de abajo, o cancelar una que él mismo inició.
 
 Si el repositorio primario de un elemento es remoto (S3, REST, SFTP, rclone), `list_restore_points` lo contacta, así que la llamada puede tardar. Las copias externas no se pueden listar por MCP. `search_files` solo lee repositorios remotos, copias externas incluidas, cuando el asistente lo pide, porque tarda más y algunos proveedores cobran por los datos que descarga. Una búsqueda puede durar minutos, así que la primera llamada la inicia en segundo plano y una llamada posterior recoge el resultado. Lo que miran las comprobaciones de anomalías se describe en [Anomalías](anomalies.md), y cómo un elemento ZFS guarda una instantánea por conjunto de datos, en [Conjuntos de datos ZFS](zfs-datasets.md#contents).
+
+## Solicitudes de restauración {#restore-requests}
+
+Un asistente puede pedir una restauración, pero no iniciarla. Activa **Permitir solicitudes de restauración** en los **Detalles** de la clave. Está desactivado en cada clave nueva. El asistente llama entonces a `request_restore` con el elemento, un punto de restauración y, si quiere, el destino: junto al original o en su lugar. BombVault hace la misma comprobación que el cuadro de restauración y rechaza lo que allí no se permitiría.
+
+Una solicitud espera en la página **Resumen** y en **Restauración**, con el elemento, el punto de restauración, el destino, lo que se sobrescribiría, la clave que la hizo y la hora. Solo una persona con sesión iniciada puede responderla. **Aprobar y restaurar** pide un segundo clic y después inicia la restauración normal como tú, y la ejecución queda marcada como procedente de una solicitud MCP. **Rechazar** necesita un clic. Una solicitud sin respuesta caduca a las 24 horas, y una clave puede tener 5 abiertas a la vez. Si la clave se revoca o se desactiva **Permitir solicitudes de restauración**, sus solicitudes abiertas se retiran y ya no se pueden aprobar. `get_restore_request` muestra el estado y, tras tu aprobación, la ejecución.
 
 ## Qué hace una copia iniciada {#starting-backups}
 
@@ -262,6 +270,9 @@ Todo lo que lee un asistente va al proveedor de IA que hay detrás: nombres de e
 | `retention_guard` | Una copia más por MCP dejaría solo puntos de restauración hechos por MCP en una ventana de "conservar las últimas N", o el elemento ya recibió 4 copias por MCP en las últimas 24 horas, incluidas las fallidas y las canceladas. En el primer caso la siguiente copia programada hace sitio, en el segundo el elemento vuelve a estar libre 24 horas después de la más antigua de esas copias. En ambos casos puedes iniciarla en la interfaz web. |
 | `rate_limited` | La clave ha usado sus 12 inicios de esta hora. |
 | `not_permitted` en un inicio | La clave es de solo lectura. Activa **Permitir iniciar copias** en la tarjeta. No hace falta reconectar. En una cancelación significa que la ejecución no la inició esta clave. |
+| `not_permitted` en una solicitud de restauración | La clave no puede pedir restauraciones. Activa **Permitir solicitudes de restauración** en la tarjeta. |
+| `not_restorable` | La comprobación de la restauración encontró un problema. El cuadro de restauración de la interfaz web muestra cuál. |
+| `too_many` | La clave ya tiene 5 solicitudes de restauración en espera. Respóndelas o deja que caduquen. |
 | `domain_off` | Esa sección está desactivada en **Ajustes, General**. |
 | `not_found` | BombVault no protege ese elemento. Añádelo antes en la interfaz web. MCP nunca crea configuración. |
 | El cliente no encuentra el servidor de autorización | El inicio de sesión con OAuth está desactivado, no hay contraseña de acceso, o el proxy no deja pasar `/.well-known/` hasta BombVault. |

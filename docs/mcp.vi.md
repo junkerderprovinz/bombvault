@@ -22,10 +22,18 @@ BombVault có sẵn một máy chủ cho Model Context Protocol (MCP), giao th�
 | `start_domain_backup` | Sao lưu mọi mục được bảo vệ trong một phần | bắt đầu |
 | `start_backup_everything` | Chạy lượt Sao lưu toàn bộ | bắt đầu |
 | `cancel_backup` | Hủy một lần sao lưu đang chạy do khóa này bắt đầu | hủy |
+| `request_restore` | Yêu cầu khôi phục một container, VM hoặc bộ thư mục từ một điểm khôi phục và chờ bạn phê duyệt. Cần bật **Cho phép yêu cầu khôi phục** | bắt đầu |
+| `get_restore_request` | Cho biết một yêu cầu của khóa này đang ở đâu: đang chờ, đã duyệt, đã từ chối, đã rút lại, hết hạn, hoàn tất hoặc thất bại | đọc |
 
 Những việc sau vẫn nằm trong giao diện web: mọi kiểu khôi phục (kể cả tải xuống, lưu hoặc nhập một bản dump cơ sở dữ liệu), xóa bản sao lưu, prune, unlock, kiểm tra và diễn tập, sao chép off-site, cài đặt, thông tin đăng nhập và khóa MCP, cùng việc hủy một lần sao lưu do lịch, giao diện web hoặc khóa khác bắt đầu. Việc xác nhận một bất thường hoặc đánh dấu nó là dự kiến cũng vậy, và được thực hiện trên trang **Bất thường**. Lý do: câu trả lời của công cụ chứa tên và thông báo lỗi từ máy chủ của bạn, và bất kỳ mục nào trong đó cũng có thể chứa văn bản viết ra để điều khiển trợ lý. Một trợ lý mắc bẫy văn bản như vậy, trong trường hợp xấu nhất, chỉ có thể bắt đầu một lần sao lưu trong các giới hạn bên dưới hoặc hủy một lần sao lưu do chính nó bắt đầu.
 
 Nếu kho chính của một mục nằm ở nơi khác (S3, REST, SFTP, rclone), `list_restore_points` sẽ kết nối tới đó và lệnh gọi có thể mất một lúc. Không thể liệt kê bản sao off-site qua MCP. `search_files` chỉ đọc các kho từ xa, kể cả bản sao off-site, khi trợ lý yêu cầu, vì việc này lâu hơn và một số nhà cung cấp tính phí dữ liệu tải xuống. Một lần tìm có thể mất vài phút, nên lệnh gọi đầu tiên bắt đầu nó ở chế độ nền và một lệnh gọi sau sẽ nhận kết quả. Những gì các bước kiểm tra bất thường xem xét được mô tả trong [Bất thường](anomalies.md), và cách một mục ZFS giữ một snapshot cho mỗi tập dữ liệu được mô tả trong [Tập dữ liệu ZFS](zfs-datasets.md#contents).
+
+## Yêu cầu khôi phục {#restore-requests}
+
+Trợ lý có thể yêu cầu khôi phục nhưng không thể bắt đầu nó. Bật **Cho phép yêu cầu khôi phục** trong **Chi tiết** của khóa. Với mọi khóa mới, nó tắt. Sau đó trợ lý gọi `request_restore` với mục, một điểm khôi phục và tùy chọn đích đến: bên cạnh bản gốc hoặc thay cho nó. BombVault kiểm tra giống hộp thoại khôi phục và từ chối những gì ở đó không được phép.
+
+Yêu cầu chờ ở trang **Tổng quan** và trong **Khôi phục**, kèm mục, điểm khôi phục, đích đến, những gì sẽ bị ghi đè, khóa đã yêu cầu và thời gian. Chỉ người đã đăng nhập mới trả lời được. **Duyệt và khôi phục** yêu cầu nhấp lần thứ hai rồi bắt đầu khôi phục thông thường với tư cách bạn, và lượt chạy được đánh dấu là đến từ một yêu cầu MCP. **Từ chối** chỉ cần một lần nhấp. Yêu cầu không ai trả lời sẽ hết hạn sau 24 giờ, và một khóa có thể có 5 yêu cầu đang mở. Nếu khóa bị thu hồi hoặc **Cho phép yêu cầu khôi phục** bị tắt, các yêu cầu đang mở của nó bị rút lại và không thể duyệt nữa. `get_restore_request` cho thấy trạng thái và, sau khi bạn duyệt, cả lượt chạy.
 
 ## Một lần sao lưu được bắt đầu sẽ làm gì {#starting-backups}
 
@@ -262,6 +270,9 @@ Mọi thứ trợ lý đọc đều được gửi tới nhà cung cấp AI đ�
 | `retention_guard` | Thêm một lần sao lưu qua MCP nữa sẽ khiến khoảng "giữ N bản gần nhất" chỉ còn các điểm khôi phục từ MCP, hoặc mục đó đã được sao lưu qua MCP 4 lần trong 24 giờ qua, tính cả các lần thất bại và bị hủy. Ở trường hợp đầu, lần sao lưu theo lịch tiếp theo sẽ tạo chỗ trống. Ở trường hợp sau, mục đó được bắt đầu lại sau 24 giờ kể từ lần sao lưu cũ nhất trong số đó. Trong giao diện web, bạn có thể bắt đầu nó bất cứ lúc nào. |
 | `rate_limited` | Khóa đã dùng hết 12 lần bắt đầu của giờ này. |
 | `not_permitted` khi bắt đầu | Khóa chỉ được đọc. Bật **Cho phép bắt đầu sao lưu** trong thẻ. Không cần kết nối lại. Khi hủy, nó có nghĩa là lần chạy đó không do khóa này bắt đầu. |
+| `not_permitted` với yêu cầu khôi phục | Khóa không được phép yêu cầu khôi phục. Bật **Cho phép yêu cầu khôi phục** trong thẻ. |
+| `not_restorable` | Bước kiểm tra khôi phục phát hiện một vấn đề. Hộp thoại khôi phục trong giao diện web cho thấy đó là gì. |
+| `too_many` | Khóa đã có 5 yêu cầu khôi phục đang chờ. Hãy trả lời chúng hoặc để chúng hết hạn. |
 | `domain_off` | Phần đó đang tắt trong **Cài đặt, Chung**. |
 
 | `not_found` | BombVault không bảo vệ mục đó. Hãy thêm nó trong giao diện web trước. MCP không bao giờ tạo cấu hình. |

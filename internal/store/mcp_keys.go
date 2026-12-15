@@ -280,15 +280,27 @@ func (r *Repo) UpdateMCPKey(id string, label *string, canStart *bool) (MCPKey, e
 }
 
 // SetMCPKeyCanRequestRestores switches a key's permission to ask for restores.
-func (r *Repo) SetMCPKeyCanRequestRestores(id string, on bool) error {
-	res, err := r.db.Exec(`UPDATE mcp_keys SET can_request_restores = ? WHERE id = ? AND revoked_at = 0`, on, id)
+// Turning it off withdraws the requests the key has not had answered.
+func (r *Repo) SetMCPKeyCanRequestRestores(id string, on bool, now int64) error {
+	tx, err := r.db.Begin()
+	if err != nil {
+		return fmt.Errorf("SetMCPKeyCanRequestRestores: %w", err)
+	}
+	defer tx.Rollback() //nolint:errcheck // rollback after a successful commit is a no-op
+
+	res, err := tx.Exec(`UPDATE mcp_keys SET can_request_restores = ? WHERE id = ? AND revoked_at = 0`, on, id)
 	if err != nil {
 		return fmt.Errorf("SetMCPKeyCanRequestRestores: %w", err)
 	}
 	if n, _ := res.RowsAffected(); n == 0 {
 		return ErrMCPKeyNotFound
 	}
-	return nil
+	if !on {
+		if err := withdrawPendingRequests(tx, now, `id = ?`, id); err != nil {
+			return fmt.Errorf("SetMCPKeyCanRequestRestores requests: %w", err)
+		}
+	}
+	return tx.Commit()
 }
 
 // RevokeMCPKey empties a key's digest and keeps the row, so the Activity log can
@@ -329,6 +341,9 @@ func revokeMCPKeyTx(tx *sql.Tx, id, reason string, now int64) (bool, error) {
 	if _, err := tx.Exec(`DELETE FROM mcp_oauth_tokens WHERE grant_id = ?`, id); err != nil {
 		return false, err
 	}
+	if err := withdrawPendingRequests(tx, now, `id = ?`, id); err != nil {
+		return false, err
+	}
 	return true, nil
 }
 
@@ -344,6 +359,9 @@ func (r *Repo) RevokeMCPKeysOf(account, reason string, now int64) (int64, error)
 	if _, err := tx.Exec(`DELETE FROM mcp_oauth_tokens WHERE grant_id IN
 		(SELECT id FROM mcp_keys WHERE account = ? AND revoked_at = 0)`, account); err != nil {
 		return 0, fmt.Errorf("RevokeMCPKeysOf tokens: %w", err)
+	}
+	if err := withdrawPendingRequests(tx, now, `account = ? AND revoked_at = 0`, account); err != nil {
+		return 0, fmt.Errorf("RevokeMCPKeysOf requests: %w", err)
 	}
 	res, err := tx.Exec(`UPDATE mcp_keys
 		SET key_digest = '', revoked_at = ?, revoked_reason = ?
@@ -367,6 +385,9 @@ func (r *Repo) RevokeAllMCPKeys(reason string, now int64) (int64, error) {
 	}
 	defer tx.Rollback() //nolint:errcheck // rollback after a successful commit is a no-op
 
+	if err := withdrawPendingRequests(tx, now, `revoked_at = 0`); err != nil {
+		return 0, fmt.Errorf("RevokeAllMCPKeys requests: %w", err)
+	}
 	res, err := tx.Exec(`UPDATE mcp_keys
 		SET key_digest = '', revoked_at = ?, revoked_reason = ?
 		WHERE revoked_at = 0`, now, reason)

@@ -33,6 +33,9 @@ const (
 	RestoreRequestPending  = "pending"
 	RestoreRequestApproved = "approved"
 	RestoreRequestDeclined = "declined"
+	// RestoreRequestWithdrawn marks a request whose key lost the permission or
+	// was revoked before anyone answered.
+	RestoreRequestWithdrawn = "withdrawn"
 )
 
 const (
@@ -153,6 +156,15 @@ func (r *Repo) DecideRestoreRequest(id, state, by string, now int64) (RestoreReq
 		return RestoreRequest{}, ErrRestoreRequestSettled
 	}
 	return RestoreRequest{}, ErrRestoreRequestExpired
+}
+
+// withdrawPendingRequests withdraws the unanswered requests of the keys that
+// match where, which is a condition on mcp_keys.id.
+func withdrawPendingRequests(tx *sql.Tx, now int64, where string, args ...any) error {
+	_, err := tx.Exec(`UPDATE mcp_restore_requests SET state = ?, decided_at = ?
+		WHERE state = ? AND key_id IN (SELECT id FROM mcp_keys WHERE `+where+`)`,
+		append([]any{RestoreRequestWithdrawn, now, RestoreRequestPending}, args...)...)
+	return err
 }
 
 // ReopenRestoreRequest puts an approved request back to pending, for an

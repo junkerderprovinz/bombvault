@@ -9325,7 +9325,7 @@ export function purgeMcpKey(id: string): Promise<OkEnvelope> {
  *  approved restore has run finished or failed. */
 export interface RestoreRequestView {
   id: string;
-  state: "pending" | "approved" | "declined" | "expired" | "finished" | "failed";
+  state: "pending" | "approved" | "declined" | "withdrawn" | "expired" | "finished" | "failed";
   domain: "containers" | "vms" | "files";
   item: string;
   /** The container or VM name, or the folder set id. */

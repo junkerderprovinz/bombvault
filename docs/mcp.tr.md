@@ -22,10 +22,18 @@ BombVault'ta, Claude Code ve Claude Desktop gibi yapay zeka asistanlarının dı
 | `start_domain_backup` | Bir bölümün korunan her ögesini yedekler | başlatma |
 | `start_backup_everything` | Şimdi tümünü yedekle geçişini çalıştırır | başlatma |
 | `cancel_backup` | Bu anahtarın başlattığı çalışan bir yedeği iptal eder | iptal |
+| `request_restore` | Bir kapsayıcının, sanal makinenin veya klasör kümesinin bir geri yükleme noktasından geri yüklenmesini ister ve onayını bekler. **Geri yükleme isteklerine izin ver** gerekir | başlatma |
+| `get_restore_request` | Bu anahtarın bir isteğinin durumunu gösterir: bekliyor, onaylandı, reddedildi, geri çekildi, süresi doldu, bitti veya başarısız | okuma |
 
 Şunlar web arayüzünde kalır: her türlü geri yükleme (bir veritabanı dökümünü indirme, kaydetme ya da içe aktarma dahil), yedekleri silme, budama, kilit açma, denetimler ve tatbikatlar, site dışı çoğaltma, ayarlar, kimlik bilgileri ve MCP anahtarları ve zamanlamanın, web arayüzünün ya da başka bir anahtarın başlattığı bir yedeği iptal etme. Aynısı bir anormalliği onaylamak ya da beklenen olarak işaretlemek için de geçerlidir, bu **Anormallikler** sayfasında yapılır. Nedeni, araç çıktısının sunucundan isimler ve hata mesajları içermesi ve bunlardan herhangi birinin asistanı yönlendirmek için yazılmış metin taşıyabilmesidir. Böyle bir metne kanan bir asistan en kötü ihtimalle aşağıdaki sınırlar içinde bir yedekleme başlatabilir ya da kendi başlattığını iptal edebilir.
 
 Bir ögenin birincil deposu uzaksa (S3, REST, SFTP, rclone), `list_restore_points` ona bağlanır, bu yüzden çağrı biraz sürebilir. Site dışı kopyalar MCP ile listelenemez. `search_files` site dışı kopyalar dahil uzak depoları yalnızca asistan isterse okur, çünkü bu daha uzun sürer ve bazı sağlayıcılar indirilen veri için ücret alır. Bir arama dakikalar sürebilir, bu yüzden ilk çağrı onu arka planda başlatır ve sonraki bir çağrı sonucu alır. Anormallik denetimlerinin neye baktığı [Anormallikler](anomalies.md) altında, bir ZFS ögesinin veri kümesi başına nasıl bir anlık görüntü tuttuğu ise [ZFS veri kümeleri](zfs-datasets.md#contents) altında anlatılır.
+
+## Geri yükleme istekleri {#restore-requests}
+
+Bir asistan geri yükleme isteyebilir ama başlatamaz. Anahtarın **Ayrıntılar** bölümünde **Geri yükleme isteklerine izin ver** seçeneğini aç. Her yeni anahtarda kapalıdır. Asistan sonra öğeyle, bir geri yükleme noktasıyla ve isteğe bağlı olarak hedefle `request_restore` çağırır: orijinalin yanına ya da yerine. BombVault geri yükleme penceresiyle aynı denetimi yapar ve orada izin verilmeyecek şeyi reddeder.
+
+İstek **Genel bakış** sayfasında ve **Geri yükleme** altında bekler. Öğe, geri yükleme noktası, hedef, üzerine yazılacak şeyler, isteyen anahtar ve zaman görünür. Yalnızca oturum açmış biri yanıtlayabilir. **Onayla ve geri yükle** ikinci bir tıklama ister, sonra normal geri yüklemeyi senin adına başlatır ve çalıştırma MCP isteğinden geldi diye işaretlenir. **Reddet** tek tıklama ister. Yanıtlanmayan istek 24 saat sonra sona erer ve bir anahtarın aynı anda 5 açık isteği olabilir. Anahtar iptal edilirse ya da **Geri yükleme isteklerine izin ver** kapatılırsa açık istekleri geri çekilir ve artık onaylanamaz. `get_restore_request` durumu, onayından sonra da çalıştırmayı gösterir.
 
 ## Başlatılan bir yedek ne yapar {#starting-backups}
 
@@ -262,6 +270,9 @@ Bir asistanın okuduğu her şey arkasındaki yapay zeka sağlayıcısına gider
 | `retention_guard` | Bir MCP yedeği daha, "son N'i tut" penceresinde yalnızca MCP yapımı geri yükleme noktaları bırakırdı ya da öge son 24 saatte zaten MCP üzerinden 4 yedek aldı, başarısız ve iptal edilenler dahil. İlk durumda sonraki zamanlanmış yedek yer açar, ikincisinde öge bu yedeklerin en eskisinden 24 saat sonra yeniden serbest kalır. Her iki durumda da onu web arayüzünde başlatabilirsin. |
 | `rate_limited` | Anahtar bu saat için 12 başlatmasını kullandı. |
 | Başlatmada `not_permitted` | Anahtar salt okunur. Kartta **Yedekleme başlatmaya izin ver**'i aç. Yeniden bağlanmak gerekmez. Bir iptalde bu, çalıştırmanın bu anahtarca başlatılmadığı anlamına gelir. |
+| `not_permitted` geri yükleme isteğinde | Anahtarın geri yükleme istemesine izin yok. Kartta **Geri yükleme isteklerine izin ver** seçeneğini aç. |
+| `not_restorable` | Geri yükleme denetimi bir sorun buldu. Web arayüzündeki geri yükleme penceresi hangisi olduğunu gösterir. |
+| `too_many` | Anahtarın zaten bekleyen 5 geri yükleme isteği var. Yanıtla ya da sürelerinin dolmasına izin ver. |
 | `domain_off` | O bölüm **Ayarlar, Genel** altında kapalı. |
 | `not_found` | Öge BombVault tarafından korunmuyor. Önce web arayüzünde ekle. MCP hiçbir zaman yapılandırma oluşturmaz. |
 | İstemci yetkilendirme sunucusunu bulamıyor | OAuth ile giriş kapalı, giriş parolası ayarlı değil ya da proxy `/.well-known/` yolunu BombVault'a geçirmiyor. |

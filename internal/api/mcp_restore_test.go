@@ -292,3 +292,43 @@ func TestAKeyOnlyReadsItsOwnRequests(t *testing.T) {
 		t.Fatalf("another key read the request: %q %v", code, strings.TrimSpace(res.Structured["error"].(map[string]any)["message"].(string)))
 	}
 }
+
+func TestSwitchingTheKeyOffWithdrawsItsRequests(t *testing.T) {
+	rig := newMCPRestoreRig(t)
+	id := rig.requestID(t)
+
+	rig.allow(t, rig.keyID, false)
+
+	if got := rig.state(t, id); got["state"] != "withdrawn" {
+		t.Fatalf("request = %v, want withdrawn", got)
+	}
+	_, m := doMCPKey(t, rig.h, http.MethodPost, approvePath(id), "")
+	if m["ok"] != false || m["code"] != "restore-request-settled" {
+		t.Fatalf("approving a withdrawn request answered %v", m)
+	}
+	waitForBackupDone(t, rig.svc)
+	if len(rig.eng.restored) != 0 || len(rig.restoreRuns(t)) != 0 {
+		t.Fatalf("a withdrawn request restored %v", rig.eng.restored)
+	}
+	_, list := doMCPKey(t, rig.h, http.MethodGet, "/api/mcp/restore-requests", "")
+	if reqs, _ := list["requests"].([]any); len(reqs) != 0 {
+		t.Fatalf("a withdrawn request is still listed: %v", reqs)
+	}
+}
+
+func TestRevokingTheKeyWithdrawsItsRequests(t *testing.T) {
+	rig := newMCPRestoreRig(t)
+	id := rig.requestID(t)
+
+	w, m := doMCPKey(t, rig.h, http.MethodPost, "/api/mcp/keys/"+rig.keyID+"/revoke", "")
+	if w.Code != http.StatusOK || m["ok"] != true {
+		t.Fatalf("revoke: %d %v", w.Code, m)
+	}
+	_, m = doMCPKey(t, rig.h, http.MethodPost, approvePath(id), "")
+	if m["ok"] != false || m["code"] != "restore-request-settled" {
+		t.Fatalf("approving a request of a revoked key answered %v", m)
+	}
+	if q, err := rig.st.GetRestoreRequest(id); err != nil || q.State != store.RestoreRequestWithdrawn {
+		t.Fatalf("request = %+v, %v, want withdrawn", q, err)
+	}
+}

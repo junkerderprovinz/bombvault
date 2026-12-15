@@ -277,7 +277,7 @@ func (h *Handler) handleCreateMCPKey(w http.ResponseWriter, r *http.Request) {
 			secret.HashMCPKey(h.cfg.AppKey, key), secret.MCPKeyHint(key), secret.MCPKeyCheck(h.cfg.AppKey, id),
 			canStart, time.Now().Unix())
 		if err == nil && body.CanRequestRestores {
-			err = h.store.SetMCPKeyCanRequestRestores(id, true)
+			err = h.store.SetMCPKeyCanRequestRestores(id, true, time.Now().Unix())
 			row.CanRequestRestores = err == nil
 		}
 		return err
@@ -318,7 +318,7 @@ func (h *Handler) handleUpdateMCPKey(w http.ResponseWriter, r *http.Request) {
 	}
 	row, err := h.store.UpdateMCPKey(id, label, body.CanStartBackups)
 	if err == nil && body.CanRequestRestores != nil {
-		err = h.store.SetMCPKeyCanRequestRestores(id, *body.CanRequestRestores)
+		err = h.store.SetMCPKeyCanRequestRestores(id, *body.CanRequestRestores, time.Now().Unix())
 		row.CanRequestRestores = *body.CanRequestRestores
 	}
 	if err != nil {

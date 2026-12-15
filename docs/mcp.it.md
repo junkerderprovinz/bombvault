@@ -22,10 +22,18 @@ BombVault ha un server integrato per il Model Context Protocol (MCP), il protoco
 | `start_domain_backup` | Esegue il backup di ogni elemento protetto di una sezione | avvio |
 | `start_backup_everything` | Avvia il passaggio Backup totale | avvio |
 | `cancel_backup` | Annulla un backup in corso avviato da questa chiave | annullamento |
+| `request_restore` | Chiede il ripristino di un container, di una VM o di un set di cartelle da un punto di ripristino e attende la tua approvazione. Richiede **Consenti richieste di ripristino** | avvio |
+| `get_restore_request` | Mostra a che punto è una richiesta di questa chiave: in attesa, approvata, rifiutata, ritirata, scaduta, terminata o non riuscita | lettura |
 
 Restano nell'interfaccia web: i ripristini di ogni tipo (compresi scaricare, salvare o importare un dump di database), l'eliminazione di backup, prune, unlock, verifiche ed esercitazioni, la replica off-site, le impostazioni, le credenziali e le chiavi MCP, e l'annullamento di un backup avviato dalla pianificazione, dall'interfaccia web o da un'altra chiave. Lo stesso vale per confermare un'anomalia o segnarla come prevista, cosa che si fa nella pagina **Anomalie**. Il motivo: le risposte degli strumenti contengono nomi e messaggi di errore del tuo server, e ognuno di essi potrebbe contenere un testo scritto per manipolare l'assistente. Un assistente che ci casca può al massimo avviare un backup entro i limiti qui sotto, o annullarne uno che ha avviato lui stesso.
 
 Se il repository principale di un elemento è remoto (S3, REST, SFTP, rclone), `list_restore_points` lo contatta e la chiamata può richiedere un po' di tempo. Le copie off-site non si possono elencare tramite MCP. `search_files` legge i repository remoti, comprese le copie off-site, solo se l'assistente lo chiede, perché ci vuole di più e alcuni fornitori fanno pagare i dati che scarica. Una ricerca può durare minuti, quindi la prima chiamata la avvia in background e una chiamata successiva ne ritira il risultato. Cosa guardano i controlli delle anomalie è descritto in [Anomalie](anomalies.md), e come un elemento ZFS tiene uno snapshot per ogni dataset in [Dataset ZFS](zfs-datasets.md#contents).
+
+## Richieste di ripristino {#restore-requests}
+
+Un assistente può chiedere un ripristino, ma non avviarlo. Attiva **Consenti richieste di ripristino** nei **Dettagli** della chiave. Per ogni chiave nuova è disattivato. L'assistente chiama poi `request_restore` con l'elemento, un punto di ripristino e, a scelta, la destinazione: accanto all'originale o al suo posto. BombVault esegue lo stesso controllo della finestra di ripristino e rifiuta ciò che lì non sarebbe permesso.
+
+Una richiesta attende nella pagina **Panoramica** e in **Ripristino**, con elemento, punto di ripristino, destinazione, ciò che verrebbe sovrascritto, la chiave che l'ha fatta e l'ora. Solo una persona connessa può rispondere. **Approva e ripristina** chiede un secondo clic e poi avvia il normale ripristino a tuo nome, e l'esecuzione è segnata come proveniente da una richiesta MCP. **Rifiuta** richiede un clic. Una richiesta senza risposta scade dopo 24 ore e una chiave può averne 5 aperte. Se la chiave viene revocata o **Consenti richieste di ripristino** viene disattivato, le sue richieste aperte vengono ritirate e non si possono più approvare. `get_restore_request` mostra lo stato e, dopo la tua approvazione, l'esecuzione.
 
 ## Cosa fa un backup avviato {#starting-backups}
 
@@ -262,6 +270,9 @@ Tutto ciò che un assistente legge va al fornitore di IA che sta dietro: nomi de
 | `retention_guard` | Un altro backup MCP lascerebbe solo punti di ripristino MCP in una finestra "conserva gli ultimi N", oppure l'elemento ha già avuto 4 backup tramite MCP nelle ultime 24 ore, contando anche quelli falliti e annullati. Nel primo caso il prossimo backup pianificato fa spazio, nel secondo l'elemento torna libero 24 ore dopo il più vecchio di quei backup. In entrambi i casi puoi avviarlo dall'interfaccia web. |
 | `rate_limited` | La chiave ha usato i suoi 12 avvii di quest'ora. |
 | `not_permitted` su un avvio | La chiave è di sola lettura. Attiva **Consenti di avviare backup** nella scheda. Non serve riconnettersi. Su un annullamento significa che l'esecuzione non è stata avviata da questa chiave. |
+| `not_permitted` per una richiesta di ripristino | La chiave non può chiedere ripristini. Attiva **Consenti richieste di ripristino** nella scheda. |
+| `not_restorable` | Il controllo del ripristino ha trovato un problema. La finestra di ripristino dell'interfaccia web mostra quale. |
+| `too_many` | La chiave ha già 5 richieste di ripristino in attesa. Rispondi oppure lasciale scadere. |
 | `domain_off` | Quella sezione è disattivata in **Impostazioni, Generale**. |
 | `not_found` | BombVault non protegge quell'elemento. Aggiungilo prima nell'interfaccia web. MCP non crea mai configurazione. |
 | Il client non trova il server di autorizzazione | L'accesso tramite OAuth è spento, non è impostata una password di accesso, oppure il proxy non lascia passare `/.well-known/` fino a BombVault. |

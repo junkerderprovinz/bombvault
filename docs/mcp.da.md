@@ -22,10 +22,18 @@ BombVault har en indbygget server til Model Context Protocol (MCP), den protokol
 | `start_domain_backup` | Sikkerhedskopierer hvert beskyttet element i et område | starte |
 | `start_backup_everything` | Kører gennemløbet Fuld sikkerhedskopi | starte |
 | `cancel_backup` | Annullerer en kørende sikkerhedskopi, som denne nøgle har startet | annullere |
+| `request_restore` | Beder om gendannelse af en container, en VM eller et mappesæt fra et gendannelsespunkt og venter på din godkendelse. Kræver **Tillad anmodninger om gendannelse** | starte |
+| `get_restore_request` | Viser hvor en anmodning fra denne nøgle står: ventende, godkendt, afvist, trukket tilbage, udløbet, færdig eller mislykket | læse |
 
 Dette bliver i webgrænsefladen: gendannelser af enhver art (også download, gem og import af et databasedump), sletning af sikkerhedskopier, prune, unlock, kontroller og øvelser, off-site-replikering, indstillinger, legitimationsoplysninger og MCP-nøgler samt annullering af en sikkerhedskopi, som tidsplanen, webgrænsefladen eller en anden nøgle har startet. Det samme gælder for at kvittere for en afvigelse eller markere den som forventet, hvilket sker på siden **Afvigelser**. Grunden er, at værktøjernes svar indeholder navne og fejlmeddelelser fra din server, og hver af dem kan rumme tekst, der er skrevet for at styre assistenten. En assistent, der falder for den slags tekst, kan i værste fald starte en sikkerhedskopi inden for grænserne nedenfor eller annullere en, den selv har startet.
 
 Ligger et elements primære repository et andet sted (S3, REST, SFTP, rclone), kontakter `list_restore_points` det, og kaldet kan tage et stykke tid. Off-site-kopier kan ikke vises via MCP. `search_files` læser kun fjernrepositorier, off-site-kopier iberegnet, når assistenten beder om det, fordi det tager længere tid, og nogle udbydere tager betaling for de data, den henter. En søgning kan tage flere minutter, så det første kald starter den i baggrunden, og et senere kald henter resultatet. Hvad afvigelsestjekkene ser på, står under [Afvigelser](anomalies.md), og hvordan et ZFS-element har ét snapshot pr. datasæt, under [ZFS-datasæt](zfs-datasets.md#contents).
+
+## Anmodninger om gendannelse {#restore-requests}
+
+En assistent kan bede om en gendannelse, men ikke starte den. Slå **Tillad anmodninger om gendannelse** til under nøglens **Detaljer**. Den er slået fra for hver ny nøgle. Assistenten kalder så `request_restore` med elementet, et gendannelsespunkt og eventuelt målet: ved siden af originalen eller i stedet for den. BombVault udfører samme kontrol som gendannelsesdialogen og afviser det, der ikke ville være tilladt dér.
+
+En anmodning venter på siden **Oversigt** og under **Gendannelse**, med element, gendannelsespunkt, mål, hvad der ville blive overskrevet, nøglen der bad om det og tidspunktet. Kun en logget ind person kan svare. **Godkend og gendan** beder om et andet klik og starter derefter den almindelige gendannelse som dig, og kørslen mærkes som kommende fra en MCP-anmodning. **Afvis** kræver ét klik. En ubesvaret anmodning udløber efter 24 timer, og en nøgle kan have 5 åbne. Bliver nøglen tilbagekaldt, eller slås **Tillad anmodninger om gendannelse** fra, trækkes dens åbne anmodninger tilbage og kan ikke længere godkendes. `get_restore_request` viser status og efter din godkendelse kørslen.
 
 ## Hvad en startet sikkerhedskopi gør {#starting-backups}
 
@@ -262,6 +270,9 @@ Det, en assistent læser, går til AI-udbyderen bag den: navne på elementer, ti
 | `retention_guard` | Endnu en MCP-sikkerhedskopi ville kun efterlade gendannelsespunkter fra MCP i et vindue med "behold de sidste N", eller elementet har allerede fået 4 sikkerhedskopier via MCP inden for de sidste 24 timer, mislykkede og annullerede medregnet. I det første tilfælde giver den næste planlagte sikkerhedskopi plads, i det andet er elementet fri igen 24 timer efter den ældste af dem. Du kan altid starte den i webgrænsefladen. |
 | `rate_limited` | Nøglen har brugt sine 12 starter for denne time. |
 | `not_permitted` ved en start | Nøglen må kun læse. Slå **Tillad at starte sikkerhedskopier** til i kortet. Ny forbindelse er ikke nødvendig. Ved en annullering betyder det, at denne nøgle ikke startede kørslen. |
+| `not_permitted` ved en gendannelsesanmodning | Nøglen må ikke bede om gendannelser. Slå **Tillad anmodninger om gendannelse** til i kortet. |
+| `not_restorable` | Kontrollen af gendannelsen fandt et problem. Gendannelsesdialogen i webgrænsefladen viser hvilket. |
+| `too_many` | Nøglen har allerede 5 gendannelsesanmodninger, der venter. Svar på dem, eller lad dem udløbe. |
 | `domain_off` | Det område er slået fra under **Indstillinger, Generelt**. |
 | `not_found` | BombVault beskytter ikke det element. Tilføj det først i webgrænsefladen. MCP opretter aldrig konfiguration. |
 | Klienten kan ikke finde autorisationsserveren | Login via OAuth er slået fra, der er ingen adgangskode, eller proxyen lader ikke `/.well-known/` gå igennem til BombVault. |

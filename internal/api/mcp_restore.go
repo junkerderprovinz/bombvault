@@ -28,7 +28,7 @@ const (
 )
 
 // restoreRequestView is a stored request as the web interface and the tools
-// read it. State is pending, approved, declined or expired, and once an
+// read it. State is pending, approved, declined, withdrawn or expired, and once an
 // approved restore has run finished or failed.
 type restoreRequestView struct {
 	ID           string `json:"id"`

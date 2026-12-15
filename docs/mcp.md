@@ -23,7 +23,7 @@ BombVault has a built-in server for the Model Context Protocol (MCP), the protoc
 | `start_backup_everything` | Runs the Backup Everything pass | start |
 | `cancel_backup` | Cancels a running backup that this key started | cancel |
 | `request_restore` | Asks for a restore of a container, VM or folder set from one restore point, and waits for your approval. Needs **Allow restore requests** | request |
-| `get_restore_request` | Reports where one of this key's requests stands: pending, approved, declined, expired, finished or failed | read |
+| `get_restore_request` | Reports where one of this key's requests stands: pending, approved, declined, withdrawn, expired, finished or failed | read |
 
 These stay in the web interface: starting a restore (an assistant can only ask for one, see [Restore requests](#restore-requests)), downloading, saving or importing a database dump, deleting backups, prune, unlock, checks and drills, off-site replication, settings, credentials and MCP keys, and cancelling a backup that the schedule, the web interface or another key started. The same goes for acknowledging an anomaly or marking it as expected, which happens on the **Anomalies** page. The reason is that tool output contains names and error messages from your server, and any of them could carry text written to steer the assistant. An assistant that falls for such text can at worst start a backup within the limits below, or cancel one it started itself.
 
@@ -33,7 +33,7 @@ If the primary repository of an item is remote (S3, REST, SFTP, rclone), `list_r
 
 An assistant can ask for a restore, but it cannot start one. Switch **Allow restore requests** on in the key's **Details**. It is off for every new key. The assistant then calls `request_restore` with the item, a restore point and, optionally, whether the copy goes beside the original or replaces it. BombVault runs the same check as the restore dialog, and a restore that would not be allowed there is refused here too.
 
-A valid request waits on the **Overview** and under **Restore**, with the entry, the restore point, the target, what would be overwritten, the key that asked and when. Only a signed-in person can answer it. **Approve** asks for a second click and then starts the normal restore as you, and the run is marked as coming from an MCP request. **Decline** needs one click. A request that nobody answers expires after 24 hours, and a key can have 5 open requests at a time. Restores of containers, VMs and folder sets can be requested. An assistant can follow its request with `get_restore_request`, which also tells it the run once you approved.
+A valid request waits on the **Overview** and under **Restore**, with the entry, the restore point, the target, what would be overwritten, the key that asked and when. Only a signed-in person can answer it. **Approve** asks for a second click and then starts the normal restore as you, and the run is marked as coming from an MCP request. **Decline** needs one click. A request that nobody answers expires after 24 hours, and a key can have 5 open requests at a time. If the key is revoked or **Allow restore requests** is switched off, its open requests are withdrawn and can no longer be approved. Restores of containers, VMs and folder sets can be requested. An assistant can follow its request with `get_restore_request`, which also tells it the run once you approved.
 
 ## What a started backup does {#starting-backups}
 

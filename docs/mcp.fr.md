@@ -22,10 +22,18 @@ BombVault intègre un serveur pour le Model Context Protocol (MCP), le protocole
 | `start_domain_backup` | Sauvegarde chaque élément protégé d'une section | lancement |
 | `start_backup_everything` | Lance la sauvegarde complète | lancement |
 | `cancel_backup` | Annule une sauvegarde en cours que cette clé a lancée | annulation |
+| `request_restore` | Demande la restauration d'un conteneur, d'une VM ou d'un jeu de dossiers à partir d'un point de restauration et attend ton approbation. Exige **Autoriser les demandes de restauration** | lancement |
+| `get_restore_request` | Indique où en est une demande de cette clé : en attente, approuvée, refusée, retirée, expirée, terminée ou échouée | lecture |
 
 Tout ceci reste dans l'interface web : les restaurations de toute sorte (y compris télécharger, enregistrer ou importer un dump de base de données), la suppression de sauvegardes, prune, unlock, les vérifications et les exercices, la réplication hors site, les paramètres, les identifiants et les clés MCP, ainsi que l'annulation d'une sauvegarde lancée par la planification, par l'interface web ou par une autre clé. Il en va de même pour prendre acte d'une anomalie ou la marquer comme attendue, ce qui se fait sur la page **Anomalies**. La raison : les réponses des outils contiennent des noms et des messages d'erreur venant de votre serveur, et n'importe lequel d'entre eux peut contenir un texte écrit pour manipuler l'assistant. Un assistant qui s'y laisse prendre peut au pire lancer une sauvegarde dans les limites ci-dessous, ou annuler une sauvegarde qu'il a lancée lui-même.
 
 Si le dépôt principal d'un élément est distant (S3, REST, SFTP, rclone), `list_restore_points` le contacte, et l'appel peut prendre un moment. Les copies hors site ne peuvent pas être listées par MCP. `search_files` ne lit les dépôts distants, copies hors site comprises, que si l'assistant le demande, car c'est plus long et certains fournisseurs facturent les données téléchargées. Une recherche peut durer plusieurs minutes : le premier appel la lance donc en arrière-plan et un appel suivant récupère le résultat. Ce que regardent les contrôles d'anomalies est décrit dans [Anomalies](anomalies.md), et la façon dont un élément ZFS garde un instantané par jeu de données, dans [Jeux de données ZFS](zfs-datasets.md#contents).
+
+## Demandes de restauration {#restore-requests}
+
+Un assistant peut demander une restauration, mais pas la lancer. Active **Autoriser les demandes de restauration** dans les **Détails** de la clé. C'est désactivé pour chaque nouvelle clé. L'assistant appelle alors `request_restore` avec l'élément, un point de restauration et, au choix, la destination : à côté de l'original ou à sa place. BombVault fait la même vérification que la boîte de dialogue de restauration et refuse ce qui n'y serait pas permis.
+
+Une demande attend sur la page **Aperçu** et sous **Restauration**, avec l'élément, le point de restauration, la destination, ce qui serait écrasé, la clé qui a demandé et l'heure. Seule une personne connectée peut y répondre. **Approuver et restaurer** demande un second clic, puis lance la restauration normale en ton nom, et l'exécution est marquée comme venant d'une demande MCP. **Refuser** demande un clic. Une demande sans réponse expire au bout de 24 heures, et une clé peut en avoir 5 ouvertes. Si la clé est révoquée ou si **Autoriser les demandes de restauration** est désactivé, ses demandes ouvertes sont retirées et ne peuvent plus être approuvées. `get_restore_request` montre l'état, puis l'exécution une fois approuvée.
 
 ## Ce que fait une sauvegarde lancée {#starting-backups}
 
@@ -262,6 +270,9 @@ Tout ce qu'un assistant lit part chez le fournisseur d'IA qui se trouve derrièr
 | `retention_guard` | Une sauvegarde MCP de plus ne laisserait que des points de restauration venant de MCP dans une fenêtre « garder les N derniers », ou l'élément a déjà reçu 4 sauvegardes par MCP au cours des dernières 24 heures, échecs et annulations compris. Dans le premier cas, la prochaine sauvegarde planifiée refait de la place, dans le second, l'élément redevient disponible 24 heures après la plus ancienne de ces sauvegardes. Dans les deux cas, vous pouvez la lancer depuis l'interface web. |
 | `rate_limited` | La clé a épuisé ses 12 lancements pour cette heure. |
 | `not_permitted` sur un lancement | La clé est en lecture seule. Activez **Autoriser le lancement de sauvegardes** dans la carte. Aucune reconnexion n'est nécessaire. Sur une annulation, cela signifie que l'exécution n'a pas été lancée par cette clé. |
+| `not_permitted` pour une demande de restauration | La clé n'a pas le droit de demander des restaurations. Active **Autoriser les demandes de restauration** dans la carte. |
+| `not_restorable` | La vérification de la restauration a trouvé un problème. La boîte de dialogue de restauration de l'interface web montre lequel. |
+| `too_many` | La clé a déjà 5 demandes de restauration en attente. Réponds-y ou laisse-les expirer. |
 | `domain_off` | Cette section est désactivée sous **Paramètres, Général**. |
 | `not_found` | BombVault ne protège pas cet élément. Ajoutez-le d'abord dans l'interface web. MCP ne crée jamais de configuration. |
 | Le client ne trouve pas le serveur d'autorisation | La connexion par OAuth est désactivée, aucun mot de passe de connexion n'est défini, ou le proxy ne laisse pas passer `/.well-known/` jusqu'à BombVault. |
