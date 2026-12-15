@@ -39,7 +39,7 @@ func dirIn(runtime string, cache func() (string, error)) (string, func(), error)
 	if err != nil {
 		return "", nil, err
 	}
-	return dir, func() { _ = os.RemoveAll(dir) }, nil
+	return dir, func() { _ = os.RemoveAll(dir) }, nil //nolint:gosec // G703: dir was just made by MkdirTemp
 }
 
 // Program copies src into dir and returns the copy with the SHA-256 of its
