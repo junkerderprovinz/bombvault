@@ -240,3 +240,25 @@ func TestTheFortressWordsExpectAnInstanceOnlyWhenShownToAddOne(t *testing.T) {
 		t.Error("the fortress words shown to add a computer expect none")
 	}
 }
+
+func TestOnlyTheSideThatApprovedListsTheOtherAsWaitedOnThere(t *testing.T) {
+	home := newInstance(t, "home", strings.Repeat("a1", 32))
+	pc := newInstance(t, "laptop", strings.Repeat("c3", 32))
+	onOneRelay(t, home, pc)
+	words := newGroupOn(t, home, "")
+	joinWith(t, pc, words)
+	waitLong(t, "home to list the laptop as waiting", func() bool { return waitsOn(home, kitIDOf(t, pc)) })
+	waitLong(t, "the laptop to list home as waiting", func() bool { return waitsOn(pc, kitIDOf(t, home)) })
+
+	if code, out := home.do(t, http.MethodPost, "/api/group/members/"+kitIDOf(t, pc)+"/approve", nil); code != http.StatusOK || out["ok"] != true {
+		t.Fatalf("approve: %d %v", code, out)
+	}
+
+	waitLong(t, "home to wait for the laptop to approve it back", func() bool { return waitedOnThere(home, kitIDOf(t, pc)) })
+	if !waitsOn(pc, kitIDOf(t, home)) {
+		t.Error("the laptop does not list home as a device it still has to decide on")
+	}
+	if waitedOnThere(pc, kitIDOf(t, home)) {
+		t.Error("the laptop says it waits for home although it approved nobody")
+	}
+}

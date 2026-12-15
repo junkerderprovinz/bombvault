@@ -667,8 +667,60 @@ describe("devices that wait", () => {
     group = makeGroup({ waiting: [{ id: "d".repeat(40), name: "attic", online: true, there: true }], fingerprint: "9f8e 7d6c 5b4a 3928" });
     await renderTab();
     const list = within(screen.getByTestId("waiting"));
-    expect(list.getByText(en["pairing.awaiting"])).toBeTruthy();
+    expect(list.getByText(en["pairing.awaiting"].replace("{names}", "attic"))).toBeTruthy();
     expect(list.queryByRole("button", { name: en["pairing.approve"] })).toBeNull();
+  });
+
+  it("names every instance that still has to approve this one", async () => {
+    group = makeGroup({
+      waiting: [
+        { id: "d".repeat(40), name: "attic", online: true, there: true },
+        { id: "e".repeat(40), name: "barn", online: true, there: true },
+      ],
+    });
+    await renderTab();
+    const list = within(screen.getByTestId("waiting"));
+    expect(list.getByText(en["pairing.awaiting"].replace("{names}", "attic and barn"))).toBeTruthy();
+  });
+
+  it("marks the row that waits for a decision here and none that waits elsewhere", async () => {
+    group = makeGroup({
+      waiting: [
+        { id: "c".repeat(40), name: "barn", fingerprint: "0000 1111 2222 3333", online: true },
+        { id: "d".repeat(40), name: "attic", online: true, there: true },
+      ],
+    });
+    await renderTab();
+    const rows = within(screen.getByTestId("waiting")).getAllByRole("listitem");
+    expect(rows).toHaveLength(1);
+    expect(rows[0].getAttribute("data-needs-decision")).toBe("true");
+  });
+
+  it("says a device that waits here is not on this relay, so a one-sided join shows", async () => {
+    group = makeGroup({
+      waiting: [
+        { id: "c".repeat(40), name: "barn", online: false },
+        { id: "d".repeat(40), name: "shed", online: true },
+      ],
+    });
+    await renderTab();
+    expect(within(screen.getByTestId("waiting")).getAllByText(en["pairing.offRelay"])).toHaveLength(1);
+  });
+});
+
+describe("members that are not on the relay", () => {
+  const direct = { id: "m2", name: "garage", version: "v9.2.0", direct: true, relay: false, address: "https://192.168.1.22:3443" };
+
+  it("says so for a member this instance reaches only directly while a relay is in use", async () => {
+    group = makeGroup({ members: [direct] });
+    await renderTab();
+    expect(within(screen.getByTestId("members")).getByText(en["pairing.memberOffRelay"])).toBeTruthy();
+  });
+
+  it("says nothing when this instance uses no relay", async () => {
+    group = makeGroup({ members: [direct], relay: noRelay() });
+    await renderTab();
+    expect(within(screen.getByTestId("members")).queryByText(en["pairing.memberOffRelay"])).toBeNull();
   });
 });
 

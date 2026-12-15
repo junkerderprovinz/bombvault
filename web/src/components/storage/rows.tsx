@@ -53,6 +53,7 @@ export function SettingRow({
   narrow,
   as: Tag = "div",
   newId,
+  attention,
   children,
 }: {
   label: string;
@@ -71,11 +72,18 @@ export function SettingRow({
   as?: "div" | "li";
   /** The change in lib/whatsNew.ts the row is, which puts its dot on it. */
   newId?: string;
+  /** The row waits for a decision of the person looking, so it stands out. */
+  attention?: boolean;
   /** The control. A row without one only says something. */
   children?: ReactNode;
 }) {
   return (
-    <Tag data-search-row={label} data-new={newId} className="glim-form-row flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3 first:pt-0 last:pb-0">
+    <Tag
+      data-search-row={label}
+      data-new={newId}
+      data-needs-decision={attention ? "true" : undefined}
+      className={`glim-form-row flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3 first:pt-0 last:pb-0 ${attention ? "rounded-control bg-accentSoft px-3 first:pt-3 last:pb-3" : ""}`}
+    >
       {/* A long note wraps beside the control instead of pushing it onto a line of its own. */}
       <div className={`flex min-w-0 flex-col gap-0.5 ${note ? "flex-1 basis-56" : narrow ? "flex-1 basis-0" : ""}`}>
         <span className="flex items-center gap-1.5 text-sm text-stone-text">
