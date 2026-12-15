@@ -524,7 +524,8 @@ export function Selector(props: SelectorProps) {
     let last: SelectorLayout | null = null;
     const measure = () => {
       const segs = segments();
-      if (segs.length === 0) return;
+      // A hidden box measures nothing, so it is laid out once it shows.
+      if (segs.length === 0 || el.getClientRects().length === 0) return;
       const hidden = Array.from(el.querySelectorAll("[data-sel-label].sr-only"));
       for (const l of hidden) l.classList.remove("sr-only");
       const asList = el.hasAttribute("data-listed");
@@ -543,12 +544,14 @@ export function Selector(props: SelectorProps) {
       Object.assign(el.style, { width, minWidth, containIntrinsicInlineSize });
       for (const l of hidden) l.classList.add("sr-only");
       if (asList) el.setAttribute("data-listed", "");
-      // A hidden box measures nothing; it is laid out once it shows.
-      if (room <= 0) return;
+      // A box sized by its content leaves the track no room, as the labels do
+      // not size the track. The row then takes all the room it asks for, and a
+      // hugging track hands that width to the box.
+      const open = room > 0 ? room : Infinity;
       const count = segs.length;
-      const pinned = pinWidth ? pinnedWidth(Math.max(...oneLine), count, room, gap) : 0;
-      const even = pinned || (fit ? Math.floor((room - gap * (count - 1)) / count) : null);
-      const fits = segmentFit(room, even, oneLine, gap, canSqueeze, !many);
+      const pinned = pinWidth ? pinnedWidth(Math.max(...oneLine), count, open, gap) : 0;
+      const even = pinned || (fit && room > 0 ? Math.floor((room - gap * (count - 1)) / count) : null);
+      const fits = segmentFit(open, even, oneLine, gap, canSqueeze, !many);
       const segmentsWidth =
         fits.fit === "even" ? (even ?? 0) * count : fits.fit === "content" ? oneLine.reduce((sum, w) => sum + w, 0) : 0;
       // A pixel over, so rounding cannot leave the last segment short of room.

@@ -200,11 +200,21 @@ it("keeps the picked coin in its own colour, with its mark in the colour's ink",
   expect(picked.className).toMatch(/glim-active/);
   expect(picked.className).toMatch(/glim-give-coin--own/);
   expect(picked.className).not.toMatch(/glim-brand-tile/);
-  const rule = /\.glim-give-coin--own\.glim-active\s*\{([^}]*)\}/.exec(indexCss)?.[1] ?? "";
+  const rule = /\.glim-give-coin--own\.glim-active,\s*\.glim-give-network--own\.glim-active\s*\{([^}]*)\}/.exec(indexCss)?.[1] ?? "";
   expect(rule).toMatch(/background-color:\s*var\(--tile\)/);
   expect(rule).toMatch(/color:\s*var\(--tile-ink\)/);
   expect(rule).toMatch(/--mark-ink:\s*var\(--tile-ink\)/);
   expect(rule).toMatch(/--mark-cut:\s*var\(--tile\)/);
+});
+
+it("lights the chosen network in the colour of its coin", () => {
+  open();
+  const tile = coinTiles().getAllByRole("option")[2]!;
+  fireEvent.click(tile);
+  const chosen = chainChips().getAllByRole("option").find((o) => o.getAttribute("aria-selected") === "true")!;
+  expect(chosen.className).toMatch(/glim-give-network--own/);
+  expect(chosen.style.getPropertyValue("--tile")).toBe(tile.style.getPropertyValue("--tile"));
+  expect(chosen.style.getPropertyValue("--tile-ink")).toBe(tile.style.getPropertyValue("--tile-ink"));
 });
 
 it("keeps the tiles square", () => {

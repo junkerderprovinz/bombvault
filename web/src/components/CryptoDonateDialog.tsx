@@ -20,12 +20,19 @@ import { CRYPTO_COINS, type CryptoCoin, type CryptoNetwork } from "../lib/donate
 // chain stays a separate choice, and only chains with their own address are
 // offered (see lib/donate.ts).
 
+// A coin's rainbow position and its own colour, which its tile and its chosen
+// chain both wear.
+function coinColour(coin: CryptoCoin, index: number): CSSProperties {
+  return { ...hueVars(index), "--tile": coin.tile.color, "--tile-ink": coin.tile.ink } as CSSProperties;
+}
+
 export function CryptoDonateDialog({ onClose }: { onClose: () => void }) {
   const { t } = useT();
   const { push } = useToast();
   const [coin, setCoin] = useState<CryptoCoin>(CRYPTO_COINS[0]!);
   const [network, setNetwork] = useState<CryptoNetwork>(CRYPTO_COINS[0]!.networks[0]!);
   const cardRef = useRef<HTMLDivElement>(null);
+  const coinIndex = CRYPTO_COINS.findIndex((c) => c.id === coin.id);
 
   // The label mode decides what a tile shows. In reactive mode the ticker is
   // collapsed at rest like any other label and the selected tile keeps it; the
@@ -100,16 +107,17 @@ export function CryptoDonateDialog({ onClose }: { onClose: () => void }) {
                 the address belongs to. */}
             <div className="glim-give-networks" role="listbox" aria-label={t("about.cryptoNetworks")}>
               {/* Chain names are data without a glyph, so they stay words in
-                  every mode. Each chain owns a rainbow position. */}
-              {coin.networks.map((n, i) => (
+                  every mode. The chosen chain wears its coin's colour, since
+                  another hue would name another coin. */}
+              {coin.networks.map((n) => (
                 <button
                   key={n.id}
                   type="button"
                   role="option"
                   aria-selected={n.id === network.id}
                   onClick={() => setNetwork(n)}
-                  style={hueVars(i) as CSSProperties}
-                  className={`glim-give-network glim-hue${n.id === network.id ? " glim-active" : ""}`}
+                  style={coinColour(coin, coinIndex)}
+                  className={`glim-give-network glim-hue${n.id === network.id ? " glim-active glim-give-network--own" : ""}`}
                 >
                   {n.name}
                 </button>
@@ -126,7 +134,7 @@ export function CryptoDonateDialog({ onClose }: { onClose: () => void }) {
               label={t("common.copy")}
               labelKey="common.copy"
               tone="accent"
-              hueIndex={CRYPTO_COINS.findIndex((c) => c.id === coin.id)}
+              hueIndex={coinIndex}
               onClick={() => void copy()}
             />
           </div>
@@ -144,7 +152,7 @@ export function CryptoDonateDialog({ onClose }: { onClose: () => void }) {
                 aria-label={`${c.symbol}, ${c.name}`}
                 title={c.name}
                 onClick={() => pickCoin(c)}
-                style={{ ...hueVars(i), "--tile": c.tile.color, "--tile-ink": c.tile.ink } as CSSProperties}
+                style={coinColour(c, i)}
                 // Square in every label mode, so the grid does not reflow when
                 // the mode changes. Under the pointer a tile lights up in its
                 // coin's colour, and the picked one keeps it.

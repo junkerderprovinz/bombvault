@@ -291,6 +291,11 @@ function layOut(room: number | (() => number), widths: Record<string, number>) {
       return this.classList.contains("[contain:inline-size]") ? roomNow() : 0;
     },
   });
+  const clientRects = Object.getOwnPropertyDescriptor(Element.prototype, "getClientRects")!;
+  Object.defineProperty(Element.prototype, "getClientRects", {
+    configurable: true,
+    value: () => [{}],
+  });
   const computed = window.getComputedStyle;
   const spy = vi.spyOn(window, "getComputedStyle").mockImplementation((el: Element) => {
     const style = computed(el);
@@ -310,6 +315,7 @@ function layOut(room: number | (() => number), widths: Record<string, number>) {
   });
   return () => {
     Object.defineProperty(Element.prototype, "clientWidth", clientWidth);
+    Object.defineProperty(Element.prototype, "getClientRects", clientRects);
     spy.mockRestore();
   };
 }
@@ -643,6 +649,18 @@ describe("Selector width", () => {
       const list = screen.getByRole("tablist");
       expect(classes(list)).toContain("max-w-full");
       expect(parseFloat(list.style.width)).toBeLessThan(900);
+    } finally {
+      restore();
+    }
+  });
+
+  it("shows the labels of a strip in a box sized by its content, which gives the track no room", () => {
+    const restore = layOut(0, oneLine(90, 106, 64));
+    try {
+      render(<Selector items={ITEMS} label="Test strip" active="a" onChange={() => {}} inline />);
+      const list = screen.getByRole("tablist");
+      expect(parseFloat(list.style.width)).toBeGreaterThan(0);
+      expect(list.hasAttribute("data-listed")).toBe(false);
     } finally {
       restore();
     }

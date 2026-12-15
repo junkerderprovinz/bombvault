@@ -307,6 +307,12 @@
   box-shadow: var(--elevation), var(--hairline);
 }
 
+/* A card that holds an empty state's picture lies on its shadow alone, so no
+   line frames the picture. */
+:where(:root:not([data-layout="flat"])) .glim-card:has(.glim-empty-art) {
+  box-shadow: var(--elevation-bare);
+}
+
 /* GlimStone's rail: a card's shape on a stone of its own. It takes the light
    engine's edge but none of the raised step's shadow, since a lift would rank
    it among the content it navigates. */
@@ -1715,7 +1721,7 @@
   --surface-overlay:    oklch(from var(--tone) 0.28 calc(min(calc(c * 0.07), 0.011) * var(--tone-strength)) h);
 }
 /* The ring fades in below an OKLCH lightness of 0.3 of the tile's colour. */
-:where([data-theme="dark"][data-oled]) :where(.glim-brand-tile, .glim-connection-tile, .glim-give-coin--own) {
+:where([data-theme="dark"][data-oled]) :where(.glim-brand-tile, .glim-connection-tile, .glim-give-coin--own, .glim-give-network--own) {
   --tile-edge: oklch(from var(--tile) 1 0 0 / clamp(0, calc((0.3 - l) * 100), 0.2));
 }
 
@@ -1731,7 +1737,7 @@
     --stone-border:       oklch(from var(--tone) 0.28 calc(min(calc(c * 0.07), 0.011) * var(--tone-strength)) h);
     --surface-overlay:    oklch(from var(--tone) 0.28 calc(min(calc(c * 0.07), 0.011) * var(--tone-strength)) h);
   }
-  :where(:root[data-oled]:not([data-theme])) :where(.glim-brand-tile, .glim-connection-tile, .glim-give-coin--own) {
+  :where(:root[data-oled]:not([data-theme])) :where(.glim-brand-tile, .glim-connection-tile, .glim-give-coin--own, .glim-give-network--own) {
     --tile-edge: oklch(from var(--tile) 1 0 0 / clamp(0, calc((0.3 - l) * 100), 0.2));
   }
 }
@@ -1747,11 +1753,14 @@
 :root,
 [data-theme] {
   --light-edge: inset 0 1px 0 0 light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.1));
-  /* The edge, a faint contact line that keeps a white card off a white page,
-     and a short neutral shadow under it. */
-  --elevation-raised: var(--light-edge), 0 0 0 1px light-dark(rgb(0 0 0 / 0.045), rgb(0 0 0 / 0.35)), 0 1px 2px light-dark(rgb(0 0 0 / 0.05), rgb(0 0 0 / 0.4)), 0 6px 20px -8px light-dark(rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.7));
+  /* The edge and a short neutral shadow under it, with no line round the
+     surface. */
+  --elevation-raised: var(--light-edge), 0 1px 2px light-dark(rgb(0 0 0 / 0.05), rgb(0 0 0 / 0.4)), 0 6px 20px -8px light-dark(rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.7));
+  /* The raised step's shadow alone, for a card that holds a picture: no light
+     edge draws over it. */
+  --elevation-bare: 0 1px 2px light-dark(rgb(0 0 0 / 0.05), rgb(0 0 0 / 0.4)), 0 6px 20px -8px light-dark(rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.7));
   --elevation-control: inset 0 1px 0 0 light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.1)), 0 1px 2px light-dark(rgb(0 0 0 / 0.08), rgb(0 0 0 / 0.3));
-  --elevation-tile: inset 0 1px 0 0 light-dark(rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.06)), 0 0 0 1px light-dark(rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.25));
+  --elevation-tile: inset 0 1px 0 0 light-dark(rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.06));
   --light-sheen: none;
   --light-sheen-on: none;
   --elevation-accent: 0 0 0 0 transparent;
@@ -1763,8 +1772,9 @@
 :root[data-light="off"] [data-theme] {
   --light-edge: inset 0 0 0 0 transparent;
   --elevation-raised: 0 1px 2px light-dark(rgba(0, 0, 0, .06), rgba(0, 0, 0, .40)), 0 18px 40px -24px light-dark(rgba(0, 0, 0, .35), rgba(0, 0, 0, .85));
+  --elevation-bare: 0 1px 2px light-dark(rgba(0, 0, 0, .06), rgba(0, 0, 0, .40)), 0 18px 40px -24px light-dark(rgba(0, 0, 0, .35), rgba(0, 0, 0, .85));
   --elevation-control: 0 0 0 0 transparent;
-  --elevation-tile: 0 0 0 1px light-dark(rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.25));
+  --elevation-tile: 0 0 0 0 transparent;
 }
 
 :root:is([data-light="glow"], [data-light="stone"]),
@@ -3789,8 +3799,10 @@ a.glim-version-license {
   /* A coin with a colour of its own keeps it when chosen, in every colour
      mode, so the tile still names the coin, and its mark and ticker take the
      colour's ink as on a lit brand tile. The accent's halo would ring it in a
-     second colour. */
-  .glim-give-coin--own.glim-active {
+     second colour. Its chosen network wears the same, since a chain belongs to
+     its coin and one colour says which pair is picked. */
+  .glim-give-coin--own.glim-active,
+  .glim-give-network--own.glim-active {
     background-color: var(--tile);
     background-image: none;
     box-shadow: var(--elevation-accent), inset 0 0 0 1px var(--tile-edge, transparent);
@@ -4114,6 +4126,9 @@ a.glim-version-license {
 
   --motion-scene-dur: 6s;
   --motion-scene-hop: 21px;
+  /* How far a travelling parcel leans off square, so Firefox draws its slow
+     slide between whole pixels. */
+  --motion-travel-tilt: 1deg;
 
   --motion-art-dur: 760ms;
   --motion-art-step: 160ms;
@@ -4237,6 +4252,7 @@ a.glim-version-license {
 
   --motion-scene-dur: 4s;
   --motion-scene-hop: 32px;
+  --motion-travel-tilt: 1deg;
 
   --motion-art-dur: 1100ms;
   --motion-art-step: 230ms;
@@ -4346,6 +4362,7 @@ a.glim-version-license {
 
   --motion-scene-dur: 9s;
   --motion-scene-hop: 8px;
+  --motion-travel-tilt: 1deg;
 
   --motion-art-dur: 520ms;
   --motion-art-step: 110ms;
@@ -4471,6 +4488,7 @@ a.glim-version-license {
      picture would hold its last frame with. */
   --motion-scene-dur: 12s;
   --motion-scene-hop: 0px;
+  --motion-travel-tilt: 0deg;
 
   --motion-art-dur: 0s;
   --motion-art-step: 0s;
@@ -4632,15 +4650,18 @@ a.glim-version-license {
   80%      { transform: translateX(calc(var(--motion-shake-scale, 1) * 2px)); }
 }
 
-/* The success swell, glim-shake's gentle sibling: a soft glow ring and a small
-   pop. It uses --accent-soft, so a hued row swells in its own colour, and
-   `scale` rather than `transform`, so it composes with a transform the element
+/* The success swell, glim-shake's gentle sibling: a ring in the element's own
+   accent that blooms outward and fades as it goes, and a pop on the spring.
+   The ring never draws back in, so it reads as something let go. `scale`
+   rather than `transform`, so it composes with a transform the element
    already has. Replayed like the shake, through ToggleRow's `pulseNonce`; a
    save gets one or the other. */
 @keyframes glim-confirm {
-  0%   { box-shadow: 0 0 0 0 var(--accent-soft); scale: 1; }
-  40%  { box-shadow: 0 0 0 calc(var(--motion-confirm-scale, 1) * 6px) var(--accent-soft); scale: calc(1 + var(--motion-confirm-scale, 1) * .05); }
-  100% { box-shadow: 0 0 0 0 var(--accent-soft); scale: 1; }
+  from { box-shadow: 0 0 0 0 color-mix(in oklab, var(--accent) 45%, transparent); }
+  to   { box-shadow: 0 0 0 calc(var(--motion-confirm-scale, 1) * 12px) transparent; }
+}
+@keyframes glim-confirm-pop {
+  35% { scale: calc(1 + var(--motion-confirm-scale, 1) * .05); }
 }
 
 /* Staggered row entrance. Each row sets --row-i inline from the `index` the
@@ -4897,7 +4918,11 @@ a.glim-version-license {
       --radius-pill var(--motion-shape-dur) var(--motion-shape-ease);
   }
 
-  .glim-confirm { animation: glim-confirm var(--motion-confirm-dur) ease-out; }
+  .glim-confirm {
+    animation:
+      glim-confirm var(--motion-confirm-dur) ease-out,
+      glim-confirm-pop var(--motion-confirm-dur) var(--motion-spring);
+  }
 
   /* Every item but the held one, which floats under the pointer instead. */
   /* The held item floats under the pointer instead, whether the lift class,
@@ -5105,7 +5130,7 @@ a.glim-version-license {
   :root:not([data-motion="off"]) .glim-parcel-fly {
     transform-box: fill-box;
     transform-origin: center;
-    rotate: 1deg;
+    rotate: var(--motion-travel-tilt, 0deg);
     animation:
       glim-parcel-fly var(--motion-scene-dur, 6s) linear infinite,
       glim-parcel-show var(--motion-scene-dur, 6s) linear infinite;
@@ -5114,12 +5139,12 @@ a.glim-version-license {
   :root:not([data-motion="off"]) .glim-parcel-hop {
     transform-box: fill-box;
     transform-origin: center;
-    rotate: 1deg;
+    rotate: var(--motion-travel-tilt, 0deg);
     animation: glim-parcel-hop var(--motion-scene-dur, 6s) linear infinite;
     animation-delay: calc(var(--motion-scene-dur, 6s) * var(--parcel-turn, 0) * .13);
   }
   :root:not([data-motion="off"]) .glim-parcel-ring {
-    rotate: 1deg;
+    rotate: var(--motion-travel-tilt, 0deg);
     animation: glim-parcel-ring var(--motion-scene-dur, 6s) linear infinite;
     animation-delay: calc(var(--motion-scene-dur, 6s) * var(--parcel-turn, 0) * .13);
   }
@@ -7392,6 +7417,14 @@ a.glim-version-license {
   .glim-empty-glyph svg {
     width: var(--glyph-l);
     height: var(--glyph-l);
+  }
+  /* A picture (.glim-empty-art) stands in the glyph's place where a page has
+     room for it, in its own colours. */
+  .glim-empty-art { display: inline-flex; }
+  .glim-empty-art > svg {
+    width: 6rem;
+    height: auto;
+    overflow: visible;
   }
   .glim-empty-title {
     margin: 0;
