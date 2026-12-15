@@ -2857,6 +2857,8 @@ a.glim-version-license {
 .glim-tile-play    { --tile: #01875f; --tile-ink: #ffffff; } /* 4.5:1 */
 /* F-Droid's blue from the README's button. */
 .glim-tile-fdroid  { --tile: #1976d2; --tile-ink: #ffffff; } /* 4.6:1 */
+/* Obtainium's purple from its icon. */
+.glim-tile-obtainium { --tile: #6438b5; --tile-ink: #ffffff; } /* 8.6:1 */
 .glim-tile-docker  { --tile: #1d63ed; --tile-ink: #ffffff; } /* 5.2:1 */
 .glim-tile-unraid  { --tile: #f15a2c; --tile-ink: #ffffff; } /* 3.4:1 */
 .glim-tile-zip     { --tile: #4d5562; --tile-ink: #ffffff; } /* 7.5:1 */

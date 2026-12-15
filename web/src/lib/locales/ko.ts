@@ -3257,7 +3257,6 @@ const ko: Partial<Translations> = {
   "apps.parleyport.title": "ParleyPort",
   "apps.parleyport.hint": "인스턴스를 서로 페어링하는 앱을 위한 자체 릴레이입니다. 서로 다른 네트워크에 있는 인스턴스는 상대방에게 도달할 수 없을 때 이곳에서 만나며, 자신이 읽을 수 없는 내용은 그대로 전달합니다. 프로젝트 릴레이를 사용하고 싶지 않고 어떤 인스턴스도 외부에서 접근할 수 없는 경우에만 필요합니다.",
   "apps.parleyport.dockerHint": "앞단에 reverse proxy를 두기 위해 포트 8760에서 이를 시작하는 명령을 복사합니다:",
-  "apps.parleyport.toRelay": "릴레이 설정",
   "apps.widget.title": "TollRoll",
   "apps.widget.cardHint": "Unraid 대시보드에서 BombVault와 요새의 다른 앱을 보여 주는 타일 하나. 요새를 통해 읽으므로 토큰이 필요 없습니다.",
   "apps.unraidSub": "템플릿",

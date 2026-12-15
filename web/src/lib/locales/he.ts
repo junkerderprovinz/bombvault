@@ -3266,7 +3266,6 @@ const he: Partial<Translations> = {
   "apps.parleyport.title": "ParleyPort",
   "apps.parleyport.hint": "ממסר פרטי לאפליקציות שמצמדות את המופעים שלהן. מופעים ברשתות שונות נפגשים שם כשאף אחד מהם לא יכול להגיע לשני, והוא מעביר הלאה את מה שהוא לא יכול לקרוא. הוא נחוץ רק כשמעדיפים לא להשתמש בממסר הפרויקט ואף אחד מהמופעים לא נגיש מבחוץ.",
   "apps.parleyport.dockerHint": "מעתיק את הפקודה שמפעילה אותו בפורט 8760, עבור reverse proxy לפניו:",
-  "apps.parleyport.toRelay": "הגדרות הממסר",
   "apps.widget.title": "TollRoll",
   "apps.widget.cardHint": "אריח אחד בלוח הבקרה של Unraid בשביל BombVault ושאר האפליקציות של המבצר שלכם. הוא קורא אותן דרך המבצר ולא צריך אסימון.",
   "apps.unraidSub": "תבנית",

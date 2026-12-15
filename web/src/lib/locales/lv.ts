@@ -2024,7 +2024,6 @@ const lv: Partial<Translations> = {
   "apps.parleyport.title": "ParleyPort",
   "apps.parleyport.hint": "Jūsu pašu relay lietotnēm, kas pāro savas instances. Instances dažādos tīklos tur satiekas, kad neviena nevar sasniegt otru, un tas pārsūta to, ko pats nevar izlasīt. Tas jums vajadzīgs tikai tad, ja nevēlaties izmantot projekta relay un neviena no jūsu instancēm nav sasniedzama no ārpuses.",
   "apps.parleyport.dockerHint": "Nokopējiet komandu, kas to palaiž portā 8760, priekšā esošam reverse proxy:",
-  "apps.parleyport.toRelay": "Relay iestatījumi",
   "apps.widget.title": "TollRoll",
   "apps.widget.cardHint": "Viena flīze Unraid informācijas panelī BombVault un citām jūsu cietokšņa lietotnēm. Tā tās lasa caur cietoksni, un žetons nav vajadzīgs.",
   "apps.unraidSub": "Veidne",

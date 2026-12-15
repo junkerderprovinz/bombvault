@@ -2024,7 +2024,6 @@ const lt: Partial<Translations> = {
   "apps.parleyport.title": "ParleyPort",
   "apps.parleyport.hint": "Tavo nuosavas relay programėlėms, kurios susieja savo egzempliorius. Skirtinguose tinkluose esantys egzemplioriai ten susitinka, kai nė vienas negali pasiekti kito, ir jis persiunčia tai, ko pats negali perskaityti. Jo reikia tik tada, jei nori nenaudoti projekto relay ir nė vienas tavo egzempliorius nepasiekiamas iš išorės.",
   "apps.parleyport.dockerHint": "Nukopijuoja komandą, kuri paleidžia jį prievade 8760, skirtą priekyje esančiam reverse proxy:",
-  "apps.parleyport.toRelay": "Relay nustatymai",
   "apps.widget.title": "TollRoll",
   "apps.widget.cardHint": "Viena plytelė Unraid skydelyje BombVault ir kitoms tavo tvirtovės programėlėms. Ji jas skaito per tvirtovę, ir žetono nereikia.",
   "apps.unraidSub": "Šablonas",

@@ -3266,7 +3266,6 @@ const fr: Partial<Translations> = {
   "apps.parleyport.title": "ParleyPort",
   "apps.parleyport.hint": "Votre propre relais pour les apps qui appairent leurs instances. Les instances sur des réseaux différents s'y retrouvent quand aucune ne peut joindre l'autre, et il transmet ce qu'il ne peut pas lire. Vous n'en avez besoin que si vous préférez ne pas utiliser le relais du projet et qu'aucune de vos instances n'est joignable depuis l'extérieur.",
   "apps.parleyport.dockerHint": "Copie la commande qui le démarre sur le port 8760, pour un reverse proxy devant :",
-  "apps.parleyport.toRelay": "Réglages du relais",
   "apps.widget.title": "TollRoll",
   "apps.widget.cardHint": "Une tuile du tableau de bord Unraid pour BombVault et les autres apps de votre forteresse. Il les lit par la forteresse et n'a besoin d'aucun jeton.",
   "apps.unraidSub": "Modèle",

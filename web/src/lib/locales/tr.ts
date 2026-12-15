@@ -3266,7 +3266,6 @@ const tr: Partial<Translations> = {
   "apps.parleyport.title": "ParleyPort",
   "apps.parleyport.hint": "Örneklerini eşleştiren uygulamalar için kendi rölen. Farklı ağlardaki örnekler, biri diğerine ulaşamadığında orada buluşur ve kendisinin okuyamadığını olduğu gibi iletir. Buna yalnızca proje rölesini kullanmak istemiyorsan ve örneklerinden hiçbiri dışarıdan erişilebilir değilse ihtiyacın var.",
   "apps.parleyport.dockerHint": "Onu port 8760'ta başlatan komutu, önüne bir reverse proxy koymak için kopyalar:",
-  "apps.parleyport.toRelay": "Röle ayarları",
   "apps.widget.title": "TollRoll",
   "apps.widget.cardHint": "Unraid panosunda BombVault ve kalendeki diğer uygulamalar için tek bir kutucuk. Onları kale üzerinden okur ve belirteç gerektirmez.",
   "apps.unraidSub": "Şablon",

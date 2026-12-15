@@ -3266,7 +3266,6 @@ const fi: Partial<Translations> = {
   "apps.parleyport.title": "ParleyPort",
   "apps.parleyport.hint": "Oma releesi sovelluksille, jotka pariliittävät instanssinsa. Eri verkoissa olevat instanssit tapaavat siellä, kun kumpikaan ei pääse toiseen, ja se välittää eteenpäin sen, mitä se ei itse pysty lukemaan. Tarvitset sitä vain, jos et halua käyttää projektin relettä etkä yksikään instanssisi ole tavoitettavissa ulkopuolelta.",
   "apps.parleyport.dockerHint": "Kopioi komennon, joka käynnistää sen portissa 8760, edessä olevaa reverse proxya varten:",
-  "apps.parleyport.toRelay": "Releen asetukset",
   "apps.widget.title": "TollRoll",
   "apps.widget.cardHint": "Yksi ruutu Unraidin koontinäytössä BombVaultille ja linnoituksesi muille sovelluksille. Se lukee ne linnoituksen kautta eikä tarvitse tunnusta.",
   "apps.unraidSub": "Malli",

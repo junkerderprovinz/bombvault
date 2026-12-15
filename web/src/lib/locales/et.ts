@@ -2024,7 +2024,6 @@ const et: Partial<Translations> = {
   "apps.parleyport.title": "ParleyPort",
   "apps.parleyport.hint": "Sinu enda edastaja rakendustele, mis seovad oma eksemplare omavahel. Eri võrkudes olevad eksemplarid kohtuvad seal, kui kumbki ei pääse teiseni, ja see edastab selle, mida ta ise lugeda ei saa. Seda on vaja ainult siis, kui eelistad projekti edastajat mitte kasutada ja ükski su eksemplar pole väljastpoolt ligipääsetav.",
   "apps.parleyport.dockerHint": "Kopeerib käsu, mis käivitab selle pordil 8760, ees asuva reverse proxy jaoks:",
-  "apps.parleyport.toRelay": "Edastaja seaded",
   "apps.widget.title": "TollRoll",
   "apps.widget.cardHint": "Üks paan Unraidi juhtpaneelil BombVaulti ja sinu kindluse teiste rakenduste jaoks. See loeb neid kindluse kaudu ega vaja tokenit.",
   "apps.unraidSub": "Mall",

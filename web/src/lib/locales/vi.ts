@@ -3257,7 +3257,6 @@ const vi: Partial<Translations> = {
   "apps.parleyport.title": "ParleyPort",
   "apps.parleyport.hint": "Relay riêng của bạn cho các ứng dụng ghép nối các phiên bản của chúng. Các phiên bản trên những mạng khác nhau gặp nhau ở đó khi không bên nào tới được bên kia, và nó chuyển tiếp những gì nó không đọc được. Bạn chỉ cần nó nếu bạn không muốn dùng relay của dự án và không có phiên bản nào của bạn truy cập được từ bên ngoài.",
   "apps.parleyport.dockerHint": "Sao chép lệnh khởi động nó trên cổng 8760, dùng cho một reverse proxy đặt phía trước:",
-  "apps.parleyport.toRelay": "Cài đặt relay",
   "apps.widget.title": "TollRoll",
   "apps.widget.cardHint": "Một ô trên bảng điều khiển Unraid cho BombVault và các ứng dụng khác trong pháo đài của bạn. Nó đọc chúng qua pháo đài và không cần token.",
   "apps.unraidSub": "Mẫu",

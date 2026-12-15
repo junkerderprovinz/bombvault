@@ -2024,7 +2024,6 @@ const is: Partial<Translations> = {
   "apps.parleyport.title": "ParleyPort",
   "apps.parleyport.hint": "Þitt eigið relay fyrir forrit sem para saman tilvik sín. Tilvik á ólíkum netkerfum hittast þar þegar hvorugt nær til hins, og það framsendir það sem það getur ekki lesið. Þú þarft það aðeins ef þú vilt frekar sleppa verkefnis-relayinu og ekkert af tilvikunum þínum er aðgengilegt utan frá.",
   "apps.parleyport.dockerHint": "Afritar skipunina sem ræsir það á gátt 8760, fyrir reverse proxy fyrir framan:",
-  "apps.parleyport.toRelay": "Stillingar relays",
   "apps.widget.title": "TollRoll",
   "apps.widget.cardHint": "Einn reitur á stjórnborði Unraid fyrir BombVault og hin forritin í víginu þínu. Hann les þau í gegnum vígið og þarf engan tóka.",
   "apps.unraidSub": "Sniðmát",

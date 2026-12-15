@@ -3267,7 +3267,6 @@ const ro: Partial<Translations> = {
   "apps.parleyport.title": "ParleyPort",
   "apps.parleyport.hint": "Propriul tău relay pentru aplicațiile care își împerechează instanțele. Instanțele din rețele diferite se întâlnesc acolo când niciuna nu o poate atinge pe cealaltă, iar el transmite mai departe ce nu poate citi. Ai nevoie de el doar dacă preferi să nu folosești relay-ul de proiect și nicio instanță de-a ta nu este accesibilă din exterior.",
   "apps.parleyport.dockerHint": "Copiază comanda care îl pornește pe portul 8760, pentru un reverse proxy din față:",
-  "apps.parleyport.toRelay": "Setările relay-ului",
   "apps.widget.title": "TollRoll",
   "apps.widget.cardHint": "O țiglă pe tabloul de bord Unraid pentru BombVault și celelalte aplicații ale fortăreței tale. Le citește prin fortăreață și nu are nevoie de token.",
   "apps.unraidSub": "Șablon",

@@ -2024,7 +2024,6 @@ const ca: Partial<Translations> = {
   "apps.parleyport.title": "ParleyPort",
   "apps.parleyport.hint": "El teu repetidor propi per a apps que aparellen les seves instàncies. Les instàncies en xarxes diferents s'hi troben quan cap de les dues pot arribar a l'altra, i reenvia allò que no pot llegir. Només el necessites si prefereixes no fer servir el repetidor del projecte i cap de les teves instàncies és accessible des de fora.",
   "apps.parleyport.dockerHint": "Copia l'ordre que l'inicia al port 8760, per a un reverse proxy davant:",
-  "apps.parleyport.toRelay": "Configuració del repetidor",
   "apps.widget.title": "TollRoll",
   "apps.widget.cardHint": "Una rajola al tauler d'Unraid per a BombVault i les altres apps de la teva fortalesa. Les llegeix a través de la fortalesa i no necessita cap testimoni.",
   "apps.unraidSub": "Plantilla",

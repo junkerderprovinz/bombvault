@@ -3267,7 +3267,6 @@ const ar: Partial<Translations> = {
   "apps.parleyport.title": "ParleyPort",
   "apps.parleyport.hint": "مُرحِّل خاص للتطبيقات التي تقرن مثيلاتها. تلتقي فيه المثيلات على شبكات مختلفة حين لا تستطيع إحداها الوصول إلى الأخرى، وهو يمرر ما لا يستطيع قراءته. لا يلزم إلا عند تفضيل عدم استخدام مُرحِّل المشروع وتعذّر الوصول إلى أي من المثيلات من الخارج.",
   "apps.parleyport.dockerHint": "ينسخ الأمر الذي يشغّله على المنفذ 8760، لوضع reverse proxy أمامه:",
-  "apps.parleyport.toRelay": "إعدادات المُرحِّل",
   "apps.widget.title": "TollRoll",
   "apps.widget.cardHint": "مربع واحد على لوحة Unraid لـ BombVault وبقية تطبيقات حصنك. يقرؤها عبر الحصن ولا يحتاج إلى رمز.",
   "apps.unraidSub": "قالب",

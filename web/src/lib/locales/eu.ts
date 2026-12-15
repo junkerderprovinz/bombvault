@@ -2024,7 +2024,6 @@ const eu: Partial<Translations> = {
   "apps.parleyport.title": "ParleyPort",
   "apps.parleyport.hint": "Zure bitartekari propioa, beren instantziak parekatzen dituzten aplikazioentzat. Sare ezberdinetako instantziak han elkartzen dira, bata bestera iritsi ezin denean, eta irakurri ezin duena bidaltzen du. Proiektuaren bitartekaria erabili nahi ez baduzu eta zure instantzietako bat ere kanpotik eskuragarri ez badago bakarrik behar duzu.",
   "apps.parleyport.dockerHint": "Kopiatzen du 8760 atakan abiarazten duen komandoa, aurrean dagoen reverse proxy baterako:",
-  "apps.parleyport.toRelay": "Bitartekariaren ezarpenak",
   "apps.widget.title": "TollRoll",
   "apps.widget.cardHint": "Lauza bat Unraid arbelean BombVault eta zure gotorlekuko beste aplikazioentzat. Gotorlekuaren bidez irakurtzen ditu eta ez du tokenik behar.",
   "apps.unraidSub": "Txantiloia",

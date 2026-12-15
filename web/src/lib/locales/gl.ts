@@ -2024,7 +2024,6 @@ const gl: Partial<Translations> = {
   "apps.parleyport.title": "ParleyPort",
   "apps.parleyport.hint": "O teu propio relé para apps que emparellan as súas instancias. As instancias en redes distintas atópanse alí cando ningunha pode chegar á outra, e reenvía o que non pode ler. Só o necesitas se prefires non usar o relé do proxecto e ningunha das túas instancias é accesible desde fóra.",
   "apps.parleyport.dockerHint": "Copia a orde que o inicia no porto 8760, para un reverse proxy diante:",
-  "apps.parleyport.toRelay": "Axustes do relé",
   "apps.widget.title": "TollRoll",
   "apps.widget.cardHint": "Un mosaico no panel de Unraid para BombVault e as outras apps da túa fortaleza. Le-as a través da fortaleza e non precisa token.",
   "apps.unraidSub": "Modelo",

@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
-import { useNavigate } from "react-router-dom";
-import { Button } from "../../components/Button";
-import { IconGithub, IconLink } from "../../components/glyphs";
+import { IconGithub } from "../../components/glyphs";
 import { QRCode } from "../../components/QRCode";
 import { BrandMark, ReadmeButton } from "../../components/ReadmeButton";
 import { getHealth } from "../../lib/api";
@@ -20,6 +18,13 @@ import { Card } from "./shared";
 const REPO = "https://github.com/junkerderprovinz/bombvault";
 const APK = "bombvault-android.apk";
 const FDROID = "https://f-droid.org/packages/bombvault.halleluja.design/";
+// Obtainium opens its own "add app" screen from this redirect, with the app's
+// source and name filled in.
+const OBTAINIUM =
+  "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/" +
+  encodeURIComponent(
+    JSON.stringify({ id: "bombvault.halleluja.design", url: REPO, author: "junkerderprovinz", name: "BombVault" })
+  );
 const PLAY = "https://play.google.com/store/apps/details?id=bombvault.halleluja.design";
 // The first release whose assets carry the APK.
 const FIRST_APK: [number, number, number] = [9, 7, 0];
@@ -30,6 +35,10 @@ const FIRST_APK: [number, number, number] = [9, 7, 0];
 // pointer they take the tile colour through --mark-cut.
 const FDROID_SVG =
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-0.05 -0.52 48.1 48.1"><path fill="none" stroke="var(--mark-ink, #769616)" stroke-width="2.5" stroke-linecap="round" d="M2.589 2.5 6.839 8M45.411 2.5 41.161 8"/><path fill="var(--mark-ink, #aeea00)" fill-rule="evenodd" d="M8 6h32a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3zm3 7.125a3.375 3.375 0 1 0 6.75 0 3.375 3.375 0 1 0-6.75 0zm19.5 0a3.375 3.375 0 1 0 6.75 0 3.375 3.375 0 1 0-6.75 0z"/><rect x="5" y="20" width="38" height="26" rx="3" fill="var(--mark-ink, #1976d2)"/><circle cx="24" cy="33" r="9.55" fill="none" stroke="var(--mark-cut, #0d47a1)" stroke-width="1.9"/><path fill="var(--mark-cut, #0d47a1)" d="m 24,26.75c-2.880662,0 -5.319789,1.984685 -6.033203,4.650391l3.212891,0C21.734004,30.415044 22.774798,29.75 24,29.75c1.812692,0 3.25,1.437308 3.25,3.25 0,1.812693 -1.437308,3.25 -3.25,3.25 -1.307381,0 -2.411251,-0.75269 -2.929688,-1.849609l-3.154296,0C18.558263,37.166146 21.04791,39.25 24,39.25c3.434013,0 6.25,-2.815987 6.25,-6.25 0,-3.434012 -2.815987,-6.25 -6.25,-6.25 z"/></svg>';
+
+// Obtainium's mark from Simple Icons (CC0), in the project's own purple.
+const OBTAINIUM_SVG =
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="var(--mark-ink, #6438b5)" d="M16.85.97c-.269.004-.77.17-2.751.899-.668.245-1.291.48-1.758.658a40 40 0 0 0-.737.292 1 1 0 0 0-.083.04.526.526 0 0 0-.218.6c.026.092.143.429.308.89a262 262 0 0 0 1.383 3.781q.081.211.104.259a.6.6 0 0 0 .168.226c.07.05.162.07.288.06.252-.02.656-.154 1.395-.415.745-.263 1.112-.394 1.31-.44a.4.4 0 0 1 .188-.018c.037.01.062.03.103.063.058.048.082.073.09.11a.6.6 0 0 1-.031.206c-.03.121-.198.582-.43 1.197a192 192 0 0 1-1.663 4.227 41 41 0 0 1-.38.897l-.028.058-.014.023-.08.09a.14.14 0 0 1-.077.041c-.063.013-.175-.012-.4-.113-.45-.202-1.349-.702-3.246-1.75-.68-.373-1.31-.727-1.782-.996a41 41 0 0 1-.74-.433l-.073-.05c-.086-.079-.117-.163-.104-.243s.074-.16.185-.224c.044-.026.217-.1.451-.193.234-.092.53-.205.835-.315s.599-.222.829-.312l.289-.117q.113-.048.153-.07a.5.5 0 0 0 .191-.172.45.45 0 0 0 .044-.278c-.023-.238-.147-.604-.385-1.247-.207-.56-.583-1.588-.836-2.283-.126-.347-.253-.69-.357-.962a11 11 0 0 0-.216-.542.65.65 0 0 0-.266-.303.5.5 0 0 0-.369-.042q-.053.013-.278.092A280 280 0 0 0 3.371 5.8q-.108.041-.176.069-.065.025-.086.036c-.206.107-.41.354-.537.644-.03.067-.191.482-.433 1.104s-.562 1.45-.902 2.333a131 131 0 0 0-.943 2.501q-.15.418-.222.648a1.3 1.3 0 0 0-.072.297c0 .157.04.279.196.416s.423.296.886.55c.407.225 2.627 1.455 4.932 2.735 8.284 4.598 10.051 5.577 10.356 5.738l.043.023v-.008c.16.082.29.138.397.143.118.005.215-.04.315-.128a.2.2 0 0 0 .036-.048q.02-.035.048-.093.057-.116.154-.345c.13-.307.32-.777.589-1.456a903 903 0 0 0 2.687-6.944c.924-2.405 1.763-4.61 2.372-6.224a272 272 0 0 0 .919-2.474q.034-.097.05-.15.01-.027.014-.044c.003-.011.006-.015.006-.028 0-.123-.061-.248-.174-.37a2 2 0 0 0-.488-.362C20.29 2.678 18.755 1.83 17.94 1.401a8 8 0 0 0-.784-.376.7.7 0 0 0-.306-.055"/></svg>';
 
 /**
  * apkRelease is the release whose APK belongs to the running server, the app
@@ -58,10 +67,10 @@ function open(url: string) {
 }
 
 /**
- * PhoneAppCard offers the Android app from Google Play, F-Droid and as an
- * APK. The APK is the running release's own, and its version stands in the
- * card's corner; a server that is no release gets the latest APK and no
- * number, since it cannot know which one that is.
+ * PhoneAppCard offers the Android app from Google Play, F-Droid, Obtainium
+ * and as an APK. The APK is the running release's own, and its version stands
+ * in the card's corner; a server that is no release gets the latest APK and
+ * no number, since it cannot know which one that is.
  */
 export function PhoneAppCard({ t, hueIndex }: { t: ReturnType<typeof useT>["t"]; hueIndex?: number }) {
   const [release, setRelease] = useState<string | null>(null);
@@ -106,6 +115,12 @@ export function PhoneAppCard({ t, hueIndex }: { t: ReturnType<typeof useT>["t"];
           mark={<BrandMark svg={FDROID_SVG} />}
           soonLabel={soon}
           newId="apps-fdroid"
+        />
+        <ReadmeButton
+          tile="glim-tile-obtainium"
+          parts={[{ name: "Obtainium", href: OBTAINIUM }]}
+          mark={<BrandMark svg={OBTAINIUM_SVG} />}
+          soonLabel={soon}
         />
         <ApkButton t={t} href={apk} />
       </div>
@@ -219,7 +234,6 @@ function QrWindow({
 }
 
 export function ParleyPortCard({ t, hueIndex }: { t: ReturnType<typeof useT>["t"]; hueIndex?: number }) {
-  const navigate = useNavigate();
   const { push } = useToast();
   const [copied, setCopied] = useState(false);
   useEffect(() => {
@@ -233,16 +247,6 @@ export function ParleyPortCard({ t, hueIndex }: { t: ReturnType<typeof useT>["t"
       title={t("apps.parleyport.title")}
       hint={t("apps.parleyport.hint")}
       hueIndex={hueIndex}
-      foot={
-        <Button
-          label={t("apps.parleyport.toRelay")}
-          labelKey="apps.parleyport.toRelay"
-          glyph={<IconLink />}
-          tone="neutral"
-          hueIndex={hueIndex}
-          onClick={() => navigate("/settings/pairing")}
-        />
-      }
     >
       <div className="flex flex-wrap gap-3">
         <ReadmeButton

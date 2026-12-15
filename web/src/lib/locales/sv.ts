@@ -3266,7 +3266,6 @@ const sv: Partial<Translations> = {
   "apps.parleyport.title": "ParleyPort",
   "apps.parleyport.hint": "Ditt eget relä för appar som parkopplar sina instanser. Instanser på olika nätverk möts där när ingen av dem kan nå den andra, och det skickar vidare det det inte kan läsa. Du behöver det bara om du hellre vill slippa använda projektreläet och ingen av dina instanser går att nå utifrån.",
   "apps.parleyport.dockerHint": "Kopierar kommandot som startar det på port 8760, för en reverse proxy framför:",
-  "apps.parleyport.toRelay": "Relä-inställningar",
   "apps.widget.title": "TollRoll",
   "apps.widget.cardHint": "En ruta på Unraids instrumentpanel för BombVault och de andra apparna i din fästning. Den läser dem genom fästningen och behöver ingen token.",
   "apps.unraidSub": "Mall",

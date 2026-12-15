@@ -3266,7 +3266,6 @@ const nl: Partial<Translations> = {
   "apps.parleyport.title": "ParleyPort",
   "apps.parleyport.hint": "Je eigen relay voor apps die hun instanties koppelen. Instanties op verschillende netwerken ontmoeten elkaar daar als geen van beide de ander kan bereiken, en hij geeft door wat hij zelf niet kan lezen. Je hebt hem alleen nodig als je liever niet de projectrelay gebruikt en geen van je instanties van buitenaf bereikbaar is.",
   "apps.parleyport.dockerHint": "Kopieert de opdracht die hem op poort 8760 start, voor een reverse proxy ervoor:",
-  "apps.parleyport.toRelay": "Relay-instellingen",
   "apps.widget.title": "TollRoll",
   "apps.widget.cardHint": "Eén tegel op het Unraid-dashboard voor BombVault en de andere apps van je vesting. Hij leest ze via de vesting en heeft geen token nodig.",
   "apps.unraidSub": "Sjabloon",

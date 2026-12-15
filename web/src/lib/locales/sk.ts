@@ -2024,7 +2024,6 @@ const sk: Partial<Translations> = {
   "apps.parleyport.title": "ParleyPort",
   "apps.parleyport.hint": "Tvoj vlastný relay pre aplikácie, ktoré párujú svoje inštancie. Inštancie v rôznych sieťach sa tam stretávajú, keď sa navzájom nemôžu dosiahnuť, a posiela ďalej to, čo sám nevie prečítať. Potrebuješ ho len vtedy, ak nechceš používať relay projektu a žiadna z tvojich inštancií nie je dostupná zvonku.",
   "apps.parleyport.dockerHint": "Skopíruje príkaz, ktorý ho spustí na porte 8760, pre reverse proxy pred ním:",
-  "apps.parleyport.toRelay": "Nastavenia relay",
   "apps.widget.title": "TollRoll",
   "apps.widget.cardHint": "Jedna dlaždica na nástenke Unraid pre BombVault a ostatné aplikácie tvojej pevnosti. Číta ich cez pevnosť a nepotrebuje žiadny token.",
   "apps.unraidSub": "Šablóna",

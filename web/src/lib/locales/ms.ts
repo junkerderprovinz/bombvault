@@ -2024,7 +2024,6 @@ const ms: Partial<Translations> = {
   "apps.parleyport.title": "ParleyPort",
   "apps.parleyport.hint": "Relay anda sendiri untuk aplikasi yang menggandingkan instans mereka. Instans pada rangkaian berbeza bertemu di situ apabila salah satu tidak dapat mencapai yang lain, dan ia menghantar apa yang tidak dapat dibacanya. Anda hanya memerlukannya jika anda lebih suka tidak menggunakan relay projek dan tiada instans anda boleh dicapai dari luar.",
   "apps.parleyport.dockerHint": "Menyalin arahan yang memulakannya pada port 8760, untuk reverse proxy di hadapan:",
-  "apps.parleyport.toRelay": "Tetapan relay",
   "apps.widget.title": "TollRoll",
   "apps.widget.cardHint": "Satu jubin pada papan pemuka Unraid untuk BombVault dan aplikasi lain dalam kubu anda. Ia membacanya melalui kubu dan tidak memerlukan token.",
   "apps.unraidSub": "Templat",

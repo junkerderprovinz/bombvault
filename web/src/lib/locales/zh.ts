@@ -3257,7 +3257,6 @@ const zh: Partial<Translations> = {
   "apps.parleyport.title": "ParleyPort",
   "apps.parleyport.hint": "为配对自身实例的应用准备的你自己的中继。不同网络上的实例在谁都连不到对方时就在这里会合，它会转发自己读不懂的内容。只有当你不想用项目中继，而且你的实例都无法从外部访问时，才需要它。",
   "apps.parleyport.dockerHint": "复制在端口 8760 上启动它的命令，用于前面的 reverse proxy：",
-  "apps.parleyport.toRelay": "中继设置",
   "apps.widget.title": "TollRoll",
   "apps.widget.cardHint": "Unraid 仪表板上的一个磁贴，显示 BombVault 和你堡垒中的其他应用。它通过堡垒读取它们，不需要令牌。",
   "apps.unraidSub": "模板",

@@ -2024,7 +2024,6 @@ const id: Partial<Translations> = {
   "apps.parleyport.title": "ParleyPort",
   "apps.parleyport.hint": "Relay Anda sendiri untuk aplikasi yang memasangkan instance-nya. Instance di jaringan berbeda bertemu di sana ketika salah satunya tidak bisa menjangkau yang lain, dan ia meneruskan apa yang tidak bisa dibacanya. Anda hanya membutuhkannya jika Anda lebih suka tidak memakai relay proyek dan tidak ada instance Anda yang bisa dijangkau dari luar.",
   "apps.parleyport.dockerHint": "Menyalin perintah yang menjalankannya di port 8760, untuk reverse proxy di depannya:",
-  "apps.parleyport.toRelay": "Pengaturan relay",
   "apps.widget.title": "TollRoll",
   "apps.widget.cardHint": "Satu ubin di dasbor Unraid untuk BombVault dan aplikasi lain di benteng Anda. Ubin ini membacanya lewat benteng dan tidak memerlukan token.",
   "apps.unraidSub": "Templat",

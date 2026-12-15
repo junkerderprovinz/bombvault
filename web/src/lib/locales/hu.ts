@@ -3267,7 +3267,6 @@ const hu: Partial<Translations> = {
   "apps.parleyport.title": "ParleyPort",
   "apps.parleyport.hint": "Saját relayed azokhoz az alkalmazásokhoz, amelyek párosítják a példányaikat. A különböző hálózatokon lévő példányok ott találkoznak, amikor egyik sem éri el a másikat, és továbbítja, amit maga nem tud elolvasni. Csak akkor van rá szükséged, ha inkább nem a projekt ParleyPortját használnád, és egyik példányod sem érhető el kívülről.",
   "apps.parleyport.dockerHint": "Lemásolja a parancsot, amely elindítja a 8760-as porton, egy előtte lévő reverse proxy számára:",
-  "apps.parleyport.toRelay": "Relay-beállítások",
   "apps.widget.title": "TollRoll",
   "apps.widget.cardHint": "Egy csempe az Unraid irányítópultján a BombVaultnak és az erődöd többi appjának. Az erődön keresztül olvassa őket, és nem kell hozzá token.",
   "apps.unraidSub": "Sablon",

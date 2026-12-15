@@ -3264,7 +3264,6 @@ const es: Partial<Translations> = {
   "apps.parleyport.title": "ParleyPort",
   "apps.parleyport.hint": "Tu propio repetidor para apps que emparejan sus instancias. Las instancias en redes distintas se encuentran ahí cuando ninguna puede alcanzar a la otra, y reenvía lo que no puede leer. Solo lo necesitas si prefieres no usar el repetidor del proyecto y ninguna de tus instancias es accesible desde fuera.",
   "apps.parleyport.dockerHint": "Copia el comando que lo inicia en el puerto 8760, para un reverse proxy delante:",
-  "apps.parleyport.toRelay": "Ajustes del repetidor",
   "apps.widget.title": "TollRoll",
   "apps.widget.cardHint": "Un mosaico en el panel de Unraid para BombVault y las demás apps de tu fortaleza. Las lee a través de la fortaleza y no necesita token.",
   "apps.unraidSub": "Plantilla",

@@ -502,7 +502,7 @@ export const SETTINGS_INDEX: Record<SettingsPageId, SearchCard[]> = {
     {
       title: "apps.parleyport.title",
       hint: "apps.parleyport.hint",
-      rows: [{ key: "apps.parleyport.toRelay" }],
+      rows: [],
     },
     {
       title: "apps.widget.title",

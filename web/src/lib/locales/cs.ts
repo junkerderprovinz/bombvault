@@ -3264,7 +3264,6 @@ const cs: Partial<Translations> = {
   "apps.parleyport.title": "ParleyPort",
   "apps.parleyport.hint": "Tvůj vlastní přeposílač pro aplikace, které spárují své instance. Instance v různých sítích se tam setkávají, když se navzájem nemohou dosáhnout, a přeposílá to, co nedokáže přečíst. Potřebuješ ho jen tehdy, pokud nechceš používat přeposílač projektu a žádná z tvých instancí není dostupná zvenku.",
   "apps.parleyport.dockerHint": "Kopíruje příkaz, který ho spustí na portu 8760, pro reverse proxy před ním:",
-  "apps.parleyport.toRelay": "Nastavení přeposílače",
   "apps.widget.title": "TollRoll",
   "apps.widget.cardHint": "Jedna dlaždice na nástěnce Unraid pro BombVault a ostatní aplikace tvé pevnosti. Čte je přes pevnost a nepotřebuje žádný token.",
   "apps.unraidSub": "Šablona",

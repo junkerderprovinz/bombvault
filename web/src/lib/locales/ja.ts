@@ -3257,7 +3257,6 @@ const ja: Partial<Translations> = {
   "apps.parleyport.title": "ParleyPort",
   "apps.parleyport.hint": "インスタンス同士をペアリングするアプリ用の、自分専用のリレーです。異なるネットワーク上のインスタンスは、互いに到達できないときにここで落ち合い、自分で読めないものはそのまま転送します。プロジェクトのリレーを使いたくなく、自分のインスタンスがどれも外部から到達できない場合にだけ必要です。",
   "apps.parleyport.dockerHint": "手前に reverse proxy を置くために、ポート 8760 でそれを起動するコマンドをコピーします:",
-  "apps.parleyport.toRelay": "リレーの設定",
   "apps.widget.title": "TollRoll",
   "apps.widget.cardHint": "Unraid ダッシュボードに、BombVault と要塞のほかのアプリをまとめた 1 つのタイル。要塞を通して読むので、トークンは要りません。",
   "apps.unraidSub": "テンプレート",

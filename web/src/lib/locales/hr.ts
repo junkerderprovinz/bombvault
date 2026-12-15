@@ -2024,7 +2024,6 @@ const hr: Partial<Translations> = {
   "apps.parleyport.title": "ParleyPort",
   "apps.parleyport.hint": "Vaš vlastiti relej za aplikacije koje uparuju svoje instance. Instance na različitim mrežama ondje se susreću kad nijedna ne može doći do druge, a on prosljeđuje ono što sam ne može pročitati. Trebate ga samo ako radije ne biste koristili relej projekta i nijedna od vaših instanci nije dostupna izvana.",
   "apps.parleyport.dockerHint": "Kopira naredbu koja ga pokreće na portu 8760, za reverse proxy ispred:",
-  "apps.parleyport.toRelay": "Postavke releja",
   "apps.widget.title": "TollRoll",
   "apps.widget.cardHint": "Jedna pločica na nadzornoj ploči Unraida za BombVault i ostale aplikacije vaše utvrde. Čita ih kroz utvrdu i ne treba mu token.",
   "apps.unraidSub": "Predložak",
