@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"time"
 
 	"github.com/junkerderprovinz/bombvault/internal/restic"
 	"github.com/junkerderprovinz/bombvault/internal/restickey"
@@ -59,6 +60,16 @@ func (s *Service) nodeKeepPolicy(settings store.Settings, n store.Node, domain s
 }
 
 func (s *Service) pruneNodeRepo(ctx context.Context, rr store.ReceivedRepo, host string, p restic.RetentionPolicy) error {
+	// A check that meets the prune's exclusive lock would be stored as a
+	// failed check, so the prune takes the check's slot and waits for it.
+	for !s.claimReceiverCheck(rr.ID) {
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(userLockPoll):
+		}
+	}
+	defer s.releaseReceiverCheck(rr.ID)
 	repo, mode, err := s.receiverOpen(ctx, rr)
 	if err != nil {
 		return err
