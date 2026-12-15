@@ -169,7 +169,7 @@ export function MemberCards({
   const older = group.older ?? [];
   const behind = group.behind ?? [];
   const moving = group.oldPhrase ?? [];
-  const offRelay = group.relay.mode !== "off";
+  const relayInUse = group.relay.mode !== "off";
   return (
     <section data-testid="members" aria-label={t("instances.title")} className="glim-pairing-members flex flex-col gap-4">
       <div className="glim-pairing-grid grid grid-cols-[repeat(auto-fill,minmax(min(100%,24rem),1fr))] gap-4">
@@ -202,7 +202,7 @@ export function MemberCards({
             }
             facts={
               <Facts
-                items={[t(m.direct ? "pairing.direct" : "pairing.viaRelay"), offRelay && m.direct && !m.relay && t("pairing.memberOffRelay")]}
+                items={[t(m.direct ? "pairing.direct" : "pairing.viaRelay"), relayInUse && m.direct && !m.relay && t("pairing.memberOffRelay")]}
               />
             }
             index={nextHue()}
