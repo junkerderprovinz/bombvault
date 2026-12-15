@@ -6463,6 +6463,9 @@ const eu: Partial<Translations> = {
   "rescue.task.clone": "Kopiatu disko bat",
   "rescue.task.cloneText": "Kopiatu disko bat zuzenean beste batera, adibidez SSD handiago batera. Ez da babeskopiarik behar.",
   "rescue.clone.line": "Aukeratu kopiatu beharreko diskoa eta kopia jasoko duena.",
+  "quick.title": "Bilaketa azkarra",
+  "quick.placeholder": "Bilatu orriak, ezarpenak eta sarrerak",
+  "quick.openKit": "Ireki berreskuratze-kita",
 };
 
 export default eu;

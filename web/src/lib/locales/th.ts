@@ -6452,6 +6452,9 @@ const th: Partial<Translations> = {
   "rescue.task.clone": "คัดลอกดิสก์",
   "rescue.task.cloneText": "คัดลอกดิสก์ลูกหนึ่งไปยังอีกลูกโดยตรง เช่นไปยัง SSD ที่ใหญ่กว่า ไม่ต้องมีข้อมูลสำรอง",
   "rescue.clone.line": "เลือกดิสก์ที่จะคัดลอกและดิสก์ที่จะรับสำเนา",
+  "quick.title": "ค้นหาด่วน",
+  "quick.placeholder": "ค้นหาหน้า การตั้งค่า และรายการ",
+  "quick.openKit": "เปิดชุดกู้คืน",
 };
 
 export default th;

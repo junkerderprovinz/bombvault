@@ -6463,6 +6463,9 @@ const gl: Partial<Translations> = {
   "rescue.task.clone": "Copiar un disco",
   "rescue.task.cloneText": "Copia un disco directamente a outro, como a un SSD máis grande. Non fai falta ningunha copia de seguridade.",
   "rescue.clone.line": "Escolle o disco que copiar e o disco que recibe a copia.",
+  "quick.title": "Busca rápida",
+  "quick.placeholder": "Busca páxinas, configuración e entradas",
+  "quick.openKit": "Abrir o kit de recuperación",
 };
 
 export default gl;

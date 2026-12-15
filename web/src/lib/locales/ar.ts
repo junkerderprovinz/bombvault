@@ -6453,6 +6453,9 @@ const ar: Partial<Translations> = {
   "rescue.task.clone": "نسخ قرص",
   "rescue.task.cloneText": "انسخ قرصًا مباشرة على قرص آخر، مثل SSD أكبر. لا حاجة إلى نسخة احتياطية.",
   "rescue.clone.line": "اختر القرص المراد نسخه والقرص الذي سيحمل النسخة.",
+  "quick.title": "بحث سريع",
+  "quick.placeholder": "ابحث في الصفحات والإعدادات والعناصر",
+  "quick.openKit": "فتح حقيبة الاستعادة",
 };
 
 export default ar;

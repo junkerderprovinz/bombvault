@@ -6442,6 +6442,9 @@ const vi: Partial<Translations> = {
   "rescue.task.clone": "Sao chép một ổ đĩa",
   "rescue.task.cloneText": "Sao chép một ổ đĩa thẳng sang ổ khác, chẳng hạn sang SSD lớn hơn. Không cần bản sao lưu.",
   "rescue.clone.line": "Chọn ổ đĩa cần sao chép và ổ đĩa sẽ nhận bản sao.",
+  "quick.title": "Tìm nhanh",
+  "quick.placeholder": "Tìm trang, cài đặt và mục",
+  "quick.openKit": "Mở bộ khôi phục",
 };
 
 export default vi;

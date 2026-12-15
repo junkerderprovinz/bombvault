@@ -6449,6 +6449,9 @@ const uk: Partial<Translations> = {
   "rescue.task.clone": "Копіювати диск",
   "rescue.task.cloneText": "Скопіюй один диск прямо на інший, наприклад на більший SSD. Резервна копія не потрібна.",
   "rescue.clone.line": "Обери диск для копіювання та диск, який отримає копію.",
+  "quick.title": "Швидкий пошук",
+  "quick.placeholder": "Шукай сторінки, налаштування й записи",
+  "quick.openKit": "Відкрити набір для відновлення",
 };
 
 export default uk;

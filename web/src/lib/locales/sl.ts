@@ -6446,6 +6446,9 @@ const sl: Partial<Translations> = {
   "rescue.task.clone": "Kopiraj disk",
   "rescue.task.cloneText": "Kopiraj en disk neposredno na drugega, na primer na večji SSD. Varnostna kopija ni potrebna.",
   "rescue.clone.line": "Izberi disk za kopiranje in disk, ki bo prejel kopijo.",
+  "quick.title": "Hitro iskanje",
+  "quick.placeholder": "Išči strani, nastavitve in vnose",
+  "quick.openKit": "Odpri obnovitveni komplet",
 };
 
 export default sl;

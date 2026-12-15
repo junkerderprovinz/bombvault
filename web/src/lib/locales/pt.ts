@@ -6452,6 +6452,9 @@ const pt: Partial<Translations> = {
   "rescue.task.clone": "Copiar um disco",
   "rescue.task.cloneText": "Copie um disco diretamente para outro, por exemplo para um SSD maior. Não é preciso nenhuma cópia de segurança.",
   "rescue.clone.line": "Escolha o disco a copiar e o disco que recebe a cópia.",
+  "quick.title": "Pesquisa rápida",
+  "quick.placeholder": "Pesquisar páginas, definições e entradas",
+  "quick.openKit": "Abrir o kit de recuperação",
 };
 
 export default pt;

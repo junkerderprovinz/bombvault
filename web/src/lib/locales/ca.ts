@@ -6463,6 +6463,9 @@ const ca: Partial<Translations> = {
   "rescue.task.clone": "Copia un disc",
   "rescue.task.cloneText": "Copia un disc directament en un altre, per exemple en un SSD més gran. No cal cap còpia de seguretat.",
   "rescue.clone.line": "Tria el disc a copiar i el disc que rebrà la còpia.",
+  "quick.title": "Cerca ràpida",
+  "quick.placeholder": "Cerca pàgines, configuració i entrades",
+  "quick.openKit": "Obre el kit de recuperació",
 };
 
 export default ca;

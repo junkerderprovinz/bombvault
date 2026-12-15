@@ -6451,6 +6451,9 @@ const tr: Partial<Translations> = {
   "rescue.task.clone": "Bir diski kopyala",
   "rescue.task.cloneText": "Bir diski doğrudan başka bir diske kopyala, örneğin daha büyük bir SSD'ye. Yedek gerekmez.",
   "rescue.clone.line": "Kopyalanacak diski ve kopyayı alacak diski seç.",
+  "quick.title": "Hızlı arama",
+  "quick.placeholder": "Sayfaları, ayarları ve girdileri ara",
+  "quick.openKit": "Kurtarma kitini aç",
 };
 
 export default tr;

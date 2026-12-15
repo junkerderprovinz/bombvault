@@ -6452,6 +6452,9 @@ const he: Partial<Translations> = {
   "rescue.task.clone": "העתקת דיסק",
   "rescue.task.cloneText": "מעתיקים דיסק ישירות לדיסק אחר, כמו ל-SSD גדול יותר. אין צורך בגיבוי.",
   "rescue.clone.line": "בוחרים את הדיסק להעתקה ואת הדיסק שיקבל את ההעתק.",
+  "quick.title": "חיפוש מהיר",
+  "quick.placeholder": "חיפוש עמודים, הגדרות ופריטים",
+  "quick.openKit": "פתיחת ערכת השחזור",
 };
 
 export default he;

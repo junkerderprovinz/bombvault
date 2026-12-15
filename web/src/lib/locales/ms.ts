@@ -6463,6 +6463,9 @@ const ms: Partial<Translations> = {
   "rescue.task.clone": "Salin cakera",
   "rescue.task.cloneText": "Salin satu cakera terus ke cakera lain, contohnya ke SSD yang lebih besar. Tiada sandaran diperlukan.",
   "rescue.clone.line": "Pilih cakera yang mahu disalin dan cakera yang menerima salinan.",
+  "quick.title": "Carian pantas",
+  "quick.placeholder": "Cari halaman, tetapan dan entri",
+  "quick.openKit": "Buka kit pemulihan",
 };
 
 export default ms;

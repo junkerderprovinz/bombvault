@@ -6463,6 +6463,9 @@ const hr: Partial<Translations> = {
   "rescue.task.clone": "Kopiraj disk",
   "rescue.task.cloneText": "Kopiraj jedan disk izravno na drugi, na primjer na veći SSD. Sigurnosna kopija nije potrebna.",
   "rescue.clone.line": "Odaberi disk za kopiranje i disk koji dobiva kopiju.",
+  "quick.title": "Brzo pretraživanje",
+  "quick.placeholder": "Pretraži stranice, postavke i unose",
+  "quick.openKit": "Otvori komplet za oporavak",
 };
 
 export default hr;

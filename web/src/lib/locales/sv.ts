@@ -6451,6 +6451,9 @@ const sv: Partial<Translations> = {
   "rescue.task.clone": "Kopiera en disk",
   "rescue.task.cloneText": "Kopiera en disk direkt till en annan, till exempel till en större SSD. Ingen säkerhetskopia behövs.",
   "rescue.clone.line": "Välj disken som ska kopieras och disken som får kopian.",
+  "quick.title": "Snabbsök",
+  "quick.placeholder": "Sök bland sidor, inställningar och poster",
+  "quick.openKit": "Öppna återställningskitet",
 };
 
 export default sv;

@@ -458,6 +458,11 @@ describe("a restore link from a finding", () => {
     expect(rows()[1].className).toContain("bg-accentSoft");
   });
 
+  it("opens the newest backup when the link asks for it without naming one", async () => {
+    await renderPage("/backups/container/immich?restore=newest");
+    expect(await screen.findByRole("dialog")).toBeTruthy();
+  });
+
   it("reads the backups while the entry is still read", async () => {
     mocks.listContainers.mockReturnValue(new Promise(() => {}));
     await renderPage(`/backups/container/immich?restore=${RUNS[1].snapshotId}&at=${RUNS[1].finishedAt}`);

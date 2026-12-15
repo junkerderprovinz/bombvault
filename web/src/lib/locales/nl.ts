@@ -6452,6 +6452,9 @@ const nl: Partial<Translations> = {
   "rescue.task.clone": "Een schijf kopiëren",
   "rescue.task.cloneText": "Kopieer een schijf rechtstreeks naar een andere, bijvoorbeeld naar een grotere SSD. Je hebt geen back-up nodig.",
   "rescue.clone.line": "Kies de schijf om te kopiëren en de schijf die de kopie krijgt.",
+  "quick.title": "Snel zoeken",
+  "quick.placeholder": "Zoek pagina's, instellingen en items",
+  "quick.openKit": "De herstelkit openen",
 };
 
 export default nl;

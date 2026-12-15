@@ -6463,6 +6463,9 @@ const hi: Partial<Translations> = {
   "rescue.task.clone": "डिस्क कॉपी करें",
   "rescue.task.cloneText": "एक डिस्क को सीधे दूसरी पर कॉपी करें, जैसे बड़े SSD पर। बैकअप की ज़रूरत नहीं है।",
   "rescue.clone.line": "कॉपी करने वाली डिस्क और कॉपी पाने वाली डिस्क चुनें।",
+  "quick.title": "त्वरित खोज",
+  "quick.placeholder": "पेज, सेटिंग्स और एंट्री खोजें",
+  "quick.openKit": "रिकवरी किट खोलें",
 };
 
 export default hi;

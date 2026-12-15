@@ -6463,6 +6463,9 @@ const bg: Partial<Translations> = {
   "rescue.task.clone": "Копиране на диск",
   "rescue.task.cloneText": "Копирай един диск направо върху друг, например върху по-голям SSD. Не е нужно резервно копие.",
   "rescue.clone.line": "Избери диска за копиране и диска, който получава копието.",
+  "quick.title": "Бързо търсене",
+  "quick.placeholder": "Търсене в страници, настройки и записи",
+  "quick.openKit": "Отвори комплекта за възстановяване",
 };
 
 export default bg;

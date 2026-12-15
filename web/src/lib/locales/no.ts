@@ -6452,6 +6452,9 @@ const no: Partial<Translations> = {
   "rescue.task.clone": "Kopier en disk",
   "rescue.task.cloneText": "Kopier en disk rett over på en annen, for eksempel til en større SSD. Du trenger ingen sikkerhetskopi.",
   "rescue.clone.line": "Velg disken som skal kopieres og disken som får kopien.",
+  "quick.title": "Hurtigsøk",
+  "quick.placeholder": "Søk i sider, innstillinger og oppføringer",
+  "quick.openKit": "Åpne gjenopprettingssettet",
 };
 
 export default no;

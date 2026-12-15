@@ -6463,6 +6463,9 @@ const fa: Partial<Translations> = {
   "rescue.task.clone": "کپی یک دیسک",
   "rescue.task.cloneText": "یک دیسک را مستقیم روی دیسک دیگر کپی کن، مثلاً روی SSD بزرگ‌تر. به پشتیبان نیازی نیست.",
   "rescue.clone.line": "دیسکی را که باید کپی شود و دیسکی را که کپی را می‌گیرد انتخاب کن.",
+  "quick.title": "جستجوی سریع",
+  "quick.placeholder": "جستجوی صفحه‌ها، تنظیمات و موارد",
+  "quick.openKit": "باز کردن کیت بازیابی",
 };
 
 export default fa;

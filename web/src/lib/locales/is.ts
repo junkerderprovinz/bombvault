@@ -6462,6 +6462,9 @@ const is: Partial<Translations> = {
   "rescue.task.clone": "Afrita disk",
   "rescue.task.cloneText": "Afritaðu disk beint yfir á annan, til dæmis á stærri SSD. Ekkert öryggisafrit þarf.",
   "rescue.clone.line": "Veldu diskinn sem á að afrita og diskinn sem fær afritið.",
+  "quick.title": "Hraðleit",
+  "quick.placeholder": "Leita að síðum, stillingum og færslum",
+  "quick.openKit": "Opna endurheimtarpakkann",
 };
 
 export default is;

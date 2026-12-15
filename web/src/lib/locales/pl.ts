@@ -6450,6 +6450,9 @@ const pl: Partial<Translations> = {
   "rescue.task.clone": "Kopiowanie dysku",
   "rescue.task.cloneText": "Skopiuj jeden dysk prosto na drugi, na przykład na większy SSD. Kopia zapasowa nie jest potrzebna.",
   "rescue.clone.line": "Wybierz dysk do skopiowania i dysk, na który trafi kopia.",
+  "quick.title": "Szybkie wyszukiwanie",
+  "quick.placeholder": "Szukaj stron, ustawień i wpisów",
+  "quick.openKit": "Otwórz zestaw odzyskiwania",
 };
 
 export default pl;

@@ -6442,6 +6442,9 @@ const ja: Partial<Translations> = {
   "rescue.task.clone": "ディスクをコピー",
   "rescue.task.cloneText": "ディスクを別のディスクへ直接コピーします。たとえば、より大きな SSD へ。バックアップは必要ありません。",
   "rescue.clone.line": "コピーするディスクと、コピー先のディスクを選んでください。",
+  "quick.title": "クイック検索",
+  "quick.placeholder": "ページ、設定、項目を検索",
+  "quick.openKit": "リカバリーキットを開く",
 };
 
 export default ja;

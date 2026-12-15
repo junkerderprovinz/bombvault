@@ -6462,6 +6462,9 @@ const id: Partial<Translations> = {
   "rescue.task.clone": "Salin disk",
   "rescue.task.cloneText": "Salin satu disk langsung ke disk lain, misalnya ke SSD yang lebih besar. Tidak perlu backup.",
   "rescue.clone.line": "Pilih disk yang disalin dan disk yang menerima salinan.",
+  "quick.title": "Pencarian cepat",
+  "quick.placeholder": "Cari halaman, pengaturan, dan entri",
+  "quick.openKit": "Buka kit pemulihan",
 };
 
 export default id;

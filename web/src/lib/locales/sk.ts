@@ -6463,6 +6463,9 @@ const sk: Partial<Translations> = {
   "rescue.task.clone": "Kopírovanie disku",
   "rescue.task.cloneText": "Skopíruj jeden disk priamo na druhý, napríklad na väčší SSD. Záloha nie je potrebná.",
   "rescue.clone.line": "Vyber disk na skopírovanie a disk, na ktorý príde kópia.",
+  "quick.title": "Rýchle hľadanie",
+  "quick.placeholder": "Hľadať stránky, nastavenia a položky",
+  "quick.openKit": "Otvoriť súpravu na obnovenie",
 };
 
 export default sk;

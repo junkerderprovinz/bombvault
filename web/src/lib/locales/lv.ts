@@ -6462,6 +6462,9 @@ const lv: Partial<Translations> = {
   "rescue.task.clone": "Diska kopēšana",
   "rescue.task.cloneText": "Nokopē vienu disku tieši uz citu, piemēram, uz lielāku SSD. Rezerves kopija nav vajadzīga.",
   "rescue.clone.line": "Izvēlies kopējamo disku un disku, kas saņems kopiju.",
+  "quick.title": "Ātrā meklēšana",
+  "quick.placeholder": "Meklēt lapas, iestatījumus un ierakstus",
+  "quick.openKit": "Atvērt atkopšanas komplektu",
 };
 
 export default lv;

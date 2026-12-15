@@ -6462,6 +6462,9 @@ const lt: Partial<Translations> = {
   "rescue.task.clone": "Disko kopijavimas",
   "rescue.task.cloneText": "Nukopijuok vieną diską tiesiai į kitą, pavyzdžiui, į didesnį SSD. Atsarginės kopijos nereikia.",
   "rescue.clone.line": "Pasirink kopijuojamą diską ir diską, kuris gaus kopiją.",
+  "quick.title": "Greita paieška",
+  "quick.placeholder": "Ieškoti puslapių, nustatymų ir įrašų",
+  "quick.openKit": "Atidaryti atkūrimo rinkinį",
 };
 
 export default lt;

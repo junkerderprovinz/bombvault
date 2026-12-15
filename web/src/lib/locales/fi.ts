@@ -6452,6 +6452,9 @@ const fi: Partial<Translations> = {
   "rescue.task.clone": "Kopioi levy",
   "rescue.task.cloneText": "Kopioi levy suoraan toiselle levylle, esimerkiksi isompaan SSD-levyyn. Varmuuskopiota ei tarvita.",
   "rescue.clone.line": "Valitse kopioitava levy ja levy, joka saa kopion.",
+  "quick.title": "Pikahaku",
+  "quick.placeholder": "Hae sivuja, asetuksia ja kohteita",
+  "quick.openKit": "Avaa palautuspaketti",
 };
 
 export default fi;

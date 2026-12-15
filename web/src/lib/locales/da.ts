@@ -6452,6 +6452,9 @@ const da: Partial<Translations> = {
   "rescue.task.clone": "Kopiér en disk",
   "rescue.task.cloneText": "Kopiér en disk direkte over på en anden, for eksempel på en større SSD. Du behøver ingen sikkerhedskopi.",
   "rescue.clone.line": "Vælg den disk, der skal kopieres, og den disk, der får kopien.",
+  "quick.title": "Hurtig søgning",
+  "quick.placeholder": "Søg i sider, indstillinger og poster",
+  "quick.openKit": "Åbn gendannelseskittet",
 };
 
 export default da;

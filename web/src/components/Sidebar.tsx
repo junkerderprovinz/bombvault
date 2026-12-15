@@ -7,7 +7,8 @@ import { onDestination, sidebarDestinations, type NavDestination } from "../lib/
 import { useNavCounts, type NavCount as Count } from "../lib/navCounts";
 import { useNavPins } from "../lib/navPins";
 
-import { IconSignOut } from "./glyphs";
+import { IconSearch, IconSignOut } from "./glyphs";
+import { openQuickSearch, shortcutLabel } from "../lib/quickSearchOpen";
 import { NavCount } from "./NavCount";
 import { useLabelMode } from "../lib/useLabelMode";
 import { hidesLabel, labelWidth } from "../lib/controls";
@@ -58,6 +59,8 @@ interface NavItem {
   destination: NavDestination;
   /** The row's rainbow position: its rank among the rows the rail shows. */
   hueIndex: number;
+  /** Its place from the top of the rail. */
+  railAt: number;
   count?: Count;
 }
 
@@ -75,14 +78,15 @@ const navInactive =
   "text-(--sidebar-text) hover:bg-hover hover:text-stone-text motion-safe:hover:translate-x-0.5 motion-safe:hover:rtl:-translate-x-0.5!";
 
 // railVars places a row in the rail: its rainbow hue, and its turn and first
-// direction in the shock that runs down the rail when the logo goes off.
-function railVars(i: number): CSSProperties {
-  return { ...hueVars(i), "--rail-i": i, "--rail-dir": i % 2 ? -1 : 1 } as CSSProperties;
+// direction in the shock that runs down the rail when the logo goes off. The
+// turn is the row's place from the top, which can differ from its hue position.
+function railVars(i: number, at = i): CSSProperties {
+  return { ...hueVars(i), "--rail-i": at, "--rail-dir": at % 2 ? -1 : 1 } as CSSProperties;
 }
 
 // NavItem is one destination row. On the current route glim-active switches the
 // icon tint off, because the filled badge already shows the hue.
-function NavItem({ destination, hueIndex, count }: NavItem) {
+function NavItem({ destination, hueIndex, railAt, count }: NavItem) {
   const { t } = useT();
   const label = t(destination.labelKey);
   const Icon = destination.icon;
@@ -110,7 +114,7 @@ function NavItem({ destination, hueIndex, count }: NavItem) {
         }
         style={
           {
-            ...railVars(hueIndex),
+            ...railVars(hueIndex, railAt),
             ...(reactive ? { "--reactive-chars": labelWidth(label) } : {}),
           } as CSSProperties
         }
@@ -140,7 +144,7 @@ function NavItem({ destination, hueIndex, count }: NavItem) {
 
 // SidebarSignOut is the footer's sign-out row. Signing out clears this
 // browser's cookie and reloads, which brings the login screen back.
-function SidebarSignOut({ hueIndex }: { hueIndex: number }) {
+function SidebarSignOut({ hueIndex, railAt }: { hueIndex: number; railAt: number }) {
   const { t } = useT();
   const labelMode = useLabelMode("sidebar");
   const showLabel = !hidesLabel(labelMode);
@@ -167,13 +171,49 @@ function SidebarSignOut({ hueIndex }: { hueIndex: number }) {
         className={`${navBase} ${showLabel ? "" : "justify-center"}${reactive ? " glim-reactive" : ""} glim-hue glim-hue-icon glim-nav-idle ${navInactive} w-full`}
         style={
           {
-            ...railVars(hueIndex),
+            ...railVars(hueIndex, railAt),
             ...(reactive ? { "--reactive-chars": labelWidth(label) } : {}),
           } as CSSProperties
         }
       >
         {showIcon && <IconSignOut />}
         <span className={showLabel ? undefined : reactive ? "glim-label-reactive" : "sr-only"}>{label}</span>
+      </button>
+      {tooltip.bubble}
+    </>
+  );
+}
+
+// SidebarSearch opens the quick search and names its shortcut.
+function SidebarSearch({ hueIndex }: { hueIndex: number }) {
+  const { t } = useT();
+  const labelMode = useLabelMode("sidebar");
+  const showLabel = !hidesLabel(labelMode);
+  const showIcon = labelMode !== "text";
+  const reactive = labelMode === "reactive";
+  const label = t("backups.search");
+  const tooltip = useTipBubble(showLabel || reactive ? undefined : label);
+  return (
+    <>
+      <button
+        type="button"
+        ref={tooltip.ref}
+        onClick={openQuickSearch}
+        aria-describedby={tooltip.describedBy}
+        aria-haspopup="dialog"
+        aria-keyshortcuts="Control+K Meta+K"
+        {...tooltip.handlers}
+        className={`${navBase} ${showLabel ? "" : "justify-center"}${reactive ? " glim-reactive" : ""} glim-hue glim-hue-icon glim-nav-idle ${navInactive} w-full`}
+        style={
+          {
+            ...railVars(hueIndex, 0),
+            ...(reactive ? { "--reactive-chars": labelWidth(label) } : {}),
+          } as CSSProperties
+        }
+      >
+        {showIcon && <IconSearch />}
+        <span className={showLabel ? undefined : reactive ? "glim-label-reactive" : "sr-only"}>{label}</span>
+        {showLabel && <kbd className="ms-auto text-meta font-sans text-stone-textMuted">{shortcutLabel()}</kbd>}
       </button>
       {tooltip.bubble}
     </>
@@ -260,16 +300,20 @@ export function Sidebar({ settings, authEnabled, desktop = false }: SidebarProps
         )}
       </button>
 
+      <div className="px-3 pb-1">
+        <SidebarSearch hueIndex={footHue + foot.length} />
+      </div>
+
       <nav className="flex flex-col gap-1 p-3 flex-1">
         {list.map((d, i) => (
-          <NavItem key={d.to} destination={d} hueIndex={i} count={d.count && counts[d.count]} />
+          <NavItem key={d.to} destination={d} hueIndex={i} railAt={i + 1} count={d.count && counts[d.count]} />
         ))}
       </nav>
 
       <div className="flex flex-col gap-1 p-3">
-        {authEnabled && <SidebarSignOut hueIndex={list.length} />}
+        {authEnabled && <SidebarSignOut hueIndex={list.length} railAt={list.length + 1} />}
         {foot.map((d, i) => (
-          <NavItem key={d.to} destination={d} hueIndex={footHue + i} count={d.count && counts[d.count]} />
+          <NavItem key={d.to} destination={d} hueIndex={footHue + i} railAt={list.length + (authEnabled ? 1 : 0) + 1 + i} count={d.count && counts[d.count]} />
         ))}
       </div>
     </aside>

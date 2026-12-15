@@ -18,6 +18,7 @@ import {
   type SelectionRefused,
 } from "../../lib/api";
 import { ENTRY_KIND, type EntryKind } from "../../lib/backupEntry";
+import { refusedAsBusy, startEntryBackup } from "../../lib/entryBackup";
 import { batchParts, canBackUp, itemProgressKey, runsNow, type BatchPart } from "../../lib/backupList";
 import type { TranslationKey } from "../../lib/i18n";
 import type { ProgressState } from "../../lib/progress";
@@ -49,15 +50,6 @@ const BATCH_KEY: Record<EntryKind, string> = {
 };
 
 const SELECTION_KEY = "backup-selection";
-
-// A coded refusal says why the entry cannot go at all, except the one for a
-// section another task holds, which ends by itself like a running batch.
-function refusedAsBusy(err: unknown, res?: OkEnvelope): boolean {
-  if (err instanceof ApiError) {
-    return err.status === 409 && (!err.code || err.code === "domain-busy" || err.code === "offsite-busy" || err.code === "batch-busy" || err.code === "replica-busy");
-  }
-  return !!res && !res.ok && (res.error ?? "").toLowerCase().includes("already running");
-}
 
 /** What the note above the list says about a batch under way. */
 export interface BatchProgress {
@@ -159,16 +151,7 @@ export function useBulkActions({
   }
 
   async function backUpOne(item: BackupItem) {
-    let res: OkEnvelope | undefined;
-    let thrown: unknown;
-    try {
-      res = await ENTRY_KIND[item.kind].backup(item.key);
-    } catch (err) {
-      thrown = err;
-    }
-    if (res?.ok) return;
-    const message = thrown instanceof Error ? thrown.message : res?.error;
-    push(message ?? t("containers.backupStartFailed"), refusedAsBusy(thrown, res) ? "warn" : "fail");
+    await startEntryBackup(item, push, t);
   }
 
   async function cancelBackup(item: BackupItem, name: string) {

@@ -6442,6 +6442,9 @@ const ko: Partial<Translations> = {
   "rescue.task.clone": "디스크 복사",
   "rescue.task.cloneText": "디스크 하나를 다른 디스크에 바로 복사합니다. 예를 들어 더 큰 SSD로 옮길 때 쓸 수 있습니다. 백업은 필요 없습니다.",
   "rescue.clone.line": "복사할 디스크와 복사본을 받을 디스크를 고르세요.",
+  "quick.title": "빠른 검색",
+  "quick.placeholder": "페이지, 설정, 항목 검색",
+  "quick.openKit": "복구 키트 열기",
 };
 
 export default ko;

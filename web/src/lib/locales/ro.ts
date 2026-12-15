@@ -6453,6 +6453,9 @@ const ro: Partial<Translations> = {
   "rescue.task.clone": "Copiază un disc",
   "rescue.task.cloneText": "Copiază un disc direct pe altul, de exemplu pe un SSD mai mare. Nu ai nevoie de o copie de rezervă.",
   "rescue.clone.line": "Alege discul de copiat și discul care primește copia.",
+  "quick.title": "Căutare rapidă",
+  "quick.placeholder": "Caută pagini, setări și intrări",
+  "quick.openKit": "Deschide kitul de recuperare",
 };
 
 export default ro;

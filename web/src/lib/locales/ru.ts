@@ -6450,6 +6450,9 @@ const ru: Partial<Translations> = {
   "rescue.task.clone": "Копирование диска",
   "rescue.task.cloneText": "Скопируй один диск прямо на другой, например на SSD побольше. Резервная копия не нужна.",
   "rescue.clone.line": "Выбери диск для копирования и диск, на который попадёт копия.",
+  "quick.title": "Быстрый поиск",
+  "quick.placeholder": "Поиск по страницам, настройкам и записям",
+  "quick.openKit": "Открыть набор для восстановления",
 };
 
 export default ru;

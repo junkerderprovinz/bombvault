@@ -33,8 +33,6 @@ import { PageTitle } from "../components/PageTitle";
 import { zfsReaches } from "../components/zfs/ZFSConnectionCard";
 import { Card } from "./settings/shared";
 import {
-  ApiError,
-  backupEverythingNow,
   discoverAll,
   getSettings,
   listItems,
@@ -78,6 +76,7 @@ import { introDatabases } from "../lib/dbdump";
 import { useT } from "../lib/i18n";
 import { PAGE_SHELL_RESPONSIVE } from "../lib/pageShell";
 import { anyActive, busyPhraseKey, useProgress } from "../lib/progress";
+import { startFullBackup } from "../lib/entryBackup";
 import { useToast } from "../lib/toast";
 import { useAnomalyItems, useAnomalySummary, useOpenAnomalies } from "../lib/useAnomalies";
 import { useConfirm } from "../lib/useConfirm";
@@ -311,16 +310,8 @@ export function Backups() {
     // On a phone the corner is one tap from the thumb.
     if (!isDesktop && !(await confirm(t("home.newBackupConfirm"), { confirmKey: "settings.everythingTitle" }))) return;
     setStarting(true);
-    try {
-      const res = await backupEverythingNow();
-      if (res.ok) push(t("settings.everythingStarted"), "success");
-      else push(res.error ?? t("containers.backupStartFailed"), "fail");
-    } catch (err) {
-      if (err instanceof ApiError && err.status === 409) push(t("settings.everythingAlreadyRunning"), "warn");
-      else push(err instanceof Error ? err.message : t("containers.backupStartFailed"), "fail");
-    } finally {
-      setStarting(false);
-    }
+    await startFullBackup(push, t);
+    setStarting(false);
   }
 
   // A tile backs up what it shows and the schedule would run.

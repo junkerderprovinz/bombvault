@@ -6446,6 +6446,9 @@ const sr: Partial<Translations> = {
   "rescue.task.clone": "Копирај диск",
   "rescue.task.cloneText": "Копирај један диск директно на други, на пример на већи SSD. Резервна копија није потребна.",
   "rescue.clone.line": "Изабери диск за копирање и диск који добија копију.",
+  "quick.title": "Брза претрага",
+  "quick.placeholder": "Претражи странице, подешавања и ставке",
+  "quick.openKit": "Отвори комплет за опоравак",
 };
 
 export default sr;

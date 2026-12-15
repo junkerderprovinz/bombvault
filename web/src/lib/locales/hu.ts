@@ -6452,6 +6452,9 @@ const hu: Partial<Translations> = {
   "rescue.task.clone": "Lemez másolása",
   "rescue.task.cloneText": "Másolj egy lemezt közvetlenül egy másikra, például nagyobb SSD-re. Mentésre nincs szükség.",
   "rescue.clone.line": "Válaszd ki a másolandó lemezt és azt, amelyre a másolat kerül.",
+  "quick.title": "Gyorskeresés",
+  "quick.placeholder": "Oldalak, beállítások és bejegyzések keresése",
+  "quick.openKit": "A helyreállítási csomag megnyitása",
 };
 
 export default hu;

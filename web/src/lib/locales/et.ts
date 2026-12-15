@@ -6463,6 +6463,9 @@ const et: Partial<Translations> = {
   "rescue.task.clone": "Kopeeri ketas",
   "rescue.task.cloneText": "Kopeeri üks ketas otse teisele, näiteks suuremale SSD-le. Varukoopiat pole vaja.",
   "rescue.clone.line": "Vali kopeeritav ketas ja ketas, mis saab koopia.",
+  "quick.title": "Kiirotsing",
+  "quick.placeholder": "Otsi lehti, seadeid ja kirjeid",
+  "quick.openKit": "Ava taastekomplekt",
 };
 
 export default et;

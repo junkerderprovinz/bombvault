@@ -6450,6 +6450,9 @@ const cs: Partial<Translations> = {
   "rescue.task.clone": "Zkopírovat disk",
   "rescue.task.cloneText": "Zkopíruj jeden disk rovnou na druhý, třeba na větší SSD. Záloha není potřeba.",
   "rescue.clone.line": "Vyber disk ke zkopírování a disk, který dostane kopii.",
+  "quick.title": "Rychlé hledání",
+  "quick.placeholder": "Hledat stránky, nastavení a položky",
+  "quick.openKit": "Otevřít sadu pro obnovu",
 };
 
 export default cs;

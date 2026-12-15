@@ -6442,6 +6442,9 @@ const zh: Partial<Translations> = {
   "rescue.task.clone": "复制磁盘",
   "rescue.task.cloneText": "把一块磁盘直接复制到另一块上，比如换成更大的 SSD。不需要备份。",
   "rescue.clone.line": "选择要复制的磁盘和接收副本的磁盘。",
+  "quick.title": "快速搜索",
+  "quick.placeholder": "搜索页面、设置和条目",
+  "quick.openKit": "打开恢复工具包",
 };
 
 export default zh;
