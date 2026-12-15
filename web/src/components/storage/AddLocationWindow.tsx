@@ -1,5 +1,5 @@
-import { useEffect, useState, type CSSProperties } from "react";
-import { catalogPicker, type PickGroup } from "@glimstone/core";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { catalogPicker, type PickGroup, type TileMark } from "@glimstone/core";
 import { STORAGE_PROVIDERS, type StorageProviderId } from "@glimstone/core/storageProviders";
 import { PickerWindow, type PickerItem } from "@glimstone/react/PickerWindow";
 import type { WindowAction } from "@glimstone/react/Window";
@@ -30,6 +30,7 @@ import { useLocalNames } from "../../lib/useLocalName";
 import { offsiteTargetsChanged } from "../../lib/useOffsiteTargets";
 import { usePlacementOptions } from "../../lib/usePlacementOptions";
 import { useRcloneRemotes } from "../../lib/useRcloneRemotes";
+import { BrandLine } from "../BrandLine";
 import { Button } from "../Button";
 import { RCLONE_MARK, providerName, storageEntry, storageGlyph } from "../destinations/providers";
 import { FolderBody, ProtectBody, RecoveryBody, SignInBody, type DestinationWords } from "../destinations/steps";
@@ -37,14 +38,14 @@ import { useDestinationDraft } from "../destinations/useDestinationDraft";
 import { receiverTile, useGroupOffers } from "../destinations/useGroupOffers";
 import { IconForward, IconSave } from "../glyphs";
 import { InfoBubble } from "../InfoBubble";
-import { IconCheck, IconCloud, IconPencil } from "../navGlyphs";
+import { IconCheck, IconCloud, IconLocal, IconPencil } from "../navGlyphs";
 import { itemName } from "../placement/NewTargetQuestion";
 import { Selector } from "../Selector";
 import { verdictKey } from "../TestButton";
 import { Toggle } from "../Toggle";
 import { OwnRcloneWindow } from "./OwnRcloneWindow";
 import { DomainGlyph } from "./rows";
-import { StepCard } from "./StepCard";
+import { StepSection } from "./StepSection";
 
 const WORDS: DestinationWords = {
   folderTip: "storage.add.folderTip",
@@ -75,6 +76,13 @@ interface SectionChoice {
   /** Why the new place cannot be switched on for the section. */
   locked?: string;
   preview?: TargetPreview;
+}
+
+/** The mark a picked provider stands in above the form: its brand, or the glyph of its kind. */
+function providerMark(id: string, route: string): TileMark | ReactNode {
+  if (route === "path") return <IconLocal />;
+  const entry = storageEntry(id);
+  return entry?.mark ?? storageGlyph(entry?.glyph);
 }
 
 /** switchOnFor switches a new location on for a section and answers why it
@@ -349,41 +357,40 @@ export function AddLocationWindow({
             active={String(shown)}
             onChange={(id) => setStep(Number(id))}
           />
-          {shown > 2 && (
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-card bg-stone-surface2 px-4 py-3">
-              <span className="inline-flex text-statusOk">
-                <IconCheck />
-              </span>
-              <span className="min-w-0 flex-1 text-sm text-stone-text wrap-break-word">
-                <b className="font-semibold">{draft.name.trim() || label}</b>
-                {" · "}
-                {t(picked?.route === "path" ? "storage.localFolder" : "storage.add.connected")}
-              </span>
-              <Button label={t("storage.add.change")} labelKey="storage.add.change" glyph={<IconPencil />} tone="neutral" onClick={() => setStep(2)} />
-            </div>
+          {picked && (
+            <BrandLine
+              mark={providerMark(picked.id, picked.route)}
+              name={draft.name.trim() || label}
+              sub={shown > 2 ? t(picked.route === "path" ? "storage.localFolder" : "storage.add.connected") : undefined}
+              end={
+                shown > 2 ? (
+                  <Button label={t("storage.add.change")} labelKey="storage.add.change" glyph={<IconPencil />} tone="neutral" onClick={() => setStep(2)} />
+                ) : undefined
+              }
+            />
           )}
           {shown === 2 && (
-            <StepCard title={t("storage.add.signIn").replace("{name}", () => label)}>
+            <StepSection title={t("storage.add.signIn").replace("{name}", () => label)}>
               <SignInBody draft={draft} providerLabel={label} />
-            </StepCard>
+            </StepSection>
           )}
           {shown === 3 && (
-            <StepCard title={t("storage.folder")} tip={t(WORDS.folderTip)}>
+            <StepSection title={t("storage.folder")} tip={t(WORDS.folderTip)}>
               <FolderBody draft={draft} />
-            </StepCard>
+            </StepSection>
           )}
           {shown === 4 && (
             <>
-              <StepCard title={t("storage.add.protect")}>
+              <StepSection title={t("storage.add.protect")}>
                 <ProtectBody draft={draft} providerLabel={label} words={WORDS} />
-              </StepCard>
-              <StepCard title={t("storage.add.emergency")}>
+              </StepSection>
+              <StepSection title={t("storage.add.emergency")}>
                 <RecoveryBody draft={draft} providerLabel={label} words={WORDS} />
-              </StepCard>
+              </StepSection>
             </>
           )}
           {shown === 5 && (
-            <StepCard title={t("storage.add.sections")} tip={t("storage.add.sectionsHint")}>
+            <StepSection title={t("storage.add.sections")} tip={t("storage.add.sectionsHint")}>
               {choices.map(({ domain, locked, preview }, i) => {
                 const left = preview?.formerlyExcluded.map((e) => itemName(e.identity)) ?? [];
                 const on = !locked && !off.includes(domain);
@@ -417,7 +424,7 @@ export function AddLocationWindow({
                   </div>
                 );
               })}
-            </StepCard>
+            </StepSection>
           )}
         </div>
       )}

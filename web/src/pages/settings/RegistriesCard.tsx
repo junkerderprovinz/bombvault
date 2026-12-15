@@ -187,6 +187,7 @@ function AddRegistryWindow({ onSave, onClose }: { onSave: SaveEntry; onClose: ()
     <PickerWindow
       title={picked === null ? t("settings.registryAdd") : t("tile.registry.addTitle").replace("{name}", () => name)}
       hint={t("settings.registriesHint")}
+      search={false}
       items={items}
       groups={groups}
       text={{

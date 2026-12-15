@@ -292,7 +292,7 @@ describe("the Restore tile", () => {
     expect(registries().getByText(en["settings.registriesEmpty"])).toBeTruthy();
   });
 
-  it("offers the registries as tiles in three groups, with a search", async () => {
+  it("offers the registries as tiles in three groups, without a search", async () => {
     await renderTile(RestorePage);
     openPicker();
     for (const key of ["tile.registry.public", "tile.registry.selfHosted", "tile.registry.cloud"] as const) {
@@ -301,12 +301,7 @@ describe("the Restore tile", () => {
     expect(dialog().getByRole("button", { name: "Docker Hub docker.io" })).toBeTruthy();
     expect(dialog().getByRole("button", { name: `${en["tile.registry.other"]} ${en["tile.registry.ownAddress"]}` })).toBeTruthy();
 
-    fireEvent.change(dialog().getByRole("searchbox"), { target: { value: "gite" } });
-    expect(dialog().queryByRole("button", { name: /Docker Hub/ })).toBeNull();
-    expect(dialog().getByRole("button", { name: /Gitea/ })).toBeTruthy();
-
-    fireEvent.change(dialog().getByRole("searchbox"), { target: { value: "zzz" } });
-    expect(dialog().getByText(en["tile.registry.noMatch"])).toBeTruthy();
+    expect(dialog().queryByRole("searchbox")).toBeNull();
   });
 
   it("goes from a tile to its form and back", async () => {

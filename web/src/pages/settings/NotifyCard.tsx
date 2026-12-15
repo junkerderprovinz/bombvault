@@ -7,6 +7,7 @@ import { ConnectionRow, type ConnectionTest } from "@glimstone/react/ConnectionR
 import { PickerWindow } from "@glimstone/react/PickerWindow";
 import { Window, type WindowAction } from "@glimstone/react/Window";
 import { EmptyState } from "@glimstone/react/EmptyState";
+import { BrandLine } from "../../components/BrandLine";
 import { Button } from "../../components/Button";
 import { Exceptions } from "../../components/Exceptions";
 import { InfoBubble } from "../../components/InfoBubble";
@@ -512,6 +513,7 @@ function AddChannelWindow({
     <PickerWindow
       title={t("notify.add")}
       hint={t("notify.channelsHint")}
+      search={false}
       {...channelPicker(t, lang, desktop)}
       text={{
         search: t("notify.search"),
@@ -531,7 +533,12 @@ function AddChannelWindow({
       onBack={onBack}
       onClose={onClose}
     >
-      {channel ? children : undefined}
+      {channel ? (
+        <>
+          <BrandLine mark={channelMark(channel.kind)} name={t(KIND_LABEL[channel.kind])} />
+          {children}
+        </>
+      ) : undefined}
     </PickerWindow>
   );
 }
