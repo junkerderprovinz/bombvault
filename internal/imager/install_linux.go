@@ -11,14 +11,25 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"time"
+
+	"github.com/junkerderprovinz/bombvault/internal/stage"
 )
 
-// installScript runs as root through pkexec. It only copies the helper out
-// of the app into a root-owned place and hands over to that copy; nothing
-// it runs comes from a folder the user can write to.
+// installScript runs as root through pkexec. It checks the staged copies
+// of the app's programs against their SHA-256 sums, copies the helper
+// into a root-owned place and hands over to that copy, so nothing it runs
+// comes from a folder the user can write to. $1 is the helper, $2 the user's
+// id, $3 restic, $4 rclone or empty, and $5 to $7 the sums of the three.
 const installScript = `set -eu
+check() {
+	echo "$1  $2" | sha256sum -c --status - || { echo "the copy of $2 does not match" >&2; exit 1; }
+}
+check "$6" "$3"
+[ -z "$4" ] || check "$7" "$4"
 install -d -m 0755 -o root -g root ` + LibDir + `
 install -m 0755 -o root -g root "$1" ` + Binary + `.new
+check "$5" ` + Binary + `.new
 mv -f ` + Binary + `.new ` + Binary + `
 exec ` + Binary + ` setup --uid "$2" --restic "$3" --rclone "$4"
 `
@@ -39,20 +50,72 @@ func Installed() bool {
 }
 
 // Install sets the helper up for the user running this, asking for an
-// administrator's password once through pkexec.
+// administrator's password once through pkexec, and fails when the helper
+// does not come up afterwards.
 func Install(ctx context.Context, from From) error {
-	for _, prog := range [][2]string{{"bombvault-imager", from.Imager}, {"restic", from.Restic}} {
-		name, p := prog[0], prog[1]
-		if p == "" {
-			return fmt.Errorf("the app is missing %s", name)
+	return install(ctx, from, runPkexec, checkHelper)
+}
+
+func runPkexec(ctx context.Context, args ...string) error {
+	return pkexec(exec.CommandContext(ctx, "pkexec", args...)) //nolint:gosec // G204: a fixed script, the staged copies and their sums are its arguments
+}
+
+// install stages the programs where root can read them. Inside an AppImage
+// they may lie in a FUSE mount that refuses every other user, root included.
+func install(ctx context.Context, from From, run func(ctx context.Context, args ...string) error, up func(context.Context) error) error {
+	progs := []struct{ name, path string }{{"bombvault-imager", from.Imager}, {"restic", from.Restic}, {"rclone", from.Rclone}}
+	for _, p := range progs[:2] {
+		if p.path == "" {
+			return fmt.Errorf("the app is missing %s", p.name)
 		}
-		if _, err := os.Stat(p); err != nil {
-			return fmt.Errorf("the app is missing %s: %w", name, err)
+		if _, err := os.Stat(p.path); err != nil {
+			return fmt.Errorf("the app is missing %s: %w", p.name, err)
 		}
 	}
-	cmd := exec.CommandContext(ctx, "pkexec", "/bin/sh", "-c", installScript, "sh", //nolint:gosec // G204: a fixed script, the paths are its arguments
-		from.Imager, strconv.Itoa(os.Getuid()), from.Restic, from.Rclone)
-	return pkexec(cmd)
+	dir, cleanup, err := stage.Dir()
+	if err != nil {
+		return err
+	}
+	defer cleanup()
+	var paths, sums [3]string
+	for i, p := range progs {
+		if p.path == "" {
+			continue
+		}
+		if _, err := os.Stat(p.path); err != nil {
+			continue
+		}
+		if paths[i], sums[i], err = stage.Program(dir, p.path); err != nil {
+			return fmt.Errorf("%s: %w", p.name, err)
+		}
+	}
+	err = run(ctx, "/bin/sh", "-c", installScript, "sh",
+		paths[0], strconv.Itoa(os.Getuid()), paths[1], paths[2], sums[0], sums[1], sums[2])
+	if err != nil {
+		return err
+	}
+	return up(ctx)
+}
+
+// helloTimeout is how long a helper may take to answer its first request.
+var helloTimeout = 20 * time.Second
+
+// checkHelper starts the helper through its socket and waits for its
+// greeting, so a unit that cannot run shows up at setup. The reason is the
+// last error the unit logged.
+func checkHelper(ctx context.Context) error {
+	c, err := Source{}.dial(ctx)
+	if err == nil {
+		return c.Close()
+	}
+	reason := ""
+	if out, jerr := exec.CommandContext(ctx, "journalctl", "-u", Unit+".service", "-n", "3", "--no-pager", "-o", "cat").Output(); jerr == nil { //nolint:gosec // G204: fixed arguments
+		reason = strings.TrimSpace(string(out))
+	}
+	if reason == "" {
+		return fmt.Errorf("the disk image helper was set up but does not start: %w", err)
+	}
+	return fmt.Errorf("the disk image helper was set up but does not start: %w (%s)", err, reason)
 }
 
 // Uninstall removes the helper, asking for an administrator's password
