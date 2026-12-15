@@ -206,7 +206,7 @@ describe("running", () => {
     await screen.findByRole("option", { name: /plex: Back up now/ });
     fireEvent.keyDown(field(), { key: "Enter" });
     await waitFor(() => expect(backupNow).toHaveBeenCalledWith("plex"));
-    expect(pushed).toContainEqual({ message: en["containers.backupStarted"], severity: "success" });
+    expect(pushed).toEqual([]);
   });
 
   it("reports a refused backup the way the Backups page does", async () => {

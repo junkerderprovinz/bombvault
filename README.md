@@ -153,7 +153,7 @@ If it has earned a place on your server or computer, toss a coin to your knight:
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/screenshots/settings.png" alt="BombVault Settings: fourteen tiles from General to Info" width="100%">
-  <br><em>Settings as fourteen tiles (General · Look · Schedule · Storage locations · Restore · Notifications · Verify · Security · Instances · Pairing · Integrations · Apps · System · Info), with a search over all of them on / or Ctrl+K. Nothing here has a Save button; every change is written as you make it.</em>
+  <br><em>Settings as fourteen tiles (General · Look · Schedule · Storage locations · Restore · Notifications · Verify · Security · Instances · Pairing · Integrations · Apps · System · Info), with a search over all of them on /, and Ctrl+K for a quick search over every page and entry. Nothing here has a Save button; every change is written as you make it.</em>
 </p>
 
 <br>

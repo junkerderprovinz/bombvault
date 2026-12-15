@@ -18,9 +18,8 @@ export function refusedAsBusy(err: unknown, res?: OkEnvelope): boolean {
 }
 
 /** startEntryBackup starts the backup of one entry and reports a refusal. A
- *  start that went through reports on the entry's own row. It returns whether
- *  the backup started. */
-export async function startEntryBackup(item: BackupItem, push: Push, t: T): Promise<boolean> {
+ *  start that went through reports on the entry's own row. */
+export async function startEntryBackup(item: BackupItem, push: Push, t: T): Promise<void> {
   let res: OkEnvelope | undefined;
   let thrown: unknown;
   try {
@@ -28,10 +27,9 @@ export async function startEntryBackup(item: BackupItem, push: Push, t: T): Prom
   } catch (err) {
     thrown = err;
   }
-  if (res?.ok) return true;
+  if (res?.ok) return;
   const message = thrown instanceof Error ? thrown.message : res?.error;
   push(message ?? t("containers.backupStartFailed"), refusedAsBusy(thrown, res) ? "warn" : "fail");
-  return false;
 }
 
 /** startFullBackup starts the backup of every section in turn. */

@@ -2,7 +2,7 @@
 
 **Ayarlar** on dört kutucuktan oluşur. Her kutucuk bir kart sayfasıdır ve her değişiklik yapıldığı anda yazılır, kontrolde kısa bir parlama görünür, sunucu reddederse sallanma. Birkaç pencerede **Kaydet** düğmesi kalır, çünkü yarım kaydetmek güvenli olmazdı, örneğin bir oturum açma ya da giriş parolası. Açıklamalar her kontrolün yanındaki (i) balonlarındadır.
 
-Ayarların herhangi bir yerinde `/` ya da Ctrl+K'ya basarak hepsinde arama yapabilirsin, sayfaların önceki sürümlerde taşıdığı adlarla da. Kutucukların sırası **Görünüm** altında değiştirilebilir. Sayfanın yanındaki bir kutucuk sütununun onu sıkıştıracağı yerde, örneğin yaklaşık 1200 piksel genişliğinde bir pencerede ya da telefonda, kutucuklar sayfanın üstünde yana kayan bir şeride dönüşür.
+Ayarların herhangi bir yerinde `/` tuşuna basarak hepsinde arama yapabilirsin, sayfaların önceki sürümlerde taşıdığı adlarla da. Ctrl+K (Mac'te Cmd+K) tüm sayfalarda, ayarlarda ve girdilerde hızlı aramayı açar. Kutucukların sırası **Görünüm** altında değiştirilebilir. Sayfanın yanındaki bir kutucuk sütununun onu sıkıştıracağı yerde, örneğin yaklaşık 1200 piksel genişliğinde bir pencerede ya da telefonda, kutucuklar sayfanın üstünde yana kayan bir şeride dönüşür.
 
 ![Genel kutucuğu açık Ayarlar.](assets/screenshots/getting-started/settings-rail-dark.png#only-dark)
 ![Genel kutucuğu açık Ayarlar.](assets/screenshots/getting-started/settings-rail-light.png#only-light)

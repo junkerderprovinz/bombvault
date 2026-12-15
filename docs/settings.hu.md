@@ -2,7 +2,7 @@
 
 A **Beállítások** tizennégy csempéből állnak. Minden csempe egy kártyákból álló oldal, és minden változás azonnal kiíródik, ahogy megteszed, a vezérlő rövid felvillanásával, vagy megrázkódásával, ha a szerver elutasítja. Néhány ablak megtartja a **Mentés** gombot, mert félkészen elmenteni veszélyes lenne, például egy bejelentkezést vagy a belépési jelszót. A magyarázatok az egyes vezérlők melletti (i) buborékokban vannak.
 
-A beállításokban bárhol a `/` vagy a Ctrl+K lenyomásával mindben kereshetsz, a korábbi verziókban használt oldalnevekre is. A csempék sorrendje a **Megjelenés** alatt módosítható. Ahol az oldal melletti csempeoszlop összeszorítaná az oldalt, például egy kb. 1200 pixel széles ablakban vagy telefonon, a csempék az oldal fölötti sávvá válnak, amely oldalra görgethető.
+A beállításokban bárhol a `/` lenyomásával mindben kereshetsz, a korábbi verziókban használt oldalnevekre is. A Ctrl+K (Macen Cmd+K) megnyitja a gyorskeresést az összes oldalon, beállításban és bejegyzésben. A csempék sorrendje a **Megjelenés** alatt módosítható. Ahol az oldal melletti csempeoszlop összeszorítaná az oldalt, például egy kb. 1200 pixel széles ablakban vagy telefonon, a csempék az oldal fölötti sávvá válnak, amely oldalra görgethető.
 
 ![A Beállítások az Általános csempével megnyitva.](assets/screenshots/getting-started/settings-rail-dark.png#only-dark)
 ![A Beállítások az Általános csempével megnyitva.](assets/screenshots/getting-started/settings-rail-light.png#only-light)

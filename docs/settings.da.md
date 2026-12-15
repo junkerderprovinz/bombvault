@@ -2,7 +2,7 @@
 
 **Indstillinger** er fjorten fliser. Hver flise er en side med kort, og hver ændring skrives, mens du laver den, med et kort blink på kontrollen eller et ryst, når serveren afviser den. Nogle få vinduer har en **Gem**-knap, fordi det ville være usikkert at gemme dem halvfærdige, for eksempel en tilmelding eller loginadgangskoden. Forklaringer står i (i)-boblerne ved siden af hver kontrol.
 
-Tryk på `/` eller Ctrl+K hvor som helst i indstillingerne for at søge i dem alle, også efter de navne, siderne havde i tidligere versioner. Rækkefølgen af fliserne kan ændres under **Udseende**. Hvor en kolonne af fliser ved siden af siden ville presse den, som i et vindue på omkring 1200 pixel eller på en telefon, bliver fliserne til en stribe over siden, der ruller sidelæns.
+Tryk på `/` hvor som helst i indstillingerne for at søge i dem alle, også efter de navne, siderne havde i tidligere versioner. Ctrl+K (Cmd+K på en Mac) åbner hurtig søgning i alle sider, indstillinger og poster. Rækkefølgen af fliserne kan ændres under **Udseende**. Hvor en kolonne af fliser ved siden af siden ville presse den, som i et vindue på omkring 1200 pixel eller på en telefon, bliver fliserne til en stribe over siden, der ruller sidelæns.
 
 ![Indstillinger med flisen Generelt åben.](assets/screenshots/getting-started/settings-rail-dark.png#only-dark)
 ![Indstillinger med flisen Generelt åben.](assets/screenshots/getting-started/settings-rail-light.png#only-light)

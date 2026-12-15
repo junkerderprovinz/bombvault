@@ -77,7 +77,7 @@ export function QuickSearch({ settings, desktopApp }: { settings: Settings | nul
       navigate(target.to, target.jump ? { state: { jump: target.jump } } : undefined);
     } else if (target.do === "backUp") {
       if (target.item.kind === "container" && !(await stopAcknowledged(confirm, t))) return;
-      if (await startEntryBackup(target.item, push, t)) push(t("containers.backupStarted"), "success");
+      await startEntryBackup(target.item, push, t);
     } else {
       // On a phone the corner is one tap from the thumb, so it asks first.
       if (!isDesktop && !(await confirm(t("home.newBackupConfirm"), { confirmKey: "settings.everythingTitle" }))) return;
