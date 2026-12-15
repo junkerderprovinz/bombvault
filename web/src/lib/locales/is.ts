@@ -6519,6 +6519,13 @@ const is: Partial<Translations> = {
   "quick.title": "Hraðleit",
   "quick.placeholder": "Leita að síðum, stillingum og færslum",
   "quick.openKit": "Opna endurheimtarpakkann",
+  "restoreRetry.button": "Reyna aftur þau sem mistókust ({n})",
+  "restoreRetry.will": "Reynt verður aftur: {names}",
+  "restoreRetry.of": "Þessi endurheimt endurtók færslur sem mistókust í fyrri endurheimt.",
+  "restoreRetry.failed": "Ekki tókst að hefja nýju tilraunina.",
+  "restoreRetry.unreadable": "Það sem beðið var um fyrir þessa færslu var ekki vistað.",
+  "restoreRetry.title": "Reyna aftur færslur sem mistókust",
+  "restoreRetry.hint": "Sömu afrit og sömu valkostir og áður.",
 };
 
 export default is;

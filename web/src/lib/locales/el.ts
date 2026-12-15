@@ -6509,6 +6509,13 @@ const el: Partial<Translations> = {
   "quick.title": "Γρήγορη αναζήτηση",
   "quick.placeholder": "Αναζήτηση σελίδων, ρυθμίσεων και εγγραφών",
   "quick.openKit": "Άνοιγμα του κιτ ανάκτησης",
+  "restoreRetry.button": "Επανάληψη των αποτυχημένων ({n})",
+  "restoreRetry.will": "Θα επαναληφθούν: {names}",
+  "restoreRetry.of": "Αυτή η επαναφορά επανέλαβε τις αποτυχημένες εγγραφές μιας προηγούμενης.",
+  "restoreRetry.failed": "Η νέα προσπάθεια δεν μπόρεσε να ξεκινήσει.",
+  "restoreRetry.unreadable": "Αυτό που ζητήθηκε για αυτή την εγγραφή δεν αποθηκεύτηκε.",
+  "restoreRetry.title": "Επανάληψη των αποτυχημένων εγγραφών",
+  "restoreRetry.hint": "Τα ίδια αντίγραφα ασφαλείας και οι ίδιες επιλογές όπως πριν.",
 };
 
 export default el;

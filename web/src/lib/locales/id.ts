@@ -6519,6 +6519,13 @@ const id: Partial<Translations> = {
   "quick.title": "Pencarian cepat",
   "quick.placeholder": "Cari halaman, pengaturan, dan entri",
   "quick.openKit": "Buka kit pemulihan",
+  "restoreRetry.button": "Coba lagi yang gagal ({n})",
+  "restoreRetry.will": "Akan dicoba lagi: {names}",
+  "restoreRetry.of": "Pemulihan ini mengulang entri yang gagal dari pemulihan sebelumnya.",
+  "restoreRetry.failed": "Percobaan ulang tidak dapat dimulai.",
+  "restoreRetry.unreadable": "Apa yang diminta untuk entri ini tidak tersimpan.",
+  "restoreRetry.title": "Coba lagi entri yang gagal",
+  "restoreRetry.hint": "Cadangan dan pilihan yang sama seperti sebelumnya.",
 };
 
 export default id;

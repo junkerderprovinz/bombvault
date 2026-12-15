@@ -6520,6 +6520,13 @@ const eu: Partial<Translations> = {
   "quick.title": "Bilaketa azkarra",
   "quick.placeholder": "Bilatu orriak, ezarpenak eta sarrerak",
   "quick.openKit": "Ireki berreskuratze-kita",
+  "restoreRetry.button": "Saiatu berriro huts egindakoak ({n})",
+  "restoreRetry.will": "Berriro saiatuko dira: {names}",
+  "restoreRetry.of": "Berrezarpen honek lehenagoko baten huts egindako sarrerak errepikatu ditu.",
+  "restoreRetry.failed": "Ezin izan da saiakera berria hasi.",
+  "restoreRetry.unreadable": "Sarrera honetarako eskatutakoa ez zen gorde.",
+  "restoreRetry.title": "Saiatu berriro huts egindako sarrerak",
+  "restoreRetry.hint": "Aurreko segurtasun-kopia berberak eta aukera berberak.",
 };
 
 export default eu;

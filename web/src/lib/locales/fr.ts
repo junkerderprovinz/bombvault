@@ -6509,6 +6509,13 @@ const fr: Partial<Translations> = {
   "quick.title": "Recherche rapide",
   "quick.placeholder": "Rechercher des pages, des paramètres et des entrées",
   "quick.openKit": "Ouvrir le kit de récupération",
+  "restoreRetry.button": "Réessayer les échecs ({n})",
+  "restoreRetry.will": "Seront réessayés : {names}",
+  "restoreRetry.of": "Cette restauration a repris les éléments en échec d'une restauration précédente.",
+  "restoreRetry.failed": "Le nouvel essai n'a pas pu démarrer.",
+  "restoreRetry.unreadable": "Ce qui avait été demandé pour cet élément n'a pas été conservé.",
+  "restoreRetry.title": "Réessayer les éléments en échec",
+  "restoreRetry.hint": "Les mêmes sauvegardes et les mêmes choix qu'avant.",
 };
 
 export default fr;

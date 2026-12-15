@@ -6520,6 +6520,13 @@ const bg: Partial<Translations> = {
   "quick.title": "Бързо търсене",
   "quick.placeholder": "Търсене в страници, настройки и записи",
   "quick.openKit": "Отвори комплекта за възстановяване",
+  "restoreRetry.button": "Повтори неуспешните ({n})",
+  "restoreRetry.will": "За повторение: {names}",
+  "restoreRetry.of": "Това възстановяване повтори неуспешните записи от по-ранно.",
+  "restoreRetry.failed": "Повторният опит не можа да започне.",
+  "restoreRetry.unreadable": "Това, което е било заявено за този запис, не е запазено.",
+  "restoreRetry.title": "Повтори неуспешните записи",
+  "restoreRetry.hint": "Същите архиви и същите избори като преди.",
 };
 
 export default bg;

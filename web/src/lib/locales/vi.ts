@@ -6499,6 +6499,13 @@ const vi: Partial<Translations> = {
   "quick.title": "Tìm nhanh",
   "quick.placeholder": "Tìm trang, cài đặt và mục",
   "quick.openKit": "Mở bộ khôi phục",
+  "restoreRetry.button": "Thử lại các mục lỗi ({n})",
+  "restoreRetry.will": "Sẽ thử lại: {names}",
+  "restoreRetry.of": "Lần khôi phục này đã lặp lại các mục lỗi của lần trước.",
+  "restoreRetry.failed": "Không thể bắt đầu lần thử lại.",
+  "restoreRetry.unreadable": "Những gì đã yêu cầu cho mục này chưa được lưu.",
+  "restoreRetry.title": "Thử lại các mục lỗi",
+  "restoreRetry.hint": "Cùng bản sao lưu và cùng lựa chọn như trước.",
 };
 
 export default vi;

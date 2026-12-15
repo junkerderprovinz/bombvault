@@ -6507,6 +6507,13 @@ const cs: Partial<Translations> = {
   "quick.title": "Rychlé hledání",
   "quick.placeholder": "Hledat stránky, nastavení a položky",
   "quick.openKit": "Otevřít sadu pro obnovu",
+  "restoreRetry.button": "Zkusit znovu neúspěšné ({n})",
+  "restoreRetry.will": "Zkusí se znovu: {names}",
+  "restoreRetry.of": "Toto obnovení zopakovalo neúspěšné položky dřívějšího obnovení.",
+  "restoreRetry.failed": "Nový pokus se nepodařilo spustit.",
+  "restoreRetry.unreadable": "To, co bylo pro tuto položku zadáno, se neuložilo.",
+  "restoreRetry.title": "Zkusit znovu neúspěšné položky",
+  "restoreRetry.hint": "Stejné zálohy a stejné volby jako dřív.",
 };
 
 export default cs;

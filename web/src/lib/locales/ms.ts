@@ -6520,6 +6520,13 @@ const ms: Partial<Translations> = {
   "quick.title": "Carian pantas",
   "quick.placeholder": "Cari halaman, tetapan dan entri",
   "quick.openKit": "Buka kit pemulihan",
+  "restoreRetry.button": "Cuba semula yang gagal ({n})",
+  "restoreRetry.will": "Akan dicuba semula: {names}",
+  "restoreRetry.of": "Pemulihan ini mengulang entri yang gagal daripada pemulihan terdahulu.",
+  "restoreRetry.failed": "Percubaan semula tidak dapat dimulakan.",
+  "restoreRetry.unreadable": "Apa yang diminta untuk entri ini tidak disimpan.",
+  "restoreRetry.title": "Cuba semula entri yang gagal",
+  "restoreRetry.hint": "Sandaran dan pilihan yang sama seperti sebelum ini.",
 };
 
 export default ms;

@@ -6519,6 +6519,13 @@ const lt: Partial<Translations> = {
   "quick.title": "Greita paieška",
   "quick.placeholder": "Ieškoti puslapių, nustatymų ir įrašų",
   "quick.openKit": "Atidaryti atkūrimo rinkinį",
+  "restoreRetry.button": "Kartoti nepavykusius ({n})",
+  "restoreRetry.will": "Bus bandoma iš naujo: {names}",
+  "restoreRetry.of": "Šis atkūrimas pakartojo ankstesnio atkūrimo nepavykusius įrašus.",
+  "restoreRetry.failed": "Naujo bandymo nepavyko pradėti.",
+  "restoreRetry.unreadable": "Tai, ko buvo prašoma šiam įrašui, neišsaugota.",
+  "restoreRetry.title": "Kartoti nepavykusius įrašus",
+  "restoreRetry.hint": "Tos pačios atsarginės kopijos ir tie patys pasirinkimai kaip anksčiau.",
 };
 
 export default lt;

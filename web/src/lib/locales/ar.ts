@@ -6510,6 +6510,13 @@ const ar: Partial<Translations> = {
   "quick.title": "بحث سريع",
   "quick.placeholder": "ابحث في الصفحات والإعدادات والعناصر",
   "quick.openKit": "فتح حقيبة الاستعادة",
+  "restoreRetry.button": "إعادة محاولة الفاشلة ({n})",
+  "restoreRetry.will": "ستُعاد المحاولة لـ: {names}",
+  "restoreRetry.of": "أعادت هذه الاستعادة محاولة العناصر الفاشلة من استعادة سابقة.",
+  "restoreRetry.failed": "تعذّر بدء إعادة المحاولة.",
+  "restoreRetry.unreadable": "لم يُحفظ ما طُلب لهذا العنصر.",
+  "restoreRetry.title": "إعادة محاولة العناصر الفاشلة",
+  "restoreRetry.hint": "النسخ الاحتياطية نفسها والخيارات نفسها كما في السابق.",
 };
 
 export default ar;

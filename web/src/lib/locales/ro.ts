@@ -6510,6 +6510,13 @@ const ro: Partial<Translations> = {
   "quick.title": "Căutare rapidă",
   "quick.placeholder": "Caută pagini, setări și intrări",
   "quick.openKit": "Deschide kitul de recuperare",
+  "restoreRetry.button": "Reîncearcă cele eșuate ({n})",
+  "restoreRetry.will": "Vor fi reîncercate: {names}",
+  "restoreRetry.of": "Această restaurare a repetat intrările eșuate ale uneia anterioare.",
+  "restoreRetry.failed": "Reîncercarea nu a putut porni.",
+  "restoreRetry.unreadable": "Ce s-a cerut pentru această intrare nu a fost salvat.",
+  "restoreRetry.title": "Reîncearcă intrările eșuate",
+  "restoreRetry.hint": "Aceleași copii de rezervă și aceleași alegeri ca înainte.",
 };
 
 export default ro;

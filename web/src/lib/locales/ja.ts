@@ -6499,6 +6499,13 @@ const ja: Partial<Translations> = {
   "quick.title": "クイック検索",
   "quick.placeholder": "ページ、設定、項目を検索",
   "quick.openKit": "リカバリーキットを開く",
+  "restoreRetry.button": "失敗したものを再試行 ({n})",
+  "restoreRetry.will": "再試行する項目: {names}",
+  "restoreRetry.of": "この復元は、以前の復元で失敗した項目をやり直しました。",
+  "restoreRetry.failed": "再試行を開始できませんでした。",
+  "restoreRetry.unreadable": "この項目に指定した内容は保存されていません。",
+  "restoreRetry.title": "失敗した項目を再試行",
+  "restoreRetry.hint": "前回と同じバックアップ、同じ選択です。",
 };
 
 export default ja;

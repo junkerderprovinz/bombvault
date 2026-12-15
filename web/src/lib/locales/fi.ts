@@ -6509,6 +6509,13 @@ const fi: Partial<Translations> = {
   "quick.title": "Pikahaku",
   "quick.placeholder": "Hae sivuja, asetuksia ja kohteita",
   "quick.openKit": "Avaa palautuspaketti",
+  "restoreRetry.button": "Yritä epäonnistuneita uudelleen ({n})",
+  "restoreRetry.will": "Yritetään uudelleen: {names}",
+  "restoreRetry.of": "Tämä palautus toisti aiemman palautuksen epäonnistuneet kohteet.",
+  "restoreRetry.failed": "Uutta yritystä ei voitu aloittaa.",
+  "restoreRetry.unreadable": "Tälle kohteelle pyydettyä ei tallennettu.",
+  "restoreRetry.title": "Yritä epäonnistuneita kohteita uudelleen",
+  "restoreRetry.hint": "Samat varmuuskopiot ja samat valinnat kuin aiemmin.",
 };
 
 export default fi;

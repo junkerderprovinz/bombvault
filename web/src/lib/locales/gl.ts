@@ -6520,6 +6520,13 @@ const gl: Partial<Translations> = {
   "quick.title": "Busca rápida",
   "quick.placeholder": "Busca páxinas, configuración e entradas",
   "quick.openKit": "Abrir o kit de recuperación",
+  "restoreRetry.button": "Reintentar os fallidos ({n})",
+  "restoreRetry.will": "Reintentarase: {names}",
+  "restoreRetry.of": "Esta restauración repetiu as entradas fallidas dunha anterior.",
+  "restoreRetry.failed": "Non se puido iniciar o reintento.",
+  "restoreRetry.unreadable": "Non se gardou o que se pediu para esta entrada.",
+  "restoreRetry.title": "Reintentar as entradas fallidas",
+  "restoreRetry.hint": "As mesmas copias e as mesmas opcións que antes.",
 };
 
 export default gl;

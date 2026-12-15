@@ -144,6 +144,11 @@ var pairedRoutes = map[string]bool{
 	// folder only while it holds nothing.
 	"POST /api/restore/check":                     true,
 	"POST /api/restore/cancel":                    true,
+	"POST /api/restore/batches":                   true,
+	"GET /api/restore/batches/{id}":               true,
+	"GET /api/restore/batches/for-run/{runId}":    true,
+	"PUT /api/restore/batches/{id}/items/{idx}":   true,
+	"POST /api/restore/batches/{id}/retry":        true,
 	"POST /api/containers/{name}/restore":         true,
 	"POST /api/containers/{name}/restore-files":   true,
 	"POST /api/containers/{name}/restore-to":      true,

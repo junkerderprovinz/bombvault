@@ -6499,6 +6499,13 @@ const zh: Partial<Translations> = {
   "quick.title": "快速搜索",
   "quick.placeholder": "搜索页面、设置和条目",
   "quick.openKit": "打开恢复工具包",
+  "restoreRetry.button": "重试失败的项目 ({n})",
+  "restoreRetry.will": "将重试：{names}",
+  "restoreRetry.of": "这次恢复重新处理了之前恢复中失败的项目。",
+  "restoreRetry.failed": "无法开始重试。",
+  "restoreRetry.unreadable": "这个项目之前的设置没有保存。",
+  "restoreRetry.title": "重试失败的项目",
+  "restoreRetry.hint": "使用与之前相同的备份和相同的选择。",
 };
 
 export default zh;

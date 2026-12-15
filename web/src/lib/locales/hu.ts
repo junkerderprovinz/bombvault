@@ -6509,6 +6509,13 @@ const hu: Partial<Translations> = {
   "quick.title": "Gyorskeresés",
   "quick.placeholder": "Oldalak, beállítások és bejegyzések keresése",
   "quick.openKit": "A helyreállítási csomag megnyitása",
+  "restoreRetry.button": "A sikertelenek újrapróbálása ({n})",
+  "restoreRetry.will": "Újra próbálkozunk ezekkel: {names}",
+  "restoreRetry.of": "Ez a visszaállítás egy korábbi sikertelen elemeit ismételte meg.",
+  "restoreRetry.failed": "Az új próbálkozást nem sikerült elindítani.",
+  "restoreRetry.unreadable": "Az ehhez az elemhez kért beállítások nem lettek elmentve.",
+  "restoreRetry.title": "A sikertelen elemek újrapróbálása",
+  "restoreRetry.hint": "Ugyanazok a mentések és ugyanazok a beállítások, mint korábban.",
 };
 
 export default hu;

@@ -4234,6 +4234,30 @@ ALTER TABLE nodes ADD COLUMN own_plan INTEGER NOT NULL DEFAULT 0;`,
 		alreadySatisfied: columnPresent("targets", "start_with"),
 		sql:              `ALTER TABLE targets ADD COLUMN start_with TEXT NOT NULL DEFAULT '[]';`,
 	},
+	{
+		// A restore of several entries keeps what each entry was asked to do
+		// and how it went, so the ones that failed can be restored again.
+		version:          restoreBatchesMigration,
+		name:             "restore_batches",
+		alreadySatisfied: tablePresent("restore_batches"),
+		sql: `CREATE TABLE IF NOT EXISTS restore_batches (
+  id         TEXT    PRIMARY KEY,
+  created_at INTEGER NOT NULL,
+  retry_of   TEXT    NOT NULL DEFAULT ''
+);
+CREATE TABLE IF NOT EXISTS restore_batch_items (
+  batch_id TEXT    NOT NULL REFERENCES restore_batches(id) ON DELETE CASCADE,
+  idx      INTEGER NOT NULL,
+  label    TEXT    NOT NULL DEFAULT '',
+  request  TEXT    NOT NULL DEFAULT '',
+  choice   TEXT    NOT NULL DEFAULT '',
+  outcome  TEXT    NOT NULL DEFAULT 'waiting',
+  error    TEXT    NOT NULL DEFAULT '',
+  run_id   TEXT    NOT NULL DEFAULT '',
+  PRIMARY KEY (batch_id, idx)
+);
+CREATE INDEX IF NOT EXISTS idx_restore_batch_items_run ON restore_batch_items(run_id);`,
+	},
 }
 
 // hiddenZeroRuleRows are the sections with an all-zero own keep rule whose own
@@ -4997,6 +5021,9 @@ const startTestOffMigration = 1007
 // startWithMigration numbers the per-entry list of containers a start test
 // starts beside it.
 const startWithMigration = 1008
+
+// restoreBatchesMigration numbers the record of a restore of several entries.
+const restoreBatchesMigration = 1009
 
 // oneLineColumns are the names and locations the recovery kit prints.
 var oneLineColumns = []struct {

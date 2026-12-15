@@ -6520,6 +6520,13 @@ const hr: Partial<Translations> = {
   "quick.title": "Brzo pretraživanje",
   "quick.placeholder": "Pretraži stranice, postavke i unose",
   "quick.openKit": "Otvori komplet za oporavak",
+  "restoreRetry.button": "Ponovi neuspjele ({n})",
+  "restoreRetry.will": "Ponovit će se: {names}",
+  "restoreRetry.of": "Ova je obnova ponovila neuspjele stavke ranije obnove.",
+  "restoreRetry.failed": "Novi pokušaj nije bilo moguće pokrenuti.",
+  "restoreRetry.unreadable": "Ono što je zatraženo za ovu stavku nije spremljeno.",
+  "restoreRetry.title": "Ponovi neuspjele stavke",
+  "restoreRetry.hint": "Iste sigurnosne kopije i isti odabiri kao prije.",
 };
 
 export default hr;

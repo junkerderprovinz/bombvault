@@ -6508,6 +6508,13 @@ const it: Partial<Translations> = {
   "quick.title": "Ricerca rapida",
   "quick.placeholder": "Cerca pagine, impostazioni e voci",
   "quick.openKit": "Apri il kit di ripristino",
+  "restoreRetry.button": "Riprova i falliti ({n})",
+  "restoreRetry.will": "Verranno riprovati: {names}",
+  "restoreRetry.of": "Questo ripristino ha ripetuto le voci fallite di uno precedente.",
+  "restoreRetry.failed": "Non è stato possibile avviare il nuovo tentativo.",
+  "restoreRetry.unreadable": "Quanto richiesto per questa voce non è stato salvato.",
+  "restoreRetry.title": "Riprova le voci fallite",
+  "restoreRetry.hint": "Gli stessi backup e le stesse scelte di prima.",
 };
 
 export default it;

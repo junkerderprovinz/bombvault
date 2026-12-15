@@ -6508,6 +6508,13 @@ const tr: Partial<Translations> = {
   "quick.title": "Hızlı arama",
   "quick.placeholder": "Sayfaları, ayarları ve girdileri ara",
   "quick.openKit": "Kurtarma kitini aç",
+  "restoreRetry.button": "Başarısız olanları yeniden dene ({n})",
+  "restoreRetry.will": "Yeniden denenecek: {names}",
+  "restoreRetry.of": "Bu geri yükleme, önceki bir geri yüklemenin başarısız öğelerini yeniden denedi.",
+  "restoreRetry.failed": "Yeniden deneme başlatılamadı.",
+  "restoreRetry.unreadable": "Bu öğe için istenenler kaydedilmemiş.",
+  "restoreRetry.title": "Başarısız öğeleri yeniden dene",
+  "restoreRetry.hint": "Aynı yedekler ve aynı seçimler.",
 };
 
 export default tr;

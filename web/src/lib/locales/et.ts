@@ -6520,6 +6520,13 @@ const et: Partial<Translations> = {
   "quick.title": "Kiirotsing",
   "quick.placeholder": "Otsi lehti, seadeid ja kirjeid",
   "quick.openKit": "Ava taastekomplekt",
+  "restoreRetry.button": "Proovi ebaõnnestunuid uuesti ({n})",
+  "restoreRetry.will": "Proovitakse uuesti: {names}",
+  "restoreRetry.of": "See taastamine kordas varasema taastamise ebaõnnestunud kirjeid.",
+  "restoreRetry.failed": "Uut katset ei saanud alustada.",
+  "restoreRetry.unreadable": "Selle kirje jaoks küsitut ei salvestatud.",
+  "restoreRetry.title": "Proovi ebaõnnestunud kirjeid uuesti",
+  "restoreRetry.hint": "Samad varukoopiad ja samad valikud nagu enne.",
 };
 
 export default et;

@@ -6509,6 +6509,13 @@ const nl: Partial<Translations> = {
   "quick.title": "Snel zoeken",
   "quick.placeholder": "Zoek pagina's, instellingen en items",
   "quick.openKit": "De herstelkit openen",
+  "restoreRetry.button": "Mislukte opnieuw proberen ({n})",
+  "restoreRetry.will": "Wordt opnieuw geprobeerd: {names}",
+  "restoreRetry.of": "Deze herstelactie herhaalde de mislukte items van een eerdere.",
+  "restoreRetry.failed": "De nieuwe poging kon niet starten.",
+  "restoreRetry.unreadable": "Wat voor dit item was gevraagd, is niet bewaard.",
+  "restoreRetry.title": "Mislukte items opnieuw proberen",
+  "restoreRetry.hint": "Dezelfde back-ups en dezelfde keuzes als eerder.",
 };
 
 export default nl;

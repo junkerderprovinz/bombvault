@@ -6503,6 +6503,13 @@ const sl: Partial<Translations> = {
   "quick.title": "Hitro iskanje",
   "quick.placeholder": "Išči strani, nastavitve in vnose",
   "quick.openKit": "Odpri obnovitveni komplet",
+  "restoreRetry.button": "Ponovno poskusi neuspele ({n})",
+  "restoreRetry.will": "Ponovno bodo poskusili: {names}",
+  "restoreRetry.of": "Ta obnovitev je ponovila neuspele vnose prejšnje obnovitve.",
+  "restoreRetry.failed": "Ponovnega poskusa ni bilo mogoče zagnati.",
+  "restoreRetry.unreadable": "Kar je bilo zahtevano za ta vnos, ni bilo shranjeno.",
+  "restoreRetry.title": "Ponovno poskusi neuspele vnose",
+  "restoreRetry.hint": "Enake varnostne kopije in enake izbire kot prej.",
 };
 
 export default sl;

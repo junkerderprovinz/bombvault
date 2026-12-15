@@ -6508,6 +6508,13 @@ const sv: Partial<Translations> = {
   "quick.title": "Snabbsök",
   "quick.placeholder": "Sök bland sidor, inställningar och poster",
   "quick.openKit": "Öppna återställningskitet",
+  "restoreRetry.button": "Försök igen med de misslyckade ({n})",
+  "restoreRetry.will": "Försöks igen: {names}",
+  "restoreRetry.of": "Den här återställningen upprepade de misslyckade posterna från en tidigare.",
+  "restoreRetry.failed": "Det nya försöket kunde inte startas.",
+  "restoreRetry.unreadable": "Det som begärdes för den här posten sparades inte.",
+  "restoreRetry.title": "Försök igen med de misslyckade posterna",
+  "restoreRetry.hint": "Samma säkerhetskopior och samma val som tidigare.",
 };
 
 export default sv;

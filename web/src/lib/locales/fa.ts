@@ -6520,6 +6520,13 @@ const fa: Partial<Translations> = {
   "quick.title": "جستجوی سریع",
   "quick.placeholder": "جستجوی صفحه‌ها، تنظیمات و موارد",
   "quick.openKit": "باز کردن کیت بازیابی",
+  "restoreRetry.button": "تلاش دوباره برای موارد ناموفق ({n})",
+  "restoreRetry.will": "دوباره تلاش می‌شود: {names}",
+  "restoreRetry.of": "این بازیابی موارد ناموفق یک بازیابی قبلی را تکرار کرد.",
+  "restoreRetry.failed": "شروع تلاش دوباره ممکن نشد.",
+  "restoreRetry.unreadable": "آنچه برای این مورد خواسته شده بود ذخیره نشد.",
+  "restoreRetry.title": "تلاش دوباره برای موارد ناموفق",
+  "restoreRetry.hint": "همان پشتیبان‌ها و همان انتخاب‌های قبلی.",
 };
 
 export default fa;

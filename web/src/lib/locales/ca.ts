@@ -6520,6 +6520,13 @@ const ca: Partial<Translations> = {
   "quick.title": "Cerca ràpida",
   "quick.placeholder": "Cerca pàgines, configuració i entrades",
   "quick.openKit": "Obre el kit de recuperació",
+  "restoreRetry.button": "Torna a provar els fallits ({n})",
+  "restoreRetry.will": "Es tornarà a provar: {names}",
+  "restoreRetry.of": "Aquesta restauració ha repetit les entrades fallides d'una d'anterior.",
+  "restoreRetry.failed": "No s'ha pogut iniciar el nou intent.",
+  "restoreRetry.unreadable": "No es va desar el que es va demanar per a aquesta entrada.",
+  "restoreRetry.title": "Torna a provar les entrades fallides",
+  "restoreRetry.hint": "Les mateixes còpies i les mateixes opcions que abans.",
 };
 
 export default ca;

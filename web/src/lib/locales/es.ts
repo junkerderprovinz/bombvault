@@ -6507,6 +6507,13 @@ const es: Partial<Translations> = {
   "quick.title": "Búsqueda rápida",
   "quick.placeholder": "Busca páginas, ajustes y entradas",
   "quick.openKit": "Abrir el kit de recuperación",
+  "restoreRetry.button": "Reintentar los fallidos ({n})",
+  "restoreRetry.will": "Se reintentará: {names}",
+  "restoreRetry.of": "Esta restauración repitió las entradas fallidas de una anterior.",
+  "restoreRetry.failed": "No se pudo iniciar el reintento.",
+  "restoreRetry.unreadable": "No se guardó lo que se pidió para esta entrada.",
+  "restoreRetry.title": "Reintentar las entradas fallidas",
+  "restoreRetry.hint": "Las mismas copias y las mismas opciones que antes.",
 };
 
 export default es;

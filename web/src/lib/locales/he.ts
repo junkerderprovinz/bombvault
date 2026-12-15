@@ -6509,6 +6509,13 @@ const he: Partial<Translations> = {
   "quick.title": "חיפוש מהיר",
   "quick.placeholder": "חיפוש עמודים, הגדרות ופריטים",
   "quick.openKit": "פתיחת ערכת השחזור",
+  "restoreRetry.button": "נסה שוב את הכושלים ({n})",
+  "restoreRetry.will": "ינסו שוב: {names}",
+  "restoreRetry.of": "השחזור הזה חזר על הפריטים שנכשלו בשחזור קודם.",
+  "restoreRetry.failed": "לא ניתן היה להתחיל את הניסיון החוזר.",
+  "restoreRetry.unreadable": "מה שנבחר עבור הפריט הזה לא נשמר.",
+  "restoreRetry.title": "נסה שוב את הפריטים שנכשלו",
+  "restoreRetry.hint": "אותם גיבויים ואותן בחירות כמו קודם.",
 };
 
 export default he;

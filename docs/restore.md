@@ -115,6 +115,8 @@ On the Restore page, pick entries the way you pick rows in the Backups list: Ctr
 
 Each entry is checked the way a single restore is, and then they run one after the other. Every row shows how its own went: **Waiting**, **Running**, **Restored**, **Failed** or **Left out**. **Stop after this one** lets the running restore finish and starts no more. The flash drive comes as a ZIP to download, and ZFS datasets and the self-backup are restored one at a time.
 
+When some entries failed or were stopped, **Retry failed** lists them and starts a new restore of just those, from the same backups and with the same choices. It refuses and names the entry when its backup is gone. The button also shows in the details of such a run in the history, and a retry that fails again offers the same.
+
 ![Restoring several entries: one row per entry with its progress.](assets/screenshots/restore/several-dark.png#only-dark)
 ![Restoring several entries: one row per entry with its progress.](assets/screenshots/restore/several-light.png#only-light)
 

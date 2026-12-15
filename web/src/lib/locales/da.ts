@@ -6509,6 +6509,13 @@ const da: Partial<Translations> = {
   "quick.title": "Hurtig søgning",
   "quick.placeholder": "Søg i sider, indstillinger og poster",
   "quick.openKit": "Åbn gendannelseskittet",
+  "restoreRetry.button": "Prøv de mislykkede igen ({n})",
+  "restoreRetry.will": "Prøves igen: {names}",
+  "restoreRetry.of": "Denne gendannelse gentog de mislykkede poster fra en tidligere.",
+  "restoreRetry.failed": "Det nye forsøg kunne ikke startes.",
+  "restoreRetry.unreadable": "Det, der blev bedt om for denne post, blev ikke gemt.",
+  "restoreRetry.title": "Prøv de mislykkede poster igen",
+  "restoreRetry.hint": "Samme sikkerhedskopier og samme valg som før.",
 };
 
 export default da;

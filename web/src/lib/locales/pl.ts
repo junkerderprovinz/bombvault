@@ -6507,6 +6507,13 @@ const pl: Partial<Translations> = {
   "quick.title": "Szybkie wyszukiwanie",
   "quick.placeholder": "Szukaj stron, ustawień i wpisów",
   "quick.openKit": "Otwórz zestaw odzyskiwania",
+  "restoreRetry.button": "Ponów nieudane ({n})",
+  "restoreRetry.will": "Zostaną ponowione: {names}",
+  "restoreRetry.of": "To przywracanie powtórzyło nieudane pozycje wcześniejszego.",
+  "restoreRetry.failed": "Nie udało się rozpocząć ponowienia.",
+  "restoreRetry.unreadable": "To, o co poproszono dla tej pozycji, nie zostało zapisane.",
+  "restoreRetry.title": "Ponów nieudane pozycje",
+  "restoreRetry.hint": "Te same kopie zapasowe i te same wybory co poprzednio.",
 };
 
 export default pl;

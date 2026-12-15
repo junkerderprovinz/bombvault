@@ -6507,6 +6507,13 @@ const ru: Partial<Translations> = {
   "quick.title": "Быстрый поиск",
   "quick.placeholder": "Поиск по страницам, настройкам и записям",
   "quick.openKit": "Открыть набор для восстановления",
+  "restoreRetry.button": "Повторить неудавшиеся ({n})",
+  "restoreRetry.will": "Будут повторены: {names}",
+  "restoreRetry.of": "Это восстановление повторило неудавшиеся записи предыдущего.",
+  "restoreRetry.failed": "Не удалось запустить повторную попытку.",
+  "restoreRetry.unreadable": "То, что было задано для этой записи, не сохранилось.",
+  "restoreRetry.title": "Повторить неудавшиеся записи",
+  "restoreRetry.hint": "Те же резервные копии и те же настройки, что и раньше.",
 };
 
 export default ru;

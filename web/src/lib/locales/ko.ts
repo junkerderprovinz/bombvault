@@ -6499,6 +6499,13 @@ const ko: Partial<Translations> = {
   "quick.title": "빠른 검색",
   "quick.placeholder": "페이지, 설정, 항목 검색",
   "quick.openKit": "복구 키트 열기",
+  "restoreRetry.button": "실패한 항목 다시 시도 ({n})",
+  "restoreRetry.will": "다시 시도할 항목: {names}",
+  "restoreRetry.of": "이 복원은 이전 복원에서 실패한 항목을 다시 시도한 것입니다.",
+  "restoreRetry.failed": "다시 시도를 시작하지 못했습니다.",
+  "restoreRetry.unreadable": "이 항목에 요청한 내용이 저장되지 않았습니다.",
+  "restoreRetry.title": "실패한 항목 다시 시도",
+  "restoreRetry.hint": "이전과 같은 백업, 같은 선택입니다.",
 };
 
 export default ko;

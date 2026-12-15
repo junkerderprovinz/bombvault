@@ -6506,6 +6506,13 @@ const uk: Partial<Translations> = {
   "quick.title": "Швидкий пошук",
   "quick.placeholder": "Шукай сторінки, налаштування й записи",
   "quick.openKit": "Відкрити набір для відновлення",
+  "restoreRetry.button": "Повторити невдалі ({n})",
+  "restoreRetry.will": "Буде повторено: {names}",
+  "restoreRetry.of": "Це відновлення повторило невдалі записи попереднього.",
+  "restoreRetry.failed": "Не вдалося почати повторну спробу.",
+  "restoreRetry.unreadable": "Те, що було задано для цього запису, не збереглося.",
+  "restoreRetry.title": "Повторити невдалі записи",
+  "restoreRetry.hint": "Ті самі резервні копії й ті самі вибори, що й раніше.",
 };
 
 export default uk;

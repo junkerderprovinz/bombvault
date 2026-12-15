@@ -6520,6 +6520,13 @@ const sk: Partial<Translations> = {
   "quick.title": "Rýchle hľadanie",
   "quick.placeholder": "Hľadať stránky, nastavenia a položky",
   "quick.openKit": "Otvoriť súpravu na obnovenie",
+  "restoreRetry.button": "Skúsiť znova neúspešné ({n})",
+  "restoreRetry.will": "Skúsi sa znova: {names}",
+  "restoreRetry.of": "Toto obnovenie zopakovalo neúspešné položky skoršieho obnovenia.",
+  "restoreRetry.failed": "Nový pokus sa nepodarilo spustiť.",
+  "restoreRetry.unreadable": "To, čo sa pre túto položku zadalo, sa neuložilo.",
+  "restoreRetry.title": "Skúsiť znova neúspešné položky",
+  "restoreRetry.hint": "Rovnaké zálohy a rovnaké voľby ako predtým.",
 };
 
 export default sk;

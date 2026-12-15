@@ -6519,6 +6519,13 @@ const lv: Partial<Translations> = {
   "quick.title": "Ātrā meklēšana",
   "quick.placeholder": "Meklēt lapas, iestatījumus un ierakstus",
   "quick.openKit": "Atvērt atkopšanas komplektu",
+  "restoreRetry.button": "Mēģināt vēlreiz neizdevušos ({n})",
+  "restoreRetry.will": "Mēģinās vēlreiz: {names}",
+  "restoreRetry.of": "Šī atjaunošana atkārtoja iepriekšējās atjaunošanas neizdevušos ierakstus.",
+  "restoreRetry.failed": "Atkārtoto mēģinājumu nevarēja sākt.",
+  "restoreRetry.unreadable": "Tas, kas šim ierakstam tika pieprasīts, netika saglabāts.",
+  "restoreRetry.title": "Mēģināt vēlreiz neizdevušos ierakstus",
+  "restoreRetry.hint": "Tās pašas rezerves kopijas un tās pašas izvēles kā iepriekš.",
 };
 
 export default lv;
