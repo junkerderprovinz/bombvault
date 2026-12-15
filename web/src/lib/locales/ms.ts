@@ -939,6 +939,7 @@ const ms: Partial<Translations> = {
   "settings.instanceName": "Nama instans",
   "settings.dashTile": "Jubin pada papan pemuka Unraid",
   "settings.dashTileHint": "TollRoll menunjukkan BombVault dan aplikasi lain dalam kubu anda dalam satu jubin pada papan pemuka Unraid. Pasang daripada Community Applications dan biarkan ia menyertai kubu.",
+  "settings.dashTollroll": "Untuk papan pemuka Unraid ada TollRoll. Ia menunjukkan BombVault dan aplikasi anda yang lain dalam satu jubin.",
 
   // Off-site (rclone)
   "rclone.title": "Luar tapak (rclone)",
@@ -6546,7 +6547,6 @@ const ms: Partial<Translations> = {
   "restoreRequest.targetBeside": "Di sebelah yang asal, tiada apa diganti",
   "restoreRequest.askedBy": "Diminta oleh",
   "restoreRequest.askedAt": "Diminta pada",
-  "restoreRequest.approve": "Lulus dan pulihkan",
   "restoreRequest.approveQuestion": "Betul-betul pulihkan?",
   "restoreRequest.decline": "Tolak",
   "restoreRequest.approved": "Diluluskan. Pemulihan sedang berjalan.",

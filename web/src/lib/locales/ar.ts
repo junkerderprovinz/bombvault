@@ -1256,6 +1256,7 @@ const ar: Partial<Translations> = {
   "settings.widgetPreview": "معاينة مباشرة",
   "settings.dashTile": "مربع لوحة Unraid",
   "settings.dashTileHint": "يعرض TollRoll تطبيق BombVault وبقية تطبيقات حصنك في مربع واحد على لوحة Unraid. ثبّته من Community Applications ودعه ينضم إلى الحصن.",
+  "settings.dashTollroll": "للوحة Unraid يوجد TollRoll. يعرض BombVault وتطبيقاتك الأخرى في مربع واحد.",
 
   // Email (SMTP)
   "notify.smtp": "البريد الإلكتروني (SMTP)",
@@ -6536,7 +6537,6 @@ const ar: Partial<Translations> = {
   "restoreRequest.targetBeside": "بجانب الأصل ولا يُستبدل شيء",
   "restoreRequest.askedBy": "طلبه",
   "restoreRequest.askedAt": "وقت الطلب",
-  "restoreRequest.approve": "وافق واستعد",
   "restoreRequest.approveQuestion": "هل تريد الاستعادة فعلًا؟",
   "restoreRequest.decline": "رفض",
   "restoreRequest.approved": "تمت الموافقة. الاستعادة قيد التنفيذ.",

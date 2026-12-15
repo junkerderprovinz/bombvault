@@ -1245,6 +1245,7 @@ const ro: Partial<Translations> = {
   "settings.widgetPreview": "Previzualizare live",
   "settings.dashTile": "Țiglă pe tabloul de bord Unraid",
   "settings.dashTileHint": "TollRoll arată BombVault și celelalte aplicații ale fortăreței tale într-o singură țiglă pe tabloul de bord Unraid. Instalează-l din Community Applications și lasă-l să se alăture fortăreței.",
+  "settings.dashTollroll": "Pentru tabloul de bord Unraid există TollRoll. Arată BombVault și celelalte aplicații ale tale într-o singură țiglă.",
 
   // SMTP email notifications
   "notify.smtp": "E-mail (SMTP)",
@@ -6536,7 +6537,6 @@ const ro: Partial<Translations> = {
   "restoreRequest.targetBeside": "Lângă original, nu se înlocuiește nimic",
   "restoreRequest.askedBy": "Cerut de",
   "restoreRequest.askedAt": "Cerut la",
-  "restoreRequest.approve": "Aprobă și restaurează",
   "restoreRequest.approveQuestion": "Sigur restaurezi?",
   "restoreRequest.decline": "Respinge",
   "restoreRequest.approved": "Aprobat. Restaurarea rulează.",

@@ -1,5 +1,7 @@
+import { useNavigate } from "react-router-dom";
 import { Button } from "../../components/Button";
 import { IconTipButton } from "../../components/IconTipButton";
+import { IconLink } from "../../components/glyphs";
 import { IconCopy } from "../../components/navGlyphs";
 import { Rows, SettingRow } from "../../components/storage/rows";
 import { disableWidgetToken, generateWidgetToken } from "../../lib/api";
@@ -25,6 +27,7 @@ export function DashboardWidgetCard({
   hueIndex?: number;
 }) {
   const { push } = useToast();
+  const navigate = useNavigate();
   const [token, setToken] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   // One shake key per action. Generate and Regenerate share "generate", since
@@ -143,6 +146,16 @@ export function DashboardWidgetCard({
           </div>
         )}
         <SettingRow label={t("settings.dashTile")} note={t("settings.dashTileHint")} />
+        <SettingRow label={t("settings.dashTollroll")}>
+          <Button
+            label={t("apps.widget.title")}
+            labelKey={null}
+            glyph={<IconLink />}
+            tone="neutral"
+            hueIndex={hueIndex}
+            onClick={() => navigate("/settings/apps", { state: { jump: { card: t("apps.widget.title") } } })}
+          />
+        </SettingRow>
       </Rows>
       <SubCard title={t("settings.widgetSetup")}>
         <ol className="flex list-decimal flex-col gap-1.5 ps-5 text-sm text-stone-text">

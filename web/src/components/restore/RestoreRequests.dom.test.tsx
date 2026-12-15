@@ -84,7 +84,7 @@ describe("RestoreRequests", () => {
 
   it("approves only after the second click", async () => {
     renderRequests("r1");
-    const first = await screen.findByRole("button", { name: en["restoreRequest.approve"] });
+    const first = await screen.findByRole("button", { name: en["pairing.approve"] });
     fireEvent.click(first);
     expect(approveRestoreRequest).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: en["restoreRequest.approveQuestion"] }));
@@ -101,7 +101,7 @@ describe("RestoreRequests", () => {
   it("says so when the request was answered in the meantime", async () => {
     approveRestoreRequest.mockResolvedValue({ ok: false, code: "restore-request-settled", error: "settled" });
     renderRequests("r1");
-    fireEvent.click(await screen.findByRole("button", { name: en["restoreRequest.approve"] }));
+    fireEvent.click(await screen.findByRole("button", { name: en["pairing.approve"] }));
     fireEvent.click(screen.getByRole("button", { name: en["restoreRequest.approveQuestion"] }));
     await waitFor(() => expect(pushed.at(-1)?.message).toBe(en["restoreRequest.settled"]));
   });

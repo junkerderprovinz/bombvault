@@ -1255,6 +1255,7 @@ const fi: Partial<Translations> = {
   "settings.widgetPreview": "Live-esikatselu",
   "settings.dashTile": "Ruutu Unraidin koontinäytössä",
   "settings.dashTileHint": "TollRoll näyttää BombVaultin ja linnoituksesi muut sovellukset yhdessä ruudussa Unraidin koontinäytössä. Asenna se Community Applicationsista ja anna sen liittyä linnoitukseen.",
+  "settings.dashTollroll": "Unraidin koontinäyttöä varten on TollRoll. Se näyttää BombVaultin ja muut sovelluksesi yhdessä ruudussa.",
 
   // Notifications — SMTP
   "notify.smtp": "Sähköposti (SMTP)",
@@ -6535,7 +6536,6 @@ const fi: Partial<Translations> = {
   "restoreRequest.targetBeside": "Alkuperäisen vieressä, mitään ei korvata",
   "restoreRequest.askedBy": "Pyytäjä",
   "restoreRequest.askedAt": "Pyydetty",
-  "restoreRequest.approve": "Hyväksy ja palauta",
   "restoreRequest.approveQuestion": "Palautetaanko varmasti?",
   "restoreRequest.decline": "Hylkää",
   "restoreRequest.approved": "Hyväksytty. Palautus on käynnissä.",

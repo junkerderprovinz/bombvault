@@ -1247,6 +1247,7 @@ const he: Partial<Translations> = {
   "settings.widgetPreview": "תצוגה מקדימה חיה",
   "settings.dashTile": "אריח בלוח הבקרה של Unraid",
   "settings.dashTileHint": "TollRoll מציג את BombVault ואת שאר האפליקציות של המבצר שלכם באריח אחד בלוח הבקרה של Unraid. התקינו אותו מ-Community Applications ותנו לו להצטרף למבצר.",
+  "settings.dashTollroll": "ללוח הבקרה של Unraid יש את TollRoll. הוא מציג את BombVault ואת שאר האפליקציות שלכם באריח אחד.",
 
   // Notifications — SMTP
   "notify.smtp": "אימייל (SMTP)",
@@ -6535,7 +6536,6 @@ const he: Partial<Translations> = {
   "restoreRequest.targetBeside": "לצד המקור, שום דבר לא מוחלף",
   "restoreRequest.askedBy": "התבקש על ידי",
   "restoreRequest.askedAt": "התבקש בתאריך",
-  "restoreRequest.approve": "אישור ושחזור",
   "restoreRequest.approveQuestion": "לשחזר באמת?",
   "restoreRequest.decline": "דחייה",
   "restoreRequest.approved": "אושר. השחזור רץ.",

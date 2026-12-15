@@ -104,4 +104,16 @@ describe("Sidebar renders exactly the navigation registry", () => {
       expect(hrefs, `${route} left the sidebar`).not.toContain(route);
     }
   });
+
+  it("has no search row, the keyboard and the More sheet open the search", () => {
+    const { container } = render(
+      <MemoryRouter initialEntries={["/"]}>
+        <I18nProvider>
+          <Sidebar settings={DETECTION_OFF} authEnabled={false} />
+        </I18nProvider>
+      </MemoryRouter>,
+    );
+    expect(container.querySelector("button[aria-haspopup=dialog]")).toBeNull();
+    expect(container.querySelector("kbd")).toBeNull();
+  });
 });

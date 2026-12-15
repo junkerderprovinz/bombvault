@@ -151,8 +151,8 @@ function RestoreRequestWindow({
             disabled={busy}
           />
           <ConfirmButton
-            label={t("restoreRequest.approve")}
-            labelKey="restoreRequest.approve"
+            label={t("pairing.approve")}
+            labelKey="pairing.approve"
             question={t("restoreRequest.approveQuestion")}
             glyph={<IconCheck />}
             onConfirm={() => void answer(true)}

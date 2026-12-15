@@ -1238,6 +1238,7 @@ const ja: Partial<Translations> = {
   "settings.widgetPreview": "ライブプレビュー",
   "settings.dashTile": "Unraid ダッシュボードのタイル",
   "settings.dashTileHint": "TollRoll は BombVault と要塞のほかのアプリを Unraid ダッシュボードの 1 つのタイルにまとめて表示します。Community Applications からインストールして、要塞に参加させてください。",
+  "settings.dashTollroll": "Unraid ダッシュボード向けには TollRoll があります。BombVault とほかのアプリを 1 つのタイルにまとめて表示します。",
 
   // Email (SMTP)
   "notify.smtp": "メール (SMTP)",
@@ -6525,7 +6526,6 @@ const ja: Partial<Translations> = {
   "restoreRequest.targetBeside": "元のものの隣に復元します。何も置き換えません",
   "restoreRequest.askedBy": "リクエスト元",
   "restoreRequest.askedAt": "リクエスト日時",
-  "restoreRequest.approve": "承認して復元",
   "restoreRequest.approveQuestion": "本当に復元しますか？",
   "restoreRequest.decline": "却下",
   "restoreRequest.approved": "承認しました。復元を実行中です。",

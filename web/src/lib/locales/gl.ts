@@ -939,6 +939,7 @@ const gl: Partial<Translations> = {
   "settings.instanceName": "Nome da instancia",
   "settings.dashTile": "Mosaico no panel de Unraid",
   "settings.dashTileHint": "TollRoll amosa BombVault e as outras apps da túa fortaleza nun só mosaico do panel de Unraid. Instálao desde Community Applications e deixa que se una á fortaleza.",
+  "settings.dashTollroll": "Para o panel de Unraid existe TollRoll. Amosa BombVault e as túas outras apps nun só mosaico.",
 
   // Off-site (rclone)
   "rclone.title": "Externa (rclone)",
@@ -6546,7 +6547,6 @@ const gl: Partial<Translations> = {
   "restoreRequest.targetBeside": "Xunto ao orixinal, non se substitúe nada",
   "restoreRequest.askedBy": "Pedido por",
   "restoreRequest.askedAt": "Pedido o",
-  "restoreRequest.approve": "Aprobar e restaurar",
   "restoreRequest.approveQuestion": "Restaurar de verdade?",
   "restoreRequest.decline": "Rexeitar",
   "restoreRequest.approved": "Aprobada. A restauración está en marcha.",

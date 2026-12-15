@@ -939,6 +939,7 @@ const et: Partial<Translations> = {
   "settings.instanceName": "Eksemplari nimi",
   "settings.dashTile": "Paan Unraidi juhtpaneelil",
   "settings.dashTileHint": "TollRoll näitab BombVaulti ja sinu kindluse teisi rakendusi ühes paanis Unraidi juhtpaneelil. Paigalda see Community Applicationsist ja lase sel kindlusega liituda.",
+  "settings.dashTollroll": "Unraidi juhtpaneeli jaoks on olemas TollRoll. See näitab BombVaulti ja sinu teisi rakendusi ühes paanis.",
 
   // Off-site (rclone)
   "rclone.title": "Väline (rclone)",
@@ -6546,7 +6547,6 @@ const et: Partial<Translations> = {
   "restoreRequest.targetBeside": "Originaali kõrvale, midagi ei asendata",
   "restoreRequest.askedBy": "Taotleja",
   "restoreRequest.askedAt": "Taotletud",
-  "restoreRequest.approve": "Kinnita ja taasta",
   "restoreRequest.approveQuestion": "Kas taastada tõesti?",
   "restoreRequest.decline": "Lükka tagasi",
   "restoreRequest.approved": "Kinnitatud. Taastamine käib.",

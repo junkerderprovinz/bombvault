@@ -939,6 +939,7 @@ const sk: Partial<Translations> = {
   "settings.instanceName": "Názov inštancie",
   "settings.dashTile": "Dlaždica na nástenke Unraid",
   "settings.dashTileHint": "TollRoll ukáže BombVault a ostatné aplikácie tvojej pevnosti v jednej dlaždici na nástenke Unraid. Nainštaluj ho z Community Applications a nechaj ho pripojiť sa k pevnosti.",
+  "settings.dashTollroll": "Pre nástenku Unraid existuje TollRoll. Ukáže BombVault a tvoje ďalšie aplikácie v jednej dlaždici.",
 
   // Off-site (rclone)
   "rclone.title": "Externé (rclone)",
@@ -6546,7 +6547,6 @@ const sk: Partial<Translations> = {
   "restoreRequest.targetBeside": "Vedľa originálu, nič sa nenahrádza",
   "restoreRequest.askedBy": "Požiadal",
   "restoreRequest.askedAt": "Požiadané dňa",
-  "restoreRequest.approve": "Schváliť a obnoviť",
   "restoreRequest.approveQuestion": "Naozaj obnoviť?",
   "restoreRequest.decline": "Zamietnuť",
   "restoreRequest.approved": "Schválené. Obnovenie beží.",

@@ -1238,6 +1238,7 @@ const ko: Partial<Translations> = {
   "settings.widgetPreview": "실시간 미리보기",
   "settings.dashTile": "Unraid 대시보드 타일",
   "settings.dashTileHint": "TollRoll은 BombVault와 요새의 다른 앱을 Unraid 대시보드의 타일 하나에 보여 줍니다. Community Applications에서 설치하고 요새에 참여시키세요.",
+  "settings.dashTollroll": "Unraid 대시보드에는 TollRoll이 있습니다. BombVault와 다른 앱을 타일 하나에 보여 줍니다.",
 
   // Restore-verification drills
   "verify.running": "검증 중…",
@@ -6525,7 +6526,6 @@ const ko: Partial<Translations> = {
   "restoreRequest.targetBeside": "원본 옆에 복원합니다. 바뀌는 것은 없습니다",
   "restoreRequest.askedBy": "요청자",
   "restoreRequest.askedAt": "요청 시각",
-  "restoreRequest.approve": "승인하고 복원",
   "restoreRequest.approveQuestion": "정말 복원할까요?",
   "restoreRequest.decline": "거절",
   "restoreRequest.approved": "승인했습니다. 복원이 진행 중입니다.",

@@ -939,6 +939,7 @@ const hi: Partial<Translations> = {
   "settings.instanceName": "इंस्टेंस नाम",
   "settings.dashTile": "Unraid डैशबोर्ड टाइल",
   "settings.dashTileHint": "TollRoll आपके किले के BombVault और बाकी ऐप्स को Unraid डैशबोर्ड पर एक टाइल में दिखाता है। इसे Community Applications से इंस्टॉल करें और किले से जुड़ने दें।",
+  "settings.dashTollroll": "Unraid डैशबोर्ड के लिए TollRoll है। यह BombVault और आपके बाकी ऐप्स को एक टाइल में दिखाता है।",
 
   // Off-site (rclone)
   "rclone.title": "ऑफ़-साइट (rclone)",
@@ -6546,7 +6547,6 @@ const hi: Partial<Translations> = {
   "restoreRequest.targetBeside": "मूल के बगल में, कुछ भी नहीं बदला जाता",
   "restoreRequest.askedBy": "अनुरोधकर्ता",
   "restoreRequest.askedAt": "अनुरोध का समय",
-  "restoreRequest.approve": "मंज़ूर करें और रीस्टोर करें",
   "restoreRequest.approveQuestion": "क्या सच में रीस्टोर करें?",
   "restoreRequest.decline": "अस्वीकार करें",
   "restoreRequest.approved": "मंज़ूर किया गया। रीस्टोर चल रहा है।",

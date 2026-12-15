@@ -1255,6 +1255,7 @@ const sv: Partial<Translations> = {
   "settings.widgetPreview": "Live-förhandsvisning",
   "settings.dashTile": "Ruta på Unraids instrumentpanel",
   "settings.dashTileHint": "TollRoll visar BombVault och de andra apparna i din fästning i en enda ruta på Unraids instrumentpanel. Installera det från Community Applications och låt det gå med i fästningen.",
+  "settings.dashTollroll": "För Unraids instrumentpanel finns TollRoll. Det visar BombVault och dina andra appar i en enda ruta.",
 
   // Notifications — SMTP
   "notify.smtp": "E-post (SMTP)",
@@ -6534,7 +6535,6 @@ const sv: Partial<Translations> = {
   "restoreRequest.targetBeside": "Bredvid originalet, inget ersätts",
   "restoreRequest.askedBy": "Begärd av",
   "restoreRequest.askedAt": "Begärd den",
-  "restoreRequest.approve": "Godkänn och återställ",
   "restoreRequest.approveQuestion": "Återställa på riktigt?",
   "restoreRequest.decline": "Avslå",
   "restoreRequest.approved": "Godkänd. Återställningen pågår.",

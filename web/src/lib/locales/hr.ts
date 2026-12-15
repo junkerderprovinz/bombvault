@@ -939,6 +939,7 @@ const hr: Partial<Translations> = {
   "settings.instanceName": "Naziv instance",
   "settings.dashTile": "Pločica na nadzornoj ploči Unraida",
   "settings.dashTileHint": "TollRoll prikazuje BombVault i ostale aplikacije vaše utvrde u jednoj pločici na nadzornoj ploči Unraida. Instalirajte ga iz Community Applications i pustite da se pridruži utvrdi.",
+  "settings.dashTollroll": "Za nadzornu ploču Unraida postoji TollRoll. Prikazuje BombVault i vaše ostale aplikacije u jednoj pločici.",
 
   // Off-site (rclone)
   "rclone.title": "Izvan lokacije (rclone)",
@@ -6546,7 +6547,6 @@ const hr: Partial<Translations> = {
   "restoreRequest.targetBeside": "Uz original, ništa se ne zamjenjuje",
   "restoreRequest.askedBy": "Zatražio",
   "restoreRequest.askedAt": "Zatraženo",
-  "restoreRequest.approve": "Odobri i vrati",
   "restoreRequest.approveQuestion": "Stvarno vratiti?",
   "restoreRequest.decline": "Odbij",
   "restoreRequest.approved": "Odobreno. Vraćanje je u tijeku.",

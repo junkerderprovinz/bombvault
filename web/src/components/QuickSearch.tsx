@@ -1,7 +1,8 @@
 // The quick search: one window, opened with Ctrl+K (Cmd+K on a Mac) or from
-// the rail, that finds a page, a setting or an entry and runs what is picked.
-// Backing up starts the same backups the Backups page does, and a restore only
-// opens the entry with its newest backup, which still asks before it writes.
+// the More sheet on a phone, that finds a page, a setting or an entry and runs
+// what is picked. Backing up starts the same backups the Backups page does, and a
+// restore only opens the entry with its newest backup, which still asks before
+// it writes.
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";

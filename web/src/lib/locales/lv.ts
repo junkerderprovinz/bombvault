@@ -939,6 +939,7 @@ const lv: Partial<Translations> = {
   "settings.instanceName": "Instances nosaukums",
   "settings.dashTile": "Flīze Unraid informācijas panelī",
   "settings.dashTileHint": "TollRoll vienā Unraid informācijas paneļa flīzē rāda BombVault un citas jūsu cietokšņa lietotnes. Instalējiet to no Community Applications un ļaujiet tam pievienoties cietoksnim.",
+  "settings.dashTollroll": "Unraid informācijas panelim ir TollRoll. Tas vienā flīzē rāda BombVault un jūsu citas lietotnes.",
 
   // Off-site (rclone)
   "rclone.title": "Attālināts (rclone)",
@@ -6545,7 +6546,6 @@ const lv: Partial<Translations> = {
   "restoreRequest.targetBeside": "Blakus oriģinālam, nekas netiek aizstāts",
   "restoreRequest.askedBy": "Pieprasīja",
   "restoreRequest.askedAt": "Pieprasīts",
-  "restoreRequest.approve": "Apstiprināt un atjaunot",
   "restoreRequest.approveQuestion": "Vai tiešām atjaunot?",
   "restoreRequest.decline": "Noraidīt",
   "restoreRequest.approved": "Apstiprināts. Atjaunošana notiek.",

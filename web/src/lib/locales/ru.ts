@@ -1242,6 +1242,7 @@ const ru: Partial<Translations> = {
   "settings.widgetPreview": "Предпросмотр в реальном времени",
   "settings.dashTile": "Плитка на панели Unraid",
   "settings.dashTileHint": "TollRoll показывает BombVault и другие приложения вашей крепости в одной плитке на панели Unraid. Установите его из Community Applications и дайте ему вступить в крепость.",
+  "settings.dashTollroll": "Для панели Unraid есть TollRoll. Он показывает BombVault и другие ваши приложения в одной плитке.",
 
   // Email (SMTP)
   "notify.smtp": "Эл. почта (SMTP)",
@@ -6533,7 +6534,6 @@ const ru: Partial<Translations> = {
   "restoreRequest.targetBeside": "Рядом с оригиналом, ничего не заменяется",
   "restoreRequest.askedBy": "Запросил",
   "restoreRequest.askedAt": "Запрошено",
-  "restoreRequest.approve": "Одобрить и восстановить",
   "restoreRequest.approveQuestion": "Точно восстановить?",
   "restoreRequest.decline": "Отклонить",
   "restoreRequest.approved": "Одобрено. Восстановление идёт.",

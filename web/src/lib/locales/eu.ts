@@ -939,6 +939,7 @@ const eu: Partial<Translations> = {
   "settings.instanceName": "Instantziaren izena",
   "settings.dashTile": "Unraid arbeleko lauza",
   "settings.dashTileHint": "TollRoll-ek BombVault eta zure gotorlekuko beste aplikazioak lauza bakarrean erakusten ditu Unraid arbelean. Instalatu Community Applications-etik eta utzi gotorlekuan sartzen.",
+  "settings.dashTollroll": "Unraid arbelerako TollRoll dago. BombVault eta zure beste aplikazioak lauza bakar batean erakusten ditu.",
 
   // Off-site (rclone)
   "rclone.title": "Kanpokoa (rclone)",
@@ -6546,7 +6547,6 @@ const eu: Partial<Translations> = {
   "restoreRequest.targetBeside": "Jatorrizkoaren ondoan, ez da ezer ordezkatzen",
   "restoreRequest.askedBy": "Eskatzailea",
   "restoreRequest.askedAt": "Eskatu zen data",
-  "restoreRequest.approve": "Onartu eta leheneratu",
   "restoreRequest.approveQuestion": "Benetan leheneratu?",
   "restoreRequest.decline": "Baztertu",
   "restoreRequest.approved": "Onartuta. Leheneratzea abian da.",

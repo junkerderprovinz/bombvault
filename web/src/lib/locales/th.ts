@@ -1256,6 +1256,7 @@ const th: Partial<Translations> = {
   "settings.widgetPreview": "ตัวอย่างแบบสด",
   "settings.dashTile": "ไทล์บนแดชบอร์ด Unraid",
   "settings.dashTileHint": "TollRoll แสดง BombVault และแอปอื่นในป้อมของคุณในไทล์เดียวบนแดชบอร์ด Unraid ติดตั้งจาก Community Applications แล้วให้เข้าร่วมป้อม",
+  "settings.dashTollroll": "สำหรับแดชบอร์ด Unraid มี TollRoll ซึ่งแสดง BombVault และแอปอื่นของคุณในไทล์เดียว",
 
   // Email (SMTP)
   "notify.smtp": "อีเมล (SMTP)",
@@ -6535,7 +6536,6 @@ const th: Partial<Translations> = {
   "restoreRequest.targetBeside": "ข้างต้นฉบับ ไม่มีอะไรถูกแทนที่",
   "restoreRequest.askedBy": "ผู้ขอ",
   "restoreRequest.askedAt": "ขอเมื่อ",
-  "restoreRequest.approve": "อนุมัติและกู้คืน",
   "restoreRequest.approveQuestion": "กู้คืนจริงหรือ",
   "restoreRequest.decline": "ปฏิเสธ",
   "restoreRequest.approved": "อนุมัติแล้ว กำลังกู้คืน",

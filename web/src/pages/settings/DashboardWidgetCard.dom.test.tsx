@@ -2,7 +2,7 @@
 // The widget card on the Integrations page: the token, the tile for the
 // Unraid dashboard and how to set the widget up.
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, useLocation } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider, en, useT } from "../../lib/i18n";
 
@@ -20,6 +20,11 @@ vi.mock("../../lib/toast", () => ({ useToast: () => ({ push: () => {} }) }));
 
 const { DashboardWidgetCard } = await import("./DashboardWidgetCard");
 
+function Where() {
+  const { pathname, state } = useLocation();
+  return <output data-testid="where">{pathname + JSON.stringify(state)}</output>;
+}
+
 function Harness({ tokenSet = false }: { tokenSet?: boolean }) {
   const { t } = useT();
   return <DashboardWidgetCard t={t} tokenSet={tokenSet} onTokenSet={() => {}} />;
@@ -31,6 +36,7 @@ async function renderCard(tokenSet = false) {
       <MemoryRouter>
         <I18nProvider>
           <Harness tokenSet={tokenSet} />
+          <Where />
         </I18nProvider>
       </MemoryRouter>
     );
@@ -68,6 +74,14 @@ describe("the Unraid dashboard", () => {
     const tile = row(en["settings.dashTile"]);
     expect(within(tile).getByText(en["settings.dashTileHint"])).toBeTruthy();
     expect(within(tile).queryByRole("button")).toBeNull();
+  });
+
+  it("points to the TollRoll card on the Apps page", async () => {
+    await renderCard();
+    const pointer = row(en["settings.dashTollroll"]);
+    expect(pointer.querySelector("img")).toBeNull();
+    fireEvent.click(within(pointer).getByRole("button", { name: en["apps.widget.title"] }));
+    expect(screen.getByTestId("where").textContent).toBe(`/settings/apps{"jump":{"card":"${en["apps.widget.title"]}"}}`);
   });
 
   it("names how to set the widget up", async () => {

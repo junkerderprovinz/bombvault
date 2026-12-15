@@ -939,6 +939,7 @@ const fa: Partial<Translations> = {
   "settings.instanceName": "نام نمونه",
   "settings.dashTile": "کاشی در داشبورد Unraid",
   "settings.dashTileHint": "TollRoll برنامهٔ BombVault و دیگر برنامه‌های دژت را در یک کاشی روی داشبورد Unraid نشان می‌دهد. آن را از Community Applications نصب کن و بگذار به دژ بپیوندد.",
+  "settings.dashTollroll": "برای داشبورد Unraid برنامه TollRoll هست. BombVault و دیگر برنامه‌هایت را در یک کاشی نشان می‌دهد.",
 
   // Off-site (rclone)
   "rclone.title": "خارج از محل (rclone)",
@@ -6546,7 +6547,6 @@ const fa: Partial<Translations> = {
   "restoreRequest.targetBeside": "کنار نسخهٔ اصلی، چیزی جایگزین نمی‌شود",
   "restoreRequest.askedBy": "درخواست‌کننده",
   "restoreRequest.askedAt": "زمان درخواست",
-  "restoreRequest.approve": "تأیید و بازیابی",
   "restoreRequest.approveQuestion": "واقعاً بازیابی شود؟",
   "restoreRequest.decline": "رد",
   "restoreRequest.approved": "تأیید شد. بازیابی در حال اجراست.",

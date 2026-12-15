@@ -87,7 +87,7 @@ describe("opening", () => {
     expect(screen.getByRole("dialog")).toBeTruthy();
   });
 
-  it("opens from the control in the rail", () => {
+  it("opens when asked for by a control", () => {
     renderApp();
     act(() => openQuickSearch());
     expect(screen.getByRole("dialog")).toBeTruthy();

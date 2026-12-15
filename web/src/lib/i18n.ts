@@ -1017,6 +1017,7 @@ export const en = {
   "settings.instanceName": "Instance name",
   "settings.dashTile": "Unraid dashboard tile",
   "settings.dashTileHint": "TollRoll puts BombVault and the other apps of your fortress in one tile on the Unraid dashboard. Install it from Community Applications and let it join the fortress.",
+  "settings.dashTollroll": "For the Unraid dashboard there is TollRoll. It shows BombVault and your other apps in one tile.",
 
   // Off-site (rclone)
   "rclone.title": "Off-site (rclone)",
@@ -3923,7 +3924,6 @@ export const en = {
   "restoreRequest.targetBeside": "Next to the original, nothing is replaced",
   "restoreRequest.askedBy": "Asked by",
   "restoreRequest.askedAt": "Asked on",
-  "restoreRequest.approve": "Approve and restore",
   "restoreRequest.approveQuestion": "Really restore?",
   "restoreRequest.decline": "Decline",
   "restoreRequest.approved": "Approved. The restore is running.",
@@ -7729,6 +7729,7 @@ export const de: Translations = {
   "settings.instanceName": "Instanzname",
   "settings.dashTile": "Kachel auf dem Unraid-Dashboard",
   "settings.dashTileHint": "TollRoll zeigt BombVault und die anderen Apps deiner Festung in einer Kachel auf dem Unraid-Dashboard. Installiere es aus den Community Applications und lass es der Festung beitreten.",
+  "settings.dashTollroll": "Fürs Unraid-Dashboard gibt es TollRoll. Es zeigt BombVault und deine anderen Apps in einer Kachel.",
 
   // Off-site (rclone)
   "rclone.title": "Off-site (rclone)",
@@ -10529,7 +10530,6 @@ export const de: Translations = {
   "restoreRequest.targetBeside": "Neben dem Original, nichts wird ersetzt",
   "restoreRequest.askedBy": "Angefragt von",
   "restoreRequest.askedAt": "Angefragt am",
-  "restoreRequest.approve": "Freigeben und wiederherstellen",
   "restoreRequest.approveQuestion": "Wirklich wiederherstellen?",
   "restoreRequest.decline": "Ablehnen",
   "restoreRequest.approved": "Freigegeben. Die Wiederherstellung läuft.",

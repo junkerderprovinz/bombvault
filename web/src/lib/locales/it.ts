@@ -1247,6 +1247,7 @@ const it: Partial<Translations> = {
   "settings.widgetPreview": "Anteprima dal vivo",
   "settings.dashTile": "Riquadro sulla dashboard di Unraid",
   "settings.dashTileHint": "TollRoll mostra BombVault e le altre app della tua fortezza in un solo riquadro sulla dashboard di Unraid. Installalo da Community Applications e lascia che entri nella fortezza.",
+  "settings.dashTollroll": "Per la dashboard di Unraid c'è TollRoll. Mostra BombVault e le tue altre app in un solo riquadro.",
 
   // Restore-verification drills ("verify restorability")
   "verify.running": "Verifica in corso…",
@@ -6534,7 +6535,6 @@ const it: Partial<Translations> = {
   "restoreRequest.targetBeside": "Accanto all'originale, non viene sostituito nulla",
   "restoreRequest.askedBy": "Richiesto da",
   "restoreRequest.askedAt": "Richiesto il",
-  "restoreRequest.approve": "Approva e ripristina",
   "restoreRequest.approveQuestion": "Ripristinare davvero?",
   "restoreRequest.decline": "Rifiuta",
   "restoreRequest.approved": "Approvata. Il ripristino è in corso.",

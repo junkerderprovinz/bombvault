@@ -1255,6 +1255,7 @@ const da: Partial<Translations> = {
   "settings.widgetPreview": "Live-forhåndsvisning",
   "settings.dashTile": "Felt på Unraid-dashboardet",
   "settings.dashTileHint": "TollRoll viser BombVault og de andre apps i din fæstning i ét felt på Unraid-dashboardet. Installér det fra Community Applications, og lad det blive en del af fæstningen.",
+  "settings.dashTollroll": "Til Unraid-dashboardet findes TollRoll. Det viser BombVault og dine andre apps i ét felt.",
 
   // Notifications — email (SMTP)
   "notify.smtp": "E-mail (SMTP)",
@@ -6535,7 +6536,6 @@ const da: Partial<Translations> = {
   "restoreRequest.targetBeside": "Ved siden af originalen, intet bliver erstattet",
   "restoreRequest.askedBy": "Anmodet af",
   "restoreRequest.askedAt": "Anmodet den",
-  "restoreRequest.approve": "Godkend og gendan",
   "restoreRequest.approveQuestion": "Gendan helt sikkert?",
   "restoreRequest.decline": "Afvis",
   "restoreRequest.approved": "Godkendt. Gendannelsen kører.",

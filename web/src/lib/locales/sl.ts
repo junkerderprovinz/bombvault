@@ -939,6 +939,7 @@ const sl: Partial<Translations> = {
   "settings.instanceName": "Ime instance",
   "settings.dashTile": "Ploščica na nadzorni plošči Unraid",
   "settings.dashTileHint": "TollRoll pokaže BombVault in druge aplikacije tvoje trdnjave v eni ploščici na nadzorni plošči Unraid. Namesti ga iz Community Applications in mu pusti, da se pridruži trdnjavi.",
+  "settings.dashTollroll": "Za nadzorno ploščo Unraid obstaja TollRoll. Pokaže BombVault in tvoje druge aplikacije v eni ploščici.",
 
   // Off-site (rclone)
   "rclone.title": "Zunanja kopija (rclone)",
@@ -6529,7 +6530,6 @@ const sl: Partial<Translations> = {
   "restoreRequest.targetBeside": "Ob izvirniku, nič se ne zamenja",
   "restoreRequest.askedBy": "Zahteval",
   "restoreRequest.askedAt": "Zahtevano",
-  "restoreRequest.approve": "Odobri in obnovi",
   "restoreRequest.approveQuestion": "Res obnovim?",
   "restoreRequest.decline": "Zavrni",
   "restoreRequest.approved": "Odobreno. Obnovitev poteka.",

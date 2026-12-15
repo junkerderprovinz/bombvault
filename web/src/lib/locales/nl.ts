@@ -1244,6 +1244,7 @@ const nl: Partial<Translations> = {
   "settings.widgetPreview": "Livevoorbeeld",
   "settings.dashTile": "Tegel op het Unraid-dashboard",
   "settings.dashTileHint": "TollRoll toont BombVault en de andere apps van je vesting in één tegel op het Unraid-dashboard. Installeer het uit Community Applications en laat het lid worden van de vesting.",
+  "settings.dashTollroll": "Voor het Unraid-dashboard bestaat TollRoll. Het toont BombVault en je andere apps in één tegel.",
 
   // Notifications (SMTP email)
   "notify.smtp": "E-mail (SMTP)",
@@ -6535,7 +6536,6 @@ const nl: Partial<Translations> = {
   "restoreRequest.targetBeside": "Naast het origineel, er wordt niets vervangen",
   "restoreRequest.askedBy": "Aangevraagd door",
   "restoreRequest.askedAt": "Aangevraagd op",
-  "restoreRequest.approve": "Goedkeuren en herstellen",
   "restoreRequest.approveQuestion": "Echt herstellen?",
   "restoreRequest.decline": "Afwijzen",
   "restoreRequest.approved": "Goedgekeurd. Het herstel loopt.",

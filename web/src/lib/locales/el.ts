@@ -1255,6 +1255,7 @@ const el: Partial<Translations> = {
   "settings.widgetPreview": "Ζωντανή προεπισκόπηση",
   "settings.dashTile": "Πλακίδιο στον πίνακα του Unraid",
   "settings.dashTileHint": "Το TollRoll δείχνει το BombVault και τις άλλες εφαρμογές του φρουρίου σας σε ένα πλακίδιο στον πίνακα του Unraid. Εγκαταστήστε το από τα Community Applications και αφήστε το να μπει στο φρούριο.",
+  "settings.dashTollroll": "Για τον πίνακα του Unraid υπάρχει το TollRoll. Δείχνει το BombVault και τις άλλες εφαρμογές σας σε ένα πλακίδιο.",
 
   // Notifications — SMTP
   "notify.smtp": "Email (SMTP)",
@@ -6535,7 +6536,6 @@ const el: Partial<Translations> = {
   "restoreRequest.targetBeside": "Δίπλα στο πρωτότυπο, δεν αντικαθίσταται τίποτα",
   "restoreRequest.askedBy": "Ζητήθηκε από",
   "restoreRequest.askedAt": "Ζητήθηκε στις",
-  "restoreRequest.approve": "Έγκριση και επαναφορά",
   "restoreRequest.approveQuestion": "Σίγουρα επαναφορά;",
   "restoreRequest.decline": "Απόρριψη",
   "restoreRequest.approved": "Εγκρίθηκε. Η επαναφορά εκτελείται.",

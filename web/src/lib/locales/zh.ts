@@ -1246,6 +1246,7 @@ const zh: Partial<Translations> = {
   "settings.widgetPreview": "实时预览",
   "settings.dashTile": "Unraid 仪表板磁贴",
   "settings.dashTileHint": "TollRoll 在 Unraid 仪表板的一个磁贴里显示 BombVault 和你堡垒中的其他应用。从 Community Applications 安装它，再让它加入堡垒。",
+  "settings.dashTollroll": "Unraid 仪表板有 TollRoll。它在一个磁贴里显示 BombVault 和你的其他应用。",
 
   // Notifications — Email (SMTP)
   "notify.smtp": "邮件 (SMTP)",
@@ -6525,7 +6526,6 @@ const zh: Partial<Translations> = {
   "restoreRequest.targetBeside": "恢复到原件旁边，不替换任何内容",
   "restoreRequest.askedBy": "请求方",
   "restoreRequest.askedAt": "请求时间",
-  "restoreRequest.approve": "批准并恢复",
   "restoreRequest.approveQuestion": "确定要恢复吗？",
   "restoreRequest.decline": "拒绝",
   "restoreRequest.approved": "已批准，恢复正在进行。",

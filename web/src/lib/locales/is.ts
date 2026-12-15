@@ -939,6 +939,7 @@ const is: Partial<Translations> = {
   "settings.instanceName": "Nafn tilviks",
   "settings.dashTile": "Reitur á stjórnborði Unraid",
   "settings.dashTileHint": "TollRoll sýnir BombVault og hin forritin í víginu þínu í einum reit á stjórnborði Unraid. Settu það upp úr Community Applications og leyfðu því að ganga í vígið.",
+  "settings.dashTollroll": "Fyrir stjórnborð Unraid er til TollRoll. Það sýnir BombVault og hin forritin þín í einum reit.",
 
   // Off-site (rclone)
   "rclone.title": "Fjarlægt (rclone)",
@@ -6545,7 +6546,6 @@ const is: Partial<Translations> = {
   "restoreRequest.targetBeside": "Við hlið upprunalega, engu er skipt út",
   "restoreRequest.askedBy": "Beðið um af",
   "restoreRequest.askedAt": "Beðið um",
-  "restoreRequest.approve": "Samþykkja og endurheimta",
   "restoreRequest.approveQuestion": "Endurheimta í alvöru?",
   "restoreRequest.decline": "Hafna",
   "restoreRequest.approved": "Samþykkt. Endurheimtin er í gangi.",

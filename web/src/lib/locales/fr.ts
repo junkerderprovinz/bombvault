@@ -1247,6 +1247,7 @@ const fr: Partial<Translations> = {
   "settings.widgetPreview": "Aperçu en direct",
   "settings.dashTile": "Tuile du tableau de bord Unraid",
   "settings.dashTileHint": "TollRoll affiche BombVault et les autres apps de votre forteresse dans une seule tuile du tableau de bord Unraid. Installez-le depuis Community Applications et laissez-le rejoindre la forteresse.",
+  "settings.dashTollroll": "Pour le tableau de bord Unraid, il existe TollRoll. Il affiche BombVault et vos autres apps dans une seule tuile.",
 
   // Notifications — SMTP
   "notify.smtp": "E-mail (SMTP)",
@@ -6535,7 +6536,6 @@ const fr: Partial<Translations> = {
   "restoreRequest.targetBeside": "À côté de l'original, rien n'est remplacé",
   "restoreRequest.askedBy": "Demandé par",
   "restoreRequest.askedAt": "Demandé le",
-  "restoreRequest.approve": "Approuver et restaurer",
   "restoreRequest.approveQuestion": "Vraiment restaurer ?",
   "restoreRequest.decline": "Refuser",
   "restoreRequest.approved": "Approuvé. La restauration est en cours.",

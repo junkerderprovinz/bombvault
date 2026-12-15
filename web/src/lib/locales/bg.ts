@@ -939,6 +939,7 @@ const bg: Partial<Translations> = {
   "settings.instanceName": "Име на инстанцията",
   "settings.dashTile": "Плочка в таблото на Unraid",
   "settings.dashTileHint": "TollRoll показва BombVault и другите приложения от твоята крепост в една плочка в таблото на Unraid. Инсталирай го от Community Applications и го присъедини към крепостта.",
+  "settings.dashTollroll": "За таблото на Unraid има TollRoll. Той показва BombVault и другите ти приложения в една плочка.",
 
   // Off-site (rclone)
   "rclone.title": "Извън обекта (rclone)",
@@ -6546,7 +6547,6 @@ const bg: Partial<Translations> = {
   "restoreRequest.targetBeside": "До оригинала, нищо не се заменя",
   "restoreRequest.askedBy": "Поискано от",
   "restoreRequest.askedAt": "Поискано на",
-  "restoreRequest.approve": "Одобри и възстанови",
   "restoreRequest.approveQuestion": "Наистина ли да се възстанови?",
   "restoreRequest.decline": "Откажи",
   "restoreRequest.approved": "Одобрено. Възстановяването върви.",

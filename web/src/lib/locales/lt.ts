@@ -939,6 +939,7 @@ const lt: Partial<Translations> = {
   "settings.instanceName": "Egzemplioriaus pavadinimas",
   "settings.dashTile": "Plytelė Unraid skydelyje",
   "settings.dashTileHint": "TollRoll vienoje Unraid skydelio plytelėje rodo BombVault ir kitas tavo tvirtovės programėles. Įdiek jį iš Community Applications ir leisk jam prisijungti prie tvirtovės.",
+  "settings.dashTollroll": "Unraid skydeliui yra TollRoll. Jis vienoje plytelėje rodo BombVault ir kitas tavo programėles.",
 
   // Off-site (rclone)
   "rclone.title": "Nuotolinis (rclone)",
@@ -6545,7 +6546,6 @@ const lt: Partial<Translations> = {
   "restoreRequest.targetBeside": "Šalia originalo, niekas nekeičiama",
   "restoreRequest.askedBy": "Paprašė",
   "restoreRequest.askedAt": "Paprašyta",
-  "restoreRequest.approve": "Patvirtinti ir atkurti",
   "restoreRequest.approveQuestion": "Tikrai atkurti?",
   "restoreRequest.decline": "Atmesti",
   "restoreRequest.approved": "Patvirtinta. Atkūrimas vyksta.",

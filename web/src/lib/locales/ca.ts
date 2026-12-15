@@ -939,6 +939,7 @@ const ca: Partial<Translations> = {
   "settings.instanceName": "Nom de la instància",
   "settings.dashTile": "Rajola al tauler d'Unraid",
   "settings.dashTileHint": "TollRoll mostra BombVault i les altres apps de la teva fortalesa en una sola rajola al tauler d'Unraid. Instal·la'l des de Community Applications i deixa que s'uneixi a la fortalesa.",
+  "settings.dashTollroll": "Per al tauler d'Unraid hi ha TollRoll. Mostra BombVault i les teves altres apps en una sola rajola.",
 
   // Off-site (rclone)
   "rclone.title": "Extern (rclone)",
@@ -6546,7 +6547,6 @@ const ca: Partial<Translations> = {
   "restoreRequest.targetBeside": "Al costat de l'original, no se substitueix res",
   "restoreRequest.askedBy": "Demanat per",
   "restoreRequest.askedAt": "Demanat el",
-  "restoreRequest.approve": "Aprova i restaura",
   "restoreRequest.approveQuestion": "Restaurar de debò?",
   "restoreRequest.decline": "Rebutja",
   "restoreRequest.approved": "Aprovada. La restauració està en marxa.",

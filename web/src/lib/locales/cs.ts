@@ -1253,6 +1253,7 @@ const cs: Partial<Translations> = {
   "settings.widgetPreview": "Živý náhled",
   "settings.dashTile": "Dlaždice na nástěnce Unraid",
   "settings.dashTileHint": "TollRoll ukáže BombVault a ostatní aplikace tvé pevnosti v jedné dlaždici na nástěnce Unraid. Nainstaluj ho z Community Applications a nech ho připojit se k pevnosti.",
+  "settings.dashTollroll": "Pro nástěnku Unraid existuje TollRoll. Ukáže BombVault a tvé další aplikace v jedné dlaždici.",
 
   // Email (SMTP)
   "notify.smtp": "E-mail (SMTP)",
@@ -6533,7 +6534,6 @@ const cs: Partial<Translations> = {
   "restoreRequest.targetBeside": "Vedle originálu, nic se nenahrazuje",
   "restoreRequest.askedBy": "Požádal",
   "restoreRequest.askedAt": "Požádáno dne",
-  "restoreRequest.approve": "Schválit a obnovit",
   "restoreRequest.approveQuestion": "Opravdu obnovit?",
   "restoreRequest.decline": "Zamítnout",
   "restoreRequest.approved": "Schváleno. Obnovení běží.",

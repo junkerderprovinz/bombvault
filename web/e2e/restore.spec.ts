@@ -213,7 +213,7 @@ async function stageSearch(page: Page): Promise<void> {
 
 async function searchFile(page: Page): Promise<void> {
   await page.getByRole("searchbox", { name: "Dateiname, etwa config.php oder *.pdf" }).fill("maschinell");
-  await page.getByRole("main").getByRole("button", { name: "Suchen" }).click();
+  await page.getByRole("button", { name: "Suchen" }).click();
   await expect(page.getByTestId("found-file")).toBeVisible();
   await settle(page);
 }
