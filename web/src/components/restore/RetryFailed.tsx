@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import { ErrorExplanation } from "../ErrorExplanation";
 import { getRestoreBatchForRun, retryRestoreBatch, setRestoreBatchItem, type RestoreBatch, type RetryMissing } from "../../lib/api";
 import { fireAndWaitRun } from "../../lib/backupWatch";
 import { useT } from "../../lib/i18n";
@@ -118,7 +119,11 @@ function Line({ label, outcome, progressKey, inPlace, cancelledRef }: {
             <RestoreCancelButton cancelKey={progressKey} inPlace={inPlace} name={label} t={t} cancelledRef={cancelledRef} />
           </span>
         )}
-        {outcome.is === "failed" && <span className="text-xs text-statusFail wrap-break-word">{outcome.error}</span>}
+        {outcome.is === "failed" && (
+          <span className="text-xs text-statusFail wrap-break-word">
+            <ErrorExplanation reason={outcome.error} code={outcome.code} />
+          </span>
+        )}
       </span>
       <OutcomeMark outcome={outcome} />
     </li>
@@ -192,7 +197,7 @@ function Run({ batch, onClose }: { batch: RestoreBatch; onClose: () => void }) {
         if (res.cancelled || cancelAsked.current) {
           stopping.current = true;
           record(item.idx, { is: "cancelled" }, res.runId);
-        } else record(item.idx, res.ok ? { is: "done" } : { is: "failed", error: res.error ?? "" }, res.runId);
+        } else record(item.idx, res.ok ? { is: "done" } : { is: "failed", error: res.error ?? "", code: res.errorCode }, res.runId);
       }
     } finally {
       release();

@@ -139,6 +139,22 @@ describe("the retry offer", () => {
     await waitFor(() => expect(screen.getByTestId("restore-retry-entry").dataset.outcome).toBe("done"), { timeout: 8000 });
     expect(api.setRestoreBatchItem).toHaveBeenCalledWith("retry-1", 0, "done", "", "r1");
   });
+
+  it("explains a retried entry that fails again by its error code", async () => {
+    retryRestoreBatch.mockResolvedValue({ ok: true, batch: retryBatch(["plex"]), retryable: 0 });
+    let runs: Run[] = [];
+    listRuns.mockImplementation(async () => ({ ok: true, runs }));
+    restore.mockImplementation(async (name) => {
+      runs = [
+        { id: "r1", kind: "restore", domain: "container", target: name, status: "failed", error: "no space left on device", errorCode: "disk-full" } as Run,
+      ];
+      return { ok: true, started: true };
+    });
+    show(<RetryFailed batchId="first" labels={["plex"]} />);
+    fireEvent.click(screen.getByRole("button", { name: "Retry failed (1)" }));
+    fireEvent.click(await screen.findByRole("button", { name: `${en["snapshots.restore"]} · 1` }));
+    expect(await screen.findByText(en["errorCode.disk-full.what"], {}, { timeout: 8000 })).toBeTruthy();
+  });
 });
 
 describe("the offer on a run", () => {
