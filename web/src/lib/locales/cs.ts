@@ -5095,6 +5095,7 @@ const cs: Partial<Translations> = {
   "whatsNew.cloudTwoFactor": "Internxt se přihlašuje tvým dvoufázovým kódem a formulář pro Filen vysvětluje klíč API, který funguje i s dvoufázovým přihlášením.",
   "whatsNew.appLock": "Zámek aplikace se při každém otevření aplikace pro Android zeptá na zámek obrazovky telefonu.",
   "whatsNew.resticGuide": "Návod na webu ukazuje, jak zapsat obraz disku zpět pomocí restic, tar a dd, když není po ruce žádný BombVault.",
+  "whatsNew.fortressMcp": "Server MCP ukazuje aplikace pevnosti s jejich stavem a protokolem a tyto aplikace mohou v BombVault spouštět a rušit zálohy.",
   "whatsNew.borgmaticImport": "Import úloh na stránce Obnovení nyní čte i konfiguraci borgmatic. Z každého repozitáře je úloha s jeho složkami, výjimkami a úložištěm.",
   "whatsNew.vortaImport": "Stejné okno přijme i exporty profilů z Vorty, se složkami, výjimkami, cílem a plánem každého profilu. Pokud složka na serveru není, zeptá se tě, kde je.",
   "whatsNew.importSecrets": "Hesla k repozitářům, hesla k databázím a adresy pro oznámení z borgmatic a Vorty zůstanou mimo BombVault. Co nedokáže použít, najdeš jako poznámku u úlohy.",

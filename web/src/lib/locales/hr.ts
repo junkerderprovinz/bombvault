@@ -5108,6 +5108,7 @@ const hr: Partial<Translations> = {
   "whatsNew.cloudTwoFactor": "Internxt se prijavljuje vašim kodom za dvofaktorsku provjeru, a obrazac za Filen objašnjava API ključ koji radi i uz dvofaktorsku prijavu.",
   "whatsNew.appLock": "Zaključavanje aplikacije traži zaključavanje zaslona telefona svaki put kad se otvori Android aplikacija.",
   "whatsNew.resticGuide": "Vodič na web-stranici pokazuje kako sliku diska zapisati natrag pomoću alata restic, tar i dd kada BombVault nije pri ruci.",
+  "whatsNew.fortressMcp": "MCP poslužitelj prikazuje aplikacije utvrde s njihovim stanjem i zapisnikom, a te aplikacije mogu u BombVaultu pokretati i otkazivati sigurnosne kopije.",
   "whatsNew.borgmaticImport": "Uvoz poslova na stranici Vraćanje sada čita i konfiguraciju borgmatica. Svaki repozitorij postaje posao sa svojim mapama, iznimkama i mjestom pohrane.",
   "whatsNew.vortaImport": "Isti prozor prima i izvoze profila iz Vorte, s mapama, iznimkama, odredištem i rasporedom svakog profila. Ako mapa nije na poslužitelju, pitat će te gdje je.",
   "whatsNew.importSecrets": "Lozinke repozitorija, lozinke baza podataka i URL-ovi obavijesti iz borgmatica i Vorte ostaju izvan BombVaulta. Ono što ne može koristiti piše kao bilješka uz posao.",

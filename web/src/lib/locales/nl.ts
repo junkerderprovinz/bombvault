@@ -5097,6 +5097,7 @@ const nl: Partial<Translations> = {
   "whatsNew.cloudTwoFactor": "Internxt meldt zich aan met je tweestapscode, en het Filen-formulier legt de API-sleutel uit die ook werkt met tweestapsaanmelding.",
   "whatsNew.appLock": "De appvergrendeling vraagt telkens om de schermvergrendeling van je telefoon als de Android-app opengaat.",
   "whatsNew.resticGuide": "Een handleiding op de website laat zien hoe je een schijfimage met restic, tar en dd terugschrijft als er geen BombVault bij de hand is.",
+  "whatsNew.fortressMcp": "De MCP-server toont de apps van de vesting met hun status en logboek, en die apps kunnen bij BombVault back-ups starten en annuleren.",
   "whatsNew.borgmaticImport": "De taakimport op de pagina Herstellen leest nu ook je borgmatic-configuratie. Elke repository wordt een taak met zijn mappen, uitsluitingen en opslagplaats.",
   "whatsNew.vortaImport": "Hetzelfde venster neemt ook profielexports uit Vorta aan, met de mappen, uitsluitingen, bestemming en planning van elk profiel. Staat een map niet op de server, dan vraagt het waar die staat.",
   "whatsNew.importSecrets": "Wachtzinnen, databasewachtwoorden en meldings-URL's uit borgmatic en Vorta blijven buiten BombVault. Wat het niet kan gebruiken, staat als notitie bij de taak.",

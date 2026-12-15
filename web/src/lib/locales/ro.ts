@@ -5098,6 +5098,7 @@ const ro: Partial<Translations> = {
   "whatsNew.cloudTwoFactor": "Internxt se autentifică cu codul tău în doi pași, iar formularul Filen explică cheia API, care funcționează și cu autentificarea în doi pași.",
   "whatsNew.appLock": "Blocarea aplicației cere blocarea ecranului telefonului la fiecare deschidere a aplicației Android.",
   "whatsNew.resticGuide": "Un ghid de pe site arată cum scrii înapoi o imagine de disc cu restic, tar și dd când nu ai BombVault la îndemână.",
+  "whatsNew.fortressMcp": "Serverul MCP arată aplicațiile fortăreței cu starea și jurnalul lor, iar aceste aplicații pot porni și anula copii de rezervă în BombVault.",
   "whatsNew.borgmaticImport": "Importul de sarcini de pe pagina Restaurare citește acum și configurația borgmatic. Fiecare depozit devine o sarcină cu dosarele, excluderile și locul său de stocare.",
   "whatsNew.vortaImport": "Aceeași fereastră primește și exporturile de profiluri din Vorta, cu dosarele, excluderile, destinația și programul fiecărui profil. Dacă un dosar nu este pe server, te întreabă unde se află.",
   "whatsNew.importSecrets": "Frazele de acces, parolele bazelor de date și adresele de notificare din borgmatic și Vorta rămân în afara BombVault. Ce nu poate folosi apare ca notă la sarcină.",

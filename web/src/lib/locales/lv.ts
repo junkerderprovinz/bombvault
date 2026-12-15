@@ -5108,6 +5108,7 @@ const lv: Partial<Translations> = {
   "whatsNew.cloudTwoFactor": "Internxt pierakstās ar jūsu divfaktoru kodu, un Filen veidlapa paskaidro API atslēgu, kas darbojas arī ar divfaktoru pierakstīšanos.",
   "whatsNew.appLock": "Lietotnes bloķēšana prasa tālruņa ekrāna bloķēšanu katru reizi, kad tiek atvērta Android lietotne.",
   "whatsNew.resticGuide": "Vietnes pamācība parāda, kā ierakstīt diska attēlu atpakaļ ar restic, tar un dd, ja BombVault nav pie rokas.",
+  "whatsNew.fortressMcp": "MCP serveris rāda cietokšņa lietotnes ar to statusu un žurnālu, un šīs lietotnes var BombVault sākt un atcelt dublējumus.",
   "whatsNew.borgmaticImport": "Atjaunošanas lapas darbu imports tagad nolasa arī borgmatic konfigurāciju. Katra krātuve kļūst par darbu ar savām mapēm, izņēmumiem un glabāšanas vietu.",
   "whatsNew.vortaImport": "Tas pats logs pieņem arī Vorta profilu eksportus ar katra profila mapēm, izņēmumiem, mērķi un grafiku. Ja mape nav serverī, tas pajautās, kur tā atrodas.",
   "whatsNew.importSecrets": "Ieejas frāzes, datubāzu paroles un paziņojumu URL no borgmatic un Vorta paliek ārpus BombVault. To, ko tas nevar izmantot, redzēsi kā piezīmi pie darba.",

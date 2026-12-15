@@ -5088,6 +5088,7 @@ const zh: Partial<Translations> = {
   "whatsNew.cloudTwoFactor": "Internxt 使用你的两步验证码登录，Filen 表单则说明了同样适用于两步验证登录的 API 密钥。",
   "whatsNew.appLock": "每次打开 Android 应用时，应用锁都会要求输入手机的屏幕锁。",
   "whatsNew.resticGuide": "网站上的指南介绍了在手边没有 BombVault 时，如何用 restic、tar 和 dd 把磁盘镜像写回去。",
+  "whatsNew.fortressMcp": "MCP 服务器会显示堡垒中的应用及其状态和日志，这些应用也可以在 BombVault 中启动和取消备份。",
   "whatsNew.borgmaticImport": "恢复页面的任务导入现在也能读取 borgmatic 配置。每个仓库都会成为一个任务，带上它的文件夹、排除项和存储位置。",
   "whatsNew.vortaImport": "同一窗口也接受 Vorta 的配置文件导出，带上每个配置文件的文件夹、排除项、目标和计划。如果某个文件夹不在服务器上，它会问你它在哪里。",
   "whatsNew.importSecrets": "borgmatic 和 Vorta 中的密码短语、数据库密码和通知地址不会进入 BombVault。它无法使用的设置会作为备注列在任务上。",

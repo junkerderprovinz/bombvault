@@ -5108,6 +5108,7 @@ const lt: Partial<Translations> = {
   "whatsNew.cloudTwoFactor": "Internxt prisijungia tavo dviejų veiksnių kodu, o Filen forma paaiškina API raktą, kuris veikia ir su dviejų veiksnių prisijungimu.",
   "whatsNew.appLock": "Programos užraktas prašo telefono ekrano užrakto kiekvieną kartą, kai atidaroma Android programa.",
   "whatsNew.resticGuide": "Svetainės vadovas parodo, kaip disko vaizdą įrašyti atgal naudojant restic, tar ir dd, kai po ranka nėra BombVault.",
+  "whatsNew.fortressMcp": "MCP serveris rodo tvirtovės programas su jų būsena ir žurnalu, o šios programos gali BombVault paleisti ir atšaukti atsargines kopijas.",
   "whatsNew.borgmaticImport": "Atkūrimo puslapio užduočių importas dabar skaito ir borgmatic konfigūraciją. Kiekviena saugykla tampa užduotimi su savo aplankais, išimtimis ir saugojimo vieta.",
   "whatsNew.vortaImport": "Tas pats langas priima ir Vorta profilių eksportus su kiekvieno profilio aplankais, išimtimis, paskirties vieta ir tvarkaraščiu. Jei aplanko serveryje nėra, jis paklaus, kur jis yra.",
   "whatsNew.importSecrets": "Slaptafrazės, duomenų bazių slaptažodžiai ir pranešimų URL iš borgmatic ir Vorta lieka už BombVault ribų. Ko jis negali naudoti, nurodoma kaip pastaba prie užduoties.",

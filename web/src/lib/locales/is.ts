@@ -5108,6 +5108,7 @@ const is: Partial<Translations> = {
   "whatsNew.cloudTwoFactor": "Internxt skráir sig inn með tveggja þrepa kóðanum þínum og eyðublað Filen útskýrir API-lykilinn, sem virkar líka með tveggja þrepa innskráningu.",
   "whatsNew.appLock": "Forritalásinn biður um skjálás símans í hvert sinn sem Android-forritið er opnað.",
   "whatsNew.resticGuide": "Leiðbeiningar á vefsíðunni sýna hvernig diskmynd er skrifuð til baka með restic, tar og dd þegar ekkert BombVault er við höndina.",
+  "whatsNew.fortressMcp": "MCP-þjónninn sýnir forrit vígisins með stöðu þeirra og annál, og þau forrit geta hafið og hætt við afritun hjá BombVault.",
   "whatsNew.borgmaticImport": "Innflutningur verka á endurheimtarsíðunni les nú líka stillingar borgmatic. Hver geymsla verður verk með möppum sínum, undantekningum og geymslustað.",
   "whatsNew.vortaImport": "Sami gluggi tekur við prófílútflutningi úr Vorta, með möppum, undantekningum, áfangastað og tímaáætlun hvers prófíls. Ef mappa er ekki á þjóninum spyr hann þig hvar hún er.",
   "whatsNew.importSecrets": "Lykilsetningar, lykilorð gagnagrunna og tilkynningaslóðir úr borgmatic og Vorta verða eftir utan BombVault. Það sem það getur ekki notað stendur sem athugasemd við verkið.",

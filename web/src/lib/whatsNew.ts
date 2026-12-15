@@ -91,6 +91,7 @@ export const RELEASES: Release[] = [
       { id: "cloud-two-factor", text: "whatsNew.cloudTwoFactor" },
       { id: "app-lock", text: "whatsNew.appLock" },
       { id: "restic-guide", text: "whatsNew.resticGuide" },
+      { id: "fortress-mcp", text: "whatsNew.fortressMcp" },
     ],
   },
   {

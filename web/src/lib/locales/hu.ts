@@ -5098,6 +5098,7 @@ const hu: Partial<Translations> = {
   "whatsNew.cloudTwoFactor": "Az Internxt a kétlépcsős kóddal jelentkezik be, a Filen űrlapja pedig elmagyarázza az API-kulcsot, amely kétlépcsős bejelentkezéssel is működik.",
   "whatsNew.appLock": "Az alkalmazászár minden alkalommal elkéri a telefon képernyőzárát, amikor megnyílik az Android-alkalmazás.",
   "whatsNew.resticGuide": "A weboldalon található útmutató megmutatja, hogyan írható vissza egy lemezkép a restic, a tar és a dd segítségével, ha nincs kéznél BombVault.",
+  "whatsNew.fortressMcp": "Az MCP-szerver megmutatja az erőd alkalmazásait az állapotukkal és a naplójukkal, és ezek az alkalmazások mentéseket indíthatnak és szakíthatnak meg a BombVaultban.",
   "whatsNew.borgmaticImport": "A Visszaállítás oldal feladatimportja mostantól a borgmatic konfigurációját is beolvassa. Minden tárolóból feladat lesz a mappáival, kivételeivel és tárolási helyével.",
   "whatsNew.vortaImport": "Ugyanez az ablak a Vorta profilexportjait is fogadja, minden profil mappáival, kivételeivel, céljával és ütemezésével. Ha egy mappa nincs a szerveren, megkérdezi, hol van.",
   "whatsNew.importSecrets": "A borgmatic és a Vorta jelmondatai, adatbázis-jelszavai és értesítési URL-jei kimaradnak a BombVaultból. Amit nem tud használni, az megjegyzésként szerepel a feladatnál.",

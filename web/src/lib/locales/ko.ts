@@ -5088,6 +5088,7 @@ const ko: Partial<Translations> = {
   "whatsNew.cloudTwoFactor": "Internxt는 2단계 인증 코드로 로그인하고, Filen 양식은 2단계 인증 로그인에서도 쓸 수 있는 API 키를 설명합니다.",
   "whatsNew.appLock": "앱 잠금은 Android 앱을 열 때마다 휴대폰의 화면 잠금을 요청합니다.",
   "whatsNew.resticGuide": "웹사이트의 가이드는 BombVault를 쓸 수 없을 때 restic, tar, dd로 디스크 이미지를 다시 쓰는 방법을 보여 줍니다.",
+  "whatsNew.fortressMcp": "MCP 서버에 요새의 앱이 상태 및 로그와 함께 표시되며, 이 앱들은 BombVault에서 백업을 시작하고 취소할 수 있습니다.",
   "whatsNew.borgmaticImport": "복원 페이지의 작업 가져오기가 이제 borgmatic 설정도 읽습니다. 각 저장소는 폴더, 제외 항목, 저장 위치를 갖춘 작업이 됩니다.",
   "whatsNew.vortaImport": "같은 창에서 Vorta의 프로필 내보내기도 가져옵니다. 각 프로필의 폴더, 제외 항목, 대상, 일정이 함께 옵니다. 서버에 없는 폴더는 위치를 묻습니다.",
   "whatsNew.importSecrets": "borgmatic과 Vorta의 암호 문구, 데이터베이스 비밀번호, 알림 URL은 BombVault로 가져오지 않습니다. 사용할 수 없는 설정은 작업에 메모로 남습니다.",

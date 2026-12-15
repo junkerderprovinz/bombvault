@@ -5108,6 +5108,7 @@ const ms: Partial<Translations> = {
   "whatsNew.cloudTwoFactor": "Internxt log masuk dengan kod dua faktor anda, dan borang Filen menerangkan kunci API yang juga berfungsi dengan log masuk dua faktor.",
   "whatsNew.appLock": "Kunci aplikasi meminta kunci skrin telefon anda setiap kali aplikasi Android dibuka.",
   "whatsNew.resticGuide": "Panduan di laman web menunjukkan cara menulis semula imej cakera dengan restic, tar dan dd apabila tiada BombVault di tangan.",
+  "whatsNew.fortressMcp": "Pelayan MCP menunjukkan apl dalam kubu bersama status dan lognya, dan apl itu boleh memulakan serta membatalkan sandaran di BombVault.",
   "whatsNew.borgmaticImport": "Import tugas di halaman Pemulihan kini turut membaca konfigurasi borgmatic. Setiap repositori menjadi tugas dengan folder, pengecualian dan tempat simpanannya.",
   "whatsNew.vortaImport": "Tetingkap yang sama menerima eksport profil daripada Vorta, dengan folder, pengecualian, destinasi dan jadual setiap profil. Jika folder tiada di pelayan, ia bertanya di mana letaknya.",
   "whatsNew.importSecrets": "Frasa laluan, kata laluan pangkalan data dan URL pemberitahuan daripada borgmatic dan Vorta kekal di luar BombVault. Apa yang tidak dapat digunakannya disenaraikan sebagai nota pada tugas.",

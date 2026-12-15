@@ -5097,6 +5097,7 @@ const fi: Partial<Translations> = {
   "whatsNew.cloudTwoFactor": "Internxt kirjautuu sisään kaksivaiheisella koodillasi, ja Filen-lomake selittää API-avaimen, joka toimii myös kaksivaiheisen kirjautumisen kanssa.",
   "whatsNew.appLock": "Sovelluslukko kysyy puhelimen näytön lukitusta aina, kun Android-sovellus avataan.",
   "whatsNew.resticGuide": "Verkkosivuston opas näyttää, miten levykuva kirjoitetaan takaisin restic-, tar- ja dd-komennoilla, kun BombVaultia ei ole käsillä.",
+  "whatsNew.fortressMcp": "MCP-palvelin näyttää linnoituksen sovellukset tiloineen ja lokeineen, ja ne voivat käynnistää ja peruuttaa varmuuskopioita BombVaultissa.",
   "whatsNew.borgmaticImport": "Palautussivun töiden tuonti lukee nyt myös borgmaticin asetukset. Jokaisesta tietovarastosta tulee työ kansioineen, poikkeuksineen ja tallennuspaikkoineen.",
   "whatsNew.vortaImport": "Sama ikkuna ottaa vastaan myös Vortan profiilivientejä, jokaisen profiilin kansioineen, poikkeuksineen, kohteineen ja aikatauluineen. Jos kansio ei ole palvelimella, se kysyy, missä se on.",
   "whatsNew.importSecrets": "borgmaticin ja Vortan salalauseet, tietokantojen salasanat ja ilmoitusosoitteet jäävät BombVaultin ulkopuolelle. Se, mitä se ei voi käyttää, näkyy huomautuksena työssä.",

@@ -5088,6 +5088,7 @@ const vi: Partial<Translations> = {
   "whatsNew.cloudTwoFactor": "Internxt đăng nhập bằng mã xác thực hai yếu tố của bạn, và biểu mẫu Filen giải thích khóa API cũng dùng được với đăng nhập hai yếu tố.",
   "whatsNew.appLock": "Khóa ứng dụng yêu cầu khóa màn hình điện thoại của bạn mỗi lần ứng dụng Android mở ra.",
   "whatsNew.resticGuide": "Một hướng dẫn trên trang web chỉ cách ghi lại ảnh đĩa bằng restic, tar và dd khi không có BombVault bên cạnh.",
+  "whatsNew.fortressMcp": "Máy chủ MCP hiển thị các ứng dụng trong pháo đài cùng trạng thái và nhật ký của chúng, và các ứng dụng đó có thể bắt đầu và hủy bản sao lưu trong BombVault.",
   "whatsNew.borgmaticImport": "Tính năng nhập tác vụ trên trang Khôi phục giờ đọc được cả cấu hình borgmatic. Mỗi kho lưu trữ trở thành một tác vụ với thư mục, mục loại trừ và nơi lưu trữ của nó.",
   "whatsNew.vortaImport": "Cùng cửa sổ đó nhận cả tệp xuất hồ sơ từ Vorta, với thư mục, mục loại trừ, đích đến và lịch của từng hồ sơ. Nếu một thư mục không có trên máy chủ, nó sẽ hỏi bạn thư mục đó ở đâu.",
   "whatsNew.importSecrets": "Cụm mật khẩu, mật khẩu cơ sở dữ liệu và URL thông báo từ borgmatic và Vorta không được đưa vào BombVault. Những gì nó không dùng được sẽ hiện thành ghi chú trên tác vụ.",

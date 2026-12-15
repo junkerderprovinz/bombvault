@@ -5108,6 +5108,7 @@ const et: Partial<Translations> = {
   "whatsNew.cloudTwoFactor": "Internxt logib sisse sinu kaheastmelise koodiga ja Fileni vorm selgitab API-võtit, mis töötab ka kaheastmelise sisselogimisega.",
   "whatsNew.appLock": "Rakenduselukk küsib telefoni ekraanilukku iga kord, kui Androidi rakendus avatakse.",
   "whatsNew.resticGuide": "Veebilehe juhend näitab, kuidas kettapilti restic, tar ja dd abil tagasi kirjutada, kui BombVault pole käepärast.",
+  "whatsNew.fortressMcp": "MCP-server näitab kindluse rakendusi koos nende oleku ja logiga ning need rakendused saavad BombVaultis varukoopiaid käivitada ja tühistada.",
   "whatsNew.borgmaticImport": "Taastamise lehe tööde import loeb nüüd ka borgmaticu seadistust. Igast hoidlast saab töö oma kaustade, välistuste ja salvestuskohaga.",
   "whatsNew.vortaImport": "Sama aken võtab vastu ka Vorta profiilide ekspordid, iga profiili kaustade, välistuste, sihtkoha ja ajakavaga. Kui kausta serveris pole, küsib see sinult, kus see asub.",
   "whatsNew.importSecrets": "Paroolid, andmebaaside paroolid ja teavituste URL-id borgmaticust ja Vortast jäävad BombVaultist välja. Mida see kasutada ei saa, on töö juures märkusena kirjas.",

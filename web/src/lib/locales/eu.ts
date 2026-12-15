@@ -5108,6 +5108,7 @@ const eu: Partial<Translations> = {
   "whatsNew.cloudTwoFactor": "Internxt-ek zure bi faktoreko kodearekin hasten du saioa, eta Filen-en formularioak bi faktoreko saio-hasierarekin ere funtzionatzen duen API gakoa azaltzen du.",
   "whatsNew.appLock": "Aplikazioaren blokeoak telefonoaren pantaila-blokeoa eskatzen du Android aplikazioa irekitzen den aldi bakoitzean.",
   "whatsNew.resticGuide": "Webguneko gida batek erakusten du nola idatzi diskoaren irudi bat berriro restic, tar eta dd erabiliz, BombVaultik eskura ez dagoenean.",
+  "whatsNew.fortressMcp": "MCP zerbitzariak gotorlekuko aplikazioak erakusten ditu beren egoera eta erregistroarekin, eta aplikazio horiek babeskopiak abiarazi eta bertan behera utz ditzakete BombVault-en.",
   "whatsNew.borgmaticImport": "Leheneratze orriko lanen inportazioak borgmatic-en konfigurazioa ere irakurtzen du. Biltegi bakoitza lan bihurtzen da, bere karpeta, salbuespen eta biltegiratze-lekuarekin.",
   "whatsNew.vortaImport": "Leiho berak Vortako profil-esportazioak ere hartzen ditu, profil bakoitzaren karpeta, salbuespen, helmuga eta egutegiarekin. Karpeta bat zerbitzarian ez badago, non dagoen galdetzen dizu.",
   "whatsNew.importSecrets": "borgmatic eta Vortako pasaesaldiak, datu-baseen pasahitzak eta jakinarazpen-URLak BombVaultetik kanpo geratzen dira. Erabili ezin duena oharra gisa agertzen da lanean.",

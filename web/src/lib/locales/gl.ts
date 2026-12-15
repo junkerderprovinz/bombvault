@@ -5108,6 +5108,7 @@ const gl: Partial<Translations> = {
   "whatsNew.cloudTwoFactor": "Internxt inicia sesión co teu código de dous factores, e o formulario de Filen explica a clave de API, que tamén vale co inicio de sesión de dous factores.",
   "whatsNew.appLock": "O bloqueo da aplicación pide o bloqueo de pantalla do teléfono cada vez que se abre a aplicación de Android.",
   "whatsNew.resticGuide": "Unha guía no sitio web amosa como volver escribir unha imaxe de disco con restic, tar e dd cando non hai ningún BombVault á man.",
+  "whatsNew.fortressMcp": "O servidor MCP mostra as apps da fortaleza co seu estado e rexistro, e esas apps poden iniciar e cancelar copias de seguranza en BombVault.",
   "whatsNew.borgmaticImport": "A importación de tarefas na páxina Restaurar tamén le a configuración de borgmatic. Cada repositorio convértese nunha tarefa cos seus cartafoles, exclusións e lugar de almacenamento.",
   "whatsNew.vortaImport": "A mesma xanela acepta as exportacións de perfís de Vorta, cos cartafoles, exclusións, destino e programación de cada perfil. Se un cartafol non está no servidor, pregúntache onde está.",
   "whatsNew.importSecrets": "As frases de paso, contrasinais de bases de datos e URL de notificación de borgmatic e Vorta quedan fóra de BombVault. O que non pode usar aparece como unha nota na tarefa.",

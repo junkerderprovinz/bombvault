@@ -5097,6 +5097,7 @@ const tr: Partial<Translations> = {
   "whatsNew.cloudTwoFactor": "Internxt iki adımlı doğrulama kodunla oturum açar, Filen formu ise iki adımlı oturum açmayla da çalışan API anahtarını açıklar.",
   "whatsNew.appLock": "Uygulama kilidi, Android uygulaması her açıldığında telefonunun ekran kilidini ister.",
   "whatsNew.resticGuide": "Web sitesindeki bir rehber, BombVault elinin altında olmadığında bir disk imajının restic, tar ve dd ile nasıl geri yazılacağını gösterir.",
+  "whatsNew.fortressMcp": "MCP sunucusu kaledeki uygulamaları durumları ve günlükleriyle gösterir, bu uygulamalar da BombVault'ta yedeklemeleri başlatıp iptal edebilir.",
   "whatsNew.borgmaticImport": "Geri Yükleme sayfasındaki iş içe aktarma artık borgmatic yapılandırmanı da okuyor. Her depo, klasörleri, hariç tutmaları ve depolama yeriyle bir iş oluyor.",
   "whatsNew.vortaImport": "Aynı pencere Vorta profil dışa aktarımlarını da alıyor, her profilin klasörleri, hariç tutmaları, hedefi ve zamanlamasıyla. Sunucuda olmayan bir klasör için nerede olduğunu soruyor.",
   "whatsNew.importSecrets": "borgmatic ve Vorta'daki parolalar, veritabanı şifreleri ve bildirim URL'leri BombVault'un dışında kalıyor. Kullanamadığı ayarlar işte not olarak listeleniyor.",

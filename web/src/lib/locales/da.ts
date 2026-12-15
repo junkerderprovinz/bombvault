@@ -5097,6 +5097,7 @@ const da: Partial<Translations> = {
   "whatsNew.cloudTwoFactor": "Internxt logger ind med din tofaktorkode, og formularen til Filen forklarer API-nøglen, som også virker ved tofaktorlogin.",
   "whatsNew.appLock": "Applåsen beder om telefonens skærmlås, hver gang Android-appen åbnes.",
   "whatsNew.resticGuide": "En vejledning på hjemmesiden viser, hvordan et diskaftryk skrives tilbage med restic, tar og dd, når der ikke er nogen BombVault ved hånden.",
+  "whatsNew.fortressMcp": "MCP-serveren viser fæstningens apps med deres status og log, og de apps kan starte og annullere sikkerhedskopier hos BombVault.",
   "whatsNew.borgmaticImport": "Jobimporten på siden Gendan læser nu også din borgmatic-konfiguration. Hvert repository bliver et job med dets mapper, undtagelser og lagersted.",
   "whatsNew.vortaImport": "Det samme vindue tager profileksporter fra Vorta, med hver profils mapper, undtagelser, destination og tidsplan. Ligger en mappe ikke på serveren, spørger det dig, hvor den er.",
   "whatsNew.importSecrets": "Adgangsfraser, databaseadgangskoder og notifikations-URL'er fra borgmatic og Vorta bliver uden for BombVault. Det, den ikke kan bruge, står som en note på jobbet.",
