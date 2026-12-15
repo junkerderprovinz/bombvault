@@ -6463,6 +6463,13 @@ const et: Partial<Translations> = {
   "rescue.task.clone": "Kopeeri ketas",
   "rescue.task.cloneText": "Kopeeri üks ketas otse teisele, näiteks suuremale SSD-le. Varukoopiat pole vaja.",
   "rescue.clone.line": "Vali kopeeritav ketas ja ketas, mis saab koopia.",
+  "restoreRetry.button": "Proovi ebaõnnestunuid uuesti ({n})",
+  "restoreRetry.will": "Proovitakse uuesti: {names}",
+  "restoreRetry.of": "See taastamine kordas varasema taastamise ebaõnnestunud kirjeid.",
+  "restoreRetry.failed": "Uut katset ei saanud alustada.",
+  "restoreRetry.unreadable": "Selle kirje jaoks küsitut ei salvestatud.",
+  "restoreRetry.title": "Proovi ebaõnnestunud kirjeid uuesti",
+  "restoreRetry.hint": "Samad varukoopiad ja samad valikud nagu enne.",
 };
 
 export default et;

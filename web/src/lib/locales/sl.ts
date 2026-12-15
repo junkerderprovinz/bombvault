@@ -6446,6 +6446,13 @@ const sl: Partial<Translations> = {
   "rescue.task.clone": "Kopiraj disk",
   "rescue.task.cloneText": "Kopiraj en disk neposredno na drugega, na primer na večji SSD. Varnostna kopija ni potrebna.",
   "rescue.clone.line": "Izberi disk za kopiranje in disk, ki bo prejel kopijo.",
+  "restoreRetry.button": "Ponovno poskusi neuspele ({n})",
+  "restoreRetry.will": "Ponovno bodo poskusili: {names}",
+  "restoreRetry.of": "Ta obnovitev je ponovila neuspele vnose prejšnje obnovitve.",
+  "restoreRetry.failed": "Ponovnega poskusa ni bilo mogoče zagnati.",
+  "restoreRetry.unreadable": "Kar je bilo zahtevano za ta vnos, ni bilo shranjeno.",
+  "restoreRetry.title": "Ponovno poskusi neuspele vnose",
+  "restoreRetry.hint": "Enake varnostne kopije in enake izbire kot prej.",
 };
 
 export default sl;

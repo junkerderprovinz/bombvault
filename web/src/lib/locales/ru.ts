@@ -6450,6 +6450,13 @@ const ru: Partial<Translations> = {
   "rescue.task.clone": "Копирование диска",
   "rescue.task.cloneText": "Скопируй один диск прямо на другой, например на SSD побольше. Резервная копия не нужна.",
   "rescue.clone.line": "Выбери диск для копирования и диск, на который попадёт копия.",
+  "restoreRetry.button": "Повторить неудавшиеся ({n})",
+  "restoreRetry.will": "Будут повторены: {names}",
+  "restoreRetry.of": "Это восстановление повторило неудавшиеся записи предыдущего.",
+  "restoreRetry.failed": "Не удалось запустить повторную попытку.",
+  "restoreRetry.unreadable": "То, что было задано для этой записи, не сохранилось.",
+  "restoreRetry.title": "Повторить неудавшиеся записи",
+  "restoreRetry.hint": "Те же резервные копии и те же настройки, что и раньше.",
 };
 
 export default ru;

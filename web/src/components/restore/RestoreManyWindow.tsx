@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
 import {
+  createRestoreBatch,
   DEFINITION_ONLY,
   flashDownloadURL,
+  setRestoreBatchItem,
   getTimeline,
   getTimelinePlace,
   type AnomalyView,
@@ -47,7 +49,6 @@ import { ToggleRow } from "../../pages/settings/shared";
 import { entryName, KindGlyph, kindHue } from "../backups/kinds";
 import { Badge } from "../Badge";
 import { Button } from "../Button";
-import { CheckDraw } from "../CheckDraw";
 import { IconPause } from "../glyphs";
 import { InfoBubble } from "../InfoBubble";
 import { Rows, SettingRow } from "../storage/rows";
@@ -58,6 +59,9 @@ import { Selector } from "../Selector";
 import { SelectField } from "../SelectField";
 import { Toggle } from "../Toggle";
 import { checkRequest, startRestore, type RestoreChoice } from "./restoreJob";
+import { OutcomeMark, outcomeWord, type Outcome } from "./restoreOutcome";
+import { RetryFailed } from "./RetryFailed";
+import { storedItem } from "./restoreRetry";
 import { checkLineText } from "./RestoreCheckPanel";
 import { WhereOption } from "./WhereOption";
 import { dateLocale } from "../../lib/dateLocale";
@@ -67,14 +71,6 @@ interface Timeline {
   rows: TimelineRow[];
   error?: string;
 }
-
-type Outcome =
-  | { is: "waiting" }
-  | { is: "running" }
-  | { is: "done" }
-  | { is: "failed"; error: string }
-  | { is: "cancelled" }
-  | { is: "skipped" };
 
 /** What the check of an entry says about starting it. */
 type Verdict = "running" | "ready" | "blocked";
@@ -307,43 +303,6 @@ function EntryLine({
   );
 }
 
-function outcomeWord(outcome: Outcome, t: ReturnType<typeof useT>["t"]): string {
-  switch (outcome.is) {
-    case "done":
-      return t("restoreMany.done");
-    case "failed":
-      return t("verdict.failed");
-    case "cancelled":
-      return t("run.statusCancelled");
-    case "skipped":
-      return t("restoreMany.skipped");
-    case "running":
-      return t("restoreMany.running");
-    default:
-      return t("restoreMany.waiting");
-  }
-}
-
-function OutcomeMark({ outcome }: { outcome: Outcome }) {
-  const { t } = useT();
-  const word = outcomeWord(outcome, t);
-  switch (outcome.is) {
-    case "done":
-      return (
-        <span className="flex items-center gap-1.5 text-xs text-statusOk [&_svg]:h-3.5 [&_svg]:w-3.5">
-          <CheckDraw />
-          {word}
-        </span>
-      );
-    case "failed":
-      return <span className="text-xs text-statusFail">{word}</span>;
-    case "running":
-      return <span className="text-xs text-accentText">{word}</span>;
-    default:
-      return <span className="text-xs text-stone-textMuted">{word}</span>;
-  }
-}
-
 /**
  * RestoreManyWindow restores the picked entries one after the other, since the
  * server restores one entry at a time. Every entry takes the backup the window
@@ -378,6 +337,8 @@ export function RestoreManyWindow({ items, onClose }: { items: BackupItem[]; onC
   const startedAt = useRef(0);
   const cancelAsked = useRef(false);
   const order = useRef<BackupItem[]>([]);
+  const [batchId, setBatchId] = useState("");
+  const batchOf = useRef<{ id: string; index: Map<BackupItem, number> }>({ id: "", index: new Map() });
   const releaseLock = useRef<() => void>(() => undefined);
   const gone = useRef(false);
   useEffect(() => {
@@ -473,11 +434,41 @@ export function RestoreManyWindow({ items, onClose }: { items: BackupItem[]; onC
       t,
     });
     if (gone.current) return false;
-    if (res.cancelled || cancelAsked.current) {
-      mark(item, { is: "cancelled" });
-      stopping.current = true;
-    } else mark(item, res.ok ? { is: "done" } : { is: "failed", error: res.error ?? "" });
+    const outcome: Outcome = res.cancelled || cancelAsked.current ? { is: "cancelled" } : res.ok ? { is: "done" } : { is: "failed", error: res.error ?? "" };
+    if (outcome.is === "cancelled") stopping.current = true;
+    mark(item, outcome);
+    const { id, index } = batchOf.current;
+    const at = index.get(item);
+    if (id && at !== undefined) {
+      void setRestoreBatchItem(id, at, outcome.is, outcome.is === "failed" ? outcome.error : "", res.runId ?? "").catch(() => undefined);
+    }
     return true;
+  }
+
+  // Keeping what was asked lets the failed entries be restored again. A
+  // restore that cannot be recorded still runs.
+  async function recordBatch() {
+    batchOf.current = { id: "", index: new Map(ready.map((item, i) => [item, i])) };
+    setBatchId("");
+    try {
+      const made = await createRestoreBatch(
+        ready.map((item) =>
+          storedItem({
+            label: entryName(item, t),
+            choice: choiceFor(item, false) as RestoreChoice,
+            runTarget: runTarget(item),
+            progressKey: itemProgressKey(item),
+            outcome: "waiting",
+          })
+        )
+      );
+      if (made.ok && made.id) {
+        batchOf.current.id = made.id;
+        setBatchId(made.id);
+      }
+    } catch {
+      // the restore goes on without a record
+    }
   }
 
   function begin() {
@@ -504,6 +495,7 @@ export function RestoreManyWindow({ items, onClose }: { items: BackupItem[]; onC
     setOutcomes(start);
     order.current = ready;
     begin();
+    await recordBatch();
 
     for (const [i, item] of ready.entries()) {
       if (stopping.current) break;
@@ -674,6 +666,12 @@ export function RestoreManyWindow({ items, onClose }: { items: BackupItem[]; onC
           <p aria-hidden="true" className={`text-sm ${failed > 0 || cancelled > 0 ? "text-statusWarn" : "text-statusOk"}`}>
             {summary}
           </p>
+        )}
+        {finished && batchId && (
+          <RetryFailed
+            batchId={batchId}
+            labels={items.filter((item) => ["failed", "cancelled"].includes(outcomes?.[itemProgressKey(item)]?.is ?? "")).map((item) => entryName(item, t))}
+          />
         )}
         <Rows as="ul">
           {items.map((item) => {

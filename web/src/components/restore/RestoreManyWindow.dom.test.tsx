@@ -22,6 +22,8 @@ vi.mock("../../lib/api", async (importOriginal) => {
     getTimeline: vi.fn(),
     getTimelinePlace: vi.fn(),
     cancelRestore: vi.fn(),
+    createRestoreBatch: vi.fn(),
+    setRestoreBatchItem: vi.fn(),
     openedAsPairedPhone: vi.fn(() => false),
   };
 });
@@ -170,6 +172,8 @@ beforeEach(() => {
   });
   listRuns.mockImplementation(async () => ({ ok: true, runs }));
   vi.mocked(api.cancelRestore).mockResolvedValue({ ok: true } as never);
+  vi.mocked(api.createRestoreBatch).mockResolvedValue({ ok: true, id: "batch-1" });
+  vi.mocked(api.setRestoreBatchItem).mockResolvedValue({ ok: true });
   vi.mocked(api.openedAsPairedPhone).mockReturnValue(false);
 });
 
@@ -500,6 +504,41 @@ describe("the stop button", () => {
     fireEvent.click(within(entry("plex")).getByRole("button", { name: en["restore.withoutRuntime"] }));
     await tick(1000);
     expect(screen.getByRole("button", { name: en["restoreMany.stop"] })).toHaveProperty("disabled", false);
+  });
+});
+
+describe("the entries that failed", () => {
+  it("are kept with their choices and offered again, counted", async () => {
+    endOf = { plex: "failed", sonarr: "cancelled" };
+    open([item("plex"), item("sonarr"), item("radarr")]);
+    await readyToStart(3);
+    fireEvent.click(startButton());
+    await tick(3000);
+    await waitFor(() => expect(entry("plex").dataset.outcome).toBe("failed"));
+
+    const [kept] = vi.mocked(api.createRestoreBatch).mock.calls[0];
+    expect(kept.map((i) => i.label)).toEqual(["plex", "sonarr", "radarr"]);
+    expect(kept[0].choice).toMatchObject({ choice: { kind: "container", id: "plex", where: "beside" }, runTarget: "plex" });
+    expect(vi.mocked(api.setRestoreBatchItem)).toHaveBeenCalledWith("batch-1", 0, "failed", expect.any(String), expect.stringMatching(/^run-/));
+    expect(await screen.findByRole("button", { name: "Retry failed (2)" })).toBeTruthy();
+  });
+
+  it("are not offered when every entry was restored", async () => {
+    open([item("plex"), item("sonarr")]);
+    await readyToStart(2);
+    fireEvent.click(startButton());
+    await tick(8000);
+    await waitFor(() => expect(entry("sonarr").dataset.outcome).toBe("done"));
+    expect(screen.queryByTestId("restore-retry")).toBeNull();
+  });
+
+  it("do not stop the restore when they cannot be kept", async () => {
+    vi.mocked(api.createRestoreBatch).mockRejectedValue(new Error("offline"));
+    open([item("plex")]);
+    await readyToStart(1);
+    fireEvent.click(startButton());
+    await tick(8000);
+    await waitFor(() => expect(entry("plex").dataset.outcome).toBe("done"));
   });
 });
 

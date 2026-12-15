@@ -6451,6 +6451,13 @@ const tr: Partial<Translations> = {
   "rescue.task.clone": "Bir diski kopyala",
   "rescue.task.cloneText": "Bir diski doğrudan başka bir diske kopyala, örneğin daha büyük bir SSD'ye. Yedek gerekmez.",
   "rescue.clone.line": "Kopyalanacak diski ve kopyayı alacak diski seç.",
+  "restoreRetry.button": "Başarısız olanları yeniden dene ({n})",
+  "restoreRetry.will": "Yeniden denenecek: {names}",
+  "restoreRetry.of": "Bu geri yükleme, önceki bir geri yüklemenin başarısız öğelerini yeniden denedi.",
+  "restoreRetry.failed": "Yeniden deneme başlatılamadı.",
+  "restoreRetry.unreadable": "Bu öğe için istenenler kaydedilmemiş.",
+  "restoreRetry.title": "Başarısız öğeleri yeniden dene",
+  "restoreRetry.hint": "Aynı yedekler ve aynı seçimler.",
 };
 
 export default tr;

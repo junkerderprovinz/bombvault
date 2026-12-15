@@ -6450,6 +6450,13 @@ const pl: Partial<Translations> = {
   "rescue.task.clone": "Kopiowanie dysku",
   "rescue.task.cloneText": "Skopiuj jeden dysk prosto na drugi, na przykład na większy SSD. Kopia zapasowa nie jest potrzebna.",
   "rescue.clone.line": "Wybierz dysk do skopiowania i dysk, na który trafi kopia.",
+  "restoreRetry.button": "Ponów nieudane ({n})",
+  "restoreRetry.will": "Zostaną ponowione: {names}",
+  "restoreRetry.of": "To przywracanie powtórzyło nieudane pozycje wcześniejszego.",
+  "restoreRetry.failed": "Nie udało się rozpocząć ponowienia.",
+  "restoreRetry.unreadable": "To, o co poproszono dla tej pozycji, nie zostało zapisane.",
+  "restoreRetry.title": "Ponów nieudane pozycje",
+  "restoreRetry.hint": "Te same kopie zapasowe i te same wybory co poprzednio.",
 };
 
 export default pl;

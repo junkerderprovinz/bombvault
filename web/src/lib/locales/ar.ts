@@ -6453,6 +6453,13 @@ const ar: Partial<Translations> = {
   "rescue.task.clone": "نسخ قرص",
   "rescue.task.cloneText": "انسخ قرصًا مباشرة على قرص آخر، مثل SSD أكبر. لا حاجة إلى نسخة احتياطية.",
   "rescue.clone.line": "اختر القرص المراد نسخه والقرص الذي سيحمل النسخة.",
+  "restoreRetry.button": "إعادة محاولة الفاشلة ({n})",
+  "restoreRetry.will": "ستُعاد المحاولة لـ: {names}",
+  "restoreRetry.of": "أعادت هذه الاستعادة محاولة العناصر الفاشلة من استعادة سابقة.",
+  "restoreRetry.failed": "تعذّر بدء إعادة المحاولة.",
+  "restoreRetry.unreadable": "لم يُحفظ ما طُلب لهذا العنصر.",
+  "restoreRetry.title": "إعادة محاولة العناصر الفاشلة",
+  "restoreRetry.hint": "النسخ الاحتياطية نفسها والخيارات نفسها كما في السابق.",
 };
 
 export default ar;

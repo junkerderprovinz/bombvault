@@ -6463,6 +6463,13 @@ const gl: Partial<Translations> = {
   "rescue.task.clone": "Copiar un disco",
   "rescue.task.cloneText": "Copia un disco directamente a outro, como a un SSD máis grande. Non fai falta ningunha copia de seguridade.",
   "rescue.clone.line": "Escolle o disco que copiar e o disco que recibe a copia.",
+  "restoreRetry.button": "Reintentar os fallidos ({n})",
+  "restoreRetry.will": "Reintentarase: {names}",
+  "restoreRetry.of": "Esta restauración repetiu as entradas fallidas dunha anterior.",
+  "restoreRetry.failed": "Non se puido iniciar o reintento.",
+  "restoreRetry.unreadable": "Non se gardou o que se pediu para esta entrada.",
+  "restoreRetry.title": "Reintentar as entradas fallidas",
+  "restoreRetry.hint": "As mesmas copias e as mesmas opcións que antes.",
 };
 
 export default gl;

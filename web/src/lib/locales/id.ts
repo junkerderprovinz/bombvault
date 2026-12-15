@@ -6462,6 +6462,13 @@ const id: Partial<Translations> = {
   "rescue.task.clone": "Salin disk",
   "rescue.task.cloneText": "Salin satu disk langsung ke disk lain, misalnya ke SSD yang lebih besar. Tidak perlu backup.",
   "rescue.clone.line": "Pilih disk yang disalin dan disk yang menerima salinan.",
+  "restoreRetry.button": "Coba lagi yang gagal ({n})",
+  "restoreRetry.will": "Akan dicoba lagi: {names}",
+  "restoreRetry.of": "Pemulihan ini mengulang entri yang gagal dari pemulihan sebelumnya.",
+  "restoreRetry.failed": "Percobaan ulang tidak dapat dimulai.",
+  "restoreRetry.unreadable": "Apa yang diminta untuk entri ini tidak tersimpan.",
+  "restoreRetry.title": "Coba lagi entri yang gagal",
+  "restoreRetry.hint": "Cadangan dan pilihan yang sama seperti sebelumnya.",
 };
 
 export default id;

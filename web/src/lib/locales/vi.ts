@@ -6442,6 +6442,13 @@ const vi: Partial<Translations> = {
   "rescue.task.clone": "Sao chép một ổ đĩa",
   "rescue.task.cloneText": "Sao chép một ổ đĩa thẳng sang ổ khác, chẳng hạn sang SSD lớn hơn. Không cần bản sao lưu.",
   "rescue.clone.line": "Chọn ổ đĩa cần sao chép và ổ đĩa sẽ nhận bản sao.",
+  "restoreRetry.button": "Thử lại các mục lỗi ({n})",
+  "restoreRetry.will": "Sẽ thử lại: {names}",
+  "restoreRetry.of": "Lần khôi phục này đã lặp lại các mục lỗi của lần trước.",
+  "restoreRetry.failed": "Không thể bắt đầu lần thử lại.",
+  "restoreRetry.unreadable": "Những gì đã yêu cầu cho mục này chưa được lưu.",
+  "restoreRetry.title": "Thử lại các mục lỗi",
+  "restoreRetry.hint": "Cùng bản sao lưu và cùng lựa chọn như trước.",
 };
 
 export default vi;

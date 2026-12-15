@@ -6452,6 +6452,13 @@ const he: Partial<Translations> = {
   "rescue.task.clone": "העתקת דיסק",
   "rescue.task.cloneText": "מעתיקים דיסק ישירות לדיסק אחר, כמו ל-SSD גדול יותר. אין צורך בגיבוי.",
   "rescue.clone.line": "בוחרים את הדיסק להעתקה ואת הדיסק שיקבל את ההעתק.",
+  "restoreRetry.button": "נסה שוב את הכושלים ({n})",
+  "restoreRetry.will": "ינסו שוב: {names}",
+  "restoreRetry.of": "השחזור הזה חזר על הפריטים שנכשלו בשחזור קודם.",
+  "restoreRetry.failed": "לא ניתן היה להתחיל את הניסיון החוזר.",
+  "restoreRetry.unreadable": "מה שנבחר עבור הפריט הזה לא נשמר.",
+  "restoreRetry.title": "נסה שוב את הפריטים שנכשלו",
+  "restoreRetry.hint": "אותם גיבויים ואותן בחירות כמו קודם.",
 };
 
 export default he;

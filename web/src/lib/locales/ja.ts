@@ -6442,6 +6442,13 @@ const ja: Partial<Translations> = {
   "rescue.task.clone": "ディスクをコピー",
   "rescue.task.cloneText": "ディスクを別のディスクへ直接コピーします。たとえば、より大きな SSD へ。バックアップは必要ありません。",
   "rescue.clone.line": "コピーするディスクと、コピー先のディスクを選んでください。",
+  "restoreRetry.button": "失敗したものを再試行 ({n})",
+  "restoreRetry.will": "再試行する項目: {names}",
+  "restoreRetry.of": "この復元は、以前の復元で失敗した項目をやり直しました。",
+  "restoreRetry.failed": "再試行を開始できませんでした。",
+  "restoreRetry.unreadable": "この項目に指定した内容は保存されていません。",
+  "restoreRetry.title": "失敗した項目を再試行",
+  "restoreRetry.hint": "前回と同じバックアップ、同じ選択です。",
 };
 
 export default ja;

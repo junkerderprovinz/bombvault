@@ -6463,6 +6463,13 @@ const sk: Partial<Translations> = {
   "rescue.task.clone": "Kopírovanie disku",
   "rescue.task.cloneText": "Skopíruj jeden disk priamo na druhý, napríklad na väčší SSD. Záloha nie je potrebná.",
   "rescue.clone.line": "Vyber disk na skopírovanie a disk, na ktorý príde kópia.",
+  "restoreRetry.button": "Skúsiť znova neúspešné ({n})",
+  "restoreRetry.will": "Skúsi sa znova: {names}",
+  "restoreRetry.of": "Toto obnovenie zopakovalo neúspešné položky skoršieho obnovenia.",
+  "restoreRetry.failed": "Nový pokus sa nepodarilo spustiť.",
+  "restoreRetry.unreadable": "To, čo sa pre túto položku zadalo, sa neuložilo.",
+  "restoreRetry.title": "Skúsiť znova neúspešné položky",
+  "restoreRetry.hint": "Rovnaké zálohy a rovnaké voľby ako predtým.",
 };
 
 export default sk;

@@ -6463,6 +6463,13 @@ const ms: Partial<Translations> = {
   "rescue.task.clone": "Salin cakera",
   "rescue.task.cloneText": "Salin satu cakera terus ke cakera lain, contohnya ke SSD yang lebih besar. Tiada sandaran diperlukan.",
   "rescue.clone.line": "Pilih cakera yang mahu disalin dan cakera yang menerima salinan.",
+  "restoreRetry.button": "Cuba semula yang gagal ({n})",
+  "restoreRetry.will": "Akan dicuba semula: {names}",
+  "restoreRetry.of": "Pemulihan ini mengulang entri yang gagal daripada pemulihan terdahulu.",
+  "restoreRetry.failed": "Percubaan semula tidak dapat dimulakan.",
+  "restoreRetry.unreadable": "Apa yang diminta untuk entri ini tidak disimpan.",
+  "restoreRetry.title": "Cuba semula entri yang gagal",
+  "restoreRetry.hint": "Sandaran dan pilihan yang sama seperti sebelum ini.",
 };
 
 export default ms;

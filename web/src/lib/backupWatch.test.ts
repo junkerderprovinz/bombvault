@@ -80,7 +80,7 @@ describe("fireAndWaitRun busy retry", () => {
     // Past the busy window and several poll intervals.
     await vi.advanceTimersByTimeAsync(70_000);
 
-    await expect(resultPromise).resolves.toEqual({ ok: true });
+    await expect(resultPromise).resolves.toEqual({ ok: true, runId: "new-run" });
     // One attempt a second, all the way through the busy window.
     expect(startCalls).toBeGreaterThan(35);
   });

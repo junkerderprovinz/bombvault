@@ -6463,6 +6463,13 @@ const fa: Partial<Translations> = {
   "rescue.task.clone": "کپی یک دیسک",
   "rescue.task.cloneText": "یک دیسک را مستقیم روی دیسک دیگر کپی کن، مثلاً روی SSD بزرگ‌تر. به پشتیبان نیازی نیست.",
   "rescue.clone.line": "دیسکی را که باید کپی شود و دیسکی را که کپی را می‌گیرد انتخاب کن.",
+  "restoreRetry.button": "تلاش دوباره برای موارد ناموفق ({n})",
+  "restoreRetry.will": "دوباره تلاش می‌شود: {names}",
+  "restoreRetry.of": "این بازیابی موارد ناموفق یک بازیابی قبلی را تکرار کرد.",
+  "restoreRetry.failed": "شروع تلاش دوباره ممکن نشد.",
+  "restoreRetry.unreadable": "آنچه برای این مورد خواسته شده بود ذخیره نشد.",
+  "restoreRetry.title": "تلاش دوباره برای موارد ناموفق",
+  "restoreRetry.hint": "همان پشتیبان‌ها و همان انتخاب‌های قبلی.",
 };
 
 export default fa;

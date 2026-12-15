@@ -6462,6 +6462,13 @@ const is: Partial<Translations> = {
   "rescue.task.clone": "Afrita disk",
   "rescue.task.cloneText": "Afritaðu disk beint yfir á annan, til dæmis á stærri SSD. Ekkert öryggisafrit þarf.",
   "rescue.clone.line": "Veldu diskinn sem á að afrita og diskinn sem fær afritið.",
+  "restoreRetry.button": "Reyna aftur þau sem mistókust ({n})",
+  "restoreRetry.will": "Reynt verður aftur: {names}",
+  "restoreRetry.of": "Þessi endurheimt endurtók færslur sem mistókust í fyrri endurheimt.",
+  "restoreRetry.failed": "Ekki tókst að hefja nýju tilraunina.",
+  "restoreRetry.unreadable": "Það sem beðið var um fyrir þessa færslu var ekki vistað.",
+  "restoreRetry.title": "Reyna aftur færslur sem mistókust",
+  "restoreRetry.hint": "Sömu afrit og sömu valkostir og áður.",
 };
 
 export default is;

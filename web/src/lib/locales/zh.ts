@@ -6442,6 +6442,13 @@ const zh: Partial<Translations> = {
   "rescue.task.clone": "复制磁盘",
   "rescue.task.cloneText": "把一块磁盘直接复制到另一块上，比如换成更大的 SSD。不需要备份。",
   "rescue.clone.line": "选择要复制的磁盘和接收副本的磁盘。",
+  "restoreRetry.button": "重试失败的项目 ({n})",
+  "restoreRetry.will": "将重试：{names}",
+  "restoreRetry.of": "这次恢复重新处理了之前恢复中失败的项目。",
+  "restoreRetry.failed": "无法开始重试。",
+  "restoreRetry.unreadable": "这个项目之前的设置没有保存。",
+  "restoreRetry.title": "重试失败的项目",
+  "restoreRetry.hint": "使用与之前相同的备份和相同的选择。",
 };
 
 export default zh;

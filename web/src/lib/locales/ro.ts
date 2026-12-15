@@ -6453,6 +6453,13 @@ const ro: Partial<Translations> = {
   "rescue.task.clone": "Copiază un disc",
   "rescue.task.cloneText": "Copiază un disc direct pe altul, de exemplu pe un SSD mai mare. Nu ai nevoie de o copie de rezervă.",
   "rescue.clone.line": "Alege discul de copiat și discul care primește copia.",
+  "restoreRetry.button": "Reîncearcă cele eșuate ({n})",
+  "restoreRetry.will": "Vor fi reîncercate: {names}",
+  "restoreRetry.of": "Această restaurare a repetat intrările eșuate ale uneia anterioare.",
+  "restoreRetry.failed": "Reîncercarea nu a putut porni.",
+  "restoreRetry.unreadable": "Ce s-a cerut pentru această intrare nu a fost salvat.",
+  "restoreRetry.title": "Reîncearcă intrările eșuate",
+  "restoreRetry.hint": "Aceleași copii de rezervă și aceleași alegeri ca înainte.",
 };
 
 export default ro;

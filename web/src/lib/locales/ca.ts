@@ -6463,6 +6463,13 @@ const ca: Partial<Translations> = {
   "rescue.task.clone": "Copia un disc",
   "rescue.task.cloneText": "Copia un disc directament en un altre, per exemple en un SSD més gran. No cal cap còpia de seguretat.",
   "rescue.clone.line": "Tria el disc a copiar i el disc que rebrà la còpia.",
+  "restoreRetry.button": "Torna a provar els fallits ({n})",
+  "restoreRetry.will": "Es tornarà a provar: {names}",
+  "restoreRetry.of": "Aquesta restauració ha repetit les entrades fallides d'una d'anterior.",
+  "restoreRetry.failed": "No s'ha pogut iniciar el nou intent.",
+  "restoreRetry.unreadable": "No es va desar el que es va demanar per a aquesta entrada.",
+  "restoreRetry.title": "Torna a provar les entrades fallides",
+  "restoreRetry.hint": "Les mateixes còpies i les mateixes opcions que abans.",
 };
 
 export default ca;

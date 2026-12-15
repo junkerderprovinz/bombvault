@@ -6452,6 +6452,13 @@ const no: Partial<Translations> = {
   "rescue.task.clone": "Kopier en disk",
   "rescue.task.cloneText": "Kopier en disk rett over på en annen, for eksempel til en større SSD. Du trenger ingen sikkerhetskopi.",
   "rescue.clone.line": "Velg disken som skal kopieres og disken som får kopien.",
+  "restoreRetry.button": "Prøv de mislykkede på nytt ({n})",
+  "restoreRetry.will": "Prøves på nytt: {names}",
+  "restoreRetry.of": "Denne gjenopprettingen gjentok de mislykkede oppføringene fra en tidligere.",
+  "restoreRetry.failed": "Det nye forsøket kunne ikke startes.",
+  "restoreRetry.unreadable": "Det som ble bedt om for denne oppføringen, ble ikke lagret.",
+  "restoreRetry.title": "Prøv de mislykkede oppføringene på nytt",
+  "restoreRetry.hint": "Samme sikkerhetskopier og samme valg som før.",
 };
 
 export default no;

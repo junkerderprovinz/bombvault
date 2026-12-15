@@ -383,6 +383,8 @@ export interface RunOutcome {
   ok: boolean;
   error?: string;
   cancelled?: boolean;
+  /** The run that ended, when one was recorded. */
+  runId?: string;
 }
 
 /** How many times fireAndWaitRun asks for the runs before it fires. */
@@ -412,11 +414,11 @@ function outcomeOf(run: Run, kind: WatchKind, t: T): RunOutcome {
     case "success":
     case "skipped": // a removed target is skipped, not failed
     case "deferred": // tried again on its own once the app is free
-      return { ok: true };
+      return { ok: true, runId: run.id };
     case "cancelled":
-      return { ok: false, cancelled: true, error: t("run.statusCancelled") };
+      return { ok: false, cancelled: true, error: t("run.statusCancelled"), runId: run.id };
     default:
-      return { ok: false, error: run.error || t(kind === "backup" ? "common.backupFailed" : "common.restoreFailed") };
+      return { ok: false, error: run.error || t(kind === "backup" ? "common.backupFailed" : "common.restoreFailed"), runId: run.id };
   }
 }
 

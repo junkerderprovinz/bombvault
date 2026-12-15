@@ -6462,6 +6462,13 @@ const lv: Partial<Translations> = {
   "rescue.task.clone": "Diska kopēšana",
   "rescue.task.cloneText": "Nokopē vienu disku tieši uz citu, piemēram, uz lielāku SSD. Rezerves kopija nav vajadzīga.",
   "rescue.clone.line": "Izvēlies kopējamo disku un disku, kas saņems kopiju.",
+  "restoreRetry.button": "Mēģināt vēlreiz neizdevušos ({n})",
+  "restoreRetry.will": "Mēģinās vēlreiz: {names}",
+  "restoreRetry.of": "Šī atjaunošana atkārtoja iepriekšējās atjaunošanas neizdevušos ierakstus.",
+  "restoreRetry.failed": "Atkārtoto mēģinājumu nevarēja sākt.",
+  "restoreRetry.unreadable": "Tas, kas šim ierakstam tika pieprasīts, netika saglabāts.",
+  "restoreRetry.title": "Mēģināt vēlreiz neizdevušos ierakstus",
+  "restoreRetry.hint": "Tās pašas rezerves kopijas un tās pašas izvēles kā iepriekš.",
 };
 
 export default lv;

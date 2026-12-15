@@ -6463,6 +6463,13 @@ const eu: Partial<Translations> = {
   "rescue.task.clone": "Kopiatu disko bat",
   "rescue.task.cloneText": "Kopiatu disko bat zuzenean beste batera, adibidez SSD handiago batera. Ez da babeskopiarik behar.",
   "rescue.clone.line": "Aukeratu kopiatu beharreko diskoa eta kopia jasoko duena.",
+  "restoreRetry.button": "Saiatu berriro huts egindakoak ({n})",
+  "restoreRetry.will": "Berriro saiatuko dira: {names}",
+  "restoreRetry.of": "Berrezarpen honek lehenagoko baten huts egindako sarrerak errepikatu ditu.",
+  "restoreRetry.failed": "Ezin izan da saiakera berria hasi.",
+  "restoreRetry.unreadable": "Sarrera honetarako eskatutakoa ez zen gorde.",
+  "restoreRetry.title": "Saiatu berriro huts egindako sarrerak",
+  "restoreRetry.hint": "Aurreko segurtasun-kopia berberak eta aukera berberak.",
 };
 
 export default eu;

@@ -6463,6 +6463,13 @@ const bg: Partial<Translations> = {
   "rescue.task.clone": "Копиране на диск",
   "rescue.task.cloneText": "Копирай един диск направо върху друг, например върху по-голям SSD. Не е нужно резервно копие.",
   "rescue.clone.line": "Избери диска за копиране и диска, който получава копието.",
+  "restoreRetry.button": "Повтори неуспешните ({n})",
+  "restoreRetry.will": "За повторение: {names}",
+  "restoreRetry.of": "Това възстановяване повтори неуспешните записи от по-ранно.",
+  "restoreRetry.failed": "Повторният опит не можа да започне.",
+  "restoreRetry.unreadable": "Това, което е било заявено за този запис, не е запазено.",
+  "restoreRetry.title": "Повтори неуспешните записи",
+  "restoreRetry.hint": "Същите архиви и същите избори като преди.",
 };
 
 export default bg;

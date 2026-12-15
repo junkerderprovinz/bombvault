@@ -6452,6 +6452,13 @@ const hu: Partial<Translations> = {
   "rescue.task.clone": "Lemez másolása",
   "rescue.task.cloneText": "Másolj egy lemezt közvetlenül egy másikra, például nagyobb SSD-re. Mentésre nincs szükség.",
   "rescue.clone.line": "Válaszd ki a másolandó lemezt és azt, amelyre a másolat kerül.",
+  "restoreRetry.button": "A sikertelenek újrapróbálása ({n})",
+  "restoreRetry.will": "Újra próbálkozunk ezekkel: {names}",
+  "restoreRetry.of": "Ez a visszaállítás egy korábbi sikertelen elemeit ismételte meg.",
+  "restoreRetry.failed": "Az új próbálkozást nem sikerült elindítani.",
+  "restoreRetry.unreadable": "Az ehhez az elemhez kért beállítások nem lettek elmentve.",
+  "restoreRetry.title": "A sikertelen elemek újrapróbálása",
+  "restoreRetry.hint": "Ugyanazok a mentések és ugyanazok a beállítások, mint korábban.",
 };
 
 export default hu;

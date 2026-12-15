@@ -9614,3 +9614,65 @@ export function runHostSnapshotPlan(
 export function listHostSnapshotPlans(): Promise<OkEnvelope & { plans?: HostSnapPlan[] }> {
   return fetchJSON("/api/host-snapshots/plans");
 }
+
+/** How one entry of a restore of several went. */
+export type RestoreOutcomeName = "waiting" | "running" | "done" | "failed" | "cancelled" | "skipped";
+
+export interface RestoreBatchItem {
+  idx: number;
+  label: string;
+  /** What the window needs to start this restore again, as JSON. */
+  choice: string;
+  outcome: RestoreOutcomeName;
+  error: string;
+  runId: string;
+}
+
+/** A restore of several entries, or the retry of the failed ones of one. */
+export interface RestoreBatch {
+  id: string;
+  createdAt: number;
+  retryOf: string;
+  items: RestoreBatchItem[];
+}
+
+export interface RestoreBatchItemInput {
+  label: string;
+  request: unknown;
+  choice: unknown;
+  outcome: RestoreOutcomeName;
+}
+
+/** An entry a retry cannot restore, with the server's words for why. */
+export interface RetryMissing {
+  idx: number;
+  label: string;
+  error: string;
+}
+
+/** POST /api/restore/batches: records a restore of several entries. */
+export function createRestoreBatch(items: RestoreBatchItemInput[], retryOf = ""): Promise<OkEnvelope & { id?: string }> {
+  return fetchJSON("/api/restore/batches", { method: "POST", body: JSON.stringify({ retryOf, items }) });
+}
+
+/** PUT /api/restore/batches/{id}/items/{idx}: records how one entry went. */
+export function setRestoreBatchItem(id: string, idx: number, outcome: RestoreOutcomeName, error = "", runId = ""): Promise<OkEnvelope> {
+  return fetchJSON(`/api/restore/batches/${encodeURIComponent(id)}/items/${idx}`, {
+    method: "PUT",
+    body: JSON.stringify({ outcome, error, runId }),
+  });
+}
+
+export type RestoreBatchAnswer = OkEnvelope & { batch?: RestoreBatch; retryable?: number };
+
+/** GET /api/restore/batches/for-run/{runId}: the restore of several a run was
+ *  part of. A run of a single restore has none. */
+export function getRestoreBatchForRun(runId: string): Promise<RestoreBatchAnswer> {
+  return fetchJSON(`/api/restore/batches/for-run/${encodeURIComponent(runId)}`);
+}
+
+/** POST /api/restore/batches/{id}/retry: records a new restore of the failed
+ *  and cancelled entries, or says which restore points are gone. */
+export function retryRestoreBatch(id: string): Promise<RestoreBatchAnswer & { missing?: RetryMissing[] }> {
+  return fetchJSON(`/api/restore/batches/${encodeURIComponent(id)}/retry`, { method: "POST", body: "{}" });
+}

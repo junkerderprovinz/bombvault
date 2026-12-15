@@ -6462,6 +6462,13 @@ const lt: Partial<Translations> = {
   "rescue.task.clone": "Disko kopijavimas",
   "rescue.task.cloneText": "Nukopijuok vieną diską tiesiai į kitą, pavyzdžiui, į didesnį SSD. Atsarginės kopijos nereikia.",
   "rescue.clone.line": "Pasirink kopijuojamą diską ir diską, kuris gaus kopiją.",
+  "restoreRetry.button": "Kartoti nepavykusius ({n})",
+  "restoreRetry.will": "Bus bandoma iš naujo: {names}",
+  "restoreRetry.of": "Šis atkūrimas pakartojo ankstesnio atkūrimo nepavykusius įrašus.",
+  "restoreRetry.failed": "Naujo bandymo nepavyko pradėti.",
+  "restoreRetry.unreadable": "Tai, ko buvo prašoma šiam įrašui, neišsaugota.",
+  "restoreRetry.title": "Kartoti nepavykusius įrašus",
+  "restoreRetry.hint": "Tos pačios atsarginės kopijos ir tie patys pasirinkimai kaip anksčiau.",
 };
 
 export default lt;

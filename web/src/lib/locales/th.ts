@@ -6452,6 +6452,13 @@ const th: Partial<Translations> = {
   "rescue.task.clone": "คัดลอกดิสก์",
   "rescue.task.cloneText": "คัดลอกดิสก์ลูกหนึ่งไปยังอีกลูกโดยตรง เช่นไปยัง SSD ที่ใหญ่กว่า ไม่ต้องมีข้อมูลสำรอง",
   "rescue.clone.line": "เลือกดิสก์ที่จะคัดลอกและดิสก์ที่จะรับสำเนา",
+  "restoreRetry.button": "ลองใหม่กับรายการที่ล้มเหลว ({n})",
+  "restoreRetry.will": "จะลองใหม่: {names}",
+  "restoreRetry.of": "การกู้คืนนี้ทำซ้ำรายการที่ล้มเหลวของการกู้คืนก่อนหน้า",
+  "restoreRetry.failed": "เริ่มการลองใหม่ไม่ได้",
+  "restoreRetry.unreadable": "สิ่งที่ขอไว้สำหรับรายการนี้ไม่ได้ถูกบันทึก",
+  "restoreRetry.title": "ลองใหม่กับรายการที่ล้มเหลว",
+  "restoreRetry.hint": "ข้อมูลสำรองและตัวเลือกชุดเดิมเหมือนครั้งก่อน",
 };
 
 export default th;

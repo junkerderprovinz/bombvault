@@ -6452,6 +6452,13 @@ const fi: Partial<Translations> = {
   "rescue.task.clone": "Kopioi levy",
   "rescue.task.cloneText": "Kopioi levy suoraan toiselle levylle, esimerkiksi isompaan SSD-levyyn. Varmuuskopiota ei tarvita.",
   "rescue.clone.line": "Valitse kopioitava levy ja levy, joka saa kopion.",
+  "restoreRetry.button": "Yritä epäonnistuneita uudelleen ({n})",
+  "restoreRetry.will": "Yritetään uudelleen: {names}",
+  "restoreRetry.of": "Tämä palautus toisti aiemman palautuksen epäonnistuneet kohteet.",
+  "restoreRetry.failed": "Uutta yritystä ei voitu aloittaa.",
+  "restoreRetry.unreadable": "Tälle kohteelle pyydettyä ei tallennettu.",
+  "restoreRetry.title": "Yritä epäonnistuneita kohteita uudelleen",
+  "restoreRetry.hint": "Samat varmuuskopiot ja samat valinnat kuin aiemmin.",
 };
 
 export default fi;

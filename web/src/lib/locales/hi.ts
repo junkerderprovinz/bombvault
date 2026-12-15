@@ -6463,6 +6463,13 @@ const hi: Partial<Translations> = {
   "rescue.task.clone": "डिस्क कॉपी करें",
   "rescue.task.cloneText": "एक डिस्क को सीधे दूसरी पर कॉपी करें, जैसे बड़े SSD पर। बैकअप की ज़रूरत नहीं है।",
   "rescue.clone.line": "कॉपी करने वाली डिस्क और कॉपी पाने वाली डिस्क चुनें।",
+  "restoreRetry.button": "विफल को फिर आज़माएँ ({n})",
+  "restoreRetry.will": "फिर आज़माए जाएँगे: {names}",
+  "restoreRetry.of": "इस बहाली ने पिछली बहाली की विफल प्रविष्टियों को दोहराया।",
+  "restoreRetry.failed": "नया प्रयास शुरू नहीं हो सका।",
+  "restoreRetry.unreadable": "इस प्रविष्टि के लिए जो माँगा गया था, वह सहेजा नहीं गया।",
+  "restoreRetry.title": "विफल प्रविष्टियों को फिर आज़माएँ",
+  "restoreRetry.hint": "वही बैकअप और वही विकल्प जो पहले थे।",
 };
 
 export default hi;

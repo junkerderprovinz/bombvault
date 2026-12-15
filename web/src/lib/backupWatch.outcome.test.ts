@@ -60,7 +60,7 @@ describe("fireAndWaitRun", () => {
     runs.mockResolvedValue({ ok: true, runs: [restoreRun("new", "cancelled"), restoreRun("old", "success")] });
     const { result } = watch();
     await vi.advanceTimersByTimeAsync(5000);
-    await expect(result).resolves.toEqual({ ok: false, cancelled: true, error: "run.statusCancelled" });
+    await expect(result).resolves.toEqual({ ok: false, cancelled: true, error: "run.statusCancelled", runId: "new" });
   });
 
   it("ends a run in a state it does not know as a failure", async () => {
@@ -68,7 +68,7 @@ describe("fireAndWaitRun", () => {
     runs.mockResolvedValue({ ok: true, runs: [restoreRun("new", "interrupted")] });
     const { result } = watch();
     await vi.advanceTimersByTimeAsync(5000);
-    await expect(result).resolves.toEqual({ ok: false, error: "common.restoreFailed" });
+    await expect(result).resolves.toEqual({ ok: false, error: "common.restoreFailed", runId: "new" });
   });
 
   it("keeps waiting while the run is still running", async () => {
@@ -115,7 +115,7 @@ describe("fireAndWaitRun", () => {
     runs.mockResolvedValue({ ok: true, runs: [restoreRun("new", "success"), restoreRun("old", "failed")] });
     const { start, result } = watch();
     await vi.advanceTimersByTimeAsync(8000);
-    await expect(result).resolves.toEqual({ ok: true });
+    await expect(result).resolves.toEqual({ ok: true, runId: "new" });
     expect(start).toHaveBeenCalledOnce();
   });
 });

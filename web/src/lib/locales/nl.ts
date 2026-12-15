@@ -6452,6 +6452,13 @@ const nl: Partial<Translations> = {
   "rescue.task.clone": "Een schijf kopiëren",
   "rescue.task.cloneText": "Kopieer een schijf rechtstreeks naar een andere, bijvoorbeeld naar een grotere SSD. Je hebt geen back-up nodig.",
   "rescue.clone.line": "Kies de schijf om te kopiëren en de schijf die de kopie krijgt.",
+  "restoreRetry.button": "Mislukte opnieuw proberen ({n})",
+  "restoreRetry.will": "Wordt opnieuw geprobeerd: {names}",
+  "restoreRetry.of": "Deze herstelactie herhaalde de mislukte items van een eerdere.",
+  "restoreRetry.failed": "De nieuwe poging kon niet starten.",
+  "restoreRetry.unreadable": "Wat voor dit item was gevraagd, is niet bewaard.",
+  "restoreRetry.title": "Mislukte items opnieuw proberen",
+  "restoreRetry.hint": "Dezelfde back-ups en dezelfde keuzes als eerder.",
 };
 
 export default nl;

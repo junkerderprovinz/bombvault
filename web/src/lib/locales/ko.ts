@@ -6442,6 +6442,13 @@ const ko: Partial<Translations> = {
   "rescue.task.clone": "디스크 복사",
   "rescue.task.cloneText": "디스크 하나를 다른 디스크에 바로 복사합니다. 예를 들어 더 큰 SSD로 옮길 때 쓸 수 있습니다. 백업은 필요 없습니다.",
   "rescue.clone.line": "복사할 디스크와 복사본을 받을 디스크를 고르세요.",
+  "restoreRetry.button": "실패한 항목 다시 시도 ({n})",
+  "restoreRetry.will": "다시 시도할 항목: {names}",
+  "restoreRetry.of": "이 복원은 이전 복원에서 실패한 항목을 다시 시도한 것입니다.",
+  "restoreRetry.failed": "다시 시도를 시작하지 못했습니다.",
+  "restoreRetry.unreadable": "이 항목에 요청한 내용이 저장되지 않았습니다.",
+  "restoreRetry.title": "실패한 항목 다시 시도",
+  "restoreRetry.hint": "이전과 같은 백업, 같은 선택입니다.",
 };
 
 export default ko;

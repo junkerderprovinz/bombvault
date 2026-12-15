@@ -1,3 +1,4 @@
+import { RetryFailedForRun } from "../restore/RetryFailed";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import {
   answerLost,
@@ -688,6 +689,8 @@ export function RunDetailSheet({ run, open, onClose, windowed = false, onRestore
             <RunReasonText reason={run.error} t={t} />
           </p>
         )}
+
+        {run.kind === "restore" && !inFlight && <RetryFailedForRun runId={run.id} />}
 
         {run.copyWaits && (
           <p className="flex flex-wrap items-baseline gap-x-2 rounded-card bg-statusWarnBgSoft px-4 py-2 text-xs leading-relaxed text-statusWarn">

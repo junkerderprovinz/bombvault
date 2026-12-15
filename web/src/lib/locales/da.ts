@@ -6452,6 +6452,13 @@ const da: Partial<Translations> = {
   "rescue.task.clone": "Kopiér en disk",
   "rescue.task.cloneText": "Kopiér en disk direkte over på en anden, for eksempel på en større SSD. Du behøver ingen sikkerhedskopi.",
   "rescue.clone.line": "Vælg den disk, der skal kopieres, og den disk, der får kopien.",
+  "restoreRetry.button": "Prøv de mislykkede igen ({n})",
+  "restoreRetry.will": "Prøves igen: {names}",
+  "restoreRetry.of": "Denne gendannelse gentog de mislykkede poster fra en tidligere.",
+  "restoreRetry.failed": "Det nye forsøg kunne ikke startes.",
+  "restoreRetry.unreadable": "Det, der blev bedt om for denne post, blev ikke gemt.",
+  "restoreRetry.title": "Prøv de mislykkede poster igen",
+  "restoreRetry.hint": "Samme sikkerhedskopier og samme valg som før.",
 };
 
 export default da;
