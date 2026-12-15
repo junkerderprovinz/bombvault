@@ -64,7 +64,7 @@ const TO_CONTAINER_SETTINGS: WayStep[] = ["/backups", "container", { within: "en
 /** Every release that brought something new, newest first. */
 export const RELEASES: Release[] = [
   {
-    version: "10.8.3",
+    version: "10.9.0",
     changes: [
       { id: "desktop-app", text: "whatsNew.desktopApp" },
       { id: "disk-images", text: "whatsNew.diskImages" },

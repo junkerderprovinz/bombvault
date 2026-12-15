@@ -1,1 +1,0 @@
-BombVault 10.8.3 bringt die Desktop-App für Windows, Linux und macOS mit Disk-Images, Plattenkopie und Schutz vor Ransomware, startet im Starttest die Datenbank eines Containers mit, schützt diese App mit einer App-Sperre und meldet sich bei Internxt und Filen auch mit Zwei-Faktor-Code an.
