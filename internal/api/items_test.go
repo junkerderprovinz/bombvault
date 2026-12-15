@@ -371,6 +371,9 @@ func TestListItemsCarriesTheNewestFourteenBackupsAndRestores(t *testing.T) {
 	if at, _ := rows["container/plex"]["lastBackup"].(float64); at <= 0 {
 		t.Fatalf("plex reports lastBackup = %v after successful backups", rows["container/plex"]["lastBackup"])
 	}
+	if _, present := rows["container/plex"]["lastRunErrorCode"]; present {
+		t.Fatalf("plex carries an error code though its last backup succeeded: %v", rows["container/plex"])
+	}
 	if _, present := rows["container/plex"]["lastRunError"]; present {
 		t.Fatalf("plex carries an error though its last backup succeeded: %v", rows["container/plex"])
 	}
@@ -381,6 +384,9 @@ func TestListItemsCarriesTheNewestFourteenBackupsAndRestores(t *testing.T) {
 	}
 	if got["lastRunError"] != "the repository is locked" {
 		t.Fatalf("the failed item carries the error %v, want the one its run recorded", got["lastRunError"])
+	}
+	if got["lastRunErrorCode"] != "repo-locked" {
+		t.Fatalf("the failed item carries the code %v, want repo-locked", got["lastRunErrorCode"])
 	}
 
 	idle := rows["container/idle"]

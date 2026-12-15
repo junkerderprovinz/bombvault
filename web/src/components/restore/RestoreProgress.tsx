@@ -14,6 +14,7 @@ import { humanBytes } from "../../lib/forecast";
 import type { ProgressState } from "../../lib/progress";
 import type { useT } from "../../lib/i18n";
 import { CONTAINERS_NOT_BACK, RESTORE_NO_RUNTIME, restoreNotes, RunReasonText } from "../../lib/runReason";
+import { ErrorExplanation } from "../ErrorExplanation";
 import { Button } from "../Button";
 import { InfoBubble } from "../InfoBubble";
 import { ProgressBar } from "../ProgressBar";
@@ -152,9 +153,7 @@ export function RestoreProgress({
         </div>
       )}
       {state.phase === "error" && refusal === undefined && (
-        <p className="text-xs text-statusFail wrap-break-word">
-          <RunReasonText reason={state.message} t={t} />
-        </p>
+        <ErrorExplanation as="p" className="text-xs text-statusFail wrap-break-word" reason={state.message} code={state.code} />
       )}
     </>
   );

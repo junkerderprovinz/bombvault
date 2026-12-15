@@ -12,7 +12,8 @@ import type { useT } from "../../lib/i18n";
 import { formatClockTime, formatDuration, formatRecent } from "../../lib/reltime";
 import { runTargetText, statusLabel, statusTone } from "../../lib/runDisplay";
 import { runKindLabel } from "../../lib/runKind";
-import { isOwnReason, isWarningNote, RunReasonText } from "../../lib/runReason";
+import { isWarningNote } from "../../lib/runReason";
+import { ErrorExplanation } from "../../components/ErrorExplanation";
 import { useOpenAnomalies } from "../../lib/useAnomalies";
 import { replicaRunSentence, zfsRollbackTargets } from "../../lib/zfsCodes";
 import { RollbackLine } from "../../components/zfs/replica/RollbackLine";
@@ -60,9 +61,7 @@ function RunReasonLine({ t, run }: { t: T; run: Run }) {
     );
   }
   return (
-    <span dir={isOwnReason(run.error) ? undefined : "ltr"} className={`block text-xs wrap-break-word text-start ${tone}`}>
-      <RunReasonText reason={run.error} t={t} />
-    </span>
+    <ErrorExplanation reason={run.error} code={run.errorCode} className={`block text-xs wrap-break-word text-start ${tone}`} />
   );
 }
 

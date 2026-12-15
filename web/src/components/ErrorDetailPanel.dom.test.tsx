@@ -230,3 +230,27 @@ describe("a failure an assistant caused", () => {
     expect(screen.getByRole("dialog").textContent).not.toContain(en["activityLog.viaMcpLineUnknownKey"]);
   });
 });
+
+describe("ErrorDetailPanel with the kind of a failure", () => {
+  it("explains a failure the server named and keeps its raw text under Details", async () => {
+    renderPanel([
+      run({
+        target: "pg",
+        domain: "container",
+        kind: "backup",
+        error: "restic backup failed: no space left on device",
+        errorCode: "disk-full",
+      }),
+    ]);
+    await screen.findByText(en["errorCode.disk-full.what"]);
+    expect(screen.getByText(en["errorCode.disk-full.next"])).toBeTruthy();
+    expect(screen.getByText(en["errorCode.details"])).toBeTruthy();
+    expect(document.querySelector("details")?.textContent).toContain("no space left on device");
+  });
+
+  it("shows an unclassified failure as before", async () => {
+    renderPanel([run({ error: "the pre-command exited 1" })]);
+    await screen.findByText(/the pre-command exited 1/);
+    expect(document.querySelector("details")).toBeNull();
+  });
+});

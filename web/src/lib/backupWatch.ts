@@ -49,7 +49,8 @@ export type BackupWatchState =
   | { phase: "skipped" }
   // The app was busy, so the backup waits and is tried again on its own.
   | { phase: "deferred"; reason: string }
-  | { phase: "error"; message: string };
+  // code is the kind of failure the server named, when it knew it.
+  | { phase: "error"; message: string; code?: string };
 
 /** The run kind being watched (matches the recorded run's `kind` field). */
 export type WatchKind = "backup" | "restore" | "dbdumpsave" | "dbimport";
@@ -74,7 +75,7 @@ function watchTimeoutMs(kind: WatchKind): number {
 }
 
 /** A function that POSTs the start request (backup or restore). */
-export type StartBackupFn = () => Promise<{ ok: boolean; error?: string; started?: boolean }>;
+export type StartBackupFn = () => Promise<{ ok: boolean; error?: string; errorCode?: string; started?: boolean }>;
 
 /** Picks the newest run for this target out of the runs list. */
 export type RunMatcher = (run: Run) => boolean;
@@ -219,6 +220,7 @@ export function useBackupWatch({ progressKey, start, matchRun, kind = "backup", 
           message:
             run.error ||
             (kindRef.current === "backup" ? t("common.backupFailed") : t("common.restoreFailed")),
+          code: run.errorCode,
         });
         return "resolved";
       }
@@ -285,6 +287,7 @@ export function useBackupWatch({ progressKey, start, matchRun, kind = "backup", 
         phase: "error",
         message:
           res.error ?? (kindRef.current === "backup" ? t("common.backupFailed") : t("common.restoreFailed")),
+        code: res.errorCode,
       });
       return;
     }
@@ -382,6 +385,8 @@ export function useBackupWatch({ progressKey, start, matchRun, kind = "backup", 
 export interface RunOutcome {
   ok: boolean;
   error?: string;
+  /** The kind of failure the server named, when it knew it. */
+  errorCode?: string;
   cancelled?: boolean;
 }
 
@@ -416,7 +421,11 @@ function outcomeOf(run: Run, kind: WatchKind, t: T): RunOutcome {
     case "cancelled":
       return { ok: false, cancelled: true, error: t("run.statusCancelled") };
     default:
-      return { ok: false, error: run.error || t(kind === "backup" ? "common.backupFailed" : "common.restoreFailed") };
+      return {
+        ok: false,
+        error: run.error || t(kind === "backup" ? "common.backupFailed" : "common.restoreFailed"),
+        errorCode: run.errorCode,
+      };
   }
 }
 
@@ -454,7 +463,7 @@ export async function fireAndWaitRun(opts: {
     }
     if (res.ok) break;
     const busy = (res.error ?? "").toLowerCase().includes("already running");
-    if (!busy || Date.now() > deadline) return { ok: false, error: res.error };
+    if (!busy || Date.now() > deadline) return { ok: false, error: res.error, errorCode: res.errorCode };
     await sleep(1000);
   }
   let sawProgress = false;

@@ -28,7 +28,7 @@ import { useT, type TranslationKey } from "../lib/i18n";
 import { readRestoreRequest } from "../lib/restoreRequest";
 import { PAGE_SHELL_RESPONSIVE } from "../lib/pageShell";
 import { useProgress } from "../lib/progress";
-import { RunReasonText } from "../lib/runReason";
+import { ErrorExplanation } from "../components/ErrorExplanation";
 import { useAnomalyItems, useAnomalySummary } from "../lib/useAnomalies";
 import { useEntry } from "../lib/useEntry";
 import { useTimeline } from "../lib/useTimeline";
@@ -179,7 +179,7 @@ function Loaded({
           <Note tone="fail">
             {lastFailure?.error && (
               <>
-                <RunReasonText reason={lastFailure.error} t={t} />{" "}
+                <ErrorExplanation reason={lastFailure.error} code={lastFailure.errorCode} />{" "}
               </>
             )}
             {t("entry.retryNote")}

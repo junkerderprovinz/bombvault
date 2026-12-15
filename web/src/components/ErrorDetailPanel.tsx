@@ -21,7 +21,8 @@ import type { LogFilterDomain, LogFilterKind } from "../lib/activityLog";
 import { SelectField } from "./SelectField";
 import { remedyKey } from "../lib/dbdump";
 import { runKindLabel } from "../lib/runKind";
-import { RunReasonText } from "../lib/runReason";
+import { isErrorCode } from "../lib/errorCode";
+import { ErrorExplanation } from "./ErrorExplanation";
 import { formatTs, relativeTime } from "../lib/reltime";
 import { InfoBubble } from "./InfoBubble";
 import { Badge } from "./Badge";
@@ -47,6 +48,7 @@ interface ErrorGroup {
   key: string; // kind, origin and trimmed error message, the group identity
   kind: string; // the run kind every member of the group has
   message: string; // display text, may be empty
+  code: string; // the kind of error the server named for the message, "" when it named none
   ids: string[]; // the run ids in this group (the acknowledge targets)
   targets: string[]; // unique affected target names (run.target, never the UUID)
   domains: string[]; // unique singular domains present in the group
@@ -141,7 +143,7 @@ export function ErrorDetailPanel({ onClose }: { onClose: () => void }) {
       const key = `${r.kind} ${origin} ${message}`;
       let g = byMsg.get(key);
       if (!g) {
-        g = { key, kind: r.kind, message, ids: [], targets: [], domains: [], latest: 0, count: 0, via: r.startedVia ?? "", viaLabels: [] };
+        g = { key, kind: r.kind, message, code: r.errorCode ?? "", ids: [], targets: [], domains: [], latest: 0, count: 0, via: r.startedVia ?? "", viaLabels: [] };
         byMsg.set(key, g);
       }
       g.ids.push(r.id);
@@ -238,15 +240,22 @@ export function ErrorDetailPanel({ onClose }: { onClose: () => void }) {
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex min-w-0 items-start gap-2">
                       <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-statusFailSolid" />
-                      <p className="min-w-0 wrap-break-word text-sm text-statusFail">
-                        {g.message ? (
-                          <>
-                            {runKindLabel(t, g.kind)}: <RunReasonText reason={g.message} t={t} />
-                          </>
-                        ) : (
-                          runKindLabel(t, g.kind)
-                        )}
-                      </p>
+                      {g.message && isErrorCode(g.code) ? (
+                        <div className="min-w-0 wrap-break-word text-sm text-statusFail">
+                          <span className="block font-medium">{runKindLabel(t, g.kind)}</span>
+                          <ErrorExplanation reason={g.message} code={g.code} />
+                        </div>
+                      ) : (
+                        <p className="min-w-0 wrap-break-word text-sm text-statusFail">
+                          {g.message ? (
+                            <>
+                              {runKindLabel(t, g.kind)}: <ErrorExplanation reason={g.message} />
+                            </>
+                          ) : (
+                            runKindLabel(t, g.kind)
+                          )}
+                        </p>
+                      )}
                       {remedy && <InfoBubble tip={t(remedy)} />}
                     </div>
                     {/* Both badges take size="large" so they are the same height,

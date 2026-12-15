@@ -130,6 +130,8 @@ type backupItemView struct {
 	LastRunStatus     string                     `json:"lastRunStatus"`
 	// LastRunError is why the newest backup failed, empty unless it did.
 	LastRunError string `json:"lastRunError,omitempty"`
+	// LastRunErrorCode is the kind of that failure when it is a known one.
+	LastRunErrorCode string `json:"lastRunErrorCode,omitempty"`
 	// SourceBytes is what the newest measured backup read, nil before the first.
 	SourceBytes *int64 `json:"sourceBytes"`
 	// State and Installed are what Docker or libvirt say about a container or
@@ -315,6 +317,7 @@ func (hist itemHistory) row(kind, key string, f itemFacts) backupItemView {
 		LastBackup:        stamp.LastSuccessAt,
 		LastRunStatus:     stamp.LastRunStatus,
 		LastRunError:      stamp.LastRunError,
+		LastRunErrorCode:  failureCode(stamp.LastRunStatus, stamp.LastRunError),
 		BackupDeclined:    hist.declined.holds(kind, key, f.Schedule),
 		NoPlace:           f.TakesSectionPlace && hist.placeless[f.Section],
 		Runs:              []store.RunBrief{},

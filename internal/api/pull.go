@@ -13,6 +13,7 @@ import (
 
 	"database/sql"
 
+	"github.com/junkerderprovinz/bombvault/internal/errcode"
 	"github.com/junkerderprovinz/bombvault/internal/notify"
 	"github.com/junkerderprovinz/bombvault/internal/restic"
 	"github.com/junkerderprovinz/bombvault/internal/schedule"
@@ -212,7 +213,7 @@ func (s *Service) reportPullFailure(ctx context.Context, ps store.PullSource, er
 	if !c.Active() {
 		return
 	}
-	text := fmt.Sprintf("Pull from %s failed: %s", ps.Name, msg)
+	text := fmt.Sprintf("Pull from %s failed: %s", ps.Name, errcode.Explain(msg))
 	notify.Send(notify.WithHealthchecksSuppressed(ctx), c, "pull", notify.Event{Title: "BombVault: pull failed", Message: text})
 }
 

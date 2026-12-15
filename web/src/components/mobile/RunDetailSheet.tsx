@@ -14,7 +14,8 @@ import { useT } from "../../lib/i18n";
 import type { TranslationKey } from "../../lib/i18n";
 import { humanBytes } from "../../lib/forecast";
 import { NO_VALUE, formatClockTime, formatDuration, formatTs } from "../../lib/reltime";
-import { isOwnReason, isWarningNote, RunReasonText } from "../../lib/runReason";
+import { isWarningNote } from "../../lib/runReason";
+import { ErrorExplanation } from "../ErrorExplanation";
 import { runTargetText, statusLabel, statusTone } from "../../lib/runDisplay";
 import { runKindLabel } from "../../lib/runKind";
 import { buildLogLines, formatLogDate } from "../../lib/activityLog";
@@ -675,7 +676,7 @@ export function RunDetailSheet({ run, open, onClose, windowed = false, onRestore
             skipped, or what a successful one has to add. Untranslated restic
             text stays dir="ltr" on any page language. */}
         {run.error !== "" && (
-          <p
+          <div
             className={`rounded-card px-4 py-2 text-xs leading-relaxed wrap-break-word ${
               run.status === "failed"
                 ? "bg-statusFailBgSoft text-statusFail"
@@ -683,10 +684,9 @@ export function RunDetailSheet({ run, open, onClose, windowed = false, onRestore
                   ? "bg-statusWarnBgSoft text-statusWarn"
                   : "bg-stone-surface2 text-stone-textMuted"
             }`}
-            dir={isOwnReason(run.error) ? undefined : "ltr"}
           >
-            <RunReasonText reason={run.error} t={t} />
-          </p>
+            <ErrorExplanation reason={run.error} code={run.status === "failed" ? run.errorCode : undefined} />
+          </div>
         )}
 
         {run.copyWaits && (

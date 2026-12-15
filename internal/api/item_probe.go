@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/junkerderprovinz/bombvault/internal/backup"
+	"github.com/junkerderprovinz/bombvault/internal/errcode"
 	"github.com/junkerderprovinz/bombvault/internal/hostfs"
 	"github.com/junkerderprovinz/bombvault/internal/notify"
 	"github.com/junkerderprovinz/bombvault/internal/paths"
@@ -659,6 +660,6 @@ func (s *Service) notifyProbeFailure(ctx context.Context, it probeItem, detail s
 	if err != nil || !c.Active() {
 		return
 	}
-	msg := fmt.Sprintf("The restore check after the first backup of %s failed, so this backup may not be restorable: %s", it.name, detail)
+	msg := fmt.Sprintf("The restore check after the first backup of %s failed, so this backup may not be restorable: %s", it.name, errcode.Explain(detail))
 	notify.Send(ctx, c, it.domain, notify.Event{Title: "BombVault: restore check failed", Message: msg})
 }
