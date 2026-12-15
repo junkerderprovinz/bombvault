@@ -4121,6 +4121,9 @@ a.glim-version-license {
   --motion-art-depth: .032;
   --motion-art-burst: 1;
   --motion-art-idle: 1;
+  --motion-drive-spin-dur: 2400ms;
+  --motion-drive-seek-dur: 1700ms;
+  --motion-drive-seek: 7deg;
 
   --motion-fill-dur: 1100ms;
   --motion-slosh-dur: 3.6s;
@@ -4241,6 +4244,9 @@ a.glim-version-license {
   --motion-art-depth: .05;
   --motion-art-burst: 1.6;
   --motion-art-idle: 1.5;
+  --motion-drive-spin-dur: 1000ms;
+  --motion-drive-seek-dur: 700ms;
+  --motion-drive-seek: 12deg;
 
   --motion-fill-dur: 1700ms;
   --motion-slosh-dur: 2.6s;
@@ -4347,6 +4353,9 @@ a.glim-version-license {
   --motion-art-depth: .018;
   --motion-art-burst: .6;
   --motion-art-idle: .6;
+  --motion-drive-spin-dur: 5200ms;
+  --motion-drive-seek-dur: 3200ms;
+  --motion-drive-seek: 4deg;
 
   --motion-fill-dur: 500ms;
   --motion-slosh-dur: 5s;
@@ -4469,6 +4478,9 @@ a.glim-version-license {
   --motion-art-depth: 0;
   --motion-art-burst: 0;
   --motion-art-idle: 0;
+  --motion-drive-spin-dur: 0s;
+  --motion-drive-seek-dur: 0s;
+  --motion-drive-seek: 0deg;
 
   --motion-fill-dur: 0ms;
   --motion-slosh-dur: 60s;

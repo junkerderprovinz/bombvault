@@ -193,3 +193,24 @@
       var(--rescue-from);
   }
 }
+
+/* A disk at work: the platter turns about its middle and the arm sweeps about
+   its pivot. The origins are the platter centre and the arm pivot in the drive
+   piece's own units, measured from the corner of each group's box. */
+[data-kit="drive-platter"] { transform-box: fill-box; transform-origin: center; }
+[data-kit="drive-arm"] { transform-box: fill-box; transform-origin: 79px 77px; }
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes rescue-drive-spin { to { transform: rotate(1turn); } }
+  @keyframes rescue-drive-seek {
+    0%, 100% { transform: rotate(calc(var(--motion-drive-seek) * -.3)); }
+    30% { transform: rotate(var(--motion-drive-seek)); }
+    55% { transform: rotate(calc(var(--motion-drive-seek) * -.8)); }
+    80% { transform: rotate(calc(var(--motion-drive-seek) * .4)); }
+  }
+  :root:not([data-motion="off"]) [data-kit="drive-platter"] {
+    animation: rescue-drive-spin var(--motion-drive-spin-dur) linear infinite;
+  }
+  :root:not([data-motion="off"]) [data-kit="drive-arm"] {
+    animation: rescue-drive-seek var(--motion-drive-seek-dur) ease-in-out infinite;
+  }
+}

@@ -50,12 +50,12 @@ export function RestoreArt({ label }: { label: string }) {
       </Part>
       <Part name="disk" layer={3}>
         <g className="glim-art-pop glim-art-idle">
-          <Kit name="cylinder" x={72} y={132} width={92} />
+          <Kit name="drive" x={62} y={140} width={88} />
         </g>
       </Part>
       <Part name="packets" layer={4}>
         {[0, 1, 2].map((i) => (
-          <Flow key={i} from={[104, 112]} to={[170, 88]} beat={i}>
+          <Flow key={i} from={[100, 118]} to={[170, 88]} beat={i}>
             <Packet />
           </Flow>
         ))}
@@ -113,7 +113,7 @@ export function BackupArt({ label }: { label: string }) {
     <Scene label={label}>
       <Part name="disk" layer={1}>
         <g className="glim-art-pop glim-art-idle">
-          <Kit name="cylinder" x={88} y={104} width={116} />
+          <Kit name="drive" x={90} y={104} width={120} />
         </g>
       </Part>
       <Part name="stick" layer={3}>

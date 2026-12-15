@@ -24,7 +24,7 @@ export function Part({ name, layer = 0, children }: { name: string; layer?: numb
 
 const SOURCES = import.meta.glob<string>("./kit/*.svg", { query: "?raw", import: "default", eager: true });
 
-export type KitName = "computer" | "cylinder" | "drive" | "flash" | "folder" | "sheet";
+export type KitName = "computer" | "drive" | "flash" | "folder" | "sheet";
 
 interface Piece {
   box: number[];
