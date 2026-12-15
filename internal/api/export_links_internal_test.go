@@ -39,7 +39,7 @@ func TestAnExportFileIsNotWrittenThroughALinkAtItsName(t *testing.T) {
 			if _, err := os.Lstat(outside); err == nil {
 				t.Error("the export was written through a link to a place that did not exist")
 			}
-			if got, _ := os.ReadFile(existing); string(got) != "keep" {
+			if got, _ := os.ReadFile(existing); string(got) != "keep" { //nolint:gosec // G304: a file the test made
 				t.Errorf("the file behind the link now holds %q", got)
 			}
 		})

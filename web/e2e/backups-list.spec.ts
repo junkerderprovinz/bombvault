@@ -428,7 +428,7 @@ test("filter, sort and search work on the list", async ({ page }, testInfo) => {
   await page.getByRole("combobox", { name: "Sortieren" }).click();
   await page.getByRole("option", { name: "Name A bis Z" }).click();
 
-  await page.getByRole("button", { name: "Suchen" }).click();
+  await page.getByRole("main").getByRole("button", { name: "Suchen" }).click();
   const search = page.getByRole("searchbox", { name: "Suchen" });
   await expect(search).toBeFocused();
   await search.fill("win");
@@ -725,7 +725,7 @@ test("the search finds an image, an address and a former name, and the list sort
   await stage(page);
   await openList(page);
 
-  await page.getByRole("button", { name: "Suchen" }).click();
+  await page.getByRole("main").getByRole("button", { name: "Suchen" }).click();
   const search = page.getByRole("searchbox", { name: "Suchen" });
   await search.fill("linuxserver/jelly");
   await expect(rows(page)).toHaveText([/jellyfin/]);

@@ -161,6 +161,8 @@ func (r *Repo) DecideRestoreRequest(id, state, by string, now int64) (RestoreReq
 // withdrawPendingRequests withdraws the unanswered requests of the keys that
 // match where, which is a condition on mcp_keys.id.
 func withdrawPendingRequests(tx *sql.Tx, now int64, where string, args ...any) error {
+	// where is a fixed condition written by the callers, values go in args.
+	//nolint:gosec // G202
 	_, err := tx.Exec(`UPDATE mcp_restore_requests SET state = ?, decided_at = ?
 		WHERE state = ? AND key_id IN (SELECT id FROM mcp_keys WHERE `+where+`)`,
 		append([]any{RestoreRequestWithdrawn, now, RestoreRequestPending}, args...)...)
