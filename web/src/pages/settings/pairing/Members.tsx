@@ -49,6 +49,7 @@ export function WaitingCard({
   const waiting = group.waiting ?? [];
   const asks = waiting.filter((w) => !w.there);
   const there = waiting.filter((w) => w.there);
+  const { lang } = useT();
   if (asks.length === 0 && there.length === 0) return null;
 
   async function decide(w: WaitingMember, approve: boolean) {
@@ -79,7 +80,13 @@ export function WaitingCard({
                 key={w.id}
                 as="li"
                 label={w.name || w.id}
-                note={w.fingerprint ? t("pairing.fingerprint").replace("{fingerprint}", () => w.fingerprint ?? "") : undefined}
+                attention
+                note={
+                  <>
+                    {w.fingerprint && <span>{t("pairing.fingerprint").replace("{fingerprint}", () => w.fingerprint ?? "")}</span>}
+                    {!w.online && <span className="block text-statusWarn">{t("pairing.offRelay")}</span>}
+                  </>
+                }
                 glyph={<span className="text-accentText [&>svg]:h-4.5 [&>svg]:w-4.5">{memberGlyph(w.kind)}</span>}
               >
                 <Button
@@ -103,7 +110,16 @@ export function WaitingCard({
             ))}
           </Rows>
         )}
-        {there.length > 0 && <p className="text-sm text-stone-textSub">{t("pairing.awaiting")}</p>}
+        {there.length > 0 && (
+          <p className="text-sm text-stone-textSub">
+            {t("pairing.awaiting").replace("{names}", () =>
+              listOf(
+                lang,
+                there.map((w) => w.name || w.id)
+              )
+            )}
+          </p>
+        )}
         {ownKey && <SettingRow label={ownKey} hint={t("pairing.ownKeyTip")} />}
         {error && <p className="text-caption text-statusFail">{error}</p>}
       </div>
@@ -153,6 +169,7 @@ export function MemberCards({
   const older = group.older ?? [];
   const behind = group.behind ?? [];
   const moving = group.oldPhrase ?? [];
+  const offRelay = group.relay.mode !== "off";
   return (
     <section data-testid="members" aria-label={t("instances.title")} className="glim-pairing-members flex flex-col gap-4">
       <div className="glim-pairing-grid grid grid-cols-[repeat(auto-fill,minmax(min(100%,24rem),1fr))] gap-4">
@@ -183,7 +200,11 @@ export function MemberCards({
                 {t("instances.connected")}
               </Badge>
             }
-            facts={<Facts items={[t(m.direct ? "pairing.direct" : "pairing.viaRelay")]} />}
+            facts={
+              <Facts
+                items={[t(m.direct ? "pairing.direct" : "pairing.viaRelay"), offRelay && m.direct && !m.relay && t("pairing.memberOffRelay")]}
+              />
+            }
             index={nextHue()}
           />
         ))}
