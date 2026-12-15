@@ -134,6 +134,9 @@ func (r *sectorReader) ReadAt(p []byte, off int64) (int, error) {
 		start := pos - pos%r.sector
 		want := min(int64(len(p)-done)+pos-start, int64(len(buf)), r.size-start)
 		want = (want + r.sector - 1) / r.sector * r.sector
+		// A shadow copy can report a read as complete without filling every
+		// range of it, which leaves whatever the pooled buffer held before.
+		clear(buf[:want])
 		n, err := r.f.ReadAt(buf[:want], start)
 		skip := int(pos - start)
 		if n <= skip {
