@@ -2,7 +2,7 @@
   "repo": "junkerderprovinz/bombvault",
   "accent": "#FCC419",
   "alt": "BombVault compared with six other Unraid backup tools on 34 points. It has 33 of them and one with a catch. Vault comes closest with 19, then Kopia with 12 and Duplicati with 11. The same table follows as text.",
-  "note": "The other tools were checked against their code and docs on 25 September 2026, the start-test row and Vault's cells for idle waiting, mDNS, Home Assistant and changed-block VM backups again on 28 September 2026, the rows for placement, 3-2-1 and the Android app on 4 October 2026, every Vault cell on 20 October 2026, the Duplicacy column and the rows for deduplication across servers and for taking over backups from other tools on 10 November 2026, every Vault cell again on 21 November 2026 against Vault 2026.11.03, the row for taking over backups from other tools again on 6 December 2026, the row for whole-disk images on 11 December 2026, and the Duplicacy and Kopia cells for open-source tooling, immutability and live progress on 14 December 2026. Duplicacy's command line is free for personal use, and its Web Edition needs a licence to make backups.",
+  "note": "The other tools were checked against their code and docs on 25 September 2026, the start-test row and Vault's cells for idle waiting, mDNS, Home Assistant and changed-block VM backups again on 28 September 2026, the rows for placement, 3-2-1 and the Android app on 4 October 2026, every Vault cell on 20 October 2026, the Duplicacy column and the rows for deduplication across servers and for taking over backups from other tools on 10 November 2026, every Vault cell again on 21 November 2026 against Vault 2026.11.03, the row for taking over backups from other tools again on 6 December 2026, the row for whole-disk images on 11 December 2026, the Duplicacy and Kopia cells for open-source tooling, immutability and live progress on 14 December 2026, and every Vault cell again on 15 December 2026 against Vault 2026.12.00. Duplicacy's command line is free for personal use, and its Web Edition needs a licence to make backups.",
   "legend": {
     "yes": "yes",
     "partly": "with a catch: files or XML only, through Borgmatic, a third party, a paid edition, one per job or not recommended",
@@ -17,7 +17,7 @@
     {
       "name": "Vault (plugin)",
       "title": "Vault (plugin)",
-      "url": "https://github.com/ruaan-deysel/vault"
+      "url": "https://github.com/tinkerologie/vault"
     },
     {
       "name": "Appdata.Backup (CA)",
