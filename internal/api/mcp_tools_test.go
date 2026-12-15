@@ -38,6 +38,11 @@ var mcpStartTools = []string{
 
 // mcpFortressTools read the other apps of the fortress BombVault is in, and
 // answer no_fortress while it is in none.
+var mcpRestoreTools = []string{
+	"request_restore",
+	"get_restore_request",
+}
+
 var mcpFortressTools = []string{
 	"fortress_members",
 	"fortress_status",
@@ -92,7 +97,7 @@ func TestMCPLegacyEraHandshake(t *testing.T) {
 func TestMCPToolAllowlist(t *testing.T) {
 	h, _, _, key := newMCPToolRouter(t, &fakeServiceDocker{}, &fakeResticEngine{})
 
-	want := slices.Concat(mcpReadTools, mcpStartTools, mcpFortressTools)
+	want := slices.Concat(mcpReadTools, mcpStartTools, mcpFortressTools, mcpRestoreTools)
 	sort.Strings(want)
 	if got := mcpToolNames(t, mcpListTools(t, h, key)); !reflect.DeepEqual(got, want) {
 		t.Fatalf("tools = %v, want %v", got, want)
@@ -143,9 +148,9 @@ func TestMCPToolAnnotationsAndSchemas(t *testing.T) {
 		// which is why it keeps the idempotent hint the starts give up.
 		starts := slices.Contains(mcpStartTools, name)
 		for hint, want := range map[string]any{
-			"readOnlyHint":    !starts,
+			"readOnlyHint":    !starts && name != "request_restore",
 			"destructiveHint": false,
-			"idempotentHint":  !starts || name == "cancel_backup",
+			"idempotentHint":  (!starts && name != "request_restore") || name == "cancel_backup",
 			"openWorldHint": starts || slices.Contains(mcpFortressTools, name) ||
 				name == "list_restore_points" || name == "get_size_breakdown" || name == "search_files",
 		} {

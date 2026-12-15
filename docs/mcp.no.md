@@ -22,10 +22,18 @@ BombVault har en innebygd server for Model Context Protocol (MCP), protokollen s
 | `start_domain_backup` | Sikkerhetskopierer hvert beskyttet element i et område | starte |
 | `start_backup_everything` | Kjører gjennomgangen Full sikkerhetskopi | starte |
 | `cancel_backup` | Avbryter en kjørende sikkerhetskopi som denne nøkkelen har startet | avbryte |
+| `request_restore` | Ber om gjenoppretting av en container, en VM eller et mappesett fra et gjenopprettingspunkt og venter på godkjenningen din. Krever **Tillat forespørsler om gjenoppretting** | starte |
+| `get_restore_request` | Viser hvor en forespørsel fra denne nøkkelen står: ventende, godkjent, avvist, trukket tilbake, utløpt, ferdig eller mislykket | lese |
 
 Dette blir værende i webgrensesnittet: gjenopprettinger av alle slag (også å laste ned, lagre eller importere en databasedump), sletting av sikkerhetskopier, prune, unlock, kontroller og øvelser, off-site-replikering, innstillinger, påloggingsdetaljer og MCP-nøkler, og å avbryte en sikkerhetskopi som tidsplanen, webgrensesnittet eller en annen nøkkel har startet. Det samme gjelder å kvittere ut et avvik eller merke det som forventet, noe som skjer på siden **Avvik**. Grunnen er at verktøyenes svar inneholder navn og feilmeldinger fra serveren din, og hvilken som helst av dem kan inneholde tekst skrevet for å styre assistenten. En assistent som går på slik tekst, kan i verste fall starte en sikkerhetskopi innenfor grensene nedenfor eller avbryte en den selv har startet.
 
 Ligger det primære repositoryet til et element et annet sted (S3, REST, SFTP, rclone), kontakter `list_restore_points` det, og kallet kan ta litt tid. Off-site-kopier kan ikke listes via MCP. `search_files` leser eksterne repositoryer, off-site-kopier inkludert, bare når assistenten ber om det, fordi det tar lengre tid og noen leverandører tar betalt for dataene den laster ned. Et søk kan ta flere minutter, så det første kallet starter det i bakgrunnen og et senere kall henter resultatet. Hva avvikskontrollene ser på, står under [Avvik](anomalies.md), og hvordan et ZFS-element har ett øyeblikksbilde per datasett, under [ZFS-datasett](zfs-datasets.md#contents).
+
+## Gjenopprettingsforespørsler {#restore-requests}
+
+En assistent kan be om en gjenoppretting, men ikke starte den. Slå på **Tillat forespørsler om gjenoppretting** under nøkkelens **Detaljer**. Den er av for hver ny nøkkel. Assistenten kaller så `request_restore` med elementet, et gjenopprettingspunkt og eventuelt målet: ved siden av originalen eller i stedet for den. BombVault gjør samme kontroll som gjenopprettingsdialogen og avviser det som ikke ville vært tillatt der.
+
+En forespørsel venter på siden **Oversikt** og under **Gjenoppretting**, med element, gjenopprettingspunkt, mål, hva som ville blitt overskrevet, nøkkelen som spurte og når. Bare en innlogget person kan svare. **Godkjenn og gjenopprett** ber om et andre klikk og starter så den vanlige gjenopprettingen som deg, og kjøringen merkes som kommet fra en MCP-forespørsel. **Avslå** trenger ett klikk. En ubesvart forespørsel utløper etter 24 timer, og en nøkkel kan ha 5 åpne. Blir nøkkelen tilbakekalt eller **Tillat forespørsler om gjenoppretting** slått av, trekkes de åpne forespørslene tilbake og kan ikke lenger godkjennes. `get_restore_request` viser status og etter godkjenningen kjøringen.
 
 ## Hva en startet sikkerhetskopi gjør {#starting-backups}
 
@@ -262,6 +270,9 @@ Det en assistent leser, går til AI-leverandøren bak den: navn på elementer, t
 | `retention_guard` | Én MCP-sikkerhetskopi til ville bare etterlate gjenopprettingspunkter fra MCP i et vindu med "behold de siste N", eller elementet har allerede fått 4 sikkerhetskopier via MCP de siste 24 timene, mislykkede og avbrutte medregnet. I det første tilfellet gir neste planlagte sikkerhetskopi plass, i det andre er elementet ledig igjen 24 timer etter den eldste av dem. Du kan alltid starte den i webgrensesnittet. |
 | `rate_limited` | Nøkkelen har brukt opp sine 12 starter for denne timen. |
 | `not_permitted` ved en start | Nøkkelen kan bare lese. Slå på **Tillat å starte sikkerhetskopier** i kortet. Ny tilkobling trengs ikke. Ved en avbrytelse betyr det at denne nøkkelen ikke startet kjøringen. |
+| `not_permitted` ved en gjenopprettingsforespørsel | Nøkkelen har ikke lov til å be om gjenopprettinger. Slå på **Tillat forespørsler om gjenoppretting** i kortet. |
+| `not_restorable` | Kontrollen av gjenopprettingen fant et problem. Gjenopprettingsdialogen i nettgrensesnittet viser hvilket. |
+| `too_many` | Nøkkelen har allerede 5 gjenopprettingsforespørsler som venter. Svar på dem eller la dem utløpe. |
 | `domain_off` | Det området er slått av under **Innstillinger, Generelt**. |
 | `not_found` | BombVault beskytter ikke det elementet. Legg det først til i webgrensesnittet. MCP lager aldri konfigurasjon. |
 | Klienten finner ikke autorisasjonsserveren | Pålogging via OAuth er av, det er ikke satt noe innloggingspassord, eller proxyen slipper ikke `/.well-known/` gjennom til BombVault. |

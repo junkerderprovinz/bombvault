@@ -22,10 +22,18 @@ BombVault hat einen eingebauten Server für das Model Context Protocol (MCP), da
 | `start_domain_backup` | Sichert jedes geschützte Element einer Domain | starten |
 | `start_backup_everything` | Führt den Durchgang Alles sichern aus | starten |
 | `cancel_backup` | Bricht eine laufende Sicherung ab, die dieser Schlüssel gestartet hat | abbrechen |
+| `request_restore` | Bittet um die Wiederherstellung eines Containers, einer VM oder eines Ordnersatzes aus einem Wiederherstellungspunkt und wartet auf deine Freigabe. Braucht **Wiederherstellungsanfragen erlauben** | starten |
+| `get_restore_request` | Zeigt, wie eine Anfrage dieses Schlüssels steht: offen, freigegeben, abgelehnt, zurückgezogen, abgelaufen, fertig oder fehlgeschlagen | lesen |
 
 Diese bleiben in der Weboberfläche: Wiederherstellungen jeder Art (auch das Herunterladen, Speichern oder Importieren eines Datenbank-Dumps), das Löschen von Sicherungen, Aufräumen, Entsperren, Prüfungen und Tests, Off-site-Replikation, Einstellungen, Zugangsdaten und MCP-Schlüssel sowie das Abbrechen einer Sicherung, die der Zeitplan, die Weboberfläche oder ein anderer Schlüssel gestartet hat. Dasselbe gilt für das Quittieren einer Anomalie oder das Markieren als erwartet, was auf der Seite **Anomalien** geschieht. Der Grund ist, dass die Ausgabe der Tools Namen und Fehlermeldungen von deinem Server enthält, und jede davon könnte Text tragen, der geschrieben wurde, um den Assistenten zu lenken. Ein Assistent, der auf solchen Text hereinfällt, kann schlimmstenfalls innerhalb der Limits unten eine Sicherung starten oder eine abbrechen, die er selbst gestartet hat.
 
 Ist das primäre Repository eines Elements entfernt (S3, REST, SFTP, rclone), kontaktiert `list_restore_points` es, der Aufruf kann also eine Weile dauern. Off-site-Kopien lassen sich über MCP nicht auflisten. `search_files` liest entfernte Repositories, Off-site-Kopien eingeschlossen, nur dann, wenn der Assistent darum bittet, weil das länger dauert und manche Anbieter die heruntergeladenen Daten berechnen. Eine Suche kann Minuten dauern. Deshalb startet der erste Aufruf sie im Hintergrund, und ein späterer Aufruf holt das Ergebnis ab. Was die Anomalieprüfungen ansehen, beschreibt [Anomalien](anomalies.md), und wie ein ZFS-Element einen Snapshot pro Dataset hält, steht unter [ZFS-Datasets](zfs-datasets.md#contents).
+
+## Wiederherstellungsanfragen {#restore-requests}
+
+Ein Assistent kann eine Wiederherstellung anfragen, aber nicht starten. Schalte in den **Details** des Schlüssels **Wiederherstellungsanfragen erlauben** ein. Bei jedem neuen Schlüssel ist es aus. Der Assistent ruft dann `request_restore` mit dem Element, einem Wiederherstellungspunkt und optional dem Ziel auf, also neben dem Original oder an dessen Stelle. BombVault führt dieselbe Prüfung wie der Wiederherstellungsdialog aus und lehnt ab, was dort nicht erlaubt wäre.
+
+Eine Anfrage wartet auf der Seite **Übersicht** und unter **Wiederherstellung**, mit Element, Wiederherstellungspunkt, Ziel, dem, was überschrieben würde, dem anfragenden Schlüssel und der Zeit. Nur eine angemeldete Person kann sie beantworten. **Freigeben und wiederherstellen** verlangt einen zweiten Klick und startet dann die normale Wiederherstellung als du, und der Lauf ist als MCP-Anfrage gekennzeichnet. **Ablehnen** braucht einen Klick. Eine unbeantwortete Anfrage läuft nach 24 Stunden ab, und ein Schlüssel kann 5 offene Anfragen haben. Wird der Schlüssel widerrufen oder **Wiederherstellungsanfragen erlauben** ausgeschaltet, werden seine offenen Anfragen zurückgezogen und lassen sich nicht mehr freigeben. `get_restore_request` zeigt den Stand und nach deiner Freigabe den Lauf.
 
 ## Was eine gestartete Sicherung tut {#starting-backups}
 
@@ -262,6 +270,9 @@ Alles, was ein Assistent liest, geht an den KI-Anbieter dahinter: Elementnamen, 
 | `retention_guard` | Eine weitere MCP-Sicherung würde in einem Fenster „letzte N behalten“ nur über MCP gemachte Wiederherstellungspunkte übrig lassen, oder das Element hat in den letzten 24 Stunden schon 4 Sicherungen über MCP bekommen, fehlgeschlagene und abgebrochene eingeschlossen. Im ersten Fall schafft die nächste geplante Sicherung Platz, im zweiten ist das Element 24 Stunden nach der ältesten dieser Sicherungen wieder frei. In beiden Fällen kannst du es in der Weboberfläche starten. |
 | `rate_limited` | Der Schlüssel hat seine 12 Starts für diese Stunde verbraucht. |
 | `not_permitted` bei einem Start | Der Schlüssel ist schreibgeschützt. Schalte in der Karte **Sicherungen starten erlauben** ein. Keine neue Verbindung nötig. Bei einem Abbruch heißt es, dass der Lauf nicht von diesem Schlüssel gestartet wurde. |
+| `not_permitted` bei einer Wiederherstellungsanfrage | Der Schlüssel darf keine Wiederherstellungen anfragen. Schalte in der Karte **Wiederherstellungsanfragen erlauben** ein. |
+| `not_restorable` | Die Prüfung der Wiederherstellung hat ein Problem gefunden. Der Wiederherstellungsdialog in der Weboberfläche zeigt, welches. |
+| `too_many` | Der Schlüssel hat schon 5 Wiederherstellungsanfragen offen. Beantworte sie oder lass sie ablaufen. |
 | `domain_off` | Dieser Bereich ist unter **Einstellungen, Allgemein** ausgeschaltet. |
 | `not_found` | Das Element wird von BombVault nicht geschützt. Füge es zuerst in der Weboberfläche hinzu. MCP legt nie Konfiguration an. |
 | Der Client findet den Autorisierungsserver nicht | Die Anmeldung über OAuth ist aus, es ist kein Login-Passwort gesetzt, oder der Proxy lässt `/.well-known/` nicht zu BombVault durch. |

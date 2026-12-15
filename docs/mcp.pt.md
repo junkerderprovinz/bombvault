@@ -22,10 +22,18 @@ O BombVault tem um servidor integrado para o Model Context Protocol (MCP), o pro
 | `start_domain_backup` | Faz o backup de cada entrada protegida de uma secção | início |
 | `start_backup_everything` | Corre a passagem Backup total | início |
 | `cancel_backup` | Cancela um backup em curso que esta chave iniciou | cancelamento |
+| `request_restore` | Pede o restauro de um contentor, de uma VM ou de um conjunto de pastas a partir de um ponto de restauro e espera a tua aprovação. Exige **Permitir pedidos de restauro** | início |
+| `get_restore_request` | Mostra em que ponto está um pedido desta chave: pendente, aprovado, recusado, retirado, expirado, concluído ou falhado | leitura |
 
 Fica na interface web: os restauros de qualquer tipo (incluindo descarregar, guardar ou importar um dump de base de dados), apagar backups, prune, unlock, as verificações e os exercícios, a replicação externa, as definições, as credenciais e as chaves MCP, e cancelar um backup iniciado pelo agendamento, pela interface web ou por outra chave. O mesmo vale para reconhecer uma anomalia ou marcá-la como esperada, o que se faz na página **Anomalias**. O motivo: as respostas das ferramentas contêm nomes e mensagens de erro do teu servidor, e qualquer um deles pode trazer texto escrito para manipular o assistente. Um assistente que caia nesse texto pode, no pior caso, iniciar um backup dentro dos limites abaixo ou cancelar um que ele próprio iniciou.
 
 Se o repositório principal de uma entrada for remoto (S3, REST, SFTP, rclone), `list_restore_points` contacta-o e a chamada pode demorar algum tempo. As cópias externas não podem ser listadas por MCP. `search_files` só lê repositórios remotos, cópias externas incluídas, quando o assistente o pede, porque demora mais e alguns fornecedores cobram os dados que descarrega. Uma pesquisa pode demorar minutos, por isso a primeira chamada inicia-a em segundo plano e uma chamada posterior recolhe o resultado. O que as verificações de anomalias analisam está descrito em [Anomalias](anomalies.md), e como uma entrada ZFS guarda um snapshot por conjunto de dados, em [Conjuntos de dados ZFS](zfs-datasets.md#contents).
+
+## Pedidos de restauro {#restore-requests}
+
+Um assistente pode pedir um restauro, mas não o pode iniciar. Ativa **Permitir pedidos de restauro** nos **Detalhes** da chave. Em cada chave nova está desativado. O assistente chama então `request_restore` com o item, um ponto de restauro e, se quiser, o destino: ao lado do original ou no seu lugar. O BombVault faz a mesma verificação da janela de restauro e recusa o que aí não seria permitido.
+
+Um pedido espera na página **Visão geral** e em **Restauração**, com o item, o ponto de restauro, o destino, o que seria substituído, a chave que o fez e a hora. Só uma pessoa com sessão iniciada pode responder. **Aprovar e restaurar** pede um segundo clique e depois inicia o restauro normal como tu, e a execução fica marcada como vinda de um pedido MCP. **Recusar** pede um clique. Um pedido sem resposta expira após 24 horas, e uma chave pode ter 5 abertos. Se a chave for revogada ou **Permitir pedidos de restauro** for desativado, os pedidos abertos são retirados e já não podem ser aprovados. `get_restore_request` mostra o estado e, depois da tua aprovação, a execução.
 
 ## O que faz um backup iniciado {#starting-backups}
 
@@ -262,6 +270,9 @@ Tudo o que um assistente lê vai para o fornecedor de IA por trás dele: nomes d
 | `retention_guard` | Mais um backup MCP deixaria só pontos de restauro vindos de MCP numa janela "manter os últimos N", ou a entrada já recebeu 4 backups por MCP nas últimas 24 horas, contando os que falharam e os cancelados. No primeiro caso o próximo backup agendado abre espaço, no segundo a entrada fica livre outra vez 24 horas depois do mais antigo desses backups. Em qualquer dos casos podes iniciá-lo na interface web. |
 | `rate_limited` | A chave gastou os seus 12 inícios desta hora. |
 | `not_permitted` num início | A chave é só de leitura. Liga **Permitir iniciar backups** no cartão. Não é preciso voltar a ligar. Num cancelamento significa que a execução não foi iniciada por esta chave. |
+| `not_permitted` num pedido de restauro | A chave não pode pedir restauros. Ativa **Permitir pedidos de restauro** no cartão. |
+| `not_restorable` | A verificação do restauro encontrou um problema. A janela de restauro da interface web mostra qual. |
+| `too_many` | A chave já tem 5 pedidos de restauro à espera. Responde-lhes ou deixa-os expirar. |
 | `domain_off` | Essa secção está desligada em **Definições, Geral**. |
 | `not_found` | O BombVault não protege essa entrada. Acrescenta-a primeiro na interface web. O MCP nunca cria configuração. |
 | O cliente não encontra o servidor de autorização | A autenticação por OAuth está desligada, não há palavra-passe de acesso, ou o proxy não deixa passar `/.well-known/` até ao BombVault. |

@@ -22,10 +22,18 @@ BombVault has a built-in server for the Model Context Protocol (MCP), the protoc
 | `start_domain_backup` | Backs up every protected item of one domain | start |
 | `start_backup_everything` | Runs the Backup Everything pass | start |
 | `cancel_backup` | Cancels a running backup that this key started | cancel |
+| `request_restore` | Asks for a restore of a container, VM or folder set from one restore point, and waits for your approval. Needs **Allow restore requests** | request |
+| `get_restore_request` | Reports where one of this key's requests stands: pending, approved, declined, withdrawn, expired, finished or failed | read |
 
-These stay in the web interface: restores of any kind (including downloading, saving or importing a database dump), deleting backups, prune, unlock, checks and drills, off-site replication, settings, credentials and MCP keys, and cancelling a backup that the schedule, the web interface or another key started. The same goes for acknowledging an anomaly or marking it as expected, which happens on the **Anomalies** page. The reason is that tool output contains names and error messages from your server, and any of them could carry text written to steer the assistant. An assistant that falls for such text can at worst start a backup within the limits below, or cancel one it started itself.
+These stay in the web interface: starting a restore (an assistant can only ask for one, see [Restore requests](#restore-requests)), downloading, saving or importing a database dump, deleting backups, prune, unlock, checks and drills, off-site replication, settings, credentials and MCP keys, and cancelling a backup that the schedule, the web interface or another key started. The same goes for acknowledging an anomaly or marking it as expected, which happens on the **Anomalies** page. The reason is that tool output contains names and error messages from your server, and any of them could carry text written to steer the assistant. An assistant that falls for such text can at worst start a backup within the limits below, or cancel one it started itself.
 
 If the primary repository of an item is remote (S3, REST, SFTP, rclone), `list_restore_points` contacts it, so the call can take a while. Off-site copies cannot be listed through MCP. `search_files` reads remote repositories, off-site copies among them, only when the assistant asks for it, because that takes longer and some providers charge for the data it downloads. A search can take minutes, so the first call starts it in the background and a later call collects the result. What the anomaly checks look at is described under [Anomalies](anomalies.md), and how a ZFS item keeps one snapshot per dataset under [ZFS datasets](zfs-datasets.md#contents).
+
+## Restore requests {#restore-requests}
+
+An assistant can ask for a restore, but it cannot start one. Switch **Allow restore requests** on in the key's **Details**. It is off for every new key. The assistant then calls `request_restore` with the item, a restore point and, optionally, whether the copy goes beside the original or replaces it. BombVault runs the same check as the restore dialog, and a restore that would not be allowed there is refused here too.
+
+A valid request waits on the **Overview** and under **Restore**, with the entry, the restore point, the target, what would be overwritten, the key that asked and when. Only a signed-in person can answer it. **Approve** asks for a second click and then starts the normal restore as you, and the run is marked as coming from an MCP request. **Decline** needs one click. A request that nobody answers expires after 24 hours, and a key can have 5 open requests at a time. If the key is revoked or **Allow restore requests** is switched off, its open requests are withdrawn and can no longer be approved. Restores of containers, VMs and folder sets can be requested. An assistant can follow its request with `get_restore_request`, which also tells it the run once you approved.
 
 ## What a started backup does {#starting-backups}
 
@@ -262,6 +270,9 @@ Whatever an assistant reads goes to the AI provider behind it: item names, sched
 | `retention_guard` | One more MCP backup would leave only MCP-made restore points in a "keep last N" window, or the item already got 4 backups through MCP in the last 24 hours, failed and cancelled ones included. In the first case the next scheduled backup makes room, in the second the item is free again 24 hours after the oldest of those backups. Either way you can start it in the web interface. |
 | `rate_limited` | The key has used its 12 starts for this hour. |
 | `not_permitted` on a start | The key is read-only. Switch **Allow starting backups** on in the card. No reconnect needed. On a cancel it means the run was not started by this key. |
+| `not_permitted` on a restore request | The key may not ask for restores. Switch **Allow restore requests** on in the card. |
+| `not_restorable` | The restore check found a problem. Fix it in the web interface, where the same check shows what is wrong. |
+| `too_many` | The key already has 5 restore requests waiting. Answer them or let them expire. |
 | `domain_off` | That section is switched off under **Settings, General**. |
 | `not_found` | The item is not protected by BombVault. Add it in the web interface first. MCP never creates configuration. |
 | The client cannot find the authorization server | Sign-in through OAuth is off, no login password is set, or the proxy does not let `/.well-known/` through to BombVault. |

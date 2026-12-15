@@ -22,10 +22,18 @@ BombVault heeft een ingebouwde server voor het Model Context Protocol (MCP), het
 | `start_domain_backup` | Maakt een back-up van elk beschermd item van één onderdeel | starten |
 | `start_backup_everything` | Start de ronde Nu alles back-uppen | starten |
 | `cancel_backup` | Annuleert een lopende back-up die deze sleutel startte | annuleren |
+| `request_restore` | Vraagt om het herstel van een container, een VM of een mappenset vanaf een herstelpunt en wacht op jouw goedkeuring. Vereist **Herstelverzoeken toestaan** | starten |
+| `get_restore_request` | Toont hoe een verzoek van deze sleutel ervoor staat: open, goedgekeurd, afgewezen, ingetrokken, verlopen, klaar of mislukt | lezen |
 
 Dit blijft in de webinterface: herstellen van elk soort (ook het downloaden, opslaan of importeren van een databasedump), back-ups verwijderen, opschonen, ontgrendelen, controles en oefeningen, off-site-replicatie, instellingen, inloggegevens en MCP-sleutels, en het annuleren van een back-up die de planning, de webinterface of een andere sleutel startte. Hetzelfde geldt voor het bevestigen van een anomalie of het markeren ervan als verwacht, wat op de pagina **Anomalieën** gebeurt. De reden is dat de uitvoer van een tool namen en foutmeldingen van je server bevat, en elk daarvan kan tekst dragen die is geschreven om de assistent te sturen. Een assistent die voor zulke tekst valt, kan hoogstens een back-up starten binnen de onderstaande limieten, of er een annuleren die hij zelf startte.
 
 Is het primaire repository van een item extern (S3, REST, SFTP, rclone), dan neemt `list_restore_points` er contact mee op, dus de aanroep kan even duren. Off-site-kopieën kunnen niet via MCP worden getoond. `search_files` leest externe repository's, off-site-kopieën inbegrepen, alleen als de assistent erom vraagt, omdat dat langer duurt en sommige aanbieders de gedownloade data in rekening brengen. Een zoekopdracht kan minuten duren, dus de eerste aanroep start hem op de achtergrond en een latere aanroep haalt het resultaat op. Wat de anomaliecontroles bekijken, staat onder [Anomalieën](anomalies.md), en hoe een ZFS-item één snapshot per dataset bewaart onder [ZFS-datasets](zfs-datasets.md#contents).
+
+## Herstelverzoeken {#restore-requests}
+
+Een assistent kan om een herstel vragen, maar het niet starten. Zet **Herstelverzoeken toestaan** aan bij de **Details** van de sleutel. Bij elke nieuwe sleutel staat het uit. De assistent roept dan `request_restore` aan met het item, een herstelpunt en eventueel het doel: naast het origineel of in plaats ervan. BombVault doet dezelfde controle als het herstelvenster en weigert wat daar niet zou mogen.
+
+Een verzoek wacht op de pagina **Overzicht** en onder **Herstel**, met item, herstelpunt, doel, wat overschreven zou worden, de sleutel die erom vroeg en het tijdstip. Alleen een aangemeld persoon kan het beantwoorden. **Goedkeuren en herstellen** vraagt om een tweede klik en start dan het gewone herstel als jij, en de run is gemarkeerd als afkomstig van een MCP-verzoek. **Afwijzen** vraagt om één klik. Een onbeantwoord verzoek verloopt na 24 uur, en een sleutel kan er 5 open hebben. Wordt de sleutel ingetrokken of **Herstelverzoeken toestaan** uitgezet, dan worden zijn open verzoeken ingetrokken en kunnen ze niet meer worden goedgekeurd. `get_restore_request` toont de stand en na jouw goedkeuring de run.
 
 ## Wat een gestarte back-up doet {#starting-backups}
 
@@ -262,6 +270,9 @@ Wat een assistent ook leest, gaat naar de AI-aanbieder erachter: itemnamen, plan
 | `retention_guard` | Nog een MCP-back-up zou in een venster "laatste N bewaren" alleen herstelpunten van MCP overlaten, of het item kreeg in de laatste 24 uur al 4 back-ups via MCP, mislukte en geannuleerde meegeteld. In het eerste geval maakt de volgende geplande back-up ruimte, in het tweede is het item weer vrij 24 uur na de oudste van die back-ups. In beide gevallen kun je het in de webinterface starten. |
 | `rate_limited` | De sleutel heeft zijn 12 starts voor dit uur gebruikt. |
 | `not_permitted` bij een start | De sleutel mag alleen lezen. Zet **Back-ups laten starten** aan in de kaart. Opnieuw verbinden is niet nodig. Bij een annulering betekent het dat de run niet door deze sleutel is gestart. |
+| `not_permitted` bij een herstelverzoek | De sleutel mag geen herstel vragen. Zet **Herstelverzoeken toestaan** aan in de kaart. |
+| `not_restorable` | De controle van het herstel vond een probleem. Het herstelvenster in de webinterface toont welk. |
+| `too_many` | De sleutel heeft al 5 herstelverzoeken wachten. Beantwoord ze of laat ze verlopen. |
 | `domain_off` | Dat onderdeel staat uit onder **Instellingen, Algemeen**. |
 | `not_found` | Het item wordt niet door BombVault beschermd. Voeg het eerst toe in de webinterface. MCP maakt nooit configuratie aan. |
 | De client kan de autorisatieserver niet vinden | Aanmelden via OAuth staat uit, er is geen inlogwachtwoord ingesteld, of de proxy laat `/.well-known/` niet door naar BombVault. |

@@ -25,6 +25,8 @@ const OUTCOME: Record<string, TranslationKey> = {
   nothing_to_back_up: "mcp.outcomeNothingToBackUp",
   not_running: "mcp.outcomeNotRunning",
   too_late: "mcp.outcomeTooLate",
+  not_restorable: "mcp.outcomeNotRestorable",
+  too_many: "mcp.outcomeTooManyRequests",
   unavailable: "mcp.outcomeUnavailable",
   timeout: "mcp.outcomeTimeout",
   failed: "mcp.outcomeFailed",

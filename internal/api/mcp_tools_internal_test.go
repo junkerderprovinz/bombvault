@@ -131,7 +131,8 @@ func TestMCPDomainsCoverEveryServiceDomain(t *testing.T) {
 		}
 		props, _ := schema["properties"].(map[string]any)
 		prop, ok := props["domain"].(map[string]any)
-		if !ok {
+		if !ok || def.tool.Name == "request_restore" {
+			// A restore request is for the three domains the restore flow serves.
 			continue
 		}
 		values, _ := prop["enum"].([]string)

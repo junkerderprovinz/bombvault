@@ -9158,6 +9158,8 @@ export interface McpKeyView {
   client: string;
   hint: string;
   canStartBackups: boolean;
+  /** May ask for restores, which a person still approves here. */
+  canRequestRestores: boolean;
   createdAt: number;
   rotatedAt: number;
   lastUsedAt: number;
@@ -9305,7 +9307,7 @@ export function createMcpKey(
 
 export function updateMcpKey(
   id: string,
-  patch: { label?: string; canStartBackups?: boolean }
+  patch: { label?: string; canStartBackups?: boolean; canRequestRestores?: boolean }
 ): Promise<OkEnvelope & { item?: McpKeyView }> {
   return fetchJSON(`/api/mcp/keys/${encodeURIComponent(id)}`, {
     method: "PATCH",
@@ -9323,6 +9325,42 @@ export function revokeMcpKey(id: string): Promise<OkEnvelope> {
 
 export function purgeMcpKey(id: string): Promise<OkEnvelope> {
   return fetchJSON(`/api/mcp/keys/${encodeURIComponent(id)}`, { method: "DELETE" });
+}
+
+/** A restore an assistant asked for over MCP. It restores nothing until it is
+ *  approved here. `state` is pending, approved, declined or expired, and once an
+ *  approved restore has run finished or failed. */
+export interface RestoreRequestView {
+  id: string;
+  state: "pending" | "approved" | "declined" | "withdrawn" | "expired" | "finished" | "failed";
+  domain: "containers" | "vms" | "files";
+  item: string;
+  /** The container or VM name, or the folder set id. */
+  itemId: string;
+  restorePoint: string;
+  target: "replace" | "beside";
+  backupFirst: boolean;
+  keyLabel: string;
+  createdAt: number;
+  expiresAt: number;
+  decidedAt?: number;
+  runId?: string;
+  error?: string;
+}
+
+/** GET /api/mcp/restore-requests: the requests still waiting for an answer. */
+export function listRestoreRequests(): Promise<OkEnvelope & { requests: RestoreRequestView[] }> {
+  return fetchJSON("/api/mcp/restore-requests");
+}
+
+/** POST /api/mcp/restore-requests/{id}/approve starts the restore. A request
+ *  that was answered or ran out comes back as a refusal with its code. */
+export function approveRestoreRequest(id: string): Promise<OkEnvelope & { request?: RestoreRequestView }> {
+  return fetchJSON(`/api/mcp/restore-requests/${encodeURIComponent(id)}/approve`, { method: "POST" });
+}
+
+export function declineRestoreRequest(id: string): Promise<OkEnvelope & { request?: RestoreRequestView }> {
+  return fetchJSON(`/api/mcp/restore-requests/${encodeURIComponent(id)}/decline`, { method: "POST" });
 }
 
 /** GET /api/tokens: the API tokens for their settings card. A token is an MCP

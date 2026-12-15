@@ -27,6 +27,7 @@ import { FileSearch } from "../components/restore/FileSearch";
 import { KeyState } from "../components/restore/KeyState";
 import { NotStartedNotice } from "../components/restore/NotStartedNotice";
 import { OldFolderWindow } from "../components/restore/OldFolderWindow";
+import { RestoreRequests } from "../components/restore/RestoreRequests";
 import { PlaceChecks } from "../components/restore/PlaceChecks";
 import { RestoreManyWindow } from "../components/restore/RestoreManyWindow";
 import { RestoreWindow, type RestoreAsk } from "../components/restore/RestoreWindow";
@@ -746,6 +747,8 @@ function ServerRestore() {
   return (
     <div className={PAGE_SHELL_RESPONSIVE}>
       <PageTitle>{t("nav.restore")}</PageTitle>
+
+      <RestoreRequests t={t} openId={params.get("request")} />
 
       {emergency && (
         <EmergencyWindow

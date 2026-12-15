@@ -26,12 +26,15 @@ type MCPKey struct {
 	Hint            string
 	Check           string
 	CanStartBackups bool
-	CreatedAt       int64
-	RotatedAt       int64
-	LastUsedAt      int64
-	LastUsedFrom    string
-	RevokedAt       int64
-	RevokedReason   string
+	// CanRequestRestores lets the key ask for a restore, which still waits for
+	// a person to approve it.
+	CanRequestRestores bool
+	CreatedAt          int64
+	RotatedAt          int64
+	LastUsedAt         int64
+	LastUsedFrom       string
+	RevokedAt          int64
+	RevokedReason      string
 	// Account made the key or let the grant in, or replaced the key last.
 	// Empty is the owner.
 	Account string
@@ -60,11 +63,11 @@ var (
 	ErrMCPKeyActive     = errors.New("mcp key is still active")
 )
 
-const mcpKeyCols = `id, kind, oauth_client, resource, label, client, key_digest, key_hint, key_check, can_start_backups, created_at, rotated_at, last_used_at, last_used_from, revoked_at, revoked_reason, account` //nolint:gosec // G101: a SQL column list; the digest column holds an HMAC, not a key
+const mcpKeyCols = `id, kind, oauth_client, resource, label, client, key_digest, key_hint, key_check, can_start_backups, can_request_restores, created_at, rotated_at, last_used_at, last_used_from, revoked_at, revoked_reason, account` //nolint:gosec // G101: a SQL column list; the digest column holds an HMAC, not a key
 
 func scanMCPKey(s scanner) (MCPKey, error) {
 	var k MCPKey
-	err := s.Scan(&k.ID, &k.Kind, &k.OAuthClient, &k.Resource, &k.Label, &k.Client, &k.Digest, &k.Hint, &k.Check, &k.CanStartBackups,
+	err := s.Scan(&k.ID, &k.Kind, &k.OAuthClient, &k.Resource, &k.Label, &k.Client, &k.Digest, &k.Hint, &k.Check, &k.CanStartBackups, &k.CanRequestRestores,
 		&k.CreatedAt, &k.RotatedAt, &k.LastUsedAt, &k.LastUsedFrom, &k.RevokedAt, &k.RevokedReason, &k.Account)
 	if err != nil {
 		return MCPKey{}, err
@@ -276,6 +279,30 @@ func (r *Repo) UpdateMCPKey(id string, label *string, canStart *bool) (MCPKey, e
 	return r.GetMCPKey(id)
 }
 
+// SetMCPKeyCanRequestRestores switches a key's permission to ask for restores.
+// Turning it off withdraws the requests the key has not had answered.
+func (r *Repo) SetMCPKeyCanRequestRestores(id string, on bool, now int64) error {
+	tx, err := r.db.Begin()
+	if err != nil {
+		return fmt.Errorf("SetMCPKeyCanRequestRestores: %w", err)
+	}
+	defer tx.Rollback() //nolint:errcheck // rollback after a successful commit is a no-op
+
+	res, err := tx.Exec(`UPDATE mcp_keys SET can_request_restores = ? WHERE id = ? AND revoked_at = 0`, on, id)
+	if err != nil {
+		return fmt.Errorf("SetMCPKeyCanRequestRestores: %w", err)
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return ErrMCPKeyNotFound
+	}
+	if !on {
+		if err := withdrawPendingRequests(tx, now, `id = ?`, id); err != nil {
+			return fmt.Errorf("SetMCPKeyCanRequestRestores requests: %w", err)
+		}
+	}
+	return tx.Commit()
+}
+
 // RevokeMCPKey empties a key's digest and keeps the row, so the Activity log can
 // still name the client behind an old run. A revoked key never comes back, and
 // a revoked grant's tokens go in the same step, so none of them works again.
@@ -314,6 +341,9 @@ func revokeMCPKeyTx(tx *sql.Tx, id, reason string, now int64) (bool, error) {
 	if _, err := tx.Exec(`DELETE FROM mcp_oauth_tokens WHERE grant_id = ?`, id); err != nil {
 		return false, err
 	}
+	if err := withdrawPendingRequests(tx, now, `id = ?`, id); err != nil {
+		return false, err
+	}
 	return true, nil
 }
 
@@ -329,6 +359,9 @@ func (r *Repo) RevokeMCPKeysOf(account, reason string, now int64) (int64, error)
 	if _, err := tx.Exec(`DELETE FROM mcp_oauth_tokens WHERE grant_id IN
 		(SELECT id FROM mcp_keys WHERE account = ? AND revoked_at = 0)`, account); err != nil {
 		return 0, fmt.Errorf("RevokeMCPKeysOf tokens: %w", err)
+	}
+	if err := withdrawPendingRequests(tx, now, `account = ? AND revoked_at = 0`, account); err != nil {
+		return 0, fmt.Errorf("RevokeMCPKeysOf requests: %w", err)
 	}
 	res, err := tx.Exec(`UPDATE mcp_keys
 		SET key_digest = '', revoked_at = ?, revoked_reason = ?
@@ -352,6 +385,9 @@ func (r *Repo) RevokeAllMCPKeys(reason string, now int64) (int64, error) {
 	}
 	defer tx.Rollback() //nolint:errcheck // rollback after a successful commit is a no-op
 
+	if err := withdrawPendingRequests(tx, now, `revoked_at = 0`); err != nil {
+		return 0, fmt.Errorf("RevokeAllMCPKeys requests: %w", err)
+	}
 	res, err := tx.Exec(`UPDATE mcp_keys
 		SET key_digest = '', revoked_at = ?, revoked_reason = ?
 		WHERE revoked_at = 0`, now, reason)

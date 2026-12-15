@@ -22,10 +22,18 @@ BombVault are un server integrat pentru Model Context Protocol (MCP), protocolul
 | `start_domain_backup` | Face copia fiecărui element protejat dintr-o secțiune | pornire |
 | `start_backup_everything` | Rulează trecerea Backup total | pornire |
 | `cancel_backup` | Anulează o copie în curs pornită de această cheie | anulare |
+| `request_restore` | Cere restaurarea unui container, a unei VM sau a unui set de dosare dintr-un punct de restaurare și așteaptă aprobarea ta. Necesită **Permite cereri de restaurare** | pornire |
+| `get_restore_request` | Arată în ce stadiu e o cerere a acestei chei: în așteptare, aprobată, refuzată, retrasă, expirată, încheiată sau eșuată | citire |
 
 Rămân în interfața web: restaurările de orice fel (inclusiv descărcarea, salvarea sau importul unui dump de bază de date), ștergerea copiilor, prune, unlock, verificările și exercițiile, replicarea off-site, setările, datele de autentificare și cheile MCP, precum și anularea unei copii pornite de programare, de interfața web sau de altă cheie. La fel și confirmarea unei anomalii sau marcarea ei ca așteptată, care se face pe pagina **Anomalii**. Motivul: răspunsurile uneltelor conțin nume și mesaje de eroare de pe serverul tău, iar oricare dintre ele poate conține un text scris ca să manipuleze asistentul. Un asistent care se lasă păcălit de un asemenea text poate cel mult să pornească o copie în limitele de mai jos sau să anuleze una pe care a pornit-o el.
 
 Dacă depozitul principal al unui element e la distanță (S3, REST, SFTP, rclone), `list_restore_points` îl contactează, iar apelul poate dura puțin. Copiile off-site nu pot fi listate prin MCP. `search_files` citește depozitele la distanță, inclusiv copiile off-site, doar când asistentul cere asta, pentru că durează mai mult și unii furnizori taxează datele descărcate. O căutare poate dura minute, așa că primul apel o pornește în fundal, iar un apel ulterior ridică rezultatul. Ce urmăresc verificările de anomalii se descrie în [Anomalii](anomalies.md), iar cum păstrează un element ZFS câte un snapshot pentru fiecare set de date, în [Seturi de date ZFS](zfs-datasets.md#contents).
+
+## Cereri de restaurare {#restore-requests}
+
+Un asistent poate cere o restaurare, dar nu o poate porni. Activează **Permite cereri de restaurare** în **Detaliile** cheii. Pentru fiecare cheie nouă e dezactivat. Asistentul apelează apoi `request_restore` cu elementul, un punct de restaurare și, opțional, destinația: lângă original sau în locul lui. BombVault face aceeași verificare ca dialogul de restaurare și refuză ce n-ar fi permis acolo.
+
+O cerere așteaptă pe pagina **Prezentare** și la **Restaurare**, cu elementul, punctul de restaurare, destinația, ce ar fi suprascris, cheia care a cerut-o și ora. Doar o persoană autentificată poate răspunde. **Aprobă și restaurează** cere un al doilea clic și apoi pornește restaurarea obișnuită în numele tău, iar rularea e marcată ca venind dintr-o cerere MCP. **Respinge** cere un clic. O cerere fără răspuns expiră după 24 de ore, iar o cheie poate avea 5 deschise. Dacă cheia e revocată sau **Permite cereri de restaurare** e dezactivat, cererile ei deschise sunt retrase și nu mai pot fi aprobate. `get_restore_request` arată starea și, după aprobarea ta, rularea.
 
 ## Ce face o copie pornită {#starting-backups}
 
@@ -262,6 +270,9 @@ Tot ce citește un asistent ajunge la furnizorul de IA din spatele lui: numele e
 | `retention_guard` | Încă o copie MCP ar lăsa doar puncte de restaurare din MCP într-o fereastră "păstrează ultimele N", sau elementul a primit deja 4 copii prin MCP în ultimele 24 de ore, inclusiv cele eșuate și anulate. În primul caz următoarea copie programată face loc, în al doilea elementul e liber din nou la 24 de ore după cea mai veche dintre aceste copii. Din interfața web o poți porni oricând. |
 | `rate_limited` | Cheia și-a consumat cele 12 porniri din această oră. |
 | `not_permitted` la o pornire | Cheia poate doar să citească. Pornește **Permite pornirea copiilor** în card. Nu e nevoie de reconectare. La o anulare înseamnă că rularea nu a fost pornită de această cheie. |
+| `not_permitted` la o cerere de restaurare | Cheia nu are voie să ceară restaurări. Activează **Permite cereri de restaurare** în card. |
+| `not_restorable` | Verificarea restaurării a găsit o problemă. Dialogul de restaurare din interfața web arată care. |
+| `too_many` | Cheia are deja 5 cereri de restaurare în așteptare. Răspunde-le sau lasă-le să expire. |
 | `domain_off` | Acea secțiune este oprită la **Setări, General**. |
 | `not_found` | BombVault nu protejează acel element. Adaugă-l întâi în interfața web. MCP nu creează niciodată configurație. |
 | Clientul nu găsește serverul de autorizare | Autentificarea prin OAuth este oprită, nu este setată o parolă de conectare, sau proxy-ul nu lasă `/.well-known/` să treacă până la BombVault. |

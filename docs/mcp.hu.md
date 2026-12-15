@@ -22,10 +22,18 @@ A BombVault beépített kiszolgálót tartalmaz a Model Context Protocolhoz (MCP
 | `start_domain_backup` | Egy szakasz minden védett elemét menti | indítás |
 | `start_backup_everything` | Lefuttatja a Teljes mentés menetet | indítás |
 | `cancel_backup` | Megszakít egy futó mentést, amelyet ez a kulcs indított | megszakítás |
+| `request_restore` | Egy konténer, virtuális gép vagy mappakészlet visszaállítását kéri egy visszaállítási pontból, és a te jóváhagyásodra vár. Szükséges hozzá: **Visszaállítási kérések engedélyezése** | indítás |
+| `get_restore_request` | Megmutatja, hol tart a kulcs egy kérése: függőben, jóváhagyva, elutasítva, visszavonva, lejárt, kész vagy sikertelen | olvasás |
 
 Ezek a webes felületen maradnak: bármilyen visszaállítás (beleértve egy adatbázis-dump letöltését, mentését vagy importálását is), mentések törlése, prune, unlock, ellenőrzések és gyakorlatok, off-site replikáció, beállítások, hitelesítő adatok és MCP-kulcsok, valamint olyan mentés megszakítása, amelyet az ütemezés, a webes felület vagy egy másik kulcs indított. Ugyanez vonatkozik egy anomália nyugtázására vagy vártként megjelölésére, ami az **Anomáliák** oldalon történik. Az ok: az eszközök válaszai a kiszolgálódról származó neveket és hibaüzeneteket tartalmaznak, és bármelyikükben lehet olyan szöveg, amelyet az asszisztens irányítására írtak. Egy asszisztens, amely bedől ennek, legrosszabb esetben elindít egy mentést az alábbi korlátokon belül, vagy megszakít egyet, amelyet maga indított.
 
 Ha egy elem elsődleges tárolója máshol van (S3, REST, SFTP, rclone), a `list_restore_points` kapcsolódik hozzá, és a hívás eltarthat egy ideig. Az off-site másolatok MCP-n keresztül nem listázhatók. A `search_files` a távoli tárolókat, az off-site másolatokat is beleértve, csak akkor olvassa, ha az asszisztens kéri, mert ez tovább tart, és egyes szolgáltatók felszámítják a letöltött adatot. Egy keresés percekig is tarthat, ezért az első hívás a háttérben indítja el, és egy későbbi hívás veszi át az eredményt. Hogy az anomáliaellenőrzések mit néznek, azt a [Anomáliák](anomalies.md) oldal írja le, hogy egy ZFS-elem adatkészletenként egy pillanatképet tart, azt pedig a [ZFS-adatkészletek](zfs-datasets.md#contents) oldal.
+
+## Visszaállítási kérések {#restore-requests}
+
+Egy asszisztens kérhet visszaállítást, de nem indíthatja el. Kapcsold be a **Visszaállítási kérések engedélyezése** kapcsolót a kulcs **Részletei** között. Minden új kulcsnál ki van kapcsolva. Az asszisztens ezután a `request_restore` eszközt hívja meg az elemmel, egy visszaállítási ponttal és tetszés szerint a céllal: az eredeti mellé vagy a helyére. A BombVault ugyanazt az ellenőrzést végzi, mint a visszaállítási ablak, és elutasítja, ami ott nem lenne megengedett.
+
+A kérés az **Áttekintés** oldalon és a **Visszaállítás** alatt vár, az elemmel, a visszaállítási ponttal, a céllal, azzal, hogy mi íródna felül, a kérő kulccsal és az idővel. Csak bejelentkezett személy válaszolhat rá. A(z) **Jóváhagyás és visszaállítás** második kattintást kér, majd elindítja a szokásos visszaállítást a te nevedben, és a futás MCP-kérésből származóként van megjelölve. A(z) **Elutasítás** egy kattintás. A megválaszolatlan kérés 24 óra után lejár, és egy kulcsnak 5 nyitott kérése lehet. Ha a kulcsot visszavonják vagy a **Visszaállítási kérések engedélyezése** ki van kapcsolva, a nyitott kérései visszavonásra kerülnek, és már nem hagyhatók jóvá. A `get_restore_request` az állapotot, a jóváhagyásod után pedig a futást mutatja.
 
 ## Mit csinál egy elindított mentés {#starting-backups}
 
@@ -262,6 +270,9 @@ Mindaz, amit egy asszisztens elolvas, a mögötte álló MI-szolgáltatóhoz ker
 | `retention_guard` | Még egy MCP-mentés után "az utolsó N megtartása" ablakban csak MCP-ből származó visszaállítási pontok maradnának, vagy az elem az elmúlt 24 órában már 4 mentést kapott MCP-n keresztül, a sikertelenekkel és a megszakítottakkal együtt. Az első esetben a következő ütemezett mentés helyet csinál, a másodikban az elem a legrégebbi ilyen mentés után 24 órával lesz újra szabad. A webes felületen bármikor elindíthatod. |
 | `rate_limited` | A kulcs elhasználta az erre az órára jutó 12 indítását. |
 | `not_permitted` indításnál | A kulcs csak olvashat. Kapcsold be a **Biztonsági mentések indításának engedélyezése** kapcsolót a kártyán. Újracsatlakozás nem kell. Megszakításnál azt jelenti, hogy a futást nem ez a kulcs indította. |
+| `not_permitted` visszaállítási kérésnél | A kulcs nem kérhet visszaállítást. Kapcsold be a **Visszaállítási kérések engedélyezése** kapcsolót a kártyán. |
+| `not_restorable` | A visszaállítás ellenőrzése hibát talált. A webes felület visszaállítási ablaka megmutatja, melyiket. |
+| `too_many` | A kulcsnak már 5 visszaállítási kérése vár. Válaszolj rájuk, vagy hagyd lejárni őket. |
 | `domain_off` | Ez a szakasz ki van kapcsolva a **Beállítások, Általános** alatt. |
 | `not_found` | A BombVault nem védi ezt az elemet. Előbb vedd fel a webes felületen. Az MCP soha nem hoz létre beállítást. |
 | A kliens nem találja az engedélyezési kiszolgálót | Az OAuth-bejelentkezés ki van kapcsolva, nincs belépési jelszó, vagy a proxy nem engedi át a `/.well-known/` útvonalat a BombVaultig. |

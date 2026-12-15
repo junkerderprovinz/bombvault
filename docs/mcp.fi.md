@@ -22,10 +22,18 @@ BombVaultissa on sisäänrakennettu palvelin Model Context Protocolille (MCP), j
 | `start_domain_backup` | Varmuuskopioi osion jokaisen suojatun merkinnän | käynnistys |
 | `start_backup_everything` | Ajaa Täysvarmuuskopio-kierroksen | käynnistys |
 | `cancel_backup` | Peruu käynnissä olevan varmuuskopion, jonka tämä avain käynnisti | peruutus |
+| `request_restore` | Pyytää palauttamaan kontin, virtuaalikoneen tai kansiojoukon palautuspisteestä ja odottaa hyväksyntääsi. Vaatii: **Salli palautuspyynnöt** | käynnistys |
+| `get_restore_request` | Näyttää, missä tämän avaimen pyyntö on: odottaa, hyväksytty, hylätty, peruttu, vanhentunut, valmis tai epäonnistunut | luku |
 
 Nämä jäävät verkkokäyttöliittymään: kaikenlaiset palautukset (myös tietokantadumpin lataaminen, tallentaminen tai tuonti), varmuuskopioiden poistaminen, prune, unlock, tarkistukset ja harjoitukset, off-site-replikointi, asetukset, tunnukset ja MCP-avaimet sekä sellaisen varmuuskopion peruminen, jonka ajastus, verkkokäyttöliittymä tai toinen avain käynnisti. Sama koskee poikkeaman kuittaamista tai sen merkitsemistä odotetuksi, mikä tehdään **Poikkeamat**-sivulla. Syy on se, että työkalujen vastauksissa on palvelimesi nimiä ja virheilmoituksia, ja mikä tahansa niistä voi sisältää tekstiä, joka on kirjoitettu ohjaamaan avustajaa. Avustaja, joka lankeaa sellaiseen, voi pahimmillaan käynnistää varmuuskopion alla olevien rajojen sisällä tai perua sellaisen, jonka se itse käynnisti.
 
 Jos merkinnän ensisijainen repositorio on muualla (S3, REST, SFTP, rclone), `list_restore_points` ottaa siihen yhteyttä, ja kutsu voi kestää hetken. Off-site-kopioita ei voi listata MCP:n kautta. `search_files` lukee etärepositorioita, off-site-kopiot mukaan lukien, vain kun avustaja pyytää, koska se kestää kauemmin ja jotkin palveluntarjoajat laskuttavat ladatusta datasta. Haku voi kestää minuutteja, joten ensimmäinen kutsu käynnistää sen taustalla ja myöhempi kutsu noutaa tuloksen. Mitä poikkeamien tarkistukset katsovat, kerrotaan sivulla [Poikkeamat](anomalies.md), ja miten ZFS-merkintä pitää yhden tilannevedoksen tietojoukkoa kohden, sivulla [ZFS-tietojoukot](zfs-datasets.md#contents).
+
+## Palautuspyynnöt {#restore-requests}
+
+Avustaja voi pyytää palautusta mutta ei käynnistää sitä. Ota **Salli palautuspyynnöt** käyttöön avaimen **Tiedoissa**. Se on pois päältä jokaisella uudella avaimella. Avustaja kutsuu sitten `request_restore`-työkalua kohteella, palautuspisteellä ja halutessaan kohteella: alkuperäisen viereen tai sen tilalle. BombVault tekee saman tarkistuksen kuin palautusikkuna ja hylkää sen, mikä ei siellä olisi sallittua.
+
+Pyyntö odottaa **Yleiskatsaus**-sivulla ja kohdassa **Palautus** kohteen, palautuspisteen, kohteen paikan, ylikirjoitettavan sisällön, pyytäneen avaimen ja ajan kanssa. Vain kirjautunut henkilö voi vastata. **Hyväksy ja palauta** pyytää toisen napsautuksen ja käynnistää sitten tavallisen palautuksen sinuna, ja ajo merkitään MCP-pyynnöstä tulleeksi. **Hylkää** vaatii yhden napsautuksen. Vastaamaton pyyntö vanhenee 24 tunnissa, ja avaimella voi olla 5 avointa. Jos avain kumotaan tai **Salli palautuspyynnöt** kytketään pois, sen avoimet pyynnöt perutaan eikä niitä voi enää hyväksyä. `get_restore_request` näyttää tilan ja hyväksynnän jälkeen ajon.
 
 ## Mitä käynnistetty varmuuskopio tekee {#starting-backups}
 
@@ -262,6 +270,9 @@ Kaikki, mitä avustaja lukee, menee sen takana olevalle tekoälypalvelun tarjoaj
 | `retention_guard` | Vielä yksi MCP-varmuuskopio jättäisi "säilytä viimeiset N" -ikkunaan vain MCP:n tekemiä palautuspisteitä, tai merkintä on jo saanut 4 varmuuskopiota MCP:n kautta viimeisten 24 tunnin aikana, epäonnistuneet ja perutut mukaan lukien. Ensimmäisessä tapauksessa seuraava ajastettu varmuuskopio tekee tilaa, toisessa merkintä vapautuu 24 tuntia vanhimman niistä jälkeen. Verkkokäyttöliittymästä voit käynnistää sen milloin tahansa. |
 | `rate_limited` | Avain on käyttänyt tämän tunnin 12 käynnistystään. |
 | `not_permitted` käynnistyksessä | Avain saa vain lukea. Kytke **Salli varmuuskopioiden käynnistys** päälle kortissa. Uutta yhteyttä ei tarvita. Peruutuksessa se tarkoittaa, että tämä avain ei käynnistänyt ajoa. |
+| `not_permitted` palautuspyynnössä | Avain ei saa pyytää palautuksia. Ota **Salli palautuspyynnöt** käyttöön kortissa. |
+| `not_restorable` | Palautuksen tarkistus löysi ongelman. Verkkokäyttöliittymän palautusikkuna näyttää, minkä. |
+| `too_many` | Avaimella on jo 5 palautuspyyntöä odottamassa. Vastaa niihin tai anna niiden vanhentua. |
 | `domain_off` | Se osio on kytketty pois kohdassa **Asetukset, Yleiset**. |
 | `not_found` | BombVault ei suojaa sitä merkintää. Lisää se ensin verkkokäyttöliittymässä. MCP ei koskaan luo asetuksia. |
 | Asiakas ei löydä valtuutuspalvelinta | OAuth-kirjautuminen on pois päältä, kirjautumissalasanaa ei ole asetettu, tai välityspalvelin ei päästä polkua `/.well-known/` läpi BombVaultiin. |

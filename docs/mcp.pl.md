@@ -22,10 +22,18 @@ BombVault ma wbudowany serwer Model Context Protocol (MCP), protokołu, którym 
 | `start_domain_backup` | Robi kopię każdego chronionego elementu jednej sekcji | uruchomienie |
 | `start_backup_everything` | Uruchamia Pełną kopię | uruchomienie |
 | `cancel_backup` | Anuluje trwającą kopię uruchomioną przez ten klucz | anulowanie |
+| `request_restore` | Prosi o przywrócenie kontenera, maszyny wirtualnej lub zestawu folderów z punktu przywracania i czeka na twoje zatwierdzenie. Wymaga **Zezwalaj na prośby o przywrócenie** | uruchomienie |
+| `get_restore_request` | Pokazuje, na jakim etapie jest prośba tego klucza: oczekująca, zatwierdzona, odrzucona, wycofana, wygasła, zakończona lub nieudana | odczyt |
 
 W interfejsie WWW zostaje: przywracanie każdego rodzaju (także pobieranie, zapisywanie i import zrzutu bazy danych), usuwanie kopii, prune, unlock, kontrole i ćwiczenia, replikacja off-site, ustawienia, dane logowania i klucze MCP oraz anulowanie kopii uruchomionej przez harmonogram, interfejs WWW albo inny klucz. To samo dotyczy potwierdzenia anomalii lub oznaczenia jej jako oczekiwanej, co robi się na stronie **Anomalie**. Powód: odpowiedzi narzędzi zawierają nazwy i komunikaty błędów z twojego serwera, a w każdym z nich może się znaleźć tekst napisany po to, by sterować asystentem. Asystent, który się na to nabierze, może w najgorszym razie uruchomić kopię w granicach opisanych niżej albo anulować kopię, którą sam uruchomił.
 
 Jeśli główne repozytorium elementu jest zdalne (S3, REST, SFTP, rclone), `list_restore_points` się z nim łączy i wywołanie może chwilę potrwać. Kopii off-site nie da się wylistować przez MCP. `search_files` czyta zdalne repozytoria, w tym kopie off-site, tylko wtedy, gdy asystent o to poprosi, bo to trwa dłużej, a niektórzy dostawcy liczą sobie za pobrane dane. Wyszukiwanie może trwać kilka minut, więc pierwsze wywołanie uruchamia je w tle, a późniejsze odbiera wynik. Na co patrzą kontrole anomalii, opisuje strona [Anomalie](anomalies.md), a jak element ZFS trzyma jedną migawkę na każdy zbiór danych, strona [Zbiory danych ZFS](zfs-datasets.md#contents).
+
+## Prośby o przywrócenie {#restore-requests}
+
+Asystent może poprosić o przywrócenie, ale nie może go uruchomić. Włącz **Zezwalaj na prośby o przywrócenie** w **Szczegółach** klucza. Dla każdego nowego klucza jest wyłączone. Asystent wywołuje wtedy `request_restore` z elementem, punktem przywracania i opcjonalnie miejscem docelowym: obok oryginału albo w jego miejsce. BombVault wykonuje to samo sprawdzenie co okno przywracania i odrzuca to, co by tam nie było dozwolone.
+
+Prośba czeka na stronie **Przegląd** i w **Przywracanie**, z elementem, punktem przywracania, miejscem docelowym, tym, co zostałoby nadpisane, kluczem, który poprosił, i godziną. Odpowiedzieć może tylko zalogowana osoba. **Zatwierdź i przywróć** prosi o drugie kliknięcie, a potem uruchamia zwykłe przywracanie jako ty, a przebieg jest oznaczony jako pochodzący z prośby MCP. **Odrzuć** wymaga jednego kliknięcia. Prośba bez odpowiedzi wygasa po 24 godzinach, a klucz może mieć 5 otwartych. Gdy klucz zostanie unieważniony lub **Zezwalaj na prośby o przywrócenie** zostanie wyłączone, jego otwarte prośby są wycofywane i nie można ich już zatwierdzić. `get_restore_request` pokazuje stan, a po twoim zatwierdzeniu przebieg.
 
 ## Co robi uruchomiona kopia {#starting-backups}
 
@@ -262,6 +270,9 @@ Wszystko, co czyta asystent, trafia do dostawcy AI, który za nim stoi: nazwy el
 | `retention_guard` | Kolejna kopia przez MCP zostawiłaby w oknie "zachowaj ostatnie N" tylko punkty przywracania z MCP albo element dostał już 4 kopie przez MCP w ciągu ostatnich 24 godzin, licząc nieudane i anulowane. W pierwszym przypadku miejsce zrobi następna zaplanowana kopia, w drugim element zwolni się 24 godziny po najstarszej z tych kopii. W interfejsie WWW możesz ją uruchomić w każdej chwili. |
 | `rate_limited` | Klucz zużył swoje 12 uruchomień na tę godzinę. |
 | `not_permitted` przy uruchomieniu | Klucz może tylko czytać. Włącz w karcie **Pozwól uruchamiać kopie**. Ponowne łączenie nie jest potrzebne. Przy anulowaniu oznacza to, że przebiegu nie uruchomił ten klucz. |
+| `not_permitted` przy prośbie o przywrócenie | Klucz nie może prosić o przywracanie. Włącz **Zezwalaj na prośby o przywrócenie** na karcie. |
+| `not_restorable` | Sprawdzenie przywracania znalazło problem. Okno przywracania w interfejsie WWW pokazuje, jaki. |
+| `too_many` | Klucz ma już 5 próśb o przywrócenie w kolejce. Odpowiedz na nie albo pozwól im wygasnąć. |
 | `domain_off` | Ta sekcja jest wyłączona w **Ustawienia, Ogólne**. |
 | `not_found` | BombVault nie chroni tego elementu. Najpierw dodaj go w interfejsie WWW. MCP nigdy nie tworzy konfiguracji. |
 | Klient nie znajduje serwera autoryzacji | Logowanie przez OAuth jest wyłączone, nie ustawiono hasła logowania albo proxy nie przepuszcza `/.well-known/` do BombVault. |
