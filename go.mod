@@ -10,7 +10,7 @@ require (
 	github.com/coder/websocket v1.8.16
 	github.com/containerd/errdefs v1.0.0
 	github.com/hanwen/go-fuse/v2 v2.12.1
-	github.com/junkerderprovinz/parleyport v1.5.2
+	github.com/junkerderprovinz/parleyport v1.5.4
 	github.com/klauspost/compress v1.21.0
 	github.com/moby/moby/api v1.57.1
 	github.com/moby/moby/client v0.6.4
