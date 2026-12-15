@@ -6506,6 +6506,9 @@ const fr: Partial<Translations> = {
   "errorCode.cloud-sign-in.next": "Reconnectez-vous dans la destination.",
   "errorCode.certificate.what": "Le certificat du serveur n'est pas approuvé.",
   "errorCode.certificate.next": "Vérifiez le certificat et l'adresse du serveur.",
+  "quick.title": "Recherche rapide",
+  "quick.placeholder": "Rechercher des pages, des paramètres et des entrées",
+  "quick.openKit": "Ouvrir le kit de récupération",
 };
 
 export default fr;

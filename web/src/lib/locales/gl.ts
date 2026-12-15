@@ -6517,6 +6517,9 @@ const gl: Partial<Translations> = {
   "errorCode.cloud-sign-in.next": "Inicia sesión de novo no destino.",
   "errorCode.certificate.what": "Non se confía no certificado do servidor.",
   "errorCode.certificate.next": "Comproba o certificado e o enderezo do servidor.",
+  "quick.title": "Busca rápida",
+  "quick.placeholder": "Busca páxinas, configuración e entradas",
+  "quick.openKit": "Abrir o kit de recuperación",
 };
 
 export default gl;

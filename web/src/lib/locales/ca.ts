@@ -6517,6 +6517,9 @@ const ca: Partial<Translations> = {
   "errorCode.cloud-sign-in.next": "Torna a iniciar la sessió a la ubicació d'emmagatzematge.",
   "errorCode.certificate.what": "El certificat del servidor no és de confiança.",
   "errorCode.certificate.next": "Comprova el certificat i l'adreça del servidor.",
+  "quick.title": "Cerca ràpida",
+  "quick.placeholder": "Cerca pàgines, configuració i entrades",
+  "quick.openKit": "Obre el kit de recuperació",
 };
 
 export default ca;

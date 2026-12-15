@@ -47,6 +47,7 @@ Object.defineProperty(globalThis, "location", {
 });
 
 import { MoreSheet } from "./MoreSheet";
+import { QUICK_SEARCH_EVENT } from "../../lib/quickSearchOpen";
 import { hueVars } from "../../lib/appearance";
 
 // Detection on and a fleet, whose module pins Instances by default, so the
@@ -194,8 +195,8 @@ describe("MoreSheet colour engine", () => {
   it("holds the storage locations and no empty group with every gate closed and no password", () => {
     draw({ settings: null, authEnabled: false });
     expect(within(sheet()).getAllByRole("link").map((r) => r.textContent)).toEqual(["Storage locations"]);
-    expect(within(sheet()).queryAllByRole("button")).toEqual([]);
-    expect(sheet().children.length).toBe(1);
+    expect(within(sheet()).getAllByRole("button").map((r) => r.textContent)).toEqual(["Search"]);
+    expect(sheet().children.length).toBe(2);
   });
 });
 
@@ -302,5 +303,17 @@ describe("MoreSheet's Anomalies row", () => {
     await act(async () => {});
     expect(getAnomalySummary).toHaveBeenCalled();
     expect(row.textContent).toBe("Anomalies");
+  });
+});
+
+describe("MoreSheet search", () => {
+  it("closes the sheet and asks for the quick search, which a phone has no shortcut for", () => {
+    const opened = vi.fn();
+    window.addEventListener(QUICK_SEARCH_EVENT, opened);
+    const { onClose } = draw();
+    fireEvent.click(screen.getByRole("button", { name: /search/i }));
+    window.removeEventListener(QUICK_SEARCH_EVENT, opened);
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(opened).toHaveBeenCalledTimes(1);
   });
 });

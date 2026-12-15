@@ -6496,6 +6496,9 @@ const ko: Partial<Translations> = {
   "errorCode.cloud-sign-in.next": "저장 위치에서 다시 로그인하세요.",
   "errorCode.certificate.what": "서버의 인증서를 신뢰할 수 없습니다.",
   "errorCode.certificate.next": "인증서와 서버 주소를 확인하세요.",
+  "quick.title": "빠른 검색",
+  "quick.placeholder": "페이지, 설정, 항목 검색",
+  "quick.openKit": "복구 키트 열기",
 };
 
 export default ko;

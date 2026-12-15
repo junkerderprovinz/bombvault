@@ -6496,6 +6496,9 @@ const vi: Partial<Translations> = {
   "errorCode.cloud-sign-in.next": "Hãy đăng nhập lại trong đích sao lưu.",
   "errorCode.certificate.what": "Chứng chỉ của máy chủ không đáng tin cậy.",
   "errorCode.certificate.next": "Hãy kiểm tra chứng chỉ và địa chỉ của máy chủ.",
+  "quick.title": "Tìm nhanh",
+  "quick.placeholder": "Tìm trang, cài đặt và mục",
+  "quick.openKit": "Mở bộ khôi phục",
 };
 
 export default vi;

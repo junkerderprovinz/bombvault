@@ -6505,6 +6505,9 @@ const sv: Partial<Translations> = {
   "errorCode.cloud-sign-in.next": "Logga in igen i målets inställningar.",
   "errorCode.certificate.what": "Serverns certifikat är inte betrott.",
   "errorCode.certificate.next": "Kontrollera certifikatet och serverns adress.",
+  "quick.title": "Snabbsök",
+  "quick.placeholder": "Sök bland sidor, inställningar och poster",
+  "quick.openKit": "Öppna återställningskitet",
 };
 
 export default sv;

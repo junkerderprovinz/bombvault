@@ -6517,6 +6517,9 @@ const hr: Partial<Translations> = {
   "errorCode.cloud-sign-in.next": "Ponovno se prijavite u odredištu.",
   "errorCode.certificate.what": "Certifikatu poslužitelja se ne vjeruje.",
   "errorCode.certificate.next": "Provjerite certifikat i adresu poslužitelja.",
+  "quick.title": "Brzo pretraživanje",
+  "quick.placeholder": "Pretraži stranice, postavke i unose",
+  "quick.openKit": "Otvori komplet za oporavak",
 };
 
 export default hr;

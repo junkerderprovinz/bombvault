@@ -6505,6 +6505,9 @@ const tr: Partial<Translations> = {
   "errorCode.cloud-sign-in.next": "Hedefin ayarlarında yeniden giriş yap.",
   "errorCode.certificate.what": "Sunucunun sertifikasına güvenilmiyor.",
   "errorCode.certificate.next": "Sertifikayı ve sunucunun adresini kontrol et.",
+  "quick.title": "Hızlı arama",
+  "quick.placeholder": "Sayfaları, ayarları ve girdileri ara",
+  "quick.openKit": "Kurtarma kitini aç",
 };
 
 export default tr;

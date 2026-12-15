@@ -6500,6 +6500,9 @@ const sr: Partial<Translations> = {
   "errorCode.cloud-sign-in.next": "Пријави се поново у подешавањима одредишта.",
   "errorCode.certificate.what": "Сертификат сервера није поуздан.",
   "errorCode.certificate.next": "Провери сертификат и адресу сервера.",
+  "quick.title": "Брза претрага",
+  "quick.placeholder": "Претражи странице, подешавања и ставке",
+  "quick.openKit": "Отвори комплет за опоравак",
 };
 
 export default sr;

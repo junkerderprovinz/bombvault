@@ -19,7 +19,7 @@ export interface SearchJump {
   row?: string;
 }
 
-interface Item {
+export interface Item {
   id: string;
   page: SettingsPageId;
   pageName: string;
@@ -124,6 +124,13 @@ export function search<T extends { foldedName: string; foldedProse: string; tier
   return hits.sort((a, b) => a.score - b.score);
 }
 
+/** settingsTarget is the address a result opens and the card or row to mark there. */
+export function settingsTarget(item: Item): { to: string; jump: SearchJump } {
+  const jump: SearchJump =
+    item.tier === 0 ? {} : item.tier === 1 ? { card: item.name } : { card: item.cardName, row: item.name };
+  return { to: `/settings/${item.to ?? item.page}`, jump };
+}
+
 export function SettingsSearch({ pages }: { pages: SettingsPageDef[] }) {
   const { t } = useT();
   const navigate = useNavigate();
@@ -142,15 +149,14 @@ export function SettingsSearch({ pages }: { pages: SettingsPageDef[] }) {
   // page scrolled up leaves the focus where it is.
   const cursorOwed = useRef(false);
 
-  // A slash outside a field and Ctrl+K anywhere bring the search up with the
-  // cursor in it.
+  // A slash outside a field brings the search up with the cursor in it. Ctrl+K
+  // belongs to the quick search, which finds settings too.
   useEffect(() => {
     function onKey(e: globalThis.KeyboardEvent) {
       const el = e.target instanceof HTMLElement ? e.target : null;
       const typing = !!el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
       const slash = e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey && !typing;
-      const palette = e.key.toLowerCase() === "k" && (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey;
-      if (!slash && !palette) return;
+      if (!slash) return;
       e.preventDefault();
       cursorOwed.current = true;
       show();
@@ -172,13 +178,11 @@ export function SettingsSearch({ pages }: { pages: SettingsPageDef[] }) {
   const showList = open && query.trim() !== "";
 
   function pick(hit: Hit) {
-    const { item } = hit;
-    const jump: SearchJump =
-      item.tier === 0 ? {} : item.tier === 1 ? { card: item.name } : { card: item.cardName, row: item.name };
+    const { to, jump } = settingsTarget(hit.item);
     setQuery("");
     setOpen(false);
     field.current?.blur();
-    navigate(`/settings/${item.to ?? item.page}`, { state: { jump } });
+    navigate(to, { state: { jump } });
   }
 
   function onKeyDown(e: KeyboardEvent<HTMLInputElement>) {

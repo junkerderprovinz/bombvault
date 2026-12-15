@@ -6507,6 +6507,9 @@ const ar: Partial<Translations> = {
   "errorCode.cloud-sign-in.next": "سجّل الدخول من جديد في موقع التخزين.",
   "errorCode.certificate.what": "شهادة الخادم غير موثوقة.",
   "errorCode.certificate.next": "تحقق من الشهادة ومن عنوان الخادم.",
+  "quick.title": "بحث سريع",
+  "quick.placeholder": "ابحث في الصفحات والإعدادات والعناصر",
+  "quick.openKit": "فتح حقيبة الاستعادة",
 };
 
 export default ar;

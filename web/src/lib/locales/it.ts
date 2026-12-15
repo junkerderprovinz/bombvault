@@ -6505,6 +6505,9 @@ const it: Partial<Translations> = {
   "errorCode.cloud-sign-in.next": "Accedi di nuovo nella destinazione.",
   "errorCode.certificate.what": "Il certificato del server non è considerato attendibile.",
   "errorCode.certificate.next": "Controlla il certificato e l'indirizzo del server.",
+  "quick.title": "Ricerca rapida",
+  "quick.placeholder": "Cerca pagine, impostazioni e voci",
+  "quick.openKit": "Apri il kit di ripristino",
 };
 
 export default it;

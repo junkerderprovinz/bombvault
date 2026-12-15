@@ -6516,6 +6516,9 @@ const id: Partial<Translations> = {
   "errorCode.cloud-sign-in.next": "Login lagi di tujuan penyimpanan.",
   "errorCode.certificate.what": "Sertifikat server tidak dipercaya.",
   "errorCode.certificate.next": "Periksa sertifikat dan alamat servernya.",
+  "quick.title": "Pencarian cepat",
+  "quick.placeholder": "Cari halaman, pengaturan, dan entri",
+  "quick.openKit": "Buka kit pemulihan",
 };
 
 export default id;

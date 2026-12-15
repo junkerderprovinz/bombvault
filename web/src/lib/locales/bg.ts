@@ -6517,6 +6517,9 @@ const bg: Partial<Translations> = {
   "errorCode.cloud-sign-in.next": "Влез отново в мястото за съхранение.",
   "errorCode.certificate.what": "На сертификата на сървъра не се вярва.",
   "errorCode.certificate.next": "Провери сертификата и адреса на сървъра.",
+  "quick.title": "Бързо търсене",
+  "quick.placeholder": "Търсене в страници, настройки и записи",
+  "quick.openKit": "Отвори комплекта за възстановяване",
 };
 
 export default bg;

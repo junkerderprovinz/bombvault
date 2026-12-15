@@ -6500,6 +6500,9 @@ const sl: Partial<Translations> = {
   "errorCode.cloud-sign-in.next": "Prijavi se znova v nastavitvah cilja.",
   "errorCode.certificate.what": "Potrdilu strežnika se ne zaupa.",
   "errorCode.certificate.next": "Preveri potrdilo in naslov strežnika.",
+  "quick.title": "Hitro iskanje",
+  "quick.placeholder": "Išči strani, nastavitve in vnose",
+  "quick.openKit": "Odpri obnovitveni komplet",
 };
 
 export default sl;

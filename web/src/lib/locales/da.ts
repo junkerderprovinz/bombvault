@@ -6506,6 +6506,9 @@ const da: Partial<Translations> = {
   "errorCode.cloud-sign-in.next": "Log ind igen på lagerpladsen.",
   "errorCode.certificate.what": "Serverens certifikat er ikke tillid værd.",
   "errorCode.certificate.next": "Tjek certifikatet og serverens adresse.",
+  "quick.title": "Hurtig søgning",
+  "quick.placeholder": "Søg i sider, indstillinger og poster",
+  "quick.openKit": "Åbn gendannelseskittet",
 };
 
 export default da;

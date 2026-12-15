@@ -6517,6 +6517,9 @@ const hi: Partial<Translations> = {
   "errorCode.cloud-sign-in.next": "गंतव्य में फिर से साइन इन करें।",
   "errorCode.certificate.what": "सर्वर के सर्टिफ़िकेट पर भरोसा नहीं किया जाता।",
   "errorCode.certificate.next": "सर्टिफ़िकेट और सर्वर का पता जाँचें।",
+  "quick.title": "त्वरित खोज",
+  "quick.placeholder": "पेज, सेटिंग्स और एंट्री खोजें",
+  "quick.openKit": "रिकवरी किट खोलें",
 };
 
 export default hi;

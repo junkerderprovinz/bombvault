@@ -6517,6 +6517,9 @@ const et: Partial<Translations> = {
   "errorCode.cloud-sign-in.next": "Logi salvestuskohas uuesti sisse.",
   "errorCode.certificate.what": "Serveri sertifikaati ei usaldata.",
   "errorCode.certificate.next": "Kontrolli sertifikaati ja serveri aadressi.",
+  "quick.title": "Kiirotsing",
+  "quick.placeholder": "Otsi lehti, seadeid ja kirjeid",
+  "quick.openKit": "Ava taastekomplekt",
 };
 
 export default et;

@@ -39,9 +39,9 @@ describe("glyph mode centres the rail", () => {
     setLabelMode("sidebar", "glyph");
     renderSidebar(true);
     const rows = railRows();
-    // Overview, Backups, Restore, Storage locations, sign-out and Settings.
+    // Search, Overview, Backups, Restore, Storage locations, sign-out and Settings.
     // The count keeps the loop below from passing on an empty list.
-    expect(rows.length).toBe(6);
+    expect(rows.length).toBe(7);
     for (const row of rows) expect(row.className).toContain("justify-center");
   });
 

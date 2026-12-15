@@ -2,7 +2,7 @@
 
 **Setările** sunt paisprezece plăci. Fiecare placă este o pagină de carduri, iar fiecare schimbare se scrie pe loc, cu o scurtă licărire pe control sau cu un tremur când serverul o refuză. Câteva ferestre păstrează un buton **Salvează** pentru că salvarea lor pe jumătate ar fi nesigură, de exemplu o autentificare sau parola de conectare. Explicațiile se află în baloanele (i) de lângă fiecare control.
 
-Apasă `/` sau Ctrl+K oriunde în setări ca să le cauți pe toate, inclusiv după numele pe care le aveau paginile în versiunile anterioare. Ordinea plăcilor poate fi schimbată la **Aspect**. Acolo unde o coloană de plăci lângă pagină ar strânge-o, ca într-o fereastră lată de circa 1200 de pixeli sau pe un telefon, plăcile devin o bandă deasupra paginii, care derulează lateral.
+Apasă `/` oriunde în setări ca să le cauți pe toate, inclusiv după numele pe care le aveau paginile în versiunile anterioare. Ctrl+K (Cmd+K pe Mac) deschide căutarea rapidă în toate paginile, setările și intrările. Ordinea plăcilor poate fi schimbată la **Aspect**. Acolo unde o coloană de plăci lângă pagină ar strânge-o, ca într-o fereastră lată de circa 1200 de pixeli sau pe un telefon, plăcile devin o bandă deasupra paginii, care derulează lateral.
 
 ![Setări cu placa General deschisă.](assets/screenshots/getting-started/settings-rail-dark.png#only-dark)
 ![Setări cu placa General deschisă.](assets/screenshots/getting-started/settings-rail-light.png#only-light)

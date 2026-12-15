@@ -6507,6 +6507,9 @@ const ro: Partial<Translations> = {
   "errorCode.cloud-sign-in.next": "Autentifică-te din nou în destinație.",
   "errorCode.certificate.what": "Certificatul serverului nu este de încredere.",
   "errorCode.certificate.next": "Verifică certificatul și adresa serverului.",
+  "quick.title": "Căutare rapidă",
+  "quick.placeholder": "Caută pagini, setări și intrări",
+  "quick.openKit": "Deschide kitul de recuperare",
 };
 
 export default ro;

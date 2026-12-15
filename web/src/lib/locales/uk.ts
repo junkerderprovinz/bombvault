@@ -6503,6 +6503,9 @@ const uk: Partial<Translations> = {
   "errorCode.cloud-sign-in.next": "Увійдіть знову в налаштуваннях місця призначення.",
   "errorCode.certificate.what": "Сертифікат сервера не викликає довіри.",
   "errorCode.certificate.next": "Перевірте сертифікат і адресу сервера.",
+  "quick.title": "Швидкий пошук",
+  "quick.placeholder": "Шукай сторінки, налаштування й записи",
+  "quick.openKit": "Відкрити набір для відновлення",
 };
 
 export default uk;

@@ -6506,6 +6506,9 @@ const no: Partial<Translations> = {
   "errorCode.cloud-sign-in.next": "Logg inn på nytt i målet.",
   "errorCode.certificate.what": "Sertifikatet til serveren er ikke pålitelig.",
   "errorCode.certificate.next": "Sjekk sertifikatet og adressen til serveren.",
+  "quick.title": "Hurtigsøk",
+  "quick.placeholder": "Søk i sider, innstillinger og oppføringer",
+  "quick.openKit": "Åpne gjenopprettingssettet",
 };
 
 export default no;

@@ -6506,6 +6506,9 @@ const th: Partial<Translations> = {
   "errorCode.cloud-sign-in.next": "เข้าสู่ระบบอีกครั้งในตำแหน่งจัดเก็บ",
   "errorCode.certificate.what": "ใบรับรองของเซิร์ฟเวอร์ไม่น่าเชื่อถือ",
   "errorCode.certificate.next": "ตรวจสอบใบรับรองและที่อยู่ของเซิร์ฟเวอร์",
+  "quick.title": "ค้นหาด่วน",
+  "quick.placeholder": "ค้นหาหน้า การตั้งค่า และรายการ",
+  "quick.openKit": "เปิดชุดกู้คืน",
 };
 
 export default th;

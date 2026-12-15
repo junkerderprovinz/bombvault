@@ -6506,6 +6506,9 @@ const hu: Partial<Translations> = {
   "errorCode.cloud-sign-in.next": "Jelentkezz be újra a célban.",
   "errorCode.certificate.what": "A szerver tanúsítványában nem bíznak meg.",
   "errorCode.certificate.next": "Ellenőrizd a tanúsítványt és a szerver címét.",
+  "quick.title": "Gyorskeresés",
+  "quick.placeholder": "Oldalak, beállítások és bejegyzések keresése",
+  "quick.openKit": "A helyreállítási csomag megnyitása",
 };
 
 export default hu;

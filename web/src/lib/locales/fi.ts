@@ -6506,6 +6506,9 @@ const fi: Partial<Translations> = {
   "errorCode.cloud-sign-in.next": "Kirjaudu uudelleen kohteessa.",
   "errorCode.certificate.what": "Palvelimen varmennetta ei pidetä luotettavana.",
   "errorCode.certificate.next": "Tarkista varmenne ja palvelimen osoite.",
+  "quick.title": "Pikahaku",
+  "quick.placeholder": "Hae sivuja, asetuksia ja kohteita",
+  "quick.openKit": "Avaa palautuspaketti",
 };
 
 export default fi;

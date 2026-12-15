@@ -36,6 +36,11 @@ describe("the restore link of a run", () => {
     expect(readRestoreRequest(`?${search}`)).toMatchObject({ snapshot: "abc123", at: 1_700_000_060, dump: false });
   });
 
+  it("reads restore=newest as a request for the newest backup, not a snapshot", () => {
+    expect(readRestoreRequest("?restore=newest")).toMatchObject({ snapshot: "", newest: true });
+    expect(readRestoreRequest("?restore=abc123")).toMatchObject({ snapshot: "abc123", newest: false });
+  });
+
   it.each([
     ["failed", run({ status: "failed" })],
     ["wrote no snapshot", run({ snapshotId: "" })],

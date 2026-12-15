@@ -2,7 +2,7 @@
 
 Le **Impostazioni** sono quattordici riquadri. Ogni riquadro è una pagina di schede, e ogni modifica viene scritta mentre la fai, con un breve lampo sul controllo, oppure uno scossone quando il server la rifiuta. Alcune finestre tengono un pulsante **Salva** perché salvarle a metà sarebbe pericoloso, come le credenziali o la password di accesso. Le spiegazioni stanno nei fumetti (i) accanto a ogni controllo.
 
-Premi `/` o Ctrl+K ovunque nelle impostazioni per cercarle tutte, anche con i nomi che le pagine avevano nelle versioni precedenti. L'ordine dei riquadri si può cambiare in **Aspetto**. Dove una colonna di riquadri accanto alla pagina la stringerebbe troppo, come in una finestra larga circa 1200 pixel o su un telefono, i riquadri diventano una striscia sopra la pagina che scorre di lato.
+Premi `/` ovunque nelle impostazioni per cercarle tutte, anche con i nomi che le pagine avevano nelle versioni precedenti. Ctrl+K (Cmd+K su Mac) apre la ricerca rapida in tutte le pagine, impostazioni e voci. L'ordine dei riquadri si può cambiare in **Aspetto**. Dove una colonna di riquadri accanto alla pagina la stringerebbe troppo, come in una finestra larga circa 1200 pixel o su un telefono, i riquadri diventano una striscia sopra la pagina che scorre di lato.
 
 ![Le impostazioni con il riquadro Generale aperto.](assets/screenshots/getting-started/settings-rail-dark.png#only-dark)
 ![Le impostazioni con il riquadro Generale aperto.](assets/screenshots/getting-started/settings-rail-light.png#only-light)

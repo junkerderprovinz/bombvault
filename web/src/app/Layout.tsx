@@ -9,6 +9,7 @@ import { SignInReauthWindow } from "@glimstone/react/SignInReauthWindow";
 import { LoginPage } from "../pages/Login";
 import { FirstStart } from "../pages/FirstStart";
 import { AppWindowBar } from "../components/AppWindowBar";
+import { QuickSearch } from "../components/QuickSearch";
 import { drawsOwnFrame } from "../lib/desktopWindow";
 import { useT } from "../lib/i18n";
 import { reauthClient } from "../lib/signInKit";
@@ -428,6 +429,7 @@ export function Layout() {
           {windowBar}
           <WhatsNewDots />
           <WhatsNewHost version={release} />
+          <QuickSearch settings={settings} desktopApp={desktopApp} />
           <ReauthWindow />
         </div>
       </AttentionProvider>

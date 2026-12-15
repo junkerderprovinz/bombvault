@@ -6506,6 +6506,9 @@ const he: Partial<Translations> = {
   "errorCode.cloud-sign-in.next": "כדאי להתחבר מחדש ביעד.",
   "errorCode.certificate.what": "אין אמון באישור של השרת.",
   "errorCode.certificate.next": "כדאי לבדוק את האישור ואת כתובת השרת.",
+  "quick.title": "חיפוש מהיר",
+  "quick.placeholder": "חיפוש עמודים, הגדרות ופריטים",
+  "quick.openKit": "פתיחת ערכת השחזור",
 };
 
 export default he;

@@ -6504,6 +6504,9 @@ const cs: Partial<Translations> = {
   "errorCode.cloud-sign-in.next": "Přihlas se v úložišti znovu.",
   "errorCode.certificate.what": "Certifikátu serveru se nedůvěřuje.",
   "errorCode.certificate.next": "Zkontroluj certifikát a adresu serveru.",
+  "quick.title": "Rychlé hledání",
+  "quick.placeholder": "Hledat stránky, nastavení a položky",
+  "quick.openKit": "Otevřít sadu pro obnovu",
 };
 
 export default cs;

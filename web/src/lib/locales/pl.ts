@@ -6504,6 +6504,9 @@ const pl: Partial<Translations> = {
   "errorCode.cloud-sign-in.next": "Zaloguj się ponownie w miejscu docelowym.",
   "errorCode.certificate.what": "Certyfikat serwera nie jest zaufany.",
   "errorCode.certificate.next": "Sprawdź certyfikat i adres serwera.",
+  "quick.title": "Szybkie wyszukiwanie",
+  "quick.placeholder": "Szukaj stron, ustawień i wpisów",
+  "quick.openKit": "Otwórz zestaw odzyskiwania",
 };
 
 export default pl;

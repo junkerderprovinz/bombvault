@@ -6516,6 +6516,9 @@ const lt: Partial<Translations> = {
   "errorCode.cloud-sign-in.next": "Prisijunk iš naujo paskirties vietoje.",
   "errorCode.certificate.what": "Serverio sertifikatu nepasitikima.",
   "errorCode.certificate.next": "Patikrink sertifikatą ir serverio adresą.",
+  "quick.title": "Greita paieška",
+  "quick.placeholder": "Ieškoti puslapių, nustatymų ir įrašų",
+  "quick.openKit": "Atidaryti atkūrimo rinkinį",
 };
 
 export default lt;

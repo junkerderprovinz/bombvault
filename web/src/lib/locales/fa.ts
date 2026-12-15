@@ -6517,6 +6517,9 @@ const fa: Partial<Translations> = {
   "errorCode.cloud-sign-in.next": "در محل ذخیره‌سازی دوباره وارد شو.",
   "errorCode.certificate.what": "به گواهی سرور اعتماد نمی‌شود.",
   "errorCode.certificate.next": "گواهی و آدرس سرور را بررسی کن.",
+  "quick.title": "جستجوی سریع",
+  "quick.placeholder": "جستجوی صفحه‌ها، تنظیمات و موارد",
+  "quick.openKit": "باز کردن کیت بازیابی",
 };
 
 export default fa;

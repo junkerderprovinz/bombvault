@@ -51,7 +51,8 @@ import { useNavCounts } from "../../lib/navCounts";
 import { useNavPins } from "../../lib/navPins";
 import { Badge } from "../Badge";
 import { InfoBubble } from "../InfoBubble";
-import { IconSignOut } from "../glyphs";
+import { IconSearch, IconSignOut } from "../glyphs";
+import { openQuickSearch } from "../../lib/quickSearchOpen";
 import { IconFleet } from "../navGlyphs";
 import { BottomSheet } from "./BottomSheet";
 
@@ -108,6 +109,7 @@ export function MoreSheet({ open, onClose, settings, authEnabled, relayed = fals
   // palette's first positions, and replaying them here would paint the same
   // colour twice on one screen.
   const signOutHue = hueOffset + rows.length;
+  const searchHue = signOutHue + 1;
 
   return (
     <BottomSheet open={open} onClose={onClose} title={t("nav.more")}>
@@ -159,6 +161,22 @@ export function MoreSheet({ open, onClose, settings, authEnabled, relayed = fals
             </NavLink>
           );
         })}
+        {/* The search stands below the pages. A phone has no shortcut for it. */}
+        <button
+          type="button"
+          onClick={() => {
+            onClose();
+            openQuickSearch();
+          }}
+          aria-haspopup="dialog"
+          className={`${rowBase} w-full glim-hue glim-hue-icon text-stone-text`}
+          style={hueVars(searchHue) as CSSProperties}
+        >
+          <span className="flex h-5 w-5 items-center justify-center [&_svg]:h-5 [&_svg]:w-5">
+            <IconSearch />
+          </span>
+          <span className="min-w-0 truncate">{t("backups.search")}</span>
+        </button>
         {/* Sign-out is the last row of the sheet, set off by spacing alone
             (the sheets carry no lines). Muted text token, visually quiet next
             to the rows above it, exactly as the desktop footer's row reads.

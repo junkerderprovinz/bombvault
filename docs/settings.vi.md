@@ -2,7 +2,7 @@
 
 **Cài đặt** gồm mười bốn ô. Mỗi ô là một trang gồm các thẻ, và mọi thay đổi được ghi ngay khi bạn thực hiện, với một nháy ngắn trên điều khiển, hoặc một cú rung khi máy chủ từ chối. Một vài cửa sổ giữ nút **Lưu** vì lưu dở dang sẽ không an toàn, chẳng hạn một thông tin đăng nhập hoặc mật khẩu đăng nhập. Phần giải thích nằm trong các bong bóng (i) bên cạnh mỗi điều khiển.
 
-Bấm `/` hoặc Ctrl+K ở bất cứ đâu trong phần cài đặt để tìm trong tất cả, kể cả theo những tên mà các trang từng có ở các phiên bản trước. Thứ tự các ô có thể đổi trong **Giao diện**. Ở nơi một cột ô bên cạnh trang sẽ làm trang bị chật, như trong cửa sổ rộng khoảng 1200 pixel hoặc trên điện thoại, các ô trở thành một dải phía trên trang, cuộn ngang được.
+Bấm `/` ở bất cứ đâu trong phần cài đặt để tìm trong tất cả, kể cả theo những tên mà các trang từng có ở các phiên bản trước. Ctrl+K (Cmd+K trên Mac) mở tìm nhanh trong mọi trang, cài đặt và mục. Thứ tự các ô có thể đổi trong **Giao diện**. Ở nơi một cột ô bên cạnh trang sẽ làm trang bị chật, như trong cửa sổ rộng khoảng 1200 pixel hoặc trên điện thoại, các ô trở thành một dải phía trên trang, cuộn ngang được.
 
 ![Cài đặt với ô Chung đang mở.](assets/screenshots/getting-started/settings-rail-dark.png#only-dark)
 ![Cài đặt với ô Chung đang mở.](assets/screenshots/getting-started/settings-rail-light.png#only-light)

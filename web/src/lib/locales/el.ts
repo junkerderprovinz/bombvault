@@ -6506,6 +6506,9 @@ const el: Partial<Translations> = {
   "errorCode.cloud-sign-in.next": "Συνδέσου ξανά στην τοποθεσία αποθήκευσης.",
   "errorCode.certificate.what": "Το πιστοποιητικό του διακομιστή δεν είναι αξιόπιστο.",
   "errorCode.certificate.next": "Έλεγξε το πιστοποιητικό και τη διεύθυνση του διακομιστή.",
+  "quick.title": "Γρήγορη αναζήτηση",
+  "quick.placeholder": "Αναζήτηση σελίδων, ρυθμίσεων και εγγραφών",
+  "quick.openKit": "Άνοιγμα του κιτ ανάκτησης",
 };
 
 export default el;

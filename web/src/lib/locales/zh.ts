@@ -6496,6 +6496,9 @@ const zh: Partial<Translations> = {
   "errorCode.cloud-sign-in.next": "请在存储位置中重新登录。",
   "errorCode.certificate.what": "服务器的证书不受信任。",
   "errorCode.certificate.next": "请检查证书和服务器的地址。",
+  "quick.title": "快速搜索",
+  "quick.placeholder": "搜索页面、设置和条目",
+  "quick.openKit": "打开恢复工具包",
 };
 
 export default zh;

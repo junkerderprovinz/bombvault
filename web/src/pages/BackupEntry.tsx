@@ -151,6 +151,17 @@ function Loaded({
       }
     : undefined;
 
+  // A link that asks for the newest backup opens it once the timeline has one.
+  const newestOpened = useRef(false);
+  const openLatest = useRef(openNewest);
+  openLatest.current = openNewest;
+  const newestKey = newest?.key;
+  useEffect(() => {
+    if (!request.newest || newestOpened.current || !newestKey) return;
+    newestOpened.current = true;
+    openLatest.current?.();
+  }, [request.newest, newestKey]);
+
   return (
     <>
       <PageTitle>{name}</PageTitle>

@@ -6516,6 +6516,9 @@ const is: Partial<Translations> = {
   "errorCode.cloud-sign-in.next": "Skráðu þig aftur inn í áfangastaðnum.",
   "errorCode.certificate.what": "Skilríkjum þjónsins er ekki treyst.",
   "errorCode.certificate.next": "Athugaðu skilríkin og heimilisfang þjónsins.",
+  "quick.title": "Hraðleit",
+  "quick.placeholder": "Leita að síðum, stillingum og færslum",
+  "quick.openKit": "Opna endurheimtarpakkann",
 };
 
 export default is;

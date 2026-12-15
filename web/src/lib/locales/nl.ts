@@ -6506,6 +6506,9 @@ const nl: Partial<Translations> = {
   "errorCode.cloud-sign-in.next": "Meld je opnieuw aan in de bestemming.",
   "errorCode.certificate.what": "Het certificaat van de server wordt niet vertrouwd.",
   "errorCode.certificate.next": "Controleer het certificaat en het adres van de server.",
+  "quick.title": "Snel zoeken",
+  "quick.placeholder": "Zoek pagina's, instellingen en items",
+  "quick.openKit": "De herstelkit openen",
 };
 
 export default nl;

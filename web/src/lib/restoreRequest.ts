@@ -6,8 +6,10 @@ import type { Run } from "./api";
 import { entryKey, entryPath, kindOfDomain } from "./backupEntry";
 
 export type RestoreRequest = {
-  /** The snapshot to offer first, "" without a request. */
+  /** The snapshot to offer first, "" without a request or when the newest is asked for. */
   snapshot: string;
+  /** The link asks for the newest backup without naming it. */
+  newest: boolean;
   /** When that snapshot was taken, in Unix seconds, so a page that no longer
    *  holds it can name the nearest one. 0 when the link leaves it out. */
   at: number;
@@ -18,10 +20,15 @@ export type RestoreRequest = {
   dataset: string;
 };
 
+/** The value of ?restore= that asks for the newest backup of the entry. */
+export const NEWEST = "newest";
+
 export function readRestoreRequest(search: string): RestoreRequest {
   const params = new URLSearchParams(search);
+  const asked = params.get("restore") ?? "";
   return {
-    snapshot: params.get("restore") ?? "",
+    snapshot: asked === NEWEST ? "" : asked,
+    newest: asked === NEWEST,
     at: Number(params.get("at")) || 0,
     dump: params.get("dump") === "1",
     dataset: params.get("dataset") ?? "",

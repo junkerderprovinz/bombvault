@@ -6496,6 +6496,9 @@ const ja: Partial<Translations> = {
   "errorCode.cloud-sign-in.next": "保存先で、もう一度サインインしてください。",
   "errorCode.certificate.what": "サーバーの証明書が信頼されていません。",
   "errorCode.certificate.next": "証明書とサーバーのアドレスを確認してください。",
+  "quick.title": "クイック検索",
+  "quick.placeholder": "ページ、設定、項目を検索",
+  "quick.openKit": "リカバリーキットを開く",
 };
 
 export default ja;

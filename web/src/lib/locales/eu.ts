@@ -6517,6 +6517,9 @@ const eu: Partial<Translations> = {
   "errorCode.cloud-sign-in.next": "Hasi saioa berriro biltegiratze-kokalekuan.",
   "errorCode.certificate.what": "Zerbitzariaren ziurtagiria ez da fidagarria.",
   "errorCode.certificate.next": "Egiaztatu ziurtagiria eta zerbitzariaren helbidea.",
+  "quick.title": "Bilaketa azkarra",
+  "quick.placeholder": "Bilatu orriak, ezarpenak eta sarrerak",
+  "quick.openKit": "Ireki berreskuratze-kita",
 };
 
 export default eu;

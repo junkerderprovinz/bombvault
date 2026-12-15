@@ -6516,6 +6516,9 @@ const lv: Partial<Translations> = {
   "errorCode.cloud-sign-in.next": "Pieteikties mērķī vēlreiz.",
   "errorCode.certificate.what": "Servera sertifikātam netic.",
   "errorCode.certificate.next": "Pārbaudiet sertifikātu un servera adresi.",
+  "quick.title": "Ātrā meklēšana",
+  "quick.placeholder": "Meklēt lapas, iestatījumus un ierakstus",
+  "quick.openKit": "Atvērt atkopšanas komplektu",
 };
 
 export default lv;

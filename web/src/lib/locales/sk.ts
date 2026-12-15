@@ -6517,6 +6517,9 @@ const sk: Partial<Translations> = {
   "errorCode.cloud-sign-in.next": "Prihlás sa znova v nastaveniach cieľa.",
   "errorCode.certificate.what": "Certifikátu servera sa nedôveruje.",
   "errorCode.certificate.next": "Skontroluj certifikát a adresu servera.",
+  "quick.title": "Rýchle hľadanie",
+  "quick.placeholder": "Hľadať stránky, nastavenia a položky",
+  "quick.openKit": "Otvoriť súpravu na obnovenie",
 };
 
 export default sk;

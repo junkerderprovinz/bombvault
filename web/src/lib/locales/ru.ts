@@ -6504,6 +6504,9 @@ const ru: Partial<Translations> = {
   "errorCode.cloud-sign-in.next": "Войдите заново в настройках места назначения.",
   "errorCode.certificate.what": "Сертификат сервера не вызывает доверия.",
   "errorCode.certificate.next": "Проверьте сертификат и адрес сервера.",
+  "quick.title": "Быстрый поиск",
+  "quick.placeholder": "Поиск по страницам, настройкам и записям",
+  "quick.openKit": "Открыть набор для восстановления",
 };
 
 export default ru;

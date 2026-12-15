@@ -6517,6 +6517,9 @@ const ms: Partial<Translations> = {
   "errorCode.cloud-sign-in.next": "Log masuk semula pada destinasi.",
   "errorCode.certificate.what": "Sijil pelayan tidak dipercayai.",
   "errorCode.certificate.next": "Semak sijil dan alamat pelayan.",
+  "quick.title": "Carian pantas",
+  "quick.placeholder": "Cari halaman, tetapan dan entri",
+  "quick.openKit": "Buka kit pemulihan",
 };
 
 export default ms;

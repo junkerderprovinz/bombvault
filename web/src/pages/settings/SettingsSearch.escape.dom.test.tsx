@@ -69,7 +69,7 @@ function renderSearch() {
 
 const searchField = () => screen.queryByRole("combobox", { name: en["settings.search.placeholder"] });
 
-it("comes up with the cursor in it on a slash and on Ctrl+K", () => {
+it("comes up with the cursor in it on a slash", () => {
   renderSearch();
   expect(searchField()).toBeNull();
 
@@ -78,12 +78,9 @@ it("comes up with the cursor in it on a slash and on Ctrl+K", () => {
 
   fireEvent.keyDown(searchField() as HTMLElement, { key: "Escape" });
   expect(searchField()).toBeNull();
-
-  fireEvent.keyDown(document.body, { key: "k", ctrlKey: true });
-  expect(document.activeElement).toBe(searchField());
 });
 
-it("leaves a slash typed into a field alone, and takes Ctrl+K from there", () => {
+it("leaves a slash typed into a field alone, and Ctrl+K to the quick search", () => {
   renderSearch();
   const other = screen.getByLabelText("another field");
   act(() => other.focus());
@@ -91,8 +88,8 @@ it("leaves a slash typed into a field alone, and takes Ctrl+K from there", () =>
   expect(fireEvent.keyDown(other, { key: "/" })).toBe(true);
   expect(searchField()).toBeNull();
 
-  expect(fireEvent.keyDown(other, { key: "k", metaKey: true })).toBe(false);
-  expect(document.activeElement).toBe(searchField());
+  expect(fireEvent.keyDown(other, { key: "k", metaKey: true })).toBe(true);
+  expect(searchField()).toBeNull();
 });
 
 it("leads a name from an earlier version to where its cards went, and says so", () => {

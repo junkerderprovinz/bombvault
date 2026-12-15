@@ -6506,6 +6506,9 @@ const pt: Partial<Translations> = {
   "errorCode.cloud-sign-in.next": "Inicia sessão de novo no destino.",
   "errorCode.certificate.what": "O certificado do servidor não é de confiança.",
   "errorCode.certificate.next": "Verifica o certificado e o endereço do servidor.",
+  "quick.title": "Pesquisa rápida",
+  "quick.placeholder": "Pesquisar páginas, definições e entradas",
+  "quick.openKit": "Abrir o kit de recuperação",
 };
 
 export default pt;
