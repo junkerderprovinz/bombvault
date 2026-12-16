@@ -374,3 +374,16 @@ func TestHelperRefusesAnArrayThatKeepsWriting(t *testing.T) {
 		t.Fatalf("err = %v, want a refusal naming the array", err)
 	}
 }
+
+func TestHelperLogsEachRequestWithItsDuration(t *testing.T) {
+	buf := captureLog(t)
+	c := startServer(t, os.Getuid())
+	if _, err := c.Probe(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	got := buf.String()
+	if !strings.Contains(got, "imager: probe start") || !strings.Contains(got, "imager: probe done in ") ||
+		!strings.Contains(got, "imager client: probe answered in ") {
+		t.Fatalf("log = %q", got)
+	}
+}

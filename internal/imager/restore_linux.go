@@ -10,6 +10,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"golang.org/x/sys/unix"
 
@@ -214,6 +215,8 @@ func (s *Server) resticRestore(ctx context.Context, r RestoreRequest, snap linux
 	}
 	var stderr tail
 	cmd.Stderr = &stderr
+	logRun(s.Restic, args)
+	began := time.Now()
 	if err := cmd.Start(); err != nil {
 		return err
 	}
@@ -228,7 +231,9 @@ func (s *Server) resticRestore(ctx context.Context, r RestoreRequest, snap linux
 			progress(line.Done)
 		}
 	}
-	if err := cmd.Wait(); err != nil {
+	err = cmd.Wait()
+	logExit(s.Restic, cmd, err, began)
+	if err != nil {
 		return fmt.Errorf("restic restore of %s: %w: %s", snap.Path, err, strings.TrimSpace(stderr.String()))
 	}
 	return nil

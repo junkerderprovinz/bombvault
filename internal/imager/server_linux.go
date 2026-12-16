@@ -147,6 +147,7 @@ func (s *Server) handle(ctx context.Context, c *net.UnixConn) {
 		err = s.authorize(ctx, p)
 	}
 	if err != nil {
+		log.Printf("imager: connection refused: %v", err)
 		_ = cn.send(Response{Error: err.Error(), Code: CodeDenied}, nil)
 		return
 	}
@@ -164,7 +165,14 @@ func (s *Server) handle(ctx context.Context, c *net.UnixConn) {
 			}
 			return
 		}
-		if err := sess.do(ctx, cn, req, fds); err != nil {
+		log.Printf("imager: %s start", req.Verb)
+		began := time.Now()
+		err = sess.do(ctx, cn, req, fds)
+		took := time.Since(began).Round(time.Millisecond)
+		if err == nil {
+			log.Printf("imager: %s done in %s", req.Verb, took)
+		} else {
+			log.Printf("imager: %s failed after %s: %v", req.Verb, took, err)
 			if errClosed(err) {
 				return
 			}
@@ -823,6 +831,8 @@ func (x *session) backup(ctx context.Context, cn conn, b BackupRequest) error {
 	}
 	var stderr tail
 	cmd.Stderr = &stderr
+	logRun(x.srv.Restic, args)
+	began := time.Now()
 	if err := cmd.Start(); err != nil {
 		return err
 	}
@@ -837,6 +847,7 @@ func (x *session) backup(ctx context.Context, cn conn, b BackupRequest) error {
 		}
 	}
 	err = cmd.Wait()
+	logExit(x.srv.Restic, cmd, err, began)
 	if sendErr != nil {
 		return sendErr
 	}

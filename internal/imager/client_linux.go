@@ -4,9 +4,11 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log"
 	"net"
 	"os"
 	"sync"
+	"time"
 
 	"github.com/junkerderprovinz/bombvault/internal/diskimage/linuxdisk"
 )
@@ -35,7 +37,17 @@ func (c *Client) Close() error { return c.c.Close() }
 
 // call sends req with the descriptors fds and reads the answer. onEvent,
 // when set, hears every event before it.
-func (c *Client) call(ctx context.Context, req Request, fds []int, onEvent func(string)) (Response, []*os.File, error) {
+func (c *Client) call(ctx context.Context, req Request, fds []int, onEvent func(string)) (resp Response, files []*os.File, err error) {
+	log.Printf("imager client: %s sent to the helper", req.Verb)
+	start := time.Now()
+	defer func() {
+		took := time.Since(start).Round(time.Millisecond)
+		if err != nil {
+			log.Printf("imager client: %s failed after %s: %v", req.Verb, took, err)
+			return
+		}
+		log.Printf("imager client: %s answered in %s", req.Verb, took)
+	}()
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	stop := context.AfterFunc(ctx, func() { _ = c.c.Close() })
