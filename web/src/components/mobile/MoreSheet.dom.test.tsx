@@ -1,30 +1,10 @@
 // @vitest-environment jsdom
 /**
- * MoreSheet's dom contract.
- *
- * The sheet is thin by design; the stateful half (portal, Escape, scrim,
- * Tab trap, focus restore) is BottomSheet's, already proven there; so what
- * is left to prove here is exactly the content contract:
- *   - rows are moreDestinations(settings), in registry order, never a second
- *     hand-written list (the drift the one registry exists to kill), and bar
- *     destinations never leak into the sheet;
- *   - every row sits on the colour engine (glim-hue + its own --item-hue) and
- *     the current route's row is filled (accent fill + contrast ink); on
- *     /storage or /instances no bar slot is active, this row is, so a user is
- *     never lost;
- *   - the storage locations are always a row, the permanent content that lets
- *     the bar's More trigger render unconditionally;
- *   - the sign-out row is gated by authEnabled exactly like the desktop
- *     footer, sits last set off by spacing alone, is muted, and fires the
- *     Sidebar sign-out mechanism verbatim; best-effort logout then a
- *     location reload, with no confirmation dialog anywhere in the flow;
- *   - the rows continue the caller's hue rotation (hueOffset) instead of
- *     restarting the palette at the sheet's first row.
- *
- * The api mock follows Sidebar.signOut.dom.test.tsx's pattern: logout is
- * intercepted so the real network layer never loads in jsdom, and
- * globalThis.location gets a stubbed reload so the reload assertion cannot
- * actually navigate the test runner.
+ * MoreSheet's dom contract: one pill per place from the registry, on the colour
+ * engine, the current route filled, sign out first and muted, search last, no
+ * heading or close button, and closing by Escape or the dimmed ground with
+ * focus handed back. The api mock intercepts logout and location.reload so the
+ * sign-out flow runs without a network or a navigation.
  */
 import { render, screen, cleanup, fireEvent, act, within } from "@testing-library/react";
 import { MemoryRouter, useLocation } from "react-router-dom";
@@ -126,10 +106,14 @@ describe("MoreSheet rows come from the one registry", () => {
     ]);
   });
 
-  it("gives every row the 52px minimum height and the sheet its testid", () => {
-    draw({ settings: ALL_ROWS });
-    for (const row of within(sheet()).getAllByRole("link")) {
-      expect(row.className).toContain("min-h-[3.25rem]");
+  it("makes every place its own 48px pill", () => {
+    draw({ settings: ALL_ROWS, authEnabled: true });
+    const pills = [...within(sheet()).getAllByRole("link"), ...within(sheet()).getAllByRole("button")];
+    expect(pills.length).toBe(5);
+    for (const pill of pills) {
+      expect(pill.className).toContain("h-12");
+      expect(pill.className).toContain("rounded-pill");
+      expect(pill.className).toContain("bg-stone-surface");
     }
   });
 });
@@ -200,28 +184,17 @@ describe("MoreSheet colour engine", () => {
   });
 });
 
-describe("MoreSheet sign-out (the desktop mechanism, muted, last)", () => {
+describe("MoreSheet sign-out (the desktop mechanism, muted, first)", () => {
   it("is absent while no password is set", () => {
     draw({ authEnabled: false });
     expect(screen.queryByRole("button", { name: /sign out/i })).toBeNull();
   });
 
-  it("sits last in the sheet, set off by spacing alone, muted, with its glyph", () => {
+  it("is the first pill, muted, with its glyph", () => {
     draw({ settings: ALL_ROWS, authEnabled: true });
     const out = screen.getByRole("button", { name: /sign out/i });
-    const content = sheet();
-    expect(within(content).getByRole("button", { name: /sign out/i })).toBeTruthy();
-    // Last row group: the sign-out group is the content root's final child
-    // (destination rows above it, never below; the locked placement).
-    const group = out.parentElement as HTMLElement;
-    expect(group.lastElementChild).toBe(out);
-    expect(content.lastElementChild).toBe(group);
-    // Separation by spacing and the muted text token, never a line: the
-    // sheets carry no borders anywhere (the no-lines rule).
-    expect(group.className).not.toMatch(/border-\S+/);
+    expect(sheet().firstElementChild).toBe(out);
     expect(out.className).toContain("text-stone-textMuted");
-    // The power glyph is present (muted styling is the classes above; the
-    // glyph itself is what makes the row scannable as an action, not a link).
     expect(out.querySelector("svg")).not.toBeNull();
   });
 
@@ -315,5 +288,97 @@ describe("MoreSheet search", () => {
     window.removeEventListener(QUICK_SEARCH_EVENT, opened);
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(opened).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("MoreSheet as a column of buttons", () => {
+  it("stacks sign out, then the places in registry order, with search nearest the bar", () => {
+    draw({ settings: ALL_ROWS, authEnabled: true });
+    expect([...sheet().children].map((el) => el.textContent)).toEqual([
+      "Sign out",
+      "Anomalies",
+      "Storage locations",
+      "Instances",
+      "Search",
+    ]);
+  });
+
+  it("is a labelled dialog with no heading and no close button", () => {
+    draw({ settings: ALL_ROWS, authEnabled: true });
+    expect(screen.getByRole("dialog", { name: "More" })).toBeTruthy();
+    expect(screen.queryByRole("heading")).toBeNull();
+    expect(screen.queryByRole("button", { name: /close/i })).toBeNull();
+  });
+
+  it("keeps the word and the count on the same pill", async () => {
+    getAnomalySummary.mockResolvedValue({
+      ok: true,
+      summary: {
+        enabled: true,
+        ready: true,
+        generation: 1,
+        open: { critical: 1, warning: 1, info: 0 },
+        recoveredCritical: 0,
+        learningItems: 0,
+        retentionHeld: 0,
+        evalErrors: 0,
+        notifyMuted: false,
+        backfill: { slots: 0, done: 0, failed: 0, filled: 0, withoutSummary: 0 },
+        unmeasuredVolumes: [],
+      },
+    });
+    render(
+      <MemoryRouter initialEntries={["/dashboard"]}>
+        <AnomalyProvider>
+          <MoreSheet open onClose={() => undefined} settings={{ anomalyEnabled: true } as Settings} authEnabled={false} />
+        </AnomalyProvider>
+      </MemoryRouter>,
+    );
+    const pill = within(sheet()).getByRole("link", { name: /anomalies/i });
+    await within(pill).findByText("2");
+    expect(pill.textContent).toBe("Anomalies2");
+  });
+
+  it("closes on Escape", () => {
+    const { onClose } = draw({ settings: ALL_ROWS });
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("closes when the dimmed ground is tapped, but not when a pill is", () => {
+    const { onClose } = draw({ settings: ALL_ROWS, authEnabled: true });
+    fireEvent.click(sheet());
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByTestId("more-scrim"));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("hands focus back to the More button when it closes", () => {
+    function Host({ open }: { open: boolean }) {
+      return (
+        <MemoryRouter>
+          <button type="button">More</button>
+          <MoreSheet open={open} onClose={() => undefined} settings={null} authEnabled={false} />
+        </MemoryRouter>
+      );
+    }
+    const view = render(<Host open={false} />);
+    const trigger = screen.getByRole("button", { name: "More" });
+    trigger.focus();
+    view.rerender(<Host open />);
+    expect(document.activeElement).not.toBe(trigger);
+    expect(sheet().contains(document.activeElement)).toBe(true);
+    view.rerender(<Host open={false} />);
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it("keeps Tab inside the column", () => {
+    draw({ settings: ALL_ROWS, authEnabled: true });
+    const pills = [...within(sheet()).getAllByRole("link"), ...within(sheet()).getAllByRole("button")];
+    const last = within(sheet()).getByRole("button", { name: "Search" });
+    last.focus();
+    fireEvent.keyDown(document, { key: "Tab" });
+    expect(document.activeElement).toBe(sheet().firstElementChild);
+    expect(pills.length).toBe(5);
   });
 });
