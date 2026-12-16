@@ -175,7 +175,15 @@ func (d *Disk) buildLayout() (diskimage.Layout, error) {
 	if l.Scheme == "dos" {
 		l.Scheme = "mbr"
 	}
-	for _, part := range d.stack.Children(dev.Name) {
+	l.Partitions = d.stack.partitions(dev.Name)
+	return l, nil
+}
+
+// partitions lists the partitions of the disk called name the way a layout
+// records them.
+func (s *Stack) partitions(name string) []diskimage.Partition {
+	var out []diskimage.Partition
+	for _, part := range s.Children(name) {
 		if part.Kind != KindPart {
 			continue
 		}
@@ -186,13 +194,65 @@ func (d *Disk) buildLayout() (diskimage.Layout, error) {
 		case "LVM2_member":
 			fs = "lvm"
 		}
-		l.Partitions = append(l.Partitions, diskimage.Partition{
+		out = append(out, diskimage.Partition{
 			Index: part.PartN, Start: part.Start, Size: part.Size, Type: part.PartType,
 			GUID: part.PartUUID, Name: part.PartLabel, FS: fs, FSUUID: part.UUID,
-			Label: part.Label, Role: d.stack.Role(part), Mount: d.stack.MountOf(part.Name),
+			Label: part.Label, Role: s.Role(part), Mount: s.MountOf(part.Name),
 		})
 	}
-	return l, nil
+	return out
+}
+
+// Describe reads the layout of the disk called name from the stack alone,
+// without opening the disk. It says whether the disk holds the running
+// system, which is the one that has "/" mounted from it.
+func (s *Stack) Describe(name string) (diskimage.Layout, bool) {
+	dev, ok := s.Device(name)
+	if !ok || dev.Kind != KindDisk {
+		return diskimage.Layout{}, false
+	}
+	l := diskimage.Layout{
+		Identity: diskimage.Identity{
+			Serial: dev.Serial, Model: dev.Model, Bus: dev.Tran, GUID: dev.PTUUID,
+			Size: dev.Size, Sector: dev.LogSec, PhysSector: dev.PhySec,
+		},
+		Scheme:     dev.PTType,
+		Partitions: s.partitions(name),
+		System:     map[string]string{},
+	}
+	if l.Scheme == "dos" {
+		l.Scheme = "mbr"
+	}
+	if slices.Contains(s.rootDisks(), name) {
+		maps.Copy(l.System, s.System)
+		l.System[diskimage.SystemRunning] = "true"
+		l.System[diskimage.SystemOS] = "linux"
+		l.System[diskimage.SystemLinuxDistro] = s.System["linux.distro"]
+	}
+	return l, true
+}
+
+// rootDisks names the disks the file system mounted at "/" lies on.
+func (s *Stack) rootDisks() []string {
+	var out []string
+	for _, d := range s.Devices {
+		for _, m := range d.Mounts {
+			if m.Target == "/" {
+				out = append(out, s.DiskOf(d.Name)...)
+			}
+		}
+	}
+	for _, p := range s.Pools {
+		for _, ds := range p.Datasets {
+			if ds.Target != "/" {
+				continue
+			}
+			for _, m := range p.Members() {
+				out = append(out, s.DiskOf(m)...)
+			}
+		}
+	}
+	return out
 }
 
 // headTail are the regions that hold the partition table: the first 34

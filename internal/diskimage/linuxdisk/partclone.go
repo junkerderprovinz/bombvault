@@ -5,11 +5,13 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"log"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strconv"
 	"strings"
+	"time"
 )
 
 // partcloneFS are the file systems a partclone program can map, by the name
@@ -45,7 +47,11 @@ func PartcloneUsed(ctx context.Context, dir, dev, fstype string) ([]Range, error
 	defer os.RemoveAll(tmp) //nolint:errcheck // a temporary folder
 	out := filepath.Join(tmp, "domain")
 	cmd := exec.CommandContext(ctx, prog, "-D", "-s", dev, "-O", out) //nolint:gosec // G204: a fixed program on a device the stack names
-	if msg, err := cmd.CombinedOutput(); err != nil {
+	log.Printf("imager: run %s -D -s %s", prog, dev)                  //nolint:gosec // G706: a device path from the stack
+	start := time.Now()
+	msg, err := cmd.CombinedOutput()
+	log.Printf("imager: exit %d %s in %s", cmd.ProcessState.ExitCode(), prog, time.Since(start).Round(time.Millisecond)) //nolint:gosec // G706: a program path of the helper
+	if err != nil {
 		return nil, fmt.Errorf("%s: %w: %s", prog, err, lastLine(msg))
 	}
 	f, err := os.Open(out) //nolint:gosec // G304: the file partclone just wrote

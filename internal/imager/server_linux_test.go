@@ -36,6 +36,18 @@ func fixture(t *testing.T, name string) []byte {
 // programs answered from the fixtures, and dials it.
 func startServer(t *testing.T, uid int) *Client {
 	t.Helper()
+	path := serveFixtures(t, uid)
+	c, err := Dial(context.Background(), path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = c.Close() })
+	return c
+}
+
+// serveFixtures runs the helper of startServer and returns its socket.
+func serveFixtures(t *testing.T, uid int) string {
+	t.Helper()
 	dir := t.TempDir()
 	path := filepath.Join(dir, "s")
 	ln, err := net.ListenUnix("unix", &net.UnixAddr{Name: path, Net: "unix"})
@@ -79,12 +91,7 @@ func startServer(t *testing.T, uid int) *Client {
 			t.Error("the helper did not stop")
 		}
 	})
-	c, err := Dial(context.Background(), path)
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { _ = c.Close() })
-	return c
+	return path
 }
 
 func TestHelperGreetsAndProbesOverTheSocket(t *testing.T) {
@@ -365,5 +372,18 @@ func TestHelperRefusesAnArrayThatKeepsWriting(t *testing.T) {
 	err := x.holdArrays(context.Background(), arrayStack())
 	if err == nil || !strings.Contains(err.Error(), "md127") {
 		t.Fatalf("err = %v, want a refusal naming the array", err)
+	}
+}
+
+func TestHelperLogsEachRequestWithItsDuration(t *testing.T) {
+	buf := captureLog(t)
+	c := startServer(t, os.Getuid())
+	if _, err := c.Probe(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	got := buf.String()
+	if !strings.Contains(got, "imager: probe start") || !strings.Contains(got, "imager: probe done in ") ||
+		!strings.Contains(got, "imager client: probe answered in ") {
+		t.Fatalf("log = %q", got)
 	}
 }

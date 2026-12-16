@@ -1,11 +1,13 @@
 package imager
 
 import (
+	"context"
 	"os"
 	"path/filepath"
 	"slices"
 	"testing"
 
+	"github.com/junkerderprovinz/bombvault/internal/diskimage"
 	"github.com/junkerderprovinz/bombvault/internal/diskimage/linuxdisk"
 )
 
@@ -34,5 +36,43 @@ func TestASetCarriesEachZFSVolumeAfterItsDisks(t *testing.T) {
 	}
 	if set.open != 1 {
 		t.Fatalf("the set waits for %d closes", set.open)
+	}
+}
+
+func TestSourceDescribesTheLayoutOfEachDisk(t *testing.T) {
+	src := Source{Socket: serveFixtures(t, os.Getuid())}
+	d, ok := any(src).(diskimage.Describer)
+	if !ok {
+		t.Fatal("the source cannot describe a disk, so the page lists every disk as empty")
+	}
+	ids, err := src.List(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	byGUID := map[string]diskimage.Layout{}
+	for _, id := range ids {
+		l, err := d.Describe(context.Background(), id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		byGUID[id.GUID] = l
+	}
+	root := byGUID["edc36bab-8cba-452b-99e6-1adc3e809084"]
+	if len(root.Partitions) != 3 || root.Scheme != "gpt" {
+		t.Fatalf("root disk: scheme %q, %d partitions", root.Scheme, len(root.Partitions))
+	}
+	if root.System[diskimage.SystemRunning] != "true" || root.System[diskimage.SystemOS] != "linux" {
+		t.Fatalf("root disk system = %v", root.System)
+	}
+	p := root.Partitions[slices.IndexFunc(root.Partitions, func(p diskimage.Partition) bool { return p.Index == 1 })]
+	if p.FS != "ext4" || p.Mount != "/" || p.Role != diskimage.RoleSystem {
+		t.Fatalf("root partition = %+v", p)
+	}
+	other := byGUID["61833330-406d-429f-98c6-1016df6d7a24"]
+	if len(other.Partitions) != 3 || !slices.ContainsFunc(other.Partitions, func(p diskimage.Partition) bool { return p.FS == "lvm" }) {
+		t.Fatalf("lvm disk = %+v", other.Partitions)
+	}
+	if other.System[diskimage.SystemRunning] == "true" {
+		t.Fatal("a disk with a mounted loop image is not the running system")
 	}
 }

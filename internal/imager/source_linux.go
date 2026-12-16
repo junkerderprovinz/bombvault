@@ -27,7 +27,10 @@ type Source struct {
 	Socket string
 }
 
-var _ diskimage.Source = Source{}
+var (
+	_ diskimage.Source    = Source{}
+	_ diskimage.Describer = Source{}
+)
 
 func (s Source) dial(ctx context.Context) (*Client, error) {
 	path := s.Socket
@@ -86,6 +89,26 @@ func (s Source) List(ctx context.Context) ([]diskimage.Identity, error) {
 		out = append(out, identity(d))
 	}
 	return out, nil
+}
+
+// Describe reads the partitions of the disk id names from the helper's probe,
+// the same stack an image of it is planned from.
+func (s Source) Describe(ctx context.Context, id diskimage.Identity) (diskimage.Layout, error) {
+	c, err := s.dial(ctx)
+	if err != nil {
+		return diskimage.Layout{}, err
+	}
+	defer c.Close() //nolint:errcheck // nothing open
+	st, err := c.Probe(ctx)
+	if err != nil {
+		return diskimage.Layout{}, err
+	}
+	name, ok := st.DiskFor(id)
+	if !ok {
+		return diskimage.Layout{}, fmt.Errorf("the disk %s %s (%s) is not attached", id.Model, id.Serial, id.GUID)
+	}
+	l, _ := st.Describe(name)
+	return l, nil
 }
 
 func identity(d linuxdisk.Device) diskimage.Identity {
