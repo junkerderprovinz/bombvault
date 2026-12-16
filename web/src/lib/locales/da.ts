@@ -5110,6 +5110,8 @@ const da: Partial<Translations> = {
   "whatsNew.obtainium": "Android-kortet under Indstillinger, Apps har en Obtainium-knap, så appen opdaterer direkte fra udgivelserne.",
   "whatsNew.tollRoll": "Kortet til dashboard-widgetten peger på TollRoll, som viser BombVault og dine andre apps i én flise på Unraids dashboard.",
   "whatsNew.desktopApprovesServer": "Siden Parring i skrivebordsappen viser en server, der venter på denne computers godkendelse, med en knap Godkend.",
+  "whatsNew.moreAsButtons": "På en telefon åbner Mere en søjle af knapper, én for hvert sted.",
+  "whatsNew.linuxDiskPartitions": "Skrivebordsappen til Linux viser hver disks partitioner under Diske.",
   "whatsNew.borgmaticImport": "Jobimporten på siden Gendan læser nu også din borgmatic-konfiguration. Hvert repository bliver et job med dets mapper, undtagelser og lagersted.",
   "whatsNew.vortaImport": "Det samme vindue tager profileksporter fra Vorta, med hver profils mapper, undtagelser, destination og tidsplan. Ligger en mappe ikke på serveren, spørger det dig, hvor den er.",
   "whatsNew.importSecrets": "Adgangsfraser, databaseadgangskoder og notifikations-URL'er fra borgmatic og Vorta bliver uden for BombVault. Det, den ikke kan bruge, står som en note på jobbet.",

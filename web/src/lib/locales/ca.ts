@@ -5121,6 +5121,8 @@ const ca: Partial<Translations> = {
   "whatsNew.obtainium": "La targeta d'Android a Configuració, Aplicacions té un botó d'Obtainium, així l'app s'actualitza directament des de les versions.",
   "whatsNew.tollRoll": "La targeta del giny del tauler apunta a TollRoll, que mostra BombVault i les teves altres apps en una sola peça al tauler d'Unraid.",
   "whatsNew.desktopApprovesServer": "La pàgina Aparellament de l'aplicació d'escriptori mostra un servidor que espera l'aprovació d'aquest ordinador, amb un botó Aprova.",
+  "whatsNew.moreAsButtons": "Al telèfon, Més obre una columna de botons, un per a cada lloc.",
+  "whatsNew.linuxDiskPartitions": "L'aplicació d'escriptori per a Linux mostra les particions de cada disc a Discos.",
   "whatsNew.borgmaticImport": "La importació de tasques a la pàgina de restauració també llegeix la configuració de borgmatic. Cada repositori es converteix en una tasca amb les seves carpetes, exclusions i lloc d'emmagatzematge.",
   "whatsNew.vortaImport": "La mateixa finestra accepta les exportacions de perfils de Vorta, amb les carpetes, exclusions, destinació i calendari de cada perfil. Si una carpeta no és al servidor, et pregunta on és.",
   "whatsNew.importSecrets": "Les frases de pas, les contrasenyes de bases de dades i les URL de notificació de borgmatic i Vorta queden fora de BombVault. El que no pot fer servir apareix com una nota a la tasca.",

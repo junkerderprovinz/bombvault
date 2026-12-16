@@ -5108,6 +5108,8 @@ const es: Partial<Translations> = {
   "whatsNew.obtainium": "La tarjeta de Android en Ajustes, Apps tiene un botón de Obtainium, así la app se actualiza directamente desde las versiones.",
   "whatsNew.tollRoll": "La tarjeta del widget del panel apunta a TollRoll, que muestra BombVault y tus otras apps en un solo mosaico del panel de Unraid.",
   "whatsNew.desktopApprovesServer": "La página Emparejamiento de la aplicación de escritorio muestra un servidor que espera la aprobación de este equipo, con un botón Aprobar.",
+  "whatsNew.moreAsButtons": "En el móvil, Más abre una columna de botones, uno para cada lugar.",
+  "whatsNew.linuxDiskPartitions": "La aplicación de escritorio para Linux muestra las particiones de cada disco en Discos.",
   "whatsNew.borgmaticImport": "La importación de tareas en la página Restaurar también lee tu configuración de borgmatic. Cada repositorio se convierte en una tarea con sus carpetas, exclusiones y lugar de almacenamiento.",
   "whatsNew.vortaImport": "La misma ventana acepta las exportaciones de perfiles de Vorta, con las carpetas, exclusiones, destino y programación de cada perfil. Si una carpeta no está en el servidor, te pregunta dónde está.",
   "whatsNew.importSecrets": "Las frases de paso, contraseñas de bases de datos y URL de notificación de borgmatic y Vorta se quedan fuera de BombVault. Lo que no puede usar aparece como una nota en la tarea.",

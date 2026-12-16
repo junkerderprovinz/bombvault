@@ -5101,6 +5101,8 @@ const vi: Partial<Translations> = {
   "whatsNew.obtainium": "Thẻ Android ở Cài đặt, Ứng dụng có nút Obtainium, nên ứng dụng cập nhật thẳng từ các bản phát hành.",
   "whatsNew.tollRoll": "Thẻ tiện ích bảng điều khiển dẫn đến TollRoll, nơi hiển thị BombVault và các ứng dụng khác của bạn trong một ô trên bảng điều khiển Unraid.",
   "whatsNew.desktopApprovesServer": "Trang Ghép nối của ứng dụng máy tính hiển thị máy chủ đang chờ máy tính này duyệt, kèm nút Duyệt.",
+  "whatsNew.moreAsButtons": "Trên điện thoại, Thêm mở ra một cột nút, mỗi nút cho một nơi.",
+  "whatsNew.linuxDiskPartitions": "Ứng dụng máy tính cho Linux hiển thị các phân vùng của từng ổ đĩa trong Ổ đĩa.",
   "whatsNew.borgmaticImport": "Tính năng nhập tác vụ trên trang Khôi phục giờ đọc được cả cấu hình borgmatic. Mỗi kho lưu trữ trở thành một tác vụ với thư mục, mục loại trừ và nơi lưu trữ của nó.",
   "whatsNew.vortaImport": "Cùng cửa sổ đó nhận cả tệp xuất hồ sơ từ Vorta, với thư mục, mục loại trừ, đích đến và lịch của từng hồ sơ. Nếu một thư mục không có trên máy chủ, nó sẽ hỏi bạn thư mục đó ở đâu.",
   "whatsNew.importSecrets": "Cụm mật khẩu, mật khẩu cơ sở dữ liệu và URL thông báo từ borgmatic và Vorta không được đưa vào BombVault. Những gì nó không dùng được sẽ hiện thành ghi chú trên tác vụ.",

@@ -5121,6 +5121,8 @@ const eu: Partial<Translations> = {
   "whatsNew.obtainium": "Ezarpenak, Aplikazioak atalean dagoen Androiden txartelak Obtainium botoia du, aplikazioa zuzenean bertsioetatik eguneratzeko.",
   "whatsNew.tollRoll": "Aginte-paneleko widgetaren txartelak TollRoll-era darama, BombVault eta zure beste aplikazioak Unraid-en aginte-paneleko lauza bakarrean erakusten dituena.",
   "whatsNew.desktopApprovesServer": "Mahaigaineko aplikazioaren Parekatzea orriak ordenagailu honen onespenaren zain dagoen zerbitzari bat erakusten du, Onartu botoiarekin.",
+  "whatsNew.moreAsButtons": "Telefonoan, Gehiago botoien zutabe bat irekitzen du, toki bakoitzeko bat.",
+  "whatsNew.linuxDiskPartitions": "Linuxeko mahaigaineko aplikazioak disko bakoitzaren partizioak erakusten ditu Diskoak atalean.",
   "whatsNew.borgmaticImport": "Leheneratze orriko lanen inportazioak borgmatic-en konfigurazioa ere irakurtzen du. Biltegi bakoitza lan bihurtzen da, bere karpeta, salbuespen eta biltegiratze-lekuarekin.",
   "whatsNew.vortaImport": "Leiho berak Vortako profil-esportazioak ere hartzen ditu, profil bakoitzaren karpeta, salbuespen, helmuga eta egutegiarekin. Karpeta bat zerbitzarian ez badago, non dagoen galdetzen dizu.",
   "whatsNew.importSecrets": "borgmatic eta Vortako pasaesaldiak, datu-baseen pasahitzak eta jakinarazpen-URLak BombVaultetik kanpo geratzen dira. Erabili ezin duena oharra gisa agertzen da lanean.",

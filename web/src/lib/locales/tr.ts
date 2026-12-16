@@ -5110,6 +5110,8 @@ const tr: Partial<Translations> = {
   "whatsNew.obtainium": "Ayarlar, Uygulamalar altındaki Android kartında bir Obtainium düğmesi var, böylece uygulama doğrudan sürümlerden güncellenir.",
   "whatsNew.tollRoll": "Panel parçacığı kartı, BombVault'u ve diğer uygulamalarını Unraid panelinde tek bir karoda gösteren TollRoll'a yönlendirir.",
   "whatsNew.desktopApprovesServer": "Masaüstü uygulamasının Eşleştirme sayfası, bu bilgisayarın onayını bekleyen sunucuyu Onayla düğmesiyle gösterir.",
+  "whatsNew.moreAsButtons": "Telefonda Diğer, her yer için bir düğmeden oluşan bir sütun açar.",
+  "whatsNew.linuxDiskPartitions": "Linux masaüstü uygulaması, Diskler altında her diskin bölümlerini gösterir.",
   "whatsNew.borgmaticImport": "Geri Yükleme sayfasındaki iş içe aktarma artık borgmatic yapılandırmanı da okuyor. Her depo, klasörleri, hariç tutmaları ve depolama yeriyle bir iş oluyor.",
   "whatsNew.vortaImport": "Aynı pencere Vorta profil dışa aktarımlarını da alıyor, her profilin klasörleri, hariç tutmaları, hedefi ve zamanlamasıyla. Sunucuda olmayan bir klasör için nerede olduğunu soruyor.",
   "whatsNew.importSecrets": "borgmatic ve Vorta'daki parolalar, veritabanı şifreleri ve bildirim URL'leri BombVault'un dışında kalıyor. Kullanamadığı ayarlar işte not olarak listeleniyor.",

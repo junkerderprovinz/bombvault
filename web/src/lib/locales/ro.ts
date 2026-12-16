@@ -5111,6 +5111,8 @@ const ro: Partial<Translations> = {
   "whatsNew.obtainium": "Cardul Android de la Setări, Aplicații are un buton Obtainium, așa că aplicația se actualizează direct din versiuni.",
   "whatsNew.tollRoll": "Cardul widgetului din tabloul de bord trimite la TollRoll, care arată BombVault și celelalte aplicații ale tale într-o singură pictogramă în tabloul Unraid.",
   "whatsNew.desktopApprovesServer": "Pagina Împerechere din aplicația desktop arată un server care așteaptă aprobarea acestui computer, cu un buton Aprobă.",
+  "whatsNew.moreAsButtons": "Pe telefon, Mai mult deschide o coloană de butoane, câte unul pentru fiecare loc.",
+  "whatsNew.linuxDiskPartitions": "Aplicația desktop pentru Linux arată partițiile fiecărui disc la Discuri.",
   "whatsNew.borgmaticImport": "Importul de sarcini de pe pagina Restaurare citește acum și configurația borgmatic. Fiecare depozit devine o sarcină cu dosarele, excluderile și locul său de stocare.",
   "whatsNew.vortaImport": "Aceeași fereastră primește și exporturile de profiluri din Vorta, cu dosarele, excluderile, destinația și programul fiecărui profil. Dacă un dosar nu este pe server, te întreabă unde se află.",
   "whatsNew.importSecrets": "Frazele de acces, parolele bazelor de date și adresele de notificare din borgmatic și Vorta rămân în afara BombVault. Ce nu poate folosi apare ca notă la sarcină.",

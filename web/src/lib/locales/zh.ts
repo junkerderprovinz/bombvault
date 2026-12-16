@@ -5101,6 +5101,8 @@ const zh: Partial<Translations> = {
   "whatsNew.obtainium": "设置，应用 下的 Android 卡片有 Obtainium 按钮，应用可直接从发布版本更新。",
   "whatsNew.tollRoll": "仪表板小组件卡片指向 TollRoll，它把 BombVault 和你的其他应用显示在 Unraid 仪表板的一个磁贴里。",
   "whatsNew.desktopApprovesServer": "桌面应用的配对页面会显示正在等待这台电脑批准的服务器，并带有批准按钮。",
+  "whatsNew.moreAsButtons": "在手机上，点“更多”会展开一列按钮，每个位置对应一个按钮。",
+  "whatsNew.linuxDiskPartitions": "Linux 桌面应用在“磁盘”下显示每块磁盘的分区。",
   "whatsNew.borgmaticImport": "恢复页面的任务导入现在也能读取 borgmatic 配置。每个仓库都会成为一个任务，带上它的文件夹、排除项和存储位置。",
   "whatsNew.vortaImport": "同一窗口也接受 Vorta 的配置文件导出，带上每个配置文件的文件夹、排除项、目标和计划。如果某个文件夹不在服务器上，它会问你它在哪里。",
   "whatsNew.importSecrets": "borgmatic 和 Vorta 中的密码短语、数据库密码和通知地址不会进入 BombVault。它无法使用的设置会作为备注列在任务上。",

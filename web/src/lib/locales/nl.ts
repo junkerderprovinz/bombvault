@@ -5110,6 +5110,8 @@ const nl: Partial<Translations> = {
   "whatsNew.obtainium": "De Android-kaart onder Instellingen, Apps heeft een Obtainium-knop, zodat de app rechtstreeks via de releases bijwerkt.",
   "whatsNew.tollRoll": "De kaart voor de dashboardwidget verwijst naar TollRoll, dat BombVault en je andere apps in één tegel op het Unraid-dashboard toont.",
   "whatsNew.desktopApprovesServer": "De pagina Koppeling van de desktopapp toont een server die wacht op de goedkeuring van deze computer, met een knop Goedkeuren.",
+  "whatsNew.moreAsButtons": "Op een telefoon opent Meer een kolom knoppen, een voor elke plek.",
+  "whatsNew.linuxDiskPartitions": "De desktopapp voor Linux toont onder Schijven de partities van elke schijf.",
   "whatsNew.borgmaticImport": "De taakimport op de pagina Herstellen leest nu ook je borgmatic-configuratie. Elke repository wordt een taak met zijn mappen, uitsluitingen en opslagplaats.",
   "whatsNew.vortaImport": "Hetzelfde venster neemt ook profielexports uit Vorta aan, met de mappen, uitsluitingen, bestemming en planning van elk profiel. Staat een map niet op de server, dan vraagt het waar die staat.",
   "whatsNew.importSecrets": "Wachtzinnen, databasewachtwoorden en meldings-URL's uit borgmatic en Vorta blijven buiten BombVault. Wat het niet kan gebruiken, staat als notitie bij de taak.",

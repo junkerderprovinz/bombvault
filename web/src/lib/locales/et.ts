@@ -5121,6 +5121,8 @@ const et: Partial<Translations> = {
   "whatsNew.obtainium": "Androidi kaardil jaotises Seaded, Rakendused on Obtainiumi nupp, nii uueneb rakendus otse väljalasetest.",
   "whatsNew.tollRoll": "Armatuurlaua vidina kaart viitab TollRollile, mis näitab BombVaulti ja sinu teisi rakendusi ühes paanis Unraidi armatuurlaual.",
   "whatsNew.desktopApprovesServer": "Töölauarakenduse leht Sidumine näitab serverit, mis ootab selle arvuti kinnitust, koos nupuga Kinnita.",
+  "whatsNew.moreAsButtons": "Telefonis avab Rohkem nuppude veeru, iga koha jaoks oma nupp.",
+  "whatsNew.linuxDiskPartitions": "Linuxi töölauarakendus näitab Ketaste all iga ketta partitsioone.",
   "whatsNew.borgmaticImport": "Taastamise lehe tööde import loeb nüüd ka borgmaticu seadistust. Igast hoidlast saab töö oma kaustade, välistuste ja salvestuskohaga.",
   "whatsNew.vortaImport": "Sama aken võtab vastu ka Vorta profiilide ekspordid, iga profiili kaustade, välistuste, sihtkoha ja ajakavaga. Kui kausta serveris pole, küsib see sinult, kus see asub.",
   "whatsNew.importSecrets": "Paroolid, andmebaaside paroolid ja teavituste URL-id borgmaticust ja Vortast jäävad BombVaultist välja. Mida see kasutada ei saa, on töö juures märkusena kirjas.",

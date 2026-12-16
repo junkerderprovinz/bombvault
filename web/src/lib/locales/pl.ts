@@ -5108,6 +5108,8 @@ const pl: Partial<Translations> = {
   "whatsNew.obtainium": "Karta Androida w Ustawienia, Aplikacje ma przycisk Obtainium, więc aplikacja aktualizuje się prosto z wydań.",
   "whatsNew.tollRoll": "Karta widżetu pulpitu odsyła do TollRoll, który pokazuje BombVault i twoje inne aplikacje w jednym kafelku na pulpicie Unraid.",
   "whatsNew.desktopApprovesServer": "Strona Parowanie w aplikacji desktopowej pokazuje serwer czekający na zatwierdzenie przez ten komputer, z przyciskiem Zatwierdź.",
+  "whatsNew.moreAsButtons": "Na telefonie Więcej otwiera kolumnę przycisków, po jednym dla każdego miejsca.",
+  "whatsNew.linuxDiskPartitions": "Aplikacja desktopowa na Linuksa pokazuje w Dyskach partycje każdego dysku.",
   "whatsNew.borgmaticImport": "Import zadań na stronie Przywracanie czyta teraz także konfigurację borgmatic. Każde repozytorium staje się zadaniem z jego folderami, wykluczeniami i miejscem przechowywania.",
   "whatsNew.vortaImport": "To samo okno przyjmuje eksporty profili z Vorty, z folderami, wykluczeniami, celem i harmonogramem każdego profilu. Jeśli folderu nie ma na serwerze, zapyta, gdzie się znajduje.",
   "whatsNew.importSecrets": "Hasła do repozytoriów, hasła do baz danych i adresy powiadomień z borgmatic i Vorty zostają poza BombVault. To, czego nie może użyć, pojawia się jako notatka przy zadaniu.",

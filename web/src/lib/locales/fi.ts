@@ -5110,6 +5110,8 @@ const fi: Partial<Translations> = {
   "whatsNew.obtainium": "Android-kortissa kohdassa Asetukset, Sovellukset on Obtainium-painike, joten sovellus päivittyy suoraan julkaisuista.",
   "whatsNew.tollRoll": "Kojelaudan widgetin kortti viittaa TollRolliin, joka näyttää BombVaultin ja muut sovelluksesi yhdessä ruudussa Unraidin kojelaudalla.",
   "whatsNew.desktopApprovesServer": "Työpöytäsovelluksen Pariliitos-sivu näyttää palvelimen, joka odottaa tämän tietokoneen hyväksyntää, ja Hyväksy-painikkeen.",
+  "whatsNew.moreAsButtons": "Puhelimessa Lisää avaa painikkeiden sarakkeen, yhden jokaiselle paikalle.",
+  "whatsNew.linuxDiskPartitions": "Linuxin työpöytäsovellus näyttää Levyt-sivulla jokaisen levyn osiot.",
   "whatsNew.borgmaticImport": "Palautussivun töiden tuonti lukee nyt myös borgmaticin asetukset. Jokaisesta tietovarastosta tulee työ kansioineen, poikkeuksineen ja tallennuspaikkoineen.",
   "whatsNew.vortaImport": "Sama ikkuna ottaa vastaan myös Vortan profiilivientejä, jokaisen profiilin kansioineen, poikkeuksineen, kohteineen ja aikatauluineen. Jos kansio ei ole palvelimella, se kysyy, missä se on.",
   "whatsNew.importSecrets": "borgmaticin ja Vortan salalauseet, tietokantojen salasanat ja ilmoitusosoitteet jäävät BombVaultin ulkopuolelle. Se, mitä se ei voi käyttää, näkyy huomautuksena työssä.",

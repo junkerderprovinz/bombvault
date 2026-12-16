@@ -5105,6 +5105,8 @@ const sl: Partial<Translations> = {
   "whatsNew.obtainium": "Kartica za Android pod Nastavitve, Aplikacije ima gumb Obtainium, zato se aplikacija posodablja kar iz izdaj.",
   "whatsNew.tollRoll": "Kartica gradnika nadzorne plošče vodi do TollRoll, ki prikaže BombVault in tvoje druge aplikacije v eni ploščici na nadzorni plošči Unraid.",
   "whatsNew.desktopApprovesServer": "Stran Seznanjanje v namizni aplikaciji prikazuje strežnik, ki čaka na odobritev tega računalnika, z gumbom Odobri.",
+  "whatsNew.moreAsButtons": "V telefonu Več odpre stolpec gumbov, po enega za vsako mesto.",
+  "whatsNew.linuxDiskPartitions": "Namizna aplikacija za Linux prikazuje particije vsakega diska pod Diski.",
   "whatsNew.borgmaticImport": "Uvoz opravil na strani Obnovitev zdaj bere tudi konfiguracijo borgmatic. Vsako skladišče postane opravilo s svojimi mapami, izjemami in mestom shranjevanja.",
   "whatsNew.vortaImport": "Isto okno sprejme tudi izvoze profilov iz Vorte, z mapami, izjemami, ciljem in urnikom vsakega profila. Če mape ni na strežniku, te vpraša, kje je.",
   "whatsNew.importSecrets": "Gesla skladišč, gesla podatkovnih zbirk in URL-ji obvestil iz borgmatic in Vorte ostanejo zunaj BombVaulta. Kar ne more uporabiti, je zapisano kot opomba pri opravilu.",
