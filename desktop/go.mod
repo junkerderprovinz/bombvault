@@ -7,7 +7,7 @@ go 1.26.10
 toolchain go1.27.5
 
 require (
-	github.com/junkerderprovinz/bombvault v0.0.0
+	github.com/junkerderprovinz/bombvault v1.9.0
 	github.com/wailsapp/wails/v3 v3.1.0
 	golang.org/x/sys v0.51.0
 )
