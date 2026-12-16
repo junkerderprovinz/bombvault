@@ -5,6 +5,9 @@ their order, the colours and the words are the generator's, the same in every
 repository.
 """
 
+import json
+from urllib.parse import quote
+
 REPO = "bombvault"
 RELEASE = "https://github.com/junkerderprovinz/bombvault/releases/latest/download/"
 
@@ -31,6 +34,12 @@ BUTTONS = {
     "appimage-arm": RELEASE + "bombvault-linux-aarch64.AppImage",
     "google-play": "https://play.google.com/store/apps/details?id=bombvault.halleluja.design",
     "f-droid": "https://f-droid.org/packages/bombvault.halleluja.design/",
+    "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/" + quote(json.dumps({
+        "id": "bombvault.halleluja.design",
+        "url": "https://github.com/junkerderprovinz/bombvault",
+        "author": "junkerderprovinz",
+        "name": "BombVault",
+    }, separators=(",", ":")), safe=""),
     "apk": RELEASE + "bombvault-android.apk",
     "parleyport": "https://github.com/junkerderprovinz/parleyport",
     "tollroll": "https://github.com/junkerderprovinz/tollroll",

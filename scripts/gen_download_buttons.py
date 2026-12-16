@@ -35,7 +35,7 @@ Size and corner radius are the Buy Me a Coffee button's (841.9 by 245.3, rx
 38.2), so every button on the page has the same shape.
 
 The logos are the platforms' own marks from Font Awesome Free (CC BY 4.0 for the
-icons), Vivaldi's, Proxmox's, Synology's, QNAP's and Flatpak's from Simple Icons (Flatpak's
+icons), Vivaldi's, Proxmox's, Synology's, QNAP's, Obtainium's and Flatpak's from Simple Icons (Flatpak's
 mark is CC BY 3.0, flatpak.org/press), F-Droid's from its 2015 logo in
 gitlab.com/fdroid/artwork (CC BY-SA 3.0 or GPL-3.0-or-later) with the eyes,
 ring and F cut out, and Unraid's and UGREEN's from Dashboard Icons (Apache-2.0); see
@@ -174,6 +174,8 @@ KINDS = {
     "linux-script":     (1, "linux", "#fcc624", "#1b1b1b", "Linux", "start script", "Download the Linux start script"),
     "google-play":      (2, "google-play", "#01875f", "#ffffff", "Google Play", "Google Play", "Get it on Google Play"),
     "f-droid":          (2, "f-droid", "#1976d2", "#ffffff", "F-Droid", "F-Droid", "Get it on F-Droid"),
+    # The purple of Obtainium's own site, where white holds 7.6:1.
+    "obtainium":        (2, "obtainium", "#6438b5", "#ffffff", "Obtainium", "Obtainium", "Get it on Obtainium"),
     "apk":              (2, "android", "#3ddc84", "#1b1b1b", "APK", "APK", "Download the Android app"),
     # The App Store's blue, where white holds 3.1:1.
     "app-store":        (2, "apple", "#0d96f6", "#ffffff", "App Store", "App Store", "Download on the App Store"),
@@ -229,7 +231,7 @@ STORES = ("play.google.com", "f-droid.org", "apps.apple.com","chromewebstore.goo
           "unraid.net", "mos-official.net", "apps.truenas.com","github.com/junkerderprovinz/zimaos-apps", "github.com/junkerderprovinz/umbrel-apps",
           "github.com/junkerderprovinz/truenas-apps",
           "github.com/junkerderprovinz/parleyport", "github.com/junkerderprovinz/bombvault-widget",
-          "github.com/junkerderprovinz/tollroll")
+          "github.com/junkerderprovinz/tollroll", "apps.obtainium.imranr.dev")
 
 # The sheen is a tilted white band, clipped to each button, that appears to
 # travel along the whole row, the same band as the donation row's. Its numbers
