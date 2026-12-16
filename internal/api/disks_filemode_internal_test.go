@@ -655,3 +655,26 @@ func TestTheStartTestRefusesAFileModeImageWhereNoHelperCanTakeItsFiles(t *testin
 		t.Fatalf("start = %v", res)
 	}
 }
+
+type remoteDiskEngine struct{ ResticEngine }
+
+func (remoteDiskEngine) Env(restic.Mode) []string { return nil }
+
+func (remoteDiskEngine) BackupDirFrom(context.Context, string, string, string, []string, restic.Mode) (restic.Summary, error) {
+	return restic.Summary{}, nil
+}
+
+func (remoteDiskEngine) LsTreeTimes(context.Context, string, string, string, restic.Mode) ([]restic.NodeTime, error) {
+	return nil, nil
+}
+
+func TestADiskImageReachesTheEngineOfARemoteRepository(t *testing.T) {
+	s := &Service{}
+	eng := unlockOnLockErr{ResticEngine: guardOwnData(remoteDiskEngine{}, s), s: s}
+	if _, err := fileRepo(eng, "rclone:webdav:backups", restic.Mode{}); err != nil {
+		t.Errorf("file set: %v", err)
+	}
+	if _, ok := engineAs[diskEngine](eng); !ok {
+		t.Error("blocks: the engine below the unlock retry is not found")
+	}
+}
