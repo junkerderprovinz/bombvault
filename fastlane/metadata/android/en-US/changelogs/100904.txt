@@ -1,0 +1,1 @@
+BombVault 10.9.4 brings small fixes. Nothing changes in how you use the Android app.
