@@ -9,7 +9,7 @@ import { Rows, SettingRow } from "../../components/storage/rows";
 import { Toggle } from "../../components/Toggle";
 import type { McpKeyView, McpOAuthView } from "../../lib/api";
 import type { TranslationKey } from "../../lib/i18n";
-import { GROUP_LABEL, OTHER_CLIENT, clientById, clientEntry, snippetFor, type ConfigPaths, type McpClient } from "../../lib/mcpClients";
+import { GROUP_LABEL, OTHER_CLIENT, clientEntry, keyClient, snippetFor, type ConfigPaths, type McpClient } from "../../lib/mcpClients";
 import { KEY_PLACEHOLDER, KEY_VARIABLE, type McpSnippetInput } from "../../lib/mcpSnippets";
 import { tLtr } from "../../lib/ltrFragments";
 import { InstanceWindow } from "../instances/InstanceWindow";
@@ -380,7 +380,7 @@ export function McpClientDialog({
                         }`}
                       >
                         <span className="glim-client-mark" aria-hidden="true">
-                          <ClientMark client={clientById(k.client)} forKey />
+                          <ClientMark client={keyClient(k)} forKey />
                         </span>
                         <span className="flex min-w-0 flex-col">
                           <span className="truncate text-sm">{k.label}</span>

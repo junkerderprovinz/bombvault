@@ -42,6 +42,7 @@ import {
   OTHER_CLIENT,
   catalogId,
   clientById,
+  keyClient,
   storedId,
   type McpClient,
 } from "../../lib/mcpClients";
@@ -126,6 +127,7 @@ function ClientPicker({ onPick, onClose }: { onPick: (c: McpClient) => void; onC
   return (
     <PickerWindow
       title={t("mcp.chooseClient")}
+      search={false}
       hint={t("mcp.connectHint")}
       items={items}
       groups={groups}
@@ -523,7 +525,7 @@ export function McpServerCard({ hueIndex, passwordSet }: { hueIndex?: number; pa
                   <li key={k.id}>
                     <ConnectionRow
                       name={k.label}
-                      mark={keyTileMark(clientById(k.client))}
+                      mark={keyTileMark(keyClient(k))}
                       status={who(k) || undefined}
                       badges={
                         <>

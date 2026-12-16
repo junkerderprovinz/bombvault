@@ -29,6 +29,7 @@ import { RunDetailSheet } from "./RunDetailSheet";
 import { en, I18nProvider } from "../../lib/i18n";
 import { NO_VALUE } from "../../lib/reltime";
 import type { Run } from "../../lib/api";
+import { DESKTOP_QUERY } from "../../lib/useMediaQuery";
 
 // The two file-listing endpoints are replaced with manually-resolved
 // deferreds so a test can hold a listing in flight and resolve it late;
@@ -877,5 +878,74 @@ describe("RunDetailSheet", () => {
     failed.unmount();
     renderSheet(DONE_RUN);
     expect(screen.queryByRole("button", { name: en["restore.open"] })).toBeNull();
+  });
+
+  describe("the footer actions per run kind", () => {
+    const shown = () =>
+      [en["restore.open"], en["recovery.foreignStepBrowse"], en["integrity.verify"], "Retry failed (1)"].filter(
+        (name) => screen.queryByRole("button", { name }) !== null
+      );
+
+    // A phone folds the footer behind More, so the actions are read in the desktop window.
+    const original = window.matchMedia;
+    beforeEach(() => {
+      window.matchMedia = ((query: string) => ({
+        matches: query === DESKTOP_QUERY,
+        media: query,
+        onchange: null,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+        addListener: () => {},
+        removeListener: () => {},
+        dispatchEvent: () => false,
+      })) as typeof window.matchMedia;
+    });
+    afterEach(() => {
+      window.matchMedia = original;
+    });
+
+    function renderWithRestore(run: Run) {
+      render(
+        <I18nProvider>
+          <RunDetailSheet windowed run={run} open onClose={() => {}} onRestore={() => {}} />
+        </I18nProvider>
+      );
+    }
+
+    it("gives a restore run that failed the retry and no snapshot actions", async () => {
+      session.batch = {
+        ok: true,
+        batch: {
+          id: "b1",
+          createdAt: 0,
+          retryOf: "",
+          items: [{ idx: 0, label: "paperless-db-1", choice: "{}", outcome: "failed", error: "", runId: "r1" }],
+        },
+      };
+      renderWithRestore(makeRun({ kind: "restore", status: "failed", error: "restic: repository is locked" }));
+      await screen.findByRole("button", { name: "Retry failed (1)" });
+      expect(shown()).toEqual(["Retry failed (1)"]);
+      session.batch = null;
+    });
+
+    it("gives a restore run that succeeded nothing but Close", () => {
+      renderWithRestore(makeRun({ kind: "restore" }));
+      expect(shown()).toEqual([]);
+    });
+
+    it("gives a backup with a snapshot its restore, browse and check actions", () => {
+      renderWithRestore(DONE_RUN);
+      expect(shown()).toEqual([en["restore.open"], en["recovery.foreignStepBrowse"], en["integrity.verify"]]);
+    });
+
+    it("gives a backup that wrote no snapshot nothing but Close", () => {
+      renderWithRestore(makeRun({ status: "failed", snapshotId: "", bytes: 0 }));
+      expect(shown()).toEqual([]);
+    });
+
+    it("gives a run that is still going nothing but Close", () => {
+      renderWithRestore(makeRun({ status: "running", finishedAt: null, snapshotId: "", bytes: 0 }));
+      expect(shown()).toEqual([]);
+    });
   });
 });

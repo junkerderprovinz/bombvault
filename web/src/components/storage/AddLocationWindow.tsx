@@ -322,6 +322,7 @@ export function AddLocationWindow({
   return (
     <PickerWindow
       title={t("storage.add.title")}
+      search={false}
       hint={t("storage.listHint")}
       items={items}
       groups={groups}

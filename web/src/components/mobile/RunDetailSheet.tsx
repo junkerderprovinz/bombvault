@@ -1,4 +1,5 @@
 import { useRetryForRun } from "../restore/RetryFailed";
+import { offersSnapshotActions } from "../../lib/runActions";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import {
   answerLost,
@@ -603,11 +604,14 @@ export function RunDetailSheet({ run, open, onClose, windowed = false, onRestore
   // The body wrapper and the footer row take no horizontal padding, since the
   // BottomSheet slots already inset every side to max(1rem, safe-area). The
   // inner cards keep their px-4, which insets them from the slot.
-  const restorable = onRestore !== undefined && runRestorePath(run) !== null;
+  const snapshotActions = offersSnapshotActions(run, inFlight);
+  const showBrowse = snapshotActions && browseSupported;
+  const showVerify = snapshotActions && verifyDomain !== null;
+  const restorable = snapshotActions && onRestore !== undefined && runRestorePath(run) !== null;
   const actions =
-    browseSupported || verifyDomain || restorable || retry.button ? (
+    showBrowse || showVerify || restorable || retry.button ? (
       <>
-        {browseSupported && (
+        {showBrowse && (
           <Button
             label={t("recovery.foreignStepBrowse")}
             labelKey="recovery.foreignStepBrowse"
@@ -619,7 +623,7 @@ export function RunDetailSheet({ run, open, onClose, windowed = false, onRestore
             className={TOUCH}
           />
         )}
-        {verifyDomain && (
+        {showVerify && (
           <Button
             label={verifyBusy ? t("integrity.checking") : t("integrity.verify")}
             labelKey={verifyBusy ? "integrity.checking" : "integrity.verify"}
@@ -734,7 +738,7 @@ export function RunDetailSheet({ run, open, onClose, windowed = false, onRestore
             presentational tree, the parent
             owns the fetch). Revealed by the footer browse disclosure, or
             opened by the restore entry below when it needs a selection. */}
-        {browseSupported && browseOpen && (
+        {showBrowse && browseOpen && (
           <div id={browseId}>
             <SnapshotFileTree
               files={files}
@@ -758,7 +762,7 @@ export function RunDetailSheet({ run, open, onClose, windowed = false, onRestore
             section's one disclosure owner, and a second control
             answering "expanded" about a different action read as a
             duplicate disclosure to a screen reader. */}
-        {browseSupported && (
+        {showBrowse && (
           <Button
             label={t("snapshots.restore")}
             labelKey="snapshots.restore"

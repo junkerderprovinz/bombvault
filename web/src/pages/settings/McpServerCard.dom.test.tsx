@@ -242,6 +242,12 @@ describe("the client picker", () => {
     expect(names[32]).toBe(en["mcp.otherClient"]);
   });
 
+  it("lists the clients without a search field", async () => {
+    await renderCard(payload({ keys: [key()] }));
+    await openPicker();
+    expect(screen.queryByRole("searchbox")).toBeNull();
+  });
+
   it("explains the picker through one (i) on its label and one on the cloud group", async () => {
     await renderCard(payload({ keys: [key()] }));
 

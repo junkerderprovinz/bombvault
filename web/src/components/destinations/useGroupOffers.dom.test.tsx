@@ -38,6 +38,7 @@ function Picker() {
   return (
     <PickerWindow
       title="Add"
+      search={false}
       items={offers.items}
       groups={offers.group ? [offers.group] : []}
       text={{ search: "Search", none: "None", clear: "Clear", close: "Close", cancel: "Cancel", back: "Back" }}

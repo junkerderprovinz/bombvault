@@ -546,14 +546,6 @@ describe("adding a storage location", () => {
     expect(tileNames(section).at(-1)).toBe("Custom S3");
   });
 
-  it("finds Custom S3 by the words S3 compatible", async () => {
-    const window = await open();
-    await act(async () => {
-      fireEvent.change(within(window).getByRole("searchbox", { name: "Search providers" }), { target: { value: "s3 compatible" } });
-    });
-    expect(tileNames(window)).toEqual(["Custom S3"]);
-  });
-
   it("saves a pasted rclone configuration and lists its remotes", async () => {
     getRclone.mockResolvedValue({ ok: true, remotes: ["b2"] });
     setRclone.mockResolvedValue({ ok: true });
@@ -621,19 +613,9 @@ describe("adding a storage location", () => {
     expect(within(window).queryByLabelText(en["dest.receiver.needsAddressTip"])).toBeNull();
   });
 
-  it("narrows the tiles to what the search asks for", async () => {
+  it("shows the provider tiles without a search field", async () => {
     const window = await open();
-
-    await act(async () => {
-      fireEvent.change(within(window).getByRole("searchbox", { name: "Search providers" }), { target: { value: "back" } });
-    });
-    expect(tileNames(window)).toEqual(["Backblaze B2"]);
-
-    await act(async () => {
-      fireEvent.change(within(window).getByRole("searchbox", { name: "Search providers" }), { target: { value: "zzz" } });
-    });
-    expect(tileNames(window)).toEqual([]);
-    expect(within(window).getByText(/^No provider matches\./)).toBeTruthy();
+    expect(within(window).queryByRole("searchbox")).toBeNull();
   });
 
   it("walks the steps in one window and holds the later ones back until the connection is tested", async () => {

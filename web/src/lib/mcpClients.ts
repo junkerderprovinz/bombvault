@@ -460,6 +460,15 @@ export function clientById(id: string | undefined): McpClient | undefined {
   return BY_ID.get(id);
 }
 
+/** The client a key stands for: the one it was created for or, for a key
+ *  created without one, the client whose name the key's label spells out. */
+export function keyClient(key: { client?: string; label: string }): McpClient | undefined {
+  const own = clientById(key.client);
+  if (own || key.client) return own;
+  const label = key.label.trim().toLowerCase();
+  return [...LOCAL_CLIENTS, ...CLOUD_CLIENTS].find((c) => c.name.toLowerCase() === label);
+}
+
 /** The configuration to copy for a client, or undefined for one that only
  *  gets a note. */
 export function snippetFor(client: McpClient, input: McpSnippetInput): string | undefined {

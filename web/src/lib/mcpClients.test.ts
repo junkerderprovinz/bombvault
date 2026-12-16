@@ -2,7 +2,7 @@
 // wrong mark on keys already made. The rest keeps a button from opening a
 // dialog with nothing to copy or a mark that is not there.
 import { describe, expect, it } from "vitest";
-import { CLOUD_CLIENTS, LOCAL_CLIENTS, OTHER_CLIENT, catalogId, clientById, clientEntry, snippetFor, storedId } from "./mcpClients";
+import { CLOUD_CLIENTS, LOCAL_CLIENTS, OTHER_CLIENT, catalogId, clientById, clientEntry, keyClient, snippetFor, storedId } from "./mcpClients";
 
 const ALL = [...LOCAL_CLIENTS, ...CLOUD_CLIENTS, OTHER_CLIENT];
 const input = { origin: "https://tower:3443", endpointPath: "/mcp", key: "<your key>", selfSigned: true };
@@ -52,5 +52,17 @@ describe("the client list", () => {
     expect(clientById("")).toBeUndefined();
     expect(clientById("other")).toBeUndefined();
     expect(clientById("gone")).toBeUndefined();
+  });
+
+  it("gives a key without a client the client its label names, whatever the case", () => {
+    expect(keyClient({ label: "Claude Desktop" })?.id).toBe("claude-desktop");
+    expect(keyClient({ label: " claude desktop " })?.id).toBe("claude-desktop");
+    expect(keyClient({ client: "", label: "Cursor" })?.id).toBe("cursor");
+  });
+
+  it("keeps the client a key was made for, and leaves a key with another label without one", () => {
+    expect(keyClient({ client: "cursor", label: "Claude Desktop" })?.id).toBe("cursor");
+    expect(keyClient({ client: "other", label: "Claude Desktop" })).toBeUndefined();
+    expect(keyClient({ label: "nightly backup" })).toBeUndefined();
   });
 });
