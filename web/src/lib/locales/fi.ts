@@ -2583,7 +2583,6 @@ const fi: Partial<Translations> = {
 
   "mcp.title": "MCP-palvelin",
   "mcp.statusLabel": "Tila",
-  "mcp.keysTitle": "Avaimet ja kirjautuneet asiakkaat",
   "mcp.keysEmpty": "Ei vielä avainta",
   "mcp.details": "Tiedot",
   "mcp.invalid": "Ei kelvollinen",

@@ -2581,7 +2581,6 @@ const pl: Partial<Translations> = {
 
   "mcp.title": "Serwer MCP",
   "mcp.statusLabel": "Status",
-  "mcp.keysTitle": "Klucze i zalogowani klienci",
   "mcp.keysEmpty": "Brak klucza",
   "mcp.details": "Szczegóły",
   "mcp.invalid": "Nieprawidłowy",

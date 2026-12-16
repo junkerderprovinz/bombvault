@@ -2584,7 +2584,6 @@ const th: Partial<Translations> = {
 
   "mcp.title": "เซิร์ฟเวอร์ MCP",
   "mcp.statusLabel": "สถานะ",
-  "mcp.keysTitle": "คีย์และไคลเอนต์ที่ลงชื่อเข้าใช้",
   "mcp.keysEmpty": "ยังไม่มีคีย์",
   "mcp.details": "รายละเอียด",
   "mcp.invalid": "ไม่ถูกต้อง",

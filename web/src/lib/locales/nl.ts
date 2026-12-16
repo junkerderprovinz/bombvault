@@ -2583,7 +2583,6 @@ const nl: Partial<Translations> = {
 
   "mcp.title": "MCP-server",
   "mcp.statusLabel": "Status",
-  "mcp.keysTitle": "Sleutels en aangemelde clients",
   "mcp.keysEmpty": "Nog geen sleutel",
   "mcp.details": "Details",
   "mcp.invalid": "Ongeldig",

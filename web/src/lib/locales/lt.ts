@@ -3167,7 +3167,6 @@ const lt: Partial<Translations> = {
 
   "mcp.title": "MCP serveris",
   "mcp.statusLabel": "Būsena",
-  "mcp.keysTitle": "Raktai ir prisijungę klientai",
   "mcp.keysEmpty": "Rakto dar nėra",
   "mcp.details": "Išsami informacija",
   "mcp.invalid": "Netinkamas",

@@ -3167,7 +3167,6 @@ const et: Partial<Translations> = {
 
   "mcp.title": "MCP-server",
   "mcp.statusLabel": "Olek",
-  "mcp.keysTitle": "Võtmed ja sisselogitud kliendid",
   "mcp.keysEmpty": "Võtit veel pole",
   "mcp.details": "Üksikasjad",
   "mcp.invalid": "Kehtetu",

@@ -2574,7 +2574,6 @@ const ja: Partial<Translations> = {
 
   "mcp.title": "MCP サーバー",
   "mcp.statusLabel": "状態",
-  "mcp.keysTitle": "キーとサインイン済みクライアント",
   "mcp.keysEmpty": "キーはまだありません",
   "mcp.details": "詳細",
   "mcp.invalid": "無効",

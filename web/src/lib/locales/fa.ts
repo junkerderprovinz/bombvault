@@ -3167,7 +3167,6 @@ const fa: Partial<Translations> = {
 
   "mcp.title": "سرور MCP",
   "mcp.statusLabel": "وضعیت",
-  "mcp.keysTitle": "کلیدها و کلاینت‌های واردشده",
   "mcp.keysEmpty": "هنوز کلیدی نیست",
   "mcp.details": "جزئیات",
   "mcp.invalid": "نامعتبر",

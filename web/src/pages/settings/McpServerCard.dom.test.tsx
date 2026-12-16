@@ -695,13 +695,20 @@ describe("the certificate of this address", () => {
       en["mcp.noPasswordWarning"],
       en["mcp.restoreRevokedNotice"],
       en["mcp.appKeyChanged"],
-      en["mcp.keysTitle"],
+      "office laptop",
       en["mcp.certTitle"],
       en["mcp.certNotForThisAddress"].replace("{host}", "192.168.1.10"),
-    ].map((text) => screen.getByText(text));
+    ].map((text) => screen.getAllByText(text)[0]);
     for (let i = 1; i < order.length; i++) {
       expect(order[i - 1].compareDocumentPosition(order[i]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     }
+  });
+
+  it("lists the keys without a heading above them", async () => {
+    await renderCard(payload({ keys: [key()] }));
+
+    await waitFor(() => expect(screen.getAllByText("office laptop").length).toBeGreaterThan(0));
+    expect(screen.queryByText("Keys and signed-in clients")).toBeNull();
   });
 
   it("says nothing about certificates behind a proxy that ends TLS", async () => {

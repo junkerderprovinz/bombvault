@@ -2574,7 +2574,6 @@ const ko: Partial<Translations> = {
 
   "mcp.title": "MCP 서버",
   "mcp.statusLabel": "상태",
-  "mcp.keysTitle": "키 및 로그인한 클라이언트",
   "mcp.keysEmpty": "아직 키가 없습니다",
   "mcp.details": "세부 정보",
   "mcp.invalid": "유효하지 않음",

@@ -2583,7 +2583,6 @@ const he: Partial<Translations> = {
 
   "mcp.title": "שרת MCP",
   "mcp.statusLabel": "סטטוס",
-  "mcp.keysTitle": "מפתחות ולקוחות מחוברים",
   "mcp.keysEmpty": "עדיין אין מפתח",
   "mcp.details": "פרטים",
   "mcp.invalid": "לא תקין",

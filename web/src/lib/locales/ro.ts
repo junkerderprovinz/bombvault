@@ -2584,7 +2584,6 @@ const ro: Partial<Translations> = {
 
   "mcp.title": "Server MCP",
   "mcp.statusLabel": "Stare",
-  "mcp.keysTitle": "Chei și clienți conectați",
   "mcp.keysEmpty": "Încă nicio cheie",
   "mcp.details": "Detalii",
   "mcp.invalid": "Nevalidă",

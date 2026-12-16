@@ -3167,7 +3167,6 @@ const is: Partial<Translations> = {
 
   "mcp.title": "MCP-þjónn",
   "mcp.statusLabel": "Staða",
-  "mcp.keysTitle": "Lyklar og innskráðir biðlarar",
   "mcp.keysEmpty": "Enginn lykill enn",
   "mcp.details": "Nánar",
   "mcp.invalid": "Ógildur",

@@ -2583,7 +2583,6 @@ const el: Partial<Translations> = {
 
   "mcp.title": "Διακομιστής MCP",
   "mcp.statusLabel": "Κατάσταση",
-  "mcp.keysTitle": "Κλειδιά και συνδεδεμένοι πελάτες",
   "mcp.keysEmpty": "Δεν υπάρχει ακόμη κλειδί",
   "mcp.details": "Λεπτομέρειες",
   "mcp.invalid": "Μη έγκυρο",

@@ -3167,7 +3167,6 @@ const hi: Partial<Translations> = {
 
   "mcp.title": "MCP सर्वर",
   "mcp.statusLabel": "स्थिति",
-  "mcp.keysTitle": "कुंजियाँ और साइन-इन किए क्लाइंट",
   "mcp.keysEmpty": "अभी कोई कुंजी नहीं है",
   "mcp.details": "विवरण",
   "mcp.invalid": "अमान्य",

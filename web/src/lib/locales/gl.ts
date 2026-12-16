@@ -3167,7 +3167,6 @@ const gl: Partial<Translations> = {
 
   "mcp.title": "Servidor MCP",
   "mcp.statusLabel": "Estado",
-  "mcp.keysTitle": "Claves e clientes conectados",
   "mcp.keysEmpty": "Aínda non hai ningunha clave",
   "mcp.details": "Detalles",
   "mcp.invalid": "Non válida",

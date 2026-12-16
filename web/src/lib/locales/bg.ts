@@ -3167,7 +3167,6 @@ const bg: Partial<Translations> = {
 
   "mcp.title": "MCP сървър",
   "mcp.statusLabel": "Статус",
-  "mcp.keysTitle": "Ключове и влезли клиенти",
   "mcp.keysEmpty": "Още няма ключ",
   "mcp.details": "Детайли",
   "mcp.invalid": "Невалиден",

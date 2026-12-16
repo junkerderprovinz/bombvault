@@ -2583,7 +2583,6 @@ const tr: Partial<Translations> = {
 
   "mcp.title": "MCP sunucusu",
   "mcp.statusLabel": "Durum",
-  "mcp.keysTitle": "Anahtarlar ve oturum açmış istemciler",
   "mcp.keysEmpty": "Henüz anahtar yok",
   "mcp.details": "Ayrıntılar",
   "mcp.invalid": "Geçersiz",

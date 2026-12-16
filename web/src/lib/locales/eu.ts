@@ -3167,7 +3167,6 @@ const eu: Partial<Translations> = {
 
   "mcp.title": "MCP zerbitzaria",
   "mcp.statusLabel": "Egoera",
-  "mcp.keysTitle": "Gakoak eta saioa hasitako bezeroak",
   "mcp.keysEmpty": "Oraindik ez dago gakorik",
   "mcp.details": "Xehetasunak",
   "mcp.invalid": "Baliogabea",

@@ -3167,7 +3167,6 @@ const ca: Partial<Translations> = {
 
   "mcp.title": "Servidor MCP",
   "mcp.statusLabel": "Estat",
-  "mcp.keysTitle": "Claus i clients connectats",
   "mcp.keysEmpty": "Encara no hi ha cap clau",
   "mcp.details": "Detalls",
   "mcp.invalid": "No vàlida",

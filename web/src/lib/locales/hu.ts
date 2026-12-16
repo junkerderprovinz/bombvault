@@ -2584,7 +2584,6 @@ const hu: Partial<Translations> = {
 
   "mcp.title": "MCP-kiszolgáló",
   "mcp.statusLabel": "Állapot",
-  "mcp.keysTitle": "Kulcsok és bejelentkezett kliensek",
   "mcp.keysEmpty": "Még nincs kulcs",
   "mcp.details": "Részletek",
   "mcp.invalid": "Érvénytelen",

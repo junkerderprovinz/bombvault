@@ -3167,7 +3167,6 @@ const sk: Partial<Translations> = {
 
   "mcp.title": "Server MCP",
   "mcp.statusLabel": "Stav",
-  "mcp.keysTitle": "Kľúče a prihlásení klienti",
   "mcp.keysEmpty": "Zatiaľ žiadny kľúč",
   "mcp.details": "Podrobnosti",
   "mcp.invalid": "Neplatný",

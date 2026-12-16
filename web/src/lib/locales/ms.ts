@@ -3167,7 +3167,6 @@ const ms: Partial<Translations> = {
 
   "mcp.title": "Pelayan MCP",
   "mcp.statusLabel": "Status",
-  "mcp.keysTitle": "Kunci dan klien yang log masuk",
   "mcp.keysEmpty": "Belum ada kunci",
   "mcp.details": "Butiran",
   "mcp.invalid": "Tidak sah",

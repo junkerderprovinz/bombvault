@@ -2581,7 +2581,6 @@ const uk: Partial<Translations> = {
 
   "mcp.title": "Сервер MCP",
   "mcp.statusLabel": "Статус",
-  "mcp.keysTitle": "Ключі та підключені клієнти",
   "mcp.keysEmpty": "Ключа ще немає",
   "mcp.details": "Деталі",
   "mcp.invalid": "Недійсний",

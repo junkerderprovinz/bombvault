@@ -2584,7 +2584,6 @@ const ar: Partial<Translations> = {
 
   "mcp.title": "خادم MCP",
   "mcp.statusLabel": "الحالة",
-  "mcp.keysTitle": "المفاتيح والعملاء المسجّلون",
   "mcp.keysEmpty": "لا يوجد مفتاح بعد",
   "mcp.details": "التفاصيل",
   "mcp.invalid": "غير صالح",

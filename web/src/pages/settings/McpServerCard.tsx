@@ -531,7 +531,6 @@ export function McpServerCard({ hueIndex, passwordSet }: { hueIndex?: number; pa
       {data !== null && !failed && (
         <>
           <div className="flex flex-col gap-1">
-            <h3 className="text-xs font-semibold text-stone-textSub">{t("mcp.keysTitle")}</h3>
             {keys.length === 0 ? (
               <EmptyState nested glyph={<EmptyArt name="key" />} title={t("mcp.keysEmpty")} />
             ) : (

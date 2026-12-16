@@ -2583,7 +2583,6 @@ const no: Partial<Translations> = {
 
   "mcp.title": "MCP-server",
   "mcp.statusLabel": "Status",
-  "mcp.keysTitle": "Nøkler og påloggede klienter",
   "mcp.keysEmpty": "Ingen nøkkel ennå",
   "mcp.details": "Detaljer",
   "mcp.invalid": "Ugyldig",

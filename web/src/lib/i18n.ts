@@ -3743,7 +3743,6 @@ export const en = {
   // of the address the operator opened BombVault at.
   "mcp.title": "MCP server",
   "mcp.statusLabel": "Status",
-  "mcp.keysTitle": "Keys and signed-in clients",
   "mcp.keysEmpty": "No key yet",
   "mcp.details": "Details",
   "mcp.invalid": "Not valid",
@@ -10350,7 +10349,6 @@ export const de: Translations = {
   // Adresse, unter der BombVault geöffnet wurde.
   "mcp.title": "MCP-Server",
   "mcp.statusLabel": "Status",
-  "mcp.keysTitle": "Schlüssel und angemeldete Clients",
   "mcp.keysEmpty": "Noch kein Schlüssel",
   "mcp.details": "Details",
   "mcp.invalid": "Ungültig",

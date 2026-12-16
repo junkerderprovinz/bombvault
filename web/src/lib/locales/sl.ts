@@ -3151,7 +3151,6 @@ const sl: Partial<Translations> = {
 
   "mcp.title": "Strežnik MCP",
   "mcp.statusLabel": "Stanje",
-  "mcp.keysTitle": "Ključi in prijavljeni odjemalci",
   "mcp.keysEmpty": "Ključa še ni",
   "mcp.details": "Podrobnosti",
   "mcp.invalid": "Neveljaven",

@@ -3167,7 +3167,6 @@ const hr: Partial<Translations> = {
 
   "mcp.title": "MCP poslužitelj",
   "mcp.statusLabel": "Status",
-  "mcp.keysTitle": "Ključevi i prijavljeni klijenti",
   "mcp.keysEmpty": "Još nema ključa",
   "mcp.details": "Detalji",
   "mcp.invalid": "Nevažeći",

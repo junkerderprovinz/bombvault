@@ -2574,7 +2574,6 @@ const zh: Partial<Translations> = {
 
   "mcp.title": "MCP 服务器",
   "mcp.statusLabel": "状态",
-  "mcp.keysTitle": "密钥与已登录的客户端",
   "mcp.keysEmpty": "还没有密钥",
   "mcp.details": "详情",
   "mcp.invalid": "无效",

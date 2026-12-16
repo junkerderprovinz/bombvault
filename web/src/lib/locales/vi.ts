@@ -2574,7 +2574,6 @@ const vi: Partial<Translations> = {
 
   "mcp.title": "Máy chủ MCP",
   "mcp.statusLabel": "Trạng thái",
-  "mcp.keysTitle": "Khóa và các client đã đăng nhập",
   "mcp.keysEmpty": "Chưa có khóa nào",
   "mcp.details": "Chi tiết",
   "mcp.invalid": "Không hợp lệ",
