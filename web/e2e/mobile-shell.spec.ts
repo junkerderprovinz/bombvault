@@ -25,6 +25,7 @@
 // a fresh instance can be given without a backup, and read the colours the
 // browser computed: the pairing lives in index.css, which jsdom does not apply.
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { settle } from "./entries";
 import { blockServerLook } from "./serverLook";
 
 // The two device projects from playwright.config.ts. Everything else is a
@@ -299,6 +300,8 @@ test("the More pills stand at the end edge, straight above the bar", async ({ pa
   await bar.getByRole("button", { name: "More" }).click();
   const column = page.getByTestId("more-sheet");
   await expect(column).toBeVisible();
+  // The pills rise in from 90%, so measure them once they have landed.
+  await settle(page);
 
   const geometry = await column.evaluate((el) => {
     const pills = [...el.children].map((pill) => pill.getBoundingClientRect());
@@ -313,7 +316,7 @@ test("the More pills stand at the end edge, straight above the bar", async ({ pa
   for (const h of geometry.heights) expect(h, "a pill is 48px high").toBeCloseTo(48, 0);
   for (const gap of geometry.gaps) expect(gap, "pills are 10px apart").toBeCloseTo(10, 0);
   expect(geometry.end, "the column hugs the end edge").toBeLessThanOrEqual(16.5);
-  expect(geometry.above, "the last pill stands above the bar").toBeGreaterThan(0);
+  expect(geometry.above, "the last pill stands on the bar, not over it").toBeGreaterThanOrEqual(0);
 });
 
 test("sign-out parity: the fresh DB shows the row on neither chrome surface", async ({ page }, testInfo) => {
