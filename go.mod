@@ -20,7 +20,7 @@ require (
 	github.com/restic/rest-server v0.15.0
 	github.com/robfig/cron/v3 v3.0.1
 	github.com/winfsp/cgofuse v1.6.0
-	golang.org/x/crypto v0.61.0
+	golang.org/x/crypto v0.62.0
 	golang.org/x/mod v0.44.0
 	golang.org/x/net v0.65.0
 	golang.org/x/sys v0.51.0
