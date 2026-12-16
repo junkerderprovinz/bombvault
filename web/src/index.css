@@ -4099,6 +4099,7 @@ a.glim-version-license {
   --motion-stagger-step: 30ms;            /* per-row delay increment */
   --motion-stagger-cap: 480ms;            /* max delay any row in a list can reach */
   --motion-stagger-dur: 240ms;
+  --motion-more-dist: 24px;               /* how far a More pill rises from the bar */
 
   --motion-wipe-dur: 320ms;
   --motion-wipe-ease: ease;
@@ -4228,6 +4229,7 @@ a.glim-version-license {
      seconds. */
   --motion-stagger-cap: 700ms;
   --motion-stagger-dur: 420ms;
+  --motion-more-dist: 44px;
 
   /* Not the spring: a curve that overshoots a colour lands on a hue nobody
      picked. */
@@ -4341,6 +4343,7 @@ a.glim-version-license {
   --motion-stagger-step: 15ms;
   --motion-stagger-cap: 200ms;
   --motion-stagger-dur: 140ms;
+  --motion-more-dist: 10px;
 
   --motion-wipe-dur: 160ms;
 
@@ -4462,6 +4465,7 @@ a.glim-version-license {
   --motion-stagger-step: 0ms;
   --motion-stagger-cap: 0ms;
   --motion-stagger-dur: 0ms;
+  --motion-more-dist: 0px;
 
   --motion-wipe-dur: 0ms;
 
@@ -4678,6 +4682,13 @@ a.glim-version-license {
    two animations per row. */
 @keyframes glim-row-in {
   from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* The More pills rise out of the bar's More slot. Fade and rise share one
+   ease-out, so opacity never springs. */
+@keyframes glim-more-rise {
+  from { opacity: 0; transform: translateY(var(--motion-more-dist, 24px)) scale(.9); }
   to   { opacity: 1; transform: none; }
 }
 
@@ -4963,6 +4974,13 @@ a.glim-version-license {
     /* ease-out rather than --motion-page-ease, which springs; see glim-row-in. */
     animation: glim-row-in var(--motion-stagger-dur, 240ms) ease-out both;
     /* min() caps the total spread however long the list is. */
+    animation-delay: min(calc(var(--row-i, 0) * var(--motion-stagger-step, 30ms)), var(--motion-stagger-cap, 480ms));
+  }
+
+  /* --row-i counts from the pill nearest the bar, so the column unfolds
+     upward from the More slot. */
+  :root:not([data-motion="subtle"]):not([data-motion="off"]) .glim-more-pill {
+    animation: glim-more-rise var(--motion-stagger-dur, 240ms) ease-out both;
     animation-delay: min(calc(var(--row-i, 0) * var(--motion-stagger-step, 30ms)), var(--motion-stagger-cap, 480ms));
   }
 

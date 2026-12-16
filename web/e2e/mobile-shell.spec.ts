@@ -101,7 +101,7 @@ test("each bar slot leads to its page and reads as current there", async ({ page
   }
 });
 
-test("the More sheet opens with the fresh-DB registry and closes via all three paths", async ({ page }, testInfo) => {
+test("the More sheet opens with the fresh-DB registry and closes via Escape and the ground", async ({ page }, testInfo) => {
   test.skip(!MOBILE_PROJECTS.has(testInfo.project.name), "mobile-only: the More trigger exists below the breakpoint");
   await bootWithoutServerLook(page);
 
@@ -109,8 +109,8 @@ test("the More sheet opens with the fresh-DB registry and closes via all three p
   const moreTrigger = bar.getByRole("button", { name: "More" });
   const sheet = page.getByTestId("more-sheet");
 
-  // Open: the trigger is the bar's More slot; the sheet is the shared
-  // BottomSheet carrying the More sheet's content root.
+  // Open: the trigger is the bar's More slot; the column of pills is a dialog
+  // of its own.
   await moreTrigger.click();
   await expect(sheet).toBeVisible();
 
@@ -122,26 +122,18 @@ test("the More sheet opens with the fresh-DB registry and closes via all three p
     await expect(sheet.getByRole("link", { name })).toHaveCount(0);
   }
 
-  // Close path 1 of 3: Escape (document-level, works wherever focus sits).
+  // Close path 1 of 2: Escape (document-level, works wherever focus sits).
   await page.keyboard.press("Escape");
   await expect(sheet).toHaveCount(0);
 
-  // Close path 2 of 3: a click on the scrim itself. The panel is
-  // bottom-anchored, so the viewport's top-left corner is always scrim.
+  // Close path 2 of 2: a click on the dimmed ground. The column hugs
+  // the end edge above the bar, so the top-left corner is always ground.
   await moreTrigger.click();
   await expect(sheet).toBeVisible();
   await page.locator(".glim-modal-backdrop").click({ position: { x: 10, y: 10 } });
   await expect(sheet).toHaveCount(0);
 
-  // Close path 3 of 3: the header close button (distinct accessible name,
-  // ConfirmDialog strict-mode discipline). Scoped to the dialog: pages may
-  // carry their own "Close" controls (the dashboard's dismiss chip does).
-  await moreTrigger.click();
-  await expect(sheet).toBeVisible();
-  await page.getByRole("dialog").getByRole("button", { name: "Close" }).click();
-  await expect(sheet).toHaveCount(0);
-
-  // Focus trap engagement: the primitive auto-focuses its close button on
+  // Focus trap engagement: the column focuses its first pill on
   // open; Tab-walking the panel must never move focus outside the dialog,
   // no matter how many times it wraps.
   await moreTrigger.click();
@@ -152,28 +144,6 @@ test("the More sheet opens with the fresh-DB registry and closes via all three p
     return active instanceof Element && active.closest('[role="dialog"]') !== null;
   });
   expect(focusInsideDialog).toBe(true);
-});
-
-test("a tap where the rising sheet comes to rest leaves it open", async ({ page }, testInfo) => {
-  test.skip(!MOBILE_PROJECTS.has(testInfo.project.name), "mobile-only: the More trigger exists below the breakpoint");
-  await bootWithoutServerLook(page);
-  const moreTrigger = page.getByTestId("bottom-nav").getByRole("button", { name: "More" });
-  const sheet = page.getByTestId("more-sheet");
-  const panel = page.getByRole("dialog");
-
-  await moreTrigger.click();
-  await expect(panel).not.toHaveClass(/pointer-events-none/);
-  const link = await sheet.getByRole("link").first().boundingBox();
-  await page.keyboard.press("Escape");
-  await expect(sheet).toHaveCount(0);
-
-  // A slow slide keeps the sheet below its resting place while the tap lands.
-  await page.evaluate(() => document.documentElement.style.setProperty("--motion-page-dur", "3000ms"));
-  await moreTrigger.click();
-  await expect(panel).toHaveClass(/pointer-events-none/);
-  await page.touchscreen.tap(link!.x + link!.width / 2, link!.y + link!.height / 2);
-  await expect(panel).not.toHaveClass(/pointer-events-none/, { timeout: 8000 });
-  await expect(sheet).toHaveCount(1);
 });
 
 test("a row of the More sheet opens its page and leaves the trigger filled", async ({ page }, testInfo) => {
@@ -322,30 +292,28 @@ test("the bar's count on Overview is grey and takes the fill's ink on the curren
   expect(overflow).toBeLessThanOrEqual(1);
 });
 
-test("the More sheet floats as a card above the screen edges, like the bar", async ({ page }, testInfo) => {
+test("the More pills stand at the end edge, straight above the bar", async ({ page }, testInfo) => {
   test.skip(!MOBILE_PROJECTS.has(testInfo.project.name), "mobile-only: the More trigger exists below the breakpoint");
   await bootWithoutServerLook(page);
-  await page.getByTestId("bottom-nav").getByRole("button", { name: "More" }).click();
-  const panel = page.getByRole("dialog");
-  await expect(panel).toBeVisible();
+  const bar = page.getByTestId("bottom-nav");
+  await bar.getByRole("button", { name: "More" }).click();
+  const column = page.getByTestId("more-sheet");
+  await expect(column).toBeVisible();
 
-  // The panel slides up, and on a busy machine a few frames can pass without
-  // it moving, so its bottom is polled until it has arrived.
-  await expect
-    .poll(() => panel.evaluate((el) => innerHeight - el.getBoundingClientRect().bottom), { message: "the sheet sits on the bottom edge" })
-    .toBeGreaterThanOrEqual(7.5);
-  const geometry = await panel.evaluate((el) => {
-    const r = el.getBoundingClientRect();
-    const cs = getComputedStyle(el);
+  const geometry = await column.evaluate((el) => {
+    const pills = [...el.children].map((pill) => pill.getBoundingClientRect());
+    const bar = document.querySelector('[data-testid="bottom-nav"]')!.getBoundingClientRect();
     return {
-      left: r.left,
-      right: innerWidth - r.right,
-      corners: [cs.borderTopLeftRadius, cs.borderBottomLeftRadius, cs.borderBottomRightRadius].map(parseFloat),
+      heights: pills.map((r) => r.height),
+      gaps: pills.slice(1).map((r, i) => r.top - pills[i].bottom),
+      end: innerWidth - Math.max(...pills.map((r) => r.right)),
+      above: bar.top - pills[pills.length - 1].bottom,
     };
   });
-  expect(geometry.left, "the sheet touches the left edge").toBeGreaterThanOrEqual(15.5);
-  expect(geometry.right, "the sheet touches the right edge").toBeGreaterThanOrEqual(15.5);
-  for (const corner of geometry.corners) expect(corner, "a corner of the sheet is square").toBeGreaterThan(0);
+  for (const h of geometry.heights) expect(h, "a pill is 48px high").toBeCloseTo(48, 0);
+  for (const gap of geometry.gaps) expect(gap, "pills are 10px apart").toBeCloseTo(10, 0);
+  expect(geometry.end, "the column hugs the end edge").toBeLessThanOrEqual(16.5);
+  expect(geometry.above, "the last pill stands above the bar").toBeGreaterThan(0);
 });
 
 test("sign-out parity: the fresh DB shows the row on neither chrome surface", async ({ page }, testInfo) => {
