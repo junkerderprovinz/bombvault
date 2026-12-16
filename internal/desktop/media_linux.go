@@ -5,6 +5,7 @@ import (
 	"errors"
 	"os"
 
+	"github.com/junkerderprovinz/bombvault/internal/api"
 	"github.com/junkerderprovinz/bombvault/internal/imager"
 	"github.com/junkerderprovinz/bombvault/internal/rescuemedia"
 )
@@ -18,7 +19,7 @@ func writeStick(string) func(ctx context.Context, iso string, s rescuemedia.Stic
 		if os.Geteuid() == 0 {
 			return rescuemedia.WriteAsRoot(ctx, iso, s, settings, report)
 		}
-		err := rescuemedia.WriteThrough(ctx, iso, s, settings, report, imager.Source{}.WriteStick)
+		err := rescuemedia.WriteThrough(ctx, iso, s, settings, report, imager.Source{Version: api.Version}.WriteStick)
 		if errors.Is(err, imager.ErrNoHelper) {
 			return rescuemedia.ErrNeedsRoot
 		}

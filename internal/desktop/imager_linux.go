@@ -47,7 +47,7 @@ func uninstallImager(out io.Writer) int {
 // wireDisks lets the service read whole disks through the helper and offer
 // to set it up.
 func wireDisks(svc *api.Service, packed Tools) {
-	svc.SetDiskSource(imager.Source{})
+	svc.SetDiskSource(imager.Source{Version: api.Version})
 	svc.SetImagerSetup(imagerSetup{from: helperFrom(packed), install: imager.Install})
 }
 
@@ -58,11 +58,13 @@ type imagerSetup struct {
 	install func(ctx context.Context, from imager.From) error
 }
 
-func (s imagerSetup) ImagerState(context.Context) api.ImagerState {
-	if imager.Installed() {
-		return api.ImagerReady
+// ImagerState offers the setup again for a helper of another release, so an
+// update of the app reaches the copy that runs as root.
+func (s imagerSetup) ImagerState(ctx context.Context) api.ImagerState {
+	if !imager.Installed() || errors.Is(imager.Source{Version: api.Version}.Check(ctx), imager.ErrOldHelper) {
+		return api.ImagerMissing
 	}
-	return api.ImagerMissing
+	return api.ImagerReady
 }
 
 func (s imagerSetup) InstallImager(ctx context.Context) error {
