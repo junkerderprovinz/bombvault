@@ -12,6 +12,7 @@ import { useT } from "../../../lib/i18n";
 import { useToast } from "../../../lib/toast";
 import { useConfirm } from "../../../lib/useConfirm";
 import { Card } from "../shared";
+import { WaitingCard } from "./Members";
 import { Choice, JoinWindow, refusalText } from "./PhraseCard";
 import { PhrasePicture } from "./pairingArt";
 
@@ -111,8 +112,9 @@ function JoinedCard({ server, plans, onLeft, hueIndex }: { server: GroupMember; 
 const SERVER_POLL_MS = 2000;
 
 /** DesktopServer is the card under the steps of the Pairing page in the
- *  desktop app. Right after the join it waits for the server, a member only
- *  once the two let each other in. */
+ *  desktop app. After the join it waits for the server, a member only once
+ *  the two let each other in, and offers to let in a server that waits for
+ *  this computer. */
 export function DesktopServer({ hueIndex }: { hueIndex: number }) {
   const { t } = useT();
   const { push } = useToast();
@@ -127,12 +129,12 @@ export function DesktopServer({ hueIndex }: { hueIndex: number }) {
   useEffect(read, [read]);
 
   const server = joinedServer(group);
-  const waiting = joining && !!group?.active && !server;
+  const alone = !!group?.active && !server;
   useEffect(() => {
-    if (!waiting) return;
+    if (!alone) return;
     const timer = window.setInterval(read, SERVER_POLL_MS);
     return () => window.clearInterval(timer);
-  }, [waiting, read]);
+  }, [alone, read]);
 
   useEffect(() => {
     if (!joining || !server) return;
@@ -142,7 +144,8 @@ export function DesktopServer({ hueIndex }: { hueIndex: number }) {
 
   if (!group) return null;
   if (server) return <JoinedCard server={server} plans={!!group.plannedBy} onLeft={read} hueIndex={hueIndex} />;
-  if (waiting)
+  if (alone && group.waiting?.length) return <WaitingCard group={group} onGroup={setGroup} t={t} hueIndex={hueIndex} />;
+  if (alone && joining)
     return (
       <Card title={t("pairing.phraseTitle")} hueIndex={hueIndex}>
         <p role="status" className="text-sm text-stone-textSub">
