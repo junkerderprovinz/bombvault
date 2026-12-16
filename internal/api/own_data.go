@@ -209,19 +209,24 @@ func dataAliases(r io.Reader, data, host string, dirs func(string) []string) []s
 	return out
 }
 
-// engineAs finds the capability T on eng, or below the own-data guard on the
-// engine it guards. The guard passes on only the methods of ResticEngine, and
-// what a shared repository needs beyond them writes no files.
+// engineAs finds the capability T on eng or on an engine it wraps, such as
+// the one below the own-data guard or the unlock retry of a remote
+// repository. The wrappers pass on only the methods of ResticEngine, and what
+// a shared repository needs beyond them writes no files.
 func engineAs[T any](eng ResticEngine) (T, bool) {
-	if t, ok := eng.(T); ok {
-		return t, true
+	for {
+		if t, ok := eng.(T); ok {
+			return t, true
+		}
+		w, ok := eng.(interface{ wrapped() ResticEngine })
+		if !ok {
+			var zero T
+			return zero, false
+		}
+		eng = w.wrapped()
 	}
-	if g, ok := eng.(interface{ guarded() ResticEngine }); ok {
-		t, ok := g.guarded().(T)
-		return t, ok
-	}
-	var zero T
-	return zero, false
 }
 
-func (g ownDataGuard) guarded() ResticEngine { return g.ResticEngine }
+func (g ownDataGuard) wrapped() ResticEngine { return g.ResticEngine }
+
+func (e unlockOnLockErr) wrapped() ResticEngine { return e.ResticEngine }
