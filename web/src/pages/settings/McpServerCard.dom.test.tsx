@@ -942,6 +942,28 @@ describe("a key's row and window", () => {
     await waitFor(() => expect(updateMcpKey).toHaveBeenCalledWith("k1", { canStartBackups: false }));
   });
 
+  it("puts the start switch in the row's head and Details, then Revoke, in its actions", async () => {
+    await renderCard(payload({ keys: [key()] }));
+    await screen.findByText("office laptop");
+    const row = rowOf("office laptop");
+    const head = row.querySelector(".glim-connection-head") as HTMLElement;
+    const actions = row.querySelector(".glim-connection-actions") as HTMLElement;
+    expect(within(head).getByRole("switch", { name: en["mcp.allowStart"] })).toBeTruthy();
+    expect(within(actions).queryByRole("switch")).toBeNull();
+    expect(within(actions).getAllByRole("button").map((b) => b.textContent)).toEqual([en["mcp.details"], en["mcp.revoke"]]);
+  });
+
+  it("drops the revoke question again on Escape", async () => {
+    await renderCard(payload({ keys: [key()] }));
+    await screen.findByText("office laptop");
+    const row = rowOf("office laptop");
+    fireEvent.click(within(row).getByRole("button", { name: en["mcp.revoke"] }));
+    const asked = within(row).getByRole("button", { name: en["mcp.revokeAsk"] });
+    fireEvent.keyDown(asked, { key: "Escape" });
+    expect(within(row).getByRole("button", { name: en["mcp.revoke"] })).toBeTruthy();
+    expect(revokeMcpKey).not.toHaveBeenCalled();
+  });
+
   it("revokes from the row only on the second press", async () => {
     await renderCard(payload({ keys: [key()] }), payload({ keys: [] }));
     revokeMcpKey.mockResolvedValue({ ok: true });

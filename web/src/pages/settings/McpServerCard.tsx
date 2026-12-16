@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { catalogPicker } from "@glimstone/core";
+import { catalogPicker, confirmPress, watchArmed } from "@glimstone/core";
 import { MCP_PROVIDERS } from "@glimstone/core/mcpProviders";
 import { PickerWindow } from "@glimstone/react/PickerWindow";
 import { ConnectionRow } from "@glimstone/react/ConnectionRow";
 import { EmptyState } from "@glimstone/react/EmptyState";
 import { Badge } from "../../components/Badge";
 import { Button } from "../../components/Button";
-import { ConfirmButton } from "../../components/ConfirmButton";
 import { ConfirmPrompt } from "../../components/ConfirmPrompt";
 import { Note } from "../../components/entry/Note";
 import { Notice } from "../../components/Notice";
@@ -157,6 +156,7 @@ export function McpServerCard({ hueIndex, passwordSet }: { hueIndex?: number; pa
   const [lists, setLists] = useState(0);
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [askedRevoke, setAskedRevoke] = useState<string | null>(null);
   // The phone's confirm sheet stays tappable while a call runs, and busy
   // reaches the card's buttons only with the next render, so a second tap
   // would run the call twice.
@@ -277,6 +277,21 @@ export function McpServerCard({ hueIndex, passwordSet }: { hueIndex?: number; pa
       setBusy(false);
       setPending(null);
     }
+  }
+
+  // The row's action cannot be a ConfirmButton, so the first press turns its
+  // label into the question and the same watch disarms it again.
+  useEffect(() => {
+    if (askedRevoke === null) return;
+    const button = document.querySelector<HTMLElement>(`[data-key-id="${askedRevoke}"] [data-connection="revoke"]`);
+    if (!button) return;
+    return watchArmed(button, () => setAskedRevoke(null));
+  }, [askedRevoke]);
+
+  function pressRevoke(k: McpKeyView) {
+    const press = confirmPress(askedRevoke === k.id);
+    setAskedRevoke(press.armed ? k.id : null);
+    if (press.fire) void act(`revoke:${k.id}`, () => revokeMcpKey(k.id), t("mcp.revoked"));
   }
 
   function showFresh(res: McpKeySecretResponse) {
@@ -524,6 +539,7 @@ export function McpServerCard({ hueIndex, passwordSet }: { hueIndex?: number; pa
                 {keys.map((k) => (
                   <li key={k.id}>
                     <ConnectionRow
+                      data-key-id={k.id}
                       name={k.label}
                       mark={keyTileMark(keyClient(k))}
                       status={who(k) || undefined}
@@ -547,19 +563,7 @@ export function McpServerCard({ hueIndex, passwordSet }: { hueIndex?: number; pa
                           )}
                         </>
                       }
-                      actions={[
-                        {
-                          id: "details",
-                          label: t("mcp.details"),
-                          labelKey: "mcp.details",
-                          glyph: <IconInfo />,
-                          onClick: () => openDetails(k),
-                        },
-                      ]}
-                      text={{ test: "", edit: "", remove: "" }}
-                    >
-                      <span>{history(k)}</span>
-                      <span className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
+                      control={
                         <Toggle
                           key={shake[`canStartBackups:${k.id}`] ?? 0}
                           label={t("mcp.allowStart")}
@@ -568,15 +572,28 @@ export function McpServerCard({ hueIndex, passwordSet }: { hueIndex?: number; pa
                           disabled={busy}
                           className={shake[`canStartBackups:${k.id}`] ? "glim-shake" : ""}
                         />
-                        <ConfirmButton
-                          label={t("mcp.revoke")}
-                          labelKey="mcp.revoke"
-                          glyph={<IconKeyRevoke />}
-                          question={t("mcp.revokeAsk")}
-                          disabled={busy}
-                          onConfirm={() => void act(`revoke:${k.id}`, () => revokeMcpKey(k.id), t("mcp.revoked"))}
-                        />
-                      </span>
+                      }
+                      actions={[
+                        {
+                          id: "details",
+                          label: t("mcp.details"),
+                          labelKey: "mcp.details",
+                          glyph: <IconInfo />,
+                          onClick: () => openDetails(k),
+                        },
+                        {
+                          id: "revoke",
+                          label: askedRevoke === k.id ? t("mcp.revokeAsk") : t("mcp.revoke"),
+                          labelKey: "mcp.revoke",
+                          glyph: <IconKeyRevoke />,
+                          title: askedRevoke === k.id ? t("mcp.revokeAsk") : undefined,
+                          disabled: busy,
+                          onClick: () => pressRevoke(k),
+                        },
+                      ]}
+                      text={{ test: "", edit: "", remove: "" }}
+                    >
+                      <span>{history(k)}</span>
                     </ConnectionRow>
                   </li>
                 ))}
