@@ -11,9 +11,7 @@ Every release has the desktop app on its [release page](https://github.com/junke
 | File | For |
 | --- | --- |
 | [`bombvault-windows-installer.exe`](https://github.com/junkerderprovinz/bombvault/releases/latest/download/bombvault-windows-installer.exe) | Windows 10 and 11, installed for everyone on the computer |
-| [`bombvault-windows-portable.exe`](https://github.com/junkerderprovinz/bombvault/releases/latest/download/bombvault-windows-portable.exe) | Windows, the program alone without an installer |
 | [`bombvault-windows-arm64-installer.exe`](https://github.com/junkerderprovinz/bombvault/releases/latest/download/bombvault-windows-arm64-installer.exe) | Windows 11 on ARM, installed for everyone on the computer |
-| [`bombvault-windows-arm64-portable.exe`](https://github.com/junkerderprovinz/bombvault/releases/latest/download/bombvault-windows-arm64-portable.exe) | Windows 11 on ARM, the program alone without an installer |
 | [`bombvault-linux-x86_64.AppImage`](https://github.com/junkerderprovinz/bombvault/releases/latest/download/bombvault-linux-x86_64.AppImage) | Linux on x86-64 with GTK 3 and WebKitGTK 4.1 |
 | [`bombvault-linux-aarch64.AppImage`](https://github.com/junkerderprovinz/bombvault/releases/latest/download/bombvault-linux-aarch64.AppImage) | Linux on ARM64 with GTK 3 and WebKitGTK 4.1 |
 | [`bombvault-macos-arm64.dmg`](https://github.com/junkerderprovinz/bombvault/releases/latest/download/bombvault-macos-arm64.dmg) | macOS 11 or newer on Apple silicon |
@@ -25,8 +23,6 @@ restic and rclone are built into the program, so nothing else needs to be instal
 The Windows installer also brings [WinFsp](https://github.com/winfsp/winfsp), which opens a disk image as a drive, and installs it only on a computer that has none. Untick it on the options page to skip it, and an uninstall leaves it in place for other programs. WinFsp - Windows File System Proxy, Copyright (C) Bill Zissimopoulos. It is GPLv3 with an exception for free and open source software, and its licence text goes into the install folder as `LICENSE-winfsp.txt`.
 
 **Windows installer:** run it and confirm the administrator prompt. It installs BombVault to `C:\Program Files\BombVault` and adds an entry under **Apps**, plus a Start menu entry and a desktop shortcut if you want them. Tick **Start BombVault in the tray when I sign in** to have it start with Windows. For a silent install, run it with `/S`.
-
-**Windows portable:** put `bombvault-windows-portable.exe` in a folder of your choice and start it. To have it start in the tray when you sign in, run `bombvault-windows-portable.exe install-unit` once.
 
 **Linux:** make the AppImage executable and start it:
 
@@ -89,7 +85,7 @@ If the computer was lost or set up again, install BombVault, open **Restore** an
 
 ## Whole-disk images {#images}
 
-Besides folders, the desktop app takes images of whole disks under **Backup, Images**: every partition of the disks you pick, on a schedule and keep rule of their own. After the first image, only the blocks that changed are stored. A run waits while the computer is on battery. The portable Windows program can't take images, only the installed Windows app and the AppImage can. The macOS app takes no images.
+Besides folders, the desktop app takes images of whole disks under **Backup, Images**: every partition of the disks you pick, on a schedule and keep rule of their own. After the first image, only the blocks that changed are stored. A run waits while the computer is on battery. The macOS app takes no images.
 
 ### The disk helper {#imager}
 
@@ -146,7 +142,7 @@ Without that, the computer keeps its own folders and schedule. To have the serve
 
 **Windows installer:** uninstall BombVault under **Settings, Apps**. The uninstaller also removes the sign-in start of every account, the disk helper and the firewall rule the installer added for UDP 8751 and 8753, so your server can find the computer on a private network.
 
-**Windows portable and Linux:** run the program with `uninstall-unit` once to remove the sign-in start, on Linux also with `uninstall-imager` if you set up the disk helper, quit it from the tray and delete the file.
+**Linux:** run the AppImage with `uninstall-unit` once to remove the sign-in start, and with `uninstall-imager` if you set up the disk helper, quit it from the tray and delete the file.
 
 **macOS:** run `/Applications/BombVault.app/Contents/MacOS/BombVault uninstall-unit` once to remove the sign-in start, quit BombVault from the menu bar icon and drag the app to the Bin.
 
