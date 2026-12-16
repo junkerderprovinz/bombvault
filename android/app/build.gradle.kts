@@ -55,6 +55,13 @@ android {
         }
     }
 
+    // F-Droid ships our signed APK and refuses one that carries the
+    // dependency metadata block, which only Google can read. The bundle for
+    // Play keeps it.
+    dependenciesInfo {
+        includeInApk = false
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
