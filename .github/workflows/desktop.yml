@@ -3,8 +3,7 @@ name: Desktop
 # Builds the desktop app for Windows, Linux and macOS with desktop/build.mjs,
 # each on a runner of its own processor. A push or pull request checks that it
 # builds, installs and starts; a version tag also attaches the installers, the
-# portable programs, the AppImages, the disk images of macOS and SHA256SUMS to
-# the release of that tag.
+# AppImages, the disk images of macOS and SHA256SUMS to the release of that tag.
 on:
   push:
     branches: [main, integration/desktop, "feat/desktop-*"]
@@ -109,7 +108,6 @@ jobs:
           name=bombvault-${{ matrix.name }}
           case "$RUNNER_OS" in
           Windows)
-            cp desktop/build/bin/BombVault.exe "dist/$name-portable.exe"
             cp desktop/build/installer/BombVault-installer.exe "dist/$name-installer.exe"
             ;;
           macOS)

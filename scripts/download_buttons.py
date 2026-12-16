@@ -26,8 +26,6 @@ BUTTONS = {
     "docs": "https://junkerderprovinz.github.io/bombvault/",
     "windows": RELEASE + "bombvault-windows-installer.exe",
     "windows-arm": RELEASE + "bombvault-windows-arm64-installer.exe",
-    "windows-portable": RELEASE + "bombvault-windows-portable.exe",
-    "windows-portable-arm": RELEASE + "bombvault-windows-arm64-portable.exe",
     # Apple silicon and Intel are two files, and the release page offers both.
     "macos-split": "https://github.com/junkerderprovinz/bombvault/releases/latest",
     "appimage": RELEASE + "bombvault-linux-x86_64.AppImage",
