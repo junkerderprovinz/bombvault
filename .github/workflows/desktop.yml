@@ -23,11 +23,11 @@ concurrency:
 jobs:
   pommelporter:
     if: github.ref_type == 'tag'
-    uses: junkerderprovinz/junkerderprovinz/.github/workflows/pommelporter-current.yml@68118824201266bbfa32e57dc3ebd7ff77604f3b # main
+    uses: junkerderprovinz/junkerderprovinz/.github/workflows/pommelporter-current.yml@0914273a43ac37d663d71be4605570114809b7cf # main
 
   glimstone:
     if: github.ref_type == 'tag'
-    uses: junkerderprovinz/junkerderprovinz/.github/workflows/glimstone-current.yml@68118824201266bbfa32e57dc3ebd7ff77604f3b # main
+    uses: junkerderprovinz/junkerderprovinz/.github/workflows/glimstone-current.yml@0914273a43ac37d663d71be4605570114809b7cf # main
 
   build:
     needs: [pommelporter, glimstone]
