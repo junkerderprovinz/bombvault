@@ -25,6 +25,22 @@ var ErrNoHelper = errors.New("the disk image helper is not running")
 type Source struct {
 	// Socket is the helper's socket, Socket when empty.
 	Socket string
+	// Version is the app's. A helper of another release is turned away,
+	// since an update of the app leaves the copy it set up in place. Empty
+	// takes any.
+	Version string
+}
+
+// ErrOldHelper is a helper set up by another release of the app.
+var ErrOldHelper = errors.New("the disk image helper comes from another release of BombVault. Turn whole-disk backups on again to update it")
+
+// Check reaches the helper and greets it.
+func (s Source) Check(ctx context.Context) error {
+	c, err := s.dial(ctx)
+	if err != nil {
+		return err
+	}
+	return c.Close()
 }
 
 var (
@@ -50,6 +66,10 @@ func (s Source) dial(ctx context.Context) (*Client, error) {
 			return nil, fmt.Errorf("%w: it did not answer within %s", ErrNoHelper, helloTimeout)
 		}
 		return nil, err
+	}
+	if s.Version != "" && h.Version != s.Version {
+		_ = c.Close()
+		return nil, fmt.Errorf("%w (helper %s, app %s)", ErrOldHelper, h.Version, s.Version)
 	}
 	if h.Protocol != Protocol {
 		_ = c.Close()

@@ -2,6 +2,7 @@ package imager
 
 import (
 	"context"
+	"errors"
 	"os"
 	"path/filepath"
 	"slices"
@@ -74,5 +75,20 @@ func TestSourceDescribesTheLayoutOfEachDisk(t *testing.T) {
 	}
 	if other.System[diskimage.SystemRunning] == "true" {
 		t.Fatal("a disk with a mounted loop image is not the running system")
+	}
+}
+
+func TestAHelperFromAnotherReleaseIsTurnedAway(t *testing.T) {
+	sock := serveFixtures(t, os.Getuid())
+	ctx := context.Background()
+	if err := (Source{Socket: sock, Version: "test"}).Check(ctx); err != nil {
+		t.Fatalf("a helper of the same release: %v", err)
+	}
+	old := Source{Socket: sock, Version: "v10.9.4"}
+	if err := old.Check(ctx); !errors.Is(err, ErrOldHelper) {
+		t.Fatalf("check = %v, want ErrOldHelper", err)
+	}
+	if _, err := old.List(ctx); !errors.Is(err, ErrOldHelper) {
+		t.Fatalf("list = %v, want ErrOldHelper", err)
 	}
 }
