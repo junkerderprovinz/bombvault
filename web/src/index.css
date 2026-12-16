@@ -4979,7 +4979,7 @@ a.glim-version-license {
 
   /* --row-i counts from the pill nearest the bar, so the column unfolds
      upward from the More slot. */
-  :root:not([data-motion="subtle"]):not([data-motion="off"]) .glim-more-pill {
+  :root:not([data-motion="off"]) .glim-more-pill {
     animation: glim-more-rise var(--motion-stagger-dur, 240ms) ease-out both;
     animation-delay: min(calc(var(--row-i, 0) * var(--motion-stagger-step, 30ms)), var(--motion-stagger-cap, 480ms));
   }
