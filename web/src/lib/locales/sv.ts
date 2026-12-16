@@ -5109,6 +5109,7 @@ const sv: Partial<Translations> = {
   "whatsNew.retryFailed": "När en återställning av flera poster slutar med fel startar Försök igen med de misslyckade bara dem igen.",
   "whatsNew.obtainium": "Android-kortet under Inställningar, Appar har en Obtainium-knapp, så appen uppdateras direkt från utgåvorna.",
   "whatsNew.tollRoll": "Kortet för instrumentpanelswidgeten pekar på TollRoll, som visar BombVault och dina andra appar i en enda ruta på Unraids instrumentpanel.",
+  "whatsNew.desktopApprovesServer": "Sidan Parkoppling i skrivbordsappen visar en server som väntar på den här datorns godkännande, med en knapp Godkänn.",
   "whatsNew.borgmaticImport": "Jobbimporten på sidan Återställ läser nu även din borgmatic-konfiguration. Varje repository blir ett jobb med sina mappar, undantag och lagringsplats.",
   "whatsNew.vortaImport": "Samma fönster tar emot profilexporter från Vorta, med varje profils mappar, undantag, mål och schema. Ligger en mapp inte på servern frågar det dig var den finns.",
   "whatsNew.importSecrets": "Lösenfraser, databaslösenord och aviserings-URL:er från borgmatic och Vorta stannar utanför BombVault. Det som inte går att använda står som en anteckning på jobbet.",

@@ -5100,6 +5100,7 @@ const ja: Partial<Translations> = {
   "whatsNew.retryFailed": "複数エントリの復元が一部失敗で終わったら、失敗したものを再試行 で失敗したものだけをもう一度始められます。",
   "whatsNew.obtainium": "設定、アプリ の Android カードに Obtainium ボタンがあり、アプリをリリースから直接更新できます。",
   "whatsNew.tollRoll": "ダッシュボードウィジェットのカードは TollRoll を案内します。TollRoll は BombVault とほかのアプリを Unraid ダッシュボードの 1 つのタイルにまとめます。",
+  "whatsNew.desktopApprovesServer": "デスクトップアプリのペアリングページに、このコンピューターの承認を待っているサーバーが、承認ボタンとともに表示されます。",
   "whatsNew.borgmaticImport": "復元ページのジョブの取り込みで、borgmatic の設定も読めるようになりました。リポジトリごとに、フォルダー、除外、保存先を持つジョブになります。",
   "whatsNew.vortaImport": "同じウィンドウで Vorta のプロファイルのエクスポートも取り込めます。各プロファイルのフォルダー、除外、保存先、スケジュールが引き継がれます。サーバーにないフォルダーは、その場所を尋ねます。",
   "whatsNew.importSecrets": "borgmatic と Vorta のパスフレーズ、データベースのパスワード、通知 URL は BombVault に取り込まれません。使えない設定は、ジョブのメモとして表示されます。",

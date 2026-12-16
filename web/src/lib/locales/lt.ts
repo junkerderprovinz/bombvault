@@ -5120,6 +5120,7 @@ const lt: Partial<Translations> = {
   "whatsNew.retryFailed": "Kai kelių įrašų atkūrimas baigiasi klaidomis, Kartoti nepavykusius iš naujo paleidžia tik juos.",
   "whatsNew.obtainium": "Android kortelėje skiltyje Nustatymai, Programos yra Obtainium mygtukas, todėl programa atnaujinama tiesiai iš leidimų.",
   "whatsNew.tollRoll": "Skydelio valdiklio kortelė nukreipia į TollRoll, kuris rodo BombVault ir kitas tavo programas vienoje Unraid skydelio plytelėje.",
+  "whatsNew.desktopApprovesServer": "Darbalaukio programos puslapis Susiejimas rodo serverį, laukiantį šio kompiuterio patvirtinimo, su mygtuku Patvirtinti.",
   "whatsNew.borgmaticImport": "Atkūrimo puslapio užduočių importas dabar skaito ir borgmatic konfigūraciją. Kiekviena saugykla tampa užduotimi su savo aplankais, išimtimis ir saugojimo vieta.",
   "whatsNew.vortaImport": "Tas pats langas priima ir Vorta profilių eksportus su kiekvieno profilio aplankais, išimtimis, paskirties vieta ir tvarkaraščiu. Jei aplanko serveryje nėra, jis paklaus, kur jis yra.",
   "whatsNew.importSecrets": "Slaptafrazės, duomenų bazių slaptažodžiai ir pranešimų URL iš borgmatic ir Vorta lieka už BombVault ribų. Ko jis negali naudoti, nurodoma kaip pastaba prie užduoties.",

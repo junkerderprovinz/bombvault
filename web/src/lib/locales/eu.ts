@@ -5120,6 +5120,7 @@ const eu: Partial<Translations> = {
   "whatsNew.retryFailed": "Hainbat sarreraren berrezarpena akatsekin amaitzen denean, Saiatu berriro huts egindakoak aukerak huts egindakoak bakarrik abiarazten ditu berriro.",
   "whatsNew.obtainium": "Ezarpenak, Aplikazioak atalean dagoen Androiden txartelak Obtainium botoia du, aplikazioa zuzenean bertsioetatik eguneratzeko.",
   "whatsNew.tollRoll": "Aginte-paneleko widgetaren txartelak TollRoll-era darama, BombVault eta zure beste aplikazioak Unraid-en aginte-paneleko lauza bakarrean erakusten dituena.",
+  "whatsNew.desktopApprovesServer": "Mahaigaineko aplikazioaren Parekatzea orriak ordenagailu honen onespenaren zain dagoen zerbitzari bat erakusten du, Onartu botoiarekin.",
   "whatsNew.borgmaticImport": "Leheneratze orriko lanen inportazioak borgmatic-en konfigurazioa ere irakurtzen du. Biltegi bakoitza lan bihurtzen da, bere karpeta, salbuespen eta biltegiratze-lekuarekin.",
   "whatsNew.vortaImport": "Leiho berak Vortako profil-esportazioak ere hartzen ditu, profil bakoitzaren karpeta, salbuespen, helmuga eta egutegiarekin. Karpeta bat zerbitzarian ez badago, non dagoen galdetzen dizu.",
   "whatsNew.importSecrets": "borgmatic eta Vortako pasaesaldiak, datu-baseen pasahitzak eta jakinarazpen-URLak BombVaultetik kanpo geratzen dira. Erabili ezin duena oharra gisa agertzen da lanean.",

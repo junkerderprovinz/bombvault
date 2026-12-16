@@ -5110,6 +5110,7 @@ const hu: Partial<Translations> = {
   "whatsNew.retryFailed": "Ha több bejegyzés visszaállítása hibákkal ér véget, a A sikertelenek újrapróbálása csak azokat indítja újra.",
   "whatsNew.obtainium": "Az Android kártyán a Beállítások, Alkalmazások alatt van egy Obtainium gomb, így az app közvetlenül a kiadásokból frissül.",
   "whatsNew.tollRoll": "A műszerfal-widget kártyája a TollRollra mutat, amely a BombVaultot és a többi appodat egyetlen csempén mutatja az Unraid műszerfalán.",
+  "whatsNew.desktopApprovesServer": "Az asztali alkalmazás Párosítás oldala megmutatja azt a szervert, amely ennek a számítógépnek a jóváhagyására vár, Jóváhagyás gombbal.",
   "whatsNew.borgmaticImport": "A Visszaállítás oldal feladatimportja mostantól a borgmatic konfigurációját is beolvassa. Minden tárolóból feladat lesz a mappáival, kivételeivel és tárolási helyével.",
   "whatsNew.vortaImport": "Ugyanez az ablak a Vorta profilexportjait is fogadja, minden profil mappáival, kivételeivel, céljával és ütemezésével. Ha egy mappa nincs a szerveren, megkérdezi, hol van.",
   "whatsNew.importSecrets": "A borgmatic és a Vorta jelmondatai, adatbázis-jelszavai és értesítési URL-jei kimaradnak a BombVaultból. Amit nem tud használni, az megjegyzésként szerepel a feladatnál.",

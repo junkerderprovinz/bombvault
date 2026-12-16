@@ -5120,6 +5120,7 @@ const gl: Partial<Translations> = {
   "whatsNew.retryFailed": "Cando a restauración de varias entradas remata con fallos, Reintentar os fallidos volve lanzar só esas.",
   "whatsNew.obtainium": "A tarxeta de Android en Configuración, Aplicacións ten un botón de Obtainium, así a app actualízase directamente desde as versións.",
   "whatsNew.tollRoll": "A tarxeta do widget do panel apunta a TollRoll, que mostra BombVault e as túas outras apps nun só mosaico do panel de Unraid.",
+  "whatsNew.desktopApprovesServer": "A páxina Emparellamento da aplicación de escritorio mostra un servidor que agarda a aprobación deste ordenador, cun botón Aprobar.",
   "whatsNew.borgmaticImport": "A importación de tarefas na páxina Restaurar tamén le a configuración de borgmatic. Cada repositorio convértese nunha tarefa cos seus cartafoles, exclusións e lugar de almacenamento.",
   "whatsNew.vortaImport": "A mesma xanela acepta as exportacións de perfís de Vorta, cos cartafoles, exclusións, destino e programación de cada perfil. Se un cartafol non está no servidor, pregúntache onde está.",
   "whatsNew.importSecrets": "As frases de paso, contrasinais de bases de datos e URL de notificación de borgmatic e Vorta quedan fóra de BombVault. O que non pode usar aparece como unha nota na tarefa.",

@@ -1,0 +1,1 @@
+BombVault 10.9.2 behebt die Kopplung in der Desktop-App. An der Android-App ändert sich nichts.

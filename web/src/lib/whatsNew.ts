@@ -64,6 +64,10 @@ const TO_CONTAINER_SETTINGS: WayStep[] = ["/backups", "container", { within: "en
 /** Every release that brought something new, newest first. */
 export const RELEASES: Release[] = [
   {
+    version: "10.9.2",
+    changes: [{ id: "desktop-approves-server", text: "whatsNew.desktopApprovesServer" }],
+  },
+  {
     version: "10.9.1",
     changes: [
       { id: "mcp-restore-requests", text: "whatsNew.mcpRestoreRequests" },

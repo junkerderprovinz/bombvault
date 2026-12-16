@@ -5104,6 +5104,7 @@ const sr: Partial<Translations> = {
   "whatsNew.retryFailed": "Када враћање више уноса заврши са грешкама, Понови неуспеле поново покреће само њих.",
   "whatsNew.obtainium": "Android картица у Подешавања, Апликације има дугме за Obtainium, па се апликација освежава директно из издања.",
   "whatsNew.tollRoll": "Картица видџета контролне табле води до TollRoll, који приказује BombVault и твоје друге апликације у једној плочици на Unraid табли.",
+  "whatsNew.desktopApprovesServer": "Страница Упаривање у апликацији за рачунар приказује сервер који чека одобрење овог рачунара, са дугметом Одобри.",
   "whatsNew.borgmaticImport": "Uvoz poslova na stranici Vraćanje sada čita i konfiguraciju borgmatic-a. Svaki repozitorijum postaje posao sa svojim fasciklama, izuzecima i mestom skladištenja.",
   "whatsNew.vortaImport": "Isti prozor prima i izvoze profila iz Vorte, sa fasciklama, izuzecima, odredištem i rasporedom svakog profila. Ako fascikla nije na serveru, pitaće te gde je.",
   "whatsNew.importSecrets": "Lozinke repozitorijuma, lozinke baza podataka i URL-ovi obaveštenja iz borgmatic-a i Vorte ostaju van BombVault-a. Ono što ne može da koristi navedeno je kao beleška uz posao.",

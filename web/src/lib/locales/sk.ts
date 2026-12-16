@@ -5120,6 +5120,7 @@ const sk: Partial<Translations> = {
   "whatsNew.retryFailed": "Keď obnova viacerých položiek skončí s chybami, Skúsiť znova neúspešné znova spustí iba tie.",
   "whatsNew.obtainium": "Karta Android v časti Nastavenia, Aplikácie má tlačidlo Obtainium, takže sa aplikácia aktualizuje priamo z vydaní.",
   "whatsNew.tollRoll": "Karta widgetu na nástenke odkazuje na TollRoll, ktorý ukazuje BombVault a tvoje ďalšie aplikácie v jednej dlaždici na nástenke Unraid.",
+  "whatsNew.desktopApprovesServer": "Stránka Párovanie v desktopovej aplikácii zobrazuje server, ktorý čaká na schválenie týmto počítačom, s tlačidlom Schváliť.",
   "whatsNew.borgmaticImport": "Import úloh na stránke Obnovenie teraz číta aj konfiguráciu borgmatic. Z každého repozitára je úloha s jeho priečinkami, výnimkami a úložiskom.",
   "whatsNew.vortaImport": "To isté okno prijme aj exporty profilov z Vorty, s priečinkami, výnimkami, cieľom a plánom každého profilu. Ak priečinok na serveri nie je, opýta sa ťa, kde je.",
   "whatsNew.importSecrets": "Heslá k repozitárom, heslá k databázam a adresy pre upozornenia z borgmatic a Vorty zostanú mimo BombVaultu. Čo nedokáže použiť, nájdeš ako poznámku pri úlohe.",

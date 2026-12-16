@@ -5100,6 +5100,7 @@ const ko: Partial<Translations> = {
   "whatsNew.retryFailed": "여러 항목의 복원이 일부 실패로 끝나면 실패한 항목 다시 시도가 실패한 항목만 다시 시작합니다.",
   "whatsNew.obtainium": "설정, 앱의 Android 카드에 Obtainium 버튼이 있어서 앱이 릴리스에서 바로 업데이트됩니다.",
   "whatsNew.tollRoll": "대시보드 위젯 카드는 TollRoll로 안내합니다. TollRoll은 BombVault와 다른 앱을 Unraid 대시보드의 타일 하나에 보여 줍니다.",
+  "whatsNew.desktopApprovesServer": "데스크톱 앱의 페어링 페이지에 이 컴퓨터의 승인을 기다리는 서버가 승인 버튼과 함께 표시됩니다.",
   "whatsNew.borgmaticImport": "복원 페이지의 작업 가져오기가 이제 borgmatic 설정도 읽습니다. 각 저장소는 폴더, 제외 항목, 저장 위치를 갖춘 작업이 됩니다.",
   "whatsNew.vortaImport": "같은 창에서 Vorta의 프로필 내보내기도 가져옵니다. 각 프로필의 폴더, 제외 항목, 대상, 일정이 함께 옵니다. 서버에 없는 폴더는 위치를 묻습니다.",
   "whatsNew.importSecrets": "borgmatic과 Vorta의 암호 문구, 데이터베이스 비밀번호, 알림 URL은 BombVault로 가져오지 않습니다. 사용할 수 없는 설정은 작업에 메모로 남습니다.",

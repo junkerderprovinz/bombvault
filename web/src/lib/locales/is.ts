@@ -5120,6 +5120,7 @@ const is: Partial<Translations> = {
   "whatsNew.retryFailed": "Þegar endurheimt margra færslna endar með villum ræsir Reyna aftur þau sem mistókust aðeins þær aftur.",
   "whatsNew.obtainium": "Android-spjaldið undir Stillingar, Forrit er með Obtainium-hnapp, svo forritið uppfærist beint úr útgáfunum.",
   "whatsNew.tollRoll": "Spjald stjórnborðsgræjunnar vísar á TollRoll, sem sýnir BombVault og hin forritin þín í einum reit á stjórnborði Unraid.",
+  "whatsNew.desktopApprovesServer": "Síðan Pörun í skjáborðsforritinu sýnir netþjón sem bíður samþykkis þessarar tölvu, með hnappnum Samþykkja.",
   "whatsNew.borgmaticImport": "Innflutningur verka á endurheimtarsíðunni les nú líka stillingar borgmatic. Hver geymsla verður verk með möppum sínum, undantekningum og geymslustað.",
   "whatsNew.vortaImport": "Sami gluggi tekur við prófílútflutningi úr Vorta, með möppum, undantekningum, áfangastað og tímaáætlun hvers prófíls. Ef mappa er ekki á þjóninum spyr hann þig hvar hún er.",
   "whatsNew.importSecrets": "Lykilsetningar, lykilorð gagnagrunna og tilkynningaslóðir úr borgmatic og Vorta verða eftir utan BombVault. Það sem það getur ekki notað stendur sem athugasemd við verkið.",

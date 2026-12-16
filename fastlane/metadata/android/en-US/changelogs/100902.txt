@@ -1,0 +1,1 @@
+BombVault 10.9.2 fixes pairing in the desktop app. Nothing changes in the Android app.

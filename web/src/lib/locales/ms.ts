@@ -5120,6 +5120,7 @@ const ms: Partial<Translations> = {
   "whatsNew.retryFailed": "Apabila pemulihan beberapa entri berakhir dengan kegagalan, Cuba semula yang gagal hanya memulakan semula yang gagal.",
   "whatsNew.obtainium": "Kad Android di bawah Tetapan, Aplikasi ada butang Obtainium, jadi apl dikemas kini terus daripada keluaran.",
   "whatsNew.tollRoll": "Kad widget papan pemuka menuju ke TollRoll, yang memaparkan BombVault dan apl lain kamu dalam satu jubin pada papan pemuka Unraid.",
+  "whatsNew.desktopApprovesServer": "Halaman Gandingan aplikasi desktop memaparkan pelayan yang menunggu kelulusan komputer ini, dengan butang Luluskan.",
   "whatsNew.borgmaticImport": "Import tugas di halaman Pemulihan kini turut membaca konfigurasi borgmatic. Setiap repositori menjadi tugas dengan folder, pengecualian dan tempat simpanannya.",
   "whatsNew.vortaImport": "Tetingkap yang sama menerima eksport profil daripada Vorta, dengan folder, pengecualian, destinasi dan jadual setiap profil. Jika folder tiada di pelayan, ia bertanya di mana letaknya.",
   "whatsNew.importSecrets": "Frasa laluan, kata laluan pangkalan data dan URL pemberitahuan daripada borgmatic dan Vorta kekal di luar BombVault. Apa yang tidak dapat digunakannya disenaraikan sebagai nota pada tugas.",
