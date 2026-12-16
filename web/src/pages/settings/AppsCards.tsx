@@ -121,6 +121,7 @@ export function PhoneAppCard({ t, hueIndex }: { t: ReturnType<typeof useT>["t"];
           parts={[{ name: "Obtainium", href: OBTAINIUM }]}
           mark={<BrandMark svg={OBTAINIUM_SVG} />}
           soonLabel={soon}
+          newId="apps-obtainium"
         />
         <ApkButton t={t} href={apk} />
       </div>

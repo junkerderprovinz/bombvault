@@ -64,6 +64,23 @@ const TO_CONTAINER_SETTINGS: WayStep[] = ["/backups", "container", { within: "en
 /** Every release that brought something new, newest first. */
 export const RELEASES: Release[] = [
   {
+    version: "10.9.1",
+    changes: [
+      { id: "mcp-restore-requests", text: "whatsNew.mcpRestoreRequests" },
+      { id: "quick-search", text: "whatsNew.quickSearch" },
+      { id: "plain-run-errors", text: "whatsNew.plainRunErrors" },
+      { id: "retry-failed", text: "whatsNew.retryFailed" },
+      {
+        id: "apps-obtainium",
+        page: "/settings/apps",
+        where: ["nav.settings", "settings.tab.apps"],
+        way: ["/settings", "/settings/apps"],
+        text: "whatsNew.obtainium",
+      },
+      { id: "tollroll-widget", text: "whatsNew.tollRoll" },
+    ],
+  },
+  {
     version: "10.9.0",
     changes: [
       { id: "desktop-app", text: "whatsNew.desktopApp" },

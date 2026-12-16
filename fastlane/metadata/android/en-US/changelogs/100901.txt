@@ -1,0 +1,1 @@
+BombVault 10.9.1 lets an assistant ask for a restore that you approve, explains failed runs in plain words, finds anything with a quick search and opens from Play even without the Play Store.
