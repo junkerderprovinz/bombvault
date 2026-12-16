@@ -47,7 +47,7 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
-    uses: junkerderprovinz/junkerderprovinz/.github/workflows/release-state.yml@68118824201266bbfa32e57dc3ebd7ff77604f3b # main
+    uses: junkerderprovinz/junkerderprovinz/.github/workflows/release-state.yml@f8fde74b7a7af7e58c24ee6ee7c024effa596b08 # main
 
   # Rebuilds refresh the newest release, which is what people run, unless main
   # has moved on by Renovate commits alone and latest already carries it.
@@ -81,7 +81,7 @@ jobs:
   # weekly rebuild build what is already there.
   glimstone:
     if: github.ref_type == 'tag'
-    uses: junkerderprovinz/junkerderprovinz/.github/workflows/glimstone-current.yml@68118824201266bbfa32e57dc3ebd7ff77604f3b # main
+    uses: junkerderprovinz/junkerderprovinz/.github/workflows/glimstone-current.yml@f8fde74b7a7af7e58c24ee6ee7c024effa596b08 # main
 
   # The build job waits for this, so an image that does not boot never reaches
   # the registry.
