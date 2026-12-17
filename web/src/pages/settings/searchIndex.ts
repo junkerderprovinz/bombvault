@@ -374,6 +374,7 @@ export const SETTINGS_INDEX: Record<SettingsPageId, SearchCard[]> = {
       ],
       body: ["settings.encryptionPasswordWhere", "tile.crypt.line"],
     },
+    { title: "backupKey.title", hint: "backupKey.hint", rows: [{ key: "backupKey.show" }] },
   ],
 
   instances: [

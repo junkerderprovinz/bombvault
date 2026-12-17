@@ -489,6 +489,8 @@ func (s *Service) ReadEmergency(ctx context.Context, in emergencyRead) error {
 	sess := &emergencySession{}
 	typed := in.Kit == ""
 	if typed {
+		// The key is shown in blocks of eight, and people type it that way.
+		in.Key = strings.Join(strings.Fields(in.Key), "")
 		if !foreignKeyRe.MatchString(in.Key) {
 			return errEmergencyKey
 		}

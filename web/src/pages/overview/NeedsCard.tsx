@@ -9,6 +9,7 @@ import { CopyDecisionActions, useCopyDecisionText } from "../../components/stora
 import { KIND_SCHEDULE_LABEL, entryName } from "../../components/backups/kinds";
 import { Badge } from "../../components/Badge";
 import { Button } from "../../components/Button";
+import { BackupKeyReveal } from "../../components/recovery/BackupKeyReveal";
 import { useScheduleSentence } from "../../components/EffectiveScheduleLine";
 import { IconClearSelection, IconConfirm, IconEye, IconRetry } from "../../components/glyphs";
 import { IconBackupNow, IconDownload, IconRecovery } from "../../components/navGlyphs";
@@ -511,6 +512,7 @@ function RecoveryKitRow({ t }: { t: T }) {
       }
     >
       <p className={SUB}>{t("recovery.nagBody")}</p>
+      {!openedAsPairedPhone() && <BackupKeyReveal />}
       {refused && <p className="text-xs text-statusFail wrap-break-word">{refused}</p>}
     </Row>
   );

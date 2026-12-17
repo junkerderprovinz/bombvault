@@ -349,7 +349,7 @@ describe("NeedsCard", () => {
     expect(row.getByText(en["overview.needs.keyLocked"])).toBeTruthy();
     expect(row.getByText(en["emergency.code.backup-key-locked"])).toBeTruthy();
     fireEvent.click(row.getByRole("button", { name: en["entry.config.startRecovery"] }));
-    expect(screen.getByRole("status").textContent).toBe("/restore?emergency=access");
+    expect(screen.getByText("/restore?emergency=access")).toBeTruthy();
   });
 
   it("puts More first and the action last in every row that has both, as a list row does", () => {
@@ -387,5 +387,19 @@ describe("NeedsCard", () => {
     expect(called("ackRecoveryKit")).toHaveLength(1);
     expect(settingsChanged).toHaveBeenCalledOnce();
     window.removeEventListener("bv:settings-changed", settingsChanged);
+  });
+
+  it("shows the backup key in the recovery kit row only after a second click", async () => {
+    renderCard([{ is: "recoveryKit" }]);
+    const row = within(screen.getByTestId("need-recovery-kit"));
+
+    fireEvent.click(row.getByRole("button", { name: en["backupKey.show"] }));
+    await act(async () => {});
+    expect(called("getBackupKey")).toHaveLength(0);
+
+    fireEvent.click(row.getByRole("button", { name: en["backupKey.ask"] }));
+    await act(async () => {});
+    expect(called("getBackupKey")).toHaveLength(1);
+    expect((row.getByLabelText(en["backupKey.field"]) as HTMLInputElement).value).toBe(Array(8).fill("0123abcd").join(" "));
   });
 });

@@ -404,6 +404,7 @@ func TestAMemberCannotReachSettingsOrSecrets(t *testing.T) {
 		{Method: http.MethodPut, Path: "/api/settings", Body: []byte(`{}`)},
 		{Method: http.MethodGet, Path: "/api/settings/export?credentials=true"},
 		{Method: http.MethodGet, Path: "/api/recovery-kit"},
+		{Method: http.MethodGet, Path: "/api/backup-key"},
 		{Method: http.MethodGet, Path: "/api/cloud"},
 		{Method: http.MethodGet, Path: "/api/notify"},
 		{Method: http.MethodGet, Path: "/api/diagnostics"},

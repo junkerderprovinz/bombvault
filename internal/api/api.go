@@ -338,6 +338,7 @@ func (h *Handler) Router() http.Handler {
 	mux.HandleFunc("GET /api/diagnostics", h.handleDiagnostics)
 	mux.HandleFunc("POST /api/settings/import", h.handleImportSettings)
 	mux.HandleFunc("GET /api/recovery-kit", h.handleRecoveryKit)
+	mux.HandleFunc("GET /api/backup-key", h.handleBackupKey)
 	mux.HandleFunc("POST /api/recovery-kit/read", h.handleReadRecoveryKit)
 	mux.HandleFunc("GET /api/emergency", h.handleEmergencyState)
 	mux.HandleFunc("GET /api/emergency/offsite-entries", h.handleEmergencyOffsiteEntries)

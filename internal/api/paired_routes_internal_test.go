@@ -266,6 +266,7 @@ var pairedRefused = []string{
 	// The backup key, the recovery kit, deposits and the emergency.
 	"DELETE /api/emergency",
 	"DELETE /api/group/deposits/{owner}",
+	"GET /api/backup-key",
 	"GET /api/emergency",
 	"GET /api/emergency/deposits",
 	"GET /api/emergency/offsite-entries",
@@ -685,6 +686,7 @@ func TestAPairedSessionIsRefusedSomethingOfEveryKindItMayNotDo(t *testing.T) {
 		{http.MethodPut, "/api/address", map[string]any{"address": "https://elsewhere.example"}},
 		{http.MethodPost, "/api/tokens", map[string]any{"label": "mine"}},
 		{http.MethodGet, "/api/recovery-kit", nil},
+		{http.MethodGet, "/api/backup-key", nil},
 		{http.MethodPost, "/api/emergency/read", map[string]any{"key": strings.Repeat("e", 64)}},
 		{http.MethodPost, "/api/group/phrase/show", map[string]any{"password": "x"}},
 		{http.MethodPost, "/api/fortress/phrase/show", map[string]any{"password": "x"}},

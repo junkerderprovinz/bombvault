@@ -1,0 +1,78 @@
+import { useState } from "react";
+
+import { getBackupKey } from "../../lib/api";
+import { copyText } from "../../lib/clipboard";
+import { useT } from "../../lib/i18n";
+import { useToast } from "../../lib/toast";
+import { Button } from "../Button";
+import { ConfirmButton } from "../ConfirmButton";
+import { IconEye, IconEyeOff } from "../glyphs";
+import { IconCopy } from "../navGlyphs";
+
+/** The key in blocks of eight, which is easier to read aloud and to compare. */
+function inBlocks(key: string): string {
+  return key.match(/.{1,8}/g)?.join(" ") ?? key;
+}
+
+/** BackupKeyReveal shows the key that opens this server's backups, but only
+ *  after a second click. The key is fetched then and dropped again on Hide. */
+export function BackupKeyReveal() {
+  const { t } = useT();
+  const { push } = useToast();
+  const [key, setKey] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  async function load() {
+    setBusy(true);
+    setFailed(false);
+    try {
+      const res = await getBackupKey();
+      if (res.ok && res.key) setKey(res.key);
+      else setFailed(true);
+    } catch {
+      setFailed(true);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function copy() {
+    if (key && (await copyText(key))) push(t("backupKey.copied"), "success");
+  }
+
+  if (key === null)
+    return (
+      <div className="flex flex-col items-start gap-2">
+        <ConfirmButton
+          label={t("backupKey.show")}
+          labelKey={null}
+          question={t("backupKey.ask")}
+          glyph={<IconEye />}
+          busy={busy}
+          onConfirm={() => void load()}
+        />
+        {failed && (
+          <p role="alert" className="text-xs text-statusFail wrap-break-word">
+            {t("backupKey.failed")}
+          </p>
+        )}
+      </div>
+    );
+
+  return (
+    <div className="flex max-w-full flex-wrap items-center gap-2">
+      <input
+        readOnly
+        value={inBlocks(key)}
+        aria-label={t("backupKey.field")}
+        dir="ltr"
+        spellCheck={false}
+        onFocus={(e) => e.currentTarget.select()}
+        className="w-[36rem] max-w-full min-w-0 rounded-control bg-stone-surface2 px-3 py-1.5 text-start font-mono text-xs tracking-wide text-stone-text glim-field-focus"
+      />
+      <Button label={t("common.copy")} labelKey="common.copy" glyph={<IconCopy />} onClick={() => void copy()} />
+      <Button label={t("backupKey.hide")} labelKey={null} glyph={<IconEyeOff />} tone="neutral" onClick={() => setKey(null)} />
+    </div>
+  );
+}

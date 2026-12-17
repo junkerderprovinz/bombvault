@@ -10,6 +10,7 @@ import { tileText } from "../../../lib/signInWords";
 import { useToast } from "../../../lib/toast";
 import { useDesktopApp } from "../../../lib/usePlatform";
 import { Rows, SettingRow } from "../../../components/storage/rows";
+import { BackupKeyCard } from "../BackupKeyCard";
 import { EncryptionCard } from "../EncryptionCard";
 import { Card, hueCounter } from "../shared";
 
@@ -47,6 +48,7 @@ export function SecurityPage() {
       />
       {/* The tile takes at most one hue for each of its cards. */}
       <EncryptionCard hueIndex={tileHue + cards.length} />
+      <BackupKeyCard hueIndex={tileHue + cards.length + 1} />
     </>
   );
 }

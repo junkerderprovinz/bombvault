@@ -2740,6 +2740,11 @@ export async function downloadRecoveryKit(): Promise<string | null> {
   }
 }
 
+/** GET /api/backup-key: the key that opens this server's backups. */
+export function getBackupKey(): Promise<OkEnvelope & { key?: string }> {
+  return fetchJSON("/api/backup-key");
+}
+
 /**
  * POST /api/recovery-kit/ack — record that the kit has been stored, dismissing
  * the dashboard nag. Flips only that one flag server-side, so it can't clobber

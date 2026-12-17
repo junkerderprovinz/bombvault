@@ -3743,6 +3743,22 @@ func (h *Handler) handleRecoveryKit(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+// handleBackupKey serves GET /api/backup-key: the key that opens this
+// server's backups, which is an adopted key after an emergency takeover. It is
+// as secret as the kit, so it has the kit's guard and is never logged.
+func (h *Handler) handleBackupKey(w http.ResponseWriter, r *http.Request) {
+	if !h.requireSignIn(w, r, "showing the backup key") {
+		return
+	}
+	key, err := h.svc.backupKey()
+	if err != nil {
+		writeJSON(w, http.StatusOK, failEnvelope(err))
+		return
+	}
+	w.Header().Set("Cache-Control", "no-store")
+	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"key": key}))
+}
+
 // handleRecoveryKitAck records that the user has stored the recovery kit, which
 // dismisses the dashboard nag. It flips ONLY that flag, so acknowledging never
 // overwrites unrelated settings changes made elsewhere (a full-settings
