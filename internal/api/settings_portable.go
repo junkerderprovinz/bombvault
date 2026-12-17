@@ -259,24 +259,27 @@ func redactedLocations(exp settingsExport) []string {
 }
 
 // handleExportSettings streams the portable settings/off-site/credentials envelope
-// as a downloadable JSON attachment. GET /api/settings/export?includeCredentials=
-// true|false (default false). The body is never logged.
+// as a downloadable JSON attachment. GET /api/settings/export, with an optional
+// X-Settings-Password header. The body is never logged.
 //
 // The plain export carries no secret: toView blanks the metrics/widget tokens,
 // buildSettingsView drops the registry-auth list and the hook commands, and
 // redactExportLocations strips the "user:pass@" a repo location can carry inside
-// its own URL. That last one is the reason this comment used to be wrong — a
-// location was emitted verbatim, and a rest:/s3:/sftp:/b2: location is allowed to
-// hold a live password. With all three closed the plain file is served behind the
+// its own URL. With all three closed the plain file is served behind the
 // session authGate like every other /api route.
 //
-// The CREDENTIALED export is a different animal: it hands out the decrypted S3
-// keys, the restic-REST password, the WHOLE rclone config, the SMTP password and
+// The credentialed export is a different animal: it hands out the decrypted S3
+// keys, the restic-REST password, the whole rclone config, the SMTP password and
 // the Matrix access token. That is the recovery kit's class of payload, so it
 // takes the recovery kit's gate: a paired phone's session does not reach it.
+// The password in X-Settings-Password decides: with one the file carries the
+// credentials and is locked with it, without one it carries none. An older
+// client's includeCredentials=true only asks for the gate, so it gets the plain
+// file.
 func (h *Handler) handleExportSettings(w http.ResponseWriter, r *http.Request) {
-	withCredentials := truthy(r.URL.Query().Get("includeCredentials"))
-	if withCredentials && !h.requireSignIn(w, r, "exporting settings with credentials") {
+	password := r.Header.Get(settingsPasswordHeader)
+	withCredentials := password != ""
+	if (withCredentials || truthy(r.URL.Query().Get("includeCredentials"))) && !h.requireSignIn(w, r, "exporting settings with credentials") {
 		return
 	}
 
@@ -359,7 +362,7 @@ func (h *Handler) handleExportSettings(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, failEnvelope(err))
 		return
 	}
-	if password := r.Header.Get(settingsPasswordHeader); password != "" {
+	if password != "" {
 		if body, err = lockSettings(body, password); err != nil {
 			writeJSON(w, http.StatusOK, failEnvelope(err))
 			return

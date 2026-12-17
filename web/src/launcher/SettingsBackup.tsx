@@ -256,7 +256,7 @@ export function BackupControls({ t, restore, send }: { t: T; restore?: RestoreSt
         t={t}
         open={exporting}
         title={t("settingsFile.export")}
-        hint={t("settingsFile.passwordHint")}
+        hint={t("settingsIO.passwordHint")}
         again
         onSubmit={(password) => {
           send({ op: "exportSettings", password, launcher: collectLook(localStorage) });

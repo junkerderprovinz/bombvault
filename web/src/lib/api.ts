@@ -2524,8 +2524,8 @@ export function putSettings(settings: Settings, revision?: string): Promise<PutS
  * browser download of bombvault-settings-<date>.json. Returns null on success, or
  * the backend's error text on failure.
  *
- * With `includeCredentials` the file also carries the DECRYPTED off-site and
- * notification secrets, making it as sensitive as the recovery kit.
+ * With a `password` the file also carries the off-site and notification
+ * secrets and comes locked with it. Without one it holds the settings only.
  *
  * Both success AND the graceful failure envelope answer HTTP 200 with a JSON
  * body, so the two can't be told apart by status or content-type; only the
@@ -2533,9 +2533,9 @@ export function putSettings(settings: Settings, revision?: string): Promise<PutS
  * read the filename from it), mirroring downloadRecoveryKit's fetch-then-blob
  * pattern via globalThis so a broken DOM-lib resolution can't flag the globals.
  */
-export async function exportSettings(includeCredentials: boolean): Promise<string | null> {
+export async function exportSettings(password = ""): Promise<string | null> {
   const g = globalThis as unknown as {
-    fetch(url: string): Promise<{
+    fetch(url: string, init?: { headers: Record<string, string> }): Promise<{
       ok: boolean;
       status: number;
       headers: { get(name: string): string | null };
@@ -2557,7 +2557,10 @@ export async function exportSettings(includeCredentials: boolean): Promise<strin
     };
   };
   try {
-    const res = await g.fetch(withinBase(`/api/settings/export?includeCredentials=${includeCredentials ? "true" : "false"}`));
+    const res = await g.fetch(
+      withinBase("/api/settings/export"),
+      password ? { headers: { [SETTINGS_PASSWORD_HEADER]: password } } : undefined
+    );
     const disposition = res.headers.get("content-disposition") ?? "";
     // A failure answers a plain JSON envelope with no attachment header; only the
     // real file streams as an attachment.
@@ -2591,8 +2594,12 @@ export async function exportSettings(includeCredentials: boolean): Promise<strin
  * writing anything, returning a summary of what an apply would change. `fileText`
  * is the raw JSON text read from the picked file, sent through as the request body.
  */
-export function importSettingsPreview(fileText: string): Promise<ImportSettingsResponse> {
-  return fetchJSON("/api/settings/import", { method: "POST", body: fileText });
+export function importSettingsPreview(fileText: string, password = ""): Promise<ImportSettingsResponse> {
+  return fetchJSON("/api/settings/import", {
+    method: "POST",
+    body: fileText,
+    headers: password ? { [SETTINGS_PASSWORD_HEADER]: password } : undefined,
+  });
 }
 
 /**
@@ -2612,12 +2619,12 @@ export function importSettingsApply(fileText: string, password = ""): Promise<Im
 /** The header that carries a settings file's password, so it stays out of the URL. */
 const SETTINGS_PASSWORD_HEADER = "X-Settings-Password";
 
-/** exportSettingsFile fetches every setting with the credentials, locked with
- *  `password` unless it is empty, as the file to save. It rejects with the
- *  failure in words. */
+/** exportSettingsFile fetches every setting as the file to save, with the
+ *  credentials and locked with `password` unless it is empty. It rejects with
+ *  the failure in words. */
 export async function exportSettingsFile(password: string): Promise<Blob> {
   const res = await send(
-    "/api/settings/export?includeCredentials=true",
+    "/api/settings/export",
     password ? { headers: { [SETTINGS_PASSWORD_HEADER]: password } } : undefined
   );
   // A refusal answers a JSON envelope at 200 too, and only the file comes as an attachment.

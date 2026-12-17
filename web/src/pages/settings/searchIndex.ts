@@ -517,7 +517,7 @@ export const SETTINGS_INDEX: Record<SettingsPageId, SearchCard[]> = {
       hint: "settingsIO.desc",
       rows: [
         { key: "settingsIO.exportHeading" },
-        { key: "settingsIO.includeCreds" },
+        { key: "settingsIO.passwordHint" },
         { key: "export.encrypt.enable", hint: "export.encrypt.hint" },
         { key: "export.encrypt.recipients", hint: "export.encrypt.recipientsHint" },
         { key: "settingsIO.importHeading", hint: "settingsIO.importHint" },

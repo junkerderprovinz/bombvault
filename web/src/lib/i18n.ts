@@ -4046,9 +4046,8 @@ export const en = {
   "settingsIO.desc":
     "Save this instance's configuration to a file, or load a file exported earlier into this instance. Only settings and off-site storage locations are moved. Your backups, snapshots and history are not affected.",
   "settingsIO.exportHeading": "Export",
-  "settingsIO.includeCreds": "Include credentials (off-site, notification and MQTT broker secrets)",
-  "settingsIO.credsWarning":
-    "With credentials, this file is as sensitive as your recovery kit: it holds your off-site, notification and MQTT broker secrets in readable form. Store it somewhere safe.",
+  "settingsIO.passwordHint":
+    "With a password, everything goes into the file encrypted, passwords and credentials included. Without one, only your settings go in.",
   "settingsIO.exportButton": "Export settings",
   // The import button names the action, like the export button beside it, so
   // the two read as one mirrored pair. The hidden <input type="file"> needs no
@@ -4081,7 +4080,7 @@ export const en = {
   "settingsIO.importFailed": "Import failed",
   "settingsIO.problem.version": "This file has format version {n}, which this version of BombVault cannot read.",
   "settingsIO.problem.unreadable": "This is not a BombVault settings file, or it is empty.",
-  "settingsIO.problem.password": "This file is locked with a password. Unlock it with age -d first, then import the unlocked file.",
+  "settingsIO.problem.password": "This file is locked with a password. Type it in and try again.",
   "settingsIO.problem.schedule": "A schedule in the file cannot be read, or repeats in a way this version does not offer for it.",
   "settingsIO.problem.path": "BombVault refuses a path in the file's settings.",
   "settingsIO.problem.setting": "The setting {name} in the file holds a value this version does not accept.",
@@ -4500,7 +4499,6 @@ export const en = {
   "settingsFile.welcomeBefore": "Used BombVault before? \"Restore settings\" brings your servers back from a backup file.",
   "settingsFile.password": "Password",
   "settingsFile.passwordRepeat": "Password again",
-  "settingsFile.passwordHint": "Optional. A password locks the pairing secret inside the file. Without one it stays out, and you type your twelve recovery words when you restore.",
   "settingsFile.mismatch": "The two passwords don't match.",
   "settingsFile.locked": "This file has a password. Enter it and the pairing comes back with your settings.",
   "settingsFile.wrong": "That password doesn't open this file.",
@@ -6476,8 +6474,6 @@ export const en = {
   "desk.continue": "Continue",
   "desktop.plansItself": "{server} sees this computer as a member. It goes on with its own plan until you turn on Let this server plan it for this computer on {server}.",
   "desktop.restoreWhere": "What you bring back lands in {where}.",
-  "settingsIO.includeCredsDesktop": "Include sign-ins (secrets of your storage locations and notifications)",
-  "settingsIO.credsWarningDesktop": "With sign-ins this file is as sensitive as your recovery kit: it holds the secrets of your storage locations and notifications in plain text. Keep it somewhere safe.",
   "desktop.restoreList": "Your backups",
   "desktop.restoreEmpty": "Nothing to bring back yet",
   "desktop.emergencyLink": "Computer lost or set up again? Bring it back with your recovery kit",
@@ -10680,9 +10676,8 @@ export const de: Translations = {
   "settingsIO.desc":
     "Speichere die Konfiguration dieser Instanz in einer Datei oder lade eine zuvor exportierte Datei in diese Instanz. Es werden nur Einstellungen und Off-site-Speicherorte übertragen. Deine Sicherungen, Snapshots und der Verlauf bleiben unberührt.",
   "settingsIO.exportHeading": "Export",
-  "settingsIO.includeCreds": "Zugangsdaten einschließen (Off-site-, Benachrichtigungs- und MQTT-Broker-Geheimnisse)",
-  "settingsIO.credsWarning":
-    "Mit Zugangsdaten ist diese Datei so sensibel wie dein Recovery-Kit: Sie enthält deine Off-site-, Benachrichtigungs- und MQTT-Broker-Geheimnisse im Klartext. Bewahre sie sicher auf.",
+  "settingsIO.passwordHint":
+    "Mit Passwort kommt alles verschlüsselt in die Datei, auch Passwörter und Zugangsdaten. Ohne Passwort nur deine Einstellungen.",
   "settingsIO.exportButton": "Einstellungen exportieren",
   "settingsIO.importButton": "Einstellungen importieren",
   "settingsIO.exporting": "Exportiere…",
@@ -10712,7 +10707,7 @@ export const de: Translations = {
   "settingsIO.importFailed": "Import fehlgeschlagen",
   "settingsIO.problem.version": "Diese Datei hat das Format {n}, das diese BombVault-Version nicht lesen kann.",
   "settingsIO.problem.unreadable": "Das ist keine BombVault-Einstellungsdatei, oder sie ist leer.",
-  "settingsIO.problem.password": "Diese Datei ist mit einem Passwort gesperrt. Entsperr sie zuerst mit age -d und importier dann die entsperrte Datei.",
+  "settingsIO.problem.password": "Diese Datei ist mit einem Passwort gesperrt. Gib es ein und versuch es noch einmal.",
   "settingsIO.problem.schedule": "Ein Zeitplan in der Datei lässt sich nicht lesen oder wiederholt sich auf eine Art, die diese Version dafür nicht anbietet.",
   "settingsIO.problem.path": "BombVault lehnt einen Pfad in den Einstellungen der Datei ab.",
   "settingsIO.problem.setting": "Die Einstellung {name} in der Datei hat einen Wert, den diese Version nicht annimmt.",
@@ -11130,7 +11125,6 @@ export const de: Translations = {
   "settingsFile.welcomeBefore": "Schon mal BombVault benutzt? „Einstellungen wiederherstellen“ holt deine Server aus einer Sicherungsdatei zurück.",
   "settingsFile.password": "Passwort",
   "settingsFile.passwordRepeat": "Passwort wiederholen",
-  "settingsFile.passwordHint": "Freiwillig. Ein Passwort sperrt das Kopplungsgeheimnis in der Datei. Ohne bleibt es draußen, und du tippst beim Wiederherstellen deine zwölf Wiederherstellungswörter.",
   "settingsFile.mismatch": "Die beiden Passwörter stimmen nicht überein.",
   "settingsFile.locked": "Diese Datei hat ein Passwort. Gib es ein, dann kommt die Kopplung mit deinen Einstellungen zurück.",
   "settingsFile.wrong": "Mit diesem Passwort geht die Datei nicht auf.",
@@ -13106,8 +13100,6 @@ export const de: Translations = {
   "desk.continue": "Weiter",
   "desktop.plansItself": "{server} führt diesen Computer als Mitglied. Er sichert nach seinem eigenen Plan, bis du auf {server} bei diesem Computer „Von diesem Server planen lassen“ einschaltest.",
   "desktop.restoreWhere": "Was du zurückholst, landet in {where}.",
-  "settingsIO.includeCredsDesktop": "Zugangsdaten einschließen (Geheimnisse deiner Speicherorte und Benachrichtigungen)",
-  "settingsIO.credsWarningDesktop": "Mit Zugangsdaten ist diese Datei so sensibel wie dein Recovery-Kit: Sie enthält die Geheimnisse deiner Speicherorte und Benachrichtigungen im Klartext. Bewahre sie sicher auf.",
   "desktop.restoreList": "Deine Sicherungen",
   "desktop.restoreEmpty": "Noch gibt es nichts zum Zurückholen",
   "desktop.emergencyLink": "Computer verloren oder neu aufgesetzt? Mit deinem Recovery-Kit zurückholen",

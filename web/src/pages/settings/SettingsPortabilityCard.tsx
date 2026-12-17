@@ -2,6 +2,7 @@
 import { Button } from "../../components/Button";
 import { CheckDraw } from "../../components/CheckDraw";
 import { InfoBubble } from "../../components/InfoBubble";
+import { PasswordField } from "@glimstone/react/PasswordField";
 import { IconExport, IconImport } from "../../components/glyphs";
 import {
   excludeFromTarget,
@@ -13,12 +14,12 @@ import {
 } from "../../lib/api";
 import { type TranslationKey, useT } from "../../lib/i18n";
 import { useToast } from "../../lib/toast";
-import { useDesktopApp } from "../../lib/usePlatform";
 import { Rows, SettingRow } from "../../components/storage/rows";
-import { Card, SubCard, ToggleRow } from "./shared";
+import { Card, SubCard } from "./shared";
 import { NewTargetPreviewLines } from "../../components/placement/NewTargetQuestion";
 import { domainLabel, formatList } from "../../lib/placement";
 import { importProblemText } from "../../lib/importProblems";
+import { settingsLocked } from "../../lib/settingsBackup";
 import { placementErrorText } from "../../lib/placementCodes";
 import { placementChanged } from "../../lib/placementEvents";
 import { useRef, useState, type ReactNode } from "react";
@@ -58,13 +59,18 @@ export function SettingsPortabilityCard({
   // Supplied by SettingsPage rather than called from here: an apply replaces
   // the whole configuration, so the page that holds the save baseline has to be
   // the one that performs it and adopts the result. See applyImportedSettings.
-  applyImport: (fileText: string) => Promise<ImportSettingsResponse>;
+  applyImport: (fileText: string, password: string) => Promise<ImportSettingsResponse>;
   /** What else belongs to an export, between it and the import. */
   children?: ReactNode;
 }) {
   const { push } = useToast();
-  const [includeCreds, setIncludeCreds] = useState(true);
   const [exporting, setExporting] = useState(false);
+  // With a password the file carries the credentials, locked with it.
+  const [exportPassword, setExportPassword] = useState("");
+  const [exportConfirmed, setExportConfirmed] = useState(false);
+  const [importPassword, setImportPassword] = useState("");
+  // The text of a picked file that is locked and waits for its password.
+  const [lockedText, setLockedText] = useState<string | null>(null);
   // GlimStone standing rule (jdp, live review, emphatic — "Wenn etwas
   // fehlschlägt soll der Toggle/Button kurz zittern. Systemweit!!"): a failed
   // action shows its message via a TOAST, never as permanent page text, and
@@ -89,12 +95,13 @@ export function SettingsPortabilityCard({
   const [preview, setPreview] = useState<ImportSettingsSummary | null>(null);
   const [pendingText, setPendingText] = useState<string | null>(null);
   const { lang } = useT();
-  const desktopApp = useDesktopApp();
   const [exclusions, setExclusions] = useState<Record<string, NewTargetExclusion>>({});
 
   function resetImport() {
     setPreview(null);
     setPendingText(null);
+    setLockedText(null);
+    setImportPassword("");
     setImportDone(false);
     setExclusions({});
     if (fileInputRef.current) fileInputRef.current.value = "";
@@ -104,7 +111,7 @@ export function SettingsPortabilityCard({
     setExporting(true);
     // Backend-provided error text (if any) is shown verbatim BY DESIGN — the API
     // answers English and is not translated client-side.
-    const err = await exportSettings(includeCreds);
+    const err = await exportSettings(exportPassword);
     setExporting(false);
     if (err) {
       push(err, "fail");
@@ -118,22 +125,45 @@ export function SettingsPortabilityCard({
     setImportDone(false);
     setPreview(null);
     setExclusions({});
+    setLockedText(null);
     setImportBusy("reading");
     try {
       const text = await file.text();
-      const res = await importSettingsPreview(text);
-      if (res.ok && res.summary) {
-        setPendingText(text);
-        setPreview(res.summary);
-      } else {
-        push(importProblemText(t, lang, res) ?? placementErrorText(t, lang, res, "settingsIO.importFailed"), "fail");
-        bumpShake("chooseFile");
+      if (settingsLocked(text)) {
+        setLockedText(text);
+        return;
       }
+      await previewText(text, "");
     } catch (err) {
       push(err instanceof Error ? err.message : String(err), "fail");
       bumpShake("chooseFile");
     } finally {
       setImportBusy("idle");
+    }
+  }
+
+  async function handleUnlock() {
+    if (!lockedText) return;
+    setImportBusy("reading");
+    try {
+      await previewText(lockedText, importPassword);
+    } catch (err) {
+      push(err instanceof Error ? err.message : String(err), "fail");
+      bumpShake("chooseFile");
+    } finally {
+      setImportBusy("idle");
+    }
+  }
+
+  async function previewText(text: string, password: string) {
+    const res = await importSettingsPreview(text, password);
+    if (res.ok && res.summary) {
+      setPendingText(text);
+      setPreview(res.summary);
+      setLockedText(null);
+    } else {
+      push(importProblemText(t, lang, res) ?? placementErrorText(t, lang, res, "settingsIO.importFailed"), "fail");
+      bumpShake("chooseFile");
     }
   }
 
@@ -156,11 +186,12 @@ export function SettingsPortabilityCard({
     const applied = preview;
     setImportBusy("applying");
     try {
-      const res = await applyImport(pendingText);
+      const res = await applyImport(pendingText, importPassword);
       if (res.ok) {
         setImportDone(true);
         setPreview(null);
         setPendingText(null);
+        setImportPassword("");
         if (fileInputRef.current) fileInputRef.current.value = "";
         await excludeChosen(applied);
       } else {
@@ -176,6 +207,7 @@ export function SettingsPortabilityCard({
   }
 
   const busy = importBusy !== "idle" || exporting;
+  const exportBlocked = exportPassword !== "" && !exportConfirmed;
 
   // The card's four buttons take its hue, as every control in a hued card does.
   const hueOn = hueIndex !== undefined;
@@ -186,16 +218,14 @@ export function SettingsPortabilityCard({
         <h3 className="text-xs font-semibold text-stone-textSub uppercase tracking-widest">
           {t("settingsIO.exportHeading")}
         </h3>
-        <ToggleRow
-          label={t(desktopApp ? "settingsIO.includeCredsDesktop" : "settingsIO.includeCreds")}
-          checked={includeCreds}
-          onChange={setIncludeCreds}
+        <PasswordField
+          aria-label={t("settingsFile.password")}
+          value={exportPassword}
+          onChange={(e) => setExportPassword(e.currentTarget.value)}
+          confirm
+          onConfirmedChange={setExportConfirmed}
+          note={t("settingsIO.passwordHint")}
         />
-        {includeCreds && (
-          <div className="rounded-card bg-statusWarnBg px-3 py-2.5 text-xs text-statusWarn leading-relaxed">
-            {t(desktopApp ? "settingsIO.credsWarningDesktop" : "settingsIO.credsWarning")}
-          </div>
-        )}
         <Button
           key={shake.export || 0}
           label={t("settingsIO.exportButton")}
@@ -206,7 +236,7 @@ export function SettingsPortabilityCard({
           tone="accent"
           glyph={<IconExport />}
           onClick={() => void handleExport()}
-          disabled={busy}
+          disabled={busy || exportBlocked}
           busy={exporting}
           title={exporting ? t("settingsIO.exporting") : undefined}
           className={`glim-btn-wrap self-end ${shake.export ? "glim-shake" : ""}`}
@@ -241,6 +271,27 @@ export function SettingsPortabilityCard({
           title={importBusy === "reading" ? t("settingsIO.reading") : undefined}
           className={`glim-btn-wrap self-end ${shake.chooseFile ? "glim-shake" : ""}`}
         />
+
+        {lockedText && (
+          <div className="flex flex-col gap-3">
+            <PasswordField
+              aria-label={t("settingsFile.password")}
+              value={importPassword}
+              onChange={(e) => setImportPassword(e.currentTarget.value)}
+              autoComplete="current-password"
+            />
+            <Button
+              label={t("settingsFile.import")}
+              labelKey="settingsFile.import"
+              tone="accent"
+              glyph={<IconImport />}
+              onClick={() => void handleUnlock()}
+              disabled={busy || importPassword === ""}
+              hueIndex={hueIndex}
+              className="glim-btn-wrap self-end"
+            />
+          </div>
+        )}
 
         {/* Preview + confirmation before anything is written. */}
         {preview && (
