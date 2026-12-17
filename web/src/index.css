@@ -2368,7 +2368,7 @@ body {
 }
 .glim-start-card {
   width: min(32rem, 100%);
-  min-height: 42rem;
+  min-height: 47rem;
 }
 .glim-start-card > [data-start-footer] { margin-top: auto; }
 .glim-start-picture {

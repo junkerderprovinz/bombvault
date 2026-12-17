@@ -10,6 +10,9 @@ import { IconEye, IconEyeOff } from "../glyphs";
 import { IconCopy } from "../navGlyphs";
 
 /** The key in blocks of eight, which is easier to read aloud and to compare. */
+// The height a finger needs, as the other actions of the overview rows take it.
+const TOUCH = "pointer-coarse:[--btn-h:2.75rem]";
+
 function inBlocks(key: string): string {
   return key.match(/.{1,8}/g)?.join(" ") ?? key;
 }
@@ -50,6 +53,7 @@ export function BackupKeyReveal() {
           question={t("backupKey.ask")}
           glyph={<IconEye />}
           busy={busy}
+          className={TOUCH}
           onConfirm={() => void load()}
         />
         {failed && (
@@ -71,8 +75,8 @@ export function BackupKeyReveal() {
         onFocus={(e) => e.currentTarget.select()}
         className="w-[36rem] max-w-full min-w-0 rounded-control bg-stone-surface2 px-3 py-1.5 text-start font-mono text-xs tracking-wide text-stone-text glim-field-focus"
       />
-      <Button label={t("common.copy")} labelKey="common.copy" glyph={<IconCopy />} onClick={() => void copy()} />
-      <Button label={t("backupKey.hide")} labelKey={null} glyph={<IconEyeOff />} tone="neutral" onClick={() => setKey(null)} />
+      <Button className={TOUCH} label={t("common.copy")} labelKey="common.copy" glyph={<IconCopy />} onClick={() => void copy()} />
+      <Button className={TOUCH} label={t("backupKey.hide")} labelKey={null} glyph={<IconEyeOff />} tone="neutral" onClick={() => setKey(null)} />
     </div>
   );
 }

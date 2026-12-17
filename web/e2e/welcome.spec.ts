@@ -188,11 +188,11 @@ test("a new install opens on the welcome page", async ({ page }) => {
   await expect(step(page, "backup")).toContainText("First backup");
 });
 
-test("the two buttons stand at the taller height, the way forward last", async ({ page }) => {
+test("the buttons stand at the taller height, the way forward last", async ({ page }) => {
   await stage(page);
   await openApp(page);
 
-  const restore = (await page.getByRole("button", { name: "Restore from a backup" }).boundingBox())!;
+  const restore = (await page.getByRole("button", { name: "I already have backups" }).boundingBox())!;
   const start = (await page.getByRole("button", { name: "Let's go" }).boundingBox())!;
   expect(restore.height).toBeGreaterThanOrEqual(39.5);
   expect(Math.abs(restore.height - start.height)).toBeLessThanOrEqual(0.5);

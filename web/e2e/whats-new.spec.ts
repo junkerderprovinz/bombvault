@@ -291,7 +291,7 @@ test("nothing is marked during the first start, though the browser saw an older 
   test.skip(testInfo.project.name !== "desktop-1280", "what decides it is the same at every width");
   await stage(page, { firstStart: true });
   await openUpdated(page, "/welcome");
-  await expect(page.getByRole("button", { name: "Restore from a backup" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "I already have backups" })).toBeVisible();
   await expect(dots(page)).toHaveCount(0);
   await page.goto("/settings/info");
   await expect(page.locator('[data-new="settings-version"]')).toBeVisible();
