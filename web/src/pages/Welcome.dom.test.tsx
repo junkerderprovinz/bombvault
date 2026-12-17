@@ -151,11 +151,11 @@ describe("the three steps on the welcome page", () => {
   });
 });
 
-describe("the two buttons of the welcome page", () => {
+describe("the buttons of the welcome page", () => {
   it("stand at the taller height, the way forward last", async () => {
     await open();
 
-    const restore = screen.getByRole("button", { name: en["welcome.restore"] });
+    const restore = screen.getByRole("button", { name: en["welcome.haveBackups"] });
     const start = screen.getByRole("button", { name: en["welcome.start"] });
     expect(restore.className).toContain("glim-btn-key");
     expect(start.className).toContain("glim-btn-key");
@@ -164,21 +164,16 @@ describe("the two buttons of the welcome page", () => {
     expect(restore.compareDocumentPosition(start) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it("lead to the Restore page and to the first steps on the overview", async () => {
-    await open();
-    fireEvent.click(screen.getByRole("button", { name: en["welcome.restore"] }));
-    expect(where()).toBe("/restore");
-
-    cleanup();
+  it("lead to the first steps on the overview", async () => {
     await open();
     fireEvent.click(screen.getByRole("button", { name: en["welcome.start"] }));
     expect(where()).toBe("/dashboard");
   });
 
-  it("lead from I already have backups straight into the emergency wizard", async () => {
+  it("offer one way to existing backups, and it leads straight into the emergency wizard", async () => {
     await open();
     fireEvent.click(screen.getByRole("button", { name: en["welcome.haveBackups"] }));
-    expect(screen.getByTestId("where").textContent).toBe("/restore");
+    expect(where()).toBe("/restore");
     expect(screen.getByTestId("where").dataset.search).toBe("?emergency=access");
   });
 });

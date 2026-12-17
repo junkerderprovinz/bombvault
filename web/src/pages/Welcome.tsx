@@ -124,13 +124,6 @@ function FirstStart({ items }: { items: BackupItem[] }) {
       </div>
       <div className="flex flex-wrap justify-center gap-3">
         <Button
-          label={t("welcome.restore")}
-          labelKey="welcome.restore"
-          glyph={<IconRecovery />}
-          className="glim-btn-key"
-          onClick={() => navigate("/restore")}
-        />
-        <Button
           label={t("welcome.haveBackups")}
           labelKey="welcome.haveBackups"
           glyph={<IconRecovery />}
@@ -146,7 +139,7 @@ function FirstStart({ items }: { items: BackupItem[] }) {
           onClick={() => navigate("/dashboard")}
         />
       </div>
-      <p className="text-base text-stone-textSub">{t("welcome.restoreHint")}</p>
+      <p className="text-base text-stone-textSub">{t("welcome.haveBackupsSub")}</p>
     </div>
   );
 }

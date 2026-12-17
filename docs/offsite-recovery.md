@@ -568,7 +568,7 @@ A rest-server you run by hand works too: add it with **Add storage location** as
 
 ## Emergency wizard {#emergency}
 
-The **Emergency wizard** brings back a server that is gone or was set up again. It starts on the **Restore** page under **Emergency**, and from **Restore from a backup** on the welcome page of a new install. It runs in four steps: **Access**, **Settings**, **Selection** and **Restore**.
+The **Emergency wizard** brings back a server that is gone or was set up again. It starts on the **Restore** page under **Emergency**, and from **I already have backups** on the welcome page of a new install. It runs in four steps: **Access**, **Settings**, **Selection** and **Restore**.
 
 1. **Access.** Show BombVault the key of the old backups, in one of three ways:
     - **Upload recovery kit**: the file you downloaded during setup. It holds the key and every storage location, and BombVault fills in the rest from it. A kit sealed with age asks for the identity it was sealed for. It is used once and not stored.
@@ -590,7 +590,7 @@ A shared repository from the kit shows among the places as **Shared repository a
 The server TOWER died with its disks. It kept 23 containers and 2 VMs, and copied them and its self-backup to Backblaze B2. You have `bombvault-recovery-kit.md` from your password manager and a new box with Unraid on it. Its old `APP_KEY` is gone, and you do not need it.
 
 1. **Install BombVault** on the new box as on any new install. It makes a new key of its own. Set the VM link up under **Settings, Integrations, Host SSH** if you want the VMs back, because a VM restore needs it.
-2. **Start the wizard.** On **Welcome to BombVault**, choose **Restore from a backup**. On the Restore page, choose **Start the emergency wizard** under **Emergency**.
+2. **Start the wizard.** On **Welcome to BombVault**, choose **I already have backups**. It opens the wizard on the Restore page.
 3. **Access.** Choose **Upload recovery kit** and drop the file. BombVault tries its key on every storage location and says, for example, **Recovery kit read. Its key opens 0 of 2 storage locations.** The local folder says **not found**, since the disk died, and Backblaze B2 says **sign-in missing**.
 4. **Save sign-ins.** The kit carries the sign-in of every location. Press **Save sign-ins**, and the locations are tried again, so Backblaze B2 now says **readable**. A kit written before 10.5 holds only the default sign-in. Where a location still says **sign-in missing**, enter its sign-in under **Enter a missing sign-in** and press **Try the storage locations again**.
 5. **Take the key over.** This server now writes its backups with the old key, so the new backups fit the old ones. It keeps its own `APP_KEY`. **Undo the takeover** works until the first backup has run.

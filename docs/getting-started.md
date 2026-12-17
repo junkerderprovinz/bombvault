@@ -151,7 +151,7 @@ The template also mounts the Docker socket, the flash (`/boot`) and the **Host D
 ![The First steps card with its three steps, the second one open.](assets/screenshots/getting-started/first-steps-dark.png#only-dark)
 ![The First steps card with its three steps, the second one open.](assets/screenshots/getting-started/first-steps-light.png#only-light)
 
-Used BombVault before? **Restore from a backup** on the welcome page opens the Restore page, where the **Emergency wizard** brings back the settings, containers, VMs and folders of a lost server. See [Off-site & recovery](offsite-recovery.md#emergency).
+Used BombVault before? **I already have backups** on the welcome page opens the **Emergency wizard**, which brings back the settings, containers, VMs and folders of a lost server. See [Off-site & recovery](offsite-recovery.md#emergency).
 
 !!! tip "Optional: pick a backup order"
     If some containers should always be backed up before others (for example a database before the app that uses it), open the **Order** card under **Settings, Schedule** and drag them into the sequence you want. Scheduled runs and the full backup then follow it. Anything you leave unordered is backed up most overdue first.
