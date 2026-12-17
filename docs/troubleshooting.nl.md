@@ -12,7 +12,7 @@ BombVault serveert standaard HTTPS op poort `3443` (zelfondertekend certificaat)
 
 ## Ik ben mijn APP_KEY kwijt {#i-lost-my-app_key}
 
-`APP_KEY` leidt het wachtwoord van het restic-repository af. Zonder hem, zonder de herstelkit en zonder bewaarkopie van de sleutel in je groep zijn versleutelde back-ups niet te herstellen. Daarom toont het overzicht **Bewaar je herstelkit** tot je haar hebt gedownload. Zie [Off-site en herstel](offsite-recovery.md#recovery-kit). Genereer een sleutel met `openssl rand -hex 32` en bewaar hem buiten de server voordat je op een back-up vertrouwt.
+`APP_KEY` leidt het wachtwoord van het restic-repository af. Zonder hem, zonder de herstelkit en zonder bewaarkopie van de sleutel in je groep zijn versleutelde back-ups niet te herstellen. Daarom toont het overzicht **Bewaar je herstelkit** tot je haar hebt gedownload. Zie [Off-site en herstel](offsite-recovery.md#recovery-kit). BombVault maakt de sleutel zelf bij de eerste start en bewaart hem in `/config/app.key`. Download de herstelkit en bewaar die buiten de server voordat je op een back-up vertrouwt.
 
 ## Ik ben het inlogwachtwoord vergeten {#i-forgot-the-login-password}
 

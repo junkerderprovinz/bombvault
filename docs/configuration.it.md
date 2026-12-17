@@ -6,7 +6,7 @@ Questa pagina tratta le variabili d'ambiente del container, i mount forniti dal 
 
 | Variabile | Obbligatoria | Descrizione |
 |---|---|---|
-| `APP_KEY` | **Sì** | Segreto esadecimale di 32 byte (64 caratteri esadecimali) usato per derivare la password del repository restic. Generalo con `openssl rand -hex 32`. Conservalo con cura: perderlo rende i backup cifrati irrecuperabili. |
+| `APP_KEY` | No | Non serve in una nuova installazione: BombVault crea una chiave propria al primo avvio e la conserva in `/config/app.key`. Una `APP_KEY` esistente (64 caratteri esadecimali) funziona ancora e al primo avvio viene copiata in `/config/app.key`. Se entrambe sono impostate e differiscono, BombVault rifiuta di avviarsi. Conserva con cura il kit di ripristino: perdere la chiave rende i backup cifrati irrecuperabili. |
 | `LIBVIRT_HOST` | Per VM e dataset ZFS | Host Unraid raggiunto via SSH per i backup di VM e dataset ZFS (campo del template **Host SSH: Address**, predefinito `host.docker.internal`). Il template precompila il segnaposto `192.168.x.x`, che conta come non impostato. Usa l'IP LAN del tuo Unraid, obbligatorio su una rete personalizzata `br0.x`. Quando `host.docker.internal` non si risolve, come in un'app TrueNAS, e nemmeno `LIBVIRT_URI` nomina un host, BombVault usa il gateway predefinito del container e il log di avvio lo nomina. |
 | `LIBVIRT_SSH_PORT` | No | Porta SSH dell'host per i backup di VM e dataset ZFS (campo del template **Host SSH: Port**, predefinita `22`). |
 | `LIBVIRT_SSH_USER` | No | Utente SSH sull'host per i backup di VM e dataset ZFS (campo del template **Host SSH: User**, predefinito `root`). |

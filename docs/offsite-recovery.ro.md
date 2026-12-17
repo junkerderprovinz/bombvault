@@ -567,7 +567,7 @@ Un rest-server pe care îl rulezi manual funcționează și el: adaugă-l cu **A
 
 ## Asistent de urgență {#emergency}
 
-**Asistentul de urgență** readuce un server pierdut sau reinstalat. Pornește pe pagina **Restaurare** la **Urgență** și de la **Restaurează dintr-o copie de rezervă** pe pagina de bun venit a unei instalări noi. Rulează în patru pași: **Acces**, **Setări**, **Selecție** și **Restaurare**.
+**Asistentul de urgență** readuce un server pierdut sau reinstalat. Pornește pe pagina **Restaurare** la **Urgență** și de la **Am deja copii de rezervă** pe pagina de bun venit a unei instalări noi. Rulează în patru pași: **Acces**, **Setări**, **Selecție** și **Restaurare**.
 
 1. **Acces.** Arată BombVault cheia vechilor copii, în unul din trei moduri:
     - **Încarcă kitul de recuperare**: fișierul descărcat în timpul configurării. Conține cheia și fiecare destinație, iar BombVault completează restul din el. Un kit sigilat cu age cere identitatea pentru care a fost sigilat. Este folosită o singură dată și nu este stocată.
@@ -588,11 +588,11 @@ Un depozit comun din kit apare printre locuri ca **Depozit comun la** urmat de n
 
 Serverul TOWER a murit odată cu discurile lui. Ținea 23 de containere și 2 VM-uri și le copiase, împreună cu Auto-backup, la Backblaze B2. Ai `bombvault-recovery-kit.md` din managerul tău de parole și o stație nouă cu Unraid. Vechiul ei `APP_KEY` a dispărut, și nu ai nevoie de el.
 
-1. **Instalează BombVault** pe stația nouă și dă-i un `APP_KEY` nou, ca la orice instalare nouă. Configurează legătura VM la **Setări, Integrări, Host SSH** dacă vrei VM-urile înapoi, pentru că o restaurare de VM are nevoie de ea.
-2. **Pornește asistentul.** La **Bun venit în BombVault**, alege **Restaurează dintr-o copie de rezervă**. Pe pagina Restaurare, alege **Pornește asistentul de urgență** la **Urgență**.
+1. **Instalează BombVault** pe stația nouă, ca la orice instalare nouă. Își face singur o cheie nouă. Configurează legătura VM la **Setări, Integrări, Host SSH** dacă vrei VM-urile înapoi, pentru că o restaurare de VM are nevoie de ea.
+2. **Pornește asistentul.** La **Bun venit în BombVault**, alege **Am deja copii de rezervă**. Deschide asistentul pe pagina Restaurare.
 3. **Acces.** Alege **Încarcă kitul de recuperare** și trage fișierul. BombVault încearcă cheia lui pe fiecare destinație și spune, de exemplu, **Kit de recuperare citit. Cheia lui deschide 0 din 2 destinații.** Folderul local spune **negăsit**, pentru că discul a murit, iar Backblaze B2 spune **lipsește autentificarea**.
 4. **Salvează credențialele.** Kitul poartă autentificarea fiecărei destinații. Apasă **Salvează credențialele**, iar destinațiile sunt încercate din nou, așa că Backblaze B2 spune acum **lizibilă**. Un kit scris înainte de 10.5 conține doar autentificarea implicită. Acolo unde o destinație spune încă **lipsesc credențialele**, introdu-i autentificarea la **Introdu credențialele lipsă** și apasă **Încearcă din nou destinațiile**.
-5. **Preia cheia.** Acest server își scrie acum copiile cu vechea cheie, deci copiile noi se potrivesc cu cele vechi. Își păstrează propriul `APP_KEY` în șablon. **Anulează preluarea** merge până rulează prima copie de rezervă.
+5. **Preia cheia.** Acest server își scrie acum copiile cu vechea cheie, deci copiile noi se potrivesc cu cele vechi. Își păstrează propriul `APP_KEY`. **Anulează preluarea** merge până rulează prima copie de rezervă.
 6. **Setări.** Pasul se deschide pe locul unde cheia a găsit copia Auto-backup, aici B2, cu adresa deja completată. Alege **Readu setările**, care citește cea mai nouă copie Auto-backup de acolo. BombVault repornește ca s-o aplice, iar asistentul continuă singur. Destinațiile, programările și regulile tale sunt înapoi, și continui să te autentifici cu parola acestui server. Introdu din nou secretele pe care le listează asistentul, de exemplu setările de notificare.
 7. **Selecție.** **Unde sunt copiile de rezervă?** se deschide pe copiile off-site când nu a mai rămas nimic local. BombVault citește fiecare destinație, ca una moartă să nu le ascundă pe celelalte, listează cele 23 de containere și 2 VM-uri și îl restaurează pe fiecare din destinația care ține cel mai nou instantaneu al lui.
 8. **Restaurare.** Pornește **Lasă oprit după aceea**, ceea ce este cel mai sigur după o pierdere totală, și începe. **Ce se întâmplă** spune ce revine. Linia de rezultat spune, de exemplu, **25 restaurate, 0 eșuate. Pornește-le din Copii de rezervă când ai nevoie.**

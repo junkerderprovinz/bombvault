@@ -37,7 +37,7 @@ Nejsnazší cestou je **Community Applications**.
 Nemáš Unraid? BombVault běží i jako prostý kontejner na libovolném hostiteli Dockeru. TrueNAS SCALE má vlastní kroky v [TrueNAS SCALE](#truenas).
 
 1. Stáhni si z repozitáře soubor [`deploy/docker-compose.generic.yml`](https://github.com/junkerderprovinz/bombvault/blob/main/deploy/docker-compose.generic.yml), připravený k úpravám.
-2. Nastav `APP_KEY` (viz níže) a nasměruj svazek Host Data na svůj skutečný kořen dat. Komentáře v souboru provedou obojím.
+2. Nasměruj svazek Host Data na svůj skutečný kořen dat. Komentáře v souboru tě tím provedou.
 3. `docker compose up -d`, poté otevři `https://<ip-hostitele>:3443/`.
 
 V čem se to liší od Unraidu:
@@ -51,7 +51,7 @@ V čem se to liší od Unraidu:
 
 ### TrueNAS SCALE {#truenas}
 
-BombVault je v katalogu aplikací TrueNAS: otevři **Apps, Discover Apps**, vyhledej BombVault a nainstaluj ho. Aplikace z katalogu nemá zálohy datových sad ZFS, protože katalog nepovoluje u Host Data propagaci `rslave`, kterou tyto zálohy potřebují. Pokud je chceš, nainstaluj BombVault místo toho jako vlastní aplikaci: **Apps, Discover Apps** a pak **Install via YAML** v nabídce vedle **Custom App**. YAML níže vychází z položky katalogu ve složce `truenas-apps` v repozitáři a navíc nastavuje `rslave`. Nahraď `tank` svým poolem a vyplň `APP_KEY`, jak popisuje další oddíl.
+BombVault je v katalogu aplikací TrueNAS: otevři **Apps, Discover Apps**, vyhledej BombVault a nainstaluj ho. Aplikace z katalogu nemá zálohy datových sad ZFS, protože katalog nepovoluje u Host Data propagaci `rslave`, kterou tyto zálohy potřebují. Pokud je chceš, nainstaluj BombVault místo toho jako vlastní aplikaci: **Apps, Discover Apps** a pak **Install via YAML** v nabídce vedle **Custom App**. YAML níže vychází z položky katalogu ve složce `truenas-apps` v repozitáři a navíc nastavuje `rslave`. Nahraď `tank` svým poolem.
 
 ```yaml
 services:
@@ -62,7 +62,6 @@ services:
     cap_drop: [ALL]
     cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETPCAP, SETUID, SYS_CHROOT]
     environment:
-      APP_KEY: ""
       PLATFORM: truenas
       HOST_SOURCE_ROOT: /mnt/tank
       HOST_MOUNT_ROOT: /mnt/tank
@@ -98,7 +97,7 @@ Pak otevři `https://<truenas-ip>:30624/`. Co je uvedeno v [V čem se to liší 
 - **Synology:** v Container Manageru vytvoř projekt z compose souboru (DSM 7.2 nebo novější).
 - **Proxmox:** spusť ho ve VM nebo kontejneru LXC, který má Docker.
 
-Bez komentářů je obecný compose soubor krátký. Nahraď `./data` složkou hostitele, která drží data tvých kontejnerů, nastav `HOST_SOURCE_ROOT` na stejnou cestu a vyplň `APP_KEY`:
+Bez komentářů je obecný compose soubor krátký. Nahraď `./data` složkou hostitele, která drží data tvých kontejnerů a nastav `HOST_SOURCE_ROOT` na stejnou cestu:
 
 ```yaml
 services:
@@ -112,7 +111,6 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock
       - ./data:/host/user
     environment:
-      APP_KEY: ""
       PLATFORM: generic
       HOST_SOURCE_ROOT: /host/user
     ports:
@@ -129,20 +127,12 @@ Kontejner se sám nenahradí, takže BombVault aktualizuješ tam, kde jsi ho nai
 - **Docker Compose:** ve složce se svým souborem compose spusť `docker compose pull` a pak `docker compose up -d`.
 - **TrueNAS SCALE, ZimaOS, CasaOS a MOS:** aktualizuj aplikaci na stránce aplikací hostitele, ta stáhne novější image.
 
-## Jediné povinné nastavení {#the-one-required-setting}
+## Klíč {#the-one-required-setting}
 
-Jedinou proměnnou, kterou musíš nastavit, je `APP_KEY`, 32bajtové hex tajemství (64 hex znaků) použité k odvození hesla k restic repozitáři.
+BombVault nepotřebuje žádné nastavení, aby se rozběhl. Při prvním spuštění vytvoří 32bajtové tajemství, `APP_KEY`, a uloží ho do `/config/app.key`, takže svazek `/config` musí zůstat. Z něj se odvozuje heslo k restic repozitáři. `APP_KEY`, který nastavíš sám, dál funguje: při prvním spuštění se zkopíruje do `/config/app.key` a proměnnou pak můžeš odstranit. Pokud proměnná a soubor obsahují různé klíče, BombVault odmítne nastartovat a vypíše oba, takže se nic nepřepíše.
 
-Vygeneruj si jej na libovolném stroji:
-
-```bash
-openssl rand -hex 32
-```
-
-Výsledek vlož do pole `APP_KEY` v šabloně (Unraid), nebo do proměnné prostředí `APP_KEY` v `docker-compose.yml` (běžný Docker host).
-
-!!! danger "Neztrať svůj APP_KEY"
-    Ztráta `APP_KEY` učiní tvé šifrované zálohy neobnovitelnými. Ulož jej na bezpečné místo oddělené od serveru. Jakmile BombVault běží, nastav přihlašovací heslo a stáhni **sadu pro obnovu** v **Nastavení, Obnova** (viz [Mimo lokalitu a obnova](offsite-recovery.md#recovery-kit)). Obsahuje klíč, každý cíl a příkazy resticu.
+!!! danger "Neztrať svůj klíč"
+    Ztráta klíče učiní tvé šifrované zálohy neobnovitelnými. Jakmile BombVault běží, nastav přihlašovací heslo a stáhni **sadu pro obnovu** v **Nastavení, Obnova** (viz [Mimo lokalitu a obnova](offsite-recovery.md#recovery-kit)). Obsahuje klíč, každý cíl a příkazy resticu. **Nastavení, Zabezpečení** umí zobrazit i samotný klíč.
 
 Šablona za tebe také připojí Docker socket, flash (`/boot`) a kořen **Host Data** (`/mnt`). *Zdroje* i *cíle* záloh žijí pod Host Data. Kompletní referenci proměnných a nastavení mimo lokalitu najdeš v [Konfiguraci](configuration.md).
 
@@ -161,7 +151,7 @@ Výsledek vlož do pole `APP_KEY` v šabloně (Unraid), nebo do proměnné prost
 ![Karta První kroky se třemi kroky, druhý je otevřený.](assets/screenshots/getting-started/first-steps-dark.png#only-dark)
 ![Karta První kroky se třemi kroky, druhý je otevřený.](assets/screenshots/getting-started/first-steps-light.png#only-light)
 
-Už jsi BombVault používal? **Obnovit ze zálohy** na uvítací stránce otevře stránku Obnova, kde **Nouzový průvodce** vrátí nastavení, kontejnery, VM a složky ztraceného serveru. Viz [Mimo lokalitu a obnova](offsite-recovery.md#emergency).
+Už jsi BombVault používal? **Už mám zálohy** na uvítací stránce otevře **Nouzového průvodce**, který vrátí nastavení, kontejnery, VM a složky ztraceného serveru. Viz [Mimo lokalitu a obnova](offsite-recovery.md#emergency).
 
 !!! tip "Volitelné: zvol pořadí zálohování"
     Pokud by se některé kontejnery měly vždy zálohovat před ostatními (například databáze před aplikací, která ji používá), otevři kartu **Pořadí** v **Nastavení, Plán** a přetáhni je do požadované sekvence. Naplánované běhy a úplná záloha se jím pak řídí. Cokoli neuspořádaného se zálohuje od nejvíce po termínu.
@@ -171,14 +161,13 @@ Už jsi BombVault používal? **Obnovit ze zálohy** na uvítací stránce otev�
 Tady projdeš čerstvý stroj s Unraidem a několika kontejnery, mezi nimi `plex`, až do chvíle, kdy je první záloha hotová a víš, kde ji najít. Zabere to asi deset minut plus čas první zálohy.
 
 1. **Instalace.** V záložce **Apps** v Unraidu vyhledej **BombVault** a stiskni **Install**.
-2. **Nastav klíč.** Na počítači spusť `openssl rand -hex 32` a vlož těch 64 znaků do pole `APP_KEY` v šabloně. Uchovej si hned kopii ve správci hesel, dřív než cokoli jiného. Stiskni **Apply**.
-3. **Otevři ho.** Jdi na `https://<your-unraid-ip>:3443` a přijmi samopodepsaný certifikát. **Vítej v BombVaultu** vypíše, co našel, třeba 12 kontejnerů, 2 VM a flashku.
-4. **Jdeme na to.** Přehled se otevře s kartou **První kroky**.
-5. **Vyber sekce.** **Kontejnery** jsou zapnuté od začátku. Zapni, co chceš navíc, třeba **Flash**. **Vybrat** otevře seznam nalezených kontejnerů, kde **Pozastavit plán** jeden vynechá, například testovací kontejner, na kterém ti nezáleží. Zapnuté sekce běží každou noc v úplné záloze.
-6. **Přidat cíl.** Každá sekce už má vlastní složku na tomto serveru pod `/mnt/user/bombvault`, takže první záloha má kam jít. Tenhle krok přidá druhé místo a nejbezpečnější je mimo lokalitu. Můžeš to udělat hned podle [příkladu se S3](offsite-recovery.md#example-s3), nebo se k tomu vrátit po první záloze. Karta zůstává až do té doby.
-7. **První záloha.** Otevři **Zálohy** a stiskni **Zálohovat vše nyní**, nebo počkej na noc. Kruh v hlavičce stavu se změní na ukazatel průběhu a počítá položky, třeba **Právě se zálohuje: 3 z 12**. Každý kontejner se zastaví, zatímco se čtou jeho data, a hned potom znovu spustí. Kontejner, jehož data leží na ZFS, stojí jen těch pár vteřin snapshotu. První záloha čte všechno, takže trvá nejdéle. Další ukládají jen to, co se změnilo.
-8. **Zkontroluj ji.** Když kruh říká **Vše zálohováno**, otevři na přehledu **Historie**: každý kontejner má v **Běhy** zelený řádek. Otevři **Zálohy**, klikni na `plex` a podívej se na záložku **Zálohy**: první snapshot tam je a jako místo, které ho drží, je uvedeno **Místní**. O pár minut později záložka **Ověření** ukáže kontrolu obnovy, která obnovila vzorek zálohy a přečetla ho zpět.
-9. **Chraň klíč.** Otevři **Nastavení, Zabezpečení** a nastav přihlašovací heslo. Pak otevři **Nastavení, Obnova** a v **Pro nouzové případy** stiskni **Stáhnout sadu pro obnovu**. Ulož soubor mimo server, vedle kopie `APP_KEY` z kroku 2. Připomínka **Ulož si sadu pro obnovu** na přehledu zmizí, jakmile stiskneš **Uložil jsem ji bezpečně**.
+2. **Otevři ho.** Jdi na `https://<your-unraid-ip>:3443` a přijmi samopodepsaný certifikát. **Vítej v BombVaultu** vypíše, co našel, třeba 12 kontejnerů, 2 VM a flashku.
+3. **Jdeme na to.** Přehled se otevře s kartou **První kroky**.
+4. **Vyber sekce.** **Kontejnery** jsou zapnuté od začátku. Zapni, co chceš navíc, třeba **Flash**. **Vybrat** otevře seznam nalezených kontejnerů, kde **Pozastavit plán** jeden vynechá, například testovací kontejner, na kterém ti nezáleží. Zapnuté sekce běží každou noc v úplné záloze.
+5. **Přidat cíl.** Každá sekce už má vlastní složku na tomto serveru pod `/mnt/user/bombvault`, takže první záloha má kam jít. Tenhle krok přidá druhé místo a nejbezpečnější je mimo lokalitu. Můžeš to udělat hned podle [příkladu se S3](offsite-recovery.md#example-s3), nebo se k tomu vrátit po první záloze. Karta zůstává až do té doby.
+6. **První záloha.** Otevři **Zálohy** a stiskni **Zálohovat vše nyní**, nebo počkej na noc. Kruh v hlavičce stavu se změní na ukazatel průběhu a počítá položky, třeba **Právě se zálohuje: 3 z 12**. Každý kontejner se zastaví, zatímco se čtou jeho data, a hned potom znovu spustí. Kontejner, jehož data leží na ZFS, stojí jen těch pár vteřin snapshotu. První záloha čte všechno, takže trvá nejdéle. Další ukládají jen to, co se změnilo.
+7. **Zkontroluj ji.** Když kruh říká **Vše zálohováno**, otevři na přehledu **Historie**: každý kontejner má v **Běhy** zelený řádek. Otevři **Zálohy**, klikni na `plex` a podívej se na záložku **Zálohy**: první snapshot tam je a jako místo, které ho drží, je uvedeno **Místní**. O pár minut později záložka **Ověření** ukáže kontrolu obnovy, která obnovila vzorek zálohy a přečetla ho zpět.
+8. **Chraň klíč.** Otevři **Nastavení, Zabezpečení** a nastav přihlašovací heslo. Pak otevři **Nastavení, Obnova** a v **Pro nouzové případy** stiskni **Stáhnout sadu pro obnovu**. Ulož soubor mimo server. Připomínka **Ulož si sadu pro obnovu** na přehledu zmizí, jakmile stiskneš **Uložil jsem ji bezpečně**.
 
 Od teď se kontejnery zálohují každou noc. Dobré další kroky, v tomto pořadí: [cíl mimo lokalitu](offsite-recovery.md#example-s3), aby mrtvý server nevzal zálohy s sebou, pak [oznámení](notifications.md), aby se k tobě selhání dostalo, a pak pohled do [Plánů](schedules.md), pokud ti 03:00 nevyhovuje.
 

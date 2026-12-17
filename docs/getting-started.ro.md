@@ -37,7 +37,7 @@ Calea cea mai simplă este prin **Community Applications**.
 Nu ești pe Unraid? BombVault rulează și ca un container obișnuit pe orice gazdă Docker. TrueNAS SCALE are pașii lui proprii la [TrueNAS SCALE](#truenas).
 
 1. Ia din depozit fișierul [`deploy/docker-compose.generic.yml`](https://github.com/junkerderprovinz/bombvault/blob/main/deploy/docker-compose.generic.yml), gata de editat.
-2. Setează `APP_KEY` (vezi mai jos) și îndreaptă volumul Host Data către rădăcina ta reală de date. Comentariile din fișier le parcurg pe amândouă.
+2. Îndreaptă volumul Host Data către rădăcina ta reală de date. Comentariile din fișier te îndrumă.
 3. `docker compose up -d`, apoi deschide `https://<ip-gazdă>:3443/`.
 
 Ce este diferit față de Unraid:
@@ -51,7 +51,7 @@ Ce este diferit față de Unraid:
 
 ### TrueNAS SCALE {#truenas}
 
-BombVault este în catalogul de aplicații TrueNAS: deschide **Apps, Discover Apps**, caută BombVault și instalează-l. Aplicația din catalog nu are backupuri ale seturilor de date ZFS, pentru că catalogul nu permite propagarea `rslave` pe Host Data de care au nevoie. Dacă le vrei, instalează în schimb BombVault ca aplicație personalizată: **Apps, Discover Apps**, apoi **Install via YAML** din meniul de lângă **Custom App**. YAML-ul de mai jos urmează intrarea de catalog din folderul `truenas-apps` al depozitului și setează în plus `rslave`. Înlocuiește `tank` cu pool-ul tău și completează `APP_KEY` așa cum descrie secțiunea următoare.
+BombVault este în catalogul de aplicații TrueNAS: deschide **Apps, Discover Apps**, caută BombVault și instalează-l. Aplicația din catalog nu are backupuri ale seturilor de date ZFS, pentru că catalogul nu permite propagarea `rslave` pe Host Data de care au nevoie. Dacă le vrei, instalează în schimb BombVault ca aplicație personalizată: **Apps, Discover Apps**, apoi **Install via YAML** din meniul de lângă **Custom App**. YAML-ul de mai jos urmează intrarea de catalog din folderul `truenas-apps` al depozitului și setează în plus `rslave`. Înlocuiește `tank` cu pool-ul tău.
 
 ```yaml
 services:
@@ -62,7 +62,6 @@ services:
     cap_drop: [ALL]
     cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETPCAP, SETUID, SYS_CHROOT]
     environment:
-      APP_KEY: ""
       PLATFORM: truenas
       HOST_SOURCE_ROOT: /mnt/tank
       HOST_MOUNT_ROOT: /mnt/tank
@@ -98,7 +97,7 @@ Apoi deschide `https://<truenas-ip>:30624/`. Ce este enumerat la [Ce este diferi
 - **Synology:** în Container Manager, creează un proiect din fișierul compose (DSM 7.2 sau mai nou).
 - **Proxmox:** rulează-l într-o VM sau într-un container LXC care are Docker.
 
-Fără comentarii, fișierul compose generic este scurt. Înlocuiește `./data` cu folderul gazdei care conține datele containerelor tale, setează `HOST_SOURCE_ROOT` la aceeași cale și completează `APP_KEY`:
+Fără comentarii, fișierul compose generic este scurt. Înlocuiește `./data` cu folderul gazdei care conține datele containerelor tale și setează `HOST_SOURCE_ROOT` la aceeași cale:
 
 ```yaml
 services:
@@ -112,7 +111,6 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock
       - ./data:/host/user
     environment:
-      APP_KEY: ""
       PLATFORM: generic
       HOST_SOURCE_ROOT: /host/user
     ports:
@@ -129,20 +127,12 @@ Un container nu se înlocuiește singur, așa că actualizezi BombVault acolo un
 - **Docker Compose:** rulează `docker compose pull`, apoi `docker compose up -d`, în folderul cu fișierul tău compose.
 - **TrueNAS SCALE, ZimaOS, CasaOS și MOS:** actualizează aplicația din pagina de aplicații a gazdei, care descarcă imaginea mai nouă.
 
-## Singura setare obligatorie {#the-one-required-setting}
+## Cheia {#the-one-required-setting}
 
-Singura variabilă pe care trebuie să o setezi este `APP_KEY`, un secret hex de 32 de octeți (64 de caractere hex) folosit pentru a deriva parola depozitului restic.
+BombVault nu are nevoie de nicio setare ca să pornească. La prima pornire face un secret de 32 de octeți, `APP_KEY`, și îl păstrează în `/config/app.key`, așa că volumul `/config` trebuie să rămână. Parola depozitului restic este derivată din el. Un `APP_KEY` setat de tine funcționează în continuare: este copiat în `/config/app.key` la prima pornire, iar variabila poate fi ștearsă după aceea. Dacă variabila și fișierul conțin chei diferite, BombVault refuză să pornească și le numește pe amândouă, așa că nimic nu este suprascris.
 
-Generează unul pe orice mașină:
-
-```bash
-openssl rand -hex 32
-```
-
-Lipește rezultatul în câmpul `APP_KEY` al șablonului (Unraid) sau în variabila de mediu `APP_KEY` din `docker-compose.yml` (gazdă Docker generică).
-
-!!! danger "Nu-ți pierde APP_KEY"
-    Pierderea `APP_KEY` face ca backupurile tale criptate să nu mai poată fi recuperate. Păstrează-l undeva în siguranță și separat de server. Odată ce BombVault rulează, setează o parolă de conectare și descarcă **kitul de recuperare** de la **Setări, Restaurare** (vezi [Off-site și recuperare](offsite-recovery.md#recovery-kit)). Conține cheia, toate destinațiile și comenzile restic.
+!!! danger "Nu-ți pierde cheia"
+    Pierderea cheii face ca backupurile tale criptate să nu mai poată fi recuperate. Odată ce BombVault rulează, setează o parolă de conectare și descarcă **kitul de recuperare** de la **Setări, Restaurare** (vezi [Off-site și recuperare](offsite-recovery.md#recovery-kit)). Conține cheia, toate destinațiile și comenzile restic. **Setări, Securitate** poate arăta și cheia însăși.
 
 Șablonul montează pentru tine și socket-ul Docker, flash-ul (`/boot`) și rădăcina **Host Data** (`/mnt`). Atât *sursele*, cât și *destinațiile* backupurilor se află sub Host Data. Pentru referința completă a variabilelor și configurarea off-site, vezi [Configurare](configuration.md).
 
@@ -161,7 +151,7 @@ Lipește rezultatul în câmpul `APP_KEY` al șablonului (Unraid) sau în variab
 ![Cardul Primii pași cu cei trei pași, al doilea deschis.](assets/screenshots/getting-started/first-steps-dark.png#only-dark)
 ![Cardul Primii pași cu cei trei pași, al doilea deschis.](assets/screenshots/getting-started/first-steps-light.png#only-light)
 
-Ai mai folosit BombVault? **Restaurează dintr-o copie de rezervă** de pe pagina de bun venit deschide pagina Restaurare, unde **Asistentul de urgență** readuce setările, containerele, VM-urile și folderele unui server pierdut. Vezi [Off-site și recuperare](offsite-recovery.md#emergency).
+Ai mai folosit BombVault? **Am deja copii de rezervă** de pe pagina de bun venit deschide **Asistentul de urgență**, care readuce setările, containerele, VM-urile și folderele unui server pierdut. Vezi [Off-site și recuperare](offsite-recovery.md#emergency).
 
 !!! tip "Opțional: alege o ordine a backupurilor"
     Dacă unele containere ar trebui să fie mereu salvate înaintea altora (de exemplu o bază de date înaintea aplicației care o folosește), deschide cardul **Ordine** de la **Setări, Programare** și trage-le în ordinea dorită. Rulările programate și backupul total o urmează apoi. Orice lași neordonat este salvat începând cu cel mai întârziat.
@@ -171,14 +161,13 @@ Ai mai folosit BombVault? **Restaurează dintr-o copie de rezervă** de pe pagin
 Aici parcurgi o stație Unraid nouă, cu câteva containere, printre care `plex`, până când primul backup este gata și știi unde să-l găsești. Durează cam zece minute, plus timpul primului backup.
 
 1. **Instalează.** În fila **Apps** din Unraid, caută **BombVault** și apasă **Install**.
-2. **Setează cheia.** Pe un calculator, rulează `openssl rand -hex 32` și lipește cele 64 de caractere în câmpul `APP_KEY` al șablonului. Păstrează acum o copie în managerul tău de parole, înainte de orice altceva. Apasă **Apply**.
-3. **Deschide-l.** Mergi la `https://<your-unraid-ip>:3443` și acceptă certificatul auto-semnat. **Bun venit în BombVault** listează ce a găsit, de exemplu 12 containere, 2 VM-uri și unitatea flash.
-4. **Să începem.** Prezentarea se deschide cu cardul **Primii pași**.
-5. **Alege secțiunile.** **Containere** este pornit de la început. Pornește ce altceva vrei, de exemplu **Flash**. **Alege** deschide lista containerelor găsite, unde **Pune programarea pe pauză** lasă unul deoparte, de exemplu un container de test de care nu-ți pasă. Secțiunile pornite rulează în fiecare noapte în backupul total.
-6. **Adaugă destinația.** Fiecare secțiune are deja propriul folder pe acest server, sub `/mnt/user/bombvault`, așa că primul backup are unde să meargă. Acest pas adaugă un al doilea loc, iar cel mai sigur este în afara locuinței. Îl poți face acum cu [exemplul S3](offsite-recovery.md#example-s3) sau te poți întoarce la el după primul backup. Cardul rămâne până atunci.
-7. **Prima copie de rezervă.** Deschide **Copii de rezervă** și apasă **Copiază tot acum** sau așteaptă noaptea. Inelul din antetul de stare devine un inel de progres și numără elementele, de exemplu **Se face backup acum: 3 din 12**. Fiecare container este oprit cât îi sunt citite datele și pornit din nou imediat după. Un container ale cărui date se află pe ZFS este oprit doar cele câteva secunde ale unui instantaneu. Primul backup citește tot, deci durează cel mai mult. Cele de după stochează doar ce s-a schimbat.
-8. **Verifică.** Când inelul spune **Totul este salvat**, deschide **Istoric** în prezentare: fiecare container are un rând verde în **Rulări**. Deschide **Copii de rezervă**, fă clic pe `plex` și uită-te la fila lui **Copii de rezervă**: primul instantaneu este acolo, cu **Local** ca loc care îl conține. Câteva minute mai târziu, fila lui **Verificare** arată verificarea de restaurare, care a restaurat un eșantion din backup și l-a citit înapoi.
-9. **Protejează cheia.** Deschide **Setări, Securitate** și setează o parolă de conectare. Apoi deschide **Setări, Restaurare** și apasă **Descarcă kitul de recuperare** în **Pentru urgențe**. Păstrează fișierul în afara serverului, lângă copia lui `APP_KEY` de la pasul 2. Memento-ul **Salvează-ți kitul de recuperare** din prezentare dispare după ce apeși **L-am păstrat în siguranță**.
+2. **Deschide-l.** Mergi la `https://<your-unraid-ip>:3443` și acceptă certificatul auto-semnat. **Bun venit în BombVault** listează ce a găsit, de exemplu 12 containere, 2 VM-uri și unitatea flash.
+3. **Să începem.** Prezentarea se deschide cu cardul **Primii pași**.
+4. **Alege secțiunile.** **Containere** este pornit de la început. Pornește ce altceva vrei, de exemplu **Flash**. **Alege** deschide lista containerelor găsite, unde **Pune programarea pe pauză** lasă unul deoparte, de exemplu un container de test de care nu-ți pasă. Secțiunile pornite rulează în fiecare noapte în backupul total.
+5. **Adaugă destinația.** Fiecare secțiune are deja propriul folder pe acest server, sub `/mnt/user/bombvault`, așa că primul backup are unde să meargă. Acest pas adaugă un al doilea loc, iar cel mai sigur este în afara locuinței. Îl poți face acum cu [exemplul S3](offsite-recovery.md#example-s3) sau te poți întoarce la el după primul backup. Cardul rămâne până atunci.
+6. **Prima copie de rezervă.** Deschide **Copii de rezervă** și apasă **Copiază tot acum** sau așteaptă noaptea. Inelul din antetul de stare devine un inel de progres și numără elementele, de exemplu **Se face backup acum: 3 din 12**. Fiecare container este oprit cât îi sunt citite datele și pornit din nou imediat după. Un container ale cărui date se află pe ZFS este oprit doar cele câteva secunde ale unui instantaneu. Primul backup citește tot, deci durează cel mai mult. Cele de după stochează doar ce s-a schimbat.
+7. **Verifică.** Când inelul spune **Totul este salvat**, deschide **Istoric** în prezentare: fiecare container are un rând verde în **Rulări**. Deschide **Copii de rezervă**, fă clic pe `plex` și uită-te la fila lui **Copii de rezervă**: primul instantaneu este acolo, cu **Local** ca loc care îl conține. Câteva minute mai târziu, fila lui **Verificare** arată verificarea de restaurare, care a restaurat un eșantion din backup și l-a citit înapoi.
+8. **Protejează cheia.** Deschide **Setări, Securitate** și setează o parolă de conectare. Apoi deschide **Setări, Restaurare** și apasă **Descarcă kitul de recuperare** în **Pentru urgențe**. Păstrează fișierul în afara serverului. Memento-ul **Salvează-ți kitul de recuperare** din prezentare dispare după ce apeși **L-am păstrat în siguranță**.
 
 De acum containerele sunt salvate în fiecare noapte. Pași următori buni, în această ordine: o [destinație off-site](offsite-recovery.md#example-s3), ca un server mort să nu ia backupurile cu el, apoi [notificările](notifications.md), ca un eșec să ajungă la tine, apoi o privire la [Programări](schedules.md) dacă 03:00 nu ți se potrivește.
 

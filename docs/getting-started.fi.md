@@ -37,7 +37,7 @@ Helpoin reitti on **Community Applications**.
 Etkö käytä Unraidia? BombVault toimii myös tavallisena konttina millä tahansa Docker-isännällä. TrueNAS SCALEn omat vaiheet ovat kohdassa [TrueNAS SCALE](#truenas).
 
 1. Hae repon valmis muokattava [`deploy/docker-compose.generic.yml`](https://github.com/junkerderprovinz/bombvault/blob/main/deploy/docker-compose.generic.yml).
-2. Aseta `APP_KEY` (katso alla) ja osoita Host Data -taltio todelliseen datajuureesi. Tiedoston kommentit opastavat molemmat.
+2. Osoita Host Data -taltio todelliseen datajuureesi. Tiedoston kommentit opastavat siinä.
 3. `docker compose up -d`, avaa sitten `https://<host-ip>:3443/`.
 
 Mikä on erilaista kuin Unraidissa:
@@ -51,7 +51,7 @@ Mikä on erilaista kuin Unraidissa:
 
 ### TrueNAS SCALE {#truenas}
 
-BombVault on TrueNASin sovelluskatalogissa: avaa **Apps, Discover Apps**, hae BombVault ja asenna se. Katalogin sovelluksessa ei ole ZFS-tietojoukkojen varmuuskopiointia, koska katalogi ei salli Host Data -liitokselle `rslave`-propagointia, jota varmuuskopiointi tarvitsee. Jos haluat sen, asenna BombVault sen sijaan mukautettuna sovelluksena: **Apps, Discover Apps**, sitten **Install via YAML** valikossa **Custom App** -painikkeen vieressä. Alla oleva YAML noudattaa repon `truenas-apps`-kansion katalogimerkintää ja asettaa lisäksi `rslave`-propagoinnin. Korvaa `tank` poolillasi ja täytä `APP_KEY` kuten seuraava osa kuvaa.
+BombVault on TrueNASin sovelluskatalogissa: avaa **Apps, Discover Apps**, hae BombVault ja asenna se. Katalogin sovelluksessa ei ole ZFS-tietojoukkojen varmuuskopiointia, koska katalogi ei salli Host Data -liitokselle `rslave`-propagointia, jota varmuuskopiointi tarvitsee. Jos haluat sen, asenna BombVault sen sijaan mukautettuna sovelluksena: **Apps, Discover Apps**, sitten **Install via YAML** valikossa **Custom App** -painikkeen vieressä. Alla oleva YAML noudattaa repon `truenas-apps`-kansion katalogimerkintää ja asettaa lisäksi `rslave`-propagoinnin. Korvaa `tank` poolillasi.
 
 ```yaml
 services:
@@ -62,7 +62,6 @@ services:
     cap_drop: [ALL]
     cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETPCAP, SETUID, SYS_CHROOT]
     environment:
-      APP_KEY: ""
       PLATFORM: truenas
       HOST_SOURCE_ROOT: /mnt/tank
       HOST_MOUNT_ROOT: /mnt/tank
@@ -98,7 +97,7 @@ Avaa sitten `https://<truenas-ip>:30624/`. Se, mikä on listattuna kohdassa [Mik
 - **Synology:** luo Container Managerissa projekti compose-tiedostosta (DSM 7.2 tai uudempi).
 - **Proxmox:** aja se virtuaalikoneessa tai LXC-kontissa, jossa on Docker.
 
-Ilman kommentteja yleinen compose-tiedosto on lyhyt. Korvaa `./data` isännän kansiolla, joka sisältää konttiesi datan, aseta `HOST_SOURCE_ROOT` samaksi poluksi ja täytä `APP_KEY`:
+Ilman kommentteja yleinen compose-tiedosto on lyhyt. Korvaa `./data` isännän kansiolla, joka sisältää konttiesi datan ja aseta `HOST_SOURCE_ROOT` samaksi poluksi:
 
 ```yaml
 services:
@@ -112,7 +111,6 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock
       - ./data:/host/user
     environment:
-      APP_KEY: ""
       PLATFORM: generic
       HOST_SOURCE_ROOT: /host/user
     ports:
@@ -129,20 +127,12 @@ Kontti ei korvaa itseään, joten päivität BombVaultin siellä, mihin sen asen
 - **Docker Compose:** suorita compose-tiedostosi kansiossa `docker compose pull` ja sitten `docker compose up -d`.
 - **TrueNAS SCALE, ZimaOS, CasaOS ja MOS:** päivitä sovellus isännän sovellussivulla, joka hakee uudemman imagen.
 
-## Yksi pakollinen asetus {#the-one-required-setting}
+## Avain {#the-one-required-setting}
 
-Ainoa muuttuja, joka sinun täytyy asettaa, on `APP_KEY`, 32-tavuinen heksasalaisuus (64 heksamerkkiä), jolla johdetaan resticin repon salasana.
+BombVault ei tarvitse yhtään asetusta käynnistyäkseen. Ensimmäisellä käynnistyksellä se luo 32-tavuisen salaisuuden, `APP_KEY`:n, ja säilyttää sen tiedostossa `/config/app.key`, joten `/config`-taltion pitää pysyä. Resticin repon salasana johdetaan siitä. Itse asettamasi `APP_KEY` toimii yhä: se kopioidaan tiedostoon `/config/app.key` ensimmäisellä käynnistyksellä, ja muuttujan voi sen jälkeen poistaa. Jos muuttujassa ja tiedostossa on eri avaimet, BombVault kieltäytyy käynnistymästä ja nimeää molemmat, joten mitään ei ylikirjoiteta.
 
-Luo sellainen millä tahansa koneella:
-
-```bash
-openssl rand -hex 32
-```
-
-Liitä tulos mallin `APP_KEY`-kenttään (Unraid) tai `docker-compose.yml`-tiedoston ympäristömuuttujaan `APP_KEY` (yleinen Docker-isäntä).
-
-!!! danger "Älä hukkaa APP_KEYtäsi"
-    `APP_KEY`n menettäminen tekee salatuista varmuuskopioistasi palauttamattomia. Säilytä se turvallisessa paikassa erillään palvelimesta. Kun BombVault on käynnissä, aseta kirjautumissalasana ja lataa **palautuspaketti** kohdassa **Asetukset, Palautus** (katso [Etäsijainti ja palautus](offsite-recovery.md#recovery-kit)). Se sisältää avaimen, jokaisen kohteen ja resticin komennot.
+!!! danger "Älä hukkaa avaintasi"
+    Avaimen menettäminen tekee salatuista varmuuskopioistasi palauttamattomia. Kun BombVault on käynnissä, aseta kirjautumissalasana ja lataa **palautuspaketti** kohdassa **Asetukset, Palautus** (katso [Etäsijainti ja palautus](offsite-recovery.md#recovery-kit)). Se sisältää avaimen, jokaisen kohteen ja resticin komennot. **Asetukset, Turvallisuus** voi näyttää myös itse avaimen.
 
 Malli liittää puolestasi myös Docker-soketin, flashin (`/boot`) ja **Host Data** -juuren (`/mnt`). Varmuuskopioiden *lähteet* ja *kohteet* sijaitsevat molemmat Host Datan alla. Täydellisen muuttujaviitteen ja etäkohteiden määrityksen löydät sivulta [Kokoonpano](configuration.md).
 
@@ -161,7 +151,7 @@ Malli liittää puolestasi myös Docker-soketin, flashin (`/boot`) ja **Host Dat
 ![Ensimmäiset vaiheet -kortti kolmine vaiheineen, toinen auki.](assets/screenshots/getting-started/first-steps-dark.png#only-dark)
 ![Ensimmäiset vaiheet -kortti kolmine vaiheineen, toinen auki.](assets/screenshots/getting-started/first-steps-light.png#only-light)
 
-Oletko käyttänyt BombVaultia ennen? **Palauta varmuuskopiosta** tervetuloasivulla avaa Palautus-sivun, jossa **Hätäohjattu toiminto** tuo takaisin kadonneen palvelimen asetukset, kontit, virtuaalikoneet ja kansiot. Katso [Etäsijainti ja palautus](offsite-recovery.md#emergency).
+Oletko käyttänyt BombVaultia ennen? **Minulla on jo varmuuskopioita** tervetuloasivulla avaa **Hätäohjatun toiminnon**, joka tuo takaisin kadonneen palvelimen asetukset, kontit, virtuaalikoneet ja kansiot. Katso [Etäsijainti ja palautus](offsite-recovery.md#emergency).
 
 !!! tip "Valinnainen: valitse varmuuskopiointijärjestys"
     Jos joidenkin konttien pitäisi aina varmuuskopioitua ennen toisia (esimerkiksi tietokanta ennen sitä käyttävää sovellusta), avaa **Järjestys**-kortti kohdassa **Asetukset, Aikataulut** ja vedä ne haluamaasi järjestykseen. Ajastetut ajot ja täysvarmuuskopio seuraavat sitä. Kaikki, mitä jätät järjestämättä, varmuuskopioidaan eniten myöhässä oleva ensin.
@@ -171,14 +161,13 @@ Oletko käyttänyt BombVaultia ennen? **Palauta varmuuskopiosta** tervetuloasivu
 Tässä käydään läpi tuore Unraid-laatikko, jossa on muutama kontti, muun muassa `plex`, kunnes ensimmäinen varmuuskopio on valmis ja tiedät, mistä sen löydät. Siihen menee noin kymmenen minuuttia sekä ensimmäisen varmuuskopion aika.
 
 1. **Asenna.** Hae Unraidin **Apps**-välilehdellä **BombVault** ja paina **Install**.
-2. **Aseta avain.** Aja tietokoneella `openssl rand -hex 32` ja liitä 64 merkkiä mallin `APP_KEY`-kenttään. Tallenna kopio salasanahallintaasi nyt, ennen mitään muuta. Paina **Apply**.
-3. **Avaa se.** Mene osoitteeseen `https://<your-unraid-ip>:3443` ja hyväksy itse allekirjoitettu varmenne. **Tervetuloa BombVaultiin** listaa, mitä se löysi, esimerkiksi 12 konttia, 2 virtuaalikonetta ja flash-aseman.
-4. **Aloitetaan.** Yleiskatsaus avautuu **Ensimmäiset vaiheet** -kortilla.
-5. **Valitse osiot.** **Kontit** on päällä alusta asti. Kytke päälle muut haluamasi, kuten **Flash**. **Valitse** avaa löytämiensä konttien listan, jossa **Keskeytä aikataulu** jättää yhden pois, esimerkiksi testikontin, josta et välitä. Päälle kytketyt osiot ajetaan joka yö täysvarmuuskopiossa.
-6. **Lisää kohde.** Jokaisella osiolla on jo oma kansionsa tällä palvelimella, polun `/mnt/user/bombvault` alla, joten ensimmäisellä varmuuskopiolla on paikka mihin mennä. Tämä vaihe lisää toisen paikan, ja turvallisin on tiloista ulkona. Voit tehdä sen nyt [S3-esimerkin](offsite-recovery.md#example-s3) avulla tai palata siihen, kun ensimmäinen varmuuskopio on valmis. Kortti pysyy siihen asti.
-7. **Ensimmäinen varmuuskopio.** Avaa **Varmuuskopiot** ja paina **Varmuuskopioi kaikki nyt** tai odota yötä. Tilapään rengas muuttuu edistymisrenkaaksi ja laskee merkinnät, esimerkiksi **Varmuuskopiointi käynnissä: 3 / 12**. Jokainen kontti pysäytetään datan lukemisen ajaksi ja käynnistetään heti sen jälkeen uudelleen. Kontti, jonka data on ZFS:llä, on alhaalla vain tilannevedoksen muutaman sekunnin ajan. Ensimmäinen varmuuskopio lukee kaiken, joten se kestää pisimpään. Myöhemmät tallentavat vain sen, mikä muuttui.
-8. **Tarkista se.** Kun rengas sanoo **Kaikki on varmuuskopioitu**, avaa **Historia** yleiskatsauksessa: jokaisella kontilla on vihreä rivi kohdassa **Ajot**. Avaa **Varmuuskopiot**, napsauta `plex` ja katso sen **Varmuuskopiot**-välilehteä: ensimmäinen tilannevedos on siellä, ja sen sisältävä paikka on **Paikallinen**. Muutaman minuutin kuluttua sen **Tarkista**-välilehti näyttää palautustarkistuksen, joka palautti otoksen varmuuskopiosta ja luki sen takaisin.
-9. **Suojaa avain.** Avaa **Asetukset, Turvallisuus** ja aseta kirjautumissalasana. Avaa sitten **Asetukset, Palautus** ja paina **Lataa palautuspaketti** kohdassa **Hätätilanteiden varalle**. Säilytä tiedosto palvelimen ulkopuolella vaiheen 2 `APP_KEY`-kopion vieressä. Yleiskatsauksen muistutus **Tallenna palautuspakettisi** katoaa, kun painat **Olen tallentanut sen turvallisesti**.
+2. **Avaa se.** Mene osoitteeseen `https://<your-unraid-ip>:3443` ja hyväksy itse allekirjoitettu varmenne. **Tervetuloa BombVaultiin** listaa, mitä se löysi, esimerkiksi 12 konttia, 2 virtuaalikonetta ja flash-aseman.
+3. **Aloitetaan.** Yleiskatsaus avautuu **Ensimmäiset vaiheet** -kortilla.
+4. **Valitse osiot.** **Kontit** on päällä alusta asti. Kytke päälle muut haluamasi, kuten **Flash**. **Valitse** avaa löytämiensä konttien listan, jossa **Keskeytä aikataulu** jättää yhden pois, esimerkiksi testikontin, josta et välitä. Päälle kytketyt osiot ajetaan joka yö täysvarmuuskopiossa.
+5. **Lisää kohde.** Jokaisella osiolla on jo oma kansionsa tällä palvelimella, polun `/mnt/user/bombvault` alla, joten ensimmäisellä varmuuskopiolla on paikka mihin mennä. Tämä vaihe lisää toisen paikan, ja turvallisin on tiloista ulkona. Voit tehdä sen nyt [S3-esimerkin](offsite-recovery.md#example-s3) avulla tai palata siihen, kun ensimmäinen varmuuskopio on valmis. Kortti pysyy siihen asti.
+6. **Ensimmäinen varmuuskopio.** Avaa **Varmuuskopiot** ja paina **Varmuuskopioi kaikki nyt** tai odota yötä. Tilapään rengas muuttuu edistymisrenkaaksi ja laskee merkinnät, esimerkiksi **Varmuuskopiointi käynnissä: 3 / 12**. Jokainen kontti pysäytetään datan lukemisen ajaksi ja käynnistetään heti sen jälkeen uudelleen. Kontti, jonka data on ZFS:llä, on alhaalla vain tilannevedoksen muutaman sekunnin ajan. Ensimmäinen varmuuskopio lukee kaiken, joten se kestää pisimpään. Myöhemmät tallentavat vain sen, mikä muuttui.
+7. **Tarkista se.** Kun rengas sanoo **Kaikki on varmuuskopioitu**, avaa **Historia** yleiskatsauksessa: jokaisella kontilla on vihreä rivi kohdassa **Ajot**. Avaa **Varmuuskopiot**, napsauta `plex` ja katso sen **Varmuuskopiot**-välilehteä: ensimmäinen tilannevedos on siellä, ja sen sisältävä paikka on **Paikallinen**. Muutaman minuutin kuluttua sen **Tarkista**-välilehti näyttää palautustarkistuksen, joka palautti otoksen varmuuskopiosta ja luki sen takaisin.
+8. **Suojaa avain.** Avaa **Asetukset, Turvallisuus** ja aseta kirjautumissalasana. Avaa sitten **Asetukset, Palautus** ja paina **Lataa palautuspaketti** kohdassa **Hätätilanteiden varalle**. Säilytä tiedosto palvelimen ulkopuolella. Yleiskatsauksen muistutus **Tallenna palautuspakettisi** katoaa, kun painat **Olen tallentanut sen turvallisesti**.
 
 Tästä lähtien kontit varmuuskopioidaan joka yö. Hyviä seuraavia askelia tässä järjestyksessä: [etäkohde](offsite-recovery.md#example-s3), jotta kuollut palvelin ei vie varmuuskopioita mukanaan, sitten [ilmoitukset](notifications.md), jotta epäonnistuminen tavoittaa sinut, ja sitten katse [Aikatauluihin](schedules.md), jos kello 03.00 ei sovi sinulle.
 

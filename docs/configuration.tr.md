@@ -6,7 +6,7 @@ Bu sayfa konteynerin ortam değişkenlerini, şablonun sağladığı bağlamalar
 
 | Değişken | Gerekli | Açıklama |
 |---|---|---|
-| `APP_KEY` | **Evet** | restic deposu parolasını türetmek için kullanılan 32 baytlık onaltılık gizli bilgi (64 onaltılık karakter). `openssl rand -hex 32` ile üret. Güvende tut: kaybetmek şifreli yedekleri kurtarılamaz yapar. |
+| `APP_KEY` | Hayır | Yeni kurulumda gerekmez: BombVault ilk açılışta kendi anahtarını üretir ve `/config/app.key` içinde tutar. Var olan bir `APP_KEY` (64 onaltılık karakter) yine çalışır ve ilk açılışta `/config/app.key` dosyasına kopyalanır. İkisi de ayarlıysa ve farklıysa BombVault başlamayı reddeder. Kurtarma kitini güvende tut: anahtarı kaybetmek şifreli yedekleri kurtarılamaz yapar. |
 | `LIBVIRT_HOST` | VM'ler ve ZFS veri kümeleri için | VM ve ZFS veri kümesi yedekleri için SSH ile ulaşılan Unraid ana makinesi (şablon alanı **Host SSH: Address**, varsayılan `host.docker.internal`). Şablon `192.168.x.x` yer tutucusunu önceden doldurur ve bu ayarlanmamış sayılır. Unraid LAN IP'ni kullan, özel bir `br0.x` ağında zorunludur. `host.docker.internal` bir TrueNAS uygulamasında olduğu gibi çözümlenmediğinde ve `LIBVIRT_URI` de bir ana makine adlandırmadığında BombVault konteynerin varsayılan ağ geçidini kullanır ve açılış günlüğü onu adlandırır. |
 | `LIBVIRT_SSH_PORT` | Hayır | VM ve ZFS veri kümesi yedekleri için ana makine SSH portu (şablon alanı **Host SSH: Port**, varsayılan `22`). |
 | `LIBVIRT_SSH_USER` | Hayır | VM ve ZFS veri kümesi yedekleri için ana makinedeki SSH kullanıcısı (şablon alanı **Host SSH: User**, varsayılan `root`). |

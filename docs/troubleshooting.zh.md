@@ -12,7 +12,7 @@ BombVault 开箱即用地在 `3443` 端口提供 HTTPS（自签名证书），�
 
 ## 我丢了 APP_KEY {#i-lost-my-app_key}
 
-`APP_KEY` 派生出 restic 仓库的密码。没有它，没有恢复工具包，你的组里也没有密钥托管，加密的备份就无法恢复。这就是为什么在你下载之前，概览一直显示**保存你的恢复工具包**。参见[异地与恢复](offsite-recovery.md#recovery-kit)。用 `openssl rand -hex 32` 生成一个密钥，并在依赖任何备份之前把它存放在服务器之外。
+`APP_KEY` 派生出 restic 仓库的密码。没有它，没有恢复工具包，你的组里也没有密钥托管，加密的备份就无法恢复。这就是为什么在你下载之前，概览一直显示**保存你的恢复工具包**。参见[异地与恢复](offsite-recovery.md#recovery-kit)。BombVault 首次启动时会自己生成密钥，并保存在 `/config/app.key`。请下载恢复工具包，并在依赖任何备份之前把它存放在服务器之外。
 
 ## 我忘了登录密码 {#i-forgot-the-login-password}
 

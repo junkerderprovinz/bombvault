@@ -567,7 +567,7 @@ Funguje i rest-server, který provozuješ ručně: přidej ho přes **Přidat c�
 
 ## Nouzový průvodce {#emergency}
 
-**Nouzový průvodce** vrátí server, který je pryč nebo byl nastaven znovu. Začíná na stránce **Obnova** pod **Nouze** a z **Obnovit ze zálohy** na uvítací stránce nové instalace. Běží ve čtyřech krocích: **Přístup**, **Nastavení**, **Výběr** a **Obnova**.
+**Nouzový průvodce** vrátí server, který je pryč nebo byl nastaven znovu. Začíná na stránce **Obnova** pod **Nouze** a z **Už mám zálohy** na uvítací stránce nové instalace. Běží ve čtyřech krocích: **Přístup**, **Nastavení**, **Výběr** a **Obnova**.
 
 1. **Přístup.** Ukaž BombVaultu klíč starých záloh, jedním ze tří způsobů:
     - **Nahrát sadu pro obnovu**: soubor, který jsi stáhl při nastavení. Drží klíč i každý cíl a BombVault z něj doplní zbytek. Sada zapečetěná pomocí age se zeptá na identitu, pro kterou byla zapečetěna. Použije se jednou a neukládá se.
@@ -588,11 +588,11 @@ Sdílený repozitář ze sady se mezi místy ukáže jako **Sdílený repozitá�
 
 Server TOWER zemřel i s disky. Držel 23 kontejnerů a 2 VM a kopíroval je i s autozálohou na Backblaze B2. Máš `bombvault-recovery-kit.md` ze správce hesel a novou krabici s Unraidem. Jeho starý `APP_KEY` je pryč a nepotřebuješ ho.
 
-1. **Nainstaluj BombVault** na novou krabici a dej mu nový `APP_KEY`, jako při jakékoli nové instalaci. Nastav spojení pro VM v **Nastavení, Integrace, SSH k hostiteli**, pokud chceš VM zpět, protože obnova VM ho potřebuje.
-2. **Spusť průvodce.** Na **Vítej v BombVaultu** zvol **Obnovit ze zálohy**. Na stránce Obnova zvol pod **Nouze** **Spustit nouzového průvodce**.
+1. **Nainstaluj BombVault** na novou krabici jako při jakékoli nové instalaci. Vytvoří si nový klíč sám. Nastav spojení pro VM v **Nastavení, Integrace, SSH k hostiteli**, pokud chceš VM zpět, protože obnova VM ho potřebuje.
+2. **Spusť průvodce.** Na **Vítej v BombVaultu** zvol **Už mám zálohy**. Otevře průvodce na stránce Obnova.
 3. **Přístup.** Zvol **Nahrát sadu pro obnovu** a pusť soubor. BombVault vyzkouší její klíč na každém cíli a řekne například **Sada pro obnovu přečtena. Její klíč otevírá 0 z 2 cílů.** Místní složka říká **nenalezeno**, protože disk zemřel, a Backblaze B2 říká **chybí přihlašovací údaje**.
 4. **Uložit přihlašovací údaje.** Sada nese přihlášení každého cíle. Stiskni **Uložit přihlašovací údaje** a cíle se vyzkouší znovu, takže Backblaze B2 teď říká **čitelný**. Sada zapsaná před verzí 10.5 obsahuje jen výchozí přihlašovací údaje. Kde cíl stále říká **chybí přihlašovací údaje**, zadej jeho přihlašovací údaje pod **Zadat chybějící přihlašovací údaje** a stiskni **Zkusit cíle znovu**.
-5. **Převzít klíč.** Tento server teď zapisuje zálohy starým klíčem, takže nové zálohy zapadnou k starým. Svůj vlastní `APP_KEY` si v šabloně ponechává. **Vrátit převzetí** funguje, dokud neproběhne první záloha.
+5. **Převzít klíč.** Tento server teď zapisuje zálohy starým klíčem, takže nové zálohy zapadnou k starým. Svůj vlastní `APP_KEY` si ponechává. **Vrátit převzetí** funguje, dokud neproběhne první záloha.
 6. **Nastavení.** Krok se otevře na místě, kde klíč autozálohu našel, tady na B2, s vyplněnou adresou. Zvol **Vrátit nastavení**, které odtud přečte nejnovější autozálohu. BombVault se pro její použití restartuje a průvodce pokračuje sám. Tvé cíle, plány a pravidla jsou zpět a dál se přihlašuješ heslem tohoto serveru. Zadej znovu tajemství, která průvodce vypíše, například nastavení oznámení.
 7. **Výběr.** **Kde jsou zálohy?** se otevře na kopiích mimo lokalitu, když nic místního nezbylo. BombVault přečte každý cíl, takže mrtvý cíl neskryje ostatní, vypíše 23 kontejnerů a 2 VM a každý obnoví z cíle, který drží jeho nejnovější snapshot.
 8. **Obnova.** Zapni **Poté nechat zastavené**, což je po úplné ztrátě nejbezpečnější, a spusť. **Co se stane** říká, co se vrátí. Řádek s výsledkem říká například **25 obnoveno, 0 selhalo. Spusť je pod Zálohy, až bude třeba.**

@@ -567,7 +567,7 @@ Käsin ajettu rest-server toimii myös: lisää se kohdalla **Lisää kohde** re
 
 ## Hätäohjattu toiminto {#emergency}
 
-**Hätäohjattu toiminto** tuo takaisin palvelimen, joka on poissa tai pystytetty uudelleen. Se alkaa **Palautus**-sivulta kohdasta **Hätätilanne** sekä uuden asennuksen tervetulosivun kohdasta **Palauta varmuuskopiosta**. Se etenee neljässä vaiheessa: **Pääsy**, **Asetukset**, **Valinta** ja **Palautus**.
+**Hätäohjattu toiminto** tuo takaisin palvelimen, joka on poissa tai pystytetty uudelleen. Se alkaa **Palautus**-sivulta kohdasta **Hätätilanne** sekä uuden asennuksen tervetulosivun kohdasta **Minulla on jo varmuuskopioita**. Se etenee neljässä vaiheessa: **Pääsy**, **Asetukset**, **Valinta** ja **Palautus**.
 
 1. **Pääsy.** Näytä BombVaultille vanhojen varmuuskopioiden avain yhdellä kolmesta tavasta:
     - **Lataa palautuspaketti**: käyttöönoton aikana lataamasi tiedosto. Se sisältää avaimen ja jokaisen kohteen, ja BombVault täyttää loput sen perusteella. Age-salattu paketti kysyy identiteettiä, jolle se sinetöitiin. Sitä käytetään kerran eikä tallenneta.
@@ -588,11 +588,11 @@ Paketin jaettu arkisto näkyy paikkojen joukossa muodossa **Jaettu arkisto palve
 
 Palvelin TOWER kuoli levyineen. Siinä oli 23 konttia ja 2 VM:ää, ja se kopioi ne ja itsevarmuuskopionsa Backblaze B2:een. Sinulla on `bombvault-recovery-kit.md` salasanahallinnasta ja uusi laatikko, jossa on Unraid. Sen vanha `APP_KEY` on kadonnut, etkä tarvitse sitä.
 
-1. **Asenna BombVault** uuteen laatikkoon ja anna sille uusi `APP_KEY`, kuten missä tahansa uudessa asennuksessa. Määritä VM-yhteys kohdassa **Asetukset, Integraatiot, Palvelimen SSH**, jos haluat VM:t takaisin, koska VM:n palautus tarvitsee sitä.
-2. **Käynnistä ohjattu toiminto.** Valitse sivulla **Tervetuloa BombVaultiin** vaihtoehto **Palauta varmuuskopiosta**. Valitse Palautus-sivulla kohdassa **Hätätilanne** vaihtoehto **Käynnistä hätäohjattu toiminto**.
+1. **Asenna BombVault** uuteen laatikkoon, kuten missä tahansa uudessa asennuksessa. Se luo itse uuden avaimen. Määritä VM-yhteys kohdassa **Asetukset, Integraatiot, Palvelimen SSH**, jos haluat VM:t takaisin, koska VM:n palautus tarvitsee sitä.
+2. **Käynnistä ohjattu toiminto.** Valitse sivulla **Tervetuloa BombVaultiin** vaihtoehto **Minulla on jo varmuuskopioita**. Se avaa ohjatun toiminnon Palautus-sivulla.
 3. **Pääsy.** Valitse **Lataa palautuspaketti** ja pudota tiedosto ikkunaan. BombVault kokeilee sen avainta jokaisessa kohteessa ja sanoo esimerkiksi **Palautuspaketti luettu. Sen avain avaa 0 kohdetta 2:sta.** Paikallinen kansio sanoo **ei löytynyt**, koska levy kuoli, ja Backblaze B2 sanoo **tunnukset puuttuvat**.
 4. **Tallenna tunnukset.** Paketti sisältää jokaisen kohteen tunnukset. Paina **Tallenna tunnukset**, niin kohteita kokeillaan uudelleen, ja Backblaze B2 sanoo nyt **luettavissa**. Ennen versiota 10.5 kirjoitettu paketti sisältää vain oletustunnukset. Jos kohde sanoo yhä **tunnukset puuttuvat**, syötä sen tunnukset kohdassa **Syötä puuttuvat tunnukset** ja paina **Yritä kohteita uudelleen**.
-5. **Ota avain haltuun.** Tämä palvelin kirjoittaa nyt varmuuskopionsa vanhalla avaimella, joten uudet varmuuskopiot sopivat vanhojen kanssa. Se pitää oman `APP_KEY`:nsä mallissa. **Kumoa haltuunotto** toimii, kunnes ensimmäinen varmuuskopio on ajettu.
+5. **Ota avain haltuun.** Tämä palvelin kirjoittaa nyt varmuuskopionsa vanhalla avaimella, joten uudet varmuuskopiot sopivat vanhojen kanssa. Se pitää oman `APP_KEY`:nsä. **Kumoa haltuunotto** toimii, kunnes ensimmäinen varmuuskopio on ajettu.
 6. **Asetukset.** Vaihe avautuu paikkaan, josta avain löysi itsevarmuuskopion, tässä B2, ja sen osoite on valmiiksi täytetty. Valitse **Palauta asetukset**, joka lukee uusimman itsevarmuuskopion sieltä. BombVault käynnistyy uudelleen ottaakseen sen käyttöön, ja ohjattu toiminto jatkuu itsestään. Kohteesi, aikataulusi ja sääntösi ovat takaisin, ja kirjaudut yhä tämän palvelimen salasanalla. Syötä uudelleen salaisuudet, jotka ohjattu toiminto listaa, kuten ilmoitusasetukset.
 7. **Valinta.** **Missä varmuuskopiot ovat?** avautuu etäkopioihin, kun mitään paikallista ei ole jäljellä. BombVault lukee jokaisen kohteen, joten kuollut kohde ei piilota muita, listaa 23 konttia ja 2 VM:ää ja palauttaa jokaisen kohteesta, jossa on sen uusin varmuuskopio.
 8. **Palautus.** Kytke päälle **Jätä pysäytetyksi jälkeenpäin**, mikä on turvallisinta täydellisen menetyksen jälkeen, ja aloita. **Mitä tapahtuu** kertoo, mitä palaa. Tulosrivi kuuluu esimerkiksi **25 palautettu, 0 epäonnistui. Käynnistä ne tarvittaessa kohdassa Varmuuskopiot.**

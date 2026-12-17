@@ -6,7 +6,7 @@ Esta página trata de las variables de entorno del contenedor, los montajes que 
 
 | Variable | Obligatoria | Descripción |
 |---|---|---|
-| `APP_KEY` | **Sí** | Secreto hexadecimal de 32 bytes (64 caracteres hex) del que se deriva la contraseña del repositorio restic. Genéralo con `openssl rand -hex 32`. Guárdalo bien: perderlo deja las copias cifradas irrecuperables. |
+| `APP_KEY` | No | No hace falta en una instalación nueva: BombVault crea su propia clave en el primer arranque y la guarda en `/config/app.key`. Una `APP_KEY` existente (64 caracteres hex) sigue valiendo y se copia a `/config/app.key` en el primer arranque. Si ambas están definidas y difieren, BombVault se niega a arrancar. Guarda bien el kit de recuperación: perder la clave deja las copias cifradas irrecuperables. |
 | `LIBVIRT_HOST` | Para VMs y conjuntos de datos ZFS | Host Unraid al que se llega por SSH para copiar VMs y conjuntos de datos ZFS (campo de la plantilla **SSH del host: Dirección**, por defecto `host.docker.internal`). La plantilla rellena de antemano el marcador `192.168.x.x`, que cuenta como no definido. Usa la IP de LAN de tu Unraid, necesaria en una red personalizada `br0.x`. Cuando `host.docker.internal` no se resuelve, como en una app de TrueNAS, y `LIBVIRT_URI` tampoco nombra ningún host, BombVault usa la puerta de enlace predeterminada del contenedor y el registro de arranque la nombra. |
 | `LIBVIRT_SSH_PORT` | No | Puerto SSH del host para copiar VMs y conjuntos de datos ZFS (campo de la plantilla **SSH del host: Puerto**, por defecto `22`). |
 | `LIBVIRT_SSH_USER` | No | Usuario SSH en el host para copiar VMs y conjuntos de datos ZFS (campo de la plantilla **SSH del host: Usuario**, por defecto `root`). |

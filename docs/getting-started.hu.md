@@ -37,7 +37,7 @@ A legegyszerűbb út a **Community Applications**.
 Nem Unraid? A BombVault sima konténerként is fut bármelyik Docker-gazdagépen. A TrueNAS SCALE saját lépései a [TrueNAS SCALE](#truenas) alatt találhatók.
 
 1. Töltsd le a tárolóból a szerkesztésre kész [`deploy/docker-compose.generic.yml`](https://github.com/junkerderprovinz/bombvault/blob/main/deploy/docker-compose.generic.yml) fájlt.
-2. Állítsd be az `APP_KEY` értékét (lásd lent), és irányítsd a Host Data kötetet a valódi adatgyökeredre. A fájl megjegyzései mindkettőt végigvezetik.
+2. Irányítsd a Host Data kötetet a valódi adatgyökeredre. A fájl megjegyzései végigvezetnek rajta.
 3. `docker compose up -d`, majd nyisd meg a `https://<gazdagép-ip>:3443/` címet.
 
 Miben más ez, mint az Unraid:
@@ -51,7 +51,7 @@ Miben más ez, mint az Unraid:
 
 ### TrueNAS SCALE {#truenas}
 
-A BombVault benne van a TrueNAS alkalmazáskatalógusában: nyisd meg az **Apps, Discover Apps** részt, keress rá a BombVaultra, és telepítsd. A katalógusból telepített alkalmazásban nincs ZFS-adatkészletek mentése, mert a katalógus nem engedi a Host Data csatolásra az ehhez szükséges `rslave` propagációt. Ha szükséged van rá, telepítsd inkább egyéni alkalmazásként a BombVaultot: **Apps, Discover Apps**, majd **Install via YAML** a **Custom App** melletti menüben. Az alábbi YAML a repó `truenas-apps` mappájában lévő katalógusbejegyzést követi, és ezen felül az `rslave` propagációt is beállítja. Cseréld a `tank` nevet a saját poolodra, és töltsd ki az `APP_KEY` értékét a következő szakasz szerint.
+A BombVault benne van a TrueNAS alkalmazáskatalógusában: nyisd meg az **Apps, Discover Apps** részt, keress rá a BombVaultra, és telepítsd. A katalógusból telepített alkalmazásban nincs ZFS-adatkészletek mentése, mert a katalógus nem engedi a Host Data csatolásra az ehhez szükséges `rslave` propagációt. Ha szükséged van rá, telepítsd inkább egyéni alkalmazásként a BombVaultot: **Apps, Discover Apps**, majd **Install via YAML** a **Custom App** melletti menüben. Az alábbi YAML a repó `truenas-apps` mappájában lévő katalógusbejegyzést követi, és ezen felül az `rslave` propagációt is beállítja. Cseréld a `tank` nevet a saját poolodra.
 
 ```yaml
 services:
@@ -62,7 +62,6 @@ services:
     cap_drop: [ALL]
     cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETPCAP, SETUID, SYS_CHROOT]
     environment:
-      APP_KEY: ""
       PLATFORM: truenas
       HOST_SOURCE_ROOT: /mnt/tank
       HOST_MOUNT_ROOT: /mnt/tank
@@ -98,7 +97,7 @@ Ezután nyisd meg a `https://<truenas-ip>:30624/` címet. Ami a [Miben más ez, 
 - **Synology:** a Container Managerben hozz létre egy projektet a compose fájlból (DSM 7.2 vagy újabb).
 - **Proxmox:** futtasd egy olyan VM-ben vagy LXC-konténerben, amelyben van Docker.
 
-Megjegyzések nélkül az általános compose fájl rövid. Cseréld a `./data` mappát arra a hoszt-mappára, amelyben a konténereid adatai vannak, állítsd a `HOST_SOURCE_ROOT` értékét ugyanerre az útvonalra, és töltsd ki az `APP_KEY` értékét:
+Megjegyzések nélkül az általános compose fájl rövid. Cseréld a `./data` mappát arra a hoszt-mappára, amelyben a konténereid adatai vannak és állítsd a `HOST_SOURCE_ROOT` értékét ugyanerre az útvonalra:
 
 ```yaml
 services:
@@ -112,7 +111,6 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock
       - ./data:/host/user
     environment:
-      APP_KEY: ""
       PLATFORM: generic
       HOST_SOURCE_ROOT: /host/user
     ports:
@@ -129,20 +127,12 @@ Egy konténer nem cseréli le önmagát, ezért a BombVaultot ott frissíted, ah
 - **Docker Compose:** a compose-fájlod mappájában futtasd a `docker compose pull`, majd a `docker compose up -d` parancsot.
 - **TrueNAS SCALE, ZimaOS, CasaOS és MOS:** frissítsd az alkalmazást a gazdagép alkalmazásoldalán, amely letölti az újabb image-et.
 
-## Az egyetlen kötelező beállítás {#the-one-required-setting}
+## A kulcs {#the-one-required-setting}
 
-Az egyetlen változó, amelyet be kell állítanod, az `APP_KEY`, egy 32 bájtos hexadecimális titok (64 hexadecimális karakter), amely a restic tároló jelszavának származtatására szolgál.
+A BombVaultnak nincs szüksége beállításra az induláshoz. Az első indításkor készít egy 32 bájtos titkot, az `APP_KEY`-t, és a `/config/app.key` fájlban tartja, ezért a `/config` kötetnek meg kell maradnia. Ebből származik a restic tároló jelszava. A magad megadta `APP_KEY` továbbra is működik: az első indításkor átmásolódik a `/config/app.key` fájlba, a változót utána el lehet távolítani. Ha a változóban és a fájlban eltérő kulcs van, a BombVault nem indul el, és mindkettőt megnevezi, így semmi nem íródik felül.
 
-Generálj egyet bármely gépen:
-
-```bash
-openssl rand -hex 32
-```
-
-Illeszd be az eredményt a sablon `APP_KEY` mezőjébe (Unraid), vagy a `docker-compose.yml` `APP_KEY` környezeti változójába (általános Docker-gép).
-
-!!! danger "Ne veszítsd el az APP_KEY-t"
-    Az `APP_KEY` elvesztése visszaállíthatatlanná teszi a titkosított mentéseidet. Tárold biztonságos helyen, a szervertől elkülönítve. Amint a BombVault fut, állíts be bejelentkezési jelszót, és töltsd le a **Helyreállítási csomagot** a **Beállítások, Visszaállítás** alatt (lásd: [Telephelyen kívüli mentés és helyreállítás](offsite-recovery.md#recovery-kit)). Ebben ott van a kulcs, minden cél és a restic parancsai.
+!!! danger "Ne veszítsd el a kulcsot"
+    A kulcs elvesztése visszaállíthatatlanná teszi a titkosított mentéseidet. Amint a BombVault fut, állíts be bejelentkezési jelszót, és töltsd le a **Helyreállítási csomagot** a **Beállítások, Visszaállítás** alatt (lásd: [Telephelyen kívüli mentés és helyreállítás](offsite-recovery.md#recovery-kit)). Ebben ott van a kulcs, minden cél és a restic parancsai. A **Beállítások, Biztonság** magát a kulcsot is meg tudja mutatni.
 
 A sablon ezen felül csatolja a Docker socketet, a flasht (`/boot`) és a **Host Data** gyökeret (`/mnt`) is helyetted. A mentési *források* és *célok* egyaránt a Host Data alatt találhatók. A teljes változó-referenciáért és a telephelyen kívüli beállításért lásd: [Konfiguráció](configuration.md).
 
@@ -161,7 +151,7 @@ A sablon ezen felül csatolja a Docker socketet, a flasht (`/boot`) és a **Host
 ![Az Első lépések kártya három lépéssel, a második megnyitva.](assets/screenshots/getting-started/first-steps-dark.png#only-dark)
 ![Az Első lépések kártya három lépéssel, a második megnyitva.](assets/screenshots/getting-started/first-steps-light.png#only-light)
 
-Használtad már a BombVaultot? A **Visszaállítás mentésből** az üdvözlő oldalon megnyitja a Visszaállítás oldalt, ahol a **Vészvarázsló** visszahozza egy elveszett szerver beállításait, konténereit, VM-jeit és mappáit. Lásd: [Telephelyen kívüli mentés és helyreállítás](offsite-recovery.md#emergency).
+Használtad már a BombVaultot? A **Már vannak mentéseim** az üdvözlő oldalon megnyitja a **Vészvarázslót**, amely visszahozza egy elveszett szerver beállításait, konténereit, VM-jeit és mappáit. Lásd: [Telephelyen kívüli mentés és helyreállítás](offsite-recovery.md#emergency).
 
 !!! tip "Opcionális: válassz mentési sorrendet"
     Ha egyes konténereket mindig más konténerek előtt kell menteni (például egy adatbázist az azt használó alkalmazás előtt), nyisd meg a **Sorrend** kártyát a **Beállítások, Ütemezések** alatt, és húzd őket a kívánt sorrendbe. Az ütemezett futások és a teljes mentés ezt követik. Amit rendezetlenül hagysz, azt a legrégebben mentettel kezdve menti.
@@ -171,14 +161,13 @@ Használtad már a BombVaultot? A **Visszaállítás mentésből** az üdvözlő
 Ez egy friss Unraid-gépen vezet végig, néhány konténerrel, köztük a `plex`-szel, az első mentés elkészültéig, és addig, hogy tudd, hol találod meg. Körülbelül tíz percet vesz igénybe, plusz az első mentés idejét.
 
 1. **Telepítés.** Az Unraid **Apps** fülén keress rá a **BombVault** kifejezésre, és nyomd meg az **Install** gombot.
-2. **A kulcs beállítása.** Egy számítógépen futtasd az `openssl rand -hex 32` parancsot, és illeszd be a 64 karaktert a sablon `APP_KEY` mezőjébe. Mentsd el egy másolatát a jelszókezelődbe még most, mindenek előtt. Nyomd meg az **Apply** gombot.
-3. **Megnyitás.** Menj a `https://<your-unraid-ip>:3443` címre, és fogadd el az önaláírt tanúsítványt. Az **Üdv a BombVaultban** felsorolja, mit talált, például 12 konténert, 2 VM-et és a flasht.
-4. **Kezdjük.** Az áttekintés az **Első lépések** kártyával nyílik meg.
-5. **Válaszd ki a szakaszokat.** A **Konténerek** eleve be van kapcsolva. Kapcsold be, amit még szeretnél, például a **Flash**-t. A **Kiválasztás** megnyitja a talált konténerek listáját, ahol az **Ütemezés szüneteltetése** kihagy egyet, például egy teszt konténert, amely nem érdekel. A bekapcsolt szakaszok minden éjjel futnak a teljes mentésben.
-6. **Cél hozzáadása.** Minden szakasznak már van saját mappája ezen a szerveren, a `/mnt/user/bombvault` alatt, így az első mentésnek van hová mennie. Ez a lépés egy második helyet ad hozzá, és a legbiztonságosabb a telephelyen kívüli. Megteheted most az [S3-példával](offsite-recovery.md#example-s3), vagy visszatérhetsz rá az első mentés után. A kártya addig marad.
-7. **Első mentés.** Nyisd meg a **Biztonsági mentések** oldalt, és nyomd meg az **Összes mentése most** gombot, vagy várd meg az éjszakát. Az állapotfejben a gyűrű folyamatjelző gyűrűvé változik, és számolja az elemeket, például **Mentés folyamatban: 3 / 12**. Minden konténer leáll, amíg az adatait olvassa, és közvetlenül utána újra elindul. Az a konténer, amelynek adatai ZFS-en vannak, csak a pillanatkép néhány másodpercére áll le. Az első mentés mindent beolvas, ezért tart a legtovább. A későbbiek csak azt tárolják, ami változott.
-8. **Ellenőrzés.** Amikor a gyűrű azt írja, hogy **Minden mentve van**, nyisd meg az áttekintésen az **Előzményeket**: minden konténernek zöld sora van a **Futások** között. Nyisd meg a **Biztonsági mentések** oldalt, kattints a `plex`-re, és nézd meg a **Biztonsági mentések** lapját: ott az első pillanatkép, a **Helyi** mint a tartalmazó hely. Néhány perc múlva az **Ellenőrzés** lapja megmutatja a visszaállítás-ellenőrzést, amely visszaállított egy mintát a mentésből, és visszaolvasta.
-9. **A kulcs védelme.** Nyisd meg a **Beállítások, Biztonság** oldalt, és állíts be bejelentkezési jelszót. Aztán nyisd meg a **Beállítások, Visszaállítás** oldalt, és a **Vészhelyzetre** részben nyomd meg a **Helyreállítási csomag letöltése** gombot. Tárold a fájlt a szerveren kívül, a 2. lépésből származó `APP_KEY` másolat mellett. Az áttekintésen a **Mentsd el a helyreállítási csomagot** emlékeztető eltűnik, amint megnyomod a **Biztonságosan eltároltam** gombot.
+2. **Megnyitás.** Menj a `https://<your-unraid-ip>:3443` címre, és fogadd el az önaláírt tanúsítványt. Az **Üdv a BombVaultban** felsorolja, mit talált, például 12 konténert, 2 VM-et és a flasht.
+3. **Kezdjük.** Az áttekintés az **Első lépések** kártyával nyílik meg.
+4. **Válaszd ki a szakaszokat.** A **Konténerek** eleve be van kapcsolva. Kapcsold be, amit még szeretnél, például a **Flash**-t. A **Kiválasztás** megnyitja a talált konténerek listáját, ahol az **Ütemezés szüneteltetése** kihagy egyet, például egy teszt konténert, amely nem érdekel. A bekapcsolt szakaszok minden éjjel futnak a teljes mentésben.
+5. **Cél hozzáadása.** Minden szakasznak már van saját mappája ezen a szerveren, a `/mnt/user/bombvault` alatt, így az első mentésnek van hová mennie. Ez a lépés egy második helyet ad hozzá, és a legbiztonságosabb a telephelyen kívüli. Megteheted most az [S3-példával](offsite-recovery.md#example-s3), vagy visszatérhetsz rá az első mentés után. A kártya addig marad.
+6. **Első mentés.** Nyisd meg a **Biztonsági mentések** oldalt, és nyomd meg az **Összes mentése most** gombot, vagy várd meg az éjszakát. Az állapotfejben a gyűrű folyamatjelző gyűrűvé változik, és számolja az elemeket, például **Mentés folyamatban: 3 / 12**. Minden konténer leáll, amíg az adatait olvassa, és közvetlenül utána újra elindul. Az a konténer, amelynek adatai ZFS-en vannak, csak a pillanatkép néhány másodpercére áll le. Az első mentés mindent beolvas, ezért tart a legtovább. A későbbiek csak azt tárolják, ami változott.
+7. **Ellenőrzés.** Amikor a gyűrű azt írja, hogy **Minden mentve van**, nyisd meg az áttekintésen az **Előzményeket**: minden konténernek zöld sora van a **Futások** között. Nyisd meg a **Biztonsági mentések** oldalt, kattints a `plex`-re, és nézd meg a **Biztonsági mentések** lapját: ott az első pillanatkép, a **Helyi** mint a tartalmazó hely. Néhány perc múlva az **Ellenőrzés** lapja megmutatja a visszaállítás-ellenőrzést, amely visszaállított egy mintát a mentésből, és visszaolvasta.
+8. **A kulcs védelme.** Nyisd meg a **Beállítások, Biztonság** oldalt, és állíts be bejelentkezési jelszót. Aztán nyisd meg a **Beállítások, Visszaállítás** oldalt, és a **Vészhelyzetre** részben nyomd meg a **Helyreállítási csomag letöltése** gombot. Tárold a fájlt a szerveren kívül. Az áttekintésen a **Mentsd el a helyreállítási csomagot** emlékeztető eltűnik, amint megnyomod a **Biztonságosan eltároltam** gombot.
 
 Mostantól a konténereid minden éjjel mentésre kerülnek. Jó következő lépések, ebben a sorrendben: egy [telephelyen kívüli cél](offsite-recovery.md#example-s3), hogy egy elpusztult szerver ne vigye magával a mentéseket, aztán az [értesítések](notifications.md), hogy egy hiba eljusson hozzád, majd egy pillantás az [Ütemezésekre](schedules.md), ha a 03:00 nem felel meg.
 

@@ -12,7 +12,7 @@ Herstel gaat automatisch. Op Unraid verschijnen containers weer in het Docker-ta
 Aangedreven door [restic](https://restic.net), zodat elke back-up standaard gededupliceerd, incrementeel en versleuteld is.
 
 !!! note "Bewaar je APP_KEY veilig"
-    BombVault leidt het wachtwoord van het restic-repository af uit een geheim van 32 bytes genaamd `APP_KEY`. Raak je het kwijt, samen met de herstelkit, dan zijn versleutelde back-ups onherstelbaar. Genereer er een met `openssl rand -hex 32` en bewaar het ergens veilig. Zie [Configuratie](configuration.md).
+    BombVault leidt het wachtwoord van het restic-repository af uit een geheim van 32 bytes genaamd `APP_KEY`. Raak je het kwijt, samen met de herstelkit, dan zijn versleutelde back-ups onherstelbaar. BombVault maakt de sleutel zelf bij de eerste start en bewaart hem in `/config/app.key`. Download de herstelkit en bewaar die ergens veilig. Zie [Configuratie](configuration.md).
 
 ## Wat BombVault beschermt {#what-bombvault-protects}
 

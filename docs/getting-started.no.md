@@ -37,7 +37,7 @@ Den enkleste veien er **Community Applications**.
 Ikke Unraid? BombVault kjører også som en vanlig container på hvilken som helst Docker-vert. TrueNAS SCALE har egne trinn under [TrueNAS SCALE](#truenas).
 
 1. Hent den redigeringsklare [`deploy/docker-compose.generic.yml`](https://github.com/junkerderprovinz/bombvault/blob/main/deploy/docker-compose.generic.yml) fra arkivet.
-2. Sett `APP_KEY` (se nedenfor) og pek Host Data-volumet mot din virkelige datarot. Kommentarene i filen går gjennom begge deler.
+2. Pek Host Data-volumet mot din virkelige datarot. Kommentarene i filen går gjennom det.
 3. `docker compose up -d`, åpne deretter `https://<vert-ip>:3443/`.
 
 Hva som er annerledes enn på Unraid:
@@ -51,7 +51,7 @@ Hva som er annerledes enn på Unraid:
 
 ### TrueNAS SCALE {#truenas}
 
-BombVault er i app-katalogen til TrueNAS: åpne **Apps, Discover Apps**, søk etter BombVault og installer den. Katalogappen har ingen sikkerhetskopier av ZFS-datasett, fordi katalogen ikke tillater `rslave`-propageringen på Host Data som de trenger. Vil du ha dem, installerer du BombVault som en egendefinert app i stedet: **Apps, Discover Apps**, deretter **Install via YAML** i menyen ved siden av **Custom App**. YAML-en nedenfor følger katalogoppføringen i mappen `truenas-apps` i arkivet og setter i tillegg `rslave`. Bytt ut `tank` med poolen din, og fyll inn `APP_KEY` slik neste avsnitt beskriver.
+BombVault er i app-katalogen til TrueNAS: åpne **Apps, Discover Apps**, søk etter BombVault og installer den. Katalogappen har ingen sikkerhetskopier av ZFS-datasett, fordi katalogen ikke tillater `rslave`-propageringen på Host Data som de trenger. Vil du ha dem, installerer du BombVault som en egendefinert app i stedet: **Apps, Discover Apps**, deretter **Install via YAML** i menyen ved siden av **Custom App**. YAML-en nedenfor følger katalogoppføringen i mappen `truenas-apps` i arkivet og setter i tillegg `rslave`. Bytt ut `tank` med poolen din.
 
 ```yaml
 services:
@@ -62,7 +62,6 @@ services:
     cap_drop: [ALL]
     cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETPCAP, SETUID, SYS_CHROOT]
     environment:
-      APP_KEY: ""
       PLATFORM: truenas
       HOST_SOURCE_ROOT: /mnt/tank
       HOST_MOUNT_ROOT: /mnt/tank
@@ -98,7 +97,7 @@ services:
 - **Synology:** lag et prosjekt fra compose-filen i Container Manager (DSM 7.2 eller nyere).
 - **Proxmox:** kjør den i en VM eller en LXC-container som har Docker.
 
-Uten kommentarer er den generiske compose-filen kort. Bytt ut `./data` med vertsmappen som har dataene til containerne dine, sett `HOST_SOURCE_ROOT` til den samme stien og fyll inn `APP_KEY`:
+Uten kommentarer er den generiske compose-filen kort. Bytt ut `./data` med vertsmappen som har dataene til containerne dine og sett `HOST_SOURCE_ROOT` til den samme stien:
 
 ```yaml
 services:
@@ -112,7 +111,6 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock
       - ./data:/host/user
     environment:
-      APP_KEY: ""
       PLATFORM: generic
       HOST_SOURCE_ROOT: /host/user
     ports:
@@ -129,20 +127,12 @@ En container erstatter ikke seg selv, så du oppdaterer BombVault der du install
 - **Docker Compose:** kjør `docker compose pull` og deretter `docker compose up -d` i mappen med compose-filen din.
 - **TrueNAS SCALE, ZimaOS, CasaOS og MOS:** oppdater appen på vertens app-side, som henter det nyere imaget.
 
-## Den ene påkrevde innstillingen {#the-one-required-setting}
+## Nøkkelen {#the-one-required-setting}
 
-Den eneste variabelen du må sette, er `APP_KEY`, en 32-byte hex-hemmelighet (64 hex-tegn) som brukes til å utlede passordet til restic-repositoriet.
+BombVault trenger ingen innstilling for å komme i gang. Ved første oppstart lager den en 32-byte hemmelighet, `APP_KEY`, og lagrer den i `/config/app.key`, så volumet `/config` må bli stående. Passordet til restic-repositoriet utledes fra den. En `APP_KEY` du setter selv, virker fortsatt: den kopieres til `/config/app.key` ved første oppstart, og variabelen kan fjernes etterpå. Hvis variabelen og filen har ulike nøkler, nekter BombVault å starte og nevner begge, så ingenting blir overskrevet.
 
-Generer en på en hvilken som helst maskin:
-
-```bash
-openssl rand -hex 32
-```
-
-Lim resultatet inn i `APP_KEY`-feltet i malen (Unraid), eller i miljøvariabelen `APP_KEY` i `docker-compose.yml` (generisk Docker-vert).
-
-!!! danger "Ikke mist APP_KEY-en din"
-    Å miste `APP_KEY` gjør de krypterte sikkerhetskopiene dine umulige å gjenopprette. Oppbevar den et trygt sted og adskilt fra serveren. Når BombVault kjører, sett et påloggingspassord og last ned **gjenopprettingssettet** under **Innstillinger, Gjenoppretting** (se [Ekstern lagring og gjenoppretting](offsite-recovery.md#recovery-kit)). Det inneholder nøkkelen, hvert mål og restic-kommandoene.
+!!! danger "Ikke mist nøkkelen din"
+    Mister du nøkkelen, blir de krypterte sikkerhetskopiene dine umulige å gjenopprette. Når BombVault kjører, sett et påloggingspassord og last ned **gjenopprettingssettet** under **Innstillinger, Gjenoppretting** (se [Ekstern lagring og gjenoppretting](offsite-recovery.md#recovery-kit)). Det inneholder nøkkelen, hvert mål og restic-kommandoene. **Innstillinger, Sikkerhet** kan også vise selve nøkkelen.
 
 Malen monterer også Docker-socketen, flashen (`/boot`) og **Host Data**-roten (`/mnt`) for deg. Sikkerhetskopi-*kilder* og -*mål* ligger begge under Host Data. For den fullstendige variabelreferansen og oppsettet for ekstern lagring, se [Konfigurasjon](configuration.md).
 
@@ -161,7 +151,7 @@ Malen monterer også Docker-socketen, flashen (`/boot`) og **Host Data**-roten (
 ![Kortet Første steg med de tre stegene, det andre åpent.](assets/screenshots/getting-started/first-steps-dark.png#only-dark)
 ![Kortet Første steg med de tre stegene, det andre åpent.](assets/screenshots/getting-started/first-steps-light.png#only-light)
 
-Har du brukt BombVault før? **Gjenopprett fra en sikkerhetskopi** på velkomstsiden åpner siden Gjenoppretting, der **Nødveiviser** henter tilbake innstillingene, containerne, VM-ene og mappene til en tapt server. Se [Ekstern lagring og gjenoppretting](offsite-recovery.md#emergency).
+Har du brukt BombVault før? **Jeg har allerede sikkerhetskopier** på velkomstsiden åpner **Nødveiviser**, som henter tilbake innstillingene, containerne, VM-ene og mappene til en tapt server. Se [Ekstern lagring og gjenoppretting](offsite-recovery.md#emergency).
 
 !!! tip "Valgfritt: velg en sikkerhetskopieringsrekkefølge"
     Hvis noen containere alltid skal sikkerhetskopieres før andre (for eksempel en database før appen som bruker den), åpne kortet **Rekkefølge** under **Innstillinger, Tidsplan** og dra dem inn i rekkefølgen du ønsker. Planlagte kjøringer og full sikkerhetskopi følger den deretter. Alt du lar stå urangert, sikkerhetskopieres mest forsinket først.
@@ -171,14 +161,13 @@ Har du brukt BombVault før? **Gjenopprett fra en sikkerhetskopi** på velkomsts
 Dette går gjennom en fersk Unraid-boks med noen få containere, blant dem `plex`, til den første sikkerhetskopien er ferdig og du vet hvor du finner den. Det tar omtrent ti minutter pluss tiden den første sikkerhetskopien bruker.
 
 1. **Installer.** Søk etter **BombVault** i fanen **Apps** i Unraid og trykk på **Install**.
-2. **Sett nøkkelen.** Kjør `openssl rand -hex 32` på en datamaskin og lim de 64 tegnene inn i feltet `APP_KEY` i malen. Ta en kopi i passordbehandleren din med en gang, før noe annet. Trykk på **Apply**.
-3. **Åpne den.** Gå til `https://<your-unraid-ip>:3443` og godta det selvsignerte sertifikatet. **Velkommen til BombVault** lister det den fant, for eksempel 12 containere, 2 VM-er og flash-disken.
-4. **Kom i gang.** Oversikten åpnes med kortet **Første steg**.
-5. **Velg områder.** **Kontainere** er på fra starten. Slå på det du ellers vil ha, for eksempel **Flash**. **Velg** åpner listen over containerne den fant, der **Sett tidsplanen på pause** lar en stå utenfor, for eksempel en testcontainer du ikke bryr deg om. Områder som er slått på, kjører hver natt i den fulle sikkerhetskopien.
-6. **Legg til mål.** Hvert område har allerede sin egen mappe på denne serveren, under `/mnt/user/bombvault`, så den første sikkerhetskopien har et sted å gå. Dette trinnet legger til et andre sted, og det tryggeste ligger utenfor huset. Du kan gjøre det nå med [S3-eksempelet](offsite-recovery.md#example-s3), eller komme tilbake til det når den første sikkerhetskopien er ferdig. Kortet blir stående til da.
-7. **Første sikkerhetskopi.** Åpne **Sikkerhetskopier** og trykk på **Sikkerhetskopier alt nå**, eller vent til natten. Ringen i statushodet blir til en fremdriftsring og teller elementene, for eksempel **Sikkerhetskopierer nå: 3 av 12**. Hver container stoppes mens dataene leses og startes igjen rett etterpå. En container med data på ZFS er nede bare de få sekundene et øyeblikksbilde tar. Den første sikkerhetskopien leser alt, så den tar lengst tid. Senere lagrer bare det som er endret.
-8. **Sjekk den.** Når ringen sier **Alt er sikkerhetskopiert**, åpner du **Historikk** på oversikten: hver container har en grønn linje under **Kjøringer**. Åpne **Sikkerhetskopier**, klikk på `plex` og se på fanen **Sikkerhetskopier**: det første øyeblikksbildet er der, med **Lokal** som stedet som har det. Noen minutter senere viser fanen **Verifisering** gjenopprettingskontrollen, som gjenopprettet et utvalg av sikkerhetskopien og leste det tilbake.
-9. **Beskytt nøkkelen.** Åpne **Innstillinger, Sikkerhet** og sett et innloggingspassord. Åpne deretter **Innstillinger, Gjenoppretting** og trykk på **Last ned gjenopprettingssett** i **For nødstilfeller**. Lagre filen utenfor serveren, ved siden av `APP_KEY`-kopien fra trinn 2. Påminnelsen **Lagre gjenopprettingssettet ditt** på oversikten forsvinner når du trykker på **Jeg har lagret det trygt**.
+2. **Åpne den.** Gå til `https://<your-unraid-ip>:3443` og godta det selvsignerte sertifikatet. **Velkommen til BombVault** lister det den fant, for eksempel 12 containere, 2 VM-er og flash-disken.
+3. **Kom i gang.** Oversikten åpnes med kortet **Første steg**.
+4. **Velg områder.** **Kontainere** er på fra starten. Slå på det du ellers vil ha, for eksempel **Flash**. **Velg** åpner listen over containerne den fant, der **Sett tidsplanen på pause** lar en stå utenfor, for eksempel en testcontainer du ikke bryr deg om. Områder som er slått på, kjører hver natt i den fulle sikkerhetskopien.
+5. **Legg til mål.** Hvert område har allerede sin egen mappe på denne serveren, under `/mnt/user/bombvault`, så den første sikkerhetskopien har et sted å gå. Dette trinnet legger til et andre sted, og det tryggeste ligger utenfor huset. Du kan gjøre det nå med [S3-eksempelet](offsite-recovery.md#example-s3), eller komme tilbake til det når den første sikkerhetskopien er ferdig. Kortet blir stående til da.
+6. **Første sikkerhetskopi.** Åpne **Sikkerhetskopier** og trykk på **Sikkerhetskopier alt nå**, eller vent til natten. Ringen i statushodet blir til en fremdriftsring og teller elementene, for eksempel **Sikkerhetskopierer nå: 3 av 12**. Hver container stoppes mens dataene leses og startes igjen rett etterpå. En container med data på ZFS er nede bare de få sekundene et øyeblikksbilde tar. Den første sikkerhetskopien leser alt, så den tar lengst tid. Senere lagrer bare det som er endret.
+7. **Sjekk den.** Når ringen sier **Alt er sikkerhetskopiert**, åpner du **Historikk** på oversikten: hver container har en grønn linje under **Kjøringer**. Åpne **Sikkerhetskopier**, klikk på `plex` og se på fanen **Sikkerhetskopier**: det første øyeblikksbildet er der, med **Lokal** som stedet som har det. Noen minutter senere viser fanen **Verifisering** gjenopprettingskontrollen, som gjenopprettet et utvalg av sikkerhetskopien og leste det tilbake.
+8. **Beskytt nøkkelen.** Åpne **Innstillinger, Sikkerhet** og sett et innloggingspassord. Åpne deretter **Innstillinger, Gjenoppretting** og trykk på **Last ned gjenopprettingssett** i **For nødstilfeller**. Lagre filen utenfor serveren. Påminnelsen **Lagre gjenopprettingssettet ditt** på oversikten forsvinner når du trykker på **Jeg har lagret det trygt**.
 
 Fra nå av sikkerhetskopieres containerne hver natt. Gode neste steg, i denne rekkefølgen: et [eksternt mål](offsite-recovery.md#example-s3), så en død server ikke tar sikkerhetskopiene med seg, deretter [varsler](notifications.md), så en feil når fram til deg, og så et blikk på [Tidsplaner](schedules.md) hvis kl. 03:00 ikke passer deg.
 

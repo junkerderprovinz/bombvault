@@ -12,7 +12,7 @@ BombVault obsluhuje HTTPS rovnou z krabice na portu `3443` (samopodepsaný certi
 
 ## Ztratil jsem svůj APP_KEY {#i-lost-my-app_key}
 
-`APP_KEY` odvozuje heslo k restic repozitáři. Bez něj, bez sady pro obnovu a bez úschovy klíče ve tvé skupině nelze šifrované zálohy obnovit. Proto Přehled ukazuje **Ulož si sadu pro obnovu**, dokud ji nestáhneš. Viz [Mimo lokalitu a obnova](offsite-recovery.md#recovery-kit). Vygeneruj klíč pomocí `openssl rand -hex 32` a ulož jej mimo server, dříve než se budeš spoléhat na jakoukoli zálohu.
+`APP_KEY` odvozuje heslo k restic repozitáři. Bez něj, bez sady pro obnovu a bez úschovy klíče ve tvé skupině nelze šifrované zálohy obnovit. Proto Přehled ukazuje **Ulož si sadu pro obnovu**, dokud ji nestáhneš. Viz [Mimo lokalitu a obnova](offsite-recovery.md#recovery-kit). BombVault vytvoří klíč při prvním spuštění samo a uloží ho do `/config/app.key`. Stáhni si sadu pro obnovu a ulož ji mimo server, dříve než se budeš spoléhat na jakoukoli zálohu.
 
 ## Zapomněl jsem přihlašovací heslo {#i-forgot-the-login-password}
 

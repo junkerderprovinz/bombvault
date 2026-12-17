@@ -6,7 +6,7 @@
 
 | 变量 | 必填 | 说明 |
 |---|---|---|
-| `APP_KEY` | **是** | 32 字节的十六进制密钥（64 个十六进制字符），用来派生 restic 仓库的密码。用 `openssl rand -hex 32` 生成。请妥善保管：丢失它会让加密的备份无法恢复。 |
+| `APP_KEY` | 否 | 新安装不需要：BombVault 首次启动时会自己生成密钥，并保存在 `/config/app.key`。已有的 `APP_KEY`（64 个十六进制字符）仍然有效，首次启动时会被复制到 `/config/app.key`。如果两者都设置且内容不同，BombVault 会拒绝启动。请妥善保管恢复工具包：丢失密钥会让加密的备份无法恢复。 |
 | `LIBVIRT_HOST` | 虚拟机和 ZFS 数据集需要 | 虚拟机和 ZFS 数据集备份通过 SSH 连接的 Unraid 主机（模板字段 **Host SSH: Address**，默认 `host.docker.internal`）。模板预填的占位符 `192.168.x.x` 算作未设置。使用你 Unraid 的局域网 IP，在自定义的 `br0.x` 网络上必须这样做。当 `host.docker.internal` 无法解析（例如在 TrueNAS 应用里），而且 `LIBVIRT_URI` 也没有指明主机时，BombVault 会使用容器的默认网关，启动日志里会写出它。 |
 | `LIBVIRT_SSH_PORT` | 否 | 虚拟机和 ZFS 数据集备份所用的主机 SSH 端口（模板字段 **Host SSH: Port**，默认 `22`）。 |
 | `LIBVIRT_SSH_USER` | 否 | 虚拟机和 ZFS 数据集备份在主机上使用的 SSH 用户（模板字段 **Host SSH: User**，默认 `root`）。 |

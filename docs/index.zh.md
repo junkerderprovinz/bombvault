@@ -12,7 +12,7 @@ BombVault 是一款自托管的 Web 应用，用于在 Unraid 和其他 Docker �
 由 [restic](https://restic.net) 驱动，所以每份备份默认都是去重、增量和加密的。
 
 !!! note "请保管好你的 APP_KEY"
-    BombVault 用一个名为 `APP_KEY` 的 32 字节密钥派生出 restic 仓库的密码。如果它和恢复工具包一起丢失，加密的备份就无法恢复。用 `openssl rand -hex 32` 生成一个，并放在安全的地方。参见[配置](configuration.md)。
+    BombVault 用一个名为 `APP_KEY` 的 32 字节密钥派生出 restic 仓库的密码。如果它和恢复工具包一起丢失，加密的备份就无法恢复。BombVault 首次启动时会自己生成密钥，并保存在 `/config/app.key`。请下载恢复工具包，并放在安全的地方。参见[配置](configuration.md)。
 
 ## BombVault 保护什么 {#what-bombvault-protects}
 

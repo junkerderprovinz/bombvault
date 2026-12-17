@@ -12,7 +12,7 @@ Restaurările sunt automate. Pe Unraid, containerele reapar în fila Docker exac
 Bazat pe [restic](https://restic.net), așa că fiecare backup este deduplicat, incremental și criptat implicit.
 
 !!! note "Păstrează-ți APP_KEY în siguranță"
-    BombVault derivă parola depozitului restic dintr-un secret de 32 de octeți numit `APP_KEY`. Pierderea lui, împreună cu kitul de recuperare, face ca copiile de rezervă criptate să nu mai poată fi recuperate. Generează unul cu `openssl rand -hex 32` și păstrează-l undeva în siguranță. Vezi [Configurare](configuration.md).
+    BombVault derivă parola depozitului restic dintr-un secret de 32 de octeți numit `APP_KEY`. Pierderea lui, împreună cu kitul de recuperare, face ca copiile de rezervă criptate să nu mai poată fi recuperate. BombVault face singur cheia la prima pornire și o păstrează în `/config/app.key`. Descarcă kitul de recuperare și păstrează-l undeva în siguranță. Vezi [Configurare](configuration.md).
 
 ## Ce protejează BombVault {#what-bombvault-protects}
 

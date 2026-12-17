@@ -37,7 +37,7 @@ El camino más fácil es **Community Applications**.
 ¿No usas Unraid? BombVault también se ejecuta como un contenedor normal en cualquier host Docker. TrueNAS SCALE tiene sus propios pasos en [TrueNAS SCALE](#truenas).
 
 1. Toma del repositorio el archivo listo para editar [`deploy/docker-compose.generic.yml`](https://github.com/junkerderprovinz/bombvault/blob/main/deploy/docker-compose.generic.yml).
-2. Define `APP_KEY` (mira más abajo) y apunta el volumen Host Data a la raíz real de tus datos. Los comentarios del archivo explican ambas cosas.
+2. Apunta el volumen Host Data a la raíz real de tus datos. Los comentarios del archivo lo explican.
 3. `docker compose up -d`, y luego abre `https://<host-ip>:3443/`.
 
 Qué es distinto respecto a Unraid:
@@ -51,7 +51,7 @@ Qué es distinto respecto a Unraid:
 
 ### TrueNAS SCALE {#truenas}
 
-BombVault está en el catálogo de apps de TrueNAS: abre **Apps, Discover Apps**, busca BombVault e instálalo. La app del catálogo no tiene copias de conjuntos de datos ZFS, porque el catálogo no permite la propagación `rslave` en Host Data que esas copias necesitan. Si las quieres, instala BombVault en su lugar como app personalizada: **Apps, Discover Apps**, y luego **Install via YAML** en el menú junto a **Custom App**. El YAML de abajo sigue la entrada del catálogo en la carpeta `truenas-apps` del repositorio y además define `rslave`. Sustituye `tank` por tu pool y rellena `APP_KEY` como describe la siguiente sección.
+BombVault está en el catálogo de apps de TrueNAS: abre **Apps, Discover Apps**, busca BombVault e instálalo. La app del catálogo no tiene copias de conjuntos de datos ZFS, porque el catálogo no permite la propagación `rslave` en Host Data que esas copias necesitan. Si las quieres, instala BombVault en su lugar como app personalizada: **Apps, Discover Apps**, y luego **Install via YAML** en el menú junto a **Custom App**. El YAML de abajo sigue la entrada del catálogo en la carpeta `truenas-apps` del repositorio y además define `rslave`. Sustituye `tank` por tu pool.
 
 ```yaml
 services:
@@ -62,7 +62,6 @@ services:
     cap_drop: [ALL]
     cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETPCAP, SETUID, SYS_CHROOT]
     environment:
-      APP_KEY: ""
       PLATFORM: truenas
       HOST_SOURCE_ROOT: /mnt/tank
       HOST_MOUNT_ROOT: /mnt/tank
@@ -98,7 +97,7 @@ Después abre `https://<truenas-ip>:30624/`. Lo que figura en [Qué es distinto 
 - **Synology:** en Container Manager, crea un proyecto a partir del archivo compose (DSM 7.2 o posterior).
 - **Proxmox:** ejecútalo en una VM o en un contenedor LXC que tenga Docker.
 
-Sin comentarios, el archivo compose genérico es corto. Sustituye `./data` por la carpeta del host que contiene los datos de tus contenedores, pon `HOST_SOURCE_ROOT` en esa misma ruta y rellena `APP_KEY`:
+Sin comentarios, el archivo compose genérico es corto. Sustituye `./data` por la carpeta del host que contiene los datos de tus contenedores y pon `HOST_SOURCE_ROOT` en esa misma ruta:
 
 ```yaml
 services:
@@ -112,7 +111,6 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock
       - ./data:/host/user
     environment:
-      APP_KEY: ""
       PLATFORM: generic
       HOST_SOURCE_ROOT: /host/user
     ports:
@@ -129,20 +127,12 @@ Un contenedor no se reemplaza a sí mismo, así que actualizas BombVault donde l
 - **Docker Compose:** ejecuta `docker compose pull` y luego `docker compose up -d` en la carpeta de tu archivo compose.
 - **TrueNAS SCALE, ZimaOS, CasaOS y MOS:** actualiza la app en la página de apps del host, que descarga la imagen más nueva.
 
-## El único ajuste obligatorio {#the-one-required-setting}
+## La clave {#the-one-required-setting}
 
-La única variable que debes definir es `APP_KEY`, un secreto hexadecimal de 32 bytes (64 caracteres hex) del que se deriva la contraseña del repositorio restic.
+BombVault no necesita ningún ajuste para empezar. En el primer arranque crea un secreto de 32 bytes, la `APP_KEY`, y lo guarda en `/config/app.key`, así que el volumen `/config` tiene que quedarse. De ella se deriva la contraseña del repositorio restic. Una `APP_KEY` que definas tú sigue valiendo: se copia a `/config/app.key` en el primer arranque y después puedes quitar la variable. Si la variable y el archivo tienen claves distintas, BombVault se niega a arrancar y nombra las dos, así que no se sobrescribe nada.
 
-Genera uno en cualquier equipo:
-
-```bash
-openssl rand -hex 32
-```
-
-Pega el resultado en el campo `APP_KEY` de la plantilla (Unraid), o en la variable de entorno `APP_KEY` de `docker-compose.yml` (host Docker genérico).
-
-!!! danger "No pierdas tu APP_KEY"
-    Perder `APP_KEY` deja tus copias cifradas irrecuperables. Guárdala en un lugar seguro y separado del servidor. Cuando BombVault esté en marcha, define una contraseña de acceso y descarga el **kit de recuperación** en **Ajustes, Restauración** (consulta [Copias externas y recuperación](offsite-recovery.md#recovery-kit)). Contiene la clave, todos los destinos y los comandos de restic.
+!!! danger "No pierdas tu clave"
+    Perder la clave deja tus copias cifradas irrecuperables. Cuando BombVault esté en marcha, define una contraseña de acceso y descarga el **kit de recuperación** en **Ajustes, Restauración** (consulta [Copias externas y recuperación](offsite-recovery.md#recovery-kit)). Contiene la clave, todos los destinos y los comandos de restic. **Ajustes, Seguridad** también puede mostrar la propia clave.
 
 La plantilla también monta por ti el socket de Docker, el flash (`/boot`) y la raíz de **Host Data** (`/mnt`). Los *orígenes* y los *destinos* de las copias viven ambos bajo Host Data. Para la referencia completa de variables y la configuración de copias externas, consulta [Configuración](configuration.md).
 
@@ -161,7 +151,7 @@ La plantilla también monta por ti el socket de Docker, el flash (`/boot`) y la 
 ![La tarjeta Primeros pasos con sus tres pasos, el segundo abierto.](assets/screenshots/getting-started/first-steps-dark.png#only-dark)
 ![La tarjeta Primeros pasos con sus tres pasos, el segundo abierto.](assets/screenshots/getting-started/first-steps-light.png#only-light)
 
-¿Ya usabas BombVault? **Restaurar desde una copia** en la página de bienvenida abre la página Restauración, donde el **Asistente de emergencia** recupera los ajustes, contenedores, VMs y carpetas de un servidor perdido. Consulta [Copias externas y recuperación](offsite-recovery.md#emergency).
+¿Ya usabas BombVault? **Ya tengo copias** en la página de bienvenida abre el **Asistente de emergencia**, que recupera los ajustes, contenedores, VMs y carpetas de un servidor perdido. Consulta [Copias externas y recuperación](offsite-recovery.md#emergency).
 
 !!! tip "Opcional: elegir un orden de copia"
     Si algunos contenedores deben copiarse siempre antes que otros (por ejemplo una base de datos antes de la app que la usa), abre la tarjeta **Orden** en **Ajustes, Calendario** y arrástralos a la secuencia que quieras. Las ejecuciones programadas y la copia total la siguen entonces. Lo que dejes sin ordenar se copia empezando por lo más atrasado.
@@ -171,14 +161,13 @@ La plantilla también monta por ti el socket de Docker, el flash (`/boot`) y la 
 Esto recorre un equipo Unraid recién instalado con unos cuantos contenedores, entre ellos `plex`, hasta que la primera copia está hecha y sabes dónde encontrarla. Lleva unos diez minutos más lo que tarde la primera copia.
 
 1. **Instala.** En la pestaña **Apps** de Unraid, busca **BombVault** y pulsa **Install**.
-2. **Pon la clave.** En un ordenador, ejecuta `openssl rand -hex 32` y pega los 64 caracteres en el campo `APP_KEY` de la plantilla. Guarda ya una copia en tu gestor de contraseñas, antes que nada. Pulsa **Apply**.
-3. **Ábrelo.** Ve a `https://<tu-ip-de-unraid>:3443` y acepta el certificado autofirmado. **Te damos la bienvenida a BombVault** lista lo que encontró, por ejemplo 12 contenedores, 2 VMs y la unidad flash.
-4. **Vamos allá.** El resumen se abre con la tarjeta **Primeros pasos**.
-5. **Elige las secciones.** **Contenedores** está activada desde el principio. Activa lo demás que quieras, como **Flash**. **Elegir** abre la lista de contenedores que encontró, donde **Pausar programación** deja uno fuera, por ejemplo un contenedor de prueba que no te importa. Las secciones activadas se ejecutan cada noche en la copia total.
-6. **Añadir destino.** Cada sección ya tiene su propia carpeta en este servidor, bajo `/mnt/user/bombvault`, así que la primera copia tiene adónde ir. Este paso añade un segundo lugar, y el más seguro está fuera de las instalaciones. Puedes hacerlo ahora con el [ejemplo de S3](offsite-recovery.md#example-s3), o volver a ello cuando termine la primera copia. La tarjeta se queda hasta entonces.
-7. **Primera copia.** Abre **Copias de seguridad** y pulsa **Copiar todo ahora**, o espera a la noche. El anillo de la cabecera de estado se convierte en un anillo de progreso y cuenta los elementos, por ejemplo **Copiando ahora: 3 de 12**. Cada contenedor se detiene mientras se leen sus datos y se vuelve a iniciar justo después. Un contenedor cuyos datos están en ZFS está parado solo los pocos segundos de una instantánea. La primera copia lo lee todo, así que es la que más tarda. Las siguientes guardan solo lo que cambió.
-8. **Compruébalo.** Cuando el anillo dice **Todo copiado**, abre **Historial** en el resumen: cada contenedor tiene una línea verde en **Ejecuciones**. Abre **Copias de seguridad**, haz clic en `plex` y mira su pestaña **Copias de seguridad**: la primera instantánea está ahí, con **Local** como el lugar que la contiene. Unos minutos después su pestaña **Verificación** muestra la comprobación de restauración, que restauró una muestra de la copia y la volvió a leer.
-9. **Protege la clave.** Abre **Ajustes, Seguridad** y define una contraseña de acceso. Luego abre **Ajustes, Restauración** y pulsa **Descargar kit de recuperación** en **Para emergencias**. Guarda el archivo fuera del servidor, junto a la copia de `APP_KEY` del paso 2. El recordatorio **Guarda tu kit de recuperación** del resumen desaparece cuando pulsas **Lo he guardado de forma segura**.
+2. **Ábrelo.** Ve a `https://<tu-ip-de-unraid>:3443` y acepta el certificado autofirmado. **Te damos la bienvenida a BombVault** lista lo que encontró, por ejemplo 12 contenedores, 2 VMs y la unidad flash.
+3. **Vamos allá.** El resumen se abre con la tarjeta **Primeros pasos**.
+4. **Elige las secciones.** **Contenedores** está activada desde el principio. Activa lo demás que quieras, como **Flash**. **Elegir** abre la lista de contenedores que encontró, donde **Pausar programación** deja uno fuera, por ejemplo un contenedor de prueba que no te importa. Las secciones activadas se ejecutan cada noche en la copia total.
+5. **Añadir destino.** Cada sección ya tiene su propia carpeta en este servidor, bajo `/mnt/user/bombvault`, así que la primera copia tiene adónde ir. Este paso añade un segundo lugar, y el más seguro está fuera de las instalaciones. Puedes hacerlo ahora con el [ejemplo de S3](offsite-recovery.md#example-s3), o volver a ello cuando termine la primera copia. La tarjeta se queda hasta entonces.
+6. **Primera copia.** Abre **Copias de seguridad** y pulsa **Copiar todo ahora**, o espera a la noche. El anillo de la cabecera de estado se convierte en un anillo de progreso y cuenta los elementos, por ejemplo **Copiando ahora: 3 de 12**. Cada contenedor se detiene mientras se leen sus datos y se vuelve a iniciar justo después. Un contenedor cuyos datos están en ZFS está parado solo los pocos segundos de una instantánea. La primera copia lo lee todo, así que es la que más tarda. Las siguientes guardan solo lo que cambió.
+7. **Compruébalo.** Cuando el anillo dice **Todo copiado**, abre **Historial** en el resumen: cada contenedor tiene una línea verde en **Ejecuciones**. Abre **Copias de seguridad**, haz clic en `plex` y mira su pestaña **Copias de seguridad**: la primera instantánea está ahí, con **Local** como el lugar que la contiene. Unos minutos después su pestaña **Verificación** muestra la comprobación de restauración, que restauró una muestra de la copia y la volvió a leer.
+8. **Protege la clave.** Abre **Ajustes, Seguridad** y define una contraseña de acceso. Luego abre **Ajustes, Restauración** y pulsa **Descargar kit de recuperación** en **Para emergencias**. Guarda el archivo fuera del servidor. El recordatorio **Guarda tu kit de recuperación** del resumen desaparece cuando pulsas **Lo he guardado de forma segura**.
 
 A partir de ahora los contenedores se copian cada noche. Buenos siguientes pasos, en este orden: un [destino externo](offsite-recovery.md#example-s3), para que un servidor muerto no se lleve las copias consigo, luego las [notificaciones](notifications.md), para que un fallo te llegue, y después un vistazo a los [Calendarios](schedules.md) si las 03:00 no te vienen bien.
 

@@ -6,7 +6,7 @@ Ta strona omawia zmienne środowiskowe kontenera, montaże udostępniane przez s
 
 | Zmienna | Wymagana | Opis |
 |---|---|---|
-| `APP_KEY` | **Tak** | 32-bajtowy sekret hex (64 znaki hex) używany do wyprowadzenia hasła repozytorium restic. Wygeneruj poleceniem `openssl rand -hex 32`. Chroń go: jego utrata sprawia, że zaszyfrowane kopie zapasowe stają się nieodzyskiwalne. |
+| `APP_KEY` | Nie | Na nowej instalacji niepotrzebny: BombVault tworzy własny klucz przy pierwszym starcie i trzyma go w `/config/app.key`. Istniejący `APP_KEY` (64 znaki hex) nadal działa i przy pierwszym starcie jest kopiowany do `/config/app.key`. Jeśli oba są ustawione i się różnią, BombVault odmawia startu. Chroń zestaw odzyskiwania: utrata klucza sprawia, że zaszyfrowane kopie zapasowe stają się nieodzyskiwalne. |
 | `LIBVIRT_HOST` | Dla VM i zbiorów danych ZFS | Host Unraid osiągany przez SSH do kopii VM (domyślnie `host.docker.internal`; szablon wstępnie wypełnia zastępczy adres IP w LAN). Użyj swojego IP Unraid w LAN, wymagane w niestandardowej sieci `br0.x`. Używane też przez kopie zbiorów danych ZFS (pole szablonu **Host SSH: Address**); symbol zastępczy `192.168.x.x` liczy się jako nieustawiony. Gdy `host.docker.internal` się nie rozwiązuje, jak w aplikacji TrueNAS, a `LIBVIRT_URI` też nie podaje hosta, BombVault używa domyślnej bramy kontenera, a dziennik startowy ją podaje. |
 | `LIBVIRT_SSH_PORT` | Nie | Port SSH hosta do kopii VM (domyślnie `22`). Pole szablonu **Host SSH: Port**, także dla zbiorów danych ZFS. |
 | `LIBVIRT_SSH_USER` | Nie | Użytkownik SSH na hoście do kopii VM (domyślnie `root`). Pole szablonu **Host SSH: User**, także dla zbiorów danych ZFS. |

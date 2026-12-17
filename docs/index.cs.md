@@ -12,7 +12,7 @@ Obnovy jsou automatické. Na Unraidu se kontejnery znovu objeví v záložce Doc
 Postaveno na [restic](https://restic.net), takže každá záloha je deduplikovaná, inkrementální a ve výchozím stavu šifrovaná.
 
 !!! note "Uchovej svůj APP_KEY v bezpečí"
-    BombVault odvozuje heslo k restic repozitáři z 32bajtového tajemství s názvem `APP_KEY`. Jeho ztráta spolu se sadou pro obnovu učiní šifrované zálohy neobnovitelnými. Vygeneruj si jej pomocí `openssl rand -hex 32` a ulož na bezpečné místo. Viz [Konfigurace](configuration.md).
+    BombVault odvozuje heslo k restic repozitáři z 32bajtového tajemství s názvem `APP_KEY`. Jeho ztráta spolu se sadou pro obnovu učiní šifrované zálohy neobnovitelnými. BombVault vytvoří klíč při prvním spuštění samo a uloží ho do `/config/app.key`. Stáhni si sadu pro obnovu a ulož ji na bezpečné místo. Viz [Konfigurace](configuration.md).
 
 ## Co BombVault chrání {#what-bombvault-protects}
 

@@ -6,7 +6,7 @@
 
 | 변수 | 필수 | 설명 |
 |---|---|---|
-| `APP_KEY` | **예** | restic 저장소 비밀번호를 파생하는 데 쓰는 32바이트 16진수 비밀 값(16진수 64자)입니다. `openssl rand -hex 32`로 만드세요. 안전하게 보관하세요. 잃어버리면 암호화된 백업을 복구할 수 없습니다. |
+| `APP_KEY` | 아니요 | 새로 설치할 때는 필요 없습니다. BombVault가 처음 시작할 때 자체 키를 만들어 `/config/app.key`에 보관합니다. 기존 `APP_KEY`(16진수 64자)도 계속 작동하며 처음 시작할 때 `/config/app.key`로 복사됩니다. 둘 다 설정되어 있고 서로 다르면 BombVault는 시작을 거부합니다. 복구 키트를 안전하게 보관하세요. 키를 잃어버리면 암호화된 백업을 복구할 수 없습니다. |
 | `LIBVIRT_HOST` | VM 및 ZFS 데이터세트용 | VM과 ZFS 데이터세트 백업을 위해 SSH로 접속하는 Unraid 호스트입니다(템플릿 필드 **Host SSH: Address**, 기본값 `host.docker.internal`). 템플릿은 자리 표시자 `192.168.x.x`를 미리 채워 두는데, 이는 설정하지 않은 것으로 봅니다. Unraid의 LAN IP를 쓰세요. 사용자 지정 `br0.x` 네트워크에서는 필수입니다. TrueNAS 앱처럼 `host.docker.internal`이 확인되지 않고 `LIBVIRT_URI`에도 호스트가 없으면, BombVault는 컨테이너의 기본 게이트웨이를 사용하며 부팅 로그에 그 주소를 남깁니다. |
 | `LIBVIRT_SSH_PORT` | 아니요 | VM과 ZFS 데이터세트 백업에 쓰는 호스트 SSH 포트입니다(템플릿 필드 **Host SSH: Port**, 기본값 `22`). |
 | `LIBVIRT_SSH_USER` | 아니요 | VM과 ZFS 데이터세트 백업에 쓰는 호스트의 SSH 사용자입니다(템플릿 필드 **Host SSH: User**, 기본값 `root`). |

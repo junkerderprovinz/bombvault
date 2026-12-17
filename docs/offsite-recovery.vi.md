@@ -567,7 +567,7 @@ Một rest-server bạn tự chạy cũng dùng được: thêm nó bằng **Th�
 
 ## Trình hướng dẫn khẩn cấp {#emergency}
 
-**Trình hướng dẫn khẩn cấp** đưa trở lại một máy chủ đã mất hoặc được thiết lập lại. Nó bắt đầu trên trang **Khôi phục** dưới **Khẩn cấp**, và từ **Khôi phục từ bản sao lưu** trên trang chào của một bản cài mới. Nó chạy qua bốn bước: **Truy cập**, **Cài đặt**, **Lựa chọn** và **Khôi phục**.
+**Trình hướng dẫn khẩn cấp** đưa trở lại một máy chủ đã mất hoặc được thiết lập lại. Nó bắt đầu trên trang **Khôi phục** dưới **Khẩn cấp**, và từ **Tôi đã có bản sao lưu** trên trang chào của một bản cài mới. Nó chạy qua bốn bước: **Truy cập**, **Cài đặt**, **Lựa chọn** và **Khôi phục**.
 
 1. **Truy cập.** Cho BombVault biết khóa của các bản sao lưu cũ, theo một trong ba cách:
     - **Tải lên bộ khôi phục**: tệp bạn đã tải xuống lúc thiết lập. Nó chứa khóa và mọi đích sao lưu, và BombVault điền phần còn lại từ đó. Một bộ khôi phục niêm phong bằng age hỏi danh tính mà nó được niêm phong cho. Nó dùng một lần và không được lưu.
@@ -588,11 +588,11 @@ Một kho chung trong bộ khôi phục hiện trong số các nơi dưới dạ
 
 Máy chủ TOWER đã chết cùng các đĩa của nó. Nó có 23 container và 2 VM, và đã sao chép chúng cùng tự sao lưu của nó lên Backblaze B2. Bạn có `bombvault-recovery-kit.md` từ trình quản lý mật khẩu và một máy mới đã cài Unraid. `APP_KEY` cũ của nó đã mất, và bạn không cần đến nó.
 
-1. **Cài BombVault** trên máy mới và cho nó một `APP_KEY` mới, như trên mọi bản cài mới. Hãy thiết lập liên kết VM trong **Cài đặt, Tích hợp, SSH máy chủ** nếu bạn muốn lấy lại các VM, vì việc khôi phục VM cần nó.
-2. **Bắt đầu trình hướng dẫn.** Ở **Chào mừng bạn đến với BombVault**, chọn **Khôi phục từ bản sao lưu**. Trên trang Khôi phục, chọn **Bắt đầu trình hướng dẫn khẩn cấp** dưới **Khẩn cấp**.
+1. **Cài BombVault** trên máy mới, như trên mọi bản cài mới. Nó tự tạo một khóa mới. Hãy thiết lập liên kết VM trong **Cài đặt, Tích hợp, SSH máy chủ** nếu bạn muốn lấy lại các VM, vì việc khôi phục VM cần nó.
+2. **Bắt đầu trình hướng dẫn.** Ở **Chào mừng bạn đến với BombVault**, chọn **Tôi đã có bản sao lưu**. Nó mở trình hướng dẫn trên trang Khôi phục.
 3. **Truy cập.** Chọn **Tải lên bộ khôi phục** và thả tệp vào. BombVault thử khóa của nó trên mọi đích sao lưu và báo, ví dụ, **Đã đọc bộ khôi phục. Khóa của nó mở được 0 trong 2 vị trí sao lưu.** Thư mục cục bộ ghi **không tìm thấy**, vì đĩa đã chết, và Backblaze B2 ghi **thiếu thông tin đăng nhập**.
 4. **Lưu thông tin đăng nhập.** Bộ khôi phục mang thông tin đăng nhập của mọi đích. Bấm **Lưu thông tin đăng nhập**, các đích được thử lại, và Backblaze B2 giờ ghi **đọc được**. Một bộ khôi phục được tạo trước 10.5 chỉ chứa thông tin đăng nhập mặc định. Ở nơi một đích vẫn ghi **thiếu thông tin đăng nhập**, hãy nhập thông tin đăng nhập của nó dưới **Nhập thông tin đăng nhập còn thiếu** và bấm **Thử lại các đích sao lưu**.
-5. **Tiếp nhận khóa.** Máy chủ này giờ ghi các bản sao lưu bằng khóa cũ, nên các bản sao lưu mới khớp với các bản cũ. Nó giữ `APP_KEY` riêng của nó trong mẫu. **Hoàn tác việc tiếp nhận** dùng được cho đến khi bản sao lưu đầu tiên chạy.
+5. **Tiếp nhận khóa.** Máy chủ này giờ ghi các bản sao lưu bằng khóa cũ, nên các bản sao lưu mới khớp với các bản cũ. Nó giữ `APP_KEY` riêng của nó. **Hoàn tác việc tiếp nhận** dùng được cho đến khi bản sao lưu đầu tiên chạy.
 6. **Cài đặt.** Bước này mở ở nơi mà khóa đã tìm thấy bản tự sao lưu, ở đây là B2, với địa chỉ đã được điền sẵn. Chọn **Khôi phục cài đặt**, đọc bản tự sao lưu mới nhất từ đó. BombVault khởi động lại để áp dụng, và trình hướng dẫn tự tiếp tục. Các đích sao lưu, lịch trình và quy tắc của bạn đã trở lại, và bạn tiếp tục đăng nhập bằng mật khẩu của máy chủ này. Hãy nhập lại các bí mật mà trình hướng dẫn liệt kê, chẳng hạn cài đặt thông báo.
 7. **Lựa chọn.** **Các bản sao lưu nằm ở đâu?** mở ở các bản sao off-site khi không còn gì ở cục bộ. BombVault đọc mọi đích, nên một đích đã chết không che các đích khác, liệt kê 23 container và 2 VM và khôi phục từng mục từ đích chứa snapshot mới nhất của nó.
 8. **Khôi phục.** Bật **Để dừng sau đó**, cách an toàn nhất sau một mất mát hoàn toàn, rồi bắt đầu. **Điều gì xảy ra** cho biết những gì trở lại. Dòng kết quả ghi, ví dụ, **Đã khôi phục 25, thất bại 0. Khi cần, hãy khởi động chúng ở mục Bản sao lưu.**

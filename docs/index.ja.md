@@ -12,7 +12,7 @@ BombVault は、Unraid をはじめ、TrueNAS SCALE、ZimaOS、通常の Linux �
 [restic](https://restic.net) を基盤としているため、すべてのバックアップは重複排除され、増分方式で、標準で暗号化されています。
 
 !!! note "APP_KEY は安全に保管してください"
-    BombVault は、`APP_KEY` という名前の 32 バイトのシークレットから restic リポジトリのパスワードを導出します。これをリカバリーキットとともに失うと、暗号化されたバックアップは復元不能になります。`openssl rand -hex 32` で生成し、安全な場所に保管してください。[設定](configuration.md)を参照してください。
+    BombVault は、`APP_KEY` という名前の 32 バイトのシークレットから restic リポジトリのパスワードを導出します。これをリカバリーキットとともに失うと、暗号化されたバックアップは復元不能になります。BombVault は初回の起動で鍵を自分で作り、`/config/app.key` に保存します。リカバリーキットをダウンロードして、安全な場所に保管してください。[設定](configuration.md)を参照してください。
 
 ## BombVault が保護するもの {#what-bombvault-protects}
 

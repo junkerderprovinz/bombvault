@@ -37,7 +37,7 @@ Cách dễ nhất là qua **Community Applications**.
 Không dùng Unraid? BombVault cũng chạy như một container bình thường trên bất kỳ máy chủ Docker nào. TrueNAS SCALE có các bước riêng trong [TrueNAS SCALE](#truenas).
 
 1. Lấy tệp [`deploy/docker-compose.generic.yml`](https://github.com/junkerderprovinz/bombvault/blob/main/deploy/docker-compose.generic.yml) đã sẵn sàng chỉnh sửa từ kho mã.
-2. Đặt `APP_KEY` (xem bên dưới) và trỏ volume Host Data tới gốc dữ liệu thật của bạn. Các ghi chú trong tệp hướng dẫn cả hai.
+2. Trỏ volume Host Data tới gốc dữ liệu thật của bạn. Các ghi chú trong tệp hướng dẫn việc này.
 3. `docker compose up -d`, rồi mở `https://<ip-máy-chủ>:3443/`.
 
 Khác gì so với Unraid:
@@ -51,7 +51,7 @@ Khác gì so với Unraid:
 
 ### TrueNAS SCALE {#truenas}
 
-BombVault đã có trong danh mục ứng dụng của TrueNAS: mở **Apps, Discover Apps**, tìm BombVault rồi cài đặt. Ứng dụng từ danh mục không có sao lưu tập dữ liệu ZFS, vì danh mục không cho phép đặt propagation `rslave` cho Host Data mà các bản sao lưu này cần. Nếu cần chúng, hãy cài BombVault theo cách khác, như một ứng dụng tùy chỉnh: **Apps, Discover Apps**, rồi chọn **Install via YAML** trong menu bên cạnh **Custom App**. YAML dưới đây theo mục danh mục trong thư mục `truenas-apps` của kho mã và đặt thêm `rslave`. Thay `tank` bằng pool của bạn và điền `APP_KEY` như phần tiếp theo mô tả.
+BombVault đã có trong danh mục ứng dụng của TrueNAS: mở **Apps, Discover Apps**, tìm BombVault rồi cài đặt. Ứng dụng từ danh mục không có sao lưu tập dữ liệu ZFS, vì danh mục không cho phép đặt propagation `rslave` cho Host Data mà các bản sao lưu này cần. Nếu cần chúng, hãy cài BombVault theo cách khác, như một ứng dụng tùy chỉnh: **Apps, Discover Apps**, rồi chọn **Install via YAML** trong menu bên cạnh **Custom App**. YAML dưới đây theo mục danh mục trong thư mục `truenas-apps` của kho mã và đặt thêm `rslave`. Thay `tank` bằng pool của bạn.
 
 ```yaml
 services:
@@ -62,7 +62,6 @@ services:
     cap_drop: [ALL]
     cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETPCAP, SETUID, SYS_CHROOT]
     environment:
-      APP_KEY: ""
       PLATFORM: truenas
       HOST_SOURCE_ROOT: /mnt/tank
       HOST_MOUNT_ROOT: /mnt/tank
@@ -98,7 +97,7 @@ Sau đó mở `https://<truenas-ip>:30624/`. Những gì liệt kê trong [Khác
 - **Synology:** trong Container Manager, tạo một project từ tệp compose (DSM 7.2 trở lên).
 - **Proxmox:** chạy nó trong một VM hoặc một container LXC có Docker.
 
-Bỏ hết chú thích, tệp compose thông thường khá ngắn. Thay `./data` bằng thư mục trên máy chủ chứa dữ liệu các container của bạn, đặt `HOST_SOURCE_ROOT` thành cùng đường dẫn đó và điền `APP_KEY`:
+Bỏ hết chú thích, tệp compose thông thường khá ngắn. Thay `./data` bằng thư mục trên máy chủ chứa dữ liệu các container của bạn và đặt `HOST_SOURCE_ROOT` thành cùng đường dẫn đó:
 
 ```yaml
 services:
@@ -112,7 +111,6 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock
       - ./data:/host/user
     environment:
-      APP_KEY: ""
       PLATFORM: generic
       HOST_SOURCE_ROOT: /host/user
     ports:
@@ -129,20 +127,12 @@ Container không tự thay chính nó, nên bạn cập nhật BombVault ở nơ
 - **Docker Compose:** chạy `docker compose pull`, rồi `docker compose up -d`, trong thư mục chứa tệp compose của bạn.
 - **TrueNAS SCALE, ZimaOS, CasaOS và MOS:** cập nhật ứng dụng trên trang ứng dụng của máy chủ, trang đó sẽ tải image mới hơn.
 
-## Cài đặt bắt buộc duy nhất {#the-one-required-setting}
+## Khóa {#the-one-required-setting}
 
-Biến duy nhất bạn phải đặt là `APP_KEY`, một bí mật hex 32 byte (64 ký tự hex) dùng để dẫn xuất mật khẩu kho lưu trữ restic.
+BombVault không cần cài đặt nào để bắt đầu. Ở lần khởi động đầu, nó tạo một bí mật 32 byte, tức `APP_KEY`, và giữ trong `/config/app.key`, nên volume `/config` phải được giữ lại. Mật khẩu kho restic được dẫn xuất từ nó. `APP_KEY` do bạn tự đặt vẫn dùng được: nó được chép vào `/config/app.key` ở lần khởi động đầu và sau đó có thể bỏ biến này đi. Nếu biến và tệp chứa hai khóa khác nhau, BombVault từ chối khởi động và nêu tên cả hai, nên không có gì bị ghi đè.
 
-Tạo một khóa trên bất kỳ máy nào:
-
-```bash
-openssl rand -hex 32
-```
-
-Dán kết quả vào trường `APP_KEY` của template (Unraid), hoặc biến môi trường `APP_KEY` trong `docker-compose.yml` (máy chủ Docker thông thường).
-
-!!! danger "Đừng đánh mất APP_KEY của bạn"
-    Đánh mất `APP_KEY` khiến các bản sao lưu đã mã hóa của bạn không thể khôi phục được. Hãy cất giữ nó ở nơi an toàn và tách biệt khỏi máy chủ. Khi BombVault đã chạy, hãy đặt mật khẩu đăng nhập và tải **bộ khôi phục** trong **Cài đặt, Khôi phục** (xem [Off-site & khôi phục](offsite-recovery.md#recovery-kit)). Bộ này chứa khóa, mọi đích sao lưu và các lệnh restic.
+!!! danger "Đừng đánh mất khóa của bạn"
+    Đánh mất khóa khiến các bản sao lưu đã mã hóa của bạn không thể khôi phục được. Khi BombVault đã chạy, hãy đặt mật khẩu đăng nhập và tải **bộ khôi phục** trong **Cài đặt, Khôi phục** (xem [Off-site & khôi phục](offsite-recovery.md#recovery-kit)). Bộ này chứa khóa, mọi đích sao lưu và các lệnh restic. **Cài đặt, Bảo mật** cũng có thể hiện chính khóa.
 
 Template cũng gắn kết Docker socket, flash (`/boot`) và gốc **Host Data** (`/mnt`) cho bạn. Cả *nguồn* và *đích* sao lưu đều nằm dưới Host Data. Để xem tham chiếu biến đầy đủ và thiết lập off-site, xem [Cấu hình](configuration.md).
 
@@ -161,7 +151,7 @@ Template cũng gắn kết Docker socket, flash (`/boot`) và gốc **Host Data*
 ![Thẻ Bước đầu tiên với ba bước của nó, bước thứ hai đang mở.](assets/screenshots/getting-started/first-steps-dark.png#only-dark)
 ![Thẻ Bước đầu tiên với ba bước của nó, bước thứ hai đang mở.](assets/screenshots/getting-started/first-steps-light.png#only-light)
 
-Đã dùng BombVault trước đây? **Khôi phục từ bản sao lưu** trên trang chào mở trang Khôi phục, nơi **Trình hướng dẫn khẩn cấp** đưa cài đặt, container, VM và thư mục của một máy chủ bị mất trở lại. Xem [Off-site & khôi phục](offsite-recovery.md#emergency).
+Đã dùng BombVault trước đây? **Tôi đã có bản sao lưu** trên trang chào mở **Trình hướng dẫn khẩn cấp**, công cụ đưa cài đặt, container, VM và thư mục của một máy chủ bị mất trở lại. Xem [Off-site & khôi phục](offsite-recovery.md#emergency).
 
 !!! tip "Tùy chọn: chọn một thứ tự sao lưu"
     Nếu một số container luôn cần được sao lưu trước những cái khác (ví dụ một cơ sở dữ liệu trước ứng dụng dùng nó), hãy mở thẻ **Thứ tự** trong **Cài đặt, Lịch trình** và kéo chúng vào trình tự bạn muốn. Các lần chạy theo lịch và lần sao lưu toàn bộ sau đó sẽ tuân theo thứ tự này. Bất cứ cái nào bạn để không xếp thứ tự thì được sao lưu theo kiểu quá hạn lâu nhất trước.
@@ -171,14 +161,13 @@ Template cũng gắn kết Docker socket, flash (`/boot`) và gốc **Host Data*
 Phần này đi qua một máy Unraid mới với vài container, trong đó có `plex`, cho đến khi bản sao lưu đầu tiên xong và bạn biết tìm nó ở đâu. Mất khoảng mười phút cộng với thời gian của bản sao lưu đầu tiên.
 
 1. **Cài đặt.** Trong tab **Apps** của Unraid, tìm **BombVault** và bấm **Install**.
-2. **Đặt khóa.** Trên một máy tính, chạy `openssl rand -hex 32` và dán 64 ký tự vào trường `APP_KEY` của mẫu. Hãy lưu một bản vào trình quản lý mật khẩu ngay bây giờ, trước mọi việc khác. Bấm **Apply**.
-3. **Mở nó.** Vào `https://<your-unraid-ip>:3443` và chấp nhận chứng chỉ tự ký. **Chào mừng bạn đến với BombVault** liệt kê những gì nó tìm thấy, chẳng hạn 12 container, 2 VM và ổ flash.
-4. **Bắt đầu thôi.** Trang tổng quan mở ra với thẻ **Bước đầu tiên**.
-5. **Chọn các mục.** **Containers** được bật từ đầu. Hãy bật thêm những gì bạn muốn, chẳng hạn **Flash**. **Chọn** mở danh sách các container mà nó tìm thấy, nơi **Tạm dừng lịch trình** loại một cái ra, ví dụ một container thử nghiệm mà bạn không quan tâm. Các phần đã bật chạy mỗi đêm trong bản sao lưu toàn bộ.
-6. **Thêm đích.** Mỗi phần đã có thư mục riêng trên máy chủ này, dưới `/mnt/user/bombvault`, nên bản sao lưu đầu tiên đã có chỗ để đi. Bước này thêm một nơi thứ hai, và nơi an toàn nhất là ngoài cơ sở. Bạn có thể làm ngay bây giờ với [ví dụ S3](offsite-recovery.md#example-s3), hoặc quay lại sau khi bản sao lưu đầu tiên xong. Thẻ này ở lại cho đến lúc đó.
-7. **Bản sao lưu đầu tiên.** Mở **Bản sao lưu** và bấm **Sao lưu tất cả ngay**, hoặc chờ đến đêm. Vòng tròn trong phần đầu trạng thái chuyển thành vòng tiến trình và đếm các mục, chẳng hạn **Đang sao lưu: 3 trên 12**. Mỗi container bị dừng trong lúc dữ liệu của nó được đọc và khởi động lại ngay sau đó. Một container có dữ liệu nằm trên ZFS chỉ ngừng trong vài giây của một ảnh chụp. Bản sao lưu đầu tiên đọc mọi thứ nên lâu nhất. Các bản sau chỉ lưu những gì đã đổi.
-8. **Kiểm tra.** Khi vòng tròn ghi **Mọi thứ đã được sao lưu**, mở **Lịch sử** trên trang tổng quan: mỗi container có một dòng xanh trong **Các lần chạy**. Mở **Bản sao lưu**, bấm `plex` và xem tab **Bản sao lưu** của nó: snapshot đầu tiên nằm ở đó, với **Cục bộ** là nơi giữ nó. Vài phút sau, tab **Xác minh** của nó hiện phép kiểm tra khôi phục, đã khôi phục một mẫu của bản sao lưu và đọc lại nó.
-9. **Bảo vệ khóa.** Mở **Cài đặt, Bảo mật** và đặt mật khẩu đăng nhập. Rồi mở **Cài đặt, Khôi phục** và bấm **Tải bộ khôi phục** trong **Cho trường hợp khẩn cấp**. Cất tệp đó ngoài máy chủ, cạnh bản sao `APP_KEY` từ bước 2. Lời nhắc **Lưu bộ khôi phục của bạn** trên trang tổng quan biến mất khi bạn bấm **Tôi đã cất giữ an toàn**.
+2. **Mở nó.** Vào `https://<your-unraid-ip>:3443` và chấp nhận chứng chỉ tự ký. **Chào mừng bạn đến với BombVault** liệt kê những gì nó tìm thấy, chẳng hạn 12 container, 2 VM và ổ flash.
+3. **Bắt đầu thôi.** Trang tổng quan mở ra với thẻ **Bước đầu tiên**.
+4. **Chọn các mục.** **Containers** được bật từ đầu. Hãy bật thêm những gì bạn muốn, chẳng hạn **Flash**. **Chọn** mở danh sách các container mà nó tìm thấy, nơi **Tạm dừng lịch trình** loại một cái ra, ví dụ một container thử nghiệm mà bạn không quan tâm. Các phần đã bật chạy mỗi đêm trong bản sao lưu toàn bộ.
+5. **Thêm đích.** Mỗi phần đã có thư mục riêng trên máy chủ này, dưới `/mnt/user/bombvault`, nên bản sao lưu đầu tiên đã có chỗ để đi. Bước này thêm một nơi thứ hai, và nơi an toàn nhất là ngoài cơ sở. Bạn có thể làm ngay bây giờ với [ví dụ S3](offsite-recovery.md#example-s3), hoặc quay lại sau khi bản sao lưu đầu tiên xong. Thẻ này ở lại cho đến lúc đó.
+6. **Bản sao lưu đầu tiên.** Mở **Bản sao lưu** và bấm **Sao lưu tất cả ngay**, hoặc chờ đến đêm. Vòng tròn trong phần đầu trạng thái chuyển thành vòng tiến trình và đếm các mục, chẳng hạn **Đang sao lưu: 3 trên 12**. Mỗi container bị dừng trong lúc dữ liệu của nó được đọc và khởi động lại ngay sau đó. Một container có dữ liệu nằm trên ZFS chỉ ngừng trong vài giây của một ảnh chụp. Bản sao lưu đầu tiên đọc mọi thứ nên lâu nhất. Các bản sau chỉ lưu những gì đã đổi.
+7. **Kiểm tra.** Khi vòng tròn ghi **Mọi thứ đã được sao lưu**, mở **Lịch sử** trên trang tổng quan: mỗi container có một dòng xanh trong **Các lần chạy**. Mở **Bản sao lưu**, bấm `plex` và xem tab **Bản sao lưu** của nó: snapshot đầu tiên nằm ở đó, với **Cục bộ** là nơi giữ nó. Vài phút sau, tab **Xác minh** của nó hiện phép kiểm tra khôi phục, đã khôi phục một mẫu của bản sao lưu và đọc lại nó.
+8. **Bảo vệ khóa.** Mở **Cài đặt, Bảo mật** và đặt mật khẩu đăng nhập. Rồi mở **Cài đặt, Khôi phục** và bấm **Tải bộ khôi phục** trong **Cho trường hợp khẩn cấp**. Cất tệp đó ngoài máy chủ. Lời nhắc **Lưu bộ khôi phục của bạn** trên trang tổng quan biến mất khi bạn bấm **Tôi đã cất giữ an toàn**.
 
 Từ giờ các container được sao lưu mỗi đêm. Những bước tiếp theo nên làm, theo thứ tự này: một [đích sao lưu ngoài cơ sở](offsite-recovery.md#example-s3), để một máy chủ hỏng không kéo theo các bản sao lưu, rồi [thông báo](notifications.md), để lỗi đến được với bạn, rồi xem qua [Lịch trình](schedules.md) nếu 03:00 không hợp với bạn.
 

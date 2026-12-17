@@ -6,7 +6,7 @@ Această pagină acoperă variabilele de mediu ale containerului, montările pe 
 
 | Variabilă | Obligatorie | Descriere |
 |---|---|---|
-| `APP_KEY` | **Da** | Secret hex de 32 de octeți (64 de caractere hex) folosit pentru a deriva parola depozitului restic. Generează cu `openssl rand -hex 32`. Păstrează-l în siguranță: pierderea lui face ca backupurile criptate să nu mai poată fi recuperate. |
+| `APP_KEY` | Nu | Nu e nevoie de el la o instalare nouă: BombVault își face propria cheie la prima pornire și o păstrează în `/config/app.key`. Un `APP_KEY` existent (64 de caractere hex) funcționează în continuare și este copiat în `/config/app.key` la prima pornire. Dacă ambele sunt setate și diferă, BombVault refuză să pornească. Păstrează kitul de recuperare în siguranță: pierderea cheii face ca backupurile criptate să nu mai poată fi recuperate. |
 | `LIBVIRT_HOST` | Pentru VM-uri și seturi de date ZFS | Gazda Unraid accesată prin SSH pentru backupurile VM și ale seturilor de date ZFS (câmpul de șablon **Host SSH: Address**, implicit `host.docker.internal`). Șablonul precompletează substituentul `192.168.x.x`, care contează ca nesetat. Folosește IP-ul LAN al Unraid, obligatoriu pe o rețea `br0.x` personalizată. Când `host.docker.internal` nu se rezolvă, ca într-o aplicație TrueNAS, și nici `LIBVIRT_URI` nu numește o gazdă, BombVault folosește gateway-ul implicit al containerului, iar jurnalul de pornire îl numește. |
 | `LIBVIRT_SSH_PORT` | Nu | Portul SSH al gazdei pentru backupurile VM și ale seturilor de date ZFS (câmpul de șablon **Host SSH: Port**, implicit `22`). |
 | `LIBVIRT_SSH_USER` | Nu | Utilizatorul SSH de pe gazdă pentru backupurile VM și ale seturilor de date ZFS (câmpul de șablon **Host SSH: User**, implicit `root`). |

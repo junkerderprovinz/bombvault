@@ -12,7 +12,7 @@ BombVault är en självhostad webbapp för **säkerhetskopiering och fullständi
 Drivs av [restic](https://restic.net), så varje säkerhetskopia är deduplicerad, inkrementell och krypterad som standard.
 
 !!! note "Skydda din APP_KEY"
-    BombVault härleder restic-repositoriets lösenord från en 32-byte hemlighet vid namn `APP_KEY`. Att förlora den, tillsammans med återställningskitet, gör krypterade säkerhetskopior oåterställbara. Generera en med `openssl rand -hex 32` och förvara den på en säker plats. Se [Konfiguration](configuration.md).
+    BombVault härleder restic-repositoriets lösenord från en 32-byte hemlighet vid namn `APP_KEY`. Att förlora den, tillsammans med återställningskitet, gör krypterade säkerhetskopior oåterställbara. BombVault skapar nyckeln själv vid första starten och sparar den i `/config/app.key`. Ladda ner återställningskitet och förvara det på en säker plats. Se [Konfiguration](configuration.md).
 
 ## Vad BombVault skyddar {#what-bombvault-protects}
 

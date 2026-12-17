@@ -37,7 +37,7 @@ De makkelijkste weg is **Community Applications**.
 Geen Unraid? BombVault draait ook als gewone container op elke Docker-host. TrueNAS SCALE heeft eigen stappen onder [TrueNAS SCALE](#truenas).
 
 1. Haal het kant-en-klare, bewerkbare bestand [`deploy/docker-compose.generic.yml`](https://github.com/junkerderprovinz/bombvault/blob/main/deploy/docker-compose.generic.yml) uit de repo.
-2. Stel `APP_KEY` in (zie hieronder) en wijs het Host Data-volume naar je echte dataroot. De opmerkingen in het bestand lopen beide langs.
+2. Wijs het Host Data-volume naar je echte dataroot. De opmerkingen in het bestand lopen het langs.
 3. `docker compose up -d`, en open dan `https://<host-ip>:3443/`.
 
 Wat anders is dan op Unraid:
@@ -51,7 +51,7 @@ Wat anders is dan op Unraid:
 
 ### TrueNAS SCALE {#truenas}
 
-BombVault staat in de TrueNAS-appcatalogus: open **Apps, Discover Apps**, zoek naar BombVault en installeer het. De catalogusapp heeft geen back-ups van ZFS-datasets, omdat de catalogus de `rslave`-propagatie op Host Data die ze nodig hebben niet toestaat. Wil je ze wel, installeer BombVault dan in plaats daarvan als eigen app: **Apps, Discover Apps**, daarna **Install via YAML** in het menu naast **Custom App**. De YAML hieronder volgt het catalogusitem in de map `truenas-apps` van de repository en stelt daarnaast `rslave` in. Vervang `tank` door je pool en vul `APP_KEY` in zoals de volgende sectie beschrijft.
+BombVault staat in de TrueNAS-appcatalogus: open **Apps, Discover Apps**, zoek naar BombVault en installeer het. De catalogusapp heeft geen back-ups van ZFS-datasets, omdat de catalogus de `rslave`-propagatie op Host Data die ze nodig hebben niet toestaat. Wil je ze wel, installeer BombVault dan in plaats daarvan als eigen app: **Apps, Discover Apps**, daarna **Install via YAML** in het menu naast **Custom App**. De YAML hieronder volgt het catalogusitem in de map `truenas-apps` van de repository en stelt daarnaast `rslave` in. Vervang `tank` door je pool.
 
 ```yaml
 services:
@@ -62,7 +62,6 @@ services:
     cap_drop: [ALL]
     cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETPCAP, SETUID, SYS_CHROOT]
     environment:
-      APP_KEY: ""
       PLATFORM: truenas
       HOST_SOURCE_ROOT: /mnt/tank
       HOST_MOUNT_ROOT: /mnt/tank
@@ -98,7 +97,7 @@ Open daarna `https://<truenas-ip>:30624/`. Wat onder [Wat anders is dan op Unrai
 - **Synology:** maak in Container Manager een project aan uit het compose-bestand (DSM 7.2 of nieuwer).
 - **Proxmox:** draai het in een VM of een LXC-container met Docker.
 
-Zonder opmerkingen is het generieke compose-bestand kort. Vervang `./data` door de hostmap met de data van je containers, zet `HOST_SOURCE_ROOT` op datzelfde pad en vul `APP_KEY` in:
+Zonder opmerkingen is het generieke compose-bestand kort. Vervang `./data` door de hostmap met de data van je containers en zet `HOST_SOURCE_ROOT` op datzelfde pad:
 
 ```yaml
 services:
@@ -112,7 +111,6 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock
       - ./data:/host/user
     environment:
-      APP_KEY: ""
       PLATFORM: generic
       HOST_SOURCE_ROOT: /host/user
     ports:
@@ -129,20 +127,12 @@ Een container vervangt zichzelf niet, dus je werkt BombVault bij waar je het heb
 - **Docker Compose:** voer in de map met je compose-bestand `docker compose pull` uit en daarna `docker compose up -d`.
 - **TrueNAS SCALE, ZimaOS, CasaOS en MOS:** werk de app bij op de app-pagina van de host, die de nieuwere image ophaalt.
 
-## De enige vereiste instelling {#the-one-required-setting}
+## De sleutel {#the-one-required-setting}
 
-De enige variabele die je moet instellen is `APP_KEY`, een geheim van 32 bytes in hex (64 hex-tekens) waarmee het wachtwoord van het restic-repository wordt afgeleid.
+BombVault heeft geen instelling nodig om te starten. Bij de eerste start maakt het een geheim van 32 bytes, de `APP_KEY`, en bewaart het in `/config/app.key`, dus het volume `/config` moet blijven. Het wachtwoord van het restic-repository wordt hieruit afgeleid. Een `APP_KEY` die je zelf instelt werkt nog steeds: hij wordt bij de eerste start naar `/config/app.key` gekopieerd en de variabele kan daarna weg. Bevatten de variabele en het bestand verschillende sleutels, dan weigert BombVault te starten en noemt beide, zodat niets wordt overschreven.
 
-Genereer er een op een willekeurige machine:
-
-```bash
-openssl rand -hex 32
-```
-
-Plak het resultaat in het veld `APP_KEY` van de template (Unraid), of in de omgevingsvariabele `APP_KEY` in `docker-compose.yml` (gewone Docker-host).
-
-!!! danger "Raak je APP_KEY niet kwijt"
-    Raak je `APP_KEY` kwijt, dan zijn je versleutelde back-ups onherstelbaar. Bewaar hem ergens veilig en gescheiden van de server. Stel zodra BombVault draait een inlogwachtwoord in en download de **herstelkit** onder **Instellingen, Herstel** (zie [Off-site en herstel](offsite-recovery.md#recovery-kit)). Die bevat de sleutel, elke bestemming en de restic-opdrachten.
+!!! danger "Raak je sleutel niet kwijt"
+    Raak je de sleutel kwijt, dan zijn je versleutelde back-ups onherstelbaar. Stel zodra BombVault draait een inlogwachtwoord in en download de **herstelkit** onder **Instellingen, Herstel** (zie [Off-site en herstel](offsite-recovery.md#recovery-kit)). Die bevat de sleutel, elke bestemming en de restic-opdrachten. **Instellingen, Beveiliging** kan ook de sleutel zelf tonen.
 
 De template mount ook de Docker-socket, de flash (`/boot`) en de **Host Data**-root (`/mnt`) voor je. Back-up*bronnen* en *-bestemmingen* staan allebei onder Host Data. Voor de volledige variabelenreferentie en de off-site-instelling, zie [Configuratie](configuration.md).
 
@@ -161,7 +151,7 @@ De template mount ook de Docker-socket, de flash (`/boot`) en de **Host Data**-r
 ![De kaart Eerste stappen met zijn drie stappen, de tweede geopend.](assets/screenshots/getting-started/first-steps-dark.png#only-dark)
 ![De kaart Eerste stappen met zijn drie stappen, de tweede geopend.](assets/screenshots/getting-started/first-steps-light.png#only-light)
 
-BombVault al eerder gebruikt? **Herstellen vanaf een back-up** op de welkomstpagina opent de pagina Herstel, waar de **Noodassistent** de instellingen, containers, VM's en mappen van een verloren server terugbrengt. Zie [Off-site en herstel](offsite-recovery.md#emergency).
+BombVault al eerder gebruikt? **Ik heb al back-ups** op de welkomstpagina opent de **Noodassistent**, die de instellingen, containers, VM's en mappen van een verloren server terugbrengt. Zie [Off-site en herstel](offsite-recovery.md#emergency).
 
 !!! tip "Optioneel: kies een back-upvolgorde"
     Moeten sommige containers altijd vóór andere worden geback-upt (bijvoorbeeld een database vóór de app die hem gebruikt), open dan de kaart **Volgorde** onder **Instellingen, Planning** en sleep ze in de gewenste reeks. Geplande runs en de volledige back-up volgen die dan. Alles wat je ongeordend laat, wordt geback-upt met de langst achterstallige eerst.
@@ -171,14 +161,13 @@ BombVault al eerder gebruikt? **Herstellen vanaf een back-up** op de welkomstpag
 Dit loopt langs een verse Unraid-machine met een paar containers, onder meer `plex`, tot de eerste back-up klaar is en je weet waar je hem vindt. Het duurt ongeveer tien minuten plus de tijd van de eerste back-up.
 
 1. **Installeren.** Zoek in het Unraid-tabblad **Apps** naar **BombVault** en druk op **Install**.
-2. **De sleutel instellen.** Voer op een computer `openssl rand -hex 32` uit en plak de 64 tekens in het veld `APP_KEY` van de template. Bewaar nu meteen een kopie in je wachtwoordmanager, vóór al het andere. Druk op **Apply**.
-3. **Openen.** Ga naar `https://<je-unraid-ip>:3443` en accepteer het zelfondertekende certificaat. **Welkom bij BombVault** toont wat het vond, zoals 12 containers, 2 VM's en de flash.
-4. **Aan de slag.** Het overzicht opent met de kaart **Eerste stappen**.
-5. **Kies onderdelen.** **Containers** staat vanaf het begin aan. Schakel in wat je verder wilt, zoals **Flash**. **Kiezen** opent de lijst met containers die het vond, waar **Schema pauzeren** er een weglaat, bijvoorbeeld een testcontainer waar je niets om geeft. Ingeschakelde onderdelen draaien elke nacht in de volledige back-up.
-6. **Bestemming toevoegen.** Elk onderdeel heeft al een eigen map op deze server, onder `/mnt/user/bombvault`, dus de eerste back-up heeft een plek om naartoe te gaan. Deze stap voegt een tweede plek toe, en de veiligste ligt buiten de locatie. Je kunt dat nu doen met het [S3-voorbeeld](offsite-recovery.md#example-s3), of erop terugkomen als de eerste back-up klaar is. De kaart blijft tot dan staan.
-7. **Eerste back-up.** Open **Back-ups** en druk op **Nu alles back-uppen**, of wacht op de nacht. De ring in de statuskop wordt een voortgangsring en telt de items, zoals **Back-up wordt gemaakt: 3 van 12**. Elke container wordt gestopt terwijl zijn data wordt gelezen en meteen daarna weer gestart. Een container waarvan de data op ZFS ligt, ligt maar de paar seconden van een snapshot stil. De eerste back-up leest alles, dus die duurt het langst. Latere slaan alleen op wat veranderde.
-8. **Controleren.** Als de ring **Alles is geback-upt** zegt, open dan **Geschiedenis** op het overzicht: elke container heeft een groene lijn bij **Runs**. Open **Back-ups**, klik op `plex` en kijk op zijn tabblad **Back-ups**: de eerste snapshot staat er, met **Lokaal** als de plek die hem bevat. Een paar minuten later toont zijn tabblad **Verificatie** de herstelcontrole, die een steekproef van de back-up herstelde en teruglas.
-9. **De sleutel beschermen.** Open **Instellingen, Beveiliging** en stel een inlogwachtwoord in. Open daarna **Instellingen, Herstel** en druk in **Voor noodgevallen** op **Herstelkit downloaden**. Bewaar het bestand buiten de server, naast de kopie van `APP_KEY` uit stap 2. De herinnering **Bewaar je herstelkit** op het overzicht verdwijnt zodra je op **Ik heb hem veilig bewaard** drukt.
+2. **Openen.** Ga naar `https://<je-unraid-ip>:3443` en accepteer het zelfondertekende certificaat. **Welkom bij BombVault** toont wat het vond, zoals 12 containers, 2 VM's en de flash.
+3. **Aan de slag.** Het overzicht opent met de kaart **Eerste stappen**.
+4. **Kies onderdelen.** **Containers** staat vanaf het begin aan. Schakel in wat je verder wilt, zoals **Flash**. **Kiezen** opent de lijst met containers die het vond, waar **Schema pauzeren** er een weglaat, bijvoorbeeld een testcontainer waar je niets om geeft. Ingeschakelde onderdelen draaien elke nacht in de volledige back-up.
+5. **Bestemming toevoegen.** Elk onderdeel heeft al een eigen map op deze server, onder `/mnt/user/bombvault`, dus de eerste back-up heeft een plek om naartoe te gaan. Deze stap voegt een tweede plek toe, en de veiligste ligt buiten de locatie. Je kunt dat nu doen met het [S3-voorbeeld](offsite-recovery.md#example-s3), of erop terugkomen als de eerste back-up klaar is. De kaart blijft tot dan staan.
+6. **Eerste back-up.** Open **Back-ups** en druk op **Nu alles back-uppen**, of wacht op de nacht. De ring in de statuskop wordt een voortgangsring en telt de items, zoals **Back-up wordt gemaakt: 3 van 12**. Elke container wordt gestopt terwijl zijn data wordt gelezen en meteen daarna weer gestart. Een container waarvan de data op ZFS ligt, ligt maar de paar seconden van een snapshot stil. De eerste back-up leest alles, dus die duurt het langst. Latere slaan alleen op wat veranderde.
+7. **Controleren.** Als de ring **Alles is geback-upt** zegt, open dan **Geschiedenis** op het overzicht: elke container heeft een groene lijn bij **Runs**. Open **Back-ups**, klik op `plex` en kijk op zijn tabblad **Back-ups**: de eerste snapshot staat er, met **Lokaal** als de plek die hem bevat. Een paar minuten later toont zijn tabblad **Verificatie** de herstelcontrole, die een steekproef van de back-up herstelde en teruglas.
+8. **De sleutel beschermen.** Open **Instellingen, Beveiliging** en stel een inlogwachtwoord in. Open daarna **Instellingen, Herstel** en druk in **Voor noodgevallen** op **Herstelkit downloaden**. Bewaar het bestand buiten de server. De herinnering **Bewaar je herstelkit** op het overzicht verdwijnt zodra je op **Ik heb hem veilig bewaard** drukt.
 
 Vanaf nu worden de containers elke nacht geback-upt. Goede volgende stappen, in deze volgorde: een [off-site-bestemming](offsite-recovery.md#example-s3), zodat een kapotte server de back-ups niet meeneemt, dan [meldingen](notifications.md), zodat een mislukking je bereikt, en dan een blik op [Planningen](schedules.md) als 03:00 je niet uitkomt.
 

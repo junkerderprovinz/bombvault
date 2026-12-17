@@ -12,7 +12,7 @@ Việc khôi phục diễn ra tự động. Trên Unraid, các container xuất 
 Được vận hành bởi [restic](https://restic.net), nên mỗi bản sao lưu đều được khử trùng lặp, tăng dần và được mã hóa theo mặc định.
 
 !!! note "Giữ APP_KEY của bạn an toàn"
-    BombVault dẫn xuất mật khẩu kho lưu trữ restic từ một bí mật 32 byte tên là `APP_KEY`. Mất nó cùng với bộ khôi phục sẽ khiến các bản sao lưu đã mã hóa không thể khôi phục được. Hãy tạo một khóa bằng `openssl rand -hex 32` và cất giữ nó ở nơi an toàn. Xem [Cấu hình](configuration.md).
+    BombVault dẫn xuất mật khẩu kho lưu trữ restic từ một bí mật 32 byte tên là `APP_KEY`. Mất nó cùng với bộ khôi phục sẽ khiến các bản sao lưu đã mã hóa không thể khôi phục được. BombVault tự tạo khóa ở lần khởi động đầu và giữ trong `/config/app.key`. Hãy tải bộ khôi phục và cất giữ nó ở nơi an toàn. Xem [Cấu hình](configuration.md).
 
 ## BombVault bảo vệ những gì {#what-bombvault-protects}
 

@@ -567,7 +567,7 @@ Een rest-server die je zelf met de hand draait, werkt ook: voeg hem toe met **Be
 
 ## Noodassistent {#emergency}
 
-De **Noodassistent** brengt een server terug die weg is of opnieuw is ingesteld. Hij begint op de pagina **Herstel** onder **Noodgeval**, en bij **Herstellen vanaf een back-up** op de welkomstpagina van een nieuwe installatie. Hij loopt in vier stappen: **Toegang**, **Instellingen**, **Selectie** en **Herstel**.
+De **Noodassistent** brengt een server terug die weg is of opnieuw is ingesteld. Hij begint op de pagina **Herstel** onder **Noodgeval**, en bij **Ik heb al back-ups** op de welkomstpagina van een nieuwe installatie. Hij loopt in vier stappen: **Toegang**, **Instellingen**, **Selectie** en **Herstel**.
 
 1. **Toegang.** Laat BombVault de sleutel van de oude back-ups zien, op een van drie manieren:
     - **Herstelkit uploaden**: het bestand dat je bij het instellen downloadde. Het bevat de sleutel en elke bestemming, en BombVault vult de rest daaruit in. Een kit die met age is verzegeld, vraagt om de identiteit waarvoor hij is verzegeld. Ze wordt één keer gebruikt en niet opgeslagen.
@@ -588,11 +588,11 @@ Een gedeelde repository uit de kit staat tussen de plaatsen als **Gedeelde repos
 
 De server TOWER is met zijn schijven gestorven. Hij had 23 containers en 2 VM's, en kopieerde ze en zijn zelf-back-up naar Backblaze B2. Je hebt `bombvault-recovery-kit.md` uit je wachtwoordmanager en een nieuwe machine met Unraid erop. Zijn oude `APP_KEY` is weg, en die heb je niet nodig.
 
-1. **Installeer BombVault** op de nieuwe machine en geef hem een nieuwe `APP_KEY`, zoals bij elke nieuwe installatie. Stel de VM-verbinding in onder **Instellingen, Integraties, Host-SSH** als je de VM's terug wilt, want een VM-herstel heeft die nodig.
-2. **Start de assistent.** Kies op **Welkom bij BombVault** **Herstellen vanaf een back-up**. Kies op de pagina Herstel **Noodassistent starten** onder **Noodgeval**.
+1. **Installeer BombVault** op de nieuwe machine zoals bij elke nieuwe installatie. Hij maakt zelf een nieuwe sleutel. Stel de VM-verbinding in onder **Instellingen, Integraties, Host-SSH** als je de VM's terug wilt, want een VM-herstel heeft die nodig.
+2. **Start de assistent.** Kies op **Welkom bij BombVault** **Ik heb al back-ups**. Dat opent de assistent op de pagina Herstel.
 3. **Toegang.** Kies **Herstelkit uploaden** en sleep het bestand erheen. BombVault probeert zijn sleutel op elke bestemming en zegt bijvoorbeeld **Herstelkit gelezen. De sleutel ervan opent 0 van 2 bestemmingen.** De lokale map zegt **niet gevonden**, omdat de schijf stierf, en Backblaze B2 zegt **inloggegevens ontbreken**.
 4. **Inloggegevens opslaan.** De kit bevat de inloggegevens van elke bestemming. Druk op **Inloggegevens opslaan**, en de bestemmingen worden opnieuw geprobeerd, zodat Backblaze B2 nu **leesbaar** zegt. Een kit die vóór 10.5 is gemaakt, bevat alleen de standaardinloggegevens. Zegt een bestemming nog **inloggegevens ontbreken**, voer haar inloggegevens dan in onder **Ontbrekende inloggegevens invoeren** en druk op **Bestemmingen opnieuw proberen**.
-5. **Sleutel overnemen.** Deze server schrijft zijn back-ups nu met de oude sleutel, zodat de nieuwe back-ups bij de oude passen. Hij houdt zijn eigen `APP_KEY` in de template. **Overname ongedaan maken** werkt tot de eerste back-up heeft gedraaid.
+5. **Sleutel overnemen.** Deze server schrijft zijn back-ups nu met de oude sleutel, zodat de nieuwe back-ups bij de oude passen. Hij houdt zijn eigen `APP_KEY`. **Overname ongedaan maken** werkt tot de eerste back-up heeft gedraaid.
 6. **Instellingen.** De stap opent op de plek waar de sleutel de zelf-back-up vond, hier B2, met het adres al ingevuld. Kies **Instellingen terughalen**, dat de nieuwste zelf-back-up van daar leest. BombVault herstart om haar toe te passen, en de assistent gaat vanzelf verder. Je bestemmingen, planningen en regels zijn terug, en je blijft je aanmelden met het wachtwoord van deze server. Voer de geheimen die de assistent toont opnieuw in, zoals de meldingsinstellingen.
 7. **Selectie.** **Waar staan de back-ups?** opent op de off-site-kopieën als er lokaal niets over is. BombVault leest elke bestemming, zodat een dode de andere niet verbergt, toont de 23 containers en 2 VM's en herstelt elk van de bestemming met zijn nieuwste snapshot.
 8. **Herstel.** Schakel **Daarna gestopt laten** in, wat het veiligst is na een totaal verlies, en start. **Wat er gebeurt** zegt wat er terugkomt. De resultaatregel leest bijvoorbeeld **25 hersteld, 0 mislukt. Start ze indien nodig onder Back-ups.**

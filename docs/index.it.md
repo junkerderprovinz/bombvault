@@ -12,7 +12,7 @@ I ripristini sono automatici. Su Unraid i container riappaiono nella scheda Dock
 Basato su [restic](https://restic.net), quindi ogni backup è deduplicato, incrementale e cifrato di default.
 
 !!! note "Tieni al sicuro la tua APP_KEY"
-    BombVault deriva la password del repository restic da un segreto di 32 byte chiamato `APP_KEY`. Perderlo, insieme al kit di ripristino, rende i backup cifrati irrecuperabili. Generane uno con `openssl rand -hex 32` e conservalo in un luogo sicuro. Vedi [Configurazione](configuration.md).
+    BombVault deriva la password del repository restic da un segreto di 32 byte chiamato `APP_KEY`. Perderlo, insieme al kit di ripristino, rende i backup cifrati irrecuperabili. BombVault crea la chiave da sé al primo avvio e la conserva in `/config/app.key`. Scarica il kit di ripristino e conservalo in un luogo sicuro. Vedi [Configurazione](configuration.md).
 
 ## Cosa protegge BombVault {#what-bombvault-protects}
 

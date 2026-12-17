@@ -6,7 +6,7 @@ Tällä sivulla käsitellään kontin ympäristömuuttujat, mallin tarjoamat lii
 
 | Muuttuja | Vaadittu | Kuvaus |
 |---|---|---|
-| `APP_KEY` | **Kyllä** | 32-tavuinen heksasalaisuus (64 heksamerkkiä), jolla johdetaan resticin repon salasana. Luo komennolla `openssl rand -hex 32`. Pidä se turvassa: sen menettäminen tekee salatuista varmuuskopioista palauttamattomia. |
+| `APP_KEY` | Ei | Uudessa asennuksessa ei tarvita: BombVault luo oman avaimensa ensimmäisellä käynnistyksellä ja säilyttää sen tiedostossa `/config/app.key`. Olemassa oleva `APP_KEY` (64 heksamerkkiä) toimii yhä ja kopioidaan tiedostoon `/config/app.key` ensimmäisellä käynnistyksellä. Jos molemmat on asetettu ja ne eroavat, BombVault kieltäytyy käynnistymästä. Pidä palautuspaketti turvassa: avaimen menettäminen tekee salatuista varmuuskopioista palauttamattomia. |
 | `LIBVIRT_HOST` | Virtuaalikoneille ja ZFS-tietojoukoille | Unraid-isäntä, johon otetaan yhteys SSH:n yli virtuaalikoneiden ja ZFS-tietojoukkojen varmuuskopiointia varten (mallin kenttä **Host SSH: Address**, oletus `host.docker.internal`). Malli esitäyttää paikanvaraajan `192.168.x.x`, joka lasketaan asettamattomaksi. Käytä Unraidisi lähiverkon IP-osoitetta, pakollinen mukautetussa `br0.x`-verkossa. Kun `host.docker.internal` ei ratkea, kuten TrueNAS-sovelluksessa, eikä `LIBVIRT_URI` nimeä isäntää, BombVault käyttää kontin oletusyhdyskäytävää, ja käynnistysloki nimeää sen. |
 | `LIBVIRT_SSH_PORT` | Ei | Isännän SSH-portti virtuaalikoneiden ja ZFS-tietojoukkojen varmuuskopioinnissa (mallin kenttä **Host SSH: Port**, oletus `22`). |
 | `LIBVIRT_SSH_USER` | Ei | SSH-käyttäjä isännällä virtuaalikoneiden ja ZFS-tietojoukkojen varmuuskopioinnissa (mallin kenttä **Host SSH: User**, oletus `root`). |

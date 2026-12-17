@@ -12,7 +12,7 @@ BombVault servește HTTPS din start pe portul `3443` (certificat auto-semnat), d
 
 ## Mi-am pierdut APP_KEY {#i-lost-my-app_key}
 
-`APP_KEY` derivă parola depozitului restic. Fără el, fără kitul de recuperare și fără o depunere de cheie în grupul tău, backupurile criptate nu pot fi recuperate. De aceea prezentarea arată **Salvează-ți kitul de recuperare** până îl descarci. Vezi [Off-site și recuperare](offsite-recovery.md#recovery-kit). Generează o cheie cu `openssl rand -hex 32` și păstreaz-o în afara serverului înainte să te bazezi pe orice backup.
+`APP_KEY` derivă parola depozitului restic. Fără el, fără kitul de recuperare și fără o depunere de cheie în grupul tău, backupurile criptate nu pot fi recuperate. De aceea prezentarea arată **Salvează-ți kitul de recuperare** până îl descarci. Vezi [Off-site și recuperare](offsite-recovery.md#recovery-kit). BombVault face singur cheia la prima pornire și o păstrează în `/config/app.key`. Descarcă kitul de recuperare și păstrează-l în afara serverului înainte să te bazezi pe orice backup.
 
 ## Am uitat parola de conectare {#i-forgot-the-login-password}
 

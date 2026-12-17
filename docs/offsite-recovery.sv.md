@@ -567,7 +567,7 @@ En rest-server som du kör för hand fungerar också: lägg till den med **Lägg
 
 ## Nödguide {#emergency}
 
-**Nödguiden** tar tillbaka en server som är borta eller som har satts upp på nytt. Den startar på sidan **Återställning** under **Nödläge**, och från **Återställ från en säkerhetskopia** på välkomstsidan för en ny installation. Den går i fyra steg: **Åtkomst**, **Inställningar**, **Urval** och **Återställning**.
+**Nödguiden** tar tillbaka en server som är borta eller som har satts upp på nytt. Den startar på sidan **Återställning** under **Nödläge**, och från **Jag har redan säkerhetskopior** på välkomstsidan för en ny installation. Den går i fyra steg: **Åtkomst**, **Inställningar**, **Urval** och **Återställning**.
 
 1. **Åtkomst.** Visa BombVault nyckeln till de gamla säkerhetskopiorna, på ett av tre sätt:
     - **Ladda upp återställningskit**: filen du laddade ner under uppsättningen. Den innehåller nyckeln och varje lagringsmål, och BombVault fyller i resten från den. Ett kit förseglat med age ber om identiteten det förseglades för. Den används en gång och sparas inte.
@@ -588,11 +588,11 @@ Ett gemensamt arkiv från kitet visas bland platserna som **Gemensamt arkiv hos*
 
 Servern TOWER dog med sina diskar. Den hade 23 containrar och 2 VM:ar, och kopierade dem och sin auto-säkerhetskopia till Backblaze B2. Du har `bombvault-recovery-kit.md` från din lösenordshanterare och en ny låda med Unraid på. Dess gamla `APP_KEY` är borta, och du behöver den inte.
 
-1. **Installera BombVault** på den nya lådan och ge den en ny `APP_KEY`, som på vilken ny installation som helst. Sätt upp VM-länken under **Inställningar, Integrationer, Värd-SSH** om du vill ha tillbaka VM:arna, eftersom en VM-återställning behöver den.
-2. **Starta guiden.** Välj **Återställ från en säkerhetskopia** på **Välkommen till BombVault**. Välj **Starta nödguiden** under **Nödläge** på sidan Återställning.
+1. **Installera BombVault** på den nya lådan, som på vilken ny installation som helst. Den gör en egen ny nyckel. Sätt upp VM-länken under **Inställningar, Integrationer, Värd-SSH** om du vill ha tillbaka VM:arna, eftersom en VM-återställning behöver den.
+2. **Starta guiden.** Välj **Jag har redan säkerhetskopior** på **Välkommen till BombVault**. Då öppnas guiden på sidan Återställning.
 3. **Åtkomst.** Välj **Ladda upp återställningskit** och släpp filen. BombVault provar sin nyckel på varje lagringsmål och säger till exempel **Återställningskitet lästes. Dess nyckel öppnar 0 av 2 lagringsmål.** Den lokala mappen säger **hittades inte**, eftersom disken dog, och Backblaze B2 säger **inloggning saknas**.
 4. **Spara inloggningsuppgifter.** Kitet bär inloggningen till varje mål. Tryck på **Spara inloggningsuppgifter**, så provas målen igen och Backblaze B2 säger nu **läsbar**. Ett kit som skrevs före 10.5 innehåller bara standardinloggningen. Där ett mål fortfarande säger **inloggning saknas** anger du dess inloggning under **Ange saknade inloggningsuppgifter** och trycker på **Försök med målen igen**.
-5. **Ta över nyckeln.** Den här servern skriver nu sina säkerhetskopior med den gamla nyckeln, så att de nya säkerhetskopiorna passar de gamla. Den behåller sin egen `APP_KEY` i mallen. **Ångra övertagandet** fungerar tills den första säkerhetskopian har körts.
+5. **Ta över nyckeln.** Den här servern skriver nu sina säkerhetskopior med den gamla nyckeln, så att de nya säkerhetskopiorna passar de gamla. Den behåller sin egen `APP_KEY`. **Ångra övertagandet** fungerar tills den första säkerhetskopian har körts.
 6. **Inställningar.** Steget öppnas på platsen där nyckeln hittade auto-säkerhetskopian, här B2, med adressen redan ifylld. Välj **Återställ inställningar**, som läser den nyaste auto-säkerhetskopian därifrån. BombVault startar om för att tillämpa den, och guiden fortsätter av sig själv. Dina lagringsmål, scheman och regler är tillbaka, och du fortsätter logga in med den här serverns lösenord. Skriv in hemligheterna som guiden listar igen, till exempel aviseringsinställningar.
 7. **Urval.** **Var finns säkerhetskopiorna?** öppnas på off-site-kopiorna när inget lokalt finns kvar. BombVault läser varje mål, så att ett dött mål inte döljer de andra, listar de 23 containrarna och 2 VM:arna och återställer var och en från det mål som har dess nyaste ögonblicksbild.
 8. **Återställning.** Slå på **Lämna stoppad efteråt**, vilket är tryggast efter en total förlust, och starta. **Vad som händer** säger vad som kommer tillbaka. Resultatraden lyder till exempel **25 återställda, 0 misslyckade. Starta dem under Säkerhetskopior vid behov.**

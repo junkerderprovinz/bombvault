@@ -567,7 +567,7 @@ Um rest-server que geres à mão também serve: junta-o com **Adicionar destino*
 
 ## Assistente de emergência {#emergency}
 
-O **Assistente de emergência** traz de volta um servidor que desapareceu ou foi configurado de novo. Começa na página **Restauração** em **Emergência**, e a partir de **Restaurar a partir de um backup** na página de boas-vindas de uma instalação nova. Corre em quatro passos: **Acesso**, **Definições**, **Seleção** e **Restauração**.
+O **Assistente de emergência** traz de volta um servidor que desapareceu ou foi configurado de novo. Começa na página **Restauração** em **Emergência**, e a partir de **Já tenho backups** na página de boas-vindas de uma instalação nova. Corre em quatro passos: **Acesso**, **Definições**, **Seleção** e **Restauração**.
 
 1. **Acesso.** Mostra ao BombVault a chave dos backups antigos, de uma de três maneiras:
     - **Carregar kit de recuperação**: o ficheiro que descarregaste durante a configuração. Contém a chave e todos os destinos, e o BombVault preenche o resto a partir dele. Um kit selado com age pede a identidade para a qual foi selado. É usado uma só vez e não fica guardado.
@@ -588,11 +588,11 @@ Um repositório partilhado do kit aparece entre os locais como **Repositório pa
 
 O servidor TOWER morreu com os seus discos. Tinha 23 containers e 2 VMs, e copiou-os, com o seu auto-backup, para o Backblaze B2. Tens o `bombvault-recovery-kit.md` do teu gestor de palavras-passe e uma máquina nova com Unraid. A sua antiga `APP_KEY` perdeu-se, e não precisas dela.
 
-1. **Instala o BombVault** na máquina nova e dá-lhe uma `APP_KEY` nova, como em qualquer instalação nova. Configura a ligação das VMs em **Definições, Integrações, SSH do anfitrião** se quiseres as VMs de volta, porque uma restauração de VM precisa dela.
-2. **Inicia o assistente.** Em **Damos-te as boas-vindas ao BombVault**, escolhe **Restaurar a partir de um backup**. Na página Restauração, escolhe **Iniciar o assistente de emergência** em **Emergência**.
+1. **Instala o BombVault** na máquina nova, como em qualquer instalação nova. Ele cria uma chave nova sozinho. Configura a ligação das VMs em **Definições, Integrações, SSH do anfitrião** se quiseres as VMs de volta, porque uma restauração de VM precisa dela.
+2. **Inicia o assistente.** Em **Damos-te as boas-vindas ao BombVault**, escolhe **Já tenho backups**. Abre o assistente na página Restauração.
 3. **Acesso.** Escolhe **Carregar kit de recuperação** e larga o ficheiro. O BombVault experimenta a sua chave em todos os destinos e diz, por exemplo, **Kit de recuperação lido. A sua chave abre 0 de 2 destinos.** A pasta local diz **não encontrado**, já que o disco morreu, e o Backblaze B2 diz **faltam credenciais**.
 4. **Guardar credenciais.** O kit traz as credenciais de todos os destinos. Carrega em **Guardar credenciais**, e os destinos são experimentados de novo, por isso o Backblaze B2 diz agora **legível**. Um kit escrito antes da 10.5 só contém as credenciais predefinidas. Onde um destino ainda diz **faltam credenciais**, introduz as suas credenciais em **Introduzir credenciais em falta** e carrega em **Tentar os destinos de novo**.
-5. **Adotar a chave.** Este servidor escreve agora os seus backups com a chave antiga, para que os novos backups encaixem nos antigos. Mantém a sua própria `APP_KEY` no template. **Anular a adoção** funciona até o primeiro backup ter corrido.
+5. **Adotar a chave.** Este servidor escreve agora os seus backups com a chave antiga, para que os novos backups encaixem nos antigos. Mantém a sua própria `APP_KEY`. **Anular a adoção** funciona até o primeiro backup ter corrido.
 6. **Definições.** O passo abre no lugar onde a chave encontrou o auto-backup, aqui o B2, com o seu endereço preenchido. Escolhe **Trazer de volta as definições**, que lê o auto-backup mais recente de lá. O BombVault reinicia-se para o aplicar, e o assistente continua sozinho. Os teus destinos, agendamentos e regras estão de volta, e continuas a entrar com a palavra-passe deste servidor. Escreve outra vez os segredos que o assistente lista, como as definições de notificações.
 7. **Seleção.** **Onde estão os backups?** abre nas cópias externas quando não resta nada local. O BombVault lê todos os destinos, para que um destino morto não esconda os outros, lista os 23 containers e as 2 VMs e restaura cada um a partir do destino que guarda o seu instantâneo mais recente.
 8. **Restauração.** Liga **Deixar parado depois**, o que é o mais seguro depois de uma perda total, e começa. **O que acontece** diz o que volta. A linha de resultado lê-se, por exemplo, **25 restaurados, 0 falhados. Inicia-os em Backups quando for preciso.**

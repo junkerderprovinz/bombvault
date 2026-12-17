@@ -12,7 +12,7 @@ A visszaállítás automatikus. Unraidon a konténerek pontosan úgy jelennek me
 A [restic](https://restic.net) hajtja, így minden mentés deduplikált, inkrementális és alapból titkosított.
 
 !!! note "Óvd meg az APP_KEY-t"
-    A BombVault a restic tároló jelszavát egy `APP_KEY` nevű, 32 bájtos titokból származtatja. Ha elveszíted a helyreállítási csomaggal együtt, a titkosított mentések visszaállíthatatlanná válnak. Generálj egyet az `openssl rand -hex 32` paranccsal, és tárold biztonságos helyen. Lásd: [Konfiguráció](configuration.md).
+    A BombVault a restic tároló jelszavát egy `APP_KEY` nevű, 32 bájtos titokból származtatja. Ha elveszíted a helyreállítási csomaggal együtt, a titkosított mentések visszaállíthatatlanná válnak. A BombVault az első indításkor maga készíti a kulcsot, és a `/config/app.key` fájlban tartja. Töltsd le a helyreállítási csomagot, és tárold biztonságos helyen. Lásd: [Konfiguráció](configuration.md).
 
 ## Mit véd a BombVault {#what-bombvault-protects}
 

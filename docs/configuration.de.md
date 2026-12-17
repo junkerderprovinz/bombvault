@@ -6,7 +6,7 @@ Diese Seite behandelt die Umgebungsvariablen des Containers, die Mounts, die das
 
 | Variable | Erforderlich | Beschreibung |
 |---|---|---|
-| `APP_KEY` | **Ja** | Hex-Geheimnis mit 32 Byte (64 Hex-Zeichen), aus dem das restic-Repo-Passwort abgeleitet wird. Erzeuge es mit `openssl rand -hex 32`. Bewahre es sicher auf: Geht es verloren, sind verschlüsselte Sicherungen unwiederbringlich. |
+| `APP_KEY` | Nein | Auf einer Neuinstallation nicht nötig: BombVault erzeugt beim ersten Start einen eigenen Schlüssel und legt ihn in `/config/app.key` ab. Ein vorhandener `APP_KEY` (64 Hex-Zeichen) funktioniert weiter und wird beim ersten Start nach `/config/app.key` kopiert. Sind beide gesetzt und verschieden, startet BombVault nicht. Bewahre das Recovery-Kit sicher auf: Geht der Schlüssel verloren, sind verschlüsselte Sicherungen unwiederbringlich. |
 | `LIBVIRT_HOST` | Für VMs und ZFS-Datasets | Unraid-Host, der über SSH für VM- und ZFS-Dataset-Sicherungen erreicht wird (Template-Feld **Host SSH: Address**, Vorgabe `host.docker.internal`). Das Template trägt den Platzhalter `192.168.x.x` vor, der als nicht gesetzt gilt. Nimm die LAN-IP deines Unraid, nötig in einem eigenen Netz `br0.x`. Löst sich `host.docker.internal` nicht auf, wie in einer TrueNAS-App, und nennt auch `LIBVIRT_URI` keinen Host, nutzt BombVault das Standard-Gateway des Containers, und das Boot-Protokoll nennt es. |
 | `LIBVIRT_SSH_PORT` | Nein | SSH-Port des Hosts für VM- und ZFS-Dataset-Sicherungen (Template-Feld **Host SSH: Port**, Vorgabe `22`). |
 | `LIBVIRT_SSH_USER` | Nein | SSH-Benutzer auf dem Host für VM- und ZFS-Dataset-Sicherungen (Template-Feld **Host SSH: User**, Vorgabe `root`). |

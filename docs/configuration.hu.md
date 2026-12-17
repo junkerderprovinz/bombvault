@@ -6,7 +6,7 @@ Ez az oldal a konténer környezeti változóit, a sablon által biztosított cs
 
 | Változó | Kötelező | Leírás |
 |---|---|---|
-| `APP_KEY` | **Igen** | 32 bájtos hexadecimális titok (64 hexadecimális karakter), amely a restic tároló jelszavának származtatására szolgál. Generáld az `openssl rand -hex 32` paranccsal. Óvd ezt: az elvesztése visszaállíthatatlanná teszi a titkosított mentéseket. |
+| `APP_KEY` | Nem | Új telepítésnél nem kell: a BombVault az első indításkor maga készít kulcsot, és a `/config/app.key` fájlban tartja. A meglévő `APP_KEY` (64 hexadecimális karakter) továbbra is működik, és az első indításkor átmásolódik a `/config/app.key` fájlba. Ha mindkettő meg van adva és eltér, a BombVault nem indul el. Óvd a helyreállítási csomagot: a kulcs elvesztése visszaállíthatatlanná teszi a titkosított mentéseket. |
 | `LIBVIRT_HOST` | VM-ekhez és ZFS-adatkészletekhez | Az SSH-n keresztül elért Unraid hoszt a VM- és a ZFS-adatkészlet-mentéshez (sablonmező: **Host SSH: Address**, alapból `host.docker.internal`). A sablon a `192.168.x.x` helykitöltőt tölti ki előre, ez nem beállítottnak számít. Használd az Unraid LAN IP-jét, egyéni `br0.x` hálózaton kötelező. Ha a `host.docker.internal` nem oldható fel, mint egy TrueNAS-alkalmazásban, és a `LIBVIRT_URI` sem nevez meg hosztot, a BombVault a konténer alapértelmezett átjáróját használja, és az indulási napló megnevezi. |
 | `LIBVIRT_SSH_PORT` | Nem | A hoszt SSH-portja a VM- és a ZFS-adatkészlet-mentéshez (sablonmező: **Host SSH: Port**, alapból `22`). |
 | `LIBVIRT_SSH_USER` | Nem | SSH-felhasználó a hoszton a VM- és a ZFS-adatkészlet-mentéshez (sablonmező: **Host SSH: User**, alapból `root`). |

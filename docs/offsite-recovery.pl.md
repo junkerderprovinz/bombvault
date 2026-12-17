@@ -567,7 +567,7 @@ Rest-server prowadzony ręcznie też działa: dodaj go przez **Dodaj miejsce doc
 
 ## Kreator awaryjny {#emergency}
 
-**Kreator awaryjny** przywraca serwer, którego już nie ma albo który postawiono od nowa. Zaczyna się na stronie **Przywracanie** w **Awaria** oraz od **Przywróć z kopii zapasowej** na stronie powitalnej nowej instalacji. Przebiega w czterech krokach: **Dostęp**, **Ustawienia**, **Wybór** i **Przywracanie**.
+**Kreator awaryjny** przywraca serwer, którego już nie ma albo który postawiono od nowa. Zaczyna się na stronie **Przywracanie** w **Awaria** oraz od **Mam już kopie zapasowe** na stronie powitalnej nowej instalacji. Przebiega w czterech krokach: **Dostęp**, **Ustawienia**, **Wybór** i **Przywracanie**.
 
 1. **Dostęp.** Pokaż BombVault klucz starych kopii na jeden z trzech sposobów:
     - **Wgraj zestaw odzyskiwania**: plik pobrany podczas konfiguracji. Zawiera klucz i każde miejsce docelowe, a BombVault resztę uzupełnia z niego. Zestaw zapieczętowany przez age prosi o tożsamość, dla której go zapieczętowano. Jest używany raz i nie jest zapisywany.
@@ -588,11 +588,11 @@ Wspólne repozytorium z zestawu pojawia się wśród miejsc jako **Wspólne repo
 
 Serwer TOWER zginął razem z dyskami. Miał 23 kontenery i 2 maszyny wirtualne, a kopiował je i swoją autokopię do Backblaze B2. Masz `bombvault-recovery-kit.md` z menedżera haseł i nową maszynę z Unraid. Jej dawny `APP_KEY` przepadł i nie jest Ci potrzebny.
 
-1. **Zainstaluj BombVault** na nowej maszynie i nadaj mu nowy `APP_KEY`, jak przy każdej nowej instalacji. Ustaw połączenie dla maszyn wirtualnych w **Ustawienia, Integracje, SSH hosta**, jeśli chcesz je odzyskać, bo przywracanie maszyny go wymaga.
-2. **Uruchom kreator.** Na **Witamy w BombVault** wybierz **Przywróć z kopii zapasowej**. Na stronie Przywracanie wybierz **Uruchom kreator awaryjny** w **Awaria**.
+1. **Zainstaluj BombVault** na nowej maszynie, jak przy każdej nowej instalacji. Sam utworzy własny nowy klucz. Ustaw połączenie dla maszyn wirtualnych w **Ustawienia, Integracje, SSH hosta**, jeśli chcesz je odzyskać, bo przywracanie maszyny go wymaga.
+2. **Uruchom kreator.** Na **Witamy w BombVault** wybierz **Mam już kopie zapasowe**. Otworzy kreator na stronie Przywracanie.
 3. **Dostęp.** Wybierz **Wgraj zestaw odzyskiwania** i upuść plik. BombVault próbuje jego klucza w każdym miejscu docelowym i mówi na przykład **Zestaw odzyskiwania odczytany. Jego klucz otwiera 0 z 2 miejsc docelowych.** Folder lokalny mówi **nie znaleziono**, bo dysk zginął, a Backblaze B2 mówi **brak danych dostępowych**.
 4. **Zapisz dane dostępowe.** Zestaw niesie dane logowania każdego miejsca. Naciśnij **Zapisz dane dostępowe**, a miejsca zostaną sprawdzone ponownie, więc Backblaze B2 mówi teraz **czytelne**. Zestaw zapisany przed 10.5 zawiera tylko domyślne dane logowania. Tam, gdzie miejsce nadal pokazuje **brak danych dostępowych**, wpisz jego dane logowania w **Wpisz brakujące dane dostępowe** i naciśnij **Sprawdź miejsca docelowe ponownie**.
-5. **Przejmij klucz.** Ten serwer zapisuje teraz swoje kopie starym kluczem, więc nowe kopie pasują do starych. Zachowuje własny `APP_KEY` w szablonie. **Cofnij przejęcie** działa, dopóki nie wykona się pierwsza kopia.
+5. **Przejmij klucz.** Ten serwer zapisuje teraz swoje kopie starym kluczem, więc nowe kopie pasują do starych. Zachowuje własny `APP_KEY`. **Cofnij przejęcie** działa, dopóki nie wykona się pierwsza kopia.
 6. **Ustawienia.** Krok otwiera się na miejscu, w którym klucz znalazł autokopię, tutaj B2, z już wpisanym adresem. Wybierz **Przywróć ustawienia**, co czyta najnowszą autokopię stamtąd. BombVault restartuje się, żeby ją zastosować, a kreator sam idzie dalej. Twoje miejsca docelowe, harmonogramy i reguły wracają, a Ty nadal logujesz się hasłem tego serwera. Wpisz ponownie sekrety, które wymienia kreator, na przykład ustawienia powiadomień.
 7. **Wybór.** **Gdzie są kopie zapasowe?** otwiera się na kopiach poza siedzibą, gdy nic lokalnego nie zostało. BombVault czyta każde miejsce, żeby jedno martwe nie zasłoniło pozostałych, wymienia 23 kontenery i 2 maszyny wirtualne i przywraca każdy element z miejsca, które ma jego najnowszą migawkę.
 8. **Przywracanie.** Włącz **Zostaw zatrzymane po przywróceniu**, co jest najbezpieczniejsze po całkowitej utracie, i uruchom. **Co się stanie** mówi, co wróci. Linia wyniku brzmi na przykład **Przywrócono 25, 0 niepowodzeń. Uruchom je w Kopie zapasowe, gdy będzie trzeba.**

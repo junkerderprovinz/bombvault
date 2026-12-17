@@ -12,7 +12,7 @@ Gendannelser sker automatisk. På Unraid dukker containere op igen i Docker-fane
 Drevet af [restic](https://restic.net), så hver sikkerhedskopi er dedupliseret, inkrementel og krypteret som standard.
 
 !!! note "Hold din APP_KEY sikker"
-    BombVault udleder restic-repositoriets adgangskode fra en 32-byte hemmelighed ved navn `APP_KEY`. Mister du den sammen med gendannelseskittet, kan krypterede sikkerhedskopier ikke gendannes. Generer en med `openssl rand -hex 32`, og gem den et sikkert sted. Se [Konfiguration](configuration.md).
+    BombVault udleder restic-repositoriets adgangskode fra en 32-byte hemmelighed ved navn `APP_KEY`. Mister du den sammen med gendannelseskittet, kan krypterede sikkerhedskopier ikke gendannes. BombVault laver nøglen selv ved første start og gemmer den i `/config/app.key`. Download gendannelseskittet, og gem det et sikkert sted. Se [Konfiguration](configuration.md).
 
 ## Hvad BombVault beskytter {#what-bombvault-protects}
 

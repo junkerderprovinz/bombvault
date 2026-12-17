@@ -567,7 +567,7 @@ En rest-server, du kører i hånden, virker også: tilføj den med **Tilføj des
 
 ## Nødguide {#emergency}
 
-**Nødguiden** henter en server tilbage, der er væk eller blev sat op igen. Den starter på siden **Gendannelse** under **Nødsituation** og fra **Gendan fra en sikkerhedskopi** på velkomstsiden for en ny installation. Den kører i fire trin: **Adgang**, **Indstillinger**, **Valg** og **Gendannelse**.
+**Nødguiden** henter en server tilbage, der er væk eller blev sat op igen. Den starter på siden **Gendannelse** under **Nødsituation** og fra **Jeg har allerede sikkerhedskopier** på velkomstsiden for en ny installation. Den kører i fire trin: **Adgang**, **Indstillinger**, **Valg** og **Gendannelse**.
 
 1. **Adgang.** Vis BombVault nøglen til de gamle sikkerhedskopier, på en af tre måder:
     - **Upload gendannelseskit**: filen, du downloadede under opsætningen. Den rummer nøglen og hver destination, og BombVault udfylder resten ud fra den. Et kit forseglet med age beder om den identitet, det blev forseglet til. Den bruges én gang og gemmes ikke.
@@ -588,11 +588,11 @@ Et delt arkiv fra kittet vises blandt stederne som **Delt repository hos** og na
 
 Serveren TOWER døde sammen med sine diske. Den havde 23 containere og 2 VM'er og kopierede dem og sin auto-sikkerhedskopi til Backblaze B2. Du har `bombvault-recovery-kit.md` fra din adgangskodeadministrator og en ny boks med Unraid på. Dens gamle `APP_KEY` er væk, og du behøver den ikke.
 
-1. **Installér BombVault** på den nye boks, og giv den en ny `APP_KEY`, som ved enhver ny installation. Sæt VM-linket op under **Indstillinger, Integrationer, Værts-SSH**, hvis du vil have VM'erne tilbage, fordi en VM-gendannelse har brug for det.
-2. **Start guiden.** Vælg **Gendan fra en sikkerhedskopi** på **Velkommen til BombVault**. På siden Gendannelse vælger du **Start nødguiden** under **Nødsituation**.
+1. **Installér BombVault** på den nye boks som ved enhver ny installation. Den laver selv en ny nøgle. Sæt VM-linket op under **Indstillinger, Integrationer, Værts-SSH**, hvis du vil have VM'erne tilbage, fordi en VM-gendannelse har brug for det.
+2. **Start guiden.** Vælg **Jeg har allerede sikkerhedskopier** på **Velkommen til BombVault**. Det åbner guiden på siden Gendannelse.
 3. **Adgang.** Vælg **Upload gendannelseskit**, og slip filen. BombVault prøver sin nøgle på hver destination og siger for eksempel **Gendannelseskit læst. Dets nøgle åbner 0 af 2 destinationer.** Den lokale mappe siger **ikke fundet**, da disken døde, og Backblaze B2 siger **adgangsoplysninger mangler**.
 4. **Gem adgangsoplysninger.** Kittet bærer loginet til hver destination. Tryk på **Gem adgangsoplysninger**, så prøves destinationerne igen, og Backblaze B2 siger nu **læsbar**. Et kit, der er skrevet før 10.5, rummer kun standardadgangsoplysningerne. Hvor en destination stadig siger **adgangsoplysninger mangler**, så indtast dens adgangsoplysninger under **Indtast manglende adgangsoplysninger**, og tryk på **Prøv destinationerne igen**.
-5. **Overtag nøglen.** Denne server skriver nu sine sikkerhedskopier med den gamle nøgle, så de nye sikkerhedskopier passer til de gamle. Den beholder sin egen `APP_KEY` i skabelonen. **Fortryd overtagelsen** virker, til den første sikkerhedskopiering har kørt.
+5. **Overtag nøglen.** Denne server skriver nu sine sikkerhedskopier med den gamle nøgle, så de nye sikkerhedskopier passer til de gamle. Den beholder sin egen `APP_KEY`. **Fortryd overtagelsen** virker, til den første sikkerhedskopiering har kørt.
 6. **Indstillinger.** Trinnet åbner på det sted, hvor nøglen fandt auto-sikkerhedskopien, her B2, med adressen udfyldt. Vælg **Hent indstillinger tilbage**, som læser den nyeste auto-sikkerhedskopi derfra. BombVault genstarter for at anvende den, og guiden fortsætter af sig selv. Dine destinationer, tidsplaner og regler er tilbage, og du bliver ved med at logge ind med denne servers adgangskode. Skriv de hemmeligheder, guiden oplister, ind igen, for eksempel notifikationsindstillinger.
 7. **Valg.** **Hvor er sikkerhedskopierne?** åbner på off-site-kopierne, når intet er tilbage lokalt. BombVault læser hver destination, så en død ikke skjuler de andre, oplister de 23 containere og 2 VM'er og gendanner hver fra den destination, der rummer dens nyeste sikkerhedskopi.
 8. **Gendannelse.** Slå **Lad den stå stoppet bagefter** til, hvilket er sikrest efter et totalt tab, og start. **Hvad der sker** siger, hvad der kommer tilbage. Resultatlinjen lyder for eksempel **25 gendannet, 0 mislykkedes. Start dem under Sikkerhedskopier, når det er nødvendigt.**

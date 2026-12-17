@@ -12,7 +12,7 @@ Geri yüklemeler otomatiktir. Unraid'de konteynerler Docker sekmesinde eskisi gi
 [restic](https://restic.net) ile çalışır, bu yüzden her yedek tekilleştirilir, artımlıdır ve varsayılan olarak şifrelidir.
 
 !!! note "APP_KEY'ini güvende tut"
-    BombVault, restic deposu parolasını `APP_KEY` adlı 32 baytlık bir gizli bilgiden türetir. Kurtarma kitiyle birlikte onu kaybetmek şifreli yedekleri kurtarılamaz yapar. `openssl rand -hex 32` ile bir tane üret ve güvenli bir yerde sakla. Bkz. [Yapılandırma](configuration.md).
+    BombVault, restic deposu parolasını `APP_KEY` adlı 32 baytlık bir gizli bilgiden türetir. Kurtarma kitiyle birlikte onu kaybetmek şifreli yedekleri kurtarılamaz yapar. BombVault anahtarı ilk açılışta kendisi üretir ve `/config/app.key` içinde tutar. Kurtarma kitini indir ve güvenli bir yerde sakla. Bkz. [Yapılandırma](configuration.md).
 
 ## BombVault neyi korur {#what-bombvault-protects}
 

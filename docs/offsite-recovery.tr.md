@@ -567,7 +567,7 @@ Elle çalıştırdığın bir rest-server da çalışır: onu **Hedef ekle** ile
 
 ## Acil durum sihirbazı {#emergency}
 
-**Acil durum sihirbazı** kaybolmuş ya da yeniden kurulmuş bir sunucuyu geri getirir. **Geri yükleme** sayfasında **Acil durum** altında ve yeni bir kurulumun karşılama sayfasındaki **Yedekten geri yükle**'den başlar. Dört adımda çalışır: **Erişim**, **Ayarlar**, **Seçim** ve **Geri yükleme**.
+**Acil durum sihirbazı** kaybolmuş ya da yeniden kurulmuş bir sunucuyu geri getirir. **Geri yükleme** sayfasında **Acil durum** altında ve yeni bir kurulumun karşılama sayfasındaki **Zaten yedeklerim var**'dan başlar. Dört adımda çalışır: **Erişim**, **Ayarlar**, **Seçim** ve **Geri yükleme**.
 
 1. **Erişim.** BombVault'a eski yedeklerin anahtarını üç yoldan biriyle göster:
     - **Kurtarma kitini yükle**: kurulum sırasında indirdiğin dosya. İçinde anahtar ve her hedef vardır ve BombVault geri kalanını ondan doldurur. age ile mühürlenmiş bir kit, mühürlendiği kimliği ister. Bir kez kullanılır ve saklanmaz.
@@ -588,11 +588,11 @@ Kitteki bir ortak depo, yerler arasında onu tutan sunucunun adı ve ardından *
 
 TOWER sunucusu disklerinin yanı sıra öldü. 23 konteyner ve 2 VM tutuyordu ve bunları ve öz yedeğini Backblaze B2'ye kopyalıyordu. Parola yöneticinden `bombvault-recovery-kit.md` dosyan ve üzerinde Unraid olan yeni bir makinen var. Eski `APP_KEY` gitti ve ona ihtiyacın yok.
 
-1. Yeni makineye **BombVault'u kur** ve ona her yeni kurulumda olduğu gibi yeni bir `APP_KEY` ver. VM'leri geri istiyorsan VM bağlantısını **Ayarlar, Entegrasyonlar, Ana makine SSH** altında kur, çünkü bir VM geri yüklemesi buna ihtiyaç duyar.
-2. **Sihirbazı başlat.** **BombVault'a hoş geldin** üzerinde **Yedekten geri yükle**'yi seç. Geri yükleme sayfasında **Acil durum** altında **Acil durum sihirbazını başlat**'ı seç.
+1. Yeni makineye **BombVault'u kur**, her yeni kurulumda olduğu gibi. Kendi yeni anahtarını üretir. VM'leri geri istiyorsan VM bağlantısını **Ayarlar, Entegrasyonlar, Ana makine SSH** altında kur, çünkü bir VM geri yüklemesi buna ihtiyaç duyar.
+2. **Sihirbazı başlat.** **BombVault'a hoş geldin** üzerinde **Zaten yedeklerim var**'ı seç. Sihirbazı Geri yükleme sayfasında açar.
 3. **Erişim.** **Kurtarma kitini yükle**'yi seç ve dosyayı bırak. BombVault anahtarını her hedefte dener ve örneğin **Kurtarma kiti okundu. Anahtarı 2 hedeften 0'ını açıyor.** der. Yerel klasör, disk öldüğü için **bulunamadı** der ve Backblaze B2 **kimlik bilgisi yok** der.
 4. **Oturum bilgilerini kaydet.** Kit her hedefin oturum açma bilgisini taşır. **Oturum bilgilerini kaydet**'e bas, hedefler yeniden denenir ve Backblaze B2 artık **okunabilir** der. 10.5'ten önce yazılmış bir kit yalnızca varsayılan oturum açma bilgisini tutar. Bir hedef hâlâ **kimlik bilgisi yok** diyorsa, oturum açma bilgisini **Eksik kimlik bilgisini gir** altında gir ve **Hedefleri yeniden dene**'ye bas.
-5. **Anahtarı devral.** Bu sunucu şimdi yedeklerini eski anahtarla yazar, bu yüzden yeni yedekler eskilere uyar. Şablondaki kendi `APP_KEY`'ini korur. **Devralmayı geri al** ilk yedek çalışana kadar işler.
+5. **Anahtarı devral.** Bu sunucu şimdi yedeklerini eski anahtarla yazar, bu yüzden yeni yedekler eskilere uyar. Kendi `APP_KEY`'ini korur. **Devralmayı geri al** ilk yedek çalışana kadar işler.
 6. **Ayarlar.** Adım, anahtarın öz yedeği bulduğu yerde, burada B2'de, adresi doldurulmuş olarak açılır. Oradan en yeni öz yedeği okuyan **Ayarları geri getir**'i seç. BombVault onu uygulamak için yeniden başlar ve sihirbaz kendi kendine sürer. Hedeflerin, zamanlamaların ve kuralların geri geldi ve bu sunucunun parolasıyla oturum açmaya devam edersin. Sihirbazın listelediği gizli bilgileri, örneğin bildirim ayarlarını, yeniden gir.
 7. **Seçim.** Yerelde hiçbir şey kalmadığında **Yedekler nerede?** site dışı kopyalarda açılır. BombVault her hedefi okur, böylece ölü bir hedef diğerlerini gizlemez, 23 konteyneri ve 2 VM'i listeler ve her birini en yeni anlık görüntüsünü tutan hedeften geri yükler.
 8. **Geri yükleme.** Toplam bir kayıptan sonra en güvenlisi olan **Sonra durmuş bırak**'ı aç ve başlat. **Ne olur** neyin geri geldiğini söyler. Sonuç satırı örneğin **25 geri yüklendi, 0 başarısız. Gerektiğinde Yedekler altında başlat.** diye okunur.

@@ -6,7 +6,7 @@ Denne siden dekker containerens miljøvariabler, monteringene malen tilbyr, sikk
 
 | Variabel | Påkrevd | Beskrivelse |
 |---|---|---|
-| `APP_KEY` | **Ja** | 32-byte hex-hemmelighet (64 hex-tegn) brukt til å utlede passordet til restic-repoet. Generer med `openssl rand -hex 32`. Hold dette trygt: mister du det, blir krypterte sikkerhetskopier umulige å gjenopprette. |
+| `APP_KEY` | Nei | Trengs ikke på en ny installasjon: BombVault lager en egen nøkkel ved første oppstart og lagrer den i `/config/app.key`. En eksisterende `APP_KEY` (64 hex-tegn) virker fortsatt og kopieres til `/config/app.key` ved første oppstart. Hvis begge er satt og er ulike, nekter BombVault å starte. Oppbevar gjenopprettingssettet trygt: mister du nøkkelen, blir krypterte sikkerhetskopier umulige å gjenopprette. |
 | `LIBVIRT_HOST` | For VM-er og ZFS-datasett | Unraid-host nådd over SSH for sikkerhetskopiering av VM-er og ZFS-datasett (malfelt **Host SSH: Address**, standard `host.docker.internal`). Malen forhåndsutfyller plassholderen `192.168.x.x`, som regnes som ikke satt. Bruk din Unraid-LAN-IP, påkrevd på et egendefinert `br0.x`-nettverk. Når `host.docker.internal` ikke kan slås opp, som i en TrueNAS-app, og `LIBVIRT_URI` heller ikke angir noen vert, bruker BombVault containerens standard-gateway, og oppstartsloggen nevner den. |
 | `LIBVIRT_SSH_PORT` | Nei | Host-SSH-port for VM-sikkerhetskopiering (standard `22`). Malfelt **Host SSH: Port**, også for ZFS-datasett. |
 | `LIBVIRT_SSH_USER` | Nei | SSH-bruker på hosten for VM-sikkerhetskopiering (standard `root`). Malfelt **Host SSH: User**, også for ZFS-datasett. |

@@ -567,7 +567,7 @@ Funziona anche un rest-server che gestisci a mano: aggiungilo con **Aggiungi des
 
 ## Procedura guidata di emergenza {#emergency}
 
-La **Procedura guidata di emergenza** riporta in vita un server che non c'è più o è stato reinstallato. Parte dalla pagina **Ripristino** sotto **Emergenza**, e da **Ripristina da un backup** nella pagina di benvenuto di una nuova installazione. Procede in quattro passaggi: **Accesso**, **Impostazioni**, **Selezione** e **Ripristino**.
+La **Procedura guidata di emergenza** riporta in vita un server che non c'è più o è stato reinstallato. Parte dalla pagina **Ripristino** sotto **Emergenza**, e da **Ho già dei backup** nella pagina di benvenuto di una nuova installazione. Procede in quattro passaggi: **Accesso**, **Impostazioni**, **Selezione** e **Ripristino**.
 
 1. **Accesso.** Mostra a BombVault la chiave dei vecchi backup, in uno di tre modi:
     - **Carica il kit di ripristino**: il file che hai scaricato durante la configurazione. Contiene la chiave e ogni destinazione, e BombVault compila il resto da esso. Un kit sigillato con age chiede l'identità per cui è stato sigillato. Viene usato una volta e non salvato.
@@ -588,11 +588,11 @@ Un repository condiviso del kit compare tra i luoghi come **Repository condiviso
 
 Il server TOWER è morto con i suoi dischi. Teneva 23 container e 2 VM, e li copiava insieme al suo auto-backup su Backblaze B2. Hai `bombvault-recovery-kit.md` dal tuo gestore di password e una macchina nuova con Unraid. La sua vecchia `APP_KEY` è persa, e non ti serve.
 
-1. **Installa BombVault** sulla macchina nuova e dagli una nuova `APP_KEY`, come in qualsiasi nuova installazione. Se vuoi riavere le VM, configura il collegamento delle VM in **Impostazioni, Integrazioni, SSH dell'host**, perché un ripristino di VM ne ha bisogno.
-2. **Avvia la procedura guidata.** In **Ti diamo il benvenuto in BombVault** scegli **Ripristina da un backup**. Nella pagina Ripristino scegli **Avvia la procedura guidata di emergenza** sotto **Emergenza**.
+1. **Installa BombVault** sulla macchina nuova come in qualsiasi nuova installazione. Crea da sé una nuova chiave. Se vuoi riavere le VM, configura il collegamento delle VM in **Impostazioni, Integrazioni, SSH dell'host**, perché un ripristino di VM ne ha bisogno.
+2. **Avvia la procedura guidata.** In **Ti diamo il benvenuto in BombVault** scegli **Ho già dei backup**. Apre la procedura guidata nella pagina Ripristino.
 3. **Accesso.** Scegli **Carica il kit di ripristino** e trascina il file. BombVault prova la sua chiave su ogni destinazione e dice, per esempio, **Kit di ripristino letto. La sua chiave apre 0 destinazioni su 2.** La cartella locale dice **non trovata**, dato che il disco è morto, e Backblaze B2 dice **credenziali mancanti**.
 4. **Salva le credenziali.** Il kit porta le credenziali di ogni destinazione. Premi **Salva le credenziali**, e le destinazioni vengono riprovate, così Backblaze B2 dice ora **leggibile**. Un kit scritto prima della 10.5 contiene solo le credenziali predefinite. Dove una destinazione dice ancora **credenziali mancanti**, inserisci le sue credenziali in **Inserisci una credenziale mancante** e premi **Riprova le destinazioni**.
-5. **Adotta la chiave.** Questo server scrive ora i suoi backup con la vecchia chiave, così i nuovi backup si adattano ai vecchi. Mantiene la propria `APP_KEY` nel template. **Annulla l'adozione** funziona finché non è stato eseguito il primo backup.
+5. **Adotta la chiave.** Questo server scrive ora i suoi backup con la vecchia chiave, così i nuovi backup si adattano ai vecchi. Mantiene la propria `APP_KEY`. **Annulla l'adozione** funziona finché non è stato eseguito il primo backup.
 6. **Impostazioni.** Il passaggio si apre sul posto in cui la chiave ha trovato l'auto-backup, qui B2, con il suo indirizzo già compilato. Scegli **Ripristina le impostazioni**, che legge da lì l'auto-backup più recente. BombVault si riavvia per applicarlo, e la procedura guidata prosegue da sola. Le tue destinazioni, pianificazioni e regole sono tornate, e continui ad accedere con la password di questo server. Inserisci di nuovo i segreti che la procedura guidata elenca, come le impostazioni delle notifiche.
 7. **Selezione.** **Dove si trovano i backup?** si apre sulle copie off-site quando non resta nulla in locale. BombVault legge ogni destinazione, così una non raggiungibile non nasconde le altre, elenca i 23 container e le 2 VM e ripristina ciascuno dalla destinazione che contiene il suo snapshot più recente.
 8. **Ripristino.** Attiva **Poi lascia fermo**, che è più sicuro dopo una perdita totale, e avvia. **Cosa succede** dice cosa torna. La riga del risultato dice, per esempio, **25 ripristinati, 0 falliti. Avviali in Backup quando serve.**

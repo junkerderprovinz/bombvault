@@ -6,7 +6,7 @@ Deze pagina behandelt de omgevingsvariabelen van de container, de mounts die de 
 
 | Variabele | Vereist | Beschrijving |
 |---|---|---|
-| `APP_KEY` | **Ja** | Geheim van 32 bytes in hex (64 hex-tekens) waarmee het restic-repositorywachtwoord wordt afgeleid. Genereer het met `openssl rand -hex 32`. Bewaar het goed: raak je het kwijt, dan zijn versleutelde back-ups onherstelbaar. |
+| `APP_KEY` | Nee | Niet nodig bij een nieuwe installatie: BombVault maakt bij de eerste start een eigen sleutel en bewaart die in `/config/app.key`. Een bestaande `APP_KEY` (64 hex-tekens) werkt nog steeds en wordt bij de eerste start naar `/config/app.key` gekopieerd. Zijn beide ingesteld en verschillen ze, dan weigert BombVault te starten. Bewaar de herstelkit goed: raak je de sleutel kwijt, dan zijn versleutelde back-ups onherstelbaar. |
 | `LIBVIRT_HOST` | Voor VM's en ZFS-datasets | Unraid-host die via SSH wordt bereikt voor back-ups van VM's en ZFS-datasets (templateveld **Host SSH: Address**, standaard `host.docker.internal`). De template vult de plaatshouder `192.168.x.x` vooraf in, die als niet ingesteld telt. Gebruik het LAN-IP van je Unraid, verplicht op een eigen `br0.x`-netwerk. Lost `host.docker.internal` niet op, zoals in een TrueNAS-app, en noemt ook `LIBVIRT_URI` geen host, dan gebruikt BombVault de standaardgateway van de container en noemt het opstartlogboek die. |
 | `LIBVIRT_SSH_PORT` | Nee | SSH-poort van de host voor back-ups van VM's en ZFS-datasets (templateveld **Host SSH: Port**, standaard `22`). |
 | `LIBVIRT_SSH_USER` | Nee | SSH-gebruiker op de host voor back-ups van VM's en ZFS-datasets (templateveld **Host SSH: User**, standaard `root`). |

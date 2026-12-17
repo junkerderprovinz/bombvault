@@ -12,7 +12,7 @@ Przywracanie jest automatyczne. Na Unraid kontenery pojawiają się ponownie w z
 Napędzany przez [restic](https://restic.net), więc każda kopia zapasowa jest deduplikowana, przyrostowa i domyślnie szyfrowana.
 
 !!! note "Chroń swój APP_KEY"
-    BombVault wyprowadza hasło repozytorium restic z 32-bajtowego sekretu o nazwie `APP_KEY`. Jego utrata razem z zestawem odzyskiwania sprawia, że zaszyfrowane kopie zapasowe stają się nieodzyskiwalne. Wygeneruj go poleceniem `openssl rand -hex 32` i przechowuj w bezpiecznym miejscu. Zobacz [Konfiguracja](configuration.md).
+    BombVault wyprowadza hasło repozytorium restic z 32-bajtowego sekretu o nazwie `APP_KEY`. Jego utrata razem z zestawem odzyskiwania sprawia, że zaszyfrowane kopie zapasowe stają się nieodzyskiwalne. BombVault sam tworzy klucz przy pierwszym starcie i trzyma go w `/config/app.key`. Pobierz zestaw odzyskiwania i przechowuj go w bezpiecznym miejscu. Zobacz [Konfiguracja](configuration.md).
 
 ## Co chroni BombVault {#what-bombvault-protects}
 

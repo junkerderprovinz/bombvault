@@ -37,7 +37,7 @@ En kolay yol **Community Applications**'tır.
 Unraid'de değil misin? BombVault herhangi bir Docker ana makinesinde düz bir konteyner olarak da çalışır. TrueNAS SCALE'in kendi adımları [TrueNAS SCALE](#truenas) altındadır.
 
 1. Depodan hazır düzenlenecek [`deploy/docker-compose.generic.yml`](https://github.com/junkerderprovinz/bombvault/blob/main/deploy/docker-compose.generic.yml) dosyasını al.
-2. `APP_KEY`'i ayarla (aşağıya bak) ve Host Data birimini gerçek veri köküne yönlendir. Dosyadaki yorumlar ikisini de anlatır.
+2. Host Data birimini gerçek veri köküne yönlendir. Dosyadaki yorumlar bunu anlatır.
 3. `docker compose up -d` çalıştır, sonra `https://<host-ip>:3443/` adresini aç.
 
 Unraid'den farkı:
@@ -51,7 +51,7 @@ Unraid'den farkı:
 
 ### TrueNAS SCALE {#truenas}
 
-BombVault TrueNAS uygulama kataloğunda yer alıyor: **Apps, Discover Apps** bölümünü aç, BombVault'u ara ve kur. Katalog uygulamasında ZFS veri kümesi yedekleri yoktur, çünkü katalog bu yedeklerin ihtiyaç duyduğu `rslave` yayılımının Host Data üzerinde ayarlanmasına izin vermez. Bunları istiyorsan BombVault'u bunun yerine özel bir uygulama olarak kur: **Apps, Discover Apps**, sonra **Custom App**'in yanındaki menüde **Install via YAML**. Aşağıdaki YAML, deponun `truenas-apps` klasöründeki katalog girdisini izler ve `rslave` ayarını da yapar. `tank`'ı kendi havuzunla değiştir ve `APP_KEY`'i sonraki bölümde anlatıldığı gibi doldur.
+BombVault TrueNAS uygulama kataloğunda yer alıyor: **Apps, Discover Apps** bölümünü aç, BombVault'u ara ve kur. Katalog uygulamasında ZFS veri kümesi yedekleri yoktur, çünkü katalog bu yedeklerin ihtiyaç duyduğu `rslave` yayılımının Host Data üzerinde ayarlanmasına izin vermez. Bunları istiyorsan BombVault'u bunun yerine özel bir uygulama olarak kur: **Apps, Discover Apps**, sonra **Custom App**'in yanındaki menüde **Install via YAML**. Aşağıdaki YAML, deponun `truenas-apps` klasöründeki katalog girdisini izler ve `rslave` ayarını da yapar. `tank`'ı kendi havuzunla değiştir.
 
 ```yaml
 services:
@@ -62,7 +62,6 @@ services:
     cap_drop: [ALL]
     cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETPCAP, SETUID, SYS_CHROOT]
     environment:
-      APP_KEY: ""
       PLATFORM: truenas
       HOST_SOURCE_ROOT: /mnt/tank
       HOST_MOUNT_ROOT: /mnt/tank
@@ -98,7 +97,7 @@ Sonra `https://<truenas-ip>:30624/` adresini aç. [Unraid'den farkı](#generic-d
 - **Synology:** Container Manager'da compose dosyasından bir proje oluştur (DSM 7.2 ya da daha yeni).
 - **Proxmox:** Docker olan bir VM'de ya da LXC konteynerinde çalıştır.
 
-Yorumlar olmadan genel compose dosyası kısadır. `./data`'yı konteynerlerinin verisini tutan ana makine klasörüyle değiştir, `HOST_SOURCE_ROOT`'u aynı yola ayarla ve `APP_KEY`'i doldur:
+Yorumlar olmadan genel compose dosyası kısadır. `./data`'yı konteynerlerinin verisini tutan ana makine klasörüyle değiştir ve `HOST_SOURCE_ROOT`'u aynı yola ayarla:
 
 ```yaml
 services:
@@ -112,7 +111,6 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock
       - ./data:/host/user
     environment:
-      APP_KEY: ""
       PLATFORM: generic
       HOST_SOURCE_ROOT: /host/user
     ports:
@@ -129,20 +127,12 @@ Bir konteyner kendini değiştirmez, bu yüzden BombVault'u kurduğun yerde gün
 - **Docker Compose:** compose dosyanın olduğu klasörde `docker compose pull`, ardından `docker compose up -d` çalıştır.
 - **TrueNAS SCALE, ZimaOS, CasaOS ve MOS:** uygulamayı ana makinenin uygulama sayfasında güncelle, o sayfa daha yeni imajı çeker.
 
-## Gerekli tek ayar {#the-one-required-setting}
+## Anahtar {#the-one-required-setting}
 
-Ayarlaman gereken tek değişken `APP_KEY`'dir, restic deposu parolasını türetmek için kullanılan 32 baytlık onaltılık bir gizli bilgi (64 onaltılık karakter).
+BombVault'un başlaması için hiçbir ayar gerekmez. İlk açılışta 32 baytlık bir gizli bilgi üretir, yani `APP_KEY`'i, ve onu `/config/app.key` içinde tutar. Bu yüzden `/config` birimi kalmalı. restic deposu parolası ondan türetilir. Kendi ayarladığın bir `APP_KEY` yine çalışır: ilk açılışta `/config/app.key` dosyasına kopyalanır ve değişkeni sonra kaldırabilirsin. Değişkenle dosya farklı anahtarlar tutuyorsa BombVault başlamayı reddeder ve ikisini de adıyla bildirir, böylece hiçbir şey ezilmez.
 
-Herhangi bir makinede bir tane üret:
-
-```bash
-openssl rand -hex 32
-```
-
-Sonucu şablonun `APP_KEY` alanına (Unraid) ya da `docker-compose.yml` içindeki `APP_KEY` ortam değişkenine (genel Docker ana makinesi) yapıştır.
-
-!!! danger "APP_KEY'ini kaybetme"
-    `APP_KEY`'i kaybetmek şifreli yedeklerini kurtarılamaz yapar. Onu sunucudan ayrı güvenli bir yerde sakla. BombVault çalışmaya başlayınca bir giriş parolası ayarla ve **Ayarlar, Geri yükleme** altından **kurtarma kitini** indir (bkz. [Site dışı ve kurtarma](offsite-recovery.md#recovery-kit)). İçinde anahtar, her hedef ve restic komutları bulunur.
+!!! danger "Anahtarını kaybetme"
+    Anahtarı kaybetmek şifreli yedeklerini kurtarılamaz yapar. BombVault çalışmaya başlayınca bir giriş parolası ayarla ve **Ayarlar, Geri yükleme** altından **kurtarma kitini** indir (bkz. [Site dışı ve kurtarma](offsite-recovery.md#recovery-kit)). İçinde anahtar, her hedef ve restic komutları bulunur. **Ayarlar, Güvenlik** anahtarın kendisini de gösterebilir.
 
 Şablon ayrıca Docker soketini, flash'ı (`/boot`) ve **Host Data** kökünü (`/mnt`) senin için bağlar. Yedek *kaynakları* ve *hedefleri* ikisi de Host Data altında durur. Değişkenlerin tam başvurusu ve site dışı kurulum için bkz. [Yapılandırma](configuration.md).
 
@@ -161,7 +151,7 @@ Sonucu şablonun `APP_KEY` alanına (Unraid) ya da `docker-compose.yml` içindek
 ![Üç adımlı İlk adımlar kartı, ikincisi açık.](assets/screenshots/getting-started/first-steps-dark.png#only-dark)
 ![Üç adımlı İlk adımlar kartı, ikincisi açık.](assets/screenshots/getting-started/first-steps-light.png#only-light)
 
-BombVault'u daha önce kullandın mı? Karşılama sayfasındaki **Yedekten geri yükle**, kayıp bir sunucunun ayarlarını, konteynerlerini, VM'lerini ve klasörlerini **Acil durum sihirbazı**'nın geri getirdiği Geri yükleme sayfasını açar. Bkz. [Site dışı ve kurtarma](offsite-recovery.md#emergency).
+BombVault'u daha önce kullandın mı? Karşılama sayfasındaki **Zaten yedeklerim var**, kayıp bir sunucunun ayarlarını, konteynerlerini, VM'lerini ve klasörlerini geri getiren **Acil durum sihirbazı**'nı açar. Bkz. [Site dışı ve kurtarma](offsite-recovery.md#emergency).
 
 !!! tip "İsteğe bağlı: bir yedekleme sırası seç"
     Bazı konteynerler her zaman diğerlerinden önce yedeklenmeliyse (örneğin bir veritabanı, onu kullanan uygulamadan önce), **Ayarlar, Zamanlama** altındaki **Sıra** kartını aç ve onları istediğin sıraya sürükle. Zamanlanmış çalıştırmalar ve tam yedekleme bundan sonra onu izler. Sıralamadığın her şey en çok gecikmiş olandan başlayarak yedeklenir.
@@ -171,14 +161,13 @@ BombVault'u daha önce kullandın mı? Karşılama sayfasındaki **Yedekten geri
 Bu örnek, aralarında `plex`'in de olduğu birkaç konteynerli yeni bir Unraid makinesinde ilk yedek bitip nerede bulacağını bilene kadar yürür. Yaklaşık on dakika ve ilk yedeğin süresi kadar sürer.
 
 1. **Kur.** Unraid **Apps** sekmesinde **BombVault**'u ara ve **Install**'a bas.
-2. **Anahtarı ayarla.** Bir bilgisayarda `openssl rand -hex 32` çalıştır ve 64 karakteri şablonun `APP_KEY` alanına yapıştır. Başka her şeyden önce, şimdi, bir kopyasını parola yöneticine koy. **Apply**'a bas.
-3. **Aç.** `https://<your-unraid-ip>:3443` adresine git ve kendi kendine imzalı sertifikayı kabul et. **BombVault'a hoş geldin**, bulduklarını listeler, örneğin 12 konteyner, 2 VM ve flash sürücü.
-4. **Başlayalım.** Genel bakış **İlk adımlar** kartıyla açılır.
-5. **Bölümleri seç.** **Konteynerler** baştan açıktır. İstediğin diğerlerini aç, örneğin **Flash**. **Seç**, bulduğu konteynerlerin listesini açar, orada **Zamanlamayı duraklat** birini, örneğin umursamadığın bir test konteynerini, dışarıda bırakır. Açık bölümler her gece tam yedeklemede çalışır.
-6. **Hedef ekle.** Her bölümün bu sunucuda `/mnt/user/bombvault` altında kendi klasörü zaten var, yani ilk yedeğin gidecek bir yeri var. Bu adım ikinci bir yer ekler ve en güvenlisi tesis dışında olandır. Bunu şimdi [S3 örneğiyle](offsite-recovery.md#example-s3) yapabilir ya da ilk yedek bittikten sonra dönebilirsin. Kart o zamana kadar durur.
-7. **İlk yedekleme.** **Yedekler**'i aç ve **Şimdi tümünü yedekle**'ye bas ya da geceyi bekle. Durum başlığındaki halka bir ilerleme halkasına döner ve ögeleri sayar, örneğin **Şu anda yedekleniyor: 12'den 3'ü**. Her konteyner verisi okunurken durdurulur ve hemen sonra yeniden başlatılır. Verisi ZFS üzerinde olan bir konteyner yalnızca bir anlık görüntünün birkaç saniyesi kadar kapalı kalır. İlk yedek her şeyi okur, bu yüzden en uzun sürendir. Sonrakiler yalnızca değişeni saklar.
-8. **Kontrol et.** Halka **Her şey yedeklendi** dediğinde genel bakışta **Geçmiş**'i aç: her konteynerin **Çalıştırmalar**'da yeşil bir satırı vardır. **Yedekler**'i aç, `plex`'e tıkla ve **Yedekler** sekmesine bak: ilk anlık görüntü orada, onu tutan yer **Yerel** olarak. Birkaç dakika sonra **Doğrulama** sekmesi, yedekten bir örneği geri yükleyip geri okuyan geri yükleme denetimini gösterir.
-9. **Anahtarı koru.** **Ayarlar, Güvenlik**'i aç ve bir giriş parolası ayarla. Sonra **Ayarlar, Geri yükleme**'yi aç ve **Acil durumlar için** içinde **Kurtarma kitini indir**'e bas. Dosyayı sunucudan uzakta, 2. adımdaki `APP_KEY` kopyasının yanında sakla. Genel bakıştaki **Kurtarma kitini sakla** hatırlatması **Güvenle sakladım**'a basınca kaybolur.
+2. **Aç.** `https://<your-unraid-ip>:3443` adresine git ve kendi kendine imzalı sertifikayı kabul et. **BombVault'a hoş geldin**, bulduklarını listeler, örneğin 12 konteyner, 2 VM ve flash sürücü.
+3. **Başlayalım.** Genel bakış **İlk adımlar** kartıyla açılır.
+4. **Bölümleri seç.** **Konteynerler** baştan açıktır. İstediğin diğerlerini aç, örneğin **Flash**. **Seç**, bulduğu konteynerlerin listesini açar, orada **Zamanlamayı duraklat** birini, örneğin umursamadığın bir test konteynerini, dışarıda bırakır. Açık bölümler her gece tam yedeklemede çalışır.
+5. **Hedef ekle.** Her bölümün bu sunucuda `/mnt/user/bombvault` altında kendi klasörü zaten var, yani ilk yedeğin gidecek bir yeri var. Bu adım ikinci bir yer ekler ve en güvenlisi tesis dışında olandır. Bunu şimdi [S3 örneğiyle](offsite-recovery.md#example-s3) yapabilir ya da ilk yedek bittikten sonra dönebilirsin. Kart o zamana kadar durur.
+6. **İlk yedekleme.** **Yedekler**'i aç ve **Şimdi tümünü yedekle**'ye bas ya da geceyi bekle. Durum başlığındaki halka bir ilerleme halkasına döner ve ögeleri sayar, örneğin **Şu anda yedekleniyor: 12'den 3'ü**. Her konteyner verisi okunurken durdurulur ve hemen sonra yeniden başlatılır. Verisi ZFS üzerinde olan bir konteyner yalnızca bir anlık görüntünün birkaç saniyesi kadar kapalı kalır. İlk yedek her şeyi okur, bu yüzden en uzun sürendir. Sonrakiler yalnızca değişeni saklar.
+7. **Kontrol et.** Halka **Her şey yedeklendi** dediğinde genel bakışta **Geçmiş**'i aç: her konteynerin **Çalıştırmalar**'da yeşil bir satırı vardır. **Yedekler**'i aç, `plex`'e tıkla ve **Yedekler** sekmesine bak: ilk anlık görüntü orada, onu tutan yer **Yerel** olarak. Birkaç dakika sonra **Doğrulama** sekmesi, yedekten bir örneği geri yükleyip geri okuyan geri yükleme denetimini gösterir.
+8. **Anahtarı koru.** **Ayarlar, Güvenlik**'i aç ve bir giriş parolası ayarla. Sonra **Ayarlar, Geri yükleme**'yi aç ve **Acil durumlar için** içinde **Kurtarma kitini indir**'e bas. Dosyayı sunucudan uzakta sakla. Genel bakıştaki **Kurtarma kitini sakla** hatırlatması **Güvenle sakladım**'a basınca kaybolur.
 
 Bundan sonra konteynerler her gece yedeklenir. Sırasıyla iyi sonraki adımlar: ölü bir sunucu yedekleri de alıp götürmesin diye bir [site dışı hedef](offsite-recovery.md#example-s3), sonra bir hata sana ulaşsın diye [bildirimler](notifications.md), ve 03:00 sana uymuyorsa [Zamanlamalar](schedules.md)'a bir bakış.
 

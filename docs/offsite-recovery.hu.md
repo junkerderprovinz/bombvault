@@ -567,7 +567,7 @@ Egy kézzel futtatott rest-server is működik: add hozzá a **Cél hozzáadása
 
 ## Vészvarázsló {#emergency}
 
-A **Vészvarázsló** visszahoz egy elveszett vagy újra felállított szervert. A **Visszaállítás** oldalon indul a **Vészhelyzet** alatt, és egy új telepítés üdvözlőoldalán a **Visszaállítás mentésből** gombról. Négy lépésben fut: **Hozzáférés**, **Beállítások**, **Kijelölés** és **Visszaállítás**.
+A **Vészvarázsló** visszahoz egy elveszett vagy újra felállított szervert. A **Visszaállítás** oldalon indul a **Vészhelyzet** alatt, és egy új telepítés üdvözlőoldalán a **Már vannak mentéseim** gombról. Négy lépésben fut: **Hozzáférés**, **Beállítások**, **Kijelölés** és **Visszaállítás**.
 
 1. **Hozzáférés.** Mutasd meg a BombVaultnak a régi mentések kulcsát, háromféleképpen:
     - **Helyreállítási kit feltöltése**: a fájl, amelyet a beállításkor letöltöttél. Tartalmazza a kulcsot és az összes mentési célt, és a BombVault ebből tölti ki a többit. Az age-gel lezárt csomag elkéri azt az identitást, amelyre lezárták. Egyszer használják, és nem tárolják.
@@ -588,11 +588,11 @@ A csomagban szereplő közös tároló a helyek között **Közös tároló itt:
 
 A TOWER szerver a lemezeivel együtt elpusztult. 23 konténert és 2 VM-et tartott, és ezeket meg az Önmentését a Backblaze B2-re másolta. Megvan a `bombvault-recovery-kit.md` a jelszókezelődből, és van egy új gép Unraiddal. A régi `APP_KEY` elveszett, és nincs is rá szükséged.
 
-1. **Telepítsd a BombVaultot** az új gépre, és adj neki új `APP_KEY` értéket, mint bármely új telepítésnél. Ha a VM-eket is vissza akarod kapni, állítsd be a VM-kapcsolatot a **Beállítások, Integrációk, Host SSH** alatt, mert a VM-visszaállításhoz kell.
-2. **Indítsd el a varázslót.** Az **Üdv a BombVaultban** oldalon válaszd a **Visszaállítás mentésből** gombot. A Visszaállítás oldalon válaszd a **Vészvarázsló indítása** gombot a **Vészhelyzet** alatt.
+1. **Telepítsd a BombVaultot** az új gépre, mint bármely új telepítésnél. Magától új kulcsot készít. Ha a VM-eket is vissza akarod kapni, állítsd be a VM-kapcsolatot a **Beállítások, Integrációk, Host SSH** alatt, mert a VM-visszaállításhoz kell.
+2. **Indítsd el a varázslót.** Az **Üdv a BombVaultban** oldalon válaszd a **Már vannak mentéseim** gombot. Ez megnyitja a varázslót a Visszaállítás oldalon.
 3. **Hozzáférés.** Válaszd a **Helyreállítási kit feltöltése** lehetőséget, és dobd rá a fájlt. A BombVault kipróbálja a kulcsát minden mentési célon, és például ezt mondja: **A helyreállítási csomag beolvasva. A kulcsa 2 mentési célból 0-t nyit meg.** A helyi mappa azt mondja: **nem található**, mert a lemez elpusztult, a Backblaze B2 pedig azt: **hozzáférés hiányzik**.
 4. **Hozzáférési adatok mentése.** A csomag minden cél bejelentkezését hordozza. Nyomd meg a **Hozzáférési adatok mentése** gombot, és a célokat újra kipróbálja, így a Backblaze B2 most azt mondja: **olvasható**. Egy 10.5 előtt írt csomag csak az alapértelmezett bejelentkezést tartalmazza. Ahol egy cél még mindig azt mondja: **hozzáférés hiányzik**, add meg a bejelentkezését a **Hiányzó hozzáférési adatok megadása** alatt, és nyomd meg a **Célok újrapróbálása** gombot.
-5. **A kulcs átvétele.** Ez a szerver mostantól a régi kulccsal írja a mentéseit, így az új mentések illeszkednek a régiekhez. A sablonban megtartja a saját `APP_KEY` értékét. Az **Átvétel visszavonása** az első mentés lefutásáig működik.
+5. **A kulcs átvétele.** Ez a szerver mostantól a régi kulccsal írja a mentéseit, így az új mentések illeszkednek a régiekhez. Megtartja a saját `APP_KEY` értékét. Az **Átvétel visszavonása** az első mentés lefutásáig működik.
 6. **Beállítások.** A lépés azon a helyen nyílik meg, ahol a kulcs megtalálta az Önmentést, itt a B2-n, kitöltött címmel. Válaszd a **Beállítások visszahozása** gombot, amely onnan olvassa be a legfrissebb Önmentést. A BombVault újraindul, hogy alkalmazza, és a varázsló magától folytatja. A mentési céljaid, ütemezéseid és szabályaid visszajöttek, és tovább ennek a szervernek a jelszavával jelentkezel be. Add meg újra a titkokat, amelyeket a varázsló felsorol, például az értesítési beállításokat.
 7. **Kijelölés.** A **Hol vannak a mentések?** a telephelyen kívüli másolatokon nyílik meg, ha helyben semmi sem maradt. A BombVault minden célt beolvas, így egy halott cél nem takarja el a többit, felsorolja a 23 konténert és a 2 VM-et, és mindegyiket abból a célból állítja vissza, amely a legfrissebb mentését tartja.
 8. **Visszaállítás.** Kapcsold be az **Utána hagyd leállítva** kapcsolót, ami teljes elvesztés után a legbiztonságosabb, és indítsd el. A **Mi történik** megmondja, mi jön vissza. Az eredménysor például ezt írja: **25 visszaállítva, 0 sikertelen. Indítsd el őket a Biztonsági mentések alatt, ha szükséges.**

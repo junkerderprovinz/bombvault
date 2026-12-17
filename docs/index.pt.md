@@ -12,7 +12,7 @@ Os restauros são automáticos. No Unraid, os containers reaparecem no separador
 Assente no [restic](https://restic.net), por isso cada backup é deduplicado, incremental e encriptado por predefinição.
 
 !!! note "Guarda a tua APP_KEY em segurança"
-    O BombVault deriva a palavra-passe do repositório restic a partir de um segredo de 32 bytes chamado `APP_KEY`. Perdê-lo, juntamente com o kit de recuperação, torna os backups encriptados irrecuperáveis. Gera um com `openssl rand -hex 32` e guarda-o num local seguro. Consulta [Configuração](configuration.md).
+    O BombVault deriva a palavra-passe do repositório restic a partir de um segredo de 32 bytes chamado `APP_KEY`. Perdê-lo, juntamente com o kit de recuperação, torna os backups encriptados irrecuperáveis. O BombVault cria a chave sozinho no primeiro arranque e guarda-a em `/config/app.key`. Descarrega o kit de recuperação e guarda-o num local seguro. Consulta [Configuração](configuration.md).
 
 ## O que o BombVault protege {#what-bombvault-protects}
 

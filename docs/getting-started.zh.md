@@ -37,7 +37,7 @@
 不用 Unraid？BombVault 也可以在任何 Docker 主机上作为普通容器运行。TrueNAS SCALE 的步骤见 [TrueNAS SCALE](#truenas)。
 
 1. 从仓库取得可以直接编辑的 [`deploy/docker-compose.generic.yml`](https://github.com/junkerderprovinz/bombvault/blob/main/deploy/docker-compose.generic.yml)。
-2. 设置 `APP_KEY`（见下文），并让 Host Data 卷指向你真正的数据根目录。文件里的注释把这两步都讲清楚了。
+2. 让 Host Data 卷指向你真正的数据根目录。文件里的注释讲清楚了怎么做。
 3. 运行 `docker compose up -d`，然后打开 `https://<host-ip>:3443/`。
 
 和 Unraid 的不同之处：
@@ -51,7 +51,7 @@
 
 ### TrueNAS SCALE {#truenas}
 
-BombVault 已在 TrueNAS 的应用目录里：打开 **Apps, Discover Apps**，搜索 BombVault 并安装。目录里的应用没有 ZFS 数据集备份，因为目录不允许在 Host Data 上设置这些备份所需的 `rslave` 传播。如果需要这些备份，请改为把它装成自定义应用：**Apps, Discover Apps**，然后在 **Custom App** 旁边的菜单里选 **Install via YAML**。下面的 YAML 沿用仓库 `truenas-apps` 文件夹里的目录条目，还设置了 `rslave`。把 `tank` 换成你的存储池，`APP_KEY` 按下一节的说明填写。
+BombVault 已在 TrueNAS 的应用目录里：打开 **Apps, Discover Apps**，搜索 BombVault 并安装。目录里的应用没有 ZFS 数据集备份，因为目录不允许在 Host Data 上设置这些备份所需的 `rslave` 传播。如果需要这些备份，请改为把它装成自定义应用：**Apps, Discover Apps**，然后在 **Custom App** 旁边的菜单里选 **Install via YAML**。下面的 YAML 沿用仓库 `truenas-apps` 文件夹里的目录条目，还设置了 `rslave`。把 `tank` 换成你的存储池。
 
 ```yaml
 services:
@@ -62,7 +62,6 @@ services:
     cap_drop: [ALL]
     cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETPCAP, SETUID, SYS_CHROOT]
     environment:
-      APP_KEY: ""
       PLATFORM: truenas
       HOST_SOURCE_ROOT: /mnt/tank
       HOST_MOUNT_ROOT: /mnt/tank
@@ -98,7 +97,7 @@ services:
 - **Synology：** 在 Container Manager 里用 compose 文件创建项目（DSM 7.2 或更新版本）。
 - **Proxmox：** 在装有 Docker 的虚拟机或 LXC 容器里运行。
 
-去掉注释后，通用的 compose 文件很短。把 `./data` 换成存放你容器数据的主机文件夹，把 `HOST_SOURCE_ROOT` 设成同一个路径，然后填写 `APP_KEY`：
+去掉注释后，通用的 compose 文件很短。把 `./data` 换成存放你容器数据的主机文件夹，并把 `HOST_SOURCE_ROOT` 设成同一个路径：
 
 ```yaml
 services:
@@ -112,7 +111,6 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock
       - ./data:/host/user
     environment:
-      APP_KEY: ""
       PLATFORM: generic
       HOST_SOURCE_ROOT: /host/user
     ports:
@@ -129,20 +127,12 @@ services:
 - **Docker Compose：**在放着 compose 文件的文件夹里运行 `docker compose pull`，再运行 `docker compose up -d`。
 - **TrueNAS SCALE、ZimaOS、CasaOS 和 MOS：**在主机的应用页面更新这个应用，它会拉取更新的镜像。
 
-## 唯一必填的设置 {#the-one-required-setting}
+## 密钥 {#the-one-required-setting}
 
-唯一必须设置的变量是 `APP_KEY`，一个 32 字节的十六进制密钥（64 个十六进制字符），用来派生 restic 仓库的密码。
+BombVault 不需要任何设置就能启动。首次启动时它会生成一个 32 字节的密钥，也就是 `APP_KEY`，并保存在 `/config/app.key`，所以 `/config` 卷必须保留。restic 仓库的密码由它派生。你自己设置的 `APP_KEY` 仍然有效：首次启动时会把它复制到 `/config/app.key`，之后可以删掉这个变量。如果变量和文件里的密钥不同，BombVault 会拒绝启动并点明这两个来源，所以不会覆盖任何东西。
 
-在任意一台机器上生成一个：
-
-```bash
-openssl rand -hex 32
-```
-
-把结果粘贴到模板的 `APP_KEY` 字段（Unraid），或 `docker-compose.yml` 里的 `APP_KEY` 环境变量（通用 Docker 主机）。
-
-!!! danger "不要丢失你的 APP_KEY"
-    丢失 `APP_KEY` 会让加密的备份无法恢复。把它存放在安全的、和服务器分开的地方。BombVault 运行起来后，请设置登录密码，并在**设置、恢复**中下载**恢复工具包**（参见[异地与恢复](offsite-recovery.md#recovery-kit)）。里面有密钥、每个存储位置和 restic 命令。
+!!! danger "不要丢失你的密钥"
+    丢失密钥会让加密的备份无法恢复。BombVault 运行起来后，请设置登录密码，并在**设置、恢复**中下载**恢复工具包**（参见[异地与恢复](offsite-recovery.md#recovery-kit)）。里面有密钥、每个存储位置和 restic 命令。**设置、安全**也可以直接显示密钥。
 
 模板还会替你挂载 Docker 套接字、闪存（`/boot`）和 **Host Data** 根目录（`/mnt`）。备份的*来源*和*目标*都在 Host Data 之下。完整的变量参考和异地设置请看[配置](configuration.md)。
 
@@ -161,7 +151,7 @@ openssl rand -hex 32
 ![入门步骤卡片和它的三个步骤，第二步已展开。](assets/screenshots/getting-started/first-steps-dark.png#only-dark)
 ![入门步骤卡片和它的三个步骤，第二步已展开。](assets/screenshots/getting-started/first-steps-light.png#only-light)
 
-以前用过 BombVault？欢迎页上的**从备份恢复**会打开恢复页面，在那里**应急向导**可以找回丢失服务器的设置、容器、虚拟机和文件夹。参见[异地与恢复](offsite-recovery.md#emergency)。
+以前用过 BombVault？欢迎页上的**我已有备份**会打开**应急向导**，它可以找回丢失服务器的设置、容器、虚拟机和文件夹。参见[异地与恢复](offsite-recovery.md#emergency)。
 
 !!! tip "可选：设定备份顺序"
     如果有些容器应该总是先于其他容器备份（例如数据库先于使用它的应用），请打开**设置、计划**下的**顺序**卡片，把它们拖成你想要的顺序。计划运行和全部备份随后都会遵循这个顺序。没有排序的条目按逾期最久的优先备份。
@@ -171,14 +161,13 @@ openssl rand -hex 32
 这个示例用一台全新的 Unraid 机器，上面有几个容器，其中有 `plex`，一直走到第一次备份完成，你也知道去哪里找它。大约需要十分钟，外加第一次备份本身的时间。
 
 1. **安装。** 在 Unraid 的 **Apps** 标签页里搜索 **BombVault**，点击 **Install**。
-2. **设置密钥。** 在一台电脑上运行 `openssl rand -hex 32`，把这 64 个字符粘贴到模板的 `APP_KEY` 字段。先在你的密码管理器里存一份，其他事情都往后放。点击 **Apply**。
-3. **打开它。** 前往 `https://<your-unraid-ip>:3443` 并接受自签名证书。**欢迎使用 BombVault** 会列出它找到的内容，例如 12 个容器、2 台虚拟机和闪存。
-4. **开始吧。** 概览打开，上面有**入门步骤**卡片。
-5. **选择分区。** **容器**一开始就是开启的。把你还想备份的也开启，例如**闪存**。**选择**会打开它找到的容器列表，用**暂停计划**可以排除其中一个，例如你不在乎的测试容器。开启的分区每晚都在全部备份里运行。
-6. **添加目标。** 每个分区在这台服务器上已经有自己的文件夹，位于 `/mnt/user/bombvault` 之下，所以第一次备份有地方可去。这一步添加第二个地方，最安全的是场所之外。你可以现在就按 [S3 示例](offsite-recovery.md#example-s3)来做，也可以等第一次备份完成后再回来。在那之前这张卡片会一直保留。
-7. **首次备份。** 打开**备份**，点击**立即备份全部**，或者等到夜里。状态栏里的圆环会变成进度环并统计条目数，例如**正在备份：3 / 12**。每个容器在读取数据时会被停止，读完立即重新启动。数据在 ZFS 上的容器只在拍快照的那几秒钟停机。第一次备份要读取全部内容，所以最久。之后的备份只保存变化的部分。
-8. **检查。** 当圆环显示**全部已备份**时，打开概览上的**历史**：每个容器在**运行**里都有一行绿色记录。打开**备份**，点击 `plex`，看它的**备份**标签页：第一个快照就在那里，存放位置是**本地**。几分钟后，它的**验证**标签页会显示恢复检查，它恢复了备份的一个样本并读了回来。
-9. **保护密钥。** 打开**设置、安全**，设置登录密码。然后打开**设置、恢复**，在**应对紧急情况**里点击**下载恢复工具包**。把文件存放在服务器之外，和第 2 步里 `APP_KEY` 的副本放在一起。点击**我已妥善保存**之后，概览上的**保存你的恢复工具包**提醒就会消失。
+2. **打开它。** 前往 `https://<your-unraid-ip>:3443` 并接受自签名证书。**欢迎使用 BombVault** 会列出它找到的内容，例如 12 个容器、2 台虚拟机和闪存。
+3. **开始吧。** 概览打开，上面有**入门步骤**卡片。
+4. **选择分区。** **容器**一开始就是开启的。把你还想备份的也开启，例如**闪存**。**选择**会打开它找到的容器列表，用**暂停计划**可以排除其中一个，例如你不在乎的测试容器。开启的分区每晚都在全部备份里运行。
+5. **添加目标。** 每个分区在这台服务器上已经有自己的文件夹，位于 `/mnt/user/bombvault` 之下，所以第一次备份有地方可去。这一步添加第二个地方，最安全的是场所之外。你可以现在就按 [S3 示例](offsite-recovery.md#example-s3)来做，也可以等第一次备份完成后再回来。在那之前这张卡片会一直保留。
+6. **首次备份。** 打开**备份**，点击**立即备份全部**，或者等到夜里。状态栏里的圆环会变成进度环并统计条目数，例如**正在备份：3 / 12**。每个容器在读取数据时会被停止，读完立即重新启动。数据在 ZFS 上的容器只在拍快照的那几秒钟停机。第一次备份要读取全部内容，所以最久。之后的备份只保存变化的部分。
+7. **检查。** 当圆环显示**全部已备份**时，打开概览上的**历史**：每个容器在**运行**里都有一行绿色记录。打开**备份**，点击 `plex`，看它的**备份**标签页：第一个快照就在那里，存放位置是**本地**。几分钟后，它的**验证**标签页会显示恢复检查，它恢复了备份的一个样本并读了回来。
+8. **保护密钥。** 打开**设置、安全**，设置登录密码。然后打开**设置、恢复**，在**应对紧急情况**里点击**下载恢复工具包**。把文件存放在服务器之外。点击**我已妥善保存**之后，概览上的**保存你的恢复工具包**提醒就会消失。
 
 从现在起，容器每晚都会备份。接下来建议按这个顺序做：一个[异地存储位置](offsite-recovery.md#example-s3)，这样服务器坏了备份不会一起丢，然后是[通知](notifications.md)，让失败的消息能到达你，如果 03:00 对你不合适，再看看[计划](schedules.md)。
 

@@ -6,7 +6,7 @@ Tato stránka popisuje proměnné prostředí kontejneru, připojení, která po
 
 | Proměnná | Povinná | Popis |
 |---|---|---|
-| `APP_KEY` | **Ano** | 32bajtové hex tajemství (64 hex znaků) použité k odvození hesla k restic repozitáři. Vygeneruj pomocí `openssl rand -hex 32`. Uchovej v bezpečí: jeho ztráta učiní šifrované zálohy neobnovitelnými. |
+| `APP_KEY` | Ne | Na nové instalaci není potřeba: BombVault při prvním spuštění vytvoří vlastní klíč a uloží ho do `/config/app.key`. Stávající `APP_KEY` (64 hex znaků) dál funguje a při prvním spuštění se zkopíruje do `/config/app.key`. Pokud jsou nastaveny oba a liší se, BombVault odmítne nastartovat. Uchovej sadu pro obnovu v bezpečí: ztráta klíče učiní šifrované zálohy neobnovitelnými. |
 | `LIBVIRT_HOST` | Pro VM a datové sady ZFS | Hostitel Unraidu dosažený přes SSH pro zálohu VM (výchozí `host.docker.internal`; šablona předvyplní zástupný symbol LAN IP). Použij svou LAN IP Unraidu, povinné na vlastní síti `br0.x`. Používá se i pro zálohy datových sad ZFS (pole šablony **Host SSH: Address**); zástupná hodnota `192.168.x.x` se bere jako nenastavená. Když se `host.docker.internal` nepřeloží, jako v aplikaci TrueNAS, a ani `LIBVIRT_URI` neuvádí hostitele, BombVault použije výchozí bránu kontejneru a startovní log ji uvede. |
 | `LIBVIRT_SSH_PORT` | Ne | SSH port hostitele pro zálohu VM (výchozí `22`). Pole šablony **Host SSH: Port**, platí i pro datové sady ZFS. |
 | `LIBVIRT_SSH_USER` | Ne | SSH uživatel na hostiteli pro zálohu VM (výchozí `root`). Pole šablony **Host SSH: User**, platí i pro datové sady ZFS. |

@@ -567,7 +567,7 @@ En rest-server du kjører for hånd, virker også: legg den til med **Legg til m
 
 ## Nødveiviser {#emergency}
 
-**Nødveiviser** henter tilbake en server som er borte eller ble satt opp på nytt. Den starter på siden **Gjenoppretting** under **Nød**, og fra **Gjenopprett fra en sikkerhetskopi** på velkomstsiden til en ny installasjon. Den går i fire trinn: **Tilgang**, **Innstillinger**, **Utvalg** og **Gjenoppretting**.
+**Nødveiviser** henter tilbake en server som er borte eller ble satt opp på nytt. Den starter på siden **Gjenoppretting** under **Nød**, og fra **Jeg har allerede sikkerhetskopier** på velkomstsiden til en ny installasjon. Den går i fire trinn: **Tilgang**, **Innstillinger**, **Utvalg** og **Gjenoppretting**.
 
 1. **Tilgang.** Vis BombVault nøkkelen til de gamle sikkerhetskopiene, på en av tre måter:
     - **Last opp gjenopprettingssett**: filen du lastet ned under oppsettet. Den inneholder nøkkelen og hvert mål, og BombVault fyller ut resten fra den. Et sett som er forseglet med age, ber om identiteten det ble forseglet for. Den brukes én gang og lagres ikke.
@@ -588,11 +588,11 @@ Et felles repositorium fra settet vises blant stedene som **Felles repositorium 
 
 Serveren TOWER døde sammen med diskene sine. Den hadde 23 containere og 2 VM-er, og kopierte dem og auto-sikkerhetskopien til Backblaze B2. Du har `bombvault-recovery-kit.md` fra passordbehandleren og en ny boks med Unraid på. Den gamle `APP_KEY`-en er borte, og du trenger den ikke.
 
-1. **Installer BombVault** på den nye boksen og gi den en ny `APP_KEY`, som på enhver ny installasjon. Sett opp VM-koblingen under **Innstillinger, Integrasjoner, Verts-SSH** hvis du vil ha VM-ene tilbake, fordi en VM-gjenoppretting trenger den.
-2. **Start veiviseren.** På **Velkommen til BombVault** velger du **Gjenopprett fra en sikkerhetskopi**. På siden Gjenoppretting velger du **Start nødveiviseren** under **Nød**.
+1. **Installer BombVault** på den nye boksen som på enhver ny installasjon. Den lager en ny nøkkel selv. Sett opp VM-koblingen under **Innstillinger, Integrasjoner, Verts-SSH** hvis du vil ha VM-ene tilbake, fordi en VM-gjenoppretting trenger den.
+2. **Start veiviseren.** På **Velkommen til BombVault** velger du **Jeg har allerede sikkerhetskopier**. Den åpner veiviseren på siden Gjenoppretting.
 3. **Tilgang.** Velg **Last opp gjenopprettingssett** og slipp filen. BombVault prøver nøkkelen på hvert mål og sier for eksempel **Gjenopprettingssettet er lest. Nøkkelen i det åpner 0 av 2 mål.** Den lokale mappen sier **ikke funnet**, siden disken døde, og Backblaze B2 sier **pålogging mangler**.
 4. **Lagre påloggingsopplysninger.** Settet har med påloggingen til hvert mål. Trykk **Lagre påloggingsopplysninger**, så prøves målene igjen, og Backblaze B2 sier nå **lesbar**. Et sett skrevet før 10.5 har bare standardpåloggingen. Der et mål fortsatt sier **pålogging mangler**, skriver du inn påloggingen under **Skriv inn manglende påloggingsopplysninger** og trykker **Prøv målene på nytt**.
-5. **Overta nøkkelen.** Denne serveren skriver nå sikkerhetskopiene sine med den gamle nøkkelen, så de nye sikkerhetskopiene passer til de gamle. Den beholder sin egen `APP_KEY` i malen. **Angre overtakelsen** virker til den første sikkerhetskopien har kjørt.
+5. **Overta nøkkelen.** Denne serveren skriver nå sikkerhetskopiene sine med den gamle nøkkelen, så de nye sikkerhetskopiene passer til de gamle. Den beholder sin egen `APP_KEY`. **Angre overtakelsen** virker til den første sikkerhetskopien har kjørt.
 6. **Innstillinger.** Steget åpner på stedet der nøkkelen fant auto-sikkerhetskopien, her B2, med adressen fylt ut. Velg **Hent tilbake innstillinger**, som leser den nyeste auto-sikkerhetskopien derfra. BombVault starter på nytt for å bruke den, og veiviseren fortsetter av seg selv. Målene, tidsplanene og reglene dine er tilbake, og du logger fortsatt inn med passordet til denne serveren. Skriv inn hemmelighetene veiviseren lister igjen, for eksempel varslingsinnstillinger.
 7. **Utvalg.** **Hvor ligger sikkerhetskopiene?** åpner på off-site-kopiene når ingenting lokalt er igjen. BombVault leser hvert mål, så et dødt mål ikke skjuler de andre, lister de 23 containerne og de 2 VM-ene og gjenoppretter hver av dem fra målet som har det nyeste øyeblikksbildet.
 8. **Gjenoppretting.** Slå på **La stå stoppet etterpå**, som er tryggest etter et totalt tap, og start. **Hva som skjer** sier hva som kommer tilbake. Resultatlinjen lyder for eksempel **25 gjenopprettet, 0 feilet. Start dem under Sikkerhetskopier ved behov.**

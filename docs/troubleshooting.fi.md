@@ -12,7 +12,7 @@ BombVault tarjoaa HTTPS:n valmiiksi portissa `3443` (itse allekirjoitettu varmen
 
 ## Hukkasin APP_KEYn {#i-lost-my-app_key}
 
-`APP_KEY` johtaa resticin repon salasanan. Ilman sitä, ilman palautuspakettia ja ilman ryhmäsi avaintallennetta salattuja varmuuskopioita ei voi palauttaa. Siksi yleiskatsaus näyttää **Tallenna palautuspakettisi**, kunnes olet ladannut sen. Katso [Etäkopiot ja palautus](offsite-recovery.md#recovery-kit). Luo avain komennolla `openssl rand -hex 32` ja säilytä se palvelimen ulkopuolella, ennen kuin luotat mihinkään varmuuskopioon.
+`APP_KEY` johtaa resticin repon salasanan. Ilman sitä, ilman palautuspakettia ja ilman ryhmäsi avaintallennetta salattuja varmuuskopioita ei voi palauttaa. Siksi yleiskatsaus näyttää **Tallenna palautuspakettisi**, kunnes olet ladannut sen. Katso [Etäkopiot ja palautus](offsite-recovery.md#recovery-kit). BombVault luo avaimen itse ensimmäisellä käynnistyksellä ja säilyttää sen tiedostossa `/config/app.key`. Lataa palautuspaketti ja säilytä se palvelimen ulkopuolella, ennen kuin luotat mihinkään varmuuskopioon.
 
 ## Unohdin kirjautumissalasanan {#i-forgot-the-login-password}
 

@@ -21,7 +21,7 @@ Wiederherstellungen laufen automatisch. Auf Unraid erscheinen Container genau wi
 Angetrieben von [restic](https://restic.net), sodass jede Sicherung dedupliziert, inkrementell und standardmäßig verschlüsselt ist.
 
 !!! note "Bewahre deinen APP_KEY sicher auf"
-    BombVault leitet das Passwort des restic-Repositorys aus einem 32-Byte-Geheimnis namens `APP_KEY` ab. Geht es zusammen mit dem Recovery-Kit verloren, sind verschlüsselte Sicherungen unwiederbringlich. Erzeuge eines mit `openssl rand -hex 32` und bewahre es an einem sicheren Ort auf. Siehe [Konfiguration](configuration.md).
+    BombVault leitet das Passwort des restic-Repositorys aus einem 32-Byte-Geheimnis namens `APP_KEY` ab. Geht es zusammen mit dem Recovery-Kit verloren, sind verschlüsselte Sicherungen unwiederbringlich. BombVault erzeugt den Schlüssel beim ersten Start selbst und legt ihn in `/config/app.key` ab. Lade das Recovery-Kit herunter und bewahre es an einem sicheren Ort auf. Siehe [Konfiguration](configuration.md).
 
 ## Was BombVault schützt {#what-bombvault-protects}
 

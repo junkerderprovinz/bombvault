@@ -12,7 +12,7 @@ Palautukset ovat automaattisia. Unraidissa kontit ilmestyvät takaisin Docker-v�
 Käyttövoimana [restic](https://restic.net), joten jokainen varmuuskopio on deduplikoitu, inkrementaalinen ja oletuksena salattu.
 
 !!! note "Pidä APP_KEY turvassa"
-    BombVault johtaa restic-arkiston salasanan 32-tavuisesta salaisuudesta nimeltä `APP_KEY`. Sen menettäminen yhdessä palautuspaketin kanssa tekee salatuista varmuuskopioista palautuskelvottomia. Luo sellainen komennolla `openssl rand -hex 32` ja säilytä se turvallisessa paikassa. Katso [Asetukset](configuration.md).
+    BombVault johtaa restic-arkiston salasanan 32-tavuisesta salaisuudesta nimeltä `APP_KEY`. Sen menettäminen yhdessä palautuspaketin kanssa tekee salatuista varmuuskopioista palautuskelvottomia. BombVault luo avaimen itse ensimmäisellä käynnistyksellä ja säilyttää sen tiedostossa `/config/app.key`. Lataa palautuspaketti ja säilytä se turvallisessa paikassa. Katso [Asetukset](configuration.md).
 
 ## Mitä BombVault suojaa {#what-bombvault-protects}
 

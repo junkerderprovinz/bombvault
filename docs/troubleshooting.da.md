@@ -12,7 +12,7 @@ BombVault serverer HTTPS fra start på port `3443` (selvsigneret certifikat), s�
 
 ## Jeg mistede min APP_KEY {#i-lost-my-app_key}
 
-`APP_KEY` udleder restic-repositoriets adgangskode. Uden den, uden gendannelseskittet og uden en nøgledeponering i din gruppe kan krypterede sikkerhedskopier ikke gendannes. Derfor viser oversigten **Gem dit gendannelseskit**, indtil du har downloadet det. Se [Off-site og gendannelse](offsite-recovery.md#recovery-kit). Generer en nøgle med `openssl rand -hex 32`, og opbevar den uden for serveren, før du forlader dig på nogen sikkerhedskopi.
+`APP_KEY` udleder restic-repositoriets adgangskode. Uden den, uden gendannelseskittet og uden en nøgledeponering i din gruppe kan krypterede sikkerhedskopier ikke gendannes. Derfor viser oversigten **Gem dit gendannelseskit**, indtil du har downloadet det. Se [Off-site og gendannelse](offsite-recovery.md#recovery-kit). BombVault laver nøglen selv ved første start og gemmer den i `/config/app.key`. Download gendannelseskittet, og opbevar det uden for serveren, før du forlader dig på nogen sikkerhedskopi.
 
 ## Jeg har glemt login-adgangskoden {#i-forgot-the-login-password}
 

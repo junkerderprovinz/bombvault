@@ -12,7 +12,7 @@ BombVault phục vụ HTTPS ngay từ đầu trên cổng `3443` (chứng chỉ 
 
 ## Tôi đánh mất APP_KEY của mình {#i-lost-my-app_key}
 
-`APP_KEY` dẫn xuất mật khẩu kho lưu trữ restic. Không có nó, không có bộ khôi phục và không có bản gửi khóa trong nhóm của bạn, các bản sao lưu đã mã hóa không thể khôi phục được. Đó là lý do Tổng quan hiện **Lưu bộ khôi phục của bạn** cho đến khi bạn tải nó về. Xem [Off-site & khôi phục](offsite-recovery.md#recovery-kit). Hãy tạo một khóa bằng `openssl rand -hex 32` và cất nó bên ngoài máy chủ trước khi bạn tin cậy bất kỳ bản sao lưu nào.
+`APP_KEY` dẫn xuất mật khẩu kho lưu trữ restic. Không có nó, không có bộ khôi phục và không có bản gửi khóa trong nhóm của bạn, các bản sao lưu đã mã hóa không thể khôi phục được. Đó là lý do Tổng quan hiện **Lưu bộ khôi phục của bạn** cho đến khi bạn tải nó về. Xem [Off-site & khôi phục](offsite-recovery.md#recovery-kit). BombVault tự tạo khóa ở lần khởi động đầu và giữ trong `/config/app.key`. Hãy tải bộ khôi phục và cất nó bên ngoài máy chủ trước khi bạn tin cậy bất kỳ bản sao lưu nào.
 
 ## Tôi quên mật khẩu đăng nhập {#i-forgot-the-login-password}
 
