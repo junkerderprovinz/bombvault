@@ -5133,6 +5133,8 @@ const vi: Partial<Translations> = {
   "backupKey.field": "Khóa sao lưu của bạn",
   "backupKey.copied": "Đã sao chép khóa",
   "backupKey.failed": "Không tải được khóa. Vui lòng thử lại.",
+  "welcome.haveBackups": "Tôi đã có bản sao lưu",
+  "welcome.haveBackupsSub": "Mở bộ khôi phục hoặc nhập khóa của bạn để lấy chúng lại.",
   "whatsNew.title": "Có gì mới",
   "whatsNew.windowTitle": "Có gì mới trong {version}",
   "whatsNew.notesTab": "Ghi chú phát hành",

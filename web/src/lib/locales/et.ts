@@ -5153,6 +5153,8 @@ const et: Partial<Translations> = {
   "backupKey.field": "Sinu varukoopiate võti",
   "backupKey.copied": "Võti kopeeritud",
   "backupKey.failed": "Võtit ei õnnestunud laadida. Proovi uuesti.",
+  "welcome.haveBackups": "Mul on varukoopiad juba olemas",
+  "welcome.haveBackupsSub": "Ava taastekomplekt või sisesta oma võti, et need tagasi tuua.",
   "whatsNew.title": "Uudised",
   "whatsNew.windowTitle": "Uut versioonis {version}",
   "whatsNew.notesTab": "Väljalaskemärkmed",

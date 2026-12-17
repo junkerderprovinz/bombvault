@@ -7,12 +7,13 @@ import { useLocation, useNavigate } from "react-router-dom";
 
 import { Button } from "../components/Button";
 import { IconDesktop, IconLink } from "../components/glyphs";
-import { IconFolder } from "../components/navGlyphs";
+import { IconFolder, IconRecovery } from "../components/navGlyphs";
 import { DeskWelcomePicture } from "../components/welcomeArt";
 import { finishDesktopStart, getGroup, joinGroup, type GroupState } from "../lib/api";
 import { DISK_ADD_PATH, DISK_IMAGES, diskFree } from "../lib/backupList";
 import { withinBase } from "../lib/base";
 import { useT } from "../lib/i18n";
+import { emergencyPath } from "../lib/restorePlan";
 import { Choice, refusalText } from "./settings/pairing/PhraseCard";
 import { usePhraseEntry } from "./settings/pairing/PhraseInput";
 
@@ -127,6 +128,7 @@ export function FirstStart({ onDone }: { onDone: () => void }) {
           onClick={() => (DISK_IMAGES ? setScreen("alone") : void leave("/backups?add=files"))}
         />
         <Choice glyph={<IconLink />} title={t("desk.join")} sub={t("desk.joinSub")} onClick={() => setScreen("join")} />
+        <Choice glyph={<IconRecovery />} title={t("welcome.haveBackups")} sub={t("welcome.haveBackupsSub")} onClick={() => void leave(emergencyPath("access"))} />
       </div>
     </StartCard>
   );

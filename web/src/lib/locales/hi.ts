@@ -5153,6 +5153,8 @@ const hi: Partial<Translations> = {
   "backupKey.field": "आपकी बैकअप कुंजी",
   "backupKey.copied": "कुंजी कॉपी हो गई",
   "backupKey.failed": "कुंजी लोड नहीं हो सकी। कृपया फिर कोशिश करें।",
+  "welcome.haveBackups": "मेरे पास पहले से बैकअप हैं",
+  "welcome.haveBackupsSub": "उन्हें वापस पाने के लिए अपनी रिकवरी किट खोलें या अपनी कुंजी लिखें।",
   "whatsNew.title": "नया क्या है",
   "whatsNew.windowTitle": "{version} में नया",
   "whatsNew.notesTab": "रिलीज़ नोट्स",

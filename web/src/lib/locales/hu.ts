@@ -5143,6 +5143,8 @@ const hu: Partial<Translations> = {
   "backupKey.field": "A te mentési kulcsod",
   "backupKey.copied": "Kulcs másolva",
   "backupKey.failed": "A kulcsot nem sikerült betölteni. Próbáld újra.",
+  "welcome.haveBackups": "Már vannak mentéseim",
+  "welcome.haveBackupsSub": "Nyisd meg a helyreállítási csomagot, vagy írd be a kulcsodat, és visszajönnek.",
   "whatsNew.title": "Újdonságok",
   "whatsNew.windowTitle": "{version} újdonságai",
   "whatsNew.notesTab": "Kiadási megjegyzések",

@@ -5133,6 +5133,8 @@ const ja: Partial<Translations> = {
   "backupKey.field": "バックアップの鍵",
   "backupKey.copied": "鍵をコピーしました",
   "backupKey.failed": "鍵を読み込めませんでした。もう一度お試しください。",
+  "welcome.haveBackups": "すでにバックアップがあります",
+  "welcome.haveBackupsSub": "リカバリーキットを開くか、鍵を入力すると元に戻せます。",
   "whatsNew.title": "新機能",
   "whatsNew.windowTitle": "{version} の新着",
   "whatsNew.notesTab": "リリースノート",

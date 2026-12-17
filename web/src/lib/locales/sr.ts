@@ -5137,6 +5137,8 @@ const sr: Partial<Translations> = {
   "backupKey.field": "Твој кључ резервних копија",
   "backupKey.copied": "Кључ је копиран",
   "backupKey.failed": "Кључ није могао да се учита. Покушај поново.",
+  "welcome.haveBackups": "Већ имам резервне копије",
+  "welcome.haveBackupsSub": "Отвори комплет за опоравак или упиши кључ да их вратиш.",
   "whatsNew.title": "Новости",
   "whatsNew.windowTitle": "Шта је ново у верзији {version}",
   "whatsNew.notesTab": "Напомене о издању",

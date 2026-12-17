@@ -5142,6 +5142,8 @@ const sv: Partial<Translations> = {
   "backupKey.field": "Din säkerhetskopieringsnyckel",
   "backupKey.copied": "Nyckeln kopierades",
   "backupKey.failed": "Nyckeln gick inte att läsa in. Försök igen.",
+  "welcome.haveBackups": "Jag har redan säkerhetskopior",
+  "welcome.haveBackupsSub": "Öppna ditt återställningskit eller skriv in nyckeln så får du tillbaka dem.",
   "whatsNew.title": "Nyheter",
   "whatsNew.windowTitle": "Nytt i {version}",
   "whatsNew.notesTab": "Versionsinformation",

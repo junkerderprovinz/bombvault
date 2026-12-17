@@ -33,7 +33,12 @@ const found = (key: string, over: Parameters<typeof item>[0] = {}) =>
   });
 
 function Where() {
-  return <p data-testid="where">{useLocation().pathname}</p>;
+  const { pathname, search } = useLocation();
+  return (
+    <p data-testid="where" data-search={search}>
+      {pathname}
+    </p>
+  );
 }
 
 async function open(path = "/welcome") {
@@ -168,6 +173,13 @@ describe("the two buttons of the welcome page", () => {
     await open();
     fireEvent.click(screen.getByRole("button", { name: en["welcome.start"] }));
     expect(where()).toBe("/dashboard");
+  });
+
+  it("lead from I already have backups straight into the emergency wizard", async () => {
+    await open();
+    fireEvent.click(screen.getByRole("button", { name: en["welcome.haveBackups"] }));
+    expect(screen.getByTestId("where").textContent).toBe("/restore");
+    expect(screen.getByTestId("where").dataset.search).toBe("?emergency=access");
   });
 });
 

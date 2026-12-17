@@ -5153,6 +5153,8 @@ const lt: Partial<Translations> = {
   "backupKey.field": "Tavo atsarginių kopijų raktas",
   "backupKey.copied": "Raktas nukopijuotas",
   "backupKey.failed": "Rakto įkelti nepavyko. Pabandyk dar kartą.",
+  "welcome.haveBackups": "Jau turiu atsargines kopijas",
+  "welcome.haveBackupsSub": "Atidaryk atkūrimo rinkinį arba įvesk raktą, ir jos sugrįš.",
   "whatsNew.title": "Naujienos",
   "whatsNew.windowTitle": "Naujienos versijoje {version}",
   "whatsNew.notesTab": "Leidimo pastabos",

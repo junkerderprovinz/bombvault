@@ -5137,6 +5137,8 @@ const sl: Partial<Translations> = {
   "backupKey.field": "Tvoj ključ varnostnih kopij",
   "backupKey.copied": "Ključ je kopiran",
   "backupKey.failed": "Ključa ni bilo mogoče naložiti. Poskusi znova.",
+  "welcome.haveBackups": "Varnostne kopije že imam",
+  "welcome.haveBackupsSub": "Odpri komplet za obnovitev ali vpiši ključ in kopije se vrnejo.",
   "whatsNew.title": "Novosti",
   "whatsNew.windowTitle": "Novosti v različici {version}",
   "whatsNew.notesTab": "Opombe o izdaji",

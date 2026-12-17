@@ -5140,6 +5140,8 @@ const ru: Partial<Translations> = {
   "backupKey.field": "Ваш ключ резервных копий",
   "backupKey.copied": "Ключ скопирован",
   "backupKey.failed": "Не удалось загрузить ключ. Попробуйте ещё раз.",
+  "welcome.haveBackups": "У меня уже есть резервные копии",
+  "welcome.haveBackupsSub": "Откройте набор для восстановления или введите ключ, и копии вернутся.",
   "whatsNew.title": "Что нового",
   "whatsNew.windowTitle": "Что нового в версии {version}",
   "whatsNew.notesTab": "Примечания к выпуску",

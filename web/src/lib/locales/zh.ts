@@ -5133,6 +5133,8 @@ const zh: Partial<Translations> = {
   "backupKey.field": "你的备份密钥",
   "backupKey.copied": "密钥已复制",
   "backupKey.failed": "无法加载密钥。请再试一次。",
+  "welcome.haveBackups": "我已经有备份了",
+  "welcome.haveBackupsSub": "打开恢复工具包或输入密钥，就能把它们找回来。",
   "whatsNew.title": "新功能",
   "whatsNew.windowTitle": "{version} 的新内容",
   "whatsNew.notesTab": "发行说明",

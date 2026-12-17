@@ -5140,6 +5140,8 @@ const uk: Partial<Translations> = {
   "backupKey.field": "Ваш ключ резервних копій",
   "backupKey.copied": "Ключ скопійовано",
   "backupKey.failed": "Не вдалося завантажити ключ. Спробуйте ще раз.",
+  "welcome.haveBackups": "У мене вже є резервні копії",
+  "welcome.haveBackupsSub": "Відкрийте набір для відновлення або введіть ключ, і копії повернуться.",
   "whatsNew.title": "Що нового",
   "whatsNew.windowTitle": "Що нового у версії {version}",
   "whatsNew.notesTab": "Примітки до випуску",

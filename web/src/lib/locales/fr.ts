@@ -5142,6 +5142,8 @@ const fr: Partial<Translations> = {
   "backupKey.field": "Votre clé des sauvegardes",
   "backupKey.copied": "Clé copiée",
   "backupKey.failed": "La clé n'a pas pu être chargée. Réessayez.",
+  "welcome.haveBackups": "J'ai déjà des sauvegardes",
+  "welcome.haveBackupsSub": "Ouvrez votre kit de récupération ou saisissez votre clé pour les retrouver.",
   "whatsNew.title": "Nouveautés",
   "whatsNew.windowTitle": "Nouveautés de la version {version}",
   "whatsNew.notesTab": "Notes de version",

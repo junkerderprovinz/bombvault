@@ -5153,6 +5153,8 @@ const ca: Partial<Translations> = {
   "backupKey.field": "La teva clau de les còpies",
   "backupKey.copied": "Clau copiada",
   "backupKey.failed": "No s'ha pogut carregar la clau. Torna-ho a provar.",
+  "welcome.haveBackups": "Ja tinc còpies de seguretat",
+  "welcome.haveBackupsSub": "Obre el teu kit de recuperació o escriu la clau per recuperar-les.",
   "whatsNew.title": "Novetats",
   "whatsNew.windowTitle": "Novetats de la versió {version}",
   "whatsNew.notesTab": "Notes de la versió",

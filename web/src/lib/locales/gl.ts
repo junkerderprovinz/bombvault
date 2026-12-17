@@ -5153,6 +5153,8 @@ const gl: Partial<Translations> = {
   "backupKey.field": "A túa chave das copias",
   "backupKey.copied": "Chave copiada",
   "backupKey.failed": "Non se puido cargar a chave. Téntao de novo.",
+  "welcome.haveBackups": "Xa teño copias de seguranza",
+  "welcome.haveBackupsSub": "Abre o teu kit de recuperación ou escribe a chave para recuperalas.",
   "whatsNew.title": "Novidades",
   "whatsNew.windowTitle": "Novidades da versión {version}",
   "whatsNew.notesTab": "Notas da versión",

@@ -5142,6 +5142,8 @@ const el: Partial<Translations> = {
   "backupKey.field": "Το κλειδί των αντιγράφων σου",
   "backupKey.copied": "Το κλειδί αντιγράφηκε",
   "backupKey.failed": "Δεν ήταν δυνατή η φόρτωση του κλειδιού. Δοκίμασε ξανά.",
+  "welcome.haveBackups": "Έχω ήδη αντίγραφα ασφαλείας",
+  "welcome.haveBackupsSub": "Άνοιξε το κιτ ανάκτησης ή πληκτρολόγησε το κλειδί σου για να τα επαναφέρεις.",
   "whatsNew.title": "Τι νέο υπάρχει",
   "whatsNew.windowTitle": "Νέα στην έκδοση {version}",
   "whatsNew.notesTab": "Σημειώσεις έκδοσης",

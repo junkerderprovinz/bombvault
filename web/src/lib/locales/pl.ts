@@ -5140,6 +5140,8 @@ const pl: Partial<Translations> = {
   "backupKey.field": "Twój klucz kopii zapasowych",
   "backupKey.copied": "Klucz skopiowany",
   "backupKey.failed": "Nie udało się wczytać klucza. Spróbuj ponownie.",
+  "welcome.haveBackups": "Mam już kopie zapasowe",
+  "welcome.haveBackupsSub": "Otwórz zestaw odzyskiwania albo wpisz klucz, a kopie wrócą.",
   "whatsNew.title": "Nowości",
   "whatsNew.windowTitle": "Nowości w wersji {version}",
   "whatsNew.notesTab": "Informacje o wersji",

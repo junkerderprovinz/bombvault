@@ -5142,6 +5142,8 @@ const he: Partial<Translations> = {
   "backupKey.field": "מפתח הגיבויים שלך",
   "backupKey.copied": "המפתח הועתק",
   "backupKey.failed": "לא הצלחנו לטעון את המפתח. נסה שוב.",
+  "welcome.haveBackups": "יש לי כבר גיבויים",
+  "welcome.haveBackupsSub": "פתח את ערכת השחזור או הקלד את המפתח כדי להחזיר אותם.",
   "whatsNew.title": "מה חדש",
   "whatsNew.windowTitle": "מה חדש בגרסה {version}",
   "whatsNew.notesTab": "הערות גרסה",

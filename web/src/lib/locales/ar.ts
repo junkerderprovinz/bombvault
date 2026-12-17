@@ -5143,6 +5143,8 @@ const ar: Partial<Translations> = {
   "backupKey.field": "مفتاح النسخ الاحتياطي الخاص بك",
   "backupKey.copied": "تم نسخ المفتاح",
   "backupKey.failed": "تعذّر تحميل المفتاح. حاول مرة أخرى.",
+  "welcome.haveBackups": "لدي نسخ احتياطية بالفعل",
+  "welcome.haveBackupsSub": "افتح حقيبة الاستعادة أو اكتب مفتاحك لاستعادتها.",
   "whatsNew.title": "الجديد",
   "whatsNew.windowTitle": "الجديد في {version}",
   "whatsNew.notesTab": "ملاحظات الإصدار",

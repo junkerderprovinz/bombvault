@@ -5142,6 +5142,8 @@ const nl: Partial<Translations> = {
   "backupKey.field": "Je back-upsleutel",
   "backupKey.copied": "Sleutel gekopieerd",
   "backupKey.failed": "De sleutel kon niet worden geladen. Probeer het opnieuw.",
+  "welcome.haveBackups": "Ik heb al back-ups",
+  "welcome.haveBackupsSub": "Open je herstelkit of typ je sleutel om ze terug te halen.",
   "whatsNew.title": "Nieuw",
   "whatsNew.windowTitle": "Nieuw in {version}",
   "whatsNew.notesTab": "Release-opmerkingen",

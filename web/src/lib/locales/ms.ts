@@ -5153,6 +5153,8 @@ const ms: Partial<Translations> = {
   "backupKey.field": "Kunci sandaran anda",
   "backupKey.copied": "Kunci disalin",
   "backupKey.failed": "Kunci tidak dapat dimuatkan. Sila cuba lagi.",
+  "welcome.haveBackups": "Saya sudah ada sandaran",
+  "welcome.haveBackupsSub": "Buka kit pemulihan anda atau taip kunci anda untuk mendapatkannya semula.",
   "whatsNew.title": "Apa yang baharu",
   "whatsNew.windowTitle": "Baharu dalam {version}",
   "whatsNew.notesTab": "Nota keluaran",

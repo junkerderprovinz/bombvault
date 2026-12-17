@@ -5153,6 +5153,8 @@ const fa: Partial<Translations> = {
   "backupKey.field": "کلید نسخه‌های پشتیبان شما",
   "backupKey.copied": "کلید کپی شد",
   "backupKey.failed": "بارگذاری کلید ممکن نشد. دوباره تلاش کنید.",
+  "welcome.haveBackups": "من از قبل نسخه پشتیبان دارم",
+  "welcome.haveBackupsSub": "کیت بازیابی را باز کنید یا کلیدتان را بنویسید تا نسخه‌ها برگردند.",
   "whatsNew.title": "تازه‌ها",
   "whatsNew.windowTitle": "تازه‌های نسخهٔ {version}",
   "whatsNew.notesTab": "یادداشت‌های انتشار",

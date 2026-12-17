@@ -5140,6 +5140,8 @@ const cs: Partial<Translations> = {
   "backupKey.field": "Tvůj klíč záloh",
   "backupKey.copied": "Klíč zkopírován",
   "backupKey.failed": "Klíč se nepodařilo načíst. Zkus to prosím znovu.",
+  "welcome.haveBackups": "Zálohy už mám",
+  "welcome.haveBackupsSub": "Otevři sadu pro obnovu nebo zadej svůj klíč a zálohy se vrátí.",
   "whatsNew.title": "Novinky",
   "whatsNew.windowTitle": "Novinky ve verzi {version}",
   "whatsNew.notesTab": "Poznámky k vydání",

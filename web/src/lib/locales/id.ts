@@ -5153,6 +5153,8 @@ const id: Partial<Translations> = {
   "backupKey.field": "Kunci cadanganmu",
   "backupKey.copied": "Kunci disalin",
   "backupKey.failed": "Kunci tidak bisa dimuat. Coba lagi.",
+  "welcome.haveBackups": "Saya sudah punya cadangan",
+  "welcome.haveBackupsSub": "Buka kit pemulihanmu atau ketik kuncimu untuk mengembalikannya.",
   "whatsNew.title": "Yang baru",
   "whatsNew.windowTitle": "Baru di {version}",
   "whatsNew.notesTab": "Catatan rilis",

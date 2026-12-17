@@ -5133,6 +5133,8 @@ const ko: Partial<Translations> = {
   "backupKey.field": "내 백업 키",
   "backupKey.copied": "키를 복사했습니다",
   "backupKey.failed": "키를 불러오지 못했습니다. 다시 시도해 주세요.",
+  "welcome.haveBackups": "이미 백업이 있습니다",
+  "welcome.haveBackupsSub": "복구 키트를 열거나 키를 입력하면 백업을 되찾을 수 있습니다.",
   "whatsNew.title": "새로운 기능",
   "whatsNew.windowTitle": "{version} 새 소식",
   "whatsNew.notesTab": "릴리스 노트",

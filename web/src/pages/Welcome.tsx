@@ -17,6 +17,7 @@ import { FIRST_STEPS, foundSentence, type FirstStep } from "../lib/firstSteps";
 import { seenInUse } from "../lib/freshInstall";
 import { useT, type TranslationKey } from "../lib/i18n";
 import { PAGE_SHELL } from "../lib/pageShell";
+import { emergencyPath } from "../lib/restorePlan";
 import { tallyEntries } from "../lib/protectionTally";
 import { useFirstSteps } from "../lib/useFirstSteps";
 import { withinBase } from "../lib/base";
@@ -128,6 +129,13 @@ function FirstStart({ items }: { items: BackupItem[] }) {
           glyph={<IconRecovery />}
           className="glim-btn-key"
           onClick={() => navigate("/restore")}
+        />
+        <Button
+          label={t("welcome.haveBackups")}
+          labelKey="welcome.haveBackups"
+          glyph={<IconRecovery />}
+          className="glim-btn-key"
+          onClick={() => navigate(emergencyPath("access"))}
         />
         <Button
           label={t("welcome.start")}

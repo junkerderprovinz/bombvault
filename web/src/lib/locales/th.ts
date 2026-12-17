@@ -5143,6 +5143,8 @@ const th: Partial<Translations> = {
   "backupKey.field": "กุญแจสำรองข้อมูลของคุณ",
   "backupKey.copied": "คัดลอกกุญแจแล้ว",
   "backupKey.failed": "โหลดกุญแจไม่ได้ โปรดลองอีกครั้ง",
+  "welcome.haveBackups": "ฉันมีข้อมูลสำรองอยู่แล้ว",
+  "welcome.haveBackupsSub": "เปิดชุดกู้คืนหรือพิมพ์กุญแจของคุณเพื่อนำข้อมูลกลับมา",
   "whatsNew.title": "มีอะไรใหม่",
   "whatsNew.windowTitle": "ใหม่ใน {version}",
   "whatsNew.notesTab": "บันทึกการเผยแพร่",

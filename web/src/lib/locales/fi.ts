@@ -5142,6 +5142,8 @@ const fi: Partial<Translations> = {
   "backupKey.field": "Varmuuskopioiden avaimesi",
   "backupKey.copied": "Avain kopioitu",
   "backupKey.failed": "Avaimen lataaminen ei onnistunut. Yritä uudelleen.",
+  "welcome.haveBackups": "Minulla on jo varmuuskopioita",
+  "welcome.haveBackupsSub": "Avaa palautuspakettisi tai kirjoita avaimesi, niin ne palautuvat.",
   "whatsNew.title": "Uutta",
   "whatsNew.windowTitle": "Uutta versiossa {version}",
   "whatsNew.notesTab": "Julkaisutiedot",

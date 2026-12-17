@@ -5143,6 +5143,8 @@ const ro: Partial<Translations> = {
   "backupKey.field": "Cheia copiilor tale de rezervă",
   "backupKey.copied": "Cheie copiată",
   "backupKey.failed": "Cheia nu a putut fi încărcată. Încearcă din nou.",
+  "welcome.haveBackups": "Am deja copii de rezervă",
+  "welcome.haveBackupsSub": "Deschide kitul de recuperare sau scrie cheia ca să le recuperezi.",
   "whatsNew.title": "Noutăți",
   "whatsNew.windowTitle": "Noutăți în versiunea {version}",
   "whatsNew.notesTab": "Note de lansare",

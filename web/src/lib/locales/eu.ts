@@ -5153,6 +5153,8 @@ const eu: Partial<Translations> = {
   "backupKey.field": "Zure babeskopien gakoa",
   "backupKey.copied": "Gakoa kopiatu da",
   "backupKey.failed": "Ezin izan da gakoa kargatu. Saiatu berriro.",
+  "welcome.haveBackups": "Jada ditut babeskopiak",
+  "welcome.haveBackupsSub": "Ireki berreskuratze kita edo idatzi zure gakoa berreskuratzeko.",
   "whatsNew.title": "Berritasunak",
   "whatsNew.windowTitle": "{version} bertsioko berritasunak",
   "whatsNew.notesTab": "Bertsio-oharrak",

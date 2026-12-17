@@ -5153,6 +5153,8 @@ const bg: Partial<Translations> = {
   "backupKey.field": "Твоят ключ за архивите",
   "backupKey.copied": "Ключът е копиран",
   "backupKey.failed": "Ключът не можа да се зареди. Опитай пак.",
+  "welcome.haveBackups": "Вече имам архиви",
+  "welcome.haveBackupsSub": "Отвори комплекта за възстановяване или въведи ключа си, за да ги върнеш.",
   "whatsNew.title": "Новости",
   "whatsNew.windowTitle": "Ново във версия {version}",
   "whatsNew.notesTab": "Бележки по изданието",

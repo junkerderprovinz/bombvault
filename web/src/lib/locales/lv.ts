@@ -5153,6 +5153,8 @@ const lv: Partial<Translations> = {
   "backupKey.field": "Tava rezerves kopiju atslēga",
   "backupKey.copied": "Atslēga nokopēta",
   "backupKey.failed": "Atslēgu neizdevās ielādēt. Mēģini vēlreiz.",
+  "welcome.haveBackups": "Man jau ir rezerves kopijas",
+  "welcome.haveBackupsSub": "Atver atkopšanas komplektu vai ievadi atslēgu, un tās atgriezīsies.",
   "whatsNew.title": "Jaunumi",
   "whatsNew.windowTitle": "Jaunumi versijā {version}",
   "whatsNew.notesTab": "Izlaidumu piezīmes",

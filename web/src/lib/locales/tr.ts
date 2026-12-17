@@ -5142,6 +5142,8 @@ const tr: Partial<Translations> = {
   "backupKey.field": "Yedek anahtarın",
   "backupKey.copied": "Anahtar kopyalandı",
   "backupKey.failed": "Anahtar yüklenemedi. Lütfen tekrar dene.",
+  "welcome.haveBackups": "Zaten yedeklerim var",
+  "welcome.haveBackupsSub": "Kurtarma kitini aç ya da anahtarını yaz, yedeklerin geri gelsin.",
   "whatsNew.title": "Yenilikler",
   "whatsNew.windowTitle": "{version} sürümündeki yenilikler",
   "whatsNew.notesTab": "Sürüm notları",

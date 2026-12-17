@@ -5142,6 +5142,8 @@ const da: Partial<Translations> = {
   "backupKey.field": "Din sikkerhedsnøgle",
   "backupKey.copied": "Nøglen er kopieret",
   "backupKey.failed": "Nøglen kunne ikke indlæses. Prøv igen.",
+  "welcome.haveBackups": "Jeg har allerede sikkerhedskopier",
+  "welcome.haveBackupsSub": "Åbn dit gendannelseskit, eller skriv din nøgle for at få dem tilbage.",
   "whatsNew.title": "Nyheder",
   "whatsNew.windowTitle": "Nyt i {version}",
   "whatsNew.notesTab": "Udgivelsesnoter",

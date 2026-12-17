@@ -5153,6 +5153,8 @@ const is: Partial<Translations> = {
   "backupKey.field": "Afritunarlykillinn þinn",
   "backupKey.copied": "Lykill afritaður",
   "backupKey.failed": "Ekki tókst að hlaða lyklinum. Reyndu aftur.",
+  "welcome.haveBackups": "Ég á nú þegar afrit",
+  "welcome.haveBackupsSub": "Opnaðu endurheimtarpakkann eða skrifaðu lykilinn til að fá þau til baka.",
   "whatsNew.title": "Nýjungar",
   "whatsNew.windowTitle": "Nýtt í {version}",
   "whatsNew.notesTab": "Útgáfuathugasemdir",

@@ -5142,6 +5142,8 @@ const no: Partial<Translations> = {
   "backupKey.field": "Sikkerhetsnøkkelen din",
   "backupKey.copied": "Nøkkelen er kopiert",
   "backupKey.failed": "Nøkkelen kunne ikke lastes. Prøv igjen.",
+  "welcome.haveBackups": "Jeg har allerede sikkerhetskopier",
+  "welcome.haveBackupsSub": "Åpne gjenopprettingssettet eller skriv inn nøkkelen for å få dem tilbake.",
   "whatsNew.title": "Nyheter",
   "whatsNew.windowTitle": "Nytt i {version}",
   "whatsNew.notesTab": "Utgivelsesnotater",
