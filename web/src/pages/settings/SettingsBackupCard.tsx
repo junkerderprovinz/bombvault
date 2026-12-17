@@ -22,7 +22,11 @@ export function SettingsBackupCard({
   const { t, lang } = useT();
   // The title the settings search lists the card under.
   const title = t("settingsIO.title");
-  const text = useMemo(() => ({ ...componentText(lang).backupCard, title }), [lang, title]);
+  const exportHint = t("settingsIO.passwordHint");
+  const text = useMemo(
+    () => ({ ...componentText(lang).backupCard, title, exportHint }),
+    [lang, title, exportHint],
+  );
 
   return (
     <div data-search-card={title}>

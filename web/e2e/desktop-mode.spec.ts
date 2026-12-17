@@ -108,7 +108,6 @@ test("the settings backup of a computer exports with a password and imports a lo
   await open(page, "/settings/system");
   const card = page.locator('[data-glim="BackupCard"]');
   await expect(card).toBeVisible();
-  await expect(page.getByRole("switch", { name: t("settingsIO.includeCredsDesktop") })).toHaveCount(0);
 
   const locked = ["-----BEGIN AGE ENCRYPTED FILE-----", "YWdl", "-----END AGE ENCRYPTED FILE-----", ""].join("\n");
   let sent: string | null = null;
@@ -121,6 +120,8 @@ test("the settings backup of a computer exports with a password and imports a lo
   });
   await card.getByRole("button", { name: /^Export settings$/ }).click();
   const exportWindow = page.getByRole("dialog");
+  await expect(exportWindow.getByText(t("settingsIO.passwordHint"))).toBeVisible();
+  await expect(exportWindow.getByRole("switch")).toHaveCount(0);
   await exportWindow.locator('input[type="password"]').first().fill("correct horse");
   await exportWindow.locator('input[type="password"]').nth(1).fill("correct horse");
   const download = page.waitForEvent("download");
