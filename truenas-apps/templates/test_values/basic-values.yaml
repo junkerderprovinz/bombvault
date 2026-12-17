@@ -6,7 +6,6 @@ resources:
 TZ: Etc/UTC
 
 bombvault:
-  app_key: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
   http_only: false
   additional_envs: []
 

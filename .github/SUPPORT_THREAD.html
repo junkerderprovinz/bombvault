@@ -62,7 +62,7 @@ file to edit.</p>
 <ul>
   <li>Unraid 6.12+</li>
   <li>The template mounts the Docker socket, your storage root (<code>/mnt</code>) and the flash (<code>/boot</code>) for you. Backup sources and destinations both live under <code>/mnt</code>, and you pick the exact subpaths in the WebUI</li>
-  <li>An <code>APP_KEY</code> is required. Generate one with <code>openssl rand -hex 32</code>. The restic password is derived from it, so <strong>keep it safe</strong>: without it, encrypted backups cannot be recovered</li>
+  <li>BombVault makes its own key on the first start and keeps it in <code>/config/app.key</code>. The restic password is derived from it, so <strong>keep the recovery kit safe</strong>: without the key, encrypted backups cannot be recovered. An <code>APP_KEY</code> you set yourself still works and is copied to <code>/config/app.key</code> on the first start</li>
   <li>VM backup is opt-in. It talks to libvirt over SSH, so you authorize BombVault's key on the host once (Settings → <em>VM Backup over SSH</em> shows a command to paste and a Test button). No libvirt mount is needed</li>
   <li><strong>Trusted LAN only:</strong> through <code>docker.sock</code> and the <code>/mnt</code> mount, BombVault has root-equivalent control of your host. Keep it off exposed networks. Password protection is in Settings and is off by default</li>
 </ul>

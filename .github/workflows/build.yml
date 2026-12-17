@@ -111,7 +111,6 @@ jobs:
       - name: Run container + health check
         run: |
           docker run -d --name bv-smoke \
-            -e APP_KEY="$(openssl rand -hex 32)" \
             -e HTTP_ONLY=true \
             -p 3000:3000 bombvault:smoke
           for i in $(seq 1 30); do

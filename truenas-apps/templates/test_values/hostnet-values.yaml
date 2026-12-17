@@ -6,7 +6,6 @@ resources:
 TZ: Europe/Berlin
 
 bombvault:
-  app_key: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
   http_only: true
   additional_envs:
     - name: BACKUP_MAX_HOURS

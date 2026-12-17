@@ -27,15 +27,6 @@ questions:
     schema:
       type: dict
       attrs:
-        - variable: app_key
-          label: App Key
-          description: The secret key for BombVault (create with openssl rand -hex 32). Losing it makes encrypted backups unrecoverable.
-          schema:
-            type: string
-            required: true
-            private: true
-            valid_chars: "^[0-9a-f]{64}$"
-            valid_chars_error: "Must be 64 lowercase hex characters."
         - variable: http_only
           label: HTTP Only
           description: Serve plain HTTP instead of HTTPS, for use behind a reverse proxy.

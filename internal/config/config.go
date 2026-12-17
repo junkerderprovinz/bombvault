@@ -233,7 +233,9 @@ func sshTargetFromURI(uri string) (host, user, port string, ok bool) {
 	return u.Hostname(), user, u.Port(), true
 }
 
-// LoadFromEnv reads configuration from the process environment.
+// LoadFromEnv reads configuration from the process environment. The APP_KEY
+// comes from the variable or from app.key in the data folder, and a new one is
+// made when neither exists.
 func LoadFromEnv() (Config, error) {
 	env := make(map[string]string)
 	for _, kv := range os.Environ() {
@@ -241,6 +243,11 @@ func LoadFromEnv() (Config, error) {
 			env[kv[:i]] = kv[i+1:]
 		}
 	}
+	key, err := resolveKey(filepath.Join(stringOr(env["DATA_DIR"], "/config"), "app.key"), env["APP_KEY"], KeyStore{})
+	if err != nil {
+		return Config{}, err
+	}
+	env["APP_KEY"] = key
 	return Load(env)
 }
 

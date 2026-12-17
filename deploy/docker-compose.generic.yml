@@ -11,10 +11,9 @@
 #
 # Quick start:
 #   1. cp deploy/docker-compose.generic.yml docker-compose.yml
-#   2. Generate APP_KEY (openssl rand -hex 32) and paste it in below.
-#   3. Point the Host Data volume at your real data root (see its comment).
-#   4. docker compose up -d
-#   5. Open https://<this-host-ip>:3443/ (self-signed certificate out of the box).
+#   2. Point the Host Data volume at your real data root (see its comment).
+#   3. docker compose up -d
+#   4. Open https://<this-host-ip>:3443/ (self-signed certificate out of the box).
 
 services:
   bombvault:
@@ -56,11 +55,6 @@ services:
       - ./data:/host/user
 
     environment:
-      # Required: 64 lowercase hex characters (openssl rand -hex 32). It is the
-      # master key for secrets and the restic repository password; without it
-      # encrypted backups cannot be restored.
-      APP_KEY: ""
-
       # Auto-detection only recognizes Unraid and otherwise falls back to
       # generic; naming the platform avoids depending on a missing marker file.
       PLATFORM: generic

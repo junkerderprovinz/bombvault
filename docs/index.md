@@ -10,7 +10,7 @@ Restores are automatic. On Unraid, containers reappear in the Docker tab exactly
 Powered by [restic](https://restic.net), so every backup is deduplicated, incremental and encrypted by default.
 
 !!! note "Keep your APP_KEY safe"
-    BombVault derives the restic repository password from a 32-byte secret named `APP_KEY`. Losing it, together with the recovery kit, makes encrypted backups unrecoverable. Generate one with `openssl rand -hex 32` and store it somewhere safe. See [Configuration](configuration.md).
+    BombVault derives the restic repository password from a 32-byte secret named `APP_KEY`. Losing it, together with the recovery kit, makes encrypted backups unrecoverable. BombVault makes the key itself on the first start and keeps it in `/config/app.key`. Download the recovery kit and store it somewhere safe. See [Configuration](configuration.md).
 
 ## What BombVault protects {#what-bombvault-protects}
 

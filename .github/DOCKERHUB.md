@@ -35,7 +35,7 @@ The [Android app](https://junkerderprovinz.github.io/bombvault/android/) shows e
 
 ## Getting started
 
-On Unraid, install **BombVault** from [Community Applications](https://unraid.net/community/apps?q=bombvault). The one setting it needs is `APP_KEY`, a secret you make with `openssl rand -hex 32`. Keep a copy somewhere other than the server, because without it nobody can read the encrypted backups. Then open `https://<server-ip>:3443`.
+On Unraid, install **BombVault** from [Community Applications](https://unraid.net/community/apps?q=bombvault). It makes its own key on the first start and keeps it in `/config/app.key`. Download the recovery kit under **Settings, Restore** and keep it somewhere other than the server, because without the key nobody can read the encrypted backups. An `APP_KEY` you set yourself still works and is copied to `/config/app.key` on the first start. Then open `https://<server-ip>:3443`.
 
 On any other Docker host:
 
@@ -47,7 +47,6 @@ docker run -d --name bombvault \
   -v /path/to/config:/config \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -v /srv/appdata:/host/user \
-  -e APP_KEY=<output of openssl rand -hex 32> \
   -e PLATFORM=generic \
   -e HOST_SOURCE_ROOT=/srv/appdata \
   junkerderprovinz/bombvault:latest

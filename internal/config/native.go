@@ -53,17 +53,14 @@ func (ks KeyStore) save(path string, key []byte) error {
 	if ks.Save != nil {
 		return ks.Save(path, key)
 	}
-	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
-		return err
-	}
-	return os.WriteFile(path, key, 0o600)
+	return writeKeyFile(path, key)
 }
 
 // LoadNative is the configuration of a BombVault instance installed on a
 // computer rather than in a container. It reads no environment, and on the
 // first start it makes the instance's APP_KEY and saves it through ks.
 func LoadNative(p NativePaths, ks KeyStore) (Config, error) {
-	key, err := nativeKey(p.KeyFile, ks)
+	key, err := resolveKey(p.KeyFile, "", ks)
 	if err != nil {
 		return Config{}, err
 	}
@@ -117,11 +114,19 @@ func belowRoot(root, dir string) string {
 	return rel
 }
 
-// nativeKey reads the APP_KEY at path, or makes one when there is none yet.
-func nativeKey(path string, ks KeyStore) (string, error) {
+// resolveKey is the APP_KEY of an instance that keeps it at path. A key given
+// in envKey is copied to path when there is none yet, and has to match the one
+// there otherwise. With neither, it makes a new key.
+func resolveKey(path, envKey string, ks KeyStore) (string, error) {
+	if envKey != "" && !appKeyRe.MatchString(envKey) {
+		return "", fmt.Errorf("APP_KEY must be exactly 64 lowercase hex characters")
+	}
 	raw, err := ks.load(path)
 	if errors.Is(err, fs.ErrNotExist) {
-		return newNativeKey(path, ks)
+		if envKey != "" {
+			return saveKey(path, envKey, ks)
+		}
+		return newKey(path, ks)
 	}
 	if err != nil {
 		return "", fmt.Errorf("read the instance's key: %w", err)
@@ -130,17 +135,49 @@ func nativeKey(path string, ks KeyStore) (string, error) {
 	if !appKeyRe.MatchString(key) {
 		return "", fmt.Errorf("the instance's key in %s is not 64 lowercase hex characters", path)
 	}
+	if envKey != "" && envKey != key {
+		return "", fmt.Errorf("APP_KEY is set and %s holds a different key. Remove the APP_KEY variable to use the key in the file, or delete the file to use the variable. Neither was changed", path)
+	}
 	return key, nil
 }
 
-func newNativeKey(path string, ks KeyStore) (string, error) {
+func newKey(path string, ks KeyStore) (string, error) {
 	b := make([]byte, 32)
 	if _, err := rand.Read(b); err != nil {
 		return "", err
 	}
-	key := hex.EncodeToString(b)
+	return saveKey(path, hex.EncodeToString(b), ks)
+}
+
+func saveKey(path, key string, ks KeyStore) (string, error) {
 	if err := ks.save(path, []byte(key)); err != nil {
-		return "", fmt.Errorf("save the instance's new key: %w", err)
+		return "", fmt.Errorf("save the instance's key: %w", err)
 	}
 	return key, nil
+}
+
+// writeKeyFile replaces the file at path in one step, so a crash leaves the
+// old key or the new one and never half of it.
+func writeKeyFile(path string, key []byte) error {
+	dir := filepath.Dir(path)
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		return err
+	}
+	f, err := os.CreateTemp(dir, ".key-*")
+	if err != nil {
+		return err
+	}
+	defer os.Remove(f.Name()) //nolint:errcheck // gone after the rename
+	if _, err := f.Write(key); err != nil {
+		f.Close() //nolint:errcheck,gosec // the write error is the one to report
+		return err
+	}
+	if err := f.Sync(); err != nil {
+		f.Close() //nolint:errcheck,gosec // the sync error is the one to report
+		return err
+	}
+	if err := f.Close(); err != nil {
+		return err
+	}
+	return os.Rename(f.Name(), path)
 }

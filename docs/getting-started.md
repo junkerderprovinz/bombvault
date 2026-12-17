@@ -37,7 +37,7 @@ The easiest path is **Community Applications**.
 Not on Unraid? BombVault also runs as a plain container on any Docker host. TrueNAS SCALE has its own steps under [TrueNAS SCALE](#truenas).
 
 1. Grab the ready-to-edit [`deploy/docker-compose.generic.yml`](https://github.com/junkerderprovinz/bombvault/blob/main/deploy/docker-compose.generic.yml) from the repo.
-2. Set `APP_KEY` (see below) and point the Host Data volume at your real data root. The file's comments walk through both.
+2. Point the Host Data volume at your real data root. The file's comments walk through it.
 3. `docker compose up -d`, then open `https://<host-ip>:3443/`.
 
 What's different from Unraid:
@@ -51,7 +51,7 @@ What's different from Unraid:
 
 ### TrueNAS SCALE {#truenas}
 
-BombVault is in the TrueNAS app catalog: open **Apps, Discover Apps**, search for BombVault and install it. The catalog app has no ZFS dataset backups, because the catalog does not allow the `rslave` propagation on Host Data that they need. If you want them, install BombVault as a custom app instead: **Apps, Discover Apps**, then **Install via YAML** in the menu beside **Custom App**. The YAML below follows the catalog entry in the repository's `truenas-apps` folder and also sets `rslave`. Replace `tank` with your pool and fill in `APP_KEY` as the next section describes.
+BombVault is in the TrueNAS app catalog: open **Apps, Discover Apps**, search for BombVault and install it. The catalog app has no ZFS dataset backups, because the catalog does not allow the `rslave` propagation on Host Data that they need. If you want them, install BombVault as a custom app instead: **Apps, Discover Apps**, then **Install via YAML** in the menu beside **Custom App**. The YAML below follows the catalog entry in the repository's `truenas-apps` folder and also sets `rslave`. Replace `tank` with your pool.
 
 ```yaml
 services:
@@ -62,7 +62,6 @@ services:
     cap_drop: [ALL]
     cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETPCAP, SETUID, SYS_CHROOT]
     environment:
-      APP_KEY: ""
       PLATFORM: truenas
       HOST_SOURCE_ROOT: /mnt/tank
       HOST_MOUNT_ROOT: /mnt/tank
@@ -98,7 +97,7 @@ Then open `https://<truenas-ip>:30624/`. What is listed under [What's different 
 - **Synology:** in Container Manager, create a project from the compose file (DSM 7.2 or newer).
 - **Proxmox:** run it in a VM or an LXC container that has Docker.
 
-Without comments, the generic compose file is short. Replace `./data` with the host folder that holds your containers' data, set `HOST_SOURCE_ROOT` to that same path, and fill in `APP_KEY`:
+Without comments, the generic compose file is short. Replace `./data` with the host folder that holds your containers' data, and set `HOST_SOURCE_ROOT` to that same path:
 
 ```yaml
 services:
@@ -112,7 +111,6 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock
       - ./data:/host/user
     environment:
-      APP_KEY: ""
       PLATFORM: generic
       HOST_SOURCE_ROOT: /host/user
     ports:
@@ -129,20 +127,12 @@ A container does not replace itself, so you update BombVault where you installed
 - **Docker Compose:** run `docker compose pull`, then `docker compose up -d`, in the folder that holds your compose file.
 - **TrueNAS SCALE, ZimaOS, CasaOS and MOS:** update the app on the host's app page, which pulls the newer image.
 
-## The one required setting {#the-one-required-setting}
+## The key {#the-one-required-setting}
 
-The only variable you must set is `APP_KEY`, a 32-byte hex secret (64 hex characters) used to derive the restic repository password.
+BombVault needs no setting to get going. On the first start it makes a 32-byte secret, the `APP_KEY`, and keeps it in `/config/app.key`, so the `/config` volume has to stay. The restic repository password is derived from it. An `APP_KEY` you set yourself still works: it is copied to `/config/app.key` on the first start, and the variable can be removed afterwards. If the variable and the file hold different keys, BombVault refuses to start and names both, so nothing is overwritten.
 
-Generate one on any machine:
-
-```bash
-openssl rand -hex 32
-```
-
-Paste the result into the `APP_KEY` field of the template (Unraid), or the `APP_KEY` environment variable in `docker-compose.yml` (generic Docker host).
-
-!!! danger "Do not lose your APP_KEY"
-    Losing `APP_KEY` makes your encrypted backups unrecoverable. Store it somewhere safe and separate from the server. Once BombVault is running, set a login password and download the **recovery kit** under **Settings, Restore** (see [Off-site & recovery](offsite-recovery.md#recovery-kit)). It holds the key, every storage location and the restic commands.
+!!! danger "Do not lose your key"
+    Losing the key makes your encrypted backups unrecoverable. Once BombVault is running, set a login password and download the **recovery kit** under **Settings, Restore** (see [Off-site & recovery](offsite-recovery.md#recovery-kit)). It holds the key, every storage location and the restic commands. **Settings, Security** can also show the key itself.
 
 The template also mounts the Docker socket, the flash (`/boot`) and the **Host Data** root (`/mnt`) for you. Backup *sources* and *destinations* both live under Host Data. For the full variable reference and the off-site setup, see [Configuration](configuration.md).
 
@@ -171,14 +161,13 @@ Used BombVault before? **Restore from a backup** on the welcome page opens the R
 This walks through a fresh Unraid box with a few containers, among them `plex`, until the first backup is done and you know where to find it. It takes about ten minutes plus the time of the first backup.
 
 1. **Install.** In the Unraid **Apps** tab, search for **BombVault** and press **Install**.
-2. **Set the key.** On a computer, run `openssl rand -hex 32` and paste the 64 characters into the template's `APP_KEY` field. Keep a copy in your password manager now, before anything else. Press **Apply**.
-3. **Open it.** Go to `https://<your-unraid-ip>:3443` and accept the self-signed certificate. **Welcome to BombVault** lists what it found, such as 12 containers, 2 VMs and the flash drive.
-4. **Let's go.** The overview opens with the **First steps** card.
-5. **Choose sections.** **Containers** is on from the start. Switch on what else you want, such as **Flash**. **Choose** opens the list of containers it found, where **Pause schedule** leaves one out, for example a test container you do not care about. Switched-on sections run every night in the full backup.
-6. **Add storage location.** Every section already has its own folder on this server, below `/mnt/user/bombvault`, so the first backup has somewhere to go. This step adds a second place, and the safest one is off the premises. You can do it now with the [S3 example](offsite-recovery.md#example-s3), or come back to it once the first backup is done. The card stays until then.
-7. **First backup.** Open **Backups** and press **Back up everything now**, or wait for the night. The ring in the status head turns into a progress ring and counts the entries, such as **Backing up now: 3 of 12**. Each container is stopped while its data is read and started again right after. A container whose data lies on ZFS is down only for the few seconds of a snapshot. The first backup reads everything, so it takes longest. Later ones store only what changed.
-8. **Check it.** When the ring says **Everything backed up**, open **History** on the overview: every container has a green line in **Runs**. Open **Backups**, click `plex` and look at its **Backups** tab: the first snapshot is there, with **Local** as the place that holds it. A few minutes later its **Verify** tab shows the restore check, which restored a sample of the backup and read it back.
-9. **Protect the key.** Open **Settings, Security** and set a login password. Then open **Settings, Restore** and press **Download recovery kit** in **For emergencies**. Store the file off the server, next to the `APP_KEY` copy from step 2. The **Save your recovery kit** reminder on the overview goes away once you press **I've stored it safely**.
+2. **Open it.** Go to `https://<your-unraid-ip>:3443` and accept the self-signed certificate. **Welcome to BombVault** lists what it found, such as 12 containers, 2 VMs and the flash drive.
+3. **Let's go.** The overview opens with the **First steps** card.
+4. **Choose sections.** **Containers** is on from the start. Switch on what else you want, such as **Flash**. **Choose** opens the list of containers it found, where **Pause schedule** leaves one out, for example a test container you do not care about. Switched-on sections run every night in the full backup.
+5. **Add storage location.** Every section already has its own folder on this server, below `/mnt/user/bombvault`, so the first backup has somewhere to go. This step adds a second place, and the safest one is off the premises. You can do it now with the [S3 example](offsite-recovery.md#example-s3), or come back to it once the first backup is done. The card stays until then.
+6. **First backup.** Open **Backups** and press **Back up everything now**, or wait for the night. The ring in the status head turns into a progress ring and counts the entries, such as **Backing up now: 3 of 12**. Each container is stopped while its data is read and started again right after. A container whose data lies on ZFS is down only for the few seconds of a snapshot. The first backup reads everything, so it takes longest. Later ones store only what changed.
+7. **Check it.** When the ring says **Everything backed up**, open **History** on the overview: every container has a green line in **Runs**. Open **Backups**, click `plex` and look at its **Backups** tab: the first snapshot is there, with **Local** as the place that holds it. A few minutes later its **Verify** tab shows the restore check, which restored a sample of the backup and read it back.
+8. **Protect the key.** Open **Settings, Security** and set a login password. Then open **Settings, Restore** and press **Download recovery kit** in **For emergencies**. Store the file off the server. The **Save your recovery kit** reminder on the overview goes away once you press **I've stored it safely**.
 
 From now on the containers are backed up every night. Good next steps, in this order: an [off-site storage location](offsite-recovery.md#example-s3), so a dead server does not take the backups with it, then [notifications](notifications.md), so a failure reaches you, then a look at [Schedules](schedules.md) if 03:00 does not suit you.
 
