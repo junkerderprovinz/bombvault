@@ -2949,6 +2949,8 @@ const no: Partial<Translations> = {
   "settingsIO.previewNotInFile": "ikke i filen, forblir uendret",
   "settingsIO.previewLeftOut": "Under {sections} viser filen fortsatt til mål som ikke finnes lenger. Importen hopper over disse koblingene.",
   "settingsIO.previewCredentials": "Legitimasjon",
+  "settingsIO.previewKeyReplace": "Filen inneholder en sikkerhetskopinøkkel. Importen erstatter den serveren bruker.",
+  "settingsIO.previewKeySame": "Filen inneholder sikkerhetskopinøkkelen serveren allerede bruker.",
   "settingsIO.previewCredsIncluded": "inkludert",
   "settingsIO.previewCredsNotIncluded": "ikke inkludert",
   "settingsIO.previewSettingsAreas": "Innstillingsområder",

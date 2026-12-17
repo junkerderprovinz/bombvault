@@ -337,6 +337,11 @@ export function SettingsPortabilityCard({
                 </SettingRow>
               </Rows>
             </SubCard>
+            {preview.backupKey && (
+              <p className="text-sm text-stone-textSub">
+                {t(preview.backupKey === "replace" ? "settingsIO.previewKeyReplace" : "settingsIO.previewKeySame")}
+              </p>
+            )}
             {preview.leftOut && preview.leftOut.length > 0 && (
               <p className="text-sm text-stone-textMuted">
                 {t("settingsIO.previewLeftOut").replace("{sections}", () =>

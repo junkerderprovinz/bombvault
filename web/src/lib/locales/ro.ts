@@ -2950,6 +2950,8 @@ const ro: Partial<Translations> = {
   "settingsIO.previewNotInFile": "lipsește din fișier, rămâne neschimbat",
   "settingsIO.previewLeftOut": "La {sections}, fișierul încă trimite la destinații care nu mai există. Importul lasă deoparte aceste legături.",
   "settingsIO.previewCredentials": "Acreditări",
+  "settingsIO.previewKeyReplace": "Acest fișier conține o cheie de backup. Importul o înlocuiește pe cea folosită de acest server.",
+  "settingsIO.previewKeySame": "Acest fișier conține cheia de backup pe care serverul o folosește deja.",
   "settingsIO.previewCredsIncluded": "incluse",
   "settingsIO.previewCredsNotIncluded": "neincluse",
   "settingsIO.previewSettingsAreas": "Zone de setări",

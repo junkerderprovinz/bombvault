@@ -3465,6 +3465,8 @@ const lt: Partial<Translations> = {
   "settingsIO.previewNotInFile": "nėra faile, lieka nepakitęs",
   "settingsIO.previewLeftOut": "Skiltyje {sections} failas vis dar nurodo paskirties vietas, kurių nebėra. Importas šias nuorodas praleidžia.",
   "settingsIO.previewCredentials": "Prisijungimo duomenys",
+  "settingsIO.previewKeyReplace": "Šiame faile yra atsarginių kopijų raktas. Importuojant jis pakeičia raktą, kurį naudoja serveris.",
+  "settingsIO.previewKeySame": "Šiame faile yra atsarginių kopijų raktas, kurį serveris jau naudoja.",
   "settingsIO.previewCredsIncluded": "įtraukti",
   "settingsIO.previewCredsNotIncluded": "neįtraukti",
   "settingsIO.previewSettingsAreas": "Nustatymų sritys",

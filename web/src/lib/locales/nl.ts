@@ -2949,6 +2949,8 @@ const nl: Partial<Translations> = {
   "settingsIO.previewNotInFile": "niet in het bestand, blijft zoals het is",
   "settingsIO.previewLeftOut": "Bij {sections} verwijst het bestand nog naar bestemmingen die er niet meer zijn. De import laat die verwijzingen weg.",
   "settingsIO.previewCredentials": "Inloggegevens",
+  "settingsIO.previewKeyReplace": "Dit bestand bevat een back-upsleutel. Importeren vervangt de sleutel die deze server gebruikt.",
+  "settingsIO.previewKeySame": "Dit bestand bevat de back-upsleutel die deze server al gebruikt.",
   "settingsIO.previewCredsIncluded": "inbegrepen",
   "settingsIO.previewCredsNotIncluded": "niet inbegrepen",
   "settingsIO.previewSettingsAreas": "Instellingsgebieden",

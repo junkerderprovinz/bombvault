@@ -79,6 +79,9 @@ type settingsExport struct {
 	PlacementDefaults []placementDefaultExport `json:"placementDefaults"`
 	CopyRules         []copyRuleExport         `json:"copyRules"`
 	Credentials       *exportCredentials       `json:"credentials,omitempty"`
+	// BackupKey is the key of this install's backups. It only ever stands in a
+	// file that is locked with a password.
+	BackupKey string `json:"backupKey,omitempty"`
 	// Streaming and Idle are the "Streaming first" and "Idle before backup"
 	// cards, absent from files written before they existed.
 	Streaming *streamingView `json:"streaming,omitempty"`
@@ -351,6 +354,7 @@ func (h *Handler) handleExportSettings(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		exp.Credentials = creds
+		h.exportBackupKey(&exp)
 	} else {
 		// No credentials block — so the file must not smuggle one out inside a
 		// repo URL either.
@@ -418,9 +422,12 @@ type importSummary struct {
 	CopyRules         *int           `json:"copyRules"`
 	NewTargets        []newTargetRow `json:"newTargets"`
 	// LeftOut are the file's links to targets and repositories that are gone.
-	LeftOut        []leftOut           `json:"leftOut"`
-	Credentials    importCredsPresence `json:"credentials"`
-	SettingsGroups []string            `json:"settingsGroups"`
+	LeftOut     []leftOut           `json:"leftOut"`
+	Credentials importCredsPresence `json:"credentials"`
+	// BackupKey is "same" or "replace" when the file brings a backup key, never
+	// the key itself.
+	BackupKey      string   `json:"backupKey,omitempty"`
+	SettingsGroups []string `json:"settingsGroups"`
 }
 
 // importCredsPresence reports which credential kinds the file carries (never the
@@ -471,6 +478,7 @@ func (h *Handler) handleImportSettings(w http.ResponseWriter, r *http.Request) {
 	apply := truthy(r.URL.Query().Get("apply"))
 	if !apply {
 		summary := summarizeExport(exp)
+		summary.BackupKey = h.importBackupKey(exp)
 		summary.NewTargets = h.svc.importNewTargets(r.Context(), exp)
 		summary.LeftOut = dropped
 		writeJSON(w, http.StatusOK, okEnvelope(map[string]any{
@@ -480,9 +488,21 @@ func (h *Handler) handleImportSettings(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	adopt, err := h.checkImportedBackupKey(r.Context(), exp)
+	if err != nil {
+		importFail(w, err)
+		return
+	}
 	if err := h.applyImport(r.Context(), exp); err != nil {
 		writeJSON(w, http.StatusOK, failEnvelope(err))
 		return
+	}
+	if adopt != nil {
+		if err := h.svc.storeAdoption(adopt); err != nil {
+			writeJSON(w, http.StatusOK, failEnvelope(err))
+			return
+		}
+		log.Print("api: settings import: took over the backup key of the file")
 	}
 	for _, l := range dropped {
 		log.Printf("api: settings import: left out the %s section's link to %q, which is gone", l.Domain, l.ID) //nolint:gosec // G706: the section passed checkImportedPlacement and the id is %q-quoted

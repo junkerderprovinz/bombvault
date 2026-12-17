@@ -3465,6 +3465,8 @@ const bg: Partial<Translations> = {
   "settingsIO.previewNotInFile": "не е във файла, остава непроменено",
   "settingsIO.previewLeftOut": "При {sections} файлът все още сочи към дестинации, които вече ги няма. Импортът пропуска тези връзки.",
   "settingsIO.previewCredentials": "Данни за достъп",
+  "settingsIO.previewKeyReplace": "Този файл съдържа ключ за резервни копия. Импортът заменя ключа, който сървърът използва.",
+  "settingsIO.previewKeySame": "Този файл съдържа ключа за резервни копия, който сървърът вече използва.",
   "settingsIO.previewCredsIncluded": "включени",
   "settingsIO.previewCredsNotIncluded": "не са включени",
   "settingsIO.previewSettingsAreas": "Области на настройките",

@@ -28,7 +28,7 @@ var sealSites = map[string]string{
 	"newDepositIdentity":     "key_deposit_identity.recipient_enc",
 	"takeOverStagedSettings": keptOutside,
 	"finishTakeover":         "backup_key.key_enc",
-	"AdoptEmergencyKey":      "backup_key.key_enc",
+	"storeAdoption":          "backup_key.key_enc",
 	"keepGroupSecret":        "group_state.secret_enc",
 	"Save":                   "group_state.kit_state_enc",
 	"pairedPassword":         "received_repos.restic_password_enc",

@@ -3449,6 +3449,8 @@ const sr: Partial<Translations> = {
   "settingsIO.previewNotInFile": "није у датотеци, остаје непромењено",
   "settingsIO.previewLeftOut": "Код {sections} датотека још упућује на одредишта којих више нема. Увоз изоставља те везе.",
   "settingsIO.previewCredentials": "Акредитиви",
+  "settingsIO.previewKeyReplace": "Ova datoteka sadrži ključ rezervnih kopija. Uvoz menja ključ koji server koristi.",
+  "settingsIO.previewKeySame": "Ova datoteka sadrži ključ rezervnih kopija koji server već koristi.",
   "settingsIO.previewCredsIncluded": "укључени",
   "settingsIO.previewCredsNotIncluded": "нису укључени",
   "settingsIO.previewSettingsAreas": "Области подешавања",

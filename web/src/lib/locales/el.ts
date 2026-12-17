@@ -2949,6 +2949,8 @@ const el: Partial<Translations> = {
   "settingsIO.previewNotInFile": "δεν υπάρχει στο αρχείο, παραμένει όπως είναι",
   "settingsIO.previewLeftOut": "Στα {sections} το αρχείο παραπέμπει ακόμη σε προορισμούς που δεν υπάρχουν πια. Η εισαγωγή παραλείπει αυτές τις παραπομπές.",
   "settingsIO.previewCredentials": "Διαπιστευτήρια",
+  "settingsIO.previewKeyReplace": "Αυτό το αρχείο περιέχει ένα κλειδί αντιγράφων ασφαλείας. Η εισαγωγή αντικαθιστά αυτό που χρησιμοποιεί ο διακομιστής.",
+  "settingsIO.previewKeySame": "Αυτό το αρχείο περιέχει το κλειδί αντιγράφων ασφαλείας που χρησιμοποιεί ήδη ο διακομιστής.",
   "settingsIO.previewCredsIncluded": "περιλαμβάνονται",
   "settingsIO.previewCredsNotIncluded": "δεν περιλαμβάνονται",
   "settingsIO.previewSettingsAreas": "Περιοχές ρυθμίσεων",

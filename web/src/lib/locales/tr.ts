@@ -2949,6 +2949,8 @@ const tr: Partial<Translations> = {
   "settingsIO.previewNotInFile": "dosyada yok, olduğu gibi kalır",
   "settingsIO.previewLeftOut": "{sections} bölümünde dosya hâlâ artık var olmayan hedeflere bağlantı veriyor. İçe aktarma bu bağlantıları dışarıda bırakır.",
   "settingsIO.previewCredentials": "Kimlik bilgileri",
+  "settingsIO.previewKeyReplace": "Bu dosya bir yedekleme anahtarı içeriyor. İçe aktarma, sunucunun kullandığı anahtarı değiştirir.",
+  "settingsIO.previewKeySame": "Bu dosya, sunucunun zaten kullandığı yedekleme anahtarını içeriyor.",
   "settingsIO.previewCredsIncluded": "dahil",
   "settingsIO.previewCredsNotIncluded": "dahil değil",
   "settingsIO.previewSettingsAreas": "Ayar alanları",

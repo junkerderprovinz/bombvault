@@ -2950,6 +2950,8 @@ const hu: Partial<Translations> = {
   "settingsIO.previewNotInFile": "nincs a fájlban, változatlan marad",
   "settingsIO.previewLeftOut": "A(z) {sections} résznél a fájl még olyan célokra mutat, amelyek már nem léteznek. Az importálás kihagyja ezeket a hivatkozásokat.",
   "settingsIO.previewCredentials": "Hitelesítő adatok",
+  "settingsIO.previewKeyReplace": "A fájl egy mentési kulcsot tartalmaz. Az importálás lecseréli azt, amelyet a szerver használ.",
+  "settingsIO.previewKeySame": "A fájl azt a mentési kulcsot tartalmazza, amelyet a szerver már használ.",
   "settingsIO.previewCredsIncluded": "tartalmazza",
   "settingsIO.previewCredsNotIncluded": "nem tartalmazza",
   "settingsIO.previewSettingsAreas": "Beállítási területek",

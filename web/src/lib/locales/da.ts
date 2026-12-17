@@ -2949,6 +2949,8 @@ const da: Partial<Translations> = {
   "settingsIO.previewNotInFile": "ikke i filen, forbliver uændret",
   "settingsIO.previewLeftOut": "Under {sections} henviser filen stadig til destinationer, der ikke findes mere. Importen udelader de henvisninger.",
   "settingsIO.previewCredentials": "Legitimationsoplysninger",
+  "settingsIO.previewKeyReplace": "Filen indeholder en backupnøgle. Importen erstatter den, som serveren bruger.",
+  "settingsIO.previewKeySame": "Filen indeholder den backupnøgle, som serveren allerede bruger.",
   "settingsIO.previewCredsIncluded": "inkluderet",
   "settingsIO.previewCredsNotIncluded": "ikke inkluderet",
   "settingsIO.previewSettingsAreas": "Indstillingsområder",

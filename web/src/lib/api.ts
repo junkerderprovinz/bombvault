@@ -518,6 +518,8 @@ export interface ImportSettingsSummary {
     notify: boolean;
     mqtt: boolean;
   };
+  /** Set when a locked file brings a backup key: the same one this server uses, or one that replaces it. */
+  backupKey?: "same" | "replace";
   settingsGroups: string[];
 }
 

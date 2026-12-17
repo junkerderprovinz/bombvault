@@ -2947,6 +2947,8 @@ const pl: Partial<Translations> = {
   "settingsIO.previewNotInFile": "brak w pliku, pozostaje bez zmian",
   "settingsIO.previewLeftOut": "W sekcji {sections} plik nadal wskazuje miejsca docelowe, których już nie ma. Import pomija te odwołania.",
   "settingsIO.previewCredentials": "Poświadczenia",
+  "settingsIO.previewKeyReplace": "Ten plik zawiera klucz kopii zapasowych. Import zastępuje klucz, którego używa serwer.",
+  "settingsIO.previewKeySame": "Ten plik zawiera klucz kopii zapasowych, którego serwer już używa.",
   "settingsIO.previewCredsIncluded": "dołączone",
   "settingsIO.previewCredsNotIncluded": "niedołączone",
   "settingsIO.previewSettingsAreas": "Obszary ustawień",

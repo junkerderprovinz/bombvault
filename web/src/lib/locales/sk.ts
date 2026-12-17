@@ -3465,6 +3465,8 @@ const sk: Partial<Translations> = {
   "settingsIO.previewNotInFile": "nie je v súbore, zostáva bez zmeny",
   "settingsIO.previewLeftOut": "Pri {sections} súbor stále odkazuje na ciele, ktoré už neexistujú. Import tieto odkazy vynechá.",
   "settingsIO.previewCredentials": "Poverenia",
+  "settingsIO.previewKeyReplace": "Tento súbor obsahuje kľúč záloh. Import nahradí kľúč, ktorý server používa.",
+  "settingsIO.previewKeySame": "Tento súbor obsahuje kľúč záloh, ktorý server už používa.",
   "settingsIO.previewCredsIncluded": "zahrnuté",
   "settingsIO.previewCredsNotIncluded": "nezahrnuté",
   "settingsIO.previewSettingsAreas": "Oblasti nastavení",

@@ -2949,6 +2949,8 @@ const he: Partial<Translations> = {
   "settingsIO.previewNotInFile": "לא בקובץ, נשאר כפי שהוא",
   "settingsIO.previewLeftOut": "ב{sections} הקובץ עדיין מפנה ליעדים שכבר לא קיימים. הייבוא משמיט את ההפניות האלה.",
   "settingsIO.previewCredentials": "אישורים",
+  "settingsIO.previewKeyReplace": "הקובץ הזה מכיל מפתח גיבוי. הייבוא מחליף את המפתח שהשרת משתמש בו.",
+  "settingsIO.previewKeySame": "הקובץ הזה מכיל את מפתח הגיבוי שהשרת כבר משתמש בו.",
   "settingsIO.previewCredsIncluded": "כלולים",
   "settingsIO.previewCredsNotIncluded": "לא כלולים",
   "settingsIO.previewSettingsAreas": "אזורי הגדרות",

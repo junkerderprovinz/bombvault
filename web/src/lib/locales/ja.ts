@@ -2940,6 +2940,8 @@ const ja: Partial<Translations> = {
   "settingsIO.previewNotInFile": "ファイルにないため変更なし",
   "settingsIO.previewLeftOut": "{sections} では、ファイルがもう存在しない保存先をまだ指しています。インポートではそのリンクを省きます。",
   "settingsIO.previewCredentials": "認証情報",
+  "settingsIO.previewKeyReplace": "このファイルにはバックアップキーが含まれています。インポートすると、このサーバーが使っているキーが置き換わります。",
+  "settingsIO.previewKeySame": "このファイルには、このサーバーがすでに使っているバックアップキーが含まれています。",
   "settingsIO.previewCredsIncluded": "含まれる",
   "settingsIO.previewCredsNotIncluded": "含まれない",
   "settingsIO.previewSettingsAreas": "設定領域",

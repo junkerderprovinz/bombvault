@@ -3465,6 +3465,8 @@ const et: Partial<Translations> = {
   "settingsIO.previewNotInFile": "failis pole, jääb samaks",
   "settingsIO.previewLeftOut": "Jaotises {sections} viitab fail veel sihtkohtadele, mida enam pole. Import jätab need viited välja.",
   "settingsIO.previewCredentials": "Mandaadid",
+  "settingsIO.previewKeyReplace": "Fail sisaldab varukoopia võtit. Import asendab selle, mida server kasutab.",
+  "settingsIO.previewKeySame": "Fail sisaldab varukoopia võtit, mida server juba kasutab.",
   "settingsIO.previewCredsIncluded": "kaasatud",
   "settingsIO.previewCredsNotIncluded": "pole kaasatud",
   "settingsIO.previewSettingsAreas": "Seadete alad",

@@ -2940,6 +2940,8 @@ const ko: Partial<Translations> = {
   "settingsIO.previewNotInFile": "파일에 없어 그대로 유지됨",
   "settingsIO.previewLeftOut": "{sections}에서 파일이 더 이상 없는 저장 위치를 아직 가리키고 있습니다. 가져오기는 이 링크를 건너뜁니다.",
   "settingsIO.previewCredentials": "자격 증명",
+  "settingsIO.previewKeyReplace": "이 파일에는 백업 키가 들어 있습니다. 가져오면 이 서버가 쓰는 키가 바뀝니다.",
+  "settingsIO.previewKeySame": "이 파일에는 이 서버가 이미 쓰고 있는 백업 키가 들어 있습니다.",
   "settingsIO.previewCredsIncluded": "포함됨",
   "settingsIO.previewCredsNotIncluded": "포함되지 않음",
   "settingsIO.previewSettingsAreas": "설정 영역",

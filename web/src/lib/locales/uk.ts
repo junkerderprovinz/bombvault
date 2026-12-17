@@ -2947,6 +2947,8 @@ const uk: Partial<Translations> = {
   "settingsIO.previewNotInFile": "немає у файлі, залишається без змін",
   "settingsIO.previewLeftOut": "У розділах {sections} файл досі посилається на місця призначення, яких уже немає. Імпорт пропускає ці посилання.",
   "settingsIO.previewCredentials": "Облікові дані",
+  "settingsIO.previewKeyReplace": "У цьому файлі є ключ резервних копій. Імпорт замінить ключ, який використовує сервер.",
+  "settingsIO.previewKeySame": "У цьому файлі є ключ резервних копій, який сервер уже використовує.",
   "settingsIO.previewCredsIncluded": "включені",
   "settingsIO.previewCredsNotIncluded": "не включені",
   "settingsIO.previewSettingsAreas": "Розділи налаштувань",

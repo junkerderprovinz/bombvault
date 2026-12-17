@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"filippo.io/age"
 	"filippo.io/age/armor"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -259,5 +260,121 @@ func TestImportStillReadsAnOldPlainCredentialFile(t *testing.T) {
 	got, _ := dstStore.GetSettings()
 	if got.ContainersSchedule != "daily 02:00" {
 		t.Fatalf("schedule = %q", got.ContainersSchedule)
+	}
+}
+
+func TestLockedExportCarriesTheBackupKey(t *testing.T) {
+	src, srcStore := newPortableHandler(t, appKeyA)
+	seedSource(t, src, srcStore)
+
+	plain, err := unlockSettings(exportLocked(t, src, "correct horse"), "correct horse")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var exp settingsExport
+	if err := json.Unmarshal(plain, &exp); err != nil {
+		t.Fatal(err)
+	}
+	if exp.BackupKey != appKeyA {
+		t.Fatalf("backup key = %q, want the install's key", exp.BackupKey)
+	}
+}
+
+func TestExportWithoutAPasswordNeverCarriesTheBackupKey(t *testing.T) {
+	src, srcStore := newPortableHandler(t, appKeyA)
+	seedSource(t, src, srcStore)
+
+	for _, query := range []string{"", "?includeCredentials=true"} {
+		rec := httptest.NewRecorder()
+		r := httptest.NewRequest(http.MethodGet, "/api/settings/export"+query, nil)
+		if signedIn := sessionOf(src); signedIn != nil {
+			r.Header = signedIn
+		}
+		src.handleExportSettings(rec, r)
+		if strings.Contains(rec.Body.String(), appKeyA) || strings.Contains(rec.Body.String(), "backupKey") {
+			t.Fatalf("export%q carries the backup key", query)
+		}
+	}
+}
+
+func previewLocked(t *testing.T, h *Handler, body []byte, password string) map[string]any {
+	t.Helper()
+	rec := httptest.NewRecorder()
+	r := jsonReq(http.MethodPost, "/api/settings/import", bytes.NewReader(body))
+	r.Header.Set(settingsPasswordHeader, password)
+	h.handleImportSettings(rec, r)
+	var m map[string]any
+	if err := json.Unmarshal(rec.Body.Bytes(), &m); err != nil {
+		t.Fatal(err)
+	}
+	return m
+}
+
+func TestImportAdoptsADifferentBackupKey(t *testing.T) {
+	src, srcStore := newPortableHandler(t, appKeyA)
+	seedSource(t, src, srcStore)
+	body := exportLocked(t, src, "correct horse")
+
+	dst, dstStore := newPortableHandler(t, appKeyB)
+	preview := previewLocked(t, dst, body, "correct horse")
+	summary, _ := preview["summary"].(map[string]any)
+	if summary["backupKey"] != "replace" {
+		t.Fatalf("preview backupKey = %v, want replace (%v)", summary["backupKey"], preview)
+	}
+	if strings.Contains(fmt.Sprint(preview), appKeyA) {
+		t.Fatal("the preview shows the key")
+	}
+	if _, found, _ := dstStore.AdoptedKey(); found {
+		t.Fatal("the preview adopted a key")
+	}
+
+	if env := importLocked(t, dst, body, "correct horse"); env["ok"] != true {
+		t.Fatalf("import = %v", env)
+	}
+	if got := dst.svc.currentBackupKey(); got.state != backupKeyAdopted || got.key != appKeyA {
+		t.Fatalf("backup key after the import = %+v", got)
+	}
+}
+
+func TestImportOfTheSameBackupKeyChangesNothing(t *testing.T) {
+	src, srcStore := newPortableHandler(t, appKeyA)
+	seedSource(t, src, srcStore)
+	body := exportLocked(t, src, "correct horse")
+
+	dst, dstStore := newPortableHandler(t, appKeyA)
+	preview := previewLocked(t, dst, body, "correct horse")
+	summary, _ := preview["summary"].(map[string]any)
+	if summary["backupKey"] != "same" {
+		t.Fatalf("preview backupKey = %v, want same", summary["backupKey"])
+	}
+	if env := importLocked(t, dst, body, "correct horse"); env["ok"] != true {
+		t.Fatalf("import = %v", env)
+	}
+	if _, found, _ := dstStore.AdoptedKey(); found {
+		t.Fatal("the same key was stored as an adopted one")
+	}
+}
+
+func TestImportRefusesABackupKeyThatOpensNothing(t *testing.T) {
+	src, srcStore := newPortableHandler(t, appKeyA)
+	seedSource(t, src, srcStore)
+	body := exportLocked(t, src, "correct horse")
+
+	dst, dstStore := newPortableHandler(t, appKeyB)
+	eng := dst.svc.engine.(*placementEngine)
+	eng.opens["s3:offsite-containers"] = false
+	eng.opens["s3:offsite-archive"] = false
+	before, _ := dstStore.GetSettings()
+
+	env := importLocked(t, dst, body, "correct horse")
+	if env["ok"] != false || env["code"] != "adopt-nothing-readable" {
+		t.Fatalf("envelope = %v", env)
+	}
+	if _, found, _ := dstStore.AdoptedKey(); found {
+		t.Fatal("a key that opens nothing was adopted")
+	}
+	after, _ := dstStore.GetSettings()
+	if after.ContainersSchedule != before.ContainersSchedule {
+		t.Fatal("a refused import wrote settings")
 	}
 }

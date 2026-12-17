@@ -3465,6 +3465,8 @@ const lv: Partial<Translations> = {
   "settingsIO.previewNotInFile": "nav failā, paliek nemainīgs",
   "settingsIO.previewLeftOut": "Sadaļā {sections} fails joprojām norāda uz mērķiem, kuru vairs nav. Importēšana šīs saites izlaiž.",
   "settingsIO.previewCredentials": "Akreditācijas dati",
+  "settingsIO.previewKeyReplace": "Šajā failā ir rezerves kopiju atslēga. Importēšana aizstāj atslēgu, ko izmanto serveris.",
+  "settingsIO.previewKeySame": "Šajā failā ir rezerves kopiju atslēga, ko serveris jau izmanto.",
   "settingsIO.previewCredsIncluded": "iekļauti",
   "settingsIO.previewCredsNotIncluded": "nav iekļauti",
   "settingsIO.previewSettingsAreas": "Iestatījumu jomas",

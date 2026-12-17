@@ -3465,6 +3465,8 @@ const hi: Partial<Translations> = {
   "settingsIO.previewNotInFile": "फ़ाइल में नहीं है, जैसा है वैसा ही रहता है",
   "settingsIO.previewLeftOut": "{sections} में फ़ाइल अब भी ऐसे गंतव्यों की ओर इशारा करती है जो अब मौजूद नहीं हैं। आयात इन लिंक को छोड़ देता है।",
   "settingsIO.previewCredentials": "क्रेडेंशियल्स",
+  "settingsIO.previewKeyReplace": "इस फ़ाइल में एक बैकअप कुंजी है। इंपोर्ट करने पर यह सर्वर की मौजूदा कुंजी की जगह ले लेगी।",
+  "settingsIO.previewKeySame": "इस फ़ाइल में वही बैकअप कुंजी है जो यह सर्वर पहले से इस्तेमाल करता है।",
   "settingsIO.previewCredsIncluded": "शामिल",
   "settingsIO.previewCredsNotIncluded": "शामिल नहीं",
   "settingsIO.previewSettingsAreas": "सेटिंग्स क्षेत्र",

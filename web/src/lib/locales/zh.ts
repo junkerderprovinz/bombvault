@@ -2940,6 +2940,8 @@ const zh: Partial<Translations> = {
   "settingsIO.previewNotInFile": "文件中没有，保持不变",
   "settingsIO.previewLeftOut": "在{sections}中，文件仍指向已不存在的存储位置。导入时会略过这些链接。",
   "settingsIO.previewCredentials": "凭据",
+  "settingsIO.previewKeyReplace": "此文件包含一个备份密钥。导入后会替换此服务器正在使用的密钥。",
+  "settingsIO.previewKeySame": "此文件包含此服务器已在使用的备份密钥。",
   "settingsIO.previewCredsIncluded": "已包含",
   "settingsIO.previewCredsNotIncluded": "未包含",
   "settingsIO.previewSettingsAreas": "设置区域",

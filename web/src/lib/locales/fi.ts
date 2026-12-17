@@ -2949,6 +2949,8 @@ const fi: Partial<Translations> = {
   "settingsIO.previewNotInFile": "ei tiedostossa, pysyy ennallaan",
   "settingsIO.previewLeftOut": "Kohdassa {sections} tiedosto viittaa yhä kohteisiin, joita ei enää ole. Tuonti jättää nämä viittaukset pois.",
   "settingsIO.previewCredentials": "Tunnistetiedot",
+  "settingsIO.previewKeyReplace": "Tiedostossa on varmuuskopioavain. Tuonti korvaa palvelimen käyttämän avaimen.",
+  "settingsIO.previewKeySame": "Tiedostossa on varmuuskopioavain, jota palvelin jo käyttää.",
   "settingsIO.previewCredsIncluded": "sisältyy",
   "settingsIO.previewCredsNotIncluded": "ei sisälly",
   "settingsIO.previewSettingsAreas": "Asetusalueet",

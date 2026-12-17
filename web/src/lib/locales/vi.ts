@@ -2940,6 +2940,8 @@ const vi: Partial<Translations> = {
   "settingsIO.previewNotInFile": "không có trong tệp, giữ nguyên",
   "settingsIO.previewLeftOut": "Ở {sections}, tệp vẫn trỏ tới các đích sao lưu không còn tồn tại. Thao tác nhập sẽ bỏ qua các liên kết đó.",
   "settingsIO.previewCredentials": "Thông tin xác thực",
+  "settingsIO.previewKeyReplace": "Tệp này có một khóa sao lưu. Nhập tệp sẽ thay khóa mà máy chủ đang dùng.",
+  "settingsIO.previewKeySame": "Tệp này có khóa sao lưu mà máy chủ đã dùng.",
   "settingsIO.previewCredsIncluded": "có bao gồm",
   "settingsIO.previewCredsNotIncluded": "không bao gồm",
   "settingsIO.previewSettingsAreas": "Khu vực cài đặt",

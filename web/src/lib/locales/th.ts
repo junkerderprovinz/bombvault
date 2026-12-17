@@ -2950,6 +2950,8 @@ const th: Partial<Translations> = {
   "settingsIO.previewNotInFile": "ไม่มีในไฟล์ คงไว้ตามเดิม",
   "settingsIO.previewLeftOut": "ใน {sections} ไฟล์ยังชี้ไปยังตำแหน่งจัดเก็บที่ไม่มีอยู่แล้ว การนำเข้าจะข้ามลิงก์เหล่านั้น",
   "settingsIO.previewCredentials": "ข้อมูลรับรอง",
+  "settingsIO.previewKeyReplace": "ไฟล์นี้มีคีย์สำรองข้อมูล การนำเข้าจะแทนที่คีย์ที่เซิร์ฟเวอร์นี้ใช้อยู่",
+  "settingsIO.previewKeySame": "ไฟล์นี้มีคีย์สำรองข้อมูลที่เซิร์ฟเวอร์นี้ใช้อยู่แล้ว",
   "settingsIO.previewCredsIncluded": "รวมอยู่",
   "settingsIO.previewCredsNotIncluded": "ไม่รวม",
   "settingsIO.previewSettingsAreas": "พื้นที่การตั้งค่า",

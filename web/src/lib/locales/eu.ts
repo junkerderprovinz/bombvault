@@ -3465,6 +3465,8 @@ const eu: Partial<Translations> = {
   "settingsIO.previewNotInFile": "ez dago fitxategian, dagoen bezala geratzen da",
   "settingsIO.previewLeftOut": "{sections} ataletan, fitxategiak oraindik existitzen ez diren helmugak aipatzen ditu. Inportazioak esteka horiek alde batera uzten ditu.",
   "settingsIO.previewCredentials": "Kredentzialak",
+  "settingsIO.previewKeyReplace": "Fitxategi honek babeskopia-gako bat dauka. Inportatzean, zerbitzariak erabiltzen duena ordezkatzen da.",
+  "settingsIO.previewKeySame": "Fitxategi honek zerbitzariak dagoeneko erabiltzen duen babeskopia-gakoa dauka.",
   "settingsIO.previewCredsIncluded": "sartuta",
   "settingsIO.previewCredsNotIncluded": "sartu gabe",
   "settingsIO.previewSettingsAreas": "Ezarpen-arloak",

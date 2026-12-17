@@ -3465,6 +3465,8 @@ const fa: Partial<Translations> = {
   "settingsIO.previewNotInFile": "در فایل نیست، همان‌طور که هست باقی می‌ماند",
   "settingsIO.previewLeftOut": "در {sections} فایل هنوز به مقصدهایی اشاره می‌کند که دیگر وجود ندارند. درون‌ریزی این پیوندها را کنار می‌گذارد.",
   "settingsIO.previewCredentials": "اطلاعات ورود",
+  "settingsIO.previewKeyReplace": "این فایل یک کلید پشتیبان دارد. درون‌ریزی آن کلیدی را که این سرور استفاده می‌کند جایگزین می‌کند.",
+  "settingsIO.previewKeySame": "این فایل همان کلید پشتیبانی را دارد که این سرور از قبل استفاده می‌کند.",
   "settingsIO.previewCredsIncluded": "شامل شده",
   "settingsIO.previewCredsNotIncluded": "شامل نشده",
   "settingsIO.previewSettingsAreas": "قسمت‌های تنظیمات",

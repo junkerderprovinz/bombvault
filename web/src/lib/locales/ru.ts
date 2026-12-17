@@ -2947,6 +2947,8 @@ const ru: Partial<Translations> = {
   "settingsIO.previewNotInFile": "нет в файле, остаётся без изменений",
   "settingsIO.previewLeftOut": "В разделах {sections} файл всё ещё ссылается на места назначения, которых больше нет. Импорт пропускает эти ссылки.",
   "settingsIO.previewCredentials": "Учётные данные",
+  "settingsIO.previewKeyReplace": "В этом файле есть ключ резервных копий. Импорт заменит ключ, который использует сервер.",
+  "settingsIO.previewKeySame": "В этом файле лежит ключ резервных копий, который сервер уже использует.",
   "settingsIO.previewCredsIncluded": "включены",
   "settingsIO.previewCredsNotIncluded": "не включены",
   "settingsIO.previewSettingsAreas": "Разделы настроек",

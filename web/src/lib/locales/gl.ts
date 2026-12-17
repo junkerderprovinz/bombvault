@@ -3465,6 +3465,8 @@ const gl: Partial<Translations> = {
   "settingsIO.previewNotInFile": "non está no ficheiro, mantense igual",
   "settingsIO.previewLeftOut": "En {sections}, o ficheiro aínda apunta a destinos que xa non existen. A importación omite esas ligazóns.",
   "settingsIO.previewCredentials": "Credenciais",
+  "settingsIO.previewKeyReplace": "Este ficheiro contén unha clave de copias de seguridade. Ao importalo, substitúe a que usa este servidor.",
+  "settingsIO.previewKeySame": "Este ficheiro contén a clave de copias de seguridade que este servidor xa usa.",
   "settingsIO.previewCredsIncluded": "incluídas",
   "settingsIO.previewCredsNotIncluded": "non incluídas",
   "settingsIO.previewSettingsAreas": "Áreas de configuración",

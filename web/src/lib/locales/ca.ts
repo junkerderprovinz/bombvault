@@ -3465,6 +3465,8 @@ const ca: Partial<Translations> = {
   "settingsIO.previewNotInFile": "no és al fitxer, es manté igual",
   "settingsIO.previewLeftOut": "A {sections}, el fitxer encara apunta a destinacions que ja no existeixen. La importació omet aquests enllaços.",
   "settingsIO.previewCredentials": "Credencials",
+  "settingsIO.previewKeyReplace": "Aquest fitxer conté una clau de còpia de seguretat. En importar-lo, substitueix la que fa servir aquest servidor.",
+  "settingsIO.previewKeySame": "Aquest fitxer conté la clau de còpia de seguretat que aquest servidor ja fa servir.",
   "settingsIO.previewCredsIncluded": "incloses",
   "settingsIO.previewCredsNotIncluded": "no incloses",
   "settingsIO.previewSettingsAreas": "Àrees de configuració",

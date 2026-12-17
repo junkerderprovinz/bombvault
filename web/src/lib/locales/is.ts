@@ -3465,6 +3465,8 @@ const is: Partial<Translations> = {
   "settingsIO.previewNotInFile": "ekki í skránni, helst óbreytt",
   "settingsIO.previewLeftOut": "Í {sections} vísar skráin enn á áfangastaði sem eru ekki lengur til. Innflutningurinn sleppir þeim tenglum.",
   "settingsIO.previewCredentials": "Aðgangsgögn",
+  "settingsIO.previewKeyReplace": "Þessi skrá inniheldur afritalykil. Innflutningur skiptir út lyklinum sem þjónninn notar.",
+  "settingsIO.previewKeySame": "Þessi skrá inniheldur afritalykilinn sem þjónninn notar nú þegar.",
   "settingsIO.previewCredsIncluded": "meðtalið",
   "settingsIO.previewCredsNotIncluded": "ekki meðtalið",
   "settingsIO.previewSettingsAreas": "Stillingasvæði",

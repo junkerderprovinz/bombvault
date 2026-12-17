@@ -2950,6 +2950,8 @@ const ar: Partial<Translations> = {
   "settingsIO.previewNotInFile": "غير موجود في الملف، يبقى كما هو",
   "settingsIO.previewLeftOut": "في {sections} لا يزال الملف يشير إلى وجهات لم تعد موجودة. يتجاهل الاستيراد هذه الإشارات.",
   "settingsIO.previewCredentials": "بيانات الاعتماد",
+  "settingsIO.previewKeyReplace": "يحتوي هذا الملف على مفتاح نسخ احتياطي. استيراده يستبدل المفتاح الذي يستخدمه هذا الخادم.",
+  "settingsIO.previewKeySame": "يحتوي هذا الملف على مفتاح النسخ الاحتياطي الذي يستخدمه هذا الخادم بالفعل.",
   "settingsIO.previewCredsIncluded": "مضمّنة",
   "settingsIO.previewCredsNotIncluded": "غير مضمّنة",
   "settingsIO.previewSettingsAreas": "أقسام الإعدادات",

@@ -3449,6 +3449,8 @@ const sl: Partial<Translations> = {
   "settingsIO.previewNotInFile": "ni v datoteki, ostane nespremenjeno",
   "settingsIO.previewLeftOut": "Pri {sections} datoteka še vedno kaže na cilje, ki jih ni več. Uvoz te povezave izpusti.",
   "settingsIO.previewCredentials": "Poverilnice",
+  "settingsIO.previewKeyReplace": "Ta datoteka vsebuje ključ varnostnih kopij. Uvoz zamenja ključ, ki ga strežnik uporablja.",
+  "settingsIO.previewKeySame": "Ta datoteka vsebuje ključ varnostnih kopij, ki ga strežnik že uporablja.",
   "settingsIO.previewCredsIncluded": "vključene",
   "settingsIO.previewCredsNotIncluded": "niso vključene",
   "settingsIO.previewSettingsAreas": "Področja nastavitev",

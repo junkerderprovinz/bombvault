@@ -3465,6 +3465,8 @@ const ms: Partial<Translations> = {
   "settingsIO.previewNotInFile": "tiada dalam fail, kekal seperti sedia ada",
   "settingsIO.previewLeftOut": "Dalam {sections}, fail masih memaut ke destinasi yang sudah tiada. Import meninggalkan pautan itu.",
   "settingsIO.previewCredentials": "Kelayakan",
+  "settingsIO.previewKeyReplace": "Fail ini mengandungi kunci sandaran. Mengimportnya akan menggantikan kunci yang digunakan pelayan ini.",
+  "settingsIO.previewKeySame": "Fail ini mengandungi kunci sandaran yang sudah digunakan pelayan ini.",
   "settingsIO.previewCredsIncluded": "disertakan",
   "settingsIO.previewCredsNotIncluded": "tidak disertakan",
   "settingsIO.previewSettingsAreas": "Kawasan tetapan",
