@@ -9,10 +9,10 @@ import { ConfirmButton } from "../ConfirmButton";
 import { IconEye, IconEyeOff } from "../glyphs";
 import { IconCopy } from "../navGlyphs";
 
-/** The key in blocks of eight, which is easier to read aloud and to compare. */
 // The height a finger needs, as the other actions of the overview rows take it.
 const TOUCH = "pointer-coarse:[--btn-h:2.75rem]";
 
+/** The key in blocks of eight, which is easier to read aloud and to compare. */
 function inBlocks(key: string): string {
   return key.match(/.{1,8}/g)?.join(" ") ?? key;
 }
