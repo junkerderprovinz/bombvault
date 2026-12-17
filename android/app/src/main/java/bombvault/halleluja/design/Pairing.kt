@@ -212,6 +212,36 @@ class Pairing(
     /** The name the phone goes by in the group, empty while it uses its own. */
     val deviceName: String get() = prefs.getString(NAME, "") ?: ""
 
+    /** The group the phone is in as a settings file names it, or null when it is in none. */
+    fun groupInfo(): GroupInfo? =
+        if (paired) GroupInfo(myId(), deviceName, prefs.getString(RELAY, PROJECT_RELAY)!!) else null
+
+    /** What opens the pairing, unsealed for a locked settings file, as base64 by name. */
+    fun secrets(): Map<String, String> {
+        val out = mutableMapOf<String, String>()
+        prefs.getString(SECRET, null)?.let { out["secret"] = b64(unwrap(it)) }
+        prefs.getString(KEYS, null)?.let { out["keys"] = b64(unwrap(it)) }
+        prefs.getString(SIGN, null)?.let { out["sign"] = b64(unwrap(it)) }
+        return out
+    }
+
+    /**
+     * Takes the group of a settings file over, unless the phone is in one
+     * already. Without the signing key the phone is a new member of the group,
+     * so the id it had is not kept.
+     */
+    fun restore(group: GroupInfo, secrets: Map<String, String>) {
+        if (paired) return
+        val edit = prefs.edit().putString(RELAY, group.relay).putString(NAME, group.name)
+        secrets["secret"]?.let { edit.putString(SECRET, wrap(unb64(it))) }
+        secrets["keys"]?.let { edit.putString(KEYS, wrap(unb64(it))) }
+        secrets["sign"]?.let { edit.putString(SIGN, wrap(unb64(it))).putString(ID, group.id) }
+        edit.apply()
+        seed = null
+        start()
+        onChange()
+    }
+
     /** The name the person gave the phone, used while none is chosen in the app. */
     val phoneName: String get() = Settings.Global.getString(context.contentResolver, "device_name") ?: Build.MODEL
 
@@ -503,6 +533,10 @@ class Pairing(
         )
         return gen.generateKey()
     }
+
+    private fun b64(b: ByteArray): String = Base64.getEncoder().encodeToString(b)
+
+    private fun unb64(s: String): ByteArray = Base64.getDecoder().decode(s)
 
     private fun wrap(secret: ByteArray): String {
         val c = Cipher.getInstance("AES/GCM/NoPadding").apply { init(Cipher.ENCRYPT_MODE, key()) }

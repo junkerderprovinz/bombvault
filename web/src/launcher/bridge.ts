@@ -78,6 +78,13 @@ export interface AppInfo {
   installer?: string;
 }
 
+/** Where a restore of a settings file stands, as the app reports it. */
+export type RestoreStep =
+  | { stage: "password"; wrong?: boolean }
+  | { stage: "words"; error?: PairError }
+  | { stage: "refused"; why: "kind" | "version" | "broken" }
+  | { stage: "done"; launcher: Record<string, string> };
+
 export interface LauncherState {
   servers: Server[];
   /** The names of the servers saved by address alone, which the app let go
@@ -99,6 +106,8 @@ export interface LauncherState {
   /** The app lock: whether it is on, and whether the phone has a screen lock to use for it. Older apps send none. */
   lock?: { on: boolean; available: boolean };
   app: AppInfo;
+  /** The settings export and restore. An app older than the file sends none. */
+  backup?: { restore?: RestoreStep };
   problem?: Problem;
   pairError?: PairError;
 }
@@ -129,6 +138,11 @@ export type Request =
   | { op: "leave" }
   | { op: "camera" }
   | { op: "lock"; on: boolean }
+  | { op: "exportSettings"; password: string; launcher: Record<string, string> }
+  | { op: "restoreSettings" }
+  | { op: "restorePassword"; password: string }
+  | { op: "restoreWords"; words: string }
+  | { op: "restoreCancel" }
   | { op: "paste"; ticket: number };
 
 type Reply =

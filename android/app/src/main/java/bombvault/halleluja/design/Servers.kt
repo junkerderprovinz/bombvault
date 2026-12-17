@@ -49,6 +49,25 @@ fun withoutAddressOnly(list: List<Server>): Pair<List<Server>, List<String>> {
     return kept to gone.map { it.name }
 }
 
+/**
+ * Adds the servers of [file] to [here]. One that is there already, by id, by
+ * group member or by address, stays as it is and only takes over a pin it
+ * lacks, so a restore never replaces a certificate the person trusted.
+ */
+fun mergeServers(here: List<Server>, file: List<Server>): List<Server> {
+    val out = here.toMutableList()
+    for (s in file) {
+        val i = out.indexOfFirst {
+            it.id == s.id || (s.member != null && it.member == s.member) || (s.url.isNotEmpty() && it.url == s.url)
+        }
+        when {
+            i < 0 -> out += if (out.any { it.id == s.id }) s.copy(id = UUID.randomUUID().toString()) else s
+            out[i].pin == null && s.pin != null && out[i].url == s.url -> out[i] = out[i].copy(pin = s.pin)
+        }
+    }
+    return out
+}
+
 /** The server list, kept in the app's own preferences. */
 class Servers(context: Context) {
     private val prefs = context.getSharedPreferences("servers", Context.MODE_PRIVATE)
@@ -130,6 +149,15 @@ class Servers(context: Context) {
         val keys = JSONObject(prefs.getString(KEYS, "{}")!!)
         if (keys.has(member) && !replace) return
         prefs.edit().putString(KEYS, keys.put(member, PageWire.b64(key)).toString()).apply()
+    }
+
+    /** The keys pinned for the group's members, as base64 by member. */
+    fun memberKeys(): Map<String, String> = JSONObject(prefs.getString(KEYS, "{}")!!).let { o -> o.keys().asSequence().associateWith { o.getString(it) } }
+
+    @Synchronized
+    fun merge(file: List<Server>, keys: Map<String, String>) {
+        write(mergeServers(all(), file))
+        for ((member, key) in keys) pinMemberKey(member, PageWire.unb64(key))
     }
 
     @Synchronized

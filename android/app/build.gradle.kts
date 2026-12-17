@@ -83,6 +83,11 @@ dependencies {
     implementation("com.squareup.okhttp3:okhttp:5.5.1")
     // Ed25519, which the members of a group sign with, from Android 10 on.
     implementation("org.bouncycastle:bcprov-jdk18on:1.87")
+    // age, so the file matches the one ArrowLoop writes.
+    implementation("com.github.android-password-store:kage:0.2.0") {
+        // bcprov-jdk18on above carries the same classes.
+        exclude(group = "org.bouncycastle", module = "bcprov-jdk15to18")
+    }
 
     testImplementation("junit:junit:4.13.2")
     // Android's own org.json is a stub outside a device.

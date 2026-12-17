@@ -14,6 +14,8 @@ import { AboutContent } from "../pages/settings/InfoAbout";
 import { IconWhatsNew } from "../components/glyphs";
 import { AccentChoice, ToneChoice } from "../components/AccentChoice";
 import { IconResetArrow, useAccentChoice, useSystemAccent } from "../pages/settings/AccentCard";
+import { BackupControls } from "./SettingsBackup";
+import type { Request, RestoreStep } from "./bridge";
 import { VersionNumber } from "../pages/settings/InfoCards";
 import { SYSTEM_ACCENT } from "../lib/accent";
 import { DOCKER_SVG, MANUAL_SVG, UNRAID_SVG, ZIP_SVG } from "../lib/appMarks";
@@ -183,6 +185,8 @@ export function SettingsPage({
   onLock,
   onFollow,
   onRemoveAll,
+  backup,
+  send,
 }: {
   t: T;
   app: AppInfo;
@@ -195,6 +199,9 @@ export function SettingsPage({
   /** Asks the first server for its look, after following was switched on. */
   onFollow: () => void;
   onRemoveAll: () => void;
+  /** Absent in an app too old to export its settings. */
+  backup?: { restore?: RestoreStep };
+  send: (r: Request) => void;
 }) {
   const { lang, languages } = useT();
   const words = componentText(lang);
@@ -673,6 +680,12 @@ export function SettingsPage({
           />
         </div>
       </Section>
+
+      {backup && (
+        <Section title={t("settingsFile.title")} hue={7} info={t("settingsFile.hint")}>
+          <BackupControls t={t} restore={backup.restore} send={send} />
+        </Section>
+      )}
 
       {/* No red on the button: what warns is the question it asks. Leaving
           the group alone is on the pairing page. */}
