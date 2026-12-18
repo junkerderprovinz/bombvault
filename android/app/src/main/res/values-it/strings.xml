@@ -10,4 +10,7 @@
     <string name="lock_hint">Sblocca con il blocco schermo per continuare.</string>
     <string name="lock_unlock">Sblocca</string>
     <string name="lock_enable">Attiva il blocco dell\'app</string>
+    <string name="engine_channel">BombVault su questo telefono</string>
+    <string name="engine_running">Pronto per i backup. Tocca per aprire.</string>
+    <string name="engine_stop">Spegni</string>
 </resources>

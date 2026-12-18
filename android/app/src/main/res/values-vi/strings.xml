@@ -10,4 +10,7 @@
     <string name="lock_hint">Hãy mở khóa bằng khóa màn hình để tiếp tục.</string>
     <string name="lock_unlock">Mở khóa</string>
     <string name="lock_enable">Bật khóa ứng dụng</string>
+    <string name="engine_channel">BombVault trên điện thoại này</string>
+    <string name="engine_running">Sẵn sàng sao lưu. Chạm để mở.</string>
+    <string name="engine_stop">Tắt</string>
 </resources>

@@ -7,7 +7,8 @@ date changes.
 
 The app opens the BombVault servers you run yourself and shows what runs on
 them. It has no accounts, no advertising and no analytics of its own, and it
-runs nothing in the background.
+runs nothing in the background unless you turn on BombVault on the phone,
+described under "BombVault on this phone".
 
 It talks to your servers directly, the way a browser does. Once it is paired
 with your group, it also reaches them through a relay operated by the party
@@ -16,6 +17,16 @@ other over the relay is encrypted with a key that only your own devices hold,
 so the relay passes it along without being able to read it. The relay does see
 that a phone is connected, from which IP address, and which server a message is
 addressed to.
+
+## BombVault on this phone
+
+If you turn on **Run BombVault on this phone**, the app runs BombVault itself
+on the phone, as a service with a notification, together with restic and
+rclone. It listens only on the phone's loopback address, so nothing on the
+network can reach it. It reads the list of installed apps and, when you allow
+all-files access, the files you choose to back up. Where the backups go is what
+you set up in that BombVault, and none of it passes through us. With **Use
+root** the same service runs as root, which you allow in your root app.
 
 ## What is stored on your phone
 

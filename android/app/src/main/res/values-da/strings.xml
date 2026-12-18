@@ -10,4 +10,7 @@
     <string name="lock_hint">Lås op med din skærmlås for at fortsætte.</string>
     <string name="lock_unlock">Lås op</string>
     <string name="lock_enable">Slå applås til</string>
+    <string name="engine_channel">BombVault på denne telefon</string>
+    <string name="engine_running">Klar til backup. Tryk for at åbne.</string>
+    <string name="engine_stop">Sluk</string>
 </resources>

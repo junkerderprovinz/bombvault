@@ -10,4 +10,7 @@
     <string name="lock_hint">Opnaðu með skjálásnum til að halda áfram.</string>
     <string name="lock_unlock">Opna</string>
     <string name="lock_enable">Kveikja á forritalás</string>
+    <string name="engine_channel">BombVault í þessum síma</string>
+    <string name="engine_running">Tilbúið fyrir afritun. Ýttu til að opna.</string>
+    <string name="engine_stop">Slökkva</string>
 </resources>

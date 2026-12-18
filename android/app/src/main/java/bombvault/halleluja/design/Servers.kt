@@ -89,12 +89,16 @@ class Servers(context: Context) {
         }
     }
 
-    fun get(id: String): Server? = all().firstOrNull { it.id == id }
+    fun get(id: String): Server? = if (id == PHONE) phone() else all().firstOrNull { it.id == id }
+
+    /** The engine running on this phone, while it answers. It is no entry of the list. */
+    fun phone(): Server? = Engine.port.takeIf { it > 0 && Engine.state == EngineState.Running }
+        ?.let { Server(PHONE, "BombVault", "http://127.0.0.1:$it", null) }
 
     /** The server a page at [origin] belongs to, at its own address or over the relay. */
     fun forOrigin(origin: String): Server? = all().firstOrNull {
         (it.url.isNotEmpty() && it.origin == origin) || (it.member != null && relayOrigin(it.member) == origin)
-    }
+    } ?: phone()?.takeIf { it.origin == origin }
 
     fun forMember(member: String): Server? = all().firstOrNull { it.member == member }
 
@@ -176,5 +180,8 @@ class Servers(context: Context) {
         private const val KEY = "list"
         private const val KEYS = "memberKeys"
         private const val GONE = "addressGone"
+
+        /** The id of the entry for the engine on this phone. */
+        const val PHONE = "phone"
     }
 }

@@ -10,4 +10,7 @@
     <string name="lock_hint">Ξεκλειδώστε με το κλείδωμα οθόνης για να συνεχίσετε.</string>
     <string name="lock_unlock">Ξεκλείδωμα</string>
     <string name="lock_enable">Ενεργοποίηση κλειδώματος εφαρμογής</string>
+    <string name="engine_channel">BombVault σε αυτό το τηλέφωνο</string>
+    <string name="engine_running">Έτοιμο για αντίγραφα ασφαλείας. Πάτησε για άνοιγμα.</string>
+    <string name="engine_stop">Απενεργοποίηση</string>
 </resources>

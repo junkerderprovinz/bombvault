@@ -1,0 +1,89 @@
+package bombvault.halleluja.design
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+
+class EngineEnvTest {
+    private fun setup(root: Boolean = false, user: File? = null, dirs: List<String> = listOf("/system/etc/security/cacerts")) = EngineSetup(
+        dataDir = File("/data/app/bombvault"),
+        port = 40123,
+        appKey = "ab".repeat(32),
+        libDir = File("/data/app/lib/arm64"),
+        storage = "/storage/emulated/0",
+        root = root,
+        timeZone = "Europe/Berlin",
+        home = File("/data/app/engine"),
+        tmp = File("/data/app/cache"),
+        dnsFile = File("/data/app/engine/nameservers"),
+        userCertificates = user,
+        certificateDirs = dirs,
+    )
+
+    @Test
+    fun theEngineGetsEverythingTheContractNames() {
+        val env = engineEnvironment(setup())
+        assertEquals("full", env["MODE"])
+        assertEquals("android", env["PLATFORM"])
+        assertEquals("127.0.0.1", env["BIND_HOST"])
+        assertEquals("40123", env["PORT"])
+        assertEquals("true", env["HTTP_ONLY"])
+        assertEquals("ab".repeat(32), env["APP_KEY"])
+        assertEquals(File("/data/app/bombvault").absolutePath, env["DATA_DIR"])
+        assertEquals(File("/data/app/lib/arm64/librestic.so").absolutePath, env["RESTIC_BINARY"])
+        assertEquals(File("/data/app/lib/arm64/librclone.so").absolutePath, env["RCLONE_BINARY"])
+        assertEquals("/storage/emulated/0", env["ANDROID_STORAGE"])
+        assertEquals("Europe/Berlin", env["TZ"])
+        assertEquals(File("/data/app/engine/nameservers").absolutePath, env["ANDROID_DNS_FILE"])
+    }
+
+    @Test
+    fun rootIsAnnouncedOnlyWhenItIsOn() {
+        assertNull(engineEnvironment(setup(root = false))["ANDROID_ROOT"])
+        assertEquals("1", engineEnvironment(setup(root = true))["ANDROID_ROOT"])
+    }
+
+    @Test
+    fun certificatesComeFromTheDirectoriesThatExist() {
+        val env = engineEnvironment(setup(dirs = listOf("/a", "/b")))
+        assertEquals("/a:/b", env["SSL_CERT_DIR"])
+        assertFalse(engineEnvironment(setup(dirs = emptyList())).containsKey("SSL_CERT_DIR"))
+    }
+
+    @Test
+    fun installedAuthoritiesAreNamedOnlyWhenThereAreSome() {
+        assertNull(engineEnvironment(setup())["SSL_CERT_FILE"])
+        val env = engineEnvironment(setup(user = File("/data/app/engine/user-cas.pem")))
+        assertEquals(File("/data/app/engine/user-cas.pem").absolutePath, env["SSL_CERT_FILE"])
+    }
+
+    @Test
+    fun theRootScriptExportsEachVariableAndWatchesItsInput() {
+        val script = suScript(mapOf("A" to "1", "B" to "it's"), "/lib/libbombvault.so", "/data/bv")
+        val lines = script.lines()
+        assertEquals("export A='1'", lines[0])
+        assertEquals("export B='it'\\''s'", lines[1])
+        assertTrue(script.contains("cd '/data/bv'\n"))
+        assertTrue(script.contains("'/lib/libbombvault.so' &\n"))
+        assertTrue(script.contains("cat <&3"))
+        assertTrue(script.endsWith("wait \$engine\nexit \$?\n"))
+    }
+
+    @Test
+    fun aKeyIsSixtyFourLowercaseHexCharacters() {
+        val key = toHex(newKey())
+        assertTrue(Regex("[0-9a-f]{64}").matches(key))
+        assertEquals("000fff", toHex(byteArrayOf(0, 15, -1)))
+    }
+
+    @Test
+    fun onlyTheAppsOwnToolsCountAsARun() {
+        assertTrue(isTool("/data/app/lib/arm64/librestic.so\u0000backup\u0000/x"))
+        assertTrue(isTool("librclone.so\u0000serve"))
+        assertFalse(isTool("/system/bin/tar\u0000-cf"))
+        assertFalse(isTool(""))
+    }
+}

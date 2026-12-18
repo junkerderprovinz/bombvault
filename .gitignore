@@ -69,6 +69,7 @@ android/build/
 android/app/build/
 android/local.properties
 android/app/src/main/assets/launcher/
+android/app/src/main/jniLibs/
 
 # Signing keys never live in the repository; the release workflow reads the
 # key from secrets. android/debug.keystore is Android's public debug key.

@@ -55,6 +55,15 @@ android {
         }
     }
 
+    // The engine, restic and rclone are programs, not libraries. Android runs
+    // them from the folder it unpacks the libraries into, which a compressed
+    // page-aligned APK would not provide.
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
+
     // F-Droid ships our signed APK and refuses one that carries the
     // dependency metadata block, which only Google can read. The bundle for
     // Play keeps it.

@@ -1,18 +1,31 @@
 name: Android
 
 # The app is the launcher, which the web build produces, around each server's
-# own interface. A GitHub runner brings the Android SDK and a JDK.
+# own interface, and BombVault itself for the phone: the server, restic and
+# rclone as arm64 programs. A GitHub runner brings the Android SDK and a JDK.
 on:
   pull_request:
     paths:
       - "android/**"
       - "web/**"
+      - "cmd/**"
+      - "internal/**"
+      - "go.mod"
+      - "go.sum"
+      - "Dockerfile"
+      - "scripts/fetch-tool.sh"
       - ".github/workflows/android.yml"
   push:
     branches: [main]
     paths:
       - "android/**"
       - "web/**"
+      - "cmd/**"
+      - "internal/**"
+      - "go.mod"
+      - "go.sum"
+      - "Dockerfile"
+      - "scripts/fetch-tool.sh"
       - ".github/workflows/android.yml"
   release:
     types: [published]
@@ -74,11 +87,48 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
 
-      - name: Build the launcher
+      # The engine embeds this build, so it comes before the engine.
+      - name: Build the launcher and the interface the engine embeds
         working-directory: web
         run: |
           npm ci
           npm run build:launcher
+          npm run build
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version-file: go.mod
+
+      # Android runs a program only from the folder it unpacks libraries into,
+      # which takes files named lib*.so, so the three travel under those names.
+      # CGO_ENABLED=0 needs no NDK. restic and rclone are built from source with
+      # the Go above, at the versions the Dockerfile pins, plus the nameserver
+      # file Go needs on Android (android/restic).
+      - name: Build the engine, restic and rclone for the phone
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          set -eux
+          version="0.0.$GITHUB_RUN_NUMBER"
+          if [ "$RELEASE" = true ]; then
+            version="${TAG#v}"
+          fi
+          echo "BV_VERSION=$version" >> "$GITHUB_ENV"
+          libs=android/app/src/main/jniLibs/arm64-v8a
+          mkdir -p "$libs" "$RUNNER_TEMP/tools"
+          CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath \
+            -ldflags "-s -w -X github.com/junkerderprovinz/bombvault/internal/api.Version=$version" \
+            -o "$libs/libbombvault.so" ./cmd/bombvault
+          export TOOL_OVERLAY=android/restic
+          sh scripts/fetch-tool.sh restic "$(sed -n 's/^ARG RESTIC_VERSION=//p' Dockerfile)" arm64 "$RUNNER_TEMP/tools"
+          sh scripts/fetch-tool.sh rclone "$(sed -n 's/^ARG RCLONE_VERSION=//p' Dockerfile)" arm64 "$RUNNER_TEMP/tools"
+          cp "$RUNNER_TEMP/tools/restic" "$libs/librestic.so"
+          cp "$RUNNER_TEMP/tools/rclone" "$libs/librclone.so"
+          for f in "$libs"/*.so; do
+            file "$f"
+            file "$f" | grep -q "ARM aarch64"
+          done
+          ls -la "$libs"
 
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with:
@@ -94,15 +144,11 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-          TAG: ${{ github.event.release.tag_name }}
         run: |
           set -eu
           # A test build counts up with the run, so it installs over the last
           # one and below the first release.
-          version="0.0.$GITHUB_RUN_NUMBER"
-          if [ "$RELEASE" = true ]; then
-            version="${TAG#v}"
-          fi
+          version="$BV_VERSION"
           # Every build of this repository carries the release key, so a test
           # build installs over the app a phone already has. A fork's pull
           # request gets no secrets and builds with the debug key.

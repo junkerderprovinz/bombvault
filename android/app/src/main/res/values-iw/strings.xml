@@ -10,4 +10,7 @@
     <string name="lock_hint">כדי להמשיך, בטלו את הנעילה באמצעות נעילת המסך.</string>
     <string name="lock_unlock">ביטול נעילה</string>
     <string name="lock_enable">הפעלת נעילת האפליקציה</string>
+    <string name="engine_channel">BombVault בטלפון הזה</string>
+    <string name="engine_running">מוכן לגיבויים. הקש כדי לפתוח.</string>
+    <string name="engine_stop">כיבוי</string>
 </resources>

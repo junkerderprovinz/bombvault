@@ -10,4 +10,7 @@
     <string name="lock_hint">Ontgrendel met je schermvergrendeling om verder te gaan.</string>
     <string name="lock_unlock">Ontgrendelen</string>
     <string name="lock_enable">App-vergrendeling inschakelen</string>
+    <string name="engine_channel">BombVault op deze telefoon</string>
+    <string name="engine_running">Klaar voor back-ups. Tik om te openen.</string>
+    <string name="engine_stop">Uitzetten</string>
 </resources>

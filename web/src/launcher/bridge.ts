@@ -85,6 +85,28 @@ export type RestoreStep =
   | { stage: "refused"; why: "kind" | "version" | "broken" }
   | { stage: "done"; launcher: Record<string, string> };
 
+/** The BombVault that runs on the phone itself. An app without the engine sends none. */
+export interface PhoneEngine {
+  /** The build carries the engine; false on a phone it was not made for. */
+  supported: boolean;
+  /** The person turned it on. */
+  wanted: boolean;
+  state: "off" | "starting" | "running" | "failed";
+  /** Android lets the engine read all of the phone's files. */
+  files: boolean;
+  /** Android leaves the app out of battery optimisation. */
+  battery: boolean;
+  root: {
+    /** The phone has su, so the switch is worth showing. */
+    offered: boolean;
+    on: boolean;
+    /** The root app refused when last asked. */
+    denied: boolean;
+  };
+  /** The last lines the engine wrote, while it failed. */
+  detail?: string;
+}
+
 export interface LauncherState {
   servers: Server[];
   /** The names of the servers saved by address alone, which the app let go
@@ -106,6 +128,7 @@ export interface LauncherState {
   /** The app lock: whether it is on, and whether the phone has a screen lock to use for it. Older apps send none. */
   lock?: { on: boolean; available: boolean };
   app: AppInfo;
+  phone?: PhoneEngine;
   /** The settings export and restore. An app older than the file sends none. */
   backup?: { restore?: RestoreStep };
   problem?: Problem;
@@ -124,6 +147,10 @@ export interface Fetched {
 export type Request =
   | { op: "state" }
   | { op: "open"; id: string }
+  | { op: "phone"; on: boolean }
+  | { op: "phoneRoot"; on: boolean }
+  | { op: "phoneFiles" }
+  | { op: "phoneBattery" }
   | { op: "trust"; id: string; fingerprint: string }
   | { op: "trustKey"; id: string; fingerprint: string }
   | { op: "dismiss" }

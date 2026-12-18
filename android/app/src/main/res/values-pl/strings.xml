@@ -10,4 +10,7 @@
     <string name="lock_hint">Aby kontynuować, odblokuj ją blokadą ekranu.</string>
     <string name="lock_unlock">Odblokuj</string>
     <string name="lock_enable">Włącz blokadę aplikacji</string>
+    <string name="engine_channel">BombVault na tym telefonie</string>
+    <string name="engine_running">Gotowe do tworzenia kopii. Dotknij, aby otworzyć.</string>
+    <string name="engine_stop">Wyłącz</string>
 </resources>

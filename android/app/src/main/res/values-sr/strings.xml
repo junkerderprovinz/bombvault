@@ -10,4 +10,7 @@
     <string name="lock_hint">Да бисте наставили, откључајте закључавањем екрана.</string>
     <string name="lock_unlock">Откључај</string>
     <string name="lock_enable">Укључи закључавање апликације</string>
+    <string name="engine_channel">BombVault на овом телефону</string>
+    <string name="engine_running">Спреман за резервне копије. Додирни да отвориш.</string>
+    <string name="engine_stop">Искључи</string>
 </resources>

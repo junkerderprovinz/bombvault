@@ -10,4 +10,7 @@
     <string name="lock_hint">Отключете със заключването на екрана, за да продължите.</string>
     <string name="lock_unlock">Отключване</string>
     <string name="lock_enable">Включване на заключването на приложението</string>
+    <string name="engine_channel">BombVault на този телефон</string>
+    <string name="engine_running">Готов за архивиране. Докосни, за да отвориш.</string>
+    <string name="engine_stop">Изключи</string>
 </resources>

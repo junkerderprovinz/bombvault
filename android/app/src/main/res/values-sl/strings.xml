@@ -10,4 +10,7 @@
     <string name="lock_hint">Za nadaljevanje odklenite z zaklepom zaslona.</string>
     <string name="lock_unlock">Odkleni</string>
     <string name="lock_enable">Vklopi zaklep aplikacije</string>
+    <string name="engine_channel">BombVault v tem telefonu</string>
+    <string name="engine_running">Pripravljen na varnostno kopiranje. Tapni, da odpreš.</string>
+    <string name="engine_stop">Izklopi</string>
 </resources>

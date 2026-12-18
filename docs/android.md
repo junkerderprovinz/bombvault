@@ -1,6 +1,6 @@
 # Android app
 
-The Android app puts every BombVault server of your group on your phone. It starts on a list of your servers with the activity log of all of them on top, the same lines the overview shows, and opens the phone view of whichever server you tap. The app backs nothing up itself.
+The Android app puts every BombVault server of your group on your phone. It starts on a list of your servers with the activity log of all of them on top, the same lines the overview shows, and opens the phone view of whichever server you tap. The app backs nothing up itself, unless you turn on [BombVault on the phone](#phone).
 
 ![The app's start screen: the activity log of all servers on top, then the list of servers.](assets/screenshots/android/start-dark.png#only-dark)
 ![The app's start screen: the activity log of all servers on top, then the list of servers.](assets/screenshots/android/start-light.png#only-light)
@@ -13,6 +13,17 @@ The Android app puts every BombVault server of your group on your phone. It star
 - **F-Droid:** [BombVault on F-Droid](https://f-droid.org/packages/bombvault.halleluja.design/). F-Droid builds the app from the source and signs it with its own key, so a new release reaches it a few days later. To switch between the F-Droid app and the APK, uninstall the other one first.
 
 Pair the app with servers on version 9.7.0 or later. A server on an older version can be in the same group, but it shows the phone as a plain instance, and the app reads that server's activity only after a sign-in.
+
+## BombVault on the phone {#phone}
+
+The app can run BombVault itself on the phone, so it backs up the phone's own apps and files. The start screen then shows a **This phone** card on top of the list. Turn on **Run BombVault on this phone**, and when the card says **Running**, tap it to open the phone's own BombVault. It needs a 64-bit ARM phone.
+
+While it runs, a notification keeps it alive, and it starts again after a restart of the phone unless you turned it off. Android asks once to allow notifications. **Run in the background** takes the app out of battery optimisation, so Android does not stop a backup halfway.
+
+- **Access to all files:** without it BombVault only sees the few folders every app may read. The switch opens Android's page where you allow it.
+- **Use root:** shown on a phone with su. BombVault then runs as root and can back up the data of other apps. Your root app asks once, and turning the switch off starts BombVault again without root.
+
+The apps BombVault lists are the ones installed on the phone, and the list follows installs and removals. restic and rclone come with the app, so the phone needs nothing else.
 
 ## Pairing by QR code {#pairing}
 

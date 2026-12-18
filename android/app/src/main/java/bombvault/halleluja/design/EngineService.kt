@@ -1,0 +1,219 @@
+package bombvault.halleluja.design
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Service
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.ServiceInfo
+import android.os.Build
+import android.os.Handler
+import android.os.IBinder
+import android.os.Looper
+import android.os.PowerManager
+import android.util.Log
+import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
+
+/**
+ * Keeps the engine alive with a notification, since Android ends a background
+ * process within minutes. It holds a wake lock only while a backup is under way,
+ * so an idle engine does not keep the phone awake.
+ */
+class EngineService : Service() {
+    private val main = Handler(Looper.getMainLooper())
+
+    @Volatile
+    private var alive = false
+
+    /** Starts that failed in a row; a person's tap on the switch clears it. */
+    @Volatile
+    private var failures = 0
+
+    private var lock: PowerManager.WakeLock? = null
+
+    private val refresh = Runnable { Thread { Apps.publish(this) }.start() }
+
+    private val packages = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            // An install brings several broadcasts at once, so they share one rewrite.
+            main.removeCallbacks(refresh)
+            main.postDelayed(refresh, PACKAGE_DELAY_MS)
+        }
+    }
+
+    private val tell: () -> Unit = { main.post { refreshNotification() } }
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onCreate() {
+        super.onCreate()
+        val manager = getSystemService(NotificationManager::class.java)
+        manager.createNotificationChannel(
+            NotificationChannel(CHANNEL, getString(R.string.engine_channel), NotificationManager.IMPORTANCE_LOW),
+        )
+    }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action == ACTION_STOP) {
+            alive = false
+            Engine.setWanted(this, false)
+            show()
+            Thread {
+                Engine.stop()
+                main.post { shutDown() }
+            }.start()
+            return START_NOT_STICKY
+        }
+        show()
+        failures = 0
+        if (intent?.action == ACTION_RESTART) {
+            Thread { Engine.stop() }.start()
+        }
+        if (!alive) {
+            alive = true
+            Engine.listen(tell)
+            ContextCompat.registerReceiver(
+                this,
+                packages,
+                IntentFilter().apply {
+                    addAction(Intent.ACTION_PACKAGE_ADDED)
+                    addAction(Intent.ACTION_PACKAGE_REMOVED)
+                    addAction(Intent.ACTION_PACKAGE_REPLACED)
+                    addDataScheme("package")
+                },
+                ContextCompat.RECEIVER_NOT_EXPORTED,
+            )
+            Thread { keepRunning() }.apply { isDaemon = true }.start()
+        }
+        // Android restarts the service without an intent after it killed the
+        // app, and the engine comes back with it.
+        return START_STICKY
+    }
+
+    private fun show() {
+        val notification = notification()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            startForeground(NOTIFICATION, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+        } else {
+            startForeground(NOTIFICATION, notification)
+        }
+    }
+
+    private fun refreshNotification() {
+        getSystemService(NotificationManager::class.java).notify(NOTIFICATION, notification())
+    }
+
+    private fun notification(): Notification {
+        val open = PendingIntent.getActivity(
+            this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        val stop = PendingIntent.getService(
+            this, 1, Intent(this, EngineService::class.java).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE,
+        )
+        return NotificationCompat.Builder(this, CHANNEL)
+            .setSmallIcon(R.mipmap.ic_launcher_monochrome)
+            .setContentTitle(getString(R.string.app_name))
+            .setContentText(getString(R.string.engine_running))
+            .setContentIntent(open)
+            .addAction(0, getString(R.string.engine_stop), stop)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setCategory(NotificationCompat.CATEGORY_SERVICE)
+            .build()
+    }
+
+    /** Starts the engine, and starts it again when it dies on its own, a few times. */
+    private fun keepRunning() {
+        while (alive) {
+            val state = Engine.state
+            if (state == EngineState.Running) {
+                failures = 0
+            } else if (state != EngineState.Starting && failures < MAX_RESTARTS) {
+                if (!Engine.start(this)) failures++
+            }
+            holdWhileBusy()
+            Thread.sleep(if (Engine.state == EngineState.Running) POLL_MS else RETRY_MS)
+        }
+    }
+
+    private fun holdWhileBusy() {
+        val busy = Engine.busy()
+        val held = lock
+        if (busy && held == null) {
+            val acquired = getSystemService(PowerManager::class.java)
+                .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "bombvault:backup")
+            acquired.acquire(WAKE_MAX_MS)
+            lock = acquired
+        } else if (!busy && held != null) {
+            held.release()
+            lock = null
+        } else if (busy && held != null && !held.isHeld) {
+            held.acquire(WAKE_MAX_MS)
+        }
+    }
+
+    private fun shutDown() {
+        alive = false
+        lock?.takeIf { it.isHeld }?.release()
+        lock = null
+        stopForeground(STOP_FOREGROUND_REMOVE)
+        stopSelf()
+    }
+
+    override fun onDestroy() {
+        alive = false
+        Engine.unlisten(tell)
+        main.removeCallbacks(refresh)
+        try {
+            unregisterReceiver(packages)
+        } catch (_: IllegalArgumentException) {
+            // It never registered, because the service stopped before it started.
+        }
+        lock?.takeIf { it.isHeld }?.release()
+        Thread { Engine.stop() }.start()
+        super.onDestroy()
+    }
+
+    companion object {
+        private const val TAG = "BombVault"
+        private const val CHANNEL = "engine"
+        private const val NOTIFICATION = 7
+        private const val ACTION_STOP = "bombvault.halleluja.design.STOP_ENGINE"
+        private const val ACTION_RESTART = "bombvault.halleluja.design.RESTART_ENGINE"
+        private const val PACKAGE_DELAY_MS = 3000L
+        private const val POLL_MS = 15_000L
+        private const val RETRY_MS = 3000L
+        private const val MAX_RESTARTS = 3
+
+        /** A backup that hangs does not keep the phone awake for longer than this. */
+        private const val WAKE_MAX_MS = 6 * 60 * 60 * 1000L
+
+        fun start(context: Context) {
+            Engine.setWanted(context, true)
+            try {
+                ContextCompat.startForegroundService(context, Intent(context, EngineService::class.java))
+            } catch (e: IllegalStateException) {
+                // Android refuses a foreground start from the background, such as
+                // before the person opened the app after an update.
+                Log.w(TAG, "could not start the engine service: ${e.message}")
+            }
+        }
+
+        /** Starts the engine over, so it reads the person's new choice such as root. */
+        fun restart(context: Context) {
+            ContextCompat.startForegroundService(
+                context,
+                Intent(context, EngineService::class.java).setAction(ACTION_RESTART),
+            )
+        }
+
+        fun stop(context: Context) {
+            context.startService(Intent(context, EngineService::class.java).setAction(ACTION_STOP))
+        }
+    }
+}

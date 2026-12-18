@@ -10,4 +10,7 @@
     <string name="lock_hint">Чтобы продолжить, разблокируйте его блокировкой экрана.</string>
     <string name="lock_unlock">Разблокировать</string>
     <string name="lock_enable">Включить блокировку приложения</string>
+    <string name="engine_channel">BombVault на этом телефоне</string>
+    <string name="engine_running">Готов к резервному копированию. Нажми, чтобы открыть.</string>
+    <string name="engine_stop">Выключить</string>
 </resources>

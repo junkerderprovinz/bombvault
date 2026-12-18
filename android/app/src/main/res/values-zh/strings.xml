@@ -10,4 +10,7 @@
     <string name="lock_hint">请使用屏幕锁解锁后继续。</string>
     <string name="lock_unlock">解锁</string>
     <string name="lock_enable">开启应用锁</string>
+    <string name="engine_channel">这部手机上的 BombVault</string>
+    <string name="engine_running">已可备份。点按即可打开。</string>
+    <string name="engine_stop">关闭</string>
 </resources>

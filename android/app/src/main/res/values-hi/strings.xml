@@ -10,4 +10,7 @@
     <string name="lock_hint">जारी रखने के लिए अपने स्क्रीन लॉक से अनलॉक करें।</string>
     <string name="lock_unlock">अनलॉक करें</string>
     <string name="lock_enable">ऐप लॉक चालू करें</string>
+    <string name="engine_channel">इस फ़ोन पर BombVault</string>
+    <string name="engine_running">बैकअप के लिए तैयार। खोलने के लिए टैप करें।</string>
+    <string name="engine_stop">बंद करें</string>
 </resources>
