@@ -6557,6 +6557,13 @@ const zh: Partial<Translations> = {
   "restoreRequest.approved": "已批准，恢复正在进行。",
   "restoreRequest.declined": "已拒绝，没有恢复任何内容。",
   "restoreRequest.settled": "此请求已被回复或已失效。",
+  "targetRows.cloudSub": "Dropbox、Google Drive、OneDrive 等",
+  "targetRows.s3Sub": "Backblaze B2、MinIO、Wasabi 或你自己的 S3",
+  "targetRows.serverSub": "SFTP、rest-server 或 Hetzner Storage Box",
+  "targetRows.groupSub": "已配对实例提供的存储",
+  "targetRows.rcloneSub": "来自你自己 rclone.conf 的远程",
+  "targetRows.used": "已用 {n}",
+  "targetRows.free": "{total} 中剩余 {free}",
 };
 
 export default zh;

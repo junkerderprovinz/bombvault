@@ -6568,6 +6568,13 @@ const ro: Partial<Translations> = {
   "restoreRequest.approved": "Aprobat. Restaurarea rulează.",
   "restoreRequest.declined": "Respins. Nu s-a restaurat nimic.",
   "restoreRequest.settled": "La această cerere s-a răspuns deja sau a expirat.",
+  "targetRows.cloudSub": "Dropbox, Google Drive, OneDrive și altele",
+  "targetRows.s3Sub": "Backblaze B2, MinIO, Wasabi sau propriul tău S3",
+  "targetRows.serverSub": "SFTP, rest-server sau un Hetzner Storage Box",
+  "targetRows.groupSub": "Spațiu oferit de instanțele tale asociate",
+  "targetRows.rcloneSub": "Remote din propriul tău rclone.conf",
+  "targetRows.used": "{n} ocupat",
+  "targetRows.free": "{free} din {total} liber",
 };
 
 export default ro;

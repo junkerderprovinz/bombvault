@@ -6578,6 +6578,13 @@ const sk: Partial<Translations> = {
   "restoreRequest.approved": "Schválené. Obnovenie beží.",
   "restoreRequest.declined": "Zamietnuté. Nič sa neobnovilo.",
   "restoreRequest.settled": "Na túto žiadosť sa už odpovedalo, alebo vypršala.",
+  "targetRows.cloudSub": "Dropbox, Google Drive, OneDrive a ďalšie",
+  "targetRows.s3Sub": "Backblaze B2, MinIO, Wasabi alebo vlastný S3",
+  "targetRows.serverSub": "SFTP, rest-server alebo Hetzner Storage Box",
+  "targetRows.groupSub": "Úložisko, ktoré ponúkajú tvoje spárované inštancie",
+  "targetRows.rcloneSub": "Remote z tvojho vlastného rclone.conf",
+  "targetRows.used": "{n} využité",
+  "targetRows.free": "{free} z {total} voľných",
 };
 
 export default sk;

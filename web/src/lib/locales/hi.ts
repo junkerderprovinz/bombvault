@@ -6578,6 +6578,13 @@ const hi: Partial<Translations> = {
   "restoreRequest.approved": "मंज़ूर किया गया। रीस्टोर चल रहा है।",
   "restoreRequest.declined": "अस्वीकार किया गया। कुछ भी रीस्टोर नहीं हुआ।",
   "restoreRequest.settled": "इस अनुरोध का जवाब दिया जा चुका है या यह समाप्त हो गया है।",
+  "targetRows.cloudSub": "Dropbox, Google Drive, OneDrive और अन्य",
+  "targetRows.s3Sub": "Backblaze B2, MinIO, Wasabi या आपका अपना S3",
+  "targetRows.serverSub": "SFTP, rest-server या Hetzner Storage Box",
+  "targetRows.groupSub": "आपके जोड़े गए इंस्टेंस जो स्टोरेज देते हैं",
+  "targetRows.rcloneSub": "आपकी अपनी rclone.conf के रिमोट",
+  "targetRows.used": "{n} उपयोग में",
+  "targetRows.free": "{total} में से {free} खाली",
 };
 
 export default hi;

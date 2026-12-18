@@ -6561,6 +6561,13 @@ const sr: Partial<Translations> = {
   "restoreRequest.approved": "Одобрено. Враћање је у току.",
   "restoreRequest.declined": "Одбијено. Ништа није враћено.",
   "restoreRequest.settled": "На овај захтев је већ одговорено или је истекао.",
+  "targetRows.cloudSub": "Dropbox, Google Drive, OneDrive i drugo",
+  "targetRows.s3Sub": "Backblaze B2, MinIO, Wasabi ili tvoj sopstveni S3",
+  "targetRows.serverSub": "SFTP, rest-server ili Hetzner Storage Box",
+  "targetRows.groupSub": "Skladište koje nude tvoje uparene instance",
+  "targetRows.rcloneSub": "Remote iz tvoje sopstvene rclone.conf",
+  "targetRows.used": "{n} zauzeto",
+  "targetRows.free": "{free} od {total} slobodno",
 };
 
 export default sr;

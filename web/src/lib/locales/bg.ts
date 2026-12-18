@@ -6578,6 +6578,13 @@ const bg: Partial<Translations> = {
   "restoreRequest.approved": "Одобрено. Възстановяването върви.",
   "restoreRequest.declined": "Отказано. Нищо не е възстановено.",
   "restoreRequest.settled": "На тази заявка вече е отговорено или е изтекла.",
+  "targetRows.cloudSub": "Dropbox, Google Drive, OneDrive и още",
+  "targetRows.s3Sub": "Backblaze B2, MinIO, Wasabi или собствен S3",
+  "targetRows.serverSub": "SFTP, rest-server или Hetzner Storage Box",
+  "targetRows.groupSub": "Хранилище, което предлагат сдвоените ти инстанции",
+  "targetRows.rcloneSub": "Remote от собствения ти rclone.conf",
+  "targetRows.used": "{n} заети",
+  "targetRows.free": "{free} от {total} свободни",
 };
 
 export default bg;

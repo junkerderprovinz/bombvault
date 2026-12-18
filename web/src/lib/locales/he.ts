@@ -6567,6 +6567,13 @@ const he: Partial<Translations> = {
   "restoreRequest.approved": "אושר. השחזור רץ.",
   "restoreRequest.declined": "נדחה. שום דבר לא שוחזר.",
   "restoreRequest.settled": "על הבקשה הזו כבר ענו או שהיא פגה.",
+  "targetRows.cloudSub": "Dropbox, Google Drive, OneDrive ועוד",
+  "targetRows.s3Sub": "Backblaze B2, MinIO, Wasabi או S3 משלך",
+  "targetRows.serverSub": "SFTP, rest-server או Hetzner Storage Box",
+  "targetRows.groupSub": "אחסון שהמופעים המזווגים שלך מציעים",
+  "targetRows.rcloneSub": "יעדי remote מקובץ rclone.conf שלך",
+  "targetRows.used": "{n} בשימוש",
+  "targetRows.free": "{free} פנויים מתוך {total}",
 };
 
 export default he;

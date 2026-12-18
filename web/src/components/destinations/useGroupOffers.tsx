@@ -28,7 +28,8 @@ const SETTLED: Partial<Record<NonNullable<SharedOffer["state"]>, TranslationKey>
   joined: "shared.member.joined",
 };
 
-const GROUP = "fromGroup";
+/** The id of the group the tiles stand in. */
+export const FROM_GROUP = "fromGroup";
 const RECEIVER = "receiver:";
 const SHARED = "shared:";
 
@@ -101,7 +102,7 @@ export function useGroupOffers({
     ...receivers.map((r) => ({
       id: RECEIVER + r.memberId,
       label: r.name,
-      group: GROUP,
+      group: FROM_GROUP,
       mark: <IconShieldOn />,
       ...(r.url ? { sub: shownAddress(r.url) } : { status: t("dest.receiver.needsAddress"), hint: needsTip(r) }),
     })),
@@ -111,7 +112,7 @@ export function useGroupOffers({
       return {
         id: SHARED + o.memberId,
         label: offerName(o),
-        group: GROUP,
+        group: FROM_GROUP,
         mark: <IconLink />,
         hint: o.url || settled ? t("shared.offer.tip").replace("{name}", () => o.name) : needsTip(o),
         ...(url ? { sub: shownAddress(url) } : { status: t(settled ?? (o.url ? "shared.offer.asking" : "dest.receiver.needsAddress")) }),
@@ -123,7 +124,7 @@ export function useGroupOffers({
     items.length === 0
       ? undefined
       : {
-          id: GROUP,
+          id: FROM_GROUP,
           title: t("dest.group.fromGroup"),
           badge: { label: t("dest.fit.best"), tone: "ok" },
           hint: [t("dest.groupTip.fromGroup"), offers.length > 0 && t("shared.offer.groupTip")].filter(Boolean).join(" "),

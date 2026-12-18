@@ -6567,6 +6567,13 @@ const el: Partial<Translations> = {
   "restoreRequest.approved": "Εγκρίθηκε. Η επαναφορά εκτελείται.",
   "restoreRequest.declined": "Απορρίφθηκε. Δεν επαναφέρθηκε τίποτα.",
   "restoreRequest.settled": "Αυτό το αίτημα απαντήθηκε ήδη ή έχει λήξει.",
+  "targetRows.cloudSub": "Dropbox, Google Drive, OneDrive και άλλα",
+  "targetRows.s3Sub": "Backblaze B2, MinIO, Wasabi ή δικό σας S3",
+  "targetRows.serverSub": "SFTP, rest-server ή Hetzner Storage Box",
+  "targetRows.groupSub": "Αποθήκευση που προσφέρουν οι συνδεδεμένες σας εγκαταστάσεις",
+  "targetRows.rcloneSub": "Remote από το δικό σας rclone.conf",
+  "targetRows.used": "{n} σε χρήση",
+  "targetRows.free": "{free} από {total} ελεύθερα",
 };
 
 export default el;

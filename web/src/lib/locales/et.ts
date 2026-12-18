@@ -6578,6 +6578,13 @@ const et: Partial<Translations> = {
   "restoreRequest.approved": "Kinnitatud. Taastamine käib.",
   "restoreRequest.declined": "Tagasi lükatud. Midagi ei taastatud.",
   "restoreRequest.settled": "Sellele taotlusele on juba vastatud või see on aegunud.",
+  "targetRows.cloudSub": "Dropbox, Google Drive, OneDrive ja veel",
+  "targetRows.s3Sub": "Backblaze B2, MinIO, Wasabi või sinu enda S3",
+  "targetRows.serverSub": "SFTP, rest-server või Hetzner Storage Box",
+  "targetRows.groupSub": "Salvestusruum, mida sinu seotud instantsid pakuvad",
+  "targetRows.rcloneSub": "Kaugkohad sinu enda rclone.conf-ist",
+  "targetRows.used": "{n} kasutusel",
+  "targetRows.free": "{free} vaba, kokku {total}",
 };
 
 export default et;

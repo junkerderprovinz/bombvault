@@ -6578,6 +6578,13 @@ const gl: Partial<Translations> = {
   "restoreRequest.approved": "Aprobada. A restauración está en marcha.",
   "restoreRequest.declined": "Rexeitada. Non se restaurou nada.",
   "restoreRequest.settled": "Esta solicitude xa foi respondida ou caducou.",
+  "targetRows.cloudSub": "Dropbox, Google Drive, OneDrive e máis",
+  "targetRows.s3Sub": "Backblaze B2, MinIO, Wasabi ou o teu propio S3",
+  "targetRows.serverSub": "SFTP, rest-server ou unha Hetzner Storage Box",
+  "targetRows.groupSub": "Almacenamento que ofrecen as túas instancias emparelladas",
+  "targetRows.rcloneSub": "Remotos do teu propio rclone.conf",
+  "targetRows.used": "{n} en uso",
+  "targetRows.free": "{free} libres de {total}",
 };
 
 export default gl;

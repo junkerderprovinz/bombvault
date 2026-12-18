@@ -6565,6 +6565,13 @@ const es: Partial<Translations> = {
   "restoreRequest.approved": "Aprobada. La restauración está en marcha.",
   "restoreRequest.declined": "Rechazada. No se restauró nada.",
   "restoreRequest.settled": "Esta solicitud ya se respondió o ha caducado.",
+  "targetRows.cloudSub": "Dropbox, Google Drive, OneDrive y más",
+  "targetRows.s3Sub": "Backblaze B2, MinIO, Wasabi o tu propio S3",
+  "targetRows.serverSub": "SFTP, rest-server o una Hetzner Storage Box",
+  "targetRows.groupSub": "Almacenamiento que ofrecen tus instancias emparejadas",
+  "targetRows.rcloneSub": "Remotos de tu propio rclone.conf",
+  "targetRows.used": "{n} en uso",
+  "targetRows.free": "{free} libres de {total}",
 };
 
 export default es;

@@ -6567,6 +6567,13 @@ const hu: Partial<Translations> = {
   "restoreRequest.approved": "Jóváhagyva. A visszaállítás fut.",
   "restoreRequest.declined": "Elutasítva. Semmi sem lett visszaállítva.",
   "restoreRequest.settled": "Erre a kérésre már válaszoltak, vagy lejárt.",
+  "targetRows.cloudSub": "Dropbox, Google Drive, OneDrive és mások",
+  "targetRows.s3Sub": "Backblaze B2, MinIO, Wasabi vagy a saját S3-ad",
+  "targetRows.serverSub": "SFTP, rest-server vagy egy Hetzner Storage Box",
+  "targetRows.groupSub": "A párosított példányaid által kínált tárhely",
+  "targetRows.rcloneSub": "A saját rclone.conf távoli helyei",
+  "targetRows.used": "{n} foglalt",
+  "targetRows.free": "{free} szabad, összesen {total}",
 };
 
 export default hu;

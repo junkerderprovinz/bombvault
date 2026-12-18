@@ -6577,6 +6577,13 @@ const lt: Partial<Translations> = {
   "restoreRequest.approved": "Patvirtinta. Atkūrimas vyksta.",
   "restoreRequest.declined": "Atmesta. Niekas neatkurta.",
   "restoreRequest.settled": "Į šią užklausą jau atsakyta arba ji nebegalioja.",
+  "targetRows.cloudSub": "Dropbox, Google Drive, OneDrive ir kita",
+  "targetRows.s3Sub": "Backblaze B2, MinIO, Wasabi arba tavo paties S3",
+  "targetRows.serverSub": "SFTP, rest-server arba Hetzner Storage Box",
+  "targetRows.groupSub": "Saugykla, kurią siūlo tavo susietos instancijos",
+  "targetRows.rcloneSub": "Nuotolinės vietos iš tavo rclone.conf",
+  "targetRows.used": "{n} naudojama",
+  "targetRows.free": "{free} iš {total} laisva",
 };
 
 export default lt;

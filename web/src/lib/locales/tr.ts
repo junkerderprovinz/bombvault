@@ -6566,6 +6566,13 @@ const tr: Partial<Translations> = {
   "restoreRequest.approved": "Onaylandı. Geri yükleme sürüyor.",
   "restoreRequest.declined": "Reddedildi. Hiçbir şey geri yüklenmedi.",
   "restoreRequest.settled": "Bu isteğe zaten yanıt verilmiş ya da süresi dolmuş.",
+  "targetRows.cloudSub": "Dropbox, Google Drive, OneDrive ve daha fazlası",
+  "targetRows.s3Sub": "Backblaze B2, MinIO, Wasabi ya da kendi S3'ün",
+  "targetRows.serverSub": "SFTP, rest-server ya da bir Hetzner Storage Box",
+  "targetRows.groupSub": "Eşleştirdiğin örneklerin sunduğu depolama",
+  "targetRows.rcloneSub": "Kendi rclone.conf dosyandaki uzak hedefler",
+  "targetRows.used": "{n} kullanımda",
+  "targetRows.free": "{total} içinde {free} boş",
 };
 
 export default tr;

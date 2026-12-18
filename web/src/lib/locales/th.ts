@@ -6567,6 +6567,13 @@ const th: Partial<Translations> = {
   "restoreRequest.approved": "อนุมัติแล้ว กำลังกู้คืน",
   "restoreRequest.declined": "ปฏิเสธแล้ว ไม่มีอะไรถูกกู้คืน",
   "restoreRequest.settled": "คำขอนี้ตอบไปแล้วหรือหมดอายุแล้ว",
+  "targetRows.cloudSub": "Dropbox, Google Drive, OneDrive และอื่น ๆ",
+  "targetRows.s3Sub": "Backblaze B2, MinIO, Wasabi หรือ S3 ของคุณเอง",
+  "targetRows.serverSub": "SFTP, rest-server หรือ Hetzner Storage Box",
+  "targetRows.groupSub": "พื้นที่เก็บข้อมูลที่อินสแตนซ์ที่จับคู่ไว้เสนอให้",
+  "targetRows.rcloneSub": "รีโมตจาก rclone.conf ของคุณเอง",
+  "targetRows.used": "ใช้ไป {n}",
+  "targetRows.free": "ว่าง {free} จาก {total}",
 };
 
 export default th;

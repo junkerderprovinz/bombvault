@@ -6565,6 +6565,13 @@ const ru: Partial<Translations> = {
   "restoreRequest.approved": "Одобрено. Восстановление идёт.",
   "restoreRequest.declined": "Отклонено. Ничего не восстановлено.",
   "restoreRequest.settled": "На этот запрос уже ответили, или он истёк.",
+  "targetRows.cloudSub": "Dropbox, Google Drive, OneDrive и другие",
+  "targetRows.s3Sub": "Backblaze B2, MinIO, Wasabi или свой S3",
+  "targetRows.serverSub": "SFTP, rest-server или Hetzner Storage Box",
+  "targetRows.groupSub": "Хранилище, которое предлагают ваши связанные экземпляры",
+  "targetRows.rcloneSub": "Remote из вашего собственного rclone.conf",
+  "targetRows.used": "занято {n}",
+  "targetRows.free": "свободно {free} из {total}",
 };
 
 export default ru;

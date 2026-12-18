@@ -6566,6 +6566,13 @@ const sv: Partial<Translations> = {
   "restoreRequest.approved": "Godkänd. Återställningen pågår.",
   "restoreRequest.declined": "Avslagen. Inget återställdes.",
   "restoreRequest.settled": "Den här förfrågan har redan besvarats eller gått ut.",
+  "targetRows.cloudSub": "Dropbox, Google Drive, OneDrive och fler",
+  "targetRows.s3Sub": "Backblaze B2, MinIO, Wasabi eller din egen S3",
+  "targetRows.serverSub": "SFTP, rest-server eller en Hetzner Storage Box",
+  "targetRows.groupSub": "Lagring som dina parkopplade instanser erbjuder",
+  "targetRows.rcloneSub": "Remotes från din egen rclone.conf",
+  "targetRows.used": "{n} används",
+  "targetRows.free": "{free} av {total} ledigt",
 };
 
 export default sv;

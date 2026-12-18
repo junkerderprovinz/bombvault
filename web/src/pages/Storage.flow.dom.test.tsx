@@ -520,11 +520,11 @@ describe("entries that differ", () => {
 });
 
 describe("adding a storage location", () => {
-  async function open(): Promise<HTMLElement> {
+  async function open(tile = "NAS or server", ready = /^rest-server/): Promise<HTMLElement> {
     await renderPage();
-    await click(screen.getByRole("button", { name: "Add storage location" }));
+    await click(await screen.findByRole("button", { name: new RegExp(`^${tile}`) }));
     const window = await screen.findByRole("dialog", { name: "Add storage location" });
-    await within(window).findByRole("button", { name: /^rest-server/ });
+    await within(window).findByRole("button", { name: ready });
     return window;
   }
 
@@ -532,26 +532,35 @@ describe("adding a storage location", () => {
     return [...window.querySelectorAll(".glim-provider-pick button")].map((b) => (b.textContent ?? "").trim());
   }
 
-  it("opens from the list's own button with the providers in the catalog's groups, a local folder first and an own rclone configuration last", async () => {
-    const window = await open();
+  it.each([
+    ["Cloud storage", "Google Drive", "Cloud storage", ["Google Drive"]],
+    ["S3 service", "Backblaze B2", "S3 service", ["Backblaze B2", "Wasabi", "Custom S3"]],
+    ["NAS or server", "rest-server", "NAS or server", ["rest-server"]],
+  ])("opens from the %s tile on that group's providers only", async (tile, ready, heading, tiles) => {
+    const window = await open(tile, new RegExp(`^${ready}`));
 
-    const groups = within(window).getAllByRole("heading", { level: 3 }).map((h) => h.textContent ?? "");
-    expect(groups).toEqual(["Local", "Cloud storage", "S3 service", "NAS or server", "Own rclone configuration"]);
-    expect(tileNames(window)).toEqual(["Local folder", "Google Drive", "Backblaze B2", "Wasabi", "Custom S3", "rest-server", "Rclone"]);
+    expect(within(window).getAllByRole("heading", { level: 3 }).map((h) => h.textContent ?? "")).toEqual([heading]);
+    expect(tileNames(window)).toEqual(tiles);
   });
 
   it("puts Custom S3 last among the S3 services, as the tile that takes any of them", async () => {
-    const window = await open();
-    const section = within(window).getByRole("heading", { name: "S3 service" }).closest("section") as HTMLElement;
-    expect(tileNames(section).at(-1)).toBe("Custom S3");
+    const window = await open("S3 service", /^Backblaze B2/);
+    expect(tileNames(window).at(-1)).toBe("Custom S3");
+  });
+
+  it("goes straight to the sign-in from the local folder tile", async () => {
+    await renderPage();
+    await click(await screen.findByRole("button", { name: /^Local folder/ }));
+    const window = await screen.findByRole("dialog", { name: "Add storage location" });
+
+    expect(within(window).getByText("Sign in to Local folder")).toBeTruthy();
   });
 
   it("saves a pasted rclone configuration and lists its remotes", async () => {
     getRclone.mockResolvedValue({ ok: true, remotes: ["b2"] });
     setRclone.mockResolvedValue({ ok: true });
-    const picker = await open();
-    await waitFor(() => expect(tileNames(picker)).toContain("Rcloneb2"));
-    await click(within(picker).getByRole("button", { name: /^Rclone/ }));
+    await renderPage();
+    await click(await screen.findByRole("button", { name: /^Own rclone configuration/ }));
 
     const window = await screen.findByRole("dialog", { name: "Add storage location" });
     expect(within(window).getByText("b2")).toBeTruthy();
@@ -566,7 +575,7 @@ describe("adding a storage location", () => {
     expect(await within(window).findByText("nas")).toBeTruthy();
     expect((paste as HTMLTextAreaElement).value).toBe("");
     await click(within(window).getByRole("button", { name: "Back" }));
-    expect(tileNames(await screen.findByRole("dialog", { name: "Add storage location" }))).toContain("Rcloneb2, nas");
+    expect(screen.queryByRole("dialog", { name: "Add storage location" })).toBeNull();
   });
 
   it("keeps a storage a paired instance offers as a choice, and fills its sign-in", async () => {
@@ -578,7 +587,7 @@ describe("adding a storage location", () => {
       ok: true,
       login: { name: "tower-2", url: "https://tower-2.local:8000/cellar", user: "cellar", password: "s3cret" },
     });
-    const window = await open();
+    const window = await open("From your group", /^tower-2/);
 
     expect(within(window).getByText("From your group")).toBeTruthy();
     await click(within(window).getByRole("button", { name: /^tower-2/ }));
@@ -593,7 +602,7 @@ describe("adding a storage location", () => {
       offers: [{ memberId: "m-tower", name: "tower-2", url: "https://tower-2.local:8001/shared", needsAddress: false }],
     });
     vi.mocked(api.joinSharedRepo).mockResolvedValue({ ok: true, state: "asked" });
-    const window = await open();
+    const window = await open("From your group", /^Shared repository on tower-2/);
 
     await click(within(window).getByRole("button", { name: /^Shared repository on tower-2/ }));
 
@@ -607,9 +616,9 @@ describe("adding a storage location", () => {
       ok: true,
       receivers: [{ memberId: "m-tower", name: "tower-2", needsAddress: false, needsHost: true }],
     });
-    const window = await open();
+    const window = await open("From your group", /Cancel/);
 
-    expect(within(window).getByLabelText(en["dest.receiver.needsHostTip"])).toBeTruthy();
+    expect(await within(window).findByLabelText(en["dest.receiver.needsHostTip"])).toBeTruthy();
     expect(within(window).queryByLabelText(en["dest.receiver.needsAddressTip"])).toBeNull();
   });
 
@@ -634,7 +643,7 @@ describe("adding a storage location", () => {
     await click(within(window).getByRole("button", { name: "Back" }));
     expect(within(window).getByText("Sign in to Rest server")).toBeTruthy();
     await click(within(window).getByRole("button", { name: "Back" }));
-    expect(tileNames(window)).toContain("Local folder");
+    expect(tileNames(window)).toEqual(["rest-server"]);
   });
 
   it("asks last which sections use the new place and switches it on for exactly those", async () => {

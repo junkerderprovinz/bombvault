@@ -161,6 +161,22 @@ export function fillOf(capacity: StorageLocationCapacity): Fill {
   return { state: "measured", share, weeks, warn: weeksToFull < FORECAST_WARN_WEEKS };
 }
 
+export interface Space {
+  used: number;
+  free: number;
+  total: number;
+  /** The used part of the whole, from 0 to 1. */
+  share: number;
+}
+
+/** spaceOf reads the used and free room of a measured volume, or null where
+ *  the size of the place is not known. */
+export function spaceOf({ usedBytes, totalBytes, freeBytes }: StorageLocationCapacity): Space | null {
+  if (usedBytes === undefined || !totalBytes) return null;
+  const free = Math.max(0, freeBytes ?? totalBytes - usedBytes);
+  return { used: usedBytes, free, total: totalBytes, share: Math.min(1, Math.max(0, usedBytes / totalBytes)) };
+}
+
 /** How much a location holds: what is used of its volume where that was
  *  measured, else what its repositories held at their last sample. */
 export function amountText(t: T, capacity: StorageLocationCapacity): string {

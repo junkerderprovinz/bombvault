@@ -6567,6 +6567,13 @@ const da: Partial<Translations> = {
   "restoreRequest.approved": "Godkendt. Gendannelsen kører.",
   "restoreRequest.declined": "Afvist. Intet blev gendannet.",
   "restoreRequest.settled": "Denne anmodning er allerede besvaret eller udløbet.",
+  "targetRows.cloudSub": "Dropbox, Google Drive, OneDrive og flere",
+  "targetRows.s3Sub": "Backblaze B2, MinIO, Wasabi eller din egen S3",
+  "targetRows.serverSub": "SFTP, rest-server eller en Hetzner Storage Box",
+  "targetRows.groupSub": "Lager, som dine parrede instanser tilbyder",
+  "targetRows.rcloneSub": "Remotes fra din egen rclone.conf",
+  "targetRows.used": "{n} i brug",
+  "targetRows.free": "{free} af {total} ledig",
 };
 
 export default da;

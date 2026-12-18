@@ -6809,6 +6809,13 @@ export const en = {
   "errorCode.cloud-sign-in.next": "Sign in again in the storage location.",
   "errorCode.certificate.what": "The server's certificate is not trusted.",
   "errorCode.certificate.next": "Check the certificate and the address of the server.",
+  "targetRows.cloudSub": "Dropbox, Google Drive, OneDrive and more",
+  "targetRows.s3Sub": "Backblaze B2, MinIO, Wasabi or your own S3",
+  "targetRows.serverSub": "SFTP, rest-server or a Hetzner Storage Box",
+  "targetRows.groupSub": "Storage your paired instances offer",
+  "targetRows.rcloneSub": "Remotes from your own rclone.conf",
+  "targetRows.used": "{n} in use",
+  "targetRows.free": "{free} of {total} free",
 } as const;
 
 export type TranslationKey = keyof typeof en;
@@ -13437,6 +13444,13 @@ export const de: Translations = {
   "errorCode.cloud-sign-in.next": "Melde dich im Speicherort neu an.",
   "errorCode.certificate.what": "Dem Zertifikat des Servers wird nicht vertraut.",
   "errorCode.certificate.next": "Prüfe das Zertifikat und die Adresse des Servers.",
+  "targetRows.cloudSub": "Dropbox, Google Drive, OneDrive und mehr",
+  "targetRows.s3Sub": "Backblaze B2, MinIO, Wasabi oder dein eigenes S3",
+  "targetRows.serverSub": "SFTP, rest-server oder eine Hetzner Storage Box",
+  "targetRows.groupSub": "Speicher, den deine gekoppelten Instanzen anbieten",
+  "targetRows.rcloneSub": "Remotes aus deiner eigenen rclone.conf",
+  "targetRows.used": "{n} belegt",
+  "targetRows.free": "{free} von {total} frei",
 };
 
 // Locale registry: 42 languages. en is the source of truth, and

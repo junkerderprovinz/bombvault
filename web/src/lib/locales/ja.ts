@@ -6557,6 +6557,13 @@ const ja: Partial<Translations> = {
   "restoreRequest.approved": "承認しました。復元を実行中です。",
   "restoreRequest.declined": "却下しました。何も復元されていません。",
   "restoreRequest.settled": "このリクエストはすでに回答済みか、失効しています。",
+  "targetRows.cloudSub": "Dropbox、Google Drive、OneDrive など",
+  "targetRows.s3Sub": "Backblaze B2、MinIO、Wasabi、または自分の S3",
+  "targetRows.serverSub": "SFTP、rest-server、Hetzner Storage Box",
+  "targetRows.groupSub": "ペアリングしたインスタンスが提供するストレージ",
+  "targetRows.rcloneSub": "自分の rclone.conf のリモート",
+  "targetRows.used": "{n} 使用中",
+  "targetRows.free": "{total} 中 {free} 空き",
 };
 
 export default ja;

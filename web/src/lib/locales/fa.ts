@@ -6578,6 +6578,13 @@ const fa: Partial<Translations> = {
   "restoreRequest.approved": "تأیید شد. بازیابی در حال اجراست.",
   "restoreRequest.declined": "رد شد. چیزی بازیابی نشد.",
   "restoreRequest.settled": "به این درخواست قبلاً پاسخ داده شده یا منقضی شده است.",
+  "targetRows.cloudSub": "Dropbox، Google Drive، OneDrive و بیشتر",
+  "targetRows.s3Sub": "Backblaze B2، MinIO، Wasabi یا S3 خودتان",
+  "targetRows.serverSub": "SFTP، rest-server یا یک Hetzner Storage Box",
+  "targetRows.groupSub": "فضایی که نمونه‌های جفت‌شده‌ات ارائه می‌دهند",
+  "targetRows.rcloneSub": "remoteهای rclone.conf خودت",
+  "targetRows.used": "{n} در حال استفاده",
+  "targetRows.free": "{free} از {total} آزاد",
 };
 
 export default fa;

@@ -6568,6 +6568,13 @@ const ar: Partial<Translations> = {
   "restoreRequest.approved": "تمت الموافقة. الاستعادة قيد التنفيذ.",
   "restoreRequest.declined": "تم الرفض. لم يُستعد شيء.",
   "restoreRequest.settled": "سبق الرد على هذا الطلب أو انتهت صلاحيته.",
+  "targetRows.cloudSub": "Dropbox وGoogle Drive وOneDrive والمزيد",
+  "targetRows.s3Sub": "Backblaze B2 وMinIO وWasabi أو S3 الخاص بك",
+  "targetRows.serverSub": "SFTP أو rest-server أو Hetzner Storage Box",
+  "targetRows.groupSub": "مساحة تخزين تقدمها نسخك المقترنة",
+  "targetRows.rcloneSub": "وحدات remote من ملف rclone.conf الخاص بك",
+  "targetRows.used": "{n} مستخدم",
+  "targetRows.free": "{free} متاح من {total}",
 };
 
 export default ar;

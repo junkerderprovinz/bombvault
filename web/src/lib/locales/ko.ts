@@ -6557,6 +6557,13 @@ const ko: Partial<Translations> = {
   "restoreRequest.approved": "승인했습니다. 복원이 진행 중입니다.",
   "restoreRequest.declined": "거절했습니다. 아무것도 복원되지 않았습니다.",
   "restoreRequest.settled": "이 요청은 이미 답했거나 만료되었습니다.",
+  "targetRows.cloudSub": "Dropbox, Google Drive, OneDrive 등",
+  "targetRows.s3Sub": "Backblaze B2, MinIO, Wasabi 또는 내 S3",
+  "targetRows.serverSub": "SFTP, rest-server 또는 Hetzner Storage Box",
+  "targetRows.groupSub": "연결된 인스턴스가 제공하는 저장소",
+  "targetRows.rcloneSub": "내 rclone.conf의 리모트",
+  "targetRows.used": "{n} 사용 중",
+  "targetRows.free": "{total} 중 {free} 남음",
 };
 
 export default ko;

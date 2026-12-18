@@ -6578,6 +6578,13 @@ const ca: Partial<Translations> = {
   "restoreRequest.approved": "Aprovada. La restauració està en marxa.",
   "restoreRequest.declined": "Rebutjada. No s'ha restaurat res.",
   "restoreRequest.settled": "Aquesta sol·licitud ja s'ha respost o ha caducat.",
+  "targetRows.cloudSub": "Dropbox, Google Drive, OneDrive i més",
+  "targetRows.s3Sub": "Backblaze B2, MinIO, Wasabi o el teu propi S3",
+  "targetRows.serverSub": "SFTP, rest-server o una Hetzner Storage Box",
+  "targetRows.groupSub": "Emmagatzematge que ofereixen les teves instàncies emparellades",
+  "targetRows.rcloneSub": "Remots del teu propi rclone.conf",
+  "targetRows.used": "{n} en ús",
+  "targetRows.free": "{free} de {total} lliures",
 };
 
 export default ca;

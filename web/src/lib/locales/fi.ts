@@ -6567,6 +6567,13 @@ const fi: Partial<Translations> = {
   "restoreRequest.approved": "Hyväksytty. Palautus on käynnissä.",
   "restoreRequest.declined": "Hylätty. Mitään ei palautettu.",
   "restoreRequest.settled": "Tähän pyyntöön on jo vastattu tai se on vanhentunut.",
+  "targetRows.cloudSub": "Dropbox, Google Drive, OneDrive ja muut",
+  "targetRows.s3Sub": "Backblaze B2, MinIO, Wasabi tai oma S3",
+  "targetRows.serverSub": "SFTP, rest-server tai Hetzner Storage Box",
+  "targetRows.groupSub": "Pariliitettyjen instanssiesi tarjoama tallennustila",
+  "targetRows.rcloneSub": "Oman rclone.conf-tiedostosi remotet",
+  "targetRows.used": "{n} käytössä",
+  "targetRows.free": "{free} vapaana, yhteensä {total}",
 };
 
 export default fi;

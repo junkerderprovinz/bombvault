@@ -6577,6 +6577,13 @@ const id: Partial<Translations> = {
   "restoreRequest.approved": "Disetujui. Pemulihan sedang berjalan.",
   "restoreRequest.declined": "Ditolak. Tidak ada yang dipulihkan.",
   "restoreRequest.settled": "Permintaan ini sudah dijawab atau sudah kedaluwarsa.",
+  "targetRows.cloudSub": "Dropbox, Google Drive, OneDrive, dan lainnya",
+  "targetRows.s3Sub": "Backblaze B2, MinIO, Wasabi, atau S3 milik Anda sendiri",
+  "targetRows.serverSub": "SFTP, rest-server, atau Hetzner Storage Box",
+  "targetRows.groupSub": "Penyimpanan yang ditawarkan instans yang Anda pasangkan",
+  "targetRows.rcloneSub": "Remote dari rclone.conf milik Anda sendiri",
+  "targetRows.used": "{n} terpakai",
+  "targetRows.free": "{free} dari {total} kosong",
 };
 
 export default id;

@@ -205,7 +205,7 @@ test.describe("on the desktop", () => {
     await stageStorage(page, 1280);
     await page.goto("/storage");
     const row = page.getByRole("listitem").filter({ has: page.getByRole("link", { name: B2.name }) });
-    await expect(row).toContainText("Genutzt von Ordner");
+    await expect(row).toContainText(B2.where);
     await expect(row).toContainText("Größe unbekannt");
     // Anywhere on the row, not only on the name.
     await row.click();
@@ -300,11 +300,10 @@ test.describe("on the desktop", () => {
   test("a storage location is added in one window, from the provider to the sections that use it", async ({ page }) => {
     const staged = await stageStorage(page, 1280);
     await page.goto("/storage");
-    await page.locator('[data-search-card="Speicherorte"]').getByRole("button", { name: "Speicherort hinzufügen" }).click();
+    await page.locator('[data-search-card="Speicherort hinzufügen"]').getByRole("button", { name: /^NAS oder Server/ }).click();
     const window = page.getByRole("dialog", { name: "Speicherort hinzufügen" });
-    await expect(window.getByText("Aus deiner Gruppe")).toBeVisible();
-    // A folder on this host comes first among the providers.
-    await expect(window.locator(".glim-provider-pick button").nth(1)).toContainText("Lokaler Ordner");
+    // The tile opens the window on its own group of providers.
+    await expect(window.locator(".glim-provider-pick button")).toContainText(["Hetzner Storage Box", "rest-server"]);
 
     await expect(window.getByRole("searchbox")).toHaveCount(0);
     await window.getByRole("button", { name: /^rest-server/ }).click();
