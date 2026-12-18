@@ -3723,6 +3723,15 @@ a.glim-version-license {
   flex: 0 1 18rem;
   min-width: min(100%, 12rem);
 }
+.glim-backup-band-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+.glim-backup-band-field .glim-backup-band-buttons {
+  margin-top: var(--space-3);
+}
 
 /* The self-backup card: a status band with the switch and the bar of kept
    backups, and three tiles under it. */

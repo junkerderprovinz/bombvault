@@ -205,7 +205,7 @@ export function ConfigSettingsCard({
               )}
             </Tile>
             <Tile label={t("autoBackupCard.tileKeep")} hint={t("autoBackupCard.keepHint")}>
-              <span className="glim-self-value">{keep > 0 ? t("autoBackupCard.keepValue", keep) : "-"}</span>
+              <span className="glim-self-value">{keep > 0 ? t("autoBackupCard.keepValue", keep) : t("placement.followsDefault")}</span>
             </Tile>
           </div>
         )}

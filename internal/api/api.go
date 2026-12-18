@@ -333,6 +333,8 @@ func (h *Handler) Router() http.Handler {
 	// kit's class of payload, so where a password is set a paired phone's
 	// session does not reach it (requireSignIn).
 	mux.HandleFunc("GET /api/settings/export", h.handleExportSettings)
+	mux.HandleFunc("GET /api/settings/backup-password", h.handleGetBackupPassword)
+	mux.HandleFunc("PUT /api/settings/backup-password", h.handlePutBackupPassword)
 	// The support bundle, on neither authGate allowlist and behind
 	// requireSignIn inside the handler like the recovery kit.
 	mux.HandleFunc("GET /api/diagnostics", h.handleDiagnostics)

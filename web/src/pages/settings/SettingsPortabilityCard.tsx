@@ -7,7 +7,9 @@ import { IconImport } from "../../components/glyphs";
 import {
   excludeFromTarget,
   exportSettings,
+  getBackupPassword,
   importSettingsPreview,
+  putBackupPassword,
   type ImportSettingsResponse,
   type ImportSettingsSummary,
   type NewTargetExclusion,
@@ -22,7 +24,7 @@ import { importProblemText } from "../../lib/importProblems";
 import { settingsLocked } from "../../lib/settingsBackup";
 import { placementErrorText } from "../../lib/placementCodes";
 import { placementChanged } from "../../lib/placementEvents";
-import { useRef, useState, type Dispatch, type SetStateAction } from "react";
+import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
 
 const IMPORT_GROUP_KEYS: Record<string, TranslationKey> = {
   domains: "settings.domains",
@@ -64,6 +66,9 @@ export function SettingsPortabilityCard({
   // With a password the file carries the credentials, locked with it.
   const [exportPassword, setExportPassword] = useState("");
   const [exportConfirmed, setExportConfirmed] = useState(false);
+  // The server keeps a password of its own that seals an export when none is typed.
+  const [locked, setLocked] = useState(false);
+  const [keeping, setKeeping] = useState(false);
   const [importPassword, setImportPassword] = useState("");
   // The text of a picked file that is locked and waits for its password.
   const [lockedText, setLockedText] = useState<string | null>(null);
@@ -101,6 +106,35 @@ export function SettingsPortabilityCard({
     setImportDone(false);
     setExclusions({});
     if (fileInputRef.current) fileInputRef.current.value = "";
+  }
+
+  useEffect(() => {
+    let alive = true;
+    getBackupPassword()
+      .then((res) => {
+        if (alive && res.ok) setLocked(!!res.locked);
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  async function keepPassword(password: string) {
+    setKeeping(true);
+    try {
+      const res = await putBackupPassword(password);
+      if (res.ok) {
+        setLocked(!!res.locked);
+        setExportPassword("");
+      } else {
+        push(res.error ?? t("settings.error"), "fail");
+      }
+    } catch (err) {
+      push(err instanceof Error ? err.message : String(err), "fail");
+    } finally {
+      setKeeping(false);
+    }
   }
 
   async function handleExport() {
@@ -240,6 +274,21 @@ export function SettingsPortabilityCard({
         exportBlocked={exportBlocked}
         exportShake={shake.export || 0}
         importShake={shake.chooseFile || 0}
+        stored={{
+          locked,
+          busy: keeping,
+          onKeep: (password) => void keepPassword(password),
+          onRemove: () => void keepPassword(""),
+          text: {
+            title: t("settingsTransfer.storedTitle"),
+            info: t("settingsTransfer.storedInfo"),
+            keep: t("settingsTransfer.keep"),
+            change: t("settingsTransfer.change"),
+            save: t("settingsTransfer.save"),
+            cancel: t("settingsIO.cancel"),
+            remove: t("settingsTransfer.remove"),
+          },
+        }}
       >
         <input
           ref={fileInputRef}

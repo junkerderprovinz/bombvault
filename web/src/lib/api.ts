@@ -2521,6 +2521,20 @@ export function putSettings(settings: Settings, revision?: string): Promise<PutS
   });
 }
 
+export interface BackupPasswordState extends OkEnvelope {
+  locked?: boolean;
+}
+
+/** GET /api/settings/backup-password: whether the server keeps a password that seals every export. */
+export function getBackupPassword(): Promise<BackupPasswordState> {
+  return fetchJSON("/api/settings/backup-password");
+}
+
+/** PUT /api/settings/backup-password: keeps the password on the server, or removes it when empty. */
+export function putBackupPassword(password: string): Promise<BackupPasswordState> {
+  return fetchJSON("/api/settings/backup-password", { method: "PUT", body: JSON.stringify({ password }) });
+}
+
 /**
  * GET /api/settings/export — fetch the portable settings file and trigger a
  * browser download of bombvault-settings-<date>.json. Returns null on success, or

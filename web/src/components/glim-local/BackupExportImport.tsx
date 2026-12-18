@@ -1,7 +1,8 @@
 // Stands in for the body of GlimStone's BackupCard until the package ships it.
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { PasswordField } from "@glimstone/react/PasswordField";
 import { Button } from "../Button";
+import { ConfirmButton } from "../ConfirmButton";
 import { IconExport, IconImport } from "../glyphs";
 
 export type BackupExportImportText = {
@@ -20,6 +21,24 @@ export type BackupExportImportText = {
   /** The translation keys behind the two labels, which pick their glyphs in glyph mode. */
   exportKey: string;
   importKey: string;
+};
+
+/** The password the server keeps, which seals an export when none is typed. */
+export type StoredPassword = {
+  locked: boolean;
+  busy?: boolean;
+  /** Keeps the typed password, or replaces the stored one. */
+  onKeep: (password: string) => void;
+  onRemove: () => void;
+  text: {
+    title: string;
+    info: string;
+    keep: string;
+    change: string;
+    save: string;
+    cancel: string;
+    remove: string;
+  };
 };
 
 function Lock() {
@@ -49,6 +68,7 @@ export function BackupExportImport({
   exportBlocked = false,
   exportShake = 0,
   importShake = 0,
+  stored,
   children,
 }: {
   text: BackupExportImportText;
@@ -65,27 +85,68 @@ export function BackupExportImport({
   /** Replays the shake of a refused export or import when it changes. */
   exportShake?: number;
   importShake?: number;
+  stored?: StoredPassword;
   children?: ReactNode;
 }) {
+  const [changing, setChanging] = useState(false);
+  const [confirmed, setConfirmed] = useState(false);
+  const showStored = !!stored?.locked && !changing;
+  const ready = password !== "" && confirmed;
+
+  function leaveChange() {
+    setChanging(false);
+    onPassword("");
+  }
+
   return (
     <div className="flex flex-col gap-4">
       <div data-glim="backup-band" className="glim-backup-band">
         <Lock />
         <div className="glim-backup-band-text">
-          <p className="glim-backup-band-title">{password ? text.sealed : text.open}</p>
-          <p className="glim-backup-band-info">{text.info}</p>
+          <p className="glim-backup-band-title">{showStored ? stored.text.title : password ? text.sealed : text.open}</p>
+          <p className="glim-backup-band-info">{showStored ? stored.text.info : text.info}</p>
         </div>
-        <div className="glim-backup-band-field">
-          <PasswordField
-            width="fill"
-            aria-label={text.password}
-            value={password}
-            autoComplete="new-password"
-            onChange={(e) => onPassword(e.currentTarget.value)}
-            confirm
-            onConfirmedChange={onConfirmed}
-          />
-        </div>
+        {showStored ? (
+          <div className="glim-backup-band-field glim-backup-band-buttons">
+            <Button label={stored.text.change} labelKey="settingsTransfer.change" onClick={() => setChanging(true)} disabled={stored.busy} />
+            <ConfirmButton
+              label={stored.text.remove}
+              labelKey="settingsTransfer.remove"
+              verb="remove"
+              onConfirm={stored.onRemove}
+              disabled={stored.busy}
+            />
+          </div>
+        ) : (
+          <div className="glim-backup-band-field">
+            <PasswordField
+              width="fill"
+              aria-label={text.password}
+              value={password}
+              autoComplete="new-password"
+              onChange={(e) => onPassword(e.currentTarget.value)}
+              confirm
+              onConfirmedChange={(same) => {
+                setConfirmed(same);
+                onConfirmed?.(same);
+              }}
+            />
+            {stored && (
+              <div className="glim-backup-band-buttons">
+                {changing && <Button label={stored.text.cancel} labelKey="settingsIO.cancel" onClick={leaveChange} />}
+                <Button
+                  label={changing ? stored.text.save : stored.text.keep}
+                  labelKey={changing ? "settingsTransfer.save" : "settingsTransfer.keep"}
+                  onClick={() => {
+                    stored.onKeep(password);
+                    setChanging(false);
+                  }}
+                  disabled={!ready || stored.busy}
+                />
+              </div>
+            )}
+          </div>
+        )}
       </div>
       {children}
       <div className="glim-backup-actions">

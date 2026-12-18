@@ -107,6 +107,13 @@ describe("the self-backup card", () => {
     expect(screen.getByText("7 backups")).toBeTruthy();
   });
 
+  it("says the keep rule is the shared one when no number is set", () => {
+    stored.retentionKeepLast = 0;
+    show({ item: { lastBackup: 0, effectiveSchedule: { kind: "none", spec: "" } } as BackupItem });
+    expect(screen.getByText(en["placement.followsDefault"])).toBeTruthy();
+    stored.retentionKeepLast = 7;
+  });
+
   it("hides the tiles while the self-backup is off", () => {
     const toggle = show();
     fireEvent.click(toggle);
