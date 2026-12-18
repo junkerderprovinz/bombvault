@@ -16,6 +16,7 @@ func TestAnInstanceSaysWhereItRuns(t *testing.T) {
 		want     string
 	}{
 		{"the desktop app", platform.Desktop{}, config.ModeFull, "desktop"},
+		{"a phone", platform.Android{}, config.ModeFull, "desktop"},
 		{"the rescue stick", platform.Rescue{}, config.ModeFull, "desktop"},
 		{"a container on Unraid", platform.Unraid{}, config.ModeFull, "container"},
 		{"a container on any other host", platform.Generic{}, config.ModeFull, "container"},

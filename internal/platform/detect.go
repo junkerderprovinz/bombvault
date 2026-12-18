@@ -19,7 +19,7 @@ import (
 func Detect(_ context.Context, override, flashDir string) Kind {
 	if override != "" {
 		switch Kind(override) {
-		case KindUnraid, KindTrueNAS, KindGeneric:
+		case KindUnraid, KindTrueNAS, KindGeneric, KindAndroid:
 			return Kind(override)
 		default:
 			log.Printf("platform: unrecognized PLATFORM=%q, falling back to %q", override, KindGeneric) //nolint:gosec // G706: override is %q-quoted

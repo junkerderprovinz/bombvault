@@ -19,6 +19,9 @@ const (
 	// KindRescue is BombVault Rescue, started from its stick. Detect never
 	// returns it either.
 	KindRescue Kind = "rescue"
+	// KindAndroid is BombVault running on a phone. Detect returns it for the
+	// PLATFORM override alone.
+	KindAndroid Kind = "android"
 )
 
 // SSHRunner runs one command on the host and returns its trimmed stdout. It is

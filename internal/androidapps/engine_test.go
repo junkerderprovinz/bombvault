@@ -1,0 +1,307 @@
+package androidapps_test
+
+import (
+	"context"
+	"errors"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+
+	"github.com/junkerderprovinz/bombvault/internal/androidapps"
+)
+
+// log is the shared record of every command and every repository call, so a
+// test can assert what came before what.
+type log struct{ lines []string }
+
+func (l *log) add(s string) { l.lines = append(l.lines, s) }
+
+func (l *log) index(prefix string) int {
+	for i, s := range l.lines {
+		if strings.HasPrefix(s, prefix) {
+			return i
+		}
+	}
+	return -1
+}
+
+func (l *log) last(prefix string) int {
+	at := -1
+	for i, s := range l.lines {
+		if strings.HasPrefix(s, prefix) {
+			at = i
+		}
+	}
+	return at
+}
+
+type fakeRunner struct {
+	log *log
+	out map[string]string
+	err map[string]error
+}
+
+func (f *fakeRunner) Run(_ context.Context, name string, args ...string) (string, error) {
+	line := strings.TrimSpace(name + " " + strings.Join(args, " "))
+	f.log.add(line)
+	for prefix, err := range f.err {
+		if strings.HasPrefix(line, prefix) {
+			return "", err
+		}
+	}
+	for prefix, out := range f.out {
+		if strings.HasPrefix(line, prefix) {
+			return out, nil
+		}
+	}
+	return "", nil
+}
+
+type fakeRepo struct {
+	log *log
+	// latest maps "app:x,part:y" to a snapshot id.
+	latest map[string]string
+	// files are what a restore of a snapshot writes below its target.
+	files map[string][]string
+	fail  error
+}
+
+func (r *fakeRepo) Backup(_ context.Context, paths, tags, excludes []string) (androidapps.Result, error) {
+	r.log.add("restic backup " + strings.Join(paths, ",") + " tags=" + strings.Join(tags, ",") + " exclude=" + strings.Join(excludes, ","))
+	if r.fail != nil {
+		return androidapps.Result{}, r.fail
+	}
+	return androidapps.Result{SnapshotID: "snap-" + strings.Join(tags, "-"), Bytes: 1000}, nil
+}
+
+func (r *fakeRepo) Latest(_ context.Context, tags []string) (string, error) {
+	return r.latest[strings.Join(tags, ",")], nil
+}
+
+func (r *fakeRepo) Restore(_ context.Context, snapshot, target string) error {
+	r.log.add("restic restore " + snapshot + " -> " + target)
+	for _, f := range r.files[snapshot] {
+		p := filepath.Join(target, f)
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			return err
+		}
+		if err := os.WriteFile(p, []byte("apk-bytes"), 0o644); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+var notes = androidapps.App{
+	Package: "org.example.notes", Label: "Notes", UID: 10231,
+	APKs:                   []string{"/data/app/x/base.apk", "/data/app/x/split_config.apk"},
+	DataDir:                "/data/user/0/org.example.notes",
+	DeviceProtectedDataDir: "/data/user_de/0/org.example.notes",
+}
+
+func newEngine(t *testing.T) (*androidapps.Engine, *log, *fakeRunner, *fakeRepo) {
+	t.Helper()
+	l := &log{}
+	run := &fakeRunner{log: l, out: map[string]string{
+		"pm install-create": "Success: created install session [4711]",
+		"pm install-commit": "Success",
+		"pm list packages":  "package:org.example.notes uid:10333",
+	}}
+	repo := &fakeRepo{log: l, latest: map[string]string{}, files: map[string][]string{}}
+	e := &androidapps.Engine{
+		Runner: run, Repo: repo, Storage: "/storage/emulated/0", Scratch: t.TempDir(),
+		Exists: func(string) bool { return true },
+	}
+	return e, l, run, repo
+}
+
+func TestBackupStopsTheAppBeforeAnythingIsCopied(t *testing.T) {
+	e, l, _, _ := newEngine(t)
+	if _, err := e.BackupApp(context.Background(), notes, []androidapps.Part{androidapps.PartAPK, androidapps.PartData}); err != nil {
+		t.Fatal(err)
+	}
+	stop := l.index("am force-stop org.example.notes")
+	first := l.index("restic backup")
+	if stop != 0 || first < 0 || stop > first {
+		t.Fatalf("force-stop must come first: %v", l.lines)
+	}
+}
+
+func TestBackupTagsEachPartOfEachPackage(t *testing.T) {
+	e, l, _, _ := newEngine(t)
+	rep, err := e.BackupApp(context.Background(), notes, []androidapps.Part{androidapps.PartAPK, androidapps.PartData})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if l.index("restic backup /data/app/x/base.apk,/data/app/x/split_config.apk tags=app:org.example.notes,app:org.example.notes:apk") < 0 {
+		t.Fatalf("apk backup missing: %v", l.lines)
+	}
+	if l.index("restic backup /data/user/0/org.example.notes tags=app:org.example.notes,app:org.example.notes:data") < 0 {
+		t.Fatalf("data backup missing: %v", l.lines)
+	}
+	if len(rep.Parts) != 2 || rep.Parts[0].Part != androidapps.PartAPK || rep.Parts[1].Bytes != 1000 {
+		t.Fatalf("report wrong: %+v", rep)
+	}
+}
+
+func TestBackupLeavesCachesOutOfTheDataParts(t *testing.T) {
+	e, l, _, _ := newEngine(t)
+	if _, err := e.BackupApp(context.Background(), notes, []androidapps.Part{androidapps.PartData}); err != nil {
+		t.Fatal(err)
+	}
+	at := l.index("restic backup /data/user/0/org.example.notes")
+	if at < 0 || !strings.Contains(l.lines[at], "/data/user/0/org.example.notes/cache") || !strings.Contains(l.lines[at], "/data/user/0/org.example.notes/code_cache") {
+		t.Fatalf("caches must be excluded: %v", l.lines)
+	}
+}
+
+func TestBackupSkipsAPartThatIsNotThere(t *testing.T) {
+	e, l, _, _ := newEngine(t)
+	e.Exists = func(p string) bool { return !strings.Contains(p, "Android/") }
+	rep, err := e.BackupApp(context.Background(), notes, []androidapps.Part{androidapps.PartData, androidapps.PartExternal})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if l.index("restic backup /storage") >= 0 {
+		t.Fatalf("a missing folder must not reach restic: %v", l.lines)
+	}
+	if len(rep.Parts) != 2 || !rep.Parts[1].Skipped || rep.Parts[0].Skipped {
+		t.Fatalf("report wrong: %+v", rep.Parts)
+	}
+}
+
+func TestBackupStopsAtTheFirstFailedPart(t *testing.T) {
+	e, _, _, repo := newEngine(t)
+	repo.fail = errors.New("repository full")
+	_, err := e.BackupApp(context.Background(), notes, []androidapps.Part{androidapps.PartData})
+	if err == nil || !strings.Contains(err.Error(), "repository full") || !strings.Contains(err.Error(), "org.example.notes") {
+		t.Fatalf("want the repository error naming the app, got %v", err)
+	}
+}
+
+func TestBackupDoesNotCopyWhenTheAppCannotBeStopped(t *testing.T) {
+	e, l, run, _ := newEngine(t)
+	run.err = map[string]error{"am force-stop": errors.New("no root")}
+	if _, err := e.BackupApp(context.Background(), notes, []androidapps.Part{androidapps.PartData}); err == nil {
+		t.Fatal("a failed force-stop must stop the backup")
+	}
+	if l.index("restic") >= 0 {
+		t.Fatalf("nothing may be copied from a running app: %v", l.lines)
+	}
+}
+
+func TestRestoreOrder(t *testing.T) {
+	e, l, _, repo := newEngine(t)
+	repo.latest["app:org.example.notes,app:org.example.notes:apk"] = "s-apk"
+	repo.latest["app:org.example.notes,app:org.example.notes:data"] = "s-data"
+	repo.files["s-apk"] = []string{"/data/app/x/base.apk", "/data/app/x/split_config.apk"}
+	parts := []androidapps.Part{androidapps.PartAPK, androidapps.PartData}
+	if err := e.RestoreApp(context.Background(), notes, parts); err != nil {
+		t.Fatal(err)
+	}
+	steps := []string{
+		"restic restore s-apk",
+		"pm install-create",
+		"pm install-write",
+		"pm install-commit 4711",
+		"am force-stop org.example.notes",
+		"restic restore s-data -> /",
+		"chown -R 10333:10333 /data/user/0/org.example.notes",
+		"restorecon -R /data/user/0/org.example.notes",
+	}
+	prev := -1
+	for _, s := range steps {
+		at := l.index(s)
+		if at < 0 || at <= prev {
+			t.Fatalf("step %q is missing or out of order (at %d after %d): %v", s, at, prev, l.lines)
+		}
+		prev = at
+	}
+}
+
+func TestRestoreInstallsEverySplitIntoOneSession(t *testing.T) {
+	e, l, _, repo := newEngine(t)
+	repo.latest["app:org.example.notes,app:org.example.notes:apk"] = "s-apk"
+	repo.files["s-apk"] = []string{"/data/app/x/base.apk", "/data/app/x/split_config.apk"}
+	if err := e.RestoreApp(context.Background(), notes, []androidapps.Part{androidapps.PartAPK}); err != nil {
+		t.Fatal(err)
+	}
+	writes := 0
+	for _, s := range l.lines {
+		if strings.HasPrefix(s, "pm install-write -S 9 4711 ") {
+			writes++
+		}
+	}
+	if writes != 2 {
+		t.Fatalf("want one install-write per apk in the one session, got %d: %v", writes, l.lines)
+	}
+}
+
+func TestRestoreChownsToTheUIDTheInstallGot(t *testing.T) {
+	e, l, _, repo := newEngine(t)
+	repo.latest["app:org.example.notes,app:org.example.notes:data"] = "s-data"
+	if err := e.RestoreApp(context.Background(), notes, []androidapps.Part{androidapps.PartData}); err != nil {
+		t.Fatal(err)
+	}
+	if l.index("chown -R 10333:10333 /data/user/0/org.example.notes") < 0 {
+		t.Fatalf("the uid pm reports wins over the stale one: %v", l.lines)
+	}
+}
+
+func TestRestoreFallsBackToTheListedUID(t *testing.T) {
+	e, l, run, repo := newEngine(t)
+	run.out["pm list packages"] = ""
+	repo.latest["app:org.example.notes,app:org.example.notes:data"] = "s-data"
+	if err := e.RestoreApp(context.Background(), notes, []androidapps.Part{androidapps.PartData}); err != nil {
+		t.Fatal(err)
+	}
+	if l.index("chown -R 10231:10231 ") < 0 {
+		t.Fatalf("apps.json uid expected: %v", l.lines)
+	}
+}
+
+func TestRestoreRefusesAPartWithoutABackup(t *testing.T) {
+	e, l, _, _ := newEngine(t)
+	err := e.RestoreApp(context.Background(), notes, []androidapps.Part{androidapps.PartData})
+	if err == nil || !strings.Contains(err.Error(), "no backup") {
+		t.Fatalf("want a no-backup error, got %v", err)
+	}
+	if l.index("restic restore") >= 0 || l.index("chown") >= 0 {
+		t.Fatalf("nothing may be written: %v", l.lines)
+	}
+}
+
+func TestRestoreAbandonsTheSessionWhenAnApkFails(t *testing.T) {
+	e, l, run, repo := newEngine(t)
+	repo.latest["app:org.example.notes,app:org.example.notes:apk"] = "s-apk"
+	repo.files["s-apk"] = []string{"/data/app/x/base.apk"}
+	repo.latest["app:org.example.notes,app:org.example.notes:data"] = "s-data"
+	run.out["pm install-commit"] = "Failure [INSTALL_FAILED_VERSION_DOWNGRADE]"
+	err := e.RestoreApp(context.Background(), notes, []androidapps.Part{androidapps.PartAPK, androidapps.PartData})
+	if err == nil || !strings.Contains(err.Error(), "INSTALL_FAILED_VERSION_DOWNGRADE") {
+		t.Fatalf("want the install failure, got %v", err)
+	}
+	if l.index("restic restore s-data") >= 0 || l.last("chown") >= 0 {
+		t.Fatalf("data must not be written over an app that did not install: %v", l.lines)
+	}
+}
+
+func TestRestoreExternalPartsAreNotChowned(t *testing.T) {
+	e, l, _, repo := newEngine(t)
+	repo.latest["app:org.example.notes,app:org.example.notes:extdata"] = "s-ext"
+	if err := e.RestoreApp(context.Background(), notes, []androidapps.Part{androidapps.PartExternal}); err != nil {
+		t.Fatal(err)
+	}
+	if l.index("restic restore s-ext -> /") < 0 || l.index("chown") >= 0 {
+		t.Fatalf("shared storage keeps the ownership the file system gives it: %v", l.lines)
+	}
+}
+
+func TestSortedPartsStayInRestoreOrder(t *testing.T) {
+	parts, _ := androidapps.ParseParts([]string{"media", "data", "apk"})
+	if !slices.Equal(parts, []androidapps.Part{androidapps.PartAPK, androidapps.PartData, androidapps.PartMedia}) {
+		t.Fatalf("the apk has to come first: %v", parts)
+	}
+}

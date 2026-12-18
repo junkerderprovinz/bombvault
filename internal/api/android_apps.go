@@ -1,0 +1,640 @@
+package api
+
+import (
+	"cmp"
+	"context"
+	"encoding/json"
+	"errors"
+	"log"
+	"net/http"
+	"os"
+	"path/filepath"
+	"regexp"
+	"slices"
+	"sort"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/junkerderprovinz/bombvault/internal/androidapps"
+	"github.com/junkerderprovinz/bombvault/internal/platform"
+	"github.com/junkerderprovinz/bombvault/internal/restic"
+	"github.com/junkerderprovinz/bombvault/internal/schedule"
+	"github.com/junkerderprovinz/bombvault/internal/store"
+)
+
+// androidHost is what the app backups of a phone keep in memory: the seams
+// tests replace and the one run that goes at a time.
+type androidHost struct {
+	mu     sync.Mutex
+	runner androidapps.Runner
+	exists func(string) bool
+	open   func(ctx context.Context, repoID string) (androidapps.Repo, error)
+	job    androidJob
+}
+
+// androidJob is the run the Apps page shows progress of. Errors keeps what
+// went wrong per app, the run goes on with the next one.
+type androidJob struct {
+	Running  bool     `json:"running"`
+	Kind     string   `json:"kind,omitempty"`
+	Template string   `json:"template,omitempty"`
+	Total    int      `json:"total"`
+	Done     int      `json:"done"`
+	Current  string   `json:"current,omitempty"`
+	Fresh    int      `json:"fresh"`
+	Errors   []string `json:"errors"`
+	EndedAt  int64    `json:"endedAt,omitempty"`
+}
+
+// SetAndroidRunner replaces the commands the engine runs, for tests.
+func (s *Service) SetAndroidRunner(r androidapps.Runner) {
+	s.android.mu.Lock()
+	s.android.runner = r
+	s.android.mu.Unlock()
+}
+
+// SetAndroidRepoOpener replaces how a repository is opened, for tests.
+func (s *Service) SetAndroidRepoOpener(open func(ctx context.Context, repoID string) (androidapps.Repo, error)) {
+	s.android.mu.Lock()
+	s.android.open = open
+	s.android.mu.Unlock()
+}
+
+// SetAndroidFileCheck replaces how the engine asks whether a path is there,
+// for tests.
+func (s *Service) SetAndroidFileCheck(exists func(string) bool) {
+	s.android.mu.Lock()
+	s.android.exists = exists
+	s.android.mu.Unlock()
+}
+
+func (s *Service) onAndroid() bool { return s.platformFn().Kind() == platform.KindAndroid }
+
+// androidRoot is whether app backups can run: the engine is root.
+func (s *Service) androidRoot() bool { return s.cfg.AndroidRoot }
+
+// androidStorageAccess is whether the shared storage can be read. Without
+// the storage permission the folder lists empty or not at all.
+func (s *Service) androidStorageAccess() bool {
+	entries, err := os.ReadDir(s.cfg.AndroidStorage)
+	return err == nil && len(entries) > 0
+}
+
+func (s *Service) androidJobNow() androidJob {
+	s.android.mu.Lock()
+	defer s.android.mu.Unlock()
+	j := s.android.job
+	j.Errors = slices.Clone(j.Errors)
+	if j.Errors == nil {
+		j.Errors = []string{}
+	}
+	return j
+}
+
+// resticAppRepo is the repository an app backup writes to, over the restic
+// engine.
+type resticAppRepo struct {
+	engine ResticEngine
+	repo   string
+	mode   restic.Mode
+
+	once  sync.Once
+	snaps []restic.Snapshot
+	err   error
+}
+
+func (r *resticAppRepo) Backup(ctx context.Context, paths, tags, excludes []string) (androidapps.Result, error) {
+	sum, err := r.engine.Backup(ctx, r.repo, paths, tags, r.mode, excludes...)
+	if err != nil {
+		return androidapps.Result{}, err
+	}
+	return androidapps.Result{SnapshotID: sum.SnapshotID, Bytes: sum.TotalBytesProcessed}, nil
+}
+
+func (r *resticAppRepo) Latest(ctx context.Context, tags []string) (string, error) {
+	r.once.Do(func() { r.snaps, r.err = r.engine.Snapshots(ctx, r.repo, r.mode) })
+	if r.err != nil {
+		return "", r.err
+	}
+	var best restic.Snapshot
+	var bestAt time.Time
+	for _, sn := range r.snaps {
+		if !hasAllTags(sn.Tags, tags) {
+			continue
+		}
+		at, err := time.Parse(time.RFC3339Nano, sn.Time)
+		if err != nil {
+			continue
+		}
+		if best.ID == "" || at.After(bestAt) {
+			best, bestAt = sn, at
+		}
+	}
+	return best.ID, nil
+}
+
+func hasAllTags(have, want []string) bool {
+	for _, t := range want {
+		if !slices.Contains(have, t) {
+			return false
+		}
+	}
+	return true
+}
+
+func (r *resticAppRepo) Restore(ctx context.Context, snapshot, target string) error {
+	return r.engine.RestoreAll(ctx, r.repo, snapshot, target, r.mode)
+}
+
+// openAndroidRepo opens the repository of a template: the storage location it
+// names, or the one the folders back up to.
+func (s *Service) openAndroidRepo(ctx context.Context, repoID string) (androidapps.Repo, error) {
+	s.android.mu.Lock()
+	open := s.android.open
+	s.android.mu.Unlock()
+	if open != nil {
+		return open(ctx, repoID)
+	}
+	settings, err := s.store.GetSettings()
+	if err != nil {
+		return nil, err
+	}
+	repo, err := s.itemRepoPath(repoID, func() (string, error) { return s.repoFor(settings, "files", "local") })
+	if err != nil {
+		return nil, err
+	}
+	if repoID == "" {
+		if err := s.refuseOwnFolderOff(settings, "files"); err != nil {
+			return nil, err
+		}
+	}
+	mode := s.primaryModeFor(settings, "files", repo)
+	if err := s.EnsureRepo(ctx, repo, mode); err != nil {
+		return nil, err
+	}
+	return &resticAppRepo{engine: s.engine, repo: repo, mode: mode}, nil
+}
+
+func (s *Service) androidEngine(ctx context.Context, repoID string) (*androidapps.Engine, androidapps.Repo, error) {
+	repo, err := s.openAndroidRepo(ctx, repoID)
+	if err != nil {
+		return nil, nil, err
+	}
+	s.android.mu.Lock()
+	runner, exists := s.android.runner, s.android.exists
+	s.android.mu.Unlock()
+	if runner == nil {
+		runner = androidapps.ExecRunner{}
+	}
+	scratch := filepath.Join(s.cfg.DataDir, "android", "scratch")
+	if err := os.MkdirAll(scratch, 0o700); err != nil {
+		return nil, nil, err
+	}
+	return &androidapps.Engine{Runner: runner, Repo: repo, Storage: s.cfg.AndroidStorage, Scratch: scratch, Exists: exists}, repo, nil
+}
+
+// androidRun is one batch of app backups or restores.
+type androidRun struct {
+	kind     string
+	template string
+	apps     []androidapps.App
+	parts    []androidapps.Part
+	repoID   string
+	keep     int
+	fresh    int
+}
+
+// startAndroidRun begins a run in the background. Only one runs at a time.
+func (s *Service) startAndroidRun(run androidRun) error {
+	if !s.androidRoot() {
+		return androidapps.ErrNoRoot
+	}
+	if len(run.apps) == 0 {
+		return errors.New("no app to back up")
+	}
+	s.android.mu.Lock()
+	if s.android.job.Running {
+		s.android.mu.Unlock()
+		return errors.New("another app run is going")
+	}
+	s.android.job = androidJob{Running: true, Kind: run.kind, Template: run.template, Total: len(run.apps), Fresh: run.fresh, Errors: []string{}}
+	s.android.mu.Unlock()
+	go s.runAndroid(run)
+	return nil
+}
+
+func (s *Service) setAndroidJob(f func(*androidJob)) {
+	s.android.mu.Lock()
+	f(&s.android.job)
+	s.android.mu.Unlock()
+}
+
+func (s *Service) runAndroid(run androidRun) {
+	ctx := context.Background()
+	defer s.lockDomain("files")()
+	defer s.setAndroidJob(func(j *androidJob) { j.Running, j.Current, j.EndedAt = false, "", time.Now().Unix() })
+	eng, repo, err := s.androidEngine(ctx, run.repoID)
+	if err != nil {
+		s.setAndroidJob(func(j *androidJob) { j.Errors = append(j.Errors, scrubError(err)) })
+		return
+	}
+	for _, app := range run.apps {
+		s.setAndroidJob(func(j *androidJob) { j.Current = cmp.Or(app.Label, app.Package) })
+		var err error
+		if run.kind == "restore" {
+			err = eng.RestoreApp(ctx, app, run.parts)
+		} else {
+			err = s.backupAndroidApp(ctx, eng, repo, app, run)
+		}
+		s.setAndroidJob(func(j *androidJob) {
+			j.Done++
+			if err != nil {
+				j.Errors = append(j.Errors, cmp.Or(app.Label, app.Package)+": "+scrubError(err))
+			}
+		})
+	}
+}
+
+func (s *Service) backupAndroidApp(ctx context.Context, eng *androidapps.Engine, repo androidapps.Repo, app androidapps.App, run androidRun) error {
+	rep, err := eng.BackupApp(ctx, app, run.parts)
+	now := time.Now().Unix()
+	for _, p := range rep.Parts {
+		if p.Skipped {
+			continue
+		}
+		rec := store.AndroidAppBackup{Package: app.Package, Part: string(p.Part), Repo: run.repoID, SnapshotID: p.Snapshot, At: now, Bytes: int64(p.Bytes)} //nolint:gosec // G115: a size
+		if rErr := s.store.RecordAndroidAppBackup(rec); rErr != nil {
+			err = errors.Join(err, rErr)
+		}
+		s.keepAndroidBackups(ctx, repo, app.Package, p.Part, run.keep)
+	}
+	return err
+}
+
+// keepAndroidBackups forgets the oldest backups of a part beyond keep. The
+// space comes back with the next prune of the repository.
+func (s *Service) keepAndroidBackups(ctx context.Context, repo androidapps.Repo, pkg string, part androidapps.Part, keep int) {
+	r, ok := repo.(*resticAppRepo)
+	if !ok {
+		return
+	}
+	tag := androidapps.Tags(pkg, part)[1]
+	if err := s.forgetWithLockHeal(ctx, r.repo, restic.RetentionPolicy{KeepLast: keep}, r.mode, []string{tag}, false); err != nil {
+		log.Printf("android: keeping %d backups of %s: %v", keep, tag, err)
+	}
+}
+
+// androidTemplates lists the ready templates and the stored ones.
+func (s *Service) androidTemplates() ([]androidapps.Template, error) {
+	all := androidapps.ReadyTemplates()
+	rows, err := s.store.ListAndroidTemplates()
+	if err != nil {
+		return nil, err
+	}
+	for _, row := range rows {
+		t, err := decodeAndroidTemplate(row)
+		if err != nil {
+			continue
+		}
+		all = append(all, t)
+	}
+	return all, nil
+}
+
+// runAndroidTemplate backs up what a template covers on the phone now, so an
+// app installed since the last run is in it.
+func (s *Service) runAndroidTemplate(t androidapps.Template) error {
+	apps, err := androidapps.Load(s.cfg.DataDir)
+	if err != nil {
+		return err
+	}
+	rows, err := s.store.AndroidAppBackups()
+	if err != nil {
+		return err
+	}
+	have := map[string]bool{}
+	for _, r := range rows {
+		have[r.Package] = true
+	}
+	matched, fresh := t.Pick(apps, have)
+	if len(matched) == 0 {
+		return errors.New("no installed app fits this template")
+	}
+	if err := s.startAndroidRun(androidRun{kind: "backup", template: t.Name, apps: matched, parts: t.Parts, repoID: t.Repo, keep: t.KeepOrDefault(), fresh: len(fresh)}); err != nil {
+		return err
+	}
+	if !t.Builtin {
+		t.LastRunAt = time.Now().Unix()
+		if err := s.saveAndroidTemplate(t); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// androidScheduleTick starts the template whose schedule came due. A template
+// that never ran counts from the moment it was made.
+func (s *Service) androidScheduleTick(now time.Time) {
+	if !s.androidRoot() || s.androidJobNow().Running {
+		return
+	}
+	all, err := s.androidTemplates()
+	if err != nil {
+		return
+	}
+	for _, t := range all {
+		cad, err := schedule.ParseCadence(t.Cadence)
+		if err != nil || !cad.Enabled || t.Builtin {
+			continue
+		}
+		if cad.FireDue(time.Unix(t.LastRunAt, 0), now) {
+			if err := s.runAndroidTemplate(t); err == nil {
+				return
+			}
+		}
+	}
+}
+
+// StartAndroidSchedule runs the schedules of the templates until ctx ends.
+func (s *Service) StartAndroidSchedule(ctx context.Context) {
+	if !s.onAndroid() {
+		return
+	}
+	go func() {
+		t := time.NewTicker(time.Minute)
+		defer t.Stop()
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case now := <-t.C:
+				s.androidScheduleTick(now)
+			}
+		}
+	}()
+}
+
+var androidIconRe = regexp.MustCompile(`^[A-Za-z0-9._-]+\.png$`)
+
+// androidAppView is an app as the Apps page lists it.
+type androidAppView struct {
+	Package     string   `json:"package"`
+	Label       string   `json:"label"`
+	VersionName string   `json:"versionName"`
+	System      bool     `json:"system"`
+	Icon        string   `json:"icon,omitempty"`
+	LastBackup  int64    `json:"lastBackup"`
+	Bytes       int64    `json:"bytes"`
+	Parts       []string `json:"parts"`
+}
+
+func (s *Service) androidAppViews() ([]androidAppView, error) {
+	apps, err := androidapps.Load(s.cfg.DataDir)
+	if err != nil {
+		return nil, err
+	}
+	rows, err := s.store.AndroidAppBackups()
+	if err != nil {
+		return nil, err
+	}
+	byPkg := map[string][]store.AndroidAppBackup{}
+	for _, r := range rows {
+		byPkg[r.Package] = append(byPkg[r.Package], r)
+	}
+	out := make([]androidAppView, 0, len(apps))
+	for _, a := range apps {
+		v := androidAppView{Package: a.Package, Label: cmp.Or(a.Label, a.Package), VersionName: a.VersionName, System: a.System, Parts: []string{}}
+		if name := filepath.Base(a.Icon); androidIconRe.MatchString(name) {
+			if _, err := os.Stat(filepath.Join(androidapps.IconDir(s.cfg.DataDir), name)); err == nil {
+				v.Icon = "/api/android/icons/" + name
+			}
+		}
+		for _, r := range byPkg[a.Package] {
+			v.LastBackup = max(v.LastBackup, r.At)
+			v.Bytes += r.Bytes
+			v.Parts = append(v.Parts, r.Part)
+		}
+		out = append(out, v)
+	}
+	sort.SliceStable(out, func(i, j int) bool { return strings.ToLower(out[i].Label) < strings.ToLower(out[j].Label) })
+	return out, nil
+}
+
+// onlyOnAndroid answers a route of the app backups on a host that is no phone.
+func (h *Handler) onlyOnAndroid(w http.ResponseWriter) bool {
+	if h.svc.onAndroid() {
+		return true
+	}
+	writeJSON(w, http.StatusNotFound, map[string]any{"ok": false, "code": codeSectionNotOffered, "error": "only a phone backs up apps"})
+	return false
+}
+
+// GET /api/android/status
+func (h *Handler) handleAndroidStatus(w http.ResponseWriter, _ *http.Request) {
+	if !h.onlyOnAndroid(w) {
+		return
+	}
+	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{
+		"root": h.svc.androidRoot(), "storageAccess": h.svc.androidStorageAccess(),
+		"storage": h.svc.cfg.AndroidStorage, "shortcuts": platform.AndroidShortcuts(),
+		"run": h.svc.androidJobNow(),
+	}))
+}
+
+// GET /api/android/apps
+func (h *Handler) handleAndroidApps(w http.ResponseWriter, _ *http.Request) {
+	if !h.onlyOnAndroid(w) {
+		return
+	}
+	apps, err := h.svc.androidAppViews()
+	if err != nil {
+		writeJSON(w, http.StatusOK, failEnvelope(err))
+		return
+	}
+	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"apps": apps}))
+}
+
+// GET /api/android/icons/{name}
+func (h *Handler) handleAndroidIcon(w http.ResponseWriter, r *http.Request) {
+	if !h.onlyOnAndroid(w) {
+		return
+	}
+	name := r.PathValue("name")
+	if !androidIconRe.MatchString(name) {
+		http.NotFound(w, r)
+		return
+	}
+	w.Header().Set("Cache-Control", "private, max-age=3600")
+	http.ServeFile(w, r, filepath.Join(androidapps.IconDir(h.svc.cfg.DataDir), name))
+}
+
+type androidRunRequest struct {
+	Packages []string `json:"packages"`
+	Parts    []string `json:"parts"`
+	Repo     string   `json:"repo"`
+}
+
+func (h *Handler) androidRunFrom(w http.ResponseWriter, r *http.Request, kind string) {
+	if !h.onlyOnAndroid(w) {
+		return
+	}
+	var req androidRunRequest
+	if !decodeBody(w, r, &req) {
+		return
+	}
+	parts, err := androidapps.ParseParts(req.Parts)
+	if err != nil {
+		writeJSON(w, http.StatusOK, failEnvelope(err))
+		return
+	}
+	apps, err := androidapps.Load(h.svc.cfg.DataDir)
+	if err != nil {
+		writeJSON(w, http.StatusOK, failEnvelope(err))
+		return
+	}
+	var picked []androidapps.App
+	for _, a := range apps {
+		if slices.Contains(req.Packages, a.Package) {
+			picked = append(picked, a)
+		}
+	}
+	if err := h.svc.startAndroidRun(androidRun{kind: kind, apps: picked, parts: parts, repoID: req.Repo, keep: androidapps.DefaultKeep}); err != nil {
+		writeJSON(w, http.StatusOK, failEnvelope(err))
+		return
+	}
+	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"started": true}))
+}
+
+// POST /api/android/apps/backup
+func (h *Handler) handleAndroidBackup(w http.ResponseWriter, r *http.Request) {
+	h.androidRunFrom(w, r, "backup")
+}
+
+// POST /api/android/apps/restore
+func (h *Handler) handleAndroidRestore(w http.ResponseWriter, r *http.Request) {
+	h.androidRunFrom(w, r, "restore")
+}
+
+// templateView adds what a template covers right now to the template.
+type templateView struct {
+	androidapps.Template
+	Matches int `json:"matches"`
+	New     int `json:"new"`
+}
+
+// GET /api/android/templates
+func (h *Handler) handleAndroidTemplates(w http.ResponseWriter, _ *http.Request) {
+	if !h.onlyOnAndroid(w) {
+		return
+	}
+	all, err := h.svc.androidTemplates()
+	if err != nil {
+		writeJSON(w, http.StatusOK, failEnvelope(err))
+		return
+	}
+	apps, _ := androidapps.Load(h.svc.cfg.DataDir)
+	rows, _ := h.svc.store.AndroidAppBackups()
+	have := map[string]bool{}
+	for _, row := range rows {
+		have[row.Package] = true
+	}
+	views := make([]templateView, 0, len(all))
+	for _, t := range all {
+		matched, fresh := t.Pick(apps, have)
+		views = append(views, templateView{Template: t, Matches: len(matched), New: len(fresh)})
+	}
+	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"templates": views}))
+}
+
+// POST /api/android/templates, PUT /api/android/templates/{id}
+func (h *Handler) handleSaveAndroidTemplate(w http.ResponseWriter, r *http.Request) {
+	if !h.onlyOnAndroid(w) {
+		return
+	}
+	var t androidapps.Template
+	if !decodeBody(w, r, &t) {
+		return
+	}
+	if id := r.PathValue("id"); id != "" {
+		t.ID = id
+	}
+	if strings.HasPrefix(t.ID, "apps-") || t.ID == "everything" || t.Builtin {
+		writeJSON(w, http.StatusOK, failEnvelope(errors.New("a ready template can only be copied")))
+		return
+	}
+	t.Name = strings.TrimSpace(t.Name)
+	if err := t.Validate(); err != nil {
+		writeJSON(w, http.StatusOK, failEnvelope(err))
+		return
+	}
+	if err := h.svc.saveAndroidTemplate(t); err != nil {
+		writeJSON(w, http.StatusOK, failEnvelope(err))
+		return
+	}
+	all, err := h.svc.androidTemplates()
+	if err != nil {
+		writeJSON(w, http.StatusOK, failEnvelope(err))
+		return
+	}
+	saved := androidapps.Template{}
+	for _, c := range all {
+		if !c.Builtin && c.Name == t.Name {
+			saved = c
+		}
+	}
+	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"template": saved}))
+}
+
+// DELETE /api/android/templates/{id}
+func (h *Handler) handleDeleteAndroidTemplate(w http.ResponseWriter, r *http.Request) {
+	if !h.onlyOnAndroid(w) {
+		return
+	}
+	if err := h.svc.store.DeleteAndroidTemplate(r.PathValue("id")); err != nil {
+		writeJSON(w, http.StatusOK, failEnvelope(err))
+		return
+	}
+	writeJSON(w, http.StatusOK, okEnvelope(nil))
+}
+
+// POST /api/android/templates/{id}/run
+func (h *Handler) handleRunAndroidTemplate(w http.ResponseWriter, r *http.Request) {
+	if !h.onlyOnAndroid(w) {
+		return
+	}
+	id := r.PathValue("id")
+	all, err := h.svc.androidTemplates()
+	if err != nil {
+		writeJSON(w, http.StatusOK, failEnvelope(err))
+		return
+	}
+	i := slices.IndexFunc(all, func(t androidapps.Template) bool { return t.ID == id })
+	if i < 0 {
+		writeJSON(w, http.StatusOK, failEnvelope(errors.New("no such template")))
+		return
+	}
+	if err := h.svc.runAndroidTemplate(all[i]); err != nil {
+		writeJSON(w, http.StatusOK, failEnvelope(err))
+		return
+	}
+	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"started": true}))
+}
+
+func decodeAndroidTemplate(row store.AndroidTemplate) (androidapps.Template, error) {
+	var t androidapps.Template
+	if err := json.Unmarshal([]byte(row.Body), &t); err != nil {
+		return t, err
+	}
+	t.ID, t.Name, t.Builtin = row.ID, row.Name, false
+	return t, nil
+}
+
+func (s *Service) saveAndroidTemplate(t androidapps.Template) error {
+	body, err := json.Marshal(t)
+	if err != nil {
+		return err
+	}
+	_, err = s.store.PutAndroidTemplate(store.AndroidTemplate{ID: t.ID, Name: t.Name, Body: string(body)})
+	return err
+}

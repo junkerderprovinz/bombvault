@@ -117,6 +117,8 @@ func (s *Service) deployment() string {
 	switch kind := s.platformFn().Kind(); kind {
 	case platform.KindDesktop, platform.KindRescue:
 		return string(kind)
+	case platform.KindAndroid:
+		return string(platform.KindDesktop)
 	}
 	return "container"
 }

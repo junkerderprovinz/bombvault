@@ -10,7 +10,7 @@ import (
 // and the other apps of a fortress use for it.
 func (s *Service) groupKind() string {
 	switch s.platformFn().Kind() {
-	case platform.KindDesktop, platform.KindRescue:
+	case platform.KindDesktop, platform.KindRescue, platform.KindAndroid:
 		return "desktop"
 	}
 	if s.cfg.Mode == config.ModeNode {
@@ -28,6 +28,8 @@ func (s *Service) groupSystem() string {
 		return "Unraid"
 	case platform.KindTrueNAS:
 		return "TrueNAS"
+	case platform.KindAndroid:
+		return "Android"
 	case platform.KindDesktop, platform.KindRescue:
 		return hostos.Name()
 	}

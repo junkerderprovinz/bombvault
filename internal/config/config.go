@@ -83,6 +83,16 @@ type Config struct {
 	NodeHome string
 	// NodeName (env NODE_NAME) is what home shows for a node.
 	NodeName string
+	// AndroidStorage (env ANDROID_STORAGE) is the shared storage of a phone,
+	// the root of the folders it backs up. Only PLATFORM=android reads it.
+	AndroidStorage string
+	// AndroidRoot (env ANDROID_ROOT) says the engine runs as root, which app
+	// backups need.
+	AndroidRoot bool
+	// ResticBinary (env RESTIC_BINARY) and RcloneBinary (env RCLONE_BINARY)
+	// name the programs a host ships with the app, empty for the ones on PATH.
+	ResticBinary string
+	RcloneBinary string
 }
 
 // Mode is how a process runs.
@@ -136,7 +146,7 @@ func Load(env map[string]string) (Config, error) {
 		BindHost:                  stringOr(env["BIND_HOST"], "0.0.0.0"),
 		Port:                      portOr(env, "PORT", 3000),
 		HTTPSPort:                 portOr(env, "HTTPS_PORT", 3443),
-		HTTPOnly:                  strings.EqualFold(env["HTTP_ONLY"], "true"),
+		HTTPOnly:                  Truthy(env["HTTP_ONLY"]),
 		FlashTemplatesDir:         stringOr(env["FLASH_TEMPLATES_DIR"], "/host/boot/config/plugins/dockerMan/templates-user"),
 		// the Unraid flash, /boot mounted at /host/boot
 		FlashDir:       stringOr(env["FLASH_DIR"], "/host/boot"),
@@ -144,6 +154,15 @@ func Load(env map[string]string) (Config, error) {
 		Mode:           mode,
 		NodeHome:       strings.TrimSpace(env["NODE_HOME"]),
 		NodeName:       strings.TrimSpace(env["NODE_NAME"]),
+		AndroidRoot:    Truthy(env["ANDROID_ROOT"]),
+		ResticBinary:   strings.TrimSpace(env["RESTIC_BINARY"]),
+		RcloneBinary:   strings.TrimSpace(env["RCLONE_BINARY"]),
+	}
+	if env["PLATFORM"] == androidPlatform {
+		c.AndroidStorage = stringOr(env["ANDROID_STORAGE"], "/storage/emulated/0")
+		c.HostMountRoot = c.AndroidStorage
+		c.SectionRoot = "BombVault/Backups"
+		c.RestoreRoot = "BombVault/Restored"
 	}
 	c.DBPath = filepath.Join(c.DataDir, "bombvault.sqlite")
 	if wasPlaceholder {
@@ -249,6 +268,15 @@ func LoadFromEnv() (Config, error) {
 	}
 	env["APP_KEY"] = key
 	return Load(env)
+}
+
+// androidPlatform is the PLATFORM value of a phone.
+const androidPlatform = "android"
+
+// Truthy reads a switch set in the environment: 1 or true in any case.
+func Truthy(v string) bool {
+	v = strings.TrimSpace(v)
+	return v == "1" || strings.EqualFold(v, "true")
 }
 
 func modeOf(raw string) (Mode, error) {
