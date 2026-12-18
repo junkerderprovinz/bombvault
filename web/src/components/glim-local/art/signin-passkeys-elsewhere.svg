@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 150" class="glim-art glim-art-scene" aria-hidden="true">
+  <defs>
+    <clipPath id="signin-passkeys-elsewhere-clip-1"><circle cx="70" cy="76" r="30" /><rect x="92" y="68" width="76" height="16" rx="8" /><rect x="140" y="80" width="10" height="20" rx="4" /><rect x="156" y="80" width="10" height="14" rx="4" /></clipPath>
+  </defs>
+  <g id="signin-passkeys-elsewhere-key" data-part="key" class="glim-art-l1"><g clip-path="url(#signin-passkeys-elsewhere-clip-1)"><circle cx="70" cy="76" r="30" class="glim-art-fill-stone-shade" /><rect x="92" y="68" width="76" height="16" rx="8" class="glim-art-fill-stone-shade" /><rect x="140" y="80" width="10" height="20" rx="4" class="glim-art-fill-stone-shade" /><rect x="156" y="80" width="10" height="14" rx="4" class="glim-art-fill-stone-shade" /><polygon points="40,46 168,46 27,106 40,106" class="glim-art-fill-stone" /></g><circle cx="70" cy="76" r="11" class="glim-art-fill-deep" /></g>
+  <g id="signin-passkeys-elsewhere-mote-1" data-part="mote-1" class="glim-art-l4"><g class="glim-art-pop"><g class="glim-art-orbit"><circle cx="118" cy="46" r="4.5" class="glim-art-fill-accent" /><path d="M 121.18 42.82 A 4.5 4.5 0 0 1 114.82 49.18 Z" class="glim-art-fill-accent-shade" /></g></g></g>
+  <g id="signin-passkeys-elsewhere-mote-2" data-part="mote-2" class="glim-art-l6"><g class="glim-art-pop"><g class="glim-art-orbit"><circle cx="112" cy="118" r="5.5" class="glim-art-fill-accent" /><path d="M 115.89 114.11 A 5.5 5.5 0 0 1 108.11 121.89 Z" class="glim-art-fill-accent-shade" /></g></g></g>
+</svg>
