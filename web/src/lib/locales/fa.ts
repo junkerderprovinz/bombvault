@@ -6582,6 +6582,25 @@ const fa: Partial<Translations> = {
   "restoreRequest.approved": "تأیید شد. بازیابی در حال اجراست.",
   "restoreRequest.declined": "رد شد. چیزی بازیابی نشد.",
   "restoreRequest.settled": "به این درخواست قبلاً پاسخ داده شده یا منقضی شده است.",
+  // Runs: strip, status head and history by day
+  "runsBand.legendWarn": "ناهنجاری یا در انتظار",
+  "runsBand.legendOrder": "ده اجرای آخر، جدیدترین سمت راست",
+  "runsBand.dayToday": "امروز",
+  "runsBand.dayYesterday": "دیروز",
+  "runsBand.dayRuns": "اجراها: {n}",
+  "runsBand.newData": "{size} جدید",
+  "runsBand.readData": "{size} خوانده‌شده",
+  "runsBand.noNewData": "داده جدیدی نیست",
+  "runsBand.foldMore": "اجراهای بیشتر بدون داده جدید: {n}",
+  "runsBand.foldAll": "همه اجراها بدون داده جدید: {n}",
+  "runsBand.show": "نمایش",
+  "runsBand.hide": "پنهان کردن",
+  "runsBand.headDecisions": "تصمیم‌ها",
+  "runsBand.headDecide": "تصمیم بگیر",
+  "runsBand.headLook": "نگاهی بینداز",
+  "runsBand.entriesOk": "موارد سالم",
+  "runsBand.lastBackup": "آخرین نسخه پشتیبان",
+  "runsBand.lastClean": "{day}، بدون خطا",
 };
 
 export default fa;

@@ -1,31 +1,22 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 
 import { KIND_LABEL, KindGlyph } from "../../components/backups/kinds";
-import { IconShieldOn } from "../../components/glyphs";
-import { IconCloud, IconSchedules } from "../../components/navGlyphs";
+import { IconCheck, IconCloud, IconSchedules } from "../../components/navGlyphs";
 import type { Run } from "../../lib/api";
 import { kindOfDomain } from "../../lib/backupEntry";
 import type { TranslationKey, useT } from "../../lib/i18n";
 import { lastBackupOf, type Tally } from "../../lib/protectionTally";
-import { formatRecent } from "../../lib/reltime";
+import { formatClockTime, formatRecent } from "../../lib/reltime";
+import { relativeDay } from "../../lib/relativeDay";
 import { runTargetText } from "../../lib/runDisplay";
-import { verdictOf, type CheckTone, type Section } from "./protectionChecks";
-import { STATIONS, firstGapOf, passShare, type Headline, type LiveRun, type Pass, type Station } from "./headState";
+import type { Section } from "./protectionChecks";
+import { STATIONS, firstGapOf, passShare, type Headline, type LiveRun, type Pass, type Station, type Tiles } from "./headState";
 
 type T = ReturnType<typeof useT>["t"];
 
 const RADIUS = 27;
 const ROUND = 2 * Math.PI * RADIUS;
-const GAP = 4;
-
-const SEGMENT: Record<CheckTone, string> = {
-  ok: "stroke-statusOkSolid",
-  warn: "stroke-statusWarnSolid",
-  fail: "stroke-statusFailSolid",
-  run: "stroke-accent",
-  neutral: "stroke-stone-surface3",
-};
 
 const HEADLINE: Record<Exclude<Headline, "needs">, TranslationKey> = {
   waiting: "backups.status.waiting",
@@ -54,42 +45,6 @@ function RingFrame({ children, centre, tone }: { children: ReactNode; centre: Re
   );
 }
 
-/**
- * ProtectionRing has one part per section, coloured like that section's row
- * on the protection card. The middle counts what needs the person.
- */
-function ProtectionRing({ sections, needs, anyBackup, t }: { sections: Section[]; needs: number; anyBackup: boolean; t: T }) {
-  const each = ROUND / Math.max(1, sections.length);
-  const gap = sections.length > 1 ? GAP : 0;
-  const centre =
-    needs > 0 ? (
-      <b className="text-status font-bold leading-none tabular-nums">{needs}</b>
-    ) : anyBackup ? (
-      <IconShieldOn />
-    ) : (
-      <IconSchedules />
-    );
-  return (
-    <RingFrame centre={centre} tone={needs > 0 ? "text-statusWarn" : anyBackup ? "text-statusOk" : "text-stone-textMuted"}>
-      {sections.map((section, i) => (
-        <circle
-          key={section.kind}
-          data-tone={section.tone}
-          cx="32"
-          cy="32"
-          r={RADIUS}
-          strokeDasharray={`${(each - gap).toFixed(2)} ${ROUND.toFixed(2)}`}
-          strokeDashoffset={(-(i * each + gap / 2)).toFixed(2)}
-          style={{ "--ring-i": i } as CSSProperties}
-          className={`glim-ring-grow ${SEGMENT[section.tone]}`}
-        >
-          <title>{`${t(KIND_LABEL[section.kind])}: ${t(verdictOf(section))}`}</title>
-        </circle>
-      ))}
-    </RingFrame>
-  );
-}
-
 function ProgressRing({ percent, onOpen, t }: { percent: number; onOpen: () => void; t: T }) {
   const shown = Math.min(100, Math.max(0, Math.round(percent)));
   return (
@@ -112,6 +67,132 @@ function ProgressRing({ percent, onOpen, t }: { percent: number; onOpen: () => v
         />
       </RingFrame>
     </button>
+  );
+}
+
+const TILE = "flex min-w-0 flex-col gap-1 rounded-card p-4 max-sm:flex-row max-sm:items-center max-sm:gap-3 max-sm:py-3";
+const TILE_LINK =
+  "rounded-control text-start text-sm font-semibold hover:underline focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)";
+
+function Tile({
+  tone,
+  value,
+  label,
+  link,
+}: {
+  tone: string;
+  value: ReactNode;
+  label: string;
+  /** What the tile leads to. A tile without one has nothing to lead to. */
+  link?: ReactNode;
+}) {
+  return (
+    <div className={`${TILE} ${tone}`}>
+      <b className="text-status font-bold leading-none tabular-nums max-sm:min-w-[2.5rem]">{value}</b>
+      <span className="text-sm font-semibold text-stone-text max-sm:flex-1">{label}</span>
+      {link}
+    </div>
+  );
+}
+
+/**
+ * NeedTiles counts what needs the person in three tiles, each leading to the
+ * place that deals with it. A tile at zero stays, quiet and without a link.
+ */
+function NeedTiles({
+  tiles,
+  onFailures,
+  onDecisions,
+  t,
+}: {
+  tiles: Tiles;
+  onFailures: () => void;
+  onDecisions: () => void;
+  t: T;
+}) {
+  const quiet = "bg-stone-surface2 text-stone-textMuted";
+  return (
+    <div data-testid="need-tiles" className="grid grid-cols-3 gap-3 max-sm:grid-cols-1 max-md:w-full md:min-w-[26rem]">
+      <Tile
+        tone={tiles.failed > 0 ? "bg-statusFailBg text-statusFail" : quiet}
+        value={tiles.failed}
+        label={t("run.statusFailed")}
+        link={
+          tiles.failed > 0 && (
+            <button type="button" onClick={onFailures} className={`${TILE_LINK} text-stone-text`}>
+              {t("runsBand.show")} ›
+            </button>
+          )
+        }
+      />
+      <Tile
+        tone={tiles.decisions > 0 ? "bg-statusWarnBg text-statusWarn" : quiet}
+        value={tiles.decisions}
+        label={t("runsBand.headDecisions")}
+        link={
+          tiles.decisions > 0 && (
+            <button type="button" onClick={onDecisions} className={`${TILE_LINK} text-stone-text`}>
+              {t("runsBand.headDecide")} ›
+            </button>
+          )
+        }
+      />
+      <Tile
+        tone={tiles.anomalies > 0 ? "bg-stone-surface2 text-statusWarn" : quiet}
+        value={tiles.anomalies}
+        label={t("nav.anomalies")}
+        link={
+          tiles.anomalies > 0 && (
+            <Link to="/anomalies" className={`${TILE_LINK} text-stone-text`}>
+              {t("runsBand.headLook")} ›
+            </Link>
+          )
+        }
+      />
+    </div>
+  );
+}
+
+/** ClearTiles are what the head shows once nothing needs the person: how many entries are in order and when the last backup ran. */
+function ClearTiles({ ok, last, lang, t }: { ok: number; last: number; lang: string; t: T }) {
+  return (
+    <div data-testid="clear-tiles" className="grid grid-cols-2 gap-3 max-sm:grid-cols-1 max-md:w-full md:min-w-[18rem]">
+      <Tile
+        tone="bg-statusOkBg text-statusOk"
+        value={ok}
+        label={t("runsBand.entriesOk")}
+        link={
+          <Link to="/backups" className={`${TILE_LINK} text-stone-text`}>
+            {t("runsBand.show")} ›
+          </Link>
+        }
+      />
+      {last > 0 && (
+        <Tile
+          tone="bg-stone-surface2 text-stone-text"
+          value={formatClockTime(last, false)}
+          label={t("runsBand.lastBackup")}
+          link={
+            <span className="text-sm text-stone-textSub">
+              {t("runsBand.lastClean").replace("{day}", relativeDay(last, lang))}
+            </span>
+          }
+        />
+      )}
+    </div>
+  );
+}
+
+/** HeadMark is one glyph that says whether anything is asked of the person. */
+function HeadMark({ tone, children }: { tone: string; children: ReactNode }) {
+  return (
+    <span
+      data-new="overview-head"
+      aria-hidden="true"
+      className={`flex h-11 w-11 flex-none items-center justify-center rounded-full text-title font-bold [&_svg]:h-5 [&_svg]:w-5 ${tone}`}
+    >
+      {children}
+    </span>
   );
 }
 
@@ -233,6 +314,8 @@ export interface StatusHeadProps {
   failed: boolean;
   headline: Headline;
   needs: number;
+  /** What needs the person, split into the head's tiles. */
+  tiles: Tiles;
   tally: Tally;
   sections: Section[];
   /** Open findings that are only notes. */
@@ -246,11 +329,16 @@ export interface StatusHeadProps {
   passRuns: Run[];
   onOpenRun: () => void;
   onOpenSection: (section: Section) => void;
+  /** Opens the window in which failures are read. */
+  onOpenFailures: () => void;
+  /** Leads to the list of what needs the person. */
+  onOpenNeeds: () => void;
 }
 
 /**
- * StatusHead says in one sentence how the backups are doing, beside the ring
- * that shows how much is protected. While a backup or an off-site copy runs it
+ * StatusHead says in one sentence how the backups are doing, with a tile for
+ * each kind of thing that needs the person, or the entries in order and the
+ * last backup when nothing does. While a backup or an off-site copy runs it
  * follows that run instead, and during a pass over everything it counts the
  * entries the pass is through.
  */
@@ -261,6 +349,7 @@ export function StatusHead({
   failed,
   headline,
   needs,
+  tiles,
   tally,
   sections,
   notes,
@@ -270,6 +359,8 @@ export function StatusHead({
   passRuns,
   onOpenRun,
   onOpenSection,
+  onOpenFailures,
+  onOpenNeeds,
 }: StatusHeadProps) {
   const last = lastBackupOf(tally);
   const copying = run !== null && run.kind === null;
@@ -314,28 +405,44 @@ export function StatusHead({
       headline === "needs"
         ? t("overview.head.needs", needs)
         : t(onlyReplicas ? "backups.status.waitingReplica" : HEADLINE[headline]);
+    // The tiles already carry the count of entries and the last backup once all is well.
+    const ratio = headline !== "needs" && headline !== "allGood";
     line = [
-      t("coverage.ratio").replace("{protected}", String(tally.ok)).replace("{total}", String(tally.total)),
-      last > 0 && t("overview.head.last").replace("{when}", formatRecent(last, lang)),
+      ratio && t("coverage.ratio").replace("{protected}", String(tally.ok)).replace("{total}", String(tally.total)),
+      headline !== "allGood" && last > 0 && t("overview.head.last").replace("{when}", formatRecent(last, lang)),
       nextRun !== null && t("overview.head.next").replace("{when}", formatRecent(nextRun, lang)),
     ]
       .filter(Boolean)
       .join(" · ");
   }
 
+  const settled = !busy && ready;
+  const mark =
+    headline === "needs" ? (
+      <HeadMark tone={tiles.failed > 0 ? "bg-statusFailBg text-statusFail" : "bg-statusWarnBg text-statusWarn"}>!</HeadMark>
+    ) : headline === "allGood" ? (
+      <HeadMark tone="bg-statusOkBg text-statusOk">
+        <IconCheck />
+      </HeadMark>
+    ) : headline === "notes" ? (
+      <HeadMark tone="bg-statusWarnBg text-statusWarn">!</HeadMark>
+    ) : (
+      <HeadMark tone="bg-stone-surface2 text-stone-textMuted">
+        <IconSchedules />
+      </HeadMark>
+    );
+
   return (
-    <div data-testid="status-head" className="flex items-center gap-4 md:gap-5">
+    <div data-testid="status-head" className="flex flex-wrap items-center gap-x-5 gap-y-4 glim-card p-5">
       {busy ? (
         <ProgressRing percent={pass ? passShare(pass, run) : (run?.percent ?? 0)} onOpen={onOpenRun} t={t} />
       ) : (
-        <ProtectionRing sections={ready ? sections : []} needs={ready ? needs : 0} anyBackup={tally.ok > 0} t={t} />
+        mark
       )}
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1 basis-60">
         <p className="text-status font-semibold leading-tight text-stone-text">{title}</p>
         {line && <p className="mt-1 text-sm text-stone-textSub">{line}</p>}
-        {!busy && ready && headline === "notes" && (
-          <NotesReason sections={sections} notes={notes} onOpenSection={onOpenSection} t={t} />
-        )}
+        {settled && headline === "notes" && <NotesReason sections={sections} notes={notes} onOpenSection={onOpenSection} t={t} />}
         {busy && (
           <div className="mt-3 flex items-end gap-4 max-md:gap-2.5">
             <StationStrip run={run} t={t} />
@@ -343,6 +450,8 @@ export function StatusHead({
           </div>
         )}
       </div>
+      {settled && headline === "needs" && <NeedTiles tiles={tiles} onFailures={onOpenFailures} onDecisions={onOpenNeeds} t={t} />}
+      {settled && headline === "allGood" && <ClearTiles ok={tally.ok} last={last} lang={lang} t={t} />}
     </div>
   );
 }

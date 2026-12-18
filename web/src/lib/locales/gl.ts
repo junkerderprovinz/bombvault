@@ -6582,6 +6582,25 @@ const gl: Partial<Translations> = {
   "restoreRequest.approved": "Aprobada. A restauración está en marcha.",
   "restoreRequest.declined": "Rexeitada. Non se restaurou nada.",
   "restoreRequest.settled": "Esta solicitude xa foi respondida ou caducou.",
+  // Runs: strip, status head and history by day
+  "runsBand.legendWarn": "Anomalía ou en espera",
+  "runsBand.legendOrder": "As últimas dez execucións, a máis recente á dereita",
+  "runsBand.dayToday": "Hoxe",
+  "runsBand.dayYesterday": "Onte",
+  "runsBand.dayRuns": "Execucións: {n}",
+  "runsBand.newData": "{size} novos",
+  "runsBand.readData": "{size} lidos",
+  "runsBand.noNewData": "Sen datos novos",
+  "runsBand.foldMore": "Máis execucións sen datos novos: {n}",
+  "runsBand.foldAll": "Todas as execucións sen datos novos: {n}",
+  "runsBand.show": "Amosar",
+  "runsBand.hide": "Agochar",
+  "runsBand.headDecisions": "Decisións",
+  "runsBand.headDecide": "Decidir",
+  "runsBand.headLook": "Botar un ollo",
+  "runsBand.entriesOk": "Entradas en orde",
+  "runsBand.lastBackup": "Última copia",
+  "runsBand.lastClean": "{day}, sen erros",
 };
 
 export default gl;

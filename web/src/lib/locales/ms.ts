@@ -6582,6 +6582,25 @@ const ms: Partial<Translations> = {
   "restoreRequest.approved": "Diluluskan. Pemulihan sedang berjalan.",
   "restoreRequest.declined": "Ditolak. Tiada apa dipulihkan.",
   "restoreRequest.settled": "Permintaan ini sudah dijawab atau sudah tamat tempoh.",
+  // Runs: strip, status head and history by day
+  "runsBand.legendWarn": "Anomali atau menunggu",
+  "runsBand.legendOrder": "Sepuluh larian terakhir, yang terbaru di sebelah kanan",
+  "runsBand.dayToday": "Hari ini",
+  "runsBand.dayYesterday": "Semalam",
+  "runsBand.dayRuns": "Larian: {n}",
+  "runsBand.newData": "{size} baharu",
+  "runsBand.readData": "{size} dibaca",
+  "runsBand.noNewData": "Tiada data baharu",
+  "runsBand.foldMore": "Lebih banyak larian tanpa data baharu: {n}",
+  "runsBand.foldAll": "Semua larian tanpa data baharu: {n}",
+  "runsBand.show": "Tunjukkan",
+  "runsBand.hide": "Sembunyikan",
+  "runsBand.headDecisions": "Keputusan",
+  "runsBand.headDecide": "Putuskan",
+  "runsBand.headLook": "Lihat",
+  "runsBand.entriesOk": "Entri dalam keadaan baik",
+  "runsBand.lastBackup": "Sandaran terakhir",
+  "runsBand.lastClean": "{day}, tanpa ralat",
 };
 
 export default ms;

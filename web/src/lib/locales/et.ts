@@ -6582,6 +6582,25 @@ const et: Partial<Translations> = {
   "restoreRequest.approved": "Kinnitatud. Taastamine käib.",
   "restoreRequest.declined": "Tagasi lükatud. Midagi ei taastatud.",
   "restoreRequest.settled": "Sellele taotlusele on juba vastatud või see on aegunud.",
+  // Runs: strip, status head and history by day
+  "runsBand.legendWarn": "Kõrvalekalle või ootel",
+  "runsBand.legendOrder": "Viimased kümme käivitust, uusim paremal",
+  "runsBand.dayToday": "Täna",
+  "runsBand.dayYesterday": "Eile",
+  "runsBand.dayRuns": "Käivitusi: {n}",
+  "runsBand.newData": "{size} uut",
+  "runsBand.readData": "{size} loetud",
+  "runsBand.noNewData": "Uusi andmeid pole",
+  "runsBand.foldMore": "Veel käivitusi ilma uute andmeteta: {n}",
+  "runsBand.foldAll": "Kõik käivitused ilma uute andmeteta: {n}",
+  "runsBand.show": "Näita",
+  "runsBand.hide": "Peida",
+  "runsBand.headDecisions": "Otsused",
+  "runsBand.headDecide": "Otsusta",
+  "runsBand.headLook": "Vaata",
+  "runsBand.entriesOk": "Korras kirjed",
+  "runsBand.lastBackup": "Viimane varukoopia",
+  "runsBand.lastClean": "{day}, vigadeta",
 };
 
 export default et;

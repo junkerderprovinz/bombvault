@@ -6582,6 +6582,25 @@ const hi: Partial<Translations> = {
   "restoreRequest.approved": "मंज़ूर किया गया। रीस्टोर चल रहा है।",
   "restoreRequest.declined": "अस्वीकार किया गया। कुछ भी रीस्टोर नहीं हुआ।",
   "restoreRequest.settled": "इस अनुरोध का जवाब दिया जा चुका है या यह समाप्त हो गया है।",
+  // Runs: strip, status head and history by day
+  "runsBand.legendWarn": "विसंगति या प्रतीक्षा में",
+  "runsBand.legendOrder": "पिछले दस रन, सबसे नया दाईं ओर",
+  "runsBand.dayToday": "आज",
+  "runsBand.dayYesterday": "कल",
+  "runsBand.dayRuns": "रन: {n}",
+  "runsBand.newData": "{size} नया",
+  "runsBand.readData": "{size} पढ़ा गया",
+  "runsBand.noNewData": "कोई नया डेटा नहीं",
+  "runsBand.foldMore": "नए डेटा के बिना और रन: {n}",
+  "runsBand.foldAll": "नए डेटा के बिना सभी रन: {n}",
+  "runsBand.show": "दिखाएँ",
+  "runsBand.hide": "छिपाएँ",
+  "runsBand.headDecisions": "निर्णय",
+  "runsBand.headDecide": "तय करें",
+  "runsBand.headLook": "देखें",
+  "runsBand.entriesOk": "ठीक प्रविष्टियाँ",
+  "runsBand.lastBackup": "अंतिम बैकअप",
+  "runsBand.lastClean": "{day}, बिना त्रुटि के",
 };
 
 export default hi;

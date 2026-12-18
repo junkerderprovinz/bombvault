@@ -6813,6 +6813,26 @@ export const en = {
   "errorCode.cloud-sign-in.next": "Sign in again in the storage location.",
   "errorCode.certificate.what": "The server's certificate is not trusted.",
   "errorCode.certificate.next": "Check the certificate and the address of the server.",
+
+  // Runs: strip, status head and history by day
+  "runsBand.legendWarn": "Anomaly or waiting",
+  "runsBand.legendOrder": "The last ten runs, newest on the right",
+  "runsBand.dayToday": "Today",
+  "runsBand.dayYesterday": "Yesterday",
+  "runsBand.dayRuns": "Runs: {n}",
+  "runsBand.newData": "{size} new",
+  "runsBand.readData": "{size} read",
+  "runsBand.noNewData": "No new data",
+  "runsBand.foldMore": "More runs without new data: {n}",
+  "runsBand.foldAll": "All runs without new data: {n}",
+  "runsBand.show": "Show",
+  "runsBand.hide": "Hide",
+  "runsBand.headDecisions": "Decisions",
+  "runsBand.headDecide": "Decide",
+  "runsBand.headLook": "Take a look",
+  "runsBand.entriesOk": "Entries in order",
+  "runsBand.lastBackup": "Last backup",
+  "runsBand.lastClean": "{day}, without errors",
 } as const;
 
 export type TranslationKey = keyof typeof en;
@@ -13445,6 +13465,26 @@ export const de: Translations = {
   "errorCode.cloud-sign-in.next": "Melde dich im Speicherort neu an.",
   "errorCode.certificate.what": "Dem Zertifikat des Servers wird nicht vertraut.",
   "errorCode.certificate.next": "Prüfe das Zertifikat und die Adresse des Servers.",
+
+  // Runs: strip, status head and history by day
+  "runsBand.legendWarn": "Anomalie oder wartet",
+  "runsBand.legendOrder": "Die letzten zehn Läufe, rechts der neueste",
+  "runsBand.dayToday": "Heute",
+  "runsBand.dayYesterday": "Gestern",
+  "runsBand.dayRuns": "Läufe: {n}",
+  "runsBand.newData": "{size} neu",
+  "runsBand.readData": "{size} gelesen",
+  "runsBand.noNewData": "Keine neuen Daten",
+  "runsBand.foldMore": "Weitere Läufe ohne neue Daten: {n}",
+  "runsBand.foldAll": "Alle Läufe ohne neue Daten: {n}",
+  "runsBand.show": "Zeigen",
+  "runsBand.hide": "Ausblenden",
+  "runsBand.headDecisions": "Entscheidungen",
+  "runsBand.headDecide": "Entscheiden",
+  "runsBand.headLook": "Ansehen",
+  "runsBand.entriesOk": "Einträge in Ordnung",
+  "runsBand.lastBackup": "Letzte Sicherung",
+  "runsBand.lastClean": "{day}, ohne Fehler",
 };
 
 // Locale registry: 42 languages. en is the source of truth, and

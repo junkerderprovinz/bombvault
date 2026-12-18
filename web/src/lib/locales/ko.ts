@@ -6561,6 +6561,25 @@ const ko: Partial<Translations> = {
   "restoreRequest.approved": "승인했습니다. 복원이 진행 중입니다.",
   "restoreRequest.declined": "거절했습니다. 아무것도 복원되지 않았습니다.",
   "restoreRequest.settled": "이 요청은 이미 답했거나 만료되었습니다.",
+  // Runs: strip, status head and history by day
+  "runsBand.legendWarn": "이상 징후 또는 대기 중",
+  "runsBand.legendOrder": "최근 실행 10건, 가장 최근이 오른쪽",
+  "runsBand.dayToday": "오늘",
+  "runsBand.dayYesterday": "어제",
+  "runsBand.dayRuns": "실행: {n}",
+  "runsBand.newData": "새 데이터 {size}",
+  "runsBand.readData": "읽음 {size}",
+  "runsBand.noNewData": "새 데이터 없음",
+  "runsBand.foldMore": "새 데이터가 없는 실행이 {n}건 더 있음",
+  "runsBand.foldAll": "새 데이터가 없는 실행 전체 {n}건",
+  "runsBand.show": "보기",
+  "runsBand.hide": "숨기기",
+  "runsBand.headDecisions": "결정",
+  "runsBand.headDecide": "결정하기",
+  "runsBand.headLook": "살펴보기",
+  "runsBand.entriesOk": "정상 항목",
+  "runsBand.lastBackup": "마지막 백업",
+  "runsBand.lastClean": "{day}, 오류 없음",
 };
 
 export default ko;

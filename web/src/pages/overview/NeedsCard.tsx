@@ -526,6 +526,9 @@ function RecoveryKitRow({ t }: { t: T }) {
  * the list. A backup that waits for its app stands there too, in amber,
  * with its next try, until it goes through or its wait ends.
  */
+/** The anchor the status head's tiles lead to. */
+export const NEEDS_ID = "overview-needs";
+
 export function NeedsCard({
   needs,
   hueIndex,
@@ -541,7 +544,7 @@ export function NeedsCard({
 }) {
   const { t, lang } = useT();
   return (
-    <Card title={t("overview.needs.title")} hueIndex={hueIndex}>
+    <Card id={NEEDS_ID} title={t("overview.needs.title")} hueIndex={hueIndex}>
       {needs.length === 0 ? (
         <EmptyState nested glyph={<EmptyArt name="clear" />} title={t("overview.needs.none")} />
       ) : (

@@ -6561,6 +6561,25 @@ const ja: Partial<Translations> = {
   "restoreRequest.approved": "承認しました。復元を実行中です。",
   "restoreRequest.declined": "却下しました。何も復元されていません。",
   "restoreRequest.settled": "このリクエストはすでに回答済みか、失効しています。",
+  // Runs: strip, status head and history by day
+  "runsBand.legendWarn": "異常または待機中",
+  "runsBand.legendOrder": "直近10回の実行、右が最新",
+  "runsBand.dayToday": "今日",
+  "runsBand.dayYesterday": "昨日",
+  "runsBand.dayRuns": "実行: {n}",
+  "runsBand.newData": "新規 {size}",
+  "runsBand.readData": "読み取り {size}",
+  "runsBand.noNewData": "新しいデータなし",
+  "runsBand.foldMore": "新しいデータのない実行がほかに {n} 件",
+  "runsBand.foldAll": "新しいデータのない実行 {n} 件",
+  "runsBand.show": "表示",
+  "runsBand.hide": "隠す",
+  "runsBand.headDecisions": "判断",
+  "runsBand.headDecide": "判断する",
+  "runsBand.headLook": "確認する",
+  "runsBand.entriesOk": "問題のない項目",
+  "runsBand.lastBackup": "最後のバックアップ",
+  "runsBand.lastClean": "{day}、エラーなし",
 };
 
 export default ja;

@@ -38,7 +38,7 @@ import { RestoreRequests } from "../components/restore/RestoreRequests";
 import { FirstStepsCard } from "./overview/FirstStepsCard";
 import { HealthHeatmapCard } from "./overview/HealthHeatmapCard";
 import { HistoryCard, type HistoryView } from "./overview/HistoryCard";
-import { NeedsCard } from "./overview/NeedsCard";
+import { NEEDS_ID, NeedsCard } from "./overview/NeedsCard";
 import { NextRunCard, nextBackupFireAt } from "./overview/NextRunCard";
 import { NodesCard } from "./overview/NodesCard";
 import { HiddenTray, OverviewGrid, type GridCard } from "./overview/OverviewGrid";
@@ -48,7 +48,7 @@ import { ProtectionWindow } from "./overview/ProtectionWindow";
 import { ServerHeader } from "./overview/ServerHeader";
 import { SpikeCard } from "./overview/SpikeCard";
 import { StatCardsRow } from "./overview/StatCardsRow";
-import { headlineOf, liveRunOf, passCounted, passOf, passRuns } from "./overview/headState";
+import { headlineOf, liveRunOf, passCounted, passOf, passRuns, tilesOf } from "./overview/headState";
 import { PassWindow } from "./overview/PassWindow";
 import { StatusHead } from "./overview/StatusHead";
 import { StorageCard } from "./overview/StorageCard";
@@ -506,6 +506,7 @@ export function Dashboard() {
           failed={statusMissing || (backupItems.failed && !backupItems.loaded)}
           headline={headlineOf({ needs: needs.length, tally, sections, notes })}
           needs={needs.length}
+          tiles={tilesOf(needs)}
           tally={tally}
           sections={sections}
           notes={notes}
@@ -515,6 +516,8 @@ export function Dashboard() {
           passRuns={finishedInPass}
           onOpenRun={openLiveRun}
           onOpenSection={(section) => setOpenSection(section.kind)}
+          onOpenFailures={() => setErrorsOpen(true)}
+          onOpenNeeds={() => document.getElementById(NEEDS_ID)?.scrollIntoView({ block: "start" })}
         />
 
         {arranging && (

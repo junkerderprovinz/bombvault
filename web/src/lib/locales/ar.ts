@@ -6572,6 +6572,25 @@ const ar: Partial<Translations> = {
   "restoreRequest.approved": "تمت الموافقة. الاستعادة قيد التنفيذ.",
   "restoreRequest.declined": "تم الرفض. لم يُستعد شيء.",
   "restoreRequest.settled": "سبق الرد على هذا الطلب أو انتهت صلاحيته.",
+  // Runs: strip, status head and history by day
+  "runsBand.legendWarn": "حالة شاذة أو في الانتظار",
+  "runsBand.legendOrder": "آخر عشر عمليات تشغيل، الأحدث على اليمين",
+  "runsBand.dayToday": "اليوم",
+  "runsBand.dayYesterday": "أمس",
+  "runsBand.dayRuns": "عمليات التشغيل: {n}",
+  "runsBand.newData": "{size} جديد",
+  "runsBand.readData": "{size} مقروء",
+  "runsBand.noNewData": "لا بيانات جديدة",
+  "runsBand.foldMore": "مزيد من عمليات التشغيل دون بيانات جديدة: {n}",
+  "runsBand.foldAll": "كل عمليات التشغيل دون بيانات جديدة: {n}",
+  "runsBand.show": "إظهار",
+  "runsBand.hide": "إخفاء",
+  "runsBand.headDecisions": "القرارات",
+  "runsBand.headDecide": "قرر",
+  "runsBand.headLook": "ألقِ نظرة",
+  "runsBand.entriesOk": "عناصر سليمة",
+  "runsBand.lastBackup": "آخر نسخة احتياطية",
+  "runsBand.lastClean": "{day}، بلا أخطاء",
 };
 
 export default ar;

@@ -11,6 +11,7 @@ import { MoreMenu } from "../components/backups/MoreMenu";
 import { AddWindow } from "../components/backups/AddWindow";
 import { CloneCard } from "../components/disks/CloneCard";
 import { DiskSets } from "../components/disks/DiskSets";
+import { RunLegend } from "../components/glim-local/RunStrip";
 import { BackupRow, LIST_COLUMNS, LIST_SPAN, SelfRow } from "../components/backups/BackupRow";
 import { BarButton, BulkBar } from "../components/backups/BulkBar";
 import { KIND_LABEL, KIND_SCHEDULE_LABEL, entryName, tileLabel } from "../components/backups/kinds";
@@ -491,6 +492,7 @@ export function Backups() {
                     )}
                     <ul className={LIST_SPAN}>{notInstalled.map(row)}</ul>
                   </div>
+                  {installed.length > 0 && <RunLegend />}
                   {shown.length === 0 && !selfShown && (
                     <EmptyState nested glyph={<EmptyArt name="search" />} title={t("filter.noMatch")} />
                   )}

@@ -6565,6 +6565,25 @@ const sr: Partial<Translations> = {
   "restoreRequest.approved": "Одобрено. Враћање је у току.",
   "restoreRequest.declined": "Одбијено. Ништа није враћено.",
   "restoreRequest.settled": "На овај захтев је већ одговорено или је истекао.",
+  // Runs: strip, status head and history by day
+  "runsBand.legendWarn": "Аномалија или чека",
+  "runsBand.legendOrder": "Последњих десет покретања, најновије десно",
+  "runsBand.dayToday": "Данас",
+  "runsBand.dayYesterday": "Јуче",
+  "runsBand.dayRuns": "Покретања: {n}",
+  "runsBand.newData": "{size} ново",
+  "runsBand.readData": "{size} прочитано",
+  "runsBand.noNewData": "Нема нових података",
+  "runsBand.foldMore": "Још покретања без нових података: {n}",
+  "runsBand.foldAll": "Сва покретања без нових података: {n}",
+  "runsBand.show": "Прикажи",
+  "runsBand.hide": "Сакриј",
+  "runsBand.headDecisions": "Одлуке",
+  "runsBand.headDecide": "Одлучи",
+  "runsBand.headLook": "Погледај",
+  "runsBand.entriesOk": "Ставке у реду",
+  "runsBand.lastBackup": "Последња резервна копија",
+  "runsBand.lastClean": "{day}, без грешака",
 };
 
 export default sr;

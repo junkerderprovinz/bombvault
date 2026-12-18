@@ -6571,6 +6571,25 @@ const nl: Partial<Translations> = {
   "restoreRequest.approved": "Goedgekeurd. Het herstel loopt.",
   "restoreRequest.declined": "Afgewezen. Er is niets hersteld.",
   "restoreRequest.settled": "Dit verzoek is al beantwoord of is verlopen.",
+  // Runs: strip, status head and history by day
+  "runsBand.legendWarn": "Afwijking of wacht",
+  "runsBand.legendOrder": "De laatste tien runs, de nieuwste rechts",
+  "runsBand.dayToday": "Vandaag",
+  "runsBand.dayYesterday": "Gisteren",
+  "runsBand.dayRuns": "Runs: {n}",
+  "runsBand.newData": "{size} nieuw",
+  "runsBand.readData": "{size} gelezen",
+  "runsBand.noNewData": "Geen nieuwe gegevens",
+  "runsBand.foldMore": "Meer runs zonder nieuwe gegevens: {n}",
+  "runsBand.foldAll": "Alle runs zonder nieuwe gegevens: {n}",
+  "runsBand.show": "Tonen",
+  "runsBand.hide": "Verbergen",
+  "runsBand.headDecisions": "Beslissingen",
+  "runsBand.headDecide": "Beslissen",
+  "runsBand.headLook": "Bekijken",
+  "runsBand.entriesOk": "Items in orde",
+  "runsBand.lastBackup": "Laatste back-up",
+  "runsBand.lastClean": "{day}, zonder fouten",
 };
 
 export default nl;

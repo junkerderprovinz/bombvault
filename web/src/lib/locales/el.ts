@@ -6571,6 +6571,25 @@ const el: Partial<Translations> = {
   "restoreRequest.approved": "Εγκρίθηκε. Η επαναφορά εκτελείται.",
   "restoreRequest.declined": "Απορρίφθηκε. Δεν επαναφέρθηκε τίποτα.",
   "restoreRequest.settled": "Αυτό το αίτημα απαντήθηκε ήδη ή έχει λήξει.",
+  // Runs: strip, status head and history by day
+  "runsBand.legendWarn": "Ανωμαλία ή αναμονή",
+  "runsBand.legendOrder": "Οι τελευταίες δέκα εκτελέσεις, η νεότερη δεξιά",
+  "runsBand.dayToday": "Σήμερα",
+  "runsBand.dayYesterday": "Χθες",
+  "runsBand.dayRuns": "Εκτελέσεις: {n}",
+  "runsBand.newData": "{size} νέα",
+  "runsBand.readData": "{size} αναγνώστηκαν",
+  "runsBand.noNewData": "Κανένα νέο δεδομένο",
+  "runsBand.foldMore": "Περισσότερες εκτελέσεις χωρίς νέα δεδομένα: {n}",
+  "runsBand.foldAll": "Όλες οι εκτελέσεις χωρίς νέα δεδομένα: {n}",
+  "runsBand.show": "Εμφάνιση",
+  "runsBand.hide": "Απόκρυψη",
+  "runsBand.headDecisions": "Αποφάσεις",
+  "runsBand.headDecide": "Αποφάσισε",
+  "runsBand.headLook": "Δες το",
+  "runsBand.entriesOk": "Εγγραφές σε τάξη",
+  "runsBand.lastBackup": "Τελευταίο αντίγραφο",
+  "runsBand.lastClean": "{day}, χωρίς σφάλματα",
 };
 
 export default el;

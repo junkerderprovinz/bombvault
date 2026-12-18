@@ -6569,6 +6569,25 @@ const ru: Partial<Translations> = {
   "restoreRequest.approved": "Одобрено. Восстановление идёт.",
   "restoreRequest.declined": "Отклонено. Ничего не восстановлено.",
   "restoreRequest.settled": "На этот запрос уже ответили, или он истёк.",
+  // Runs: strip, status head and history by day
+  "runsBand.legendWarn": "Аномалия или ожидание",
+  "runsBand.legendOrder": "Последние десять запусков, новейший справа",
+  "runsBand.dayToday": "Сегодня",
+  "runsBand.dayYesterday": "Вчера",
+  "runsBand.dayRuns": "Запуски: {n}",
+  "runsBand.newData": "Новых данных: {size}",
+  "runsBand.readData": "Прочитано: {size}",
+  "runsBand.noNewData": "Новых данных нет",
+  "runsBand.foldMore": "Ещё запуски без новых данных: {n}",
+  "runsBand.foldAll": "Все запуски без новых данных: {n}",
+  "runsBand.show": "Показать",
+  "runsBand.hide": "Скрыть",
+  "runsBand.headDecisions": "Решения",
+  "runsBand.headDecide": "Решить",
+  "runsBand.headLook": "Посмотреть",
+  "runsBand.entriesOk": "Записи в порядке",
+  "runsBand.lastBackup": "Последняя копия",
+  "runsBand.lastClean": "{day}, без ошибок",
 };
 
 export default ru;

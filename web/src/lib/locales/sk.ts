@@ -6582,6 +6582,25 @@ const sk: Partial<Translations> = {
   "restoreRequest.approved": "Schválené. Obnovenie beží.",
   "restoreRequest.declined": "Zamietnuté. Nič sa neobnovilo.",
   "restoreRequest.settled": "Na túto žiadosť sa už odpovedalo, alebo vypršala.",
+  // Runs: strip, status head and history by day
+  "runsBand.legendWarn": "Anomália alebo čaká",
+  "runsBand.legendOrder": "Posledných desať behov, najnovší vpravo",
+  "runsBand.dayToday": "Dnes",
+  "runsBand.dayYesterday": "Včera",
+  "runsBand.dayRuns": "Behy: {n}",
+  "runsBand.newData": "{size} nových",
+  "runsBand.readData": "{size} prečítaných",
+  "runsBand.noNewData": "Žiadne nové dáta",
+  "runsBand.foldMore": "Ďalšie behy bez nových dát: {n}",
+  "runsBand.foldAll": "Všetky behy bez nových dát: {n}",
+  "runsBand.show": "Zobraziť",
+  "runsBand.hide": "Skryť",
+  "runsBand.headDecisions": "Rozhodnutia",
+  "runsBand.headDecide": "Rozhodnúť",
+  "runsBand.headLook": "Pozrieť",
+  "runsBand.entriesOk": "Položky v poriadku",
+  "runsBand.lastBackup": "Posledná záloha",
+  "runsBand.lastClean": "{day}, bez chýb",
 };
 
 export default sk;

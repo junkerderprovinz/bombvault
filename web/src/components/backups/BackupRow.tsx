@@ -21,12 +21,12 @@ import { formatClockTime, formatRecent, relativeTime } from "../../lib/reltime";
 import { runReason } from "../../lib/runReason";
 import { isErrorCode } from "../../lib/errorCode";
 import { useLongPress } from "../../lib/useLongPress";
-import { useTipBubble } from "../../lib/useTipBubble";
 import { zfsReplicaFailure } from "../../lib/zfsCodes";
 import { BackupCancelButton } from "../BackupCancelButton";
 import { Badge } from "../Badge";
 import { changeLines } from "../ContainerChangeNotice";
 import type { ScheduleSentence } from "../EffectiveScheduleLine";
+import { RunStrip } from "../glim-local/RunStrip";
 import { InfoBubble } from "../InfoBubble";
 import { IconAnomalies, IconCheck } from "../navGlyphs";
 import { ProgressBar } from "../ProgressBar";
@@ -37,7 +37,7 @@ type T = (key: TranslationKey, n?: number) => string;
 
 // Where the list has room for the run strips, its rows share their columns:
 // the widest status sets the width of them all, so every status stays on one
-// line in any language and the strips before them line up. In a narrower
+// line in any language and the strips after them line up. In a narrower
 // list each row is a line of its own and a long status wraps. LIST_SPAN is
 // what a sub-list, a row or a line across the list takes the columns with.
 export const LIST_SPAN = "@min-[36rem]:col-span-full @min-[36rem]:grid @min-[36rem]:grid-cols-subgrid";
@@ -55,53 +55,16 @@ const NAME =
 const TEXT = "flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1.5 @min-[36rem]:contents";
 const NAME_ROOM = "@max-[36rem]:basis-auto @max-[36rem]:w-max @max-[36rem]:max-w-full";
 const BEFORE_STATUS = "flex flex-none items-center gap-2 @max-[36rem]:hidden";
+const AFTER_STATUS = "flex flex-none items-center @max-[36rem]:hidden";
 const IP_COLUMN = "min-w-[7.5rem] flex-none text-end text-xs tabular-nums text-stone-textMuted";
 
 /** The columns of the list, which its sub-lists and their rows pass on. */
-export const LIST_COLUMNS = "@min-[36rem]:grid @min-[36rem]:grid-cols-[auto_minmax(0,1fr)_auto_minmax(9.5rem,max-content)]";
-
-const STRIP_TONE: Record<RunTone, string> = {
-  ok: "bg-statusOkSolid",
-  warn: "bg-statusWarnSolid",
-  fail: "bg-statusFailSolid",
-  none: "bg-stone-surface3",
-};
-
-const STRIP_COUNT: [RunTone, TranslationKey][] = [
-  ["ok", "backups.strip.ok"],
-  ["warn", "backups.strip.anomaly"],
-  ["fail", "backups.strip.failed"],
-];
+export const LIST_COLUMNS =
+  "@min-[36rem]:grid @min-[36rem]:grid-cols-[auto_minmax(0,1fr)_auto_minmax(9.5rem,max-content)_auto]";
 
 // A click on something inside the row that acts by itself must not open the row.
 function keepInRow(e: MouseEvent) {
   e.stopPropagation();
-}
-
-function RunStrip({ tones, t }: { tones: RunTone[]; t: T }) {
-  const parts = STRIP_COUNT.map(([tone, key]) => [tones.filter((x) => x === tone).length, key] as const)
-    .filter(([n]) => n > 0)
-    .map(([n, key]) => t(key, n));
-  const label = parts.length > 0 ? `${t("run.recentTitle")}: ${parts.join(", ")}` : t("dashboard.noRuns");
-  const tip = useTipBubble(label);
-
-  return (
-    <>
-      <span
-        ref={tip.ref}
-        role="img"
-        aria-label={label}
-        onMouseEnter={tip.handlers.onMouseEnter}
-        onMouseLeave={tip.handlers.onMouseLeave}
-        className="grid flex-none grid-cols-[repeat(14,8px)] gap-0.5"
-      >
-        {tones.map((tone, i) => (
-          <i key={i} className={`h-2 w-2 rounded-xs ${STRIP_TONE[tone]}`} />
-        ))}
-      </span>
-      {tip.bubble}
-    </>
-  );
 }
 
 export function runningLabel(progress: ProgressState, t: T): string {
@@ -428,9 +391,13 @@ export function BackupRow({
         </span>
         <span className={BEFORE_STATUS}>
           {showIp && <span className={IP_COLUMN}>{item.ip}</span>}
-          <RunStrip tones={tones} t={t} />
         </span>
         <span className="flex min-w-0 flex-none justify-end">{cell}</span>
+        {tones.length > 0 && (
+          <span className={AFTER_STATUS}>
+            <RunStrip tones={tones} />
+          </span>
+        )}
       </span>
     </li>
   );

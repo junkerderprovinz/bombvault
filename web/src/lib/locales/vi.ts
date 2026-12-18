@@ -6561,6 +6561,25 @@ const vi: Partial<Translations> = {
   "restoreRequest.approved": "Đã duyệt. Việc khôi phục đang chạy.",
   "restoreRequest.declined": "Đã từ chối. Không có gì được khôi phục.",
   "restoreRequest.settled": "Yêu cầu này đã được trả lời hoặc đã hết hạn.",
+  // Runs: strip, status head and history by day
+  "runsBand.legendWarn": "Bất thường hoặc đang chờ",
+  "runsBand.legendOrder": "Mười lần chạy gần nhất, mới nhất ở bên phải",
+  "runsBand.dayToday": "Hôm nay",
+  "runsBand.dayYesterday": "Hôm qua",
+  "runsBand.dayRuns": "Số lần chạy: {n}",
+  "runsBand.newData": "{size} mới",
+  "runsBand.readData": "{size} đã đọc",
+  "runsBand.noNewData": "Không có dữ liệu mới",
+  "runsBand.foldMore": "Các lần chạy khác không có dữ liệu mới: {n}",
+  "runsBand.foldAll": "Mọi lần chạy không có dữ liệu mới: {n}",
+  "runsBand.show": "Hiện",
+  "runsBand.hide": "Ẩn",
+  "runsBand.headDecisions": "Quyết định",
+  "runsBand.headDecide": "Quyết định ngay",
+  "runsBand.headLook": "Xem qua",
+  "runsBand.entriesOk": "Mục ổn",
+  "runsBand.lastBackup": "Bản sao lưu gần nhất",
+  "runsBand.lastClean": "{day}, không có lỗi",
 };
 
 export default vi;

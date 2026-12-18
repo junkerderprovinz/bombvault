@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import type { ProgressState } from "../../lib/progress";
 import { tallyEntries } from "../../lib/protectionTally";
-import { firstGapOf, headlineOf, liveRunOf, passCounted, passOf, passRuns, passShare, stationOf } from "./headState";
+import type { Need } from "../../lib/needs";
+import { firstGapOf, headlineOf, liveRunOf, passCounted, passOf, passRuns, passShare, stationOf, tilesOf } from "./headState";
 import { domain, item, run } from "./overview.testsupport";
 import { sectionsOf } from "./protectionChecks";
 
@@ -263,5 +264,31 @@ describe("passRuns", () => {
 
   it("is empty once the pass is over", () => {
     expect(passRuns([child("a"), { ...parent, status: "success", finishedAt: 1 }])).toEqual([]);
+  });
+});
+
+describe("tilesOf", () => {
+  const failedRun = { is: "failedRun", run: run({ id: "r1", status: "failed" }) } as Need;
+  const copy = { is: "failedCopy" } as Need;
+  const anomaly = { is: "anomaly" } as Need;
+
+  it("counts nothing for nothing", () => {
+    expect(tilesOf([])).toEqual({ failed: 0, decisions: 0, anomalies: 0 });
+  });
+
+  it("puts a failed run, a failed copy and a locked key under failed", () => {
+    expect(tilesOf([failedRun, copy, { is: "keyLocked" }, failedRun])).toEqual({ failed: 4, decisions: 0, anomalies: 0 });
+  });
+
+  it("puts what waits for an answer under decisions", () => {
+    const waiting = [{ is: "unprotected" }, { is: "copyDecision" }, { is: "recoveryKit" }, { is: "deferred" }] as Need[];
+    expect(tilesOf(waiting)).toEqual({ failed: 0, decisions: 4, anomalies: 0 });
+  });
+
+  it("counts every need exactly once", () => {
+    const all = [failedRun, copy, anomaly, anomaly, { is: "unprotected" }, { is: "keyLocked" }] as Need[];
+    const tiles = tilesOf(all);
+    expect(tiles).toEqual({ failed: 3, decisions: 1, anomalies: 2 });
+    expect(tiles.failed + tiles.decisions + tiles.anomalies).toBe(all.length);
   });
 });

@@ -5,12 +5,15 @@ import { InfoBubble } from "../../components/InfoBubble";
 import { CardFoot } from "../settings/shared";
 
 export function Card({
+  id,
   title,
   hint,
   children,
   hueIndex,
   foot,
 }: {
+  /** An anchor other parts of the page can lead to. */
+  id?: string;
   title: string;
   /** One-line explanation of the whole card, shown as an (i) bubble beside
    *  the title, as on the Settings cards. */
@@ -31,6 +34,7 @@ export function Card({
     // hue in reactive mode, and glim-hue hands the same hue to the controls
     // inside. Both boxes grow, so the cards of one grid row end level.
     <div
+      id={id}
       className={`relative flex min-h-0 min-w-0 flex-1 flex-col glim-notch-card${hueIndex !== undefined ? " glim-hue" : ""}`}
       style={hueIndex !== undefined ? (hueVars(hueIndex) as CSSProperties) : undefined}
     >

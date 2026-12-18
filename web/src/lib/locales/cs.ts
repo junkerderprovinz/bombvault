@@ -6569,6 +6569,25 @@ const cs: Partial<Translations> = {
   "restoreRequest.approved": "Schváleno. Obnovení běží.",
   "restoreRequest.declined": "Zamítnuto. Nic nebylo obnoveno.",
   "restoreRequest.settled": "Na tuto žádost už bylo odpovězeno, nebo vypršela.",
+  // Runs: strip, status head and history by day
+  "runsBand.legendWarn": "Anomálie nebo čekání",
+  "runsBand.legendOrder": "Posledních deset běhů, nejnovější vpravo",
+  "runsBand.dayToday": "Dnes",
+  "runsBand.dayYesterday": "Včera",
+  "runsBand.dayRuns": "Běhy: {n}",
+  "runsBand.newData": "{size} nových",
+  "runsBand.readData": "{size} přečteno",
+  "runsBand.noNewData": "Žádná nová data",
+  "runsBand.foldMore": "Další běhy bez nových dat: {n}",
+  "runsBand.foldAll": "Všechny běhy bez nových dat: {n}",
+  "runsBand.show": "Zobrazit",
+  "runsBand.hide": "Skrýt",
+  "runsBand.headDecisions": "Rozhodnutí",
+  "runsBand.headDecide": "Rozhodnout",
+  "runsBand.headLook": "Podívat se",
+  "runsBand.entriesOk": "Položky v pořádku",
+  "runsBand.lastBackup": "Poslední záloha",
+  "runsBand.lastClean": "{day}, bez chyb",
 };
 
 export default cs;

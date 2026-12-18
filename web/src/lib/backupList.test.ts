@@ -230,28 +230,35 @@ describe("an entry with a replica", () => {
 });
 
 describe("the run strip", () => {
-  it("is fourteen squares, oldest first, grey where nothing ran", () => {
+  it("is ten pills, oldest first, empty where nothing ran", () => {
     const strip = runStrip(item({ runs: [run("success"), run("failed")] }), () => false);
-    expect(strip).toHaveLength(14);
-    expect(strip.slice(0, 12)).toEqual(Array(12).fill("none"));
-    expect(strip.slice(12)).toEqual(["fail", "ok"]);
+    expect(strip).toHaveLength(10);
+    expect(strip.slice(0, 8)).toEqual(Array(8).fill("none"));
+    expect(strip.slice(8)).toEqual(["fail", "ok"]);
+  });
+
+  it("shows the newest ten of a longer list", () => {
+    const runs = Array.from({ length: 14 }, (_, i) => run(i === 0 ? "failed" : "success", { id: `r${i}` }));
+    const strip = runStrip(item({ runs }), () => false);
+    expect(strip).toHaveLength(10);
+    expect(strip.at(-1)).toBe("fail");
   });
 
   it("colours a run an anomaly was raised on, whatever its outcome", () => {
     const runs = [run("success", { id: "a" }), run("success", { id: "b" })];
-    expect(runStrip(item({ runs }), (id) => id === "b").slice(12)).toEqual(["warn", "ok"]);
+    expect(runStrip(item({ runs }), (id) => id === "b").slice(8)).toEqual(["warn", "ok"]);
   });
 
   it("colours a successful run that left the container's data out", () => {
     const note = "data folders outside Host Data were not backed up: /mnt/.ix-apps/app_mounts/nc/data";
-    expect(runStrip(item({ runs: [run("success", { note })] }), () => false).slice(13)).toEqual(["warn"]);
+    expect(runStrip(item({ runs: [run("success", { note })] }), () => false).slice(9)).toEqual(["warn"]);
   });
 
   it("keeps a cancelled and a skipped run grey", () => {
-    expect(runStrip(item({ runs: [run("cancelled"), run("skipped")] }), () => false).slice(12)).toEqual(["none", "none"]);
+    expect(runStrip(item({ runs: [run("cancelled"), run("skipped")] }), () => false).slice(8)).toEqual(["none", "none"]);
   });
 
-  it("gives no square to a database dump, a restore or a run that is still going", () => {
+  it("gives no pill to a database dump, a restore or a run that is still going", () => {
     const runs = [
       run("running"),
       run("success", { kind: "dbdump" }),

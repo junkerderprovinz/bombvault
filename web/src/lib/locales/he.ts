@@ -6571,6 +6571,25 @@ const he: Partial<Translations> = {
   "restoreRequest.approved": "אושר. השחזור רץ.",
   "restoreRequest.declined": "נדחה. שום דבר לא שוחזר.",
   "restoreRequest.settled": "על הבקשה הזו כבר ענו או שהיא פגה.",
+  // Runs: strip, status head and history by day
+  "runsBand.legendWarn": "חריגה או בהמתנה",
+  "runsBand.legendOrder": "עשר ההרצות האחרונות, החדשה ביותר מימין",
+  "runsBand.dayToday": "היום",
+  "runsBand.dayYesterday": "אתמול",
+  "runsBand.dayRuns": "הרצות: {n}",
+  "runsBand.newData": "{size} חדשים",
+  "runsBand.readData": "{size} נקראו",
+  "runsBand.noNewData": "אין נתונים חדשים",
+  "runsBand.foldMore": "עוד הרצות ללא נתונים חדשים: {n}",
+  "runsBand.foldAll": "כל ההרצות ללא נתונים חדשים: {n}",
+  "runsBand.show": "הצג",
+  "runsBand.hide": "הסתר",
+  "runsBand.headDecisions": "החלטות",
+  "runsBand.headDecide": "להחליט",
+  "runsBand.headLook": "להסתכל",
+  "runsBand.entriesOk": "פריטים תקינים",
+  "runsBand.lastBackup": "הגיבוי האחרון",
+  "runsBand.lastClean": "{day}, ללא שגיאות",
 };
 
 export default he;

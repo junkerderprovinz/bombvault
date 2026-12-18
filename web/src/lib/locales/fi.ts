@@ -6571,6 +6571,25 @@ const fi: Partial<Translations> = {
   "restoreRequest.approved": "Hyväksytty. Palautus on käynnissä.",
   "restoreRequest.declined": "Hylätty. Mitään ei palautettu.",
   "restoreRequest.settled": "Tähän pyyntöön on jo vastattu tai se on vanhentunut.",
+  // Runs: strip, status head and history by day
+  "runsBand.legendWarn": "Poikkeama tai odottaa",
+  "runsBand.legendOrder": "Kymmenen viimeisintä ajoa, uusin oikealla",
+  "runsBand.dayToday": "Tänään",
+  "runsBand.dayYesterday": "Eilen",
+  "runsBand.dayRuns": "Ajoja: {n}",
+  "runsBand.newData": "{size} uutta",
+  "runsBand.readData": "{size} luettu",
+  "runsBand.noNewData": "Ei uutta dataa",
+  "runsBand.foldMore": "Lisää ajoja ilman uutta dataa: {n}",
+  "runsBand.foldAll": "Kaikki ajot ilman uutta dataa: {n}",
+  "runsBand.show": "Näytä",
+  "runsBand.hide": "Piilota",
+  "runsBand.headDecisions": "Päätökset",
+  "runsBand.headDecide": "Päätä",
+  "runsBand.headLook": "Katso",
+  "runsBand.entriesOk": "Kohteet kunnossa",
+  "runsBand.lastBackup": "Viimeisin varmuuskopio",
+  "runsBand.lastClean": "{day}, ilman virheitä",
 };
 
 export default fi;
