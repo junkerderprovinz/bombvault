@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from "vitest";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import type { GroupState } from "../../../lib/api";
-import { I18nProvider, en, useT } from "../../../lib/i18n";
+import { I18nProvider } from "../../../lib/i18n";
 import { ToastProvider } from "../../../lib/toast";
 
 const setRelay = vi.fn((_patch: unknown) => Promise.resolve({ ok: false }));
@@ -31,8 +31,7 @@ const GROUP = {
 } as unknown as GroupState;
 
 function Harness() {
-  const { t } = useT();
-  return <RelayCard group={GROUP} stage="alone" onGroup={() => undefined} onRefresh={() => undefined} t={t} />;
+  return <RelayCard group={GROUP} onGroup={() => undefined} onRefresh={() => undefined} />;
 }
 
 afterEach(() => {
@@ -50,7 +49,7 @@ it("saves an address typed just before the page is left", async () => {
     </I18nProvider>
   );
   vi.useFakeTimers();
-  fireEvent.change(screen.getByLabelText(en["relay.addressLabel"]), { target: { value: "https://relay.example.org" } });
+  fireEvent.change(document.querySelector("[data-relay=address] input")!, { target: { value: "https://relay.example.org" } });
   await act(async () => {
     await vi.advanceTimersByTimeAsync(300);
   });

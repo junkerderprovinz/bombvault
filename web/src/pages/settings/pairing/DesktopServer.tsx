@@ -12,7 +12,7 @@ import { useT } from "../../../lib/i18n";
 import { useToast } from "../../../lib/toast";
 import { useConfirm } from "../../../lib/useConfirm";
 import { Card } from "../shared";
-import { WaitingCard } from "./Members";
+import { WaitingCard } from "./WaitingCard";
 import { Choice, JoinWindow, refusalText } from "./PhraseCard";
 import { PhrasePicture } from "./pairingArt";
 

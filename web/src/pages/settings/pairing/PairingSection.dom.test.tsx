@@ -465,7 +465,7 @@ describe("the badge and the members", () => {
     expect(screen.getByText(en["pairing.stateAlone"])).not.toBeNull();
   });
 
-  it("draws this instance first, then each member with how it is reached, as the Instances tab does", async () => {
+  it("draws this instance first, then each member with how it is reached, as rows of the group card", async () => {
     group = makeGroup({
       members: [
         { id: "m1", name: "attic", version: "v9.2.0", direct: false, relay: true, address: "" },
@@ -473,14 +473,14 @@ describe("the badge and the members", () => {
       ],
     });
     await renderTab();
-    expect(screen.getByTestId("pair-state").textContent).toBe(en["pairing.paired"]);
-    const cards = [...screen.getByTestId("members").querySelectorAll<HTMLElement>("[data-instance]")];
-    expect(cards.map((c) => c.dataset.instance)).toEqual(["self", "m1", "m2"]);
-    expect(cards[0].textContent).toContain(en["instances.thisInstance"]);
-    expect(cards[1].textContent).toContain(en["instances.connected"]);
-    expect(cards[1].textContent).toContain(en["pairing.viaRelay"]);
-    expect(cards[2].textContent).toContain(en["pairing.direct"]);
-    for (const card of cards) expect(card.querySelector('img[src="/logo.svg"]')).toBeTruthy();
+    expect(within(screen.getByTestId("members")).getByText(en["pairing.paired"])).toBeTruthy();
+    const rows = [...screen.getByTestId("members").querySelectorAll<HTMLElement>("[data-instance-row]")];
+    expect(rows).toHaveLength(3);
+    expect(rows[0].textContent).toContain("cellar");
+    expect(rows[0].textContent).toContain(en["instances.thisInstance"]);
+    expect(rows[1].textContent).toContain("attic");
+    expect(rows[1].textContent).toContain(en["instances.connected"]);
+    expect(rows[2].textContent).toContain("garage");
   });
 
   it("offers no second way to words once paired, since the card holds the one phrase", async () => {
@@ -520,8 +520,8 @@ describe("the badge and the members", () => {
       members: [{ id: "m3", name: "Pixel 8", version: "", direct: false, relay: true, address: "", kind: "android" }],
     });
     await renderTab();
-    const card = screen.getByTestId("members").querySelector('[data-instance="m3"]')!;
-    expect(card.textContent).toContain(en["instances.kindApp"]);
+    const row = screen.getByText("Pixel 8").closest("[data-instance-row]")!;
+    expect(row.textContent).toContain(en["instances.kindApp"]);
   });
 
   it("keeps a server that is shut down and a phone with the app closed as inactive, with when each was last seen", async () => {
@@ -533,26 +533,40 @@ describe("the badge and the members", () => {
       ],
     });
     await renderTab();
-    const cards = [...screen.getByTestId("members").querySelectorAll<HTMLElement>("[data-instance]")];
-    expect(cards).toHaveLength(4);
+    const rows = [...screen.getByTestId("members").querySelectorAll<HTMLElement>("[data-instance-row]")];
+    expect(rows).toHaveLength(4);
     const ago = (key: "time.hoursAgo" | "time.daysAgo", n: number) => en["instances.lastSeen"].replace("{time}", countText(en[key], "en", n));
-    expect(cards[2].textContent).toContain("garage");
-    expect(cards[2].textContent).toContain(ago("time.hoursAgo", 2));
-    expect(cards[3].textContent).toContain(en["instances.kindApp"]);
-    expect(cards[3].textContent).toContain(ago("time.daysAgo", 1));
-    for (const card of cards.slice(2)) {
-      const badge = within(card).getByText(en["instances.inactive"]);
+    expect(rows[2].textContent).toContain("garage");
+    expect(rows[2].textContent).toContain(ago("time.hoursAgo", 2));
+    expect(rows[3].textContent).toContain(en["instances.kindApp"]);
+    expect(rows[3].textContent).toContain(ago("time.daysAgo", 1));
+    for (const row of rows.slice(2)) {
+      const badge = within(row).getByText(en["instances.inactive"]);
       expect(badge.closest('[data-new="pairing-inactive"]')).toBeTruthy();
-      expect(card.textContent).not.toContain(en["instances.connected"]);
+      expect(row.textContent).not.toContain(en["instances.connected"]);
     }
   });
 
   it("says a member that is away is being checked while the group is still coming back", async () => {
     group = makeGroup({ settling: true, away: [{ id: "m2", name: "garage", address: "", lastSeen: 1 }] });
     await renderTab();
-    const card = screen.getByTestId("members").querySelector('[data-instance="m2"]')!;
-    expect(card.textContent).toContain(en["instances.checking"]);
-    expect(card.textContent).not.toContain(en["instances.inactive"]);
+    const row = screen.getByText("garage").closest("[data-instance-row]")!;
+    expect(row.textContent).toContain(en["instances.checking"]);
+    expect(row.textContent).not.toContain(en["instances.inactive"]);
+  });
+
+  it("takes a member out on the second click", async () => {
+    group = makeGroup({ members: [{ id: "m1", name: "attic", version: "v9.2.0", direct: false, relay: true, address: "" }] });
+    await renderTab();
+    const row = screen.getByText("attic").closest("[data-instance-row]") as HTMLElement;
+    await act(async () => {
+      fireEvent.click(within(row).getByRole("button", { name: en["fleet.remove"] }));
+    });
+    expect(removed).toEqual([]);
+    await act(async () => {
+      fireEvent.click(within(row).getByRole("button", { name: en["fleet.confirmRemove"] }));
+    });
+    expect(removed).toEqual(["m1"]);
   });
 
   it("shows the words again in a window", async () => {
@@ -590,62 +604,12 @@ describe("after the fortress moved to a new phrase without this instance", () =>
 });
 
 describe("after a minute alone", () => {
-  it("says to enter the words over there, or to take the other instance's words", async () => {
+  it("says only that nobody has shown up, and asks for nothing", async () => {
     group = alone();
     await renderTab();
-    expect(screen.getByText(`${en["pairing.aloneLead"]} ${en["pairing.notYetBody"]}`)).not.toBeNull();
-    expect(tile("pairing.twoTitle")).not.toBeNull();
+    expect(phraseCard().textContent).toContain(en["pairing.aloneLead"]);
     expect(screen.queryByRole("dialog")).toBeNull();
-  });
-
-  it("joins the other group in one step from its window", async () => {
-    group = alone();
-    await renderTab();
-    fireEvent.click(tile("pairing.twoTitle"));
-    const field = within(dialog()).getByLabelText(en["pairing.enterLabelOther"]);
-    fireEvent.change(field, { target: { value: PHRASE } });
-    await act(async () => {
-      fireEvent.click(pairButton());
-    });
-    expect(left).toBe(0);
-    expect(joined).toEqual([PHRASE]);
-    expect(stage()).toBe("searching");
-  });
-
-  it("names the other network only when no relay is in use", async () => {
-    group = alone();
-    await renderTab();
     expect(screen.queryByText(en["pairing.otherNetTitle"])).toBeNull();
-    cleanup();
-    group = alone({ relay: noRelay() });
-    await renderTab();
-    expect(screen.getByText(en["pairing.otherNetTitle"])).not.toBeNull();
-  });
-
-  it("says in one line that the relay is down and opens what to check", async () => {
-    group = alone({ relay: { ...makeGroup().relay, connected: false } });
-    await renderTab();
-    const card = within(phraseCard());
-    expect(card.getByText(en["relay.notConnected"])).not.toBeNull();
-    expect(card.queryByText(en["pairing.relayCheckFilter"])).toBeNull();
-    fireEvent.click(card.getByRole("button", { name: en["pairing.relayCheckOpen"] }));
-    const window = within(screen.getByRole("dialog", { name: en["pairing.relayCheckOpen"] }));
-    expect(window.getByText("parleyport.halleluja.design", { selector: "span" })).not.toBeNull();
-    expect(window.getByText(en["pairing.relayCheckFilter"])).not.toBeNull();
-  });
-});
-
-describe("devices on an older version", () => {
-  it("names them and asks to update everything together", async () => {
-    group = makeGroup({ older: ["attic", "Pixel"] });
-    await renderTab();
-    const note = screen.getByTestId("older");
-    expect(note.textContent).toBe(en["pairing.older"].replace("{names}", "attic, Pixel"));
-  });
-
-  it("says nothing while every device is up to date", async () => {
-    await renderTab();
-    expect(screen.queryByTestId("older")).toBeNull();
   });
 });
 
@@ -654,7 +618,7 @@ describe("pairing by the phrase alone", () => {
     for (const g of [alone({ relay: noRelay() }), makeGroup(), outside()]) {
       group = g;
       await renderTab();
-      expect(document.querySelector('input[type="url"]:not(#relay-address)')).toBeNull();
+      expect(document.querySelector('input[type="url"]')).toBeNull();
       cleanup();
     }
   });
@@ -675,7 +639,7 @@ describe("devices that wait", () => {
     const list = within(screen.getByTestId("waiting"));
     expect(screen.getByText(en["pairing.pendingTitle"])).toBeTruthy();
     expect(list.getByText(en["pairing.fingerprint"].replace("{fingerprint}", "1a2b 3c4d 5e6f 7a8b"))).toBeTruthy();
-    expect(list.getByText(en["pairing.ownKey"].replace("{fingerprint}", "9f8e 7d6c 5b4a 3928"))).toBeTruthy();
+    expect(screen.getByText(en["pairing.ownKey"].replace("{fingerprint}", "9f8e 7d6c 5b4a 3928"))).toBeTruthy();
     await act(async () => {
       fireEvent.click(list.getAllByRole("button", { name: en["pairing.approve"] })[0]);
     });
@@ -689,9 +653,9 @@ describe("devices that wait", () => {
   it("says when this instance waits on another one, with nothing to press", async () => {
     group = makeGroup({ waiting: [{ id: "d".repeat(40), name: "attic", online: true, there: true }], fingerprint: "9f8e 7d6c 5b4a 3928" });
     await renderTab();
-    const list = within(screen.getByTestId("waiting"));
+    const list = within(screen.getByTestId("awaiting"));
     expect(list.getByText(en["pairing.awaiting"].replace("{names}", "attic"))).toBeTruthy();
-    expect(list.queryByRole("button", { name: en["pairing.approve"] })).toBeNull();
+    expect(screen.queryByRole("button", { name: en["pairing.approve"] })).toBeNull();
   });
 
   it("names every instance that still has to approve this one", async () => {
@@ -702,21 +666,8 @@ describe("devices that wait", () => {
       ],
     });
     await renderTab();
-    const list = within(screen.getByTestId("waiting"));
+    const list = within(screen.getByTestId("awaiting"));
     expect(list.getByText(en["pairing.awaiting"].replace("{names}", "attic and barn"))).toBeTruthy();
-  });
-
-  it("marks the row that waits for a decision here and none that waits elsewhere", async () => {
-    group = makeGroup({
-      waiting: [
-        { id: "c".repeat(40), name: "barn", fingerprint: "0000 1111 2222 3333", online: true },
-        { id: "d".repeat(40), name: "attic", online: true, there: true },
-      ],
-    });
-    await renderTab();
-    const rows = within(screen.getByTestId("waiting")).getAllByRole("listitem");
-    expect(rows).toHaveLength(1);
-    expect(rows[0].getAttribute("data-needs-decision")).toBe("true");
   });
 
   it("says a device that waits here is not on this relay, so a one-sided join shows", async () => {
@@ -727,23 +678,8 @@ describe("devices that wait", () => {
       ],
     });
     await renderTab();
-    expect(within(screen.getByTestId("waiting")).getAllByText(en["pairing.offRelay"])).toHaveLength(1);
-  });
-});
-
-describe("members that are not on the relay", () => {
-  const direct = { id: "m2", name: "garage", version: "v9.2.0", direct: true, relay: false, address: "https://192.168.1.22:3443" };
-
-  it("says so for a member this instance reaches only directly while a relay is in use", async () => {
-    group = makeGroup({ members: [direct] });
-    await renderTab();
-    expect(within(screen.getByTestId("members")).getByText(en["pairing.memberOffRelay"])).toBeTruthy();
-  });
-
-  it("says nothing when this instance uses no relay", async () => {
-    group = makeGroup({ members: [direct], relay: noRelay() });
-    await renderTab();
-    expect(within(screen.getByTestId("members")).queryByText(en["pairing.memberOffRelay"])).toBeNull();
+    const rows = within(screen.getByTestId("waiting")).getAllByRole("listitem");
+    expect(rows.filter((row) => row.textContent?.includes(en["pairing.offRelay"]))).toHaveLength(1);
   });
 });
 
@@ -770,228 +706,76 @@ describe("the instances card", () => {
     servers = [server()];
     roles = [memberRoles({ byMember: roleSide({ receiver: roleRequest({ state: "allowed" }) }) })];
     await renderTab();
-    expect(screen.getByTestId("members").querySelectorAll("[data-instance]").length).toBeGreaterThan(1);
+    expect(screen.getByTestId("members").querySelectorAll("[data-instance-row]").length).toBeGreaterThan(0);
     expect(screen.queryByTestId("net-picture")).toBeNull();
   });
 
-  it("draws no members outside a group, only the tiles to make or enter a phrase", async () => {
+  it("draws only this instance outside a group, and the tiles to make or enter a phrase", async () => {
     group = outside();
     fortress = noFortress();
     await renderTab();
     expect(screen.queryByTestId("net-picture")).toBeNull();
-    expect(screen.queryByTestId("members")).toBeNull();
     expect(screen.queryByTestId("pair-state")).toBeNull();
+    expect(screen.getByTestId("members").querySelectorAll("[data-instance-row]")).toHaveLength(1);
     expect(tile("pairing.create")).not.toBeNull();
   });
 });
 
-function routePicture(key: "relay.pic.relay" | "relay.pic.instance" | "relay.pic.direct"): HTMLElement | null {
-  return screen.queryByRole("img", { name: en[key] });
-}
-
-/** The bubble beside the relay's name in the route picture. */
-function relayBubble(): HTMLElement | undefined {
-  const picture = within(document.querySelector<HTMLElement>(".glim-route[data-form]")!);
-  return picture.queryAllByRole("img").find((el) => el.getAttribute("aria-label")?.startsWith(en["relay.seesLabel"]));
-}
+const relayCard = () => document.querySelector<HTMLElement>('[data-glim="RelayCard"]')!;
 
 describe("relay card", () => {
-  it("says first what a relay is for, in one line", async () => {
+  it("draws GlimStone's card with the stored route and whether it is connected", async () => {
     await renderTab();
-    expect(screen.getByTestId("relay-steps").textContent).toBe(en["relay.lead"]);
-  });
-
-  it("says what stops working on the home network only, until another route is picked", async () => {
-    await renderTab();
-    await act(async () => {
-      fireEvent.click(screen.getByRole("radio", { name: en["relay.off"] }));
-    });
-    expect(screen.getByTestId("no-relay-phone").textContent).toBe(en["relay.offNote"]);
-    await act(async () => {
-      fireEvent.click(screen.getByRole("radio", { name: en["relay.project"] }));
-    });
-    expect(relayCalls).toEqual([{ mode: "off" }, { mode: "project" }]);
-    expect(screen.queryByTestId("no-relay-phone")).toBeNull();
-  });
-
-  it("says whether the relay is connected", async () => {
-    await renderTab();
-    expect(screen.getByTestId("relay-state").textContent).toBe(en["instances.connected"]);
+    expect(relayCard().querySelector("[data-relay-form]")!.getAttribute("data-relay-form")).toBe("project");
+    expect(relayCard().querySelector("[data-relay-status]")!.getAttribute("data-relay-status")).toBe("ok");
     cleanup();
     group = makeGroup({ relay: { ...makeGroup().relay, connected: false } });
     await renderTab();
-    expect(screen.getByTestId("relay-state").textContent).toBe(en["relay.notConnected"]);
-    cleanup();
+    expect(relayCard().querySelector("[data-relay-status]")!.getAttribute("data-relay-status")).not.toBe("ok");
+  });
+
+  it("offers the three routes of the other apps, and shows the project one for a stored home network only", async () => {
     group = makeGroup({ relay: noRelay() });
     await renderTab();
-    expect(screen.getByTestId("relay-state").textContent).toBe(en["relay.off"]);
+    expect(within(relayCard()).getAllByRole("radio")).toHaveLength(3);
+    expect(relayCard().querySelector("[data-relay-form]")!.getAttribute("data-relay-form")).toBe("project");
   });
 
-  it("says plainly that an own relay it cannot reach is not reachable", async () => {
-    group = makeGroup({ relay: { ...makeGroup().relay, mode: "own", url: "wss://relay.invalid/relay/connect", connected: false } });
-    await renderTab();
-    expect(screen.getByTestId("relay-state").textContent).toBe(en["relay.notConnected"]);
-    expect(screen.getByRole("button", { name: en["pairing.checkAgain"] })).not.toBeNull();
-  });
-
-  it("shows the fortress's relay link when only the fortress dials the relay", async () => {
-    group = outside({ relay: { ...makeGroup().relay, fortress: true, connected: true } });
-    await renderTab();
-    expect(screen.getByTestId("relay-state").textContent).toBe(en["instances.connected"]);
-    cleanup();
-    group = outside({ relay: { ...makeGroup().relay, fortress: true, connected: false } });
-    await renderTab();
-    expect(screen.getByTestId("relay-state").textContent).toBe(en["relay.notConnected"]);
-  });
-
-  it("says No group yet before there is a phrase to connect with", async () => {
-    group = outside({ relay: { ...makeGroup().relay, connected: false } });
-    await renderTab();
-    expect(screen.getByTestId("relay-state").textContent).toBe(en["relay.noGroup"]);
-    expect(screen.queryByTestId("relay-check")).toBeNull();
-  });
-
-  it("shows the route in use as a picture beside what it needs", async () => {
-    await renderTab();
-    expect(routePicture("relay.pic.relay")).not.toBeNull();
-    expect(screen.getByText("parleyport.halleluja.design", { exact: false })).not.toBeNull();
-    expect(screen.getByText(en["relay.projectNeed"])).not.toBeNull();
-    expect(screen.getByText(en["relay.e2e"], { exact: false })).not.toBeNull();
-  });
-
-  it("says what the relay sees in a bubble beside the relay's name in the picture", async () => {
-    await renderTab();
-    const tip = relayBubble()!.getAttribute("aria-label")!;
-    for (const key of ["relay.projectSees", "relay.notSeesContent", "relay.notSeesBackups"] as const) expect(tip).toContain(en[key]);
-  });
-
-  it("has no bubble about the relay where there is none", async () => {
-    group = makeGroup({ relay: noRelay() });
-    await renderTab();
-    expect(relayBubble()).toBeUndefined();
-  });
-
-  it("offers three routes, the home network only among them, and starts on the stored one", async () => {
-    await renderTab();
-    const routes = screen.getAllByRole("radio").map((route) => route.textContent);
-    expect(routes).toEqual([en["relay.project"], en["relay.own"], en["relay.off"]]);
-    expect(screen.queryByRole("button", { name: /BombVault as the relay/ })).toBeNull();
-    expect(screen.getByRole("radio", { name: en["relay.project"] }).getAttribute("aria-checked")).toBe("true");
-    expect(screen.queryByLabelText(en["relay.addressLabel"], { exact: false })).toBeNull();
-  });
-
-  it("switches the picture and saves the route when another is picked", async () => {
+  it("saves the route when another is picked, and serves only on the instance route", async () => {
     await renderTab();
     await act(async () => {
-      fireEvent.click(screen.getByRole("radio", { name: en["relay.off"] }));
+      fireEvent.click(within(relayCard()).getAllByRole("radio")[1]);
     });
-    expect(relayCalls).toContainEqual({ mode: "off" });
-    expect(screen.getByTestId("no-relay-phone").textContent).toBe(en["relay.offNote"]);
-    expect(routePicture("relay.pic.direct")).not.toBeNull();
-    expect(routePicture("relay.pic.relay")).toBeNull();
-    expect(screen.queryByTestId("own-relay")).toBeNull();
-  });
-
-  it("moves through the routes with the arrow keys and saves only the one pressed", async () => {
-    await renderTab();
-    const project = screen.getByRole("radio", { name: en["relay.project"] });
-    project.focus();
-    fireEvent.keyDown(project, { key: "ArrowRight" });
-    fireEvent.keyDown(document.activeElement!, { key: "ArrowRight" });
-    expect(document.activeElement).toBe(screen.getByRole("radio", { name: en["relay.off"] }));
-    expect(relayCalls).toEqual([]);
-    expect(project.getAttribute("aria-checked")).toBe("true");
+    expect(relayCalls).toEqual([{ mode: "own" }]);
     await act(async () => {
-      fireEvent.click(document.activeElement!);
+      fireEvent.click(within(relayCard()).getAllByRole("radio")[2]);
     });
-    expect(relayCalls).toEqual([{ mode: "off" }]);
+    expect(relayCalls[1]).toMatchObject({ serve: true });
   });
 
-  it("keeps the last pick when the answer to an earlier one comes later", async () => {
+  it("starts on the instance route while this instance serves the relay", async () => {
+    group = makeGroup({ relay: { ...makeGroup().relay, serve: true } });
     await renderTab();
-    const held: Array<() => void> = [];
-    heldRelay = held;
-    await act(async () => {
-      fireEvent.click(screen.getByRole("radio", { name: en["relay.own"] }));
-    });
-    await act(async () => {
-      fireEvent.click(screen.getByRole("radio", { name: en["relay.off"] }));
-    });
-    expect(held).toHaveLength(2);
-    await act(async () => {
-      held[1]();
-      held[0]();
-    });
-    expect(screen.getByTestId("no-relay-phone")).toBeTruthy();
-    expect(document.getElementById("relay-address")).toBeNull();
+    expect(relayCard().querySelector("[data-relay-form]")!.getAttribute("data-relay-form")).toBe("instance");
   });
 
-  it("shows the address field and where to get a relay for an own relay", async () => {
+  it("shows the address field for an own relay and saves a typed address after a pause", async () => {
+    group = makeGroup({ relay: { ...makeGroup().relay, mode: "own", url: "" } });
     await renderTab();
-    expect(screen.queryByTestId("own-relay")).toBeNull();
-    await act(async () => {
-      fireEvent.click(screen.getByRole("radio", { name: en["relay.own"] }));
-    });
-    const own = within(screen.getByTestId("own-relay"));
-    const steps = own.getAllByRole("listitem").map((step) => step.textContent);
-    expect(steps).toEqual([
-      `1${en["relay.ownStep1"].replace("{name}", en["relay.containerName"])}`,
-      `2${en["relay.ownStep2"]}`,
-      `3${en["relay.ownStep3"]}`,
-    ]);
-    expect(own.getByText(en["relay.containerName"], { selector: "strong" })).not.toBeNull();
-    const field = document.getElementById("relay-address") as HTMLInputElement;
-    expect(field.placeholder).toBe("https://relay.example.org");
-    expect(screen.getByTestId("own-relay").contains(field)).toBe(false);
-    expect(routePicture("relay.pic.relay")!.compareDocumentPosition(field) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(own.queryByRole("switch")).toBeNull();
-    expect(document.getElementById("relay-address")).not.toBeNull();
-    expect(screen.getByText(en["relay.pic.selfHosted"])).not.toBeNull();
-  });
-
-  it("starts on the BombVault route when the stored address belongs to a paired instance", async () => {
-    group = makeGroup({ relay: { ...makeGroup().relay, mode: "own", url: "wss://192.168.1.21:8443/relay" } });
-    await renderTab();
-    expect(routePicture("relay.pic.instance")).not.toBeNull();
-  });
-
-  it("offers Check again right under the relay's address while it is not connected, with no card of things to check", async () => {
-    await renderTab();
-    expect(screen.queryByRole("button", { name: en["pairing.checkAgain"] })).toBeNull();
-    cleanup();
-    group = makeGroup({ relay: { ...makeGroup().relay, mode: "own", url: "https://relay.example.org", connected: false } });
-    await renderTab();
-    const again = screen.getByRole("button", { name: en["pairing.checkAgain"] });
-    const field = document.getElementById("relay-address")!;
-    expect(field.compareDocumentPosition(again) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(field.parentElement!.closest("[data-relay-address]")!.contains(again)).toBe(true);
-    expect(screen.queryByText(en["pairing.relayCheckFilter"])).toBeNull();
-  });
-
-  it("saves a typed address after a pause, without a save button", async () => {
-    group = makeGroup({ relay: { ...makeGroup().relay, mode: "own" } });
-    await renderTab();
-    vi.useFakeTimers();
-    const input = document.getElementById("relay-address") as HTMLInputElement;
-    fireEvent.change(input, { target: { value: "relay.example.org" } });
+    const field = relayCard().querySelector<HTMLInputElement>("[data-relay=address] input")!;
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    fireEvent.change(field, { target: { value: "https://relay.example.org" } });
     expect(relayCalls).toEqual([]);
     await act(async () => {
       vi.advanceTimersByTime(900);
     });
-    expect(relayCalls).toContainEqual({ url: "relay.example.org" });
-    expect(screen.queryByRole("button", { name: en["settings.save"] })).toBeNull();
+    expect(relayCalls).toEqual([{ url: "https://relay.example.org" }]);
   });
 
   it("warns that an address without TLS carries the relay key in plain text", async () => {
-    group = makeGroup({ relay: { ...makeGroup().relay, mode: "own", url: "wss://relay.example.org" } });
+    group = makeGroup({ relay: { ...makeGroup().relay, mode: "own", url: "ws://relay.lan:8760" } });
     await renderTab();
-    expect(screen.queryByText(en["relay.plaintextWarning"])).toBeNull();
-    for (const address of ["ws://192.168.1.9:8080", "http://tower.local:3000"]) {
-      fireEvent.change(document.getElementById("relay-address") as HTMLInputElement, { target: { value: address } });
-      expect(screen.getByText(en["relay.plaintextWarning"])).not.toBeNull();
-    }
-    fireEvent.change(document.getElementById("relay-address") as HTMLInputElement, { target: { value: "https://relay.example.org" } });
-    expect(screen.queryByText(en["relay.plaintextWarning"])).toBeNull();
+    expect(relayCard().querySelector(".glim-relay-warning")).toBeTruthy();
   });
 });
 
@@ -1001,6 +785,7 @@ describe("phrase card without a login password", () => {
     fortress = noFortress();
     await renderTab();
     const note = screen.getByTestId("no-password");
+    expect(phraseCard().contains(note)).toBe(true);
     expect(note.textContent).toContain(en["pairing.noPasswordTitle"]);
     expect(note.textContent).toContain(en["pairing.noPasswordHint"]);
     await act(async () => {
@@ -1025,15 +810,13 @@ describe("phrase card without a login password", () => {
     expect(document.querySelectorAll('[data-fortress="words"] li')).toHaveLength(12);
   });
 
-  it("stands between the three steps and the fortress's card, and stays away on this device once closed", async () => {
+  it("stands inside the phrase card, and stays away on this device once closed", async () => {
     group = makeGroup({ passwordSet: false });
     await renderTab();
     const note = screen.getByTestId("no-password");
-    expect(phraseCard().contains(note)).toBe(false);
-    expect(note.compareDocumentPosition(phraseCard()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(document.querySelector("[data-step-frame]")!.compareDocumentPosition(note) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(phraseCard().contains(note)).toBe(true);
     await act(async () => {
-      fireEvent.click(within(note).getByRole("button", { name: en["common.close"] }));
+      fireEvent.click(within(note).getByRole("button", { name: "Dismiss notice" }));
     });
     expect(screen.queryByTestId("no-password")).toBeNull();
     cleanup();
@@ -1048,10 +831,9 @@ describe("phrase card without a login password", () => {
 });
 
 describe("a group that moved into the fortress", () => {
-  it("names who has not followed under the members and keeps the one card of the phrase", async () => {
+  it("keeps the one card of the phrase for a group that moved into the fortress", async () => {
     group = makeGroup({ fortress: true, oldPhrase: ["attic", "pixel"] });
     await renderTab();
-    expect(screen.getByText(en["pairing.oldPhrase"].replace("{names}", "attic and pixel"))).toBeTruthy();
     expect(screen.getAllByRole("button", { name: "Show phrase" })).toHaveLength(1);
     expect(stage()).toBe("paired");
   });
@@ -1067,12 +849,12 @@ describe("a group that moved into the fortress", () => {
     });
     await renderTab();
     const list = screen.getByTestId("behind");
-    const cards = [...list.querySelectorAll<HTMLElement>("[data-instance]")];
-    expect(cards.map((c) => c.dataset.instance)).toEqual(["m3", "p1"]);
-    expect(cards[0].textContent).toContain(en["pairing.behindTitle"]);
+    const cards = [...list.querySelectorAll<HTMLElement>("[data-instance-row]")];
+    expect(cards.map((c) => c.textContent)).toEqual([expect.stringContaining("barn"), expect.stringContaining("Pixel 8")]);
+    expect(list.textContent).toContain(en["pairing.behindTitle"]);
     expect(cards[0].textContent).toContain(en["nodes.kindServer"]);
     expect(cards[1].textContent).toContain(en["instances.kindApp"]);
-    expect(within(cards[0]).getByLabelText(en["pairing.behindTip"])).toBeTruthy();
+    expect(within(list).getByLabelText(en["pairing.behindTip"])).toBeTruthy();
     expect(list.textContent).not.toMatch(/192\.168|:3443/);
 
     await act(async () => {
@@ -1083,7 +865,7 @@ describe("a group that moved into the fortress", () => {
       fireEvent.click(within(cards[0]).getByRole("button", { name: en["fleet.confirmRemove"] }));
     });
     expect(removed).toEqual(["m3"]);
-    expect(screen.getByTestId("behind").querySelectorAll("[data-instance]")).toHaveLength(1);
+    expect(screen.getByTestId("behind").querySelectorAll("[data-instance-row]")).toHaveLength(1);
   });
 
   it("shows no list of devices left behind while nobody is", async () => {

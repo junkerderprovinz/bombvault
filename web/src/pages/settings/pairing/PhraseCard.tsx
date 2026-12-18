@@ -4,18 +4,17 @@
 // and while nobody has come it says what to do next. The phrase is the group's
 // and the fortress's at once, so other apps join with the same words.
 import { useEffect, useState, type ReactNode } from "react";
-import { fortressText } from "@glimstone/core";
-import { Card } from "../shared";
+import { componentText, fortressText } from "@glimstone/core";
+import { Notice as GlimNotice } from "@glimstone/react/Notice";
+import { useDismissed } from "@glimstone/react/useDismissed";
+import { Card, useOpenPasswordField } from "../shared";
 import { Button } from "../../../components/Button";
-import { InfoBubble } from "../../../components/InfoBubble";
 import { Notice } from "../../../components/Notice";
-import { IconInfo, IconRetry } from "../../../components/glyphs";
 import { IconCheck, IconClose, IconCopy } from "../../../components/navGlyphs";
 import { createPhrase, joinGroup, leaveGroup, type FortressState, type GroupState, type PhraseRefusal } from "../../../lib/api";
 import { copyText } from "../../../lib/clipboard";
 import { useT } from "../../../lib/i18n";
 import { useToast } from "../../../lib/toast";
-import { InstanceWindow } from "../../instances/InstanceWindow";
 import { PairingWindow } from "./PairingWindow";
 import { usePhraseEntry } from "./PhraseInput";
 import { WordSlots } from "./WordSlots";
@@ -43,14 +42,6 @@ export function refusalText(t: T, lang: string, r: PhraseRefusal): string {
   }
 }
 
-function hostOf(url: string): string {
-  try {
-    return new URL(url).host;
-  } catch {
-    return url;
-  }
-}
-
 /** useJoinedAgo counts on from the seconds the server last reported, so the
  *  search timer runs and the minute passes between two reloads of the group. */
 export function useJoinedAgo(group: GroupState): number {
@@ -68,60 +59,6 @@ export function useJoinedAgo(group: GroupState): number {
     return () => clearInterval(id);
   }, [waiting]);
   return base.ago + Math.max(0, Math.floor((now - base.at) / 1000));
-}
-
-/** RelayDownLine says in one line that the relay cannot be reached, and opens
- *  what to check on this instance. */
-function RelayDownLine({ group, onRefresh, t }: { group: GroupState; onRefresh: () => void; t: T }) {
-  const [open, setOpen] = useState(false);
-  const own = group.relay.mode === "own";
-  const [before, after] = t("pairing.relayCheckProject").split("{host}");
-  return (
-    <section className="flex flex-col gap-2 rounded-control bg-statusWarnBgSoft px-3 py-2.5 text-sm text-stone-textSub">
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-2">
-        <span className="text-statusWarn">
-          <PhraseGlyph kind="warn" size={18} />
-        </span>
-        <span className="font-semibold text-stone-text">{t("relay.notConnected")}</span>
-        <InfoBubble tip={t("pairing.relayCheckTip")} />
-        <span className="ms-auto flex flex-wrap gap-2">
-          <Button
-            label={t("pairing.relayCheckOpen")}
-            labelKey="pairing.relayCheckOpen"
-            tone="neutral"
-            onClick={() => setOpen(true)}
-            glyph={<IconInfo />}
-          />
-          <Button label={t("pairing.checkAgain")} labelKey="pairing.checkAgain" glyph={<IconRetry />} tone="neutral" onClick={onRefresh} />
-        </span>
-      </div>
-      {open && (
-        <InstanceWindow
-          title={t("pairing.relayCheckOpen")}
-          onClose={() => setOpen(false)}
-          footer={<Button label={t("common.done")} labelKey="common.done" tone="accent" onClick={() => setOpen(false)} />}
-        >
-          <p className="text-sm text-stone-textSub">{t("pairing.relayCheckLead")}</p>
-          <ul className="flex list-disc flex-col gap-1 ps-5 text-sm text-stone-textSub">
-            <li>
-              {own ? (
-                t("pairing.relayCheckOwn")
-              ) : (
-                <>
-                  {before}
-                  <span dir="ltr" className="font-mono text-subline text-stone-text">
-                    {hostOf(group.relay.projectUrl)}
-                  </span>
-                  {after}
-                </>
-              )}
-            </li>
-            <li>{t("pairing.relayCheckFilter")}</li>
-          </ul>
-        </InstanceWindow>
-      )}
-    </section>
-  );
 }
 
 /** JoinWindow takes the words of another instance's group. The server leaves
@@ -199,7 +136,7 @@ export function PhraseCard({
   // The window over the card: the words just made, the field for the words
   // of a first instance, for another group's words, or for the fortress's
   // new words.
-  const [shown, setShown] = useState<"words" | "enter" | "join" | null>(null);
+  const [shown, setShown] = useState<"words" | "enter" | null>(null);
   const [busy, setBusy] = useState(false);
   const [shake, setShake] = useState(0);
   const [copies, setCopies] = useState(0);
@@ -280,8 +217,22 @@ export function PhraseCard({
   const enterTip = t("pairing.enterTip").replace("{path}", [t("settings.title"), t("pairing.title"), t("pairing.show")].join(", "));
   const closeShown = () => setShown(null);
 
-  const relayHint = (stage === "alone" || stage === "gone") && group.relay.mode !== "off" && !group.relay.connected && (
-    <RelayDownLine group={group} onRefresh={onRefresh} t={t} />
+  // Pairing works without a password, but then whoever opens this page holds
+  // the words and, through the group, every instance in it.
+  const [noPasswordClosed, closeNoPassword] = useDismissed("no-password");
+  const openPasswordField = useOpenPasswordField();
+  const noPassword = !group.passwordSet && !noPasswordClosed && (
+    <div data-testid="no-password">
+      <GlimNotice
+        tone="warn"
+        onDismiss={() => closeNoPassword(true)}
+        text={componentText(lang).notice}
+        action={<Button label={t("auth.setPassword")} labelKey="auth.setPassword" tone="accent" onClick={openPasswordField} />}
+      >
+        <strong className="block font-semibold">{t("pairing.noPasswordTitle")}</strong>
+        {t("pairing.noPasswordHint")}
+      </GlimNotice>
+    </div>
   );
 
   const noRelay = group.relay.mode === "off";
@@ -340,25 +291,13 @@ export function PhraseCard({
         onClose={closeShown}
         t={t}
       />
-    ) : shown === "join" ? (
-      <JoinWindow
-        id="pairing-phrase-other"
-        title={t("pairing.enterIts")}
-        hint={t("pairing.twoBody")}
-        label={t("pairing.enterLabelOther")}
-        tip={enterTip}
-        busy={busy}
-        hueIndex={hueIndex}
-        onPair={join}
-        onClose={closeShown}
-        t={t}
-      />
     ) : null;
 
   if (stage === "unpaired" && !view.joined) {
     return (
       <Card title={t("pairing.phraseTitle")} hint={`${t("pairing.phraseTip")} ${t("pairing.lead")} ${t("pairing.keyNote")}`} hueIndex={hueIndex}>
         <div className="flex flex-col gap-4.5" data-stage={stage} data-new="pairing-card">
+          {noPassword}
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             <Choice
               key={`create-${shake}`}
@@ -377,23 +316,10 @@ export function PhraseCard({
     );
   }
 
+  const lead = stage === "alone" ? "pairing.aloneLead" : "pairing.searchingHint";
   const guidance = (
     <>
-      {stage === "alone" && (
-        <>
-          <p className="text-sm text-stone-textSub">
-            {t("pairing.aloneLead")} {t("pairing.notYetBody")}
-          </p>
-          <Choice picture={<PhrasePicture kind="enter" />} title={t("pairing.twoTitle")} sub={t("pairing.twoBody")} onClick={() => setShown("join")} />
-          {noRelay && (
-            <p className="text-sm text-stone-textSub">
-              <strong className="font-semibold text-stone-text">{t("pairing.otherNetTitle")}</strong> {t("pairing.otherNetBody")}
-            </p>
-          )}
-        </>
-      )}
-      {relayHint}
-      {stage === "new" && (
+      {stage === "new" ? (
         <>
           <div className="flex flex-wrap items-center justify-end gap-2 text-subline text-stone-textMuted">
             {t("pairing.notFirst")}
@@ -408,19 +334,21 @@ export function PhraseCard({
           </div>
           <NextStep t={t} />
         </>
+      ) : (
+        (stage === "alone" || stage === "searching" || stage === "gone") && <p className="text-sm text-stone-textSub">{t(lead)}</p>
       )}
-      {stage === "searching" && <p className="text-sm text-stone-textSub">{t("pairing.searchingHint")}</p>}
     </>
   );
 
   // A group without a fortress has its phrase on the fortress card, so this card stays out until it has something to say.
-  if (!view.joined && (stage === "paired" || stage === "gone") && !relayHint) return <>{windows}</>;
+  if (!view.joined && (stage === "paired" || stage === "gone") && !noPassword) return <>{windows}</>;
 
   return (
     <>
       <Card title={t("pairing.phraseTitle")} hint={t("pairing.phraseTip")} hueIndex={hueIndex}>
         <div className="flex flex-col gap-4.5" data-stage={stage} data-new="pairing-card">
           {view.joined && <p className="text-body text-stone-textSub">{t("pairing.phraseInFortress").replace("{fortress}", t("fortress.title"))}</p>}
+          {noPassword}
           {guidance}
         </div>
       </Card>

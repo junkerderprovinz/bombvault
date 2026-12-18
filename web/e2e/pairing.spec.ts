@@ -133,7 +133,7 @@ async function stage(page: Page, f: Instance): Promise<void> {
   await page.route("**/api/fortress", async (route) => {
     if (route.request().method() === "DELETE") Object.assign(f, { active: false, joinedAgo: 0, memberSeen: false, members: [] });
     await route.fulfill({
-      json: { ok: true, joined: f.active, phrase: f.active, defaultDevice: "Tower Linz", passwordSet: true, members: [], permissions: [], pairedWith: [] },
+      json: { ok: true, joined: f.active, phrase: f.active, defaultDevice: "Tower Linz", passwordSet: true, members: [], permissions: [], pairedWith: [], removed: [], removedHere: false },
     });
   });
   await page.route("**/api/group", async (route) => {
@@ -169,7 +169,7 @@ async function stage(page: Page, f: Instance): Promise<void> {
 // The settings search bar comes and goes with the direction the page scrolls
 // and moves the cards as it does. A radio is scrolled into view and left a
 // moment for that before it is pressed, so the press does not scroll again.
-const RELAY_ROUTES = ["ParleyPort", "Eigenes Relay", "Heimnetz"];
+const RELAY_ROUTES = ["ParleyPort", "Selbstgehostet", "Diese Instanz"];
 
 /** The relay route picker: its radios, or on a phone the list they fold into. */
 function relayList(page: Page): Locator {
@@ -237,8 +237,8 @@ async function open(page: Page, f: Instance, width = 1280): Promise<void> {
 }
 
 const phraseCard = (page: Page) => page.locator("[data-stage]");
-const memberCard = (page: Page, name: string) => page.getByTestId("members").locator("[data-instance]").filter({ hasText: name });
-const pairState = (page: Page) => page.getByTestId("pair-state");
+const memberCard = (page: Page, name: string) => page.getByTestId("members").locator("[data-instance-row]").filter({ hasText: name });
+const pairedMark = (page: Page) => page.getByTestId("members").getByText("Gekoppelt", { exact: true });
 const generate = (page: Page) => page.getByRole("button", { name: /Phrase generieren/ });
 const enter = (page: Page) => page.getByRole("button", { name: /Phrase eingeben/ });
 
@@ -258,11 +258,9 @@ for (const width of [1280, 390]) {
     }
     const list = page.getByTestId("members");
     await expect(list.getByText("Schwiegereltern Tower Gmunden Keller")).toBeVisible();
-    await expect(pairState(page)).toHaveText("Gekoppelt");
+    await expect(pairedMark(page)).toBeVisible();
     // A member card says in plain words that it is connected and how it is reached.
     await expect(memberCard(page, "Büro Linz")).toContainText("Verbunden");
-    await expect(memberCard(page, "Büro Linz")).toContainText("Direkt");
-    await expect(memberCard(page, "Schwiegereltern")).toContainText("Über Relay");
     // This instance's name has a card of its own, and the Fortress card holds Show phrase, Change and Leave.
     const fortress = page.locator('[data-glim="FortressPairing"]');
     await expect(page.getByRole("textbox", { name: "Instanzname" })).toBeVisible();
@@ -274,7 +272,7 @@ for (const width of [1280, 390]) {
     // ZFS servers and nodes join no group, so the Instances page adds them.
     await expect(page.getByTestId("zfs-row")).toHaveCount(0);
     // Pairing goes by the phrase alone, so nothing here takes an address.
-    await expect(page.locator('input[type="url"]:not(#relay-address)')).toHaveCount(0);
+    await expect(page.locator('input[type="url"]')).toHaveCount(0);
     // The group as a network stands on the Instances page and not here.
     await expect(page.getByTestId("net-picture")).toHaveCount(0);
     await expectFits(page);
@@ -315,29 +313,22 @@ for (const width of [1280, 390]) {
     } else {
       await expect(page.getByRole("radio")).toHaveText(RELAY_ROUTES);
     }
-    await expect(page.locator("#relay-address")).toHaveCount(0);
-    await expect(page.getByRole("img", { name: /sprechen über das Relay/ })).toBeVisible();
-    await pickRelay(page, "Eigenes Relay");
-    await expect(page.locator("#relay-address")).toBeVisible();
-    await expect(page.getByTestId("own-relay")).toContainText("ParleyPort");
-    await expect(page.getByText("Selbst gehostet")).toBeVisible();
+    const address = page.locator("[data-relay=address] input");
+    await expect(address).toHaveCount(0);
+    await pickRelay(page, "Selbstgehostet");
+    await expect(address).toBeVisible();
     await settle(page);
     await expectFits(page);
-    await pickRelay(page, "Heimnetz");
-    await expect(page.locator("#relay-address")).toHaveCount(0);
-    await expect(page.getByRole("img", { name: /ohne Relay nicht erreichbar/ })).toBeVisible();
+    await pickRelay(page, "Diese Instanz");
+    await expect(address).toHaveCount(0);
     await settle(page);
     await expectFits(page);
-    // At home there is no relay, so no bubble about what it sees.
-    await expect(page.locator(".glim-route[data-form] [role=img][aria-label^='Das Relay sieht']")).toHaveCount(0);
 
     // Alone, with the relay down: both hints and the paste field fit.
     Object.assign(f, { members: [], memberSeen: false, joinedAgo: 90, mode: "project", connected: false });
     await page.reload();
     await expect(phraseCard(page)).toHaveAttribute("data-stage", "alone");
-    await expect(phraseCard(page).getByText("Relay nicht erreichbar", { exact: true })).toBeVisible();
-    await expect(page.getByTestId("relay-state")).toHaveText("Relay nicht erreichbar");
-    await expect(page.locator("[data-form]").getByRole("button", { name: "Erneut prüfen" })).toBeVisible();
+    await expect(page.locator("[data-relay-form]").getByRole("button", { name: "Erneut prüfen" })).toBeVisible();
     await settle(page);
     await expectFits(page);
 
@@ -370,9 +361,9 @@ for (const width of [1280, 390]) {
     });
     await open(page, f, width);
     const list = page.getByTestId("behind");
-    const rows = list.locator("[data-instance]");
+    const rows = list.locator("[data-instance-row]");
     await expect(rows).toHaveCount(2);
-    await expect(rows.nth(0)).toContainText("Nicht mitgekommen");
+    await expect(list).toContainText("Nicht mitgekommen");
     await expect(rows.nth(0)).toContainText("Ferienhaus Altaussee Dachboden");
     await expect(rows.nth(0)).toContainText("Server");
     await expect(rows.nth(1)).toContainText("Altes Tablet");
@@ -382,8 +373,6 @@ for (const width of [1280, 390]) {
       await page.emulateMedia({ colorScheme: scheme });
       await settle(page);
       await expectFits(page);
-      const [card, ground] = await rows.nth(0).evaluate((row) => [getComputedStyle(row).backgroundColor, getComputedStyle(document.body).backgroundColor]);
-      expect(card, `the card has no surface of its own in ${scheme}`).not.toBe(ground);
     }
 
     await rows.nth(0).getByRole("button", { name: "Entfernen" }).click();
@@ -429,7 +418,7 @@ for (const width of [1000, 1600]) {
   });
 }
 
-test("two instances that both generate a phrase are told after a minute how to become one group", async ({ page, context }, testInfo) => {
+test("two instances that both generate a phrase become one group when the second enters the first's words", async ({ page, context }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop-1280", "the flow runs once, on the desktop");
   const a = instance("Tower Linz");
   const b = instance("Büro Linz");
@@ -449,41 +438,13 @@ test("two instances that both generate a phrase are told after a minute how to b
     await expect(p.getByRole("dialog")).toHaveCount(0);
   }
 
-  a.joinedAgo = b.joinedAgo = 61;
-  for (const p of [page, pageB]) {
-    await p.clock.fastForward(11_000);
-    await expect(phraseCard(p)).toHaveAttribute("data-stage", "alone");
-    await expect(p.getByText("Noch allein", { exact: true })).toBeVisible();
-    await expect(p.getByRole("button", { name: /Drüben auch eine Phrase generiert\?/ })).toBeVisible();
-  }
-
   // B enters A's words in place of its own and finds A.
   b.joinFinds = [{ id: "a", name: "Tower Linz", version: "v9.2.1", direct: true, relay: false }];
-  await pageB.getByRole("button", { name: /Drüben auch eine Phrase generiert\?/ }).click();
-  await pageB.getByRole("textbox", { name: "Die zwölf Wörter der anderen Instanz" }).fill(PHRASE);
+  await pageB.getByRole("button", { name: "Phrase eingeben" }).click();
+  await pageB.getByRole("textbox", { name: "Die zwölf Wörter deiner ersten Instanz" }).fill(PHRASE);
   await pageB.getByRole("button", { name: "Koppeln" }).click();
   await expect(phraseCard(pageB)).toHaveAttribute("data-stage", "paired");
-  await expect(pairState(pageB)).toHaveText("Gekoppelt");
-});
-
-test("a relay address on a paired instance opens the page on the BombVault route", async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== "desktop-1280", "the flow runs once, on the desktop");
-  const f = instance("Tower Linz", {
-    active: true,
-    members: [cellar],
-    memberSeen: true,
-    joinedAgo: 600,
-    mode: "own",
-    url: "wss://bombvault.familie-hofer.example.at/relay/connect",
-  });
-  await open(page, f);
-  await expect(page.getByTestId("instance-relay")).toBeVisible();
-  await expect(page.locator("#relay-address")).toHaveValue("wss://bombvault.familie-hofer.example.at/relay/connect");
-  // A letter travels in the picture, at the pace the stylesheet sets.
-  const letters = await page.evaluate(() =>
-    document.getAnimations().filter((a) => (a as CSSAnimation).animationName === "glim-letter-arc").length,
-  );
-  expect(letters).toBe(2);
+  await expect(pairedMark(pageB)).toBeVisible();
 });
 
 test("the second instance enters the phrase, pastes the numbered words and both read paired", async ({ page, context }, testInfo) => {
@@ -511,11 +472,11 @@ test("the second instance enters the phrase, pastes the numbered words and both 
   await expect(pageB.getByText("12 von 12 Wörtern")).toBeVisible();
   await expect(pair).toBeEnabled();
   await pair.click();
-  await expect(pairState(pageB)).toHaveText("Gekoppelt");
+  await expect(pairedMark(pageB)).toBeVisible();
   await expect(pageB.getByTestId("members").getByText("Tower Linz", { exact: true })).toBeVisible();
 
   Object.assign(a, { members: [{ id: "b", name: "Büro Linz", version: "v9.2.1", direct: true, relay: false }], memberSeen: true });
   await page.clock.fastForward(11_000);
   await expect(phraseCard(page)).toHaveAttribute("data-stage", "paired");
-  await expect(pairState(page)).toHaveText("Gekoppelt");
+  await expect(pairedMark(page)).toBeVisible();
 });
