@@ -6566,6 +6566,25 @@ const sv: Partial<Translations> = {
   "restoreRequest.approved": "Godkänd. Återställningen pågår.",
   "restoreRequest.declined": "Avslagen. Inget återställdes.",
   "restoreRequest.settled": "Den här förfrågan har redan besvarats eller gått ut.",
+  // Runs: strip, status head and history by day
+  "runsBand.legendWarn": "Avvikelse eller väntar",
+  "runsBand.legendOrder": "De tio senaste körningarna, den nyaste till höger",
+  "runsBand.dayToday": "Idag",
+  "runsBand.dayYesterday": "Igår",
+  "runsBand.dayRuns": "Körningar: {n}",
+  "runsBand.newData": "{size} nytt",
+  "runsBand.readData": "{size} läst",
+  "runsBand.noNewData": "Inga nya data",
+  "runsBand.foldMore": "Fler körningar utan nya data: {n}",
+  "runsBand.foldAll": "Alla körningar utan nya data: {n}",
+  "runsBand.show": "Visa",
+  "runsBand.hide": "Dölj",
+  "runsBand.headDecisions": "Beslut",
+  "runsBand.headDecide": "Besluta",
+  "runsBand.headLook": "Ta en titt",
+  "runsBand.entriesOk": "Poster i ordning",
+  "runsBand.lastBackup": "Senaste säkerhetskopia",
+  "runsBand.lastClean": "{day}, utan fel",
 };
 
 export default sv;

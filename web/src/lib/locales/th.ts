@@ -6567,6 +6567,25 @@ const th: Partial<Translations> = {
   "restoreRequest.approved": "อนุมัติแล้ว กำลังกู้คืน",
   "restoreRequest.declined": "ปฏิเสธแล้ว ไม่มีอะไรถูกกู้คืน",
   "restoreRequest.settled": "คำขอนี้ตอบไปแล้วหรือหมดอายุแล้ว",
+  // Runs: strip, status head and history by day
+  "runsBand.legendWarn": "ความผิดปกติหรือกำลังรอ",
+  "runsBand.legendOrder": "การรันสิบครั้งล่าสุด ล่าสุดอยู่ทางขวา",
+  "runsBand.dayToday": "วันนี้",
+  "runsBand.dayYesterday": "เมื่อวาน",
+  "runsBand.dayRuns": "การรัน: {n}",
+  "runsBand.newData": "ใหม่ {size}",
+  "runsBand.readData": "อ่านแล้ว {size}",
+  "runsBand.noNewData": "ไม่มีข้อมูลใหม่",
+  "runsBand.foldMore": "การรันอื่นที่ไม่มีข้อมูลใหม่: {n}",
+  "runsBand.foldAll": "การรันทั้งหมดที่ไม่มีข้อมูลใหม่: {n}",
+  "runsBand.show": "แสดง",
+  "runsBand.hide": "ซ่อน",
+  "runsBand.headDecisions": "การตัดสินใจ",
+  "runsBand.headDecide": "ตัดสินใจ",
+  "runsBand.headLook": "ดูหน่อย",
+  "runsBand.entriesOk": "รายการที่เรียบร้อย",
+  "runsBand.lastBackup": "การสำรองล่าสุด",
+  "runsBand.lastClean": "{day} ไม่มีข้อผิดพลาด",
 };
 
 export default th;

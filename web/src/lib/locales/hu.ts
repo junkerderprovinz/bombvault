@@ -6567,6 +6567,25 @@ const hu: Partial<Translations> = {
   "restoreRequest.approved": "Jóváhagyva. A visszaállítás fut.",
   "restoreRequest.declined": "Elutasítva. Semmi sem lett visszaállítva.",
   "restoreRequest.settled": "Erre a kérésre már válaszoltak, vagy lejárt.",
+  // Runs: strip, status head and history by day
+  "runsBand.legendWarn": "Anomália vagy várakozik",
+  "runsBand.legendOrder": "Az utolsó tíz futás, a legújabb jobbra",
+  "runsBand.dayToday": "Ma",
+  "runsBand.dayYesterday": "Tegnap",
+  "runsBand.dayRuns": "Futások: {n}",
+  "runsBand.newData": "{size} új",
+  "runsBand.readData": "{size} beolvasva",
+  "runsBand.noNewData": "Nincs új adat",
+  "runsBand.foldMore": "További futások új adat nélkül: {n}",
+  "runsBand.foldAll": "Minden futás új adat nélkül: {n}",
+  "runsBand.show": "Megjelenítés",
+  "runsBand.hide": "Elrejtés",
+  "runsBand.headDecisions": "Döntések",
+  "runsBand.headDecide": "Döntés",
+  "runsBand.headLook": "Megnézem",
+  "runsBand.entriesOk": "Rendben lévő elemek",
+  "runsBand.lastBackup": "Utolsó mentés",
+  "runsBand.lastClean": "{day}, hibák nélkül",
 };
 
 export default hu;

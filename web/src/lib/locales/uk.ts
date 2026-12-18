@@ -6564,6 +6564,25 @@ const uk: Partial<Translations> = {
   "restoreRequest.approved": "Схвалено. Відновлення триває.",
   "restoreRequest.declined": "Відхилено. Нічого не відновлено.",
   "restoreRequest.settled": "На цей запит уже відповіли, або він спливув.",
+  // Runs: strip, status head and history by day
+  "runsBand.legendWarn": "Аномалія або очікування",
+  "runsBand.legendOrder": "Останні десять запусків, найновіший праворуч",
+  "runsBand.dayToday": "Сьогодні",
+  "runsBand.dayYesterday": "Вчора",
+  "runsBand.dayRuns": "Запуски: {n}",
+  "runsBand.newData": "Нових даних: {size}",
+  "runsBand.readData": "Прочитано: {size}",
+  "runsBand.noNewData": "Нових даних немає",
+  "runsBand.foldMore": "Ще запуски без нових даних: {n}",
+  "runsBand.foldAll": "Усі запуски без нових даних: {n}",
+  "runsBand.show": "Показати",
+  "runsBand.hide": "Сховати",
+  "runsBand.headDecisions": "Рішення",
+  "runsBand.headDecide": "Вирішити",
+  "runsBand.headLook": "Переглянути",
+  "runsBand.entriesOk": "Записи в порядку",
+  "runsBand.lastBackup": "Остання копія",
+  "runsBand.lastClean": "{day}, без помилок",
 };
 
 export default uk;

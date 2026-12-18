@@ -6566,6 +6566,25 @@ const tr: Partial<Translations> = {
   "restoreRequest.approved": "Onaylandı. Geri yükleme sürüyor.",
   "restoreRequest.declined": "Reddedildi. Hiçbir şey geri yüklenmedi.",
   "restoreRequest.settled": "Bu isteğe zaten yanıt verilmiş ya da süresi dolmuş.",
+  // Runs: strip, status head and history by day
+  "runsBand.legendWarn": "Anormallik veya bekliyor",
+  "runsBand.legendOrder": "Son on çalıştırma, en yenisi sağda",
+  "runsBand.dayToday": "Bugün",
+  "runsBand.dayYesterday": "Dün",
+  "runsBand.dayRuns": "Çalıştırmalar: {n}",
+  "runsBand.newData": "{size} yeni",
+  "runsBand.readData": "{size} okundu",
+  "runsBand.noNewData": "Yeni veri yok",
+  "runsBand.foldMore": "Yeni veri içermeyen diğer çalıştırmalar: {n}",
+  "runsBand.foldAll": "Yeni veri içermeyen tüm çalıştırmalar: {n}",
+  "runsBand.show": "Göster",
+  "runsBand.hide": "Gizle",
+  "runsBand.headDecisions": "Kararlar",
+  "runsBand.headDecide": "Karar ver",
+  "runsBand.headLook": "Göz at",
+  "runsBand.entriesOk": "Düzenli girdiler",
+  "runsBand.lastBackup": "Son yedek",
+  "runsBand.lastClean": "{day}, hatasız",
 };
 
 export default tr;

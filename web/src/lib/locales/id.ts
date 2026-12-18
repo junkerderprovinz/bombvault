@@ -6577,6 +6577,25 @@ const id: Partial<Translations> = {
   "restoreRequest.approved": "Disetujui. Pemulihan sedang berjalan.",
   "restoreRequest.declined": "Ditolak. Tidak ada yang dipulihkan.",
   "restoreRequest.settled": "Permintaan ini sudah dijawab atau sudah kedaluwarsa.",
+  // Runs: strip, status head and history by day
+  "runsBand.legendWarn": "Anomali atau menunggu",
+  "runsBand.legendOrder": "Sepuluh proses terakhir, yang terbaru di kanan",
+  "runsBand.dayToday": "Hari ini",
+  "runsBand.dayYesterday": "Kemarin",
+  "runsBand.dayRuns": "Proses: {n}",
+  "runsBand.newData": "{size} baru",
+  "runsBand.readData": "{size} dibaca",
+  "runsBand.noNewData": "Tidak ada data baru",
+  "runsBand.foldMore": "Proses lain tanpa data baru: {n}",
+  "runsBand.foldAll": "Semua proses tanpa data baru: {n}",
+  "runsBand.show": "Tampilkan",
+  "runsBand.hide": "Sembunyikan",
+  "runsBand.headDecisions": "Keputusan",
+  "runsBand.headDecide": "Putuskan",
+  "runsBand.headLook": "Lihat",
+  "runsBand.entriesOk": "Entri beres",
+  "runsBand.lastBackup": "Cadangan terakhir",
+  "runsBand.lastClean": "{day}, tanpa kesalahan",
 };
 
 export default id;

@@ -6567,6 +6567,25 @@ const no: Partial<Translations> = {
   "restoreRequest.approved": "Godkjent. Gjenopprettingen pågår.",
   "restoreRequest.declined": "Avslått. Ingenting ble gjenopprettet.",
   "restoreRequest.settled": "Denne forespørselen er allerede besvart eller utløpt.",
+  // Runs: strip, status head and history by day
+  "runsBand.legendWarn": "Avvik eller venter",
+  "runsBand.legendOrder": "De ti siste kjøringene, den nyeste til høyre",
+  "runsBand.dayToday": "I dag",
+  "runsBand.dayYesterday": "I går",
+  "runsBand.dayRuns": "Kjøringer: {n}",
+  "runsBand.newData": "{size} nye",
+  "runsBand.readData": "{size} lest",
+  "runsBand.noNewData": "Ingen nye data",
+  "runsBand.foldMore": "Flere kjøringer uten nye data: {n}",
+  "runsBand.foldAll": "Alle kjøringer uten nye data: {n}",
+  "runsBand.show": "Vis",
+  "runsBand.hide": "Skjul",
+  "runsBand.headDecisions": "Beslutninger",
+  "runsBand.headDecide": "Bestem",
+  "runsBand.headLook": "Ta en titt",
+  "runsBand.entriesOk": "Oppføringer i orden",
+  "runsBand.lastBackup": "Siste sikkerhetskopi",
+  "runsBand.lastClean": "{day}, uten feil",
 };
 
 export default no;

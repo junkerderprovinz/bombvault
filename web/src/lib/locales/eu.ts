@@ -6578,6 +6578,25 @@ const eu: Partial<Translations> = {
   "restoreRequest.approved": "Onartuta. Leheneratzea abian da.",
   "restoreRequest.declined": "Baztertuta. Ez da ezer leheneratu.",
   "restoreRequest.settled": "Eskaera honi dagoeneko erantzun zaio edo iraungi da.",
+  // Runs: strip, status head and history by day
+  "runsBand.legendWarn": "Anomalia edo zain",
+  "runsBand.legendOrder": "Azken hamar exekuzioak, berriena eskuinean",
+  "runsBand.dayToday": "Gaur",
+  "runsBand.dayYesterday": "Atzo",
+  "runsBand.dayRuns": "Exekuzioak: {n}",
+  "runsBand.newData": "{size} berri",
+  "runsBand.readData": "{size} irakurrita",
+  "runsBand.noNewData": "Datu berririk ez",
+  "runsBand.foldMore": "Datu berririk gabeko exekuzio gehiago: {n}",
+  "runsBand.foldAll": "Datu berririk gabeko exekuzio guztiak: {n}",
+  "runsBand.show": "Erakutsi",
+  "runsBand.hide": "Ezkutatu",
+  "runsBand.headDecisions": "Erabakiak",
+  "runsBand.headDecide": "Erabaki",
+  "runsBand.headLook": "Begiratu",
+  "runsBand.entriesOk": "Sarrerak ordenan",
+  "runsBand.lastBackup": "Azken babeskopia",
+  "runsBand.lastClean": "{day}, akatsik gabe",
 };
 
 export default eu;

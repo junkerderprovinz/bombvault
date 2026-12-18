@@ -6578,6 +6578,25 @@ const bg: Partial<Translations> = {
   "restoreRequest.approved": "Одобрено. Възстановяването върви.",
   "restoreRequest.declined": "Отказано. Нищо не е възстановено.",
   "restoreRequest.settled": "На тази заявка вече е отговорено или е изтекла.",
+  // Runs: strip, status head and history by day
+  "runsBand.legendWarn": "Аномалия или изчакване",
+  "runsBand.legendOrder": "Последните десет изпълнения, най-новото вдясно",
+  "runsBand.dayToday": "Днес",
+  "runsBand.dayYesterday": "Вчера",
+  "runsBand.dayRuns": "Изпълнения: {n}",
+  "runsBand.newData": "{size} нови",
+  "runsBand.readData": "{size} прочетени",
+  "runsBand.noNewData": "Няма нови данни",
+  "runsBand.foldMore": "Още изпълнения без нови данни: {n}",
+  "runsBand.foldAll": "Всички изпълнения без нови данни: {n}",
+  "runsBand.show": "Покажи",
+  "runsBand.hide": "Скрий",
+  "runsBand.headDecisions": "Решения",
+  "runsBand.headDecide": "Реши",
+  "runsBand.headLook": "Виж",
+  "runsBand.entriesOk": "Записи в ред",
+  "runsBand.lastBackup": "Последно архивиране",
+  "runsBand.lastClean": "{day}, без грешки",
 };
 
 export default bg;

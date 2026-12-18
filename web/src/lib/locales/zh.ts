@@ -6557,6 +6557,25 @@ const zh: Partial<Translations> = {
   "restoreRequest.approved": "已批准，恢复正在进行。",
   "restoreRequest.declined": "已拒绝，没有恢复任何内容。",
   "restoreRequest.settled": "此请求已被回复或已失效。",
+  // Runs: strip, status head and history by day
+  "runsBand.legendWarn": "异常或等待中",
+  "runsBand.legendOrder": "最近十次运行，最新的在右侧",
+  "runsBand.dayToday": "今天",
+  "runsBand.dayYesterday": "昨天",
+  "runsBand.dayRuns": "运行：{n}",
+  "runsBand.newData": "新增 {size}",
+  "runsBand.readData": "已读取 {size}",
+  "runsBand.noNewData": "没有新数据",
+  "runsBand.foldMore": "其余没有新数据的运行：{n}",
+  "runsBand.foldAll": "全部没有新数据的运行：{n}",
+  "runsBand.show": "显示",
+  "runsBand.hide": "隐藏",
+  "runsBand.headDecisions": "待决定",
+  "runsBand.headDecide": "去决定",
+  "runsBand.headLook": "去看看",
+  "runsBand.entriesOk": "状态正常的条目",
+  "runsBand.lastBackup": "最近一次备份",
+  "runsBand.lastClean": "{day}，没有错误",
 };
 
 export default zh;

@@ -6577,6 +6577,25 @@ const is: Partial<Translations> = {
   "restoreRequest.approved": "Samþykkt. Endurheimtin er í gangi.",
   "restoreRequest.declined": "Hafnað. Ekkert var endurheimt.",
   "restoreRequest.settled": "Þessari beiðni hefur þegar verið svarað eða hún er útrunnin.",
+  // Runs: strip, status head and history by day
+  "runsBand.legendWarn": "Frávik eða bíður",
+  "runsBand.legendOrder": "Síðustu tíu keyrslur, nýjasta til hægri",
+  "runsBand.dayToday": "Í dag",
+  "runsBand.dayYesterday": "Í gær",
+  "runsBand.dayRuns": "Keyrslur: {n}",
+  "runsBand.newData": "{size} nýtt",
+  "runsBand.readData": "{size} lesið",
+  "runsBand.noNewData": "Engin ný gögn",
+  "runsBand.foldMore": "Fleiri keyrslur án nýrra gagna: {n}",
+  "runsBand.foldAll": "Allar keyrslur án nýrra gagna: {n}",
+  "runsBand.show": "Sýna",
+  "runsBand.hide": "Fela",
+  "runsBand.headDecisions": "Ákvarðanir",
+  "runsBand.headDecide": "Ákveða",
+  "runsBand.headLook": "Líta á",
+  "runsBand.entriesOk": "Færslur í lagi",
+  "runsBand.lastBackup": "Síðasta afrit",
+  "runsBand.lastClean": "{day}, án villna",
 };
 
 export default is;

@@ -6577,6 +6577,25 @@ const lv: Partial<Translations> = {
   "restoreRequest.approved": "Apstiprināts. Atjaunošana notiek.",
   "restoreRequest.declined": "Noraidīts. Nekas netika atjaunots.",
   "restoreRequest.settled": "Uz šo pieprasījumu jau atbildēts, vai tas ir beidzies.",
+  // Runs: strip, status head and history by day
+  "runsBand.legendWarn": "Anomālija vai gaida",
+  "runsBand.legendOrder": "Pēdējās desmit palaišanas, jaunākā labajā pusē",
+  "runsBand.dayToday": "Šodien",
+  "runsBand.dayYesterday": "Vakar",
+  "runsBand.dayRuns": "Palaišanas: {n}",
+  "runsBand.newData": "{size} jauni",
+  "runsBand.readData": "{size} nolasīti",
+  "runsBand.noNewData": "Nav jaunu datu",
+  "runsBand.foldMore": "Vēl palaišanas bez jauniem datiem: {n}",
+  "runsBand.foldAll": "Visas palaišanas bez jauniem datiem: {n}",
+  "runsBand.show": "Rādīt",
+  "runsBand.hide": "Paslēpt",
+  "runsBand.headDecisions": "Lēmumi",
+  "runsBand.headDecide": "Izlemt",
+  "runsBand.headLook": "Apskatīt",
+  "runsBand.entriesOk": "Ieraksti kārtībā",
+  "runsBand.lastBackup": "Pēdējā dublēšana",
+  "runsBand.lastClean": "{day}, bez kļūdām",
 };
 
 export default lv;

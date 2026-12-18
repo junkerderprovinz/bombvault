@@ -6578,6 +6578,25 @@ const ca: Partial<Translations> = {
   "restoreRequest.approved": "Aprovada. La restauració està en marxa.",
   "restoreRequest.declined": "Rebutjada. No s'ha restaurat res.",
   "restoreRequest.settled": "Aquesta sol·licitud ja s'ha respost o ha caducat.",
+  // Runs: strip, status head and history by day
+  "runsBand.legendWarn": "Anomalia o en espera",
+  "runsBand.legendOrder": "Les últimes deu execucions, la més recent a la dreta",
+  "runsBand.dayToday": "Avui",
+  "runsBand.dayYesterday": "Ahir",
+  "runsBand.dayRuns": "Execucions: {n}",
+  "runsBand.newData": "{size} nous",
+  "runsBand.readData": "{size} llegits",
+  "runsBand.noNewData": "Cap dada nova",
+  "runsBand.foldMore": "Més execucions sense dades noves: {n}",
+  "runsBand.foldAll": "Totes les execucions sense dades noves: {n}",
+  "runsBand.show": "Mostra",
+  "runsBand.hide": "Amaga",
+  "runsBand.headDecisions": "Decisions",
+  "runsBand.headDecide": "Decideix",
+  "runsBand.headLook": "Mira-ho",
+  "runsBand.entriesOk": "Entrades en ordre",
+  "runsBand.lastBackup": "Última còpia",
+  "runsBand.lastClean": "{day}, sense errors",
 };
 
 export default ca;

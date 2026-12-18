@@ -4,6 +4,7 @@
 import type { Run } from "../../lib/api";
 import { ENTRY_KIND, isEntryKind, type EntryKind } from "../../lib/backupEntry";
 import { EVERYTHING_KEY, isSectionMove, OWN_FOLDER_PREFIX, offsiteRunProgress, type ProgressMap, type ProgressState } from "../../lib/progress";
+import type { Need } from "../../lib/needs";
 import type { Tally } from "../../lib/protectionTally";
 import type { Check, Section } from "./protectionChecks";
 
@@ -31,6 +32,27 @@ export function headlineOf({
   if (tally.ok < tally.total) return "partly";
   if (notes > 0 || sections.some((s) => s.tone === "warn" || s.tone === "fail")) return "notes";
   return "allGood";
+}
+
+export interface Tiles {
+  failed: number;
+  decisions: number;
+  anomalies: number;
+}
+
+/**
+ * tilesOf splits what needs the person into the head's three tiles, so the
+ * tiles add up to the count in the headline. What went wrong is red, an
+ * anomaly has its own page, and everything else waits for an answer.
+ */
+export function tilesOf(needs: Need[]): Tiles {
+  const tiles: Tiles = { failed: 0, decisions: 0, anomalies: 0 };
+  for (const need of needs) {
+    if (need.is === "failedRun" || need.is === "failedCopy" || need.is === "keyLocked") tiles.failed++;
+    else if (need.is === "anomaly") tiles.anomalies++;
+    else tiles.decisions++;
+  }
+  return tiles;
 }
 
 /**

@@ -6577,6 +6577,25 @@ const lt: Partial<Translations> = {
   "restoreRequest.approved": "Patvirtinta. Atkūrimas vyksta.",
   "restoreRequest.declined": "Atmesta. Niekas neatkurta.",
   "restoreRequest.settled": "Į šią užklausą jau atsakyta arba ji nebegalioja.",
+  // Runs: strip, status head and history by day
+  "runsBand.legendWarn": "Anomalija arba laukia",
+  "runsBand.legendOrder": "Paskutiniai dešimt paleidimų, naujausias dešinėje",
+  "runsBand.dayToday": "Šiandien",
+  "runsBand.dayYesterday": "Vakar",
+  "runsBand.dayRuns": "Paleidimai: {n}",
+  "runsBand.newData": "{size} nauja",
+  "runsBand.readData": "{size} perskaityta",
+  "runsBand.noNewData": "Naujų duomenų nėra",
+  "runsBand.foldMore": "Daugiau paleidimų be naujų duomenų: {n}",
+  "runsBand.foldAll": "Visi paleidimai be naujų duomenų: {n}",
+  "runsBand.show": "Rodyti",
+  "runsBand.hide": "Slėpti",
+  "runsBand.headDecisions": "Sprendimai",
+  "runsBand.headDecide": "Nuspręsti",
+  "runsBand.headLook": "Pažiūrėti",
+  "runsBand.entriesOk": "Tvarkingi įrašai",
+  "runsBand.lastBackup": "Paskutinė atsarginė kopija",
+  "runsBand.lastClean": "{day}, be klaidų",
 };
 
 export default lt;

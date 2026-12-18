@@ -6567,6 +6567,25 @@ const da: Partial<Translations> = {
   "restoreRequest.approved": "Godkendt. Gendannelsen kører.",
   "restoreRequest.declined": "Afvist. Intet blev gendannet.",
   "restoreRequest.settled": "Denne anmodning er allerede besvaret eller udløbet.",
+  // Runs: strip, status head and history by day
+  "runsBand.legendWarn": "Afvigelse eller venter",
+  "runsBand.legendOrder": "De seneste ti kørsler, den nyeste til højre",
+  "runsBand.dayToday": "I dag",
+  "runsBand.dayYesterday": "I går",
+  "runsBand.dayRuns": "Kørsler: {n}",
+  "runsBand.newData": "{size} nye",
+  "runsBand.readData": "{size} læst",
+  "runsBand.noNewData": "Ingen nye data",
+  "runsBand.foldMore": "Flere kørsler uden nye data: {n}",
+  "runsBand.foldAll": "Alle kørsler uden nye data: {n}",
+  "runsBand.show": "Vis",
+  "runsBand.hide": "Skjul",
+  "runsBand.headDecisions": "Beslutninger",
+  "runsBand.headDecide": "Beslut",
+  "runsBand.headLook": "Se efter",
+  "runsBand.entriesOk": "Poster i orden",
+  "runsBand.lastBackup": "Seneste sikkerhedskopi",
+  "runsBand.lastClean": "{day}, uden fejl",
 };
 
 export default da;

@@ -443,7 +443,7 @@ describe("a row", () => {
     expect(labelled.map((el) => el.getAttribute("role"))).toEqual(["checkbox", "img"]);
   });
 
-  it("draws the last runs and says in words what the squares show", async () => {
+  it("draws the last runs and says in words what the pills show", async () => {
     getAnomalies.mockResolvedValue({
       ok: true,
       anomalies: [{ id: "a1", runId: "r1", lastRunId: "r1", severity: "warning" } as AnomalyView],
@@ -453,7 +453,7 @@ describe("a row", () => {
     await renderPage();
     const strip = within(row("plex")).getByRole("img");
     expect(strip.getAttribute("aria-label")).toBe("Recent runs: 1 ok, 1 with an anomaly, 1 failed");
-    expect(strip.children).toHaveLength(14);
+    expect(strip.children).toHaveLength(10);
   });
 
   it("says so when an entry has not run yet", async () => {

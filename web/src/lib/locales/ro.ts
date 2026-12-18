@@ -6568,6 +6568,25 @@ const ro: Partial<Translations> = {
   "restoreRequest.approved": "Aprobat. Restaurarea rulează.",
   "restoreRequest.declined": "Respins. Nu s-a restaurat nimic.",
   "restoreRequest.settled": "La această cerere s-a răspuns deja sau a expirat.",
+  // Runs: strip, status head and history by day
+  "runsBand.legendWarn": "Anomalie sau în așteptare",
+  "runsBand.legendOrder": "Ultimele zece rulări, cea mai nouă în dreapta",
+  "runsBand.dayToday": "Astăzi",
+  "runsBand.dayYesterday": "Ieri",
+  "runsBand.dayRuns": "Rulări: {n}",
+  "runsBand.newData": "{size} noi",
+  "runsBand.readData": "{size} citiți",
+  "runsBand.noNewData": "Nicio dată nouă",
+  "runsBand.foldMore": "Mai multe rulări fără date noi: {n}",
+  "runsBand.foldAll": "Toate rulările fără date noi: {n}",
+  "runsBand.show": "Arată",
+  "runsBand.hide": "Ascunde",
+  "runsBand.headDecisions": "Decizii",
+  "runsBand.headDecide": "Decide",
+  "runsBand.headLook": "Aruncă o privire",
+  "runsBand.entriesOk": "Intrări în ordine",
+  "runsBand.lastBackup": "Ultima copie",
+  "runsBand.lastClean": "{day}, fără erori",
 };
 
 export default ro;

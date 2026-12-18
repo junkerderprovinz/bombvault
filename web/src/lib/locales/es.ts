@@ -6565,6 +6565,25 @@ const es: Partial<Translations> = {
   "restoreRequest.approved": "Aprobada. La restauración está en marcha.",
   "restoreRequest.declined": "Rechazada. No se restauró nada.",
   "restoreRequest.settled": "Esta solicitud ya se respondió o ha caducado.",
+  // Runs: strip, status head and history by day
+  "runsBand.legendWarn": "Anomalía o en espera",
+  "runsBand.legendOrder": "Las últimas diez ejecuciones, la más reciente a la derecha",
+  "runsBand.dayToday": "Hoy",
+  "runsBand.dayYesterday": "Ayer",
+  "runsBand.dayRuns": "Ejecuciones: {n}",
+  "runsBand.newData": "{size} nuevos",
+  "runsBand.readData": "{size} leídos",
+  "runsBand.noNewData": "Sin datos nuevos",
+  "runsBand.foldMore": "Más ejecuciones sin datos nuevos: {n}",
+  "runsBand.foldAll": "Todas las ejecuciones sin datos nuevos: {n}",
+  "runsBand.show": "Mostrar",
+  "runsBand.hide": "Ocultar",
+  "runsBand.headDecisions": "Decisiones",
+  "runsBand.headDecide": "Decidir",
+  "runsBand.headLook": "Echar un vistazo",
+  "runsBand.entriesOk": "Entradas en orden",
+  "runsBand.lastBackup": "Última copia",
+  "runsBand.lastClean": "{day}, sin errores",
 };
 
 export default es;
