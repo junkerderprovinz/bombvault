@@ -3,6 +3,7 @@ import { Window, type WindowAction } from "@glimstone/react/Window";
 import { browse, createFolder } from "../lib/api";
 import { useT } from "../lib/i18n";
 import { inNode } from "../lib/nodeScope";
+import { useRemembered } from "../lib/remember";
 import { useBackCloses } from "../lib/useBackCloses";
 import { InfoBubble } from "./InfoBubble";
 import { Button } from "./Button";
@@ -13,6 +14,8 @@ import { IconFolder } from "./navGlyphs";
 import { useToast } from "../lib/toast";
 import { usePortalHue } from "../lib/portalHue";
 import { hostPath } from "../lib/hostPath";
+
+const isBoolean = (value: unknown): value is boolean => typeof value === "boolean";
 
 /** The folders that lead to a browsed path, each with the path that opens it.
  *  The head is the host root and opens the top of the listing. */
@@ -65,7 +68,9 @@ export function FolderBrowser({ label, value, hostMountRoot, onChange, placehold
   const [loading, setLoading] = useState(false);
   const [manualFallback, setManualFallback] = useState(false);
   const [creating, setCreating] = useState(false);
-  const [hidden, setHidden] = useState(false);
+  // One choice for every folder window in this browser, since a hidden folder
+  // wanted for one field is usually wanted for the next.
+  const [hidden, setHidden] = useRemembered("bv-picker-hidden", false, isBoolean);
   const inPlaceRef = useRef<HTMLDivElement>(null);
 
   const doFetch = useCallback((path: string, withHidden = hidden) => {
@@ -188,7 +193,7 @@ export function FolderBrowser({ label, value, hostMountRoot, onChange, placehold
   );
 
   const hiddenSwitch = (
-    <Toggle checked={hidden} label={t("design374Pickers.hidden")} onChange={showHidden} />
+    <Toggle checked={hidden} label={t("folderPanel.hidden")} onChange={showHidden} />
   );
 
   const useAction: WindowAction = {

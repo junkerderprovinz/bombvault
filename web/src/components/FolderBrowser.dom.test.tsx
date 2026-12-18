@@ -27,6 +27,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  localStorage.clear();
 });
 
 function renderInPlace() {
@@ -97,13 +98,13 @@ it("narrows the list to the folders that match the search", async () => {
   fireEvent.click(screen.getByRole("button", { name: en["folder.browseTitle"] }));
   await screen.findByRole("button", { name: "photos" });
 
-  const search = screen.getByRole("searchbox", { name: en["design374Pickers.search"] });
+  const search = screen.getByRole("searchbox", { name: en["folderPanel.search"] });
   fireEvent.change(search, { target: { value: "APP" } });
   expect(screen.getByRole("button", { name: "appdata" })).toBeTruthy();
   expect(screen.queryByRole("button", { name: "photos" })).toBeNull();
 
   fireEvent.change(search, { target: { value: "zzz" } });
-  expect(screen.getByText(en["design374Pickers.noMatch"])).toBeTruthy();
+  expect(screen.getByText(en["folderPanel.noMatch"])).toBeTruthy();
 });
 
 it("asks for hidden folders once the switch is on", async () => {
@@ -111,7 +112,7 @@ it("asks for hidden folders once the switch is on", async () => {
   fireEvent.click(screen.getByRole("button", { name: en["folder.browseTitle"] }));
   await screen.findByRole("button", { name: "photos" });
   browse.mockClear();
-  fireEvent.click(screen.getByRole("switch", { name: en["design374Pickers.hidden"] }));
+  fireEvent.click(screen.getByRole("switch", { name: en["folderPanel.hidden"] }));
   await waitFor(() => expect(browse).toHaveBeenCalledWith("", true));
 });
 
@@ -133,4 +134,12 @@ it("opens as a window beside the field when it is not inside a dialog", async ()
   const dialog = await screen.findByRole("dialog", { name: "Folder" });
   expect(dialog.className).toContain("glim-pick-window");
   expect(within(dialog).getByRole("button", { name: en["folder.use"] })).toBeTruthy();
+});
+
+it("starts with the hidden switch as it was left", async () => {
+  localStorage.setItem("bv-picker-hidden", "true");
+  renderInPlace();
+  fireEvent.click(screen.getByRole("button", { name: en["folder.browseTitle"] }));
+  await screen.findByRole("button", { name: "photos" });
+  expect(browse).toHaveBeenCalledWith("", true);
 });

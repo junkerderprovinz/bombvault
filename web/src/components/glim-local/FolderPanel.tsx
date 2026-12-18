@@ -83,7 +83,7 @@ export function FolderPanel({
         <span className="shrink-0" style={{ color: "var(--accent)" }}>
           <IconFolder />
         </span>
-        <span className="shrink-0 text-subline text-stone-textSub">{t("design374Pickers.chosen")}</span>
+        <span className="shrink-0 text-subline text-stone-textSub">{t("folderPanel.chosen")}</span>
         <span dir="ltr" className="flex min-w-0 flex-wrap items-baseline font-mono text-sm" title={fullPath}>
           {crumbs.map((c, i) => {
             const last = i === crumbs.length - 1;
@@ -120,8 +120,8 @@ export function FolderPanel({
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder={t("design374Pickers.search")}
-              aria-label={t("design374Pickers.search")}
+              placeholder={t("folderPanel.search")}
+              aria-label={t("folderPanel.search")}
               spellCheck={false}
               autoComplete="off"
               dir="ltr"
@@ -154,7 +154,7 @@ export function FolderPanel({
                 )}
                 {listed.length === 0 && !error && (
                   <li className="text-xs text-stone-textMuted" style={rowStyle}>
-                    {needle && entries.length > 0 ? t("design374Pickers.noMatch") : t("folder.none")}
+                    {needle && entries.length > 0 ? t("folderPanel.noMatch") : t("folder.none")}
                   </li>
                 )}
                 {listed.map((e) => (
