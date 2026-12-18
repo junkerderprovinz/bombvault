@@ -3796,12 +3796,16 @@ a.glim-version-license {
 @media (max-width: 40rem) {
   .glim-self-tiles { grid-template-columns: minmax(0, 1fr); }
 }
+/* A tile is one line, its name at the start and its value at the end, and
+   breaks in two only where a translation or a list of places runs long. */
 .glim-self-tile {
   display: flex;
   min-width: 0;
-  flex-direction: column;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
   gap: var(--space-4);
-  padding: var(--space-8);
+  padding: var(--space-6) var(--space-8);
   border-radius: var(--radius-nested);
   background: var(--stone-surface2);
 }
@@ -9826,13 +9830,22 @@ a.glim-version-license {
   margin-top: 1.5rem;
 }
 
-/* The provider picker: tiles half again as tall with the mark grown to match,
-   four to a row where the screen has room for a wider window, and the same
-   room on every side of the tiles. The first group's heading would only repeat
-   the window's title. */
+/* The provider picker: tiles half again as tall with the mark and the name
+   grown to match, four to a row where the screen has room for a wider window,
+   and the same room on every side of the tiles. The picture grows by scale,
+   since a fetched logo is sized in pixels; a wordmark grows from its start.
+   The first group's heading would only repeat the window's title. */
 .glim-pick-window .glim-provider-pick .glim-readme-btn { height: 4.375rem; }
-.glim-pick-window .glim-provider-pick .glim-readme-btn-mark { width: 2.5rem; height: 2rem; inset-inline-start: 1rem; }
-.glim-pick-window .glim-provider-pick .glim-readme-btn-text { inset-inline-start: 4rem; }
+.glim-pick-window .glim-provider-pick .glim-readme-btn-mark:not(.glim-readme-btn-mark--wordmark) {
+  width: 2.5rem;
+  height: 2rem;
+  inset-inline-start: 1rem;
+}
+.glim-pick-window .glim-provider-pick .glim-readme-btn-mark > * { scale: 1.25; }
+.glim-pick-window .glim-provider-pick .glim-readme-btn-mark--wordmark > * { transform-origin: left center; }
+[dir="rtl"] .glim-pick-window .glim-provider-pick .glim-readme-btn-mark--wordmark > * { transform-origin: right center; }
+.glim-pick-window .glim-provider-pick .glim-readme-btn-mark:not(.glim-readme-btn-mark--wordmark) ~ .glim-readme-btn-text { inset-inline-start: 4.5rem; }
+.glim-pick-window .glim-provider-pick .glim-readme-btn-name { font-size: var(--text-title); }
 @media (min-width: 68rem) {
   .glim-window.glim-pick-window { max-width: 64rem; }
   .glim-pick-window .glim-provider-pick { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); }
