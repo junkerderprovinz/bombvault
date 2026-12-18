@@ -10,18 +10,4 @@ export const EMPTY_ART = Object.fromEntries(
 
 export type EmptyArtName =
   | "empty-fortress"
-  | "empty-permissions"
-  | "signin-accounts"
-  | "signin-accounts-waiting"
-  | "signin-passkeys"
-  | "signin-passkeys-elsewhere"
-  | "signin-passkeys-waiting"
-  | "signin-password"
-  | "signin-password-waiting"
-  | "signin-services"
-  | "signin-sessions"
-  | "signin-sessions-waiting"
-  | "signin-tokens"
-  | "signin-two-factor"
-  | "signin-two-factor-elsewhere"
-  | "signin-two-factor-waiting";
+  | "empty-permissions";
