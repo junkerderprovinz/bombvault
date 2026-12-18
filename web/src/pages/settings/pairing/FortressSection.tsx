@@ -22,7 +22,7 @@ import {
   type PhraseAnswer,
 } from "@glimstone/core";
 import { FieldRow } from "@glimstone/react/FieldRow";
-import { Fortress, FortressPairing } from "@glimstone/react/Fortress";
+import { Fortress, FortressPairing } from "../../../components/glim-local/Fortress";
 import { FortressDoubtWindow } from "@glimstone/react/FortressAppCard";
 import { FortressStatusWindow } from "@glimstone/react/FortressStatusWindow";
 import { Badge } from "../../../components/Badge";
