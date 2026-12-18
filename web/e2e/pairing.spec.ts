@@ -263,9 +263,10 @@ for (const width of [1280, 390]) {
     await expect(memberCard(page, "Büro Linz")).toContainText("Verbunden");
     await expect(memberCard(page, "Büro Linz")).toContainText("Direkt");
     await expect(memberCard(page, "Schwiegereltern")).toContainText("Über Relay");
-    // One card holds the phrase: this instance's name, Show phrase, Change and Leave.
+    // This instance's name has a card of its own, and the Fortress card holds Show phrase, Change and Leave.
     const fortress = page.locator('[data-glim="FortressPairing"]');
-    await expect(fortress.getByRole("textbox", { name: "Instanzname" })).toBeVisible();
+    await expect(page.getByRole("textbox", { name: "Instanzname" })).toBeVisible();
+    await expect(fortress.getByRole("textbox", { name: "Instanzname" })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Phrase zeigen" })).toHaveCount(1);
     await expect(fortress.locator('[data-fortress="open-change"]')).toBeVisible();
     await expect(fortress.locator('[data-fortress="open-leave"]')).toBeVisible();

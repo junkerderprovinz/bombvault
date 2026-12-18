@@ -1,11 +1,10 @@
-// PhraseCard is the one place of the phrase. Outside a group it offers two
-// tiles: generate a phrase, or enter one that already exists, each opening a
-// window. On a phrase it is the fortress's card, which shows and changes the
-// phrase and leaves, with this instance's name above, and while nobody has
-// come it says what to do next. The phrase is the group's and the fortress's
-// at once, so other apps join with the same words.
+// PhraseCard is where an instance gets its phrase. Outside a group it offers
+// two tiles: generate a phrase, or enter one that already exists, each opening
+// a window. On a phrase it points to the fortress card, which holds the words,
+// and while nobody has come it says what to do next. The phrase is the group's
+// and the fortress's at once, so other apps join with the same words.
 import { useEffect, useState, type ReactNode } from "react";
-import { fill, fortressText } from "@glimstone/core";
+import { fortressText } from "@glimstone/core";
 import { Card } from "../shared";
 import { Button } from "../../../components/Button";
 import { InfoBubble } from "../../../components/InfoBubble";
@@ -17,7 +16,6 @@ import { copyText } from "../../../lib/clipboard";
 import { useT } from "../../../lib/i18n";
 import { useToast } from "../../../lib/toast";
 import { InstanceWindow } from "../../instances/InstanceWindow";
-import { FortressBlock, RemovedHere, type Others } from "./FortressSection";
 import { PairingWindow } from "./PairingWindow";
 import { usePhraseEntry } from "./PhraseInput";
 import { WordSlots } from "./WordSlots";
@@ -179,25 +177,20 @@ export function PhraseCard({
   group,
   view,
   stage,
-  nameRow,
   onGroup,
   onRefresh,
   t,
   hueIndex,
-  others,
 }: {
   group: GroupState;
   view: FortressState;
   /** Where this instance stands. With other apps in the fortress it counts as paired. */
   stage: PairStage;
-  /** The row that names this instance, at the top of the card on a phrase. */
-  nameRow: ReactNode;
   onGroup: (g: GroupState) => void;
   /** Asks the server for the group and the fortress again. */
   onRefresh: () => void;
   t: T;
   hueIndex: number;
-  others?: Others;
 }) {
   const { push } = useToast();
   const { lang } = useT();
@@ -206,7 +199,7 @@ export function PhraseCard({
   // The window over the card: the words just made, the field for the words
   // of a first instance, for another group's words, or for the fortress's
   // new words.
-  const [shown, setShown] = useState<"words" | "enter" | "join" | "moved" | null>(null);
+  const [shown, setShown] = useState<"words" | "enter" | "join" | null>(null);
   const [busy, setBusy] = useState(false);
   const [shake, setShake] = useState(0);
   const [copies, setCopies] = useState(0);
@@ -284,7 +277,6 @@ export function PhraseCard({
     else push(t("vm.ssh.copyFailed"), "fail");
   }
 
-  const ftext = fortressText(lang);
   const enterTip = t("pairing.enterTip").replace("{path}", [t("settings.title"), t("pairing.title"), t("pairing.show")].join(", "));
   const closeShown = () => setShown(null);
 
@@ -348,19 +340,6 @@ export function PhraseCard({
         onClose={closeShown}
         t={t}
       />
-    ) : shown === "moved" ? (
-      <JoinWindow
-        id="pairing-phrase-moved"
-        title={ftext.enterPhrase}
-        hint={ftext.phraseWhere}
-        label={t("pairing.enterLabelOther")}
-        tip={enterTip}
-        busy={busy}
-        hueIndex={hueIndex}
-        onPair={join}
-        onClose={closeShown}
-        t={t}
-      />
     ) : shown === "join" ? (
       <JoinWindow
         id="pairing-phrase-other"
@@ -380,7 +359,6 @@ export function PhraseCard({
     return (
       <Card title={t("pairing.phraseTitle")} hint={`${t("pairing.phraseTip")} ${t("pairing.lead")} ${t("pairing.keyNote")}`} hueIndex={hueIndex}>
         <div className="flex flex-col gap-4.5" data-stage={stage} data-new="pairing-card">
-          <RemovedHere view={view} />
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             <Choice
               key={`create-${shake}`}
@@ -399,68 +377,53 @@ export function PhraseCard({
     );
   }
 
+  const guidance = (
+    <>
+      {stage === "alone" && (
+        <>
+          <p className="text-sm text-stone-textSub">
+            {t("pairing.aloneLead")} {t("pairing.notYetBody")}
+          </p>
+          <Choice picture={<PhrasePicture kind="enter" />} title={t("pairing.twoTitle")} sub={t("pairing.twoBody")} onClick={() => setShown("join")} />
+          {noRelay && (
+            <p className="text-sm text-stone-textSub">
+              <strong className="font-semibold text-stone-text">{t("pairing.otherNetTitle")}</strong> {t("pairing.otherNetBody")}
+            </p>
+          )}
+        </>
+      )}
+      {relayHint}
+      {stage === "new" && (
+        <>
+          <div className="flex flex-wrap items-center justify-end gap-2 text-subline text-stone-textMuted">
+            {t("pairing.notFirst")}
+            <Button
+              label={t("pairing.notFirstButton")}
+              labelKey="pairing.notFirstButton"
+              glyph={<PhraseGlyph kind="enter" />}
+              tone="neutral"
+              onClick={() => void leave(() => setShown("enter"))}
+              disabled={busy}
+            />
+          </div>
+          <NextStep t={t} />
+        </>
+      )}
+      {stage === "searching" && <p className="text-sm text-stone-textSub">{t("pairing.searchingHint")}</p>}
+    </>
+  );
+
+  // A group without a fortress has its phrase on the fortress card, so this card stays out until it has something to say.
+  if (!view.joined && (stage === "paired" || stage === "gone") && !relayHint) return <>{windows}</>;
+
   return (
     <>
-      <FortressBlock view={view} group={group} onChanged={onRefresh} hueIndex={hueIndex} others={others}>
-        {nameRow}
+      <Card title={t("pairing.phraseTitle")} hint={t("pairing.phraseTip")} hueIndex={hueIndex}>
         <div className="flex flex-col gap-4.5" data-stage={stage} data-new="pairing-card">
-          <RemovedHere view={view} />
-          {view.phraseChanged && (
-            <section data-fortress="moved" role="status" className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-control bg-statusWarnBgSoft px-3 py-2.5 text-sm">
-              <span className="text-statusWarn">
-                <PhraseGlyph kind="warn" size={18} />
-              </span>
-              <p className="min-w-0 flex-[1_1_16rem] text-stone-text">
-                <strong className="font-semibold">{ftext.changedTitle}.</strong> {fill(ftext.phraseMoved, { app: "BombVault" })}
-              </p>
-              <Button
-                label={ftext.enterPhrase}
-                labelKey="pairing.enter"
-                glyph={<PhraseGlyph kind="enter" />}
-                tone="accent"
-                onClick={() => setShown("moved")}
-                disabled={busy}
-              />
-            </section>
-          )}
-          {stage === "alone" && (
-            <>
-              <p className="text-sm text-stone-textSub">
-                {t("pairing.aloneLead")} {t("pairing.notYetBody")}
-              </p>
-              <Choice
-                picture={<PhrasePicture kind="enter" />}
-                title={t("pairing.twoTitle")}
-                sub={t("pairing.twoBody")}
-                onClick={() => setShown("join")}
-              />
-              {noRelay && (
-                <p className="text-sm text-stone-textSub">
-                  <strong className="font-semibold text-stone-text">{t("pairing.otherNetTitle")}</strong> {t("pairing.otherNetBody")}
-                </p>
-              )}
-            </>
-          )}
-          {relayHint}
-          {stage === "new" && (
-            <>
-              <div className="flex flex-wrap items-center justify-end gap-2 text-subline text-stone-textMuted">
-                {t("pairing.notFirst")}
-                <Button
-                  label={t("pairing.notFirstButton")}
-                  labelKey="pairing.notFirstButton"
-                  glyph={<PhraseGlyph kind="enter" />}
-                  tone="neutral"
-                  onClick={() => void leave(() => setShown("enter"))}
-                  disabled={busy}
-                />
-              </div>
-              <NextStep t={t} />
-            </>
-          )}
-          {stage === "searching" && <p className="text-sm text-stone-textSub">{t("pairing.searchingHint")}</p>}
+          {view.joined && <p className="text-body text-stone-textSub">{t("pairing.phraseInFortress").replace("{fortress}", t("fortress.title"))}</p>}
+          {guidance}
         </div>
-      </FortressBlock>
+      </Card>
       {windows}
     </>
   );

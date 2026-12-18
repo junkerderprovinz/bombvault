@@ -1,19 +1,19 @@
 // PairingSection is the Pairing page of Settings, where instances, phones and
 // the other apps of the family come together under twelve words. Three cards
-// explain it, the card of the phrase follows with this instance's name, then
-// whoever waits to be let in, the members as the Instances tab draws them,
-// the other apps of the fortress, and last the relay, which is set up once.
+// explain it, the card of the phrase follows, then whoever waits to be let in,
+// the members as the Instances tab draws them, this instance's name, the
+// relay, which is set up once, and last the fortress that takes the group
+// along to the other apps.
 // ZFS servers and nodes join no group, so they are added on the Instances page.
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { storedShowOthers, storeShowOthers } from "@glimstone/core";
 import { Button } from "../../../components/Button";
 import { IconClose } from "../../../components/navGlyphs";
 import { getFortress, getGroup, openedAsPairedPhone, type FortressState, type GroupState } from "../../../lib/api";
 import type { useT } from "../../../lib/i18n";
 import { relativeTime } from "../../../lib/reltime";
-import { useOpenPasswordField } from "../shared";
+import { Card, useOpenPasswordField } from "../shared";
 import { fortressApps } from "./fortressModel";
-import { OtherApps, type GiveBack } from "./FortressSection";
+import { FortressSection, type GiveBack } from "./FortressSection";
 import { MemberCards, WaitingCard } from "./Members";
 import { PairingSteps } from "./PairingSteps";
 import { PhraseCard, useJoinedAgo } from "./PhraseCard";
@@ -70,8 +70,8 @@ function NoPasswordNote({ group, t }: { group: GroupState; t: T }) {
   );
 }
 
-/** take reserves n rainbow positions in a row, for the fortress's switch, its
- *  cards and its permissions, and returns the first. */
+/** take reserves n rainbow positions in a row, for the fortress's cards, its
+ *  switch and its permissions, and returns the first. */
 function take(nextHue: () => number, n: number): number {
   const first = nextHue();
   for (let i = 1; i < n; i++) nextHue();
@@ -97,48 +97,32 @@ function Cards({
   t: T;
   nextHue: () => number;
 }) {
-  const [showOthers, setShowOthers] = useState(storedShowOthers);
   const joinedAgo = useJoinedAgo(group);
   const apps = view.joined ? fortressApps(view.members, (unix) => relativeTime(t, unix), !openedAsPairedPhone()) : [];
   // With other apps in the fortress nobody waits for a first member, so the
   // card has nothing to suggest and no line counts the seconds.
   const found = pairStage(group, joinedAgo);
   const stage = apps.length > 0 && (found === "new" || found === "searching" || found === "alone") ? "paired" : found;
-  const others =
-    apps.length > 0
-      ? {
-          apps,
-          on: showOthers,
-          onChange: (on: boolean) => {
-            storeShowOthers(on);
-            setShowOthers(on);
-          },
-        }
-      : undefined;
   return (
     <>
       <PhraseCard
         group={group}
         view={view}
         stage={stage}
-        nameRow={nameRow(view.defaultDevice)}
         onGroup={onGroup}
         onRefresh={onRefresh}
         t={t}
         hueIndex={nextHue()}
-        others={others}
       />
       <WaitingCard group={group} onGroup={onGroup} t={t} hueIndex={nextHue()} />
-      {/* The instances and the other apps' cards fill one grid row by row. */}
-      <div className="glim-pairing-cards">
-        {(group.active || view.joined) && (
-          <MemberCards group={group} stage={stage} joinedAgo={joinedAgo} waitFor={apps.length === 0} onRefresh={onRefresh} nextHue={nextHue} t={t} />
-        )}
-        {apps.length > 0 && (
-          <OtherApps view={view} apps={apps} group={group} giveBack={giveBack} showOthers={showOthers} hueStart={take(nextHue, apps.length + 2)} onChanged={onRefresh} />
-        )}
-      </div>
+      {(group.active || view.joined) && (
+        <MemberCards group={group} stage={stage} joinedAgo={joinedAgo} waitFor={apps.length === 0} onRefresh={onRefresh} nextHue={nextHue} t={t} />
+      )}
+      <Card title={t("instances.thisInstance")} hueIndex={nextHue()}>
+        {nameRow(view.defaultDevice)}
+      </Card>
       <RelayCard group={group} stage={stage} onGroup={onGroup} onRefresh={onRefresh} t={t} hueIndex={nextHue()} />
+      <FortressSection view={view} apps={apps} group={group} giveBack={giveBack} hueStart={take(nextHue, apps.length + 2)} onChanged={onRefresh} />
     </>
   );
 }

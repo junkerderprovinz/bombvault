@@ -30,16 +30,6 @@ const versionOf = (m: FortressMember) => m.version.replace(/^v/i, "") || undefin
 // Where a member says it runs: the server it names, else its device.
 const placeOf = (m: FortressMember) => `${m.app} ${(m.host || m.device).toLowerCase()}`;
 
-/** unheard says the card stands for a member whose app is unknown here,
- *  which nothing can open or name beyond its device. */
-export const unheard = (app: FortressApp) => app.id.startsWith(UNHEARD);
-
-/** onOldPhrase names the members still on the phrase before a change, by
- *  `named` where their app is known and by their device otherwise. */
-export function onOldPhrase(members: FortressMember[], named: (app: string, device: string) => string): string[] {
-  return members.filter((m) => m.oldPhrase && m.app !== SELF).map((m) => (m.app ? named(m.name || m.app, m.device) : m.device));
-}
-
 /** fortressApps puts each other app on one card. Every instance opens unless
  *  `opens` is false, as on a paired phone, whose session opens nothing. Two
  *  members that claim one app in one place are marked, since one of them may
