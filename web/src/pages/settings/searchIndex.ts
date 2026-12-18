@@ -161,9 +161,9 @@ export const SETTINGS_INDEX: Record<SettingsPageId, SearchCard[]> = {
       title: "idle.title",
       hint: "idle.hint",
       rows: [
-        { key: "idle.cpu", hint: "idle.cpuHint" },
-        { key: "idle.net" },
-        { key: "idle.quiet", hint: "idle.quietHint" },
+        { key: "unitFields.idleCpu", hint: "idle.cpuHint" },
+        { key: "unitFields.idleNet" },
+        { key: "unitFields.idleQuiet", hint: "idle.quietHint" },
       ],
     },
   ],
@@ -516,11 +516,15 @@ export const SETTINGS_INDEX: Record<SettingsPageId, SearchCard[]> = {
       title: "settingsIO.title",
       hint: "settingsIO.desc",
       rows: [
-        { key: "settingsIO.exportHeading" },
+        { key: "settingsTransfer.passwordOpen" },
         { key: "settingsIO.passwordHint" },
+      ],
+    },
+    {
+      title: "settingsIO.group.exportEncryption",
+      rows: [
         { key: "export.encrypt.enable", hint: "export.encrypt.hint" },
         { key: "export.encrypt.recipients", hint: "export.encrypt.recipientsHint" },
-        { key: "settingsIO.importHeading", hint: "settingsIO.importHint" },
       ],
       body: ["export.encrypt.ageInfo", "export.encrypt.enableHint", "export.encrypt.kitSealed"],
     },
@@ -528,8 +532,9 @@ export const SETTINGS_INDEX: Record<SettingsPageId, SearchCard[]> = {
       title: "tile.system.performance",
       hint: "tile.system.performanceHint",
       rows: [
-        { key: "settings.cacheLimitLabel", hint: "settings.cacheHint" },
-        { key: "settings.coresLabel", hint: "settings.coresHint" },
+        { key: "unitFields.cacheLimit", hint: "settings.cacheHint" },
+        { key: "unitFields.cores", hint: "settings.coresHint" },
+        { key: "unitFields.memory", hint: "settings.memoryHint" },
       ],
     },
   ],

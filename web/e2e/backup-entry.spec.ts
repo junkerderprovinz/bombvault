@@ -634,9 +634,9 @@ test("the card for a busy app saves its whole policy", async ({ page }, testInfo
 
   const busy = card(page, "Wenn die App beschäftigt ist");
   await expect(busy).toBeVisible();
-  await expect(busy).toContainText("Erneut versuchen alle (Min.)");
+  await expect(busy).toContainText("Neuer Versuch alle");
   await busy.getByRole("switch", { name: "Warten, solange der Container Daten sendet" }).click();
-  await expect(busy).toContainText("Beschäftigt ab (KiB/s)");
+  await expect(busy).toContainText("Beschäftigt ab");
   await expect.poll(() => saved.length, { timeout: 5000 }).toBeGreaterThan(0);
   expect(saved[saved.length - 1]).toMatchObject({ deferral: { netKiB: 100, netMin: 5, retryMin: 30, maxHours: 12, atDeadline: "give-up" } });
 });
@@ -649,8 +649,8 @@ test("the card for a busy app keeps each number beside its label and the end of 
   const busy = card(page, "Wenn die App beschäftigt ist");
   await busy.scrollIntoViewIfNeeded();
   for (const [label, control] of [
-    ["Erneut versuchen alle (Min.)", busy.getByLabel("Erneut versuchen alle (Min.)")],
-    ["Höchstens warten (Stunden)", busy.getByLabel("Höchstens warten (Stunden)")],
+    ["Neuer Versuch alle", busy.getByLabel("Neuer Versuch alle")],
+    ["Höchstens warten", busy.getByLabel("Höchstens warten")],
   ] as const) {
     const text = (await busy.getByText(label, { exact: true }).boundingBox())!;
     const box = (await control.boundingBox())!;

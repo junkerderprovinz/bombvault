@@ -418,21 +418,21 @@ describe("the System tile", () => {
   it("holds the cache limit and the cores as Performance, and saves a number typed into them", async () => {
     await renderTile(SystemPage);
     const performance = within(card(en["tile.system.performance"]));
-    const cache = performance.getByLabelText(en["settings.cacheLimitLabel"]) as HTMLInputElement;
+    const cache = performance.getByLabelText(en["unitFields.cacheLimit"]) as HTMLInputElement;
     expect(cache.value).toBe("4096");
     fireEvent.change(cache, { target: { value: "2048" } });
     expect(save.mock.calls[0][0]).toEqual({ resticCacheMaxMB: 2048 });
-    fireEvent.change(performance.getByLabelText(en["settings.coresLabel"]), { target: { value: "-3" } });
+    fireEvent.change(performance.getByLabelText(en["unitFields.cores"]), { target: { value: "-3" } });
     expect(save.mock.calls[1][0]).toEqual({ backupCores: 0 });
-    fireEvent.change(performance.getByLabelText(en["settings.memoryLabel"]), { target: { value: "1536" } });
+    fireEvent.change(performance.getByLabelText(en["unitFields.memory"]), { target: { value: "1536" } });
     expect(save.mock.calls[2][0]).toEqual({ backupMemoryMB: 1536 });
-    fireEvent.change(performance.getByLabelText(en["settings.memoryLabel"]), { target: { value: "-8" } });
+    fireEvent.change(performance.getByLabelText(en["unitFields.memory"]), { target: { value: "-8" } });
     expect(save.mock.calls[3][0]).toEqual({ backupMemoryMB: 0 });
   });
 
   it("protects an export with a key from the export card", async () => {
     await renderTile(SystemPage);
-    const data = within(card(en["settingsIO.title"]));
+    const data = within(card(en["settingsIO.group.exportEncryption"]));
     fireEvent.click(data.getByRole("switch", { name: en["export.encrypt.enable"] }));
     expect(autoSaveField.mock.calls[0].slice(0, 2)).toEqual(["exportEncryptEnabled", true]);
     expect(data.queryByText(en["export.encrypt.recipients"])).toBeNull();
@@ -440,7 +440,7 @@ describe("the System tile", () => {
 
   it("asks for the recipients while the protection is on", async () => {
     await renderTile(SystemPage, settings({ exportEncryptEnabled: true }));
-    const data = within(card(en["settingsIO.title"]));
+    const data = within(card(en["settingsIO.group.exportEncryption"]));
     expect(data.getByText(en["export.encrypt.recipients"])).toBeTruthy();
     expect(data.getByText(en["export.encrypt.recipientsRequired"])).toBeTruthy();
     expect(data.queryByText(en["export.encrypt.recipientsHint"])).toBeNull();
@@ -453,7 +453,7 @@ describe("the System tile", () => {
 
     async function renderRecipients(recipients: string) {
       await renderTile(SystemPage, settings({ exportEncryptEnabled: true, exportAgeRecipients: recipients }));
-      return card(en["settingsIO.title"]);
+      return card(en["settingsIO.group.exportEncryption"]);
     }
     const notice = (box: HTMLElement) => box.querySelector<HTMLElement>('[data-glim="Notice"]');
 

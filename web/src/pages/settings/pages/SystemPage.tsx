@@ -1,17 +1,14 @@
 import { useState } from "react";
 import { InfoBubble } from "../../../components/InfoBubble";
 import { Notice } from "../../../components/Notice";
-import { NumberField } from "../../../components/NumberField";
+import { UnitField } from "../../../components/glim-local/UnitField";
 import { Rows, SettingRow } from "../../../components/storage/rows";
 import { useT } from "../../../lib/i18n";
 import { tLtr, withLtrPlaceholder } from "../../../lib/ltrFragments";
 import { useDesktopApp } from "../../../lib/usePlatform";
-import { SettingsBackupCard } from "../SettingsBackupCard";
 import { SettingsPortabilityCard } from "../SettingsPortabilityCard";
 import { Card, ToggleRow, hueCounter, type SaveState } from "../shared";
 import { useSettings } from "../settingsStore";
-
-const NUMBER = "rounded-control bg-stone-surface2 px-3 py-1.5 text-sm text-stone-text glim-field-focus w-28";
 
 // age 1.4 warns about classic X25519 keys and later versions will refuse them.
 function onlyClassicRecipients(list: string): boolean {
@@ -41,15 +38,15 @@ export function SystemPage() {
   const [, setSaveState] = useState<SaveState>("idle");
   const [, setSaveError] = useState<string | null>(null);
 
-  function saveNumber(key: "resticCacheMaxMB" | "backupCores" | "backupMemoryMB", raw: string) {
-    const n = Math.max(0, parseInt(raw, 10) || 0);
+  function saveNumber(key: "resticCacheMaxMB" | "backupCores" | "backupMemoryMB", value: number) {
+    const n = Math.max(0, value);
     setSettings((prev) => (prev ? { ...prev, [key]: n } : prev));
     debouncedSave(key, () => void save({ [key]: n }, setSaveState, setSaveError));
   }
 
   const nextHue = hueCounter();
   const exportEncryption = (
-    <div className="flex flex-col gap-3 pt-4">
+    <div className="flex flex-col gap-3">
       <ToggleRow
         label={t("export.encrypt.enable")}
         hint={`${t("export.encrypt.hint")} ${t("export.encrypt.ageInfo")} ${t("export.encrypt.enableHint")} ${t("export.encrypt.kitSealed")}`}
@@ -95,48 +92,47 @@ export function SystemPage() {
     </div>
   );
 
-  // A computer takes GlimStone's settings backup, every setting in one file
-  // with an optional password. A server keeps its card with the preview of
-  // what an import changes and the question for each new target.
+  // The desktop app applies a picked file after one question, a server shows
+  // first what the file changes.
   return (
     <>
-      {desktopApp ? (
-        <SettingsBackupCard hueIndex={nextHue()} applyImport={applyImportedSettings}>
-          {exportEncryption}
-        </SettingsBackupCard>
-      ) : (
-        <SettingsPortabilityCard t={t} hueIndex={nextHue()} applyImport={applyImportedSettings}>
-          {exportEncryption}
-        </SettingsPortabilityCard>
-      )}
+      <SettingsPortabilityCard t={t} hueIndex={nextHue()} applyImport={applyImportedSettings} simple={desktopApp} />
+
+      <Card title={t("settingsIO.group.exportEncryption")} hueIndex={nextHue()}>
+        {exportEncryption}
+      </Card>
 
       <Card title={t("tile.system.performance")} hint={t("tile.system.performanceHint")} hueIndex={nextHue()}>
         <Rows>
-          <SettingRow label={t("settings.cacheLimitLabel")} hint={tLtr(t, "settings.cacheHint")}>
-            <NumberField
+          <SettingRow label={t("unitFields.cacheLimit")} note={t("unitFields.cacheNote")} hint={tLtr(t, "settings.cacheHint")}>
+            <UnitField
               min={0}
               value={settings.resticCacheMaxMB}
-              aria-label={t("settings.cacheLimitLabel")}
-              onChange={(e) => saveNumber("resticCacheMaxMB", e.target.value)}
-              className={NUMBER}
+              label={t("unitFields.cacheLimit")}
+              unit="MB"
+              onChange={(n) => saveNumber("resticCacheMaxMB", n)}
             />
           </SettingRow>
-          <SettingRow label={t("settings.coresLabel")} hint={t("settings.coresHint")}>
-            <NumberField
+          <SettingRow label={t("unitFields.cores")} note={t("unitFields.coresNote")} hint={t("settings.coresHint")}>
+            <UnitField
               min={0}
               value={settings.backupCores}
-              aria-label={t("settings.coresLabel")}
-              onChange={(e) => saveNumber("backupCores", e.target.value)}
-              className={NUMBER}
+              label={t("unitFields.cores")}
+              onChange={(n) => saveNumber("backupCores", n)}
             />
           </SettingRow>
-          <SettingRow label={t("settings.memoryLabel")} hint={t("settings.memoryHint")} newId="backup-memory-limit">
-            <NumberField
+          <SettingRow
+            label={t("unitFields.memory")}
+            note={t("unitFields.memoryNote")}
+            hint={t("settings.memoryHint")}
+            newId="backup-memory-limit"
+          >
+            <UnitField
               min={0}
               value={settings.backupMemoryMB}
-              aria-label={t("settings.memoryLabel")}
-              onChange={(e) => saveNumber("backupMemoryMB", e.target.value)}
-              className={NUMBER}
+              label={t("unitFields.memory")}
+              unit="MiB"
+              onChange={(n) => saveNumber("backupMemoryMB", n)}
             />
           </SettingRow>
         </Rows>

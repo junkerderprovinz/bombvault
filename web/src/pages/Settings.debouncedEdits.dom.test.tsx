@@ -177,7 +177,7 @@ function stubResizeObserver() {
 
 /** The cache limit on the System page, a field that saves after a pause. */
 function cacheLimit() {
-  return screen.getByLabelText(en["settings.cacheLimitLabel"]) as HTMLInputElement;
+  return screen.getByLabelText(en["unitFields.cacheLimit"]) as HTMLInputElement;
 }
 
 beforeEach(() => {

@@ -5,7 +5,7 @@ import { useIdleWaits, IDLE_REASON_KEYS } from "../lib/idleWaits";
 import { formatClockTime } from "../lib/reltime";
 import { useToast } from "../lib/toast";
 import { ToggleRow } from "../pages/settings/shared";
-import { NumberField } from "./NumberField";
+import { UnitField } from "./glim-local/UnitField";
 
 const DEFAULT_HOURS = 4;
 const MAX_HOURS = 24;
@@ -100,14 +100,14 @@ export function IdleWaitRow({ name, initial, onSaved }: { name: string; initial:
       />
       {hours > 0 && (
         <label className="flex items-center gap-2 text-xs text-stone-textSub">
-          {t("idle.maxHours")}
-          <NumberField
+          {t("unitFields.maxHours")}
+          <UnitField
             min={1}
             max={MAX_HOURS}
             value={hours}
-            onChange={(e) => changeHours(parseInt(e.target.value, 10) || 1)}
-            wrapperClassName="w-20"
-            className="rounded-control bg-stone-surface2 text-stone-text text-sm px-3 py-1 w-full glim-field-focus"
+            label={t("unitFields.maxHours")}
+            unit={t("unitFields.unitHours")}
+            onChange={(n) => changeHours(Math.min(MAX_HOURS, Math.max(1, n)))}
           />
         </label>
       )}

@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { NumberField } from "../../components/NumberField";
+import { UnitField } from "../../components/glim-local/UnitField";
 import { Rows, SettingRow } from "../../components/storage/rows";
 import { getIdle, setIdle } from "../../lib/api";
 import type { IdleSettings } from "../../lib/api";
@@ -9,10 +9,10 @@ import { Card } from "./shared";
 
 const DEBOUNCE_MS = 800;
 
-const FIELDS: { key: keyof IdleSettings; label: TranslationKey; hint?: TranslationKey; max: number }[] = [
-  { key: "cpuPct", label: "idle.cpu", hint: "idle.cpuHint", max: 3200 },
-  { key: "netMbit", label: "idle.net", max: 10000 },
-  { key: "quietMin", label: "idle.quiet", hint: "idle.quietHint", max: 60 },
+const FIELDS: { key: keyof IdleSettings; label: TranslationKey; hint?: TranslationKey; max: number; unit: string | TranslationKey }[] = [
+  { key: "cpuPct", label: "unitFields.idleCpu", hint: "idle.cpuHint", max: 3200, unit: "%" },
+  { key: "netMbit", label: "unitFields.idleNet", max: 10000, unit: "Mbit/s" },
+  { key: "quietMin", label: "unitFields.idleQuiet", hint: "idle.quietHint", max: 60, unit: "unitFields.unitMin" },
 ];
 
 // IdleCard says when an app counts as idle for a container whose scheduled
@@ -79,16 +79,16 @@ export function IdleCard({ t, hueIndex }: { t: ReturnType<typeof useT>["t"]; hue
   return (
     <Card title={t("idle.title")} hint={t("idle.hint")} hueIndex={hueIndex}>
       <Rows>
-        {FIELDS.map(({ key, label, hint, max }) => (
+        {FIELDS.map(({ key, label, hint, max, unit }) => (
           <SettingRow key={key} label={t(label)} hint={hint ? t(hint) : undefined} htmlFor={`${id}-${key}`}>
-            <NumberField
+            <UnitField
               id={`${id}-${key}`}
-              wrapperClassName="w-28"
               min={1}
               max={max}
               value={cfg[key]}
-              onChange={(e) => change(key, Math.min(max, Math.max(1, parseInt(e.target.value, 10) || 1)))}
-              className="rounded-control bg-stone-surface2 text-stone-text text-sm px-3 py-1.5 w-full glim-field-focus"
+              label={t(label)}
+              unit={unit.startsWith("unitFields.") ? t(unit as TranslationKey) : unit}
+              onChange={(n) => change(key, Math.min(max, Math.max(1, n)))}
             />
           </SettingRow>
         ))}

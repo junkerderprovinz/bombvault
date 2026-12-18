@@ -122,17 +122,19 @@ describe("the rename suggestion", () => {
   it("names the entry it looks like, the evidence, and how many backups that entry has", async () => {
     render(suggestion());
     expect(screen.getByText("Looks like radarr-movies")).toBeTruthy();
-    expect(await screen.findByText("same appdata folders, 3 backups")).toBeTruthy();
+    expect(await screen.findByText("same appdata folders")).toBeTruthy();
+    expect(await screen.findAllByText("3")).toHaveLength(2);
     expect(listSnapshots).toHaveBeenCalledWith("radarr-movies");
+    expect(listSnapshots).toHaveBeenCalledWith("radarr");
   });
 
   it("counts the old entry's backups once, however often it renders", async () => {
     const view = render(suggestion());
-    await screen.findByText("same appdata folders, 3 backups");
+    await screen.findByText("same appdata folders");
     view.rerender(suggestion());
     view.rerender(suggestion({ after: <p>more</p> }));
     await act(async () => {});
-    expect(listSnapshots).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(listSnapshots).mock.calls.filter(([name]) => name === "radarr-movies")).toHaveLength(1);
   });
 
   it("does not count the backups of a pair that was dismissed", async () => {
@@ -146,9 +148,9 @@ describe("the rename suggestion", () => {
   it("takes the entry over once the dialog is confirmed, then says it is done", async () => {
     const onDone = vi.fn();
     render(suggestion({ onDone }));
-    await screen.findByText("same appdata folders, 3 backups");
+    await screen.findByText("same appdata folders");
 
-    press("Take over");
+    press("Take this one");
     const dialog = await screen.findByRole("dialog");
     expect(dialog.textContent).toContain("The 3 backups of radarr-movies become the history of radarr.");
     expect(takeOverContainer).not.toHaveBeenCalled();
@@ -161,7 +163,7 @@ describe("the rename suggestion", () => {
   it("offers Undo after the takeover, which unlinks the old name again", async () => {
     const onDone = vi.fn();
     render(suggestion({ onDone }));
-    press("Take over");
+    press("Take this one");
     await confirmDialog();
     await waitFor(() => expect(onDone).toHaveBeenCalledTimes(1));
 
@@ -173,7 +175,7 @@ describe("the rename suggestion", () => {
   it("shows the server's reason when the takeover is refused", async () => {
     vi.mocked(takeOverContainer).mockResolvedValueOnce({ ok: false, error: "radarr already has backups of its own" });
     render(suggestion());
-    press("Take over");
+    press("Take this one");
     await confirmDialog();
     expect(await screen.findByText("radarr already has backups of its own")).toBeTruthy();
   });
@@ -185,14 +187,14 @@ describe("the rename suggestion", () => {
       code: "copy-rule-taken",
     });
     render(suggestion());
-    press("Take over");
+    press("Take this one");
     await confirmDialog();
     expect(await screen.findByText(en["placementCode.copyRuleTaken"])).toBeTruthy();
   });
 
   it("stays hidden for that pair after Not this one, and for no other pair", async () => {
     render(suggestion());
-    press("Not this one");
+    press("Stays separate");
     expect(screen.queryByText("Looks like radarr-movies")).toBeNull();
 
     cleanup();
@@ -211,7 +213,7 @@ describe("the rename suggestion", () => {
   it("follows a new suggestion for the same entry, whatever was dismissed before", async () => {
     localStorage.setItem(DISMISSED, JSON.stringify([["radarr-hd", "radarr"]]));
     const view = render(suggestion());
-    press("Not this one");
+    press("Stays separate");
 
     view.rerender(suggestion({ from: "radarr-old" }));
     expect(screen.getByText("Looks like radarr-old")).toBeTruthy();
@@ -230,13 +232,13 @@ describe("the rename suggestion", () => {
     render(suggestion());
     expect(screen.getByText("Looks like radarr-movies")).toBeTruthy();
 
-    press("Not this one");
+    press("Stays separate");
     expect(screen.queryByText("Looks like radarr-movies")).toBeNull();
   });
 
   it("hands focus to the control after it once Not this one is pressed", () => {
     render(suggestion({ after: <button type="button">next on the page</button> }));
-    press("Not this one");
+    press("Stays separate");
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "next on the page" }));
   });
 
@@ -247,10 +249,11 @@ describe("the rename suggestion", () => {
       </ToastProvider>
     );
     expect(screen.getByText("Looks like 1_windows-11")).toBeTruthy();
-    expect(await screen.findByText("same VM (UUID), 2 backups")).toBeTruthy();
+    expect(await screen.findByText("same VM (UUID)")).toBeTruthy();
+    expect(await screen.findAllByText("2")).toHaveLength(2);
     expect(listVMSnapshots).toHaveBeenCalledWith("1_windows-11");
 
-    press("Take over");
+    press("Take this one");
     const dialog = await screen.findByRole("dialog");
     expect(dialog.textContent).toContain("become the history of win11.");
     fireEvent.click(within(dialog).getByRole("button", { name: "Take over" }));

@@ -102,7 +102,7 @@ describe("the settings index in English", () => {
   it("finds the idle rows by the words behind their (i)", () => {
     const cpu = search(items, "docker stats").find((h) => h.item.page === "schedules");
     expect(cpu?.inHint).toBe(true);
-    expect(cpu?.item.name).toBe(en["idle.cpu"]);
+    expect(cpu?.item.name).toBe(en["unitFields.idleCpu"]);
   });
 
   it("leads the API tokens, Home Assistant and the mDNS switch to the Integrations page", () => {
@@ -128,8 +128,8 @@ describe("the settings index in English", () => {
     expect(where(en["settings.restoreFolder"])).toEqual([`restore: ${en["tile.restore.folders"]}`]);
     expect(where(en["recovery.title"])).toContain(`restore: ${en["tile.restore.emergency"]}`);
     expect(where(en["settings.registryHost"])).toEqual([`restore: ${en["settings.registriesTitle"]}`]);
-    expect(where(en["settings.cacheLimitLabel"])).toEqual([`system: ${en["tile.system.performance"]}`]);
-    expect(where(en["export.encrypt.enable"])).toEqual([`system: ${en["settingsIO.title"]}`]);
+    expect(where(en["unitFields.cacheLimit"])).toEqual([`system: ${en["tile.system.performance"]}`]);
+    expect(where(en["export.encrypt.enable"])).toEqual([`system: ${en["settingsIO.group.exportEncryption"]}`]);
     expect(where(en["settings.restartHealthWait"])).toEqual([`schedules: ${en["schedules.order"]}`]);
     expect(where(en["settings.pruneImageAfterUpdate"])).toEqual([`schedules: ${en["schedules.updates"]}`]);
     expect(where(en["pull.title"])).toContain(`instances: ${en["tile.instances.modules"]}`);

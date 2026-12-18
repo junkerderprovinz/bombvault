@@ -663,7 +663,7 @@ describe("the actions beside the name", () => {
     });
     await renderPage("/backups/container/gitea");
     expect(await screen.findByText(en["takeover.looksLike"].replace("{old}", "gitea-old"))).toBeTruthy();
-    expect(button(en["takeover.accept"])).toBeTruthy();
+    expect(button(en["renameSides.takeThis"])).toBeTruthy();
   });
 });
 

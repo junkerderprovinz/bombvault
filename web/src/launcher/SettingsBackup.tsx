@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from "react";
 import { Button } from "../components/Button";
+import { BackupExportImport } from "../components/glim-local/BackupExportImport";
 import { BottomSheet } from "../components/mobile/BottomSheet";
 import { IconClose } from "../components/navGlyphs";
 import type { useT } from "../lib/i18n";
@@ -73,92 +74,58 @@ function PasswordField({ label, value, onChange }: { label: string; value: strin
   );
 }
 
-/** The one place a password is typed. Asking twice is an export, once is a restore. */
+/** Asks for the password of a settings file that is locked. */
 function PasswordSheet({
   t,
   open,
-  title,
-  hint,
-  again,
   error,
   onSubmit,
   onClose,
 }: {
   t: T;
   open: boolean;
-  title: string;
-  hint: string;
-  again: boolean;
   error?: string;
   onSubmit: (password: string) => void;
   onClose: () => void;
 }) {
   const hintId = useId();
   const [password, setPassword] = useState("");
-  const [repeat, setRepeat] = useState("");
-  const [mismatch, setMismatch] = useState(false);
 
   useEffect(() => {
-    if (open) return;
-    setPassword("");
-    setRepeat("");
-    setMismatch(false);
+    if (!open) setPassword("");
   }, [open]);
 
-  function submit() {
-    if (again && password !== repeat) {
-      setMismatch(true);
-      return;
-    }
-    onSubmit(password);
-    setPassword("");
-    setRepeat("");
-  }
-
-  const shown = mismatch ? t("settingsFile.mismatch") : error;
   return (
     <BottomSheet
       open={open}
       onClose={onClose}
       headerClose={false}
-      title={title}
+      title={t("settingsFile.import")}
       describedBy={hintId}
       footer={
         <div className="flex flex-col gap-3 py-3">
           <Button label={t("common.cancel")} labelKey="common.cancel" glyph={<IconClose />} tone="neutral" onClick={onClose} className="glim-btn-key w-full" />
-          {again ? (
-            <Button label={t("settingsFile.export")} labelKey="settingsFile.export" tone="accent" onClick={submit} className="glim-btn-key w-full" />
-          ) : (
-            <Button label={t("settingsFile.restore")} labelKey="settingsFile.restore" tone="accent" onClick={submit} className="glim-btn-key w-full" />
-          )}
+          <Button
+            label={t("settingsFile.restore")}
+            labelKey="settingsFile.restore"
+            tone="accent"
+            onClick={() => {
+              onSubmit(password);
+              setPassword("");
+            }}
+            className="glim-btn-key w-full"
+          />
         </div>
       }
     >
       <div className="flex flex-col gap-3 px-4 py-3">
         <p id={hintId} className="text-sm leading-relaxed text-stone-textSub wrap-break-word">
-          {hint}
+          {t("settingsFile.locked")}
         </p>
-        <PasswordField
-          label={t("settingsFile.password")}
-          value={password}
-          onChange={(v) => {
-            setPassword(v);
-            setMismatch(false);
-          }}
-        />
-        {again && (
-          <PasswordField
-            label={t("settingsFile.passwordRepeat")}
-            value={repeat}
-            onChange={(v) => {
-              setRepeat(v);
-              setMismatch(false);
-            }}
-          />
-        )}
-        {shown && (
+        <PasswordField label={t("settingsFile.password")} value={password} onChange={setPassword} />
+        {error && (
           <p role="alert" className="text-sm text-stone-textSub">
-            {shown}
+            {error}
           </p>
         )}
       </div>
@@ -225,9 +192,6 @@ export function RestoreSheets({ t, restore, send }: { t: T; restore?: RestoreSte
       <PasswordSheet
         t={t}
         open={restore?.stage === "password"}
-        title={t("settingsFile.import")}
-        hint={t("settingsFile.locked")}
-        again={false}
         error={restore?.stage === "password" && restore.wrong ? t("settingsFile.wrong") : undefined}
         onSubmit={(password) => send({ op: "restorePassword", password })}
         onClose={() => send({ op: "restoreCancel" })}
@@ -237,35 +201,39 @@ export function RestoreSheets({ t, restore, send }: { t: T; restore?: RestoreSte
   );
 }
 
-/** Export and import, with the sheets their questions are asked in. */
+/** Export and import in the shared card body, with the sheets a restore asks its questions in. */
 export function BackupControls({ t, restore, send }: { t: T; restore?: RestoreStep; send: (r: Request) => void }) {
-  const [exporting, setExporting] = useState(false);
+  const [password, setPassword] = useState("");
+  const [confirmed, setConfirmed] = useState(false);
   const said = useRestoreOutcome(t, restore);
   return (
-    <div className="my-1 flex flex-col gap-3">
-      <div className="flex gap-3">
-        <Button label={t("settingsFile.export")} labelKey="settingsFile.export" onClick={() => setExporting(true)} className="glim-btn-key flex-1" />
-        <Button label={t("settingsFile.import")} labelKey="settingsFile.import" onClick={() => send({ op: "restoreSettings" })} className="glim-btn-key flex-1" />
-      </div>
-      {said && (
-        <p role="status" className="text-sm text-stone-textSub">
-          {said}
-        </p>
-      )}
-      <PasswordSheet
-        t={t}
-        open={exporting}
-        title={t("settingsFile.export")}
-        hint={t("settingsIO.passwordHint")}
-        again
-        onSubmit={(password) => {
-          send({ op: "exportSettings", password, launcher: collectLook(localStorage) });
-          setExporting(false);
+    <>
+      <BackupExportImport
+        text={{
+          sealed: t("settingsTransfer.passwordSealed"),
+          open: t("settingsTransfer.passwordOpen"),
+          info: t("settingsIO.passwordHint"),
+          password: t("settingsFile.password"),
+          export: t("settingsFile.export"),
+          import: t("settingsFile.import"),
+          exportKey: "settingsFile.export",
+          importKey: "settingsFile.import",
         }}
-        onClose={() => setExporting(false)}
-      />
+        password={password}
+        onPassword={setPassword}
+        onConfirmed={setConfirmed}
+        exportBlocked={password !== "" && !confirmed}
+        onExport={() => send({ op: "exportSettings", password, launcher: collectLook(localStorage) })}
+        onImport={() => send({ op: "restoreSettings" })}
+      >
+        {said && (
+          <p role="status" className="text-sm text-stone-textSub">
+            {said}
+          </p>
+        )}
+      </BackupExportImport>
       <RestoreSheets t={t} restore={restore} send={send} />
-    </div>
+    </>
   );
 }
 

@@ -1,9 +1,9 @@
 
 import { Button } from "../../components/Button";
 import { CheckDraw } from "../../components/CheckDraw";
-import { InfoBubble } from "../../components/InfoBubble";
 import { PasswordField } from "@glimstone/react/PasswordField";
-import { IconExport, IconImport } from "../../components/glyphs";
+import { BackupExportImport } from "../../components/glim-local/BackupExportImport";
+import { IconImport } from "../../components/glyphs";
 import {
   excludeFromTarget,
   exportSettings,
@@ -22,7 +22,7 @@ import { importProblemText } from "../../lib/importProblems";
 import { settingsLocked } from "../../lib/settingsBackup";
 import { placementErrorText } from "../../lib/placementCodes";
 import { placementChanged } from "../../lib/placementEvents";
-import { useRef, useState, type ReactNode } from "react";
+import { useRef, useState, type Dispatch, type SetStateAction } from "react";
 
 const IMPORT_GROUP_KEYS: Record<string, TranslationKey> = {
   domains: "settings.domains",
@@ -44,15 +44,11 @@ const IMPORT_GROUP_KEYS: Record<string, TranslationKey> = {
 
 const VALUE = "text-end text-sm text-stone-text wrap-break-word";
 const VALUE_MONO = `${VALUE} font-mono`;
-// SettingsPortabilityCard, lifted out of Settings.tsx ([337]).
-//
-// A move, not a rewrite: the component and its comments are unchanged.
-
 export function SettingsPortabilityCard({
   t,
   hueIndex,
   applyImport,
-  children,
+  simple = false,
 }: {
   t: ReturnType<typeof useT>["t"];
   hueIndex?: number;
@@ -60,8 +56,8 @@ export function SettingsPortabilityCard({
   // the whole configuration, so the page that holds the save baseline has to be
   // the one that performs it and adopts the result. See applyImportedSettings.
   applyImport: (fileText: string, password: string) => Promise<ImportSettingsResponse>;
-  /** What else belongs to an export, between it and the import. */
-  children?: ReactNode;
+  /** Applies a picked file after one confirmation, without the summary of what it holds. */
+  simple?: boolean;
 }) {
   const { push } = useToast();
   const [exporting, setExporting] = useState(false);
@@ -133,7 +129,8 @@ export function SettingsPortabilityCard({
         setLockedText(text);
         return;
       }
-      await previewText(text, "");
+      if (simple) setPendingText(text);
+      else await previewText(text, "");
     } catch (err) {
       push(err instanceof Error ? err.message : String(err), "fail");
       bumpShake("chooseFile");
@@ -146,7 +143,10 @@ export function SettingsPortabilityCard({
     if (!lockedText) return;
     setImportBusy("reading");
     try {
-      await previewText(lockedText, importPassword);
+      if (simple) {
+        setPendingText(lockedText);
+        setLockedText(null);
+      } else await previewText(lockedText, importPassword);
     } catch (err) {
       push(err instanceof Error ? err.message : String(err), "fail");
       bumpShake("chooseFile");
@@ -182,7 +182,7 @@ export function SettingsPortabilityCard({
   }
 
   async function handleConfirmImport() {
-    if (!pendingText || !preview) return;
+    if (!pendingText || (!preview && !simple)) return;
     const applied = preview;
     setImportBusy("applying");
     try {
@@ -193,10 +193,15 @@ export function SettingsPortabilityCard({
         setPendingText(null);
         setImportPassword("");
         if (fileInputRef.current) fileInputRef.current.value = "";
-        await excludeChosen(applied);
+        if (applied) await excludeChosen(applied);
       } else {
         push(importProblemText(t, lang, res) ?? placementErrorText(t, lang, res, "settingsIO.importFailed"), "fail");
         bumpShake("import");
+        // Nothing was replaced, so a locked file gets another try at its password.
+        if (simple && res.code === "import-password") {
+          setLockedText(pendingText);
+          setPendingText(null);
+        }
       }
     } catch (err) {
       push(err instanceof Error ? err.message : String(err), "fail");
@@ -209,67 +214,39 @@ export function SettingsPortabilityCard({
   const busy = importBusy !== "idle" || exporting;
   const exportBlocked = exportPassword !== "" && !exportConfirmed;
 
-  // The card's four buttons take its hue, as every control in a hued card does.
-  const hueOn = hueIndex !== undefined;
-
   return (
     <Card title={t("settingsIO.title")} hint={t("settingsIO.desc")} hueIndex={hueIndex}>
-      <div className="flex flex-col gap-3 pt-4">
-        <h3 className="text-xs font-semibold text-stone-textSub uppercase tracking-widest">
-          {t("settingsIO.exportHeading")}
-        </h3>
-        <PasswordField
-          aria-label={t("settingsFile.password")}
-          value={exportPassword}
-          onChange={(e) => setExportPassword(e.currentTarget.value)}
-          confirm
-          onConfirmedChange={setExportConfirmed}
-          note={t("settingsIO.passwordHint")}
-        />
-        <Button
-          key={shake.export || 0}
-          label={t("settingsIO.exportButton")}
-          labelKey="settingsIO.exportButton"
-          // The download box is the import button's upload box with the
-          // arrow reversed, so the pair reads as one glyph without a
-          // mirroring transform.
-          tone="accent"
-          glyph={<IconExport />}
-          onClick={() => void handleExport()}
-          disabled={busy || exportBlocked}
-          busy={exporting}
-          title={exporting ? t("settingsIO.exporting") : undefined}
-          className={`glim-btn-wrap self-end ${shake.export ? "glim-shake" : ""}`}
-        />
-      </div>
-
-      {children}
-
-      <div className="flex flex-col gap-3 pt-4">
-        <h3 className="flex items-center gap-1.5 text-xs font-semibold text-stone-textSub uppercase tracking-widest">
-          {t("settingsIO.importHeading")}
-          <InfoBubble tip={t("settingsIO.importHint")} />
-        </h3>
-
+      <BackupExportImport
+        text={{
+          sealed: t("settingsTransfer.passwordSealed"),
+          open: t("settingsTransfer.passwordOpen"),
+          info: t("settingsIO.passwordHint"),
+          password: t("settingsFile.password"),
+          exporting: t("settingsIO.exporting"),
+          reading: t("settingsIO.reading"),
+          export: t("settingsIO.exportButton"),
+          import: t("settingsIO.importButton"),
+          exportKey: "settingsIO.exportButton",
+          importKey: "settingsIO.importButton",
+        }}
+        password={exportPassword}
+        onPassword={setExportPassword}
+        onConfirmed={setExportConfirmed}
+        onExport={() => void handleExport()}
+        onImport={() => fileInputRef.current?.click()}
+        exporting={exporting}
+        importing={importBusy === "reading"}
+        disabled={busy}
+        exportBlocked={exportBlocked}
+        exportShake={shake.export || 0}
+        importShake={shake.chooseFile || 0}
+      >
         <input
           ref={fileInputRef}
           type="file"
           accept="application/json,.json"
           onChange={(e) => void handleFilePicked(e)}
           className="hidden"
-        />
-        <Button
-          key={shake.chooseFile || 0}
-          label={t("settingsIO.importButton")}
-          labelKey="settingsIO.importButton"
-          tone="accent"
-          glyph={<IconImport />}
-          onClick={() => fileInputRef.current?.click()}
-          disabled={busy}
-          hueIndex={hueIndex}
-          busy={importBusy === "reading"}
-          title={importBusy === "reading" ? t("settingsIO.reading") : undefined}
-          className={`glim-btn-wrap self-end ${shake.chooseFile ? "glim-shake" : ""}`}
         />
 
         {lockedText && (
@@ -283,88 +260,17 @@ export function SettingsPortabilityCard({
             <Button
               label={t("settingsFile.import")}
               labelKey="settingsFile.import"
-              tone="accent"
               glyph={<IconImport />}
               onClick={() => void handleUnlock()}
               disabled={busy || importPassword === ""}
-              hueIndex={hueIndex}
               className="glim-btn-wrap self-end"
             />
           </div>
         )}
 
-        {/* Preview + confirmation before anything is written. */}
-        {preview && (
+        {(preview || (simple && pendingText)) && (
           <div className="flex flex-col gap-3">
-            <SubCard title={t("settingsIO.previewTitle")}>
-              <Rows>
-                <SettingRow label={t("settingsIO.previewExportedAt")}>
-                  <span className={VALUE_MONO}>{preview.exportedAt || "-"}</span>
-                </SettingRow>
-                <SettingRow label={t("settingsIO.previewAppVersion")}>
-                  <span className={VALUE_MONO}>{preview.appVersion || "-"}</span>
-                </SettingRow>
-                <SettingRow label={t("settingsIO.previewOffsiteTargets")}>
-                  <span dir="ltr" className={VALUE_MONO}>{preview.offsiteTargets}</span>
-                </SettingRow>
-                <SettingRow label={t("settingsIO.previewNamedRepos")}>
-                  <span dir="ltr" className={VALUE_MONO}>{preview.namedRepos ?? 0}</span>
-                </SettingRow>
-                <SettingRow label={t("dest.title")}>
-                  <span className={VALUE}>{preview.destinations ?? t("settingsIO.previewNotInFile")}</span>
-                </SettingRow>
-                <SettingRow label={t("placementDefaults.title")}>
-                  <span className={VALUE}>{preview.placementDefaults ?? t("settingsIO.previewNotInFile")}</span>
-                </SettingRow>
-                <SettingRow label={t("settingsIO.previewCopyRules")}>
-                  <span className={VALUE}>{preview.copyRules ?? t("settingsIO.previewNotInFile")}</span>
-                </SettingRow>
-                <SettingRow label={t("settingsIO.previewCredentials")}>
-                  <span className={VALUE}>
-                    {preview.credentials.present
-                      ? t("settingsIO.previewCredsIncluded")
-                      : t("settingsIO.previewCredsNotIncluded")}
-                  </span>
-                </SettingRow>
-                <SettingRow label={t("settingsIO.previewSettingsAreas")}>
-                  <span className={VALUE}>
-                    {preview.settingsGroups.length > 0
-                      ? preview.settingsGroups
-                          .map((g) => (IMPORT_GROUP_KEYS[g] ? t(IMPORT_GROUP_KEYS[g]) : g))
-                          .join(", ")
-                      : t("settingsIO.previewNone")}
-                  </span>
-                </SettingRow>
-              </Rows>
-            </SubCard>
-            {preview.backupKey && (
-              <p className="text-sm text-stone-textSub">
-                {t(preview.backupKey === "replace" ? "settingsIO.previewKeyReplace" : "settingsIO.previewKeySame")}
-              </p>
-            )}
-            {preview.leftOut && preview.leftOut.length > 0 && (
-              <p className="text-sm text-stone-textMuted">
-                {t("settingsIO.previewLeftOut").replace("{sections}", () =>
-                  formatList(lang, [...new Set(preview.leftOut!.map((l) => l.domain))].map((d) => domainLabel(t, d)))
-                )}
-              </p>
-            )}
-            {preview.newTargets.map((target) => (
-              <div key={target.id} className="flex flex-col gap-1">
-                <span className="text-xs font-semibold text-stone-textSub">
-                  {t("newTarget.importHeading")
-                    .replace("{target}", () => target.name)
-                    .replace("{domain}", () => domainLabel(t, target.domain))}
-                </span>
-                <NewTargetPreviewLines
-                  domain={target.domain}
-                  target={target.name}
-                  preview={target.preview}
-                  exclusion={exclusions[target.id]}
-                  onExclusion={(next) => setExclusions((prev) => ({ ...prev, [target.id]: next }))}
-                />
-              </div>
-            ))}
+            {preview && <ImportPreview preview={preview} exclusions={exclusions} setExclusions={setExclusions} />}
             <div className="rounded-card bg-statusWarnBg px-3 py-2.5 text-xs text-statusWarn leading-relaxed">
               {t("settingsIO.confirmWarning")}
             </div>
@@ -372,11 +278,8 @@ export function SettingsPortabilityCard({
               <Button
                 label={t("settingsIO.cancel")}
                 labelKey="settingsIO.cancel"
-                tone="neutral"
                 onClick={resetImport}
                 disabled={busy}
-                className={`rounded-pill px-4 py-1.5 text-sm text-stone-text transition-colors disabled:text-off ${hueOn ? "glim-hue" : ""}`}
-                hueIndex={hueIndex}
               />
               <Button
                 key={shake.import || 0}
@@ -399,12 +302,92 @@ export function SettingsPortabilityCard({
             {t("settingsIO.importSuccess")}
           </span>
         )}
-      </div>
-
+      </BackupExportImport>
     </Card>
   );
 }
 
-// The companion dashboard-tile plugin's .plg URL + repo — shown for manual
-// install when SSH is missing, and linked for transparency before installing.
-// (Install itself uses a hard-coded server-side constant; these are display-only.)
+function ImportPreview({
+  preview,
+  exclusions,
+  setExclusions,
+}: {
+  preview: ImportSettingsSummary;
+  exclusions: Record<string, NewTargetExclusion>;
+  setExclusions: Dispatch<SetStateAction<Record<string, NewTargetExclusion>>>;
+}) {
+  const { t, lang } = useT();
+  return (
+    <>
+        <SubCard title={t("settingsIO.previewTitle")}>
+          <Rows>
+            <SettingRow label={t("settingsIO.previewExportedAt")}>
+              <span className={VALUE_MONO}>{preview.exportedAt || "-"}</span>
+            </SettingRow>
+            <SettingRow label={t("settingsIO.previewAppVersion")}>
+              <span className={VALUE_MONO}>{preview.appVersion || "-"}</span>
+            </SettingRow>
+            <SettingRow label={t("settingsIO.previewOffsiteTargets")}>
+              <span dir="ltr" className={VALUE_MONO}>{preview.offsiteTargets}</span>
+            </SettingRow>
+            <SettingRow label={t("settingsIO.previewNamedRepos")}>
+              <span dir="ltr" className={VALUE_MONO}>{preview.namedRepos ?? 0}</span>
+            </SettingRow>
+            <SettingRow label={t("dest.title")}>
+              <span className={VALUE}>{preview.destinations ?? t("settingsIO.previewNotInFile")}</span>
+            </SettingRow>
+            <SettingRow label={t("placementDefaults.title")}>
+              <span className={VALUE}>{preview.placementDefaults ?? t("settingsIO.previewNotInFile")}</span>
+            </SettingRow>
+            <SettingRow label={t("settingsIO.previewCopyRules")}>
+              <span className={VALUE}>{preview.copyRules ?? t("settingsIO.previewNotInFile")}</span>
+            </SettingRow>
+            <SettingRow label={t("settingsIO.previewCredentials")}>
+              <span className={VALUE}>
+                {preview.credentials.present
+                  ? t("settingsIO.previewCredsIncluded")
+                  : t("settingsIO.previewCredsNotIncluded")}
+              </span>
+            </SettingRow>
+            <SettingRow label={t("settingsIO.previewSettingsAreas")}>
+              <span className={VALUE}>
+                {preview.settingsGroups.length > 0
+                  ? preview.settingsGroups
+                      .map((g) => (IMPORT_GROUP_KEYS[g] ? t(IMPORT_GROUP_KEYS[g]) : g))
+                      .join(", ")
+                  : t("settingsIO.previewNone")}
+              </span>
+            </SettingRow>
+          </Rows>
+        </SubCard>
+        {preview.backupKey && (
+          <p className="text-sm text-stone-textSub">
+            {t(preview.backupKey === "replace" ? "settingsIO.previewKeyReplace" : "settingsIO.previewKeySame")}
+          </p>
+        )}
+        {preview.leftOut && preview.leftOut.length > 0 && (
+          <p className="text-sm text-stone-textMuted">
+            {t("settingsIO.previewLeftOut").replace("{sections}", () =>
+              formatList(lang, [...new Set(preview.leftOut!.map((l) => l.domain))].map((d) => domainLabel(t, d)))
+            )}
+          </p>
+        )}
+        {preview.newTargets.map((target) => (
+          <div key={target.id} className="flex flex-col gap-1">
+            <span className="text-xs font-semibold text-stone-textSub">
+              {t("newTarget.importHeading")
+                .replace("{target}", () => target.name)
+                .replace("{domain}", () => domainLabel(t, target.domain))}
+            </span>
+            <NewTargetPreviewLines
+              domain={target.domain}
+              target={target.name}
+              preview={target.preview}
+              exclusion={exclusions[target.id]}
+              onExclusion={(next) => setExclusions((prev) => ({ ...prev, [target.id]: next }))}
+            />
+          </div>
+        ))}
+    </>
+  );
+}

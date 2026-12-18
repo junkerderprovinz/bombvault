@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { useT } from "../lib/i18n";
 import type { Request, RestoreStep } from "./bridge";
 import { BackupControls } from "./SettingsBackup";
@@ -19,6 +19,17 @@ function typeInto(label: string, value: string) {
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
 }
 
+function passwordInputs(): HTMLInputElement[] {
+  return [...document.querySelectorAll<HTMLInputElement>('input[type="password"]')];
+}
+
+// The repeat field shows once the first one holds something.
+function typePassword(value: string, repeat = value) {
+  fireEvent.input(passwordInputs()[0]!, { target: { value } });
+  fireEvent.change(passwordInputs()[0]!, { target: { value } });
+  fireEvent.change(passwordInputs()[1]!, { target: { value: repeat } });
+}
+
 describe("the export", () => {
   it("sends the look and no password when none is typed", () => {
     localStorage.setItem("bv-theme", "dark");
@@ -26,7 +37,6 @@ describe("the export", () => {
     render(<Harness send={(r) => sent.push(r)} />);
 
     fireEvent.click(screen.getByRole("button", { name: "Export" }));
-    fireEvent.click(screen.getAllByRole("button", { name: "Export" }).at(-1)!);
 
     expect(sent).toEqual([{ op: "exportSettings", password: "", launcher: { "bv-theme": "dark" } }]);
   });
@@ -35,25 +45,31 @@ describe("the export", () => {
     const sent: Request[] = [];
     render(<Harness send={(r) => sent.push(r)} />);
 
+    typePassword("correct horse");
     fireEvent.click(screen.getByRole("button", { name: "Export" }));
-    typeInto("Password", "correct horse");
-    typeInto("Password again", "correct horse");
-    fireEvent.click(screen.getAllByRole("button", { name: "Export" }).at(-1)!);
 
     expect(sent).toMatchObject([{ op: "exportSettings", password: "correct horse" }]);
   });
 
-  it("keeps the sheet open and sends nothing when the two passwords differ", () => {
+  it("sends nothing while the two passwords differ", () => {
     const send = vi.fn();
     render(<Harness send={send} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Export" }));
-    typeInto("Password", "one");
-    typeInto("Password again", "two");
-    fireEvent.click(screen.getAllByRole("button", { name: "Export" }).at(-1)!);
+    typePassword("one", "two");
 
+    const button = screen.getByRole("button", { name: "Export" }) as HTMLButtonElement;
+    expect(button.disabled).toBe(true);
+    fireEvent.click(button);
     expect(send).not.toHaveBeenCalled();
-    expect(screen.getByText("The two passwords don't match.")).toBeTruthy();
+  });
+
+  it("names the protection by whether a password is typed", () => {
+    render(<Harness send={() => {}} />);
+    expect(screen.getByText("No password")).toBeTruthy();
+
+    typePassword("correct horse");
+
+    expect(screen.getByText("Protected by a password")).toBeTruthy();
   });
 });
 
@@ -71,7 +87,7 @@ describe("the restore", () => {
     const sent: Request[] = [];
     render(<Harness restore={{ stage: "password" }} send={(r) => sent.push(r)} />);
 
-    typeInto("Password", "correct horse");
+    fireEvent.change(within(screen.getByRole("dialog")).getByLabelText("Password"), { target: { value: "correct horse" } });
     fireEvent.click(screen.getByRole("button", { name: "Restore" }));
 
     expect(sent).toEqual([{ op: "restorePassword", password: "correct horse" }]);
