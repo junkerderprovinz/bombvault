@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, fireEvent, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, screen, within } from "@testing-library/react";
 import { en } from "../../lib/i18n";
 import { renderWithProviders } from "../../lib/placement.testsupport";
 
@@ -32,7 +32,7 @@ async function pick(text: string) {
 
 async function press(name: string) {
   await act(async () => {
-    fireEvent.click(screen.getByRole("button", { name }));
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name }));
   });
 }
 
@@ -61,17 +61,13 @@ describe("a card that applies a picked file after one question", () => {
       .mockResolvedValueOnce({ ok: true });
     renderWithProviders(<Harness applyImport={applyImport} />);
     await pick(LOCKED);
-    const field = () => {
-      const fields = screen.getAllByLabelText(en["settingsFile.password"]);
-      return fields[fields.length - 1]!;
-    };
+    const field = () => within(screen.getByRole("dialog")).getByLabelText(en["settingsFile.password"]);
     fireEvent.change(field(), { target: { value: "wrong" } });
-    await press(en["settingsFile.import"]);
     await press(en["settingsIO.confirmButton"]);
     expect(applyImport).toHaveBeenLastCalledWith(LOCKED, "wrong");
+    expect(screen.getByText(en["settingsFile.wrong"])).toBeTruthy();
 
     fireEvent.change(field(), { target: { value: "correct horse" } });
-    await press(en["settingsFile.import"]);
     await press(en["settingsIO.confirmButton"]);
     expect(applyImport).toHaveBeenLastCalledWith(LOCKED, "correct horse");
   });

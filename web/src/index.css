@@ -3911,6 +3911,27 @@ a.glim-version-license {
     font-size: var(--text-subline);
     color: var(--status-fail-text);
   }
+  /* The backup password row: the field is as wide as a password needs and
+     shares its line with Keep or Change and with Remove, which wrap under it
+     only where the three do not fit. An error goes under all three. */
+  .glim-backup-password {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-4) var(--space-6);
+    min-width: 0;
+  }
+  .glim-backup-password > .glim-secret {
+    flex: 1 1 12rem;
+    min-width: min(12rem, 100%);
+    max-width: 16rem;
+  }
+  .glim-backup-password > .glim-field-error {
+    order: 1;
+    flex-basis: 100%;
+  }
 }
 
 /* The crypto window (GlimStone's CryptoDonateDialog): the address in a well,

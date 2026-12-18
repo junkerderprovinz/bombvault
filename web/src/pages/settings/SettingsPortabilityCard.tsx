@@ -1,9 +1,11 @@
-
+import { backupPasswordRow, componentText } from "@glimstone/core";
+import { FieldRow } from "@glimstone/react/FieldRow";
+import { PasswordField } from "@glimstone/react/PasswordField";
 import { Button } from "../../components/Button";
 import { CheckDraw } from "../../components/CheckDraw";
-import { PasswordField } from "@glimstone/react/PasswordField";
-import { BackupExportImport } from "../../components/glim-local/BackupExportImport";
-import { IconImport } from "../../components/glyphs";
+import { ConfirmButton } from "../../components/ConfirmButton";
+import { ConfirmPrompt } from "../../components/ConfirmPrompt";
+import { IconExport, IconImport } from "../../components/glyphs";
 import {
   excludeFromTarget,
   exportSettings,
@@ -15,7 +17,6 @@ import {
   type NewTargetExclusion,
 } from "../../lib/api";
 import { type TranslationKey, useT } from "../../lib/i18n";
-import { useToast } from "../../lib/toast";
 import { Rows, SettingRow } from "../../components/storage/rows";
 import { Card, SubCard } from "./shared";
 import { NewTargetPreviewLines } from "../../components/placement/NewTargetQuestion";
@@ -24,7 +25,8 @@ import { importProblemText } from "../../lib/importProblems";
 import { settingsLocked } from "../../lib/settingsBackup";
 import { placementErrorText } from "../../lib/placementCodes";
 import { placementChanged } from "../../lib/placementEvents";
-import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
+import { useEffect, useMemo, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
+import { createPortal } from "react-dom";
 
 const IMPORT_GROUP_KEYS: Record<string, TranslationKey> = {
   domains: "settings.domains",
@@ -46,6 +48,10 @@ const IMPORT_GROUP_KEYS: Record<string, TranslationKey> = {
 
 const VALUE = "text-end text-sm text-stone-text wrap-break-word";
 const VALUE_MONO = `${VALUE} font-mono`;
+
+/** A picked file that waits for its question, which asks for the password when the file has one. */
+type Picked = { name: string; text: string; locked: boolean };
+
 export function SettingsPortabilityCard({
   t,
   hueIndex,
@@ -61,49 +67,47 @@ export function SettingsPortabilityCard({
   /** Applies a picked file after one confirmation, without the summary of what it holds. */
   simple?: boolean;
 }) {
-  const { push } = useToast();
+  const { lang } = useT();
+  const words = useMemo(() => componentText(lang).passwordField, [lang]);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  // The password the server keeps, which seals an export without being asked for.
+  const [locked, setLocked] = useState(false);
+  const [typed, setTyped] = useState("");
+  const [typedConfirmed, setTypedConfirmed] = useState(false);
+  const [keeping, setKeeping] = useState(false);
+  const [refusedKeep, setRefusedKeep] = useState<string | undefined>();
+
+  // The export window asks for the password that brings the secrets along.
   const [exporting, setExporting] = useState(false);
-  // With a password the file carries the credentials, locked with it.
   const [exportPassword, setExportPassword] = useState("");
   const [exportConfirmed, setExportConfirmed] = useState(false);
-  // The server keeps a password of its own that seals an export when none is typed.
-  const [locked, setLocked] = useState(false);
-  const [keeping, setKeeping] = useState(false);
-  const [importPassword, setImportPassword] = useState("");
-  // The text of a picked file that is locked and waits for its password.
-  const [lockedText, setLockedText] = useState<string | null>(null);
-  // GlimStone standing rule (jdp, live review, emphatic — "Wenn etwas
-  // fehlschlägt soll der Toggle/Button kurz zittern. Systemweit!!"): a failed
-  // action shows its message via a TOAST, never as permanent page text, and
-  // the button that triggered it replays `.glim-shake` once — the exact same
-  // migration IntegrityCard/DashboardWidgetCard already
-  // made elsewhere in this file (their own comments: "the persistent ✗
-  // {error} banner... is now a toast"). Replaces the old permanent
-  // exportError/importError paragraphs below each button. Export/Choose-
-  // file/Import each get their own shake key so a failure in one never
-  // shakes an unrelated button (same per-key nonce shape as IntegrityCard's
-  // own `shake` state — see its `bumpShake` doc comment).
-  const [shake, setShake] = useState<Record<string, number>>({});
-  function bumpShake(key: string) {
-    setShake((sh) => ({ ...sh, [key]: (sh[key] ?? 0) + 1 }));
-  }
+  const [working, setWorking] = useState(false);
 
-  // Import is a two-step flow: pick a file → preview summary + confirm → apply.
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const [importBusy, setImportBusy] = useState<"idle" | "reading" | "applying">("idle");
-  const [importDone, setImportDone] = useState(false);
-  // The parsed preview and the raw file text held for the confirmed apply.
+  const [reading, setReading] = useState(false);
+  const [picked, setPicked] = useState<Picked | null>(null);
+  const [importPassword, setImportPassword] = useState("");
+  const [wrongPassword, setWrongPassword] = useState<string | undefined>();
+  // The parsed preview, held with the file for the confirmed apply.
   const [preview, setPreview] = useState<ImportSettingsSummary | null>(null);
-  const [pendingText, setPendingText] = useState<string | null>(null);
-  const { lang } = useT();
+  const [applying, setApplying] = useState(false);
+  const [importDone, setImportDone] = useState(false);
   const [exclusions, setExclusions] = useState<Record<string, NewTargetExclusion>>({});
 
-  function resetImport() {
+  const [error, setError] = useState<string | null>(null);
+  // Keys the error, so each refusal remounts it and shakes again.
+  const [refused, setRefused] = useState(0);
+
+  function fail(message: string) {
+    setError(message);
+    setRefused((n) => n + 1);
+  }
+
+  function closeImport() {
+    setPicked(null);
     setPreview(null);
-    setPendingText(null);
-    setLockedText(null);
     setImportPassword("");
-    setImportDone(false);
+    setWrongPassword(undefined);
     setExclusions({});
     if (fileInputRef.current) fileInputRef.current.value = "";
   }
@@ -122,83 +126,81 @@ export function SettingsPortabilityCard({
 
   async function keepPassword(password: string) {
     setKeeping(true);
+    setRefusedKeep(undefined);
     try {
       const res = await putBackupPassword(password);
       if (res.ok) {
         setLocked(!!res.locked);
-        setExportPassword("");
+        setTyped("");
       } else {
-        push(res.error ?? t("settings.error"), "fail");
+        setRefusedKeep(res.error ?? t("settings.error"));
       }
     } catch (err) {
-      push(err instanceof Error ? err.message : String(err), "fail");
+      setRefusedKeep(err instanceof Error ? err.message : String(err));
     } finally {
       setKeeping(false);
     }
   }
 
-  async function handleExport() {
-    setExporting(true);
-    // Backend-provided error text (if any) is shown verbatim BY DESIGN — the API
+  async function save(password: string) {
+    setWorking(true);
+    setError(null);
+    // Backend-provided error text, if any, is shown verbatim: the API
     // answers English and is not translated client-side.
-    const err = await exportSettings(exportPassword);
-    setExporting(false);
-    if (err) {
-      push(err, "fail");
-      bumpShake("export");
+    const err = await exportSettings(password);
+    setWorking(false);
+    if (err) fail(err);
+  }
+
+  function startExport() {
+    setError(null);
+    if (locked) {
+      void save("");
+      return;
     }
+    setExportPassword("");
+    setExportConfirmed(false);
+    setExporting(true);
+  }
+
+  function exportFile() {
+    setExporting(false);
+    void save(exportPassword);
   }
 
   async function handleFilePicked(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
     setImportDone(false);
-    setPreview(null);
-    setExclusions({});
-    setLockedText(null);
-    setImportBusy("reading");
+    setError(null);
+    closeImport();
+    setReading(true);
     try {
       const text = await file.text();
-      if (settingsLocked(text)) {
-        setLockedText(text);
-        return;
-      }
-      if (simple) setPendingText(text);
-      else await previewText(text, "");
+      const name = file.name ?? "";
+      const lockedFile = settingsLocked(text);
+      if (lockedFile || simple) setPicked({ name, text, locked: lockedFile });
+      else if ((await previewText(text, "")) === "read") setPicked({ name, text, locked: false });
     } catch (err) {
-      push(err instanceof Error ? err.message : String(err), "fail");
-      bumpShake("chooseFile");
+      fail(err instanceof Error ? err.message : String(err));
     } finally {
-      setImportBusy("idle");
+      setReading(false);
     }
   }
 
-  async function handleUnlock() {
-    if (!lockedText) return;
-    setImportBusy("reading");
-    try {
-      if (simple) {
-        setPendingText(lockedText);
-        setLockedText(null);
-      } else await previewText(lockedText, importPassword);
-    } catch (err) {
-      push(err instanceof Error ? err.message : String(err), "fail");
-      bumpShake("chooseFile");
-    } finally {
-      setImportBusy("idle");
-    }
-  }
-
-  async function previewText(text: string, password: string) {
+  /** Reads what the file holds, and says whether it could be read or its password was refused. */
+  async function previewText(text: string, password: string): Promise<"read" | "wrong" | "failed"> {
     const res = await importSettingsPreview(text, password);
     if (res.ok && res.summary) {
-      setPendingText(text);
       setPreview(res.summary);
-      setLockedText(null);
-    } else {
-      push(importProblemText(t, lang, res) ?? placementErrorText(t, lang, res, "settingsIO.importFailed"), "fail");
-      bumpShake("chooseFile");
+      return "read";
     }
+    if (res.code === "import-password" && password !== "") {
+      setWrongPassword(t("settingsFile.wrong"));
+      return "wrong";
+    }
+    fail(importProblemText(t, lang, res) ?? placementErrorText(t, lang, res, "settingsIO.importFailed"));
+    return "failed";
   }
 
   // The file's targets exist only once the import is applied, so what their
@@ -210,148 +212,186 @@ export function SettingsPortabilityCard({
       if (!ex || (ex.identities.length === 0 && !ex.default)) continue;
       const r = await excludeFromTarget({ domain: target.domain, targetId: target.id, ...ex });
       if (r.ok) wrote = true;
-      else push(placementErrorText(t, lang, r, "settings.error"), "fail");
+      else fail(placementErrorText(t, lang, r, "settings.error"));
     }
     if (wrote) placementChanged();
   }
 
-  async function handleConfirmImport() {
-    if (!pendingText || (!preview && !simple)) return;
-    const applied = preview;
-    setImportBusy("applying");
+  async function confirmImport() {
+    if (!picked) return;
+    setApplying(true);
     try {
-      const res = await applyImport(pendingText, importPassword);
+      // A locked file shows what it holds only once its password has opened it.
+      if (!simple && !preview) {
+        if ((await previewText(picked.text, importPassword)) === "failed") closeImport();
+        return;
+      }
+      const applied = preview;
+      const res = await applyImport(picked.text, importPassword);
       if (res.ok) {
+        closeImport();
         setImportDone(true);
-        setPreview(null);
-        setPendingText(null);
-        setImportPassword("");
-        if (fileInputRef.current) fileInputRef.current.value = "";
         if (applied) await excludeChosen(applied);
+      } else if (res.code === "import-password") {
+        // Nothing was replaced, so the window stays for another try at the password.
+        setWrongPassword(t("settingsFile.wrong"));
       } else {
-        push(importProblemText(t, lang, res) ?? placementErrorText(t, lang, res, "settingsIO.importFailed"), "fail");
-        bumpShake("import");
-        // Nothing was replaced, so a locked file gets another try at its password.
-        if (simple && res.code === "import-password") {
-          setLockedText(pendingText);
-          setPendingText(null);
-        }
+        closeImport();
+        fail(importProblemText(t, lang, res) ?? placementErrorText(t, lang, res, "settingsIO.importFailed"));
       }
     } catch (err) {
-      push(err instanceof Error ? err.message : String(err), "fail");
-      bumpShake("import");
+      closeImport();
+      fail(err instanceof Error ? err.message : String(err));
     } finally {
-      setImportBusy("idle");
+      setApplying(false);
     }
   }
 
-  const busy = importBusy !== "idle" || exporting;
-  const exportBlocked = exportPassword !== "" && !exportConfirmed;
+  const row = backupPasswordRow(locked, typed, keeping);
+  const opening = !!picked && !simple && !preview;
 
   return (
-    <Card title={t("settingsIO.title")} hint={t("settingsIO.desc")} hueIndex={hueIndex}>
-      <BackupExportImport
-        text={{
-          sealed: t("settingsTransfer.passwordSealed"),
-          open: t("settingsTransfer.passwordOpen"),
-          info: t("settingsIO.passwordHint"),
-          password: t("settingsFile.password"),
-          exporting: t("settingsIO.exporting"),
-          reading: t("settingsIO.reading"),
-          export: t("settingsIO.exportButton"),
-          import: t("settingsIO.importButton"),
-          exportKey: "settingsIO.exportButton",
-          importKey: "settingsIO.importButton",
-        }}
-        password={exportPassword}
-        onPassword={setExportPassword}
-        onConfirmed={setExportConfirmed}
-        onExport={() => void handleExport()}
-        onImport={() => fileInputRef.current?.click()}
-        exporting={exporting}
-        importing={importBusy === "reading"}
-        disabled={busy}
-        exportBlocked={exportBlocked}
-        exportShake={shake.export || 0}
-        importShake={shake.chooseFile || 0}
-        stored={{
-          locked,
-          busy: keeping,
-          onKeep: (password) => void keepPassword(password),
-          onRemove: () => void keepPassword(""),
-          text: {
-            title: t("settingsTransfer.storedTitle"),
-            info: t("settingsTransfer.storedInfo"),
-            keep: t("settingsTransfer.keep"),
-            change: t("settingsTransfer.change"),
-            save: t("settingsTransfer.save"),
-            cancel: t("settingsIO.cancel"),
-            remove: t("settingsTransfer.remove"),
-          },
-        }}
-      >
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="application/json,.json"
-          onChange={(e) => void handleFilePicked(e)}
-          className="hidden"
+    <Card title={t("settingsIO.title")} hueIndex={hueIndex}>
+      <FieldRow label={t("settingsBackup.password")} hint={t("settingsTransfer.storedInfo")}>
+        <span className="glim-backup-password">
+          <PasswordField
+            value={typed}
+            onChange={(e) => setTyped(e.currentTarget.value)}
+            autoComplete="new-password"
+            placeholder={locked ? t("settingsTransfer.storedTitle") : undefined}
+            text={words}
+            confirm
+            onConfirmedChange={setTypedConfirmed}
+            error={refusedKeep}
+          />
+          <Button
+            label={row.action === "replace" ? t("settingsTransfer.change") : t("settingsTransfer.keep")}
+            labelKey={row.action === "replace" ? "settingsTransfer.change" : "settingsTransfer.keep"}
+            busy={keeping}
+            disabled={!row.canSave || !typedConfirmed}
+            onClick={() => void keepPassword(typed)}
+          />
+          {locked && (
+            <ConfirmButton
+              label={t("settingsTransfer.remove")}
+              labelKey="settingsTransfer.remove"
+              verb="remove"
+              disabled={!row.canRemove}
+              onConfirm={() => void keepPassword("")}
+            />
+          )}
+        </span>
+      </FieldRow>
+
+      <SettingRow label={t("settingsFile.title")} hint={t("settingsIO.desc")}>
+        <div data-testid="backup-buttons" className="flex flex-wrap items-center justify-end gap-3">
+          <Button
+            label={t("settingsIO.exportButton")}
+            labelKey="settingsIO.exportButton"
+            glyph={<IconExport />}
+            busy={working}
+            disabled={working || applying}
+            title={working ? t("settingsIO.exporting") : undefined}
+            onClick={startExport}
+          />
+          <Button
+            label={t("settingsIO.importButton")}
+            labelKey="settingsIO.importButton"
+            glyph={<IconImport />}
+            busy={reading || applying}
+            disabled={reading || working || applying}
+            title={reading ? t("settingsIO.reading") : applying ? t("settingsIO.importing") : undefined}
+            onClick={() => fileInputRef.current?.click()}
+          />
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="application/json,.json"
+            onChange={(e) => void handleFilePicked(e)}
+            className="hidden"
+          />
+        </div>
+      </SettingRow>
+      {error && (
+        <div key={refused} className="glim-shake text-subline">
+          <p className="text-statusFail">{error}</p>
+        </div>
+      )}
+      {importDone && (
+        <span className="inline-flex items-center gap-1 text-xs text-statusOk">
+          <CheckDraw />
+          {t("settingsIO.importSuccess")}
+        </span>
+      )}
+
+      {exporting && (
+        <InBody>
+        <ConfirmPrompt
+          title={t("settingsIO.exportButton")}
+          message={t("settingsBackup.exportAsk")}
+          confirmLabel={t("settingsIO.exportButton")}
+          confirmLabelKey="settingsIO.exportButton"
+          cancelLabel={t("settingsIO.cancel")}
+          confirmDisabled={exportPassword !== "" && !exportConfirmed}
+          extra={
+            <div className="flex flex-col gap-3">
+              <FieldRow label={t("settingsFile.password")}>
+                <PasswordField
+                  value={exportPassword}
+                  autoComplete="new-password"
+                  text={words}
+                  confirm
+                  onConfirmedChange={setExportConfirmed}
+                  onChange={(e) => setExportPassword(e.currentTarget.value)}
+                />
+              </FieldRow>
+              <p className="text-subline text-stone-textMuted">{t("settingsIO.passwordHint")}</p>
+            </div>
+          }
+          onCancel={() => setExporting(false)}
+          onConfirm={exportFile}
         />
+        </InBody>
+      )}
 
-        {lockedText && (
-          <div className="flex flex-col gap-3">
-            <PasswordField
-              aria-label={t("settingsFile.password")}
-              value={importPassword}
-              onChange={(e) => setImportPassword(e.currentTarget.value)}
-              autoComplete="current-password"
-            />
-            <Button
-              label={t("settingsFile.import")}
-              labelKey="settingsFile.import"
-              glyph={<IconImport />}
-              onClick={() => void handleUnlock()}
-              disabled={busy || importPassword === ""}
-              className="glim-btn-wrap self-end"
-            />
-          </div>
-        )}
-
-        {(preview || (simple && pendingText)) && (
-          <div className="flex flex-col gap-3">
-            {preview && <ImportPreview preview={preview} exclusions={exclusions} setExclusions={setExclusions} />}
-            <div className="rounded-card bg-statusWarnBg px-3 py-2.5 text-xs text-statusWarn leading-relaxed">
-              {t("settingsIO.confirmWarning")}
+      {picked && (
+        <InBody>
+        <ConfirmPrompt
+          title={t("settingsIO.importButton")}
+          message={t("settingsBackup.confirm").replace("{file}", () => picked.name)}
+          confirmLabel={opening ? t("settingsIO.importButton") : t("settingsIO.confirmButton")}
+          confirmLabelKey={opening ? "settingsIO.importButton" : "settingsIO.confirmButton"}
+          cancelLabel={t("settingsIO.cancel")}
+          confirmDisabled={applying || (picked.locked && !preview && importPassword === "")}
+          extra={
+            <div className="flex flex-col gap-3">
+              {picked.locked && !preview && (
+                <FieldRow label={t("settingsFile.password")} hint={t("settingsBackup.locked")}>
+                  <PasswordField
+                    value={importPassword}
+                    autoComplete="current-password"
+                    text={words}
+                    error={wrongPassword}
+                    onChange={(e) => {
+                      setImportPassword(e.currentTarget.value);
+                      setWrongPassword(undefined);
+                    }}
+                  />
+                </FieldRow>
+              )}
+              {preview && <ImportPreview preview={preview} exclusions={exclusions} setExclusions={setExclusions} />}
+              {!opening && (
+                <div className="rounded-card bg-statusWarnBg px-3 py-2.5 text-xs text-statusWarn leading-relaxed">
+                  {t("settingsIO.confirmWarning")}
+                </div>
+              )}
             </div>
-            <div className="flex flex-wrap items-center justify-end gap-2">
-              <Button
-                label={t("settingsIO.cancel")}
-                labelKey="settingsIO.cancel"
-                onClick={resetImport}
-                disabled={busy}
-              />
-              <Button
-                key={shake.import || 0}
-                label={t("settingsIO.confirmButton")}
-                labelKey="settingsIO.confirmButton"
-                tone="accent"
-                onClick={() => void handleConfirmImport()}
-                disabled={busy}
-                busy={importBusy === "applying"}
-                title={importBusy === "applying" ? t("settingsIO.importing") : undefined}
-                className={shake.import ? "glim-shake" : ""}
-              />
-            </div>
-          </div>
-        )}
-
-        {importDone && (
-          <span className="inline-flex items-center gap-1 text-xs text-statusOk">
-            <CheckDraw />
-            {t("settingsIO.importSuccess")}
-          </span>
-        )}
-      </BackupExportImport>
+          }
+          onCancel={closeImport}
+          onConfirm={() => void confirmImport()}
+        />
+        </InBody>
+      )}
     </Card>
   );
 }
@@ -439,4 +479,9 @@ function ImportPreview({
         ))}
     </>
   );
+}
+
+/** Draws a window in the body, since the card slides in and a transformed ancestor would confine a fixed backdrop to its own box. */
+function InBody({ children }: { children: ReactNode }) {
+  return createPortal(children, document.body);
 }

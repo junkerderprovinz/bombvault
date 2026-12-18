@@ -31,6 +31,8 @@ async function show(locked: boolean) {
 }
 
 const button = (name: string) => screen.getByRole("button", { name }) as HTMLButtonElement;
+const field = () => screen.getAllByLabelText(en["settingsBackup.password"])[0]!;
+const repeat = () => document.querySelector('input[id$="-confirm"]') as HTMLInputElement;
 
 beforeEach(() => {
   api.exportSettings.mockReset().mockResolvedValue(null);
@@ -39,14 +41,14 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("a stored backup password", () => {
-  it("exports at once with an empty password and shows no field", async () => {
+  it("exports at once with an empty password and asks for none", async () => {
     await show(true);
-    expect(screen.getByText(en["settingsTransfer.storedTitle"])).toBeTruthy();
-    expect(screen.queryByLabelText(en["settingsFile.password"])).toBeNull();
+    expect(screen.getByPlaceholderText(en["settingsTransfer.storedTitle"])).toBeTruthy();
     await act(async () => {
       fireEvent.click(button(en["settingsIO.exportButton"]));
     });
     expect(api.exportSettings).toHaveBeenCalledWith("");
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 
   it("asks twice before it removes the password", async () => {
@@ -60,18 +62,19 @@ describe("a stored backup password", () => {
       fireEvent.click(screen.getByRole("button", { name: en["confirmButton.remove"] }));
     });
     expect(api.putBackupPassword).toHaveBeenCalledWith("");
-    expect(screen.getByText(en["settingsTransfer.passwordOpen"])).toBeTruthy();
+    expect(screen.queryByPlaceholderText(en["settingsTransfer.storedTitle"])).toBeNull();
+    expect(screen.queryByRole("button", { name: en["settingsTransfer.remove"] })).toBeNull();
   });
 
   it("replaces the password after a change typed twice", async () => {
     api.putBackupPassword.mockResolvedValue({ ok: true, locked: true });
     await show(true);
-    fireEvent.click(button(en["settingsTransfer.change"]));
-    fireEvent.change(screen.getAllByLabelText(en["settingsFile.password"])[0]!, { target: { value: "new words" } });
-    expect(button(en["settingsTransfer.save"]).disabled).toBe(true);
-    fireEvent.change(document.querySelector('input[id$="-confirm"]') as HTMLInputElement, { target: { value: "new words" } });
+    expect(button(en["settingsTransfer.change"]).disabled).toBe(true);
+    fireEvent.change(field(), { target: { value: "new words" } });
+    expect(button(en["settingsTransfer.change"]).disabled).toBe(true);
+    fireEvent.change(repeat(), { target: { value: "new words" } });
     await act(async () => {
-      fireEvent.click(button(en["settingsTransfer.save"]));
+      fireEvent.click(button(en["settingsTransfer.change"]));
     });
     expect(api.putBackupPassword).toHaveBeenCalledWith("new words");
   });
@@ -81,13 +84,14 @@ describe("no stored password", () => {
   it("keeps a typed password on the server once it is typed twice", async () => {
     api.putBackupPassword.mockResolvedValue({ ok: true, locked: true });
     await show(false);
-    fireEvent.change(screen.getAllByLabelText(en["settingsFile.password"])[0]!, { target: { value: "stored words" } });
+    fireEvent.change(field(), { target: { value: "stored words" } });
     expect(button(en["settingsTransfer.keep"]).disabled).toBe(true);
-    fireEvent.change(document.querySelector('input[id$="-confirm"]') as HTMLInputElement, { target: { value: "stored words" } });
+    fireEvent.change(repeat(), { target: { value: "stored words" } });
     await act(async () => {
       fireEvent.click(button(en["settingsTransfer.keep"]));
     });
     expect(api.putBackupPassword).toHaveBeenCalledWith("stored words");
-    expect(screen.getByText(en["settingsTransfer.storedTitle"])).toBeTruthy();
+    expect(screen.getByPlaceholderText(en["settingsTransfer.storedTitle"])).toBeTruthy();
+    expect(screen.getByRole("button", { name: en["settingsTransfer.remove"] })).toBeTruthy();
   });
 });
