@@ -3,9 +3,12 @@ import { useEffect, useState } from "react";
 import { listRuns } from "../lib/api";
 import type { Run } from "../lib/api";
 import type { useT } from "../lib/i18n";
-import { formatTs, formatDuration } from "../lib/reltime";
+import { formatClockTime, formatDuration } from "../lib/reltime";
 import { useOpenAnomalies } from "../lib/useAnomalies";
 import { RunAnomalyBadge } from "./RunAnomalyBadge";
+import { RunDays } from "./RunDays";
+import { RunFigureLine } from "./RunFigureLine";
+import { RunReasonLine } from "./RunReasonLine";
 import { bottleneckText } from "../lib/bottleneck";
 import { runKindLabel } from "../lib/runKind";
 
@@ -87,47 +90,35 @@ export function RecentRunsList({
   if (runs.length === 0) return null;
 
   return (
-    <div className="py-2 border-b border-stone-border flex flex-col gap-1">
+    <div className="py-2 border-b border-stone-border flex flex-col gap-2">
       <p className="text-caption uppercase tracking-wide text-stone-textMuted">
         {t("run.recentTitle")}
       </p>
-      {runs.map((run) => {
-        const dur = run.finishedAt != null ? formatDuration(run.finishedAt - run.startedAt) : "";
-        const line = (
-          <>
-            <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${statusDotClass(run.status)}`} />
-            {/* On a phone the range breaks at the arrow, never inside a time. */}
-            <span className="text-stone-textSub whitespace-nowrap max-md:whitespace-normal">
-              <span className="whitespace-nowrap">{formatTs(run.startedAt)}</span>
-              {run.finishedAt != null && (
-                <>
-                  {" "}
-                  <span className="inline-block rtl:-scale-x-100">→</span>{" "}
-                  <span className="whitespace-nowrap">{formatTs(run.finishedAt)}</span>
-                </>
-              )}
-            </span>
-            {dur && <span className="text-stone-textMuted whitespace-nowrap">({dur})</span>}
-            {run.kind === "import" && <span className="text-stone-textMuted">{runKindLabel(t, run.kind)}</span>}
-            {/* The grey dot alone reads as a failure. */}
-            {run.status === "cancelled" && <span className="text-stone-textMuted">{t("run.statusCancelled")}</span>}
-            {run.status === "deferred" && <span className="text-statusWarn">{t("run.statusDeferred")}</span>}
-          </>
-        );
-        const badge = <RunAnomalyBadge findings={byRunId.get(run.id)} t={t} />;
-        const slow = run.bottleneck && (
-          <p className="ps-3.5 text-caption text-stone-textSub">{bottleneckText(run.bottleneck, t)}</p>
-        );
-        return (
-          <div key={run.id} className="flex flex-col gap-0.5">
-            <div className="flex items-center gap-2 text-caption">
-              {line}
-              {badge}
-            </div>
-            {slow}
-          </div>
-        );
-      })}
+      <RunDays
+        runs={runs}
+        renderRun={(run) => {
+          const dur = run.finishedAt != null ? formatDuration(run.finishedAt - run.startedAt) : "";
+          const findings = byRunId.get(run.id);
+          const flagged = !!findings && findings.length > 0;
+          return (
+            <li key={run.id} className="flex flex-col gap-0.5 px-4 py-2 text-caption">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${statusDotClass(run.status)}`} />
+                <span className="font-medium tabular-nums text-stone-text">{formatClockTime(run.startedAt, false)}</span>
+                {dur && <span className="text-stone-textMuted whitespace-nowrap">{dur}</span>}
+                {run.kind === "import" && <span className="text-stone-textMuted">{runKindLabel(t, run.kind)}</span>}
+                {run.status !== "failed" && <RunFigureLine run={run} flagged={flagged} />}
+                {/* The grey dot alone reads as a failure. */}
+                {run.status === "cancelled" && <span className="text-stone-textMuted">{t("run.statusCancelled")}</span>}
+                {run.status === "deferred" && <span className="text-statusWarn">{t("run.statusDeferred")}</span>}
+                <RunAnomalyBadge findings={findings} t={t} />
+              </div>
+              {run.status === "failed" && <RunReasonLine t={t} run={run} />}
+              {run.bottleneck && <p className="ps-3.5 text-caption text-stone-textSub">{bottleneckText(run.bottleneck, t)}</p>}
+            </li>
+          );
+        }}
+      />
     </div>
   );
 }

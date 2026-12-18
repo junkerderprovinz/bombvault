@@ -52,6 +52,31 @@ export async function countBackups(api: TakeoverApi, name: string): Promise<numb
   }
 }
 
+/** What the backups of the entry under name come to: how many, and when the newest was made. */
+export interface BackupFacts {
+  count: number;
+  /** Unix seconds of the newest, 0 when there is none. */
+  latest: number;
+}
+
+/** The backups of the entry under name, or null when the list could not be read. */
+export async function backupFacts(api: TakeoverApi, name: string): Promise<BackupFacts | null> {
+  try {
+    const res = await api.snapshots(name);
+    if (!res.ok) return null;
+    const list = res.snapshots ?? [];
+    const times = list.map((s) => Date.parse(s.time)).filter(Number.isFinite);
+    return { count: list.length, latest: times.length > 0 ? Math.floor(Math.max(...times) / 1000) : 0 };
+  } catch {
+    return null;
+  }
+}
+
+/** Which side of a takeover the newer backup belongs to. A tie, or a side that could not be read, leaves it with the current entry. */
+export function newerSide(old: BackupFacts | null, current: BackupFacts | null): "old" | "current" {
+  return old && old.latest > (current?.latest ?? 0) ? "old" : "current";
+}
+
 export function backupCountText(t: T, n: number): string {
   return t("entry.places.count", n);
 }

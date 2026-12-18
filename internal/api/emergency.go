@@ -552,6 +552,11 @@ func (s *Service) AdoptEmergencyKey(id string) error {
 	if err := s.adoptionRefusal(sess, s.BackupInProgress()); err != nil {
 		return err
 	}
+	return s.storeAdoption(sess)
+}
+
+// storeAdoption keeps the key of sess as the key of this server's backups.
+func (s *Service) storeAdoption(sess *emergencySession) error {
 	enc, err := secret.Encrypt(s.cfg.AppKey, []byte(sess.backupKey))
 	if err != nil {
 		return err

@@ -39,7 +39,7 @@ describe("importProblemText", () => {
     expect(text).toBe("In the file, repository 1 is at the same place as the own folder of Containers. A repository needs a place of its own.");
   });
 
-  it("tells a page without a password field how to open a locked file", () => {
+  it("asks for the password of a locked file", () => {
     expect(importProblemText(t, "en", { ok: false, code: "import-password", error: "wrong" })).toBe(
       en["settingsIO.problem.password"]
     );

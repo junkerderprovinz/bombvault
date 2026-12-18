@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { catalogPicker, type PickGroup, type TileMark } from "@glimstone/core";
 import { STORAGE_PROVIDERS, type StorageProviderId } from "@glimstone/core/storageProviders";
 import { PickerWindow, type PickerItem } from "@glimstone/react/PickerWindow";
@@ -35,7 +35,7 @@ import { Button } from "../Button";
 import { RCLONE_MARK, providerName, storageEntry, storageGlyph } from "../destinations/providers";
 import { FolderBody, ProtectBody, RecoveryBody, SignInBody, type DestinationWords } from "../destinations/steps";
 import { useDestinationDraft } from "../destinations/useDestinationDraft";
-import { receiverTile, useGroupOffers } from "../destinations/useGroupOffers";
+import { FROM_GROUP, receiverTile, useGroupOffers } from "../destinations/useGroupOffers";
 import { IconForward, IconSave } from "../glyphs";
 import { InfoBubble } from "../InfoBubble";
 import { IconCheck, IconCloud, IconLocal, IconPencil } from "../navGlyphs";
@@ -67,6 +67,10 @@ const LOCAL = "local";
 
 // The tile for remotes from an rclone.conf of one's own.
 const OWN_RCLONE = "rclone.conf";
+
+/** The groups of tiles the window can open on, one for each way to add. */
+export const ADD_GROUPS = [LOCAL, "cloud", "storage", "protocol", FROM_GROUP, OWN_RCLONE] as const;
+export type AddGroup = (typeof ADD_GROUPS)[number];
 
 // Where a provider the catalog does not know yet stands, by the server's group.
 const UNKNOWN_GROUP = { storage: "storage", selfs3: "storage", server: "protocol", cloud: "cloud" } as const;
@@ -115,11 +119,14 @@ export async function switchOnFor(
 export function AddLocationWindow({
   domains,
   defaults,
+  group,
   onClose,
 }: {
   /** The sections that are backed up at all. */
   domains: OffsiteDomain[];
   defaults: DefaultRow[] | null;
+  /** Shows only the tiles of this group. */
+  group?: AddGroup;
   onClose: () => void;
 }) {
   const { t, lang } = useT();
@@ -133,7 +140,7 @@ export function AddLocationWindow({
   const [off, setOff] = useState<OffsiteDomain[]>([]);
   const [previews, setPreviews] = useState<Partial<Record<PlacementDomain, TargetPreview>>>({});
   const [placing, setPlacing] = useState(false);
-  const [ownConf, setOwnConf] = useState(false);
+  const [ownConf, setOwnConf] = useState(group === OWN_RCLONE);
   const rclone = useRcloneRemotes();
   const offers = useGroupOffers({
     onPick: (r) => void draft.pickFromGroup(r).then((filled) => filled && go(2)),
@@ -161,6 +168,17 @@ export function AddLocationWindow({
     if (p.route === "path") draft.setName(t("storage.localFolder"));
     go(2);
   }
+
+  // A folder on this host is the only tile of its group and needs no choice.
+  const autoPicked = useRef(false);
+  useEffect(() => {
+    if (group !== LOCAL || autoPicked.current) return;
+    const folder = draft.providers.find((p) => p.route === "path");
+    if (!folder) return;
+    autoPicked.current = true;
+    pick(folder);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [draft.providers]);
 
   useEffect(() => {
     if (shown !== 5 || location === "") return;
@@ -251,13 +269,14 @@ export function AddLocationWindow({
     group: OWN_RCLONE,
     mark: RCLONE_MARK,
   };
-  const items = [...offers.items, ...catalog.items, ...unknown, own];
+  const shownGroup = (id: string) => !group || id === group;
+  const items = [...offers.items, ...catalog.items, ...unknown, own].filter((item) => shownGroup(item.group ?? ""));
   const groups: PickGroup[] = [
     ...(offers.group ? [offers.group] : []),
     { id: LOCAL, title: t("placement.segLocal"), hint: t("storage.add.localTip") },
     ...catalog.groups,
     { id: OWN_RCLONE, title: t("storage.add.ownRclone"), hint: t("storage.add.ownRcloneTip") },
-  ];
+  ].filter((g) => shownGroup(g.id));
 
   function onPick(id: string) {
     if (offers.pick(id)) return;
@@ -271,7 +290,12 @@ export function AddLocationWindow({
 
   if (ownConf) {
     return (
-      <OwnRcloneWindow remotes={rclone.remotes} onSaved={rclone.refresh} onBack={() => setOwnConf(false)} onClose={onClose} />
+      <OwnRcloneWindow
+        remotes={rclone.remotes}
+        onSaved={rclone.refresh}
+        onBack={group === OWN_RCLONE ? onClose : () => setOwnConf(false)}
+        onClose={onClose}
+      />
     );
   }
 

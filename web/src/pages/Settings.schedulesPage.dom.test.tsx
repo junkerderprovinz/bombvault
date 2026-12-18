@@ -349,7 +349,7 @@ describe("what a save answers", () => {
     settingsOnServer = baseSettings({ backupCores: 0 });
     putAnswer = { ok: true, applied: { backupCores: 8 } };
     await renderPage("system");
-    const cores = screen.getByLabelText(en["settings.coresLabel"]) as HTMLInputElement;
+    const cores = screen.getByLabelText(en["unitFields.cores"]) as HTMLInputElement;
     fireEvent.change(cores, { target: { value: "512" } });
     await waitFor(() => expect(putBodies.at(-1)?.backupCores).toBe(512), SAVED);
     await waitFor(() => expect(cores.value).toBe("8"));

@@ -238,6 +238,7 @@ func (s *server) c() {
 // purpose. A route that is on neither this list nor pairedRoutes fails
 // TestEveryRouteIsDecidedForAPairedSession, so whoever adds one decides.
 var pairedRefused = []string{
+	"PUT /api/settings/backup-password",
 	// The address passkeys and sign-in services go by, tokens, MCP keys and
 	// OAuth. The sign-in itself refuses a phone what it may not do there.
 	"GET /api/address",
@@ -465,6 +466,7 @@ var pairedRefused = []string{
 	"GET /api/homeassistant",
 	"GET /api/mdns",
 	"GET /api/notify",
+	"GET /api/settings/backup-password",
 	"GET /api/settings/export",
 	"GET /api/settings/idle",
 	"GET /api/settings/streaming",

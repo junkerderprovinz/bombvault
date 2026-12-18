@@ -7,7 +7,8 @@ import { EmptyState } from "@glimstone/react/EmptyState";
 
 import type { StorageLocation } from "../../lib/api";
 import { useT } from "../../lib/i18n";
-import { amountText, fillOf, locationRoute, shownWhere, usedByText } from "../../lib/storageLocations";
+import { amountText, fillOf, locationRoute, shownWhere, spaceOf } from "../../lib/storageLocations";
+import { humanBytes } from "../../lib/forecast";
 import { useDesktopApp } from "../../lib/usePlatform";
 import type { StorageLocationList } from "../../lib/useStorageLocations";
 import { CardFoot } from "../../pages/settings/shared";
@@ -17,7 +18,11 @@ import { IconForward } from "../glyphs";
 import { InfoBubble } from "../InfoBubble";
 import { IconCloud, IconLocal } from "../navGlyphs";
 import { fillTip, forecastText } from "./Vessel";
+
+/** Every row as tall as one with its space meter, so the colour bands line up. */
+export const LOCATION_ROWS = "flex flex-col gap-2 [&>li>.glim-connection]:min-h-28 [&>li>.glim-connection>.glim-connection-main]:justify-center";
 import { EmptyArt } from "../emptyArt";
+import { SpaceMeter } from "../glim-local/SpaceMeter";
 
 /** The tile a location wears: its provider's mark on the brand's colour, or
  *  a glyph on the accent for a folder on this host and an address typed in. */
@@ -28,11 +33,11 @@ function locationMark(location: StorageLocation): TileMark | ReactNode {
   return location.kind === "local" ? <IconLocal /> : <IconCloud />;
 }
 
-/** LocationRow is one storage location as a connection row. The whole row
- *  opens the location's page, as does Open. `note` stands in for the sections
- *  that use it. */
+/** LocationRow is one storage location as a connection row: its state as a
+ *  badge, the address it lies at and how full it is. The whole row opens the
+ *  location's page, as does Open. `note` stands in for the sections that use it. */
 export function LocationRow({ location, note }: { location: StorageLocation; note?: string }) {
-  const { t, lang } = useT();
+  const { t } = useT();
   const navigate = useNavigate();
   const where = shownWhere(location.where, location.backend, useDesktopApp());
   const folder = location.object === "path";
@@ -40,10 +45,10 @@ export function LocationRow({ location, note }: { location: StorageLocation; not
   const network = location.connections !== undefined;
   const route = locationRoute(location.id);
   const fill = fillOf(location.capacity);
-  const measured = fill.state === "measured";
-  const soon = location.enabled && measured && fill.warn;
+  const soon = location.enabled && fill.state === "measured" && fill.warn;
+  const space = spaceOf(location.capacity);
   const amount = amountText(t, location.capacity);
-  const outlook = measured ? (soon ? "" : forecastText(t, fill.weeks)) : t("storage.vessel.unknown");
+  const tip = <InfoBubble tip={fillTip(t, fill)} />;
   return (
     <li data-new-way={folder ? "location folder" : network ? "location network" : "location"} className="glim-row-linked">
       {/* Stretched over the row below it, so the whole row opens the location
@@ -55,7 +60,6 @@ export function LocationRow({ location, note }: { location: StorageLocation; not
         name={location.name}
         title={location.name}
         mark={locationMark(location)}
-        status={note ?? usedByText(t, lang, location)}
         badges={
           <>
             {location.protection.immutable && (
@@ -78,20 +82,25 @@ export function LocationRow({ location, note }: { location: StorageLocation; not
         actions={[{ id: "open", label: t("instances.open"), labelKey: "instances.open", glyph: <IconForward />, onClick: () => navigate(route) }]}
         text={{ test: t("offsite.test"), edit: t("common.edit"), remove: t("offsite.targets.remove") }}
       >
-        {/* On a phone what it holds goes under the address instead of
-            pushing past the edge, and drops the dot that would start its line. */}
-        <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 sm:flex-nowrap">
-          <span dir="ltr" title={where} className="min-w-0 max-w-full truncate text-start">
-            {where}
-          </span>
-          {location.enabled && (
-            <>
-              {amount && <span className="shrink-0 before:me-1.5 before:content-['·'] max-sm:before:content-none">{amount}</span>}
-              {outlook && <span className="shrink-0 before:me-1.5 before:content-['·'] max-sm:before:content-none">{outlook}</span>}
-              <InfoBubble tip={fillTip(t, fill)} />
-            </>
-          )}
-        </span>
+        <p dir="ltr" title={where} className="glim-connection-status text-start">
+          {where}
+        </p>
+        {note && <p className="glim-connection-status">{note}</p>}
+        {location.enabled &&
+          (space ? (
+            <SpaceMeter
+              share={space.share}
+              label={`${location.name}: ${amount}`}
+              usedText={t("targetRows.used").replace("{n}", humanBytes(space.used))}
+              freeText={t("targetRows.free").replace("{free}", humanBytes(space.free)).replace("{total}", humanBytes(space.total))}
+              info={tip}
+            />
+          ) : (
+            <span className="flex items-center gap-1.5 text-meta tabular-nums">
+              {[amount, t("storage.vessel.unknown")].filter(Boolean).join(" · ")}
+              {tip}
+            </span>
+          ))}
       </ConnectionRow>
     </li>
   );
@@ -116,7 +125,7 @@ export function LocationList({ list }: { list: StorageLocationList }) {
   if (!loaded) return <p className="text-sm text-stone-textSub">{t("dashboard.checking")}</p>;
   if (locations.length === 0) return <EmptyState nested glyph={<EmptyArt name="shelf" />} title={t("storage.empty")} />;
   return (
-    <ul className="flex flex-col gap-2">
+    <ul className={LOCATION_ROWS}>
       {locations.map((location) => (
         <LocationRow key={location.id} location={location} />
       ))}

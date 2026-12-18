@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 150" class="glim-art glim-art-scene" aria-hidden="true">
+  <defs>
+    <clipPath id="signin-tokens-clip-1"><rect x="40" y="38" width="120" height="76" rx="14" /></clipPath>
+    <clipPath id="signin-tokens-clip-2"><path d="M 153.5 23 H 162.5 V 31.5 H 171 V 40.5 H 162.5 V 49 H 153.5 V 40.5 H 145 V 31.5 H 153.5 Z" /></clipPath>
+  </defs>
+  <g id="signin-tokens-token" data-part="token" class="glim-art-l1"><g clip-path="url(#signin-tokens-clip-1)"><rect x="40" y="38" width="120" height="76" rx="14" class="glim-art-fill-stone-shade" /><polygon points="40,38 160,38 28,114 40,114" class="glim-art-fill-stone" /></g><circle cx="62" cy="76" r="8" class="glim-art-fill-deep" /><rect x="84" y="56" width="58" height="7" rx="3.5" class="glim-art-fill-detail" /><rect x="84" y="72" width="42" height="7" rx="3.5" class="glim-art-fill-detail" /><rect x="84" y="88" width="50" height="7" rx="3.5" class="glim-art-fill-detail" /></g>
+  <g id="signin-tokens-plus" data-part="plus" class="glim-art-l5"><g class="glim-art-pop glim-art-idle"><g clip-path="url(#signin-tokens-clip-2)"><path d="M 153.5 23 H 162.5 V 31.5 H 171 V 40.5 H 162.5 V 49 H 153.5 V 40.5 H 145 V 31.5 H 153.5 Z" class="glim-art-fill-accent-shade" /><polygon points="145,23 171,23 145,49" class="glim-art-fill-accent" /></g></g></g>
+</svg>

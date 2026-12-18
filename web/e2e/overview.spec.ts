@@ -312,7 +312,6 @@ test.describe("the grid of the overview", () => {
     const count = (n: number) => page.getByLabel(`Things that need you: ${n}`).first();
     const row = page.getByTestId("need-unprotected");
     await expect(head).toContainText("5 things need you");
-    await expect(head).toContainText("7 of 8 protected");
     await expect(row.getByRole("button", { name: "Start backing up" })).toBeVisible();
 
     // Its only other action stands beside it, with no More menu to open.
@@ -322,7 +321,6 @@ test.describe("the grid of the overview", () => {
     await expect(row).toHaveCount(0);
     await expect(head).toContainText("4 things need you");
     await expect(count(4)).toBeVisible();
-    await expect(head).toContainText("7 of 7 protected");
     const toast = page.getByRole("status").filter({ hasText: `${UNPROTECTED_NAME} will not be backed up` });
     await expect(toast).toBeVisible();
 

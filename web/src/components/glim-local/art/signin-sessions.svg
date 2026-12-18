@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 150" class="glim-art glim-art-scene" aria-hidden="true">
+  <defs>
+    <clipPath id="signin-sessions-clip-1"><rect x="30" y="34" width="110" height="72" rx="10" /></clipPath>
+    <clipPath id="signin-sessions-clip-2"><rect x="20" y="104" width="130" height="14" rx="7" /></clipPath>
+    <clipPath id="signin-sessions-clip-3"><rect x="138" y="58" width="42" height="74" rx="10" /></clipPath>
+    <clipPath id="signin-sessions-clip-4"><path d="M 159.5 21 H 168.5 V 29.5 H 177 V 38.5 H 168.5 V 47 H 159.5 V 38.5 H 151 V 29.5 H 159.5 Z" /></clipPath>
+  </defs>
+  <g id="signin-sessions-laptop" data-part="laptop" class="glim-art-l1"><g clip-path="url(#signin-sessions-clip-1)"><rect x="30" y="34" width="110" height="72" rx="10" class="glim-art-fill-stone-shade" /><polygon points="30,34 140,34 19,106 30,106" class="glim-art-fill-stone" /></g><rect x="40" y="44" width="90" height="52" rx="5" class="glim-art-fill-deep" /><rect x="52" y="56" width="40" height="6" rx="3" class="glim-art-fill-detail" /><rect x="52" y="70" width="28" height="6" rx="3" class="glim-art-fill-detail" /><g clip-path="url(#signin-sessions-clip-2)"><rect x="20" y="104" width="130" height="14" rx="7" class="glim-art-fill-stone-shade" /><polygon points="20,104 150,104 7,118 20,118" class="glim-art-fill-stone" /></g><rect x="70" y="104" width="30" height="5" rx="2.5" class="glim-art-fill-deep" /></g>
+  <g id="signin-sessions-phone" data-part="phone" class="glim-art-l2"><g clip-path="url(#signin-sessions-clip-3)"><rect x="138" y="58" width="42" height="74" rx="10" class="glim-art-fill-stone-shade" /><polygon points="138,58 180,58 134,132 138,132" class="glim-art-fill-stone" /></g><rect x="144" y="68" width="30" height="50" rx="5" class="glim-art-fill-deep" /><rect x="152" y="123" width="14" height="4" rx="2" class="glim-art-fill-deep" /></g>
+  <g id="signin-sessions-plus" data-part="plus" class="glim-art-l5"><g class="glim-art-pop glim-art-idle"><g clip-path="url(#signin-sessions-clip-4)"><path d="M 159.5 21 H 168.5 V 29.5 H 177 V 38.5 H 168.5 V 47 H 159.5 V 38.5 H 151 V 29.5 H 159.5 Z" class="glim-art-fill-accent-shade" /><polygon points="151,21 177,21 151,47" class="glim-art-fill-accent" /></g></g></g>
+</svg>

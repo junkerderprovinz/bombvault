@@ -2,7 +2,7 @@
 // frame and set in motion by the stylesheet, so it stands still wherever
 // motion is off.
 import type { CSSProperties } from "react";
-import { ART, Kit, Lit, Panel, Part } from "../../components/art";
+import { ART, Kit, Lit, Part } from "../../components/art";
 import { InfoBubble } from "../../components/InfoBubble";
 import { useT } from "../../lib/i18n";
 
@@ -104,7 +104,6 @@ export function SandboxPicture({ startTest }: { startTest: boolean }) {
     <figure className="glim-pic glim-scene flex min-w-0 flex-1 basis-64 flex-col gap-2">
       <svg viewBox="0 0 240 100" role="img" aria-label={t("tile.verify.sandboxAlt")} className={ART}>
         <Part name="sandbox" layer={1}>
-          <Panel x={76} y={6} width={160} height={88} />
           <text className="glim-sandbox-word" x="88" y="24">
             {t("tile.verify.sandboxWord")}
           </text>
@@ -169,14 +168,12 @@ export function CryptScene({ sealed }: { sealed: boolean }) {
   const { t } = useT();
   return (
     <div className={`glim-pic glim-scene mx-auto w-full max-w-[680px] ${sealed ? "" : "glim-crypt-open"}`}>
-      <svg viewBox="0 0 480 120" role="img" aria-label={t(sealed ? "tile.crypt.sceneAlt" : "tile.crypt.sceneAltOpen")} className={ART}>
+      <svg viewBox="0 0 480 100" role="img" aria-label={t(sealed ? "tile.crypt.sceneAlt" : "tile.crypt.sceneAltOpen")} className={ART}>
         <Part name="places" layer={1}>
-          <Panel x={8} y={8} width={200} height={86} />
-          <text className="glim-sandbox-caption" x="108" y="112" textAnchor="middle">
+          <text className="glim-sandbox-caption" x="108" y="94" textAnchor="middle">
             {t("tile.crypt.atHome")}
           </text>
-          <Panel x={272} y={8} width={200} height={86} />
-          <text className="glim-sandbox-caption" x="372" y="112" textAnchor="middle">
+          <text className="glim-sandbox-caption" x="372" y="94" textAnchor="middle">
             {t("tile.crypt.location")}
           </text>
         </Part>

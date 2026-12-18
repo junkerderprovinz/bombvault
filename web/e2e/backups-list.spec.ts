@@ -449,8 +449,9 @@ test("every status keeps to one line and the run strips line up, in the longest 
     await settle(page);
     const cells = await rows(page).evaluateAll((all) =>
       all.map((row) => {
-        const status = row.lastElementChild!.getBoundingClientRect();
-        const strip = row.querySelector("[role=img]:not([tabindex])")!.getBoundingClientRect();
+        const stripEl = row.querySelector("[data-testid=run-strip]")!;
+        const status = stripEl.parentElement!.previousElementSibling!.getBoundingClientRect();
+        const strip = stripEl.getBoundingClientRect();
         return { height: Math.round(status.height), width: Math.round(status.width), strip: Math.round(strip.right) };
       }),
     );

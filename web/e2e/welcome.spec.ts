@@ -302,7 +302,7 @@ test("the first backup and the nightly run hold what the first steps found", asy
   await expect(steps.nth(0)).toHaveAttribute("data-state", "done");
 
   // BombVault's own container and the VMs of the section that is off stay out.
-  await expect(page.getByTestId("status-head")).toContainText("0 of 3 protected");
+  await expect(page.locator("[data-testid='protection-row'][data-domain='containers']")).toContainText("0 of 3 protected");
   await page.getByTestId("page-actions").getByRole("button", { name: "Back up everything now" }).click();
   await expect.poll(() => staged.fired()).toBe(true);
 

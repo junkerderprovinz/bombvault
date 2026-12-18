@@ -207,10 +207,10 @@ export function rowStatus(item: BackupItem, openAnomalies: number): RowStatus {
 
 export type RunTone = "ok" | "warn" | "fail" | "none";
 
-export const STRIP_LENGTH = 14;
+export const STRIP_LENGTH = 10;
 
-// A restore changes nothing in the repository, so it takes no square. The
-// newest square is then the run lastRunStatus speaks about.
+// A restore changes nothing in the repository, so it takes no pill. The
+// newest pill is then the run lastRunStatus speaks about.
 const STRIP_KINDS = new Set(["backup", "import"]);
 
 /**

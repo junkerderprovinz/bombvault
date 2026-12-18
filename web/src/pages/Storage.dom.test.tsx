@@ -147,7 +147,7 @@ afterEach(() => {
 });
 
 describe("the list", () => {
-  it("shows where a location is, who uses it and how full it is", async () => {
+  it("shows where a location is and how full it is", async () => {
     listStorageLocations.mockResolvedValue({
       ok: true,
       locations: [
@@ -161,9 +161,9 @@ describe("the list", () => {
 
     const local = row("Local");
     expect(within(local).getByText("/mnt/user/backups/bombvault")).toBeTruthy();
-    expect(local.textContent).toContain("Used by Containers and VMs");
-    expect(within(local).getByText("full in about 33 weeks")).toBeTruthy();
-    expect(within(local).getByText("412.0 GB of 3.5 TB")).toBeTruthy();
+    expect(within(local).getByText("412.0 GB in use")).toBeTruthy();
+    expect(within(local).getByText("3.1 TB of 3.5 TB free")).toBeTruthy();
+    expect(within(local).getByRole("meter").getAttribute("aria-valuenow")).toBe("11");
     expect(within(local).getByLabelText("11 % used. At the growth of the last weeks, full in about 33 weeks.")).toBeTruthy();
   });
 
@@ -177,11 +177,11 @@ describe("the list", () => {
     });
     await renderPage();
 
-    expect(within(row("Local")).getByText("10.0 GB of 100.0 GB")).toBeTruthy();
-    expect(within(row("Local")).queryByText("Size unknown")).toBeNull();
+    expect(within(row("Local")).getByText("90.0 GB of 100.0 GB free")).toBeTruthy();
+    expect(within(row("Local")).queryByText(/Size unknown/)).toBeNull();
     const b2 = row("B2");
-    expect(within(b2).getByText("Size unknown")).toBeTruthy();
-    expect(within(b2).getByText("2.0 GB")).toBeTruthy();
+    expect(within(b2).getByText("2.0 GB · Size unknown")).toBeTruthy();
+    expect(within(b2).queryByRole("meter")).toBeNull();
     expect(
       within(b2).getByLabelText('This storage location does not report how big it is. That is why the "full" line is missing.')
     ).toBeTruthy();
@@ -211,7 +211,7 @@ describe("the list", () => {
     expect(row("Local").querySelector(".glim-badge--warn")?.textContent).toBe("full in about 3 weeks");
   });
 
-  it("says a location is off and that nothing uses it, and names delete protection", async () => {
+  it("says a location is off and names delete protection", async () => {
     listStorageLocations.mockResolvedValue({
       ok: true,
       locations: [location({ enabled: false, protection: { immutable: true, testable: false } })],
@@ -221,7 +221,6 @@ describe("the list", () => {
     const local = row("Local");
     expect(within(local).getByText("Off")).toBeTruthy();
     expect(within(local).getByText("Delete protection")).toBeTruthy();
-    expect(local.textContent).toContain("Not ticked anywhere yet");
     expect(within(local).queryByLabelText(/% used/)).toBeNull();
   });
 

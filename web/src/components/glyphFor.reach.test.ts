@@ -40,6 +40,8 @@ type Gap = { where: string; detail: string };
 
 const gaps: Gap[] = [];
 for (const tag of TAGS) {
+  // The stand-ins copy GlimStone's own buttons, whose keys the package checks.
+  if (tag.file.startsWith("components/glim-local/")) continue;
   // An explicit glyph is the exemption, stated at the call site. A chip never
   // shows a glyph in any mode.
   if (/\bglyph\s*=/.test(tag.props)) continue;

@@ -79,6 +79,9 @@ type settingsExport struct {
 	PlacementDefaults []placementDefaultExport `json:"placementDefaults"`
 	CopyRules         []copyRuleExport         `json:"copyRules"`
 	Credentials       *exportCredentials       `json:"credentials,omitempty"`
+	// BackupKey is the key of this install's backups. It only ever stands in a
+	// file that is locked with a password.
+	BackupKey string `json:"backupKey,omitempty"`
 	// Streaming and Idle are the "Streaming first" and "Idle before backup"
 	// cards, absent from files written before they existed.
 	Streaming *streamingView `json:"streaming,omitempty"`
@@ -259,24 +262,39 @@ func redactedLocations(exp settingsExport) []string {
 }
 
 // handleExportSettings streams the portable settings/off-site/credentials envelope
-// as a downloadable JSON attachment. GET /api/settings/export?includeCredentials=
-// true|false (default false). The body is never logged.
+// as a downloadable JSON attachment. GET /api/settings/export, with an optional
+// X-Settings-Password header. The body is never logged.
 //
 // The plain export carries no secret: toView blanks the metrics/widget tokens,
 // buildSettingsView drops the registry-auth list and the hook commands, and
 // redactExportLocations strips the "user:pass@" a repo location can carry inside
-// its own URL. That last one is the reason this comment used to be wrong — a
-// location was emitted verbatim, and a rest:/s3:/sftp:/b2: location is allowed to
-// hold a live password. With all three closed the plain file is served behind the
+// its own URL. With all three closed the plain file is served behind the
 // session authGate like every other /api route.
 //
-// The CREDENTIALED export is a different animal: it hands out the decrypted S3
-// keys, the restic-REST password, the WHOLE rclone config, the SMTP password and
+// The credentialed export is a different animal: it hands out the decrypted S3
+// keys, the restic-REST password, the whole rclone config, the SMTP password and
 // the Matrix access token. That is the recovery kit's class of payload, so it
 // takes the recovery kit's gate: a paired phone's session does not reach it.
+// The password in X-Settings-Password decides: with one the file carries the
+// credentials and is locked with it. Without one the stored backup password
+// takes its place after a sign-in from moments ago, and with neither the file
+// carries no credentials. An older client's includeCredentials=true only asks
+// for the gate, so it gets the plain file.
 func (h *Handler) handleExportSettings(w http.ResponseWriter, r *http.Request) {
-	withCredentials := truthy(r.URL.Query().Get("includeCredentials"))
-	if withCredentials && !h.requireSignIn(w, r, "exporting settings with credentials") {
+	password := r.Header.Get(settingsPasswordHeader)
+	if password == "" {
+		stored, err := h.storedBackupPassword()
+		if err != nil {
+			writeJSON(w, http.StatusOK, failEnvelope(err))
+			return
+		}
+		if stored != "" && !h.fresh(w, r, "exporting settings with the backup password") {
+			return
+		}
+		password = stored
+	}
+	withCredentials := password != ""
+	if (withCredentials || truthy(r.URL.Query().Get("includeCredentials"))) && !h.requireSignIn(w, r, "exporting settings with credentials") {
 		return
 	}
 
@@ -348,6 +366,7 @@ func (h *Handler) handleExportSettings(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		exp.Credentials = creds
+		h.exportBackupKey(&exp)
 	} else {
 		// No credentials block — so the file must not smuggle one out inside a
 		// repo URL either.
@@ -359,7 +378,7 @@ func (h *Handler) handleExportSettings(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, failEnvelope(err))
 		return
 	}
-	if password := r.Header.Get(settingsPasswordHeader); password != "" {
+	if password != "" {
 		if body, err = lockSettings(body, password); err != nil {
 			writeJSON(w, http.StatusOK, failEnvelope(err))
 			return
@@ -415,9 +434,12 @@ type importSummary struct {
 	CopyRules         *int           `json:"copyRules"`
 	NewTargets        []newTargetRow `json:"newTargets"`
 	// LeftOut are the file's links to targets and repositories that are gone.
-	LeftOut        []leftOut           `json:"leftOut"`
-	Credentials    importCredsPresence `json:"credentials"`
-	SettingsGroups []string            `json:"settingsGroups"`
+	LeftOut     []leftOut           `json:"leftOut"`
+	Credentials importCredsPresence `json:"credentials"`
+	// BackupKey is "same" or "replace" when the file brings a backup key, never
+	// the key itself.
+	BackupKey      string   `json:"backupKey,omitempty"`
+	SettingsGroups []string `json:"settingsGroups"`
 }
 
 // importCredsPresence reports which credential kinds the file carries (never the
@@ -468,6 +490,7 @@ func (h *Handler) handleImportSettings(w http.ResponseWriter, r *http.Request) {
 	apply := truthy(r.URL.Query().Get("apply"))
 	if !apply {
 		summary := summarizeExport(exp)
+		summary.BackupKey = h.importBackupKey(exp)
 		summary.NewTargets = h.svc.importNewTargets(r.Context(), exp)
 		summary.LeftOut = dropped
 		writeJSON(w, http.StatusOK, okEnvelope(map[string]any{
@@ -477,9 +500,21 @@ func (h *Handler) handleImportSettings(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	adopt, err := h.checkImportedBackupKey(r.Context(), exp)
+	if err != nil {
+		importFail(w, err)
+		return
+	}
 	if err := h.applyImport(r.Context(), exp); err != nil {
 		writeJSON(w, http.StatusOK, failEnvelope(err))
 		return
+	}
+	if adopt != nil {
+		if err := h.svc.storeAdoption(adopt); err != nil {
+			writeJSON(w, http.StatusOK, failEnvelope(err))
+			return
+		}
+		log.Print("api: settings import: took over the backup key of the file")
 	}
 	for _, l := range dropped {
 		log.Printf("api: settings import: left out the %s section's link to %q, which is gone", l.Domain, l.ID) //nolint:gosec // G706: the section passed checkImportedPlacement and the id is %q-quoted

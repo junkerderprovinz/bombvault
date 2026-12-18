@@ -162,17 +162,6 @@ export function Crate({ tone, x, y, size }: { tone: Tone; x: number; y: number; 
   );
 }
 
-/** Panel is a place things sit in: a stone tray with a deep well inside it. */
-export function Panel({ x, y, width, height }: { x: number; y: number; width: number; height: number }) {
-  const edge = Math.min(width, height) * 0.07;
-  return (
-    <>
-      <Lit tone="stone" shape={{ x, y, width, height, rx: edge * 2.2 }} />
-      <rect className="glim-art-fill-deep" x={x + edge} y={y + edge} width={width - 2 * edge} height={height - 2 * edge} rx={edge * 1.4} />
-    </>
-  );
-}
-
 /** A small four-pointed sparkle, as GlimStone's pictures light their last
  *  beat with. Once it has popped it twinkles on, swelling and settling on a
  *  beat; a glint beside others takes its own beat, so they never twinkle in

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 150" class="glim-art glim-art-scene" aria-hidden="true">
+  <defs>
+    <clipPath id="signin-two-factor-clip-1"><rect x="68" y="16" width="64" height="120" rx="14" /></clipPath>
+    <clipPath id="signin-two-factor-clip-2"><path d="M 139.5 21 H 148.5 V 29.5 H 157 V 38.5 H 148.5 V 47 H 139.5 V 38.5 H 131 V 29.5 H 139.5 Z" /></clipPath>
+  </defs>
+  <g id="signin-two-factor-phone" data-part="phone" class="glim-art-l1"><g clip-path="url(#signin-two-factor-clip-1)"><rect x="68" y="16" width="64" height="120" rx="14" class="glim-art-fill-stone-shade" /><polygon points="68,16 132,16 62,136 68,136" class="glim-art-fill-stone" /></g><rect x="77" y="30" width="46" height="84" rx="7" class="glim-art-fill-deep" /><rect x="82" y="52" width="10" height="13" rx="3" class="glim-art-fill-detail" /><rect x="95" y="52" width="10" height="13" rx="3" class="glim-art-fill-detail" /><rect x="108" y="52" width="10" height="13" rx="3" class="glim-art-fill-detail" /><rect x="82" y="72" width="10" height="13" rx="3" class="glim-art-fill-detail" /><rect x="95" y="72" width="10" height="13" rx="3" class="glim-art-fill-detail" /><rect x="108" y="72" width="10" height="13" rx="3" class="glim-art-fill-detail" /><rect x="90" y="122" width="20" height="5" rx="2.5" class="glim-art-fill-deep" /></g>
+  <g id="signin-two-factor-plus" data-part="plus" class="glim-art-l5"><g class="glim-art-pop glim-art-idle"><g clip-path="url(#signin-two-factor-clip-2)"><path d="M 139.5 21 H 148.5 V 29.5 H 157 V 38.5 H 148.5 V 47 H 139.5 V 38.5 H 131 V 29.5 H 139.5 Z" class="glim-art-fill-accent-shade" /><polygon points="131,21 157,21 131,47" class="glim-art-fill-accent" /></g></g></g>
+</svg>

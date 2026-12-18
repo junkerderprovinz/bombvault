@@ -5,6 +5,7 @@ import {
   setScheduleCadence,
   setVMScheduleCadence,
   type AnomalyItem,
+  type BackupItem,
   type Container,
   type DeferredBackup,
   type FileSetView,
@@ -479,11 +480,27 @@ function ZFSCards({
   );
 }
 
-function ConfigCard({ settings: stored, hueIndex }: { settings: Settings; hueIndex: number }) {
+function ConfigCard({
+  settings: stored,
+  hueIndex,
+  item,
+}: {
+  settings: Settings;
+  hueIndex: number;
+  item: BackupItem;
+}) {
   const { t } = useT();
   // The card writes the switch itself and shows it from what it is handed.
   const [settings, setSettings] = useState(stored);
-  return <ConfigSettingsCard t={t} settings={settings} setSettings={(update) => setSettings(update)} hueIndex={hueIndex} />;
+  return (
+    <ConfigSettingsCard
+      t={t}
+      settings={settings}
+      setSettings={(update) => setSettings(update)}
+      hueIndex={hueIndex}
+      item={item}
+    />
+  );
 }
 
 /**
@@ -534,7 +551,7 @@ export function SettingsTab({
       )}
       {detail.kind === "zfs" && <ZFSCards dataset={detail.dataset} anomaly={anomaly} onChanged={onChanged} nextHue={nextHue} />}
       {detail.kind === "flash" && <FlashZipExportCard t={t} hueIndex={nextHue()} />}
-      {detail.kind === "config" && <ConfigCard settings={settings} hueIndex={nextHue()} />}
+      {detail.kind === "config" && <ConfigCard settings={settings} hueIndex={nextHue()} item={item} />}
     </>
   );
 }

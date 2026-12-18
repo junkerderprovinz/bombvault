@@ -23,7 +23,7 @@ interface Lock {
 function Harness({ app = APP, lock, onLock = () => {} }: { app?: typeof APP & { installer?: string }; lock?: Lock; onLock?: (on: boolean) => void }) {
   const { t } = useT();
   return (
-    <SettingsPage t={t} app={app} lock={lock} onBack={() => {}} onLanguage={() => {}} onRename={() => {}} onLock={onLock} onFollow={() => {}} onRemoveAll={() => {}} />
+    <SettingsPage t={t} app={app} lock={lock} onBack={() => {}} onLanguage={() => {}} onRename={() => {}} onLock={onLock} onFollow={() => {}} onRemoveAll={() => {}} send={() => {}} />
   );
 }
 

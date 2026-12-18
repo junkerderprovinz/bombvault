@@ -4,19 +4,18 @@ import { EmptyState } from "@glimstone/react/EmptyState";
 import { ActivityLog } from "../../components/ActivityLog";
 import { Badge } from "../../components/Badge";
 import { RunAnomalyBadge } from "../../components/RunAnomalyBadge";
+import { RunDays } from "../../components/RunDays";
+import { RunFigureLine } from "../../components/RunFigureLine";
 import { SelectField } from "../../components/SelectField";
 import { CopyWaitsLink } from "../../components/storage/CopyDecision";
 import { Selector } from "../../components/Selector";
 import type { AnomalyView, Run } from "../../lib/api";
 import type { useT } from "../../lib/i18n";
-import { formatClockTime, formatDuration, formatRecent } from "../../lib/reltime";
+import { formatClockTime, formatDuration } from "../../lib/reltime";
 import { runTargetText, statusLabel, statusTone } from "../../lib/runDisplay";
 import { runKindLabel } from "../../lib/runKind";
-import { isWarningNote } from "../../lib/runReason";
-import { ErrorExplanation } from "../../components/ErrorExplanation";
+import { RunReasonLine } from "../../components/RunReasonLine";
 import { useOpenAnomalies } from "../../lib/useAnomalies";
-import { replicaRunSentence, zfsRollbackTargets } from "../../lib/zfsCodes";
-import { RollbackLine } from "../../components/zfs/replica/RollbackLine";
 import { Card } from "./Card";
 import { dateLocale } from "../../lib/dateLocale";
 import { EmptyArt } from "../../components/emptyArt";
@@ -25,11 +24,10 @@ type T = ReturnType<typeof useT>["t"];
 
 export type HistoryView = "runs" | "log";
 
-/** The word a run's badge carries: what happened, in full. */
-const RESULT: Record<string, "run.statusSuccess" | "run.statusFailed" | "run.statusRunning"> = {
+/** The word a run's dot stands for, for a reader who cannot see the colour. */
+const RESULT: Record<string, "run.statusSuccess" | "run.statusFailed"> = {
   success: "run.statusSuccess",
   failed: "run.statusFailed",
-  running: "run.statusRunning",
 };
 
 const DOT: Record<string, string> = {
@@ -39,41 +37,13 @@ const DOT: Record<string, string> = {
   deferred: "bg-statusWarnSolid",
 };
 
-/** What a run has to add under its line: why it failed, was skipped or
- *  waits, or the note of a successful one. */
-function RunReasonLine({ t, run }: { t: T; run: Run }) {
-  if (!run.error) return null;
-  let tone: string;
-  if (run.status === "failed") tone = "text-statusFail";
-  else if (run.status === "skipped") tone = "text-stone-textMuted";
-  else if (run.status === "deferred") tone = "text-statusWarn";
-  else if (run.status === "success") tone = isWarningNote(run.error) ? "text-statusWarn" : "text-stone-textMuted";
-  else return null;
-  const replicaSentence = run.status === "failed" ? replicaRunSentence(t, run) : null;
-  if (replicaSentence) {
-    return (
-      <span className={`block text-xs wrap-break-word ${tone}`}>
-        {replicaSentence}
-        {zfsRollbackTargets(run.error).map((snapshot) => (
-          <RollbackLine key={snapshot} snapshot={snapshot} />
-        ))}
-      </span>
-    );
-  }
-  return (
-    <ErrorExplanation reason={run.error} code={run.errorCode} className={`block text-xs wrap-break-word text-start ${tone}`} />
-  );
-}
-
 function RunRow({
   t,
-  lang,
   run,
   anomalies,
   onOpen,
 }: {
   t: T;
-  lang: string;
   run: Run;
   /** Open findings raised on this run. */
   anomalies?: AnomalyView[];
@@ -81,47 +51,48 @@ function RunRow({
 }) {
   const kind = runKindLabel(t, run.kind);
   const target = runTargetText(t, run);
-  const span =
-    run.finishedAt == null
-      ? formatClockTime(run.startedAt, false)
-      : `${t("entry.runs.span")
-          .replace("{start}", formatClockTime(run.startedAt, false))
-          .replace("{end}", formatClockTime(run.finishedAt, false))} · ${formatDuration(run.finishedAt - run.startedAt)}`;
+  const flagged = !!anomalies && anomalies.length > 0;
+  const length = run.finishedAt == null ? "" : formatDuration(run.finishedAt - run.startedAt);
+  // The dot says how it went. A run still going, held or left out says it in words too.
   const result = RESULT[run.status];
+  const word = result ? null : statusLabel(run.status, t);
+  const dot = flagged && run.status === "success" ? "bg-statusWarnSolid" : (DOT[run.status] ?? "bg-stone-surface3");
   return (
-    <li className="relative flex items-center gap-3 rounded-control border-t border-stone-border px-1.5 py-2.5 first:border-t-0 hover:bg-hover">
-      <span aria-hidden="true" className={`h-2 w-2 flex-none rounded-full ${DOT[run.status] ?? "bg-stone-surface3"}`} />
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-sm">
-          {/* The button's box is stretched over the row, so the whole row
-              opens the run while a screen reader hears one named button. */}
-          <button
-            type="button"
-            onClick={onOpen}
-            className="min-w-0 truncate text-start font-semibold text-stone-text after:absolute after:inset-0 after:rounded-control focus-visible:outline-none focus-visible:after:outline-solid focus-visible:after:outline-2 focus-visible:after:outline-(--focus-ring)"
-          >
-            {target}
-          </button>
-          <span className="text-stone-textMuted">{kind}</span>
+    <li
+      className="relative flex flex-wrap items-center gap-x-4 gap-y-0.5 px-4 py-2 hover:bg-hover sm:grid sm:min-h-11 sm:grid-cols-[auto_minmax(6rem,16rem)_minmax(0,1fr)_4.5rem_3.5rem]"
+    >
+      <span aria-hidden="true" className={`h-[7px] w-[7px] flex-none rounded-full ${dot}${run.status === "running" ? " glim-live" : ""}`} />
+      {result && <span className="sr-only">{t(result)}</span>}
+      <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 text-sm">
+        {/* The button's box is stretched over the row, so the whole row
+            opens the run while a screen reader hears one named button. */}
+        <button
+          type="button"
+          onClick={onOpen}
+          className="min-w-0 truncate text-start font-semibold text-stone-text after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-solid focus-visible:after:outline-2 focus-visible:after:outline-(--focus-ring)"
+        >
+          {target}
+        </button>
+        <span className="flex-none text-stone-textMuted">{kind}</span>
+      </span>
+      <span className="flex min-w-0 flex-col gap-0.5 text-subline max-sm:order-last max-sm:basis-full max-sm:ps-[calc(7px+1rem)]">
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          {run.status !== "failed" && <RunFigureLine run={run} flagged={flagged} />}
+          {word && <Badge tone={statusTone(run.status)} size="small">{word}</Badge>}
           <span className="relative z-10">
             <RunAnomalyBadge findings={anomalies} t={t} />
           </span>
-        </div>
-        <span dir="ltr" className="text-xs tabular-nums text-stone-textMuted text-start">
-          {span}
         </span>
         <RunReasonLine t={t} run={run} />
         {run.copyWaits && (
-          <span className="relative z-10 flex flex-wrap items-baseline gap-x-2 text-xs text-statusWarn">
+          <span className="relative z-10 flex flex-wrap items-baseline gap-x-2 text-statusWarn">
             {t("copyDecision.runNote")}
             <CopyWaitsLink run={run} />
           </span>
         )}
-      </div>
-      <div className="flex flex-none items-center gap-3 max-md:flex-col max-md:items-end max-md:gap-1">
-        <Badge tone={statusTone(run.status)}>{result ? t(result) : statusLabel(run.status, t)}</Badge>
-        <span className="text-xs tabular-nums text-stone-textMuted">{formatRecent(run.finishedAt ?? run.startedAt, lang)}</span>
-      </div>
+      </span>
+      <span className="text-end text-subline tabular-nums text-stone-textSub">{length}</span>
+      <span className="text-end text-subline font-medium tabular-nums text-stone-text">{formatClockTime(run.startedAt, false)}</span>
     </li>
   );
 }
@@ -154,12 +125,11 @@ function RunList({
   if (failed && runs.length === 0) return <p className="text-sm text-statusFail">{t("dashboard.loadRunsFailed")}</p>;
   if (runs.length === 0) return <EmptyState nested glyph={<EmptyArt name="runs" />} title={t("dashboard.noRuns")} />;
   return (
-    <div className="flex flex-col gap-2 glim-content-fade">
-      <ul className="flex max-h-[26rem] flex-col overflow-y-auto pe-1 [[data-sized]_&]:max-h-none">
-        {shown.map((run) => (
-          <RunRow key={run.id} t={t} lang={lang} run={run} anomalies={byRunId.get(run.id)} onOpen={() => onOpenRun(run)} />
-        ))}
-      </ul>
+    <div className="glim-content-fade max-h-[34rem] overflow-y-auto pe-1 [[data-sized]_&]:max-h-none">
+      <RunDays
+        runs={shown}
+        renderRun={(run) => <RunRow key={run.id} t={t} run={run} anomalies={byRunId.get(run.id)} onOpen={() => onOpenRun(run)} />}
+      />
     </div>
   );
 }

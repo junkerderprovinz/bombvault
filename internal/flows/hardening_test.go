@@ -3,11 +3,16 @@
 package flows
 
 import (
+	"bytes"
+	"io"
 	"net/http"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"filippo.io/age"
+	"filippo.io/age/armor"
 )
 
 func TestABackupBehindALinkOutOfTheMountStopsAndSaysWhy(t *testing.T) {
@@ -80,7 +85,19 @@ func TestAHiddenLocationMovesUnderItsPassword(t *testing.T) {
 		f.errorf("after the edit the list shows %v, want %s", got, moved)
 	}
 	f.b.signIn()
-	_, stored := f.b.send("GET", "/api/settings/export?includeCredentials=true", nil)
+	_, locked := f.b.send("GET", "/api/settings/export?includeCredentials=true", nil, "X-Settings-Password", "flow password")
+	identity, err := age.NewScryptIdentity("flow password")
+	if err != nil {
+		t.Fatal(err)
+	}
+	opened, err := age.Decrypt(armor.NewReader(bytes.NewReader(locked)), identity)
+	if err != nil {
+		t.Fatalf("open the locked export: %v", err)
+	}
+	stored, err := io.ReadAll(opened)
+	if err != nil {
+		t.Fatal(err)
+	}
 	if !strings.Contains(string(stored), "rest:https://bob:inventedpw@127.0.0.1:9/moved") {
 		f.errorf("the stored location lost its password or did not move: %s", stored)
 	}

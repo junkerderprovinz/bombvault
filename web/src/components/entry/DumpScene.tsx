@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { useT } from "../../lib/i18n";
 import { IconPause } from "../glyphs";
-import { ART, Kit, Panel, Part } from "../art";
+import { ART, Kit, Part } from "../art";
 import { InfoBubble } from "../InfoBubble";
 
 function Chip({ className = "", children }: { className?: string; children: ReactNode }) {
@@ -72,7 +72,6 @@ export function DumpScene({ on, stops }: { on: boolean; /** The container is sto
         className={`mx-auto block w-full max-w-[460px] overflow-visible ${ART}`}
       >
         <Part name="repository">
-          <Panel x={184} y={32} width={116} height={106} />
           <foreignObject x="184" y="14" width="116" height="16">
             <div className="flex h-full items-center justify-end text-[9px] leading-none text-stone-textSub">
               {t("entry.settings.repository")}

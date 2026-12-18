@@ -6,8 +6,8 @@ import { useToast } from "../../lib/toast";
 import { useDebouncedSave } from "../../lib/useDebouncedSave";
 import { useReveal } from "../../lib/useReveal";
 import { Card, ToggleRow } from "../../pages/settings/shared";
-import { NumberField } from "../NumberField";
-import { RateField } from "../RateField";
+import { UnitField } from "../glim-local/UnitField";
+import { RateHint } from "../RateField";
 import { RevealInput } from "../RevealInput";
 import { SelectField } from "../SelectField";
 import { Selector } from "../Selector";
@@ -184,15 +184,15 @@ export function DeferralCard({
         )}
         {preset !== "" && (
           <>
-            <SettingRow label={t("deferral.paused")} hint={t("deferral.pausedHint")} htmlFor={`${uid}-paused`} narrow>
-              <NumberField
+            <SettingRow label={t("unitFields.paused")} hint={t("deferral.pausedHint")} htmlFor={`${uid}-paused`} narrow>
+              <UnitField
                 id={`${uid}-paused`}
                 min={0}
                 max={1440}
                 value={policy.pausedMin}
-                onChange={(e) => change({ pausedMin: parseInt(e.target.value, 10) || 0 })}
-                wrapperClassName="w-28"
-                className={FIELD}
+                label={t("unitFields.paused")}
+                unit={t("unitFields.unitMin")}
+                onChange={(n) => change({ pausedMin: Math.min(1440, Math.max(0, n)) })}
               />
             </SettingRow>
             <div className="py-3">
@@ -215,43 +215,44 @@ export function DeferralCard({
         </div>
         {netOn && (
           <>
-            <SettingRow label={t("deferral.netKiB")} hint={t("deferral.netKiBHint")} htmlFor={`${uid}-kib`} narrow>
-              <RateField
+            <SettingRow label={t("unitFields.netKiB")} hint={t("deferral.netKiBHint")} htmlFor={`${uid}-kib`} narrow>
+              <RateHint kib={policy.netKiB} />
+              <UnitField
                 id={`${uid}-kib`}
                 min={1}
                 max={1 << 20}
                 value={policy.netKiB}
-                onChange={(e) => {
-                  const kib = Math.max(1, parseInt(e.target.value, 10) || 1);
+                label={t("unitFields.netKiB")}
+                unit="KiB/s"
+                onChange={(n) => {
+                  const kib = Math.min(1 << 20, Math.max(1, n));
                   setLastKiB(kib);
                   change({ netKiB: kib });
                 }}
-                wrapperClassName="w-32"
-                className={FIELD}
               />
             </SettingRow>
-            <SettingRow label={t("deferral.netMin")} hint={t("deferral.netMinHint")} htmlFor={`${uid}-netmin`} narrow>
-              <NumberField
+            <SettingRow label={t("unitFields.netMin")} hint={t("deferral.netMinHint")} htmlFor={`${uid}-netmin`} narrow>
+              <UnitField
                 id={`${uid}-netmin`}
                 min={1}
                 max={60}
                 value={policy.netMin}
-                onChange={(e) => change({ netMin: parseInt(e.target.value, 10) || 1 })}
-                wrapperClassName="w-28"
-                className={FIELD}
+                label={t("unitFields.netMin")}
+                unit={t("unitFields.unitMin")}
+                onChange={(n) => change({ netMin: Math.min(60, Math.max(1, n)) })}
               />
             </SettingRow>
           </>
         )}
-        <SettingRow label={t("deferral.retryMin")} hint={t("deferral.retryMinHint")} htmlFor={`${uid}-retry`} newId="deferral-retry" narrow>
-          <NumberField
+        <SettingRow label={t("unitFields.retryMin")} hint={t("deferral.retryMinHint")} htmlFor={`${uid}-retry`} newId="deferral-retry" narrow>
+          <UnitField
             id={`${uid}-retry`}
             min={5}
             max={720}
             value={policy.retryMin}
-            onChange={(e) => change({ retryMin: parseInt(e.target.value, 10) || 5 })}
-            wrapperClassName="w-28"
-            className={FIELD}
+            label={t("unitFields.retryMin")}
+            unit={t("unitFields.unitMin")}
+            onChange={(n) => change({ retryMin: Math.min(720, Math.max(5, n)) })}
           />
         </SettingRow>
         <div className="py-3">
@@ -279,15 +280,15 @@ export function DeferralCard({
             />
           </SettingRow>
         )}
-        <SettingRow label={t("idle.maxHours")} hint={t("deferral.maxHoursHint")} htmlFor={`${uid}-hours`} narrow>
-          <NumberField
+        <SettingRow label={t("unitFields.maxHours")} hint={t("deferral.maxHoursHint")} htmlFor={`${uid}-hours`} narrow>
+          <UnitField
             id={`${uid}-hours`}
             min={1}
             max={168}
             value={policy.maxHours}
-            onChange={(e) => change({ maxHours: parseInt(e.target.value, 10) || 1 })}
-            wrapperClassName="w-28"
-            className={FIELD}
+            label={t("unitFields.maxHours")}
+            unit={t("unitFields.unitHours")}
+            onChange={(n) => change({ maxHours: Math.min(168, Math.max(1, n)) })}
           />
         </SettingRow>
         <SettingRow label={t("deferral.atDeadline")} hint={t("deferral.atDeadlineHint")}>

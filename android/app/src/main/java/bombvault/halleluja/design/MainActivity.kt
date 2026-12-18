@@ -15,6 +15,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
 import android.provider.Settings
+import android.util.Base64
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
@@ -54,7 +55,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.ByteArrayOutputStream
 import java.io.IOException
+import java.io.InputStream
 import java.util.Locale
 import javax.net.ssl.SSLException
 
@@ -111,6 +114,17 @@ class MainActivity : ComponentActivity() {
         chooser = null
     }
 
+    private val pickSettings = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        handedOff = false
+        if (uri != null) readSettings(uri)
+    }
+
+    /** The settings file picked and waiting for its password or the twelve words. */
+    private var restoring: SettingsFile.Parsed? = null
+
+    /** The step of a restore the launcher shows: password, words, or what came of it. */
+    private var restoreStep: JSONObject? = null
+
     /** Set once Android stops asking for the camera, so the next tap opens its settings page instead. */
     private var cameraBlocked = false
 
@@ -147,6 +161,8 @@ class MainActivity : ComponentActivity() {
     private var lockOn: Boolean
         get() = look.getBoolean("lock", false)
         set(on) = look.edit().putBoolean("lock", on).apply()
+
+    private val backup by lazy { Backup(servers, pairing, look) }
 
     private fun deviceSecure() = getSystemService(KeyguardManager::class.java)?.isDeviceSecure ?: false
 
@@ -551,6 +567,18 @@ class MainActivity : ComponentActivity() {
                     )
                 }
             }
+            "exportSettings" -> exportSettings(msg.optString("password"), msg.optJSONObject("launcher"))
+            "restoreSettings" -> {
+                handedOff = true
+                pickSettings.launch(arrayOf("*/*"))
+            }
+            "restorePassword" -> unlockSettings(msg.optString("password"))
+            "restoreWords" -> restoreFromWords(msg.optString("words"))
+            "restoreCancel" -> {
+                restoring = null
+                restoreStep = null
+                pushState()
+            }
             "lock" -> setLock(msg.optBoolean("on"))
             "deviceName" -> {
                 pairing.rename(msg.getString("name").trim())
@@ -586,6 +614,119 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /** Writes the settings file to Downloads. An empty [password] leaves the pairing secrets out. */
+    private fun exportSettings(password: String, launcher: JSONObject?) {
+        val chars = password.toCharArray().takeIf { it.isNotEmpty() }
+        val values = launcher?.let { o -> o.keys().asSequence().associateWith { o.getString(it) } } ?: emptyMap()
+        lifecycleScope.launch {
+            try {
+                withContext(Dispatchers.Default) {
+                    val text = backup.export(values, chars)
+                    Downloads.fromPage(this@MainActivity, SETTINGS_FILE, "application/json", Base64.encodeToString(text.toByteArray(), Base64.NO_WRAP))
+                }
+                toast(getString(R.string.saved, SETTINGS_FILE))
+            } catch (e: IOException) {
+                toast(getString(R.string.save_failed, e.message ?: e.javaClass.simpleName))
+            } catch (_: OutOfMemoryError) {
+                toast(getString(R.string.save_failed, "out of memory"))
+            }
+        }
+    }
+
+    private fun readSettings(uri: Uri) {
+        lifecycleScope.launch {
+            val text = withContext(Dispatchers.IO) {
+                try {
+                    contentResolver.openInputStream(uri)?.use { readCapped(it, SETTINGS_MAX) }?.let(::String)
+                } catch (_: IOException) {
+                    null
+                }
+            }
+            val parsed = try {
+                SettingsFile.parse(text ?: throw SettingsFile.Refused(SettingsFile.Why.Broken))
+            } catch (e: SettingsFile.Refused) {
+                finishRestore(JSONObject().put("stage", "refused").put("why", e.why.name.lowercase()))
+                return@launch
+            }
+            restoring = parsed
+            when {
+                parsed.locked -> askRestore(JSONObject().put("stage", "password"))
+                parsed.needsWords -> askRestore(JSONObject().put("stage", "words"))
+                else -> finishRestore(applied(parsed, emptyMap()))
+            }
+        }
+    }
+
+    /** All of [input], or null when it is longer than [max] bytes. */
+    private fun readCapped(input: InputStream, max: Int): ByteArray? {
+        val out = ByteArrayOutputStream()
+        val chunk = ByteArray(8192)
+        while (true) {
+            val n = input.read(chunk)
+            if (n < 0) return out.toByteArray()
+            if (out.size() + n > max) return null
+            out.write(chunk, 0, n)
+        }
+    }
+
+    private fun askRestore(step: JSONObject) {
+        restoreStep = step
+        pushState()
+    }
+
+    /** Tells the launcher how a restore ended, and lets go of the file. */
+    private fun finishRestore(step: JSONObject) {
+        restoring = null
+        restoreStep = step
+        pushState()
+        restoreStep = null
+    }
+
+    private fun unlockSettings(password: String) {
+        val parsed = restoring ?: return
+        lifecycleScope.launch {
+            val secrets = try {
+                withContext(Dispatchers.Default) { parsed.unlock(password.toCharArray()) }
+            } catch (_: SettingsFile.WrongPassword) {
+                askRestore(JSONObject().put("stage", "password").put("wrong", true))
+                return@launch
+            } catch (_: SettingsFile.Refused) {
+                finishRestore(JSONObject().put("stage", "refused").put("why", "broken"))
+                return@launch
+            } catch (_: OutOfMemoryError) {
+                finishRestore(JSONObject().put("stage", "refused").put("why", "broken"))
+                return@launch
+            }
+            finishRestore(applied(parsed, secrets))
+        }
+    }
+
+    private fun restoreFromWords(words: String) {
+        val parsed = restoring ?: return
+        val secret = Phrase(this).decode(words).getOrElse {
+            val reason = when (val why = (it as Phrase.Refused).reason) {
+                is PhraseError.WordCount -> JSONObject().put("reason", "count").put("count", why.count)
+                is PhraseError.UnknownWord -> JSONObject().put("reason", "word").put("word", why.word).put("position", why.position)
+                PhraseError.Checksum -> JSONObject().put("reason", "checksum")
+            }
+            askRestore(JSONObject().put("stage", "words").put("error", reason))
+            return
+        }
+        finishRestore(applied(parsed, mapOf("secret" to Base64.encodeToString(secret, Base64.NO_WRAP))))
+    }
+
+    /** Puts a settings file in, and returns the step that carries the launcher's own preferences back to it. */
+    private fun applied(parsed: SettingsFile.Parsed, secrets: Map<String, String>): JSONObject {
+        backup.merge(parsed.backup, secrets)
+        parsed.backup.phone["oled"]?.let(::applyOled)
+        parsed.backup.phone["quiet"]?.let(::applyQuiet)
+        if (parsed.backup.phone["lock"] == true && deviceSecure()) {
+            lockOn = true
+            checkLock()
+        }
+        return JSONObject().put("stage", "done").put("launcher", JSONObject(parsed.backup.launcher))
+    }
+
     private fun applyOled(on: Boolean) {
         oled = on
         tellDevice()
@@ -608,6 +749,7 @@ class MainActivity : ComponentActivity() {
             .put("camera", cameraAllowed())
             .put("lock", JSONObject().put("on", lockOn).put("available", deviceSecure()))
             .put("app", appInfo())
+            .put("backup", JSONObject().apply { restoreStep?.let { put("restore", it) } })
         problem?.let { state.put("problem", it) }
         pairError?.let { state.put("pairError", it) }
         launcher?.postMessage(state.toString())
@@ -837,6 +979,11 @@ class MainActivity : ComponentActivity() {
 
         /** What runs on a member, asked over the group. */
         private const val ACTIVITY = "/api/group/peer/activity"
+
+        private const val SETTINGS_FILE = "bombvault-settings.json"
+
+        // A settings file is a few kilobytes; a bigger one is not ours.
+        private const val SETTINGS_MAX = 1 shl 20
 
         // A server at home answers its own address well within this.
         private const val HEAD_START_MS = 1000L

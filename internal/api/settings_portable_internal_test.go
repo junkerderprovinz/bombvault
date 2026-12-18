@@ -94,6 +94,10 @@ func seedSource(t *testing.T, h *Handler, st *store.Repo) {
 }
 
 // doExport runs the export handler and returns the raw body and the decoded envelope.
+// doExportPassword locks the credentialed exports doExport asks for. The helper
+// opens them again so tests read the plain envelope.
+const doExportPassword = "export test password"
+
 func doExport(t *testing.T, h *Handler, query string) ([]byte, settingsExport) {
 	t.Helper()
 	rec := httptest.NewRecorder()
@@ -101,11 +105,21 @@ func doExport(t *testing.T, h *Handler, query string) ([]byte, settingsExport) {
 	if signedIn := sessionOf(h); signedIn != nil {
 		r.Header = signedIn
 	}
+	locked := strings.Contains(query, "includeCredentials=true")
+	if locked {
+		r.Header.Set(settingsPasswordHeader, doExportPassword)
+	}
 	h.handleExportSettings(rec, r)
 	if rec.Code != http.StatusOK {
 		t.Fatalf("export status = %d", rec.Code)
 	}
 	body := rec.Body.Bytes()
+	if locked {
+		var err error
+		if body, err = unlockSettings(body, doExportPassword); err != nil {
+			t.Fatalf("open the locked export: %v", err)
+		}
+	}
 	var exp settingsExport
 	if err := json.Unmarshal(body, &exp); err != nil {
 		t.Fatalf("decode export: %v (body=%s)", err, body)

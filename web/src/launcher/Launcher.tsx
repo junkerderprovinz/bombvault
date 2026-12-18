@@ -26,6 +26,7 @@ import {
 } from "./bridge";
 import { adopt, following } from "./look";
 import { PairPage } from "./PairPage";
+import { WelcomeRestore } from "./SettingsBackup";
 import { PageTop } from "./PageTop";
 import { LanguagePage, SettingsPage } from "./SettingsPage";
 import { EmptyArt } from "../components/emptyArt";
@@ -254,6 +255,8 @@ export function Launcher({ bridge }: { bridge: Bridge }) {
           bridge.send({ op: "removeAll" });
           back();
         }}
+        backup={state.backup}
+        send={bridge.send}
       />
     );
   }
@@ -288,7 +291,10 @@ export function Launcher({ bridge }: { bridge: Bridge }) {
       )}
 
       {state.servers.length === 0 ? (
-        <EmptyState glyph={<EmptyArt name="server" />} title={t("launcher.empty")} />
+        <>
+          <EmptyState glyph={<EmptyArt name="server" />} title={t("launcher.empty")} />
+          {state.backup && <WelcomeRestore t={t} restore={state.backup.restore} send={bridge.send} />}
+        </>
       ) : (
         <>
           <ActivityCard t={t} lines={logged.slice(-LOG_LINES)} onOpen={() => show("activity")} />
