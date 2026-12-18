@@ -64,6 +64,16 @@ const TO_CONTAINER_SETTINGS: WayStep[] = ["/backups", "container", { within: "en
 /** Every release that brought something new, newest first. */
 export const RELEASES: Release[] = [
   {
+    version: "10.9.4",
+    changes: [
+      { id: "android-settings-export", text: "whatsNew.androidSettingsExport" },
+      { id: "backup-password", text: "whatsNew.backupPassword" },
+      { id: "backup-key-shown", text: "whatsNew.backupKeyShown" },
+      { id: "have-backups", text: "whatsNew.haveBackups" },
+      { id: "network-disk-images", text: "whatsNew.networkDiskImages" },
+    ],
+  },
+  {
     version: "10.9.3",
     changes: [
       { id: "more-as-buttons", text: "whatsNew.moreAsButtons" },

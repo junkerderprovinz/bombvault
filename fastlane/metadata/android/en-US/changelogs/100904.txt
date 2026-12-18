@@ -1,1 +1,1 @@
-BombVault 10.9.4 brings small fixes. Nothing changes in how you use the Android app.
+BombVault 10.9.4 lets you save your settings to a file on the phone and bring them back. With a password, passwords and credentials go into the file encrypted too.

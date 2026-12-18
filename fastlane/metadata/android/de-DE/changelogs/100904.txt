@@ -1,1 +1,1 @@
-BombVault 10.9.4 bringt kleine Korrekturen. An der Bedienung der Android-App ändert sich nichts.
+Mit BombVault 10.9.4 kannst du deine Einstellungen in eine Datei auf dem Handy sichern und wieder einlesen. Mit Passwort kommen auch Passwörter und Zugangsdaten verschlüsselt mit.
