@@ -3238,7 +3238,6 @@ const es: Partial<Translations> = {
   "relay.diagramYourNetwork": "Tu red",
   "relay.diagramOtherNetwork": "Otra red",
   "relay.pic.selfHosted": "Alojamiento propio",
-  "relay.pic.direct": "Dos BombVault de la misma red hablan directamente. Un tercero en otra red no es accesible sin repetidor.",
   "relay.pic.instance": "Un BombVault hace él mismo de repetidor y pasa los mensajes a la instancia de la otra red. Solo las dos instancias tienen las claves.",
   "relay.pic.relay": "Dos instancias en redes distintas hablan a través del repetidor. Solo las dos instancias tienen las claves.",
   "receiver.member": "Instancia emisora",
@@ -5488,7 +5487,6 @@ const es: Partial<Translations> = {
   "whatsNew.zfsServerMount": "Montar solo lectura en el servidor monta allí las réplicas después de cada ejecución, para que puedas leer y copiar los archivos en el servidor.",
   "fleet.kindAndroid": "App de Android",
   "pairing.qrCaption": "Escanea este código con la app de BombVault para emparejar un teléfono.",
-  "pairing.phoneNeedsRelay": "La app de BombVault solo se empareja mediante un repetidor. Mientras esta instancia no use ninguno, ningún teléfono puede unirse al grupo.",
 
   // Shared repository
   "whatsNew.sharedRepo": "Una instancia con servidor receptor puede tener un repositorio compartido para su grupo. Las demás piden unirse, tú las dejas entrar en la página Instancias, y solo este servidor lo poda.",

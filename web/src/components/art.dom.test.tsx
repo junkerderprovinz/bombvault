@@ -84,7 +84,6 @@ const ROUTES: [string, ReactNode][] = [
   ["the route over ParleyPort", <Route form="project" />],
   ["the route over an own relay", <Route form="own" />],
   ["the route over an instance", <Route form="instance" />],
-  ["the route without a relay", <Route form="off" />],
 ];
 
 function scenes(picture: ReactNode): SVGSVGElement[] {

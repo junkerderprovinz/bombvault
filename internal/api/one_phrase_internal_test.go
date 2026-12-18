@@ -60,7 +60,7 @@ func TestTheGroupsPhraseIsTheFortressPhraseToo(t *testing.T) {
 func TestTheGroupSaysWhetherItsPhraseWasMadeHere(t *testing.T) {
 	a := newInstance(t, "cellar", strings.Repeat("a1", 32))
 	t.Cleanup(a.svc.CloseFortress)
-	a.do(t, http.MethodPut, "/api/group/relay", map[string]any{"mode": "off"})
+	a.do(t, http.MethodPut, "/api/group/relay", map[string]any{"mode": "own"})
 	words := createGroupPhrase(t, a)
 	if _, view := a.do(t, http.MethodGet, "/api/group", nil); view["createdHere"] != true {
 		t.Fatalf("the group of a phrase made here = %v", view)
@@ -68,7 +68,7 @@ func TestTheGroupSaysWhetherItsPhraseWasMadeHere(t *testing.T) {
 
 	b := newInstance(t, "attic", strings.Repeat("b2", 32))
 	t.Cleanup(b.svc.CloseFortress)
-	b.do(t, http.MethodPut, "/api/group/relay", map[string]any{"mode": "off"})
+	b.do(t, http.MethodPut, "/api/group/relay", map[string]any{"mode": "own"})
 	if _, out := b.do(t, http.MethodPost, "/api/group/join", map[string]any{"phrase": words}); out["ok"] != true || out["createdHere"] != false {
 		t.Fatalf("the group of entered words = %v", out)
 	}

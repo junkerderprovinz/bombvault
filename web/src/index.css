@@ -5660,16 +5660,6 @@ a.glim-version-license {
   :root:not([data-motion="off"]) .glim-letter-back .glim-letter-size {
     animation-delay: calc(var(--letter-loop) / 2);
   }
-  :root:not([data-motion="off"]) .glim-letter-refused {
-    transform-box: fill-box;
-    transform-origin: center;
-    rotate: 1deg;
-    animation: glim-letter-refused calc(var(--motion-scene-dur, 6s) / 2) linear infinite;
-  }
-  :root:not([data-motion="off"]) .glim-route-refusal {
-    rotate: 1deg;
-    animation: glim-route-refusal calc(var(--motion-scene-dur, 6s) / 2) linear infinite;
-  }
   :root:not([data-motion="off"]) .glim-relay-ring {
     rotate: 1deg;
     animation: glim-relay-ring calc(var(--motion-scene-dur, 6s) / 2) linear infinite backwards;
@@ -9772,18 +9762,6 @@ a.glim-version-license {
   stroke-linecap: round;
   stroke-dasharray: 3 5;
 }
-.glim-route-cross {
-  fill: none;
-  stroke: var(--status-fail-solid);
-  stroke-width: 2.4;
-  stroke-linecap: round;
-}
-.glim-route-refusal {
-  fill: none;
-  stroke: var(--status-fail-solid);
-  stroke-width: 2;
-  opacity: 0;
-}
 .glim-letter { opacity: 0; }
 
 /* A letter covers about 457 units of its picture in one pass of the scene,
@@ -9823,18 +9801,6 @@ a.glim-version-license {
 @keyframes glim-letter-grow {
   0%, 26%     { transform: scale(.3); }
   28.5%, 100% { transform: none; }
-}
-/* Without a relay a letter to the other network stops at the cross. */
-@keyframes glim-letter-refused {
-  0%        { opacity: 0; transform: translateX(-10px); }
-  2%        { opacity: 1; }
-  8%, 30%   { opacity: 1; transform: translateX(8px); }
-  42%, 100% { opacity: 0; transform: translateX(8px); }
-}
-@keyframes glim-route-refusal {
-  0%, 7%    { opacity: 0; transform: none; }
-  9%        { opacity: .7; transform: none; }
-  28%, 100% { opacity: 0; transform: scale(2.7); }
 }
 /* The relay answers a letter that arrives with a ring and a small hop. */
 @keyframes glim-relay-ring {

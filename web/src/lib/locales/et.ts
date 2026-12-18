@@ -2004,7 +2004,6 @@ const et: Partial<Translations> = {
   "relay.diagramYourNetwork": "Sinu võrk",
   "relay.diagramOtherNetwork": "Teine võrk",
   "relay.pic.selfHosted": "Ise majutatud",
-  "relay.pic.direct": "Kaks BombVaulti samas võrgus räägivad otse. Kolmandat teises võrgus ei saa ilma edastajata kätte.",
   "relay.pic.instance": "Üks BombVault on ise edastaja ja annab sõnumid edasi teise võrgu eksemplarile. Võtmed on ainult kahel eksemplaril.",
   "relay.pic.relay": "Kaks eksemplari eri võrkudes räägivad edastaja kaudu. Võtmed on ainult kahel eksemplaril.",
   "receiver.member": "Saatev eksemplar",
@@ -5501,7 +5500,6 @@ const et: Partial<Translations> = {
   "whatsNew.zfsServerMount": "Haakimine serveris ainult lugemiseks haagib replikad seal pärast iga käivitust, et saaksid faile serveris lugeda ja kopeerida.",
   "fleet.kindAndroid": "Androidi rakendus",
   "pairing.qrCaption": "Skanni seda koodi BombVault rakendusega, et siduda telefon.",
-  "pairing.phoneNeedsRelay": "BombVault rakendus seob ainult edastaja kaudu. Kuni see eksemplar ühtki edastajat ei kasuta, ei saa ükski telefon gruppi liituda.",
 
   // Shared repository
   "whatsNew.sharedRepo": "Vastuvõtuserveriga eksemplar saab hoida oma grupi jaoks üht ühist hoidlat. Teised paluvad liituda, sina lased nad lehel Eksemplarid sisse ja ainult see server puhastab seda.",

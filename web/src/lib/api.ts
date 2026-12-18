@@ -7258,7 +7258,7 @@ export interface LeftBehindMember {
   kind?: string;
 }
 
-export type RelayMode = "project" | "own" | "off";
+export type RelayMode = "project" | "own";
 
 export interface RelayState {
   mode: RelayMode;

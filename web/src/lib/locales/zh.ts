@@ -3231,7 +3231,6 @@ const zh: Partial<Translations> = {
   "relay.diagramYourNetwork": "你的网络",
   "relay.diagramOtherNetwork": "其他网络",
   "relay.pic.selfHosted": "自行托管",
-  "relay.pic.direct": "同一网络中的两个 BombVault 直接通信。另一个网络中的第三个在没有中继时无法访问。",
   "relay.pic.instance": "一个 BombVault 自己充当中继，把消息转发给另一个网络中的实例。密钥只在这两台实例上。",
   "relay.pic.relay": "不同网络中的两台实例通过中继通信。密钥只在这两台实例上。",
   "receiver.member": "发送方实例",
@@ -5481,7 +5480,6 @@ const zh: Partial<Translations> = {
   "whatsNew.zfsServerMount": "“在服务器上以只读方式挂载”会在每次运行后把副本挂载到服务器上，这样你可以直接在服务器上读取和复制文件。",
   "fleet.kindAndroid": "Android 应用",
   "pairing.qrCaption": "用 BombVault 应用扫描这个码来配对手机。",
-  "pairing.phoneNeedsRelay": "BombVault 应用只能通过中继配对。只要这个实例没有使用中继，就没有手机能加入这个群组。",
   // Shared repository
   "whatsNew.sharedRepo": "拥有接收服务器的实例可以为它的组保存一个共享仓库。其他实例申请加入，你在“实例”页面让它们进来，而只有这台服务器负责清理。",
   "whatsNew.sharedRepoMember": "“实例”页面会列出这台服务器复制到的共享仓库，以及由谁清理、还有谁在里面。添加存储位置时，可以在“来自你的组”下申请加入。",

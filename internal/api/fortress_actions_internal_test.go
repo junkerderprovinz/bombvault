@@ -19,7 +19,7 @@ func newFortressSvc(t *testing.T) (*Service, *store.Repo) {
 	st := newTestStore(t)
 	// The fortress takes the group's relay, and a test must not dial the
 	// project's.
-	if err := st.SetGroupRelay("off", "", false); err != nil {
+	if err := st.SetGroupRelay("own", "", false); err != nil {
 		t.Fatal(err)
 	}
 	return NewService(config.Config{DataDir: t.TempDir(), AppKey: strings.Repeat("c3", 32)}, st, nil, nil, nil), st

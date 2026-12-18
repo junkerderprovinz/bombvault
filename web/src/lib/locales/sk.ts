@@ -2004,7 +2004,6 @@ const sk: Partial<Translations> = {
   "relay.diagramYourNetwork": "Tvoja sieť",
   "relay.diagramOtherNetwork": "Iná sieť",
   "relay.pic.selfHosted": "Vlastný hosting",
-  "relay.pic.direct": "Dva BombVaulty v rovnakej sieti spolu komunikujú priamo. Tretí v inej sieti nie je bez Relay dosiahnuteľný.",
   "relay.pic.instance": "Jeden BombVault je sám Relay a odovzdáva správy inštancii v druhej sieti. Kľúče majú len obe inštancie.",
   "relay.pic.relay": "Dve inštancie v rôznych sieťach spolu komunikujú cez Relay. Kľúče majú len obe inštancie.",
   "receiver.member": "Odosielajúca inštancia",
@@ -5501,7 +5500,6 @@ const sk: Partial<Translations> = {
   "whatsNew.zfsServerMount": "„Pripojiť na serveri len na čítanie“ pripojí repliky tam po každom behu, takže súbory môžeš čítať a kopírovať priamo na serveri.",
   "fleet.kindAndroid": "Aplikácia pre Android",
   "pairing.qrCaption": "Naskenuj tento kód aplikáciou BombVault a spáruj telefón.",
-  "pairing.phoneNeedsRelay": "Aplikácia BombVault sa páruje len cez relay. Kým táto inštancia žiadny nepoužíva, žiadny telefón sa nemôže pripojiť k skupine.",
 
   // Shared repository
   "whatsNew.sharedRepo": "Inštancia s prijímacím serverom môže mať jeden spoločný repozitár pre svoju skupinu. Ostatné požiadajú o pripojenie, ty ich pustíš na stránke Inštancie a čistí ho len tento server.",

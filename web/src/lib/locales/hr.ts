@@ -2004,7 +2004,6 @@ const hr: Partial<Translations> = {
   "relay.diagramYourNetwork": "Vaša mreža",
   "relay.diagramOtherNetwork": "Druga mreža",
   "relay.pic.selfHosted": "Vlastiti hosting",
-  "relay.pic.direct": "Dva BombVaulta u istoj mreži razgovaraju izravno. Treći u drugoj mreži nije dostupan bez releja.",
   "relay.pic.instance": "Jedan BombVault je sam relej i prosljeđuje poruke instanci u drugoj mreži. Ključeve imaju samo te dvije instance.",
   "relay.pic.relay": "Dvije instance u različitim mrežama razgovaraju preko releja. Ključeve imaju samo te dvije instance.",
   "receiver.member": "Instanca pošiljatelj",
@@ -5501,7 +5500,6 @@ const hr: Partial<Translations> = {
   "whatsNew.zfsServerMount": "„Montiraj samo za čitanje na poslužitelju“ montira replike tamo nakon svakog pokretanja, pa datoteke možete čitati i kopirati na poslužitelju.",
   "fleet.kindAndroid": "Android aplikacija",
   "pairing.qrCaption": "Skenirajte ovaj kod aplikacijom BombVault da uparite telefon.",
-  "pairing.phoneNeedsRelay": "Aplikacija BombVault uparuje se samo preko releja. Dok ova instanca ne koristi nijedan, nijedan telefon ne može pristupiti skupini.",
 
   // Shared repository
   "whatsNew.sharedRepo": "Instanca s prijamnim poslužiteljem može voditi jedan zajednički repozitorij za svoju skupinu. Ostale traže pristup, vi ih propuštate na stranici Instance, a samo ovaj poslužitelj ga čisti.",

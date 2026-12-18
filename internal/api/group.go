@@ -1208,7 +1208,7 @@ func (h *Handler) handleGroupRelay(w http.ResponseWriter, r *http.Request) {
 	}
 	if body.Mode != nil {
 		if !group.ValidMode(group.Mode(*body.Mode)) {
-			writeJSON(w, http.StatusOK, map[string]any{"ok": false, "error": "the relay mode must be project, own or off"})
+			writeJSON(w, http.StatusOK, map[string]any{"ok": false, "error": "the relay mode must be project or own"})
 			return
 		}
 		g.RelayMode = *body.Mode

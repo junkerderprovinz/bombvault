@@ -2004,7 +2004,6 @@ const id: Partial<Translations> = {
   "relay.diagramYourNetwork": "Jaringan Anda",
   "relay.diagramOtherNetwork": "Jaringan lain",
   "relay.pic.selfHosted": "Dihosting sendiri",
-  "relay.pic.direct": "Dua BombVault di jaringan yang sama berbicara langsung. Yang ketiga di jaringan lain tidak dapat dijangkau tanpa relay.",
   "relay.pic.instance": "Satu BombVault menjadi relay itu sendiri dan meneruskan pesan ke instance di jaringan lain. Hanya kedua instance yang memegang kunci.",
   "relay.pic.relay": "Dua instance di jaringan berbeda berbicara lewat relay. Hanya kedua instance yang memegang kunci.",
   "receiver.member": "Instance pengirim",
@@ -5501,7 +5500,6 @@ const id: Partial<Translations> = {
   "whatsNew.zfsServerMount": "“Mount hanya-baca di server” me-mount replika di sana setelah setiap proses, sehingga Anda bisa membaca dan menyalin file di server.",
   "fleet.kindAndroid": "Aplikasi Android",
   "pairing.qrCaption": "Pindai kode ini dengan aplikasi BombVault untuk memasangkan ponsel.",
-  "pairing.phoneNeedsRelay": "Aplikasi BombVault hanya dapat dipasangkan melalui relay. Selama instance ini tidak memakai relay, tidak ada ponsel yang dapat bergabung ke grup.",
   // Shared repository
   "whatsNew.sharedRepo": "Instance dengan server penerima dapat menyimpan satu repositori bersama untuk grupnya. Yang lain meminta bergabung, Anda mengizinkan mereka masuk di halaman Instance, dan hanya server ini yang mem-prune-nya.",
   "whatsNew.sharedRepoMember": "Halaman Instance menampilkan repositori bersama tempat server ini menyalin, beserta siapa yang mem-prune-nya dan siapa lagi yang ikut. Minta bergabung ke salah satunya di Dari grup Anda saat menambah tujuan.",

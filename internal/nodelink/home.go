@@ -39,7 +39,7 @@ func (h Home) Check() error {
 		return errors.New("nodelink: home has no id")
 	case len(h.Key) != ed25519.PublicKeySize:
 		return errors.New("nodelink: home's key is not an Ed25519 key")
-	case !group.ValidMode(h.Relay) || h.Relay == group.ModeOff:
+	case !group.ValidMode(h.Relay):
 		return errors.New("nodelink: a node needs a relay to reach home")
 	case h.Relay == group.ModeOwn && strings.TrimSpace(h.RelayURL) == "":
 		return errors.New("nodelink: the own relay has no address")

@@ -2004,7 +2004,6 @@ const ca: Partial<Translations> = {
   "relay.diagramYourNetwork": "La teva xarxa",
   "relay.diagramOtherNetwork": "Altra xarxa",
   "relay.pic.selfHosted": "Allotjament propi",
-  "relay.pic.direct": "Dos BombVault de la mateixa xarxa parlen directament. Un tercer en una altra xarxa no es pot assolir sense repetidor.",
   "relay.pic.instance": "Un BombVault fa ell mateix de repetidor i passa els missatges a la instància de l'altra xarxa. Només les dues instàncies tenen les claus.",
   "relay.pic.relay": "Dues instàncies en xarxes diferents parlen a través del repetidor. Només les dues instàncies tenen les claus.",
   "receiver.member": "Instància emissora",
@@ -5501,7 +5500,6 @@ const ca: Partial<Translations> = {
   "whatsNew.zfsServerMount": "Muntar només de lectura al servidor munta allà les rèpliques després de cada execució, perquè puguis llegir i copiar els fitxers al servidor.",
   "fleet.kindAndroid": "App d'Android",
   "pairing.qrCaption": "Escaneja aquest codi amb l'app de BombVault per aparellar un telèfon.",
-  "pairing.phoneNeedsRelay": "L'app de BombVault només s'aparella mitjançant un repetidor. Mentre aquesta instància no n'utilitzi cap, cap telèfon pot unir-se al grup.",
 
   // Shared repository
   "whatsNew.sharedRepo": "Una instància amb servidor receptor pot tenir un repositori compartit per al seu grup. Les altres demanen unir-s'hi, tu les deixes entrar a la pàgina Instàncies, i només aquest servidor el neteja.",

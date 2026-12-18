@@ -58,16 +58,8 @@ describe("the relay in four forms", () => {
     expect(root.querySelector(".glim-relay-hop.glim-relay-home image")).toBeTruthy();
   });
 
-  it("shows two neighbours talking directly and a third out of reach without a relay", () => {
-    const root = draw("off");
-    expect(screen.getByRole("img", { name: en["relay.pic.direct"] })).toBeTruthy();
-    expect(logos(root)).toBe(3);
-    expect(root.querySelector(".glim-route-cross")).toBeTruthy();
-    expect(root.querySelector(".glim-letter-refused")).toBeTruthy();
-  });
-
   it("names both networks in every form", () => {
-    for (const form of ["project", "own", "instance", "off"] as const) {
+    for (const form of ["project", "own", "instance"] as const) {
       const root = draw(form);
       expect(root.textContent).toContain(en["relay.diagramYourNetwork"]);
       expect(root.textContent).toContain(en["relay.diagramOtherNetwork"]);
@@ -99,8 +91,6 @@ describe("the relay in four forms", () => {
     expect(draw("project").querySelectorAll(".glim-letter-parked")).toHaveLength(2);
     cleanup();
     expect(draw("instance").querySelectorAll(".glim-letter-parked")).toHaveLength(1);
-    cleanup();
-    expect(draw("off").querySelectorAll(".glim-letter-parked")).toHaveLength(1);
   });
 });
 

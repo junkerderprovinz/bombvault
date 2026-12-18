@@ -3240,7 +3240,6 @@ const no: Partial<Translations> = {
   "relay.diagramYourNetwork": "Nettverket ditt",
   "relay.diagramOtherNetwork": "Annet nettverk",
   "relay.pic.selfHosted": "Selvhostet",
-  "relay.pic.direct": "To BombVault på samme nettverk snakker direkte sammen. En tredje på et annet nettverk kan ikke nås uten relay.",
   "relay.pic.instance": "Én BombVault er selv relayet og sender meldingene videre til instansen på det andre nettverket. Bare de to instansene har nøklene.",
   "relay.pic.relay": "To instanser på ulike nettverk snakker sammen via relayet. Bare de to instansene har nøklene.",
   "receiver.member": "Sendende instans",
@@ -5490,7 +5489,6 @@ const no: Partial<Translations> = {
   "whatsNew.zfsServerMount": "«Monter skrivebeskyttet på serveren» monterer replikaene der etter hver kjøring, slik at du kan lese og kopiere filene på serveren.",
   "fleet.kindAndroid": "Android-app",
   "pairing.qrCaption": "Skann denne koden med BombVault-appen for å pare en telefon.",
-  "pairing.phoneNeedsRelay": "BombVault-appen parer kun via en relay. Så lenge denne instansen ikke bruker noen, kan ingen telefon bli med i gruppen.",
 
   // Shared repository
   "whatsNew.sharedRepo": "En instans med mottaksserver kan ha ett felles repositorium for gruppen sin. De andre ber om å bli med, du slipper dem inn på siden Instanser, og bare denne serveren beskjærer det.",

@@ -3240,7 +3240,6 @@ const pt: Partial<Translations> = {
   "relay.diagramYourNetwork": "A tua rede",
   "relay.diagramOtherNetwork": "Outra rede",
   "relay.pic.selfHosted": "Alojamento próprio",
-  "relay.pic.direct": "Dois BombVault na mesma rede falam diretamente. Um terceiro noutra rede não é alcançável sem relay.",
   "relay.pic.instance": "Um BombVault é ele próprio o relay e passa as mensagens à instância da outra rede. Só as duas instâncias têm as chaves.",
   "relay.pic.relay": "Duas instâncias em redes diferentes falam através do relay. Só as duas instâncias têm as chaves.",
   "receiver.member": "Instância de envio",
@@ -5490,7 +5489,6 @@ const pt: Partial<Translations> = {
   "whatsNew.zfsServerMount": "«Montar só leitura no servidor» monta lá as réplicas depois de cada execução, para poderes ler e copiar os ficheiros no servidor.",
   "fleet.kindAndroid": "App para Android",
   "pairing.qrCaption": "Digitaliza este código com a app BombVault para emparelhar um telemóvel.",
-  "pairing.phoneNeedsRelay": "A app BombVault só emparelha através de um relay. Enquanto esta instância não usar nenhum, nenhum telemóvel pode juntar-se ao grupo.",
 
   // Shared repository
   "whatsNew.sharedRepo": "Uma instância com servidor recetor pode ter um repositório partilhado para o seu grupo. As outras pedem para entrar, tu deixa-las entrar na página Instâncias, e só este servidor o poda.",

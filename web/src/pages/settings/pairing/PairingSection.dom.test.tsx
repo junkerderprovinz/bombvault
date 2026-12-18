@@ -69,7 +69,6 @@ const noFortress = () => fortressOf({ joined: false, phrase: false });
 
 const alone = (over: Partial<GroupState> = {}) => makeGroup({ members: [], memberSeen: false, joinedAgo: 90, ...over });
 const outside = (over: Partial<GroupState> = {}) => makeGroup({ active: false, members: [], memberSeen: false, joinedAgo: 0, ...over });
-const noRelay = () => ({ ...makeGroup().relay, mode: "off" as RelayMode, connected: false });
 
 vi.mock("../../../lib/api", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../../../lib/api")>();
@@ -615,7 +614,7 @@ describe("after a minute alone", () => {
 
 describe("pairing by the phrase alone", () => {
   it("has nowhere to type the address of an instance, this one's own included", async () => {
-    for (const g of [alone({ relay: noRelay() }), makeGroup(), outside()]) {
+    for (const g of [alone(), makeGroup(), outside()]) {
       group = g;
       await renderTab();
       expect(document.querySelector('input[type="url"]')).toBeNull();
@@ -734,8 +733,8 @@ describe("relay card", () => {
     expect(relayCard().querySelector("[data-relay-status]")!.getAttribute("data-relay-status")).not.toBe("ok");
   });
 
-  it("offers the three routes of the other apps, and shows the project one for a stored home network only", async () => {
-    group = makeGroup({ relay: noRelay() });
+  it("offers the three routes of the other apps, and reads a stored off as the project one", async () => {
+    group = makeGroup({ relay: { ...makeGroup().relay, mode: "off" as RelayMode, connected: false } });
     await renderTab();
     expect(within(relayCard()).getAllByRole("radio")).toHaveLength(3);
     expect(relayCard().querySelector("[data-relay-form]")!.getAttribute("data-relay-form")).toBe("project");

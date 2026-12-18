@@ -2004,7 +2004,6 @@ const is: Partial<Translations> = {
   "relay.diagramYourNetwork": "Þitt net",
   "relay.diagramOtherNetwork": "Annað net",
   "relay.pic.selfHosted": "Sjálfhýst",
-  "relay.pic.direct": "Tvö BombVault á sama neti tala beint saman. Þriðja á öðru neti næst ekki án relays.",
   "relay.pic.instance": "Eitt BombVault er sjálft relayið og sendir skilaboðin áfram til tilviksins á hinu netinu. Aðeins tilvikin tvö hafa lyklana.",
   "relay.pic.relay": "Tvö tilvik á ólíkum netum tala saman í gegnum relayið. Aðeins tilvikin tvö hafa lyklana.",
   "receiver.member": "Sendandi tilvik",
@@ -5501,7 +5500,6 @@ const is: Partial<Translations> = {
   "whatsNew.zfsServerMount": "„Tengja skrifvarið á netþjóninum“ tengir eftirmyndirnar þar eftir hverja keyrslu, svo þú getir lesið og afritað skrárnar á netþjóninum.",
   "fleet.kindAndroid": "Android app",
   "pairing.qrCaption": "Skannaðu þennan kóða með BombVault appinu til að para síma.",
-  "pairing.phoneNeedsRelay": "BombVault appið parast aðeins í gegnum relay. Á meðan þetta tilvik notar ekkert, getur enginn sími bæst í hópinn.",
   // Shared repository
   "whatsNew.sharedRepo": "Tilvik með móttökuþjón getur haldið einu sameiginlegu geymslusafni fyrir hópinn sinn. Hin biðja um aðild, þú hleypir þeim inn á síðunni Tilvik, og aðeins þessi þjónn hreinsar það.",
   "whatsNew.sharedRepoMember": "Síðan Tilvik sýnir sameiginlegu geymslusöfnin sem þessi þjónn afritar í, hver hreinsar þau og hverjir aðrir eru með. Biddu um aðild að einu undir Úr hópnum þínum þegar þú bætir við áfangastað.",

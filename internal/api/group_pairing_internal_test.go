@@ -98,7 +98,7 @@ func newInstance(t *testing.T, name, appKey string) *instance {
 	}
 	// The default is the project relay, and a test must not dial it; tests
 	// that need a relay start their own.
-	if err := st.SetGroupRelay("off", "", false); err != nil {
+	if err := st.SetGroupRelay("own", "", false); err != nil {
 		t.Fatal(err)
 	}
 	cfg := config.Config{AppKey: appKey, DataDir: t.TempDir(), HostMountRoot: "/host/user", HTTPOnly: true}
@@ -800,7 +800,7 @@ func TestTheServedRelayDropsItsConnectionsWhenTheSwitchGoesOffOrTheGroupIsLeft(t
 	in := newInstance(t, "attic", strings.Repeat("b2", 32))
 	srv := httptest.NewServer(in.router)
 	t.Cleanup(srv.Close)
-	in.do(t, http.MethodPut, "/api/group/relay", map[string]any{"mode": "off", "serve": true})
+	in.do(t, http.MethodPut, "/api/group/relay", map[string]any{"mode": "own", "serve": true})
 	in.do(t, http.MethodPost, "/api/group/phrase", nil)
 
 	dialServedRelay(t, in, srv.URL)
@@ -1013,5 +1013,17 @@ func TestAFreshInstanceOpensNothingOnTheNetwork(t *testing.T) {
 	in.svc.StartGroup()
 	if in.svc.pairing().Listening() {
 		t.Fatal("an instance in no group listens on the local network")
+	}
+}
+
+func TestTheRelayCannotBeSwitchedOff(t *testing.T) {
+	in := newInstance(t, "attic", strings.Repeat("b2", 32))
+	_, body := in.do(t, http.MethodPut, "/api/group/relay", map[string]any{"mode": "off"})
+	if body["ok"] != false {
+		t.Fatalf("switching the relay off = %v, want a refusal", body)
+	}
+	_, body = in.do(t, http.MethodPut, "/api/group/relay", map[string]any{"mode": "own"})
+	if body["ok"] != true {
+		t.Fatalf("an own relay = %v, want it taken", body)
 	}
 }

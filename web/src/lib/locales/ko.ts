@@ -3231,7 +3231,6 @@ const ko: Partial<Translations> = {
   "relay.diagramYourNetwork": "내 네트워크",
   "relay.diagramOtherNetwork": "다른 네트워크",
   "relay.pic.selfHosted": "직접 호스팅",
-  "relay.pic.direct": "같은 네트워크에 있는 BombVault 두 대는 직접 통신합니다. 다른 네트워크에 있는 세 번째 BombVault는 릴레이 없이는 닿지 않습니다.",
   "relay.pic.instance": "BombVault 한 대가 직접 릴레이가 되어 다른 네트워크의 인스턴스로 메시지를 전달합니다. 키는 두 인스턴스에만 있습니다.",
   "relay.pic.relay": "서로 다른 네트워크의 두 인스턴스가 릴레이를 거쳐 통신합니다. 키는 두 인스턴스에만 있습니다.",
   "receiver.member": "송신 인스턴스",
@@ -5481,7 +5480,6 @@ const ko: Partial<Translations> = {
   "whatsNew.zfsServerMount": "“서버에서 읽기 전용으로 마운트”는 실행할 때마다 복제본을 서버에 마운트하므로, 서버에서 파일을 읽고 복사할 수 있습니다.",
   "fleet.kindAndroid": "Android 앱",
   "pairing.qrCaption": "휴대폰을 페어링하려면 BombVault 앱으로 이 코드를 스캔하세요.",
-  "pairing.phoneNeedsRelay": "BombVault 앱은 릴레이를 통해서만 페어링됩니다. 이 인스턴스가 릴레이를 사용하지 않는 동안에는 어떤 휴대폰도 그룹에 참여할 수 없습니다.",
   // Shared repository
   "whatsNew.sharedRepo": "수신 서버가 있는 인스턴스는 그룹을 위한 공유 저장소를 하나 둘 수 있습니다. 다른 인스턴스가 참여를 요청하면 인스턴스 페이지에서 들여보내 주고, 정리는 이 서버만 합니다.",
   "whatsNew.sharedRepoMember": "인스턴스 페이지에 이 서버가 복사하는 공유 저장소가 표시되고, 누가 정리하는지와 누가 함께하는지도 볼 수 있습니다. 저장 위치를 추가할 때 내 그룹에서 참여를 요청하세요.",

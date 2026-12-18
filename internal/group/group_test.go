@@ -492,7 +492,7 @@ func freeGroup(t *testing.T) netip.AddrPort {
 }
 
 func (n *node) applyOnNetwork(url string, former func() (kitgroup.Roster, error)) {
-	n.m.Apply(Config{Secret: secret, Seed: n.seed, InstanceID: n.id, Name: n.id, DirectURL: url, Mode: ModeOff, Store: n.store, Former: former})
+	n.m.Apply(Config{Secret: secret, Seed: n.seed, InstanceID: n.id, Name: n.id, DirectURL: url, Mode: ModeOwn, Store: n.store, Former: former})
 }
 
 func TestAManagerInNoGroupOpensNothingOnTheNetwork(t *testing.T) {
@@ -588,5 +588,11 @@ func TestTheInstallersFirewallRuleOpensThePortsGroupsAndFortressesAnnounceOn(t *
 	}
 	if firewall.FortressPort != fortress.Multicast.Port() {
 		t.Errorf("the rule opens UDP %d for fortresses, they announce on %d", firewall.FortressPort, fortress.Multicast.Port())
+	}
+}
+
+func TestNoRelayIsNoMode(t *testing.T) {
+	if !ValidMode(ModeProject) || !ValidMode(ModeOwn) || ValidMode("off") || ValidMode("") {
+		t.Error("ValidMode lets through a mode nobody can choose, or refuses one")
 	}
 }

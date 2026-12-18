@@ -3240,7 +3240,6 @@ const tr: Partial<Translations> = {
   "relay.diagramYourNetwork": "Senin ağın",
   "relay.diagramOtherNetwork": "Başka ağ",
   "relay.pic.selfHosted": "Kendi barındırdığın",
-  "relay.pic.direct": "Aynı ağdaki iki BombVault doğrudan konuşur. Başka bir ağdaki üçüncüye röle olmadan ulaşılamaz.",
   "relay.pic.instance": "Bir BombVault kendisi röle olur ve mesajları diğer ağdaki örneğe iletir. Anahtarlar yalnızca iki örnekte bulunur.",
   "relay.pic.relay": "Farklı ağlardaki iki örnek röle üzerinden konuşur. Anahtarlar yalnızca iki örnekte bulunur.",
   "receiver.member": "Gönderen örnek",
@@ -5490,7 +5489,6 @@ const tr: Partial<Translations> = {
   "whatsNew.zfsServerMount": "“Sunucuda salt okunur olarak bağla”, her çalıştırmadan sonra replikaları orada bağlar, böylece dosyaları sunucuda okuyup kopyalayabilirsin.",
   "fleet.kindAndroid": "Android uygulaması",
   "pairing.qrCaption": "Bir telefonu eşleştirmek için bu kodu BombVault uygulamasıyla tara.",
-  "pairing.phoneNeedsRelay": "BombVault uygulaması yalnızca bir röle üzerinden eşleşir. Bu örnek röle kullanmadığı sürece hiçbir telefon gruba katılamaz.",
   // Shared repository
   "whatsNew.sharedRepo": "Alıcı sunucusu olan bir örnek, grubu için bir ortak depo tutabilir. Diğerleri katılmak ister, sen onları Örnekler sayfasında içeri alırsın ve depoyu yalnızca bu sunucu budar.",
   "whatsNew.sharedRepoMember": "Örnekler sayfası, bu sunucunun kopyaladığı ortak depoları, onları kimin budadığını ve başka kimlerin içeride olduğunu gösterir. Bir hedef eklerken Grubundan altında birine katılmak isteyebilirsin.",

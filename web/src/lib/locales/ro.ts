@@ -3241,7 +3241,6 @@ const ro: Partial<Translations> = {
   "relay.diagramYourNetwork": "Rețeaua ta",
   "relay.diagramOtherNetwork": "Altă rețea",
   "relay.pic.selfHosted": "Găzduit de tine",
-  "relay.pic.direct": "Două BombVault din aceeași rețea vorbesc direct. Un al treilea, dintr-o altă rețea, nu poate fi atins fără relay.",
   "relay.pic.instance": "Un BombVault este el însuși relay-ul și trece mesajele mai departe instanței din cealaltă rețea. Cheile le au doar cele două instanțe.",
   "relay.pic.relay": "Două instanțe din rețele diferite vorbesc prin relay. Cheile le au doar cele două instanțe.",
   "receiver.member": "Instanță expeditoare",
@@ -5491,7 +5490,6 @@ const ro: Partial<Translations> = {
   "whatsNew.zfsServerMount": "„Montează doar pentru citire pe server” montează acolo replicile după fiecare rulare, ca să poți citi și copia fișierele pe server.",
   "fleet.kindAndroid": "Aplicație Android",
   "pairing.qrCaption": "Scanează acest cod cu aplicația BombVault pentru a împerechea un telefon.",
-  "pairing.phoneNeedsRelay": "Aplicația BombVault se împerechează doar printr-un relay. Cât timp această instanță nu folosește unul, niciun telefon nu se poate alătura grupului.",
 
   // Shared repository
   "whatsNew.sharedRepo": "O instanță cu server receptor poate găzdui un depozit comun pentru grupul ei. Celelalte cer să intre, tu le primești pe pagina Instanțe, și doar acest server îl curăță.",

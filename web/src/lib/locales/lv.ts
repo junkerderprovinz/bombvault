@@ -2004,7 +2004,6 @@ const lv: Partial<Translations> = {
   "relay.diagramYourNetwork": "Jūsu tīkls",
   "relay.diagramOtherNetwork": "Cits tīkls",
   "relay.pic.selfHosted": "Pašmitināts",
-  "relay.pic.direct": "Divi BombVault vienā tīklā sarunājas tieši. Trešo citā tīklā bez relay nevar sasniegt.",
   "relay.pic.instance": "Viens BombVault pats ir relay un pārsūta ziņas uz instanci otrā tīklā. Atslēgas ir tikai abām instancēm.",
   "relay.pic.relay": "Divas instances dažādos tīklos sarunājas caur relay. Atslēgas ir tikai abām instancēm.",
   "receiver.member": "Sūtītāja instance",
@@ -5501,7 +5500,6 @@ const lv: Partial<Translations> = {
   "whatsNew.zfsServerMount": "“Pievienot serverī tikai lasīšanai” pēc katras palaišanas pievieno replikas serverī, lai failus varētu lasīt un kopēt pašā serverī.",
   "fleet.kindAndroid": "Android lietotne",
   "pairing.qrCaption": "Noskenējiet šo kodu ar BombVault lietotni, lai sapārotu tālruni.",
-  "pairing.phoneNeedsRelay": "BombVault lietotne pārojas tikai ar relay starpniecību. Kamēr šī instance relay neizmanto, neviens tālrunis nevar pievienoties grupai.",
   // Shared repository
   "whatsNew.sharedRepo": "Instance ar uztvērējserveri var uzturēt vienu kopīgu repozitoriju savai grupai. Pārējās lūdz pievienoties, jūs tās ielaižat lapā Instances, un tikai šis serveris to tīra.",
   "whatsNew.sharedRepoMember": "Lapā Instances redzami kopīgie repozitoriji, kuros šis serveris kopē, kas tos tīra un kas vēl tajos piedalās. Lūdziet pievienoties kādam no tiem sadaļā No jūsu grupas, kad pievienojat mērķi.",

@@ -127,7 +127,7 @@ export function FortressAppsSection({ hueStart }: { hueStart: number }) {
 
 function FortressApps({ view, hueStart }: { view: FortressState; hueStart: number }) {
   const { t } = useT();
-  const text = useFortressText(false);
+  const text = useFortressText();
   const [onOpen, statusWindow] = useOpenMember(view, text);
   const apps = fortressApps(view.members, (unix) => relativeTime(t, unix));
   if (apps.length === 0) return null;

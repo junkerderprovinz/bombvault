@@ -3240,7 +3240,6 @@ const nl: Partial<Translations> = {
   "relay.diagramYourNetwork": "Jouw netwerk",
   "relay.diagramOtherNetwork": "Ander netwerk",
   "relay.pic.selfHosted": "Zelf gehost",
-  "relay.pic.direct": "Twee BombVaults in hetzelfde netwerk praten rechtstreeks met elkaar. Een derde in een ander netwerk is zonder relay niet bereikbaar.",
   "relay.pic.instance": "Eén BombVault is zelf de relay en geeft de berichten door aan de instantie in het andere netwerk. Alleen de twee instanties hebben de sleutels.",
   "relay.pic.relay": "Twee instanties in verschillende netwerken praten via de relay. Alleen de twee instanties hebben de sleutels.",
   "receiver.member": "Verzendende instantie",
@@ -5490,7 +5489,6 @@ const nl: Partial<Translations> = {
   "whatsNew.zfsServerMount": "“Alleen-lezen aankoppelen op de server” koppelt de replica's daar aan na elke run, zodat je de bestanden op de server kunt lezen en kopiëren.",
   "fleet.kindAndroid": "Android-app",
   "pairing.qrCaption": "Scan deze code met de BombVault-app om een telefoon te koppelen.",
-  "pairing.phoneNeedsRelay": "De BombVault-app koppelt alleen via een relay. Zolang deze instantie er geen gebruikt, kan geen enkele telefoon zich bij de groep aansluiten.",
 
   // Shared repository
   "whatsNew.sharedRepo": "Een instantie met een ontvangserver kan één gedeelde repository voor haar groep bijhouden. De anderen vragen om mee te doen, jij laat ze toe op de pagina Instanties, en alleen deze server schoont hem op.",

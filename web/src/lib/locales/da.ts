@@ -3240,7 +3240,6 @@ const da: Partial<Translations> = {
   "relay.diagramYourNetwork": "Dit netværk",
   "relay.diagramOtherNetwork": "Andet netværk",
   "relay.pic.selfHosted": "Selvhostet",
-  "relay.pic.direct": "To BombVaults på samme netværk taler direkte sammen. En tredje på et andet netværk kan ikke nås uden en videresender.",
   "relay.pic.instance": "Én BombVault er selv videresenderen og sender beskederne videre til instansen på det andet netværk. Kun de to instanser har nøglerne.",
   "relay.pic.relay": "To instanser på forskellige netværk taler sammen via videresenderen. Kun de to instanser har nøglerne.",
   "receiver.member": "Afsendende instans",
@@ -5490,7 +5489,6 @@ const da: Partial<Translations> = {
   "whatsNew.zfsServerMount": "Montér skrivebeskyttet på serveren monterer replikaerne dér efter hver kørsel, så du kan læse og kopiere filerne på serveren.",
   "fleet.kindAndroid": "Android-app",
   "pairing.qrCaption": "Scan denne kode med BombVault-appen for at parre en telefon.",
-  "pairing.phoneNeedsRelay": "BombVault-appen parrer kun via en videresender. Så længe denne instans ikke bruger nogen, kan ingen telefon blive en del af gruppen.",
 
   // Shared repository
   "whatsNew.sharedRepo": "En instans med en modtageserver kan have ét delt arkiv for sin gruppe. De andre beder om at komme med, du lukker dem ind på siden Instanser, og kun denne server beskærer det.",

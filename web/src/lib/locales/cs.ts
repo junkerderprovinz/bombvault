@@ -3238,7 +3238,6 @@ const cs: Partial<Translations> = {
   "relay.diagramYourNetwork": "Tvoje síť",
   "relay.diagramOtherNetwork": "Jiná síť",
   "relay.pic.selfHosted": "Vlastní hosting",
-  "relay.pic.direct": "Dva BombVaulty ve stejné síti spolu komunikují přímo. Třetí v jiné síti není bez přeposílače dosažitelný.",
   "relay.pic.instance": "Jeden BombVault je sám přeposílačem a předává zprávy instanci v druhé síti. Klíče mají jen obě instance.",
   "relay.pic.relay": "Dvě instance v různých sítích spolu komunikují přes přeposílač. Klíče mají jen obě instance.",
   "receiver.member": "Odesílající instance",
@@ -5488,7 +5487,6 @@ const cs: Partial<Translations> = {
   "whatsNew.zfsServerMount": "Připojit na serveru jen pro čtení po každém běhu připojí repliky tam, takže soubory můžeš číst a kopírovat přímo na serveru.",
   "fleet.kindAndroid": "Aplikace pro Android",
   "pairing.qrCaption": "Naskenuj tento kód aplikací BombVault a spáruj telefon.",
-  "pairing.phoneNeedsRelay": "Aplikace BombVault se páruje jen přes přeposílač. Dokud tato instance žádný nepoužívá, nemůže se ke skupině připojit žádný telefon.",
 
   // Shared repository
   "whatsNew.sharedRepo": "Instance s přijímacím serverem může mít pro svou skupinu jeden sdílený repozitář. Ostatní požádají o připojení, ty je pustíš na stránce Instance a čistí ho jen tento server.",

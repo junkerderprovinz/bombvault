@@ -3240,7 +3240,6 @@ const fi: Partial<Translations> = {
   "relay.diagramYourNetwork": "Oma verkko",
   "relay.diagramOtherNetwork": "Toinen verkko",
   "relay.pic.selfHosted": "Itse isännöity",
-  "relay.pic.direct": "Kaksi samassa verkossa olevaa BombVaultia puhuu suoraan keskenään. Kolmatta toisessa verkossa ei tavoiteta ilman relettä.",
   "relay.pic.instance": "Yksi BombVault toimii itse releenä ja välittää viestit toisen verkon instanssille. Avaimet ovat vain näillä kahdella instanssilla.",
   "relay.pic.relay": "Kaksi instanssia eri verkoissa puhuu releen kautta. Avaimet ovat vain näillä kahdella instanssilla.",
   "receiver.member": "Lähettävä instanssi",
@@ -5490,7 +5489,6 @@ const fi: Partial<Translations> = {
   "whatsNew.zfsServerMount": "Liitä vain luku -tilassa palvelimella liittää replikat sinne jokaisen ajon jälkeen, jotta voit lukea ja kopioida tiedostot palvelimella.",
   "fleet.kindAndroid": "Android-sovellus",
   "pairing.qrCaption": "Skannaa tämä koodi BombVault-sovelluksella pariuttaaksesi puhelimen.",
-  "pairing.phoneNeedsRelay": "BombVault-sovellus muodostaa pariliitoksen vain releen kautta. Niin kauan kuin tämä instanssi ei käytä relettä, mikään puhelin ei voi liittyä ryhmään.",
 
   // Shared repository
   "whatsNew.sharedRepo": "Instanssilla, jolla on vastaanottopalvelin, voi olla yksi jaettu arkisto ryhmälleen. Muut pyytävät liittyä, sinä päästät ne mukaan Instanssit-sivulla, ja vain tämä palvelin karsii sitä.",

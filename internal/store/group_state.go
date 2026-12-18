@@ -14,7 +14,8 @@ type GroupState struct {
 	// SecretEnc is the group secret sealed under the APP_KEY
 	// (internal/secret). Empty means this instance is in no group.
 	SecretEnc []byte
-	// RelayMode is "project", "own" or "off".
+	// RelayMode is "project" or "own". A stored "off" reads as "project",
+	// since a group needs a relay to find members on other networks.
 	RelayMode string
 	// RelayURL is the own relay's address, kept when another mode is picked
 	// so switching back does not lose it.
@@ -43,6 +44,9 @@ func (r *Repo) GetGroupState() (GroupState, error) {
 		Scan(&g.InstanceID, &g.SecretEnc, &g.RelayMode, &g.RelayURL, &serve, &joined, &seen, &g.DirectURL)
 	if err != nil {
 		return GroupState{}, fmt.Errorf("GetGroupState: %w", err)
+	}
+	if g.RelayMode == "off" {
+		g.RelayMode = "project"
 	}
 	g.RelayServe = serve != 0
 	g.JoinedAt = unixOrZero(joined)

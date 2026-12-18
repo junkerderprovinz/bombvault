@@ -199,12 +199,6 @@ describe("the card of the phrase", () => {
     expect(jsQR(pixels, size, size)?.data).toBe(`${PHRASE}\nwss://relay.example/relay/connect`);
   });
 
-  it("says a phone needs a relay beside the code when none is in use", async () => {
-    renderSection(group({ relay: { ...group().relay, mode: "off", connected: false } }));
-    await show();
-    expect(screen.getByText(en["pairing.phoneNeedsRelay"])).toBeTruthy();
-  });
-
   it("shows the group's phrase where the fortress was never opened on it", async () => {
     view = state({ joined: false, phrase: false });
     renderSection();

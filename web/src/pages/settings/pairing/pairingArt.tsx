@@ -2,7 +2,7 @@
 // route. Each is drawn as the frame it rests on and set in motion by the
 // stylesheet, so it stands still wherever motion is off. They draw with the
 // theme's own tokens and take the hue of the card they sit in.
-import { useId, type CSSProperties, type ReactNode } from "react";
+import { type CSSProperties, type ReactNode } from "react";
 import { InfoBubble } from "../../../components/InfoBubble";
 import { IconCheck } from "../../../components/navGlyphs";
 import type { RelayMode } from "../../../lib/api";
@@ -96,7 +96,6 @@ const ROUTE_ALT = {
   project: "relay.pic.relay",
   own: "relay.pic.relay",
   instance: "relay.pic.instance",
-  off: "relay.pic.direct",
 } as const;
 
 // Where the bubble about the relay starts, right after the relay's name, in
@@ -115,41 +114,7 @@ export function RouteDiagram({ form, t, tip }: { form: RelayForm; t: T; tip?: st
   const here = t("relay.diagramYourNetwork");
   const there = t("relay.diagramOtherNetwork");
   let body: ReactNode;
-  if (form === "off") {
-    body = (
-      <>
-        <Part name="networks">
-          <Area x={8} width={232} label={here} />
-          <Area x={268} width={84} label={there} />
-        </Part>
-        <Part name="way" layer={1}>
-          <path className="glim-scene-flow" d="M98 70 L158 70" />
-          <path className="glim-route-blocked" d="M218 70 H280" />
-          <path className="glim-route-cross" d="M249 64l10 12M259 64l-10 12" />
-        </Part>
-        <Part name="here" layer={2}>
-          <Vault x={68} />
-          <Vault x={188} />
-        </Part>
-        <Part name="there" layer={2}>
-          <Vault x={310} faded />
-        </Part>
-        <Part name="letters" layer={4}>
-          <Travel path="M98 70 L158 70" leg="direct" />
-          <Travel path="M158 70 L98 70" leg="direct" back />
-          <At x={232} y={70}>
-            <g className="glim-letter-refused">
-              <Letter />
-            </g>
-          </At>
-          <At x={254} y={70}>
-            <circle className="glim-route-refusal" r="6" />
-          </At>
-          <Parked x={128} y={70} />
-        </Part>
-      </>
-    );
-  } else if (form === "instance") {
+  if (form === "instance") {
     body = (
       <>
         <Part name="networks">
@@ -429,8 +394,6 @@ const CLOUD = "M5.4 16.5h9.2a3.9 3.9 0 0 0 .6-7.8A5.4 5.4 0 0 0 4.9 7.3a4.6 4.6 
 /** RouteGlyph draws a relay route as a filled glyph, the way the selector's
  *  other glyphs are drawn; the two relay sources keep line glyphs. */
 export function RouteGlyph({ kind }: { kind: RelayMode | "relay" | "server" }) {
-  // useId has colons, which a url(#...) reference does not take in every browser.
-  const cut = `route-cut${useId().replace(/[^\w-]/g, "")}`;
   const box = { viewBox: "0 0 20 20", width: 20, height: 20, "aria-hidden": true as const };
   const line = {
     ...box,
@@ -451,18 +414,6 @@ export function RouteGlyph({ kind }: { kind: RelayMode | "relay" | "server" }) {
       return (
         <svg {...box} fill="currentColor">
           <path d="M10 2.4 2.3 9.2c-.5.4-.2 1.2.5 1.2h1.6V17a1 1 0 0 0 1 1h3.1v-4.6h3V18h3.1a1 1 0 0 0 1-1v-6.6h1.6c.7 0 1-.8.5-1.2z" />
-        </svg>
-      );
-    case "off":
-      // The slash is cut out of the cloud so it reads on any ground.
-      return (
-        <svg {...box} fill="currentColor">
-          <mask id={cut}>
-            <rect width="20" height="20" fill="white" />
-            <path d="M3 3l14 14" stroke="black" strokeWidth="3.6" strokeLinecap="round" />
-          </mask>
-          <path d={CLOUD} mask={`url(#${cut})`} />
-          <path d="M3.2 3.2l13.6 13.6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
         </svg>
       );
     case "relay":

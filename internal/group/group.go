@@ -52,18 +52,19 @@ const MaxCallBytes = kitgroup.MaxCallBytes
 const MaxAnswerBytes = 8 << 20
 
 // Mode is which relay an instance uses for members it cannot reach directly.
+// A group needs one to find members on other networks, so there is no mode
+// without a relay.
 type Mode string
 
 // The relay modes.
 const (
 	ModeProject Mode = "project"
 	ModeOwn     Mode = "own"
-	ModeOff     Mode = "off"
 )
 
 // ValidMode reports whether m is one of the relay modes.
 func ValidMode(m Mode) bool {
-	return m == ModeProject || m == ModeOwn || m == ModeOff
+	return m == ModeProject || m == ModeOwn
 }
 
 // KindPhone is what a phone of the group goes by in BombVault.

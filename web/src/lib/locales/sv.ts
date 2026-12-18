@@ -3240,7 +3240,6 @@ const sv: Partial<Translations> = {
   "relay.diagramYourNetwork": "Ditt nätverk",
   "relay.diagramOtherNetwork": "Annat nätverk",
   "relay.pic.selfHosted": "Egen hosting",
-  "relay.pic.direct": "Två BombVault i samma nätverk pratar direkt med varandra. En tredje i ett annat nätverk går inte att nå utan relä.",
   "relay.pic.instance": "En BombVault är själv reläet och skickar meddelandena vidare till instansen i det andra nätverket. Bara de två instanserna har nycklarna.",
   "relay.pic.relay": "Två instanser i olika nätverk pratar via reläet. Bara de två instanserna har nycklarna.",
   "receiver.member": "Sändande instans",
@@ -5490,7 +5489,6 @@ const sv: Partial<Translations> = {
   "whatsNew.zfsServerMount": "”Montera skrivskyddat på servern” monterar replikerna där efter varje körning, så du kan läsa och kopiera filerna på servern.",
   "fleet.kindAndroid": "Android-app",
   "pairing.qrCaption": "Skanna den här koden med BombVault-appen för att parkoppla en telefon.",
-  "pairing.phoneNeedsRelay": "BombVault-appen parkopplas bara via ett relä. Så länge den här instansen inte använder något kan ingen telefon ansluta till gruppen.",
   // Shared repository
   "whatsNew.sharedRepo": "En instans med mottagarserver kan ha ett gemensamt arkiv för sin grupp. De andra ber om att få gå med, du släpper in dem på sidan Instanser, och bara den här servern rensar det.",
   "whatsNew.sharedRepoMember": "Sidan Instanser visar de gemensamma arkiv som den här servern kopierar till, vem som rensar dem och vilka fler som är med. Be om att få gå med under Från din grupp när du lägger till ett mål.",

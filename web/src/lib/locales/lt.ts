@@ -2004,7 +2004,6 @@ const lt: Partial<Translations> = {
   "relay.diagramYourNetwork": "Tavo tinklas",
   "relay.diagramOtherNetwork": "Kitas tinklas",
   "relay.pic.selfHosted": "Savarankiškai talpinama",
-  "relay.pic.direct": "Du BombVault tame pačiame tinkle kalbasi tiesiogiai. Trečio kitame tinkle be relay pasiekti negalima.",
   "relay.pic.instance": "Vienas BombVault pats yra relay ir perduoda žinutes kito tinklo egzemplioriui. Raktus turi tik tie du egzemplioriai.",
   "relay.pic.relay": "Du egzemplioriai skirtinguose tinkluose kalbasi per relay. Raktus turi tik tie du egzemplioriai.",
   "receiver.member": "Siunčiantis egzempliorius",
@@ -5501,7 +5500,6 @@ const lt: Partial<Translations> = {
   "whatsNew.zfsServerMount": "„Prijungti tik skaitymui serveryje“ po kiekvieno paleidimo prijungia replikas serveryje, tad failus gali skaityti ir kopijuoti pačiame serveryje.",
   "fleet.kindAndroid": "Android programa",
   "pairing.qrCaption": "Nuskaityk šį kodą BombVault programa, kad susietum telefoną.",
-  "pairing.phoneNeedsRelay": "BombVault programa susiejama tik per relay. Kol šis egzempliorius jo nenaudoja, joks telefonas negali prisijungti prie grupės.",
   // Shared repository
   "whatsNew.sharedRepo": "Egzempliorius su priėmimo serveriu gali laikyti vieną bendrą saugyklą savo grupei. Kiti prašosi prisijungti, tu juos įsileidi puslapyje Egzemplioriai, ir tik šis serveris ją valo.",
   "whatsNew.sharedRepoMember": "Puslapyje Egzemplioriai matyti bendros saugyklos, į kurias kopijuoja šis serveris, kas jas valo ir kas dar jose dalyvauja. Prisijungti prie vienos paprašyk skiltyje Iš tavo grupės, kai pridedi paskirties vietą.",

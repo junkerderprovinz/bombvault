@@ -76,7 +76,7 @@ func TestHomeRefusesToWriteWhatANodeCannotUse(t *testing.T) {
 	for name, h := range map[string]Home{
 		"no id":         {Key: homeKey(t), Relay: group.ModeProject},
 		"a short key":   {ID: "home-1", Key: homeKey(t)[:8], Relay: group.ModeProject},
-		"relay off":     {ID: "home-1", Key: homeKey(t), Relay: group.ModeOff},
+		"relay off":     {ID: "home-1", Key: homeKey(t), Relay: "off"},
 		"own, no URL":   {ID: "home-1", Key: homeKey(t), Relay: group.ModeOwn},
 		"unknown relay": {ID: "home-1", Key: homeKey(t), Relay: "mars"},
 	} {
@@ -92,7 +92,7 @@ func TestANodeIsKnownByTheIDItsLinkCallsIt(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	home, err := Open(Config{NodeKey: appKey, Seed: homeSeed, Relay: group.ModeOff})
+	home, err := Open(Config{NodeKey: appKey, Seed: homeSeed, Relay: group.ModeOwn, RelayURL: "wss://relay.example.test/relay/connect"})
 	if err != nil {
 		t.Fatal(err)
 	}

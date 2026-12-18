@@ -251,3 +251,21 @@ func TestAMembersLastSeenTimeIsWrittenAtMostOnceAMinute(t *testing.T) {
 		t.Fatalf("an empty member id moved last seen to %d", got)
 	}
 }
+
+func TestAStoredNoRelayModeReadsAsTheProjectRelay(t *testing.T) {
+	db := store.OpenMem(t)
+	if err := store.Migrate(db); err != nil {
+		t.Fatal(err)
+	}
+	r := store.New(db)
+	if err := r.SetGroupRelay("off", "wss://relay.example.org", false); err != nil {
+		t.Fatal(err)
+	}
+	g, err := r.GetGroupState()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if g.RelayMode != "project" || g.RelayURL != "wss://relay.example.org" {
+		t.Fatalf("a stored off = %q with %q, want project with the own address kept", g.RelayMode, g.RelayURL)
+	}
+}

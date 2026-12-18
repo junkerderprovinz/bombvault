@@ -3231,7 +3231,6 @@ const ja: Partial<Translations> = {
   "relay.diagramYourNetwork": "あなたのネットワーク",
   "relay.diagramOtherNetwork": "他のネットワーク",
   "relay.pic.selfHosted": "セルフホスト",
-  "relay.pic.direct": "同じネットワーク内の 2 つの BombVault は直接やり取りします。別のネットワークにある 3 つ目には、リレーなしでは届きません。",
   "relay.pic.instance": "1 つの BombVault 自身がリレーとなり、メッセージを別のネットワークのインスタンスへ中継します。鍵を持つのは 2 つのインスタンスだけです。",
   "relay.pic.relay": "別々のネットワークにある 2 つのインスタンスが、リレーを通じてやり取りします。鍵を持つのは 2 つのインスタンスだけです。",
   "receiver.member": "送信元インスタンス",
@@ -5481,7 +5480,6 @@ const ja: Partial<Translations> = {
   "whatsNew.zfsServerMount": "「サーバー上で読み取り専用でマウント」を使うと、実行のたびにレプリカがサーバー上にマウントされ、サーバー上でファイルを読んだりコピーしたりできます。",
   "fleet.kindAndroid": "Android アプリ",
   "pairing.qrCaption": "このコードを BombVault アプリで読み取って、端末をペアリングしてください。",
-  "pairing.phoneNeedsRelay": "BombVault アプリは、リレー経由でのみペアリングできます。このインスタンスがリレーを使っていない間は、どの端末もグループに参加できません。",
   // Shared repository
   "whatsNew.sharedRepo": "受信サーバーのあるインスタンスは、グループ用の共有リポジトリを 1 つ持てます。ほかのインスタンスが参加を申し込み、あなたが「インスタンス」ページで受け入れます。整理するのはこのサーバーだけです。",
   "whatsNew.sharedRepoMember": "「インスタンス」ページに、このサーバーがコピーしている共有リポジトリと、それを整理するサーバー、ほかの参加者が表示されます。参加したいときは、保存先を追加する際に「グループから」で申し込んでください。",

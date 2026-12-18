@@ -3240,7 +3240,6 @@ const he: Partial<Translations> = {
   "relay.diagramYourNetwork": "הרשת המקומית",
   "relay.diagramOtherNetwork": "רשת אחרת",
   "relay.pic.selfHosted": "אירוח עצמי",
-  "relay.pic.direct": "שני BombVault באותה רשת מדברים ישירות. אל שלישי ברשת אחרת אי אפשר להגיע בלי ממסר.",
   "relay.pic.instance": "BombVault אחד הוא עצמו הממסר ומעביר את ההודעות אל המופע ברשת האחרת. המפתחות נמצאים רק אצל שני המופעים.",
   "relay.pic.relay": "שני מופעים ברשתות שונות מדברים דרך הממסר. המפתחות נמצאים רק אצל שני המופעים.",
   "receiver.member": "מופע שולח",
@@ -5490,7 +5489,6 @@ const he: Partial<Translations> = {
   "whatsNew.zfsServerMount": "“הרכבה לקריאה בלבד בשרת” מרכיבה שם את הרפליקות אחרי כל הרצה, כך שאפשר לקרוא ולהעתיק את הקבצים בשרת.",
   "fleet.kindAndroid": "אפליקציית Android",
   "pairing.qrCaption": "סריקת הקוד הזה עם אפליקציית BombVault מצמדת טלפון.",
-  "pairing.phoneNeedsRelay": "הצימוד באפליקציית BombVault מתבצע רק דרך ממסר. כל עוד המופע הזה אינו משתמש בממסר, אף טלפון אינו יכול להצטרף לקבוצה.",
 
   // Shared repository
   "whatsNew.sharedRepo": "מופע עם שרת מקלט יכול להחזיק מאגר משותף אחד לקבוצה שלו. המופעים האחרים מבקשים להצטרף, האישור ניתן בעמוד מופעים, ורק השרת הזה גוזם את המאגר.",

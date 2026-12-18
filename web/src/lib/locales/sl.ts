@@ -1998,7 +1998,6 @@ const sl: Partial<Translations> = {
   "relay.diagramYourNetwork": "Tvoje omrežje",
   "relay.diagramOtherNetwork": "Drugo omrežje",
   "relay.pic.selfHosted": "Lastno gostovanje",
-  "relay.pic.direct": "Dva BombVaulta v istem omrežju govorita neposredno. Tretjega v drugem omrežju brez Relay ni mogoče doseči.",
   "relay.pic.instance": "En BombVault je sam Relay in posreduje sporočila instanci v drugem omrežju. Ključe imata samo obe instanci.",
   "relay.pic.relay": "Dve instanci v različnih omrežjih govorita prek Relay. Ključe imata samo obe instanci.",
   "receiver.member": "Pošiljajoča instanca",
@@ -5485,7 +5484,6 @@ const sl: Partial<Translations> = {
   "whatsNew.zfsServerMount": "„Priklopi samo za branje na strežniku“ po vsakem zagonu tam priklopi replike, tako da datoteke lahko bereš in kopiraš kar na strežniku.",
   "fleet.kindAndroid": "Aplikacija za Android",
   "pairing.qrCaption": "Skeniraj to kodo z aplikacijo BombVault, da seznaniš telefon.",
-  "pairing.phoneNeedsRelay": "Aplikacija BombVault se seznani samo prek relaya. Dokler ta instanca nobenega ne uporablja, se noben telefon ne more pridružiti skupini.",
   // Shared repository
   "whatsNew.sharedRepo": "Instanca s sprejemnim strežnikom lahko za svojo skupino hrani en skupni repozitorij. Druge instance prosijo za pridružitev, ti jih spustiš noter na strani Instance, čisti pa ga samo ta strežnik.",
   "whatsNew.sharedRepoMember": "Stran Instance prikaže skupne repozitorije, v katere kopira ta strežnik, kdo jih čisti in kdo je še zraven. Za pridružitev prosi pod Iz tvoje skupine, ko dodajaš cilj.",

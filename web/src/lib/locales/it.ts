@@ -3240,7 +3240,6 @@ const it: Partial<Translations> = {
   "relay.diagramYourNetwork": "La tua rete",
   "relay.diagramOtherNetwork": "Altra rete",
   "relay.pic.selfHosted": "Self-hosted",
-  "relay.pic.direct": "Due BombVault nella stessa rete parlano direttamente. Un terzo in un'altra rete non è raggiungibile senza relay.",
   "relay.pic.instance": "Un BombVault è esso stesso il relay e inoltra i messaggi all'istanza dell'altra rete. Solo le due istanze hanno le chiavi.",
   "relay.pic.relay": "Due istanze in reti diverse parlano tramite il relay. Solo le due istanze hanno le chiavi.",
   "receiver.member": "Istanza mittente",
@@ -5490,7 +5489,6 @@ const it: Partial<Translations> = {
   "whatsNew.zfsServerMount": "Monta in sola lettura sul server monta lì le repliche dopo ogni esecuzione, così puoi leggere e copiare i file sul server.",
   "fleet.kindAndroid": "App Android",
   "pairing.qrCaption": "Inquadra questo codice con l'app BombVault per associare un telefono.",
-  "pairing.phoneNeedsRelay": "L'app BombVault si associa solo tramite un relay. Finché questa istanza non ne usa nessuno, nessun telefono può unirsi al gruppo.",
   // Shared repository
   "whatsNew.sharedRepo": "Un'istanza con un server ricevente può tenere un repository condiviso per il suo gruppo. Le altre chiedono di unirsi, tu le fai entrare nella pagina Istanze, e solo questo server lo pota.",
   "whatsNew.sharedRepoMember": "La pagina Istanze elenca i repository condivisi in cui questo server copia, con chi li pota e chi altro ne fa parte. Chiedi di unirti a uno in Dal tuo gruppo quando aggiungi una destinazione.",

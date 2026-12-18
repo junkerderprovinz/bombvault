@@ -3240,7 +3240,6 @@ const fr: Partial<Translations> = {
   "relay.diagramYourNetwork": "Votre réseau",
   "relay.diagramOtherNetwork": "Autre réseau",
   "relay.pic.selfHosted": "Auto-hébergé",
-  "relay.pic.direct": "Deux BombVault dans le même réseau se parlent directement. Un troisième dans un autre réseau reste inaccessible sans relais.",
   "relay.pic.instance": "Un BombVault fait lui-même office de relais et transmet les messages à l'instance de l'autre réseau. Seules les deux instances détiennent les clés.",
   "relay.pic.relay": "Deux instances dans des réseaux différents se parlent par le relais. Seules les deux instances détiennent les clés.",
   "receiver.member": "Instance émettrice",
@@ -5490,7 +5489,6 @@ const fr: Partial<Translations> = {
   "whatsNew.zfsServerMount": "Monter en lecture seule sur le serveur monte les répliques là-bas après chaque exécution, pour que vous puissiez lire et copier les fichiers sur le serveur.",
   "fleet.kindAndroid": "App Android",
   "pairing.qrCaption": "Scannez ce code avec l'app BombVault pour appairer un téléphone.",
-  "pairing.phoneNeedsRelay": "L'app BombVault ne s'appaire que via un relais. Tant que cette instance n'en utilise aucun, aucun téléphone ne peut rejoindre le groupe.",
 
   // Shared repository
   "whatsNew.sharedRepo": "Une instance dotée d'un serveur récepteur peut héberger un dépôt partagé pour son groupe. Les autres demandent à le rejoindre, vous les acceptez sur la page Instances, et seul ce serveur l'élague.",

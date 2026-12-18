@@ -2004,7 +2004,6 @@ const ms: Partial<Translations> = {
   "relay.diagramYourNetwork": "Rangkaian anda",
   "relay.diagramOtherNetwork": "Rangkaian lain",
   "relay.pic.selfHosted": "Dihoskan sendiri",
-  "relay.pic.direct": "Dua BombVault dalam rangkaian yang sama bercakap terus. Yang ketiga dalam rangkaian lain tidak dapat dicapai tanpa relay.",
   "relay.pic.instance": "Satu BombVault ialah relay itu sendiri dan menyampaikan mesej kepada instans dalam rangkaian lain. Hanya kedua-dua instans memegang kunci.",
   "relay.pic.relay": "Dua instans dalam rangkaian berbeza bercakap melalui relay. Hanya kedua-dua instans memegang kunci.",
   "receiver.member": "Instans penghantar",
@@ -5501,7 +5500,6 @@ const ms: Partial<Translations> = {
   "whatsNew.zfsServerMount": "“Lekapkan baca sahaja pada pelayan” melekapkan replika di sana selepas setiap larian, supaya anda boleh membaca dan menyalin fail pada pelayan.",
   "fleet.kindAndroid": "Aplikasi Android",
   "pairing.qrCaption": "Imbas kod ini dengan aplikasi BombVault untuk menggandingkan telefon.",
-  "pairing.phoneNeedsRelay": "Aplikasi BombVault hanya bergandingan melalui relay. Selagi instans ini tidak menggunakan relay, tiada telefon yang boleh menyertai kumpulan.",
 
   // Shared repository
   "whatsNew.sharedRepo": "Instans yang mempunyai pelayan penerima boleh menyimpan satu repositori bersama untuk kumpulannya. Instans lain meminta untuk menyertai, anda membenarkan mereka masuk di halaman Instans, dan hanya pelayan ini yang mem-prune repositori itu.",

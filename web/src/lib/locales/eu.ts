@@ -2004,7 +2004,6 @@ const eu: Partial<Translations> = {
   "relay.diagramYourNetwork": "Zure sarea",
   "relay.diagramOtherNetwork": "Beste sarea",
   "relay.pic.selfHosted": "Auto-ostatatua",
-  "relay.pic.direct": "Sare berean dauden bi BombVaultek zuzenean hitz egiten dute. Beste sare bateko hirugarren bat ezin da iritsi bitartekaririk gabe.",
   "relay.pic.instance": "BombVault bat bera da bitartekaria eta mezuak beste sareko instantziara igarotzen ditu. Gakoak bi instantziek soilik dituzte.",
   "relay.pic.relay": "Sare desberdinetako bi instantziak bitartekariaren bidez hitz egiten dute. Gakoak bi instantziek soilik dituzte.",
   "receiver.member": "Bidaltzen duen instantzia",
@@ -5501,7 +5500,6 @@ const eu: Partial<Translations> = {
   "whatsNew.zfsServerMount": "Muntatu irakurtzeko soilik zerbitzarian aukerak erreplikak han muntatzen ditu exekuzio bakoitzaren ondoren, fitxategiak zerbitzarian irakurri eta kopiatu ahal izan ditzazun.",
   "fleet.kindAndroid": "Android aplikazioa",
   "pairing.qrCaption": "Eskaneatu kode hau BombVault aplikazioarekin telefono bat parekatzeko.",
-  "pairing.phoneNeedsRelay": "BombVault aplikazioa bitartekari baten bidez bakarrik parekatzen da. Instantzia honek bat ere erabiltzen ez duen bitartean, ezin da telefonorik taldera sartu.",
 
   // Shared repository
   "whatsNew.sharedRepo": "Hartzaile-zerbitzaria duen instantzia batek biltegi partekatu bat izan dezake bere taldearentzat. Besteek sartzeko eskatzen dute, zuk Instantziak orrian onartzen dituzu, eta zerbitzari honek bakarrik garbitzen du.",

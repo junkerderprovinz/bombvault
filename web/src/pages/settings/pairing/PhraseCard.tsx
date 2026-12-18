@@ -9,7 +9,6 @@ import { Notice as GlimNotice } from "@glimstone/react/Notice";
 import { useDismissed } from "@glimstone/react/useDismissed";
 import { Card, useOpenPasswordField } from "../shared";
 import { Button } from "../../../components/Button";
-import { Notice } from "../../../components/Notice";
 import { IconCheck, IconClose, IconCopy } from "../../../components/navGlyphs";
 import { createPhrase, joinGroup, leaveGroup, type FortressState, type GroupState, type PhraseRefusal } from "../../../lib/api";
 import { copyText } from "../../../lib/clipboard";
@@ -235,8 +234,6 @@ export function PhraseCard({
     </div>
   );
 
-  const noRelay = group.relay.mode === "off";
-
   const copyButton = (
     <Button
       label={copies > 0 ? t("common.copied") : t("common.copy")}
@@ -270,11 +267,7 @@ export function PhraseCard({
               // no other way to learn its address.
               qr={group.relay.mode === "own" ? `${phrase}\n${group.relay.url}` : phrase}
             />
-            {noRelay ? (
-              <Notice dismissKey="phone-needs-relay">{t("pairing.phoneNeedsRelay")}</Notice>
-            ) : (
-              <p className="text-center text-xs text-stone-textMuted sm:text-end">{t("pairing.qrCaption")}</p>
-            )}
+            <p className="text-center text-xs text-stone-textMuted sm:text-end">{t("pairing.qrCaption")}</p>
           </div>
         )}
       </PairingWindow>

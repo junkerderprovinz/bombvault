@@ -3231,7 +3231,6 @@ const vi: Partial<Translations> = {
   "relay.diagramYourNetwork": "Mạng của bạn",
   "relay.diagramOtherNetwork": "Mạng khác",
   "relay.pic.selfHosted": "Tự lưu trữ",
-  "relay.pic.direct": "Hai BombVault trong cùng một mạng nói chuyện trực tiếp. Cái thứ ba ở mạng khác không với tới được nếu không có relay.",
   "relay.pic.instance": "Một BombVault tự làm relay và chuyển tiếp tin nhắn đến phiên bản ở mạng kia. Chỉ hai phiên bản đó giữ khóa.",
   "relay.pic.relay": "Hai phiên bản ở các mạng khác nhau nói chuyện qua relay. Chỉ hai phiên bản đó giữ khóa.",
   "receiver.member": "Phiên bản gửi",
@@ -5481,7 +5480,6 @@ const vi: Partial<Translations> = {
   "whatsNew.zfsServerMount": "“Gắn chỉ đọc trên máy chủ” gắn các bản nhân bản ở đó sau mỗi lần chạy, nên bạn có thể đọc và sao chép tệp ngay trên máy chủ.",
   "fleet.kindAndroid": "Ứng dụng Android",
   "pairing.qrCaption": "Quét mã này bằng ứng dụng BombVault để ghép nối điện thoại.",
-  "pairing.phoneNeedsRelay": "Ứng dụng BombVault chỉ ghép nối qua relay. Khi phiên bản này không dùng relay, không điện thoại nào tham gia nhóm được.",
   // Shared repository
   "whatsNew.sharedRepo": "Một phiên bản có máy chủ nhận có thể giữ một kho chung cho nhóm của mình. Các phiên bản khác xin tham gia, bạn cho chúng vào trên trang Phiên bản, và chỉ máy chủ này dọn bớt kho đó.",
   "whatsNew.sharedRepoMember": "Trang Phiên bản liệt kê các kho chung mà máy chủ này sao chép vào, ai dọn bớt chúng và còn ai khác tham gia. Bạn có thể xin tham gia một kho trong Từ nhóm của bạn khi thêm đích sao lưu.",

@@ -67,9 +67,8 @@ export interface GiveBack {
 }
 
 /** useFortressText is GlimStone's words for the fortress with BombVault's own
- *  where this page says more: the phrase also pairs phones, whose app needs
- *  a relay, and members away follow a new phrase for 30 days. */
-export function useFortressText(relayOff: boolean): FortressText {
+ *  where this page says more: members away follow a new phrase for 30 days. */
+export function useFortressText(): FortressText {
   const { t, lang } = useT();
   return useMemo(() => {
     const own = fortressText(lang);
@@ -83,9 +82,9 @@ export function useFortressText(relayOff: boolean): FortressText {
       changeBody: t("fortress.changeBody"),
       changeAway: t("fortress.changeAway"),
       changedLeft: t("fortress.changedLeft"),
-      scanHint: t(relayOff ? "pairing.phoneNeedsRelay" : "pairing.qrCaption"),
+      scanHint: t("pairing.qrCaption"),
     };
-  }, [lang, t, relayOff]);
+  }, [lang, t]);
 }
 
 /** revealPhrase asks for the phrase again: the fortress's while this
@@ -197,7 +196,7 @@ export function FortressSection({
 }) {
   const { t, lang } = useT();
   const { push } = useToast();
-  const text = useFortressText(group.relay.mode === "off");
+  const text = useFortressText();
   const [onOpen, statusWindow] = useOpenMember(view, text);
   const all = fortressPermissions(view.permissions, view.members, t);
   const givesBack = (p: FortressPermission | undefined) => !!giveBack && !!p && p.from === APP.id && p.id.endsWith(" backup.import");

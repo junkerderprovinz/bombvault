@@ -3241,7 +3241,6 @@ const hu: Partial<Translations> = {
   "relay.diagramYourNetwork": "A hálózatod",
   "relay.diagramOtherNetwork": "Másik hálózat",
   "relay.pic.selfHosted": "Saját üzemeltetés",
-  "relay.pic.direct": "Két BombVault ugyanabban a hálózatban közvetlenül beszél egymással. Egy harmadik egy másik hálózatban relay nélkül nem érhető el.",
   "relay.pic.instance": "Az egyik BombVault maga a relay, és továbbítja az üzeneteket a másik hálózat példányának. A kulcsok csak a két példánynál vannak.",
   "relay.pic.relay": "Két példány különböző hálózatokban a relay-n át beszél egymással. A kulcsok csak a két példánynál vannak.",
   "receiver.member": "Küldő példány",
@@ -5491,7 +5490,6 @@ const hu: Partial<Translations> = {
   "whatsNew.zfsServerMount": "A „Csatolás csak olvashatóként a szerveren” minden futás után odacsatolja a replikákat, így a szerveren olvashatod és másolhatod a fájlokat.",
   "fleet.kindAndroid": "Android-alkalmazás",
   "pairing.qrCaption": "Olvasd be ezt a kódot a BombVault alkalmazással egy telefon párosításához.",
-  "pairing.phoneNeedsRelay": "A BombVault alkalmazás csak relayen keresztül párosít. Amíg ez a példány nem használ ilyet, egyetlen telefon sem csatlakozhat a csoporthoz.",
   // Shared repository
   "whatsNew.sharedRepo": "Egy fogadószerverrel rendelkező példány egy közös tárolót tarthat fenn a csoportjának. A többiek csatlakozást kérnek, te a Példányok oldalon engeded be őket, és csak ez a szerver nyesi.",
   "whatsNew.sharedRepoMember": "A Példányok oldal felsorolja azokat a közös tárolókat, amelyekbe ez a szerver másol, azzal együtt, hogy ki nyesi őket, és ki van még bent. Cél hozzáadásakor A csoportodból alatt kérheted, hogy csatlakozhass egyhez.",
