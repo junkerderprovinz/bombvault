@@ -24,7 +24,7 @@ import { PAGE_SHELL_RESPONSIVE } from "../lib/pageShell";
 import { relativeTime } from "../lib/reltime";
 import { useLoudAnomalies } from "../lib/useAnomalies";
 import { ForgetKeyButton } from "./instances/ForgetKeyButton";
-import { FortressAppsSection } from "./settings/pairing/FortressSection";
+import { FortressAppsSection } from "./settings/pairing/FortressApps";
 import { Facts, InstanceCard, InstanceMark, ProtectionFigures, ThisInstanceBadge } from "./instances/InstanceCard";
 import { NetPicture, useNetHover } from "./instances/NetPicture";
 import { AddNodeWindow } from "./instances/AddNodeWindow";
@@ -402,6 +402,9 @@ export function Instances() {
       />
     );
 
+  // Nothing is connected, so the picture stands alone, centred in what the page leaves free.
+  const empty = shown.length === 0 && ownNodes.length === 0;
+
   if (desktop) {
     return (
       <div className={PAGE_SHELL_RESPONSIVE}>
@@ -412,7 +415,7 @@ export function Instances() {
   }
 
   return (
-    <div className={PAGE_SHELL_RESPONSIVE}>
+    <div className={`${PAGE_SHELL_RESPONSIVE}${empty ? " flex-1" : ""}`}>
       <PageTitle>{t("instances.title")}</PageTitle>
 
       {state.loading && modules && <p className="text-sm text-stone-textMuted">{t("dashboard.checking")}</p>}
@@ -423,7 +426,7 @@ export function Instances() {
       ))}
 
       {modules && !state.loading && (
-        <div className="@container flex flex-col gap-4 glim-content-fade" {...handlers}>
+        <div className={`@container flex flex-col gap-4 glim-content-fade${empty ? " flex-1" : ""}`} {...handlers}>
           {grouped && state.self && nodes.length > 0 && (
             <div className="glim-card px-3 py-3 md:px-5 md:py-4 [--net-ground:var(--stone-surface)]">
               <NetPicture selfName={state.self.name} nodes={nodes} hot={hot} />
@@ -448,12 +451,16 @@ export function Instances() {
               />
             )}
             {servers.map((inst, i) => peerCard(inst, i + 1))}
-            {shown.length === 0 && ownNodes.length === 0 && <EmptyState glyph={<EmptyArt name="connections" />} title={t("instances.emptyTitle")} />}
             {modules.zfs && <ZFSServerCards replicas={state.data.replicas} firstIndex={servers.length + 1} hot={hot} />}
             <NodeCards nodes={ownNodes} firstIndex={nodeIndex} onChanged={() => void reloadNodes()} />
             {phones.map((inst, i) => peerCard(inst, nodeIndex + ownNodes.length + i))}
           </div>
           <FortressAppsSection hueStart={hueAfterGrid} />
+          {empty && (
+            <div className="flex flex-1 items-center justify-center">
+              <EmptyState nested glyph={<EmptyArt name="connections" />} title={t("instances.emptyTitle")} />
+            </div>
+          )}
         </div>
       )}
 

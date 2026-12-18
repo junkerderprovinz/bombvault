@@ -1192,6 +1192,16 @@ describe("an empty group", () => {
     expect(within(empty).queryByRole("button")).toBeNull();
   });
 
+  it("draws the empty state without a card, centred in the room the page leaves", async () => {
+    await renderPage();
+    const empty = screen.getByText(en["instances.emptyTitle"]).closest('[data-glim="EmptyState"]') as HTMLElement;
+    expect(empty.classList.contains("glim-card")).toBe(false);
+    expect(empty.closest(".glim-card")).toBeNull();
+    expect(empty.parentElement!.className).toContain("items-center");
+    expect(empty.parentElement!.className).toContain("justify-center");
+    expect(empty.parentElement!.className).toContain("flex-1");
+  });
+
   it("offers pairing once, as the page's action and not on the card", async () => {
     await renderPage();
     expect(screen.getAllByRole("button", { name: en["pairing.title"] })).toHaveLength(1);
