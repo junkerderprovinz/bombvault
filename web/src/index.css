@@ -9648,3 +9648,10 @@ a.glim-version-license {
     color: var(--stone-text-sub);
   }
 }
+
+/* The kit's grey bodies stand on the tile's own surface, so they take a
+   step that reads there in both themes. */
+.glim-choice-art .glim-art {
+  --art-stone: color-mix(in oklab, var(--stone-text-muted) 62%, var(--stone-surface2));
+  --art-stone-shade: color-mix(in oklab, var(--art-stone) 70%, var(--stone-ground));
+}
