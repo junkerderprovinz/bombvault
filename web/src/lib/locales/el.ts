@@ -458,6 +458,10 @@ const el: Partial<Translations> = {
   "folder.pathHint": "Η διαδρομή πρέπει να είναι σχετική υποδιαδρομή (χωρίς αρχικό / ή ..)",
   "folder.couldNotRead": "Δεν ήταν δυνατή η ανάγνωση του καταλόγου",
   "folder.browseFailed": "Η περιήγηση απέτυχε",
+  "design374Pickers.chosen": "Επιλεγμένο",
+  "design374Pickers.search": "Αναζήτηση φακέλων",
+  "design374Pickers.noMatch": "Κανένας φάκελος δεν ταιριάζει.",
+  "design374Pickers.hidden": "Κρυφοί φάκελοι",
   "containers.bulkResult": "{ok} εντάξει, {fail} απέτυχαν",
   "vm.method.saveFailed": "Δεν ήταν δυνατή η αλλαγή της μεθόδου αντιγράφου. Δεν άλλαξε.",
   // Auth / Login

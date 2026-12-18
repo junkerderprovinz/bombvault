@@ -455,6 +455,10 @@ const pt: Partial<Translations> = {
   "folder.pathHint": "O caminho deve ser um subcaminho relativo (sem / inicial ou ..)",
   "folder.couldNotRead": "Não foi possível ler o diretório",
   "folder.browseFailed": "Falha ao procurar",
+  "design374Pickers.chosen": "Escolhida",
+  "design374Pickers.search": "Procurar pastas",
+  "design374Pickers.noMatch": "Nenhuma pasta corresponde.",
+  "design374Pickers.hidden": "Pastas ocultas",
   "containers.bulkResult": "{ok} ok, {fail} com falha",
   "vm.method.saveFailed": "Não foi possível alterar o método de backup. Ele não foi alterado.",
   // Auth / Login

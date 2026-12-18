@@ -1,14 +1,14 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { I18nProvider, en } from "../lib/i18n";
 
-const browse = vi.fn(async (path: string) => ({
+const browse = vi.fn(async (path: string, _hidden?: boolean) => ({
   ok: true,
   dirs: ["appdata", "photos"].map((name) => ({ name, path: path ? `${path}/${name}` : name })),
 }));
 vi.mock("../lib/api", () => ({
-  browse: (p: string) => browse(p),
+  browse: (p: string, hidden?: boolean) => browse(p, hidden),
   createFolder: vi.fn(),
 }));
 vi.mock("../lib/toast", () => ({ useToast: () => ({ push: vi.fn() }) }));
@@ -59,10 +59,78 @@ it("keeps the listing's box while the next folder loads", async () => {
   renderInPlace();
   fireEvent.click(screen.getByRole("button", { name: en["folder.browseTitle"] }));
   const photos = await screen.findByRole("button", { name: "photos" });
-  const box = photos.parentElement!;
+  const box = photos.closest("ul")!;
 
   browse.mockReturnValueOnce(new Promise(() => {}));
   fireEvent.click(photos);
   expect(box.isConnected).toBe(true);
   expect(box.textContent).toContain(en["folder.loading"]);
+});
+
+it("opens the folder behind a clicked path segment", async () => {
+  renderInPlace();
+  fireEvent.click(screen.getByRole("button", { name: en["folder.browseTitle"] }));
+  fireEvent.click(await screen.findByRole("button", { name: "photos" }));
+  await screen.findByRole("button", { name: ".." });
+  fireEvent.click(await screen.findByRole("button", { name: "appdata" }));
+  await waitFor(() => expect(browse).toHaveBeenLastCalledWith("photos/appdata", false));
+
+  browse.mockClear();
+  const band = screen.getByTitle("/mnt/user/photos/appdata");
+  fireEvent.click(within(band).getByRole("button", { name: "photos" }));
+  await waitFor(() => expect(browse).toHaveBeenCalledWith("photos", false));
+  await waitFor(() => expect(screen.getByTitle("/mnt/user/photos")).toBeTruthy());
+});
+
+it("opens the top of the listing from the first path segment", async () => {
+  renderInPlace();
+  fireEvent.click(screen.getByRole("button", { name: en["folder.browseTitle"] }));
+  fireEvent.click(await screen.findByRole("button", { name: "photos" }));
+  await screen.findByRole("button", { name: ".." });
+  browse.mockClear();
+  fireEvent.click(screen.getByRole("button", { name: "/mnt/user" }));
+  await waitFor(() => expect(browse).toHaveBeenCalledWith("", false));
+});
+
+it("narrows the list to the folders that match the search", async () => {
+  renderInPlace();
+  fireEvent.click(screen.getByRole("button", { name: en["folder.browseTitle"] }));
+  await screen.findByRole("button", { name: "photos" });
+
+  const search = screen.getByRole("searchbox", { name: en["design374Pickers.search"] });
+  fireEvent.change(search, { target: { value: "APP" } });
+  expect(screen.getByRole("button", { name: "appdata" })).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "photos" })).toBeNull();
+
+  fireEvent.change(search, { target: { value: "zzz" } });
+  expect(screen.getByText(en["design374Pickers.noMatch"])).toBeTruthy();
+});
+
+it("asks for hidden folders once the switch is on", async () => {
+  renderInPlace();
+  fireEvent.click(screen.getByRole("button", { name: en["folder.browseTitle"] }));
+  await screen.findByRole("button", { name: "photos" });
+  browse.mockClear();
+  fireEvent.click(screen.getByRole("switch", { name: en["design374Pickers.hidden"] }));
+  await waitFor(() => expect(browse).toHaveBeenCalledWith("", true));
+});
+
+it("offers New folder as the last row of the list", async () => {
+  renderInPlace();
+  fireEvent.click(screen.getByRole("button", { name: en["folder.browseTitle"] }));
+  await screen.findByRole("button", { name: "photos" });
+  const rows = screen.getAllByRole("listitem");
+  expect(rows[rows.length - 1].textContent).toBe(en["folder.newFolder"]);
+});
+
+it("opens as a window beside the field when it is not inside a dialog", async () => {
+  render(
+    <I18nProvider>
+      <FolderBrowser label="Folder" value="" hostMountRoot="/mnt/user" onChange={() => {}} />
+    </I18nProvider>,
+  );
+  fireEvent.click(screen.getByRole("button", { name: en["folder.browseTitle"] }));
+  const dialog = await screen.findByRole("dialog", { name: "Folder" });
+  expect(dialog.className).toContain("glim-pick-window");
+  expect(within(dialog).getByRole("button", { name: en["folder.use"] })).toBeTruthy();
 });

@@ -455,6 +455,10 @@ const ru: Partial<Translations> = {
   "folder.pathHint": "Путь должен быть относительным подпутём (без ведущего / или ..)",
   "folder.couldNotRead": "Не удалось прочитать каталог",
   "folder.browseFailed": "Ошибка обзора",
+  "design374Pickers.chosen": "Выбрано",
+  "design374Pickers.search": "Поиск папок",
+  "design374Pickers.noMatch": "Нет подходящих папок.",
+  "design374Pickers.hidden": "Скрытые папки",
   "containers.bulkResult": "{ok} ок, {fail} с ошибкой",
   "vm.method.saveFailed": "Не удалось изменить метод резервного копирования — он не был изменён.",
   // Auth / Login

@@ -458,6 +458,10 @@ const tr: Partial<Translations> = {
   "folder.pathHint": "Yol göreli bir alt yol olmalı (başında / veya .. olmadan)",
   "folder.couldNotRead": "Dizin okunamadı",
   "folder.browseFailed": "Gözatma başarısız",
+  "design374Pickers.chosen": "Seçilen",
+  "design374Pickers.search": "Klasör ara",
+  "design374Pickers.noMatch": "Eşleşen klasör yok.",
+  "design374Pickers.hidden": "Gizli klasörler",
   "containers.bulkResult": "{ok} tamam, {fail} başarısız",
   "vm.method.saveFailed": "Yedekleme yöntemi değiştirilemedi. Değiştirilmedi.",
   // Auth / Login

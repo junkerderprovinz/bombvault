@@ -458,6 +458,10 @@ const ja: Partial<Translations> = {
   "folder.pathHint": "パスは相対サブパスである必要があります（先頭の / や .. は不可）",
   "folder.couldNotRead": "ディレクトリを読み取れませんでした",
   "folder.browseFailed": "参照に失敗しました",
+  "design374Pickers.chosen": "選択中",
+  "design374Pickers.search": "フォルダーを検索",
+  "design374Pickers.noMatch": "一致するフォルダーはありません。",
+  "design374Pickers.hidden": "隠しフォルダー",
   "containers.bulkResult": "成功 {ok}、失敗 {fail}",
   "vm.method.saveFailed": "バックアップ方式を変更できませんでした。変更されていません。",
   // Auth / Login

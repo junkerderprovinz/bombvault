@@ -275,8 +275,9 @@ describe("the folder of a destination", () => {
     await click(within(dialog).getByRole("button", { name: "Browse folders" }));
     const picker = screen.getByRole("dialog", { name: "Folder" });
     await click(within(picker).getByRole("button", { name: ".." }));
-    await type(within(picker).getByLabelText("New folder name"), "fresh");
     await click(within(picker).getByRole("button", { name: "New folder" }));
+    await type(within(picker).getByLabelText("New folder name"), "fresh");
+    await click(within(picker).getAllByRole("button", { name: "New folder" })[0]!);
 
     expect(draftMakeFolder).toHaveBeenCalledWith(expect.objectContaining({ provider: "storagebox", dir: "", folder: "fresh" }));
     expect(draftFolders).toHaveBeenLastCalledWith(expect.objectContaining({ dir: "fresh" }));

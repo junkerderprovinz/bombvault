@@ -458,6 +458,10 @@ const he: Partial<Translations> = {
   "folder.pathHint": "הנתיב חייב להיות תת-נתיב יחסי (ללא / מוביל או ..)",
   "folder.couldNotRead": "לא ניתן לקרוא את הספרייה",
   "folder.browseFailed": "העיון נכשל",
+  "design374Pickers.chosen": "נבחר",
+  "design374Pickers.search": "חיפוש תיקיות",
+  "design374Pickers.noMatch": "אין תיקייה תואמת.",
+  "design374Pickers.hidden": "תיקיות מוסתרות",
   "containers.bulkResult": "{ok} תקין, {fail} נכשלו",
   "vm.method.saveFailed": "לא ניתן לשנות את שיטת הגיבוי, היא לא שונתה.",
   // Auth / Login

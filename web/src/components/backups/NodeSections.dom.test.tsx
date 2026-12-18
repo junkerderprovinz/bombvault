@@ -97,7 +97,7 @@ describe("NodeSections", () => {
     fireEvent.change(within(box).getByPlaceholderText("user/appdata"), { target: { value: "srv/photos" } });
     expect(within(box).getByText("→ /host/user/srv/photos")).toBeTruthy();
     fireEvent.click(within(box).getByRole("button", { name: en["folder.browseTitle"] }));
-    expect(await within(box).findByText("srv")).toBeTruthy();
+    expect((await within(box).findAllByText("srv")).length).toBeGreaterThan(0);
     expect(within(box).queryByRole("button", { name: en["folder.newFolder"] })).toBeNull();
     fireEvent.click(within(box).getByRole("button", { name: en["settings.save"] }));
 

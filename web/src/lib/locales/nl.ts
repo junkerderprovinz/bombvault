@@ -455,6 +455,10 @@ const nl: Partial<Translations> = {
   "folder.pathHint": "Pad moet een relatief subpad zijn (geen voorloop-/ of ..)",
   "folder.couldNotRead": "Map kon niet worden gelezen",
   "folder.browseFailed": "Bladeren mislukt",
+  "design374Pickers.chosen": "Gekozen",
+  "design374Pickers.search": "Mappen zoeken",
+  "design374Pickers.noMatch": "Geen map past.",
+  "design374Pickers.hidden": "Verborgen mappen",
   "containers.bulkResult": "{ok} ok, {fail} mislukt",
   "vm.method.saveFailed": "Kon de back-upmethode niet wijzigen. Er is niets veranderd.",
   // Auth / Login

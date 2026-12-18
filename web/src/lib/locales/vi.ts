@@ -458,6 +458,10 @@ const vi: Partial<Translations> = {
   "folder.pathHint": "Đường dẫn phải là đường dẫn con tương đối (không có / ở đầu hoặc ..)",
   "folder.couldNotRead": "Không thể đọc thư mục",
   "folder.browseFailed": "Duyệt thất bại",
+  "design374Pickers.chosen": "Đã chọn",
+  "design374Pickers.search": "Tìm thư mục",
+  "design374Pickers.noMatch": "Không có thư mục nào khớp.",
+  "design374Pickers.hidden": "Thư mục ẩn",
   "containers.bulkResult": "{ok} ổn, {fail} thất bại",
   "vm.method.saveFailed": "Không thể đổi phương thức sao lưu. Phương thức không thay đổi.",
   // Auth / Login

@@ -458,6 +458,10 @@ const ar: Partial<Translations> = {
   "folder.pathHint": "يجب أن يكون المسار مسارًا فرعيًا نسبيًا (بدون / في البداية أو ..)",
   "folder.couldNotRead": "تعذّرت قراءة الدليل",
   "folder.browseFailed": "فشل الاستعراض",
+  "design374Pickers.chosen": "المختار",
+  "design374Pickers.search": "ابحث عن مجلد",
+  "design374Pickers.noMatch": "لا يوجد مجلد مطابق.",
+  "design374Pickers.hidden": "المجلدات المخفية",
   "containers.bulkResult": "{ok} ناجحة، {fail} فاشلة",
   "vm.method.saveFailed": "تعذّر تغيير طريقة النسخ الاحتياطي. لم تتغيّر.",
   // Auth / Login

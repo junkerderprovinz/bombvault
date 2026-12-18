@@ -458,6 +458,10 @@ const cs: Partial<Translations> = {
   "folder.pathHint": "Cesta musí být relativní podcesta (bez úvodního / nebo ..)",
   "folder.couldNotRead": "Adresář nelze přečíst",
   "folder.browseFailed": "Procházení selhalo",
+  "design374Pickers.chosen": "Vybráno",
+  "design374Pickers.search": "Hledat složky",
+  "design374Pickers.noMatch": "Žádná složka nevyhovuje.",
+  "design374Pickers.hidden": "Skryté složky",
   "containers.bulkResult": "{ok} ok, {fail} selhalo",
   "vm.method.saveFailed": "Nepodařilo se změnit metodu zálohování. Nebyla změněna.",
   // Auth / Login

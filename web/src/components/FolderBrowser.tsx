@@ -1,18 +1,29 @@
 import { useState, useCallback, useEffect, useRef } from "react";
-import { createPortal } from "react-dom";
+import { Window, type WindowAction } from "@glimstone/react/Window";
 import { browse, createFolder } from "../lib/api";
 import { useT } from "../lib/i18n";
 import { inNode } from "../lib/nodeScope";
 import { useBackCloses } from "../lib/useBackCloses";
 import { InfoBubble } from "./InfoBubble";
 import { Button } from "./Button";
-import { Badge } from "./Badge";
-import { groupStage } from "../lib/controls";
-import { IconFolder } from "./Sidebar";
-import { IconApply, IconBack } from "./glyphs";
+import { FolderPanel, type FolderCrumb } from "./glim-local/FolderPanel";
+import { Toggle } from "./Toggle";
+import { IconApply } from "./glyphs";
+import { IconFolder } from "./navGlyphs";
 import { useToast } from "../lib/toast";
 import { usePortalHue } from "../lib/portalHue";
 import { hostPath } from "../lib/hostPath";
+
+/** The folders that lead to a browsed path, each with the path that opens it.
+ *  The head is the host root and opens the top of the listing. */
+function crumbsOf(root: string, path: string): FolderCrumb[] {
+  const head = hostPath(root, "");
+  const names = path.split("/").filter(Boolean);
+  return [
+    { label: head.length > 1 ? head.replace(/[\\/]$/, "") : head, path: "" },
+    ...names.map((name, i) => ({ label: name, path: names.slice(0, i + 1).join("/") })),
+  ];
+}
 
 export interface FolderBrowserProps {
   label: string;
@@ -39,9 +50,6 @@ export interface FolderBrowserProps {
 
 export function FolderBrowser({ label, value, hostMountRoot, onChange, placeholder, hint, renderLabel = true, inDialog = false, hueIndex, node }: FolderBrowserProps) {
   const { t } = useT();
-  // "New folder" and "Use this folder" sit one above the other; one stage for
-  // both gives the column a straight edge in every language.
-  const folderActionStage = groupStage([t("folder.newFolder"), t("folder.use")]);
   const { push } = useToast();
   // Anchors usePortalHue, so the portalled dialog keeps the hue of the card it
   // was opened from instead of falling back to the global accent.
@@ -56,14 +64,14 @@ export function FolderBrowser({ label, value, hostMountRoot, onChange, placehold
   const [browseError, setBrowseError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [manualFallback, setManualFallback] = useState(false);
-  const [newName, setNewName] = useState("");
   const [creating, setCreating] = useState(false);
+  const [hidden, setHidden] = useState(false);
   const inPlaceRef = useRef<HTMLDivElement>(null);
 
-  const doFetch = useCallback((path: string) => {
+  const doFetch = useCallback((path: string, withHidden = hidden) => {
     setLoading(true);
     setBrowseError(null);
-    inNode(node ?? null, () => browse(path))
+    inNode(node ?? null, () => browse(path, withHidden))
       .then((res) => {
         if (!res.ok) {
           setBrowseError(res.error ?? t("folder.couldNotRead"));
@@ -79,7 +87,7 @@ export function FolderBrowser({ label, value, hostMountRoot, onChange, placehold
         setManualFallback(true);
       })
       .finally(() => setLoading(false));
-  }, [t, node]);
+  }, [t, node, hidden]);
 
   function handleOpen() {
     setManualFallback(false);
@@ -92,10 +100,16 @@ export function FolderBrowser({ label, value, hostMountRoot, onChange, placehold
     setBrowseError(null);
   }
 
-  // Bound only while open, so the many mounted browsers do not each keep a
-  // document listener for a dialog nobody opened.
+  function showHidden(next: boolean) {
+    setHidden(next);
+    doFetch(browsePath, next);
+  }
+
+  // Bound only while open in place, so the many mounted browsers do not each
+  // keep a document listener for a window nobody opened. The window closes
+  // itself on Escape.
   useEffect(() => {
-    if (!open) return;
+    if (!open || !inDialog) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.stopPropagation();
@@ -104,7 +118,7 @@ export function FolderBrowser({ label, value, hostMountRoot, onChange, placehold
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [open]);
+  }, [open, inDialog]);
 
   useBackCloses(open, handleClose);
 
@@ -126,24 +140,24 @@ export function FolderBrowser({ label, value, hostMountRoot, onChange, placehold
     setOpen(false);
   }
 
-  function handleCreate() {
-    const name = newName.trim();
-    if (!name || creating) return;
+  async function handleCreate(name: string): Promise<boolean> {
+    if (creating) return false;
     setCreating(true);
-    createFolder(browsePath, name)
-      .then((res) => {
-        if (!res.ok) {
-          push(res.error ?? t("folder.createFailed"), "fail");
-          return;
-        }
-        setNewName("");
-        // Navigate into the new folder so "use this folder" selects it.
-        doFetch(res.path ?? browsePath);
-      })
-      .catch((err: unknown) => {
-        push(err instanceof Error ? err.message : t("folder.createFailed"), "fail");
-      })
-      .finally(() => setCreating(false));
+    try {
+      const res = await createFolder(browsePath, name);
+      if (!res.ok) {
+        push(res.error ?? t("folder.createFailed"), "fail");
+        return false;
+      }
+      // Navigate into the new folder so "use this folder" selects it.
+      doFetch(res.path ?? browsePath);
+      return true;
+    } catch (err: unknown) {
+      push(err instanceof Error ? err.message : t("folder.createFailed"), "fail");
+      return false;
+    } finally {
+      setCreating(false);
+    }
   }
 
   const trimmed = value.trim();
@@ -152,129 +166,39 @@ export function FolderBrowser({ label, value, hostMountRoot, onChange, placehold
       ? hostPath(hostMountRoot, trimmed)
       : "";
 
-  // Rendered by both branches below, as a dialog or in place.
-  const panel = (
-    <>
-      <span dir="ltr" className="text-xs font-mono text-stone-textSub min-w-0 truncate text-start">
-        {hostPath(hostMountRoot, browsePath || "")}
-      </span>
-
-      {browseError && (
-        <p className="text-xs text-statusFail">{browseError}</p>
-      )}
-
-      {/* A fixed height, so the dialog keeps one size from directory to
-          directory, and the window around a panel in place keeps its scroll
-          while a folder loads. Rows set min-h-8 because .glim-btn-xs sets no
-          height, and !justify-start because .glim-btn centres with a higher
-          specificity. */}
-      {!manualFallback && (
-        <div className={`flex flex-col gap-0.5 overflow-y-auto ${inDialog ? "h-[clamp(8rem,30dvh,20rem)]" : "h-[clamp(10rem,45dvh,32rem)]"}`}>
-          {/* border-accentText rather than border-accent: the flat accent is
-              under the 3:1 contrast a non-text indicator needs in the light
-              theme. */}
-          {loading ? (
-            <div className="flex items-center gap-2 px-2 text-xs text-stone-textMuted">
-              <span className="h-3 w-3 rounded-full border-2 border-accentText border-t-transparent animate-spin" />
-              {t("folder.loading")}
-            </div>
-          ) : (
-            <>
-              {browsePath !== "" && (
-                <Button
-                  // The file-manager convention, not a phrase to translate.
-                  label={".."}
-                  labelKey={null}
-                  glyph={<IconBack />}
-                  tone="neutral"
-                  onClick={handleUp}
-                  keepLabel
-                  className="w-full !justify-start min-h-8"
-                />
-              )}
-              {dirs.length === 0 && !browseError && (
-                <p className="text-xs text-stone-textMuted px-2">{t("folder.none")}</p>
-              )}
-              {dirs.map((d) => (
-                <Button
-                  key={d.path}
-                  label={d.name}
-                  // a directory name is user data, not a translation key
-                  labelKey={null}
-                  glyph={<IconFolder />}
-                  tone="neutral"
-                  onClick={() => doFetch(d.path)}
-                  // Folder names stay visible in every label mode: a listing read
-                  // one hover at a time is not a listing.
-                  keepLabel
-                  className="w-full !justify-start min-h-8"
-                />
-              ))}
-            </>
-          )}
-        </div>
-      )}
-
-      {/* Home passes a node no route that makes folders, so a node's folders
-          are only browsed. */}
-      {!manualFallback && !node && (
-        <div className="flex items-center gap-2">
-          <input
-            type="text"
-            value={newName}
-            onChange={(e) => setNewName(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                e.preventDefault();
-                handleCreate();
-              }
-            }}
-            spellCheck={false}
-            placeholder={t("folder.newFolderPlaceholder")}
-            dir="ltr"
-            // The house field size, which matches the 32px button beside it.
-            className="flex-1 min-w-0 rounded-control bg-stone-surface2 text-stone-text text-sm font-mono px-3 py-1.5 glim-field-focus text-start"
-          />
-          <Button
-            label={t("folder.newFolder")}
-            labelKey="folder.newFolder"
-            // The two actions take the accent. The directory rows and Close
-            // stay neutral, so the list still reads as a list.
-            tone="accent"
-            onClick={handleCreate}
-            disabled={creating || newName.trim() === ""}
-            busy={creating}
-            title={creating ? t("folder.creating") : undefined}
-            stage={folderActionStage}
-            className="shrink-0 justify-start"
-          />
-        </div>
-      )}
-
-      <div className="flex items-center justify-end gap-2 pt-1">
-        <Button
-          label={t("common.close")}
-          labelKey="common.close"
-          tone="neutral"
-          onClick={handleClose}
-          className="shrink-0"
-        />
-        {/* justify-start keeps the words from floating in the middle of the
-            wide pill. */}
-        {!manualFallback && (
-          <Button
-            label={t("folder.use")}
-            labelKey="folder.use"
-            glyph={<IconApply />}
-            tone="accent"
-            onClick={handleSelect}
-            stage={folderActionStage}
-            className="shrink-0 justify-start"
-          />
-        )}
-      </div>
-    </>
+  // Rendered by both branches below, as a window or in place.
+  const body = (
+    <FolderPanel
+      crumbs={crumbsOf(hostMountRoot, browsePath)}
+      fullPath={hostPath(hostMountRoot, browsePath)}
+      entries={dirs}
+      loading={loading}
+      error={browseError}
+      canUp={browsePath !== ""}
+      tall={!inDialog}
+      showList={!manualFallback}
+      onCrumb={(path) => doFetch(path)}
+      onOpen={(d) => doFetch(d.path)}
+      onUp={handleUp}
+      // Home passes a node no route that makes folders, so a node's folders
+      // are only browsed.
+      onCreate={node ? undefined : handleCreate}
+      creating={creating}
+    />
   );
+
+  const hiddenSwitch = (
+    <Toggle checked={hidden} label={t("design374Pickers.hidden")} onChange={showHidden} />
+  );
+
+  const useAction: WindowAction = {
+    label: t("folder.use"),
+    labelKey: "folder.use",
+    glyph: <IconApply />,
+    primary: true,
+    disabled: manualFallback || loading,
+    onClick: handleSelect,
+  };
 
   const hue = usePortalHue(open, triggerRef);
 
@@ -324,38 +248,31 @@ export function FolderBrowser({ label, value, hostMountRoot, onChange, placehold
         </p>
       )}
 
-      {/* A dialog, except when this is already inside one: a second window on
+      {/* A window, except when this is already inside one: a second window on
           top of the one being filled in gets in the way. */}
       {open && (inDialog ? (
         <div ref={inPlaceRef} className="mt-1 rounded-card bg-stone-ground p-3 flex flex-col gap-2 scroll-mb-4">
-          {panel}
-        </div>
-      ) : createPortal(
-        <div
-          className={`glim-modal-backdrop fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-4 ${hue.className}`}
-          style={hue.style}
-          onClick={handleClose}
-        >
-          {/* The shell is relative so the heading notch can straddle its edge,
-              and it does not scroll, so the notch is not clipped. */}
-          <div className="relative w-full max-w-2xl" onClick={(e) => e.stopPropagation()}>
-            {/* px-5 repeats the box's p-5: the notch takes its inset from the
-                padding around it, and this heading sits outside the scrolling
-                box, which would clip it. */}
-            <h2 className="flex items-center px-5">
-              <Badge tone="heading" size="heading" wrap>{label}</Badge>
-            </h2>
-            <div
-              role="dialog"
-              aria-modal="true"
-              aria-label={label}
-              className="w-full max-h-[calc(100dvh-4rem)] overflow-y-auto rounded-card bg-overlay p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-(--elevation-modal) flex flex-col gap-2"
-            >
-              {panel}
-            </div>
+          {body}
+          <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
+            {!manualFallback && <span className="me-auto">{hiddenSwitch}</span>}
+            <Button label={t("common.close")} labelKey="common.close" tone="neutral" onClick={handleClose} className="shrink-0" />
+            {!manualFallback && (
+              <Button label={t("folder.use")} labelKey="folder.use" glyph={<IconApply />} tone="accent" onClick={handleSelect} disabled={loading} className="shrink-0 justify-start" />
+            )}
           </div>
-        </div>,
-        document.body,
+        </div>
+      ) : (
+        <Window
+          title={label}
+          className={`glim-pick-window glim-pick-window--form ${hue.className}`}
+          style={hue.style}
+          start={manualFallback ? undefined : hiddenSwitch}
+          text={{ cancel: t("common.cancel"), close: t("common.close") }}
+          actions={manualFallback ? [] : [useAction]}
+          onClose={handleClose}
+        >
+          <div className="flex flex-col gap-3">{body}</div>
+        </Window>
       ))}
     </div>
   );
