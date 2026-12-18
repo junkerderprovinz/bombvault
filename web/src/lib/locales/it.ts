@@ -5360,7 +5360,6 @@ const it: Partial<Translations> = {
   "fortress.changeBody": "Ogni app che raggiungi ora passa a una nuova frase, e con la vecchia non entra più nessuno di nuovo.",
   "fortress.changeAway": "Le app assenti in questo momento seguiranno in automatico nei prossimi 30 giorni. Un'app che resta assente più a lungo, o che hai rimosso, avrà bisogno una volta della nuova frase per rientrare.",
   "fortress.changedLeft": "Ancora sulla vecchia frase: {devices}. Seguiranno in automatico appena tornano. Se qualcuno resta assente più di 30 giorni, inserisci lì la nuova frase una volta.",
-  "pairing.phraseInFortress": "Questa istanza è in una fortezza, quindi la abbina la frase della fortezza. Trovi la frase più in basso, nella scheda {fortress}.",
   "fortress.outBody": "Entra in una fortezza con la sua frase. Qui compaiono allora le altre app e ciò che possono fare in {app}.",
   "fortress.phraseWhere": "Ogni app della fortezza può mostrarti la frase. Incollala nel primo campo e riempirà gli altri.",
   "fortress.inFortress": "BombVault è già in una fortezza. Esci prima da quella per entrare in un'altra.",

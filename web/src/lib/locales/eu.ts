@@ -5371,7 +5371,6 @@ const eu: Partial<Translations> = {
   "fortress.changeBody": "Une honetan eskura dituzun aplikazio guztiak esaldi berrira pasatzen dira, eta zaharrarekin ez da inor berririk sartuko.",
   "fortress.changeAway": "Orain kanpoan dauden aplikazioak beren kabuz etorriko dira hurrengo 30 egunetan. Luzaroago kanpoan dagoenak, edo kendu duzunak, esaldi berria behar du behin, berriro sartzeko.",
   "fortress.changedLeft": "Oraindik esaldi zaharrarekin: {devices}. Beren kabuz etorriko dira itzultzen direnean. Bat 30 egun baino gehiago kanpoan badago, idatzi han esaldi berria behin.",
-  "pairing.phraseInFortress": "Instantzia hau gotorleku batean dago, beraz gotorlekuaren esaldiak parekatzen du. Esaldia beherago aurkituko duzu, {fortress} txartelean.",
   "fortress.outBody": "Sartu gotorleku batean bere esaldiarekin. Orduan beste aplikazioak agertuko dira hemen, eta {app}-n zer egin dezaketen.",
   "fortress.phraseWhere": "Gotorlekuko edozein aplikaziok erakuts diezazuke esaldia. Itsatsi lehen eremuan eta gainerakoak beteko ditu.",
   "fortress.inFortress": "BombVault gotorleku batean dago jada. Irten hortik lehenik beste batean sartzeko.",

@@ -5360,7 +5360,6 @@ const tr: Partial<Translations> = {
   "fortress.changeBody": "Şu anda ulaşabildiğin her uygulama yeni bir ifadeye geçer ve eski ifadeyle artık yeni kimse giremez.",
   "fortress.changeAway": "Şu anda ulaşılamayan uygulamalar önümüzdeki 30 gün içinde kendiliğinden gelir. Daha uzun süre uzak kalan ya da kaldırdığın bir uygulama, geri girmek için bir kez yeni ifadeye ihtiyaç duyar.",
   "fortress.changedLeft": "Hâlâ eski ifadede: {devices}. Geri döner dönmez kendiliğinden gelirler. Biri 30 günden uzun süre uzak kalırsa yenisini oraya bir kez gir.",
-  "pairing.phraseInFortress": "Bu örnek bir kalede olduğu için onu kalenin ifadesi eşler. İfadeyi aşağıda, {fortress} kartında bulursun.",
   "fortress.outBody": "Bir kaleye ifadesiyle katıl. Ardından diğer uygulamalar ve {app} içinde ne yapabilecekleri burada görünür.",
   "fortress.phraseWhere": "Kaledeki her uygulama ifadeyi sana gösterebilir. İlk alana yapıştır, gerisini o doldurur.",
   "fortress.inFortress": "BombVault zaten bir kalede. Başka birine katılmak için önce oradan ayrıl.",

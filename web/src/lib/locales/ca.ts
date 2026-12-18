@@ -5371,7 +5371,6 @@ const ca: Partial<Translations> = {
   "fortress.changeBody": "Totes les apps a què pots arribar ara passen a una frase nova, i l'antiga ja no deixa entrar ningú de nou.",
   "fortress.changeAway": "Les apps que ara no hi són seguiran pel seu compte durant els propers 30 dies. Si una està fora més temps, o l'has treta, necessita la frase nova una vegada per tornar a entrar.",
   "fortress.changedLeft": "Encara amb la frase antiga: {devices}. Seguiran pel seu compte quan tornin. Si una està fora més de 30 dies, introdueix-hi la frase nova una vegada.",
-  "pairing.phraseInFortress": "Aquesta instància és en una fortalesa, així que la frase de la fortalesa l’aparella. Trobaràs la frase més avall, a la targeta {fortress}.",
   "fortress.outBody": "Uneix-te a una fortalesa amb la seva frase. Llavors aquí apareixen les altres apps i el que poden fer a {app}.",
   "fortress.phraseWhere": "Qualsevol app de la fortalesa et pot mostrar la frase. Enganxa-la al primer camp i omplirà la resta.",
   "fortress.inFortress": "BombVault ja és en una fortalesa. Surt-ne primer per unir-te a una altra.",

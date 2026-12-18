@@ -5361,7 +5361,6 @@ const ro: Partial<Translations> = {
   "fortress.changeBody": "Fiecare aplicație la care ajungi acum trece la o frază nouă, iar cu cea veche nu mai intră nimeni nou.",
   "fortress.changeAway": "Aplicațiile care lipsesc acum vor urma singure în următoarele 30 de zile. Una care lipsește mai mult sau pe care ai eliminat-o are nevoie o dată de fraza nouă ca să intre din nou.",
   "fortress.changedLeft": "Încă pe fraza veche: {devices}. Vor urma singure imediat ce revin. Dacă una lipsește mai mult de 30 de zile, introdu acolo o dată fraza nouă.",
-  "pairing.phraseInFortress": "Această instanță este într-o fortăreață, așa că o asociază fraza fortăreței. Găsești fraza mai jos, pe cardul {fortress}.",
   "fortress.outBody": "Alătură-te unei fortărețe cu fraza ei. Apoi aici apar celelalte aplicații și ce au voie să facă în {app}.",
   "fortress.phraseWhere": "Orice aplicație din fortăreață îți poate arăta fraza. Lipește-o în primul câmp și le completează pe celelalte.",
   "fortress.inFortress": "BombVault este deja într-o fortăreață. Ieși mai întâi din ea ca să te alături alteia.",

@@ -7511,6 +7511,7 @@ a.glim-version-license {
     gap: 0.45rem;
     font-weight: 600;
   }
+  .glim-field-row .glim-fortress-switch-name { font-weight: inherit; }
   .glim-fortress-sub {
     color: var(--stone-text-sub);
     font-size: var(--text-subline);

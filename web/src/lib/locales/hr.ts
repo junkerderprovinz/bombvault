@@ -5371,7 +5371,6 @@ const hr: Partial<Translations> = {
   "fortress.changeBody": "Svaka aplikacija koja je sada dostupna prelazi na novu frazu, a sa starom više ne ulazi nitko novi.",
   "fortress.changeAway": "Aplikacije kojih sada nema slijedit će same tijekom sljedećih 30 dana. Ona koja izostane dulje ili je uklonjena trebat će jednom novu frazu da se vrati.",
   "fortress.changedLeft": "Još na staroj frazi: {devices}. Slijedit će sami čim se vrate. Ako neki izostane dulje od 30 dana, ondje jednom unesi novu frazu.",
-  "pairing.phraseInFortress": "Ova je instanca u utvrdi, pa je uparuje fraza utvrde. Frazu ćeš naći niže, na kartici {fortress}.",
   "fortress.outBody": "Pridružite se utvrdi njezinom frazom. Tada se ovdje pojavljuju ostale aplikacije i ono što smiju raditi u {app}.",
   "fortress.phraseWhere": "Svaka aplikacija u utvrdi može vam pokazati frazu. Zalijepite je u prvo polje i ispunit će ostala.",
   "fortress.inFortress": "BombVault je već u utvrdi. Najprije je napustite da biste se pridružili drugoj.",

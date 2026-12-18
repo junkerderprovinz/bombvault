@@ -5360,7 +5360,6 @@ const nl: Partial<Translations> = {
   "fortress.changeBody": "Elke app die je nu kunt bereiken, gaat over op een nieuwe frase, en met de oude komt niemand nieuw meer binnen.",
   "fortress.changeAway": "Apps die nu weg zijn, volgen vanzelf in de komende 30 dagen. Een app die langer wegblijft, of die je hebt verwijderd, heeft de nieuwe frase één keer nodig om weer binnen te komen.",
   "fortress.changedLeft": "Nog op de oude frase: {devices}. Ze volgen vanzelf zodra ze terug zijn. Blijft er een langer dan 30 dagen weg, voer daar dan één keer de nieuwe frase in.",
-  "pairing.phraseInFortress": "Deze instantie zit in een vesting, dus de frase van de vesting koppelt haar. Je vindt de frase verderop, op de kaart {fortress}.",
   "fortress.outBody": "Kom in een vesting met haar frase. Dan verschijnen hier de andere apps en wat ze bij {app} mogen doen.",
   "fortress.phraseWhere": "Elke app in de vesting kan je de frase tonen. Plak hem in het eerste veld, dan vult hij de rest.",
   "fortress.inFortress": "BombVault zit al in een vesting. Verlaat die eerst om bij een andere te gaan.",

@@ -5371,7 +5371,6 @@ const sk: Partial<Translations> = {
   "fortress.changeBody": "Každá aplikácia, ktorá je teraz dostupná, prejde na novú frázu a so starou už nikto nový nevstúpi.",
   "fortress.changeAway": "Aplikácie, ktoré teraz nie sú k dispozícii, prejdú samy počas nasledujúcich 30 dní. Tá, ktorá bude preč dlhšie alebo bola odstránená, bude na návrat raz potrebovať novú frázu.",
   "fortress.changedLeft": "Stále na starej fráze: {devices}. Prejdú samy, hneď ako sa vrátia. Ak niektorá zostane preč dlhšie ako 30 dní, zadaj tam raz novú frázu.",
-  "pairing.phraseInFortress": "Táto inštancia je v pevnosti, preto ju páruje fráza pevnosti. Frázu nájdeš nižšie na karte {fortress}.",
   "fortress.outBody": "Pripojte sa k pevnosti jej frázou. Potom sa tu objavia ostatné aplikácie a to, čo smú robiť v {app}.",
   "fortress.phraseWhere": "Frázu vám môže ukázať každá aplikácia v pevnosti. Vložte ju do prvého poľa a vyplní aj ostatné.",
   "fortress.inFortress": "BombVault už je v pevnosti. Najprv ju opustite, potom sa môžete pripojiť k inej.",

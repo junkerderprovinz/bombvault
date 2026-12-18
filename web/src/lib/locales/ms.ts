@@ -5371,7 +5371,6 @@ const ms: Partial<Translations> = {
   "fortress.changeBody": "Setiap apl yang boleh dihubungi sekarang beralih ke frasa baharu, dan frasa lama tidak lagi membenarkan sesiapa yang baharu masuk.",
   "fortress.changeAway": "Apl yang tiada sekarang akan menyusul sendiri dalam 30 hari akan datang. Apl yang tiada lebih lama, atau yang telah anda alih keluar, perlu memasukkan frasa baharu sekali untuk masuk semula.",
   "fortress.changedLeft": "Masih pada frasa lama: {devices}. Mereka akan menyusul sendiri sebaik sahaja kembali. Jika ada yang tiada lebih daripada 30 hari, masukkan frasa baharu di sana sekali.",
-  "pairing.phraseInFortress": "Instans ini berada dalam kubu, jadi frasa kubu yang memasangkannya. Anda boleh menemui frasa itu di bawah, pada kad {fortress}.",
   "fortress.outBody": "Sertai kubu dengan frasanya. Kemudian apl lain muncul di sini, berserta apa yang boleh dilakukan di {app}.",
   "fortress.phraseWhere": "Setiap apl dalam kubu boleh menunjukkan frasa itu kepada anda. Tampalkannya dalam medan pertama dan ia mengisi yang lain.",
   "fortress.inFortress": "BombVault sudah berada dalam sebuah kubu. Keluar dahulu untuk menyertai kubu lain.",

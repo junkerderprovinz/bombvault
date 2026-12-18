@@ -5371,7 +5371,6 @@ const lv: Partial<Translations> = {
   "fortress.changeBody": "Katra lietotne, kas tagad ir sasniedzama, pāriet uz jaunu frāzi, un ar veco vairs neviens jauns netiek iekšā.",
   "fortress.changeAway": "Lietotnes, kas tagad nav sasniedzamas, nākamo 30 dienu laikā sekos pašas. Lietotnei, kas būs prom ilgāk vai ko noņēmi, vienreiz būs vajadzīga jaunā frāze, lai atgrieztos.",
   "fortress.changedLeft": "Vēl ar veco frāzi: {devices}. Tie paši sekos, tiklīdz atgriezīsies. Ja kāds būs prom ilgāk par 30 dienām, ievadi tur vienreiz jauno frāzi.",
-  "pairing.phraseInFortress": "Šī instance ir cietoksnī, tāpēc to sapāro cietokšņa frāze. Frāzi atradīsi zemāk, kartītē {fortress}.",
   "fortress.outBody": "Pievienojieties cietoksnim ar tā frāzi. Tad šeit parādīsies pārējās lietotnes un tas, ko tās drīkst darīt {app}.",
   "fortress.phraseWhere": "Frāzi jums var parādīt jebkura cietokšņa lietotne. Ielīmējiet to pirmajā laukā, un tā aizpildīs pārējos.",
   "fortress.inFortress": "BombVault jau ir cietoksnī. Vispirms izejiet no tā, lai pievienotos citam.",

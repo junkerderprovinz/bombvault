@@ -5360,7 +5360,6 @@ const no: Partial<Translations> = {
   "fortress.changeBody": "Alle apper du når akkurat nå, bytter til en ny frase, og den gamle slipper ingen nye inn.",
   "fortress.changeAway": "Apper som er borte akkurat nå, følger etter av seg selv i løpet av de neste 30 dagene. En som er borte lenger, eller som du har fjernet, trenger den nye frasen én gang for å komme inn igjen.",
   "fortress.changedLeft": "Fortsatt på den gamle frasen: {devices}. De følger etter av seg selv så snart de er tilbake. Er en borte i mer enn 30 dager, skriver du inn den nye frasen der én gang.",
-  "pairing.phraseInFortress": "Denne instansen er i en festning, så festningens frase parer den. Du finner frasen lenger ned, på kortet {fortress}.",
   "fortress.outBody": "Bli med i en festning med frasen dens. Da dukker de andre appene opp her, sammen med det de får gjøre hos {app}.",
   "fortress.phraseWhere": "Alle apper i festningen kan vise deg frasen. Lim den inn i det første feltet, så fyller den resten.",
   "fortress.inFortress": "BombVault er allerede i en festning. Forlat den først for å bli med i en annen.",

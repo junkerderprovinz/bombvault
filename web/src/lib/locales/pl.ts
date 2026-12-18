@@ -5358,7 +5358,6 @@ const pl: Partial<Translations> = {
   "fortress.changeBody": "Każda aplikacja, z którą masz teraz połączenie, przejdzie na nową frazę, a ze starą nikt nowy już nie wejdzie.",
   "fortress.changeAway": "Aplikacje, których teraz nie ma, dołączą same w ciągu najbliższych 30 dni. Ta, której nie będzie dłużej albo która została usunięta, potrzebuje raz nowej frazy, żeby wrócić.",
   "fortress.changedLeft": "Nadal na starej frazie: {devices}. Dołączą same, gdy tylko wrócą. Jeśli któreś zostanie poza zasięgiem dłużej niż 30 dni, wpisz tam raz nową frazę.",
-  "pairing.phraseInFortress": "Ta instancja jest w twierdzy, więc paruje ją fraza twierdzy. Frazę znajdziesz niżej, na karcie {fortress}.",
   "fortress.outBody": "Dołącz do twierdzy za pomocą jej frazy. Wtedy pojawią się tu inne aplikacje i to, co mogą robić w {app}.",
   "fortress.phraseWhere": "Każda aplikacja w twierdzy może pokazać ci frazę. Wklej ją w pierwsze pole, a wypełni pozostałe.",
   "fortress.inFortress": "BombVault jest już w twierdzy. Najpierw ją opuść, aby dołączyć do innej.",

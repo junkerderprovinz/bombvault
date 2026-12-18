@@ -9,6 +9,8 @@ import {
   joinRefusalText,
   openRefusalText,
   phraseReady,
+  storedShowOthers,
+  storeShowOthers,
   type ChangeAnswer,
   type FortressAnswer,
   type FortressApp,
@@ -23,7 +25,7 @@ import { Button } from "@glimstone/react/Button";
 import { FortressStatusWindow } from "@glimstone/react/FortressStatusWindow";
 import { glyphFor } from "@glimstone/react/glyphs";
 import { Window } from "@glimstone/react/Window";
-import { Fortress, FortressPairing } from "../../../components/glim-local/Fortress";
+import { Fortress, FortressPairing, FortressPhraseRow, FortressSwitchRow } from "../../../components/glim-local/Fortress";
 import {
   changeFortressPhrase,
   failureOf,
@@ -169,6 +171,44 @@ export function useOpenMember(view: FortressState, text: FortressText): [(app: F
   ];
 }
 
+/** usePhraseHandlers is what showing and changing the phrase need, for the card that holds the phrase row. */
+function usePhraseHandlers(view: FortressState, group: GroupState, onChanged: () => void) {
+  const text = useFortressText();
+  // An own relay rides along on a second line of the code, since the app has
+  // no other way to learn its address.
+  const phraseQr = group.relay.mode === "own" ? (words: string[]) => `${words.join(" ")}\n${group.relay.url}` : undefined;
+  const onShowPhrase = async (): Promise<PhraseAnswer> => {
+    const r = await revealPhrase(view.phrase).catch(() => ({ ok: false as const, error: text.failed, phrase: undefined }));
+    if (r.ok && r.phrase) return { words: r.phrase.split(" ") };
+    return { error: r.error ?? text.failed };
+  };
+  const onChangePhrase = (): Promise<ChangeAnswer> =>
+    changePhrase(text).then((answer) => {
+      if (answer.words) onChanged();
+      return answer;
+    });
+  return { onShowPhrase, onChangePhrase, phraseQr };
+}
+
+/** PhraseRow is Show phrase and Change on the phrase card of an instance in a fortress. */
+export function PhraseRow({ view, group, onChanged }: { view: FortressState; group: GroupState; onChanged: () => void }) {
+  const { lang } = useT();
+  const text = useFortressText();
+  const phrase = usePhraseHandlers(view, group, onChanged);
+  return (
+    <FortressPhraseRow
+      text={text}
+      lang={lang}
+      app={APP}
+      onShowPhrase={view.phrase || group.active ? phrase.onShowPhrase : undefined}
+      phraseQr={phrase.phraseQr}
+      onChangePhrase={view.phrase ? phrase.onChangePhrase : undefined}
+      pairedWith={view.pairedWith}
+      labelKeys={LABEL_KEYS}
+    />
+  );
+}
+
 /**
  * The fortress on the Pairing page. Inside one, the Fortress card shows the
  * phrase behind a fresh sign-in, changes it and lets BombVault leave, and says
@@ -202,10 +242,13 @@ export function FortressSection({
   const givesBack = (p: FortressPermission | undefined) => !!giveBack && !!p && p.from === APP.id && p.id.endsWith(" backup.import");
   const permissions = all.map((p) => (givesBack(p) ? { ...p, on: p.on && !!giveBack?.on } : p));
   const giveBackAt = all.find(givesBack)?.id;
-  // An own relay rides along on a second line of the code, since the app has
-  // no other way to learn its address.
-  const phraseQr = group.relay.mode === "own" ? (words: string[]) => `${words.join(" ")}\n${group.relay.url}` : undefined;
+  const phrase = usePhraseHandlers(view, group, onChanged);
   const showsPhrase = view.phrase || (group.active && !view.joined);
+  const [showOthers, setOthers] = useState(storedShowOthers);
+  const setShowOthers = (on: boolean) => {
+    storeShowOthers(on);
+    setOthers(on);
+  };
 
   const onJoin = async (words: string[]): Promise<FortressAnswer> => {
     const r = await joinFortress(words.join(" ")).catch(() => null);
@@ -217,16 +260,6 @@ export function FortressSection({
     if (r?.code === "inFortress") return { error: t("fortress.inFortress") };
     return { error: r ? refusalText(t, lang, r) : text.failed };
   };
-  const onShowPhrase = async (): Promise<PhraseAnswer> => {
-    const r = await revealPhrase(view.phrase).catch(() => ({ ok: false as const, error: text.failed, phrase: undefined }));
-    if (r.ok && r.phrase) return { words: r.phrase.split(" ") };
-    return { error: r.error ?? text.failed };
-  };
-  const onChangePhrase = (): Promise<ChangeAnswer> =>
-    changePhrase(text).then((answer) => {
-      if (answer.words) onChanged();
-      return answer;
-    });
   const onLeave = async (): Promise<FortressAnswer> => {
     const r = await leaveFortress();
     if (!r.ok) return { error: r.error ?? text.failed };
@@ -262,13 +295,13 @@ export function FortressSection({
           text={text}
           lang={lang}
           app={APP}
-          onShowPhrase={showsPhrase ? onShowPhrase : undefined}
-          phraseQr={phraseQr}
-          onChangePhrase={view.phrase ? onChangePhrase : undefined}
+          onShowPhrase={showsPhrase && !view.joined ? phrase.onShowPhrase : undefined}
+          phraseQr={phrase.phraseQr}
           onLeave={onLeave}
           pairedWith={view.pairedWith}
           labelKeys={LABEL_KEYS}
           hueIndex={hueStart}
+          after={view.joined && <FortressSwitchRow text={text} lang={lang} apps={apps} on={showOthers} onChange={setShowOthers} />}
         >
           {view.phraseChanged && <NewWords text={text} onJoin={onJoin} />}
           {view.joined && !view.phrase && <p className="text-sm text-stone-textSub">{t("fortress.noPhraseKept")}</p>}
@@ -279,13 +312,15 @@ export function FortressSection({
         lang={lang}
         app={APP}
         joined={view.joined}
+        hideSwitch
+        showOthers={showOthers}
         apps={apps}
         permissions={permissions}
         onPermission={onPermission}
         notify={(message, severity) => push(message, severity)}
         onJoin={onJoin}
         onRemove={onRemove}
-        onChangePhrase={view.phrase ? onChangePhrase : undefined}
+        onChangePhrase={view.phrase ? phrase.onChangePhrase : undefined}
         removed={view.removed.map((r) => fill(text.memberOn, { app: r.name, device: r.device }))}
         removedHere={view.removedHere}
         onOpen={onOpen}

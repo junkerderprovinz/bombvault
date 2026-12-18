@@ -5351,7 +5351,6 @@ const ko: Partial<Translations> = {
   "fortress.changeBody": "지금 연결할 수 있는 모든 앱이 새 문구로 옮겨가고, 이전 문구로는 아무도 새로 들어올 수 없어요.",
   "fortress.changeAway": "지금 연결되지 않은 앱은 앞으로 30일 안에 알아서 따라와요. 그보다 오래 떨어져 있거나 제거한 앱은 다시 들어오려면 새 문구를 한 번 입력해야 해요.",
   "fortress.changedLeft": "아직 이전 문구를 쓰는 기기: {devices}. 돌아오면 알아서 따라와요. 30일 넘게 떨어져 있는 기기가 있으면 그 기기에서 새 문구를 한 번 입력해 주세요.",
-  "pairing.phraseInFortress": "이 인스턴스는 요새에 속해 있어 요새 문구로 페어링됩니다. 문구는 아래쪽 {fortress} 카드에 있습니다.",
   "fortress.outBody": "문구로 요새에 참여하세요. 그러면 다른 앱과 그 앱이 {app}에서 할 수 있는 일이 여기에 보여요.",
   "fortress.phraseWhere": "요새의 어느 앱에서든 문구를 볼 수 있어요. 첫 칸에 붙여 넣으면 나머지 칸도 채워져요.",
   "fortress.inFortress": "BombVault는 이미 요새에 있어요. 다른 요새에 참여하려면 먼저 나가세요.",

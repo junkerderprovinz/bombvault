@@ -5371,7 +5371,6 @@ const id: Partial<Translations> = {
   "fortress.changeBody": "Semua aplikasi yang bisa dijangkau sekarang pindah ke frasa baru, dan frasa lama tidak lagi bisa memasukkan siapa pun yang baru.",
   "fortress.changeAway": "Aplikasi yang sedang tidak aktif akan menyusul sendiri dalam 30 hari ke depan. Yang tidak aktif lebih lama, atau yang sudah kamu hapus, perlu frasa baru sekali untuk masuk lagi.",
   "fortress.changedLeft": "Masih memakai frasa lama: {devices}. Mereka menyusul sendiri begitu kembali. Kalau ada yang tidak aktif lebih dari 30 hari, masukkan frasa baru di sana sekali.",
-  "pairing.phraseInFortress": "Instance ini ada di dalam benteng, jadi frasa benteng yang memasangkannya. Kamu bisa menemukan frasa itu di bawah, pada kartu {fortress}.",
   "fortress.outBody": "Gabung ke benteng dengan frasanya. Lalu aplikasi lain muncul di sini, beserta apa yang boleh mereka lakukan di {app}.",
   "fortress.phraseWhere": "Setiap aplikasi di benteng bisa menunjukkan frasanya. Tempel di kolom pertama, lalu kolom lain ikut terisi.",
   "fortress.inFortress": "BombVault sudah ada di sebuah benteng. Keluar dulu dari sana untuk bergabung ke benteng lain.",

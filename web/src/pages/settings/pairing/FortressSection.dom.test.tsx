@@ -11,7 +11,7 @@ import jsQR from "jsqr";
 import { I18nProvider, en } from "../../../lib/i18n";
 import type { FortressMember, FortressState, GroupState } from "../../../lib/api";
 import { fortressApps } from "./fortressModel";
-import { FortressSection, type GiveBack } from "./FortressSection";
+import { PhraseRow, FortressSection, type GiveBack } from "./FortressSection";
 
 const PHRASE = "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about";
 const NEW_PHRASE = "zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo wrong";
@@ -119,6 +119,7 @@ vi.mock("../../../lib/toast", () => ({ useToast: () => ({ push: (message: string
 function renderSection(g: GroupState = group(), giveBack?: GiveBack) {
   return render(
     <I18nProvider>
+      {view.joined && <PhraseRow view={view} group={g} onChanged={() => changed++} />}
       <FortressSection view={view} apps={fortressApps(view.members, String)} group={g} giveBack={giveBack} hueStart={3} onChanged={() => changed++} />
     </I18nProvider>,
   );
@@ -150,12 +151,14 @@ afterEach(() => {
 });
 
 describe("the card of the phrase", () => {
-  it("holds Show phrase and Change in one row, and Leave, with the Fortress card below it", () => {
+  it("holds Show phrase and Change in one row of the phrase card, and Leave with the switch in the Fortress card", () => {
     renderSection();
     const card = document.querySelector('[data-glim="FortressPairing"]')!;
     const rows = card.querySelectorAll(".glim-field-row");
-    expect([...rows[0].querySelectorAll("button")].map((b) => b.textContent)).toEqual(["Show phrase", "Change"]);
-    expect(rows[1].querySelector('[data-fortress="open-leave"]')).toBeTruthy();
+    expect(card.querySelector('[data-fortress="show"]')).toBeNull();
+    expect(rows[0].querySelector('[data-fortress="open-leave"]')).toBeTruthy();
+    expect(rows[1].querySelector('[data-fortress="others"]')).toBeTruthy();
+    expect([...document.querySelectorAll(".glim-field-row")[0].querySelectorAll("button")].map((b) => b.textContent)).toEqual(["Show phrase", "Change"]);
     const fortress = document.querySelector('[data-glim="Fortress"]')!;
     expect(card.compareDocumentPosition(fortress) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });

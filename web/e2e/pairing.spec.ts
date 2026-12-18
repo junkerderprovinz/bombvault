@@ -261,13 +261,15 @@ for (const width of [1280, 390]) {
     await expect(pairedMark(page)).toBeVisible();
     // A member card says in plain words that it is connected and how it is reached.
     await expect(memberCard(page, "Büro Linz")).toContainText("Verbunden");
-    // This instance's name has a card of its own, and the Fortress card holds Show phrase, Change and Leave.
+    // This instance's name has a card of its own, and the phrase card holds Show phrase and Change, and the Fortress card Leave and the switch for the other apps.
     const fortress = page.locator('[data-glim="FortressPairing"]');
     await expect(page.getByRole("textbox", { name: "Instanzname" })).toBeVisible();
     await expect(fortress.getByRole("textbox", { name: "Instanzname" })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Phrase zeigen" })).toHaveCount(1);
-    await expect(fortress.locator('[data-fortress="open-change"]')).toBeVisible();
+    await expect(fortress.locator('[data-fortress="open-change"]')).toHaveCount(0);
+    await expect(page.locator('[data-fortress="open-change"]')).toBeVisible();
     await expect(fortress.locator('[data-fortress="open-leave"]')).toBeVisible();
+    await expect(fortress.locator('[data-fortress="others"]')).toBeVisible();
     await expect(enter(page)).toHaveCount(0);
     // ZFS servers and nodes join no group, so the Instances page adds them.
     await expect(page.getByTestId("zfs-row")).toHaveCount(0);

@@ -5351,7 +5351,6 @@ const zh: Partial<Translations> = {
   "fortress.changeBody": "当前能连接到的应用都会改用新口令，旧口令不再让任何新成员进来。",
   "fortress.changeAway": "现在不在线的应用会在接下来的 30 天内自动跟上。离开更久的应用或你移除的应用，需要输入一次新口令才能重新加入。",
   "fortress.changedLeft": "仍在使用旧口令：{devices}。它们回来后会自动跟上。如果有设备离开超过 30 天，请在那里输入一次新口令。",
-  "pairing.phraseInFortress": "此实例在堡垒中，因此由堡垒口令配对。你可以在下方的{fortress}卡片上找到该口令。",
   "fortress.outBody": "用口令加入一个堡垒。之后，其他应用及其在 {app} 上可做的事会显示在这里。",
   "fortress.phraseWhere": "堡垒中的任何应用都能向你显示口令。把它粘贴到第一个框中，其余的会自动填好。",
   "fortress.inFortress": "BombVault 已在一个堡垒中。先退出它，才能加入另一个。",

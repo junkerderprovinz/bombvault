@@ -1,7 +1,7 @@
 // PhraseCard is where an instance gets its phrase. Outside a group it offers
 // two tiles: generate a phrase, or enter one that already exists, each opening
-// a window. On a phrase it points to the fortress card, which holds the words,
-// and while nobody has come it says what to do next. The phrase is the group's
+// a window. In a fortress it holds Show phrase and Change, and while nobody
+// has come it says what to do next. The phrase is the group's
 // and the fortress's at once, so other apps join with the same words.
 import { useEffect, useState, type ReactNode } from "react";
 import { componentText, fortressText } from "@glimstone/core";
@@ -14,6 +14,7 @@ import { createPhrase, joinGroup, leaveGroup, type FortressState, type GroupStat
 import { copyText } from "../../../lib/clipboard";
 import { useT } from "../../../lib/i18n";
 import { useToast } from "../../../lib/toast";
+import { PhraseRow } from "./FortressSection";
 import { PairingWindow } from "./PairingWindow";
 import { usePhraseEntry } from "./PhraseInput";
 import { WordSlots } from "./WordSlots";
@@ -340,9 +341,9 @@ export function PhraseCard({
     <>
       <Card title={t("pairing.phraseTitle")} hint={t("pairing.phraseTip")} hueIndex={hueIndex}>
         <div className="flex flex-col gap-4.5" data-stage={stage} data-new="pairing-card">
-          {view.joined && <p className="text-body text-stone-textSub">{t("pairing.phraseInFortress").replace("{fortress}", t("fortress.title"))}</p>}
           {noPassword}
           {guidance}
+          {view.joined && <PhraseRow view={view} group={group} onChanged={onRefresh} />}
         </div>
       </Card>
       {windows}

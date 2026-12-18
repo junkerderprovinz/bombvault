@@ -5361,7 +5361,6 @@ const hu: Partial<Translations> = {
   "fortress.changeBody": "Minden alkalmazás, amelyet most elérsz, új jelmondatra vált, a régivel pedig senki új nem jut be.",
   "fortress.changeAway": "A most távol lévő alkalmazások a következő 30 napban maguktól követik. Amelyik ennél tovább marad távol, vagy amelyet eltávolítottál, annak egyszer kell az új jelmondat, hogy visszajusson.",
   "fortress.changedLeft": "Még a régi jelmondaton van: {devices}. Maguktól követik, amint visszatérnek. Ha valamelyik 30 napnál tovább marad távol, ott egyszer add meg az új jelmondatot.",
-  "pairing.phraseInFortress": "Ez a példány egy erődben van, így az erőd jelmondata párosítja. A jelmondatot lejjebb, a(z) {fortress} kártyán találod.",
   "fortress.outBody": "Csatlakozz egy erődhöz a jelmondatával. Ekkor itt megjelennek a többi alkalmazások, és az is, mit tehetnek a(z) {app} alkalmazásban.",
   "fortress.phraseWhere": "Az erőd bármelyik alkalmazása megmutathatja a jelmondatot. Illeszd be az első mezőbe, és kitölti a többit.",
   "fortress.inFortress": "A BombVault már egy erődben van. Előbb lépj ki belőle, ha egy másikhoz csatlakoznál.",

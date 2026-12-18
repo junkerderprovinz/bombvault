@@ -5360,7 +5360,6 @@ const da: Partial<Translations> = {
   "fortress.changeBody": "Alle apps, du kan nå lige nu, skifter til en ny sætning, og den gamle lukker ingen nye ind.",
   "fortress.changeAway": "Apps, der er væk lige nu, følger selv med i løbet af de næste 30 dage. En, der er væk længere, eller som du har fjernet, skal bruge den nye sætning én gang for at komme ind igen.",
   "fortress.changedLeft": "Stadig på den gamle sætning: {devices}. De følger selv med, når de er tilbage. Er en væk i mere end 30 dage, så indtast den nye sætning der én gang.",
-  "pairing.phraseInFortress": "Denne instans er i en fæstning, så fæstningens sætning parrer den. Du finder sætningen længere nede på kortet {fortress}.",
   "fortress.outBody": "Bliv en del af en fæstning med dens sætning. Så dukker de andre apps op her sammen med det, de må gøre hos {app}.",
   "fortress.phraseWhere": "Alle apps i fæstningen kan vise dig sætningen. Indsæt den i det første felt, så udfylder den resten.",
   "fortress.inFortress": "BombVault er allerede i en fæstning. Forlad den først for at slutte dig til en anden.",

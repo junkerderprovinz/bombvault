@@ -5351,7 +5351,6 @@ const vi: Partial<Translations> = {
   "fortress.changeBody": "Mọi ứng dụng bạn kết nối được lúc này sẽ chuyển sang cụm từ mới, và cụm từ cũ không cho thêm ai mới vào nữa.",
   "fortress.changeAway": "Ứng dụng đang vắng mặt sẽ tự theo sang trong 30 ngày tới. Ứng dụng vắng mặt lâu hơn, hoặc đã bị bạn xóa, cần nhập cụm từ mới một lần để vào lại.",
   "fortress.changedLeft": "Vẫn dùng cụm từ cũ: {devices}. Chúng sẽ tự theo sang khi quay lại. Nếu có thiết bị vắng mặt quá 30 ngày, hãy nhập cụm từ mới ở đó một lần.",
-  "pairing.phraseInFortress": "Phiên bản này đang ở trong một pháo đài, nên cụm từ của pháo đài sẽ ghép đôi nó. Bạn tìm cụm từ đó ở phía dưới, trên thẻ {fortress}.",
   "fortress.outBody": "Tham gia một pháo đài bằng cụm từ của nó. Sau đó các ứng dụng khác hiện ở đây, kèm những gì chúng được làm tại {app}.",
   "fortress.phraseWhere": "Mọi ứng dụng trong pháo đài đều có thể cho bạn xem cụm từ. Dán vào ô đầu tiên, các ô còn lại sẽ tự điền.",
   "fortress.inFortress": "BombVault đã ở trong một pháo đài. Hãy rời khỏi đó trước để tham gia pháo đài khác.",

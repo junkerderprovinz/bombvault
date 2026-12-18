@@ -5360,7 +5360,6 @@ const fi: Partial<Translations> = {
   "fortress.changeBody": "Jokainen sovellus, jonka tavoitat nyt, siirtyy uuteen lauseeseen, eikä vanhalla pääse sisään enää kukaan uusi.",
   "fortress.changeAway": "Sovellukset, jotka ovat nyt poissa, seuraavat itse seuraavien 30 päivän aikana. Pidempään poissa oleva tai poistamasi sovellus tarvitsee uuden lauseen kerran päästäkseen takaisin.",
   "fortress.changedLeft": "Vielä vanhalla lauseella: {devices}. Ne seuraavat itse, kun palaavat. Jos jokin on poissa yli 30 päivää, syötä siinä kerran uusi lause.",
-  "pairing.phraseInFortress": "Tämä instanssi on linnoituksessa, joten linnoituksen lause yhdistää sen. Löydät lauseen alempaa kortilta {fortress}.",
   "fortress.outBody": "Liity linnoitukseen sen lauseella. Sitten muut sovellukset näkyvät täällä, samoin se, mitä ne saavat tehdä {app}-sovelluksessa.",
   "fortress.phraseWhere": "Jokainen linnoituksen sovellus voi näyttää sinulle lauseen. Liitä se ensimmäiseen kenttään, niin se täyttää loputkin.",
   "fortress.inFortress": "BombVault on jo linnoituksessa. Poistu siitä ensin, jos haluat liittyä toiseen.",

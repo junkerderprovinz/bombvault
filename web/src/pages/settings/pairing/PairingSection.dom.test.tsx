@@ -488,22 +488,24 @@ describe("the badge and the members", () => {
     expect(screen.getAllByRole("button", { name: "Show phrase" })).toHaveLength(1);
   });
 
-  it("gives this instance's name, the members and the fortress's words a card each", async () => {
+  it("gives this instance's name, the members and the fortress a card each, with the words on the phrase card", async () => {
     await renderTab();
     expect(within(phraseCard()).queryByText("attic")).toBeNull();
-    expect(phraseCard().querySelector('[data-fortress="open-change"]')).toBeNull();
+    expect(phraseCard().querySelector('[data-fortress="open-change"]')).toBeTruthy();
     const name = screen.getByTestId("name-row");
     expect(name.textContent).toBe("Tower");
     expect(name.closest(".glim-notch-card")!.textContent).toContain(en["instances.thisInstance"]);
     const words = document.querySelector('[data-glim="FortressPairing"]')!;
     expect(words.contains(name)).toBe(false);
-    expect(words.querySelector('[data-fortress="open-change"]')).toBeTruthy();
+    expect(words.querySelector('[data-fortress="open-change"]')).toBeNull();
+    expect(words.querySelector('[data-fortress="show"]')).toBeNull();
     expect(words.querySelector('[data-fortress="open-leave"]')).toBeTruthy();
   });
 
-  it("points the phrase card to the fortress card once the instance is in a fortress", async () => {
+  it("holds Show phrase and Change on the phrase card once the instance is in a fortress", async () => {
     await renderTab();
-    expect(phraseCard().textContent).toContain(en["pairing.phraseInFortress"].replace("{fortress}", en["fortress.title"]));
+    expect(within(phraseCard()).getByRole("button", { name: "Show phrase" })).toBeTruthy();
+    expect(within(phraseCard()).getByRole("button", { name: "Change" })).toBeTruthy();
   });
 
   it("lists the cards in the order of the other apps: phrase, members, name, relay, fortress", async () => {
@@ -893,15 +895,17 @@ describe("one phrase for everything", () => {
     expect(screen.getByTestId("members").compareDocumentPosition(document.querySelector('[data-fortress-app="knightloader"]')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it("keeps the switch for the other apps on the Fortress card, below the one with the words", async () => {
+  it("keeps the switch for the other apps in the Fortress card, under leaving", async () => {
     storeShowOthers(false);
     fortress = fortressOf({ members: [knight] });
     await renderTab();
     const words = document.querySelector('[data-glim="FortressPairing"]')!;
-    const switchCard = document.querySelector('[data-glim="Fortress"]')!;
-    const others = within(switchCard as HTMLElement).getByRole("switch", { name: "Show the other apps of the fortress" });
-    expect(words.querySelector('[data-fortress="others"]')).toBeNull();
-    expect(words.compareDocumentPosition(others) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const others = within(words as HTMLElement).getByRole("switch", { name: "Show the other apps of the fortress" });
+    expect(document.querySelector(".glim-fortress-switch")).toBeNull();
+    const rows = [...words.querySelectorAll(".glim-field-row")];
+    expect(rows).toHaveLength(2);
+    expect(rows[0].querySelector('[data-fortress="open-leave"]')).toBeTruthy();
+    expect(rows[1].contains(others)).toBe(true);
     expect(document.querySelector('[data-fortress-app="knightloader"]')).toBeNull();
     await act(async () => fireEvent.click(others));
     expect(document.querySelector('[data-fortress-app="knightloader"]')).toBeTruthy();
