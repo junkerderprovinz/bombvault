@@ -478,7 +478,7 @@ describe("taking over the entry of a renamed container", () => {
     serveEntries(mocks, { containers: [fresh({ renameFrom: "gitea-old", renameReason: "appdata-bind" })] });
     await renderPage("/backups/container/gitea");
     const before = mocks.getBackupItem.mock.calls.length;
-    await press(await screen.findByRole("button", { name: en["takeover.accept"] }));
+    await press(await screen.findByRole("button", { name: en["renameSides.takeThis"] }));
     await confirmWith(en["takeover.accept"]);
     await waitFor(() => expect(takeOverContainer).toHaveBeenCalledWith("gitea", "gitea-old"));
     await waitFor(() => expect(mocks.getBackupItem.mock.calls.length).toBeGreaterThan(before));
@@ -519,7 +519,7 @@ describe("taking over the entry of a renamed VM", () => {
   it("sends the libvirt name, never the name on show", async () => {
     serveEntries(mocks, { items, vms: [fresh({ renameFrom: OLD_VM_KEY, renameReason: "libvirt-uuid" })] });
     await renderPage("/backups/vm/win11");
-    await press(await screen.findByRole("button", { name: en["takeover.accept"] }));
+    await press(await screen.findByRole("button", { name: en["renameSides.takeThis"] }));
     await confirmWith(en["takeover.accept"]);
     await waitFor(() => expect(takeOverVM).toHaveBeenCalledWith("win11", OLD_VM_KEY));
     expect(takeOverVM).not.toHaveBeenCalledWith(WIN11.name, expect.anything());

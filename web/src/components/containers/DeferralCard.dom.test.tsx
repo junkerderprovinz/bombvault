@@ -48,11 +48,11 @@ afterEach(() => {
 
 it("offers the retry policy and the traffic check with no activity check chosen", async () => {
   await show(<DeferralCard name="plex" initial={DEFAULT_DEFERRAL} hueIndex={0} />);
-  expect(screen.getByText(en["deferral.retryMin"])).toBeTruthy();
+  expect(screen.getByText(en["unitFields.retryMin"])).toBeTruthy();
   expect(screen.getByText(en["deferral.atDeadline"])).toBeTruthy();
   expect(screen.getByRole("switch", { name: new RegExp(en["deferral.net"]) })).toBeTruthy();
   expect(screen.queryByText(en["deferral.apiKey"])).toBeNull();
-  expect(screen.queryByText(en["deferral.paused"])).toBeNull();
+  expect(screen.queryByText(en["unitFields.paused"])).toBeNull();
 });
 
 it("asks Jellyfin for a key, keeps a stored one hidden and saves a new one once", async () => {
@@ -60,7 +60,7 @@ it("asks Jellyfin for a key, keeps a stored one hidden and saves a new one once"
   const key = screen.getByLabelText(en["deferral.apiKey"]) as HTMLInputElement;
   expect(key.value).toBe("");
   expect(key.placeholder).toBe(en["cloud.secretSet"]);
-  expect(screen.getByText(en["deferral.paused"])).toBeTruthy();
+  expect(screen.getByText(en["unitFields.paused"])).toBeTruthy();
   expect(screen.getByRole("switch", { name: new RegExp(en["deferral.failOpen"]) })).toBeTruthy();
   await act(async () => {
     fireEvent.change(key, { target: { value: " abc123 " } });
@@ -72,7 +72,7 @@ it("asks Jellyfin for a key, keeps a stored one hidden and saves a new one once"
 
 it("keeps the numbers beside their label on a phone and lets the end of the wait move under it", async () => {
   await show(<DeferralCard name="jf" initial={{ ...DEFAULT_DEFERRAL, preset: "jellyfin", netKiB: 100 }} hueIndex={0} />);
-  for (const key of ["deferral.paused", "deferral.netKiB", "deferral.netMin", "deferral.retryMin", "idle.maxHours"] as const) {
+  for (const key of ["unitFields.paused", "unitFields.netKiB", "unitFields.netMin", "unitFields.retryMin", "unitFields.maxHours"] as const) {
     const row = document.querySelector(`[data-search-row="${en[key]}"]`);
     expect(row?.firstElementChild?.className, key).toContain("basis-0");
   }
@@ -91,7 +91,7 @@ it("switching the traffic check and the window on saves them with their defaults
   await act(async () => {
     fireEvent.click(screen.getByRole("switch", { name: new RegExp(en["deferral.net"]) }));
   });
-  expect(screen.getByText(en["deferral.netKiB"])).toBeTruthy();
+  expect(screen.getByText(en["unitFields.netKiB"])).toBeTruthy();
   await act(async () => {
     fireEvent.click(screen.getByRole("switch", { name: new RegExp(en["deferral.window"]) }));
   });
@@ -103,7 +103,7 @@ it("switching the traffic check and the window on saves them with their defaults
 it("keeps a number typed out of range inside the server's limits", async () => {
   await show(<DeferralCard name="plex" initial={DEFAULT_DEFERRAL} hueIndex={0} />);
   await act(async () => {
-    fireEvent.change(screen.getByLabelText(en["deferral.retryMin"]), { target: { value: "1" } });
+    fireEvent.change(screen.getByLabelText(en["unitFields.retryMin"]), { target: { value: "1" } });
   });
   await leave();
   expect(saved.at(-1)?.retryMin).toBe(5);
@@ -145,7 +145,7 @@ it("keeps a field edit when the key typed after it is erased again", async () =>
   await show(<DeferralCard name="jf" initial={{ ...DEFAULT_DEFERRAL, preset: "jellyfin" }} hueIndex={0} />);
   const key = screen.getByLabelText(en["deferral.apiKey"]);
   await act(async () => {
-    fireEvent.change(screen.getByLabelText(en["deferral.retryMin"]), { target: { value: "60" } });
+    fireEvent.change(screen.getByLabelText(en["unitFields.retryMin"]), { target: { value: "60" } });
   });
   await act(async () => {
     fireEvent.change(key, { target: { value: "a" } });
@@ -165,7 +165,7 @@ it("drops the stored key even when a field changes right after the check is swit
   await settle(() => fireEvent.click(preset));
   await settle(() => fireEvent.click(screen.getByRole("option", { name: en["deferral.presetNone"] })));
   await act(async () => {
-    fireEvent.change(screen.getByLabelText(en["deferral.retryMin"]), { target: { value: "60" } });
+    fireEvent.change(screen.getByLabelText(en["unitFields.retryMin"]), { target: { value: "60" } });
   });
   await leave();
   expect(saved).toHaveLength(1);

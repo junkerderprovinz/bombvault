@@ -1,7 +1,11 @@
-import { useEffect, useRef, useState } from "react";
-import type { TranslationKey, useT } from "../lib/i18n";
-import { backupCountText, countBackups, useTakeOver, type TakeoverEntry } from "../lib/useTakeOver";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useT as useTranslation, type TranslationKey, type useT } from "../lib/i18n";
+import { formatRecent } from "../lib/reltime";
+import { backupFacts, newerSide, useTakeOver, type BackupFacts, type TakeoverEntry } from "../lib/useTakeOver";
+import { Badge } from "./Badge";
 import { Button } from "./Button";
+import { IconConfirm } from "./glyphs";
+import { IconDatabase } from "./navGlyphs";
 import { InfoBubble } from "./InfoBubble";
 
 type T = ReturnType<typeof useT>["t"];
@@ -48,6 +52,66 @@ function nextCardFocus(row: HTMLElement): HTMLElement | null {
   return after ?? rest[rest.length - 1] ?? null;
 }
 
+function Side({
+  label,
+  name,
+  facts,
+  reason,
+  newer,
+  other,
+  children,
+  t,
+  lang,
+}: {
+  label: string;
+  name: string;
+  facts: BackupFacts | null;
+  reason?: string;
+  newer: boolean;
+  /** What the other side holds, so a value that differs is marked. */
+  other: BackupFacts | null;
+  children: ReactNode;
+  t: T;
+  lang: string;
+}) {
+  const differs = (own: number | undefined, theirs: number | undefined) => own !== undefined && theirs !== undefined && own !== theirs;
+  const mark = (marked: boolean, text: string) => (marked ? <mark className="glim-side-mark">{text}</mark> : text);
+  return (
+    <div className={`glim-side ${newer ? "glim-side-newer" : ""}`}>
+      <div className="flex min-w-0 flex-col gap-2">
+        <span className="glim-side-label">{label}</span>
+        <span className="flex flex-wrap items-center gap-2">
+          <span dir="ltr" className="glim-side-name">
+            {name}
+          </span>
+          {newer && <Badge tone="ok">{t("renameSides.newer")}</Badge>}
+        </span>
+        <dl className="glim-side-facts">
+          {facts && (
+            <>
+              <dt>{t("renameSides.factBackups")}</dt>
+              <dd>{mark(differs(facts.count, other?.count), String(facts.count))}</dd>
+              {facts.latest > 0 && (
+                <>
+                  <dt>{t("renameSides.factLatest")}</dt>
+                  <dd>{mark(differs(facts.latest, other?.latest), formatRecent(facts.latest, lang))}</dd>
+                </>
+              )}
+            </>
+          )}
+          {reason && (
+            <>
+              <dt>{t("renameSides.factReason")}</dt>
+              <dd>{reason}</dd>
+            </>
+          )}
+        </dl>
+      </div>
+      {children}
+    </div>
+  );
+}
+
 export function RenameTakeoverRow({
   from,
   reason,
@@ -62,9 +126,11 @@ export function RenameTakeoverRow({
   onDone: () => void;
   t: T;
 }) {
+  const { lang } = useTranslation();
   // Read once, which holds because the callers key this row by `from`.
   const [dismissed, setDismissed] = useState(() => isDismissed(from, entry.name));
-  const [backups, setBackups] = useState<number | null>(null);
+  const [old, setOld] = useState<BackupFacts | null>(null);
+  const [current, setCurrent] = useState<BackupFacts | null>(null);
   const [shake, setShake] = useState(0);
   const { takeOver, busy, confirmDialog } = useTakeOver(entry, onDone, t);
   const rowRef = useRef<HTMLDivElement>(null);
@@ -72,50 +138,67 @@ export function RenameTakeoverRow({
   useEffect(() => {
     if (dismissed) return;
     let alive = true;
-    void countBackups(entry.api, from).then((n) => {
-      if (alive) setBackups(n);
+    void backupFacts(entry.api, from).then((facts) => {
+      if (alive) setOld(facts);
+    });
+    void backupFacts(entry.api, entry.name).then((facts) => {
+      if (alive) setCurrent(facts);
     });
     return () => {
       alive = false;
     };
-  }, [entry.api, from, dismissed]);
+  }, [entry.api, entry.name, from, dismissed]);
 
   if (dismissed) return null;
 
-  const facts = [TAKEOVER_REASONS[reason] && t(TAKEOVER_REASONS[reason]), backups !== null && backupCountText(t, backups)]
-    .filter(Boolean)
-    .join(", ");
+  const newer = newerSide(old, current);
+  const why = TAKEOVER_REASONS[reason] && t(TAKEOVER_REASONS[reason]);
 
   return (
-    <div ref={rowRef} className="flex items-center gap-2 flex-wrap rounded-card bg-stone-ground px-3 py-2">
-      <span className="flex min-w-0 items-center gap-1 text-xs text-stone-textSub">
+    <div ref={rowRef} className="glim-sides-card">
+      <span className="flex min-w-0 items-center gap-1 text-sm text-stone-textSub">
         {t("takeover.looksLike").replace("{old}", from)}
         <InfoBubble tip={t("takeover.suggestHint")} />
       </span>
-      {facts && <span className="text-xs text-stone-textMuted">{facts}</span>}
-      <div className="ms-auto flex items-center gap-1.5">
-        <Button
-          label={t("takeover.decline")}
-          labelKey="takeover.decline"
-          tone="neutral"
-          onClick={() => {
-            const next = rowRef.current && nextCardFocus(rowRef.current);
-            rememberDismissed(from, entry.name);
-            setDismissed(true);
-            next?.focus();
-          }}
-        />
-        <Button
-          key={shake}
-          label={t("takeover.accept")}
-          labelKey="takeover.accept"
-          tone="accent"
-          onClick={() => void takeOver(from, backups, () => setShake((n) => n + 1))}
-          disabled={busy}
-          busy={busy}
-          className={shake ? "glim-shake" : ""}
-        />
+      <div className="glim-sides">
+        <Side label={t("renameSides.sideOld")} name={from} facts={old} newer={newer === "old"} other={current} t={t} lang={lang}>
+          <Button
+            label={t("renameSides.keepApart")}
+            labelKey={null}
+            glyph={<IconDatabase />}
+            className="glim-btn-wrap w-full"
+            onClick={() => {
+              const next = rowRef.current && nextCardFocus(rowRef.current);
+              rememberDismissed(from, entry.name);
+              setDismissed(true);
+              next?.focus();
+            }}
+          />
+        </Side>
+        <Side
+          label={t("renameSides.sideNew")}
+          name={entry.displayName}
+          facts={current}
+          reason={why || undefined}
+          newer={newer === "current"}
+          other={old}
+          t={t}
+          lang={lang}
+        >
+          <Button
+            key={shake}
+            label={t("renameSides.takeThis")}
+            labelKey={null}
+            glyph={<IconConfirm />}
+            tone="accent"
+            onClick={() => void takeOver(from, old?.count ?? null, () => setShake((n) => n + 1))}
+            disabled={busy}
+            busy={busy}
+            className={`glim-btn-wrap w-full ${shake ? "glim-shake" : ""}`}
+          />
+        </Side>
       </div>
+      <p className="glim-sides-foot">{t("renameSides.footApart")}</p>
       {confirmDialog}
     </div>
   );

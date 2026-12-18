@@ -276,11 +276,23 @@ func redactedLocations(exp settingsExport) []string {
 // the Matrix access token. That is the recovery kit's class of payload, so it
 // takes the recovery kit's gate: a paired phone's session does not reach it.
 // The password in X-Settings-Password decides: with one the file carries the
-// credentials and is locked with it, without one it carries none. An older
-// client's includeCredentials=true only asks for the gate, so it gets the plain
-// file.
+// credentials and is locked with it. Without one the stored backup password
+// takes its place after a sign-in from moments ago, and with neither the file
+// carries no credentials. An older client's includeCredentials=true only asks
+// for the gate, so it gets the plain file.
 func (h *Handler) handleExportSettings(w http.ResponseWriter, r *http.Request) {
 	password := r.Header.Get(settingsPasswordHeader)
+	if password == "" {
+		stored, err := h.storedBackupPassword()
+		if err != nil {
+			writeJSON(w, http.StatusOK, failEnvelope(err))
+			return
+		}
+		if stored != "" && !h.fresh(w, r, "exporting settings with the backup password") {
+			return
+		}
+		password = stored
+	}
 	withCredentials := password != ""
 	if (withCredentials || truthy(r.URL.Query().Get("includeCredentials"))) && !h.requireSignIn(w, r, "exporting settings with credentials") {
 		return

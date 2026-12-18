@@ -23,6 +23,7 @@ const keptOutside = "outside the database"
 // base64 text is listed in store.SealedSettingsText.
 var sealSites = map[string]string{
 	"sealDefinition":         keptOutside,
+	"setBackupPassword":      keptOutside,
 	"depositSeed":            "key_deposit_signer.seed_enc",
 	"depositRecipient":       "key_deposit_identity.recipient_enc",
 	"newDepositIdentity":     "key_deposit_identity.recipient_enc",

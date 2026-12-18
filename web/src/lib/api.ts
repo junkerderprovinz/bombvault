@@ -2521,6 +2521,20 @@ export function putSettings(settings: Settings, revision?: string): Promise<PutS
   });
 }
 
+export interface BackupPasswordState extends OkEnvelope {
+  locked?: boolean;
+}
+
+/** GET /api/settings/backup-password: whether the server keeps a password that seals every export. */
+export function getBackupPassword(): Promise<BackupPasswordState> {
+  return fetchJSON("/api/settings/backup-password");
+}
+
+/** PUT /api/settings/backup-password: keeps the password on the server, or removes it when empty. */
+export function putBackupPassword(password: string): Promise<BackupPasswordState> {
+  return fetchJSON("/api/settings/backup-password", { method: "PUT", body: JSON.stringify({ password }) });
+}
+
 /**
  * GET /api/settings/export — fetch the portable settings file and trigger a
  * browser download of bombvault-settings-<date>.json. Returns null on success, or
@@ -2542,6 +2556,7 @@ export async function exportSettings(password = ""): Promise<string | null> {
       status: number;
       headers: { get(name: string): string | null };
       json(): Promise<unknown>;
+      clone(): { json(): Promise<unknown> };
       blob(): Promise<unknown>;
     }>;
     document: {
@@ -2559,10 +2574,15 @@ export async function exportSettings(password = ""): Promise<string | null> {
     };
   };
   try {
-    const res = await g.fetch(
-      withinBase("/api/settings/export"),
-      password ? { headers: { [SETTINGS_PASSWORD_HEADER]: password } } : undefined
-    );
+    const init = password ? { headers: { [SETTINGS_PASSWORD_HEADER]: password } } : undefined;
+    let res = await g.fetch(withinBase("/api/settings/export"), init);
+    // The stored password seals the file only after a sign-in from moments ago.
+    if (res.status === 403) {
+      const refusal = await res.clone().json().catch(() => null);
+      if (wantsPassword(res.status, refusal) && (await askPassword())) {
+        res = await g.fetch(withinBase("/api/settings/export"), init);
+      }
+    }
     const disposition = res.headers.get("content-disposition") ?? "";
     // A failure answers a plain JSON envelope with no attachment header; only the
     // real file streams as an attachment.

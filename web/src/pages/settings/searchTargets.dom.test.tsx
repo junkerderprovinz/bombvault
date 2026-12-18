@@ -44,7 +44,7 @@ afterEach(() => {
 
 it("offers the idle card as a search target while its settings load", async () => {
   const root = await renderCards();
-  expect(jumpTarget(root, { card: en["idle.title"], row: en["idle.cpu"] })?.getAttribute("data-search-card")).toBe(en["idle.title"]);
+  expect(jumpTarget(root, { card: en["idle.title"], row: en["unitFields.idleCpu"] })?.getAttribute("data-search-card")).toBe(en["idle.title"]);
 });
 
 it("leaves the idle card out when its settings cannot be read", async () => {
