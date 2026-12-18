@@ -13,4 +13,4 @@ jobs:
     permissions:
       issues: write
       pull-requests: read
-    uses: junkerderprovinz/junkerderprovinz/.github/workflows/component-update.yml@0914273a43ac37d663d71be4605570114809b7cf # main
+    uses: junkerderprovinz/junkerderprovinz/.github/workflows/component-update.yml@f8fde74b7a7af7e58c24ee6ee7c024effa596b08 # main

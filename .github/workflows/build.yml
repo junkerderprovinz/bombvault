@@ -47,7 +47,7 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
-    uses: junkerderprovinz/junkerderprovinz/.github/workflows/release-state.yml@0914273a43ac37d663d71be4605570114809b7cf # main
+    uses: junkerderprovinz/junkerderprovinz/.github/workflows/release-state.yml@f8fde74b7a7af7e58c24ee6ee7c024effa596b08 # main
 
   # Rebuilds refresh the newest release, which is what people run, unless main
   # has moved on by Renovate commits alone and latest already carries it.
@@ -81,7 +81,7 @@ jobs:
   # weekly rebuild build what is already there.
   glimstone:
     if: github.ref_type == 'tag'
-    uses: junkerderprovinz/junkerderprovinz/.github/workflows/glimstone-current.yml@0914273a43ac37d663d71be4605570114809b7cf # main
+    uses: junkerderprovinz/junkerderprovinz/.github/workflows/glimstone-current.yml@f8fde74b7a7af7e58c24ee6ee7c024effa596b08 # main
 
   # The build job waits for this, so an image that does not boot never reaches
   # the registry.
@@ -111,6 +111,7 @@ jobs:
       - name: Run container + health check
         run: |
           docker run -d --name bv-smoke \
+            -e APP_KEY="$(openssl rand -hex 32)" \
             -e HTTP_ONLY=true \
             -p 3000:3000 bombvault:smoke
           for i in $(seq 1 30); do
@@ -147,7 +148,7 @@ jobs:
           exit-code: "0"
       - name: Upload Trivy results to the Security tab
         if: ${{ github.event_name != 'pull_request' }}
-        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
+        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4
         # A code-scanning outage on GitHub must not stop the image.
         continue-on-error: true
         with:
