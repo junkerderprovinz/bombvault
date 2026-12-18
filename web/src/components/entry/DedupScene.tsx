@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { humanBytes } from "../../lib/forecast";
 import { useT } from "../../lib/i18n";
-import { ART, Lit, Panel, Part } from "../art";
+import { ART, Lit, Part } from "../art";
 
 const SIZE = 24;
 const SLOTS = 12;
@@ -58,7 +58,6 @@ export function DedupScene({ id, read, added }: { id: string; read: number; adde
         className={`w-full max-w-[24rem] ${ART} ${playing ? "glim-dedup-play" : ""}`}
       >
         <Part name="repository" layer={1}>
-          <Panel x={40} y={62} width={220} height={76} />
           <text x="256" y="56" textAnchor="end" fontSize="9" className="fill-stone-textSub">
             {t("entry.settings.repository")}
           </text>

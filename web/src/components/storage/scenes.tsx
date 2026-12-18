@@ -4,7 +4,7 @@
 // stylesheet, so it stands still wherever motion is off.
 import type { CSSProperties, ReactNode } from "react";
 import type { StorageLocation } from "../../lib/api";
-import { ART, Crate, Kit, Panel, Part } from "../art";
+import { ART, Crate, Kit, Part } from "../art";
 import { Badge } from "../Badge";
 import { useT } from "../../lib/i18n";
 import { ProviderMark } from "../destinations/providers";
@@ -77,8 +77,6 @@ export function CopyScene({ target }: { target: Marked }) {
     <div className="glim-pic glim-scene flex flex-col items-center gap-2">
       <svg viewBox="0 0 486 118" role="img" aria-label={t("storage.copy.sceneAlt")} className={`w-full max-w-[592px] ${ART}`}>
         <Part name="places" layer={1}>
-          <Panel x={SOURCE_X} y={30} width={124} height={80} />
-          <Panel x={TARGET_X} y={30} width={124} height={80} />
           <Kit name="server" x={SOURCE_X - 30} y={76} width={44} />
           <PlaceCloud place={target} x={TARGET_X + 167} y={84.4} width={70} />
         </Part>
@@ -185,7 +183,6 @@ export function LockScene({ place, locked }: { place: Marked; locked: boolean })
         className={`w-full max-w-[528px] ${ART}`}
       >
         <Part name="place" layer={1}>
-          <Panel x={62} y={30} width={176} height={56} />
           <PlaceCloud place={place} x={28} y={66} width={56} />
           <Head x={62} width={176} place={place} />
         </Part>
