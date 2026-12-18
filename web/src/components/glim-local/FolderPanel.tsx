@@ -18,7 +18,7 @@ export interface FolderEntry {
 }
 
 const rowClass =
-  "flex w-full items-center gap-3 text-start transition hover:bg-[color-mix(in_oklab,var(--accent)_12%,transparent)]";
+  "flex w-full items-center gap-3 text-start transition hover:bg-hover";
 const rowStyle = { padding: "10px 12px", borderRadius: "var(--radius-control)" };
 const nested = { borderRadius: "var(--radius-nested)" };
 
@@ -125,7 +125,7 @@ export function FolderPanel({
               spellCheck={false}
               autoComplete="off"
               dir="ltr"
-              className="min-w-0 flex-1 bg-transparent text-sm text-stone-text outline-none placeholder:text-stone-textSub"
+              className="min-w-0 flex-1 bg-transparent text-sm text-stone-text outline-none placeholder:text-fieldPlaceholder"
             />
           </label>
 
