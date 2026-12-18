@@ -458,6 +458,10 @@ const sv: Partial<Translations> = {
   "folder.pathHint": "Sökvägen måste vara en relativ delsökväg (ingen inledande / eller ..)",
   "folder.couldNotRead": "Kunde inte läsa katalogen",
   "folder.browseFailed": "Bläddring misslyckades",
+  "folderPanel.chosen": "Vald",
+  "folderPanel.search": "Sök mappar",
+  "folderPanel.noMatch": "Ingen mapp passar.",
+  "folderPanel.hidden": "Dolda mappar",
   "containers.bulkResult": "{ok} ok, {fail} misslyckades",
   "vm.method.saveFailed": "Det gick inte att ändra säkerhetskopieringsmetoden, den ändrades inte.",
   // Auth / Login

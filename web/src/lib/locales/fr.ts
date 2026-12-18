@@ -458,6 +458,10 @@ const fr: Partial<Translations> = {
   "folder.pathHint": "Le chemin doit être un sous-chemin relatif (pas de / initial ni de ..)",
   "folder.couldNotRead": "Impossible de lire le répertoire",
   "folder.browseFailed": "Échec du parcours",
+  "folderPanel.chosen": "Choisi",
+  "folderPanel.search": "Rechercher des dossiers",
+  "folderPanel.noMatch": "Aucun dossier ne correspond.",
+  "folderPanel.hidden": "Dossiers masqués",
   "containers.bulkResult": "{ok} ok, {fail} en échec",
   "vm.method.saveFailed": "Impossible de changer la méthode de sauvegarde, elle n'a pas été modifiée.",
   // Auth / Login

@@ -458,6 +458,10 @@ const da: Partial<Translations> = {
   "folder.pathHint": "Stien skal være en relativ understi (ingen indledende / eller ..)",
   "folder.couldNotRead": "Kunne ikke læse mappen",
   "folder.browseFailed": "Gennemsyn mislykkedes",
+  "folderPanel.chosen": "Valgt",
+  "folderPanel.search": "Søg efter mapper",
+  "folderPanel.noMatch": "Ingen mappe passer.",
+  "folderPanel.hidden": "Skjulte mapper",
   "containers.bulkResult": "{ok} ok, {fail} mislykkedes",
   "vm.method.saveFailed": "Kunne ikke ændre sikkerhedskopieringsmetoden. Den blev ikke ændret.",
   // Auth / Login

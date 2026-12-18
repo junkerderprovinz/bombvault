@@ -458,6 +458,10 @@ const th: Partial<Translations> = {
   "folder.pathHint": "พาธต้องเป็นพาธย่อยแบบสัมพัทธ์ (ห้ามขึ้นต้นด้วย / หรือ ..)",
   "folder.couldNotRead": "อ่านไดเรกทอรีไม่ได้",
   "folder.browseFailed": "เรียกดูไม่สำเร็จ",
+  "folderPanel.chosen": "ที่เลือก",
+  "folderPanel.search": "ค้นหาโฟลเดอร์",
+  "folderPanel.noMatch": "ไม่มีโฟลเดอร์ที่ตรงกัน",
+  "folderPanel.hidden": "โฟลเดอร์ที่ซ่อน",
   "containers.bulkResult": "สำเร็จ {ok} ล้มเหลว {fail}",
   "vm.method.saveFailed": "เปลี่ยนวิธีสำรองข้อมูลไม่ได้ ยังไม่ถูกเปลี่ยน",
   // Auth / Login

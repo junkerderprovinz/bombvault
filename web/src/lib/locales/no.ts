@@ -455,6 +455,10 @@ const no: Partial<Translations> = {
   "folder.pathHint": "Stien må være en relativ understi (ingen innledende / eller ..)",
   "folder.couldNotRead": "Kunne ikke lese katalogen",
   "folder.browseFailed": "Bla gjennom mislyktes",
+  "folderPanel.chosen": "Valgt",
+  "folderPanel.search": "Søk etter mapper",
+  "folderPanel.noMatch": "Ingen mappe passer.",
+  "folderPanel.hidden": "Skjulte mapper",
   "containers.bulkResult": "{ok} ok, {fail} mislyktes",
   "vm.method.saveFailed": "Kunne ikke endre sikkerhetskopimetoden. Den ble ikke endret.",
   // Auth / Login

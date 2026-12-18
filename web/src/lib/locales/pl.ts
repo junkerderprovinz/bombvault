@@ -455,6 +455,10 @@ const pl: Partial<Translations> = {
   "folder.pathHint": "Ścieżka musi być względną podścieżką (bez początkowego / ani ..)",
   "folder.couldNotRead": "Nie można odczytać katalogu",
   "folder.browseFailed": "Przeglądanie nie powiodło się",
+  "folderPanel.chosen": "Wybrano",
+  "folderPanel.search": "Szukaj folderów",
+  "folderPanel.noMatch": "Żaden folder nie pasuje.",
+  "folderPanel.hidden": "Ukryte foldery",
   "containers.bulkResult": "{ok} ok, {fail} nieudane",
   "vm.method.saveFailed": "Nie udało się zmienić metody kopii. Nie została zmieniona.",
   // Auth / Login

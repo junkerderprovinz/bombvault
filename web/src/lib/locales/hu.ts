@@ -458,6 +458,10 @@ const hu: Partial<Translations> = {
   "folder.pathHint": "Az útvonalnak relatív alútvonalnak kell lennie (nincs kezdő / vagy ..)",
   "folder.couldNotRead": "A könyvtár nem olvasható",
   "folder.browseFailed": "A tallózás sikertelen",
+  "folderPanel.chosen": "Kiválasztva",
+  "folderPanel.search": "Mappák keresése",
+  "folderPanel.noMatch": "Nincs egyező mappa.",
+  "folderPanel.hidden": "Rejtett mappák",
   "containers.bulkResult": "{ok} rendben, {fail} sikertelen",
   "vm.method.saveFailed": "A biztonsági mentési módszer nem módosítható. Nem változott.",
   // Auth / Login

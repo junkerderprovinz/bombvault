@@ -455,6 +455,10 @@ const ro: Partial<Translations> = {
   "folder.pathHint": "Calea trebuie să fie o subcale relativă (fără / inițial sau ..)",
   "folder.couldNotRead": "Directorul nu a putut fi citit",
   "folder.browseFailed": "Răsfoirea a eșuat",
+  "folderPanel.chosen": "Alesă",
+  "folderPanel.search": "Caută foldere",
+  "folderPanel.noMatch": "Niciun folder nu se potrivește.",
+  "folderPanel.hidden": "Foldere ascunse",
   "containers.bulkResult": "{ok} ok, {fail} eșuate",
   "vm.method.saveFailed": "Metoda de copiere nu a putut fi schimbată. Nu a fost modificată.",
   // Auth / Login

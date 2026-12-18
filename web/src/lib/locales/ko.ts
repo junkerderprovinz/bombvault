@@ -458,6 +458,10 @@ const ko: Partial<Translations> = {
   "folder.pathHint": "경로는 상대 하위 경로여야 합니다(선행 / 또는 .. 불가)",
   "folder.couldNotRead": "디렉터리를 읽을 수 없습니다",
   "folder.browseFailed": "찾아보기 실패",
+  "folderPanel.chosen": "선택됨",
+  "folderPanel.search": "폴더 검색",
+  "folderPanel.noMatch": "일치하는 폴더가 없습니다.",
+  "folderPanel.hidden": "숨김 폴더",
   "containers.bulkResult": "성공 {ok}, 실패 {fail}",
   "vm.method.saveFailed": "백업 방식을 변경할 수 없습니다. 변경되지 않았습니다.",
   // Auth / Login

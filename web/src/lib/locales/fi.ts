@@ -458,6 +458,10 @@ const fi: Partial<Translations> = {
   "folder.pathHint": "Polun on oltava suhteellinen alipolku (ei alkavaa / tai ..)",
   "folder.couldNotRead": "Hakemistoa ei voitu lukea",
   "folder.browseFailed": "Selaus epäonnistui",
+  "folderPanel.chosen": "Valittu",
+  "folderPanel.search": "Hae kansioita",
+  "folderPanel.noMatch": "Mikään kansio ei täsmää.",
+  "folderPanel.hidden": "Piilotetut kansiot",
   "containers.bulkResult": "{ok} ok, {fail} epäonnistui",
   "vm.method.saveFailed": "Varmuuskopiointitapaa ei voitu vaihtaa. Sitä ei muutettu.",
   // Auth / Login

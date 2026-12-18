@@ -458,6 +458,10 @@ const uk: Partial<Translations> = {
   "folder.pathHint": "Шлях має бути відносним підшляхом (без початкового / або ..)",
   "folder.couldNotRead": "Не вдалося прочитати каталог",
   "folder.browseFailed": "Помилка огляду",
+  "folderPanel.chosen": "Вибрано",
+  "folderPanel.search": "Пошук папок",
+  "folderPanel.noMatch": "Немає відповідних папок.",
+  "folderPanel.hidden": "Приховані папки",
   "containers.bulkResult": "{ok} ок, {fail} з помилкою",
   "vm.method.saveFailed": "Не вдалося змінити метод резервного копіювання — його не змінено.",
   // Auth / Login

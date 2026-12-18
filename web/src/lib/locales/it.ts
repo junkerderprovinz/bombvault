@@ -458,6 +458,10 @@ const it: Partial<Translations> = {
   "folder.pathHint": "Il percorso deve essere un sottopercorso relativo (niente / iniziale o ..)",
   "folder.couldNotRead": "Impossibile leggere la directory",
   "folder.browseFailed": "Sfoglia non riuscito",
+  "folderPanel.chosen": "Scelta",
+  "folderPanel.search": "Cerca cartelle",
+  "folderPanel.noMatch": "Nessuna cartella corrisponde.",
+  "folderPanel.hidden": "Cartelle nascoste",
   "containers.bulkResult": "{ok} ok, {fail} falliti",
   "vm.method.saveFailed": "Impossibile cambiare il metodo di backup. Non è stato modificato.",
   // Auth / Login
