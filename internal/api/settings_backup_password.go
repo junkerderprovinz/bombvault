@@ -80,9 +80,11 @@ func (h *Handler) handleGetBackupPassword(w http.ResponseWriter, _ *http.Request
 }
 
 // handlePutBackupPassword sets the stored backup password, or removes it when
-// the body's password is empty. It answers with the locked flag alone.
+// the body's password is empty. It decides what seals every credential in an
+// export, so it wants a sign-in from moments ago. It answers with the locked
+// flag alone.
 func (h *Handler) handlePutBackupPassword(w http.ResponseWriter, r *http.Request) {
-	if !h.requireSignIn(w, r, "changing the backup password") {
+	if !h.fresh(w, r, "changing the backup password") {
 		return
 	}
 	var body struct {

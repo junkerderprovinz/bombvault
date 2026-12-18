@@ -2556,6 +2556,7 @@ export async function exportSettings(password = ""): Promise<string | null> {
       status: number;
       headers: { get(name: string): string | null };
       json(): Promise<unknown>;
+      clone(): { json(): Promise<unknown> };
       blob(): Promise<unknown>;
     }>;
     document: {
@@ -2573,10 +2574,15 @@ export async function exportSettings(password = ""): Promise<string | null> {
     };
   };
   try {
-    const res = await g.fetch(
-      withinBase("/api/settings/export"),
-      password ? { headers: { [SETTINGS_PASSWORD_HEADER]: password } } : undefined
-    );
+    const init = password ? { headers: { [SETTINGS_PASSWORD_HEADER]: password } } : undefined;
+    let res = await g.fetch(withinBase("/api/settings/export"), init);
+    // The stored password seals the file only after a sign-in from moments ago.
+    if (res.status === 403) {
+      const refusal = await res.clone().json().catch(() => null);
+      if (wantsPassword(res.status, refusal) && (await askPassword())) {
+        res = await g.fetch(withinBase("/api/settings/export"), init);
+      }
+    }
     const disposition = res.headers.get("content-disposition") ?? "";
     // A failure answers a plain JSON envelope with no attachment header; only the
     // real file streams as an attachment.
