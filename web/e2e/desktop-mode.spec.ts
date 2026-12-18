@@ -108,7 +108,6 @@ test("the settings backup of a computer exports with a password and imports a lo
   await open(page, "/settings/system");
   const card = page.locator(`[data-search-card="${t("settingsIO.title")}"]`);
   await expect(card).toBeVisible();
-  await expect(card.getByText(t("settingsIO.passwordHint"))).toBeVisible();
   await expect(card.getByRole("switch")).toHaveCount(0);
 
   const locked = ["-----BEGIN AGE ENCRYPTED FILE-----", "YWdl", "-----END AGE ENCRYPTED FILE-----", ""].join("\n");
@@ -120,10 +119,13 @@ test("the settings backup of a computer exports with a password and imports a lo
       headers: { "Content-Disposition": 'attachment; filename="bombvault-settings.json"' },
     });
   });
-  await card.locator('input[type="password"]').first().fill("correct horse");
-  await card.locator('input[type="password"]').nth(1).fill("correct horse");
-  const download = page.waitForEvent("download");
   await card.getByRole("button", { name: t("settingsIO.exportButton"), exact: true }).click();
+  const ask = page.getByRole("dialog");
+  await expect(ask.getByText(t("settingsIO.passwordHint"))).toBeVisible();
+  await ask.locator('input[type="password"]').first().fill("correct horse");
+  await ask.locator('input[type="password"]').nth(1).fill("correct horse");
+  const download = page.waitForEvent("download");
+  await ask.getByRole("button", { name: t("settingsIO.exportButton"), exact: true }).click();
   await download;
   expect(sent).toBe("correct horse");
 
@@ -137,10 +139,10 @@ test("the settings backup of a computer exports with a password and imports a lo
     mimeType: "application/json",
     buffer: Buffer.from(locked),
   });
-  await card.locator('input[type="password"]').last().fill("correct horse");
-  await card.getByRole("button", { name: t("settingsFile.import"), exact: true }).click();
-  await card.getByRole("button", { name: t("settingsIO.confirmButton"), exact: true }).click();
-  await expect(card.getByText(t("settingsIO.importSuccess"))).toBeVisible();
+  const unlock = page.getByRole("dialog");
+  await unlock.locator('input[type="password"]').fill("correct horse");
+  await unlock.getByRole("button", { name: t("settingsIO.confirmButton"), exact: true }).click();
+  await expect(page.getByText(t("settingsIO.importSuccess"))).toBeVisible();
   expect(opened).toBe("correct horse");
 });
 
