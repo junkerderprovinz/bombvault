@@ -282,7 +282,11 @@ if (windows) {
     mkdirSync(stage, { recursive: true })
     cpSync(app, join(stage, 'BombVault.app'), { recursive: true, verbatimSymlinks: true })
     symlinkSync('/Applications', join(stage, 'Applications'))
-    run('hdiutil', ['create', '-volname', 'BombVault', '-srcfolder', stage, '-format', 'UDZO', '-ov', join(bin, 'BombVault.dmg')])
+    // Without -size, hdiutil estimates its scratch image, and a short estimate
+    // fails inside that image with "No space left on device" however much the
+    // runner has free.
+    const need = Number(execSync(`du -sm "${stage}"`, { encoding: 'utf8' }).split(/\s/)[0])
+    run('hdiutil', ['create', '-volname', 'BombVault', '-srcfolder', stage, '-format', 'UDZO', '-size', `${need + 200}m`, '-ov', join(bin, 'BombVault.dmg')])
     rmSync(stage, { recursive: true, force: true })
   }
   console.log(`built ${bin}`)
