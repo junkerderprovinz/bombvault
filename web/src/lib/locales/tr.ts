@@ -6589,6 +6589,13 @@ const tr: Partial<Translations> = {
   "runsBand.entriesOk": "Düzenli girdiler",
   "runsBand.lastBackup": "Son yedek",
   "runsBand.lastClean": "{day}, hatasız",
+  "targetRows.cloudSub": "Dropbox, Google Drive, OneDrive ve daha fazlası",
+  "targetRows.s3Sub": "Backblaze B2, MinIO, Wasabi ya da kendi S3'ün",
+  "targetRows.serverSub": "SFTP, rest-server ya da bir Hetzner Storage Box",
+  "targetRows.groupSub": "Eşleştirdiğin örneklerin sunduğu depolama",
+  "targetRows.rcloneSub": "Kendi rclone.conf dosyandaki uzak hedefler",
+  "targetRows.used": "{n} kullanımda",
+  "targetRows.free": "{total} içinde {free} boş",
 };
 
 export default tr;

@@ -6600,6 +6600,13 @@ const lv: Partial<Translations> = {
   "runsBand.entriesOk": "Ieraksti kārtībā",
   "runsBand.lastBackup": "Pēdējā dublēšana",
   "runsBand.lastClean": "{day}, bez kļūdām",
+  "targetRows.cloudSub": "Dropbox, Google Drive, OneDrive un citi",
+  "targetRows.s3Sub": "Backblaze B2, MinIO, Wasabi vai jūsu paša S3",
+  "targetRows.serverSub": "SFTP, rest-server vai Hetzner Storage Box",
+  "targetRows.groupSub": "Krātuve, ko piedāvā jūsu pārītās instances",
+  "targetRows.rcloneSub": "Attālās vietas no jūsu rclone.conf",
+  "targetRows.used": "{n} aizņemts",
+  "targetRows.free": "{free} no {total} brīvs",
 };
 
 export default lv;

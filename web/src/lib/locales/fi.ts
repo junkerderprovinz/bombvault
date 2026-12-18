@@ -6590,6 +6590,13 @@ const fi: Partial<Translations> = {
   "runsBand.entriesOk": "Kohteet kunnossa",
   "runsBand.lastBackup": "Viimeisin varmuuskopio",
   "runsBand.lastClean": "{day}, ilman virheitä",
+  "targetRows.cloudSub": "Dropbox, Google Drive, OneDrive ja muut",
+  "targetRows.s3Sub": "Backblaze B2, MinIO, Wasabi tai oma S3",
+  "targetRows.serverSub": "SFTP, rest-server tai Hetzner Storage Box",
+  "targetRows.groupSub": "Pariliitettyjen instanssiesi tarjoama tallennustila",
+  "targetRows.rcloneSub": "Oman rclone.conf-tiedostosi remotet",
+  "targetRows.used": "{n} käytössä",
+  "targetRows.free": "{free} vapaana, yhteensä {total}",
 };
 
 export default fi;

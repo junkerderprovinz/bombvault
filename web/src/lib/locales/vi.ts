@@ -6580,6 +6580,13 @@ const vi: Partial<Translations> = {
   "runsBand.entriesOk": "Mục ổn",
   "runsBand.lastBackup": "Bản sao lưu gần nhất",
   "runsBand.lastClean": "{day}, không có lỗi",
+  "targetRows.cloudSub": "Dropbox, Google Drive, OneDrive và nhiều dịch vụ khác",
+  "targetRows.s3Sub": "Backblaze B2, MinIO, Wasabi hoặc S3 của riêng bạn",
+  "targetRows.serverSub": "SFTP, rest-server hoặc Hetzner Storage Box",
+  "targetRows.groupSub": "Bộ nhớ mà các phiên bản đã ghép đôi của bạn cung cấp",
+  "targetRows.rcloneSub": "Các remote từ rclone.conf của riêng bạn",
+  "targetRows.used": "Đã dùng {n}",
+  "targetRows.free": "Còn trống {free} trên {total}",
 };
 
 export default vi;

@@ -6601,6 +6601,13 @@ const gl: Partial<Translations> = {
   "runsBand.entriesOk": "Entradas en orde",
   "runsBand.lastBackup": "Última copia",
   "runsBand.lastClean": "{day}, sen erros",
+  "targetRows.cloudSub": "Dropbox, Google Drive, OneDrive e máis",
+  "targetRows.s3Sub": "Backblaze B2, MinIO, Wasabi ou o teu propio S3",
+  "targetRows.serverSub": "SFTP, rest-server ou unha Hetzner Storage Box",
+  "targetRows.groupSub": "Almacenamento que ofrecen as túas instancias emparelladas",
+  "targetRows.rcloneSub": "Remotos do teu propio rclone.conf",
+  "targetRows.used": "{n} en uso",
+  "targetRows.free": "{free} libres de {total}",
 };
 
 export default gl;

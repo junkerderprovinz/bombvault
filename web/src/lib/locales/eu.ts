@@ -6601,6 +6601,13 @@ const eu: Partial<Translations> = {
   "runsBand.entriesOk": "Sarrerak ordenan",
   "runsBand.lastBackup": "Azken babeskopia",
   "runsBand.lastClean": "{day}, akatsik gabe",
+  "targetRows.cloudSub": "Dropbox, Google Drive, OneDrive eta gehiago",
+  "targetRows.s3Sub": "Backblaze B2, MinIO, Wasabi edo zure S3 propioa",
+  "targetRows.serverSub": "SFTP, rest-server edo Hetzner Storage Box bat",
+  "targetRows.groupSub": "Zure instantzia parekatuek eskaintzen duten biltegia",
+  "targetRows.rcloneSub": "Zure rclone.conf fitxategiko urruneko lekuak",
+  "targetRows.used": "{n} erabilita",
+  "targetRows.free": "{free} libre, guztira {total}",
 };
 
 export default eu;

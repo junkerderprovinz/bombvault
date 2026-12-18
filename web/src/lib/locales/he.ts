@@ -6590,6 +6590,13 @@ const he: Partial<Translations> = {
   "runsBand.entriesOk": "פריטים תקינים",
   "runsBand.lastBackup": "הגיבוי האחרון",
   "runsBand.lastClean": "{day}, ללא שגיאות",
+  "targetRows.cloudSub": "Dropbox, Google Drive, OneDrive ועוד",
+  "targetRows.s3Sub": "Backblaze B2, MinIO, Wasabi או S3 משלך",
+  "targetRows.serverSub": "SFTP, rest-server או Hetzner Storage Box",
+  "targetRows.groupSub": "אחסון שהמופעים המזווגים שלך מציעים",
+  "targetRows.rcloneSub": "יעדי remote מקובץ rclone.conf שלך",
+  "targetRows.used": "{n} בשימוש",
+  "targetRows.free": "{free} פנויים מתוך {total}",
 };
 
 export default he;

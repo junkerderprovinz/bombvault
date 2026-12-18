@@ -6590,6 +6590,13 @@ const da: Partial<Translations> = {
   "runsBand.entriesOk": "Poster i orden",
   "runsBand.lastBackup": "Seneste sikkerhedskopi",
   "runsBand.lastClean": "{day}, uden fejl",
+  "targetRows.cloudSub": "Dropbox, Google Drive, OneDrive og flere",
+  "targetRows.s3Sub": "Backblaze B2, MinIO, Wasabi eller din egen S3",
+  "targetRows.serverSub": "SFTP, rest-server eller en Hetzner Storage Box",
+  "targetRows.groupSub": "Lager, som dine parrede instanser tilbyder",
+  "targetRows.rcloneSub": "Remotes fra din egen rclone.conf",
+  "targetRows.used": "{n} i brug",
+  "targetRows.free": "{free} af {total} ledig",
 };
 
 export default da;

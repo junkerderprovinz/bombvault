@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { EmptyState } from "@glimstone/react/EmptyState";
 import { Card } from "./shared";
 import { Button } from "../../components/Button";
-import { LocationRow } from "../../components/storage/LocationList";
+import { LOCATION_ROWS, LocationRow } from "../../components/storage/LocationList";
 import { Rows, SettingRow } from "../../components/storage/rows";
 import { useToast } from "../../lib/toast";
 import { createRepo, listRepos, type NamedRepo } from "../../lib/api";
@@ -98,7 +98,7 @@ export function ReposCard({ hueIndex }: { hueIndex?: number }) {
         {loaded && rows.length === 0 && <EmptyState nested glyph={<EmptyArt name="shelf" />} title={t("repos.empty")} />}
 
         {rows.length > 0 && (
-          <ul className="flex flex-col divide-y divide-stone-border/60">
+          <ul className={LOCATION_ROWS}>
             {rows.map(({ repo: r, location }) => (
               <LocationRow key={r.id} location={location} note={r.companionLost ? `${keptText(t, lang, r)} · ${t("repos.companionLost")}` : keptText(t, lang, r)} />
             ))}

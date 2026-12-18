@@ -9244,7 +9244,7 @@ a.glim-version-license {
   height: auto;
   overflow: visible;
 }
-[data-choice]:is(:hover, :focus-visible):not(:disabled) .glim-choice-art { translate: 0 -2px; }
+:is([data-choice], .glim-choice):is(:hover, :focus-visible):not(:disabled) .glim-choice-art { translate: 0 -2px; }
 [data-choice]:disabled .glim-choice-art { opacity: .45; }
 .glim-step-link {
   fill: none;
@@ -9595,4 +9595,63 @@ a.glim-version-license {
 }
 .glim-pairing-cards .glim-fortress > [data-glim="FortressPermissions"] {
   margin-top: 1.5rem;
+}
+
+/* The provider picker: tiles half again as tall with the mark grown to match,
+   four to a row where the screen has room for a wider window, and the same
+   room on every side of the tiles. The first group's heading would only repeat
+   the window's title. */
+.glim-pick-window .glim-provider-pick .glim-readme-btn { height: 4.375rem; }
+.glim-pick-window .glim-provider-pick .glim-readme-btn-mark { width: 2.5rem; height: 2rem; inset-inline-start: 1rem; }
+.glim-pick-window .glim-provider-pick .glim-readme-btn-text { inset-inline-start: 4rem; }
+@media (min-width: 68rem) {
+  .glim-window.glim-pick-window { max-width: 64rem; }
+  .glim-pick-window .glim-provider-pick { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); }
+}
+.glim-pick-scroll > .glim-pick-section:first-child > .glim-pick-eyebrow { display: none; }
+.glim-window.glim-pick-window { padding-bottom: 0.5rem; }
+.glim-pick-window > .glim-window-body { padding-top: 2.375rem; }
+.glim-pick-window:not(.glim-pick-window--form) > .glim-window-body { padding-bottom: 0.5rem; }
+
+@layer components {
+  /* A choice tile, as GlimStone's .glim-choice draws it: under the pointer or the
+     keyboard its surface takes a wash of the accent. */
+  .glim-choice {
+    --choice-wash: 14%;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-7);
+    width: 100%;
+    padding: var(--space-8);
+    border-radius: var(--radius-control);
+    background-color: var(--stone-surface2);
+    color: var(--stone-text);
+    text-align: start;
+    cursor: pointer;
+    transition: background-color var(--motion-control-dur) var(--motion-ease);
+  }
+  .glim-choice:is(:hover, :focus-visible):not(:disabled) {
+    background-color: color-mix(in oklab, var(--accent) var(--choice-wash), var(--stone-surface2));
+  }
+  .glim-choice-title {
+    display: block;
+    font-size: var(--text-title);
+    font-weight: 600;
+    line-height: 1.375;
+  }
+  .glim-choice-sub {
+    display: block;
+    margin-top: var(--space-1);
+    font-size: var(--text-subline);
+    line-height: 1.375;
+    color: var(--stone-text-sub);
+  }
+}
+
+/* The kit's grey bodies stand on the tile's own surface, so they take a
+   step that reads there in both themes. */
+.glim-choice-art .glim-art {
+  --art-stone: color-mix(in oklab, var(--stone-text-muted) 62%, var(--stone-surface2));
+  --art-stone-shade: color-mix(in oklab, var(--art-stone) 70%, var(--stone-ground));
 }

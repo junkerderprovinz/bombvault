@@ -6587,6 +6587,13 @@ const uk: Partial<Translations> = {
   "runsBand.entriesOk": "Записи в порядку",
   "runsBand.lastBackup": "Остання копія",
   "runsBand.lastClean": "{day}, без помилок",
+  "targetRows.cloudSub": "Dropbox, Google Drive, OneDrive та інші",
+  "targetRows.s3Sub": "Backblaze B2, MinIO, Wasabi або ваш власний S3",
+  "targetRows.serverSub": "SFTP, rest-server або Hetzner Storage Box",
+  "targetRows.groupSub": "Сховище, яке пропонують ваші пов'язані екземпляри",
+  "targetRows.rcloneSub": "Remote з вашого власного rclone.conf",
+  "targetRows.used": "зайнято {n}",
+  "targetRows.free": "вільно {free} із {total}",
 };
 
 export default uk;

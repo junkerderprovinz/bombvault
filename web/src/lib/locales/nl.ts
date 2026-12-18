@@ -6590,6 +6590,13 @@ const nl: Partial<Translations> = {
   "runsBand.entriesOk": "Items in orde",
   "runsBand.lastBackup": "Laatste back-up",
   "runsBand.lastClean": "{day}, zonder fouten",
+  "targetRows.cloudSub": "Dropbox, Google Drive, OneDrive en meer",
+  "targetRows.s3Sub": "Backblaze B2, MinIO, Wasabi of je eigen S3",
+  "targetRows.serverSub": "SFTP, rest-server of een Hetzner Storage Box",
+  "targetRows.groupSub": "Opslag die je gekoppelde instanties aanbieden",
+  "targetRows.rcloneSub": "Remotes uit je eigen rclone.conf",
+  "targetRows.used": "{n} in gebruik",
+  "targetRows.free": "{free} van {total} vrij",
 };
 
 export default nl;

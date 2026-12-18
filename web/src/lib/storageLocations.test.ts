@@ -14,6 +14,7 @@ import {
   retentionKeep,
   sectionDomains,
   shownWhere,
+  spaceOf,
   usedByText,
 } from "./storageLocations";
 
@@ -246,5 +247,25 @@ describe("shownWhere", () => {
   it("keeps a server's folders and every remote as the server names them", () => {
     expect(shownWhere("user/bombvault", "local", false)).toBe("user/bombvault");
     expect(shownWhere("s3:s3.example.com/bucket", "s3", true)).toBe("s3:s3.example.com/bucket");
+  });
+});
+
+describe("spaceOf", () => {
+  it("reads used and free from a measured volume", () => {
+    expect(spaceOf({ usedBytes: 25, totalBytes: 100, freeBytes: 70 })).toEqual({ used: 25, free: 70, total: 100, share: 0.25 });
+  });
+
+  it("works the free room out when the backend only reports the used part", () => {
+    expect(spaceOf({ usedBytes: 40, totalBytes: 100 })).toEqual({ used: 40, free: 60, total: 100, share: 0.4 });
+  });
+
+  it("keeps the share within the bar", () => {
+    expect(spaceOf({ usedBytes: 120, totalBytes: 100 })).toMatchObject({ free: 0, share: 1 });
+  });
+
+  it("is null where the size is not known", () => {
+    expect(spaceOf({})).toBeNull();
+    expect(spaceOf({ storedBytes: 500 })).toBeNull();
+    expect(spaceOf({ usedBytes: 10, totalBytes: 0 })).toBeNull();
   });
 });

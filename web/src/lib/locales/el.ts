@@ -6590,6 +6590,13 @@ const el: Partial<Translations> = {
   "runsBand.entriesOk": "Εγγραφές σε τάξη",
   "runsBand.lastBackup": "Τελευταίο αντίγραφο",
   "runsBand.lastClean": "{day}, χωρίς σφάλματα",
+  "targetRows.cloudSub": "Dropbox, Google Drive, OneDrive και άλλα",
+  "targetRows.s3Sub": "Backblaze B2, MinIO, Wasabi ή δικό σας S3",
+  "targetRows.serverSub": "SFTP, rest-server ή Hetzner Storage Box",
+  "targetRows.groupSub": "Αποθήκευση που προσφέρουν οι συνδεδεμένες σας εγκαταστάσεις",
+  "targetRows.rcloneSub": "Remote από το δικό σας rclone.conf",
+  "targetRows.used": "{n} σε χρήση",
+  "targetRows.free": "{free} από {total} ελεύθερα",
 };
 
 export default el;

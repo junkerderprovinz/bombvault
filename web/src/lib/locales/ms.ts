@@ -6601,6 +6601,13 @@ const ms: Partial<Translations> = {
   "runsBand.entriesOk": "Entri dalam keadaan baik",
   "runsBand.lastBackup": "Sandaran terakhir",
   "runsBand.lastClean": "{day}, tanpa ralat",
+  "targetRows.cloudSub": "Dropbox, Google Drive, OneDrive dan lain-lain",
+  "targetRows.s3Sub": "Backblaze B2, MinIO, Wasabi atau S3 anda sendiri",
+  "targetRows.serverSub": "SFTP, rest-server atau Hetzner Storage Box",
+  "targetRows.groupSub": "Storan yang ditawarkan oleh instans anda yang dipasangkan",
+  "targetRows.rcloneSub": "Remote daripada rclone.conf anda sendiri",
+  "targetRows.used": "{n} digunakan",
+  "targetRows.free": "{free} daripada {total} kosong",
 };
 
 export default ms;

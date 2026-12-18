@@ -6580,6 +6580,13 @@ const zh: Partial<Translations> = {
   "runsBand.entriesOk": "状态正常的条目",
   "runsBand.lastBackup": "最近一次备份",
   "runsBand.lastClean": "{day}，没有错误",
+  "targetRows.cloudSub": "Dropbox、Google Drive、OneDrive 等",
+  "targetRows.s3Sub": "Backblaze B2、MinIO、Wasabi 或你自己的 S3",
+  "targetRows.serverSub": "SFTP、rest-server 或 Hetzner Storage Box",
+  "targetRows.groupSub": "已配对实例提供的存储",
+  "targetRows.rcloneSub": "来自你自己 rclone.conf 的远程",
+  "targetRows.used": "已用 {n}",
+  "targetRows.free": "{total} 中剩余 {free}",
 };
 
 export default zh;

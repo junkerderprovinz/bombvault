@@ -6589,6 +6589,13 @@ const it: Partial<Translations> = {
   "runsBand.entriesOk": "Voci in ordine",
   "runsBand.lastBackup": "Ultimo backup",
   "runsBand.lastClean": "{day}, senza errori",
+  "targetRows.cloudSub": "Dropbox, Google Drive, OneDrive e altri",
+  "targetRows.s3Sub": "Backblaze B2, MinIO, Wasabi o il tuo S3",
+  "targetRows.serverSub": "SFTP, rest-server o una Hetzner Storage Box",
+  "targetRows.groupSub": "Spazio che offrono le tue istanze associate",
+  "targetRows.rcloneSub": "Remote del tuo rclone.conf",
+  "targetRows.used": "{n} in uso",
+  "targetRows.free": "{free} liberi su {total}",
 };
 
 export default it;

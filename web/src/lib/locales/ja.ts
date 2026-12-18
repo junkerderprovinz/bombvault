@@ -6580,6 +6580,13 @@ const ja: Partial<Translations> = {
   "runsBand.entriesOk": "問題のない項目",
   "runsBand.lastBackup": "最後のバックアップ",
   "runsBand.lastClean": "{day}、エラーなし",
+  "targetRows.cloudSub": "Dropbox、Google Drive、OneDrive など",
+  "targetRows.s3Sub": "Backblaze B2、MinIO、Wasabi、または自分の S3",
+  "targetRows.serverSub": "SFTP、rest-server、Hetzner Storage Box",
+  "targetRows.groupSub": "ペアリングしたインスタンスが提供するストレージ",
+  "targetRows.rcloneSub": "自分の rclone.conf のリモート",
+  "targetRows.used": "{n} 使用中",
+  "targetRows.free": "{total} 中 {free} 空き",
 };
 
 export default ja;

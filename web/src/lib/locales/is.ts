@@ -6600,6 +6600,13 @@ const is: Partial<Translations> = {
   "runsBand.entriesOk": "Færslur í lagi",
   "runsBand.lastBackup": "Síðasta afrit",
   "runsBand.lastClean": "{day}, án villna",
+  "targetRows.cloudSub": "Dropbox, Google Drive, OneDrive og fleira",
+  "targetRows.s3Sub": "Backblaze B2, MinIO, Wasabi eða þitt eigið S3",
+  "targetRows.serverSub": "SFTP, rest-server eða Hetzner Storage Box",
+  "targetRows.groupSub": "Geymsla sem pöruðu tilvikin þín bjóða",
+  "targetRows.rcloneSub": "Fjarstaðir úr þinni eigin rclone.conf",
+  "targetRows.used": "{n} í notkun",
+  "targetRows.free": "{free} af {total} laus",
 };
 
 export default is;

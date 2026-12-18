@@ -6590,6 +6590,13 @@ const fr: Partial<Translations> = {
   "runsBand.entriesOk": "Entrées en ordre",
   "runsBand.lastBackup": "Dernière sauvegarde",
   "runsBand.lastClean": "{day}, sans erreur",
+  "targetRows.cloudSub": "Dropbox, Google Drive, OneDrive et d'autres",
+  "targetRows.s3Sub": "Backblaze B2, MinIO, Wasabi ou votre propre S3",
+  "targetRows.serverSub": "SFTP, rest-server ou une Hetzner Storage Box",
+  "targetRows.groupSub": "Stockage proposé par vos instances associées",
+  "targetRows.rcloneSub": "Remotes de votre propre rclone.conf",
+  "targetRows.used": "{n} utilisés",
+  "targetRows.free": "{free} libres sur {total}",
 };
 
 export default fr;

@@ -6590,6 +6590,13 @@ const hu: Partial<Translations> = {
   "runsBand.entriesOk": "Rendben lévő elemek",
   "runsBand.lastBackup": "Utolsó mentés",
   "runsBand.lastClean": "{day}, hibák nélkül",
+  "targetRows.cloudSub": "Dropbox, Google Drive, OneDrive és mások",
+  "targetRows.s3Sub": "Backblaze B2, MinIO, Wasabi vagy a saját S3-ad",
+  "targetRows.serverSub": "SFTP, rest-server vagy egy Hetzner Storage Box",
+  "targetRows.groupSub": "A párosított példányaid által kínált tárhely",
+  "targetRows.rcloneSub": "A saját rclone.conf távoli helyei",
+  "targetRows.used": "{n} foglalt",
+  "targetRows.free": "{free} szabad, összesen {total}",
 };
 
 export default hu;

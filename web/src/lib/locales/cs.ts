@@ -6588,6 +6588,13 @@ const cs: Partial<Translations> = {
   "runsBand.entriesOk": "Položky v pořádku",
   "runsBand.lastBackup": "Poslední záloha",
   "runsBand.lastClean": "{day}, bez chyb",
+  "targetRows.cloudSub": "Dropbox, Google Drive, OneDrive a další",
+  "targetRows.s3Sub": "Backblaze B2, MinIO, Wasabi nebo vlastní S3",
+  "targetRows.serverSub": "SFTP, rest-server nebo Hetzner Storage Box",
+  "targetRows.groupSub": "Úložiště, které nabízejí tvé spárované instance",
+  "targetRows.rcloneSub": "Remote z tvého vlastního rclone.conf",
+  "targetRows.used": "{n} využito",
+  "targetRows.free": "{free} z {total} volných",
 };
 
 export default cs;

@@ -6591,6 +6591,13 @@ const ro: Partial<Translations> = {
   "runsBand.entriesOk": "Intrări în ordine",
   "runsBand.lastBackup": "Ultima copie",
   "runsBand.lastClean": "{day}, fără erori",
+  "targetRows.cloudSub": "Dropbox, Google Drive, OneDrive și altele",
+  "targetRows.s3Sub": "Backblaze B2, MinIO, Wasabi sau propriul tău S3",
+  "targetRows.serverSub": "SFTP, rest-server sau un Hetzner Storage Box",
+  "targetRows.groupSub": "Spațiu oferit de instanțele tale asociate",
+  "targetRows.rcloneSub": "Remote din propriul tău rclone.conf",
+  "targetRows.used": "{n} ocupat",
+  "targetRows.free": "{free} din {total} liber",
 };
 
 export default ro;

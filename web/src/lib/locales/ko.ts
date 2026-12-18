@@ -6580,6 +6580,13 @@ const ko: Partial<Translations> = {
   "runsBand.entriesOk": "정상 항목",
   "runsBand.lastBackup": "마지막 백업",
   "runsBand.lastClean": "{day}, 오류 없음",
+  "targetRows.cloudSub": "Dropbox, Google Drive, OneDrive 등",
+  "targetRows.s3Sub": "Backblaze B2, MinIO, Wasabi 또는 내 S3",
+  "targetRows.serverSub": "SFTP, rest-server 또는 Hetzner Storage Box",
+  "targetRows.groupSub": "연결된 인스턴스가 제공하는 저장소",
+  "targetRows.rcloneSub": "내 rclone.conf의 리모트",
+  "targetRows.used": "{n} 사용 중",
+  "targetRows.free": "{total} 중 {free} 남음",
 };
 
 export default ko;

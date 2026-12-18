@@ -9,16 +9,17 @@ import { usePlacementDefaults } from "../../lib/usePlacementDefaults";
 import { storageLocationsChanged, type StorageLocationList } from "../../lib/useStorageLocations";
 import { Card } from "../../pages/settings/shared";
 import { SignInsCard } from "../../pages/settings/SignInsCard";
-import { Button } from "../Button";
-import { AddLocationWindow } from "./AddLocationWindow";
+import { useGroupOffers } from "../destinations/useGroupOffers";
+import { AddLocationWindow, type AddGroup } from "./AddLocationWindow";
+import { AddTiles } from "./AddTiles";
 import { FlowCard } from "./FlowCard";
 import { LocationList } from "./LocationList";
 
 /**
- * LocationCards are the storage locations as a list with the way to add one,
- * and under it which section is backed up to which of them. The Storage
- * locations page and its settings page both show them, each reading the list
- * the way it hears of finished runs.
+ * LocationCards are the ways to add a storage location, the storage locations as
+ * a list, and under them which section is backed up to which of them. The
+ * Storage locations page and its settings page both show them, each reading
+ * the list the way it hears of finished runs.
  */
 export function LocationCards({
   list,
@@ -39,7 +40,8 @@ export function LocationCards({
   const defaults = usePlacementDefaults();
   const sections = flowDomains(locations);
   const own = useOwnChoices(sections.filter(isPlacementDomain), defaults.rows);
-  const [adding, setAdding] = useState(false);
+  const [adding, setAdding] = useState<AddGroup | null>(null);
+  const fromGroup = useGroupOffers({ onPick: () => undefined, onAsked: () => undefined }).items.length > 0;
 
   // A location is one view of the targets and defaults the cards write.
   useEffect(() => {
@@ -49,22 +51,15 @@ export function LocationCards({
 
   return (
     <>
-      <Card
-        title={t("storage.title")}
-        hint={t("storage.listHint")}
-        hueIndex={nextHue()}
-        newId={newId}
-        foot={
-          <span data-new="card-foot" data-new-way="add-location" className="flex">
-            <Button label={t("storage.add.title")} labelKey="storage.add.title" tone="accent" onClick={() => setAdding(true)} />
-          </span>
-        }
-      >
+      <Card title={t("storage.add.title")} hueIndex={nextHue()}>
+        <AddTiles fromGroup={fromGroup} onAdd={setAdding} />
+      </Card>
+      <Card title={t("storage.title")} hint={t("storage.listHint")} hueIndex={nextHue()} newId={newId}>
         <LocationList list={list} />
       </Card>
       {signIns && <SignInsCard hueIndex={nextHue()} />}
       {sections.length > 0 && <FlowCard locations={locations} defaults={defaults} own={own} hueIndex={nextHue()} newId={flowNewId} />}
-      {adding && <AddLocationWindow domains={sections} defaults={defaults.rows} onClose={() => setAdding(false)} />}
+      {adding && <AddLocationWindow domains={sections} defaults={defaults.rows} group={adding} onClose={() => setAdding(null)} />}
     </>
   );
 }

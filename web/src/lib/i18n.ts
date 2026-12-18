@@ -6833,6 +6833,13 @@ export const en = {
   "runsBand.entriesOk": "Entries in order",
   "runsBand.lastBackup": "Last backup",
   "runsBand.lastClean": "{day}, without errors",
+  "targetRows.cloudSub": "Dropbox, Google Drive, OneDrive and more",
+  "targetRows.s3Sub": "Backblaze B2, MinIO, Wasabi or your own S3",
+  "targetRows.serverSub": "SFTP, rest-server or a Hetzner Storage Box",
+  "targetRows.groupSub": "Storage your paired instances offer",
+  "targetRows.rcloneSub": "Remotes from your own rclone.conf",
+  "targetRows.used": "{n} in use",
+  "targetRows.free": "{free} of {total} free",
 } as const;
 
 export type TranslationKey = keyof typeof en;
@@ -13485,6 +13492,13 @@ export const de: Translations = {
   "runsBand.entriesOk": "Einträge in Ordnung",
   "runsBand.lastBackup": "Letzte Sicherung",
   "runsBand.lastClean": "{day}, ohne Fehler",
+  "targetRows.cloudSub": "Dropbox, Google Drive, OneDrive und mehr",
+  "targetRows.s3Sub": "Backblaze B2, MinIO, Wasabi oder dein eigenes S3",
+  "targetRows.serverSub": "SFTP, rest-server oder eine Hetzner Storage Box",
+  "targetRows.groupSub": "Speicher, den deine gekoppelten Instanzen anbieten",
+  "targetRows.rcloneSub": "Remotes aus deiner eigenen rclone.conf",
+  "targetRows.used": "{n} belegt",
+  "targetRows.free": "{free} von {total} frei",
 };
 
 // Locale registry: 42 languages. en is the source of truth, and

@@ -6584,6 +6584,13 @@ const sl: Partial<Translations> = {
   "runsBand.entriesOk": "Vnosi v redu",
   "runsBand.lastBackup": "Zadnja varnostna kopija",
   "runsBand.lastClean": "{day}, brez napak",
+  "targetRows.cloudSub": "Dropbox, Google Drive, OneDrive in drugo",
+  "targetRows.s3Sub": "Backblaze B2, MinIO, Wasabi ali tvoj lasten S3",
+  "targetRows.serverSub": "SFTP, rest-server ali Hetzner Storage Box",
+  "targetRows.groupSub": "Shramba, ki jo ponujajo tvoji seznanjeni primerki",
+  "targetRows.rcloneSub": "Remote iz tvoje lastne rclone.conf",
+  "targetRows.used": "{n} zasedeno",
+  "targetRows.free": "{free} od {total} prosto",
 };
 
 export default sl;

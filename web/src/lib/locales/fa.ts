@@ -6601,6 +6601,13 @@ const fa: Partial<Translations> = {
   "runsBand.entriesOk": "موارد سالم",
   "runsBand.lastBackup": "آخرین نسخه پشتیبان",
   "runsBand.lastClean": "{day}، بدون خطا",
+  "targetRows.cloudSub": "Dropbox، Google Drive، OneDrive و بیشتر",
+  "targetRows.s3Sub": "Backblaze B2، MinIO، Wasabi یا S3 خودتان",
+  "targetRows.serverSub": "SFTP، rest-server یا یک Hetzner Storage Box",
+  "targetRows.groupSub": "فضایی که نمونه‌های جفت‌شده‌ات ارائه می‌دهند",
+  "targetRows.rcloneSub": "remoteهای rclone.conf خودت",
+  "targetRows.used": "{n} در حال استفاده",
+  "targetRows.free": "{free} از {total} آزاد",
 };
 
 export default fa;

@@ -6591,6 +6591,13 @@ const ar: Partial<Translations> = {
   "runsBand.entriesOk": "عناصر سليمة",
   "runsBand.lastBackup": "آخر نسخة احتياطية",
   "runsBand.lastClean": "{day}، بلا أخطاء",
+  "targetRows.cloudSub": "Dropbox وGoogle Drive وOneDrive والمزيد",
+  "targetRows.s3Sub": "Backblaze B2 وMinIO وWasabi أو S3 الخاص بك",
+  "targetRows.serverSub": "SFTP أو rest-server أو Hetzner Storage Box",
+  "targetRows.groupSub": "مساحة تخزين تقدمها نسخك المقترنة",
+  "targetRows.rcloneSub": "وحدات remote من ملف rclone.conf الخاص بك",
+  "targetRows.used": "{n} مستخدم",
+  "targetRows.free": "{free} متاح من {total}",
 };
 
 export default ar;

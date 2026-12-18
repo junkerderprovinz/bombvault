@@ -6601,6 +6601,13 @@ const et: Partial<Translations> = {
   "runsBand.entriesOk": "Korras kirjed",
   "runsBand.lastBackup": "Viimane varukoopia",
   "runsBand.lastClean": "{day}, vigadeta",
+  "targetRows.cloudSub": "Dropbox, Google Drive, OneDrive ja veel",
+  "targetRows.s3Sub": "Backblaze B2, MinIO, Wasabi või sinu enda S3",
+  "targetRows.serverSub": "SFTP, rest-server või Hetzner Storage Box",
+  "targetRows.groupSub": "Salvestusruum, mida sinu seotud instantsid pakuvad",
+  "targetRows.rcloneSub": "Kaugkohad sinu enda rclone.conf-ist",
+  "targetRows.used": "{n} kasutusel",
+  "targetRows.free": "{free} vaba, kokku {total}",
 };
 
 export default et;

@@ -6600,6 +6600,13 @@ const lt: Partial<Translations> = {
   "runsBand.entriesOk": "Tvarkingi įrašai",
   "runsBand.lastBackup": "Paskutinė atsarginė kopija",
   "runsBand.lastClean": "{day}, be klaidų",
+  "targetRows.cloudSub": "Dropbox, Google Drive, OneDrive ir kita",
+  "targetRows.s3Sub": "Backblaze B2, MinIO, Wasabi arba tavo paties S3",
+  "targetRows.serverSub": "SFTP, rest-server arba Hetzner Storage Box",
+  "targetRows.groupSub": "Saugykla, kurią siūlo tavo susietos instancijos",
+  "targetRows.rcloneSub": "Nuotolinės vietos iš tavo rclone.conf",
+  "targetRows.used": "{n} naudojama",
+  "targetRows.free": "{free} iš {total} laisva",
 };
 
 export default lt;
