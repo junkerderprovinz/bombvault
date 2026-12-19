@@ -412,8 +412,8 @@ type peerRoute struct {
 // Fleet scorecard, a storage offer, the receiver this instance runs for the
 // group and a login on it, what receiver and pull pairing need, the key this
 // instance signs its calls with, who is in the group here and who is away,
-// starting a check, a request to replicate a
-// ZFS item here, asking this instance to be Receiver or Fetcher with the
+// starting a check or one backup job, stopping a running backup, a request
+// to replicate a ZFS item here, asking this instance to be Receiver or Fetcher with the
 // answer and the withdrawal that go with it, a way into the shared
 // repository this instance holds, what runs here and how it looks
 // for the Android app, a session for a phone of the group and the pages it
@@ -448,6 +448,8 @@ func peerRoutes() []peerRoute {
 		{"GET /api/group/peer/deposits", (*Service).handlePeerDeposits},
 		{"POST /api/group/peer/deposit/release", (*Service).handlePeerDepositRelease},
 		{"GET /api/group/peer/activity", (*Service).handlePeerActivity},
+		{"POST /api/group/peer/run/{job}", (*Service).handlePeerRun},
+		{"POST /api/group/peer/cancel", (*Service).handlePeerCancel},
 		{"GET /api/group/peer/display-prefs", (*Service).handlePeerDisplayPrefs},
 		{"POST /api/group/peer/session", (*Service).handlePeerSession},
 		{"POST /api/group/peer/page", (*Service).handlePeerPage},

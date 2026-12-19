@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"net/http"
 
 	"github.com/junkerderprovinz/bombvault/internal/progress"
@@ -49,4 +50,62 @@ func (s *Service) handlePeerActivity(w http.ResponseWriter, _ *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, resp)
+}
+
+// handlePeerRun starts one backup job here for a member's server tab and
+// answers at once. The whole-server jobs take no choice; a container or a VM
+// is named in the body.
+// POST /api/group/peer/run/{job}
+func (s *Service) handlePeerRun(w http.ResponseWriter, r *http.Request) {
+	var start func(context.Context) (bool, error)
+	switch job := r.PathValue("job"); job {
+	case "everything":
+		start = s.StartBackupEverything
+	case "flash":
+		start = s.StartBackupFlash
+	case "config":
+		start = s.StartBackupConfig
+	case "container", "vm":
+		var body struct {
+			Name string `json:"name"`
+		}
+		if !decodeBody(w, r, &body) {
+			return
+		}
+		valid, begin := validResourceName, s.StartBackup
+		if job == "vm" {
+			valid, begin = validVMName, s.StartBackupVM
+		}
+		if !valid(body.Name) {
+			writeJSON(w, http.StatusBadRequest, map[string]any{"ok": false, "error": "invalid name"})
+			return
+		}
+		start = func(ctx context.Context) (bool, error) { return begin(ctx, body.Name) }
+	default:
+		writeJSON(w, http.StatusBadRequest, map[string]any{"ok": false, "error": "unknown job"})
+		return
+	}
+	started, err := start(r.Context())
+	if err != nil {
+		writeJSON(w, http.StatusConflict, startRefusal(err))
+		return
+	}
+	if !started {
+		writeJSON(w, http.StatusConflict, map[string]any{"ok": false, "error": "a backup is already running"})
+		return
+	}
+	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"started": true}))
+}
+
+// handlePeerCancel stops the backup running under a key a member read from
+// the activity, the same way the web interface's cancel button does.
+// POST /api/group/peer/cancel
+func (s *Service) handlePeerCancel(w http.ResponseWriter, r *http.Request) {
+	var body struct {
+		Key string `json:"key"`
+	}
+	if !decodeBody(w, r, &body) {
+		return
+	}
+	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"cancelled": s.CancelBackupRun(body.Key, "")}))
 }

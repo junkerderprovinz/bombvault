@@ -131,3 +131,44 @@ func sessionAsk(t *testing.T, h *Handler, seed []byte, phone string) []byte {
 	}
 	return b
 }
+
+func TestAMemberCancelsTheBackupRunningHere(t *testing.T) {
+	h, _, _, _ := newMCPGateHandler(t)
+	cancelled := false
+	h.svc.cancelMu.Lock()
+	h.svc.backupCancels = map[string]context.CancelFunc{"container:nextcloud": func() { cancelled = true }}
+	h.svc.backupCtxs = map[string]context.Context{"container:nextcloud": context.Background()}
+	h.svc.cancelMu.Unlock()
+
+	status, body := h.svc.callPeer(context.Background(), peerCall{Method: http.MethodPost, Path: "/api/group/peer/cancel", Body: []byte(`{"key":"container:nextcloud"}`)})
+	if status != http.StatusOK || !strings.Contains(string(body), `"cancelled":true`) || !cancelled {
+		t.Fatalf("status %d: %s, cancelled %v", status, body, cancelled)
+	}
+	status, body = h.svc.callPeer(context.Background(), peerCall{Method: http.MethodPost, Path: "/api/group/peer/cancel", Body: []byte(`{"key":"container:gone"}`)})
+	if status != http.StatusOK || !strings.Contains(string(body), `"cancelled":false`) {
+		t.Fatalf("status %d: %s", status, body)
+	}
+}
+
+func TestAMemberStartsOnlyTheJobsItKnows(t *testing.T) {
+	h, _, _, _ := newMCPGateHandler(t)
+	status, body := h.svc.callPeer(context.Background(), peerCall{Method: http.MethodPost, Path: "/api/group/peer/run/shell"})
+	if status != http.StatusBadRequest || !strings.Contains(string(body), "unknown job") {
+		t.Fatalf("status %d: %s", status, body)
+	}
+}
+
+func TestAMemberStartsAContainerOrVMOnlyByAValidName(t *testing.T) {
+	h, _, _, _ := newMCPGateHandler(t)
+	for _, c := range []struct{ job, body string }{
+		{"container", `{"name":""}`},
+		{"container", `{"name":"../etc"}`},
+		{"vm", `{"name":""}`},
+		{"vm", `{"name":"-x"}`},
+	} {
+		status, body := h.svc.callPeer(context.Background(), peerCall{Method: http.MethodPost, Path: "/api/group/peer/run/" + c.job, Body: []byte(c.body)})
+		if status != http.StatusBadRequest || !strings.Contains(string(body), "invalid name") {
+			t.Errorf("%s %q: status %d: %s", c.job, c.body, status, body)
+		}
+	}
+}
