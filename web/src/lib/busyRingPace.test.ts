@@ -1,4 +1,4 @@
-// The busy ring turns twice as fast as it first did at every level, and its
+// The busy ring turns at the same pace as KnightLoader's at every level, and its
 // inner arc starts ahead through `rotate` so the turn on `transform` ends
 // where the next lap begins.
 import { readFileSync } from "node:fs";
@@ -18,11 +18,11 @@ function spinMs(selector: string): number {
 }
 
 describe("the busy ring", () => {
-  it("turns briskly enough at every level that a wait reads as work", () => {
-    expect(spinMs(':root[data-motion="subtle"]')).toBeLessThanOrEqual(500);
-    expect(spinMs(":root")).toBeLessThanOrEqual(400);
-    expect(spinMs(':root[data-motion="storm"]')).toBeLessThanOrEqual(280);
-    expect(spinMs(':root[data-motion="off"]')).toBeLessThanOrEqual(600);
+  it("turns at the pace KnightLoader's ring does at every level", () => {
+    expect(spinMs(':root[data-motion="subtle"]')).toBe(1200);
+    expect(spinMs(":root")).toBe(800);
+    expect(spinMs(':root[data-motion="storm"]')).toBe(500);
+    expect(spinMs(':root[data-motion="off"]')).toBe(60000);
   });
 
   it("starts the inner arc ahead outside the property it turns", () => {
