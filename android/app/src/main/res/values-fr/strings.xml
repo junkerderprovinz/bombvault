@@ -10,4 +10,7 @@
     <string name="lock_hint">Déverrouillez avec le verrouillage d\'écran pour continuer.</string>
     <string name="lock_unlock">Déverrouiller</string>
     <string name="lock_enable">Activer le verrouillage de l\'application</string>
+    <string name="engine_channel">BombVault sur ce téléphone</string>
+    <string name="engine_running">Prêt pour les sauvegardes. Touche pour ouvrir.</string>
+    <string name="engine_stop">Désactiver</string>
 </resources>

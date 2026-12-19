@@ -10,4 +10,7 @@
     <string name="lock_hint">Jätkamiseks ava see ekraaniluku abil.</string>
     <string name="lock_unlock">Ava lukk</string>
     <string name="lock_enable">Lülita rakenduse lukk sisse</string>
+    <string name="engine_channel">BombVault selles telefonis</string>
+    <string name="engine_running">Valmis varundama. Puuduta avamiseks.</string>
+    <string name="engine_stop">Lülita välja</string>
 </resources>

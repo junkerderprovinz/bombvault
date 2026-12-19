@@ -10,4 +10,7 @@
     <string name="lock_hint">계속하려면 화면 잠금으로 잠금을 해제하세요.</string>
     <string name="lock_unlock">잠금 해제</string>
     <string name="lock_enable">앱 잠금 켜기</string>
+    <string name="engine_channel">이 휴대폰의 BombVault</string>
+    <string name="engine_running">백업할 준비가 됐어요. 탭해서 여세요.</string>
+    <string name="engine_stop">끄기</string>
 </resources>

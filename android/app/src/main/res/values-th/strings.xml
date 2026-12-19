@@ -10,4 +10,7 @@
     <string name="lock_hint">ปลดล็อกด้วยการล็อกหน้าจอเพื่อดำเนินการต่อ</string>
     <string name="lock_unlock">ปลดล็อก</string>
     <string name="lock_enable">เปิดการล็อกแอป</string>
+    <string name="engine_channel">BombVault บนโทรศัพท์เครื่องนี้</string>
+    <string name="engine_running">พร้อมสำรองข้อมูลแล้ว แตะเพื่อเปิด</string>
+    <string name="engine_stop">ปิด</string>
 </resources>

@@ -10,4 +10,7 @@
     <string name="lock_hint">Desbloqueja amb el bloqueig de pantalla per continuar.</string>
     <string name="lock_unlock">Desbloqueja</string>
     <string name="lock_enable">Activa el bloqueig de l\'aplicació</string>
+    <string name="engine_channel">BombVault en aquest telèfon</string>
+    <string name="engine_running">A punt per a còpies de seguretat. Toca per obrir.</string>
+    <string name="engine_stop">Apaga</string>
 </resources>

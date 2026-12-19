@@ -10,4 +10,7 @@
     <string name="lock_hint">Lai turpinātu, atbloķējiet ar ekrāna bloķēšanu.</string>
     <string name="lock_unlock">Atbloķēt</string>
     <string name="lock_enable">Ieslēgt lietotnes bloķēšanu</string>
+    <string name="engine_channel">BombVault šajā tālrunī</string>
+    <string name="engine_running">Gatavs kopijām. Pieskaries, lai atvērtu.</string>
+    <string name="engine_stop">Izslēgt</string>
 </resources>

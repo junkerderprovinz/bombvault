@@ -10,4 +10,7 @@
     <string name="lock_hint">Deblochează cu blocarea ecranului pentru a continua.</string>
     <string name="lock_unlock">Deblochează</string>
     <string name="lock_enable">Activează blocarea aplicației</string>
+    <string name="engine_channel">BombVault pe acest telefon</string>
+    <string name="engine_running">Gata de backup. Atinge pentru a deschide.</string>
+    <string name="engine_stop">Oprește</string>
 </resources>

@@ -10,4 +10,7 @@
     <string name="lock_hint">Buka kunci dengan kunci layar Anda untuk melanjutkan.</string>
     <string name="lock_unlock">Buka kunci</string>
     <string name="lock_enable">Aktifkan kunci aplikasi</string>
+    <string name="engine_channel">BombVault di ponsel ini</string>
+    <string name="engine_running">Siap untuk pencadangan. Ketuk untuk membuka.</string>
+    <string name="engine_stop">Matikan</string>
 </resources>

@@ -128,6 +128,25 @@ class MainActivity : ComponentActivity() {
     /** Set once Android stops asking for the camera, so the next tap opens its settings page instead. */
     private var cameraBlocked = false
 
+    /** Android's own pages for all-files access and battery optimisation, which return to the app when closed. */
+    private val phoneSettings = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        handedOff = false
+        pushState()
+    }
+
+    private val askNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
+        // The engine runs without its notification showing, so a refusal does not stop it.
+        EngineService.start(this)
+        pushState()
+    }
+
+    /** Tells the launcher the engine changed, and takes the phone's own page off the screen when the engine goes. */
+    private val engineChanged: () -> Unit = {
+        runOnUiThread {
+            if (Engine.state != EngineState.Running && current?.id == Servers.PHONE) showLauncher() else pushState()
+        }
+    }
+
     private val askCamera = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         // After a second refusal Android answers without asking.
         cameraBlocked = !granted && !shouldShowRequestPermissionRationale(Manifest.permission.CAMERA)
@@ -316,12 +335,14 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
+        Engine.listen(engineChanged)
         pairing.start()
         checkLock()
     }
 
     override fun onStop() {
         super.onStop()
+        Engine.unlisten(engineChanged)
         pairing.stop()
         if (!isChangingConfigurations && !handedOff) lock.left(SystemClock.elapsedRealtime())
         // The phone may be on another network when it comes back.
@@ -527,6 +548,13 @@ class MainActivity : ComponentActivity() {
             "oled" -> applyOled(msg.optBoolean("on"))
             "quiet" -> applyQuiet(msg.optBoolean("on"))
             "open" -> servers.get(msg.getString("id"))?.takeIf { it.opens }?.let(::open)
+            "phone" -> switchPhone(msg.optBoolean("on"))
+            "phoneRoot" -> switchRoot(msg.optBoolean("on"))
+            "phoneFiles" -> openPhoneSettings(PhoneAccess.allFilesIntent(this))
+            "phoneBattery" -> openPhoneSettings(
+                if (PhoneAccess.battery(this)) Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+                else PhoneAccess.batteryIntent(this),
+            )
             "trust" -> {
                 servers.trust(msg.getString("id"), msg.getString("fingerprint"))
                 // The WebView remembers the refusal for the host otherwise.
@@ -750,9 +778,65 @@ class MainActivity : ComponentActivity() {
             .put("lock", JSONObject().put("on", lockOn).put("available", deviceSecure()))
             .put("app", appInfo())
             .put("backup", JSONObject().apply { restoreStep?.let { put("restore", it) } })
+            .put("phone", phoneState())
         problem?.let { state.put("problem", it) }
         pairError?.let { state.put("pairError", it) }
         launcher?.postMessage(state.toString())
+    }
+
+    /** How the engine on this phone stands, for the card at the top of the launcher. */
+    private fun phoneState(): JSONObject {
+        val state = JSONObject()
+            .put("supported", Engine.supported(this))
+            .put("wanted", Engine.wanted(this))
+            .put("state", Engine.state.name.lowercase())
+            .put("files", PhoneAccess.allFiles())
+            .put("battery", PhoneAccess.battery(this))
+            .put(
+                "root",
+                JSONObject()
+                    .put("offered", Root.offered(this))
+                    .put("on", Root.enabled(this))
+                    .put("denied", Root.known(this) == RootState.Denied),
+            )
+        if (Engine.state == EngineState.Failed) state.put("detail", Engine.tail(this, 4))
+        return state
+    }
+
+    private fun switchPhone(on: Boolean) {
+        if (!on) {
+            EngineService.stop(this)
+            return
+        }
+        // Android 13 and later show the service's notification only when allowed.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+            return
+        }
+        EngineService.start(this)
+        pushState()
+    }
+
+    /** su may wait for the person at the root manager's prompt, so it runs off the main thread. */
+    private fun switchRoot(on: Boolean) {
+        lifecycleScope.launch {
+            withContext(Dispatchers.IO) { Root.use(this@MainActivity, on) }
+            // The engine reads its environment once, so a running one starts over.
+            if (Engine.wanted(this@MainActivity)) EngineService.restart(this@MainActivity)
+            pushState()
+        }
+    }
+
+    private fun openPhoneSettings(intent: Intent) {
+        handedOff = true
+        try {
+            phoneSettings.launch(intent)
+        } catch (_: ActivityNotFoundException) {
+            handedOff = false
+            toast(getString(R.string.no_app))
+        }
     }
 
     private fun appInfo(): JSONObject {

@@ -10,4 +10,7 @@
     <string name="lock_hint">A folytatáshoz oldd fel a képernyőzárral.</string>
     <string name="lock_unlock">Feloldás</string>
     <string name="lock_enable">Alkalmazászár bekapcsolása</string>
+    <string name="engine_channel">BombVault ezen a telefonon</string>
+    <string name="engine_running">Készen áll a mentésre. Koppints a megnyitáshoz.</string>
+    <string name="engine_stop">Kikapcsolás</string>
 </resources>

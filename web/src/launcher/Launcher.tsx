@@ -28,6 +28,7 @@ import { adopt, following } from "./look";
 import { PairPage } from "./PairPage";
 import { WelcomeRestore } from "./SettingsBackup";
 import { PageTop } from "./PageTop";
+import { PhoneCard } from "./PhoneCard";
 import { LanguagePage, SettingsPage } from "./SettingsPage";
 import { EmptyArt } from "../components/emptyArt";
 
@@ -287,6 +288,15 @@ export function Launcher({ bridge }: { bridge: Bridge }) {
             openPairing(true);
           }}
           onLater={putAway}
+        />
+      )}
+
+      {state.phone?.supported && (
+        <PhoneCard
+          t={t}
+          phone={state.phone}
+          trouble={problem?.id === "phone" && problem.kind === "unreachable"}
+          send={bridge.send}
         />
       )}
 

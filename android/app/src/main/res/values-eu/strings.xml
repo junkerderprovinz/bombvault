@@ -10,4 +10,7 @@
     <string name="lock_hint">Jarraitzeko, desblokeatu pantailaren blokeoarekin.</string>
     <string name="lock_unlock">Desblokeatu</string>
     <string name="lock_enable">Aktibatu aplikazioaren blokeoa</string>
+    <string name="engine_channel">BombVault telefono honetan</string>
+    <string name="engine_running">Babeskopietarako prest. Ukitu irekitzeko.</string>
+    <string name="engine_stop">Itzali</string>
 </resources>

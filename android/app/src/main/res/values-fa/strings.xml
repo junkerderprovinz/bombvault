@@ -10,4 +10,7 @@
     <string name="lock_hint">برای ادامه، با قفل صفحه باز کنید.</string>
     <string name="lock_unlock">بازکردن قفل</string>
     <string name="lock_enable">روشن کردن قفل برنامه</string>
+    <string name="engine_channel">BombVault روی این گوشی</string>
+    <string name="engine_running">آماده پشتیبان‌گیری. برای باز کردن لمس کن.</string>
+    <string name="engine_stop">خاموش کردن</string>
 </resources>

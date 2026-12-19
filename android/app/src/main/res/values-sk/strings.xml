@@ -10,4 +10,7 @@
     <string name="lock_hint">Pokračujte odomknutím zámkom obrazovky.</string>
     <string name="lock_unlock">Odomknúť</string>
     <string name="lock_enable">Zapnúť zámok aplikácie</string>
+    <string name="engine_channel">BombVault v tomto telefóne</string>
+    <string name="engine_running">Pripravené na zálohovanie. Klepnutím otvoríš.</string>
+    <string name="engine_stop">Vypnúť</string>
 </resources>

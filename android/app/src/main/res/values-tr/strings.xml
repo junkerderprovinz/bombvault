@@ -10,4 +10,7 @@
     <string name="lock_hint">Devam etmek için ekran kilidinizle açın.</string>
     <string name="lock_unlock">Kilidi aç</string>
     <string name="lock_enable">Uygulama kilidini aç</string>
+    <string name="engine_channel">Bu telefonda BombVault</string>
+    <string name="engine_running">Yedeklemeye hazır. Açmak için dokun.</string>
+    <string name="engine_stop">Kapat</string>
 </resources>

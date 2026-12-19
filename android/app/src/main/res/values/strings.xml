@@ -11,4 +11,7 @@
     <string name="lock_hint">Unlock with your screen lock to continue.</string>
     <string name="lock_unlock">Unlock</string>
     <string name="lock_enable">Turn on app lock</string>
+    <string name="engine_channel">BombVault on this phone</string>
+    <string name="engine_running">Ready for backups. Tap to open.</string>
+    <string name="engine_stop">Turn off</string>
 </resources>

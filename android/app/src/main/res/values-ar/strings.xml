@@ -10,4 +10,7 @@
     <string name="lock_hint">افتح القفل بقفل الشاشة للمتابعة.</string>
     <string name="lock_unlock">فتح القفل</string>
     <string name="lock_enable">تشغيل قفل التطبيق</string>
+    <string name="engine_channel">BombVault على هذا الهاتف</string>
+    <string name="engine_running">جاهز للنسخ الاحتياطي. المس للفتح.</string>
+    <string name="engine_stop">إيقاف</string>
 </resources>

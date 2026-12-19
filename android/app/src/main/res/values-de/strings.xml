@@ -10,4 +10,7 @@
     <string name="lock_hint">Entsperre sie mit deiner Bildschirmsperre, um fortzufahren.</string>
     <string name="lock_unlock">Entsperren</string>
     <string name="lock_enable">App-Sperre einschalten</string>
+    <string name="engine_channel">BombVault auf diesem Handy</string>
+    <string name="engine_running">Bereit für Sicherungen. Tippe zum Öffnen.</string>
+    <string name="engine_stop">Ausschalten</string>
 </resources>
