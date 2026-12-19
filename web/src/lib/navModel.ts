@@ -17,6 +17,7 @@ import type { TranslationKey } from "./i18n";
 import type { NavPins } from "./navPins";
 import { IconArchive } from "../components/glyphs";
 import {
+  IconTabApps,
   IconAnomalies,
   IconDashboard,
   IconFileImage,
@@ -46,13 +47,18 @@ export interface NavDestination {
   under?: string[];
 }
 
+/** The device a navigation is for: a server (false), the desktop app (true) or
+ *  a phone. */
+export type NavHost = boolean | "android";
+
 /**
  * The whole navigation in sidebar order. A gate only flips flags and never
  * removes an entry, so every surface filters the same list and the order
  * between any two entries is the same everywhere.
  */
-export function destinations(settings: Settings | null, pins: NavPins, desktop = false): NavDestination[] {
-  if (desktop) return DESKTOP;
+export function destinations(settings: Settings | null, pins: NavPins, host: NavHost = false): NavDestination[] {
+  if (host === "android") return ANDROID;
+  if (host) return DESKTOP;
   // Detection is a switch, not a place, so its entry goes when it is off.
   const detection = settings?.anomalyEnabled ?? false;
   return [
@@ -81,16 +87,26 @@ const DESKTOP: NavDestination[] = [
   { to: "/settings", labelKey: "nav.settings", icon: IconGear, sidebar: true, footer: true, phone: true, bar: true },
 ];
 
-export function sidebarDestinations(settings: Settings | null, pins: NavPins, desktop = false): NavDestination[] {
-  return destinations(settings, pins, desktop).filter((d) => d.sidebar);
+/** The phone's navigation: its folders, its apps, bringing them back, where
+ *  the backups go, and settings. */
+const ANDROID: NavDestination[] = [
+  { to: "/backups", labelKey: "desktop.navBackup", icon: IconArchive, sidebar: true, footer: false, phone: true, bar: true },
+  { to: "/apps", labelKey: "android.nav.apps", icon: IconTabApps, sidebar: true, footer: false, phone: true, bar: true, under: ["/apps/templates"] },
+  { to: "/restore", labelKey: "nav.restore", icon: IconTabRecovery, sidebar: true, footer: false, phone: true, bar: true },
+  { to: "/storage", labelKey: "storage.title", icon: IconTabStorage, sidebar: true, footer: false, phone: true, bar: false },
+  { to: "/settings", labelKey: "nav.settings", icon: IconGear, sidebar: true, footer: true, phone: true, bar: true },
+];
+
+export function sidebarDestinations(settings: Settings | null, pins: NavPins, host: NavHost = false): NavDestination[] {
+  return destinations(settings, pins, host).filter((d) => d.sidebar);
 }
 
-export function barDestinations(settings: Settings | null, pins: NavPins, desktop = false): NavDestination[] {
-  return destinations(settings, pins, desktop).filter((d) => d.phone && d.bar);
+export function barDestinations(settings: Settings | null, pins: NavPins, host: NavHost = false): NavDestination[] {
+  return destinations(settings, pins, host).filter((d) => d.phone && d.bar);
 }
 
-export function moreDestinations(settings: Settings | null, pins: NavPins, desktop = false): NavDestination[] {
-  return destinations(settings, pins, desktop).filter((d) => d.phone && !d.bar);
+export function moreDestinations(settings: Settings | null, pins: NavPins, host: NavHost = false): NavDestination[] {
+  return destinations(settings, pins, host).filter((d) => d.phone && !d.bar);
 }
 
 /** onDestination reports whether a path is the destination or a page below it,

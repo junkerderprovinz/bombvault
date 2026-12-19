@@ -4,7 +4,7 @@ import { BottomNav } from "../components/mobile/BottomNav";
 import { useEffect, useRef, useState, useCallback } from "react";
 import { getSettings, getAuth, getHealth, getDesktopStart, type Settings } from "../lib/api";
 import { useIsDesktop } from "../lib/useMediaQuery";
-import { DESKTOP, RESCUE, desktopOnly, serverOnly, usePlatform } from "../lib/usePlatform";
+import { ANDROID, DESKTOP, RESCUE, desktopOnly, serverOnly, usePlatform } from "../lib/usePlatform";
 import { SignInReauthWindow } from "@glimstone/react/SignInReauthWindow";
 import { LoginPage } from "../pages/Login";
 import { FirstStart } from "../pages/FirstStart";
@@ -53,6 +53,7 @@ export function Layout() {
   const location = useLocation();
   const platform = usePlatform();
   const desktopApp = platform === DESKTOP;
+  const phone = platform === ANDROID;
   // The page wrapper remounts per section, so moving between Settings pages
   // keeps the page and its loaded settings.
   const section = location.pathname.split("/")[1];
@@ -309,9 +310,11 @@ export function Layout() {
     <InstanceNameContext.Provider value={settings?.instanceName ?? ""}>
       {platform === RESCUE ? (
         <Navigate to="/rescue" replace />
-      ) : desktopApp && serverOnly(location.pathname) ? (
+      ) : (desktopApp || phone) && serverOnly(location.pathname) ? (
         <Navigate to="/backups" replace />
-      ) : platform !== "" && !desktopApp && desktopOnly(location.pathname) ? (
+      ) : phone && desktopOnly(location.pathname) ? (
+        <Navigate to="/backups" replace />
+      ) : platform !== "" && !desktopApp && !phone && desktopOnly(location.pathname) ? (
         <Navigate to="/dashboard" replace />
       ) : (
         <Outlet />
@@ -412,7 +415,7 @@ export function Layout() {
               to both shells. */}
           {isDesktop ? (
             <>
-              <Sidebar settings={settings} authEnabled={authEnabled && !relayed} desktop={desktopApp} />
+              <Sidebar settings={settings} authEnabled={authEnabled && !relayed} desktop={phone ? "android" : desktopApp} />
               {scroller}
             </>
           ) : (

@@ -10,6 +10,8 @@ const browse = vi.fn(async (path: string, _hidden?: boolean) => ({
 vi.mock("../lib/api", () => ({
   browse: (p: string, hidden?: boolean) => browse(p, hidden),
   createFolder: vi.fn(),
+  getSettings: vi.fn(async () => ({ platform: "generic" })),
+  getHealth: vi.fn(async () => ({})),
 }));
 vi.mock("../lib/toast", () => ({ useToast: () => ({ push: vi.fn() }) }));
 

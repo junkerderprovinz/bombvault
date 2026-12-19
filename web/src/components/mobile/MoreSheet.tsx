@@ -29,7 +29,7 @@ import { signOut as endSession } from "../../lib/api";
 import { useT } from "../../lib/i18n";
 import { hueVars } from "../../lib/appearance";
 import { moreDestinations } from "../../lib/navModel";
-import { useDesktopApp } from "../../lib/usePlatform";
+import { useNavHost } from "../../lib/usePlatform";
 import { useNavCounts } from "../../lib/navCounts";
 import { useNavPins } from "../../lib/navPins";
 import { Badge } from "../Badge";
@@ -72,7 +72,7 @@ export function MoreSheet({ open, onClose, settings, authEnabled, relayed = fals
   const { t } = useT();
   const location = useLocation();
   const pins = useNavPins(settings);
-  const desktop = useDesktopApp();
+  const desktop = useNavHost();
   const rows = moreDestinations(settings, pins, desktop);
   const counts = useNavCounts();
   const columnRef = useRef<HTMLDivElement>(null);

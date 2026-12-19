@@ -64,6 +64,20 @@ export function useDesktopApp(): boolean {
   return usePlatform() === DESKTOP;
 }
 
+/** The platform of a phone, which backs up its folders and, with root, its apps. */
+export const ANDROID = "android";
+
+/** useAndroid is whether this is BombVault on a phone. */
+export function useAndroid(): boolean {
+  return usePlatform() === ANDROID;
+}
+
+/** useNavHost is the device the navigation is drawn for. */
+export function useNavHost(): boolean | "android" {
+  const kind = usePlatform();
+  return kind === ANDROID ? "android" : kind === DESKTOP;
+}
+
 /** isDesktopApp is useDesktopApp for code outside a component, from the answer
  *  this browser last kept. The app's frame asks for it on every start. */
 export function isDesktopApp(): boolean {

@@ -3,6 +3,7 @@
 // what is picked. Backing up starts the same backups the Backups page does, and a
 // restore only opens the entry with its newest backup, which still asks before
 // it writes.
+import { useNavHost } from "../lib/usePlatform";
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
@@ -87,7 +88,8 @@ export function QuickSearch({ settings, desktopApp }: { settings: Settings | nul
   }
 
   const pins = useNavPins(settings);
-  const pages = useMemo(() => destinations(settings, pins, desktopApp), [settings, pins, desktopApp]);
+  const host = useNavHost();
+  const pages = useMemo(() => destinations(settings, pins, host), [settings, pins, host]);
 
   return (
     <>

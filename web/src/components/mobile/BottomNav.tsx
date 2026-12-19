@@ -76,7 +76,7 @@ import { NavLink, useLocation } from "react-router-dom";
 import type { Settings } from "../../lib/api";
 import { useT } from "../../lib/i18n";
 import { barDestinations, moreDestinations, onDestination, type NavDestination } from "../../lib/navModel";
-import { useDesktopApp } from "../../lib/usePlatform";
+import { useNavHost } from "../../lib/usePlatform";
 import { useNavCounts, type NavCount as Count } from "../../lib/navCounts";
 import { useNavPins } from "../../lib/navPins";
 import { hidesLabel, labelWidth, type LabelMode } from "../../lib/controls";
@@ -154,7 +154,7 @@ export function BottomNav({ settings, authEnabled, relayed = false, scrollMainTo
   const [moreOpenOn, setMoreOpenOn] = useState<string | null>(null);
   const moreOpen = moreOpenOn === location.pathname;
   const pins = useNavPins(settings);
-  const desktop = useDesktopApp();
+  const desktop = useNavHost();
   const slots = barDestinations(settings, pins, desktop);
   const counts = useNavCounts();
   // The bar's own label axis (see the header): hiding modes gate the caption,
