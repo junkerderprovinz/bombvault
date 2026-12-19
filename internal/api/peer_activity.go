@@ -81,6 +81,19 @@ func (s *Service) handlePeerRun(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		start = func(ctx context.Context) (bool, error) { return begin(ctx, body.Name) }
+	case "files":
+		var body struct {
+			Name string `json:"name"`
+		}
+		if !decodeBody(w, r, &body) {
+			return
+		}
+		set, err := s.store.GetFileSetByName(body.Name)
+		if err != nil {
+			writeJSON(w, http.StatusNotFound, map[string]any{"ok": false, "error": "no such folder job"})
+			return
+		}
+		start = func(ctx context.Context) (bool, error) { return s.StartBackupFileSet(ctx, set.ID) }
 	default:
 		writeJSON(w, http.StatusBadRequest, map[string]any{"ok": false, "error": "unknown job"})
 		return

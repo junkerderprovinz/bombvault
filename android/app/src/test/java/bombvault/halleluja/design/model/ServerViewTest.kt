@@ -69,8 +69,15 @@ class ServerViewTest {
     }
 
     @Test
-    fun aFolderJobCannotBeStartedFromThePhone() {
+    fun aFolderJobStartsByItsName() {
         val job = readActivity(body("[" + domainRun("Docs", "files") + "]"))!!.jobs.single()
+        assertEquals("files" to "Docs", job.start)
+        assertEquals("files:Docs", job.key)
+    }
+
+    @Test
+    fun aJobOfAnUnknownKindCannotBeStartedFromThePhone() {
+        val job = readActivity(body("[" + domainRun("x", "zfs") + "]"))!!.jobs.single()
         assertNull(job.start)
         assertNull(job.key)
     }

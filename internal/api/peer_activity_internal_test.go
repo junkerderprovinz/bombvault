@@ -172,3 +172,13 @@ func TestAMemberStartsAContainerOrVMOnlyByAValidName(t *testing.T) {
 		}
 	}
 }
+
+func TestAMemberStartsAFolderJobOnlyByTheNameOfAFileSet(t *testing.T) {
+	h, _, _, _ := newMCPGateHandler(t)
+	for _, body := range []string{`{"name":""}`, `{"name":"missing"}`} {
+		status, answer := h.svc.callPeer(context.Background(), peerCall{Method: http.MethodPost, Path: "/api/group/peer/run/files", Body: []byte(body)})
+		if status != http.StatusNotFound || !strings.Contains(string(answer), "no such folder job") {
+			t.Errorf("%s: status %d: %s", body, status, answer)
+		}
+	}
+}

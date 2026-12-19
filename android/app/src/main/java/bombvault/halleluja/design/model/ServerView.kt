@@ -10,14 +10,14 @@ class ServerJob(val name: String, val at: Long, val ok: Boolean, val running: Bo
     /** The route and body that start this job, or null for a kind the phone cannot start. */
     val start: Pair<String, String>? get() = when (domain) {
         "everything", "flash", "config" -> domain to ""
-        "container", "vm" -> domain to target
+        "container", "vm", "files" -> domain to target
         else -> null
     }
 
     /** The key the server knows a running backup of this job by. */
     val key: String? get() = when (domain) {
         "flash", "config" -> domain
-        "container", "vm" -> "$domain:$target"
+        "container", "vm", "files" -> "$domain:$target"
         else -> null
     }
 }
