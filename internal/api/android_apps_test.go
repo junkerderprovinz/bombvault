@@ -162,7 +162,7 @@ func TestABackupStopsTheAppFirstAndRecordsWhatItWrote(t *testing.T) {
 		t.Fatalf("run = %v", run)
 	}
 	lines := p.log.snapshot()
-	if len(lines) < 2 || lines[0] != "am force-stop org.example.notes" || !strings.HasPrefix(lines[1], "backup /data/app/n/base.apk") {
+	if len(lines) < 2 || lines[0] != "/system/bin/am force-stop org.example.notes" || !strings.HasPrefix(lines[1], "backup /data/app/n/base.apk") {
 		t.Fatalf("order wrong: %v", lines)
 	}
 	first := p.call(t, http.MethodGet, "/api/android/apps", "")["apps"].([]any)[0].(map[string]any)
