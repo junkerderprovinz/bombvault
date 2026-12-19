@@ -221,6 +221,9 @@ class MainActivity : ComponentActivity(), Host {
         servers = Servers(this)
         servers.letGoOfAddresses()
         pairing = Pairing(this, servers) { runOnUiThread(::pushState) }
+        AppParts.servers = servers
+        AppParts.pairing = pairing
+        AppParts.routes = routes
         pages = RelayPages(
             pairing,
             servers,
@@ -235,6 +238,7 @@ class MainActivity : ComponentActivity(), Host {
                 }
             },
         )
+        AppParts.pages = pages
         loader = WebViewAssetLoader.Builder()
             .addPathHandler("/", LauncherAssets(WebViewAssetLoader.AssetsPathHandler(this)))
             .build()
@@ -1038,7 +1042,7 @@ class MainActivity : ComponentActivity(), Host {
         return found
     }
 
-    override fun openWindow(server: Server) = open(server)
+    override fun openWindow(server: Server) = startActivity(WindowActivity.intent(this, server))
 
     override suspend fun activity(server: Server): Answer = askBoth(server, ACTIVITY) { activityOverHttp(server) }
 

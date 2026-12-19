@@ -53,6 +53,13 @@
             </intent-filter>
         </activity>
 
+        <!-- A server's whole interface over the full screen; only the app starts it. -->
+        <activity
+            android:name=".WindowActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden"
+            android:windowSoftInputMode="adjustResize" />
+
         <!-- A backup server has no screen to keep awake, and Android may end
              a plain background process within minutes. -->
         <service
