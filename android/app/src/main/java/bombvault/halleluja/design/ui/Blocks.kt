@@ -12,6 +12,12 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -19,6 +25,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
@@ -48,6 +55,7 @@ import androidx.compose.ui.unit.sp
 import io.github.junkerderprovinz.glimstone.GlimCard
 import io.github.junkerderprovinz.glimstone.GlimGlyph
 import io.github.junkerderprovinz.glimstone.GlimGlyphData
+import io.github.junkerderprovinz.glimstone.GlimListRow
 import io.github.junkerderprovinz.glimstone.GlimTheme
 import io.github.junkerderprovinz.glimstone.accentInk
 import io.github.junkerderprovinz.glimstone.glimOutline
@@ -119,7 +127,13 @@ fun ListRow(
     selected: Boolean = false,
     dim: Boolean = false,
     minHeight: Dp = 56.dp,
+    glyph: GlimGlyphData? = null,
 ) {
+    if (glyph != null && onClick == null && onLongClick == null && !selected && !dim) {
+        GlimListRow(title, modifier, glyph, sub, end = trailing)
+        return
+    }
+    val leading = leading ?: glyph?.let { g -> { GlyphTile(g) } }
     val c = GlimTheme.colors
     val motion = GlimTheme.motion
     val ground by animateColorAsState(if (selected) chosenFill() else Color.Transparent, tween(motion.controlDur, easing = motion.ease), label = "row")
@@ -310,4 +324,61 @@ fun Fold(open: Boolean, content: @Composable () -> Unit) {
         enter = androidx.compose.animation.expandVertically(tween(GlimTheme.motion.contentDur)),
         exit = androidx.compose.animation.shrinkVertically(tween(GlimTheme.motion.contentDur)),
     ) { Column { content() } }
+}
+
+/** One tile of a settings card: its glyph, name and subline, with a badge while something is still to do. */
+@Composable
+fun SettingsTile(title: String, sub: String, glyph: GlimGlyphData, onClick: () -> Unit, modifier: Modifier = Modifier, open: String? = null) {
+    val c = GlimTheme.colors
+    Column(
+        modifier.clip(glimOutline(c.shape.control)).background(c.stoneSurface2).clickable(role = Role.Button, onClick = onClick).padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
+            GlyphTile(glyph)
+            if (open != null) Badge(open, Mood.Warn)
+        }
+        Text(title, style = Txt.title)
+        Text(sub, style = Txt.sub)
+    }
+}
+
+/** Tiles in rows of two, each row as high as its taller tile. */
+@Composable
+fun TileGrid(tiles: List<@Composable (Modifier) -> Unit>) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        tiles.chunked(2).forEach { row ->
+            Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                row.forEach { tile -> tile(Modifier.weight(1f).fillMaxHeight()) }
+                if (row.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+/** One place of [GlyphNav]. [label] is read out by TalkBack and never drawn. */
+class NavTab(val id: String, val label: String, val glyph: GlimGlyphData, val count: Int = 0)
+
+/** The bar of the main places: glyphs only, each centred, with the accent pill behind the chosen one. */
+@Composable
+fun GlyphNav(tabs: List<NavTab>, selected: String, onSelect: (String) -> Unit, modifier: Modifier = Modifier) {
+    val c = GlimTheme.colors
+    val motion = GlimTheme.motion
+    Row(
+        modifier.fillMaxWidth().background(c.stoneSurface).windowInsetsPadding(WindowInsets.navigationBars).height(64.dp).selectableGroup(),
+    ) {
+        tabs.forEach { tab ->
+            val chosen = tab.id == selected
+            val ground by animateColorAsState(if (chosen) c.accent else Color.Transparent, tween(motion.controlDur, easing = motion.ease), label = "nav")
+            Box(
+                Modifier.weight(1f).fillMaxHeight().selectable(chosen, role = Role.Tab) { onSelect(tab.id) }.semantics { contentDescription = tab.label },
+                contentAlignment = Alignment.Center,
+            ) {
+                Box(Modifier.size(56.dp, 32.dp).clip(glimOutline(c.shape.pill)).background(ground), contentAlignment = Alignment.Center) {
+                    GlimGlyph(tab.glyph, size = 24.dp, color = if (chosen) c.accentContrast else c.stoneTextSub)
+                }
+                if (tab.count > 0) Badge(tab.count.toString(), Mood.Warn, modifier = Modifier.align(Alignment.TopCenter).offset(x = 22.dp, y = 8.dp))
+            }
+        }
+    }
 }

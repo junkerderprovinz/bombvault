@@ -3,6 +3,7 @@ package bombvault.halleluja.design.ui
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import android.content.Context
+import android.os.Environment
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import bombvault.halleluja.design.EngineState
@@ -12,10 +13,12 @@ import bombvault.halleluja.design.Server
 import bombvault.halleluja.design.engine.EngineApi
 import bombvault.halleluja.design.engine.EngineRefused
 import bombvault.halleluja.design.model.BackupModel
+import bombvault.halleluja.design.model.FilesModel
 import bombvault.halleluja.design.model.PhoneStore
 import bombvault.halleluja.design.model.Repeat
 import bombvault.halleluja.design.model.RestoreModel
 import bombvault.halleluja.design.model.ScheduleModel
+import bombvault.halleluja.design.model.ServerJob
 import bombvault.halleluja.design.model.ServerView
 import bombvault.halleluja.design.model.Storage
 import bombvault.halleluja.design.model.StorageModel
@@ -27,6 +30,7 @@ import bombvault.halleluja.design.model.stepTime
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import org.json.JSONObject
 
 sealed interface PairUi {
     data class Form(val refused: PhraseError? = null) : PairUi
@@ -49,7 +53,7 @@ class AppController(
     private val api: EngineApi,
     val scope: CoroutineScope,
 ) {
-    val backup = BackupModel(api, store)
+    val backup = BackupModel(api, store, FilesModel(api, Environment.getExternalStorageDirectory()))
     val restore = RestoreModel(api, store)
     val storage = StorageModel(api, store)
     private val schedule = ScheduleModel(api, store)
@@ -110,6 +114,8 @@ class AppController(
 
     fun setStorage(s: Storage) = write { store.storage = s }
 
+    fun failedText(): String = context.getString(R.string.ui_stor_fail)
+
     fun storageSaved() {
         rev++
         toasts.show(context.getString(R.string.ui_stor_saved))
@@ -160,8 +166,52 @@ class AppController(
                     toasts.show(context.getString(R.string.ui_wifi_fail))
                 }
             }
-            if (store.group("apps")) backup.backupAll()
+            val apps = store.group("apps")
+            val perms = store.group("handy")
+            if (apps || perms) backup.backupAll(apps, perms)
+            backup.backupFiles(store.group("media"), store.group("files"))
             backup.refresh()
+        }
+    }
+
+    /** Brings back the file sets named [names], which the engine holds when they were backed up. */
+    fun restoreSets(names: List<String>) {
+        scope.launch {
+            try {
+                api.fileSets().filter { it.name in names }.forEach { api.restoreFileSet(it.id) }
+                toasts.show(context.getString(R.string.ui_restore_started))
+            } catch (_: EngineRefused) {
+                toasts.show(context.getString(R.string.ui_restore_start_fail))
+            }
+        }
+    }
+
+    fun restoreWifi() {
+        scope.launch {
+            try {
+                api.restoreWifi()
+                toasts.show(context.getString(R.string.ui_restore_started))
+            } catch (_: EngineRefused) {
+                toasts.show(context.getString(R.string.ui_restore_start_fail))
+            }
+        }
+    }
+
+    fun restorePermissions(packages: List<String>) {
+        scope.launch {
+            try {
+                api.restore(packages, listOf("perms"), store.storage?.repo ?: "")
+                toasts.show(context.getString(R.string.ui_restore_started))
+            } catch (_: EngineRefused) {
+                toasts.show(context.getString(R.string.ui_restore_start_fail))
+            }
+        }
+    }
+
+    fun cancelBackup() {
+        scope.launch {
+            backup.cancel()
+            toasts.show(context.getString(R.string.ui_backup_stopped))
         }
     }
 
@@ -290,9 +340,40 @@ class AppController(
         serverUi = if (view == null) ServerUi.Unreachable else ServerUi.Ready(view)
     }
 
-    fun unpair() {
-        host.leave()
+    fun unpair(server: Server) {
+        host.unpair(server)
         toasts.show(context.getString(R.string.ui_unpaired))
+    }
+
+    /** Starts [job] on [server]. A container or VM job takes its [name]. */
+    fun startJob(server: Server, job: ServerJob) {
+        val (kind, name) = job.start ?: return
+        scope.launch {
+            val answer = host.tell(server, "/api/group/peer/run/$kind", JSONObject().put("name", name).toString())
+            toasts.show(context.getString(if (answer.status == 200) R.string.ui_job_started else R.string.ui_job_start_fail))
+            loadServer(server)
+        }
+    }
+
+    fun stopJob(server: Server, job: ServerJob) {
+        val key = job.key ?: return
+        scope.launch {
+            host.tell(server, "/api/group/peer/cancel", JSONObject().put("key", key).toString())
+            loadServer(server)
+        }
+    }
+
+    fun copyKey() {
+        val key = keyText ?: return
+        host.copy(key)
+        toasts.show(context.getString(R.string.ui_key_copied))
+    }
+
+    /** Picks the settings back up once a file has been put in, and lets go of the step. */
+    fun settingsRestored() {
+        rev++
+        host.restoreCancel()
+        toasts.show(context.getString(R.string.ui_file_loaded))
     }
 
     companion object {

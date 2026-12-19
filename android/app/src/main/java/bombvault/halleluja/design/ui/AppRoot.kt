@@ -25,12 +25,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import bombvault.halleluja.design.R
 import bombvault.halleluja.design.model.Theme
-import io.github.junkerderprovinz.glimstone.GlimBottomNav
 import io.github.junkerderprovinz.glimstone.GlimChoice
 import io.github.junkerderprovinz.glimstone.GlimGlyphs
 import io.github.junkerderprovinz.glimstone.GlimPictures
 import io.github.junkerderprovinz.glimstone.GlimStoneTheme
-import io.github.junkerderprovinz.glimstone.GlimTab
 import io.github.junkerderprovinz.glimstone.GlimToastHost
 import io.github.junkerderprovinz.glimstone.GlimTheme
 import io.github.junkerderprovinz.glimstone.GlimTour
@@ -66,7 +64,7 @@ fun AppRoot(c: AppController) {
                         Crossfade(route, animationSpec = tween(GlimTheme.motion.pageDur), label = "page") { r -> Page(c, r, tour) }
                         GlimToastHost(c.toasts, Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp), dismissLabel = stringResource(R.string.ui_close))
                     }
-                    GlimBottomNav(
+                    GlyphNav(
                         tabs.map { tabOf(it) },
                         route.substringBefore('/'),
                         { c.go(it) },
@@ -80,11 +78,11 @@ fun AppRoot(c: AppController) {
 }
 
 @Composable
-private fun tabOf(id: String): GlimTab = when (id) {
-    AppController.BACKUP -> GlimTab(id, stringResource(R.string.ui_tab_backup), GlimGlyphs.shieldOn)
-    AppController.RESTORE -> GlimTab(id, stringResource(R.string.ui_tab_restore), GlimGlyphs.restore)
-    AppController.SERVER -> GlimTab(id, stringResource(R.string.ui_tab_server), GlimGlyphs.server)
-    else -> GlimTab(id, stringResource(R.string.ui_tab_settings), GlimGlyphs.gear)
+private fun tabOf(id: String): NavTab = when (id) {
+    AppController.BACKUP -> NavTab(id, stringResource(R.string.ui_tab_backup), GlimGlyphs.shieldOn)
+    AppController.RESTORE -> NavTab(id, stringResource(R.string.ui_tab_restore), GlimGlyphs.restore)
+    AppController.SERVER -> NavTab(id, stringResource(R.string.ui_tab_server), GlimGlyphs.server)
+    else -> NavTab(id, stringResource(R.string.ui_tab_settings), GlimGlyphs.gear)
 }
 
 @Composable

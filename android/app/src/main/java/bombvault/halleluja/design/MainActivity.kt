@@ -3,6 +3,7 @@ package bombvault.halleluja.design
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.KeyguardManager
+import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.ActivityNotFoundException
 import android.content.Intent
@@ -62,6 +63,7 @@ import bombvault.halleluja.design.ui.Host
 import bombvault.halleluja.design.ui.HostState
 import bombvault.halleluja.design.ui.Joining
 import bombvault.halleluja.design.ui.PhoneVolume
+import bombvault.halleluja.design.ui.SettingsRestore
 import bombvault.halleluja.design.ui.ShizukuLevel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -112,6 +114,8 @@ class MainActivity : ComponentActivity(), Host {
     private var chooser: ValueCallback<Array<Uri>>? = null
 
     private lateinit var pairing: Pairing
+
+    private val phoneStore by lazy { PhoneStore(PrefsValues(getSharedPreferences("phone", MODE_PRIVATE))) }
 
     /** The key a member answered with in place of the one pinned for it, until the person decides. */
     private var changedKey: ByteArray? = null
@@ -248,7 +252,7 @@ class MainActivity : ComponentActivity(), Host {
             val controller = AppController(
                 this@MainActivity,
                 this@MainActivity,
-                PhoneStore(PrefsValues(getSharedPreferences("phone", MODE_PRIVATE))),
+                phoneStore,
                 EngineApi(LoopbackTransport()),
                 lifecycleScope,
             )
@@ -811,7 +815,8 @@ class MainActivity : ComponentActivity(), Host {
             lockOn = true
             checkLock()
         }
-        return JSONObject().put("stage", "done").put("launcher", JSONObject(parsed.backup.launcher))
+        phoneStore.restore(parsed.backup.launcher)
+        return JSONObject().put("stage", "done")
     }
 
     private fun applyOled(on: Boolean) {
@@ -927,11 +932,63 @@ class MainActivity : ComponentActivity(), Host {
             oled = oled,
             version = packageManager.getPackageInfo(packageName, 0).versionName ?: "",
             deviceName = pairing.deviceName,
+            restore = restoreState(),
         )
         syncCompose()
     }
 
     override val state: StateFlow<HostState> get() = hostState
+
+    private fun restoreState(): SettingsRestore {
+        val step = restoreStep ?: return SettingsRestore.None
+        return when (step.optString("stage")) {
+            "password" -> SettingsRestore.Password(step.optBoolean("wrong"))
+            "words" -> SettingsRestore.Words(
+                step.optJSONObject("error")?.let {
+                    when (it.optString("reason")) {
+                        "count" -> PhraseError.WordCount(it.optInt("count"))
+                        "word" -> PhraseError.UnknownWord(it.optString("word"), it.optInt("position"))
+                        else -> PhraseError.Checksum
+                    }
+                },
+            )
+            "done" -> SettingsRestore.Done
+            else -> SettingsRestore.Refused(step.optString("why"))
+        }
+    }
+
+    override fun exportSettings(password: String) = exportSettings(password, JSONObject(phoneStore.snapshot()))
+
+    override fun pickSettings() {
+        handedOff = true
+        pickSettings.launch(arrayOf("*/*"))
+    }
+
+    override fun restorePassword(password: String) = unlockSettings(password)
+
+    override fun restoreWords(words: String) = restoreFromWords(words)
+
+    override fun restoreCancel() {
+        restoring = null
+        restoreStep = null
+        pushState()
+    }
+
+    override fun copy(text: String) {
+        getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("", text))
+    }
+
+    override fun unpair(server: Server) {
+        if (servers.all().size <= 1) {
+            leaveGroup()
+        } else {
+            servers.forget(server.id)
+        }
+        pushState()
+    }
+
+    override suspend fun tell(server: Server, path: String, body: String): Answer =
+        withContext(Dispatchers.IO) { pairing.post(server, path, body) } ?: Answer(0, "not reached")
 
     override fun useOled(on: Boolean) {
         applyOled(on)

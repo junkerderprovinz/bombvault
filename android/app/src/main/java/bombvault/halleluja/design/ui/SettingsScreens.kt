@@ -8,10 +8,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
@@ -26,6 +25,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import bombvault.halleluja.design.PhraseError
 import bombvault.halleluja.design.R
@@ -43,9 +43,11 @@ import io.github.junkerderprovinz.glimstone.GlimConfirmVerb
 import io.github.junkerderprovinz.glimstone.GlimGlyph
 import io.github.junkerderprovinz.glimstone.GlimGlyphs
 import io.github.junkerderprovinz.glimstone.GlimPictures
+import io.github.junkerderprovinz.glimstone.GlimGlyphData
+import io.github.junkerderprovinz.glimstone.GlimSelector
+import io.github.junkerderprovinz.glimstone.GlimSelectorItem
 import io.github.junkerderprovinz.glimstone.GlimSettingsBack
-import io.github.junkerderprovinz.glimstone.GlimSettingsPage
-import io.github.junkerderprovinz.glimstone.GlimSettingsTiles
+import io.github.junkerderprovinz.glimstone.GlimTone
 import io.github.junkerderprovinz.glimstone.GlimSwitch
 import io.github.junkerderprovinz.glimstone.GlimSwitchRow
 import io.github.junkerderprovinz.glimstone.GlimTextField
@@ -73,6 +75,7 @@ fun titleOf(route: String): String = stringResource(
         "aussehen" -> R.string.ui_set_look
         "sperre" -> R.string.ui_set_lock
         "info" -> R.string.ui_set_info
+        "datei" -> R.string.ui_set_file
         else -> R.string.ui_tab_settings
     },
 )
@@ -96,6 +99,7 @@ fun SettingsScreen(c: AppController, route: String, tour: GlimTourState) {
             rest == "aussehen" -> LookPage(c)
             rest == "sperre" -> LockPage(c)
             rest == "info" -> InfoPage(c)
+            rest == "datei" -> FilePage(c)
         }
     }
 }
@@ -103,17 +107,14 @@ fun SettingsScreen(c: AppController, route: String, tour: GlimTourState) {
 @Composable
 private fun SettingsHome(c: AppController, tour: GlimTourState) {
     val phone = c.phoneMode
-    val pages = buildList {
-        if (phone) {
-            add(Triple("speicherort", R.string.ui_set_storage, GlimGlyphs.local))
-            add(Triple("zeitplan", R.string.ui_set_schedule, GlimGlyphs.schedules))
-            add(Triple("schluessel", R.string.ui_set_key, GlimGlyphs.key))
-            add(Triple("zugriff", R.string.ui_set_access, GlimGlyphs.tabSecurity))
-        }
-        add(Triple("server", R.string.ui_set_server, GlimGlyphs.server))
-        add(Triple("aussehen", R.string.ui_set_look, GlimGlyphs.sun))
-        add(Triple("sperre", R.string.ui_set_lock, GlimGlyphs.unlock))
-    }.map { (id, label, glyph) -> GlimSettingsPage(id, stringResource(label), glyph) }
+    val host by c.host.state.collectAsState()
+    val open = stringResource(R.string.ui_open_badge)
+    fun go(id: String) = { c.go("einstellungen/$id") }
+    @Composable
+    fun tile(id: String, label: Int, sub: String, glyph: GlimGlyphData, badge: Boolean = false, tourKey: String? = null): @Composable (Modifier) -> Unit = { m ->
+        val target = if (tourKey != null) m.glimTourTarget(tour, tourKey, 12.dp) else m
+        SettingsTile(stringResource(label), sub, glyph, go(id), target, if (badge) open else null)
+    }
     Scrolling {
         if (!phone) {
             GlimChoice(
@@ -121,19 +122,59 @@ private fun SettingsHome(c: AppController, tour: GlimTourState) {
                 sub = stringResource(R.string.ui_welcome_phone_sub), art = GlimPictures.choiceAlone, stacked = true,
             )
         }
-        Box {
-            GlimSettingsTiles(pages, GlimSettingsPage("info", stringResource(R.string.ui_set_info), GlimGlyphs.info), { c.go("einstellungen/$it") })
-            // The tiles are one 48dp pill each, 8dp apart, so a tour step finds its tile by its place in the column.
-            pages.forEachIndexed { i, page ->
-                val key = when (page.id) {
-                    "speicherort" -> "storage"
-                    "zugriff" -> "access"
-                    "schluessel" -> "key"
-                    "server" -> "server"
-                    else -> null
-                }
-                if (key != null) Box(Modifier.offset(y = (56 * i).dp).fillMaxWidth().height(48.dp).glimTourTarget(tour, key, 24.dp))
+        if (phone) {
+            val a = host.access
+            val access = listOfNotNull(
+                if (a.files) stringResource(R.string.ui_sub_access_files) else null,
+                if (a.rootOn) stringResource(R.string.ui_sub_access_root) else null,
+                if (a.shizuku == ShizukuLevel.On) stringResource(R.string.ui_sub_access_shizuku) else null,
+            )
+            NotchCard(stringResource(R.string.ui_sec_backup)) {
+                TileGrid(
+                    listOf(
+                        tile("speicherort", R.string.ui_set_storage, c.storageChoice?.label ?: stringResource(R.string.ui_set_storage_none), GlimGlyphs.local, c.storageChoice == null, "storage"),
+                        tile(
+                            "zeitplan", R.string.ui_set_schedule,
+                            if (c.scheduleOn) stringResource(R.string.ui_sub_schedule, repeatName(c.repeat), clockText(c.scheduleMinutes)) else stringResource(R.string.ui_off),
+                            GlimGlyphs.schedules,
+                        ),
+                        tile(
+                            "schluessel", R.string.ui_set_key, stringResource(if (c.keyWritten) R.string.ui_set_key_written else R.string.ui_sub_key_open),
+                            GlimGlyphs.key, !c.keyWritten, "key",
+                        ),
+                        tile(
+                            "zugriff", R.string.ui_set_access,
+                            if (access.isEmpty()) stringResource(R.string.ui_sub_access_none) else access.joinToString(", "), GlimGlyphs.tabSecurity,
+                            !a.anyAccess, "access",
+                        ),
+                    ),
+                )
             }
+        }
+        NotchCard(stringResource(R.string.ui_sec_server)) {
+            TileGrid(
+                listOf(
+                    tile(
+                        "server", R.string.ui_set_server,
+                        if (host.servers.isEmpty()) stringResource(R.string.ui_sub_paired_none) else stringResource(R.string.ui_sub_paired, host.servers.size),
+                        GlimGlyphs.server, tourKey = "server",
+                    ),
+                ),
+            )
+        }
+        NotchCard(stringResource(R.string.ui_sec_app)) {
+            TileGrid(
+                listOf(
+                    tile(
+                        "aussehen", R.string.ui_set_look,
+                        stringResource(when (c.theme) { Theme.Light -> R.string.ui_look_light; Theme.Dark -> R.string.ui_look_dark; Theme.System -> R.string.ui_look_system }),
+                        GlimGlyphs.sun,
+                    ),
+                    tile("sperre", R.string.ui_set_lock, stringResource(if (host.lockOn) R.string.ui_on else R.string.ui_off), GlimGlyphs.unlock),
+                    tile("datei", R.string.ui_set_file, stringResource(R.string.ui_sub_file), GlimGlyphs.download),
+                    tile("info", R.string.ui_set_info, stringResource(R.string.ui_sub_info), GlimGlyphs.info),
+                ),
+            )
         }
     }
 }
@@ -151,9 +192,11 @@ private fun SchedulePage(c: AppController) {
             }
             Text(stringResource(R.string.ui_time_hint), Modifier.fillMaxWidth().padding(bottom = 8.dp), style = Txt.meta, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             Text(stringResource(R.string.ui_repeat), Modifier.padding(8.dp), style = Txt.meta)
-            Repeat.entries.forEach { r ->
-                PickRow(c.repeat == r, repeatName(r), { c.setRepeat(r) }, Modifier.padding(bottom = 6.dp))
-            }
+            GlimSelector(
+                Repeat.entries.map { GlimSelectorItem(it.key, repeatName(it)) }, c.repeat.key,
+                { key -> Repeat.entries.firstOrNull { it.key == key }?.let(c::setRepeat) },
+                Modifier.padding(bottom = 8.dp), label = stringResource(R.string.ui_repeat),
+            )
             GlimSwitchRow(stringResource(R.string.ui_only_wifi), c.onlyWifi, c::setOnlyWifi)
             GlimSwitchRow(stringResource(R.string.ui_only_charge), c.onlyCharging, c::setOnlyCharging)
         }
@@ -185,20 +228,24 @@ private fun KeyPage(c: AppController) {
         if (key == null) {
             repeat(2) { GlimSkeletonRow(index = it) }
         } else {
-            keyGroups(key).chunked(4).forEachIndexed { row, groups ->
+            Text(stringResource(R.string.ui_key_blocks), Modifier.padding(start = 8.dp, bottom = 4.dp), style = Txt.sub)
+            keyGroups(key).chunked(2).forEachIndexed { row, groups ->
                 Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     groups.forEachIndexed { i, g ->
-                        Column(Modifier.weight(1f)) {
-                            Text("${row * 4 + i + 1}", style = Txt.meta)
-                            Text(if (shown) g else "••••", style = Txt.name.copy(fontFamily = FontFamily.Monospace))
+                        Column(Modifier.weight(1f).padding(start = 8.dp)) {
+                            Text("${row * 2 + i + 1}", style = Txt.meta)
+                            Text(if (shown) g else "\u2022".repeat(8), style = Txt.name.copy(fontFamily = FontFamily.Monospace))
                         }
                     }
                 }
             }
-            QuietButton(
-                stringResource(if (shown) R.string.ui_key_hide else R.string.ui_key_show), { shown = !shown },
-                Modifier.fillMaxWidth().padding(top = 8.dp), glyph = if (shown) GlimGlyphs.eyeOff else GlimGlyphs.eye,
-            )
+            Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                QuietButton(
+                    stringResource(if (shown) R.string.ui_key_hide else R.string.ui_key_show), { shown = !shown },
+                    Modifier.weight(1f), glyph = if (shown) GlimGlyphs.eyeOff else GlimGlyphs.eye,
+                )
+                if (shown) QuietButton(stringResource(R.string.ui_key_copy), c::copyKey, Modifier.weight(1f), glyph = GlimGlyphs.copy)
+            }
         }
     }
     if (c.keyWritten) {
@@ -218,13 +265,13 @@ private fun AccessPage(c: AppController) {
         ListRow(
             stringResource(R.string.ui_acc_files), minHeight = 72.dp,
             sub = stringResource(if (a.files) R.string.ui_allowed else R.string.ui_acc_files_off),
-            leading = { GlyphTile(GlimGlyphs.files) },
+            glyph = GlimGlyphs.files,
             trailing = { if (a.files) Badge(stringResource(R.string.ui_allowed), Mood.Ok, GlimGlyphs.check) else QuietButton(stringResource(R.string.ui_allow), c.host::openFilesAccess) },
         )
         ListRow(
             stringResource(R.string.ui_acc_root), minHeight = 72.dp,
             sub = stringResource(if (a.rootDenied) R.string.ui_acc_root_none else R.string.ui_acc_root_found),
-            leading = { GlyphTile(GlimGlyphs.key) },
+            glyph = GlimGlyphs.key,
             trailing = { GlimSwitch(stringResource(R.string.ui_use_root), a.rootOn, c.host::switchRoot, hideLabel = true) },
         )
         ListRow(
@@ -236,7 +283,7 @@ private fun AccessPage(c: AppController) {
                     ShizukuLevel.On -> R.string.ui_connected
                 },
             ),
-            leading = { GlyphTile(GlimGlyphs.bolt) },
+            glyph = GlimGlyphs.bolt,
             trailing = {
                 when (a.shizuku) {
                     ShizukuLevel.None -> QuietButton(stringResource(R.string.ui_get_shizuku), { c.host.link(SHIZUKU) })
@@ -248,7 +295,7 @@ private fun AccessPage(c: AppController) {
         ListRow(
             stringResource(R.string.ui_acc_battery), minHeight = 72.dp,
             sub = stringResource(R.string.ui_acc_battery_sub),
-            leading = { GlyphTile(GlimGlyphs.power) },
+            glyph = GlimGlyphs.power,
             trailing = { if (a.battery) Badge(stringResource(R.string.ui_allowed), Mood.Ok, GlimGlyphs.check) else QuietButton(stringResource(R.string.ui_allow), c.host::openBattery) },
         )
     }
@@ -268,13 +315,13 @@ private fun ServerSettingsPage(c: AppController) {
             ListRow(
                 s.name, minHeight = 64.dp,
                 sub = if (s.seen > 0) stringResource(R.string.ui_seen, timeAgo(s.seen)) else null,
-                leading = { GlyphTile(GlimGlyphs.server) },
+                glyph = GlimGlyphs.server,
+            )
+            GlimConfirmButton(
+                stringResource(R.string.ui_unpair), { c.unpair(s) }, Modifier.padding(bottom = 8.dp), glyph = GlimGlyphs.unlink,
+                verb = GlimConfirmVerb.Remove, question = stringResource(R.string.ui_unpair_ask),
             )
         }
-        GlimConfirmButton(
-            stringResource(R.string.ui_unpair), c::unpair, Modifier.padding(top = 8.dp), glyph = GlimGlyphs.unlink,
-            verb = GlimConfirmVerb.Remove, question = stringResource(R.string.ui_unpair_ask),
-        )
     }
     BigButton(stringResource(R.string.ui_pair_server), { c.go("einstellungen/server/koppeln") }, glyph = GlimGlyphs.link)
 }
@@ -322,13 +369,14 @@ private fun pairError(e: PhraseError): String = when (e) {
 private fun LookPage(c: AppController) {
     val host by c.host.state.collectAsState()
     NotchCard(stringResource(R.string.ui_look_scheme)) {
-        listOf(
-            Triple(Theme.Light, R.string.ui_look_light, GlimGlyphs.sun),
-            Triple(Theme.Dark, R.string.ui_look_dark, GlimGlyphs.moon),
-            Triple(Theme.System, R.string.ui_look_system, GlimGlyphs.themeSystem),
-        ).forEach { (theme, label, glyph) ->
-            PickRow(c.theme == theme, stringResource(label), { c.setTheme(theme) }, Modifier.padding(bottom = 6.dp), leading = { GlyphTile(glyph) })
-        }
+        GlimSelector(
+            listOf(
+                GlimSelectorItem(Theme.Light.name, stringResource(R.string.ui_look_light), GlimGlyphs.sun),
+                GlimSelectorItem(Theme.Dark.name, stringResource(R.string.ui_look_dark), GlimGlyphs.moon),
+                GlimSelectorItem(Theme.System.name, stringResource(R.string.ui_look_system), GlimGlyphs.themeSystem),
+            ),
+            c.theme.name, { name -> c.setTheme(Theme.valueOf(name)) }, Modifier.padding(bottom = 8.dp), label = stringResource(R.string.ui_look_scheme),
+        )
         GlimSwitchRow(stringResource(R.string.ui_look_oled), host.oled, c.host::useOled)
         Text(stringResource(R.string.ui_look_oled_sub), Modifier.padding(start = 8.dp), style = Txt.sub)
     }
@@ -362,13 +410,68 @@ private fun InfoPage(c: AppController) {
     }
     NotchCard(stringResource(R.string.ui_card_help)) {
         ListRow(
-            stringResource(R.string.ui_help_guide), sub = stringResource(R.string.ui_help_guide_sub), leading = { GlyphTile(GlimGlyphs.info) },
+            stringResource(R.string.ui_help_guide), sub = stringResource(R.string.ui_help_guide_sub), glyph = GlimGlyphs.info,
             trailing = { GlimGlyph(GlimGlyphs.forward, size = 18.dp, color = GlimTheme.colors.stoneTextMuted) }, onClick = { c.host.link(REPO) },
         )
         ListRow(
-            stringResource(R.string.ui_help_bug), sub = stringResource(R.string.ui_help_bug_sub), leading = { GlyphTile(GlimGlyphs.warning) },
+            stringResource(R.string.ui_help_bug), sub = stringResource(R.string.ui_help_bug_sub), glyph = GlimGlyphs.warning,
             trailing = { GlimGlyph(GlimGlyphs.forward, size = 18.dp, color = GlimTheme.colors.stoneTextMuted) }, onClick = { c.host.link("$REPO/issues") },
         )
     }
     NotchCard(stringResource(R.string.ui_card_about)) { Text(stringResource(R.string.ui_about_text), Modifier.padding(8.dp), style = Txt.sub) }
+}
+
+@Composable
+private fun FilePage(c: AppController) {
+    val host by c.host.state.collectAsState()
+    val password = rememberTextFieldState()
+    val ask = rememberTextFieldState()
+    val words = rememberTextFieldState()
+    val restore = host.restore
+    LaunchedEffect(restore) { if (restore == SettingsRestore.Done) c.settingsRestored() }
+    NotchCard(stringResource(R.string.ui_card_file_save)) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            GlimTextField(password, stringResource(R.string.ui_file_password), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password))
+            Text(stringResource(R.string.ui_file_password_sub), style = Txt.sub)
+            BigButton(stringResource(R.string.ui_file_save), { c.host.exportSettings(password.text.toString()) }, glyph = GlimGlyphs.download)
+        }
+    }
+    NotchCard(stringResource(R.string.ui_card_file_load)) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            when (restore) {
+                is SettingsRestore.Password -> {
+                    Text(stringResource(R.string.ui_file_ask_password), style = Txt.sub)
+                    GlimTextField(
+                        ask, stringResource(R.string.ui_file_password), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                        error = if (restore.wrong) stringResource(R.string.ui_file_wrong) else null,
+                    )
+                    BigButton(stringResource(R.string.ui_file_unlock), if (ask.text.isNotEmpty()) ({ c.host.restorePassword(ask.text.toString()) }) else null)
+                    QuietButton(stringResource(R.string.ui_cancel), c.host::restoreCancel, Modifier.fillMaxWidth())
+                }
+                is SettingsRestore.Words -> {
+                    Text(stringResource(R.string.ui_file_ask_words), style = Txt.sub)
+                    GlimTextField(words, stringResource(R.string.ui_file_words), error = restore.error?.let { pairError(it) }, area = true)
+                    BigButton(stringResource(R.string.ui_file_unlock), if (words.text.isNotBlank()) ({ c.host.restoreWords(words.text.toString()) }) else null)
+                    QuietButton(stringResource(R.string.ui_cancel), c.host::restoreCancel, Modifier.fillMaxWidth())
+                }
+                is SettingsRestore.Refused -> {
+                    GlimNotice(
+                        stringResource(
+                            when (restore.why) {
+                                "kind" -> R.string.ui_file_refused_kind
+                                "version" -> R.string.ui_file_refused_version
+                                else -> R.string.ui_file_refused
+                            },
+                        ),
+                        tone = GlimNoticeTone.Fail,
+                    )
+                    QuietButton(stringResource(R.string.ui_try_again), c.host::restoreCancel, Modifier.fillMaxWidth())
+                }
+                else -> {
+                    Text(stringResource(R.string.ui_file_load_sub), style = Txt.sub)
+                    BigButton(stringResource(R.string.ui_file_load), c.host::pickSettings, tone = GlimTone.Neutral, glyph = GlimGlyphs.upload)
+                }
+            }
+        }
+    }
 }

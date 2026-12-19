@@ -35,6 +35,7 @@ import io.github.junkerderprovinz.glimstone.GlimPictures
 import io.github.junkerderprovinz.glimstone.GlimSheet
 import io.github.junkerderprovinz.glimstone.GlimSheetAction
 import io.github.junkerderprovinz.glimstone.GlimSwitchRow
+import bombvault.halleluja.design.model.FilesModel
 import kotlinx.coroutines.launch
 
 @Composable
@@ -101,6 +102,7 @@ fun RestoreScreen(c: AppController) {
                                 )
                             }
                         }
+                        RestoreGroups(c, run.packages)
                     }
                 }
             }
@@ -114,6 +116,42 @@ fun RestoreScreen(c: AppController) {
         }
     }
     RestoreSheet(c, ui.sheet, ui.run, ui.selected.size, ui.root)
+}
+
+@Composable
+private fun RestoreGroups(c: AppController, packages: List<String>) {
+    val restore = stringResource(R.string.ui_restore_btn)
+    val folders by c.backup.state.collectAsState()
+    LaunchedEffect(Unit) { c.backup.scanFiles() }
+    NotchCard(stringResource(R.string.ui_group_media)) {
+        ListRow(
+            stringResource(R.string.ui_photos), glyph = GlimGlyphs.fileImage,
+            trailing = { QuietButton(restore, { c.restoreSets(listOf(FilesModel.PHOTOS)) }) },
+        )
+        ListRow(
+            stringResource(R.string.ui_videos), glyph = GlimGlyphs.fileVideo,
+            trailing = { QuietButton(restore, { c.restoreSets(listOf(FilesModel.VIDEOS)) }) },
+        )
+    }
+    NotchCard(stringResource(R.string.ui_group_files)) {
+        if (folders.folders.isEmpty()) Text(stringResource(R.string.ui_files_none), Modifier.padding(8.dp), style = Txt.sub)
+        folders.folders.forEach { f ->
+            ListRow(
+                f.name, glyph = GlimGlyphs.folder,
+                trailing = { QuietButton(restore, { c.restoreSets(listOf(FilesModel.FOLDER_PREFIX + f.name)) }) },
+            )
+        }
+    }
+    NotchCard(stringResource(R.string.ui_group_phone)) {
+        ListRow(
+            stringResource(R.string.ui_wifi_name), sub = stringResource(R.string.ui_wifi_sub), glyph = GlimGlyphs.network,
+            trailing = { QuietButton(restore, c::restoreWifi) },
+        )
+        ListRow(
+            stringResource(R.string.ui_perms_name), sub = stringResource(R.string.ui_perms_sub), glyph = GlimGlyphs.tabSecurity,
+            trailing = { QuietButton(restore, { c.restorePermissions(packages) }) },
+        )
+    }
 }
 
 private const val MAX_RUNS = 6

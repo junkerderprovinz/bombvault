@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import bombvault.halleluja.design.Server
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
@@ -56,14 +57,14 @@ fun ServerScreen(c: AppController) {
         when (ui) {
             ServerUi.Asking -> NotchCard(stringResource(R.string.ui_card_jobs)) { repeat(3) { GlimSkeletonRow(index = it) } }
             ServerUi.Unreachable -> GlimNotice(stringResource(R.string.ui_server_unreach, server.name), tone = GlimNoticeTone.Fail)
-            is ServerUi.Ready -> Ready(c, ui.view)
+            is ServerUi.Ready -> Ready(c, server, ui.view)
         }
         BigButton(stringResource(R.string.ui_open_window), { c.host.openWindow(server) }, glyph = GlimGlyphs.externalLink)
     }
 }
 
 @Composable
-private fun Ready(c: AppController, view: ServerView) {
+private fun Ready(c: AppController, server: Server, view: ServerView) {
     val warning = view.warning
     if (warning != null && c.warningClosed != warning.name + warning.at) {
         GlimNotice(
@@ -84,7 +85,13 @@ private fun Ready(c: AppController, view: ServerView) {
                     else -> stringResource(R.string.ui_job_failed, timeAgo(job.at))
                 },
                 minHeight = 64.dp,
-                trailing = { StatusDot(if (job.running) Mood.Ok else if (job.ok) Mood.Ok else Mood.Fail, live = job.running) },
+                trailing = {
+                    StatusDot(if (job.running) Mood.Ok else if (job.ok) Mood.Ok else Mood.Fail, live = job.running)
+                    when {
+                        job.running && job.key != null -> QuietButton(stringResource(R.string.ui_cancel), { c.stopJob(server, job) })
+                        !job.running && job.start != null && server.member != null -> QuietButton(stringResource(R.string.ui_job_start), { c.startJob(server, job) })
+                    }
+                },
             )
         }
     }

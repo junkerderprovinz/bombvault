@@ -63,6 +63,7 @@ fun BackupScreen(c: AppController) {
     val ui by c.backup.state.collectAsState()
     val host by c.host.state.collectAsState()
     val engine = host.access.engine
+    LaunchedEffect(Unit) { c.backup.scanFiles() }
     LaunchedEffect(engine) {
         while (engine == EngineState.Running) {
             c.backup.refresh()
@@ -107,6 +108,38 @@ fun BackupScreen(c: AppController) {
                     }
                 }
             }
+            val mediaOn = c.group("media")
+            NotchCard(stringResource(R.string.ui_group_media)) {
+                GlimSwitchRow(stringResource(R.string.ui_group_in_backup), mediaOn, { c.setGroup("media", it) })
+                Text(
+                    if (mediaOn) sizeText(ui.media.bytes, locale) else stringResource(R.string.ui_off),
+                    Modifier.padding(start = 8.dp, bottom = 4.dp), style = Txt.sub,
+                )
+                Fold(mediaOn) {
+                    ListRow(
+                        stringResource(R.string.ui_photos), sub = stringResource(R.string.ui_photos_sub, ui.media.photos, sizeText(ui.media.photoBytes, locale)),
+                        glyph = GlimGlyphs.fileImage,
+                    )
+                    ListRow(
+                        stringResource(R.string.ui_videos), sub = stringResource(R.string.ui_videos_sub, ui.media.videos, sizeText(ui.media.videoBytes, locale)),
+                        glyph = GlimGlyphs.fileVideo,
+                    )
+                }
+            }
+            val filesOn = c.group("files")
+            NotchCard(stringResource(R.string.ui_group_files)) {
+                GlimSwitchRow(stringResource(R.string.ui_group_in_backup), filesOn, { c.setGroup("files", it) })
+                Text(
+                    if (filesOn) stringResource(R.string.ui_folders_sum, ui.folders.size, sizeText(ui.folders.sumOf { it.bytes }, locale)) else stringResource(R.string.ui_off),
+                    Modifier.padding(start = 8.dp, bottom = 4.dp), style = Txt.sub,
+                )
+                Fold(filesOn) {
+                    if (ui.folders.isEmpty()) Text(stringResource(R.string.ui_files_none), Modifier.padding(8.dp), style = Txt.sub)
+                    ui.folders.forEach { f ->
+                        ListRow(f.name, sub = sizeText(f.bytes, locale), glyph = GlimGlyphs.folder)
+                    }
+                }
+            }
             val handyOn = c.group("handy")
             NotchCard(stringResource(R.string.ui_group_phone)) {
                 GlimSwitchRow(stringResource(R.string.ui_group_in_backup), handyOn, { c.setGroup("handy", it) })
@@ -117,8 +150,13 @@ fun BackupScreen(c: AppController) {
                 Fold(handyOn) {
                     ListRow(
                         stringResource(R.string.ui_wifi_name),
-                        sub = stringResource(R.string.ui_wifi_sub),
-                        leading = { GlyphTile(GlimGlyphs.network) },
+                        sub = stringResource(R.string.ui_wifi_count, ui.wifiSaved),
+                        glyph = GlimGlyphs.network,
+                    )
+                    ListRow(
+                        stringResource(R.string.ui_perms_name),
+                        sub = stringResource(R.string.ui_perms_sub),
+                        glyph = GlimGlyphs.tabSecurity,
                     )
                 }
             }
@@ -182,10 +220,16 @@ private fun HeroCard(c: AppController, engine: EngineState, detail: String) {
                 BigButton(stringResource(R.string.ui_hero_noaccess_go), { c.go("einstellungen/zugriff") }, Modifier.padding(top = 16.dp))
             }
             ui.hero == HeroState.Running -> {
-                Status(Mood.Ok, stringResource(R.string.ui_hero_running), ui.run.current.ifEmpty { null }, live = true)
-                val pct = if (ui.run.total <= 0) 0 else ui.run.done * 100 / ui.run.total
-                GlimProgressBar(pct / 100f, stringResource(R.string.ui_hero_running), Modifier.padding(top = 14.dp, bottom = 10.dp))
-                Text(stringResource(R.string.ui_percent, pct), style = Txt.sub)
+                val files = !ui.run.running
+                Status(Mood.Ok, stringResource(R.string.ui_hero_running), if (files) stringResource(R.string.ui_group_media) else ui.run.current.ifEmpty { null }, live = true)
+                if (files) {
+                    GlimBusyRing(Modifier.padding(top = 14.dp))
+                } else {
+                    val pct = if (ui.run.total <= 0) 0 else ui.run.done * 100 / ui.run.total
+                    GlimProgressBar(pct / 100f, stringResource(R.string.ui_hero_running), Modifier.padding(top = 14.dp, bottom = 10.dp))
+                    Text(stringResource(R.string.ui_percent, pct), style = Txt.sub)
+                }
+                QuietButton(stringResource(R.string.ui_cancel), c::cancelBackup, Modifier.fillMaxWidth().padding(top = 12.dp))
             }
             ui.hero == HeroState.Failed -> {
                 Status(Mood.Fail, stringResource(R.string.ui_hero_failed), stringResource(R.string.ui_hero_failed_sub))

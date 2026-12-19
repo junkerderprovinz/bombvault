@@ -82,7 +82,7 @@ fun StorageScreen(c: AppController, rest: String) {
         parts[1] == "netzwerk" -> when (parts[2]) {
             "smb" -> ConnectPage(c, "smb", "SMB", null, setOf("host", "share", "user", "pw"))
             "webdav" -> ConnectPage(c, "webdav", "WebDAV", null, setOf("url", "user", "pw"))
-            "sftp" -> Unsupported("SFTP", null)
+            "sftp" -> ConnectPage(c, "sftp", "SFTP", null, setOf("host", "port", "user", "pw"))
             else -> BombVaultPage(c)
         }
         parts[1] == "cloud" && parts.size == 2 -> BrandGrid(c, Clouds, "cloud")
@@ -93,7 +93,10 @@ fun StorageScreen(c: AppController, rest: String) {
             BrandGrid(c, Objects, "objekt")
             QuietButton(stringResource(R.string.ui_obj_other), { c.go("$BASE/objekt/s3") }, Modifier.fillMaxWidth())
         }
-        parts[1] == "objekt" -> Unsupported(Objects.firstOrNull { it.id == parts[2] }?.name ?: stringResource(R.string.ui_obj_s3), Objects.firstOrNull { it.id == parts[2] })
+        parts[1] == "objekt" -> {
+            val p = Objects.firstOrNull { it.id == parts[2] }
+            ConnectPage(c, "s3", p?.name ?: stringResource(R.string.ui_obj_s3), p, setOf("url", "share", "user", "pw"))
+        }
     }
 }
 
@@ -102,7 +105,7 @@ private fun StorageHome(c: AppController) {
     NotchCard(stringResource(R.string.ui_stor_now)) {
         ListRow(
             c.storageChoice?.label ?: stringResource(R.string.ui_set_storage_none),
-            sub = stringResource(R.string.ui_stor_here), leading = { GlyphTile(GlimGlyphs.local) },
+            sub = stringResource(R.string.ui_stor_here), glyph = GlimGlyphs.local,
         )
     }
     NotchCard(stringResource(R.string.ui_stor_new)) {
@@ -166,7 +169,7 @@ private fun FolderPage(c: AppController, id: String) {
         }
         kids.forEach { kid ->
             ListRow(
-                kid, leading = { GlyphTile(GlimGlyphs.folder) },
+                kid, glyph = GlimGlyphs.folder,
                 trailing = { GlimGlyph(GlimGlyphs.forward, size = 18.dp, color = GlimTheme.colors.stoneTextMuted) },
                 onClick = { picker.enter(kid); version++ },
             )
@@ -237,9 +240,19 @@ private fun BombVaultPage(c: AppController) {
         NotchCard(null) {
             Empty(GlimPictures.emptyConnections, stringResource(R.string.ui_bv_none), stringResource(R.string.ui_bv_none_sub), stringResource(R.string.ui_pair_server)) { c.go("einstellungen/server/koppeln") }
         }
-    } else {
-        Unsupported(stringResource(R.string.ui_net_bv), null)
+        return
     }
+    var picked by remember { mutableStateOf(false) }
+    NotchCard(stringResource(R.string.ui_card_paired_servers)) {
+        host.servers.forEach { s ->
+            PickRow(
+                false, s.name, { picked = true }, Modifier.padding(bottom = 6.dp),
+                sub = stringResource(if (s.seen > 0) R.string.ui_server_online else R.string.ui_server_offline),
+                leading = { GlyphTile(GlimGlyphs.server) }, role = Role.Button,
+            )
+        }
+    }
+    if (picked) Unsupported(stringResource(R.string.ui_net_bv), null)
 }
 
 @Composable
@@ -296,20 +309,24 @@ private sealed interface Conn {
     data object Form : Conn
     data object Wait : Conn
     data object Fail : Conn
+    class Done(val remote: String, val location: String) : Conn
 }
 
 @Composable
 private fun ConnectPage(c: AppController, kind: String, name: String, p: Provider?, fields: Set<String>) {
     var phase by remember { mutableStateOf<Conn>(Conn.Form) }
     val host = rememberTextFieldState()
+    val port = rememberTextFieldState()
     val share = rememberTextFieldState()
     val url = rememberTextFieldState()
     val user = rememberTextFieldState()
     val pw = rememberTextFieldState()
     val folder = rememberTextFieldState("BombVault/Handy")
+    val bucket = kind == "s3"
     val ready = fields.all { f ->
         when (f) {
             "host" -> host.text.isNotBlank()
+            "port" -> true
             "share" -> share.text.isNotBlank()
             "url" -> url.text.isNotBlank()
             "user" -> user.text.isNotBlank()
@@ -319,7 +336,7 @@ private fun ConnectPage(c: AppController, kind: String, name: String, p: Provide
     NotchCard(null) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             ProviderHead(name, p, stringResource(R.string.ui_conn_login_sub))
-            when (phase) {
+            when (val now = phase) {
                 Conn.Wait -> Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     GlimBusyRing()
                     Text(stringResource(R.string.ui_conn_waiting), style = Txt.title)
@@ -328,13 +345,35 @@ private fun ConnectPage(c: AppController, kind: String, name: String, p: Provide
                 Conn.Fail -> {
                     Empty(GlimPictures.statusFail, stringResource(R.string.ui_failed_title), stringResource(R.string.ui_conn_fail_sub), stringResource(R.string.ui_try_again)) { phase = Conn.Form }
                 }
+                is Conn.Done -> {
+                    Empty(GlimPictures.statusOk, stringResource(R.string.ui_connected), stringResource(R.string.ui_conn_done_sub, name))
+                    GlimTextField(folder, stringResource(R.string.ui_card_folder), mono = true)
+                    BigButton(
+                        stringResource(R.string.ui_save),
+                        {
+                            c.scope.launch {
+                                try {
+                                    c.storage.saveFolder(kind, now.remote, now.location, folder.text.toString())
+                                    c.storageSaved()
+                                } catch (_: EngineRefused) {
+                                    c.toasts.show(c.failedText())
+                                }
+                            }
+                        },
+                    )
+                }
                 Conn.Form -> {
                     if ("host" in fields) GlimTextField(host, stringResource(R.string.ui_f_host), placeholder = "nas.example.org")
-                    if ("share" in fields) GlimTextField(share, stringResource(R.string.ui_f_share), placeholder = "backup")
-                    if ("url" in fields) GlimTextField(url, stringResource(R.string.ui_f_url), placeholder = "https://cloud.example.org", keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri))
-                    GlimTextField(user, stringResource(R.string.ui_f_user))
-                    GlimTextField(pw, stringResource(R.string.ui_f_password), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password))
-                    GlimTextField(folder, stringResource(R.string.ui_card_folder), mono = true)
+                    if ("port" in fields) GlimTextField(port, stringResource(R.string.ui_f_port), placeholder = "22", keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+                    if ("url" in fields) {
+                        GlimTextField(
+                            url, stringResource(if (bucket) R.string.ui_f_endpoint else R.string.ui_f_url),
+                            placeholder = if (bucket) "https://s3.example.org" else "https://cloud.example.org", keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                        )
+                    }
+                    if ("share" in fields) GlimTextField(share, stringResource(if (bucket) R.string.ui_f_bucket else R.string.ui_f_share), placeholder = "backup")
+                    GlimTextField(user, stringResource(if (bucket) R.string.ui_f_access else R.string.ui_f_user))
+                    GlimTextField(pw, stringResource(if (bucket) R.string.ui_f_secret else R.string.ui_f_password), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password))
                     BigButton(
                         stringResource(R.string.ui_conn_connect),
                         if (ready) ({
@@ -344,16 +383,16 @@ private fun ConnectPage(c: AppController, kind: String, name: String, p: Provide
                                 val remote = "$kind-$place".replace(Regex("[^A-Za-z0-9_-]"), "-")
                                 val values = buildMap {
                                     if ("host" in fields) put("host", host.text.toString())
+                                    if (port.text.isNotBlank()) put("port", port.text.toString())
                                     if ("share" in fields) put("share", share.text.toString())
                                     if ("url" in fields) put("url", url.text.toString())
                                     if (p?.vendor?.isNotEmpty() == true) put("vendor", p.vendor)
                                     put("user", user.text.toString())
                                 }
-                                try {
-                                    c.storage.connect(if (kind == "smb") "smb" else "webdav", remote, values, pw.text.toString(), folder.text.toString())
-                                    c.storageSaved()
+                                phase = try {
+                                    Conn.Done(remote, c.storage.addRemote(kind, remote, values, pw.text.toString()))
                                 } catch (_: EngineRefused) {
-                                    phase = Conn.Fail
+                                    Conn.Fail
                                 }
                             }
                         }) else null,
