@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useAndroid } from "../../lib/usePlatform";
 import { catalogPicker, type PickGroup, type TileMark } from "@glimstone/core";
 import { STORAGE_PROVIDERS, type StorageProviderId } from "@glimstone/core/storageProviders";
 import { PickerWindow, type PickerItem } from "@glimstone/react/PickerWindow";
@@ -130,6 +131,7 @@ export function AddLocationWindow({
   onClose: () => void;
 }) {
   const { t, lang } = useT();
+  const android = useAndroid();
   const { push } = useToast();
   const localOf = useLocalNames();
   const navigate = useNavigate();
@@ -237,8 +239,10 @@ export function AddLocationWindow({
     }
   }
 
+  // A phone cannot mount a share, so SMB is left out there.
+  const offered = android ? draft.providers.filter((p) => p.id !== "smb") : draft.providers;
   const catalog = catalogPicker(STORAGE_PROVIDERS, {
-    ids: draft.providers.filter((p) => storageEntry(p.id)).map((p) => p.id as StorageProviderId),
+    ids: offered.filter((p) => storageEntry(p.id)).map((p) => p.id as StorageProviderId),
     titles: {
       cloud: { title: t("dest.group.cloud"), badge: { label: t("dest.fit.slower"), tone: "warn" }, hint: t("dest.groupTip.cloud") },
       storage: {
@@ -259,7 +263,7 @@ export function AddLocationWindow({
       return undefined;
     },
   });
-  const unknown: PickerItem[] = draft.providers
+  const unknown: PickerItem[] = offered
     .filter((p) => !storageEntry(p.id))
     .map((p) => ({ id: p.id, label: p.name, group: UNKNOWN_GROUP[p.group], mark: <IconCloud /> }));
   const own: PickerItem = {

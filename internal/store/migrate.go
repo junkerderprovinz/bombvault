@@ -4292,6 +4292,32 @@ CREATE INDEX IF NOT EXISTS idx_mcp_restore_requests_key ON mcp_restore_requests(
 		alreadySatisfied: columnPresent("mcp_keys", "can_request_restores"),
 		sql:              `ALTER TABLE mcp_keys ADD COLUMN can_request_restores INTEGER NOT NULL DEFAULT 0;`,
 	},
+	{
+		// The templates of an Android phone's app backups, one JSON body each.
+		version: androidMigrationBase,
+		name:    "android_templates",
+		sql: `CREATE TABLE IF NOT EXISTS android_templates (
+  id         TEXT    PRIMARY KEY,
+  name       TEXT    NOT NULL UNIQUE,
+  body       TEXT    NOT NULL,
+  created_at INTEGER NOT NULL
+);`,
+	},
+	{
+		// The last backup of each part of each app, which the Apps page shows
+		// without asking the repository.
+		version: androidMigrationBase + 1,
+		name:    "android_app_backups",
+		sql: `CREATE TABLE IF NOT EXISTS android_app_backups (
+  package     TEXT    NOT NULL,
+  part        TEXT    NOT NULL,
+  repo        TEXT    NOT NULL DEFAULT '',
+  snapshot_id TEXT    NOT NULL,
+  at          INTEGER NOT NULL,
+  bytes       INTEGER NOT NULL,
+  PRIMARY KEY (package, part)
+);`,
+	},
 }
 
 // hiddenZeroRuleRows are the sections with an all-zero own keep rule whose own
@@ -5307,3 +5333,6 @@ func (r *Repo) DatabaseBornAt() (time.Time, error) {
 	}
 	return time.Unix(at.Int64, 0), nil
 }
+
+// androidMigrationBase numbers the tables of an Android phone's app backups.
+const androidMigrationBase = 1100

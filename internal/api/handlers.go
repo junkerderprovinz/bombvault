@@ -614,7 +614,10 @@ func decodeOptionalBody(w http.ResponseWriter, r *http.Request, v any) bool {
 // ---------------------------------------------------------------------------
 
 func (h *Handler) handleHealth(w http.ResponseWriter, _ *http.Request) {
-	out := map[string]any{"ok": true, "version": Version}
+	out := map[string]any{"ok": true, "version": Version, "running": 0}
+	if h.svc != nil {
+		out["running"] = h.svc.runningJobs()
+	}
 	// The desktop app names the computer's system beside this instance.
 	if h.svc != nil && h.svc.onDesktop() {
 		out["os"] = hostos.Name()

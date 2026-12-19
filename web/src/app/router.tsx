@@ -6,6 +6,7 @@ import { Anomalies } from "../pages/Anomalies";
 import { BackupEntryPage } from "../pages/BackupEntry";
 import { NodeEntryPage } from "../pages/NodeEntry";
 import { Backups } from "../pages/Backups";
+import { AppsPage } from "../pages/Apps";
 import { Instances } from "../pages/Instances";
 import { KindRedirect } from "../pages/KindRedirect";
 import { ZFSServer } from "../pages/ZFSServer";
@@ -64,6 +65,7 @@ export function AppRouter() {
               {ENTRY_KINDS.map((kind) => (
                 <Route key={kind} path={ENTRY_KIND[kind].legacyPath} element={<KindRedirect kind={kind} />} />
               ))}
+              <Route path="/apps" element={<AppsPage />} />
               <Route path="/instances" element={<Instances />} />
               <Route path="/instances/zfs/:id" element={<ZFSServer />} />
               {/* Bookmarks, release notes and support answers link to

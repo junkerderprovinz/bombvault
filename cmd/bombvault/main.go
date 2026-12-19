@@ -14,7 +14,6 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
-	"strings"
 	"syscall"
 	"time"
 
@@ -75,7 +74,7 @@ func main() {
 // listener there would log a handshake error on every probe.
 func healthcheck() int {
 	host := healthcheckHost(os.Getenv("BIND_HOST"))
-	if strings.EqualFold(os.Getenv("HTTP_ONLY"), "true") {
+	if config.Truthy(os.Getenv("HTTP_ONLY")) {
 		return healthcheckAt("http://" + net.JoinHostPort(host, envOr("PORT", "3000")) + "/api/health")
 	}
 	return healthcheckAt("https://" + net.JoinHostPort(host, envOr("HTTPS_PORT", "3443")) + "/api/health")
@@ -145,6 +144,8 @@ func platformFor(kind platform.Kind) platform.Platform {
 		return platform.TrueNAS{}
 	case platform.KindGeneric:
 		return platform.Generic{}
+	case platform.KindAndroid:
+		return platform.Android{}
 	default:
 		log.Printf("platform: unknown Kind %q — falling back to generic", kind) //nolint:gosec // G706: kind is %q-quoted
 		return platform.Generic{}
@@ -231,12 +232,6 @@ func run() error {
 	}
 	vc := virshcli.New(sc.VirshURI())
 
-	core := boot.Start(cfg, st, boot.Host{Docker: dc, Virsh: vc})
-	svc, prog := core.Service, core.Progress
-	if note := svc.LateMountNote(); note != "" {
-		log.Printf("main: %s", note)
-	}
-	node := cfg.Mode == config.ModeNode
 	// Detect (or honor cfg.PlatformOverride, i.e. the PLATFORM env var) which
 	// host BombVault is running on, and map it to a concrete Platform adapter
 	// (internal/platform): the appdata-fallback convention, cross-instance
@@ -258,6 +253,18 @@ func run() error {
 	} else {
 		log.Printf("platform: detected %q (auto; marker checked: %s)", detectedKind, filepath.Join(cfg.FlashDir, "config/plugins/dockerMan"))
 	}
+	if detectedKind == platform.KindAndroid {
+		if err := platform.UseTools(cfg.DataDir, cfg.RcloneBinary); err != nil {
+			log.Printf("android: making rclone findable: %v", err)
+		}
+	}
+
+	core := boot.Start(cfg, st, boot.Host{Docker: dc, Virsh: vc, Platform: platformFor(detectedKind), Restic: cfg.ResticBinary})
+	svc, prog := core.Service, core.Progress
+	if note := svc.LateMountNote(); note != "" {
+		log.Printf("main: %s", note)
+	}
+	node := cfg.Mode == config.ModeNode
 	logSchedulerTimezone()
 	svc.SetPlatform(platformFor(detectedKind))
 	svc.SetHostSSH(sc)                 // NVRAM transfer over SSH + the Settings key/test endpoints
@@ -351,6 +358,8 @@ func run() error {
 	// with the same context the server does.
 	svc.StartAnomalyEngine(ctx)
 	svc.EnableFirstProbes()
+	// Template schedules of a phone's app backups.
+	svc.StartAndroidSchedule(ctx)
 	// Container load for slowing off-site uploads while a media server streams.
 	svc.StartTrafficWatch(ctx)
 	svc.StartIdleWaits()

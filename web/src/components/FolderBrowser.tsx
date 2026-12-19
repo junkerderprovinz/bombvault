@@ -14,6 +14,7 @@ import { IconFolder } from "./navGlyphs";
 import { useToast } from "../lib/toast";
 import { usePortalHue } from "../lib/portalHue";
 import { hostPath } from "../lib/hostPath";
+import { useAndroidShortcuts } from "../lib/useAndroidShortcuts";
 
 const isBoolean = (value: unknown): value is boolean => typeof value === "boolean";
 
@@ -71,6 +72,7 @@ export function FolderBrowser({ label, value, hostMountRoot, onChange, placehold
   // One choice for every folder window in this browser, since a hidden folder
   // wanted for one field is usually wanted for the next.
   const [hidden, setHidden] = useRemembered("bv-picker-hidden", false, isBoolean);
+  const shortcuts = useAndroidShortcuts();
   const inPlaceRef = useRef<HTMLDivElement>(null);
 
   const doFetch = useCallback((path: string, withHidden = hidden) => {
@@ -173,7 +175,22 @@ export function FolderBrowser({ label, value, hostMountRoot, onChange, placehold
 
   // Rendered by both branches below, as a window or in place.
   const body = (
-    <FolderPanel
+    <>
+      {shortcuts.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t("android.shortcuts")}>
+          {shortcuts.map((folder) => (
+            <Button
+              key={folder}
+              label={folder.includes("whatsapp") ? t("android.shortcut.whatsapp") : (folder.split("/").pop() ?? folder)}
+              labelKey={null}
+              glyph={<IconFolder />}
+              tone="subtle"
+              onClick={() => doFetch(folder)}
+            />
+          ))}
+        </div>
+      )}
+      <FolderPanel
       crumbs={crumbsOf(hostMountRoot, browsePath)}
       fullPath={hostPath(hostMountRoot, browsePath)}
       entries={dirs}
@@ -190,6 +207,7 @@ export function FolderBrowser({ label, value, hostMountRoot, onChange, placehold
       onCreate={node ? undefined : handleCreate}
       creating={creating}
     />
+    </>
   );
 
   const hiddenSwitch = (

@@ -1,0 +1,245 @@
+package androidapps
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"io/fs"
+	"os"
+	"path"
+	"path/filepath"
+	"regexp"
+	"strconv"
+	"strings"
+)
+
+// Repo is the repository the parts go to. Every part is its own snapshot,
+// found again by its tags.
+type Repo interface {
+	Backup(ctx context.Context, paths, tags, excludes []string) (Result, error)
+	// Latest returns the newest snapshot that carries all of tags, or "".
+	Latest(ctx context.Context, tags []string) (string, error)
+	// Restore writes the snapshot below target. Restoring into "/" puts every
+	// file back where it was backed up from.
+	Restore(ctx context.Context, snapshot, target string) error
+}
+
+// Result is what one backed up part left in the repository.
+type Result struct {
+	SnapshotID string
+	Bytes      uint64
+}
+
+// Engine backs up and restores apps.
+type Engine struct {
+	Runner  Runner
+	Repo    Repo
+	Storage string
+	// Scratch holds the APKs of a restore until they are installed.
+	Scratch string
+	// Exists reports whether a path is there. Nil asks the file system.
+	Exists func(string) bool
+}
+
+// PartResult is the outcome for one part of an app.
+type PartResult struct {
+	Part     Part   `json:"part"`
+	Snapshot string `json:"snapshot,omitempty"`
+	Bytes    uint64 `json:"bytes"`
+	// Skipped is a part the app does not have, such as media of an app that
+	// never wrote any.
+	Skipped bool `json:"skipped,omitempty"`
+}
+
+// Report is the outcome for one app.
+type Report struct {
+	Package string       `json:"package"`
+	Parts   []PartResult `json:"parts"`
+}
+
+// Tags are the tags the snapshot of a part carries: one for the app and one
+// for the part of it, which restic matches whole, so a keep rule on it ages
+// that part alone.
+func Tags(pkg string, part Part) []string {
+	return []string{"app:" + pkg, "app:" + pkg + ":" + string(part)}
+}
+
+func (e *Engine) exists(p string) bool {
+	if e.Exists != nil {
+		return e.Exists(p)
+	}
+	_, err := os.Stat(p)
+	return err == nil
+}
+
+// BackupApp stops the app, so nothing writes while its files are read, and
+// then backs up each part as a snapshot of its own.
+func (e *Engine) BackupApp(ctx context.Context, app App, parts []Part) (Report, error) {
+	rep := Report{Package: app.Package}
+	if _, err := e.Runner.Run(ctx, "am", "force-stop", app.Package); err != nil {
+		return rep, fmt.Errorf("%s: stopping the app: %w", app.Package, err)
+	}
+	for _, part := range parts {
+		var paths []string
+		for _, p := range app.PartPaths(part, e.Storage) {
+			if e.exists(p) {
+				paths = append(paths, p)
+			}
+		}
+		if len(paths) == 0 {
+			rep.Parts = append(rep.Parts, PartResult{Part: part, Skipped: true})
+			continue
+		}
+		res, err := e.Repo.Backup(ctx, paths, Tags(app.Package, part), cacheExcludes(paths, part))
+		if err != nil {
+			return rep, fmt.Errorf("%s: backing up %s: %w", app.Package, part, err)
+		}
+		rep.Parts = append(rep.Parts, PartResult{Part: part, Snapshot: res.SnapshotID, Bytes: res.Bytes})
+	}
+	return rep, nil
+}
+
+// cacheExcludes leaves out what an app rebuilds by itself. The lib link in a
+// data folder points at the native libraries the install made.
+func cacheExcludes(paths []string, part Part) []string {
+	if part != PartData && part != PartDeviceData {
+		return nil
+	}
+	var out []string
+	for _, p := range paths {
+		out = append(out, path.Join(p, "cache"), path.Join(p, "code_cache"), path.Join(p, "lib"))
+	}
+	return out
+}
+
+// RestoreApp puts parts of app back: it installs the APKs, stops the app,
+// writes the data into place and gives it to the app's user again. It
+// refuses before touching anything when a part has no backup.
+func (e *Engine) RestoreApp(ctx context.Context, app App, parts []Part) error {
+	snaps := map[Part]string{}
+	for _, part := range parts {
+		id, err := e.Repo.Latest(ctx, Tags(app.Package, part))
+		if err != nil {
+			return fmt.Errorf("%s: looking for the %s backup: %w", app.Package, part, err)
+		}
+		if id == "" {
+			return fmt.Errorf("%s: no backup of %s yet", app.Package, part)
+		}
+		snaps[part] = id
+	}
+	for _, part := range parts {
+		if part == PartAPK {
+			if err := e.install(ctx, app, snaps[part]); err != nil {
+				return err
+			}
+		}
+	}
+	if _, err := e.Runner.Run(ctx, "am", "force-stop", app.Package); err != nil {
+		return fmt.Errorf("%s: stopping the app: %w", app.Package, err)
+	}
+	for _, part := range parts {
+		if part == PartAPK {
+			continue
+		}
+		if err := e.Repo.Restore(ctx, snaps[part], "/"); err != nil {
+			return fmt.Errorf("%s: restoring %s: %w", app.Package, part, err)
+		}
+		if part != PartData && part != PartDeviceData {
+			continue
+		}
+		uid := e.uid(ctx, app)
+		owner := fmt.Sprintf("%d:%d", uid, uid)
+		for _, p := range app.PartPaths(part, e.Storage) {
+			if _, err := e.Runner.Run(ctx, "chown", "-R", owner, p); err != nil {
+				return fmt.Errorf("%s: giving %s to the app: %w", app.Package, part, err)
+			}
+			if _, err := e.Runner.Run(ctx, "restorecon", "-R", p); err != nil {
+				return fmt.Errorf("%s: resetting the security labels of %s: %w", app.Package, part, err)
+			}
+		}
+	}
+	return nil
+}
+
+var sessionRe = regexp.MustCompile(`\[(\d+)\]`)
+
+// install restores the APKs of a snapshot into the scratch folder and
+// installs them as one session, so split APKs belong together.
+func (e *Engine) install(ctx context.Context, app App, snapshot string) error {
+	dir, err := os.MkdirTemp(e.Scratch, "apk-")
+	if err != nil {
+		return err
+	}
+	defer os.RemoveAll(dir) //nolint:errcheck // scratch space
+	if err := e.Repo.Restore(ctx, snapshot, dir); err != nil {
+		return fmt.Errorf("%s: restoring the APKs: %w", app.Package, err)
+	}
+	var apks []string
+	err = filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
+		if err == nil && !d.IsDir() && strings.HasSuffix(p, ".apk") {
+			apks = append(apks, p)
+		}
+		return err
+	})
+	if err != nil {
+		return err
+	}
+	if len(apks) == 0 {
+		return fmt.Errorf("%s: the APK backup holds no APK", app.Package)
+	}
+	out, err := e.Runner.Run(ctx, "pm", "install-create", "-r", "-d")
+	if err != nil {
+		return fmt.Errorf("%s: starting the install: %w", app.Package, err)
+	}
+	m := sessionRe.FindStringSubmatch(out)
+	if m == nil {
+		return fmt.Errorf("%s: the install did not start: %s", app.Package, out)
+	}
+	session := m[1]
+	for _, apk := range apks {
+		fi, err := os.Stat(apk)
+		if err != nil {
+			return e.abandon(ctx, session, err)
+		}
+		if _, err := e.Runner.Run(ctx, "pm", "install-write", "-S", strconv.FormatInt(fi.Size(), 10), session, filepath.Base(apk), apk); err != nil {
+			return e.abandon(ctx, session, fmt.Errorf("%s: writing %s: %w", app.Package, filepath.Base(apk), err))
+		}
+	}
+	out, err = e.Runner.Run(ctx, "pm", "install-commit", session)
+	if err != nil {
+		return fmt.Errorf("%s: installing: %w", app.Package, err)
+	}
+	if !strings.HasPrefix(out, "Success") {
+		return fmt.Errorf("%s: installing: %s", app.Package, out)
+	}
+	return nil
+}
+
+func (e *Engine) abandon(ctx context.Context, session string, cause error) error {
+	_, _ = e.Runner.Run(ctx, "pm", "install-abandon", session)
+	return cause
+}
+
+var uidRe = regexp.MustCompile(`uid:(\d+)`)
+
+// uid is the user id the app runs under now. A reinstall may have given it a
+// new one, so the system's answer outranks the list's.
+func (e *Engine) uid(ctx context.Context, app App) int {
+	out, err := e.Runner.Run(ctx, "pm", "list", "packages", "-U", app.Package)
+	if err == nil {
+		for _, line := range strings.Split(out, "\n") {
+			if !strings.HasPrefix(strings.TrimSpace(line), "package:"+app.Package+" ") {
+				continue
+			}
+			if m := uidRe.FindStringSubmatch(line); m != nil {
+				if n, err := strconv.Atoi(m[1]); err == nil {
+					return n
+				}
+			}
+		}
+	}
+	return app.UID
+}
+
+// ErrNoRoot is what the engine reports when it runs without root.
+var ErrNoRoot = errors.New("app backups need root")

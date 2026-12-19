@@ -18,12 +18,26 @@ var allSections = []string{"containers", "vms", "flash", "config", "files", zfsD
 // up: the folders of the people who use it and its whole disks.
 var desktopSections = []string{"files", store.DisksDomain}
 
+// androidSections are the sections a phone backs up: the folders of its
+// shared storage. Its apps have routes of their own.
+var androidSections = []string{"files"}
+
 // Sections are the sections this instance backs up.
 func (s *Service) Sections() []string {
-	if s.platformFn().Kind() == platform.KindDesktop {
+	switch s.platformFn().Kind() {
+	case platform.KindDesktop:
 		return desktopSections
+	case platform.KindAndroid:
+		return androidSections
 	}
 	return allSections
+}
+
+// singleHost is whether this instance backs up the one device it runs on,
+// a computer or a phone, and not a server's sections.
+func (s *Service) singleHost() bool {
+	k := s.platformFn().Kind()
+	return k == platform.KindDesktop || k == platform.KindAndroid
 }
 
 func (s *Service) offers(domain string) bool {
@@ -31,10 +45,10 @@ func (s *Service) offers(domain string) bool {
 }
 
 // fitSections switches the sections this instance backs up on and every
-// other one off. A desktop has no switch for its one section, so a save from
-// a page built for a server cannot turn it into one.
+// other one off. A desktop or phone has no switch for its one section, so a
+// save from a page built for a server cannot turn it into one.
 func (s *Service) fitSections(cur *store.Settings) {
-	if s.platformFn().Kind() != platform.KindDesktop {
+	if !s.singleHost() {
 		return
 	}
 	cur.ContainersEnabled = s.offers("containers")
@@ -49,7 +63,7 @@ func (s *Service) fitSections(cur *store.Settings) {
 // instance backs up. On a desktop it also moves the sections off the folders a
 // server would give them, which would lie below the root of the computer.
 func (s *Service) FitSections() error {
-	if s.platformFn().Kind() != platform.KindDesktop {
+	if !s.singleHost() {
 		return nil
 	}
 	_, err := s.store.MutateSettings(func(cur *store.Settings) error {
@@ -108,15 +122,23 @@ const codeSectionNotOffered = "section-not-offered"
 // sign-in gate reads the routes of a paired phone from.
 func (h *Handler) offeredOnly(mux *http.ServeMux, next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if h.svc != nil && h.svc.platformFn().Kind() == platform.KindDesktop && !h.svc.routeOffered(mux, r) {
+		if h.svc != nil && h.svc.singleHost() && !h.svc.routeOffered(mux, r) {
 			writeJSON(w, http.StatusNotFound, map[string]any{
 				"ok": false, "code": codeSectionNotOffered,
-				"error": "this computer only backs up its folders and disks",
+				"error": h.svc.onlyBacksUp(),
 			})
 			return
 		}
 		next.ServeHTTP(w, r)
 	})
+}
+
+// onlyBacksUp is the refusal of a section the device does not back up.
+func (s *Service) onlyBacksUp() string {
+	if s.platformFn().Kind() == platform.KindAndroid {
+		return "this phone only backs up its folders and apps"
+	}
+	return "this computer only backs up its folders and disks"
 }
 
 // routeOffered reports whether r belongs to a section this instance backs
@@ -126,6 +148,9 @@ func (s *Service) routeOffered(mux *http.ServeMux, r *http.Request) bool {
 		if r.URL.Path == prefix || strings.HasPrefix(r.URL.Path, prefix+"/") {
 			return false
 		}
+	}
+	if s.platformFn().Kind() == platform.KindAndroid && (r.URL.Path == "/api/disks" || strings.HasPrefix(r.URL.Path, "/api/disks/")) {
+		return false
 	}
 	_, pattern := mux.Handler(r)
 	domain, ok := ownDomain(pattern, r.URL.Path)

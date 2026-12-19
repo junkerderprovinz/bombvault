@@ -3,7 +3,7 @@ import type { CSSProperties } from "react";
 import { signOut as endSession, type Settings } from "../lib/api";
 import { useT } from "../lib/i18n";
 import { hueVars } from "../lib/appearance";
-import { onDestination, sidebarDestinations, type NavDestination } from "../lib/navModel";
+import { onDestination, sidebarDestinations, type NavDestination, type NavHost } from "../lib/navModel";
 import { useNavCounts, type NavCount as Count } from "../lib/navCounts";
 import { useNavPins } from "../lib/navPins";
 
@@ -51,7 +51,7 @@ interface SidebarProps {
   /** Whether a login password is set; the sign-out row appears only then. */
   authEnabled: boolean;
   /** Whether this is the desktop app, which lists only what one computer needs. */
-  desktop?: boolean;
+  desktop?: NavHost;
 }
 
 interface NavItem {

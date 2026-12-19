@@ -1,0 +1,102 @@
+import { useEffect, useState } from "react";
+import { Card } from "@glimstone/react/Card";
+import { Button } from "../../components/Button";
+import { Checkbox } from "../../components/Checkbox";
+import { CadenceBuilder } from "../../components/CadenceBuilder";
+import { NumberField } from "../../components/NumberField";
+import { RepoPicker } from "../../components/RepoPicker";
+import { Toggle } from "../../components/Toggle";
+import { IconCheck } from "../../components/navGlyphs";
+import { getAndroidApps, type AndroidApp, type AppTemplate } from "../../lib/api";
+import { orderedParts, toggled } from "../../lib/androidApps";
+import { useT } from "../../lib/i18n";
+import { PartPicker } from "./PartPicker";
+
+interface Props {
+  template: AppTemplate;
+  onSave: (t: AppTemplate) => Promise<boolean>;
+  onCancel: () => void;
+}
+
+/** TemplateEditor changes one template: which apps, which parts, where to
+ *  and when. */
+export function TemplateEditor({ template, onSave, onCancel }: Props) {
+  const { t } = useT();
+  const [draft, setDraft] = useState<AppTemplate>(template);
+  const [apps, setApps] = useState<AndroidApp[]>([]);
+  const [busy, setBusy] = useState(false);
+  const picked = draft.select.packages ?? [];
+
+  useEffect(() => {
+    getAndroidApps()
+      .then((r) => setApps(r.ok ? (r.apps ?? []) : []))
+      .catch(() => setApps([]));
+  }, []);
+
+  const select = (patch: Partial<AppTemplate["select"]>) => setDraft({ ...draft, select: { ...draft.select, ...patch } });
+
+  async function save() {
+    setBusy(true);
+    await onSave({ ...draft, name: draft.name.trim(), parts: orderedParts(draft.parts) });
+    setBusy(false);
+  }
+
+  return (
+    <>
+      <Card title={t("android.templates.name")} hueIndex={2}>
+        <input
+          value={draft.name}
+          onChange={(e) => setDraft({ ...draft, name: e.target.value })}
+          aria-label={t("android.templates.name")}
+          className="glim-input w-full"
+        />
+      </Card>
+      <Card title={t("android.templates.rules")} hint={t("android.templates.rulesHint")} hueIndex={3}>
+        <div className="flex flex-col gap-3">
+          <Toggle checked={draft.select.user} onChange={(user) => select({ user })} label={t("android.templates.ruleUser")} />
+          <Toggle checked={draft.select.system} onChange={(system) => select({ system })} label={t("android.templates.ruleSystem")} />
+          <input
+            value={draft.select.label ?? ""}
+            onChange={(e) => select({ label: e.target.value })}
+            placeholder={t("android.templates.ruleLabel")}
+            aria-label={t("android.templates.ruleLabel")}
+            className="glim-input w-full"
+          />
+          <p className="text-sm text-stone-textMuted">{t("android.templates.rulePicked")}</p>
+          <ul className="flex max-h-64 flex-col gap-1 overflow-y-auto">
+            {apps.map((a) => (
+              <li key={a.package}>
+                <Checkbox checked={picked.includes(a.package)} onChange={() => select({ packages: toggled(picked, a.package) })} label={a.label} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </Card>
+      <Card title={t("android.parts")} hueIndex={4}>
+        <PartPicker value={draft.parts} onChange={(parts) => setDraft({ ...draft, parts })} />
+      </Card>
+      <Card title={t("android.templates.where")} hueIndex={5}>
+        <RepoPicker value={draft.repo ?? ""} onChange={(repo) => setDraft({ ...draft, repo })} />
+      </Card>
+      <Card title={t("android.templates.when")} hueIndex={6}>
+        <div className="flex flex-col gap-4">
+          <CadenceBuilder label={t("android.templates.when")} value={draft.cadence || "off"} onChange={(cadence) => setDraft({ ...draft, cadence })} hueIndex={6} />
+          <label className="flex items-center gap-3 text-sm text-stone-text">
+            <span>{t("android.templates.keep")}</span>
+            <NumberField
+              min={1}
+              max={365}
+              value={draft.keep ?? 3}
+              onChange={(e) => setDraft({ ...draft, keep: Math.min(365, Math.max(1, Number(e.target.value) || 1)) })}
+              wrapperClassName="w-28"
+            />
+          </label>
+        </div>
+      </Card>
+      <div className="flex flex-wrap gap-2">
+        <Button label={t("android.templates.cancel")} labelKey="android.templates.cancel" tone="neutral" onClick={onCancel} />
+        <Button label={t("android.templates.save")} labelKey="android.templates.save" glyph={<IconCheck />} busy={busy} disabled={busy || draft.name.trim() === "" || draft.parts.length === 0} onClick={() => void save()} />
+      </div>
+    </>
+  );
+}

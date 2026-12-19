@@ -9755,3 +9755,100 @@ export function getRestoreBatchForRun(runId: string): Promise<RestoreBatchAnswer
 export function retryRestoreBatch(id: string): Promise<RestoreBatchAnswer & { missing?: RetryMissing[] }> {
   return fetchJSON(`/api/restore/batches/${encodeURIComponent(id)}/retry`, { method: "POST", body: "{}" });
 }
+
+/** A part of an app that is backed up on its own. */
+export type AppPart = "apk" | "data" | "devdata" | "extdata" | "media";
+
+export interface AndroidRun {
+  running: boolean;
+  kind?: "backup" | "restore";
+  template?: string;
+  total: number;
+  done: number;
+  current?: string;
+  fresh: number;
+  errors: string[];
+  endedAt?: number;
+}
+
+export interface AndroidStatus extends OkEnvelope {
+  /** Whether the engine runs as root, which app backups need. */
+  root: boolean;
+  /** Whether the shared storage can be read. */
+  storageAccess: boolean;
+  storage: string;
+  /** The folders of the shared storage the folder window offers first. */
+  shortcuts: string[];
+  run: AndroidRun;
+}
+
+export interface AndroidApp {
+  package: string;
+  label: string;
+  versionName: string;
+  system: boolean;
+  icon?: string;
+  lastBackup: number;
+  bytes: number;
+  parts: AppPart[];
+}
+
+export interface AppSelector {
+  user: boolean;
+  system: boolean;
+  packages?: string[];
+  label?: string;
+}
+
+export interface AppTemplate {
+  id: string;
+  name: string;
+  builtin?: boolean;
+  select: AppSelector;
+  parts: AppPart[];
+  repo?: string;
+  cadence?: string;
+  keep?: number;
+  lastRunAt?: number;
+  matches?: number;
+  new?: number;
+}
+
+/** GET /api/android/status - root, storage access and the run in progress. */
+export function getAndroidStatus(): Promise<AndroidStatus> {
+  return fetchJSON("/api/android/status");
+}
+
+/** GET /api/android/apps - the apps of the phone with their last backup. */
+export function getAndroidApps(): Promise<OkEnvelope & { apps?: AndroidApp[] }> {
+  return fetchJSON("/api/android/apps");
+}
+
+/** POST /api/android/apps/backup and /restore - start a run over some apps. */
+export function runAndroidApps(kind: "backup" | "restore", packages: string[], parts: AppPart[]): Promise<OkEnvelope> {
+  return fetchJSON(`/api/android/apps/${kind}`, { method: "POST", body: JSON.stringify({ packages, parts }) });
+}
+
+/** GET /api/android/templates - the ready templates and the saved ones. */
+export function getAndroidTemplates(): Promise<OkEnvelope & { templates?: AppTemplate[] }> {
+  return fetchJSON("/api/android/templates");
+}
+
+/** POST or PUT /api/android/templates - save a template, new when it has no id. */
+export function saveAndroidTemplate(t: AppTemplate): Promise<OkEnvelope & { template?: AppTemplate }> {
+  const { matches: _m, new: _n, ...body } = t;
+  return fetchJSON(t.id ? `/api/android/templates/${encodeURIComponent(t.id)}` : "/api/android/templates", {
+    method: t.id ? "PUT" : "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+/** DELETE /api/android/templates/{id} */
+export function deleteAndroidTemplate(id: string): Promise<OkEnvelope> {
+  return fetchJSON(`/api/android/templates/${encodeURIComponent(id)}`, { method: "DELETE" });
+}
+
+/** POST /api/android/templates/{id}/run - back up what the template covers now. */
+export function runAndroidTemplate(id: string): Promise<OkEnvelope> {
+  return fetchJSON(`/api/android/templates/${encodeURIComponent(id)}/run`, { method: "POST", body: "{}" });
+}

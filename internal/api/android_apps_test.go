@@ -1,0 +1,276 @@
+package api_test
+
+import (
+	"context"
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+
+	"github.com/junkerderprovinz/bombvault/internal/androidapps"
+	"github.com/junkerderprovinz/bombvault/internal/api"
+	"github.com/junkerderprovinz/bombvault/internal/config"
+	"github.com/junkerderprovinz/bombvault/internal/dockercli"
+	"github.com/junkerderprovinz/bombvault/internal/platform"
+	"github.com/junkerderprovinz/bombvault/internal/restic"
+	"github.com/junkerderprovinz/bombvault/internal/schedule"
+	"github.com/junkerderprovinz/bombvault/internal/spike"
+	"github.com/junkerderprovinz/bombvault/internal/virshcli"
+)
+
+type phoneLog struct {
+	mu    sync.Mutex
+	lines []string
+	// block, when set, holds every command until it is closed.
+	block chan struct{}
+}
+
+func (l *phoneLog) add(s string) {
+	l.mu.Lock()
+	l.lines = append(l.lines, s)
+	l.mu.Unlock()
+}
+
+func (l *phoneLog) snapshot() []string {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return append([]string(nil), l.lines...)
+}
+
+type phoneRunner struct{ log *phoneLog }
+
+func (r phoneRunner) Run(_ context.Context, name string, args ...string) (string, error) {
+	if r.log.block != nil {
+		<-r.log.block
+	}
+	r.log.add(strings.TrimSpace(name + " " + strings.Join(args, " ")))
+	return "", nil
+}
+
+type phoneRepo struct{ log *phoneLog }
+
+func (r phoneRepo) Backup(_ context.Context, paths, tags, _ []string) (androidapps.Result, error) {
+	r.log.add("backup " + strings.Join(paths, ",") + " " + strings.Join(tags, ","))
+	return androidapps.Result{SnapshotID: "snap", Bytes: 2048}, nil
+}
+func (r phoneRepo) Latest(context.Context, []string) (string, error) { return "", nil }
+func (r phoneRepo) Restore(context.Context, string, string) error    { return nil }
+
+const phoneApps = `[
+ {"package":"org.example.notes","label":"Notes","versionName":"2","versionCode":2,"uid":10001,"system":false,"apks":["/data/app/n/base.apk"],"dataDir":"/data/user/0/org.example.notes","icon":"icons/org.example.notes.png"},
+ {"package":"com.android.settings","label":"Settings","versionName":"14","versionCode":34,"uid":1000,"system":true,"apks":["/system/Settings.apk"]}
+]`
+
+type phone struct {
+	h   http.Handler
+	dir string
+	log *phoneLog
+}
+
+func newPhone(t *testing.T, root bool) phone {
+	t.Helper()
+	dir := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(dir, "android", "icons"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "android", "apps.json"), []byte(phoneApps), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "android", "icons", "org.example.notes.png"), []byte("png"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	cfg := config.Config{
+		AppKey: strings.Repeat("a", 64), DataDir: dir, HostMountRoot: dir, HostSourceRoot: dir,
+		AndroidStorage: dir, AndroidRoot: root,
+	}
+	st := newMemStore(t)
+	svc := api.NewService(cfg, st, dockercli.Absent{}, virshcli.Absent{}, &restic.Restic{})
+	svc.SetPlatform(platform.Android{})
+	l := &phoneLog{}
+	svc.SetAndroidRunner(phoneRunner{l})
+	svc.SetAndroidFileCheck(func(string) bool { return true })
+	svc.SetAndroidRepoOpener(func(context.Context, string) (androidapps.Repo, error) { return phoneRepo{l}, nil })
+	t.Cleanup(svc.WaitForSamples)
+	h := api.NewHandler(cfg, st, dockercli.Absent{}, svc, schedule.New(nil, st.ListTargetsScheduleOrder), spike.DefaultProbes())
+	return phone{h: h.Router(), dir: dir, log: l}
+}
+
+func (p phone) call(t *testing.T, method, path, body string) map[string]any {
+	t.Helper()
+	_, m := doJSON(t, p.h, method, path, body)
+	return m
+}
+
+func (p phone) finish(t *testing.T) map[string]any {
+	t.Helper()
+	for i := 0; i < 200; i++ {
+		run := p.call(t, http.MethodGet, "/api/android/status", "")["run"].(map[string]any)
+		if run["running"] == false && run["total"].(float64) > 0 {
+			return run
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	t.Fatal("the run did not end")
+	return nil
+}
+
+func TestThePhoneListsItsAppsWithIconsAndNoBackupsYet(t *testing.T) {
+	p := newPhone(t, true)
+	m := p.call(t, http.MethodGet, "/api/android/apps", "")
+	apps := m["apps"].([]any)
+	if len(apps) != 2 {
+		t.Fatalf("apps = %v", apps)
+	}
+	first := apps[0].(map[string]any)
+	if first["label"] != "Notes" || first["icon"] != "/api/android/icons/org.example.notes.png" || first["lastBackup"].(float64) != 0 {
+		t.Fatalf("first app = %v", first)
+	}
+	if second := apps[1].(map[string]any); second["icon"] != nil || second["system"] != true {
+		t.Fatalf("second app = %v", second)
+	}
+}
+
+func TestTheIconIsServedAndNothingElse(t *testing.T) {
+	p := newPhone(t, true)
+	w := httptest.NewRecorder()
+	p.h.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/api/android/icons/org.example.notes.png", nil))
+	if w.Code != http.StatusOK || w.Body.String() != "png" {
+		t.Fatalf("icon: %d %q", w.Code, w.Body)
+	}
+	for _, name := range []string{"..%2Fapps.json", "apps.json", "x.png%2F..%2F..%2Fapps.json"} {
+		w := httptest.NewRecorder()
+		p.h.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/api/android/icons/"+name, nil))
+		if w.Code == http.StatusOK {
+			t.Errorf("%s was served", name)
+		}
+	}
+}
+
+func TestABackupStopsTheAppFirstAndRecordsWhatItWrote(t *testing.T) {
+	p := newPhone(t, true)
+	m := p.call(t, http.MethodPost, "/api/android/apps/backup", `{"packages":["org.example.notes"],"parts":["apk","data"]}`)
+	if m["ok"] != true {
+		t.Fatalf("start: %v", m)
+	}
+	run := p.finish(t)
+	if len(run["errors"].([]any)) != 0 || run["done"].(float64) != 1 {
+		t.Fatalf("run = %v", run)
+	}
+	lines := p.log.snapshot()
+	if len(lines) < 2 || lines[0] != "am force-stop org.example.notes" || !strings.HasPrefix(lines[1], "backup /data/app/n/base.apk") {
+		t.Fatalf("order wrong: %v", lines)
+	}
+	first := p.call(t, http.MethodGet, "/api/android/apps", "")["apps"].([]any)[0].(map[string]any)
+	if first["lastBackup"].(float64) == 0 || first["bytes"].(float64) != 4096 || len(first["parts"].([]any)) != 2 {
+		t.Fatalf("after the backup: %v", first)
+	}
+}
+
+func TestWithoutRootNoAppIsBackedUp(t *testing.T) {
+	p := newPhone(t, false)
+	m := p.call(t, http.MethodPost, "/api/android/apps/backup", `{"packages":["org.example.notes"],"parts":["apk"]}`)
+	if m["ok"] != false || len(p.log.snapshot()) != 0 {
+		t.Fatalf("answer %v, commands %v", m, p.log.snapshot())
+	}
+	if st := p.call(t, http.MethodGet, "/api/android/status", ""); st["root"] != false {
+		t.Fatalf("status = %v", st)
+	}
+}
+
+func TestTheReadyTemplatesCannotBeChangedOnlyCopied(t *testing.T) {
+	p := newPhone(t, true)
+	list := p.call(t, http.MethodGet, "/api/android/templates", "")["templates"].([]any)
+	if len(list) != 3 {
+		t.Fatalf("templates = %v", list)
+	}
+	if m := p.call(t, http.MethodPut, "/api/android/templates/apps-only", `{"name":"Apps only","select":{"user":true},"parts":["apk"]}`); m["ok"] != false {
+		t.Fatalf("a ready template was changed: %v", m)
+	}
+	if m := p.call(t, http.MethodDelete, "/api/android/templates/apps-only", ""); m["ok"] == false {
+		t.Logf("delete of a ready template: %v", m)
+	}
+	if list := p.call(t, http.MethodGet, "/api/android/templates", "")["templates"].([]any); len(list) != 3 {
+		t.Fatalf("a ready template went away: %d", len(list))
+	}
+}
+
+func TestATemplateRunPicksUpAnAppInstalledSinceTheLastRun(t *testing.T) {
+	p := newPhone(t, true)
+	body := `{"name":"My apps","select":{"user":true},"parts":["apk"]}`
+	m := p.call(t, http.MethodPost, "/api/android/templates", body)
+	if m["ok"] != true {
+		t.Fatalf("create: %v", m)
+	}
+	id := m["template"].(map[string]any)["id"].(string)
+	if dup := p.call(t, http.MethodPost, "/api/android/templates", body); dup["ok"] != false {
+		t.Fatalf("a second template of that name was made: %v", dup)
+	}
+	p.call(t, http.MethodPost, "/api/android/templates/"+id+"/run", "")
+	if run := p.finish(t); run["total"].(float64) != 1 || run["fresh"].(float64) != 1 {
+		t.Fatalf("first run = %v", run)
+	}
+	apps := strings.TrimSuffix(strings.TrimSpace(phoneApps), "]") + `,{"package":"org.example.maps","label":"Maps","uid":10002,"system":false,"apks":["/data/app/m/base.apk"]}]`
+	if err := os.WriteFile(filepath.Join(p.dir, "android", "apps.json"), []byte(apps), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	p.call(t, http.MethodPost, "/api/android/templates/"+id+"/run", "")
+	var run map[string]any
+	for i := 0; i < 200; i++ {
+		run = p.call(t, http.MethodGet, "/api/android/status", "")["run"].(map[string]any)
+		if run["running"] == false && run["total"].(float64) == 2 {
+			break
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	if run["total"].(float64) != 2 || run["fresh"].(float64) != 1 {
+		t.Fatalf("second run = %v, want the new app in it and named new", run)
+	}
+}
+
+func TestAServerHasNoAppBackups(t *testing.T) {
+	h, _, _ := desktopRouter(t, platform.Generic{})
+	if w, m := doJSON(t, h, http.MethodGet, "/api/android/apps", ""); w.Code != http.StatusNotFound || m["code"] != "section-not-offered" {
+		t.Fatalf("%d %v", w.Code, m)
+	}
+}
+
+func TestTheStatusSaysWhetherTheStorageCanBeRead(t *testing.T) {
+	p := newPhone(t, true)
+	st := p.call(t, http.MethodGet, "/api/android/status", "")
+	if st["storageAccess"] != true || st["root"] != true {
+		t.Fatalf("status = %v", st)
+	}
+	short, _ := json.Marshal(st["shortcuts"])
+	if !strings.Contains(string(short), "DCIM") {
+		t.Fatalf("shortcuts = %s", short)
+	}
+}
+
+func TestTheHealthCountsTheRunningJobs(t *testing.T) {
+	p := newPhone(t, true)
+	if m := p.call(t, http.MethodGet, "/api/health", ""); m["running"] != float64(0) {
+		t.Fatalf("idle health = %v", m)
+	}
+	gate := make(chan struct{})
+	p.log.block = gate
+	p.call(t, http.MethodPost, "/api/android/apps/backup", `{"packages":["org.example.notes"],"parts":["apk"]}`)
+	for i := 0; i < 200; i++ {
+		if p.call(t, http.MethodGet, "/api/health", "")["running"] == float64(1) {
+			break
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	if m := p.call(t, http.MethodGet, "/api/health", ""); m["running"] != float64(1) {
+		t.Fatalf("health during a run = %v", m)
+	}
+	close(gate)
+	p.finish(t)
+	if m := p.call(t, http.MethodGet, "/api/health", ""); m["running"] != float64(0) {
+		t.Fatalf("health after the run = %v", m)
+	}
+}

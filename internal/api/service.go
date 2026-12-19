@@ -281,8 +281,9 @@ type HostSSH interface {
 
 // Service bridges the real adapters to the backup orchestrator's interfaces.
 type Service struct {
-	cfg   config.Config
-	disks diskState
+	android androidHost
+	cfg     config.Config
+	disks   diskState
 	// vault is what sets up the protected folder, on the desktop only.
 	vaultMu sync.Mutex
 	// vaultWindowOpen is set while an administrator holds a window in the
