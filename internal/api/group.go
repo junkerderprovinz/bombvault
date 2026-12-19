@@ -417,7 +417,8 @@ type peerRoute struct {
 // answer and the withdrawal that go with it, a way into the shared
 // repository this instance holds, what runs here and how it looks
 // for the Android app, a session for a phone of the group and the pages it
-// opens away from home, the word that a member leaves the group, what the
+// opens away from home, the pages of this instance in a window of another one,
+// the word that a member leaves the group, what the
 // owner of a shared repository says about its upkeep, the keys a phone
 // follows the group into a fortress with, whether this instance can be the
 // asking one's node and the ask to become it, and the bare hello a blind
@@ -451,6 +452,7 @@ func peerRoutes() []peerRoute {
 		{"GET /api/group/peer/display-prefs", (*Service).handlePeerDisplayPrefs},
 		{"POST /api/group/peer/session", (*Service).handlePeerSession},
 		{"POST /api/group/peer/page", (*Service).handlePeerPage},
+		{"POST " + windowPeerPath, (*Service).handlePeerWindow},
 		{"POST /api/group/peer/leave", (*Service).handlePeerLeave},
 		{"POST /api/group/peer/shared-upkeep", (*Service).handlePeerSharedUpkeep},
 		{"POST /api/group/peer/shared-holder", (*Service).handlePeerSharedHolder},

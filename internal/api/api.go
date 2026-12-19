@@ -55,6 +55,8 @@ type Handler struct {
 	auth     *signin.Auth
 	public   atomic.Pointer[url.URL]
 	resetOut io.Writer
+	// windows are the keys of the windows on other instances.
+	windows windowKeys
 	// ownWays keeps the end of a reset apart from an OAuth grant on its
 	// way: the end holds it to write, the consent and the code exchange hold
 	// it to read.
@@ -271,6 +273,7 @@ func (h *Handler) Router() http.Handler {
 	mux.HandleFunc("DELETE /api/group/members/{id}", h.handleRemoveMember)
 	mux.HandleFunc("DELETE /api/group/members/{id}/key", h.handleForgetMemberKey)
 	mux.HandleFunc("PUT /api/group/relay", h.handleGroupRelay)
+	mux.HandleFunc("POST /api/group/members/{id}/window", h.handleWindowOpen)
 	mux.HandleFunc("POST /api/group/members/{id}/approve", h.handleApproveMember)
 	mux.HandleFunc("POST /api/group/members/{id}/refuse", h.handleRefuseMember)
 	mux.HandleFunc("GET /api/group/members/{id}/repos", h.handleMemberRepos)
@@ -696,5 +699,5 @@ func (h *Handler) Router() http.Handler {
 	// csrfGate OUTSIDE authGate: a cross-site write is refused before any auth
 	// decision, which matters most in exactly the case authGate does not cover —
 	// trusted-LAN mode, where it is a deliberate pass-through (see csrfGate).
-	return csrfGate(h.offeredOnly(mux, h.authGate(mux)))
+	return h.windowFront(csrfGate(h.offeredOnly(mux, h.authGate(mux))))
 }

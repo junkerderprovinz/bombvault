@@ -147,12 +147,7 @@ func (s *Service) handlePeerPage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if ask.Part != "" {
-		body, size, ok := s.pageParts.take(ask.Part, sender, ask.Offset)
-		if !ok {
-			writeJSON(w, http.StatusNotFound, map[string]any{"ok": false, "error": "that answer is gone; load the page again"})
-			return
-		}
-		writeJSON(w, http.StatusOK, peerPageAnswer{OK: true, Body: body, Size: size})
+		s.writePagePart(w, sender, ask)
 		return
 	}
 	pages := s.pages.Load()
@@ -184,6 +179,23 @@ func (s *Service) handlePeerPage(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, failEnvelope(err))
 		return
 	}
+	s.writePageAnswer(w, sender, answer)
+}
+
+// writePagePart answers a request for one part of an answer too large for a
+// call, to the sender it was kept for.
+func (s *Service) writePagePart(w http.ResponseWriter, sender string, ask peerPageAsk) {
+	body, size, ok := s.pageParts.take(ask.Part, sender, ask.Offset)
+	if !ok {
+		writeJSON(w, http.StatusNotFound, map[string]any{"ok": false, "error": "that answer is gone; load the page again"})
+		return
+	}
+	writeJSON(w, http.StatusOK, peerPageAnswer{OK: true, Body: body, Size: size})
+}
+
+// writePageAnswer sends the answer of a page's handler, its first part and the
+// token for the rest when it is too large for one call.
+func (s *Service) writePageAnswer(w http.ResponseWriter, sender string, answer peerPageAnswer) {
 	if len(answer.Body) > pagePart {
 		token, ok := s.pageParts.keep(sender, answer.Body)
 		if !ok {

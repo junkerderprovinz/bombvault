@@ -4930,13 +4930,15 @@ func (h *Handler) handleAuthStatus(w http.ResponseWriter, r *http.Request) {
 	on := !h.signInOpen()
 	v, found := visitor(r)
 	paired := relayedPage(r) || (found && v.Via == signin.ViaDoor)
+	windowed := windowedPage(r)
 	writeJSON(w, http.StatusOK, map[string]any{
 		"ok":      true,
 		"enabled": on,
-		"authed":  on && found && v.Via != signin.ViaToken,
-		// A page a phone opens through the relay can neither sign in nor
-		// out, so the interface leaves both out there.
-		"relayed": relayedPage(r),
+		"authed":  windowed || (on && found && v.Via != signin.ViaToken),
+		// A page a phone opens through the relay, or in a window of another
+		// instance, can neither sign in nor out, so the interface leaves both
+		// out there.
+		"relayed": relayedPage(r) || windowed,
 		"paired":  paired,
 	})
 }
@@ -5265,6 +5267,12 @@ func (h *Handler) authGate(next http.Handler) http.Handler {
 	gate := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if passedOnByHome(r) {
 			next.ServeHTTP(w, r)
+			return
+		}
+		// A request of a window another instance opened here has no session of
+		// its own: the instance that opened it signed in there.
+		if windowedPage(r) {
+			h.serveWindowed(w, r, next)
 			return
 		}
 		// A page a paired phone opens through the group reaches what the
