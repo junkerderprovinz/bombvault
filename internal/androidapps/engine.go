@@ -56,6 +56,11 @@ type Engine struct {
 	InstallDir string
 	// Handed is called once for each app whose APKs were left in InstallDir.
 	Handed func()
+	// Note receives what a restore skipped without failing, for the run log.
+	Note func(string)
+	// WifiStores are the files the saved Wi-Fi networks are read from. Nil
+	// means the places Android keeps them.
+	WifiStores []string
 }
 
 // PartResult is the outcome for one part of an app.
@@ -106,6 +111,21 @@ func (e *Engine) BackupApp(ctx context.Context, app App, parts []Part) (Report, 
 		}
 	}
 	for _, part := range parts {
+		if part == PartPermissions || part == PartWifi {
+			var res PartResult
+			var err error
+			if part == PartWifi {
+				res, err = e.backupWifi(ctx)
+			} else {
+				res, err = e.backupPermissions(ctx, app)
+			}
+			if err != nil {
+				return rep, fmt.Errorf("%s: backing up %s: %w", app.Package, part, err)
+			}
+			res.Part = part
+			rep.Parts = append(rep.Parts, res)
+			continue
+		}
 		var paths []string
 		for _, p := range e.paths(app, part) {
 			if e.exists(p) {
@@ -128,7 +148,9 @@ func (e *Engine) BackupApp(ctx context.Context, app App, parts []Part) (Report, 
 // needsStop is whether parts include files an app writes while it runs. The
 // APK files do not change under a running app.
 func needsStop(parts []Part) bool {
-	return slices.ContainsFunc(parts, func(p Part) bool { return p != PartAPK })
+	return slices.ContainsFunc(parts, func(p Part) bool {
+		return p == PartData || p == PartDeviceData || p == PartExternal || p == PartMedia
+	})
 }
 
 // cacheExcludes leaves out what an app rebuilds by itself. The lib link in a
@@ -169,7 +191,7 @@ func (e *Engine) RestoreApp(ctx context.Context, app App, parts []Part) error {
 // older version can be put back.
 func (e *Engine) RestoreAppFrom(ctx context.Context, app App, snaps map[Part]string) error {
 	var parts []Part
-	for _, part := range AllParts {
+	for _, part := range append(slices.Clone(AllParts), PartWifi) {
 		if _, ok := snaps[part]; ok {
 			parts = append(parts, part)
 		}
@@ -187,11 +209,24 @@ func (e *Engine) RestoreAppFrom(ctx context.Context, app App, snaps map[Part]str
 			}
 		}
 	}
-	if _, err := e.Runner.Run(ctx, sysBin+"am", "force-stop", app.Package); err != nil {
-		return fmt.Errorf("%s: stopping the app: %w", app.Package, err)
+	if needsStop(parts) || slices.Contains(parts, PartAPK) {
+		if _, err := e.Runner.Run(ctx, sysBin+"am", "force-stop", app.Package); err != nil {
+			return fmt.Errorf("%s: stopping the app: %w", app.Package, err)
+		}
 	}
 	for _, part := range parts {
-		if part == PartAPK {
+		switch part {
+		case PartAPK:
+			continue
+		case PartPermissions:
+			if err := e.restorePermissions(ctx, app, snaps[part]); err != nil {
+				return err
+			}
+			continue
+		case PartWifi:
+			if err := e.restoreWifi(ctx, snaps[part]); err != nil {
+				return err
+			}
 			continue
 		}
 		if err := e.Repo.Restore(ctx, snaps[part], "/"); err != nil {
@@ -221,7 +256,7 @@ func (e *Engine) RestoreAppFrom(ctx context.Context, app App, snaps map[Part]str
 
 // checkParts refuses parts a restore without root cannot put back.
 func (e *Engine) checkParts(app App, parts []Part) error {
-	if e.InstallDir != "" && needsStop(parts) {
+	if e.InstallDir != "" && slices.ContainsFunc(parts, func(p Part) bool { return p != PartAPK }) {
 		return fmt.Errorf("%s: restoring data needs root, only the app itself can be restored without it", app.Package)
 	}
 	return nil

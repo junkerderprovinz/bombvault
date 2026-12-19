@@ -44,11 +44,15 @@ const (
 	PartDeviceData Part = "devdata"
 	PartExternal   Part = "extdata"
 	PartMedia      Part = "media"
+	// PartPermissions is the runtime permissions the app was granted.
+	PartPermissions Part = "perms"
+	// PartWifi is the phone's saved Wi-Fi networks, kept under WifiPackage.
+	PartWifi Part = "wifi"
 )
 
 // AllParts lists the parts in the order a restore needs them: the app has to
 // exist before its data is put back.
-var AllParts = []Part{PartAPK, PartData, PartDeviceData, PartExternal, PartMedia}
+var AllParts = []Part{PartAPK, PartData, PartDeviceData, PartExternal, PartMedia, PartPermissions}
 
 // ParseParts turns names into parts, each once, in restore order.
 func ParseParts(names []string) ([]Part, error) {

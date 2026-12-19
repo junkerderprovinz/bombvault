@@ -23,6 +23,11 @@ describe("RunLine", () => {
     expect(screen.getByText(en["android.run.installs"].replace("{n}", "2"))).toBeTruthy();
   });
 
+  it("lists what the run left out", () => {
+    mount({ ...ended, notes: ["Notes: skipped permissions the installed app does not declare: CAMERA"] });
+    expect(screen.getByText("Notes: skipped permissions the installed app does not declare: CAMERA")).toBeTruthy();
+  });
+
   it("says nothing about installs when none wait", () => {
     mount(ended);
     expect(screen.queryByText(en["android.run.installs"].replace("{n}", "0"))).toBeNull();

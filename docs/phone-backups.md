@@ -14,7 +14,7 @@ The apps themselves, their APK files with every split, are backed up without roo
 
 Root works with Magisk and its forks, KernelSU, KernelSU-Next, SukiSU-Ultra, APatch and SuperSU. The root switch in the app is always there. KernelSU, APatch and their forks show su only to apps you added, so open your root manager first, allow BombVault there and turn the switch on again. Magisk and SuperSU ask when the switch is turned on. With root, the engine runs in the init mount namespace and reads the app folders on shared storage straight from /data/media, because Android hides other apps' Android/data and Android/obb behind the storage layer.
 
-Each app has up to five parts, and each part is a backup of its own:
+Each app has up to six parts, and each part is a backup of its own:
 
 | Part | What it holds |
 | --- | --- |
@@ -23,6 +23,7 @@ Each app has up to five parts, and each part is a backup of its own:
 | Protected data | The device protected data folder |
 | Shared data | `Android/data/<package>` on the shared storage |
 | Media and OBB | `Android/media/<package>` and `Android/obb/<package>` |
+| Permissions | The runtime permissions the app was granted |
 
 A backup stops the app first, so nothing writes while its files are read. A restore installs the APKs, stops the app, writes the data back, gives it to the app's user again and resets its security labels. Apps that keep keys in the Android keystore are restored like every other app, so such an app may ask you to sign in again.
 
@@ -51,3 +52,13 @@ An app can carry several labels, such as Banking or Work. Add them as chips in t
 A template with a schedule can wait for the phone: only while it charges, only on an unmetered Wi-Fi, only with the battery above a level you set, only while the phone is idle. A run that comes due while a condition fails is held back and starts as soon as all of them hold. A run you start yourself ignores the conditions.
 
 The engine cannot read the battery or the network, so the Android app writes them to `conditions.json` next to `apps.json` and refreshes the file every few seconds while the engine runs. When the file is missing or older than three minutes the conditions count as unknown and a template that has conditions does not run. Templates without conditions never look at it.
+
+## Permissions {#permissions}
+
+The permissions part saves which runtime permissions an app was granted, such as camera or contacts, as read from `dumpsys package`. A restore grants them with `pm grant` after the app and its data are back, and only those the installed version of the app declares. The run log lists the ones that were skipped or that the system refused. Permissions need root.
+
+## Wi-Fi networks {#wifi}
+
+A card on the Apps page backs up the networks the phone has saved, with their security type and passphrase, read as root from `WifiConfigStore.xml` (Android 11 and newer keep it below `/data/misc/apexdata/com.android.wifi`, Android 10 in `/data/misc/wifi`). Enterprise networks and networks named by a hex string are left out. The passphrases go into the backup only. The page shows the number of networks and the time of the last backup, never a passphrase.
+
+A restore never writes the system file. It adds each network that the phone does not know yet with `cmd wifi add-network` and never switches Wi-Fi off or on. Android 10 has no such command, so a restore there only reports that it cannot add networks.

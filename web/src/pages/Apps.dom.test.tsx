@@ -16,6 +16,7 @@ vi.mock("../lib/api", async (importOriginal) => {
     ...actual,
     getSettings: vi.fn(),
     getAndroidStatus: vi.fn(),
+    getAndroidWifi: vi.fn(),
     getAndroidApps: vi.fn(),
     runAndroidApps: vi.fn(),
     getAndroidTemplates: vi.fn(),
@@ -70,6 +71,7 @@ beforeEach(() => {
   vi.mocked(api.getSettings).mockResolvedValue(settings);
   vi.mocked(api.getAndroidStatus).mockResolvedValue(status());
   vi.mocked(api.getAndroidApps).mockResolvedValue({ ok: true, apps });
+  vi.mocked(api.getAndroidWifi).mockResolvedValue({ ok: true, root: true, saved: 0, lastBackup: 0 });
   vi.mocked(api.runAndroidApps).mockResolvedValue({ ok: true });
   vi.mocked(api.getAndroidTemplates).mockResolvedValue({ ok: true, templates });
   vi.mocked(api.runAndroidTemplate).mockResolvedValue({ ok: true });

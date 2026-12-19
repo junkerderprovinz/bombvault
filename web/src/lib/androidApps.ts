@@ -7,7 +7,7 @@ export type AppFilter = "all" | "user" | "system" | "backedUp" | "notBackedUp";
 
 export const APP_FILTERS: AppFilter[] = ["all", "user", "system", "backedUp", "notBackedUp"];
 
-export const APP_PARTS: AppPart[] = ["apk", "data", "devdata", "extdata", "media"];
+export const APP_PARTS: AppPart[] = ["apk", "data", "devdata", "extdata", "media", "perms"];
 
 /** The parts a backup of a few apps starts with. */
 export const DEFAULT_PARTS: AppPart[] = ["apk", "data", "devdata"];
@@ -26,6 +26,7 @@ export const PART_KEY: Record<AppPart, TranslationKey> = {
   devdata: "android.part.devdata",
   extdata: "android.part.extdata",
   media: "android.part.media",
+  perms: "android.part.perms",
 };
 
 /** The words of the ready templates, which the server names in English. */

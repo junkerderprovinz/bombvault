@@ -65,7 +65,9 @@ type fakeRepo struct {
 	latest map[string]string
 	// files are what a restore of a snapshot writes below its target.
 	files map[string][]string
-	fail  error
+	// content overrides what a restored file holds, by the file's name.
+	content map[string]string
+	fail    error
 }
 
 func (r *fakeRepo) Backup(_ context.Context, paths, tags, excludes []string) (androidapps.Result, error) {
@@ -87,7 +89,11 @@ func (r *fakeRepo) Restore(_ context.Context, snapshot, target string) error {
 		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
 			return err
 		}
-		if err := os.WriteFile(p, []byte("apk-bytes"), 0o644); err != nil {
+		data := "apk-bytes"
+		if c, ok := r.content[f]; ok {
+			data = c
+		}
+		if err := os.WriteFile(p, []byte(data), 0o644); err != nil {
 			return err
 		}
 	}
@@ -363,7 +369,10 @@ func TestSystemCommandsAreStartedByAbsolutePath(t *testing.T) {
 	repo.latest["app:org.example.notes,app:org.example.notes:apk"] = "s-apk"
 	repo.latest["app:org.example.notes,app:org.example.notes:data"] = "s-data"
 	repo.files["s-apk"] = []string{"/data/app/x/base.apk"}
-	parts := []androidapps.Part{androidapps.PartAPK, androidapps.PartData}
+	repo.latest["app:org.example.notes,app:org.example.notes:perms"] = "s-perms"
+	repo.files["s-perms"] = []string{"/perms/org.example.notes/permissions.json"}
+	repo.content = map[string]string{"/perms/org.example.notes/permissions.json": `{"granted":["android.permission.CAMERA"]}`}
+	parts := []androidapps.Part{androidapps.PartAPK, androidapps.PartData, androidapps.PartPermissions}
 	if _, err := e.BackupApp(context.Background(), notes, parts); err != nil {
 		t.Fatal(err)
 	}

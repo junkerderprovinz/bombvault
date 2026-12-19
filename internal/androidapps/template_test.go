@@ -155,7 +155,7 @@ func TestShippedTemplates(t *testing.T) {
 	want := map[string][]androidapps.Part{
 		"apps-only":     {androidapps.PartAPK},
 		"apps-and-data": {androidapps.PartAPK, androidapps.PartData, androidapps.PartDeviceData},
-		"everything":    {androidapps.PartAPK, androidapps.PartData, androidapps.PartDeviceData, androidapps.PartExternal, androidapps.PartMedia},
+		"everything":    {androidapps.PartAPK, androidapps.PartData, androidapps.PartDeviceData, androidapps.PartExternal, androidapps.PartMedia, androidapps.PartPermissions},
 	}
 	if len(ready) != 3 {
 		t.Fatalf("want three ready templates, got %d", len(ready))

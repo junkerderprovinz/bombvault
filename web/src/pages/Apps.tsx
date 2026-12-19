@@ -12,6 +12,7 @@ import { AppList } from "./apps/AppList";
 import { Access } from "./apps/Access";
 import { RunLine } from "./apps/RunLine";
 import { Templates } from "./apps/Templates";
+import { WifiCard } from "./apps/WifiCard";
 
 type Tab = "apps" | "templates";
 
@@ -61,7 +62,10 @@ export function AppsPage() {
       {status && status.run.total > 0 && <RunLine run={status.run} />}
       <Selector items={tabs} label={t("android.apps.title")} select="one" active={tab} onChange={(id) => setTab(id as Tab)} fit />
       {tab === "apps" ? (
-        <AppList root={status?.root ?? false} running={running} onStarted={load} />
+        <>
+          <AppList root={status?.root ?? false} running={running} onStarted={load} />
+          <WifiCard root={status?.root ?? false} running={running} onStarted={load} />
+        </>
       ) : (
         <Templates root={status?.root ?? false} running={running} onStarted={load} />
       )}

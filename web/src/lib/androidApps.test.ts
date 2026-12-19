@@ -98,6 +98,12 @@ describe("describeRule with conditions", () => {
   });
 });
 
+describe("parts", () => {
+  it("offers the permissions last, after the data", () => {
+    expect(orderedParts(["perms", "media", "apk"])).toEqual(["apk", "media", "perms"]);
+  });
+});
+
 describe("usableParts", () => {
   it("keeps every part for a rooted phone", () => {
     expect(usableParts(["apk", "data"], true)).toEqual(["apk", "data"]);

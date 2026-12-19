@@ -9757,7 +9757,7 @@ export function retryRestoreBatch(id: string): Promise<RestoreBatchAnswer & { mi
 }
 
 /** A part of an app that is backed up on its own. */
-export type AppPart = "apk" | "data" | "devdata" | "extdata" | "media";
+export type AppPart = "apk" | "data" | "devdata" | "extdata" | "media" | "perms";
 
 export interface AndroidRun {
   running: boolean;
@@ -9771,6 +9771,16 @@ export interface AndroidRun {
   endedAt?: number;
   /** Apps whose APKs wait for the Android installer, which asks the person. */
   installs?: number;
+  /** What the run left out without failing. */
+  notes?: string[];
+}
+
+/** AndroidWifi is what the Wi-Fi card shows. It never carries a passphrase. */
+export interface AndroidWifi extends OkEnvelope {
+  root: boolean;
+  saved: number;
+  /** Unix seconds of the newest backup, 0 for none. */
+  lastBackup: number;
 }
 
 export interface AndroidStatus extends OkEnvelope {
@@ -9858,6 +9868,21 @@ export function getAndroidApps(): Promise<OkEnvelope & { apps?: AndroidApp[] }> 
 /** POST /api/android/apps/backup and /restore: start a run over some apps. */
 export function runAndroidApps(kind: "backup" | "restore", packages: string[], parts: AppPart[]): Promise<OkEnvelope> {
   return fetchJSON(`/api/android/apps/${kind}`, { method: "POST", body: JSON.stringify({ packages, parts }) });
+}
+
+/** GET /api/android/wifi: how many networks the phone has saved and when they were last backed up. */
+export function getAndroidWifi(): Promise<AndroidWifi> {
+  return fetchJSON("/api/android/wifi");
+}
+
+/** POST /api/android/wifi/backup: back up the saved Wi-Fi networks. */
+export function backUpAndroidWifi(): Promise<OkEnvelope> {
+  return fetchJSON("/api/android/wifi/backup", { method: "POST", body: "{}" });
+}
+
+/** POST /api/android/wifi/restore: add the backed up networks the phone does not know. */
+export function restoreAndroidWifi(): Promise<OkEnvelope> {
+  return fetchJSON("/api/android/wifi/restore", { method: "POST", body: "{}" });
 }
 
 /** GET /api/android/templates: the ready templates and the saved ones. */

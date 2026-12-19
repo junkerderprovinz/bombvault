@@ -33,6 +33,8 @@ type androidHost struct {
 	exists func(string) bool
 	open   func(ctx context.Context, repoID string) (androidapps.Repo, error)
 	job    androidJob
+	// wifiStores replaces where the saved Wi-Fi networks are read from.
+	wifiStores []string
 }
 
 // androidJob is the run the Apps page shows progress of. Errors keeps what
@@ -46,7 +48,10 @@ type androidJob struct {
 	Current  string   `json:"current,omitempty"`
 	Fresh    int      `json:"fresh"`
 	Errors   []string `json:"errors"`
-	EndedAt  int64    `json:"endedAt,omitempty"`
+	// Notes are what a run left out without failing, such as a permission the
+	// installed app does not declare.
+	Notes   []string `json:"notes"`
+	EndedAt int64    `json:"endedAt,omitempty"`
 	// Installs counts the apps whose APKs wait for the Android app to install them.
 	Installs int `json:"installs"`
 }
@@ -62,6 +67,14 @@ func (s *Service) SetAndroidRunner(r androidapps.Runner) {
 func (s *Service) SetAndroidRepoOpener(open func(ctx context.Context, repoID string) (androidapps.Repo, error)) {
 	s.android.mu.Lock()
 	s.android.open = open
+	s.android.mu.Unlock()
+}
+
+// SetAndroidWifiStores replaces where the saved Wi-Fi networks are read from,
+// for tests.
+func (s *Service) SetAndroidWifiStores(paths []string) {
+	s.android.mu.Lock()
+	s.android.wifiStores = paths
 	s.android.mu.Unlock()
 }
 
@@ -92,6 +105,10 @@ func (s *Service) androidJobNow() androidJob {
 	j.Errors = slices.Clone(j.Errors)
 	if j.Errors == nil {
 		j.Errors = []string{}
+	}
+	j.Notes = slices.Clone(j.Notes)
+	if j.Notes == nil {
+		j.Notes = []string{}
 	}
 	return j
 }
@@ -234,7 +251,7 @@ func (s *Service) androidEngine(ctx context.Context, repoID string) (*androidapp
 		return nil, nil, err
 	}
 	s.android.mu.Lock()
-	runner, exists := s.android.runner, s.android.exists
+	runner, exists, wifiStores := s.android.runner, s.android.exists, s.android.wifiStores
 	s.android.mu.Unlock()
 	if runner == nil {
 		runner = androidapps.ExecRunner{}
@@ -243,7 +260,14 @@ func (s *Service) androidEngine(ctx context.Context, repoID string) (*androidapp
 	if err := os.MkdirAll(scratch, 0o700); err != nil {
 		return nil, nil, err
 	}
-	eng := &androidapps.Engine{Runner: runner, Repo: repo, Storage: s.cfg.AndroidStorage, Scratch: scratch, Exists: exists}
+	eng := &androidapps.Engine{Runner: runner, Repo: repo, Storage: s.cfg.AndroidStorage, Scratch: scratch, Exists: exists, WifiStores: wifiStores}
+	eng.Note = func(line string) {
+		s.setAndroidJob(func(j *androidJob) {
+			if len(j.Notes) < maxAndroidNotes {
+				j.Notes = append(j.Notes, line)
+			}
+		})
+	}
 	if s.cfg.AndroidRoot {
 		eng.RawStorage = androidapps.RawStorage(s.cfg.AndroidStorage)
 	} else {
@@ -279,7 +303,7 @@ func (s *Service) startAndroidRun(run androidRun) error {
 		s.android.mu.Unlock()
 		return errors.New("another app run is going")
 	}
-	s.android.job = androidJob{Running: true, Kind: run.kind, Template: run.template, Total: len(run.apps), Fresh: run.fresh, Errors: []string{}}
+	s.android.job = androidJob{Running: true, Kind: run.kind, Template: run.template, Total: len(run.apps), Fresh: run.fresh, Errors: []string{}, Notes: []string{}}
 	s.android.mu.Unlock()
 	go s.runAndroid(run)
 	return nil
@@ -782,6 +806,7 @@ const (
 	maxAndroidLabels   = 30
 	maxAndroidLabelLen = 40
 	maxAndroidNoteLen  = 500
+	maxAndroidNotes    = 50
 )
 
 // androidVersionView is a backup of a part as the Apps page lists it.
@@ -1016,4 +1041,69 @@ func (h *Handler) handleAndroidTemplatePreview(w http.ResponseWriter, r *http.Re
 		out = append(out, map[string]any{"package": a.Package, "label": cmp.Or(a.Label, a.Package), "system": a.System})
 	}
 	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"apps": out}))
+}
+
+// wifiApp stands in for an app where the saved Wi-Fi networks go through the
+// same run, versions and keep rule as an app's parts.
+var wifiApp = androidapps.App{Package: androidapps.WifiPackage, Label: "Wi-Fi"}
+
+// GET /api/android/wifi
+func (h *Handler) handleAndroidWifi(w http.ResponseWriter, _ *http.Request) {
+	if !h.onlyOnAndroid(w) {
+		return
+	}
+	out := map[string]any{"root": h.svc.androidRoot(), "saved": 0, "lastBackup": int64(0)}
+	if h.svc.androidRoot() {
+		h.svc.android.mu.Lock()
+		stores := h.svc.android.wifiStores
+		h.svc.android.mu.Unlock()
+		if nets, _, err := androidapps.ReadWifiNetworks(stores); err == nil {
+			out["saved"] = len(nets)
+		}
+	}
+	if versions, err := h.svc.store.AndroidAppVersions(androidapps.WifiPackage); err == nil && len(versions) > 0 {
+		out["lastBackup"] = versions[0].At
+	}
+	writeJSON(w, http.StatusOK, okEnvelope(out))
+}
+
+// POST /api/android/wifi/backup
+func (h *Handler) handleAndroidWifiBackup(w http.ResponseWriter, r *http.Request) {
+	if !h.onlyOnAndroid(w) {
+		return
+	}
+	var body struct {
+		Repo string `json:"repo"`
+	}
+	if !decodeBody(w, r, &body) {
+		return
+	}
+	run := androidRun{kind: "backup", apps: []androidapps.App{wifiApp}, parts: []androidapps.Part{androidapps.PartWifi}, repoID: body.Repo, keep: androidapps.DefaultKeep}
+	if err := h.svc.startAndroidRun(run); err != nil {
+		writeJSON(w, http.StatusOK, failEnvelope(err))
+		return
+	}
+	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"started": true}))
+}
+
+// POST /api/android/wifi/restore
+func (h *Handler) handleAndroidWifiRestore(w http.ResponseWriter, _ *http.Request) {
+	if !h.onlyOnAndroid(w) {
+		return
+	}
+	versions, err := h.svc.store.AndroidAppVersions(androidapps.WifiPackage)
+	if err == nil && len(versions) == 0 {
+		err = errors.New("no Wi-Fi backup yet")
+	}
+	if err != nil {
+		writeJSON(w, http.StatusOK, failEnvelope(err))
+		return
+	}
+	v := versions[0]
+	run := androidRun{kind: "restore", apps: []androidapps.App{wifiApp}, parts: []androidapps.Part{androidapps.PartWifi}, repoID: v.Repo, snaps: map[androidapps.Part]string{androidapps.PartWifi: v.SnapshotID}}
+	if err := h.svc.startAndroidRun(run); err != nil {
+		writeJSON(w, http.StatusOK, failEnvelope(err))
+		return
+	}
+	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"started": true}))
 }
