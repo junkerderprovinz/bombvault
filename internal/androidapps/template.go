@@ -192,7 +192,7 @@ func ReadyTemplates() []Template {
 	user := Selector{User: true}
 	return []Template{
 		{ID: "apps-only", Name: "Apps only", Builtin: true, Select: user, Parts: []Part{PartAPK}},
-		{ID: "apps-and-data", Name: "Apps and data", Builtin: true, Select: user, Parts: []Part{PartAPK, PartData, PartDeviceData}},
+		{ID: "apps-and-data", Name: "Apps and data", Builtin: true, Select: user, Parts: []Part{PartAPK, PartData, PartDeviceData, PartPermissions}},
 		{ID: "everything", Name: "Everything", Builtin: true, Select: user, Parts: slices.Clone(AllParts)},
 	}
 }

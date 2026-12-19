@@ -154,7 +154,7 @@ func TestShippedTemplates(t *testing.T) {
 	ready := androidapps.ReadyTemplates()
 	want := map[string][]androidapps.Part{
 		"apps-only":     {androidapps.PartAPK},
-		"apps-and-data": {androidapps.PartAPK, androidapps.PartData, androidapps.PartDeviceData},
+		"apps-and-data": {androidapps.PartAPK, androidapps.PartData, androidapps.PartDeviceData, androidapps.PartPermissions},
 		"everything":    {androidapps.PartAPK, androidapps.PartData, androidapps.PartDeviceData, androidapps.PartExternal, androidapps.PartMedia, androidapps.PartPermissions},
 	}
 	if len(ready) != 3 {
