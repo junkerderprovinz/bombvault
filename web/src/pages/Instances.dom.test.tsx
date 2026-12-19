@@ -119,6 +119,7 @@ vi.mock("../lib/api", async (importOriginal) => {
       }),
     getGroup: () =>
       answer("getGroup", { ok: true, active: members.length > 0, name: "cellar", selfAddress: "https://192.168.1.20:3443", members, away, settling }),
+    openMemberWindow: (id: string) => answer(`openMemberWindow:${id}`, `/remote/${id}/${"A".repeat(26)}/`),
     getHealth: () => Promise.resolve({ ok: true, version: "v9.2.1" }),
     getFortress: () =>
       Promise.resolve({ ok: true, joined: false, phrase: false, defaultDevice: "Tower", passwordSet: true, members: [], permissions: [], pairedWith: [], removed: [], removedHere: false, ...fortress }),
@@ -476,6 +477,16 @@ describe("the instances grid", () => {
     expect(pair.className).toContain("bg-accent");
     await click(pair);
     expect(screen.getByTestId("where").textContent).toBe("/settings/pairing");
+  });
+
+  it("opens a connected instance in a window of its own interface", async () => {
+    const open = vi.spyOn(window, "open").mockReturnValue(null);
+    await renderPage();
+    await click(within(card("m1")).getByRole("button", { name: en["instances.open"] }));
+    expect(calls).toContain("openMemberWindow:m1");
+    expect(document.querySelector("iframe")?.getAttribute("src")).toBe(`/remote/m1/${"A".repeat(26)}/`);
+    expect(open).not.toHaveBeenCalled();
+    open.mockRestore();
   });
 
   it("opens this server's own dashboard from its card", async () => {

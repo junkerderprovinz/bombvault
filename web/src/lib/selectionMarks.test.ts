@@ -17,6 +17,8 @@ const ALLOWED: Record<string, string[]> = {
   "components/anomalies/LearningRings.tsx": ["shadow-[inset_0_0_0_2.5px_var(--accent)]"],
   "components/restore/KitPicker.tsx": ["border-accent"],
   "launcher/QRScanner.tsx": ["border-accent"],
+  // The frame that tells a window onto another instance from this one.
+  "pages/instances/RemoteWindow.tsx": ["ring-accent"],
 };
 
 function sources(dir: string): string[] {

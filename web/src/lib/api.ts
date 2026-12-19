@@ -9755,3 +9755,12 @@ export function getRestoreBatchForRun(runId: string): Promise<RestoreBatchAnswer
 export function retryRestoreBatch(id: string): Promise<RestoreBatchAnswer & { missing?: RetryMissing[] }> {
   return fetchJSON(`/api/restore/batches/${encodeURIComponent(id)}/retry`, { method: "POST", body: "{}" });
 }
+
+/** openMemberWindow asks for the one-time address of a paired instance's
+ *  remote control window. */
+export async function openMemberWindow(id: string): Promise<string> {
+  const res = await fetchJSON<OkEnvelope & { path: string }>(`/api/group/members/${encodeURIComponent(id)}/window`, {
+    method: "POST",
+  });
+  return withinBase("/" + res.path);
+}

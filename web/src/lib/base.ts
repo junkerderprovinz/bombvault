@@ -21,3 +21,9 @@ export function withinBase(path: string): string {
 export function routerBase(): string {
   return base === "/" ? "/" : base.slice(0, -1);
 }
+
+/** inRemoteWindow tells a page that another instance shows inside its remote
+ *  control window, where it must not open a window of its own. */
+export function inRemoteWindow(): boolean {
+  return /\/remote\/[A-Za-z0-9_-]{1,64}\/[A-Z2-7]{26}\/$/.test(base);
+}

@@ -18,8 +18,10 @@ import { IconAdd, IconReceiver } from "../components/navGlyphs";
 import { AddReplicaServerDialog } from "../components/zfs/replica/AddReplicaServerDialog";
 import { useReplicaServers } from "../components/zfs/replica/replicaStore";
 import { getSettings } from "../lib/api";
+import { inRemoteWindow } from "../lib/base";
 import type { RoleSection, SelfRoles, Settings } from "../lib/api";
 import { useT } from "../lib/i18n";
+import { RemoteWindow } from "./instances/RemoteWindow";
 import { PAGE_SHELL_RESPONSIVE } from "../lib/pageShell";
 import { relativeTime } from "../lib/reltime";
 import { useLoudAnomalies } from "../lib/useAnomalies";
@@ -181,6 +183,10 @@ function PeerCard({
   const paired = !instance.needsPairing;
   const polled = peer?.enabled ?? true;
   const roles = useRoleSwitch({ instance, peers, sections, state });
+  const [remoteOpen, setRemoteOpen] = useState(false);
+  // An instance that answers opens in a window of its own interface. The
+  // window never opens inside another window.
+  const remote = paired && !instance.app && !!instance.memberId && instance.presence === "connected" && !inRemoteWindow();
   const tiles: Partial<Record<RoleKind, RoleState>> = { ...roles.states };
   if (!modules.zfs && !instance.roles?.byMember.zfs) delete tiles.zfs;
   // A deposit that is not current says so in place of the tile's own word,
@@ -270,13 +276,13 @@ function PeerCard({
               }}
             />
           )}
-          {address && paired && !instance.app && (
+          {(remote || (address && paired && !instance.app)) && (
             <Button
               label={t("instances.open")}
               labelKey="instances.open"
               glyph={<IconEye />}
               tone="neutral"
-              onClick={() => window.open(address, "_blank", "noopener")}
+              onClick={() => (remote ? setRemoteOpen(true) : window.open(address, "_blank", "noopener"))}
             />
           )}
         </>
@@ -293,6 +299,9 @@ function PeerCard({
         />
       )}
       {roles.dialogs}
+      {remoteOpen && instance.memberId && (
+        <RemoteWindow memberId={instance.memberId} name={name} onClose={() => setRemoteOpen(false)} />
+      )}
     </InstanceCard>
   );
 }
