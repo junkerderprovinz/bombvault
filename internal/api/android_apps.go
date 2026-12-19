@@ -638,3 +638,15 @@ func (s *Service) saveAndroidTemplate(t androidapps.Template) error {
 	_, err = s.store.PutAndroidTemplate(store.AndroidTemplate{ID: t.ID, Name: t.Name, Body: string(body)})
 	return err
 }
+
+// runningJobs counts the backups, restores and app runs going now, which the
+// phone's app reads to hold a wake lock.
+func (s *Service) runningJobs() int {
+	s.cancelMu.Lock()
+	n := len(s.backupCancels) + len(s.runCancels)
+	s.cancelMu.Unlock()
+	if s.androidJobNow().Running {
+		n++
+	}
+	return n
+}

@@ -26,6 +26,8 @@ import (
 type phoneLog struct {
 	mu    sync.Mutex
 	lines []string
+	// block, when set, holds every command until it is closed.
+	block chan struct{}
 }
 
 func (l *phoneLog) add(s string) {
@@ -43,6 +45,9 @@ func (l *phoneLog) snapshot() []string {
 type phoneRunner struct{ log *phoneLog }
 
 func (r phoneRunner) Run(_ context.Context, name string, args ...string) (string, error) {
+	if r.log.block != nil {
+		<-r.log.block
+	}
 	r.log.add(strings.TrimSpace(name + " " + strings.Join(args, " ")))
 	return "", nil
 }
@@ -243,5 +248,29 @@ func TestTheStatusSaysWhetherTheStorageCanBeRead(t *testing.T) {
 	short, _ := json.Marshal(st["shortcuts"])
 	if !strings.Contains(string(short), "DCIM") {
 		t.Fatalf("shortcuts = %s", short)
+	}
+}
+
+func TestTheHealthCountsTheRunningJobs(t *testing.T) {
+	p := newPhone(t, true)
+	if m := p.call(t, http.MethodGet, "/api/health", ""); m["running"] != float64(0) {
+		t.Fatalf("idle health = %v", m)
+	}
+	gate := make(chan struct{})
+	p.log.block = gate
+	p.call(t, http.MethodPost, "/api/android/apps/backup", `{"packages":["org.example.notes"],"parts":["apk"]}`)
+	for i := 0; i < 200; i++ {
+		if p.call(t, http.MethodGet, "/api/health", "")["running"] == float64(1) {
+			break
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	if m := p.call(t, http.MethodGet, "/api/health", ""); m["running"] != float64(1) {
+		t.Fatalf("health during a run = %v", m)
+	}
+	close(gate)
+	p.finish(t)
+	if m := p.call(t, http.MethodGet, "/api/health", ""); m["running"] != float64(0) {
+		t.Fatalf("health after the run = %v", m)
 	}
 }

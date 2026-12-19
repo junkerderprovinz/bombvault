@@ -142,6 +142,7 @@ nav:
       - mcp.md
       - api.md
   - android.md
+  - phone-backups.md
   - desktop.md
   - troubleshooting.md
   - features.md
