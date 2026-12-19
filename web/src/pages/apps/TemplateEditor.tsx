@@ -7,7 +7,7 @@ import { NumberField } from "../../components/NumberField";
 import { RepoPicker } from "../../components/RepoPicker";
 import { Toggle } from "../../components/Toggle";
 import { IconCheck } from "../../components/navGlyphs";
-import { getAndroidApps, type AndroidApp, type AppTemplate } from "../../lib/api";
+import { getAndroidApps, getAndroidLabels, previewAndroidTemplate, type AndroidApp, type AppTemplate } from "../../lib/api";
 import { orderedParts, toggled } from "../../lib/androidApps";
 import { useT } from "../../lib/i18n";
 import { PartPicker } from "./PartPicker";
@@ -24,14 +24,34 @@ export function TemplateEditor({ template, onSave, onCancel }: Props) {
   const { t } = useT();
   const [draft, setDraft] = useState<AppTemplate>(template);
   const [apps, setApps] = useState<AndroidApp[]>([]);
+  const [labels, setLabels] = useState<string[]>([]);
+  const [matching, setMatching] = useState<{ package: string; label: string }[] | null>(null);
   const [busy, setBusy] = useState(false);
   const picked = draft.select.packages ?? [];
+  const tags = draft.select.tags ?? [];
 
   useEffect(() => {
     getAndroidApps()
       .then((r) => setApps(r.ok ? (r.apps ?? []) : []))
       .catch(() => setApps([]));
+    getAndroidLabels()
+      .then((r) => setLabels(r.ok ? (r.labels ?? []) : []))
+      .catch(() => setLabels([]));
   }, []);
+
+  const ruleKey = JSON.stringify(draft.select);
+  useEffect(() => {
+    let alive = true;
+    const timer = setTimeout(() => {
+      previewAndroidTemplate(JSON.parse(ruleKey))
+        .then((r) => alive && setMatching(r.ok ? (r.apps ?? []) : null))
+        .catch(() => alive && setMatching(null));
+    }, 250);
+    return () => {
+      alive = false;
+      clearTimeout(timer);
+    };
+  }, [ruleKey]);
 
   const select = (patch: Partial<AppTemplate["select"]>) => setDraft({ ...draft, select: { ...draft.select, ...patch } });
 
@@ -53,15 +73,33 @@ export function TemplateEditor({ template, onSave, onCancel }: Props) {
       </Card>
       <Card title={t("android.templates.rules")} hint={t("android.templates.rulesHint")} hueIndex={3}>
         <div className="flex flex-col gap-3">
-          <Toggle checked={draft.select.user} onChange={(user) => select({ user })} label={t("android.templates.ruleUser")} />
-          <Toggle checked={draft.select.system} onChange={(system) => select({ system })} label={t("android.templates.ruleSystem")} />
+          <Toggle checked={draft.select.user ?? false} onChange={(user) => select({ user })} label={t("android.templates.ruleUser")} />
+          <Toggle checked={draft.select.system ?? false} onChange={(system) => select({ system })} label={t("android.templates.ruleSystem")} />
           <input
-            value={draft.select.label ?? ""}
-            onChange={(e) => select({ label: e.target.value })}
+            value={draft.select.nameContains ?? ""}
+            onChange={(e) => select({ nameContains: e.target.value })}
             placeholder={t("android.templates.ruleLabel")}
             aria-label={t("android.templates.ruleLabel")}
             className="glim-input w-full"
           />
+          <p className="text-sm text-stone-textMuted">{labels.length > 0 ? t("android.templates.ruleTags") : t("android.templates.noLabels")}</p>
+          <ul className="flex flex-col gap-1">
+            {labels.map((l) => (
+              <li key={l}>
+                <Checkbox checked={tags.includes(l)} onChange={() => select({ tags: toggled(tags, l) })} label={l} />
+              </li>
+            ))}
+          </ul>
+          <label className="flex items-center gap-3 text-sm text-stone-text">
+            <span>{t("android.templates.ruleDays")}</span>
+            <NumberField
+              min={1}
+              max={3650}
+              value={draft.select.updatedWithinDays ?? ""}
+              onChange={(e) => select({ updatedWithinDays: Math.min(3650, Math.max(0, Number(e.target.value) || 0)) || undefined })}
+              wrapperClassName="w-28"
+            />
+          </label>
           <p className="text-sm text-stone-textMuted">{t("android.templates.rulePicked")}</p>
           <ul className="flex max-h-64 flex-col gap-1 overflow-y-auto">
             {apps.map((a) => (
@@ -71,6 +109,17 @@ export function TemplateEditor({ template, onSave, onCancel }: Props) {
             ))}
           </ul>
         </div>
+      </Card>
+      <Card title={t("android.templates.previewTitle")} hueIndex={3}>
+        {matching !== null && matching.length === 0 ? (
+          <p className="text-sm text-stone-textMuted">{t("android.templates.previewNone")}</p>
+        ) : (
+          <ul className="flex max-h-48 flex-col gap-1 overflow-y-auto text-sm text-stone-text">
+            {(matching ?? []).map((a) => (
+              <li key={a.package}>{a.label}</li>
+            ))}
+          </ul>
+        )}
       </Card>
       <Card title={t("android.parts")} hueIndex={4}>
         <PartPicker value={draft.parts} onChange={(parts) => setDraft({ ...draft, parts })} />

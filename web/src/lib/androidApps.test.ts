@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { filterApps, orderedParts, toggled } from "./androidApps";
-import type { AndroidApp } from "./api";
+import { describeRule, filterApps, orderedParts, toggled } from "./androidApps";
+import { countText, en, type TranslationKey } from "./i18n";
+import type { AndroidApp, AppPart, AppSelector } from "./api";
 
 function app(over: Partial<AndroidApp>): AndroidApp {
   return { package: "a.b", label: "App", versionName: "1", system: false, lastBackup: 0, bytes: 0, parts: [], ...over };
@@ -48,5 +49,31 @@ describe("parts", () => {
 
   it("orders parts the way a restore needs them", () => {
     expect(orderedParts(["media", "data", "apk"])).toEqual(["apk", "data", "media"]);
+  });
+});
+
+describe("describeRule", () => {
+  const t = (key: TranslationKey, n?: number) => countText(en[key], "en", n);
+  const say = (select: AppSelector, parts: AppPart[] = ["apk", "data"]) => describeRule(select, parts, t, "en");
+
+  it("reads a rule with labels and a time limit as one sentence", () => {
+    expect(say({ user: true, tags: ["Banking"], updatedWithinDays: 30 })).toBe(
+      "user apps with label Banking, updated in the last 30 days: App and Data",
+    );
+  });
+
+  it("names the other kinds of apps, a name and several labels", () => {
+    expect(say({ system: true }, ["apk"])).toBe("system apps: App");
+    expect(say({ user: true, system: true }, ["apk"])).toBe("user and system apps: App");
+    expect(say({ nameContains: "mail", tags: ["work", "play"] }, ["apk"])).toBe("apps named mail with label work or play: App");
+  });
+
+  it("counts the apps picked by hand", () => {
+    expect(say({ packages: ["a", "b"] }, ["apk"])).toBe("2 picked by hand: App");
+    expect(say({ user: true, packages: ["a"] }, ["apk"])).toBe("user apps, 1 picked by hand: App");
+  });
+
+  it("says a single day in the singular", () => {
+    expect(say({ user: true, updatedWithinDays: 1 }, ["apk"])).toBe("user apps, updated in the last day: App");
   });
 });

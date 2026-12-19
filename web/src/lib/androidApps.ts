@@ -1,6 +1,6 @@
 // What the Apps page of a phone works out before it draws a row: which apps a
 // filter and a search leave, and which words name a ready template.
-import type { AndroidApp, AppPart } from "./api";
+import type { AndroidApp, AppPart, AppSelector } from "./api";
 import type { TranslationKey } from "./i18n";
 
 export type AppFilter = "all" | "user" | "system" | "backedUp" | "notBackedUp";
@@ -56,4 +56,31 @@ export function toggled<T>(list: readonly T[], value: T): T[] {
 /** orderedParts puts parts in the order a restore needs them. */
 export function orderedParts(parts: readonly AppPart[]): AppPart[] {
   return APP_PARTS.filter((p) => parts.includes(p));
+}
+
+type Say = (key: TranslationKey, n?: number) => string;
+
+/** describeRule puts what a template covers and backs up into one sentence,
+ *  such as "user apps with label Banking, updated in the last 30 days: App and
+ *  Data". */
+export function describeRule(select: AppSelector, parts: readonly AppPart[], t: Say, lang: string): string {
+  const list = (items: string[], type: "conjunction" | "disjunction") => new Intl.ListFormat(lang, { type }).format(items);
+  const name = (select.nameContains ?? "").trim();
+  const tags = select.tags ?? [];
+  const picked = select.packages?.length ?? 0;
+  const scoped = select.user || select.system || name !== "" || tags.length > 0;
+
+  const bits: string[] = [];
+  if (scoped) {
+    let head = t(select.user && select.system ? "android.rule.both" : select.user ? "android.rule.user" : select.system ? "android.rule.system" : "android.rule.any");
+    if (name) head += " " + t("android.rule.named").replace("{name}", name);
+    if (tags.length > 0) head += " " + t("android.rule.label").replace("{labels}", list(tags, "disjunction"));
+    bits.push(head);
+  }
+  if (select.updatedWithinDays && scoped) bits.push(t("android.rule.days", select.updatedWithinDays));
+  if (picked > 0) bits.push(t("android.rule.picked").replace("{n}", String(picked)));
+
+  return t("android.rule.sentence")
+    .replace("{rule}", bits.join(", "))
+    .replace("{parts}", list(orderedParts(parts).map((p) => t(PART_KEY[p])), "conjunction"));
 }

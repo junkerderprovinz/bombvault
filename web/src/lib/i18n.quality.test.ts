@@ -32,6 +32,7 @@ const SAME_AS_EN_IS_FINE = new Set<string>([
   "storage.keep.pruneNowSection",
   "dbdump.versionLabel",
   "zfs.safety.row",
+  "android.rule.sentence",
 
   // Protocol and product names every locale writes in Latin script. Each also
   // appears untranslated in the locales' own surrounding prose.

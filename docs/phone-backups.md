@@ -28,6 +28,17 @@ A backup stops the app first, so nothing writes while its files are read. A rest
 
 ## Templates {#templates}
 
-A template is a named rule: which apps, which parts, where to and when. It covers all your apps, all system apps, apps you pick, or apps with a word in their name, in any mix. Apps you install later that fit the rule join the next run.
+A template is a named rule: which apps, which parts, where to and when. A rule can take your apps, system apps, apps with a word in their name, apps that carry a label and apps updated in the last few days. These narrow each other: "your apps with the label Banking, updated in the last 30 days" is exactly that. Apps you pick by hand always join, and the preview in the editor lists the installed apps the rule takes right now. Apps you install later that fit the rule join the next run. Each template card shows its rule as one sentence.
 
-Three templates come ready: **Apps only**, **Apps and data** and **Everything**. They cannot be changed, only copied. Each template keeps the last few backups of every part, three unless you say otherwise.
+Three templates come ready: **Apps only**, **Apps and data** and **Everything**. They cannot be changed, only copied. Each template keeps the last few backups of every part, three unless you say otherwise. Protected versions are kept on top of that.
+
+## Versions {#versions}
+
+Every backup of a part stays a version of the app until the keep rule ages it out. Open an app on the Apps page to see its versions with the part, the time and the size. Each version has a note, for example "before the update", and a switch to protect it. A protected version is never forgotten by the keep rule, however old it gets. BombVault marks its snapshot with the tag `protected` in the repository and removes the mark when you turn protection off. A storage location that is append-only refuses the mark and the cleanup alike, so nothing is forgotten there anyway.
+
+**Restore this version** puts that one part back, with the same second press as every restore.
+
+## Labels {#labels}
+
+An app can carry several labels, such as Banking or Work. Add them as chips in the details of an app. Labels are kept when an app is uninstalled, so a reinstalled app finds them again. Templates can pick apps by label, and a label matches in any case.
+

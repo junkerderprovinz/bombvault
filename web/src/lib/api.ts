@@ -9791,13 +9791,32 @@ export interface AndroidApp {
   lastBackup: number;
   bytes: number;
   parts: AppPart[];
+  labels?: string[];
+  /** When the phone installed or last updated the app, Unix milliseconds. */
+  updatedAt?: number;
+}
+
+/** AppVersion is one backup of one part of an app. */
+export interface AppVersion {
+  id: number;
+  package: string;
+  part: AppPart;
+  repo: string;
+  snapshot: string;
+  at: number;
+  bytes: number;
+  note: string;
+  protected: boolean;
 }
 
 export interface AppSelector {
-  user: boolean;
-  system: boolean;
+  user?: boolean;
+  system?: boolean;
   packages?: string[];
-  label?: string;
+  nameContains?: string;
+  tags?: string[];
+  updatedWithinDays?: number;
+  exclude?: string[];
 }
 
 export interface AppTemplate {
@@ -9851,4 +9870,34 @@ export function deleteAndroidTemplate(id: string): Promise<OkEnvelope> {
 /** POST /api/android/templates/{id}/run: back up what the template covers now. */
 export function runAndroidTemplate(id: string): Promise<OkEnvelope> {
   return fetchJSON(`/api/android/templates/${encodeURIComponent(id)}/run`, { method: "POST", body: "{}" });
+}
+
+/** GET /api/android/apps/{pkg}/versions: every backup of the app, newest first. */
+export function getAndroidVersions(pkg: string): Promise<OkEnvelope & { versions?: AppVersion[] }> {
+  return fetchJSON(`/api/android/apps/${encodeURIComponent(pkg)}/versions`);
+}
+
+/** PATCH /api/android/versions/{id}: the note and the protect flag of a version. */
+export function patchAndroidVersion(id: number, change: { note?: string; protected?: boolean }): Promise<OkEnvelope & { version?: AppVersion }> {
+  return fetchJSON(`/api/android/versions/${id}`, { method: "PATCH", body: JSON.stringify(change) });
+}
+
+/** POST /api/android/versions/{id}/restore: put this version back. */
+export function restoreAndroidVersion(id: number): Promise<OkEnvelope> {
+  return fetchJSON(`/api/android/versions/${id}/restore`, { method: "POST", body: "{}" });
+}
+
+/** PUT /api/android/apps/{pkg}/labels: replace the labels of an app. */
+export function setAndroidLabels(pkg: string, labels: string[]): Promise<OkEnvelope> {
+  return fetchJSON(`/api/android/apps/${encodeURIComponent(pkg)}/labels`, { method: "PUT", body: JSON.stringify({ labels }) });
+}
+
+/** GET /api/android/labels: every label in use. */
+export function getAndroidLabels(): Promise<OkEnvelope & { labels?: string[] }> {
+  return fetchJSON("/api/android/labels");
+}
+
+/** POST /api/android/templates/preview: the installed apps a rule takes. */
+export function previewAndroidTemplate(select: AppSelector): Promise<OkEnvelope & { apps?: { package: string; label: string; system: boolean }[] }> {
+  return fetchJSON("/api/android/templates/preview", { method: "POST", body: JSON.stringify({ select }) });
 }
