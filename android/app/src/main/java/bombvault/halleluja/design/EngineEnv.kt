@@ -55,13 +55,17 @@ internal val CERTIFICATE_DIRS = listOf(
  * The shell script that starts the engine as root. The variables go through su's
  * input and not its command line, which other processes can read. The engine
  * runs beside a reader of that input, so closing it ends the engine, also when
- * the app is killed.
+ * the app is killed. It starts in the init mount namespace where nsenter can
+ * enter it, because root managers give an app a namespace of its own that
+ * can lack /data/media or show a different /storage.
  */
 internal fun suScript(env: Map<String, String>, command: String, dir: String): String =
     env.entries.joinToString("") { "export ${it.key}=${quote(it.value)}\n" } +
         "cd ${quote(dir)}\n" +
         "exec 3<&0\n" +
-        "${quote(command)} &\n" +
+        "ns=\n" +
+        "if nsenter -t 1 -m -- true >/dev/null 2>&1; then ns='nsenter -t 1 -m --'; fi\n" +
+        "\$ns ${quote(command)} &\n" +
         "engine=\$!\n" +
         "( cat <&3 >/dev/null; kill -TERM \$engine 2>/dev/null ) &\n" +
         "wait \$engine\n" +

@@ -67,9 +67,19 @@ class EngineEnvTest {
         assertEquals("export A='1'", lines[0])
         assertEquals("export B='it'\\''s'", lines[1])
         assertTrue(script.contains("cd '/data/bv'\n"))
-        assertTrue(script.contains("'/lib/libbombvault.so' &\n"))
+        assertTrue(script.contains("\$ns '/lib/libbombvault.so' &\n"))
         assertTrue(script.contains("cat <&3"))
         assertTrue(script.endsWith("wait \$engine\nexit \$?\n"))
+    }
+
+    @Test
+    fun theRootScriptEntersTheInitMountNamespaceWhenItCan() {
+        val script = suScript(emptyMap(), "/lib/libbombvault.so", "/data/bv")
+        val probe = script.indexOf("if nsenter -t 1 -m -- true >/dev/null 2>&1; then ns='nsenter -t 1 -m --'; fi\n")
+        assertTrue(probe >= 0)
+        assertTrue(script.contains("ns=\n"))
+        assertTrue(script.indexOf("ns=\n") < probe)
+        assertTrue(probe < script.indexOf("\$ns '/lib/libbombvault.so' &"))
     }
 
     @Test

@@ -154,7 +154,7 @@ object Engine {
             if (log.length() > 0) log.renameTo(File(home(context), "engine.previous.log"))
             log.writeText("")
             val builder = if (root) {
-                ProcessBuilder("su")
+                ProcessBuilder(Root.command(context))
             } else {
                 ProcessBuilder(binary.absolutePath).directory(dataDir(context)).also { it.environment().putAll(env) }
             }

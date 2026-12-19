@@ -17,21 +17,70 @@ internal fun parseRootProbe(finished: Boolean, output: String): RootState = when
     else -> RootState.Denied
 }
 
+/** What one try of a su binary came to. */
+internal sealed interface SuAnswer {
+    /** Nothing could be started under that name. */
+    data object Missing : SuAnswer
+
+    class Said(val finished: Boolean, val output: String) : SuAnswer
+}
+
+/** The outcome of looking for a su that gives root, with the command that did. */
+internal class SuFound(val state: RootState, val command: String?)
+
+/**
+ * Where the root managers put their su. Some of them, such as KernelSU and
+ * APatch, show it only to apps they allowed, so a plain su on the path
+ * is tried first and the absolute ones after it.
+ */
+internal val SU_CANDIDATES = listOf(
+    "su",
+    "/system/bin/su",
+    "/system/xbin/su",
+    "/sbin/su",
+    "/debug_ramdisk/su",
+    "/data/adb/ksu/bin/su",
+    "/data/adb/ap/bin/su",
+    "/su/bin/su",
+)
+
+internal fun suOrder(remembered: String?): List<String> =
+    listOfNotNull(remembered) + SU_CANDIDATES.filter { it != remembered }
+
+/**
+ * Asks each su in turn until one gives uid 0. A su that refuses outright does
+ * not end the search, since another manager may answer on another path, but a
+ * prompt nobody answered does, so the person is not made to wait once per path.
+ */
+internal fun findSu(remembered: String?, ask: (String) -> SuAnswer): SuFound {
+    var refused = false
+    for (command in suOrder(remembered)) {
+        val answer = ask(command)
+        if (answer !is SuAnswer.Said) continue
+        when (parseRootProbe(answer.finished, answer.output)) {
+            RootState.Granted -> return SuFound(RootState.Granted, command)
+            else -> {
+                refused = true
+                if (!answer.finished) break
+            }
+        }
+    }
+    return SuFound(if (refused) RootState.Denied else RootState.Absent, null)
+}
+
 /**
  * Root for the engine, when the phone has it. The probe makes the root manager
- * ask the person, and Magisk shows a toast on every grant, so the answer is
- * kept until the person asks again.
+ * ask the person, and some of them show a toast on every grant, so the answer
+ * is kept until the person asks again.
  */
 object Root {
     private const val PREFS = "engine"
     private const val STATE = "rootState"
     private const val USE = "useRoot"
+    private const val SU = "suCommand"
 
-    /** Magisk gives the person ten seconds to answer its first prompt. */
+    /** A root manager gives the person ten seconds to answer its first prompt. */
     private const val WAIT_S = 12L
-
-    /** Where root managers put su beside the folders of PATH. */
-    private const val SU_DIRS = "/system/bin:/system/xbin:/sbin:/su/bin:/debug_ramdisk:/product/bin:/vendor/bin"
 
     private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
@@ -39,20 +88,18 @@ object Root {
     fun known(context: Context): RootState? =
         prefs(context).getString(STATE, null)?.let { name -> RootState.entries.firstOrNull { it.name == name } }
 
-    /**
-     * Whether the switch is worth showing. Looking for the file asks nobody,
-     * so the root manager's prompt waits for the person to turn root on.
-     */
-    fun offered(context: Context): Boolean =
-        known(context) != RootState.Absent && suOnPath((System.getenv("PATH") ?: "") + ":" + SU_DIRS)
-
     fun enabled(context: Context): Boolean = prefs(context).getBoolean(USE, false) && known(context) == RootState.Granted
+
+    /** The su that gave root last time, for starting the engine through it. */
+    fun command(context: Context): String = prefs(context).getString(SU, null) ?: "su"
 
     /** Runs su, which blocks while a root manager waits for the person, so never on the main thread. */
     fun probe(context: Context): RootState {
-        val state = run()
-        prefs(context).edit().putString(STATE, state.name).apply()
-        return state
+        val found = findSu(prefs(context).getString(SU, null), ::trySu)
+        prefs(context).edit().putString(STATE, found.state.name).apply {
+            if (found.command != null) putString(SU, found.command)
+        }.apply()
+        return found.state
     }
 
     /** Turns root on or off, and asks su first when it is turned on. Returns whether root is on now. */
@@ -62,15 +109,12 @@ object Root {
         return granted
     }
 
-    private fun run(): RootState = try {
-        val process = ProcessBuilder("su", "-c", "id").redirectErrorStream(true).start()
+    private fun trySu(command: String): SuAnswer = try {
+        val process = ProcessBuilder(command, "-c", "id").redirectErrorStream(true).start()
         val finished = process.waitFor(WAIT_S, TimeUnit.SECONDS)
         if (!finished) process.destroy()
-        parseRootProbe(finished, if (finished) process.inputStream.bufferedReader().readText() else "")
+        SuAnswer.Said(finished, if (finished) process.inputStream.bufferedReader().readText() else "")
     } catch (_: IOException) {
-        RootState.Absent
+        SuAnswer.Missing
     }
 }
-
-internal fun suOnPath(path: String): Boolean =
-    path.split(':').filter { it.isNotEmpty() }.any { java.io.File(it, "su").canExecute() }
