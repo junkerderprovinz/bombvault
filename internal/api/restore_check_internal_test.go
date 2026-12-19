@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"path"
 	"path/filepath"
 	"runtime"
 	"slices"
@@ -28,7 +29,10 @@ type checkEngine struct {
 	openErr error
 	snaps   []restic.Snapshot
 	preview map[string][]restic.PreviewItem
-	hook    func(ctx context.Context) error
+	// zeroFiles names the empty files of the snapshot by their base name;
+	// any other path HoldsFile is asked about is a folder.
+	zeroFiles map[string]bool
+	hook      func(ctx context.Context) error
 	steps   []restic.PreviewStep
 	size    int64
 }
@@ -43,8 +47,8 @@ func (e *checkEngine) StatsRestoreSize(context.Context, string, string, restic.M
 	return 1, e.size, nil
 }
 
-func (e *checkEngine) HoldsFile(context.Context, string, string, string, restic.Mode) (bool, error) {
-	return false, nil
+func (e *checkEngine) HoldsFile(_ context.Context, _, _, p string, _ restic.Mode) (bool, error) {
+	return e.zeroFiles[path.Base(p)], nil
 }
 
 func (e *checkEngine) RestorePreview(ctx context.Context, _ string, st restic.PreviewStep, _ restic.Mode, onItem func(restic.PreviewItem)) error {
@@ -552,6 +556,25 @@ func TestCheckRestoreDoesNotCountAnEmptyFolderThatIsAlreadyThere(t *testing.T) {
 	res := f.check(t, RestoreCheckRequest{Kind: checkContainer, Name: "plex", SnapshotID: "aaaa1111"})
 	if res.Plan.Added != 0 || len(res.Plan.Files) != 0 {
 		t.Fatalf("plan = %+v", res.Plan)
+	}
+}
+
+func TestCheckRestoreCountsFilesNotAnEmptyFolderThatIsNotThereYet(t *testing.T) {
+	dir := filepath.ToSlash(t.TempDir())
+	eng := &checkEngine{zeroFiles: map[string]bool{"zero.txt": true}}
+	eng.preview = map[string][]restic.PreviewItem{dir + "/into": {
+		{Action: "restored", Item: "/photo.jpg", Size: 5},
+		{Action: "restored", Item: "/zero.txt"},
+		{Action: "restored", Item: "/empty"},
+	}}
+	svc := &Service{cfg: config.Config{HostMountRoot: dir, HostSourceRoot: "/mnt/user"}, engine: eng}
+	sc := restoreScope{steps: []restic.PreviewStep{{SnapshotID: "aaaa1111", Subtree: "/host/user/photos", Target: dir + "/into"}}}
+	plan, _, err := svc.previewRestore(context.Background(), sc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if plan.Added != 2 || len(plan.Files) != 2 {
+		t.Fatalf("plan = %+v", plan)
 	}
 }
 

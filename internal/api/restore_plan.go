@@ -40,6 +40,11 @@ func withPreviewBudget(ctx context.Context, d time.Duration) context.Context {
 // planListCap is how many paths of each kind of change the plan lists.
 const planListCap = 200
 
+// planFolderLookups is how many empty items of a dry run are looked up in the
+// snapshot to tell an empty folder from an empty file. Past it they count as
+// files, which only overstates the number of new files.
+const planFolderLookups = 100
+
 // changeExtra is the plan's own kind of change next to the definition's: a
 // path that is there now and not in the backup, which the restore leaves alone.
 const changeExtra = "extra"
@@ -139,6 +144,7 @@ func (s *Service) previewRestore(ctx context.Context, sc restoreScope) (RestoreP
 	}
 	pctx, cancel := context.WithTimeout(ctx, budget)
 	defer cancel()
+	lookups := 0
 	for _, st := range sc.steps {
 		// A target the restore adds nothing to still gets its free space shown.
 		target := st.Target
@@ -173,6 +179,14 @@ func (s *Service) previewRestore(ctx context.Context, sc restoreScope) (RestoreP
 				// empty one has no contents to give it away.
 				if fi, err := os.Lstat(p); err == nil && fi.IsDir() {
 					return
+				}
+				// A folder with nothing in it that is not there yet looks like an
+				// empty file, so only those are looked up in the snapshot.
+				if it.Size == 0 && lookups < planFolderLookups {
+					lookups++
+					if file, err := s.engine.HoldsFile(pctx, sc.ref.repo, st.SnapshotID, path.Join(st.Subtree, it.Item), sc.ref.mode); err == nil && !file {
+						return
+					}
 				}
 				plan.Added++
 				need[target] += it.Size
