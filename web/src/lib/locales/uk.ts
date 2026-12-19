@@ -350,8 +350,6 @@ const uk: Partial<Translations> = {
   "settings.labels.buttons": "Кнопки",
   "settings.labels.sidebar": "Бічна панель",
   "settings.labels.tabs": "Вкладки",
-  "settings.labels.bottombar": "Нижня панель",
-  "settings.axisBottombarHint": "Впливає лише на макет телефону.",
   "settings.axisSidebarHint": "Впливає лише на макет комп'ютера.",
   "settings.labels.mode.text": "Текст",
   "settings.labels.mode.textGlyph": "Текст і символ",

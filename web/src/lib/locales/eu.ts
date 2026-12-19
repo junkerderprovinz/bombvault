@@ -1303,8 +1303,6 @@ const eu: Partial<Translations> = {
   "settings.labels.buttons": "Botoiak",
   "settings.labels.sidebar": "Alboko barra",
   "settings.labels.tabs": "Fitxak",
-  "settings.labels.bottombar": "Beheko barra",
-  "settings.axisBottombarHint": "Telefonoaren diseinuari bakarrik eragiten dio.",
   "settings.axisSidebarHint": "Mahaigaineko diseinuari bakarrik eragiten dio.",
   "settings.labels.mode.text": "Testua",
   "settings.labels.mode.textGlyph": "Testua eta ikurra",

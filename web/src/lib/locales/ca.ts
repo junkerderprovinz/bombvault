@@ -1303,8 +1303,6 @@ const ca: Partial<Translations> = {
   "settings.labels.buttons": "Botons",
   "settings.labels.sidebar": "Barra lateral",
   "settings.labels.tabs": "Pestanyes",
-  "settings.labels.bottombar": "Barra inferior",
-  "settings.axisBottombarHint": "Només afecta la disposició del telèfon.",
   "settings.axisSidebarHint": "Només afecta la disposició d'escriptori.",
   "settings.labels.mode.text": "Text",
   "settings.labels.mode.textGlyph": "Text i símbol",

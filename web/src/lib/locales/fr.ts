@@ -350,8 +350,6 @@ const fr: Partial<Translations> = {
   "settings.labels.buttons": "Boutons",
   "settings.labels.sidebar": "Barre latérale",
   "settings.labels.tabs": "Onglets",
-  "settings.labels.bottombar": "Barre inférieure",
-  "settings.axisBottombarHint": "Concerne uniquement la mise en page du téléphone.",
   "settings.axisSidebarHint": "Concerne uniquement la mise en page du bureau.",
   "settings.labels.mode.text": "Texte",
   "settings.labels.mode.textGlyph": "Texte et symbole",

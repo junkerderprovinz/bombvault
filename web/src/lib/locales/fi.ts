@@ -350,8 +350,6 @@ const fi: Partial<Translations> = {
   "settings.labels.buttons": "Painikkeet",
   "settings.labels.sidebar": "Sivupalkki",
   "settings.labels.tabs": "Välilehdet",
-  "settings.labels.bottombar": "Alapalkki",
-  "settings.axisBottombarHint": "Koskee vain puhelinasettelua.",
   "settings.axisSidebarHint": "Koskee vain työpöytäasettelua.",
   "settings.labels.mode.text": "Teksti",
   "settings.labels.mode.textGlyph": "Teksti ja symboli",

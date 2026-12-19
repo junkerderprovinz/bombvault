@@ -350,8 +350,6 @@ const da: Partial<Translations> = {
   "settings.labels.buttons": "Knapper",
   "settings.labels.sidebar": "Sidepanel",
   "settings.labels.tabs": "Faner",
-  "settings.labels.bottombar": "Bundpanel",
-  "settings.axisBottombarHint": "Påvirker kun telefonlayoutet.",
   "settings.axisSidebarHint": "Påvirker kun skrivebordslayoutet.",
   "settings.labels.mode.text": "Tekst",
   "settings.labels.mode.textGlyph": "Tekst og symbol",

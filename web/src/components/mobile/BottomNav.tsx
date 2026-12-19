@@ -29,27 +29,18 @@
 // belongs to one of the sheet's entries, so someone on such a page still sees
 // where they are.
 //
-// Label axis: the bar has its own axis in the control label engine
-// ("bottombar", lib/controls.ts); the same four modes as buttons/sidebar/
-// tabs, consumed here the way Sidebar consumes "sidebar": hiding modes gate
-// the caption under the glyph while the label survives as the slot's
-// aria-label and opens the tip bubble, never as nothing. "reactive" pairs with the
-// coarse-pointer at-rest reveal rules in index.css (a tap fires before any
-// hover state can exist on a touch screen, so a reactive bar slot reads as
-// text at rest under coarse pointers and reveals on hover/focus on fine
-// ones). The bar's own height is the static h-14 in every mode; the height
-// never follows the label mode, which is what keeps the shell's chrome
-// geometry stable across the whole settings surface. Below 45rem the bar is
-// in glyph mode whatever the setting says: a fifth of a phone holds no
-// page name in German, Greek or a dozen other languages, and a bar that
-// switched by language would look different on the same phone.
+// The bar shows glyphs only, at every width and whatever the label settings
+// say: a fifth of a phone holds no page name in German, Greek or a dozen other
+// languages, and a bar that switched by language would look different on the
+// same phone. Each slot's word is its aria-label and opens the tip bubble. The
+// bar's own height is the static h-14.
 //
 // Colour engine: every slot carries `glim-hue` + `hueVars(i)`
 // exactly like a Sidebar row; position i being the slot's own rank among
 // the slots actually rendered, so hiding a gated slot shifts later slots
 // the same way a hidden Sidebar tab does. The active slot adds
-// `glim-active` and fills with the accent edge to edge, and every mark on
-// it (caption and glyph alike) takes the ink paired to that fill via
+// `glim-active` and fills with the accent edge to edge, and the glyph
+// takes the ink paired to that fill via
 // ordinary currentColor inheritance; resting slots stay tinted by their own
 // hue. Accent-coloured text on the bar ground reads as a link, not as a
 // selection; filled is how this language says "selected" (anchored on
@@ -71,7 +62,7 @@
 // duplicate history entry. The scroller is Layout's <main id="bv-main">, so
 // the mechanism is passed down from Layout as a prop and nothing here queries
 // the DOM for it.
-import { useState, useSyncExternalStore, type CSSProperties, type MouseEvent } from "react";
+import { useState, type CSSProperties, type MouseEvent } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import type { Settings } from "../../lib/api";
 import { useT } from "../../lib/i18n";
@@ -79,9 +70,7 @@ import { barDestinations, moreDestinations, onDestination, type NavDestination }
 import { useDesktopApp } from "../../lib/usePlatform";
 import { useNavCounts, type NavCount as Count } from "../../lib/navCounts";
 import { useNavPins } from "../../lib/navPins";
-import { hidesLabel, labelWidth, type LabelMode } from "../../lib/controls";
 import { hueVars } from "../../lib/appearance";
-import { useLabelMode } from "../../lib/useLabelMode";
 import { useLogoBursting } from "../../lib/useLogoHold";
 import { useTipBubble } from "../../lib/useTipBubble";
 import { IconMore } from "../navGlyphs";
@@ -104,40 +93,15 @@ export interface BottomNavProps {
   scrollMainToTop: () => void;
 }
 
-// One bar slot, destination or More trigger alike: the glyph box over the
-// caption, and the full 56px (h-14) row as the touch target; comfortably over
-// the 44px floor. The side padding keeps two neighbouring captions apart even
-// when both fill their slots. The press scale reads the motion-engine token,
-// so the app's motion levels govern it (--motion-press-scale is 1 at "off":
-// no scale at all there).
+// One bar slot, destination or More trigger alike: the glyph box centred in the
+// full 56px (h-14) row, which is the touch target and sits comfortably over the
+// 44px floor. The press scale reads the motion-engine token, so the app's
+// motion levels govern it (--motion-press-scale is 1 at "off": no scale at
+// all there).
 const slotBase =
-  "glim-bar-slot flex min-w-11 flex-col items-center justify-center gap-1 px-0.75 text-caption motion-safe:active:scale-[var(--motion-press-scale)]";
+  "glim-bar-slot flex min-w-11 items-center justify-center px-0.75 motion-safe:active:scale-[var(--motion-press-scale)]";
 
-// The caption is already at the smallest size of the type scale and stays on
-// one line; the ellipsis only catches a name longer than any the locales hold.
-const caption = "max-w-full truncate";
-
-// The glyph box: 24px under a caption, 28px when the glyph stands alone.
-function glyphBox(alone: boolean): string {
-  return alone
-    ? "relative flex h-7 w-7 items-center justify-center rounded-control [&_svg]:h-7 [&_svg]:w-7"
-    : "relative flex h-6 w-6 items-center justify-center rounded-control [&_svg]:h-6 [&_svg]:w-6";
-}
-
-// From this width every page name in every language fits its slot on one
-// line: the longest, Greek's "Αντίγραφα ασφαλείας", needs 130px of a slot
-// that is a fifth of the bar.
-const NAMES_FIT_QUERY = "(min-width: 45rem)";
-
-function subscribeNamesFit(onChange: () => void): () => void {
-  const mql = window.matchMedia(NAMES_FIT_QUERY);
-  mql.addEventListener("change", onChange);
-  return () => mql.removeEventListener("change", onChange);
-}
-
-function useNamesFit(): boolean {
-  return useSyncExternalStore(subscribeNamesFit, () => window.matchMedia(NAMES_FIT_QUERY).matches, () => true);
-}
+const glyphBox = "relative flex h-7 w-7 items-center justify-center rounded-control [&_svg]:h-7 [&_svg]:w-7";
 
 // barVars places a slot in the bar: its rainbow hue, and its turn and first
 // direction in the shake the overview's logo sends through the bar when it
@@ -157,18 +121,10 @@ export function BottomNav({ settings, authEnabled, relayed = false, scrollMainTo
   const desktop = useDesktopApp();
   const slots = barDestinations(settings, pins, desktop);
   const counts = useNavCounts();
-  // The bar's own label axis (see the header): hiding modes gate the caption,
-  // reactive pairs with index.css's coarse-pointer at-rest reveal.
-  const axisMode = useLabelMode("bottombar");
-  const labelMode = useNamesFit() ? axisMode : "glyph";
-  const showLabel = !hidesLabel(labelMode);
-  const reactive = labelMode === "reactive";
   // The trigger is filled for the pages its sheet leads to, including the
   // pages below them, which is what NavLink does for the slots.
   const moreActive = moreDestinations(settings, pins, desktop).some((d) => onDestination(location.pathname, d));
-  // The More trigger's bubble: worded only in hiding modes, the same rule
-  // the sidebar's rows follow (reactive mode brings the word back on hover).
-  const moreTip = useTipBubble(showLabel || reactive ? undefined : t("nav.more"));
+  const moreTip = useTipBubble(t("nav.more"));
   const anomalyDot = (settings?.anomalyEnabled ?? false) && counts.anomalies.value > 0;
   const quaking = useLogoBursting();
 
@@ -221,10 +177,8 @@ export function BottomNav({ settings, authEnabled, relayed = false, scrollMainTo
         {/* h-14 static height: svh semantics by construction; a fixed-height
             row never resizes when the dynamic viewport does (browser chrome,
             keyboard), which is the property that keeps the bar visible: static
-            chrome sizes against svh semantics, in every label mode. The
-            slots share the width equally whatever their captions say, so the
-            filled slot is as wide as the others and no caption can push its
-            neighbour against the next one. */}
+            chrome sizes against svh semantics. The slots share the width
+            equally, so the filled slot is as wide as the others. */}
         <div className="grid h-14 auto-cols-fr grid-flow-col">
           {slots.map((d, i) => (
             <BarSlot
@@ -232,22 +186,21 @@ export function BottomNav({ settings, authEnabled, relayed = false, scrollMainTo
               destination={d}
               hueIndex={i}
               count={d.count && counts[d.count]}
-              labelMode={labelMode}
               onTap={(e) => tapDestination(e, d.to)}
             />
           ))}
           {/* The More trigger: a disclosure that opens a dialog, so it
               announces haspopup/expanded; its hue position follows the
               enabled destination slots, exactly like the rail's own counter.
-              In hiding modes its name lives in the aria-label and opens the
-              same tip bubble the sidebar's rows use; the native title is the
-              mechanism useTipBubble exists to replace. */}
+              Its name lives in the aria-label and opens the same tip bubble
+              the sidebar's rows use; the native title is the mechanism
+              useTipBubble exists to replace. */}
           <button
             type="button"
             ref={moreTip.ref}
             data-new-way="more"
             onClick={() => setMoreOpenOn(location.pathname)}
-            aria-label={showLabel ? undefined : t("nav.more")}
+            aria-label={t("nav.more")}
             aria-describedby={moreTip.describedBy}
             {...moreTip.handlers}
             aria-haspopup="dialog"
@@ -258,17 +211,12 @@ export function BottomNav({ settings, authEnabled, relayed = false, scrollMainTo
             // is the only signal, and a screen reader or forced-colors user
             // has none.
             aria-current={moreActive ? "true" : undefined}
-            className={`${slotBase} rounded-control ${reactive && !showLabel ? "glim-reactive" : ""} glim-hue glim-hue-icon ${moreActive ? "bg-accent text-accentContrast glim-active" : "text-stone-textMuted"}`}
-            style={
-              {
-                ...barVars(slots.length),
-                ...(reactive && !showLabel ? { "--reactive-chars": labelWidth(t("nav.more")) } : {}),
-              } as CSSProperties
-            }
+            className={`${slotBase} rounded-control glim-hue glim-hue-icon ${moreActive ? "bg-accent text-accentContrast glim-active" : "text-stone-textMuted"}`}
+            style={barVars(slots.length)}
           >
             {/* The 16px generated glyph scales up to the box, the same
                 scaling the rail applies. */}
-            <span className={glyphBox(labelMode === "glyph")}>
+            <span className={glyphBox}>
               <IconMore />
               {anomalyDot && (
                 <span
@@ -277,11 +225,6 @@ export function BottomNav({ settings, authEnabled, relayed = false, scrollMainTo
                   className={`absolute -end-0.5 -top-0.5 h-2 w-2 rounded-full ${counts.anomalies.tone === "fail" ? "bg-statusFailSolid" : "bg-statusWarnSolid"}`}
                 />
               )}
-            </span>
-            <span
-              className={showLabel ? caption : reactive ? "max-w-full truncate glim-label-reactive" : "sr-only"}
-            >
-              {t("nav.more")}
             </span>
           </button>
           {moreTip.bubble}
@@ -307,37 +250,27 @@ export function BottomNav({ settings, authEnabled, relayed = false, scrollMainTo
 // `hueIndex` (the caller's render-order rank, Sidebar's nextHue() semantics),
 // and `glim-active` joins only the filled branch so index.css's
 // `.glim-hue-icon:not(.glim-active)` guard leaves the filled slot's ink to
-// currentColor; the rail's exact convention. The label mode comes from the
-// bar's own "bottombar" axis: hiding modes keep the caption in the DOM but
-// out of view (sr-only); or reveal-on-hover in reactive mode; while the
-// aria-label and the tip bubble carry the slot's name, so a glyph-mode
-// bar never becomes eleven unnamed pictures.
+// currentColor; the rail's exact convention. The word is the aria-label and
+// the tip bubble, so a bar of pictures is never unnamed.
 function BarSlot({
   destination,
   hueIndex,
   count,
-  labelMode,
   onTap,
 }: {
   destination: NavDestination;
   hueIndex: number;
   count?: Count;
-  labelMode: LabelMode;
   onTap: (e: MouseEvent) => void;
 }) {
   const { t } = useT();
   const Icon = destination.icon;
   const label = t(destination.labelKey);
-  const showLabel = !hidesLabel(labelMode);
-  const reactive = labelMode === "reactive";
-  // A slot whose caption is hidden names itself in the tip bubble, the
-  // sidebar row's own mechanism; reactive mode needs none, since hovering
-  // brings the word back.
-  const tooltip = useTipBubble(showLabel || reactive ? undefined : label);
+  const tooltip = useTipBubble(label);
   const counted = count && count.value > 0 ? count : undefined;
-  // An aria-label replaces what the slot contains, the figure included, so a
-  // slot without a caption says both.
-  const hiddenName = counted ? `${label}, ${counted.label}` : label;
+  // An aria-label replaces what the slot contains, the figure included, so the
+  // name says both.
+  const name = counted ? `${label}, ${counted.label}` : label;
   const here = onDestination(useLocation().pathname, destination);
   return (
     <>
@@ -345,44 +278,24 @@ function BarSlot({
         to={destination.to}
         onClick={onTap}
         ref={tooltip.ref}
-        aria-label={showLabel ? undefined : hiddenName}
+        aria-label={name}
         aria-describedby={tooltip.describedBy}
         {...tooltip.handlers}
         className={({ isActive }) =>
-          `${slotBase} rounded-control ${reactive && !showLabel ? "glim-reactive" : ""} glim-hue glim-hue-icon ${isActive || here ? "bg-accent text-accentContrast glim-active" : "text-stone-textMuted"}`
+          `${slotBase} rounded-control glim-hue glim-hue-icon ${isActive || here ? "bg-accent text-accentContrast glim-active" : "text-stone-textMuted"}`
         }
-        style={
-          {
-            ...barVars(hueIndex),
-            ...(reactive && !showLabel ? { "--reactive-chars": labelWidth(label) } : {}),
-          } as CSSProperties
-        }
+        style={barVars(hueIndex)}
       >
-        {({ isActive }) => (
-          <>
-            {/* The fill is the slot's, edge to edge; glyph and caption sit on
-                the accent fill and both take the ink it was paired with
-                (text-accentContrast): glyphs draw fill="currentColor" per
-                navGlyphs' contract, so no svg utility is needed. Anchored on
-                .glim-coin-tile.glim-active / .glim-hue-icon in index.css;
-                filled is how this language says "this one is selected". The
-                fill is paint-only: no padding, height, width or gap token
-                changed, which is what keeps the narrow-viewport no-overflow
-                asserts and the 44px touch floor true by construction. */}
-            <span className={glyphBox(labelMode === "glyph")}>
-              <Icon />
-              {counted && (
-                <NavCount count={counted} quiet size="corner" className="absolute -end-2.5 -top-1" />
-              )}
-            </span>
-            {/* 400 rest, 600 active; the caption's two sanctioned weights. */}
-            <span
-              className={`${isActive || here ? "font-semibold" : ""} ${showLabel ? caption : reactive ? "max-w-full truncate glim-label-reactive" : "sr-only"}`}
-            >
-              {label}
-            </span>
-          </>
-        )}
+        {/* The fill is the slot's, edge to edge; the glyph sits on it and
+            takes the ink it was paired with (text-accentContrast): glyphs draw
+            fill="currentColor" per navGlyphs' contract, so no svg utility is
+            needed. The fill is paint-only: no padding, height or width token
+            changes with it, which keeps the narrow-viewport no-overflow asserts
+            and the 44px touch floor true by construction. */}
+        <span className={glyphBox}>
+          <Icon />
+          {counted && <NavCount count={counted} quiet size="corner" className="absolute -end-2.5 -top-1" />}
+        </span>
       </NavLink>
       {tooltip.bubble}
     </>

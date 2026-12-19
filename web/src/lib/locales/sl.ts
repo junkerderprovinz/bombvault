@@ -1301,8 +1301,6 @@ const sl: Partial<Translations> = {
   "settings.labels.buttons": "Gumbi",
   "settings.labels.sidebar": "Stranska vrstica",
   "settings.labels.tabs": "Zavihki",
-  "settings.labels.bottombar": "Spodnja vrstica",
-  "settings.axisBottombarHint": "Vpliva samo na postavitev telefona.",
   "settings.axisSidebarHint": "Vpliva samo na namizno postavitev.",
   "settings.labels.mode.text": "Besedilo",
   "settings.labels.mode.textGlyph": "Besedilo in simbol",

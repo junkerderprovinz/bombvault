@@ -350,8 +350,6 @@ const sv: Partial<Translations> = {
   "settings.labels.buttons": "Knappar",
   "settings.labels.sidebar": "Sidofält",
   "settings.labels.tabs": "Flikar",
-  "settings.labels.bottombar": "Nedre fält",
-  "settings.axisBottombarHint": "Påverkar endast telefonlayouten.",
   "settings.axisSidebarHint": "Påverkar endast skrivbordslayouten.",
   "settings.labels.mode.text": "Text",
   "settings.labels.mode.textGlyph": "Text och symbol",

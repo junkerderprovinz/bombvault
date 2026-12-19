@@ -1303,8 +1303,6 @@ const sk: Partial<Translations> = {
   "settings.labels.buttons": "Tlačidlá",
   "settings.labels.sidebar": "Bočný panel",
   "settings.labels.tabs": "Karty",
-  "settings.labels.bottombar": "Spodný panel",
-  "settings.axisBottombarHint": "Vzťahuje sa iba na rozloženie telefónu.",
   "settings.axisSidebarHint": "Vzťahuje sa iba na rozloženie na počítači.",
   "settings.labels.mode.text": "Text",
   "settings.labels.mode.textGlyph": "Text a symbol",

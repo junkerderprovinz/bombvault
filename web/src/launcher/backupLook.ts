@@ -13,7 +13,6 @@ const LOOK_KEYS: readonly string[] = [
   "bv-accent-device",
   "bv-labels-sidebar",
   "bv-labels-tabs",
-  "bv-labels-bottombar",
   "bv-app-look-local",
 ];
 

@@ -165,7 +165,7 @@ it("sets each label axis in a row of its own, the name at the start and its sele
   await renderAt("/settings/look");
   await screen.findByRole("heading", { name: new RegExp(`^${en["settings.labels"]}`) });
   const card = document.querySelector<HTMLElement>(`[data-search-card="${en["settings.labels"]}"]`)!;
-  for (const axis of ["buttons", "sidebar", "tabs", "bottombar"] as const) {
+  for (const axis of ["buttons", "sidebar", "tabs"] as const) {
     const name = en[`settings.labels.${axis}`];
     const selector = within(card).getByRole("tablist", { name });
     const row = selector.closest(".justify-between")!;

@@ -350,8 +350,6 @@ const cs: Partial<Translations> = {
   "settings.labels.buttons": "Tlačítka",
   "settings.labels.sidebar": "Postranní panel",
   "settings.labels.tabs": "Karty",
-  "settings.labels.bottombar": "Spodní panel",
-  "settings.axisBottombarHint": "Ovlivňuje pouze rozložení telefonu.",
   "settings.axisSidebarHint": "Ovlivňuje pouze rozložení na počítači.",
   "settings.labels.mode.text": "Text",
   "settings.labels.mode.textGlyph": "Text a symbol",

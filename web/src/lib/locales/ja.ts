@@ -350,8 +350,6 @@ const ja: Partial<Translations> = {
   "settings.labels.buttons": "ボタン",
   "settings.labels.sidebar": "サイドバー",
   "settings.labels.tabs": "タブ",
-  "settings.labels.bottombar": "ボトムバー",
-  "settings.axisBottombarHint": "スマートフォンのレイアウトにのみ適用されます。",
   "settings.axisSidebarHint": "デスクトップのレイアウトにのみ適用されます。",
   "settings.labels.mode.text": "文字",
   "settings.labels.mode.textGlyph": "文字と記号",

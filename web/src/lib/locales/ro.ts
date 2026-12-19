@@ -347,8 +347,6 @@ const ro: Partial<Translations> = {
   "settings.labels.buttons": "Butoane",
   "settings.labels.sidebar": "Bară laterală",
   "settings.labels.tabs": "File",
-  "settings.labels.bottombar": "Bară inferioară",
-  "settings.axisBottombarHint": "Se aplică doar aspectului de telefon.",
   "settings.axisSidebarHint": "Se aplică doar aspectului de desktop.",
   "settings.labels.mode.text": "Text",
   "settings.labels.mode.textGlyph": "Text și simbol",

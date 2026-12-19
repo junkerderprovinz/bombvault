@@ -347,8 +347,6 @@ const pt: Partial<Translations> = {
   "settings.labels.buttons": "Botões",
   "settings.labels.sidebar": "Barra lateral",
   "settings.labels.tabs": "Separadores",
-  "settings.labels.bottombar": "Barra inferior",
-  "settings.axisBottombarHint": "Afeta apenas o esquema do telefone.",
   "settings.axisSidebarHint": "Afeta apenas o esquema do computador.",
   "settings.labels.mode.text": "Texto",
   "settings.labels.mode.textGlyph": "Texto e símbolo",

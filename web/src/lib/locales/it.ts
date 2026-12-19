@@ -350,8 +350,6 @@ const it: Partial<Translations> = {
   "settings.labels.buttons": "Pulsanti",
   "settings.labels.sidebar": "Barra laterale",
   "settings.labels.tabs": "Schede",
-  "settings.labels.bottombar": "Barra inferiore",
-  "settings.axisBottombarHint": "Interessa solo il layout del telefono.",
   "settings.axisSidebarHint": "Interessa solo il layout desktop.",
   "settings.labels.mode.text": "Testo",
   "settings.labels.mode.textGlyph": "Testo e simbolo",

@@ -350,8 +350,6 @@ const zh: Partial<Translations> = {
   "settings.labels.buttons": "按钮",
   "settings.labels.sidebar": "侧边栏",
   "settings.labels.tabs": "标签页",
-  "settings.labels.bottombar": "底栏",
-  "settings.axisBottombarHint": "仅影响手机布局。",
   "settings.axisSidebarHint": "仅影响桌面布局。",
   "settings.labels.mode.text": "文字",
   "settings.labels.mode.textGlyph": "文字和符号",

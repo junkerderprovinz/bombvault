@@ -1303,8 +1303,6 @@ const is: Partial<Translations> = {
   "settings.labels.buttons": "Hnappar",
   "settings.labels.sidebar": "Hliðarstika",
   "settings.labels.tabs": "Flipar",
-  "settings.labels.bottombar": "Neðri stika",
-  "settings.axisBottombarHint": "Gildir aðeins um útlit símans.",
   "settings.axisSidebarHint": "Gildir aðeins um útlit skjáborðsins.",
   "settings.labels.mode.text": "Texti",
   "settings.labels.mode.textGlyph": "Texti og tákn",

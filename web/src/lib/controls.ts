@@ -35,22 +35,20 @@ export function hidesLabel(mode: LabelMode): boolean {
 }
 
 /** The axes as a list, so the settings card can iterate over them. */
-export type ControlAxis = "buttons" | "sidebar" | "tabs" | "bottombar";
+export type ControlAxis = "buttons" | "sidebar" | "tabs";
 
-export const CONTROL_AXES: ControlAxis[] = ["buttons", "sidebar", "tabs", "bottombar"];
+export const CONTROL_AXES: ControlAxis[] = ["buttons", "sidebar", "tabs"];
 
 const STORAGE_KEY: Record<ControlAxis, string> = {
   buttons: "bv-labels-buttons",
   sidebar: "bv-labels-sidebar",
   tabs: "bv-labels-tabs",
-  bottombar: "bv-labels-bottombar",
 };
 
 const ATTRIBUTE: Record<ControlAxis, string> = {
   buttons: "data-labels-buttons",
   sidebar: "data-labels-sidebar",
   tabs: "data-labels-tabs",
-  bottombar: "data-labels-bottombar",
 };
 
 /** DEFAULT is "textGlyph" on every axis: buttons with a label, sidebar rows
