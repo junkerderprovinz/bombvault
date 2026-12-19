@@ -1949,6 +1949,7 @@ const hr: Partial<Translations> = {
   "pairing.ownKeyTip": "Kad ova instanca čeka odobrenje na drugoj, ta je prikazuje s ovim ključem. Odobri je samo ako se oba ključa podudaraju.",
   "pairing.groupHint": "Svaka instanca u tvojoj skupini. Pod Instance su zadaci svake od njih.",
   "pairing.viaRelay": "Preko releja",
+  "pairing.viaYggdrasil": "Yggdrasil",
   "pairing.leave": "Napusti skupinu",
   "pairing.actionError": "To nije uspjelo.",
   "pairing.loadError": "Stanje uparivanja nije se moglo učitati.",

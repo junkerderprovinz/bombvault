@@ -1949,6 +1949,7 @@ const bg: Partial<Translations> = {
   "pairing.ownKeyTip": "Когато тази инстанция чака одобрение на друга, другата я показва с този ключ. Одобри я само ако двата ключа съвпадат.",
   "pairing.groupHint": "Всяка инстанция в групата ти. Под Инстанции са задачите на всяка от тях.",
   "pairing.viaRelay": "През препредавател",
+  "pairing.viaYggdrasil": "Yggdrasil",
   "pairing.leave": "Напусни групата",
   "pairing.actionError": "Това не проработи.",
   "pairing.loadError": "Състоянието на сдвояването не можа да се зареди.",

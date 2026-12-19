@@ -1949,6 +1949,7 @@ const lt: Partial<Translations> = {
   "pairing.ownKeyTip": "Kai šis egzempliorius laukia patvirtinimo kitame, tas jį rodo su šiuo raktu. Patvirtink jį tik tada, jei abu raktai sutampa.",
   "pairing.groupHint": "Kiekvienas tavo grupės egzempliorius. Skiltyje Egzemplioriai rodomos kiekvieno jų užduotys.",
   "pairing.viaRelay": "Per relay",
+  "pairing.viaYggdrasil": "Yggdrasil",
   "pairing.leave": "Palikti grupę",
   "pairing.actionError": "Nepavyko.",
   "pairing.loadError": "Nepavyko įkelti susiejimo būsenos.",

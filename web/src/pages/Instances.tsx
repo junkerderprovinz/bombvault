@@ -260,7 +260,7 @@ function PeerCard({
           {connected && (
             <span data-new-way="instance-route" className="inline-flex">
               <Badge tone="neutral" size="large">
-                {instance.direct ? t("pairing.direct") : t("pairing.viaRelay")}
+                {instance.direct ? t("pairing.direct") : instance.linked ? t("pairing.viaYggdrasil") : t("pairing.viaRelay")}
               </Badge>
             </span>
           )}

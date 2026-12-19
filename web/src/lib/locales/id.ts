@@ -1949,6 +1949,7 @@ const id: Partial<Translations> = {
   "pairing.ownKeyTip": "Saat instance ini menunggu persetujuan di instance lain, instance itu menampilkannya dengan kunci ini. Setujui hanya jika kedua kunci sama.",
   "pairing.groupHint": "Setiap instance di grup Anda. Instance menampilkan tugas masing-masing.",
   "pairing.viaRelay": "Melalui relay",
+  "pairing.viaYggdrasil": "Yggdrasil",
   "pairing.leave": "Tinggalkan grup",
   "pairing.actionError": "Itu tidak berhasil.",
   "pairing.loadError": "Status pemasangan gagal dimuat.",

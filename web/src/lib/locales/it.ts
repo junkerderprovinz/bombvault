@@ -3185,6 +3185,7 @@ const it: Partial<Translations> = {
   "pairing.ownKeyTip": "Quando questa istanza attende l'approvazione su un'altra, quest'ultima la mostra con questa chiave. Approvala solo se le due chiavi coincidono.",
   "pairing.groupHint": "Ogni istanza del tuo gruppo. In Istanze ci sono i lavori di ciascuna.",
   "pairing.viaRelay": "Tramite relay",
+  "pairing.viaYggdrasil": "Yggdrasil",
   "pairing.leave": "Lascia il gruppo",
   "pairing.actionError": "Non ha funzionato.",
   "pairing.loadError": "Impossibile caricare lo stato dell'associazione.",

@@ -3186,6 +3186,7 @@ const ro: Partial<Translations> = {
   "pairing.ownKeyTip": "Când această instanță așteaptă aprobarea pe alta, cealaltă o afișează cu această cheie. Aprob-o doar dacă cele două chei se potrivesc.",
   "pairing.groupHint": "Fiecare instanță din grupul tău. Instanțe arată sarcinile fiecăreia.",
   "pairing.viaRelay": "Prin relay",
+  "pairing.viaYggdrasil": "Yggdrasil",
   "pairing.leave": "Părăsește grupul",
   "pairing.actionError": "Asta nu a funcționat.",
   "pairing.loadError": "Starea împerecherii nu a putut fi încărcată.",

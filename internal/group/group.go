@@ -140,6 +140,9 @@ type Member struct {
 	Direct bool `json:"direct"`
 	// Relay is true when the member is connected to the same relay.
 	Relay bool `json:"relay"`
+	// Linked is true while a link punched past the relay carries the
+	// member's calls over Yggdrasil.
+	Linked bool `json:"linked"`
 	// Address is where the member's pages are, when it said.
 	Address string `json:"address"`
 	// Kind is KindPhone for a phone, empty for an instance.
@@ -525,7 +528,7 @@ func (m *Manager) Members() []Member {
 		if !ok || gone[id] {
 			continue
 		}
-		out = append(out, Member{ID: id, Name: km.Name, Direct: km.Direct, Relay: km.Relay, Address: km.Address, Kind: kindOf(km.Kind)})
+		out = append(out, Member{ID: id, Name: km.Name, Direct: km.Direct, Relay: km.Relay, Linked: km.Linked, Address: km.Address, Kind: kindOf(km.Kind)})
 	}
 	return out
 }

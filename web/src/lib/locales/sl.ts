@@ -1943,6 +1943,7 @@ const sl: Partial<Translations> = {
   "pairing.ownKeyTip": "Ko ta instanca čaka na odobritev na drugi, jo ta prikaže s tem ključem. Odobri jo samo, če se ključa ujemata.",
   "pairing.groupHint": "Vsaka instanca tvoje skupine. Pod Instance so opravila vsake od njih.",
   "pairing.viaRelay": "Prek relaya",
+  "pairing.viaYggdrasil": "Yggdrasil",
   "pairing.leave": "Zapusti skupino",
   "pairing.actionError": "To ni uspelo.",
   "pairing.loadError": "Stanja seznanitve ni bilo mogoče naložiti.",

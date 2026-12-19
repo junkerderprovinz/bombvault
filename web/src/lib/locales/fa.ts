@@ -1949,6 +1949,7 @@ const fa: Partial<Translations> = {
   "pairing.ownKeyTip": "وقتی این نمونه روی نمونهٔ دیگری منتظر تأیید است، آن نمونه آن را با همین کلید نشان می‌دهد. فقط وقتی تأییدش کن که دو کلید یکی باشند.",
   "pairing.groupHint": "همهٔ نمونه‌های گروهت. زیر نمونه‌ها کارهای هر کدام آمده است.",
   "pairing.viaRelay": "از طریق رله",
+  "pairing.viaYggdrasil": "Yggdrasil",
   "pairing.leave": "ترک گروه",
   "pairing.actionError": "این کار نکرد.",
   "pairing.loadError": "وضعیت جفت‌سازی بارگذاری نشد.",

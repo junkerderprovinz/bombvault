@@ -1949,6 +1949,7 @@ const is: Partial<Translations> = {
   "pairing.ownKeyTip": "Þegar þetta tilvik bíður samþykkis á öðru sýnir hitt það með þessum lykli. Samþykktu það aðeins ef lyklarnir tveir eru eins.",
   "pairing.groupHint": "Öll tilvik í hópnum þínum. Undir Tilvik eru verk hvers og eins.",
   "pairing.viaRelay": "Um relay",
+  "pairing.viaYggdrasil": "Yggdrasil",
   "pairing.leave": "Yfirgefa hópinn",
   "pairing.actionError": "Það virkaði ekki.",
   "pairing.loadError": "Ekki tókst að hlaða pörunarstöðunni.",

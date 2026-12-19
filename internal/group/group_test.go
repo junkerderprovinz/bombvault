@@ -596,3 +596,13 @@ func TestNoRelayIsNoMode(t *testing.T) {
 		t.Error("ValidMode lets through a mode nobody can choose, or refuses one")
 	}
 }
+
+func TestAMemberReachedOverYggdrasilSaysSo(t *testing.T) {
+	raw, err := json.Marshal(Member{ID: "attic", Linked: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(raw), `"linked":true`) {
+		t.Fatalf("member = %s, want it to say it is linked", raw)
+	}
+}

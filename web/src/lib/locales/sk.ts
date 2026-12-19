@@ -1949,6 +1949,7 @@ const sk: Partial<Translations> = {
   "pairing.ownKeyTip": "Keď táto inštancia čaká na schválenie na inej, tá ju zobrazuje s týmto kľúčom. Schváľ ju, len ak sa oba kľúče zhodujú.",
   "pairing.groupHint": "Každá inštancia tvojej skupiny. Časť Inštancie zobrazuje úlohy každej z nich.",
   "pairing.viaRelay": "Cez relay",
+  "pairing.viaYggdrasil": "Yggdrasil",
   "pairing.leave": "Opustiť skupinu",
   "pairing.actionError": "To sa nepodarilo.",
   "pairing.loadError": "Stav párovania sa nepodarilo načítať.",

@@ -3183,6 +3183,7 @@ const uk: Partial<Translations> = {
   "pairing.ownKeyTip": "Коли цей екземпляр чекає на схвалення на іншому, той показує його з цим ключем. Схвалюй його, лише якщо обидва ключі збігаються.",
   "pairing.groupHint": "Усі екземпляри твоєї групи. У розділі Екземпляри видно завдання кожного з них.",
   "pairing.viaRelay": "Через реле",
+  "pairing.viaYggdrasil": "Yggdrasil",
   "pairing.leave": "Покинути групу",
   "pairing.actionError": "Це не спрацювало.",
   "pairing.loadError": "Не вдалося завантажити стан спарювання.",

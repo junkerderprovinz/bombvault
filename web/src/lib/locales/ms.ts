@@ -1949,6 +1949,7 @@ const ms: Partial<Translations> = {
   "pairing.ownKeyTip": "Apabila instans ini menunggu kelulusan pada instans lain, instans itu memaparkannya dengan kunci ini. Luluskannya hanya jika kedua-dua kunci sepadan.",
   "pairing.groupHint": "Setiap instans dalam kumpulan anda. Instans menunjukkan tugas setiap satu.",
   "pairing.viaRelay": "Melalui relay",
+  "pairing.viaYggdrasil": "Yggdrasil",
   "pairing.leave": "Tinggalkan kumpulan",
   "pairing.actionError": "Itu tidak berjaya.",
   "pairing.loadError": "Status gandingan gagal dimuatkan.",

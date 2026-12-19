@@ -3186,6 +3186,7 @@ const ar: Partial<Translations> = {
   "pairing.ownKeyTip": "عندما ينتظر هذا المثيل الموافقة على مثيل آخر، يعرضه ذلك المثيل بهذا المفتاح. لا توافق عليه إلا إذا تطابق المفتاحان.",
   "pairing.groupHint": "كل نسخة في مجموعتك. تعرض صفحة النسخ مهام كل واحدة منها.",
   "pairing.viaRelay": "عبر المُرحِّل",
+  "pairing.viaYggdrasil": "Yggdrasil",
   "pairing.leave": "مغادرة المجموعة",
   "pairing.actionError": "لم ينجح ذلك.",
   "pairing.loadError": "تعذّر تحميل حالة الاقتران.",

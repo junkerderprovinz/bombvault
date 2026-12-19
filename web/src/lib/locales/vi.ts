@@ -3176,6 +3176,7 @@ const vi: Partial<Translations> = {
   "pairing.ownKeyTip": "Khi phiên bản này chờ duyệt trên một phiên bản khác, phiên bản đó hiển thị nó với khóa này. Chỉ duyệt khi hai khóa trùng nhau.",
   "pairing.groupHint": "Mọi phiên bản trong nhóm của bạn. Mục Phiên bản hiển thị công việc của từng phiên bản.",
   "pairing.viaRelay": "Qua relay",
+  "pairing.viaYggdrasil": "Yggdrasil",
   "pairing.leave": "Rời nhóm",
   "pairing.actionError": "Việc đó không thành công.",
   "pairing.loadError": "Không thể tải trạng thái ghép nối.",

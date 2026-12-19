@@ -3185,6 +3185,7 @@ const nl: Partial<Translations> = {
   "pairing.ownKeyTip": "Als deze instantie op een andere wacht op goedkeuring, toont die andere haar met deze sleutel. Keur haar alleen goed als beide sleutels gelijk zijn.",
   "pairing.groupHint": "Elke instantie van je groep. Onder Instanties staan de taken van elk ervan.",
   "pairing.viaRelay": "Via relay",
+  "pairing.viaYggdrasil": "Yggdrasil",
   "pairing.leave": "Groep verlaten",
   "pairing.actionError": "Dat is niet gelukt.",
   "pairing.loadError": "Kon de koppelingsstatus niet laden.",

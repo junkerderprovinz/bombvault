@@ -3185,6 +3185,7 @@ const he: Partial<Translations> = {
   "pairing.ownKeyTip": "כשהמופע הזה ממתין לאישור במופע אחר, המופע האחר מציג אותו עם המפתח הזה. אשר אותו רק אם שני המפתחות זהים.",
   "pairing.groupHint": "כל מופע בקבוצה שלך. תחת מופעים מופיעות המשימות של כל אחד מהם.",
   "pairing.viaRelay": "דרך ממסר",
+  "pairing.viaYggdrasil": "Yggdrasil",
   "pairing.leave": "עזוב את הקבוצה",
   "pairing.actionError": "זה לא עבד.",
   "pairing.loadError": "לא ניתן היה לטעון את מצב הצימוד.",

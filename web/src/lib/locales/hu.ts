@@ -3186,6 +3186,7 @@ const hu: Partial<Translations> = {
   "pairing.ownKeyTip": "Ha ez a példány egy másikon jóváhagyásra vár, a másik ezzel a kulccsal mutatja. Csak akkor hagyd jóvá, ha a két kulcs egyezik.",
   "pairing.groupHint": "A csoportod minden példánya. A Példányok alatt látod mindegyik feladatait.",
   "pairing.viaRelay": "Relayen keresztül",
+  "pairing.viaYggdrasil": "Yggdrasil",
   "pairing.leave": "Csoport elhagyása",
   "pairing.actionError": "Ez nem sikerült.",
   "pairing.loadError": "A párosítási állapotot nem sikerült betölteni.",

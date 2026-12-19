@@ -449,6 +449,13 @@ describe("the instances grid", () => {
     expect(route("gone")).toBeUndefined();
   });
 
+  it("names Yggdrasil as the way to a member whose link punched past the relay", async () => {
+    members = [groupMember({ id: "m1", name: "DXP480T", direct: false, relay: true, linked: true })];
+    peers = [peer({ id: "p1", memberId: "m1", direct: false, relay: true })];
+    await renderPage();
+    expect(card("m1").querySelector("[data-new-way='instance-route']")?.textContent).toBe(en["pairing.viaYggdrasil"]);
+  });
+
   it("says under a connected member's name what it runs on, what it is and its version", async () => {
     about = { kind: "container", system: "Unraid", version: "v10.9.4" };
     await renderPage();

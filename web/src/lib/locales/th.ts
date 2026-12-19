@@ -3186,6 +3186,7 @@ const th: Partial<Translations> = {
   "pairing.ownKeyTip": "เมื่ออินสแตนซ์นี้รอการอนุมัติบนอินสแตนซ์อื่น อินสแตนซ์นั้นจะแสดงด้วยคีย์นี้ อนุมัติเฉพาะเมื่อคีย์ทั้งสองตรงกัน",
   "pairing.groupHint": "ทุกอินสแตนซ์ในกลุ่มของคุณ หน้าอินสแตนซ์แสดงงานของแต่ละอินสแตนซ์",
   "pairing.viaRelay": "ผ่านรีเลย์",
+  "pairing.viaYggdrasil": "Yggdrasil",
   "pairing.leave": "ออกจากกลุ่ม",
   "pairing.actionError": "ทำรายการไม่สำเร็จ",
   "pairing.loadError": "โหลดสถานะการจับคู่ไม่สำเร็จ",

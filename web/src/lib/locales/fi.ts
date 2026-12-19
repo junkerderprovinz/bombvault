@@ -3185,6 +3185,7 @@ const fi: Partial<Translations> = {
   "pairing.ownKeyTip": "Kun tämä instanssi odottaa hyväksyntää toisessa, toinen näyttää sen tällä avaimella. Hyväksy se vain, jos avaimet ovat samat.",
   "pairing.groupHint": "Ryhmäsi jokainen instanssi. Kohdassa Instanssit ovat kunkin työt.",
   "pairing.viaRelay": "Releen kautta",
+  "pairing.viaYggdrasil": "Yggdrasil",
   "pairing.leave": "Poistu ryhmästä",
   "pairing.actionError": "Se ei onnistunut.",
   "pairing.loadError": "Pariliitostilaa ei voitu ladata.",

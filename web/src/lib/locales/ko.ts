@@ -3176,6 +3176,7 @@ const ko: Partial<Translations> = {
   "pairing.ownKeyTip": "이 인스턴스가 다른 인스턴스에서 승인을 기다리면 그쪽에 이 키로 표시됩니다. 두 키가 같을 때만 승인하세요.",
   "pairing.groupHint": "그룹에 있는 모든 인스턴스입니다. 인스턴스 페이지에 각 인스턴스의 작업이 표시됩니다.",
   "pairing.viaRelay": "릴레이 경유",
+  "pairing.viaYggdrasil": "Yggdrasil",
   "pairing.leave": "그룹 나가기",
   "pairing.actionError": "실패했습니다.",
   "pairing.loadError": "페어링 상태를 불러올 수 없습니다.",

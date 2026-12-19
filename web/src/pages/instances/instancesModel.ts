@@ -87,6 +87,8 @@ export interface Instance {
   lastSeen: number;
   /** Reached on this network, without the relay. */
   direct: boolean;
+  /** Reached over a Yggdrasil link that punched past the relay. */
+  linked: boolean;
   needsPairing: boolean;
   received: ReceivedRepoStatus[];
   pulls: PullSourceView[];
@@ -218,6 +220,7 @@ export function buildInstances(data: InstancesData): { instances: Instance[]; un
       presence: "inactive",
       lastSeen: 0,
       direct: false,
+      linked: false,
       needsPairing: false,
       received: [],
       pulls: [],
@@ -253,6 +256,7 @@ export function buildInstances(data: InstancesData): { instances: Instance[]; un
     const inst = member(m.id, m.name || m.id);
     inst.connected = inst.connected || m.direct || m.relay;
     inst.direct = inst.direct || m.direct;
+    inst.linked = !!m.linked;
     inst.app = inst.app || m.kind === "android";
     if (m.address) inst.address = m.address;
   }

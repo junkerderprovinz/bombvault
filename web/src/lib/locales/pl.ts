@@ -3183,6 +3183,7 @@ const pl: Partial<Translations> = {
   "pairing.ownKeyTip": "Gdy ta instancja czeka na zatwierdzenie na innej, tamta pokazuje ją z tym kluczem. Zatwierdź ją tylko wtedy, gdy oba klucze się zgadzają.",
   "pairing.groupHint": "Każda instancja w twojej grupie. Sekcja Instancje pokazuje zadania każdej z nich.",
   "pairing.viaRelay": "Przez relay",
+  "pairing.viaYggdrasil": "Yggdrasil",
   "pairing.leave": "Opuść grupę",
   "pairing.actionError": "To się nie udało.",
   "pairing.loadError": "Nie udało się wczytać stanu parowania.",

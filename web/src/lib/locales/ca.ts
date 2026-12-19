@@ -1949,6 +1949,7 @@ const ca: Partial<Translations> = {
   "pairing.ownKeyTip": "Quan aquesta instància espera aprovació en una altra, l'altra la mostra amb aquesta clau. Aprova-la només si les dues claus coincideixen.",
   "pairing.groupHint": "Totes les instàncies del teu grup. A Instàncies hi ha les tasques de cadascuna.",
   "pairing.viaRelay": "Via repetidor",
+  "pairing.viaYggdrasil": "Yggdrasil",
   "pairing.leave": "Surt del grup",
   "pairing.actionError": "Això no ha funcionat.",
   "pairing.loadError": "No s'ha pogut carregar l'estat de l'aparellament.",

@@ -3176,6 +3176,7 @@ const ja: Partial<Translations> = {
   "pairing.ownKeyTip": "このインスタンスが別のインスタンスで承認を待っているとき、そちらではこの鍵で表示されます。2 つの鍵が一致する場合にだけ承認してください。",
   "pairing.groupHint": "グループ内のすべてのインスタンスです。「インスタンス」には各インスタンスのジョブが表示されます。",
   "pairing.viaRelay": "リレー経由",
+  "pairing.viaYggdrasil": "Yggdrasil",
   "pairing.leave": "グループを抜ける",
   "pairing.actionError": "うまくいきませんでした。",
   "pairing.loadError": "ペアリング状態を読み込めませんでした。",

@@ -3185,6 +3185,7 @@ const tr: Partial<Translations> = {
   "pairing.ownKeyTip": "Bu örnek başka bir örnekte onay beklerken o örnek onu bu anahtarla gösterir. Yalnızca iki anahtar aynıysa onayla.",
   "pairing.groupHint": "Grubundaki her örnek. Örnekler her birinin işlerini gösterir.",
   "pairing.viaRelay": "Röle üzerinden",
+  "pairing.viaYggdrasil": "Yggdrasil",
   "pairing.leave": "Gruptan ayrıl",
   "pairing.actionError": "Bu işe yaramadı.",
   "pairing.loadError": "Eşleştirme durumu yüklenemedi.",

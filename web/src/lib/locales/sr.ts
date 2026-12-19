@@ -1943,6 +1943,7 @@ const sr: Partial<Translations> = {
   "pairing.ownKeyTip": "Када ова инстанца чека одобрење на другој, та је приказује са овим кључем. Одобри је само ако се оба кључа поклапају.",
   "pairing.groupHint": "Свака инстанца твоје групе. Под Инстанце стоје послови сваке од њих.",
   "pairing.viaRelay": "Преко релеја",
+  "pairing.viaYggdrasil": "Yggdrasil",
   "pairing.leave": "Напусти групу",
   "pairing.actionError": "То није успело.",
   "pairing.loadError": "Стање упаривања није могло да се учита.",

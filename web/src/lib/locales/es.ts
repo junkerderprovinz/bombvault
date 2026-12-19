@@ -3183,6 +3183,7 @@ const es: Partial<Translations> = {
   "pairing.ownKeyTip": "Cuando esta instancia espera aprobación en otra, esa otra la muestra con esta clave. Apruébala solo si las dos claves coinciden.",
   "pairing.groupHint": "Todas las instancias de tu grupo. En Instancias están las tareas de cada una.",
   "pairing.viaRelay": "Vía repetidor",
+  "pairing.viaYggdrasil": "Yggdrasil",
   "pairing.leave": "Salir del grupo",
   "pairing.actionError": "Eso no ha funcionado.",
   "pairing.loadError": "No se pudo cargar el estado del emparejamiento.",

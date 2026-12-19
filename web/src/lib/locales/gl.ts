@@ -1949,6 +1949,7 @@ const gl: Partial<Translations> = {
   "pairing.ownKeyTip": "Cando esta instancia agarda aprobación noutra, esa outra móstraa con esta chave. Apróbaa só se as dúas chaves coinciden.",
   "pairing.groupHint": "Todas as instancias do teu grupo. En Instancias están as tarefas de cada unha.",
   "pairing.viaRelay": "Vía relé",
+  "pairing.viaYggdrasil": "Yggdrasil",
   "pairing.leave": "Deixar o grupo",
   "pairing.actionError": "Iso non funcionou.",
   "pairing.loadError": "Non se puido cargar o estado de emparellamento.",

@@ -7211,6 +7211,8 @@ export interface GroupMember {
   id: string;
   name: string;
   version: string;
+  /** Its calls travel over a Yggdrasil link past the relay. */
+  linked?: boolean;
   /** Announced itself on this network, so calls go to it directly. */
   direct: boolean;
   /** Connected to the same relay. */

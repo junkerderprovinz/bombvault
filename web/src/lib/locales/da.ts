@@ -3185,6 +3185,7 @@ const da: Partial<Translations> = {
   "pairing.ownKeyTip": "Når denne instans venter på godkendelse på en anden, viser den anden den med denne nøgle. Godkend den kun, hvis de to nøgler er ens.",
   "pairing.groupHint": "Alle instanser i din gruppe. Under Instanser står hver enkelts job.",
   "pairing.viaRelay": "Via videresender",
+  "pairing.viaYggdrasil": "Yggdrasil",
   "pairing.leave": "Forlad gruppen",
   "pairing.actionError": "Det virkede ikke.",
   "pairing.loadError": "Kunne ikke indlæse parringstilstanden.",

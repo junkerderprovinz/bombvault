@@ -3183,6 +3183,7 @@ const cs: Partial<Translations> = {
   "pairing.ownKeyTip": "Když tato instance čeká na schválení na jiné, ta ji zobrazuje s tímto klíčem. Schval ji, jen pokud se oba klíče shodují.",
   "pairing.groupHint": "Každá instance ve tvé skupině. V části Instance najdeš úlohy každé z nich.",
   "pairing.viaRelay": "Přes přeposílač",
+  "pairing.viaYggdrasil": "Yggdrasil",
   "pairing.leave": "Opustit skupinu",
   "pairing.actionError": "To nefungovalo.",
   "pairing.loadError": "Nepodařilo se načíst stav párování.",

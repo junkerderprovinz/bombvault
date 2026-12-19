@@ -1949,6 +1949,7 @@ const hi: Partial<Translations> = {
   "pairing.ownKeyTip": "जब यह इंस्टेंस किसी दूसरे इंस्टेंस पर मंज़ूरी की प्रतीक्षा करता है, तो वह इसे इसी कुंजी के साथ दिखाता है। इसे तभी मंज़ूर करें जब दोनों कुंजियाँ मेल खाएँ।",
   "pairing.groupHint": "आपके समूह का हर इंस्टेंस। इंस्टेंस में हर एक के काम दिखते हैं।",
   "pairing.viaRelay": "रिले के ज़रिए",
+  "pairing.viaYggdrasil": "Yggdrasil",
   "pairing.leave": "समूह छोड़ें",
   "pairing.actionError": "यह काम नहीं हुआ।",
   "pairing.loadError": "पेयरिंग की स्थिति लोड नहीं हो पाई।",

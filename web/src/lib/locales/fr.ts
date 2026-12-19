@@ -3185,6 +3185,7 @@ const fr: Partial<Translations> = {
   "pairing.ownKeyTip": "Quand cette instance attend une approbation sur une autre, celle-ci l'affiche avec cette clé. Ne l'approuvez que si les deux clés sont identiques.",
   "pairing.groupHint": "Toutes les instances de votre groupe. Instances montre les tâches de chacune.",
   "pairing.viaRelay": "Via le relais",
+  "pairing.viaYggdrasil": "Yggdrasil",
   "pairing.leave": "Quitter le groupe",
   "pairing.actionError": "Cela n'a pas fonctionné.",
   "pairing.loadError": "Impossible de charger l'état d'appairage.",

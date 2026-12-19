@@ -3183,6 +3183,7 @@ const ru: Partial<Translations> = {
   "pairing.ownKeyTip": "Когда этот экземпляр ждёт одобрения на другом, тот показывает его с этим ключом. Одобряй его, только если оба ключа совпадают.",
   "pairing.groupHint": "Все экземпляры твоей группы. В разделе Экземпляры видны задания каждого из них.",
   "pairing.viaRelay": "Через Relay",
+  "pairing.viaYggdrasil": "Yggdrasil",
   "pairing.leave": "Покинуть группу",
   "pairing.actionError": "Это не сработало.",
   "pairing.loadError": "Не удалось загрузить состояние сопряжения.",

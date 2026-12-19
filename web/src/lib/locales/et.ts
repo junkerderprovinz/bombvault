@@ -1949,6 +1949,7 @@ const et: Partial<Translations> = {
   "pairing.ownKeyTip": "Kui see eksemplar ootab teises kinnitust, näitab teine seda selle võtmega. Kinnita see ainult siis, kui mõlemad võtmed on samad.",
   "pairing.groupHint": "Kõik sinu grupi eksemplarid. Jaotises Eksemplarid on igaühe tööd.",
   "pairing.viaRelay": "Edastaja kaudu",
+  "pairing.viaYggdrasil": "Yggdrasil",
   "pairing.leave": "Lahku grupist",
   "pairing.actionError": "See ei õnnestunud.",
   "pairing.loadError": "Sidumise olekut ei õnnestunud laadida.",

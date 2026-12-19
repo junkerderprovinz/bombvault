@@ -1949,6 +1949,7 @@ const lv: Partial<Translations> = {
   "pairing.ownKeyTip": "Kad šī instance gaida apstiprinājumu citā instancē, tā to rāda ar šo atslēgu. Apstiprini to tikai tad, ja abas atslēgas sakrīt.",
   "pairing.groupHint": "Katra tavas grupas instance. Sadaļā Instances redzami katras instances uzdevumi.",
   "pairing.viaRelay": "Caur relay",
+  "pairing.viaYggdrasil": "Yggdrasil",
   "pairing.leave": "Pamest grupu",
   "pairing.actionError": "Tas neizdevās.",
   "pairing.loadError": "Neizdevās ielādēt pārošanas stāvokli.",

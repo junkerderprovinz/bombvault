@@ -1949,6 +1949,7 @@ const eu: Partial<Translations> = {
   "pairing.ownKeyTip": "Instantzia hau beste batean onarpenaren zain dagoenean, besteak gako honekin erakusten du. Onartu bi gakoak berdinak badira bakarrik.",
   "pairing.groupHint": "Zure taldeko instantzia guztiak. Instantziak atalean daude bakoitzaren lanak.",
   "pairing.viaRelay": "Bitartekariaren bidez",
+  "pairing.viaYggdrasil": "Yggdrasil",
   "pairing.leave": "Utzi taldea",
   "pairing.actionError": "Horrek ez du funtzionatu.",
   "pairing.loadError": "Ezin izan da parekatze-egoera kargatu.",

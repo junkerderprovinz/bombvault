@@ -3176,6 +3176,7 @@ const zh: Partial<Translations> = {
   "pairing.ownKeyTip": "当此实例在另一个实例上等待批准时，那个实例会用这个密钥显示它。只有两个密钥一致时才批准。",
   "pairing.groupHint": "你组内的每个实例。“实例”会显示每个实例的任务。",
   "pairing.viaRelay": "经中继",
+  "pairing.viaYggdrasil": "Yggdrasil",
   "pairing.leave": "退出组",
   "pairing.actionError": "没有成功。",
   "pairing.loadError": "无法加载配对状态。",

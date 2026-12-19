@@ -3185,6 +3185,7 @@ const sv: Partial<Translations> = {
   "pairing.ownKeyTip": "När den här instansen väntar på godkännande på en annan visar den andra den med den här nyckeln. Godkänn den bara om nycklarna stämmer överens.",
   "pairing.groupHint": "Varje instans i din grupp. Under Instanser visas jobben för var och en.",
   "pairing.viaRelay": "Via relä",
+  "pairing.viaYggdrasil": "Yggdrasil",
   "pairing.leave": "Lämna gruppen",
   "pairing.actionError": "Det gick inte.",
   "pairing.loadError": "Kunde inte läsa in parkopplingens status.",
