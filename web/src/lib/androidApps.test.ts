@@ -83,7 +83,7 @@ describe("describeRule with conditions", () => {
 
   it("adds the conditions of a schedule to the sentence", () => {
     expect(describeRule({ user: true }, ["apk"], t, "en", { charging: true, unmeteredWifi: true })).toBe(
-      "user apps: App, only while charging and on unmetered Wi-Fi",
+      "user apps: App, only while charging and on Wi-Fi without a data limit",
     );
   });
 

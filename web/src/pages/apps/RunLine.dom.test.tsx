@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
-import { en, I18nProvider } from "../../lib/i18n";
+import { I18nProvider } from "../../lib/i18n";
 import type { AndroidRun } from "../../lib/api";
 import { RunLine } from "./RunLine";
 
@@ -20,7 +20,12 @@ describe("RunLine", () => {
 
   it("tells how many apps wait for the person to confirm the install", () => {
     mount({ ...ended, installs: 2 });
-    expect(screen.getByText(en["android.run.installs"].replace("{n}", "2"))).toBeTruthy();
+    expect(screen.getByText("2 apps wait to be installed. Android asks you to confirm each one.")).toBeTruthy();
+  });
+
+  it("speaks of a single app when one waits", () => {
+    mount({ ...ended, installs: 1 });
+    expect(screen.getByText("1 app waits to be installed. Android asks you to confirm it.")).toBeTruthy();
   });
 
   it("lists what the run left out", () => {
@@ -30,6 +35,6 @@ describe("RunLine", () => {
 
   it("says nothing about installs when none wait", () => {
     mount(ended);
-    expect(screen.queryByText(en["android.run.installs"].replace("{n}", "0"))).toBeNull();
+    expect(screen.queryByText(/wait to be installed/)).toBeNull();
   });
 });

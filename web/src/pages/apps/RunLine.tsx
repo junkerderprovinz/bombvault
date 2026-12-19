@@ -14,7 +14,7 @@ export function RunLine({ run }: { run: AndroidRun }) {
         {line}
       </p>
       {run.fresh > 0 && <p className="text-sm text-stone-textMuted">{t("android.run.fresh").replace("{n}", String(run.fresh))}</p>}
-      {(run.installs ?? 0) > 0 && <p className="text-sm text-stone-text">{t("android.run.installs").replace("{n}", String(run.installs))}</p>}
+      {(run.installs ?? 0) > 0 && <p className="text-sm text-stone-text">{t("android.run.installs", run.installs)}</p>}
       {(run.notes ?? []).length > 0 && (
         <ul className="mt-2 flex flex-col gap-1 text-sm text-stone-textMuted">
           {(run.notes ?? []).map((n) => (
