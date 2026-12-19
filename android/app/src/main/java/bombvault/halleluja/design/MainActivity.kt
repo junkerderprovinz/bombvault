@@ -336,6 +336,7 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         Engine.listen(engineChanged)
+        if (needsStart(Engine.wanted(this), Engine.supported(this), Engine.state)) EngineService.start(this)
         pairing.start()
         checkLock()
     }
